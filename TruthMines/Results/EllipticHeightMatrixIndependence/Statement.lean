@@ -19,38 +19,50 @@ height pairing matrix `numberFieldBsdHeightMatrix W P` for any `ℤ`-linearly in
 
 ## Prior-Art Context and Exact Mathematical Advance
 
-* **External literature**: M. Waldschmidt (*Diophantine Approximation on Linear Algebraic Groups*,
-  Grundlehren Math. Wiss. 326, Springer, 2000; *Open Diophantine Problems*, Moscow Math. J. 4
-  (2004), 245–305, `arXiv:math/0312440`; *Elliptic Functions and Transcendence*, Surveys in Number
-  Theory, Dev. Math. 17, Springer, 2008, pp. 143–188) and C. Bertolin with Appendix by
-  M. Waldschmidt (*Grothendieck's period conjecture for 1-motives involving elliptic curves*,
-  J. Pure Appl. Algebra 224 (2020), `arXiv:1905.07247`) formulated the 1-motivic elliptic period
-  and canonical height-pairing algebraic independence conjectures predicting that for `ℤ`-linearly
-  (and `End_{ℚ̄}(W)`-linearly) independent points `P₁, …, Pᵣ` on an elliptic curve `W`, all
-  `r (r + 1) / 2` symmetric Néron–Tate height pairings `⟨Pᵢ, Pⱼ⟩` are algebraically independent
-  over `ℚ` together with the fundamental periods and `π` (proved previously only at the level of
-  `ℚ̄`-linear independence of single-curve third-kind elliptic integrals in `arXiv:1905.07247`,
-  leaving open even non-vanishing or transcendence of off-diagonal height pairings `⟨P₁, P₂⟩` and
-  algebraic independence of individual canonical heights `ĥ(P₁), …, ĥ(Pᵣ)`; cf. J. H. Silverman,
-  MathOverflow `#56331` and `#291723`).
-* **Existing `TruthMines` modules**: `TruthMines/MultiplicativeBsdRegulator`,
-  `TruthMines/UniversalBsdRegulatorAndPeriods`, `TruthMines/NumberFieldBsdRegulatorAndPeriods`,
-  `TruthMines/CmNumberFieldBsdRegulator`, and `TruthMines/Results/AllRationalCmBsdRegulator`
-  established algebraic independence only for the **single scalar Gram determinant**
-  `bsdRegulator W P = (numberFieldBsdHeightMatrix W P).det` together with periods and `π`
-  (transcendence degree `3` or `4` regardless of rank `r`). Those determinant theorems left open
-  whether individual diagonal heights `ĥ(Pᵢ)` could be rationally proportional, whether an
-  off-diagonal pairing `⟨Pᵢ, Pⱼ⟩` (`i < j`) could vanish (exact Néron–Tate orthogonality of
-  `ℤ`-independent rational points) or be algebraic, or whether lower-order minors and trace
-  invariants of `numberFieldBsdHeightMatrix W P` could satisfy polynomial relations over
-  `ℚ(Ω_W, π)`. Here we upgrade the transcendence degree from `3` (resp. `4`) to the full quadratic
-  dimension `r (r + 1) / 2 + 2` universally over `ℚ` (resp. `r (r + 1) / 2 + 3` with the complex
-  covolume period on the potentially multiplicative locus), proving in particular that every
-  non-zero rational polynomial in the upper-triangular entries of `numberFieldBsdHeightMatrix W P`
-  — including every off-diagonal pairing `⟨Pᵢ, Pⱼ⟩`, every diagonal height `2 ĥ(Pᵢ)`, the trace,
-  all principal and non-principal minors, and the BSD regulator determinant — is transcendental
-  and algebraically independent of the periods and `π`.
-* **Sharpness of both scope boundaries**:
+* **External 1-motivic period literature**: M. Waldschmidt (*Diophantine Approximation on Linear
+  Algebraic Groups*, Grundlehren Math. Wiss. 326, Springer, 2000; *Open Diophantine Problems*,
+  Moscow Math. J. 4 (2004), 245–305, `arXiv:math/0312440`; *Elliptic Functions and Transcendence*,
+  Surveys in Number Theory, Dev. Math. 17, Springer, 2008, pp. 143–188) and C. Bertolin (*Third
+  kind elliptic integrals and 1-motives*, with a letter by Y. André and an appendix by
+  M. Waldschmidt, J. Pure Appl. Algebra 224 (2020), 106396, `arXiv:1905.07247`, §4; *Semi-elliptic
+  conjecture*, `arXiv:2509.08700`, Conjecture 0.2) formulated Grothendieck's period conjecture for
+  1-motives and Cartier-dual symmetric Poincaré biextensions over elliptic curves. Because
+  archimedean Néron–Tate canonical height pairings `⟨Pᵢ, Pⱼ⟩` decompose into real parts of
+  normalized third-kind / biextension periods together with `S`-unit logarithms at bad primes,
+  1-motivic period independence predicts full algebraic independence over `ℚ` of all `r (r + 1) / 2`
+  upper-triangular entries `(⟨Pᵢ, Pⱼ⟩_{W/ℚ})_{0 ≤ i ≤ j < r}` together with fundamental periods and
+  `π` for `End_{ℚ̄}(W)`-independent points (previously unconditional in classical literature only at
+  the level of `ℚ̄`-linear independence of third-kind integrals in `arXiv:1905.07247`, while
+  J. H. Silverman, MathOverflow `#56331` and `#291723`, highlighted open transcendence of individual
+  canonical heights `ĥ(P)` and of the scalar regulator determinant `det(⟨Pᵢ, Pⱼ⟩)`).
+* **Comparison with December 2026 preprints and existing `TruthMines` modules**:
+  1. Recent December 2026 preprints (`aiXiv:2612.04128` for non-CM `(ω₁, ω₂, η₁, η₂)` at `r = 0`;
+     `hexagon:2612.01652v1`; `hexagon:2612.01656v1`; `doi:10.5281/zenodo.25254737` and `25254738`;
+     and `hexagon:2612.04798v1`, p. 20) as well as existing `TruthMines` modules
+     (`TruthMines/MultiplicativeBsdRegulator`, `TruthMines/UniversalBsdRegulatorAndPeriods`,
+     `TruthMines/NumberFieldBsdRegulatorAndPeriods`, `TruthMines/CmNumberFieldBsdRegulator`, and
+     `TruthMines/Results/AllRationalCmBsdRegulator`) establish archimedean algebraic independence
+     only for the **single scalar Gram determinant**
+     `bsdRegulator W P = (numberFieldBsdHeightMatrix W P).det` together with periods and `π`
+     (transcendence degree `3` or `4` regardless of rank `r`; `hexagon:2612.03679v1` treats
+     `p`-adic Bernardi height matrices rather than archimedean Néron–Tate pairings). Isolating a
+     single diagonal entry while fixing complementary entries gives nonzero linear slope for `det`,
+     but leaves open for `r ≥ 2` whether individual diagonal heights `ĥ(Pᵢ)` can be rationally
+     proportional, whether an off-diagonal pairing `⟨Pᵢ, Pⱼ⟩` (`i < j`) can vanish (exact
+     Néron–Tate orthogonality of `ℤ`-independent rational points) or be algebraic, and whether
+     entries or minors satisfy polynomial relations over `ℚ(Ω_W, π)`.
+  2. Here we upgrade the transcendence degree from `3` (resp. `4`) to the full quadratic dimension
+     `r (r + 1) / 2 + 2` universally over `ℚ` (resp. `r (r + 1) / 2 + 3` with the complex covolume
+     period on the potentially multiplicative locus) by simultaneously isolating all
+     `r (r + 1) / 2` upper-triangular pairs `(a, b)` on a unified `(r + r(r - 1)/2)`-point
+     biextension period vertex via pairwise Bashmakov–Sah Heisenberg double commutators and
+     birational `8 ω₁`-homogenization (inheriting the repository's 1-motivic transcendence closure
+     `TruthMines.Core.NumberTheory.Transcendence.Drive.Closure.LoopD.DQual.assembled`). In
+     particular, every **nonconstant** polynomial over `ℚ` in the family (and, for `r ≥ 1`, every
+     individual diagonal height `2 ĥ(Pᵢ)`, every off-diagonal pairing `⟨Pᵢ, Pⱼ⟩` for `i < j`, the
+     trace, every `k × k` minor for `1 ≤ k ≤ r`, and the BSD regulator determinant) is
+     individually transcendental over `ℚ` and over the period-`π` subfield.
+* **Scope boundaries**:
   1. *Base field `K = ℚ` for unrestricted `LinearIndependent ℤ P` (`r ≥ 2`)*: Over proper number
      field extensions `K ≠ ℚ`, `ℤ`-linearly independent points `P₁, P₂ ∈ W(K)` can satisfy exact
      rational linear relations among the entries of `numberFieldBsdHeightMatrix W P` via CM
@@ -59,12 +71,15 @@ height pairing matrix `numberFieldBsdHeightMatrix W P` for any `ℤ`-linearly in
      multiplicity-`≥ 2` fixed subspaces `V^{Gal(L/K)}` of irreducible `ℚ[Gal(L/ℚ)]`-summands of
      `W(L) ⊗ ℚ` even when `Aut(K/ℚ) = {1}` and `W` is non-CM. Over `ℚ`, complex conjugation rules
      out every non-scalar CM relation on `W(ℚ)` while `Gal(ℚ/ℚ) = {1}` rules out Galois-orbit
-     collisions, so `LinearIndependent ℤ P` alone suffices for every elliptic curve `W/ℚ`.
-  2. *Two-period boundary in Claim 2*: For every rational CM curve (`Δ < 0`), the period ratio
-     `τ ∈ ℚ(√Δ)` satisfies `Im(τ) ∈ ℚˣ · √|Δ|`, so the complex covolume period is algebraically
-     dependent on the real period (`Ω_ℂ(W)² / Ω_W⁴ ∈ ℚˣ`). Claim 2 establishes the full two-period
-     `(r (r + 1) / 2 + 3)`-tuple independence across all rational curves with potentially
-     multiplicative reduction (`1 < ‖j(W)‖_p` at some prime `p`, hence `j(W) ∉ ℤ` and non-CM).
+     collisions, so `LinearIndependent ℤ P` alone is sharp for every elliptic curve `W/ℚ`.
+  2. *Potentially multiplicative locus in Claim 2*: For every rational CM curve (`Δ < 0`), the
+     period ratio `τ ∈ ℚ(√Δ)` satisfies `Im(τ) ∈ ℚˣ · √|Δ|`, so the complex covolume period is
+     algebraically dependent on the real period (`Ω_ℂ(W)² / Ω_W⁴ ∈ ℚˣ`) and universal two-period
+     independence fails on the CM locus. Within the non-CM locus, Claim 2 establishes full
+     two-period `(r (r + 1) / 2 + 3)`-tuple independence across all rational curves with
+     potentially multiplicative reduction (`1 < ‖j(W)‖_p` at some prime `p`, i.e. non-integral
+     `j(W) ∉ ℤ`, where `p`-adic Tate Newton polygons yield open `SL₂(ℤ_ℓ)` torsion images; non-CM
+     curves with integral `j(W) ∈ ℤ` remain covered by Claim 1).
 -/
 
 @[expose] public noncomputable section

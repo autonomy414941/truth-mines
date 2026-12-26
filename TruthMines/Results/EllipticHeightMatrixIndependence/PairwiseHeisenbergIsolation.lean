@@ -39,7 +39,7 @@ section BirationalPeriodHomogenization
 independent over `ℚ` (`s : Fin (m + 1) → ℝ`, `s 0 ≠ 0`), then `Fin.cons y s` is algebraically
 independent over `ℚ`. -/
 private theorem algebraicIndependent_cons_of_mul_zero
-    {m : ℕ} {s : Fin (m + 1) → ℝ} (hs0 : s 0 ≠ 0) {y : ℝ}
+    {m : ℕ} {s : Fin (m + 1) → ℝ} (_hs0 : s 0 ≠ 0) {y : ℝ}
     (hAI : AlgebraicIndependent ℚ (Fin.cons (s 0 * y) s)) :
     AlgebraicIndependent ℚ (Fin.cons y s) := by
   classical
@@ -92,7 +92,8 @@ private theorem algebraicIndependent_cons_of_mul_zero
     rw [hQF]
     have hP0 : Polynomial.eval y
         (P.map (MvPolynomial.aeval s : MvPolynomial (Fin (m + 1)) ℚ →ₐ[ℚ] ℝ).toRingHom) = 0 := by
-      dsimp [P]
+      change Polynomial.eval y (Polynomial.map (MvPolynomial.aeval s).toRingHom
+        (MvPolynomial.finSuccEquiv ℚ (m + 1) f)) = 0
       rw [hfinSucc_eval y f]
       exact hf
     have hQ_eval : Polynomial.eval (s 0 * y)
@@ -122,7 +123,7 @@ private theorem algebraicIndependent_cons_of_mul_zero
     rwa [(MvPolynomial.finSuccEquiv ℚ (m + 1)).apply_symm_apply Q, map_zero] at h1
   have hX₀_ne : X₀ ≠ 0 := MvPolynomial.X_ne_zero (R := ℚ) (0 : Fin (m + 1))
   have hP0_poly : P = 0 := by
-    ext d
+    refine Polynomial.ext fun d ↦ ?_
     rw [Polynomial.coeff_zero]
     by_cases hd : d ∈ P.support
     · have hc := congrArg (fun p ↦ p.coeff d) hQ0
@@ -203,24 +204,30 @@ theorem algebraicIndependent_div_inl_zero
       let φ : Fin (M_rest + 2) → Fin (k + 1) ⊕ Fin N :=
         Fin.cases (.inr j_fin) (Fin.cases (.inl 0) (fun t ↦ (e_rest t).1))
       have hφ_inj : Function.Injective φ := by
-        intro u v
-        refine Fin.cases ?_ (fun u' ↦ ?_) u
-        · refine Fin.cases (fun _ ↦ rfl) (fun v' ↦ ?_) v
-          refine Fin.cases (fun h ↦ ?_) (fun t h ↦ ?_) v'
-          · simp [φ] at h
-          · exact False.elim ((e_rest t).2.1 h.symm)
-        · refine Fin.cases (fun h ↦ ?_) (fun v' ↦ ?_) v
-          · refine Fin.cases (fun h' ↦ ?_) (fun t h' ↦ ?_) u'
-            · simp [φ] at h
-            · exact False.elim ((e_rest t).2.1 h)
-          · intro h
-            refine congrArg Fin.succ ?_
-            revert h
-            refine Fin.cases ?_ (fun t₁ ↦ ?_) u'
-            · refine Fin.cases (fun _ ↦ rfl) (fun t₂ h ↦ ?_) v'
-              exact False.elim ((e_rest t₂).2.2 h.symm)
-            · refine Fin.cases (fun h ↦ ?_) (fun t₂ h ↦ ?_) v'
-              · exact False.elim ((e_rest t₁).2.2 h)
+        intro u v h
+        rcases Fin.eq_zero_or_eq_succ u with rfl | ⟨u₁, rfl⟩
+        · rcases Fin.eq_zero_or_eq_succ v with rfl | ⟨v₁, rfl⟩
+          · rfl
+          · rcases Fin.eq_zero_or_eq_succ v₁ with rfl | ⟨t₂, rfl⟩
+            · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+              nomatch h
+            · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+              exact False.elim ((e_rest t₂).2.1 h.symm)
+        · rcases Fin.eq_zero_or_eq_succ v with rfl | ⟨v₁, rfl⟩
+          · rcases Fin.eq_zero_or_eq_succ u₁ with rfl | ⟨t₁, rfl⟩
+            · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+              nomatch h
+            · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+              exact False.elim ((e_rest t₁).2.1 h)
+          · refine congrArg Fin.succ ?_
+            rcases Fin.eq_zero_or_eq_succ u₁ with rfl | ⟨t₁, rfl⟩
+            · rcases Fin.eq_zero_or_eq_succ v₁ with rfl | ⟨t₂, rfl⟩
+              · rfl
+              · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+                exact False.elim ((e_rest t₂).2.2 h.symm)
+            · rcases Fin.eq_zero_or_eq_succ v₁ with rfl | ⟨t₂, rfl⟩
+              · simp only [φ, Fin.cases_zero, Fin.cases_succ] at h
+                exact False.elim ((e_rest t₁).2.2 h)
               · simp only [φ, Fin.cases_succ] at h
                 exact congrArg Fin.succ (e_rest.injective (Subtype.ext h))
       have hcard_eq : M_rest + 2 = Fintype.card (Fin (k + 1) ⊕ Fin N) := by
@@ -289,7 +296,7 @@ theorem algebraicIndependent_div_inl_zero
     | inl i => rfl
     | inr a =>
       change ys a = if (eα.symm a).1 < N then w (eα.symm a) else base 0 * w (eα.symm a)
-      rw [if_pos (eα.symm a).2]
+      simp only [(eα.symm a).2, ↓reduceIte]
       dsimp [w]
       rw [eα.apply_symm_apply]
   rw [hfinal_eq]
@@ -633,7 +640,7 @@ private def stageVecAux {k N : ℕ} (base : Fin (k + 1) → ℝ) (y : Fin N → 
       else
         Fin.cons 0 (stageVecAux base y m)
 
-private def stagePolyAux {R σ : Type*} [Zero R] {k N : ℕ}
+private def stagePolyAux {R σ : Type*} [CommSemiring R] {k N : ℕ}
     (baseP : Fin (k + 1) → MvPolynomial σ R) (yP : Fin N → MvPolynomial σ R) :
     ∀ m : ℕ, Fin (k + 1 + m) → MvPolynomial σ R
   | 0 => baseP
@@ -679,7 +686,7 @@ private lemma idxYAux_val {k N : ℕ} (m : ℕ) (j : Fin N) (hj : j.1 < m) :
   | succ m ih =>
     dsimp [idxYAux]
     split_ifs with hjm
-    · subst hjm; change 0 = m + 1 - 1 - j.1; omega
+    · change 0 = m + 1 - 1 - j.1; omega
     · have hj_lt : j.1 < m := Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hj) hjm
       change (idxYAux (k := k) m j hj_lt).1 + 1 = m + 1 - 1 - j.1
       rw [ih hj_lt]; omega
@@ -692,7 +699,7 @@ private lemma stageVecAux_idxYAux {k N : ℕ} (base : Fin (k + 1) → ℝ) (y : 
   | succ m ih =>
     have hm_lt : m < N := Nat.lt_of_succ_le hm_le
     dsimp [stageVecAux, idxYAux]
-    rw [dif_pos hm_lt]
+    simp only [hm_lt, ↓reduceDIte]
     split_ifs with hjm
     · simp only [Fin.cons_zero]
       exact congrArg y (Fin.ext hjm.symm)
@@ -1242,18 +1249,33 @@ theorem algebraicIndependent_shortIntegral_periods_and_heightMatrix
           aeval evalP (M_poly pq.1.1 pq.1.2) +
             (n : ℂ) * (8 * (ω₁ : ℂ) * (2 * Real.pi * I) * e_ℓ (δ_entry pq)) := by
       intro n pq
-      dsimp -zeta only [M_poly, δ_entry]
-      rw [Matrix.of_apply]
+      have hM_eq : M_poly pq.1.1 pq.1.2 =
+          if hlt : pq.1.1 < pq.1.2 then
+            HPoly (.inr ⟨(pq.1.1, pq.1.2), hlt⟩) - HPoly (.inl pq.1.1) - HPoly (.inl pq.1.2)
+          else if hgt : pq.1.2 < pq.1.1 then
+            HPoly (.inr ⟨(pq.1.2, pq.1.1), hgt⟩) - HPoly (.inl pq.1.2) - HPoly (.inl pq.1.1)
+          else C 2 * HPoly (.inl pq.1.1) := rfl
+      have hδ_eq : δ_entry pq =
+          if hlt : pq.1.1 < pq.1.2 then
+            Δ_ab (.inr ⟨(pq.1.1, pq.1.2), hlt⟩) - Δ_ab (.inl pq.1.1) - Δ_ab (.inl pq.1.2)
+          else 2 * Δ_ab (.inl pq.1.1) := rfl
+      rw [hM_eq, hδ_eq]
+      have hsub3 : ∀ (ev : ι_tot × ι_tot → ℂ) (x y z : MvPolynomial (ι_tot × ι_tot) K_gauss),
+          aeval ev (x - y - z) = aeval ev x - aeval ev y - aeval ev z :=
+        fun ev x y z ↦ by rw [map_sub, map_sub]
       by_cases hlt : pq.1.1 < pq.1.2
-      · rw [dif_pos hlt, dif_pos hlt, map_sub, map_sub, map_sub, map_sub,
+      · simp only [hlt, ↓reduceDIte]
+        have he_sub :
+            e_ℓ (Δ_ab (.inr ⟨(pq.1.1, pq.1.2), hlt⟩) - Δ_ab (.inl pq.1.1) - Δ_ab (.inl pq.1.2)) =
+              e_ℓ (Δ_ab (.inr ⟨(pq.1.1, pq.1.2), hlt⟩)) - e_ℓ (Δ_ab (.inl pq.1.1)) -
+                e_ℓ (Δ_ab (.inl pq.1.2)) := by
+          rw [map_sub, map_sub]
+        rw [hsub3, hsub3,
           hH_gal_ab n (.inr ⟨(pq.1.1, pq.1.2), hlt⟩), hH_gal_ab n (.inl pq.1.1),
-          hH_gal_ab n (.inl pq.1.2), map_sub, map_sub]
+          hH_gal_ab n (.inl pq.1.2), he_sub]
         ring
       · have hnot_gt : ¬ (pq.1.2 < pq.1.1) := not_lt.mpr pq.2
-        have heq_pq : pq.1.1 = pq.1.2 := le_antisymm pq.2 (not_lt.mp hlt)
-        rw [dif_neg hlt, dif_neg hlt, dif_neg hnot_gt]
-        conv_lhs => rw [← heq_pq]
-        conv_rhs => rw [← heq_pq]
+        simp only [hlt, hnot_gt, ↓reduceDIte]
         rw [map_mul, map_mul, MvPolynomial.aeval_C, MvPolynomial.aeval_C, map_ofNat,
           hH_gal_ab n (.inl pq.1.1), map_mul, map_ofNat]
         ring
@@ -1362,7 +1384,7 @@ theorem algebraicIndependent_shortIntegral_periods_and_heightMatrix
       intro hm_succ t
       have hm_lt : m < N := Nat.lt_of_succ_le hm_succ
       dsimp [stagePolyAux, stageVecAux]
-      rw [dif_pos hm_lt, dif_pos hm_lt]
+      simp only [hm_lt, ↓reduceDIte]
       refine Fin.cases ?_ (fun t' ↦ ?_) t
       · simp only [Fin.cons_zero]
         exact hy_poly_P ⟨m, hm_lt⟩
@@ -1385,7 +1407,7 @@ theorem algebraicIndependent_shortIntegral_periods_and_heightMatrix
       intro hm_succ idx hidx γ hB hM t
       have hm_lt : m < N := Nat.lt_of_succ_le hm_succ
       dsimp [stagePolyAux, stageVecAux]
-      rw [dif_pos hm_lt, dif_pos hm_lt]
+      simp only [hm_lt, ↓reduceDIte]
       refine Fin.cases ?_ (fun t' ↦ ?_) t
       · simp only [Fin.cons_zero]
         have hne_idx : (⟨m, hm_lt⟩ : Fin N) ≠ idx := fun h0 ↦ by
@@ -1428,10 +1450,10 @@ theorem algebraicIndependent_shortIntegral_periods_and_heightMatrix
         (by rw [one_mul]; exact hy_poly_P idx_m)
         (fun n ↦ by
           rw [one_mul]
-          dsimp [y_poly, ab] at hSelf_gal ⊢
+          change aeval (evalGalGen (γ_ab ^ n)) (M_poly (e_tri idx_m).1.1 (e_tri idx_m).1.2) = _
           rw [hSelf_gal n, hy_poly_P idx_m])
       dsimp [stageVecAux]
-      rw [dif_pos hm_lt]
+      simp only [hm_lt, ↓reduceDIte]
       exact hcons
   have hsum_finN : AlgebraicIndependent ℚ (Sum.elim base y_scaled) :=
     algebraicIndependent_sum_elim_of_stageVecAux (hstage_AI N le_rfl)
@@ -1456,7 +1478,8 @@ theorem algebraicIndependent_shortIntegral_periods_and_heightMatrix
       cases idx with
       | inl j => rfl
       | inr ij =>
-        dsimp [e_back, y_scaled]
+        change (((8 / c₀ : ℚ) : ℝ) * base 0) * bsdHeightMatrix E Q ij.1.1 ij.1.2 =
+          8 * ω₁ * bsdHeightMatrix E Q (e_tri (e_tri.symm ij)).1.1 (e_tri (e_tri.symm ij)).1.2
         rw [h8ω_eq, e_tri.apply_symm_apply]
     rw [hcomp]
     exact hsum_finN.comp e_back e_back.injective
