@@ -1,10 +1,10 @@
-# First commuted vacuum energy by a curvature correction in four dimensions
+# A universal lower logarithmic rate at negative CMC vacuum breakdown
 
-Paper argument. The algebraic step below changes the time exponent in the continuation proof for **closed negative CMC** slices. It also yields a direct AF proof without the bounded-curvature lifespan theorem, though the numerical AF estimate in MemoryOfCompression.md is stronger. Only the global continuation assertion is proposed here as a result, with the current used in its proof.
+Paper argument. The algebraic step below changes the time exponent in the continuation proof for closed negative constant-mean-curvature (CMC) slices. The quantitative statement concerns an evolving four-dimensional vacuum, and the current is used in its proof.
 
 ## Result and comparison
 
-Use either of the two smooth classes in OneSidedContinuation.md. The spacetime is a $3+1$ dimensional vacuum with time interval $[t_0,t_*)$, $t_*<\infty$, vanishing shift, $T=n^{-1}\partial_t$ and $k=-\partial_tg/(2n)$. In the closed CMC case $\operatorname{tr}k=t$ and $t_*<0$. In the normalized AF maximal case use the initial regularity and asymptotics of Parlongue with the additional compact-strip decay and global coordinates specified there. Put
+Let a smooth four-dimensional vacuum development have a smooth foliation by closed Cauchy surfaces $\Sigma_t$ of constant mean curvature $\operatorname{tr}k=t$ on $[t_0,t_*)$ with $t_*<0$, in the setting of Wang Theorem 1.1. Use shift zero by normal transport, lapse $n>0$, $T=n^{-1}\partial_t$ and $k=-\partial_t g/(2n)$. Put
 $$
  H=|\nabla T|_G,\qquad G=\mathbf g+2T^\flat\otimes T^\flat,\qquad
  L(t)=\sup_{\Sigma_t} n H,\qquad Q(t)=1+\int_{t_0}^t L .
@@ -14,7 +14,7 @@ $$
  \begin{pmatrix}D&-S\\ S&D\end{pmatrix},
  \quad D=n((\operatorname{tr}k)I-2k),\quad S v=\mathcal D n\times v
 $$
-in spatial orthonormal frames, $\mathcal D$ the slice connection. This is the positive critical-root convention in the companion.
+in spatial orthonormal frames, $\mathcal D$ the slice connection. This is the positive part of the critical root in the convention of Burtscher–Grant–LeFloch. Changing the cross product sign does not change its value.
 
 **Theorem.** There is a numerical $A<\infty$ such that on every proper subinterval, writing $W=\mathbf{Rm}$,
 $$
@@ -26,9 +26,11 @@ $$
  \liminf_{t\uparrow t_*}
  \frac{\int_{t_0}^t P(s)\,ds}{\log((t_*-t_0)/(t_*-t))}\ge c>0 \tag{2}
 $$
-for a numerical $c$. The proof never uses a uniform positive lower lapse as an input. An arbitrarily large critical root on very narrow time intervals is permitted by the contrapositive of (2), even with infinite weighted time square, and the mean is a **lower** logarithmic mean.
+for a numerical $c$. The proof never uses a uniform positive lower lapse as an input. The use of a **lower** logarithmic mean and the first time power matters. At the level of testing scalar profiles the continuation condition allows narrow peaks even with infinite weighted time square. This is not an assertion that a vacuum evolution with such unbounded peaks exists. Smooth continuation on compact slices itself bounds the critical root at the endpoint.
 
-Compare the conjecture of [Burtscher–Grant–LeFloch, arXiv:1105.0168, §4](https://arxiv.org/abs/1105.0168), [Wang, arXiv:1004.2938, Theorem 1.1](https://arxiv.org/abs/1004.2938), [Reiris, arXiv:0705.3070, Theorem 5(3)](https://arxiv.org/abs/0705.3070), and [Parlongue, arXiv:1004.4309, Theorem 1.1.4](https://arxiv.org/abs/1004.4309). The fixed-trace reduction $L\le C P+C_{\rm data}$ is elementary in these gauges, since the trace of the six-dimensional matrix is $2n\operatorname{tr}k$ and the lapse is bounded above. The finite-integral CMC corollary alone is close to the existing observations of BGL and Wang. The substance of (1)–(2) is control through potentially unbounded accumulated deformation, in first time power, prior to the recovery of a uniform lapse bound. No general-gauge or generic cosmic censorship conclusion is asserted.
+Compare the conjecture of [Burtscher–Grant–LeFloch, arXiv:1105.0168, §4.2](https://arxiv.org/abs/1105.0168), [Wang, arXiv:1004.2938, Theorem 1.1](https://arxiv.org/abs/1004.2938), and [Reiris, arXiv:1002.3302, equations (29)–(31)](https://arxiv.org/abs/1002.3302). Reiris retains a source norm in the first-order Bel–Robinson inequality and estimates curvature using additional geometric bounds. Here an algebraic correction removes the isolated curvature source in the divergence before the estimates. The substance of (1)–(2) is control through potentially unbounded accumulated deformation, in first time power, prior to the recovery of a uniform lapse bound. The finite-integral corollary alone is close to the existing observations of BGL and Wang. No general-gauge or generic cosmic censorship conclusion is asserted.
+
+The fixed-trace comparison used below is $L\le 3P+C_{\rm data}$. Indeed the displayed real matrix represents the Hermitian $D+iS$ with each eigenvalue twice. The sum of the three eigenvalues is $nt$. Each is at most $P$, hence at least $nt-2P$. Both $D$ and $S$ have operator norm at most $2P+|nt|$ in the pointwise estimate. Thus $n|k|\le\sqrt3(P+|nt|)$ and $|\mathcal D n|\le2P+|nt|$. Use $nH=((n|k|)^2+|\mathcal D n|^2)^{1/2}$ and $n\le 3/t^2$ from the lapse equation.
 
 ## 1. A pointwise divergence identity
 
@@ -39,7 +41,12 @@ $$
 $$
 No second derivative of $U$ is placed on the right. The correction need not be causal.
 
-For reference the polarized two-form stress is obtained from $S_{ab}(F)=F_{ac}F_b{}^c-\mathbf g_{ab}F_{cd}F^{cd}/4$ and the future current is $-S^a{}_b U^b$. In its divergence, derivatives of observer slots of $J$ cost $C H Y^2$. Commuting the curl and divergence of $W$ once, their uncommuted values vanish by vacuum Bianchi, and the two sources for $\nabla W$ are algebraic quadratic terms in $W$. Thus all other terms are scalar contractions of
+For reference the polarized two-form stress is obtained from $S_{ab}(F)=F_{ac}F_b{}^c-\mathbf g_{ab}F_{cd}F^{cd}/4$ and the future current is $-S^a{}_b U^b$. For two forms $F,H_0$ the polarization is
+$$
+ S_{ab}(F,H_0)=\tfrac12(F_{ac}(H_0)_b{}^c+(H_0)_{ac}F_b{}^c)
+ -\tfrac14\mathbf g_{ab}F_{cd}(H_0)^{cd}.
+$$
+Use this polarization when summing spectator indices. In the divergence of $J$, derivatives of observer slots of $J$ cost $C H Y^2$. Commuting the curl and divergence of $W$ once, their uncommuted values vanish by vacuum Bianchi, and the two sources for $\nabla W$ are algebraic quadratic terms in $W$. Thus all other terms are scalar contractions of
 $$
  W\, W\,\nabla W \tag{4}
 $$
@@ -63,7 +70,7 @@ $$
 $$
 is symmetric in **all five unprimed indices**. Indeed the skew part of any two of them is its alternating trace times the alternating form, and each such trace vanishes. The conjugate statement holds for $\nabla W^-$. The map $U^{AA'}$ identifies the two spin spaces, carrying their alternating forms into nonzero constant multiples of one another since $U$ is unit timelike. In an adapted frame all these operations have numerical bounds in the observer norm.
 
-Expand (4) by chirality. If the differentiated factor has the opposite chirality to **both** undifferentiated ones, move its derivative by the ordinary divergence product rule onto the other factors. This contributes a vector of size $O(Z^3)$ and errors of size $O(H Z^3)$. The remaining terms now each have an undifferentiated curvature of the same chirality as the differentiated one. This step uses the full derivative slot before reducing its symmetric spinor, so no differential operation on the symmetry constraint has been assumed. It remains to treat these latter terms.
+Expand (4) by chirality. The Hodge star on a curvature pair is parallel, so the chiral projections commute with $\nabla$. If the differentiated factor has the opposite chirality to **both** undifferentiated ones, move its derivative by the ordinary divergence product rule onto the other factors. This contributes a vector of size $O(Z^3)$ and errors of size $O(H Z^3)$. The remaining terms now each have an undifferentiated curvature of the same chirality as the differentiated one. This step uses the full derivative slot before reducing its symmetric spinor, so no differential operation on the symmetry constraint has been assumed. It remains to treat these latter terms.
 
 Take the common chirality to be $+$, conjugating if needed. Use $U$ just for algebraic identification of the primed indices with unprimed ones. Every scalar contraction becomes a sum of complete alternating pairings of the following groups of slots:
 $$
@@ -76,7 +83,7 @@ Indeed the metric and volume contractions reduce to alternating tensors, and fur
 
 ### 1b. Converting the two pairs to a divergence
 
-Here are details of the tensor conversion, including the derivative placement. By the just-proved symmetry put the selected two pairs on slots $A,B$ of $\Psi_{ABCD}$ and of $\chi^{AB}{}_{EFG E'}$. Use a remaining symmetric slot of $\chi$ as the covariant derivative index. This is legitimate **before** differentiating in (5), since the once-differentiated vacuum Bianchi identity gives exactly the symmetric tensor just described. The two paired slots become a spacetime two-form contraction. In local spinor notation,
+Here are details of the tensor conversion, including the derivative placement. By the just-proved symmetry put the selected two pairs on slots $A,B$ of $\Psi_{ABCD}$ and of $\chi^{AB}{}_{EFG E'}$. Use a remaining symmetric slot of $\chi$ as the covariant derivative index. This is legitimate **before** differentiating in (5), since the vacuum Bianchi equation on the first derivative gives exactly the symmetric tensor just described. The two paired slots become a spacetime two-form contraction. In local spinor notation,
 $$
  W^+_{aa'bb'cc'dd'} U^{dd'}
    =\bar\epsilon_{a'b'}\Psi_{abcd}U^d{}_{c'},\qquad
@@ -89,7 +96,18 @@ $$
  P^{ab c}=(\nabla_e W^{+\,ab}{}_{fg})\,
                  \mathcal B^{c e f g}(U,W), \tag{6}
 $$
-where $\mathcal B$ is algebraic, linear in the remaining curvature (or its chiral projection), and contains **neither** of the two indices $a,b$ in the first curvature pair. The conversion by the inverse link is polynomial on the unit hyperboloid, by the determinant formula. Thus
+where $\mathcal B$ is algebraic, linear in the remaining curvature (or its chiral projection), and contains **neither** of the two indices $a,b$ in the first curvature pair.
+
+For an explicit check fix $\epsilon_{01}=1$ and the convention $\mathbf g_{AA'BB'}=-\epsilon_{AB}\bar\epsilon_{A'B'}$. Define $M^D{}_{C'}=\bar\epsilon_{C'D'} U^{DD'}$ and $N^{C'}{}_D=(M^{-1})^{C'}{}_D$. Since $\det M=-\mathbf g(U,U)/2=1/2$, we have $N=2\operatorname{adj}M$, linear in $U$. Let $\bar E^{A'B'}=\bar\epsilon^{A'D'}\bar\epsilon^{B'E'}\bar\epsilon_{D'E'}$ denote the raised alternating tensor, so $\bar E^{A'B'}\bar\epsilon_{A'B'}=2$. Write the target contraction as
+$$
+ \Psi_{ABCD}\,\chi^{AB}{}_{EFG E'}\,R^{CD\,EE'\,FG}.
+$$
+Here both $A,B$ on $\chi$ are raised by the inverse alternating tensor, and every residual pairing including the other curvature is in $R$. Take
+$$
+ \mathcal B^{CC'\, EE'\, FF'\, GG'}
+  =\tfrac14 N^{C'}{}_D\,\bar E^{F'G'}\, R^{CD\,EE'\,FG}.
+$$
+Indeed in (6) the contraction on the raised first pair gives $\bar E^{A'B'}\bar\epsilon_{A'B'}=2$, the last primed pair gives another 2, and $MN$ is the identity. The two minus signs from raising two vector indices cancel. This writes down the coefficient without either Maxwell index, including when the remaining slots of $\chi$ pair with $U$ links in $R$. It gives an invariant expression since $M$ and its inverse are maps of the two spin spaces. The conjugate construction interchanges the two types of slot. Thus
 $$
  |P|\le C ZY,\qquad
  |\nabla_a P^{ab c}|\le C(Z^3+Y^2+H ZY).
@@ -114,30 +132,26 @@ This is (5), including the term quadratic in $H$. All the spinor expressions wit
 
 Now use $U=T$ on the prescribed foliation. In estimates below $B(t)$ denotes an increasing bound of the form $C_{\rm data} e^{C Q(t)}$, allowed to increase by finitely many fixed powers and numerical exponent changes. In particular a factor $B$ multiplying the highest energy inside a Gronwall exponent is **not** permitted. We check that this convention works on the whole time interval, including when $Q$ grows arbitrarily fast.
 
-Write $m=\operatorname{tr}k$, $V=|k|^2$, and $c_0=0$ in AF or $1$ in CMC. The equation $(-\Delta_g+V)n=c_0$ gives $0<n\le C_{\rm data}$ by the maximum principle, using $V\ge t_*^2/3$ in CMC and normalization at infinity in AF. In either case the spatial metric and inverse are comparable to their initial values with factors $e^{2Q}$. Scalar Sobolev constants thus cost $B$ (use the inhomogeneous inequality on the closed slices). In CMC the volume is increasing and bounded on the given time interval since $\partial_t d\mu_g=-nm\,d\mu_g$.
+Write $m=\operatorname{tr}k=t$, $V=|k|^2$ and $c_0=1$. The equation $(-\Delta_g+V)n=c_0$ gives $0<n\le3/t^2$ by the maximum principle since $V\ge t^2/3$. The spatial metric and inverse are comparable to their initial values with factors $e^{2Q}$. Indeed differentiate the norm of a fixed vector using $\partial_tg=-2nk$. Thus scalar inhomogeneous $H^1\to L^6$ and $W^{1,6}\to L^\infty$ constants cost at most $B$ by changing norms and volume in the inequalities of the fixed initial metric. Only fixed powers of these comparison factors occur. The volume is increasing and bounded on this interval since $\partial_t d\mu_g=-nt\,d\mu_g$.
 
 The uncommuted Maxwell estimate gives $\|Z\|_2\le B$, and Codazzi and Gauss give
 $$
  \|\mathcal D k\|_2+\|k\|_4+\|\mathrm{Ric}(g)\|_2\le B .
 $$
-For the latter, integrate the squared antisymmetric derivative as in OneSidedContinuation.md §1. In an eigenframe the curvature term is $\sum_{i<j}\sec_{ij}(\lambda_i-\lambda_j)^2$, with extrinsic part $|k|^4-m\sum_i\lambda_i^3$. Absorb the cubic by Young and use the bounded $\int m^4$, the magnetic curvature norm and the bound $C\|Z\|_2\|k\|_4^2$ for the ambient part.
+For the latter use $\operatorname{div}k=0$ and $\mathcal D_i k_{jl}-\mathcal D_j k_{il}=\pm W_{ij l T}$. Integrating the cross term of the squared antisymmetric derivative by parts with Ricci commutation gives the integral of $|\mathcal D k|^2$ plus the algebraic curvature term, with right side bounded by $C\int Z^2$. In an eigenframe the curvature term is $\sum_{i<j}\sec_{ij}(\lambda_i-\lambda_j)^2$, with extrinsic part $|k|^4-m\sum_i\lambda_i^3$. Absorb the cubic by Young and use the bounded $\int m^4$, the magnetic curvature norm and the bound $C\|Z\|_2\|k\|_4^2$ for the ambient part.
 
-A useful simplification in AF avoids a growing coefficient times $\|k\|_2$. On a single slice integration by parts gives
+On a single slice integration by parts gives
 $$
  \|\mathcal D n\|_4^2\le C\|n\|_\infty\|\mathcal D^2 n\|_2.
 $$
-Indeed integrate $\operatorname{div}(n|\mathcal Dn|^2\mathcal D n)$, with vanishing boundary flux by the stated decay. Thus by Bochner
+Indeed integrate $\operatorname{div}(n|\mathcal Dn|^2\mathcal D n)$ on the closed slice. Thus by Bochner
 $$
  X^2=\|\mathcal D^2 n\|_2^2\le \|\Delta n\|_2^2+\|\mathrm{Ric}\|_2\|\mathcal D n\|_4^2
  \le B^2+B X .
 $$
-This also holds in CMC. The evolution of $|k|^2$ in AF is precisely
-$$
- \partial_t|k|^2=-2 k:\mathcal D^2 n+2 n\,\mathrm{Ric}:k
-$$
-since $\partial_t g=-2nk$ cancels the cubic and $m=0$. Volume is fixed, so the upper derivative of $\|k\|_2$ is at most $C X+C\|n\|_\infty\|\mathrm{Ric}\|_2\le B$. Hence $\|k\|_2\le B$ on the finite interval. In CMC this already follows by volume. Testing the lapse equation by $1-n$ in AF or by $n$ in CMC gives $\|\mathcal D n\|_2\le B$. Consequently $\|k\|_6+\|\mathcal D n\|_6\le B$.
+The volume bound and the $L^4$ estimate give $\|k\|_2\le B$. Testing the lapse equation by $n$ gives $\|\mathcal D n\|_2\le B$. Consequently $\|k\|_6+\|\mathcal D n\|_6\le B$.
 
-We require $H$ itself in $L^6$, not just $nH$. To make this step explicit, let $q=\log n$, $w=|\mathcal D q|^2$. Then $\Delta q=V-c_0/n-w$. Integration gives $\|\mathcal D q\|_2\le B$ (and $\int n^{-1}\le B$ in CMC). In AF the limiting outward flux of $q$ equals that of $n$, namely $\int n V\ge0$. The Bochner formula is
+We require $H$ itself in $L^6$, not just $nH$. To make this step explicit, let $q=\log n$, $w=|\mathcal D q|^2$. Then $\Delta q=V-c_0/n-w$. Integration gives $\|\mathcal D q\|_2\le B$ and $\int n^{-1}\le B$, since $\int(V-w-1/n)=0$. The Bochner formula is
 $$
  \tfrac12\Delta w=|\mathcal D^2 q|^2+\mathcal D q\cdot\mathcal D V+
  (c_0/n)w-\mathcal D q\cdot\mathcal D w+\mathrm{Ric}(\mathcal D q,\mathcal D q).
@@ -148,7 +162,7 @@ $$
 \qquad
  \|u\|_{24}^8\le B\big(\|u\|_{18}^6+\|u\|_{21}^7+\|u\|_{16}^8+\|u\|_8^8\big).
 $$
-Use $V\in L^3$, $\mathcal D V\in L^{3/2}$ and Sobolev on $w^2$. Interpolating each norm between 2 and 24 strictly lowers the top exponent on the right. This proves $\|H\|_6\le B$. The AF identities can be exhausted at each proper time, where $n$ has a positive minimum on the slice. They give estimates independent of this minimum.
+Use $V\in L^3$, $\mathcal D V\in L^{3/2}$ and Sobolev on $w^2$. Interpolating each norm between 2 and 24 strictly lowers the top exponent on the right. This proves $\|H\|_6\le B$. All computations are on individual compact slices where the smooth lapse has a positive minimum. The resulting estimates are independent of this minimum.
 
 ## 3. Closing the energy in first time power
 
@@ -166,7 +180,7 @@ $$
  \int n|\operatorname{div}(J+K)|\le C L\left[y^2+B(1+y)^{3/2}\right]
                                       \le C L y^2+L B_1 .
 $$
-Here $B_1$ again has the allowed form, and the first coefficient is numerical. Neither $\dot n$ nor a time square of $L$ occurs. The zeroth and first commuted currents have vanishing outer flux on compact strips by the decay and Bianchi, and (7) and (3) justify the same exhaustion for the correction (alternatively use cutoffs with bounded gradient tending to zero).
+Here $B_1$ again has the allowed form, and the first coefficient is numerical. Neither $\dot n$ nor a time square of $L$ occurs. There are no spatial boundary terms because the slices are closed.
 
 Integrating (3), then bounding the terminal correction by a small fraction of the principal flux plus $B_1$ using (7), gives
 $$
@@ -179,12 +193,12 @@ $$
  \|\mathcal D D\|_2^2\le C\big(\|\operatorname{curl}D\|_2^2+
     \|\operatorname{div}D\|_2^2+\int|\mathrm{Rm}(g)|\,|D|^2\big).
 $$
-Use the spatial curvature bound and $L^4$ interpolation to absorb the last integral into half the left side plus $B\|D\|_2^2$. First take $D_{ajl}=\mathcal D_a k_{jl}$ with designated slot $j$. The curl and divergence follow by differentiating Codazzi and $\operatorname{div}k=0$, with errors bounded in $L^2$ by $C(\|k Z\|_2+\|\mathrm{Rm}(g) k\|_2)\le B$ by Gauss. Hence $\|\mathcal D^2k\|_2+\|k\|_\infty\le B$ by Sobolev. Next take $D_{aj}=\mathcal D_a\mathcal D_j n$. The new terms are bounded by the $L^2$ norms of $\mathcal D(nV)$ and $\mathrm{Rm}(g)\mathcal D n$, bounded by the preceding estimates and $\|\mathrm{Rm}(g)\|_3\le B$ from Gauss. Thus $\|\mathcal D n\|_\infty\le B$. This proves (1).
+Indeed $\|\mathrm{Rm}(g)\|_2\le B$ by Gauss, and $\|D\|_4^2\le\|D\|_2^{1/2}\|D\|_6^{3/2}$, where $\|D\|_6\le B(\|\mathcal D D\|_2+\|D\|_2)$ by the scalar norm inequality. Thus the last term can be absorbed into half the left side plus $B\|D\|_2^2$ by Young. First take $D_{ajl}=\mathcal D_a k_{jl}$ with designated slot $j$. The curl and divergence follow by differentiating Codazzi and $\operatorname{div}k=0$, with leading term bounded in $L^2$ by $Cy\le B$ from differentiating the ambient curvature, and with projection and commutation errors bounded in $L^2$ by $C(\|k Z\|_2+\|\mathrm{Rm}(g) k\|_2)\le B$ by Gauss. Hence $\|\mathcal D^2k\|_2+\|k\|_\infty\le B$ by the $L^2$ bound on $\mathcal D k$, the div-curl inequality, Sobolev on $|\mathcal D k|$ and then $W^{1,6}$ embedding on $|k|$. Next take $D_{aj}=\mathcal D_a\mathcal D_j n$. The new terms are bounded by the $L^2$ norms of $\mathcal D(nV)$ and $\mathrm{Rm}(g)\mathcal D n$, bounded by the preceding estimates and $\|\mathrm{Rm}(g)\|_3\le B$ from Gauss. Thus $\|\mathcal D n\|_\infty\le B$. This proves (1).
 
 ## 4. A necessary logarithmic rate
 
-If $Q$ were bounded at $t_*$, the bounds on $\mathcal D q$ in $L^2$ and $L^6$ give a uniform bound on $q$ in AF, by homogeneous Sobolev on $q\to0$ and $W^{1,6}$ embedding. In CMC subtract the initial-metric mean, apply Poincaré and the same local embedding, and use $\int n^{-1}\le B$ and the volume lower bound to obtain a point with $n$ bounded below. Hence the lapse is bounded away from zero in both cases. Now (1) implies the uniform deformation bound required in the existing continuation criteria. Specifically the AF assumptions (15)–(17) of Parlongue Theorem 1.1.4 hold by initial energy, inverse lapse and the bounded deformation on a finite interval (also with lapse weight). The original geometric and asymptotic assumptions were imposed on the initial slice. In CMC Wang Theorem 1.1 applies. Equivalently in CMC the inverse volume radius is bounded by metric comparison, the reduced volume is bounded, and the first-order Bel–Robinson energy is bounded by §3 and the observer estimates, as in Reiris Theorem 5. Thus breakdown forces $Q\to\infty$.
+If $Q$ were bounded at $t_*$ then (1) gives uniform bounds for $|k|$ and $|\mathcal D n|$. At a spatial minimum of $n$, $1=-\Delta n+Vn\le \|k\|_\infty^2\,\min n$, so the lapse has a uniform positive lower bound. Thus $|k|+|\mathcal D\log n|$ is uniformly bounded on a finite time interval. This gives condition (1.11) of Wang Theorem 1.1, which extends the spacetime together with the negative CMC foliation. We use this smooth continuation theorem directly, without inferring a smooth conclusion from a finite-regularity extension. Thus breakdown forces $Q\to\infty$.
 
 By the upper lapse bound and (1), $Q'=L\le C_{\rm data}e^{A Q}$, with a numerical $A>0$. Integrating $-(e^{-A Q})'\le A C_{\rm data}$ from $t$ to $t_*$ gives $e^{-A Q(t)}\le A C_{\rm data}(t_*-t)$. The fixed-trace comparison $L\le C P+C_{\rm data}$ now proves (2). No passage from a subsequence of good times to a regular slice at the endpoint was assumed.
 
-**Scope.** The spinor algebra is special to four-dimensional vacuum. The correction in (3) has indefinite sign on null boundaries, so simply running this proof on a shrinking cone is not justified. The logarithmic conclusion controls a prescribed finite-time foliation, with the AF estimate quantitatively superseded by MemoryOfCompression.md. The proof uses the cited global continuation theorems only after recovery of uniform geometry. Their use on paper is not a formal verification of them.
+**Scope.** The spinor algebra is special to four-dimensional vacuum. The correction in (3) has indefinite sign on null boundaries, so simply running this proof on a shrinking cone is not justified. The logarithmic conclusion controls a prescribed closed negative CMC foliation. The use of the smooth continuation theorem on paper is not a formal verification of it.
