@@ -191,12 +191,12 @@ def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
 
 /-- Rate of suppression for a family with a positive logical rate.
 The physical count is n and the number of extra input wires is a.
-The last two terms use the orthogonal logical frame in WidthProfile.md. -/
+The first rate uses Accessible.md. The last two use WidthProfile.md. -/
 def suppression (n a D : ℕ) : ℝ :=
   let w := 1 + (a : ℝ) / n
   let h := 1 + Real.log w
   let t := ((D : ℝ) + 1) * 2 ^ (5 * D)
-  max t⁻¹ (max ((2 : ℝ) ^ D * Real.sqrt (w * h))⁻¹ (Real.sqrt (t * h))⁻¹)
+  max (2 ^ (3 * D) * Real.sqrt ((D : ℝ) + 1))⁻¹ (max ((2 : ℝ) ^ D * Real.sqrt (w * h))⁻¹ (Real.sqrt (t * h))⁻¹)
 
 /-- Existence statement for the combined final stage. The family may depend
 on d. The threshold and the resource budget are per physical output qubit.
@@ -309,5 +309,31 @@ def Claim.sandwichBound : Prop :=
         Clifford C → (axisRank g : ℝ) ≤ β b * n → Shallow d M →
         probability (band H (ε b * n)) (M *ᵥ prepared V C g) ≤
           B b * Real.exp (-(c b * n))
+
+/-- Both shallow circuits may use the entire width, with arbitrary discard.
+The family is chosen before the initial depth. The cut, resource and
+probability constants can depend on both depths. See Accessible.md. -/
+def Claim.unlimitedSandwich : Prop :=
+  ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℕ → ℝ),
+    (∀ D, 0 < ε D ∧ 0 < β D ∧ 0 < c D ∧ 1 ≤ B D) ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ LocalFamily H k Δ ∧
+      ∀ (D a : ℕ) (V C M : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
+        Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β D * n → Shallow d M →
+        probability (band H (ε D * n)) (M *ᵥ prepared V C g) ≤
+          B D * Real.exp (-(c D * n))
+
+/-- Both end depths are prescribed before selecting the simple graph.
+There is no width bound, return test, multiplicity, field or weight.
+Both cuts are strictly inside the original difficult triangle. -/
+def Claim.unlimitedCSS : Prop :=
+  ∀ D d : ℕ, ∃ (Δ : ℕ) (a b : ℚ) (β c B : ℝ),
+    0 < a ∧ a < b ∧ b < 3 * a / 2 ∧ b < 1 / 4 + a / 2 ∧ b < 1 / 2 ∧
+    0 < β ∧ 0 < c ∧ 1 ≤ B ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ SimpleCSS H Δ ∧
+      (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
+      ∀ (r : ℕ) (V C M : Op (Full n r)) (g : List (Label (Full n r) × ℝ)),
+        Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → Shallow d M →
+        probability (band H (b : ℝ)) (M *ᵥ prepared V C g) ≤
+          B * Real.exp (-(c * n))
 
 end TruthMines.Results.ReverseMagic

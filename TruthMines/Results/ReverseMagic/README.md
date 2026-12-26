@@ -1,5 +1,11 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## Arbitrary width with both shallow stages
+
+Start with Accessible.md. It removes the initial width restriction in SwapPath.md. For arbitrary prescribed initial and final depths, the new target Claim.unlimitedSandwich allows the two arbitrary full-width stages to surround a global Clifford and interleaved rotations with linear transported span. It permits unrestricted discard and exponentially suppresses low-band probability. For a fixed final depth the same family works for every initial depth, with different cut and rates. Claim.unlimitedCSS gives the analogous two-body result for a simple signed bipartite graph family chosen after both depths. The accessible-volume lemma also improves the unrestricted-width depth coefficient to 1/3 at a fixed cut in the earlier one-full-layer, approximate-return and simple-graph alternatives.
+
+The history below records different scopes of the proof. In particular the two-color proof can be skipped by reading Anchors.md Sections 2-3, then SwapPath.md Sections 2-4 and Accessible.md Sections 2-6, with the twirl and positive-product prerequisites from Exponential.md.
+
 ## Prescribed depth on the whole workspace
 
 The new paper theorem is Claim.sandwichBound. Read Anchors.md Sections 2-3, SwapPath.md and Anchors.md Sections 6-7. For any prescribed full-width terminal depth there is a bounded-degree family excluding arbitrary initial fixed depth at any fixed linear width ratio, as well as any fixed block-size product at unlimited width. Between the two stages allow an arbitrary global Clifford and a linear transported binary span of interleaved rotations. The entire workspace can be discarded except for the output. The probability of the low-energy band is exponentially small. The positive cut and rates may depend on the fixed preparation bounds. The simple bipartite two-body consequence is established for the unbounded-width block-product case. The separate full-width one-layer theorem below retains its stronger growing-depth and unrestricted-width quantifiers.
@@ -10,7 +16,7 @@ This is a research and handoff branch. Its statements record successive scopes. 
 
 ## Current results
 
-The latest probability estimates are in SparseMoment.md and WidthProfile.md.
+The width-specific probability estimates begin in SparseMoment.md and WidthProfile.md.
 The latter uses the positive logical rate in Eq. (150) of arXiv:2609.40220v1.
 Read Exponential.md first for the subspace selection, whole-coset comparison
 and the discrete vacuum filter. The changes replace the L^4 coloring there by
