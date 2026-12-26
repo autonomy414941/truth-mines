@@ -54,10 +54,9 @@ private theorem chargeCayley_preserving :
 private theorem reflected_chargeCayley (t : ℝ) :
     1-star (un1Entry (chargeCayley t))=2/(1+Complex.I*(t:ℂ)) := by
   rw [chargeCayley,un1Entry_mul,negPhase,un1Entry_scalar,scalarCayleyChart_entry]
-  simp only [neg_one_mul,Complex.star_def,map_neg,map_div,map_add,map_sub,map_one,map_mul,
-    Complex.conj_I,Complex.conj_ofReal,neg_mul]
-  field_simp [scalar_one_add_I_ne_zero t]
-  ring
+  simp only [neg_one_mul,Complex.star_def,map_neg,map_div₀,map_add,map_sub,map_one,map_mul,
+    Complex.conj_I,Complex.conj_ofReal,neg_mul,mul_neg,sub_neg_eq_add]
+  field_simp [scalar_one_add_I_ne_zero t] <;> ring
 
 private theorem chargeCauchy_integrand (δ : ℂ) (t : ℝ) :
     cauchyPDF 0 1 t*jacobiChargeWeight δ (un1Entry (chargeCayley t))=
@@ -89,7 +88,7 @@ private theorem chargeCauchy_integrand (δ : ℂ) (t : ℝ) :
   congr 1
   rw [show (Real.log 2*(2*δ.re))=(2*δ.re*Real.log 2) by ring]
   rw [show 2*(δ*((Real.log 2:ℂ)-Complex.log w)).re=
-      2*δ.re*Real.log 2-2*(δ*Complex.log w).re by simp [Complex.mul_re];ring,
+      2*δ.re*Real.log 2-2*(δ*Complex.log w).re by simp only [Complex.mul_re,Complex.sub_re,Complex.sub_im,Complex.ofReal_re,Complex.ofReal_im];ring,
     Real.exp_sub,div_eq_mul_inv,← Real.exp_neg]
   have he : -(2*(Complex.log w).re)+ -(2*(δ*Complex.log w).re)=
       2*((-(δ+1))*Complex.log w).re := by simp [Complex.mul_re];ring
@@ -106,9 +105,11 @@ theorem jacobiCircle_charge_mass (δ : ℂ) (hδ : -(1/2:ℝ)<δ.re) :
       ENNReal.ofReal (jacobiChargeNormalizer 0 δ) := by
   have hm : Measurable (fun z : UN 1=>jacobiChargeWeight δ (un1Entry z)) :=
     (measurable_jacobiChargeWeight δ).comp continuous_un1Entry.measurable
+  have hmc : Measurable (fun t : ℝ=>jacobiChargeWeight δ (un1Entry (chargeCayley t))) :=
+    hm.comp chargeCayley_preserving.measurable
   rw [← chargeCayley_preserving.map_eq,lintegral_map hm chargeCayley_preserving.measurable,
     cauchyMeasure_of_scale_ne_zero _ one_ne_zero,
-    lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (hm.comp chargeCayley_preserving.measurable)]
+    lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hmc]
   simp only [Pi.mul_apply]
   simp_rw [chargeCauchy_integrand]
   have hA : (1/2:ℝ)<(δ+1).re := by simp;linarith
@@ -155,8 +156,11 @@ private def halfAngleNode (θ : ℝ) : ℂ := -Complex.exp ((2*θ:ℝ)*Complex.I
 private theorem halfAngleNode_shift (θ : ℝ) :
     halfAngleNode θ=1-(↑(2*Real.cos θ):ℂ)*Complex.exp ((θ:ℂ)*Complex.I) := by
   unfold halfAngleNode
-  rw [Complex.exp_mul_I,Complex.exp_mul_I]
-  apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Real.cos_two_mul,Real.sin_two_mul] <;> ring
+  have he : ((2*θ:ℝ):ℂ)=2*(θ:ℂ) := by push_cast;ring
+  rw [he,Complex.exp_mul_I,Complex.exp_mul_I,Complex.cos_two_mul,Complex.sin_two_mul,
+    ← Complex.ofReal_cos,← Complex.ofReal_sin]
+  push_cast
+  ring
 
 private theorem halfAngle_integral (f : ℂ→ℝ≥0∞) (hf : Measurable f) :
     (∫⁻ θ in Set.Ioo (-(π/2)) (π/2),f (halfAngleNode θ))=
@@ -184,16 +188,16 @@ private theorem halfAngle_integral (f : ℂ→ℝ≥0∞) (hf : Measurable f) :
   rw [← hImage,lintegral_image_eq_lintegral_abs_deriv_mul measurableSet_Ioo
     (fun θ _=>(hd θ).hasDerivWithinAt) hI] at he
   simp only [abs_of_pos (by norm_num : (0:ℝ)<2)] at he
-  rw [lintegral_const_mul'' _ (by unfold halfAngleNode;fun_prop),← mul_assoc,
+  have hF : Measurable (fun θ : ℝ=>f (-Complex.exp ((2*θ:ℝ)*Complex.I))) := hf.comp (by fun_prop)
+  rw [lintegral_const_mul _ hF,← mul_assoc,
     ← ENNReal.ofReal_mul (by positivity)] at he
   have hc : π*((2*π)⁻¹*(2:ℝ))=1 := by field_simp [Real.pi_ne_zero]
-  rw [he,← mul_assoc,← ENNReal.ofReal_mul Real.pi_pos.le,hc,ENNReal.ofReal_one,one_mul]
-  rfl
+  rw [he,← mul_assoc,← ENNReal.ofReal_mul Real.pi_pos.le,hc,ENNReal.ofReal_one,one_mul] <;> rfl
 
 private theorem shifted_normSq (r θ : ℝ) :
     Complex.normSq (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))=1-2*r*Real.cos θ+r^2 := by
-  rw [Complex.exp_mul_I,Complex.normSq_apply]
-  simp only [Complex.sub_re,Complex.sub_im,Complex.one_re,Complex.one_im,Complex.mul_re,
+  rw [Complex.exp_mul_I,← Complex.ofReal_cos,← Complex.ofReal_sin,Complex.normSq_apply]
+  simp only [Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,Complex.one_re,Complex.one_im,Complex.mul_re,
     Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
     mul_zero,zero_mul,mul_one,zero_add,add_zero,sub_zero]
   have h := Real.sin_sq_add_cos_sq θ
@@ -231,8 +235,14 @@ private theorem diskPolar_radial_factor (k : ℝ) (δ : ℂ) (hk : 0<k)
   rw [diskLebesgueDensity,Set.indicator_of_mem hD,
     shifted_normSq,charge_polar_shift δ r θ hr.1 hθ]
   have hshift : 1-(1-2*r*Real.cos θ+r^2)=r*(2*Real.cos θ-r) := by ring
+  have hK : 0≤k/π*(r^(k-1)*(2*Real.cos θ-r)^(k-1)) :=
+    mul_nonneg (div_nonneg hk.le Real.pi_pos.le)
+      (mul_nonneg (Real.rpow_nonneg hr.1.le _) (Real.rpow_nonneg (sub_nonneg.mpr hr.2.le) _))
+  have hcoef : 0≤k/π*Real.exp (2*δ.im*θ) :=
+    mul_nonneg (div_nonneg hk.le Real.pi_pos.le) (Real.exp_pos _).le
   rw [hshift,Real.mul_rpow hr.1.le (sub_nonneg.mpr hr.2.le),
-    ← ENNReal.ofReal_mul hr.1.le,← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+    ← ENNReal.ofReal_mul hr.1.le,← ENNReal.ofReal_mul (mul_nonneg hr.1.le hK),
+    ← ENNReal.ofReal_mul hcoef]
   congr 1
   have hpow : r*r^(k-1)*r^(2*δ.re)=r^(k+2*δ.re) := by
     nth_rewrite 1 [← Real.rpow_one r]
@@ -278,9 +288,15 @@ private theorem diskPolar_radial_integral (k : ℝ) (δ : ℂ) (hk : 0<k)
       ENNReal.ofReal (r^(k+2*δ.re)*(R-r)^(k-1))) from rfl,
     lintegral_const_mul _ hG]
   have hB := betaWeight_scaled_lintegral (k+2*δ.re+1) k R (by linarith) hk hR
+  have hβ : 0<ProbabilityTheory.beta (k+2*δ.re+1) k :=
+    ProbabilityTheory.beta_pos (by linarith) hk
+  have hcoef : 0≤k/π*Real.exp (2*δ.im*θ) :=
+    mul_nonneg (div_nonneg hk.le Real.pi_pos.le) (Real.exp_pos _).le
+  have hcoefβ : 0≤k/π*ProbabilityTheory.beta (k+2*δ.re+1) k :=
+    mul_nonneg (div_nonneg hk.le Real.pi_pos.le) hβ.le
   rw [show k+2*δ.re=(k+2*δ.re+1)-1 by ring,hB,
     halfAngleNode_shift θ,charge_polar_shift (δ+(k:ℂ)) R θ hR hθ,
-    ← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+    ← ENNReal.ofReal_mul hcoef,← ENNReal.ofReal_mul hcoefβ]
   congr 1
   simp only [Complex.add_re,Complex.ofReal_re,Complex.add_im,Complex.ofReal_im,add_zero]
   rw [show k+2*δ.re+1+k-1=2*(δ.re+k) by ring]
@@ -326,7 +342,9 @@ theorem jacobiDisk_charge_mass (k : ℝ) (δ : ℂ) (hk : 0<k) (hδ : -(1/2:ℝ)
         apply setLIntegral_eq_zero measurableSet_Ioi
         intro r hr
         have hn : ¬Complex.normSq (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))<1 :=
-          fun h=>by have := (shifted_in_disk r θ hr).mp h;linarith
+          fun h=>by have := (shifted_in_disk r θ hr).mp h; linarith [(show 0<r from hr)]
+        change ENNReal.ofReal r*(diskLebesgueDensity k (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))*
+          jacobiChargeWeight δ (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I)))=0
         unfold diskLebesgueDensity
         rw [Set.indicator_of_notMem (show (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))∉{z : ℂ|Complex.normSq z<1} from hn),zero_mul,mul_zero]
     · rw [Set.indicator_of_notMem hθ,Set.indicator_of_notMem (show θ∉Set.Ioo (-(π/2)) (π/2) from
@@ -336,8 +354,10 @@ theorem jacobiDisk_charge_mass (k : ℝ) (δ : ℂ) (hk : 0<k) (hδ : -(1/2:ℝ)
   rw [lintegral_const_mul'' _ (by unfold halfAngleNode;fun_prop),
     halfAngle_integral _ (measurable_jacobiChargeWeight _),
     jacobiCircle_charge_mass _ (by simp;linarith)]
-  have hB := ProbabilityTheory.beta_pos (a:=k+2*δ.re+1) (b:=k) (by linarith) hk
-  rw [← mul_assoc,← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+  have hB : 0<ProbabilityTheory.beta (k+2*δ.re+1) k := ProbabilityTheory.beta_pos (by linarith) hk
+  have hc : 0≤k/π*ProbabilityTheory.beta (k+2*δ.re+1) k :=
+    mul_nonneg (div_nonneg hk.le Real.pi_pos.le) hB.le
+  rw [← mul_assoc,← ENNReal.ofReal_mul hc,← ENNReal.ofReal_mul (mul_nonneg hc Real.pi_pos.le)]
   congr 1
   unfold jacobiChargeNormalizer ProbabilityTheory.beta
   simp only [zero_add,Complex.add_re,Complex.ofReal_re,Real.Gamma_one,one_mul]

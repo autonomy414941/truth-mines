@@ -5,6 +5,7 @@ public import TruthMines.Core.Probability.FreeProbability.CircularJacobiDeformat
 import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Algebra.Star.BigOperators
 
 /-! # Exact logarithmic factorization with complex charge
 
