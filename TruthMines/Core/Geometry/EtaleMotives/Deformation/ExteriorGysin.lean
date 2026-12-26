@@ -4,7 +4,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlatRefinedGysin
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperRefinedGysin
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveChowProjection
 public import TruthMines.Core.Geometry.EtaleMotives.IntegralExteriorFiber
-public import TruthMines.Core.Geometry.EtaleMotives.ChowExterior
+public import TruthMines.Core.Geometry.EtaleMotives.ChowExteriorTransport
 public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectiveLine
 
 /-! # Refined intersection on a product with an integral scheme
@@ -109,13 +109,6 @@ private theorem exterior_flat_model {D E W : Scheme.{u}}
     rfl
   rw [E]
   simpa only [AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] using F
-
-set_option backward.isDefEq.respectTransparency.types false in
-def exteriorAtField (p q n : ℤ) (hn : n=p+q)
-    (x : ChowGroup (.ofField s) p) (y : ChowGroup (.ofField t) q) :
-    ChowGroup (.ofField (j ≫ s)) n := by
-  subst n
-  exact chowExterior s t p q x y
 
 local notation "dY" => genericFieldDimension t
 local notation "Yc" => ChowPush.integralFundamentalClass (.ofField t) (dY : ℤ) rfl
