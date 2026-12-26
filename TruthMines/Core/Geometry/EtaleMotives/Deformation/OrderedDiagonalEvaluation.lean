@@ -75,9 +75,6 @@ include hw in
 private theorem lastCentreIso_over : (lastCentreIso s f g).hom ≫ s = (iK) ≫ (iB) ≫ w := by
   rw [lastCentreIso_hom]
   exact bothCentre_over s f g w hw
-private theorem common_last : (O).hom ≫ (commonDiagIso s f g).hom = (lastCentreIso s f g).hom ≫ 𝟙 X := by
-  rw [Category.comp_id,lastCentreIso_hom,commonDiagIso_eval]
-
 /-- The ordered common-support pull evaluated on the original smooth scheme
 agrees with applying the second genuine diagonal to the image of the first. -/
 @[no_expose] def orderedDiag_eval (p n : ℤ) (hn : n=p+d+d) (a : ChowGroup (.ofField w) n) :=

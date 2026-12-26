@@ -55,30 +55,20 @@ theorem mappedCentreOver {Y T X : Scheme.{u}} (I : Y.IdealSheafData) (q : T ⟶ 
   simp only [AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] at comp
   exact comp.symm.trans (congrArg (properChowPushOver z s _ hz p) (mappedCenter I q n R l v hv p x))
 
-variable {X T : Scheme.{u}} (s : X ⟶ Spec (.of k)) (d : ℕ)
+variable {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) (d : ℕ)
   [SmoothOfRelativeDimension d s] [IsSeparated s] [LocallyOfFiniteType s] [QuasiCompact s]
-  [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian T]
+  [AlgebraicGeometry.IsNoetherian X]
 local notation "XX" => pullback s s
 local notation "sXX" => pullback.fst s s≫s
 local notation "δ" => pullback.diagonal s
 local notation "I" => Scheme.Hom.ker (δ)
 local instance transportPairNoeth : AlgebraicGeometry.IsNoetherian (XX) := noetherianOverField (sXX)
-variable (q : T ⟶ pullback s s) [IsProper q] (v : T ⟶ Spec (.of k)) [LocallyOfFiniteType v]
-  [QuasiCompact v] [IsSeparated v] (hv : q≫pullback.fst s s≫s=v)
-local notation "J" => (I).comap q
 local notation "R" => locallyRegularSequence_diagonal s d
 theorem centerEvaluationHom (p : ℤ) :
     diagonalPull s d p (p+d) rfl =
       (properChowPushOver (inv (δ).toImage) s _ (image_over s) p).comp
         (gysinOnAt (𝟙 (XX)) (I) (I) (I).comap_id.symm d (R) (sXX) p (p+d) rfl) := rfl
 
-/-- If the identified test centre maps to X by the actual first coordinate,
-direct image recovers the ordinary diagonal pull. The test need only be proper. -/
-def diagonalPull_testCentre (u : (J).subscheme ⟶ X) [IsProper u]
-    (hu : u≫s=(J).subschemeι≫v)
-    (e : ChangeAmbient.centerMap q (I) ≫ inv (δ).toImage = u)
-    (p : ℤ) (x : ChowGroup (.ofField v) (p+d)) :=
-  mappedCentreOver (I) q d (R) (sXX) v hv s (inv (δ).toImage) (image_over s) u hu e p
-    (diagonalPull s d p (p+d) rfl) (centerEvaluationHom s d p) x
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

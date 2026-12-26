@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedPairTower
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedGysinInterchange
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GeometricDiagonalTransport
 
 /-! # Evaluating the ordered refined intersection on its actual support -/
@@ -64,6 +64,29 @@ theorem orderedGysin_commonModel {D : Scheme.{u}} [AlgebraicGeometry.IsNoetheria
       (orderedCenterToCommon_field f I g J s) hc hl (Category.id_comp v) p) x
     simpa only [AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] using e
   · exact SmoothDiagonal.mappedCentreOver I ((iB)≫f) r hr t ((iB)≫s) ht v z hz l hl H' p F hF
+
+local notation "sT'" => pullback.fst (iB) (iA)≫(iB)≫s
+local notation "swap" => (pullbackSymmetry (iA) (iB)).hom
+local instance evalOtherNoeth : AlgebraicGeometry.IsNoetherian (pullback (iB) (iA)) :=
+  noetherian_of_immersion (pullback.fst (iB) (iA))
+
+/-- The two orders give the same class after any compatible pair of proper
+evaluations on their common supports. -/
+theorem commonEvaluations_agree {D : Scheme.{u}} [AlgebraicGeometry.IsNoetherian D]
+    (v : D ⟶ Spec (.of k)) [LocallyOfFiniteType v] (r : ℕ) (hr : LocallyRegularSequence I r)
+    (d : ℕ) (hd : LocallyRegularSequence J d) (p n : ℤ) (hn : n=p+r+d) (hn' : n=p+d+r)
+    (c : pullback (iA) (iB) ⟶ D) [IsProper c] (hc : c≫v=(sT))
+    (c' : pullback (iB) (iA) ⟶ D) [IsProper c'] (hc' : c'≫v=(sT'))
+    (e : (swap)≫c'=c) (x : ChowGroup (.ofField s) n) {x₁ x₂ : ChowGroup (.ofField v) p}
+    (h₁ : properChowPushOver c v (sT) hc p (orderedRefinedIntersection f I g J s r hr d hd p n hn x)=x₁)
+    (h₂ : properChowPushOver c' v (sT') hc' p (orderedRefinedIntersection g J f I s d hd r hr p n hn' x)=x₂) :
+    x₁=x₂ := by
+  have s₀ := DFunLike.congr_fun (properSquare (swap) c' c (𝟙 D) (e.trans (Category.comp_id _).symm)
+    (sT) (sT') v v (supportSwap_field s f I g J) hc' hc (Category.id_comp v) p)
+    (orderedRefinedIntersection f I g J s r hr d hd p n hn x)
+  simp only [AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] at s₀
+  exact h₁.symm.trans (s₀.symm.trans ((congrArg (properChowPushOver c' v (sT') hc' p)
+    (refinedGysin_commute s f I r hr g J d hd p n hn x)).trans h₂))
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
