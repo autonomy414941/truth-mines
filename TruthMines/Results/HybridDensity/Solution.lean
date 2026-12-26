@@ -1,13 +1,12 @@
 module
 
 public import TruthMines.Results.HybridDensity.Statement
-import TruthMines.Results.HybridDensity.Count
+import TruthMines.Results.HybridDensity.Combined
 
-/-! # Hybrid density for entire admissible Euler products -/
+/-! # Log-free hybrid zero density from a prime-power second moment -/
 
 namespace TruthMines.Results.HybridDensity
 
-public theorem hybridDensity : Claim.hybridDensity :=
-  fun _ hd _ hf _ _ h₀ hε => all_heights hd hf h₀ hε
+public theorem logFreeDensity : Claim.logFreeDensity := LogFree.combined
 
 end TruthMines.Results.HybridDensity

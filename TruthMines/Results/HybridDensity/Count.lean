@@ -84,21 +84,4 @@ theorem count_by_samples (hf : F.Admissible) {σ₀ K D : ℝ} (h₀ : 3 / 4 < �
   rw [Real.mul_rpow (by positivity) (by positivity)]
   exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hh hpu) (by positivity)
 
-theorem all_heights (hd : 1 ≤ d) (hf : F.Admissible) {σ₀ ε : ℝ}
-    (h₀ : 3 / 4 < σ₀) (hε : 0 < ε) :
-    ∃ K : ℝ, 0 < K ∧ ∀ T σ : ℝ, 2 ≤ T → σ₀ ≤ σ → σ ≤ 1 →
-      ∀ Z : Finset (Twist × ℂ), (∀ p ∈ Z, p.1 ∈ F.twists ∧
-        (p.1.q : ℝ) * (1 + |p.2.im|) ≤ T ∧ σ ≤ p.2.re ∧ p.2.re ≤ 1) →
-        (∑ p ∈ Z, (analyticOrderNatAt (F.Λ p.1) p.2 : ℝ)) ≤
-          K * T ^ ((d : ℝ) * (1 - σ) + ε) := by
-  refine count_by_samples hf h₀ (K := 1) one_pos (fun σ => densityExp d σ ε)
-    (D := (d : ℝ) + ε) (fun σ hσ hσ' => ?_) ?_
-  · unfold densityExp
-    have h := sub_nonneg.mpr hσ'
-    exact ⟨by positivity, add_le_add (mul_le_of_le_one_right (by positivity) (by linarith)) le_rfl⟩
-  · filter_upwards [eventually_density hd hf h₀ hε] with T ht
-    intro σ hσ _ S h
-    rw [one_mul]
-    exact ht σ hσ S h
-
 end TruthMines.Results.HybridDensity
