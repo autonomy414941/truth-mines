@@ -694,4 +694,70 @@ theorem plaquette01_cubicBlindValley_eq_self {G : Type*} [Group G] (g : G) :
 
 end BlindFiberValley
 
+/-! ## Section 6: Subgraph Collatz–Wielandt Weighted-Norm & Forest-Chord Pigeonhole Bounds (`W8-203(a,b)`) -/
+
+section DobrushinObstructions
+
+/-- Subgraph Collatz–Wielandt lower bound for arbitrary positive weight vectors (`Theorem W8-203(a)`):
+for any nonnegative coupling matrix `C : ι → ι → ℝ` (`C i j ≥ 0`), any nonempty finite subgraph
+`S : Finset ι`, and **any** strictly positive weight vector `r : ι → ℝ` (`∀ i ∈ S, 0 < r i` and
+`∀ j, 0 ≤ r j`), there exists an element `e ∈ S` whose `r`-weighted full row sum is at least its
+unweighted restricted row sum inside `S`. Consequently, if every `i ∈ S` satisfies
+`∑ j ∈ S.erase i, C i j > 1`, then NO positive weight vector `r` can achieve weighted Dobrushin
+contraction `max_i r_i⁻¹ ∑_{j ≠ i} C_{ij} r_j < 1`. -/
+theorem exists_weighted_row_sum_ge_subgraph_row_sum
+    {ι : Type*} [DecidableEq ι] [Fintype ι]
+    (C : ι → ι → ℝ) (hC : ∀ i j, 0 ≤ C i j)
+    (S : Finset ι) (hS : S.Nonempty)
+    (r : ι → ℝ) (hr_pos : ∀ i ∈ S, 0 < r i) (hr_nn : ∀ j, 0 ≤ r j) :
+    ∃ e ∈ S, (∑ j ∈ S.erase e, C e j) ≤
+      (∑ j ∈ Finset.univ.erase e, C e j * r j) / r e := by
+  obtain ⟨e, heS, he_min⟩ := S.exists_min_image r hS
+  refine ⟨e, heS, ?_⟩
+  have hre_pos : 0 < r e := hr_pos e heS
+  rw [le_div_iff₀ hre_pos, Finset.sum_mul]
+  have hsub : S.erase e ⊆ Finset.univ.erase e :=
+    Finset.erase_subset_erase e (Finset.subset_univ S)
+  calc ∑ j ∈ S.erase e, C e j * r e
+      ≤ ∑ j ∈ S.erase e, C e j * r j := by
+        refine Finset.sum_le_sum fun j hj => ?_
+        exact mul_le_mul_of_nonneg_left (he_min j (Finset.mem_of_mem_erase hj)) (hC e j)
+    _ ≤ ∑ j ∈ Finset.univ.erase e, C e j * r j := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ => ?_
+        exact mul_nonneg (hC e j) (hr_nn j)
+
+/-- Intra-cell `2⁴`-tree boundary-chord pigeonhole bound (`Theorem W8-203(b).1`):
+for any degree distribution `deg : Fin 32 → ℕ` across the `32` boundary-crossing chords of a
+`2⁴`-cell with total perpendicular internal-tree incidences `∑ e, deg e ≤ 90` (`15` internal tree
+edges × `6` perpendicular incidences), there exists a boundary-crossing chord `e` with `deg e ≤ 2`. -/
+theorem exists_intraCell_boundary_chord_perpDeg_le_two
+    (deg : Fin 32 → ℕ) (hsum : (∑ e : Fin 32, deg e) ≤ 90) :
+    ∃ e : Fin 32, deg e ≤ 2 := by
+  by_contra h
+  push Not at h
+  have hlow : 32 * 3 ≤ ∑ e : Fin 32, deg e := by
+    calc 32 * 3 = ∑ _e : Fin 32, 3 := by simp
+      _ ≤ ∑ e : Fin 32, deg e := Finset.sum_le_sum fun e _ => h e
+  omega
+
+/-- Global 4-torus arbitrary spanning-forest non-even chord pigeonhole bound (`Theorem W8-203(b).2`):
+on any even 4-torus of `V = 16 * M` vertices (`M ≥ 1` coarse `2⁴`-cells) and any global forest
+`F` (`|F| ≤ V - 1`), any nonempty set `Ch : Finset α` of non-even chords (`|Ch| ≥ 40 * M + 1`,
+since `56 * M - (16 * M - 1) = 40 * M + 1`) whose perpendicular forest incidences sum to at most
+`12 * (16 * M - 1)` necessarily contains a non-even chord `e ∈ Ch` with `deg e ≤ 4`. -/
+theorem exists_globalForest_nonEven_chord_perpDeg_le_four
+    {α : Type*} (M : ℕ) (Ch : Finset α)
+    (hcard : 40 * M + 1 ≤ Ch.card)
+    (deg : α → ℕ)
+    (hsum : (∑ e ∈ Ch, deg e) ≤ 12 * (16 * M - 1)) :
+    ∃ e ∈ Ch, deg e ≤ 4 := by
+  by_contra h
+  push Not at h
+  have hlow : Ch.card * 5 ≤ ∑ e ∈ Ch, deg e := by
+    calc Ch.card * 5 = ∑ _e ∈ Ch, 5 := by simp
+      _ ≤ ∑ e ∈ Ch, deg e := Finset.sum_le_sum fun e he => h e he
+  omega
+
+end DobrushinObstructions
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
