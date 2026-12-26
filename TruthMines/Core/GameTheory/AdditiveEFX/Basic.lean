@@ -21,11 +21,13 @@ envy-free up to any item (`EFX₀`) fair division of indivisible goods under add
   `a : G → ι`, together with `allocOfAssign_injective`, `isCompleteAllocation_allocOfAssign`, and
   `exists_assign_of_isCompleteAllocation`.
 - `IsEFX0 v X`: strong zero-tolerant EFX (`∀ i j, ∀ g ∈ X j, v_i(X_j \ {g}) ≤ v_i(X_i)`,
-  explicitly allowing removal of zero-valued goods `v_i(g) = 0`, coinciding with Neoh–Teh
-  Definition 2.2 `EFX` and, for additive valuations, Neoh–Teh Definition 5.1 `EFX+`).
-- `IsEFXPos v X`: Plaut and Roughgarden's positive-good relaxation (`0 < v_i(g) →
-  v_i(X_j \ {g}) ≤ v_i(X_i)`, removing only goods of strictly positive value to observer `i`),
-  which coincides with `IsEFX0` whenever `IsPosProfile v` holds (`isEFX0_iff_isEFXPos_of_isPosProfile`).
+  explicitly allowing removal of zero-valued goods `v_i(g) = 0`, matching Plaut and Roughgarden,
+  *SIAM J. Discrete Math.* 2020, Definition 2.3, and Neoh and Teh, *AAAI 2025*, `arXiv:2504.03951`,
+  Definition 2.2 `EFX` / Definition 5.1 `EFX+` for additive valuations).
+- `IsEFXPos v X`: positive-good EFX relaxation (`0 < v_i(g) → v_i(X_j \ {g}) ≤ v_i(X_i)`,
+  removing only goods of strictly positive value to observer `i`, matching Caragiannis et al.,
+  *ACM Trans. Econ. Comput.* 2019, Definition 4.5), which coincides with `IsEFX0` whenever
+  `IsPosProfile v` holds (`isEFX0_iff_isEFXPos_of_isPosProfile`).
 -/
 
 @[expose] public section
@@ -134,17 +136,19 @@ theorem exists_assign_of_isCompleteAllocation [Fintype ι] [Fintype G]
 
 /-- **Strong Zero-Tolerant EFX (`EFX₀`, `IsEFX0`)**:
 For every pair of agents `i, j` and *every* good `g ∈ X j` (including zero-valued goods
-`v i g = 0`), removing `g` from `X j` eliminates `i`'s envy toward `j`. This matches Definition 2.2
-(`EFX`) of Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`). -/
+`v i g = 0`), removing `g` from `X j` eliminates `i`'s envy toward `j`. This matches Definition 2.3
+of Plaut and Roughgarden (*SIAM J. Discrete Math.* 2020) and Definition 2.2 (`EFX`) of Neoh and Teh
+(*AAAI 2025*, `arXiv:2504.03951`). -/
 def IsEFX0 [DecidableEq G] [AddCommMonoid R] [LE R]
     (v : ι → G → R) (X : ι → Finset G) : Prop :=
   ∀ i j : ι, ∀ g ∈ X j, bundleVal (v i) ((X j).erase g) ≤ bundleVal (v i) (X i)
 
 /-- **Positive-Good EFX (`IsEFXPos`)**:
-Plaut and Roughgarden's relaxation requiring envy to disappear after removing any good `g ∈ X j` of
-strictly positive value to observer `i` (`0 < v i g`). Unlike Neoh and Teh's Definition 5.1 (`EFX+`,
-which adds `g` to `X i` and coincides with `IsEFX0` for additive valuations), `IsEFXPos` ignores
-zero-valued goods when `v` has zeros, and coincides with `IsEFX0` whenever `IsPosProfile v` holds. -/
+Caragiannis et al.'s positive-good relaxation (*ACM Trans. Econ. Comput.* 2019, Definition 4.5)
+requiring envy to disappear after removing any good `g ∈ X j` of strictly positive value to
+observer `i` (`0 < v i g`). Unlike Neoh and Teh's Definition 5.1 (`EFX+`, which adds `g` to `X i`
+and coincides with `IsEFX0` for additive valuations), `IsEFXPos` ignores zero-valued goods when `v`
+has zeros, and coincides with `IsEFX0` whenever `IsPosProfile v` holds. -/
 def IsEFXPos [DecidableEq G] [AddCommMonoid R] [LT R] [LE R]
     (v : ι → G → R) (X : ι → Finset G) : Prop :=
   ∀ i j : ι, ∀ g ∈ X j, 0 < v i g → bundleVal (v i) ((X j).erase g) ≤ bundleVal (v i) (X i)

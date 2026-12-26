@@ -6,14 +6,14 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Tactic.Linarith
 public import TruthMines.Core.GameTheory.AdditiveEFX.NonDegenerate
-public import TruthMines.Core.GameTheory.AdditiveEFX.SeededPR2
+public import TruthMines.Core.GameTheory.AdditiveEFX.RemVal
 
 /-!
 # Complete Strong `EFX₀` Allocations for Three Additive Agents
 
 This module formalizes complete `IsEFX0` existence for three agents (`Fin 3`) on any finite good
 subset `H : Finset G` (Chaudhury–Garg–Mehlhorn, *JACM* 2024; Akrami–Alon–Chaudhury–Garg–Mehlhorn–Mehta,
-*Operations Research* 2024/2025, `arXiv:2205.07638v2` Section 4.1):
+*Operations Research* 73(2):738–751, 2025, `arXiv:2205.07638v2` Section 4.1):
 
 - `exists_min_subset_gt`: minimal-cardinality trimming lemma producing `Z ⊆ U` with
   `t < bundleVal u Z` and `remVal u Z ≤ t` (and `(U \ Z).Nonempty` whenever `t < remVal u U`).
@@ -281,7 +281,7 @@ theorem exists_pr3_step_gt {u : G → ℝ} (hu : ∀ g, 0 < u g)
         rw [hℓ_eq]; exact minVal3_le u X k
       exact lt_of_le_of_ne hval_le hval_ne
 
-/-- **3-Bundle Plaut–Roughgarden Theorem (`[AAC+24]` Lemma 4)**:
+/-- **3-Bundle Plaut–Roughgarden Theorem (Akrami et al., *Oper. Res.* 2025, Lemma 4)**:
 From any 3-partition `P` of `H` with `0 < minVal3 u P`, maximizing `minVal3 u` yields an EFX
 3-partition `Y` of `H` for `u` with `minVal3 u P ≤ minVal3 u Y` (strict whenever `P` is not EFX). -/
 theorem exists_pr3_efx_partition {u : G → ℝ} (hu : ∀ g, 0 < u g)
@@ -531,11 +531,11 @@ theorem exists_max_bundle3 (u : G → ℝ) (X : Fin 3 → Finset G) :
       | ⟨1, _⟩ => exact le_of_lt h12
       | ⟨2, _⟩ => exact le_rfl
 
-/-- Akrami et al. (`[AAC+24]` Section 4) potential `φ(X) = min(V₀(X₀), V₀(X₁))`. -/
+/-- Akrami et al. (Akrami et al., *Oper. Res.* 2025, Section 4) potential `φ(X) = min(V₀(X₀), V₀(X₁))`. -/
 def phi3 (u₀ : G → ℝ) (X : Fin 3 → Finset G) : ℝ :=
   min (bundleVal u₀ (X 0)) (bundleVal u₀ (X 1))
 
-/-- Akrami et al. (`[AAC+24]` Section 4) 3-partition invariant:
+/-- Akrami et al. (Akrami et al., *Oper. Res.* 2025, Section 4) 3-partition invariant:
 `X₀, X₁` are nonempty and EFX-feasible for agent `0`, and `X₂` is EFX-feasible for agent `1` or `2`. -/
 def IsAAC3Inv (w : Fin 3 → G → ℝ) (H : Finset G) (X : Fin 3 → Finset G) : Prop :=
   IsBundleAllocation H X ∧
@@ -1110,22 +1110,18 @@ end AACSection4
 section ThreeAgentsMain
 
 /-- **Complete Strong `EFX₀` Existence for Three Additive Agents over `ℝ`**
-(Chaudhury–Garg–Mehlhorn, *JACM* 2024; Akrami et al., *Oper. Res.* 2024/2025):
+(Chaudhury–Garg–Mehlhorn, *JACM* 2024; Akrami et al., *Oper. Res.* 2025):
 For every finite set of indivisible goods `G` and nonnegative additive valuation profile
 `v : Fin 3 → G → ℝ`, there exists a complete `IsEFX0` allocation. -/
 theorem exists_complete_efx0_three_agents_real {G : Type*} [Fintype G] [DecidableEq G]
     (v : Fin 3 → G → ℝ) (hv : IsNonnegProfile v) :
     ∃ X : Fin 3 → Finset G, IsCompleteAllocation X ∧ IsEFX0 v X := by
-  by_cases hempty : IsEmpty G
-  · have : IsEmpty G := hempty
-    exact exists_complete_efx0_of_isEmpty v
-  · have : Nonempty G := not_isEmpty_iff.mp hempty
-    rcases exists_normalized_pos_nondeg_reduction v hv with ⟨vBar, hvBar, hpull⟩
-    have hvBar_nd : ∀ i : Fin 3, ∀ A B : Finset G, A ≠ B → bundleVal (vBar i) A ≠ bundleVal (vBar i) B :=
-      fun i _ _ hne => hvBar.2.2.bundleVal_ne_of_ne i hne
-    rcases exists_bundle_efx0_three_agents_pos_nondeg hvBar.1 hvBar_nd Finset.univ with
-      ⟨X, hX_alloc, hX_efx⟩
-    exact ⟨X, hX_alloc, hpull X hX_efx⟩
+  rcases exists_pos_nondeg_reduction v hv with ⟨vBar, hvBar, hpull⟩
+  have hvBar_nd : ∀ i : Fin 3, ∀ A B : Finset G, A ≠ B → bundleVal (vBar i) A ≠ bundleVal (vBar i) B :=
+    fun i _ _ hne => hvBar.2.bundleVal_ne_of_ne i hne
+  rcases exists_bundle_efx0_three_agents_pos_nondeg hvBar.1 hvBar_nd Finset.univ with
+    ⟨X, hX_alloc, hX_efx⟩
+  exact ⟨X, hX_alloc, hpull X hX_efx⟩
 
 /-- **Complete Strong `EFX₀` Existence for Three Additive Agents over `ℤ`**:
 For every finite set of indivisible goods `G` and nonnegative integer additive valuation profile
