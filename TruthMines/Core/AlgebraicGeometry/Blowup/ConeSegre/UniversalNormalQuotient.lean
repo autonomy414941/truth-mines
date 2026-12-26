@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedRefinedCone
+public import TruthMines.Core.Geometry.EtaleMotives.ChernTerminalCoefficient
 public import TruthMines.Core.Geometry.EtaleMotives.WhitneyChowCoefficients
 public import TruthMines.Core.Geometry.EtaleMotives.ZeroSectionProjectiveClass
 public import TruthMines.Core.Geometry.EtaleMotives.HigherChowChernClasses
@@ -17,27 +18,6 @@ open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
 open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u v
-private theorem truncated_step {A : Type v} [AddCommGroup A] (T : A →+ A) (b : ℕ → A) (n : ℕ) :
-    ChernPolynomial.evaluate T (AddMonoidHom.id _) (n+1) b =
-      T (ChernPolynomial.evaluate T (AddMonoidHom.id _) n b) + ((-1:ℤ)^(n+1)) • b (n+1) := by
-  unfold ChernPolynomial.evaluate
-  rw [Fin.sum_univ_castSucc,map_sum]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro i _
-    simp only [Fin.val_castSucc,map_zsmul,AddMonoidHom.id_apply,Columns.rep_apply]
-    rw [show n+1-i.val=n-i.val+1 from by omega,Function.iterate_succ_apply']
-  · simp [Columns.rep_apply]
-/-- Recover the signed terminal Chern coefficient from a linear-factor recurrence. -/
-theorem signed_last_coefficient {A : Type v} [AddCommGroup A] (T : A →+ A) (a b : ℕ → A)
-    (hz : a 0=b 0) (hs : ∀ i, a (i+1)=b (i+1)+T (b i)) (n : ℕ) :
-    ChernPolynomial.evaluate T (AddMonoidHom.id _) n a = ((-1:ℤ)^n) • b n := by
-  induction n with
-  | zero => simp [ChernPolynomial.evaluate,hz,Columns.rep]
-  | succ n ih =>
-    rw [truncated_step,ih,map_zsmul,hs,smul_add,pow_succ,mul_neg_one,neg_smul,neg_smul]
-    abel
-
 section Completion
 variable {X : Scheme.{u}} {K : Type u} [Field K] (E : X.Modules) (r : ℕ) (he : HasLocalFrames E r)
   (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
@@ -94,7 +74,7 @@ theorem push_signed_universal_kernel :
     have HH := congrArg (PowerSeries.coeff (i+1)) wt
     rw [lineSeries_mul_succ,totalChern_coeff,totalChern_coeff,totalChern_coeff] at HH
     exact DFunLike.congr_fun HH y
-  rw [←show ChernPolynomial.evaluate T (AddMonoidHom.id _) r cE = _ from signed_last_coefficient T cE cK wz ws r]
+  rw [←show ChernPolynomial.evaluate T (AddMonoidHom.id _) r cE = _ from ChernPolynomial.signed_last_coefficient T cE cK wz ws r]
   simp only [ChernPolynomial.evaluate,map_sum,map_zsmul,AddMonoidHom.id_apply]
   apply Finset.sum_congr rfl
   intro i _

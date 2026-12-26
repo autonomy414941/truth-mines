@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.ExceptionalColumns
-public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.UniversalNormalQuotient
+public import TruthMines.Core.Geometry.EtaleMotives.ChernTerminalCoefficient
 public import TruthMines.Core.Geometry.EtaleMotives.WhitneyChowCoefficients
 
 /-! # The top excess class on a polarized exceptional bundle
@@ -27,6 +27,8 @@ variable {k : Type u} [Field k] {Y X : Scheme.{u}}
   (H : IsPolarizedBundle n k g s S.X₃)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+include hs hl he E hE eE
 
 private theorem pulled_whitney_step (hr : FibersOfPureDimension g n) (a : Graded.Family s) (i : ℕ) :
     let F := Graded.pull g s (g ≫ s) rfl hr
@@ -73,16 +75,17 @@ theorem push_excess_top (a : Graded.Family s) :
   have wh (i : ℕ) : v (i+1) = u (i+1) + C (u i) :=
     pulled_whitney_step g s n S hs hk hl he E hE eE hr a i
   change P (((-1:ℤ)^n) • u n) = a
-  rw [←AtInfinity.signed_last_coefficient C v u hz wh n]
+  rw [←ChernPolynomial.signed_last_coefficient C v u hz wh n]
   simp only [ChernPolynomial.evaluate,map_sum,map_zsmul,AddMonoidHom.id_apply,Columns.rep_apply]
   rw [Finset.sum_eq_single (0 : Fin (n+1))]
   · simp only [Fin.val_zero,Nat.sub_zero,pow_zero,one_smul,v]
-    rw [m n le_rfl,if_pos rfl]
+    rw [m n le_rfl]
     simp [A]
   · intro i _ hi
     have hp : 0 < i.val := Nat.pos_iff_ne_zero.mpr (fun e ↦ hi (Fin.ext e))
     change ((-1:ℤ)^i.val) • P (C^[n-i.val] (F (A i.val a))) = 0
-    rw [m _ (Nat.sub_le ..),if_neg (by omega : n-i.val ≠ n),smul_zero]
+    rw [m _ (Nat.sub_le ..)]
+    simp [show n-i.val ≠ n by omega]
   · simp
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end

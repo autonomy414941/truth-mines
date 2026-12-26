@@ -51,12 +51,17 @@ variable (hb : I.comap j = ⊥) (h : LocallyRegularSequence I 1)
   [_root_.AlgebraicGeometry.IsNoetherian T]
   (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
-private theorem cap_compare {Y : Scheme.{u}} [_root_.AlgebraicGeometry.IsNoetherian Y]
-    (u : Y ⟶ Spec (.of k)) [LocallyOfFiniteType u] [QuasiCompact u] [IsSeparated u]
-    (p : ℤ) {L N : Y.Modules} (i : L ≅ N) (hN : IsRankOneSchemeModule N) :
-    separatedChowCap u p (isRankOneSchemeModule_iso i.symm hN) = separatedChowCap u p hN :=
-  separatedChowCap_iso u p i _ hN
+private theorem cap_pull_compare {Y T : Scheme.{u}} [_root_.AlgebraicGeometry.IsNoetherian Y]
+    (v : Y ⟶ T) (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType (v ≫ s)]
+    [QuasiCompact (v ≫ s)] [IsSeparated (v ≫ s)]
+    (p : ℤ) (M : T.Modules) (hM : IsRankOneSchemeModule M) (L : Y.Modules)
+    (i : L ≅ (Scheme.Modules.pullback v).obj M) :
+    separatedChowCap (v ≫ s) p
+        (isRankOneSchemeModule_iso i.symm (isRankOneSchemeModule_pullback (M := M) v hM)) =
+      separatedChowCap (v ≫ s) p (isRankOneSchemeModule_pullback (M := M) v hM) :=
+  separatedChowCap_iso (v ≫ s) p i _ _
 
+set_option maxHeartbeats 600000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 include hb el in
@@ -83,7 +88,7 @@ theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q)
     have H := excessIntersection_line g j (I) 0 hJ s h p a
     have Z := zeroTest_push g (J) hb hJ s p _ rfl a
     change properChowPush v s p z = _ at Z
-    have L := cap_compare (v ≫ s) (p-1) el (isRankOneSchemeModule_pullback v hM)
+    have L := cap_pull_compare v s (p-1) M hM (testExcessSequence g j I).X₁ el
     rw [H, map_neg, L]
     apply congrArg Neg.neg
     let w := cast (congrArg (ChowGroup (.ofField (v ≫ s))) (show p = (p-1)+1 by omega)) z

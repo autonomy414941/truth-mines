@@ -111,19 +111,33 @@ def inverseChartLine {B C D : Scheme.{u}} (e : B ≅ C) (j : B ⟶ D)
     _ ≅ (Scheme.Modules.pullback (e.inv ≫ e.hom)).obj T := (Scheme.Modules.pullbackComp _ _).app _
     _ ≅ T := by rw [e.inv_hom_id]; exact (Scheme.Modules.pullbackId _).app T
 
+private def inverseSymmetricChartLine
+    (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M]
+    {B τ : Type u} [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
+    {ℬ : ℕ → τ} [GradedRing ℬ]
+    (f : gradedPiece R M →+*ᵍ ℬ) (hf : Function.Surjective f)
+    (e : Proj ℬ ≅ affineProjectivization R M)
+    (he : e.hom = Proj.map f (ProjectiveSpace.quotient_irrelevant f hf))
+    {D : Scheme.{u}} (j : Proj ℬ ⟶ D) (L : D.Modules)
+    (hL : (Scheme.Modules.pullback j).obj L ≅ ProjTwist.moduleSheaf ℬ 1) :
+    (Scheme.Modules.pullback (e.inv ≫ j)).obj L ≅ affineTwist (R := R) (M := M) := by
+  refine inverseChartLine e j L (affineTwist (R := R) (M := M)) (ProjTwist.moduleSheaf ℬ 1) hL ?_
+  rw [he]
+  exact symmetricQuotientTwistIso R M f hf 1
+
+set_option maxHeartbeats 600000 in
+set_option backward.defeqAttrib.useBackward false in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 def exceptionalChartTwist :
     (Scheme.Modules.pullback ((regularExceptionalChartIso I c h U).inv ≫
       exceptionalChartInclusion I U.val)).obj (exceptionalConormalLine I) ≅
         affineTwist (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V) := by
-  refine inverseChartLine (regularExceptionalChartIso I c h U) (exceptionalChartInclusion I U.val)
-    (exceptionalConormalLine I)
-    (affineTwist (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V))
-    (ProjTwist.moduleSheaf (normalHomogeneous K) 1) (exceptionalConormalOnChart I c U) ?_
-  exact @symmetricQuotientTwistIso (Relative.sectionRing E c V) (Relative.sectionModule E c V) _ _ _
+  exact @inverseSymmetricChartLine (Relative.sectionRing E c V) (Relative.sectionModule E c V) _ _ _
     (normalRing K) (Submodule (Γ(X,U.val.val) ⧸ K) (normalRing K)) _ _ _
-    (normalHomogeneous K) (normalGrading K) F (chartForwardOnto I c h U) 1
+    (normalHomogeneous K) (normalGrading K) F (chartForwardOnto I c h U)
+    (regularExceptionalChartIso I c h U) rfl _ (exceptionalChartInclusion I U.val)
+    (exceptionalConormalLine I) (exceptionalConormalOnChart I c U)
 
 abbrev exceptionalBaseChartIso :
     Spec (.of (Γ(X,U.val.val) ⧸ K)) ≅ (centerOpen I U.val).toScheme :=
