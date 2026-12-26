@@ -5,10 +5,10 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Cusp
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CuspidalCompactRowEuler
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.FullCenterCharacter
 
-/-! # Genuine cuspidal equal-rank partial Rankin--Selberg continuation
+/-! # Genuine cuspidal equal-rank partial Rankin--Selberg continuation with finite central-character ratio
 
 The finite set and test vectors are constructed from the actual
-irreducible unitary cuspidal constituents; no analytic properties
+irreducible unitary cuspidal constituents with finite-order central-character ratio; no analytic properties
 of their Euler factors are stipulated.
 -/
 
@@ -63,6 +63,34 @@ both self-pairs have simple poles at one, and the cross-pair is
 holomorphic there for distinct cuspidal constituents. All three
 continue meromorphically and are regular on the real axis off
 zero and one. -/
+theorem cuspidalConstituents_exists_partialLContinuations_on_cofinal
+    (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
+    (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
+    (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) R→R≤S₁→R≠⊥→R=S₁)
+    (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
+    (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K))
+    (ω : CFT.Hecke K) (ω₁ ω₂ : Idele K→*Circle)
+    (hω₁ : HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁)
+    (hω₂ : HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂)
+    (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ)) :
+    ∃ F₁ : Finset (FinPlace K),F₀⊆F₁ ∧
+      ∀ F : Finset (FinPlace K),F₁⊆F →
+        ∃ R : CuspidalPartialRSSystems μ χ₁ χ₂ S₁ S₂ hS₁ hS₂,R.excluded=F := by
+  obtain ⟨F₁,hF₁,h⟩ := cuspidalConstituents_exists_compactRowEulerSystems_on_cofinal
+    μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀ ω ω₁ ω₂ hω₁ hω₂ hω
+  refine ⟨F₁,hF₁,?_⟩
+  intro F hF
+  obtain ⟨J,hJ⟩ := h F hF
+  obtain ⟨M₁,hM₁⟩ := J.self₁.exists_self_simplePole μ μC χ₁ S₁ hS₁ J.a J.self₁_same J.satake₁
+  obtain ⟨M₂,hM₂⟩ := J.self₂.exists_self_simplePole μ μC χ₂ S₂ hS₂ J.b J.self₂_same J.satake₂
+  obtain ⟨M,hM⟩ := J.cross.exists_cross_continuation μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ J.a J.b ω
+    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ ω₁ ω₂ hω₁ hω₂ hω J.satake₁ J.satake₂
+  exact ⟨⟨J.excluded,J.a,J.b,J.satake₁,J.satake₂,M,hM,M₁,M₂,hM₁,hM₂⟩,hJ⟩
+
+include μC in
+/-- The three true partial L-functions on one common finite exception set. -/
 theorem cuspidalConstituents_exists_partialLContinuations
     (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
@@ -76,13 +104,12 @@ theorem cuspidalConstituents_exists_partialLContinuations
     (hω₂ : HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂)
     (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ)) :
     ∃ R : CuspidalPartialRSSystems μ χ₁ χ₂ S₁ S₂ hS₁ hS₂,F₀⊆R.excluded := by
-  obtain ⟨J,hF⟩ := cuspidalConstituents_exists_compactRowEulerSystems μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂
-    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀ ω ω₁ ω₂ hω₁ hω₂ hω
-  obtain ⟨M₁,hM₁⟩ := J.self₁.exists_self_simplePole μ μC χ₁ S₁ hS₁ J.a J.self₁_same J.satake₁
-  obtain ⟨M₂,hM₂⟩ := J.self₂.exists_self_simplePole μ μC χ₂ S₂ hS₂ J.b J.self₂_same J.satake₂
-  obtain ⟨M,hM⟩ := J.cross.exists_cross_continuation μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ J.a J.b ω
-    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ ω₁ ω₂ hω₁ hω₂ hω J.satake₁ J.satake₂
-  exact ⟨⟨J.excluded,J.a,J.b,J.satake₁,J.satake₂,M,hM,M₁,M₂,hM₁,hM₂⟩,hF⟩
+  obtain ⟨F,hF,h⟩ := cuspidalConstituents_exists_partialLContinuations_on_cofinal μ μC
+    χ₁ χ₂ S₁ S₂ hS₁ hS₂ hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀ ω ω₁ ω₂ hω₁ hω₂ hω
+  obtain ⟨R,hR⟩ := h F (Finset.Subset.refl _)
+  refine ⟨R,?_⟩
+  rw [hR]
+  exact hF
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

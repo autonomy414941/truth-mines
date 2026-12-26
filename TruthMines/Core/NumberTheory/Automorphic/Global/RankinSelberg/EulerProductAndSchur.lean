@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSummand
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerPeriod
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.UnramifiedEqualRank
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.RepresentedHermitian
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.HermitianEulerLog
 public import TruthMines.Core.NumberTheory.Automorphic.SatakeEulerUniqueness
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CartanBasis
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.AdelicParameter
@@ -134,10 +135,15 @@ private theorem eulerDen_tensor_eval_eq_prod {m n : ℕ} (v : FinPlace K)
   simp only [Function.comp_def, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_X, spectralUnit_val]
 
-private theorem multiset_prod_inv : ∀ u : Multiset ℂ, u.prod⁻¹ = (u.map Inv.inv).prod := by
-  intro u; induction u using Multiset.induction_on with
-  | empty => simp
-  | cons z r ih => simp [mul_inv_rev, ih, mul_comm]
+/-- The Euler denominator of the actual Hermitian Satake tensor
+is the product over its eigenvalue pairs with all multiplicities. -/
+theorem eulerDen_tensor_conj_eval_eq_prod {m n : ℕ} (v : FinPlace K)
+    (a : SatakeParameter m) (b : SatakeParameter n) (s : ℂ) :
+    (a.tensor b.conj).eulerDen v s =
+      ((eigenProducts a.complexEigenvalues b.complexEigenvalues).map
+        fun z => 1 - z * (spectralUnit v s : ℂ)).prod := by
+  rw [eulerDen_tensor_eval_eq_prod, ← tensor_complexEigenvalues_eq_bind,
+    SatakeParameter.complexEigenvalues_tensor_conj]
 
 private theorem norm_inv_prod_sub_one_le (t : Multiset ℂ) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hbd : ∀ z ∈ t, ‖z‖ ≤ δ) :
@@ -557,17 +563,12 @@ theorem partialRankinSelbergL_self_real_ge_one {n : ℕ} (S : Finset (FinPlace K
     let t := eigenProducts (a v.1).complexEigenvalues (a v.1).complexEigenvalues
     have hden_eq : ((a v.1).tensor (a v.1).conj).eulerDen v.1 (σ : ℂ) =
         (t.map fun z => 1 - z * (x : ℂ)).prod := by
-      rw [eulerDen_tensor_eval_eq_prod]
+      rw [eulerDen_tensor_conj_eval_eq_prod]
       have hsp : (spectralUnit v.1 (σ : ℂ) : ℂ) = (x : ℂ) := by
         rw [spectralUnit_val]
         dsimp [x, q]
         rw [← Complex.ofReal_natCast, ← Complex.ofReal_neg, Complex.ofReal_cpow hq0.le]
       rw [hsp]
-      have hten : ((a v.1).complexEigenvalues.bind fun u =>
-          ((a v.1).conj).complexEigenvalues.map fun w => u * w) = t := by
-        rw [← tensor_complexEigenvalues_eq_bind]
-        exact SatakeParameter.complexEigenvalues_tensor_conj (a v.1) (a v.1)
-      rw [hten]
     have ht_lt (z : ℂ) (hz : z ∈ t) : ‖z * (x : ℂ)‖ < 1 := by
       simp only [t, eigenProducts, Multiset.mem_map, Multiset.mem_product,
         SatakeParameter.complexEigenvalues] at hz
@@ -583,96 +584,18 @@ theorem partialRankinSelbergL_self_real_ge_one {n : ℕ} (S : Finset (FinPlace K
                 (Real.rpow_nonneg hq0.le _))
               (Real.rpow_nonneg hq0.le _)
         _ < 1 := Real.rpow_lt_one_of_one_lt_of_neg hq1 (by linarith)
-    -- Use `exp (- log (1 - w)) = (1 - w)⁻¹` and `∑' k, w^{k+1}/(k+1) = -log(1 - w)`.
-    let s_real (k : ℕ) : ℝ := (x ^ (k + 1) / (k + 1 : ℝ)) *
-      ‖powerTrace (a v.1).complexEigenvalues (k + 1)‖ ^ 2
-    have hs_eq (k : ℕ) :
-        ((s_real k : ℝ) : ℂ) = (t.map fun z => (z * (x : ℂ)) ^ (k + 1) / ((k + 1 : ℕ) : ℂ)).sum := by
-      have hpt : (t.map fun z => z ^ (k + 1)).sum =
-          ((‖powerTrace (a v.1).complexEigenvalues (k + 1)‖ ^ 2 : ℝ) : ℂ) := by
-        have htrace_gen : ∀ u w : Multiset ℂ,
-            powerTrace (eigenProducts u w) (k + 1) =
-              powerTrace u (k + 1) * star (powerTrace w (k + 1)) := by
-          intro u w
-          induction u using Multiset.induction_on with
-          | empty => simp [eigenProducts, powerTrace]
-          | cons x r ih =>
-            have hs : eigenProducts (x ::ₘ r) w =
-                (w.map fun y => x * star y) + eigenProducts r w := by
-              simp only [eigenProducts, Multiset.cons_product, Multiset.map_add,
-                Multiset.map_map, Function.comp_def]
-            rw [hs]
-            change (Multiset.map (fun z => z ^ (k + 1))
-                ((w.map fun y => x * star y) + eigenProducts r w)).sum = _
-            rw [Multiset.map_add, Multiset.sum_add,
-              show (Multiset.map (fun z => z ^ (k + 1)) (eigenProducts r w)).sum =
-                powerTrace (eigenProducts r w) (k + 1) from rfl, ih]
-            have hrow : (Multiset.map (fun z => z ^ (k + 1)) (w.map fun y => x * star y)).sum =
-                x ^ (k + 1) * star (powerTrace w (k + 1)) := by
-              unfold powerTrace
-              clear ih hs
-              induction w using Multiset.induction_on with
-              | empty => simp
-              | cons y r ihr =>
-                simp only [Multiset.map_cons, Multiset.sum_cons, star_add, mul_add, mul_pow,
-                  star_pow, ihr]
-            rw [hrow]
-            have hcons : powerTrace (x ::ₘ r) (k + 1) = x ^ (k + 1) + powerTrace r (k + 1) := by
-              simp [powerTrace]
-            rw [hcons, add_mul]
-        have htrace := htrace_gen (a v.1).complexEigenvalues (a v.1).complexEigenvalues
-        change powerTrace t (k + 1) =
-          powerTrace (a v.1).complexEigenvalues (k + 1) *
-            starRingEnd ℂ (powerTrace (a v.1).complexEigenvalues (k + 1)) at htrace
-        rw [Complex.mul_conj'] at htrace
-        exact htrace.trans (Complex.ofReal_pow _ _).symm
-      dsimp [s_real]
-      rw [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_add,
-        Complex.ofReal_natCast, Complex.ofReal_one,
-        mul_comm, ← hpt, mul_comm, ← Multiset.sum_map_mul_left]
-      simp [mul_pow, mul_div_assoc, mul_comm, Nat.cast_add, Nat.cast_one]
-    have hlog_sum (z : ℂ) (hz : ‖z‖ < 1) :
-        HasSum (fun k : ℕ => z ^ (k + 1) / ((k + 1 : ℕ) : ℂ)) (-Complex.log (1 - z)) := by
-      simpa [Nat.cast_add, Nat.cast_one] using Complex.hasSum_taylorSeries_neg_log' hz
-    have hexp_ms : ∀ u : Multiset ℂ, Complex.exp u.sum = (u.map Complex.exp).prod := by
-      intro u; induction u using Multiset.induction_on with
-      | empty => simp
-      | cons z r ih => simp [Complex.exp_add, ih]
-    have hprod_exp :
-        ((t.map fun z => 1 - z * (x : ℂ)).prod)⁻¹ =
-          Complex.exp ((∑' k : ℕ, s_real k : ℝ) : ℂ) := by
-      have h1 : ((t.map fun z => 1 - z * (x : ℂ)).prod)⁻¹ =
-          Complex.exp ((t.map fun z => -Complex.log (1 - z * (x : ℂ))).sum) := by
-        rw [multiset_prod_inv, hexp_ms, Multiset.map_map, Multiset.map_map]
-        congr 1
-        apply Multiset.map_congr rfl
-        intro z hz
-        dsimp only [Function.comp_apply]
-        rw [Complex.exp_neg, Complex.exp_log]
-        intro h0; have := ht_lt z hz; rw [(sub_eq_zero.mp h0).symm, norm_one] at this; exact lt_irrefl 1 this
-      rw [h1]
-      congr 1
-      have hsum_gen : ∀ u : Multiset ℂ, (∀ w ∈ u, ‖w * (x : ℂ)‖ < 1) →
-          HasSum (fun k : ℕ =>
-            (u.map fun z => (z * (x : ℂ)) ^ (k + 1) / ((k + 1 : ℕ) : ℂ)).sum)
-            ((u.map fun z => -Complex.log (1 - z * (x : ℂ))).sum) := by
-        intro u
-        induction u using Multiset.induction_on with
-        | empty => intro _; simp [hasSum_zero]
-        | cons z u ih =>
-          intro hu
-          simp only [Multiset.map_cons, Multiset.sum_cons]
-          exact (hlog_sum (z * (x : ℂ)) (hu z (Multiset.mem_cons_self _ _))).add
-            (ih fun w hw => hu w (Multiset.mem_cons_of_mem hw))
-      have hsum_t := hsum_gen t ht_lt
-      have hsum_r : HasSum (fun k : ℕ => ((s_real k : ℝ) : ℂ))
-          ((t.map fun z => -Complex.log (1 - z * (x : ℂ))).sum) := by
-        simpa only [hs_eq] using hsum_t
+    obtain ⟨l, hl, hexp⟩ := hasSum_hermitian_log_product (a v.1).complexEigenvalues
+      (x : ℂ) ht_lt
+    let s_real (k : ℕ) : ℝ := hermitianLogCoefficient (a v.1).complexEigenvalues k * x^(k+1)
+    have hsum : HasSum (fun k=>(s_real k:ℂ)) l := by
+      simpa only [s_real, Complex.ofReal_mul, Complex.ofReal_pow] using hl
+    have he : l = ((∑' k, s_real k):ℂ) := by
       rw [Complex.ofReal_tsum]
-      exact hsum_r.tsum_eq.symm
+      exact hsum.tsum_eq.symm
     refine ⟨Real.exp (∑' k : ℕ, s_real k),
-      Real.one_le_exp (tsum_nonneg fun k => by dsimp [s_real]; positivity), ?_⟩
-    rw [hden_eq, hprod_exp, Complex.ofReal_exp]
+      Real.one_le_exp (tsum_nonneg fun k => mul_nonneg
+        (hermitianLogCoefficient_nonneg _ _) (pow_nonneg hx_pos.le _)), ?_⟩
+    rw [hden_eq, ←hexp, he, Complex.ofReal_exp]
   choose locR hlocR_ge hlocR_eq using hlocal_pos
   obtain ⟨hhas, _⟩ := partialRankinSelbergL_hasProd_and_ne_zero S a (fun v => (a v).conj)
     ha hconj_bd (s := (σ : ℂ)) (by change σ₀ + σ₀ + 1 < σ; linarith)
@@ -736,7 +659,7 @@ theorem equalRankZeta_unramified_represented {n : ℕ} (v : FinPlace K)
     _ = _ := by
       rw [← represented_tensor_eigenProducts hu₂ a hb hd,
         eulerDen_tensor_eval_eq_prod,← tensor_complexEigenvalues_eq_bind,
-        multiset_prod_inv,Multiset.map_map] <;> rfl
+        ←Multiset.prod_map_inv',Multiset.map_map] <;> rfl
 
 /-- Local–global compatibility between `globalGenericChar` restricted along
 `placeUnipotentEmbed` and `StandardCharacter.standardGenericCharacter`. -/
@@ -796,7 +719,7 @@ theorem partialRankinSelbergL_eq_prod_unramifiedEqualRank {n : ℕ}
     s (hα_ne v.1 v.2) (hβ_ne v.1 v.2) (hs v.1 v.2)
   rw [hrep, ← represented_tensor_eigenProducts hu₂ (a v.1) (hb v.1 v.2) (hd v.1 v.2),
     eulerDen_tensor_eval_eq_prod, ← tensor_complexEigenvalues_eq_bind,
-    multiset_prod_inv, Multiset.map_map]
+    ←Multiset.prod_map_inv', Multiset.map_map]
   rfl
 
 end PartialEulerProduct

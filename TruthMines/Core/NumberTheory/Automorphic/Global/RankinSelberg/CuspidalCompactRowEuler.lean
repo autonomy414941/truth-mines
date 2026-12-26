@@ -76,7 +76,7 @@ structure CompactRowPairInput where
 set_option maxHeartbeats 700000 in
 /-- Select the actual common normalized input from two irreducible
 cuspidal constituents. -/
-theorem exists_compactRowPairInput
+theorem exists_compactRowPairInput_on_cofinal
     (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
     (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
@@ -84,10 +84,15 @@ theorem exists_compactRowPairInput
     (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
       IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K)) :
-    ∃ Q : CompactRowPairInput μ χ₁ χ₂ S₁ S₂ hS₁ hS₂,F₀⊆Q.excluded := by
-  obtain ⟨F,hF,α,β,W,V,hgood,f,g,hf,hg,_,_,hSys⟩ :=
-    cuspidalConstituents_exists_compact_mirabolic_tests μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
+    ∃ F₁ : Finset (FinPlace K), F₀⊆F₁ ∧
+      ∀ F : Finset (FinPlace K),F₁⊆F →
+        ∃ Q : CompactRowPairInput μ χ₁ χ₂ S₁ S₂ hS₁ hS₂,Q.excluded=F := by
+  obtain ⟨F₁,hF₁,h⟩ :=
+    cuspidalConstituents_exists_compact_mirabolic_tests_on_cofinal μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
       hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀
+  refine ⟨F₁,hF₁,?_⟩
+  intro F hF
+  obtain ⟨α,β,W,V,hgood,f,g,hf,hg,_,_,hSys⟩ := h F hF
   let I := {v : FinPlace K//v∉F}
   let a (v : FinPlace K) := if hv:v∉F then SatakeParameter.ofInducingValues (α ⟨v,hv⟩)
     else SatakeParameter.ofInducingValues (fun _ : Fin (n+1)=>1)
@@ -103,7 +108,24 @@ theorem exists_compactRowPairInput
     fun v=>(hgood v).2.2.2.2.1,fun v=>(hgood v).2.2.2.2.2.1,
     fun v=>(hgood v).2.2.2.2.2.2.1,fun v=>(hgood v).2.2.2.2.2.2.2.1,
     fun v=>(hgood v).2.2.2.2.2.2.2.2.1,fun v=>(hgood v).2.2.2.2.2.2.2.2.2,
-    f,g,hf,hg,hSys⟩,hF⟩
+    f,g,hf,hg,hSys⟩,rfl⟩
+
+/-- The pair data on some finite set containing the prescribed exceptions. -/
+theorem exists_compactRowPairInput
+    (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
+    (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
+    (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) R→R≤S₁→R≠⊥→R=S₁)
+    (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
+    (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K)) :
+    ∃ Q : CompactRowPairInput μ χ₁ χ₂ S₁ S₂ hS₁ hS₂,F₀⊆Q.excluded := by
+  obtain ⟨F,hF,h⟩ := exists_compactRowPairInput_on_cofinal μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
+    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀
+  obtain ⟨Q,hQ⟩ := h F (Finset.Subset.refl _)
+  refine ⟨Q,?_⟩
+  rw [hQ]
+  exact hF
 
 section Pair
 variable (Q : CompactRowPairInput μ χ₁ χ₂ S₁ S₂ hS₁ hS₂)
@@ -274,6 +296,33 @@ structure CuspidalRowEulerSystems (ω : CFT.Hecke K) where
 self-pairs of two genuine irreducible cuspidal constituents. All
 three local products are the intrinsic Euler factors on that same
 set, avoiding any later removal of potentially singular factors. -/
+theorem cuspidalConstituents_exists_compactRowEulerSystems_on_cofinal
+    (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
+    (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
+    (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) R→R≤S₁→R≠⊥→R=S₁)
+    (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
+    (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K))
+    (ω : CFT.Hecke K) (ω₁ ω₂ : Idele K→*Circle)
+    (hω₁ : HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁)
+    (hω₂ : HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂)
+    (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ)) :
+    ∃ F₁ : Finset (FinPlace K),F₀⊆F₁ ∧
+      ∀ F : Finset (FinPlace K),F₁⊆F →
+        ∃ J : CuspidalRowEulerSystems μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω,J.excluded=F := by
+  obtain ⟨F₁,hF₁,h⟩ := exists_compactRowPairInput_on_cofinal μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
+    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀
+  refine ⟨F₁,hF₁,?_⟩
+  intro F hF
+  obtain ⟨Q,hQ⟩ := h F hF
+  obtain ⟨J,_,_⟩ := Q.exists_cross μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω ω₁ ω₂ hω₁ hω₂ hω
+  obtain ⟨J₁,hJ₁⟩ := Q.exists_self₁ μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω₁ hω₁
+  obtain ⟨J₂,hJ₂⟩ := Q.exists_self₂ μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω₂ hω₂
+  exact ⟨⟨Q.excluded,Q.a,Q.b,fun v hv=>Q.ha ⟨v,hv⟩,fun v hv=>Q.hb ⟨v,hv⟩,
+    J,J₁,J₂,hJ₁,hJ₂⟩,hQ⟩
+
+/-- The three integral systems on a common finite exception set. -/
 theorem cuspidalConstituents_exists_compactRowEulerSystems
     (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
@@ -287,13 +336,12 @@ theorem cuspidalConstituents_exists_compactRowEulerSystems
     (hω₂ : HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂)
     (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ)) :
     ∃ J : CuspidalRowEulerSystems μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω,F₀⊆J.excluded := by
-  obtain ⟨Q,hF⟩ := exists_compactRowPairInput μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
-    hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀
-  obtain ⟨J,_,_⟩ := Q.exists_cross μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω ω₁ ω₂ hω₁ hω₂ hω
-  obtain ⟨J₁,hJ₁⟩ := Q.exists_self₁ μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω₁ hω₁
-  obtain ⟨J₂,hJ₂⟩ := Q.exists_self₂ μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω₂ hω₂
-  exact ⟨⟨Q.excluded,Q.a,Q.b,fun v hv=>Q.ha ⟨v,hv⟩,fun v hv=>Q.hb ⟨v,hv⟩,
-    J,J₁,J₂,hJ₁,hJ₂⟩,hF⟩
+  obtain ⟨F,hF,h⟩ := cuspidalConstituents_exists_compactRowEulerSystems_on_cofinal μ μC
+    χ₁ χ₂ S₁ S₂ hS₁ hS₂ hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀ ω ω₁ ω₂ hω₁ hω₂ hω
+  obtain ⟨J,hJ⟩ := h F (Finset.Subset.refl _)
+  refine ⟨J,?_⟩
+  rw [hJ]
+  exact hF
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
