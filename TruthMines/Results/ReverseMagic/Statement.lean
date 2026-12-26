@@ -440,4 +440,50 @@ def Claim.finiteGraphTail : Prop :=
         Shallow D V → Clifford A → Shallow d W → 0 < u → u ≤ 1/4 → largeSize n D C u →
         probability (band H (b : ℝ)) (W *ᵥ prepared V A g) < 2 * u * 2^(axisRank g)
 
+/-- Flat real amplitudes with a binary sign and unit norm. -/
+def SignedFlat (v : Data n → ℂ) : Prop :=
+  sq v = 1 ∧ ∀ x, v x = v 0 ∨ v x = -v 0
+
+/-- One layer of diagonal gates on individual qubits. -/
+def DiagonalLayer (U : Op ι) : Prop :=
+  ∃ gates : List (Finset ι × Op ι),
+    (∀ g ∈ gates, g.1.card ≤ 1 ∧ g.2 ∈ Matrix.unitaryGroup (Bits ι) ℂ ∧
+      Supported g.1 g.2 ∧ ∀ x y, x ≠ y → g.2 x y = 0) ∧
+    (gates.flatMap fun g => g.1.toList).Nodup ∧ U = (gates.map Prod.snd).prod
+
+/-- Two Clifford operations with a single parallel layer between them.
+All other output wires are exactly zero. -/
+def CleanPhase (L : ℕ) (v : Data n → ℂ) : Prop :=
+  ∃ (a : ℕ) (A U B : Op (Full n a)), n + a ≤ L * n^2 ∧
+    Clifford A ∧ DiagonalLayer U ∧ Clifford B ∧
+    ∀ (x : Data n) (z : Data a),
+      (B * U * A) (Sum.elim x z) 0 = if z = 0 then v x else 0
+
+/-- The one-dimensional probability, tracing out all extra wires. -/
+def fidelity {a : ℕ} (v : Data n → ℂ) (u : Bits (Full n a) → ℂ) : ℝ :=
+  ∑ z : Data a, Complex.normSq (∑ x : Data n, star (v x) * u (Sum.elim x z))
+
+/-- The state separation in PhaseSeparation.md. The family precedes both
+depth parameters. Uniform construction is an additional paper assertion. -/
+def Claim.phaseSeparation : Prop :=
+  ∃ (L n₀ : ℕ) (v : ∀ N : ℕ, Data N → ℂ),
+    (∀ N ≥ n₀, SignedFlat (v N) ∧ CleanPhase L (v N)) ∧
+    ∀ D d : ℕ, ∃ (b c : ℝ) (n₁ : ℕ), 0 < b ∧ 0 < c ∧
+      ∀ (N a : ℕ) (V C W : Op (Full N a)) (g : List (Label (Full N a) × ℝ)),
+        n₁ ≤ N → Shallow D V → Clifford C → (axisRank g : ℝ) ≤ b * N → Shallow d W →
+        fidelity (v N) (W *ᵥ prepared V C g) ≤ Real.exp (-c * N)
+
+/-- The bounded-degree version. Only the terminal depth precedes the
+choice of the family. The positive cut can depend on both depths. -/
+def Claim.phaseHamiltonian : Prop :=
+  ∀ d : ℕ, ∃ (k Δ M L : ℕ) (size : ℕ → ℕ) (H : ∀ j : ℕ, Op (Fin (size j))),
+    0 < M ∧
+    (∀ j : ℕ, j < size j ∧ GridFamily (H j) k Δ M ∧
+      ∃ v : Data (size j) → ℂ, SignedFlat v ∧ CleanPhase L v ∧ (H j) *ᵥ v = 0) ∧
+    ∀ D : ℕ, ∃ (b c ε : ℝ) (j₀ : ℕ), 0 < b ∧ 0 < c ∧ 0 < ε ∧
+      ∀ (j a : ℕ) (V C W : Op (Full (size j) a)) (g : List (Label (Full (size j) a) × ℝ)),
+        j₀ ≤ j → Shallow D V → Clifford C →
+        (axisRank g : ℝ) ≤ b * size j → Shallow d W →
+        probability (band (H j) (ε * size j)) (W *ᵥ prepared V C g) ≤ Real.exp (-c * size j)
+
 end TruthMines.Results.ReverseMagic
