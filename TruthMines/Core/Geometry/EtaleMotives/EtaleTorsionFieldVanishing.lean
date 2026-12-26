@@ -103,14 +103,17 @@ theorem torsion_iff_locally_annihilated {X : Scheme.{u}}
     refine Set.mem_iUnion.2 ⟨⟨U,d,ha'⟩,w.left (closedPoint Ω),?_⟩
     exact (congrArg (fun f : Spec (.of Ω) ⟶ V.left => f (closedPoint Ω)) ht).trans
       (by
-        rw [Subsingleton.elim (closedPoint Ω) default]
-        exact canonicalPoint_x V.left y)
+        calc
+          t (closedPoint Ω) = t (default : Spec (.of Ω)) := congrArg t (Subsingleton.elim _ _)
+          _ = y := canonicalPoint_x V.left y)
   · intro h Ω _ _ s x
     obtain ⟨V,v,a,rfl⟩ := (Φ s).toPresheafFiber_jointly_surjective (P:=F.obj) x
     obtain ⟨W,g,hg,w,hw⟩ := (Φ s).jointly_surjective _ (h V a) v
     obtain ⟨m,hm,ha⟩ := hg
     refine ⟨m,hm,?_⟩
-    rw [← hw,← Point.toPresheafFiber_w,ConcreteCategory.comp_apply,← map_nsmul,ha,map_zero]
+    rw [← hw,← Point.toPresheafFiber_w,ConcreteCategory.comp_apply]
+    change m • (Φ s).toPresheafFiber W w F.obj (F.obj.map g.op a) = 0
+    rw [← map_nsmul,ha,map_zero]
 end LocalTorsion
 
 theorem inverseImage_torsion {X Y : Scheme.{u}} (f : Y ⟶ X)

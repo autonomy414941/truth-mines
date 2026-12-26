@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleCompactCechAcyclicity
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleCurveDivisorSupport
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedImmersionCohomology
+public import TruthMines.Core.Geometry.EtaleMotives.FieldCohomology
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleGenericDirectStalk
 
 /-!
@@ -53,7 +54,11 @@ theorem closed_of_not_generic (hd : krullDim X ≤ 1) {x : X}
   have hη : η.val ⤳ x :=
     (genericPoints.isGenericPoint_ofComponent C).specializes mem_irreducibleComponent
   have hlt : x < η.val := lt_of_le_of_ne (Scheme.le_iff_specializes.mpr hη)
-    (fun h => hx (h.symm ▸ η.prop))
+    (by
+      intro h
+      apply hx
+      rw [h]
+      exact η.prop)
   have h₁ : (1 : ℕ∞) ≤ coheight x :=
     (by simp : (1 : ℕ∞) ≤ coheight η.val + 1).trans (Order.coheight_add_one_le hlt)
   apply isClosed_of_closure_subset
@@ -90,9 +95,10 @@ private theorem genericFiber_vanishes (hF : GenericStalkZero F) (y : V.left)
   let t := canonicalPoint V.left y
   let s := t ≫ V.hom
   let v : (Φ s).fiber.obj V := Over.homMk t rfl
-  have ht : t (closedPoint Ω) = y := by
-    rw [Subsingleton.elim (closedPoint Ω) default]
-    exact canonicalPoint_x V.left y
+  have ht : t (closedPoint Ω) = y :=
+    calc
+      t (closedPoint Ω) = t (default : Spec (.of Ω)) := congrArg t (Subsingleton.elim _ _)
+      _ = y := canonicalPoint_x V.left y
   have hs : underlyingPoint s ∈ genericPoints X := by
     change V.hom (t (closedPoint Ω)) ∈ genericPoints X
     rwa [ht]
@@ -153,7 +159,8 @@ private theorem finiteClosedSupport [IsAffine V.left] (hd : krullDim X ≤ 1)
     ∃ T : Set X, T.Finite ∧ (∀ x ∈ T, IsClosed ({x} : Set X)) ∧
       ∀ y : V.left, y ∉ vanishLocus F a → V.hom y ∈ T := by
   letI : Etale V.hom := V.prop
-  letI : IsLocallyNoetherian V.left := LocallyOfFiniteType.isLocallyNoetherian V.hom
+  letI : IsLocallyNoetherian V.left := LocallyOfFiniteType.isLocallyNoetherian
+    (show V.left ⟶ X from V.hom)
   letI : AlgebraicGeometry.IsNoetherian V.left := ⟨⟩
   let S := (vanishLocus F a)ᶜ
   obtain ⟨C,hC,hclosed,hirr,hunion⟩ :=
@@ -216,22 +223,25 @@ private theorem affineSupportGerm_surj [IsAffine V.left]
     exact hT.sdiff.isClosed_biUnion (fun x hx => hcl x hx.1)
   let O : X.Opens := ⟨(T \ {p.val})ᶜ,hclosed.isOpen_compl⟩
   let U : V.left.Opens := V.hom ⁻¹ᵁ O
-  let W := Scheme.Etale.mk (U.ι ≫ V.hom)
+  let W : X.Etale := Scheme.Etale.mk (U.ι ≫ V.hom)
   let r : W ⟶ V := MorphismProperty.Over.homMk U.ι rfl
-  have hv : Set.range v.left ⊆ Set.range U.ι := by
+  let v' : Spec (.of Ω) ⟶ V.left := v.left
+  have hv : Set.range v' ⊆ Set.range U.ι := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨t,rfl⟩
     rw [Subsingleton.elim t (closedPoint Ω)]
-    change V.hom (v.left (closedPoint Ω)) ∉ T \ {p.val}
-    have h := congrArg (fun f : Spec (.of Ω) ⟶ X => f (closedPoint Ω)) (Over.w v)
+    change V.hom (v' (closedPoint Ω)) ∉ T \ {p.val}
+    have h := congrArg (fun f : Spec (.of Ω) ⟶ X => f (closedPoint Ω))
+      (show v' ≫ V.hom = s from Over.w v)
     rw [Scheme.Hom.comp_apply,show s (closedPoint Ω) = p.val from hs] at h
     rw [h]
     simp
-  let t := IsOpenImmersion.lift U.ι v.left hv
-  have ht : t ≫ U.ι = v.left := IsOpenImmersion.lift_fac _ _ _
+  let t : Spec (.of Ω) ⟶ U.toScheme := IsOpenImmersion.lift U.ι v' hv
+  have ht : t ≫ U.ι = v' := IsOpenImmersion.lift_fac _ _ _
   let w : (Φ s).fiber.obj W := Over.homMk t (by
     change t ≫ U.ι ≫ V.hom = s
-    rw [← Category.assoc,ht,Over.w])
+    rw [← Category.assoc,ht]
+    exact (show v' ≫ V.hom = s from Over.w v))
   have hw : (Φ s).fiber.map r w = v := by
     apply Over.OverMorphism.ext
     exact ht
@@ -260,8 +270,13 @@ private theorem affineSupportGerm_surj [IsAffine V.left]
     rwa [op_comp,Functor.map_comp,ConcreteCategory.comp_apply] at h
   let b := (supportSectionsEquiv (i p) F W).symm ⟨a',hzero⟩
   have hb : (pointSupportMap p F).hom.app (op W) b = a' := by
-    rw [← supportSectionsEquiv_apply,AddEquiv.apply_symm_apply]
+    change ((supportInclusion (i p)).app F).hom.app (op W) b = a'
+    rw [← supportSectionsEquiv_apply (i p) F W b]
+    change ((supportSectionsEquiv (i p) F W) ((supportSectionsEquiv (i p) F W).symm ⟨a',hzero⟩)).val = a'
+    rw [AddEquiv.apply_symm_apply]
   refine ⟨(Φ s).toPresheafFiber W w (pointSupport p F).obj b,?_⟩
+  change (Φ s).presheafFiber.map ((pointSupportMap p F).hom)
+    ((Φ s).toPresheafFiber W w (pointSupport p F).obj b) = _
   rw [Point.toPresheafFiber_naturality_apply,hb,← hw,← Point.toPresheafFiber_w,
     ConcreteCategory.comp_apply]
 
@@ -342,7 +357,13 @@ private theorem supportedSumStalk_bijective (hd : krullDim X ≤ 1) (hF : Generi
           rw [hx',← ConcreteCategory.comp_apply,← Functor.map_comp,
             supportedSumToSheaf,sheafInj_desc] at hx
           exact hx
-        have hmono : Mono ((Φ s).sheafFiber.map (pointSupportMap p F)) := inferInstance
+        let G := (Φ s).sheafFiber (A:=Ab.{u})
+        letI : PreservesLimitsOfShape WalkingCospan G :=
+          (show PreservesFiniteLimits G from inferInstance).preservesFiniteLimits WalkingCospan
+        letI : G.PreservesMonomorphisms := preservesMonomorphisms_of_preservesLimitsOfShape G
+        have hmono : Mono ((Φ s).sheafFiber.map (pointSupportMap p F)) := by
+          change Mono (G.map (pointSupportMap p F))
+          infer_instance
         have hyy := (AddCommGrpCat.mono_iff_injective _).1 hmono
           (hzero.trans (map_zero _).symm)
         rw [hx',hyy,map_zero]
@@ -401,9 +422,12 @@ theorem genericZeroCohomology (hd : krullDim X ≤ 1)
     let e := (Sheaf.functorH X.smallEtaleTopology (q+1)).mapIso
       ((supportImageIso (i p)).app F)
     letI := subsingleton_etaleH_succ_of_isSepClosed (X.residueField p.val) q G
-    letI := (closedCohomologyEquiv (i p) G (q+1)).injective.subsingleton
+    letI : Subsingleton ((Sheaf.functorH X.smallEtaleTopology (q+1)).obj
+      ((etaleDirectImage (i p)).obj G)) :=
+      (closedCohomologyEquiv (i p) G (q+1)).injective.subsingleton
     exact e.addCommGroupIsoToAddEquiv.injective.subsingleton
-  letI := sumGlobalAcyclic n (closedPointFamily X F) hpoint
+  letI : Subsingleton ((Sheaf.functorH X.smallEtaleTopology (n+1)).obj
+      (sumSheaf (closedPointFamily X F))) := sumGlobalAcyclic n (closedPointFamily X F) hpoint
   exact ((Sheaf.functorH X.smallEtaleTopology (n+1)).mapIso
     (genericZeroSupportedSumIso F hd hF).symm).addCommGroupIsoToAddEquiv.injective.subsingleton
 

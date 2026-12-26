@@ -26,6 +26,7 @@ open TruthMines.Core.Geometry.EtaleMotives.ClosedImmersionDirectImage
 open TruthMines.Core.Geometry.EtaleMotives.EtaleInverseImage
 open TruthMines.Core.Geometry.EtaleMotives.EtaleHigherDirectImage
 open TruthMines.Core.Geometry.EtaleMotives.EtaleGlobalSupportExt
+open TruthMines.Core.Geometry.EtaleMotives.AcyclicResolution
 open TruthMines.Core.Geometry.EtaleMotives.EtaleGenericDirectStalk
 open TruthMines.Core.Geometry.EtaleMotives.EtaleCurveSupport
 open TruthMines.Core.Geometry.EtaleMotives.EtaleTorsionCohomology
