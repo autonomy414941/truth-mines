@@ -765,3 +765,51 @@ with no finite-generation or characteristic restriction.
 The proof uses the strict cohomological dimension bound and C1 unit
 cohomology in the corresponding shared group-cohomology and field-theory
 modules.
+
+### Fundamental divisor sequence on the small étale site of a curve
+
+`FundamentalDivisorSequence.lean` proves the Stacks Project
+[Theorem 59.68.1 (03RI)](https://stacks.math.columbia.edu/tag/03RI).
+For every regular integral Noetherian scheme of dimension one,
+`fundamentalDivisorSequence_shortExact` gives the actual short exact
+sequence of abelian sheaves
+`Gm_X → j_* Gm_η → ⊕_(x closed) i_x* ℤ`.
+Here `j` is the generic-point scheme morphism, each `i_x` is the actual
+residue-field scheme morphism, and the coproduct is formed in sheaves
+(the constants are universe-lifted integers).
+The theorem `divisorMap_stalk_normalized` identifies the divisor morphism
+at each closed geometric point with normalized order of vanishing on
+units of the genuine generic stalk, with the constant section 1 fixing
+the sign. The quotient's generic stalk is zero.
+
+The supporting modules establish the DVR property for geometric germs
+(`RegularCurveGerms.lean`), the fraction-ring identification for the
+generic direct-image stalk even on nonaffine curves
+(`EtaleGenericRingStalk.lean`), the order map's kernel and surjectivity
+(`EtaleCurveDivisorStalk.lean`), and the global supported generators
+obtained by gluing local prime equations
+(`EtaleCurveDivisorSupport.lean`). The divisor map and its exactness are
+constructed rather than assumed, using the existing small étale
+topology and enough geometric points.
+
+### Higher multiplicative-group cohomology of smooth curves
+
+`EtaleCurveGmHigherVanishing.lean` proves Stacks Project
+[Theorem 59.68.5](https://stacks.math.columbia.edu/tag/03RH).
+For an integral smooth algebraic curve over an algebraically closed field,
+`EtaleAlgebraicCurveGmVanishing.smoothFiniteTypeCurveHigherVanishing` establishes
+vanishing of the actual small étale cohomology of Gm in every degree at least
+two. The regular integral Noetherian curve variant takes the explicit C1
+function-field and separably closed residue-field hypotheses; these are
+proved from smoothness and the actual algebraic curve structure in the
+algebraically closed field case.
+
+`EtaleFieldGmDirectVanishing.lean` proves all positive higher direct images
+and global higher cohomology of the direct image of Gm for a morphism from
+the spectrum of a C1 field. `EtaleCompactCoproduct.lean`,
+`EtaleCechResolution.lean` and `EtaleCompactCechAcyclicity.lean` establish
+the finite-support description of sections on compact étale objects, actual
+augmented Čech resolution and cochain exactness, and the vanishing of
+positive cohomology of a coproduct of cohomologically acyclic sheaves on a
+Noetherian scheme. The fundamental divisor sequence then proves the
+curve theorem by the native cohomology long exact sequence.

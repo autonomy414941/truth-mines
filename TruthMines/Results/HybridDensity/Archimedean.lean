@@ -26,12 +26,12 @@ private theorem gamma_shift_inv (z : ℂ) : (Gamma z)⁻¹ = z / Gamma (z + 1) :
   rw [Gamma_add_one z h]
   field_simp
 
-private theorem gamma_ratio_aux {K : ℝ} (hK : 1 ≤ K) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ z w : ℂ, -3 / 4 ≤ z.re → z.re ≤ K → 1 / 8 ≤ w.re →
+private theorem gamma_ratio_aux {K a : ℝ} (ha : 1 / 2 < a) (ha' : a ≤ 3 / 4) (hK : 1 ≤ K) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ z w : ℂ, -3 / 4 ≤ z.re → z.re ≤ K → (a - 1 / 2) / 2 ≤ w.re →
       w.re ≤ K → w.im = z.im → 0 ≤ w.re - z.re → w.re - z.re ≤ 2 →
       ‖Gamma w / Gamma z‖ ≤ C * (1 + |z.im|) ^ (w.re - z.re) := by
-  obtain ⟨B, hB, hb⟩ := gamma_ratio_vertical_strip (a := 1 / 8) (b := K + 1)
-    (by norm_num) (by linarith)
+  obtain ⟨B, hB, hb⟩ := gamma_ratio_vertical_strip (a := (a - 1 / 2) / 2) (b := K + 1)
+    (by linarith) (by linarith)
   refine ⟨max 1 ((K + 1) * Real.exp B), le_max_left _ _, ?_⟩
   intro z w hz hz' hw hw' hi hd hd'
   have h0 := hb (z.re + 1) w.re z.im 0 (by linarith) (by linarith) hw (by linarith)
@@ -67,16 +67,17 @@ private theorem realGamma_ratio {a b : ℂ} (hr : a.re ≤ b.re) :
   simp
   linarith
 
-/-- One real factor on the left part of the strip, uniformly over the
-archimedean parameters with bounded norm. -/
-theorem archimedean_ratio {K : ℝ} (hK : 1 ≤ K) :
+/-- A fixed lower bound for the numerator argument suffices all the
+way up to the symmetry axis. -/
+theorem archimedean_ratio_gap {K δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1/4) (hK : 1 ≤ K) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ κ s : ℂ, -1 / 2 < κ.re → ‖κ‖ ≤ K →
-      -1 ≤ s.re → s.re ≤ 1 / 4 →
+      -1 ≤ s.re → s.re ≤ 1 / 2 → δ ≤ 1 - s.re + κ.re →
       ‖Gammaℝ (1 - conj s + κ) / Gammaℝ (s + κ)‖ ≤ C * (1 + |s.im|) ^ (1 / 2 - s.re) := by
-  obtain ⟨C, hC, hc⟩ := gamma_ratio_aux (K := K + 2) (by linarith)
+  obtain ⟨C, hC, hc⟩ := gamma_ratio_aux (a := δ+1/2) (K := K + 2)
+    (by linarith) (by linarith) (by linarith)
   refine ⟨C * (1 + K) ^ 2,
     one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ (by linarith)), ?_⟩
-  intro κ s hκ hκ' hs hs'
+  intro κ s hκ hκ' hs hs' hgap
   let z := (s + κ) / 2
   let w := (1 - conj s + κ) / 2
   have hz : z.re = (s.re + κ.re) / 2 := by simp [z]
@@ -103,5 +104,14 @@ theorem archimedean_ratio {K : ℝ} (hK : 1 ≤ K) :
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   rw [← Real.rpow_ofNat]
   exact Real.rpow_le_rpow_of_exponent_le h0 (by linarith)
+
+/-- One real factor on the left part of the strip, uniformly over the
+archimedean parameters with bounded norm. -/
+theorem archimedean_ratio {K a : ℝ} (ha : 1 / 2 < a) (ha' : a ≤ 3 / 4) (hK : 1 ≤ K) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ κ s : ℂ, -1 / 2 < κ.re → ‖κ‖ ≤ K →
+      -1 ≤ s.re → s.re ≤ 1 - a →
+      ‖Gammaℝ (1 - conj s + κ) / Gammaℝ (s + κ)‖ ≤ C * (1 + |s.im|) ^ (1 / 2 - s.re) := by
+  obtain ⟨C,hC,h⟩ := archimedean_ratio_gap (δ := a-1/2) (by linarith) (by linarith) hK
+  exact ⟨C,hC,fun κ s hκ hk hs hs' => h κ s hκ hk hs (by linarith) (by linarith)⟩
 
 end TruthMines.Results.HybridDensity

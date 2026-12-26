@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvature
 
 /-!
 # Smooth 4D Einstein Vacuum Geometry and Rotating Mean-Degenerate Horizon Data
@@ -51,6 +52,8 @@ noncomputable section
 
 open Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real
+
+open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
@@ -116,22 +119,15 @@ def IsLorentzianMetric4 (g : Sym2Field4) (Ω : Set Vec4) : Prop :=
 
 /-- Levi-Civita Christoffel symbols `Γ^σ_{μν}(x)` of a 4D metric `g`. -/
 def christoffel4 (g : Sym2Field4) (x : Vec4) (σ μ ν : Fin 4) : ℝ :=
-  (1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
-    (pderiv4 μ (fun z => g z ν ρ) x +
-     pderiv4 ν (fun z => g z μ ρ) x -
-     pderiv4 ρ (fun z => g z μ ν) x)
+  Coordinate.christoffel pderiv4 g x σ μ ν
 
 /-- Riemann curvature tensor `R^σ_{ρμν}(x)` of a 4D metric `g`. -/
 def riemann4 (g : Sym2Field4) (x : Vec4) (σ ρ μ ν : Fin 4) : ℝ :=
-  pderiv4 μ (fun z => christoffel4 g z σ ν ρ) x -
-  pderiv4 ν (fun z => christoffel4 g z σ μ ρ) x +
-  ∑ lam : Fin 4,
-    (christoffel4 g x σ μ lam * christoffel4 g x lam ν ρ -
-     christoffel4 g x σ ν lam * christoffel4 g x lam μ ρ)
+  Coordinate.riemann pderiv4 (christoffel4 g) x σ ρ μ ν
 
 /-- Ricci curvature tensor `Ric_{μν}(x) = R^σ_{μσν}(x)` of a 4D metric `g`. -/
 def ricci4 (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) : ℝ :=
-  ∑ σ : Fin 4, riemann4 g x σ μ σ ν
+  Coordinate.ricci (riemann4 g) x μ ν
 
 /-- Exact `C^∞` 4D pure-vacuum (`Λ = 0`) Einstein equations `Ric(g) = 0` on an open domain
 `Ω ⊆ ℝ⁴`. -/
@@ -141,12 +137,15 @@ structure SatisfiesEinsteinVacuum4 (g : Sym2Field4) (Ω : Set Vec4) : Prop where
   lorentzian : IsLorentzianMetric4 g Ω
   ricci_zero : ∀ x ∈ Ω, ∀ μ ν : Fin 4, ricci4 g x μ ν = 0
 
+/-- Component of the coordinate covariant derivative of a vector field. -/
+def covDerivVec10_4 (g : Sym2Field4) (X : VecField4) (x : Vec4) (α μ : Fin 4) : ℝ :=
+  Coordinate.covariant pderiv4 (christoffel4 g) (fun y i => X y i) x α μ
+
 /-- Directional Levi-Civita covariant derivative `(∇_v Y)(x)` of a vector field `Y` along a
 tangent vector `v ∈ ℝ⁴` at `x`. -/
 def covDerivAlongVec4 (g : Sym2Field4) (v : Vec4) (Y : VecField4) (x : Vec4) : Vec4 :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
-    ∑ μ : Fin 4, v μ *
-      (pderiv4 μ (fun z => Y z σ) x + ∑ ν : Fin 4, christoffel4 g x σ μ ν * Y x ν)
+    ∑ μ : Fin 4, v μ * covDerivVec10_4 g Y x μ σ
 
 /-- Levi-Civita covariant derivative `(∇_X Y)(x)` of `Y` along `X`. -/
 def covDerivVec4 (g : Sym2Field4) (X Y : VecField4) (x : Vec4) : Vec4 :=
