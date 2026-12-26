@@ -64,7 +64,9 @@ private theorem lineSeries_mul_zero (l : R) (p : PowerSeries R) :
     PowerSeries.coeff 0 (lineSeries l * p) = PowerSeries.coeff 0 p := by
   simp [lineSeries,add_mul,mul_assoc]
 
-private theorem lineSeries_mul_succ (l : R) (p : PowerSeries R) (n : ℕ) :
+/-- Multiplication by the total Chern series of a line adds its first Chern
+operator on the preceding coefficient; the coefficient ring need not commute. -/
+theorem lineSeries_mul_succ (l : R) (p : PowerSeries R) (n : ℕ) :
     PowerSeries.coeff (n+1) (lineSeries l * p) =
       PowerSeries.coeff (n+1) p + l * PowerSeries.coeff n p := by
   simp [lineSeries,add_mul,mul_assoc]

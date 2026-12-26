@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableCuspRepresentatives
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableTestMeasurability
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Simultaneous diagonal row families -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false

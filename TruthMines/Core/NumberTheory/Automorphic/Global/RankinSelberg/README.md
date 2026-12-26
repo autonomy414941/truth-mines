@@ -255,38 +255,37 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     This is the simultaneous actual realization with rapid and smooth
     representatives, not a meromorphic continuation or pole theorem.
 
-* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) gives the actual
-  variable compact-row Eulerian integral representation of Jacquet–Shalika.
-  The declaration `cuspidalConstituents_exists_compactRowEulerSystems`
-  constructs a single finite exclusion set for two genuine nonzero
-  irreducible Petersson constituents, their cross-pair, and both self-pairs.
-  Each integral uses the same genuine normalizations at the good places;
-  both self-pairs use an identical cusp vector in their two slots.
-  The global Mellin numerator is entire, and the full Whittaker integral
-  equals a nonzero Haar scalar times the actual exceptional-block integral
-  times the intrinsic partial Euler product throughout its guaranteed
-  absolute-convergence half-plane.
-  - The compact Archimedean row section changes the actual cusp
-    representatives with the test argument. The Banach-valued Schwartz
-    estimates, uniform height control, rational mirabolic tiling and
-    stage-by-stage Fourier Parseval argument establish the necessary
-    absolute integrability and unfolding of this genuine variable test
-    rather than treating it as a fixed Schwartz test.
-  - The exceptional block retains the actual finite-place row factors
-    and the compact Archimedean bump; its integral and the normalized
-    good-place Whittaker integrals use the existing product Haar and
-    quotient measures. `integral_whittakerEuler_of_factorization` is the
-    shared restricted-product integral theorem also used by the existing
-    fixed-test Euler comparison.
-  - **Literature:** Jacquet–Shalika, *On Euler Products and the
-    Classification of Automorphic Forms II* (1981), proof of Proposition
-    3.6, pp. 802–804
-    ([paper](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27)).
-    This is the compact row-dependent Eulerian representation with
-    intrinsic factors, at all positive ranks and all number fields, with
-    a finite-order central-character ratio as in the existing Tate
-    `CFT.Hecke` interface. Analytic continuation through the exceptional
-    factor and the (s=1) pole/zero statements are separate.
+* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) gives the
+  compact row-dependent extension of the standard Rankin–Selberg integral.
+  `cuspidalConstituents_exists_compactRowEulerSystems` chooses one finite
+  exclusion set for the genuine cross-pair and both identical-vector
+  self-pairs. The Mellin numerator is entire; the full integral factors
+  into a nonzero Haar scalar, the actual exceptional integral, and the
+  intrinsic good-place Euler product.
+  - **Standard formulation and exact correspondence.** Jacquet–Shalika I,
+    proof of Proposition 3.17, pp. 543–544, disintegrates the ordinary
+    integral into a mirabolic Whittaker pairing of translated vectors and
+    the row test. Part II, proof of Proposition 3.6, eq. (1), pp. 802–803,
+    instead states the fixed-vector global integral
+    ([I](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf#page=46),
+    [II](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27)).
+    The compact row section in this development moves the vectors with the
+    Archimedean row, so it is not attributed literally to that equation.
+    Jacquet, [*Archimedean Rankin–Selberg Integrals*](https://www.math.columbia.edu/~hj/PerfectRankinSelberg.pdf#page=8),
+    Theorem 2.3(ii), pp. 8–9, and §12.3, pp. 89–90, gives the continuous
+    trilinear and completed-tensor formulation. Here
+    `exists_weightedSchwartz_orbit_graph` supplies the joint test in
+    each actual weighted Banach graph; `fullWhittakerKernel_separatedRowTests`
+    identifies finite separated tensors with sums of ordinary scalar
+    Schwartz-test kernels. `fullWhittakerKernel_fixed_on_archRow` gives
+    the exact fixed-kernel identification on each row fiber. The direct
+    uniform height bounds, quotient unfolding, and Euler factorization
+    prove the resulting joint-test identity without assuming a
+    Casselman–Wallach completion theorem.
+  - The scope is all positive ranks and number fields, the conservative
+    absolute-convergence half-plane, and a finite-order central ratio as
+    in `CFT.Hecke`. Continuation through the exceptional factor and pole/
+    nonvanishing at one are not asserted here.
 
 
 **Scope boundaries.** These modules do not construct meromorphic continuations

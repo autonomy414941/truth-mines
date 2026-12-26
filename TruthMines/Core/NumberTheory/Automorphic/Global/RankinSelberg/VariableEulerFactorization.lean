@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableFullWhittakerKernel
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.GlobalEulerProduct
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Fiberwise Euler factorization of the variable Whittaker kernel -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -66,6 +66,37 @@ private theorem fullArchMirabolicRow_clear_good (g : G) :
   exact congrArg (fun h : PlaceGL (n+1) (.inf v)=>h.val (Fin.last n) i)
     (clearFinitePlaces_eval_inf (F:Set (FinPlace K))ᶜ g v)
 
+/-- The fixed-test kernel on each actual Archimedean row fiber,
+with the same finite test and a genuine pair of translated vectors.
+This is the row-section form of the classical mirabolic disintegration. -/
+theorem CompactCuspRowFamily.fullWhittakerKernel_fixed_on_archRow (x : Rows)
+    (T : RestrictedTest (Fin (n+1)) K)
+    (hTf : ∀ v,T.fin v=D.finiteTensor.fin v)
+    (hTa : x∈tsupport D.bump→T.arch x=1)
+    (s : ℂ) (g : G) (hg : fullArchMirabolicRow g=x) :
+    D.fullWhittakerKernel μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ s g =
+      Global.fullWhittakerKernel T.eval
+        (compactArchCuspFamily μ χ₁ S₁ hS₁ D.bump f₁ x).val.val
+        (compactArchCuspFamily μ χ₂ S₂ hS₂ D.bump f₂ x).val.val s g := by
+  dsimp only [CompactCuspRowFamily.fullWhittakerKernel]
+  rw [hg]
+  by_cases hx : x∈tsupport D.bump
+  · have ht : T.eval (fun j=>g.val (Fin.last n) j)=
+        D.finiteRowWeight μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ (fun j=>g.val (Fin.last n) j) := by
+      unfold RestrictedTest.eval restrictedTensor CompactCuspRowFamily.finiteRowWeight
+      change T.arch (fullArchMirabolicRow g)*_ =_
+      rw [hg,hTa hx,one_mul]
+      simp_rw [hTf]
+    unfold Global.fullWhittakerKernel
+    rw [ht]
+  · have hz : D.bump x=0 := image_eq_zero_of_notMem_tsupport hx
+    have hφz : (compactArchCuspFamily μ χ₁ S₁ hS₁ D.bump f₁ x).val.val=0 := by
+      dsimp [compactArchCuspFamily]
+      rw [hz,zero_smul]
+    rw [hφz]
+    unfold Global.fullWhittakerKernel globalWhittakerCoeff
+    simp
+
 set_option maxHeartbeats 800000 in
 /-- Literal Euler factorization of the actual compact row-dependent
 Whittaker integrand. Clearing any good finite place leaves its
@@ -96,13 +127,6 @@ theorem CompactCuspRowFamily.fullWhittakerKernel_eulerFactorization
   by_cases hxs : x∈tsupport D.bump
   · have hgood (v : FinPlace K) (hv : v∉F) : T.fin v=basicVec (Fin (n+1)) v :=
       (hTf v).trans (D.finite_good v hv)
-    have ht (h : G) (hh : fullArchMirabolicRow h=x) :
-        T.eval (fun j=>h.val (Fin.last n) j)=
-          D.finiteRowWeight μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ (fun j=>h.val (Fin.last n) j) := by
-      unfold RestrictedTest.eval restrictedTensor CompactCuspRowFamily.finiteRowWeight
-      change T.arch (fullArchMirabolicRow h)*_ =_
-      rw [hh,hTa x hxs,one_mul]
-      simp_rw [hTf]
     have hφc : Continuous φ.val.val := φ.val.val.continuous
     have hψc : Continuous ψ.val.val := ψ.val.val.continuous
     have hφm : φ∈whittakerFactorClosed μ χ₁ S₁ {v|v∉F} U :=
@@ -121,11 +145,9 @@ theorem CompactCuspRowFamily.fullWhittakerKernel_eulerFactorization
       (mem_whittakerFactorClosed_iff μ χ₂ S₂ {v|v∉F} V ψ).mp hψm v h hh z
     have heq (h : G) (hh : fullArchMirabolicRow h=x) :
         D.fullWhittakerKernel μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ s h=
-          Global.fullWhittakerKernel T.eval φ.val.val ψ.val.val s h := by
-      dsimp only [CompactCuspRowFamily.fullWhittakerKernel]
-      rw [hh]
-      unfold Global.fullWhittakerKernel
-      rw [ht h hh]
+          Global.fullWhittakerKernel T.eval φ.val.val ψ.val.val s h :=
+      D.fullWhittakerKernel_fixed_on_archRow μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ x T hTf
+        (hTa x) s h hh
     rw [heq g rfl,heq b hx]
     exact Global.fullWhittakerKernel_eulerFactorization F T hgood hdx φ.val.val ψ.val.val
       hφc hψc U V hU hV hU1 hV1 hφfac hψfac s g
