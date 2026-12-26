@@ -885,3 +885,124 @@ to uniform angle and then the genuine rank-one Haar group
 [`unHaar_eq_cue_orbital`](../../MeasureTheory/GaugeTheory/CircularUnitaryEnsemble/OrbitalLaw.lean),
 and reuses the existing complex CUE/Vandermonde and Hermitian Weyl integration
 theorems. No matrix probability, spectral model or Haar measure is replaced.
+
+### General real beta-Laguerre bidiagonal matrix model
+
+**Primary reference:** I. Dumitriu and A. Edelman, *Matrix models for beta
+ensembles*, J. Math. Phys. **43** (2002), 5830--5847, Theorem 3.4
+([arXiv:math-ph/0206043](https://arxiv.org/abs/math-ph/0206043)).
+
+The rank is m = n+1, β = 2α > 0, and a > nα.
+In the unit-rate convention, the real lower-bidiagonal factor B
+has squared diagonal variables independently distributed as
+Gamma(a − iα, 1), 0 ≤ i < m, and squared subdiagonal variables
+independently distributed as Gamma((n − i)α, 1), 0 ≤ i < n.
+The matrix is the actual Gram matrix B Bᵀ.
+
+* `BetaLaguerreMatrix.lean` proves the complete positive-definite
+  Cholesky chart, unique positive input coordinates, native Gram
+  identity, determinant and the first two trace powers.
+* `BetaLaguerreDensity.lean` proves the native Jacobian and the
+  exact change from the independent Gamma coordinates to the
+  adopted beta-Hermite matrix law by the determinant/trace tilt
+  `betaLaguerreMatrixLaw_tilt`.
+* `BetaLaguerreSpectral.lean` proves `betaLaguerreSpectral_law`,
+  `betaLaguerreFullSpectral_law`, and
+  `betaLaguerreSpectral_ae_actual`: the exact ordered joint law of the
+  simple positive eigenvalues and their actual squared endpoint
+  eigenvector coordinates, which have the independent symmetric
+  Dirichlet(α) law. The density on the unordered positive
+  coordinates is proportional to
+  `|Δ(x)|^(2α) ∏ x_i^(a − nα − 1) exp(−∑ x_i)`.
+  `laguerre_unordered_symmetric` and `laguerre_lintegral` prove this
+  full-space law and the complete Gamma-product normalizer
+  `∏_{j=1}^m Γ(a − (j−1)α) Γ(1 + jα) / Γ(1 + α)`.
+  `chiLaguerreMatrixLaw_entries` and `chiLaguerreSpectral_law` recover
+  the original chi convention exactly: multiply the factor by
+  √2, its Gram matrix and eigenvalues by 2, and retain
+  the endpoint weights unchanged.
+
+### General real beta-Jacobi canonical-moment matrix model
+
+**Primary reference:** R. Killip and I. Nenciu, *Matrix models for circular
+ensembles*, Int. Math. Res. Not. (2004), Theorem 2
+([arXiv:math/0410034](https://arxiv.org/abs/math/0410034)).
+
+For rank m = n+1, β = 2α > 0 and arbitrary A,B > 0, let independent
+odd canonical moments o_i have Beta(A+(n−i)α, B+(n−i)α), and independent
+even moments e_i have Beta((n−i)α, A+B+(n−i−1)α).
+The native Jacobi matrix on (0,1) is the Gram matrix of a positive
+bidiagonal with squared entries t_i = (1−e_previous) o_i and
+s_i = (1−o_i) e_i. The complementary factor uses 1−o_i, with the
+native alternating sign conjugation recovering I−J.
+
+* `BetaJacobiMatrix.lean` proves the full positive interval chart
+  0 < J < I, its exact inverse and uniqueness.
+* `BetaJacobiDensity.lean` proves the actual canonical-coordinate
+  Jacobian and `betaJacobiMatrixLaw_tilt`, the spectral
+  Radon–Nikodym tilt of the genuine beta-Hermite law.
+* `BetaJacobiSpectral.lean` proves `betaJacobiSpectral_law`,
+  `betaJacobiFullSpectral_law` and `betaJacobiSpectral_ae_actual`:
+  the actual strictly ordered eigenvalues in (0,1), their
+  independent actual squared endpoint eigenvector weights with
+  Dirichlet(α) law, and the classical normalized Selberg density.
+  `canonicalSpectralNormalizer_eq_selberg` identifies the
+  canonical-moment normalizer with the existing complete
+  Selberg Gamma product. `betaJacobi_unordered_symmetric`
+  gives the full-space normalized law for all measurable
+  nonnegative symmetric observables.
+* `geronimus_native_matrix`, `killipNenciuMatrixLaw_entries`,
+  `originalJacobiAffine_spectral` and `killipNenciuSpectral_law`
+  recover the original real Verblunsky/Geronimus tridiagonal in
+  (−2,2) by the actual affine matrix map 4J−2I. The eigenvalues
+  undergo the same affine map, with the eigenbasis and endpoint
+  weights unchanged. The original endpoint exponents a,b > −1
+  correspond to A=b+1 and B=a+1.
+
+### Finite complex Szegő–Verblunsky correspondence and CMV matrices
+
+**Primary references:** R. Killip and I. Nenciu, *Matrix models for
+circular ensembles*, Int. Math. Res. Not. (2004), §2 (2.1)–(2.3) and
+Lemma 4.1 (4.2)
+([arXiv:math/0410034](https://arxiv.org/abs/math/0410034)); M. J. Cantero,
+L. Moral and L. Velázquez, *Five-diagonal matrices and zeros of
+orthogonal polynomials on the unit circle*, Linear Algebra Appl.
+**362** (2003), 29–56.
+
+For every positive support size, with distinct points on the complex
+unit circle and positive probability masses, the actual finite
+spectral measure has a unique set of monic orthogonal polynomials
+through its support degree. The coefficients of the Szegő recurrence
+are the complex Verblunsky parameters in the open disk except for
+the terminal circle parameter.
+
+* `FiniteOPUC.lean` works with the actual finite atomic measure and
+  its polynomial inner products. `circleOP_szego'`,
+  `circleOP_norm_recurrence`, `verblunsky_normSq_inner` and
+  `verblunsky_normSq_last` prove the Szegő recurrence, norm identity
+  and the exact parameter domain. The normalized recurrences use
+  the genuine reversed polynomial.
+* `FiniteCMV.lean` proves `cmv_diagonalization`: the standard
+  CMV product of even/odd adjacent symmetric unitary blocks in the
+  alternating Laurent basis is unitarily conjugate to the actual
+  diagonal support operator.
+* `FiniteCMVInverse.lean` proves the native CMV products are
+  unitary and five-diagonal for every admissible parameter sequence.
+  `cmvMatrix_parameters_injective` and
+  `cyclicVector_triangular_positive` establish exact parameter
+  recovery and cyclicity of the distinguished first vector.
+* `FiniteCMVSpectral.lean` proves simple spectrum and strictly
+  positive squared first-coordinate spectral weights, and
+  `finite_verblunsky_inverse` recovers the original parameters
+  from this spectral measure by the unique positive-diagonal
+  triangular unitary change of basis.
+* `FiniteCMVBijection.lean` proves `finite_verblunsky_bijection`
+  and `verblunsky_eq_iff_atomicMeasure_eq`: existence and uniqueness
+  of the actual measure, independently of its atom ordering.
+  `cmv_endpoint_moment` gives the exact analytic moments, and
+  `verblunsky_gram_determinant` gives the full weighted
+  Vandermonde determinant identity in the recurrence parameters.
+
+The construction concerns deterministic finite complex spectral
+data. It does not assert a random circular beta ensemble law or
+an infinite-support Verblunsky theorem.

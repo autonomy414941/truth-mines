@@ -1,6 +1,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteEtaleTrace
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedImmersionCohomology
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteDirectImage
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 /-!
 # Finite étale trace in all cohomological degrees
@@ -94,18 +95,9 @@ theorem cohomRestriction_injective (d : ℕ)
   change Sheaf.H.map (d • 𝟙 G) n x = Sheaf.H.map (d • 𝟙 G) n y
   rw [hmul,hmul,← cohomTrace_restriction f G n d hd x,← cohomTrace_restriction f G n d hd y,hxy]
 
-/-- All positive higher direct images of an abelian sheaf under a finite étale map vanish. -/
-theorem higherFiniteDirectImageZero (F : Sheaf U.smallEtaleTopology Ab.{u}) (n : ℕ) :
-    IsZero (((etaleDirectImage (C := Ab.{u}) f).rightDerived (n+1)).obj F) := by
-  let I := injectiveResolution F
-  let D := etaleDirectImage (C := Ab.{u}) f
-  have h : IsZero (I.cocomplex.homology (n+1)) :=
-    (HomologicalComplex.exactAt_iff_isZero_homology _ _).1 (I.cocomplex_exactAt_succ n)
-  have h' := D.map_isZero h
-  have h'' : IsZero (((D.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology (n+1)) :=
-    h'.of_iso ((I.cocomplex.sc (n+1)).mapHomologyIso D)
-  exact h''.of_iso (I.isoRightDerivedObj D (n+1))
-
 end CohomTrace
+
+-- The existing finite étale API now uses the theorem for all finite morphisms.
+export TruthMines.Core.Geometry.EtaleMotives.FiniteDirectImage (higherFiniteDirectImageZero)
 
 end TruthMines.Core.Geometry.EtaleMotives.FiniteEtaleCohomologicalTrace

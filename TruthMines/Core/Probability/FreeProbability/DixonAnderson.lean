@@ -67,34 +67,34 @@ theorem dixonWeights_pos {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
     exact div_pos_of_neg_of_neg (sub_neg.mpr ((hx.monotone h').trans_lt (hy j).1))
       (sub_neg.mpr (hx (h'.trans_lt (Fin.castSucc_lt_succ_iff.mpr le_rfl))))
 
-private def dixonRootPoly {n : ℕ} (y : Fin n→ℝ) : ℝ[X] :=
+def dixonRootPoly {n : ℕ} (y : Fin n→ℝ) : ℝ[X] :=
   ∏ j : Fin n,(X-C (y j))
 
-private def dixonNodePoly {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) : ℝ[X] :=
+def dixonNodePoly {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) : ℝ[X] :=
   dixonRootPoly (fun j=>x (i.succAbove j))
 
-private theorem dixonRootPoly_monic {n : ℕ} (y : Fin n→ℝ) : (dixonRootPoly y).Monic :=
+theorem dixonRootPoly_monic {n : ℕ} (y : Fin n→ℝ) : (dixonRootPoly y).Monic :=
   Polynomial.monic_prod_X_sub_C _ _
 
-private theorem dixonRootPoly_natDegree {n : ℕ} (y : Fin n→ℝ) : (dixonRootPoly y).natDegree=n := by
+theorem dixonRootPoly_natDegree {n : ℕ} (y : Fin n→ℝ) : (dixonRootPoly y).natDegree=n := by
   unfold dixonRootPoly
   rw [Polynomial.natDegree_prod_of_monic _ _ (fun _ _=>Polynomial.monic_X_sub_C _)]
   simp
 
-private theorem dixonRootPoly_eval {n : ℕ} (y : Fin n→ℝ) (t : ℝ) :
+theorem dixonRootPoly_eval {n : ℕ} (y : Fin n→ℝ) (t : ℝ) :
     (dixonRootPoly y).eval t=∏ j : Fin n,(t-y j) := by
   rw [dixonRootPoly,Polynomial.eval_prod]
   simp
 
-private theorem dixonNodePoly_natDegree {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) :
+theorem dixonNodePoly_natDegree {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) :
     (dixonNodePoly x i).natDegree=n := dixonRootPoly_natDegree _
 
-private theorem dixonNodePoly_eval_ne {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (i : Fin (n+1)) :
+theorem dixonNodePoly_eval_ne {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (i : Fin (n+1)) :
     (dixonNodePoly x i).eval (x i)≠0 := by
   rw [dixonNodePoly,dixonRootPoly_eval]
   exact Finset.prod_ne_zero_iff.mpr fun j _ => sub_ne_zero.mpr (hx.injective.ne (Fin.ne_succAbove i j))
 
-private theorem dixonNodePoly_eval_off {n : ℕ} (x : Fin (n+1)→ℝ) (i k : Fin (n+1)) (h : i≠k) :
+theorem dixonNodePoly_eval_off {n : ℕ} (x : Fin (n+1)→ℝ) (i k : Fin (n+1)) (h : i≠k) :
     (dixonNodePoly x i).eval (x k)=0 := by
   obtain ⟨j,hj⟩:=Fin.exists_succAbove_eq h.symm
   rw [dixonNodePoly,dixonRootPoly_eval]
@@ -104,17 +104,17 @@ private theorem dixonWeights_ratio {n : ℕ} (x : Fin (n+1)→ℝ) (y : Fin n→
     dixonWeights x y i=(dixonRootPoly y).eval (x i)/(dixonNodePoly x i).eval (x i) := by
   rw [dixonWeights,Finset.prod_div_distrib,dixonRootPoly_eval,dixonNodePoly,dixonRootPoly_eval]
 
-private def dixonMixturePoly {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) : ℝ[X] :=
+def dixonMixturePoly {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) : ℝ[X] :=
   ∑ i,C (w i)*dixonNodePoly x i
 
-private theorem dixonMixturePoly_natDegree_le {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) :
+theorem dixonMixturePoly_natDegree_le {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) :
     (dixonMixturePoly x w).natDegree≤n := by
   unfold dixonMixturePoly
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro i _
   exact (Polynomial.natDegree_C_mul_le _ _).trans (dixonNodePoly_natDegree _ _).le
 
-private theorem dixonMixturePoly_eval_node {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) (i : Fin (n+1)) :
+theorem dixonMixturePoly_eval_node {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) (i : Fin (n+1)) :
     (dixonMixturePoly x w).eval (x i)=w i*(dixonNodePoly x i).eval (x i) := by
   unfold dixonMixturePoly
   rw [Polynomial.eval_finsetSum]
@@ -124,7 +124,7 @@ private theorem dixonMixturePoly_eval_node {n : ℕ} (x : Fin (n+1)→ℝ) (w : 
     rw [dixonNodePoly_eval_off x j i h,mul_zero]
   · simp
 
-private theorem dixonMixturePoly_coeff {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) :
+theorem dixonMixturePoly_coeff {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin (n+1)→ℝ) :
     (dixonMixturePoly x w).coeff n=∑ i,w i := by
   unfold dixonMixturePoly
   rw [Polynomial.finsetSum_coeff]
@@ -135,7 +135,7 @@ private theorem dixonMixturePoly_coeff {n : ℕ} (x : Fin (n+1)→ℝ) (w : Fin 
   rw [dixonNodePoly_natDegree] at hc
   rw [Polynomial.coeff_C_mul,hc,mul_one]
 
-private theorem dixonRootPoly_eq_mixture {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (y : Fin n→ℝ) :
+theorem dixonRootPoly_eq_mixture {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (y : Fin n→ℝ) :
     dixonRootPoly y=dixonMixturePoly x (dixonWeights x y) := by
   apply Polynomial.eq_of_degrees_lt_of_eval_index_eq (s:=Finset.univ) (v:=x) hx.injective.injOn
   · simp only [Finset.card_univ,Fintype.card_fin]
@@ -205,7 +205,7 @@ theorem dixonMap_injOn {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) :
   simpa [hij] using hroot
 
 
-private theorem dixonNodePoly_eval_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) (t : ℝ) :
+theorem dixonNodePoly_eval_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) (t : ℝ) :
     (dixonNodePoly x i).eval t=∏ k∈(Finset.univ.erase i),(t-x k) := by
   classical
   have he : (Finset.univ : Finset (Fin n)).image i.succAbove = Finset.univ.erase i := by
@@ -215,7 +215,7 @@ private theorem dixonNodePoly_eval_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fi
   intro a _ b _ h
   exact Fin.succAbove_right_inj.mp h
 
-private theorem dixonNodePoly_adjacent_sign {n : ℕ} {x : Fin (n+1)→ℝ}
+theorem dixonNodePoly_adjacent_sign {n : ℕ} {x : Fin (n+1)→ℝ}
     (hx : StrictMono x) (k : Fin n) :
     (dixonNodePoly x k.castSucc).eval (x k.castSucc)*
       (dixonNodePoly x k.succ).eval (x k.succ)<0 := by
@@ -360,7 +360,7 @@ private theorem dixon_cross_ne {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono 
 def dixonDenom {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) : ℝ :=
   ∏ j : Fin n,(x i-x (i.succAbove j))
 
-private theorem dixonDenom_ne {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (i : Fin (n+1)) :
+theorem dixonDenom_ne {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x) (i : Fin (n+1)) :
     dixonDenom x i≠0 :=
   Finset.prod_ne_zero_iff.mpr fun j _=>sub_ne_zero.mpr (hx.injective.ne (Fin.ne_succAbove i j))
 
@@ -545,7 +545,7 @@ private theorem abs_cauchyDifference_det {n : ℕ} (x y : Fin n→ℝ)
 theorem dixonVandermonde_pos {n : ℕ} {x : Fin n→ℝ} (hx : StrictMono x) :
     0<dixonVandermonde x := abs_pos.mpr (Matrix.det_vandermonde_ne_zero_iff.mpr hx.injective)
 
-private theorem dixonDenom_abs_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) :
+theorem dixonDenom_abs_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n+1)) :
     |dixonDenom x i|=∏ k∈Finset.univ.erase i,|x i-x k| := by
   classical
   have he : (Finset.univ : Finset (Fin n)).image i.succAbove=Finset.univ.erase i := by ext k; simp
@@ -553,7 +553,7 @@ private theorem dixonDenom_abs_erase {n : ℕ} (x : Fin (n+1)→ℝ) (i : Fin (n
   intro a _ b _ h
   exact Fin.succAbove_right_inj.mp h
 
-private theorem offdiag_abs_prod {m : ℕ} (x : Fin m→ℝ) :
+theorem offdiag_abs_prod {m : ℕ} (x : Fin m→ℝ) :
     (∏ i : Fin m,∏ j∈Finset.univ.erase i,|x i-x j|)=dixonVandermonde x^2 := by
   classical
   have hsplit (i : Fin m) : Finset.univ.erase i=Finset.Iio i∪Finset.Ioi i := by
@@ -687,7 +687,7 @@ theorem measurable_dixonAndersonWeight {n : ℕ} (x : Fin (n+1)→ℝ) (s : Fin 
   simp_rw [Matrix.det_vandermonde]
   fun_prop
 
-private def dixonNodeNormalizer {n : ℕ} (x : Fin (n+1)→ℝ) (s : Fin (n+1)→ℝ) : ℝ :=
+def dixonNodeNormalizer {n : ℕ} (x : Fin (n+1)→ℝ) (s : Fin (n+1)→ℝ) : ℝ :=
   dixonVandermonde x*(∏ i,|dixonDenom x i| ^(s i-1))
 
 private theorem dixonNodeNormalizer_pos {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
@@ -695,7 +695,7 @@ private theorem dixonNodeNormalizer_pos {n : ℕ} {x : Fin (n+1)→ℝ} (hx : St
   mul_pos (dixonVandermonde_pos hx) (Finset.prod_pos fun i _=>
     Real.rpow_pos_of_pos (abs_pos.mpr (dixonDenom_ne hx i)) _)
 
-private theorem dixonWeight_transport {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
+theorem dixonWeight_transport {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
     {y : Fin n→ℝ} (hy : y∈dixonInterlacing x) (s : Fin (n+1)→ℝ) :
     |(dixonDerivative x y).det| *dirichletWeight s (dixonMap x y)=
       dixonAndersonWeight x s y/dixonNodeNormalizer x s := by

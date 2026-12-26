@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.IntrinsicTameRestriction
+public import TruthMines.Core.Geometry.EtaleMotives.LocalResidueField
 public import TruthMines.Core.Geometry.EtaleMotives.GeometricSurfaceBalance
 
 /-! # A single rational tame function on each geometric prime curve -/
@@ -10,18 +11,6 @@ namespace TruthMines.Core.Geometry.EtaleMotives.SingularTame
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
-/-- The residue field of the maximal *prime* in a local ring is its own ordinary residue field. -/
-def closedResidueModel (S : Type*) [CommRing S] [IsLocalRing S] :
-    (maximalIdeal S).ResidueField ≃+* ResidueField S :=
-  (RingEquiv.ofBijective (algebraMap (S ⧸ maximalIdeal S) (maximalIdeal S).ResidueField)
-    (Ideal.bijective_algebraMap_quotient_residueField _)).symm
-
-theorem closedResidueModel_map {S : Type*} [CommRing S] [IsLocalRing S] (a : S) :
-    closedResidueModel S (algebraMap S (maximalIdeal S).ResidueField a) = residue S a := by
-  apply (closedResidueModel S).symm.injective
-  rw [RingEquiv.symm_apply_apply]
-  exact IsScalarTower.algebraMap_apply S (S ⧸ maximalIdeal S) (maximalIdeal S).ResidueField a
 
 variable (k : Type u) {A S K : Type u} [Field k] [CommRing A] [CommRing S] [IsDomain A] [IsDomain S]
   [IsLocalRing S] [Algebra A S] [Algebra k A] [Algebra k S] [Algebra.EssFiniteType k A] [Algebra.EssFiniteType k S]
