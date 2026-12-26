@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.ExcessColumnMoments
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.RegularExceptionalCharts
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.ExceptionalRetraction
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ProperBlowupDegree
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ExcessTestSquare
 
 /-! # The regular blowup's intrinsic excess bundle
@@ -41,6 +42,7 @@ def excessLineIso : (S).X₃ ≅ exceptionalConormalLine I := by
     (Scheme.Modules.pullbackCongr e).app _
 
 variable (n : ℕ) (h : LocallyRegularSequence I (n+1))
+include h
 
 private theorem regularOrder : LocallyRegularSequence I (1+n) := Nat.add_comm n 1 ▸ h
 

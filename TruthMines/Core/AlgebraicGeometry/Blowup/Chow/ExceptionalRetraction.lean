@@ -80,6 +80,45 @@ theorem exceptionalFamily_recover (a : Fin n → Graded.Family s) :
   funext i
   exact Fin.snoc_castSucc a 0 i
 
+/-- The exceptional coordinates vanish precisely when the actual Cartier
+restriction is a flat pullback from the centre. This characterizes
+the normalized lift geometrically, without choosing a basis on the bundle. -/
+theorem exceptionalFamilyRetraction_zero_iff (a : Graded.Family t) :
+    exceptionalFamilyRetraction j h t n g s e H a = 0 ↔
+      ∃ y : Graded.Family s, restrictFamily j h t (g ≫ s) e a =
+        Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H) y := by
+  classical
+  let C := Graded.cap (g ≫ s) (immersionConormal_rankOne j h)
+  let F := Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
+  let z : Fin n → Graded.Family s := 0
+  have terminal (y : Graded.Family s) : (S) (Fin.snoc z y) = F y := by
+    change (∑ i : Fin (n+1), C^[n-i.val] (F ((Fin.snoc z y) i))) = _
+    rw [Fin.sum_univ_castSucc]
+    simp [z,Fin.snoc_castSucc,Fin.snoc_last,Function.iterate_fixed (map_zero C)]
+  let v := restrictFamily j h t (g ≫ s) e a
+  let A := (S).symm v
+  constructor
+  · intro ha
+    have hz (i : Fin n) : A i.castSucc = 0 := by
+      have hi := congrFun ha i
+      change -A i.castSucc = 0 at hi
+      exact neg_eq_zero.mp hi
+    let y := A (Fin.last n)
+    have eq : A = Fin.snoc z y := by
+      funext i
+      refine Fin.lastCases ?_ (fun q ↦ ?_) i
+      · simp [y]
+      · simpa only [Fin.snoc_castSucc] using hz q
+    refine ⟨y,?_⟩
+    change v = F y
+    exact ((S).apply_symm_apply v).symm.trans ((congrArg (S) eq).trans (terminal y))
+  · rintro ⟨y,hy⟩
+    change -(discardLast n _ ((S).symm (restrictFamily j h t (g ≫ s) e a))) = 0
+    rw [hy,←terminal y,AddEquiv.symm_apply_apply]
+    funext i
+    change -(Fin.snoc z y i.castSucc) = 0
+    simp [z,Fin.snoc_castSucc]
+
 /-- If the positive hyperplane cap of an exceptional class is pulled
 back from the center, the divisor push has no exceptional coordinates.
 In particular, this applies to the excess top Chern column by Whitney. -/
@@ -87,19 +126,9 @@ theorem exceptionalRetraction_of_cap_pull (x : Graded.Family (g ≫ s)) (y : Gra
     (hy : Graded.cap (g ≫ s) (immersionConormal_rankOne j h) x =
       Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H) y) :
     exceptionalFamilyRetraction j h t n g s e H (Graded.push j t (g ≫ s) e x) = 0 := by
-  classical
-  let C := Graded.cap (g ≫ s) (immersionConormal_rankOne j h)
-  let F := Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
-  let z : Fin n → Graded.Family s := 0
-  have terminal : (S) (Fin.snoc z y) = F y := by
-    change (∑ i : Fin (n+1), C^[n-i.val] (F ((Fin.snoc z y) i))) = _
-    rw [Fin.sum_univ_castSucc]
-    simp [z,Fin.snoc_castSucc,Fin.snoc_last,Function.iterate_fixed (map_zero C)]
-  change -(discardLast n _ ((S).symm (restrictFamily j h t (g ≫ s) e
-    (Graded.push j t (g ≫ s) e x)))) = 0
-  rw [restrictFamily_push,hy,←terminal,map_neg,map_neg,neg_neg,AddEquiv.symm_apply_apply]
-  funext i
-  exact Fin.snoc_castSucc z y i
+  apply (exceptionalFamilyRetraction_zero_iff j h t n g s e H _).mpr
+  refine ⟨-y,?_⟩
+  rw [restrictFamily_push,hy,map_neg]
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end

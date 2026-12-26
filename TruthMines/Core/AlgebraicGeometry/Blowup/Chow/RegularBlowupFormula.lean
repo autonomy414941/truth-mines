@@ -31,8 +31,8 @@ private theorem fiberTop_depends {k : Type u} [Field k] {Y Z : Scheme.{u}}
   let F := Graded.pull g s (g ≫ s) rfl hr
   have hf : F a (p+(n:ℤ)) = F b (p+(n:ℤ)) := by
     change Graded.pull g s (g ≫ s) rfl hr a _ = Graded.pull g s (g ≫ s) rfl hr b _
-    rw [Graded.pull_apply g s (g ≫ s) rfl hr (p+n) p rfl,
-      Graded.pull_apply g s (g ≫ s) rfl hr (p+n) p rfl,e]
+    rw [Graded.pull_apply g s (g ≫ s) rfl hr (p+n) p rfl a,
+      Graded.pull_apply g s (g ≫ s) rfl hr (p+n) p rfl b,e]
   have h₁ := chowChern_evaluate M (g ≫ s) n hM n (p+n) (F a)
   have h₂ := chowChern_evaluate M (g ≫ s) n hM n (p+n) (F b)
   rw [hf] at h₁
