@@ -62,7 +62,7 @@ theorem finitePGroup_trivialQuotient (hP : IsPGroup p P)
     map_add' := map_add (B.ρ g)
     map_smul' := fun r x => ZMod.map_smul (B.ρ g) r x }
   let D : Type := (B : Type) →ₗ[ZMod p] ZMod p
-  let evalFun : D → ((B : Type) → ZMod p) := fun f b => f b
+  let evalFun : D → (↥B → ZMod p) := fun f b => f b
   have heval : Function.Injective evalFun := by
     intro f g h
     apply LinearMap.ext
@@ -70,7 +70,7 @@ theorem finitePGroup_trivialQuotient (hP : IsPGroup p P)
     exact congrFun h b
   letI : Finite D := Finite.of_injective evalFun heval
   obtain ⟨b,hb⟩ := exists_ne (0:B)
-  obtain ⟨f,hf⟩ := Projective.exists_dual_ne_zero (ZMod p) hb
+  obtain ⟨f,hf⟩ := Module.Projective.exists_dual_ne_zero (ZMod p) hb
   have hf0 : f ≠ 0 := by intro e; apply hf; rw [e]; rfl
   let fline : ZMod p →ₗ[ZMod p] D := LinearMap.toSpanSingleton (ZMod p) D f
   have hline : Function.Injective fline := by
@@ -134,5 +134,30 @@ theorem finitePGroup_trivialQuotient (hP : IsPGroup p P)
   rw [map_smul,smul_eq_mul,mul_assoc,inv_mul_cancel₀ hx,mul_one]
 
 end FiniteGroup
+
+
+/-- Every nonzero finite prime-torsion discrete module of an actual
+pro-p group has an equivariant quotient onto the trivial prime-order
+module; pass through its actual finite p-group action image. -/
+theorem finiteProP_trivialQuotient (p : ℕ) [Fact p.Prime]
+    (hG : ProfiniteSylow.IsProPGroup p G) (A : Rep.{0,0,0} ℤ G) [Finite A] [Nontrivial A]
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (ht : ∀ a : A, p • a = 0) :
+    ∃ f : A ⟶ Rep.trivial ℤ G (ZMod p), Function.Surjective f.hom := by
+  classical
+  let ρ := A.ρ.asGroupHom
+  let Q := ρ.range
+  let π : G →* Q := ρ.rangeRestrict
+  letI : Finite (A →ₗ[ℤ] A) := Finite.of_injective _ DFunLike.coe_injective
+  letI : Finite (Units (A →ₗ[ℤ] A)) := Finite.of_injective _ Units.val_injective
+  letI : Finite Q := inferInstanceAs (Finite ρ.range)
+  have hπ : IsLocallyConstant π := finiteRepresentationImage_locallyConstant A hA
+  have hρ : IsLocallyConstant ρ := hπ.comp Subtype.val
+  have hQ : IsPGroup p Q := locallyConstantImage_isPGroup p hG ρ hρ
+  let B : Rep.{0,0,0} ℤ Q := Rep.of ((Units.coeHom _).comp ρ.range.subtype)
+  letI : Finite B := inferInstanceAs (Finite A)
+  letI : Nontrivial B := inferInstanceAs (Nontrivial A)
+  obtain ⟨f,hf⟩ := finitePGroup_trivialQuotient p hQ B ht
+  exact ⟨(Rep.resFunctor π).map f, hf⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
