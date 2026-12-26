@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -46,6 +47,7 @@ open scoped ContDiff
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
 open RotatingDegenerateVacuumExterior4
+open TruthMines.Core.Geometry.Lorentzian
 
 /-! ### 1. Lorentzian causal cone separation and temporal function shift equivariance -/
 
@@ -596,10 +598,7 @@ def dirDeriv3 (f : Vec3 → ℝ) (q u : Vec3) : ℝ :=
 
 /-- 3D Levi-Civita Christoffel symbols `Γ^k_{ij}(q)` of a 3D metric `h`. -/
 def christoffel3 (h : Sym2Field3) (q : Vec3) (k i j : Fin 3) : ℝ :=
-  (1 / 2 : ℝ) * ∑ m : Fin 3, (h q)⁻¹ k m *
-    (pderiv3 i (fun y => h y j m) q +
-     pderiv3 j (fun y => h y i m) q -
-     pderiv3 m (fun y => h y i j) q)
+  Coordinate.christoffel pderiv3 h q k i j
 
 /-- 3D covariant derivative `(∇_v Y)^k(q)` of `Y : VecField3` along `v : Vec3`. -/
 def covDerivAlongVec3 (h : Sym2Field3) (v : Vec3) (Y : VecField3) (q : Vec3) : Vec3 :=
@@ -806,6 +805,22 @@ lemma isKillingField3_spatialProj_of_commuting_killing4
       hgs10, hgs20, hgs30, hgs21, hgs31, hgs32] at hcomb ⊢
     linarith [hcomb]
 
+/-- Lower the acceleration term before expanding any components. The same contraction
+works for both the spacetime connection and its three-dimensional quotient. -/
+private lemma lower_acceleration {E ι : Type*} [Fintype ι] [DecidableEq ι]
+    (D : ι → (E → ℝ) → E → ℝ) {g : E → Matrix ι ι ℝ} {x : E}
+    (h : (g x).det ≠ 0) (v : ι → ℝ) (m : ι) :
+    (∑ r, g x m r * ∑ i, ∑ j, Coordinate.christoffel D g x r i j * v i * v j) =
+      (1 / 2 : ℝ) * ∑ i, ∑ j,
+        (D i (fun y => g y j m) x + D j (fun y => g y i m) x -
+         D m (fun y => g y i j) x) * v i * v j := by
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [← mul_assoc, ← Finset.sum_mul, Coordinate.lower_christoffel D h]
+
 /-- Unified Christoffel quadratic-form relation between `(E, g)` and Geroch's conformally rescaled
 quotient metric `(Q_+, h)` on `T`-orthogonal `g`-null vectors (Radu eqs. `(2.17)–(2.19)`):
 for `q ∈ Q_+` and `X ∈ ℝ⁴` with `g(X, X) = 0` and `g(T, X) = 0` (`u = spatialProj4 X`),
@@ -882,82 +897,27 @@ lemma quotientMetric3_christoffel_quad_eq
   suffices hlow_eq : ∀ m : Fin 3,
       (∑ r : Fin 3, quotientMetric3 S q m r * Γ3 r) =
       (∑ r : Fin 3, quotientMetric3 S q m r * rhs r) by
-    have hinv_mul : (quotientMetric3 S q)⁻¹ * quotientMetric3 S q = 1 :=
-      Matrix.nonsing_inv_mul (quotientMetric3 S q) hu3
-    have hrec : ∀ v : Vec3,
-        v k = ∑ m : Fin 3, (quotientMetric3 S q)⁻¹ k m *
-          (∑ r : Fin 3, quotientMetric3 S q m r * v r) := by
-      intro v
-      calc
-        v k = ∑ r : Fin 3, ((quotientMetric3 S q)⁻¹ * quotientMetric3 S q) k r * v r := by
-          rw [hinv_mul]; simp [Matrix.one_apply]
-        _ = ∑ m : Fin 3, (quotientMetric3 S q)⁻¹ k m *
-              (∑ r : Fin 3, quotientMetric3 S q m r * v r) := by
-          simp only [Matrix.mul_apply, Fin.sum_univ_three]; ring
-    change Γ3 k = rhs k
-    rw [hrec Γ3, hrec rhs]
-    exact Finset.sum_congr rfl fun m _ => by rw [hlow_eq m]
+    have h : (quotientMetric3 S q).mulVec Γ3 = (quotientMetric3 S q).mulVec rhs :=
+      funext hlow_eq
+    have heq := congrArg (Matrix.mulVec (quotientMetric3 S q)⁻¹) h
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hu3,
+      Matrix.one_mulVec, Matrix.one_mulVec] at heq
+    exact congrFun heq k
   intro m
-  have hHinv : ∀ s : Fin 3,
-      (∑ r : Fin 3, quotientMetric3 S q m r * (quotientMetric3 S q)⁻¹ r s) =
-        if m = s then 1 else 0 := fun s => by
-    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (quotientMetric3 S q) hu3) m) s
-    simpa [Matrix.mul_apply, Matrix.one_apply] using this
-  have hGinv : ∀ α τ : Fin 4,
-      (∑ σ : Fin 4, S.g x α σ * (S.g x)⁻¹ σ τ) = if α = τ then 1 else 0 := fun α τ => by
-    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (S.g x) hu4) α) τ
-    simpa [Matrix.mul_apply, Matrix.one_apply] using this
   have hΓ3_low :
       (∑ r : Fin 3, quotientMetric3 S q m r * Γ3 r) =
         (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ j : Fin 3,
           (pderiv3 i (fun y => quotientMetric3 S y j m) q +
            pderiv3 j (fun y => quotientMetric3 S y i m) q -
            pderiv3 m (fun y => quotientMetric3 S y i j) q) * u i * u j := by
-    dsimp [Γ3]
-    unfold christoffel3
-    have hpull :
-        (∑ r : Fin 3, quotientMetric3 S q m r *
-          ∑ i : Fin 3, ∑ j : Fin 3,
-            ((1 / 2 : ℝ) * ∑ s : Fin 3, (quotientMetric3 S q)⁻¹ r s *
-              (pderiv3 i (fun y => quotientMetric3 S y j s) q +
-               pderiv3 j (fun y => quotientMetric3 S y i s) q -
-               pderiv3 s (fun y => quotientMetric3 S y i j) q)) * u i * u j) =
-        (1 / 2 : ℝ) * ∑ s : Fin 3,
-          (∑ r : Fin 3, quotientMetric3 S q m r * (quotientMetric3 S q)⁻¹ r s) *
-            (∑ i : Fin 3, ∑ j : Fin 3,
-              (pderiv3 i (fun y => quotientMetric3 S y j s) q +
-               pderiv3 j (fun y => quotientMetric3 S y i s) q -
-               pderiv3 s (fun y => quotientMetric3 S y i j) q) * u i * u j) := by
-      simp only [Fin.sum_univ_three]; ring
-    rw [hpull]
-    simp_rw [hHinv]
-    simp
+    exact lower_acceleration pderiv3 (g := quotientMetric3 S) (x := q) hu3.ne_zero u m
   have hΓ4_low : ∀ α : Fin 4,
       (∑ σ : Fin 4, S.g x α σ * Γ4 σ) =
         (1 / 2 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4,
           (pderiv4 μ (fun y => S.g y ν α) x +
            pderiv4 ν (fun y => S.g y μ α) x -
            pderiv4 α (fun y => S.g y μ ν) x) * X μ * X ν := by
-    intro α
-    dsimp [Γ4]
-    unfold christoffel4
-    have hpull :
-        (∑ σ : Fin 4, S.g x α σ *
-          ∑ μ : Fin 4, ∑ ν : Fin 4,
-            ((1 / 2 : ℝ) * ∑ τ : Fin 4, (S.g x)⁻¹ σ τ *
-              (pderiv4 μ (fun y => S.g y ν τ) x +
-               pderiv4 ν (fun y => S.g y μ τ) x -
-               pderiv4 τ (fun y => S.g y μ ν) x)) * X μ * X ν) =
-        (1 / 2 : ℝ) * ∑ τ : Fin 4,
-          (∑ σ : Fin 4, S.g x α σ * (S.g x)⁻¹ σ τ) *
-            (∑ μ : Fin 4, ∑ ν : Fin 4,
-              (pderiv4 μ (fun y => S.g y ν τ) x +
-               pderiv4 ν (fun y => S.g y μ τ) x -
-               pderiv4 τ (fun y => S.g y μ ν) x) * X μ * X ν) := by
-      simp only [Fin.sum_univ_four]; ring
-    rw [hpull]
-    simp_rw [hGinv α]
-    simp
+    exact lower_acceleration pderiv4 (g := S.g) (x := x) hu4.ne_zero X
   have h1 : (0 : Fin 3).succ = (1 : Fin 4) := rfl
   have h2 : (1 : Fin 3).succ = (2 : Fin 4) := rfl
   have h3 : (2 : Fin 3).succ = (3 : Fin 4) := rfl
@@ -1453,224 +1413,6 @@ theorem admissible_ext_circularity_and_spacelike
     change killingNorm4 Z S.g (Φ θ₀ x) ≤ 0
     rw [hnorm_const θ₀ x hx]; exact hle0
   exact hϑ_causal (Φ θ₀ x) hy₀_Q (Z (Φ θ₀ x)) hZy₀_ne hZy₀_causal hderiv0
-
-
-/-- Time derivative at `s = 0` of the spatial Jacobian `fderiv ℝ (Φ s) y₀` of a complete periodic
-Killing flow equals `fderiv ℝ Z y₀`. -/
-lemma IsPeriodicKillingFlow4.hasDerivAt_fderiv_zero
-    {Z : VecField4} {Φ : ℝ → Vec4 → Vec4} {g : Sym2Field4} {U : Set Vec4}
-    (hflow : IsPeriodicKillingFlow4 Z Φ g U)
-    (hU_open : IsOpen U) {y₀ : Vec4} (hy₀ : y₀ ∈ U) (u : Vec4) (σ : Fin 4) :
-    HasDerivAt (fun s : ℝ => fderiv ℝ (Φ s) y₀ u σ)
-      (∑ μ : Fin 4, u μ * pderiv4 μ (fun z => Z z σ) y₀) 0 := by
-  have hΦ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Φ p.1 p.2)
-      ((Set.univ : Set ℝ) ×ˢ U) :=
-    contDiffOn_pi.mpr fun μ => hflow.flow_smooth μ
-  have hΦ_diff : ∀ β : ℝ, ∀ y ∈ U, DifferentiableAt ℝ (Φ β) y := by
-    intro β y hy
-    have hp : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Φ p.1 p.2) (β, y) :=
-      hΦ_smooth.contDiffAt ((isOpen_univ.prod hU_open).mem_nhds ⟨trivial, hy⟩)
-    have hcomp : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : Vec4 => Φ β z) y :=
-      hp.comp y (contDiffAt_const.prodMk contDiffAt_id)
-    exact (hcomp.of_le (by simp)).differentiableAt one_ne_zero
-  let Ψ : ℝ × Vec4 → ℝ := fun p => Φ p.1 p.2 σ
-  have hΨ_open : IsOpen ((Set.univ : Set ℝ) ×ˢ U) := isOpen_univ.prod hU_open
-  have hΨ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) Ψ ((Set.univ : Set ℝ) ×ˢ U) :=
-    hflow.flow_smooth σ
-  have hdfΨ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ Ψ) ((Set.univ : Set ℝ) ×ˢ U) :=
-    hΨ_smooth.fderiv_of_isOpen hΨ_open (by simp)
-  have hdfΨ_diff : DifferentiableAt ℝ (fderiv ℝ Ψ) (0, y₀) :=
-    ((hdfΨ_smooth.contDiffAt
-      (hΨ_open.mem_nhds ⟨trivial, hy₀⟩)).of_le (by simp)).differentiableAt one_ne_zero
-  have hsymm : fderiv ℝ (fderiv ℝ Ψ) (0, y₀) ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), u) =
-      fderiv ℝ (fderiv ℝ Ψ) (0, y₀) ((0 : ℝ), u) ((1 : ℝ), (0 : Vec4)) := by
-    refine second_derivative_symmetric_of_eventually (f := Ψ) ?_ hdfΨ_diff.hasFDerivAt _ _
-    filter_upwards [hΨ_open.mem_nhds ⟨trivial, hy₀⟩] with p hp
-    exact (((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds hp)).of_le
-      (by simp)).differentiableAt one_ne_zero).hasFDerivAt
-  have hlhs : HasDerivAt (fun s : ℝ => fderiv ℝ Ψ (s, y₀) ((0 : ℝ), u))
-      (fderiv ℝ (fderiv ℝ Ψ) (0, y₀) ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), u)) 0 := by
-    have hin : HasDerivAt (fun s : ℝ => (s, y₀)) ((1 : ℝ), (0 : Vec4)) 0 :=
-      (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) y₀)
-    have hcomp1 := HasFDerivAt.comp_hasDerivAt 0 (l := fderiv ℝ Ψ)
-      (f := fun s : ℝ => (s, y₀)) hdfΨ_diff.hasFDerivAt hin
-    exact (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), u)).hasFDerivAt.comp_hasDerivAt 0 hcomp1
-  have hlhs_eq : (fun s : ℝ => fderiv ℝ (Φ s) y₀ u σ) =ᶠ[nhds 0]
-      fun s : ℝ => fderiv ℝ Ψ (s, y₀) ((0 : ℝ), u) := by
-    refine Filter.Eventually.of_forall fun s => ?_
-    have hΨ_at : DifferentiableAt ℝ Ψ (s, y₀) :=
-      ((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds ⟨trivial, hy₀⟩)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hin_y : HasFDerivAt (fun z : Vec4 => (s, z))
-        (ContinuousLinearMap.inr ℝ ℝ Vec4) y₀ :=
-      (hasFDerivAt_const s y₀).prodMk (hasFDerivAt_id y₀)
-    have hc1 : HasFDerivAt (fun z : Vec4 => Φ s z σ)
-        ((fderiv ℝ Ψ (s, y₀)).comp (ContinuousLinearMap.inr ℝ ℝ Vec4)) y₀ :=
-      hΨ_at.hasFDerivAt.comp y₀ hin_y
-    have hc2 : HasFDerivAt (fun z : Vec4 => Φ s z σ)
-        ((coordCLM4 σ).comp (fderiv ℝ (Φ s) y₀)) y₀ :=
-      (coordCLM4 σ).hasFDerivAt.comp y₀ (hΦ_diff s y₀ hy₀).hasFDerivAt
-    have heq_clm := hc2.unique hc1
-    simpa using congr_arg (fun L : Vec4 →L[ℝ] ℝ => L u) heq_clm
-  have hrhs_Z : fderiv ℝ (fderiv ℝ Ψ) (0, y₀) ((0 : ℝ), u) ((1 : ℝ), (0 : Vec4)) =
-      ∑ μ : Fin 4, u μ * pderiv4 μ (fun z => Z z σ) y₀ := by
-    have hin_z : HasFDerivAt (fun z : Vec4 => ((0 : ℝ), z))
-        (ContinuousLinearMap.inr ℝ ℝ Vec4) y₀ :=
-      (hasFDerivAt_const (0 : ℝ) y₀).prodMk (hasFDerivAt_id y₀)
-    have hc1 : HasFDerivAt (fun z : Vec4 => fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4)))
-        (((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec4))).comp
-          (fderiv ℝ (fderiv ℝ Ψ) (0, y₀))).comp (ContinuousLinearMap.inr ℝ ℝ Vec4)) y₀ :=
-      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec4))).hasFDerivAt.comp (0, y₀)
-        hdfΨ_diff.hasFDerivAt).comp y₀ hin_z
-    have hev_Z : (fun z : Vec4 => fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4))) =ᶠ[nhds y₀]
-        fun z : Vec4 => Z z σ := by
-      filter_upwards [hU_open.mem_nhds hy₀] with z hz
-      have hΨ_z : DifferentiableAt ℝ Ψ (0, z) :=
-        ((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds ⟨trivial, hz⟩)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hd_z : HasDerivAt (fun s : ℝ => Φ s z σ)
-          (fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4))) 0 :=
-        HasFDerivAt.comp_hasDerivAt 0 (l := Ψ) (f := fun s : ℝ => (s, z))
-          hΨ_z.hasFDerivAt ((hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) z))
-      have h0z := hflow.hasDerivAt_flow hU_open hz 0 σ
-      rw [hflow.flow_zero z hz] at h0z
-      exact hd_z.unique h0z
-    have hcZ := hc1.congr_of_eventuallyEq hev_Z.symm
-    have hfdZ := congr_arg (fun L : Vec4 →L[ℝ] ℝ => L u) hcZ.fderiv
-    rw [fderiv_apply_eq_sum_pderiv4 (fun z => Z z σ) y₀ u] at hfdZ
-    simpa using hfdZ.symm
-  rw [hsymm, hrhs_Z] at hlhs
-  exact hlhs.congr_of_eventuallyEq hlhs_eq
-
-/-- Finite isometry property `(Φ α)^* g = g` (in bilinear-form form) for any complete periodic
-Killing flow `IsPeriodicKillingFlow4 Z Φ g U`. -/
-lemma IsPeriodicKillingFlow4.isometry
-    {Z : VecField4} {Φ : ℝ → Vec4 → Vec4} {g : Sym2Field4} {U Ω : Set Vec4}
-    (hflow : IsPeriodicKillingFlow4 Z Φ g U)
-    (hg : IsSmoothLorentzianMetric4 g Ω) (hU_open : IsOpen U) (hU_sub : U ⊆ Ω)
-    (α : ℝ) {x : Vec4} (hx : x ∈ U) (v w : Vec4) :
-    bilinForm4 (g (Φ α x)) (fderiv ℝ (Φ α) x v) (fderiv ℝ (Φ α) x w) =
-      bilinForm4 (g x) v w := by
-  have hΦ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Φ p.1 p.2)
-      ((Set.univ : Set ℝ) ×ˢ U) :=
-    contDiffOn_pi.mpr fun μ => hflow.flow_smooth μ
-  have hΦ_diff : ∀ β : ℝ, ∀ y ∈ U, DifferentiableAt ℝ (Φ β) y := by
-    intro β y hy
-    have hp : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Φ p.1 p.2) (β, y) :=
-      hΦ_smooth.contDiffAt ((isOpen_univ.prod hU_open).mem_nhds ⟨trivial, hy⟩)
-    have hcomp : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : Vec4 => Φ β z) y :=
-      hp.comp y (contDiffAt_const.prodMk contDiffAt_id)
-    exact (hcomp.of_le (by simp)).differentiableAt one_ne_zero
-  let H : ℝ → ℝ := fun β =>
-    bilinForm4 (g (Φ β x)) (fderiv ℝ (Φ β) x v) (fderiv ℝ (Φ β) x w)
-  have hH_deriv : ∀ β₀ : ℝ, HasDerivAt H 0 β₀ := by
-    intro β₀
-    let y₀ : Vec4 := Φ β₀ x
-    have hy₀ : y₀ ∈ U := hflow.flow_maps β₀ x hx
-    have hy₀_Ω : y₀ ∈ Ω := hU_sub hy₀
-    let v₀ : Vec4 := fderiv ℝ (Φ β₀) x v
-    let w₀ : Vec4 := fderiv ℝ (Φ β₀) x w
-    have hH_shift : (fun s : ℝ => H (β₀ + s)) =ᶠ[nhds 0]
-        fun s : ℝ => bilinForm4 (g (Φ s y₀))
-          (fderiv ℝ (Φ s) y₀ v₀) (fderiv ℝ (Φ s) y₀ w₀) := by
-      refine Filter.Eventually.of_forall fun s => ?_
-      have hev_y : Φ (β₀ + s) =ᶠ[nhds x] fun z => Φ s (Φ β₀ z) := by
-        filter_upwards [hU_open.mem_nhds hx] with z hz
-        rw [add_comm β₀ s, hflow.flow_add s β₀ z hz]
-      have hfd_eq : fderiv ℝ (Φ (β₀ + s)) x =
-          (fderiv ℝ (Φ s) y₀).comp (fderiv ℝ (Φ β₀) x) := by
-        have h1 : HasFDerivAt (fun z => Φ s (Φ β₀ z))
-            ((fderiv ℝ (Φ s) y₀).comp (fderiv ℝ (Φ β₀) x)) x :=
-          (hΦ_diff s y₀ hy₀).hasFDerivAt.comp x (hΦ_diff β₀ x hx).hasFDerivAt
-        exact (h1.congr_of_eventuallyEq hev_y).fderiv
-      have hy_eq : Φ (β₀ + s) x = Φ s y₀ := by
-        rw [add_comm β₀ s, hflow.flow_add s β₀ x hx]
-      dsimp only [H]
-      rw [hy_eq, hfd_eq]
-      rfl
-    have hfd_zero : ∀ u : Vec4, fderiv ℝ (Φ 0) y₀ u = u := by
-      intro u
-      have hev0 : Φ 0 =ᶠ[nhds y₀] id := by
-        filter_upwards [hU_open.mem_nhds hy₀] with z hz
-        exact hflow.flow_zero z hz
-      have h1 : HasFDerivAt (Φ 0) (ContinuousLinearMap.id ℝ Vec4) y₀ :=
-        (hasFDerivAt_id y₀).congr_of_eventuallyEq hev0
-      rw [h1.fderiv]; rfl
-    have hΦ0_y : Φ 0 y₀ = y₀ := hflow.flow_zero y₀ hy₀
-    have hg_deriv : ∀ a b : Fin 4,
-        HasDerivAt (fun s : ℝ => g (Φ s y₀) a b)
-          (∑ ρ : Fin 4, Z y₀ ρ * pderiv4 ρ (fun z => g z a b) y₀) 0 := by
-      intro a b
-      have hg_diff : DifferentiableAt ℝ (fun z => g z a b) y₀ :=
-        (((hg.smooth a b).contDiffAt (hg.open_domain.mem_nhds hy₀_Ω)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hc := hasDerivAt_comp_vec4_curve (by rwa [hΦ0_y])
-        (fun ρ => hflow.hasDerivAt_flow hU_open hy₀ 0 ρ)
-      rwa [hΦ0_y] at hc
-    have hsum_deriv : HasDerivAt
-        (fun s : ℝ => bilinForm4 (g (Φ s y₀))
-          (fderiv ℝ (Φ s) y₀ v₀) (fderiv ℝ (Φ s) y₀ w₀))
-        (∑ μ : Fin 4, ∑ ν : Fin 4,
-          ((∑ α' : Fin 4, v₀ α' * pderiv4 α' (fun z => Z z μ) y₀) * g y₀ μ ν * w₀ ν +
-           v₀ μ * (∑ ρ : Fin 4, Z y₀ ρ * pderiv4 ρ (fun z => g z μ ν) y₀) * w₀ ν +
-           v₀ μ * g y₀ μ ν * (∑ α' : Fin 4, w₀ α' * pderiv4 α' (fun z => Z z ν) y₀))) 0 := by
-      unfold bilinForm4
-      refine HasDerivAt.fun_sum fun μ _ => HasDerivAt.fun_sum fun ν _ => ?_
-      have h1 := hflow.hasDerivAt_fderiv_zero hU_open hy₀ v₀ μ
-      have h2 := hg_deriv μ ν
-      have h3 := hflow.hasDerivAt_fderiv_zero hU_open hy₀ w₀ ν
-      have h12 := h1.fun_mul h2
-      have h123 := h12.fun_mul h3
-      convert h123 using 1
-      simp only [hfd_zero v₀, hfd_zero w₀, hΦ0_y]
-      ring
-    have hlie0 :
-        (∑ μ : Fin 4, ∑ ν : Fin 4,
-          ((∑ α' : Fin 4, v₀ α' * pderiv4 α' (fun z => Z z μ) y₀) * g y₀ μ ν * w₀ ν +
-           v₀ μ * (∑ ρ : Fin 4, Z y₀ ρ * pderiv4 ρ (fun z => g z μ ν) y₀) * w₀ ν +
-           v₀ μ * g y₀ μ ν * (∑ α' : Fin 4, w₀ α' * pderiv4 α' (fun z => Z z ν) y₀))) = 0 := by
-      have halg :
-          (∑ μ : Fin 4, ∑ ν : Fin 4,
-            ((∑ α' : Fin 4, v₀ α' * pderiv4 α' (fun z => Z z μ) y₀) * g y₀ μ ν * w₀ ν +
-             v₀ μ * (∑ ρ : Fin 4, Z y₀ ρ * pderiv4 ρ (fun z => g z μ ν) y₀) * w₀ ν +
-             v₀ μ * g y₀ μ ν * (∑ α' : Fin 4, w₀ α' * pderiv4 α' (fun z => Z z ν) y₀))) =
-          ∑ μ : Fin 4, ∑ ν : Fin 4, v₀ μ * lieDerivMetric4 Z g y₀ μ ν * w₀ ν := by
-        unfold lieDerivMetric4
-        simp only [Fin.sum_univ_four]; ring
-      rw [halg]
-      simp [hflow.killing.killing y₀ hy₀]
-    rw [hlie0] at hsum_deriv
-    have h0 := hsum_deriv.congr_of_eventuallyEq hH_shift
-    let g_sub : ℝ → ℝ := fun t => t - β₀
-    have hg_sub : HasDerivAt g_sub 1 β₀ := (hasDerivAt_id' β₀).sub_const β₀
-    have h0' : HasDerivAt (fun s : ℝ => H (β₀ + s)) 0 (g_sub β₀) := by
-      dsimp [g_sub]; simpa [sub_self] using h0
-    have hcomp := h0'.comp β₀ hg_sub
-    have hfn : ((fun s : ℝ => H (β₀ + s)) ∘ fun t : ℝ => t - β₀) = H := by
-      ext t; dsimp; ring_nf
-    rwa [hfn, zero_mul] at hcomp
-  have hH0 : H 0 = bilinForm4 (g x) v w := by
-    dsimp [H]
-    have hev0 : Φ 0 =ᶠ[nhds x] id := by
-      filter_upwards [hU_open.mem_nhds hx] with z hz
-      exact hflow.flow_zero z hz
-    have h1 : HasFDerivAt (Φ 0) (ContinuousLinearMap.id ℝ Vec4) x :=
-      (hasFDerivAt_id x).congr_of_eventuallyEq hev0
-    rw [hflow.flow_zero x hx, h1.fderiv]
-    rfl
-  rcases le_total 0 α with hle | hle
-  · have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := H) (f' := fun _ => (0 : ℝ)) (C := 0)
-      (fun u _ => (hH_deriv u).hasDerivWithinAt) (fun _ _ => by simp)
-      (convex_Icc 0 α) (left_mem_Icc.mpr hle) (right_mem_Icc.mpr hle)
-    rw [zero_mul, norm_le_zero_iff, sub_eq_zero, hH0] at hmvt
-    exact hmvt
-  · have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := H) (f' := fun _ => (0 : ℝ)) (C := 0)
-      (fun u _ => (hH_deriv u).hasDerivWithinAt) (fun _ _ => by simp)
-      (convex_Icc α 0) (left_mem_Icc.mpr hle) (right_mem_Icc.mpr hle)
-    rw [zero_mul, norm_le_zero_iff, sub_eq_zero, hH0] at hmvt
-    exact hmvt.symm
 
 /-- Because `Φ` is `2π`-periodic while `stationaryVec4 = ∂₀` generates noncompact time
 translations, `stationaryVec4 x + c • Z x` can never vanish at any point `x ∈ U`. -/
@@ -3926,7 +3668,322 @@ lemma pderiv3_sum {ι : Type*} (s : Finset ι) {f : ι → Vec3 → ℝ} {q : Ve
     HasFDerivAt.fun_sum fun a ha => (hdf a ha).hasFDerivAt
   rw [hs.fderiv]; simp
 
-set_option maxHeartbeats 1600000 in
+lemma pderiv3_metric3_eq_christoffel_sum
+    {U_x : Set Vec3} (hU_x : IsOpen U_x) {h_L : Sym2Field3}
+    (hh_symm : ∀ x ∈ U_x, (h_L x).IsSymm)
+    (hh_det : ∀ x ∈ U_x, IsUnit (h_L x).det)
+    {q : Vec3} (hq : q ∈ U_x) (u a b : Fin 3) :
+    pderiv3 u (fun y => h_L y a b) q =
+      ∑ s : Fin 3, (christoffel3 h_L q s u a * h_L q s b + christoffel3 h_L q s u b * h_L q a s) := by
+  have h := Coordinate.metric_compatible basisVec3 hU_x hh_symm hq (hh_det q hq).ne_zero u a b
+  rw [Finset.sum_add_distrib]
+  refine h.trans (congrArg₂ (· + ·) ?_ ?_)
+  · refine Finset.sum_congr rfl fun s _ => ?_
+    have hs : h_L q b s = h_L q s b := congr_fun (congr_fun (hh_symm q hq) s) b
+    exact (congrArg (· * _) hs).trans (mul_comm _ _)
+  · exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+/-- The iterated derivatives along the orbit follow from the first-order quotient
+formula and invariance of the area radius (Radu, (3.34) to (3.27)). -/
+private lemma quotient_orbit_derivatives
+    {W_plus : Set Vec3} (hW_plus_open : IsOpen W_plus)
+    {h : Sym2Field3} {Z₃ : VecField3} {ρ : Vec3 → ℝ}
+    (hh_cd : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => h y i j) W_plus)
+    (hh_symm : ∀ q ∈ W_plus, (h q).IsSymm)
+    (hh_det_neg : ∀ q ∈ W_plus, (h q).det < 0)
+    (hZ_cd : ∀ i, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => Z₃ y i) W_plus)
+    (hρ_cd : ContDiffOn ℝ (⊤ : ℕ∞) ρ W_plus)
+    (hρ_pos : ∀ q ∈ W_plus, 0 < ρ q)
+    (hρ_sq : ∀ q ∈ W_plus, quadForm3 (h q) (Z₃ q) = -(ρ q) ^ 2)
+    (hZ₃_dir_ρ : ∀ q ∈ W_plus, dirDeriv3 ρ q (Z₃ q) = 0)
+    (hcov_Z₃_formula : ∀ q ∈ W_plus, ∀ u : Vec3,
+      covDerivAlongVec3 h u Z₃ q =
+        (dirDeriv3 ρ q u / ρ q) • Z₃ q -
+        (bilinForm3 (h q) u (Z₃ q) / ρ q) • gradVec3 h ρ q) :
+    ∀ q ∈ W_plus,
+      covDerivVec3 h Z₃ Z₃ q = ρ q • gradVec3 h ρ q ∧
+      covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q =
+        (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q ∧
+      covDerivVec3 h Z₃ (covDerivVec3 h Z₃ Z₃) q =
+        invQuadForm3 (h q) (fun k => pderiv3 k ρ q) • Z₃ q := by
+  have hchris3_symm (q : Vec3) (hq : q ∈ W_plus) (s i j : Fin 3) :
+      christoffel3 h q s j i = christoffel3 h q s i j :=
+    Coordinate.christoffel_symm basisVec3 hW_plus_open hh_symm hq s j i
+  have hpderiv3_h := fun (q : Vec3) (hq : q ∈ W_plus) =>
+    pderiv3_metric3_eq_christoffel_sum hW_plus_open hh_symm
+      (fun y hy => isUnit_iff_ne_zero.mpr (hh_det_neg y hy).ne) hq
+  intro q hq
+  have hρ_ne : ρ q ≠ 0 := ne_of_gt (hρ_pos q hq)
+  have h1 : covDerivVec3 h Z₃ Z₃ q = ρ q • gradVec3 h ρ q := by
+    unfold covDerivVec3
+    rw [hcov_Z₃_formula q hq (Z₃ q), hZ₃_dir_ρ q hq]
+    have hbil_sq : bilinForm3 (h q) (Z₃ q) (Z₃ q) = -(ρ q) ^ 2 := hρ_sq q hq
+    rw [hbil_sq]
+    ext m
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    field_simp [hρ_ne]; ring
+  -- Metric compatibility for `gradVec3 h ρ`: `h(u, ∇_v (∇ ρ)) = covHessian3 h ρ q v u`
+  have hu_det : IsUnit (h q).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hh_det_neg q hq))
+  have hHmul_inv : ∀ m n : Fin 3,
+      (∑ k : Fin 3, h q m k * (h q)⁻¹ k n) = if m = n then 1 else 0 := fun m n => by
+    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h q) hu_det) m) n
+    simpa [Matrix.mul_apply, Matrix.one_apply] using this
+  have hHinv_mul : ∀ m n : Fin 3,
+      (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) = if m = n then 1 else 0 := fun m n => by
+    have := congr_fun (congr_fun (Matrix.nonsing_inv_mul (h q) hu_det) m) n
+    simpa [Matrix.mul_apply, Matrix.one_apply] using this
+  have hhs : ∀ a b : Fin 3, h q a b = h q b a := fun a b => by
+    have := congr_fun (congr_fun (hh_symm q hq) b) a
+    simpa [Matrix.transpose_apply] using this
+  have hh_d : ∀ a b : Fin 3, DifferentiableAt ℝ (fun y => h y a b) q := fun a b =>
+    (((hh_cd a b).contDiffAt (hW_plus_open.mem_nhds hq)).of_le
+      (by simp)).differentiableAt one_ne_zero
+  have hZ₃_d : ∀ a : Fin 3, DifferentiableAt ℝ (fun y => Z₃ y a) q := fun a =>
+    (((hZ_cd a).contDiffAt (hW_plus_open.mem_nhds hq)).of_le
+      (by simp)).differentiableAt one_ne_zero
+  have hgrad_cd : ∀ i : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => gradVec3 h ρ y i) W_plus := by
+    intro i
+    unfold gradVec3
+    refine ContDiffOn.sum fun j _ => ?_
+    have hinv_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => (h y)⁻¹ i j) W_plus :=
+      Coordinate.smooth_inv hh_cd
+        (fun y hy => ne_of_lt (hh_det_neg y hy)) i j
+    have hpdρ_cd : ContDiffOn ℝ (⊤ : ℕ∞) (pderiv3 j ρ) W_plus := by
+      have hdf_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ ρ) W_plus :=
+        hρ_cd.fderiv_of_isOpen hW_plus_open (by simp)
+      exact (ContinuousLinearMap.apply ℝ ℝ (basisVec3 j)).contDiff.comp_contDiffOn hdf_cd
+    exact hinv_cd.mul hpdρ_cd
+  have hgrad_d : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => gradVec3 h ρ y i) q := fun i =>
+    (((hgrad_cd i).contDiffAt (hW_plus_open.mem_nhds hq)).of_le
+      (by simp)).differentiableAt one_ne_zero
+  have hgrad_low : ∀ y ∈ W_plus, ∀ k : Fin 3,
+      (∑ m : Fin 3, h y k m * gradVec3 h ρ y m) = pderiv3 k ρ y := by
+    intro y hy k
+    have huy : IsUnit (h y).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hh_det_neg y hy))
+    have hminv : ∀ n : Fin 3,
+        (∑ m : Fin 3, h y k m * (h y)⁻¹ m n) = if k = n then 1 else 0 := fun n => by
+      have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h y) huy) k) n
+      simpa [Matrix.mul_apply, Matrix.one_apply] using this
+    unfold gradVec3
+    have hrw : (∑ m : Fin 3, h y k m * ∑ n : Fin 3, (h y)⁻¹ m n * pderiv3 n ρ y) =
+        ∑ n : Fin 3, (∑ m : Fin 3, h y k m * (h y)⁻¹ m n) * pderiv3 n ρ y := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hrw]; simp [hminv]
+  have hbil_cov_grad : ∀ v u : Vec3,
+      bilinForm3 (h q) u (covDerivAlongVec3 h v (gradVec3 h ρ) q) =
+        covHessian3 h ρ q v u := by
+    intro v u
+    have hpd_g : ∀ j k : Fin 3,
+        pderiv3 j (pderiv3 k ρ) q =
+          ∑ m : Fin 3,
+            ((∑ s : Fin 3, (christoffel3 h q s j k * h q s m + christoffel3 h q s j m * h q k s)) *
+                gradVec3 h ρ q m +
+              h q k m * pderiv3 j (fun y => gradVec3 h ρ y m) q) := by
+      intro j k
+      have hev : pderiv3 k ρ =ᶠ[nhds q] fun y => ∑ m : Fin 3, h y k m * gradVec3 h ρ y m := by
+        filter_upwards [hW_plus_open.mem_nhds hq] with y hy
+        exact (hgrad_low y hy k).symm
+      have hp_eq : pderiv3 j (pderiv3 k ρ) q =
+          pderiv3 j (fun y => ∑ m : Fin 3, h y k m * gradVec3 h ρ y m) q :=
+        pderiv3_eq_of_eventuallyEq hev j
+      rw [hp_eq, pderiv3_sum univ (f := fun m y => h y k m * gradVec3 h ρ y m)
+        (fun m _ => (hh_d k m).fun_mul (hgrad_d m)) j]
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [pderiv3_mul (hh_d k m) (hgrad_d m) j, hpderiv3_h q hq j k m]
+    dsimp only [covHessian3, bilinForm3, covDerivAlongVec3]
+    simp_rw [hpd_g, ← hgrad_low q hq]
+    simp only [Fin.sum_univ_three]; ring
+  have hhess_symm : ∀ v u : Vec3, covHessian3 h ρ q v u = covHessian3 h ρ q u v := by
+    intro v u
+    have hp_comm (i j : Fin 3) :
+        pderiv3 i (pderiv3 j ρ) q = pderiv3 j (pderiv3 i ρ) q :=
+      Coordinate.partial_comm basisVec3 hW_plus_open hρ_cd hq i j
+    unfold covHessian3
+    simp only [Fin.sum_univ_three]
+    rw [hp_comm 0 1, hp_comm 0 2, hp_comm 1 2]
+    simp_rw [hchris3_symm q hq _ 1 0, hchris3_symm q hq _ 2 0, hchris3_symm q hq _ 2 1]
+    ring
+  -- Differentiate `0 = dirDeriv3 ρ y (Z₃ y) = bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)` along `u`
+  have h2 : covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q =
+      (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q := by
+    have horth_all : ∀ u : Vec3,
+        bilinForm3 (h q) u (covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q) =
+          bilinForm3 (h q) u ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q) := by
+      intro u
+      rw [hbil_cov_grad (Z₃ q) u, hhess_symm (Z₃ q) u, ← hbil_cov_grad u (Z₃ q)]
+      -- Product rule on `y ↦ bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y) = 0` along `u`
+      have hpd_zero : ∀ j : Fin 3,
+          pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q = 0 := by
+        intro j
+        have hev : (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) =ᶠ[nhds q] fun _ => 0 := by
+          filter_upwards [hW_plus_open.mem_nhds hq] with y hy
+          unfold bilinForm3
+          have h1' : (∑ a : Fin 3, ∑ b : Fin 3, Z₃ y a * h y a b * gradVec3 h ρ y b) =
+              ∑ a : Fin 3, Z₃ y a * ∑ b : Fin 3, h y a b * gradVec3 h ρ y b := by
+            simp only [Fin.sum_univ_three]; ring
+          rw [h1']
+          simp_rw [hgrad_low y hy]
+          exact hZ₃_dir_ρ y hy
+        rw [pderiv3_eq_of_eventuallyEq hev j, pderiv3_const]
+      have hleib :
+          (∑ j : Fin 3, u j * pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q) =
+            bilinForm3 (h q) (covDerivAlongVec3 h u Z₃ q) (gradVec3 h ρ q) +
+            bilinForm3 (h q) (Z₃ q) (covDerivAlongVec3 h u (gradVec3 h ρ) q) := by
+        have hpd_exp : ∀ j : Fin 3,
+            pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q =
+              ∑ a : Fin 3, ∑ b : Fin 3,
+                (pderiv3 j (fun y => Z₃ y a) q * h q a b * gradVec3 h ρ q b +
+                 Z₃ q a * (∑ s : Fin 3, (christoffel3 h q s j a * h q s b +
+                    christoffel3 h q s j b * h q a s)) * gradVec3 h ρ q b +
+                 Z₃ q a * h q a b * pderiv3 j (fun y => gradVec3 h ρ y b) q) := by
+          intro j
+          dsimp only [bilinForm3]
+          rw [pderiv3_sum univ (f := fun a y => ∑ b : Fin 3, Z₃ y a * h y a b * gradVec3 h ρ y b)
+            (fun a _ => DifferentiableAt.fun_sum fun b _ =>
+              ((hZ₃_d a).fun_mul (hh_d a b)).fun_mul (hgrad_d b)) j]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [pderiv3_sum univ (f := fun b y => Z₃ y a * h y a b * gradVec3 h ρ y b)
+            (fun b _ => ((hZ₃_d a).fun_mul (hh_d a b)).fun_mul (hgrad_d b)) j]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          rw [pderiv3_mul ((hZ₃_d a).fun_mul (hh_d a b)) (hgrad_d b) j,
+              pderiv3_mul (hZ₃_d a) (hh_d a b) j, hpderiv3_h q hq j a b]
+          ring
+        simp_rw [hpd_exp]
+        unfold bilinForm3 covDerivAlongVec3
+        simp only [Fin.sum_univ_three]
+        simp_rw [hhs 0 1, hhs 0 2, hhs 1 2]
+        ring
+      simp only [hpd_zero, mul_zero, Finset.sum_const_zero] at hleib
+      have hcov_grad_term :
+          bilinForm3 (h q) (covDerivAlongVec3 h u Z₃ q) (gradVec3 h ρ q) =
+            -(bilinForm3 (h q) u (Z₃ q) / ρ q) *
+              invQuadForm3 (h q) (fun k => pderiv3 k ρ q) := by
+        rw [hcov_Z₃_formula q hq u]
+        have hZ_grad0 : bilinForm3 (h q) (Z₃ q) (gradVec3 h ρ q) = 0 := by
+          unfold bilinForm3
+          have hrw : (∑ a : Fin 3, ∑ b : Fin 3, Z₃ q a * h q a b * gradVec3 h ρ q b) =
+              ∑ a : Fin 3, Z₃ q a * ∑ b : Fin 3, h q a b * gradVec3 h ρ q b := by
+            simp only [Fin.sum_univ_three]; ring
+          rw [hrw]; simp_rw [hgrad_low q hq]; exact hZ₃_dir_ρ q hq
+        have hgrad_sq : bilinForm3 (h q) (gradVec3 h ρ q) (gradVec3 h ρ q) =
+            invQuadForm3 (h q) (fun k => pderiv3 k ρ q) := by
+          unfold bilinForm3
+          have hrw : (∑ a : Fin 3, ∑ b : Fin 3, gradVec3 h ρ q a * h q a b * gradVec3 h ρ q b) =
+              ∑ a : Fin 3, gradVec3 h ρ q a * ∑ b : Fin 3, h q a b * gradVec3 h ρ q b := by
+            simp only [Fin.sum_univ_three]; ring
+          rw [hrw]; simp_rw [hgrad_low q hq]
+          unfold gradVec3 invQuadForm3
+          simp only [Fin.sum_univ_three]; ring
+        have hlin_b :
+            bilinForm3 (h q)
+              ((dirDeriv3 ρ q u / ρ q) • Z₃ q -
+               (bilinForm3 (h q) u (Z₃ q) / ρ q) • gradVec3 h ρ q)
+              (gradVec3 h ρ q) =
+            (dirDeriv3 ρ q u / ρ q) * bilinForm3 (h q) (Z₃ q) (gradVec3 h ρ q) -
+            (bilinForm3 (h q) u (Z₃ q) / ρ q) *
+              bilinForm3 (h q) (gradVec3 h ρ q) (gradVec3 h ρ q) := by
+          unfold bilinForm3
+          simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
+        rw [hlin_b, hZ_grad0, hgrad_sq]; ring
+      have hrhs_b :
+          bilinForm3 (h q) u ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q) =
+            (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) *
+              bilinForm3 (h q) u (Z₃ q) := by
+        unfold bilinForm3
+        simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
+      rw [hrhs_b]
+      rw [hcov_grad_term] at hleib
+      linear_combination -hleib
+    ext m
+    have hlow_eq : ∀ k : Fin 3,
+        (∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
+          ∑ n : Fin 3, h q k n *
+            (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n) := by
+      intro k
+      have hk := horth_all (basisVec3 k)
+      unfold bilinForm3 at hk
+      simpa [basisVec3_apply] using hk
+    have hmul := Finset.sum_congr (s₁ := univ) (s₂ := univ) rfl fun k _ =>
+      congr_arg ((h q)⁻¹ m k * ·) (hlow_eq k)
+    have hlhs : (∑ k : Fin 3, (h q)⁻¹ m k *
+        ∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
+        covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q m := by
+      have hrw : (∑ k : Fin 3, (h q)⁻¹ m k *
+          ∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
+          ∑ n : Fin 3, (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) *
+            covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n := by
+        simp only [Fin.sum_univ_three]; ring
+      rw [hrw]; simp [hHinv_mul]
+    have hrhs : (∑ k : Fin 3, (h q)⁻¹ m k *
+        ∑ n : Fin 3, h q k n *
+          (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n)) =
+        ((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) m := by
+      have hrw : (∑ k : Fin 3, (h q)⁻¹ m k *
+          ∑ n : Fin 3, h q k n *
+            (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n)) =
+          ∑ n : Fin 3, (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) *
+            (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n) := by
+        simp only [Fin.sum_univ_three]; ring
+      rw [hrw]; simp [hHinv_mul]
+    rw [← hlhs, hmul, hrhs]
+  have h3 : covDerivVec3 h Z₃ (covDerivVec3 h Z₃ Z₃) q =
+      invQuadForm3 (h q) (fun k => pderiv3 k ρ q) • Z₃ q := by
+    have hρ_d : DifferentiableAt ℝ ρ q :=
+      ((hρ_cd.contDiffAt (hW_plus_open.mem_nhds hq)).of_le (by simp)).differentiableAt one_ne_zero
+    ext m
+    change (∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q) +
+      (∑ i : Fin 3, ∑ j : Fin 3, christoffel3 h q m i j * Z₃ q i * covDerivVec3 h Z₃ Z₃ q j) =
+      ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q)) • Z₃ q) m
+    have hev_m : ∀ i : Fin 3,
+        pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q =
+          pderiv3 i ρ q * gradVec3 h ρ q m + ρ q * pderiv3 i (fun y => gradVec3 h ρ y m) q := by
+      intro i
+      have hev : (fun y => covDerivVec3 h Z₃ Z₃ y m) =ᶠ[nhds q]
+          fun y => ρ y * gradVec3 h ρ y m := by
+        filter_upwards [hW_plus_open.mem_nhds hq] with y hy
+        -- Re-derive `covDerivVec3 h Z₃ Z₃ y = ρ y • gradVec3 h ρ y` on `W_plus`
+        dsimp -zeta only [covDerivVec3]
+        rw [hcov_Z₃_formula y hy (Z₃ y), hZ₃_dir_ρ y hy]
+        change ((0 / ρ y) • Z₃ y - (quadForm3 (h y) (Z₃ y) / ρ y) • gradVec3 h ρ y) m = _
+        rw [hρ_sq y hy]
+        have hρy_ne : ρ y ≠ 0 := ne_of_gt (hρ_pos y hy)
+        change (0 / ρ y) * Z₃ y m - (-ρ y ^ 2 / ρ y) * gradVec3 h ρ y m =
+          ρ y * gradVec3 h ρ y m
+        rw [zero_div, zero_mul, zero_sub, neg_div, sq,
+          mul_div_cancel_right₀ (ρ y) hρy_ne]
+        ring
+      have hp_eq : pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q =
+          pderiv3 i (fun y => ρ y * gradVec3 h ρ y m) q :=
+        pderiv3_eq_of_eventuallyEq hev i
+      rw [hp_eq, pderiv3_mul hρ_d (hgrad_d m) i]
+    have hsum1 :
+        (∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q) =
+        ∑ i : Fin 3, Z₃ q i *
+          (pderiv3 i ρ q * gradVec3 h ρ q m + ρ q * pderiv3 i (fun y => gradVec3 h ρ y m) q) :=
+      Finset.sum_congr rfl fun i _ => by rw [hev_m i]
+    have h1_all : ∀ j : Fin 3, covDerivVec3 h Z₃ Z₃ q j = ρ q * gradVec3 h ρ q j :=
+      fun j => congr_fun h1 j
+    have hsum2 :
+        (∑ i : Fin 3, ∑ j : Fin 3,
+          christoffel3 h q m i j * Z₃ q i * covDerivVec3 h Z₃ Z₃ q j) =
+        ∑ i : Fin 3, ∑ j : Fin 3,
+          christoffel3 h q m i j * Z₃ q i * (ρ q * gradVec3 h ρ q j) :=
+      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [h1_all j]
+    rw [hsum1, hsum2]
+    have h2_m := congr_fun h2 m
+    dsimp -zeta only [covDerivAlongVec3] at h2_m
+    have hdir0 := hZ₃_dir_ρ q hq
+    dsimp -zeta only [dirDeriv3] at hdir0
+    change _ = invQuadForm3 (h q) (fun k => pderiv3 k ρ q) * Z₃ q m
+    change _ = (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) * Z₃ q m at h2_m
+    have hmul2 : ρ q * ((∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => gradVec3 h ρ y m) q) +
+        ∑ i : Fin 3, ∑ j : Fin 3, christoffel3 h q m i j * Z₃ q i * gradVec3 h ρ q j) =
+        invQuadForm3 (h q) (fun k => pderiv3 k ρ q) * Z₃ q m := by
+      rw [h2_m, mul_comm (ρ q), div_mul_eq_mul_div, div_mul_cancel₀ _ hρ_ne]
+    simp only [Fin.sum_univ_three] at hmul2 hdir0 ⊢
+    linear_combination gradVec3 h ρ q m * hdir0 + hmul2
+  exact ⟨h1, h2, h3⟩
+
 /-- Radu Lemma 3.1 / Proposition 3.4 Geroch quotient covariant derivative identities `(3.34)` and
 `(3.27)` on `W_+ = W ∩ S.openErgoregion3` (proved completely coordinate-freely without Frobenius
 charts):
@@ -4025,60 +4082,22 @@ theorem admissible_ext_quotient_covDeriv3
   -- 3D metric compatibility & Killing covector properties on `W_plus`
   have hchris3_symm : ∀ q ∈ W_plus, ∀ s i j : Fin 3,
       christoffel3 h q s j i = christoffel3 h q s i j := by
-    intro q hq s i j
-    unfold christoffel3
-    refine congr_arg ((1 / 2 : ℝ) * ·) (Finset.sum_congr rfl fun m _ => ?_)
-    have hev : (fun y => h y j i) =ᶠ[nhds q] fun y => h y i j := by
-      filter_upwards [S.isOpen_Ω₃.mem_nhds (hW_sub_Ω hq.1)] with y hy
-      have := congr_fun (congr_fun (hh_symm y hy) i) j
-      simpa [Matrix.transpose_apply] using this
-    have hp_symm : pderiv3 m (fun y => h y j i) q = pderiv3 m (fun y => h y i j) q :=
-      pderiv3_eq_of_eventuallyEq hev m
-    rw [hp_symm]; ring
+    exact fun q hq s i j =>
+      Coordinate.christoffel_symm basisVec3 S.isOpen_Ω₃ hh_symm (hW_sub_Ω hq.1) s j i
   have hchris3_low : ∀ q ∈ W_plus, ∀ u i j : Fin 3,
       (∑ s : Fin 3, h q u s * christoffel3 h q s i j) =
         (1 / 2 : ℝ) * (pderiv3 i (fun y => h y j u) q +
                        pderiv3 j (fun y => h y i u) q -
                        pderiv3 u (fun y => h y i j) q) := by
     intro q hq u i j
-    have hu : IsUnit (h q).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hh_det_neg q hq))
-    have hHinv : ∀ m : Fin 3, (∑ s : Fin 3, h q u s * (h q)⁻¹ s m) = if u = m then 1 else 0 := by
-      intro m
-      have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h q) hu) u) m
-      simpa [Matrix.mul_apply, Matrix.one_apply] using this
-    unfold christoffel3
-    have h1 :
-        (∑ s : Fin 3, h q u s * ((1 / 2 : ℝ) * ∑ m : Fin 3, (h q)⁻¹ s m *
-          (pderiv3 i (fun y => h y j m) q + pderiv3 j (fun y => h y i m) q -
-           pderiv3 m (fun y => h y i j) q))) =
-        (1 / 2 : ℝ) * ∑ m : Fin 3, (∑ s : Fin 3, h q u s * (h q)⁻¹ s m) *
-          (pderiv3 i (fun y => h y j m) q + pderiv3 j (fun y => h y i m) q -
-           pderiv3 m (fun y => h y i j) q) := by
-      simp only [Fin.sum_univ_three]; ring
-    rw [h1]; simp [hHinv]
+    exact Coordinate.lower_christoffel pderiv3 (g := h) (x := q) (hh_det_neg q hq).ne u i j
   have hpderiv3_h : ∀ q ∈ W_plus, ∀ u a b : Fin 3,
       pderiv3 u (fun y => h y a b) q =
         ∑ s : Fin 3, (christoffel3 h q s u a * h q s b + christoffel3 h q s u b * h q a s) := by
     intro q hq u a b
-    have hhs : ∀ m n : Fin 3, h q m n = h q n m := fun m n => by
-      have := congr_fun (congr_fun (hh_symm q (hW_sub_Ω hq.1)) n) m
-      simpa [Matrix.transpose_apply] using this
-    have hp_sym : ∀ r m n : Fin 3,
-        pderiv3 r (fun y => h y m n) q = pderiv3 r (fun y => h y n m) q := by
-      intro r m n
-      have hev : (fun y => h y m n) =ᶠ[nhds q] fun y => h y n m := by
-        filter_upwards [S.isOpen_Ω₃.mem_nhds (hW_sub_Ω hq.1)] with y hy
-        have := congr_fun (congr_fun (hh_symm y hy) n) m
-        simpa [Matrix.transpose_apply] using this
-      exact pderiv3_eq_of_eventuallyEq hev r
-    have hrw1 : (∑ s : Fin 3, (christoffel3 h q s u a * h q s b + christoffel3 h q s u b * h q a s)) =
-        (∑ s : Fin 3, h q b s * christoffel3 h q s u a) +
-        (∑ s : Fin 3, h q a s * christoffel3 h q s u b) := by
-      simp only [Fin.sum_univ_three]
-      simp_rw [hhs 0 b, hhs 1 b, hhs 2 b]
-      ring
-    rw [hrw1, hchris3_low q hq b u a, hchris3_low q hq a u b, hp_sym u b a]
-    ring
+    exact pderiv3_metric3_eq_christoffel_sum hW_plus_open
+      (fun y hy => hh_symm y (hW_sub_Ω hy.1))
+      (fun y hy => isUnit_iff_ne_zero.mpr (hh_det_neg y hy).ne) hq u a b
 
   have hK3_killing : ∀ q ∈ W_plus, ∀ j k : Fin 3,
       covDerivCovec3 h Z₃ q k j = -covDerivCovec3 h Z₃ q j k ∧
@@ -4547,302 +4566,11 @@ theorem admissible_ext_quotient_covDeriv3
       simp only [Fin.sum_univ_three]; ring
     rw [hexp, hinv_ζ, hu_ζ]
     simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  -- Deduce `(3.27)` from `(3.34)` and `Z₃(ρ) = 0`!
-  have h327 : ∀ q ∈ W_plus,
-      covDerivVec3 h Z₃ Z₃ q = ρ q • gradVec3 h ρ q ∧
-      covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q =
-        (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q ∧
-      covDerivVec3 h Z₃ (covDerivVec3 h Z₃ Z₃) q =
-        invQuadForm3 (h q) (fun k => pderiv3 k ρ q) • Z₃ q := by
-    intro q hq
-    have hρ_ne : ρ q ≠ 0 := ne_of_gt (hρ_pos q hq)
-    have h1 : covDerivVec3 h Z₃ Z₃ q = ρ q • gradVec3 h ρ q := by
-      unfold covDerivVec3
-      rw [hcov_Z₃_formula q hq (Z₃ q), hZ₃_dir_ρ q hq]
-      have hbil_sq : bilinForm3 (h q) (Z₃ q) (Z₃ q) = -(ρ q) ^ 2 := hρ_sq q hq
-      rw [hbil_sq]
-      ext m
-      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-      field_simp [hρ_ne]; ring
-    -- Metric compatibility for `gradVec3 h ρ`: `h(u, ∇_v (∇ ρ)) = covHessian3 h ρ q v u`
-    have hu_det : IsUnit (h q).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hh_det_neg q hq))
-    have hHmul_inv : ∀ m n : Fin 3,
-        (∑ k : Fin 3, h q m k * (h q)⁻¹ k n) = if m = n then 1 else 0 := fun m n => by
-      have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h q) hu_det) m) n
-      simpa [Matrix.mul_apply, Matrix.one_apply] using this
-    have hHinv_mul : ∀ m n : Fin 3,
-        (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) = if m = n then 1 else 0 := fun m n => by
-      have := congr_fun (congr_fun (Matrix.nonsing_inv_mul (h q) hu_det) m) n
-      simpa [Matrix.mul_apply, Matrix.one_apply] using this
-    have hhs : ∀ a b : Fin 3, h q a b = h q b a := fun a b => by
-      have := congr_fun (congr_fun (hh_symm q (hW_sub_Ω hq.1)) b) a
-      simpa [Matrix.transpose_apply] using this
-    have hh_d : ∀ a b : Fin 3, DifferentiableAt ℝ (fun y => h y a b) q := fun a b =>
-      (((hh_cd a b).contDiffAt (S.isOpen_Ω₃.mem_nhds (hW_sub_Ω hq.1))).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hZ₃_d : ∀ a : Fin 3, DifferentiableAt ℝ (fun y => Z₃ y a) q := fun a =>
-      (((hZ₃_kill.smooth a).contDiffAt (hadm.W_open.mem_nhds hq.1)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hgrad_cd : ∀ i : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => gradVec3 h ρ y i) W_plus := by
-      intro i
-      unfold gradVec3
-      refine ContDiffOn.sum fun j _ => ?_
-      have hinv_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => (h y)⁻¹ i j) W_plus :=
-        contDiffOn_matrix_inv_entry3 (fun a b => (hh_cd a b).mono (inter_subset_left.trans hW_sub_Ω))
-          (fun y hy => ne_of_lt (hh_det_neg y hy)) i j
-      have hpdρ_cd : ContDiffOn ℝ (⊤ : ℕ∞) (pderiv3 j ρ) W_plus := by
-        have hdf_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ ρ) W_plus :=
-          hρ_cd.fderiv_of_isOpen hW_plus_open (by simp)
-        exact (ContinuousLinearMap.apply ℝ ℝ (basisVec3 j)).contDiff.comp_contDiffOn hdf_cd
-      exact hinv_cd.mul hpdρ_cd
-    have hgrad_d : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => gradVec3 h ρ y i) q := fun i =>
-      (((hgrad_cd i).contDiffAt (hW_plus_open.mem_nhds hq)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hgrad_low : ∀ y ∈ W_plus, ∀ k : Fin 3,
-        (∑ m : Fin 3, h y k m * gradVec3 h ρ y m) = pderiv3 k ρ y := by
-      intro y hy k
-      have huy : IsUnit (h y).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hh_det_neg y hy))
-      have hminv : ∀ n : Fin 3,
-          (∑ m : Fin 3, h y k m * (h y)⁻¹ m n) = if k = n then 1 else 0 := fun n => by
-        have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h y) huy) k) n
-        simpa [Matrix.mul_apply, Matrix.one_apply] using this
-      unfold gradVec3
-      have hrw : (∑ m : Fin 3, h y k m * ∑ n : Fin 3, (h y)⁻¹ m n * pderiv3 n ρ y) =
-          ∑ n : Fin 3, (∑ m : Fin 3, h y k m * (h y)⁻¹ m n) * pderiv3 n ρ y := by
-        simp only [Fin.sum_univ_three]; ring
-      rw [hrw]; simp [hminv]
-    have hbil_cov_grad : ∀ v u : Vec3,
-        bilinForm3 (h q) u (covDerivAlongVec3 h v (gradVec3 h ρ) q) =
-          covHessian3 h ρ q v u := by
-      intro v u
-      have hpd_g : ∀ j k : Fin 3,
-          pderiv3 j (pderiv3 k ρ) q =
-            ∑ m : Fin 3,
-              ((∑ s : Fin 3, (christoffel3 h q s j k * h q s m + christoffel3 h q s j m * h q k s)) *
-                  gradVec3 h ρ q m +
-                h q k m * pderiv3 j (fun y => gradVec3 h ρ y m) q) := by
-        intro j k
-        have hev : pderiv3 k ρ =ᶠ[nhds q] fun y => ∑ m : Fin 3, h y k m * gradVec3 h ρ y m := by
-          filter_upwards [hW_plus_open.mem_nhds hq] with y hy
-          exact (hgrad_low y hy k).symm
-        have hp_eq : pderiv3 j (pderiv3 k ρ) q =
-            pderiv3 j (fun y => ∑ m : Fin 3, h y k m * gradVec3 h ρ y m) q :=
-          pderiv3_eq_of_eventuallyEq hev j
-        rw [hp_eq, pderiv3_sum univ (f := fun m y => h y k m * gradVec3 h ρ y m)
-          (fun m _ => (hh_d k m).fun_mul (hgrad_d m)) j]
-        refine Finset.sum_congr rfl fun m _ => ?_
-        rw [pderiv3_mul (hh_d k m) (hgrad_d m) j, hpderiv3_h q hq j k m]
-      dsimp only [covHessian3, bilinForm3, covDerivAlongVec3]
-      simp_rw [hpd_g, ← hgrad_low q hq]
-      simp only [Fin.sum_univ_three]; ring
-    have hhess_symm : ∀ v u : Vec3, covHessian3 h ρ q v u = covHessian3 h ρ q u v := by
-      intro v u
-      have hρ2 : ContDiffAt ℝ 2 ρ q :=
-        (hρ_cd.contDiffAt (hW_plus_open.mem_nhds hq)).of_le (by simp)
-      have hdf_d : DifferentiableAt ℝ (fderiv ℝ ρ) q := by
-        have hdf1 : ContDiffAt ℝ 1 (fderiv ℝ ρ) q := hρ2.fderiv_right (m := 1) (by norm_num)
-        exact hdf1.differentiableAt one_ne_zero
-      have hp_comm : ∀ i j : Fin 3, pderiv3 i (pderiv3 j ρ) q = pderiv3 j (pderiv3 i ρ) q := by
-        intro i j
-        have hsym := second_derivative_symmetric_of_eventually (f := ρ)
-          (by
-            filter_upwards [hW_plus_open.mem_nhds hq] with y hy
-            exact (((hρ_cd.contDiffAt (hW_plus_open.mem_nhds hy)).of_le
-              (by simp)).differentiableAt one_ne_zero).hasFDerivAt)
-          hdf_d.hasFDerivAt (basisVec3 i) (basisVec3 j)
-        have hpi : ∀ a b : Fin 3,
-            pderiv3 a (pderiv3 b ρ) q = fderiv ℝ (fderiv ℝ ρ) q (basisVec3 a) (basisVec3 b) := by
-          intro a b
-          unfold pderiv3
-          have hc := (ContinuousLinearMap.apply ℝ ℝ (basisVec3 b)).hasFDerivAt.comp q hdf_d.hasFDerivAt
-          change HasFDerivAt (fun y => fderiv ℝ ρ y (basisVec3 b)) _ q at hc
-          rw [hc.fderiv]; rfl
-        rw [hpi i j, hpi j i, hsym]
-      unfold covHessian3
-      simp only [Fin.sum_univ_three]
-      rw [hp_comm 0 1, hp_comm 0 2, hp_comm 1 2]
-      simp_rw [hchris3_symm q hq _ 1 0, hchris3_symm q hq _ 2 0, hchris3_symm q hq _ 2 1]
-      ring
-    -- Differentiate `0 = dirDeriv3 ρ y (Z₃ y) = bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)` along `u`
-    have h2 : covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q =
-        (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q := by
-      have horth_all : ∀ u : Vec3,
-          bilinForm3 (h q) u (covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q) =
-            bilinForm3 (h q) u ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q) := by
-        intro u
-        rw [hbil_cov_grad (Z₃ q) u, hhess_symm (Z₃ q) u, ← hbil_cov_grad u (Z₃ q)]
-        -- Product rule on `y ↦ bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y) = 0` along `u`
-        have hpd_zero : ∀ j : Fin 3,
-            pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q = 0 := by
-          intro j
-          have hev : (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) =ᶠ[nhds q] fun _ => 0 := by
-            filter_upwards [hW_plus_open.mem_nhds hq] with y hy
-            unfold bilinForm3
-            have h1' : (∑ a : Fin 3, ∑ b : Fin 3, Z₃ y a * h y a b * gradVec3 h ρ y b) =
-                ∑ a : Fin 3, Z₃ y a * ∑ b : Fin 3, h y a b * gradVec3 h ρ y b := by
-              simp only [Fin.sum_univ_three]; ring
-            rw [h1']
-            simp_rw [hgrad_low y hy]
-            exact hZ₃_dir_ρ y hy
-          rw [pderiv3_eq_of_eventuallyEq hev j, pderiv3_const]
-        have hleib :
-            (∑ j : Fin 3, u j * pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q) =
-              bilinForm3 (h q) (covDerivAlongVec3 h u Z₃ q) (gradVec3 h ρ q) +
-              bilinForm3 (h q) (Z₃ q) (covDerivAlongVec3 h u (gradVec3 h ρ) q) := by
-          have hpd_exp : ∀ j : Fin 3,
-              pderiv3 j (fun y => bilinForm3 (h y) (Z₃ y) (gradVec3 h ρ y)) q =
-                ∑ a : Fin 3, ∑ b : Fin 3,
-                  (pderiv3 j (fun y => Z₃ y a) q * h q a b * gradVec3 h ρ q b +
-                   Z₃ q a * (∑ s : Fin 3, (christoffel3 h q s j a * h q s b +
-                      christoffel3 h q s j b * h q a s)) * gradVec3 h ρ q b +
-                   Z₃ q a * h q a b * pderiv3 j (fun y => gradVec3 h ρ y b) q) := by
-            intro j
-            dsimp only [bilinForm3]
-            rw [pderiv3_sum univ (f := fun a y => ∑ b : Fin 3, Z₃ y a * h y a b * gradVec3 h ρ y b)
-              (fun a _ => DifferentiableAt.fun_sum fun b _ =>
-                ((hZ₃_d a).fun_mul (hh_d a b)).fun_mul (hgrad_d b)) j]
-            refine Finset.sum_congr rfl fun a _ => ?_
-            rw [pderiv3_sum univ (f := fun b y => Z₃ y a * h y a b * gradVec3 h ρ y b)
-              (fun b _ => ((hZ₃_d a).fun_mul (hh_d a b)).fun_mul (hgrad_d b)) j]
-            refine Finset.sum_congr rfl fun b _ => ?_
-            rw [pderiv3_mul ((hZ₃_d a).fun_mul (hh_d a b)) (hgrad_d b) j,
-                pderiv3_mul (hZ₃_d a) (hh_d a b) j, hpderiv3_h q hq j a b]
-            ring
-          simp_rw [hpd_exp]
-          unfold bilinForm3 covDerivAlongVec3
-          simp only [Fin.sum_univ_three]
-          simp_rw [hhs 0 1, hhs 0 2, hhs 1 2]
-          ring
-        simp only [hpd_zero, mul_zero, Finset.sum_const_zero] at hleib
-        have hcov_grad_term :
-            bilinForm3 (h q) (covDerivAlongVec3 h u Z₃ q) (gradVec3 h ρ q) =
-              -(bilinForm3 (h q) u (Z₃ q) / ρ q) *
-                invQuadForm3 (h q) (fun k => pderiv3 k ρ q) := by
-          rw [hcov_Z₃_formula q hq u]
-          have hZ_grad0 : bilinForm3 (h q) (Z₃ q) (gradVec3 h ρ q) = 0 := by
-            unfold bilinForm3
-            have hrw : (∑ a : Fin 3, ∑ b : Fin 3, Z₃ q a * h q a b * gradVec3 h ρ q b) =
-                ∑ a : Fin 3, Z₃ q a * ∑ b : Fin 3, h q a b * gradVec3 h ρ q b := by
-              simp only [Fin.sum_univ_three]; ring
-            rw [hrw]; simp_rw [hgrad_low q hq]; exact hZ₃_dir_ρ q hq
-          have hgrad_sq : bilinForm3 (h q) (gradVec3 h ρ q) (gradVec3 h ρ q) =
-              invQuadForm3 (h q) (fun k => pderiv3 k ρ q) := by
-            unfold bilinForm3
-            have hrw : (∑ a : Fin 3, ∑ b : Fin 3, gradVec3 h ρ q a * h q a b * gradVec3 h ρ q b) =
-                ∑ a : Fin 3, gradVec3 h ρ q a * ∑ b : Fin 3, h q a b * gradVec3 h ρ q b := by
-              simp only [Fin.sum_univ_three]; ring
-            rw [hrw]; simp_rw [hgrad_low q hq]
-            unfold gradVec3 invQuadForm3
-            simp only [Fin.sum_univ_three]; ring
-          have hlin_b :
-              bilinForm3 (h q)
-                ((dirDeriv3 ρ q u / ρ q) • Z₃ q -
-                 (bilinForm3 (h q) u (Z₃ q) / ρ q) • gradVec3 h ρ q)
-                (gradVec3 h ρ q) =
-              (dirDeriv3 ρ q u / ρ q) * bilinForm3 (h q) (Z₃ q) (gradVec3 h ρ q) -
-              (bilinForm3 (h q) u (Z₃ q) / ρ q) *
-                bilinForm3 (h q) (gradVec3 h ρ q) (gradVec3 h ρ q) := by
-            unfold bilinForm3
-            simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
-          rw [hlin_b, hZ_grad0, hgrad_sq]; ring
-        have hrhs_b :
-            bilinForm3 (h q) u ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) • Z₃ q) =
-              (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) *
-                bilinForm3 (h q) u (Z₃ q) := by
-          unfold bilinForm3
-          simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
-        rw [hrhs_b]
-        rw [hcov_grad_term] at hleib
-        linear_combination -hleib
-      ext m
-      have hlow_eq : ∀ k : Fin 3,
-          (∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
-            ∑ n : Fin 3, h q k n *
-              (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n) := by
-        intro k
-        have hk := horth_all (basisVec3 k)
-        unfold bilinForm3 at hk
-        simpa [basisVec3_apply] using hk
-      have hmul := Finset.sum_congr (s₁ := univ) (s₂ := univ) rfl fun k _ =>
-        congr_arg ((h q)⁻¹ m k * ·) (hlow_eq k)
-      have hlhs : (∑ k : Fin 3, (h q)⁻¹ m k *
-          ∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
-          covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q m := by
-        have hrw : (∑ k : Fin 3, (h q)⁻¹ m k *
-            ∑ n : Fin 3, h q k n * covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n) =
-            ∑ n : Fin 3, (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) *
-              covDerivAlongVec3 h (Z₃ q) (gradVec3 h ρ) q n := by
-          simp only [Fin.sum_univ_three]; ring
-        rw [hrw]; simp [hHinv_mul]
-      have hrhs : (∑ k : Fin 3, (h q)⁻¹ m k *
-          ∑ n : Fin 3, h q k n *
-            (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n)) =
-          ((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) m := by
-        have hrw : (∑ k : Fin 3, (h q)⁻¹ m k *
-            ∑ n : Fin 3, h q k n *
-              (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n)) =
-            ∑ n : Fin 3, (∑ k : Fin 3, (h q)⁻¹ m k * h q k n) *
-              (((invQuadForm3 (h q) (fun a => pderiv3 a ρ q) / ρ q) • Z₃ q) n) := by
-          simp only [Fin.sum_univ_three]; ring
-        rw [hrw]; simp [hHinv_mul]
-      rw [← hlhs, hmul, hrhs]
-    have h3 : covDerivVec3 h Z₃ (covDerivVec3 h Z₃ Z₃) q =
-        invQuadForm3 (h q) (fun k => pderiv3 k ρ q) • Z₃ q := by
-      have hρ_d : DifferentiableAt ℝ ρ q :=
-        ((hρ_cd.contDiffAt (hW_plus_open.mem_nhds hq)).of_le (by simp)).differentiableAt one_ne_zero
-      ext m
-      change (∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q) +
-        (∑ i : Fin 3, ∑ j : Fin 3, christoffel3 h q m i j * Z₃ q i * covDerivVec3 h Z₃ Z₃ q j) =
-        ((invQuadForm3 (h q) (fun k => pderiv3 k ρ q)) • Z₃ q) m
-      have hev_m : ∀ i : Fin 3,
-          pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q =
-            pderiv3 i ρ q * gradVec3 h ρ q m + ρ q * pderiv3 i (fun y => gradVec3 h ρ y m) q := by
-        intro i
-        have hev : (fun y => covDerivVec3 h Z₃ Z₃ y m) =ᶠ[nhds q]
-            fun y => ρ y * gradVec3 h ρ y m := by
-          filter_upwards [hW_plus_open.mem_nhds hq] with y hy
-          -- Re-derive `covDerivVec3 h Z₃ Z₃ y = ρ y • gradVec3 h ρ y` on `W_plus`
-          dsimp -zeta only [covDerivVec3]
-          rw [hcov_Z₃_formula y hy (Z₃ y), hZ₃_dir_ρ y hy]
-          change ((0 / ρ y) • Z₃ y - (quadForm3 (h y) (Z₃ y) / ρ y) • gradVec3 h ρ y) m = _
-          rw [hρ_sq y hy]
-          have hρy_ne : ρ y ≠ 0 := ne_of_gt (hρ_pos y hy)
-          change (0 / ρ y) * Z₃ y m - (-ρ y ^ 2 / ρ y) * gradVec3 h ρ y m =
-            ρ y * gradVec3 h ρ y m
-          rw [zero_div, zero_mul, zero_sub, neg_div, sq,
-            mul_div_cancel_right₀ (ρ y) hρy_ne]
-          ring
-        have hp_eq : pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q =
-            pderiv3 i (fun y => ρ y * gradVec3 h ρ y m) q :=
-          pderiv3_eq_of_eventuallyEq hev i
-        rw [hp_eq, pderiv3_mul hρ_d (hgrad_d m) i]
-      have hsum1 :
-          (∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => covDerivVec3 h Z₃ Z₃ y m) q) =
-          ∑ i : Fin 3, Z₃ q i *
-            (pderiv3 i ρ q * gradVec3 h ρ q m + ρ q * pderiv3 i (fun y => gradVec3 h ρ y m) q) :=
-        Finset.sum_congr rfl fun i _ => by rw [hev_m i]
-      have h1_all : ∀ j : Fin 3, covDerivVec3 h Z₃ Z₃ q j = ρ q * gradVec3 h ρ q j :=
-        fun j => congr_fun h1 j
-      have hsum2 :
-          (∑ i : Fin 3, ∑ j : Fin 3,
-            christoffel3 h q m i j * Z₃ q i * covDerivVec3 h Z₃ Z₃ q j) =
-          ∑ i : Fin 3, ∑ j : Fin 3,
-            christoffel3 h q m i j * Z₃ q i * (ρ q * gradVec3 h ρ q j) :=
-        Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [h1_all j]
-      rw [hsum1, hsum2]
-      have h2_m := congr_fun h2 m
-      dsimp -zeta only [covDerivAlongVec3] at h2_m
-      have hdir0 := hZ₃_dir_ρ q hq
-      dsimp -zeta only [dirDeriv3] at hdir0
-      change _ = invQuadForm3 (h q) (fun k => pderiv3 k ρ q) * Z₃ q m
-      change _ = (invQuadForm3 (h q) (fun k => pderiv3 k ρ q) / ρ q) * Z₃ q m at h2_m
-      have hmul2 : ρ q * ((∑ i : Fin 3, Z₃ q i * pderiv3 i (fun y => gradVec3 h ρ y m) q) +
-          ∑ i : Fin 3, ∑ j : Fin 3, christoffel3 h q m i j * Z₃ q i * gradVec3 h ρ q j) =
-          invQuadForm3 (h q) (fun k => pderiv3 k ρ q) * Z₃ q m := by
-        rw [h2_m, mul_comm (ρ q), div_mul_eq_mul_div, div_mul_cancel₀ _ hρ_ne]
-      simp only [Fin.sum_univ_three] at hmul2 hdir0 ⊢
-      linear_combination gradVec3 h ρ q m * hdir0 + hmul2
-    exact ⟨h1, h2, h3⟩
+  have h327 := quotient_orbit_derivatives hW_plus_open
+    (fun i j => (hh_cd i j).mono (inter_subset_left.trans hW_sub_Ω))
+    (fun q hq => hh_symm q (hW_sub_Ω hq.1)) hh_det_neg
+    (fun i => (hZ₃_kill.smooth i).mono inter_subset_left)
+    hρ_cd hρ_pos hρ_sq hZ₃_dir_ρ hcov_Z₃_formula
   exact ⟨hρ_cd, fun q hq => ⟨hρ_pos q hq, hρ_sq q hq, hZ₃_dir_ρ q hq⟩,
     hcov_Z₃_formula, h327⟩
 

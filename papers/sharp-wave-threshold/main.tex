@@ -1,0 +1,1043 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={The Sharp Angular Logarithmic Threshold for Sideways Continuation of Periodic Wave Systems},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\title{The Sharp Angular Logarithmic Threshold for Sideways\\
+Continuation of Periodic Wave Systems}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in two companion packages at pinned commit \lean{1cd370472cf646dee850ab35971acd8781c566a7} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}):
+(i)~\lean{TruthMines/Results/LogarithmicWaveContinuation/} (10 Lean~4 modules, 1,172 lines, package Git tree hash \lean{5f051e4df18efa60f7386d2e986cef1f5dec6c88}, importing 5 shared torus-calculus modules from \lean{TruthMines/Results/CubicNullContinuation/}, tree hash \lean{c11860a3434b2542e18bf176c8f2afd75b601dd4}), exporting \lean{continuation} (Theorem~\ref{thm:rayleigh}) and \lean{ultradifferentiable} (Theorem~\ref{thm:positive-beta}); and
+(ii)~\lean{TruthMines/Results/SharpWaveThreshold/} (19 Lean~4 modules, 2,492 lines, package Git tree hash \lean{a6b0710b0cd401921b2b33b149eb67dfa83c4558}, with no imports from elsewhere in the repository), exporting \lean{invisible} (Theorem~\ref{thm:counterexample}).
+All three exported headline theorems are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, exact Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+We determine the exact logarithmic Denjoy--Carleman regularity threshold in a single tangential variable for sideways unique continuation of smooth periodic wave systems across a transverse torus, without assuming pseudoconvexity or partial analyticity of the coefficients.
+On the periodic cylinder $\R_r \times \T^2_{x, y}$ ($\T = \R/\Z$), we establish both directions at the critical exponent $\beta = 3/2$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Positive continuation at $\beta = 3/2$.}
+  For any smooth real wave--transport system
+  $P_g u_i = \partial_r^2 u_i + \partial_x(a \partial_x u_i + b \partial_y u_i) + \partial_y(b \partial_x u_i + c \partial_y u_i)$
+  and $L z_j = (\partial_r + v \partial_x + w \partial_y) z_j$ with $a \ge \delta > 0$ on $0 < r \le R$ (and no sign condition on $\det M$ or $\partial_r M$, covering Lorentzian wave operators across timelike tori as well as more general systems) satisfying $|P_g u|^2 + |L z|^2 \le C(|u|^2 + |\nabla u|^2 + |z|^2)$ on $0 < r \le R$ and vanishing on $\{r \le 0\}$, if the slice mass $H(r) = \int_{\T^2} |u(r, \cdot)|^2$ and angular energy $Y(r) = \int_{\T^2} |\partial_y u(r, \cdot)|^2$ obey the Rayleigh-quotient bound $Y(r) \le D H(r)(-\log H(r))^2(\log(-\log H(r)))^3$ for every $0 < r \le R$ with $0 < H(r) \le e^{-16}$, then $(u, z) \equiv 0$ on a collar $\{r \le \varepsilon\}$.
+  In particular, sideways continuation holds under the uniform non-quasianalytic angular derivative bound $\int_{\T^2} |\partial_y^k u|^2 \le (D k^2 \log^3(k + 2))^k$ for all $0 < r \le R$ and $k \ge 1$, corresponding to exponent $\beta = 3/2$ in $y$ alone.
+  \item \emph{Sharp failure for every $\beta > 3/2$.}
+  For the fixed real-analytic wave operator $P = \partial_r^2 + \partial_x^2 - (1 + r^2)\partial_y^2$ (for which $\{r = 0\}$ is a totally geodesic timelike torus containing both null rulings) and every $\beta > 3/2$, there exist $D, R > 0$, a smooth $\T^2$-periodic complex two-vector $u = (u_0, u_1)$, and a smooth $\T^2$-periodic Hermitian $2 \times 2$ potential $V$ such that both $u$ and $V$ vanish on $\{r \le 0\}$, every entry $f$ of $u$ and $V$ satisfies the uniform bound $|\partial_y^k f(r, x, y)| \le (D k \log^\beta(k + 2))^k$ for all $k \ge 1$, and at every point $p = (r, x, y)$ with $0 < r < R$ one has $P u(p) = V(p) u(p)$ and $u(p) \neq 0$ as a two-vector.
+\end{enumerate}
+Separating real and imaginary parts places the counterexample directly inside the real wave class of~(1), pinning down $\beta = 3/2$ as the exact angular logarithmic threshold for solution regularity.
+The proof of~(1) combines periodic slice energy identities, a double-logarithmic contact barrier $\exp(-\exp(\ell e^{A(s - t)}))$ on a compact positive superlevel set, exponential tail absorption, and periodic angular interpolation; the proof of~(2) builds exact Riccati wave packets on a summable mesh $d_j = (j + J)^{-p}$ ($p = \min(2, (1 + 2\beta)/4) > 1$) with dyadically decaying amplitudes, a uniform slope gap across seams, and an explicit two-channel Hermitian matching potential.
+All three headline theorems (positive Rayleigh-quotient continuation, positive $\beta = 3/2$ ultradifferentiable continuation, and the $\beta > 3/2$ counterexample) are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}\label{sec:intro}
+
+A central theme in the theory of linear hyperbolic partial differential equations is the trade-off between \emph{geometric convexity} of a separating hypersurface and \emph{ultradifferentiable regularity} in sideways unique continuation across a timelike surface~\cite{Hormander1985,LaurentLeautaud2026}.
+When the separating hypersurface is strongly pseudoconvex with respect to a second-order operator with real principal symbol, H{\"o}rmander's Carleman estimate guarantees local unique continuation for arbitrary smooth (indeed $C^1$) coefficients~\cite[Chapter~28]{Hormander1985}.
+When strong pseudoconvexity fails---for example at a totally geodesic timelike hypersurface or one whose nearby tangent null geodesics bend into the unknown side---local unique continuation still holds for standard wave operators with coefficients real-analytic in the time variable by the partial-analyticity theorems of Tataru~\cite{Tataru1995} and Robbiano--Zuily~\cite{RobbianoZuily1998}, whereas smooth counterexamples of Alinhac~\cite{Alinhac1983} and Alinhac--Baouendi~\cite{AlinhacBaouendi1995} show that $C^\infty$ regularity alone is insufficient.
+
+Recent breakthroughs have sharply narrowed the gap between analyticity and smoothness for wave equations with time-dependent zero-order potentials.
+Filippas, Laurent, and L{\'e}autaud~\cite{FilippasLaurentLeautaud2026I,FilippasLaurentLeautaud2026II} constructed invisible solutions and potentials of time Gevrey regularity $G^{1 + \varepsilon}$ for every fixed $\varepsilon > 0$ (including time-periodic examples and global counterexamples under the Geometric Control Condition).
+Building on the annular mode-gluing strategy of Filippas, Laurent, and L{\'e}autaud, Liao, L{\"u}, Zhang, and Zheng~\cite{LiaoLuZhangZheng2026} constructed real scalar periodic counterexamples with joint Gevrey $1 + \varepsilon$ estimates and global counterexamples under geometric control.
+These results show that every Gevrey order $1 + \varepsilon > 1$ admits invisible solutions, without determining the finer logarithmic Denjoy--Carleman scale $(D k \log^\beta(k + 2))^k$ between real-analyticity ($\beta = 0$) and every Gevrey order $1 + \varepsilon$ for solution regularity on periodic tori.
+
+In this paper we completely determine this logarithmic threshold for \emph{solution} regularity in one tangential direction on compact transverse tori $\T^2 = (\R/\Z)^2$: the exact critical exponent is $\beta = 3/2$.
+Our counterexample in Sections~\ref{sec:packets}--\ref{sec:assembly} shares the broad strategy of exact modes and seam amplitude dominance from~\cite{FilippasLaurentLeautaud2026I,FilippasLaurentLeautaud2026II,LiaoLuZhangZheng2026}, adapted to a summable mesh with exact Riccati packets and a uniform slope gap to reach the sharp logarithmic scale $\beta > 3/2$.
+Remarkably, $\beta = 3/2$ lies strictly inside the \emph{non-quasianalytic} regime: for the Denjoy--Carleman sequence $M_k = k! \log^{\beta k}(k + 2)$, the successive ratios satisfy
+\[
+  \frac{M_{k - 1}}{M_k}
+  = \frac{1}{k (\log(k + 2))^\beta} \left(\frac{\log(k + 1)}{\log(k + 2)}\right)^{\beta(k - 1)}
+  \sim \frac{1}{k (\log k)^\beta},
+\]
+so $\sum_{k \ge 2} M_{k - 1}/M_k < \infty$ whenever $\beta > 1$ (the classical Denjoy--Carleman non-quasianalyticity condition).
+Thus unique continuation persists well beyond quasi-analyticity when one controls the solution's $y$-derivatives on complete transverse tori, and fails immediately for every $\beta > 3/2$, even for a fixed real-analytic principal part at a totally geodesic timelike torus.
+
+\subsection{Positive unique continuation at \texorpdfstring{$\beta = 3/2$}{beta = 3/2}}\label{subsec:positive-statement}
+
+We work on $\R \times \R^2$ with coordinates $p = (r, x, y)$, representing smooth fields on the cylinder $\R \times \T^2$ ($\T = \R/\Z$) as functions $f \in C^\infty(\R^3; \R)$ that are $1$-periodic in both $x$ and $y$:
+\[
+  f(r, x + 1, y) = f(r, x, y),
+  \qquad
+  f(r, x, y + 1) = f(r, x, y)
+  \qquad
+  \text{for all } (r, x, y) \in \R^3.
+\]
+Let $\mathcal{P}$ denote the $\R$-algebra of such smooth $\T^2$-periodic real-valued fields.
+Given a symmetric $2 \times 2$ matrix of smooth periodic coefficients $M = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$ ($a, b, c \in \mathcal{P}$) and tangential transport coefficients $v, w \in \mathcal{P}$, define the divergence-form second-order operator $P_g$ and first-order transport operator $L$ on $\mathcal{P}$ by
+\begin{align*}
+  P_g u &:= \partial_r^2 u + \partial_x(a \partial_x u + b \partial_y u) + \partial_y(b \partial_x u + c \partial_y u), \\
+  L z   &:= \partial_r z + v \partial_x z + w \partial_y z.
+\end{align*}
+Notice that no signature assumption is imposed on $\det M = ac - b^2$ and no sign assumption is imposed on $\partial_r M$; we only require uniform positivity of the single diagonal entry $a \ge \delta > 0$.
+This class includes Lorentzian wave operators across timelike tori, such as $M = \operatorname{diag}(1, -(1 + r^2))$ and $M = \operatorname{diag}(1, -(1 + r))$ on the positive collar; more generally, arbitrary smooth periodic perturbations preserving $a \ge \delta$ are allowed, including degenerate, elliptic, or signature-changing tangential blocks.
+
+Throughout, we take $\N = \{0, 1, 2, \dots\}$ (allowing empty tuples when $n = 0$ or $\ell = 0$).
+For finite tuples $u = (u_1, \dots, u_n) \in \mathcal{P}^n$ and $z = (z_1, \dots, z_\ell) \in \mathcal{P}^\ell$, write the pointwise first-order wave density and the transverse slice $L^2$-masses
+\[
+  \rho(u_i)(p) := u_i(p)^2 + (\partial_r u_i(p))^2 + (\partial_x u_i(p))^2 + (\partial_y u_i(p))^2,
+\]
+\[
+  H(r) := \int_0^1 \int_0^1 \sum_{i = 1}^n u_i(r, x, y)^2 \dd y \dd x,
+  \qquad
+  Y(r) := \int_0^1 \int_0^1 \sum_{i = 1}^n (\partial_y u_i(r, x, y))^2 \dd y \dd x,
+\]
+and more generally $H_k(r) := \int_0^1 \int_0^1 \sum_{i = 1}^n (\partial_y^k u_i(r, x, y))^2 \dd y \dd x$ for $k \in \N$.
+Define the logarithmic angular frequency allowance function on $[0, e^{-16}]$ by
+\begin{equation}\label{eq:allowance}
+  \Phi(H) :=
+  \begin{cases}
+    H (-\log H)^2 \bigl(\log(-\log H)\bigr)^3 & \text{if } 0 < H \le e^{-16}, \\
+    0 & \text{if } H = 0.
+  \end{cases}
+\end{equation}
+We say that the smooth periodic system $(M, v, w, u, z)$ is \emph{supported on the positive side with parameters $(R, \delta, C)$} ($R, \delta, C > 0$) if:
+\begin{enumerate}[label=(S\arabic*),leftmargin=2.4em]
+  \item $a(p) \ge \delta$ for all $p = (r, x, y)$ with $0 < r \le R$;
+  \item for all $p = (r, x, y)$ with $0 < r \le R$,
+  \[
+    \sum_{i = 1}^n (P_g u_i(p))^2 + \sum_{j = 1}^\ell (L z_j(p))^2
+    \le C \left(\sum_{i = 1}^n \rho(u_i)(p) + \sum_{j = 1}^\ell z_j(p)^2\right);
+  \]
+  \item $u_i(p) = 0$ for all $i \in \{1, \dots, n\}$ and $z_j(p) = 0$ for all $j \in \{1, \dots, \ell\}$, for every $p = (r, x, y)$ with $r \le 0$.
+\end{enumerate}
+
+\begin{theorem}[Angular Rayleigh-quotient continuation criterion]\label{thm:rayleigh}
+Let $n, \ell \in \N$, and let $(M, v, w, u, z)$ be a smooth $\T^2$-periodic wave--transport system supported on the positive side with parameters $R, \delta, C > 0$.
+Suppose there exists $D > 0$ such that for every $r \in (0, R]$ with $0 < H(r) \le e^{-16}$,
+\begin{equation}\label{eq:rayleigh-hyp}
+  Y(r) \le D \, \Phi(H(r)) = D \, H(r) (-\log H(r))^2 \bigl(\log(-\log H(r))\bigr)^3.
+\end{equation}
+Then there exists $\varepsilon > 0$ such that for all $r \le \varepsilon$ and all $x, y \in \R$, one has $u_i(r, x, y) = 0$ for every $i \in \{1, \dots, n\}$ and $z_j(r, x, y) = 0$ for every $j \in \{1, \dots, \ell\}$.
+\end{theorem}
+
+Equivalently, any failure of sideways continuation forces the normalized angular Rayleigh quotient $Y(r) / (H(r) h^2 \log^3 h)$ (with $h = -\log H(r)$) to be unbounded arbitrarily close to $\{r = 0\}$ along slices with $H(r) > 0$.
+Purely periodic integration by parts in $y$ converts uniform Denjoy--Carleman derivative bounds at exponent $\beta = 3/2$ into~\eqref{eq:rayleigh-hyp}, yielding:
+
+\begin{theorem}[Sideways continuation at logarithmic exponent $\beta = 3/2$]\label{thm:positive-beta}
+Let $n, \ell \in \N$, and let $(M, v, w, u, z)$ be a smooth $\T^2$-periodic wave--transport system supported on the positive side with parameters $R, \delta, C > 0$.
+Suppose there exists $D > 0$ such that for every $r \in (0, R]$ and every integer $k \ge 1$,
+\begin{equation}\label{eq:ultra-hyp}
+  \int_0^1 \int_0^1 \sum_{i = 1}^n \bigl(\partial_y^k u_i(r, x, y)\bigr)^2 \dd y \dd x
+  \le \bigl(D \, k^2 (\log(k + 2))^3\bigr)^k.
+\end{equation}
+Then there exists $\varepsilon > 0$ such that for all $r \le \varepsilon$ and all $x, y \in \R$, one has $u_i(r, x, y) = 0$ for every $i \in \{1, \dots, n\}$ and $z_j(r, x, y) = 0$ for every $j \in \{1, \dots, \ell\}$.
+\end{theorem}
+
+Note that the ultradifferentiable bound~\eqref{eq:ultra-hyp} is imposed \emph{only} on the $y$-derivatives of the wave component $u$; no high-derivative quantitative control is assumed on the coefficients $(M, v, w)$ or on the transport component $z$ beyond $C^\infty$ smoothness.
+By Stirling's formula, $(D k^2 \log^3(k + 2))^{k/2}$ is equivalent up to exponential factors $C^k$ to $k! \log^{3k/2}(k + 2)$, i.e., the non-quasianalytic logarithmic Denjoy--Carleman class with exponent $\beta = 3/2$.
+
+\subsection{Sharp counterexample for every \texorpdfstring{$\beta > 3/2$}{beta > 3/2}}\label{subsec:counterexample-statement}
+
+We now fix the real-analytic wave operator on $\R \times \T^2$ given on smooth complex-valued fields $f : \R^3 \to \C$ by
+\begin{equation}\label{eq:model-wave}
+  P f(r, x, y) := \partial_r^2 f(r, x, y) + \partial_x^2 f(r, x, y) - (1 + r^2) \partial_y^2 f(r, x, y).
+\end{equation}
+The principal symbol of $P$ agrees with that of the geometric Laplace--Beltrami wave operator $\Box_g = P - r(1 + r^2)^{-1} \partial_r$ associated with the smooth Lorentzian metric $g = \mathrm{d}r^2 + \mathrm{d}x^2 - (1 + r^2)^{-1} \mathrm{d}y^2$ (in which $y$ plays the role of the periodic time variable, while $P$ itself already has divergence form $P_g$ with $M = \operatorname{diag}(1, -(1 + r^2))$).
+At the timelike torus $\{r = 0\}$, the second fundamental form vanishes identically (so $\{r = 0\}$ is \emph{totally geodesic}) and both null rulings $(0, x \pm s, y + s)$ lie completely inside $\{r = 0\}$.
+For the principal symbol $\sigma_P(r, \xi_r, \xi_x, \xi_y) = -\xi_r^2 - \xi_x^2 + (1 + r^2)\xi_y^2$, Hamilton's equations yield $\dot{r} = -2\xi_r$ and $\ddot{r} = 4 r \xi_y^2$: null bicharacteristics initially tangent to $\{r = 0\}$ remain inside $\{r = 0\}$ (the degenerate case where the strong-pseudoconvexity bracket vanishes), whereas null bicharacteristics tangent to nearby positive level sets $\{r = r_0 > 0\}$ bend toward increasing $r$, which is the unfavorable sign for continuation from $\{r \le 0\}$.
+
+For $\beta, D \in \R$, we say that a complex field $f : \R^3 \to \C$ is \emph{$(\beta, D)$-regular} if:
+\begin{enumerate}[label=(R\arabic*),leftmargin=2.4em]
+  \item $f \in C^\infty(\R^3; \C)$;
+  \item $f(r, x + 1, y) = f(r, x, y)$ and $f(r, x, y + 1) = f(r, x, y)$ for all $(r, x, y) \in \R^3$;
+  \item $f(r, x, y) = 0$ whenever $r \le 0$;
+  \item $|\partial_y^k f(r, x, y)| \le \bigl(D k (\log(k + 2))^\beta\bigr)^k$ for all $(r, x, y) \in \R^3$ and all integers $k \ge 1$.
+\end{enumerate}
+
+\begin{theorem}[Sharp failure for every $\beta > 3/2$]\label{thm:counterexample}
+For every real exponent $\beta > 3/2$, there exist constants $D > 0$ and $R > 0$, a two-component complex field $u = (u_0, u_1)$, and a $2 \times 2$ complex potential $V = (V_{ij})_{i, j \in \{0, 1\}}$ such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item every component $u_i$ and every entry $V_{ij}$ is $(\beta, D)$-regular (in particular, smooth on $\R^3$, $1$-periodic in $x$ and $y$, supported in $\{r \ge 0\}$, and satisfying the uniform angular bound~(R4));
+  \item $V$ is pointwise Hermitian: $V_{ij}(p) = \overline{V_{ji}(p)}$ for all $i, j \in \{0, 1\}$ and all $p \in \R^3$;
+  \item for every $p = (r, x, y)$ with $0 < r < R$, the vector $u(p)$ is nonzero (at least one component satisfies $u_i(p) \neq 0$) and solves the coupled system
+  \[
+    P u_i(p) = V_{ii}(p)\, u_i(p) + V_{i, 1 - i}(p)\, u_{1 - i}(p)
+    \qquad (i \in \{0, 1\}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Exactness of the angular logarithmic exponent $\beta = 3/2$]\label{cor:sharpness}
+In Theorem~\ref{thm:positive-beta}, the exponent $3$ of $\log(k + 2)$ in~\eqref{eq:ultra-hyp} (equivalently, $\beta = 3/2$ for the unsquared $L^2$ norm) cannot be increased to $2\beta$ for any $\beta > 3/2$, even for a four-component real wave system with $M = \operatorname{diag}(1, -(1 + r^2))$, no transport variables ($\ell = 0$), and a bounded smooth real symmetric zero-order potential.
+\end{corollary}
+
+\begin{remark}[Scope and distinction from potential-only regularity]\label{rem:scope}
+Theorems~\ref{thm:rayleigh}--\ref{thm:counterexample} determine the exact logarithmic threshold for \emph{solution} regularity in one tangential direction $y$ across a complete periodic torus.
+We emphasize three scope boundaries:
+(i)~the positive theorems rely on periodic integration by parts on the whole torus $\T^2$ and do not apply to an open proper piece of a hypersurface;
+(ii)~the sharp exponent $\beta = 3/2$ governs regularity of the \emph{solution} $u$ (and in Theorem~\ref{thm:counterexample} the potential $V$ shares the same bound), whereas the threshold for regularity of the \emph{potential alone} remains a separate question;
+(iii)~Theorem~\ref{thm:counterexample} produces a two-component complex (four-component real) system with Hermitian (real symmetric) potential and makes no claim about real scalar potentials, joint radial ultradifferentiable bounds, or observability on bounded planar domains (cf.~\cite{FilippasLaurentLeautaud2026II,LiaoLuZhangZheng2026}).
+\end{remark}
+
+\paragraph{Organization of the paper.}
+Section~\ref{sec:slice} establishes the periodic slice identities, energy absorption into the scalar differential-inequality frame, and the angular interpolation bound reducing Theorem~\ref{thm:positive-beta} to Theorem~\ref{thm:rayleigh}.
+Section~\ref{sec:barrier} constructs the double-logarithmic contact barrier, proves exponential tail absorption, and completes the proofs of Theorems~\ref{thm:rayleigh} and~\ref{thm:positive-beta}.
+Section~\ref{sec:packets} constructs the summable mesh, lattice-tuned frequencies, Riccati wave packets with a uniform slope gap, matched phases, and the two-channel Hermitian matching potential for any $\beta > 3/2$.
+Section~\ref{sec:assembly} proves $C^\infty$ convergence across $\{r = 0\}$, the uniform $(\beta, D)$-regularity bounds, and completes the proofs of Theorem~\ref{thm:counterexample} and Corollary~\ref{cor:sharpness}.
+Section~\ref{sec:verification} records the Lean~4 formal verification, module correspondence, and explicit trust boundary.
+
+\section{Slice Identities, Energy Absorption, and Angular Interpolation}\label{sec:slice}
+
+Throughout Sections~\ref{sec:slice} and~\ref{sec:barrier}, we denote the transverse torus integral of a smooth periodic field $f \in \mathcal{P}$ at radial slice $r \in \R$ by
+\[
+  \langle f \rangle(r) := \int_0^1 \int_0^1 f(r, x, y) \dd y \dd x.
+\]
+By smoothness and $1$-periodicity in $x$ and $y$, the following basic calculus facts hold for every $f \in \mathcal{P}$ and every $r \in \R$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\frac{\mathrm{d}}{\mathrm{d}r}\langle f \rangle(r) = \langle \partial_r f \rangle(r)$;
+  \item $\langle \partial_x f \rangle(r) = 0$ and $\langle \partial_y f \rangle(r) = 0$ (periodic fundamental theorem of calculus);
+  \item if $f \ge 0$ pointwise on $\{r\} \times \R^2$ and $\langle f \rangle(r) \le 0$, then $f(r, x, y) = 0$ for all $x, y \in \R$;
+  \item if $f(r, x, y) = 0$ for all $r < 0$, then every partial derivative of $f$ also vanishes for $r < 0$, and by continuity $\langle f \rangle(0) = 0$.
+\end{enumerate}
+
+Given a symmetric coefficient matrix $M = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$ ($a, b, c \in \mathcal{P}$), write for each $f \in \mathcal{P}$ the flux components and tangential quadratic form
+\[
+  g_x(f) := a \partial_x f + b \partial_y f,
+  \qquad
+  g_y(f) := b \partial_x f + c \partial_y f,
+  \qquad
+  Q_M(f) := g_x(f) \partial_x f + g_y(f) \partial_y f.
+\]
+For $u = (u_1, \dots, u_n) \in \mathcal{P}^n$ and $z = (z_1, \dots, z_\ell) \in \mathcal{P}^\ell$, define the slice functionals
+\begin{align*}
+  H(r) &:= \Bigl\langle \sum_{i=1}^n u_i^2 \Bigr\rangle(r), &
+  K(r) &:= \Bigl\langle \sum_{i=1}^n (\partial_r u_i)^2 \Bigr\rangle(r), &
+  X(r) &:= \Bigl\langle \sum_{i=1}^n (\partial_x u_i)^2 \Bigr\rangle(r), \\
+  Y(r) &:= \Bigl\langle \sum_{i=1}^n (\partial_y u_i)^2 \Bigr\rangle(r), &
+  Z(r) &:= \Bigl\langle \sum_{j=1}^\ell z_j^2 \Bigr\rangle(r), &
+  E(r) &:= K(r) - \Bigl\langle \sum_{i=1}^n Q_M(u_i) \Bigr\rangle(r),
+\end{align*}
+and the total slice energy $U(r) := H(r) + K(r) + X(r) + Y(r) + Z(r)$.
+
+\begin{lemma}[Exact slice identities]\label{lem:slice-ids}
+For all $r \in \R$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $(H'(r))^2 \le 4 H(r) K(r)$;
+  \item $H''(r) = 4 K(r) - 2 E(r) + 2 \bigl\langle \sum_{i=1}^n u_i P_g u_i \bigr\rangle(r)$;
+  \item $E'(r) = \bigl\langle \sum_{i=1}^n \bigl(2 (\partial_r u_i)(P_g u_i) - Q_{\partial_r M}(u_i)\bigr) \bigr\rangle(r)$, where $\partial_r M = \begin{pmatrix} \partial_r a & \partial_r b \\ \partial_r b & \partial_r c \end{pmatrix}$;
+  \item $Z'(r) = \bigl\langle \sum_{j=1}^\ell \bigl(2 z_j L z_j + (\partial_x v + \partial_y w) z_j^2\bigr) \bigr\rangle(r)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For every $t \in \R$, expanding $\sum_{i=1}^n (t u_i + \partial_r u_i)^2 \ge 0$ and integrating over $\T^2$ gives $t^2 H(r) + t H'(r) + K(r) \ge 0$.
+If $H(r) = 0$, then $H$ achieves a global minimum at $r$, so $H'(r) = 0$ and~(1) holds trivially; if $H(r) > 0$, setting $t = -H'(r)/(2 H(r))$ yields $(H'(r))^2 \le 4 H(r) K(r)$.
+
+(2) For each $f \in \mathcal{P}$, the product rule and definition $P_g f = \partial_r^2 f + \partial_x g_x(f) + \partial_y g_y(f)$ give the pointwise identity
+\[
+  \partial_r^2(f^2) = 2(\partial_r f)^2 + 2 Q_M(f) + 2 f P_g f - 2 \partial_x(f g_x(f)) - 2 \partial_y(f g_y(f)).
+\]
+Integrating over $\T^2$ eliminates the $\partial_x$- and $\partial_y$-divergences; summing over $i = 1, \dots, n$ and substituting $\sum_i \langle Q_M(u_i) \rangle = K - E$ gives~(2).
+
+(3) Using the symmetry of mixed second partial derivatives ($\partial_r \partial_x = \partial_x \partial_r$ and $\partial_r \partial_y = \partial_y \partial_r$), a direct expansion yields for each $f \in \mathcal{P}$:
+\[
+  \partial_r\bigl((\partial_r f)^2 - Q_M(f)\bigr)
+  = 2(\partial_r f)(P_g f) - Q_{\partial_r M}(f)
+    - 2\partial_x\bigl((\partial_r f) g_x(f)\bigr)
+    - 2\partial_y\bigl((\partial_r f) g_y(f)\bigr).
+\]
+Integrating over $\T^2$ and summing over $i = 1, \dots, n$ yields~(3).
+
+(4) Similarly, for each $f \in \mathcal{P}$,
+\[
+  \partial_r(f^2) = 2 f L f + (\partial_x v + \partial_y w) f^2 - \partial_x(v f^2) - \partial_y(w f^2).
+\]
+Integrating over $\T^2$ and summing over $j = 1, \dots, \ell$ yields~(4).
+\end{proof}
+
+Next we bound the coefficient norms on the compact cylinder $[0, 1] \times \T^2$ and construct the accumulated past-energy functional.
+Suppose $(M, v, w, u, z)$ is supported on the positive side with parameters $(R, \delta, C)$, and let $D > 0$.
+Because each coefficient $b^2, c, \partial_r a, \partial_r b, \partial_r c, \partial_x v + \partial_y w \in \mathcal{P}$ is continuous on the compact cube $[0, 1] \times [0, 1]^2$, and $1$-periodicity in $x$ and $y$ extends the cube bounds to all $(x, y) \in \R^2$, there exists a constant $m \ge \max(1, C, D, 2/\delta)$ such that at every point $p = (r, x, y)$ with $0 < r \le \min(R, 1)$:
+\begin{equation}\label{eq:reg-strip}
+  m a(p) \ge 2, \quad
+  b(p)^2 \le m, \quad
+  |c(p)| \le m, \quad
+  |\partial_r a(p)|, |\partial_r b(p)|, |\partial_r c(p)|, |\partial_x v(p) + \partial_y w(p)| \le m.
+\end{equation}
+Define the accumulated past-energy functional and its derivative rate
+\[
+  \mathrm{rate}(r) := 3m \, U(r),
+  \qquad
+  B(r) := \int_0^r 3m \, U(t) \dd t,
+  \qquad
+  \widetilde{C} := 3m(1 + m + 2m^3) \ge m \ge 1.
+\]
+
+\begin{lemma}[Coefficient absorption and scalar differential-inequality frame]\label{lem:frame}
+Assume $m \ge \max(1, C)$, that~(S3) holds, and that~\eqref{eq:reg-strip} and~(S2) hold for $0 < r \le a_1 \le \min(R, 1)$.
+Then for every $r \in (0, a_1)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $|E(r)| \le B(r)$ and $Z(r) \le B(r)$;
+  \item $X(r) \le m\bigl(K(r) + B(r)\bigr) + 2 m^3 Y(r)$;
+  \item $B'(r) = 3m\, U(r) \le \widetilde{C}\bigl(K(r) + H(r) + Y(r) + B(r)\bigr)$;
+  \item for every $\vartheta \ge 1$,
+  \begin{equation}\label{eq:gain}
+    (4\vartheta - 1) K(r) - 3\vartheta B(r) - H(r) - Y(r) - \widetilde{C} \vartheta^2 H(r) \le \vartheta H''(r).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At any $p = (r, x, y)$ with $0 < r < a_1$, the matrix bound $|\partial_r a|, |\partial_r b|, |\partial_r c| \le m$ and $|2 \xi \eta| \le \xi^2 + \eta^2$ give $|Q_{\partial_r M}(f)(p)| \le 2m ((\partial_x f)^2 + (\partial_y f)^2)$.
+Together with $|2 (\partial_r f)(P_g f)| \le (\partial_r f)^2 + (P_g f)^2$ and~(S2) with $C \le m$, we obtain
+\[
+  \Bigl|\sum_{i=1}^n \bigl(2(\partial_r u_i)(P_g u_i) - Q_{\partial_r M}(u_i)\bigr)\Bigr|
+  \le \sum_{i=1}^n (P_g u_i)^2 + 2m \sum_{i=1}^n \rho(u_i)
+  \le 3m \left(\sum_{i=1}^n \rho(u_i) + \sum_{j=1}^\ell z_j^2\right).
+\]
+Similarly, $2 z_j L z_j + (\partial_x v + \partial_y w) z_j^2 \le (L z_j)^2 + (1 + m) z_j^2 \le (L z_j)^2 + 2m z_j^2$, so summing over $j$ gives $\sum_j (2 z_j L z_j + (\partial_x v + \partial_y w) z_j^2) \le 3m (\sum_i \rho(u_i) + \sum_j z_j^2)$, and trivially $\sum_i (P_g u_i)^2 \le 3m (\sum_i \rho(u_i) + \sum_j z_j^2)$.
+
+(1) Integrating the pointwise bounds over $\T^2$ and applying Lemma~\ref{lem:slice-ids}(3)--(4) gives $|E'(t)| \le 3m U(t) = B'(t)$ and $Z'(t) \le 3m U(t) = B'(t)$ for all $t \in (0, a_1)$.
+Since $u$ and $z$ vanish for $r \le 0$, we have $E(0) = Z(0) = B(0) = 0$; integrating from $0$ to $r$ gives $|E(r)| \le B(r)$ and $Z(r) \le B(r)$.
+
+(2) Pointwise, using $m a \ge 2$, $b^2 \le m$, $|c| \le m$, and $m^2 \le m^3$, we complete a square in $(\partial_x f, \partial_y f)$:
+\begin{align*}
+  m Q_M(f) + 2 m^3 (\partial_y f)^2 - (\partial_x f)^2
+  &= (m a - 2)(\partial_x f)^2 + (\partial_x f + m b \partial_y f)^2 \\
+  &\quad + (2 m^3 - m^2 b^2 + m c)(\partial_y f)^2 \ge 0,
+\end{align*}
+because $m a - 2 \ge 0$ and $2m^3 - m^2 b^2 + mc \ge 2m^3 - m^3 - m^2 \ge 0$.
+Summing over $i = 1, \dots, n$, integrating over $\T^2$, and using $\sum_i \langle Q_M(u_i) \rangle = K - E \le K + B$ from~(1) gives~(2).
+
+(3) Combining~(1) and~(2) in $U = H + K + X + Y + Z$ yields
+\begin{align*}
+  3m U &\le 3m\bigl(H + K + m(K + B) + 2m^3 Y + Y + B\bigr) \\
+       &\le 3m(1 + m + 2m^3)(K + H + Y + B)
+        = \widetilde{C}(K + H + Y + B).
+\end{align*}
+
+(4) For any $\vartheta \ge 1$, expanding $\sum_i (P_g u_i + \widetilde{C} \vartheta u_i)^2 \ge 0$ and integrating over $\T^2$ gives
+\[
+  0 \le \Bigl\langle \sum_{i=1}^n (P_g u_i)^2 \Bigr\rangle + 2 \widetilde{C} \vartheta \Bigl\langle \sum_{i=1}^n u_i P_g u_i \Bigr\rangle + \widetilde{C}^2 \vartheta^2 H.
+\]
+Using $\langle \sum_i (P_g u_i)^2 \rangle \le 3m U \le \widetilde{C}(K + H + Y + B)$ from~(3) and dividing by $\widetilde{C} > 0$, we obtain
+\[
+  -2 \vartheta \Bigl\langle \sum_{i=1}^n u_i P_g u_i \Bigr\rangle \le K + H + Y + B + \widetilde{C} \vartheta^2 H.
+\]
+Multiplying Lemma~\ref{lem:slice-ids}(2) by $\vartheta \ge 1$ and using $2\vartheta E(r) \le 2\vartheta B(r)$ and $B(r) \le \vartheta B(r)$ gives
+\[
+  \vartheta H''(r)
+  = 4\vartheta K(r) - 2\vartheta E(r) + 2\vartheta \Bigl\langle \sum_{i=1}^n u_i P_g u_i \Bigr\rangle
+  \ge (4\vartheta - 1) K(r) - 3\vartheta B(r) - H(r) - Y(r) - \widetilde{C} \vartheta^2 H(r). \qedhere
+\]
+\end{proof}
+
+We also record the elementary periodic interpolation lemma linking Theorem~\ref{thm:positive-beta} to Theorem~\ref{thm:rayleigh}.
+
+\begin{lemma}[Periodic angular interpolation]\label{lem:angular-interp}
+Let $u \in \mathcal{P}^n$, $r \in \R$, and $D > 0$.
+Suppose $0 < H(r) \le e^{-16}$ and
+\[
+  H_k(r) = \int_0^1 \int_0^1 \sum_{i=1}^n \bigl(\partial_y^k u_i(r, x, y)\bigr)^2 \dd y \dd x
+  \le \bigl(D \, k^2 (\log(k + 2))^3\bigr)^k
+  \qquad \text{for all } k \ge 1.
+\]
+Then $Y(r) = H_1(r) \le (32 e D)\, \Phi(H(r))$.
+\end{lemma}
+
+\begin{proof}
+First, for any $f \in \mathcal{P}^n$ and any $t \in \R$, integrating $\sum_i (\partial_y^2 f_i + t f_i)^2 \ge 0$ over $\T^2$ and using $\langle \partial_y (f_i \partial_y f_i) \rangle = 0$ (so $\langle f_i \partial_y^2 f_i \rangle = -\langle (\partial_y f_i)^2 \rangle$) gives
+\begin{equation}\label{eq:log-convex}
+  2t \Bigl\langle \sum_{i=1}^n (\partial_y f_i)^2 \Bigr\rangle
+  \le \Bigl\langle \sum_{i=1}^n (\partial_y^2 f_i)^2 \Bigr\rangle + t^2 \Bigl\langle \sum_{i=1}^n f_i^2 \Bigr\rangle.
+\end{equation}
+Applying~\eqref{eq:log-convex} to $f = \partial_y^j u$ shows that if $t > 0$ satisfies $t H_0(r) < H_1(r)$, then by induction $t H_j(r) < H_{j+1}(r)$ for all $j \ge 0$: indeed, $t H_j < H_{j+1}$ gives $t^2 H_j < t H_{j+1}$, so $2t H_{j+1} \le H_{j+2} + t^2 H_j < H_{j+2} + t H_{j+1}$, hence $t H_{j+1} < H_{j+2}$.
+Consequently, $t H_0(r) < H_1(r)$ implies $t^k H_0(r) < H_k(r)$ for every integer $k \ge 1$.
+
+Now set $h := -\log H(r) \ge 16$ and $k := \lceil h \rceil \ge 16$.
+Since $e^{1/2} \le 2$ gives $e \le 4 < 16 \le h$, we have $\log h \ge 1$.
+Moreover, $h \le k < h + 1$, so $k \le 2h$ and $k + 2 < h + 3 \le h^2$, hence $\log(k + 2) \le 2 \log h$.
+Therefore
+\[
+  D k^2 (\log(k + 2))^3 \le D (2h)^2 (2\log h)^3 = 32 D h^2 (\log h)^3 =: b.
+\]
+Also, since $k \ge h$, we have $e^k H(r) = e^{k - h} \ge 1$.
+Suppose for contradiction that $H_1(r) > (32 e D) \Phi(H(r)) = (be) H_0(r)$.
+Applying the moment growth inequality with $t = be > 0$ at exponent $k$ gives
+\[
+  b^k \le b^k e^k H_0(r) = (be)^k H_0(r) < H_k(r) \le \bigl(D k^2 (\log(k + 2))^3\bigr)^k \le b^k,
+\]
+a contradiction.
+\end{proof}
+
+\section{Double-Logarithmic Barrier and Proof of Theorems~\ref{thm:rayleigh} and~\ref{thm:positive-beta}}\label{sec:barrier}
+
+In this section we prove an abstract vanishing theorem for any scalar tuple $(H, D_H, J_H, K, Y, B, F)$ satisfying the differential-inequality frame produced by Lemma~\ref{lem:frame}, and deduce Theorems~\ref{thm:rayleigh} and~\ref{thm:positive-beta}.
+
+Let $C \ge 1$ and $R > 0$ satisfy $8 C R \le 1$, and suppose $H, D_H, J_H, K, Y, B, F : \R \to \R$ satisfy:
+\begin{enumerate}[label=(F\arabic*),leftmargin=2.4em]
+  \item $H(0) = D_H(0) = B(0) = 0$;
+  \item $H' = D_H$, $D_H' = J_H$, and $B' = F$ everywhere on $\R$;
+  \item $H(r) \ge 0$ on $\R$, $H(r) \le e^{-16}$ on $[0, R]$, and $K(r), Y(r), F(r) \ge 0$ on $\R$;
+  \item on $(0, R)$, $Y(r) \le C \Phi(H(r))$, $D_H(r)^2 \le 4 H(r) K(r)$, $F(r) \le C(K(r) + H(r) + Y(r) + B(r))$, and for every $\vartheta \ge 1$,
+  \[
+    (4\vartheta - 1) K(r) - 3\vartheta B(r) - H(r) - Y(r) - C \vartheta^2 H(r) \le \vartheta J_H(r).
+  \]
+\end{enumerate}
+
+For real parameters $A, s, \ell$, define the double-logarithmic barrier
+\[
+  \psi_{A, s, \ell}(t) := \ell e^{A(s - t)},
+  \qquad
+  \Gamma_{A, s, \ell}(t) := \exp\bigl(-\exp(\psi_{A, s, \ell}(t))\bigr).
+\]
+
+\begin{lemma}[Upper contact and contact jets]\label{lem:contact}
+Let $H : \R \to \R$ be continuous with $H(0) = 0$ and $0 \le H(t) \le e^{-16}$ on $[0, R]$.
+Suppose $a \in (0, R)$ satisfies $H(a) > 0$, and let $A \ge 1$ satisfy $\log(-\log H(a)) < A(R - a)$.
+Then there exist $s \in (0, R)$ and $\ell \in \R$ with $h := e^\ell \ge 16$, $\ell \ge 1$, and $H(s) = e^{-h} = \exp(-e^\ell)$, such that
+\[
+  H(t) \le \Gamma_{A, s, \ell}(t) \qquad \text{for all } t \in [0, R].
+\]
+Moreover, if $H' = D_H$ on $\R$ and $D_H'(s) = J_H(s)$, then with $v := h \ell$ and $d := h \ell^2$,
+\begin{equation}\label{eq:contact-jets}
+  D_H(s) = A H(s) v,
+  \qquad
+  J_H(s) \le A^2 H(s)(v^2 - d - v).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Define $f(t) := e^{At} \log(-\log H(t))$ on $\{t \in [0, R] : H(t) > 0\}$.
+For any $t \in [0, R]$ with $H(t) > 0$, $H(t) \le e^{-16}$ gives $-\log H(t) \ge 16$, hence $\log(-\log H(t)) \ge \log 16 \ge 1$.
+Set $c := \exp(-\exp(f(a))) > 0$ and form the compact positive superlevel set
+\[
+  S := [0, R] \cap \{t \in \R : H(t) \ge c\}.
+\]
+Since $f(a) = e^{Aa}\log(-\log H(a)) \ge \log(-\log H(a))$, we have $c \le \exp(-\exp(\log(-\log H(a)))) = H(a)$, so $a \in S$.
+Because $f$ is continuous on the nonempty compact set $S$, it attains its minimum on $S$ at some $s \in S$.
+Clearly $s > 0$ (since $H(0) = 0 < c \le H(s)$).
+We also have $s < R$: if $s = R$, then using $\log(-\log H(R)) \ge 1$ and $1 + A(R - a) \le e^{A(R - a)}$ gives
+\[
+  e^{AR} \le f(R) \le f(a) = e^{Aa} \log(-\log H(a)) < e^{Aa} A(R - a) < e^{Aa} e^{A(R - a)} = e^{AR},
+\]
+a contradiction.
+Thus $s \in (0, R)$.
+Set $\ell := \log(-\log H(s)) \ge 1$; then $h = e^\ell = -\log H(s) \ge 16$ and $H(s) = e^{-h}$.
+
+To verify $H(t) \le \Gamma_{A, s, \ell}(t)$ for all $t \in [0, R]$, note that $\psi_{A, s, \ell}(t) e^{At} = \ell e^{As} = f(s)$.
+If $t \in S$, minimality of $s$ gives $\psi_{A, s, \ell}(t) e^{At} = f(s) \le f(t) = e^{At} \log(-\log H(t))$, so $\psi_{A, s, \ell}(t) \le \log(-\log H(t))$, i.e., $H(t) \le \Gamma_{A, s, \ell}(t)$.
+If $t \in [0, R] \setminus S$, then $H(t) < c = \exp(-\exp(f(a)))$, while $\psi_{A, s, \ell}(t) \le \psi_{A, s, \ell}(t) e^{At} = f(s) \le f(a)$, whence $H(t) < c \le \Gamma_{A, s, \ell}(t)$.
+
+Finally, $\Delta(t) := H(t) - \Gamma_{A, s, \ell}(t)$ achieves a local maximum on $(0, R)$ at $s$ (with $\Delta(s) = 0$), so $\Delta'(s) = 0$ and $\Delta''(s) \le 0$.
+Differentiating $\psi'(t) = -A\psi(t)$ and $\Gamma'(t) = A \Gamma(t) e^{\psi(t)} \psi(t)$ gives
+\[
+  \Gamma''(t) = A^2 \Gamma(t) \Bigl(\bigl(e^{\psi(t)} \psi(t)\bigr)^2 - e^{\psi(t)} \psi(t)^2 - e^{\psi(t)} \psi(t)\Bigr).
+\]
+Evaluating at $t = s$, where $\psi(s) = \ell$, $e^\ell = h$, $\Gamma(s) = H(s)$, $v = h\ell$, and $d = h\ell^2$, yields~\eqref{eq:contact-jets}.
+\end{proof}
+
+\begin{lemma}[Exponential tail absorption]\label{lem:tail}
+Let $A \ge 1$, $h = e^\ell \ge 16$, $\ell \ge 1$, $C \ge 0$, and $t \le s$.
+If $0 \le X \le \Gamma_{A, s, \ell}(t)$ and $Y \le C \Phi(X)$, then with $v = h\ell$ and $d = h\ell^2$,
+\[
+  X + Y \le (1 + C) e^{-h} v d \, e^{Av(t - s)/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $X = 0$, then $\Phi(0) = 0$, so $Y \le 0$ and the bound is trivial.
+Assume $X > 0$ and set $q := -\log X$.
+From $X \le \Gamma_{A, s, \ell}(t) = \exp(-\exp(\ell e^{A(s - t)}))$, we have $q \ge \exp(\ell e^{A(s - t)})$.
+Using $e^{A(s - t)} \ge 1 + A(s - t)$ gives $\ell e^{A(s - t)} - \ell \ge \ell A(s - t)$, and using $e^u \ge 1 + u$ again gives
+\[
+  q \ge e^\ell \exp\bigl(\ell e^{A(s - t)} - \ell\bigr) \ge h\bigl(1 + \ell A(s - t)\bigr) = h + A v (s - t).
+\]
+In particular $q \ge h \ge 16$, so $\log q \ge \log 16 \ge 1$, which implies $X \le X q^2 (\log q)^3 = \Phi(X)$ and hence $X + Y \le (1 + C) e^{-q} q^2 (\log q)^3$.
+
+Set $\tau := (q - h)/h \ge 0$ and $w := A v(s - t)/2 \le (q - h)/2$.
+Then $q = h(1 + \tau) \le h e^\tau$ and $\log q \le \log h + \tau \le (\log h)(1 + \tau) \le (\log h) e^\tau$ (using $\log h \ge 1$).
+Moreover, since $h \ge 16$, we have $5 \tau = 5(q - h)/h \le (q - h)/2$, so
+\[
+  -q + 5\tau \le -h - \frac{q - h}{2} \le -h - w.
+\]
+Therefore
+\[
+  e^{-q} q^2 (\log q)^3
+  \le e^{-q} (h e^\tau)^2 (\ell e^\tau)^3
+  = e^{-q + 5\tau} h^2 \ell^3
+  \le e^{-h - w} v d,
+\]
+and multiplying by $1 + C$ yields the claimed estimate.
+\end{proof}
+
+\begin{proposition}[Vanishing of the scalar frame]\label{prop:frame-vanish}
+Let $(H, D_H, J_H, K, Y, B, F)$ satisfy~(F1)--(F4) with $C \ge 1$ and $8 C R \le 1$.
+Then $H(r) = 0$ and $B(r) = 0$ for every $r \in (0, R)$.
+\end{proposition}
+
+\begin{proof}
+First observe that $B$ is nondecreasing (since $B' = F \ge 0$) with $B(0) = 0$, so $B(r) \ge 0$ for $r \ge 0$.
+Setting $\vartheta = 1$ in the gain inequality~(F4) gives $3K - 3B - H - Y - CH \le J_H$, hence
+\[
+  K + H + Y + B \le J_H + 4B + (C + 2)(H + Y),
+\]
+and substituting into $F \le C(K + H + Y + B)$ yields on $(0, R)$:
+\begin{equation}\label{eq:rate-bound}
+  B'(t) = F(t) \le C J_H(t) + 4 C B(t) + C(C + 2)(H(t) + Y(t)).
+\end{equation}
+Consequently, for any $s \in (0, R)$, any $W \ge 0$, and any $k \in \R$ such that
+\[
+  H(t) + Y(t) \le W k e^{k(t - s)} \qquad \text{for all } t \in (0, s),
+\]
+define the differentiable comparison function $G(t) := C D_H(t) + 4 C t B(s) + C(C + 2) W e^{k(t - s)}$.
+For every $t \in (0, s)$, monotonicity of $B$ gives $B(t) \le B(s)$, so~\eqref{eq:rate-bound} implies $B'(t) \le G'(t)$.
+Applying the mean value theorem to $G - B$ on $[0, s]$ (using $D_H(0) = B(0) = 0$, $e^{-ks} \ge 0$, and $4 C s \le 4 C R \le 1/2$, without requiring integrability of $J_H$, $F$, or $Y$) yields
+\begin{align*}
+  B(s) = B(s) - B(0)
+       &\le G(s) - G(0)
+        = C D_H(s) + 4 C s B(s) + C(C + 2) W (1 - e^{-ks}) \\
+       &\le C D_H(s) + \frac{1}{2} B(s) + C(C + 2) W.
+\end{align*}
+Rearranging yields the past-energy estimate
+\begin{equation}\label{eq:past-energy}
+  B(s) \le 2 C D_H(s) + 2 C(C + 2) W.
+\end{equation}
+
+We first show $H(a) = 0$ for every $a \in (0, R)$.
+Suppose for contradiction that $H(a) > 0$ for some $a \in (0, R)$.
+Define $\mathrm{debt}(C) := 2 C + 4 C(C + 2)(1 + C)$, and choose $A > \max\bigl(1,\; (12\,\mathrm{debt}(C) + 4 + 8C)/3,\; \log(-\log H(a))/(R - a)\bigr)$.
+By Lemma~\ref{lem:contact}, there exist $s \in (0, R)$ and $\ell \ge 1$ with $h = e^\ell \ge 16$, $H(s) = e^{-h}$, $v = h\ell \ge 1$, $d = h\ell^2 \ge v$, upper barrier $H(t) \le \Gamma_{A, s, \ell}(t)$ on $[0, R]$, and contact jets $D_H(s) = A H(s) v$ and $J_H(s) \le A^2 H(s)(v^2 - d - v)$.
+
+Applying Lemma~\ref{lem:tail} on $(0, s)$ with $k = A v/2$ and $W = 2(1 + C) H(s) d$ (noting $W k = (1 + C) A H(s) v d \ge (1 + C) H(s) v d$ since $A \ge 1$), the past-energy bound~\eqref{eq:past-energy} yields
+\[
+  B(s) \le 2 C A H(s) v + 4 C(C + 2)(1 + C) H(s) d \le \mathrm{debt}(C)\, A H(s) d,
+\]
+since $v \le d$ and $A \ge 1$.
+Next, the Cauchy inequality $D_H(s)^2 \le 4 H(s) K(s)$ gives $4 K(s) \ge A^2 H(s) v^2$.
+Multiplying the gain inequality~(F4) at $s$ (with $\vartheta = v = h\ell \ge 1$) by $4$ and inserting $4 K(s) \ge A^2 H(s) v^2$ and $J_H(s) \le A^2 H(s)(v^2 - d - v)$ yields
+\[
+  (4v - 1) A^2 H(s) v^2 - 12 v B(s) - 4 H(s) - 4 Y(s) - 4 C v^2 H(s)
+  \le 4 A^2 H(s) v(v^2 - d - v).
+\]
+Canceling $4 A^2 H(s) v^3$ and rearranging gives
+\[
+  4 A^2 H(s) v d + 3 A^2 H(s) v^2 \le 12 v B(s) + 4 H(s) + 4 Y(s) + 4 C v^2 H(s).
+\]
+Dropping the nonnegative term $3 A^2 H(s) v^2$ on the left, substituting $B(s) \le \mathrm{debt}(C) A H(s) d$, and using $1 \le v \le d$ (which gives $H(s) \le H(s) vd$, $v^2 \le vd$, and $Y(s) \le C \Phi(H(s)) = C H(s) v d$) yields
+\[
+  4 A^2 H(s) v d \le \bigl(12\,\mathrm{debt}(C) A + 4 + 8 C\bigr) H(s) v d.
+\]
+Dividing by $H(s) v d > 0$ yields $3 A^2 < 4 A^2 \le 12\,\mathrm{debt}(C) A + 4 + 8 C \le (12\,\mathrm{debt}(C) + 4 + 8C) A$, contradicting $3 A > 12\,\mathrm{debt}(C) + 4 + 8 C$.
+Thus $H(r) = 0$ for all $r \in (0, R)$.
+
+Finally, for any $r \in (0, R)$, $H \equiv 0$ on $(0, R)$ implies $D_H(r) = 0$ and $Y(t) \le C \Phi(0) = 0$ for all $t \in (0, r)$.
+Applying~\eqref{eq:past-energy} with $W = 0$ and $k = 0$ yields $B(r) \le 0$, whence $B(r) = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:rayleigh} and~\ref{thm:positive-beta}]
+For Theorem~\ref{thm:rayleigh}, choose $m \ge \max(1, C, D, 2/\delta)$ satisfying~\eqref{eq:reg-strip} on $0 < r \le \min(R, 1)$, and set $\widetilde{C} = 3m(1 + m + 2m^3) \ge m \ge \max(1, D)$.
+Because $u$ vanishes on $\{r \le 0\}$, we have $H(0) = H'(0) = 0$ and $H$ is continuous, so there exists $b > 0$ such that $H(r) \le e^{-16}$ for all $r \in [0, b/2]$.
+Set $a_1 := \min(R, 1, b/2, 1/(8\widetilde{C})) > 0$.
+On $(0, a_1)$, Lemma~\ref{lem:frame} supplies all conditions of~(F1)--(F4) with constants $(\widetilde{C}, a_1)$, where the angular bound $Y(r) \le \widetilde{C}\Phi(H(r))$ holds when $H(r) > 0$ by~\eqref{eq:rayleigh-hyp} and $D \le \widetilde{C}$, and when $H(r) = 0$ because $u(r, \cdot, \cdot) \equiv 0$ forces $\partial_y u(r, \cdot, \cdot) \equiv 0$, hence $Y(r) = 0$.
+By Proposition~\ref{prop:frame-vanish}, $H(r) = B(r) = 0$ for all $r \in (0, a_1)$, and Lemma~\ref{lem:frame}(1) gives $Z(r) \le B(r) = 0$ as well.
+Setting $\varepsilon := a_1/2 > 0$, we conclude $u_i(r, x, y) = 0$ and $z_j(r, x, y) = 0$ for all $r \le \varepsilon$ and all $x, y \in \R$.
+
+Theorem~\ref{thm:positive-beta} follows immediately from Theorem~\ref{thm:rayleigh} upon replacing $D$ by $32 e D$, since Lemma~\ref{lem:angular-interp} derives~\eqref{eq:rayleigh-hyp} with constant $32 e D$ from~\eqref{eq:ultra-hyp}.
+\end{proof}
+
+\section{Mesh, Riccati Wave Packets, and Two-Channel Hermitian Matching}\label{sec:packets}
+
+We now fix an arbitrary exponent $\beta > 3/2$ and construct the invisible solution $(u, V)$ of Theorem~\ref{thm:counterexample} for $P = \partial_r^2 + \partial_x^2 - (1 + r^2)\partial_y^2$.
+
+\subsection{Summable mesh and integer-lattice frequency tuning}\label{subsec:mesh-freq}
+
+Set
+\[
+  p := \min\Bigl(2,\; \frac{1 + 2\beta}{4}\Bigr).
+\]
+Because $\beta > 3/2$, we have $1 < p \le 2$ and $4p \le 1 + 2\beta$; in particular, the $p$-series $\sum_{m=1}^\infty m^{-p}$ converges.
+Choose $K \in \N$ so that $\sum_{i=0}^\infty (i + K)^{-p} < 1$, put $J := K + 400 \ge 400$, and define for $j \in \N$:
+\[
+  d_j := \frac{1}{(j + J)^p},
+  \qquad
+  s_j := \sum_{i = 0}^\infty \frac{1}{(i + j + J)^p},
+  \qquad
+  \Lambda_j := 10^{12} \cdot 2^j,
+  \qquad
+  B_j := \frac{\Lambda_j}{d_j},
+  \qquad
+  e_j := \frac{d_j}{10^6}.
+\]
+
+\begin{lemma}[Mesh properties]\label{lem:mesh}
+With $c := 2 J^\beta > 0$, the sequences $(s_j, d_j)$ satisfy for every $j \in \N$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $0 < d_j$, $s_j \le 1$, $100 d_j \le s_j$, $s_{j + 1} = s_j - d_j$, and $\lim_{j \to \infty} s_j = 0$;
+  \item $d_{j + 1} \le d_j \le 2 d_{j + 1}$ and $B_{j + 1} \le 4 B_j$;
+  \item $1 \le c^2 (j + 1)^{2\beta} s_j d_j^3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any integer $M \ge 1$ and $p \in (1, 2]$, each of the first $M$ terms of $\sum_{i=0}^\infty (i + M)^{-p}$ satisfies $(i + M)^p \le (2M)^p \le 4 M^p$, so
+\begin{equation}\label{eq:tail-lower}
+  \sum_{i = 0}^\infty \frac{1}{(i + M)^p} \ge \frac{M}{4 M^p} = \frac{M d}{4} \qquad (d = M^{-p}).
+\end{equation}
+Taking $M = j + J \ge 400$ immediately gives $s_j \ge 100 d_j$, while $s_j \le 1$, $s_{j+1} = s_j - d_j$, and $s_j \to 0$ follow from the choice of $K$ and convergence of the $p$-series.
+For~(2), since $M \ge 400$ implies $M + 1 \le \frac{4}{3} M$, we have $(M + 1)^p \le (4/3)^2 M^p < 2 M^p$, so $d_j \le 2 d_{j+1}$ and $B_{j+1} = 2 \Lambda_j / d_{j+1} \le 4 \Lambda_j / d_j = 4 B_j$.
+For~(3), writing $M = j + J \le J(j + 1)$ and using $4p \le 1 + 2\beta$ gives
+\[
+  M^{4p} \le M^{1 + 2\beta} = M \cdot M^{2\beta} \le M J^{2\beta} (j + 1)^{2\beta},
+\]
+and multiplying by~\eqref{eq:tail-lower} gives $c^2 (j + 1)^{2\beta} s_j d_j^3 \ge 4 J^{2\beta} (j + 1)^{2\beta} \cdot \frac{M}{4 M^p} \cdot M^{-3p} = M^{1 - 4p} J^{2\beta}(j + 1)^{2\beta} \ge 1$.
+\end{proof}
+
+For each $j \in \N$, define the intervals
+\begin{align*}
+  \mathrm{band}_j  &:= [s_{j+1},\, s_j], &
+  \mathrm{stage}_j &:= [s_{j+1} - e_{j+1},\, s_j + e_j], \\
+  \mathrm{room}_j  &:= [s_j - d_j - d_j/200000,\, s_j + d_j/200000], &
+  \mathrm{seam}_j  &:= [s_{j+1} - e_{j+1},\, s_{j+1} + e_{j+1}],
+\end{align*}
+and the two transition intervals
+\[
+  \mathrm{before}_j := [s_{j+1} - e_{j+1},\, s_{j+1} - e_{j+1}/2],
+  \qquad
+  \mathrm{after}_j  := [s_{j+1} + e_{j+1}/2,\, s_{j+1} + e_{j+1}].
+\]
+Since $e_{j+1} \le e_j = d_j/10^6$ and $s_{j+1} = s_j - d_j$, we have $\mathrm{band}_j \subset \mathrm{stage}_j \subset \operatorname{int}(\mathrm{room}_j) \subset (0, \infty)$, $\mathrm{seam}_j \subset \mathrm{stage}_j \cap \mathrm{stage}_{j+1}$, and $\mathrm{stage}_j \cap \mathrm{stage}_k = \emptyset$ whenever $|j - k| \ge 2$.
+Moreover, since $s_j \downarrow 0$, every $r \in (0, s_1)$ belongs to $\mathrm{band}_{j+1}$ for some $j \in \N$.
+
+For real frequencies $(m, n)$, the separated radial operator on $f(r) e^{\mathrm{i}(mx + ny)}$ is $f'' - Q_{m, n}(r) f$, where
+\[
+  Q_{m, n}(r) := m^2 - (1 + r^2) n^2.
+\]
+
+\begin{lemma}[Lattice frequency tuning]\label{lem:freq-tune}
+For every $j \in \N$, there exist lattice frequencies $m_j, n_j \in 2\pi\Z$ such that, writing $Q_j(r) := Q_{m_j, n_j}(r)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $B_j \le n_j \le m_j \le 3 n_j$ and $n_j \le 2 c \Lambda_j (j + 1)^\beta$;
+  \item $B_j^2 \le n_j^2 s_j d_j \le 4 B_j^2$ and $B_j^2/5500 \le Q_j(s_j) \le B_j^2/5000$;
+  \item on $I_j := [s_j - d_j - d_j/10^5,\, s_j + d_j/10^5]$,
+  \[
+    \frac{B_j^2}{20000} \le Q_j(r) \le 12 B_j^2;
+  \]
+  furthermore, $Q_j(r) \ge B_j^2/2$ for $r \in [s_j - d_j - d_j/10^5,\, s_j - 9 d_j/10]$, and $Q_j(r) \le B_j^2/1000$ for $r \in [s_j - d_j/10^4,\, s_j + d_j/10^5]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe that for every $x > 0$, setting $y = 2\pi \lceil x/(2\pi) \rceil \in 2\pi\Z$ satisfies $x \le y \le x + 2\pi < x + 8$.
+Fix $j \in \N$ and drop the subscript $j$ temporarily, writing $\alpha := \sqrt{sd} \in [d, 1]$.
+Since $B d = \Lambda \ge 10^{12}$ and $d \le s \le 1$, we have $B \ge 10^{12} \ge 8$.
+Choose $n \in 2\pi\Z$ with $B/\alpha \le n \le B/\alpha + 8$.
+Then $B \le B/\alpha \le n$ and $n\alpha \le B + 8\alpha \le 2B$, so $B^2 \le n^2 s d \le 4 B^2$.
+Since $n d \le n\alpha \le 2B$ and $10^{12} \le Bd$, we get $10^{12} n \le 2 B^2$.
+Moreover, multiplying $n^2 s d \le 4 B^2$ by $d^2$ and using Lemma~\ref{lem:mesh}(3) gives
+\[
+  n^2 \le n^2 c^2 (j + 1)^{2\beta} s d^3 \le 4 c^2 (B d)^2 (j + 1)^{2\beta} = \bigl(2 c \Lambda (j + 1)^\beta\bigr)^2,
+\]
+proving $n \le 2 c \Lambda (j + 1)^\beta$.
+
+Next set $\eta := \sqrt{(1 + s^2) n^2 + B^2/5500}$, so $n \le \eta \le 2n$ (using $s \le 1$ and $B \le n$), and choose $m \in 2\pi\Z$ with $\eta \le m \le \eta + 8$.
+Then $n \le m \le 2n + 8 \le 3n$, $Q(s) = m^2 - (1 + s^2)n^2 \ge \eta^2 - (1 + s^2)n^2 = B^2/5500$, and
+\[
+  Q(s) - \frac{B^2}{5500} = m^2 - \eta^2 \le (\eta + 8)^2 - \eta^2 = 16\eta + 64 \le 40 n \le \frac{80 B^2}{10^{12}},
+\]
+which gives $Q(s) \le B^2/5000$.
+For~(3), write $Q(r) = Q(s) + (s^2 - r^2) n^2$ and use $100 d \le s$:
+on $I_j$, $-3sd/10^5 \le s^2 - r^2 \le \frac{5}{2} sd$ (yielding $Q(r) \ge B^2/5500 - 12 B^2/10^5 > B^2/20000$ and $Q(r) \le B^2/5000 + 10 B^2 < 12 B^2$);
+on $[s - d - d/10^5, s - 9d/10]$, $s^2 - r^2 \ge sd/2$ (yielding $Q(r) \ge B^2/5500 + B^2/2 > B^2/2$);
+and on $[s - d/10^4, s + d/10^5]$, $s^2 - r^2 \le sd/5000$ (yielding $Q(r) \le B^2/5000 + 4 B^2/5000 = B^2/1000$).
+\end{proof}
+
+\subsection{Exact Riccati logarithmic derivatives and uniform slope gap}\label{subsec:riccati}
+
+We solve the Riccati equation $a_j' = Q_j - a_j^2$ on each stage so that $a_j$ starts large near the left end $s_{j+1}$ and relaxes to a small value near the right end $s_j$.
+
+\begin{proposition}[Riccati stage solution and relaxation]\label{prop:riccati}
+For every $j \in \N$, there exists a globally smooth function $a_j \in C^\infty(\R; \R)$ such that for every $r \in \mathrm{room}_j$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $a_j'(r) = Q_j(r) - a_j(r)^2$;
+  \item $B_j/200 \le a_j(r) \le 4 B_j$;
+  \item $a_j(r) \ge B_j/2$ whenever $r \le s_j - 9 d_j/10$, and $a_j(r) \le B_j/16$ whenever $r \ge s_j - d_j/10^5$.
+\end{enumerate}
+Consequently, on every seam $r \in \mathrm{seam}_j$, the adjacent slopes satisfy the uniform gap
+\begin{equation}\label{eq:slope-gap}
+  a_j(r) - a_{j + 1}(r) \ge \frac{B_j}{4}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $j$ and drop subscripts, setting $[r_-, r_+] := I_j = [s - d - d/10^5,\, s + d/10^5]$.
+Consider the globally Lipschitz truncation $h(x) := \min(\max(x, 0), 4B)$ and the truncated ODE
+\[
+  f'(t) = q(t) - h(f(t))^2, \qquad f(r_-) = B,
+\]
+where $q = Q_j$.
+Because $x \mapsto q(t) - h(x)^2$ is uniformly bounded by $30 B^2$ and globally $8B$-Lipschitz on $[r_-, r_+] \times \R$, the Picard--Lindel{\"o}f theorem gives a $C^1$ solution $f$ on the entire interval $[r_-, r_+]$.
+We check invariant barriers on $[r_-, r_+]$:
+\begin{itemize}[leftmargin=1.5em]
+  \item At $f(t) = B/200$, $q(t) - h(B/200)^2 \ge B^2/20000 - B^2/40000 > 0$; since $f(r_-) = B > B/200$, $f(t) \ge B/200$ for all $t \in [r_-, r_+]$.
+  \item At $f(t) = 4B$, $q(t) - h(4B)^2 \le 12 B^2 - 16 B^2 < 0$; since $f(r_-) = B < 4B$, $f(t) \le 4B$ for all $t \in [r_-, r_+]$.
+\end{itemize}
+Hence $h(f(t)) = f(t)$ everywhere on $[r_-, r_+]$, so $f$ solves the untruncated smooth Riccati equation $f' = q - f^2$ and is therefore $C^\infty$ on $[r_-, r_+]$.
+
+On the left subinterval $[r_-, s - 9d/10]$, Lemma~\ref{lem:freq-tune}(3) gives $q \ge B^2/2$; at $f = B/2$, $q - (B/2)^2 \ge B^2/4 > 0$, so $f(r_-) = B > B/2$ preserves $f(t) \ge B/2$ throughout $[r_-, s - 9d/10]$.
+For the right relaxation, let $x_0 = s - d/10^4$ and $y_0 = s - d/10^5$, so $y_0 - x_0 = 9d/10^5$.
+By the mean value theorem, there exists $z \in (x_0, y_0)$ with
+\[
+  q(z) - f(z)^2 = \frac{f(y_0) - f(x_0)}{y_0 - x_0} \ge \frac{B/200 - 4B}{9d/10^5} > -\frac{5 \cdot 10^4 B}{d}.
+\]
+On $[x_0, r_+]$, Lemma~\ref{lem:freq-tune}(3) gives $q(z) \le B^2/1000$.
+If $f(z) > B/16$, then $q(z) - f(z)^2 < B^2/1000 - B^2/256 < -B^2/400$, contradicting $B d \ge 10^{12}$ (since $B^2/400 \ge 2.5 \cdot 10^9 B/d > 5 \cdot 10^4 B/d$).
+Hence $f(z) \le B/16$.
+On $[z, r_+]$, at $f = B/16$ we have $q - (B/16)^2 \le B^2/1000 - B^2/256 < 0$, so the upper barrier preserves $f(t) \le B/16$ for all $t \in [z, r_+]$, and in particular for all $t \ge y_0 = s - d/10^5$.
+
+Multiplying $f$ by a smooth bump function supported in $(r_-, r_+)$ and identically equal to $1$ on a neighborhood of $\mathrm{room}_j = [s - d - d/200000,\, s + d/200000]$ produces a globally smooth $a_j \in C^\infty(\R; \R)$ agreeing with $f$ on a neighborhood of $\mathrm{room}_j$, proving~(1)--(3).
+Finally, for $r \in \mathrm{seam}_j = [s_{j+1} - e_{j+1},\, s_{j+1} + e_{j+1}]$, we have $r \le s_j - d_j + d_j/10^6 \le s_j - 9 d_j/10$ (so $a_j(r) \ge B_j/2$) and $r \ge s_{j+1} - d_{j+1}/10^6 \ge s_{j+1} - d_{j+1}/10^5$ (so $a_{j+1}(r) \le B_{j+1}/16 \le B_j/4$ by Lemma~\ref{lem:mesh}(2)), giving $a_j(r) - a_{j+1}(r) \ge B_j/4$.
+\end{proof}
+
+\subsection{Matched amplitudes, cutoffs, and the two-channel Hermitian potential}\label{subsec:matching}
+
+Define the recursive heights $h_j$ and smooth logarithmic phases $\phi_j \in C^\infty(\R; \R)$ by
+\begin{align*}
+  h_0 &:= \Lambda_0 = 10^{12}, &
+  h_{j + 1} &:= h_j - \int_{s_j}^{s_{j + 1}} a_j(t) \dd t
+             = h_j + \int_{s_{j + 1}}^{s_j} a_j(t) \dd t, \\
+  \phi_j(r) &:= \int_{s_j}^r a_j(t) \dd t - h_j, &&
+\end{align*}
+and set the positive radial amplitudes $F_j(r) := e^{\phi_j(r)}$.
+By construction, $\phi_j'(r) = a_j(r)$ for all $r \in \R$, $\phi_j(s_j) = -h_j$, and neighboring amplitudes match identically at the shared seam center:
+\begin{equation}\label{eq:phase-meet}
+  \phi_j(s_{j + 1}) = \phi_{j + 1}(s_{j + 1}),
+  \qquad
+  F_j(s_{j + 1}) = F_{j + 1}(s_{j + 1}).
+\end{equation}
+
+\begin{lemma}[Phase decay and seam-ratio decay]\label{lem:phase-decay}
+For every $j \in \N$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $h_j \ge \Lambda_j / 200$, and $\phi_j(r) \le -2^j$ for all $r \in \mathrm{stage}_j$;
+  \item $\phi_j(r) - \phi_{j + 1}(r) \le -2^j$ for all $r \in \mathrm{before}_j$;
+  \item $\phi_{j + 1}(r) - \phi_j(r) \le -2^j$ for all $r \in \mathrm{after}_j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Proposition~\ref{prop:riccati}(2), $a_j \in [B_j/200, 4 B_j]$ on $\mathrm{stage}_j$.
+Inductively, $h_0 = \Lambda_0 \ge \Lambda_0/200$, and
+\[
+  h_{j + 1} \ge h_j + \frac{B_j}{200}(s_j - s_{j + 1}) = h_j + \frac{\Lambda_j}{200} \ge \frac{2 \Lambda_j}{200} = \frac{\Lambda_{j + 1}}{200}.
+\]
+For $r \in \mathrm{stage}_j$, if $r \le s_j$ then $\phi_j(r) \le \phi_j(s_j) = -h_j$; if $r \in [s_j, s_j + e_j]$ then $\phi_j(r) \le -h_j + 4 B_j e_j = -h_j + 4 \Lambda_j/10^6 \le -h_j + \Lambda_j/1000$.
+In both cases, $\phi_j(r) \le -\Lambda_j/200 + \Lambda_j/1000 = -4 \cdot 10^9 \cdot 2^j \le -2^j$.
+
+(2)--(3) For any $x < y$ in $\mathrm{seam}_j$ with $y - x \ge e_{j+1}/2$, the mean value theorem and~\eqref{eq:slope-gap} give
+\[
+  (\phi_j(y) - \phi_{j+1}(y)) - (\phi_j(x) - \phi_{j+1}(x))
+  \ge \frac{B_j}{4} \cdot \frac{e_{j+1}}{2}
+  \ge \frac{B_j}{4} \cdot \frac{d_j}{4 \cdot 10^6}
+  = \frac{\Lambda_j}{1.6 \cdot 10^7}
+  \ge 2^j,
+\]
+using $d_{j+1} \ge d_j/2$ and $\Lambda_j = 10^{12} \cdot 2^j$.
+Since $\phi_j(s_{j+1}) - \phi_{j+1}(s_{j+1}) = 0$ by~\eqref{eq:phase-meet}, taking $(x, y) = (r, s_{j+1})$ for $r \in \mathrm{before}_j$ yields~(2), and taking $(x, y) = (s_{j+1}, r)$ for $r \in \mathrm{after}_j$ yields~(3).
+\end{proof}
+
+Fix a standard smooth nondecreasing step function $\tau \in C^\infty(\R; [0, 1])$ with $\tau(t) = 0$ for $t \le 0$ and $\tau(t) = 1$ for $t \ge 1$.
+For each $j \in \N$, define the left ramp $\chi_j^\uparrow$, right ramp $\chi_j^\downarrow$, and window cutoff $\chi_j := \chi_j^\uparrow \chi_j^\downarrow$ by
+\[
+  \chi_j^\uparrow(r) := \tau\left(\frac{2}{e_{j+1}}\bigl(r - (s_{j+1} - e_{j+1})\bigr)\right),
+  \qquad
+  \chi_j^\downarrow(r) := \tau\left(\frac{2}{e_j}\bigl((s_j + e_j) - r\bigr)\right).
+\]
+Thus $\chi_j^\uparrow$ transitions from $0$ to $1$ on $\mathrm{before}_j$, $\chi_j^\downarrow$ transitions from $1$ to $0$ on $\mathrm{after}_{j-1}$ (for $j \ge 1$, and on $[s_0 + e_0/2, s_0 + e_0]$ for $j = 0$), $\chi_j \equiv 1$ on $\mathrm{band}_j = [s_{j+1}, s_j]$, and $\chi_j$ vanishes identically on a neighborhood of $\R \setminus \mathrm{stage}_j$.
+Set the cut radial amplitudes $U_j(r) := \chi_j(r) F_j(r)$ and the cutoff defects
+\[
+  \mathcal{D}_j^{\mathrm{lo}}(r) := (\chi_j^\uparrow)''(r) + 2 (\chi_j^\uparrow)'(r) a_j(r),
+  \qquad
+  \mathcal{D}_j^{\mathrm{hi}}(r) := (\chi_j^\downarrow)''(r) + 2 (\chi_j^\downarrow)'(r) a_j(r).
+\]
+Notice that $\mathcal{D}_j^{\mathrm{lo}}$ vanishes outside $\mathrm{before}_j$, $\mathcal{D}_{j+1}^{\mathrm{hi}}$ vanishes outside $\mathrm{after}_j$, and $\mathcal{D}_0^{\mathrm{hi}}(r) = 0$ for all $r \le s_1$.
+Because $F_j' = a_j F_j$ and $a_j' = Q_j - a_j^2$ on $\mathrm{stage}_j$ (so $F_j'' = Q_j F_j$ on $\mathrm{stage}_j$), while the transition intervals of $\chi_j^\uparrow$ and $\chi_j^\downarrow$ are disjoint, direct differentiation gives the exact radial residual identity on all of $\R$:
+\begin{equation}\label{eq:radial-residual}
+  U_j''(r) - Q_j(r) U_j(r) = \bigl(\mathcal{D}_j^{\mathrm{lo}}(r) + \mathcal{D}_j^{\mathrm{hi}}(r)\bigr) F_j(r).
+\end{equation}
+
+Now define the exponential seam ratios and real radial potential coefficients
+\[
+  T_j^{\mathrm{L}}(r) := \frac{F_j(r)}{F_{j+1}(r)} = e^{\phi_j(r) - \phi_{j+1}(r)},
+  \qquad
+  T_j^{\mathrm{R}}(r) := \frac{F_{j+1}(r)}{F_j(r)} = e^{\phi_{j+1}(r) - \phi_j(r)},
+\]
+\begin{align*}
+  A_j^{\mathrm{L}}(r) &:= \mathcal{D}_j^{\mathrm{lo}}(r) T_j^{\mathrm{L}}(r), &
+  A_j^{\mathrm{R}}(r) &:= \mathcal{D}_{j+1}^{\mathrm{hi}}(r) T_j^{\mathrm{R}}(r), &
+  A_j^{\mathrm{mix}}(r) &:= A_j^{\mathrm{L}}(r) + A_j^{\mathrm{R}}(r), \\
+  W_j^{\mathrm{L}}(r) &:= -A_j^{\mathrm{L}}(r) \chi_j^\uparrow(r) T_j^{\mathrm{L}}(r), &
+  W_j^{\mathrm{R}}(r) &:= -A_j^{\mathrm{R}}(r) \chi_{j+1}^\downarrow(r) T_j^{\mathrm{R}}(r).
+\end{align*}
+Since $\mathrm{before}_j$ and $\mathrm{after}_j$ are disjoint subsets of $\mathrm{seam}_j$, on $\mathrm{before}_j$ we have $\chi_j = \chi_j^\uparrow$, $\chi_{j+1} = 1$, and $A_j^{\mathrm{R}} = W_j^{\mathrm{R}} = \mathcal{D}_{j+1}^{\mathrm{hi}} = 0$, while on $\mathrm{after}_j$ we have $\chi_j = 1$, $\chi_{j+1} = \chi_{j+1}^\downarrow$, and $A_j^{\mathrm{L}} = W_j^{\mathrm{L}} = \mathcal{D}_j^{\mathrm{lo}} = 0$.
+Direct substitution immediately yields the exact two-packet matching identities for all $j \in \N$ and $r \in \R$:
+\begin{equation}\label{eq:seam-matching}
+\begin{aligned}
+  W_j^{\mathrm{R}}(r) U_j(r) + A_j^{\mathrm{mix}}(r) U_{j+1}(r) &= \mathcal{D}_j^{\mathrm{lo}}(r) F_j(r), \\
+  W_j^{\mathrm{L}}(r) U_{j+1}(r) + A_j^{\mathrm{mix}}(r) U_j(r) &= \mathcal{D}_{j+1}^{\mathrm{hi}}(r) F_{j+1}(r).
+\end{aligned}
+\end{equation}
+
+Assign parity color $\mathrm{col}(j) := j \bmod 2 \in \{0, 1\}$, and write $Z_j(x, y) := e^{\mathrm{i}(m_j x + n_j y)}$.
+For each channel $i \in \{0, 1\}$, define the wave-packet series and $2 \times 2$ potential entries
+\begin{align*}
+  u_i(r, x, y) &:= \sum_{\substack{j \ge 0 \\ \mathrm{col}(j) = i}} U_j(r) Z_j(x, y), \\
+  V_{ii}(r, x, y) &:= \sum_{j = 0}^\infty \bigl(\mathbf{1}_{\mathrm{col}(j) = i}\, W_j^{\mathrm{R}}(r) + \mathbf{1}_{\mathrm{col}(j) \neq i}\, W_j^{\mathrm{L}}(r)\bigr), \\
+  V_{i, 1 - i}(r, x, y) &:= \sum_{j = 0}^\infty A_j^{\mathrm{mix}}(r) \exp\bigl(\mathrm{i}\, \delta_{i, j}(x, y)\bigr),
+\end{align*}
+where the relative phase is
+\[
+  \delta_{i, j}(x, y) :=
+  \begin{cases}
+    (m_j - m_{j+1}) x + (n_j - n_{j+1}) y & \text{if } \mathrm{col}(j) = i, \\
+    (m_{j+1} - m_j) x + (n_{j+1} - n_j) y & \text{if } \mathrm{col}(j) \neq i.
+  \end{cases}
+\]
+Because $W_j^{\mathrm{L}}, W_j^{\mathrm{R}}, A_j^{\mathrm{mix}}$ are real-valued and $\delta_{1 - i, j} = -\delta_{i, j}$, the matrix $V = (V_{ik})$ is pointwise Hermitian: $V_{ik}(p) = \overline{V_{ki}(p)}$.
+Moreover, because stages of the same parity are pairwise disjoint ($\mathrm{stage}_j \cap \mathrm{stage}_k = \emptyset$ for $|j - k| \ge 2$), whenever $r \in \mathrm{stage}_j$ the channel $u_{\mathrm{col}(j)}$ reduces to the single active packet $U_j(r) Z_j(x, y)$.
+Therefore, on $\mathrm{seam}_j \subset \mathrm{stage}_j \cap \mathrm{stage}_{j+1}$, the two-channel identities~\eqref{eq:seam-matching} multiplied by the matching Fourier phases yield for every $i \in \{0, 1\}$, $j \in \N$, and $p = (r, x, y) \in \R^3$:
+\begin{equation}\label{eq:channel-interact}
+\begin{aligned}
+  &\bigl(\mathbf{1}_{\mathrm{col}(j)=i} W_j^{\mathrm{R}}(r) + \mathbf{1}_{\mathrm{col}(j)\neq i} W_j^{\mathrm{L}}(r)\bigr) u_i(p)
+   + A_j^{\mathrm{mix}}(r) e^{\mathrm{i} \delta_{i, j}(x, y)} u_{1 - i}(p) \\
+  &\qquad = \mathbf{1}_{\mathrm{col}(j) = i}\, \mathcal{D}_j^{\mathrm{lo}}(r) F_j(r) Z_j(x, y)
+   + \mathbf{1}_{\mathrm{col}(j + 1) = i}\, \mathcal{D}_{j + 1}^{\mathrm{hi}}(r) F_{j + 1}(r) Z_{j + 1}(x, y).
+\end{aligned}
+\end{equation}
+
+\section{Smooth Extension, Angular Regularity, and Proof of Theorem~\ref{thm:counterexample}}\label{sec:assembly}
+
+It remains to establish that the infinite series defining $u_i$ and $V_{ik}$ are $C^\infty$ across $\{r = 0\}$, obey the uniform $(\beta, D)$-regularity bounds~(R4), and satisfy $P u = V u$ with $u \neq 0$ on $0 < r < s_1$.
+
+\subsection{Geometric derivative bounds and \texorpdfstring{$C^\infty$}{C-infinity} convergence}\label{subsec:smooth}
+
+Call a sequence of smooth functions $(f_j)_{j \in \N}$ in $C^\infty(\R; \R)$ \emph{modest} on windows $(S_j)_{j \in \N}$ if for every derivative order $k \in \N$ there exists $C_k \ge 1$ such that $|f_j^{(k)}(r)| \le C_k^{j + 1}$ for all $j \in \N$ and $r \in S_j$.
+Call $(f_j)$ \emph{rapid} on $(S_j)$ if for every $k \in \N$ there exists $C_k \ge 1$ such that $|f_j^{(k)}(r)| \le C_k^{j + 1} e^{-2^j}$ for all $j \in \N$ and $r \in S_j$ (and simply \emph{rapid} when $S_j = \R$ for all $j$).
+
+\begin{lemma}[Calculus of modest and rapid families]\label{lem:growth-calculus}
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item Modest families on $(S_j)$ are closed under addition, subtraction, multiplication, and differentiation; rapid families on $(S_j)$ are closed under addition, subtraction, and multiplication by a modest family on $(S_j)$. Index shifts preserve modestness and rapidity when the windows are shifted accordingly: if $(f_j)$ is modest (resp.\ rapid) on $(S_j)$, then $(f_{j+1})$ is modest (resp.\ rapid) on $(S_{j+1})$. Moreover, if $(f_j)$ is rapid on $(S_j)$ and each $f_j$ vanishes on a neighborhood of $\R \setminus S_j$, then $(f_j)$ is rapid on all of $\R$.
+  \item If $(g_j)$ is modest on $(S_j)$, $\phi_j' = g_j$ on $\R$, and $\phi_j(r) \le -2^j$ on $S_j$, then $(e^{\phi_j})$ is rapid on $(S_j)$.
+  \item For every $j \in \N$, $m_j, n_j, 2/e_j$ grow at most geometrically in $j$ (bounded by $A^{j+1}$ for some $A \ge 1$); the slopes $(a_j)$ are modest on $(\mathrm{stage}_j)$, the cutoffs $(\chi_j^\uparrow), (\chi_j^\downarrow)$ are modest on $\R$, and the families $(U_j)$, $(A_j^{\mathrm{mix}})$, $(W_j^{\mathrm{L}})$, and $(W_j^{\mathrm{R}})$ are all rapid on $\R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Follows directly from the Leibniz rule (for each fixed $k$, the finite binomial sum preserves geometric constants $C_k^{j+1}$), the index-shift bounds $C_k^{j+2} \le (C_k^2)^{j+1}$ and $e^{-2^{j+1}} \le e^{-2^j}$, and the fact that all derivatives vanish outside $S_j$ when $f_j \equiv 0$ near $\R \setminus S_j$.
+
+(2) Set $f_j = e^{\phi_j}$, so $f_j' = f_j g_j$.
+For $k = 0$, $|f_j(r)| = e^{\phi_j(r)} \le e^{-2^j}$ on $S_j$.
+By strong induction on $k$, applying the Leibniz rule to $f_j^{(k+1)} = (f_j g_j)^{(k)}$ preserves the weight $e^{-2^j}$ with a geometric constant $C_{k+1}^{j+1}$.
+
+(3) Since $(j + 1)^\beta \le (2^\beta)^{j+1}$, Lemma~\ref{lem:freq-tune}(1) gives geometric bounds for $n_j$ and $m_j$; also $2/e_j = 2 \cdot 10^6 / d_j = 2 \cdot 10^6 B_j / \Lambda_j \le 2 \cdot 10^6 n_j$ is geometrically bounded.
+Since $\mathrm{stage}_j \subset [0, 2]$, the quadratic coefficients $Q_j(r) = m_j^2 - (1 + r^2) n_j^2$ form a modest family on $(\mathrm{stage}_j)$.
+By Proposition~\ref{prop:riccati}(2), $|a_j| \le 4 B_j \le 4 n_j$ on $\mathrm{stage}_j$, and since $a_j' = Q_j - a_j^2$ on a neighborhood of $\mathrm{stage}_j$, strong induction on $k$ via the Leibniz rule shows $(a_j)$ is modest on $(\mathrm{stage}_j)$.
+The chain rule on the fixed smooth step $\tau$ shows $(\chi_j^\uparrow)$ and $(\chi_j^\downarrow)$ are modest on $\R$, hence $(\mathcal{D}_j^{\mathrm{lo}})$ and $(\mathcal{D}_j^{\mathrm{hi}})$ are modest on $(\mathrm{stage}_j)$.
+Applying~(2) with Lemma~\ref{lem:phase-decay} shows that $(F_j)$ is rapid on $(\mathrm{stage}_j)$, $(T_j^{\mathrm{L}})$ is rapid on $(\mathrm{before}_j)$, and $(T_j^{\mathrm{R}})$ is rapid on $(\mathrm{after}_j)$ (here both adjacent slope families $(a_j)$ and $(a_{j+1})$ are modest on $\mathrm{seam}_j \subset \mathrm{stage}_j \cap \mathrm{stage}_{j+1}$).
+Multiplying by the modest cutoffs and defects and using~(1) (together with support localization outside $\mathrm{stage}_j$, $\mathrm{before}_j$, and $\mathrm{after}_j$) yields global rapidity on $\R$ for $(U_j)$, $(A_j^{\mathrm{L}})$, $(A_j^{\mathrm{R}})$, $(A_j^{\mathrm{mix}})$, $(W_j^{\mathrm{L}})$, and $(W_j^{\mathrm{R}})$.
+\end{proof}
+
+\begin{lemma}[Smooth convergence and uniform $\beta$-logarithmic angular bounds]\label{lem:series-regular}
+Let $(f_j)$ be a rapid family on $\R$ with $f_j(r) = 0$ for all $r \notin \mathrm{stage}_j$, and let $(\mu_j), (\nu_j)$ be sequences in $2\pi\Z$ satisfying $|\mu_j|, |\nu_j| \le C_0 2^j (j + 1)^\beta$ for some $C_0 \ge 1$.
+Then the series
+\[
+  S(r, x, y) := \sum_{j = 0}^\infty f_j(r) e^{\mathrm{i}(\mu_j x + \nu_j y)}
+\]
+is $(\beta, D)$-regular for some constant $D > 0$.
+Moreover, for every $p = (r, x, y)$ with $r > 0$, the series is finite in a neighborhood of $p$, so $P S(p) = \sum_{j = 0}^\infty P(f_j(r) e^{\mathrm{i}(\mu_j x + \nu_j y)})$.
+\end{lemma}
+
+\begin{proof}
+First, for any $A \ge 1$ and $b > 0$, $\sum_{j=0}^\infty A^{j+1} e^{-b 2^j} < \infty$ because $A^{j+1} \le e^{(j+1) A}$ and $(j+1)/2^j \to 0$.
+For each fixed total derivative order $k \in \N$, the $k$-th Fr{\'e}chet derivative of the $j$-th packet $f_j(r) e^{\mathrm{i}(\mu_j x + \nu_j y)}$ is bounded uniformly on $\R^3$ by a finite binomial combination of $|f_j^{(i)}(r)| (|\mu_j| + |\nu_j|)^{k - i} \le A_k^{j+1} e^{-2^j}$, which is summable in $j$.
+By the Weierstrass $M$-test for $C^\infty$ series, $S \in C^\infty(\R^3; \C)$.
+Since $\mu_j, \nu_j \in 2\pi\Z$, $S$ is $1$-periodic in both $x$ and $y$.
+Since $\mathrm{stage}_j \subset (0, \infty)$, every term vanishes for $r \le 0$, so $S(r, x, y) = 0$ for $r \le 0$.
+For $r > 0$, since $s_j \to 0$, there exists $J_0$ such that $\mathrm{stage}_j \cap (r/2, \infty) = \emptyset$ for all $j \ge J_0$, so $S$ reduces to a finite sum of $J_0$ smooth packets on $(r/2, \infty) \times \R^2$; this justifies termwise differentiation for $P S(p)$ and for $\partial_y^k S(r, x, y)$.
+
+To prove the uniform angular bound~(R4), observe first that for any $j \in \N$ and $k \ge 1$, letting $x := 2^j/k > 0$, the elementary inequality $\log x \le x - 1$ gives
+\[
+  j \log 2 - \log k = \log x \le x - 1.
+\]
+Using $\log 2 \ge 1/2$, $\log k \le \log(k + 2)$, and $\log(k + 2) \ge \log 2 \ge 1/2$, we obtain
+\begin{equation}\label{eq:scaled-index}
+  j + 1 \le 4 \log(k + 2)(1 + x).
+\end{equation}
+Next, since $t^{\beta + 1} e^{-t/2} \to 0$ as $t \to \infty$, the continuous function $t \mapsto t^{\beta + 1} e^{-t/2}$ is uniformly bounded on $[0, \infty)$, so there exists a constant $M_\beta > 0$ depending only on $\beta$ such that
+\[
+  x (1 + x)^\beta e^{-x/2} \le M_\beta \qquad \text{for all } x > 0.
+\]
+Combining $|\nu_j| \le C_0 (x k) (j + 1)^\beta$ with~\eqref{eq:scaled-index} gives
+\[
+  |\nu_j| e^{-x/2} \le C_0 4^\beta k (\log(k + 2))^\beta \cdot x(1 + x)^\beta e^{-x/2}
+  \le (C_0 4^\beta M_\beta)\, k (\log(k + 2))^\beta.
+\]
+Raising both sides to the $k$-th power and noting $k x/2 = 2^j/2$ yields
+\begin{equation}\label{eq:freq-gain}
+  |\nu_j|^k e^{-2^j/2} \le \bigl(\widetilde{B} k (\log(k + 2))^\beta\bigr)^k,
+  \qquad \widetilde{B} := C_0 4^\beta M_\beta.
+\end{equation}
+Finally, by rapidity of $(f_j)$ at order $0$, there exists $A_0 \ge 1$ with $|f_j(r)| \le A_0^{j+1} e^{-2^j}$ for all $j \in \N$ and $r \in \R$.
+Split $e^{-2^j} = e^{-2^j/2} e^{-2^j/2}$, set $v_j := A_0^{j+1} e^{-2^j/2}$ (which is summable), and put $K_0 := \max(1, \sum_{j=0}^\infty v_j)$ and $D := K_0 \widetilde{B}$.
+For any $(r, x, y) \in \R^3$ and $k \ge 1$, since $S(r, x, \cdot)$ is a finite sum of packets at each fixed $r$, we obtain via~\eqref{eq:freq-gain} and $K_0 \le K_0^k$:
+\begin{align*}
+  \bigl|\partial_y^k S(r, x, y)\bigr|
+  &\le \sum_{j = 0}^\infty |f_j(r)| |\nu_j|^k
+   \le \sum_{j = 0}^\infty v_j \bigl(\widetilde{B} k (\log(k + 2))^\beta\bigr)^k \\
+  &\le K_0 \bigl(\widetilde{B} k (\log(k + 2))^\beta\bigr)^k
+   \le \bigl(D k (\log(k + 2))^\beta\bigr)^k. \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Completion of Theorem~\ref{thm:counterexample} and Corollary~\ref{cor:sharpness}}\label{subsec:finish-counter}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counterexample}]
+Given $\beta > 3/2$, construct the mesh, frequencies, Riccati slopes, phases, cutoffs, two-component field $u = (u_0, u_1)$, and Hermitian potential $V = (V_{ik})$ as in Section~\ref{sec:packets}.
+The frequency pairs $(m_j, n_j)$, $(0, 0)$, and $\pm(m_j - m_{j+1}, n_j - n_{j+1})$ all lie in $(2\pi\Z)^2$ and satisfy the bound $|\mu_j|, |\nu_j| \le C_0 2^j (j + 1)^\beta$ for a common constant $C_0 \ge 1$ by Lemma~\ref{lem:freq-tune}(1) together with $(j + 2)^\beta \le 2^\beta (j + 1)^\beta$.
+Write each channel $u_i$ as a full series over $j \in \N$ with radial family $\mathbf{1}_{\mathrm{col}(j) = i}\, U_j$, and each diagonal entry $V_{ii}$ with the parity-blended radial family $\mathbf{1}_{\mathrm{col}(j) = i}\, W_j^{\mathrm{R}} + \mathbf{1}_{\mathrm{col}(j) \neq i}\, W_j^{\mathrm{L}}$; both families are rapid on $\R$ and vanish outside $\mathrm{stage}_j$ because $(U_j)$, $(W_j^{\mathrm{L}})$, and $(W_j^{\mathrm{R}})$ are rapid on $\R$ by Lemma~\ref{lem:growth-calculus}(3) and supported in $\mathrm{stage}_j$.
+Applying Lemma~\ref{lem:series-regular} to each of the six series $u_0, u_1, V_{00}, V_{01}, V_{10}, V_{11}$ yields constants $D_\alpha > 0$ such that each entry is $(\beta, D_\alpha)$-regular; setting $D := \max_\alpha D_\alpha > 0$ gives a common constant such that all $u_i$ and $V_{ik}$ are $(\beta, D)$-regular.
+Pointwise Hermiticity $V_{ik}(p) = \overline{V_{ki}(p)}$ holds by construction.
+
+Set $R := s_1 > 0$, and fix any $p = (r, x, y)$ with $0 < r < s_1$.
+Since $r \in (0, s_1)$, there exists $j \in \N$ with $r \in \mathrm{band}_{j+1}$.
+Because $r \in \mathrm{band}_{j+1}$, we have $\chi_{j+1}(r) = 1$ and hence $U_{j+1}(r) = F_{j+1}(r) > 0$.
+Since $\mathrm{band}_{j+1} \subset \mathrm{stage}_{j+1}$ and stages of the same parity are pairwise disjoint, channel $i = \mathrm{col}(j + 1)$ reduces at $p$ to the single packet $u_i(p) = U_{j+1}(r) Z_{j+1}(x, y)$ with $|Z_{j+1}(x, y)| = 1$, so $u_i(p) \neq 0$.
+
+Finally, to verify $P u_i(p) = V_{ii}(p) u_i(p) + V_{i, 1 - i}(p) u_{1 - i}(p)$, apply Lemma~\ref{lem:series-regular} and~\eqref{eq:radial-residual} to differentiate $u_i$ termwise at $r > 0$:
+\[
+  P u_i(p) = \sum_{j = 0}^\infty \Bigl(\mathbf{1}_{\mathrm{col}(j) = i}\, \mathcal{D}_j^{\mathrm{lo}}(r) F_j(r) Z_j(x, y)
+  + \mathbf{1}_{\mathrm{col}(j) = i}\, \mathcal{D}_j^{\mathrm{hi}}(r) F_j(r) Z_j(x, y)\Bigr).
+\]
+Both sums have only finitely many nonzero terms at $r > 0$, and the $j = 0$ upper defect vanishes because $r < s_1$ implies $\mathcal{D}_0^{\mathrm{hi}}(r) = 0$.
+Shifting the index of the second sum by $j \mapsto j + 1$ and substituting the exact two-channel seam identity~\eqref{eq:channel-interact} yields
+\begin{align*}
+  P u_i(p)
+  &= \sum_{j = 0}^\infty \Bigl(\mathbf{1}_{\mathrm{col}(j) = i}\, \mathcal{D}_j^{\mathrm{lo}}(r) F_j(r) Z_j(x, y)
+     + \mathbf{1}_{\mathrm{col}(j + 1) = i}\, \mathcal{D}_{j + 1}^{\mathrm{hi}}(r) F_{j + 1}(r) Z_{j + 1}(x, y)\Bigr) \\
+  &= \sum_{j = 0}^\infty \Bigl(\bigl(\mathbf{1}_{\mathrm{col}(j)=i} W_j^{\mathrm{R}}(r) + \mathbf{1}_{\mathrm{col}(j)\neq i} W_j^{\mathrm{L}}(r)\bigr) u_i(p)
+     + A_j^{\mathrm{mix}}(r) e^{\mathrm{i} \delta_{i, j}(x, y)} u_{1 - i}(p)\Bigr) \\
+  &= V_{ii}(p) u_i(p) + V_{i, 1 - i}(p) u_{1 - i}(p). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sharpness}]
+Given any $\beta > 3/2$, let $(D, R, u, V)$ be given by Theorem~\ref{thm:counterexample}, and set $\tilde{u} := (\RePart u_0, \ImPart u_0, \RePart u_1, \ImPart u_1) \in \mathcal{P}^4$.
+Since $P$ has real coefficients, $P u = V u$ is equivalent on $(0, R) \times \R^2$ to $P \tilde{u} = \widetilde{V} \tilde{u}$, where $\widetilde{V}$ is the $4 \times 4$ real block matrix representing multiplication by the Hermitian matrix $V$ on $\C^2 \cong \R^4$; Hermiticity of $V$ makes $\widetilde{V}$ real symmetric.
+Moreover, the potential $V$ constructed in Sections~\ref{sec:packets}--\ref{sec:assembly} is supported in $[0, s_0 + e_0] \times \R^2$, so smoothness and $\T^2$-periodicity imply that $\widetilde{V}$ is globally bounded on $\R^3$.
+In particular, its operator norm squared $\|\widetilde{V}(p)\|_{\mathrm{op}}^2$ is uniformly bounded by some constant $C > 0$, so $|P \tilde{u}(p)|^2 \le C |\tilde{u}(p)|^2 \le C \sum_{m=1}^4 \rho(\tilde{u}_m)(p)$ on $0 < r \le R/2$.
+Thus $(M, 0, 0, \tilde{u}, \emptyset)$ with $M = \operatorname{diag}(1, -(1 + r^2))$ satisfies~(S1)--(S3) with parameters $(R/2, 1, C)$ and $\ell = 0$.
+Moreover, for every $r \in (0, R/2]$ and every $k \ge 1$, since $\sum_{m=1}^4 (\partial_y^k \tilde{u}_m)^2 = |\partial_y^k u_0|^2 + |\partial_y^k u_1|^2$ and $\operatorname{vol}(\T^2) = 1$, condition~(R4) yields
+\[
+  \int_0^1 \int_0^1 \sum_{m = 1}^4 \bigl(\partial_y^k \tilde{u}_m(r, x, y)\bigr)^2 \dd y \dd x
+  \le 2 \bigl(D k (\log(k + 2))^\beta\bigr)^{2k}
+  \le \bigl(2 D^2 k^2 (\log(k + 2))^{2\beta}\bigr)^k.
+\]
+Yet $\tilde{u}(r, x, y) \neq 0$ at every point with $0 < r < R/2$, so no collar $\{r \le \varepsilon\}$ ($\varepsilon > 0$) has $\tilde{u} \equiv 0$.
+\end{proof}
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization at pinned commit \lean{1cd370472cf646dee850ab35971acd8781c566a7} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}) comprises two primary packages totaling 29 Lean~4 modules and 3,664 lines:
+\begin{itemize}[leftmargin=1.5em]
+  \item \lean{TruthMines/Results/LogarithmicWaveContinuation/} (10 modules, 1,172 lines, package Git tree hash \lean{5f051e4df18efa60f7386d2e986cef1f5dec6c88}), importing 5 shared smooth-torus calculus modules from \lean{TruthMines/Results/CubicNullContinuation/} (\lean{Statement.lean}, \lean{Calculus.lean}, \lean{Flux.lean}, \lean{Average.lean}, and \lean{Flat.lean}; 584 lines; package Git tree hash \lean{c11860a3434b2542e18bf176c8f2afd75b601dd4});
+  \item \lean{TruthMines/Results/SharpWaveThreshold/} (19 modules, 2,492 lines, package Git tree hash \lean{a6b0710b0cd401921b2b33b149eb67dfa83c4558}), which has zero imports from elsewhere in the repository outside Mathlib.
+\end{itemize}
+
+\paragraph{Verification summary.}
+Clean compilation from a detached checkout at commit \lean{1cd370472cf646dee850ab35971acd8781c566a7} via \texttt{lake build} on both targets \lean{TruthMines.Results.LogarithmicWaveContinuation.Solution} and \lean{TruthMines.Results.SharpWaveThreshold.Solution} completed with 2,893 Lake jobs, exit code~0, and zero errors.
+The compiled-environment checker \lean{tools/verify_lean.py} across all 29 primary modules plus the 4 helper modules \lean{Statement.lean}, \lean{Average.lean}, \lean{Flux.lean}, and \lean{Flat.lean} of \lean{CubicNullContinuation} (33 files individually reported; \lean{Calculus.lean} is compiled and kernel-checked in the 2,893-job Lake build, and every declaration in \lean{Calculus.lean} used by the headline proofs is covered by transitive axiom collection) passed with \texttt{mode: lake-compiled} and \texttt{exit\_code: 0} on every file, auditing 281 non-private compiled theorem-valued constants (66 in \lean{LogarithmicWaveContinuation}, 185 in \lean{SharpWaveThreshold}, and 30 in the 4 audited \lean{CubicNullContinuation} helpers) with zero errors, zero missing axiom reports, and zero disallowed axioms.
+Running \texttt{\#print axioms} on all three exported headline theorems---\lean{TruthMines.Results.LogarithmicWaveContinuation.continuation}, \lean{TruthMines.Results.LogarithmicWaveContinuation.ultradifferentiable}, and \lean{TruthMines.Results.SharpWaveThreshold.invisible}---confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and representative public Lean~4 declarations in \lean{LogarithmicWaveContinuation/} (top block) and \lean{SharpWaveThreshold/} (bottom block), with per-module line counts and verifier-audited compiled theorem-valued constants (including Lean-generated declarations such as \lean{.inj}, \lean{.injEq}, \lean{.sizeOf_spec}, and \lean{.eq_def}, not solely hand-written theorems).}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\lean}[1]{{\scriptsize\upshape\nolinkurl{#1}}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedleft\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module (Lines)} & \textbf{Thms} & \textbf{Representative Lean Declarations} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Package 1: \lean{TruthMines/Results/LogarithmicWaveContinuation/} (10 modules, 1,172 lines)}} \\
+Defs.~\S\ref{subsec:positive-statement}, Claims & \lean{Statement.lean} (65) & 0 & \lean{mass}, \lean{density}, \lean{allowance}, \lean{supported}, \lean{Claim.continuation}, \lean{Claim.ultradifferentiable} \\
+Lemma~\ref{lem:slice-ids} & \lean{Slices.lean} (166) & 12 & \lean{velocity}, \lean{acceleration}, \lean{change_difference}, \lean{change_transport} \\
+Eq.~\eqref{eq:reg-strip}, Lemma~\ref{lem:frame} & \lean{Coefficients.lean} (150), \lean{Energy.lean} (151) & 23 & \lean{Regular}, \lean{regular_strip}, \lean{controls}, \lean{good_direction}, \lean{Strip.paid}, \lean{Strip.cost}, \lean{Strip.gain} \\
+Lemma~\ref{lem:angular-interp} & \lean{Angular.lean} (111) & 2 & \lean{zero_angle}, \lean{spectral_bound} \\
+Lemma~\ref{lem:contact} & \lean{Barrier.lean} (156) & 3 & \lean{phase}, \lean{cap}, \lean{contact_jet}, \lean{contact} \\
+Lemma~\ref{lem:tail} & \lean{Decay.lean} (97) & 2 & \lean{allowance_nonneg}, \lean{tail_bound} \\
+Prop.~\ref{prop:frame-vanish} & \lean{Budget.lean} (92), \lean{Criterion.lean} (114) & 22 & \lean{Frame}, \lean{compare}, \lean{Frame.past}, \lean{Frame.vanish} \\
+Thms.~\ref{thm:rayleigh}--\ref{thm:positive-beta} & \lean{Solution.lean} (70) & 2 & \lean{continuation}, \lean{ultradifferentiable} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Package 2: \lean{TruthMines/Results/SharpWaveThreshold/} (19 modules, 2,492 lines)}} \\
+Defs.~\S\ref{subsec:counterexample-statement}, Claim & \lean{Statement.lean} (51) & 0 & \lean{wave}, \lean{regular}, \lean{Claim.invisible} \\
+Lemma~\ref{lem:mesh} & \lean{Mesh.lean} (144) & 12 & \lean{Mesh}, \lean{mesh_exists} \\
+Lemma~\ref{lem:freq-tune} & \lean{Frequencies.lean} (125) & 10 & \lean{lattice}, \lean{Q}, \lean{Tuned}, \lean{tune}, \lean{Tuned.stage} \\
+Prop.~\ref{prop:riccati} & \lean{Riccati.lean} (215), \lean{Parameters.lean} (159) & 26 & \lean{riccati_stage}, \lean{Data}, \lean{data_exists}, \lean{Data.gap}, \lean{Data.n_size} \\
+Lemma~\ref{lem:phase-decay} & \lean{Phase.lean} (143) & 12 & \lean{Data.height}, \lean{Data.phase}, \lean{Data.meet}, \lean{Data.phase_decay}, \lean{Data.before_decay}, \lean{Data.after_decay} \\
+Eqs.~\eqref{eq:radial-residual}--\eqref{eq:channel-interact} & \lean{Cutoffs.lean} (144), \lean{Radial.lean} (116), \lean{Matching.lean} (112), \lean{Channels.lean} (137), \lean{Interaction.lean} (112) & 53 & \lean{Data.cut}, \lean{Data.radial}, \lean{Data.matching}, \lean{Data.u}, \lean{Data.V}, \lean{Data.hermitian}, \lean{Data.active}, \lean{Data.present}, \lean{Data.interact} \\
+Lemma~\ref{lem:growth-calculus} & \lean{Growth.lean} (163), \lean{Size.lean} (156), \lean{Rates.lean} (149) & 47 & \lean{Modest}, \lean{Rapid}, \lean{rapid_of_derivative}, \lean{exp_rapid}, \lean{Data.a_modest}, \lean{Data.F_rapid} \\
+Lemma~\ref{lem:series-regular} & \lean{Plane.lean} (117), \lean{Series.lean} (138), \lean{LogScale.lean} (115), \lean{Periodic.lean} (129) & 24 & \lean{packet_wave}, \lean{series_smooth}, \lean{frequency_gain}, \lean{sum_estimate}, \lean{series_regular}, \lean{series_wave} \\
+Thm.~\ref{thm:counterexample} & \lean{Solution.lean} (67) & 1 & \lean{invisible} \\
+\midrule
+\textbf{Total (primary)} & \textbf{29 modules (3,664 lines)} & \textbf{251} & \textbf{3 headline theorems; standard axioms only} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies the headline theorems \lean{continuation}, \lean{ultradifferentiable}, and \lean{invisible} (of types \lean{Claim.continuation}, \lean{Claim.ultradifferentiable}, and \lean{Claim.invisible}, respectively) unconditionally with standard axioms only.
+Three boundaries merit explicit distinction:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions.} The correspondence between the mathematical definitions in Section~\ref{sec:intro} and the formal specifications must be verified by inspecting three short statement files: \lean{TruthMines/Results/LogarithmicWaveContinuation/Statement.lean} (65 lines; note that \lean{allowance} uses Mathlib's total convention \texttt{Real.log 0 = 0}, matching~\eqref{eq:allowance} on $[0, e^{-16}]$), \lean{TruthMines/Results/CubicNullContinuation/Statement.lean} (99 lines, which defines the smooth periodic algebra \lean{Profile}, directional derivatives \lean{dr}, \lean{dx}, \lean{dy}, and the operators \lean{Matrix2}, \lean{wave}, and \lean{transport}), and \lean{TruthMines/Results/SharpWaveThreshold/Statement.lean} (51 lines, which defines \lean{wave}, \lean{regular}, and \lean{Claim.invisible} using Mathlib's \lean{ContDiff} and \lean{iteratedDeriv}).
+  \item \textbf{Expository context outside Lean.} Corollary~\ref{cor:sharpness} (the four-component real-and-imaginary splitting of Theorem~\ref{thm:counterexample} placing it inside the real wave class of Theorem~\ref{thm:positive-beta}), the geometric comparison with $\Box_g = P - r(1 + r^2)^{-1} \partial_r$ for the Lorentzian metric $\mathrm{d}r^2 + \mathrm{d}x^2 - (1 + r^2)^{-1}\mathrm{d}y^2$ at the totally geodesic torus $\{r = 0\}$, and the Denjoy--Carleman non-quasianalyticity ratio $M_{k - 1}/M_k \sim (k \log^\beta k)^{-1}$ are proved directly in the paper's prose rather than encoded as separate Lean theorem statements.
+  \item \textbf{Classical choice.} Both formalizations use \lean{Classical.choice} (e.g., selecting stage frequencies and Riccati solutions via \lean{choose}, together with standard real analysis and ODE existence in Mathlib), which is standard in Mathlib and classical PDE analysis.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
