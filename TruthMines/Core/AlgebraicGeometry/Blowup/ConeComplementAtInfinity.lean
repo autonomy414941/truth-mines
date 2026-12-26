@@ -77,23 +77,27 @@ theorem strict_disjoint_deformation :
   obtain ⟨d',hd'⟩ := deformation_on_strict_base_chart I U s' d h
   exact chart_images_disjoint I U s' d' ((congrArg (extendedDeformationInInfinity I) hd').trans h)
 
-private theorem over_infinity (y : exceptional J) :
-    ∃ x : X, projection J (divisorInBlowup J y) = infinitySection X x := by
+/-- The exceptional completion is naturally a scheme over the original
+closed centre, not merely over the ambient projective line. -/
+def exceptionalToOldCenter : exceptional J ⟶ I.subscheme :=
+  divisorOverCenter J ≫ (asIso (I.subschemeι ≫ infinitySection X).toImage).inv
+
+@[reassoc] theorem exceptionalToOldCenter_over :
+    divisorInBlowup J ≫ projection J =
+      exceptionalToOldCenter I ≫ I.subschemeι ≫ infinitySection X := by
   let p := I.subschemeι ≫ infinitySection X
-  let z := divisorOverCenter J y
-  let v := (asIso p.toImage).inv z
-  refine ⟨I.subschemeι v,?_⟩
-  have ec := congrArg (fun m : exceptional J ⟶ projectiveTime X ↦ m y)
-    (pullback.condition (f := projection J) (g := (I.map (infinitySection X)).subschemeι))
-  change projection J (divisorInBlowup J y) = (I.map (infinitySection X)).subschemeι z at ec
-  refine ec.trans ?_
-  change p.imageι z = p v
   have ev : (asIso p.toImage).inv ≫ p = p.imageι := by
     calc
       _ = (asIso p.toImage).inv ≫ (p.toImage ≫ p.imageι) :=
         congrArg ((asIso p.toImage).inv ≫ ·) p.toImage_imageι.symm
       _ = p.imageι := IsIso.inv_hom_id_assoc ..
-  exact (congrArg (fun m : p.image ⟶ projectiveTime X ↦ m z) ev).symm
+  change _ = (divisorOverCenter J ≫ (asIso p.toImage).inv) ≫ p
+  rw [Category.assoc,ev]
+  exact pullback.condition
+
+private theorem over_infinity (y : exceptional J) :
+    ∃ x : X, projection J (divisorInBlowup J y) = infinitySection X x :=
+  ⟨I.subschemeι (exceptionalToOldCenter I y),square_apply (exceptionalToOldCenter_over I) y⟩
 
 theorem exceptional_covered (y : exceptional J) :
     ∃ (U : X.affineOpens) (b : overAffine (center (I.ideal U))),
