@@ -179,17 +179,49 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     representations*, I (1981), Proposition 2.3, and II (1981),
     [§1.3, §1.4(3), pp. 780–781](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=5),
     [§2.2, p. 792](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=17).
-    For the global product comparison, this package supplies the
-    good-place part of [p. 802](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27);
-    it does not prove the completed product comparison or Theorem 4.4.
+    These normalized local factors now enter the actual global product
+    comparison below.
+
+* [GlobalEulerProduct](GlobalEulerProduct.lean) and
+  [CuspidalEulerProduct](CuspidalEulerProduct.lean) connect the established
+  global unfolding directly to the convergent partial Euler product:
+  - [FullGroupTransport](FullGroupTransport.lean) identifies the norm-one
+    unipotent quotient times the logarithmic real line with integration
+    using the product of genuine local Weil cutoffs on the full adelic
+    group. [CentralLineTransport](CentralLineTransport.lean) proves the
+    requisite positive finite normalization of the idele class Mellin
+    direction, including its scalar translation of the unipotent quotient.
+  - `exists_globalRankinSelberg_fullWhittakerIntegral` in
+    [FullWhittakerKernel](FullWhittakerKernel.lean) proves the exact
+    full-group integral identity, with a normalization independent of
+    the test, forms and complex parameter.
+  - `globalRankinSelberg_partial_euler_product` proves the actual global
+    integral is that fixed Haar constant times the finite joint exceptional
+    Haar integral times the intrinsic partial Rankin–Selberg L-function
+    on the above conservative convergence half-plane. The exceptional
+    integral is absolutely convergent; its factor need not be assumed
+    nonzero, nor need it decompose into individually selected local
+    integrals.
+  - `cuspidalConstituents_exists_euler_product` gives this identity for
+    nonzero rapid Petersson representatives of any two genuine nonzero
+    irreducible cuspidal constituents with finite-order central-character
+    ratio. The good-place data and the Satake parameters are derived from
+    the actual unitary actions, not supplied as a global factorization
+    assumption. The finite-order ratio restriction matches the current
+    `CFT.Hecke` integration interface.
+  - **Literature:** Jacquet–Shalika, II (1981), Proposition 3.6,
+    [proof, pp. 802–804](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27).
+    This formalizes the global product comparison on the stated convergence
+    half-plane, retaining a joint finite exceptional factor, not the
+    subsequent meromorphic pole theorem.
 
 **Scope boundaries.** These modules do not construct meromorphic continuations
 of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
 One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).
 Remaining prerequisites for the Rankin–Selberg analytic argument include automatic rapid decay of `K_∞`-finite cusp forms, the global
 pointwise absolutely convergent Fourier–Whittaker expansion when needed,
-local multiplicity one and factorization at the remaining exceptional and
-archimedean places, full-group quotient integration and its factorization
-against the global unfolding, meromorphic factorization through partial
-Rankin–Selberg Euler products, and nonvanishing/analyticity of ramified and
-archimedean local factors at `s = 1`.
+local multiplicity one and individual local-factor theory at the
+remaining exceptional and archimedean places, meromorphic continuation
+and factorization through partial Rankin–Selberg Euler products,
+the arbitrary unitary central-character-ratio extension, and
+nonvanishing/analyticity of exceptional factors at `s = 1`.
