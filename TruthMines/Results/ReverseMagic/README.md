@@ -1,5 +1,9 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## One parallel layer between two unrestricted Cliffords
+
+Hoggar.md proves a positive error independent of width when preparing the three-qubit Hoggar fiducial by a global Clifford, arbitrary parallel one-qubit unitaries and another global Clifford with unrestricted discard. There is no angle or synthesis budget. Disjoint triples give a mean-energy obstruction. The note also proves that an exponential spectral obstruction for this model with unrestricted width is impossible for every Hamiltonian. A second construction rules out such a bound even at polynomial width for the disjoint triples.
+
 ## Adaptive stabilizer processing of entangled resources
 
 Adaptive.md gives a bounded-degree real rational commuting-projector family with exponentially small probability of reaching a fixed positive energy cut and spending at most (1+delta)N. Charges include all qubits in fresh states of any prescribed bounded preparation depth, and the binary support dimension of an interleaved Pauli expansion on any fixed number of generators. Classical feedback, Clifford gates, Pauli measurements and stabilizer workspace are free. The constants depend on the fixed bounds. Section 2a relates the paper proof to the separate AdaptiveOverlap package for a fixed input. The existence of the Hamiltonian family and the result for fresh supplies chosen along a trajectory are paper results.
