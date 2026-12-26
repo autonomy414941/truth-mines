@@ -73,5 +73,20 @@ theorem exteriorGysin_in_models (p q : ℤ) (x : ChowGroup (.ofField s) (p+r))
     (refinedGysin f I r hr s p x) y
   simp only [properChowPush_id,AddMonoidHom.id_apply,AddMonoidHom.comp_apply] at sq H'
   exact (sq.symm.trans (congrArg (properChowPushOver m (aW) sM hm (p+q)) H)).trans H'
+include eg hu v₁ v₂ in
+/-- The same exterior identity for the two named composite operators. -/
+theorem exteriorGysin_evaluation (p q i n : ℤ) (hi : i=p+q) (hn : n=i+r)
+    (G : ChowGroup (.ofField (sW)) n →+ ChowGroup (.ofField (aW)) i)
+    (D : ChowGroup (.ofField s) (p+r) →+ ChowGroup (.ofField a) p)
+    (hG : G=(properChowPushOver v (aW) _ wv i).comp (gysinOnAt g I _ rfl r hr (sW) i n hn))
+    (hD : D=(properChowPushOver u a _ wu p).comp (gysinOnAt f I J hJ r hr s p (p+r) rfl))
+    (x : ChowGroup (.ofField s) (p+r)) (y : ChowGroup (.ofField t) q) :
+    G (exteriorAtField s t (p+r) q n (by omega) x y) = exteriorAtField a t p q i hi (D x) y := by
+  subst i
+  subst n
+  subst G
+  subst D
+  exact exteriorGysin_in_models s t f I J hJ r hr a h u hu wu g eg v v₁ v₂ wv p q x y
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient

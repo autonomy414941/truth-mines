@@ -37,14 +37,12 @@ def cutOtherFace (p n : ℤ) (hn : n=p+d) : ChowGroup (.ofField (w)) n →+ Chow
   (properChowPushOver ((iB)≫(a)) (t) _ (Category.assoc ..) p).comp (gysinOnAt (b) (I) _ rfl d (R) (w) p n hn)
 
 /-- On the first face of the triple product, the last factor is carried along. -/
-theorem cutFirstFace_exterior (p q : ℤ) (x : ChowGroup (.ofField (t)) (p+d)) (y : ChowGroup (.ofField s) q) :
-    cutFirstFace s d (p+q) ((p+q)+d) rfl (exteriorAtField (t) s (p+d) q ((p+q)+d) (by omega) x y) =
-      chowExterior s s p q (diagonalPull s d p (p+d) rfl x) y := by
-  apply exteriorGysin_in_models (t) s (𝟙 (XX)) (I) (I) (I).comap_id.symm d (R) s (F) (inv (δ).toImage)
-      (diagonalImage_fst s).symm (image_over s) (a) (Category.comp_id _).symm ((iA)≫(b))
-  · simp
-  · simp
-  · simp
+@[no_expose] def cutFirstFace_exterior (p q i n : ℤ) (hi : i=p+q) (hn : n=i+d) (x : ChowGroup (.ofField (t)) (p+d)) (y : ChowGroup (.ofField s) q) :=
+  exteriorGysin_evaluation (t) s (𝟙 (XX)) (I) (I) (I).comap_id.symm d (R) s (F) (inv (δ).toImage)
+    (diagonalImage_fst s).symm (image_over s) (a) (Category.comp_id _).symm ((iA)≫(b))
+    (by simp) (by simp) (by simp) p q i n hi hn
+    (cutFirstFace s d i n hn) (diagonalPull s d p (p+d) rfl)
+    rfl (centerEvaluationHom s d p) x y
 
 /-- Moving the test by the involution moves the first face to the other one. -/
 theorem cutOtherFace_via_flip (p n : ℤ) (hn : n=p+d) (x : ChowGroup (.ofField (w)) n) :
@@ -60,6 +58,6 @@ theorem cutOtherFace_via_flip (p n : ℤ) (hn : n=p+d) (x : ChowGroup (.ofField 
   have H := proper_gysinOnAt_models (tripleFlip s) (a) (b) rfl (I) (A) (B) rfl rfl d (R)
     (w) (w) (by simp) (t) (t) e e' (Category.assoc ..) (by simp [e']) (𝟙 (XX)) (Category.id_comp _)
     j (testCenter_ambient _ _ _) eq p n hn x
-  simpa only [properChowPush_id,AddMonoidHom.id_apply] using H
+  simpa only [e,e',asIso_hom,cutOtherFace,cutFirstFace,AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] using H
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
