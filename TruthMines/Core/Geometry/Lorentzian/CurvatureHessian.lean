@@ -66,7 +66,7 @@ theorem firstOnFields_contMDiffOn {U : Set M} (o : IsOpen U) (T X Y Z : Fld)
   exact ((a.sub_section b).sub_section c).sub_section d
 
 omit [CompleteSpace E] [FiniteDimensional ℝ E] in
-private theorem along_sub_at {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (A Y Z : Fld)
+theorem along_sub_at {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (A Y Z : Fld)
     (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
     along D A (Y-Z) p = along D A Y p - along D A Z p := by
   have ds : MDiffAt (T% (Y-Z)) p :=

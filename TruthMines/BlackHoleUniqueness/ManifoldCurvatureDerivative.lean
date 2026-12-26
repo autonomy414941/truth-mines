@@ -3,6 +3,7 @@ module
 public import TruthMines.BlackHoleUniqueness.ManifoldCurvature
 public import TruthMines.BlackHoleUniqueness.DifferentialBianchi4
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureDivergence
+public import TruthMines.Core.Geometry.Lorentzian.EinsteinMatter.CurvatureRegularity
 
 /-!
 # Components of the actual covariant derivative of the Riemann tensor
@@ -46,46 +47,9 @@ theorem riemannOnFields_mdifferentiableAt (g : PseudoRiemannianMetric I₄ M)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
     {p : M} (hp : p ∈ c.source) (X Y Z : PseudoRiemannianMetric.TangentField I₄ M)
     (hX : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (X q)) p) (hY : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (Y q)) p) (hZ : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (Z q)) p) :
-    MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q ((riemannOnFields D (leviCivita_contMDiffOn g D hg ht) ht X Y Z) q)) p := by
-  let reg := leviCivita_contMDiffOn g D hg ht
-  let s := fun n : Fin 4 => AtlasChart.field c (basisVec4 n)
-  let coeff (W : PseudoRiemannianMetric.TangentField I₄ M) (i : Fin 4) (q : M) :=
-    AtlasConnection.coordinateVelocity c W q i
-  let A (i j k : Fin 4) := riemannOnFields D reg ht (s i) (s j) (s k)
-  let U (j k : Fin 4) : PseudoRiemannianMetric.TangentField I₄ M :=
-    fun q => ∑ i : Fin 4, coeff X i q • A i j k q
-  let V (k : Fin 4) : PseudoRiemannianMetric.TangentField I₄ M :=
-    fun q => ∑ j : Fin 4, coeff Y j q • U j k q
-  let S : PseudoRiemannianMetric.TangentField I₄ M :=
-    fun q => ∑ k : Fin 4, coeff Z k q • V k q
-  have hS (i : Fin 4) : ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q ((s i) q)) c.source :=
-    fun q hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
-  have ca (W : PseudoRiemannianMetric.TangentField I₄ M) (hW : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (W q)) p) (i : Fin 4) :
-      MDifferentiableAt I₄ 𝓘(ℝ,ℝ) (coeff W i) p := by
-    let proj : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj i
-    have hproj : MDifferentiableAt I₄ 𝓘(ℝ,ℝ) proj (AtlasConnection.coordinateVelocity c W p) :=
-      proj.differentiableAt.mdifferentiableAt
-    exact hproj.comp p (AtlasConnection.coordinateVelocity_mdifferentiable c hc hp W hW)
-  have a (i j k : Fin 4) : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q ((A i j k) q)) p :=
-    (((riemannOnFields_contMDiffOn D reg ht c.open_source _ _ _ (hS i) (hS j) (hS k)) p hp).contMDiffAt
-      (c.open_source.mem_nhds hp)).mdifferentiableAt (by simp)
-  have u (j k : Fin 4) : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (U j k q)) p :=
-    MDifferentiableAt.sum_section (s := Finset.univ) (t := fun i => coeff X i • A i j k)
-      (fun i _ => (ca X hX i).smul_section (a i j k))
-  have v (k : Fin 4) : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (V k q)) p :=
-    MDifferentiableAt.sum_section (s := Finset.univ) (t := fun j => coeff Y j • U j k)
-      (fun j _ => (ca Y hY j).smul_section (u j k))
-  have t : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (S q)) p :=
-    MDifferentiableAt.sum_section (s := Finset.univ) (t := fun k => coeff Z k • V k)
-      (fun k _ => (ca Z hZ k).smul_section (v k))
-  apply t.congr_of_eventuallyEq
-  filter_upwards [c.open_source.mem_nhds hp] with q hq
-  have value : riemannOnFields D reg ht X Y Z q = S q := by
-    change (curvatureTensor D reg ht q) (X q) (Y q) (Z q) = _
-    rw [chartFrameExpansion c hc hq (X q),chartFrameExpansion c hc hq (Y q),chartFrameExpansion c hc hq (Z q)]
-    simp only [S,V,U,A,coeff,s,riemannOnFields,AtlasConnection.coordinateVelocity,Finset.sum_apply,
-      Pi.smul_apply,map_sum,map_smul,sum_apply,smul_apply,Finset.smul_sum]
-  exact congrArg (fun v : TangentSpace I₄ q => TotalSpace.mk' Vec4 q v) value
+    MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q ((riemannOnFields D (leviCivita_contMDiffOn g D hg ht) ht X Y Z) q)) p :=
+  CurvatureOperator.riemannOnFields_mdifferentiableAt D
+    (leviCivita_contMDiffOn g D hg ht) ht X Y Z hX hY hZ
 
 /-- Exact equality of the actual differentiated Riemann tensor in an arbitrary
 smooth coordinate frame with the covariant derivative of the native coefficients. -/

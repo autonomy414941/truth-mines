@@ -48,7 +48,7 @@ theorem curvature_skew (X Y Z : PseudoRiemannianMetric.TangentField I M) (p : M)
   abel
 
 /-- The cyclic Jacobi identity for the actual local fields. -/
-private theorem bracket_cyclic_smooth (X Y Z : PseudoRiemannianMetric.TangentField I M) {p : M}
+theorem bracket_cyclic_smooth (X Y Z : PseudoRiemannianMetric.TangentField I M) {p : M}
     (hX : CMDiffAt ∞ (T% X) p) (hY : CMDiffAt ∞ (T% Y) p) (hZ : CMDiffAt ∞ (T% Z) p) :
     VectorField.mlieBracket I X (VectorField.mlieBracket I Y Z) p +
       VectorField.mlieBracket I Y (VectorField.mlieBracket I Z X) p +

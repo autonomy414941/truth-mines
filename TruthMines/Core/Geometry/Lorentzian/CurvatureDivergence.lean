@@ -28,6 +28,19 @@ def riemannOnFields (D : CovariantDerivative I E (TangentSpace I : M → Type _)
     PseudoRiemannianMetric.TangentField I M :=
   fun q => curvatureTensor D hs ht q (X q) (Y q) (Z q)
 
+/-- The Lie bracket of two smooth tangent fields is smooth on the same open set. -/
+theorem mlieBracket_contMDiffOn {U : Set M} (hU : IsOpen U)
+    (X Y : PseudoRiemannianMetric.TangentField I M)
+    (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
+    CMDiff[U] ∞ (T% (VectorField.mlieBracket I X Y)) := by
+  letI : IsManifold I ((⊤ : ℕ∞) + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
+  letI : IsManifold I (minSmoothness ℝ 2) M := by
+    simpa only [minSmoothness_of_isRCLikeNormedField] using (inferInstance : IsManifold I 2 M)
+  intro q hq
+  have a := (hX q hq).contMDiffAt (hU.mem_nhds hq)
+  have b := (hY q hq).contMDiffAt (hU.mem_nhds hq)
+  exact (a.mlieBracket_vectorField (n := ⊤) (m := ⊤) b (by simp)).contMDiffWithinAt
+
 /-- The actual curvature on smooth fields is a smooth tangent section on
 every open set, not just a continuous multilinear map on one fibre. -/
 theorem riemannOnFields_contMDiffOn
@@ -41,14 +54,7 @@ theorem riemannOnFields_contMDiffOn
       (hF : CMDiff[U] ∞ (T% F)) (hG : CMDiff[U] ∞ (T% G)) :
       CMDiff[U] ∞ (T% (along D F G)) :=
     ((hs U hU).contMDiff (σ := G) hG).clm_bundle_apply hF
-  letI : IsManifold I ((⊤ : ℕ∞) + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
-  letI : IsManifold I (minSmoothness ℝ 2) M := by
-    simpa only [minSmoothness_of_isRCLikeNormedField] using (inferInstance : IsManifold I 2 M)
-  have br : CMDiff[U] ∞ (T% (VectorField.mlieBracket I X Y)) := by
-    intro q hq
-    have a := (hX q hq).contMDiffAt (hU.mem_nhds hq)
-    have b := (hY q hq).contMDiffAt (hU.mem_nhds hq)
-    exact (a.mlieBracket_vectorField (n := ⊤) (m := ⊤) b (by simp)).contMDiffWithinAt
+  have br := mlieBracket_contMDiffOn hU X Y hX hY
   have regular : CMDiff[U] ∞ (T% (curvature D X Y Z)) :=
     ContMDiffOn.sub_section
       (ContMDiffOn.sub_section (ev X _ hX (ev Y Z hY hZ)) (ev Y _ hY (ev X Z hX hZ)))
