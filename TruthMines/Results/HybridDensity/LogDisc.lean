@@ -118,15 +118,16 @@ private theorem logBound {f g : ℂ → ℂ} {c : ℂ} {a R M : ℝ}
   gcongr
 
 /-- Two growth bounds relative to the value at the centre imply an arbitrarily
-small power of the outer growth bound on every fixed smaller disc. -/
-theorem subpower_of_disc {r A ε : ℝ} (hr : 1 ≤ r) (hr' : r < 3 / 2)
+small power bound in both directions on every fixed smaller disc. -/
+theorem subpower_comparison {r A ε : ℝ} (hr : 1 ≤ r) (hr' : r < 3 / 2)
     (hA : 1 < A) (hε : 0 < ε) :
     ∃ D : ℝ, 0 < D ∧ ∀ (f : ℂ → ℂ) (c : ℂ) (Z : ℝ), 1 < Z →
       DifferentiableOn ℂ f (ball c (3 / 2)) →
       (∀ w ∈ ball c (3 / 2), f w ≠ 0) →
       (∀ w ∈ ball c (1 / 2), ‖f w‖ ≤ ‖f c‖ * A) →
       (∀ w ∈ ball c (3 / 2), ‖f w‖ ≤ ‖f c‖ * Z) →
-      ∀ z : ℂ, ‖z - c‖ ≤ r → ‖f z‖ ≤ ‖f c‖ * (D * Z ^ ε) := by
+      ∀ z : ℂ, ‖z - c‖ ≤ r →
+        ‖f z‖ ≤ ‖f c‖ * (D * Z ^ ε) ∧ ‖f c‖ ≤ ‖f z‖ * (D * Z ^ ε) := by
   obtain ⟨b, hrb, hb⟩ := exists_between hr'
   have hb0 : 0 < b := by linarith
   have hdiff : 0 < 3 / 2 - b := sub_pos.mpr hb
@@ -151,13 +152,33 @@ theorem subpower_of_disc {r A ε : ℝ} (hr : 1 ≤ r) (hr' : r < 3 / 2)
     (by rwa [Real.exp_log (by linarith : 0 < Z)])
   have hgz := annulus_bound (by norm_num) (by linarith) hrb hb hg hA'.le
     (by positivity) hgi hgo hz m
+
+  have hgz' : ‖g z‖ ≤ A' * (r / (1/4)) ^ m + Real.log Z * ε := by
+    refine hgz.trans (add_le_add le_rfl ?_)
+    calc
+      _ = Real.log Z * ((r / b) ^ m * C) := by unfold C; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left ((lt_div_iff₀ hC).mp hm).le hZ'.le
   rw [he z (mem_ball_iff_norm.mpr (hz.trans_lt hr')), norm_mul, norm_exp,
     Real.rpow_def_of_pos (by linarith : 0 < Z), ← Real.exp_add]
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ((re_le_norm _).trans (hgz.trans ?_)))
-    (norm_nonneg _)
-  refine add_le_add le_rfl ?_
-  calc
-    _ = Real.log Z * ((r / b) ^ m * C) := by unfold C; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left ((lt_div_iff₀ hC).mp hm).le hZ'.le
+  constructor
+  · exact mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr ((re_le_norm _).trans hgz')) (norm_nonneg _)
+  · rw [mul_assoc, ← Real.exp_add]
+    apply le_mul_of_one_le_right (norm_nonneg _)
+    rw [Real.one_le_exp_iff]
+    linarith [(abs_le.mp (abs_re_le_norm (g z))).1]
+
+/-- Two growth bounds relative to the value at the centre imply an arbitrarily
+small power of the outer growth bound on every fixed smaller disc. -/
+theorem subpower_of_disc {r A ε : ℝ} (hr : 1 ≤ r) (hr' : r < 3 / 2)
+    (hA : 1 < A) (hε : 0 < ε) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (f : ℂ → ℂ) (c : ℂ) (Z : ℝ), 1 < Z →
+      DifferentiableOn ℂ f (ball c (3 / 2)) →
+      (∀ w ∈ ball c (3 / 2), f w ≠ 0) →
+      (∀ w ∈ ball c (1 / 2), ‖f w‖ ≤ ‖f c‖ * A) →
+      (∀ w ∈ ball c (3 / 2), ‖f w‖ ≤ ‖f c‖ * Z) →
+      ∀ z : ℂ, ‖z - c‖ ≤ r → ‖f z‖ ≤ ‖f c‖ * (D * Z ^ ε) := by
+  obtain ⟨D,hD,H⟩ := subpower_comparison hr hr' hA hε
+  exact ⟨D,hD, fun f c Z hZ hf hn hi ho z hz => (H f c Z hZ hf hn hi ho z hz).1⟩
 
 end TruthMines.Results.HybridDensity

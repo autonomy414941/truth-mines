@@ -30,7 +30,7 @@ private theorem uniformLSeries :
   gcongr
   exact ha n
 
-private theorem uniformL :
+theorem uniformL :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N)
       (s : ℂ), 3 / 2 ≤ s.re → ‖LFunction χ s‖ ≤ B ∧ 1 ≤ ‖LFunction χ s‖ * B := by
   obtain ⟨B, hB, hb⟩ := uniformLSeries
@@ -47,10 +47,10 @@ private theorem uniformL :
   rw [Complex.norm_intCast]
   exact_mod_cast ArithmeticFunction.abs_moebius_le_one
 
-private noncomputable def poleScale {N : ℕ} (χ : DirichletCharacter ℂ N) (s : ℂ) : ℝ :=
+noncomputable def poleScale {N : ℕ} (χ : DirichletCharacter ℂ N) (s : ℂ) : ℝ :=
   if χ = 1 then ‖s - 1‖ else 1
 
-private theorem scaledNorm {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+theorem scaledNorm {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : s ≠ 1) : ‖poleFreeLFunction χ s‖ = poleScale χ s * ‖LFunction χ s‖ := by
   unfold poleScale poleFreeLFunction
   split_ifs with h
@@ -58,7 +58,7 @@ private theorem scaledNorm {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     rw [LFunctionTrivChar₁, Function.update_of_ne hs, norm_mul]
   · rw [one_mul]
 
-private theorem innerCharacterBound :
+theorem innerCharacterBound :
     ∃ A : ℝ, 1 < A ∧ ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N)
       (c : ℂ), c.re = 2 → ∀ w ∈ ball c (1 / 2),
         ‖poleFreeLFunction χ w‖ ≤ ‖poleFreeLFunction χ c‖ * A := by
@@ -90,7 +90,7 @@ private theorem innerCharacterBound :
       le_mul_of_one_le_right (by positivity) hbc
     _ = _ := by ring
 
-private theorem outerCharacterBound {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+theorem outerCharacterBound {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     {c : ℂ} (hc : c.re = 2) {U : ℝ} (hU : 2 ≤ U) (hN : (N : ℝ) ≤ U ^ 2)
     (ht : ‖c‖ ≤ 4 * U) (w : ℂ) (hw : w ∈ ball c (3 / 2)) :
     ‖poleFreeLFunction χ w‖ ≤ ‖poleFreeLFunction χ c‖ * (10 * U) ^ 4 := by
