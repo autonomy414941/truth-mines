@@ -33,6 +33,31 @@ def jacobiChargeWeight (δ z : ℂ) : ℝ≥0∞ :=
 @[fun_prop] theorem measurable_jacobiChargeWeight (δ : ℂ) :
     Measurable (jacobiChargeWeight δ) := by unfold jacobiChargeWeight;fun_prop
 
+/-- On the regular disk and circle domain the nonnegative real
+weight is exactly the standard product of conjugate complex powers. -/
+theorem jacobiChargeWeight_cpow (δ z : ℂ) (hz : 0<(1-z).re) :
+    ((jacobiChargeWeight δ z).toReal:ℂ)=(1-star z)^δ*(1-z)^(star δ) := by
+  have hne : 1-z≠0 := by
+    intro h
+    rw [h] at hz
+    simp at hz
+  have hreal : 0<(1-star z).re := by simpa [Complex.star_def,Complex.sub_re] using hz
+  have hne' : 1-star z≠0 := by
+    intro h
+    rw [h] at hreal
+    simp at hreal
+  have harg : Complex.arg (1-star z)≠π := by
+    intro h
+    exact (not_lt_of_ge hreal.le) (Complex.arg_eq_pi_iff.mp h).1
+  have hlog : Complex.log (1-z)=star (Complex.log (1-star z)) := by
+    rw [show (1-z:ℂ)=star (1-star z) by simp]
+    exact Complex.log_conj _ harg
+  rw [jacobiChargeWeight,ENNReal.toReal_ofReal (Real.exp_nonneg _),Complex.ofReal_exp,
+    Complex.cpow_def_of_ne_zero hne',Complex.cpow_def_of_ne_zero hne,← Complex.exp_add,hlog]
+  congr 1
+  apply Complex.ext <;>
+    simp [Complex.mul_re,Complex.mul_im,Complex.star_def] <;> ring
+
 /-- The exact scalar charge mass relative to the base disk law of
 shape k>0, or to circle Haar at k=0. -/
 def jacobiChargeNormalizer (k : ℝ) (δ : ℂ) : ℝ :=
