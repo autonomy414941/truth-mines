@@ -5,6 +5,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterCharts
 
 /-! # The canonical closed family of centres in the deformation -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation

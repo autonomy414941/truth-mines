@@ -10,6 +10,7 @@ symmetric algebra of its sections. The transition functions act by restriction
 on those sections; every chart is Cartesian. This is the quotient convention
 for the total space, as in Stacks Project, Section 27.6. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (specMap_affineRestriction)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Geometry.EtaleMotives.Projectivization
@@ -92,7 +93,7 @@ theorem chartCartesian (he : HasLocalFrames E d) {U V : FramedAffine E d} (h : U
   · simp; rfl
   · simp
   · simp
-  · exact NormalDeformation.chart_base_naturality (show U.val ≤ V.val from h)
+  · exact specMap_affineRestriction (show U.val ≤ V.val from h)
 
 /-- The abelian cone gluing, with every change of affine basis Cartesian. -/
 def gluing (he : HasLocalFrames E d) : Scheme.Cover.RelativeGluingData (frameCover E d he) where

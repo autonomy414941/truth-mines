@@ -7,6 +7,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.ProjectiveCone
 
 Every affine inclusion acts by coefficient restriction on the graded
 conormal algebra and leaves the compactifying variable fixed. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction specMap_affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Polynomial
 open TruthMines.Core.Geometry.EtaleMotives NormalDeformation ChowPush.ProjectiveLine
@@ -109,7 +110,7 @@ private theorem infinityBaseChart_restrict {U V : X.affineOpens} (a : U ≤ V) :
   apply congrArg (fun h ↦ (nativeAffineIso _ _).inv ≫ AffineSpace.map _ h)
   change Spec.map (affineRestriction a) ≫ V.property.isoSpec.inv ≫ V.val.ι =
     U.property.isoSpec.inv ≫ U.val.ι
-  rw [←Category.assoc,chart_base_naturality,Category.assoc,Scheme.homOfLE_ι]
+  rw [←Category.assoc,specMap_affineRestriction,Category.assoc,Scheme.homOfLE_ι]
 
 private theorem infinityReesChart_restrict {U V : X.affineOpens} (a : U ≤ V) :
     compareTo (center (𝓘.ideal V)) (mapRingHom (affineRestriction a).hom)

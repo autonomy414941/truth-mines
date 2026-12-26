@@ -8,6 +8,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConeCartesian
 The atlas is the spectrum of the associated graded algebra of each affine ideal;
 all restrictions and its closed immersion into the deformation are canonical. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation

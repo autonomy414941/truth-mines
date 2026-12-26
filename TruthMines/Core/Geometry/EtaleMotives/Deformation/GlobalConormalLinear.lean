@@ -11,6 +11,7 @@ commute with restrictions and the scalar action. Via the actual pullback of
 the ideal module they produce the canonical conormal linear form. For a
 regular immersion this gives a morphism to its genuine normal vector bundle. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections VectorTotalSpace.Universal

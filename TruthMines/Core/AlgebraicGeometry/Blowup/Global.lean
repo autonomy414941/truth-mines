@@ -2,7 +2,9 @@
 module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.FlatBaseChange
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalFamily
+public import TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction
+public import Mathlib.AlgebraicGeometry.RelativeGluing
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 
 /-! # Blowup of a closed subscheme of an arbitrary scheme
 
@@ -10,9 +12,9 @@ The Rees charts are glued by their actual flat-base-change squares on the
 directed system of affine opens. No separatedness of the base scheme or
 finiteness of the ideal sheaf is needed. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction specMap_affineRestriction flat_affineRestriction)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (affineRestriction chart_base_naturality)
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
@@ -63,24 +65,18 @@ def reesChartProjection : reesChartFunctor I ⟶ X.directedAffineCover.functorOf
   app U := blowupProjection (I.ideal U) ≫ U.property.isoSpec.inv
   naturality {_ _} h := by
     change restrictMap I (leOfHom h) ≫ blowupProjection _ ≫ _ = _ ≫ _
-    rw [restrictMap_projection_assoc,chart_base_naturality,Category.assoc]; rfl
-
-private theorem chartRestriction_flat {U V : X.affineOpens} (a : U ≤ V) : (affineRestriction a).hom.Flat := by
-  apply Flat.SpecMap_iff.mp
-  have he : Spec.map (affineRestriction a) = U.property.isoSpec.inv ≫ X.homOfLE a ≫ V.property.isoSpec.hom := by
-    rw [←Category.assoc,←chart_base_naturality a,Category.assoc,Iso.inv_hom_id,Category.comp_id]
-  rw [he]; infer_instance
+    rw [restrictMap_projection_assoc,specMap_affineRestriction,Category.assoc]; rfl
 
 theorem reesChartProjection_equifibered : (reesChartProjection I).Equifibered := by
   intro U V h
   let a : U ≤ V := leOfHom h
-  have H := cartesian_compareTo (I.ideal V) (affineRestriction a).hom (chartRestriction_flat a)
+  have H := cartesian_compareTo (I.ideal V) (affineRestriction a).hom (flat_affineRestriction a)
     (I.ideal U) (I.map_ideal a)
   apply H.of_iso (Iso.refl _) (Iso.refl _) U.property.isoSpec.symm V.property.isoSpec.symm
   · simp; rfl
   · simp; rfl
   · simp; rfl
-  · exact chart_base_naturality a
+  · exact specMap_affineRestriction a
 
 /-- The global geometric blowup is the gluing of the actual local
 Rees projective spectra on all affine opens of the base. -/
@@ -138,7 +134,7 @@ private theorem testMap_naturality {U V : X.affineOpens} (a : U ≤ V) :
     (testCover f).trans (show U ⟶ V from homOfLE a) ≫ testMap f V = testMap f U ≫ Spec.map (affineRestriction a) := by
   have er : X.homOfLE a ≫ V.property.isoSpec.hom = U.property.isoSpec.hom ≫ Spec.map (affineRestriction a) := by
     apply (cancel_mono V.property.isoSpec.inv).mp
-    rw [Category.assoc, Iso.hom_inv_id,Category.comp_id,Category.assoc,chart_base_naturality,
+    rw [Category.assoc, Iso.hom_inv_id,Category.comp_id,Category.assoc,specMap_affineRestriction,
       Iso.hom_inv_id_assoc]
   change pullback.map f U.val.ι f V.val.ι (𝟙 _) (X.homOfLE a) (𝟙 _) (by simp) (by simp) ≫
     pullback.snd _ _ ≫ V.property.isoSpec.hom = (pullback.snd f U.val.ι ≫ U.property.isoSpec.hom) ≫ _

@@ -5,6 +5,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularChartRes
 The restriction fixes the compactifying variable and uses both native
 projections of the augmented conormal sheaf. No frame transition is presumed
 to be the identity; the unaugmented geometric chart square provides it. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Polynomial SymmetricAlgebra
 open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
