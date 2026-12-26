@@ -54,8 +54,6 @@ def cent (a : Label l) : Submodule Bit (Label l) :=
       show _ * _ = _ * _
       rw [mul_smul_comm, smul_mul_assoc, (hb.mul_right hc).eq])
 
-theorem mem_cent (a b : Label l) : b ∈ F.cent a ↔ Commute (F.W a) (F.W b) := Iff.rfl
-
 def agree (v x : Vec Ω) : Submodule Bit (Label l) :=
   binary (fun a => ∃ c : ℂ, F.W a v = c • v ∧ F.W a x = c • x)
     (by exact ⟨1, by simp [F.identity], by simp [F.identity]⟩)

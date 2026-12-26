@@ -101,7 +101,8 @@ def Protected (M : Model (Sector ρ ν) l m) (b : ℝ) : Prop :=
     ⟪copy a v, M.frame.W p (copy c w)⟫_ℂ =
       if a = c then ⟪copy 0 v, M.frame.W p (copy 0 w)⟫_ℂ else 0
 
-/-- The effective scale is g times sqrt(k). For qubit circuits of
+/-- The first condition uses a tilt, the second uses a moment of arbitrary
+order and is independent of the block dimension. For qubit circuits of
 depth D on a bounded-degree commuting projector family one may take
 k of order 2^D and g of order 4^D. The width is unrestricted. -/
 def Claim.obstruction : Prop :=
@@ -109,7 +110,8 @@ def Claim.obstruction : Prop :=
     (M : Model (Sector ρ ν) l m) (b δ : ℝ),
     Fintype.card (Sector ρ ν) = 2^n → 0 < m → 0 < k → 0 < g →
     0 < δ → δ ≤ 1 → M.Local k g → Protected M b →
-    (1 + 2 * (k : ℝ) * m) * Real.exp (-(δ^2 * m / (128 * g * Real.sqrt (2 * k)))) < 1 →
+    ((1 + 2 * (m : ℝ)) * Real.exp (-(δ^2 * m / (128 * g * Real.sqrt (2 * k)))) < 1 ∨
+      ∃ t : ℕ, 6 * t * Real.sqrt (g * (m : ℝ)) ≤ δ * m ∧ 1 + 2 * (m : ℝ) < 4^t) →
     ∀ v, Seed M.frame v → (b - δ) * m < energy (diag M.total) v
 
 end TruthMines.Results.StabilizerBarrier

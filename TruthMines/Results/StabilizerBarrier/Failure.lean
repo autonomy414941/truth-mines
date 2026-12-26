@@ -57,13 +57,6 @@ theorem fail_sq (v : Vec Ω) (a : Label l) (x : Vec Ω) :
   rw [map_sub,sub_eq_zero] at h
   exact h.symm
 
-theorem fail_energy (v : Vec Ω) (a : Label l) (x : Vec Ω) :
-    energy (F.failTest v a) x = ‖F.failTest v a x‖ ^ 2 := by
-  have e := F.fail_symmetric v a x (F.failTest v a x)
-  rw [F.fail_sq] at e
-  rw [energy,← e]
-  exact inner_self_eq_norm_sq (𝕜 := ℂ) (F.failTest v a x)
-
 theorem norm_fail (v : Vec Ω) (a : Label l) (x : Vec Ω) :
     ‖F.failTest v a x‖ ≤ ‖x‖ := by
   rw [fail_apply, norm_smul, norm_inv]

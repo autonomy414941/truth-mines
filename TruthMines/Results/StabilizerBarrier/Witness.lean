@@ -41,22 +41,6 @@ theorem small_selected (hl : M.Local k g) (hv : M.Outcome T v) (i : Fin m) :
   apply hg (M.frame.agree v x) _ a (mem_filter.mpr ⟨ha,hb⟩)
   exact fun p hp => M.frame.agree_of_fixed (hv.sign p (hsub hp)) (hx p hp)
 
-theorem generate (hl : M.Local k g) (hv : M.Outcome T v) :
-    ∃ C ⊆ T, C.card ≤ k * m ∧ M.frame.fixed v C = M.frame.fixed v T := by
-  choose C hc hs hg using M.small_selected hl hv
-  refine ⟨univ.biUnion C, ?_, ?_, le_antisymm ?_ ?_⟩
-  · intro a ha
-    obtain ⟨i,_,hi⟩ := mem_biUnion.mp ha
-    exact hc i hi
-  · refine card_biUnion_le.trans ((sum_le_sum fun i _ => hs i).trans ?_)
-    simp [Nat.mul_comm]
-  · intro x hx p hp
-    obtain ⟨i,hi⟩ := (M.mem_words p).mp (hv.selected.sub hp)
-    exact hg i x (fun a ha => hx a (mem_biUnion.mpr ⟨i,mem_univ _,ha⟩)) p hp hi
-  · intro x hx p hp
-    obtain ⟨i,_,hi⟩ := mem_biUnion.mp hp
-    exact hx p (hc i hi)
-
 theorem local_words (hl : M.Local k g) (hv : M.Outcome T v) (i : Fin m) :
     ∃ R ⊆ T, R.card ≤ 2 * k ∧ ∀ x ∈ M.frame.fixed v R, ∀ a ∈ M.block i,
       ⟪x, M.frame.W a x⟫_ℂ = ⟪v, M.frame.W a v⟫_ℂ * (‖x‖ : ℂ)^2 := by

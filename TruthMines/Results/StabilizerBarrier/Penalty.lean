@@ -1,9 +1,10 @@
 module
 
-public import TruthMines.Results.StabilizerBarrier.Failure
+public import TruthMines.Results.StabilizerBarrier.First
+import Mathlib.Tactic.Linarith
 
 /-!
-# A sum of commuting failures with unit gap
+# A gapped sum of joint failures, one per block
 -/
 
 @[expose] public section
@@ -19,40 +20,110 @@ variable {Ω : Type} [Fintype Ω] {l m : ℕ}
 
 namespace Frame
 
-variable (F : Frame Ω l)
+variable {F : Frame Ω l} {v : Vec Ω} {T : Finset (Label l)}
+    {Y : Op Ω} {L : Label l → Op Ω}
 
-def penalty (v : Vec Ω) (T : Finset (Label l)) : Op Ω :=
-  ∑ a ∈ T, F.failTest v a
+namespace Split
 
-theorem penalty_symmetric (v : Vec Ω) (T : Finset (Label l)) :
-    (F.penalty v T).IsSymmetric := by
+variable (h : F.Split v T Y L)
+include h
+
+theorem inner_left {z : Vec Ω} (hz : z ∈ F.fixed v T) (x : Vec Ω) :
+    ⟪Y x,z⟫_ℂ = ⟪x,z⟫_ℂ := by
+  simpa only [inner_conj_symm] using congrArg (starRingEnd ℂ) (h.inner z hz x)
+
+theorem symmetric : (1-Y).IsSymmetric := by
+  intro x y
+  have he := (h.inner _ (h.passes x) y).symm.trans (h.inner_left (h.passes y) x)
+  rw [LinearMap.sub_apply,LinearMap.sub_apply,Module.End.one_apply,Module.End.one_apply,
+    inner_sub_left,inner_sub_right,he]
+
+theorem residual (x : Vec Ω) : ‖x - Y x‖^2 = ‖x‖^2 - ‖Y x‖^2 := by
+  rw [norm_sub_sq (𝕜 := ℂ),← h.inner_left (h.passes x)]
+  have e := inner_self_eq_norm_sq (𝕜 := ℂ) (Y x)
+  linarith
+
+theorem residual_energy (x : Vec Ω) : energy (1-Y) x = ‖x - Y x‖^2 := by
+  rw [energy,LinearMap.sub_apply,Module.End.one_apply,inner_sub_right,
+    ← h.inner_left (h.passes x), Complex.sub_re,h.residual]
+  exact congrArg₂ (· - ·) (inner_self_eq_norm_sq (𝕜 := ℂ) x)
+    (inner_self_eq_norm_sq (𝕜 := ℂ) (Y x))
+
+theorem self {x : Vec Ω} (hx : x ∈ F.fixed v T) : Y x = x := by
+  have he : ‖x - Y x‖^2 = 0 := by
+    rw [h.residual,← inner_self_eq_norm_sq (𝕜 := ℂ) x,← inner_self_eq_norm_sq (𝕜 := ℂ) (Y x),
+      h.inner_left (h.passes x),h.inner x hx,sub_self]
+  exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp he))).symm
+
+theorem residual_small {x : Vec Ω} (hx : x ∈ F.fixed v T) (y : Vec Ω) :
+    energy (1-Y) y ≤ ‖x-y‖^2 := by
+  rw [h.residual_energy,norm_sub_rev x y]
+  have he := h.residual (y-x)
+  rw [map_sub,h.self hx,sub_sub_sub_cancel_right] at he
+  exact he.trans_le (sub_le_self _ (sq_nonneg _))
+
+theorem squares_le (x : Vec Ω) : ∑ a ∈ T, ‖L a x‖^2 ≤ ‖x‖^2 :=
+  (le_add_of_nonneg_left (sq_nonneg _)).trans_eq (h.squares x)
+
+theorem squares_orthogonal {x : Vec Ω} (hx : x ∈ (F.fixed v T)ᗮ) :
+    ∑ a ∈ T, ‖L a x‖^2 = ‖x‖^2 := by
+  have h0 := (Submodule.mem_orthogonal' _ _).mp hx _ (h.passes x)
+  rw [← h.inner_left (h.passes x)] at h0
+  simpa only [inner_self_eq_zero.mp h0,norm_zero,zero_pow (by decide : (2:ℕ) ≠ 0),zero_add]
+    using h.squares x
+
+end Split
+
+structure Cover (F : Frame Ω l) (v : Vec Ω) (T : Finset (Label l))
+    (C : Fin m → Finset (Label l)) (P : Fin m → Op Ω) : Prop where
+  sub : ∀ i, C i ⊆ T
+  all : ∀ a ∈ T, ∃ i, a ∈ C i
+  part : ∀ i, ∃ L', F.Split v (C i) (P i) L'
+
+namespace Cover
+
+variable {C : Fin m → Finset (Label l)} {P : Fin m → Op Ω}
+    (hc : F.Cover v T C P)
+
+def penalty (P : Fin m → Op Ω) : Op Ω := ∑ i, (1 - P i)
+
+theorem penalty_energy (P : Fin m → Op Ω) (x : Vec Ω) :
+    energy (penalty P) x = ∑ i, energy (1 - P i) x := by
+  simp only [penalty,energy,LinearMap.sum_apply,inner_sum,Complex.re_sum]
+
+include hc
+
+theorem penalty_symmetric : (penalty P).IsSymmetric := by
   intro x y
   simp only [penalty,LinearMap.sum_apply,inner_sum,sum_inner]
-  exact sum_congr rfl fun a _ => F.fail_symmetric v a x y
+  exact sum_congr rfl fun i _ => (hc.part i).choose_spec.symmetric x y
 
-theorem penalty_energy (v x : Vec Ω) (T : Finset (Label l)) :
-    energy (F.penalty v T) x = ∑ a ∈ T, ‖F.failTest v a x‖^2 := by
-  simp only [energy,penalty,LinearMap.sum_apply,inner_sum,Complex.re_sum]
-  exact sum_congr rfl fun a _ => F.fail_energy v a x
-
-theorem penalty_small {v x : Vec Ω} {T : Finset (Label l)}
-    (hx : x ∈ F.fixed v T) (y : Vec Ω) :
-    energy (F.penalty v T) y ≤ T.card * ‖x - y‖^2 := by
-  rw [F.penalty_energy, ← nsmul_eq_mul,← sum_const]
-  refine sum_le_sum fun a ha => ?_
-  have hn := F.norm_fail v a (x-y)
-  rw [map_sub,F.fail_zero (hx a ha),zero_sub,norm_neg] at hn
-  exact pow_le_pow_left₀ (norm_nonneg _) hn _
-
-theorem penalty_gap (v : Vec Ω) (T : Finset (Label l)) (hc : F.Compatible T)
-    {x : Vec Ω} (hx : x ∈ (F.fixed v T)ᗮ) : ‖x‖^2 ≤ energy (F.penalty v T) x := by
-  obtain ⟨y,hy,_,hd,_⟩ := F.union_bound v T hc x
-  rw [F.penalty_energy]
-  refine le_trans ?_ hd
-  have e := (Submodule.mem_orthogonal' _ _).mp hx y hy
-  rw [norm_sub_sq (𝕜 := ℂ),e]
+theorem penalty_small {x : Vec Ω} (hx : x ∈ F.fixed v T) (y : Vec Ω) :
+    energy (penalty P) y ≤ m * ‖x-y‖^2 := by
+  rw [penalty_energy]
+  refine (sum_le_sum (s := univ) (fun i _ => (hc.part i).choose_spec.residual_small
+    (x := x) (fun a ha => hx a (hc.sub i ha)) y)).trans (le_of_eq ?_)
   simp
 
+theorem penalty_gap (hT : F.Compatible T)
+    {x : Vec Ω} (hx : x ∈ (F.fixed v T)ᗮ) : ‖x‖^2 ≤ energy (penalty P) x := by
+  obtain ⟨Y,L,h⟩ := F.first_failure v T hT
+  rw [penalty_energy,← h.squares_orthogonal hx]
+  calc
+    _ ≤ ∑ a ∈ T, ∑ i, ‖L a (x - P i x)‖^2 := by
+      refine sum_le_sum fun a ha => ?_
+      obtain ⟨i,hi⟩ := hc.all a ha
+      have hz := h.kills a ha (P i x) ((hc.part i).choose_spec.passes x a hi)
+      have he : L a (x - P i x) = L a x := by rw [map_sub,hz,sub_zero]
+      exact (congrArg (fun z => ‖z‖^2) he.symm).trans_le
+        (single_le_sum (f := fun j => ‖L a (x - P j x)‖^2) (fun j _ => sq_nonneg _)
+          (mem_univ i))
+    _ ≤ _ := by
+      rw [sum_comm]
+      exact sum_le_sum fun i _ =>
+        (h.squares_le _).trans_eq ((hc.part i).choose_spec.residual_energy x).symm
+
+end Cover
 end Frame
 
 end TruthMines.Results.StabilizerBarrier

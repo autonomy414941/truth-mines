@@ -32,42 +32,59 @@ theorem split_norm (x : Vec (Sector ρ ν)) : ‖inside x‖^2 + outside x = ‖
 namespace Model
 
 variable (M : Model (Sector ρ ν) l m) {b : ℝ} {v : Vec (Sector ρ ν)}
-  {C : Finset (Label l)}
+  {T : Finset (Label l)}
 
-theorem failure_identical (hp : Protected M b) (v : Vec (Sector ρ ν)) (p : Label l)
-    (h : p ∈ M.words) : identical (M.frame.failTest v p) := by
-  obtain ⟨i,hi⟩ := (M.mem_words _).mp h
-  intro a c x y
-  rw [M.frame.fail_apply,M.frame.fail_apply,inner_smul_right,inner_smul_right,
-    inner_sub_right, inner_sub_right,inner_copy a c]
-  rcases M.frame.signed_cases v p with e|e
-  · rw [e,hp.2 i p hi a c]
+theorem block_identical (hp : Protected M b) (i : Fin m) {A : Op (Sector ρ ν)}
+    (ha : A ∈ M.frame.algebra (M.block i)) : identical A := by
+  unfold Frame.algebra at ha
+  induction ha using Submodule.span_induction with
+  | mem A h =>
+    obtain ⟨p,hp',rfl⟩ := h
+    exact hp.2 i p hp'
+  | zero => intro a c x y; simp
+  | add A D _ _ hA hD =>
+    intro a c x y
+    rw [LinearMap.add_apply,inner_add_right,LinearMap.add_apply,inner_add_right,
+      hA a c,hD a c]
     by_cases h : a = c <;> simp [h]
-  · rw [e,LinearMap.neg_apply,LinearMap.neg_apply,inner_neg_right,inner_neg_right,
-      hp.2 i p hi a c]
+  | smul z A _ hA =>
+    intro a c x y
+    rw [LinearMap.smul_apply,inner_smul_right,LinearMap.smul_apply,inner_smul_right,hA a c]
     by_cases h : a = c <;> simp [h]
 
-theorem penalty_identical (hp : Protected M b) (v : Vec (Sector ρ ν))
-    (hc : C ⊆ M.words) : identical (M.frame.penalty v C) := by
-  intro a c x y
-  rw [Frame.penalty,LinearMap.sum_apply,LinearMap.sum_apply,inner_sum,inner_sum]
-  by_cases h : a = c
-  · rw [ite_eq_left h]
-    exact sum_congr rfl fun p h' => (M.failure_identical hp v p (hc h') a c x y).trans (ite_eq_left h)
-  · rw [ite_eq_right h]
-    exact sum_eq_zero fun p h' => (M.failure_identical hp v p (hc h') a c x y).trans (ite_eq_right h)
+theorem grouped (hp : Protected M b) (hv : M.Outcome T v) :
+    ∃ (C : Fin m → Finset (Label l)) (P : Fin m → Op (Sector ρ ν)),
+      M.frame.Cover v T C P ∧ identical (Frame.Cover.penalty P) := by
+  let C := fun i => T.filter fun a => a ∈ M.block i
+  have hs (i : Fin m) : C i ⊆ T := filter_subset _ _
+  have hc (i : Fin m) : M.frame.Compatible (C i) :=
+    fun a ha p hp' => hv.selected.compatible a (hs i ha) p (hs i hp')
+  choose P L h using fun i => M.frame.first_failure v (C i) (hc i)
+  refine ⟨C,P,⟨hs,?_,fun i => ⟨L i,h i⟩⟩,?_⟩
+  · intro a ha
+    obtain ⟨i,hi⟩ := (M.mem_words _).mp (hv.selected.sub ha)
+    exact ⟨i,mem_filter.mpr ⟨ha,hi⟩⟩
+  · have he (i : Fin m) : identical (1 - P i) :=
+      M.block_identical hp i ((M.frame.algebra (M.block i)).sub_mem (M.frame.algebra_one _)
+        ((h i).member _ fun a ha => (mem_filter.mp ha).2))
+    intro a c x y
+    rw [Frame.Cover.penalty,LinearMap.sum_apply,LinearMap.sum_apply,inner_sum,inner_sum]
+    by_cases hh : a = c
+    · rw [ite_eq_left hh]
+      exact sum_congr rfl fun i _ => (he i a c x y).trans (ite_eq_left hh)
+    · rw [ite_eq_right hh]
+      exact sum_eq_zero fun i _ => (he i a c x y).trans (ite_eq_right hh)
 
-theorem cut_strict {x : Vec (Sector ρ ν)} (hn : x ≠ 0) (hx : x ∈ M.frame.fixed v C)
-    (hc : C.card ≤ k*m) {η : ℝ} (hη : (1 + 2 * (k : ℝ) * m) * η < 1)
+theorem cut_strict {C : Fin m → Finset (Label l)} {P : Fin m → Op (Sector ρ ν)}
+    (hc : M.frame.Cover v T C P) {x : Vec (Sector ρ ν)} (hn : x ≠ 0)
+    (hx : x ∈ M.frame.fixed v T) {η : ℝ} (hη : (1 + 2 * (m : ℝ)) * η < 1)
     (ho : outside x ≤ η * ‖x‖^2) :
-    energy (M.frame.penalty v C) (inside x) < 1/2 * ‖inside x‖^2 := by
-  have he := M.frame.penalty_small hx (inside x)
+    energy (Frame.Cover.penalty P) (inside x) < 1/2 * ‖inside x‖^2 := by
+  have he := hc.penalty_small hx (inside x)
   rw [exterior_norm] at he
-  have hc' : (C.card : ℝ) ≤ k * (m : ℝ) := by exact_mod_cast hc
-  have he' := he.trans (mul_le_mul_of_nonneg_right hc' (outside_nonneg x))
-  have h₁ := mul_le_mul_of_nonneg_left ho (by positivity : 0 ≤ 1 + 2 * (k : ℝ) * m)
+  have h₁ := mul_le_mul_of_nonneg_left ho (by positivity : 0 ≤ 1 + 2 * (m : ℝ))
   have h₂ := mul_lt_mul_of_pos_right hη (pow_pos (norm_pos_iff.mpr hn) 2)
-  linarith only [he',h₁,h₂,split_norm x]
+  linarith only [he,h₁,h₂,split_norm x]
 
 end Model
 

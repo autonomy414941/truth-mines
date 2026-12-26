@@ -23,9 +23,6 @@ variable {ρ ν : Type} [Fintype ρ] [Fintype ν] {l m k g : ℕ}
 
 def outside (w : Vec (Sector ρ ν)) : ℝ := ∑ i : ν, ‖w (.inr i)‖^2
 
-theorem outside_nonneg (w : Vec (Sector ρ ν)) : 0 ≤ outside w :=
-  sum_nonneg fun _ _ => sq_nonneg _
-
 namespace Model
 
 variable (M : Model (Sector ρ ν) l m) {T : Finset (Label l)} {v w : Vec (Sector ρ ν)}

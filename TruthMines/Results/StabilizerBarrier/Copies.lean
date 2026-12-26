@@ -82,13 +82,6 @@ theorem ortho_copy (a : Fin 3) (x : Vec ρ) (w : Vec (Sector ρ ν)) :
     simp [hb]
   · simp
 
-theorem inner_copy (a c : Fin 3) (x y : Vec ρ) :
-    ⟪copy (ν := ν) a x,copy c y⟫_ℂ =
-      if a = c then ⟪copy (ν := ν) 0 x,copy 0 y⟫_ℂ else 0 := by
-  rw [ortho_copy,ortho_copy 0 x]
-  simp only [PiLp.inner_apply,row_apply,copy_left]
-  by_cases h : a = c <;> simp [h]
-
 def compress (G : Op (Sector ρ ν)) : Op ρ := (row 0).comp (G.comp (col 0))
 
 def identical (G : Op (Sector ρ ν)) : Prop :=
