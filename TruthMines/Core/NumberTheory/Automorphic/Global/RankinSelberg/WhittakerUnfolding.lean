@@ -960,131 +960,35 @@ theorem mirabolicDomain_integrable_ae
   rw [he]
   exact hInt.mul_const tw⁻¹
 
-/-- **All-rank global Rankin–Selberg mirabolic unfolding** (Jacquet–Shalika 1981, I, §4.4):
-for every rank `n + 1 ≥ 1`, every Schwartz–Bruhat vector test `Φ`, every Hecke character `ω`,
-every pair of rapid-input automorphic functions `φ₁, φ₂`, and every `s : ℂ` with `3 < s.re`,
-the global pairing unfolds unconditionally to `P_{n+1}(K) \ GL_{n+1}^1(𝔸_K) × (K^× \ 𝔸_K^×)`.
-The threshold `3 < s.re` comes from the crude `|t|^{-3n}` majorant in
-`tsum_norm_rowScaleRight_le_one_le`, not from the natural convergence range `1 < s.re`. -/
-theorem globalRankinSelberg_mirabolic_unfolding
-    {Φ : (Fin (n + 1) → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin (n + 1)) K)
-    {μ : Measure (normOneGL (n + 1) K)} [μ.IsHaarMeasure]
-    (ω : CFT.Hecke K) (φ₁ φ₂ : GlobalRapidInput μ) {s : ℂ} (hs : 3 < s.re) :
-    globalRankinSelberg Φ ω φ₁ φ₂ s =
-      ∫ t, (∫ g in mirabolicDomain n K,
-          (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
-            Φ (rowScaleRight t g.val (diagVec (Fin (n + 1)) K (lastMatrixRow 1)))
-          ∂μ) * ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ (((n + 1 : ℕ) : ℂ) * s))
-        ∂Idele.classSlice K := by
-  let N := n + 1
-  let e₀ : Fin N → Adele K := diagVec (Fin N) K (lastMatrixRow 1)
-  let eC := mirabolicCosetEquivNonzeroRow n K
-  let F (g : normOneGL N K) (t : Idele K) : ℂ :=
-    (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
-      Φ (rowScaleRight t g.val e₀) *
-      ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))
+set_option maxHeartbeats 800000 in
+/-- Folding a jointly measurable integrand over the rational mirabolic
+tiles. This is the common measure identity for both fixed and
+row-dependent Schwartz--Bruhat tests. -/
+theorem integral_tsum_mirabolicDomain
+    (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
+    (F : normOneGL (n+1) K→Idele K→ℂ)
+    (hFm : Measurable (Function.uncurry F))
+    (hfin : (∫⁻ g in exactDomain (rationalNormOneGL (n+1) K).range,∫⁻ t,
+      ∑' c : GeneralLinearGroup (Fin (n+1)) K ⧸ mirabolicSubgroup (n+1) K,
+        ‖F (rationalNormOneGL (n+1) K c.out⁻¹*g) t‖ₑ
+      ∂Idele.classSlice K ∂μ)<⊤) :
+    (∫ g in exactDomain (rationalNormOneGL (n+1) K).range,∫ t,
+      ∑' c : GeneralLinearGroup (Fin (n+1)) K ⧸ mirabolicSubgroup (n+1) K,
+        F (rationalNormOneGL (n+1) K c.out⁻¹*g) t
+      ∂Idele.classSlice K ∂μ) =
+    ∫ t,∫ g in mirabolicDomain n K,F g t ∂μ ∂Idele.classSlice K := by
+  let N := n+1
   let Γ := (rationalNormOneGL N K).range
   let D := exactDomain Γ
   let C := GeneralLinearGroup (Fin N) K ⧸ mirabolicSubgroup N K
   let : MeasurableSpace C := ⊤
-  have : DiscreteMeasurableSpace C := ⟨fun _ => trivial⟩
-  have : Countable C := countable_gl_quotient N K _
-  have hs1 : 1 < s.re := by linarith
-  have hs_ne : ω = 1 → s ≠ 0 ∧ s ≠ 1 := by
-    intro _; constructor <;> rintro rfl <;> norm_num at hs1
-  have hΦ_cont : Continuous Φ := by
-    induction hΦ using Submodule.span_induction with
-    | mem _ hf =>
-      obtain ⟨T, rfl⟩ := hf
-      exact T.continuous
-    | zero => exact continuous_zero
-    | add _ _ _ _ hf hg => exact hf.add hg
-    | smul a _ _ hf => exact continuous_const.mul hf
-  have hF_meas (c : C) : Measurable (Function.uncurry fun (g : normOneGL N K) (t : Idele K) =>
-      F (rationalNormOneGL N K c.out⁻¹ * g) t) := by
-    have hφ : Measurable (fun p : normOneGL N K × Idele K =>
-        φ₁.toFun (rationalNormOneGL N K c.out⁻¹ * p.1).val *
-          starRingEnd ℂ (φ₂.toFun (rationalNormOneGL N K c.out⁻¹ * p.1).val)) :=
-      ((φ₁.continuous_on_norm_one.comp (continuous_const.mul continuous_fst)).mul
-        (continuous_star.comp (φ₂.continuous_on_norm_one.comp (continuous_const.mul continuous_fst)))).measurable
-    have hrow_cont : Continuous (fun p : normOneGL N K × Idele K =>
-        rowScaleRight p.2 (rationalNormOneGL N K c.out⁻¹ * p.1).val e₀) := by
-      refine continuous_pi fun j => ?_
-      change Continuous (fun p : normOneGL N K × Idele K =>
-        Idele.toAdele p.2 * (e₀ ᵥ* (rationalNormOneGL N K c.out⁻¹ * p.1).val.val) j)
-      refine (Idele.continuous_toAdele.comp continuous_snd).mul ?_
-      have hM : Continuous (fun p : normOneGL N K × Idele K =>
-          ((rationalNormOneGL N K c.out⁻¹ * p.1).val.val : Matrix (Fin N) (Fin N) (Adele K))) :=
-        (Units.continuous_val (M := Matrix (Fin N) (Fin N) (Adele K))).comp
-          (continuous_subtype_val.comp (continuous_const.mul continuous_fst))
-      change Continuous (fun p : normOneGL N K × Idele K =>
-        ∑ i : Fin N, e₀ i * (rationalNormOneGL N K c.out⁻¹ * p.1).val.val i j)
-      exact continuous_finsetSum _ fun i _ =>
-        continuous_const.mul ((continuous_apply j).comp ((continuous_apply i).comp hM))
-    have htwist : Measurable (fun p : normOneGL N K × Idele K =>
-        (ω p.2 : ℂ) * (Idele.moduleCharacter p.2 : ℂ) ^ ((N : ℂ) * s)) :=
-      (ω.continuous_zetaTwist ((N : ℂ) * s)).measurable.comp measurable_snd
-    exact (hφ.mul (hΦ_cont.comp hrow_cont).measurable).mul htwist
-  have hF_norm_eq (g : normOneGL N K) (t : Idele K) (c : C) :
-      ‖F (rationalNormOneGL N K c.out⁻¹ * g) t‖ₑ =
-      ‖(φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
-        Φ (rowScaleRight t g.val (diagVec (Fin N) K (eC c).val)) *
-        ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))‖ₑ := by
-    congr 1
-    dsimp only [F]
-    rw [show (rationalNormOneGL N K c.out⁻¹ * g).val = rationalGL N K c.out⁻¹ * g.val from rfl,
-      φ₁.automorphic_left c.out⁻¹ g.val, φ₂.automorphic_left c.out⁻¹ g.val,
-      show (eC c).val = lastMatrixRow c.out⁻¹ from by
-        simpa [eC, inverseCoset_out_inv] using mirabolicCosetEquivNonzeroRow_apply c.out⁻¹,
-      rowScaleRight_diagVec_lastMatrixRow t g.val c.out⁻¹]
-  have hfin : (∫⁻ g in D, ∫⁻ t, ∑' c : C, ‖F (rationalNormOneGL N K c.out⁻¹ * g) t‖ₑ
-      ∂Idele.classSlice K ∂μ) < ⊤ := by
-    have h := lintegral_tsum_majorant_lt_top hΦ ω φ₁ φ₂ hs
-    refine lt_of_eq_of_lt ?_ h
-    apply lintegral_congr; intro g
-    apply lintegral_congr; intro t
-    simp_rw [hF_norm_eq g t]
-    exact eC.tsum_eq fun ξ =>
-      ‖(φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
-        Φ (rowScaleRight t g.val (diagVec (Fin N) K ξ.1)) *
-        ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))‖ₑ
-  -- Step 1: Rewrite LHS as `∫ g in D, ∫ t, ∑' c, F (γ_c g) t`.
-  rw [globalRankinSelberg_eq_integral_mirabolicEisenstein (Nat.succ_pos n) hΦ ω φ₁ φ₂ hs_ne]
-  have hL_eq :
-      (∫ g in D, (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
-        mirabolicEisenstein Φ ω g.val s ∂μ) =
-      ∫ g in D, ∫ t, ∑' c : C, F (rationalNormOneGL N K c.out⁻¹ * g) t ∂Idele.classSlice K ∂μ := by
-    apply integral_congr_ae
-    refine Filter.Eventually.of_forall fun g => ?_
-    dsimp only
-    rw [mirabolicEisenstein_eq_on_re_gt_one (Nat.succ_pos n) hΦ ω g.val hs1,
-      show determinantModulus N K g.val = 1 from g.property, Complex.ofReal_one,
-      Complex.one_cpow, one_mul]
-    unfold mirabolicZeta Thesis.Tate.zeta
-    rw [← integral_const_mul]
-    apply integral_congr_ae
-    refine Filter.Eventually.of_forall fun t => ?_
-    unfold Thesis.Tate.twist
-    have hθ : mirabolicTheta Φ g.val t =
-        ∑' c : C, Φ (rowScaleRight t (rationalNormOneGL N K c.out⁻¹ * g).val e₀) := by
-      unfold mirabolicTheta
-      rw [← eC.tsum_eq]
-      apply tsum_congr
-      intro c
-      have hrow : (eC c).val = lastMatrixRow c.out⁻¹ := by
-        simpa [eC, inverseCoset_out_inv] using mirabolicCosetEquivNonzeroRow_apply c.out⁻¹
-      rw [hrow, rowScaleRight_diagVec_lastMatrixRow]
-      rfl
-    dsimp only
-    rw [hθ, ← tsum_mul_right, ← tsum_mul_left]
-    apply tsum_congr
-    intro c
-    dsimp only [F]
-    rw [show (rationalNormOneGL N K c.out⁻¹ * g).val = rationalGL N K c.out⁻¹ * g.val from rfl,
-      φ₁.automorphic_left c.out⁻¹ g.val, φ₂.automorphic_left c.out⁻¹ g.val,
-      CFT.Hecke.zetaTwist_apply, show (n.succ : ℂ) = (N : ℂ) from rfl]
-    ring
-  rw [hL_eq]
+  have : DiscreteMeasurableSpace C := ⟨fun _=>trivial⟩
+  have : Countable (Fin N→K) :=
+    (principalEquivVec (Fin N) K).countable_iff.mpr (principalVec_countable (Fin N) K)
+  have : Countable C := (mirabolicCosetEquivNonzeroRow n K).countable_iff.mpr Subtype.countable
+  have hF_meas (c : C) : Measurable (Function.uncurry fun g t=>
+      F (rationalNormOneGL N K c.out⁻¹*g) t) :=
+    hFm.comp ((measurable_const.mul measurable_fst).prodMk measurable_snd)
   -- Step 2: Swap `∫ g`, `∫ t`, and `∑' c` using Tonelli/Fubini on the finite triple integral.
   let ν := μ.restrict D
   let σ := Idele.classSlice K
@@ -1180,18 +1084,8 @@ theorem globalRankinSelberg_mirabolic_unfolding
     exact hL'.symm.trans ((hL.symm.trans hR).trans hR')
   rw [hswap_c]
   have hInt_dom : IntegrableOn (fun g : normOneGL N K => F g t) (mirabolicDomain n K) μ := by
-    have hmeas_g : Measurable (fun g : normOneGL N K => F g t) := by
-      have hφ : Continuous (fun g : normOneGL N K =>
-          φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) :=
-        φ₁.continuous_on_norm_one.mul (continuous_star.comp φ₂.continuous_on_norm_one)
-      have hrow : Continuous (fun g : normOneGL N K => rowScaleRight t g.val e₀) := by
-        refine continuous_pi fun j => continuous_const.mul ?_
-        have hM : Continuous (fun g : normOneGL N K => (g.val.val : Matrix (Fin N) (Fin N) (Adele K))) :=
-          (Units.continuous_val (M := Matrix (Fin N) (Fin N) (Adele K))).comp continuous_subtype_val
-        change Continuous (fun g : normOneGL N K => ∑ i : Fin N, e₀ i * g.val.val i j)
-        exact continuous_finsetSum _ fun i _ =>
-          continuous_const.mul ((continuous_apply j).comp ((continuous_apply i).comp hM))
-      exact (hφ.mul (hΦ_cont.comp hrow)).measurable.mul measurable_const
+    have hmeas_g : Measurable (fun g : normOneGL N K => F g t) :=
+      hFm.comp (measurable_id.prodMk measurable_const)
     refine ⟨hmeas_g.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_enorm, lintegral_mirabolicDomain_eq_tsum μ hmeas_g.enorm]
     have hmeas_Ft : Measurable (fun p : normOneGL N K × C =>
@@ -1232,6 +1126,117 @@ theorem globalRankinSelberg_mirabolic_unfolding
         exact hg ((mul_left_cancel heq) ▸ hg')
       rw [Set.indicator_of_notMem hg, Set.indicator_of_notMem hni]
   rw [hfold]
+
+/-- **All-rank global Rankin–Selberg mirabolic unfolding** (Jacquet–Shalika 1981, I, §4.4):
+for every rank `n + 1 ≥ 1`, every Schwartz–Bruhat vector test `Φ`, every Hecke character `ω`,
+every pair of rapid-input automorphic functions `φ₁, φ₂`, and every `s : ℂ` with `3 < s.re`,
+the global pairing unfolds unconditionally to `P_{n+1}(K) \ GL_{n+1}^1(𝔸_K) × (K^× \ 𝔸_K^×)`.
+The threshold `3 < s.re` comes from the crude `|t|^{-3n}` majorant in
+`tsum_norm_rowScaleRight_le_one_le`, not from the natural convergence range `1 < s.re`. -/
+theorem globalRankinSelberg_mirabolic_unfolding
+    {Φ : (Fin (n + 1) → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin (n + 1)) K)
+    {μ : Measure (normOneGL (n + 1) K)} [μ.IsHaarMeasure]
+    (ω : CFT.Hecke K) (φ₁ φ₂ : GlobalRapidInput μ) {s : ℂ} (hs : 3 < s.re) :
+    globalRankinSelberg Φ ω φ₁ φ₂ s =
+      ∫ t, (∫ g in mirabolicDomain n K,
+          (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
+            Φ (rowScaleRight t g.val (diagVec (Fin (n + 1)) K (lastMatrixRow 1)))
+          ∂μ) * ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ (((n + 1 : ℕ) : ℂ) * s))
+        ∂Idele.classSlice K := by
+  let N := n + 1
+  let e₀ : Fin N → Adele K := diagVec (Fin N) K (lastMatrixRow 1)
+  let eC := mirabolicCosetEquivNonzeroRow n K
+  let F (g : normOneGL N K) (t : Idele K) : ℂ :=
+    (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
+      Φ (rowScaleRight t g.val e₀) *
+      ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))
+  let Γ := (rationalNormOneGL N K).range
+  let D := exactDomain Γ
+  let C := GeneralLinearGroup (Fin N) K ⧸ mirabolicSubgroup N K
+  let : MeasurableSpace C := ⊤
+  have : DiscreteMeasurableSpace C := ⟨fun _ => trivial⟩
+  have : Countable C := countable_gl_quotient N K _
+  have hs1 : 1 < s.re := by linarith
+  have hs_ne : ω = 1 → s ≠ 0 ∧ s ≠ 1 := by
+    intro _; constructor <;> rintro rfl <;> norm_num at hs1
+  have hΦ_cont : Continuous Φ := by
+    induction hΦ using Submodule.span_induction with
+    | mem _ hf =>
+      obtain ⟨T, rfl⟩ := hf
+      exact T.continuous
+    | zero => exact continuous_zero
+    | add _ _ _ _ hf hg => exact hf.add hg
+    | smul a _ _ hf => exact continuous_const.mul hf
+  have hFm : Measurable (Function.uncurry F) := by
+    have hφ : Continuous (fun p : normOneGL N K × Idele K=>
+        φ₁.toFun p.1.val*starRingEnd ℂ (φ₂.toFun p.1.val)) :=
+      (φ₁.continuous_on_norm_one.comp continuous_fst).mul
+        (continuous_star.comp (φ₂.continuous_on_norm_one.comp continuous_fst))
+    exact ((hφ.mul (hΦ_cont.comp (continuous_rowScaleRight_normOne_prod e₀))).mul
+      ((ω.continuous_zetaTwist ((N:ℂ)*s)).comp continuous_snd)).measurable
+  have hF_norm_eq (g : normOneGL N K) (t : Idele K) (c : C) :
+      ‖F (rationalNormOneGL N K c.out⁻¹ * g) t‖ₑ =
+      ‖(φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
+        Φ (rowScaleRight t g.val (diagVec (Fin N) K (eC c).val)) *
+        ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))‖ₑ := by
+    congr 1
+    dsimp only [F]
+    rw [show (rationalNormOneGL N K c.out⁻¹ * g).val = rationalGL N K c.out⁻¹ * g.val from rfl,
+      φ₁.automorphic_left c.out⁻¹ g.val, φ₂.automorphic_left c.out⁻¹ g.val,
+      show (eC c).val = lastMatrixRow c.out⁻¹ from by
+        simpa [eC, inverseCoset_out_inv] using mirabolicCosetEquivNonzeroRow_apply c.out⁻¹,
+      rowScaleRight_diagVec_lastMatrixRow t g.val c.out⁻¹]
+  have hfin : (∫⁻ g in D, ∫⁻ t, ∑' c : C, ‖F (rationalNormOneGL N K c.out⁻¹ * g) t‖ₑ
+      ∂Idele.classSlice K ∂μ) < ⊤ := by
+    have h := lintegral_tsum_majorant_lt_top hΦ ω φ₁ φ₂ hs
+    refine lt_of_eq_of_lt ?_ h
+    apply lintegral_congr; intro g
+    apply lintegral_congr; intro t
+    simp_rw [hF_norm_eq g t]
+    exact eC.tsum_eq fun ξ =>
+      ‖(φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
+        Φ (rowScaleRight t g.val (diagVec (Fin N) K ξ.1)) *
+        ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ) ^ ((N : ℂ) * s))‖ₑ
+  -- Step 1: Rewrite LHS as `∫ g in D, ∫ t, ∑' c, F (γ_c g) t`.
+  rw [globalRankinSelberg_eq_integral_mirabolicEisenstein (Nat.succ_pos n) hΦ ω φ₁ φ₂ hs_ne]
+  have hL_eq :
+      (∫ g in D, (φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
+        mirabolicEisenstein Φ ω g.val s ∂μ) =
+      ∫ g in D, ∫ t, ∑' c : C, F (rationalNormOneGL N K c.out⁻¹ * g) t ∂Idele.classSlice K ∂μ := by
+    apply integral_congr_ae
+    refine Filter.Eventually.of_forall fun g => ?_
+    dsimp only
+    rw [mirabolicEisenstein_eq_on_re_gt_one (Nat.succ_pos n) hΦ ω g.val hs1,
+      show determinantModulus N K g.val = 1 from g.property, Complex.ofReal_one,
+      Complex.one_cpow, one_mul]
+    unfold mirabolicZeta Thesis.Tate.zeta
+    rw [← integral_const_mul]
+    apply integral_congr_ae
+    refine Filter.Eventually.of_forall fun t => ?_
+    unfold Thesis.Tate.twist
+    have hθ : mirabolicTheta Φ g.val t =
+        ∑' c : C, Φ (rowScaleRight t (rationalNormOneGL N K c.out⁻¹ * g).val e₀) := by
+      unfold mirabolicTheta
+      rw [← eC.tsum_eq]
+      apply tsum_congr
+      intro c
+      have hrow : (eC c).val = lastMatrixRow c.out⁻¹ := by
+        simpa [eC, inverseCoset_out_inv] using mirabolicCosetEquivNonzeroRow_apply c.out⁻¹
+      rw [hrow, rowScaleRight_diagVec_lastMatrixRow]
+      rfl
+    dsimp only
+    rw [hθ, ← tsum_mul_right, ← tsum_mul_left]
+    apply tsum_congr
+    intro c
+    dsimp only [F]
+    rw [show (rationalNormOneGL N K c.out⁻¹ * g).val = rationalGL N K c.out⁻¹ * g.val from rfl,
+      φ₁.automorphic_left c.out⁻¹ g.val, φ₂.automorphic_left c.out⁻¹ g.val,
+      CFT.Hecke.zetaTwist_apply, show (n.succ : ℂ) = (N : ℂ) from rfl]
+    ring
+  rw [hL_eq]
+  rw [integral_tsum_mirabolicDomain μ F hFm hfin]
+  apply integral_congr_ae
+  filter_upwards with t
   dsimp only [F]
   exact integral_mul_const _ _
 

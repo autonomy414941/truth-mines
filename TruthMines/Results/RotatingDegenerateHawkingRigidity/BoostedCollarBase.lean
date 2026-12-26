@@ -28,7 +28,7 @@ namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 4D Pole-Free `ℝ × Vec3 × ℝ` Lifting Constructors -/
 
-private lemma hasDerivAt_pair4 {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma hasDerivAt_geom_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : ℝ → E} {g : ℝ → F} {f' : E} {g' : F} {x : ℝ}
     (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
     HasDerivAt (fun z => (f z, g z)) (f', g') x := by
@@ -115,8 +115,8 @@ def mkUncutoffTransportProfile4D_of_C1Vec3Phase (F : ℝ → Vec3 → ℝ → �
         (hC1.contDiffAt (hOpen_S.mem_nhds hp_mem)).differentiableAt one_ne_zero
       have hγ : HasDerivAt (fun z => (clampUpperC2 b z, sphereChartClamped2 y φ, ψ))
           (clampUpperC2Deriv b t, (0 : Vec3), (0 : ℝ)) t :=
-        hasDerivAt_pair4 (hasDerivAt_clampUpperC2 b t)
-          (hasDerivAt_pair4 (hasDerivAt_const t _) (hasDerivAt_const t _))
+        hasDerivAt_geom_pair (hasDerivAt_clampUpperC2 b t)
+          (hasDerivAt_geom_pair (hasDerivAt_const t _) (hasDerivAt_const t _))
       have hcomp := hdiff.hasFDerivAt.comp_hasDerivAt t hγ
       have hv : (clampUpperC2Deriv b t, (0 : Vec3), (0 : ℝ)) =
           (clampUpperC2Deriv b t) • e_t := by
@@ -387,8 +387,8 @@ lemma lift4_derivs_t {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
   have hOpen_S : IsOpen (Iio b_ext ×ˢ (O_S2 ×ˢ (Set.univ : Set ℝ))) :=
     isOpen_Iio.prod (hOpen_O.prod isOpen_univ)
   have hmem := lift4Pt_mem hb_ext hS2_O (t, y, φ, ψ)
-  have hγ := hasDerivAt_pair4 (hasDerivAt_clampUpperC2 b t)
-    (hasDerivAt_pair4 (hasDerivAt_const t (sphereChartClamped2 y φ)) (hasDerivAt_const t ψ))
+  have hγ := hasDerivAt_geom_pair (hasDerivAt_clampUpperC2 b t)
+    (hasDerivAt_geom_pair (hasDerivAt_const t (sphereChartClamped2 y φ)) (hasDerivAt_const t ψ))
   have hv_et : (clampUpperC2Deriv b t, (0 : Vec3), (0 : ℝ)) = (c' t) • lift4Et := by
     ext <;> simp [c', lift4Et]
   have hgen : ∀ v : DomVec3Phase,
@@ -434,8 +434,8 @@ lemma lift4_derivs_y {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
   have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
   have hmem : (c t, sphereChart2 y φ, ψ) ∈ Iio b_ext ×ˢ (O_S2 ×ˢ (Set.univ : Set ℝ)) := by
     rw [← sphereChartClamped2_eq_of_mem hy_c]; exact lift4Pt_mem hb_ext hS2_O (t, y, φ, ψ)
-  have hγ := hasDerivAt_pair4 (hasDerivAt_const y (c t))
-    (hasDerivAt_pair4 (hasDerivAt_sphereChart2_y_vec hy φ) (hasDerivAt_const y ψ))
+  have hγ := hasDerivAt_geom_pair (hasDerivAt_const y (c t))
+    (hasDerivAt_geom_pair (hasDerivAt_sphereChart2_y_vec hy φ) (hasDerivAt_const y ψ))
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have heq : (fun z => G (c t, sphereChartClamped2 z φ, ψ)) =ᶠ[nhds y]
         fun z => G (c t, sphereChart2 z φ, ψ) := by
@@ -457,8 +457,8 @@ lemma lift4_derivs_y {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
         fun z => fderiv ℝ G (c t, sphereChart2 z φ, ψ) (0, sphereChartDy3 z φ, 0) := by
       filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
       rw [sphereChartClamped2_eq_of_mem ⟨hz.1.le, hz.2.le⟩]
-    have hv := hasDerivAt_pair4 (hasDerivAt_const y (0 : ℝ))
-      (hasDerivAt_pair4 (hasDerivAt_sphereChartDy3_y hy φ) (hasDerivAt_const y (0 : ℝ)))
+    have hv := hasDerivAt_geom_pair (hasDerivAt_const y (0 : ℝ))
+      (hasDerivAt_geom_pair (hasDerivAt_sphereChartDy3_y hy φ) (hasDerivAt_const y (0 : ℝ)))
     have h2 := (c2_second_deriv_along4 hOpen_S hC2 hmem hγ hv).congr_of_eventuallyEq heq
     rwa [← sphereChartClamped2_eq_of_mem hy_c φ] at h2
   · have heq : (fun z => fderiv ℝ G (c t, sphereChartClamped2 z φ, ψ)
@@ -469,8 +469,8 @@ lemma lift4_derivs_y {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
       rw [sphereChartClamped2_eq_of_mem hzc]
       unfold sphereChartClampedDphi3 sphereChartDphi3
       rw [clampLat1_eq_of_mem hzc]
-    have hv := hasDerivAt_pair4 (hasDerivAt_const y (0 : ℝ))
-      (hasDerivAt_pair4 (hasDerivAt_sphereChartDphi3_y hy φ) (hasDerivAt_const y (0 : ℝ)))
+    have hv := hasDerivAt_geom_pair (hasDerivAt_const y (0 : ℝ))
+      (hasDerivAt_geom_pair (hasDerivAt_sphereChartDphi3_y hy φ) (hasDerivAt_const y (0 : ℝ)))
     have h2 := (c2_second_deriv_along4 hOpen_S hC2 hmem hγ hv).congr_of_eventuallyEq heq
     have hvp_eq : sphereChartDphi3 y φ = sphereChartClampedDphi3 y φ := by
       unfold sphereChartClampedDphi3 sphereChartDphi3; rw [clampLat1_eq_of_mem hy_c]
@@ -519,15 +519,15 @@ lemma lift4_derivs_p {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
       (0, sphereChartClampedDphi3 y φ, 0) φ := by
     unfold sphereChartClamped2 sphereChartClampedDphi3
     rw [hcl]
-    exact hasDerivAt_pair4 (hasDerivAt_const φ (c t))
-      (hasDerivAt_pair4 (hasDerivAt_sphereChart2_phi_vec y φ) (hasDerivAt_const φ ψ))
+    exact hasDerivAt_geom_pair (hasDerivAt_const φ (c t))
+      (hasDerivAt_geom_pair (hasDerivAt_sphereChart2_phi_vec y φ) (hasDerivAt_const φ ψ))
   refine ⟨c2_first_deriv_along4 hOpen_S hC2 hmem hγ, ?_, ?_, ?_, ?_⟩
   · have h2 := c2_second_deriv_along4 hOpen_S hC2 hmem hγ (hasDerivAt_const φ lift4Et)
     have hsymm := c2_symm_at4 hOpen_S hC2 hmem (0, sphereChartClampedDphi3 y φ, 0) lift4Et
     rw [map_zero, add_zero, hsymm] at h2
     exact h2.const_mul (c' t)
-  · have hv := hasDerivAt_pair4 (hasDerivAt_const φ (0 : ℝ))
-      (hasDerivAt_pair4 (hasDerivAt_sphereChartDy3_phi y φ) (hasDerivAt_const φ (0 : ℝ)))
+  · have hv := hasDerivAt_geom_pair (hasDerivAt_const φ (0 : ℝ))
+      (hasDerivAt_geom_pair (hasDerivAt_sphereChartDy3_phi y φ) (hasDerivAt_const φ (0 : ℝ)))
     have h2 := c2_second_deriv_along4 hOpen_S hC2 hmem hγ hv
     have hsymm := c2_symm_at4 hOpen_S hC2 hmem
       (0, sphereChartClampedDphi3 y φ, 0) (0, sphereChartDy3 y φ, 0)
@@ -536,8 +536,8 @@ lemma lift4_derivs_p {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
         (0, sphereChartClampedDphi2_3 y φ, 0) φ := by
       unfold sphereChartClampedDphi3 sphereChartClampedDphi2_3
       simp_rw [hcl]
-      exact hasDerivAt_pair4 (hasDerivAt_const φ (0 : ℝ))
-        (hasDerivAt_pair4 (hasDerivAt_sphereChartDphi3_phi y φ) (hasDerivAt_const φ (0 : ℝ)))
+      exact hasDerivAt_geom_pair (hasDerivAt_const φ (0 : ℝ))
+        (hasDerivAt_geom_pair (hasDerivAt_sphereChartDphi3_phi y φ) (hasDerivAt_const φ (0 : ℝ)))
     exact c2_second_deriv_along4 hOpen_S hC2 hmem hγ hv
   · have h2 := c2_second_deriv_along4 hOpen_S hC2 hmem hγ (hasDerivAt_const φ lift4Es)
     rw [map_zero, add_zero] at h2
@@ -562,8 +562,8 @@ lemma lift4_derivs_s {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
   have hmem : (c t, sphereChartClamped2 y φ, ψ) ∈ Iio b_ext ×ˢ (O_S2 ×ˢ (Set.univ : Set ℝ)) :=
     lift4Pt_mem hb_ext hS2_O (t, y, φ, ψ)
   have hγ : HasDerivAt (fun z => (c t, sphereChartClamped2 y φ, z)) lift4Es ψ :=
-    hasDerivAt_pair4 (hasDerivAt_const ψ (c t))
-      (hasDerivAt_pair4 (hasDerivAt_const ψ (sphereChartClamped2 y φ)) (hasDerivAt_id ψ))
+    hasDerivAt_geom_pair (hasDerivAt_const ψ (c t))
+      (hasDerivAt_geom_pair (hasDerivAt_const ψ (sphereChartClamped2 y φ)) (hasDerivAt_id ψ))
   have hgen : ∀ v : DomVec3Phase,
       HasDerivAt (fun z => fderiv ℝ G (c t, sphereChartClamped2 y φ, z) v)
         (fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ, ψ) v lift4Es) ψ := by
@@ -1252,191 +1252,6 @@ lemma wt_sq_and_ws_sq_le_uncutoffVarWaveModeJet4D {b : ℝ} {C : VarCoeffSphereW
     show 4 * (J + J + (C.K₀ ^ 2 / C.Ω_rot ^ 2) * J + C.K_var ^ 2 * J) =
       4 * (2 + C.K₀ ^ 2 / C.Ω_rot ^ 2 + C.K_var ^ 2) * J by ring]
 
-/-- Chain rule for `4 × 4` Jacobian matrices `jacobianMat4 (Ψ ∘ Φ) x = jacobianMat4 Ψ (Φ x) * jacobianMat4 Φ x`. -/
-lemma jacobianMat4_comp {Ψ Φ : Vec4 → Vec4} {x : Vec4}
-    (hΨ : DifferentiableAt ℝ Ψ (Φ x)) (hΦ : DifferentiableAt ℝ Φ x) :
-    jacobianMat4 (Ψ ∘ Φ) x = jacobianMat4 Ψ (Φ x) * jacobianMat4 Φ x := by
-  ext m a
-  rw [Matrix.mul_apply]
-  change pderiv4 a (fun z => Ψ (Φ z) m) x =
-    ∑ b : Fin 4, pderiv4 b (fun z => Ψ z m) (Φ x) * pderiv4 a (fun z => Φ z b) x
-  let proj : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 m)
-  have hproj : ∀ v : Vec4, proj v = v m := fun v => by
-    change @inner ℝ Vec4 _ (basisVec4 m) v = v m
-    fin_cases m <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-  have hfn : (fun z : Vec4 => Ψ (Φ z) m) = (proj ∘ Ψ) ∘ Φ := by
-    ext z; simp [Function.comp, hproj]
-  unfold pderiv4
-  rw [hfn, fderiv_comp x (proj.differentiableAt.comp (Φ x) hΨ) hΦ,
-      ContinuousLinearMap.comp_apply]
-  let v : Vec4 := fderiv ℝ Φ x (basisVec4 a)
-  have hv_coord : ∀ b : Fin 4, v b = fderiv ℝ (fun z => Φ z b) x (basisVec4 a) := by
-    intro b
-    let pb : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 b)
-    have hpb : ∀ w : Vec4, pb w = w b := fun w => by
-      change @inner ℝ Vec4 _ (basisVec4 b) w = w b
-      fin_cases b <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    have hfb : (fun z : Vec4 => Φ z b) = pb ∘ Φ := by ext z; exact (hpb (Φ z)).symm
-    rw [hfb, fderiv_comp x pb.differentiableAt hΦ, pb.fderiv, ContinuousLinearMap.comp_apply,
-        hpb v]
-  change fderiv ℝ (proj ∘ Ψ) (Φ x) v = _
-  rw [vec4_eq_sum_basis v, map_sum]
-  apply Finset.sum_congr rfl
-  intro b _
-  rw [map_smul, smul_eq_mul, hv_coord b]
-  have hfm : (fun z : Vec4 => Ψ z m) = proj ∘ Ψ := by ext z; exact (hproj (Ψ z)).symm
-  rw [hfm]
-  ring
-
-/-- Derivative at `θ = 0` of the `(0, 2)` metric pullback `pullbackSym2_4 (Φ θ) g y` along any
-smooth flow `Φ` generated by `Z` equals `lieDerivMetric4 Z g y`. -/
-lemma hasDerivAt_pullbackSym2_4_zero
-    {g : Sym2Field4} {Z : VecField4} {Φ : ℝ → Vec4 → Vec4} {U : Set Vec4}
-    (hOpen : IsOpen U)
-    (hΦ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Φ) ((Set.univ : Set ℝ) ×ˢ U))
-    (hΦ_zero : ∀ z ∈ U, Φ 0 z = z)
-    (hΦ_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => Φ θ z σ) (Z z σ) 0)
-    (hg_diff : ∀ μ ν : Fin 4, DifferentiableOn ℝ (fun z => g z μ ν) U)
-    {y : Vec4} (hy : y ∈ U) (α β : Fin 4) :
-    HasDerivAt (fun h => pullbackSym2_4 (Φ h) g y α β) (lieDerivMetric4 Z g y α β) 0 := by
-  have hOpenP : IsOpen ((Set.univ : Set ℝ) ×ˢ U) := isOpen_univ.prod hOpen
-  have hJ0 : jacobianMat4 (Φ 0) y = 1 := by
-    ext ρ μ
-    let proj : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 ρ)
-    have hproj : ∀ v : Vec4, proj v = v ρ := fun v => by
-      change @inner ℝ Vec4 _ (basisVec4 ρ) v = v ρ
-      fin_cases ρ <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    have hev : (fun z : Vec4 => Φ 0 z ρ) =ᶠ[nhds y] (fun z : Vec4 => proj z) := by
-      filter_upwards [hOpen.mem_nhds hy] with z hz
-      rw [hproj, hΦ_zero z hz]
-    change pderiv4 μ (fun z => Φ 0 z ρ) y = (1 : Matrix (Fin 4) (Fin 4) ℝ) ρ μ
-    unfold pderiv4
-    rw [hev.fderiv_eq, proj.fderiv, hproj (basisVec4 μ)]
-    fin_cases ρ <;> fin_cases μ <;> simp [basisVec4, EuclideanSpace.single]
-  have hJ_deriv0 : ∀ ρ μ : Fin 4,
-      HasDerivAt (fun h => jacobianMat4 (Φ h) y ρ μ) (pderiv4 μ (fun z => Z z ρ) y) 0 := by
-    intro ρ μ
-    let proj : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 ρ)
-    have hproj : ∀ v : Vec4, proj v = v ρ := fun v => by
-      change @inner ℝ Vec4 _ (basisVec4 ρ) v = v ρ
-      fin_cases ρ <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    let F : ℝ × Vec4 → ℝ := proj ∘ Function.uncurry Φ
-    have hF_val : ∀ h z, F (h, z) = Φ h z ρ := fun h z => hproj (Φ h z)
-    have hF_cd : ContDiffOn ℝ (⊤ : ℕ∞) F ((Set.univ : Set ℝ) ×ˢ U) :=
-      proj.contDiff.comp_contDiffOn hΦ_smooth
-    have hF_at : ContDiffAt ℝ (⊤ : ℕ∞) F ((0 : ℝ), y) :=
-      hF_cd.contDiffAt (hOpenP.mem_nhds ⟨trivial, hy⟩)
-    have hsymm : IsSymmSndFDerivAt ℝ F ((0 : ℝ), y) :=
-      hF_at.isSymmSndFDerivAt (by simp)
-    have hDF_diff : DifferentiableAt ℝ (fderiv ℝ F) ((0 : ℝ), y) :=
-      (hF_at.fderiv_right (m := 1) (by simp)).differentiableAt one_ne_zero
-    let ev_μ : ((ℝ × Vec4) →L[ℝ] ℝ) →L[ℝ] ℝ :=
-      ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), basisVec4 μ)
-    let ev_1 : ((ℝ × Vec4) →L[ℝ] ℝ) →L[ℝ] ℝ :=
-      ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec4))
-    have h_eq1 : (fun h : ℝ => jacobianMat4 (Φ h) y ρ μ) =
-        fun h : ℝ => ev_μ (fderiv ℝ F (h, y)) := by
-      ext h
-      change pderiv4 μ (fun z => Φ h z ρ) y = _
-      unfold pderiv4
-      simp_rw [← hF_val]
-      have hdiff : DifferentiableAt ℝ F (h, y) :=
-        (hF_cd.contDiffAt (hOpenP.mem_nhds ⟨trivial, hy⟩)).differentiableAt (by simp)
-      have hcomp : HasFDerivAt (fun z : Vec4 => F (h, z))
-          ((fderiv ℝ F (h, y)).comp (ContinuousLinearMap.inr ℝ ℝ Vec4)) y :=
-        hdiff.hasFDerivAt.comp y (hasFDerivAt_prodMk_right (𝕜 := ℝ) h y)
-      rw [hcomp.fderiv]; rfl
-    rw [h_eq1]
-    have hZ_eq : (fun z : Vec4 => Z z ρ) =ᶠ[nhds y]
-        (fun z : Vec4 => ev_1 (fderiv ℝ F ((0 : ℝ), z))) := by
-      filter_upwards [hOpen.mem_nhds hy] with z hz
-      have hdiff : DifferentiableAt ℝ F ((0 : ℝ), z) :=
-        (hF_cd.contDiffAt (hOpenP.mem_nhds ⟨trivial, hz⟩)).differentiableAt (by simp)
-      have hcomp : HasDerivAt (fun h : ℝ => F (h, z)) (fderiv ℝ F ((0 : ℝ), z) (1, 0)) (0 : ℝ) := by
-        have hf : HasFDerivAt (fun h : ℝ => F (h, z))
-            ((fderiv ℝ F ((0 : ℝ), z)).comp (ContinuousLinearMap.inl ℝ ℝ Vec4)) (0 : ℝ) :=
-          hdiff.hasFDerivAt.comp (0 : ℝ) (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : ℝ) z)
-        simpa using hf.hasDerivAt
-      simp_rw [hF_val] at hcomp
-      exact (hΦ_gen z hz ρ).unique hcomp
-    have hZ_pderiv : pderiv4 μ (fun z => Z z ρ) y =
-        fderiv ℝ (fderiv ℝ F) ((0 : ℝ), y) (0, basisVec4 μ) (1, 0) := by
-      unfold pderiv4
-      rw [hZ_eq.fderiv_eq]
-      have hcomp : HasFDerivAt (fun z : Vec4 => ev_1 (fderiv ℝ F ((0 : ℝ), z)))
-          (ev_1.comp ((fderiv ℝ (fderiv ℝ F) ((0 : ℝ), y)).comp (ContinuousLinearMap.inr ℝ ℝ Vec4))) y :=
-        ev_1.hasFDerivAt.comp y
-          (hDF_diff.hasFDerivAt.comp y (hasFDerivAt_prodMk_right (𝕜 := ℝ) (0 : ℝ) y))
-      rw [hcomp.fderiv]; rfl
-    rw [hZ_pderiv, ← hsymm.eq ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), basisVec4 μ)]
-    have hcomp_h : HasFDerivAt (fun h : ℝ => ev_μ (fderiv ℝ F (h, y)))
-        (ev_μ.comp ((fderiv ℝ (fderiv ℝ F) ((0 : ℝ), y)).comp (ContinuousLinearMap.inl ℝ ℝ Vec4))) (0 : ℝ) :=
-      ev_μ.hasFDerivAt.comp (0 : ℝ)
-        (hDF_diff.hasFDerivAt.comp (0 : ℝ) (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : ℝ) y))
-    simpa [ev_μ] using hcomp_h.hasDerivAt
-  have hΦ_vec_deriv : HasDerivAt (fun h => Φ h y) (Z y) 0 := by
-    have hsum : HasDerivAt (fun h => ∑ σ : Fin 4, (Φ h y σ) • basisVec4 σ)
-        (∑ σ : Fin 4, (Z y σ) • basisVec4 σ) 0 := by
-      simpa [Finset.sum_fn] using HasDerivAt.sum
-        (fun σ (_ : σ ∈ (univ : Finset (Fin 4))) => (hΦ_gen y hy σ).smul_const (basisVec4 σ))
-    simpa [← vec4_eq_sum_basis] using hsum
-  have hg_deriv : ∀ ρ τ : Fin 4,
-      HasDerivAt (fun h => g (Φ h y) ρ τ)
-        (∑ σ : Fin 4, Z y σ * pderiv4 σ (fun z => g z ρ τ) y) 0 := by
-    intro ρ τ
-    have hgd : DifferentiableAt ℝ (fun z => g z ρ τ) y :=
-      (hg_diff ρ τ y hy).differentiableAt (hOpen.mem_nhds hy)
-    have hgd' : DifferentiableAt ℝ (fun z => g z ρ τ) (Φ 0 y) := by
-      rwa [hΦ_zero y hy]
-    have hc : HasDerivAt (fun h => g (Φ h y) ρ τ)
-        (fderiv ℝ (fun z => g z ρ τ) y (Z y)) 0 := by
-      have hc0 := hgd'.hasFDerivAt.comp_hasDerivAt 0 hΦ_vec_deriv
-      rwa [hΦ_zero y hy] at hc0
-    have hlin : fderiv ℝ (fun z => g z ρ τ) y (Z y) =
-        ∑ σ : Fin 4, Z y σ * pderiv4 σ (fun z => g z ρ τ) y := by
-      conv_lhs => rw [vec4_eq_sum_basis (Z y)]
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro σ _
-      rw [map_smul, smul_eq_mul]
-      rfl
-    rwa [hlin] at hc
-  have hfn : (fun h => pullbackSym2_4 (Φ h) g y α β) =
-      fun h => ∑ ρ : Fin 4, ∑ τ : Fin 4,
-        jacobianMat4 (Φ h) y ρ α * g (Φ h y) ρ τ * jacobianMat4 (Φ h) y τ β := by
-    ext h
-    unfold pullbackSym2_4
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-  rw [hfn]
-  have hterm : ∀ ρ τ : Fin 4,
-      HasDerivAt
-        (fun h => jacobianMat4 (Φ h) y ρ α * g (Φ h y) ρ τ * jacobianMat4 (Φ h) y τ β)
-        ((pderiv4 α (fun z => Z z ρ) y * g (Φ 0 y) ρ τ +
-          jacobianMat4 (Φ 0) y ρ α * (∑ σ : Fin 4, Z y σ * pderiv4 σ (fun z => g z ρ τ) y)) *
-            jacobianMat4 (Φ 0) y τ β +
-          (jacobianMat4 (Φ 0) y ρ α * g (Φ 0 y) ρ τ) * pderiv4 β (fun z => Z z τ) y) 0 :=
-    fun ρ τ => ((hJ_deriv0 ρ α).mul (hg_deriv ρ τ)).mul (hJ_deriv0 τ β)
-  have hsum2 :
-      HasDerivAt
-        (fun h => ∑ ρ : Fin 4, ∑ τ : Fin 4,
-          jacobianMat4 (Φ h) y ρ α * g (Φ h y) ρ τ * jacobianMat4 (Φ h) y τ β)
-        (∑ ρ : Fin 4, ∑ τ : Fin 4,
-          ((pderiv4 α (fun z => Z z ρ) y * g (Φ 0 y) ρ τ +
-            jacobianMat4 (Φ 0) y ρ α * (∑ σ : Fin 4, Z y σ * pderiv4 σ (fun z => g z ρ τ) y)) *
-              jacobianMat4 (Φ 0) y τ β +
-            (jacobianMat4 (Φ 0) y ρ α * g (Φ 0 y) ρ τ) * pderiv4 β (fun z => Z z τ) y)) 0 := by
-    have hs := HasDerivAt.sum (u := (univ : Finset (Fin 4)))
-      (fun ρ _ => by
-        simpa [Finset.sum_fn] using HasDerivAt.sum (u := (univ : Finset (Fin 4)))
-          (fun τ _ => hterm ρ τ))
-    simpa [Finset.sum_fn] using hs
-  convert hsum2 using 1
-  rw [hJ0, hΦ_zero y hy]
-  unfold lieDerivMetric4
-  simp only [Matrix.one_apply, Fin.sum_univ_four]
-  fin_cases α <;> fin_cases β <;> simp <;> ring
-
 private lemma mat4_zero_of_conj_zero {J J_inv M : Matrix (Fin 4) (Fin 4) ℝ}
     (h1 : J * J_inv = 1) (hc : J.transpose * M * J = 0) : M = 0 := by
   have hT : J_inv.transpose * J.transpose = 1 := by
@@ -1462,7 +1277,7 @@ private lemma hasDerivAt_mat4_conj_zero {J M : Matrix (Fin 4) (Fin 4) ℝ}
         (fun τ _ => (((hd ρ τ).const_mul (J ρ α)).mul_const (J τ β))))
   simpa [Finset.sum_fn] using hs
 
-private lemma flow_jacobianMat4_mul_inv
+lemma flow_jacobianMat4_mul_inv_on
     {ΦT : ℝ → Vec4 → Vec4} {U : Set Vec4}
     (hOpen : IsOpen U)
     (hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U))
@@ -1483,20 +1298,7 @@ private lemma flow_jacobianMat4_mul_inv
   have hid_ev : (ΦT s ∘ ΦT (-s)) =ᶠ[nhds (ΦT s x₀)] id := by
     filter_upwards [hOpen.mem_nhds hxs] with z hz
     simp [Function.comp, ← hΦT_add s (-s) z hz, hΦT_zero z hz]
-  have hJid : jacobianMat4 (ΦT s ∘ ΦT (-s)) (ΦT s x₀) = 1 := by
-    ext m a
-    change pderiv4 a (fun z => (ΦT s ∘ ΦT (-s)) z m) (ΦT s x₀) = (1 : Matrix (Fin 4) (Fin 4) ℝ) m a
-    have hev_m : (fun z => (ΦT s ∘ ΦT (-s)) z m) =ᶠ[nhds (ΦT s x₀)] fun z => z m :=
-      hid_ev.mono fun _ hz => congr_arg (fun v : Vec4 => v m) hz
-    let pm : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 m)
-    have hpm : ∀ v : Vec4, pm v = v m := fun v => by
-      change @inner ℝ Vec4 _ (basisVec4 m) v = v m
-      fin_cases m <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    have hfn : (fun z : Vec4 => z m) = pm := by ext z; exact (hpm z).symm
-    unfold pderiv4
-    rw [hev_m.fderiv_eq, hfn, pm.fderiv, hpm (basisVec4 a)]
-    fin_cases m <;> fin_cases a <;> simp [basisVec4, EuclideanSpace.single]
-  rw [← hcomp, hJid]
+  rw [← hcomp, jacobianMat4_of_eventually_id hid_ev]
 
 private lemma flow_pullbackSym2_4_comm_conj
     {g : Sym2Field4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {U : Set Vec4}
@@ -1582,7 +1384,7 @@ theorem stationary_isometry_preserves_lieDerivMetric4
   have hIsoT : ∀ (t : ℝ), ∀ y ∈ U, pullbackSym2_4 (ΦT t) g y = g y :=
     pullbackSym2_4_eq_of_isKillingField4 hOpen hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hg_diff hKillT
   have hxs : ΦT s x₀ ∈ U := hΦT_U s hx₀
-  have hJs_Jinv := flow_jacobianMat4_mul_inv hOpen hΦT_sm hΦT_U hΦT_zero hΦT_add hx₀ s
+  have hJs_Jinv := flow_jacobianMat4_mul_inv_on hOpen hΦT_sm hΦT_U hΦT_zero hΦT_add hx₀ s
   have hconj_zero :
       (jacobianMat4 (ΦT s) x₀).transpose * Matrix.of (lieDerivMetric4 Z g (ΦT s x₀)) *
         jacobianMat4 (ΦT s) x₀ = 0 := by

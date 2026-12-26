@@ -18,7 +18,7 @@ variable {n m : ℕ}
 /-! ## Two commuting regions selected by entropy loss -/
 
 namespace Model
-variable (S : Model n m) (P : Law (Bits n)) (g : ℕ) (τ : ℝ)
+variable (S : Model n m) (P : Block n → ℝ) (g : ℕ) (τ : ℝ)
 
 /-- Potential certificate for the still available indices. The first term
 charges each removed index and the second records the entropy left. -/
@@ -26,20 +26,20 @@ structure Admissible (I : Finset (Fin m)) (A B : Block n) : Prop where
   across : Across A B
   left : ∀ i ∈ I, Across A (S.block i)
   right : ∀ i ∈ I, Across B (S.block i)
-  budget : ((m : ℝ) - I.card) * τ + g * (P.info (fiber A) + P.info (fiber B)) ≤
-    2 * g * P.entropy
+  budget : ((m : ℝ) - I.card) * τ + g * (P A + P B) ≤
+    2 * g * P ⊥
 
 variable {S P g τ} {I : Finset (Fin m)} {A B : Block n}
 
 theorem Admissible.swap (h : S.Admissible P g τ I A B) :
     S.Admissible P g τ I B A := by
   refine ⟨h.across.swap, h.right, h.left, ?_⟩
-  rw [add_comm (P.info (fiber B))]
+  rw [add_comm (P B)]
   exact h.budget
 
 theorem Admissible.step (h : S.Admissible P g τ I A B) (hd : S.Degree g)
     (ht : 0 ≤ τ) {i : Fin m} (hi : i ∈ I)
-    (hdrop : τ < P.info (fiber A) - P.info (fiber (A ⊔ S.block i))) :
+    (hdrop : τ < P A - P (A ⊔ S.block i)) :
     S.Admissible P g τ (I \ S.neighbors i) (A ⊔ S.block i) B := by
   refine ⟨h.across.grow (h.right i hi).swap, ?_, ?_, ?_⟩
   · intro j hj
@@ -63,24 +63,24 @@ theorem info_nonneg {α β : Type} [Fintype α] (p : Law α) (f : α → β) : 0
   exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
     (fun i _ _ => p.nonneg i)).trans_eq p.total
 
-theorem select_blocks (S : Model n m) (P : Law (Bits n))
+theorem select_blocks (S : Model n m) (P : Block n → ℝ) (hn : ∀ A, 0 ≤ P A)
     (hd : S.Degree g) (ht : 0 < τ) :
     ∃ (I : Finset (Fin m)) (A B : Block n),
       S.Admissible P g τ I A B ∧
-      ((m : ℝ) - I.card) * τ ≤ 2 * g * P.entropy ∧
-      (∀ i ∈ I, P.info (fiber A) - P.info (fiber (A ⊔ S.block i)) ≤ τ) ∧
-      (∀ i ∈ I, P.info (fiber B) - P.info (fiber (B ⊔ S.block i)) ≤ τ) := by
+      ((m : ℝ) - I.card) * τ ≤ 2 * g * P ⊥ ∧
+      (∀ i ∈ I, P A - P (A ⊔ S.block i) ≤ τ) ∧
+      (∀ i ∈ I, P B - P (B ⊔ S.block i) ≤ τ) := by
   let F : Finset (Finset (Fin m)) :=
     univ.filter fun I => ∃ A B, S.Admissible P g τ I A B
   have hu : univ ∈ F := by
     refine mem_filter.mpr ⟨mem_univ _, ⊥, ⊥, across_bot _, fun _ _ => across_bot _,
       fun _ _ => across_bot _, ?_⟩
-    simp only [card_univ, Fintype.card_fin, fiber_bot]
+    simp only [card_univ, Fintype.card_fin]
     exact le_of_eq (by ring)
   obtain ⟨I, hi, hmin⟩ := exists_min_image F Finset.card ⟨univ, hu⟩
   obtain ⟨_, A, B, h⟩ := mem_filter.mp hi
   have stop {C D : Block n} (hc : S.Admissible P g τ I C D) (i : Fin m) (hi : i ∈ I) :
-      P.info (fiber C) - P.info (fiber (C ⊔ S.block i)) ≤ τ := by
+      P C - P (C ⊔ S.block i) ≤ τ := by
     by_contra! hf
     have hm : I \ S.neighbors i ∈ F :=
       mem_filter.mpr ⟨mem_univ _, _, _, hc.step hd ht.le hi hf⟩
@@ -90,7 +90,7 @@ theorem select_blocks (S : Model n m) (P : Law (Bits n))
     exact (card_lt_card hlt).not_ge (hmin _ hm)
   refine ⟨I, A, B, h, ?_, stop h, stop h.swap⟩
   exact (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _)
-    (add_nonneg (info_nonneg _ _) (info_nonneg _ _)))).trans h.budget
+    (add_nonneg (hn _) (hn _)))).trans h.budget
 
 end Model
 
