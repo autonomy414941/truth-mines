@@ -42,9 +42,6 @@ theorem big {a : ℝ} (ha : 0 < a) : Tendsto (L.X a) L.F atTop :=
 theorem plus (a b : ℝ) (n : ℕ) : L.X (a+b) n = L.X a n * L.X b n := by
   rw [X, add_mul, exp_add, X, X]
 
-theorem negative (a : ℝ) (n : ℕ) : L.X (-a) n = (L.X a n)⁻¹ := by
-  rw [X, neg_mul, exp_neg, X]
-
 @[simp] theorem X_zero (n : ℕ) : L.X 0 n = 1 := by simp [X]
 
 theorem less {a b : ℝ} (h : a < b) : ∀ᶠ n in L.F, L.X a n < L.X b n := by

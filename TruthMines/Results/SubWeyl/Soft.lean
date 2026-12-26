@@ -90,12 +90,6 @@ theorem mul (h : SoftOn L K f) (h' : SoftOn L K g) :
 theorem const_complex (L : Scale) (K : Set α) (c : ℂ) :
     SoftOn L K (fun _ _ => c) := of_const (C := ‖c‖) (Eventually.of_forall fun _ _ _ => le_rfl)
 
-theorem const_real (K : Set α) {p : ℕ → ℝ} (hp : L.Upper (fun n => |p n|) 0) :
-    SoftOn L K (fun i _ => (p i : ℂ)) := by
-  refine ⟨Budget.ofUpper hp,Eventually.of_forall fun i _ _ => ?_⟩
-  rw [Complex.norm_real, Real.norm_eq_abs]
-  exact Budget.le hp i
-
 end SoftOn
 
 theorem jet_smooth {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]

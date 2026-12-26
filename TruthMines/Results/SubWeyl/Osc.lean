@@ -26,10 +26,6 @@ theorem spin_norm (t : ℝ) : ‖spin t‖ = 2*π*|t| := by
   rw [spin,norm_mul,Complex.norm_real,Complex.norm_I,Real.norm_eq_abs,mul_one,
     abs_mul,abs_of_pos (show 0 < 2*π by positivity)]
 
-theorem spin_ne {t : ℝ} (h : t ≠ 0) : spin t ≠ 0 := by
-  rw [← norm_pos_iff,spin_norm]
-  positivity
-
 theorem wave_smooth : ContDiff ℝ ∞ wave :=
   ((Complex.ofRealCLM.contDiff.comp
     (show ContDiff ℝ ∞ (fun x : ℝ => 2*π*x) from contDiff_const.mul contDiff_id)).mul

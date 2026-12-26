@@ -60,13 +60,6 @@ theorem norm_absPower (ρ : ℂ) (hx : x ≠ 0) :
   rw [absPower,Complex.norm_exp,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,mul_zero,
     sub_zero,Real.rpow_def_of_pos (abs_pos.mpr hx),mul_comm]
 
-theorem pow_smooth_off (ρ : ℂ) (hx : x ≠ 0) :
-    ContDiffAt ℝ ∞ (absPower ρ) x := by
-  unfold absPower
-  simp only [Real.log_abs]
-  exact (contDiffAt_const.mul (Complex.ofRealCLM.contDiff.contDiffAt.comp x
-    (contDiffAt_id.log hx))).cexp
-
 theorem pow_deriv_off (ρ : ℂ) (hx : x ≠ 0) :
     HasDerivAt (absPower ρ) (absPower ρ x * (ρ * ↑(x⁻¹))) x := by
   unfold absPower

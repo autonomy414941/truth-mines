@@ -23,11 +23,6 @@ def coords (z : R) : Points := (z.re,z.im)
 theorem coords_inj : Function.Injective coords := fun _ _ h =>
   QuadraticAlgebra.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
 
-theorem coords_first (z : R) : line √2 (coords z) = x₁ z := rfl
-theorem coords_second (z : R) : line (-√2) (coords z) = x₂ z := by
-  change (z.re:ℝ) + (-√2)*z.im = _
-  rw [x₂,neg_mul,sub_eq_add_neg]
-
 def positiveHalf := {z : Points | 0 < line √2 z}
 
 def halfTerm (j : ℤ) (s : ℂ) := positiveHalf.indicator (stripTerm √2 u₀ j s)
