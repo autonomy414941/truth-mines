@@ -262,7 +262,8 @@ theorem killing_covDerivAlongVec4_eq_lieDerivMetric4
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => ?_
     rw [hgs i b]
     ring
-  rw [hpair, hpair, bilinForm4]
+  rw [hpair u v, hpair v u]
+  change _ = ∑ a : Fin 4, ∑ b : Fin 4, lieDerivMetric4 K g x a b * u a * v b
   conv_lhs => rhs; rw [Finset.sum_comm]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun a _ => ?_
