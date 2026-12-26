@@ -1,0 +1,172 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.FlatSegre
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
+
+/-! # Proper transfer of the polarized cone moments -/
+
+@[expose] public noncomputable section
+open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
+open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+universe u
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+variable {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X)
+variable {K : Type u} [Field K]
+set_option quotPrecheck false
+local notation "j" => ChangeAmbient.centerMap f I
+local notation "πX" => exceptionalToOldCenter I
+local notation "πY" => exceptionalToOldCenter (I.comap f)
+local notation "q" => segreCompletionMap I f
+
+theorem segreCompletionMap_proper [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsProper f] :
+    IsProper (q) := by
+  let : IsProper j := MorphismProperty.of_isPullback (ChangeAmbient.centerCartesian f I) inferInstance
+  let := completionProper I
+  let := completionProper (I.comap f)
+  have H : IsProper (q ≫ πX) := by rw [segreCompletionMap_over]; infer_instance
+  exact MorphismProperty.of_postcomp (W := @IsProper) (W' := @IsSeparated) q πX inferInstance H
+
+private theorem pushCapIterate {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
+    [AlgebraicGeometry.IsNoetherian B] (v : A ⟶ B) [IsProper v]
+    (s : B ⟶ Spec (.of K)) [LocallyOfFiniteType s] [IsSeparated s]
+    (t : A ⟶ Spec (.of K)) [LocallyOfFiniteType t] [IsSeparated t] (e : v ≫ s = t)
+    {L : B.Modules} {M : A.Modules} (hL : IsRankOneSchemeModule L) (hM : IsRankOneSchemeModule M)
+    (eM : (Scheme.Modules.pullback v).obj L ≅ M) (a : Graded.Family t) (i : ℕ) :
+    Graded.push v s t e ((Graded.cap t hM)^[i] a) = (Graded.cap s hL)^[i] (Graded.push v s t e a) := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    rw [Function.iterate_succ_apply',Function.iterate_succ_apply']
+    let z := (Graded.cap t hM)^[i] a
+    calc
+      _ = Graded.push v s t e (Graded.cap t (isRankOneSchemeModule_pullback v hL) z) :=
+        congrArg (Graded.push v s t e) (DFunLike.congr_fun (Graded.cap_iso t eM _ hM).symm z)
+      _ = Graded.cap s hL (Graded.push v s t e z) := Graded.push_cap v s t e hL z
+      _ = _ := congrArg (Graded.cap s hL) ih
+
+private theorem pushCompSquare {A B C D : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
+    [AlgebraicGeometry.IsNoetherian C] [AlgebraicGeometry.IsNoetherian D]
+    (u : A ⟶ B) (v : A ⟶ C) (i : B ⟶ D) (jj : C ⟶ D) [IsProper u] [IsProper v]
+    [IsProper i] [IsProper jj] (sq : u ≫ i = v ≫ jj) (s : D ⟶ Spec (.of K))
+    [LocallyOfFiniteType s] (b : B ⟶ Spec (.of K)) [LocallyOfFiniteType b] (eb : i ≫ s = b)
+    (c : C ⟶ Spec (.of K)) [LocallyOfFiniteType c] (ec : jj ≫ s = c)
+    (t : A ⟶ Spec (.of K)) [LocallyOfFiniteType t] (eu : u ≫ b = t) (ev : v ≫ c = t)
+    (a : Graded.Family t) :
+    Graded.push i s b eb (Graded.push u b t eu a) = Graded.push jj s c ec (Graded.push v c t ev a) := by
+  rw [Graded.push_comp,Graded.push_comp]
+  congr 2
+
+variable (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
+local notation "sZ" => I.subschemeι ≫ s
+local notation "sT" => (I.comap f).subschemeι ≫ f ≫ s
+
+private theorem finiteTraceOver {A B : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
+    (v : A ⟶ B) [IsFinite v] [Flat v]
+    (s : B ⟶ Spec (.of K)) [LocallyOfFiniteType s]
+    (t : A ⟶ Spec (.of K)) [LocallyOfFiniteType t] (e : v ≫ s = t)
+    (d : ℕ) (hd : ∀ y, v.finrank y = d) (p : ℤ) (a : ChowGroup (.ofField s) p) :
+    ChowPush.properChowPushOver v s t e p
+      (fieldFlatChowPull v s t e (ChowPush.quasiFinite_pureDimension_zero v) p p (by simp) a) = d • a := by
+  subst t
+  exact DFunLike.congr_fun (ChowPush.finiteFlat_chow_trace v s d hd p) a
+
+/-- A finite locally free change of constant degree multiplies the genuine
+Segre class of an arbitrary, possibly nonreduced or mixed-dimensional center
+by that degree when it is pushed back to the original center. -/
+theorem segreClass_finiteFlat [IsFinite f] [Flat f]
+    (d : ℕ) (hd : ∀ x, f.finrank x = d) (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsFinite j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) = d • segreClass I s p := by
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  let := noetherianOverField sZ
+  let := noetherianOverField sT
+  let sq := ChangeAmbient.centerCartesian f I
+  let : IsFinite j := MorphismProperty.of_isPullback sq inferInstance
+  let : Flat j := MorphismProperty.of_isPullback sq inferInstance
+  have hr : ∀ z, (j).finrank z = d := fun z ↦
+    (Scheme.Hom.finrank_of_isPullback _ _ _ _ sq z).trans (hd _)
+  have ef (v : ℤ) (ev : v = p + ((0 : ℕ) : ℤ)) :
+      fieldFlatChowPull j sZ sT (sq.w_assoc s).symm (ChowPush.quasiFinite_pureDimension_zero j)
+        p v ev (segreClass I s p) = segreClass (I.comap f) (f ≫ s) v := by
+    subst v
+    exact segreClass_flat I f s (ChowPush.quasiFinite_pureDimension_zero f) p
+  exact (congrArg (ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p) (ef p (by simp)).symm).trans
+    (finiteTraceOver j sZ sT (sq.w_assoc s).symm d hr p _)
+
+/-- It suffices to compare the actual fundamental cycles *on* the two completed
+cones. This reduction does not replace the proper transformation theorem with
+an equality after mapping to the ambient scheme. -/
+private theorem descent_of_cone_push [IsProper f] (d : ℕ)
+    (hc : letI := noetherianOverField s
+          letI := noetherianOverField (f ≫ s)
+          letI := completionProper I
+          letI := completionProper (I.comap f)
+          letI := segreCompletionMap_proper I f
+          letI := noetherianOverField (πX ≫ sZ)
+          letI := noetherianOverField (πY ≫ sT)
+          ∀ e : q ≫ πX ≫ sZ = πY ≫ sT, Graded.push q (πX ≫ sZ) (πY ≫ sT) e
+            (fieldFundamentalFamily (πY ≫ sT)) = d • fieldFundamentalFamily (πX ≫ sZ)) (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) = d • segreClass I s p := by
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  let := noetherianOverField sZ
+  let := noetherianOverField sT
+  let sq := ChangeAmbient.centerCartesian f I
+  let : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+  let := completionProper I
+  let := completionProper (I.comap f)
+  let := segreCompletionMap_proper I f
+  let := noetherianOverField (πX ≫ sZ)
+  let := noetherianOverField (πY ≫ sT)
+  have eq : q ≫ πX ≫ sZ = πY ≫ sT := by
+    rw [← Category.assoc,segreCompletionMap_over,Category.assoc,(sq.w_assoc s).symm]
+  let hX := completionHyperplane_isLine I
+  let hY := completionHyperplane_isLine (I.comap f)
+  let P := Graded.push j sZ sT (sq.w_assoc s).symm
+  have moment (i : ℕ) : P (geometricSegreMoment (I.comap f) (f ≫ s) i) = d • geometricSegreMoment I s i := by
+    let a := (Graded.cap (πY ≫ sT) hY)^[i] (fieldFundamentalFamily (πY ≫ sT))
+    change P (Graded.push πY sT (πY ≫ sT) rfl a) = _
+    rw [show P (Graded.push πY sT (πY ≫ sT) rfl a) = _ from
+      pushCompSquare πY q j πX (segreCompletionMap_over I f).symm sZ sT (sq.w_assoc s).symm
+        (πX ≫ sZ) rfl (πY ≫ sT) rfl eq a]
+    dsimp only [a]
+    rw [pushCapIterate q _ _ eq hX hY (segreCompletionMap_line I f),hc eq]
+    have mm (z : Graded.Family (πX ≫ sZ)) :
+        (Graded.cap (πX ≫ sZ) hX)^[i] (d • z) = d • (Graded.cap (πX ≫ sZ) hX)^[i] z := by
+      induction i with
+      | zero => rfl
+      | succ i ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',ih,map_nsmul]
+    rw [mm,map_nsmul]
+    rfl
+  let F := ConeSegre.relevantPowers (πX ≫ sZ) p ∪ ConeSegre.relevantPowers (πY ≫ sT) p
+  let Q := ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+  change Q _ = d • _
+  rw [segreClass_component,segreClass_component,
+    geometricSegreClass_eq_sum I s p F Finset.subset_union_left,
+    geometricSegreClass_eq_sum (I.comap f) (f ≫ s) p F Finset.subset_union_right,
+    map_sum,Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ ↦ congrFun (moment i) p
+end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+end
