@@ -46,7 +46,7 @@ $\pi^{D+1}$ over **any commutative ring**, using Core's actual
 and Hecke operator. It takes lower bounds for the cross precisions
 and functions $L_i$ with $\chi_i-1=\pi^{w_i}L_i$. The retained moment has
 weights $L_i$. In the specialization above,
-$L_i(g_i^b)\equiv b(\chi_i(g_i)-1)/\pi^{w_i}$ by the geometric sum.
+$L_i(g_i^b)\equiv b(\chi_i(g_i)-1)/\pi^{w_i}\pmod{\pi}$ by the geometric sum.
 The formula over the ring is the single Lean claim. Cyclotomic valuations,
 the interpretation via periods and Birch interpolation, and the numerical
 example below are explanations of the application, outside that claim.
