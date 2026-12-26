@@ -39,7 +39,7 @@ subgroup-cochain cohomology, using injective-preserving restriction. -/
 def normalSubgroupCohomologyForgetIso (q : ℕ) :
     (Rep.quotientToInvariantsFunctor.{0} ℤ N).rightDerived q ⋙
       forget₂ (Rep.{0} ℤ (G ⧸ N)) (ModuleCat ℤ) ≅
-    Rep.resFunctor N.subtype ⋙ ordinaryGroupCohomologyFunctor N q :=
+    Rep.resFunctor N.subtype ⋙ groupCohomology.functor ℤ N q :=
   (rightDerivedExactPostcompIso (Rep.quotientToInvariantsFunctor ℤ N)
     (forget₂ (Rep.{0} ℤ (G ⧸ N)) (ModuleCat ℤ)) q).symm ≪≫
     rightDerivedMapIso (quotientInvariantsForgetIso (k := ℤ) N) q ≪≫
@@ -126,7 +126,7 @@ def hochschildSerreE₂Iso (p q : ℕ) :
     (Rep.invariantsFunctor ℤ (G ⧸ N)) A p q ≪≫
     (ordinaryDerivedGroupCohomologyIso (G ⧸ N) p).app
       (derivedNormalSubgroupCohomology N A q) ≪≫
-    (ordinaryGroupCohomologyFunctor (G ⧸ N) p).mapIso
+    (groupCohomology.functor ℤ (G ⧸ N) p).mapIso
       (normalSubgroupCohomologyRepIso N A q)
 
 /-- All-degree abutment to the actual ordinary group cohomology

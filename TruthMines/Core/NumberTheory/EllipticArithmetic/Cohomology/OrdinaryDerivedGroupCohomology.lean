@@ -31,21 +31,6 @@ set_option backward.isDefEq.respectTransparency false
 instance nativeRepHasExt : HasExt.{0} (Rep.{0} ℤ G) :=
   hasExt_of_enoughProjectives _
 
-/-- Integral group cohomology as an actual functor on representations,
-with Mathlib's coefficient action on inhomogeneous cochains. -/
-def ordinaryGroupCohomologyFunctor (n : ℕ) : Rep.{0} ℤ G ⥤ ModuleCat ℤ where
-  obj A := groupCohomology A n
-  map f := groupCohomology.map (MonoidHom.id G) f n
-  map_id A := by
-    change homologyMap (groupCohomology.cochainsMap (MonoidHom.id G) (𝟙 A)) n = _
-    rw [groupCohomology.cochainsMap_id, homologyMap_id]
-    rfl
-  map_comp f g := by
-    change homologyMap (groupCohomology.cochainsMap (MonoidHom.id G) (f ≫ g)) n =
-      homologyMap (groupCohomology.cochainsMap (MonoidHom.id G) f) n ≫
-        homologyMap (groupCohomology.cochainsMap (MonoidHom.id G) g) n
-    rw [groupCohomology.cochainsMap_id_comp, homologyMap_comp]
-
 /-- Evaluation at one on an ordinary integer-linear morphism. -/
 def integerModuleEvalOne (V : ModuleCat.{0} ℤ) :
     (ModuleCat.of ℤ ℤ ⟶ V) ≃+ V where
@@ -107,7 +92,7 @@ theorem barCochainIso_hom_natural {A B : Rep.{0} ℤ G} (f : A ⟶ B) :
 /-- Native positive-degree group cohomology compared with the new
 derived-category Ext, naturally in the coefficient representation. -/
 def groupCohomologyExtIso (n : ℕ) :
-    ordinaryGroupCohomologyFunctor G (n+1) ⋙ forget₂ (ModuleCat ℤ) Ab ≅
+    groupCohomology.functor ℤ G (n+1) ⋙ forget₂ (ModuleCat ℤ) Ab ≅
       extFunctorObj (Rep.trivial ℤ G ℤ) (n+1) :=
   NatIso.ofComponents (fun A =>
     (forget₂ (ModuleCat ℤ) Ab).mapIso
@@ -133,7 +118,7 @@ def groupCohomologyExtIso (n : ℕ) :
 identification, while positive degrees use the two canonical
 Ext comparisons. -/
 def ordinaryDerivedGroupCohomologyIso (n : ℕ) :
-    (Rep.invariantsFunctor ℤ G).rightDerived n ≅ ordinaryGroupCohomologyFunctor G n :=
+    (Rep.invariantsFunctor ℤ G).rightDerived n ≅ groupCohomology.functor ℤ G n :=
   match n with
   | 0 => (Rep.invariantsFunctor ℤ G).rightDerivedZeroIsoSelf ≪≫
       (NatIso.ofComponents (fun A => groupCohomology.H0Iso A)

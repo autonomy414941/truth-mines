@@ -82,7 +82,9 @@ computes the projective side using native
 and the native Ext boundary and surjectivity theorems.
 The real Mathlib bar resolution and its inhomogeneous cochain
 isomorphism are used, including naturality in coefficient maps.
-No independent definition of group cohomology is introduced.
+The existing Mathlib `groupCohomology.functor ℤ G n` is used directly,
+including its action on coefficients. No independent definition of group
+cohomology or its functor is introduced.
 With these comparisons, the adopted
 `DerivedGrothendieckSpectralSequence` and
 `SpectralObjectPagesConvergence` supply the sequence, differentials,
