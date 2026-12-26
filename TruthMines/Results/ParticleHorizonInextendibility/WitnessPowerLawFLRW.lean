@@ -606,7 +606,7 @@ def flrwContractingCollar4 (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
       · intro k ξ
         simp
 
-/-- **Part 4a — Power-Law Spatially Flat FLRW Satisfiability Witness for Every `p ∈ (0, 1)`**:
+/-- **Part 2 — Power-Law Spatially Flat FLRW Satisfiability Witness for Every `p ∈ (0, 1)`**:
 Realizes `IsGloballyHyperbolicSpacetime4` and `IsGlobalSubBallisticContractingSpacetime4` on
 `(0, 1) × ℝ³` with `N_lapse = 1`, `h_sp = diag(τ^{2p}, τ^{2p}, τ^{2p})`, `a_min = τ^p`, and
 `ω_area = τ^{2p}`. -/

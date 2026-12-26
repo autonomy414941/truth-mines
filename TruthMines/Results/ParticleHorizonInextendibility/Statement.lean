@@ -19,9 +19,10 @@ This module specifies `Claim.particle_horizon_w1s_inextendibility`, lowering sym
 causality-assumption-free inextendibility for four-dimensional particle-horizon / sub-ballistic
 contracting singularities from locally Lipschitz regularity `C^{0,1}_loc = W^{1,∞}_loc` down to
 `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`, without monotonicity of `a_min`), paired with power-law spatially
-flat FLRW witnesses for all `p ∈ (0, 1)` and the critical `p = 1` four-dimensional pure Einstein
-vacuum (`Ric(g) = 0`, hyperbolic `K = -1`) Milne-cone `C^∞`-extendibility witness establishing
-sharpness of the particle-horizon integrability threshold `∫_0^{T₀} a_min(τ)⁻¹ dτ < ∞`.
+flat FLRW witnesses for all `p ∈ (0, 1)` and a critical `p = 1` four-dimensional pure Einstein
+vacuum (`Ric(g) = 0`, hyperbolic `K = -1`) Milne-cone `C^∞`-extendibility witness showing that the
+combined reciprocal-scale `L¹` integrability assumptions (`a_min⁻¹ ∈ L¹` and
+`(1 + M_sp) / a_min ∈ L¹`) cannot be dropped across the general contracting-collar class.
 
 ## Mathematical Contribution and Prior-Art Comparison
 
@@ -38,16 +39,27 @@ sharpness of the particle-horizon integrability threshold `∫_0^{T₀} a_min(τ
    - **Sbierski** (*Duke Math. J.* **171** (2022), Theorem 3.7, p. 13 / `arXiv:2007.12049`; see also
      `arXiv:2312.07443`, §1.2) proved symmetry-free, causality-assumption-free inextendibility only
      at locally Lipschitz regularity `C^{0,1}_loc = W^{1,∞}_loc`.
-   - **Graf & van den Beld-Serrano** (`arXiv:2409.13799`, Table 1, p. 8) established `C⁰`
-     inextendibility for `1 + 3`-dimensional flat FLRW with `a(t) → 0` within strongly spherically
-     symmetric or axisymmetric extensions (continuous extendibility holds generally only in `1 + 1`
-     dimensions; in `1 + 3` dimensions conformal time rescaling causes the conformal factor to vanish
-     at the boundary and does not yield a nondegenerate `C⁰` Lorentzian metric).
-   - **Pengyu Le** (`arXiv:2507.23097`, `arXiv:2508.03263`) proved `C⁰` past-inextendibility for
-     power-law FLRW `a(t) ~ t^α` (`α ∈ (0, 1)` away from a critical exponent) under **strong
-     causality and local null-non-accumulation** on the candidate extension via volume-distance-ratio
-     criteria. Pure symmetry-free, causality-assumption-free `C⁰`-inextendibility for four-dimensional
-     `0 < p < 1` particle-horizon FLRW models remains open.
+   - **Graf & van den Beld-Serrano** (`arXiv:2409.13799`, Table 1, p. 8; Corollary 20, p. 11, after
+     **Galloway & Ling**, `arXiv:1610.03008`, Corollary 4.2; Corollary 27, p. 18; and p. 19)
+     established for future-inextendible four-dimensional spatially flat FLRW models with a
+     finite-time Big Bang `a(t) → 0` and `a'(0) ∈ (0, ∞]` the absence of **natural strongly
+     spherically symmetric `C⁰`-extensions** and of **natural strongly axisymmetric `C⁰`-extensions
+     compatible with the unique natural strongly spherical coordinate transformation `ψ_s`**, while
+     noting (p. 19) that general symmetry-free `C⁰`-inextendibility for four-dimensional flat FLRW
+     with a finite-time Big Bang remains open (continuous extendibility holds generally only in
+     `1 + 1` dimensions; in `1 + 3` dimensions conformal time rescaling causes the conformal factor
+     to vanish at the boundary and does not yield a nondegenerate `C⁰` Lorentzian metric).
+   - **Pengyu Le** (`arXiv:2508.03263`, Theorems 1.8, 1.10, and 1.14, pp. 5–7, and Remark 1.9, p. 5)
+     analyzed volume-distance-ratio asymptotes for power-law FLRW models `a(t) ~ t^α`: for
+     `α ∈ (0, 1)` away from critical VDR exponents, Theorems 1.8, 1.10, and 1.14 exclude only
+     **strongly causal `C^{0,1}` (locally Lipschitz) extensions** (noting in Remark 1.9 that
+     unrestricted `C^{0,1}` inextendibility for `α ∈ (0, 1)` already follows from Sbierski
+     `arXiv:2007.12049`), while the `C⁰` locally null-non-accumulating strongly-causal conclusions
+     there concern non-particle-horizon regimes (`α > 1`, or hyperbolic `α = 1` with `a₀ ≠ 1` in
+     Theorem 1.12). Prior to the present theorem, no `C⁰ ∩ W^{1,s}_loc` (`1 ≤ s < ∞`)
+     inextendibility theorem was established for four-dimensional `0 < p < 1` particle-horizon FLRW
+     models even under causality assumptions on the extension, and general `C⁰`-inextendibility
+     remains open.
    - Combining a universal coordinate Euler–Lagrange / Koszul Grönwall bound on the spatial covariant
      observer momenta `J_i = g(∂_{x^i}, ∂_t)` along vertical boundary-chart rays with four-dimensional
      terminal-band volume collapse (`A(τ) = ∫_0^τ a_min(ξ) dξ ≤ K_vel δ` forcing
@@ -61,24 +73,35 @@ sharpness of the particle-horizon integrability threshold `∫_0^{T₀} a_min(τ
      `futureBoundary4 g T g_ext ι = ∅` (Big Crunch orientation `g(T, -∂_τ) < 0`) and
      `pastBoundary4 g T_past g_ext ι = ∅` (Big Bang orientation `g(T_past, ∂_τ) < 0`).
 
-2. **Power-Law FLRW Satisfiability Witnesses and `p = 1` Pure-Vacuum Milne-Cone Sharpness of the
-   Particle-Horizon Condition:**
+2. **Power-Law FLRW Satisfiability Witnesses and Critical `p = 1` Pure-Vacuum Milne-Cone Boundary
+   Witness for the Coupled Reciprocal-Scale `L¹` Integrability Hypotheses:**
    - For every `p ∈ (0, 1)`, the spatially flat power-law FLRW metric
      `-dτ² + τ^{2p} (dx₁² + dx₂² + dx₃²)` on `(0, 1) × ℝ³` is globally hyperbolic and satisfies both
      `SubBallisticContractingCollar4` and `IsGlobalSubBallisticContractingSpacetime4`.
-   - At the critical exponent `p = 1`, the reciprocal scale integral diverges
-     (`∫_0^1 τ⁻¹ dτ = ∞`, so there is no particle horizon). While spatially flat `K = 0` FLRW with
-     `a(τ) = τ` is past `C⁰`-inextendible (**Ling**, `arXiv:2404.08257`; **Le**, `arXiv:2507.23097`),
-     our sufficient condition covers general inhomogeneous and negatively curved (`K = -1`) metrics
-     satisfying quadratic-radial coercivity `c_glob a_min(τ)² / (1 + ‖x‖²) ‖ξ‖² ≤ h(τ, x)(ξ, ξ)`.
-     Changing spatial curvature to hyperbolic `K = -1` yields the closed-form four-dimensional pure
-     Einstein vacuum (`g.IsVacuum`, `Ric(g) = 0`) Milne cone
-     `g = -dτ² + τ² (δ_{ij} - x_i x_j / (1 + ‖x‖²)) dx^i dx^j` on `(0, 1) × ℝ³` (**Galloway & Ling**,
-     `arXiv:1610.03008`; **Sbierski**, `arXiv:2312.07443`, §1.2), which is globally hyperbolic with
-     `a_min(τ) = τ → 0`, `det h(τ, x) ≤ τ⁶ → 0`, bounded spatial-derivative ratios, and quadratic-radial
-     coercivity, yet embeds smoothly and isometrically (`s = ⊤`) into 4D Minkowski space `(Vec4, η)`
-     with `(0 : Vec4) ∈ futureBoundary4 g T η_ext ι`—demonstrating sharpness of the particle-horizon
-     integrability hypothesis `∫_0^{T₀} a_min(τ)⁻¹ dτ < ∞` across the general class.
+   - Note that in `SubBallisticContractingCollar4`, because `M_sp(τ) ≥ 0`, the local envelope
+     integrability `(1 + M_sp(τ)) / a_min(τ) ∈ L¹(0, T_loc)` already implies local reciprocal-scale
+     integrability `a_min(τ)⁻¹ ∈ L¹(0, T_loc)` near `τ = 0` (and reduces to it whenever `M_sp` is
+     uniformly bounded in `τ`, as holds for every warped product `g = -dτ² + a(τ)² h̄(x)`). At the
+     critical exponent `p = 1` (`a_min(τ) = τ`), `∫_0^1 τ⁻¹ dτ = ∞`, so both `ha_particle_horizon`
+     and `(1 + M_sp) / a_min ∈ L¹(0, T_loc)` fail simultaneously.
+   - At `p = 1`, spatially flat `K = 0` FLRW with linear scale factor `a(t) ~ |t|` admits no
+     **`C⁰` locally null-non-accumulating strongly-causal extension** (**Le**, `arXiv:2507.23097`,
+     Theorem 1.10, p. 5; whereas **Ling**, `arXiv:2404.08257`, Theorem 1.1, p. 2 addresses
+     past-eternal `t → -∞` models, and unrestricted symmetry-free `C⁰`-inextendibility for
+     finite-time flat `p = 1` remains open). However, our sufficient collar class also encompasses
+     negatively curved (`K = -1`) and inhomogeneous metrics satisfying quadratic-radial coercivity
+     `c_glob a_min(τ)² / (1 + ‖x‖²) ‖ξ‖² ≤ h(τ, x)(ξ, ξ)`. Changing spatial curvature to hyperbolic
+     `K = -1` yields the closed-form four-dimensional pure Einstein vacuum (`g.IsVacuum`,
+     `Ric(g) = 0`) Milne cone `g = -dτ² + τ² (δ_{ij} - x_i x_j / (1 + ‖x‖²)) dx^i dx^j` on
+     `(0, 1) × ℝ³` (**Galloway & Ling**, `arXiv:1610.03008`; **Sbierski**, `arXiv:2312.07443`, §1.2),
+     for which we formally verify `¬ IntegrableOn (fun τ => τ⁻¹) (Ioo 0 1)` alongside `N_lapse = 1`,
+     `det h(τ, x) ≤ τ⁶` (`ω_area(τ) = τ² → 0`), `τ`-uniformly bounded local spatial-derivative ratios
+     `M₀`, and global quadratic-radial coercivity, together with a proper smooth (`s = ⊤`) isometric
+     embedding into 4D Minkowski space `(Vec4, η)` with `(0 : Vec4) ∈ futureBoundary4 g T η_ext ι`.
+     This demonstrates that the combined reciprocal-scale / `(1 + M_sp) / a_min` `L¹` integrability
+     hypotheses cannot be dropped across the general contracting-collar class (without asserting
+     necessity of the particle-horizon condition for every fixed spatial geometry such as flat
+     `K = 0`, `p = 1`).
 -/
 
 @[expose] public noncomputable section
@@ -203,7 +226,7 @@ structure IsGlobalSubBallisticContractingSpacetime4
 
 /-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Inextendibility of 4D
 Particle-Horizon / Sub-Ballistic Contracting Singularities, Power-Law FLRW Witnesses, and Critical
-`p = 1` Pure-Vacuum Milne-Cone Sharpness**:
+`p = 1` Pure-Vacuum Milne-Cone Boundary Witness**:
 1. (*Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Particle-Horizon Contracting Obstruction, Both
    Future Big Crunch and Time-Dual Past Big Bang*):
    For every `s ≥ 1`, every 4D smooth time-oriented Lorentzian spacetime `(M, g, T)`, every
@@ -221,12 +244,14 @@ Particle-Horizon / Sub-Ballistic Contracting Singularities, Power-Law FLRW Witne
    `C.N_lapse τ x = 1`, `C.h_sp τ x = Matrix.diagonal (fun _ => (Real.rpow τ p) ^ 2)`,
    `C.a_min τ = Real.rpow τ p`, `C.ω_area τ = (Real.rpow τ p) ^ 2`, and
    `IsGlobalSubBallisticContractingSpacetime4 C`.
-3. (*Critical `p = 1` Closed-Form 4D Pure Einstein Vacuum `Ric(g) = 0` Milne-Cone Sharpness of the
-   Particle-Horizon Condition*):
+3. (*Critical `p = 1` Closed-Form 4D Pure Einstein Vacuum `Ric(g) = 0` Milne-Cone Boundary Witness
+   Outside the Coupled Reciprocal-Scale `L¹` Integrability Assumptions*):
    Globally hyperbolic 4D pure-vacuum (`g.IsVacuum`, hyperbolic `K = -1`, `a_min(τ) = τ` with
-   `∫_0^1 τ⁻¹ dτ = ∞`) spacetime on `(0, 1) × ℝ³` with exact spatial metric
+   `¬ IntegrableOn (fun τ => τ⁻¹) (Set.Ioo 0 1) volume`) spacetime on `(0, 1) × ℝ³` with exact
+   spatial metric
    `h_sp τ x i j = τ ^ 2 * ((if i = j then (1 : ℝ) else 0) - x i * x j / (1 + ‖x‖ ^ 2))`
-   satisfying `det h_sp(τ, x) ≤ τ ^ 6` and quadratic-radial coercivity
+   satisfying `N_lapse = 1`, `det h_sp(τ, x) ≤ τ ^ 6`, `τ`-uniformly bounded local spatial-derivative
+   ratios `M₀`, and global quadratic-radial coercivity
    `τ ^ 2 / (1 + ‖x‖ ^ 2) * ‖ξ‖ ^ 2 ≤ h_sp(τ, x)(ξ, ξ) ≤ τ ^ 2 * ‖ξ‖ ^ 2`, yet admitting a proper
    smooth (`s = ⊤`) isometric embedding into 4D Minkowski space `(Vec4, η)` with
    `(0 : Vec4) ∈ futureBoundary4 g T η_ext ι`. -/
@@ -276,12 +301,26 @@ def Claim.particle_horizon_w1s_inextendibility : Prop :=
         (g_ext : ContinuousLorentzianMetric4 Vec4) (ι : M → Vec4),
         g.IsVacuum ∧
         IsGloballyHyperbolicSpacetime4 g T ∧
+        ¬ IntegrableOn (fun τ : ℝ => τ⁻¹) (Set.Ioo (0 : ℝ) 1) volume ∧
         c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M ∧
         c.source = Set.univ ∧
         c.target = {y : Vec4 | y 0 ∈ Set.Ioo (0 : ℝ) 1} ∧
         (∀ τ : ℝ, ∀ x : Vec3, ∀ i j : Fin 3,
           h_sp τ x i j =
             τ ^ 2 * ((if i = j then (1 : ℝ) else 0) - x i * x j / (1 + ‖x‖ ^ 2))) ∧
+        (∀ x_star : Vec3,
+          ∃ (c_h C_h M₀ : ℝ),
+            0 < c_h ∧ c_h ≤ C_h ∧ 0 ≤ M₀ ∧
+            ∀ τ ∈ Set.Ioo (0 : ℝ) 1, ∀ x ∈ Metric.ball x_star 1,
+              (∀ ξ : Vec3,
+                c_h * τ ^ 2 * ‖ξ‖ ^ 2 ≤
+                  ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j) ∧
+              (∀ i : Fin 3, h_sp τ x i i ≤ C_h) ∧
+              (∀ k : Fin 3, ∀ ξ : Vec3,
+                |∑ i : Fin 3, ∑ j : Fin 3,
+                  fderiv ℝ (fun y => h_sp τ y i j) x (EuclideanSpace.single k (1 : ℝ)) *
+                    ξ i * ξ j| ≤
+                  M₀ * (∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j))) ∧
         (∀ y ∈ c.target,
           let τ := y 0
           let x := spatialProj4 y

@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 
 /-!
-# Flat 4D Minkowski Open-Subdomain Engine & Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness (Pure-Vacuum `p = 1` Milne Cone)
+# Flat 4D Minkowski Open-Subdomain Engine & Critical `p = 1` Pure-Vacuum Milne-Cone Boundary Witness
 
 Provides:
 1. Shared flat 4D Minkowski infrastructure `(Vec4, etaSmooth4, etaExt4)` with `etaSmooth4.IsVacuum`,
@@ -18,10 +18,15 @@ Provides:
    open-subdomain restriction `(etaOpenMetric4 U, etaOpenTimeOrient4 U)` with automatic
    `(etaOpenMetric4 U).IsVacuum`, proper `C⁰ ∩ W^{1,p}_loc` embedding `Subtype.val : U → Vec4`,
    and global hyperbolicity on Minkowski-causally-convex open domains `U ⊆ Vec4`.
-2. **Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness (`exists_milne_cone_vacuum_witness`)**: Closed-form critical `p = 1` 4D pure
-   Einstein vacuum (`g.IsVacuum`) Milne cone on `(0, 1) × ℝ³` with
+2. **Part 3 — Critical `p = 1` Pure-Vacuum Milne-Cone Boundary Witness
+   (`exists_milne_cone_vacuum_witness`)**: Closed-form critical `p = 1` 4D pure Einstein vacuum
+   (`g.IsVacuum`) Milne cone on `(0, 1) × ℝ³` with `¬ IntegrableOn (fun τ => τ⁻¹) (Ioo 0 1)`,
    `h_sp τ x i j = τ ^ 2 * ((if i = j then 1 else 0) - x i * x j / (1 + ‖x‖ ^ 2))`,
-   embedding smoothly (`s = ⊤`) into `(Vec4, etaExt4)` with `(0 : Vec4) ∈ futureBoundary4`.
+   `τ`-uniformly bounded local spatial-derivative ratios `M₀`, determinant collapse `det h_sp ≤ τ⁶`,
+   and global quadratic-radial coercivity, embedding smoothly (`s = ⊤`) into `(Vec4, etaExt4)` with
+   `(0 : Vec4) ∈ futureBoundary4`—showing that the coupled reciprocal-scale `L¹` integrability
+   assumptions (`a_min⁻¹ ∈ L¹` and `(1 + M_sp) / a_min ∈ L¹`) cannot be dropped across the general
+   contracting-collar class.
 -/
 
 @[expose] public noncomputable section
@@ -808,7 +813,7 @@ lemma isGloballyHyperbolic_etaOpenMetric4
     exact (hC_closed.preimage (continuous_const.prodMk continuous_id)).inter
       (hC_closed.preimage (continuous_id.prodMk continuous_const))
 
-/-! ## Section 3: Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness — Pure-Vacuum `p = 1` Milne Cone into 4D Minkowski Space -/
+/-! ## Section 3: Part 3 — Critical `p = 1` Pure-Vacuum Milne-Cone Boundary Witness into 4D Minkowski Space -/
 
 lemma joinTimeSpatial4_eq_sum (t : ℝ) (x : Vec3) :
     joinTimeSpatial4 t x = t • basisVec4 0 + ∑ i : Fin 3, x i • basisVec4 i.succ := by
@@ -1374,9 +1379,225 @@ private lemma zero_mem_futureBoundary_milne :
       change etaBilin4 (basisVec4 0) ((1 / 2 : ℝ) • basisVec4 0) < 0
       simp [map_smul, etaBilin4_basis]
 
-/-- **Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness**: Critical `p = 1` closed-form 4D pure Einstein vacuum (`g.IsVacuum`) Milne cone
-on `(0, 1) × ℝ³` embedding smoothly (`s = ⊤`) into 4D Minkowski space `(Vec4, etaExt4)` with
-`(0 : Vec4) ∈ futureBoundary4 g T etaExt4 ι`. -/
+private lemma not_integrableOn_inv_Ioo_zero_one :
+    ¬ IntegrableOn (fun τ : ℝ => τ⁻¹) (Set.Ioo (0 : ℝ) 1) volume := by
+  intro hInt
+  let I_m : ℕ → Set ℝ := fun m => Set.Ioo ((1 / 2 : ℝ) ^ (m + 1)) ((1 / 2 : ℝ) ^ m)
+  have hsub : ∀ m : ℕ, I_m m ⊆ Set.Ioo (0 : ℝ) 1 := by
+    intro m τ hτ
+    have hlo : (0 : ℝ) < (1 / 2 : ℝ) ^ (m + 1) := by positivity
+    have hhi : (1 / 2 : ℝ) ^ m ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
+    exact ⟨lt_trans hlo hτ.1, lt_of_lt_of_le hτ.2 hhi⟩
+  have hdisj : Pairwise fun m₁ m₂ : ℕ => Disjoint (I_m m₁) (I_m m₂) := by
+    have hlt_disj : ∀ a b : ℕ, a < b → Disjoint (I_m a) (I_m b) := by
+      intro a b hab
+      rw [Set.disjoint_left]
+      intro τ hτa hτb
+      have hpow : (1 / 2 : ℝ) ^ b ≤ (1 / 2 : ℝ) ^ (a + 1) :=
+        pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.succ_le_of_lt hab)
+      linarith [hτa.1, hτb.2, hpow]
+    intro m₁ m₂ hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact hlt_disj m₁ m₂ hlt
+    · exact (hlt_disj m₂ m₁ hgt).symm
+  have hhalf_le : ∀ m : ℕ, (1 / 2 : ℝ) ≤ ∫ τ in I_m m, τ⁻¹ := by
+    intro m
+    have hle_on : ∀ τ ∈ I_m m, (2 : ℝ) ^ m ≤ τ⁻¹ := by
+      intro τ hτ
+      have hτ_pos : 0 < τ := lt_trans (by positivity) hτ.1
+      have hinv : ((1 / 2 : ℝ) ^ m)⁻¹ ≤ τ⁻¹ := inv_anti₀ hτ_pos hτ.2.le
+      have heq : ((1 / 2 : ℝ) ^ m)⁻¹ = (2 : ℝ) ^ m := by
+        rw [← inv_pow]; norm_num
+      rwa [heq] at hinv
+    have hvol_fin : volume (I_m m) < ⊤ := by
+      rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top
+    have hconst_int : IntegrableOn (fun _ : ℝ => (2 : ℝ) ^ m) (I_m m) volume :=
+      integrableOn_const hvol_fin.ne
+    have hmono := setIntegral_mono_on hconst_int (hInt.mono_set (hsub m)) measurableSet_Ioo hle_on
+    have hconst_val : (∫ _ in I_m m, (2 : ℝ) ^ m) = (1 / 2 : ℝ) := by
+      rw [MeasureTheory.setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioo]
+      have hdiff_nn : 0 ≤ (1 / 2 : ℝ) ^ m - (1 / 2 : ℝ) ^ (m + 1) := by
+        have : (1 / 2 : ℝ) ^ (m + 1) ≤ (1 / 2 : ℝ) ^ m :=
+          pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.le_succ m)
+        linarith
+      rw [ENNReal.toReal_ofReal hdiff_nn]
+      have h1 : ((1 / 2 : ℝ) ^ m - (1 / 2 : ℝ) ^ (m + 1)) * (2 : ℝ) ^ m =
+          ((1 / 2 : ℝ) * 2) ^ m * (1 - 1 / 2) := by
+        rw [pow_succ, mul_pow]; ring
+      rw [h1]; norm_num
+    linarith
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 * (∫ τ in Set.Ioo (0 : ℝ) 1, τ⁻¹) + 1)
+  let U_N : Set ℝ := ⋃ m ∈ Finset.range N, I_m m
+  have hU_sub : U_N ⊆ Set.Ioo (0 : ℝ) 1 := Set.iUnion₂_subset fun m _ => hsub m
+  have hae_nn : 0 ≤ᵐ[volume.restrict (Set.Ioo (0 : ℝ) 1)] fun τ : ℝ => τ⁻¹ := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with τ hτ
+    exact inv_nonneg.mpr hτ.1.le
+  have hU_le : (∫ τ in U_N, τ⁻¹) ≤ ∫ τ in Set.Ioo (0 : ℝ) 1, τ⁻¹ :=
+    setIntegral_mono_set hInt hae_nn (Eventually.of_forall hU_sub)
+  have hU_eq : (∫ τ in U_N, τ⁻¹) = ∑ m ∈ Finset.range N, ∫ τ in I_m m, τ⁻¹ :=
+    integral_biUnion_finset (Finset.range N) (fun _ _ => measurableSet_Ioo)
+      (fun a _ b _ hab => hdisj hab) (fun m _ => hInt.mono_set (hsub m))
+  have hsum_ge : (N : ℝ) * (1 / 2) ≤ ∑ m ∈ Finset.range N, ∫ τ in I_m m, τ⁻¹ := by
+    calc (N : ℝ) * (1 / 2)
+        = ∑ _ ∈ Finset.range N, (1 / 2 : ℝ) := by simp [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ ∑ m ∈ Finset.range N, ∫ τ in I_m m, τ⁻¹ :=
+          Finset.sum_le_sum fun m _ => hhalf_le m
+  linarith
+
+private lemma milneSpatialMetric4_local_deriv_bounds (x_star : Vec3) :
+    ∃ (c_h C_h M₀ : ℝ),
+      0 < c_h ∧ c_h ≤ C_h ∧ 0 ≤ M₀ ∧
+      ∀ τ ∈ Set.Ioo (0 : ℝ) 1, ∀ x ∈ Metric.ball x_star 1,
+        (∀ ξ : Vec3,
+          c_h * τ ^ 2 * ‖ξ‖ ^ 2 ≤
+            ∑ i : Fin 3, ∑ j : Fin 3, milneSpatialMetric4 τ x i j * ξ i * ξ j) ∧
+        (∀ i : Fin 3, milneSpatialMetric4 τ x i i ≤ C_h) ∧
+        (∀ k : Fin 3, ∀ ξ : Vec3,
+          |∑ i : Fin 3, ∑ j : Fin 3,
+            fderiv ℝ (fun y => milneSpatialMetric4 τ y i j) x
+              (EuclideanSpace.single k (1 : ℝ)) * ξ i * ξ j| ≤
+            M₀ * (∑ i : Fin 3, ∑ j : Fin 3, milneSpatialMetric4 τ x i j * ξ i * ξ j)) := by
+  let g0 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j y =>
+    (if i = j then (1 : ℝ) else 0) - y i * y j / (1 + ‖y‖ ^ 2)
+  have hg0_cd : ∀ i j : Fin 3, ContDiff ℝ ∞ (g0 i j) := by
+    intro i j
+    have h1_eq : (fun y : Vec3 => 1 + ‖y‖ ^ 2) =
+        fun y : Vec3 => 1 + ∑ l : Fin 3, (y l) ^ 2 := by
+      funext y
+      rw [EuclideanSpace.norm_sq_eq]
+      simp [Real.norm_eq_abs, sq_abs]
+    have h1_cd : ContDiff ℝ ∞ (fun y : Vec3 => 1 + ‖y‖ ^ 2) := by
+      rw [h1_eq]
+      exact contDiff_const.add (ContDiff.sum fun l _ =>
+        (EuclideanSpace.proj l : Vec3 →L[ℝ] ℝ).contDiff.pow 2)
+    have hnum_cd : ContDiff ℝ ∞ (fun y : Vec3 => y i * y j) :=
+      (EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).contDiff.mul
+        (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).contDiff
+    exact contDiff_const.sub (hnum_cd.div h1_cd fun y => by positivity)
+  let F_sum : Vec3 → ℝ := fun y =>
+    ∑ k : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+      |fderiv ℝ (g0 i j) y (EuclideanSpace.single k (1 : ℝ))|
+  have hF_cont : Continuous F_sum := by
+    refine continuous_finsetSum _ fun k _ =>
+      continuous_finsetSum _ fun i _ =>
+        continuous_finsetSum _ fun j _ => ?_
+    exact (((hg0_cd i j).continuous_fderiv (by simp)).clm_apply continuous_const).abs
+  have hK_comp : IsCompact (Metric.closedBall x_star (1 : ℝ)) := isCompact_closedBall x_star 1
+  obtain ⟨B₀, hB₀⟩ := hK_comp.exists_bound_of_continuousOn hF_cont.continuousOn
+  let B₁ : ℝ := max B₀ 0
+  have hB₁_nn : 0 ≤ B₁ := le_max_right B₀ 0
+  let c_h : ℝ := 1 / (1 + (‖x_star‖ + 1) ^ 2)
+  have hc_h_pos : 0 < c_h := by dsimp [c_h]; positivity
+  have hc_h_le : c_h ≤ 1 := by
+    dsimp [c_h]
+    exact div_le_one_of_le₀ (by linarith [sq_nonneg (‖x_star‖ + 1)]) (by positivity)
+  refine ⟨c_h, 1, B₁ / c_h, hc_h_pos, hc_h_le, div_nonneg hB₁_nn hc_h_pos.le, ?_⟩
+  intro τ hτ x hx
+  have hx_norm : ‖x‖ ≤ ‖x_star‖ + 1 := by
+    have hd : dist x x_star < 1 := Metric.mem_ball.mp hx
+    have htri : ‖x‖ - ‖x_star‖ ≤ ‖x - x_star‖ := norm_sub_norm_le x x_star
+    rw [dist_eq_norm] at hd
+    linarith
+  have h1x_le : 1 + ‖x‖ ^ 2 ≤ 1 + (‖x_star‖ + 1) ^ 2 := by
+    nlinarith [norm_nonneg x, hx_norm]
+  have hch_le_inv : c_h * τ ^ 2 ≤ τ ^ 2 / (1 + ‖x‖ ^ 2) := by
+    dsimp [c_h]
+    rw [one_div_mul_eq_div]
+    exact div_le_div_of_nonneg_left (sq_nonneg τ) (by positivity) h1x_le
+  have hcoerc : ∀ ξ : Vec3,
+      c_h * τ ^ 2 * ‖ξ‖ ^ 2 ≤
+        ∑ i : Fin 3, ∑ j : Fin 3, milneSpatialMetric4 τ x i j * ξ i * ξ j := by
+    intro ξ
+    calc c_h * τ ^ 2 * ‖ξ‖ ^ 2
+        ≤ (τ ^ 2 / (1 + ‖x‖ ^ 2)) * ‖ξ‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hch_le_inv (sq_nonneg ‖ξ‖)
+      _ ≤ ∑ i : Fin 3, ∑ j : Fin 3, milneSpatialMetric4 τ x i j * ξ i * ξ j :=
+          ((milneSpatialMetric4_det_and_quad τ x).2 ξ).1
+  refine ⟨hcoerc, ?_, ?_⟩
+  · intro i
+    let e_i : Vec3 := EuclideanSpace.single i (1 : ℝ)
+    have hsum_ei : (∑ a : Fin 3, ∑ b : Fin 3, milneSpatialMetric4 τ x a b * e_i a * e_i b) =
+        milneSpatialMetric4 τ x i i := by
+      fin_cases i <;> simp [e_i]
+    have hnorm_ei : ‖e_i‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      fin_cases i <;> simp [e_i]
+    have hhi := ((milneSpatialMetric4_det_and_quad τ x).2 e_i).2
+    rw [hsum_ei, hnorm_ei, mul_one] at hhi
+    have hτ2_le : τ ^ 2 ≤ 1 := by nlinarith [hτ.1, hτ.2]
+    exact le_trans hhi hτ2_le
+  · intro k ξ
+    have hx_cb : x ∈ Metric.closedBall x_star 1 := Metric.ball_subset_closedBall hx
+    have hF_le : F_sum x ≤ B₁ := by
+      have h1 := hB₀ x hx_cb
+      rw [Real.norm_eq_abs] at h1
+      exact le_trans (le_abs_self _) (le_trans h1 (le_max_left B₀ 0))
+    have hsum_k_le : (∑ i : Fin 3, ∑ j : Fin 3,
+        |fderiv ℝ (g0 i j) x (EuclideanSpace.single k (1 : ℝ))|) ≤ F_sum x := by
+      dsimp [F_sum]
+      exact Finset.single_le_sum
+        (f := fun l : Fin 3 => ∑ i : Fin 3, ∑ j : Fin 3,
+          |fderiv ℝ (g0 i j) x (EuclideanSpace.single l (1 : ℝ))|)
+        (fun l _ => Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _)
+        (Finset.mem_univ k)
+    have hcoord_le : ∀ i : Fin 3, |ξ i| ≤ ‖ξ‖ := by
+      intro i
+      have hsq : |ξ i| ^ 2 ≤ ‖ξ‖ ^ 2 := by
+        rw [sq_abs, EuclideanSpace.norm_sq_eq]
+        simpa [Real.norm_eq_abs, sq_abs] using
+          Finset.single_le_sum (f := fun j : Fin 3 => (ξ j) ^ 2)
+            (fun j _ => sq_nonneg (ξ j)) (Finset.mem_univ i)
+      exact le_of_sq_le_sq hsq (norm_nonneg ξ)
+    have hterm_eq : ∀ i j : Fin 3,
+        fderiv ℝ (fun y => milneSpatialMetric4 τ y i j) x (EuclideanSpace.single k (1 : ℝ)) =
+          τ ^ 2 * fderiv ℝ (g0 i j) x (EuclideanSpace.single k (1 : ℝ)) := by
+      intro i j
+      have hfun : (fun y => milneSpatialMetric4 τ y i j) = fun y => τ ^ 2 * g0 i j y := rfl
+      rw [hfun, fderiv_const_mul ((hg0_cd i j).differentiable (by simp) x)]
+      simp
+    calc |∑ i : Fin 3, ∑ j : Fin 3,
+            fderiv ℝ (fun y => milneSpatialMetric4 τ y i j) x
+              (EuclideanSpace.single k (1 : ℝ)) * ξ i * ξ j|
+        ≤ ∑ i : Fin 3, ∑ j : Fin 3,
+            |fderiv ℝ (fun y => milneSpatialMetric4 τ y i j) x
+              (EuclideanSpace.single k (1 : ℝ)) * ξ i * ξ j| := by
+          refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+          exact Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ i : Fin 3, ∑ j : Fin 3,
+            τ ^ 2 * |fderiv ℝ (g0 i j) x (EuclideanSpace.single k (1 : ℝ))| *
+              (|ξ i| * |ξ j|) := by
+          refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+          rw [hterm_eq i j, abs_mul, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg τ)]
+          ring
+      _ ≤ ∑ i : Fin 3, ∑ j : Fin 3,
+            τ ^ 2 * |fderiv ℝ (g0 i j) x (EuclideanSpace.single k (1 : ℝ))| * ‖ξ‖ ^ 2 := by
+          refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+          have hξ_ij : |ξ i| * |ξ j| ≤ ‖ξ‖ ^ 2 := by
+            rw [sq]
+            exact mul_le_mul (hcoord_le i) (hcoord_le j) (abs_nonneg _) (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_left hξ_ij (mul_nonneg (sq_nonneg τ) (abs_nonneg _))
+      _ = τ ^ 2 * ‖ξ‖ ^ 2 *
+            (∑ i : Fin 3, ∑ j : Fin 3,
+              |fderiv ℝ (g0 i j) x (EuclideanSpace.single k (1 : ℝ))|) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          ring
+      _ ≤ τ ^ 2 * ‖ξ‖ ^ 2 * B₁ :=
+          mul_le_mul_of_nonneg_left (le_trans hsum_k_le hF_le)
+            (mul_nonneg (sq_nonneg τ) (sq_nonneg ‖ξ‖))
+      _ = (B₁ / c_h) * (c_h * τ ^ 2 * ‖ξ‖ ^ 2) := by
+          field_simp [hc_h_pos.ne']
+      _ ≤ (B₁ / c_h) *
+            (∑ i : Fin 3, ∑ j : Fin 3, milneSpatialMetric4 τ x i j * ξ i * ξ j) :=
+          mul_le_mul_of_nonneg_left (hcoerc ξ) (div_nonneg hB₁_nn hc_h_pos.le)
+
+/-- **Part 3 — Critical `p = 1` Pure-Vacuum Milne-Cone Boundary Witness**:
+Critical `p = 1` closed-form 4D pure Einstein vacuum (`g.IsVacuum`) Milne cone on `(0, 1) × ℝ³`
+with `¬ IntegrableOn (fun τ => τ⁻¹) (Set.Ioo 0 1) volume` and `τ`-uniformly bounded local
+spatial-derivative ratios `M₀`, embedding smoothly (`s = ⊤`) into 4D Minkowski space
+`(Vec4, etaExt4)` with `(0 : Vec4) ∈ futureBoundary4 g T etaExt4 ι`. -/
 theorem exists_milne_cone_vacuum_witness :
     ∃ (M : Type) (tsM : TopologicalSpace M),
       letI : TopologicalSpace M := tsM
@@ -1389,12 +1610,26 @@ theorem exists_milne_cone_vacuum_witness :
           (g_ext : ContinuousLorentzianMetric4 Vec4) (ι : M → Vec4),
           g.IsVacuum ∧
           IsGloballyHyperbolicSpacetime4 g T ∧
+          ¬ IntegrableOn (fun τ : ℝ => τ⁻¹) (Set.Ioo (0 : ℝ) 1) volume ∧
           c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M ∧
           c.source = Set.univ ∧
           c.target = {y : Vec4 | y 0 ∈ Set.Ioo (0 : ℝ) 1} ∧
           (∀ τ : ℝ, ∀ x : Vec3, ∀ i j : Fin 3,
             h_sp τ x i j =
               τ ^ 2 * ((if i = j then (1 : ℝ) else 0) - x i * x j / (1 + ‖x‖ ^ 2))) ∧
+          (∀ x_star : Vec3,
+            ∃ (c_h C_h M₀ : ℝ),
+              0 < c_h ∧ c_h ≤ C_h ∧ 0 ≤ M₀ ∧
+              ∀ τ ∈ Set.Ioo (0 : ℝ) 1, ∀ x ∈ Metric.ball x_star 1,
+                (∀ ξ : Vec3,
+                  c_h * τ ^ 2 * ‖ξ‖ ^ 2 ≤
+                    ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j) ∧
+                (∀ i : Fin 3, h_sp τ x i i ≤ C_h) ∧
+                (∀ k : Fin 3, ∀ ξ : Vec3,
+                  |∑ i : Fin 3, ∑ j : Fin 3,
+                    fderiv ℝ (fun y => h_sp τ y i j) x (EuclideanSpace.single k (1 : ℝ)) *
+                      ξ i * ξ j| ≤
+                    M₀ * (∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j))) ∧
           (∀ y ∈ c.target,
             let τ := y 0
             let x := spatialProj4 y
@@ -1418,7 +1653,9 @@ theorem exists_milne_cone_vacuum_witness :
     etaOpenMetric4 U_milne, etaOpenTimeOrient4 U_milne, milneChart4, milneSpatialMetric4,
     etaExt4, Subtype.val, etaOpenMetric4_isVacuum U_milne,
     isGloballyHyperbolic_etaOpenMetric4 U_milne U_milne_causallyConvex,
-    milneChart4_mem_maximalAtlas, rfl, rfl, fun _ _ _ _ => rfl, ?_,
+    not_integrableOn_inv_Ioo_zero_one,
+    milneChart4_mem_maximalAtlas, rfl, rfl, fun _ _ _ _ => rfl,
+    milneSpatialMetric4_local_deriv_bounds, ?_,
     cMetricInChart4_etaExt4_refl,
     isProperC0W1pLocExtension4_etaOpenMetric4 U_milne U_milne_ne_univ ⊤,
     zero_mem_futureBoundary_milne⟩

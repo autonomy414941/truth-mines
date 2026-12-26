@@ -1501,7 +1501,7 @@ lemma volume_contractPiece_eq_zero4
   exact (ENNReal.toReal_eq_zero_iff (volume E)).mp htoReal_zero |>.resolve_right hE_fin.ne
 
 open scoped Classical in
-/-- **Part 1A — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Sub-Ballistic Contracting Exit
+/-- **Part 1 — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Sub-Ballistic Contracting Exit
 Measure Zero**:
 For every `(1 : ℝ≥0∞) ≤ s`, every 4D smooth time-oriented Lorentzian spacetime `(M, g, T)`, every
 sub-ballistic contracting collar `C : SubBallisticContractingCollar4 g T`, every proper
