@@ -115,8 +115,8 @@ private theorem difference_power {M : ℕ} (hm : conductor s ∣ M)
     (hc : ∀ q ∈ s, ∀ u, π ^ w q ∣ (χ q u : R) - 1) :
     inPower π (periods R f M) (∑ i ∈ s, w i) (differenceMoment R f χ s) := by
   unfold differenceMoment moment
-  split
-  next hs =>
+  by_cases hs : conductor s ≠ 0
+  · rw [dite_eq_left hs]
     let : NeZero (conductor s) := ⟨hs⟩
     have even (u : (ZMod (conductor s))ˣ) :
         (∏ q ∈ s, if hq : q ∣ conductor s then
@@ -152,7 +152,8 @@ private theorem difference_power {M : ℕ} (hm : conductor s ∣ M)
     refine ⟨v • y, (periods R f M).smul_mem _ hy, ?_⟩
     simp only [Subring.smul_def, smul_eq_mul]
     exact mul_comm _ _ |>.trans (mul_assoc _ _ _)
-  next => exact ⟨0,(periods R f M).zero_mem, by simp⟩
+  · rw [dite_eq_right hs]
+    exact ⟨0,(periods R f M).zero_mem, (smul_zero _).symm⟩
 
 private theorem birch [NeZero (conductor s)] (ψ : DirichletCharacter ℂ (conductor s))
     (hp : ψ.IsPrimitive)
