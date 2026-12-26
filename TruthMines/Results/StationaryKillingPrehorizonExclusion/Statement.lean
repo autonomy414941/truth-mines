@@ -27,33 +27,44 @@ in any four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically flat s
    At every point `p ∈ E` where `g_p(T, T) = 0`, the stationary Killing norm
    `X = g(T, T) : ℝ⁴ → ℝ` vanishes to **finite order** (`∃ m ≥ 1, iteratedFDeriv ℝ m X p ≠ 0`).
 
-## External Literature Context and Exact Mathematical Delta
+## External Literature and Repository Context (`TruthMines.Results.StationaryPrehorizonClosure`)
 
 * **P. T. Chruściel and G. J. Galloway** (*"Uniqueness of static black-holes without analyticity"*,
-  *Commun. Math. Phys.* **299** (2010), 797–809, `arXiv:1004.0513v1`, Definitions 2.1–2.3,
+  *Class. Quantum Grav.* **27** (2010), 152001, `arXiv:1004.0513v1`, Definitions 2.1–2.3,
   Theorem 1.1, Proposition 2.4, & Theorem 2.5) rule out Killing prehorizons in globally hyperbolic
   asymptotically flat domains of outer communications **only under the topological hypothesis that
   the union of prehorizons is closed within `⟨⟨M_ext⟩⟩`** (Theorem 1.1), verifying closedness only
   for static or stationary axisymmetric (`ℝ × U(1)`) spacetimes (Proposition 2.4, via
   Chruściel–Costa *Astérisque* **321** (2008), `arXiv:0806.0016v2`, Corollary 3.3 & Lemma 5.14).
-  `Claim.no_local_stationary_killing_prehorizon` removes both the global closedness hypothesis of
-  Chruściel–Galloway Theorem 1.1 and the extra-symmetry hypothesis of Proposition 2.4 in smooth
-  four-dimensional pure vacuum.
-* **P. T. Chruściel, G. M. Greuel, R. Meinel, and S. J. Szybka** (*"The Ernst equation and
-  ergosurfaces"*, *Class. Quantum Grav.* **23** (2006), 4399–4422, `arXiv:gr-qc/0603041`, §2)
+  While `TruthMines.Results.StationaryPrehorizonClosure` (`Claim.local_prehorizon_closed`) proves
+  local relative closedness of `z = h(x, y)` prehorizon graphs inside a single transverse adapted
+  chart (where prehorizons can exist, e.g. `2 dt dz + dx² + dy²`), `Claim.no_local_stationary_killing_prehorizon`
+  establishes the **global domain-of-outer-communications exclusion** of arbitrary smooth immersed
+  (not necessarily embedded, closed, or `T`-flow invariant) local stationary Killing prehorizons—
+  handling variable or vanishing surface gravity `κ = 0` (including potential `κ = 0` slabs or
+  accumulating leaves) and formalizing the full causal flight-time second-variation exclusion
+  without staticity, axisymmetry, real analyticity, or non-trapping.
+* **P. T. Chruściel, G.-M. Greuel, R. Meinel, and S. J. Szybka** (*"The Ernst equation and
+  ergosurfaces"*, *Class. Quantum Grav.* **23** (2006), 4399–4414, `arXiv:gr-qc/0603041`, §2)
   establish finite-order vanishing of `g(T, T)` along smooth ergosurfaces **only under pre-assumed
-  `ℝ × U(1)` stationary axisymmetry** (using real analyticity of the off-axis elliptic Weyl–Ernst
-  system). `Claim.stationary_killing_norm_finite_order_vanishing` proves finite-order vanishing of
-  `g(T, T)` at every interior zero in `E` with **only the single stationary Killing symmetry `T`**.
+  `ℝ × U(1)` stationary axisymmetry** (via the off-axis elliptic Weyl–Ernst system). Unlike
+  `Claim.local_prehorizon_closed` (which requires a sequence of pre-existing prehorizon graphs),
+  `Claim.stationary_killing_norm_finite_order_vanishing` starts from a **single interior zero**
+  `p ∈ E` of `X = g(T, T)` with **no** pre-existing prehorizon germ and **only one Killing vector
+  field `T`**, combining the 4D pure-vacuum Kostant Killing wave equation `□_g X = 2 F^{ab} F_{ab}`
+  with Taylor-flat horizontal log-polar Carleman propagation to rule out infinite-order vanishing.
 * **P. T. Chruściel, J. Lopes Costa, and M. Heusler** (*"Stationary Black Holes: Uniqueness and
   Beyond"*, *Living Rev. Relativ.* **15**:7 (2012), §3.4.2 & Conjecture 3.4, `arXiv:1205.6112`),
-  **A. F. Radu** (`arXiv:2609.23872v3`, Proposition 3.1), and **S. Alexakis**
-  (`arXiv:2612.32747v1`, Condition `(E)`, pp. 6–7): previous smooth non-axisymmetric treatments
-  excluded degenerate stationary ergosurface sheets only by assuming global orthogonal non-trapping
-  (`NT`) or pointwise Condition `(E)` (`g⁻¹(dX, dX) ≠ 0` on `{X = 0}`). Here **no** non-trapping
-  hypothesis, **no** Condition `(E)`, **no** axial Killing field, **no** horizon connectedness or
-  non-degeneracy assumption (allowing arbitrary open spatial topology `Q ⊆ ℝ³` and `N ≥ 0` black
-  hole components), and **no** real analyticity is assumed.
+  **J. Keir** (`arXiv:1810.03026`, Appendix A), **S. Hirsch and L.-H. Huang** (`arXiv:2510.10306`,
+  Theorem 2.6), **A. F. Radu** (`arXiv:2609.23872v3`, Lemma 2.2 & Proposition 3.1), and
+  **S. Alexakis** (`arXiv:2612.32747v1`, Condition `(E)` & Lemma 3.2, pp. 6–8): previous smooth
+  non-axisymmetric treatments excluded degenerate stationary ergosurface sheets only by assuming a
+  second uniformly timelike Killing field, global causality `g(T, T) ≤ 0`, global orthogonal
+  non-trapping (`NT`), or pointwise Condition `(E)` (`g⁻¹(dX, dX) ≠ 0` on `{X = 0}`). Here **no**
+  non-trapping hypothesis, **no** Condition `(E)`, **no** second Killing field, **no** sign
+  restriction on `g(T, T)` across ergoregions, **no** horizon connectedness or non-degeneracy
+  assumption (allowing arbitrary open spatial topology `Q ⊆ ℝ³` and `N ≥ 0` black hole components),
+  and **no** real analyticity is assumed.
 -/
 
 @[expose] public section
@@ -137,7 +148,7 @@ def causalDiamond4 (g : Sym2Field4) (ϑ : Vec4 → ℝ) (E : Set Vec4) (p q : Ve
 /-- Smooth (`C^∞`, without real analyticity) four-dimensional globally hyperbolic `O₂(r⁻¹)`
 asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) domain of outer communications
 `(E = ℝ × Q, g, T = ∂₀)` (Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, &
-Chruściel–Galloway *Commun. Math. Phys.* **299** (2010), Definition 2.1 & Theorem 2.5):
+Chruściel–Galloway *Class. Quantum Grav.* **27** (2010), 152001, Definition 2.1 & Theorem 2.5):
 * **Arbitrary open spatial base `Q ⊆ ℝ³`**: imposes **no** restriction on the topology of `Q` or
   the number, rotation, or surface gravity of inner black hole horizon boundary components.
 * **Smooth pure-vacuum stationary metric**: `g` is a `C^∞` Lorentzian metric on `E = ℝ × Q` with
@@ -203,7 +214,7 @@ def SmoothStationaryVacuumDOC4.exteriorDomain (S : SmoothStationaryVacuumDOC4) :
 
 /-- Smooth immersed (not necessarily embedded, not necessarily relatively closed, and not assumed
 `T`-flow invariant) local Killing prehorizon `f : W → E` for the stationary Killing field `T`
-(Chruściel–Galloway *Commun. Math. Phys.* **299** (2010), Definition 2.2, p. 2):
+(Chruściel–Galloway *Class. Quantum Grav.* **27** (2010), 152001, Definition 2.2, p. 2):
 * `W ⊆ ℝ³` is a nonempty open parameter domain and `f : W → E` is a `C^∞` immersion
   (`fderiv ℝ f u` is injective at every `u ∈ W`);
 * `f(W)` lies inside the null locus `N[T] = {p ∈ E | g_p(T, T) = 0 ∧ T_p ≠ 0}` and `T(f u)` lies
@@ -232,8 +243,8 @@ structure IsLocalStationaryKillingPrehorizon4
 No smooth (`C^∞`, non-analytic) four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically flat
 stationary pure-vacuum domain of outer communications `S : SmoothStationaryVacuumDOC4` admits a
 local immersed Killing prehorizon for its stationary Killing vector field `T = stationaryVec4`,
-eliminating both the global closedness assumption of Chruściel–Galloway (*Commun. Math. Phys.*
-**299** (2010), Theorem 1.1) and the axial-symmetry / non-trapping hypotheses of prior smooth
+eliminating both the global closedness assumption of Chruściel–Galloway (*Class. Quantum Grav.*
+**27** (2010), 152001, Theorem 1.1) and the axial-symmetry / non-trapping hypotheses of prior smooth
 uniqueness reductions. -/
 def Claim.no_local_stationary_killing_prehorizon : Prop :=
   ∀ (S : SmoothStationaryVacuumDOC4) (W : Set Vec3) (f : Vec3 → Vec4),
@@ -243,7 +254,7 @@ def Claim.no_local_stationary_killing_prehorizon : Prop :=
 In every smooth (`C^∞`, non-analytic) four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically
 flat stationary pure-vacuum domain of outer communications `S : SmoothStationaryVacuumDOC4`, the
 stationary Killing norm `X = g(T, T)` cannot vanish to infinite order at any point `p ∈ E`
-(extending Chruściel–Greuel–Meinel–Szybka *Class. Quantum Grav.* **23** (2006), 4399–4422, §2,
+(extending Chruściel–Greuel–Meinel–Szybka *Class. Quantum Grav.* **23** (2006), 4399–4414, §2,
 from `ℝ × U(1)` axisymmetric Weyl–Ernst spacetimes to arbitrary stationary vacuum domains of outer
 communications with only one Killing vector field `T`). -/
 def Claim.stationary_killing_norm_finite_order_vanishing : Prop :=
