@@ -64,8 +64,7 @@ section Binary
 variable [Module (ZMod 2) G]
 
 theorem add_self_zero (g : G) : g + g = 0 := by
-  rw [← two_smul (ZMod 2) g]
-  norm_num
+  rw [← two_smul (ZMod 2) g, show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 theorem difference_sq (n : ℕ) (g : G) :
     difference n g ^ 2 = -(2 : RingAt n G) * difference n g := by

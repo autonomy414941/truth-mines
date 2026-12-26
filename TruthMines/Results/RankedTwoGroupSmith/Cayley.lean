@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.RankedTwoGroupSmith.Top
-import TruthMines.Core.GroupTheory.GroupRingFrobenius
 import Mathlib.Tactic.Ring
 
 /-! Coefficient-coordinate identification with actual weighted graph Laplacians. -/

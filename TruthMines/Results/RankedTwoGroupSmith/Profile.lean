@@ -88,7 +88,8 @@ theorem weighted_kernel_profile {ι : Type*} [Fintype ι] [DecidableEq ι]
       simpa using (show x = y from
         (Submodule.mem_bot.mp hx).trans (Submodule.mem_bot.mp hy).symm)
     letI := hsub
-    simp [weighted, singularExponent, kernelCard_zero, Fintype.card_of_subsingleton]
+    letI : Unique G := { default := 0, uniq := fun x => Subsingleton.elim _ _ }
+    simp [weighted, singularExponent, kernelCard_zero, Fintype.card_unique]
   | succ m ih =>
     intro G _ _ _ n k v a C hs ha hC
     by_cases hv : v 0 = 0
