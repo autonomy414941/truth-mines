@@ -150,6 +150,17 @@ set_option backward.defeqAttrib.useBackward true
 set_option maxHeartbeats 100000
 universe u
 namespace TruthMines.Core.Geometry.EtaleMotives.CurveDivisorSupport
+section ClosedPoints
+variable {X : Scheme.{u}}
+abbrev ClosedPoint := {x : X // IsClosed ({x} : Set X)}
+
+variable (p : ClosedPoint (X:=X))
+abbrev i := X.fromSpecResidueField p.val
+instance pointClosedImmersion : IsClosedImmersion (i p) :=
+  (isClosed_singleton_iff_isClosedImmersion).1 p.property
+
+end ClosedPoints
+
 variable {X : Scheme.{u}} [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
   (hd : krullDim X = 1) (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
 
@@ -161,12 +172,7 @@ theorem stalkUFD (x : X) : UniqueFactorizationMonoid (X.presheaf.stalk x) := by
   · letI : IsDiscreteValuationRing (X.presheaf.stalk x) := hv
     infer_instance
 
-abbrev ClosedPoint := {x : X // IsClosed ({x} : Set X)}
-
 variable (p : ClosedPoint (X:=X))
-abbrev i := X.fromSpecResidueField p.val
-instance pointClosedImmersion : IsClosedImmersion (i p) :=
-  (isClosed_singleton_iff_isClosedImmersion).1 p.property
 
 structure PointEquation where
   U : X.Opens

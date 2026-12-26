@@ -393,7 +393,7 @@ private def restrictPullbackMap {W : Scheme.{u}} (w : W ⟶ X) (U : W.Opens) :
   pullback.lift (pullback.fst (U.ι ≫ w) i ≫ U.ι) (pullback.snd (U.ι ≫ w) i)
     (by simp [Category.assoc, pullback.condition])
 
-private theorem equalizerNeighborhood [IsClosedImmersion i] {W V : Scheme.{u}}
+private theorem equalizerNeighborhood [IsPreimmersion i] {W V : Scheme.{u}}
     (w : W ⟶ X) (v : V ⟶ Z) [Etale v] {Ω : Type u} [Field Ω]
     (y : Spec (.of Ω) ⟶ pullback w i) (a b : pullback w i ⟶ V)
     (hab : a ≫ v = b ≫ v) (hy : y ≫ a = y ≫ b) :
@@ -416,7 +416,7 @@ private theorem equalizerNeighborhood [IsClosedImmersion i] {W V : Scheme.{u}}
     · simp [d]
     · simpa [d, Category.assoc] using hy.symm
   let q := pullback.fst w i
-  obtain ⟨T,hT,hpre⟩ := (q.isClosedEmbedding.isEmbedding.isInducing.isOpen_iff).1
+  obtain ⟨T,hT,hpre⟩ := (q.isEmbedding.isInducing.isOpen_iff).1
     (m.isOpenEmbedding.isOpen_range)
   let U : W.Opens := ⟨T,hT⟩
   have hU : (y ≫ q) default ∈ U := by
@@ -474,7 +474,7 @@ theorem pointedBase_nonempty_hom [IsClosedImmersion i]
   change pullback.lift x z hx ≫ (pullbackSymmetry w i).hom ≫ b = y
   rw [← Category.assoc, h, hy']
 
-private theorem pointedBase_parallel [IsClosedImmersion i]
+private theorem pointedBase_parallel [IsPreimmersion i]
     {W : (Scheme.pointSmallEtale (z ≫ i)).fiber.Elements}
     {V : (Scheme.pointSmallEtale z).fiber.Elements}
     (a b : (pointedBase i z).obj W ⟶ V) :
@@ -514,11 +514,19 @@ private theorem pointedBase_parallel [IsClosedImmersion i]
     apply pullback.hom_ext <;> simp [restrictPullbackMap, g₀, W0, w]
   rw [hg, h]
 
-/-- Actual base change of geometric neighborhoods is initial for a closed immersion. -/
-instance pointedBase_initial [IsClosedImmersion i] : (pointedBase i z).Initial where
+-- The parallel-arrow refinement uses only the topological embedding
+-- of the pullback; existence of neighborhoods gives the other half
+-- of the initiality criterion.
+/-- Initiality of base change on pointed étale neighborhoods of a
+preimmersion, from the existence of base-changed neighborhoods. -/
+theorem pointedBase_initial_of_nonempty_hom [IsPreimmersion i]
+    (h : ∀ V : (Scheme.pointSmallEtale z).fiber.Elements,
+      ∃ W : (Scheme.pointSmallEtale (z ≫ i)).fiber.Elements,
+        Nonempty ((pointedBase i z).obj W ⟶ V)) :
+    (pointedBase i z).Initial where
   out V := by
     let B := pointedBase i z
-    obtain ⟨W, ⟨a⟩⟩ := pointedBase_nonempty_hom i z V
+    obtain ⟨W, ⟨a⟩⟩ := h V
     let : Nonempty (CostructuredArrow B V) := ⟨CostructuredArrow.mk a⟩
     apply isConnected_of_zigzag
     intro A C
@@ -533,8 +541,13 @@ instance pointedBase_initial [IsClosedImmersion i] : (pointedBase i z).Initial w
     simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
     exact ⟨Zag.of_inv f, Zag.of_hom f'⟩
 
-/-- The direct image stalk on the closed image is the original stalk (Stacks 59.46.3). -/
-def insideStalkIso [IsClosedImmersion i] {C : Type w} [Category.{v} C]
+/-- Actual base change of geometric neighborhoods is initial for a closed immersion. -/
+instance pointedBase_initial [IsClosedImmersion i] : (pointedBase i z).Initial :=
+  pointedBase_initial_of_nonempty_hom i z (pointedBase_nonempty_hom i z)
+
+/-- Initiality of the actual pointed base change identifies the direct image
+stalk with the original stalk (in particular Stacks 59.46.3 for closed immersions). -/
+def insideStalkIso [(pointedBase i z).Initial] {C : Type w} [Category.{v} C]
     [HasColimitsOfSize.{u,u} C] (F : Sheaf Z.smallEtaleTopology C) :
     (Scheme.pointSmallEtale (z ≫ i)).sheafFiber.obj ((etaleDirectImage i).obj F) ≅
       (Scheme.pointSmallEtale z).sheafFiber.obj F :=
@@ -542,7 +555,7 @@ def insideStalkIso [IsClosedImmersion i] {C : Type w} [Category.{v} C]
     ((Functor.Elements.π (Scheme.pointSmallEtale z).fiber).op ⋙ F.obj)
 
 /-- The isomorphism sends a germ on a base-changed neighborhood to its corresponding upstairs germ. -/
-lemma insideStalkIso_germ [IsClosedImmersion i] {C : Type w} [Category.{v} C]
+lemma insideStalkIso_germ [(pointedBase i z).Initial] {C : Type w} [Category.{v} C]
     [HasColimitsOfSize.{u,u} C] (F : Sheaf Z.smallEtaleTopology C)
     (V : X.Etale) (x : (Scheme.pointSmallEtale (z ≫ i)).fiber.obj V) :
     (Scheme.pointSmallEtale (z ≫ i)).toPresheafFiber V x ((etaleDirectImage i).obj F).obj ≫
@@ -554,7 +567,7 @@ lemma insideStalkIso_germ [IsClosedImmersion i] {C : Type w} [Category.{v} C]
     (op ((Scheme.pointSmallEtale (z ≫ i)).fiber.elementsMk V x))
 
 /-- Natural in the coefficient sheaf. -/
-lemma insideStalkIso_natural [IsClosedImmersion i] {C : Type w} [Category.{v} C]
+lemma insideStalkIso_natural [(pointedBase i z).Initial] {C : Type w} [Category.{v} C]
     [HasColimitsOfSize.{u,u} C] {F G : Sheaf Z.smallEtaleTopology C} (a : F ⟶ G) :
     (Scheme.pointSmallEtale (z ≫ i)).sheafFiber.map ((etaleDirectImage i).map a) ≫
       (insideStalkIso i z G).hom =

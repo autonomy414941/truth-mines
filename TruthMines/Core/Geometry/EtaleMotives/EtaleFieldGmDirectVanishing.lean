@@ -130,16 +130,6 @@ theorem gm_etale_split (hL : ∀ i, IsC1Field (L i)) (n : ℕ) :
       (gmSheaf (Spec (.of (L i)))))) := gmEtaleH_subsingleton_of_C1 (L i) (hL i) n
   exact a.addCommGroupIsoToAddEquiv.injective.subsingleton
 
-variable (K A : Type) [Field K] [CommRing A] [Algebra K A] [Algebra.Etale K A]
-theorem gm_etale_algebra (hK : IsC1Field K) (n : ℕ) :
-    Subsingleton (etaleH (Spec (.of A)) (gmSheaf (Spec (.of A))) (n+1)) := by
-  obtain ⟨I,hi,L,hL,hAlg,eq,hfin⟩ := (Algebra.Etale.iff_exists_algEquiv_prod K A).1 inferInstance
-  let R (i : I) := CommRingCat.of (L i)
-  let a := asIso (sigmaSpec R)
-  let b := Scheme.Spec.mapIso (eq.toRingEquiv.toCommRingCatIso.op)
-  exact gm_etale_split L _ (a ≪≫ b) (fun i => by
-    letI := (hfin i).1
-    exact hK.finiteExtension) n
 end TruthMines.Core.Geometry.EtaleMotives.EtaleFiniteGmVanishing
 end
 
@@ -164,8 +154,12 @@ set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.Geometry.EtaleMotives.EtaleFieldDirectGm
 variable (K : Type) [Field K] {Y : Scheme.{0}} (g : Y ⟶ Spec (.of K)) [Etale g] [IsAffine Y]
 include g in
-theorem gm_etale_affine (hK : IsC1Field K) (n : ℕ) :
-    Subsingleton (etaleH Y (gmSheaf Y) (n+1)) := by
+/-- The actual affine étale scheme over a C1 field is a finite
+disjoint union of spectra of C1 fields. -/
+theorem affineEtaleC1Components (hK : IsC1Field K) :
+    ∃ (I : Type) (_ : Finite I) (L : I → Type) (hL : ∀ i, Field (L i)),
+      letI := hL
+      (∀ i, IsC1Field (L i)) ∧ Nonempty ((∐ fun i => Spec (.of (L i))) ≅ Y) := by
   let Z : Over (Spec (.of K)) := Over.mk g
   letI : IsAffine Z.left := ‹IsAffine Y›
   letI : Etale Z.hom := ‹Etale g›
@@ -182,9 +176,17 @@ theorem gm_etale_affine (hK : IsC1Field K) (n : ℕ) :
   let a := asIso (sigmaSpec R)
   let b := Scheme.Spec.mapIso (q.toRingEquiv.toCommRingCatIso.op)
   let c := (Over.forget _).mapIso e
-  exact gm_etale_split L Y (a ≪≫ b ≪≫ c) (fun i => by
-    letI := (hfin i).1
-    exact hK.finiteExtension) n
+  refine ⟨I,hi,L,hL,?_,⟨a ≪≫ b ≪≫ c⟩⟩
+  intro i
+  letI := (hfin i).1
+  exact hK.finiteExtension
+
+include g in
+theorem gm_etale_affine (hK : IsC1Field K) (n : ℕ) :
+    Subsingleton (etaleH Y (gmSheaf Y) (n+1)) := by
+  obtain ⟨I,hi,L,hL,hC1,⟨e⟩⟩ := affineEtaleC1Components K g hK
+  letI := hL
+  exact gm_etale_split L Y e hC1 n
 
 variable {X : Scheme.{0}} (f : Spec (.of K) ⟶ X)
 theorem fieldMapAffine : IsAffineHom f := by
@@ -223,24 +225,48 @@ theorem higherLocalGmZero (V : X.Etale) [IsAffine V.left] (hK : IsC1Field K) (n 
     (gmEtaleInverseIso W.hom)
   exact (AddCommGrpCat.isZero_iff_subsingleton.2 (gm_etale_affine K W.hom hK n)).of_iso (e ≪≫ a)
 
-theorem higherFieldDirectGmZero (hK : IsC1Field K) (n : ℕ) :
-    IsZero (((etaleDirectImage (C:=Ab.{0}) f).rightDerived (n+1)).obj (gmSheaf (Spec (.of K)))) := by
+theorem higherFieldDirectZero_of_affine (F : Sheaf (Spec (.of K)).smallEtaleTopology Ab.{0})
+    (q : ℕ)
+    (h : ∀ (V : X.Etale) [IsAffine V.left],
+      IsZero (((higherDirectImagePresheaf f q).obj F).obj (op V))) :
+    IsZero (((etaleDirectImage (C:=Ab.{0}) f).rightDerived q).obj F) := by
   apply zero_of_geometricStalks
   intro Ω _ _ s
-  let e := (higherDirectImageStalkIso f s (n+1)).app (gmSheaf (Spec (.of K)))
+  let e := (higherDirectImageStalkIso f s q).app F
   apply IsZero.of_iso _ e
   apply AddCommGrpCat.isZero_iff_subsingleton.2
   refine subsingleton_of_forall_eq 0 (fun x => ?_)
-  let F := (higherDirectImagePresheaf f (n+1)).obj (gmSheaf (Spec (.of K)))
-  obtain ⟨U,u,y,rfl⟩ := (Φ s).toPresheafFiber_jointly_surjective (P:=F) x
+  let P := (higherDirectImagePresheaf f q).obj F
+  obtain ⟨U,u,y,rfl⟩ := (Φ s).toPresheafFiber_jointly_surjective (P:=P) x
   obtain ⟨Q,⟨a⟩⟩ := affineInclusion_exists s ((Φ s).fiber.elementsMk U u)
   let V := (affineInclusion s).obj Q |>.obj
   letI : IsAffine V.left := stageAffine s (op Q)
-  have H := (AddCommGrpCat.isZero_iff_subsingleton.1 (higherLocalGmZero K f V hK n)).elim (F.map a.hom.op y) 0
+  have H := (AddCommGrpCat.isZero_iff_subsingleton.1 (h V)).elim (P.map a.hom.op y) 0
   have hv : (Φ s).fiber.map a.hom Q.val = u := a.map_val
   rw [← hv,← Point.toPresheafFiber_w,ConcreteCategory.comp_apply,H,map_zero]
+
+theorem higherFieldDirectGmZero (hK : IsC1Field K) (n : ℕ) :
+    IsZero (((etaleDirectImage (C:=Ab.{0}) f).rightDerived (n+1)).obj (gmSheaf (Spec (.of K)))) :=
+  higherFieldDirectZero_of_affine K f _ (n+1) (fun V _ => higherLocalGmZero K f V hK n)
+
 end TruthMines.Core.Geometry.EtaleMotives.EtaleFieldDirectGm
 end
+section
+open CategoryTheory AlgebraicGeometry
+open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.FieldTheory.C1
+open TruthMines.Core.Geometry.EtaleMotives.EtaleFieldDirectGm
+namespace TruthMines.Core.Geometry.EtaleMotives.EtaleFiniteGmVanishing
+variable (K A : Type) [Field K] [CommRing A] [Algebra K A] [Algebra.Etale K A]
+theorem gm_etale_algebra (hK : IsC1Field K) (n : ℕ) :
+    Subsingleton (etaleH (Spec (.of A)) (gmSheaf (Spec (.of A))) (n+1)) := by
+  let g := Spec.map (CommRingCat.ofHom (algebraMap K A))
+  letI : Etale g := (HasRingHomProperty.Spec_iff (P := @Etale)).2
+    (RingHom.etale_algebraMap.mpr inferInstance)
+  exact gm_etale_affine K g hK n
+end TruthMines.Core.Geometry.EtaleMotives.EtaleFiniteGmVanishing
+end
+
 
 section
 open CategoryTheory Limits Opposite Abelian HomologicalComplex AlgebraicGeometry AlgebraicGeometry.Scheme

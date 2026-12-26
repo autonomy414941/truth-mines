@@ -37,13 +37,13 @@ section Geometric
 variable {Ω : Type u} [Field Ω] [IsSepClosed Ω] (z : Spec (.of Ω) ⟶ Z)
 
 /-- Bundle the canonical direct image stalk formula as a natural isomorphism. -/
-def directStalkIso [IsClosedImmersion i] :
+def directStalkIso [(pointedBase i z).Initial] :
     etaleDirectImage (C := A) i ⋙ (Scheme.pointSmallEtale (z ≫ i)).sheafFiber ≅
       (Scheme.pointSmallEtale z).sheafFiber :=
   NatIso.ofComponents (insideStalkIso i z) (fun f => insideStalkIso_natural i z f)
 
 omit instLim in
-lemma directStalkIso_germ [IsClosedImmersion i] (F : Sheaf Z.smallEtaleTopology A)
+lemma directStalkIso_germ [(pointedBase i z).Initial] (F : Sheaf Z.smallEtaleTopology A)
     (V : X.Etale) (x : (Scheme.pointSmallEtale z).fiber.obj ((etaleBase i).obj V)) :
     (Scheme.pointSmallEtale (z ≫ i)).toPresheafFiber V
         ((pointBaseFiberIso i z).hom.app V x) ((etaleDirectImage i).obj F).obj ≫
@@ -58,7 +58,7 @@ lemma directStalkIso_germ [IsClosedImmersion i] (F : Sheaf Z.smallEtaleTopology 
   exact h
 
 omit instRA in
-lemma counitStalkIso [IsClosedImmersion i] (F : Sheaf Z.smallEtaleTopology A) :
+lemma counitStalkIso [(pointedBase i z).Initial] (F : Sheaf Z.smallEtaleTopology A) :
     (etaleInverseStalkIso i A z).inv.app ((etaleDirectImage i).obj F) ≫
       (Scheme.pointSmallEtale z).sheafFiber.map ((etaleInverseAdjunction i A).counit.app F) =
       (directStalkIso i A z).hom.app F :=
@@ -66,7 +66,7 @@ lemma counitStalkIso [IsClosedImmersion i] (F : Sheaf Z.smallEtaleTopology A) :
     (directStalkIso i A z) (directStalkIso_germ i A z) F
 
 omit instRA in
-lemma unitStalkIso [IsClosedImmersion i] (F : Sheaf X.smallEtaleTopology A) :
+lemma unitStalkIso [(pointedBase i z).Initial] (F : Sheaf X.smallEtaleTopology A) :
     (Scheme.pointSmallEtale (z ≫ i)).sheafFiber.map ((etaleInverseAdjunction i A).unit.app F) ≫
       (directStalkIso i A z).hom.app ((etaleInverseImage i A).obj F) =
       (etaleInverseStalkIso i A z).inv.app F :=

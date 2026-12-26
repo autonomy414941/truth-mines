@@ -142,20 +142,17 @@ private theorem commonPrimaryExponent {V : Type} [AddCommGroup V]
     · exact hmono (le_max_left _ _) hr
     · exact hmono (le_max_right _ _) (ht' _ hx)
 
-include hvanish in
-private theorem primaryTuple_boundary (A : Rep.{0,0,0} ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (ht : ∀ a : A, ∃ r : ℕ, (p^r) • a = 0)
+private theorem tupleBoundary_of_annihilator (m : ℕ)
+    (A : Rep.{0,0,0} ℤ G)
+    (hB : Subsingleton (continuousCohomology (n+1) (discreteTopRep (repTorsion A m))))
     (c : equivariantTupleSubmodule A G (n+1))
-    (hc : (equivariantTupleComplex A G).d (n+1) (n+2) c = 0) :
+    (hc : (equivariantTupleComplex A G).d (n+1) (n+2) c = 0)
+    (ht : ∀ v, m • c.val v = 0) :
     ∃ b, (equivariantTupleComplex A G).d (n) (n+1) b = c := by
-  have hfin := c.prop.1.range_finite
-  obtain ⟨r,hr⟩ := commonPrimaryExponent p hfin.toFinset
-    (fun a _ => ht a)
-  let B := repTorsion A (p^r)
-  let ι := repTorsionInclusion A (p^r)
+  let B := repTorsion A m
+  let ι := repTorsionInclusion A m
   let cbar : (Fin (n+2) → G) → B := fun v =>
-    ⟨c.val v,hr _ (hfin.mem_toFinset.mpr ⟨v,rfl⟩)⟩
+    ⟨c.val v,ht v⟩
   let c' : equivariantTupleSubmodule B G (n+1) :=
     ⟨cbar,IsLocallyConstant.desc _ Subtype.val c.prop.1 Subtype.val_injective,
       fun g v => Subtype.ext (c.prop.2 g v)⟩
@@ -173,8 +170,6 @@ private theorem primaryTuple_boundary (A : Rep.{0,0,0} ℤ G)
     rw [map_sum]
     simp only [map_zsmul]
     exact hz
-  have hB := boundedPrimaryCohomology_succ_subsingleton p n hvanish r B
-    (repTorsion_locallyConstant A (p^r) hA) (fun a => Subtype.ext a.prop)
   obtain ⟨b',hb'⟩ := (nativeTupleBoundary_iff B n).1 hB c' hc'
   let b : equivariantTupleSubmodule A G (n) :=
     ⟨fun v => (b'.val v).val,b'.prop.1.comp Subtype.val,fun g v => congrArg Subtype.val (b'.prop.2 g v)⟩
@@ -189,6 +184,21 @@ private theorem primaryTuple_boundary (A : Rep.{0,0,0} ℤ G)
   exact hy
 
 include hvanish in
+private theorem primaryTuple_boundary (A : Rep.{0,0,0} ℤ G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (ht : ∀ a : A, ∃ r : ℕ, (p^r) • a = 0)
+    (c : equivariantTupleSubmodule A G (n+1))
+    (hc : (equivariantTupleComplex A G).d (n+1) (n+2) c = 0) :
+    ∃ b, (equivariantTupleComplex A G).d (n) (n+1) b = c := by
+  have hfin := c.prop.1.range_finite
+  obtain ⟨r,hr⟩ := commonPrimaryExponent p hfin.toFinset
+    (fun a _ => ht a)
+  have hB := boundedPrimaryCohomology_succ_subsingleton p n hvanish r (repTorsion A (p^r))
+    (repTorsion_locallyConstant A (p^r) hA) (fun a => Subtype.ext a.prop)
+  exact tupleBoundary_of_annihilator n (p^r) A hB c hc
+    (fun v => hr _ (hfin.mem_toFinset.mpr ⟨v,rfl⟩))
+
+include hvanish in
 /-- Vanishing in a fixed positive degree for coefficients killed by p
 implies vanishing for every discrete p-primary torsion coefficient module. -/
 theorem primaryCohomology_succ_subsingleton (A : Rep.{0,0,0} ℤ G)
@@ -196,5 +206,90 @@ theorem primaryCohomology_succ_subsingleton (A : Rep.{0,0,0} ℤ G)
     (ht : ∀ a : A, ∃ r : ℕ, (p^r) • a = 0) :
     Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) :=
   (nativeTupleBoundary_iff A n).2 (primaryTuple_boundary p n hvanish A hA ht)
+
+private theorem boundedTorsionCohomology_succ_subsingleton
+    (hvanish : ∀ p : ℕ, p.Prime → ∀ (A : Rep.{0,0,0} ℤ G),
+      (∀ a : A, p • a = 0) →
+      (∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) →
+      Subsingleton (continuousCohomology (n+1) (discreteTopRep A)))
+    (m : ℕ) (hm : 0 < m) (A : Rep.{0,0,0} ℤ G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (ht : ∀ a : A, m • a = 0) :
+    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
+  induction m using Nat.strong_induction_on generalizing A with
+  | h m ih =>
+    by_cases h1 : m = 1
+    · apply hvanish 2 Nat.prime_two A _ hA
+      intro a
+      have ha : a = 0 := by simpa [h1] using ht a
+      rw [ha,nsmul_zero]
+    · obtain ⟨p,hp,hpd⟩ := Nat.exists_prime_and_dvd h1
+      obtain ⟨r,hr⟩ := hpd
+      have hrpos : 0 < r := by
+        by_contra! hn
+        have : r = 0 := by omega
+        simp [this] at hr
+        omega
+      have hrlt : r < m := by
+        rw [hr,Nat.mul_comm]
+        simpa using Nat.mul_lt_mul_of_pos_left hp.one_lt hrpos
+      let S := pMultiplyImageSequence p A
+      let hS := pMultiplyImageSequence_shortExact p A
+      have h₁ : Subsingleton (continuousCohomology (n+1) (discreteTopRep (repTorsion A p))) :=
+        hvanish p hp (repTorsion A p)
+          (fun a => Subtype.ext a.prop) (repTorsion_locallyConstant A p hA)
+      have h₃ : Subsingleton (continuousCohomology (n+1) (discreteTopRep (pMultiplyImage p A))) := by
+        apply ih r hrlt hrpos _ (pMultiplyImage_orbit p A hA)
+        intro b
+        obtain ⟨a,ha⟩ := b.prop
+        apply Subtype.ext
+        change r • b.val = 0
+        change p • a = b.val at ha
+        rw [← ha,← mul_nsmul,Nat.mul_comm r p,← hr]
+        exact ht a
+      have he := (nativeContinuousLongExact hS hA (n+1)).1
+      have hz (x : continuousCohomology (n+1) (discreteTopRep A)) : x = 0 := by
+        have hx : nativeDiscreteCohomologyMap S.g (n+1) x = 0 := h₃.elim _ _
+        obtain ⟨y,hy⟩ := (he x).1 hx
+        rw [h₁.elim y 0,map_zero] at hy
+        exact hy.symm
+      exact ⟨fun a b => (hz a).trans (hz b).symm⟩
+
+private theorem commonTorsionAnnihilator {V : Type} [AddCommGroup V]
+    (s : Finset V) (ht : ∀ a ∈ s, ∃ m : ℕ, 0 < m ∧ m • a = 0) :
+    ∃ m : ℕ, 0 < m ∧ ∀ a ∈ s, m • a = 0 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨1, by simp⟩
+  | @insert a s ha ih =>
+    obtain ⟨m,hm,ha'⟩ := ht a (Finset.mem_insert_self _ _)
+    obtain ⟨r,hr,hr'⟩ := ih (fun x hx => ht x (Finset.mem_insert_of_mem hx))
+    refine ⟨m*r,Nat.mul_pos hm hr,?_⟩
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · rw [Nat.mul_comm,mul_nsmul,ha',nsmul_zero]
+    · rw [mul_nsmul,hr' _ hx,nsmul_zero]
+
+
+/-- If every prime-primary coefficient module has vanishing positive
+cohomology in degree n+1, the same holds for every discrete torsion
+module, with no hypothesis of bounded torsion. -/
+theorem torsionCohomology_succ_subsingleton
+    (hvanishAll : ∀ p : ℕ, p.Prime → ∀ (A : Rep.{0,0,0} ℤ G),
+      (∀ a : A, p • a = 0) →
+      (∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) →
+      Subsingleton (continuousCohomology (n+1) (discreteTopRep A)))
+    (A : Rep.{0,0,0} ℤ G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (ht : ∀ a : A, ∃ m : ℕ, 0 < m ∧ m • a = 0) :
+    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
+  apply (nativeTupleBoundary_iff A n).2
+  intro c hc
+  have hfin := c.prop.1.range_finite
+  obtain ⟨m,hm,hmt⟩ := commonTorsionAnnihilator hfin.toFinset (fun a _ => ht a)
+  have hB := boundedTorsionCohomology_succ_subsingleton n hvanishAll m hm
+    (repTorsion A m) (repTorsion_locallyConstant A m hA) (fun a => Subtype.ext a.prop)
+  exact tupleBoundary_of_annihilator n m A hB c hc
+    (fun v => hmt _ (hfin.mem_toFinset.mpr ⟨v,rfl⟩))
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
