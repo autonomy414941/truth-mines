@@ -11,7 +11,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 
-public section
+@[expose] public section
 open Set Filter MeasureTheory intervalIntegral
 open scoped Topology RealInnerProductSpace
 noncomputable section
