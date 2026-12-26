@@ -286,9 +286,11 @@ theorem jacobiNodeLaw_probability (s : ℝ) (hs : 0<s) (δ : ℂ) (hδ : -(1/2:�
   have hp := (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).1
     (show IsProbabilityMeasure (Measure.map (deformedVerblunskyParameters ∘ circleSpectralRawParameters (n:=n))
       ((dirichletLaw (fun _ : Fin (n+1)=>s)).prod (jacobiNodeLaw s δ n))) from inferInstance)
+  haveI := circularBetaNodeLaw_probability s hs (n+1)
+  haveI : SFinite (jacobiNodeLaw s δ n) := by unfold jacobiNodeLaw;infer_instance
   constructor
   have h := hp.measure_univ
-  rw [Measure.prod_univ,measure_univ,one_mul] at h
+  rw [← Set.univ_prod_univ,Measure.prod_prod,measure_univ,one_mul] at h
   exact h
 
 /-- The asymmetric Morris normalizer with two conjugate complex charges. -/
