@@ -1,0 +1,13 @@
+module
+
+public import TruthMines.Results.SprungPositiveSlopeValuations.Statement
+import TruthMines.Results.SprungPositiveSlopeValuations.Main
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.SprungPositiveSlopeValuations
+
+public theorem headline_sprung_positive_slope_valuations : Claim.headline_sprung_positive_slope_valuations :=
+  TruthMines.SprungPositiveSlopeValuations.headline_sprung_positive_slope_valuations
+
+end TruthMines.Results.SprungPositiveSlopeValuations

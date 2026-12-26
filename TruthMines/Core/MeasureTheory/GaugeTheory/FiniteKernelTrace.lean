@@ -32,7 +32,6 @@ universe u v w
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 omit [CompleteSpace H] in
-set_option maxHeartbeats 1200000 in
 /-- An absolutely nuclear paired rank-one series has a basis-independent
 diagonal trace after multiplication by any bounded linear operator. -/
 private theorem hasSum_diagonal_of_pairedRankOne {I : Type v} {J : Type w}
@@ -93,20 +92,6 @@ private theorem hasSum_diagonal_of_pairedRankOne {I : Type v} {J : Type w}
   change HasSum (fun j => ∑' i, F i j) (∑' j, ∑' i, F i j) at hSum
   rw [hF.tsum_comm] at hSum
   simpa only [hDiag, hRow] using hSum
-
-omit [CompleteSpace H] in
-set_option maxHeartbeats 1200000 in
-/-- An absolutely nuclear positive rank-one series has a basis-independent
-diagonal trace after multiplication by any bounded linear operator. -/
-private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
-    (a : I → ℝ) (v : I → H) (ha : ∀ i, 0 ≤ a i)
-    (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
-    (T S : H →L[ℂ] H)
-    (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
-    (b : HilbertBasis J ℂ H) :
-    HasSum (fun j => ⟪b j, S (T (b j))⟫_ℂ)
-      (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) :=
-  hasSum_diagonal_of_pairedRankOne a v v ha hm hm T S hT b
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
@@ -171,8 +156,7 @@ def pairedOuterKernel (f g : C(X, ℂ)) : C(X × X, ℂ) :=
     (f.continuous.comp continuous_fst).mul (continuous_star.comp (g.continuous.comp continuous_snd))⟩
 
 def outerKernel (f : C(X, ℂ)) : C(X × X, ℂ) :=
-  ⟨fun z => f z.1 * star (f z.2),
-    (f.continuous.comp continuous_fst).mul (continuous_star.comp (f.continuous.comp continuous_snd))⟩
+  pairedOuterKernel f f
 
 private def kernelFamilyChain (f : C(X, ℂ)) :
     (n : ℕ) → (Fin n → C(X × X, ℂ)) → X × (Fin n → X) → ℂ
@@ -261,29 +245,6 @@ private def familyPrefix {n : ℕ} (K : Fin n → C(X × X, ℂ)) (F : C(X, ℂ)
 
 /-- Ordered inhomogeneous steps and a terminal multiplier, with the closing
 rank-one kernel held separate from the complete prefix. -/
-private theorem integral_familyPrefix_outerKernel {n : ℕ}
-    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
-    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
-    (F f : C(X, ℂ)) :
-    (∫ z, familyPrefix K F z * outerKernel f (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) =
-      ∫ u, star (f u) * orderedContinuous A (F * f) u ∂μ := by
-  have hcont : Continuous (fun z : Fin (n + 1) → X =>
-      familyPrefix K F z * outerKernel f (z (Fin.last n), z 0)) :=
-    (familyPrefix K F * (outerKernel f).comp (endToStart n)).continuous
-  rw [integral_fin_succ μ _ hcont]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
-  change _ = star (f u) * orderedContinuous A (F * f) u
-  rw [← integral_kernelFamilyChain μ n K A hA (F * f) u, ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-  have hp := kernelFamilyChain_eq_path (F * f) n K (Fin.cons u x)
-  simp only [Fin.cons_zero, Fin.tail_cons] at hp
-  change _ = star (f u) * kernelFamilyChain (F * f) n K (u, x)
-  rw [hp]
-  simp only [familyPrefix, outerKernel, ContinuousMap.coe_mk, ContinuousMap.mul_apply, Fin.cons_zero]
-  ring
-
-/-- Ordered inhomogeneous steps and a terminal multiplier, with the closing
-rank-one kernel held separate from the complete prefix. -/
 private theorem integral_familyPrefix_pairedOuterKernel {n : ℕ}
     (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
     (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
@@ -306,31 +267,6 @@ private theorem integral_familyPrefix_pairedOuterKernel {n : ℕ}
   ring
 
 universe v w q
-/-- Once the last edge has the given absolutely summable expansion, the
-prefix need not be a power of a single transfer. It can incorporate
-bounded multipliers or different continuous one-step operators. -/
-theorem closedPath_hasSum_diagonal_of_prefix
-    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {I : Type v} {J : Type w} {n : ℕ}
-    (P : C((Fin (n + 1) → X), ℂ)) (K : C(X × X, ℂ))
-    (a : I → ℝ) (φ : I → C(X, ℂ)) (v : I → H)
-    (ha : ∀ i, 0 ≤ a i) (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
-    (hK : HasSum (fun i => (a i : ℂ) • outerKernel (φ i)) K)
-    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
-    (hPair : ∀ i, ⟪v i, B (v i)⟫_ℂ =
-      ∫ z, P z * outerKernel (φ i) (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ))
-    (e : HilbertBasis J ℂ H) :
-    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
-      (∫ z, P z * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
-  have hg (i : I) : closingKernelFunctional μ P ((a i : ℂ) • outerKernel (φ i)) =
-      (a i : ℂ) * ⟪v i, B (v i)⟫_ℂ := by
-    rw [map_smul, closingKernelFunctional_apply, ← hPair, smul_eq_mul]
-  have hc : HasSum (fun i => (a i : ℂ) * ⟪v i, B (v i)⟫_ℂ)
-      (closingKernelFunctional μ P K) := by
-    simpa only [Function.comp_apply, hg] using (closingKernelFunctional μ P).hasSum hK
-  rw [← closingKernelFunctional_apply, ← hc.tsum_eq]
-  exact hasSum_diagonal_of_rankOne a v ha hm T B ht e
-
 /-- A closed trace with different summably controlled left and right
 features on its distinguished rank-one edge. -/
 theorem closedPath_hasSum_diagonal_of_pairedPrefix
@@ -355,6 +291,24 @@ theorem closedPath_hasSum_diagonal_of_pairedPrefix
     simpa only [Function.comp_apply, hg] using (closingKernelFunctional μ P).hasSum hK
   rw [← closingKernelFunctional_apply, ← hc.tsum_eq]
   exact hasSum_diagonal_of_pairedRankOne a u v ha hu hv T B ht e
+
+/-- Once the last edge has the given absolutely summable expansion, the
+prefix need not be a power of a single transfer. It can incorporate
+bounded multipliers or different continuous one-step operators. -/
+theorem closedPath_hasSum_diagonal_of_prefix
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (P : C((Fin (n + 1) → X), ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ : I → C(X, ℂ)) (v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • outerKernel (φ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (v i)⟫_ℂ =
+      ∫ z, P z * outerKernel (φ i) (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ))
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z, P z * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) :=
+  closedPath_hasSum_diagonal_of_pairedPrefix μ P K a φ φ v v ha hm hm hK T B ht hPair e
 
 /-- An ordered finite family can end with a paired-feature transfer. The
 left and right closing features need not coincide, as for slab observables. -/
@@ -396,11 +350,8 @@ theorem closedPath_hasSum_diagonal_of_steps
     (e : HilbertBasis J ℂ H) :
     HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
       (∫ z : Fin (n + 1) → X, ((∏ i : Fin n, step i (z i.castSucc, z i.succ)) *
-        F (z (Fin.last n))) * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
-  simpa only [familyPrefix, ContinuousMap.coe_mk] using
-    closedPath_hasSum_diagonal_of_prefix μ (familyPrefix step F) K a φ v ha hm hK T B ht
-      (fun i => (hPair i).trans (integral_familyPrefix_outerKernel μ step A hA F (φ i)).symm) e
-
+        F (z (Fin.last n))) * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) :=
+  closedPath_hasSum_diagonal_of_pairedSteps μ step A hA F K a φ φ v v ha hm hm hK T B ht hPair e
 
 /-- Exact closed path trace formula for an absolutely summable positive
 kernel expansion once its continuous features have been identified in the
