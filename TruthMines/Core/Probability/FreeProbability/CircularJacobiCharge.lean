@@ -56,14 +56,14 @@ private theorem reflected_chargeCayley (t : ℝ) :
   rw [chargeCayley,un1Entry_mul,negPhase,un1Entry_scalar,scalarCayleyChart_entry]
   simp only [neg_one_mul,Complex.star_def,map_neg,map_div,map_add,map_sub,map_one,map_mul,
     Complex.conj_I,Complex.conj_ofReal,neg_mul]
-  field_simp [one_add_I_ne_zero t]
+  field_simp [scalar_one_add_I_ne_zero t]
   ring
 
 private theorem chargeCauchy_integrand (δ : ℂ) (t : ℝ) :
     cauchyPDF 0 1 t*jacobiChargeWeight δ (un1Entry (chargeCayley t))=
       ENNReal.ofReal (2^(2*δ.re)/π*complexCauchyPower (δ+1) t) := by
   let w := 1+Complex.I*(t:ℂ)
-  have hw : w≠0 := one_add_I_ne_zero t
+  have hw : w≠0 := scalar_one_add_I_ne_zero t
   have hwre : 0<w.re := by simp [w,Complex.mul_re]
   have harg : Complex.arg w≠π := by
     intro he
@@ -72,7 +72,9 @@ private theorem chargeCauchy_integrand (δ : ℂ) (t : ℝ) :
     rw [div_eq_mul_inv,show (2:ℂ)=((2:ℝ):ℂ) by norm_num,
       Complex.log_ofReal_mul (by norm_num : 0<(2:ℝ)) (inv_ne_zero hw),Complex.log_inv w harg,sub_eq_add_neg]
   have hnorm : ‖w‖>0 := norm_pos_iff.mpr hw
-  have hsq : ‖w‖^2=1+t^2 := one_add_I_norm_sq t
+  have hsq : ‖w‖^2=1+t^2 := by
+    unfold w
+    rw [← Complex.normSq_eq_norm_sq,scalar_one_add_I_normSq]
   have hexp : Real.exp (2*(Complex.log w).re)=1+t^2 := by
     rw [Complex.log_re,← hsq,← Real.rpow_natCast,
       Real.rpow_def_of_pos hnorm]
@@ -351,6 +353,6 @@ theorem ae_jacobi_charge_regular :
   exact Filter.Eventually.of_forall fun t ht=>by
     have h := reflected_chargeCayley t
     rw [ht,star_one,sub_self] at h
-    exact (div_ne_zero (by norm_num) (one_add_I_ne_zero t)) h.symm
+    exact (div_ne_zero (by norm_num) (scalar_one_add_I_ne_zero t)) h.symm
 
 end TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC

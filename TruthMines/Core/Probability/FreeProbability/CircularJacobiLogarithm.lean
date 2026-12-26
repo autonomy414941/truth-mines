@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.FreeProbability.CircularJacobiDeformation
-public import TruthMines.Core.Probability.FreeProbability.HermitianCayleyCauchy
+import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
 
 /-! # Exact logarithmic factorization with complex charge
 
@@ -24,24 +24,11 @@ namespace TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
 private theorem infinite_unitCircle : Set.Infinite {z : ℂ | Complex.normSq z=1} := by
-  have hinj : Function.Injective (fun x : ℝ=>un1Entry (scalarCayleyChart x)) := by
-    intro x y h
-    rw [scalarCayleyChart_entry,scalarCayleyChart_entry] at h
-    have hx : (1-Complex.I*(x:ℂ))≠0 := by
-      intro he
-      have hh := congrArg Complex.re he
-      simp [Complex.mul_re] at hh
-    have hy : (1-Complex.I*(y:ℂ))≠0 := by
-      intro he
-      have hh := congrArg Complex.re he
-      simp [Complex.mul_re] at hh
-    have he := (div_eq_div_iff hx hy).mp h
-    have hh := congrArg Complex.im he
-    simp [Complex.mul_re,Complex.mul_im] at hh
-    linarith
-  exact (Set.infinite_range_of_injective hinj).mono (by
-    rintro _ ⟨x,rfl⟩
-    simp [Complex.normSq_eq_norm_sq,un1Entry_norm])
+  apply TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.infinite_unit_circle.mono
+  intro z hz
+  change ‖z‖=1 at hz
+  change Complex.normSq z=1
+  rw [Complex.normSq_eq_norm_sq,hz,one_pow]
 
 private theorem szego_reverse_circle {n : ℕ} (d : CircleData n) (k : Fin n)
     (z : ℂ) (hz : Complex.normSq z=1) :
@@ -237,13 +224,11 @@ private theorem jacobiRadialFactor_rightHalf {n : ℕ} (d : CircleData (n+1)) (h
 
 private theorem prod_fin_div_step {m : ℕ} (f : Fin (m+1)→ℂ) (hf : ∀ i,f i≠0) :
     (∏ i : Fin m,f i.succ/f i.castSucc)=f (Fin.last m)/f 0 := by
-  induction m with
-  | zero => simp [div_self (hf 0)]
-  | succ m ih =>
-    rw [Fin.prod_univ_succ]
-    change f 1/f 0*(∏ i : Fin m,f i.succ.succ/f i.castSucc.succ)=_
-    rw [ih (fun i=>f i.succ) (fun i=>hf i.succ)]
-    field_simp [hf 0,hf 1] <;> rfl
+  rw [Finset.prod_div_distrib]
+  apply (div_eq_div_iff (Finset.prod_ne_zero_iff.mpr (fun i _=>hf i.castSucc)) (hf 0)).mpr
+  calc
+    _=∏ i,f i := by rw [Fin.prod_univ_succ];ring
+    _=_ := by rw [Fin.prod_univ_castSucc];ring
 
 private theorem jacobiRadialFactor_prod {n : ℕ} (d : CircleData (n+1)) (h1 : ∀ i,d.z i≠1)
     (r : ℝ) (hr : r∈Icc (0:ℝ) 1) :

@@ -161,18 +161,9 @@ private theorem fourier_gammaHalfKernel (a : ℂ) (ha : 0<a.re) (ξ : ℝ) :
 def complexCauchyPower (a : ℂ) (t : ℝ) : ℝ :=
   (1+t^2)^(-a.re)*Real.exp (2*a.im*Complex.arg (1+Complex.I*(t:ℂ)))
 
-theorem one_add_I_ne_zero (t : ℝ) : 1+Complex.I*(t:ℂ)≠0 := by
-  intro h
-  have hh := congrArg Complex.re h
-  simp [Complex.mul_re] at hh
-
-theorem one_add_I_norm_sq (t : ℝ) : ‖1+Complex.I*(t:ℂ)‖^2=1+t^2 := by
-  rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
-  simp [Complex.mul_re,Complex.mul_im,pow_two]
-
 theorem complexCauchyPower_norm (a : ℂ) (t : ℝ) :
     complexCauchyPower a t=‖(1+Complex.I*(t:ℂ))^(-a)‖^2 := by
-  rw [complexCauchyPower,Complex.norm_cpow_of_ne_zero (one_add_I_ne_zero t)]
+  rw [complexCauchyPower,Complex.norm_cpow_of_ne_zero (scalar_one_add_I_ne_zero t)]
   simp only [Complex.neg_re,Complex.neg_im,mul_neg,Real.exp_neg,div_inv_eq_mul,mul_pow]
   have hp : (‖1+Complex.I*(t:ℂ)‖^(-a.re))^2=(1+t^2)^(-a.re) := by
     calc
@@ -180,7 +171,7 @@ theorem complexCauchyPower_norm (a : ℂ) (t : ℝ) :
       _=‖1+Complex.I*(t:ℂ)‖^((-a.re)*2) := (Real.rpow_mul (norm_nonneg _) _ _).symm
       _=‖1+Complex.I*(t:ℂ)‖^(2*(-a.re)) := by congr 1;ring
       _=(‖1+Complex.I*(t:ℂ)‖^(2:ℝ))^(-a.re) := Real.rpow_mul (norm_nonneg _) _ _
-      _=_ := by rw [Real.rpow_two,one_add_I_norm_sq]
+      _=_ := by rw [Real.rpow_two,← Complex.normSq_eq_norm_sq,scalar_one_add_I_normSq]
   rw [hp,← Real.exp_nat_mul]
   congr 2
   push_cast
@@ -188,7 +179,7 @@ theorem complexCauchyPower_norm (a : ℂ) (t : ℝ) :
 
 theorem complexCauchyPower_exp (a : ℂ) (t : ℝ) :
     complexCauchyPower a t=Real.exp (2*((-a)*Complex.log (1+Complex.I*(t:ℂ))).re) := by
-  rw [complexCauchyPower_norm,Complex.cpow_def_of_ne_zero (one_add_I_ne_zero t),
+  rw [complexCauchyPower_norm,Complex.cpow_def_of_ne_zero (scalar_one_add_I_ne_zero t),
     Complex.norm_exp,← Real.exp_nat_mul]
   congr 1
   simp [mul_comm]
@@ -198,8 +189,11 @@ theorem integrable_complexCauchyPower (a : ℂ) (ha : (1/2:ℝ)<a.re) :
   have hbase : Integrable (fun t : ℝ=>(1+t^2)^(-a.re)) := by
     refine ⟨(show Measurable (fun t : ℝ=>(1+t^2)^(-a.re)) by fun_prop).aestronglyMeasurable,?_⟩
     rw [hasFiniteIntegral_iff_norm _]
-    conv in ‖_‖ => rw [Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)]
-    rw [real_cauchy_power_lintegral a.re ha]
+    have he : (fun t : ℝ=>ENNReal.ofReal ‖(1+t^2)^(-a.re)‖)=
+        fun t : ℝ=>ENNReal.ofReal ((1+t^2)^(-a.re)) := by
+      funext t
+      rw [Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)]
+    rw [he,real_cauchy_power_lintegral a.re ha]
     exact ENNReal.ofReal_lt_top
   have hm : Measurable (complexCauchyPower a) := by unfold complexCauchyPower;fun_prop
   refine (hbase.mul_const (Real.exp (2 * |a.im| * Real.pi))).mono' hm.aestronglyMeasurable ?_
@@ -279,10 +273,12 @@ private theorem gammaCorr_right_form (a : ℂ) (x : ℝ) (hx : 0≤x) :
 
 private theorem gammaCorrForm_norm (a : ℂ) (x y : ℝ) (hx : 0≤x) (hy : 0<y) :
     ‖gammaCorrForm a x y‖=(y+x)^(a.re-1)*y^(a.re-1)*Real.exp (-(2*y+x)) := by
-  rw [gammaCorrForm,norm_mul,Complex.norm_conj,
-    gammaLaplace_norm a 1 (y+x) (by linarith),
-    gammaLaplace_norm a 1 y hy]
-  simp only [Complex.one_re,one_mul]
+  have h₁ : ‖((↑(y+x):ℂ)^(a-1)*Complex.exp (-((y+x:ℝ):ℂ)))‖=
+      (y+x)^(a.re-1)*Real.exp (-(y+x)) := by
+    simpa using gammaLaplace_norm a 1 (y+x) (by linarith)
+  have h₂ : ‖((y:ℂ)^(a-1)*Complex.exp (-(y:ℂ)))‖=
+      y^(a.re-1)*Real.exp (-y) := by simpa using gammaLaplace_norm a 1 y hy
+  rw [gammaCorrForm,norm_mul,Complex.norm_conj,h₁,h₂]
   rw [show ((y+x)^(a.re-1)*Real.exp (-(y+x)))*(y^(a.re-1)*Real.exp (-y))=
     (y+x)^(a.re-1)*y^(a.re-1)*(Real.exp (-(y+x))*Real.exp (-y)) by ring,
     ← Real.exp_add]
