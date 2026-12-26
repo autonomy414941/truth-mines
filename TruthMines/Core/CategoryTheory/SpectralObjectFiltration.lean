@@ -79,8 +79,12 @@ theorem spectralAbutmentFiltration_eq_bot (n : ℤ) (p : EInt)
 theorem spectralAbutmentFiltration_eq_top (n : ℤ) (p : EInt)
     (hz : IsZero (spectralInterval Y n p ⊤ le_top)) :
     spectralAbutmentFiltration Y n p = ⊤ := by
-  let _ : Epi (spectralFiltrationMap Y n p) :=
-    spectralIntervalMap_right_epi Y n (bot_le : (⊥ : EInt) ≤ p) le_top hz
+  let _ : Epi (spectralFiltrationMap Y n p) := by
+    change Epi (spectralIntervalMap Y n (bot_le : (⊥ : EInt) ≤ p)
+      (bot_le : (⊥ : EInt) ≤ ⊤) le_rfl le_top)
+    rw [spectralIntervalMap_right Y n (bot_le : (⊥ : EInt) ≤ p) (le_top : p ≤ ⊤)]
+    exact (Y.exact₂ (homOfLE (bot_le : (⊥ : EInt) ≤ p)) (homOfLE (le_top : p ≤ ⊤))
+      (homOfLE (bot_le : (⊥ : EInt) ≤ ⊤)) (Subsingleton.elim _ _) n).epi_f (hz.eq_of_tgt _ _)
   let _ : Epi (image.ι (spectralFiltrationMap Y n p)) := epi_image_of_epi _
   let _ : IsIso (image.ι (spectralFiltrationMap Y n p)) := isIso_of_mono_of_epi _
   change Subobject.mk (image.ι (spectralFiltrationMap Y n p)) = ⊤

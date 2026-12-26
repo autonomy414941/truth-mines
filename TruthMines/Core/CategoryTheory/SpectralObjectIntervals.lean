@@ -69,34 +69,6 @@ theorem spectralIntervalMap_left (n : ℤ) {a b c : EInt} (hab : a ≤ b) (hbc :
   rw [spectralIntervalMap]
   congr 1
 
-theorem spectralIntervalMap_left_mono (n : ℤ) {a b c : EInt}
-    (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y n a b hab)) :
-    Mono (spectralIntervalMap Y n (hab.trans hbc) hbc hab le_rfl) := by
-  rw [spectralIntervalMap_left]
-  exact (Y.exact₂ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
-      (Subsingleton.elim _ _) n).mono_g (hz.eq_of_src _ _)
-
-theorem spectralIntervalMap_right_epi (n : ℤ) {a b c : EInt}
-    (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y n b c hbc)) :
-    Epi (spectralIntervalMap Y n hab (hab.trans hbc) le_rfl hbc) := by
-  rw [spectralIntervalMap_right]
-  exact (Y.exact₂ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
-      (Subsingleton.elim _ _) n).epi_f (hz.eq_of_tgt _ _)
-
-theorem spectralIntervalMap_left_epi (n : ℤ) {a b c : EInt}
-    (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y (n+1) a b hab)) :
-    Epi (spectralIntervalMap Y n (hab.trans hbc) hbc hab le_rfl) := by
-  rw [spectralIntervalMap_left]
-  exact (Y.exact₃ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
-    (Subsingleton.elim _ _) n (n+1)).epi_f (hz.eq_of_tgt _ _)
-
-theorem spectralIntervalMap_right_mono (n : ℤ) {a b c : EInt}
-    (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y (n-1) b c hbc)) :
-    Mono (spectralIntervalMap Y n hab (hab.trans hbc) le_rfl hbc) := by
-  rw [spectralIntervalMap_right]
-  exact (Y.exact₁ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
-    (Subsingleton.elim _ _) (n-1) n).mono_g (hz.eq_of_src _ _)
-
 /-- The actual spectral term at four ordered endpoints, using the
 native homology of the two consecutive connecting maps. -/
 abbrev spectralIntervalPage (n : ℤ) {a b c d : EInt} (hab : a ≤ b) (hbc : b ≤ c)

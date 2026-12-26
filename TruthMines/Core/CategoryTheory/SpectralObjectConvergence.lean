@@ -115,40 +115,28 @@ theorem spectralPageEndpointMap_comp (n : ℤ) {a a' a'' b c d d' d'' : EInt}
   congr 1
 
 omit [SpectralStationary Y] in
-/-- The exact endpoint criterion for an isomorphism of the actual
-spectral terms: the left-endpoint change is monic on the outgoing
-term, the right-endpoint change epic on the incoming term. -/
+/-- The simultaneous endpoint comparison is an isomorphism under
+the two adjacent-degree interval vanishings. This composes the
+native one-endpoint comparison isomorphisms. -/
 theorem spectralPageEndpointMap_isIso (n : ℤ) {a a' b c d d' : EInt}
     (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
     (ha'b : a' ≤ b) (hcd' : c ≤ d') (ha : a ≤ a') (hd : d ≤ d')
     (hleft : IsZero (spectralInterval Y (n+1) a a' ha))
     (hright : IsZero (spectralInterval Y (n-1) d d' hd)) :
     IsIso (spectralPageEndpointMap Y n hab hbc hcd ha'b hcd' ha hd) := by
-  let φ := Y.shortComplexMap (homOfLE hab) (homOfLE hbc) (homOfLE hcd)
-    (homOfLE ha'b) (homOfLE hbc) (homOfLE hcd')
-    (spectralPageEndpointComparison hab hbc hcd ha'b hcd' ha hd) (n-1) n (n+1)
-  have h₁ : φ.τ₁ = spectralIntervalMap Y (n-1) hcd hcd' le_rfl hd := by
-    dsimp [φ, spectralPageEndpointComparison, spectralIntervalMap]
+  let f := Y.mapFourδ₁Toδ₀' a a' b c d ha ha'b hbc hcd (n-1) n (n+1)
+  let g := Y.mapFourδ₄Toδ₃' a' b c d d' ha'b hbc hcd hd (n-1) n (n+1)
+  have hf : f = spectralPageEndpointMap Y n hab hbc hcd ha'b hcd ha le_rfl := by
+    unfold f spectralPageEndpointMap
     congr 1
-  have h₂ : φ.τ₂ = 𝟙 (spectralInterval Y n b c hbc) := by
-    calc
-      _ = spectralIntervalMap Y n hbc hbc le_rfl le_rfl := by
-        dsimp [φ, spectralPageEndpointComparison, spectralIntervalMap]
-        congr 1
-      _ = _ := spectralIntervalMap_id Y n hbc
-  have h₃ : φ.τ₃ = spectralIntervalMap Y (n+1) hab ha'b ha le_rfl := by
-    dsimp [φ, spectralPageEndpointComparison, spectralIntervalMap]
+  have hg : g = spectralPageEndpointMap Y n ha'b hbc hcd ha'b hcd' le_rfl hd := by
+    unfold g spectralPageEndpointMap
     congr 1
-  let _ : Epi φ.τ₁ := by
-    rw [h₁]
-    exact spectralIntervalMap_right_epi Y (n-1) hcd hd hright
-  let _ : IsIso φ.τ₂ := by
-    rw [h₂]
-    exact (Iso.refl (spectralInterval Y n b c hbc)).isIso_hom
-  let _ : Mono φ.τ₃ := by
-    rw [h₃]
-    exact spectralIntervalMap_left_mono Y (n+1) ha ha'b hleft
-  change IsIso (ShortComplex.homologyMap φ)
+  have he : f ≫ g = spectralPageEndpointMap Y n hab hbc hcd ha'b hcd' ha hd := by
+    rw [hf, hg, spectralPageEndpointMap_comp]
+  let _ : IsIso f := Y.isIso_mapFourδ₁Toδ₀' a a' b c d ha ha'b hbc hcd (n-1) n (n+1) hleft
+  let _ : IsIso g := Y.isIso_mapFourδ₄Toδ₃' a' b c d d' ha'b hbc hcd hd (n-1) n (n+1) hright
+  rw [← he]
   infer_instance
 
 /-- A canonical isomorphism from a term whose outer endpoints have
