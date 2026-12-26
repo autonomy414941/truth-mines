@@ -1,5 +1,8 @@
 # Relative BSD on every subfield of a rank-two tower
 
+> The separate [elementary-divisor theorem](conic.md) treats all subfields in the tower with tame primes 101 and 151. Its proof uses the rank-two base and descent established here.
+> At 11 the [semisimplicity theorem](semisimple.md) treats all abelian 11-extensions supported at 11 and good primes without local 11-torsion. It recovers twisted Selmer modules from values and first derivatives.
+
 Consider $E:y^2+y=x^3+x^2-2x$ (389a1). For $q=251,751,641$, let $K_q$ be the unique subfield of $\mathbf Q(\mu_q)$ of degree $25,25,5$, respectively. Let $\mathbf Q_n$ be the degree $5^n$ cyclotomic layer at 5. Define
 
 $$

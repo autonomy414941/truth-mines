@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPhysicalTransfer
-public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSliceObservables
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.ContinuousL2Multiplication
 public import TruthMines.Core.MeasureTheory.GaugeTheory.ContinuousSlabIntegralKernel
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Data.List.OfFn
@@ -12,6 +12,8 @@ set_option autoImplicit false
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory InnerProductSpace
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_ae
+  continuousL2Multiplier_toLp)
 open scoped BigOperators ENNReal InnerProductSpace
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
@@ -189,12 +191,31 @@ the actual time-like Wilson plaquettes and their finite products. -/
 def IsSeparatedSlabObservable (Q : C(Cfg × Cfg, ℂ)) : Prop :=
   ∃ (m : ℕ) (p q : Fin m → C(Cfg, ℂ)), Q = ∑ i, separatedSlabObservable (p i) (q i)
 
+omit [∀ j, NeZero (S j)] in
+theorem IsSeparatedSlabObservable.separated (f g : C(Cfg, ℂ)) :
+    IsSeparatedSlabObservable (separatedSlabObservable f g) :=
+  ⟨1, fun _ => f, fun _ => g, by rw [Fin.sum_univ_one]⟩
+
 /-- The ordered product of the full one-step observation transfers,
 including the Wilson action in every step. -/
 def orderedWilsonSlabTransfer {r : ℕ} [NeZero r] (β : ℝ)
     (Q : ZMod r → C(Cfg × Cfg, ℂ)) :
     gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N) :=
   (List.ofFn fun t : Fin r => insertedWilsonSlabTransfer β (Q (ZMod.finEquiv r t))).prod
+
+theorem orderedProduct_toLp {n : ℕ}
+    (O : Fin n → (gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N)))
+    (A : Fin n → C(SliceSpace S N, ℂ) → C(SliceSpace S N, ℂ))
+    (hO : ∀ i f q, f.1 = sliceToLp q → (O i f).1 = sliceToLp (A i q))
+    (f : gaugeFixed (S := S) (N := N)) (q : C(SliceSpace S N, ℂ))
+    (hf : f.1 = sliceToLp q) :
+    ((List.ofFn O).prod f).1 = sliceToLp ((List.ofFn A).foldr (fun C g => C g) q) := by
+  induction n generalizing f q with
+  | zero => simpa only [List.ofFn_zero, List.prod_nil, one_apply_eq_self, List.foldr_nil] using hf
+  | succ n ih =>
+    simp only [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp,
+      List.foldr_cons]
+    exact hO 0 _ _ (ih (fun i => O i.succ) (fun i => A i.succ) (fun i => hO i.succ) f q hf)
 
 /-- Close an ordered prefix with one separated observable. -/
 private theorem trace_separated_last {β : ℝ} (hβ : 0 ≤ β)
@@ -322,6 +343,46 @@ theorem orderedWilsonSlabTransfer_hasSum_periodicKernel {β : ℝ} (hβ : 0 ≤ 
         ∫ W : Gg, Q t (U, sliceGauge W V) * (slabWilsonWeight β U V W : ℂ) ∂νg :=
     projectedWilsonSlabKernel_eq_integral β (Q t) (hDiag t) U V
   simpa only [hKernel] using hResult
+
+private theorem continuousL2Multiplier_commutes_gauge (F : C(SliceSpace S N, ℂ))
+    (hF : ∀ g U, F (sliceGauge g U) = F U) (g : SliceGaugeGroup (S := S) (N := N))
+    (f : WilsonLinkL2 N (SliceLink S)) :
+    gaugePullLp g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f) = continuousL2Multiplier (sunProductHaar N (SliceLink S)) F (gaugePullLp g f) := by
+  have h1 := gaugePullLp_apply_ae g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f)
+  have h2 := (measurePreserving_sliceGauge g).quasiMeasurePreserving.ae_eq_comp
+    (continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F f)
+  have h3 := continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F (gaugePullLp g f)
+  have h4 := gaugePullLp_apply_ae g f
+  apply Lp.ext
+  refine (h1.trans h2).trans ?_
+  filter_upwards [h3, h4] with U hu hv
+  change (gaugePullLp g f : SliceSpace S N → ℂ) U = f (sliceGauge g U) at hv
+  simp only [Function.comp_apply, hu, hv, hF]
+
+/-- Gauge-invariant continuous spatial observables multiply physical states.
+The bounded operator is the restriction of the actual Haar-L² multiplier. -/
+@[no_expose] def physicalSliceMultiplier (F : C(SliceSpace S N, ℂ))
+    (hF : ∀ g U, F (sliceGauge g U) = F U) :
+    gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N) := by
+  let V := gaugeFixed (S := S) (N := N)
+  exact ((continuousL2Multiplier (sunProductHaar N (SliceLink S)) F).comp V.subtypeL).codRestrict V fun f =>
+    (mem_gaugeFixed).2 fun g => by
+      change gaugePullLp g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1) = continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1
+      rw [continuousL2Multiplier_commutes_gauge F hF, (mem_gaugeFixed.1 f.2) g]
+
+theorem physicalSliceMultiplier_apply_ae (F : C(SliceSpace S N, ℂ))
+    (hF : ∀ g U, F (sliceGauge g U) = F U) (f : gaugeFixed (S := S) (N := N)) :
+    ((physicalSliceMultiplier F hF f).1 : SliceSpace S N → ℂ) =ᵐ[sunProductHaar N (SliceLink S)]
+      fun U => F U * f.1 U :=
+  continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F f.1
+
+theorem physicalSliceMultiplier_toLp (F q : C(SliceSpace S N, ℂ))
+    (hF : ∀ g U, F (sliceGauge g U) = F U) (f : gaugeFixed (S := S) (N := N))
+    (hf : f.1 = sliceToLp q) :
+    (physicalSliceMultiplier F hF f).1 = sliceToLp (F * q) := by
+  change continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1 = sliceToLp (F * q)
+  rw [hf]
+  exact continuousL2Multiplier_toLp (sunProductHaar N (SliceLink S)) F q
 
 /-- An observable depending only on the starting spatial slice gives
 exactly the previously constructed physical multiplier followed by the

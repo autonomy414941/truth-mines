@@ -30,6 +30,8 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Pole-Free Transverse Null Section Field and Affine Null Geodesic Shooting -/
@@ -1850,8 +1852,7 @@ theorem corotating_affine_gnc_metric_properties
     intro z hz α μ
     have hdiff : DifferentiableAt ℝ Ξ_aff z :=
       (hΞ_sm.contDiffAt (hOpen_V.mem_nhds hz)).differentiableAt (by simp)
-    rw [fderiv_apply_eq_jacobianMat4_mulVec hdiff]
-    fin_cases α <;> simp [basisVec4, EuclideanSpace.single]
+    exact jacobianMat4_apply_basis hdiff μ α
   have hpderiv_along_r : ∀ {F : Vec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) F V_box →
       ∀ v r y φ : ℝ, r ∈ Ioo (-r_aff0) r_aff0 → y ∈ Ioo (-1 : ℝ) 1 →
         HasDerivAt (fun τ : ℝ => F (mkZ4 v τ y φ)) (pderiv4 1 F (mkZ4 v r y φ)) r := by
@@ -1935,8 +1936,7 @@ theorem corotating_affine_gnc_metric_properties
       have hgd_V : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun w => g (Ξ_aff w) μ ν) z_τ := fun μ ν =>
         (((hData_HI.vacuum.smooth μ ν).comp hΞ_sm hΞ_maps).contDiffAt
           (hOpen_V.mem_nhds hz_τ)).differentiableAt (by simp)
-      have hJd : ∀ μ α : Fin 4, DifferentiableAt ℝ (fun w => jacobianMat4 Ξ_aff w μ α) z_τ :=
-        fun μ α => ((hJ_sm μ α).contDiffAt (hOpen_V.mem_nhds hz_τ)).differentiableAt (by simp)
+      have hJd (μ α : Fin 4) := differentiableComponent4 hOpen_V hz_τ (hJ_sm μ α)
       have hp1_G1A :
           pderiv4 1 (fun w => G_aff w 1 A) z_τ =
             ∑ μ : Fin 4, ∑ ν : Fin 4,
@@ -2589,8 +2589,7 @@ theorem corotating_affine_gnc_metric_properties
       have hgd_V : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun w => g (Ξ_aff w) μ ν) z₀ := fun μ ν =>
         (((hData_HI.vacuum.smooth μ ν).comp hΞ_sm hΞ_maps).contDiffAt
           (hOpen_V.mem_nhds hz₀)).differentiableAt (by simp)
-      have hJd : ∀ μ α : Fin 4, DifferentiableAt ℝ (fun w => jacobianMat4 Ξ_aff w μ α) z₀ :=
-        fun μ α => ((hJ_sm μ α).contDiffAt (hOpen_V.mem_nhds hz₀)).differentiableAt (by simp)
+      have hJd (μ α : Fin 4) := differentiableComponent4 hOpen_V hz₀ (hJ_sm μ α)
       have hp0_G10_zero : pderiv4 0 (fun w => G_aff w 1 0) z₀ = 0 := by
         have hev1 : (fun w => G_aff w 1 0) =ᶠ[𝓝 z₀] fun _ => (1 : ℝ) := by
           filter_upwards [hOpen_V.mem_nhds hz₀] with w hw using hG_10 w hw
@@ -3389,13 +3388,13 @@ private lemma affineGnc_reg_properties
     · rw [hev₂.fderiv_eq]; simp
   have hΓ_11 : ∀ w ∈ V_reg, ∀ σ : Fin 4, christoffel4 G_aff w σ 1 1 = 0 := by
     intro w hw σ
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     simp only [(hp_g1 w hw _ _).1]
     simp
   have hΓ_0 : ∀ w ∈ V_reg, ∀ μ ν : Fin 4,
       christoffel4 G_aff w 0 μ ν = -(1 / 2 : ℝ) * pderiv4 1 (fun u => G_aff u μ ν) w := by
     intro w hw μ ν
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     rw [hinv_eq w hw]
     simp [Fin.sum_univ_four, boostedGncInvMat4, (hp_g1 w hw _ _).2]
   have hΓ_01 : ∀ w ∈ V_reg, ∀ ν : Fin 4,
@@ -3409,7 +3408,7 @@ private lemma affineGnc_reg_properties
       christoffel4 G_aff w σ ν 1 =
         (1 / 2 : ℝ) * ∑ ρ : Fin 4, (G_aff w)⁻¹ σ ρ * pderiv4 1 (fun u => G_aff u ν ρ) w := by
     intro w hw σ ν
-    constructor <;> unfold christoffel4 <;> congr 1 <;>
+    constructor <;> unfold christoffel4 Coordinate.christoffel <;> congr 1 <;>
       refine Finset.sum_congr rfl fun ρ _ => ?_
     · rw [(hp_g1 w hw ν ρ).1, (hp_g1 w hw ρ ν).1]; ring
     · rw [(hp_g1 w hw ν ρ).1, (hp_g1 w hw ρ ν).2]; ring
@@ -3891,7 +3890,7 @@ private lemma affineGnc_inv_and_christoffel_horizon
       have hA_ne1 : A ≠ 1 := by rcases hA with rfl | rfl <;> decide
       have hC_ne1 : C ≠ 1 := by rcases hC with rfl | rfl <;> decide
       refine ⟨?_, ?_, ?_⟩
-      · unfold christoffel4
+      · unfold christoffel4 Coordinate.christoffel
         simp only [Fin.sum_univ_four, hgC0, hgC1, zero_mul, zero_add]
         rw [hp_tang_zero 0 A 2 (by decide) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
             hp_tang_zero A 0 2 hA_ne1 (Or.inl rfl),
@@ -3900,7 +3899,7 @@ private lemma affineGnc_inv_and_christoffel_horizon
             hp_tang_zero A 0 3 hA_ne1 (Or.inl rfl),
             hp_tang_zero 3 0 A (by decide) (Or.inl rfl)]
         ring
-      · unfold christoffel4
+      · unfold christoffel4 Coordinate.christoffel
         simp only [Fin.sum_univ_four, hgC0, hgC1, zero_mul, zero_add]
         rw [hp_tang_zero A 0 2 hA_ne1 (Or.inl rfl),
             hp_tang_zero 0 A 2 (by decide) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
@@ -3909,7 +3908,7 @@ private lemma affineGnc_inv_and_christoffel_horizon
             hp_tang_zero 0 A 3 (by decide) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
             hp_tang_zero 3 A 0 (by decide) (Or.inr (Or.inl rfl))]
         ring
-      · unfold christoffel4
+      · unfold christoffel4 Coordinate.christoffel
         simp only [Fin.sum_univ_four, hg11_z, hg12_z, hg13_z, zero_mul, add_zero]
         rw [hp_tang_zero C A 0 hC_ne1 (Or.inr (Or.inl rfl)),
             hp_tang_zero A C 0 hA_ne1 (Or.inr (Or.inl rfl)),
@@ -4145,7 +4144,7 @@ private lemma affineGnc_axial_jet_step1
     refine (hrem_ric.const_mul hOpen_reg (-2 : ℝ)).congr_on hOpen_reg fun w hw => ?_
     dsimp only
     have hr0 := hric_zero w hw 1 B
-    unfold ricci4 riemann4 at hr0
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann at hr0
     simp only [Fin.sum_univ_four] at hr0
     let fΓ : Vec4 → ℝ := fun u => christoffel4 G_aff u 1 B 1
     let fp1 : Vec4 → ℝ := pderiv4 1 (fun x => G_aff x B 0)
@@ -4233,7 +4232,7 @@ private lemma affineGnc_axial_jet_step2
         hOpen_reg (1 / 2 : ℝ)
     refine hsum_C.congr_on hOpen_reg fun w hw => ?_
     dsimp only
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     have hgC0 : (G_aff w)⁻¹ C 0 = 0 := by
       rw [hinv_eq w hw]; rcases hC with rfl | rfl <;> simp [boostedGncInvMat4]
     have hp_g01 : pderiv4 C (fun z => G_aff z 0 1) w = 0 := by
@@ -4281,7 +4280,7 @@ private lemma affineGnc_axial_jet_step2
     refine (hrem_01.const_mul hOpen_reg (-2 : ℝ)).congr_on hOpen_reg fun w hw => ?_
     dsimp only
     have hr0 := hric_zero w hw 0 1
-    unfold ricci4 riemann4 at hr0
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann at hr0
     simp only [Fin.sum_univ_four] at hr0
     have hev_Γ000 : (fun u => christoffel4 G_aff u 0 0 0) =ᶠ[𝓝 w]
         fun u => -(1 / 2 : ℝ) * pderiv4 1 (fun x => G_aff x 0 0) u := by
@@ -4451,7 +4450,7 @@ private lemma affineGnc_axial_jet_step3
   have hΓ_m1_tang0 : ∀ σ μ ν : Fin 4, μ ≠ 1 → ν ≠ 1 → (μ = 0 ∨ ν = 0) →
       IsAxialFlatUpTo V_reg (m' + 1) (fun w => christoffel4 G_aff w σ μ ν) := by
     intro σ μ ν hμ1 hν1 h0
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     refine (IsAxialFlatUpTo.sum univ hOpen_reg fun ρ _ =>
       (hinv_m σ ρ).mul hOpen_reg ?_).const_mul hOpen_reg (1 / 2 : ℝ)
     refine ((hpG_m1_tang μ ν ρ hμ1).add hOpen_reg (hpG_m1_tang ν μ ρ hν1)).sub hOpen_reg ?_
@@ -4462,7 +4461,7 @@ private lemma affineGnc_axial_jet_step3
   have hΓ_m1_non0_ang : ∀ σ E F : Fin 4, σ ≠ 0 → E ≠ 1 → F ≠ 1 →
       IsAxialFlatUpTo V_reg (m' + 1) (fun w => christoffel4 G_aff w σ E F) := by
     intro σ E F hσ0 hE1 hF1
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     refine (IsAxialFlatUpTo.sum univ hOpen_reg fun ρ _ => ?_).const_mul hOpen_reg (1 / 2 : ℝ)
     by_cases hρ : ρ = 1
     · subst hρ
@@ -4673,7 +4672,7 @@ private lemma affineGnc_axial_jet_step3
         ((S_reg - fcm0) - fcm1) := by
       filter_upwards [hOpen_reg.mem_nhds hw] with u hu
       change christoffel4 G_aff u 1 B A = S_reg u - fcm0 u - fcm1 u
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hg10 : (G_aff u)⁻¹ 1 0 = 1 := by rw [hinv_eq u hu]; simp [boostedGncInvMat4]
       have hp_A1 : pderiv4 B (fun z => G_aff z A 1) u = 0 := by
         have hc : ∃ c : ℝ, ∀ x ∈ affineGncBox4 r_aff0, G_aff x A 1 = c := by
@@ -4777,7 +4776,7 @@ private lemma affineGnc_axial_jet_step3
     refine hrem_AB.congr_on hOpen_reg fun w hw => ?_
     dsimp only
     have hr0 := hric_zero w hw A B
-    unfold ricci4 riemann4 at hr0
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann at hr0
     simp only [Fin.sum_univ_four] at hr0
     have hev_Γ0BA : (fun u => christoffel4 G_aff u 0 B A) =ᶠ[𝓝 w]
         fun u => -(1 / 2 : ℝ) * pderiv4 1 (fun x => G_aff x B A) u := by
@@ -4866,7 +4865,7 @@ theorem affineGnc_all_order_axial_jets
         have hΓ_m' : ∀ σ μ ν : Fin 4,
             IsAxialFlatUpTo V_reg m' (fun w => christoffel4 G_aff w σ μ ν) := by
           intro σ μ ν
-          unfold christoffel4
+          unfold christoffel4 Coordinate.christoffel
           exact (IsAxialFlatUpTo.sum univ hOpen_reg fun ρ _ =>
             ((hinv_m σ ρ).mono_nat (Nat.le_succ m')).mul hOpen_reg
               (((hpG_m' μ ν ρ).add hOpen_reg (hpG_m' ν μ ρ)).sub hOpen_reg
@@ -5052,7 +5051,7 @@ private lemma affineGnc_base0_and_step0A_axial_jets
   have hinv_0 := hinv_flat_of 0 hbase0
   have hΓ_sm : ∀ σ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => christoffel4 G_aff w σ μ ν) V_reg := by
     intro σ μ ν
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     exact contDiffOn_const.mul (ContDiffOn.sum fun ρ _ =>
       (hinv_0 σ ρ).1.mul
         (((contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm ν ρ).mono hV_sub) μ).add
@@ -5126,7 +5125,7 @@ private lemma affineGnc_base0_and_step0A_axial_jets
         fun w => (1 / 2 : ℝ) * (((fa - fb) + fc) w) := by
       filter_upwards [hOpen_reg.mem_nhds hz] with w hw
       change christoffel4 G_aff w 1 A 0 = (1 / 2 : ℝ) * ((fa w - fb w) + fc w)
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hg10 : (G_aff w)⁻¹ 1 0 = 1 := by rw [hinv_eq w hw]; simp [boostedGncInvMat4]
       have hp_01 : pderiv4 A (fun u => G_aff u 0 1) w = 0 := by
         have hev : (fun u => G_aff u 0 1) =ᶠ[𝓝 w] fun _ => (1 : ℝ) := by
@@ -5146,7 +5145,7 @@ private lemma affineGnc_base0_and_step0A_axial_jets
     have hΓ1B0_z : ∀ B : Fin 4, (B = 2 ∨ B = 3) → christoffel4 G_aff z 1 B 0 = 0 := by
       intro B hB
       have hB_ne1 : B ≠ 1 := by rcases hB with rfl | rfl <;> decide
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hg10 : (G_aff z)⁻¹ 1 0 = 1 := by rw [hinv_eq z hz]; simp [boostedGncInvMat4]
       have hp_B_00 : pderiv4 B (fun u => G_aff u 0 0) z = 0 :=
         pderiv4_tangential_zero_of_hor_zero hOpen_box (hG_sm 0 0)
@@ -5221,7 +5220,7 @@ private lemma affineGnc_base0_and_step0A_axial_jets
     -- Remaining horizon Christoffel zeros for quadratic terms of ricci4 G_aff z 0 A
     have hΓC00_z : ∀ C : Fin 4, (C = 2 ∨ C = 3) → christoffel4 G_aff z C 0 0 = 0 := by
       intro C hC
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hgC0 : (G_aff z)⁻¹ C 0 = 0 := by
         rw [hinv_eq z hz]; rcases hC with rfl | rfl <;> simp [boostedGncInvMat4]
       have hgC1 : (G_aff z)⁻¹ C 1 = 0 := by
@@ -5240,7 +5239,7 @@ private lemma affineGnc_base0_and_step0A_axial_jets
       simp only [Fin.sum_univ_four, hgC0, hgC1, hp0_02, hp0_03, hp2_00, hp3_00]
       ring
     have hr0 := hric_zero z hz 0 A
-    unfold ricci4 riemann4 at hr0
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann at hr0
     simp only [Fin.sum_univ_four,
       hp_A_Γσσ0 0, hp_A_Γσσ0 1, hp_A_Γσσ0 2, hp_A_Γσσ0 3,
       hp1_Γ1A0, hp_C_ΓCA0 2 (Or.inl rfl), hp_C_ΓCA0 3 (Or.inr rfl),
@@ -6352,114 +6351,56 @@ private lemma affineGnc_horizon_christoffel_profiles
     hz hz1 (fun w hw hw1 => (hG_hor w hw.1 hw1).2.2.2.2.2.2.2.2.1) (hasDerivAt_const (z 2) (0 : ℝ))
   have hp_G00 := pderiv4_tangential_of_hor_profile hOpen_reg ((hG_sm 0 0).mono hV_sub)
     hz hz1 (fun w hw hw1 => (hG_hor w hw.1 hw1).1) (hasDerivAt_const (z 2) (0 : ℝ))
-  -- Christoffel evaluations at z
-  have hΓ0_02 : christoffel4 G_aff z 0 0 2 = -(1 / 2 : ℝ) * h_y (z 2) := by
-    rw [hΓ_0 z hz 0 2, hsh.1]
-  have hΓ0_20 : christoffel4 G_aff z 0 2 0 = -(1 / 2 : ℝ) * h_y (z 2) := by
-    rw [hΓ_0 z hz 2 0, hsh.2.1]
-  have hΓ0_03 : christoffel4 G_aff z 0 0 3 = -(1 / 2 : ℝ) * h_φ (z 2) := by
-    rw [hΓ_0 z hz 0 3, hsh.2.2.1]
-  have hΓ0_30 : christoffel4 G_aff z 0 3 0 = -(1 / 2 : ℝ) * h_φ (z 2) := by
-    rw [hΓ_0 z hz 3 0, hsh.2.2.2]
-  have hΓ1_10 : christoffel4 G_aff z 1 1 0 = 0 ∧ christoffel4 G_aff z 1 0 1 = 0 := by
-    have h1 : christoffel4 G_aff z 1 1 0 = 0 := by
-      rw [(hΓ_1ν z hz 1 0).1]
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1, hh.2.1]
-    exact ⟨h1, by rw [(hΓ_1ν z hz 1 0).2, ← (hΓ_1ν z hz 1 0).1, h1]⟩
-  have hΓ1_20 : christoffel4 G_aff z 1 2 0 = 0 ∧ christoffel4 G_aff z 1 0 2 = 0 := by
-    have hp0_20 : pderiv4 0 (fun u => G_aff u 2 0) z = 0 :=
-      (hbase0 2 0).2.1.2 [] (Nat.zero_le 0) z hz hz1
-    have hp0_02 : pderiv4 0 (fun u => G_aff u 0 2) z = 0 :=
-      (hbase0 0 2).2.1.2 [] (Nat.zero_le 0) z hz hz1
-    refine ⟨?_, ?_⟩
-    · unfold christoffel4
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1,
-        hp_G00.2.1, hp0_20]
-    · unfold christoffel4
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1,
-        hp_G00.2.1, hp0_02, hp0_20]
-  have hΓ1_30 : christoffel4 G_aff z 1 3 0 = 0 ∧ christoffel4 G_aff z 1 0 3 = 0 := by
-    have hp0_30 : pderiv4 0 (fun u => G_aff u 3 0) z = 0 :=
-      (hbase0 3 0).2.1.2 [] (Nat.zero_le 0) z hz hz1
-    have hp0_03 : pderiv4 0 (fun u => G_aff u 0 3) z = 0 :=
-      (hbase0 0 3).2.1.2 [] (Nat.zero_le 0) z hz hz1
-    refine ⟨?_, ?_⟩
-    · unfold christoffel4
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1,
-        hp_G00.2.2, hp0_30]
-    · unfold christoffel4
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1,
-        hp_G00.2.2, hp0_03, hp0_30]
-  have hΓ1_12 : christoffel4 G_aff z 1 1 2 = (1 / 2 : ℝ) * h_y (z 2) ∧
-      christoffel4 G_aff z 1 2 1 = (1 / 2 : ℝ) * h_y (z 2) := by
-    have h1 : christoffel4 G_aff z 1 1 2 = (1 / 2 : ℝ) * h_y (z 2) := by
-      rw [(hΓ_1ν z hz 1 2).1]
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1, hsh.2.1]
-    exact ⟨h1, by rw [(hΓ_1ν z hz 1 2).2, ← (hΓ_1ν z hz 1 2).1, h1]⟩
-  have hΓ1_13 : christoffel4 G_aff z 1 1 3 = (1 / 2 : ℝ) * h_φ (z 2) ∧
-      christoffel4 G_aff z 1 3 1 = (1 / 2 : ℝ) * h_φ (z 2) := by
-    have h1 : christoffel4 G_aff z 1 1 3 = (1 / 2 : ℝ) * h_φ (z 2) := by
-      rw [(hΓ_1ν z hz 1 3).1]
-      simp [Fin.sum_univ_four, hg_inv_z.1, hg_inv_z.2.1, hg_inv_z.2.2.1, hg_inv_z.2.2.2.2.1, hsh.2.2.2]
-    exact ⟨h1, by rw [(hΓ_1ν z hz 1 3).2, ← (hΓ_1ν z hz 1 3).1, h1]⟩
-  have hΓ2_10 : christoffel4 G_aff z 2 1 0 = (1 / 2 : ℝ) * (P (z 2) / R_0_sq) * h_y (z 2) := by
-    rw [(hΓ_1ν z hz 2 0).1]
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.1, hg_inv_z.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.1, hsh.1]
+  -- The radial row of the inverse picks out exactly the stationary column.
+  obtain ⟨g10, g11, g12, g21, g13, g31, g20, g30, g22, g23, g32, g33⟩ := hg_inv_z
+  have radial (i : Fin 4) :
+      christoffel4 G_aff z 1 1 i = (1 / 2 : ℝ) * pderiv4 1 (fun u => G_aff u i 0) z ∧
+      christoffel4 G_aff z 1 i 1 = (1 / 2 : ℝ) * pderiv4 1 (fun u => G_aff u i 0) z := by
+    simpa [Fin.sum_univ_four, g10, g11, g12, g13] using hΓ_1ν z hz 1 i
+  have stationary (i j : Fin 4) : pderiv4 0 (fun u => G_aff u i j) z = 0 :=
+    (hbase0 i j).2.1.2 [] (Nat.zero_le 0) z hz hz1
+  have mixed (i : Fin 4) (hi : pderiv4 i (fun u => G_aff u 0 0) z = 0) :
+      christoffel4 G_aff z 1 i 0 = 0 ∧ christoffel4 G_aff z 1 0 i = 0 := by
+    simp [christoffel4, Coordinate.christoffel, Fin.sum_univ_four,
+      g10, g11, g12, g13, hi, stationary]
+  have m2 := mixed 2 hp_G00.2.1
+  have m3 := mixed 3 hp_G00.2.2
+  refine ⟨hp1_inv12, hp1_inv21, hp1_inv13, hp1_inv31,
+    ?_, ?_, ?_, ?_, ?_, ?_, m2.1, m2.2, m3.1, m3.2, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hΓ_0 z hz, hsh.1]
+  · rw [hΓ_0 z hz, hsh.2.1]
+  · rw [hΓ_0 z hz, hsh.2.2.1]
+  · rw [hΓ_0 z hz, hsh.2.2.2]
+  · rw [(radial 0).1, hh.2.1, mul_zero]
+  · rw [(radial 0).2, hh.2.1, mul_zero]
+  · rw [(radial 2).1, hsh.2.1]
+  · rw [(radial 2).2, hsh.2.1]
+  · rw [(radial 3).1, hsh.2.2.2]
+  · rw [(radial 3).2, hsh.2.2.2]
+  · rw [(hΓ_1ν z hz 2 0).1]
+    simp only [Fin.sum_univ_four, g20, g21, g22, g23, hsh.1]
     ring
-  have hΓ3_10 : christoffel4 G_aff z 3 1 0 = (1 / 2 : ℝ) * (1 / (R_0_sq * P (z 2))) * h_φ (z 2) := by
-    rw [(hΓ_1ν z hz 3 0).1]
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.2.2, hsh.2.2.1]
+  · rw [(hΓ_1ν z hz 3 0).1]
+    simp only [Fin.sum_univ_four, g30, g31, g32, g33, hsh.2.2.1]
     ring
-  -- 2D cross-section Christoffel symbols Γ^C_{D E} (C, D, E ∈ {2, 3})
-  have hΓ2_22 : christoffel4 G_aff z 2 2 2 = - deriv P (z 2) / (2 * P (z 2)) := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.1, hg_inv_z.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.1, hp_G22.2.1]
-    field_simp [hR0_ne, hPy_ne]; ring
-  have hΓ2_23 : christoffel4 G_aff z 2 2 3 = 0 := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.1, hg_inv_z.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.1, hp_G32.2.1, hp_G22.2.2, hp_G23.2.1]
-    ring
-  have hΓ2_32 : christoffel4 G_aff z 2 3 2 = 0 := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.1, hg_inv_z.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.1, hp_G32.2.1, hp_G22.2.2]
-    ring
-  have hΓ2_33 : christoffel4 G_aff z 2 3 3 = - P (z 2) * deriv P (z 2) / 2 := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.1, hg_inv_z.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.1, hp_G32.2.2, hp_G33.2.1]
-    field_simp [hR0_ne]; ring
-  have hΓ3_22 : christoffel4 G_aff z 3 2 2 = 0 := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.2.2, hp_G23.2.1, hp_G22.2.2]
-    ring
-  have hΓ3_23 : christoffel4 G_aff z 3 2 3 = deriv P (z 2) / (2 * P (z 2)) := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.2.2, hp_G33.2.1, hp_G23.2.2]
-    field_simp [hR0_ne, hPy_ne]; ring
-  have hΓ3_32 : christoffel4 G_aff z 3 3 2 = deriv P (z 2) / (2 * P (z 2)) := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.2.2,
-      hp_G23.2.2, hp_G33.2.1, hp_G32.2.2]
-    field_simp [hR0_ne, hPy_ne]; ring
-  have hΓ3_33 : christoffel4 G_aff z 3 3 3 = 0 := by
-    unfold christoffel4
-    simp only [Fin.sum_univ_four, hg_inv_z.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.1,
-      hg_inv_z.2.2.2.2.2.2.2.2.2.2.1, hg_inv_z.2.2.2.2.2.2.2.2.2.2.2, hp_G33.2.2]
-    ring
-  exact ⟨hp1_inv12, hp1_inv21, hp1_inv13, hp1_inv31,
-    hΓ0_02, hΓ0_20, hΓ0_03, hΓ0_30,
-    hΓ1_10.1, hΓ1_10.2, hΓ1_20.1, hΓ1_20.2, hΓ1_30.1, hΓ1_30.2,
-    hΓ1_12.1, hΓ1_12.2, hΓ1_13.1, hΓ1_13.2,
-    hΓ2_10, hΓ3_10,
-    hΓ2_22, hΓ2_23, hΓ2_32, hΓ2_33, hΓ3_22, hΓ3_23, hΓ3_32, hΓ3_33⟩
+  -- The eight angular coefficients use the same diagonal metric and tangential jets.
+  all_goals
+    simp only [christoffel4, Coordinate.christoffel, Fin.sum_univ_four,
+      g20, g21, g22, g23, g30, g31, g32, g33, zero_mul, zero_add, add_zero,
+      hp_G22.2.1, hp_G22.2.2, hp_G23.2.1, hp_G23.2.2,
+      hp_G32.2.1, hp_G32.2.2, hp_G33.2.1, hp_G33.2.2]
+    first | ring1 | (field_simp [hR0_ne, hPy_ne]; ring)
+
+private lemma smoothAffineConnection {U : Set Vec4} {g : Sym2Field4} (ho : IsOpen U)
+    (hg : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z i j) U)
+    (hi : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => (g z)⁻¹ i j) U)
+    (a i j : Fin 4) : ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z a i j) U := by
+  unfold christoffel4 Coordinate.christoffel
+  exact contDiffOn_const.mul (ContDiffOn.sum fun k _ => (hi a k).mul
+    (((contDiffOn_pderiv4_of_isOpen ho (hg j k) i).add
+      (contDiffOn_pderiv4_of_isOpen ho (hg i k) j)).sub
+      (contDiffOn_pderiv4_of_isOpen ho (hg i j) k)))
 
 /-- Evaluation of the angular pure-vacuum Ricci equations `Ric_{23} = Ric_{22} = Ric_{33} = 0`
 at `{z ∈ V_reg | z 1 = 0}`, upgrading `IsAxialFlatUpTo V_reg 1 (fun w => G_aff w α β)` for **all**
@@ -6533,13 +6474,8 @@ private lemma affineGnc_angular_ricci_and_base1
   have hG_symm_entry : ∀ α β : Fin 4, EqOn (fun w => G_aff w α β) (fun w => G_aff w β α) V_reg :=
     fun α β w hw => by
       simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hG_symm w hw.1) β) α
-  have hΓ_sm : ∀ σ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => christoffel4 G_aff w σ μ ν) V_reg := by
-    intro σ μ ν; unfold christoffel4
-    exact contDiffOn_const.mul (ContDiffOn.sum fun ρ _ =>
-      (hinv_0 σ ρ).1.mul
-        (((contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm ν ρ).mono hV_sub) μ).add
-          (contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm μ ρ).mono hV_sub) ν)).sub
-          (contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm μ ν).mono hV_sub) ρ)))
+  have hΓ_sm := smoothAffineConnection (g := G_aff) hOpen_reg (fun i j => (hG_sm i j).mono hV_sub)
+    (fun i j => (hinv_0 i j).1)
   -- General expansion of ∂_0 Γ^0_{B A}(z) + ∂_1 Γ^1_{B A}(z) at z ∈ V_reg, z 1 = 0, A, B ∈ {2, 3}
   have hp01_ΓBA : ∀ (A B : Fin 4), (A = 2 ∨ A = 3) → (B = 2 ∨ B = 3) →
       ∀ z ∈ V_reg, z 1 = 0 →
@@ -6599,7 +6535,7 @@ private lemma affineGnc_angular_ricci_and_base1
         fun w => (1 / 2 : ℝ) * ((((S0 - S1) + S2) + S3) w) := by
       filter_upwards [hOpen_reg.mem_nhds hz] with w hw
       change christoffel4 G_aff w 1 B A = (1 / 2 : ℝ) * (((S0 w - S1 w) + S2 w) + S3 w)
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hg10 : (G_aff w)⁻¹ 1 0 = 1 := by rw [hinv_eq w hw]; simp [boostedGncInvMat4]
       have hp_A1 : pderiv4 B (fun u => G_aff u A 1) w = 0 := by
         have hev : (fun u => G_aff u A 1) =ᶠ[𝓝 w] fun _ => (0 : ℝ) := by
@@ -6827,7 +6763,7 @@ private lemma affineGnc_angular_ricci_and_base1
             christoffel4 G_aff z σ σ lam * christoffel4 G_aff z lam B A) -
           (∑ σ : Fin 4, ∑ lam : Fin 4,
             christoffel4 G_aff z σ B lam * christoffel4 G_aff z lam σ A) := by
-      intro A B; unfold ricci4 riemann4
+      intro A B; unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann
       simp only [Fin.sum_univ_four]; ring
     refine ⟨?_, ?_, ?_⟩
     · -- (A, B) = (2, 3)
@@ -7086,13 +7022,8 @@ private lemma affineGnc_ricci01_and_nhek_calibration
   rcases affineGnc_inv_and_christoffel_horizon hOpen_reg hinv_eq hΓ_0 hΓ_1ν hG_sm
       hG_gauge hG_hor with ⟨hhor_inv_Γ, hinv_flat_of⟩
   have hinv_0 := hinv_flat_of 0 hbase0
-  have hΓ_sm : ∀ σ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => christoffel4 G_aff w σ μ ν) V_reg := by
-    intro σ μ ν; unfold christoffel4
-    exact contDiffOn_const.mul (ContDiffOn.sum fun ρ _ =>
-      (hinv_0 σ ρ).1.mul
-        (((contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm ν ρ).mono hV_sub) μ).add
-          (contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm μ ρ).mono hV_sub) ν)).sub
-          (contDiffOn_pderiv4_of_isOpen hOpen_reg ((hG_sm μ ν).mono hV_sub) ρ)))
+  have hΓ_sm := smoothAffineConnection (g := G_aff) hOpen_reg (fun i j => (hG_sm i j).mono hV_sub)
+    (fun i j => (hinv_0 i j).1)
   intro z hz_box hz1
   dsimp only
   have hz : z ∈ V_reg := hhor_mem z hz_box hz1
@@ -7127,7 +7058,7 @@ private lemma affineGnc_ricci01_and_nhek_calibration
   have hR0 : riemann4 G_aff z 0 0 0 1 =
       (1 / 2 : ℝ) * pderiv4 1 (pderiv4 1 (fun u => G_aff u 0 0)) z -
       (1 / 4 : ℝ) * ((P (z 2) / R_0_sq) * (h_y (z 2)) ^ 2 + (1 / (R_0_sq * P (z 2))) * (h_φ (z 2)) ^ 2) := by
-    unfold riemann4
+    unfold riemann4 Coordinate.riemann
     rw [hp0_Γ010, hp1_Γ000]
     simp only [Fin.sum_univ_four,
       (hhi.2.2.2.2.2.2.1 0).1,
@@ -7138,7 +7069,7 @@ private lemma affineGnc_ricci01_and_nhek_calibration
       hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
     ring
   have hR1 : riemann4 G_aff z 1 0 1 1 = 0 := by
-    unfold riemann4; simp
+    unfold riemann4 Coordinate.riemann; simp
   -- Evaluate ∂_2 Γ^2_{1 0}(z) and ∂_3 Γ^3_{1 0}(z)
   have hd_Γ210_prof : HasDerivAt (fun τ => (1 / 2 : ℝ) * (P τ / R_0_sq) * h_y τ)
       (-(1 - 6 * (z 2) ^ 2 + (z 2) ^ 4) / (a₀ ^ 2 * (1 + (z 2) ^ 2) ^ 3)) (z 2) := by
@@ -7219,7 +7150,7 @@ private lemma affineGnc_ricci01_and_nhek_calibration
         fun w => (1 / 2 : ℝ) * (((- A1 + A2) + A3) w) := by
       filter_upwards [hOpen_reg.mem_nhds hz] with w hw
       change christoffel4 G_aff w C C 0 = (1 / 2 : ℝ) * ((- A1 w + A2 w) + A3 w)
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       have hgC0 : (G_aff w)⁻¹ C 0 = 0 := by
         rw [hinv_eq w hw]; rcases hC with rfl | rfl <;> simp [boostedGncInvMat4]
       have hp_01 : pderiv4 C (fun u => G_aff u 0 1) w = 0 := by
@@ -7345,7 +7276,7 @@ private lemma affineGnc_ricci01_and_nhek_calibration
       -(1 - 6 * (z 2) ^ 2 + (z 2) ^ 4) / (a₀ ^ 2 * (1 + (z 2) ^ 2) ^ 3) -
       (1 / 4 : ℝ) * ((P (z 2) / R_0_sq) * (h_y (z 2)) ^ 2 +
         (1 / (R_0_sq * P (z 2))) * (h_φ (z 2)) ^ 2) := by
-    unfold riemann4
+    unfold riemann4 Coordinate.riemann
     rw [hp2_Γ210, hp3_Γ310, hp1_Γ220, hp1_Γ330]
     simp only [Fin.sum_univ_four,
       (hhi.2.2.2.2.2.2.1 2).1, (hhi.2.2.2.2.2.2.1 3).1,
@@ -7364,7 +7295,7 @@ private lemma affineGnc_ricci01_and_nhek_calibration
     ring
   -- Assemble ricci4 G_aff z 0 1 = 0 and invoke near_horizon_extremal_kerr_radial_calibration
   have hr01 : ricci4 G_aff z 0 1 = 0 := hric_zero z hz 0 1
-  unfold ricci4 at hr01
+  unfold ricci4 Coordinate.ricci at hr01
   simp only [Fin.sum_univ_four] at hr01
   rw [hR0, hR1] at hr01
   have hF_eq : (1 / 2 : ℝ) * pderiv4 1 (pderiv4 1 (fun w => G_aff w 0 0)) z =

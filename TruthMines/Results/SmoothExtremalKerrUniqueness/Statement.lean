@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Topology.Connected.Basic
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvature
 
 /-!
 # Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT` and a Two-Sided Smooth Killing Collar
@@ -116,6 +117,8 @@ noncomputable section
 open Finset Matrix Set
 open scoped ContDiff
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.SmoothExtremalKerrUniqueness
 
 /-! ### 1. Ambient 4D Spacetime and 3D Stationary Quotient Coordinates -/
@@ -216,22 +219,15 @@ structure IsSmoothLorentzianMetric4 (g : Sym2Field4) (Ω : Set Vec4) : Prop wher
 /-- Levi-Civita Christoffel symbols `Γ^σ_{μν}(x)` of a 4D metric `g`:
 `½ ∑_ρ (g(x)⁻¹)_{σρ} (∂_μ g_{νρ} + ∂_ν g_{μρ} - ∂_ρ g_{μν})`. -/
 def christoffel4 (g : Sym2Field4) (x : Vec4) (σ μ ν : Fin 4) : ℝ :=
-  (1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
-    (pderiv4 μ (fun y => g y ν ρ) x +
-     pderiv4 ν (fun y => g y μ ρ) x -
-     pderiv4 ρ (fun y => g y μ ν) x)
+  Coordinate.christoffel pderiv4 g x σ μ ν
 
 /-- Riemann curvature tensor `R^σ_{ρμν}(x)` of `g`. -/
 def riemann4 (g : Sym2Field4) (x : Vec4) (σ ρ μ ν : Fin 4) : ℝ :=
-  pderiv4 μ (fun y => christoffel4 g y σ ν ρ) x -
-  pderiv4 ν (fun y => christoffel4 g y σ μ ρ) x +
-  ∑ τ : Fin 4,
-    (christoffel4 g x σ μ τ * christoffel4 g x τ ν ρ -
-     christoffel4 g x σ ν τ * christoffel4 g x τ μ ρ)
+  Coordinate.riemann pderiv4 (christoffel4 g) x σ ρ μ ν
 
 /-- Ricci curvature tensor `Ric_{μν}(x) = ∑_σ R^σ_{μσν}(x)` of `g`. -/
 def ricci4 (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) : ℝ :=
-  ∑ σ : Fin 4, riemann4 g x σ μ σ ν
+  Coordinate.ricci (riemann4 g) x μ ν
 
 /-- Four-dimensional Einstein pure-vacuum field equations (`Ric(g) = 0`, `Λ = 0`) on `Ω ⊆ ℝ⁴`. -/
 structure SatisfiesEinsteinVacuum4 (g : Sym2Field4) (Ω : Set Vec4) : Prop
