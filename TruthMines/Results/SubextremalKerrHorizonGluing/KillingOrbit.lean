@@ -24,21 +24,24 @@ set_option backward.isDefEq.respectTransparency false
 
 structure Center (o : Vec4) : Prop where
   face : o 0 = 0
-  time : o 1 = 1
+  time : o 1 ∈ Ioo (3/4) (5/4)
   inside : o 2 ^ 2 + o 3 ^ 2 < 4
   away : 0 < o 2 ^ 2 + o 3 ^ 2
 
 variable {o z : Vec4} {κ t : ℝ} {c : Bool}
 
 lemma Center.mem (h : Center o) : o ∈ cylH4 (1/2) (3/2) :=
-  ⟨by rw [h.time]; norm_num,h.inside⟩
+  ⟨⟨lt_trans (by norm_num) h.time.1,lt_trans h.time.2 (by norm_num)⟩,h.inside⟩
 
 lemma Center.near (h : Center o) :
     ∀ᶠ z in 𝓝 o, z ∈ cylH4 (3/4) (5/4) ∧ 0 < z 2 ^ 2 + z 3 ^ 2 := by
   have hc : Continuous (fun z : Vec4 => z 2 ^ 2 + z 3 ^ 2) :=
     ((coordCLM4 2).continuous.pow 2).add ((coordCLM4 3).continuous.pow 2)
   exact ((isOpen_cylH4 _ _).inter (isOpen_lt continuous_const hc)).mem_nhds
-    ⟨⟨by rw [h.time]; norm_num,h.inside⟩,h.away⟩
+    ⟨⟨h.time,h.inside⟩,h.away⟩
+
+lemma Center.near_face (h : Center o) : ∀ᶠ z in 𝓝 o, z 0 = 0 → Center z :=
+  h.near.mono fun _ hz h₀ => ⟨h₀,hz.1.1,hz.1.2,hz.2⟩
 
 lemma spanT_bounds {t : ℝ} (ht : t ∈ spanT) : -(1/4) ≤ t ∧ t ≤ 1/4 := by
   simpa only [spanT,uIcc_of_le (by norm_num : -(1/4:ℝ) ≤ 1/4),mem_Icc] using ht
