@@ -851,3 +851,37 @@ equation (11) ([arXiv:math/0406560](https://arxiv.org/abs/math/0406560)).
   Lebesgue measure. `jacobiEigenvalueLaw_gap` gives the finite Gram
   determinant for avoidance of any Borel set. These are finite-rank
   identities, not asymptotic universality claims.
+
+### The Hermitian Cauchy ensemble under the Haar-unitary Cayley transform
+
+[HermitianCayleyCauchy.lean](HermitianCayleyCauchy.lean) proves the complex
+matrix Cauchy case of Forrester, *Log-Gases and Random Matrices* (2010),
+§2.5, equations (2.50)–(2.55), for every positive finite rank. In particular,
+`matrixCayleyLaw_lebesgue` proves the actual normalized Haar pushforward
+by the genuine matrix map $U\mapsto i(1-U)(1+U)^{-1}$, with
+`unHaar_ae_cayley_noPole` establishing that its singular denominator
+occurs only on a Haar-null set.
+
+In the native Hermitian Lebesgue coordinates (one real diagonal entry,
+two real components for each off-diagonal pair), set $m=N(N-1)/2$.
+The density is
+$$
+  \frac{4^m\prod_{j=0}^{N-1}j!}{\pi^{N+m}}
+  \det(1+H^2)^{-N}.
+$$
+The unordered eigenvalue Lebesgue density is
+$$
+  \frac{4^m}{N!\pi^N}\Delta(x)^2\prod_{j=1}^N (1+x_j^2)^{-N}.
+$$
+The Lean declarations `cauchyMatrixDensity_constant`,
+`cauchyMatrixLaw_probability`, `cauchyMatrixLaw_spectral_law`, and
+`cauchyMatrixLaw_ae_hermitian` record the exact constant, probability,
+genuine spectral transport and Hermitian support. No rank limit,
+generalized nonzero Hua–Pickrell parameter, or physical result is claimed.
+
+The proof transports Mathlib's actual Cauchy probability by twice arctangent
+to uniform angle and then the genuine rank-one Haar group
+(`scalarCayleyChart_measurePreserving`), uses the full orbital lift
+[`unHaar_eq_cue_orbital`](../../MeasureTheory/GaugeTheory/CircularUnitaryEnsemble/OrbitalLaw.lean),
+and reuses the existing complex CUE/Vandermonde and Hermitian Weyl integration
+theorems. No matrix probability, spectral model or Haar measure is replaced.
