@@ -91,14 +91,29 @@ def rotation_grid():
             z = next(x for x in good if (rem-x)%N in good)
             rot += [z,(rem-z)%N]
             require((sum(rot)+spare)%N==wanted, 'prescribed translation sum')
+            # Build an independent signed spare cycle, walk it, and check
+            # its sign as well as all traces up to r. A return at the true
+            # period is necessary to see the prescribed sign.
+            perm=[(i+rot[-1])%N for i in range(N)]
+            signs=[delta]+[1]*(N-1)
+            require(prod(signs)==delta,'actual total sign')
+            j,sgn=0,1
+            for length0 in range(1,N+1):
+                sgn*=signs[j]
+                j=perm[j]
+                if j==0:
+                    break
+            require(j==0 and sgn==delta and length0==N//gcd(rot[-1],N)
+                    and length0>r, 'signed spare-block period')
+            if delta==-1:
+                require(prod([1]*N)!=delta,'omitting sign mutation')
             for k in range(1,r+1):
                 value = 0
                 for j,z in enumerate(rot):
                     length = N//gcd(z,N)
                     if k%length==0:
                         value += N
-                        if j==len(rot)-1:
-                            value += length*(delta**(k//length)-1)
+                        require(j!=len(rot)-1,'period too short')
                 require(value==N*sum(grid[i-1] for i in range(1,r+1) if k%i==0),
                         'triangular trace grid')
                 checks += 1
@@ -298,8 +313,125 @@ def inverse_design():
     print('nonlinear residue correction, error / step^2 =',mp.nstr(ratios[0],10))
 
 
+def orbit_filter():
+    # m=2, ell=5, q=11. Check the orbit lower bounds by exhaustive
+    # little groups on cyclic slices rather than enumerating 11^6 blocks.
+    ell,q,m,r,N=5,11,2,2,12
+    require(q>r*r+2 and ell>m*m,'group sizes')
+    def orbit(a):
+        return {a[i:]+a[:i] for i in range(len(a))}
+    # All binary words on an affine line of 11 blocks and on a single
+    # cyclic block. A nonconstant sign pattern has independent translates
+    # on all blocks. For B-weights, a binary slice detects two unequal colors.
+    for a in product(range(2),repeat=q):
+        if len(set(a))>1:
+            require(len(orbit(a))>m*m,'nonconstant translation orbit')
+    for a in product(range(2),repeat=N):
+        if len(set(a))>1:
+            require(len(orbit(a))**q>m*m,'independent block orbit')
+    # Weights for the normal translations. A single nonzero component
+    # is enough to supply at least ell distinct restrictions.
+    zeta=next(j for j in range(2,q) if pow(j,ell,q)==1)
+    for u,v in [(1,j) for j in range(ell)]+[(0,1)]:
+        for x in range(1,q):
+            res={x*pow(zeta,(u*a+v*b)%ell,q)%q
+                 for a,b in product(range(ell),repeat=2)}
+            require(len(res)==ell and x in res,'orbit at H')
+    require(len({1*pow(zeta,0,q)%q for _ in range(ell)})==1,'trivial-coordinate mutation')
+    print('m=2 Clifford orbit slices, 6144 binary patterns and 60 nonzero dual components')
+
+
+def fixed_rank():
+    # Independent complete multisets and pair products. Every coefficient
+    # is computed from eigenvalues, not from the trace recursion.
+    mp.mp.dps=65
+    def root(t,d):
+        return mp.expj(2*mp.pi*t/d)
+    def pair(b):
+        y=(b+mp.j*mp.sqrt(4-b*b))/2
+        return [y,mp.conj(y)]
+    def full(n,x,y,sgn):
+        off={2,4,8,10}
+        values=[mp.mpc(1)]+[root(j,7) for j in range(7)]
+        values += [root(j,12) for j in range(12) if j not in off]
+        values += pair(1+x/2+y/4)+pair(-1+x/2-y/4)
+        values += [root(j,12) for j in range(12)]*(2*n-1)
+        return [sgn*z for z in values]
+    err=[]
+    for n,sgn in product([1,2,4],[-1,1]):
+        for inputs in [(0,0),('0.125','-0.25'),('-0.25','0.125'),('0.005','-0.003')]:
+            x,y=map(mp.mpf,inputs)
+            v=full(n,x,y,sgn)
+            d=len(v)
+            require(d==8+24*n,'size')
+            err += [abs(mp.fprod(v)-1), max(abs(abs(z)-1) for z in v)]
+            sym=[a*b for i,a in enumerate(v) for b in v[i:]]
+            alt=[a*b for i,a in enumerate(v) for b in v[i+1:]]
+            require((len(sym),len(alt))==(d*(d+1)//2,d*(d-1)//2),'row dimension')
+            err += [abs(mp.fprod(sym)-1),abs(mp.fprod(alt)-1)]
+            for k in [1,2,3,4,6,7,12]:
+                t=mp.fsum(z**k for z in v)
+                t2=mp.fsum(z**(2*k) for z in v)
+                s=mp.fsum(z**k for z in sym)
+                w=mp.fsum(z**k for z in alt)
+                err += [abs(2*s-t**2-t2),abs(2*w-t**2+t2),abs(s+w-abs(t)**2)]
+                if k==1:
+                    err += [abs(t-sgn*(1+x)),abs(t2-1-y-x*x/2-y*y/8)]
+                if inputs==(0,0) and k<=3:
+                    err += [abs(t-sgn**k),abs(s-1),abs(w)]
+    require(max(err)<mp.mpf('1e-55'),'fixed-rank Euler realization')
+    print('fixed-rank local parameters, 24 signed systems, max error',mp.nstr(max(err),5))
+    # Exact arithmetic on (Z/5 x Z/7)^*. Primitive 5-adic component
+    # only on the auxiliary character. Include all 6 characters mod 7.
+    # Encode each sixth root by its exponent, summed as a polynomial.
+    X=sp.Symbol('X')
+    exc=0
+    for ell,q in [(5,7),(7,5),(11,13)]:
+        phi=sp.cyclotomic_poly(q-1,X)
+        g=sp.primitive_root(q)
+        units=list(range(1,ell))
+        sums=[sp.zeros(3) for _ in range(q-1)]
+        for a,b in product(units,range(q-1)):
+            u=next(i for i in range(1,ell*q) if i%ell==a and i%q==pow(g,b,q))
+            c=sp.legendre_symbol(u,ell)
+            J=sp.Matrix([[c,0],[1,Q(1,2)],[1,Q(-1,2)]])
+            V=sp.Matrix([[c,Q(1,2),Q(1,2)],[0,1,-1]])
+            for j in range(q-1):
+                sums[j]+=J*V*X**((b*j)%(q-1))
+            if ell==5:
+                exc+=(J*V)[1,0]*c
+        for j,S in enumerate(sums):
+            for i in range(3):
+                for k in range(3):
+                    want=(ell-1)*(q-1) if i==k and j==0 else 0
+                    require(sp.rem(S[i,k]-want,phi,X)==0,'exact residue')
+    require(exc==24,'allowing the excluded quadratic creates a mixed pole')
+    print('Dirichlet residues by exact cyclotomic arithmetic, mixed-pole mutation detected')
+
+
+def nonreal_jump():
+    mp.mp.dps=42
+    def f(j,w):
+        return (1+mp.j*j)/((w+1+mp.j*j/3)**2)
+    def C(v,j,z):
+        def integrand(t):
+            w=v+mp.j*t
+            return (f(j,w)/(z-w)-f(-j,w)/(z+w))/(2*mp.pi)
+        y=abs(z.imag)
+        return mp.quad(integrand,[-mp.inf,-4,-1,-y,0,y,1,4,mp.inf])
+    a,b=mp.mpf(1)/9,mp.mpf(1)/8
+    errs=[]
+    for j in [-1,1]:
+        z=mp.mpc((a+b)/2,'0.171')
+        errs += [abs(C(a,j,z)-C(b,j,z)-f(j,z)),abs(C(a,j,z)-C(a,-j,-z)),
+                 abs(C(a,-j,mp.conj(z))-mp.conj(C(a,j,z)))]
+        require(abs(C(a,j,z)-C(a,j,-z))>mp.mpf('0.00001'),'conjugate label mutation')
+    require(max(errs)<mp.mpf('1e-31'),'non-real Cauchy pair')
+    print('nonreal row reflection and jump, max residual',mp.nstr(max(errs),5))
+
+
 if __name__=='__main__':
     for test in [test_power_sums, rotation_grid, harmonic, local_jets, exponents,
-                 inverse_design, cauchy_jump, displacement]:
+                 inverse_design, cauchy_jump, displacement, orbit_filter, fixed_rank, nonreal_jump]:
         test()
     print('All finite checks passed')

@@ -5,7 +5,7 @@
 \definecolor{pine}{HTML}{104F5C}
 \definecolor{blue}{HTML}{176A89}
 \definecolor{gray}{HTML}{536370}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Off-line zeros with Rankin--Selberg positivity and all finite-order twists in bounded degree}}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={A real zero pair with the Rankin--Selberg pole, both squares and character twists}}
 \newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
 \setlength{\parskip}{2pt}
 \setlength{\parindent}{0pt}
@@ -33,9 +33,9 @@
 \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt}
 \setlength{\belowdisplayshortskip}{5pt}
-{\color{pine}\LARGE\bfseries Off-line zeros with Rankin--Selberg positivity and all finite-order twists in bounded degree\par}
+{\color{pine}\LARGE\bfseries A real zero pair with the Rankin--Selberg pole, both squares and character twists\par}
 \vspace{5pt}
-\textbf{Abstract.} We test a possible route to the generalized Riemann hypothesis for standard automorphic \(L\)-functions. Fix a bound on the tensor degree and a bound on the degrees of the base fields. We construct self-dual, everywhere tempered admissible representations of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\), spherical at every place, which pass the functional equation, continuation and growth tests for all these operations and for every finite-order Hecke twist over all the indicated fields. The self Rankin--Selberg product has its simple pole, nonnegative logarithmic coefficients and only critical-line zeros. The symmetric and exterior squares have only critical-line zeros. Every nontrivial finite-order twist of the standard function over each field has only critical-line zeros. The untwisted standard completion has exactly two zeros off the line, simple and real, at \(2/5\) and \(3/5\). There is no cuspidal representation agreeing at almost all primes. The construction gives an obstruction to proving GRH from these analytic and positivity inputs alone.
+\textbf{Abstract.} We test a possible route to the generalized Riemann hypothesis for standard automorphic \(L\)-functions. Fix a bound on the tensor degree and a bound on the degrees of the base fields. We construct self-dual, everywhere tempered admissible representations of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\), spherical at every place, which pass the functional equation, continuation and growth tests for all these operations and for every finite-order Hecke twist over all the indicated fields. The self Rankin--Selberg product has its simple pole, nonnegative logarithmic coefficients and only critical-line zeros. The symmetric and exterior squares have only critical-line zeros. Every nontrivial finite-order twist of the standard function over each field has only critical-line zeros. The untwisted standard completion has exactly two zeros off the line, simple and real, at \(2/5\) and \(3/5\). There is no cuspidal representation agreeing at almost all primes. A second construction fixes the rank before specifying a range of twist conductors and uses only Dirichlet characters. The construction gives an obstruction to proving GRH from these analytic and positivity inputs alone.
 
 \section{1. Result and scope}\label{result-and-scope}
 
@@ -63,7 +63,7 @@ Let \(R\) be any complex representation obtained as a subrepresentation of a fin
    [R:\mathrm{Std}]\,1_{\eta=1}.
   \] Here a multiplicity of zero means absence. There are no further zeros or poles of the completion outside the critical line, apart from the specified poles at \(0,1\).
 \item
-  For \(R=\mathrm{Std}\) and \(\wedge^2\) the functions are entire. For \(\operatorname{Sym}^2\) and \(\mathrm{Std}\otimes\mathrm{Std}^\vee\) the only poles are simple poles at \(0,1\) for the trivial twist. In particular the untwisted self Rankin--Selberg product has nonnegative logarithmic coefficients and satisfies the critical-line assertion, as do all its finite-order twists.
+  For \(R=\mathrm{Std}\) and \(\wedge^2\) the functions are entire. For \(\operatorname{Sym}^2\) and \(\mathrm{Std}\otimes\mathrm{Std}^\vee\) the only poles are simple poles at \(0,1\) for the trivial twist. In particular the untwisted self Rankin--Selberg product has nonnegative logarithmic coefficients. The product and all its finite-order twists satisfy the critical-line assertion. Nonnegativity is asserted for the untwisted self-product only.
 \item
   No cuspidal representation of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\) has these local parameters at almost all primes.
 \end{enumerate}
@@ -80,7 +80,13 @@ The theorem rules out deductions using just this package of local and analytic f
 
 \subsection{1.1. Comparison with existing constructions}\label{comparison-with-existing-constructions}
 
-Our starting point is the reflection construction of Gu and Iskander {[}GI, Proposition 10.1{]}. Their Theorem 1.4 and Corollary 13.2 give counterexamples to converse or orthogonality statements with full Dirichlet twisting. The functions in those all-twist theorems have all their zeros on the line. Corollary 13.2 chooses one of the symmetric and alternating powers in each degree, and its small standard prime coefficients give a bounded diagonal sum. Their examples violating RH for the Selberg class have different conclusions. The work directed by Rubinstein {[}Ru{]} constructs a degree-four example with zeros off the line. Andiles {[}An{]} proves simultaneous interpolation for coefficient powers and controls prime correlations. None of these results supplies the real pair together with the simple Rankin pole, both squares and the full set of bounded-degree field tests here. We make no claim of Selberg-class primitivity.
+\textbf{External problem.} We address the analytic approach to automorphic GRH from local Euler data and functional equations. Two published formulations delimit the question. Farmer, Pitale, Ryan and Schmidt {[}FPRS, §2.1, Axioms 1--5, Theorem 3.1{]} specify tempered balanced analytic \(L\)-functions including the conditions on bad factors, the central character and its parity. Piatetski-Shapiro's converse conjecture {[}GI, Conjecture 13.1, citing Cogdell--Piatetski-Shapiro, p.~166{]} asks for quasi-automorphy from niceness of every character twist. The latter conjecture has already been refuted in {[}GI, Corollary 13.2{]}. The Selberg-class critical-line assertion has also been refuted. What remains to be tested is whether the simultaneous evidence normally supplied by the self Rankin--Selberg product and the two squares, in addition to the entire twist package of the converse conjecture, is sufficient even just for \textbf{zero location}. Our examples show that it is insufficient, even after imposing the critical-line assertion on those auxiliary functions themselves.
+
+For clarity, the standard row over \(\mathbb Q\) in Theorem 1 satisfies all five {[}FPRS{]} axioms. Axiom 1 follows by absolute convergence of the Euler logarithm and its geometric factors, and by continuation. Axiom 2 follows with conductor one from assertion 2 and the gamma computation in §4. At every finite prime the reciprocal polynomial has constant term one, degree \(d\), unit roots and leading coefficient \((-1)^d\). The real shifts have real part zero and sum zero. This verifies Axioms 3--5. For a primitive Dirichlet twist of conductor \(q\), the conductor is \(q^d\), the polynomial becomes one at divisors of \(q\), and the central character on units is \(\eta^d\), of parity \((-1)^{de_\eta}\) with \(e_\eta\) the parity exponent. The archimedean translates acquire \(e_\eta\), as required. All character twists in {[}GI, Conjecture 13.1{]} are covered by adding complex translations of \(s\). The off-line zeros therefore occur within the axioms even with these extra tests. We do not assume or infer primitivity in the analytic class.
+
+The nonnegativity by itself is automatic for unitary parameters in the indicated self-products. The additional conditions are the \textbf{simple pole}, the two individual square functional equations, the shared local data, and the simultaneous zero assertions. Already for \(m=1\) the identity of residues for the three rows fails at a fixed point of linearization. Inverting the conditioned averages supplies that identity, while the extra logarithms in (14) are required to violate the critical line. Theorem 3 below keeps the rank fixed before choosing any range of twist conductors at the price of an explicit excluded prime. It gives a separate obstruction using only Dirichlet \(L\)-functions.
+
+Our starting point is the reflection construction of Gu and Iskander {[}GI, Proposition 10.1{]}. Their Theorem 1.4 and Corollary 13.2 give counterexamples to converse or orthogonality statements with full Dirichlet twisting. The functions in those all-twist theorems have all their zeros on the line. Corollary 13.2 chooses one of the symmetric and alternating powers in each degree, and its small standard prime coefficients give a bounded diagonal sum. Their examples violating RH for the Selberg class have different conclusions. The work directed by Henriksson {[}He, Main Theorem{]} obtains a degree-25 Selberg-class example with a nonreal pair in the right half of the strip and unit-circle Euler roots. Rubinstein {[}Ru{]} constructs a degree-four example with zeros off the line. Neither result gives the simultaneous twist and square equations here. Andiles {[}An{]} proves simultaneous interpolation for coefficient powers and controls prime correlations. None of these results supplies the real pair together with the simple Rankin pole, both squares and the full set of bounded-degree field tests here. We make no claim of Selberg-class primitivity.
 
 The difficulty with imposing both square equations can be seen at one prime. If the trace is \(x\) and the second power sum is \(y\), the three traces are \(x,(x^2+y)/2,(x^2-y)/2\). Their differential has rank at most two. Near \(x=0\) the sum of the last two rows vanishes to first order, and the summable diagonal cannot give the Rankin pole. We vary the point of linearization with Frobenius. We invert a matrix \textbf{after averaging}, separately on every coset visible to products of the testing representations. This creates independent residues for all the required Cauchy integrals. To displace the zeros we change just one boundary datum by the logarithm of a rational function. Its two poles are chosen using the unknown solution itself. Controlling this dependence and the unsuppressed boundary datum requires a separate estimate.
 
@@ -219,7 +225,7 @@ Consider the real Banach space of families \(F=(F_i)\) on \(|\Re z|\le\theta\), 
 \] From (11), integrating the real logarithmic derivative from \(-x\) to \(x\), \[
  |W_i(x+it)|\le e^{-2Dx l_i(t)}
  \qquad(0\le x\le\theta). \tag{12}
-\] The function \(B_i(z)+\omega_i B_{\bar i}(-z)\) thus has no zeros off the imaginary axis in the strip. On the axis its zeros are simple, as the derivative of the argument of \(B_i(it)\) is at least \(Dl_i(t)\). At \(*\) start this argument at zero, since \(B_*(0)>0\). Let \(b(F)\) be the ordinate where it first equals \(\pi/2\). The first pair is at \(\pm ib(F)\), and \[
+\] The function \(B_i(z)+\omega_i B_{\bar i}(-z)\) thus has no zeros off the imaginary axis in the strip. On the axis its zeros are simple. Indeed, at each zero its derivative is \(2 B_i(it)\Re(B_i'/B_i)(it)\) by conjugation, and the derivative of the argument of \(B_i(it)\) is at least \(Dl_i(t)\). This includes \(i\ne\bar i\). At \(*\) start this argument at zero, since \(B_*(0)>0\). Let \(b(F)\) be the ordinate where it first equals \(\pi/2\). The first pair is at \(\pm ib(F)\), and \[
  0<b(F)\le\frac{\pi}{2D\log L},\qquad
  |b(F)-b(\widetilde F)|\ll_D\frac{\|F-\widetilde F\|}{\log L}. \tag{13}
 \] For the second inequality the change of the argument at the first ordinate is bounded by \(b(F)l_*(b(F))\|F-\widetilde F\|\). Divide by the lower derivative bound. This uses that the change at zero is real.
@@ -331,7 +337,7 @@ There are \textbf{common} real choices \(|u_p|\ll(\log p)p^{\theta-1/2}\) such t
  G_i(1/2+z)\exp\left(E_i(z)+
  \sum_{p\in\mathcal P}\sum_{k\ge1}\frac{b_{i,p,k}(u_p)}{k p^{k(1/2+z)}}\right),
  \qquad \Re z>\theta ,
-\] continue to entire functions \(Y_i(z)=\omega_iY_{\bar i}(-z)\). All their zeros are simple and on the imaginary axis, with exactly two exceptions for \(Y_*\) at \(z=\pm a\). There are also common choices with no exceptions. Bounds on the continued functions are the ones from §6 in terms of \(G_i\). No requirement is made that the first partial derivatives at a single prime span the space of rows.
+\] continue to entire functions \(Y_i(z)=\omega_iY_{\bar i}(-z)\). All their zeros are simple and on the imaginary axis, with exactly two exceptions for \(Y_*\) at \(z=\pm a\). There are also common choices with no exceptions. More precisely, for each \(i\) and sufficiently large \(|z|\), the modulus on \(\Re z\ge0\) is at most \((2+|z|)^{O_i(1)} |G_i(1/2+z)|\), and on the left use \(G_{\bar i}(1/2-z)\). This follows from (12), (22), (23) and the separated contours in §6. The abstract theorem alone asserts no order bound on \(G_i\). No requirement is made that the first partial derivatives at a single prime span the space of rows.
 
 \textbf{Proof.} Take \(S=A+D\) with the choices in §§4--5. In (16) take \[
  u_p=t_p p^{-\theta}
@@ -341,18 +347,85 @@ There are \textbf{common} real choices \(|u_p|\ll(\log p)p^{\theta-1/2}\) such t
 
 For a direct scalar example take one index, \(Q=1\), \(v=1\), \(E=0\), \(b_{p,k}(u)=u^k\) on \(|u|\le1/2\) and \(G(s)=\Gamma_\mathbb R(s+L)^d\) with \(d\) large enough. The kernel is the trivial-character case of (8) with the prime powers of exponent at least two removed. Stirling gives the slope. The theorem produces a genuine Euler product on the rational primes with one factor \((1-u_pp^{-s})^{-1}\) at each retained prime. The more substantial simultaneous application to the two squares has a singular differential at \textbf{every} single prime. It is (4) that permits the individual reflection laws nevertheless.
 
-\section{7. Checks and limitations}\label{checks-and-limitations}
+\section{7. A fixed rank with a variable exceptional prime}\label{a-fixed-rank-with-a-variable-exceptional-prime}
+
+Here is a second obstruction, with no inverse Galois construction. It keeps the \textbf{rank fixed before specifying any finite range of conductors}. Only a quadratic character and the Dirichlet case of the critical-line theorem are needed. We give the Euler products explicitly.
+
+\textbf{Theorem 3.} Take \(d=8+24n\) with \(n\) any sufficiently large positive integer. For \textbf{every} odd prime \(\ell\), every sufficiently large \(U>0\) and any \(0<a\le 1/10\) there are the following two systems of local parameters. At infinity take \(d/2\) copies of each of the even parameters \(iU,-iU\). At every \(p\) take a multiset of \(d\) numbers on the unit circle, invariant under inversion and with product one. The two systems have the same archimedean parameters.
+
+Take the standard representation, symmetric square and exterior square, of respective degrees \(d,d(d+1)/2,d(d-1)/2\). For each of these three rows take \textbf{every primitive character} \(\eta\) of conductor \(q\) prime to \(\ell\), including \(q=1\). For a row of degree \(N\) let \(z_{p,j}\) denote the row eigenvalues, and \(i u_j\) the archimedean translates. These are respectively the original eigenvalues or their pair products, and the original translates or their pair sums. Take pairs with repetitions in the symmetric square, and without repetitions in the exterior square. Write \(e_\eta=0,1\) for parity and \(\epsilon_\eta\) for the normalized Dirichlet root number. The functions are \[
+  q^{Ns/2} \prod_{j=1}^N\Gamma_\mathbb R(s+e_\eta+i u_j)
+  \exp\left(\sum_p\sum_{k\ge1}
+    \frac{\eta(p)^k\sum_j z_{p,j}^k}{k p^{ks}}\right),\qquad \Re s>1.
+  \tag{25}
+\] At a prime dividing \(q\) this means no Euler factor. Thus (25) is the completed, primitive local product. Its finite part at the other primes is the reciprocal determinant, by the Taylor series for \(-\log(1-w)\). No additional factors at \(\ell\) are allowed.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The functions continue, with the reflection \(s\mapsto1-s\), dual twist \(\bar\eta\) and sign \(\epsilon_\eta^N\). Only the symmetric square with \(q=1\) has poles, both simple, at \(0,1\). On multiplying that function by \(s(s-1)\), all completions are entire of order at most one and bounded in fixed vertical strips.
+\item
+  In one system the untwisted standard function has a simple pair at \(1/2-a,1/2+a\). There are no other zeros off the critical line in any of the tests. In the second system \textbf{every} zero in the tests is on the line.
+\item
+  In particular the self Rankin--Selberg product, with all the same twists, satisfies the critical-line assertion and has precisely the stated poles of the symmetric square. Its untwisted logarithmic coefficients are nonnegative at every prime power. The two systems are unramified at \textbf{all} primes. The restriction on \(q\) concerns the tests, not the parameters.
+\end{enumerate}
+
+In particular a test of the three functional equations even with all character twists up to an arbitrary bound depending only on \(d\), augmented with the critical-line assertion for both squares and for each nontrivial tested twist of the standard function, cannot force the standard critical line. Choose \(\ell\) larger than the prescribed bound. One also gets the infinite family of all twists of conductor coprime to this \(\ell\). There is no assertion for conductors divisible by \(\ell\). This is a separate statement from Theorem 1, which has no exceptional prime.
+
+\subsection{7.1. Explicit Euler parameters}\label{explicit-euler-parameters}
+
+Let \(\chi\) denote the quadratic character modulo \(\ell\). Take an initial multiset \(W_0\) consisting of a singleton \(1\), all seventh roots of unity and \(2n\) copies of the twelfth roots of unity. Its first six power sums equal one. Each full block of twelfth roots has product \(-1\), so the total product is one. In one twelfth-root block vary the pairs of trace \(1,-1\) to traces \[
+ b_\pm=\pm1+x/2\pm y/4.
+\] The two entries of each pair of trace \(b\) are \((b\pm i\sqrt{4-b^2})/2\). They stay on the circle for \(|x|,|y|\le 1/4\), with Lipschitz dependence. Call the resulting multiset \(W(x,y)\). At \(p\ne\ell\) take \(\chi(p)W(x_p,y_p)\) and at \(\ell\) take \(W_0\). The determinant stays one since \(d\) is even. At the other primes of the omitted initial segment use \(x_p=y_p=0\). Repeated eigenvalues are permitted here.
+
+The first two power sums of \(W\) are \[
+   1+x,\qquad 1+y+x^2/2+y^2/8.
+\] Subtract from (25) the logarithmic Euler coefficients of the primitive Dirichlet function of \(\chi\eta\) for the standard row and of \(\eta\) for the symmetric row. Subtract zero for the exterior row. These three reference factors have conductors \(\ell q,q,1\) by coprimality. The difference of the traces at \((0,0)\) vanishes for \(k\le 3\) outside the exceptional set, since the square traces at \(k\) are half the sum or difference of the square of the \(k\)th power sum and the \(2k\)th power sum. For general \(k\) the difference is bounded and is Lipschitz with constant \(O_d(k)\), by the telescoping formula for the difference of \(k\)th powers on the unit circle. At \(k=1\) the nonlinear remainder is a quadratic form. This gives all of (6).
+
+\subsection{7.2. The kernel computation}\label{the-kernel-computation}
+
+Let \(i\) consist of one of the three rows and a primitive character \(\eta\) as above. Its dual uses \(\bar\eta\). The key row is standard with \(q=1\). For \(j\) use \(\nu\). The row derivatives and the columns in Theorem 2, ordered as in (25), are \[
+ \eta(p)
+ \begin{pmatrix}\chi(p)&0\\1&1/2\\1&-1/2\end{pmatrix},
+ \qquad
+ \overline{\nu(p)}
+ \begin{pmatrix}\chi(p)&1/2&1/2\\0&1&-1\end{pmatrix}.
+\] At \(p\ne\ell\) their product apart from the character factors is \[
+ \begin{pmatrix}
+ 1&\chi(p)/2&\chi(p)/2\\
+ \chi(p)&1&0\\
+ \chi(p)&0&1
+ \end{pmatrix}. \tag{26}
+\] Thus the diagonal kernels use \(\eta\bar\nu\), principal exactly when \(\eta=\nu\) by uniqueness of the primitive inducing character. Every mixed kernel present uses \(\chi\eta\bar\nu\), always nonprincipal. This is where coprimality is used. In particular the off-diagonal entries of (26) cannot be discarded prime by prime. The residue is the full identity despite the pointwise rank two.
+
+These are ordinary Dirichlet characters, possibly imprimitive, at moduli dividing \(\ell q_\eta q_\nu\). The negative logarithmic derivative, with the pole at one subtracted, obeys (8) with \(\log(2\ell q_\eta q_\nu(2+|\Im w|))\) on the right. This follows directly from the disc estimate for the pole-cleared Dirichlet function and its zero-free right half-plane, or by (8) and the omitted factors. The estimate does not require an Artin hypothesis. For the primes removed on passing to the primitive conductor, the logarithmic derivative costs \(O(\sum_{p\mid\ell q_\eta q_\nu}\log p)\) uniformly in a fixed half-plane strictly to the right of \(1/2\). Prime powers beyond the first give an absolutely convergent error there. Further deleting an initial segment affects only a bounded additive term. In (10) we therefore have a coefficient \(C_0\) independent of \textbf{both} \(d\) and \(\ell\), with \(\log\ell\) charged to the additive constant. Counting uses at most \(q\) characters for each \(q\).
+
+\subsection{7.3. Completion and exact poles}\label{completion-and-exact-poles}
+
+Take the archimedean and conductor factors in (25) divided by those of the indicated reference functions. Take the corresponding ratios of root numbers. The ratio for the key row is \(1\) by the quadratic Gauss sum formula. Even this sign calculation can be dispensed with. If the sign is \(-1\), take the first phase \(\pi\) in place of \(\pi/2\) in (13), leaving the center zero untouched. For general \(\omega\) on the axis the derivative at a zero of \(B_i+\omega_i B_{\bar i}(-z)\) is \(2B_i\Re(B_i'/B_i)\) there, by conjugation. This also proves simplicity in a row distinct from its conjugate.
+
+Use \(L=U\) in (11). Write \(b=d/2\). In the standard row the weights \(\pm U\) have multiplicity \(b\) each. In the square rows the weights \(0,2U,-2U\) have multiplicities \(b^2,b(b\pm1)/2,b(b\pm1)/2\) with the sign for the square in question. At most one of these distinct weights has \(|t+u_j|<(U+|t|)/6\). There remain at least \(b\) translates of size at least that threshold for \(b\ge 2\). The denominator has at most one gamma factor. The conductor ratio in the logarithmic derivative contributes at least \(\tfrac12((N-1)\log q-\log\ell)\). Consequently we have the lower bound \[
+   (b-1)\log\big(q(U+|t|)\big)/2-O_d(1)-(\log\ell)/2.
+\] The order of choices in §5.2 is valid with \(d\) independent of \(\ell\). The cutoff for the deformation depends only on \(d\) and the fixed analytic constants. One can then take \(U\) as large as needed depending on \(d,\ell\). For the equivalent weight \(\log U+\log q+\log(1+|t|)\) use \(\log(U+|t|)\ge(\log U+\log(1+|t|))/2\) for \(U\ge1\).
+
+Apply Theorem 2. Multiply back the completed functions of \(\chi\eta\) and \(\eta\) in their respective rows. The first character is primitive and nontrivial, including at \(q=1\). The only pole is from \(\eta\) at \(q=1\), with no cancellation at the endpoints since the interpolated factors are nonzero there. The completed Dirichlet factors obey their native functional equations and have all zeros on the critical line. Thus the product has exactly the specified off-line divisor. The growth argument of §6 applies unchanged. Finally, multiplying the two squares gives the self Rankin--Selberg product by equality of the local parameters. Its untwisted logarithmic numerator at \(p^k\) is \(|\sum_j z_{p,j}^k|^2\) for the standard row. This proves Theorem 3. \(\square\)
+
+The excluded character \(\chi\) detects a failure of cuspidality. Twisting the first trace by \(\chi\) gives \(1+O_d((\log p)p^{-3/8})\) at good primes. The same Euler comparison as in §6 gives a pole of the incomplete twisted standard function at \(1\). This also explains why the much larger construction of Theorem 1 is needed for the assertion with every character.
+
+\section{8. Checks and limitations}\label{checks-and-limitations}
 
 The script \texttt{check.py} is an independent stress test. Its finite calculations are not inputs to the proof.
 
 \begin{itemize}
-\tightlist
 \item
   Over three blocks of length two and the affine action on \(\mathbb F_3\) it enumerates all \(3072\) signed permutations. The Gram matrix for the standard and two square rows on each of eight fibers has determinant one. Deleting the trace variation gives determinant zero. This small model tests the square calculation only.
 \item
-  In the larger family it checks the block construction on \(4400\) traces, including the prescribed sum of translations and both choices of total sign. Using the orthogonal Jacobi--Trudi determinant, it checks \(176\) dimensions against the independent Weyl dimension formula in odd and even dimensions. The coefficient matrix of the gradients after the grid substitution has exact rank \(44\) through degree seven. The reserve-pair determinants through size \(18\) agree with their Vandermonde products. Duplicating a pair makes them singular.
+  In the larger family it checks the block construction on \(4400\) traces, including the prescribed sum of translations and both choices of total sign. It constructs the signed spare cycle and checks its return at its true period, beyond the grid range. For \(m=2\) it checks the Clifford orbit bounds on every binary slice of the two cyclic sizes 11 and 12, and every nonzero coordinate of the dual translation action. Using the orthogonal Jacobi--Trudi determinant, it checks \(176\) dimensions against the independent Weyl dimension formula in odd and even dimensions. The coefficient matrix of the gradients after the grid substitution has exact rank \(44\) through degree seven. The reserve-pair determinants through size \(18\) agree with their Vandermonde products. Duplicating a pair makes them singular.
 \item
   The script tests the nonlinear error, nonreal character conjugation, the sign of the contour jump by independent quadrature, and the moving first pair with a nonconstant phase derivative. Freezing the first ordinate while changing the input leaves uncanceled poles. At \(\theta=1/6\) the majorant used in (18) reaches exponent one and the summability check fails as it should.
+\item
+  For §7 it forms the actual three multisets for 24 signed systems. It checks the determinant, power sums and tensor identity. Exact arithmetic in cyclotomic rings verifies (26) after orthogonality for all pairs of twists modulo 5, 7 and 13 with a coprime auxiliary prime. Admitting the excluded quadratic character creates a mixed residue, as predicted. An independent contour test uses two different nonreal conjugate rows.
 \end{itemize}
 
 The construction does not produce a global cusp form. A rule using an actual automorphic realization, arithmetic intersection geometry, base changes in fields selected \textbf{after} the candidate is fixed, or an unbounded tower of functorial tests is outside the obstruction proved here. The last paragraph of §6 explicitly exhibits a base change that detects the failure of cuspidality.
@@ -367,6 +440,10 @@ The construction does not produce a global cusp form. A rule using an actual aut
   {[}An{]} A. Andiles, \href{https://hexagonmath.org/pdf/2612.04686v1}{Helson zeta functions and prime correlations in degree four}, Hexagon 2612.04686v1 (2026).
 \item
   {[}ERH{]} OpenAI, \href{https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026}{The extended Riemann hypothesis for Dedekind zeta functions}, 11 December 2026, Corollary 1.2. See also \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md}{the formal statements and verification scope}.
+\item
+  {[}FPRS{]} D. W. Farmer, A. Pitale, N. C. Ryan and R. Schmidt, \href{https://arxiv.org/abs/1711.10375}{Analytic L-functions, definitions, theorems, and connections}, §§2.1 and 3.
+\item
+  {[}He{]} A. Henriksson, \href{https://hexagonmath.org/pdf/2612.03876v1}{A counterexample to the generalized Riemann hypothesis for the full Selberg class}, Hexagon 2612.03876v1 (2026).
 \item
   {[}GI{]} Q. Gu and J. Iskander, \href{https://hexagonmath.org/pdf/2612.02573v5}{The Riemann hypothesis, the orthogonality conjectures and the degree conjecture fail in the Selberg class}, Hexagon 2612.02573v5 (2026), §§10--13. See also \href{https://github.com/FireflySentinel/selberg-class-counterexamples}{the authors' repository}.
 \item
