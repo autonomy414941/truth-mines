@@ -4,6 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Archimed
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
+public import Mathlib.Topology.Algebra.Group.Units
 
 /-! # Smooth compact unit-group averaging of actual Banach vectors
 
@@ -230,6 +231,21 @@ theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
   change (∫ g,τ g.val • ρ g x ∂μ)∈S
   exact continuous_integral_mem_closedSubmodule S
     (ht.smul (hρ x)) hi (fun g=>S.smul_mem (τ g.val:ℂ) (hS g))
+
+/-- Density of smooth vectors is independent of a chosen Haar normalization. -/
+theorem exists_smoothUnitVector_near_canonical
+    {R B : Type*} [NormedRing R] [NormedAlgebra ℝ R] [CompleteSpace R]
+    [FiniteDimensional ℝ R] [NormedAddCommGroup B] [NormedSpace ℂ B] [CompleteSpace B]
+    (π : Rˣ→*(B→L[ℂ]B)) (hπ : ∀ x,Continuous fun a=>π a x)
+    (x : B) {ε : ℝ} (hε : 0<ε) :
+    ∃ y : B,SmoothUnitVector π y ∧ ‖y-x‖<ε := by
+  letI : LocallyCompactSpace Rˣ := Units.isOpenEmbedding_val.locallyCompactSpace
+  letI : MeasurableSpace Rˣ := borel Rˣ
+  letI : BorelSpace Rˣ := ⟨rfl⟩
+  let ν : Measure Rˣ := Measure.haar
+  letI : ν.IsHaarMeasure := by dsimp [ν]; infer_instance
+  obtain ⟨y,hy,hclose,_⟩ := exists_smoothUnitVector_near π hπ ν x hε
+  exact ⟨y,hy,hclose⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
