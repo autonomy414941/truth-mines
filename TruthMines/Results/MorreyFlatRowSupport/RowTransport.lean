@@ -1,6 +1,6 @@
 module
 
-import TruthMines.Results.MorreyFlatRowSupport.TreeMoments
+public import TruthMines.Results.MorreyFlatRowSupport.TreeMoments
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp

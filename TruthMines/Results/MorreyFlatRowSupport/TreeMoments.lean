@@ -1,6 +1,6 @@
 module
 
-import TruthMines.Results.MorreyFlatRowSupport.Completion
+public import TruthMines.Results.MorreyFlatRowSupport.Completion
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 

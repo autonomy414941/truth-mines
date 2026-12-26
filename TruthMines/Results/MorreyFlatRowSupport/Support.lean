@@ -1,5 +1,5 @@
 module
-import Mathlib.Analysis.Convex.Cone.Extension
+public import Mathlib.Analysis.Convex.Cone.Extension
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Tactic.Linarith
 

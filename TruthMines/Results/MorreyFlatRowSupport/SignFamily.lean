@@ -1,5 +1,5 @@
 module
-import Mathlib.Data.Set.Insert
+public import Mathlib.Data.Set.Insert
 
 /-! Finite-chamber sign obstruction. The statement below does not even require
 finiteness: it applies as soon as two sign patterns differ by one coordinate. -/

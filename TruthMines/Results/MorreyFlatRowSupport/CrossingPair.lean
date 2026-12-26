@@ -1,6 +1,6 @@
 module
 
-import TruthMines.Results.MorreyFlatRowSupport.RowTransport
+public import TruthMines.Results.MorreyFlatRowSupport.RowTransport
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 
