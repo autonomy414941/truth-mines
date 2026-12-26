@@ -12,7 +12,13 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
 variable {k : Type u} [Field k]
-private theorem properComp {A B C : Scheme.{u}}
+theorem properPushOver_congr {A D : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian D]
+    {u v : A ⟶ D} [IsProper u] [IsProper v] (e : u = v)
+    (t : D ⟶ Spec (.of k)) [LocallyOfFiniteType t] (s : A ⟶ Spec (.of k)) [LocallyOfFiniteType s]
+    (hu : u ≫ t = s) (hv : v ≫ t = s) (p : ℤ) :
+    properChowPushOver u t s hu p = properChowPushOver v t s hv p := by subst v; rfl
+
+theorem properComp {A B C : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B] [AlgebraicGeometry.IsNoetherian C]
     (i : A ⟶ B) (j : B ⟶ C) [IsProper i] [IsProper j]
     (a : A ⟶ Spec (.of k)) [LocallyOfFiniteType a] (b : B ⟶ Spec (.of k)) [LocallyOfFiniteType b]
@@ -36,12 +42,9 @@ theorem properSquare {A B C D : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
   have e : (i ≫ j) ≫ d = a := by rw [Category.assoc,hj,hi]
   have e' : (l ≫ m) ≫ d = a := by rw [Category.assoc,hm,hl]
   rw [properComp i j a b d hi hj e,properComp l m a c d hl hm e']
-  have natural {q q' : A ⟶ D} [IsProper q] [IsProper q'] (eq : q = q')
-      (e : q ≫ d = a) (e' : q' ≫ d = a) : properChowPushOver q d a e p = properChowPushOver q' d a e' p := by
-    subst q'; rfl
-  exact natural sq e e'
+  exact properPushOver_congr sq d a e e' p
 
-private theorem properFlatOver {P T Y X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian P]
+theorem properFlatOver {P T Y X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian P]
     [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsNoetherian X]
     (l : P ⟶ T) (q : P ⟶ Y) (t : T ⟶ X) (i : Y ⟶ X)
     [IsProper l] [IsProper i] [Flat q] [Flat t] [LocallyOfFiniteType q] [LocallyOfFiniteType t]

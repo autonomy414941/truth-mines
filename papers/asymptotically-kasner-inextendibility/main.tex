@@ -1,0 +1,734 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,xurl}
+\usepackage{enumitem}
+\usepackage[hidelinks,
+  pdftitle={Local and Global C0-Inextendibility of Inhomogeneous Asymptotically Kasner-Like and Fournodavlos-Luk Spacetimes},
+  pdfauthor={}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Ric}{\mathrm{Ric}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\lean}[1]{{\ttfamily\small\nolinkurl{#1}}}
+
+\title{Local and Global $C^0$-Inextendibility of Inhomogeneous Asymptotically Kasner-Like and Fournodavlos--Luk Spacetimes}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+\begin{minipage}{\textwidth}
+\small\raggedright
+\textbf{Authorship and provenance disclosure.}
+No human author is claimed for this work (\lean{authorshipMode}: \lean{no-human-author-claimed}).
+Submitting contributor and sponsor: Toru Tanaka (ORCID \lean{0009-0000-1892-9641}).
+Human understanding of proof: \lean{none}.
+AI systems involved in theorem discovery, Lean~4 formalization, manuscript drafting, and independent automated auditing: OpenAI Codex, Google Gemini, Anthropic Claude, and Muse.
+License: CC BY~4.0.
+Machine-checked Lean~4 formalization (\lean{leanprover/lean4:v4.35.0}, Mathlib \lean{v4.35.0} rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}):
+\nolinkurl{https://github.com/tomato414941/truth-mines} at commit \lean{626dc56adb7bf3100fea123f504ac65fdc8a8d3a},
+package \lean{TruthMines/Results/AsymptoticallyKasnerInextendibility}
+(directory tree hash \lean{e6e66b3732f52be2dc1b1a93163b608eda3caed7}; 8 Lean~4 modules, 16,501 lines).
+\end{minipage}
+
+\par\medskip\hrule\medskip\par
+
+\begin{abstract}
+We prove local and global $C^0$-inextendibility results for four-dimensional smooth time-oriented Lorentzian manifolds carrying inhomogeneous, non-diagonal, zero-shift, sub-ballistic asymptotically Kasner-like singular collars
+\[
+  g = -\tau^{2 q(x)} N(\tau, x)^2\,\dd\tau^2
+      + \sum_{i,j=1}^{3} A_{ij}(\tau, x)\,\tau^{\alpha_i(x) + \alpha_j(x)}\,\dd x^i\,\dd x^j
+\]
+on $(0, T_0)_\tau \times U_{\mathrm{sp}} \subseteq (0, T_0) \times \R^3$, where the exponents $q, \alpha_i$ are locally Lipschitz on $U_{\mathrm{sp}}$ with $\alpha_1(x) < 0$ (an expanding spatial direction) and $\alpha_i(x) - q(x) < 1$ (sub-ballistic causal drift), and the coefficients $N, A_{ij}$ are locally spatially log-Lipschitz as $\tau \downarrow 0$ with continuous boundary limits $N_0(x_*) > 0$ and symmetric positive-definite $A_0(x_*)$ at every $x_* \in U_{\mathrm{sp}}$.
+First, in every proper $C^0$ Lorentzian extension $\iota : (M, g) \hookrightarrow (M_{\mathrm{ext}}, g_{\mathrm{ext}})$ into a connected Hausdorff smooth four-manifold---without assuming spatial isometries, spatial compactness, global hyperbolicity or future-one-connectedness of $M$, extension field equations, or any causality hypothesis on $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$---the crushing future timelike boundary approaching $\{0\} \times U_{\mathrm{sp}}$ is empty.
+Second, on global non-compact collars $(0, T_0) \times \R^3$ admitting integrable coordinate speed envelopes, every future-timelike curve approaching $\partial^+\iota(M)$ converges to a finite singular collar point $(0, x_*)$, yielding global future $C^0$-inextendibility ($\neg\,\text{\lean{IsFutureC0Extendible4}}$).
+Third, we specialize directly to local and global future-crushing Fournodavlos--Luk $(1.4)$--$(1.5)$ collars, and to global past $C^0$-inextendibility in the big-bang time orientation.
+Fourth, we construct two explicit connected non-compact four-dimensional pure Einstein vacuum ($\Ric(g) = 0$) witnesses: an exact closed-form inhomogeneous polarized Gowdy vacuum metric on $(0, 2) \times \R^3$ whose normalized vacuum Kasner exponents vary continuously across space (from $(-2/7, 3/7, 6/7)$ at $\theta = 0$ to $(-6/19, 15/19, 10/19)$ at $\theta = 2$) with a full-rank Riemann curvature operator on bivectors at an explicitly specified point, and a non-diagonal sheared Kasner $(-2/7, 3/7, 6/7)$ vacuum metric on $(0, 1) \times \R^3$ inhabiting the global Fournodavlos--Luk collar class with simultaneously nonzero off-diagonal limits $c_0(x)_{1,3}, c_0(x)_{2,3} \neq 0$.
+All five assertions of the headline theorem are formally verified in Lean~4 against standard foundational axioms only (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 83C75 (Primary), 83C05, 53C50, 53B30, 68V20.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Background and Relation to Prior Art}
+
+The low-regularity inextendibility program initiated by Sbierski~\cite{Sbierski2018} showed that Schwarzschild spacetime admits no continuous ($C^0$) Lorentzian extension across its $r = 0$ singularity, introducing the mechanism of comparing nearly-Minkowski boundary charts against diverging intrinsic spacelike diameters on slices approaching the singularity.
+Subsequent work developed general timelike-completeness obstructions~\cite{GallowayLingSbierski2018}, low-regularity causal geometry~\cite{GrafLing2018}, and null-boundary obstructions~\cite{ChruscielKlinger2018}.
+In particular, Chru\'sciel and Klinger~\cite{ChruscielKlinger2018} studied globally hyperbolic spacetimes $(0, \infty) \times S$ with globally expanding singularities towards $t \downarrow 0$: they proved nullness at differentiability points of $\partial\iota(M)$ under empty future boundary $\partial^+\iota(M) = \emptyset$ (Theorem~1.2), nullness of the past boundary $\partial^-\iota(M)$ for a compact Cauchy surface $S$ (Theorem~3.3), and nullness on the locally futuremost part of $\partial^-\iota(M)$ under bounded-diameter or precompact future-past hypotheses (Theorem~3.5), while excluding extensions with compact boundary (Proposition~1.4) and leaving open the exclusion of non-compact null boundaries in general.
+
+On the PDE construction side, Fournodavlos and Luk~\cite{FournodavlosLuk2023} established $C^2$ existence (Theorem~1.1), uniqueness under prescribed asymptotic matching assumptions (Theorem~1.7), and $C^\infty$ regularity (Theorem~1.10) of symmetry-free four-dimensional vacuum spacetimes on $(0, T_0] \times \T^3$ with synchronous non-diagonal Kasner-like singular collars of the form
+\begin{equation}\label{eq:fl-metric}
+  g = -\dd t^2 + \sum_{i,j=1}^{3} a_{ij}(t, x)\, t^{2 \max\{p_i(x), p_j(x)\}}\,\dd x^i\,\dd x^j,
+\end{equation}
+where $p_1(x) < p_2(x) < p_3(x) < 1$ satisfy the vacuum Kasner relations $\sum_{i=1}^3 p_i(x) = \sum_{i=1}^3 p_i(x)^2 = 1$ (note that under the strict ordering $p_1 < p_2 < p_3$, the value maximum $\max\{p_i(x), p_j(x)\}$ coincides with the index-maximum notation $p_{\max(i,j)}(x)$ used in~\cite{FournodavlosLuk2023} and in our Lean formalization).
+Lemma~6.1 eq.~(6.9) of~\cite{FournodavlosLuk2023} yields spatial derivative control $\sum_{\abs{\alpha} \le 2} \abs{\partial_x^\alpha(a_{ij} - c_{ij})} \le C t^\varepsilon$, which is strictly stronger than the local spatial log-Lipschitz regularity assumed here.
+Athanasiou and Fournodavlos~\cite{AthanasiouFournodavlos2025} gave a localized spatial construction of vacuum Kasner-like singularities without spatial periodicity.
+Neither~\cite{FournodavlosLuk2023} nor~\cite{AthanasiouFournodavlos2025} proves a $C^0$-inextendibility theorem.
+
+Recent $C^0$-inextendibility results address complementary structured classes:
+Miethke~\cite{Miethke2024} proved past and two-sided $C^0$-inextendibility for spatially homogeneous Kasner spacetimes with a negative exponent using spatial homogeneity and global future-one-connectedness;
+Mosani~\cite{Mosani2026} treated warped-product black holes with static exteriors, closed connected homogeneous orientable fibers, and an interior Killing field;
+Gunara~\cite{Gunara2026a} proved a local future $C^0$ boundary obstruction at $r \downarrow 0$ for warped products with closed connected fibers (Theorem~A) and global $C^0$-inextendibility of the canonical one-horizon Birmingham--Kottler family (Theorem~B), and in~\cite{Gunara2026b} treated homogeneous and quotient Einstein cosmologies via spatial Lie-group symmetries, local homogeneous isometries, and a tail-filling condition on quotients;
+Mosani, S\"amann, and Solanki~\cite{MosaniSamannSolanki2026} established future $C^0$-inextendibility for spherically symmetric ingoing Vaidya spacetimes under the weak energy condition and diverging mass integral;
+and Li~\cite{Li2026} (Theorem~10.3) excluded singular accumulation points of prescribed past-inextendible causal curves under $C^1$ isometric embeddings into continuous Lorentzian metrics for constructed oscillatory BKL vacuum solutions via normal-neighborhood Jacobi-field comparison along rescaled $C^\infty$ limits to vacuum Kasner metrics with strictly distinct nonzero exponents and an integrable causal speed majorant.
+While Li~\cite{Li2026} obtains a stronger type of endpoint exclusion for those oscillatory vacuum trajectories, the present theorem treats fixed inhomogeneous collars without requiring the Einstein vacuum equation, $C^2$ curvature blow-up, rescaled $C^\infty$ convergence, or distinct positive exponents.
+
+Specifically, our local collar obstruction (Theorem~\ref{thm:main}(1)):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item requires \emph{no} spatial isometries, spatial compactness, or global hyperbolicity / future-one-connectedness of $M$;
+  \item requires \emph{no} Einstein field equations, curvature blow-up, or $C^2$ rescaled-metric convergence (and explicitly accommodates degenerate positive exponents such as $p_1 < 0 < p_2 = p_3 < 1$);
+  \item requires \emph{no} empty past boundary ($\partial^-\iota(M) = \emptyset$), boundary compactness, or ambient neighborhood confinement around the putative boundary point $p_{\mathrm{ext}}$;
+  \item excludes all crushing future timelike boundary points approaching $\{0\} \times U_{\mathrm{sp}}$---including null and non-smooth Lipschitz boundaries---in every proper $C^0$ Lorentzian extension.
+\end{itemize}
+Regimes outside the scope of this collar class include non-zero shift collars, borderline ballistic points $p_3(x) = 1$ (such as smoothly extendible flat Kasner $(0, 0, 1)$), oscillatory BKL trajectories without fixed local collar exponents (addressed separately in~\cite{Li2026}), and the PDE construction of global asymptotically flat initial data developing such collars alongside Cauchy horizons.
+
+\subsection{Precise Definitions}
+
+Throughout, we model four-dimensional manifolds on $\R^4$ (denoted \lean{Vec4} in Lean) and spatial slices on $\R^3$ (\lean{Vec3}), both equipped with their standard Euclidean inner products and norms $\norm{\cdot}$.
+For $y = (y_0, y_1, y_2, y_3) \in \R^4$, we write $\pi_{\mathrm{sp}}(y) = (y_1, y_2, y_3) \in \R^3$ (\lean{spatialProj4}) and $(t, x) \in \R^4$ (\lean{joinTimeSpatial4}) for $t \in \R$, $x \in \R^3$.
+Indices in mathematical formulas use $1, 2, 3$ for spatial coordinates (corresponding to $0, 1, 2 : \mathrm{Fin}\,3$ and $1, 2, 3 : \mathrm{Fin}\,4$ in Lean, with $0 : \mathrm{Fin}\,4$ denoting time).
+
+\begin{definition}[Continuous Lorentzian metric and proper $C^0$ extension]
+\label{def:c0-ext}
+Let $M_{\mathrm{ext}}$ be a smooth four-manifold.
+A \emph{continuous Lorentzian metric} $g_{\mathrm{ext}}$ on $M_{\mathrm{ext}}$ (\lean{ContinuousLorentzianMetric4}) is a continuous section of bilinear forms $g_{\mathrm{ext}}(x) : T_x M_{\mathrm{ext}} \times T_x M_{\mathrm{ext}} \to \R$ that is symmetric, nondegenerate, and of Lorentzian signature $(-, +, +, +)$ at every $x \in M_{\mathrm{ext}}$ (there exists $t \in T_x M_{\mathrm{ext}}$ with $g_{\mathrm{ext}}(t, t) = -1$ and $g_{\mathrm{ext}}(u, u) > 0$ for all nonzero $u \perp t$).
+
+Let $(M, g)$ be a smooth four-dimensional Lorentzian manifold (\lean{LorentzianMetric}).
+A \emph{proper $C^0$ Lorentzian extension} of $(M, g)$ (\lean{IsProperC0Extension4}) consists of a connected Hausdorff smooth four-manifold $M_{\mathrm{ext}}$, a continuous Lorentzian metric $g_{\mathrm{ext}}$ on $M_{\mathrm{ext}}$, and a smooth injective open isometric embedding $\iota : M \to M_{\mathrm{ext}}$ with $\iota(M) \neq M_{\mathrm{ext}}$ and $\iota^* g_{\mathrm{ext}} = g$.
+\end{definition}
+
+\begin{definition}[Future and past timelike boundaries]
+\label{def:boundaries}
+Let $(M, g, T)$ be a smooth time-oriented four-dimensional Lorentzian manifold (with continuous timelike vector field $T$ satisfying $g(T, T) < 0$), and let $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$ be a proper $C^0$ extension.
+Sbierski's \emph{future timelike boundary} $\partial^+\iota(M)$ (\lean{futureBoundary4}) is the set of points $p_{\mathrm{ext}} \in M_{\mathrm{ext}} \setminus \iota(M)$ for which there exists a smooth curve $\gamma : \R \to M_{\mathrm{ext}}$ with $\gamma(1) = p_{\mathrm{ext}}$, $g_{\mathrm{ext}}(\gamma'(s), \gamma'(s)) < 0$ for all $s \in [0, 1]$, and such that for each $s \in [0, 1)$ there is $x \in M$ with $\iota(x) = \gamma(s)$ and $g_{\mathrm{ext}}(\dd\iota_x(T_x), \gamma'(s)) < 0$.
+The \emph{past timelike boundary} $\partial^-\iota(M)$ (\lean{pastBoundary4}) is defined identically except that $g_{\mathrm{ext}}(\dd\iota_x(T_x), \gamma'(s)) > 0$ on $[0, 1)$.
+We say $(M, g, T)$ is \emph{future $C^0$-extendible} (\lean{IsFutureC0Extendible4}) if there exists a proper $C^0$ extension with $\partial^+\iota(M) \neq \emptyset$, and \emph{past $C^0$-extendible} (\lean{IsPastC0Extendible4}) if there exists one with $\partial^-\iota(M) \neq \emptyset$.
+\end{definition}
+
+\begin{definition}[Local inhomogeneous asymptotically Kasner-like collar]
+\label{def:collar}
+Let $(M, g, T)$ be a smooth time-oriented four-dimensional Lorentzian manifold.
+A \emph{local inhomogeneous asymptotically Kasner-like collar} $C$ (\lean{AsymptoticallyKasnerCollar4}) consists of a smooth chart $\varphi : U_C \to (0, T_0) \times U_{\mathrm{sp}}$ in the maximal atlas of $M$ (with $T_0 > 0$ and $U_{\mathrm{sp}} \subseteq \R^3$ open), exponent functions $q, \alpha_1, \alpha_2, \alpha_3 : U_{\mathrm{sp}} \to \R$, lapse $N : (0, T_0) \times U_{\mathrm{sp}} \to (0, \infty)$, spatial coefficient matrix $A : (0, T_0) \times U_{\mathrm{sp}} \to \R^{3\times 3}$, and boundary limits $N_0 : U_{\mathrm{sp}} \to (0, \infty)$ and $A_0 : U_{\mathrm{sp}} \to \R^{3\times 3}$ satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em,itemsep=2pt]
+  \item \emph{Zero-shift collar metric:} in chart coordinates $(\tau, x) \in (0, T_0) \times U_{\mathrm{sp}}$,
+  \begin{equation}\label{eq:collar-metric}
+    g = -\tau^{2 q(x)} N(\tau, x)^2\,\dd\tau^2
+        + \sum_{i,j=1}^{3} \tau^{\alpha_i(x) + \alpha_j(x)} A_{ij}(\tau, x)\,\dd x^i\,\dd x^j.
+  \end{equation}
+  \item \emph{Future-crushing orientation:} $g(T, -\partial_\tau) < 0$ everywhere on $U_C$ (so future-directed causal curves move in the direction $\tau \downarrow 0$).
+  \item \emph{Locally Lipschitz exponents:} around every $x_* \in U_{\mathrm{sp}}$ there exist $r > 0$ and $K \ge 0$ with $B(x_*, r) \subseteq U_{\mathrm{sp}}$ on which $q$ and $\alpha_1, \alpha_2, \alpha_3$ are $K$-Lipschitz.
+  \item \emph{Local spatial log-Lipschitz coefficients:} around every $x_* \in U_{\mathrm{sp}}$ there exist $r > 0$, $T_{\mathrm{loc}} \in (0, T_0]$, and $L \ge 0$ with $B(x_*, r) \subseteq U_{\mathrm{sp}}$ such that for all $\tau \in (0, T_{\mathrm{loc}})$ and $x, y \in B(x_*, r)$,
+  \begin{align*}
+    \abs{N(\tau, x) - N(\tau, y)} &\le L (1 + \abs{\log\tau})\norm{x - y}, \\
+    \abs{A_{ij}(\tau, x) - A_{ij}(\tau, y)} &\le L (1 + \abs{\log\tau})\norm{x - y}.
+  \end{align*}
+  \item \emph{Expanding first direction and sub-ballistic drift:} for all $x \in U_{\mathrm{sp}}$ and $i \in \{1, 2, 3\}$,
+  \[
+    \alpha_1(x) < 0
+    \qquad\text{and}\qquad
+    \alpha_i(x) - q(x) < 1.
+  \]
+  \item \emph{Positive-definite continuous boundary limits:} at every $x_* \in U_{\mathrm{sp}}$, as $(\tau, y) \to (0^+, x_*)$ within $(0, T_0) \times U_{\mathrm{sp}}$, we have $N(\tau, y) \to N_0(x_*) > 0$ and $A_{ij}(\tau, y) \to A_0(x_*)_{ij}$, where $A_0(x_*)$ is symmetric and positive-definite at $x_*$ (there exists $c_{\mathrm{pos}}(x_*) > 0$ with $\sum_{i,j} A_0(x_*)_{ij} \xi_i \xi_j \ge c_{\mathrm{pos}}(x_*)\norm{\xi}^2$ for all $\xi \in \R^3$).
+  \item \emph{Exterior singular face:} no sequence $y_k \in (0, T_0) \times U_{\mathrm{sp}}$ with $y_{k,0} \to 0$ and $\pi_{\mathrm{sp}}(y_k) \to x_{\lim} \in U_{\mathrm{sp}}$ converges under $\varphi^{-1}$ to any point $p \in M$ (automatic whenever $\varphi$ is a global chart).
+\end{enumerate}
+For a proper $C^0$ extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$, the \emph{crushing future boundary} $\partial^+_C \iota(M)$ (\lean{kasnerCrushingFutureBoundary4}) consists of those $p_{\mathrm{ext}} \in \partial^+\iota(M)$ witnessed by a future-timelike curve $\gamma$ whose terminal tail $\gamma([s_0, 1))$ lifts to a curve $q : [s_0, 1) \to U_C$ with $\varphi(q(s)) \to (0, x_*)$ as $s \uparrow 1$ for some $x_* \in U_{\mathrm{sp}}$.
+\end{definition}
+
+\begin{definition}[Global asymptotically Kasner-like spacetime]
+\label{def:global-collar}
+A collar $C$ satisfies \lean{IsGlobalAsymptoticallyKasnerSpacetime4} if $U_C = M$, $U_{\mathrm{sp}} = \R^3$, and there exist a leading coordinate $j_{\mathrm{lead}} \in \{1, 2, 3\}$ and a nonnegative continuous function $M_{\mathrm{speed}} \in L^1((0, T_0))$ such that for all $\tau \in (0, T_0)$ and $x, \xi \in \R^3$,
+\begin{equation}\label{eq:global-speed-lead}
+  \bigl(\xi_{j_{\mathrm{lead}}}\,\tau^{q(x)} N(\tau, x)\bigr)^2
+  \le M_{\mathrm{speed}}(\tau)^2 \sum_{i,j=1}^{3} \tau^{\alpha_i(x) + \alpha_j(x)} A_{ij}(\tau, x)\,\xi_i\xi_j,
+\end{equation}
+and for every $R > 0$ there exists a nonnegative continuous function $M_R \in L^1((0, T_0))$ such that for all $\tau \in (0, T_0)$, all $\xi \in \R^3$, and all $x \in \R^3$ with $\abs{x_{j_{\mathrm{lead}}}} \le R$,
+\begin{equation}\label{eq:global-speed-slab}
+  \bigl(\norm{\xi}\,\tau^{q(x)} N(\tau, x)\bigr)^2
+  \le M_R(\tau)^2 \sum_{i,j=1}^{3} \tau^{\alpha_i(x) + \alpha_j(x)} A_{ij}(\tau, x)\,\xi_i\xi_j.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Fournodavlos--Luk collars and full-rank curvature on bivectors]
+\label{def:fl-hol}
+A \emph{Fournodavlos--Luk collar} $F$ (\lean{FournodavlosLukCollar4}) on $(M, g)$ is a smooth chart $\varphi : U_F \to (0, T_0) \times U_{\mathrm{sp}}$ on which $g$ takes the synchronous non-diagonal form~\eqref{eq:fl-metric} with symmetric locally spatially log-Lipschitz coefficients $a_{ij}(t, x) \to c_0(x)_{ij}$ as $(t, y) \to (0^+, x)$ ($c_0(x)_{ii} > 0$), locally Lipschitz exponents $p_1, p_2, p_3 : U_{\mathrm{sp}} \to \R$ satisfying $\sum_{i=1}^3 p_i(x) = \sum_{i=1}^3 p_i(x)^2 = 1$ and $p_1(x) < p_2(x) < p_3(x) < 1$ (so $\max\{p_i(x), p_j(x)\} = p_{\max(i,j)}(x)$), and the exterior singular face condition.
+It is a \emph{global Fournodavlos--Luk spacetime} (\lean{IsGlobalFournodavlosLukSpacetime4}) if $U_F = M$, $U_{\mathrm{sp}} = \R^3$, and there exist $\delta_{\mathrm{gap}} > 0$ and $c_{\mathrm{coerc}} > 0$ such that $p_3(x) \le 1 - \delta_{\mathrm{gap}}$ and
+\begin{equation}\label{eq:fl-coercive}
+  c_{\mathrm{coerc}} \sum_{i=1}^{3} t^{2 p_i(x)} \xi_i^2
+  \le \sum_{i,j=1}^{3} a_{ij}(t, x)\, t^{2 \max\{p_i(x), p_j(x)\}} \xi_i \xi_j
+\end{equation}
+for all $t \in (0, T_0)$ and $x, \xi \in \R^3$.
+(Informally, lifting a smooth $(0, T_0] \times \T^3$ solution of~\cite[Theorems~1.1 and~1.10]{FournodavlosLuk2023} to the $\Z^3$-periodic universal cover $\R^3$ motivates this structure: $\Z^3$-periodicity and compactness of $\T^3$, combined with strict exponent ordering and shrinking $T_0$, yield uniform $\delta_{\mathrm{gap}} > 0$ and $c_{\mathrm{coerc}} > 0$ on $(0, T_0') \times \R^3$; that PDE lift itself is informal context and is not formalized in Lean.)
+
+Finally, a smooth Lorentzian manifold $(M, g)$ satisfies the \emph{full-rank curvature bivector condition at $p_0 \in M$} (\lean{HasNonspecialHolonomyAt4}) if there exists a smooth metric-compatible, torsion-free covariant derivative $D$ on $TM$ (unique by the fundamental theorem of Lorentzian geometry) such that, in every basis $(e_0, e_1, e_2, e_3)$ of $T_{p_0} M$, the lowered Riemann curvature operator $R_{abcd} := g_{p_0}(R(e_a, e_b) e_c, e_d)$ acting on skew-symmetric $4 \times 4$ matrices $B = (B_{cd})$ ($B_{dc} = -B_{cd}$) by $(a, b) \mapsto \sum_{c,d=0}^{3} R_{abcd} B_{cd}$ has trivial kernel ($B = 0$).
+Since the spaces of skew-symmetric $4 \times 4$ matrices and $2$-forms $\Lambda^2 T_{p_0}^* M$ both have dimension~$6$, injectivity implies full rank~$6$; by the standard Ambrose--Singer theorem (informal geometric interpretation, not formalized in Lean), this forces the Lorentz holonomy Lie algebra at $p_0$ to be all of $\mathfrak{so}(1, 3)$ (non-special holonomy).
+\end{definition}
+
+\subsection{Statement of the Main Theorem}
+
+\begin{theorem}[Main Theorem; Lean: \lean{asymptotically_kasner_c0_inextendibility}]
+\label{thm:main}
+The following five assertions hold unconditionally:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=3pt]
+  \item \textbf{Local inhomogeneous collar $C^0$ obstruction} (\lean{kasnerCrushingFutureBoundary4_eq_empty}):
+  Let $(M, g, T)$ be a smooth Hausdorff four-dimensional time-oriented Lorentzian manifold carrying a local inhomogeneous collar $C : \text{\lean{AsymptoticallyKasnerCollar4}}\;g\;T$.
+  Then for every proper $C^0$ Lorentzian extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$ of $(M, g)$,
+  \[
+    \partial^+_C \iota(M) = \emptyset.
+  \]
+  \item \textbf{Global non-compact $(0, T_0) \times \R^3$ future $C^0$-inextendibility} (\lean{not_isFutureC0Extendible4_of_globalAsymptoticallyKasner}):
+  If in addition $C$ satisfies \lean{IsGlobalAsymptoticallyKasnerSpacetime4}, then $(M, g, T)$ is globally future $C^0$-inextendible ($\neg\,\text{\lean{IsFutureC0Extendible4}}\;g\;T$).
+  \item \textbf{Direct specialization to Fournodavlos--Luk collars} (\lean{fournodavlosLuk_c0_inextendibility}):
+  Let $(M, g)$ carry a Fournodavlos--Luk collar $F$.
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+    \item Under any future-crushing time orientation $T$ satisfying $g(T, -\partial_t) < 0$ on $U_F$, the crushing future boundary approaching $\{0\} \times U_{\mathrm{sp}}$ is empty in every proper $C^0$ extension, and if $F$ is global then $(M, g, T)$ is globally future $C^0$-inextendible.
+    \item Under any big-bang time orientation $T_{\mathrm{past}}$ satisfying $g(T_{\mathrm{past}}, \partial_t) < 0$ on $U_F$, if $F$ is global then $(M, g, T_{\mathrm{past}})$ is globally past $C^0$-inextendible ($\partial^-\iota(M) = \emptyset$ in every proper $C^0$ extension; Lean: $\neg\,\text{\lean{IsPastC0Extendible4}}\;g\;T_{\mathrm{past}}$).
+  \end{enumerate}
+  \item \textbf{Inhomogeneous-exponent 4D pure Einstein vacuum witness} (\lean{exists_inhomogeneous_kasner_vacuum_witness}):
+  There exists a connected, non-compact, Hausdorff smooth four-dimensional pure Einstein vacuum spacetime $(M, g, T)$ ($\Ric(g) = 0$) carrying a global collar $C$ and a point $p_0 \in M$ such that $1 + q(x) > 0$ everywhere, the normalized exponents $p_i(x) := \alpha_i(x)/(1 + q(x))$ satisfy
+  \[
+    \sum_{i=1}^{3} p_i(x) = 1, \quad
+    \sum_{i=1}^{3} p_i(x)^2 = 1, \quad
+    p_1(x) < 0, \quad
+    0 < p_2(x), p_3(x) < 1
+  \]
+  for all $x \in \R^3$ with spatially varying $p_1$ ($\exists\, x, y \in \R^3,\; p_1(x) \neq p_1(y)$), $(M, g)$ satisfies \lean{HasNonspecialHolonomyAt4} at $p_0$, and $(M, g, T)$ is globally future $C^0$-inextendible.
+  \item \textbf{Non-diagonal Fournodavlos--Luk 4D pure Einstein vacuum witness} (\lean{exists_fournodavlosLuk_vacuum_witness}):
+  There exists a connected, non-compact, Hausdorff smooth four-dimensional pure Einstein vacuum spacetime $(M_{\mathrm{FL}}, g_{\mathrm{FL}}, T_{\mathrm{FL}})$ with $\Ric(g_{\mathrm{FL}}) = 0$ carrying a global Fournodavlos--Luk collar $F$ with future-crushing orientation $g_{\mathrm{FL}}(T_{\mathrm{FL}}, -\partial_t) < 0$, simultaneously nonzero off-diagonal boundary limits $c_0(x)_{1,3} \neq 0$ and $c_0(x)_{2,3} \neq 0$ at some $x \in \R^3$, and global future $C^0$-inextendibility.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Overview of the Proof Architecture}
+
+The proof of Theorem~\ref{thm:main}(1) proceeds by contradiction in four geometric stages, bypassing spatial homogeneity, spatial compactness, global hyperbolicity, future-one-connectedness, and the push-up lemma:
+\begin{enumerate}[label=\textbf{Stage~\arabic*.},leftmargin=4.8em,itemsep=2pt]
+  \item \emph{Aligned $(1/500)$-nearly-Minkowski boundary chart and first-exit graph} (Section~\ref{sec:chart-graph}): around a putative boundary point $p_{\mathrm{ext}} \in \partial^+_C\iota(M)$ approached by $\gamma$, we construct a smooth chart $c_{\mathrm{al}}$ straightening $\gamma$ onto the vertical axis $y_0 \mapsto (y_0, 0)$ with $\abs{\tilde{g}_{ab} - \eta_{ab}} \le 1/500$ on $\mathcal{C}(\varepsilon_0, R_1)$. A fixed-endpoint $(5/6)$-cone homotopy no-exit principle (\lean{homotopy_stays_in_openBox4}) inside a local sub-ballistic collar box $B$ constructs a $(7/4)$-Lipschitz first-exit boundary graph $y_0 = f(z)$ on $\norm{z} \le r_{\mathrm{sp}} = h_0/64$ whose under-graph $\{-h_0/4 \le y_0 < f(z)\}$ lies inside $\iota(B.\mathrm{openBox})$ with $\tau \to 0$ as $y_0 \uparrow f(z)$.
+  \item \emph{Anisotropic sub-ballistic Gronwall horn separation and collar cylinder confinement} (Section~\ref{sec:horn}): because spatial translations are not isometries in an inhomogeneous collar, we replace isometric shifting by an explicit velocity-integral upward Gronwall shift family controlled by the antiderivative $\Phi(\tau)$ of $m(\tau) C_{\mathrm{speed}} \tau^{\delta_0 - 1}$. Combined with a compact hybrid separator $K_{\mathrm{sep}}$ inside an asymmetric slope-$2$ diamond $D_*(\eta)$, this confines an entire non-empty collar cylinder $(0, \tau_{\mathrm{cyl}}] \times \overline{B}(x_{\mathrm{center}}, \delta_{\mathrm{cyl}})$ inside the open under-graph $\{-h_0/5 < y_0 < f(z),\; \norm{z} \le r_{\mathrm{sp}}/2\}$.
+  \item \emph{Expanding slice-length contradiction} (Section~\ref{sec:obstruction}): choosing a small $\varepsilon > 0$ below $\tau_{\mathrm{cyl}}$ and $\tau_{\mathrm{base}}/2$, two points $x_{\mathrm{center}} \pm \delta_x e_1$ on the $\tau = \varepsilon$ slice are joined inside the confined under-graph by lifting the straight $z$-segment in $c_{\mathrm{al}}$ vertically onto the $\tau = \varepsilon$ level set above $y_{\mathrm{lo}} = -h_0/5$. The mean value theorem yields a point where the tangent vector has collar time derivative $0$ and $x^1$-derivative $2\delta_x$; its squared norm is at most $2 r_{\mathrm{sp}}^2$ in $c_{\mathrm{al}}$ yet at least $4 \delta_x^2 \lambda_{\min} \varepsilon^{2\alpha_{\mathrm{neg,max}}}$ in the collar metric, contradicting $\alpha_{\mathrm{neg,max}} < 0$ as $\varepsilon \downarrow 0$.
+  \item \emph{Global reduction, Fournodavlos--Luk specialization, and vacuum witnesses} (Sections~\ref{sec:obstruction}--\ref{sec:witnesses}): integrable speed envelopes force global convergence to $(0, x_*)$, Kasner-circle exponent gaps reduce Fournodavlos--Luk collars to Definition~\ref{def:collar}, and explicit closed-form polarized Gowdy and sheared Kasner metrics establish Parts~(4) and~(5).
+\end{enumerate}
+
+\section{Aligned Nearly-Minkowski Boundary Charts and the First-Exit Graph}
+\label{sec:chart-graph}
+
+\subsection{The \texorpdfstring{$(1/500)$}{(1/500)}-Nearly-Minkowski Chart and Cone Slopes}
+
+Let $\eta = \diag(-1, 1, 1, 1)$ be the Minkowski matrix on $\R^4$.
+For $\varepsilon_0, R_1 > 0$, denote the coordinate cylinder by $\mathcal{C}(\varepsilon_0, R_1) := \{y \in \R^4 : \abs{y_0} < \varepsilon_0,\; \norm{\pi_{\mathrm{sp}}(y)} < R_1\}$ (\lean{cylSet4}).
+
+\begin{proposition}[Aligned nearly-Minkowski boundary chart]
+\label{prop:aligned-chart}
+(\lean{exists_alignedNearlyMinkowskiChart4}.)
+Let $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$ be a Hausdorff smooth four-manifold with a continuous Lorentzian metric, let $\gamma : \R \to M_{\mathrm{ext}}$ be smooth with $g_{\mathrm{ext}}(\gamma'(1), \gamma'(1)) < 0$, let $F_{\mathrm{avoid}} \subseteq M_{\mathrm{ext}}$ be closed with $\gamma(1) \notin F_{\mathrm{avoid}}$, and let $s_0 < 1$.
+Then there exist a smooth chart $c_{\mathrm{al}}$ in the maximal atlas of $M_{\mathrm{ext}}$ disjoint from $F_{\mathrm{avoid}}$, radii $\varepsilon_0, R_1 > 0$, and a reparametrization $\sigma_\gamma : \R \to \R$ that is $C^\infty$ (\lean{ContDiffOn}) on $(-2\varepsilon_0, 2\varepsilon_0)$ with $\sigma_\gamma(0) = 1$, $\sigma_\gamma'(y_0) > 0$ for $y_0 \in [-\varepsilon_0, \varepsilon_0]$, and $\sigma_\gamma(y_0) \in (s_0, 1)$ for $y_0 \in [-\varepsilon_0, 0)$, such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em,itemsep=2pt]
+  \item $c_{\mathrm{al}}(\gamma(1)) = 0$, $\mathcal{C}(\varepsilon_0, R_1) \subseteq c_{\mathrm{al}}.\mathrm{target}$, and $c_{\mathrm{al}}(\gamma(\sigma_\gamma(y_0))) = (y_0, 0)$ for all $y_0 \in [-\varepsilon_0, 0]$;
+  \item $\tilde{g}_{ab}(0) = \eta_{ab}$ and $\abs{\tilde{g}_{ab}(y) - \eta_{ab}} \le 1/500$ for all $y \in \mathcal{C}(\varepsilon_0, R_1)$ and $a, b \in \{0, 1, 2, 3\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Starting from a local chart around $p = \gamma(1)$ restricted to $F_{\mathrm{avoid}}^c$, Gram--Schmidt orthogonalization of $g_{\mathrm{ext}}(p)$ anchored at the timelike vector $\gamma'(1)$ followed by an affine transformation sets $\tilde{g}(0) = \eta$ and aligns $\gamma'(1)$ with $e_0$.
+Inverting the $y_0$-component of $c_0 \circ \gamma$ near $s = 1$ yields the smooth local reparametrization $\sigma_\gamma$ on $(-2\varepsilon_0, 2\varepsilon_0)$ with $y_0(\gamma(\sigma_\gamma(t))) = t$, and composing with the smooth spatial shear diffeomorphism $(y_0, z) \mapsto (y_0, z - \zeta(y_0))$ (\lean{spatialShearChart4}), where $\zeta(y_0) = \pi_{\mathrm{sp}}(c_0(\gamma(\sigma_\gamma(y_0))))$, straightens the curve onto the vertical axis while keeping $\zeta'(0) = 0$ so that $\tilde{g}(0) = \eta$ is preserved.
+Continuity of $g_{\mathrm{ext}}$ then supplies $\varepsilon_0, R_1 > 0$ with $\abs{\tilde{g}_{ab} - \eta_{ab}} \le 1/500$ on $\mathcal{C}(\varepsilon_0, R_1)$.
+\end{proof}
+
+By Cauchy--Schwarz on $\R^4$, any matrix $G$ satisfying $\abs{G_{ab} - \eta_{ab}} \le 1/500$ obeys
+\[
+  \abs{\sum_{a,b=0}^{3} (G_{ab} - \eta_{ab}) w_a w_b}
+  \le \frac{1}{500}\Bigl(\sum_{a=0}^3 \abs{w_a}\Bigr)^2
+  \le \frac{1}{125}\bigl(w_0^2 + \norm{\pi_{\mathrm{sp}}(w)}^2\bigr).
+\]
+Consequently (\lean{nearlyMinkowski_timelike_of_slope_le_five_sixths} and \lean{nearlyMinkowski_causal_slope_le_six_fifths}):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Every vector $w \in \R^4$ with $w_0 > 0$ and $\norm{\pi_{\mathrm{sp}}(w)} \le \frac{5}{6} w_0$ is strictly future $G$-timelike ($G(w, w) < 0$ and $\sum_b G_{0b} w_b < 0$).
+  \item Every $G$-causal vector $w$ ($G(w, w) \le 0$) satisfies $\norm{\pi_{\mathrm{sp}}(w)} \le \frac{6}{5}\abs{w_0}$, and if $\sum_b G_{0b} w_b < 0$ then $w_0 > 0$.
+\end{itemize}
+
+\subsection{Local Sub-Ballistic Collar Box and Multiplicative Spatial Perturbation}
+
+Around any singular spatial label $x_* \in U_{\mathrm{sp}}$, define the normalized spatial quadratic form (\lean{collarNormQuad})
+\[
+  Q(\tau, x; \xi) :=
+  \frac{\sum_{i,j=1}^{3} \tau^{\alpha_i(x) + \alpha_j(x)} A_{ij}(\tau, x)\,\xi_i\xi_j}{\tau^{2 q(x)} N(\tau, x)^2}.
+\]
+Because $g$ has zero shift, a tangent vector $(\dot\tau, \dot x)$ in collar coordinates is $g$-timelike if and only if $Q(\tau, x; \dot x) < \dot\tau^2$.
+Using the local Lipschitz bounds on $(q, \alpha_i)$, the local spatial log-Lipschitz bounds on $(N, A_{ij})$, and the positive-definite boundary limits $(N_0(x_*), A_0(x_*))$, we construct (\lean{exists_localCollarBox4}) a \lean{LocalCollarBox4} $B$ on $(0, T_1] \times \overline{B}(x_*, R_*)$ with $0 < T_1 < T_0$, $T_1 \le 1/4$, sub-ballistic margin $\delta_0 \in (0, 1)$, expanding bound $\alpha_{\mathrm{neg,max}} < 0$, positive constants $N_{\min}, N_{\max}, \lambda_{\min}, \lambda_{\max}, L_{\mathrm{exp}}, L_{\mathrm{coeff}}, C_M, \rho_{\max}$, and speed constant $C_{\mathrm{speed}} := N_{\max}/\sqrt{\lambda_{\min}}$ such that on $(0, T_1] \times \overline{B}(x_*, R_*)$:
+\begin{align}
+  &N_{\min} \le N(\tau, x) \le N_{\max}, \qquad
+   \lambda_{\min}\norm{\xi}^2 \le \sum_{i,j} A_{ij}(\tau, x)\xi_i\xi_j \le \lambda_{\max}\norm{\xi}^2, \label{eq:box-bounds}\\
+  &\alpha_1(x) \le \alpha_{\mathrm{neg,max}} < 0, \qquad
+   \alpha_i(x) - q(x) \le 1 - \delta_0 \quad (i = 1, 2, 3), \label{eq:box-exp}\\
+  &\frac{C_{\mathrm{speed}}}{\delta_0}\, T_1^{\delta_0} \le \frac{R_*}{16}, \label{eq:box-drift}\\
+  &(1 + \abs{\log\tau}) \cdot 4\frac{C_{\mathrm{speed}}}{\delta_0}\tau^{\delta_0}
+   \le \min\Bigl(\rho_{\max},\; \frac{1}{4 C_M},\; \frac{\log 2}{2 L_{\mathrm{exp}}}\Bigr). \label{eq:box-log-rpow}
+\end{align}
+Moreover, the multiplicative spatial perturbation estimate (\lean{collarNormQuad_spatial_pert4}) holds for all $\tau \in (0, T_1]$ and $x, y \in \overline{B}(x_*, R_*)$ with $(1 + \abs{\log\tau})\norm{y - x} \le \rho_{\max}$:
+\begin{equation}\label{eq:quad-pert}
+  Q(\tau, y; \xi) \le \bigl(1 + C_M(1 + \abs{\log\tau})\norm{y - x}\bigr)\,Q(\tau, x; \xi)
+  \qquad (\forall\,\xi \in \R^3).
+\end{equation}
+Along any future-directed $g$-causal curve $(\tau(u), X(u))$ in $B$, equations~\eqref{eq:box-bounds}--\eqref{eq:box-exp} give $\tau'(u) \le 0$ and $\norm{X'(u)} \le C_{\mathrm{speed}}\,\tau(u)^{\delta_0 - 1}(-\tau'(u))$, whence integrating from $u_1$ to $u_2$ yields the sub-ballistic spatial drift bound
+\begin{equation}\label{eq:subballistic-drift}
+  \norm{X(u_2) - X(u_1)}
+  \le \frac{C_{\mathrm{speed}}}{\delta_0}\bigl(\tau(u_1)^{\delta_0} - \tau(u_2)^{\delta_0}\bigr).
+\end{equation}
+Define the nested open boxes $B.\mathrm{innerBox} := \varphi^{-1}((0, T_1) \times B(x_*, R_*/2))$ and $B.\mathrm{openBox} := \varphi^{-1}((0, T_1) \times B(x_*, 3 R_*/4))$.
+
+\subsection{The \texorpdfstring{$(7/4)$}{(7/4)}-Lipschitz First-Exit Boundary Graph}
+
+\begin{proposition}[First-exit boundary graph; \lean{exists_firstExitBoxGraph4}]
+\label{prop:first-exit}
+Suppose $p_{\mathrm{ext}} \in \partial^+_C\iota(M)$ for a proper $C^0$ extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$.
+Then there exist $x_* \in U_{\mathrm{sp}}$, a local collar box $B$ around $x_*$, an aligned $(1/500)$-nearly-Minkowski chart $c_{\mathrm{al}}$ centered at $p_{\mathrm{ext}}$ with cylinder $\mathcal{C}(\varepsilon_0, R_1) \subseteq c_{\mathrm{al}}.\mathrm{target}$, scales $h_0 > 0$ ($8 h_0 \le \varepsilon_0$, $16 h_0 \le R_1$) and $r_{\mathrm{sp}} := h_0/64$, a vertical stem $x_{\mathrm{stem}} : [-4 h_0, 0) \to B.\mathrm{innerBox}$ with $c_{\mathrm{al}}(\iota(x_{\mathrm{stem}}(y_0))) = (y_0, 0)$ and $\varphi(x_{\mathrm{stem}}(y_0)) \to (0, x_*)$ as $y_0 \uparrow 0$, and a function $f : \R^3 \to \R$ (\lean{FirstExitBoxGraph4}) such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em,itemsep=2pt]
+  \item $f(0) = 0$, $\abs{f(z_1) - f(z_2)} \le \frac{7}{4}\norm{z_1 - z_2}$ for all $z_1, z_2 \in \overline{B}(0, r_{\mathrm{sp}})$, and $\abs{f(z)} \le \frac{7}{4}\norm{z}$;
+  \item for every $z \in \overline{B}(0, r_{\mathrm{sp}})$, $(f(z), z) \in \mathcal{C}(\varepsilon_0, R_1)$ and $c_{\mathrm{al}}^{-1}(f(z), z) \notin \iota(M)$;
+  \item for every $z \in \overline{B}(0, r_{\mathrm{sp}})$ and $y_0 \in [-h_0/4, f(z))$, there exists $q \in B.\mathrm{openBox}$ (necessarily unique by \lean{IsProperC0Extension4.injective}) with $\iota(q) = c_{\mathrm{al}}^{-1}(y_0, z)$ and $g_{\mathrm{ext}}(\dd\iota_q(T_q), \partial_{y_0}) < 0$;
+  \item along each vertical ray $y_0 \uparrow f(z)$ ($z \in \overline{B}(0, r_{\mathrm{sp}})$), the collar time $\tau(y_0, z)$ converges to $0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Truncate $\gamma$ to a tail inside $B.\mathrm{innerBox}$ and apply Proposition~\ref{prop:aligned-chart} to obtain $c_{\mathrm{al}}$ and the vertical stem $x_{\mathrm{stem}}(y_0) \in B.\mathrm{innerBox}$ on $[-4 h_0, 0)$.
+The construction avoids global hyperbolicity and future-one-connectedness via a three-step localized homotopy argument:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+  \item \emph{Localized homotopy no-exit principle} (\lean{homotopy_stays_in_openBox4}): let $H : [0, 1] \times [0, 1] \to \mathcal{C}(\varepsilon_0, R_1)$ be a smooth fixed-endpoint homotopy between $c_{\mathrm{al}}(\iota(x_0))$ ($x_0 \in B.\mathrm{innerBox}$, with $\partial_{y_0}$ future-directed at $x_0$) and $c_{\mathrm{al}}(\iota(x_1))$ ($x_1 \in M$) such that every member $t \mapsto H(s, t)$ lies in the $(5/6)$-timelike cone ($\partial_t H_0 > 0$ and $\norm{\pi_{\mathrm{sp}}(\partial_t H)} \le \frac{5}{6}\partial_t H_0$) and the base curve $H(0, \cdot)$ lies in $\iota(M)$.
+  Along any member remaining in $\iota(M)$, collar time $\tau$ decreases from $\tau(x_0) < T_1$ to $\tau(x_1) > 0$, while~\eqref{eq:box-drift} keeps spatial coordinates inside $\overline{B}(x_*, 9 R_*/16) \subset B(x_*, 3 R_*/4)$.
+  Hence the lifted collar curves remain in a compact subset of $B.\mathrm{openBox}$, making the set of $s \in [0, 1]$ with $c_{\mathrm{al}}^{-1}(H(s, [0, 1])) \subseteq \iota(B.\mathrm{openBox})$ both open and closed in $[0, 1]$, so every $H(s, t)$ lies in $\iota(B.\mathrm{openBox})$.
+  \item \emph{Lower cone inclusion and ray-to-ray propagation} (\lean{h_stepA} and \lean{h_stepB} inside \lean{exists_firstExitBoxGraph4}):
+  for any $(z_0, z')$ with $-h_0 \le z_0 < 0$, $\norm{z'} \le h_0/8$, and $\frac{7}{4}\norm{z'} < -z_0$, choose $t_{\mathrm{top}} = -\frac{1}{4}(-z_0 - \frac{7}{4}\norm{z'}) < 0$ and deform the vertical stem segment $[-4 h_0, t_{\mathrm{top}}] \times \{0\}$ through a $(5/6)$-cone smooth homotopy passing through $(z_0, z')$; Step~1 yields $c_{\mathrm{al}}^{-1}(z_0, z') \in \iota(B.\mathrm{openBox})$ (\lean{h_stepA}), placing $\{-h_0/4\} \times \overline{B}(0, r_{\mathrm{sp}})$ inside $\iota(B.\mathrm{openBox})$.
+  Similarly, whenever $z_0, T_{\mathrm{hi}} \in [-h_0/8, h_0/8]$ and $z_1, z_2 \in \overline{B}(0, r_{\mathrm{sp}})$ satisfy $z_0 + \frac{7}{4}\norm{z_2 - z_1} < T_{\mathrm{hi}}$ and the vertical segment $[-h_0/4, T_{\mathrm{hi}}] \times \{z_2\}$ maps via $c_{\mathrm{al}}^{-1}$ into $\iota(M)$, a $(5/6)$-cone homotopy anchored at the stem point $x_{\mathrm{stem}}(-h_0)$ (whose base curve stays in $\iota(M)$ via \lean{h_stepA} below $-h_0/4$ and along the $z_2$-ray above) propagates membership $c_{\mathrm{al}}^{-1}(z_0, z_1) \in \iota(B.\mathrm{openBox})$ (\lean{h_stepB}).
+  \item \emph{First-exit graph and $(7/4)$-Lipschitz bound:} for each $z \in \overline{B}(0, r_{\mathrm{sp}})$, define
+  \[
+    E(z) := \bigl\{t \in [-h_0/4, h_0/8] : c_{\mathrm{al}}^{-1}(t, z) \notin \iota(M)\bigr\}, \qquad
+    f(z) := \inf E(z).
+  \]
+  If $(t, z) \in \iota(M)$ for all $t \in [-h_0/4, h_0/8]$, then \lean{h_stepB} from the $z$-ray would force $p_{\mathrm{ext}} = c_{\mathrm{al}}^{-1}(0, 0) \in \iota(B.\mathrm{openBox})$ since $\frac{7}{4}\norm{z} \le \frac{7}{4} r_{\mathrm{sp}} < h_0/8$, a contradiction; thus $E(z)$ is nonempty and closed, $f(z) \in E(z)$, and $f(0) = 0$.
+  Applying \lean{h_stepB} between any two points $z_1, z_2 \in \overline{B}(0, r_{\mathrm{sp}})$ yields $\abs{f(z_1) - f(z_2)} \le \frac{7}{4}\norm{z_1 - z_2}$.
+  Along each vertical ray $y_0 \uparrow f(z)$, $\tau$ is strictly decreasing and~\eqref{eq:box-drift} prevents spatial exit from $B.\mathrm{openBox}$, so any positive limit $\tau_* > 0$ would yield an interior limit point in $B.\mathrm{openBox}$ mapped to $c_{\mathrm{al}}^{-1}(f(z), z) \in \iota(M)$, contradicting $f(z) \in E(z)$; hence $\tau(y_0, z) \to 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Anisotropic Sub-Ballistic Horn Separation and Cylinder Confinement}
+\label{sec:horn}
+
+In a spatially homogeneous Kasner spacetime~\cite{Miethke2024}, spatial translations are isometries, so a future-directed timelike curve can be shifted horizontally to fill a neighborhood of a collar slice.
+In an inhomogeneous collar~\eqref{eq:collar-metric}, horizontal translations distort both the exponents $(q(x), \alpha_i(x))$ (introducing factors $\tau^{O(\norm{\Delta x})} = e^{O(\abs{\log\tau}\norm{\Delta x})}$) and the coefficients $(N, A_{ij})$ (introducing $O((1 + \abs{\log\tau})\norm{\Delta x})$).
+Our key analytic mechanism is an explicit \emph{velocity-integral upward Gronwall shift family} that preserves the direction of the spatial velocity while shrinking its magnitude just enough to absorb the multiplicative metric perturbation~\eqref{eq:quad-pert}.
+
+\subsection{The Logarithmic Weight and Upward Gronwall Shift Family}
+
+For a local collar box $B$, define on $(0, 1]$ the antitone logarithmic spatial Lipschitz weight (\lean{collarLogWeight4}) and the exact antiderivative (\lean{collarGronwallPhi4}) of $m(\tau)\,C_{\mathrm{speed}}\,\tau^{\delta_0 - 1}$:
+\begin{align}
+  m(\tau) &:= C_M (1 - \log\tau) = C_M(1 + \abs{\log\tau}), \label{eq:log-weight}\\
+  \Phi(\tau) &:= C_M C_{\mathrm{speed}}\,\frac{\tau^{\delta_0}}{\delta_0}\Bigl(1 + \frac{1}{\delta_0} - \log\tau\Bigr). \label{eq:gronwall-phi}
+\end{align}
+Direct differentiation (\lean{hasDerivAt_collarGronwallPhi4}) confirms
+\[
+  \Phi'(\tau) = m(\tau)\,C_{\mathrm{speed}}\,\tau^{\delta_0 - 1} \qquad (\tau > 0),
+\]
+and $\Phi(\tau) \to 0$ as $\tau \downarrow 0$ since $\delta_0 > 0$.
+Set $E_{\max} := e^{2\Phi(T_1)}$ and define the universal shift threshold (\lean{collarGronwallEtaAllow4})
+\begin{equation}\label{eq:eta-allow}
+  \eta_{\mathrm{allow}}(B) :=
+  \min\Bigl\{\frac{1}{4 E_{\max}},\; \frac{C_M \rho_{\max}}{E_{\max}},\; \frac{C_M R_*}{16 E_{\max}}\Bigr\} > 0.
+\end{equation}
+
+\begin{lemma}[Upward Gronwall shift family; \lean{exists_upward_gronwall_shift_family4}]
+\label{lem:gronwall}
+Let $\beta : \R \to M$ be a smooth curve with $\beta([0, 1]) \subseteq B.\mathrm{openBox}$ lying spatially in $\overline{B}(x_*, 9 R_*/16)$ and strictly future $g$-timelike on $[0, 1]$.
+Then there exists a map $G_{\mathrm{pt}} : \R \times \R^3 \times \R \to M$ such that for any $r_a \le r_b$, $\delta_{\mathrm{tol}} > 0$, continuous $u_{\mathrm{cut}} : [r_a, r_b] \to (0, 1]$, and continuous $x_{\mathrm{tgt}} : [r_a, r_b] \to \R^3$ satisfying the terminal log-weighted proximity condition
+\begin{equation}\label{eq:gronwall-allow}
+  m\bigl(\tau(\beta(u_{\mathrm{cut}}(r)))\bigr)\,\norm{x_{\mathrm{tgt}}(r) - X(\beta(u_{\mathrm{cut}}(r)))}
+  \le \min\Bigl(\eta_{\mathrm{allow}}(B),\; \frac{C_M}{E_{\max}}\,\frac{\delta_{\mathrm{tol}}}{2}\Bigr),
+\end{equation}
+the family $\Gamma(r, v) := G_{\mathrm{pt}}(u_{\mathrm{cut}}(r), x_{\mathrm{tgt}}(r), v)$ is jointly continuous on $[r_a, r_b] \times [0, 1]$ and smooth, strictly future $g$-timelike in $v \in [0, 1]$ inside $B.\mathrm{openBox}$.
+Moreover, for every $r \in [r_a, r_b]$ and $v \in [0, 1]$, it satisfies $\tau(\Gamma(r, v)) = \tau(\beta(v\,u_{\mathrm{cut}}(r)))$, $\varphi(\Gamma(r, 1)) = (\tau(\beta(u_{\mathrm{cut}}(r))), x_{\mathrm{tgt}}(r))$, $\Gamma(r, v) = \beta(v\,u_{\mathrm{cut}}(r))$ whenever $x_{\mathrm{tgt}}(r) = X(\beta(u_{\mathrm{cut}}(r)))$, and $\norm{\varphi(\Gamma(r, v)) - \varphi(\beta(v\,u_{\mathrm{cut}}(r)))} < \delta_{\mathrm{tol}}$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+Smoothly clamp $\beta$ outside $[0, 1]$ within $B.\mathrm{openBox}$ and write $(\tau(w), X(w)) := \varphi(\beta(w))$.
+For fixed $r \in [r_a, r_b]$, set $u := u_{\mathrm{cut}}(r) \in (0, 1]$, $s := v u \in [0, u]$, and $\eta_0 := m(\tau(u))\norm{x_{\mathrm{tgt}}(r) - X(u)}$.
+Define the shifted collar curve $\widetilde{Y}(v) := (\tau(v u), \widetilde{X}(v))$ by the explicit velocity-integral correction
+\begin{equation}\label{eq:gronwall-integral}
+  \widetilde{X}(v) := x_{\mathrm{tgt}}(r) - \bigl(X(u) - X(v u)\bigr)
+  + 2\eta_0 \int_{v u}^{u} e^{2\Phi(\tau(w))}\,X'(w)\,\dd w.
+\end{equation}
+Clearly $\widetilde{X}(1) = x_{\mathrm{tgt}}(r)$ and $\widetilde{X}(v) = X(v u)$ when $\eta_0 = 0$.
+Differentiating~\eqref{eq:gronwall-integral} with respect to $v$ gives
+\begin{equation}\label{eq:gronwall-deriv}
+  \widetilde{X}'(v) = u\bigl(1 - \epsilon_s\bigr)\,X'(s),
+  \qquad
+  \epsilon_s := 2\eta_0\,e^{2\Phi(\tau(s))}.
+\end{equation}
+Since $\beta$ is future $g$-timelike in $B$, $\tau$ is strictly decreasing on $[0, 1]$ and satisfies
+\[
+  \norm{X'(w)} \le C_{\mathrm{speed}}\,\tau(w)^{\delta_0 - 1}(-\tau'(w)),
+  \qquad
+  m(\tau(w))\norm{X'(w)} \le -\frac{\dd}{\dd w}\Phi(\tau(w)).
+\]
+Because $m(\tau(s)) \le m(\tau(w)) \le m(\tau(u))$ for $0 \le s \le w \le u$, multiplying $\norm{\widetilde{X}(v) - X(s)}$ by $m(\tau(s))$ yields
+\begin{align*}
+  m(\tau(s))\norm{\widetilde{X}(v) - X(s)}
+  &\le m(\tau(u))\norm{x_{\mathrm{tgt}}(r) - X(u)}
+       + 2\eta_0 \int_{s}^{u} e^{2\Phi(\tau(w))}\,m(\tau(w))\norm{X'(w)}\,\dd w \\
+  &\le \eta_0 + \eta_0 \int_{s}^{u} \Bigl(-\frac{\dd}{\dd w} e^{2\Phi(\tau(w))}\Bigr)\,\dd w \\
+  &= \eta_0\bigl(1 + e^{2\Phi(\tau(s))} - e^{2\Phi(\tau(u))}\bigr)
+   \le \eta_0\,e^{2\Phi(\tau(s))} = \frac{\epsilon_s}{2},
+\end{align*}
+using $e^{2\Phi(\tau(u))} \ge 1$.
+By~\eqref{eq:eta-allow} and~\eqref{eq:gronwall-allow}, we obtain
+\begin{align*}
+  0 \le \epsilon_s \le 2\eta_0 E_{\max} &\le \frac{1}{2},
+  \qquad
+  (1 + \abs{\log\tau(s)})\norm{\widetilde{X}(v) - X(s)} \le \rho_{\max}, \\
+  \norm{\widetilde{X}(v) - X(s)} &\le \min\Bigl(\frac{R_*}{16},\; \frac{\delta_{\mathrm{tol}}}{2}\Bigr),
+\end{align*}
+which keeps $\widetilde{X}(v) \in B(x_*, 3 R_*/4)$.
+Crucially, because $\widetilde{X}'(v)$ is a scalar multiple of $u X'(s)$, the multiplicative perturbation bound~\eqref{eq:quad-pert} together with $(1 - \epsilon)^2(1 + \epsilon/2) = 1 - \frac{3}{2}\epsilon + \frac{1}{2}\epsilon^3 \le 1$ on $[0, 1/2]$ yields
+\begin{align*}
+  Q\bigl(\tau(s), \widetilde{X}(v); \widetilde{X}'(v)\bigr)
+  &\le (1 - \epsilon_s)^2 \Bigl(1 + \frac{\epsilon_s}{2}\Bigr)\, u^2\, Q(\tau(s), X(s); X'(s)) \\
+  &\le u^2\, Q(\tau(s), X(s); X'(s))
+   < \bigl(u \tau'(s)\bigr)^2 = \bigl(\widetilde{\tau}'(v)\bigr)^2,
+\end{align*}
+proving strict future $g$-timelikeness on $[0, 1]$ without requiring any extra timelike slack beyond strict timelikeness of $\beta$.
+\end{proof}
+
+\subsection{Compact Hybrid Separator and Collar Cylinder Confinement}
+
+Fix the nested boundary-chart scales from Proposition~\ref{prop:first-exit}:
+\[
+  \eta := \frac{r_{\mathrm{sp}}}{4}, \qquad
+  y_+ := \frac{\eta}{64}, \qquad
+  y_- := \frac{y_+}{4},
+\]
+and define the open future-oriented overlap (\lean{boxBoundaryOverlap4})
+\begin{equation}\label{eq:ubox}
+  U_{\mathrm{box}} := \bigl\{q \in B.\mathrm{openBox} : \iota(q) \in c_{\mathrm{al}}.\mathrm{source},\; c_{\mathrm{al}}(\iota(q)) \in \mathcal{C}(\varepsilon_0, R_1),\; g_{\mathrm{ext}}(\dd\iota_q(T_q), \partial_{y_0}) < 0\bigr\}.
+\end{equation}
+Notice that $U_{\mathrm{box}}$ does \emph{not} presuppose $y_0 < f(z)$; instead, a separate continuity barrier (\lean{under_graph_of_continuous_path4}) proves that any continuous path in $U_{\mathrm{box}}$ starting below $f$ and staying spatially inside $\overline{B}(0, r_{\mathrm{sp}})$ must remain strictly below $y_0 = f(z)$ because $(f(z), z) \notin c_{\mathrm{al}}(\iota(M))$.
+Define the asymmetric slope-$2$ diamond (\lean{diamondStar4})
+\[
+  D_*(\eta) := \bigl\{y \in \R^4 : -3\eta + 2\norm{\pi_{\mathrm{sp}}(y)} < y_0 < \tfrac{\eta}{6} - 2\norm{\pi_{\mathrm{sp}}(y)}\bigr\}.
+\]
+Its closure $\overline{D_*(\eta)}$ is compact inside $\overline{B}(0, 4\eta) \subseteq \mathcal{C}(\varepsilon_0, R_1)$.
+Let $W_{99} := \{q \in U_{\mathrm{box}} : c_{\mathrm{al}}(\iota(q)) \in D_*(0.99\eta)\}$ and $W_\eta := \{q \in U_{\mathrm{box}} : c_{\mathrm{al}}(\iota(q)) \in D_*(\eta)\}$.
+Let $D_{\mathrm{hyb}} \subseteq U_{\mathrm{box}}$ consist of points with $y_0 > -y_+ + \frac{5}{6}\norm{z}$ that can reach some stem point $x_{\mathrm{stem}}(-s)$ ($s \in (0, y_+)$) by a future-timelike path in $U_{\mathrm{box}}$, and let $I^+_{U_{\mathrm{box}}}(x_{\mathrm{stem}}(-y_-))$ be the local chronological future of $x_{\mathrm{stem}}(-y_-)$ in $U_{\mathrm{box}}$.
+The set
+\[
+  K_{\mathrm{sep}} := \overline{D_{\mathrm{hyb}} \setminus I^+_{U_{\mathrm{box}}}(x_{\mathrm{stem}}(-y_-))}
+\]
+is compact and contained in $W_{99}$, and every smooth future-timelike curve in $U_{\mathrm{box}}$ starting below the cone $y_0 = -y_+ + \frac{5}{6}\norm{z}$ and terminating at $x_{\mathrm{stem}}(-s_0)$ ($0 < s_0 < y_-$) must intersect $K_{\mathrm{sep}}$ (\lean{exists_compact_hybrid_separator4}).
+
+\begin{proposition}[$W$-separation confinement; \lean{exists_mu_diamondStar_confinement4}]
+\label{prop:w-confine}
+There exists $\mu \in (0, y_-)$ such that every continuous path $\sigma : [0, R_{\mathrm{end}}] \to B.\mathrm{openBox}$ ($R_{\mathrm{end}} > 0$) starting at $\sigma(0) = x_{\mathrm{stem}}(-\mu)$ that obeys the $(6/5)$-cone bound in $c_{\mathrm{al}}$ on every initial prefix in $U_{\mathrm{box}}$ and the sub-ballistic collar drift bound~\eqref{eq:subballistic-drift} everywhere on $[0, R_{\mathrm{end}}]$ remains inside $W_\eta$ and strictly below the boundary graph $y_0 < f(z)$ on all of $[0, R_{\mathrm{end}}]$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Because $\varphi(K_{\mathrm{sep}})$ is compact inside the open collar preimage of $W_{99}$, there is a thickening radius $\delta_K > 0$ such that the $\delta_K$-neighborhood of $\varphi(K_{\mathrm{sep}})$ maps into $W_{99}$.
+Similarly, pick $\delta_{\mathrm{st},3} > 0$ so that the $\delta_{\mathrm{st},3}$-ball around $\varphi(x_{\mathrm{stem}}(-3\eta))$ maps into the open region $V_{\mathrm{start},3} \subseteq U_{\mathrm{box}}$ lying strictly below $y_0 = -y_+ + \frac{5}{6}\norm{z}$.
+Set $\delta_{\mathrm{tol}} := \min(\delta_K, \delta_{\mathrm{st},3})$, $\eta_{\mathrm{cap,sep}} := \min(\eta_{\mathrm{allow}}(B), (C_M/E_{\max})(\delta_{\mathrm{tol}}/2))$, and $C_{\mathrm{env},2} := 2 C_M (1 + 2/\delta_0)(C_{\mathrm{speed}}/\delta_0)$, and choose $\mu \in (0, y_-)$ sufficiently small so that
+\[
+  C_{\mathrm{env},2}\,\tau\bigl(x_{\mathrm{stem}}(-\mu)\bigr)^{\delta_0/2} < \eta_{\mathrm{cap,sep}}.
+\]
+Suppose for contradiction that an admissible path $\sigma$ exits $W_\eta$.
+Let $r_{\mathrm{exit}} \in (0, R_{\mathrm{end}}]$ be its first exit from $W_\eta$.
+Using the $(6/5)$-cone constraint against the slope-$2$ boundaries of $D_*(\eta)$ together with \lean{under_graph_of_continuous_path4}, the exit point $q_{\mathrm{exit}} := \sigma(r_{\mathrm{exit}}) \in U_{\mathrm{box}}$ lies on the upper boundary $y_0 = \frac{\eta}{6} - 2\norm{z}$ with $\norm{z} \le \frac{19}{24}\eta$ and $y_0 < f(z)$.
+By \lean{exists_diamondStar_upper_escape4}, there exists a smooth future-$g$-timelike escape curve $\alpha_{\mathrm{esc}} : [0, 1] \to U_{\mathrm{box}} \setminus W_{99}$ starting at $\alpha_{\mathrm{esc}}(0) = x_{\mathrm{stem}}(-3\eta)$, ending at $\alpha_{\mathrm{esc}}(1) = \sigma(r_{\mathrm{exit}})$, lying spatially in $\overline{B}(x_*, 9 R_*/16)$, and avoiding $W_{99}$ on all of $[0, 1]$.
+Because $\tau_{\mathrm{esc}}(u) := \tau(\alpha_{\mathrm{esc}}(u))$ is continuous and strictly decreasing from $\tau(x_{\mathrm{stem}}(-3\eta)) > \tau(\sigma(0))$ down to $\tau(\sigma(r_{\mathrm{exit}}))$, it admits a continuous inverse $\tau_{\mathrm{esc}}^{-1}$ on $[\tau(\sigma(r_{\mathrm{exit}})), \tau(\sigma(0))]$.
+For every $r \in [0, r_{\mathrm{exit}}]$, set
+\[
+  u_{\mathrm{cut}}(r) := \tau_{\mathrm{esc}}^{-1}\bigl(\tau(\sigma(r))\bigr) \in (0, 1],
+  \qquad
+  x_{\mathrm{tgt}}(r) := X(\sigma(r)),
+\]
+so that $\tau_{\mathrm{esc}}(u_{\mathrm{cut}}(r)) = \tau(\sigma(r))$, $u_{\mathrm{cut}}(r_{\mathrm{exit}}) = 1$, and $x_{\mathrm{tgt}}(r_{\mathrm{exit}}) = X(\alpha_{\mathrm{esc}}(1))$.
+Applying the sub-ballistic drift bound~\eqref{eq:subballistic-drift} along both $\sigma|_{[r, r_{\mathrm{exit}}]}$ and $\alpha_{\mathrm{esc}}|_{[u_{\mathrm{cut}}(r), 1]}$ and combining via $X(\sigma(r_{\mathrm{exit}}))$ yields $\norm{x_{\mathrm{tgt}}(r) - X(\alpha_{\mathrm{esc}}(u_{\mathrm{cut}}(r)))} \le 2(C_{\mathrm{speed}}/\delta_0)\tau(\sigma(r))^{\delta_0}$; since $C_{\mathrm{env},2}\,\tau(x_{\mathrm{stem}}(-\mu))^{\delta_0/2} < \eta_{\mathrm{cap,sep}}$, the proximity condition~\eqref{eq:gronwall-allow} holds uniformly on $[0, r_{\mathrm{exit}}]$.
+Lemma~\ref{lem:gronwall} therefore yields a jointly continuous 1-parameter family $\Gamma : [0, r_{\mathrm{exit}}] \times [0, 1] \to B.\mathrm{openBox}$ of smooth future-$g$-timelike curves satisfying $\Gamma(r, 1) = \sigma(r)$, $\norm{\varphi(\Gamma(r, v)) - \varphi(\alpha_{\mathrm{esc}}(v\,u_{\mathrm{cut}}(r)))} < \delta_{\mathrm{tol}}$, and zero shift at $r = r_{\mathrm{exit}}$ ($\Gamma(r_{\mathrm{exit}}, v) = \alpha_{\mathrm{esc}}(v) \in U_{\mathrm{box}}$).
+Because $\Gamma(r, 0) \in V_{\mathrm{start},3} \subseteq U_{\mathrm{box}}$ (via $\delta_{\mathrm{tol}} \le \delta_{\mathrm{st},3}$) and $\Gamma(r, 1) = \sigma(r) \in U_{\mathrm{box}}$ satisfies $y_0 \le \eta/6 \le h_0$ for all $r \in [0, r_{\mathrm{exit}}]$, the clopen bootstrap lemma \lean{gronwall_family_stays_in_Ubox4} keeps the entire family $\Gamma([0, r_{\mathrm{exit}}] \times [0, 1])$ inside $U_{\mathrm{box}}$.
+Evaluating at $r = 0$, the curve $v \mapsto \Gamma(0, v)$ is a smooth future-timelike curve in $U_{\mathrm{box}}$ starting below $y_0 = -y_+ + \frac{5}{6}\norm{z}$ and terminating at $\Gamma(0, 1) = \sigma(0) = x_{\mathrm{stem}}(-\mu)$.
+By \lean{exists_compact_hybrid_separator4}, $\Gamma(0, v_{\mathrm{hit}}) \in K_{\mathrm{sep}}$ for some $v_{\mathrm{hit}} \in [0, 1]$; since $\delta_{\mathrm{tol}} \le \delta_K$, the $\delta_K$-thickening forces $\alpha_{\mathrm{esc}}(v_{\mathrm{hit}} u_{\mathrm{cut}}(0)) \in W_{99}$, contradicting $\alpha_{\mathrm{esc}}([0, 1]) \cap W_{99} = \emptyset$.
+Finally, \lean{under_graph_of_continuous_path4} implies $y_0 < f(z)$ along all of $\sigma$.
+\end{proof}
+
+Connecting $x_{\mathrm{stem}}(-\mu)$ through the intermediate stem point $p_{\mathrm{center}} := x_{\mathrm{stem}}(-\mu/2)$ and sweeping out every point $(\tau, x)$ of a small collar cylinder via piecewise-smooth future-directed collar paths satisfying the hypotheses of Proposition~\ref{prop:w-confine} yields:
+
+\begin{theorem}[Collar cylinder confinement; \lean{exists_collarCylinder_in_underGraph4}]
+\label{thm:cylinder}
+Given a first-exit boundary graph $G$ from Proposition~\ref{prop:first-exit}, there exist $x_{\mathrm{center}} \in \R^3$, $\tau_{\mathrm{cyl}} \in (0, B.T_1/2]$, and $\delta_{\mathrm{cyl}} > 0$ with $\overline{B}(x_{\mathrm{center}}, \delta_{\mathrm{cyl}}) \subseteq \overline{B}(x_*, B.R_*)$ such that for every $\tau \in (0, \tau_{\mathrm{cyl}}]$ and $x \in \overline{B}(x_{\mathrm{center}}, \delta_{\mathrm{cyl}})$, the point $q(\tau, x) := \varphi^{-1}(\tau, x)$ lies in $B.\mathrm{openBox}$, $\iota(q(\tau, x)) \in c_{\mathrm{al}}.\mathrm{source}$, and its boundary-chart coordinates $(y_0, z) := c_{\mathrm{al}}(\iota(q(\tau, x)))$ satisfy
+\begin{equation}\label{eq:cyl-confine}
+  \norm{z} \le \frac{r_{\mathrm{sp}}}{2}, \qquad
+  -\frac{h_0}{5} < y_0 < f(z).
+\end{equation}
+\end{theorem}
+
+\section{Slice-Length Obstruction and Global Results}
+\label{sec:obstruction}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}(1)}{1.6(1)}: Local Collar \texorpdfstring{$C^0$}{C0} Obstruction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Suppose for contradiction that $p_{\mathrm{ext}} \in \partial^+_C \iota(M)$ for a proper $C^0$ extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$.
+Proposition~\ref{prop:first-exit} provides the aligned chart $c_{\mathrm{al}}$ and $(7/4)$-Lipschitz first-exit graph $y_0 = f(z)$ on $\overline{B}(0, r_{\mathrm{sp}})$, and Theorem~\ref{thm:cylinder} yields the confined collar cylinder $(0, \tau_{\mathrm{cyl}}] \times \overline{B}(x_{\mathrm{center}}, \delta_{\mathrm{cyl}})$.
+Let $\Omega := \{(y_0, z) \in \R \times \R^3 : \norm{z} < r_{\mathrm{sp}},\; -h_0/4 < y_0 < f(z)\}$.
+Since $f$ is continuous on $\overline{B}(0, r_{\mathrm{sp}})$, $\Omega$ is open, and pulling back $c_{\mathrm{al}}$ along $\iota$ defines a smooth coordinate transition $Y_\Omega(y_0, z) = (\tau_\Omega(y_0, z), X_\Omega(y_0, z))$ into collar coordinates on $\Omega$.
+Because $\partial_{y_0}$ is strictly future-timelike in $c_{\mathrm{al}}$ and $g(T, -\partial_\tau) < 0$ in the collar, we have $\partial_{y_0} \tau_\Omega(y_0, z) < 0$ everywhere on $\Omega$.
+
+Fix the interior base altitude $y_{\mathrm{lo}} := -h_0/5$; since $\abs{f(z)} \le \frac{7}{4}\norm{z} \le \frac{7}{128} h_0 < \frac{1}{5} h_0$ on $\overline{B}(0, r_{\mathrm{sp}}/2)$, we have $(y_{\mathrm{lo}}, z) \in \Omega$ for every $z \in \overline{B}(0, r_{\mathrm{sp}}/2)$.
+By compactness, $\tau_{\mathrm{base}} := \min_{\norm{z} \le r_{\mathrm{sp}}/2} \tau_\Omega(y_{\mathrm{lo}}, z) > 0$.
+Set $\delta_x := \delta_{\mathrm{cyl}}/2 > 0$, and let $x_p := x_{\mathrm{center}} - \delta_x e_1$ and $x_q := x_{\mathrm{center}} + \delta_x e_1$ in $\overline{B}(x_{\mathrm{center}}, \delta_{\mathrm{cyl}})$, where $e_1 = (1, 0, 0)$ is the expanding spatial basis direction ($\alpha_1 \le \alpha_{\mathrm{neg,max}} < 0$).
+Choose $\varepsilon \in (0, \min(\tau_{\mathrm{cyl}}, \tau_{\mathrm{base}}/2, 1))$ sufficiently small so that
+\begin{equation}\label{eq:eps-blowup}
+  4 \delta_x^2 \lambda_{\min}\,\varepsilon^{2\alpha_{\mathrm{neg,max}}} > 2 r_{\mathrm{sp}}^2.
+\end{equation}
+Let $(y_{0,p}, z_p) := c_{\mathrm{al}}(\iota(\varphi^{-1}(\varepsilon, x_p)))$ and $(y_{0,q}, z_q) := c_{\mathrm{al}}(\iota(\varphi^{-1}(\varepsilon, x_q)))$; by~\eqref{eq:cyl-confine}, $\norm{z_p}, \norm{z_q} \le r_{\mathrm{sp}}/2$ and $y_{0,p}, y_{0,q} \in (y_{\mathrm{lo}}, f(z))$.
+Consider the straight spatial segment $z_{\mathrm{line}}(s) := (1 - s) z_p + s z_q$ for $s \in [0, 1]$, which satisfies $\norm{z_{\mathrm{line}}(s)} \le r_{\mathrm{sp}}/2$ by convexity.
+
+For each $s \in [0, 1]$, the function $y_0 \mapsto \tau_\Omega(y_0, z_{\mathrm{line}}(s))$ is smooth and strictly decreasing on $[y_{\mathrm{lo}}, f(z_{\mathrm{line}}(s)))$, satisfies $\tau_\Omega(y_{\mathrm{lo}}, z_{\mathrm{line}}(s)) \ge \tau_{\mathrm{base}} > \varepsilon$, and tends to $0 < \varepsilon$ as $y_0 \uparrow f(z_{\mathrm{line}}(s))$ by Proposition~\ref{prop:first-exit}(iv).
+Hence there is a unique $\phi(s) \in (y_{\mathrm{lo}}, f(z_{\mathrm{line}}(s)))$ with $\tau_\Omega(\phi(s), z_{\mathrm{line}}(s)) = \varepsilon$, with $\phi(0) = y_{0,p}$ and $\phi(1) = y_{0,q}$.
+Using $\partial_{y_0}\tau_\Omega < 0$, the implicit function theorem yields that $\phi$ is continuous on $[0, 1]$ and differentiable on $(0, 1)$.
+
+Applying the mean value theorem to the first spatial collar coordinate $X_{\Omega, 1}(\phi(s), z_{\mathrm{line}}(s))$ on $[0, 1]$, which moves from $x_{\mathrm{center}, 1} - \delta_x$ to $x_{\mathrm{center}, 1} + \delta_x$, yields $s_* \in (0, 1)$ at which the tangent vector $v_* \in T_{q_*} M$ to the slice curve $s \mapsto \iota^{-1}(c_{\mathrm{al}}^{-1}(\phi(s), z_{\mathrm{line}}(s)))$ has:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $c_{\mathrm{al}}$-components $v_{\mathrm{al}} = (\phi'(s_*), z_q - z_p)$ with $\norm{z_q - z_p} \le \norm{z_q} + \norm{z_p} \le r_{\mathrm{sp}}$;
+  \item collar-chart components $w_{\mathrm{col}} = (0, w_{\mathrm{col}}^1, w_{\mathrm{col}}^2, w_{\mathrm{col}}^3)$ with $w_{\mathrm{col}}^0 = 0$ (since $\tau_\Omega \equiv \varepsilon$ along the curve) and $w_{\mathrm{col}}^1 = 2\delta_x$.
+\end{itemize}
+Evaluating $g_{q_*}(v_*, v_*)$ in the $(1/500)$-nearly-Minkowski chart $c_{\mathrm{al}}$ via $\iota^* g_{\mathrm{ext}} = g$ gives
+\[
+  g_{q_*}(v_*, v_*)
+  \le -\phi'(s_*)^2 + \norm{z_q - z_p}^2 + \frac{1}{125}\bigl(\phi'(s_*)^2 + \norm{z_q - z_p}^2\bigr)
+  \le 2 r_{\mathrm{sp}}^2.
+\]
+On the other hand, evaluating $g_{q_*}(v_*, v_*)$ in the collar chart~\eqref{eq:collar-metric} at $\tau = \varepsilon$ with $w_{\mathrm{col}}^0 = 0$ and setting $u_i := \varepsilon^{\alpha_i(x_{q_*})} w_{\mathrm{col}}^i$ gives, by~\eqref{eq:box-bounds}--\eqref{eq:box-exp} and $\varepsilon \le 1$,
+\begin{align*}
+  g_{q_*}(v_*, v_*)
+  &= \sum_{i,j=1}^{3} A_{ij}(\varepsilon, x_{q_*})\, u_i u_j
+  \ge \lambda_{\min} \norm{u}^2 \\
+  &\ge \lambda_{\min} u_1^2
+  = \lambda_{\min} \bigl(\varepsilon^{\alpha_1(x_{q_*})} \cdot 2\delta_x\bigr)^2
+  \ge 4 \delta_x^2 \lambda_{\min}\,\varepsilon^{2\alpha_{\mathrm{neg,max}}}.
+\end{align*}
+Combining the two bounds contradicts~\eqref{eq:eps-blowup}.
+Thus $\partial^+_C \iota(M) = \emptyset$.
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}(2)}{1.6(2)}: Global Non-Compact Future \texorpdfstring{$C^0$}{C0}-Inextendibility}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+Suppose $(M, g, T)$ admits a proper $C^0$ extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, \iota)$ with $p_{\mathrm{ext}} \in \partial^+\iota(M)$ witnessed by a smooth future-timelike curve $\gamma : \R \to M_{\mathrm{ext}}$ ending at $\gamma(1) = p_{\mathrm{ext}}$.
+Since $U_C = M$ and $U_{\mathrm{sp}} = \R^3$, the curve lifts on $[0, 1)$ to $(\tau(s), X(s)) \in (0, T_0) \times \R^3$ with $\tau'(s) < 0$.
+By~\eqref{eq:global-speed-lead} and timelikeness $Q(\tau, X; X') < (\tau')^2$, the leading coordinate satisfies $\abs{X'_{j_{\mathrm{lead}}}(s)} \le M_{\mathrm{speed}}(\tau(s))(-\tau'(s))$ on $[1/2, 1)$.
+Setting $\Phi_{\mathrm{env}}(s) := \int_{\tau(s)}^{\tau(1/2)} M_{\mathrm{speed}}(t)\,\dd t$, the function $\Phi_{\mathrm{env}}$ is monotone increasing and bounded above by $\int_0^{T_0} M_{\mathrm{speed}}(t)\,\dd t < \infty$, while $\abs{X_{j_{\mathrm{lead}}}(s_2) - X_{j_{\mathrm{lead}}}(s_1)} \le \Phi_{\mathrm{env}}(s_2) - \Phi_{\mathrm{env}}(s_1)$ for $1/2 \le s_1 \le s_2 < 1$ (\lean{tendsto_coord_of_integrable_speed_envelope}).
+Hence $X_{j_{\mathrm{lead}}}(s)$ is Cauchy as $s \uparrow 1$, so it remains bounded in some slab $\abs{X_{j_{\mathrm{lead}}}(s)} \le R$.
+Applying~\eqref{eq:global-speed-slab} with $M_R \in L^1((0, T_0))$ in the same way shows that all three coordinates $X(s)$ converge to a finite limit $x_* \in \R^3$ as $s \uparrow 1$.
+Since $s \mapsto \tau(s)$ is strictly decreasing on $[1/2, 1)$ with values in $(0, T_0)$, it converges to some $\tau_* \in [0, T_0)$; if $\tau_* > 0$, then $(\tau_*, x_*) \in (0, T_0) \times \R^3$, so $\gamma(s) \to \iota(\varphi^{-1}(\tau_*, x_*)) \in \iota(M)$, contradicting $p_{\mathrm{ext}} \notin \iota(M)$ in Hausdorff $M_{\mathrm{ext}}$.
+Hence $\tau_* = 0$, so $p_{\mathrm{ext}} \in \partial^+_C\iota(M)$, contradicting Theorem~\ref{thm:main}(1).
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}(3)}{1.6(3)}: Fournodavlos--Luk Specialization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+On the vacuum Kasner circle $\sum_{i=1}^3 p_i = \sum_{i=1}^3 p_i^2 = 1$ with $p_1 < p_2 < p_3 < 1$, elementary algebra (\lean{kasner_circle_ordered_bounds}) yields $p_1 < 0$ (since $2(p_1 p_2 + p_1 p_3 + p_2 p_3) = 0$) and $-1/3 \le p_i < 1$ for all $i \in \{1, 2, 3\}$ (from $(3 p_i + 1)(1 - p_i) \ge 0$).
+Writing the metric~\eqref{eq:fl-metric} in the form~\eqref{eq:collar-metric} with $q \equiv 0$, $N \equiv 1$, $\alpha_i := p_i$, and
+\[
+  A_{ij}(t, x) := a_{ij}(t, x)\, t^{\Delta_{ij}(x)}, \qquad
+  \Delta_{ij}(x) := 2 \max\{p_i(x), p_j(x)\} - p_i(x) - p_j(x) = \abs{p_i(x) - p_j(x)},
+\]
+we have $\Delta_{ii} \equiv 0$ and $\Delta_{ij}(x) > 0$ for all $i \neq j$ by strict ordering $p_1 < p_2 < p_3$.
+Therefore, as $(t, y) \to (0^+, x_*)$, $A_{ii}(t, y) \to c_0(x_*)_{ii} > 0$ while $A_{ij}(t, y) \to 0$ for $i \neq j$, so the boundary limit $A_0(x_*) = \diag(c_0(x_*)_{11}, c_0(x_*)_{22}, c_0(x_*)_{33})$ is symmetric and positive-definite at each $x_* \in U_{\mathrm{sp}}$.
+Local spatial log-Lipschitz regularity of $A_{ij}$ follows from that of $a_{ij}$, the Lipschitz regularity of $p_k$, and the mean-value inequality $\abs{t^u - t^v} \le \abs{\log t}\abs{u - v}$ for $0 < t \le 1$ and $u, v \ge 0$ (\lean{abs_rpow_sub_le_abs_log_mul}).
+Thus every local Fournodavlos--Luk collar under $g(T, -\partial_t) < 0$ converts to an \lean{AsymptoticallyKasnerCollar4} (\lean{fournodavlosLukToAsymptoticallyKasnerCollar4}), proving local crushing-boundary emptiness by Theorem~\ref{thm:main}(1).
+
+If $F$ is global with uniform gap $p_3(x) \le 1 - \delta_{\mathrm{gap}}$ and coercivity constant $c_{\mathrm{coerc}} > 0$ in~\eqref{eq:fl-coercive}, define (\lean{isGlobalAsymptoticallyKasner_of_globalFournodavlosLuk})
+\[
+  M_{\mathrm{env}}(t) := \frac{t^{\delta_{\mathrm{gap}} - 1} + t^{1/3}}{\sqrt{c_{\mathrm{coerc}}}} \in L^1((0, T_0)).
+\]
+For $t \in (0, 1]$, $p_i(x) \le 1 - \delta_{\mathrm{gap}}$ implies $t^{p_i(x)} \ge t^{1 - \delta_{\mathrm{gap}}}$, so $t^{\delta_{\mathrm{gap}} - 1} t^{p_i(x)} \ge 1$; for $t > 1$, $p_i(x) \ge -1/3$ implies $t^{p_i(x)} \ge t^{-1/3}$, so $t^{1/3} t^{p_i(x)} \ge 1$.
+In both regimes $(t^{\delta_{\mathrm{gap}} - 1} + t^{1/3})^2 t^{2 p_i(x)} \ge 1$, giving
+\[
+  \norm{\xi}^2
+  \le M_{\mathrm{env}}(t)^2 c_{\mathrm{coerc}} \sum_{i=1}^{3} t^{2 p_i(x)} \xi_i^2
+  \le M_{\mathrm{env}}(t)^2 \sum_{i,j=1}^{3} a_{ij}(t, x)\, t^{2 \max\{p_i(x), p_j(x)\}} \xi_i \xi_j.
+\]
+Hence $C$ satisfies Definition~\ref{def:global-collar}, proving global future $C^0$-inextendibility by Theorem~\ref{thm:main}(2).
+Finally, under a big-bang orientation $T_{\mathrm{past}}$ with $g(T_{\mathrm{past}}, \partial_t) < 0$, reversing the time orientation to $T_{\mathrm{rev}} := -T_{\mathrm{past}}$ (\lean{reverseTimeOrientation4}) satisfies $g(T_{\mathrm{rev}}, -\partial_t) < 0$ and maps any nonempty $\partial^-\iota(M)$ for $T_{\mathrm{past}}$ to a nonempty $\partial^+\iota(M)$ for $T_{\mathrm{rev}}$, yielding $\neg\,\text{\lean{IsPastC0Extendible4}}\;g\;T_{\mathrm{past}}$.
+\end{proof}
+
+\section{Explicit Four-Dimensional Pure Einstein Vacuum Witnesses}
+\label{sec:witnesses}
+
+To model smooth connected non-compact manifolds $(0, T_0) \times \R^3$ directly on $\R^4$ (\lean{Vec4}) without boundary, \lean{DiagonalCollarGeometry.lean} introduces a global one-dimensional diffeomorphism $\sigma_{\mathrm{collar}} : \R \to (0, T_0)$ (\lean{sigmaCollar}), an induced four-dimensional global chart \lean{collarChart4}, and a diagonal $(\tau, \theta)$-collar framework \lean{DiagCollarData4} for metrics
+\begin{equation}\label{eq:diag-collar}
+  g = -e^{2 f_0(\tau, \theta)}\,\dd\tau^2
+      + e^{2 f_1(\tau, \theta)}\,\dd z^2
+      + e^{2 f_2(\tau, \theta)}\,\dd\theta^2
+      + e^{2 f_3(\tau, \theta)}\,\dd y^2
+\end{equation}
+on $(0, T_0)_\tau \times \R^3_{(z, \theta, y)}$, where $x = (z, \theta, y)$ maps to $(x^1, x^2, x^3)$ (Lean indices $0, 1, 2 : \mathrm{Fin}\,3$).
+Explicit Levi-Civita Christoffel symbols, intrinsic Ricci tensor components $\Ric(g)$ (matching \lean{LorentzianMetric.IsVacuum} in \lean{TruthMines.Core.Geometry.Lorentzian.Vacuum}), and lowered Riemann curvature components $R_{abcd} = g(R(e_a, e_b) e_c, e_d)$ (matching \lean{LoweredRiemann}) are computed in \lean{DiagonalCollarGeometry.lean} directly from $(f_\mu, \partial_\tau f_\mu, \partial_\theta f_\mu, \partial_\tau^2 f_\mu, \partial_\tau \partial_\theta f_\mu, \partial_\theta^2 f_\mu)$.
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}(4)}{1.6(4)}: Inhomogeneous Polarized Gowdy Vacuum Witness}
+
+On $(0, 2)_\tau \times \R^3_{(z, \theta, y)}$, define (\lean{gowdyDiagData})
+\begin{align}
+  q(\theta) &:= \frac{3}{4} + \frac{\theta^2}{2} + \frac{\theta^4}{16}, \qquad
+  \psi_{\mathrm{rem}}(\tau) := \frac{1}{8}\tau^2(\log\tau - 1), \label{eq:gowdy-q-psi}\\
+  a_{\mathrm{rem}}(\tau, \theta) &:=
+    \frac{1}{4}\tau^2(\log\tau - 1)
+    + \frac{1}{16}\tau^2\theta^2\bigl(2(\log\tau)^2 - \log\tau\bigr)
+    + \tau^4\Bigl(\frac{(\log\tau)^2}{64} - \frac{3\log\tau}{128} + \frac{5}{512}\Bigr), \label{eq:gowdy-arem}
+\end{align}
+and set $f_0(\tau, \theta) = f_2(\tau, \theta) := q(\theta)\log\tau + a_{\mathrm{rem}}(\tau, \theta)$, together with
+\[
+  f_1(\tau, \theta) := \Bigl(-\frac{1}{2} - \frac{\theta^2}{4}\Bigr)\log\tau - \psi_{\mathrm{rem}}(\tau),
+  \qquad
+  f_3(\tau, \theta) := \Bigl(\frac{3}{2} + \frac{\theta^2}{4}\Bigr)\log\tau + \psi_{\mathrm{rem}}(\tau).
+\]
+In Lean, symbolic verification of all coordinate Ricci components directly from these closed-form derivatives establishes \lean{gowdyDiagData_isVacuum} ($\Ric(g) = 0$ everywhere on $(0, 2) \times \R^3$).
+(Geometrically---as accompanying context---the orbit area satisfies $f_1 + f_3 = \log\tau$, the polarized Gowdy wave potential $W(\tau, \theta) := \frac{1}{2}(f_3 - f_1) = (1 + \theta^2/4)\log\tau + \psi_{\mathrm{rem}}(\tau)$ solves $W_{\tau\tau} + \tau^{-1} W_\tau - W_{\theta\theta} = 0$, and $f_0$ integrates the Gowdy constraints $f_{0,\tau} = \tau(W_\tau^2 + W_\theta^2) - \frac{1}{4\tau}$ and $f_{0,\theta} = 2\tau W_\tau W_\theta$.)
+
+Writing $g$ in the collar form~\eqref{eq:collar-metric} with $T_0 = 2$, $N(\tau, x) = e^{a_{\mathrm{rem}}(\tau, \theta)}$, $N_0 \equiv 1$, $A_0 \equiv I_3$,
+\[
+  A(\tau, x) = \diag\bigl(e^{-2\psi_{\mathrm{rem}}(\tau)},\; e^{2 a_{\mathrm{rem}}(\tau, \theta)},\; e^{2\psi_{\mathrm{rem}}(\tau)}\bigr),
+\]
+and unnormalized exponents
+\[
+  \alpha_1(x) = -\frac{1}{2} - \frac{\theta^2}{4}, \qquad
+  \alpha_2(x) = q(\theta), \qquad
+  \alpha_3(x) = \frac{3}{2} + \frac{\theta^2}{4},
+\]
+we verify directly that:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $1 + q(\theta) = \frac{7}{4} + \frac{\theta^2}{2} + \frac{\theta^4}{16} > 0$, $\alpha_1 < 0$, and $\alpha_i - q < 1$ everywhere (since $\alpha_1 - q = -\frac{5}{4} - \frac{3\theta^2}{4} - \frac{\theta^4}{16} < 0$, $\alpha_2 - q = 0$, and $\alpha_3 - q = \frac{3}{4} - \frac{\theta^2}{4} - \frac{\theta^4}{16} \le \frac{3}{4} < 1$).
+  \item The normalized exponents $p_i(x) := \alpha_i(x)/(1 + q(\theta))$ satisfy $\sum_{i=1}^3 p_i(x) = \sum_{i=1}^3 p_i(x)^2 = 1$, $p_1(x) < 0$, and $0 < p_2(x), p_3(x) < 1$ for all $x \in \R^3$.
+  They vary genuinely across space: Lean checks $p_1(0) = -2/7 \neq -6/19 = p_1(2)$, corresponding to $(p_1, p_2, p_3) = (-2/7, 3/7, 6/7)$ at $\theta = 0$ and $(-6/19, 15/19, 10/19)$ at $\theta = 2$.
+  (As a supplementary observation not separately asserted in Theorem~\ref{thm:main}, $p_2(\theta)$ and $p_3(\theta)$ cross at $\theta = \sqrt{2}$ where $(p_1, p_2, p_3) = (-1/3, 2/3, 2/3)$, illustrating that Theorem~\ref{thm:main} accommodates degenerate positive exponents.)
+  \item Because $f_0 = f_2$, the $\theta$-coordinate satisfies the global speed bound~\eqref{eq:global-speed-lead} with $j_{\mathrm{lead}} = 2$ (Lean index~$1$) and $M_{\mathrm{speed}}(\tau) \equiv 1 \in L^1((0, 2))$.
+  On each slab $\abs{\theta} \le R$, the bounds $\abs{\psi_{\mathrm{rem}}(\tau)} \le 1$ and $\abs{a_{\mathrm{rem}}(\tau, \theta)} \le 3 + R^2$ for $\tau \in (0, 2)$ yield~\eqref{eq:global-speed-slab} with the explicit integrable envelope $M_R(\tau) := K_R (\tau^{-3/4} + 1)$, where $K_R := e^{4 + R^2} 2^{B/2}$ and $B := 4 + 2 R^2 + 2 R^4$ (\lean{isGlobalAsymptoticallyKasner_gowdyKasnerCollar}).
+  \item At the collar point $y_0 = (1, 0, 1, 0)$ ($\tau = 1, \theta = 1$, \lean{gowdyHolonomyTargetPt}), evaluating the $6 \times 6$ lowered Riemann curvature operator on skew-symmetric bivectors $B = (B_{cd})$ decouples into three invertible $2 \times 2$ blocks on the pairs $(B_{02}, B_{13})$, $(B_{01}, B_{12})$, and $(B_{03}, B_{23})$, proving $B = 0$ in every tangent basis (\lean{gowdyDiagData_hasNonspecialHolonomy}).
+\end{itemize}
+Applying Theorem~\ref{thm:main}(2) yields $\neg\,\text{\lean{IsFutureC0Extendible4}}$, completing Theorem~\ref{thm:main}(4).
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}(5)}{1.6(5)}: Non-Diagonal Fournodavlos--Luk Vacuum Witness}
+
+Take the exact spatially homogeneous vacuum Kasner metric with exponents $(p_1, p_2, p_3) = (-2/7, 3/7, 6/7)$ on $(0, 1)_t \times \R^3$ (\lean{kasnerDiagData}, verified vacuum by \lean{kasnerDiagData_isVacuum}):
+\[
+  g_{\mathrm{FL}} = -\dd t^2 + t^{-4/7}\,(\dd \tilde{x}^1)^2 + t^{6/7}\,(\dd \tilde{x}^2)^2 + t^{12/7}\,(\dd \tilde{x}^3)^2.
+\]
+Introduce the smooth global spatial shear diffeomorphism (\lean{flShearChart4})
+\[
+  x^1 = \tilde{x}^1, \qquad
+  x^2 = \tilde{x}^2, \qquad
+  x^3 = \tilde{x}^3 - \Psi(\tilde{x}^1, \tilde{x}^2), \qquad
+  \Psi(x^1, x^2) := \frac{1}{4}\sin(x^1)\cos(x^2),
+\]
+realizing the residual gauge freedom~(1.9) noted in~\cite[Remark~1.5]{FournodavlosLuk2023}.
+With $\beta_1(x) := \partial_1 \Psi = \frac{1}{4}\cos(x^1)\cos(x^2)$ (\lean{flBeta0}) and $\beta_2(x) := \partial_2 \Psi = -\frac{1}{4}\sin(x^1)\sin(x^2)$ (\lean{flBeta1}), substituting $\dd\tilde{x}^3 = \dd x^3 + \beta_1(x)\,\dd x^1 + \beta_2(x)\,\dd x^2$ places $g_{\mathrm{FL}}$ into exact Fournodavlos--Luk form~\eqref{eq:fl-metric} with symmetric coefficient matrix (\lean{flACoeff})
+\[
+  a(t, x) =
+  \begin{pmatrix}
+    1 + \beta_1(x)^2 t^{16/7} & \beta_1(x)\beta_2(x) t^{6/7} & \beta_1(x) \\
+    \beta_1(x)\beta_2(x) t^{6/7} & 1 + \beta_2(x)^2 t^{6/7} & \beta_2(x) \\
+    \beta_1(x) & \beta_2(x) & 1
+  \end{pmatrix}
+  \xrightarrow{t \downarrow 0}
+  c_0(x) =
+  \begin{pmatrix}
+    1 & 0 & \beta_1(x) \\
+    0 & 1 & \beta_2(x) \\
+    \beta_1(x) & \beta_2(x) & 1
+  \end{pmatrix}.
+\]
+At $x_0 = (\pi/4, \pi/4, 0)$, the off-diagonal limits are simultaneously nonzero: $c_0(x_0)_{1,3} = 1/8 \neq 0$ and $c_0(x_0)_{2,3} = -1/8 \neq 0$.
+Since $\abs{\beta_1(x)}, \abs{\beta_2(x)} \le 1/4$, setting $u := \beta_1\xi_1 + \beta_2\xi_2$ gives $u^2 \le \frac{1}{8}(\xi_1^2 + \xi_2^2)$ and $(\xi_3 + u)^2 \ge \frac{1}{2}\xi_3^2 - u^2$; for $t \in (0, 1)$, $t^{12/7} \le \min(t^{-4/7}, t^{6/7})$, whence
+\[
+  t^{-4/7}\xi_1^2 + t^{6/7}\xi_2^2 + t^{12/7}(\xi_3 + u)^2
+  \ge \frac{1}{2}\bigl(t^{-4/7}\xi_1^2 + t^{6/7}\xi_2^2 + t^{12/7}\xi_3^2\bigr).
+\]
+Thus~\eqref{eq:fl-coercive} holds globally on $(0, 1) \times \R^3$ with $\delta_{\mathrm{gap}} = 1/7$ and $c_{\mathrm{coerc}} = 1/2$ (\lean{isGlobalFournodavlosLuk_flVacuumCollar}).
+Applying Theorem~\ref{thm:main}(3)(a) yields global future $C^0$-inextendibility, completing Theorem~\ref{thm:main}(5).
+
+\section{Formal Verification, Artifact Map, and Trust Boundary}
+\label{sec:verification}
+
+\subsection{Machine-Checked Verification Record}
+
+The five assertions of Theorem~\ref{thm:main} are formalized and proved in Lean~4 (\lean{leanprover/lean4:v4.35.0}) against Mathlib (\lean{v4.35.0}, rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the repository \nolinkurl{https://github.com/tomato414941/truth-mines} at commit \lean{626dc56adb7bf3100fea123f504ac65fdc8a8d3a}.
+Table~\ref{tab:artifact-map} identifies the principal Lean~4 declarations supporting the accompanying mathematical exposition.
+The package \lean{TruthMines/Results/AsymptoticallyKasnerInextendibility} has Git directory tree hash \lean{e6e66b3732f52be2dc1b1a93163b608eda3caed7} (reproducible via \texttt{\small git rev-parse} \lean{626dc56adb7bf3100fea123f504ac65fdc8a8d3a:TruthMines/Results/AsymptoticallyKasnerInextendibility}) and comprises 8 Lean~4 modules totaling 16,501 lines:
+\lean{Statement.lean} (620), \lean{BoundaryBoxChart.lean} (1,238), \lean{LocalBoxDiamond.lean} (3,689), \lean{AnisotropicHornSeparation.lean} (5,024), \lean{SliceLengthObstruction.lean} (2,042), \lean{DiagonalCollarGeometry.lean} (1,331), \lean{InhomogeneousKasnerVacuum.lean} (2,520), and \lean{Solution.lean} (37).
+
+Verification was executed on a clean detached Git worktree at commit \lean{626dc56adb7bf3100fea123f504ac65fdc8a8d3a} using the following reproducible checks:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Clean build:} \texttt{\small lake build} \lean{TruthMines.Results.AsymptoticallyKasnerInextendibility.Solution} completed with 2,969 build jobs, zero errors, and zero warnings in all 8 package modules (some transitive \lean{TruthMines.Core.Geometry.Lorentzian} modules emit unused-section-variable / unused-tactic linter warnings).
+  \item \emph{Prohibited-construct and compiled audit:} no custom \lean{axiom} declarations or prohibited proof constructs (\lean{sorry}, \lean{admit}, \lean{native_decide}, \lean{implemented_by}, \lean{extern}) occur in any of the 8 package modules or the 6 directly imported core modules.
+  Running \texttt{\small python3 -E -B} \lean{tools/verify_lean.py} \lean{--compiled} \lean{--require-compiled} \lean{--json} \lean{TruthMines/Results/AsymptoticallyKasnerInextendibility/*.lean} \lean{TruthMines/Core/Geometry/Lorentzian/{CauchySurface,CausalCone,ChartFrame,LoweredRiemann,SmoothMetricConnection,Vacuum}.lean} passed (\lean{lake-compiled}, zero errors), auditing 345 non-private, non-internal \lean{.thmInfo} kernel declarations across the 8 package modules and 32 across the 6 directly imported core modules (377 audited kernel entries in total; by independent static inspection of the 8 package source files after comment stripping, the source text contains 222 non-private and 40 private \lean{theorem}/\lean{lemma} declarations).
+  \item \emph{Axiom check:} running \texttt{\small lake env lean} on a verification snippet importing \lean{TruthMines.Results.AsymptoticallyKasnerInextendibility.Solution} and executing \texttt{\small \#print axioms} on each of \lean{asymptotically_kasner_c0_inextendibility}, \lean{kasnerCrushingFutureBoundary4_eq_empty}, \lean{not_isFutureC0Extendible4_of_globalAsymptoticallyKasner}, \lean{fournodavlosLuk_c0_inextendibility}, \lean{exists_inhomogeneous_kasner_vacuum_witness}, \lean{exists_fournodavlosLuk_vacuum_witness}, \lean{exists_alignedNearlyMinkowskiChart4}, \lean{exists_firstExitBoxGraph4}, \lean{exists_collarCylinder_in_underGraph4}, and \lean{gowdyDiagData_hasNonspecialHolonomy} confirmed that each depends solely on the standard Lean~4 axioms [\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}] (Lemma~\ref{lem:gronwall}, \lean{exists_upward_gronwall_shift_family4}, is used transitively in proving \lean{exists_collarCylinder_in_underGraph4} via \lean{exists_mu_diamondStar_confinement4}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{One-to-one mapping between manuscript results and Lean~4 declarations in \lean{TruthMines.Results.AsymptoticallyKasnerInextendibility}.}
+\label{tab:artifact-map}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Manuscript Reference & Lean~4 Declaration & Module \\
+\midrule
+Theorem~\ref{thm:main} & \lean{asymptotically_kasner_c0_inextendibility} & \lean{Solution.lean} \\
+Theorem~\ref{thm:main}(1) & \lean{kasnerCrushingFutureBoundary4_eq_empty} & \lean{SliceLengthObstruction.lean} \\
+Theorem~\ref{thm:main}(2) & \lean{not_isFutureC0Extendible4_of_globalAsymptoticallyKasner} & \lean{SliceLengthObstruction.lean} \\
+Theorem~\ref{thm:main}(3) & \lean{fournodavlosLuk_c0_inextendibility} & \lean{SliceLengthObstruction.lean} \\
+Theorem~\ref{thm:main}(4) & \lean{exists_inhomogeneous_kasner_vacuum_witness} & \lean{InhomogeneousKasnerVacuum.lean} \\
+Theorem~\ref{thm:main}(5) & \lean{exists_fournodavlosLuk_vacuum_witness} & \lean{InhomogeneousKasnerVacuum.lean} \\
+Proposition~\ref{prop:aligned-chart} & \lean{exists_alignedNearlyMinkowskiChart4} & \lean{BoundaryBoxChart.lean} \\
+Proposition~\ref{prop:first-exit} & \lean{exists_firstExitBoxGraph4} & \lean{LocalBoxDiamond.lean} \\
+Lemma~\ref{lem:gronwall} & \lean{exists_upward_gronwall_shift_family4} & \lean{AnisotropicHornSeparation.lean} \\
+Proposition~\ref{prop:w-confine} & \lean{exists_mu_diamondStar_confinement4} & \lean{AnisotropicHornSeparation.lean} \\
+Theorem~\ref{thm:cylinder} & \lean{exists_collarCylinder_in_underGraph4} & \lean{AnisotropicHornSeparation.lean} \\
+Curvature rank (Part~4) & \lean{gowdyDiagData_hasNonspecialHolonomy} & \lean{InhomogeneousKasnerVacuum.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trust Boundary}
+
+The Lean~4 kernel verifies that the five conjuncts of \lean{Claim.asymptotically_kasner_c0_inextendibility} follow logically from the definitions in \lean{Statement.lean}, Mathlib \lean{v4.35.0}, and the shared Lorentzian core under \lean{TruthMines/Core/Geometry/Lorentzian/}.
+The package imports 6 entry-point core modules directly (\lean{CauchySurface.lean}, \lean{CausalCone.lean}, \lean{ChartFrame.lean}, \lean{LoweredRiemann.lean}, \lean{SmoothMetricConnection.lean}, and \lean{Vacuum.lean}), whose full transitive closure within \lean{TruthMines/Core/Geometry/Lorentzian/} comprises 19 modules: the 6 entry points together with \lean{AtlasReference.lean}, \lean{Basic.lean}, \lean{BelRobinson.lean}, \lean{CausalCurveParameter.lean}, \lean{ChartCurvature.lean}, \lean{ConnectionRegularity.lean}, \lean{CurvatureBianchi.lean}, \lean{CurvatureOperator.lean}, \lean{CurvatureTensor.lean}, \lean{LeviCivitaChart.lean}, \lean{MetricAdjustment.lean}, \lean{MetricConnection.lean}, and \lean{MetricCurvatureSymmetry.lean}.
+
+Accordingly, the correspondence between these formalized definitions---in particular \lean{ContinuousLorentzianMetric4}, \lean{IsProperC0Extension4}, \lean{futureBoundary4}, \lean{pastBoundary4}, \lean{AsymptoticallyKasnerCollar4}, \lean{FournodavlosLukCollar4}, \lean{HasNonspecialHolonomyAt4}, and the intrinsic \lean{LorentzianMetric.IsVacuum} predicate---and the standard textbook definitions of Lorentzian geometry and general relativity constitutes a modeling boundary requiring independent human audit.
+Furthermore, the informal contextual remarks in the exposition---namely the Ambrose--Singer implication from full-rank curvature on bivectors to the full Lorentz holonomy Lie algebra $\mathfrak{so}(1, 3)$, the $\Z^3$-periodic universal-cover lift motivating \lean{IsGlobalFournodavlosLukSpacetime4} from~\cite{FournodavlosLuk2023}, the Gowdy cylindrical wave/constraint interpretation in Section~\ref{sec:witnesses}, and the $\theta = \sqrt{2}$ exponent-crossing observation---are not separately formalized in Lean.
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

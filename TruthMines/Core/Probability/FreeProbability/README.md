@@ -337,3 +337,296 @@ Definition 2.11 and the free Poisson examples.
 
 This is a theorem of convergence in moments, not a new physical
 mass-gap theorem or a claim about finite random Wishart matrices.
+
+## Complex Wishart Marchenko–Pastur theorem
+
+**Primary reference:** J. A. Mingo and R. Speicher, *Free Probability
+and Random Matrices* (2017), §4.5.1, equation (4.18) and Exercise 12,
+and §4.1 for the variance-to-almost-sure method. The classical
+Marchenko–Pastur theorem is stated here for standard complex Gaussian
+entries with the free-Poisson normalization $W=XX^*/N$.
+
+* `Wishart.wishartMatrix N M z` is the actual $N\times N$ Hermitian
+  positive semidefinite sample covariance of the $N\times M$
+  matrix of standard complex Gaussian coordinates. `wishartMoment`
+  is its ordinary normalized matrix trace, including order zero.
+  The exact alternating two-color index assignment counts row and
+  column cycles of the boundary permutation composed with the
+  actual Wick pairing involution. `wishartMoment_expectation`
+  gives the full finite normalized Wick sum, an equivalent
+  pair-partition form of the genus expansion.
+* `WishartWeights.weightedPairMoments_mp` identifies the weighted
+  noncrossing Wick pairings with the true Marchenko–Pastur moments.
+  Each column cycle has a unique odd descent, giving the exact
+  equality `oddCycle_card_leftEven`. The alternating inner/outer
+  Catalan recurrences lead to the native quadratic moment equation.
+  The existing pairing graph theorem eliminates every crossing
+  pairing from the limit. `wishart_expected_nc_limit` is exactly
+  the expected trace limit in (4.18), and `wishart_expected_limit`
+  states it using the adopted probability measure.
+* `wishTraceRaw_covariance` factors the disconnected Wick terms and
+  leaves only pairings joining two trace boundaries. Their combined
+  cycle count yields the inverse-square estimate
+  `wishartMoment_variance_bound`. With bounded aspect ratio this is
+  summable in the row dimension. `marchenko_pastur_moments` proves
+  convergence in expectation and almost surely for all moment
+  orders simultaneously, for every limit $M/N\to c\ge0$ and
+  arbitrary coupling across sizes.
+* `empiricalEigenvalues` counts the genuine Mathlib eigenvalues with
+  their multiplicities as a probability measure; the native
+  spectral theorem proves `empiricalEigenvalues_moment`.
+  `weak_of_nonnegative_moments` uses Mathlib’s characteristic-function
+  Taylor bounds and Lévy continuity theorem to upgrade all-moment
+  convergence to weak convergence for compactly supported
+  nonnegative limits, without exponential-moment assumptions.
+  `marchenko_pastur_weak_almostSure` proves the actual empirical
+  spectral measure converges almost surely, in the native
+  `ProbabilityMeasure` topology, to `mpProbability (sqrt c)`.
+  The atom at zero and continuous component are those of the
+  already-proved Marchenko–Pastur law.
+
+The theorem is for the classical complex Gaussian Wishart ensemble
+(including zero aspect ratio); it does not assert edge-eigenvalue
+convergence or a universality theorem for non-Gaussian entries, and
+does not claim a new physical Yang–Mills mass-gap theorem.
+
+## GUE second-order limiting distribution
+
+**Primary reference:** J. A. Mingo and R. Speicher,
+[*Free Probability and Random Matrices*](https://rolandspeicher.com/wp-content/uploads/2019/02/mingo-speicher.pdf)
+(2017), Chapter 5, §5.1, Definition 2 and Theorems 8, 9 and 11;
+§5.2 for the extension to independent GUE colors. This package proves
+the second-order limiting distribution for arbitrary positive-length words
+in a finite independent Gaussian unitary family with its actual matrix
+trace, not just powers of a single matrix or abstract formal words.
+
+* `classicalCumulant` is the ordinary joint cumulant defined by Möbius
+  inversion on the lattice of all set partitions. Its order-two case
+  is proved to be ordinary bilinear covariance (`classicalCumulant_two`).
+  `classicalCumulant_grouped_wick` proves connected Wick cancellation:
+  grouping pairings by the components they induce on the trace
+  boundaries and applying the partition Möbius identity leaves exactly
+  the connected pairings.
+* `connected_pairing_euler` proves the Euler bound in Theorem 9 for
+  any full Wick pairing connected with a boundary permutation. The primal
+  and dual incidence matrices of the actual pairing share their edge
+  index; the dual boundary telescoping identity gives orthogonality.
+  Their kernels are precisely the constant potentials, and the matrix
+  rank inequality yields the required bound on the sum of boundary and
+  face cycle counts.
+* `traceBoundaryCumulant_connected` gives the exact finite-size joint
+  cumulant of products of actual trace integrals and arbitrary true
+  boundary cycles as a connected color-respecting Wick sum.
+* `gueWordJointCumulant` specializes those boundaries to disjoint
+  ordinary matrix words of any positive lengths. It uses unnormalized
+  matrix traces and the adopted independent GUE probability measure.
+  `gueWordJointCumulant_two_covariance` identifies its two-argument
+  instance directly with ordinary covariance of those traces.
+* `gueWordJointCumulant_second_limit` proves that for two words their
+  covariance tends to the number of color-respecting connected annular
+  noncrossing pairings, expressed by the algebraic genus-zero criterion
+  of Theorem 8. `gueWordJointCumulant_higher_vanish` proves the
+  simultaneous theorem for every joint cumulant order greater than two:
+  its limit is zero. The existing `gueWordTrace_expected_limit`
+  supplies the normalized first-order moment limit. Together these are
+  the second-order limiting distribution of the genuine colored GUE
+  family in the sense of Definition 2.
+
+No deterministic-matrix extension, full second-order freeness for
+arbitrary ensembles, or analytic weak convergence of the fluctuation
+law is claimed by these cumulant limit theorems.
+
+## Multiannular Wishart trace cumulants and second-order asymptotics
+
+**Primary reference:** J. A. Mingo and A. Nica,
+[*Annular non-crossing permutations and partitions, and second-order
+asymptotics for random matrices*](https://arxiv.org/pdf/math/0303312),
+International Mathematics Research Notices (2004), Theorem 6.1(1)
+(annular cycle criterion), Theorem 7.5, equations (7.3)–(7.5), and
+Proposition 9.3 and the multiannular bound (8.1). The matrix families
+are independent complex rectangular Wishart ensembles with a common
+row and column dimension; word lengths and colors are arbitrary.
+
+* `coloredWishMatrix` uses the actual sample covariance
+  $XX^*/N$ of the adopted independent standard complex Gaussian
+  coordinate measure, with disjoint color coordinates for each matrix.
+  The exact Wick contraction is zero unless the two edges have
+  opposite orientations, equal colors, and matching row/column
+  indices. `sum_coloredWishPairingWeight` reuses the native
+  alternating-cycle assignment count.
+* `oppositePairingEquiv` is a genuine bijection between every
+  opposite-orientation Wick pairing of the doubled word positions
+  and an ordinary permutation $\sigma$ of the undoubled
+  positions. The actual row and column cycle quotients have
+  respectively the sizes of the cycles of $\sigma^{-1}\delta$
+  and $\sigma$, where $\delta$ is the word-boundary permutation.
+  `permutationPairing_connected` identifies connectedness
+  exactly with the joint action of $\delta$ and $\sigma$.
+  `wishWordEuler_bound` gives the full connected multiannular
+  inequality, with the number of boundaries subtracted.
+* `wishWordJointCumulant_permutations` and
+  `normalizedWishWordJointCumulant_permutations` prove the exact
+  finite-size all-order classical cumulant formula of Proposition 9.3:
+  the actual ordinary traces and normalized traces of products of
+  native matrices, not merely powers of a single matrix, are
+  represented by the connected color-preserving permutation sum.
+  They use the full-partition Möbius cancellation of the adopted
+  GUE theory and scalar multilinearity.
+* `wishWord_normalizedMean_limit` and
+  `wishWordGenusLimit_single` give the disc geodesic weighted sum for
+  a single word. `wishWordNormalizedProduct_limit` proves the
+  normalized two-word product moment factorization in (7.4).
+  `wishWordJointCumulant_two_covariance` proves the literal identity
+  with the bilinear covariance of the two actual trace integrals.
+  `wishWordNormalizedCovariance_scaled_limit` proves (7.5) as the
+  exact $N^2$-scaled normalized covariance limit: the sum of
+  $c^{\#(\sigma)}$ over connected color-preserving annular
+  noncrossing permutations expressed by the cycle equality of
+  Theorem 6.1(1).
+* `wishWordJointCumulant_higher_vanish` proves that every higher
+  joint classical cumulant of unnormalized traces vanishes, for
+  all orders greater than two. The row sizes may be any positive
+  integer sequence tending to infinity, with any column sizes
+  whose ratio to the rows converges (including a ratio of zero).
+
+This proves the first and second order limiting distribution of
+the classical colored Wishart family in the joint cumulant sense.
+The deterministic centering correction under the extra condition
+in Corollary 9.4 is not asserted, nor is a compound Wishart or
+non-Gaussian universality extension.
+
+### Exact finite-dimensional GUE eigenvalue probability
+
+Reference: T. Tao, [*Topics in Random Matrix Theory*](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf),
+§2.6.1, (2.127); see also R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Theorem 6.6. For every positive matrix size, this is the exact
+finite-dimensional Gaussian unitary ensemble law, not an asymptotic
+moment model. With the unscaled convention whose diagonal variances are
+one, the Gaussian spectral probability has density
+$\Delta(x)^2/(N!\prod_{j=0}^{N-1}j!)$ relative to the product of
+standard real Gaussian probabilities. Equivalently its Lebesgue density
+has the additional Gaussian factor
+$(2\pi)^{-N/2}\exp(-\sum_i x_i^2/2)$.
+
+The proof uses the adopted denominator-free HCIZ identity, the
+finite-product Andréief determinant integration identity
+(`TruthMines.Core.MeasureTheory.Andreief.andreief_integral`), and
+native probabilists' Hermite polynomials and complex moment-generating
+derivatives (`GaussianSpectral.gaussianTiltedMoment`,
+`det_gaussianTiltedMoment`). The two Vandermonde factors in the
+spectral integral reduce to a Gaussian tilted-moment determinant.
+The transform identity is first proved for distinct test eigenvalues,
+then extends by dominated continuity to all real test tuples.
+
+* `GaussianSpectral.vandermondeWeight_integral` and
+  `gueEigenvalueLaw_probability` give the exact normalizing mass
+  and actual probability measure, including the one-dimensional case.
+  `gueEigenvalueLaw_lebesgue` proves the identical density relative to native
+  product Lebesgue measure, reusing the canonical finite product-density theorem.
+* `standardGUE_character` computes every Hermitian trace character
+  of the actual symmetrized independent complex Gaussian matrix.
+* `standardGUE_orbital_law` proves equality of the full native matrix
+  probability with that of an independent Haar unitary conjugating the
+  Gaussian spectral diagonal. This proves more than an eigenvalue
+  moment identity.
+* `orbitalDiagonal_charpoly`, `spectralValues_charpoly_iff`, and
+  `standardGUELaw_spectral_law` identify the literal joint unordered
+  eigenvalue probability in a continuous faithful encoding of the
+  characteristic polynomial by its values at N+1 distinct scalars.
+  Repeated eigenvalues and multiplicity are retained.
+* `gueMatrix_orbital_law` converts the exact orbital probability to
+  the existing native variance-1/N GUE model.
+
+No limiting sine kernel, universality, or physical mass gap is asserted.
+
+### Finite GUE Hermite determinantal point process
+
+Reference: R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Definition 6.12, Corollary 6.18, Theorem 6.20, and the
+Christoffel–Darboux identity on p. 101. For the finite *actual*
+unnormalized GUE law of the preceding section, this proves the
+orthogonal-projection determinantal process exactly. It does not
+assert a sine/Airy scaling limit, Tracy–Widom fluctuations, or a
+physical mass gap.
+
+The reusable modules in `Probability/PointProcess` implement the
+finite-rank projection construction. The exact determinant
+integration step is the permutation-cycle deletion argument already
+used in the circular unitary ensemble, now stated for a general
+integrable reproducing kernel. Joint integrability follows by
+expanding the determinant into finite feature terms and pairing
+the two features at every integrated coordinate. The existing
+CUE marginal, reproduction and relabeling API now calls this
+common construction with its original Haar monomial features.
+
+* `GaussianSpectral.complexHermite_orthogonal` and
+  `normalizedHermite_orthonormal` prove Gaussian integration by
+  parts and the exact all-degree Hermite orthogonality. The
+  polynomials are the native probabilists' Hermite polynomials.
+* `ProjectionKernel.featureDet_marginal`,
+  `law_probability` and `law_marginal` give all determinant
+  marginals of the actual finite-feature probability, including
+  the empty marginal. `law_factorialMeasure` identifies the
+  sum over all injective coordinate selections with the
+  falling-factorial-scaled marginal.
+* `GaussianSpectral.gueEigenvalueLaw_eq_projection` identifies
+  the preceding native GUE spectral probability with the
+  orthogonal projection ensemble. `gueEigenvalueLaw_ae_injective`
+  proves simplicity almost surely, and `gue_factorialMeasure_lebesgue`
+  is the literal factorial moment measure for every order up to
+  the number of eigenvalues, with its exact Lebesgue Hermite-kernel
+  determinant density. Above this rank the factorial measure
+  and determinant are zero.
+* `gueKernel_christoffelDarboux` and
+  `gueKernel_christoffelDarboux_div` prove the denominator-free
+  polynomial identity and the usual adjacent-Hermite quotient
+  for distinct points. The full kernel is well defined also at
+  coincident points. The weighted kernel attaches one square-root
+  standard Gaussian density factor to each argument.
+* `gueEigenvalueLaw_gap` gives the actual probability of no
+  eigenvalue lying in any Borel set as the finite determinant
+  of the Hermite Gram matrix integrated over its complement.
+  This follows from the same finite-product Andréief formula,
+  not from a formal kernel determinant or a limiting process.
+
+### Finite complex rectangular Wishart (Laguerre) spectral law
+
+Reference: P. J. Forrester, *Log-Gases and Random Matrices*,
+Princeton University Press (2010), Proposition 3.2.2, complex
+case (β=2). Here X has independent standard complex Gaussian entries
+with density π⁻¹ exp(−|z|²). The unscaled covariance XX* therefore
+has, for N rows and M≥N columns, joint unordered eigenvalue density
+proportional to exp(−∑xᵢ) ∏xᵢ^(M−N) ∏ᵢ<ⱼ(xⱼ−xᵢ)² on the
+positive orthant. Its exact denominator is
+N! ∏ⱼ₌₀^(N−1) j! (M−N+j)!.
+
+* `GammaTiltedMoment` evaluates the actual complex integer Laplace
+  integrals on the right half-plane and the tilted moments of the
+  native Mathlib gamma probability. `GaussianQuadraticCharacter`
+  computes the actual Gaussian Hermitian quadratic characteristic,
+  using the native unitary-invariant Gaussian probability.
+* `standardWishart_character` gives the full trace characteristic
+  ∏ᵢ(1−i aᵢ)^(−M) for every Hermitian test matrix, including repeated
+  eigenvalues. `wishartOrbitalIntegral_eq` computes exactly the same
+  transform of the Haar-conjugated Laguerre diagonal, multiplied by
+  its normalizing mass. It reuses the HCIZ formula and the common
+  Andréief moment determinant and extends through colliding test
+  eigenvalues by continuity.
+* `laguerreEigenvalueLaw_lebesgue` proves the literal density and
+  normalizer stated above; `laguerreEigenvalueLaw_ae_pos` and
+  `laguerreEigenvalueLaw_ae_injective` give positivity and simplicity.
+  `standardWishart_orbital_law` identifies the complete native matrix
+  probability with the independent Haar-unitary orbit of this
+  spectral probability. `standardWishartLaw_spectral_law` proves the
+  exact joint unordered spectrum in the same faithful continuous
+  characteristic-polynomial encoding used by the GUE theorem.
+* `standardWishartLaw_spectral_law_short` covers M<N without
+  regularization or ignoring the deterministic zeros: it passes
+  to the genuinely smaller X*X by a measure-preserving adjoint
+  coordinate map and uses the characteristic polynomial identity
+  with the factor t^(N−M). `standardWishartLaw_zero_columns` gives
+  the exact zero-column Dirac law.
+* `wishartMatrixLaw_scale` and `wishartMatrixLaw_orbital_law` connect
+  the result to the existing native 1/N-normalized Wishart model.
+
+No asymptotic universality, scaling limit or mass gap is asserted.

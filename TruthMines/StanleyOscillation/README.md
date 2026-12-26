@@ -15,7 +15,7 @@ The distinction matters because [Conjecture 2.7 in the same survey](https://arxi
 displays the sequence for the ideals $I^k$. That version is separate.
 For comparison, [Theorem 4.4 on symbolic powers](https://arxiv.org/pdf/1812.03742#page=11)
 proves convergence on both sides for squarefree monomial ideals. The
-[compact face theorem](../StanleyLimits/README.md) determines the limits
+[compact face theorem](../Results/StanleyLimits/README.md) determines the limits
 for integral closures of ordinary powers. Here the holes in the ordinary
 powers control the behavior.
 

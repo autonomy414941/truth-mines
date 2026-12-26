@@ -1,6 +1,6 @@
 # Certificate Family: `maynard-multibody-sieve`
 
-This directory certifies `MultiBody53EnergyCert` (`TruthMines/MaynardMultiBodySieve/MultiBodyLowerBounds.lean`) for the explicit 57-term coordinate-symmetric 4-body rational trial function `witness53Trial` ($k = 53$, $N = 52$, $A = 175$) on the standard 53-simplex $\Delta_{53} = \{t \in \mathbb{R}_{\ge 0}^{53} : \sum_{j=1}^{53} t_j \le 1\}$, discharging
+This directory certifies `MultiBody53EnergyCert` (`TruthMines/Results/MaynardMultiBodySieve/Statement.lean`, discharged in `TruthMines/Results/MaynardMultiBodySieve/Solution.lean`) for the explicit 57-term coordinate-symmetric 4-body rational trial function `witness53Trial` ($k = 53$, $N = 52$, $A = 175$) on the standard 53-simplex $\Delta_{53} = \{t \in \mathbb{R}_{\ge 0}^{53} : \sum_{j=1}^{53} t_j \le 1\}$, discharging
 $$M_{53} = \texttt{standardMaynardConstant 52} > \frac{39968}{10000} = 3.9968.$$
 
 Two completely independent verifiers run end-to-end on the $k = 53$ inequality in `manifest.toml` (claim `multibody-lower-53`), alongside a closed-form $k = 2$ positive sanity check and three negative controls:
