@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..63.1) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..66.1) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–63 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–66 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity counterexample construction in one command.
 
@@ -29158,6 +29158,554 @@ def test_thm_65_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "THM-66.1",
+    "Theorem 3AO: Exact Symplectic Direct-Sum/OR Additivity (C_and(g+IP)=C_and(g)+m, C_and(g|IP) in [C_and(g)+m,C_and(g)+m+1]) & Zero-AND Mobius 1.0000L NP-Magnification",
+)
+def test_thm_66_1() -> Optional[XorAndCircuit]:
+    import random
+
+    rng = random.Random(20261226)
+
+    # 1. Exact subspace-BFS multiplicative complexity C_and on n=2, 3, 4
+    def _fast_mc_upto(n: int, max_s: int) -> Dict[int, int]:
+        num_pts = 1 << n
+        all_ones = (1 << num_pts) - 1
+        x_vecs = [sum((1 << x) for x in range(num_pts) if (x >> bit) & 1) for bit in range(n)]
+
+        def _canon_basis(vecs: List[int]) -> Tuple[int, ...]:
+            basis: List[int] = []
+            for v in vecs:
+                cur = v
+                for b in basis:
+                    msb_b = b.bit_length() - 1
+                    if (cur >> msb_b) & 1:
+                        cur ^= b
+                if cur:
+                    msb_c = cur.bit_length() - 1
+                    for idx in range(len(basis)):
+                        if (basis[idx] >> msb_c) & 1:
+                            basis[idx] ^= cur
+                    basis.append(cur)
+                    basis.sort(reverse=True)
+            return tuple(basis)
+
+        def _span_elems(basis: Tuple[int, ...]) -> List[int]:
+            res = [0]
+            for b in basis:
+                res = res + [u ^ b for u in res]
+            return res
+
+        b0 = _canon_basis([all_ones] + x_vecs)
+        mc: Dict[int, int] = {f: 0 for f in _span_elems(b0)}
+        layer = {b0}
+        seen = {b0}
+        for s_step in range(1, max_s + 1):
+            next_layer = set()
+            for b in layer:
+                elems = _span_elems(b)
+                b_set = set(elems)
+                ln = len(elems)
+                for i in range(ln):
+                    ui = elems[i]
+                    if ui == 0 or ui == all_ones:
+                        continue
+                    for j in range(i + 1, ln):
+                        prod = ui & elems[j]
+                        if prod in b_set:
+                            continue
+                        nb = _canon_basis(list(b) + [prod])
+                        if nb not in seen:
+                            seen.add(nb)
+                            for f in _span_elems(nb):
+                                if f not in mc:
+                                    mc[f] = s_step
+                            if s_step < max_s:
+                                next_layer.add(nb)
+            layer = next_layer
+        return mc
+
+    mc2 = _fast_mc_upto(2, 1)
+    mc3 = _fast_mc_upto(3, 2)
+    mc4_2 = _fast_mc_upto(4, 2)
+    mc4 = {f: mc4_2.get(f, 3) for f in range(65536)}
+
+    # 2. Lemma 3AO.0: Compile {AND, XOR, 1}-DAGs (D in 1..4, s in 0..3) into explicit B_2 circuits (no free constants)
+    def _eval_mc_dag(D_in: int, two_m_in: int, gates_in: list, out_w: tuple, u_b: List[int], v_b: List[int]) -> int:
+        g_vals: List[int] = []
+        for (cL, uL, vL, gL), (cR, uR, vR, gR) in gates_in:
+            vL_bit = cL
+            for a in range(D_in):
+                vL_bit ^= uL[a] & u_b[a]
+            for b in range(two_m_in):
+                vL_bit ^= vL[b] & v_b[b]
+            for r, bit in enumerate(gL):
+                vL_bit ^= bit & g_vals[r]
+            vR_bit = cR
+            for a in range(D_in):
+                vR_bit ^= uR[a] & u_b[a]
+            for b in range(two_m_in):
+                vR_bit ^= vR[b] & v_b[b]
+            for r, bit in enumerate(gR):
+                vR_bit ^= bit & g_vals[r]
+            g_vals.append(vL_bit & vR_bit)
+        cO, uO, vO, gO = out_w
+        res = cO
+        for a in range(D_in):
+            res ^= uO[a] & u_b[a]
+        for b in range(two_m_in):
+            res ^= vO[b] & v_b[b]
+        for r, bit in enumerate(gO):
+            res ^= bit & g_vals[r]
+        return res
+
+    def _compile_mc_to_b2(D_in: int, gates_in: list, out_w: tuple) -> List[Tuple[str, int, int]]:
+        # Wire indices: 0..D_in-1 are inputs; returns list of B_2 gates (op, idx1, idx2), final wire is output
+        b2_gates: List[Tuple[str, int, int]] = []
+
+        def _emit_affine(c_bit: int, u_vec: List[int], g_vec: List[int], g_wire_ids: List[int]) -> int:
+            active: List[int] = [a for a in range(D_in) if u_vec[a]] + [g_wire_ids[r] for r, bit in enumerate(g_vec) if bit]
+            if len(active) == 0:
+                b2_gates.append(("CONST1" if c_bit else "CONST0", 0, 0))
+                return D_in + len(b2_gates) - 1
+            if len(active) == 1:
+                if c_bit == 0:
+                    return active[0]
+                b2_gates.append(("NAND", active[0], active[0]))
+                return D_in + len(b2_gates) - 1
+            cur_w = active[0]
+            for idx_k in range(1, len(active)):
+                is_last = idx_k == len(active) - 1
+                op_name = ("XNOR" if c_bit else "XOR") if is_last else "XOR"
+                b2_gates.append((op_name, cur_w, active[idx_k]))
+                cur_w = D_in + len(b2_gates) - 1
+            return cur_w
+
+        g_wids: List[int] = []
+        for (cL, uL, _, gL), (cR, uR, _, gR) in gates_in:
+            wL = _emit_affine(cL, uL, gL, g_wids)
+            wR = _emit_affine(cR, uR, gR, g_wids)
+            b2_gates.append(("AND", wL, wR))
+            g_wids.append(D_in + len(b2_gates) - 1)
+        out_wid = _emit_affine(out_w[0], out_w[1], out_w[3], g_wids)
+        return b2_gates, out_wid
+
+    def _eval_b2(D_in: int, b2_gates: List[Tuple[str, int, int]], out_wid: int, u_b: List[int]) -> int:
+        vals = list(u_b)
+        for op, i1, i2 in b2_gates:
+            a, b = vals[i1], vals[i2]
+            if op == "AND":
+                vals.append(a & b)
+            elif op == "XOR":
+                vals.append(a ^ b)
+            elif op == "XNOR":
+                vals.append((a ^ b) ^ 1)
+            elif op == "NAND":
+                vals.append((a & b) ^ 1)
+            elif op == "CONST0":
+                vals.append(0)
+            elif op == "CONST1":
+                vals.append(1)
+            else:
+                raise ValueError(op)
+        return vals[out_wid]
+
+    for D_test in (1, 2, 3, 4):
+        for s_test in (0, 1, 2, 3):
+            for _ in range(5):
+                rg = []
+                for idx in range(s_test):
+                    Lw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_test)], [], [rng.getrandbits(1) for _ in range(idx)])
+                    Rw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_test)], [], [rng.getrandbits(1) for _ in range(idx)])
+                    rg.append((Lw, Rw))
+                ro = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_test)], [], [rng.getrandbits(1) for _ in range(s_test)])
+                b2_g, out_id = _compile_mc_to_b2(D_test, rg, ro)
+                assert len(b2_g) <= s_test + (2 * s_test + 1) * D_test + s_test * s_test
+                assert len(b2_g) <= s_test + (2 * s_test + 1) * (D_test + s_test)
+                for u_mask in range(1 << D_test):
+                    ub = [(u_mask >> a) & 1 for a in range(D_test)]
+                    assert _eval_mc_dag(D_test, 0, rg, ro, ub, []) == _eval_b2(D_test, b2_g, out_id, ub)
+
+    # 3. Theorem 3AO.1(a,b): Exhaustive n=4 (D=2, m=1) Direct-Sum & Symplectic-OR checks
+    saw_gap0 = False
+    saw_gap1 = False
+    for g_tt in range(16):
+        f_xor = 0
+        f_or = 0
+        for x in range(16):
+            u_idx = x & 3
+            ip_bit = ((x >> 2) & 1) & ((x >> 3) & 1)
+            g_bit = (g_tt >> u_idx) & 1
+            if g_bit ^ ip_bit:
+                f_xor |= 1 << x
+            if g_bit | ip_bit:
+                f_or |= 1 << x
+        assert mc4[f_xor] == mc2[g_tt] + 1
+        if g_tt != 15:
+            gap = mc4[f_or] - (mc2[g_tt] + 1)
+            assert gap in (0, 1)
+            if gap == 0:
+                saw_gap0 = True
+            if gap == 1:
+                saw_gap1 = True
+    assert saw_gap0 and saw_gap1
+
+    # 4. Theorem 3AO.1(a,b): Constructive Arf-conserving symplectic square-completion reducer (D=4, m=3 -> 0)
+    def _ip_2m(v: List[int]) -> int:
+        acc = 0
+        for j in range(0, len(v), 2):
+            acc ^= v[j] & v[j + 1]
+        return acc
+
+    def _b_ip(x: List[int], y: List[int]) -> int:
+        acc = 0
+        for j in range(0, len(x), 2):
+            acc ^= (x[j] & y[j + 1]) ^ (x[j + 1] & y[j])
+        return acc
+
+    def _build_symplectic_basis(alpha: List[int], m_pairs: int) -> List[List[int]]:
+        two_m = 2 * m_pairs
+        u2 = [0] * two_m
+        for j in range(m_pairs):
+            u2[2 * j] = alpha[2 * j + 1]
+            u2[2 * j + 1] = alpha[2 * j]
+        p_idx = next(idx for idx, val in enumerate(alpha) if val == 1)
+        u1 = [1 if idx == p_idx else 0 for idx in range(two_m)]
+        assert _b_ip(u2, u1) == 1
+        eq1 = [0] * two_m
+        for j in range(m_pairs):
+            eq1[2 * j] = u1[2 * j + 1]
+            eq1[2 * j + 1] = u1[2 * j]
+        rows = [eq1[:], alpha[:]]
+        pivots: List[int] = []
+        for r in range(2):
+            c = next(col for col in range(two_m) if rows[r][col] == 1 and col not in pivots)
+            pivots.append(c)
+            for r2 in range(2):
+                if r2 != r and rows[r2][c] == 1:
+                    rows[r2] = [a ^ b for a, b in zip(rows[r2], rows[r])]
+        free_cols = [col for col in range(two_m) if col not in pivots]
+        rem: List[List[int]] = []
+        for fc in free_cols:
+            vec = [0] * two_m
+            vec[fc] = 1
+            for r, pc in enumerate(pivots):
+                vec[pc] = rows[r][fc]
+            rem.append(vec)
+        symp = [u1, u2]
+        while rem:
+            a_vec = rem.pop(0)
+            b_idx = next(idx for idx, cand in enumerate(rem) if _b_ip(a_vec, cand) == 1)
+            b_vec = rem.pop(b_idx)
+            for idx in range(len(rem)):
+                ca = _b_ip(rem[idx], b_vec)
+                cb = _b_ip(rem[idx], a_vec)
+                if ca:
+                    rem[idx] = [x ^ y for x, y in zip(rem[idx], a_vec)]
+                if cb:
+                    rem[idx] = [x ^ y for x, y in zip(rem[idx], b_vec)]
+            symp.extend([a_vec, b_vec])
+        # Verify Walsh-Arf conservation: sum_{j=1}^m Q(u_{2j-1}) * Q(u_{2j}) == Arf(IP_{2m}) == 0
+        arf_sum = 0
+        for j in range(m_pairs):
+            arf_sum ^= _ip_2m(symp[2 * j]) & _ip_2m(symp[2 * j + 1])
+        assert arf_sum == 0
+        return symp
+
+    def _elim_symplectic_step(D_in: int, m_pairs: int, gates_in: list, out_w: tuple) -> Tuple[list, tuple]:
+        two_m = 2 * m_pairs
+        i_star = None
+        swap_lr = False
+        for idx, (Lw, Rw) in enumerate(gates_in):
+            if any(Lw[2]):
+                i_star, swap_lr = idx, False
+                break
+            if any(Rw[2]):
+                i_star, swap_lr = idx, True
+                break
+        assert i_star is not None
+        gates_work = list(gates_in)
+        if swap_lr:
+            gates_work[i_star] = (gates_work[i_star][1], gates_work[i_star][0])
+        basis_u = _build_symplectic_basis(gates_work[i_star][0][2], m_pairs)
+        q_vals = [_ip_2m(u_vec) for u_vec in basis_u]
+        deltas = [0] * (2 * (m_pairs - 1))
+        for j in range(1, m_pairs):
+            deltas[2 * (j - 1)] = q_vals[2 * j + 1]
+            deltas[2 * (j - 1) + 1] = q_vals[2 * j]
+        cA, uA, _, gA = gates_work[i_star][0]
+        w2_c = q_vals[0]
+
+        def _xf_wire(w: tuple, lim: int) -> tuple:
+            cw, uw, vw, gw = w
+            wc = [sum(vw[b] & basis_u[a][b] for b in range(two_m)) & 1 for a in range(two_m)]
+            nc = cw ^ (wc[1] & w2_c)
+            nu = uw[:]
+            if wc[0]:
+                nc ^= cA
+                nu = [x ^ y for x, y in zip(nu, uA)]
+            nz = [0] * (2 * (m_pairs - 1))
+            for k in range(2 * (m_pairs - 1)):
+                if wc[2 + k]:
+                    nz[k] ^= 1
+                    nc ^= deltas[k]
+            ng = []
+            for r in range(lim):
+                if r == i_star:
+                    continue
+                bit = gw[r]
+                if r < i_star and wc[0]:
+                    bit ^= gA[r]
+                ng.append(bit)
+            return (nc, nu, nz, ng)
+
+        ngates = [(_xf_wire(Lw, idx), _xf_wire(Rw, idx)) for idx, (Lw, Rw) in enumerate(gates_work) if idx != i_star]
+        nout = _xf_wire(out_w, len(gates_work))
+        return ngates, nout
+
+    for mode_str in ("or", "xor"):
+        for _ in range(25):
+            D_c, m_c = 4, 3
+            tm_c = 2 * m_c
+            while True:
+                gg = []
+                for idx in range(3):
+                    Lw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_c)], [], [rng.getrandbits(1) for _ in range(idx)])
+                    Rw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_c)], [], [rng.getrandbits(1) for _ in range(idx)])
+                    gg.append((Lw, Rw))
+                go = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(D_c)], [], [rng.getrandbits(1) for _ in range(3)])
+                tt_g = [_eval_mc_dag(D_c, 0, gg, go, [(u >> a) & 1 for a in range(D_c)], []) for u in range(1 << D_c)]
+                if mode_str == "xor" or not all(tt_g):
+                    break
+            ralpha = [rng.getrandbits(1) for _ in range(tm_c)]
+            if not any(ralpha):
+                ralpha[0] = 1
+            sB = _build_symplectic_basis(ralpha, m_c)
+            w_forms: List[List[int]] = []
+            for j in range(m_c):
+                r_ev = [0] * tm_c
+                r_od = [0] * tm_c
+                Be, Bo = sB[2 * j], sB[2 * j + 1]
+                for k in range(m_c):
+                    r_ev[2 * k], r_ev[2 * k + 1] = Bo[2 * k + 1], Bo[2 * k]
+                    r_od[2 * k], r_od[2 * k + 1] = Be[2 * k + 1], Be[2 * k]
+                w_forms.extend([r_ev, r_od])
+            lin_v = [0] * tm_c
+            for a in range(tm_c):
+                if _ip_2m(sB[a]):
+                    lin_v = [x ^ y for x, y in zip(lin_v, w_forms[a])]
+            fg = [((gg[0][0][0], gg[0][0][1], [0] * tm_c, []), (gg[0][1][0], gg[0][1][1], [0] * tm_c, []))]
+            for j in range(m_c):
+                fg.append(((0, [0] * D_c, w_forms[2 * j], [0] * (1 + j)), (0, [0] * D_c, w_forms[2 * j + 1], [0] * (1 + j))))
+
+            def _remap_idx(gl: List[int]) -> List[int]:
+                res = [0] * len(fg)
+                for o_i, bit in enumerate(gl):
+                    res[0 if o_i == 0 else (m_c + o_i)] = bit
+                return res
+
+            for k_i in (1, 2):
+                Lw, Rw = gg[k_i]
+                fg.append(((Lw[0], Lw[1], [0] * tm_c, _remap_idx(Lw[3])), (Rw[0], Rw[1], [0] * tm_c, _remap_idx(Rw[3]))))
+            go_map = _remap_idx(go[3])
+            ip_gvec = [0] + [1] * m_c + [0, 0]
+            if mode_str == "or":
+                # g(u) | IP_{2m}(v) == 1 ^ ((g(u) ^ 1) & (IP_{2m}(v) ^ 1))
+                fg.append(((go[0] ^ 1, go[1], [0] * tm_c, go_map), (1, [0] * D_c, lin_v, ip_gvec)))
+                fo = (1, [0] * D_c, [0] * tm_c, [0] * (m_c + 3) + [1])
+            else:
+                fo = (go[0], go[1], lin_v, [a ^ b for a, b in zip(go_map, ip_gvec)])
+            for _ in range(10):
+                ub = [rng.getrandbits(1) for _ in range(D_c)]
+                vb = [rng.getrandbits(1) for _ in range(tm_c)]
+                u_i = sum(ub[a] << a for a in range(D_c))
+                exp_b = (tt_g[u_i] | _ip_2m(vb)) if mode_str == "or" else (tt_g[u_i] ^ _ip_2m(vb))
+                assert _eval_mc_dag(D_c, tm_c, fg, fo, ub, vb) == exp_b
+            cg, co = fg, fo
+            for cur_m in (3, 2, 1):
+                cg, co = _elim_symplectic_step(D_c, cur_m, cg, co)
+            assert len(cg) == len(fg) - m_c
+            for u_i in range(1 << D_c):
+                ub = [(u_i >> a) & 1 for a in range(D_c)]
+                assert _eval_mc_dag(D_c, 0, cg, co, ub, []) == tt_g[u_i]
+
+    # 5. Theorem 3AO.1(c): Exhaustive D=3 odd-weight conjunction check & constructive dual-wire reducer (D=4, M=4 -> 0)
+    odd_d3 = 0
+    for g_tt in range(256):
+        if bin(g_tt).count("1") % 2 == 1:
+            odd_d3 += 1
+            assert mc3[g_tt] == 2 and mc4[g_tt] == 3
+    assert odd_d3 == 128
+
+    def _elim_odd_conj_step(D_in: int, M_rem: int, gates_in: list, out_w: tuple) -> Tuple[list, tuple]:
+        # Find first gate depending on v[0..M_rem-1]
+        i_star, swap_lr = None, False
+        for idx, (Lw, Rw) in enumerate(gates_in):
+            if any(Lw[2]):
+                i_star, swap_lr = idx, False
+                break
+            if any(Rw[2]):
+                i_star, swap_lr = idx, True
+                break
+        assert i_star is not None
+        gw = list(gates_in)
+        if swap_lr:
+            gw[i_star] = (gw[i_star][1], gw[i_star][0])
+        cL, uL, vL, gL = gw[i_star][0]
+        p = next(j for j, val in enumerate(vL) if val == 1)
+        # Try c_val in (0, 1): set v[p] = c_val ^ cL ^ <uL, u> ^ <gL, g_{<i_star}> ^ sum_{j != p} vL[j]*v[j]
+        # Under c_val == 0: left input becomes 0 -> gate i_star == 0!
+        # Under c_val == 1: left input becomes 1 -> gate i_star == right input!
+        cands = []
+        for c_val in (0, 1):
+            cR, uR, vR, gR = gw[i_star][1]
+            # Substitute v[p] into right input first when c_val == 1
+            def _sub_v(w: tuple, lim: int, g_istar_rep: Optional[tuple]) -> tuple:
+                cw, uw, vw, gw_vec = w
+                vp_coeff = vw[p]
+                nc = cw
+                nu = uw[:]
+                nv = [vw[j] for j in range(M_rem) if j != p]
+                if vp_coeff:
+                    nc ^= cL ^ c_val
+                    nu = [x ^ y for x, y in zip(nu, uL)]
+                    rem_vL = [vL[j] for j in range(M_rem) if j != p]
+                    nv = [x ^ y for x, y in zip(nv, rem_vL)]
+                ng = []
+                for r in range(lim):
+                    if r == i_star:
+                        continue
+                    bit = gw_vec[r]
+                    if r < i_star and vp_coeff:
+                        bit ^= gL[r]
+                    ng.append(bit)
+                if lim > i_star and gw_vec[i_star] and g_istar_rep is not None:
+                    rc, ru, rv, rg = g_istar_rep
+                    nc ^= rc
+                    nu = [x ^ y for x, y in zip(nu, ru)]
+                    nv = [x ^ y for x, y in zip(nv, rv)]
+                    for r_i in range(len(rg)):
+                        ng[r_i] ^= rg[r_i]
+                return (nc, nu, nv, ng)
+
+            rep = None if c_val == 0 else _sub_v(gw[i_star][1], i_star, None)
+            ngates = [(_sub_v(Lw, idx, rep), _sub_v(Rw, idx, rep)) for idx, (Lw, Rw) in enumerate(gw) if idx != i_star]
+            nout = _sub_v(out_w, len(gw), rep)
+            # Check parity on v_rem == (0, ..., 0)
+            wt = sum(_eval_mc_dag(D_in, M_rem - 1, ngates, nout, [(u >> a) & 1 for a in range(D_in)], [0] * (M_rem - 1)) for u in range(1 << D_in))
+            cands.append((wt % 2, ngates, nout))
+        assert cands[0][0] ^ cands[1][0] == 1  # Disjoint support partition preserves odd sum!
+        chosen = cands[0] if cands[0][0] == 1 else cands[1]
+        return chosen[1], chosen[2]
+
+    for _ in range(20):
+        D_o, M_o = 4, 4
+        # Build odd-weight g on D=4: u0 & u1 & u2 & u3 ^ random degree<=3 function (even weight) -> odd weight!
+        g_odd_gates = [
+            ((0, [1, 0, 0, 0], [0] * M_o, []), (0, [0, 1, 0, 0], [0] * M_o, [])),
+            ((0, [0, 0, 1, 0], [0] * M_o, [0]), (0, [0, 0, 0, 1], [0] * M_o, [0])),
+            ((0, [0, 0, 0, 0], [0] * M_o, [1, 0]), (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(4)], [0] * M_o, [0, 1])),
+        ]
+        # Multiply by (v0^1)&(v1^1)&(v2^1)&(v3^1) in scrambled order
+        cur_idx = 2
+        for j in range(M_o):
+            prev_g = [1 if r == cur_idx else 0 for r in range(len(g_odd_gates))]
+            g_odd_gates.append(((0, [0] * D_o, [0] * M_o, prev_g), (1, [0] * D_o, [1 if k == j else 0 for k in range(M_o)], [0] * len(g_odd_gates))))
+            cur_idx = len(g_odd_gates) - 1
+        out_odd = (0, [0] * D_o, [0] * M_o, [1 if r == cur_idx else 0 for r in range(len(g_odd_gates))])
+        cg_o, co_o = g_odd_gates, out_odd
+        for m_step in range(M_o, 0, -1):
+            cg_o, co_o = _elim_odd_conj_step(D_o, m_step, cg_o, co_o)
+        assert len(cg_o) == 3
+        final_wt = sum(_eval_mc_dag(D_o, 0, cg_o, co_o, [(u >> a) & 1 for a in range(D_o)], []) for u in range(1 << D_o))
+        assert final_wt % 2 == 1
+
+    # 6. Theorem 3AO.2(A,B): Zero-AND Mobius involution M_n^2 = I_L, GL_4 sandwich, and MC_{l,s}-MCSP_8 1.0000L Magnification + Hamming-ball NP verifier
+    def _mobius_mat(n_vars: int) -> List[List[int]]:
+        L_sz = 1 << n_vars
+        return [[1 if (x & (~S)) == 0 else 0 for x in range(L_sz)] for S in range(L_sz)]
+
+    for n_m in (2, 3, 4):
+        L_sz = 1 << n_m
+        M_mat = _mobius_mat(n_m)
+        for r in range(L_sz):
+            for c in range(L_sz):
+                assert (sum(M_mat[r][k] & M_mat[k][c] for k in range(L_sz)) & 1) == (1 if r == c else 0)
+
+    M2 = _mobius_mat(2)
+    for g_tt in range(15):
+        tt_or, tt_xor = 0, 0
+        for T_int in range(16):
+            Tv = [(T_int >> j) & 1 for j in range(4)]
+            Th = [sum(M2[S][j] & Tv[j] for j in range(4)) & 1 for S in range(4)]
+            uid = Th[0] | (Th[1] << 1)
+            ip_b = Th[2] & Th[3]
+            if ((g_tt >> uid) & 1) | ip_b:
+                tt_or |= 1 << T_int
+            if ((g_tt >> uid) & 1) ^ ip_b:
+                tt_xor |= 1 << T_int
+        assert mc2[g_tt] + 1 <= mc4[tt_or] <= mc2[g_tt] + 2
+        assert mc4[tt_xor] == mc2[g_tt] + 1
+
+    # Part B check on n=3 (L=8):
+    # (i) MC_{0,0}-MCSP_8 (d_max = 1, D = 4, L - D = 4): exact degree == 4 == L - D!
+    M3 = _mobius_mat(3)
+    low_d1 = [S for S in range(8) if bin(S).count("1") <= 1]  # size D = 4
+    high_d1 = [S for S in range(8) if bin(S).count("1") > 1]  # size L - D = 4
+    meta_mc00 = [0] * 256
+    for T_int in range(256):
+         meta_mc00[T_int] = 1 if mc3[T_int] == 0 else 0
+    assert sum(meta_mc00) == 16
+    # Compute ANF degree of meta_mc00 on L=8 variables via Fast Mobius butterfly!
+    anf_00 = meta_mc00[:]
+    for bit in range(8):
+        step = 1 << bit
+        for mask in range(256):
+            if mask & step:
+                anf_00[mask] ^= anf_00[mask ^ step]
+    max_deg_00 = max(bin(mask).count("1") for mask, coeff in enumerate(anf_00) if coeff == 1)
+    assert max_deg_00 == 8 - len(low_d1) == 4 and len(high_d1) == 4
+
+    # (ii) MC_{1,1}-MCSP_8 (n=3, L=8, l=1, s=1, d_max=2, D=7, L-D=1):
+    # Verify succinct D=7 Hamming-ball Mobius NP verifier matches true mc3 <= 1 on ALL 256 truth tables,
+    # and Zero-AND-Mobius subcube decomposition G_{1,1}(u(T)) & (v_{111}(T) ^ 1) matches on ALL 256 truth tables!
+    low_d2 = [S for S in range(8) if bin(S).count("1") <= 2]  # size D = 7
+    assert len(low_d2) == 7
+    # Enumerate all depth-1, 1-AND-gate functions on n=3 via their 7-point Hamming-ball evaluations only!
+    accepted_u7 = set()
+    x3_vecs = [sum((1 << x) for x in range(8) if (x >> b) & 1) for b in range(3)]
+    aff3 = []
+    for mask in range(16):
+        v = 0xFF if (mask & 1) else 0
+        for b in range(3):
+            if (mask >> (b + 1)) & 1:
+                v ^= x3_vecs[b]
+        aff3.append(v)
+    for L_fn in aff3:
+        for R_fn in aff3:
+            g1 = L_fn & R_fn
+            for O_fn in aff3:
+                for use_g1 in (0, 1):
+                    cand_tt = O_fn ^ (g1 if use_g1 else 0)
+                    # Verifier queries cand_tt ONLY on the D=7 inputs X in low_d2 (weight <= 2), NEVER on X=7 (111)!
+                    u_sig = tuple(
+                        sum(((cand_tt >> X) & 1) for X in low_d2 if (X & (~S)) == 0) & 1
+                        for S in low_d2
+                    )
+                    accepted_u7.add(u_sig)
+
+    for T_int in range(256):
+        Tv = [(T_int >> j) & 1 for j in range(8)]
+        Th = [sum(M3[S][j] & Tv[j] for j in range(8)) & 1 for S in range(8)]
+        u_T = tuple(Th[S] for S in low_d2)
+        v_111 = Th[7]
+        decomp_val = (1 if u_T in accepted_u7 else 0) & (v_111 ^ 1)
+        true_val = 1 if mc3[T_int] <= 1 else 0
+        assert decomp_val == true_val
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -29209,7 +29757,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..65.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..66.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
