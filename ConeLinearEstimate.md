@@ -78,7 +78,7 @@ $$
    \partial_l e^\epsilon_i
        = A^j{}_i(l)e^\epsilon_j-\Gamma_\epsilon(l)e^\epsilon_i ,
 $$
-where $\Gamma_\epsilon(l)$ denotes the coordinate connection matrix. Both coefficients on the right vanish at $y=0$, so after multiplication by $qr/y$ this is a regular ODE down to zero. The frames are homogeneous, preserve all inner products by (6), and have $e^\epsilon_l=l$ by affine propagation. Their entrance jets after variation are bounded by finitely many entrance jets of $h$. One derivative loss from division by $y$ suffices, since $F/y=\int_0^1 F'(\tau y)\,d\tau$ for a vanishing component. On overlaps the frames transform by the same rotations as the original round frames, independently of $\epsilon$ and $y$, by uniqueness of the ODE. In particular $\dot A$ is tensorial with respect to these changes.
+where $\Gamma_\epsilon(l)$ denotes the coordinate connection matrix. Both coefficients on the right vanish at $y=0$, so after multiplication by $qr/y$ this is a regular ODE down to zero. The frames are homogeneous, preserve all inner products by (6), and have $e^\epsilon_l=l$ by affine propagation. Their entrance jets after variation are bounded by finitely many entrance jets of $h$. One derivative loss from division by $y$ suffices, since $F/y=\int_0^1 F'(\tau y)\,d\tau$ for a vanishing component. On overlaps the frames transform by the same rotations as the original round frames, independently of $\epsilon$ and $y$, by uniqueness of the ODE. Indeed $l$ differentiates at fixed angular label, so $l(R(a))=0$ for the transition rotation $R(a)$. The transformed frame solves the same ODE and initial condition on the common patch. In particular $\dot A$ is tensorial with respect to these changes. One may count two derivatives for $f/r$, one for the Lie derivative, two for connection and division by $y$ in the frame equation, and one for the varied connection. The variation of Weyl itself requires just two derivatives of the changed metric and the varied frame. Thus the stated $N+6$ orders suffice for $N$ ordinary orders of these auxiliary unknowns.
 
 ### The transport rows
 
@@ -114,6 +114,13 @@ $$
      l\omega_{j+1}-\bar m_1\omega_j.                                 \tag{8}
 $$
 For example the first row with three free indices $000$ uses $\nabla_{11'}\Psi_{0000}-\nabla_{01'}\Psi_{1000}$. We have used the same dyad conventions in the varying frames. All remaining terms are linear combinations of $\omega,D$ and $\nabla S$ with background coefficients.
+
+For precision the unvaried first covariant row with free slots $000$ has left side
+$$
+    n\Psi_0-m_1\Psi_1+(-4a_n+c_{m_1})\Psi_0
+                  +(-4b_n+2a_{m_1})\Psi_1+3b_{m_1}\Psi_2 ,
+$$
+where $a,b,c$ are the spin connection coefficients specified below. In the subtracted derivative the $\iota$ slot contributes $-c_{m_1}\Psi_0+a_{m_1}\Psi_1$ and the remaining three slots contribute $-3a_{m_1}\Psi_1-3b_{m_1}\Psi_2$. Varying gives this displayed operator on $\omega$, plus $\dot n\Psi_0-\dot m_1\Psi_1$ and the variations of the three algebraic coefficients times the original Weyl slots. Since $\dot e_i=-(\dot\vartheta^j(e_i))e_j$ and $\delta(A(V))=\dot A(V)+A(\dot V)$, those five additional terms are zeroth order in $D$. The right side is the same constant frame projection of the covariant derivative of the linearized Schouten tensor $\tfrac12(S-\operatorname{tr}_g(S)g/6)$ as for the full Cotton source, with the background Schouten tensor zero. This computation uses the covariant Bianchi identity also off vacuum for the auxiliary variation.
 
 Take the first equation for $j=0$, the sum of the two equations with a common differentiated component for each intermediate row, and the second for $j=3$. At $r=1$, on homogeneous components of degree $-2$ the time coefficients of $n,l$ are $1-y,y/q$ respectively, and the remaining time-independent homogeneity terms are zeroth order. Hence the time matrix of the five rows is
 $$
@@ -198,6 +205,8 @@ $$
    (\partial_x-B^A\partial_A)a_*
                  =C a_*+ P^A\partial_A U+Q U+F_0 .
 $$
+For this transport equation and all its differentiated versions use the same sum of local cutoff energies as above. On overlaps the spin-two component changes by a unit scalar $r(a)$ independent of $x$, so neither multiplication by $x$ nor $\partial_x$ changes this bundle identification. Derivatives of $r$ in $B^A\partial_A$ contribute only smooth bounded zeroth-order coefficients. Equivalently fix a connection on this bundle, absorbing its local coefficients in $C$. Commuting $j'$ angular derivatives past the transport field costs sums of $\partial^\ell B$ times derivatives of the unknown through $j'-\ell+1$ for $1\le\ell\le j'$, together with lower-order fixed-frame terms. A derivative on a cutoff gives just its derivative times $B$ times a differentiated unknown of order at most $j'$. Integration by parts thus bounds the derivative of the norm by a constant times that norm plus the source norm. No derivative in $x$ of the transition functions appears.
+
 Integrate from zero with (15). The ordinary angular $H^{m_*-1}$ transport estimate gives $\|a_*\|_{m_*-1}\le C\mathcal B\sqrt{x}$. Thus $\alpha$ too is integrable at this order. Integrate the equation for $U_x$ from $1$ to $x$ at order $m_*-2$. The preceding integrable estimates give $\|U\|_{m_*-2}\le C\mathcal B$ uniformly. Apply the transport estimate for $a_*$ again at order $m_*-3$. This gives $\|a_*\|_{m_*-3}\le C\mathcal B x$ and hence
 $$
                      \|\alpha,U\|_{m_*-3}\le C\mathcal B .          \tag{16}
@@ -207,7 +216,7 @@ For higher regularity first use the nondegenerate equations to estimate $\partia
 $$
        x(\partial_x-B^A\partial_A)w+(j+1)w=x Cw+R_j .
 $$
-Here $R_j$ uses $\partial_x^j U$ through one angular derivative, lower time derivatives of the two fields through one angular derivative, and differentiated sources. Multiplying the unknown by $x^{j+1}$ yields an equation with zero initial value and source $x^j R_j$. An ordinary transport estimate therefore bounds $w$ uniformly, with one more angular derivative loss. The chosen order $m_*$ leaves enough room through $k+6$ including the Sobolev embedding on the sphere. Equations (13)–(16) thus control $D$ and the curvature variation. In particular $h'$ is bounded by $C\mathcal B$ through $C^{k+4}$, by expressing the metric in the varied coframes with constant frame inner products.
+Here $R_j$ uses $\partial_x^j U$ through one angular derivative, lower time derivatives of the two fields through one angular derivative, and differentiated sources. Multiplying the unknown by $x^{j+1}$ yields an equation with zero initial value and source $x^j R_j$. An ordinary transport estimate therefore bounds $w$ uniformly, with one more angular derivative loss. Explicitly, from $m_0=m_*-3$ use $m_j=m_*-3-2j$ on all $\partial_x^j$ unknowns. The nondegenerate step gives $U$ at order $m_{j-1}-1$, leaving $m_j$ for the differentiated $P^A\partial_A U$. The other commutators in $R_j$ use no more. Thus $m_{k+6}=2k+25$, enough for the stated orders including the Sobolev embedding on the sphere. Equations (13)–(16) thus control $D$ and the curvature variation. In particular $h'$ is bounded by $C\mathcal B$ through $C^{k+4}$, by expressing the metric in the varied coframes with constant frame inner products.
 
 ## 6. Restoring the optical coordinate
 
@@ -228,6 +237,6 @@ $$
                     F''(x)=-R'(x)/x
                            =-\int_0^1 R''(\tau x)\,d\tau .
 $$
-This bounds the required derivatives uniformly using only the bounds already proved. In particular the resonant $x\log x$ term cannot occur. Homogeneity gives all the remaining mixed derivatives, and adding $\mathcal L_Xg$ to $h'$ proves (4).
+In detail $h'$ through $C^{k+4}$ gives $R$ at that order, including the change by the fixed background flow. For $F$ and its first derivative integrate from $1$ after at most $k+2$ angular derivatives. For two or more $x$ derivatives differentiate the integral directly. This gives $C^{k+2}$ on $F$ and $C^{k+1}$ on $\mathcal L_Xg$, with room for the required $C^k$ estimate. In particular the resonant $x\log x$ term cannot occur. Homogeneity gives all the remaining mixed derivatives, and adding $\mathcal L_Xg$ to $h'$ proves (4).
 
 The estimate is for actually regular variations on a closed wedge. Smoothness is used at the upper end to impose the zero constants for the transport of $x\alpha$ and its differentiated versions, and the compatibility for (17). It would be invalid to conclude these just from a formal expansion or a possibly twisted outgoing cone.
