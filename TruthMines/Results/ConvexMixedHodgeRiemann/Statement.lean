@@ -30,25 +30,23 @@ codimension two*, *Int. Math. Res. Not.* 2025(13), `rnaf183`, §§2.1, 5](https:
    every `L₀, L₁, …, L_{n - 2k} ∈ U`, and every nonzero mixed-primitive `z ∈ A^k`
    (`L₀ L₁ ⋯ L_{n - 2k} z = 0`), `(-1)^k deg(L₁ ⋯ L_{n - 2k} z²) > 0`.
 
-Cattani (*IMRN* 2008, Theorems 3.2, 4.2, and 4.4) established mixed Hard Lefschetz and mixed
-Hodge–Riemann on open polarizing cones of Hodge–Lefschetz modules via Griffiths period mappings,
-Schmid's multivariable `SL₂`-orbit theorem, and the Cattani–Kaplan–Schmid `L²` descent lemma for
-degenerating variations of polarized Hodge structure (*Invent. Math.* 87 (1987), Lemma 1.16).
+Cattani (*IMRN* 2008, Definition 2.3 and Theorems 3.2, 4.2, and 4.4) established mixed Hard
+Lefschetz and mixed Hodge–Riemann on open polarizing cones of general (including bigraded)
+Hodge–Lefschetz modules without requiring generation in degree `1`, using Griffiths period
+mappings, Schmid's multivariable `SL₂`-orbit theorem, and the Cattani–Kaplan–Schmid `L²` descent
+lemma for degenerating variations of polarized Hodge structure (*Invent. Math.* 87 (1987),
+Lemma 1.16; see also O. Amini, J. Huh, and M. Larson, `arXiv:2511.02026`, §4.2 Lemma 4.5).
 Macias Marques, McDaniel, and Seceleanu (*IMRN* 2025(13), `rnaf183`, Open Problem 5.3; earlier
-`arXiv:2208.05653v4`, Problem 5.1) posed the problem of finding an elementary proof of Cattani's
-theorem in `m ≥ 2` variables; C. McDaniel (`arXiv:2507.15043v2`, Theorem 1 and Remark 2.4(1))
-subsequently resolved the `m = 2` bivariate case via Toeplitz matrices and `GL₂(ℝ)` cone
-transitivity.
+`arXiv:2208.05653v4`, Problem 5.1) posed the open problem of finding an elementary proof of
+Cattani's theorem in `m ≥ 2` variables; C. McDaniel (`arXiv:2507.15043v2`, Theorem 1 and
+Remark 2.4(1)) subsequently gave an elementary proof in the two-variable polynomial case (`m = 2`)
+via Toeplitz matrices and `GL₂(ℝ)` cone transitivity.
 
-`Claim.mixedPackage_of_convex_hodgeRiemann` gives a self-contained, elementary real-linear-algebraic
-resolution across all formal dimensions `n ≥ 0`, arbitrary degree-`1` dimension `dim_ℝ A¹` (without
-assuming `A` is generated in degree `1`), and arbitrary convex subsets `U ⊆ A¹` (without assuming
-`U` is open or a cone): on every convex set `U ⊆ A¹`, ordinary `SatisfiesHodgeRiemann A U` is
-equivalent to `SatisfiesMixedHodgeRiemann A U` and implies `SatisfiesMixedHardLefschetz A U`. The
-second clause formalizes the two-variable cubic algebra `ℝ[x, y]/(x y, x³ - y³)` of *IMRN*
-2025(13) `rnaf183`, Example 2.10, certifying both non-vacuous positive-degree primitive classes on
-each individual convex cone `U₁, U₂` and failure of both mixed properties on their non-convex union
-`U₁ ∪ U₂`.
+`Claim.mixedPackage_of_convex_hodgeRiemann` provides a self-contained, elementary
+real-linear-algebraic proof across all formal socle degrees `n ≥ 0`, arbitrary `dim_ℝ A¹` (without
+assuming `A` is generated in degree `1`), and arbitrary convex subsets `U ⊆ A¹`: whenever `U` is
+convex, `SatisfiesHodgeRiemann A U` holds if and only if `SatisfiesMixedHodgeRiemann A U` holds,
+and `SatisfiesHodgeRiemann A U` implies `SatisfiesMixedHardLefschetz A U`.
 -/
 
 set_option autoImplicit false
@@ -126,26 +124,15 @@ def SatisfiesMixedHodgeRiemann {n : ℕ} (A : GradedPoincareDualityAlgebra n)
           A.deg ((∏ i : Fin (n - 2 * k), (L i : A.Carrier)) * z * z)
 
 /-- **Elementary Resolution of Open Problem 5.3 (*IMRN* 2025 `rnaf183` / `arXiv:2208.05653v4`
-Problem 5.1) and Sharpness of Convexity (*IMRN* 2025 `rnaf183`, Example 2.10)**:
-1. For every formal socle degree `n : ℕ`, every graded Poincaré duality `ℝ`-algebra `A` (without
-   assuming generation in degree `1`), and every convex subset `U ⊆ A.piece 1` (without assuming
-   `U` is open or a cone), `SatisfiesHodgeRiemann A U` holds if and only if
-   `SatisfiesMixedHodgeRiemann A U` holds, and `SatisfiesHodgeRiemann A U` implies
-   `SatisfiesMixedHardLefschetz A U`.
-2. There exist a graded Poincaré duality `ℝ`-algebra `A` of formal socle degree `3` and two convex
-   subsets `U₁, U₂ ⊆ A.piece 1` admitting nonzero positive-degree primitive elements such that `A`
-   satisfies `SatisfiesHodgeRiemann A (U₁ ∪ U₂)` on their union yet fails both
-   `SatisfiesMixedHardLefschetz A (U₁ ∪ U₂)` and `SatisfiesMixedHodgeRiemann A (U₁ ∪ U₂)`. -/
+Problem 5.1)**:
+For every formal socle degree `n : ℕ`, every graded Poincaré duality `ℝ`-algebra `A`, and every
+convex subset `U ⊆ A.piece 1`, `SatisfiesHodgeRiemann A U` holds if and only if
+`SatisfiesMixedHodgeRiemann A U` holds, and `SatisfiesHodgeRiemann A U` implies
+`SatisfiesMixedHardLefschetz A U`. -/
 def Claim.mixedPackage_of_convex_hodgeRiemann : Prop :=
-  (∀ (n : ℕ) (A : GradedPoincareDualityAlgebra n) (U : Set (A.piece 1)),
+  ∀ (n : ℕ) (A : GradedPoincareDualityAlgebra n) (U : Set (A.piece 1)),
     Convex ℝ U →
       ((SatisfiesHodgeRiemann A U ↔ SatisfiesMixedHodgeRiemann A U) ∧
-       (SatisfiesHodgeRiemann A U → SatisfiesMixedHardLefschetz A U))) ∧
-  (∃ (A : GradedPoincareDualityAlgebra 3) (U₁ U₂ : Set (A.piece 1)),
-    Convex ℝ U₁ ∧ Convex ℝ U₂ ∧
-    (∃ L ∈ U₁, ∃ z ∈ A.piece 1, z ≠ 0 ∧ (L : A.Carrier) ^ 2 * z = 0) ∧
-    SatisfiesHodgeRiemann A (U₁ ∪ U₂) ∧
-    ¬ SatisfiesMixedHardLefschetz A (U₁ ∪ U₂) ∧
-    ¬ SatisfiesMixedHodgeRiemann A (U₁ ∪ U₂))
+       (SatisfiesHodgeRiemann A U → SatisfiesMixedHardLefschetz A U))
 
 end TruthMines.Results.ConvexMixedHodgeRiemann

@@ -21,8 +21,6 @@ namespace TruthMines.Results.ConvexMixedHodgeRiemann
 
 open scoped BigOperators DirectSum
 
-open scoped BigOperators DirectSum
-
 section HyperplaneCut
 
 variable {n : ℕ} (A : GradedPoincareDualityAlgebra (n + 1)) (L : A.piece 1)
