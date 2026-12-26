@@ -28,13 +28,16 @@ local notation "bY" => Scheme.IdealSheafData.subschemeι (J) ≫ s
 local notation "bZ" => Scheme.IdealSheafData.subschemeι (L) ≫ g ≫ s
 local notation "cY" => globalConeInclusion (J) ≫ globalToOriginal (J) ≫ s
 local notation "cZ" => globalConeInclusion (L) ≫ globalToOriginal (L) ≫ g ≫ s
+omit [IsProper g] in
 theorem testCenter_field : testCenterMap g f I ≫ (bY) = (bZ) := by rw [←Category.assoc,testCenter_ambient,Category.assoc]
+omit [IsProper g] in
 theorem testCone_field : testConeMap g f I ≫ (cY) = (cZ) := by
   have a (T : Scheme.{u}) (P : T.IdealSheafData) :
       globalConeInclusion P ≫ globalToOriginal P = normalConeToCenter P ≫ P.subschemeι := (normalConeToCenter_ambient P).symm
   rw [←Category.assoc (globalConeInclusion (J)),a,Category.assoc,
     ←Category.assoc (testConeMap g f I),testCone_center,Category.assoc,testCenter_field,
     ←Category.assoc (globalConeInclusion (L)),a,Category.assoc]
+omit [IsProper g] in
 theorem testBundle_field (r : ℕ) (h : LocallyRegularSequence I r) :
     testBundleMap g f I r h ≫ pulledNormalProjection f I r h ≫ (bY) =
       pulledNormalProjection (g ≫ f) I r h ≫ (bZ) := by

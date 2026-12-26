@@ -67,9 +67,9 @@ private theorem productFlatPull_mk {r : ℕ} (hr : FibersOfPureDimension f r) (p
       QuotientAddGroup.mk (⟨fiberPullCycle (μG) a.val,hv⟩ : degreeCycles (εY) q) :=
   flatPresentation_mk (μG) ((πX) ≫ s) _ _ _ _ _ _ a
 
-theorem cycle_comp_square {A B C D : Scheme.{u}}
-    [CompactSpace A] [CompactSpace B] [CompactSpace C] [CompactSpace D]
-    (i : A ⟶ B) (h : B ⟶ D) (j : A ⟶ C) (g : C ⟶ D)
+theorem cycle_comp_square {A B U D : Scheme.{u}}
+    [CompactSpace A] [CompactSpace B] [CompactSpace U] [CompactSpace D]
+    (i : A ⟶ B) (h : B ⟶ D) (j : A ⟶ U) (g : U ⟶ D)
     [LocallyOfFiniteType i] [QuasiCompact i] [Flat i] [LocallyOfFiniteType h] [QuasiCompact h]
     [LocallyOfFiniteType j] [QuasiCompact j] [Flat j] [LocallyOfFiniteType g] [QuasiCompact g]
     (w : i ≫ h = j ≫ g) (a : AlgebraicCycle D ℤ) :

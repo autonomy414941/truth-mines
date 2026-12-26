@@ -16,7 +16,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
-variable (f : Y ⟶ X) [IsProper f] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] (I : X.IdealSheafData)
+variable (f : Y ⟶ X) (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] (I : X.IdealSheafData)
 attribute [local instance] morphism_proper_of_proper coneMap_proper_of_proper
 local notation "J" => I.comap f
 local notation "M" => morphism f I
@@ -49,11 +49,13 @@ private theorem properPushPresentation_mk {A B : Scheme.{u}}
 theorem productOpenGrading : (εX) = .ofField ((πX) ≫ s) :=
   (ofField_onOpen (jX) (sX)).trans (ofField_congr (productInclusion_toOriginal_assoc s I s))
 
+theorem productSourceGrading [LocallyOfFiniteType f] [LocallyOfFiniteType (productMap f s I)] : (εY) = .ofField ((μG) ≫ (πX) ≫ s) :=
+  (productOpenGrading (f ≫ s) (J)).trans (ofField_congr (productMap_fst_assoc f s I s).symm)
+
+variable [IsProper f]
+
 instance productMap_proper : IsProper (μG) :=
   MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : IsProper f)
-
-theorem productSourceGrading : (εY) = .ofField ((μG) ≫ (πX) ≫ s) :=
-  (productOpenGrading (f ≫ s) (J)).trans (ofField_congr (productMap_fst_assoc f s I s).symm)
 
 def productProperPush (p : ℤ) : ChowGroup (εY) p →+ ChowGroup (εX) p :=
   properPushPresentation (μG) ((πX) ≫ s) (productSourceGrading f s I) (productOpenGrading s I) p

@@ -113,8 +113,10 @@ theorem refinedGysin_flat {d : ℕ} (hd : FibersOfPureDimension g d) (p : ℤ)
     (specializationToNormalCone s (J) (p+r) a)
   simp only [AddMonoidHom.comp_apply] at F G
   rw [F,flatPull_refinedGysin]
-  change fieldFlatChowPull (b) _ _ _ _ _ _ _
-    (properChowPushOver (e) ((π) ≫ sW) (sC) _ _ (specializationToNormalCone s (J) (p+r) a)) = _
+  change fieldFlatChowPull (b) ((π) ≫ sW) ((π') ≫ sW') (testBundle_field g f I s r h)
+    (testBundle_pure g f I hd r h) (p+r) ((p+d)+r) (by omega)
+    (properChowPushOver (e) ((π) ≫ sW) (sC) (refinedConeEmbedding_over_field f I r h s) (p+r)
+      (specializationToNormalCone s (J) (p+r) a)) = _
   rw [G,testCone_specialization_flat]
   rfl
 end

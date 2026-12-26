@@ -65,6 +65,7 @@ theorem testBundle_qc [QuasiCompact g] (r : ℕ) (h : LocallyRegularSequence I r
   MorphismProperty.of_isPullback (testBundle_cartesian g f I r h).flip (testCenter_qc g f I)
 attribute [local instance] testBundle_flat testBundle_lft testBundle_qc
 variable [LocallyOfFiniteType g] {d : ℕ} (hd : FibersOfPureDimension g d)
+include hd
 theorem testCenter_pure : FibersOfPureDimension (testCenterMap g f I) d :=
   pureDimension_of_cartesian (testCenter_cartesian g f I) hd
 theorem testCone_pure : FibersOfPureDimension (testConeMap g f I) d :=

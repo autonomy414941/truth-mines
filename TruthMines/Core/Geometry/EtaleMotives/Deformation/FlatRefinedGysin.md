@@ -1,0 +1,12 @@
+# Flat pullback and specialization to the normal cone
+
+For a regular closed immersion of codimension `r`, Fulton's refined Gysin map sends the Chow classes of an arbitrary test scheme to those of its inverse-image centre, lowering dimension by `r`. The test itself need not be regular or flat. This section deals with a **further flat change of test** of pure relative dimension `d`: pulling back a class and then applying refined Gysin gives the pullback, on the genuine centre, of the old refined class. The relative-dimension shift is `d` in both routes.
+
+- `SingularTame.scalarCut_flat`: equality **at the level of cycles** for a global regular function. Multiplicities at the generic points of nonreduced fibres are retained. On a component contained in the zero scheme, the induced zero rational function has zero principal divisor.
+- `ChangeAmbient.specializeAmbientClass_flat`: flat compatibility in the supported Chow group of the actual special fibre of the deformation. This is stronger than comparing the two classes only after their ambient pushforward.
+- `ChangeAmbient.specializationToNormalCone_flat`: pullback on the punctured family and on its ambient extension identifies the two specializations. The lifted class need not be unique.
+- `ChangeAmbient.testEmbedding_cartesian_of_flat` and `ChangeAmbient.refinedGysin_flat`: the genuine cone embedding is Cartesian under the flat change of tests. Proper-flat base change for its closed inclusion, followed by the actual inverse bundle Chow homotopy, gives the refined identity.
+
+Here the two test schemes are Noetherian and separated of finite type over the ground field; no field structure on the original ambient scheme is required. The base field is arbitrary. Neither geometric reducedness nor separability of residue-field extensions is assumed. The Cartesian comparison of cones in this proof is for flat changes: for an arbitrary change one generally has only a closed immersion into the base-changed cone. The result does not claim compatibility with a second arbitrary regular Gysin operation.
+
+**Sources:** Fulton, [*Intersection Theory*, second edition](https://doi.org/10.1007/978-1-4612-1700-8), §§5.2 and 6.2, Theorem 6.2(b); [Stacks Project, §42.33](https://stacks.math.columbia.edu/tag/0B75), the flat-pullback requirement in the definition of bivariant operations. Modules are under `TruthMines.Core.Geometry.EtaleMotives.Deformation`; `ChangeAmbient` sits in `NormalDeformation`.
