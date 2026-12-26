@@ -134,9 +134,11 @@ theorem pair_update (hm : 2 ≤ Fintype.card I) (X : Mat r M s) (j k : Fin r) :
   let f (e : ↑F) : Mat r M s := by
     let y (i : I) := redistribute (row X i) hjk (a e i)
     have hj : ∑ i, val (y i) j = M := by
-      simp only [y,redistribute_first,← show ∀ i, l i=lower M (pairTotal (row X i) j k) from fun _ => rfl,
-        a,sum_add_distrib,(hw2 e.val e.prop).1]
-      change (∑ i, l i)+D=M
+      simp only [y,redistribute_first]
+      change (∑ i, l i+(a e i).val)=M
+      rw [sum_add_distrib]
+      have he : (∑ i,(a e i).val)=D := (hw2 e.val e.prop).1
+      rw [he]
       omega
     refine ⟨y,fun t => ?_⟩
     by_cases htj : t=j
@@ -175,7 +177,7 @@ theorem pair_update (hm : 2 ≤ Fintype.card I) (X : Mat r M s) (j k : Fin r) :
     rw [dif_pos ht]
     rfl
   calc
-    (∑ e : ↑F, μ e * g ((fun Y => row Y i) ∘ f $ e)) =
+    (∑ e : ↑F, μ e * g (row (f e) i)) =
         ∑ e ∈ F, w e * g₀ (e i) := by
       simp only [Function.comp_apply,he,μ]
       rw [← F.attach_eq_univ,F.sum_attach]

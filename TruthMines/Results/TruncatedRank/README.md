@@ -94,7 +94,7 @@ $L=\sum_i\partial_i$ has adjoint
 $U=\sum_i X_i(h_i-X_i\partial_i)$. Both kill $P$, as follows factor by
 factor. Write $P_j$ for the part of degree $j$ in one variable $X_i$.
 Then $L(X_i P_j)=(j+1)(P_j-P_{j+1})$. Pair with $P$ for $j<h_i$ to
-equate consecutive masses. `Pairing.lean` through `Uniform.lean` prove
+equate consecutive masses. The shared `Core/Combinatorics/UniformIntegerCoupling/` modules prove
 these statements by finite sums. The real calculation concerns the cover
 inequalities only and never divides by factorials in $K$.
 

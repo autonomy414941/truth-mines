@@ -61,9 +61,10 @@ theorem exists_monomial_basis (p r : ℕ) [Fact p.Prime] [CharP K p]
       rw [hr] at h1
       exact (Nat.one_lt_pow (Nat.succ_ne_zero _) hp).ne' h1
     obtain ⟨x,hx⟩ : ∃ x : K, ¬∃ y : F, algebraMap F K y=x := by
-      simpa [Function.Surjective] using hns
+      unfold Function.Surjective at hns
+      push_neg at hns
+      exact ⟨hns.choose,fun he => by obtain ⟨y,hy⟩ := he; exact hns.choose_spec y hy⟩
     obtain ⟨c,hc⟩ := hpow x
-    letI : CharP F p := charP_of_injective_algebraMap (algebraMap F K).injective p
     have hn (y : F) : y^p≠c := by
       intro hy
       have he : x=algebraMap F K y := (frobenius K p).injective (by
@@ -182,7 +183,9 @@ def digitEquiv (r p q : ℕ) :
   right_inv m := by funext i; simp
 
 theorem digitEquiv_val {r p q : ℕ} (m : Fin r→Fin p) (n : Fin r→Fin q) (i : Fin r) :
-    ((digitEquiv r p q (m,n)) i).val = (n i).val*p+(m i).val := rfl
+    ((digitEquiv r p q (m,n)) i).val = (n i).val*p+(m i).val := by
+  change (m i).val+p*(n i).val=(n i).val*p+(m i).val
+  ac_rfl
 
 private theorem monomial_digits {r p q : ℕ} (a : Fin r→K)
     (m : Fin r→Fin p) (n : Fin r→Fin q) :

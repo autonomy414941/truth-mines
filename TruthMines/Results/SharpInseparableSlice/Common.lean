@@ -153,8 +153,8 @@ theorem simple_descent (b : PowerBasis K L) (W : Submodule K ((Fin d→I)→K)) 
     have he' := he.trans (sum_embed_le E (f i))
     rw [show (∑ j,f i j)=N*codim (U i) from codim_sum b.basis _] at he'
     have he'' := he'.trans (Nat.mul_le_mul_right (codim (U i)) hcover)
-    rw [mul_assoc,mul_comm d h,← mul_assoc] at he''
-    exact Nat.le_of_mul_le_mul_left he'' hh
+    have hlast : h*f i (k i)≤h*(d*codim (U i)) := he''.trans_eq (by ring)
+    exact Nat.le_of_mul_le_mul_left hlast hh
   refine (sum_le_sum (fun i _ => hbound i)).trans ?_
   rw [← mul_sum]
   exact Nat.mul_le_mul_left d hcost

@@ -45,7 +45,9 @@ theorem index_val {r q : ℕ} (m : Fin r→Fin q) :
     rw [ih,weight,Fin.sum_univ_succ]
     simp only [pow_zero,mul_one,Fin.val_zero,Fin.val_succ,Fin.tail]
     simp only [pow_succ',mul_sum,weight]
-    ac_rfl
+    rw [add_comm]
+    congr 1
+    exact sum_congr rfl (fun i _ => by ring)
 
 theorem weight_sum {r d : ℕ} (q : ℕ) (f : Fin d→Fin r→ℕ) :
     weight q (fun j => ∑ i,f i j) = ∑ i, weight q (f i) := by
@@ -122,7 +124,7 @@ theorem product_leading (hq : 0<q) (a : Fin r→K) (u : Fin r→L)
       funext j
       exact Fin.ext (Nat.mod_eq_of_lt (hk j))
     have hcoeff : (∏ j,a j ^ (exponentSum k j/q))=1 := by
-      simp [Nat.div_eq_of_lt (hk _)]
+      simp [fun j => Nat.div_eq_of_lt (hk j)]
     rw [if_pos rfl,he,hcoeff,one_smul]
     simp [top,Basis.equivFun_apply]
   · rw [if_neg htk]

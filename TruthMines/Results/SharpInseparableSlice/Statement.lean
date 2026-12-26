@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Algebra.SliceRank
+public import TruthMines.Results.SharpInseparableSlice.Statement.Rectangular
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -74,6 +75,16 @@ def Claim.main : Prop :=
       ∃ (N : ℕ) (T : (Fin d → Fin N) → K), 0 < N ∧
         0 < sliceRank (change (AlgebraicClosure K) T) ∧
         c * (sliceRank (change (AlgebraicClosure K) T) : ℝ) < (sliceRank T : ℝ))
+
+/-- The same upper bound in arbitrary rectangular formats, using the
+actual finite input dimensions in each distinct slot. -/
+def Claim.rectangular : Prop :=
+  ∀ (K : Type) [Field K] (p r d : ℕ) [Fact p.Prime] [CharP K p] [NeZero d],
+    3 ≤ d → finrank (powerSubfield K p) K = p ^ r →
+    ∀ (I : Fin d → Type) [∀ i,Fintype (I i)]
+      (W : Submodule K ((∀ i,I i) → K)),
+      (Rectangular.rank W : ℝ) ≤ ((d : ℝ) / tailVolume d r) *
+        (Rectangular.rank (Rectangular.changeSpace (AlgebraicClosure K) W) : ℝ)
 
 end
 

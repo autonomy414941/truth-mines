@@ -93,8 +93,12 @@ theorem lead_rank_sum (H : Submodule K (Blocks K I N)) :
     ext x
     refine ⟨fun hx => hx.1,fun hx => ⟨hx,fun i hi => ?_⟩⟩
     exact False.elim (Nat.not_le_of_lt i.isLt hi)
-  rw [← htop,← ht N le_rfl,← Fin.sum_univ_eq_sum_range]
-  exact sum_congr rfl fun j _ => by simp [h,j.isLt]
+  calc
+    (∑ j,finrank K (lead H j))=∑ n∈range N,h n := by
+      rw [← Fin.sum_univ_eq_sum_range]
+      exact sum_congr rfl fun j _ => by simp [h,j.isLt]
+    _ = finrank K (blockLayer H N) := ht N le_rfl
+    _ = finrank K H := congrArg (fun U => finrank K U) htop
 
 def blocksEquiv (b : Basis (Fin N) K L) : (I→L) ≃ₗ[K] Blocks K I N where
   toFun x j i := b.equivFun (x i) j
@@ -120,7 +124,7 @@ theorem codim_sum (b : Basis (Fin N) K L) (U : Submodule L (I→L)) :
   letI : FiniteDimensional K L := b.finiteDimensional_of_finite
   have hdim : finrank K L=N := by rw [finrank_eq_card_basis b,Fintype.card_fin]
   have hU : finrank K (allBlocks b U)=N*finrank L U := by
-    rw [allBlocks,Submodule.finrank_map_eq _ (blocksEquiv b).injective]
+    rw [allBlocks,LinearEquiv.finrank_map_eq]
     change finrank K U=N*finrank L U
     rw [← hdim]
     exact (Module.finrank_mul_finrank K L U).symm

@@ -28,8 +28,8 @@ theorem tail_finite (d r : ℕ) : volume (tail d r) ≠ ∞ := by
     intro x hx
     exact ⟨fun i => (hx.1 i).1,fun i => (hx.1 i).2⟩
   have hle := measure_mono (μ:=volume) h
-  rw [volume_Icc_pi] at hle
-  simpa using ne_top_of_le_ne_top (by simp : (∏ i : Fin r, ENNReal.ofReal ((1 : Fin r→ℝ) i-0)) ≠ ∞) hle
+  have hc : volume (Icc (0 : Fin r→ℝ) 1) < ∞ := by simp [volume_Icc_pi]
+  exact ne_of_lt (hle.trans_lt hc)
 
 theorem tail_pos {d r : ℕ} (hd : 0<d) : 0<tailVolume d r := by
   have hd' : (0:ℝ)<d := by exact_mod_cast hd
@@ -183,7 +183,7 @@ theorem outer_subset {d r M : ℕ} (hd : 0<d) :
     linarith
   have hs : (∑ j,x j) ≤ γ * ((r:ℝ)/(d:ℝ)) := by
     have he : (∑ j,x j)*(M+1:ℝ) ≤ (∑ j,((m.val j).val:ℝ)) + r := by
-      rw [sum_mul,← sum_add_distrib,show (r:ℝ)=∑ _ : Fin r,(1:ℝ) by simp]
+      rw [sum_mul,show (r:ℝ)=∑ _ : Fin r,(1:ℝ) by simp,← sum_add_distrib]
       exact sum_le_sum fun j _ => ((lt_div_iff₀ hq).mp (hm j (mem_univ j)).2).le
     have ht : (d:ℝ)*(∑ j,((m.val j).val:ℝ))≤(r:ℝ)*M := by exact_mod_cast m.prop
     have he' := mul_le_mul_of_nonneg_left he hd'.le

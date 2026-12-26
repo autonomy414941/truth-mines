@@ -207,9 +207,9 @@ theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→A) (hs : ∀ i,s i^q=0)
     have hprod (J : Finset (Fin d)) : (∏ i∈J,f (x i))∈layer E s (J.card*t) := by
       induction J using Finset.induction_on with
       | empty =>
-        simpa [word] using (Submodule.subset_span (R:=E)
-          (show word s (0 : Fin r→ℕ) ∈ word s '' {a | 0≤∑ i,a i} from
-            ⟨0,Nat.zero_le _,rfl⟩) : word s 0∈layer E s 0)
+        have h1 : (1:A)∈layer E s 0 :=
+          Submodule.subset_span ⟨0,Nat.zero_le _,by simp [word]⟩
+        simpa using h1
       | insert i J hi ih =>
         rw [prod_insert hi,card_insert_of_notMem hi,Nat.add_mul,one_mul,add_comm]
         exact layer_mul (hm i) ih
