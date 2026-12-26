@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Meromorphic.Order
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -52,6 +53,26 @@ establish for all $k \ge 1$ (both even and odd) and all half-weights $\kappa \ge
    for all $k \ge 3$, also the subleading order-$(k - 1)$ pole) cancels, leaving an uncanceled
    pole of exact order $\max(1, k - 2) \ge 1$ at $s_B = 1$ with strictly negative real leading
    singular coefficient.
+4. **Universal Structural No-Go and Variational Minimality across All Pre-Poisson Theta Splits**:
+   Replacing the unit split $A = 1$ in Zagier's theta representation of $L(1, t^2 - 4n)$ prior to
+   Poisson summation by any positive split $A(y)^2 > 0$ ($y = t / (2\sqrt{n}) \in (-1, 1)$)
+   preserves the un-split elliptic orbital sum term-by-term at every determinant $n$:
+   - Across **all constant positive splits $A > 0$**, order-$k$ cancellation ($A$-independent
+     leading constant $L_{k, \kappa} > 0$) and $k = 1$ regularity hold for every $A > 0$, while
+     for every $k \ge 3$ and every $A > 0$ an uncanceled pole of exact order $k - 2 \ge 1$ with
+     strictly negative real leading coefficient $R_{k, \kappa}(A) < 0$ persists at $s_B = 1$, and
+     Warade's unit split $A = 1$ strictly maximizes $R_{k, \kappa}(A)$ (uniquely minimizing
+     $|R_{k, \kappa}(A)|$: $R_{k, \kappa}(A) < R_{k, \kappa}(1) < 0$ for all $A > 0$, $A \neq 1$).
+   - Across **all admissible orbital-angle-dependent splits $A(y) = e^{x(y)}$** ($x \in C^2(\mathbb{R})$
+     even and compactly supported in $(-1, 1)$), no split can eliminate the $s_B = 1$ pole across
+     all symmetric-power degrees at any fixed weight $\kappa \ge 2$ (there exists $j \ge 1$ such
+     that an uncanceled pole of exact order $k - 2j \ge 1$ survives for every $k \ge 2j + 1$),
+     nor across all weights for any fixed degree $k \ge 3$ (there exists $\kappa_0 \ge 2$ such
+     that an uncanceled pole of exact order $k - 2 \ge 1$ with strictly negative real leading
+     coefficient survives for every $\kappa \ge \kappa_0$).
+   (Note on archimedean sign convention: `thetaArch` matches Altuğ `arXiv:1512.09249`, Lemma 4.1,
+   and Warade `arXiv:2609.01990v1`, Proposition 5.1 eqs. (25)–(26), giving $(-1)^\kappa / \pi$ at
+   $y = 0$; Warade Remark 5.2(3) contains an isolated $(-1)^{\kappa - 1}$ misprint.)
 -/
 
 @[expose] public section
@@ -335,36 +356,107 @@ $T_{\mathrm{id}, \kappa}^k(s_B)$. -/
 def identitySeries (k κ : ℕ) (s_B : ℂ) : ℂ :=
   ∑' m : ℕ, identityDirichletCoeff k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))
 
+/-! ## 2b. General Pre-Poisson Positive Theta-Split Dominant ($\xi = 0$) Elliptic Series -/
+
+/-- General positive pre-Poisson theta-split zero-mode archimedean integral $H_{l, f, A}^1(0, n)$
+obtained by splitting Zagier's theta Mellin integral for $L(1, t^2 - 4n)$ at $A(y)^2 > 0$
+($y = t / (2\sqrt{n}) \in (-1, 1)$). At the unit split `A = fun _ => 1`, this coincides with
+Warade's `thetaSmoothedZeroModeKernel`. -/
+def splitThetaZeroModeKernel (A : ℝ → ℝ) (κ l f n : ℕ) : ℂ :=
+  ∫ y in Set.Ioo (-1 : ℝ) 1,
+    thetaArch κ y *
+      (((upperIncompleteGamma 1
+          ((A y) ^ 2 * (Real.pi * ((l * f ^ 2 : ℕ) : ℝ) ^ 2 / (4 * (n : ℝ) * (1 - y ^ 2)))) +
+        (Real.sqrt Real.pi * ((l * f ^ 2 : ℕ) : ℝ) /
+            (2 * Real.sqrt ((n : ℝ) * (1 - y ^ 2)))) *
+          upperIncompleteGamma ((1 : ℝ) / 2)
+            ((Real.pi * ((l * f ^ 2 : ℕ) : ℝ) ^ 2 / (4 * (n : ℝ) * (1 - y ^ 2))) /
+              (A y) ^ 2)) : ℝ) : ℂ)
+
+/-- Single $(f, l)$ summand (indexed by `p = (f - 1, l - 1) : ℕ × ℕ`) of the pre-Poisson
+theta-split zero-mode ($\xi = 0$) dominant elliptic orbital contribution at determinant $n \ge 1$. -/
+def splitEllipticDominantSummand (A : ℝ → ℝ) (κ n : ℕ) (p : ℕ × ℕ) : ℂ :=
+  let f := p.1 + 1
+  let l := p.2 + 1
+  ((Real.sqrt (n : ℝ) / 2 : ℝ) : ℂ) *
+    ((klZero l f n : ℂ) /
+      (((Real.rpow ((l * f ^ 2 : ℕ) : ℝ) ((3 : ℝ) / 2) * Real.sqrt (l : ℝ) : ℝ)) : ℂ)) *
+    splitThetaZeroModeKernel A κ l f n
+
+/-- The theta-split Poisson zero-mode ($\xi = 0$) dominant elliptic contribution
+$H_{1, \kappa, A}^{\xi = 0}(n)$ at determinant $n \ge 1$. -/
+def splitEllipticDominantZeroMode (A : ℝ → ℝ) (κ n : ℕ) : ℂ :=
+  ∑' p : ℕ × ℕ, splitEllipticDominantSummand A κ n p
+
+/-- The $d$-th Dirichlet coefficient of the theta-split dominant ($\xi = 0$) elliptic
+$\mathrm{Sym}^k$ Beyond Endoscopy trace series. -/
+def splitEllipticDominantDirichletCoeff (A : ℝ → ℝ) (k κ d : ℕ) : ℂ :=
+  ∑ u ∈ symShellDivisors k d,
+    globalBasicShellCoeff k d u * splitEllipticDominantZeroMode A κ (d ^ k / u ^ 2)
+
+/-- The theta-split dominant ($\xi = 0$) elliptic $\mathrm{Sym}^k$ Beyond Endoscopy Dirichlet
+series $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}(s_B)$. -/
+def splitEllipticDominantSeries (A : ℝ → ℝ) (k κ : ℕ) (s_B : ℂ) : ℂ :=
+  ∑' m : ℕ, splitEllipticDominantDirichletCoeff A k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))
+
+/-- Admissible orbital-angle log-split profiles $x : \mathbb{R} \to \mathbb{R}$ defining positive
+pre-Poisson theta splits $A(y) = e^{x(y)}$: $C^2$-smooth, even ($x(-y) = x(y)$, preserving trace
+symmetry $t \leftrightarrow -t$), and compactly supported strictly inside $(-1, 1)$ (so endpoint
+incomplete-Gamma Schwartz smoothing for Poisson summation in $t$ is preserved identically). -/
+def IsAdmissibleAngleSplit (x : ℝ → ℝ) : Prop :=
+  ContDiff ℝ (2 : ℕ) x ∧
+    (∀ y : ℝ, x (-y) = x y) ∧
+    ∃ c : ℝ, 0 < c ∧ c < 1 ∧ ∀ y : ℝ, c ≤ |y| → x y = 0
+
 /-! ## 3. Main Theorem Specification -/
 
-/-- **Meromorphic continuation and $s_B = 1$ pole-cancellation dichotomy for the $\mathrm{GL}_2$
-$\mathrm{Sym}^k$ Beyond Endoscopy trace formula** (advancing Warade `arXiv:2609.01990v1`, §1 &
-Theorem 1.1 / 10.2, and Altuğ `arXiv:1512.09249`, §1.1 & §§3–4):
+/-- **Meromorphic continuation, $s_B = 1$ pole-cancellation dichotomy, and universal all-theta-split
+structural No-Go & variational minimality for the $\mathrm{GL}_2$ $\mathrm{Sym}^k$ Beyond
+Endoscopy trace formula** (advancing Warade `arXiv:2609.01990v1`, §1 & Theorem 1.1 / 10.2, and
+Altuğ `arXiv:1512.09249`, §1.1 & §§3–4):
 
-For every symmetric-power degree $k \ge 1$ (both even and odd) and every holomorphic
-discrete-series half-weight $\kappa \ge 2$ (even weight $2\kappa \ge 4$):
-1. All inner $(f, l)$ Poisson zero-mode series ($n \ge 1$) and all four $\mathrm{Sym}^k$
-   geometric trace Dirichlet series converge absolutely on $\{s_B \in \mathbb{C} : 1 < \operatorname{Re}(s_B)\}$.
-2. $T_{\mathrm{ell}, \kappa}^{k, \xi = 0}$ extends meromorphically to all of $\mathbb{C}$;
-   $T_{\mathrm{id}, \kappa}^k$ extends analytically to $\{\operatorname{Re}(s_B) > 1/2\}$;
-   $T_{\mathrm{unip}}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > 1/2\}$ (analytic
-   when $k$ is odd, simple pole at $s_B = 1$ with strictly negative residue when $k$ is even);
-   and $T_{\mathrm{hyp}, \kappa}^k$ extends meromorphically across $\operatorname{Re}(s_B) = 1$
-   to $\{\operatorname{Re}(s_B) > \sigma_0\}$ for some $\sigma_0 < 1$.
-3. Both $T_{\mathrm{ell}, \kappa}^{k, \xi = 0}$ and $T_{\mathrm{hyp}, \kappa}^k + T_{\mathrm{unip}}^k$
-   have poles of exact order $k$ at $s_B = 1$ with opposite nonzero real leading singular
-   coefficients $+L_{k, \kappa} > 0$ and $-L_{k, \kappa} < 0$.
-4. **Sharp pole-cancellation dichotomy at $s_B = 1$**: for the combined geometric zero-mode
-   trace $F_{\mathrm{geom}} = F_{\mathrm{ell}} + F_{\mathrm{hyp}} + F_{\mathrm{unip}} + F_{\mathrm{id}}$:
-   - When $k = 1$, $F_{\mathrm{geom}}$ is analytic at $s_B = 1$ (complete pole cancellation).
-   - When $k \ge 2$, complete pole cancellation fails: the order-$k$ pole (and, for all $k \ge 3$,
-     also the subleading order-$(k - 1)$ pole) cancels, leaving an uncanceled pole at $s_B = 1$
-     of exact order $\max(1, k - 2) \ge 1$ with strictly negative real leading singular
-     coefficient $R_{k, \kappa} < 0$. -/
+1. **Non-vacuity**: There exists a nontrivial admissible orbital-angle log-split profile
+   $x$ with $x(0) \neq 0$.
+2. **All constant positive splits $A > 0$ (including Warade's unit split $A = 1$) & variational
+   optimality of $A = 1$**: For every $k \ge 1$ and $\kappa \ge 2$:
+   - All inner $(f, l)$ zero-mode series ($n \ge 1$, all $A > 0$) and all four $\mathrm{Sym}^k$
+     geometric trace Dirichlet series converge absolutely on $\{1 < \operatorname{Re}(s_B)\}$,
+     with the unit split $A = 1$ agreeing identically with `ellipticDominantSeries k κ`.
+   - $T_{\mathrm{id}, \kappa}^k$ extends analytically to $\{\operatorname{Re}(s_B) > 1/2\}$;
+     $T_{\mathrm{unip}}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > 1/2\}$
+     (analytic for odd $k$, simple pole at $s_B = 1$ with strictly negative real residue for even
+     $k$); $T_{\mathrm{hyp}, \kappa}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > \sigma_0\}$
+     for some $\sigma_0 < 1$; and $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ extends
+     meromorphically to all of $\mathbb{C}$ for every $A > 0$.
+   - Both $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ (for every $A > 0$) and
+     $T_{\mathrm{hyp}, \kappa}^k + T_{\mathrm{unip}}^k$ have poles of exact order $k$ at
+     $s_B = 1$ with opposite $A$-independent leading singular coefficients $+L_{k, \kappa} > 0$
+     and $-L_{k, \kappa} < 0$.
+   - When $k = 1$, the combined geometric zero-mode trace is analytic at $s_B = 1$ for every $A > 0$.
+   - When $k = 2$ and $A = 1$, the order-$2$ pole cancels, leaving a simple pole of exact order $1$
+     at $s_B = 1$ with strictly negative real residue $R_{2, \kappa} < 0$.
+   - When $k \ge 3$, for **every** constant split $A > 0$ both the order-$k$ and order-$(k - 1)$
+     poles cancel, leaving an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$ with
+     strictly negative real leading coefficient $R_{\mathrm{const}}(A) < 0$, and Warade's unit
+     split $A = 1$ is strictly variationally optimal:
+     $R_{\mathrm{const}}(A) < R_{\mathrm{const}}(1) < 0$ for all $A > 0$ with $A \neq 1$.
+3. **All-degree orbital-angle-dependent theta-split No-Go**: For every half-weight $\kappa \ge 2$
+   and every admissible orbital-angle log-split $x$, there exists $j \ge 1$ such that for every
+   symmetric-power degree $k \ge 2j + 1$, the combined geometric zero-mode trace attached to
+   $A(y) = e^{x(y)}$ has an uncanceled pole of exact order $k - 2j \ge 1$ at $s_B = 1$ with
+   nonzero real leading coefficient.
+4. **All-weight orbital-angle-dependent theta-split No-Go**: For every symmetric-power degree
+   $k \ge 3$ and every admissible orbital-angle log-split $x$, there exists $\kappa_0 \ge 2$ such
+   that for every half-weight $\kappa \ge \kappa_0$, the combined geometric zero-mode trace
+   attached to $A(y) = e^{x(y)}$ has an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$
+   with strictly negative real leading coefficient. -/
 def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
-  ∀ (k κ : ℕ), 1 ≤ k → 2 ≤ κ →
+  (∃ x : ℝ → ℝ, IsAdmissibleAngleSplit x ∧ x 0 ≠ 0) ∧
+  (∀ (k κ : ℕ), 1 ≤ k → 2 ≤ κ →
     (∀ n : ℕ, 1 ≤ n → Summable (ellipticDominantSummand κ n)) ∧
-    ∃ (F_ell F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
+    (∀ (A : ℝ), 0 < A → ∀ n : ℕ, 1 ≤ n →
+      Summable (splitEllipticDominantSummand (fun _ => A) κ n)) ∧
+    ∃ (F_ell_const : ℝ → ℂ → ℂ) (F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
       σ₀ < 1 ∧
       (∀ s_B : ℂ, 1 < s_B.re →
         Summable (fun m : ℕ =>
@@ -375,33 +467,110 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
           unipotentDirichletCoeff k (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
         Summable (fun m : ℕ =>
           identityDirichletCoeff k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
-        F_ell s_B = ellipticDominantSeries k κ s_B ∧
+        F_ell_const 1 s_B = ellipticDominantSeries k κ s_B ∧
         F_hyp s_B = hyperbolicSeries k κ s_B ∧
         F_unip s_B = unipotentSeries k s_B ∧
         F_id s_B = identitySeries k κ s_B) ∧
-      MeromorphicOn F_ell Set.univ ∧
       AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
       MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
       (Odd k → AnalyticOnNhd ℂ F_unip {s : ℂ | (1 : ℝ) / 2 < s.re}) ∧
-      (Even k → meromorphicOrderAt F_unip 1 = (-1 : ℤ)) ∧
+      (Even k →
+        meromorphicOrderAt F_unip 1 = (-1 : ℤ) ∧
+        ∃ R_u : ℝ, R_u < 0 ∧
+          Tendsto (fun s_B : ℂ => (s_B - 1) * F_unip s_B)
+            (nhdsWithin 1 ({1}ᶜ)) (nhds (R_u : ℂ))) ∧
       MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
-      meromorphicOrderAt F_ell 1 = -(k : ℤ) ∧
       meromorphicOrderAt (fun s_B => F_hyp s_B + F_unip s_B) 1 = -(k : ℤ) ∧
       (∃ L : ℝ, 0 < L ∧
-        Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * F_ell s_B)
-          (nhdsWithin 1 ({1}ᶜ)) (nhds (L : ℂ)) ∧
         Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * (F_hyp s_B + F_unip s_B))
-          (nhdsWithin 1 ({1}ᶜ)) (nhds (-(L : ℂ)))) ∧
-      (k = 1 → AnalyticAt ℂ (fun s_B => F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1) ∧
-      (2 ≤ k →
-        meromorphicOrderAt (fun s_B => F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
-          -((max 1 (k - 2) : ℕ) : ℤ) ∧
-        ∃ R : ℝ, R < 0 ∧
+          (nhdsWithin 1 ({1}ᶜ)) (nhds (-(L : ℂ))) ∧
+        ∀ A : ℝ, 0 < A →
+          (∀ s_B : ℂ, 1 < s_B.re →
+            Summable (fun m : ℕ =>
+              splitEllipticDominantDirichletCoeff (fun _ => A) k κ (m + 1) *
+                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
+            F_ell_const A s_B = splitEllipticDominantSeries (fun _ => A) k κ s_B) ∧
+          MeromorphicOn (F_ell_const A) Set.univ ∧
+          meromorphicOrderAt (F_ell_const A) 1 = -(k : ℤ) ∧
+          Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * F_ell_const A s_B)
+            (nhdsWithin 1 ({1}ᶜ)) (nhds (L : ℂ)) ∧
+          (k = 1 →
+            AnalyticAt ℂ
+              (fun s_B => F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1)) ∧
+      (k = 2 →
+        meromorphicOrderAt
+          (fun s_B => F_ell_const 1 s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 = (-1 : ℤ) ∧
+        ∃ R₂ : ℝ, R₂ < 0 ∧
           Tendsto
             (fun s_B : ℂ =>
-              (s_B - 1) ^ (max 1 (k - 2)) *
-                (F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B))
-            (nhdsWithin 1 ({1}ᶜ)) (nhds (R : ℂ)))
+              (s_B - 1) * (F_ell_const 1 s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+            (nhdsWithin 1 ({1}ᶜ)) (nhds (R₂ : ℂ))) ∧
+      (3 ≤ k →
+        ∃ R_const : ℝ → ℝ,
+          R_const 1 < 0 ∧
+          (∀ A : ℝ, 0 < A →
+            R_const A < 0 ∧
+            meromorphicOrderAt
+              (fun s_B => F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
+              -((k - 2 : ℕ) : ℤ) ∧
+            Tendsto
+              (fun s_B : ℂ =>
+                (s_B - 1) ^ (k - 2) *
+                  (F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_const A : ℂ))) ∧
+          (∀ A : ℝ, 0 < A → A ≠ 1 → R_const A < R_const 1))) ∧
+  (∀ (κ : ℕ), 2 ≤ κ → ∀ x : ℝ → ℝ, IsAdmissibleAngleSplit x →
+    (∀ n : ℕ, 1 ≤ n →
+      Summable (splitEllipticDominantSummand (fun y => Real.exp (x y)) κ n)) ∧
+    ∃ j : ℕ, 1 ≤ j ∧
+      ∀ k : ℕ, 2 * j + 1 ≤ k →
+        ∃ (F_ell_x F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
+          σ₀ < 1 ∧
+          (∀ s_B : ℂ, 1 < s_B.re →
+            Summable (fun m : ℕ =>
+              splitEllipticDominantDirichletCoeff (fun y => Real.exp (x y)) k κ (m + 1) *
+                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
+            F_ell_x s_B = splitEllipticDominantSeries (fun y => Real.exp (x y)) k κ s_B ∧
+            F_hyp s_B = hyperbolicSeries k κ s_B ∧
+            F_unip s_B = unipotentSeries k s_B ∧
+            F_id s_B = identitySeries k κ s_B) ∧
+          MeromorphicOn F_ell_x Set.univ ∧
+          MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
+          MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
+          AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
+          meromorphicOrderAt (fun s_B => F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
+            -((k - 2 * j : ℕ) : ℤ) ∧
+          ∃ R_x : ℝ, R_x ≠ 0 ∧
+            Tendsto
+              (fun s_B : ℂ =>
+                (s_B - 1) ^ (k - 2 * j) *
+                  (F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_x : ℂ))) ∧
+  (∀ (k : ℕ), 3 ≤ k → ∀ x : ℝ → ℝ, IsAdmissibleAngleSplit x →
+    ∃ κ₀ : ℕ, 2 ≤ κ₀ ∧
+      ∀ κ : ℕ, κ₀ ≤ κ →
+        ∃ (F_ell_x F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
+          σ₀ < 1 ∧
+          (∀ s_B : ℂ, 1 < s_B.re →
+            Summable (fun m : ℕ =>
+              splitEllipticDominantDirichletCoeff (fun y => Real.exp (x y)) k κ (m + 1) *
+                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
+            F_ell_x s_B = splitEllipticDominantSeries (fun y => Real.exp (x y)) k κ s_B ∧
+            F_hyp s_B = hyperbolicSeries k κ s_B ∧
+            F_unip s_B = unipotentSeries k s_B ∧
+            F_id s_B = identitySeries k κ s_B) ∧
+          MeromorphicOn F_ell_x Set.univ ∧
+          MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
+          MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
+          AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
+          meromorphicOrderAt (fun s_B => F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
+            -((k - 2 : ℕ) : ℤ) ∧
+          ∃ R_x : ℝ, R_x < 0 ∧
+            Tendsto
+              (fun s_B : ℂ =>
+                (s_B - 1) ^ (k - 2) *
+                  (F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_x : ℂ)))
 
 end
 
