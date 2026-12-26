@@ -42,4 +42,4 @@ In five variables ($n = 5$), equal-degree quintics **$(n, d) = (5, 5)$** was the
 | `HighCountQuinticCertificates.lean` | 6 pure-kernel `decide` endpoint certificates covering $15 \le r \le 21$, $22 \le r \le 41$, and $42 \le r \le 125$. |
 | `ArtinianMinorEngine.lean` | Complete-intersection ($r \le 5$) and full-span ($r \ge 126$) theorems, soundness of `verifyMinorCert` via `ZMod 2` lifting, and `zariski_open_froberg_of_witness`. |
 | `FiveVariableQuinticTheorem.lean` | Block-propagation assembly proving `exists_five_variable_quintic_froberg_witness` (all $r \ge 0$) and `froberg_conjecture_five_variable_quintics_zariski_open` (all $r \ge 6$). |
-| `Statement.lean` / `Solution.lean` | `@[open_question]` and `@[search_keys]` registration for settled and remaining open five-variable Fröberg claims. |
+| `Statement.lean` / `Solution.lean` | Public `Claim.*` specifications (`Claim.frobergConjectureFiveVariableQuinticsCharZeroAndTwo`, `Claim.frobergLexicographicBoundAndBoundaryQuinticsAllChar`) and kernel-checked proofs. |

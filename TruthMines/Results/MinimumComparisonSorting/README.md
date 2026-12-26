@@ -25,7 +25,7 @@ This directory formalizes comparison-based sorting decision trees, the worst-cas
 - `FordJohnsonAndRecursivePairing.lean`: recursive Jacobsthal pairing (`sortableIn_recursive_pairing`) proving the Ford–Johnson upper bound `minSortingComparisons_le_fordJohnsonComparisons` ($S(n) \le F(n)$).
 - `StrideChainDilation.lean`: odd-subchain insertion and slot-wise linear scan proving `batchInsertable_stride_dilation` and `batchInsertable_iterated_stride_dilation`.
 - `QuotientDagSoundness.lean`, `QuotientDagBridge.lean`, `BatchInsert42x4Certificate.lean`: pure-`Init` Quotient-DAG verifier, `verifyQuotientDag_sound`, and the 2,239-node $r = 0$ seed `BatchInsertable 42 4 23`.
-- `RefractoryBoundaryPenetration.lean`, `Statement.lean` / `Solution.lean`: headline refractory-boundary penetration theorems and frontier registrations.
+- `RefractoryBoundaryPenetration.lean`, `Statement.lean` / `Solution.lean`: headline refractory-boundary penetration theorems, public `Claim.refractoryIslandPenetrationAt89` / `Claim.refractoryUpperEndpointPenetration` specifications, and kernel-checked proofs.
 
 ## References
 

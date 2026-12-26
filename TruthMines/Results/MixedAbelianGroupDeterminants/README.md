@@ -121,16 +121,16 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
      `elemAbelian5FullTailFloor`, `mixedElemAbelian5Exponent_n3_lt_eq22`,
      `mixedElemAbelian5Exponent_ge4_lt_eq22`, and `mixedElemAbelian5Exponent_lt_eq22`.
 
-7. **`Statement.lean` / `Solution.lean`** — *Settled & Open Frontier Questions (`#frontier`)*:
-   - Settled pre-existing questions: `ZMod25ProdZ5FullTailImprovementQuestion`
-     (`zmod25ProdZ5FullTailImprovementQuestion`, $e = 16 < 19$) and
-     `ZMod27ProdZ3FullTailImprovementQuestion`
-     (`zmod27ProdZ3FullTailImprovementQuestion`, $e = 17 < 20$).
-   - Open questions: `LinearSlopeMixedAbelianFullTailQuestion`,
-     `ZMod25ProdZ5BelowSixteenFullTailQuestion` ($e < 16$; externally, Mossinghoff–Pinner Theorem
-     3.2(ii), proved under $t \ge 2$ for $p \ge 5$ and $t \ge 3$ for $p = 3$ and not formalized
-     here, shows $5^{13} \notin S_0(\mathbb{Z}_{25} \times \mathbb{Z}_5)$, so $e \ge 14$), and
-     `ZMod27ProdZ3BelowSeventeenFullTailQuestion` ($e < 17$; externally, Theorem 3.2(ii) at
+7. **`Statement.lean` / `Solution.lean`** — *Public `Claim.*` Specifications and Proofs*:
+   - Exposes all 11 public `Claim.*` specifications and kernel-checked proofs, including
+     `Claim.zmod25ProdZ5FullTailImprovementQuestion` ($e = 16 < 19$),
+     `Claim.zmod27ProdZ3FullTailImprovementQuestion` ($e = 17 < 20$), and the nine parametric
+     full-tail theorems above.
+   - Remaining open threshold directions outside the formalized claims: linear-slope full-tail
+     exponents, $e < 16$ for $\mathbb{Z}_{25} \times \mathbb{Z}_5$ (externally, Mossinghoff–Pinner
+     Theorem 3.2(ii), proved under $t \ge 2$ for $p \ge 5$ and $t \ge 3$ for $p = 3$ and not
+     formalized here, shows $5^{13} \notin S_0(\mathbb{Z}_{25} \times \mathbb{Z}_5)$, so $e \ge 14$),
+     and $e < 17$ for $\mathbb{Z}_{27} \times \mathbb{Z}_3$ (externally, Theorem 3.2(ii) at
      $p = 3, t = 3$ shows $3^{12} \notin S_0(\mathbb{Z}_{27} \times \mathbb{Z}_3)$, so $e \ge 13$).
 
 ## Verification

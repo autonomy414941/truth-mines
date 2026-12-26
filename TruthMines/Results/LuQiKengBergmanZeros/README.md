@@ -21,7 +21,7 @@ Every analytic ingredient—from the two-variable polydisc Cauchy integral formu
 8. `StronglyConvexSmoothing.lean`: defines the smoothed defining function `smoothDefining a e t` and domain `boasSmoothDomain e t`, and proves Theorem 1.3(i)–(iii)—real analyticity (`analyticOnNhd_smoothDefining`), convexity of `ρ_t - t R` and real Hessian lower bound `∇² ρ_t ≥ 2 t I₄` (`hessian_smoothDefining_ge`), conjugation symmetry (`smoothDefining_conjProd`), monotonicity and quantitative enclosure `ρ₀ ≤ ρ_t ≤ ρ₀ + t(R + 5/2)`, regular real-analytic boundary `frontier (smoothDomain a e t) = {ρ_t = 1}` with `D ρ_t ≠ 0`, and monotone exhaustion `D_{e,t} ↑ D_e`.
 9. `Ramadanov.lean`: proves the pointwise form of Ramadanov's theorem for Bergman kernels of monotone exhausting open sets in `ℂ²` (`ramadanov_tendsto` and continuous-parameter `ramadanov_tendsto_nhdsWithin_zero`) directly from Hilbert-space monotonicity and monotone convergence.
 10. `Main.lean`: assembles Theorem 1.2(a) (`boasDomain_bergmanKernel_zero_family`, `boas_problem_5`) and Theorem 1.3 (`boasSmoothDomain_bergmanKernel_zero_family`, `strongly_convex_real_analytic_boas_problem_5`).
-11. `Statement.lean` / `Solution.lean`: registers the settled `@[open_question]` declarations (`BoasProblem5ConvexBergmanZero`, `LuQiKengConvexFamilyZeros`, `StronglyConvexRealAnalyticBergmanZero`, and `LuQiKengStronglyConvexFamilyZeros`) for `#frontier`.
+11. `Statement.lean` / `Solution.lean`: exposes the four public `Claim.*` specifications (`Claim.boasProblem5ConvexBergmanZero`, `Claim.luQiKengConvexFamilyZeros`, `Claim.stronglyConvexRealAnalyticBergmanZero`, and `Claim.luQiKengStronglyConvexFamilyZeros`) and their kernel-checked proofs.
 
 ## Verification
 

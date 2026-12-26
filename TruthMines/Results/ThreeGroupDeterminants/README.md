@@ -58,12 +58,15 @@ for $S_0(G)$).
      `zmod9_sq_full_tail`, `zmod9_sq_prod_elemAbelian3_full_tail`, and
      `zmod9SqElemAbelian3Exponent_lt_mossinghoffPinner`.
 
-4. **`Statement.lean` / `Solution.lean`** — *Open Frontier Threshold Questions (`#frontier`)*:
-   - Registers the three open full-tail threshold questions remaining below our new upper bounds:
-     `Rank4ElemAbelian3FullTailImprovementQuestion` ($e(\mathbb{Z}_3^4) < 65$ vs. lower bound $56$),
-     `ZMod9ProdZ3SqFullTailImprovementQuestion` ($e(\mathbb{Z}_9 \times \mathbb{Z}_3^2) < 38$ vs.
-     lower bound $27$), and `ZMod9SqFullTail36Question` ($e(\mathbb{Z}_9 \times \mathbb{Z}_9) < 38$
-     vs. lower bound $21$).
+4. **`Statement.lean` / `Solution.lean`** — *Public `Claim.*` Specifications and Proofs*:
+   - Exposes the 7 public `Claim.*` specifications and kernel-checked proofs
+     (`Claim.higher_rank_full_tail_prime_3`, `Claim.elemAbelian3Exponent_lt_mossinghoffPinner`,
+     `Claim.zmod9_prod_elemAbelian3_full_tail`, `Claim.zmod9ElemAbelian3Exponent_lt_mossinghoffPinner`,
+     `Claim.zmod9_sq_full_tail`, `Claim.zmod9_sq_prod_elemAbelian3_full_tail`, and
+     `Claim.zmod9SqElemAbelian3Exponent_lt_mossinghoffPinner`).
+   - Remaining open full-tail threshold gaps below these bounds: $e(\mathbb{Z}_3^4) < 65$ vs. lower
+     bound $56$, $e(\mathbb{Z}_9 \times \mathbb{Z}_3^2) < 38$ vs. lower bound $27$, and
+     $e(\mathbb{Z}_9 \times \mathbb{Z}_9) < 38$ vs. lower bound $21$.
 
 ## Verification
 

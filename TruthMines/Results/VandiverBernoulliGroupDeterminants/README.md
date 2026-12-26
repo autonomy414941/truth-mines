@@ -3,7 +3,7 @@
 Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms
 `[propext, Classical.choice, Quot.sound]` only) establishing:
 
-1. **Unconditional settlement of the registered rank-3 sub-transfer full-tail question for `C_p^3` across all primes `p ≥ 5`** (`PanraksaRank3SubquadraticFullTailQuestion`, `panraksaRank3SubquadraticFullTailQuestion`) and **strictly improved higher-rank full-tail upper bounds across every prime `p ≥ 5` and every rank `n ≥ 3`** (`higher_rank_full_tail_prime_5`, `higher_rank_full_tail_ge_7`, `panraksaHigherRankExponent_lt_cyclotomicTransfer`), and
+1. **Unconditional settlement of the rank-3 sub-transfer full-tail question for `C_p^3` across all primes `p ≥ 5`** (`PanraksaRank3SubquadraticFullTailQuestion`, `panraksaRank3SubquadraticFullTailQuestion`) and **strictly improved higher-rank full-tail upper bounds across every prime `p ≥ 5` and every rank `n ≥ 3`** (`higher_rank_full_tail_prime_5`, `higher_rank_full_tail_ge_7`, `panraksaHigherRankExponent_lt_cyclotomicTransfer`), and
 2. **One-step Raabe degree-drop refinement `r_p ≤ ⌊(3k - s)/2⌋` of Panraksa's Lemma 4.9 Bernoulli admissibility threshold** (`PanraksaCoupledRaabeThresholdRefinementTheorem`, `panraksaCoupledRaabeThresholdRefinementTheorem`),
 
 advancing the Section 4 and Section 9 theory of:
@@ -97,12 +97,13 @@ advancing the Section 4 and Section 9 theory of:
      `PanraksaRank3SubquadraticFullTailQuestion` affirmatively for every prime $p \ge 5$
      (`rank3_subquadratic_full_tail_all_primes_ge_5`).
 
-9. **`Statement.lean` / `Solution.lean`** — *Frontier Registration (`#frontier`)*:
-   - Registers the 2 settled theorems (`PanraksaCoupledRaabeThresholdRefinementTheorem`,
-     `PanraksaRank3SubquadraticFullTailQuestion`) and 3 remaining open frontier conjectures
-     (`KummerVandiverGroupDeterminantExponentConjecture`,
-     `PanraksaLeastDivisibleDeterminantConjecture`,
-     `PanraksaUnboundedIrregularityThresholdQuestion`).
+9. **`Statement.lean` / `Solution.lean`** — *Public `Claim.*` Specifications and Proofs*:
+   - Exposes all 5 public `Claim.*` specifications and kernel-checked proofs
+     (`Claim.panraksaCoupledRaabeThresholdRefinementTheorem`,
+     `Claim.panraksaRank3SubquadraticFullTailQuestion`, `Claim.higher_rank_full_tail_prime_5`,
+     `Claim.higher_rank_full_tail_ge_7`, and `Claim.panraksaHigherRankExponent_lt_cyclotomicTransfer`).
+   - Remaining open directions outside the formalized claims include the higher-rank Kummer–Vandiver
+     exponent conjecture, least divisible group determinants, and unbounded irregularity thresholds.
 
 ## Verification
 

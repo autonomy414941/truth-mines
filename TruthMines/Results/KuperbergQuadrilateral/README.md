@@ -55,7 +55,8 @@ $4.21 \times 10^{-3}$, an improvement of more than 11,400 times.
    minimality (`normalized_body_absurd`).
 6. `MainBound.lean` and `Statement.lean` / `Solution.lean` transport the `141 / 100` bound to
    `EuclideanSpace ℝ (Fin 2)`, prove strict separation from Fodor and Grundbacher's constant, and
-   register the settled and open questions for `#frontier`.
+   expose the public `Claim.kuperberg_quadrilateral_bound` and
+   `Claim.kuperberg_quadrilateral_beats_fodor_grundbacher` specifications and kernel-checked proofs.
 
 ## Verification
 
