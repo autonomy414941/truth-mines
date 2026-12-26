@@ -353,6 +353,43 @@ theorem asymmetricMorrisNormalizer_gamma_product (s : ℝ) (δ : ℂ) (n : ℕ) 
           ‖Complex.Gamma ((s*(n-i.val:ℕ)+1:ℝ)+δ)‖^2) := by
   rw [asymmetricMorrisNormalizer,circularBetaNormalizer,jacobiParamNormalizer_eq_prod] <;> rfl
 
+/-- The classical asymmetric Morris product, written directly in
+the ascending circle dimension rather than as a Dyson mass and the
+separate radial normalizers. -/
+theorem asymmetricMorrisNormalizer_classical_product (s : ℝ) (hs : 0<s) (δ : ℂ)
+    (hδ : -(1/2:ℝ)<δ.re) (n : ℕ) :
+    asymmetricMorrisNormalizer s δ n=
+      ∏ i : Fin (n+1),
+        Real.Gamma (s*((i.val+1:ℕ):ℝ)+1)*Real.Gamma (s*(i.val:ℝ)+1+2*δ.re)/
+          (Real.Gamma (1+s)*‖Complex.Gamma ((s*(i.val:ℝ)+1:ℝ)+δ)‖^2) := by
+  have hG := (Real.Gamma_pos_of_pos (show 0<1+s by positivity)).ne'
+  have hd (m : ℕ) : circularBetaNormalizer s m=
+      Real.Gamma (s*(m:ℝ)+1)/Real.Gamma (1+s)^m := by
+    unfold circularBetaNormalizer
+    rw [show 1+(m:ℝ)*s=s*(m:ℝ)+1 by ring]
+  induction n with
+  | zero =>
+    have h1 : circularBetaNormalizer s 1=1 := by simp [circularBetaNormalizer,hG]
+    rw [asymmetricMorrisNormalizer,h1,one_mul,jacobiParamNormalizer,Fin.prod_univ_one]
+    unfold jacobiChargeNormalizer
+    simp only [Fin.val_zero,Nat.cast_zero,zero_mul,zero_add,Nat.zero_add,Nat.cast_one,one_mul,mul_one,
+      Real.Gamma_one]
+    rw [add_comm s 1]
+    have hC : ‖Complex.Gamma ((1:ℂ)+δ)‖≠0 :=
+      norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by simp;linarith))
+    field_simp [hG,hC]
+  | succ n ih =>
+    rw [Fin.prod_univ_castSucc]
+    simp only [Fin.val_castSucc,Fin.val_last]
+    rw [← ih]
+    unfold asymmetricMorrisNormalizer
+    rw [jacobiParamNormalizer,hd,hd,jacobiChargeNormalizer]
+    have hA := (Real.Gamma_pos_of_pos (show 0<s*((n+1:ℕ):ℝ)+1 by positivity)).ne'
+    have hC : ‖Complex.Gamma ((s*((n+1:ℕ):ℝ)+1:ℝ)+δ)‖≠0 :=
+      norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by simp; have hn : 0≤s*((n+1:ℕ):ℝ) := by positivity; linarith))
+    rw [pow_succ]
+    field_simp [hG,hA,hC] <;> ring
+
 /-- Native CMV matrix obtained by inverting the deformed coordinates. -/
 def jacobiNativeCMV {n : ℕ} (g : Fin (n+1)→ℂ) : Matrix (Fin (n+1)) (Fin (n+1)) ℂ :=
   cmvMatrix (ordinaryVerblunskyParameters g)

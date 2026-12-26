@@ -32,7 +32,7 @@ private theorem phaseStep_normSq (q z : ℂ) (hq : Complex.normSq q=1) (hz : z�
     Complex.normSq (jacobiPhaseStep q z)=1 := by
   unfold jacobiPhaseStep
   rw [Complex.normSq_div,map_mul,hq,one_mul,Complex.star_def,Complex.normSq_conj]
-  exact div_self (by simpa [Complex.normSq_eq_zero,sub_eq_zero,Ne.comm] using hz)
+  exact div_self (fun h=>(sub_ne_zero.mpr hz.symm) (Complex.normSq_eq_zero.mp h))
 
 private theorem rotateConj_normSq (q z : ℂ) (hq : Complex.normSq q=1) :
     Complex.normSq (q*star z)=Complex.normSq z := by

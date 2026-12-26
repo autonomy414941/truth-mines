@@ -58,7 +58,7 @@ private theorem sq_image_unitInterval :
   ext t
   constructor
   · rintro ⟨r,hr,rfl⟩
-    exact ⟨by positivity,by nlinarith [hr.1,hr.2,mul_pos hr.1 (sub_pos.mpr hr.2)]⟩
+    exact ⟨pow_pos hr.1 _,by nlinarith [hr.1,hr.2,mul_pos hr.1 (sub_pos.mpr hr.2)]⟩
   · intro ht
     refine ⟨Real.sqrt t,⟨Real.sqrt_pos.2 ht.1,?_⟩,Real.sq_sqrt ht.1.le⟩
     exact (Real.sqrt_lt' (by norm_num : (0:ℝ)<1)).2 (by simpa using ht.2)
@@ -76,7 +76,8 @@ private theorem betaOne_lintegral_sqrt (k : ℝ) (hk : 0<k)
     funext t
     rw [Pi.mul_apply,betaOne_pdf k hk]
     by_cases ht : t∈Set.Ioo (0:ℝ) 1 <;> simp [ht,w]
-  rw [he,lintegral_indicator measurableSet_Ioo,← sq_image_unitInterval]
+  rw [he,lintegral_indicator measurableSet_Ioo]
+  nth_rewrite 1 [← sq_image_unitInterval]
   have hder (r : ℝ) : HasDerivAt (fun x : ℝ=>x^2) (2*r) r := by simpa using (hasDerivAt_pow 2 r)
   have hi : Set.InjOn (fun r : ℝ=>r^2) (Set.Ioo (0:ℝ) 1) := by
     intro r hr u hu h
@@ -85,14 +86,16 @@ private theorem betaOne_lintegral_sqrt (k : ℝ) (hk : 0<k)
     (fun r _=>(hder r).hasDerivWithinAt) hi]
   apply setLIntegral_congr_fun measurableSet_Ioo
   intro r hr
-  rw [abs_of_pos (by positivity : 0<2*r)]
+  rw [abs_of_pos (mul_pos (by norm_num) hr.1)]
   simp only [w,mul_assoc]
 
 private theorem disk_angle_integral (f : ℂ→ℝ≥0∞) (hf : Measurable f) (t : ℝ) :
     (∫⁻ z,f ((Real.sqrt t:ℂ)*un1Entry z) ∂unHaar 1)=
       ENNReal.ofReal ((2*π)⁻¹)*(∫⁻ θ in Set.Ioo (-π) π,
         f ((Real.sqrt t:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))) := by
-  rw [← jacobiAngleUnitary_law,lintegral_map (hf.comp (show Measurable (fun z : UN 1=>(Real.sqrt t:ℂ)*un1Entry z) by fun_prop)) continuous_jacobiAngleUnitary.measurable,
+  have hF : Measurable (fun z : UN 1=>f ((Real.sqrt t:ℂ)*un1Entry z)) :=
+    hf.comp (by fun_prop)
+  rw [← jacobiAngleUnitary_law,lintegral_map hF continuous_jacobiAngleUnitary.measurable,
     lintegral_smul_measure]
   simp_rw [jacobiAngleUnitary_entry,smul_eq_mul]
 
@@ -115,7 +118,9 @@ private theorem disk_lintegral_radial (k : ℝ) (hk : 0<k) (f : ℂ→ℝ≥0∞
     (∫⁻ z,f ((Real.sqrt (r^2):ℂ)*un1Entry z) ∂unHaar 1)=_
   rw [disk_angle_integral f hf (r^2),Real.sqrt_sq hr.1.le]
   change _=∫⁻ θ in Set.Ioo (-π) π,ENNReal.ofReal (k/π*r*(1-r^2)^(k-1))*f ((r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))
-  rw [lintegral_const_mul _ (hf.comp (show Measurable (fun θ : ℝ=>(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I)) by fun_prop))]
+  have hφ : Measurable (fun θ : ℝ=>f ((r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))) :=
+    hf.comp (by fun_prop)
+  rw [lintegral_const_mul _ hφ]
   have hr0 : 0≤r := hr.1.le
   have hrad : 0≤1-r^2 := by nlinarith [hr.2,mul_nonneg hr0 (sub_nonneg.mpr hr.2.le)]
   have hK : 0≤k*(1-r^2)^(k-1) := mul_nonneg hk.le (Real.rpow_nonneg hrad _)
@@ -151,13 +156,15 @@ theorem complexDiskLaw_density (k : ℝ) (hk : 0<k) :
     lintegral_withDensity_eq_lintegral_mul _ (measurable_diskLebesgueDensity k) hf,
     ← Complex.lintegral_comp_polarCoord_symm]
   rw [polarCoord_target,Measure.volume_eq_prod]
-  simp_rw [smul_eq_mul,Complex.polarCoord_symm_apply,← Complex.exp_mul_I]
+  have hpol (p : ℝ×ℝ) : Complex.polarCoord.symm p=(p.1:ℂ)*Complex.exp ((p.2:ℂ)*Complex.I) := by
+    rw [Complex.polarCoord_symm_apply,Complex.exp_mul_I]
+  simp only [smul_eq_mul,hpol,Pi.mul_apply]
   rw [setLIntegral_prod _ (by fun_prop)]
   rw [← lintegral_indicator measurableSet_Ioo,← lintegral_indicator measurableSet_Ioi]
   apply lintegral_congr
   intro r
   by_cases h0 : 0<r
-  · rw [Set.indicator_of_mem h0]
+  · rw [Set.indicator_of_mem (show r∈Set.Ioi (0:ℝ) from h0)]
     by_cases h1 : r<1
     · rw [Set.indicator_of_mem (show r∈Set.Ioo (0:ℝ) 1 from ⟨h0,h1⟩)]
       apply lintegral_congr
@@ -170,6 +177,6 @@ theorem complexDiskLaw_density (k : ℝ) (hk : 0<k) :
     · rw [Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) 1 from fun h=>h1 h.2)]
       have h2 : ¬r^2<1 := by push_neg at h1 ⊢;nlinarith
       simp [diskLebesgueDensity,normSq_polar_exp,h2]
-  · rw [Set.indicator_of_notMem h0,Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) 1 from fun h=>h0 h.1)]
+  · rw [Set.indicator_of_notMem (show r∉Set.Ioi (0:ℝ) from h0),Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) 1 from fun h=>h0 h.1)]
 
 end TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC

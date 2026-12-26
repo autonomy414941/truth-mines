@@ -35,7 +35,7 @@ private theorem gamma_scale_integrable (a c : ℝ) (ha : 0<a) (hc : 0<c) :
     (by norm_num) (by linarith) hc
   simp only [Real.rpow_one,sub_add_cancel,div_one,one_div_one,mul_one] at h
   apply Integrable.of_integral_ne_zero
-  rw [← neg_mul] at h
+  rw [neg_mul] at h
   rw [h]
   exact mul_ne_zero (Real.rpow_pos_of_pos hc _).ne' (Real.Gamma_pos_of_pos ha).ne'
 
@@ -48,7 +48,7 @@ private theorem gammaLaplace_integrable (a c : ℂ) (ha : 0<a.re) (hc : 0<c.re) 
     IntegrableOn (fun t : ℝ=>(t:ℂ)^(a-1)*Complex.exp (-(c*(t:ℂ)))) (Ioi 0) := by
   have hm : ContinuousOn (fun t : ℝ=>(t:ℂ)^(a-1)*Complex.exp (-(c*(t:ℂ)))) (Ioi 0) := by
     refine (continuousOn_of_forall_continuousAt (fun t ht=>?_)).mul (by fun_prop)
-    exact (Complex.continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr ht)).comp
+    exact (continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr ht)).comp
       Complex.continuous_ofReal.continuousAt
   refine (gamma_scale_integrable a.re c.re ha hc).mono'
     (hm.aestronglyMeasurable measurableSet_Ioi) ?_
@@ -61,18 +61,18 @@ private theorem gammaLaplace_analytic (a c : ℂ) (ha : 0<a.re) (hc : 0<c.re) :
   let f : ℝ→ℂ := fun t=>(t:ℂ)^(a-1)
   let μ := (volume : Measure ℝ).restrict (Ioi 0)
   let r : ℝ≥0 := ⟨c.re/2,by positivity⟩
-  have hr : 0<(r:ℝ) := by dsimp [r];positivity
+  have hr : 0<(r:ℝ) := by change 0<c.re/2;exact half_pos hc
   have hL : Continuous L := by unfold L;fun_prop
   have hf : ContinuousOn f (Ioi 0) := by
     apply continuousOn_of_forall_continuousAt
     intro t ht
-    exact (Complex.continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr ht)).comp
+    exact (continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr ht)).comp
       Complex.continuous_ofReal.continuousAt
   have hnorm (t : ℝ) (ht : 0<t) : ‖L t‖=t := by
     simp [L,norm_smul,Real.norm_of_nonneg ht.le]
   have hInt : Integrable (fun t=>‖f t*Complex.exp (L t c)‖*Real.exp ((r:ℝ)*‖L t‖)) μ := by
     have hscale : Integrable (fun t : ℝ=>t^(a.re-1)*Real.exp (-((c.re-(r:ℝ))*t))) μ :=
-      gamma_scale_integrable a.re _ ha (by dsimp [r];linarith)
+      gamma_scale_integrable a.re _ ha (by change 0<c.re-c.re/2;linarith)
     refine hscale.congr ?_
     filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioi] with t ht
     have he : L t c= -(c*(t:ℂ)) := by simp [L,mul_comm]
@@ -102,7 +102,7 @@ theorem integral_complex_gammaLaplace (a c : ℂ) (ha : 0<a.re) (hc : 0<c.re) :
     exact ((analyticAt_id.cpow analyticAt_const) (Complex.mem_slitPlane_iff.mpr (Or.inl hz))).mul analyticAt_const
   have hreal (x : ℝ) (hx : 0<x) : F (x:ℂ)=G (x:ℂ) := by
     unfold F G
-    rw [Complex.integral_cpow_mul_exp_neg_mul_Ioi ha hx,one_div,Complex.ofReal_inv,
+    rw [Complex.integral_cpow_mul_exp_neg_mul_Ioi ha hx,one_div,
       Complex.inv_cpow_ofReal_nonneg hx.le,Complex.cpow_neg]
   have hconn : IsPreconnected S := (convex_halfSpace_re_gt 0).isPreconnected
   have h1 : (1:ℂ)∈S := by simp [S]
@@ -131,7 +131,7 @@ private theorem integrable_gammaHalfKernel (a : ℂ) (ha : 0<a.re) :
   simpa using gammaLaplace_integrable a 1 ha (by simp)
 
 private theorem gammaHalf_positive (a : ℂ) (t : ℝ) (ht : 0<t) :
-    gammaHalfKernel a t=(t:ℂ)^(a-1)*Complex.exp (-(t:ℂ)) := Set.indicator_of_mem ht _
+    gammaHalfKernel a t=(t:ℂ)^(a-1)*Complex.exp (-(t:ℂ)) := Set.indicator_of_mem (show t∈Ioi (0:ℝ) from ht) _
 
 private theorem gammaHalf_nonpositive (a : ℂ) (t : ℝ) (ht : t≤0) :
     gammaHalfKernel a t=0 := Set.indicator_of_notMem (not_lt.mpr ht) _
@@ -149,11 +149,11 @@ private theorem fourier_gammaHalfKernel (a : ℂ) (ha : 0<a.re) (ξ : ℝ) :
         Complex.exp (-((1+Complex.I*((2*Real.pi*ξ:ℝ):ℂ))*(t:ℂ)))) := by
     funext t
     by_cases ht : 0<t
-    · rw [gammaHalf_positive _ _ ht,Set.indicator_of_mem ht,smul_eq_mul,← mul_assoc,mul_comm _ ((t:ℂ)^(a-1)),mul_assoc,← Complex.exp_add]
+    · rw [gammaHalf_positive _ _ ht,Set.indicator_of_mem (show t∈Ioi (0:ℝ) from ht),smul_eq_mul,← mul_assoc,mul_comm _ ((t:ℂ)^(a-1)),mul_assoc,← Complex.exp_add]
       congr 2
       simp only [Real.inner_apply,Complex.ofReal_mul,Complex.ofReal_neg]
       ring
-    · rw [gammaHalf_nonpositive _ _ (not_lt.mp ht),smul_zero,Set.indicator_of_notMem ht]
+    · rw [gammaHalf_nonpositive _ _ (not_lt.mp ht),smul_zero,Set.indicator_of_notMem (show t∉Ioi (0:ℝ) from ht)]
   rw [he,integral_indicator measurableSet_Ioi]
   exact integral_complex_gammaLaplace a _ ha (by simp [Complex.mul_re])
 
@@ -206,7 +206,7 @@ theorem integrable_complexCauchyPower (a : ℂ) (ha : (1/2:ℝ)<a.re) :
   calc
     _≤2 * |a.im*Complex.arg (1+Complex.I*(t:ℂ))| :=
       by rw [mul_assoc];exact mul_le_mul_of_nonneg_left (le_abs_self _) (by positivity)
-    _≤_ := by rw [abs_mul];exact mul_le_mul_of_nonneg_left harg (by positivity)
+    _≤_ := by rw [abs_mul,← mul_assoc];exact mul_le_mul_of_nonneg_left harg (by positivity : 0≤2*|a.im|)
 
 private def gammaReflected (a : ℂ) (x : ℝ) : ℂ := conj (gammaHalfKernel a (-x))
 
@@ -224,7 +224,8 @@ private theorem fourier_reflect_conj (f : ℝ→ℂ) (ξ : ℝ) :
   exact Filter.Eventually.of_forall (fun x=>by
     simp only [Real.inner_apply,smul_eq_mul,map_mul,← Complex.exp_conj,
       map_mul,Complex.conj_ofReal,Complex.conj_I,neg_neg,Complex.ofReal_mul,Complex.ofReal_neg]
-    congr 1
+    congr 2
+    simp only [map_neg,map_ofNat]
     ring)
 
 private def gammaCorr (a : ℂ) : ℝ→ℂ :=
@@ -268,8 +269,8 @@ private theorem gammaCorr_right_form (a : ℂ) (x : ℝ) (hx : 0≤x) :
   simp only [add_sub_cancel_right]
   by_cases hy : 0<y
   · rw [gammaHalf_positive _ _ hy,gammaHalf_positive _ _ (by linarith),
-      Set.indicator_of_mem hy,gammaCorrForm]
-  · rw [gammaHalf_nonpositive _ _ (not_lt.mp hy),map_zero,mul_zero,Set.indicator_of_notMem hy]
+      Set.indicator_of_mem (show y∈Ioi (0:ℝ) from hy),gammaCorrForm]
+  · rw [gammaHalf_nonpositive _ _ (not_lt.mp hy),map_zero,mul_zero,Set.indicator_of_notMem (show y∉Ioi (0:ℝ) from hy)]
 
 private theorem gammaCorrForm_norm (a : ℂ) (x y : ℝ) (hx : 0≤x) (hy : 0<y) :
     ‖gammaCorrForm a x y‖=(y+x)^(a.re-1)*y^(a.re-1)*Real.exp (-(2*y+x)) := by
@@ -312,6 +313,7 @@ private theorem gammaCorrBound_integrable (a : ℂ) (ha : (1/2:ℝ)<a.re) :
   unfold gammaCorrBound
   have h1 := gamma_scale_integrable a.re 2 (by linarith) (by norm_num)
   have h2 := gamma_scale_integrable (2*a.re-1) 2 (by linarith) (by norm_num)
+  change Integrable _ (volume.restrict (Ioi (0:ℝ)))
   simpa only [show (2*a.re-1)-1=2*a.re-2 by ring,neg_mul,Pi.add_apply] using
     (h1.add h2).const_mul (max 1 (2^(a.re-1)))
 
@@ -348,7 +350,7 @@ private theorem gammaCorr_continuous_right (a : ℂ) (ha : (1/2:ℝ)<a.re) :
       unfold gammaCorrForm
       refine ContinuousAt.mul ?_ continuousAt_const
       refine ContinuousAt.mul ?_ (by fun_prop)
-      exact (Complex.continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (by simpa using hy))).comp
+      exact (continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (by simpa using hy))).comp
         (Complex.continuous_ofReal.comp (continuous_const.add continuous_id)).continuousAt
     exact hc.tendsto.mono_left nhdsWithin_le_nhds
   have ht := tendsto_integral_filter_of_dominated_convergence (gammaCorrBound a) hMeas hBd hbound hLim
@@ -373,13 +375,12 @@ private theorem gammaCorr_continuousAt_zero (a : ℂ) (ha : (1/2:ℝ)<a.re) :
 private theorem gammaCorr_zero (a : ℂ) (ha : (1/2:ℝ)<a.re) :
     gammaCorr a 0=(2^(-(2*a.re-1))*Real.Gamma (2*a.re-1):ℝ) := by
   rw [gammaCorr_integral]
-  simp only [sub_zero,Complex.mul_conj,integral_ofReal]
-  congr 1
+  simp only [sub_zero,Complex.mul_conj]
   have he : (fun t=>Complex.normSq (gammaHalfKernel a t))=
       (Ioi (0:ℝ)).indicator (fun t=>t^(2*a.re-2)*Real.exp (-2*t)) := by
     funext t
     by_cases ht : 0<t
-    · rw [Set.indicator_of_mem ht,Complex.normSq_eq_norm_sq,gammaHalf_norm _ _ ht,mul_pow]
+    · rw [Set.indicator_of_mem (show t∈Ioi (0:ℝ) from ht),Complex.normSq_eq_norm_sq,gammaHalf_norm _ _ ht,mul_pow]
       rw [show (t^(a.re-1))^2=t^(2*a.re-2) by
         calc
           _=(t^(a.re-1))^(2:ℝ) := by norm_num
@@ -389,12 +390,15 @@ private theorem gammaCorr_zero (a : ℂ) (ha : (1/2:ℝ)<a.re) :
       congr 1
       push_cast
       ring
-    · rw [gammaHalf_nonpositive _ _ (not_lt.mp ht),Complex.normSq_zero,Set.indicator_of_notMem ht]
-  rw [he,integral_indicator measurableSet_Ioi]
-  have h := _root_.integral_rpow_mul_exp_neg_mul_rpow (p:=1) (q:=2*a.re-2) (b:=2)
-    (by norm_num) (by linarith) (by norm_num)
-  simp only [Real.rpow_one,div_one,one_div_one,mul_one,neg_mul] at h
-  convert h using 2 <;> ring
+    · rw [gammaHalf_nonpositive _ _ (not_lt.mp ht),Complex.normSq_zero,Set.indicator_of_notMem (show t∉Ioi (0:ℝ) from ht)]
+  have hR : (∫ t : ℝ,Complex.normSq (gammaHalfKernel a t))=
+      2^(-(2*a.re-1))*Real.Gamma (2*a.re-1) := by
+    rw [he,integral_indicator measurableSet_Ioi]
+    have h := _root_.integral_rpow_mul_exp_neg_mul_rpow (p:=1) (q:=2*a.re-2) (b:=2)
+      (by norm_num) (by linarith) (by norm_num)
+    simp only [Real.rpow_one,div_one,one_div_one,mul_one,neg_mul] at h
+    convert h using 2 <;> ring
+  exact_mod_cast hR
 
 private theorem fourier_gammaCorr (a : ℂ) (ha : (1/2:ℝ)<a.re) (ξ : ℝ) :
     𝓕 (gammaCorr a) ξ=(‖Complex.Gamma a‖^2*complexCauchyPower a (2*π*ξ):ℝ) := by
@@ -425,7 +429,7 @@ theorem complexCauchyPower_integral (a : ℂ) (ha : (1/2:ℝ)<a.re) :
   simp_rw [fourier_gammaCorr a ha] at h
   have hR : (∫ v : ℝ,‖Complex.Gamma a‖^2*complexCauchyPower a (2*π*v))=
       2^(-(2*a.re-1))*Real.Gamma (2*a.re-1) := by exact_mod_cast h
-  rw [integral_const_mul,integral_comp_mul_left _ (2*π),smul_eq_mul] at hR
+  rw [integral_const_mul,Measure.integral_comp_mul_left _ (2*π),smul_eq_mul] at hR
   rw [abs_of_pos (by positivity : 0<(2*π:ℝ)⁻¹)] at hR
   have hΓ : ‖Complex.Gamma a‖≠0 := norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos ha0)
   apply (eq_div_iff (pow_ne_zero 2 hΓ)).mpr
