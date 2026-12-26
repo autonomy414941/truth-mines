@@ -360,9 +360,11 @@ structure IsMaximalNullGeneratorIn4
     ∀ s_lim ∈ frontier I,
       ¬ ∃ x_lim ∈ E, Tendsto β (nhdsWithin s_lim I) (nhds x_lim)
 
-/-- Compact spatially bounded `T`-invariant null quasi-horizon `K₀ ⊆ S.Q`
-(Chruściel–Galloway `arXiv:1004.0513v1`, Definition 2.3): `K₀` is a nonempty compact subset of
-`S.Q` such that through every `q_* ∈ K₀` passes a local smooth spatial leaf `{q ∈ V_q | ψ q = 0} ⊆ K₀`
+/-- Relatively closed `T`-invariant null quasi-horizon `K₀ ⊆ S.Q`
+(Chruściel–Galloway `arXiv:1004.0513v1`, Definition 2.3): `K₀` is a nonempty subset of `S.Q`
+that is relatively closed in `S.Q` (`K₀_closed_in_Q`; compactness of the restricted effective locus
+`K_eff` inside a bounded spatial region is established in `ClosedQuasiHorizonExclusion.lean`) such
+that through every `q_* ∈ K₀` passes a local smooth spatial leaf `{q ∈ V_q | ψ q = 0} ⊆ K₀`
 whose stationary lift `ℝ × {ψ = 0}` is null at `(0, q_*)` and admits a maximally extended null
 geodesic generator `β : I → E` through `(0, q_*)` tangent to `ℝ × {ψ = 0}` whose spatial projection
 remains in `K₀` for all `s ∈ I`. -/

@@ -9,57 +9,40 @@ public import Mathlib.Logic.Relation
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.Statement
 
 /-!
-# Unconditional Exclusion of Local Stationary Killing Prehorizons and Infinite-Order Stationary-Norm Zeros in Smooth 4D Vacuum Domains of Outer Communications
+# Unconditional Finite-Order Vanishing of the Stationary Killing Norm `g(T, T)` in Smooth 4D Vacuum Domains of Outer Communications
 
-Formalizes two unconditional smooth (`C^∞`, without real analyticity) structural theorems on the
-ergosurface / null locus `{p ∈ E | g_p(T, T) = 0}` of the stationary Killing vector field `T = ∂₀`
-in any four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically flat stationary pure-vacuum
+Formalizes an unconditional smooth (`C^∞`, without real analyticity) theorem on the ergosurface /
+null locus `{p ∈ E | g_p(T, T) = 0}` of the stationary Killing vector field `T = ∂₀` in any
+four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically flat stationary pure-vacuum
 (`Ric(g) = 0`, `Λ = 0`) domain of outer communications `(E = ℝ × Q, g, T)`:
 
-1. **`Claim.no_local_stationary_killing_prehorizon` — Unconditional Exclusion of Local Immersed
-   Stationary Killing Prehorizons**:
-   `(E, g)` contains **no** nonempty local stationary Killing prehorizon (`arXiv:1004.0513`,
-   Definition 2.2)—not even an arbitrarily small smooth immersed (not necessarily embedded, not
-   necessarily relatively closed, and not assumed `T`-flow invariant) null hypersurface patch
-   `f : W → E` (`W ⊆ ℝ³` open, `W.Nonempty`) on which `T` is null and tangent.
-2. **`Claim.stationary_killing_norm_finite_order_vanishing` — Unconditional Finite-Order Vanishing
-   of the Stationary Killing Norm `g(T, T)`**:
-   At every point `p ∈ E` where `g_p(T, T) = 0`, the stationary Killing norm
-   `X = g(T, T) : ℝ⁴ → ℝ` vanishes to **finite order** (`∃ m ≥ 1, iteratedFDeriv ℝ m X p ≠ 0`).
+* **`Claim.stationary_killing_norm_finite_order_vanishing` — Unconditional Finite-Order Vanishing
+  of the Stationary Killing Norm `g(T, T)`**:
+  At every point `p ∈ E` where `g_p(T, T) = 0`, the stationary Killing norm
+  `X = g(T, T) : ℝ⁴ → ℝ` vanishes to **finite order** (`∃ m ≥ 1, iteratedFDeriv ℝ m X p ≠ 0`).
 
-## External Literature and Repository Context (`TruthMines.Results.StationaryPrehorizonClosure`)
+## External Literature and Repository Context
 
-* **P. T. Chruściel and G. J. Galloway** (*"Uniqueness of static black-holes without analyticity"*,
-  *Class. Quantum Grav.* **27** (2010), 152001, `arXiv:1004.0513v1`, Definitions 2.1–2.3,
-  Theorem 1.1, Proposition 2.4, & Theorem 2.5) rule out Killing prehorizons in globally hyperbolic
-  asymptotically flat domains of outer communications **only under the topological hypothesis that
-  the union of prehorizons is closed within `⟨⟨M_ext⟩⟩`** (Theorem 1.1), verifying closedness only
-  for static or stationary axisymmetric (`ℝ × U(1)`) spacetimes (Proposition 2.4, via
-  Chruściel–Costa *Astérisque* **321** (2008), `arXiv:0806.0016v2`, Corollary 3.3 & Lemma 5.14).
-  While `TruthMines.Results.StationaryPrehorizonClosure` (`Claim.local_prehorizon_closed`) proves
-  local relative closedness of `z = h(x, y)` prehorizon graphs inside a single transverse adapted
-  chart (where prehorizons can exist, e.g. `2 dt dz + dx² + dy²`), `Claim.no_local_stationary_killing_prehorizon`
-  establishes the **global domain-of-outer-communications exclusion** of arbitrary smooth immersed
-  (not necessarily embedded, closed, or `T`-flow invariant) local stationary Killing prehorizons—
-  handling variable or vanishing surface gravity `κ = 0` (including potential `κ = 0` slabs or
-  accumulating leaves) and formalizing the full causal flight-time second-variation exclusion
-  without staticity, axisymmetry, real analyticity, or non-trapping.
 * **P. T. Chruściel, G.-M. Greuel, R. Meinel, and S. J. Szybka** (*"The Ernst equation and
-  ergosurfaces"*, *Class. Quantum Grav.* **23** (2006), 4399–4414, `arXiv:gr-qc/0603041`, §2)
-  establish finite-order vanishing of `g(T, T)` along smooth ergosurfaces **only under pre-assumed
-  `ℝ × U(1)` stationary axisymmetry** (via the off-axis elliptic Weyl–Ernst system). Unlike
-  `Claim.local_prehorizon_closed` (which requires a sequence of pre-existing prehorizon graphs),
-  `Claim.stationary_killing_norm_finite_order_vanishing` starts from a **single interior zero**
-  `p ∈ E` of `X = g(T, T)` with **no** pre-existing prehorizon germ and **only one Killing vector
-  field `T`**, combining the 4D pure-vacuum Kostant Killing wave equation `□_g X = 2 F^{ab} F_{ab}`
-  with Taylor-flat horizontal log-polar Carleman propagation to rule out infinite-order vanishing.
+  ergosurfaces"*, *Class. Quantum Grav.* **23** (2006), 4399–4414, `arXiv:gr-qc/0603041`, §2,
+  pp. 4–5) formulate a local finite-order vanishing argument for `g(T, T)` using **two commuting
+  Killing fields spanning a timelike plane** (applied to `ℝ × U(1)` stationary axisymmetric
+  spacetimes). Unlike `TruthMines.Results.StationaryPrehorizonClosure` (`Claim.local_prehorizon_closed`,
+  which proves local relative closedness of sequences of pre-existing prehorizon graphs in an
+  adapted transverse chart), `Claim.stationary_killing_norm_finite_order_vanishing` starts from a
+  **single interior zero** `p ∈ E` of `X = g(T, T)` with **no** pre-existing prehorizon germ and
+  **only one Killing vector field `T`**, combining the 4D pure-vacuum Kostant Killing wave equation
+  `□_g X = 2 F^{ab} F_{ab}`, null-adapted frame evaluation of the twist 1-form, and Taylor-flat
+  horizontal log-polar Carleman disk propagation with global causal exclusion of relatively closed
+  `T`-invariant quasi-horizons (Chruściel–Galloway *Class. Quantum Grav.* **27** (2010), 152001,
+  `arXiv:1004.0513v1`, Definition 2.3 & Theorem 2.5) to rule out infinite-order vanishing.
 * **P. T. Chruściel, J. Lopes Costa, and M. Heusler** (*"Stationary Black Holes: Uniqueness and
   Beyond"*, *Living Rev. Relativ.* **15**:7 (2012), §3.4.2 & Conjecture 3.4, `arXiv:1205.6112`),
   **J. Keir** (`arXiv:1810.03026`, Appendix A), **S. Hirsch and L.-H. Huang** (`arXiv:2510.10306`,
   Theorem 2.6), **A. F. Radu** (`arXiv:2609.23872v3`, Lemma 2.2 & Proposition 3.1), and
   **S. Alexakis** (`arXiv:2612.32747v1`, Condition `(E)` & Lemma 3.2, pp. 6–8): previous smooth
   non-axisymmetric treatments excluded degenerate stationary ergosurface sheets only by assuming a
-  second uniformly timelike Killing field, global causality `g(T, T) ≤ 0`, global orthogonal
+  second Killing field spanning a timelike plane, global causality `g(T, T) ≤ 0`, global orthogonal
   non-trapping (`NT`), or pointwise Condition `(E)` (`g⁻¹(dX, dX) ≠ 0` on `{X = 0}`). Here **no**
   non-trapping hypothesis, **no** Condition `(E)`, **no** second Killing field, **no** sign
   restriction on `g(T, T)` across ergoregions, **no** horizon connectedness or non-degeneracy
@@ -143,7 +126,7 @@ def CausalIn4 (g : Sym2Field4) (ϑ : Vec4 → ℝ) (E : Set Vec4) (p q : Vec4) :
 def causalDiamond4 (g : Sym2Field4) (ϑ : Vec4 → ℝ) (E : Set Vec4) (p q : Vec4) : Set Vec4 :=
   {x ∈ E | CausalIn4 g ϑ E p x ∧ CausalIn4 g ϑ E x q}
 
-/-! ### 2. Smooth 4D Stationary Pure-Vacuum DOCs, Immersed Killing Prehorizons, and Claims -/
+/-! ### 2. Smooth 4D Stationary Pure-Vacuum DOCs and Finite-Order Vanishing Claim -/
 
 /-- Smooth (`C^∞`, without real analyticity) four-dimensional globally hyperbolic `O₂(r⁻¹)`
 asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) domain of outer communications
@@ -215,51 +198,13 @@ structure SmoothStationaryVacuumDOC4 where
 def SmoothStationaryVacuumDOC4.exteriorDomain (S : SmoothStationaryVacuumDOC4) : Set Vec4 :=
   stationaryCylinder4 S.Q
 
-/-- Smooth immersed (not necessarily embedded, not necessarily relatively closed, and not assumed
-`T`-flow invariant) local Killing prehorizon `f : W → E` for the stationary Killing field `T`
-(Chruściel–Galloway *Class. Quantum Grav.* **27** (2010), 152001, Definition 2.2, p. 2):
-* `W ⊆ ℝ³` is a nonempty open parameter domain and `f : W → E` is a `C^∞` immersion
-  (`fderiv ℝ f u` is injective at every `u ∈ W`);
-* `f(W)` lies inside the null locus `N[T] = {p ∈ E | g_p(T, T) = 0 ∧ T_p ≠ 0}` and `T(f u)` lies
-  in the `3`-dimensional tangent hyperplane `Π_u = range (fderiv ℝ f u)` at every `u ∈ W`;
-* `Π_u` is a null (`g`-degenerate) hyperplane at every `u ∈ W`: there exists a nonzero tangent
-  vector `n_u ∈ Π_u` `g`-orthogonal to all of `Π_u`. -/
-structure IsLocalStationaryKillingPrehorizon4
-    (S : SmoothStationaryVacuumDOC4) (W : Set Vec3) (f : Vec3 → Vec4) : Prop where
-  W_open : IsOpen W
-  W_nonempty : W.Nonempty
-  f_smooth : ContDiffOn ℝ (⊤ : ℕ∞) f W
-  f_maps : MapsTo f W S.exteriorDomain
-  f_immersion : ∀ u ∈ W, Function.Injective (fderiv ℝ f u)
-  stationary_null : ∀ u ∈ W, killingNorm4 stationaryVec4 S.g (f u) = 0
-  stationary_nonzero : ∀ u ∈ W, stationaryVec4 (f u) ≠ 0
-  stationary_tangent :
-    ∀ u ∈ W, stationaryVec4 (f u) ∈ LinearMap.range (fderiv ℝ f u).toLinearMap
-  induced_metric_degenerate :
-    ∀ u ∈ W,
-      ∃ n_u ∈ LinearMap.range (fderiv ℝ f u).toLinearMap,
-        n_u ≠ 0 ∧
-        ∀ w ∈ LinearMap.range (fderiv ℝ f u).toLinearMap,
-          bilinForm4 (S.g (f u)) n_u w = 0
-
-/-- **Headline Claim 1 — Unconditional Exclusion of Local Immersed Stationary Killing Prehorizons**:
-No smooth (`C^∞`, non-analytic) four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically flat
-stationary pure-vacuum domain of outer communications `S : SmoothStationaryVacuumDOC4` admits a
-local immersed Killing prehorizon for its stationary Killing vector field `T = stationaryVec4`,
-eliminating both the global closedness assumption of Chruściel–Galloway (*Class. Quantum Grav.*
-**27** (2010), 152001, Theorem 1.1) and the axial-symmetry / non-trapping hypotheses of prior smooth
-uniqueness reductions. -/
-def Claim.no_local_stationary_killing_prehorizon : Prop :=
-  ∀ (S : SmoothStationaryVacuumDOC4) (W : Set Vec3) (f : Vec3 → Vec4),
-    ¬ IsLocalStationaryKillingPrehorizon4 S W f
-
-/-- **Headline Claim 2 — Unconditional Finite-Order Vanishing of the Stationary Killing Norm**:
+/-- **Headline Claim — Unconditional Finite-Order Vanishing of the Stationary Killing Norm**:
 In every smooth (`C^∞`, non-analytic) four-dimensional globally hyperbolic `O₂(r⁻¹)` asymptotically
 flat stationary pure-vacuum domain of outer communications `S : SmoothStationaryVacuumDOC4`, the
 stationary Killing norm `X = g(T, T)` cannot vanish to infinite order at any point `p ∈ E`
 (extending Chruściel–Greuel–Meinel–Szybka *Class. Quantum Grav.* **23** (2006), 4399–4414, §2,
-from `ℝ × U(1)` axisymmetric Weyl–Ernst spacetimes to arbitrary stationary vacuum domains of outer
-communications with only one Killing vector field `T`). -/
+pp. 4–5, from spacetimes with two Killing fields spanning a timelike plane to arbitrary stationary
+vacuum domains of outer communications admitting only one Killing vector field `T`). -/
 def Claim.stationary_killing_norm_finite_order_vanishing : Prop :=
   ∀ (S : SmoothStationaryVacuumDOC4),
     ∀ p ∈ S.exteriorDomain,
