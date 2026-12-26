@@ -36,6 +36,10 @@ instance finiteRingAt (n : ℕ) [Finite G] : Finite (RingAt n G) :=
 @[simp] theorem coeffEquivFun_apply (n : ℕ) [Finite G]
     (r : RingAt n G) (g : G) : coeffEquivFun n r g = r.coeff g := rfl
 
+@[simp] theorem coeffEquivFun_symm_apply (n : ℕ) [Finite G]
+    (f : G → Coeff n) (g : G) : ((coeffEquivFun n).symm f).coeff g = f g := by
+  rw [← coeffEquivFun_apply, Equiv.apply_symm_apply]
+
 theorem ring_sum_coeff_single (n : ℕ) [Fintype G] (r : RingAt n G) :
     r = ∑ g : G, AddMonoidAlgebra.single g (r.coeff g) := by
   ext g
@@ -55,9 +59,9 @@ theorem ring_sum_coeff_single (n : ℕ) [Fintype G] (r : RingAt n G) :
   simp [difference, AddMonoidAlgebra.one_def]
 
 theorem mapTwo_pow_zero (n : ℕ) : (2 : RingAt n G) ^ (n + 1) = 0 := by
-  have hc : (2 : Coeff n) ^ (n + 1) = 0 := by
-    rw [← Nat.cast_pow, ZMod.natCast_self]
-  simpa using congrArg (algebraMap (Coeff n) (RingAt n G)) hc
+  have h : ((2^(n+1) : ℕ) : RingAt n G) = 0 := by
+    rw [AddMonoidAlgebra.natCast_def, ZMod.natCast_self, AddMonoidAlgebra.single_zero]
+  simpa only [Nat.cast_pow, Nat.cast_ofNat] using h
 
 section Binary
 
@@ -179,10 +183,12 @@ theorem kernelCard_mul_unit_right (A U : Matrix ι ι R) (hU : IsUnit U) :
         simp [U', x.property]⟩
       left_inv := fun x => by
         apply Subtype.ext
+        change U' *ᵥ ((u : Matrix ι ι R) *ᵥ x.val) = x.val
         rw [Matrix.mulVec_mulVec]
         simp [U']
       right_inv := fun x => by
         apply Subtype.ext
+        change (u : Matrix ι ι R) *ᵥ (U' *ᵥ x.val) = x.val
         rw [Matrix.mulVec_mulVec]
         simp [U'] }
 
@@ -208,6 +214,7 @@ theorem kernelCard_scaled_mul (c : R) (L A U : Matrix ι ι R)
 theorem kernelCard_fromBlocks {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A : Matrix ι ι R) (B : Matrix κ κ R) :
     kernelCard (Matrix.fromBlocks A 0 0 B) = kernelCard A * kernelCard B := by
+  unfold kernelCard
   rw [← Nat.card_prod]
   apply Nat.card_congr
   refine
@@ -244,7 +251,7 @@ section ScalarCardinality
 private def scalarMultiplication (n d : ℕ) : Coeff n →+ Coeff n where
   toFun x := (2 : Coeff n) ^ d * x
   map_zero' := mul_zero _
-  map_add' := mul_add _ _ _
+  map_add' := fun x y => mul_add _ x y
 
 private theorem scalarMultiplication_range (n d : ℕ) :
     (scalarMultiplication n d).range =
@@ -269,7 +276,9 @@ theorem scalar_kernel_card (n d : ℕ) :
     · rw [Nat.gcd_eq_right_iff_dvd.mpr (pow_dvd_pow 2 hd), min_eq_right hd]
   have hord : addOrderOf ((2 : Coeff n) ^ d) =
       2 ^ (n + 1) / 2 ^ min (n + 1) d := by
-    rw [← Nat.cast_pow, ZMod.addOrderOf_coe _ (pow_ne_zero _ (by decide)), hg]
+    have hcst : ((2^d : ℕ) : Coeff n) = (2 : Coeff n)^d := by
+      simp only [Nat.cast_pow, Nat.cast_ofNat]
+    rw [← hcst, ZMod.addOrderOf_coe _ (pow_ne_zero _ (by decide)), hg]
   rw [hord] at h
   have hc : Nat.card (Coeff n) = 2 ^ (n + 1) := by
     rw [Nat.card_eq_fintype_card, ZMod.card]
@@ -281,6 +290,7 @@ theorem scalar_kernel_card (n d : ℕ) :
   have hpos : 0 < 2 ^ (n + 1) / 2 ^ min (n + 1) d := by
     by_contra! hzero
     simp [Nat.eq_zero_of_le_zero hzero] at hf
+    exact (pow_ne_zero (n+1) (by decide : (2:ℕ) ≠ 0)) hf.symm
   change Nat.card (scalarMultiplication n d).ker = _
   apply Nat.eq_of_mul_eq_mul_right hpos
   exact h.trans (by rw [mul_comm]; exact hf.symm)
@@ -289,8 +299,8 @@ theorem coeff_powTwo_mul (n d : ℕ) (x : RingAt n G) (g : G) :
     (((2 : RingAt n G) ^ d) * x).coeff g = (2 : Coeff n) ^ d * x.coeff g := by
   have h : (2 : RingAt n G) ^ d =
       AddMonoidAlgebra.single 0 ((2 : Coeff n) ^ d) := by
-    change _ = algebraMap (Coeff n) (RingAt n G) ((2 : Coeff n) ^ d)
-    simp
+    simpa only [Nat.cast_pow, Nat.cast_ofNat] using
+      (AddMonoidAlgebra.natCast_def (R := Coeff n) (M := G) (2^d))
   rw [h, mul_comm, AddMonoidAlgebra.coeff_mul_single_zero, mul_comm]
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -330,13 +340,20 @@ theorem kernelCard_diagonal_powTwo (n : ℕ) [Fintype G] (e : ι → ℕ) :
       exact (x i g).property
   unfold kernelCard
   rw [Nat.card_congr hEquiv, Nat.card_pi]
-  simp only [Nat.card_fun, scalar_kernel_card, K, Nat.card_eq_fintype_card,
-    ← pow_mul, ← Finset.prod_pow_eq_pow_sum]
-  congr 1
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  exact Nat.mul_comm _ _
+  have hG : Nat.card G = Fintype.card G := Nat.card_eq_fintype_card
+  calc
+    _ = ∏ i : ι, (2 ^ min (n+1) (e i)) ^ Fintype.card G := by
+      apply Finset.prod_congr rfl
+      intro i _
+      rw [Nat.card_fun, hG]
+      change (Nat.card {x : Coeff n // (2 : Coeff n)^e i * x = 0}) ^ Fintype.card G = _
+      rw [scalar_kernel_card]
+    _ = _ := by
+      simp_rw [← pow_mul, Finset.prod_pow_eq_pow_sum, Finset.mul_sum]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro i _
+      exact Nat.mul_comm _ _
 
 theorem kernelCard_scalar_identity (n : ℕ) [Fintype G] (d : ℕ) :
     kernelCard ((2 : RingAt n G)^d • (1 : Matrix ι ι (RingAt n G))) =

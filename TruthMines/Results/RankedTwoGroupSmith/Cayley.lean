@@ -70,7 +70,7 @@ private theorem cayley_groupRing_action (g m n : ℕ) (v : Fin m → Group g)
   rw [h, coeff_neg, coeff_natCast_mul, coeff_diff_mul]
   ring
 
-theorem cayley_kernelCard_eq_weighted (g m n : ℕ)
+private theorem cayley_kernelCard_eq_weighted (g m n : ℕ)
     (v : Fin m → Group g) (a u : Fin m → ℕ) :
     kernelCard (cayleyLaplacian g m n v a u) =
       kernelCard (weighted n v a (cayleyCoeffs g m n u)) := by

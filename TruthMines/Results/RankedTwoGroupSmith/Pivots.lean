@@ -11,7 +11,7 @@ noncomputable section
 
 namespace TruthMines.Results.RankedTwoGroupSmith
 
-open scoped Classical BigOperators
+open scoped Classical BigOperators Matrix
 open Matrix AddMonoidAlgebra
 
 variable {G W : Type*} [AddCommGroup G] [Module F₂ G]

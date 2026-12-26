@@ -11,7 +11,7 @@ noncomputable section
 
 namespace TruthMines.Results.RankedTwoGroupSmith
 
-open scoped Classical BigOperators
+open scoped Classical BigOperators Matrix
 open Matrix Submodule
 
 variable {G : Type*} [AddCommGroup G] [Module F₂ G] [Fintype G]
@@ -49,7 +49,7 @@ private theorem map_inverse_of_unit {R S : Type*} [CommRing R] [CommRing S]
   have h2 := Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp h)
   calc
     _ = P⁻¹.map f * ((P.map f) * (P.map f)⁻¹) := by rw [h1, mul_one]
-    _ = _ := by rw [← mul_assoc, ← Matrix.map_mul, h2, Matrix.map_one, one_mul]
+    _ = _ := by rw [← Matrix.mul_assoc, ← Matrix.map_mul, h2, Matrix.map_one, one_mul]
 
 /-- The diagonal and Schur remainder after any scalar specialization.
 The lower-right coefficient residuals are unchanged. -/
@@ -88,26 +88,26 @@ theorem top_kernel_split (n : ℕ) {m r t : ℕ}
     congr 1
     apply Finset.sum_congr rfl
     intro j _
-    rw [Matrix.mul_smul, ← mul_assoc, hDE, Matrix.smul_mul, one_mul,
+    rw [Matrix.mul_smul, ← Matrix.mul_assoc, hDE, Matrix.smul_mul, one_mul,
       smul_smul, mul_comm]
   have hP'D : P' * D = D + weighted n v a c11 := by
     simp only [P', add_mul, one_mul, Finset.sum_mul, weighted]
     congr 1
     apply Finset.sum_congr rfl
     intro j _
-    rw [Matrix.smul_mul, mul_assoc, hED, Matrix.mul_smul, mul_one,
+    rw [Matrix.smul_mul, Matrix.mul_assoc, hED, Matrix.mul_smul, mul_one,
       smul_smul, mul_comm]
   have hDQ : D * Q = weighted n v a c12 := by
     simp only [Q, Finset.mul_sum, weighted]
     apply Finset.sum_congr rfl
     intro j _
-    rw [Matrix.mul_smul, ← mul_assoc, hDE, Matrix.smul_mul, one_mul,
+    rw [Matrix.mul_smul, ← Matrix.mul_assoc, hDE, Matrix.smul_mul, one_mul,
       smul_smul, mul_comm]
   have hSD : S * D = weighted n v a c21 := by
     simp only [S, Finset.sum_mul, weighted]
     apply Finset.sum_congr rfl
     intro j _
-    rw [Matrix.smul_mul, mul_assoc, hED, Matrix.mul_smul, mul_one,
+    rw [Matrix.smul_mul, Matrix.mul_assoc, hED, Matrix.mul_smul, mul_one,
       smul_smul, mul_comm]
   have hPres : P.map (residualAugmentation n G) = 1 := by
     ext i j
@@ -126,7 +126,7 @@ theorem top_kernel_split (n : ℕ) {m r t : ℕ}
       weighted n v a C' := by
     rw [hSD]
     simp only [weighted, Finset.sum_mul, Matrix.smul_mul, ← Finset.sum_sub_distrib,
-      C', smul_sub, mul_assoc]
+      C', smul_sub, Matrix.mul_assoc]
   have hA : presentation n e v a C =
       fromBlocks (D*P) (D*Q) (S*D) (weighted n v a c22) := by
     rw [hDP,hDQ,hSD]
