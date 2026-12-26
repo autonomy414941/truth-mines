@@ -16,7 +16,7 @@ The blowup is not in general cartesian under nonflat base change. The Chow formu
 ## Integral Chow groups of a regular blowup
 
 Import [Chow.RegularBlowupDecomposition](Chow/RegularBlowupDecomposition.lean).
-Let `b : B → X` blow up a regular centre `Z` of positive codimension `n+1`
+Let `b : B → X` blow up a regularly embedded centre `Z` of positive codimension `n+1`
 in a separated finite-type scheme over a field. Neither scheme need be
 smooth or reduced. In each dimension `p`, `Chow.regularBlowupChowEquiv`
 identifies the integral Chow group of `B` with the product of

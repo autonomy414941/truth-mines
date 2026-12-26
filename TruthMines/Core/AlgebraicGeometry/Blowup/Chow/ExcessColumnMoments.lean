@@ -5,8 +5,8 @@ public import TruthMines.Core.Geometry.EtaleMotives.WhitneyChowCoefficients
 
 /-! # The top excess class on a polarized exceptional bundle
 
-For the quotient of a pulled-back bundle by its tautological line, the
-kernel is the *conormal* excess bundle. Its signed top Chern class has
+When a pulled-back bundle surjects onto the tautological quotient line,
+the kernel is the *conormal* excess bundle. Its signed top Chern class has
 fiber integral one, integrally, as an operation on all Chow classes.
 This is the normalization in Jiang, §2.3, Theorem 2.8(1), in the
 quotient convention. -/

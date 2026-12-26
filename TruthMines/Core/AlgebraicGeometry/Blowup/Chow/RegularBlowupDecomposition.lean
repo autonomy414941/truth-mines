@@ -72,6 +72,19 @@ private def degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
     exact exceptionalDegree_recover j h (b ≫ s) n g (i ≫ s) (e) H p
   exact (ex.splitInjectiveEquiv sur ⟨R,l⟩).1
 
+include off cover hb in
+/-- The inverse on the exceptional summand is the proper image of its
+explicit hyperplane expansion. No choice of lifts in the quotient occurs. -/
+private theorem degreeSplit_symm_exceptional (h : LocallyRegularSequence j.ker 1) (p : ℤ)
+    (a : ExceptionalCoefficients n (i ≫ s) p) :
+    (degreeSplit b i j g sq u v w off cover hb n s H h p).symm (a,0) = J₀ p a := by
+  apply (degreeSplit b i j g sq u v w off cover hb n s H h p).injective
+  rw [LinearEquiv.apply_symm_apply]
+  symm
+  apply Prod.ext
+  · exact exceptionalDegree_recover j h (b ≫ s) n g (i ≫ s) (e) H p a
+  · exact (exceptionalDegree_exact b i j g sq u v w off cover hb n s H p _).mpr ⟨a,rfl⟩
+
 section Actual
 omit [_root_.AlgebraicGeometry.IsNoetherian X] in
 /-- The homogeneous Chow groups of the actual blowup, integrally and in all
@@ -118,6 +131,43 @@ pushforward, including for a class supported entirely on the divisor. -/
       (regularBlowupChowEquiv I n h s p a).2 = properChowPush (projection I) s p a := by
   intros
   rfl
+
+omit [_root_.AlgebraicGeometry.IsNoetherian X] in
+/-- On each exceptional column the inverse is exactly a divisor push of
+hyperplane powers after flat pullback to the exceptional projective bundle. -/
+theorem regularBlowupChowEquiv_symm_exceptional (I : X.IdealSheafData) (n : ℕ)
+    (h : LocallyRegularSequence I (n+1)) (s : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := AtInfinity.noetherianProjectionProper I
+    letI := noetherianOverField (projection I ≫ s)
+    letI := noetherianOverField (I.subschemeι ≫ s)
+    let H := exceptional_isPolarizedBundle I n h (I.subschemeι ≫ s)
+    letI : Flat (divisorOverCenter I) := (H.proper_flat n k _ _ _).2
+    letI := noetherianOverField (divisorOverCenter I ≫ I.subschemeι ≫ s)
+    ∀ a : ExceptionalCoefficients n (I.subschemeι ≫ s) p,
+      (regularBlowupChowEquiv I n h s p).symm (a,0) =
+        exceptionalDegreeInjection (divisorInBlowup I) (projection I ≫ s) n (divisorOverCenter I)
+          (I.subschemeι ≫ s) ((IsPullback.of_hasPullback (projection I) I.subschemeι).w_assoc s) H p a := by
+  letI := noetherianOverField s
+  letI := AtInfinity.noetherianProjectionProper I
+  letI := noetherianOverField (projection I ≫ s)
+  letI := noetherianOverField (I.subschemeι ≫ s)
+  let H := exceptional_isPolarizedBundle I n h (I.subschemeι ≫ s)
+  letI : Flat (divisorOverCenter I) := (H.proper_flat n k _ _ _).2
+  letI := noetherianOverField (divisorOverCenter I ≫ I.subschemeι ≫ s)
+  let U : X.Opens := ⟨(I.support : Set X)ᶜ,I.support.isClosed.isOpen_compl⟩
+  let v := pullback.fst (projection I) U.ι
+  let w := pullback.snd (projection I) U.ι
+  letI : IsIso w := isIso_off_center I U (fun y ↦ y.property)
+  letI := noetherianOverField (U.ι ≫ s)
+  letI := noetherianOverField (w ≫ U.ι ≫ s)
+  have cover : Set.range I.subschemeι = (Set.range U.ι)ᶜ := by
+    rw [I.range_subschemeι,U.range_ι]; exact (compl_compl _).symm
+  intro a
+  exact degreeSplit_symm_exceptional (projection I) I.subschemeι (divisorInBlowup I)
+    (divisorOverCenter I) (IsPullback.of_hasPullback _ _) U.ι v w (IsPullback.of_hasPullback _ _)
+    cover (regularBlowup_completelyDecomposed I n h s) n s H (exceptional_regular I) p a
 
 end Actual
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
