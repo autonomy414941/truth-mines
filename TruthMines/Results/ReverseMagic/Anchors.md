@@ -20,7 +20,7 @@ Use Delta=11 independent permutations of the sites as directed edges, fixing a c
     binom(n,m) binom(n,b) (b/n)^(11m)
         <= [e^2.1 1.1^11 (m/n)^8.9]^m.
 
-The bracket is bounded by a constant below one up to n/2 and tends to zero for each fixed m. Sum and repeat for the reversed graph. Parallel arrows and loops use separate ports.
+This also covers b=m (including 1<=m<=9), since containing the images in the original m vertices is one of the counted pairs. In detail use binom(n,t)<=(e n/t)^t, m<=b<=1.1m and e n/m>=1. For m<=n/2 the bracket is at most e^2.1 1.1^11 / 2^8.9 < 0.06. Summing is justified by domination by the geometric sequence 0.06^m and pointwise convergence to zero. Repeat for the reversed graph. Parallel arrows and loops use separate ports.
 
 Set h=2^d and choose a fixed K bounding the size and participation of any cone under a depth-(2d+4) circuit, with room for one more wire. For example K=2^(2d+4)+2 works for the singletons used below. Put q=1+ceil(log_2(2s)). Each site stores one data bit and Delta incoming and Delta outgoing registers of q qubits. For each edge prepare q Bell pairs between its outgoing and incoming registers. Choose s large enough for a real rational isometry J0 of the 1+2 Delta q stored qubits into s qubits with
 
@@ -56,7 +56,7 @@ For a state omega put omega'=(omega+V omega V)/2, sigma=its external marginal an
     b(T)² = Tr[(tau_sys tensor sigma) [V,T]*[V,T]],
     d_i = max_a b(P_(i,a)).
 
-Here tau_sys denotes the normalized identity state and the norm is unchanged by multiplying the commutator on either side by system unitaries. A system operator on a bounded number of bits has b bounded by a constant times the sum of d_i there, by Pauli expansion, Y=iXZ and the product rule for commutators. For the actual state omega', the corresponding commutator norm is at most a constant multiple of b for all bounded-support system unitaries T under discussion. In fact the squared commutator is supported in the cones of T and its own support. On any a-bit system patch and the entire exterior the density is <=2^(2a) tau_patch tensor sigma. This follows by pinching the patch into basis coordinates, using the dimension as the pinching factor and bounding every diagonal block by sigma.
+Here tau_sys denotes the normalized identity state and the norm is unchanged by multiplying the commutator on either side by system unitaries. A system operator on a bounded number of bits has b bounded by a constant times the sum of d_i there, by Pauli expansion, Y=iXZ and the product rule for commutators. For the actual state omega', the corresponding commutator norm is at most a constant multiple of b for all bounded-support system unitaries T under discussion. In fact the squared commutator is supported in the cones of T and its own support. On any a-bit system patch and the entire exterior the density is <=2^(2a) tau_patch tensor sigma. This follows by pinching the patch into basis coordinates, using the dimension as the pinching factor and bounding every diagonal block by sigma. The patch for Q can have up to s K system bits since Q may use the whole site. This larger pinching cost 4^(s K) occurs only in the norm comparison. The limit K in (A3) applies to the other observable R or V R V.
 
 Use (A3) on Q and R=P_(j,a) at an edge i -> j. The symmetrization is essential. Invariance of omega' under the involution gives
 
@@ -70,11 +70,11 @@ Taking maxima, enlarging e_j to include all incoming edges and labels, and using
 
     d_j² <= C d_i² + C sqrt(e_j),       sum_j e_j <= C e.                   (A4)
 
-All constants depend only on the fixed site and terminal parameters. The last bound follows from bounded cone participation and the fixed port degree. An additive first-order bound on b(Q) alone would lose a square root at each propagation step.
+All constants depend only on the fixed site and terminal parameters. For a precise count take one union of tests for R and V R V per edge and label. Include pins and all incident pair tests of the source, target and sites met by the system part of the singleton cone. A fixed site occurs as source or target in at most 4s Delta experiments. Each of its s bits belongs to at most K singleton cones by reverse propagation, with at most two choices of axis and Delta incoming edges per singleton. Thus at most 2s Delta (K+2) experiments use a given site. A pin has one endpoint and a pair test at most two. This gives sum_j e_j <= 4s Delta (K+2) e, including loops and arbitrary external partners. An additive first-order bound on b(Q) alone would lose a square root at each propagation step.
 
-Start at the fixed sites, where d_i=0. Given any fixed eta>0, after R<=C_eta (1+log(1/f)) steps all but eta n sites can be reached, using forward expansion to half the sites and reverse expansion on the complement thereafter. For each reached site choose one path of length <=R. Iterating (A4), a fixed error can occur on at most (Delta+1)^(R+1) chosen paths. Cauchy-Schwarz therefore gives
+Start at the fixed sites, where d_i=0. Given any fixed eta>0, after R<=C_eta (1+log(1/f)) steps all but eta n sites can be reached, using forward expansion to half the sites and reverse expansion on the complement thereafter. For each reached site choose one path of length <=R. Iterating (A4), a fixed error can occur on at most (Delta+1)^(R+1) chosen paths. More precisely, take R at most 2+log_(1.1)(1/f)+log_(1.1)(1/eta), by rounding the two stages up. Paths can be chosen simple. Iterating with one fixed C>=1 and bounding the number of possible path endpoints downstream costs at most (C(Delta+1))^(R+1) times sum_j sqrt(e_j). Thus the power C_0 of 1/f below depends only on the fixed site and circuit constants, independently of eta. Cauchy-Schwarz therefore gives
 
-    sum_i d_i² <= 4 eta n + C_eta f^(-C_eta) sqrt(n e).                    (A5)
+    sum_i d_i² <= 4 eta n + C_eta f^(-C_0) sqrt(n e).                    (A5)
 
 This estimate is uniform over all terminal wiring, choices of P and arbitrary entanglement with discarded wires.
 
@@ -84,7 +84,7 @@ Contract the last matching of M into cells of one or two wires. The first matchi
 
 For every interval containing system wires let B_i be the positive external effect of at least one failed Bell test on those wires in the following experiment. Prepare the system in Bell pairs with independent references, apply W0 with any external input, then test the pairs. Empty intervals have zero effect. The single-bit failure expectation is the sum over its X,Y,Z of the squared commutator norms in the state tau_sys tensor sigma, divided by eight. These are b(U P_j U*)² in the notation of Section 3. Each conjugate uses at most h system bits with participation at most h. A union bound over the bits in each interval and (A5) imply for the sum B over either color
 
-    Tr(sigma B) <= C eta n + C_eta f^(-C_eta) sqrt(n e).
+    Tr(sigma B) <= C eta n + C_eta f^(-C_0) sqrt(n e).
 
 For an arbitrary fixed theta>0, choose eta small enough. Since B<=sn I, for constants c_0,p>0 we obtain the operator inequality
 
@@ -171,7 +171,7 @@ Call a block active if the restrictions of T_g, g in S, have a noncommuting pair
 
 Use the coherent Clifford realization of rho_S from Exponential.md Section 3. Every B Pauli now pulls back to a T_s for s in S times a Pauli on the fresh stabilizer inputs. On every inactive original block all such restrictions commute. Measuring in a common stabilizer basis of those words does not affect the marginal on B. The conditional original input is the unchanged product of active blocks times a stabilizer on every other wire.
 
-Here is an explicit width argument for each conditional preparation. The restrictions of the 2b' pulled-back generators to the stabilizer part span a space of dimension <=2b'. Symplectic elimination on this part alone confines them to <=2b' qubits. Their joint reduced stabilizer state is a mixture of pure stabilizers by extending its commuting group. Each component uses only the active inputs and these <=2b' wires. The generator images still realize the exact B commutation form, including signs. Extend the corresponding symplectic frame to a Clifford on the retained wires (or pad by b' zero wires). This produces the same B marginal after averaging the components. All subsequent operations on B can be restored, including the two full layers with any missing idle partners supplied as zeros.
+Here is an explicit width argument for each conditional preparation. The restrictions of the 2b' pulled-back generators to the stabilizer part span a space of dimension <=2b'. Symplectic elimination on this part alone confines them to <=2b' qubits. Their joint reduced stabilizer state is a mixture of pure stabilizers by extending its commuting group. Each component uses only the active inputs and these <=2b' wires. The generator images still realize the exact B commutation form, including signs. Extend the corresponding symplectic frame to a Clifford on the retained wires. They already contain at least b' wires, since they realize b' symplectic pairs. This produces the same B marginal after averaging the components. All subsequent operations on B can be restored, including the causal subcircuit of the two full layers. Every retained gate has both of its inputs in the previous causal cone.
 
 This gives a convex combination of preparations at width <=C_l A N, with initial depth bounded in terms of l alone. A fixed number of qubits permits exact preparation by finitely many arbitrary two-qubit gates, uniformly in the state, and the stabilizer preparation can be absorbed into the global Clifford. Apply the first theorem to each component, with w=C_l A. The rate in (A11) is at least exp(-C_l' sqrt(A(1+log A))) for sufficiently large A. It thus dominates any fixed multiple of exp(-A/2) by taking A large. For r<=N and then for a sufficiently small positive linear span bound, (A12) proves the second assertion.
 

@@ -31,7 +31,7 @@ Fix any small theta_0>0. There are c_0,p>0 independent of f such that
 
     A + V A V >= c_0 f^p (B - theta_0 n I/2).                              (S3)
 
-In the notation of Anchors.md Section 3, Tr(sigma B) is the sum of the squares b(R_i)^2. The terms for Y are bounded by twice the sum for X,Z by the product rule and system unitary invariance. Thus (A5) bounds this trace by C eta n + C_eta f^(-C_eta) sqrt(n e). Choose eta so that the first summand is at most theta_0 n/8. If the trace is greater than theta_0 n/4 then e>=c f^p n. Otherwise Tr(omega B)<=2 Tr(sigma B)<=theta_0 n/2. Use 2e=Tr(omega(A+VAV)) and the norm bound for B to conclude.
+In the notation of Anchors.md Section 3, Tr(sigma B) is the sum of the squares b(R_i)^2. The terms for Y are bounded by twice the sum for X,Z by the product rule and system unitary invariance. Thus (A5) bounds this trace by C eta n + C_eta f^(-C_0) sqrt(n e). Choose eta so that the first summand is at most theta_0 n/8. If the trace is greater than theta_0 n/4 then e>=c f^p n with p=2C_0 independent of theta_0. Otherwise Tr(omega B)<=2 Tr(sigma B)<=theta_0 n/2. Use 2e=Tr(omega(A+VAV)) and the norm bound for B to conclude.
 
 We also need the following second comparison with a constant C_1 independent of theta_0 and f:
 
@@ -56,6 +56,8 @@ Both commute with Q_0. We claim
     ||(I-F) V F_in||        <= exp(-c_3 n).                               (S5)
 
 In each case use the following local comparison. For sums G<=H of bounded locality, O(n) total term norm and bounded incident norm, the commutator expansion gives ||exp(yG) exp(-yH)||<=exp(C n y^2) for small y>=0. Indeed each successive commutator increases the support of a term by a bounded amount, so the j-th iterated commutator of H with G has norm at most C n C'^j j!. Thus exp(yG) H exp(-yG)-H has norm O(ny). The left logarithmic derivative of the product has Hermitian part at most O(ny) I. Integrating squared norms proves the comparison. Inserting the G band >=h and the H band <=l bounds the norm of their product by exp(-y(h-l)+C n y^2).
+
+Split off the scalar shift in G before counting incidences. It has zero commutators. For the other terms, if each support has at most k_0 wires and incident norm is at most J_0, the next commutator in a length-j sequence costs at most 2 k_0 J_0 (j+1). All constants can be chosen uniformly in 0<f<=1, since f^p<=1. Take y<=1/(2C') in the comparison above. The data and auxiliary tests in Q_0 commute with A by the decoded tensor product, and with B because B acts only on the exterior.
 
 For the first inequality take G=c_0 f^p (B-theta_0 n I/2)-A and H=VAV, ordered by (S3). The projection (I-F_in)Q_0 lies above (c_0 theta_0 f^p/2-lambda_0)n for G, and V Q_0 V lies below lambda_0 n for H. Use y a small constant times f^p, and take adjoints as necessary. For the second use G=V B V and H=C_1 B by (S4), with cuts theta n,C_1 theta_0 n and small fixed y. All constants are uniform in the unused width. In particular this second comparison has no small factor f in its exponent.
 
@@ -89,7 +91,7 @@ A skew-Hermitian generator preserves norms in the homogeneous equation. More dir
 
     ||X(0)|| <= 2NT exp(-c_3 n) + (gT)^(m+1)/(m+1)!.
 
-Choose theta so small that e C_2 sqrt(theta) T < a_0/(4K), using Euler's e. This error is exp(-Omega(n)). In this argument theta_0 is chosen only after theta, and no comparison of c_3 to C_2 sqrt(theta) is needed.
+Choose theta so small that e C_2 sqrt(theta) T < a_0/(4K), using Euler's e. For n>=2K/a_0 we have m>=1 and m+1>a_0 n/(2K). By the elementary factorial lower bound the last term is at most (e g T/(m+1))^(m+1)<=2^(-(m+1)). Smaller sizes are covered by increasing B. This error is exp(-Omega(n)). In this argument theta_0 is chosen only after theta, and no comparison of c_3 to C_2 sqrt(theta) is needed.
 
 Y(T) acts only on dummy and exterior. Each term of G(t) uses at most K physical qubits and may act arbitrarily on the dummy and exterior, since F acts on the exterior alone. By induction and closure of a finite-dimensional linear subspace under integration, Z_j(0) lies in the span of operators touching at most Kj physical qubits with arbitrary other action. Hence every term up to j=m compresses under Q_0 to identity on the protected logical factor tensored with an operator on the rest. No bound on the sum of the coefficients in this span is needed.
 
@@ -108,7 +110,7 @@ For the unrestricted product-of-blocks case use Anchors.md Section 7 with the ba
 
 ## 6. Simple bipartite two-body consequence and order of quantifiers
 
-For fixed d and **bounded block size**, the same unrestricted-width conclusion holds at a pair of rational thresholds strictly inside the triangle for field-free signed XX and ZZ costs on simple bounded-degree bipartite graphs. Use the family of Section 1 for terminal depth d+1. First fix its block size bound and positive threshold. Choose the simulation constants in CSSConstruction.md, CSSTerminal.md and SimpleCSS.md afterwards. These proofs need only the real rational finite lists of local terms, bounded incidence and zero ground energy. The present site isometry and Bell and pin tests have these properties.
+In this section the graph family depends on both d and the chosen block-size bound. For fixed d and **bounded block size**, the same unrestricted-width conclusion holds at a pair of rational thresholds strictly inside the triangle for field-free signed XX and ZZ costs on simple bounded-degree bipartite graphs. Use the family of Section 1 for terminal depth d+1. First fix its block size bound and positive threshold. Choose the simulation constants in CSSConstruction.md, CSSTerminal.md and SimpleCSS.md afterwards. These proofs need only the real rational finite lists of local terms, bounded incidence and zero ground energy. The present site isometry and Bell and pin tests have these properties.
 
 In the four-frame spectral comparison (5)-(6) of CSSTerminal.md, drop every auxiliary test on the comparison side. Each remaining event is low energy on the target wires after a product Pauli correction, costing at most one extra depth layer. All other simulator and external wires can be discarded. Use Section 1 with unrestricted width. Since the final number of vertices is between fixed multiples of the target size, decrease the allowed rank density and the exponential rate by fixed factors. The completeness and soundness cuts are the constants a,b' of SimpleCSS.md, with 0<a<b'<min(3a/2,1/4+a/2) and b'<1/2. Here soundness concerns a measurement on the stated class of preparations, not a decision problem.
 
