@@ -16,8 +16,13 @@ open HybridDensity.LogFree Filter
 
 variable {d : ℕ} {F : Family d} {τ κ : ℝ}
 
-theorem control (hf : F.Admissible) {A : ℝ} (ha : 1 ≤ A) (hA : PrimeBound F A)
-    (p : Lengths d τ κ) (hτ : 0 ≤ τ) (hκ : 0 < κ) : Control F τ κ := by
+/-- Retain the specific inverse cutoff in the two-sided mean bound. -/
+theorem control_product (hf : F.Admissible) {A : ℝ} (ha : 1 ≤ A) (hA : PrimeBound F A)
+    (p : Lengths d τ κ) (hτ : 0 ≤ τ) (hκ : 0 < κ) :
+    ∃ C D : ℝ, 0 < C ∧ κ ≤ D ∧ ∀ᶠ Q : ℝ in atTop,
+      ∀ t : ℝ, |t| ≤ Q ^ τ → ∀ S : Finset Twist, Budget F S Q →
+      (∀ x ∈ S, Multiple (F.Λ x) (G F p.P Q 0 x)) ∧
+        Envelope (G F p.P Q 0) S t (Real.log Q) (C*Q) κ D := by
   obtain ⟨H,B,r,hH,hB,hr,hm⟩ := middle hf ha hA p hτ
   obtain ⟨C,hC,hg⟩ := crude hf p.P hτ
   obtain ⟨R,hR,hR'⟩ := right_line hκ p.inner
@@ -57,7 +62,7 @@ theorem control (hf : F.Admissible) {A : ℝ} (ha : 1 ≤ A) (hA : PrimeBound F 
     (by linarith : 1/8 ≤ abscissa H Q) hx' hcrude hmid' hright
   have he : K * 2^r * 4^r * Q = K * Q * 2^r * 4^r := by ring
   rw [he]
-  refine ⟨g,hmul,h.log,by positivity,hκ,hD,hdif,?_,?_⟩
+  refine ⟨hmul,h.log,by positivity,hκ,hD,hdif,?_,?_⟩
   · intro z hz hz' ht'
     rcases le_total (abscissa H Q) z.re with h₁|h₁
     · exact hu z h₁ (hz'.trans hR) hz' ht'
@@ -67,5 +72,12 @@ theorem control (hf : F.Admissible) {A : ℝ} (ha : 1 ≤ A) (hA : PrimeBound F 
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (neg_le_neg hD) (sub_nonneg.mpr hz)) h.log.le
   exact fun z hz hz' ht' => hl z hz (hz'.trans hx) (by linarith) ht'
+
+theorem control (hf : F.Admissible) {A : ℝ} (ha : 1 ≤ A) (hA : PrimeBound F A)
+    (p : Lengths d τ κ) (hτ : 0 ≤ τ) (hκ : 0 < κ) : Control F τ κ := by
+  obtain ⟨C,D,hC,hD,h⟩ := control_product hf ha hA p hτ hκ
+  refine ⟨C,D,hC,hD,?_⟩
+  filter_upwards [h] with Q hQ
+  exact fun t ht S hb => ⟨G F p.P Q 0,hQ t ht S hb⟩
 
 end TruthMines.Results.TwistClusters
