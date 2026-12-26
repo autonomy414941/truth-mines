@@ -93,10 +93,10 @@ theorem Family.Admissible.uniform_reflection (h : F.Admissible) :
   exact le_of_eq (by ring)
 
 theorem Family.Admissible.reflection_bound (h : F.Admissible)
-    {a : ℝ} (ha : 1 / 2 < a) (ha' : a ≤ 3 / 4) :
+    {a : ℝ} (ha : 1 / 2 < a) (_ha' : a ≤ 3 / 4) :
     ∃ R : ℝ, 1 ≤ R ∧ reflects F R a := by
   obtain ⟨R,hR,hr⟩ := h.uniform_reflection
-  exact ⟨R,hR,fun x hx s hs hs' => hr x hx s hs (by linarith [ha'])⟩
+  exact ⟨R,hR,fun x hx s hs hs' => hr x hx s hs (by linarith)⟩
 
 def hasGrowth (F : Family d) (B : ℝ) : Prop :=
   ∀ x ∈ F.twists, ∀ s : ℂ, 1 / 8 ≤ s.re → s.re ≤ 4 →
