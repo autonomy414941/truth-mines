@@ -2,6 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalAffine
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistingModule
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveScalarFunctions
 public import TruthMines.Core.AlgebraicGeometry.SchemeModuleKernelSections
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
@@ -231,6 +232,20 @@ private theorem regularScalar_value (r : R) (U : (Proj A).Opens) (x : U) :
     ((regularScalar I r U).val x).val = algebraMap (reesAlgebra I) (ProjTwist.fiber A x.val)
       (algebraMap R (reesAlgebra I) r) :=
   zeroComparison_symm_at A _ _ x
+
+/-- The structure morphism of the affine blowup sends a base scalar to
+the same regular function as the fraction defining its Rees section. -/
+theorem blowupProjection_appTop_scalar (r : R) :
+    (blowupProjection I).appTop ((Scheme.ΓSpecIso (.of R)).inv r) = regularScalar I r ⊤ := by
+  let k : CommRingCat.of R ⟶ CommRingCat.of (reesPiece I 0) := CommRingCat.ofHom (scalarZero I)
+  have w := congrArg (fun f : CommRingCat.of R ⟶ Γ(Spec (.of (reesPiece I 0)),⊤) ↦ f r)
+    (Scheme.ΓSpecIso_inv_naturality k)
+  change (Scheme.ΓSpecIso (.of (reesPiece I 0))).inv (scalarZero I r) = _ at w
+  apply Subtype.ext; funext x; apply HomogeneousLocalization.val_injective
+  have z := congrArg (fun t : Γ(Spec (.of (reesPiece I 0)),⊤) ↦
+    (((Proj.toSpecZero (reesPiece I)).appTop t).val x).val) w.symm
+  exact z.trans ((ProjTwist.toSpecZero_value (reesPiece I) (scalarZero I r) x.val).trans
+    (regularScalar_value I r ⊤ x).symm)
 
 /-- The map takes every degree-one Rees generator cT to c as an actual
 section of the structure sheaf, even away from the chart defined by c. -/

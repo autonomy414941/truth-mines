@@ -62,3 +62,31 @@ construction on all Chow classes with the inverse of bundle flat pullback
 (Fulton, *Intersection Theory*, second edition, Example 6.2.3).
 
 For arbitrary further tests of a square of two regular closed immersions, see the [excess intersection formula](ExcessIntersection.md) (Fulton, Theorem 6.3).
+
+
+### Two centres and the Vistoli rational equivalence
+
+Import `TruthMines.Core.Geometry.EtaleMotives.Deformation.VistoliConeFundamental`.
+For two closed centres A, B in a scheme Z of finite type over a field,
+`vistoli_iterated_specializations_commute` compares both orders of genuine
+normal-cone specialization of every integral Chow class, after pushforward
+to the common product of the two normal cones over Z. The comparison from an
+iterated cone is a closed immersion; no nonflat base-change isomorphism or
+proper-intersection assumption is used.
+
+For Z with homogeneous fundamental cycle (including nonreduced Z),
+`vistoli_iterated_cone_fundamentals_equal` identifies the two pushed
+**fundamental cycles** in this Chow group. Its proof uses stalkwise regularity
+of the Rees parameter and the local length formula at generic points, also
+when the first cone is nonreduced. This is the closed-immersion scheme form
+of Kresch, [*Canonical rational equivalence of intersections of divisors*,
+Proposition 2.3 in the preprint](https://arxiv.org/pdf/alg-geom/9710011).
+It is not a statement about general Artin stacks or a proof of all bivariant
+Gysin axioms.
+
+For a concrete check, take Z to be the affine line with both centres (x).
+The first face is Spec k[t,u,v]/(tu), but the intrinsic deformation in it is
+only the component u=0: the two agree after inverting t, not globally. With
+centre (x²), the first normal cone already has ring k[x,v]/(x²) and its
+generic multiplicity is two. Replacing it by its reduction or applying an
+integral-ambient formula a second time would give the wrong cycle.
