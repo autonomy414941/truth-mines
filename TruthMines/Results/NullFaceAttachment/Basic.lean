@@ -39,9 +39,6 @@ lemma interior_open : IsOpen interiorBox := by
       ext p; simp [interior_iff]]
   exact isOpen_ball.inter (isOpen_lt continuous_fst continuous_const)
 
-lemma side_interior {r : ℝ} (hr : r < 1) : side r ⊆ interiorBox :=
-  fun p hp => (interior_iff p).mpr ⟨hp.1.trans_lt hr, hp.2⟩
-
 lemma mem_closedSide {r : ℝ} {p : Event} (h : p ∈ side r) : p ∈ closedSide r :=
   ⟨h.1,h.2.le⟩
 

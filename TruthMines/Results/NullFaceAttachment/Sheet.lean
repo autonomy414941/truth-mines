@@ -70,7 +70,6 @@ def Z (b : Event) : Event := Y (S.q b)
 def u (b : Event) : ℝ := (S.q b).2.2
 
 lemma src (hb : b ∈ side S.r) : S.q b ∈ Y.source := (S.safe hb).1.1
-lemma opt (hb : b ∈ side S.r) : S.q b ∈ interiorBox := d.hit.source (S.src hb)
 lemma size (hb : b ∈ side S.r) : ‖S.q b‖ < 1/2 := (S.safe hb).1.2.1
 lemma guarded (hb : b ∈ side S.r) : ‖S.Z b‖ < F.r := (S.safe hb).1.2.2
 lemma v_eq (hb : b ∈ side S.r) : (S.q b).1 = b.1 := by
@@ -94,9 +93,6 @@ lemma return_top (hb : b ∈ side S.r) : ray Y (S.Z b).2 b.2.2 = S.q b := by
   unfold ray
   rw [← S.Z_eq hb]
   exact Y.left_inv (S.src hb)
-
-lemma bottom_lt (hb : b ∈ side S.r) : F.b < b.2.2 :=
-  (F.b_lt (S.safe hb).1).trans_eq (S.t_eq hb)
 
 lemma smooth {x : Event} (hx : ‖x‖ < S.r) (hv : x.1 < 0) : ContDiffAt ℝ ∞ S.q x := by
   have hs : side S.r ∈ 𝓝 x := by

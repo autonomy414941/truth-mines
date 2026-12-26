@@ -80,11 +80,6 @@ def action (a b : Event) : ℝ :=
 
 lemma action_nn (a b : Event) : 0 ≤ action a b := by unfold action; positivity
 
-lemma action_symm (a b : Event) : action a b = action b a := by
-  unfold action
-  rw [norm_sub_rev]
-  ring
-
 lemma action_bound (a b : Event) : action a b ≤ 3 * ‖b - a‖ ^ 2 := by
   have h1 := pow_le_pow_left₀ (abs_nonneg _) (abs_v (b-a)) 2
   have h2 := pow_le_pow_left₀ (norm_nonneg _) (norm_x (b-a)) 2

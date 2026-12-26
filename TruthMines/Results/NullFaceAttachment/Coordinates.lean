@@ -32,7 +32,6 @@ namespace Atlas
 open Chart
 attribute [local instance] Chart.formSpace Chart.formGroup
 
-
 def pack : Event ≃L[ℝ] Vec4 :=
   LinearEquiv.toContinuousLinearEquiv {
     toFun := fun p => WithLp.toLp 2 ![p.1,p.2.1.1,p.2.1.2,p.2.2]

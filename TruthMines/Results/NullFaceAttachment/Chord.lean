@@ -24,10 +24,6 @@ variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] {s : Set ℝ}
   {f : ℝ → F × G} {y : F × G} {t : ℝ}
 
-lemma first (h : HasDerivWithinAt f y s t) :
-    HasDerivWithinAt (fun x => (f x).1) y.1 s t :=
-  (ContinuousLinearMap.fst ℝ F G).hasFDerivAt.comp_hasDerivWithinAt t h
-
 lemma second (h : HasDerivWithinAt f y s t) :
     HasDerivWithinAt (fun x => (f x).2) y.2 s t :=
   (ContinuousLinearMap.snd ℝ F G).hasFDerivAt.comp_hasDerivWithinAt t h

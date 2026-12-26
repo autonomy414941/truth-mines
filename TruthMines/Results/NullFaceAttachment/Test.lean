@@ -24,8 +24,12 @@ attribute [local instance] Chart.formSpace Chart.formGroup
 
 namespace Weak
 
-variable {m : Event → Form} {A : Set Event} {φ : Event → ℝ}
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {m : E → F} {A : Set E} {φ : E → ℝ}
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [(volume : Measure E).IsAddHaarMeasure] in
 lemma integrable_test (hm : LocallyIntegrableOn m A) (hφ : Continuous φ)
     (hs : HasCompactSupport φ) (ht : tsupport φ ⊆ A) :
     Integrable (fun x => φ x • m x) := by
@@ -41,23 +45,22 @@ lemma integrable_test (hm : LocallyIntegrableOn m A) (hφ : Continuous φ)
   rw [hz,zero_smul,zero_smul]
 
 lemma local_differential (ha : IsOpen A) (h : ∀ p ∈ A, ContDiffAt ℝ ∞ m p)
-    (V : Event) : LocallyIntegrableOn (fun y => fderiv ℝ m y V) A := by
+    (V : E) : LocallyIntegrableOn (fun y => fderiv ℝ m y V) A := by
   have hh : ContinuousOn (fun y => fderiv ℝ m y V) A :=
     fun _ hy => (((h _ hy).fderiv_right (m := 0) (by simp)).continuousAt.clm_apply
       continuousAt_const).continuousWithinAt
   exact hh.locallyIntegrableOn ha.measurableSet
 
 lemma identity (ha : IsOpen A) (h : ∀ p ∈ A, ContDiffAt ℝ ∞ m p)
-    (hφ : ContDiff ℝ ∞ φ) (hs : HasCompactSupport φ) (ht : tsupport φ ⊆ A) (V : Event) :
+    (hφ : ContDiff ℝ ∞ φ) (hs : HasCompactSupport φ) (ht : tsupport φ ⊆ A) (V : E) :
     (∫ y, φ y • fderiv ℝ m y V) = -(∫ y, fderiv ℝ φ y V • m y) := by
-  have : (volume : Measure Event).IsAddHaarMeasure := event_haar
   have hm : LocallyIntegrableOn m A :=
     (show ContinuousOn m A from fun _ hx =>
       (h _ hx).continuousAt.continuousWithinAt).locallyIntegrableOn ha.measurableSet
   have hd : Continuous (fun x => fderiv ℝ φ x V) :=
     (hφ.fderiv_right (m := 0) (by simp)).continuous.clm_apply continuous_const
   exact integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable
-    (integrable_test hm hd ((hs.fderiv ℝ).comp_left (g := fun B : Event →L[ℝ] ℝ => B V) rfl)
+    (integrable_test hm hd ((hs.fderiv ℝ).comp_left (g := fun B : E →L[ℝ] ℝ => B V) rfl)
       ((tsupport_fderiv_apply_subset ℝ V).trans ht))
     (integrable_test (local_differential ha h V) hφ.continuous hs ht)
     (integrable_test hm hφ.continuous hs ht)

@@ -28,10 +28,6 @@ structure Lift (f : Event → Event) (O : Set Event) (p₀ : Event)
 
 variable {O : Set Event} {f : Event → Event} {p₀ : Event} {γ q : ℝ → Event} {a b : ℝ}
 
-lemma Lift.restrict (h : Lift f O p₀ γ b q) (hle : a ≤ b) : Lift f O p₀ γ a q :=
-  let hs : Icc 0 a ⊆ Icc 0 b := Icc_subset_Icc le_rfl hle
-  ⟨h.start, h.cont.mono hs, h.loc.mono_left hs, fun t ht => h.eqn t (hs ht)⟩
-
 lemma Lift.first (hf : p₀ ∈ O) (h0 : f p₀ = γ 0) :
     Lift f O p₀ γ 0 (fun _ => p₀) :=
   ⟨rfl, continuousOn_const, fun _ _ => hf, by simp [h0]⟩

@@ -54,13 +54,6 @@ lemma central_safe {t : ℝ} (ht : t ∈ Ico F.b 0)
   intro s hs
   exact F.center s ⟨hs.1,hs.2.trans_lt ht.2⟩
 
-/-- Uniform earlier vertical access persists along any connected family of
-points that stays in the small room. This protects lifts from escaping
-through the lower u-face without imposing global hyperbolicity. -/
-lemma barrier {A : Set Event} (h : IsPreconnected A) (hr : A ⊆ F.room)
-    (h0 : (A ∩ F.safe).Nonempty) (hp : p ∈ A) : -(1/8) < p.2.2 :=
-  F.lower (F.stays h hr h0 hp)
-
 end Floor
 
 end TruthMines.Results.NullFaceAttachment

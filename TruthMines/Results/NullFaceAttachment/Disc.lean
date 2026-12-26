@@ -20,18 +20,15 @@ open Chart
 
 variable {g : Optical} {Y : Chart} {m : Event → Form}
 
-/-- One earlier disc. Its negative v margin is only used after the
-straight lifts have been constructed. -/
+/-- One earlier disc, quantitatively close to the endpoint in both charts. -/
 structure Floor (d : Crossing g Y m) where
   b : ℝ
   r : ℝ
-  v₀ : ℝ
-  vr : v₀ < 0
   bnd : -1 < b
   neg : b < -r
   pos : 0 < r
   disc : ∀ z : Space, ‖z‖ < r → (b,z) ∈ Y.target ∧ ‖ray Y z b‖ < 1/8 ∧
-    (ray Y z b).1 < v₀ ∧ -3*d.K * (ray Y z b).1 < 1/16
+    -3*d.K * (ray Y z b).1 < 1/16
   center : ∀ t ∈ Ico b 0, axis t ∈ Y.target
 
 lemma Crossing.has_floor (d : Crossing g Y m) : Nonempty (Floor d) := by
@@ -44,18 +41,17 @@ lemma Crossing.has_floor (d : Crossing g Y m) : Nonempty (Floor d) := by
     (((d.hit.exit.1.and h1).and h2).and (h3.eventually_const_lt (show (-1:ℝ) < 0 by norm_num)))
   have ht := ha (left_mem_Ico.mpr hb)
   obtain ⟨⟨⟨hy,hn⟩,hm⟩,hb'⟩ := ht
-  obtain ⟨v,hv,hv'⟩ := exists_between (d.hit.source (ray_src hy)).2.1
   have hz : Tendsto (fun z : Space => (b,z)) (𝓝 0) (𝓝 (axis b)) :=
     tendsto_const_nhds.prodMk_nhds tendsto_id
   have hz' := (Y.symm.continuousAt hy).tendsto.comp hz
   have hl := (hz.eventually (Y.open_target.eventually_mem hy)).and
     ((hz'.norm.eventually_lt_const hn).and
-    ((hz'.fst_nhds.eventually_lt_const hv).and ((hz'.fst_nhds.const_mul _).eventually_lt_const hm)))
+    ((hz'.fst_nhds.const_mul _).eventually_lt_const hm))
   obtain ⟨δ,hδ,hδ'⟩ := Metric.mem_nhds_iff.mp hl
   change b < 0 at hb
   let r := min δ (-b/2)
   have hr : 0 < r := lt_min hδ (by linarith)
-  refine ⟨⟨b,r,v,hv',hb',by linarith [show r ≤ -b/2 from min_le_right _ _],hr,?_,
+  refine ⟨⟨b,r,hb',by linarith [show r ≤ -b/2 from min_le_right _ _],hr,?_,
     fun t htb => (ha htb).1.1.1⟩⟩
   intro z h
   exact hδ' (mem_ball_zero_iff.mpr (h.trans_le (min_le_left _ _)))
@@ -105,7 +101,7 @@ lemma guard_segment (h : p ∈ F.safe) {t : ℝ} (ht : t ∈ Icc F.b (Y p).1) :
     ‖ray Y (Y p).2 t‖ ≤ 1/2 ∧ (ray Y (Y p).2 t).1 ≤ p.1 ∧
     -(1/8) < (ray Y (Y p).2 t).2.2 := by
   let z := (Y p).2
-  obtain ⟨_,hn,_,hs⟩ := F.disc z (F.z_lt h.1)
+  obtain ⟨_,hn,hs⟩ := F.disc z (F.z_lt h.1)
   have hv := d.rates (h.2.mono le_rfl ht.2) ht.1
   have hu := d.rates (h.2.mono ht.1 le_rfl) ht.2
   rw [F.ends h] at hu

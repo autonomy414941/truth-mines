@@ -26,6 +26,7 @@ structure Collar (Y : Chart) (ε : ℝ) where
   src : side r ⊆ Y.source
   label : Event → Event
   eqn : EqOn label Y (side r)
+  zero : label 0 = 0
   cont : ContinuousOn label (closedSide r)
   inj : InjOn label (closedSide r)
   small : MapsTo label (closedSide r) (ball 0 ε)
@@ -42,7 +43,7 @@ lemma attaches.collar (h : attaches Y) (hε : 0 < ε) : Nonempty (Collar Y ε) :
   have hd : a ≤ r := min_le_right _ _
   have hm : closedSide a ⊆ closedSide r := fun _ hh => ⟨hh.1.trans hd,hh.2⟩
   have hn : side a ⊆ side r := fun _ hh => ⟨hh.1.trans hd,hh.2⟩
-  exact ⟨⟨a,⟨ha,hd.trans hr.2.le⟩,hn.trans hs,F,he.mono hn,hc.mono hm,hi.mono hm,
+  exact ⟨⟨a,⟨ha,hd.trans hr.2.le⟩,hn.trans hs,F,he.mono hn,h0,hc.mono hm,hi.mono hm,
     fun p hp => hδ' ⟨mem_ball_zero_iff.mpr (hp.1.trans_lt hb),hm hp⟩⟩⟩
 
 namespace Collar
