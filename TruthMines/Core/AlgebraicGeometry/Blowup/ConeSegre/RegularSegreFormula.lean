@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularProjectiveCompletion
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularSegrePolarization
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.GeometricSegreClass
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSegreMoments
 /-! # Transfer of the genuine geometric moments
@@ -66,23 +66,23 @@ private theorem regularMoment_transfer
     rw [flatPull_fundamentalFamily]
   exact w.symm.trans u
 
+include h in
 /-- Comparison on the rank boundary, including the case of a rank-zero
 regular immersion. Only the geometric polarization comparison is shared
 with the formula for the higher coefficients. -/
-theorem regularMoment_le_of_polarization
-    (L : (Scheme.Modules.pullback (e).hom).obj (Relative.twist A (c+1) ha 1) ≅ completionHyperplane I)
+theorem regularSegreMoment_le
     (j : ℕ) (hj : j ≤ c) :
     geometricSegreMoment I s j = if j=c then fieldFundamentalFamily t else 0 := by
   let := noetherianOverField t
   let : IsProper p := ((H).proper_flat _ _ _ _ _).1
   let : Flat p := ((H).proper_flat _ _ _ _ _).2
   let := noetherianOverField (p ≫ t)
-  rw [regularMoment_transfer I c h s L j]
+  have : I.subscheme.IsSeparated := ⟨by rw [← terminal.comp_from (I.subschemeι ≫ s)]; infer_instance⟩
+  rw [regularMoment_transfer I c h s (regularSegrePolarization I c h) j]
   exact projective_moment_normalization c k p t ((H).rankOne c k p t _)
     (polarized_pureDimension c k p t _ H) H j hj _
 
-theorem regularMoment_above_of_polarization
-    (L : (Scheme.Modules.pullback (e).hom).obj (Relative.twist A (c+1) ha 1) ≅ completionHyperplane I)
+theorem regularSegreMoment_above
     (j : ℕ) :
     PowerSeries.coeff j (totalSegre t E c (he I c h)) (fieldFundamentalFamily t) =
       ((-1:ℤ)^j) • geometricSegreMoment I s (c+j) := by
@@ -90,14 +90,14 @@ theorem regularMoment_above_of_polarization
   let : IsProper p := ((H).proper_flat _ _ _ _ _).1
   let : Flat p := ((H).proper_flat _ _ _ _ _).2
   let := noetherianOverField (p ≫ t)
-  rw [regularMoment_transfer I c h s L (c+j)]
+  have : I.subscheme.IsSeparated := ⟨by rw [← terminal.comp_from (I.subschemeι ≫ s)]; infer_instance⟩
+  rw [regularMoment_transfer I c h s (regularSegrePolarization I c h) (c+j)]
   exact totalSegre_coeff_completion t E c (he I c h) j _
 /-- The assembled regular formula: in each dimension, indices below the
 codimension do not contribute; the others give the signed coefficients of
 the inverse total Chern class of the conormal. The finite cutoff can be
 enlarged without changing the class. -/
-theorem regularSegreAssembled_of_polarization
-    (L : (Scheme.Modules.pullback (e).hom).obj (Relative.twist A (c+1) ha 1) ≅ completionHyperplane I)
+theorem regularSegreClass_components
     (z : ℤ) (F : Finset ℕ)
     (hF : letI := noetherianOverField s
           letI := completionProper I
@@ -111,22 +111,20 @@ theorem regularSegreAssembled_of_polarization
   intro i _
   by_cases hi : i<c
   · rw [ite_eq_left hi]
-    have m := regularMoment_le_of_polarization I c h s L i hi.le
+    have m := regularSegreMoment_le I c h s i hi.le
     rw [ite_eq_right hi.ne] at m
     exact congrFun m z
   · rw [ite_eq_right hi]
     have hd : c+(i-c) = i := by omega
-    have m := congrFun (regularMoment_above_of_polarization I c h s L (i-c)) z
+    have m := congrFun (regularSegreMoment_above I c h s (i-c)) z
     rw [hd] at m
     change _ = ((-1:ℤ)^(i-c)) • geometricSegreMoment I s i z at m
     rw [m,←mul_smul,←mul_pow]
     norm_num
 
-theorem regularSegre_rankZero_of_polarization
+theorem regularSegreClass_rankZero
     (h₀ : LocallyRegularSequence I 0)
-    (L : (Scheme.Modules.pullback (regularCompletedBundleIso I 0 h₀).hom).obj
-      (Relative.twist (VectorTotalSpace.augmented E) (0+1)
-        (VectorTotalSpace.augmented_hasLocalFrames E 0 (he I 0 h₀)) 1) ≅ completionHyperplane I) (z : ℤ) :
+    (z : ℤ) :
     segreClass I s z = fieldFundamentalFamily t z := by
   classical
   let := noetherianOverField s
@@ -136,7 +134,7 @@ theorem regularSegre_rankZero_of_polarization
   rw [totalChern_rankZero t (he I 0 h₀)] at A₀
   have hz : totalSegre t E 0 (he I 0 h₀) = 1 :=
     (one_mul (totalSegre t E 0 (he I 0 h₀))).symm.trans A₀
-  rw [regularSegreAssembled_of_polarization I 0 h₀ s L z F (Finset.subset_insert ..)]
+  rw [regularSegreClass_components I 0 h₀ s z F (Finset.subset_insert ..)]
   simp only [Nat.not_lt_zero,ite_false,Nat.sub_zero,hz]
   rw [Finset.sum_eq_single 0]
   · simp
