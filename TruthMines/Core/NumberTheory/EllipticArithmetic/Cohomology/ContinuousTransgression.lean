@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTransgressionExtension
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTwoNaturality
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.QuotientDerivedInvariants
 
 /-!
 # The continuous five-term inflation–restriction sequence
@@ -65,7 +66,9 @@ private theorem normalized_nativeTwoClass
     rw [map_mul,Module.End.mul_apply]
     abel
   have hd0 := nativeTwoClass_eq_zero_of_primitive (discreteTopRep A) d hd ho hdδ
-    (fun _ => c) (IsLocallyConstant.const c) (fun g h => by dsimp [d]; abel)
+    (fun _ => c) (IsLocallyConstant.const c) (fun g h => by
+      change A.ρ g c - c + c = A.ρ g c
+      exact sub_add_cancel _ _)
   let s : G → G → A := fun g h => r g h-d g h
   have hsc : IsLocallyConstant (fun p : G × G => s p.1 p.2) := by
     change IsLocallyConstant ((fun p : G × G => r p.1 p.2) - fun p => d p.1 p.2)
@@ -76,7 +79,7 @@ private theorem normalized_nativeTwoClass
     calc
       _ = (A.ρ g (r h k) - r (g*h) k + r g (h*k) - r g h) -
         (A.ρ g (d h k) - d (g*h) k + d g (h*k) - d g h) := by abel
-      _ = 0 := by rw [hc,hdδ,sub_zero]
+      _ = 0 := by rw [hc g h k,hdδ g h k,sub_zero]
   have hadd := nativeTwoClass_of_add (discreteTopRep A) s d r
     hsc hd hr ho hsδ hdδ hc (fun g h => by
       change r g h = r g h - d g h + d g h
@@ -263,8 +266,6 @@ private theorem residual_difference_primitive
       abel
 
 
-
-
 /-- Exact cochain data for the classical transgression construction.
 This carries representatives in the existing native cohomology groups,
 not a new cohomology type. -/
@@ -337,8 +338,6 @@ theorem transgressionValue_eq {x : nativeRestrictionInvariants A N}
     (w : TransgressionWitness N A hA x) :
     transgressionValue N A hA x = witnessClass N A hA w :=
   witnessClass_eq N A hA _ _
-
-
 
 def witnessZero : TransgressionWitness N A hA 0 where
   z := 0
@@ -437,8 +436,6 @@ def nativeTransgression :
     rw [transgressionValue_eq N A hA (witnessAdd N A hA a b),
       transgressionValue_eq N A hA a,transgressionValue_eq N A hA b,
       witnessClass_add]
-
-
 
 /-- The transgression sends a class represented by z to the degree-two
 class of the descending coboundary of any mixed extending cochain y. -/
@@ -563,15 +560,14 @@ private theorem transgression_zero_extends
   ext n
   exact hres n
 
-
-
 omit hA hN in
 def nativeInflationTwo :
     continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) ⟶
       continuousCohomology 2 (discreteTopRep A) :=
   _root_.ContinuousCohomology.map ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
-    (discreteTopHom (Rep.ofHom (A.ρ.quotientToInvariants_lift N))) 2
+    (discreteTopHom ((quotientInvariantsAdjunction (k := ℤ) N).counit.app A)) 2
 
+set_option maxHeartbeats 500000 in
 private theorem nativeInflationTwo_representation
     (r : G ⧸ N → G ⧸ N → A.quotientToInvariants N)
     (hr : IsLocallyConstant (fun p : (G ⧸ N) × (G ⧸ N) => r p.1 p.2))
@@ -591,7 +587,7 @@ private theorem nativeInflationTwo_representation
             hr' hA hc' := by
   let φ : G →ₜ* G ⧸ N := ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
   let f : Rep.res (φ : G →* G ⧸ N) (A.quotientToInvariants N) ⟶ A :=
-    Rep.ofHom (A.ρ.quotientToInvariants_lift N)
+    (quotientInvariantsAdjunction (k := ℤ) N).counit.app A
   have hr' : IsLocallyConstant (fun p : G × G => (r (φ p.1) (φ p.2)).val) :=
     (hr.comp_continuous ((φ.continuous_toFun.comp continuous_fst).prodMk
       (φ.continuous_toFun.comp continuous_snd))).comp Subtype.val
@@ -702,8 +698,6 @@ private theorem nativeInflationTwo_kernel_transgression
   rw [transgressionValue_eq N A hA w]
   exact hclass
 
-
-
 private theorem restriction_transgression_zero (v : nativeH1 A) :
     nativeTransgression N A hA (nativeRestrictionToInvariants A hA N v) = 0 := by
   let hAN := restricted_orbit_locallyConstant A N hA
@@ -725,7 +719,6 @@ private theorem restriction_transgression_zero (v : nativeH1 A) :
       (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1)
         (discreteH1Comparison A hA v).val
     rw [← hclass,H1π_comp_map_apply]
-    rfl
   let w : TransgressionWitness N A hA (nativeRestrictionToInvariants A hA N v) := {
     z := zN, y := z, d := 0,
     hz := hz.comp_continuous continuous_subtype_val, hclass := hclassN,
@@ -758,7 +751,6 @@ theorem native_five_term_exact :
   have e := native_inflation_restriction A N hA
   refine ⟨e.1,?_,?_,?_⟩
   · intro v
-    change _ = 0 ↔ _
     constructor
     · intro h
       exact (e.2 v).mp (congrArg Subtype.val h)

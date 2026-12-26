@@ -88,6 +88,53 @@ private theorem defect_locallyConstant (z : N → A)
   exact hu.sub (hz.comp_continuous continuous_snd)
 
 
+/-- The orbit maps of the ordinary conjugation action on native H¹
+are locally constant. In conjunction with quotient-coset invariance,
+this proves continuity for the quotient action. -/
+theorem nativeConjMap_locallyConstant
+    (x : nativeH1 (Rep.res N.subtype A)) :
+    IsLocallyConstant (fun g : G => nativeConjMap A N g x) := by
+  let hAN := restricted_orbit_locallyConstant A N hA
+  obtain ⟨z,hz,hclass⟩ := (mem_continuousClasses_iff _ _).mp
+    (discreteH1Comparison _ hAN x).prop
+  have hdef := defect_locallyConstant N A hA z hz
+  rw [IsLocallyConstant.iff_eventually_eq]
+  intro g₀
+  filter_upwards [hdef.eventually_eq g₀] with g hg
+  apply (discreteH1Comparison _ hAN).injective
+  apply Subtype.ext
+  have hm (u : G) : discreteH1Comparison _ hAN (nativeConjMap A N u x) =
+      mapContinuous (conjGroupHom N u : N →* N) (conjGroupHom N u).continuous_toFun
+        (conjCoeffHom A N u) (discreteH1Comparison _ hAN x) :=
+    discreteH1Comparison_map (conjGroupHom N u) (conjCoeffHom A N u) hAN hAN x
+  rw [hm g,hm g₀]
+  change (groupCohomology.map (conjGroupHom N g : N →* N) (conjCoeffHom A N g) 1)
+      (discreteH1Comparison _ hAN x).val =
+    (groupCohomology.map (conjGroupHom N g₀ : N →* N) (conjCoeffHom A N g₀) 1)
+      (discreteH1Comparison _ hAN x).val
+  rw [← hclass,H1π_comp_map_apply,H1π_comp_map_apply]
+  congr 1
+  ext n
+  have hh := congrFun hg n
+  change A.ρ g (z (conjGroupHom N g n))-z n =
+    A.ρ g₀ (z (conjGroupHom N g₀ n))-z n at hh
+  exact sub_right_inj.mp hh
+
+/-- In particular, each orbit map descends to a locally constant
+function on the genuine quotient topology. -/
+theorem exists_nativeConjMap_quotientOrbit
+    (x : nativeH1 (Rep.res N.subtype A)) :
+    ∃ f : G ⧸ N → nativeH1 (Rep.res N.subtype A),
+      IsLocallyConstant f ∧ ∀ g : G, f (QuotientGroup.mk g) = nativeConjMap A N g x := by
+  let f : G ⧸ N → nativeH1 (Rep.res N.subtype A) :=
+    Quotient.lift (fun g : G => nativeConjMap A N g x)
+      (fun g h e => nativeConjMap_eq_of_quotient_eq A hA N g h (Quotient.sound e) x)
+  have h : IsLocallyConstant (f ∘ (QuotientGroup.mk : G → G ⧸ N)) :=
+    nativeConjMap_locallyConstant N A hA x
+  refine ⟨f,?_,fun _ => rfl⟩
+  intro S
+  exact (QuotientGroup.isQuotientMap_mk N).isOpen_preimage.1 (h S)
+
 private theorem defect_witness_locallyConstant (z : N → A)
     (hz : IsLocallyConstant z)
     (hfix : ∀ g : G, ∃ a : A, ∀ n : N,
