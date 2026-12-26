@@ -1,0 +1,83 @@
+/- SPDX-License-Identifier: MIT -/
+module
+public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.CartierRestriction
+public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.ExceptionalColumns
+public import TruthMines.Core.Geometry.EtaleMotives.ChowChernRelation
+
+/-! # Recovery of exceptional coordinates by Cartier restriction
+
+In a blowup the exceptional conormal is the positive hyperplane. Restricting
+a class from the blowup to the divisor recovers every exceptional coefficient
+by the projective bundle theorem over the center. The leading pushforward
+coefficient is not part of the exceptional summand. -/
+@[expose] public noncomputable section
+open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TruthMines.Core.Geometry.EtaleMotives
+open NormalDeformation ChangeAmbient ProjectiveSpace ChowPush
+namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
+universe u
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+variable {k : Type u} [Field k] {B E Z : Scheme.{u}}
+  [_root_.AlgebraicGeometry.IsNoetherian B] [_root_.AlgebraicGeometry.IsNoetherian E]
+  [_root_.AlgebraicGeometry.IsNoetherian Z]
+variable (j : E ⟶ B) [IsClosedImmersion j] (h : LocallyRegularSequence j.ker 1)
+variable (t : B ⟶ Spec (.of k)) [LocallyOfFiniteType t] [QuasiCompact t] [IsSeparated t]
+
+def restrictFamily (u : E ⟶ Spec (.of k)) [LocallyOfFiniteType u] (eu : j ≫ t = u) :
+    Graded.Family t →+ Graded.Family u := by
+  subst u
+  exact { toFun := fun a p ↦ divisorRestriction j h t p (a (p+1))
+          map_zero' := funext fun p ↦ map_zero _
+          map_add' := fun a b ↦ funext fun p ↦ map_add _ _ _ }
+
+theorem restrictFamily_push (u : E ⟶ Spec (.of k)) [LocallyOfFiniteType u] [IsSeparated u]
+    (eu : j ≫ t = u) (a : Graded.Family u) :
+    restrictFamily j h t u eu (Graded.push j t u eu a) =
+      -Graded.cap u (immersionConormal_rankOne j h) a := by
+  subst u
+  funext p
+  exact divisorRestriction_push j h t p (a (p+1))
+
+private def zeroCons (n : ℕ) (A : Type*) [AddCommGroup A] :
+    (Fin n → A) →+ (Fin (n+1) → A) where
+  toFun := Fin.cons 0
+  map_zero' := by funext i; refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
+  map_add' a b := by funext i; refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
+
+private def discardLast (n : ℕ) (A : Type*) [AddCommGroup A] :
+    (Fin (n+1) → A) →+ (Fin n → A) where
+  toFun a j := a j.castSucc
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+variable (n : ℕ) (g : E ⟶ Z) [IsProper g] [Flat g] (s : Z ⟶ Spec (.of k))
+  [LocallyOfFiniteType s] [IsSeparated s] (e : j ≫ t = g ≫ s)
+local notation "M" => ((Scheme.Modules.pullback j).obj (ambientIdealModule j.ker))
+variable (H : IsPolarizedBundle n k g s (M))
+local notation "S" => (ChowChern.expansionIso g s H)
+
+/-- Send each nonleading projective column to the ambient by the divisor
+pushforward. The leading column is reserved for the push to the center. -/
+def exceptionalFamilyInjection : (Fin n → Graded.Family s) →+ Graded.Family t :=
+  (Graded.push j t (g ≫ s) e).comp ((S).toAddMonoidHom.comp (zeroCons n _))
+
+/-- Negative nonterminal projective coordinates of the genuine restriction. -/
+def exceptionalFamilyRetraction : Graded.Family t →+ (Fin n → Graded.Family s) :=
+  -((discardLast n _).comp ((S).symm.toAddMonoidHom.comp (restrictFamily j h t (g ≫ s) e)))
+
+theorem exceptionalFamily_recover (a : Fin n → Graded.Family s) :
+    exceptionalFamilyRetraction j h t n g s e H (exceptionalFamilyInjection j t n g s e H a) = a := by
+  change -(discardLast n _ ((S).symm (restrictFamily j h t (g ≫ s) e
+    (Graded.push j t (g ≫ s) e ((S) (Fin.cons 0 a)))))) = a
+  rw [restrictFamily_push,map_neg,map_neg,neg_neg]
+  have z : Graded.cap (g ≫ s) (immersionConormal_rankOne j h) ((S) (Fin.cons 0 a)) =
+      (S) (Fin.snoc a 0) :=
+    cap_exceptional_columns n g s (H.rankOne n k g s (M))
+      (polarized_pureDimension n k g s (M) H) a
+  rw [z,AddEquiv.symm_apply_apply]
+  funext i
+  exact Fin.snoc_castSucc a 0 i
+
+end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
+end
