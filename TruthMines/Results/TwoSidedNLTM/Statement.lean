@@ -13,7 +13,7 @@ public import TruthMines.Core.OperatorTheory.ManyBody.Kitaev.SupportedOperators
 /-!
 # Two-Sided No Low-Energy Trivial Magic Against the Full First-Level Magic Hierarchy
 
-Formal specification resolving Two-Sided `NLTM` at constant positive energy density on explicit
+Formal specification resolving Two-Sided `NLTM` at constant positive energy density on
 bounded-degree, bounded-locality, frustration-free rational commuting-projector qubit Hamiltonians
 against the entire convex hull of Parham's first-level Magic Hierarchy
 `MH₁ = conv(A₁^{CQ}(D) ∪ A₁^{QC}(D, A))`:
