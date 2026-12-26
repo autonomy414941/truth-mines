@@ -131,13 +131,21 @@ $$
      r^2(D^2_{AB}F)_{--}&=2D_{AB}+A\sigma_{AB}.
  \end{aligned}
 $$
-These follow from the derivatives of the moving frame used in (5), with an extra factor $1/r$. Insert the Cartesian Hessians into the definition of $\mathscr R$. This yields (8), since $[y^3(B/y)']'=y^2B''+yB'-B$.
+These follow from the derivatives of the moving frame used in (5), with an extra factor $1/r$. Insert the Cartesian Hessians into the definition of $\mathscr R$. For clarity the mixed equation, with free angular index $i$, reads
+$$
+ \begin{aligned}
+   2r^2 W_{-+-i}
+     &=r^2\big(F_{-i,+-}+F_{+-, -i}-F_{--,+i}-F_{+i,--}\big)\\
+     &= (1+y\partial_y)(A_{|i}+B_i)-y^2 B_i''-2y B_i'.
+ \end{aligned}
+$$
+The first term on the first line is zero by radial parallelism and (3). For the second differentiate $r^{-1}(A_{|i}+B_i)$ along $L_-$, keeping the angular frame parallel along this radial direction. For the third differentiate the identically vanishing $(D_i F)_{--}$ along $L_+$. This accounts for all Hessian corrections because the arguments in these first derivatives are parallel along the second, radial differentiation. This yields the last line of (8), since $[y^3(B/y)']'=y^2 B''+yB'-B$.
 
 Integrate the first equation from 0 to $y$ for $y\le1/2$, and from 1 for $y\ge1/2$. At both ends $y(1-y)A'$ vanishes by regularity. Division therefore bounds $A'$ through $q+5$ derivatives by (7), using the integral of the source at rescaled arguments near each end. The other two right sides vanish to order two at zero by their left sides and smoothness. Division by $y^2$ costs at most two derivatives by Taylor's integral formula. Thus $D''$ is bounded as needed, and if $R_A$ is the last right side in (8),
 $$
                   (B_A/y)'=\int_0^1 t^2 (R_A/y^2)(ty)\,dt .
 $$
-All constants of integration are fixed by the vanishing first jet at zero. This proves (4) on adding back the subtracted fields.
+For the last equation the potential $1/y$ homogeneous mode is excluded by regularity, and the remaining homogeneous contribution $b_i(a)y$ has coefficient zero by the first entrance jet. All constants of integration are fixed by the vanishing value and first jet at zero. To track losses, (7) uses $2(q+5)+7$ source derivatives and $2(q+5)+4$ entrance derivatives. It gives $A$ through $q+6$. The angular derivative of $yA'$ leaves $q+4$ for the mixed source before division, hence $q+2$ after division and $q+3$ for $B_i$. The $D$ equation leaves $q+3$ after division and $q+5$ after integration twice. This proves (4) on adding back the subtracted fields.
 
 EntranceCheck.py separately tests (5) and (6) on a finite collection of axisymmetric profiles by computing the spherical-coordinate Ricci tensor. The moving-frame derivation above applies to general profiles.
 
@@ -173,7 +181,7 @@ $$
 $$
 All choices are linear, with $\|X_1\|_{C^{k+4}}\lesssim\|F\|_{C^{k+6}}$.
 
-We have not yet ensured that $X_1$ is homogeneous. Put $Y=[K,X_1]$. Commuting the Lie derivatives and using $\mathcal L_K F=2F$ gives $\mathcal L_Ym=O_{C^{k+2}}(b)$. Since $\partial^2Y=\Gamma(\mathcal L_Ym)$ in Cartesian coordinates, $Y$ is close in $C^{k+2}$ to a translation plus $Bx$, where $B$ is Lorentz-skew and here $x$ denotes the full spacetime point. This follows by taking its affine jet at one point, projecting the linear part to the skew part relative to $m$ and integrating the second derivative on bounded paths. Add a constant to $X_1$ to cancel the translation in $Y$.
+We have not yet ensured that $X_1$ is homogeneous. Put $Y=[K,X_1]$. Commuting the Lie derivatives and using $\mathcal L_K F=2F$ gives $\mathcal L_Ym=O_{C^{k+2}}(b)$. Since $\partial^2Y=\Gamma(\mathcal L_Ym)$ in Cartesian coordinates, $Y$ is close in $C^{k+2}$ to a translation plus $Bx$, where $B$ is Lorentz-skew and here $x$ denotes the full spacetime point. In fact the second derivative is controlled in $C^{k+1}$, sufficient through $C^{k+3}$ after two integrations. This follows by taking its affine jet at one point, projecting the linear part to the skew part relative to $m$ and integrating the second derivative on bounded paths. Add a constant to $X_1$ to cancel the translation in $Y$.
 
 The Lorentz part matters, since otherwise homogenizing could generate an uncontrolled logarithm in the scale. On the faces $D_K X_1=X_1+Y$, hence (9) with $V=K$ gives $m(X_1,K)=O_{C^{k+2}}(b)$ there, using $m(Bx,x)=0$. For any angular tangent $V$ on the same faces,
 $$
@@ -181,9 +189,9 @@ $$
 $$
 It follows that the angular projection of $B(\pm1,a)$ is $O(b)$ for every unit $a$. The spatial part has the form $\pm c+Ra$ with $c$ the boost and $R$ an ordinary skew matrix. Taking the two signs gives $Ra=O(b)$ and $c-(c\cdot a)a=O(b)$ for every $a$. Thus $B=O(b)$ and $Y=O_{C^{k+2}}(b)$.
 
-Replace $X_1$ by $rX_1(s,a)$ using the values on $r=1$. The difference is $O_{C^{k+1}}(b)$ on the band by integrating $\partial_r(X_1/r)=Y/r^2$ at fixed $s,a$. To correct the remaining normal components on the faces, add a homogeneous multiple of $\partial_t$ matching the required correction on $s=\pm1$. Its two unit-slice values are $m(X_1,K)/s$ there, interpolated linearly in $s$. Finally take the odd part of the Cartesian components of this field. Its metric Lie derivative is the even part of the preceding one. This preserves the estimates and tangencies because both faces were treated. This proves (10).
+Replace $X_1$ by $rX_1(s,a)$ using the values on $r=1$. The difference is $O_{C^{k+1}}(b)$ on the band by integrating $\partial_r(X_1/r)=Y/r^2$ at fixed $s,a$. To correct the remaining normal components on the faces, add a homogeneous multiple of $\partial_t$ matching the required correction on $s=\pm1$. Its two unit-slice values are $m(X_1,K)/s$ there, interpolated linearly in $s$. Here the expression is evaluated at $r=1$, where the original and homogenized $X_1$ agree. Finally take the odd part of the Cartesian components of this field. Its metric Lie derivative is the even part of the preceding one. This preserves the estimates and tangencies because both faces were treated. This proves (10).
 
-The exact kernel assertion holds already for $C^4$ perturbations. Indeed when $LF=0$, the lifted continuous even curvature is a weak solution of the homogeneous lifted equation by (1), classically $C^2$ on the product. Its harmonic coefficients vanish by evenness and the eigenvalue formula. In the primitive construction the forms are then closed and their primitives gain a derivative. The affine correction and elimination of $B$ are exact, giving $F=\mathcal L_Xm$ with $X$ at least $C^4$.
+The exact kernel assertion holds already for $C^4$ perturbations. Indeed when $LF=0$, the lifted continuous even curvature is a weak solution of the homogeneous lifted equation by (1), classically $C^2$ on the product. Its harmonic coefficients vanish by evenness and the eigenvalue formula. In the primitive construction the forms are then closed and their primitives gain a derivative. The affine correction and elimination of $B$ are exact, giving $F=\mathcal L_Xm$ with $X$ of class $C^5$. Indeed the connection one-form is $C^3$ and the two successive closed-form primitives are $C^4$ and $C^5$. All exact affine, homogeneous and parity operations preserve the latter regularity.
 
 ## 4. The two rational adjoints
 

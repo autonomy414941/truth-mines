@@ -18,7 +18,7 @@ $$
           =b-\frac{\operatorname{tr}_{\gamma_0} b}
                            {\operatorname{tr}_{\gamma_0}\sigma}\sigma . \tag{1}
 $$
-The second component $b$ in this display is an input tensor, unrelated to the double-null shift. The inverse coordinate on such Neumann tensors is just round trace-free part. The incoming lapse is one and the shift on that cone is zero. Use the smooth data in this chart and the exterior evolution of [Rodnianski–Shlapentokh-Rothman, Theorem 1.3](https://arxiv.org/abs/1705.09674) and [Shlapentokh-Rothman, Theorem 6.3 and Corollary 6.1](https://arxiv.org/abs/2205.11715), with the initializations in OutgoingTwist.md §2.
+The second component $b$ in this display is an input tensor, unrelated to the double-null shift. The inverse coordinate on such Neumann tensors is just round trace-free part. The incoming lapse is one and the shift on that cone is zero. Use the smooth data in this chart and the exterior evolution constructed in HomogeneousEntrance.md and HomogeneousEnergy.md, with the initializations in OutgoingTwist.md §2. The corresponding literature results are [Rodnianski–Shlapentokh-Rothman, Theorem 1.3](https://arxiv.org/abs/1705.09674) and [Shlapentokh-Rothman, Theorem 6.3 and Corollary 6.1](https://arxiv.org/abs/2205.11715). The estimates here use the direct proofs to fix the orders, smallness and common charts.
 
 Call such a sufficiently small datum **exceptional** if the homothety $K$ is null everywhere on the outgoing cone, equivalently if the limiting outgoing shift is identically zero. This includes any datum with outgoing FG geometry for $K$. Define
 $$
@@ -49,7 +49,7 @@ This result permits even the union of all limiting directions of exceptional seq
 
 ## 2. A bound linear in the data on the exceptional set
 
-Use the Cartesian notation of CurvatureObstruction.md. For sufficiently small exceptional data, the genuine metric can be written as $g=m+F$ in the common gauge with shift in $dv$ on the closed wedge, with $F$ degree zero in its Cartesian coefficients. Indeed apply Lemma 2 of OutgoingTwist.md at each cone and use its §4. The proof there uses only the zero shift at each face, the weighted exterior estimates and $\Omega=1$ on the incoming face, up to the point where particular shear data are prescribed. It therefore applies to (1). Choose $N$ once so these estimates give a sufficiently small fixed $C^{280}$ upper bound for $F$. The large orders merely give slack for finite losses. Neither analyticity nor smallness in infinitely many orders is required.
+Use the Cartesian notation of CurvatureObstruction.md. For sufficiently small exceptional data, the genuine metric can be written as $g=m+F$ in the common gauge with shift in $dv$ on the closed wedge, with $F$ degree zero in its Cartesian coefficients. Indeed apply Lemma 2 of OutgoingTwist.md at each cone and use its §4. The proof there uses only the zero shift at each face, the weighted exterior estimates and $\Omega=1$ on the incoming face, up to the point where particular shear data are prescribed. It therefore applies to (1). Specifically the entrance theorem for (1) uses $h=\sigma+a$, $p$ there equal to the projected tensor in (1), and gives a common positive collar from finite-order smallness. Work at the fixed section $v=-u$, transport its angles as in OutgoingTwist.md §2, and use the same optical pair reversed on the other half. Take $k=280$, $m=285$ and angular budget $N_{\rm loc}=1500>5m+20$ in that note. Use (3) of HomogeneousEnergy.md with at least $N_{\rm loc}+20$ output orders and preliminary fixed loss smaller than $d/4$ for the fixed exponent $0<d<1/10$ in the endpoint argument. For the regular intervening band and the entrance theorem take the resulting required finite orders plus the chart losses, then choose the input Sobolev order $N$ once for those outputs. Choose the fixed small bound in (10) of OutgoingTwist.md before shrinking the data ball. The two angular relabeling and pullback losses there leave at least $m-2$ derivatives. This gives a sufficiently small fixed $C^{280}$ upper bound for $F$ on all exceptional data in that ball. The large orders merely give slack for finite losses. Neither analyticity nor smallness in infinitely many orders is required.
 
 Write $B=\|F\|_{C^{110}}$ and $Y=\|F\|_{C^{40}}$. We claim
 $$
@@ -68,7 +68,7 @@ $$
          \big(\tfrac12\operatorname{tr}_{\gamma_0}\partial_v\gamma-2\big)
                                       a^{\rm tf_\sigma}.              \tag{5}
 $$
-This follows directly from (1). The parenthesis vanishes at the flat metric. In particular the entrance terms in Lemma 2 of CurvatureObstruction.md are bounded by $C\|p\|_{\mathcal D}$ through order 108 by Sobolev embedding.
+This follows directly from (1). At the entrance $q=1$, $C=-I$ and $\mathcal K=0$ in (5), (9) of OutgoingTwist.md, or equivalently use the initial shape in (3) of HomogeneousEntrance.md. Thus $\tfrac12\operatorname{tr}_{\gamma_0}\partial_v\gamma=2K_{\gamma_0}$. The parenthesis in (5) is $2(K_{\gamma_0}-1)$, bounded in $C^{108}$ by $C\|a\|_{C^{110}}$. The last product there is therefore quadratic in the data. In particular the entrance terms in Lemma 2 of CurvatureObstruction.md are bounded by $C\|p\|_{\mathcal D}$ through order 108 by Sobolev embedding.
 
 Apply that lemma with $q=40$ and $M=108$. It gives $Y\le C(\|p\|_{\mathcal D}+B^2)$. Ordinary interpolation on the compact slice gives
 $$
@@ -122,7 +122,7 @@ $$
                \|X_i\|_{C^7}\le C\rho,\qquad
             \|V_i^+-\mathcal L_{X_i}m\|_{C^6}\le C\rho^2.
 $$
-Pull back once more, now by the time-one flow of $-X_i$. Denote the new difference from flat by $W_i$. It satisfies
+Pull back once more, now by the time-one flow of $-X_i$. For the $C^7$ flow statement extend the unit-slice components across each end with a bounded $C^7$ operator, for example by a linear combination of reflected values at eight distinct multiples of the distance with moments matching jets through order seven. Homogenize in a slightly larger wedge. Uniqueness and tangency preserve both faces and the closed wedge under the flow and its inverse, and the bounded angular components and at most exponential radial growth give existence. Denote the new difference from flat by $W_i$. It satisfies
 $$
  W_i=V_i-\mathcal L_{X_i}m+O_{C^5}(\rho^2),\qquad
  \|W_i^+\|_{C^5}\le C\rho^2,\qquad
@@ -145,7 +145,7 @@ In detail, the only relevant quadratic term pairs $W_i^-$ with $W_i^+$, so that 
 
 ## 5. A third divided difference
 
-Let $\lambda_j=\prod_{k\ne j}(\tau_j-\tau_k)^{-1}$. Then $\sum_j\lambda_j f(\tau_j)$ extracts the cubic coefficient of polynomials of degree at most three. By (9) the tensor $J=\sum_j\lambda_j J_j$ is an even solution of $LJ=0$, since $Q(H_j,H_j)$ is quadratic in $\tau_j$. It satisfies the normality condition. The exact case of Lemma 3 gives $J=\mathcal L_Xm$ for a homogeneous field tangent to the faces.
+Let $\lambda_j=\prod_{k\ne j}(\tau_j-\tau_k)^{-1}$. Then $\sum_j\lambda_j f(\tau_j)$ extracts the cubic coefficient of polynomials of degree at most three. By (9) the tensor $J=\sum_j\lambda_j J_j$ is an even solution of $LJ=0$, since $Q(H_j,H_j)$ is quadratic in $\tau_j$. It satisfies the normality condition. The exact case of Lemma 3 gives $J=\mathcal L_Xm$ for a homogeneous $C^5$ field tangent to the faces, so $\mathcal L_X H$ is at least $C^4$ and in particular fits the $C^2$ adjoint identity.
 
 As $LH=0$, naturality of Ricci gives
 $$
