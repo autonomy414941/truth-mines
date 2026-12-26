@@ -321,7 +321,9 @@ private theorem diskPolar_radial_integral (k : ℝ) (δ : ℂ) (hk : 0<k)
     mul_nonneg (div_nonneg hk.le Real.pi_pos.le) hβ.le
   have hB' : (∫⁻ r in Set.Ioo (0:ℝ) R,ENNReal.ofReal (r^(k+2*δ.re)*(R-r)^(k-1)))=
       ENNReal.ofReal (R^(k+2*δ.re+1+k-1)*ProbabilityTheory.beta (k+2*δ.re+1) k) := by
-    simpa only [add_sub_cancel] using hB
+    have he : k+2*δ.re+1-1=k+2*δ.re := by ring
+    rw [he] at hB
+    exact hB
   rw [hB',halfAngleNode_shift θ,charge_polar_shift (δ+(k:ℂ)) R θ hR hθ,
     ← ENNReal.ofReal_mul hcoef,← ENNReal.ofReal_mul hcoefβ]
   congr 1
