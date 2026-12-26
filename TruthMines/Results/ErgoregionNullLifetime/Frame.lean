@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.ErgoregionNullLifetime.Statement
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
 /-! The actual Ricci trace in a null frame adapted to T. -/
@@ -25,6 +26,14 @@ variable {g : PseudoRiemannianMetric 𝓘(ℝ,E) M}
   {T N : PseudoRiemannianMetric.TangentField 𝓘(ℝ,E) M} {S : Set M} {p : M}
   {hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn E ∞ D.toFun W}
   {ht : D.torsion = 0} {Λ m : ℝ}
+
+/-- A null frame adapted to the generator k and the spacelike symmetry t.
+The screen basis is (t,e), with e unit. Only a pointwise basis is required. -/
+def Adapted (g : PseudoRiemannianMetric I₀ M) (p : M)
+    (k t : TangentSpace I₀ p) (b : Module.Basis (Fin 4) ℝ (TangentSpace I₀ p)) : Prop :=
+  b 0 = k ∧ b 2 = t ∧ 0 < g.form p t t ∧
+    (fun i j => g.form p (b i) (b j)) =
+      ![![0,1,0,0], ![1,0,0,0], ![0,0,g.form p t t,0], ![0,0,0,1]]
 
 local notation "V" => TangentSpace I₀ p
 variable {k t : TangentSpace 𝓘(ℝ,E) p}
@@ -80,6 +89,24 @@ theorem Adapted.trace (h : Adapted g p k t b) (J : V →ₗ[ℝ] V)
   ring
 
 omit [T2Space M] in
+theorem jacobi_pair (met : g.Compatible D)
+    (hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn E ∞ D.toFun W)
+    (ht : D.torsion = 0) (t v w : V) :
+    g.form p (curvatureTensor D hs ht p v t t) w =
+      g.form p (curvatureTensor D hs ht p w t t) v := by
+  let R := curvatureTensor D hs ht p
+  have skew (u v w : V) : R u v w = -R v u w :=
+    curvature_skew D (extend E u) (extend E v) (extend E w) p
+  have last (u v w z : V) : g.form p (R u v w) z = -g.form p (R u v z) w :=
+    curvatureTensor_metric_skew g D met hs ht p u v w z
+  have a := congrArg (fun z => g.form p z t) (curvatureTensor_bianchi D hs ht p v t w)
+  change g.form p (R v t w + R t w v + R w v t) t = g.form p 0 t at a
+  rw [skew t w v] at a
+  simp only [map_add,add_apply,map_neg,neg_apply,map_zero,zero_apply] at a
+  change g.form p (R v t t) w = g.form p (R w t t) v
+  linarith only [a,last v t w t,last w t v t,last w v t t]
+
+omit [T2Space M] in
 theorem ricci_trace (met : g.Compatible D) (h : Adapted g p k t b)
     (hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn E ∞ D.toFun W)
     (ht : D.torsion = 0) :
@@ -90,15 +117,6 @@ theorem ricci_trace (met : g.Compatible D) (h : Adapted g p k t b)
   let J := ((R.flip t).flip t).toLinearMap
   have skew (u v w : V) : R u v w = -R v u w :=
     curvature_skew D (extend E u) (extend E v) (extend E w) p
-  have last (u v w z : V) : g.form p (R u v w) z = -g.form p (R u v z) w :=
-    curvatureTensor_metric_skew g D met hs ht p u v w z
-  have sym (v w : V) : g.form p (J v) w = g.form p (J w) v := by
-    have a := congrArg (fun z => g.form p z t) (curvatureTensor_bianchi D hs ht p v t w)
-    change g.form p (R v t w + R t w v + R w v t) t = g.form p 0 t at a
-    rw [skew t w v] at a
-    simp only [map_add,add_apply,map_neg,neg_apply,map_zero,zero_apply] at a
-    change g.form p (R v t t) w = g.form p (R w t t) v
-    linarith only [a,last v t w t,last w t v t,last w v t t]
   have z : J t = 0 := by
     change R t t t = 0
     apply g.nondegenerate p
@@ -106,6 +124,6 @@ theorem ricci_trace (met : g.Compatible D) (h : Adapted g p k t b)
     have a := congrArg (fun z => g.form p z w) (skew t t t)
     simp only [map_neg,neg_apply,map_zero,zero_apply] at a ⊢
     linarith
-  exact h.trace J sym z
+  exact h.trace J (jacobi_pair met hs ht t) z
 
 end TruthMines.Results.ErgoregionNullLifetime

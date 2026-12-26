@@ -1,11 +1,10 @@
 module
 
-public import TruthMines.Results.ErgoregionNullLifetime.Rates
-public import TruthMines.Results.ErgoregionNullLifetime.Frame
+public import TruthMines.Results.ErgoregionNullLifetime.Leaves
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
-/-! First and second variations along actual tangent geodesics of the sheet. -/
+/-! First and second variations along actual tangent geodesics of the leaf. -/
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 open Set Filter Bundle FiberBundle
@@ -52,13 +51,14 @@ private theorem variations {f b : ℝ → ℝ} {a : ℝ}
   have fd : f 0 ≤ f d := (sub (int (right_mem_Icc.mpr dp.le))).2
   linarith only [bx,hx',div_nonneg (sub_nonneg.mpr fd) (sub_nonneg.mpr dp.le)]
 
-variable (met : g.Compatible D) (ht : D.torsion = 0) (hT : CMDiff ∞ (T% T))
-  (hk : g.IsIntrinsicKillingOn T univ) (sheet : NullSheet g D hs T N S)
-  (lower : ∀ p ∈ S, m ≤ g.form p (T p) (T p))
+variable {k : TangentSpace 𝓘(ℝ,E) p} (met : g.Compatible D) (ht : D.torsion = 0)
+  (hT : CMDiff ∞ (T% T)) (hk : g.IsIntrinsicKillingOn T univ)
+  (leaf : NullLeaf g D hs T N S) (lower : ∀ p ∈ closure S, m ≤ g.form p (T p) (T p))
 
-include met ht hT hk sheet lower in
-theorem minimum_test (hp : p ∈ minima g T S m) (v : TangentSpace I₀ p)
-    (hv : g.form p (N p) v = 0) :
+include met ht hT hk leaf lower in
+theorem minimum_test (hp : p ∈ minima g T S m) (inc : Incident N S p k)
+    (nk : k ≠ 0) (v : TangentSpace I₀ p)
+    (hv : g.form p k v = 0) :
     g.form p (along D T T p) v = 0 ∧ g.form p (D (along D T T) p v) v ≤ 0 := by
   let u := TotalSpace.mk' E p v
   let γ := maximalGeodesic D hs u
@@ -69,7 +69,7 @@ theorem minimum_test (hp : p ∈ minima g T S m) (v : TangentSpace I₀ p)
   have start : γ 0 = p := congrArg (fun z : TM => z.1) init
   have hf : IsLocalMin f 0 := by
     show ∀ᶠ t in 𝓝 (0 : ℝ), f 0 ≤ f t
-    filter_upwards [((sheet p hp.1).2.2.1 v hv).2] with t h
+    filter_upwards [tangent_stays leaf inc nk v hv] with t h
     dsimp only [f]
     rw [start,hp.2]
     exact lower _ h
@@ -85,54 +85,10 @@ theorem minimum_test (hp : p ∈ minima g T S m) (v : TangentSpace I₀ p)
   rw [← init]
   exact h
 
-include sheet in
-theorem tangency (hp : p ∈ S) : g.form p (T p) (N p) = 0 := by
-  obtain ⟨b,h⟩ := (sheet p hp).2.1
-  rw [← h.2.1,← h.1,h.pair]
-  rfl
-
-include met hT sheet in
-theorem differentiated_tangency (hp : p ∈ S) (v : TangentSpace I₀ p)
-    (hv : g.form p (N p) v = 0) : g.form p (D T p v) (N p) = 0 := by
-  let u := TotalSpace.mk' E p v
-  let γ := maximalGeodesic D hs u
-  have init := maximalGeodesic_initial D hs u
-  have start : γ 0 = p := congrArg (fun z : TM => z.1) init
-  have sm := (maximalGeodesic_spec D hs u).1.1.contMDiffAt
-    ((geodesicTimeDomain_open D hs u).mem_nhds (geodesicTimeDomain_zero D hs u))
-  have hN : CMDiffAt ∞ (T% N) (γ 0) := start.symm ▸ (sheet p hp).1
-  have d := pairing_rate met sm (hT _) hN
-  obtain ⟨⟨r,hr⟩,stay⟩ := (sheet p hp).2.2.1 v hv
-  have z : (fun _ : ℝ => (0 : ℝ)) =ᶠ[𝓝 0] fun t => g.form (γ t) (T (γ t)) (N (γ t)) :=
-    stay.mono fun _ h => (tangency sheet h).symm
-  have eq := (d.congr_of_eventuallyEq z).unique (hasDerivAt_const (0 : ℝ) (0 : ℝ))
-  let test := fun w : TM => g.form w.1 (D T w.1 w.2) (N w.1) +
-    g.form w.1 (T w.1) (D N w.1 w.2)
-  change test (tangentLift (E := E) γ 0) = 0 at eq
-  rw [show tangentLift (E := E) γ 0 = u from init] at eq
-  change g.form p (D T p v) (N p) + g.form p (T p) (D N p v) = 0 at eq
-  simpa only [hr,map_smul,tangency sheet hp,smul_zero,add_zero] using eq
-
-include met ht hT hk sheet in
-theorem generator_eigen (hp : p ∈ S) : ∃ a : ℝ, D T p (N p) = a • N p := by
-  obtain ⟨b,h⟩ := (sheet p hp).2.1
-  have aux (v : TangentSpace I₀ p) (hv : g.form p (N p) v = 0) :
-      g.form p (D T p (N p)) v = 0 := by
-    linarith only [skew met ht hk (N p) v, differentiated_tangency met hT sheet hp v hv]
-  refine ⟨_,h.normal _ (aux _ ?_) (aux _ ?_) (aux _ ?_)⟩
-  · rw [← h.1,h.pair]; rfl
-  · rw [g.symmetric,tangency sheet hp]
-  · rw [← h.1,h.pair]; rfl
-
-include met ht hT hk sheet lower in
-theorem normal_acceleration (hp : p ∈ minima g T S m) :
-    ∃ a : ℝ, along D T T p = a • N p := by
-  obtain ⟨b,h⟩ := (sheet p hp.1).2.1
-  have aux (v : TangentSpace I₀ p) (hv : g.form p (N p) v = 0) :=
-    (minimum_test met ht hT hk sheet lower hp v hv).1
-  refine ⟨_,h.normal _ (aux _ ?_) (aux _ ?_) (aux _ ?_)⟩
-  · rw [← h.1,h.pair]; rfl
-  · rw [g.symmetric,tangency sheet hp.1]
-  · rw [← h.1,h.pair]; rfl
+include met ht hT hk leaf lower in
+theorem normal_acceleration (hp : p ∈ minima g T S m) (inc : Incident N S p k) (nk : k ≠ 0) :
+    ∃ a : ℝ, along D T T p = a • k :=
+  normal_of_tests (g := g) nk (fun v hv =>
+    (minimum_test met ht hT hk leaf lower hp inc nk v hv).1)
 
 end TruthMines.Results.ErgoregionNullLifetime
