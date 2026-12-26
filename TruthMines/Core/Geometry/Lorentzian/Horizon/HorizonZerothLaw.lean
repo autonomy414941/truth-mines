@@ -167,4 +167,17 @@ theorem surfaceGravity_const_of_einstein [PreconnectedSpace H]
     rwa [c.left_inv hz'',c.left_inv hp] at e
   exact hlocal.apply_eq_of_preconnectedSpace q r
 
+
+/-- Arbitrary cosmological vacuum is a direct application of the real
+trace-reversed Einstein equation and the intrinsic horizon zeroth law.
+Dimension two is excluded only at the trace reversal, not at the
+geometric curvature transport identity. -/
+theorem surfaceGravity_const_of_cosmological_vacuum [PreconnectedSpace H]
+    (Λ κ : ℝ) (hn : Module.finrank ℝ E ≠ 2)
+    (hEin : G.EinsteinEquation D hs ht Λ κ (fun _ => 0)) (q r : H) :
+    A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
+  have hRic : ∀ p : M, ricciTensor D hs ht p = (2*Λ/((Module.finrank ℝ E : ℝ)-2)) • G.form p := by
+    simpa using (G.einsteinEquation_iff_traceReversed D hs ht Λ κ (fun _ => 0) hn).1 hEin
+  exact A.surfaceGravity_const_of_einstein D hs hc ht _ hRic q r
+
 end TruthMines.Core.Geometry.Lorentzian.KillingHorizon
