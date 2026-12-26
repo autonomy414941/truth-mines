@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlagCornerSpecialization
+public import TruthMines.Core.Geometry.EtaleMotives.PuncturedDoubleCut
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperSpecialization
 
 /-! # The scheme-theoretic corner of the Vistoli double deformation
 For closed centres A and B in one ambient scheme Z, the origin in the product
