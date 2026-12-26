@@ -1,5 +1,9 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## A lower bound on the largest gate
+
+BlockArity.md gives a first-prefix argument using a projection, a Choi matrix and a rank comparison. An explicit k-qubit family requires a gate on at least k/4-O(1) qubits for **exact** preparation by a single stage of disjoint arbitrary gates between two unrestricted Cliffords, at arbitrary finite discarded width. Seven stages of one-qubit gates between Cliffords suffice at polynomial total size. For any fixed target the distance is positive even allowing approximate joint return of an unused register with bounded stabilizer nullity.
+
 ## One parallel layer between two unrestricted Cliffords
 
 Hoggar.md proves a positive error independent of width when preparing the three-qubit Hoggar fiducial by a global Clifford, arbitrary parallel one-qubit unitaries and another global Clifford with unrestricted discard. There is no angle or synthesis budget. Disjoint triples give a mean-energy obstruction. The note also proves that an exponential spectral obstruction for this model with unrestricted width is impossible for every Hamiltonian. A second construction rules out such a bound even at polynomial width for the disjoint triples.
