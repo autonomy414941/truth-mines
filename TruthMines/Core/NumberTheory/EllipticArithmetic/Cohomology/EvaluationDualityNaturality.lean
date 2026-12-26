@@ -122,7 +122,7 @@ theorem tateBarEvaluation_naturality (φ : A ⟶ B) (n : ℤ)
 /-- The evaluation character-duality is natural in the coefficients
 in every integer degree of the genuine Tate cohomology. The degree
 reflection is arithmetically -n-1. -/
-theorem tateGroupEvaluationDuality_naturality (φ : A ⟶ B) (n : ℤ)
+theorem tateGroupEvaluationDualityReflected_naturality (φ : A ⟶ B) (n : ℤ)
     (x : tateCohomology (rationalCircleCharacterRep B) (tateEvaluationReflect n))
     (z : tateCohomology A n) :
     tateGroupEvaluationDualityReflected A n
@@ -144,7 +144,7 @@ theorem tateGroupEvaluationDuality_naturality (φ : A ⟶ B) (n : ℤ)
       (tateCohomologyFunctor n).map φ ((tateComplex A).homologyπ n z) =
       (tateComplex B).homologyπ n (cyclesMap V n z) :=
     congrArg (fun m => m z) (homologyπ_naturality V n)
-  rw [hx,hz,tateGroupEvaluationDuality_classes,tateGroupEvaluationDuality_classes]
+  rw [hx,hz,tateGroupEvaluationDualityReflected_classes,tateGroupEvaluationDualityReflected_classes]
   have hix :
       (tateComplex (rationalCircleCharacterRep A)).iCycles (tateEvaluationReflect n)
         (cyclesMap U (tateEvaluationReflect n) x) =
@@ -156,5 +156,37 @@ theorem tateGroupEvaluationDuality_naturality (φ : A ⟶ B) (n : ℤ)
     congrArg (fun m => m z) (cyclesMap_i V n)
   rw [hix,hiz]
   exact tateBarEvaluation_naturality φ n _ _
+
+/-- Coefficient naturality at the usual degree -n-1, by transporting
+the already established native reflected-degree square. -/
+theorem tateGroupEvaluationDuality_naturality (φ : A ⟶ B) (n : ℤ)
+    (x : tateCohomology (rationalCircleCharacterRep B) (-n-1))
+    (z : tateCohomology A n) :
+    tateGroupEvaluationDuality A n
+      ((tateCohomologyFunctor (-n-1)).map (rationalCircleCharacterMap φ) x) z =
+    tateGroupEvaluationDuality B n x ((tateCohomologyFunctor n).map φ z) := by
+  have transport {i j : ℤ} (h : i = j)
+      (eA : (tateCohomology (rationalCircleCharacterRep A) i : Type) ≃ₗ[ℤ]
+        CharacterModule (tateCohomology A n))
+      (eB : (tateCohomology (rationalCircleCharacterRep B) i : Type) ≃ₗ[ℤ]
+        CharacterModule (tateCohomology B n))
+      (hnat : ∀ (x : tateCohomology (rationalCircleCharacterRep B) i) (z : tateCohomology A n),
+        eA ((tateCohomologyFunctor i).map (rationalCircleCharacterMap φ) x) z =
+        eB x ((tateCohomologyFunctor n).map φ z)) :
+      ∀ x : tateCohomology (rationalCircleCharacterRep B) j,
+        ∀ z : tateCohomology A n,
+        (cast (congrArg (fun k : ℤ =>
+          (tateCohomology (rationalCircleCharacterRep A) k : Type) ≃ₗ[ℤ]
+            CharacterModule (tateCohomology A n)) h) eA)
+          ((tateCohomologyFunctor j).map (rationalCircleCharacterMap φ) x) z =
+        (cast (congrArg (fun k : ℤ =>
+          (tateCohomology (rationalCircleCharacterRep B) k : Type) ≃ₗ[ℤ]
+            CharacterModule (tateCohomology B n)) h) eB)
+          x ((tateCohomologyFunctor n).map φ z) := by
+    subst j
+    exact hnat
+  exact transport (tateEvaluationReflect_eq n) (tateGroupEvaluationDualityReflected A n)
+    (tateGroupEvaluationDualityReflected B n)
+    (tateGroupEvaluationDualityReflected_naturality φ n) x z
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

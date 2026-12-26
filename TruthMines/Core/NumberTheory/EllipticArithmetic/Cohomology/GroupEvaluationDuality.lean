@@ -64,26 +64,12 @@ def rationalCircleDualCharacterEquiv (M : ModuleCat ℤ) :
   ( (ModuleCat.homAddEquiv (M := M) (N := rationalCircleModule)).trans
       (@rationalCircleLinearCharacterEquiv M M.isAddCommGroup M.isModule)).toIntLinearEquiv
 
-/-- Regard the actual chosen homology of a short complex as the kernel
-inside its cokernel. This expresses the same homology using the right
-homology data, with no change of the represented homology object. -/
-def evaluationRightHomologyData (S : ShortComplex (ModuleCat ℤ)) :
-    S.RightHomologyData where
-  Q := S.opcycles
-  H := S.homology
-  p := S.pOpcycles
-  ι := S.homologyι
-  wp := S.f_pOpcycles
-  hp := S.opcyclesIsCokernel
-  wι := S.homologyι_comp_fromOpcycles
-  hι := S.homologyIsKernel
-
 /-- Homology of the actual opposite character complex, canonically
 identified with the character object of the original homology. -/
 def rationalCircleDualHomologyIso (S : ShortComplex (ModuleCat ℤ)) :
     (S.op.map rationalCircleDualFunctor).homology ≅
       rationalCircleDualFunctor.obj (op S.homology) :=
-  ((evaluationRightHomologyData S).op.map rationalCircleDualFunctor).homologyIso
+  ((ShortComplex.RightHomologyData.canonical S).op.map rationalCircleDualFunctor).homologyIso
 
 /-- The canonical dual-homology isomorphism evaluates on the actual
 cycle representatives, not a chosen abstract isomorphism of groups. -/
@@ -91,7 +77,7 @@ theorem rationalCircleDualHomologyIso_evaluation (S : ShortComplex (ModuleCat �
     (S.op.map rationalCircleDualFunctor).homologyπ ≫
       (rationalCircleDualHomologyIso S).hom ≫ rationalCircleDualFunctor.map S.homologyπ.op =
     (S.op.map rationalCircleDualFunctor).iCycles ≫ rationalCircleDualFunctor.map S.iCycles.op := by
-  let h := (evaluationRightHomologyData S).op.map rationalCircleDualFunctor
+  let h := (ShortComplex.RightHomologyData.canonical S).op.map rationalCircleDualFunctor
   change _ ≫ h.homologyIso.hom ≫ _ = _
   rw [h.homologyπ_comp_homologyIso_hom_assoc]
   change h.cyclesIso.hom ≫ rationalCircleDualFunctor.map S.homologyι.op ≫

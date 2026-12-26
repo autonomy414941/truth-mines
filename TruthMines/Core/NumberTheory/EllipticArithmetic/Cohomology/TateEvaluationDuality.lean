@@ -7,8 +7,8 @@ public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 /-! Evaluation duality for every degree of the actual norm-connected Tate
 complex (Brown, *Cohomology of Groups*, VI §7). The two finite bar complexes
 are paired by evaluation; the connecting norm is self-adjoint for the
-contragredient action. Injectivity of the rational circle gives perfect
-character duality on all the resulting homology groups. -/
+contragredient action. Injectivity of the rational circle gives character duality on all
+the resulting homology groups, with nondegeneracy in both arguments. -/
 
 @[expose] public noncomputable section
 
@@ -259,13 +259,36 @@ def tateGroupEvaluationDualityReflected (n : ℤ) :
 /-- Tate evaluation duality in the usual integer notation. -/
 def tateGroupEvaluationDuality (n : ℤ) :
     (tateCohomology (rationalCircleCharacterRep A) (-n-1) : Type) ≃ₗ[ℤ]
-      CharacterModule (tateCohomology A n) := by
-  rw [← tateEvaluationReflect_eq]
-  exact tateGroupEvaluationDualityReflected A n
+      CharacterModule (tateCohomology A n) :=
+  cast (congrArg (fun k : ℤ =>
+    (tateCohomology (rationalCircleCharacterRep A) k : Type) ≃ₗ[ℤ]
+      CharacterModule (tateCohomology A n)) (tateEvaluationReflect_eq n))
+    (tateGroupEvaluationDualityReflected A n)
+
+/-- The two degree notations identify the exact same evaluation map. -/
+theorem tateGroupEvaluationDuality_reflected_apply (n : ℤ)
+    (x : tateCohomology (rationalCircleCharacterRep A) (tateEvaluationReflect n))
+    (z : tateCohomology A n) :
+    tateGroupEvaluationDuality A n
+      (cast (congrArg (fun k : ℤ => (tateCohomology (rationalCircleCharacterRep A) k : Type))
+        (tateEvaluationReflect_eq n)) x) z =
+    tateGroupEvaluationDualityReflected A n x z := by
+  have hcast {i j : ℤ} (h : i = j)
+      (e : (tateCohomology (rationalCircleCharacterRep A) i : Type) ≃ₗ[ℤ]
+        CharacterModule (tateCohomology A n))
+      (x : tateCohomology (rationalCircleCharacterRep A) i) :
+      (cast (congrArg (fun k : ℤ =>
+        (tateCohomology (rationalCircleCharacterRep A) k : Type) ≃ₗ[ℤ]
+          CharacterModule (tateCohomology A n)) h) e)
+        (cast (congrArg (fun k : ℤ => (tateCohomology (rationalCircleCharacterRep A) k : Type)) h) x) z
+        = e x z := by
+    subst j
+    rfl
+  exact hcast (tateEvaluationReflect_eq n) (tateGroupEvaluationDualityReflected A n) x
 
 /-- The Tate evaluation duality on the classes of two actual Tate cocycles,
 including the two degrees at the norm splice. -/
-theorem tateGroupEvaluationDuality_classes (n : ℤ)
+theorem tateGroupEvaluationDualityReflected_classes (n : ℤ)
     (x : (tateComplex (rationalCircleCharacterRep A)).cycles (tateEvaluationReflect n))
     (z : (tateComplex A).cycles n) :
     tateGroupEvaluationDualityReflected A n
@@ -309,6 +332,21 @@ theorem tateGroupEvaluationDuality_classes (n : ℤ)
   exact (shortComplexCharacterEvaluation S T (tateEvaluationShortIso A n) x' z').trans (by
     change (tateBarEvaluation A n (T.iCycles x')).hom (S.iCycles z') = _
     rw [hix,hiz])
+
+/-- The usual degree -n-1 equivalence satisfies the cycle-evaluation
+formula via the equality of the two degree notations. -/
+theorem tateGroupEvaluationDuality_classes (n : ℤ)
+    (x : (tateComplex (rationalCircleCharacterRep A)).cycles (tateEvaluationReflect n))
+    (z : (tateComplex A).cycles n) :
+    tateGroupEvaluationDuality A n
+      (cast (congrArg (fun k : ℤ => (tateCohomology (rationalCircleCharacterRep A) k : Type))
+        (tateEvaluationReflect_eq n))
+        ((tateComplex (rationalCircleCharacterRep A)).homologyπ (tateEvaluationReflect n) x))
+      ((tateComplex A).homologyπ n z) =
+    (tateBarEvaluation A n
+      ((tateComplex (rationalCircleCharacterRep A)).iCycles (tateEvaluationReflect n) x)).hom
+      ((tateComplex A).iCycles n z) := by
+  rw [tateGroupEvaluationDuality_reflected_apply, tateGroupEvaluationDualityReflected_classes]
 
 theorem tateGroupEvaluationDuality_left_nondegenerate (n : ℤ)
     (x : tateCohomology (rationalCircleCharacterRep A) (-n-1))

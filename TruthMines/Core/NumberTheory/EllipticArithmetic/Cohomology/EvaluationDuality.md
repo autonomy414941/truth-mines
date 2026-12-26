@@ -46,7 +46,9 @@ infinite abelian groups are reflexive.
   `tateEvaluationReflect_eq` identifies the order reversal with -n-1.
   `tateGroupEvaluationDuality` is the all-integer-degree equivalence.
   `tateGroupEvaluationDuality_classes` gives its evaluation formula
-  using the arithmetically equivalent reflected degree. The four
+  on the reflected-degree representative. The
+  `tateGroupEvaluationDuality_reflected_apply` comparison identifies
+  the exact same evaluation map in both degree notations. The four
   ordinary/Tate nondegeneracy theorems use the existing separation
   property of Mathlib's character module.
 * [EvaluationDualityNaturality](EvaluationDualityNaturality.lean):
@@ -55,7 +57,7 @@ infinite abelian groups are reflexive.
   `ordinaryGroupEvaluationDuality_naturality` and
   `tateGroupEvaluationDuality_naturality` declarations prove
   compatibility with every coefficient morphism, with the actual
-  Mathlib (co)homology functor maps.
+  Mathlib (co)homology functor maps, including the usual Tate index -n-1.
 
 The categorical `rationalCircleDualHomologyIso_evaluation` and
 `shortComplexCharacterEvaluation` establish the cycle-evaluation
