@@ -30,6 +30,10 @@ open scoped ContDiff NNReal Topology
 
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
+open TruthMines.Core.Geometry.Lorentzian
+
+open KillingTransport
+
 /-! ### 1. Four-cube Bochner divergence theorem and positivity criterion on `ℝ⁴` -/
 
 /-- Squared Euclidean distance `∑_{μ=0}^3 (x_μ - p_{0,μ})²` on `ℝ⁴`. -/
@@ -1826,11 +1830,8 @@ private lemma eventually_const_mul_pow_lt_nhdsGT (C : ℝ) {c : ℝ} (hc : 0 < c
 
 private lemma contDiffOn_inv_metric_entry4 {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) (μ ν : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (g x)⁻¹ μ ν) U := by
-  intro x hx
-  exact (contDiffAt_matrix_inv_entry4
-    (fun a b => (hg.smooth a b).contDiffAt (hg.open_domain.mem_nhds hx))
-    (ne_of_lt (hg.lorentzian x hx).det_neg) μ ν).contDiffWithinAt
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (g x)⁻¹ μ ν) U :=
+  Coordinate.smooth_inv hg.smooth (fun x hx => (hg.lorentzian x hx).det_neg.ne) μ ν
 
 private lemma contDiffOn_covHessEntry4 {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) {φ : Vec4 → ℝ}
@@ -1844,7 +1845,7 @@ private lemma contDiffOn_covHessEntry4 {g : Sym2Field4} {U : Set Vec4}
       (contDiffOn_christoffel4 hg.open_domain hg.smooth hdet σ α β).mul
         (contDiffOn_pderiv4_top σ hg.open_domain hφ))
 
-private lemma contDiffOn_waveOp4 {g : Sym2Field4} {U : Set Vec4}
+lemma KillingTransport.contDiffOn_waveOp4 {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) {φ : Vec4 → ℝ}
     (hφ : ContDiffOn ℝ (⊤ : ℕ∞) φ U) :
     ContDiffOn ℝ (⊤ : ℕ∞) (waveOp4 g φ) U := by
@@ -1855,7 +1856,7 @@ private lemma contDiffOn_waveOp4 {g : Sym2Field4} {U : Set Vec4}
   exact ContDiffOn.sum fun α _ => ContDiffOn.sum fun β _ =>
     (contDiffOn_inv_metric_entry4 hg α β).mul (contDiffOn_covHessEntry4 hg hφ α β)
 
-private lemma exists_uniform_lipschitz_family_on_closedCube4
+lemma KillingTransport.exists_uniform_lipschitz_family_on_closedCube4
     {ι : Type*} [Fintype ι] {U : Set Vec4} (hU : IsOpen U)
     {p₀ : Vec4} {R₀ : ℝ} (hR₀ : 0 ≤ R₀) (hK : closedCube4 p₀ R₀ ⊆ U)
     (F : ι → Vec4 → ℝ) (hF : ∀ i : ι, ContDiffOn ℝ (⊤ : ℕ∞) (F i) U) :
@@ -2899,14 +2900,14 @@ private lemma contDiffOn_sqrt_neg_det4 {g : Sym2Field4} {U : Set Vec4}
   have hpos : 0 < -(g x).det := neg_pos.mpr (hg.lorentzian x hx).det_neg
   exact (hdet.neg.sqrt (ne_of_gt hpos)).contDiffWithinAt
 
-private lemma dirDeriv4_mul4 {η H : Vec4 → ℝ} {x : Vec4}
+lemma KillingTransport.dirDeriv4_mul4 {η H : Vec4 → ℝ} {x : Vec4}
     (hη : DifferentiableAt ℝ η x) (hH : DifferentiableAt ℝ H x) (V : Vec4) :
     dirDeriv4 (fun y => η y * H y) x V = η x * dirDeriv4 H x V + dirDeriv4 η x V * H x := by
   unfold dirDeriv4
   simp_rw [pderiv4_mul hη hH]
   simp only [Fin.sum_univ_four]; ring
 
-private lemma waveOp4_mul4 {g : Sym2Field4} {U : Set Vec4}
+lemma KillingTransport.waveOp4_mul4 {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) {η G : Vec4 → ℝ} {x : Vec4}
     (hx : x ∈ U) (hη : ContDiffAt ℝ 2 η x) (hG : ContDiffAt ℝ 2 G x) :
     waveOp4 g (fun y => η y * G y) x =
@@ -2971,7 +2972,7 @@ private lemma waveOp4_mul4 {g : Sym2Field4} {U : Set Vec4}
 /-- Smooth radial bump cutoff `η_ε(x) = bump (|x - p₀|² / ε^{20})` equal to `1` on
 `{|x - p₀|² ≤ ½ ε^{20}}` (with vanishing derivatives on `{|x - p₀|² < ½ ε^{20}}`) and
 vanishing in a neighborhood of every face of `closedCube4 p₀ (2 * ε^{10})`. -/
-private lemma exists_cube_radial_cutoff4 (p₀ : Vec4) {ε : ℝ} (hε : 0 < ε) :
+lemma KillingTransport.exists_cube_radial_cutoff4 (p₀ : Vec4) {ε : ℝ} (hε : 0 < ε) :
     ∃ η : Vec4 → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) η ∧
       (∀ x : Vec4, 0 ≤ η x ∧ η x ≤ 1) ∧
@@ -3043,12 +3044,12 @@ private lemma exists_cube_radial_cutoff4 (p₀ : Vec4) {ε : ℝ} (hε : 0 < ε)
     · have : (p₀ i - 2 * ε ^ 10) - p₀ i = -(2 * ε ^ 10) := by ring
       simp [Fin.insertNth_apply_same, this, abs_of_pos (by positivity : 0 < 2 * ε ^ 10)]
 
-private lemma sq_sum_abs_le_card_mul_sum_sq {ι : Type*} [Fintype ι] (a : ι → ℝ) :
+lemma KillingTransport.sq_sum_abs_le_card_mul_sum_sq {ι : Type*} [Fintype ι] (a : ι → ℝ) :
     (∑ k : ι, |a k|) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ k : ι, (a k) ^ 2 := by
   have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : ι => (1 : ℝ)) (fun k => |a k|)
   simpa [sq_abs] using h
 
-private lemma covDivVec4_const_mul {g : Sym2Field4} (c : ℝ) {X : VecField4} {x : Vec4}
+lemma KillingTransport.covDivVec4_const_mul {g : Sym2Field4} (c : ℝ) {X : VecField4} {x : Vec4}
     (hX : ∀ α : Fin 4, DifferentiableAt ℝ (fun y => X y α) x) :
     covDivVec4 g (fun y α => c * X y α) x = c * covDivVec4 g X x := by
   have h := covDivVec4_smul (g := g) (φ := fun _ => c) (differentiableAt_const c) hX
@@ -3057,7 +3058,7 @@ private lemma covDivVec4_const_mul {g : Sym2Field4} (c : ℝ) {X : VecField4} {x
   rw [hd0, zero_add] at h
   exact h
 
-private lemma covDivVec4_finset_sum {ι : Type*} (s : Finset ι) {g : Sym2Field4}
+lemma KillingTransport.covDivVec4_finset_sum {ι : Type*} (s : Finset ι) {g : Sym2Field4}
     {X : ι → VecField4} {x : Vec4}
     (hX : ∀ k ∈ s, ∀ α : Fin 4, DifferentiableAt ℝ (fun y => X k y α) x) :
     covDivVec4 g (fun y α => ∑ k ∈ s, X k y α) x = ∑ k ∈ s, covDivVec4 g (X k) x := by
@@ -3073,7 +3074,7 @@ private lemma covDivVec4_finset_sum {ι : Type*} (s : Finset ι) {g : Sym2Field4
   congr 1
   exact Finset.sum_comm
 
-private lemma pderiv4_exp_neg_mul4 {f_ε u : Vec4 → ℝ} (lam : ℝ) {x : Vec4}
+lemma KillingTransport.pderiv4_exp_neg_mul4 {f_ε u : Vec4 → ℝ} (lam : ℝ) {x : Vec4}
     (hf : DifferentiableAt ℝ f_ε x) (hu : DifferentiableAt ℝ u x) (μ : Fin 4) :
     pderiv4 μ (fun y => Real.exp (-lam * f_ε y) * u y) x =
       -lam * pderiv4 μ f_ε x * (Real.exp (-lam * f_ε x) * u x) +
@@ -3089,7 +3090,7 @@ private lemma pderiv4_exp_neg_mul4 {f_ε u : Vec4 → ℝ} (lam : ℝ) {x : Vec4
     rw [h1.fderiv]; simp [smul_eq_mul]
   rw [pderiv4_mul hde hu μ, hp_exp]; ring
 
-private lemma sq_add4_le (a b c d : ℝ) :
+lemma KillingTransport.sq_add4_le (a b c d : ℝ) :
     (a + b + c + d) ^ 2 ≤ 4 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) := by
   have h1 : 0 ≤ (a - b) ^ 2 + (a - c) ^ 2 + (a - d) ^ 2 +
       (b - c) ^ 2 + (b - d) ^ 2 + (c - d) ^ 2 := by positivity
@@ -3097,20 +3098,20 @@ private lemma sq_add4_le (a b c d : ℝ) :
     (a - b) ^ 2 + (a - c) ^ 2 + (a - d) ^ 2 +
     (b - c) ^ 2 + (b - d) ^ 2 + (c - d) ^ 2 by ring]
 
-private lemma sq_add2_le (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
+lemma KillingTransport.sq_add2_le (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
   have h1 : 0 ≤ (a - b) ^ 2 := sq_nonneg _
   linarith [show 2 * a ^ 2 + 2 * b ^ 2 - (a + b) ^ 2 = (a - b) ^ 2 by ring]
 
-private lemma sq_sub2_le (a b : ℝ) : (a - b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
+lemma KillingTransport.sq_sub2_le (a b : ℝ) : (a - b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
   have h1 : 0 ≤ (a + b) ^ 2 := sq_nonneg _
   linarith [show 2 * a ^ 2 + 2 * b ^ 2 - (a - b) ^ 2 = (a + b) ^ 2 by ring]
 
-private lemma two_sub_two_sq_ge (a b : ℝ) :
+lemma KillingTransport.two_sub_two_sq_ge (a b : ℝ) :
     2 * a ^ 2 - 4 * b ^ 2 ≤ (2 * a - 2 * b) ^ 2 := by
   have h1 : 0 ≤ (a - 2 * b) ^ 2 := sq_nonneg _
   linarith [show (2 * a - 2 * b) ^ 2 - (2 * a ^ 2 - 4 * b ^ 2) = 2 * (a - 2 * b) ^ 2 by ring]
 
-private lemma snd_eq_zero_of_mul_sum_sq_eq_zero {ιW ιT : Type*} [Fintype ιW] [Fintype ιT]
+lemma KillingTransport.snd_eq_zero_of_mul_sum_sq_eq_zero {ιW ιT : Type*} [Fintype ιW] [Fintype ιT]
     {v : ℝ} (hv : 0 < v) {a : ιW → ℝ} {b : ιT → ℝ}
     (h : v * ((∑ i : ιW, (a i) ^ 2) + (∑ m : ιT, (b m) ^ 2)) = 0) (j : ιT) :
     b j = 0 := by
@@ -3284,7 +3285,7 @@ private lemma pointwise_wave_carleman_step_at4
   linarith
 
 /-- Single-component pointwise transport Carleman inequality at `x`. -/
-private lemma pointwise_transport_carleman_step_at4
+lemma KillingTransport.pointwise_transport_carleman_step_at4
     {g : Sym2Field4} {c_L M₀ lam : ℝ} {f_ε η H_j : Vec4 → ℝ} {L : VecField4} {x : Vec4}
     (hc_L : 0 < c_L) (hlam_pos : 0 < lam)
     (hL_d1 : ∀ α : Fin 4, DifferentiableAt ℝ (fun y => L y α) x)
