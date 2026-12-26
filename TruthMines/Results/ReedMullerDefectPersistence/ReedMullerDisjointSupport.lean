@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.ReedMullerDefectPersistence.Statement
-public import TruthMines.Results.ReedMullerDefectPersistence.MonomialBifurcation
+public import TruthMines.Results.ReedMullerDefectPersistence.CircuitElimination
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -12,17 +12,17 @@ public import Mathlib.Tactic.Ring
 /-!
 # Dickson Weight Spectrum, 2-Adic Disjoint-Support Law, and Universal Degree-2 Product Extraction
 
-Establishes the Reed–Muller `RM(2)` structural machinery underlying `Theorem 3AR.1`:
+Establishes the Reed–Muller `RM(2)` structural machinery for quadratic Boolean maps:
 1. Exact characterization of `altMatrix f = 0` as affine Boolean functions (`AffineForm`),
    quadratic canonical reconstruction on `Fin N → ZMod 2`, and rank/weight invariance under
    invertible `𝔽₂`-affine coordinate transformations (`AffEquiv`).
-2. Dickson's rank/Hamming-weight spectrum (`Proposition 3AR.0a`) on `RM(2, N) \ {0}`:
+2. Dickson's rank/Hamming-weight spectrum on `RM(2, N) \ {0}`:
    `2 * wt(h) = 2^N + σ * 2^{N - r}` with `(altMatrix h).rank = 2 * r`, `σ ∈ {-1, 0, 1}`,
    and exact characterization of `(r = 1, σ = -1)` as products of independent affine forms.
-3. The 2-adic Reed–Muller disjoint-support Diophantine classification (`Lemma 3AR.1a`) for pairs
+3. The 2-adic Reed–Muller disjoint-support Diophantine classification for pairs
    `kbar, F ∈ RM(2) \ {0}` with `kbar * F = 0`.
-4. Universal degree-`2` product extraction (`Lemma 3AR.1b(1)`) and unrestricted-to-quadratic
-   wire-flag circuit equivalence (`Lemma 3AR.1b(2)`).
+4. Universal degree-`2` product extraction and unrestricted-to-quadratic
+   wire-flag circuit equivalence.
 -/
 
 @[expose] public section
@@ -857,7 +857,7 @@ lemma wedgeForm_comp_matrix {I J : Type} [Fintype J]
     _ = (∑ j : J, P j i₁ * a j) * (∑ j : J, P j i₂ * b j) +
           (∑ j : J, P j i₁ * b j) * (∑ j : J, P j i₂ * a j) := by rw [hL, hR]
 
-/-! ## Dickson Symplectic Decoupling and Weight Spectrum (`Proposition 3AR.0a`) -/
+/-! ## Dickson Symplectic Decoupling and Weight Spectrum -/
 
 /-- Rank of a block-diagonal matrix `[[0, 1; 1, 0], 0; 0, B']` on `Fin 2 ⊕ Fin M` equals `2 + B'.rank`. -/
 lemma rank_symplectic_block {M : ℕ} (B' : Matrix (Fin M) (Fin M) (ZMod 2)) :
@@ -1548,7 +1548,7 @@ lemma two_mul_hammingWt_affine_nonconst {N : ℕ} (ℓ : AffineForm (Fin N))
   change 2 * S1.card = 2 ^ N
   omega
 
-/-- Dickson's rank and Hamming-weight spectrum (`Proposition 3AR.0a`) on `Fin N → ZMod 2`. -/
+/-- Dickson's rank and Hamming-weight spectrum on `Fin N → ZMod 2`. -/
 theorem dickson_weight_spectrum :
     ∀ (N : ℕ) (h : (Fin N → ZMod 2) → ZMod 2),
       IsQuadraticFn h → h ≠ 0 →
@@ -1756,7 +1756,7 @@ lemma exists_wedgeForm_of_rank_le_two {I : Type} [Fintype I] [DecidableEq I]
     rw [hf_eq, wedgeForm_comp_matrix]
     exact ⟨_, _, rfl⟩
 
-/-! ## Dual-Pair Coordinate Normalization and 2-Adic Disjoint-Support Law (`Lemma 3AR.1a`) -/
+/-! ## Dual-Pair Coordinate Normalization and 2-Adic Disjoint-Support Law -/
 
 /-- Any two affine forms `ℓ₁, ℓ₂` on `Fin (M + 2)` with linearly independent linear parts over `ZMod 2`
 (`ℓ₁.lin ≠ 0`, `ℓ₂.lin ≠ 0`, `ℓ₁.lin ≠ ℓ₂.lin`) can be sent to coordinate projections `(z 0, z 1)`
@@ -2095,7 +2095,7 @@ lemma diophantine_two_adic_branch {N r₁ r₂ r₃ : ℕ} {σ₁ σ₂ σ₃ : 
     linarith
   exact ⟨hN4, hr₁_eq1, hσ₁_neg, hr₂_eq2, hr₃_eq2⟩
 
-/-- 2-Adic Disjoint-Support Diophantine Law (`Lemma 3AR.1a`). -/
+/-- 2-Adic Disjoint-Support Diophantine Law. -/
 theorem disjoint_support_rm2_classification {I : Type} [Fintype I] [DecidableEq I]
     {kbar F : (I → ZMod 2) → ZMod 2}
     (hk : IsQuadraticFn kbar) (hF : IsQuadraticFn F)
@@ -2651,9 +2651,9 @@ theorem disjoint_support_rm2_classification {I : Type} [Fintype I] [DecidableEq 
         omega
       exact ⟨M, Φ, α₀, α₁, γ₀₁, p_y, q_y, hp_ne, hq_ne, hpq_ne, fun z => ⟨hk_Φ z, hF_Φ z⟩⟩
 
-/-! ## Universal Degree-2 Product Extraction & Wire-Flag Equivalence (`Lemma 3AR.1b`) -/
+/-! ## Universal Degree-2 Product Extraction & Wire-Flag Equivalence -/
 
-/-- Universal Degree-2 Product Extraction (`Lemma 3AR.1b(1)`): for any `u, v ∈ RM(2, I)` whose
+/-- Universal Degree-2 Product Extraction: for any `u, v ∈ RM(2, I)` whose
 product `u * v` lies in `RM(2, I)`, `altMatrix (u * v)` is an `𝔽₂`-linear combination of
 `altMatrix u`, `altMatrix v`, and a single rank-`≤ 2` wedge `wedgeForm a b`. -/
 theorem degree_two_product_extraction_explicit {I : Type} [Fintype I] [DecidableEq I]
@@ -2843,7 +2843,7 @@ lemma wireComb_eval_altMatrix_eq_sum {I : Type} [Fintype I] [DecidableEq I] {k :
   · rw [altMatrix_add, ℓw.altMatrix_eq_zero, zero_add, altMatrix_sum]
     refine Finset.sum_congr rfl fun j _ => altMatrix_smul (w.gateCoeff j) (G j)
 
-/-- Wire-Flag Equivalence (`Lemma 3AR.1b(2)`): any `s`-gate `{∧, ⊕, 1}`-DAG circuit whose `AND`
+/-- Wire-Flag Equivalence: any `s`-gate `{∧, ⊕, 1}`-DAG circuit whose `AND`
 gates all compute functions in `RM(2)` is functionally equivalent to an `s`-gate quadratic
 (`ΣΠΣ`) circuit. -/
 theorem wire_flag_quadratic_circuit {I O : Type} [Fintype I] [DecidableEq I]

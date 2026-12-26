@@ -2,14 +2,14 @@
 module
 
 public import TruthMines.Results.ReedMullerDefectPersistence.Statement
-import TruthMines.Results.ReedMullerDefectPersistence.MonomialBifurcation
+import TruthMines.Results.ReedMullerDefectPersistence.CircuitElimination
 import TruthMines.Results.ReedMullerDefectPersistence.ReedMullerDisjointSupport
 
 /-!
 # Universal Rank-`4` One-Defect & Rank-`6` Two-Defect Persistence and Exact `𝔽₈`-Multiplication Complexity
 
-Proves `Claim.rankFourAndSixQuadraticDefectPersistence` (`Theorem 3AR.1`) and
-`Claim.finiteFieldMultiplicationDefectPersistence` (`Corollary 3AR.1c`).
+Proves `Claim.rankSixQuadraticTwoDefectPersistence` and
+`Claim.degreeThreeBinaryFieldMultiplicationComplexitySix`.
 -/
 
 set_option autoImplicit false
@@ -839,7 +839,7 @@ lemma finrank_outAltLin_range {I : Type} [Fintype I] [DecidableEq I] {m : ℕ}
     omega
   rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_pi, Fintype.card_fin]
 
-/-! ## Rank-`4` One-Defect Persistence (`Theorem 3AR.1(1)`) and One-Defect Normalization (`Lemma 3AR.1'`) -/
+/-! ## Rank-`4` One-Defect Persistence and One-Defect Normalization -/
 
 theorem one_defect_rank_four_persistence {I : Type} [Fintype I] [DecidableEq I] {m : ℕ}
     (hm : 1 ≤ m) (F : (I → ZMod 2) → (Fin m → ZMod 2))
@@ -942,7 +942,7 @@ lemma zmod2_norm_11 (a b g σ : ZMod 2) :
     rcases zmod2_eq_zero_or_one g with rfl | rfl <;>
     rcases zmod2_eq_zero_or_one σ with rfl | rfl <;> decide
 
-/-- One-Defect Feedback Normalization (`Lemma 3AR.1'`): if `A` is an `𝔽₂`-linear subspace of
+/-- One-Defect Feedback Normalization: if `A` is an `𝔽₂`-linear subspace of
 `(I → ZMod 2) → ZMod 2` containing the constant `1`, and `F₁, F₂ ∈ A + ⟨g⟩` satisfy
 `(fun x => F₁ x * F₂ x) + T₀ ∈ A + ⟨g⟩`, then either `(f * h) + σ • g + T₀ ∈ A` for some
 `f, h ∈ A` and `σ : ZMod 2`, or `(k * (g + C₀)) + T₀ ∈ A` for some `k, C₀ ∈ A`. -/
@@ -1985,7 +1985,7 @@ lemma type_F_rank_le_four {I O : Type} [Fintype I] [DecidableEq I]
       · exact hq_eq.trans hv
     exact hpq_ne (hp_v₀.trans hq_v₀.symm)
 
-/-! ## Universal Rank-`6` Two-Defect Persistence (`Theorem 3AR.1(2)`) -/
+/-! ## Universal Rank-`6` Two-Defect Persistence -/
 
 theorem two_defect_rank_six_persistence {I : Type} [Fintype I] [DecidableEq I] {m : ℕ}
     (hm : 2 ≤ m) (F : (I → ZMod 2) → (Fin m → ZMod 2))
@@ -2232,12 +2232,11 @@ theorem two_defect_rank_six_persistence {I : Type} [Fintype I] [DecidableEq I] {
         type_F_rank_le_four C h2 (hNonred ⟨0, h1⟩) hg₁_notQ hk_mem hC₀_mem hFQ hFnw1 hF_branch ε₀
       omega
 
-public theorem rank_four_and_six_quadratic_defect_persistence_holds :
-    Claim.rankFourAndSixQuadraticDefectPersistence :=
-  ⟨fun _ _ _ _ hm F hF hRank => one_defect_rank_four_persistence hm F hF hRank,
-   fun _ _ _ _ hm F hF hRank => two_defect_rank_six_persistence hm F hF hRank⟩
+public theorem rank_six_quadratic_two_defect_persistence_holds :
+    Claim.rankSixQuadraticTwoDefectPersistence :=
+  fun _ _ _ _ hm F hF hRank => two_defect_rank_six_persistence hm F hF hRank
 
-/-! ## Binary Extension Field Multiplication & Exact Unrestricted `𝔽₈` Complexity (`Corollary 3AR.1c`) -/
+/-! ## Binary Extension Field Multiplication & Exact Unrestricted `𝔽₈` Complexity -/
 
 lemma galoisField_two_basis_nonempty {m : ℕ} (hm : 3 ≤ m) :
     Nonempty (Module.Basis (Fin m) (ZMod 2) (GaloisField 2 m)) :=
@@ -2708,35 +2707,27 @@ lemma basisMulMap_deg3_QMCLe_six_aux
         rw [h00, h11, h22]
         simp
 
-public theorem finite_field_multiplication_defect_persistence_holds :
-    Claim.finiteFieldMultiplicationDefectPersistence := by
-  refine ⟨?_, ?_⟩
-  · intro m hm
-    refine ⟨galoisField_two_basis_nonempty hm, fun E _ _ b => ?_⟩
-    rcases basisMulMap_quadratic_and_full_rank E b with ⟨hQ, hRk⟩
-    refine ⟨hQ, hRk, ?_⟩
-    refine two_defect_rank_six_persistence (by omega : 2 ≤ m) (basisMulMap b) hQ ?_
+public theorem degree_three_binary_field_multiplication_complexity_six_holds :
+    Claim.degreeThreeBinaryFieldMultiplicationComplexitySix := by
+  refine ⟨galoisField_two_basis_nonempty (by decide : 3 ≤ 3), fun E _ _ b => ?_⟩
+  rcases basisMulMap_quadratic_and_full_rank E b with ⟨hQ, hRk⟩
+  have hQMC6 : QMCLe (basisMulMap b) 6 :=
+    @basisMulMap_deg3_QMCLe_six_aux E _ _ (fintypeOfFin3Basis E b) b
+  have hMC6 : MCLe (basisMulMap b) 6 := by
+    rcases hQMC6 with ⟨C, _, hle, hComp⟩
+    exact ⟨C, hle, hComp⟩
+  have hnotMC5 : ¬ MCLe (basisMulMap b) 5 := by
+    refine two_defect_rank_six_persistence (by decide : 2 ≤ 3) (basisMulMap b) hQ ?_
     intro c hc
     rw [hRk c hc]
-    omega
-  · refine ⟨galoisField_two_basis_nonempty (by decide : 3 ≤ 3), fun E _ _ b => ?_⟩
-    have hQMC6 : QMCLe (basisMulMap b) 6 := @basisMulMap_deg3_QMCLe_six_aux E _ _ (fintypeOfFin3Basis E b) b
-    have hMC6 : MCLe (basisMulMap b) 6 := by
-      rcases hQMC6 with ⟨C, _, hle, hComp⟩
-      exact ⟨C, hle, hComp⟩
-    rcases basisMulMap_quadratic_and_full_rank E b with ⟨hQ, hRk⟩
-    have hnotMC5 : ¬ MCLe (basisMulMap b) 5 := by
-      refine two_defect_rank_six_persistence (by decide : 2 ≤ 3) (basisMulMap b) hQ ?_
-      intro c hc
-      rw [hRk c hc]
-    have hMC_eq6 : multComplexity (basisMulMap b) = 6 := by
-      unfold multComplexity
-      apply le_antisymm
-      · exact Nat.sInf_le hMC6
-      · refine le_csInf ⟨6, hMC6⟩ fun s hs => ?_
-        by_contra hlt
-        rcases hs with ⟨C, hCle, hComp⟩
-        exact hnotMC5 ⟨C, by omega, hComp⟩
-    exact ⟨hQMC6, hMC6, hnotMC5, hMC_eq6⟩
+  have hMC_eq6 : multComplexity (basisMulMap b) = 6 := by
+    unfold multComplexity
+    apply le_antisymm
+    · exact Nat.sInf_le hMC6
+    · refine le_csInf ⟨6, hMC6⟩ fun s hs => ?_
+      by_contra hlt
+      rcases hs with ⟨C, hCle, hComp⟩
+      exact hnotMC5 ⟨C, by omega, hComp⟩
+  exact ⟨hQ, hRk, hQMC6, hMC6, hnotMC5, hMC_eq6⟩
 
 end TruthMines.Results.ReedMullerDefectPersistence
