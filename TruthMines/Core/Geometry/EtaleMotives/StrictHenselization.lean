@@ -1,6 +1,6 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleStructureGerm
-public import TruthMines.Core.Geometry.EtaleMotives.EtaleHenselianLocal
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleGeometricGerm
 public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
@@ -32,6 +32,7 @@ noncomputable section
 universe u
 open TruthMines.Core.Geometry.EtaleMotives.EtaleStructureGerm
 open TruthMines.Core.Geometry.EtaleMotives.EtaleStructureSheaf
+open TruthMines.Core.Geometry.EtaleMotives.GeometricStrictHenselization
 namespace TruthMines.Core.Geometry.EtaleMotives.StrictHenselization
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -151,17 +152,8 @@ variable {V : (Spec (.of R)).Etale}
     (v : (Φ (geometricClosedPoint R)).fiber.obj V)
 include ht in
 theorem neighborhoodLift_exists :
-    ∃ l : Spec (.of S) ⟶ V.left, l ≫ V.hom = q ∧ closedResidueMap S ≫ l = t ≫ v.left := by
-  let T := pullback q V.hom
-  let p := pullback.fst q V.hom
-  have h : closedResidueMap S ≫ q = (t ≫ v.left) ≫ V.hom := by
-    have hv : v.left ≫ V.hom = geometricClosedPoint R := Over.w v
-    rw [Category.assoc,hv,ht]
-  let y := pullback.lift (closedResidueMap S) (t ≫ v.left) h
-  obtain ⟨l,hl,hy⟩ := etaleResidualPointSection p y (pullback.lift_fst _ _ _)
-  refine ⟨l ≫ pullback.snd q V.hom,?_,?_⟩
-  · rw [Category.assoc,← pullback.condition,← Category.assoc,hl,Category.id_comp]
-  · rw [← Category.assoc,hy,pullback.lift_snd]
+    ∃ l : Spec (.of S) ⟶ V.left, l ≫ V.hom = q ∧ closedResidueMap S ≫ l = t ≫ v.left :=
+  schemeNeighborhoodLift_exists (geometricClosedPoint R) q t ht v
 
 def neighborhoodLift : Spec (.of S) ⟶ V.left :=
   (neighborhoodLift_exists R q t ht v).choose
@@ -176,43 +168,20 @@ theorem neighborhoodLift_residue :
 theorem neighborhoodLift_unique {l l' : Spec (.of S) ⟶ V.left}
     (hl : l ≫ V.hom = q) (hl' : l' ≫ V.hom = q)
     (hr : closedResidueMap S ≫ l = t ≫ v.left) (hr' : closedResidueMap S ≫ l' = t ≫ v.left) :
-    l = l' := by
-  let T := pullback q V.hom
-  let p := pullback.fst q V.hom
-  let k := pullback.lift (𝟙 (Spec (.of S))) l (by rw [Category.id_comp,hl])
-  let k' := pullback.lift (𝟙 (Spec (.of S))) l' (by rw [Category.id_comp,hl'])
-  let y := closedResidueMap S ≫ k
-  have hres : closedResidueMap S ≫ k' = y := by
-    apply pullback.hom_ext
-    · simp [k,k',y]
-    · simpa [k,k',y,Category.assoc] using hr'.trans hr.symm
-  have h := etaleSection_unique p y (σ := k) (τ := k') (pullback.lift_fst _ _ _) (pullback.lift_fst _ _ _) rfl hres
-  have h' := congrArg (fun m : Spec (.of S) ⟶ T => m ≫ pullback.snd q V.hom) h
-  simpa only [k,k',pullback.lift_snd] using h'
+    l = l' :=
+  schemeNeighborhoodLift_unique (geometricClosedPoint R) q t v hl hl' hr hr'
 
 theorem neighborhoodLift_natural {W : (Spec (.of R)).Etale} (g : V ⟶ W) :
-    neighborhoodLift R q t ht v ≫ g.left = neighborhoodLift R q t ht ((Φ (geometricClosedPoint R)).fiber.map g v) := by
-  apply neighborhoodLift_unique R q t ((Φ (geometricClosedPoint R)).fiber.map g v)
-  · rw [Category.assoc,MorphismProperty.Over.w g,neighborhoodLift_over]
-  · exact neighborhoodLift_over R q t ht _
-  · rw [← Category.assoc,neighborhoodLift_residue,Category.assoc]
-    rfl
-  · exact neighborhoodLift_residue R q t ht _
+    neighborhoodLift R q t ht v ≫ g.left = neighborhoodLift R q t ht ((Φ (geometricClosedPoint R)).fiber.map g v) :=
+  schemeNeighborhoodLift_natural (geometricClosedPoint R) q t ht v g
 
 def extendOver : strictHenselization R ⟶ CommRingCat.of S :=
-  (Φ (geometricClosedPoint R)).presheafFiberDesc
-    (fun V v => (neighborhoodLift R q t ht v).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of S)).hom) (by
-      intro V W g v
-      change g.left.appTop ≫ (neighborhoodLift R q t ht v).appTop ≫ _ =
-        (neighborhoodLift R q t ht ((Φ (geometricClosedPoint R)).fiber.map g v)).appTop ≫ _
-      have hh : g.left.appTop ≫ (neighborhoodLift R q t ht v).appTop = (neighborhoodLift R q t ht v ≫ g.left).appTop :=
-        (Scheme.Hom.comp_appTop _ _).symm
-      rw [reassoc_of% hh,neighborhoodLift_natural])
+  extendOverScheme (geometricClosedPoint R) q t ht
 
 @[reassoc] theorem extendOver_germ :
     (Φ (geometricClosedPoint R)).toPresheafFiber V v (structurePresheaf (Spec (.of R))) ≫ extendOver R q t ht =
       (neighborhoodLift R q t ht v).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of S)).hom :=
-  Point.toPresheafFiber_presheafFiberDesc _ _ _ _ _
+  extendOverScheme_germ (geometricClosedPoint R) q t ht v
 
 theorem extendOver_base :
     baseMap R ≫ extendOver R q t ht = Spec.preimage q := by
@@ -228,25 +197,8 @@ theorem extendOver_base :
 
 theorem extendOver_residue :
     extendOver R q t ht ≫ CommRingCat.ofHom (residue S) =
-      strictEvaluation R ≫ Spec.preimage t := by
-  apply (Φ (geometricClosedPoint R)).presheafFiber_hom_ext
-  intro V v
-  rw [extendOver_germ_assoc, evaluation_germ_assoc (geometricClosedPoint R) v]
-  change (neighborhoodLift R q t ht v).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of S)).hom ≫
-      CommRingCat.ofHom (residue S) = v.left.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of (ΩR R))).hom ≫ Spec.preimage t
-  have h := congrArg (fun k : Spec (.of (ResidueField S)) ⟶ V.left => k.appTop)
-    (neighborhoodLift_residue R q t ht v)
-  have h' : (closedResidueMap S).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of (ResidueField S))).hom =
-      (Scheme.ΓSpecIso (CommRingCat.of S)).hom ≫ CommRingCat.ofHom (residue S) :=
-    Scheme.ΓSpecIso_naturality _
-  have ht' := Scheme.ΓSpecIso_naturality (Spec.preimage t)
-  rw [Spec.map_preimage] at ht'
-  calc
-    _ = (closedResidueMap S ≫ neighborhoodLift R q t ht v).appTop ≫
-        (Scheme.ΓSpecIso (CommRingCat.of (ResidueField S))).hom := by
-      rw [Scheme.Hom.comp_appTop,Category.assoc,h']
-    _ = (t ≫ v.left).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of (ResidueField S))).hom := by rw [h]
-    _ = _ := by rw [Scheme.Hom.comp_appTop,Category.assoc,ht']
+      strictEvaluation R ≫ Spec.preimage t :=
+  extendOverScheme_residue (geometricClosedPoint R) q t ht
 
 /-- The homomorphism of the universal property is itself local. -/
 instance extendOver_isLocalHom : IsLocalHom (extendOver R q t ht).hom := by
