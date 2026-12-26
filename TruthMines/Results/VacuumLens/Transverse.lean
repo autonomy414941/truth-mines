@@ -1,0 +1,124 @@
+module
+
+public import TruthMines.Results.VacuumLens.Inverse
+public import TruthMines.Results.VacuumLens.Projection
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# A mixed angular derivative and the transverse spin
+-/
+
+public section
+
+namespace TruthMines.Results.VacuumLens
+
+open Finset
+
+namespace Exterior
+variable {e : Exterior}
+
+/-- The slope in the e₁ direction and the mixed angular derivative.
+Use the determinant in the unit rotation frame at the junction. -/
+theorem Cut.derivatives (p : e.Cut) :
+    e.slope11 = 1/e.A.r ∧ e.slope12 = 0 := by
+  simpa [p.direction] using p.junction.jet
+
+@[expose] noncomputable def innerEnergy (e : Exterior) :=
+  ∑ i ∈ e.A.inside, i*e.A.time i^2
+
+@[expose] noncomputable def width (e : Exterior) := e.A.r/(1+e.A.u)
+@[expose] noncomputable def capacity (e : Exterior) :=
+  1/e.A.r - 1 - e.B.r*e.slope^2
+
+theorem Cut.inner_time (p : e.Cut) :
+    e.width*(e.B.jump^2-∑ i ∈ e.A.inside, e.A.time i^2) = 1 := by
+  have hr := p.left.pos
+  have hu := p.left.one_u
+  rw [p.left.time_coeff]
+  unfold Chain.timeNorm width
+  rw [p.left.split,p.left.time_sq]
+  field_simp
+  unfold Chain.u
+  ring
+
+theorem Cut.inner_orthogonal (p : e.Cut) :
+    ∑ i ∈ e.A.inside, e.A.time i * e.k i = e.B.jump * e.k' e.h := by
+  have h := p.junction.mixed_value
+  have hs : ∑ i ∈ e.A.inside, (e.A.time i-e.A.p*e.A.axis i)*e.k i =
+      (∑ i ∈ e.A.inside, e.A.time i*e.k i) -
+        e.A.p*(∑ i ∈ e.A.inside, e.A.axis i*e.k i) := by
+    rw [mul_sum, ← sum_sub_distrib]
+    exact sum_congr rfl fun _ _ => by ring
+  have ht : ∑ j ∈ e.B.corners e.h, e.A.p*e.B.oppAxis j*e.k' j =
+      e.A.p*(∑ j ∈ e.B.corners e.h, e.B.oppAxis j*e.k' j) := by
+    rw [mul_sum]
+    exact sum_congr rfl fun _ _ => by ring
+  have hv := p.derivatives.2
+  unfold slope12 at hv
+  rw [hs,ht] at h
+  linarith only [h,congrArg (e.A.p * ·) hv]
+
+theorem Regular.tip_cost (p : e.Regular) :
+    e.k' e.B.tip^2 = e.B.r*e.slope^2 := by
+  have h : e.k' e.B.tip = -e.slope*e.B.oppAxis e.B.tip := by
+    unfold k' slope D
+    rw [p.right.opposite_tip]
+    ring
+  rw [h,mul_pow,neg_sq,p.right.opp_sq,mul_comm]
+
+theorem Regular.inner_norm (p : e.Regular) :
+    (∑ i ∈ e.A.inside, e.k i^2) - e.k' e.h^2 ≤ e.capacity := by
+  have h : e.k' e.B.tip^2 ≤ ∑ j ∈ e.B.corners e.h, e.k' j^2 :=
+    single_le_sum (f := fun j => e.k' j ^ 2) (fun _ _ => sq_nonneg _) p.right.tip_corner
+  have hs := p.derivatives.1
+  unfold slope11 at hs
+  unfold capacity
+  linarith only [p.tip_cost, h, hs]
+
+theorem Cut.inner_moment (p : e.Cut) :
+    ∑ i ∈ e.A.inside, i*e.A.time i*e.k i = e.B.spin := by
+  have h₁ : e.A.tip * e.k' e.h = e.B.oppFree e.h - e.A.f*e.B.oppAxis e.h := by
+    unfold k'
+    rw [show e.h+(e.A.tip-e.h)=e.A.tip by ring]
+    exact mul_div_cancel₀ _ (p.length.trans p.left.separated).ne'
+  have h₂ : ∑ i ∈ e.A.inside, i*e.A.time i*e.k i =
+      e.A.tip * (∑ i ∈ e.A.inside, e.A.time i*e.k i) -
+      (∑ i ∈ e.A.inside, e.A.time i*e.A.free i) +
+      e.A.f * (∑ i ∈ e.A.inside, e.A.time i*e.A.axis i) := by
+    rw [mul_sum,mul_sum,← sum_sub_distrib,← sum_add_distrib]
+    refine sum_congr rfl fun i hi => ?_
+    have hm : (e.A.tip-i)*e.k i = e.A.free i - e.A.f*e.A.axis i :=
+      mul_div_cancel₀ _ (sub_pos.mpr (p.left.inner_lt hi)).ne'
+    linear_combination -e.A.time i*hm
+  have h₃ := p.left.mixed_coeff
+  unfold Chain.product at h₃
+  rw [p.left.split] at h₃
+  have h₄ := p.matched_spin
+  rw [p.left.split, p.left.angle_tip] at h₄
+  rw [h₂,p.inner_orthogonal]
+  linarith only [congrArg (e.B.jump * ·) h₁,congrArg (e.A.f * ·) h₃,h₄]
+
+theorem Cut.width_pos (p : e.Cut) : 0 < e.width := by
+  have := p.left.one_u
+  exact div_pos p.left.pos (by linarith)
+
+theorem Cut.inner_energy (p : e.Cut) :
+    e.A.energy = e.A.tip*e.A.p^2/e.A.r+e.innerEnergy := by
+  unfold Chain.energy innerEnergy
+  rw [p.left.split,p.left.time_sq,mul_div_assoc]
+
+theorem Regular.inner_bound (p : e.Regular)
+    {t : ℝ} (ht : ∀ i ∈ e.A.inside, i ≤ t) :
+    e.B.spin^2 ≤ e.capacity*(e.innerEnergy*(t+e.width*e.innerEnergy)) := by
+  exact timeCoefficient p.width_pos p.inner_time p.inner_orthogonal (fun i hi =>
+    ⟨p.length.le.trans (p.left.bounds _ (mem_erase.mp hi).2).1,ht i hi⟩)
+    rfl p.inner_moment p.inner_norm
+
+end Exterior
+
+end TruthMines.Results.VacuumLens
