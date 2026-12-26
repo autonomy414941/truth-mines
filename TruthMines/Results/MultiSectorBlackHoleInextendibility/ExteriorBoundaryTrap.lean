@@ -1068,7 +1068,6 @@ private lemma g_form_field_pullbackChart4_eq
     simp only [Fin.sum_univ_four, map_add, map_smul]
     unfold mvfderiv
     simp only [ContinuousLinearMap.comp_apply]
-    congr 1
     rw [AtlasChart.push_field c hc u hι_src,
       AtlasChart.push_field c hc (basisVec4 0) hι_src,
       AtlasChart.push_field c hc (basisVec4 1) hι_src,
@@ -1943,6 +1942,2312 @@ private lemma local_radial_additivity_implies_affine_geodesic4
   exact ⟨c_ab, rfl, rfl, hc_ab_fc, hc_ab_geo, hc_ab_maps, hc_ab_pt,
     h0_strict, hc_ab_param, himg_eq⟩
 
+/-- Inside any Whitehead `ConvexNormalRegion R`, any two unit-interval affine geodesic curves
+connecting the same endpoints `p, q ∈ R.region` and remaining inside `R.region` on `[0, 1]` agree
+pointwise on `[0, 1]`. -/
+private lemma whitehead_unique_unit_geodesic4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)}
+    (R : ConvexNormalRegion D) {p q : M} (hp : p ∈ R.region) (hq : q ∈ R.region)
+    {η₁ η₂ : ℝ → M} {α₁ β₁ α₂ β₂ : ℝ}
+    (hα₁ : α₁ < 0) (hβ₁ : 1 < β₁) (hα₂ : α₂ < 0) (hβ₂ : 1 < β₂)
+    (hgeo₁ : IsGeodesicOn D η₁ (Set.Ioo α₁ β₁))
+    (hgeo₂ : IsGeodesicOn D η₂ (Set.Ioo α₂ β₂))
+    (h0₁ : η₁ 0 = p) (h1₁ : η₁ 1 = q)
+    (h0₂ : η₂ 0 = p) (h1₂ : η₂ 1 = q)
+    (hmaps₁ : MapsTo η₁ (Set.Icc 0 1) R.region)
+    (hmaps₂ : MapsTo η₂ (Set.Icc 0 1) R.region) :
+    Set.EqOn η₁ η₂ (Set.Icc 0 1) := by
+  let xp : Vec4 := R.chart p
+  let xq : Vec4 := R.chart q
+  have hxp : xp ∈ R.domain := R.coordinates_mem hp
+  have hxq : xq ∈ R.domain := R.coordinates_mem hq
+  have hsymm_p : R.chart.symm xp = p := R.chart.left_inv (R.chart_mem hp)
+  have hsymm_q : R.chart.symm xq = q := R.chart.left_inv (R.chart_mem hq)
+  obtain ⟨_, _, _, _, _, huniq⟩ := R.family.segment xp hxp xq hxq
+  have heq₁ := huniq α₁ β₁ hα₁ hβ₁ η₁ hgeo₁
+    (h0₁.trans hsymm_p.symm) (h1₁.trans hsymm_q.symm)
+    (fun s hs => ⟨R.chart_mem (hmaps₁ hs), R.coordinates_mem (hmaps₁ hs)⟩)
+  have heq₂ := huniq α₂ β₂ hα₂ hβ₂ η₂ hgeo₂
+    (h0₂.trans hsymm_p.symm) (h1₂.trans hsymm_q.symm)
+    (fun s hs => ⟨R.chart_mem (hmaps₂ hs), R.coordinates_mem (hmaps₂ hs)⟩)
+  exact fun s hs => (heq₁ hs).trans (heq₂ hs).symm
+
+/-- Affine reparameterization of a unit-interval future-causal affine geodesic piece `c` onto a
+subinterval `[s₀, s₁] ⊆ [0, 1]` (`s₀ < s₁`), yielding a unit-interval future-causal affine geodesic
+piece from `c.curve s₀` to `c.curve s₁`. -/
+private lemma affinePieceSubinterval4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)}
+    {x y : M} (c : SmoothCurvePiece I₄ x y)
+    (hst : c.start = 0) (hfi : c.finish = 1)
+    (hfc : c.IsFutureCausal T) (hgeo : c.IsAffineGeodesic D)
+    {s₀ s₁ : ℝ} (hs₀ : 0 ≤ s₀) (hs₀₁ : s₀ < s₁) (hs₁ : s₁ ≤ 1) :
+    ∃ c_sub : SmoothCurvePiece I₄ (c.curve s₀) (c.curve s₁),
+      c_sub.start = 0 ∧ c_sub.finish = 1 ∧
+      (∀ r : ℝ, c_sub.curve r = c.curve ((s₁ - s₀) * r + s₀)) ∧
+      c_sub.IsFutureCausal T ∧
+      c_sub.IsAffineGeodesic D := by
+  have hΔ : 0 < s₁ - s₀ := sub_pos.mpr hs₀₁
+  rcases hgeo with ⟨α, β, hα, hβ, hgeo_on⟩
+  rw [hst] at hα; rw [hfi] at hβ
+  let α' : ℝ := (α - s₀) / (s₁ - s₀)
+  let β' : ℝ := (β - s₀) / (s₁ - s₀)
+  have hα'_neg : α' < 0 := div_neg_of_neg_of_pos (by linarith only [hα, hs₀]) hΔ
+  have hβ'_gt1 : 1 < β' := (one_lt_div hΔ).mpr (by linarith only [hβ, hs₁])
+  have hmaps_ioo : MapsTo (fun r : ℝ => (s₁ - s₀) * r + s₀) (Set.Ioo α' β') (Set.Ioo α β) := by
+    intro r hr
+    have h1 : α - s₀ < r * (s₁ - s₀) := (div_lt_iff₀ hΔ).mp hr.1
+    have h2 : r * (s₁ - s₀) < β - s₀ := (lt_div_iff₀ hΔ).mp hr.2
+    exact ⟨by nlinarith only [h1], by nlinarith only [h2]⟩
+  have hgeo_sub : IsGeodesicOn D (c.curve ∘ fun r : ℝ => (s₁ - s₀) * r + s₀) (Set.Ioo α' β') :=
+    hgeo_on.affine_comp isOpen_Ioo isOpen_Ioo (s₁ - s₀) s₀ hmaps_ioo
+  have hsub_ioo : Set.Icc (0 : ℝ) 1 ⊆ Set.Ioo α' β' :=
+    fun _ hr => ⟨hα'_neg.trans_le hr.1, hr.2.trans_lt hβ'_gt1⟩
+  let c_sub : SmoothCurvePiece I₄ (c.curve s₀) (c.curve s₁) :=
+    { start := 0
+      finish := 1
+      ordered := zero_lt_one
+      curve := c.curve ∘ fun r : ℝ => (s₁ - s₀) * r + s₀
+      start_eq := by dsimp; congr 1; ring
+      finish_eq := by dsimp; congr 1; ring
+      smooth := fun r hr => hgeo_sub.1.contMDiffAt (isOpen_Ioo.mem_nhds (hsub_ioo hr)) }
+  refine ⟨c_sub, rfl, rfl, fun _ => rfl, ?_, ⟨α', β', hα'_neg, hβ'_gt1, hgeo_sub⟩⟩
+  intro r hr
+  let u_r : ℝ := (s₁ - s₀) * r + s₀
+  have hu_icc : u_r ∈ Set.Icc c.start c.finish := by
+    rw [hst, hfi]
+    exact ⟨by dsimp [u_r]; nlinarith only [hs₀, hΔ, hr.1],
+      by dsimp [u_r]; nlinarith only [hs₁, hΔ, hr.2]⟩
+  have hmd : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ c.curve u_r :=
+    (c.smooth u_r hu_icc).mdifferentiableAt (by simp)
+  have hvel := curveVelocity_affine_comp (a := s₁ - s₀) (b := s₀) (t := r) hmd
+  obtain ⟨⟨hvv, hTv⟩, hne⟩ := hfc u_r hu_icc
+  change g.FutureCausalAt (T.field (c.curve u_r))
+      (curveVelocity (I := I₄) (c.curve ∘ fun s : ℝ => (s₁ - s₀) * s + s₀) r) ∧
+    curveVelocity (I := I₄) (c.curve ∘ fun s : ℝ => (s₁ - s₀) * s + s₀) r ≠ 0
+  rw [hvel]
+  refine ⟨⟨?_, ?_⟩, smul_ne_zero hΔ.ne' hne⟩
+  · simp only [map_smul, smul_apply, smul_eq_mul]
+    have hΔ2 : 0 ≤ (s₁ - s₀) * (s₁ - s₀) := mul_nonneg hΔ.le hΔ.le
+    nlinarith only [hvv, hΔ2]
+  · simp only [map_smul, smul_eq_mul]
+    exact mul_nonpos_of_nonneg_of_nonpos hΔ.le hTv
+
 end LocalAffineGeodesicAndGluing
+
+/-! ### 4. Maximizing Boundary Chains, Exterior Timelike-Completeness Contradiction, and Open-Future-Set Recentering -/
+
+section ExteriorBoundaryTrapConstruction
+
+/-- Vertical straight-line `ExtCausalPiece4` `s ↦ joinTimeSpatial4 s x` on `[t₁, t₂]` inside
+`Metric.ball 0 R_box`, together with the lower bound `(9 / 10) * (t₂ - t₁) ≤ length`. -/
+private lemma exists_verticalExtPiece4
+    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
+    (g_ext : ContinuousLorentzianMetric4 M_ext)
+    {c : OpenPartialHomeomorph M_ext Vec4}
+    (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
+    {R_box : ℝ} (hball_tgt : Metric.ball (0 : Vec4) R_box ⊆ c.target)
+    (hnear : ∀ y ∈ Metric.ball (0 : Vec4) R_box, ∀ a b : Fin 4,
+      |cMetricInChart4 g_ext c y a b - etaMat4 a b| ≤ (1 / 500 : ℝ))
+    (x : Vec3) {t₁ t₂ : ℝ} (ht : t₁ < t₂)
+    (hin_ball : ∀ s ∈ Set.Icc t₁ t₂, joinTimeSpatial4 s x ∈ Metric.ball (0 : Vec4) R_box) :
+    ∃ p : ExtCausalPiece4 g_ext c R_box (joinTimeSpatial4 t₁ x) (joinTimeSpatial4 t₂ x),
+      p.start = t₁ ∧ p.finish = t₂ ∧
+      (∀ s, p.curve s = joinTimeSpatial4 s x) ∧
+      (9 / 10 : ℝ) * (t₂ - t₁) ≤ p.length := by
+  let β : ℝ → Vec4 := fun s => joinTimeSpatial4 s x
+  have hβ_eq : β = fun s : ℝ => joinTimeSpatial4 0 x + s • basisVec4 0 := by
+    funext s
+    ext a
+    refine Fin.cases ?_ (fun i => ?_) a
+    · simp [β, joinTimeSpatial4, basisVec4_apply]
+    · simp [β, joinTimeSpatial4, basisVec4_apply, Fin.succ_ne_zero]
+  have hβ_cd : ContDiff ℝ (⊤ : ℕ∞) β := by
+    rw [hβ_eq]
+    exact contDiff_const.add (contDiff_id.smul contDiff_const)
+  have hβ_hd : ∀ s : ℝ, HasDerivAt β (basisVec4 0) s := by
+    intro s
+    rw [hβ_eq]
+    simpa using ((hasDerivAt_id s).smul_const (basisVec4 0)).const_add (joinTimeSpatial4 0 x)
+  have hβ_deriv : ∀ s : ℝ, deriv β s = basisVec4 0 := fun s => (hβ_hd s).deriv
+  have h00_le : ∀ s ∈ Set.Icc t₁ t₂,
+      cMetricInChart4 g_ext c (β s) 0 0 ≤ (-499 / 500 : ℝ) := by
+    intro s hs
+    have h := (abs_le.mp (hnear (β s) (hin_ball s hs) 0 0)).2
+    dsimp [etaMat4] at h
+    linarith only [h]
+  let p : ExtCausalPiece4 g_ext c R_box (joinTimeSpatial4 t₁ x) (joinTimeSpatial4 t₂ x) :=
+    { start := t₁
+      finish := t₂
+      ordered := ht
+      curve := β
+      start_eq := rfl
+      finish_eq := rfl
+      smooth := fun s _ => hβ_cd.contDiffAt
+      in_ball := hin_ball
+      dt_pos := fun s _ => by rw [hβ_deriv s]; simp [basisVec4_apply]
+      causal := fun s hs => by
+        rw [hβ_deriv s]
+        have hsum : (∑ a : Fin 4, ∑ b : Fin 4,
+            cMetricInChart4 g_ext c (β s) a b * basisVec4 0 a * basisVec4 0 b) =
+            cMetricInChart4 g_ext c (β s) 0 0 := by
+          simp [basisVec4_apply]
+        rw [hsum]
+        linarith only [h00_le s hs] }
+  refine ⟨p, rfl, rfl, fun _ => rfl, ?_⟩
+  have hsp_ge : ∀ s ∈ Set.Icc t₁ t₂, (9 / 10 : ℝ) ≤ p.speed s := by
+    intro s hs
+    dsimp [ExtCausalPiece4.speed, p]
+    rw [hβ_deriv s]
+    have hsum : (∑ a : Fin 4, ∑ b : Fin 4,
+        cMetricInChart4 g_ext c (β s) a b * basisVec4 0 a * basisVec4 0 b) =
+        cMetricInChart4 g_ext c (β s) 0 0 := by
+      simp [basisVec4_apply]
+    rw [hsum]
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 9 / 10)]
+    apply Real.sqrt_le_sqrt
+    linarith only [h00_le s hs]
+  have hi_sp : IntervalIntegrable p.speed volume t₁ t₂ :=
+    (p.speed_continuousOn hc hball_tgt).intervalIntegrable_of_Icc ht.le
+  calc (9 / 10 : ℝ) * (t₂ - t₁)
+      = ∫ _ in t₁..t₂, (9 / 10 : ℝ) := by
+          rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+    _ ≤ ∫ s in t₁..t₂, p.speed s :=
+        intervalIntegral.integral_mono_on ht.le intervalIntegrable_const hi_sp hsp_ge
+    _ = p.length := rfl
+
+/-- Finite telescoping additivity for `L_sub k` along an arithmetic progression `τ j = a + j * h`. -/
+private lemma eventually_sum_L_sub_grid4
+    {t_0 t_star : ℝ} {L_sub : ℕ → ℝ → ℝ → ℝ}
+    (hL_add : ∀ a m b : ℝ, t_0 ≤ a → a ≤ m → m ≤ b → b < t_star →
+      ∀ᶠ k in atTop, L_sub k a b = L_sub k a m + L_sub k m b)
+    {h_step : ℝ} (hh_pos : 0 < h_step) :
+    ∀ m : ℕ, t_0 + (m : ℝ) * h_step < t_star →
+      ∀ᶠ k in atTop,
+        (m = 0 → True) ∧
+        (1 ≤ m →
+          L_sub k t_0 (t_0 + (m : ℝ) * h_step) =
+            ∑ j ∈ Finset.range m,
+              L_sub k (t_0 + (j : ℝ) * h_step) (t_0 + ((j + 1 : ℕ) : ℝ) * h_step)) := by
+  intro m hm_lt
+  induction m with
+  | zero =>
+    exact Eventually.of_forall fun _ => ⟨fun _ => trivial, fun h => by omega⟩
+  | succ m ih =>
+    rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+    · refine Eventually.of_forall fun k => ⟨fun _ => trivial, fun _ => ?_⟩
+      simp
+    · have hm_lt' : t_0 + (m : ℝ) * h_step < t_star := by
+        push_cast at hm_lt
+        linarith only [hm_lt, hh_pos]
+      have h1 := ih hm_lt'
+      have h2 := hL_add t_0 (t_0 + (m : ℝ) * h_step) (t_0 + ((m + 1 : ℕ) : ℝ) * h_step)
+        le_rfl
+        (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg m) hh_pos.le))
+        (by push_cast; linarith only [hh_pos])
+        hm_lt
+      filter_upwards [h1, h2] with k hk1 hk2
+      refine ⟨fun _ => trivial, fun _ => ?_⟩
+      rw [Finset.sum_range_succ, ← hk1.2 hm_pos, hk2]
+
+/-- Overlapping Whitehead splicing of `γ_lim` on `[t_0, t_star)` into a single future-directed
+timelike `maximalGeodesic D hreg u₀` and contradiction with exterior timelike geodesic completeness
+whenever `γ_lim '' [t_0, t_star)` avoids `B_int` and has no limit in `M` as `t ↑ t_star`. -/
+private lemma exists_hit_in_B_int_of_local_whitehead_limit4
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)}
+    (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
+    (hmet : g.toPseudoRiemannianMetric.Compatible D)
+    {B_int : Set M}
+    (hcomp : ∀ u : TangentBundle I₄ M,
+      u.1 ∉ B_int →
+      T.FutureTimelikeAt u.1 u.2 →
+      (∀ t : ℝ, 0 ≤ t → t ∈ GeodesicFlow.geodesicTimeDomain D hreg u →
+        GeodesicFlow.maximalGeodesic D hreg u t ∉ B_int) →
+      ∀ t : ℝ, 0 ≤ t → t ∈ GeodesicFlow.geodesicTimeDomain D hreg u)
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (hc0 : IsProperC0Extension4 g g_ext ι)
+    {c : OpenPartialHomeomorph M_ext Vec4}
+    (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
+    {R_box : ℝ} (hball_tgt : Metric.ball (0 : Vec4) R_box ⊆ c.target)
+    (hnear : ∀ y ∈ Metric.ball (0 : Vec4) R_box, ∀ a b : Fin 4,
+      |cMetricInChart4 g_ext c y a b - etaMat4 a b| ≤ (1 / 500 : ℝ))
+    (q_def : M)
+    {t_0 t_star b_pos δ : ℝ}
+    (ht_lt : t_0 < t_star) (hb_pos : b_pos ∈ Set.Ioo t_0 t_star) (hδ_pos : 0 < δ)
+    {γ_lim : ℝ → M}
+    (hγ_src : ∀ t ∈ Set.Ico t_0 t_star,
+      γ_lim t ∈ (TruthMines.StrongCosmicCensorship.pullbackChart4
+        (toSCProperC0_trap hc0) c hc q_def).source)
+    (hγ_ball : ∀ t ∈ Set.Ico t_0 t_star,
+      (TruthMines.StrongCosmicCensorship.pullbackChart4
+        (toSCProperC0_trap hc0) c hc q_def) (γ_lim t) ∈ Metric.ball (0 : Vec4) R_box)
+    (hγ_T : ∀ t ∈ Set.Ico t_0 t_star,
+      g_ext.form (ι (γ_lim t)) (mfderiv I₄ I₄ ι (γ_lim t) (T.field (γ_lim t)))
+        (AtlasChart.field c (basisVec4 0) (ι (γ_lim t))) < 0)
+    (hγ_time : ∀ t ∈ Set.Ico t_0 t_star,
+      ((TruthMines.StrongCosmicCensorship.pullbackChart4
+        (toSCProperC0_trap hc0) c hc q_def) (γ_lim t)) 0 = t)
+    (hno_lim : ∀ q : M, ¬ Tendsto γ_lim (nhdsWithin t_star (Set.Iio t_star)) (nhds q))
+    {L_sub : ℕ → ℝ → ℝ → ℝ}
+    (hL_add : ∀ a m b : ℝ, t_0 ≤ a → a ≤ m → m ≤ b → b < t_star →
+      ∀ᶠ k in atTop, L_sub k a b = L_sub k a m + L_sub k m b)
+    (hL_pos : ∀ᶠ k in atTop, (1 / 10 : ℝ) * δ ≤ L_sub k t_0 b_pos)
+    (h_loc_geo : ∀ t ∈ Set.Ico t_0 t_star,
+      ∃ (R : ConvexNormalRegion D) (η_t : ℝ),
+        0 < η_t ∧ t + η_t < t_star ∧
+        ∀ a b : ℝ, t_0 ≤ a → a < b → t - η_t < a → b < t + η_t →
+          (∀ s ∈ Set.Icc a b, γ_lim s ∈ R.region) ∧
+          ∃ c_ab : SmoothCurvePiece I₄ (γ_lim a) (γ_lim b),
+            c_ab.start = 0 ∧ c_ab.finish = 1 ∧
+            c_ab.IsFutureCausal T ∧ c_ab.IsAffineGeodesic D ∧
+            MapsTo c_ab.curve (Set.Icc 0 1) R.region ∧
+            Tendsto (fun k => L_sub k a b) atTop (nhds (c_ab.properTime g)) ∧
+            StrictMonoOn
+              (fun s => ((TruthMines.StrongCosmicCensorship.pullbackChart4
+                (toSCProperC0_trap hc0) c hc q_def) (c_ab.curve s)) 0)
+              (Set.Icc 0 1) ∧
+            (∀ s ∈ Set.Icc (0 : ℝ) 1,
+              c_ab.curve s =
+                γ_lim (((TruthMines.StrongCosmicCensorship.pullbackChart4
+                  (toSCProperC0_trap hc0) c hc q_def) (c_ab.curve s)) 0)) ∧
+            c_ab.curve '' Set.Icc 0 1 = γ_lim '' Set.Icc a b) :
+    ∃ t_hit ∈ Set.Ico t_0 t_star, γ_lim t_hit ∈ B_int := by
+  classical
+  by_contra hno_hit
+  push Not at hno_hit
+  let cp := TruthMines.StrongCosmicCensorship.pullbackChart4
+    (toSCProperC0_trap hc0) c hc q_def
+  -- 1. Fix an initial Whitehead region `(R₀, η₀)` at `t_0` and base initial tangent vector `u₀`
+  obtain ⟨R₀, η₀, hη₀_pos, hη₀_lt, hR₀_spec⟩ := h_loc_geo t_0 ⟨le_rfl, ht_lt⟩
+  let b₀ : ℝ := t_0 + η₀ / 2
+  have hb₀_gt : t_0 < b₀ := by dsimp [b₀]; linarith only [hη₀_pos]
+  have hb₀_lt_η : b₀ < t_0 + η₀ := by dsimp [b₀]; linarith only [hη₀_pos]
+  have hb₀_lt_star : b₀ < t_star := hb₀_lt_η.trans hη₀_lt
+  obtain ⟨hγ_R₀, c_init, hci_st, hci_fi, hci_fc, hci_geo, hci_maps, _, hci_strict, hci_param,
+      hci_img⟩ :=
+    hR₀_spec t_0 b₀ le_rfl hb₀_gt (by linarith only [hη₀_pos]) hb₀_lt_η
+  let u₀ : TangentBundle I₄ M := tangentLift (E := Vec4) c_init.curve 0
+  have hu₀_base : u₀.1 = γ_lim t_0 := by
+    change c_init.curve 0 = γ_lim t_0
+    rw [← hci_st, c_init.start_eq]
+  have hu₀_fc : g.FutureCausalAt (T.field u₀.1) u₀.2 ∧ u₀.2 ≠ 0 := by
+    have h0_mem : (0 : ℝ) ∈ Set.Icc c_init.start c_init.finish := by
+      rw [hci_st, hci_fi]; exact ⟨le_rfl, zero_le_one⟩
+    exact hci_fc 0 h0_mem
+  let γ_max : ℝ → M := GeodesicFlow.maximalGeodesic D hreg u₀
+  let J_max : Set ℝ := GeodesicFlow.geodesicTimeDomain D hreg u₀
+  have hJ_open : IsOpen J_max := GeodesicFlow.geodesicTimeDomain_open D hreg u₀
+  have hJ_ord : J_max.OrdConnected := GeodesicFlow.geodesicTimeDomain_interval D hreg u₀
+  have h0_J : (0 : ℝ) ∈ J_max := GeodesicFlow.geodesicTimeDomain_zero D hreg u₀
+  -- `γ_max` agrees with `c_init.curve` on `[0, 1]`
+  have hinit_max : Set.Icc (0 : ℝ) 1 ⊆ J_max ∧ Set.EqOn γ_max c_init.curve (Set.Icc 0 1) := by
+    rcases hci_geo with ⟨α_i, β_i, hα_i, hβ_i, hgeo_i⟩
+    rw [hci_st] at hα_i; rw [hci_fi] at hβ_i
+    have h0_ioo : (0 : ℝ) ∈ Set.Ioo α_i β_i := ⟨hα_i, zero_lt_one.trans hβ_i⟩
+    obtain ⟨hdom, heq⟩ := GeodesicFlow.maximalGeodesic_maximal D hreg u₀
+      isOpen_Ioo Set.ordConnected_Ioo h0_ioo hgeo_i rfl
+    have hsub : Set.Icc (0 : ℝ) 1 ⊆ Set.Ioo α_i β_i :=
+      fun _ hs => ⟨hα_i.trans_le hs.1, hs.2.trans_lt hβ_i⟩
+    exact ⟨hsub.trans hdom, heq.mono hsub⟩
+  -- 2. Uniform-grid splicing lemma: for EVERY `b ∈ (t_0, t_star)`, `γ_max` reaches `γ_lim b` at
+  --    some `S_b > 0` with `[0, S_b] ⊆ J_max`, `γ_max '' [0, S_b] = γ_lim '' [t_0, b]`, and if
+  --    `b = b_pos`, at least one grid piece has positive proper time so `g(u₀.2, u₀.2) < 0`!
+  have h_splice_all : ∀ b ∈ Set.Ioo t_0 t_star,
+      ∃ (N : ℕ) (S_b : ℝ),
+        1 ≤ N ∧ 0 < S_b ∧
+        Set.Icc 0 S_b ⊆ J_max ∧
+        γ_max S_b = γ_lim b ∧
+        γ_max '' Set.Icc 0 S_b = γ_lim '' Set.Icc t_0 b ∧
+        (∀ j < N, ∃ (S_l S_r : ℝ)
+            (c_j : SmoothCurvePiece I₄
+              (γ_lim (t_0 + (j : ℝ) * ((b - t_0) / (N : ℝ))))
+              (γ_lim (t_0 + ((j + 1 : ℕ) : ℝ) * ((b - t_0) / (N : ℝ))))),
+          0 ≤ S_l ∧ S_l < S_r ∧ S_r ≤ S_b ∧
+          c_j.start = 0 ∧ c_j.finish = 1 ∧
+          c_j.IsFutureCausal T ∧ c_j.IsAffineGeodesic D ∧
+          Tendsto (fun k => L_sub k
+            (t_0 + (j : ℝ) * ((b - t_0) / (N : ℝ)))
+            (t_0 + ((j + 1 : ℕ) : ℝ) * ((b - t_0) / (N : ℝ))))
+            atTop (nhds (c_j.properTime g)) ∧
+          ∀ r ∈ Set.Icc (0 : ℝ) 1, γ_max (S_l + r * (S_r - S_l)) = c_j.curve r) := by
+    intro b hb
+    -- Total Whitehead selector on `ℝ` (defaulting to `R₀, 1` outside `[t_0, t_star)`)
+    let R_fn : ℝ → ConvexNormalRegion D := fun t =>
+      if ht : t ∈ Set.Ico t_0 t_star then Classical.choose (h_loc_geo t ht) else R₀
+    let η_fn : ℝ → ℝ := fun t =>
+      if ht : t ∈ Set.Ico t_0 t_star then
+        Classical.choose (Classical.choose_spec (h_loc_geo t ht))
+      else 1
+    have hη_fn_pos : ∀ x ∈ Set.Icc t_0 b, 0 < η_fn x := by
+      intro x hx
+      have hico : x ∈ Set.Ico t_0 t_star := ⟨hx.1, hx.2.trans_lt hb.2⟩
+      dsimp [η_fn]; simp only [hico, ↓reduceDIte]
+      exact (Classical.choose_spec (Classical.choose_spec (h_loc_geo x hico))).1
+    obtain ⟨F_cov, hF_sub, hF_cov⟩ := (isCompact_Icc (a := t_0) (b := b)).elim_nhds_subcover
+      (fun x => Metric.ball x (η_fn x / 2))
+      (fun x hx => Metric.ball_mem_nhds x (half_pos (hη_fn_pos x hx)))
+    have hF_ne : F_cov.Nonempty := by
+      have hm := hF_cov (⟨le_rfl, hb.1.le⟩ : t_0 ∈ Set.Icc t_0 b)
+      simp only [Set.mem_iUnion] at hm
+      rcases hm with ⟨x, hx_F, _⟩
+      exact ⟨x, hx_F⟩
+    have h_small_interval :
+        ∃ ρ_min > 0, ∀ α β : ℝ, t_0 ≤ α → α < β → β ≤ b → β - α < ρ_min →
+          ∃ R_loc : ConvexNormalRegion D,
+            (∀ s ∈ Set.Icc α β, γ_lim s ∈ R_loc.region) ∧
+            ∃ c_ab : SmoothCurvePiece I₄ (γ_lim α) (γ_lim β),
+              c_ab.start = 0 ∧ c_ab.finish = 1 ∧
+              c_ab.IsFutureCausal T ∧ c_ab.IsAffineGeodesic D ∧
+              MapsTo c_ab.curve (Set.Icc 0 1) R_loc.region ∧
+              Tendsto (fun k => L_sub k α β) atTop (nhds (c_ab.properTime g)) ∧
+              StrictMonoOn (fun s => (cp (c_ab.curve s)) 0) (Set.Icc 0 1) ∧
+              (∀ s ∈ Set.Icc (0 : ℝ) 1, c_ab.curve s = γ_lim ((cp (c_ab.curve s)) 0)) ∧
+              c_ab.curve '' Set.Icc 0 1 = γ_lim '' Set.Icc α β := by
+      let ρ_min : ℝ := F_cov.inf' hF_ne (fun x => η_fn x / 2)
+      have hρ_pos : 0 < ρ_min := by
+        rw [Finset.lt_inf'_iff]
+        intro x hx
+        exact half_pos (hη_fn_pos x (hF_sub x hx))
+      refine ⟨ρ_min, hρ_pos, fun α β hα_lo hαβ hβ_hi hwidth => ?_⟩
+      have hα_mem := hF_cov ⟨hα_lo, hαβ.le.trans hβ_hi⟩
+      simp only [Set.mem_iUnion] at hα_mem
+      rcases hα_mem with ⟨x, hx_F, hα_ball⟩
+      have hx_icc : x ∈ Set.Icc t_0 b := hF_sub x hx_F
+      have hx_ico : x ∈ Set.Ico t_0 t_star := ⟨hx_icc.1, hx_icc.2.trans_lt hb.2⟩
+      have hρ_le : ρ_min ≤ η_fn x / 2 := Finset.inf'_le (fun z => η_fn z / 2) hx_F
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hα_ball
+      have h1 : x - η_fn x < α := by
+        have hpos := hη_fn_pos x hx_icc
+        linarith only [hα_ball.1, hpos]
+      have h2 : β < x + η_fn x := by
+        linarith only [hα_ball.2, hwidth, hρ_le]
+      have hspec := Classical.choose_spec (Classical.choose_spec (h_loc_geo x hx_ico))
+      have hη_eq : η_fn x = Classical.choose (Classical.choose_spec (h_loc_geo x hx_ico)) := by
+        dsimp [η_fn]; simp only [hx_ico, ↓reduceDIte]
+      have hR_eq : R_fn x = Classical.choose (h_loc_geo x hx_ico) := by
+        dsimp [R_fn]; simp only [hx_ico, ↓reduceDIte]
+      rw [hη_eq] at h1 h2
+      refine ⟨R_fn x, ?_⟩
+      rw [hR_eq]
+      exact hspec.2.2 α β hα_lo hαβ h1 h2
+    obtain ⟨ρ_min, hρ_pos, h_loc_width⟩ := h_small_interval
+    -- Pick `N ≥ 1` so `2 * ((b - t_0) / N) < ρ_min` and `(b - t_0) / N < b₀ - t_0`
+    have hΔb_pos : 0 < b - t_0 := sub_pos.mpr hb.1
+    have hΔb₀_pos : 0 < b₀ - t_0 := sub_pos.mpr hb₀_gt
+    obtain ⟨M_nat, hM_nat⟩ := exists_nat_gt
+      (max (2 * (b - t_0) / ρ_min) ((b - t_0) / (b₀ - t_0)))
+    let N : ℕ := M_nat + 1
+    have hN_ge1 : 1 ≤ N := Nat.succ_le_succ (Nat.zero_le _)
+    have hN_pos : (0 : ℝ) < (N : ℝ) := by positivity
+    have hM_lt_N : (M_nat : ℝ) < (N : ℝ) := by dsimp [N]; push_cast; linarith
+    let h_step : ℝ := (b - t_0) / (N : ℝ)
+    have hh_pos : 0 < h_step := div_pos hΔb_pos hN_pos
+    have h2h_lt_ρ : 2 * h_step < ρ_min := by
+      have h1 : 2 * (b - t_0) / ρ_min < (N : ℝ) :=
+        lt_trans (lt_of_le_of_lt (le_max_left _ _) hM_nat) hM_lt_N
+      have h2 := (div_lt_iff₀ hρ_pos).mp h1
+      dsimp [h_step]
+      rw [show 2 * ((b - t_0) / (N : ℝ)) = (2 * (b - t_0)) / (N : ℝ) by ring,
+        div_lt_iff₀ hN_pos]
+      nlinarith only [h2]
+    have hh_lt_b₀ : h_step < b₀ - t_0 := by
+      have h1 : (b - t_0) / (b₀ - t_0) < (N : ℝ) :=
+        lt_trans (lt_of_le_of_lt (le_max_right _ _) hM_nat) hM_lt_N
+      have h2 := (div_lt_iff₀ hΔb₀_pos).mp h1
+      dsimp [h_step]
+      exact (div_lt_iff₀ hN_pos).mpr (by nlinarith only [h2])
+    let τ : ℕ → ℝ := fun j => t_0 + (j : ℝ) * h_step
+    have hτ_0 : τ 0 = t_0 := by simp [τ]
+    have hτ_N : τ N = b := by
+      dsimp [τ, h_step]; field_simp [hN_pos.ne']; ring
+    have hτ_lt : ∀ j : ℕ, τ j < τ (j + 1) := by
+      intro j; dsimp [τ]; push_cast; linarith only [hh_pos]
+    have hτ_mono : ∀ {i j : ℕ}, i ≤ j → τ i ≤ τ j := by
+      intro i j hij
+      dsimp [τ]
+      have : (i : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr hij
+      nlinarith only [this, hh_pos]
+    -- Pre-select unit-interval affine geodesic `c_step j` on `[τ j, τ (j + 1)]` for each `j < N`
+    have h_step_exists : ∀ j : ℕ, (hj : j < N) →
+        ∃ c_j : SmoothCurvePiece I₄ (γ_lim (τ j)) (γ_lim (τ (j + 1))),
+          c_j.start = 0 ∧ c_j.finish = 1 ∧
+          c_j.IsFutureCausal T ∧ c_j.IsAffineGeodesic D ∧
+          Tendsto (fun k => L_sub k (τ j) (τ (j + 1))) atTop (nhds (c_j.properTime g)) ∧
+          StrictMonoOn (fun s => (cp (c_j.curve s)) 0) (Set.Icc 0 1) ∧
+          (∀ s ∈ Set.Icc (0 : ℝ) 1, c_j.curve s = γ_lim ((cp (c_j.curve s)) 0)) ∧
+          c_j.curve '' Set.Icc 0 1 = γ_lim '' Set.Icc (τ j) (τ (j + 1)) := by
+      intro j hj
+      have hj1_le : j + 1 ≤ N := Nat.succ_le_of_lt hj
+      have hlo : t_0 ≤ τ j := by rw [← hτ_0]; exact hτ_mono (Nat.zero_le j)
+      have hhi : τ (j + 1) ≤ b := by rw [← hτ_N]; exact hτ_mono hj1_le
+      have hw : τ (j + 1) - τ j < ρ_min := by
+        have hdiff : τ (j + 1) - τ j = h_step := by dsimp [τ]; push_cast; ring
+        rw [hdiff]; linarith only [h2h_lt_ρ, hh_pos]
+      obtain ⟨_, _, c_j, h1, h2, h3, h4, _, h6, h7, h8, h9⟩ :=
+        h_loc_width (τ j) (τ (j + 1)) hlo (hτ_lt j) hhi hw
+      exact ⟨c_j, h1, h2, h3, h4, h6, h7, h8, h9⟩
+    let c_step : (j : ℕ) → (hj : j < N) → SmoothCurvePiece I₄ (γ_lim (τ j)) (γ_lim (τ (j + 1))) :=
+      fun j hj => Classical.choose (h_step_exists j hj)
+    have hc_step_spec : ∀ (j : ℕ) (hj : j < N),
+        (c_step j hj).start = 0 ∧ (c_step j hj).finish = 1 ∧
+        (c_step j hj).IsFutureCausal T ∧ (c_step j hj).IsAffineGeodesic D ∧
+        Tendsto (fun k => L_sub k (τ j) (τ (j + 1))) atTop (nhds ((c_step j hj).properTime g)) ∧
+        StrictMonoOn (fun s => (cp ((c_step j hj).curve s)) 0) (Set.Icc 0 1) ∧
+        (∀ s ∈ Set.Icc (0 : ℝ) 1, (c_step j hj).curve s = γ_lim ((cp ((c_step j hj).curve s)) 0)) ∧
+        (c_step j hj).curve '' Set.Icc 0 1 = γ_lim '' Set.Icc (τ j) (τ (j + 1)) :=
+      fun j hj => Classical.choose_spec (h_step_exists j hj)
+    -- Inductive splicing of `c_step 0, ..., c_step (m - 1)` into `γ_max` for `1 ≤ m ≤ N`
+    have h_ind : ∀ (m : ℕ), 1 ≤ m → (hmN : m ≤ N) →
+        ∃ S_end : ℝ, 0 < S_end ∧
+          Set.Icc 0 S_end ⊆ J_max ∧
+          γ_max S_end = γ_lim (τ m) ∧
+          γ_max '' Set.Icc 0 S_end = γ_lim '' Set.Icc t_0 (τ m) ∧
+          (∀ j : ℕ, (hj : j < m) →
+            ∃ S_l S_r : ℝ,
+              0 ≤ S_l ∧ S_l < S_r ∧ S_r ≤ S_end ∧
+              (j + 1 = m → S_r = S_end) ∧
+              ∀ r ∈ Set.Icc (0 : ℝ) 1,
+                γ_max (S_l + r * (S_r - S_l)) = (c_step j (lt_of_lt_of_le hj hmN)).curve r) := by
+      intro m hm1 hmN
+      induction m with
+      | zero => omega
+      | succ m ih =>
+        rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+        · -- Base case `m = 0` (`m + 1 = 1`): `[t_0, τ 1] ⊂ [t_0, b₀] ⊆ R₀.region`
+          have h0_lt_N : 0 < N := hmN
+          have hτ1_lt_b₀ : τ 1 < b₀ := by dsimp [τ]; push_cast; linarith only [hh_lt_b₀]
+          have hτ1_in_img : γ_lim (τ 1) ∈ c_init.curve '' Set.Icc 0 1 := by
+            rw [hci_img]
+            exact ⟨τ 1, ⟨(by rw [← hτ_0]; exact (hτ_lt 0).le), hτ1_lt_b₀.le⟩, rfl⟩
+          rcases hτ1_in_img with ⟨s₁, hs₁_icc, hs₁_eq⟩
+          have hs₁_pos : 0 < s₁ := by
+            rcases hs₁_icc.1.eq_or_lt with heq | hlt
+            · exfalso
+              rw [← heq, ← hci_st, c_init.start_eq] at hs₁_eq
+              have htime := congrArg (fun q => (cp q) 0) hs₁_eq
+              rw [hγ_time t_0 ⟨le_rfl, ht_lt⟩,
+                hγ_time (τ 1) ⟨(by rw [← hτ_0]; exact (hτ_lt 0).le), hτ1_lt_b₀.trans hb₀_lt_star⟩]
+                at htime
+              have hgt : t_0 < τ 1 := by rw [← hτ_0]; exact hτ_lt 0
+              exact hgt.ne htime
+            · exact hlt
+          -- Reparameterize `c_init` onto `[0, s₁]` and compare with `c_step 0` in `R₀` via Whitehead uniqueness
+          obtain ⟨c_sub, hcs_st, hcs_fi, hcs_curve, _, hcs_geo⟩ :=
+            affinePieceSubinterval4 c_init hci_st hci_fi hci_fc hci_geo le_rfl hs₁_pos hs₁_icc.2
+          obtain ⟨hc0_st, hc0_fi, _, hc0_geo, _, _, _, hc0_img⟩ := hc_step_spec 0 h0_lt_N
+          rcases hcs_geo with ⟨α_a, β_a, hα_a, hβ_a, hgeo_a⟩
+          rw [hcs_st] at hα_a; rw [hcs_fi] at hβ_a
+          rcases hc0_geo with ⟨α_b, β_b, hα_b, hβ_b, hgeo_b⟩
+          rw [hc0_st] at hα_b; rw [hc0_fi] at hβ_b
+          have hmaps_a : MapsTo c_sub.curve (Set.Icc 0 1) R₀.region := by
+            intro r hr
+            rw [hcs_curve r]
+            apply hci_maps
+            exact ⟨by nlinarith only [hs₁_pos, hr.1], by nlinarith only [hs₁_icc.2, hs₁_pos, hr.2]⟩
+          have hmaps_b : MapsTo (c_step 0 h0_lt_N).curve (Set.Icc 0 1) R₀.region := by
+            intro r hr
+            have hmem : (c_step 0 h0_lt_N).curve r ∈ (c_step 0 h0_lt_N).curve '' Set.Icc 0 1 :=
+              ⟨r, hr, rfl⟩
+            rw [hc0_img] at hmem
+            rcases hmem with ⟨t_r, ht_r, htr_eq⟩
+            rw [← htr_eq]
+            have ht_lo : t_0 ≤ t_r := by have h0 := ht_r.1; rwa [hτ_0] at h0
+            exact hγ_R₀ t_r ⟨ht_lo, ht_r.2.trans hτ1_lt_b₀.le⟩
+          have heq_unit := whitehead_unique_unit_geodesic4 R₀
+            (hγ_R₀ t_0 ⟨le_rfl, hb₀_gt.le⟩)
+            (hγ_R₀ (τ 1) ⟨by rw [← hτ_0]; exact (hτ_lt 0).le, hτ1_lt_b₀.le⟩)
+            hα_a hβ_a hα_b hβ_b hgeo_a hgeo_b
+            (by rw [hcs_curve 0, mul_zero, add_zero, ← hci_st]; exact c_init.start_eq)
+            (by rw [hcs_curve 1, mul_one, sub_zero, add_zero]; exact hs₁_eq)
+            (by rw [← hc0_st, (c_step 0 h0_lt_N).start_eq, hτ_0])
+            (by rw [← hc0_fi, (c_step 0 h0_lt_N).finish_eq])
+            hmaps_a hmaps_b
+          have hS1_sub : Set.Icc 0 s₁ ⊆ Set.Icc (0 : ℝ) 1 :=
+            fun _ hr => ⟨hr.1, hr.2.trans hs₁_icc.2⟩
+          have hγ_on_0_s1 : ∀ r ∈ Set.Icc (0 : ℝ) 1,
+              γ_max (0 + r * (s₁ - 0)) = (c_step 0 h0_lt_N).curve r := by
+            intro r hr
+            have hsr_mem : r * s₁ ∈ Set.Icc (0 : ℝ) 1 :=
+              ⟨mul_nonneg hr.1 hs₁_pos.le,
+                (mul_le_of_le_one_left hs₁_pos.le hr.2).trans hs₁_icc.2⟩
+            calc γ_max (0 + r * (s₁ - 0))
+                = γ_max (r * s₁) := by ring_nf
+              _ = c_init.curve (r * s₁) := hinit_max.2 hsr_mem
+              _ = c_sub.curve r := by rw [hcs_curve r]; congr 1; ring
+              _ = (c_step 0 h0_lt_N).curve r := heq_unit hr
+          have himg_s1 : γ_max '' Set.Icc 0 s₁ = γ_lim '' Set.Icc t_0 (τ 1) := by
+            rw [← hτ_0, ← hc0_img]
+            refine Set.Subset.antisymm ?_ ?_
+            · rintro _ ⟨σ, hσ, rfl⟩
+              refine ⟨σ / s₁, ⟨div_nonneg hσ.1 hs₁_pos.le, (div_le_one hs₁_pos).mpr hσ.2⟩, ?_⟩
+              have h1 := hγ_on_0_s1 (σ / s₁)
+                ⟨div_nonneg hσ.1 hs₁_pos.le, (div_le_one hs₁_pos).mpr hσ.2⟩
+              have h2 : 0 + σ / s₁ * (s₁ - 0) = σ := by field_simp [hs₁_pos.ne']; ring
+              rw [h2] at h1
+              exact h1.symm
+            · rintro _ ⟨r, hr, rfl⟩
+              refine ⟨r * s₁, ⟨mul_nonneg hr.1 hs₁_pos.le, mul_le_of_le_one_left hs₁_pos.le hr.2⟩, ?_⟩
+              have h1 := hγ_on_0_s1 r hr
+              simpa using h1
+          refine ⟨s₁, hs₁_pos, hS1_sub.trans hinit_max.1, ?_, himg_s1, ?_⟩
+          · rw [hinit_max.2 hs₁_icc, hs₁_eq]
+          · intro j hj
+            have hj0 : j = 0 := by omega
+            subst hj0
+            exact ⟨0, s₁, le_rfl, hs₁_pos, le_rfl, fun _ => rfl, hγ_on_0_s1⟩
+        · -- Inductive step `m ≥ 1` (`m + 1 ≤ N`): glue `[τ (m - 1), τ m]` and `[τ m, τ (m + 1)]`
+          -- inside one length-2 Whitehead block `[τ (m - 1), τ (m + 1)]` of width `2 * h_step < ρ_min`!
+          have hm_le_N : m ≤ N := Nat.le_of_succ_le hmN
+          obtain ⟨S_m, hSm_pos, hSm_J, hγ_Sm, himg_Sm, hpieces_m⟩ := ih hm_pos hm_le_N
+          let j_prev : ℕ := m - 1
+          have hj_prev_succ : j_prev + 1 = m := Nat.sub_add_cancel hm_pos
+          have hj_prev_lt_m : j_prev < m := by omega
+          have hj_prev_lt_N : j_prev < N := lt_of_lt_of_le hj_prev_lt_m hm_le_N
+          have hm_lt_N : m < N := hmN
+          obtain ⟨S_prev, S_curr_m, hSp_nn, hSp_lt, _, hSc_eq, hγ_prev⟩ :=
+            hpieces_m j_prev hj_prev_lt_m
+          have hSc_Sm : S_curr_m = S_m := hSc_eq hj_prev_succ
+          subst S_curr_m
+          -- Length-2 block `[τ j_prev, τ (m + 1)]` has width `2 * h_step < ρ_min`
+          have hblk_lo : t_0 ≤ τ j_prev := by rw [← hτ_0]; exact hτ_mono (Nat.zero_le _)
+          have hblk_lt : τ j_prev < τ (m + 1) :=
+            lt_trans (by rw [← hj_prev_succ]; exact hτ_lt j_prev) (hτ_lt m)
+          have hblk_hi : τ (m + 1) ≤ b := by rw [← hτ_N]; exact hτ_mono hmN
+          have hblk_w : τ (m + 1) - τ j_prev < ρ_min := by
+            have hdiff : τ (m + 1) - τ j_prev = 2 * h_step := by
+              have h1 : (m : ℝ) = (j_prev : ℝ) + 1 := by exact_mod_cast hj_prev_succ.symm
+              dsimp [τ]; push_cast; rw [h1]; ring
+            rw [hdiff]; exact h2h_lt_ρ
+          obtain ⟨R_blk, hγ_Rblk, c_blk, hcb_st, hcb_fi, hcb_fc, hcb_geo, hcb_maps, _,
+              hcb_strict, _, hcb_img⟩ :=
+            h_loc_width (τ j_prev) (τ (m + 1)) hblk_lo hblk_lt hblk_hi hblk_w
+          -- Find `s_mid ∈ (0, 1)` with `c_blk.curve s_mid = γ_lim (τ m)`
+          have hτm_in_blk : γ_lim (τ m) ∈ c_blk.curve '' Set.Icc 0 1 := by
+            rw [hcb_img]
+            exact ⟨τ m, ⟨(by rw [← hj_prev_succ]; exact (hτ_lt j_prev).le), (hτ_lt m).le⟩, rfl⟩
+          rcases hτm_in_blk with ⟨s_mid, hsmid_icc, hsmid_eq⟩
+          have hτm_ico : τ m ∈ Set.Ico t_0 t_star :=
+            ⟨by rw [← hτ_0]; exact hτ_mono (Nat.zero_le m),
+              (hτ_lt m).trans (hblk_hi.trans_lt hb.2)⟩
+          have hτjp_ico : τ j_prev ∈ Set.Ico t_0 t_star :=
+            ⟨hblk_lo, hblk_lt.trans (hblk_hi.trans_lt hb.2)⟩
+          have hτm1_ico : τ (m + 1) ∈ Set.Ico t_0 t_star :=
+            ⟨by rw [← hτ_0]; exact hτ_mono (Nat.zero_le _), hblk_hi.trans_lt hb.2⟩
+          have hsmid_ioo : s_mid ∈ Set.Ioo (0 : ℝ) 1 := by
+            refine ⟨?_, ?_⟩
+            · rcases hsmid_icc.1.eq_or_lt with heq | hlt
+              · exfalso
+                rw [← heq, ← hcb_st, c_blk.start_eq] at hsmid_eq
+                have ht := congrArg (fun q => (cp q) 0) hsmid_eq
+                rw [hγ_time _ hτjp_ico, hγ_time _ hτm_ico] at ht
+                have hlt' : τ j_prev < τ m := by rw [← hj_prev_succ]; exact hτ_lt j_prev
+                exact hlt'.ne ht
+              · exact hlt
+            · rcases hsmid_icc.2.eq_or_lt with rfl | hlt
+              · exfalso
+                rw [← hcb_fi, c_blk.finish_eq] at hsmid_eq
+                have ht := congrArg (fun q => (cp q) 0) hsmid_eq
+                rw [hγ_time _ hτm1_ico, hγ_time _ hτm_ico] at ht
+                exact (hτ_lt m).ne' ht
+              · exact hlt
+          -- Left half of `c_blk` on `[0, s_mid]` equals `c_step j_prev` by Whitehead uniqueness
+          obtain ⟨c_left, hcl_st, hcl_fi, hcl_curve, _, hcl_geo⟩ :=
+            affinePieceSubinterval4 c_blk hcb_st hcb_fi hcb_fc hcb_geo
+              le_rfl hsmid_ioo.1 hsmid_ioo.2.le
+          obtain ⟨hcp_st, hcp_fi, _, hcp_geo, _, _, _, hcp_img⟩ :=
+            hc_step_spec j_prev hj_prev_lt_N
+          have heq_left : Set.EqOn c_left.curve (c_step j_prev hj_prev_lt_N).curve (Set.Icc 0 1) := by
+            rcases hcl_geo with ⟨α_1, β_1, hα_1, hβ_1, hgeo_1⟩
+            rw [hcl_st] at hα_1; rw [hcl_fi] at hβ_1
+            rcases hcp_geo with ⟨α_2, β_2, hα_2, hβ_2, hgeo_2⟩
+            rw [hcp_st] at hα_2; rw [hcp_fi] at hβ_2
+            refine whitehead_unique_unit_geodesic4 R_blk
+              (hγ_Rblk (τ j_prev) ⟨le_rfl, hblk_lt.le⟩)
+              (hγ_Rblk (τ m) ⟨(by rw [← hj_prev_succ]; exact (hτ_lt j_prev).le), (hτ_lt m).le⟩)
+              hα_1 hβ_1 hα_2 hβ_2 hgeo_1 hgeo_2
+              (by rw [hcl_curve 0, mul_zero, add_zero, ← hcb_st]; exact c_blk.start_eq)
+              (by rw [hcl_curve 1, mul_one, sub_zero, add_zero]; exact hsmid_eq)
+              (by rw [← hcp_st, (c_step j_prev hj_prev_lt_N).start_eq])
+              (by
+                rw [← hcp_fi]
+                exact (c_step j_prev hj_prev_lt_N).finish_eq.trans (by rw [hj_prev_succ]))
+              (fun r hr => by
+                rw [hcl_curve r]; apply hcb_maps
+                exact ⟨by nlinarith only [hsmid_ioo.1, hr.1],
+                  by nlinarith only [hsmid_ioo.2, hsmid_ioo.1, hr.2]⟩)
+              (fun r hr => by
+                have hm_in : (c_step j_prev hj_prev_lt_N).curve r ∈
+                    (c_step j_prev hj_prev_lt_N).curve '' Set.Icc 0 1 := ⟨r, hr, rfl⟩
+                rw [hcp_img] at hm_in
+                rcases hm_in with ⟨t_r, ht_r, htr_eq⟩
+                rw [hj_prev_succ] at ht_r
+                rw [← htr_eq]
+                exact hγ_Rblk t_r ⟨ht_r.1, ht_r.2.trans (hτ_lt m).le⟩)
+          -- Right half of `c_blk` on `[s_mid, 1]` equals `c_step m` by Whitehead uniqueness
+          obtain ⟨c_right, hcr_st, hcr_fi, hcr_curve, _, hcr_geo⟩ :=
+            affinePieceSubinterval4 c_blk hcb_st hcb_fi hcb_fc hcb_geo
+              hsmid_ioo.1.le hsmid_ioo.2 le_rfl
+          obtain ⟨hcm_st, hcm_fi, _, hcm_geo, _, _, _, hcm_img⟩ :=
+            hc_step_spec m hm_lt_N
+          have heq_right : Set.EqOn c_right.curve (c_step m hm_lt_N).curve (Set.Icc 0 1) := by
+            rcases hcr_geo with ⟨α_1, β_1, hα_1, hβ_1, hgeo_1⟩
+            rw [hcr_st] at hα_1; rw [hcr_fi] at hβ_1
+            rcases hcm_geo with ⟨α_2, β_2, hα_2, hβ_2, hgeo_2⟩
+            rw [hcm_st] at hα_2; rw [hcm_fi] at hβ_2
+            refine whitehead_unique_unit_geodesic4 R_blk
+              (hγ_Rblk (τ m) ⟨(by rw [← hj_prev_succ]; exact (hτ_lt j_prev).le), (hτ_lt m).le⟩)
+              (hγ_Rblk (τ (m + 1)) ⟨hblk_lt.le, le_rfl⟩)
+              hα_1 hβ_1 hα_2 hβ_2 hgeo_1 hgeo_2
+              (by rw [hcr_curve 0]; simpa using hsmid_eq)
+              (by rw [hcr_curve 1, mul_one, sub_add_cancel, ← hcb_fi]; exact c_blk.finish_eq)
+              (by rw [← hcm_st, (c_step m hm_lt_N).start_eq])
+              (by rw [← hcm_fi, (c_step m hm_lt_N).finish_eq])
+              (fun r hr => by
+                rw [hcr_curve r]; apply hcb_maps
+                exact ⟨by nlinarith only [hsmid_ioo.1, hsmid_ioo.2, hr.1],
+                  by nlinarith only [hsmid_ioo.2, hr.2]⟩)
+              (fun r hr => by
+                have hm_in : (c_step m hm_lt_N).curve r ∈
+                    (c_step m hm_lt_N).curve '' Set.Icc 0 1 := ⟨r, hr, rfl⟩
+                rw [hcm_img] at hm_in
+                rcases hm_in with ⟨t_r, ht_r, htr_eq⟩
+                rw [← htr_eq]
+                have hjp_le : τ j_prev ≤ t_r :=
+                  le_trans (by rw [← hj_prev_succ]; exact (hτ_lt j_prev).le) ht_r.1
+                exact hγ_Rblk t_r ⟨hjp_le, ht_r.2⟩)
+          -- Rescale `c_blk` to match `γ_max` on `[S_prev, S_m]`
+          have hΔS_pos : 0 < S_m - S_prev := sub_pos.mpr hSp_lt
+          let κ : ℝ := s_mid / (S_m - S_prev)
+          have hκ_pos : 0 < κ := div_pos hsmid_ioo.1 hΔS_pos
+          let S_next : ℝ := S_prev + 1 / κ
+          have hSm_lt_Snext : S_m < S_next := by
+            have h1 : S_next - S_m = (1 - s_mid) * (S_m - S_prev) / s_mid := by
+              dsimp [S_next, κ]; field_simp [hsmid_ioo.1.ne', hΔS_pos.ne']; ring
+            have h2 : 0 < (1 - s_mid) * (S_m - S_prev) / s_mid :=
+              div_pos (mul_pos (sub_pos.mpr hsmid_ioo.2) hΔS_pos) hsmid_ioo.1
+            linarith only [h1, h2]
+          rcases hcb_geo with ⟨α_cb, β_cb, hα_cb, hβ_cb, hgeo_cb⟩
+          rw [hcb_st] at hα_cb; rw [hcb_fi] at hβ_cb
+          let α₂ : ℝ := S_prev + α_cb / κ
+          let β₂ : ℝ := S_prev + β_cb / κ
+          have hα₂_lt_Sp : α₂ < S_prev := by
+            dsimp [α₂]; linarith only [div_neg_of_neg_of_pos hα_cb hκ_pos]
+          have hSnext_lt_β₂ : S_next < β₂ := by
+            dsimp [S_next, β₂]
+            linarith only [div_lt_div_of_pos_right hβ_cb hκ_pos]
+          let η_blk : ℝ → M := c_blk.curve ∘ fun σ : ℝ => κ * σ + (-κ * S_prev)
+          have hgeo_η : IsGeodesicOn D η_blk (Set.Ioo α₂ β₂) := by
+            refine hgeo_cb.affine_comp isOpen_Ioo isOpen_Ioo κ (-κ * S_prev) fun σ hσ => ?_
+            have h1 : α_cb < κ * (σ - S_prev) := by
+              have h' : α_cb / κ < σ - S_prev := by dsimp [α₂] at hσ; linarith only [hσ.1]
+              have hm := (div_lt_iff₀ hκ_pos).mp h'
+              nlinarith only [hm]
+            have h2 : κ * (σ - S_prev) < β_cb := by
+              have h' : σ - S_prev < β_cb / κ := by dsimp [β₂] at hσ; linarith only [hσ.2]
+              have hm := (lt_div_iff₀ hκ_pos).mp h'
+              nlinarith only [hm]
+            exact ⟨by linarith only [h1], by linarith only [h2]⟩
+          -- `γ_max` and `η_blk` agree on `[S_prev, S_m]`, hence on `[a_ov, S_m]` (`a_ov = (S_prev + S_m) / 2 > 0`)
+          let a_ov : ℝ := (S_prev + S_m) / 2
+          have ha_ov_pos : 0 < a_ov := by dsimp [a_ov]; linarith only [hSp_nn, hSm_pos]
+          have ha_ov_ge_Sp : S_prev ≤ a_ov := by dsimp [a_ov]; linarith only [hSp_lt]
+          have ha_ov_lt_Sm : a_ov < S_m := by dsimp [a_ov]; linarith only [hSp_lt]
+          have heq_ov : Set.EqOn γ_max η_blk (Set.Icc a_ov S_m) := by
+            intro σ hσ
+            let r : ℝ := (σ - S_prev) / (S_m - S_prev)
+            have hr_icc : r ∈ Set.Icc (0 : ℝ) 1 := by
+              refine ⟨div_nonneg (by linarith only [ha_ov_ge_Sp, hσ.1]) hΔS_pos.le,
+                (div_le_one hΔS_pos).mpr (by linarith only [hσ.2])⟩
+            have hσ_eq : S_prev + r * (S_m - S_prev) = σ := by
+              dsimp [r]; field_simp [hΔS_pos.ne']; ring
+            calc γ_max σ
+                = γ_max (S_prev + r * (S_m - S_prev)) := by rw [hσ_eq]
+              _ = (c_step j_prev hj_prev_lt_N).curve r := hγ_prev r hr_icc
+              _ = c_left.curve r := (heq_left hr_icc).symm
+              _ = c_blk.curve ((s_mid - 0) * r + 0) := hcl_curve r
+              _ = η_blk σ := by
+                  dsimp [η_blk, κ, r]
+                  congr 1
+                  field_simp [hΔS_pos.ne']; ring
+          -- Pick an open interval `(α₁, β₁) ⊆ J_max` containing `[0, S_m]`
+          obtain ⟨ε₀, hε₀_pos, hball0⟩ := Metric.mem_nhds_iff.mp (hJ_open.mem_nhds h0_J)
+          obtain ⟨ε₁, hε₁_pos, hballSm⟩ := Metric.mem_nhds_iff.mp
+            (hJ_open.mem_nhds (hSm_J ⟨hSm_pos.le, le_rfl⟩))
+          let α₁ : ℝ := -ε₀ / 2
+          let β₁ : ℝ := S_m + ε₁ / 2
+          have hIoo1_sub : Set.Ioo α₁ β₁ ⊆ J_max := by
+            intro σ hσ
+            rcases lt_or_ge σ 0 with hneg | hnn
+            · apply hball0
+              rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_neg hneg]
+              dsimp [α₁] at hσ; linarith only [hσ.1, hε₀_pos]
+            · rcases le_or_gt σ S_m with hle | hgt
+              · exact hSm_J ⟨hnn, hle⟩
+              · have hSm1_J : S_m + ε₁ / 2 ∈ J_max := by
+                  apply hballSm
+                  rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left,
+                    abs_of_pos (half_pos hε₁_pos)]
+                  linarith only [hε₁_pos]
+                exact hJ_ord.out (hSm_J ⟨hSm_pos.le, le_rfl⟩) hSm1_J ⟨hgt.le, hσ.2.le⟩
+          have hgeo₁ : IsGeodesicOn D γ_max (Set.Ioo α₁ β₁) :=
+            ⟨(GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.1.mono hIoo1_sub,
+              fun ch hch s hs hp =>
+                (GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.2 ch hch s (hIoo1_sub hs) hp⟩
+          obtain ⟨γ_glued, hgeo_glued, heq_g1, heq_g2⟩ :=
+            isGeodesicOn_glue_overlap4 D (hα₂_lt_Sp.le.trans ha_ov_ge_Sp) ha_ov_lt_Sm
+              (by dsimp [β₁]; linarith only [hε₁_pos]) hgeo₁ hgeo_η heq_ov
+          -- `γ_glued` agrees with `γ_max` on `(α₁, S_m) ∋ 0`, so `tangentLift γ_glued 0 = u₀`
+          have h0_in_g1 : (0 : ℝ) ∈ Set.Ioo α₁ S_m :=
+            ⟨by dsimp [α₁]; linarith only [hε₀_pos], hSm_pos⟩
+          have hev0 : γ_glued =ᶠ[𝓝 (0 : ℝ)] γ_max :=
+            Filter.eventuallyEq_iff_exists_mem.mpr
+              ⟨Set.Ioo α₁ S_m, isOpen_Ioo.mem_nhds h0_in_g1, heq_g1⟩
+          have hinit_glued : tangentLift (E := Vec4) γ_glued 0 = u₀ := by
+            have hpt0 : γ_glued 0 = γ_max 0 := heq_g1 h0_in_g1
+            have hvel0 : (curveVelocity (I := I₄) γ_glued 0 : Vec4) =
+                curveVelocity (I := I₄) γ_max 0 := by
+              have hsub0 : Set.Icc (-ε₀ / 4) (min (S_m / 2) (ε₀ / 4)) ⊆ Set.Ioo α₁ S_m := by
+                intro r hr
+                refine ⟨by dsimp [α₁]; linarith only [hr.1, hε₀_pos], ?_⟩
+                have hr2 : r ≤ S_m / 2 := hr.2.trans (min_le_left _ _)
+                linarith only [hr2, hSm_pos]
+              have hlt0 : -ε₀ / 4 < min (S_m / 2) (ε₀ / 4) :=
+                lt_min (by linarith only [hε₀_pos, hSm_pos]) (by linarith only [hε₀_pos])
+              exact curveVelocity_eqOn_Icc hlt0
+                ⟨by linarith only [hε₀_pos], le_min (by linarith only [hSm_pos]) (by linarith only [hε₀_pos])⟩
+                (heq_g1.mono hsub0)
+                ((hgeo_glued.1.contMDiffAt (isOpen_Ioo.mem_nhds
+                  ⟨by dsimp [α₁]; linarith only [hε₀_pos],
+                    hSm_pos.trans (hSm_lt_Snext.trans hSnext_lt_β₂)⟩)).mdifferentiableAt (by simp))
+                ((hgeo₁.1.contMDiffAt (isOpen_Ioo.mem_nhds
+                  ⟨by dsimp [α₁]; linarith only [hε₀_pos],
+                    by dsimp [β₁]; linarith only [hSm_pos, hε₁_pos]⟩)).mdifferentiableAt (by simp))
+            have htl_eq : tangentLift (E := Vec4) γ_glued 0 =
+                tangentLift (E := Vec4) γ_max 0 := by
+              refine TotalSpace.ext hpt0 ?_
+              exact heq_of_eq hvel0
+            exact htl_eq.trans (GeodesicFlow.maximalGeodesic_initial D hreg u₀)
+          obtain ⟨hdom_glued, heq_max_glued⟩ := GeodesicFlow.maximalGeodesic_maximal D hreg u₀
+            isOpen_Ioo Set.ordConnected_Ioo
+            ⟨by dsimp [α₁]; linarith only [hε₀_pos],
+              hSm_pos.trans (hSm_lt_Snext.trans hSnext_lt_β₂)⟩
+            hgeo_glued hinit_glued
+          have hSnext_pos : 0 < S_next := hSm_pos.trans hSm_lt_Snext
+          have hIcc_Snext_sub : Set.Icc 0 S_next ⊆ Set.Ioo α₁ β₂ :=
+            fun σ hσ => ⟨(by dsimp [α₁]; linarith only [hε₀_pos] : α₁ < 0).trans_le hσ.1,
+              hσ.2.trans_lt hSnext_lt_β₂⟩
+          have hγ_step_m : ∀ r ∈ Set.Icc (0 : ℝ) 1,
+              γ_max (S_m + r * (S_next - S_m)) = (c_step m hm_lt_N).curve r := by
+            intro r hr
+            let σ : ℝ := S_m + r * (S_next - S_m)
+            have hΔ_next : 0 < S_next - S_m := sub_pos.mpr hSm_lt_Snext
+            have hσ_g2 : σ ∈ Set.Ioo a_ov β₂ :=
+              ⟨ha_ov_lt_Sm.trans_le (by dsimp [σ]; nlinarith only [hr.1, hΔ_next]),
+                (by dsimp [σ]; nlinarith only [hr.2, hΔ_next] : σ ≤ S_next).trans_lt hSnext_lt_β₂⟩
+            have hσ_ioo : σ ∈ Set.Ioo α₁ β₂ :=
+              ⟨(by dsimp [α₁]; linarith only [hε₀_pos] : α₁ < 0).trans (ha_ov_pos.trans hσ_g2.1),
+                hσ_g2.2⟩
+            calc γ_max σ
+                = γ_glued σ := heq_max_glued hσ_ioo
+              _ = η_blk σ := heq_g2 hσ_g2
+              _ = c_blk.curve ((1 - s_mid) * r + s_mid) := by
+                  dsimp [η_blk, σ, S_next, κ]
+                  congr 1
+                  field_simp [hsmid_ioo.1.ne', hΔS_pos.ne']; ring
+              _ = c_right.curve r := (hcr_curve r).symm
+              _ = (c_step m hm_lt_N).curve r := heq_right hr
+          have hγ_Snext : γ_max S_next = γ_lim (τ (m + 1)) := by
+            have h1 := hγ_step_m 1 ⟨zero_le_one, le_rfl⟩
+            rw [one_mul, add_sub_cancel] at h1
+            rw [h1, ← hcm_fi, (c_step m hm_lt_N).finish_eq]
+          have himg_Snext : γ_max '' Set.Icc 0 S_next = γ_lim '' Set.Icc t_0 (τ (m + 1)) := by
+            have hsplit_S : Set.Icc 0 S_next = Set.Icc 0 S_m ∪ Set.Icc S_m S_next :=
+              (Set.Icc_union_Icc_eq_Icc hSm_pos.le hSm_lt_Snext.le).symm
+            have hsplit_τ : Set.Icc t_0 (τ (m + 1)) =
+                Set.Icc t_0 (τ m) ∪ Set.Icc (τ m) (τ (m + 1)) :=
+              (Set.Icc_union_Icc_eq_Icc (by rw [← hτ_0]; exact hτ_mono (Nat.zero_le m))
+                (hτ_lt m).le).symm
+            have himg_right : γ_max '' Set.Icc S_m S_next = γ_lim '' Set.Icc (τ m) (τ (m + 1)) := by
+              rw [← hcm_img]
+              refine Set.Subset.antisymm ?_ ?_
+              · rintro _ ⟨σ, hσ, rfl⟩
+                have hΔn : 0 < S_next - S_m := sub_pos.mpr hSm_lt_Snext
+                let r : ℝ := (σ - S_m) / (S_next - S_m)
+                have hr : r ∈ Set.Icc (0 : ℝ) 1 :=
+                  ⟨div_nonneg (sub_nonneg.mpr hσ.1) hΔn.le,
+                    (div_le_one hΔn).mpr (by linarith only [hσ.2])⟩
+                refine ⟨r, hr, ?_⟩
+                have h1 := hγ_step_m r hr
+                have h2 : S_m + r * (S_next - S_m) = σ := by
+                  dsimp [r]; field_simp [hΔn.ne']; ring
+                rw [h2] at h1
+                exact h1.symm
+              · rintro _ ⟨r, hr, rfl⟩
+                have hΔn : 0 < S_next - S_m := sub_pos.mpr hSm_lt_Snext
+                refine ⟨S_m + r * (S_next - S_m),
+                  ⟨by nlinarith only [hr.1, hΔn], by nlinarith only [hr.2, hΔn]⟩,
+                  hγ_step_m r hr⟩
+            rw [hsplit_S, Set.image_union, himg_Sm, himg_right, hsplit_τ, Set.image_union]
+          refine ⟨S_next, hSnext_pos, hIcc_Snext_sub.trans hdom_glued, hγ_Snext, himg_Snext, ?_⟩
+          intro j hj
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj_lt | rfl
+          · obtain ⟨S_l, S_r, h1, h2, h3, _, h5⟩ := hpieces_m j hj_lt
+            exact ⟨S_l, S_r, h1, h2, h3.trans hSm_lt_Snext.le, fun h => by omega, h5⟩
+          · exact ⟨S_m, S_next, hSm_pos.le, hSm_lt_Snext, le_rfl, fun _ => rfl, hγ_step_m⟩
+    obtain ⟨S_b, hSb_pos, hSb_J, hγ_Sb, himg_Sb, hpieces_N⟩ := h_ind N hN_ge1 le_rfl
+    rw [hτ_N] at hγ_Sb himg_Sb
+    refine ⟨N, S_b, hN_ge1, hSb_pos, hSb_J, hγ_Sb, himg_Sb, fun j hj => ?_⟩
+    obtain ⟨S_l, S_r, h1, h2, h3, _, h5⟩ := hpieces_N j hj
+    obtain ⟨hc_st, hc_fi, hc_fc, hc_geo, hc_tend, _, _, _⟩ := hc_step_spec j hj
+    exact ⟨S_l, S_r, c_step j hj, h1, h2, h3, hc_st, hc_fi, hc_fc, hc_geo, hc_tend, h5⟩
+  -- 3. Deduce `T.FutureTimelikeAt u₀.1 u₀.2` from `b = b_pos` (`(1 / 10) * δ > 0`)!
+  have hu₀_ft : T.FutureTimelikeAt u₀.1 u₀.2 := by
+    obtain ⟨N_p, S_p, hNp_ge1, hSp_pos, hSp_J, _, _, hgrid_p⟩ := h_splice_all b_pos hb_pos
+    let h_p : ℝ := (b_pos - t_0) / (N_p : ℝ)
+    have hhp_pos : 0 < h_p := div_pos (sub_pos.mpr hb_pos.1) (by positivity)
+    have hNp_tau : t_0 + (N_p : ℝ) * h_p = b_pos := by
+      have hNp_ne : (N_p : ℝ) ≠ 0 := by positivity
+      dsimp [h_p]; field_simp [hNp_ne]; ring
+    have hev_sum := eventually_sum_L_sub_grid4 hL_add hhp_pos N_p
+      (by rw [hNp_tau]; exact hb_pos.2)
+    let pt_j : ℕ → ℝ := fun j =>
+      if hj : j < N_p then (Classical.choose (Classical.choose_spec
+        (Classical.choose_spec (hgrid_p j hj)))).properTime g else 0
+    have hpt_tend : ∀ j ∈ Finset.range N_p,
+        Tendsto (fun k => L_sub k (t_0 + (j : ℝ) * h_p) (t_0 + ((j + 1 : ℕ) : ℝ) * h_p))
+          atTop (nhds (pt_j j)) := by
+      intro j hj
+      have hj_lt : j < N_p := Finset.mem_range.mp hj
+      dsimp [pt_j]; simp only [hj_lt, ↓reduceDIte]
+      obtain ⟨_, _, _, _, _, _, _, htend, _⟩ := Classical.choose_spec
+        (Classical.choose_spec (Classical.choose_spec (hgrid_p j hj_lt)))
+      exact htend
+    have hsum_tend : Tendsto (fun k => L_sub k t_0 b_pos)
+        atTop (nhds (∑ j ∈ Finset.range N_p, pt_j j)) := by
+      have hs1 := tendsto_finsetSum (Finset.range N_p) hpt_tend
+      refine hs1.congr' ?_
+      filter_upwards [hev_sum] with k hk
+      have heq := hk.2 hNp_ge1
+      rw [hNp_tau] at heq
+      exact heq.symm
+    have hsum_pos : (1 / 10 : ℝ) * δ ≤ ∑ j ∈ Finset.range N_p, pt_j j :=
+      ge_of_tendsto hsum_tend hL_pos
+    have hex_pos : ∃ j < N_p, 0 < pt_j j := by
+      by_contra hall_le
+      push Not at hall_le
+      have hle0 : ∑ j ∈ Finset.range N_p, pt_j j ≤ 0 :=
+        Finset.sum_nonpos fun j hj => hall_le j (Finset.mem_range.mp hj)
+      linarith only [hsum_pos, hle0, hδ_pos]
+    rcases hex_pos with ⟨j_star, hj_lt, hpt_pos⟩
+    dsimp [pt_j] at hpt_pos
+    simp only [hj_lt, ↓reduceDIte] at hpt_pos
+    let S_l := Classical.choose (hgrid_p j_star hj_lt)
+    let S_r := Classical.choose (Classical.choose_spec (hgrid_p j_star hj_lt))
+    let c_j := Classical.choose
+      (Classical.choose_spec (Classical.choose_spec (hgrid_p j_star hj_lt)))
+    obtain ⟨hSl_nn, hSl_lt_Sr, hSr_le_Sp, hcj_st, hcj_fi, hcj_fc, hcj_geo, _, hcj_eq_max⟩ :=
+      Classical.choose_spec
+        (Classical.choose_spec (Classical.choose_spec (hgrid_p j_star hj_lt)))
+    -- `c_j` has positive proper time, hence `c_j.IsFutureTimelike T`!
+    have hcj_tl : c_j.IsFutureTimelike T :=
+      c_j.timelike_of_affine_positive_length hmet hcj_geo hcj_fc hpt_pos
+    have hcj_0_neg : g.form (c_j.curve 0)
+        (curveVelocity (I := I₄) c_j.curve 0) (curveVelocity (I := I₄) c_j.curve 0) < 0 :=
+      (hcj_tl.2 0 ⟨by rw [hcj_st], by rw [hcj_fi]; exact zero_le_one⟩).1
+    -- Relate `curveVelocity c_j.curve 0` to `curveVelocity γ_max S_l`
+    have hSl_J : S_l ∈ J_max := hSp_J ⟨hSl_nn, hSl_lt_Sr.le.trans hSr_le_Sp⟩
+    have hΔS : 0 < S_r - S_l := sub_pos.mpr hSl_lt_Sr
+    have hvel_cj : (curveVelocity (I := I₄) c_j.curve 0 : Vec4) =
+        (S_r - S_l) • (curveVelocity (I := I₄) γ_max S_l : Vec4) := by
+      let φ_aff : ℝ → ℝ := fun r => (S_r - S_l) * r + S_l
+      have h0_eq : (S_r - S_l) * 0 + S_l = S_l := by ring
+      have hmd_max : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ γ_max ((S_r - S_l) * 0 + S_l) := by
+        have hm : (S_r - S_l) * 0 + S_l ∈ J_max := by rw [h0_eq]; exact hSl_J
+        exact (((GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.1.contMDiffAt
+          (hJ_open.mem_nhds hm)).mdifferentiableAt (by simp))
+      have h1 : (curveVelocity (I := I₄) (γ_max ∘ φ_aff) 0 : Vec4) =
+          ((S_r - S_l) • (curveVelocity (I := I₄) γ_max ((S_r - S_l) * 0 + S_l) : Vec4)) :=
+        curveVelocity_affine_comp (a := S_r - S_l) (b := S_l) (t := (0 : ℝ)) hmd_max
+      have heq_on : Set.EqOn c_j.curve (γ_max ∘ φ_aff) (Set.Icc (0 : ℝ) 1) := by
+        intro r hr
+        dsimp [φ_aff]
+        rw [show (S_r - S_l) * r + S_l = S_l + r * (S_r - S_l) by ring]
+        exact (hcj_eq_max r hr).symm
+      have h2 : (curveVelocity (I := I₄) c_j.curve 0 : Vec4) =
+          curveVelocity (I := I₄) (γ_max ∘ φ_aff) 0 :=
+        curveVelocity_eqOn_Icc zero_lt_one ⟨le_rfl, zero_le_one⟩ heq_on
+          ((c_j.smooth 0 ⟨by rw [hcj_st], by rw [hcj_fi]; exact zero_le_one⟩).mdifferentiableAt
+            (by simp))
+          (hmd_max.comp 0 (((hasDerivAt_id (0 : ℝ)).const_mul (S_r - S_l)).add_const
+            S_l).differentiableAt.mdifferentiableAt)
+      exact h2.trans (h1.trans (congrArg
+        (fun t : ℝ => (S_r - S_l) • (curveVelocity (I := I₄) γ_max t : Vec4)) h0_eq))
+    have hpt_Sl : c_j.curve 0 = γ_max S_l := by
+      have h : γ_max (S_l + 0 * (S_r - S_l)) = c_j.curve 0 :=
+        hcj_eq_max 0 ⟨le_rfl, zero_le_one⟩
+      rw [zero_mul, add_zero] at h
+      exact h.symm
+    have hmax_Sl_neg : g.form (γ_max S_l)
+        (curveVelocity (I := I₄) γ_max S_l) (curveVelocity (I := I₄) γ_max S_l) < 0 := by
+      have hq : g.form (c_j.curve 0)
+          (curveVelocity (I := I₄) c_j.curve 0) (curveVelocity (I := I₄) c_j.curve 0) =
+          (S_r - S_l) ^ 2 *
+            g.form (γ_max S_l)
+              (curveVelocity (I := I₄) γ_max S_l) (curveVelocity (I := I₄) γ_max S_l) := by
+        have hfn := congrArg₂
+          (fun (p : M) (w : Vec4) => g.form p w w) hpt_Sl hvel_cj
+        rw [hfn]
+        simp only [map_smul, smul_apply, smul_eq_mul]
+        ring
+      have hΔ2 : 0 < (S_r - S_l) ^ 2 := sq_pos_of_pos hΔS
+      nlinarith only [hcj_0_neg, hq, hΔ2]
+    have hu₀_uu_neg : g.form u₀.1 u₀.2 u₀.2 < 0 := by
+      rw [← GeodesicFlow.geodesic_energy D hreg hmet u₀ hSl_J]
+      exact hmax_Sl_neg
+    exact ⟨hu₀_uu_neg,
+      g.pair_neg_of_future (T.timelike u₀.1) (T.timelike u₀.1) (T.timelike u₀.1)
+        hu₀_fc.1 hu₀_fc.2⟩
+  -- 4. Uniform affine-parameter upper bound `S_b ≤ S_max` and monotonicity `b₁ < b₂ ⟹ S_{b₁} < S_{b₂}`
+  let v_speed : ℝ := Real.sqrt (-g.form u₀.1 u₀.2 u₀.2)
+  have hv_speed_pos : 0 < v_speed := Real.sqrt_pos.mpr (neg_pos.mpr hu₀_ft.1)
+  let S_max : ℝ := ((11 / 10 : ℝ) * (t_star - t_0)) / v_speed
+  let S_fun : ℝ → ℝ := fun b =>
+    if hb : b ∈ Set.Ioo t_0 t_star then
+      Classical.choose (Classical.choose_spec (h_splice_all b hb))
+    else 0
+  have hS_spec : ∀ b (hb : b ∈ Set.Ioo t_0 t_star),
+      0 < S_fun b ∧
+      Set.Icc 0 (S_fun b) ⊆ J_max ∧
+      γ_max (S_fun b) = γ_lim b ∧
+      γ_max '' Set.Icc 0 (S_fun b) = γ_lim '' Set.Icc t_0 b := by
+    intro b hb
+    dsimp [S_fun]; simp only [hb, ↓reduceDIte]
+    obtain ⟨_, h1, h2, h3, h4, _⟩ :=
+      Classical.choose_spec (Classical.choose_spec (h_splice_all b hb))
+    exact ⟨h1, h2, h3, h4⟩
+  -- Helper: on `[0, S_fun b]`, `γ_max` pushes forward to an `ExtCausalPiece4`
+  have hS_bound_and_strict :
+      (∀ b ∈ Set.Ioo t_0 t_star, S_fun b ≤ S_max) ∧
+      (∀ b₁ ∈ Set.Ioo t_0 t_star, ∀ b₂ ∈ Set.Ioo t_0 t_star,
+        b₁ < b₂ → S_fun b₁ < S_fun b₂) := by
+    have hpiece_of_S : ∀ b (hb : b ∈ Set.Ioo t_0 t_star),
+        ∃ p_ext : ExtCausalPiece4 g_ext c R_box (cp (γ_lim t_0)) (cp (γ_lim b)),
+          p_ext.start = 0 ∧ p_ext.finish = S_fun b ∧
+          (∀ σ, p_ext.curve σ = cp (γ_max σ)) ∧
+          p_ext.length = S_fun b * v_speed := by
+      intro b hb
+      obtain ⟨hSb_pos, hSb_J, hγ_Sb, himg_Sb⟩ := hS_spec b hb
+      obtain ⟨ε_l, hεl_pos, hbl⟩ := Metric.mem_nhds_iff.mp (hJ_open.mem_nhds h0_J)
+      obtain ⟨ε_r, hεr_pos, hbr⟩ := Metric.mem_nhds_iff.mp
+        (hJ_open.mem_nhds (hSb_J ⟨hSb_pos.le, le_rfl⟩))
+      have hIoo_J : Set.Ioo (-ε_l / 2) (S_fun b + ε_r / 2) ⊆ J_max := by
+        intro σ hσ
+        rcases lt_or_ge σ 0 with hneg | hnn
+        · apply hbl
+          rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_neg hneg]
+          linarith only [hσ.1, hεl_pos]
+        · rcases le_or_gt σ (S_fun b) with hle | hgt
+          · exact hSb_J ⟨hnn, hle⟩
+          · have hr_J : S_fun b + ε_r / 2 ∈ J_max := by
+              apply hbr
+              rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left,
+                abs_of_pos (half_pos hεr_pos)]
+              linarith only [hεr_pos]
+            exact hJ_ord.out (hSb_J ⟨hSb_pos.le, le_rfl⟩) hr_J ⟨hgt.le, hσ.2.le⟩
+      let c_tot : SmoothCurvePiece I₄ (γ_lim t_0) (γ_lim b) :=
+        { start := 0
+          finish := S_fun b
+          ordered := hSb_pos
+          curve := γ_max
+          start_eq := by
+            have h0 := congrArg (fun w : TangentBundle I₄ M => w.1)
+              (GeodesicFlow.maximalGeodesic_initial D hreg u₀)
+            exact h0.trans hu₀_base
+          finish_eq := hγ_Sb
+          smooth := fun σ hσ =>
+            (GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.1.contMDiffAt
+              (hJ_open.mem_nhds (hSb_J hσ)) }
+      have hc_tot_geo : c_tot.IsAffineGeodesic D :=
+        ⟨-ε_l / 2, S_fun b + ε_r / 2, by linarith only [hεl_pos], by linarith only [hεr_pos],
+          ⟨(GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.1.mono hIoo_J,
+            fun ch hch s hs hp =>
+              (GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.2 ch hch s (hIoo_J hs) hp⟩⟩
+      have hc_tot_fc : c_tot.IsFutureCausal T := fun σ hσ =>
+        GeodesicFlow.geodesic_future_causal D hreg T hmet u₀ hu₀_ft.causal hu₀_ft.ne_zero (hSb_J hσ)
+      have hin_ico : ∀ σ ∈ Set.Icc (0 : ℝ) (S_fun b),
+          ∃ t_σ ∈ Set.Ico t_0 t_star, γ_max σ = γ_lim t_σ := by
+        intro σ hσ
+        have hm : γ_max σ ∈ γ_max '' Set.Icc 0 (S_fun b) := ⟨σ, hσ, rfl⟩
+        rw [himg_Sb] at hm
+        rcases hm with ⟨t_σ, ht_σ, h_eq⟩
+        exact ⟨t_σ, ⟨ht_σ.1, ht_σ.2.trans_lt hb.2⟩, h_eq.symm⟩
+      obtain ⟨p_ext, hp_st, hp_fi, hp_curve, hp_len⟩ :=
+        pushforwardCausalPiece4 hc0 hc hnear q_def c_tot hc_tot_fc
+          (fun σ hσ => by
+            obtain ⟨t_σ, ht_σ, heq⟩ := hin_ico σ hσ; dsimp [c_tot]; rw [heq]; exact hγ_src t_σ ht_σ)
+          (fun σ hσ => by
+            obtain ⟨t_σ, ht_σ, heq⟩ := hin_ico σ hσ; dsimp [c_tot]; rw [heq]; exact hγ_ball t_σ ht_σ)
+          (fun σ hσ => by
+            obtain ⟨t_σ, ht_σ, heq⟩ := hin_ico σ hσ; dsimp [c_tot]; rw [heq]; exact hγ_T t_σ ht_σ)
+      have hspeed0 : c_tot.properTimeSpeed g c_tot.start = v_speed := by
+        unfold SmoothCurvePiece.properTimeSpeed
+        have hinit := GeodesicFlow.maximalGeodesic_initial D hreg u₀
+        have heq_form : g.form (γ_max 0)
+            (curveVelocity (I := I₄) γ_max 0) (curveVelocity (I := I₄) γ_max 0) =
+            g.form u₀.1 u₀.2 u₀.2 :=
+          congrArg (fun w : TangentBundle I₄ M => g.form w.1 w.2 w.2) hinit
+        dsimp [c_tot, v_speed]
+        rw [heq_form]
+      have hpt_tot : c_tot.properTime g = S_fun b * v_speed := by
+        rw [c_tot.affine_length hmet hc_tot_geo, hspeed0]
+        dsimp [c_tot]; ring
+      exact ⟨p_ext, hp_st, hp_fi, hp_curve, hp_len.trans hpt_tot⟩
+    refine ⟨?_, ?_⟩
+    · intro b hb
+      obtain ⟨p_ext, _, _, _, hp_len⟩ := hpiece_of_S b hb
+      have hbds := (p_ext.piece_bounds hc hball_tgt hnear).2.2
+      rw [hp_len, hγ_time b ⟨hb.1.le, hb.2⟩, hγ_time t_0 ⟨le_rfl, ht_lt⟩] at hbds
+      have hle : S_fun b * v_speed ≤ (11 / 10 : ℝ) * (t_star - t_0) := by
+        linarith only [hbds, hb.2]
+      dsimp [S_max]
+      exact (le_div_iff₀ hv_speed_pos).mpr hle
+    · intro b₁ hb₁ b₂ hb₂ hlt_b
+      by_contra hnot_lt
+      push Not at hnot_lt
+      obtain ⟨p_ext1, hp1_st, hp1_fi, hp1_curve, _⟩ := hpiece_of_S b₁ hb₁
+      rcases hnot_lt.eq_or_lt with heq_S | hlt_S
+      · have h1 : γ_max (S_fun b₁) = γ_lim b₁ := (hS_spec b₁ hb₁).2.2.1
+        have h2 : γ_max (S_fun b₂) = γ_lim b₂ := (hS_spec b₂ hb₂).2.2.1
+        rw [heq_S, h1] at h2
+        have ht := congrArg (fun q => (cp q) 0) h2
+        rw [hγ_time b₁ ⟨hb₁.1.le, hb₁.2⟩, hγ_time b₂ ⟨hb₂.1.le, hb₂.2⟩] at ht
+        exact hlt_b.ne ht
+      · -- `0 < S_fun b₂ < S_fun b₁`: on `[S_fun b₂, S_fun b₁]`, `(p_ext1.curve σ) 0` increases!
+        have hs2_in : S_fun b₂ ∈ Set.Icc p_ext1.start p_ext1.finish := by
+          rw [hp1_st, hp1_fi]
+          exact ⟨(hS_spec b₂ hb₂).1.le, hlt_S.le⟩
+        have hs1_in : S_fun b₁ ∈ Set.Icc p_ext1.start p_ext1.finish := by
+          rw [hp1_st, hp1_fi]
+          exact ⟨(hS_spec b₁ hb₁).1.le, le_rfl⟩
+        have hinc := ((p_ext1.restrict hs2_in.1 hs1_in.2 hlt_S).piece_bounds hc hball_tgt hnear).1
+        change (p_ext1.curve (S_fun b₂)) 0 < (p_ext1.curve (S_fun b₁)) 0 at hinc
+        rw [hp1_curve, hp1_curve, (hS_spec b₂ hb₂).2.2.1, (hS_spec b₁ hb₁).2.2.1,
+          hγ_time b₂ ⟨hb₂.1.le, hb₂.2⟩, hγ_time b₁ ⟨hb₁.1.le, hb₁.2⟩] at hinc
+        exact (not_lt_of_gt hlt_b) hinc
+  -- 5. Finite supremum `S_star = sSup (S_fun '' (t_0, t_star))` contradicts completeness!
+  have hS_img_ne : (S_fun '' Set.Ioo t_0 t_star).Nonempty :=
+    ⟨S_fun b_pos, ⟨b_pos, hb_pos, rfl⟩⟩
+  have hS_img_bdd : BddAbove (S_fun '' Set.Ioo t_0 t_star) :=
+    ⟨S_max, by rintro _ ⟨b, hb, rfl⟩; exact hS_bound_and_strict.1 b hb⟩
+  let S_star : ℝ := sSup (S_fun '' Set.Ioo t_0 t_star)
+  have hS_star_pos : 0 < S_star :=
+    lt_of_lt_of_le (hS_spec b_pos hb_pos).1 (le_csSup hS_img_bdd ⟨b_pos, hb_pos, rfl⟩)
+  have hS_tend : Tendsto S_fun (nhdsWithin t_star (Set.Iio t_star)) (nhds S_star) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    have hlt_sup : S_star - ε < sSup (S_fun '' Set.Ioo t_0 t_star) := by dsimp [S_star]; linarith
+    obtain ⟨_, ⟨b_ε, hb_ε, rfl⟩, hb_gt⟩ := (lt_csSup_iff hS_img_bdd hS_img_ne).mp hlt_sup
+    have hev_ioo : Set.Ioo b_ε t_star ∈ nhdsWithin t_star (Set.Iio t_star) :=
+      mem_nhdsWithin.mpr ⟨Set.Ioi b_ε, isOpen_Ioi, hb_ε.2,
+        fun x hx => ⟨hx.1, hx.2⟩⟩
+    filter_upwards [hev_ioo] with b hb
+    have hb_full : b ∈ Set.Ioo t_0 t_star := ⟨hb_ε.1.trans hb.1, hb.2⟩
+    have hmono : S_fun b_ε < S_fun b := hS_bound_and_strict.2 b_ε hb_ε b hb_full hb.1
+    have hle_star : S_fun b ≤ S_star := le_csSup hS_img_bdd ⟨b, hb_full, rfl⟩
+    rw [Real.dist_eq, abs_lt]
+    exact ⟨by linarith only [hb_gt, hmono], by linarith only [hle_star, hε]⟩
+  have hS_not_J : S_star ∉ J_max := by
+    intro hS_in
+    have hγ_contAt : ContinuousAt γ_max S_star :=
+      ((GeodesicFlow.maximalGeodesic_spec D hreg u₀).1.1.contMDiffAt
+        (hJ_open.mem_nhds hS_in)).continuousAt
+    have hcomp_tend : Tendsto (fun b => γ_max (S_fun b))
+        (nhdsWithin t_star (Set.Iio t_star)) (nhds (γ_max S_star)) :=
+      hγ_contAt.tendsto.comp hS_tend
+    have hev_eq : (fun b => γ_max (S_fun b)) =ᶠ[nhdsWithin t_star (Set.Iio t_star)] γ_lim := by
+      have hev_ioo : Set.Ioo t_0 t_star ∈ nhdsWithin t_star (Set.Iio t_star) :=
+        mem_nhdsWithin.mpr ⟨Set.Ioi t_0, isOpen_Ioi, ht_lt, fun x hx => ⟨hx.1, hx.2⟩⟩
+      filter_upwards [hev_ioo] with b hb
+      exact (hS_spec b hb).2.2.1
+    exact hno_lim (γ_max S_star) (hcomp_tend.congr' hev_eq)
+  have hall_out : ∀ σ : ℝ, 0 ≤ σ → σ ∈ J_max → γ_max σ ∉ B_int := by
+    intro σ hσ_nn hσ_J
+    have hσ_lt_star : σ < S_star := by
+      by_contra hge
+      push Not at hge
+      exact hS_not_J (hJ_ord.out h0_J hσ_J ⟨hS_star_pos.le, hge⟩)
+    obtain ⟨_, ⟨b, hb, rfl⟩, hσ_lt_Sb⟩ := (lt_csSup_iff hS_img_bdd hS_img_ne).mp hσ_lt_star
+    have hmem : γ_max σ ∈ γ_max '' Set.Icc 0 (S_fun b) := ⟨σ, ⟨hσ_nn, hσ_lt_Sb.le⟩, rfl⟩
+    rw [(hS_spec b hb).2.2.2] at hmem
+    rcases hmem with ⟨t_σ, ht_σ, h_eq⟩
+    rw [← h_eq]
+    exact hno_hit t_σ ⟨ht_σ.1, ht_σ.2.trans_lt hb.2⟩
+  have hu₀_out : u₀.1 ∉ B_int := by
+    rw [hu₀_base]
+    exact hno_hit t_0 ⟨le_rfl, ht_lt⟩
+  exact hS_not_J (hcomp u₀ hu₀_out hu₀_ft hall_out S_star hS_star_pos.le)
+
+private lemma joinTimeSpatial4_toSC_eq_trap (t : ℝ) (x : Vec3) :
+    TruthMines.StrongCosmicCensorship.joinTimeSpatial4 t x = joinTimeSpatial4 t x := by
+  ext a
+  refine Fin.cases ?_ (fun i => ?_) a
+  · rfl
+  · fin_cases i <;> rfl
+
+private lemma spatialProj4_toSC_eq_trap (y : Vec4) :
+    TruthMines.StrongCosmicCensorship.spatialProj4 y = spatialProj4 y := by
+  ext i; fin_cases i <;> rfl
+
+private lemma basisVec4_eq_bhu_trap (μ : Fin 4) :
+    TruthMines.BlackHoleUniqueness.basisVec4 μ = basisVec4 μ := by
+  ext a; fin_cases μ <;> fin_cases a <;>
+    simp [TruthMines.BlackHoleUniqueness.basisVec4, basisVec4]
+
+private lemma cMetricInChart4_toSC_eq_trap
+    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
+    (g_ext : ContinuousLorentzianMetric4 M_ext) (c : OpenPartialHomeomorph M_ext Vec4)
+    (y : Vec4) (a b : Fin 4) :
+    TruthMines.StrongCosmicCensorship.cMetricInChart4 (toSCMetric4_trap g_ext) c y a b =
+      cMetricInChart4 g_ext c y a b := by
+  dsimp [TruthMines.StrongCosmicCensorship.cMetricInChart4, cMetricInChart4, toSCMetric4_trap]
+  rw [basisVec4_eq_bhu_trap a, basisVec4_eq_bhu_trap b]
+
+private lemma hasCompactCausalDiamonds4_of_globallyHyperbolic_trap
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (h_gh : IsGloballyHyperbolicSpacetime4 g T) :
+    TruthMines.StrongCosmicCensorship.HasCompactCausalDiamonds4 g (toSCTimeOrient4_trap T) := by
+  intro x₀ x₁
+  have hcomp : IsCompact (T.causalDiamond x₀ x₁) := h_gh.compact_diamonds x₀ x₁
+  refine hcomp.of_isClosed_subset isClosed_closure ?_
+  refine closure_minimal ?_ hcomp.isClosed
+  rintro z ⟨β, hβ_sm, hβ0, hβ1, htime, t, ht, rfl⟩
+  let piece : SmoothCurvePiece I₄ x₀ x₁ :=
+    { start := 0
+      finish := 1
+      ordered := zero_lt_one
+      curve := β
+      start_eq := hβ0
+      finish_eq := hβ1
+      smooth := fun τ _ => hβ_sm.contMDiffAt }
+  have hc : piece.IsFutureCausal T := by
+    intro τ hτ
+    obtain ⟨h1, h2⟩ := htime τ hτ
+    have h1' : g.form (β τ) (curveVelocity (I := I₄) β τ) (curveVelocity (I := I₄) β τ) < 0 := h1
+    have h2' : g.form (β τ) (T.field (β τ)) (curveVelocity (I := I₄) β τ) < 0 := h2
+    refine ⟨⟨h1'.le, h2'.le⟩, fun h0 => ?_⟩
+    change curveVelocity (I := I₄) β τ = 0 at h0
+    rw [h0] at h1'
+    simp at h1'
+  exact piece.causal_between hc ht
+
+private lemma mem_sc_futureBoundary4_of_mem_futureBoundary4_trap
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    {p_ext : M_ext} (hp : p_ext ∈ futureBoundary4 g T g_ext ι) :
+    p_ext ∈ TruthMines.StrongCosmicCensorship.futureBoundary4 g
+      (toSCTimeOrient4_trap T) (toSCMetric4_trap g_ext) ι := by
+  rcases hp with ⟨hnot, γ, hsm, h1, htl, hfut⟩
+  exact ⟨hnot, γ, hsm, h1, htl, hfut⟩
+
+private def translateVec4Chart (w₀ : Vec4) : OpenPartialHomeomorph Vec4 Vec4 where
+  toFun z := z - w₀
+  invFun y := y + w₀
+  source := Set.univ
+  target := Set.univ
+  map_source' _ _ := trivial
+  map_target' _ _ := trivial
+  left_inv' z _ := by simp
+  right_inv' y _ := by simp
+  open_source := isOpen_univ
+  open_target := isOpen_univ
+  continuousOn_toFun := (continuous_id.sub continuous_const).continuousOn
+  continuousOn_invFun := (continuous_id.add continuous_const).continuousOn
+
+private lemma joinTimeSpatial4_add (t₁ t₂ : ℝ) (x₁ x₂ : Vec3) :
+    joinTimeSpatial4 t₁ x₁ + joinTimeSpatial4 t₂ x₂ = joinTimeSpatial4 (t₁ + t₂) (x₁ + x₂) := by
+  ext a
+  refine Fin.cases ?_ (fun i => ?_) a <;> simp [joinTimeSpatial4]
+
+private lemma joinTimeSpatial4_eta4 (w : Vec4) :
+    joinTimeSpatial4 (w 0) (spatialProj4 w) = w := by
+  ext a
+  refine Fin.cases ?_ (fun i => ?_) a
+  · rfl
+  · fin_cases i <;> rfl
+
+/-- Recenter a `FirstExitGraphChart4` at a boundary graph point `(F.f x_hit, x_hit)` whose local
+under-graph cylinder already maps into `ι '' B_int`, producing an adapted `2`-Lipschitz
+`UnderGraphBoundaryChart4 g T g_ext ι` whose entire open under-graph maps into `ι '' B_int`. -/
+private lemma recenter_trappedUnderGraphBoundaryChart4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {B_int : Set M}
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    {p_ext : M_ext}
+    (F : TruthMines.StrongCosmicCensorship.FirstExitGraphChart4 g
+      (toSCTimeOrient4_trap T) (toSCMetric4_trap g_ext) ι p_ext)
+    (x_hit : Vec3) {ε_hit ρ_hit : ℝ}
+    (hε_pos : 0 < ε_hit) (hρ_pos : 0 < ρ_hit)
+    (hball_F : ∀ t' ∈ Set.Icc (-ε_hit) ε_hit, ∀ y' ∈ Metric.closedBall (0 : Vec3) ρ_hit,
+      joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit) ∈ Metric.ball (0 : Vec4) F.R₀)
+    (hx_Fr : ∀ y' ∈ Metric.closedBall (0 : Vec3) ρ_hit,
+      y' + x_hit ∈ Metric.closedBall (0 : Vec3) F.r)
+    (hunder_B : ∀ y' ∈ Metric.ball (0 : Vec3) ρ_hit,
+      ∀ t' ∈ Set.Ioo (-ε_hit) (F.f (y' + x_hit) - F.f x_hit),
+        joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit) ∈
+          TruthMines.StrongCosmicCensorship.underGraphCollar4 F.f F.r (2 * F.τ₀) ∧
+        F.c.symm (joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit)) ∈ ι '' B_int) :
+    ∃ B_ug : UnderGraphBoundaryChart4 g T g_ext ι,
+      ∀ y' ∈ Metric.ball (0 : Vec3) B_ug.r, ∀ t' ∈ Set.Ioo (-B_ug.ε₀) (B_ug.f y'),
+        B_ug.c.symm (joinTimeSpatial4 t' y') ∈ ι '' B_int := by
+  let w_center : Vec4 := joinTimeSpatial4 (F.f x_hit) x_hit
+  let aff := translateVec4Chart w_center
+  let c_new := F.c.trans aff
+  have hc_new_atlas : c_new ∈ IsManifold.maximalAtlas I₄ ∞ M_ext := by
+    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
+    · intro q hq
+      have h1 : ContMDiffAt I₄ I₄ ∞ F.c q :=
+        contMDiffAt_of_mem_maximalAtlas F.hc_atlas hq.1
+      have h2 : ContDiff ℝ ∞ (fun z : Vec4 => z - w_center) :=
+        contDiff_id.sub contDiff_const
+      exact (h2.contMDiff.contMDiffAt.comp q h1).contMDiffWithinAt
+    · intro y hy
+      have h2 : ContDiff ℝ ∞ (fun z : Vec4 => z + w_center) :=
+        contDiff_id.add contDiff_const
+      have h1 : ContMDiffAt I₄ I₄ ∞ F.c.symm (aff.symm y) :=
+        contMDiffAt_symm_of_mem_maximalAtlas F.hc_atlas hy.2
+      exact (h1.comp y h2.contMDiff.contMDiffAt).contMDiffWithinAt
+  have hfield_eq : ∀ {q : M_ext}, q ∈ F.c.source → ∀ u : Vec4,
+      AtlasChart.field c_new u q = AtlasChart.field F.c u q := by
+    intro q hq u
+    have hq_new : q ∈ c_new.source := ⟨hq, trivial⟩
+    have haff_fd : HasFDerivAt (aff : Vec4 → Vec4)
+        (ContinuousLinearMap.id ℝ Vec4) (F.c q) := by
+      simpa [aff, translateVec4Chart] using (hasFDerivAt_id (F.c q)).sub_const w_center
+    have haff_mf : mfderiv I₄ I₄ aff (F.c q) = ContinuousLinearMap.id ℝ Vec4 :=
+      haff_fd.hasMFDerivAt.mfderiv
+    have hmf_apply : ∀ v : TangentSpace I₄ q,
+        (mfderiv I₄ I₄ c_new q v : Vec4) = (mfderiv I₄ I₄ F.c q v : Vec4) := by
+      intro v
+      have hcomp := mfderiv_comp q haff_fd.hasMFDerivAt.mdifferentiableAt
+        ((contMDiffAt_of_mem_maximalAtlas F.hc_atlas hq).mdifferentiableAt (by simp))
+      have hv := DFunLike.congr_fun hcomp v
+      change (mfderiv I₄ I₄ (aff ∘ F.c) q v : Vec4) =
+        (mfderiv I₄ I₄ aff (F.c q)) (mfderiv I₄ I₄ F.c q v) at hv
+      rw [haff_mf] at hv
+      exact hv
+    obtain ⟨Jc, hJc⟩ := AtlasConnection.mvfderiv_chart_isInvertible c_new hc_new_atlas hq_new
+    apply Jc.injective
+    change Jc.toContinuousLinearMap (AtlasChart.field c_new u q) =
+      Jc.toContinuousLinearMap (AtlasChart.field F.c u q)
+    rw [hJc]
+    have hp1 : (mfderiv I₄ I₄ c_new q (AtlasChart.field c_new u q) : Vec4) = u :=
+      AtlasChart.push_field c_new hc_new_atlas u hq_new
+    have hp2 : (mfderiv I₄ I₄ F.c q (AtlasChart.field F.c u q) : Vec4) = u :=
+      AtlasChart.push_field F.c F.hc_atlas u hq
+    have heq_vec : (mfderiv I₄ I₄ c_new q (AtlasChart.field c_new u q) : Vec4) =
+        (mfderiv I₄ I₄ c_new q (AtlasChart.field F.c u q) : Vec4) := by
+      rw [hp1, hmf_apply (AtlasChart.field F.c u q), hp2]
+    unfold mvfderiv
+    simp only [ContinuousLinearMap.comp_apply]
+    exact heq_vec
+  let r_B : ℝ := min ρ_hit (ε_hit / 8)
+  have hr_pos : 0 < r_B := lt_min hρ_pos (by linarith only [hε_pos])
+  have hr_le_ρ : r_B ≤ ρ_hit := min_le_left _ _
+  have hr_le_ε : r_B ≤ ε_hit / 8 := min_le_right _ _
+  let f_new : Vec3 → ℝ := fun y' => F.f (y' + x_hit) - F.f x_hit
+  have hf_new_zero : f_new 0 = 0 := by simp [f_new]
+  have hf_new_lip : LipschitzWith 2 f_new := by
+    refine LipschitzWith.of_dist_le_mul fun y₁ y₂ => ?_
+    have h1 : dist (f_new y₁) (f_new y₂) = dist (F.f (y₁ + x_hit)) (F.f (y₂ + x_hit)) := by
+      simp only [f_new, Real.dist_eq]; ring_nf
+    have h2 : dist (y₁ + x_hit) (y₂ + x_hit) = dist y₁ y₂ := by
+      simp only [dist_eq_norm, add_sub_add_right_eq_sub]
+    rw [h1, ← h2]
+    simpa using F.hf_lip.dist_le_mul (y₁ + x_hit) (y₂ + x_hit)
+  have hf_new_abs : ∀ y' ∈ Metric.closedBall (0 : Vec3) r_B, |f_new y'| ≤ ε_hit / 4 := by
+    intro y' hy'
+    have hy_norm : ‖y'‖ ≤ r_B := by simpa [Metric.mem_closedBall, dist_zero_right] using hy'
+    have hlip : dist (f_new y') (f_new 0) ≤ (2 : ℝ) * dist y' 0 := by
+      simpa using hf_new_lip.dist_le_mul y' 0
+    rw [hf_new_zero, Real.dist_eq, sub_zero, dist_zero_right] at hlip
+    linarith only [hlip, hy_norm, hr_le_ε]
+  have hsymm_eq : ∀ t' : ℝ, ∀ y' : Vec3,
+      c_new.symm (joinTimeSpatial4 t' y') =
+        F.c.symm (joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit)) := by
+    intro t' y'
+    change F.c.symm (joinTimeSpatial4 t' y' + w_center) = _
+    rw [joinTimeSpatial4_add]
+  let B_ug : UnderGraphBoundaryChart4 g T g_ext ι :=
+    { c := c_new
+      hc_atlas := hc_new_atlas
+      ε₀ := ε_hit
+      r := r_B
+      L_lip := 2
+      f := f_new
+      hε₀_pos := hε_pos
+      hr_pos := hr_pos
+      hf_lip := hf_new_lip
+      hbox_target := fun t' ht' y' hy' => by
+        have hy_ρ : y' ∈ Metric.closedBall (0 : Vec3) ρ_hit :=
+          Metric.closedBall_subset_closedBall hr_le_ρ hy'
+        refine ⟨trivial, ?_⟩
+        change joinTimeSpatial4 t' y' + w_center ∈ F.c.target
+        rw [joinTimeSpatial4_add]
+        exact F.hball_target (hball_F t' ht' y' hy_ρ)
+      hf_bounds := fun y' hy' => by
+        have habs := abs_le.mp (hf_new_abs y' hy')
+        exact ⟨by linarith only [habs.1, hε_pos], by linarith only [habs.2, hε_pos]⟩
+      hunder_range := fun y' hy' t' ht' => by
+        rw [hsymm_eq]
+        have hy_ρ : y' ∈ Metric.ball (0 : Vec3) ρ_hit :=
+          Metric.ball_subset_ball hr_le_ρ hy'
+        rcases (hunder_B y' hy_ρ t' ht').2 with ⟨q, _, hq_eq⟩
+        exact ⟨q, hq_eq⟩
+      hgraph_exit := fun y' hy' => by
+        rw [hsymm_eq]
+        have hsum_f : f_new y' + F.f x_hit = F.f (y' + x_hit) := by dsimp [f_new]; ring
+        rw [hsum_f]
+        have hy_cb : y' ∈ Metric.closedBall (0 : Vec3) ρ_hit :=
+          Metric.closedBall_subset_closedBall hr_le_ρ (Metric.ball_subset_closedBall hy')
+        have hex := (F.hgraph_exit (y' + x_hit) (hx_Fr y' hy_cb)).2
+        rwa [joinTimeSpatial4_toSC_eq_trap] at hex
+      hdt_timelike := fun t' ht' y' hy' => by
+        have hy_ρ : y' ∈ Metric.closedBall (0 : Vec3) ρ_hit :=
+          Metric.closedBall_subset_closedBall hr_le_ρ hy'
+        have hw_ball := hball_F t' ht' y' hy_ρ
+        have hw_tgt : joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit) ∈ F.c.target :=
+          F.hball_target hw_ball
+        have hq_src : F.c.symm (joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit)) ∈ F.c.source :=
+          F.c.map_target hw_tgt
+        have hcm_eq : cMetricInChart4 g_ext c_new (joinTimeSpatial4 t' y') 0 0 =
+            cMetricInChart4 g_ext F.c (joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit)) 0 0 := by
+          dsimp [cMetricInChart4]
+          rw [hsymm_eq, hfield_eq hq_src (basisVec4 0)]
+        rw [hcm_eq]
+        have hnear := F.hM_near _ hw_ball 0 0
+        rw [cMetricInChart4_toSC_eq_trap] at hnear
+        have hm0 : TruthMines.StrongCosmicCensorship.minkowskiInvMat4 0 0 = -1 := rfl
+        rw [hm0] at hnear
+        linarith only [(abs_le.mp hnear).2]
+      hdt_future := fun p hp_src hsp ht_lo ht_hi => by
+        have hp_Fc : ι p ∈ F.c.source := hp_src.1
+        rw [hfield_eq hp_Fc (basisVec4 0)]
+        let y' := spatialProj4 (c_new (ι p))
+        let t' := c_new (ι p) 0
+        have hcnew_eta : c_new (ι p) = joinTimeSpatial4 t' y' :=
+          (joinTimeSpatial4_eta4 (c_new (ι p))).symm
+        have hFc_eq : F.c (ι p) = joinTimeSpatial4 (t' + F.f x_hit) (y' + x_hit) := by
+          have h1 : c_new (ι p) = F.c (ι p) - w_center := rfl
+          have h2 : F.c (ι p) = c_new (ι p) + w_center := by rw [h1, sub_add_cancel]
+          rw [h2, hcnew_eta, joinTimeSpatial4_add]
+        have hy_ρ : y' ∈ Metric.ball (0 : Vec3) ρ_hit :=
+          Metric.ball_subset_ball hr_le_ρ hsp
+        have hcol := (hunder_B y' hy_ρ t' ⟨ht_lo, ht_hi⟩).1
+        rw [← hFc_eq] at hcol
+        have htc := F.hT_collar p hp_Fc hcol
+        dsimp [toSCMetric4_trap, toSCTimeOrient4_trap] at htc
+        rwa [basisVec4_eq_bhu_trap 0] at htc }
+  refine ⟨B_ug, fun y' hy' t' ht' => ?_⟩
+  change c_new.symm (joinTimeSpatial4 t' y') ∈ ι '' B_int
+  rw [hsymm_eq]
+  exact (hunder_B y' (Metric.ball_subset_ball hr_le_ρ hy') t' ht').2
+
+private lemma continuous_spatialProj4_trap : Continuous spatialProj4 := by
+  let e3 : Fin 3 → Vec3 := fun i => WithLp.toLp 2 (Pi.single i (1 : ℝ))
+  have heq : spatialProj4 = fun w : Vec4 => ∑ i : Fin 3, (w i.succ) • e3 i := by
+    funext w; ext j
+    simp only [Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    fin_cases j <;> simp [e3, spatialProj4]
+  rw [heq]
+  exact continuous_finsetSum _ fun i _ =>
+    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) i.succ).smul continuous_const
+
+private lemma continuous_joinTimeSpatial4_prod :
+    Continuous (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) := by
+  have heq : (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) =
+      fun p : ℝ × Vec3 =>
+        p.1 • basisVec4 0 + ∑ i : Fin 3, (p.2 i) • basisVec4 i.succ := by
+    funext p; ext a
+    simp only [Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    refine Fin.cases ?_ (fun j => ?_) a
+    · simp [joinTimeSpatial4, basisVec4_apply]
+    · simp only [joinTimeSpatial4, Fin.cases_succ, basisVec4_apply,
+        Fin.succ_ne_zero, ↓reduceIte, mul_zero, zero_add, Fin.succ_inj]
+      fin_cases j <;> simp
+  rw [heq]
+  refine (continuous_fst.smul continuous_const).add
+    (continuous_finsetSum _ fun i _ => ?_)
+  exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) i).comp continuous_snd).smul
+    continuous_const
+
+set_option maxHeartbeats 800000 in
+/-- **Part 3a — Exterior Timelike-Completeness Boundary Trapping (`C⁰` Under-Graph Localization
+into `B_int`)**:
+For every globally hyperbolic 4D spacetime `(M, g, T)`, every open future set `B_int ⊆ M`
+(`IsOpenFutureSet4 T B_int`) satisfying `IsExteriorTimelikeCompleteOutside4 g T B_int`, and every
+proper `C⁰` Lorentzian extension `(M_ext, g_ext, ι)` with `(futureBoundary4 g T g_ext ι).Nonempty`,
+there exists an adapted Lipschitz `B_ug : UnderGraphBoundaryChart4 g T g_ext ι` whose entire open
+under-graph region maps into `ι '' B_int`. -/
+public theorem exists_trappedUnderGraphBoundaryChart4_of_exteriorTimelikeComplete
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (h_gh : IsGloballyHyperbolicSpacetime4 g T)
+    {B_int : Set M}
+    (hB_future : IsOpenFutureSet4 T B_int)
+    (h_ext_comp : IsExteriorTimelikeCompleteOutside4 g T B_int)
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (hc0 : IsProperC0Extension4 g g_ext ι)
+    (hne : (futureBoundary4 g T g_ext ι).Nonempty) :
+    ∃ B_ug : UnderGraphBoundaryChart4 g T g_ext ι,
+      ∀ x ∈ Metric.ball (0 : Vec3) B_ug.r, ∀ t ∈ Set.Ioo (-B_ug.ε₀) (B_ug.f x),
+        B_ug.c.symm (joinTimeSpatial4 t x) ∈ ι '' B_int := by
+  classical
+  rcases hne with ⟨p_ext, hp_ext⟩
+  rcases h_ext_comp with ⟨D, hreg, hmet, htor, hcomp⟩
+  obtain ⟨F⟩ := TruthMines.StrongCosmicCensorship.exists_firstExitGraphChart4
+    (toSCProperC0_trap hc0)
+    (hasCompactCausalDiamonds4_of_globallyHyperbolic_trap h_gh)
+    (mem_sc_futureBoundary4_of_mem_futureBoundary4_trap hp_ext)
+  let R_box : ℝ := F.R₀ / 2
+  have hR_box_pos : 0 < R_box := half_pos F.hR₀_pos
+  have hR_box_lt : R_box < F.R₀ := half_lt_self F.hR₀_pos
+  have hball_sub_R₀ : Metric.ball (0 : Vec4) R_box ⊆ Metric.ball (0 : Vec4) F.R₀ :=
+    Metric.ball_subset_ball hR_box_lt.le
+  have hball_tgt : Metric.ball (0 : Vec4) R_box ⊆ F.c.target :=
+    hball_sub_R₀.trans F.hball_target
+  have hnear_box : ∀ y ∈ Metric.ball (0 : Vec4) R_box, ∀ a b : Fin 4,
+      |cMetricInChart4 g_ext F.c y a b - etaMat4 a b| ≤ (1 / 500 : ℝ) := by
+    intro y hy a b
+    have h := F.hM_near y (hball_sub_R₀ hy) a b
+    rwa [cMetricInChart4_toSC_eq_trap, etaMat4_eq_sc_minkowskiInvMat4] at h
+  let δ : ℝ := min (F.τ₀ / 5) (min (F.r / 4) (R_box / 8))
+  have hδ_pos : 0 < δ :=
+    lt_min (by linarith only [F.hτ₀_pos])
+      (lt_min (by linarith only [F.hr_pos]) (by linarith only [hR_box_pos]))
+  have hδ_le_τ : δ ≤ F.τ₀ / 5 := min_le_left _ _
+  have hδ_le_r : δ ≤ F.r / 4 := (min_le_right _ _).trans (min_le_left _ _)
+  have hδ_le_R : δ ≤ R_box / 8 := (min_le_right _ _).trans (min_le_right _ _)
+  have hf_abs_bound : ∀ x : Vec3, |F.f x| ≤ 2 * ‖x‖ := by
+    intro x
+    have h := F.hf_lip.dist_le_mul x 0
+    simpa [F.hf_zero, Real.dist_eq, dist_zero_right] using h
+  -- Open sub-collar `U_under ⊆ underGraphCollar4 F.f F.r (2 * F.τ₀) ∩ Metric.ball 0 R_box`
+  let U_under : Set Vec4 :=
+    {w : Vec4 | w ∈ Metric.ball (0 : Vec4) R_box ∧
+      ‖spatialProj4 w‖ < 3 * δ ∧ -2 * δ < w 0 ∧ w 0 < F.f (spatialProj4 w)}
+  have hU_under_open : IsOpen U_under := by
+    have ho1 : IsOpen {w : Vec4 | ‖spatialProj4 w‖ < 3 * δ} :=
+      isOpen_lt (continuous_norm.comp continuous_spatialProj4_trap) continuous_const
+    have ho2 : IsOpen {w : Vec4 | -2 * δ < w 0} :=
+      isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0)
+    have ho3 : IsOpen {w : Vec4 | w 0 < F.f (spatialProj4 w)} :=
+      isOpen_lt (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0)
+        (F.hf_lip.continuous.comp continuous_spatialProj4_trap)
+    exact Metric.isOpen_ball.inter (ho1.inter (ho2.inter ho3))
+  have hU_under_collar :
+      U_under ⊆ TruthMines.StrongCosmicCensorship.underGraphCollar4 F.f F.r (2 * F.τ₀) := by
+    intro w ⟨_, hsp_lt, ht_gt, ht_lt⟩
+    change dist (TruthMines.StrongCosmicCensorship.spatialProj4 w) 0 < F.r ∧
+      F.f (TruthMines.StrongCosmicCensorship.spatialProj4 w) - 2 * F.τ₀ < w 0 ∧
+      w 0 < F.f (TruthMines.StrongCosmicCensorship.spatialProj4 w)
+    rw [spatialProj4_toSC_eq_trap, dist_zero_right]
+    have hfb := (abs_le.mp (hf_abs_bound (spatialProj4 w))).2
+    exact ⟨by linarith only [hsp_lt, hδ_le_r, hδ_pos],
+      by linarith only [ht_gt, hfb, hsp_lt, hδ_le_τ, hδ_pos], ht_lt⟩
+  let cp := TruthMines.StrongCosmicCensorship.pullbackChart4
+    (toSCProperC0_trap hc0) F.c F.hc_atlas F.x_def
+  have hU_under_cp : U_under ⊆ cp.target :=
+    fun w hw => ⟨hball_tgt hw.1, F.hU_range (hU_under_collar hw)⟩
+  have hU_under_T : ∀ w ∈ U_under,
+      g_ext.form (ι (cp.symm w))
+        (mfderiv I₄ I₄ ι (cp.symm w) (T.field (cp.symm w)))
+        (AtlasChart.field F.c (basisVec4 0) (ι (cp.symm w))) < 0 := by
+    intro w hw
+    have hwc := hU_under_cp hw
+    have hq_src : cp.symm w ∈ cp.source := cp.map_target hwc
+    have hFc_src : ι (cp.symm w) ∈ F.c.source := hq_src
+    have hFc_eq : F.c (ι (cp.symm w)) = w := cp.right_inv hwc
+    have hcol : F.c (ι (cp.symm w)) ∈
+        TruthMines.StrongCosmicCensorship.underGraphCollar4 F.f F.r (2 * F.τ₀) := by
+      rw [hFc_eq]; exact hU_under_collar hw
+    have htc := F.hT_collar (cp.symm w) hFc_src hcol
+    dsimp [toSCMetric4_trap, toSCTimeOrient4_trap] at htc
+    rwa [basisVec4_eq_bhu_trap 0] at htc
+  -- 1. Maximizing sequence `P_seq n : ExtCausalChain4 g_ext F.c R_box w_start w_end`
+  let w_start : Vec4 := joinTimeSpatial4 (-δ) 0
+  let w_end : Vec4 := joinTimeSpatial4 0 0
+  have hvert_ball : ∀ s ∈ Set.Icc (-δ) 0,
+      joinTimeSpatial4 s 0 ∈ Metric.ball (0 : Vec4) R_box := by
+    intro s hs
+    rw [Metric.mem_ball, dist_zero_right]
+    have h1 := norm_joinTimeSpatial4_le_add_ms s 0
+    rw [norm_zero, add_zero] at h1
+    have h2 : |s| ≤ δ := abs_le.mpr ⟨hs.1, hs.2.trans hδ_pos.le⟩
+    linarith only [h1, h2, hδ_le_R, hR_box_pos]
+  have hw_start_ball : w_start ∈ Metric.ball (0 : Vec4) R_box :=
+    hvert_ball (-δ) ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩
+  obtain ⟨p_vert, _, _, _, hp_vert_len⟩ :=
+    exists_verticalExtPiece4 g_ext F.hc_atlas hball_tgt hnear_box 0
+      (neg_lt_zero.mpr hδ_pos) hvert_ball
+  let P_vert : ExtCausalChain4 g_ext F.c R_box w_start w_end :=
+    .snoc (.nil hw_start_ball) p_vert
+  have hP_vert_len : (9 / 10 : ℝ) * δ ≤ P_vert.length := by
+    simp only [ExtCausalChain4.length, P_vert, zero_add]
+    linarith only [hp_vert_len]
+  let S_len : Set ℝ :=
+    {L : ℝ | ∃ P : ExtCausalChain4 g_ext F.c R_box w_start w_end, L = P.length}
+  have hS_ne : S_len.Nonempty := ⟨P_vert.length, ⟨P_vert, rfl⟩⟩
+  have hS_bdd : BddAbove S_len := by
+    refine ⟨(11 / 10 : ℝ) * δ, ?_⟩
+    rintro _ ⟨P, rfl⟩
+    have hb := (P.chain_bounds F.hc_atlas hball_tgt hnear_box).2.2.2
+    change P.length ≤ (11 / 10 : ℝ) * (0 - (-δ)) at hb
+    linarith only [hb]
+  let L_sup : ℝ := sSup S_len
+  have hL_sup_ge : (9 / 10 : ℝ) * δ ≤ L_sup :=
+    hP_vert_len.trans (le_csSup hS_bdd ⟨P_vert, rfl⟩)
+  have hex_Pseq : ∀ n : ℕ, ∃ P : ExtCausalChain4 g_ext F.c R_box w_start w_end,
+      L_sup - 1 / ((n : ℝ) + 1) < P.length := by
+    intro n
+    have hlt : L_sup - 1 / ((n : ℝ) + 1) < sSup S_len := by
+      have hpos : 0 < 1 / ((n : ℝ) + 1) := by positivity
+      dsimp [L_sup]; linarith only [hpos]
+    obtain ⟨_, ⟨P, rfl⟩, hP⟩ := (lt_csSup_iff hS_bdd hS_ne).mp hlt
+    exact ⟨P, hP⟩
+  let P_seq : ℕ → ExtCausalChain4 g_ext F.c R_box w_start w_end :=
+    fun n => Classical.choose (hex_Pseq n)
+  have hP_seq_gt : ∀ n : ℕ, L_sup - 1 / ((n : ℝ) + 1) < (P_seq n).length :=
+    fun n => Classical.choose_spec (hex_Pseq n)
+  -- 2. Time-slice parametrization `w_seq n t`, `x_seq n t`, `prefLen n t` on `[-δ, 0]`
+  have hsplit_all : ∀ (n : ℕ) (t : ℝ),
+      ∃ (z : Vec4) (P₁ : ExtCausalChain4 g_ext F.c R_box w_start z)
+        (P₂ : ExtCausalChain4 g_ext F.c R_box z w_end),
+        (t ∈ Set.Icc (-δ) 0 → z 0 = t) ∧
+        (P_seq n).length = P₁.length + P₂.length ∧
+        P₁.image ⊆ (P_seq n).image ∧ P₂.image ⊆ (P_seq n).image := by
+    intro n t
+    by_cases ht : t ∈ Set.Icc (-δ) 0
+    · obtain ⟨z, P₁, P₂, h1, h2, h3, h4⟩ :=
+        (P_seq n).split_at_time F.hc_atlas hball_tgt hnear_box
+          (by simpa [w_start, w_end] using ht)
+      exact ⟨z, P₁, P₂, fun _ => h1, h2, h3, h4⟩
+    · refine ⟨w_start, .nil hw_start_ball, P_seq n, fun h => (ht h).elim, ?_, ?_, le_rfl⟩
+      · simp [ExtCausalChain4.length]
+      · simpa [ExtCausalChain4.image] using (P_seq n).start_mem_image
+  let w_seq : ℕ → ℝ → Vec4 := fun n t => Classical.choose (hsplit_all n t)
+  let P_pref : ∀ (n : ℕ) (t : ℝ) (_ht : t ∈ Set.Icc (-δ) 0),
+      ExtCausalChain4 g_ext F.c R_box w_start (w_seq n t) :=
+    fun n t _ => Classical.choose (Classical.choose_spec (hsplit_all n t))
+  let P_suf : ∀ (n : ℕ) (t : ℝ) (_ht : t ∈ Set.Icc (-δ) 0),
+      ExtCausalChain4 g_ext F.c R_box (w_seq n t) w_end :=
+    fun n t _ => Classical.choose (Classical.choose_spec (Classical.choose_spec (hsplit_all n t)))
+  have hw_seq_spec : ∀ (n : ℕ) (t : ℝ) (ht : t ∈ Set.Icc (-δ) 0),
+      (w_seq n t) 0 = t ∧
+      (P_seq n).length = (P_pref n t ht).length + (P_suf n t ht).length ∧
+      (P_pref n t ht).image ⊆ (P_seq n).image ∧
+      (P_suf n t ht).image ⊆ (P_seq n).image ∧
+      w_seq n t ∈ (P_seq n).image := by
+    intro n t ht
+    have hsp := Classical.choose_spec
+      (Classical.choose_spec (Classical.choose_spec (hsplit_all n t)))
+    exact ⟨hsp.1 ht, hsp.2.1, hsp.2.2.1, hsp.2.2.2,
+      hsp.2.2.1 (P_pref n t ht).finish_mem_image⟩
+  let prefLen : ℕ → ℝ → ℝ := fun n t =>
+    if ht : t ∈ Set.Icc (-δ) 0 then (P_pref n t ht).length else 0
+  have hpref_start : ∀ n : ℕ, prefLen n (-δ) = 0 := by
+    intro n
+    have ht : -δ ∈ Set.Icc (-δ) 0 := ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩
+    dsimp [prefLen]; simp only [ht, ↓reduceDIte]
+    have hb := ((P_pref n (-δ) ht).chain_bounds F.hc_atlas hball_tgt hnear_box).2.2
+    rw [(hw_seq_spec n (-δ) ht).1] at hb
+    change 0 ≤ (P_pref n (-δ) ht).length ∧
+      (P_pref n (-δ) ht).length ≤ (11 / 10 : ℝ) * (-δ - -δ) at hb
+    linarith only [hb.1, hb.2]
+  let x_seq : ℕ → ℝ → Vec3 := fun n t => spatialProj4 (w_seq n t)
+  have hw_seq_eta : ∀ (n : ℕ) (t : ℝ), t ∈ Set.Icc (-δ) 0 →
+      w_seq n t = joinTimeSpatial4 t (x_seq n t) := by
+    intro n t ht
+    conv_lhs => rw [← joinTimeSpatial4_eta4 (w_seq n t), (hw_seq_spec n t ht).1]
+  have hx_seq_start : ∀ n : ℕ, x_seq n (-δ) = 0 := by
+    intro n
+    have ht : -δ ∈ Set.Icc (-δ) 0 := ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩
+    have heq := (P_seq n).eq_of_mem_image_of_time_eq F.hc_atlas hball_tgt hnear_box
+      (hw_seq_spec n (-δ) ht).2.2.2.2 (P_seq n).start_mem_image
+      ((hw_seq_spec n (-δ) ht).1)
+    dsimp [x_seq]; rw [heq]; ext i; fin_cases i <;> rfl
+  have hx_seq_end : ∀ n : ℕ, x_seq n 0 = 0 := by
+    intro n
+    have ht : (0 : ℝ) ∈ Set.Icc (-δ) 0 := ⟨(neg_lt_zero.mpr hδ_pos).le, le_rfl⟩
+    have heq := (P_seq n).eq_of_mem_image_of_time_eq F.hc_atlas hball_tgt hnear_box
+      (hw_seq_spec n 0 ht).2.2.2.2 (P_seq n).finish_mem_image
+      ((hw_seq_spec n 0 ht).1)
+    dsimp [x_seq]; rw [heq]; ext i; fin_cases i <;> rfl
+  have hx_seq_lip : ∀ (n : ℕ),
+      ∀ t₁ ∈ Set.Icc (-δ) 0, ∀ t₂ ∈ Set.Icc (-δ) 0,
+        ‖x_seq n t₂ - x_seq n t₁‖ ≤ (21 / 20 : ℝ) * |t₂ - t₁| := by
+    intro n t₁ ht₁ t₂ ht₂
+    have hl := (P_seq n).pairwise_lipschitz_of_mem_image F.hc_atlas hball_tgt hnear_box
+      (hw_seq_spec n t₁ ht₁).2.2.2.2 (hw_seq_spec n t₂ ht₂).2.2.2.2
+    rwa [(hw_seq_spec n t₁ ht₁).1, (hw_seq_spec n t₂ ht₂).1] at hl
+  have hx_seq_bdd : ∀ (n : ℕ), ∀ t ∈ Set.Icc (-δ) 0, ‖x_seq n t‖ ≤ (21 / 20 : ℝ) * δ := by
+    intro n t ht
+    have hl := hx_seq_lip n (-δ) ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩ t ht
+    rw [hx_seq_start n, sub_zero, abs_of_nonneg (by linarith only [ht.1])] at hl
+    linarith only [hl, ht.2]
+  -- 3. Arzelà–Ascoli uniform limit `(φ, x_lim)` on `[-δ, 0]` and first exit `t_star`
+  obtain ⟨φ, x_lim, hφ_mono, hlim_bdd, hlim_lip, hunif⟩ :=
+    exists_uniform_subseq_of_lipschitz_Icc (neg_lt_zero.mpr hδ_pos)
+      (by norm_num : (0 : ℝ) ≤ 21 / 20)
+      (by positivity : (0 : ℝ) ≤ (21 / 20 : ℝ) * δ)
+      hx_seq_bdd hx_seq_lip
+  have hxlim_start : x_lim (-δ) = 0 := by
+    by_contra hne
+    have hpos : 0 < ‖x_lim (-δ)‖ := norm_pos_iff.mpr hne
+    obtain ⟨N, hN⟩ := hunif (‖x_lim (-δ)‖ / 2) (half_pos hpos)
+    have hlt := hN N le_rfl (-δ) ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩
+    rw [hx_seq_start (φ N), zero_sub, norm_neg] at hlt
+    linarith only [hlt, hpos]
+  have hxlim_end : x_lim 0 = 0 := by
+    by_contra hne
+    have hpos : 0 < ‖x_lim 0‖ := norm_pos_iff.mpr hne
+    obtain ⟨N, hN⟩ := hunif (‖x_lim 0‖ / 2) (half_pos hpos)
+    have hlt := hN N le_rfl 0 ⟨(neg_lt_zero.mpr hδ_pos).le, le_rfl⟩
+    rw [hx_seq_end (φ N), zero_sub, norm_neg] at hlt
+    linarith only [hlt, hpos]
+  have hxlim_contOn : ContinuousOn x_lim (Set.Icc (-δ) 0) := by
+    rw [Metric.continuousOn_iff]
+    intro t₁ ht₁ ε hε
+    refine ⟨ε / 2, half_pos hε, fun t₂ ht₂ hd => ?_⟩
+    rw [dist_eq_norm]
+    rw [Real.dist_eq] at hd
+    have hl := hlim_lip t₁ ht₁ t₂ ht₂
+    linarith only [hl, hd, hε]
+  let E_exit : Set ℝ := {t ∈ Set.Icc (-δ) 0 | F.f (x_lim t) ≤ t}
+  have h0_exit : (0 : ℝ) ∈ E_exit :=
+    ⟨⟨(neg_lt_zero.mpr hδ_pos).le, le_rfl⟩, by rw [hxlim_end, F.hf_zero]⟩
+  have hE_ne : E_exit.Nonempty := ⟨0, h0_exit⟩
+  have hE_bdd : BddBelow E_exit := ⟨-δ, fun _ ht => ht.1.1⟩
+  have hE_closed : IsClosed E_exit := by
+    have heq : E_exit = {t ∈ Set.Icc (-δ) 0 | F.f (x_lim t) - t ≤ 0} := by
+      ext t; simp [E_exit]
+    rw [heq]
+    have hc : ContinuousOn (fun t => F.f (x_lim t) - t) (Set.Icc (-δ) 0) :=
+      (F.hf_lip.continuous.comp_continuousOn hxlim_contOn).sub continuousOn_id
+    exact hc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
+  let t_star : ℝ := sInf E_exit
+  have ht_star_mem : t_star ∈ E_exit := hE_closed.csInf_mem hE_ne hE_bdd
+  have ht_star_icc : t_star ∈ Set.Icc (-δ) 0 := ht_star_mem.1
+  have ht_star_ge : -(21 / 31 : ℝ) * δ ≤ t_star := by
+    have hnorm : ‖x_lim t_star‖ ≤ (21 / 20 : ℝ) * (t_star + δ) := by
+      have hl := hlim_lip (-δ) ⟨le_rfl, (neg_lt_zero.mpr hδ_pos).le⟩ t_star ht_star_icc
+      rw [hxlim_start, sub_zero, sub_neg_eq_add,
+        abs_of_nonneg (by linarith only [ht_star_icc.1])] at hl
+      exact hl
+    have hfb := (abs_le.mp (hf_abs_bound (x_lim t_star))).1
+    have hft : F.f (x_lim t_star) ≤ t_star := ht_star_mem.2
+    linarith only [hnorm, hfb, hft]
+  have ht_0_lt_star : -δ < t_star := by linarith only [ht_star_ge, hδ_pos]
+  have hbelow_f : ∀ t ∈ Set.Ico (-δ) t_star, t < F.f (x_lim t) := by
+    intro t ht
+    by_contra hge
+    push Not at hge
+    have hmem : t ∈ E_exit := ⟨⟨ht.1, ht.2.le.trans ht_star_icc.2⟩, hge⟩
+    have hle : t_star ≤ t := csInf_le hE_bdd hmem
+    linarith only [hle, ht.2]
+  have hfx_star_eq : F.f (x_lim t_star) = t_star := by
+    apply le_antisymm ht_star_mem.2
+    let t_apx : ℕ → ℝ := fun m => t_star - (t_star + δ) / ((m : ℝ) + 2)
+    have hapx_ico : ∀ m : ℕ, t_apx m ∈ Set.Ico (-δ) t_star := by
+      intro m
+      have hpos : 0 < t_star + δ := by linarith only [ht_0_lt_star]
+      have hden : (1 : ℝ) < (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
+      have hdiv_pos : 0 < (t_star + δ) / ((m : ℝ) + 2) := div_pos hpos (by positivity)
+      have hdiv_lt : (t_star + δ) / ((m : ℝ) + 2) < t_star + δ :=
+        div_lt_self hpos hden
+      dsimp [t_apx]
+      exact ⟨by linarith only [hdiv_lt], by linarith only [hdiv_pos]⟩
+    have hapx_tend : Tendsto t_apx atTop (nhds t_star) := by
+      have h1 : Tendsto (fun m : ℕ => (t_star + δ) / ((m : ℝ) + 2)) atTop (nhds 0) :=
+        tendsto_const_nhds.div_atTop
+          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa [t_apx] using tendsto_const_nhds.sub h1
+    have hapx_in : ∀ m : ℕ, t_apx m ∈ Set.Icc (-δ) 0 :=
+      fun m => ⟨(hapx_ico m).1, (hapx_ico m).2.le.trans ht_star_icc.2⟩
+    have hf_tend : Tendsto (fun m => F.f (x_lim (t_apx m))) atTop (nhds (F.f (x_lim t_star))) := by
+      have hc_on : ContinuousOn (fun t => F.f (x_lim t)) (Set.Icc (-δ) 0) :=
+        F.hf_lip.continuous.comp_continuousOn hxlim_contOn
+      exact (hc_on.continuousWithinAt ht_star_icc).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hapx_tend
+          (Eventually.of_forall hapx_in))
+    exact le_of_tendsto_of_tendsto hapx_tend hf_tend
+      (Eventually.of_forall fun m => (hbelow_f (t_apx m) (hapx_ico m)).le)
+  -- 4. Positive prefix proper-time bound `(1 / 10) * δ ≤ L_sub k (-δ) b_pos`
+  let L_sub : ℕ → ℝ → ℝ → ℝ := fun k a b => prefLen (φ k) b - prefLen (φ k) a
+  have hL_add : ∀ a m b : ℝ, -δ ≤ a → a ≤ m → m ≤ b → b < t_star →
+      ∀ᶠ k in atTop, L_sub k a b = L_sub k a m + L_sub k m b :=
+    fun _ _ _ _ _ _ _ => Eventually.of_forall fun _ => by dsimp [L_sub]; ring
+  let b_pos : ℝ := t_star - (1 / 100 : ℝ) * δ
+  have hb_pos_ioo : b_pos ∈ Set.Ioo (-δ) t_star :=
+    ⟨by dsimp [b_pos]; linarith only [ht_star_ge, hδ_pos],
+      by dsimp [b_pos]; linarith only [hδ_pos]⟩
+  have hL_pos : ∀ᶠ k in atTop, (1 / 10 : ℝ) * δ ≤ L_sub k (-δ) b_pos := by
+    obtain ⟨K₀, hK₀⟩ := exists_nat_gt (100 / δ)
+    refine eventually_atTop.mpr ⟨K₀, fun k hk => ?_⟩
+    have hφk_ge : (K₀ : ℝ) ≤ (φ k : ℝ) :=
+      Nat.cast_le.mpr (le_trans hk (hφ_mono.id_le k))
+    have h100_lt : 100 / δ < (φ k : ℝ) + 1 :=
+      lt_of_lt_of_le hK₀ (by linarith only [hφk_ge])
+    have herr_lt : 1 / ((φ k : ℝ) + 1) < (1 / 100 : ℝ) * δ := by
+      have hpos1 : 0 < (φ k : ℝ) + 1 := by positivity
+      have hm := (div_lt_iff₀ hδ_pos).mp h100_lt
+      rw [div_lt_iff₀ hpos1]
+      nlinarith only [hm]
+    have hb_icc : b_pos ∈ Set.Icc (-δ) 0 :=
+      ⟨hb_pos_ioo.1.le, hb_pos_ioo.2.le.trans ht_star_icc.2⟩
+    have hsplit_len := (hw_seq_spec (φ k) b_pos hb_icc).2.1
+    have hsuf_up := ((P_suf (φ k) b_pos hb_icc).chain_bounds F.hc_atlas hball_tgt hnear_box).2.2.2
+    rw [(hw_seq_spec (φ k) b_pos hb_icc).1] at hsuf_up
+    change (P_suf (φ k) b_pos hb_icc).length ≤ (11 / 10 : ℝ) * (0 - b_pos) at hsuf_up
+    have htot_gt := hP_seq_gt (φ k)
+    have hb_eq : b_pos = t_star - (1 / 100 : ℝ) * δ := rfl
+    have hpref_b : prefLen (φ k) b_pos = (P_pref (φ k) b_pos hb_icc).length := by
+      dsimp [prefLen]; simp only [hb_icc, ↓reduceDIte]
+    dsimp [L_sub]
+    rw [hpref_start (φ k), sub_zero, hpref_b]
+    linarith only [hL_sup_ge, htot_gt, herr_lt, hsplit_len, hsuf_up, ht_star_ge, hb_eq, hδ_pos]
+  -- 5. Limit curve `γ_lim` on `[-δ, t_star)` and local Whitehead geodesic convergence
+  have hw_lim_U : ∀ t ∈ Set.Ico (-δ) t_star,
+      joinTimeSpatial4 t (x_lim t) ∈ U_under := by
+    intro t ht
+    have ht_icc : t ∈ Set.Icc (-δ) 0 := ⟨ht.1, ht.2.le.trans ht_star_icc.2⟩
+    have hx_b := hlim_bdd t ht_icc
+    have ht_abs : |t| ≤ δ := abs_le.mpr ⟨ht.1, (ht.2.le.trans ht_star_icc.2).trans hδ_pos.le⟩
+    have hw_ball : joinTimeSpatial4 t (x_lim t) ∈ Metric.ball (0 : Vec4) R_box := by
+      rw [Metric.mem_ball, dist_zero_right]
+      have h1 := norm_joinTimeSpatial4_le_add_ms t (x_lim t)
+      linarith only [h1, ht_abs, hx_b, hδ_le_R, hδ_pos]
+    have hsp_eq : spatialProj4 (joinTimeSpatial4 t (x_lim t)) = x_lim t := by
+      ext i; fin_cases i <;> rfl
+    refine ⟨hw_ball, ?_, ?_, ?_⟩
+    · rw [hsp_eq]; linarith only [hx_b, hδ_pos]
+    · change -2 * δ < t; linarith only [ht.1, hδ_pos]
+    · rw [hsp_eq]; exact hbelow_f t ht
+  let γ_lim : ℝ → M := fun t => cp.symm (joinTimeSpatial4 t (x_lim t))
+  have hγ_src : ∀ t ∈ Set.Ico (-δ) t_star, γ_lim t ∈ cp.source :=
+    fun t ht => cp.map_target (hU_under_cp (hw_lim_U t ht))
+  have hγ_cp_eq : ∀ t ∈ Set.Ico (-δ) t_star,
+      cp (γ_lim t) = joinTimeSpatial4 t (x_lim t) :=
+    fun t ht => cp.right_inv (hU_under_cp (hw_lim_U t ht))
+  have hγ_ball : ∀ t ∈ Set.Ico (-δ) t_star,
+      cp (γ_lim t) ∈ Metric.ball (0 : Vec4) R_box := by
+    intro t ht; rw [hγ_cp_eq t ht]; exact (hw_lim_U t ht).1
+  have hγ_T : ∀ t ∈ Set.Ico (-δ) t_star,
+      g_ext.form (ι (γ_lim t)) (mfderiv I₄ I₄ ι (γ_lim t) (T.field (γ_lim t)))
+        (AtlasChart.field F.c (basisVec4 0) (ι (γ_lim t))) < 0 :=
+    fun t ht => hU_under_T _ (hw_lim_U t ht)
+  have hγ_time : ∀ t ∈ Set.Ico (-δ) t_star, (cp (γ_lim t)) 0 = t := by
+    intro t ht; rw [hγ_cp_eq t ht]; rfl
+  have hno_lim : ∀ q : M, ¬ Tendsto γ_lim (nhdsWithin t_star (Set.Iio t_star)) (nhds q) := by
+    intro q hq_tend
+    have hι_tend1 : Tendsto (ι ∘ γ_lim) (nhdsWithin t_star (Set.Iio t_star)) (nhds (ι q)) :=
+      hc0.smooth_emb.continuous.continuousAt.tendsto.comp hq_tend
+    let w_exit : Vec4 := joinTimeSpatial4 t_star (x_lim t_star)
+    have hw_exit_ball : w_exit ∈ Metric.ball (0 : Vec4) R_box := by
+      rw [Metric.mem_ball, dist_zero_right]
+      have h1 := norm_joinTimeSpatial4_le_add_ms t_star (x_lim t_star)
+      have h2 := hlim_bdd t_star ht_star_icc
+      have h3 : |t_star| ≤ δ :=
+        abs_le.mpr ⟨ht_star_icc.1, ht_star_icc.2.trans hδ_pos.le⟩
+      linarith only [h1, h2, h3, hδ_le_R, hδ_pos]
+    have hw_exit_tgt : w_exit ∈ F.c.target := hball_tgt hw_exit_ball
+    have hw_tend : Tendsto (fun t => joinTimeSpatial4 t (x_lim t))
+        (nhdsWithin t_star (Set.Iio t_star)) (nhds w_exit) := by
+      have hc_w : ContinuousOn (fun t => joinTimeSpatial4 t (x_lim t)) (Set.Icc (-δ) 0) :=
+        continuous_joinTimeSpatial4_prod.comp_continuousOn
+          (continuousOn_id.prodMk hxlim_contOn)
+      have hev_icc : ∀ᶠ t in nhdsWithin t_star (Set.Iio t_star), t ∈ Set.Icc (-δ) 0 := by
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds ht_0_lt_star),
+          self_mem_nhdsWithin] with t ht_lo ht_hi
+        exact ⟨ht_lo.le, ht_hi.le.trans ht_star_icc.2⟩
+      exact (hc_w.continuousWithinAt ht_star_icc).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+          (tendsto_id.mono_left nhdsWithin_le_nhds) hev_icc)
+    have hFc_cont : ContinuousAt F.c.symm w_exit :=
+      F.c.continuousOn_symm.continuousAt (F.c.open_target.mem_nhds hw_exit_tgt)
+    have hev_ι : (fun t => F.c.symm (joinTimeSpatial4 t (x_lim t))) =ᶠ[
+        nhdsWithin t_star (Set.Iio t_star)] (ι ∘ γ_lim) := by
+      filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds ht_0_lt_star),
+        self_mem_nhdsWithin] with t ht_lo ht_hi
+      exact (TruthMines.StrongCosmicCensorship.pullbackChart4_symm_ι
+        (toSCProperC0_trap hc0) F.c F.hc_atlas F.x_def
+        (hU_under_cp (hw_lim_U t ⟨ht_lo.le, ht_hi⟩))).symm
+    have hι_tend2 : Tendsto (ι ∘ γ_lim) (nhdsWithin t_star (Set.Iio t_star))
+        (nhds (F.c.symm w_exit)) :=
+      (hFc_cont.tendsto.comp hw_tend).congr' hev_ι
+    have : Filter.NeBot (nhdsWithin t_star (Set.Iio t_star)) :=
+      mem_closure_iff_nhdsWithin_neBot.mp (by rw [closure_Iio]; exact le_rfl)
+    have heq_ext : F.c.symm w_exit = ι q := tendsto_nhds_unique hι_tend2 hι_tend1
+    have hx_star_cb : x_lim t_star ∈ Metric.closedBall (0 : Vec3) F.r := by
+      rw [Metric.mem_closedBall, dist_zero_right]
+      have h2 := hlim_bdd t_star ht_star_icc
+      linarith only [h2, hδ_le_r, hδ_pos]
+    have hex := (F.hgraph_exit (x_lim t_star) hx_star_cb).2
+    rw [joinTimeSpatial4_toSC_eq_trap, hfx_star_eq] at hex
+    exact hex ⟨q, heq_ext.symm⟩
+  -- 6. Verify local Whitehead geodesic convergence `h_loc_geo` on `[-δ, t_star)`
+  let U_M : Set M := cp.source ∩ (cp ⁻¹' U_under)
+  have hUM_open : IsOpen U_M :=
+    cp.continuousOn.isOpen_inter_preimage cp.open_source hU_under_open
+  have h_loc_geo : ∀ t ∈ Set.Ico (-δ) t_star,
+      ∃ (R : ConvexNormalRegion D) (η_t : ℝ),
+        0 < η_t ∧ t + η_t < t_star ∧
+        ∀ a b : ℝ, -δ ≤ a → a < b → t - η_t < a → b < t + η_t →
+          (∀ s ∈ Set.Icc a b, γ_lim s ∈ R.region) ∧
+          ∃ c_ab : SmoothCurvePiece I₄ (γ_lim a) (γ_lim b),
+            c_ab.start = 0 ∧ c_ab.finish = 1 ∧
+            c_ab.IsFutureCausal T ∧ c_ab.IsAffineGeodesic D ∧
+            MapsTo c_ab.curve (Set.Icc 0 1) R.region ∧
+            Tendsto (fun k => L_sub k a b) atTop (nhds (c_ab.properTime g)) ∧
+            StrictMonoOn (fun s => (cp (c_ab.curve s)) 0) (Set.Icc 0 1) ∧
+            (∀ s ∈ Set.Icc (0 : ℝ) 1, c_ab.curve s = γ_lim ((cp (c_ab.curve s)) 0)) ∧
+            c_ab.curve '' Set.Icc 0 1 = γ_lim '' Set.Icc a b := by
+    intro t ht
+    have hγt_UM : γ_lim t ∈ U_M :=
+      ⟨hγ_src t ht, by rw [Set.mem_preimage, hγ_cp_eq t ht]; exact hw_lim_U t ht⟩
+    obtain ⟨c_w, r_w, hc_w_atlas, _, _, hball_cw, _, hγt_R, hR_sub_UM, ⟨F_fam⟩⟩ :=
+      whitehead_convex_normal_neighborhood D hreg (γ_lim t) hUM_open hγt_UM
+    let R : ConvexNormalRegion D :=
+      ⟨c_w, Metric.ball (c_w (γ_lim t)) r_w, hc_w_atlas, Metric.isOpen_ball, hball_cw, F_fam⟩
+    have hR_src : R.region ⊆ cp.source := fun _ hq => (hR_sub_UM hq).1
+    have hR_U : ∀ q ∈ R.region, cp q ∈ U_under := fun _ hq => (hR_sub_UM hq).2
+    have hR_ball : ∀ q ∈ R.region, cp q ∈ Metric.ball (0 : Vec4) R_box :=
+      fun q hq => (hR_U q hq).1
+    have hR_T : ∀ q ∈ R.region,
+        g_ext.form (ι q) (mfderiv I₄ I₄ ι q (T.field q))
+          (AtlasChart.field F.c (basisVec4 0) (ι q)) < 0 := by
+      intro q hq
+      have h1 := hU_under_T (cp q) (hR_U q hq)
+      rwa [cp.left_inv (hR_src hq)] at h1
+    let V_R : Set Vec4 := cp '' R.region
+    have hVR_open : IsOpen V_R :=
+      cp.isOpen_image_of_subset_source R.isOpen_region hR_src
+    have hwt_VR : joinTimeSpatial4 t (x_lim t) ∈ V_R :=
+      ⟨γ_lim t, hγt_R, hγ_cp_eq t ht⟩
+    obtain ⟨r_R, hr_R_pos, hball_VR⟩ :=
+      Metric.mem_nhds_iff.mp (hVR_open.mem_nhds hwt_VR)
+    let η_t : ℝ := min ((t_star - t) / 2) (r_R / 10)
+    have hη_pos : 0 < η_t :=
+      lt_min (half_pos (sub_pos.mpr ht.2)) (by linarith only [hr_R_pos])
+    have htη_lt : t + η_t < t_star := by
+      have h1 : η_t ≤ (t_star - t) / 2 := min_le_left _ _
+      linarith only [h1, ht.2]
+    have hη_le_r : η_t ≤ r_R / 10 := min_le_right _ _
+    refine ⟨R, η_t, hη_pos, htη_lt, fun a b ha_lo hab ha_gt hb_lt => ?_⟩
+    have hw_in_r2 : ∀ s ∈ Set.Icc a b,
+        joinTimeSpatial4 s (x_lim s) ∈ Metric.ball (joinTimeSpatial4 t (x_lim t)) (r_R / 2) := by
+      intro s hs
+      have hs_icc : s ∈ Set.Icc (-δ) 0 :=
+        ⟨ha_lo.trans hs.1, (hs.2.trans_lt (hb_lt.trans htη_lt)).le.trans ht_star_icc.2⟩
+      have ht_icc : t ∈ Set.Icc (-δ) 0 := ⟨ht.1, ht.2.le.trans ht_star_icc.2⟩
+      have hst_abs : |s - t| < η_t :=
+        abs_lt.mpr ⟨by linarith only [ha_gt, hs.1], by linarith only [hb_lt, hs.2]⟩
+      have hdiff_eq : joinTimeSpatial4 s (x_lim s) - joinTimeSpatial4 t (x_lim t) =
+          joinTimeSpatial4 (s - t) (x_lim s - x_lim t) := by
+        ext μ; refine Fin.cases ?_ (fun i => ?_) μ <;> simp [joinTimeSpatial4]
+      rw [Metric.mem_ball, dist_eq_norm, hdiff_eq]
+      have h1 := norm_joinTimeSpatial4_le_add_ms (s - t) (x_lim s - x_lim t)
+      have h2 := hlim_lip t ht_icc s hs_icc
+      linarith only [h1, h2, hst_abs, hη_le_r, hr_R_pos]
+    have hsymm_VR : ∀ {z : Vec4}, z ∈ V_R → z ∈ cp.target ∧ cp.symm z ∈ R.region := by
+      rintro z ⟨q, hq_R, rfl⟩
+      exact ⟨cp.map_source (hR_src hq_R), by rw [cp.left_inv (hR_src hq_R)]; exact hq_R⟩
+    have hγ_R : ∀ s ∈ Set.Icc a b, γ_lim s ∈ R.region := by
+      intro s hs
+      exact (hsymm_VR (hball_VR (Metric.ball_subset_ball (by linarith only [hr_R_pos])
+        (hw_in_r2 s hs)))).2
+    -- Subinterval radial-time convergence for any `u₁ ≤ u₂` in `[a, b]`
+    have h_rad_conv : ∀ (u₁ u₂ : ℝ) (hu₁ : a ≤ u₁) (hu₁₂ : u₁ ≤ u₂) (hu₂ : u₂ ≤ b),
+        let p₁ : R.region := ⟨γ_lim u₁, hγ_R u₁ ⟨hu₁, hu₁₂.trans hu₂⟩⟩
+        let p₂ : R.region := ⟨γ_lim u₂, hγ_R u₂ ⟨hu₁.trans hu₁₂, hu₂⟩⟩
+        (p₁, p₂) ∈ R.causalPairs T ∧
+        Tendsto (fun k => L_sub k u₁ u₂) atTop (nhds (R.radialTime (G := g) (p₁, p₂))) := by
+      intro u₁ u₂ hu₁ hu₁₂ hu₂ p₁ p₂
+      rcases hu₁₂.eq_or_lt with rfl | hlt_u
+      · have hp_same : p₁ = p₂ := rfl
+        rw [hp_same]
+        let hnil : T.CausalChainWithin R.region p₂.1 p₂.1 := .nil p₂.1 p₂.2
+        have hpair : (p₂, p₂) ∈ R.causalPairs T :=
+          (R.causalPairs_iff T hmet htor (p₂, p₂)).2 hnil.causalWithin
+        have hrad_ge : 0 ≤ R.radialTime (G := g) (p₂, p₂) := by
+          have hb := R.chain_bound T hmet htor p₂ p₂ hnil
+          simpa [hnil, TimeOrientation.CausalChainWithin.length] using hb
+        obtain ⟨Q_xx, hQ_len⟩ := exists_chain_within_region_eq_radialTime4 R hmet htor p₂ p₂ hpair
+        obtain ⟨P_xx, hP_len, _⟩ :=
+          pushforwardCausalChain4 hc0 F.hc_atlas hnear_box F.x_def hR_src hR_ball hR_T Q_xx
+        have hP_up := (P_xx.chain_bounds F.hc_atlas hball_tgt hnear_box).2.2.2
+        have hrad_le : R.radialTime (G := g) (p₂, p₂) ≤ 0 := by
+          rw [← hQ_len, ← hP_len]
+          linarith only [hP_up]
+        have hrad_zero : R.radialTime (G := g) (p₂, p₂) = 0 := le_antisymm hrad_le hrad_ge
+        refine ⟨hpair, ?_⟩
+        rw [hrad_zero]
+        simp [L_sub]
+      · obtain ⟨K_u, hK_u⟩ := hunif (r_R / 2) (half_pos hr_R_pos)
+        have hu₁_icc : u₁ ∈ Set.Icc (-δ) 0 :=
+          ⟨ha_lo.trans hu₁, (hlt_u.le.trans_lt (hu₂.trans_lt (hb_lt.trans htη_lt))).le.trans
+            ht_star_icc.2⟩
+        have hu₂_icc : u₂ ∈ Set.Icc (-δ) 0 :=
+          ⟨ha_lo.trans (hu₁.trans hlt_u.le),
+            (hu₂.trans_lt (hb_lt.trans htη_lt)).le.trans ht_star_icc.2⟩
+        have hw_k_VR : ∀ k ≥ K_u, ∀ s ∈ Set.Icc u₁ u₂, w_seq (φ k) s ∈ V_R := by
+          intro k hk s hs
+          have hs_ab : s ∈ Set.Icc a b := ⟨hu₁.trans hs.1, hs.2.trans hu₂⟩
+          have hs_icc : s ∈ Set.Icc (-δ) 0 :=
+            ⟨hu₁_icc.1.trans hs.1, hs.2.trans hu₂_icc.2⟩
+          apply hball_VR
+          rw [Metric.mem_ball, dist_eq_norm]
+          have hw_eq := hw_seq_eta (φ k) s hs_icc
+          have hdiff1 : ‖w_seq (φ k) s - joinTimeSpatial4 s (x_lim s)‖ < r_R / 2 := by
+            have hd_eq : w_seq (φ k) s - joinTimeSpatial4 s (x_lim s) =
+                joinTimeSpatial4 0 (x_seq (φ k) s - x_lim s) := by
+              rw [hw_eq]; ext μ; refine Fin.cases ?_ (fun i => ?_) μ <;> simp [joinTimeSpatial4]
+            rw [hd_eq]
+            have hn1 := norm_joinTimeSpatial4_le_add_ms 0 (x_seq (φ k) s - x_lim s)
+            rw [abs_zero, zero_add] at hn1
+            exact lt_of_le_of_lt hn1 (hK_u k hk s hs_icc)
+          have hdiff2 : ‖joinTimeSpatial4 s (x_lim s) - joinTimeSpatial4 t (x_lim t)‖ <
+              r_R / 2 := by
+            simpa [Metric.mem_ball, dist_eq_norm] using hw_in_r2 s hs_ab
+          let d₁ : Vec4 := w_seq (φ k) s - joinTimeSpatial4 s (x_lim s)
+          let d₂ : Vec4 := joinTimeSpatial4 s (x_lim s) - joinTimeSpatial4 t (x_lim t)
+          have hsp_d : w_seq (φ k) s - joinTimeSpatial4 t (x_lim t) = d₁ + d₂ := by
+            dsimp [d₁, d₂]; abel
+          rw [hsp_d]
+          linarith only [norm_add_le d₁ d₂, hdiff1, hdiff2]
+        let pair_seq : ℕ → R.region × R.region := fun k =>
+          if hk : K_u ≤ k then
+            (⟨cp.symm (w_seq (φ k) u₁),
+                (hsymm_VR (hw_k_VR k hk u₁ ⟨le_rfl, hlt_u.le⟩)).2⟩,
+             ⟨cp.symm (w_seq (φ k) u₂),
+                (hsymm_VR (hw_k_VR k hk u₂ ⟨hlt_u.le, le_rfl⟩)).2⟩)
+          else (p₁, p₂)
+        -- Bounds `|L_sub k u₁ u₂ - R.radialTime (pair_seq k)| ≤ 2 / ((φ k : ℝ) + 1)` for `k ≥ K_u`
+        have h_pair_est : ∀ k ≥ K_u,
+            pair_seq k ∈ R.causalPairs T ∧
+            |L_sub k u₁ u₂ - R.radialTime (G := g) (pair_seq k)| ≤
+              2 / ((φ k : ℝ) + 1) := by
+          intro k hk
+          have hps_eq : pair_seq k =
+              (⟨cp.symm (w_seq (φ k) u₁),
+                  (hsymm_VR (hw_k_VR k hk u₁ ⟨le_rfl, hlt_u.le⟩)).2⟩,
+               ⟨cp.symm (w_seq (φ k) u₂),
+                  (hsymm_VR (hw_k_VR k hk u₂ ⟨hlt_u.le, le_rfl⟩)).2⟩) := by
+            dsimp [pair_seq]; simp only [hk, ↓reduceDIte]
+          rw [hps_eq]
+          let xk : R.region :=
+            ⟨cp.symm (w_seq (φ k) u₁), (hsymm_VR (hw_k_VR k hk u₁ ⟨le_rfl, hlt_u.le⟩)).2⟩
+          let yk : R.region :=
+            ⟨cp.symm (w_seq (φ k) u₂), (hsymm_VR (hw_k_VR k hk u₂ ⟨hlt_u.le, le_rfl⟩)).2⟩
+          change (xk, yk) ∈ R.causalPairs T ∧
+            |L_sub k u₁ u₂ - R.radialTime (G := g) (xk, yk)| ≤ 2 / ((φ k : ℝ) + 1)
+          have hu1_in_pref2 : u₁ ∈ Set.Icc (w_start 0) ((w_seq (φ k) u₂) 0) := by
+            rw [(hw_seq_spec (φ k) u₂ hu₂_icc).1]
+            exact ⟨hu₁_icc.1, hlt_u.le⟩
+          obtain ⟨z₁_k, P_0u1', Q_u1u2, hz1_0, hpref2_len, him_0u1', him_Q⟩ :=
+            (P_pref (φ k) u₂ hu₂_icc).split_at_time F.hc_atlas hball_tgt hnear_box hu1_in_pref2
+          have hz1_in_seq : z₁_k ∈ (P_seq (φ k)).image :=
+            (hw_seq_spec (φ k) u₂ hu₂_icc).2.2.1 (him_0u1' P_0u1'.finish_mem_image)
+          have hz1_eq : z₁_k = w_seq (φ k) u₁ :=
+            (P_seq (φ k)).eq_of_mem_image_of_time_eq F.hc_atlas hball_tgt hnear_box
+              hz1_in_seq (hw_seq_spec (φ k) u₁ hu₁_icc).2.2.2.2
+              (hz1_0.trans ((hw_seq_spec (φ k) u₁ hu₁_icc).1).symm)
+          subst z₁_k
+          have hε_k_gt := hP_seq_gt (φ k)
+          -- Compare `P_0u1'.length` and `(P_pref (φ k) u₁ hu₁_icc).length`
+          have hcomp1 : (P_0u1'.append (P_suf (φ k) u₁ hu₁_icc)).length ≤ L_sup :=
+            le_csSup hS_bdd ⟨_, rfl⟩
+          rw [ExtCausalChain4.length_append] at hcomp1
+          have hseq1_len := (hw_seq_spec (φ k) u₁ hu₁_icc).2.1
+          have hcomp2 : (((P_pref (φ k) u₁ hu₁_icc).append Q_u1u2).append
+              (P_suf (φ k) u₂ hu₂_icc)).length ≤ L_sup :=
+            le_csSup hS_bdd ⟨_, rfl⟩
+          rw [ExtCausalChain4.length_append, ExtCausalChain4.length_append] at hcomp2
+          have hseq2_len := (hw_seq_spec (φ k) u₂ hu₂_icc).2.1
+          -- Pull `Q_u1u2` back to `R.region`
+          have hQ_VR : ∀ z ∈ Q_u1u2.image, z ∈ V_R := by
+            intro z hz
+            have hz_bds := Q_u1u2.mem_image_time_bounds F.hc_atlas hball_tgt hnear_box hz
+            rw [(hw_seq_spec (φ k) u₁ hu₁_icc).1, (hw_seq_spec (φ k) u₂ hu₂_icc).1] at hz_bds
+            have hz_seq : z ∈ (P_seq (φ k)).image :=
+              (hw_seq_spec (φ k) u₂ hu₂_icc).2.2.1 (him_Q hz)
+            have hz_icc : z 0 ∈ Set.Icc (-δ) 0 :=
+              ⟨hu₁_icc.1.trans hz_bds.1, hz_bds.2.trans hu₂_icc.2⟩
+            have hz_eq : z = w_seq (φ k) (z 0) :=
+              (P_seq (φ k)).eq_of_mem_image_of_time_eq F.hc_atlas hball_tgt hnear_box
+                hz_seq (hw_seq_spec (φ k) (z 0) hz_icc).2.2.2.2
+                ((hw_seq_spec (φ k) (z 0) hz_icc).1).symm
+            rw [hz_eq]
+            exact hw_k_VR k hk (z 0) hz_bds
+          obtain ⟨Q_M, hQM_len⟩ :=
+            pullbackExtChain4 hc0 F.hc_atlas hnear_box F.x_def R.region Q_u1u2
+              (fun z hz => (hsymm_VR (hQ_VR z hz)).1)
+              (fun z hz => (hsymm_VR (hQ_VR z hz)).2)
+              (fun z hz => hR_T _ (hsymm_VR (hQ_VR z hz)).2)
+          have hpair_k : (xk, yk) ∈ R.causalPairs T :=
+            (R.causalPairs_iff T hmet htor (xk, yk)).2 Q_M.causalWithin
+          have hQ_le_rad : Q_u1u2.length ≤ R.radialTime (G := g) (xk, yk) := by
+            rw [← hQM_len]
+            exact R.chain_bound T hmet htor xk yk Q_M
+          -- Push Whitehead radial geodesic back to `ExtCausalChain4` for the lower bound
+          obtain ⟨Q_rad_M, hQradM_len⟩ :=
+            exists_chain_within_region_eq_radialTime4 R hmet htor xk yk hpair_k
+          obtain ⟨Q_rad_ext, hQrad_len, _⟩ :=
+            pushforwardCausalChain4 hc0 F.hc_atlas hnear_box F.x_def
+              hR_src hR_ball hR_T Q_rad_M
+          have hcp_xk : cp xk.1 = w_seq (φ k) u₁ :=
+            cp.right_inv (hsymm_VR (hw_k_VR k hk u₁ ⟨le_rfl, hlt_u.le⟩)).1
+          have hcp_yk : cp yk.1 = w_seq (φ k) u₂ :=
+            cp.right_inv (hsymm_VR (hw_k_VR k hk u₂ ⟨hlt_u.le, le_rfl⟩)).1
+          have hex_Qrad' : ∃ Q_rad' : ExtCausalChain4 g_ext F.c R_box
+              (w_seq (φ k) u₁) (w_seq (φ k) u₂),
+              Q_rad'.length = R.radialTime (G := g) (xk, yk) := by
+            rw [← hcp_xk, ← hcp_yk]
+            exact ⟨Q_rad_ext, hQrad_len.trans hQradM_len⟩
+          obtain ⟨Q_rad', hQrad'_len⟩ := hex_Qrad'
+          have hcomp3 : ((P_0u1'.append Q_rad').append
+              (P_suf (φ k) u₂ hu₂_icc)).length ≤ L_sup :=
+            le_csSup hS_bdd ⟨_, rfl⟩
+          rw [ExtCausalChain4.length_append, ExtCausalChain4.length_append, hQrad'_len] at hcomp3
+          have hLsub_eq : L_sub k u₁ u₂ =
+              (P_pref (φ k) u₂ hu₂_icc).length - (P_pref (φ k) u₁ hu₁_icc).length := by
+            dsimp [L_sub, prefLen]
+            simp only [hu₁_icc, hu₂_icc, ↓reduceDIte]
+          refine ⟨hpair_k, abs_le.mpr ⟨?_, ?_⟩⟩
+          · rw [hLsub_eq]
+            have herr_eq : 2 / ((φ k : ℝ) + 1) = 1 / ((φ k : ℝ) + 1) + 1 / ((φ k : ℝ) + 1) := by
+              ring
+            linarith only [herr_eq, hpref2_len, hseq2_len, hε_k_gt, hcomp2, hcomp3]
+          · rw [hLsub_eq]
+            have hε_pos : 0 < 1 / ((φ k : ℝ) + 1) := by positivity
+            have herr_eq : 2 / ((φ k : ℝ) + 1) = 1 / ((φ k : ℝ) + 1) + 1 / ((φ k : ℝ) + 1) := by
+              ring
+            linarith only [herr_eq, hε_pos, hpref2_len, hseq1_len, hε_k_gt, hcomp1, hQ_le_rad]
+        -- Continuity `pair_seq k → (p₁, p₂)` in `R.region × R.region`
+        have h_wseq_tend : ∀ u ∈ Set.Icc (-δ) 0,
+            Tendsto (fun k => w_seq (φ k) u) atTop (nhds (joinTimeSpatial4 u (x_lim u))) := by
+          intro u hu
+          rw [Metric.tendsto_atTop]
+          intro ε hε
+          obtain ⟨N_ε, hN_ε⟩ := hunif ε hε
+          refine ⟨N_ε, fun k hk => ?_⟩
+          rw [dist_eq_norm, hw_seq_eta (φ k) u hu]
+          have hd_eq : joinTimeSpatial4 u (x_seq (φ k) u) - joinTimeSpatial4 u (x_lim u) =
+              joinTimeSpatial4 0 (x_seq (φ k) u - x_lim u) := by
+            ext μ; refine Fin.cases ?_ (fun i => ?_) μ <;> simp [joinTimeSpatial4]
+          rw [hd_eq]
+          have hn1 := norm_joinTimeSpatial4_le_add_ms 0 (x_seq (φ k) u - x_lim u)
+          rw [abs_zero, zero_add] at hn1
+          exact lt_of_le_of_lt hn1 (hN_ε k hk u hu)
+        have h_pair_tend : Tendsto pair_seq atTop (nhds (p₁, p₂)) := by
+          have hc1 : ContinuousAt cp.symm (joinTimeSpatial4 u₁ (x_lim u₁)) :=
+            cp.continuousOn_symm.continuousAt
+              (cp.open_target.mem_nhds
+                (hU_under_cp (hw_lim_U u₁ ⟨hu₁_icc.1,
+                  hlt_u.trans (hu₂.trans_lt (hb_lt.trans htη_lt))⟩)))
+          have hc2 : ContinuousAt cp.symm (joinTimeSpatial4 u₂ (x_lim u₂)) :=
+            cp.continuousOn_symm.continuousAt
+              (cp.open_target.mem_nhds
+                (hU_under_cp (hw_lim_U u₂ ⟨hu₂_icc.1,
+                  hu₂.trans_lt (hb_lt.trans htη_lt)⟩)))
+          have ht1 : Tendsto (fun k => (pair_seq k).1.1) atTop (nhds p₁.1) := by
+            refine (hc1.tendsto.comp (h_wseq_tend u₁ hu₁_icc)).congr' ?_
+            filter_upwards [eventually_ge_atTop K_u] with k hk
+            dsimp [pair_seq]; simp only [hk, ↓reduceDIte]
+          have ht2 : Tendsto (fun k => (pair_seq k).2.1) atTop (nhds p₂.1) := by
+            refine (hc2.tendsto.comp (h_wseq_tend u₂ hu₂_icc)).congr' ?_
+            filter_upwards [eventually_ge_atTop K_u] with k hk
+            dsimp [pair_seq]; simp only [hk, ↓reduceDIte]
+          exact (tendsto_subtype_rng.mpr ht1).prodMk_nhds (tendsto_subtype_rng.mpr ht2)
+        have hpair_lim : (p₁, p₂) ∈ R.causalPairs T :=
+          (R.isClosed_causalPairs T).mem_of_tendsto h_pair_tend
+            (by filter_upwards [eventually_ge_atTop K_u] with k hk; exact (h_pair_est k hk).1)
+        have hrad_tend : Tendsto (fun k => R.radialTime (G := g) (pair_seq k))
+            atTop (nhds (R.radialTime (G := g) (p₁, p₂))) :=
+          (R.radialTime_continuous.tendsto (p₁, p₂)).comp h_pair_tend
+        have herr_tend : Tendsto (fun k : ℕ => 2 / ((φ k : ℝ) + 1)) atTop (nhds 0) := by
+          have hφ_atTop : Tendsto (fun k : ℕ => (φ k : ℝ) + 1) atTop atTop :=
+            (tendsto_natCast_atTop_atTop.comp hφ_mono.tendsto_atTop).atTop_add tendsto_const_nhds
+          exact tendsto_const_nhds.div_atTop hφ_atTop
+        have hdiff_tend : Tendsto
+            (fun k => L_sub k u₁ u₂ - R.radialTime (G := g) (pair_seq k))
+            atTop (nhds 0) := by
+          refine squeeze_zero_norm' ?_ herr_tend
+          filter_upwards [eventually_ge_atTop K_u] with k hk
+          rw [Real.norm_eq_abs]
+          exact (h_pair_est k hk).2
+        have hL_tend : Tendsto (fun k => L_sub k u₁ u₂)
+            atTop (nhds (R.radialTime (G := g) (p₁, p₂))) := by
+          simpa using hdiff_tend.add hrad_tend
+        exact ⟨hpair_lim, hL_tend⟩
+    -- Apply `local_radial_additivity_implies_affine_geodesic4`
+    have hadd_rad : ∀ m : ℝ, (hm : m ∈ Set.Icc a b) →
+        R.radialTime (G := g) (⟨γ_lim a, hγ_R a ⟨le_rfl, hab.le⟩⟩, ⟨γ_lim m, hγ_R m hm⟩) +
+          R.radialTime (G := g) (⟨γ_lim m, hγ_R m hm⟩, ⟨γ_lim b, hγ_R b ⟨hab.le, le_rfl⟩⟩) =
+        R.radialTime (G := g) (⟨γ_lim a, hγ_R a ⟨le_rfl, hab.le⟩⟩,
+          ⟨γ_lim b, hγ_R b ⟨hab.le, le_rfl⟩⟩) := by
+      intro m hm
+      have ht_am := (h_rad_conv a m le_rfl hm.1 hm.2).2
+      have ht_mb := (h_rad_conv m b hm.1 hm.2 le_rfl).2
+      have ht_ab := (h_rad_conv a b le_rfl hab.le le_rfl).2
+      have ht_sum : Tendsto (fun k => L_sub k a b) atTop
+          (nhds (R.radialTime (G := g)
+              (⟨γ_lim a, hγ_R a ⟨le_rfl, hab.le⟩⟩, ⟨γ_lim m, hγ_R m hm⟩) +
+            R.radialTime (G := g)
+              (⟨γ_lim m, hγ_R m hm⟩, ⟨γ_lim b, hγ_R b ⟨hab.le, le_rfl⟩⟩))) := by
+        refine (ht_am.add ht_mb).congr' ?_
+        filter_upwards [hL_add a m b ha_lo hm.1 hm.2 (hb_lt.trans htη_lt)] with k hk
+        exact hk.symm
+      exact tendsto_nhds_unique ht_sum ht_ab
+    obtain ⟨c_ab, hc_st, hc_fi, hc_fc, hc_geo, hc_maps, hc_pt, hc_strict, hc_param, hc_img⟩ :=
+      local_radial_additivity_implies_affine_geodesic4 R hmet htor hc0 F.hc_atlas hball_tgt
+        hnear_box F.x_def hR_src hR_ball hR_T hab hγ_R
+        (fun s hs => hγ_time s ⟨ha_lo.trans hs.1, hs.2.trans_lt (hb_lt.trans htη_lt)⟩)
+        (fun m hm => (h_rad_conv a m le_rfl hm.1 hm.2).1)
+        (fun m hm => (h_rad_conv m b hm.1 hm.2 le_rfl).1)
+        hadd_rad
+    refine ⟨hγ_R, c_ab, hc_st, hc_fi, hc_fc, hc_geo, hc_maps, ?_, hc_strict, hc_param, hc_img⟩
+    rw [hc_pt]
+    exact (h_rad_conv a b le_rfl hab.le le_rfl).2
+  -- 7. Contradict exterior completeness outside `B_int` to obtain `t_hit ∈ [-δ, t_star)` in `B_int`
+  obtain ⟨t_hit, ht_hit_ico, hγ_hit⟩ :=
+    exists_hit_in_B_int_of_local_whitehead_limit4 hreg hmet hcomp hc0 F.hc_atlas hball_tgt
+      hnear_box F.x_def ht_0_lt_star hb_pos_ioo hδ_pos hγ_src hγ_ball hγ_T hγ_time
+      hno_lim hL_add hL_pos h_loc_geo
+  -- 8. Propagate `B_int` upwards along vertical rays above an open ball around `x_hit := x_lim t_hit`
+  let x_hit : Vec3 := x_lim t_hit
+  have ht_hit_lt_f : t_hit < F.f x_hit := hbelow_f t_hit ht_hit_ico
+  have hxhit_norm : ‖x_hit‖ ≤ (21 / 20 : ℝ) * δ :=
+    hlim_bdd t_hit ⟨ht_hit_ico.1, ht_hit_ico.2.le.trans ht_star_icc.2⟩
+  let V_hit : Set Vec4 := U_under ∩ (cp.symm ⁻¹' B_int)
+  have hV_hit_open : IsOpen V_hit := by
+    have h1 : IsOpen (cp.target ∩ (cp.symm ⁻¹' B_int)) :=
+      cp.continuousOn_symm.isOpen_inter_preimage cp.open_target hB_future.1
+    have heq : V_hit = U_under ∩ (cp.target ∩ (cp.symm ⁻¹' B_int)) := by
+      ext w; simp only [V_hit, Set.mem_inter_iff, Set.mem_preimage]
+      exact ⟨fun ⟨h1, h2⟩ => ⟨h1, hU_under_cp h1, h2⟩, fun ⟨h1, _, h3⟩ => ⟨h1, h3⟩⟩
+    rw [heq]
+    exact hU_under_open.inter h1
+  have hwhit_V : joinTimeSpatial4 t_hit x_hit ∈ V_hit :=
+    ⟨hw_lim_U t_hit ht_hit_ico, hγ_hit⟩
+  obtain ⟨r_hit, hr_hit_pos, hball_Vhit⟩ :=
+    Metric.mem_nhds_iff.mp (hV_hit_open.mem_nhds hwhit_V)
+  let ρ_hit : ℝ := min (r_hit / 2) (δ / 4)
+  have hρ_pos : 0 < ρ_hit := lt_min (half_pos hr_hit_pos) (by linarith only [hδ_pos])
+  have hρ_le_r : ρ_hit ≤ r_hit / 2 := min_le_left _ _
+  have hρ_le_δ : ρ_hit ≤ δ / 4 := min_le_right _ _
+  let ε_hit : ℝ := min ((F.f x_hit - t_hit) / 2) (δ / 2)
+  have hε_pos : 0 < ε_hit :=
+    lt_min (half_pos (sub_pos.mpr ht_hit_lt_f)) (half_pos hδ_pos)
+  have hε_le_gap : ε_hit ≤ (F.f x_hit - t_hit) / 2 := min_le_left _ _
+  have hε_le_δ : ε_hit ≤ δ / 2 := min_le_right _ _
+  have hfx_hit_abs : |F.f x_hit| ≤ (42 / 20 : ℝ) * δ := by
+    have h1 := hf_abs_bound x_hit
+    linarith only [h1, hxhit_norm]
+  refine recenter_trappedUnderGraphBoundaryChart4 F x_hit hε_pos hρ_pos ?_ ?_ ?_
+  · intro t' ht' y' hy'
+    rw [Metric.mem_ball, dist_zero_right]
+    have ht'_abs : |t'| ≤ ε_hit := abs_le.mpr ht'
+    have hy'_norm : ‖y'‖ ≤ ρ_hit := by simpa [Metric.mem_closedBall, dist_zero_right] using hy'
+    have hxy_norm : ‖y' + x_hit‖ ≤ ρ_hit + (21 / 20 : ℝ) * δ :=
+      (norm_add_le y' x_hit).trans (add_le_add hy'_norm hxhit_norm)
+    have ht_abs : |t' + F.f x_hit| ≤ ε_hit + (42 / 20 : ℝ) * δ :=
+      (abs_add_le t' (F.f x_hit)).trans (add_le_add ht'_abs hfx_hit_abs)
+    have h1 := norm_joinTimeSpatial4_le_add_ms (t' + F.f x_hit) (y' + x_hit)
+    linarith only [h1, hxy_norm, ht_abs, hρ_le_δ, hε_le_δ, hδ_le_R, hR_box_lt, hδ_pos]
+  · intro y' hy'
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have hy'_norm : ‖y'‖ ≤ ρ_hit := by simpa [Metric.mem_closedBall, dist_zero_right] using hy'
+    have hxy_norm : ‖y' + x_hit‖ ≤ ρ_hit + (21 / 20 : ℝ) * δ :=
+      (norm_add_le y' x_hit).trans (add_le_add hy'_norm hxhit_norm)
+    linarith only [hxy_norm, hρ_le_δ, hδ_le_r, hδ_pos]
+  · intro y' hy' t' ht'
+    let x : Vec3 := y' + x_hit
+    let t : ℝ := t' + F.f x_hit
+    have hy'_norm : ‖y'‖ < ρ_hit := by simpa [Metric.mem_ball, dist_zero_right] using hy'
+    have hx_norm : ‖x‖ < (26 / 20 : ℝ) * δ := by
+      have h1 := (norm_add_le y' x_hit).trans_lt (add_lt_add_of_lt_of_le hy'_norm hxhit_norm)
+      dsimp [x]; linarith only [h1, hρ_le_δ]
+    have ht_gt_hit : t_hit < t := by
+      dsimp [t]; linarith only [ht'.1, hε_le_gap, ht_hit_lt_f]
+    have ht_lt_fx : t < F.f x := by
+      dsimp [t, x]; linarith only [ht'.2]
+    have hfx_abs : |F.f x| ≤ (52 / 20 : ℝ) * δ := by
+      have h1 := hf_abs_bound x
+      linarith only [h1, hx_norm]
+    have hseg_U : ∀ s ∈ Set.Icc t_hit t, joinTimeSpatial4 s x ∈ U_under := by
+      intro s hs
+      have hs_lo : -δ ≤ s := ht_hit_ico.1.trans hs.1
+      have hs_hi : s < (52 / 20 : ℝ) * δ :=
+        (hs.2.trans_lt ht_lt_fx).trans_le (abs_le.mp hfx_abs).2
+      have hs_abs : |s| ≤ (52 / 20 : ℝ) * δ :=
+        abs_le.mpr ⟨by linarith only [hs_lo, hδ_pos], hs_hi.le⟩
+      have hs_ball : joinTimeSpatial4 s x ∈ Metric.ball (0 : Vec4) R_box := by
+        rw [Metric.mem_ball, dist_zero_right]
+        have h1 := norm_joinTimeSpatial4_le_add_ms s x
+        linarith only [h1, hs_abs, hx_norm, hδ_le_R, hδ_pos]
+      have hsp_x : spatialProj4 (joinTimeSpatial4 s x) = x := by
+        ext i; fin_cases i <;> rfl
+      refine ⟨hs_ball, ?_, ?_, ?_⟩
+      · rw [hsp_x]; linarith only [hx_norm, hδ_pos]
+      · change -2 * δ < s; linarith only [hs_lo, hδ_pos]
+      · rw [hsp_x]; exact hs.2.trans_lt ht_lt_fx
+    -- Base point `(t_hit, x)` lies in `V_hit`, so `cp.symm (joinTimeSpatial4 t_hit x) ∈ B_int`
+    have hbase_V : joinTimeSpatial4 t_hit x ∈ V_hit := by
+      apply hball_Vhit
+      rw [Metric.mem_ball, dist_eq_norm]
+      have hd_eq : joinTimeSpatial4 t_hit x - joinTimeSpatial4 t_hit x_hit =
+          joinTimeSpatial4 0 y' := by
+        dsimp [x]; ext μ; refine Fin.cases ?_ (fun i => ?_) μ <;> simp [joinTimeSpatial4]
+      rw [hd_eq]
+      have h1 := norm_joinTimeSpatial4_le_add_ms 0 y'
+      rw [abs_zero, zero_add] at h1
+      linarith only [h1, hy'_norm, hρ_le_r, hr_hit_pos]
+    have hbase_B : cp.symm (joinTimeSpatial4 t_hit x) ∈ B_int := hbase_V.2
+    -- Vertical causal piece from `(t_hit, x)` to `(t, x)` pulls back to a future-causal curve in `M`
+    obtain ⟨p_v, hpv_st, hpv_fi, hpv_curve, _⟩ :=
+      exists_verticalExtPiece4 g_ext F.hc_atlas hball_tgt hnear_box x ht_gt_hit
+        (fun s hs => (hseg_U s hs).1)
+    obtain ⟨c_M, _, _, _, hcM_fc, _⟩ :=
+      pullbackExtPiece4 hc0 F.hc_atlas hnear_box F.x_def p_v
+        (fun s hs => by
+          rw [hpv_st, hpv_fi] at hs; rw [hpv_curve s]
+          exact hU_under_cp (hseg_U s hs))
+        (fun s hs => by
+          rw [hpv_st, hpv_fi] at hs; rw [hpv_curve s]
+          exact hU_under_T _ (hseg_U s hs))
+    have htarget_B : cp.symm (joinTimeSpatial4 t x) ∈ B_int :=
+      hB_future.2 _ hbase_B _ (Relation.ReflTransGen.single ⟨c_M, hcM_fc⟩)
+    refine ⟨hU_under_collar (hseg_U t ⟨ht_gt_hit.le, le_rfl⟩), ?_⟩
+    refine ⟨cp.symm (joinTimeSpatial4 t x), htarget_B, ?_⟩
+    exact TruthMines.StrongCosmicCensorship.pullbackChart4_symm_ι
+      (toSCProperC0_trap hc0) F.c F.hc_atlas F.x_def
+      (hU_under_cp (hseg_U t ⟨ht_gt_hit.le, le_rfl⟩))
+
+end ExteriorBoundaryTrapConstruction
 
 end TruthMines.Results.MultiSectorBlackHoleInextendibility
