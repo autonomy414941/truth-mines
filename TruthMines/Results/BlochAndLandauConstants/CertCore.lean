@@ -664,17 +664,20 @@ def transverse (s : Int) : Nat :=
   let step := fun x => Nat.div (Nat.add x (Nat.div q x)) 2
   step (step (step (step (step primalScaleNat))))
 
+/-- Decode a terminal arc and advance past its tag and index. The upper endpoint
+at the origin is exact. Round other upper endpoints up by one unit. -/
+def unpackLeaf (s : PVal) (code : Nat) : PArcTree × Nat :=
+  let i := Nat.div (Nat.mod code 128) 2
+  let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
+  (.leaf i i (.ofNat (transverse s.hi)) (.ofNat hi), Nat.div code 128)
+
 /-- Read a preorder code, low bit first. A zero denotes a split, a one is followed
 by six bits of minorant index. The second projection is the unread suffix. At the
-depth bound the node is always a leaf. Only the origin has exact upper endpoint
-on this grid, so round the other upper bounds up by one unit. -/
+depth bound the node is always a leaf. -/
 def unpack : Nat → PVal → Nat → PArcTree × Nat
-  | 0, s, code =>
-    let i := Nat.div (Nat.mod code 128) 2
-    let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
-    (.leaf i i (.ofNat (transverse s.hi)) (.ofNat hi), Nat.div code 128)
-  | d+1, s, code =>
-    if Nat.beq (Nat.mod code 2) 1 then unpack 0 s code
+  | 0, s, code => unpackLeaf s code
+  | d + 1, s, code =>
+    if Nat.beq (Nat.mod code 2) 1 then unpackLeaf s code
     else
       let l := unpack d s.leftHalf (Nat.div code 2)
       let r := unpack d s.rightHalf l.2
@@ -725,5 +728,39 @@ def checkPPrimalTree (minorants : List (Int × Int × Int))
     | _ =>
       checkPPrimalTree minorants eLoNum eLoDen eHiNum eHiDen rhoNum rhoDen l b0 b1 b2.leftHalf &&
       checkPPrimalTree minorants eLoNum eLoDen eHiNum eHiDen rhoNum rhoDen r b0 b1 b2.rightHalf
+
+/-!
+## Composing checked boxes
+
+A shard records the exact box on which its tree passes the primal checker. The
+three combinators require the two halves of the *same* box, with the split
+coordinate explicit. This keeps the large kernel computations local to small
+subtrees without storing separate equality proofs for every dyadic endpoint.
+-/
+
+structure PrimalShard (ms : List (Int × Int × Int)) (a b c d p q : Int) (x y z : PVal) where
+  tree : PPrimalTree
+  ok : checkPPrimalTree ms a b c d p q tree x y z = true
+
+namespace PrimalShard
+
+variable {ms : List (Int × Int × Int)} {a b c d p q : Int} {x y z : PVal}
+
+def splitX (l : PrimalShard ms a b c d p q x.leftHalf y z)
+    (r : PrimalShard ms a b c d p q x.rightHalf y z) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 0 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+def splitY (l : PrimalShard ms a b c d p q x y.leftHalf z)
+    (r : PrimalShard ms a b c d p q x y.rightHalf z) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 1 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+def splitZ (l : PrimalShard ms a b c d p q x y z.leftHalf)
+    (r : PrimalShard ms a b c d p q x y z.rightHalf) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 2 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+end PrimalShard
 
 end TruthMines.Results.BlochAndLandauConstants
