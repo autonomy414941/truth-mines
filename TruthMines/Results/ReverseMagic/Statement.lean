@@ -154,4 +154,49 @@ def Claim.linearTail : Prop :=
           energy encoder H (prepared V C g) ≤ ε * n →
           c * n ≤ ((D : ℝ) + 1) * 2 ^ (7 * D)
 
+/-- The span of actual low-energy eigenvectors of the extensive sum. -/
+def band (H : Op (Fin n)) (θ : ℝ) : Code n :=
+  Submodule.span ℂ {v | ∃ e : ℝ, e ≤ θ ∧ H *ᵥ v = (e : ℂ) • v}
+
+abbrev Full (n a : ℕ) := Fin n ⊕ Fin a
+
+/-- The squared norm of an orthogonal projection, via distance to its range. -/
+def overlap (K : Code n) (v : Data n → ℂ) : ℝ :=
+  sq v - ⨅ w : K, sq (v - w.val)
+
+/-- Measurement with the ancillas ignored. -/
+def probability {a : ℕ} (K : Code n) (v : Bits (Full n a) → ℂ) : ℝ :=
+  ∑ z : Data a, overlap K (fun x => v (Sum.elim x z))
+
+def onSystem (a : ℕ) (U : Op (Fin n)) : Op (Full n a) :=
+  Matrix.of fun x y =>
+    if (x ∘ Sum.inr) = (y ∘ Sum.inr) then U (x ∘ Sum.inl) (y ∘ Sum.inl) else 0
+
+/-- Either one layer on all wires, or d layers on the output alone. -/
+def FinalStage {a : ℕ} (d : ℕ) (W : Op (Full n a)) : Prop :=
+  Shallow 1 W ∨ ∃ U : Op (Fin n), Shallow d U ∧ W = onSystem a U
+
+/-- A real rational commuting-projector Hamiltonian with a common zero vector.
+The number of terms is comparable to the number of physical qubits. -/
+def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
+  ∃ (m : ℕ) (S : Fin m → Finset (Fin n)) (h : Fin m → Op (Fin n)),
+    n ≤ k * m ∧ m ≤ Δ * n ∧ H = ∑ i, h i ∧
+    (∀ i, (h i)ᴴ = h i ∧ h i * h i = h i ∧ Supported (S i) (h i) ∧
+      (S i).card ≤ k ∧ ∀ x y, ∃ q : ℚ, h i x y = (q : ℂ)) ∧
+    (∀ i j, Commute (h i) (h j)) ∧
+    (∀ q, (Finset.univ.filter fun i => q ∈ S i).card ≤ Δ) ∧
+    (∃ v : Data n → ℂ, v ≠ 0 ∧ ∀ i, h i *ᵥ v = 0)
+
+/-- Existence statement for the two final-stage models. The family may depend
+on d. The threshold and the resource budget are per physical output qubit.
+See OutputLayers.md and LastLayer.md. -/
+def Claim.finalStageBound : Prop :=
+  ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℝ),
+    0 < ε ∧ 0 < β ∧ 0 < c ∧ 1 ≤ B ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ LocalFamily H k Δ ∧
+      ∀ (a D : ℕ) (V C W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
+        Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → FinalStage d W →
+        probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤
+          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (7 * D)))
+
 end TruthMines.Results.ReverseMagic

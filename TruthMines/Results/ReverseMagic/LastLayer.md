@@ -73,3 +73,31 @@ exponentially small for a sufficiently small fixed theta. This choice does not d
 Thus, for the final layer U, the projection U* Q U has the following uniform property. Every compressed B0 Pauli is identity on the logical factor tensored with some operator, plus an error of norm <=exp(-gamma' n). This suffices in Exponential.md: the identity part cancels exactly, and the weighted positive-product estimate applies to the remaining operator with precisely the same bound. More explicitly one sandwiches by the sqrt(B_I) on the discarded register, which leaves the logical factor untouched; the discarded coefficient between these square roots is a contraction.
 
 Move the earlier Clifford and rotation tail to normal form relative to B0. The Clifford compressing its discarded coordinates acts only outside B0. The B0 size is linear, and the passive additional coordinates are left inside the twirl. Exponential.md now gives the stated result, including arbitrary discard after the last layer. Taking U to be identity, or acting only on output wires, is allowed. For the simultaneous system-only depth d conclusion use the encoding parameters that also retain (1) of OutputLayers.md.
+
+## A 70-qubit site suffices for the full-width final layer alone
+
+For this application only, the compressed marginals need at most four qubits. Use s=70 and the binary coset construction of OutputLayers.md with distance through weight eight. The exact union bound is
+
+    (sum_{i=1}^8 binom(70,i)) (2^35 + 2^36 - 2) / (2^70-1) < 0.942.
+
+The uniform cosets of dimension 34 have rational normalization. In the formula for J_t take only a two-body perturbation
+
+    F = sum_{i=1}^70 100 i Z_i + sum_{i != j} X_i Z_j.
+
+Equivalently exchange X and Z on every physical qubit. This is a real isometry for rational t and the compressed marginals through size four are exactly scalar. Here is why all the needed strict conditions hold simultaneously for sufficiently small positive t.
+
+For disjoint position sets E,G of sizes one or two let F_E,F_G be the restrictions retaining words entirely inside each set, and d_E=2^|E|, d_G=2^|G|. Expanding the marginal,
+
+    d_E rho_E = I + 4t F_E + O(t^2).
+    d_E d_G (D_E(G) - rho_E/d_G) =
+       16 t^2 (tr_norm(F_G^2) I + (sum_{j in G} 100 j) sum_{i in E} X_i) + O(t^3).
+
+The second line is the normalized G trace of the first-order joint perturbation times the first-order G perturbation. The second-order G correction alone has zero trace, and the term with a uniform G marginal is subtracted exactly. Here tr_norm means normalized trace. The one-qubit eigenvalues are distinct and separate different position types at first order. For two positions F_E is diagonal with gaps >=200 before adding an operator of norm at most two. Each normalized eigenvector after adding it can be phased to be within 0.02 in Euclidean norm of the corresponding computational vector: project the eigenvalue equation onto the complementary coordinates, using separation at least 198. Thus in this eigenbasis sum_{i in E} X_i retains a nonzero entry on every edge of the binary cube, since the matrix norm is at most two and the change per entry is at most 0.08. The same assertion is immediate on one position. The eigenbasis of rho_E converges to this basis as t tends to zero from above. Hence D_E(G) connects the entire simple eigenbasis of rho_E for all sufficiently small t. This proves the commutant condition. Full rank follows from closeness to uniform. There are finitely many choices, so a single rational t suffices.
+
+## A precise obstruction to arbitrary additional full-width layers
+
+On three wires a,b,c, let B be a Bell-basis change mapping 11 to the antisymmetric singlet on a,b and the other three basis vectors to the symmetric triplet. Let T be Toffoli controlled by a,b targeting c. Then
+
+    (B T) Z_c (B T)* = Swap_(a,b) Z_c.
+
+Indeed T Z_c T*=CZ_(a,b) Z_c and B CZ B*=Swap. A three-qubit unitary of this form has a fixed finite synthesis into two-qubit gates. Apply it in parallel with a the system, b a copy in the discarded register and c another set of discarded wires. The product of the Z_c is conjugated to the full system-copy swap times these Z_c. Its compression to Q on the system and identity on discarded wires has norm one. On vectors with the copy in a fixed valid logical basis state and c all zero, the expectations are one for the matching system state and zero for an orthogonal logical state with the same other factors. The compressed operator has distance at least 1/2 from every operator acting as identity on the protected logical factor. This disproves the required dichotomy for this proof method with unrestricted constant-depth final interactions with the discarded wires. It does not exhibit a low-energy preparation.

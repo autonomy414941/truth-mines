@@ -2,6 +2,12 @@
 
 Paper arguments for early review. The full proof is not formalized. Statement.lean specifies the multistage bound in ManyStages.md and the stronger linear-tail result in Exponential.md. The last argument gives exponential suppression at fixed depth even with unlimited discard. The reverse-only proof below is a self-contained starting point. Encoder.lean and Leakage.lean verify the local encoder and the strict compression defect for signed shifts.
 
+## Main extension and reading order
+
+The latest paper target is Claim.finalStageBound in Statement.lean. For every prescribed final depth d, there is a real rational bounded-degree commuting-projector family. First apply arbitrary two-qubit depth D to zeros at any finite width. Follow this by an arbitrary global Clifford and an arbitrary multistage Clifford and rotation tail with a sufficiently small linear budget of independent transported axes. Allow **either** one further arbitrary layer on the entire width before discard **or** d layers on the system alone after discard. Low-band probability is at most B exp(-c N/((1+D) 2^(7D))) in physical output size N. The family may depend on d. There is no assertion for additional unrestricted layers. The existence application uses the real binary construction of Wei, Han, Li and Liu. It is not yet formalized.
+
+Read this file for positive products and the protected projector, ManyStages.md for the circuit normal form and coherent twirl, Exponential.md for the new probability estimate, OutputLayers.md for local rigidity at prescribed depth, and LastLayer.md for a final layer with entangled discarded wires. The 70-qubit site in LastLayer.md suffices when only one final full-width layer is requested. The swap example at its end explains a limitation of this method. The inequality in the next section concerns the simpler two-qubit site and no final layer.
+
 ## Result
 
 Take a frustration-free qubit Hamiltonian family on n qubits with m=Theta(n) positive contractions of bounded locality and bounded occurrence. Assume the ground code has dimension at least two, distance at least delta n, and operator local testability H/m >= sigma Delta/n for constants delta,sigma>0. Here V_j is the span of code vectors acted on by arbitrary errors on at most j qubits and Delta is the sum over j=0,...,n-1 of I minus the projector onto V_j.
