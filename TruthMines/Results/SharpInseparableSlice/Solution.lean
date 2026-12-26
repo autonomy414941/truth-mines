@@ -16,7 +16,8 @@ public theorem main : Claim.main := by
   refine ⟨Volume.tail_pos (NeZero.pos d),?_,Lower.lower (E:=E) hd hr⟩
   intro I _ W
   rw [Rectangular.padding_rank W,Rectangular.padding_rank (Rectangular.changeSpace E W)]
-  rw [Rectangular.padSpace,Rectangular.change_padSpace]
+  rw [show Rectangular.padSpace (Rectangular.changeSpace E W) =
+    changeSpace E (Rectangular.padSpace W) from Rectangular.change_padSpace W]
   exact Upper.upper (E:=E) hd hr (Σ i,I i) (Rectangular.padSpace W)
 
 end TruthMines.Results.SharpInseparableSlice

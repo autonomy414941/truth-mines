@@ -59,7 +59,7 @@ private theorem fieldPair_injective (D : L→ₗ[K]K) (hD : D 1=1) {c : L} (hc :
   intro v hv
   by_contra hn
   have hv' : fieldPair D c v = 0 := LinearMap.mem_ker.mp hv
-  have h := congrArg (fun f : Module.Dual K L => f ((c*v)⁻¹)) hv' 
+  have h := congrArg (fun f : Module.Dual K L => f ((c*v)⁻¹)) hv'
   change D (c*v*(c*v)⁻¹)=0 at h
   rw [mul_inv_cancel₀ (mul_ne_zero hc hn),hD] at h
   exact one_ne_zero h
@@ -257,6 +257,54 @@ private theorem extended_form (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→ 
 
 variable {p r : ℕ} [Fact p.Prime] [CharP K p] [CharP E p]
 
+/-- A nilpotent shift inside the native tensor product bounds the
+base-changed multiplication form, for an arbitrary finite root basis. -/
+private theorem extension_rank_le (φ : L→ₐ[K]E) (e : ℕ)
+    (a : Fin r→ K) (u : Fin r→ L) (hu : ∀ i,u i^(p^e)=algebraMap K L (a i))
+    (B : Basis (Fin r→ Fin (p^e)) K L) (hB : ∀ m,B m=monomial u m)
+    (D : L→ₗ[K]K) (hD : D 1=1) :
+    sliceRank (change E (mult (d:=d) D (orderedBasis B)))≤
+      d*Fintype.card (Low d r (p^e-1)) := by
+  classical
+  let q := p^e
+  have hq : 0<q := pow_pos (Fact.out : p.Prime).pos _
+  let b := orderedBasis B
+  have hue (i : Fin r) : (φ (u i))^(p^e)=algebraMap K E (a i) := by
+    rw [← map_pow,hu,AlgHom.commutes]
+  let right : L→ₐ[K](E ⊗[K] L) := Algebra.TensorProduct.includeRight
+  let shift (i : Fin r) : E ⊗[K] L := right (u i) - algebraMap E (E ⊗[K] L) (φ (u i))
+  have hi : Function.Injective (algebraMap E (E ⊗[K] L)) := by
+    intro x y he
+    have hh := congrArg (extended (E:=E) D) he
+    simpa [Algebra.TensorProduct.algebraMap_apply,extended_eval,hD] using hh
+  letI : CharP (E ⊗[K] L) p := charP_of_injective_algebraMap hi p
+  have hShift (i : Fin r) : shift i^q=0 := by
+    change (right (u i) - algebraMap E (E ⊗[K] L) (φ (u i)))^(p^e)=0
+    rw [sub_pow_char_pow, ← map_pow,← map_pow,hu,hue,AlgHom.commutes,← IsScalarTower.algebraMap_apply K E (E ⊗[K] L),sub_self]
+  let f := assemble E (right ∘ b)
+  let S := Algebra.adjoin E (Set.range shift)
+  have huS (i : Fin r) : right (u i)∈S := by
+    have hs : shift i∈S := Algebra.subset_adjoin ⟨i,rfl⟩
+    have he : shift i + algebraMap E (E ⊗[K] L) (φ (u i))=right (u i) :=
+      sub_add_cancel _ _
+    exact he ▸ S.add_mem hs (S.algebraMap_mem (φ (u i)))
+  have hBmem (j : Fin (q^r)) : right (b j)∈S := by
+    change right (orderedBasis B j)∈S
+    rw [orderedBasis_apply,hB,monomial,map_prod]
+    exact S.prod_mem fun i _ => by rw [map_pow]; exact S.pow_mem (huS i) _
+  have hf (x : Fin (q^r)→ E) : f x∈S := by
+    change (∑ j,x j • right (b j))∈S
+    exact S.sum_mem fun j _ => S.smul_mem (hBmem j) (x j)
+  obtain ⟨U,hU,hzero⟩ := high_space (d:=d) (NeZero.pos d) hq shift hShift f hf
+  apply sliceRank_le
+  refine ⟨fun _ => U,?_ ,?_⟩
+  · intro x hx
+    change form (change E (mult D b)) x=0
+    rw [extended_form]
+    change extended D (∏ i,f (x i))=0
+    rw [hzero x hx,map_zero]
+  · simpa [cost,Leading.codim] using Nat.mul_le_mul_left d hU
+
 /-- The lower bound witnesses are genuine tensors on all q^r basis
 vectors, and retain positive rank after extension. -/
 theorem witness [IsAlgClosed E] (hd : 3≤ d)
@@ -280,36 +328,8 @@ theorem witness [IsAlgClosed E] (hd : 3≤ d)
     apply rank_pos_of_eval (change E T) (fun i => Core.Algebra.TensorStrength.embed E (x i))
     rw [Common.map_form,hx,map_one]
     exact one_ne_zero
-  let right : R→ₐ[K](E ⊗[K] R) := Algebra.TensorProduct.includeRight
-  let shift (i : Fin r) : E ⊗[K] R := right (u i) - algebraMap E (E ⊗[K] R) (u i : E)
-  have hi : Function.Injective (algebraMap E (E ⊗[K] R)) := by
-    intro x y he
-    have hh := congrArg (extended (E:=E) D) he
-    simpa [Algebra.TensorProduct.algebraMap_apply,extended_eval,hD] using hh
-  letI : CharP (E ⊗[K] R) p := charP_of_injective_algebraMap hi p
-  have hShift (i : Fin r) : shift i^q=0 := by
-    have huR : u i^q=algebraMap K R (a i) := Subtype.ext (hu i)
-    change (right (u i) - algebraMap E (E ⊗[K] R) (u i : E))^(p^e)=0
-    rw [sub_pow_char_pow, ← map_pow,← map_pow,huR,hu,AlgHom.commutes,← IsScalarTower.algebraMap_apply K E (E ⊗[K] R),sub_self]
-  let f := assemble E (right ∘ b)
-  let S := Algebra.adjoin E (Set.range shift)
-  have huS (i : Fin r) : right (u i)∈S := by
-    have hs : shift i∈S := Algebra.subset_adjoin ⟨i,rfl⟩
-    exact sub_add_cancel _ _ ▸ S.add_mem hs (S.algebraMap_mem (u i : E))
-  have hBmem (j : Fin (q^r)) : right (b j)∈S := by
-    change right (orderedBasis B j)∈S
-    rw [orderedBasis_apply,hB,monomial,map_prod]
-    exact S.prod_mem fun i _ => by rw [map_pow]; exact S.pow_mem (huS i) _
-  have hf (x : Fin (q^r)→ E) : f x∈S :=
-    S.sum_mem fun j _ => S.smul_mem (hBmem j) (x j)
-  obtain ⟨U,hU,hzero⟩ := high_space (d:=d) (NeZero.pos d) hq shift hShift f hf
-  refine ⟨T,hground,hpos,sliceRank_le ⟨fun _ => U,?_ ,?_⟩⟩
-  · intro x hx
-    change form (change E (mult D b)) x=0
-    rw [extended_form]
-    change extended D (∏ i,f (x i))=0
-    rw [hzero x hx,map_zero]
-  · simpa [cost,Leading.codim] using Nat.mul_le_mul_left d hU
+  have huR (i : Fin r) : u i^(p^e)=algebraMap K R (a i) := Subtype.ext (hu i)
+  exact ⟨T,hground,hpos,extension_rank_le (d:=d) R.val e a u huR B hB D hD⟩
 
 /-- Choose a sufficiently large Frobenius power to approach the
 matching-volume lower constant. -/
@@ -339,7 +359,9 @@ theorem lower [IsAlgClosed E] (hd : 3≤ d)
     calc
       c*(sliceRank (change E T):ℝ) ≤ c*((d*Fintype.card (Low d r (p^e-1)):ℕ):ℝ) :=
         mul_le_mul_of_nonneg_left (by exact_mod_cast hupper) hcn
-      _ < ((p^e)^r:ℕ) := by push_cast; nlinarith
+      _ < ((p^e)^r:ℕ) := by
+        rw [Nat.cast_mul,← mul_assoc]
+        simpa only [one_mul] using he'
       _ ≤ (sliceRank T:ℝ) := by exact_mod_cast hground
   · exact (mul_neg_of_neg_of_pos (lt_of_not_ge hcn) (by exact_mod_cast hpositive)).trans_le
       (Nat.cast_nonneg _)

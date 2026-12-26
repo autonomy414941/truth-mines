@@ -106,6 +106,11 @@ Chen--Ye constant: the dependence on finite imperfection degree is
 necessary and has the above matching exponential rate. It is about
 ordinary slice rank, not G-stable rank, asymptotic
 tensor powers, partition rank, or a restricted class of tensor spaces.
+Methawisal, arXiv:2612.35562v1 (21 December 2026), Proposition 3.5
+and Example 3.7, proves separable/perfect descent of a quadratic
+support functional and an inseparable one-root example, not ordinary
+finite-imperfection-degree descent. Chen's arXiv:2603.07173v2 is
+withdrawn owing to a proof gap.
 Barez, hexagon:2612.01299v1, Proposition 9.1, concerns asymptotic support/
 flag slice rank, not ordinary field descent. The latest Chen--Ye arXiv
 version and journal article were checked 2026-12-26; no erratum was
