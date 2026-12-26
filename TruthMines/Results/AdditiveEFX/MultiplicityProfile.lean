@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import TruthMines.Results.AdditiveEFX.Basic
+public import TruthMines.Core.GameTheory.AdditiveEFX.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Tactic.Linarith
@@ -33,6 +33,7 @@ across all `1 ≤ n` and `n + 1 ≤ m` are established in `TruthMines.Results.Ad
 set_option autoImplicit false
 
 open scoped BigOperators Classical
+open TruthMines.Core.GameTheory.AdditiveEFX
 
 namespace TruthMines.Results.AdditiveEFX
 
