@@ -37,7 +37,8 @@ local notation "J₀" => exceptionalDegreeInjection j (b ≫ s) n g (i ≫ s) (e
 local notation "B₀" => Graded.push b s (b ≫ s) rfl
 
 include off cover hb in
-private theorem exceptionalDegree_exact (p : ℤ) : Function.Exact (J₀ p) (properChowPush b s p) := by
+/-- In each dimension the exceptional insertion is the kernel of blowdown. -/
+theorem exceptionalDegree_exact (p : ℤ) : Function.Exact (J₀ p) (properChowPush b s p) := by
   classical
   have ex := exceptionalFamily_exact b i j g sq u v w off cover hb n s H
   intro a
@@ -59,7 +60,8 @@ private theorem exceptionalDegree_exact (p : ℤ) : Function.Exact (J₀ p) (pro
     exact congrFun h₀ p
 
 include off cover hb in
-private def degreeSplitData (h : LocallyRegularSequence j.ker 1) (p : ℤ) :=
+/-- Splitting with its inclusion and projection identities on a proper envelope square. -/
+def degreeSplitData (h : LocallyRegularSequence j.ker 1) (p : ℤ) :=
   let J₁ := (J₀ p).toIntLinearMap
   let B₁ := (properChowPush b s p).toIntLinearMap
   let R := (exceptionalDegreeRetraction j h (b ≫ s) n g (i ≫ s) (e) H p).toIntLinearMap
@@ -71,7 +73,8 @@ private def degreeSplitData (h : LocallyRegularSequence j.ker 1) (p : ℤ) :=
   ex.splitInjectiveEquiv sur ⟨R,l⟩
 
 include off cover hb in
-private abbrev degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
+/-- The homogeneous integral splitting attached to the envelope square. -/
+abbrev degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
     ChowGroup (.ofField (b ≫ s)) p ≃ₗ[ℤ]
       ExceptionalCoefficients n (i ≫ s) p × ChowGroup (.ofField s) p :=
   (degreeSplitData b i j g sq u v w off cover hb n s H h p).1

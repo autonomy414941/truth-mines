@@ -111,17 +111,28 @@ def inverseChartLine {B C D : Scheme.{u}} (e : B ≅ C) (j : B ⟶ D)
     _ ≅ (Scheme.Modules.pullback (e.inv ≫ e.hom)).obj T := (Scheme.Modules.pullbackComp _ _).app _
     _ ≅ T := by rw [e.inv_hom_id]; exact (Scheme.Modules.pullbackId _).app T
 
-set_option maxHeartbeats 600000 in
-/-- The forward chart pulls the actual symmetric-algebra twist back to
-the associated-graded twist. This uses the sections themselves, not
-a choice of an abstract free module with the same rank. -/
-def exceptionalForwardTwist :
-    (Scheme.Modules.pullback (regularExceptionalChartIso I c h U).hom).obj
-      (ProjTwist.moduleSheaf (gradedPiece Γ(I.subscheme,centerOpen I U.val) Γ(E,centerOpen I U.val)) 1) ≅
-        ProjTwist.moduleSheaf (normalHomogeneous K) 1 :=
-  @symmetricQuotientTwistIso Γ(I.subscheme,centerOpen I U.val) Γ(E,centerOpen I U.val) _ _ _
+/-- A typed form of restriction of the tautological twist. The displayed
+morphism is arbitrary, with its graded presentation recorded by equality. -/
+def symmetricLineOverChartMap (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M]
+    {B τ : Type u} [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
+    {ℬ : ℕ → τ} [GradedRing ℬ] (f : gradedPiece R M →+*ᵍ ℬ) (hf : Function.Surjective f)
+    (u : Proj ℬ ⟶ Proj (gradedPiece R M))
+    (hu : u = Proj.map f (ProjectiveSpace.quotient_irrelevant f hf)) :
+    (Scheme.Modules.pullback u).obj (ProjTwist.moduleSheaf (gradedPiece R M) 1) ≅
+      ProjTwist.moduleSheaf ℬ 1 := by
+  subst u
+  exact symmetricQuotientTwistIso R M f hf 1
+
+theorem regularExceptionalChart_hom :
+    (regularExceptionalChartIso I c h U).hom =
+      Proj.map F (ProjectiveSpace.quotient_irrelevant F (chartForwardOnto I c h U)) := rfl
+
+/-- The true symmetric-algebra twist pulled back by the forward chart. -/
+def exceptionalForwardTwist :=
+  @symmetricLineOverChartMap Γ(I.subscheme,centerOpen I U.val) Γ(E,centerOpen I U.val) _ _ _
     (normalRing K) (Submodule (Γ(X,U.val.val) ⧸ K) (normalRing K)) _ _ _
-    (normalHomogeneous K) (normalGrading K) F (chartForwardOnto I c h U) 1
+    (normalHomogeneous K) (normalGrading K) F (chartForwardOnto I c h U)
+    (regularExceptionalChartIso I c h U).hom (regularExceptionalChart_hom I c h U)
 
 set_option maxHeartbeats 600000 in
 def exceptionalChartTwist :

@@ -21,6 +21,8 @@ variable {k : Type u} [Field k] {X D : Scheme.{u}} [_root_.AlgebraicGeometry.IsN
   (h : LocallyRegularSequence j.ker 1) (s : X ⟶ Spec (.of k))
   [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
+omit [_root_.AlgebraicGeometry.IsNoetherian X] [_root_.AlgebraicGeometry.IsNoetherian D]
+    [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] in
 /-- The inverse of the kernel-image comparison respects the structure morphisms. -/
 theorem divisorIso_field : (ZeroSection.centerIso j j.ker rfl).inv ≫ j ≫ s = j.ker.subschemeι ≫ s := by
   let e := ZeroSection.centerIso j j.ker rfl
@@ -35,12 +37,15 @@ def divisorRestriction (p : ℤ) : ChowGroup (.ofField s) (p+1) →+ ChowGroup (
   (properChowPushOver (ZeroSection.centerIso j j.ker rfl).inv (j ≫ s) _ (divisorIso_field j s) p).comp
     (gysinOnAt (𝟙 X) j.ker j.ker j.ker.comap_id.symm 1 h s p (p+1) (by norm_num))
 
-set_option maxHeartbeats 600000 in
-/-- Self-intersection on every integral Chow class, without choosing a
-trivialization of the conormal line. -/
-theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
-    divisorRestriction j h s p (properChowPush j s (p+1) a) =
-      -separatedChowCap (j ≫ s) p (immersionConormal_rankOne j h) a := by
+local notation "K₀" => (j.ker.comap j).comap (𝟙 D)
+
+private def selfModelPush (p : ℤ) : ChowGroup (.ofField (j ≫ s)) (p+1) →+ ChowGroup (.ofField (j ≫ s)) p :=
+  (properChowPush (K₀).subschemeι (j ≫ s) p).comp
+    (gysinOnAt (𝟙 D ≫ j) j.ker (K₀) (j.ker.comap_comp (𝟙 D) j).symm
+      1 h (j ≫ s) p (p+1) (by norm_num))
+
+private theorem selfModel_covariance (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
+    selfModelPush j h s p a = divisorRestriction j h s p (properChowPush j s (p+1) a) := by
   let I := j.ker
   let L := (I.comap j).comap (𝟙 D)
   let e := ZeroSection.centerIso j I rfl
@@ -57,8 +62,12 @@ theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p
     (asIso L.subschemeι) e.symm rfl (divisorIso_field j s) (𝟙 D) (Category.id_comp _) i wi sq
     p (p+1) (by norm_num) a
   rw [properChowPush_id] at g
-  change _ = divisorRestriction j h s p (properChowPush j s (p+1) a) at g
-  apply g.symm.trans
+  exact g
+
+private theorem selfModel_value (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
+    selfModelPush j h s p a = -separatedChowCap (j ≫ s) p (immersionConormal_rankOne j h) a := by
+  let I := j.ker
+  let L := (I.comap j).comap (𝟙 D)
   have main (t : ℤ) (et : t=(p+1)-1) (et' : (p+1)=t+1) :
       properChowPush L.subschemeι (j ≫ s) t
         (gysinOnAt (𝟙 D ≫ j) I L (I.comap_comp (𝟙 D) j).symm 1 h (j ≫ s) t (p+1) (by omega) a) =
@@ -71,6 +80,13 @@ theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p
       (immersionConormal_rankOne j h)] at z
     exact z
   exact main p (by omega) rfl
+
+/-- Self-intersection on every integral Chow class, without choosing a
+trivialization of the conormal line. -/
+theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
+    divisorRestriction j h s p (properChowPush j s (p+1) a) =
+      -separatedChowCap (j ≫ s) p (immersionConormal_rankOne j h) a :=
+  (selfModel_covariance j h s p a).symm.trans (selfModel_value j h s p a)
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end

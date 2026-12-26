@@ -40,13 +40,15 @@ theorem restrictFamily_push (u : E ⟶ Spec (.of k)) [LocallyOfFiniteType u] [Is
   funext p
   exact divisorRestriction_push j h t p (a (p+1))
 
-private def zeroCons (n : ℕ) (A : Type*) [AddCommGroup A] :
+/-- Insert the zero leading projective coefficient as an additive map. -/
+def zeroCons (n : ℕ) (A : Type*) [AddCommGroup A] :
     (Fin n → A) →+ (Fin (n+1) → A) where
   toFun := Fin.cons 0
   map_zero' := by funext i; refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
   map_add' a b := by funext i; refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
 
-private def discardLast (n : ℕ) (A : Type*) [AddCommGroup A] :
+/-- Retain exactly the nonterminal projective coefficients. -/
+def discardLast (n : ℕ) (A : Type*) [AddCommGroup A] :
     (Fin (n+1) → A) →+ (Fin n → A) where
   toFun a j := a j.castSucc
   map_zero' := rfl
