@@ -49,6 +49,10 @@ group `CH_p(B)`, `Chow.regularBlowupChowEquiv_symm_center` computes the
 inverse on `(0, i_* a)` by this actual divisor image. This is the
 normalized splitting version of Jiang’s equation (2.2), not an
 identification with a separately constructed lci pullback.
+[Chow.BlowupSplitSequence](Chow/BlowupSplitSequence.lean) gives the split
+exact sequence of Theorem 2.8(2) in the same coordinates: its first map
+is the signed top excess operation together with negative center push,
+and integration on the exceptional divisor is its left splitting.
 
 ## Exceptional divisor and the conormal algebra
 

@@ -11,7 +11,7 @@ exceptional divisor. This is equation (2.2) of Jiang, §2.3, for the
 normalized ambient lift specified by the blowup coordinates. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives ChowPush ProjectiveSpace
+open TruthMines.Core.Geometry.EtaleMotives NormalDeformation ChangeAmbient ChowPush ProjectiveSpace
 open Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 universe u
