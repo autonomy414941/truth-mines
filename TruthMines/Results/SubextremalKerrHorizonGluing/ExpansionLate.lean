@@ -42,12 +42,6 @@ def fifth (i : Fin 3) : LJ :=
 
 def firstResponse (c : Scalar) := g.second (g.stageOne l t inv c) t inv
 
-def secondResponse (c d : Scalar) :=
-  let x := g.stageOne l t inv c
-  let y := g.stageTwo x t inv d
-  let z := g.stageThree y t inv d
-  g.fifth (g.stageFour z t inv) t inv
-
 end Fields
 
 namespace StationaryMatch

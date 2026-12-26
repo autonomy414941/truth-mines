@@ -103,28 +103,9 @@ lemma projected {F : Components} {e : Data} {z : inside} {v : Fin 3 → ℂ}
     simp [yy, phiPhi]
   · exact hv yPhi
 
-lemma valuesP (z : inside) :
-    ev z ((diff pResponse).val (inputData b hb k f g f)) =
-        (ModeJet.P b hb k f g z).1 ∧
-    ev z ((pResponse yPhi).val (inputData b hb k f g f)) =
-        (ModeJet.P b hb k f g z).2 :=
-  projected (F := pResponse) (e := inputData b hb k f g f)
-    (v := fun i => (ModeJet.responseP b hb (f.p g k b) i).val 0 z)
-    (fun i => valueP b hb k f g f i z)
-
 lemma vanishes {F : Linear} {e : Data} {p : ℝ → ℂ}
     (h : ∀ z : inside, ev z (F.val e) = p z) (eq : ∀ z ∈ inside, p z = 0) : F.val e = 0 :=
   Latitude.ext fun z => (h z).trans ((eq z z.property).trans (map_zero (ev z)).symm)
-
-theorem secondKernel (h : SecondIdentities pResponse) : ModeJet.PUnique b hb := by
-  intro k f g eq
-  have d := vanishes (F := diff pResponse) (e := inputData b hb k f g f)
-    (p := fun z => (ModeJet.P b hb k f g z).1) (fun z => (valuesP b hb k f g z).1)
-    (fun _ hz => congrArg Prod.fst (eq hz))
-  have a := vanishes (F := pResponse yPhi) (e := inputData b hb k f g f)
-    (p := fun z => (ModeJet.P b hb k f g z).2) (fun z => (valuesP b hb k f g z).2)
-    (fun _ hz => congrArg Prod.snd (eq hz))
-  exact second_moment_kernel hb k f.smooth g.smooth (h.equation _ d a)
 
 lemma FirstIdentities.kernel {F : Components} (h : FirstIdentities F) (w : ModeJet.Datum)
     {q : ℝ → Fin 3 → ℂ}
