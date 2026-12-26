@@ -16,8 +16,8 @@ open Finset Complex
 open scoped ComplexConjugate
 
 def xExp (p σ η : ℝ) := p / (2 * σ - 1) + η
-def yExp (p e σ η : ℝ) := (xExp p σ η + e/2 + η) / σ
-def finalExp (p e σ : ℝ) := (2 * p / (2 * σ - 1) + e) / σ * (1 - σ)
+def yExp (p e σ η : ℝ) := xExp p σ η + (e/2 + η) / σ
+def finalExp (p e σ : ℝ) := (2 * p / (2 * σ - 1) + e / σ) * (1 - σ)
 
 /-- The lower endpoint for the pair abscissa before subtracting δ. -/
 def gap (σ₀ : ℝ) := min (2 * σ₀ - 1) 1
@@ -100,23 +100,32 @@ theorem x_bounds : η ≤ xExp p σ η ∧ xExp p σ η ≤ A / gap σ₀ + 1 :=
 theorem length_bounds :
     η ≤ xExp p σ η ∧ xExp p σ η ≤ yExp p e σ η ∧ yExp p e σ η ≤ powerCap A σ₀ := by
   obtain ⟨hl, hu⟩ := h.x_bounds r
-  have hx : 0 < xExp p σ η := h.positive.trans_le hl
   have hA : 0 ≤ A / gap σ₀ := div_nonneg (by linarith [h.large]) h.largeGap.le
   refine ⟨hl, ?_, ?_⟩
-  · rw [yExp, le_div_iff₀ (h.sigma_pos r)]
-    linarith [mul_le_of_le_one_right hx.le r.right, r.es, h.positive]
-  · rw [yExp, div_le_iff₀ (h.sigma_pos r)]
-    have hk : 0 < powerCap A σ₀ := by unfold powerCap; linarith [h.large]
-    have hn := mul_le_mul_of_nonneg_left (show 1 / 2 ≤ σ by linarith [r.left,h.center]) hk.le
-    unfold powerCap at hn ⊢
-    linarith [h.large, r.eb, h.small]
+  · rw [yExp]
+    exact le_add_of_nonneg_right (div_nonneg (by linarith [r.es,h.positive]) (h.sigma_pos r).le)
+  · have hn : (e / 2 + η) / σ ≤ A + 2 := by
+      rw [div_le_iff₀ (h.sigma_pos r)]
+      have h1 := mul_le_mul_of_nonneg_left (show 1 / 2 ≤ σ by linarith [r.left,h.center])
+        (show 0 ≤ A + 2 by linarith [h.large])
+      linarith [r.eb,h.small]
+    unfold yExp powerCap
+    linarith [h.large]
 
-theorem detect_exp :
-    saving η σ₀ + yExp p e σ η * (δ - σ) + xExp p σ η + (e / 2 + 2 * δ) ≤ 0 := by
-  have hy : yExp p e σ η * σ = xExp p σ η + e / 2 + η :=
-    div_mul_cancel₀ _ (h.sigma_pos r).ne'
-  have hc := mul_le_mul_of_nonneg_right (h.length_bounds r).2.2 h.pos.le
-  linarith [h.save_small,h.cost_small,h.pos,h.positive]
+theorem y_identity :
+    yExp p e σ η * σ = xExp p σ η * σ + (e / 2 + η) := by
+  rw [yExp,add_mul,div_mul_cancel₀ _ (h.sigma_pos r).ne']
+
+theorem shifted_pair_exp :
+    saving η σ₀ + 2 * (yExp p e σ η * (δ - σ)) + 2 * (e / 2 + δ) +
+      xExp p σ η * (1 + δ) + δ + (p + δ) ≤ 0 := by
+  have hg := h.largeGap.trans_le (Margin.width r)
+  have hx : xExp p σ η * (2 * σ - 1) = p + η * (2 * σ - 1) := by
+    rw [xExp, add_mul, div_mul_cancel₀ _ hg.ne']
+  obtain ⟨_,hxy,hy⟩ := h.length_bounds r
+  have hc := mul_le_mul_of_nonneg_right (hxy.trans hy) h.pos.le
+  have hc' := mul_le_mul_of_nonneg_right hy h.pos.le
+  linarith [h.cost_small,h.pos,h.positive,h.save_small,h.y_identity r,mul_pos h.positive hg]
 
 theorem pair_exp :
     saving η σ₀ + δ + xExp p σ η * (δ - (2 * σ - 1 - δ)) + (p + δ) ≤ 0 := by
@@ -132,7 +141,7 @@ theorem pair_exp :
 theorem main_exp :
     saving η σ₀ + 3 * δ + yExp p e σ η * (1 - (2 * σ - 1 - δ)) ≤
       finalExp p e σ + ε := by
-  have hi : yExp p e σ η * (2 - 2 * σ) = finalExp p e σ + 4 * η * ((1 - σ) / σ) := by
+  have hi : yExp p e σ η * (2 - 2 * σ) = finalExp p e σ + 2 * η * ((1 - σ) / σ) + 2 * η * (1 - σ) := by
     have hs := h.sigma_pos r
     have hg := h.largeGap.trans_le (Margin.width r)
     unfold yExp xExp finalExp
@@ -141,9 +150,31 @@ theorem main_exp :
   have hf : (1 - σ) / σ ≤ 1 := by
     rw [div_le_iff₀ (h.sigma_pos r)]
     linarith [h.center, r.left]
-  have hl := mul_le_of_le_one_right (show 0 ≤ 4 * η by linarith [h.positive]) hf
+  have hl := mul_le_of_le_one_right (show 0 ≤ 2 * η by linarith [h.positive]) hf
   have hc := mul_le_mul_of_nonneg_right (h.length_bounds r).2.2 h.pos.le
-  linarith [h.cost_small, h.save_small, h.positive, h.budget]
+  linarith [h.cost_small, h.save_small, h.positive, h.budget, mul_pos h.positive (h.sigma_pos r)]
+
+theorem shifted_main_exp :
+    saving η σ₀ + 2 * (yExp p e σ η * (δ - σ)) + 2 * (e / 2 + δ) +
+      xExp p σ η * (1 + δ) + δ + xExp p σ η + 2 * δ ≤ finalExp p e σ + ε := by
+  have hi : yExp p e σ η * (2 - 2 * σ) = finalExp p e σ +
+      2 * η * ((1 - σ) / σ) + 2 * η * (1 - σ) := by
+    have hs := h.sigma_pos r
+    have hg := h.largeGap.trans_le (Margin.width r)
+    unfold yExp xExp finalExp
+    field_simp
+    ring
+  have hf : (1 - σ) / σ ≤ 1 := by
+    rw [div_le_iff₀ (h.sigma_pos r)]
+    linarith [h.center, r.left]
+  have hl := mul_le_of_le_one_right (show 0 ≤ 2 * η by linarith [h.positive]) hf
+  obtain ⟨_,hxy,hy⟩ := h.length_bounds r
+  have hc := mul_le_mul_of_nonneg_right (hxy.trans hy) h.pos.le
+  have hc' := mul_le_mul_of_nonneg_right hy h.pos.le
+  have hy' : xExp p σ η + e/2 + η ≤ yExp p e σ η := by
+    rw [yExp,add_assoc]
+    exact add_le_add le_rfl (le_div_self (by linarith [r.es,h.positive]) (h.sigma_pos r) r.right)
+  linarith [h.cost_small,h.save_small,h.pos,h.positive,h.budget,mul_pos h.positive (h.sigma_pos r)]
 
 end Margin
 

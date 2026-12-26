@@ -73,6 +73,6 @@ def Claim.cuspidalDensity : Prop :=
       ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 1 → ∀ Z : Finset (I × ℂ),
         (∀ z ∈ Z, |z.2.im| ≤ H ∧ σ ≤ z.2.re ∧ z.2.re ≤ 1) →
         (∑ z ∈ Z, (analyticOrderNatAt (B.f z.1) z.2 : ℝ)) ≤
-          T ^ (((2 * p / (2 * σ - 1) + e) / σ) * (1 - σ) + ε)
+          T ^ ((2 * p / (2 * σ - 1) + e / σ) * (1 - σ) + ε)
 
 end TruthMines.Results.CuspidalDensity

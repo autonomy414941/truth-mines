@@ -55,14 +55,15 @@ theorem kernel_mul {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1)
   have ht : 0 < 1 + |z.im| := by positivity
   field_simp
 
-theorem smooth_zero_bound {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
+theorem smooth_zero_shift {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
     {k m : ℕ} (hk : m + 2 ≤ k) {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs' : s.re ≤ 1)
     {F : ℂ → ℂ} (hf : Differentiable ℂ F) (hf0 : F s = 0)
     {B : ℝ} (hB : 0 ≤ B)
     (hg : ∀ z : ℂ, δ - s.re ≤ z.re → z.re ≤ 2 → ‖F (s + z)‖ ≤ B * (1 + |z.im|) ^ m)
     {Y : ℝ} (hY : 1 ≤ Y) :
-    ‖verticalIntegral (smoothIntegrand F k s Y) 2‖ ≤
-      intBound * (4 * (Y ^ (δ - s.re) * B * decay δ k)) := by
+    Integrable (fun t : ℝ => smoothIntegrand F k s Y (line (δ - s.re) t)) ∧
+    verticalIntegral (smoothIntegrand F k s Y) 2 =
+      verticalIntegral (smoothIntegrand F k s Y) (δ - s.re) := by
   let H := fun z : ℂ => (Y : ℂ) ^ z * F (s + z) * rieszNumerator k z
   have hY0 : 0 < Y := by linarith
   have hd : DifferentiableOn ℂ H {z : ℂ | δ - s.re ≤ z.re ∧ z.re ≤ 2} := by
@@ -79,24 +80,13 @@ theorem smooth_zero_bound {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
       ‖H z‖ ≤ Y ^ (2:ℝ) * B * decay δ k / (1 + |z.im|) ^ 2 := by
     refine (hb z hz hz').trans ?_
     gcongr
-  have he := (vertical_shift_single_pole (F := H) (by linarith)
-    (by linarith) (by norm_num) (by positivity) hd hbound).2.2
+  obtain ⟨hi,_,he⟩ := vertical_shift_single_pole (F := H) (by linarith)
+    (by linarith) (by norm_num) (by positivity) hd hbound
   have heq : smoothIntegrand F k s Y = fun z => H z / z := by
     funext z
     rw [smoothIntegrand, rieszMellinKernel_eq, ← mul_div_assoc]
   have hzero : H 0 = 0 := by simp [H,hf0]
   rw [heq, he, hzero, add_zero]
-  apply norm_vertical_le
-  intro t
-  let z := line (δ - s.re) t
-  have hr : z.re = δ - s.re := line_re _ _
-  have hn : 1 / 4 ≤ ‖z‖ := by linarith [(abs_le.mp (abs_re_le_norm z)).1]
-  have hz : ‖H z‖ ≤ Y ^ (δ - s.re) * B * decay δ k / (1 + |t|) ^ 2 := by
-    simpa [z] using hb z hr.ge (by linarith)
-  change ‖H z / z‖ ≤ _
-  rw [norm_div]
-  refine (div_le_div_of_nonneg_left (norm_nonneg _) (by norm_num) hn).trans ?_
-  apply (div_le_div_of_nonneg_right hz (by norm_num : (0:ℝ) ≤ 1/4)).trans
-  exact le_of_eq (by ring)
+  exact ⟨hi,rfl⟩
 
 end TruthMines.Results.CuspidalDensity

@@ -32,18 +32,17 @@ theorem cutoff_main (hX : 1 ≤ X) (hk : 4 * (k : ℝ) ≤ X) :
 def Family.detect (B : Family ι) (X Y : ℝ) (k : ℕ) (i : ι) (s : ℂ) : ℂ :=
   mpoly B.q (coeff (B.u i) B.v (mask (cut B.q X))) Y (band k X Y) s
 
-def detectorConstant (δ : ℝ) (k : ℕ) : ℝ := 8 * intBound * decay δ k
+def smoothRow (B : Family ι) (X Y : ℝ) (k : ℕ) (z : ι × ℂ) : ℂ → ℂ :=
+  smoothIntegrand (fun w => short B.q (B.u z.1) B.v X w * B.f z.1 w) k z.2 Y
 
-theorem detectorConstant_nonneg (hδ : 0 < δ) (k : ℕ) : 0 ≤ detectorConstant δ k :=
-  mul_nonneg (mul_nonneg (by norm_num) intBound_nonneg) (decay_pos hδ k).le
-
-theorem detect_zero (h : B.Valid T p e δ H M) (hT : 1 ≤ T)
+theorem detect_shift (h : B.Valid T p e δ H M) (hT : 1 ≤ T)
     (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
-    (hX : 1 ≤ X) (hXY : X ≤ Y) (hk : M + 2 ≤ k) (hXk : 4 * (k:ℝ) ≤ X)
-    {s : ℂ} {i : ι} (hs : 1 / 2 ≤ σ) (hσ : σ ≤ s.re) (hs' : s.re ≤ 1)
-    (hi : |s.im| ≤ H) (hz : B.f i s = 0)
-    (herr : detectorConstant δ k * Y ^ (δ - σ) * X * T ^ (e / 2 + 2 * δ) ≤ 1 / 4) :
-    1 / 2 ≤ ‖B.detect X Y k i s‖ := by
+    (hX : 1 ≤ X) (hXY : X ≤ Y) (hk : M + 2 ≤ k)
+    {s : ℂ} {i : ι} (hs : 1 / 2 ≤ s.re) (hs' : s.re ≤ 1)
+    (hi : |s.im| ≤ H) (hz : B.f i s = 0) :
+    Integrable (fun t : ℝ => smoothRow B X Y k (i,s) (line (δ - s.re) t)) ∧
+    verticalIntegral (smoothRow B X Y k (i,s)) (δ - s.re) =
+      B.detect X Y k i s + (cutoff k X 1 : ℂ) := by
   have hT0 : 0 < T := by linarith
   have hY := hX.trans hXY
   let F := fun w => short B.q (B.u i) B.v X w * B.f i w
@@ -59,26 +58,43 @@ theorem detect_zero (h : B.Valid T p e δ H M) (hT : 1 ≤ T)
     exact mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
   have hp := (mpoly_right (q := B.q) (F := F) (short_series (h.target i) X)
     (by omega : 2 ≤ k) (by linarith : 0 < Y) le_rfl (by linarith : 0 ≤ s.re)).2
-  have hb := smooth_zero_bound hδ hδ' hk (hs.trans hσ) hs' hd hf0 (by positivity) hg hY
-  have hr : ‖verticalIntegral (smoothIntegrand F k s Y) 2‖ ≤ 1 / 4 := by
-    refine hb.trans (le_trans ?_ herr)
-    have hd' := decay_pos hδ k
-    have hi' := intBound_nonneg
-    calc
-      _ ≤ intBound * (4 * (Y ^ (δ - σ) * (2 * X * T ^ δ * T ^ (e / 2 + δ)) * decay δ k)) := by
-        gcongr
-      _ = _ := by
-        rw [mul_assoc (2 * X), ← Real.rpow_add hT0, show δ + (e / 2 + δ) = e / 2 + 2 * δ by ring,
-          detectorConstant]
-        ring
-  rw [hp] at hr
-  rw [Family.detect, mpoly_band, mpoly_inverse_short hX hXY (by omega)]
-  have hr' := cutoff_main hX hXk
-  have ht (a : ℂ) (ha : ‖a‖ ≤ 1/4) : 1 / 2 ≤ ‖a - (cutoff k X 1 : ℂ)‖ := by
-    have hn := norm_sub_le a (a - (cutoff k X 1 : ℂ))
-    rw [sub_sub_cancel, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (cutoff_nonneg _ _ _)] at hn
-    linarith
-  exact ht _ hr
+  obtain ⟨hi',he⟩ := smooth_zero_shift hδ hδ' hk hs hs' hd hf0 (by positivity) hg hY
+  refine ⟨hi',?_⟩
+  rw [Family.detect, mpoly_band, mpoly_inverse_short hX hXY (by omega), sub_add_cancel, ← hp, he]
+  rfl
+
+theorem smoothRow_bound (h : B.Valid T p e δ H M) (hT : 1 ≤ T)
+    (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
+    (X : ℝ) (hY : 1 ≤ Y) (hk : M + 2 ≤ k)
+    {s : ℂ} {i : ι} (hs : 1 / 2 ≤ σ) (hσ : σ ≤ s.re) (hs' : s.re ≤ 1)
+    (hi : |s.im| ≤ H) (t : ℝ) :
+    ‖smoothRow B X Y k (i,s) (line (δ - s.re) t)‖ ≤
+      4 * Y ^ (δ - σ) * T ^ (e/2+δ) * decay δ k / (1 + |t|)^2 *
+        ‖short B.q (B.u i) B.v X (line δ (s.im + t))‖ := by
+  let z := line (δ - s.re) t
+  have hr : z.re = δ - s.re := line_re _ _
+  have hi' : z.im = t := line_im _ _
+  have hn : 1 / 4 ≤ ‖z‖ := by linarith [(abs_le.mp (abs_re_le_norm z)).1]
+  have he : s + z = line δ (s.im + t) := by
+    unfold z
+    rw [add_comm, line_translate, add_comm t]
+  have hg := h.strip i (s+z) s.im (by rw [add_re];linarith) (by rw [add_re];linarith) hi
+  rw [add_im, add_sub_cancel_left] at hg
+  have hdec := kernel_mul hδ (by linarith) hk (by linarith : δ - 1 ≤ z.re)
+    (by positivity) hg
+  rw [hi'] at hdec
+  let I := short B.q (B.u i) B.v X (s+z)
+  have hpow : ‖(Y:ℂ)^z‖ ≤ Y ^ (δ - σ) := by
+    rw [norm_cpow_eq_rpow_re_of_pos (by linarith : 0 < Y)]
+    exact Real.rpow_le_rpow_of_exponent_le hY (by linarith)
+  change ‖(Y:ℂ)^z * (I * B.f i (s+z)) * rieszMellinKernel k z‖ ≤ _
+  rw [← he, rieszMellinKernel_eq, ← mul_div_assoc,
+    show (Y:ℂ)^z * (I * B.f i (s+z)) * rieszNumerator k z =
+      (Y:ℂ)^z * (B.f i (s+z) * rieszNumerator k z) * I by ring,
+    norm_div, norm_mul, norm_mul]
+  refine (div_le_div_of_nonneg_left (by positivity) (by norm_num) hn).trans ?_
+  exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (mul_le_mul hpow hdec (norm_nonneg _) (by positivity)) (norm_nonneg I))
+    (by norm_num : (0:ℝ) ≤ 1/4)).trans (le_of_eq (by unfold I; ring))
 
 end TruthMines.Results.CuspidalDensity
