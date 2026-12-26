@@ -749,3 +749,19 @@ simultaneous pointed refinements in the supporting modules supply the
 geometric proof. The earlier finite-étale vanishing result now refers to
 this stronger theorem; finite-étale trace still uses its separate
 finite-étale-specific construction.
+
+### Higher multiplicative-group cohomology over C1 fields
+
+`FieldGmCohomology.lean` identifies the actual small étale multiplicative
+group under the finite Galois-site equivalence with the native discrete
+representation on separable-closure units. Its all-degree comparison
+`gmEtaleContinuousEquiv` uses the genuine Galois action, not just an
+abstract group identification. The C1-field result
+`gmEtaleH_subsingleton_of_C1` and the transcendence-degree-one result
+`gmEtaleH_subsingleton_of_trdeg_one` prove vanishing in every positive
+degree. The latter is Stacks Project
+[Lemma 59.67.12 (03RG)](https://stacks.math.columbia.edu/tag/03RG),
+with no finite-generation or characteristic restriction.
+The proof uses the strict cohomological dimension bound and C1 unit
+cohomology in the corresponding shared group-cohomology and field-theory
+modules.
