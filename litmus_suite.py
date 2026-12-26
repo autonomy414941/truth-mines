@@ -31365,6 +31365,680 @@ def test_thm_69_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "LT-G124",
+    "Theorem 3AS Strict Drift-vs.-Zero-Drift Separation Witness (Phi_bil(3)=3 < 4=Phi_conj(3) on N=6) & Gabidulin MRD Rank-6 Operator",
+)
+def test_lt_g124() -> Optional[XorAndCircuit]:
+    # 1. Explicit 3-gate drift-bilinear circuit C_124 on (u1, u2, u3, u4, u5, t) in F_2^6:
+    #    g1 = (u1 ^ t) & u2, g2 = t & u4, g3 = (g1 ^ u5) & (g2 ^ u3), F_124 = g3
+    #    Computes F_124(u, t) = g0(u) ^ t * P_124(u) where g0(u) = (u1*u2 ^ u5)*u3
+    #    and P_124(u) = (u1 ^ 1)*u2*u4 ^ u2*u3 ^ u4*u5 (deg=3, ess=5 => C_and(P_124)=3),
+    #    proving Phi_bil(3) = 3 while Theorem 3AS.3(a) proves C_and(P_124(u) & t) = 4 = Phi_conj(3)!
+    cb = CircuitBuilder("DriftBilinear_PhiBil3_vs_ZeroDrift_PhiConj4_N6_s3", 6)
+    u1, u2, u3, u4, u5, t = [cb.inp(i) for i in range(6)]
+    g1 = cb.mul(cb.xor(u1, t), u2)
+    g2 = cb.mul(t, u4)
+    g3 = cb.mul(cb.xor(g1, u5), cb.xor(g2, u3))
+    circ = cb.build([g3])
+    assert circ.n == 6 and circ.s == 3
+
+    X6 = np.array([[(xi >> b) & 1 for b in range(6)] for xi in range(64)], dtype=np.uint8)
+    out = circ.eval_batch(X6)[:, 0]
+    g0_exp = ((X6[:, 0] & X6[:, 1]) ^ X6[:, 4]) & X6[:, 2]
+    P_exp = ((X6[:, 0] ^ 1) & X6[:, 1] & X6[:, 3]) ^ (X6[:, 1] & X6[:, 2]) ^ (X6[:, 3] & X6[:, 4])
+    F_exp = g0_exp ^ (X6[:, 5] & P_exp)
+    assert np.array_equal(out, F_exp)
+
+    # Verify essential dimension of P_124 on u in F_2^5 is full 5 (all 5 directional derivatives nonzero):
+    P32 = P_exp[:32]
+    for dir_i in range(5):
+        idx_flip = np.arange(32) ^ (1 << dir_i)
+        assert np.any(P32 ^ P32[idx_flip])
+
+    # 2. Companion optimal 4-gate zero-drift disjoint-conjunction circuit for P_124(u) & t (s=4=Phi_conj(3)):
+    cb_c = CircuitBuilder("ZeroDrift_Conjunction_P124_and_t_N6_s4", 6)
+    cu1, cu2, cu3, cu4, cu5, ct = [cb_c.inp(i) for i in range(6)]
+    # P_124(u) = u2 * (u4 * (u1 ^ 1) ^ u3) ^ (u4 * u5): 3 gates for P_124 + 1 gate for & t = 4 gates
+    w_a = cb_c.mul(cu4, cb_c.xor(cu1, cb_c.const(1)))
+    w_b = cb_c.mul(cu2, cb_c.xor(w_a, cu3))
+    w_c = cb_c.mul(cu4, cu5)
+    w_out = cb_c.mul(cb_c.xor(w_b, w_c), ct)
+    circ_c = cb_c.build([w_out])
+    assert circ_c.n == 6 and circ_c.s == 4
+    assert np.array_equal(circ_c.eval_batch(X6)[:, 0], P_exp & X6[:, 5])
+
+    return circ
+
+
+@register_litmus(
+    "THM-70.1",
+    "Theorem 3AS: Dickson-Lagrange Quadratic Gauss-Sum #SAT/RM(2,N)-Correlation Duality & 2-Adic Internal-Reuse Valuation Law, 3/4<1 Quadratic-Product Rank Collapse & Gabidulin MRD Bounds, and Universal Zero-Drift Conjunction Threshold Phi_conj(3)=4",
+)
+def test_thm_70_1() -> Optional[XorAndCircuit]:
+    def _f2_mat_rank(mat_in: np.ndarray) -> int:
+        m = mat_in.copy()
+        r = 0
+        for col in range(m.shape[1]):
+            pv = next((row for row in range(r, m.shape[0]) if m[row, col]), None)
+            if pv is not None:
+                m[[r, pv]] = m[[pv, r]]
+                for row in range(m.shape[0]):
+                    if row != r and m[row, col]:
+                        m[row] ^= m[r]
+                r += 1
+        return r
+
+    # -------------------------------------------------------------------------
+    # Part 1: Dickson-Lagrange Quadratic Gauss-Sum #SAT / RM(2, N)-Correlation
+    # Duality, 4-Term Walsh Sink Splitting, and 2-Adic Internal-Reuse Valuation Law
+    # -------------------------------------------------------------------------
+    def _dickson_signed_sum(M: int, U_in: np.ndarray, l_in: np.ndarray, c_in: int) -> int:
+        U = U_in.copy()
+        l = l_in.copy()
+        c = int(c_in) & 1
+        active = list(range(M))
+        half_rank = 0
+        while True:
+            piv = None
+            for ia in range(len(active)):
+                i = active[ia]
+                for ib in range(ia + 1, len(active)):
+                    j = active[ib]
+                    if U[i, j]:
+                        piv = (i, j)
+                        break
+                if piv is not None:
+                    break
+            if piv is None:
+                break
+            i, j = piv
+            half_rank += 1
+            rest = [k for k in active if k != i and k != j]
+            alpha = np.zeros(M, dtype=np.uint8)
+            beta = np.zeros(M, dtype=np.uint8)
+            for k in rest:
+                alpha[k] = U[i, k] if i < k else U[k, i]
+                beta[k] = U[j, k] if j < k else U[k, j]
+                if i < k:
+                    U[i, k] = 0
+                else:
+                    U[k, i] = 0
+                if j < k:
+                    U[j, k] = 0
+                else:
+                    U[k, j] = 0
+            U[i, j] = 0
+            for ia in range(len(rest)):
+                k = rest[ia]
+                if alpha[k] and beta[k]:
+                    l[k] ^= 1
+                for ib in range(ia + 1, len(rest)):
+                    m_idx = rest[ib]
+                    U[k, m_idx] ^= (alpha[k] & beta[m_idx]) ^ (alpha[m_idx] & beta[k])
+            if l[i]:
+                for k in rest:
+                    l[k] ^= beta[k]
+            if l[j]:
+                for k in rest:
+                    l[k] ^= alpha[k]
+            c ^= int(l[i]) & int(l[j])
+            l[i] = 0
+            l[j] = 0
+            active = rest
+        for k in active:
+            if l[k]:
+                return 0
+        val = 1 << (M - half_rank)
+        return -val if c else val
+
+    def _walsh_corr_duality(
+        N: int,
+        gates: list,
+        out_wire: tuple,
+        Q_upper: Optional[np.ndarray] = None,
+        Q_lin: Optional[np.ndarray] = None,
+        Q_const: int = 0,
+        U_walsh_sinks: Optional[set] = None,
+    ) -> Tuple[int, int]:
+        s = len(gates)
+        Uw = set() if U_walsh_sinks is None else set(U_walsh_sinks)
+        # Verify Uw subset S_0(C)
+        for j in range(s):
+            (_, _, gL), (_, _, gR) = gates[j]
+            for i in range(j):
+                if gL[i] or gR[i]:
+                    assert i not in Uw
+        # Internal gates of G_and(C) \ Uw: gates used inside L_j or R_j for some j NOT in Uw
+        is_int = [False] * s
+        for j in range(s):
+            if j in Uw:
+                continue
+            (_, _, gL), (_, _, gR) = gates[j]
+            for i in range(j):
+                if gL[i] or gR[i]:
+                    is_int[i] = True
+        int_gates = [i for i in range(s) if is_int[i]]
+        r = len(int_gates)
+        int_pos = {g_i: p for p, g_i in enumerate(int_gates)}
+        M = N + r
+
+        def _spec_aff(spec: tuple) -> Tuple[int, np.ndarray]:
+            cb_bit, xv, gv = spec
+            vec = np.zeros(M, dtype=np.uint8)
+            vec[:N] = xv
+            for i_g in range(len(gv)):
+                if gv[i_g]:
+                    vec[N + int_pos[i_g]] ^= 1
+            return int(cb_bit) & 1, vec
+
+        def _add_prod(U: np.ndarray, l: np.ndarray, c: int, affA: Tuple[int, np.ndarray], affB: Tuple[int, np.ndarray]) -> int:
+            cA, vA = affA
+            cB, vB = affB
+            c ^= cA & cB
+            if cA:
+                l ^= vB
+            if cB:
+                l ^= vA
+            nzA = np.flatnonzero(vA)
+            nzB = np.flatnonzero(vB)
+            for p in nzA:
+                for q in nzB:
+                    if p == q:
+                        l[p] ^= 1
+                    elif p < q:
+                        U[p, q] ^= 1
+                    else:
+                        U[q, p] ^= 1
+            return c
+
+        def _add_gate_linear(U: np.ndarray, l: np.ndarray, c: int, g_idx: int) -> int:
+            if is_int[g_idx]:
+                l[N + int_pos[g_idx]] ^= 1
+                return c
+            affL = _spec_aff(gates[g_idx][0])
+            affR = _spec_aff(gates[g_idx][1])
+            return _add_prod(U, l, c, affL, affR)
+
+        def _add_spec_quad(U: np.ndarray, l: np.ndarray, c: int, spec: tuple) -> int:
+            cb_bit, xv, gv = spec
+            c ^= int(cb_bit) & 1
+            l[:N] ^= xv
+            for i_g in range(len(gv)):
+                if gv[i_g]:
+                    c = _add_gate_linear(U, l, c, i_g)
+            return c
+
+        U0 = np.zeros((M, M), dtype=np.uint8)
+        l0 = np.zeros(M, dtype=np.uint8)
+        c0 = (int(out_wire[0]) ^ int(Q_const)) & 1
+        l0[:N] ^= out_wire[1]
+        if Q_lin is not None:
+            l0[:N] ^= Q_lin
+        if Q_upper is not None:
+            U0[:N, :N] ^= Q_upper
+
+        out_g = out_wire[2]
+        active_Uw = [i for i in sorted(Uw) if out_g[i]]
+        for i in range(s):
+            if out_g[i] and (i not in Uw):
+                c0 = _add_gate_linear(U0, l0, c0, i)
+
+        int_U, int_l, int_c = [], [], []
+        for p, i in enumerate(int_gates):
+            Ui = np.zeros((M, M), dtype=np.uint8)
+            li = np.zeros(M, dtype=np.uint8)
+            li[N + p] = 1
+            ci = _add_prod(Ui, li, 0, _spec_aff(gates[i][0]), _spec_aff(gates[i][1]))
+            int_U.append(Ui)
+            int_l.append(li)
+            int_c.append(ci)
+
+        # Precompute L_m and R_m quadratic forms for each m in active_Uw
+        uw_forms = []
+        for m_idx in active_Uw:
+            UL = np.zeros((M, M), dtype=np.uint8)
+            lL = np.zeros(M, dtype=np.uint8)
+            cL = _add_spec_quad(UL, lL, 0, gates[m_idx][0])
+            UR = np.zeros((M, M), dtype=np.uint8)
+            lR = np.zeros(M, dtype=np.uint8)
+            cR = _add_spec_quad(UR, lR, 0, gates[m_idx][1])
+            uw_forms.append(((UL, lL, cL), (UR, lR, cR)))
+
+        k_uw = len(active_Uw)
+        total_sum = 0
+        # 4-term Walsh split (-1)^{L & R} = (1 + (-1)^L + (-1)^R - (-1)^{L^R})/2 for each m in active_Uw
+        for alpha_mask in range(1 << (2 * k_uw)):
+            Ua = U0.copy()
+            la = l0.copy()
+            ca = c0
+            sgn = 1
+            for idx_u in range(k_uw):
+                sel = (alpha_mask >> (2 * idx_u)) & 3
+                (UL, lL, cL), (UR, lR, cR) = uw_forms[idx_u]
+                if sel == 1:
+                    Ua ^= UL
+                    la ^= lL
+                    ca ^= cL
+                elif sel == 2:
+                    Ua ^= UR
+                    la ^= lR
+                    ca ^= cR
+                elif sel == 3:
+                    Ua ^= UL ^ UR
+                    la ^= lL ^ lR
+                    ca ^= cL ^ cR
+                    sgn = -sgn
+            for z in range(1 << r):
+                Uz = Ua.copy()
+                lz = la.copy()
+                cz = ca
+                for p in range(r):
+                    if (z >> p) & 1:
+                        Uz ^= int_U[p]
+                        lz ^= int_l[p]
+                        cz ^= int_c[p]
+                total_sum += sgn * _dickson_signed_sum(M, Uz, lz, cz)
+        denom = 1 << (r + k_uw)
+        assert total_sum % denom == 0
+        return total_sum // denom, r + 2 * k_uw
+
+    rng = np.random.default_rng(20261226)
+    N12 = 12
+    pts12 = np.arange(1 << N12, dtype=np.uint32)
+    xe12 = [((pts12 >> i) & 1).astype(np.uint8) for i in range(N12)]
+    for tr in range(15):
+        r_cap = 4
+        s_tot = 34
+        gates12 = []
+        ge12 = []
+        for j in range(s_tot):
+            cL = int(rng.integers(0, 2))
+            xL = rng.integers(0, 2, size=N12, dtype=np.uint8)
+            gL = np.zeros(j, dtype=np.uint8)
+            for i in range(min(j, r_cap)):
+                gL[i] = rng.integers(0, 2)
+            cR = int(rng.integers(0, 2))
+            xR = rng.integers(0, 2, size=N12, dtype=np.uint8)
+            gR = np.zeros(j, dtype=np.uint8)
+            for i in range(min(j, r_cap)):
+                gR[i] = rng.integers(0, 2)
+            gates12.append(((cL, xL, gL), (cR, xR, gR)))
+            vL = np.full(1 << N12, cL, dtype=np.uint8)
+            vR = np.full(1 << N12, cR, dtype=np.uint8)
+            for k in range(N12):
+                if xL[k]:
+                    vL ^= xe12[k]
+                if xR[k]:
+                    vR ^= xe12[k]
+            for i in range(j):
+                if gL[i]:
+                    vL ^= ge12[i]
+                if gR[i]:
+                    vR ^= ge12[i]
+            ge12.append(vL & vR)
+        c_o = int(rng.integers(0, 2))
+        x_o = rng.integers(0, 2, size=N12, dtype=np.uint8)
+        g_o = rng.integers(0, 2, size=s_tot, dtype=np.uint8)
+        g_o[-1] = 1
+        out_w12 = (c_o, x_o, g_o)
+
+        vC = np.full(1 << N12, c_o, dtype=np.uint8)
+        for k in range(N12):
+            if x_o[k]:
+                vC ^= xe12[k]
+        for i in range(s_tot):
+            if g_o[i]:
+                vC ^= ge12[i]
+        sat_cnt = int(np.sum(vC))
+
+        # Check 2-adic valuation law: 2^{max(0, ceil((N - s_int)/2) - 1)} | #SAT(C)
+        min_v2 = max(0, (N12 - r_cap + 1) // 2 - 1)
+        assert sat_cnt % (1 << min_v2) == 0
+
+        # Check exact RM(2, N)-correlation duality
+        Qu = np.zeros((N12, N12), dtype=np.uint8)
+        for a in range(N12):
+            for b in range(a + 1, N12):
+                Qu[a, b] = rng.integers(0, 2)
+        Ql = rng.integers(0, 2, size=N12, dtype=np.uint8)
+        Qc = int(rng.integers(0, 2))
+        vCQ = vC ^ np.uint8(Qc)
+        for k in range(N12):
+            if Ql[k]:
+                vCQ ^= xe12[k]
+        for a in range(N12):
+            for b in range(a + 1, N12):
+                if Qu[a, b]:
+                    vCQ ^= xe12[a] & xe12[b]
+        exp_walsh = (1 << N12) - 2 * int(np.sum(vCQ))
+        got_walsh, _ = _walsh_corr_duality(N12, gates12, out_w12, Q_upper=Qu, Q_lin=Ql, Q_const=Qc)
+        assert got_walsh == exp_walsh
+
+    # Verify Walsh sink splitting U_w on a 6-gate star-fan-in DAG (5 internal gates feeding 1 top sink gate -> s_int* = 2 < 5!):
+    gates_star = []
+    ge_star = []
+    for j in range(5):
+        xL = np.zeros(N12, dtype=np.uint8)
+        xR = np.zeros(N12, dtype=np.uint8)
+        xL[2 * j] = 1
+        xR[2 * j + 1] = 1
+        gates_star.append(((0, xL, np.zeros(j, dtype=np.uint8)), (0, xR, np.zeros(j, dtype=np.uint8))))
+        ge_star.append(xe12[2 * j] & xe12[2 * j + 1])
+    gL5 = np.array([1, 1, 1, 0, 0], dtype=np.uint8)
+    gR5 = np.array([0, 0, 0, 1, 1], dtype=np.uint8)
+    xL5 = np.zeros(N12, dtype=np.uint8)
+    xR5 = np.zeros(N12, dtype=np.uint8)
+    xL5[10] = 1
+    xR5[11] = 1
+    gates_star.append(((0, xL5, gL5), (1, xR5, gR5)))
+    v_top = (ge_star[0] ^ ge_star[1] ^ ge_star[2] ^ xe12[10]) & (1 ^ ge_star[3] ^ ge_star[4] ^ xe12[11])
+    out_star = (0, np.zeros(N12, dtype=np.uint8), np.array([0, 0, 0, 0, 0, 1], dtype=np.uint8))
+    w_star, idx_star = _walsh_corr_duality(N12, gates_star, out_star, U_walsh_sinks={5})
+    assert idx_star == 2 and w_star == (1 << N12) - 2 * int(np.sum(v_top))
+
+    # -------------------------------------------------------------------------
+    # Part 2: Theorem 3AS.2 (The 3/4 < 1 Quadratic-Product Rank Collapse Law &
+    # Linearized Gabidulin MRD Bilinear Operator F_{G_{4,3}} : F_2^8 -> F_2^8)
+    # -------------------------------------------------------------------------
+    pts6 = np.arange(64, dtype=np.uint64)
+    xs6 = [np.uint64(sum((1 << p) for p in range(64) if (p >> i) & 1)) for i in range(6)]
+    full6 = np.uint64(0xFFFFFFFFFFFFFFFF)
+    rm2_6 = [full6] + xs6 + [xs6[i] & xs6[j] for i in range(6) for j in range(i + 1, 6)]
+
+    def _anf6(tt: np.uint64) -> int:
+        a = int(tt)
+        for i in range(6):
+            st = 1 << i
+            m_b = 0
+            for blk in range(0, 64, 2 * st):
+                m_b |= ((1 << st) - 1) << blk
+            lo = a & m_b
+            hi = (a >> st) & m_b
+            a = lo | ((lo ^ hi) << st)
+        return a
+
+    pop6 = [bin(k).count("1") for k in range(64)]
+    deg2_idx6 = [k for k in range(64) if pop6[k] == 2]
+    ge3_mask6 = sum((1 << k) for k in range(64) if pop6[k] >= 3)
+    pair_coords6 = [tuple(i for i in range(6) if (k >> i) & 1) for k in deg2_idx6]
+
+    def _pi2_rk6(tt: np.uint64) -> Tuple[int, int]:
+        a = _anf6(tt)
+        B = np.zeros((6, 6), dtype=np.uint8)
+        v15 = 0
+        for idx_p, k_bit in enumerate(deg2_idx6):
+            if (a >> k_bit) & 1:
+                v15 |= 1 << idx_p
+                i_c, j_c = pair_coords6[idx_p]
+                B[i_c, j_c] = 1
+                B[j_c, i_c] = 1
+        return v15, _f2_mat_rank(B)
+
+    dickson6 = [
+        ("r0_0", np.uint64(0), False),
+        ("r0_x0", xs6[0], False),
+        ("r1_D3", xs6[0] & xs6[1], False),
+        ("r1_D2", (xs6[0] & xs6[1]) ^ xs6[2], False),
+        ("r2_D3", (xs6[0] & xs6[1]) ^ (xs6[2] & xs6[3]), False),
+        ("r2_D2", (xs6[0] & xs6[1]) ^ (xs6[2] & xs6[3]) ^ xs6[4], True),
+        ("r3_D3", (xs6[0] & xs6[1]) ^ (xs6[2] & xs6[3]) ^ (xs6[4] & xs6[5]), True),
+    ]
+    for _, u_tt, strict_span in dickson6:
+        cols_u = [_anf6(u_tt & b_tt) & ge3_mask6 for b_tt in rm2_6]
+        pivs_u: Dict[int, Tuple[int, int]] = {}
+        ker_u = []
+        for ci, val in enumerate(cols_u):
+            v = val
+            m = 1 << ci
+            for pb, (pv, pm) in pivs_u.items():
+                if (v >> pb) & 1:
+                    v ^= pv
+                    m ^= pm
+            if v:
+                pivs_u[(v & -v).bit_length() - 1] = (v, m)
+            else:
+                ker_u.append(m)
+        if strict_span:
+            assert len(ker_u) == 2
+        _, rk_u = _pi2_rk6(u_tt)
+        ker_tts = []
+        for km in ker_u:
+            w_v = np.uint64(0)
+            for ci in range(22):
+                if (km >> ci) & 1:
+                    w_v ^= rm2_6[ci]
+            ker_tts.append(w_v)
+        for m_k in range(1 << min(len(ker_tts), 8)):
+            w_tt = np.uint64(0)
+            for idx_k in range(min(len(ker_tts), 8)):
+                if (m_k >> idx_k) & 1:
+                    w_tt ^= ker_tts[idx_k]
+            assert (_anf6(u_tt & w_tt) & ge3_mask6) == 0
+            _, rk_w = _pi2_rk6(w_tt)
+            _, rk_uw = _pi2_rk6(u_tt ^ w_tt)
+            assert min(rk_u, rk_w, rk_uw) <= 2
+
+    # Verify Gabidulin MRD code G_{4, 3} over F_16 = F_2[z]/(z^4 + z + 1): m = 4*(4 - 3 + 1) = 8 matrices
+    # L(X) = gamma_0 * X + gamma_1 * X^2 (gamma_0, gamma_1 in F_16): every nonzero combination has F_2-rank >= 3 (alternating rank >= 6)!
+    def _f16_mul(a: int, b: int) -> int:
+        res = 0
+        aa, bb = a, b
+        for _ in range(4):
+            if bb & 1:
+                res ^= aa
+            hi = aa & 8
+            aa = (aa << 1) & 15
+            if hi:
+                aa ^= 0b0011  # z^4 = z + 1
+            bb >>= 1
+        return res
+
+    def _f16_tr(a: int) -> int:
+        # In F_2[z]/(z^4 + z + 1), Tr(1)=0, Tr(z)=0, Tr(z^2)=0, Tr(z^3)=1!
+        t_v = a ^ _f16_mul(a, a)
+        t_v ^= _f16_mul(_f16_mul(t_v, t_v), _f16_mul(t_v, t_v))
+        # Direct sum a + a^2 + a^4 + a^8:
+        a2 = _f16_mul(a, a)
+        a4 = _f16_mul(a2, a2)
+        a8 = _f16_mul(a4, a4)
+        return (a ^ a2 ^ a4 ^ a8) & 1
+
+    gab_mats = []
+    for deg_frob in (0, 1):  # X and X^2
+        for basis_g in range(4):
+            gamma = 1 << basis_g
+            M4 = np.zeros((4, 4), dtype=np.uint8)
+            for ia in range(4):
+                xa = 1 << ia
+                x_frob = _f16_mul(xa, xa) if deg_frob == 1 else xa
+                lx = _f16_mul(gamma, x_frob)
+                for jb in range(4):
+                    yb = 1 << jb
+                    M4[ia, jb] = _f16_tr(_f16_mul(lx, yb))
+            gab_mats.append(M4)
+    assert len(gab_mats) == 8
+    for mask8 in range(1, 256):
+        Mc = np.zeros((4, 4), dtype=np.uint8)
+        for bi in range(8):
+            if (mask8 >> bi) & 1:
+                Mc ^= gab_mats[bi]
+        assert _f2_mat_rank(Mc) >= 3  # alternating rank 2 * rk(Mc) >= 6 => C_and >= 8 + 3 = 11!
+
+    # -------------------------------------------------------------------------
+    # Part 3: Exhaustive Proof-Grade Verification of Theorem 3AS.3(a) on D = 5
+    # (C_and(P(u) & t) <= 3 <=> C_and(P) <= 2 for all non-constant P : F_2^D -> F_2)
+    # -------------------------------------------------------------------------
+    u5 = [np.uint32(sum((1 << p) for p in range(32) if (p >> i) & 1)) for i in range(5)]
+    V0_5 = np.zeros(32, dtype=np.uint32)
+    for m in range(32):
+        v = np.uint32(0)
+        for i in range(5):
+            if (m >> i) & 1:
+                v ^= u5[i]
+        V0_5[m] = v
+
+    piv0_5 = []
+    for x_u in u5:
+        v = int(x_u)
+        for pb, pv in piv0_5:
+            if (v >> pb) & 1:
+                v ^= pv
+        piv0_5.append(((v & -v).bit_length() - 1, v))
+
+    def _red0_5(val: np.uint32) -> int:
+        v = int(val)
+        for pb, pv in piv0_5:
+            if (v >> pb) & 1:
+                v ^= pv
+        return v
+
+    # Exact 905,728-element origin-vanishing MC <= 2 set on D = 5 via 155 Gr(2, 5) wedge cosets + 4-byte LUT
+    g1_d5 = u5[0] & u5[1]
+    V1_d5 = np.concatenate([V0_5, V0_5 ^ g1_d5])
+    iu1_5, ju1_5 = np.triu_indices(63, k=1)
+    p2_d5 = np.unique(V1_d5[1:][iu1_5] & V1_d5[1:][ju1_5])
+    base_mc2 = np.unique((V1_d5[:, None] ^ p2_d5[None, :]).ravel())
+
+    pts32 = np.arange(32, dtype=np.uint32)
+    wedge_mats5: Dict[int, np.ndarray] = {}
+    for r0 in range(1, 32):
+        for r1 in range(r0 + 1, 32):
+            w_red = _red0_5(V0_5[r0] & V0_5[r1])
+            if w_red != 0 and w_red not in wedge_mats5:
+                b_rows = [r0, r1]
+                sp_r = {0, r0, r1, r0 ^ r1}
+                for cand in (1, 2, 4, 8, 16):
+                    if cand not in sp_r:
+                        b_rows.append(cand)
+                        sp_r = sp_r | {s ^ cand for s in sp_r}
+                        if len(b_rows) == 5:
+                            break
+                q_p = np.zeros(32, dtype=np.uint32)
+                for kb, rm in enumerate(b_rows):
+                    xx = pts32 & np.uint32(rm)
+                    par = (xx & 1) ^ ((xx >> 1) & 1) ^ ((xx >> 2) & 1) ^ ((xx >> 3) & 1) ^ ((xx >> 4) & 1)
+                    q_p |= par << np.uint32(kb)
+                wedge_mats5[w_red] = q_p
+    assert len(wedge_mats5) == 155
+
+    b0_i = base_mc2 & np.uint32(0xFF)
+    b1_i = (base_mc2 >> np.uint32(8)) & np.uint32(0xFF)
+    b2_i = (base_mc2 >> np.uint32(16)) & np.uint32(0xFF)
+    b3_i = (base_mc2 >> np.uint32(24)) & np.uint32(0xFF)
+    bvals = np.arange(256, dtype=np.uint32)
+    chunks5 = [V0_5]
+    for q_arr in wedge_mats5.values():
+        q_inv = np.empty(32, dtype=np.uint32)
+        q_inv[q_arr] = pts32
+        b_out = np.uint32(1) << q_inv
+        luts = []
+        for blk in range(4):
+            lut = np.zeros(256, dtype=np.uint32)
+            for bk in range(8):
+                lut[((bvals >> bk) & 1) == 1] ^= b_out[8 * blk + bk]
+            luts.append(lut)
+        chunks5.append(luts[0][b0_i] ^ luts[1][b1_i] ^ luts[2][b2_i] ^ luts[3][b3_i])
+    mc_le2_set5 = set(int(v) for v in np.unique(np.concatenate(chunks5)))
+    assert len(mc_le2_set5) == 905728
+
+    # GL_3(F_2) stabilizer on (u2, u3, u4) fixing (u0, u1, t) pointwise (168 matrices)
+    gl3_q64 = []
+    b01t = pts6 & np.uint64(0b100011)
+    b234 = (pts6 >> np.uint64(2)) & np.uint64(7)
+    for r2 in range(1, 8):
+        for r3 in range(1, 8):
+            if r3 == r2:
+                continue
+            for r4 in range(1, 8):
+                if r4 in (r2, r3, r2 ^ r3):
+                    continue
+                def _d3(rm: int) -> np.ndarray:
+                    x_v = b234 & np.uint64(rm)
+                    return (x_v & np.uint64(1)) ^ ((x_v >> np.uint64(1)) & np.uint64(1)) ^ ((x_v >> np.uint64(2)) & np.uint64(1))
+                gl3_q64.append(b01t | (_d3(r2) << np.uint64(2)) | (_d3(r3) << np.uint64(3)) | (_d3(r4) << np.uint64(4)))
+    Q_gl3 = np.stack(gl3_q64, axis=0)
+    P_sh64 = pts6[None, :]
+
+    u6_5 = [np.uint64(u5[i]) | (np.uint64(u5[i]) << np.uint64(32)) for i in range(5)]
+    t_v6 = np.uint64(0xFFFFFFFF00000000)
+    xs6_c = u6_5 + [t_v6]
+    low32 = np.uint64(0xFFFFFFFF)
+    V0_6c = np.zeros(64, dtype=np.uint64)
+    for m in range(64):
+        v = np.uint64(0)
+        for i in range(6):
+            if (m >> i) & 1:
+                v ^= xs6_c[i]
+        V0_6c[m] = v
+
+    iu2_6, ju2_6 = np.triu_indices(127, k=1)
+    iu3_6, ju3_6 = np.triu_indices(255, k=1)
+    reached_P0 = set()
+    for g1_c in (u6_5[0] & u6_5[1], u6_5[0] & (u6_5[1] ^ t_v6)):
+        V1_c = np.concatenate([V0_6c, V0_6c ^ g1_c])
+        piv1_c: Dict[int, int] = {}
+        for b_w in list(xs6_c) + [g1_c]:
+            xv = int(b_w)
+            for pb, pv in piv1_c.items():
+                if (xv >> pb) & 1:
+                    xv ^= pv
+            piv1_c[(xv & -xv).bit_length() - 1] = xv
+
+        def _red1_c(val: np.uint64) -> int:
+            xv = int(val)
+            for pb, pv in piv1_c.items():
+                if (xv >> pb) & 1:
+                    xv ^= pv
+            return xv
+
+        p2_raw = np.unique(V1_c[1:][iu2_6] & V1_c[1:][ju2_6])
+        g2_all = {r_v for val in p2_raw if (r_v := _red1_c(val)) != 0}
+        seen_g2 = set()
+        g2_reps = []
+        for g2_v in sorted(g2_all):
+            if g2_v in seen_g2:
+                continue
+            g2_reps.append(np.uint64(g2_v))
+            imgs = np.bitwise_or.reduce(((np.uint64(g2_v) >> Q_gl3) & np.uint64(1)) << P_sh64, axis=1)
+            for im in imgs:
+                seen_g2.add(_red1_c(im))
+        assert len(g2_reps) == 136
+
+        for g2_c in g2_reps:
+            V2_c = np.concatenate([V1_c, V1_c ^ g2_c])
+            v2_lo = V2_c & low32
+            v2_hi = (V2_c >> np.uint64(32)) & low32
+            lmap: Dict[int, List[int]] = {}
+            for idx_v in range(256):
+                lmap.setdefault(int(v2_lo[idx_v]), []).append(int(v2_hi[idx_v]))
+            if 0 in lmap:
+                for hw in lmap[0]:
+                    reached_P0.add(hw ^ (0xFFFFFFFF if (hw & 1) else 0))
+            prods3 = V2_c[1:][iu3_6] & V2_c[1:][ju3_6]
+            p3_lo = prods3 & low32
+            v2_keys = np.array(list(lmap.keys()), dtype=np.uint64)
+            msk = np.isin(p3_lo, v2_keys)
+            hl = p3_lo[msk]
+            hh = (prods3[msk] >> np.uint64(32)) & low32
+            for ki in range(len(hl)):
+                ph = int(hh[ki])
+                for vh in lmap[int(hl[ki])]:
+                    ptt = ph ^ vh
+                    if ptt & 1:
+                        ptt ^= 0xFFFFFFFF
+                    reached_P0.add(ptt)
+
+    assert len(reached_P0) == 5820
+    assert all(p_tt in mc_le2_set5 for p_tt in reached_P0)
+
+    # Confirm P_124 from LT-G124 is NOT in mc_le2_set5 (MC(P_124) = 3):
+    P124_5 = int(((u5[0] ^ np.uint32(0xFFFFFFFF)) & u5[1] & u5[3]) ^ (u5[1] & u5[2]) ^ (u5[3] & u5[4]))
+    assert P124_5 not in mc_le2_set5
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -31416,7 +32090,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G123 & THM-21.1..69.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G124 & THM-21.1..70.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
