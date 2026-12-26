@@ -1,5 +1,9 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## Unit clauses at maximum degree four
+
+See DegreeFour.md, with the local expansion and port construction of UnitDegree.md and the family schedule of OneFamily.md. A fixed three-qubit decoder suffices. The decision consequence is an equivalence at constant promise parameters for arbitrary imperfect completeness. For the unconditional lower bound there is one expanding family with cuts in the triangle. The low-energy cut can still depend on the prescribed terminal depth. Claim.oneFamilyFour specifies this research target.
+
 ## A lower bound on the largest gate
 
 BlockArity.md gives a first-prefix argument using a projection, a Choi matrix and a rank comparison. An explicit k-qubit family requires a gate on at least k/4-O(1) qubits for **exact** preparation by a single stage of disjoint arbitrary gates between two unrestricted Cliffords, at arbitrary finite discarded width. Seven stages of one-qubit gates between Cliffords suffice at polynomial total size. For any fixed target the distance is positive even allowing approximate joint return of an unused register with bounded stabilizer nullity.
@@ -14,7 +18,7 @@ Adaptive.md gives a bounded-degree real rational commuting-projector family with
 
 ## A second-level state separation
 
-Start with PhaseSeparation.md. Its first result is one polynomial-time specified sequence of signed flat states with an exact clean preparation by a single layer of one-qubit phases between two Cliffords and quadratic total width. At all fixed depths, shallow circuits on either side of a single global Clifford have exponentially small squared fidelity even with unrestricted discarded ancillas and a small linear additional rank budget. This is a one-way separation of A_2^CQ from A_2^QC and gives a step from level one to two in Parham, arXiv:2504.19966v2, Open Problem 5. For each prescribed terminal depth a bounded-degree commuting-projector result holds for a whole low-energy band. Claim.phaseSeparation and Claim.phaseHamiltonian are targets with paper proofs. These are compatible with easy classical sampling in the computational basis.
+Start with PhaseSeparation.md. Its first result is one polynomial-time specified sequence of signed flat states with an exact clean preparation by a single layer of one-qubit phases between two Cliffords and quadratic total width. At all fixed depths, shallow circuits on either side of a single global Clifford have exponentially small squared fidelity even with unrestricted discarded ancillas and a small linear additional rank budget. This is a one-way separation of A_2^CQ from A_2^QC and gives a step from level one to two in Parham, arXiv:2504.19966v2, Open Problem 5. The later approximate collapse of Folkertsma and Speelman, arXiv:2612.02413 Corollary 6.6, limits the possible all-level statement. For each prescribed terminal depth a bounded-degree commuting-projector result holds for a whole low-energy band. Claim.phaseSeparation and Claim.phaseHamiltonian are targets with paper proofs. These are compatible with easy classical sampling in the computational basis.
 
 ## Common cuts independent of initial depth
 

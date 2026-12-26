@@ -443,13 +443,14 @@ def Claim.finiteGraphTail : Prop :=
 
 /-- Flat real amplitudes with a binary sign and unit norm. -/
 def SignedFlat (v : Data n → ℂ) : Prop :=
-  sq v = 1 ∧ ∀ x, v x = v 0 ∨ v x = -v 0
+  sq v = 1 ∧ (v 0).im = 0 ∧ ∀ x, v x = v 0 ∨ v x = -v 0
 
-/-- One layer of diagonal gates on individual qubits. -/
+/-- One layer of individual diagonal gates with dyadic phases. -/
 def DiagonalLayer (U : Op ι) : Prop :=
   ∃ gates : List (Finset ι × Op ι),
     (∀ g ∈ gates, g.1.card ≤ 1 ∧ g.2 ∈ Matrix.unitaryGroup (Bits ι) ℂ ∧
-      Supported g.1 g.2 ∧ ∀ x y, x ≠ y → g.2 x y = 0) ∧
+      Supported g.1 g.2 ∧ (∀ x y, x ≠ y → g.2 x y = 0) ∧
+      ∃ t : ℕ, ∀ x, (g.2 x x) ^ (2 ^ t : ℕ) = 1) ∧
     (gates.flatMap fun g => g.1.toList).Nodup ∧ U = (gates.map Prod.snd).prod
 
 /-- Two Clifford operations with a single parallel layer between them.
@@ -467,7 +468,7 @@ def fidelity {a : ℕ} (v : Data n → ℂ) (u : Bits (Full n a) → ℂ) : ℝ 
 /-- The state separation in PhaseSeparation.md. The family precedes both
 depth parameters. Uniform construction is an additional paper assertion. -/
 def Claim.phaseSeparation : Prop :=
-  ∃ (L n₀ : ℕ) (v : ∀ N : ℕ, Data N → ℂ),
+  ∃ (L n₀ : ℕ) (v : ∀ N : ℕ, Data N → ℂ), 1 ≤ n₀ ∧
     (∀ N ≥ n₀, SignedFlat (v N) ∧ CleanPhase L (v N)) ∧
     ∀ D d : ℕ, ∃ (b c : ℝ) (n₁ : ℕ), 0 < b ∧ 0 < c ∧
       ∀ (N a : ℕ) (V C W : Op (Full N a)) (g : List (Label (Full N a) × ℝ)),
@@ -529,5 +530,8 @@ def Claim.oneFamily : Prop := OneFamilyAt 6
 
 /-- The second construction with a common fork in DegreeFive.md. -/
 def Claim.oneFamilyFive : Prop := OneFamilyAt 5
+
+/-- Paired independent chains, a three-qubit decoder and maximum degree four. -/
+def Claim.oneFamilyFour : Prop := OneFamilyAt 4
 
 end TruthMines.Results.ReverseMagic
