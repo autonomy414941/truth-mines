@@ -342,45 +342,76 @@ def orbit_filter():
 
 
 def fixed_rank():
-    # Independent complete multisets and pair products. Every coefficient
-    # is computed from eigenvalues, not from the trace recursion.
+    # Directly find all roots on semicircles. Use neither polynomial
+    # root software nor the recurrence for power traces.
     mp.mp.dps=65
-    def root(t,d):
-        return mp.expj(2*mp.pi*t/d)
-    def pair(b):
-        y=(b+mp.j*mp.sqrt(4-b*b))/2
-        return [y,mp.conj(y)]
-    def full(n,x,y,sgn):
-        off={2,4,8,10}
-        values=[mp.mpc(1)]+[root(j,7) for j in range(7)]
-        values += [root(j,12) for j in range(12) if j not in off]
-        values += pair(1+x/2+y/4)+pair(-1+x/2-y/4)
-        values += [root(j,12) for j in range(12)]*(2*n-1)
-        return [sgn*z for z in values]
+    def shape(b):
+        return (1-mp.cos(mp.pi/b))/32
+    def full(b,x,y,t,sgn):
+        def f(a):
+            return 2*(mp.cos(b*a)-(1+x)*mp.cos((b-1)*a)
+                      +(x-y/2)*mp.cos((b-2)*a))+t
+        q=[j*mp.pi/b for j in range(b+1)]
+        out=[]
+        for j in range(b):
+            lo,hi=q[j:j+2]
+            require(f(lo)*f(hi)<0,'endpoint signs')
+            for _ in range(204):
+                mid=(lo+hi)/2
+                if (-1)**j*f(mid)>0:
+                    lo=mid
+                else:
+                    hi=mid
+            z=mp.expj((lo+hi)/2)
+            out.extend((sgn*z,sgn*mp.conj(z)))
+        return out
+    def P(z,b,x,y,t):
+        return (z**(2*b)+1-(1+x)*(z**(2*b-1)+z)
+                +(x-y/2)*(z**(2*b-2)+z*z)+t*z**b)
     err=[]
-    for n,sgn in product([1,2,4],[-1,1]):
-        for inputs in [(0,0),('0.125','-0.25'),('-0.25','0.125'),('0.005','-0.003')]:
-            x,y=map(mp.mpf,inputs)
-            v=full(n,x,y,sgn)
+    for b,sgn in product([7,8,17],[-1,1]):
+        h=shape(b)
+        for u,vv,r in [(0,0,10),(1,-1,10),(-1,1,11),(1,1,11)]:
+            x,y,t=u*h,vv*h,r*h
+            v=full(b,x,y,t,sgn)
             d=len(v)
-            require(d==8+24*n,'size')
-            err += [abs(mp.fprod(v)-1), max(abs(abs(z)-1) for z in v)]
-            sym=[a*b for i,a in enumerate(v) for b in v[i:]]
-            alt=[a*b for i,a in enumerate(v) for b in v[i+1:]]
+            require(d==2*b,'size')
+            require(min(abs(z-w) for j,z in enumerate(v)
+                        for w in v[:j])>h/100,'repeat')
+            err += [abs(mp.fprod(v)-1), max(abs(abs(z)-1) for z in v),
+                    max(abs(P(sgn*z,b,x,y,t)) for z in v)]
+            sym=[a*c for i,a in enumerate(v) for c in v[i:]]
+            alt=[a*c for i,a in enumerate(v) for c in v[i+1:]]
             require((len(sym),len(alt))==(d*(d+1)//2,d*(d-1)//2),'row dimension')
             err += [abs(mp.fprod(sym)-1),abs(mp.fprod(alt)-1)]
-            for k in [1,2,3,4,6,7,12]:
-                t=mp.fsum(z**k for z in v)
+            for k in [1,2,3,4,5,6,b,2*b]:
+                t1=mp.fsum(z**k for z in v)
                 t2=mp.fsum(z**(2*k) for z in v)
                 s=mp.fsum(z**k for z in sym)
                 w=mp.fsum(z**k for z in alt)
-                err += [abs(2*s-t**2-t2),abs(2*w-t**2+t2),abs(s+w-abs(t)**2)]
+                err += [abs(2*s-t1**2-t2),abs(2*w-t1**2+t2),abs(s+w-abs(t1)**2)]
                 if k==1:
-                    err += [abs(t-sgn*(1+x)),abs(t2-1-y-x*x/2-y*y/8)]
-                if inputs==(0,0) and k<=3:
-                    err += [abs(t-sgn**k),abs(s-1),abs(w)]
-    require(max(err)<mp.mpf('1e-55'),'fixed-rank Euler realization')
-    print('fixed-rank local parameters, 24 signed systems, max error',mp.nstr(max(err),5))
+                    err += [abs(t1-sgn*(1+x)),abs(t2-1-y-x*x),
+                            abs(s-1-x-x*x-y/2),abs(w-x+y/2)]
+                if x==y==0 and k<=6:
+                    err += [abs(t1-sgn**k)]
+                if x==y==0 and k<=3:
+                    err += [abs(s-1),abs(w)]
+            # Check avoidance under a simultaneous displacement saturating
+            # both componentwise Lipschitz bounds.
+            dt=(21-2*r)*h
+            for sx,sy in product([1,-1],repeat=2):
+                require(min(abs(P(sgn*z,b,x+sx*dt/10,y+sy*dt/10,t+dt))
+                            for z in v)>abs(dt)*mp.mpf('0.49'),'collision')
+        # t=0 destroys simplicity, and at b=6 the central coefficient
+        # collides with the sixth power sum needed for the square tail.
+        require(abs(P(1,b,0,0,0))+abs(mp.diff(lambda z:P(z,b,0,0,0),1))
+                <mp.mpf('1e-50'),'double-root mutation')
+    v=full(6,mp.mpf(0),mp.mpf(0),10*shape(6),1)
+    require(abs(mp.fsum(z**6 for z in v)-1)>shape(6),'sixth moment mutation')
+    require(max(err)<mp.mpf('1e-54'),'fixed-rank Euler realization')
+    print('simple local roots and both squares, 24 signed systems, max error',mp.nstr(max(err),5))
+    print('free-variable separation, zero-middle and degree-12 mutations checked')
     # Exact arithmetic on (Z/5 x Z/7)^*. Primitive 5-adic component
     # only on the auxiliary character. Include all 6 characters mod 7.
     # Encode each sixth root by its exponent, summed as a polynomial.
