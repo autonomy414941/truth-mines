@@ -29,9 +29,9 @@ theorem affine_germ_regular {Y : Scheme.{u}} [IsAffine Y] (a : Γ(Y,⊤))
     Y.presheaf.germ ⊤ x trivial a ∈ nonZeroDivisors (Y.presheaf.stalk x) := by
   let y : (⊤ : Y.Opens) := ⟨x,trivial⟩
   let U := isAffineOpen_top Y
-  letI := TopCat.Presheaf.algebra_section_stalk Y.presheaf y
+  let := TopCat.Presheaf.algebra_section_stalk Y.presheaf y
   let p := (U.primeIdealOf y).asIdeal.primeCompl
-  letI : IsLocalization p (Y.presheaf.stalk x) := U.isLocalization_stalk y
+  let : IsLocalization p (Y.presheaf.stalk x) := U.isLocalization_stalk y
   have h : IsSMulRegular Γ(Y,⊤) a := (isRegular_iff_mem_nonZeroDivisors.mpr ha).left
   have hh := h.of_isLocalization (Y.presheaf.stalk x) p
   apply isRegular_iff_mem_nonZeroDivisors.mp

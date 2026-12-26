@@ -28,7 +28,7 @@ theorem timeSection_germ_regular (x : T) :
   obtain ⟨y,hy⟩ := (gluing I).cover.covers x
   let j := (gluing I).cover.f U
   have h : j y = x := hy
-  letI : IsAffine ((gluing I).cover.X U) := by change IsAffine (Spec _); infer_instance
+  let : IsAffine ((gluing I).cover.X U) := by change IsAffine (Spec _); infer_instance
   let a := j.appTop t
   let e := Scheme.ΓSpecIso (CommRingCat.of (extendedRees (I.ideal U)))
   have ha : a ∈ nonZeroDivisors Γ(((gluing I).cover.X U : Scheme.{u}),⊤) :=
