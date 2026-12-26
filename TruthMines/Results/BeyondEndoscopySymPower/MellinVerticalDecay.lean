@@ -281,10 +281,21 @@ theorem U_mellin_eq_explicit {w : ℂ} (hw : 0 < w.re) (hw4 : 4 * w ≠ 1) :
   set z4 : ℂ := riemannZeta (4 * w)
   set z2 : ℂ := riemannZeta (1 + 2 * w)
   have hz2_ne : z2 ≠ 0 := hzeta_ne
+  have hG_arg : Gamma ((w * 2 + 1) / 2) = Gamma (w + 1 / 2) := by
+    congr 1; ring
+  have hw21_ne : (w * 2 + 1 : ℂ) ≠ 0 := by
+    rw [show (w * 2 + 1 : ℂ) = 2 * w + 1 by ring]; exact h2w1_ne
   have hGw_half_ne' : Gamma (1 / 2 + w) ≠ 0 := by rwa [add_comm]
-  try rw [show Gamma (1 / 2 + w) = Gamma (w + 1 / 2) by ring_nf]
-  field_simp [hw0, hGw_half_ne, hGw_half_ne', hz2_ne, hpi_neg_ne, hpi_half_ne, h2w1_ne, h1p2w_ne0]
-  ring
+  have hG_ne : w * Gamma (1 / 2 + w) * 2 + Gamma (1 / 2 + w) ≠ 0 := by
+    rw [show w * Gamma (1 / 2 + w) * 2 + Gamma (1 / 2 + w) =
+        Gamma (1 / 2 + w) * (w * 2 + 1) by ring]
+    exact mul_ne_zero hGw_half_ne' hw21_ne
+  have hG_inv := mul_inv_cancel₀ hG_ne
+  field_simp [hw0, hGw_half_ne, hz2_ne, hpi_neg_ne, hpi_half_ne, h2w1_ne, h1p2w_ne0, hw21_ne]
+  rw [hG_arg]
+  field_simp [hGw_half_ne, hw21_ne]
+  rw [show Gamma ((w * 2 + 1) / 2) = Gamma (1 / 2 + w) by congr 1; ring]
+  linear_combination (w * Gamma w * z4 * 16 - Gamma w * z4 * 4) * hG_inv
 
 /-! ## 3. Exact Critical-Line Gamma Norm & Polynomial Vertical Strip Bounds -/
 
@@ -951,30 +962,39 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
                     _ ≤ 2 * |s.im| + 1 := by linarith)
             calc ‖deriv riemannZeta z‖ ≤ (K₁ * ((1 + |s.im|) ^ N)) / (1 / 2 : ℝ) := hcauchy
               _ = 2 * K₁ * ((1 + |s.im|) ^ N) := by ring
-          -- Horizontal segment difference via Convex.norm_image_sub_le_of_norm_deriv_le
-          let g : ℝ → ℂ := fun t => riemannZeta ((t : ℂ) + I * (s.im : ℂ))
-          have hg_deriv : ∀ t ∈ Set.Icc s.re (1 + ε),
-              HasDerivAt g (deriv riemannZeta ((t : ℂ) + I * (s.im : ℂ))) t := by
-            intro t _
-            have hne1 : ((t : ℂ) + I * (s.im : ℂ)) ≠ 1 := by
-              intro h; have := congrArg Complex.im h; simp at this
+          -- Horizontal segment difference via Convex.norm_image_sub_le_of_norm_deriv_le over ℂ
+          let S_seg : Set ℂ := {z : ℂ | z.re ∈ Set.Icc s.re (1 + ε) ∧ z.im = s.im}
+          have hS_conv : Convex ℝ S_seg := by
+            intro u hu v hv a b ha hb hab
+            refine ⟨?_, ?_⟩
+            · have hc := convex_Icc s.re (1 + ε) hu.1 hv.1 ha hb hab
+              simpa [smul_eq_mul] using hc
+            · simp only [add_im, smul_im, hu.2, hv.2]
+              calc a * s.im + b * s.im = (a + b) * s.im := by ring
+                _ = s.im := by rw [hab, one_mul]
+          have hS_eq : ∀ z ∈ S_seg, z = (z.re : ℂ) + I * (s.im : ℂ) := by
+            intro z hz; apply Complex.ext <;> simp [hz.2]
+          have hS_diff : ∀ z ∈ S_seg, DifferentiableAt ℂ riemannZeta z := by
+            intro z hz
+            have hne1 : z ≠ 1 := by
+              intro h; have := congrArg Complex.im h; simp [hz.2] at this
               rw [this, abs_zero] at hs_im; linarith
-            have hlin : HasDerivAt (fun u : ℝ => (u : ℂ) + I * (s.im : ℂ)) 1 t := by
-              simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).add_const (I * (s.im : ℂ))
-            simpa [g] using HasDerivAt.scomp t ((differentiableAt_riemannZeta hne1).hasDerivAt) hlin
+            exact differentiableAt_riemannZeta hne1
+          have hS_bnd : ∀ z ∈ S_seg, ‖deriv riemannZeta z‖ ≤ 2 * K₁ * ((1 + |s.im|) ^ N) := by
+            intro z hz
+            rw [hS_eq z hz]
+            exact hderiv_le z.re hz.1
+          have hs_mem_seg : s ∈ S_seg := ⟨Set.left_mem_Icc.mpr (by linarith), rfl⟩
+          have hse_mem_seg : s_ε ∈ S_seg :=
+            ⟨⟨by dsimp [s_ε]; simp; linarith, by dsimp [s_ε]; simp⟩, by dsimp [s_ε]; simp⟩
           have hmv := Convex.norm_image_sub_le_of_norm_deriv_le
-            (fun t ht => (hg_deriv t ht).differentiableAt)
-            (fun t ht => by rw [(hg_deriv t ht).deriv]; exact hderiv_le t ht)
-            (convex_Icc s.re (1 + ε))
-            (Set.left_mem_Icc.mpr (by linarith))
-            (Set.right_mem_Icc.mpr (by linarith))
+            hS_diff hS_bnd hS_conv hs_mem_seg hse_mem_seg
           have hdiff_le : ‖riemannZeta s_ε - riemannZeta s‖ ≤
               c_low * ((1 + |s.im|) ^ (-M_exp)) := by
-            have hgs : g s.re = riemannZeta s := by
-              dsimp [g]; congr 1; apply Complex.ext <;> simp
-            have hge : g (1 + ε) = riemannZeta s_ε := by
-              dsimp [g, s_ε]; push_cast; rfl
-            rw [hge, hgs, Real.norm_eq_abs, abs_of_pos (by linarith : 0 < 1 + ε - s.re)] at hmv
+            have hsub_eq : s_ε - s = ((1 + ε - s.re : ℝ) : ℂ) := by
+              dsimp [s_ε]; apply Complex.ext <;> simp
+            rw [hsub_eq, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (by linarith : 0 < 1 + ε - s.re)] at hmv
             have hlen : 1 + ε - s.re ≤ ε := by linarith
             calc ‖riemannZeta s_ε - riemannZeta s‖
                 ≤ (2 * K₁ * ((1 + |s.im|) ^ N)) * (1 + ε - s.re) := hmv
@@ -2373,8 +2393,9 @@ theorem exists_E_const_vertical_exp_decay {κ : ℕ} (hκ : 2 ≤ κ) (x₀ : �
             have hhi : |(m : ℝ) - 1 / 2 - w.re| ≤ 3 * ((m : ℝ) - 1 / 2 + w.re) := by
               rw [abs_le]; constructor <;> linarith
             have hsq_re : ((m : ℝ) - 1 / 2 - w.re) ^ 2 ≤ 9 * ((m : ℝ) - 1 / 2 + w.re) ^ 2 := by
-              have := sq_le_sq.mpr hhi
-              rw [abs_of_pos (by positivity : 0 < 3 * ((m : ℝ) - 1 / 2 + w.re))] at this
+              have hhi' : |(m : ℝ) - 1 / 2 - w.re| ≤ |3 * ((m : ℝ) - 1 / 2 + w.re)| :=
+                hhi.trans (le_abs_self _)
+              have hsq0 := sq_le_sq.mpr hhi'
               linarith
             nlinarith [sq_nonneg w.im]
           have hrt := Real.sqrt_le_sqrt hsq
