@@ -41,41 +41,45 @@ private theorem push_degree_cast (v : X ⟶ T) [IsProper v]
   subst q; rfl
 
 variable (j : D ⟶ X) [IsClosedImmersion j] (g : T ⟶ D)
-local notation "I" => j.ker
-local notation "J" => j.ker.comap j
-local notation "P" => (j.ker.comap j).comap g
-variable (h : LocallyRegularSequence (I) 1) [_root_.AlgebraicGeometry.IsNoetherian T]
+variable (I : X.IdealSheafData)
+local notation "J" => I.comap j
+local notation "P" => (I.comap j).comap g
+variable (hb : I.comap j = ⊥) (h : LocallyRegularSequence I 1)
+  (A : D.Modules) (hA : IsRankOneSchemeModule A)
+  (el : (testExcessSequence g j I).X₁ ≅ (Scheme.Modules.pullback (P).subschemeι).obj
+    ((Scheme.Modules.pullback g).obj A))
+  [_root_.AlgebraicGeometry.IsNoetherian T]
   (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
 private theorem cutDimension (p q : ℤ) (e : q = p) : q = p-1+((1:ℕ):ℤ) := by omega
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
-set_option maxHeartbeats 550000 in
-/-- Excess one and excess zero, applied to the self-square. In particular
+include hb el in
+/-- Excess one and excess zero, applied to a factored test. In particular
 `g` need not be flat, and the conormal need not admit a global generator. -/
 theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q) :
     properChowPush (P).subschemeι s (p-1)
       (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q e) a) =
-    -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h))
+    -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g hA)
       (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
   have E (q : ℤ) (eq : q = p+((0 : ℕ) : ℤ)) (a : ChowGroup (.ofField s) q) :
       properChowPush (P).subschemeι s (p-1)
         (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q (by simpa only [Nat.cast_zero,add_zero] using eq)) a) =
-      -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h))
+      -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g hA)
         (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
     subst q
     let v := (P).subschemeι
-    let M := (Scheme.Modules.pullback g).obj ((Scheme.Modules.pullback j).obj (ambientIdealModule (I)))
-    let hM : IsRankOneSchemeModule M := isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h)
+    let M := (Scheme.Modules.pullback g).obj A
+    let hM : IsRankOneSchemeModule M := isRankOneSchemeModule_pullback g hA
     have hJ : LocallyRegularSequence (J) 0 := by
-      rw [comap_kernel_self]
+      rw [hb]
       exact locallyRegularSequence_bottom D
     let z := refinedGysin g (J) 0 hJ s p a
     have H := excessIntersection_line g j (I) 0 hJ s h p a
-    have Z := zeroTest_push g (J) (comap_kernel_self j) hJ s p _ rfl a
+    have Z := zeroTest_push g (J) hb hJ s p _ rfl a
     change properChowPush v s p z = _ at Z
-    have L := separatedChowCap_iso (v ≫ s) (p-1) (selfExcessConormalIso j g)
+    have L := separatedChowCap_iso (v ≫ s) (p-1) el
       ((hasLocalFrames_one _).mp (HasLocalFrames.pullback (centerMap g (J))
         (excessFrames j (I) 0 1 h hJ))) (isRankOneSchemeModule_pullback v hM)
     rw [H, map_neg, L]

@@ -11,7 +11,30 @@ The input is a scheme and its native quasi-coherent ideal sheaf, `X.IdealSheafDa
 
 The effective Cartier condition uses locally principal ideals with non-zero-divisor generators, on an actual affine open cover. `hasCartierInverseImage_iff` verifies the equivalence between the local computation and the intrinsic condition on the ideal sheaf of the scheme-theoretic inverse image. The universal property is a theorem about the constructed scheme, not a field imposed on abstract input data.
 
-This package does not assert cartesianness for nonflat base change or prove the Chow blowup formula.
+The blowup is not in general cartesian under nonflat base change. The Chow formula below has its own regularity and finiteness hypotheses.
+
+## Integral Chow groups of a regular blowup
+
+Import [Chow.RegularBlowupDecomposition](Chow/RegularBlowupDecomposition.lean).
+Let `b : B → X` blow up a regular centre `Z` of positive codimension `n+1`
+in a separated finite-type scheme over a field. Neither scheme need be
+smooth or reduced. In each dimension `p`, `Chow.regularBlowupChowEquiv`
+identifies the integral Chow group of `B` with the product of
+`CH_(p-1)(Z), …, CH_(p-n)(Z)` and `CH_p(X)`. For a Cartier centre there
+are no exceptional summands. Compare Jiang, [*On the Chow theory of
+projectivizations*, §2.3, Theorem 2.8(3)](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/on-the-chow-theory-of-projectivizations/3DA5197C99935D82CCB4E359214AF439),
+and Fulton, *Intersection Theory*, Proposition 6.7.
+
+The ambient coordinate is the actual proper pushforward
+(`Chow.regularBlowupChowEquiv_snd`). For the exceptional coordinates,
+restrict to the Cartier exceptional divisor, expand in the projective
+bundle basis, and take the negative of the nonterminal coefficients. The
+sign is required because the conormal, rather than the normal line, is the
+positive hyperplane line. The kernel calculation lifts rational relations
+along the proper envelope; injectivity of pushforward from the centre on
+Chow groups is neither assumed nor true in general. The construction does
+not identify the normalized ambient splitting with an independently defined
+lci pullback.
 
 ## Exceptional divisor and the conormal algebra
 

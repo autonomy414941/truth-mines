@@ -59,7 +59,9 @@ theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p
       -separatedChowCap (j ≫ s) t (immersionConormal_rankOne j h)
         (cast (congrArg (ChowGroup (.ofField (j ≫ s))) et') a) := by
     subst t
-    have z := divisor_self_test j (𝟙 D) h (j ≫ s) (p+1) (p+1) rfl a
+    have z := divisor_self_test j (𝟙 D) I (comap_kernel_self j) h
+      ((Scheme.Modules.pullback j).obj (ambientIdealModule I)) (immersionConormal_rankOne j h)
+      (selfExcessConormalIso j (𝟙 D)) (j ≫ s) (p+1) (p+1) rfl a
     rw [separatedChowCap_iso (j ≫ s) ((p+1)-1) ((Scheme.Modules.pullbackId D).app _)
       (isRankOneSchemeModule_pullback (𝟙 D) (immersionConormal_rankOne j h))
       (immersionConormal_rankOne j h)] at z

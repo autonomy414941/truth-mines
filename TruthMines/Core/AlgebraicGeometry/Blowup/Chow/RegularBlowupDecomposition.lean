@@ -104,6 +104,21 @@ def regularBlowupChowEquiv (I : X.IdealSheafData) (n : ℕ) (h : LocallyRegularS
   exact degreeSplit (projection I) I.subschemeι (divisorInBlowup I) (divisorOverCenter I)
     (IsPullback.of_hasPullback _ _) U.ι v w (IsPullback.of_hasPullback _ _) cover
     (regularBlowup_completelyDecomposed I n h s) n s H (exceptional_regular I) p
+omit [_root_.AlgebraicGeometry.IsNoetherian X] in
+/-- The ambient coordinate of the decomposition is the geometric proper
+pushforward, including for a class supported entirely on the divisor. -/
+@[simp] theorem regularBlowupChowEquiv_snd (I : X.IdealSheafData) (n : ℕ)
+    (h : LocallyRegularSequence I (n+1)) (s : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := AtInfinity.noetherianProjectionProper I
+    letI := noetherianOverField (projection I ≫ s)
+    letI := noetherianOverField (I.subschemeι ≫ s)
+    ∀ a : ChowGroup (.ofField (projection I ≫ s)) p,
+      (regularBlowupChowEquiv I n h s p a).2 = properChowPush (projection I) s p a := by
+  intros
+  rfl
+
 end Actual
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end
