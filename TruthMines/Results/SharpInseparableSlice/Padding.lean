@@ -36,10 +36,11 @@ private theorem pad_unpad (a : Fin d→Σ i,I i) (h : ∀ i,(a i).1=i) :
     padIndex (unpadIndex a h)=a := by
   funext i
   unfold padIndex unpadIndex
-  obtain ⟨j,x⟩ := a i
-  have he : j=i := h i
-  subst j
-  rfl
+  cases hi : a i with
+  | mk j x =>
+    have he : j=i := by simpa [hi] using h i
+    subst j
+    simp [hi]
 
 def pad (T : (∀ i,I i)→K) : (Fin d→Σ i,I i)→K :=
   fun a => if h : ∀ i,(a i).1=i then T (unpadIndex a h) else 0

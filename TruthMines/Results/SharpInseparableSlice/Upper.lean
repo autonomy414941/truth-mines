@@ -47,7 +47,7 @@ theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
   have hzInt : IsIntegral K z := (Algebra.IsAlgebraic.isAlgebraic (R:=K) z).isIntegral
   let pb : PowerBasis K L := IntermediateField.adjoin.powerBasis hzInt
   letI : FiniteDimensional K L := pb.finite
-  letI : CharP L p := charP_of_injective_algebraMap (algebraMap L E).injective p
+  letI : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
   have hrL : finrank (powerSubfield L p) L=p^r :=
     imperfection_degree_extension L p r hr
   obtain ⟨a,ha⟩ := exists_p_expansion p r hrL
