@@ -46,7 +46,7 @@ theorem deformation_relativeTime_natural :
   simp only [Category.assoc,exceptionalToAffineTimeBlowup_over,coneInExceptional_over,
     extendedDeformationInInfinity]
 
-@[reassoc] private theorem inverse_affineExceptional_inBlowup :
+@[reassoc] theorem inverseAffineExceptional_inBlowup :
     (affineExceptionalIso I).inv ≫ divisorInBlowup (I.map (axisZero X)) =
       exceptionalToAffineTimeBlowup I := by
   apply (cancel_epi (affineExceptionalIso I).hom).mp
@@ -64,7 +64,7 @@ is exactly the genuine morphism of intrinsic normal cones. -/
   simp only [Category.assoc,affineExceptionalIso,asIso_hom,affineExceptional_inAffineTime,
     affineSegreMap_inBlowup]
   rw [←Category.assoc _ (divisorInBlowup _),show (asIso (affineExceptionalChange J)).inv ≫ divisorInBlowup _ =
-    exceptionalToAffineTimeBlowup J from inverse_affineExceptional_inBlowup J,
+    exceptionalToAffineTimeBlowup J from inverseAffineExceptional_inBlowup J,
     ←Category.assoc,cone_affineTimeChart,Category.assoc,deformation_open_natural]
   exact (ChangeAmbient.coneMap_inclusion_assoc f I _).symm
 
