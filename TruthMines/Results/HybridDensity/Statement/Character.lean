@@ -17,4 +17,3 @@ structure Twist where
   primitive : χ.IsPrimitive
 
 end TruthMines.Results.HybridDensity
-

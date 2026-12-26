@@ -78,4 +78,3 @@ theorem summable_weight_two {a : ArithmeticFunction ℂ} (h : finiteMean (absolu
   nlinarith [sq_nonneg (‖a n‖ - 1)]
 
 end TruthMines.Results.HybridDensity
-

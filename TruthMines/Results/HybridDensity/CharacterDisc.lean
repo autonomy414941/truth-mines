@@ -178,4 +178,3 @@ theorem smallPower_from_zeroFree {δ ε : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 /
     _ = _ := by ring
 
 end TruthMines.Results.HybridDensity
-

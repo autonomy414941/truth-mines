@@ -141,4 +141,3 @@ theorem gram_bound {δ ε : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2)
   · simp
 
 end TruthMines.Results.HybridDensity
-

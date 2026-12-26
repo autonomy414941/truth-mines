@@ -161,4 +161,3 @@ theorem subpower_of_disc {r A ε : ℝ} (hr : 1 ≤ r) (hr' : r < 3 / 2)
     _ ≤ _ := mul_le_mul_of_nonneg_left ((lt_div_iff₀ hC).mp hm).le hZ'.le
 
 end TruthMines.Results.HybridDensity
-

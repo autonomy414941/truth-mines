@@ -136,4 +136,3 @@ theorem sum_smooth_error {ι : Type*} (J : Finset ι) (F : ι → ℂ → ℂ)
   field_simp
 
 end TruthMines.Results.HybridDensity
-

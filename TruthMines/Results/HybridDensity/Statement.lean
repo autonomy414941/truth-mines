@@ -84,4 +84,3 @@ def Claim.hybridDensity : Prop :=
             K * T ^ ((d : ℝ) * (1 - σ) + ε)
 
 end TruthMines.Results.HybridDensity
-

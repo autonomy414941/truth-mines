@@ -53,4 +53,3 @@ theorem quotient_apply (x y : Twist) (n : ℕ) :
   simpa using quotient_integer x y n
 
 end TruthMines.Results.HybridDensity
-

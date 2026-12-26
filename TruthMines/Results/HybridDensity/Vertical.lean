@@ -102,4 +102,3 @@ theorem norm_kernel_product {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : -7 / 
   field_simp
 
 end TruthMines.Results.HybridDensity
-

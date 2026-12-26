@@ -86,4 +86,3 @@ theorem finiteMean.pow {u : ArithmeticFunction ℝ} (hu : finiteMean u) (d : ℕ
     exact ih.mul hu
 
 end TruthMines.Results.HybridDensity
-

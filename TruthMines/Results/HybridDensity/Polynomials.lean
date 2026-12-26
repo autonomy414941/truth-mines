@@ -146,4 +146,3 @@ theorem integral_translate (G : ℂ → ℂ) (x : ℝ) (z : ℂ) :
   rw [integral_add_right_eq_self (fun t => G (line x t))]
 
 end TruthMines.Results.HybridDensity
-

@@ -106,4 +106,3 @@ theorem norm_product_trunc {a b : ArithmeticFunction ℂ}
     ((norm_trunc_le b X _).trans (norm_inverse_le ha hb hab hd _)) (norm_nonneg _)
 
 end TruthMines.Results.HybridDensity
-

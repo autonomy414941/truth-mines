@@ -94,4 +94,3 @@ theorem character_band_bound {δ ε : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2)
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (by split <;> positivity))
 
 end TruthMines.Results.HybridDensity
-

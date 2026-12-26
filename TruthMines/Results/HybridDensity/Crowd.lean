@@ -76,4 +76,3 @@ theorem crowd_le {ι : Type*} (J : Finset ι) (x : ι → Twist) (t : ι → ℝ
     (le_of_eq (by unfold rowConstant; ring))
 
 end TruthMines.Results.HybridDensity
-

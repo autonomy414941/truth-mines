@@ -85,4 +85,3 @@ theorem detector_contraction (hT : 1 ≤ T) (σ : ℝ) :
 end Margins
 
 end TruthMines.Results.HybridDensity
-

@@ -91,4 +91,3 @@ theorem gram_firstMoment (S : Finset κ) (J : Finset ι) (a : κ → ℂ) (v : �
       (sum_nonneg (fun n hn => mul_nonneg (sq_nonneg _) (hw n hn))))
 
 end TruthMines.Results.HybridDensity
-

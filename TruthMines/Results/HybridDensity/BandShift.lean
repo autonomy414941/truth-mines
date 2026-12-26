@@ -199,4 +199,3 @@ theorem band_formula {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (by simp; linarith) (correlation_holomorphic χ k hX0 (hX0.trans_le hXY) s hδ') hD hb
 
 end TruthMines.Results.HybridDensity
-

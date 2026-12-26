@@ -89,4 +89,3 @@ theorem band_criterion (hf : F.Admissible) (hp : Margins d η σ₀ ε) (hk : 5 
   exact mul_le_mul_of_nonneg_right hw2 hm
 
 end TruthMines.Results.HybridDensity
-

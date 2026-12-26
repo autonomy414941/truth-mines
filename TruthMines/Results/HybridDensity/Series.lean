@@ -127,4 +127,3 @@ theorem norm_moll_le {b : ArithmeticFunction ℂ} (hb : finiteMean (absolute b))
     _ ≤ _ := by gcongr
 
 end TruthMines.Results.HybridDensity
-

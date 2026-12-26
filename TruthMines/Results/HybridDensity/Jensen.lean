@@ -170,4 +170,3 @@ theorem crowd_bound {S : Finset Mark} {F : Twist → ℂ → ℂ} {T B ε : ℝ}
   exact mul_le_mul_of_nonneg_left (Real.log_le_rpow_div (by linarith) hε) (by positivity)
 
 end TruthMines.Results.HybridDensity
-

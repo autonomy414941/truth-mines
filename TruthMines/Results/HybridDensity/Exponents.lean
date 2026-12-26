@@ -133,4 +133,3 @@ theorem detector_margin (σ : ℝ) :
 end Margins
 
 end TruthMines.Results.HybridDensity
-
