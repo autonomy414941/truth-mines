@@ -1,0 +1,43 @@
+schema_version = 1
+family = "cyclic-sha-prescription"
+description = "Cyclic towers with prescribed whole primary Sha groups in ranks two and three, minimal tame support in the stated class, and a relative BSD formula."
+
+[[claims]]
+id = "all-paired-groups"
+summary = "Check the new rank-three input for the prescription theorem in README.md. Verify three reductions, a Mellin sign certificate, the 5077a1 real eigensymbol and its exact order-three test at 43."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "cae37b689afff3999b636ab8c24c3b5b45ce46153238a5ed0a6cbe5e8893b640"
+
+[[claims.checks]]
+name = "verify-rank-three-input"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["Verified three point reductions and all Mellin interval signs.", "Verified 20312 positive-symbol equations of rank 5077.", "Verified conductor 43 coefficients: 0 0 0 -12 -18 -10 -2"]
+
+[[claims.checks]]
+name = "reject-false-path"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--bad-path"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: false path relation"]
+
+[[claims.checks]]
+name = "reject-false-cubic"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--bad-cubic"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: Fourier coefficient at 43"]
+
+[[claims.checks]]
+name = "reject-insufficient-mellin-cutoff"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--short-tail"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: insufficient Mellin cutoff"]
