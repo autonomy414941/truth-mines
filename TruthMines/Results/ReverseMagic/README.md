@@ -1,0 +1,104 @@
+# Low-energy reverse magic with unrestricted discarded workspace
+
+Paper argument for early review. The proof is not formalized.
+
+## Result
+
+Take a frustration-free qubit Hamiltonian family on n qubits with m=Theta(n) positive contractions of bounded locality and bounded occurrence. Assume the ground code has dimension at least two, distance at least delta n, and operator local testability H/m >= sigma Delta/n for constants delta,sigma>0. Here V_j is the span of code vectors acted on by arbitrary errors on at most j qubits and Delta is the sum over j=0,...,n-1 of I minus the projector onto V_j.
+
+There is a fixed three-qubit encoding per site, with two fresh pins per site, giving a bounded-degree frustration-free family on N=3n qubits. For some epsilon>0 any preparation with energy at most epsilon n by
+
+    |0...0> -> arbitrary two-qubit circuit V of depth D -> global Clifford C -> discard
+
+requires D >= (log2 n)/9 - O(1), with arbitrary connectivity and any finite number of discarded qubits. The energy is the sum of terms. The bound also holds for classical mixtures with a common depth bound. Gates in V may include single-qubit gates. There is no restriction on Clifford depth or size.
+
+The input exists by Wei, Han, Li and Liu [arXiv:2609.40220v1](https://arxiv.org/abs/2609.40220), Theorem 4. On that input their forward obstruction survives the encoding by decoding in constant depth. Thus one bounded-degree family excludes the convex hull of both orders at logarithmic depth with arbitrary discarded qubits. Compare Parham [arXiv:2504.19966](https://arxiv.org/abs/2504.19966), Open Problem 4, and Al-Ghattas, Gamarnik and Kiani [arXiv:2610.02166v2](https://arxiv.org/abs/2610.02166), Corollary 1.7, for dense random spin models with width or clean-workspace restrictions. This does not exclude an additional alternating stage or general polynomial preparation.
+
+## Local encoding and protected space
+
+Use the isometry J whose rows, before division by four, are
+
+    (2,0), (2,2), (1,-2), (2,0), (1,-2), (-1,0), (0,2), (-1,0).
+
+Its columns are orthonormal after scaling. Every nonidentity three-qubit Pauli P satisfies ||J* P J|| <= eta=sqrt(240)/16 < 1. Here is an integer check. Write M=4J and for binary triples a,b not both zero put
+
+    A = sum_{i=0}^7 (-1)^(b dot i) transpose(M_i) M_(i xor a).
+
+The minima of the upper left entry and determinant of 240 I - transpose(A) A over the 63 pairs are 40 and 336 respectively. The phase of P is immaterial.
+
+Complete J to a local unitary E with E(|v> tensor |00>)=J|v>. Conjugate H on the data plus the sum of the n penalties I-|00><00| on ancillary pairs by the product of E. This defines the new sum H'. A site is valid in the range of J.
+
+Choose r>0 small compared with delta and t0=floor(lambda n) for sufficiently small fixed lambda>0. Let Q project onto the image under the encoding unitaries of
+
+    V_t0 tensor span{basis strings with at most t0 nonzero ancillary pairs}.
+
+Three properties will be used.
+
+1. Outside probability under Q is at most (n/(sigma m)+1) times the H' energy divided by t0+1. Indeed Delta >= (t0+1)(I-proj V_t0) by nesting, and the pin count gives the other term by a union bound.
+2. The range of Q has a logical tensor factor of dimension at least two on which every compressed operator on at most rn sites acts as identity tensored with some operator. To see this, choose an orthonormal code basis indexed by i. The matrix elements between errored basis vectors F|i> and G|j> of a data operator O on at most rn sites are scalar times the Kronecker delta in i,j, since 2t0+rn is below distance. Taking O=I gives the same Gram matrix of error labels for every i, with orthogonal spans across i. Quotienting the null space gives the tensor factorization. Ancillary-pair matrix elements and sitewise encoding preserve this property.
+3. For every system Pauli P acting on more than rn sites, ||Q P Q|| <= exp(-gamma n) for some fixed gamma>0. Split by the set of invalid sites, of size at most t0. For each pair of such sets at least rn-2t0 acted sites are valid on both sides. Enlarging to the full corresponding validity sectors bounds that block by eta^(rn-2t0). Even multiplying by the square of the number of sets costs at most exp(2n h(lambda)), with h binary entropy in nats. Choose lambda so this is absorbed.
+
+## Replacing exceptional sites and constructing two vectors
+
+Fix a low-energy pure branch. On each site of invalid probability <=alpha, the Paulis whose absolute expectations are at least tau span the full binary Pauli space, for suitable constants alpha,tau>0. Otherwise a nonidentity Pauli R commutes with all of them by symplectic orthogonality. For the reduced state rho, Pauli expansion gives ||rho-R rho R||_1 <= 2 times 64 times tau. But validity has probability >=1-alpha on rho and <=(eta+sqrt(alpha))^2 on R rho R by splitting a purification into its valid and invalid parts. Choose alpha and then tau so these bounds contradict one another.
+
+There are at most epsilon n/alpha exceptional sites. Swap each into the discarded register and supply three fresh zeros at its output. This only changes the final Clifford and total width. It increases energy by at most the constant incidence bound times the number replaced. Write U=C V and psi=U|0> for this modified preparation, including all discarded wires, of total width M. A basis of the system Pauli space now consists of O(n) single-site generators, each either having expectation of absolute value at least tau or acting on freshly supplied zeros. Reduced states on surviving sites did not change.
+
+Choose epsilon small enough that p=||Q psi||^2 >= 1-1/1024, suppressing identity factors. Let psi_0=Q psi/sqrt(p) and obtain psi_1 by a cyclic shift of an eigenbasis of its logical reduced state on the protected factor. Then psi_0,psi_1 are orthogonal and ||psi_0-psi||<=1/16. Both have the same discarded state sigma', with sigma' <= sigma_0/p for sigma_0 the discarded state of psi. Indeed both vectors arise by system contractions divided by sqrt(p). Write diff(X) for the expectation on psi_0 minus that on psi_1.
+
+## Excitation count in the Pauli orbit
+
+Let L=2^D, G=sum_j N_j the number of input ones, A=U G U*, and W_g=U* g U for a system Pauli g. Define mu_j(g)=||N_j W_g |0>||^2 and mu(g)=sum_j mu_j(g). Up to phase W_g=V* P_g V for a tensor Pauli P_g. Use fixed circuit cones ignoring gate cancellations. Within each of h=L^4 colors of output bits their backward cones through W_g are disjoint, since each cone has size and participation at most L^2. Hence measurements within a color are independent on the zero input. For each basis generator s with large expectation, all-zero probability is at least tau^2, so each color has sum of means <=log(1/tau^2). For fresh generators mu(s)<=3.
+
+For each j the mean mu_j(g) depends only on P_g restricted to the forward cone of j through V, of size <=L. The restriction map on Pauli labels is linear, so for this j replace g by a product of at most 2L distinct basis generators having the same restriction. Let T_j be the common backward cone of bit j through V* P V. For any prefix f, W_f* N_j W_f is a projection supported there. Splitting W_s |0> into its zero and nonzero parts on T_j gives
+
+    sqrt(mu_j(fs)) <= sqrt(mu_j(f)) + sqrt(sum_{i in T_j} mu_i(s)).
+
+The first part uses the norm of that projection on local zero input, and the second a union bound. Telescope from the identity and square by Cauchy-Schwarz. Upper bound the sum over the selected generators by the sum over the full basis. Every input belongs to at most L^2 cones T_j. Consequently
+
+    mu(g) <= 2 L^3 sum_s mu(s) <= K = C0 n L^7
+
+for a constant C0>=1. Let E_tw be expectation in the state I/2^N tensor sigma_0, the uniform system-Pauli twirl of psi. For 0<=s<=1/h, Holder across the h colors followed by independence inside each color gives
+
+    E_tw exp(s A) <= exp(2 s K).
+
+Indeed for each g the product of color moment bounds raised to 1/h is at most exp((exp(hs)-1) mu(g)/h). This argument controls an arbitrary finite M.
+
+## Positive products remove the width factor
+
+Put H_j=U N_j U*. For an ordered tuple of k indices, including repetitions, Y=product H_j is positive by commutativity. Its system Pauli expansion has at most 4^(Lk) labels, since each V N_j V* has support <=L before the final Clifford. Write Y=sum_P P tensor B_P. With B_I the normalized partial trace over the system, positivity implies
+
+    -B_I <= B_P <= B_I.
+
+This follows by testing the partial trace against I plus or minus P. For small site weight diff(P tensor B_P)=0 by logical protection. For large weight, factor B_P=B_I^(1/2) D_P B_I^(1/2) with ||D_P||<=1 on its support. Applying B_I^(1/2) on discarded wires keeps each vector inside Q. Thus
+
+    |diff(P tensor B_P)| <= 2 exp(-gamma n) Tr(sigma' B_I)
+                          <= (2/p) exp(-gamma n) E_tw Y.
+
+Summing over labels and then tuples, using positivity for each tuple separately, gives
+
+    |diff(A^k)| <= (2/p) exp(-gamma n) 4^(Lk) E_tw A^k.
+
+This step avoids a factor M^k. It is essential to keep the discarded-state weight of each positive product.
+
+## Polynomial vacuum test and its tails
+
+Set R=100(K+(N+1)h), t=ceil(4 sqrt(R)). It suffices to consider L<=n^(1/9), since otherwise the result holds already. Then t=O(sqrt(n)L^(7/2))=o(n) and t<=R/(2h) eventually. Define
+
+    f(x)=T_t((R+1-2x)/(R-1))/T_t((R+1)/(R-1))
+
+with T_t the Chebyshev polynomial. Thus f(0)=1, |f|<=1/32 on [1,R] by the hyperbolic cosine formula, and its roots lie in (1,R). For f=sum c_k x^k this gives sum |c_k| R^k=f(-R)<=10^t for R>=3. For k<=t use x^k <= R^k exp(t x/R) on x>=0 to get E_tw A^k <= R^k exp(2tK/R). Hence
+
+    |diff(f(A))| <= (2/p) exp(-gamma n) 4^(Lt) 10^t exp(2tK/R).
+
+It remains to justify that the polynomial detects the vacuum even when M greatly exceeds R. On x>R, |f(x)|<=10^t (x/R)^t <=10^t exp(x/(2h)). Each psi_i is a contraction on the system applied to psi divided by sqrt(p). Expanding that contraction in system Paulis gives squared coefficient sum <=1 by normalized Hilbert-Schmidt Parseval. Thus for positive Z,
+
+    <psi_i|Z|psi_i> <= (4^N/p) E_tw Z
+
+by vector Cauchy-Schwarz. Apply this to |f(A)| on A>R. The expectation there is at most
+
+    (4^N/p) 10^t exp(-R/(2h)+2K/h) = o(1).
+
+The vacuum projector of A is |psi><psi|, whose expectations differ by at least 1-2/256 since psi_0 is within 1/16 of psi and psi_1 is orthogonal to psi_0. Therefore |diff(f(A))|>1/2 eventually. Comparison forces Lt=Omega(n), hence L^9=Omega(n) as claimed.
+
+All constants are independent of width. The argument uses the final Clifford exactly, and no conclusion follows for an arbitrary final non-Clifford circuit.
