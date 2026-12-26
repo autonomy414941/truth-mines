@@ -78,6 +78,10 @@ theorem CompactCuspRowFamily.exists_eulerIdentityOfLocalProducts
     :
     ∃ C : ℝ≥0∞,C≠0 ∧ C<∞ ∧ ∀ t : Idele K,Idele.moduleCharacter t≠1→
       ∀ s : ℂ,2*σ+1<s.re→
+        Integrable (fun z : ((v : eulerExceptionalBlock F)→PlaceGL (n+1) v.val)=>
+          (adelicGLWeilCutoff (n+1) (eulerBlockMatrix (eulerExceptionalBlock F) z)).toReal •
+          D.fullWhittakerKernel μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ s (eulerBlockMatrix (eulerExceptionalBlock F) z))
+          (exceptionalWhittakerMeasure F μC) ∧
         D.globalRaw μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω t s=
           C.toReal • (D.exceptionalMellin μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ μC s*
             L s) := by
@@ -94,7 +98,7 @@ theorem CompactCuspRowFamily.exists_eulerIdentityOfLocalProducts
   have h := integral_whittakerEuler_of_factorization μC F hdx W V hW hV hW1 hV1 s
     (hprod s hs) H hm hInt.1
     (D.fullWhittakerKernel_eulerFactorization μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ W V hW hV hW1 hV1 hWfac hVfac hdx s)
-  exact hInt.2.trans (congrArg (fun z : ℂ=>C.toReal • z) h.2)
+  exact ⟨h.1,hInt.2.trans (congrArg (fun z : ℂ=>C.toReal • z) h.2)⟩
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

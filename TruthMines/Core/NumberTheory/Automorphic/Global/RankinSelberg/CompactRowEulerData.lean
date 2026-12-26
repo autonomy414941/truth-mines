@@ -59,6 +59,11 @@ structure CompactRowEulerData (F : Finset (FinPlace K))
       HasCompactSupportModulo (mirabolicUnipotentInclusion n v.val.Completion) φ ∧
       f∈whittakerPlaceFactorClosed μ χ₁ S₁ v.val φ ∧
       g∈whittakerPlaceFactorClosed μ χ₂ S₂ v.val φ
+  exceptionalIntegrable : ∀ s : ℂ,2*σ+1<s.re→
+    Integrable (fun z : ((v : eulerExceptionalBlock F)→PlaceGL (n+1) v.val)=>
+      (adelicGLWeilCutoff (n+1) (eulerBlockMatrix (eulerExceptionalBlock F) z)).toReal •
+      family.fullWhittakerKernel μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ s (eulerBlockMatrix (eulerExceptionalBlock F) z))
+      (exceptionalWhittakerMeasure F μC)
   identity : ∀ t : Idele K,Idele.moduleCharacter t≠1→∀ s : ℂ,2*σ+1<s.re→
     family.globalRaw μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ ω t s=
       scale.toReal • (family.exceptionalMellin μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ μC s*
@@ -104,7 +109,9 @@ theorem CompactCuspRowFamily.exists_eulerData
   obtain ⟨C,hC,hCf,hEq⟩ := D₀.exists_eulerIdentityOfLocalProducts μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
     μC (partialRankinSelbergL F a (fun v=>(b v).reciprocal)) W V hW hV hW1 hV1
     hprod hdx hWfac hVfac hf hg ω ω₁ ω₂ hc₁ hc₂ hω
-  exact ⟨⟨f,g,D₀,C,hC,hCf,hdx,hf1,hg1,hc,hEq⟩,rfl,rfl⟩
+  exact ⟨⟨f,g,D₀,C,hC,hCf,hdx,hf1,hg1,hc,
+    fun s hs=>(hEq (mirabolicBaseIdele K) (one_lt_mirabolicBaseIdele_moduleCharacter K).ne' s hs).1,
+    fun t ht s hs=>(hEq t ht s hs).2⟩,rfl,rfl⟩
 
 end Pair
 

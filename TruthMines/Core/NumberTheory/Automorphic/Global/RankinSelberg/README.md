@@ -255,46 +255,30 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     This is the simultaneous actual realization with rapid and smooth
     representatives, not a meromorphic continuation or pole theorem.
 
-* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) gives the
-  compact row-dependent extension of the standard Rankin–Selberg integral.
-  `cuspidalConstituents_exists_compactRowEulerSystems` chooses one finite
-  exclusion set for the genuine cross-pair and both identical-vector
-  self-pairs. The Mellin numerator is entire; the full integral factors
-  into a nonzero Haar scalar, the actual exceptional integral, and the
-  intrinsic good-place Euler product.
-  - **Standard formulation and exact correspondence.** Jacquet–Shalika I,
-    proof of Proposition 3.17, pp. 543–544, disintegrates the ordinary
-    integral into a mirabolic Whittaker pairing of translated vectors and
-    the row test. Part II, proof of Proposition 3.6, eq. (1), pp. 802–803,
-    instead states the fixed-vector global integral
-    ([I](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf#page=46),
-    [II](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27)).
-    The compact row section in this development moves the vectors with the
-    Archimedean row, so it is not attributed literally to that equation.
-    Jacquet, [*Archimedean Rankin–Selberg Integrals*](https://www.math.columbia.edu/~hj/PerfectRankinSelberg.pdf#page=8),
-    Theorem 2.3(ii), pp. 8–9, and §12.3, pp. 89–90, gives the continuous
-    trilinear and completed-tensor formulation. Here
-    `exists_weightedSchwartz_orbit_graph` supplies the joint test in
-    each actual weighted Banach graph; `fullWhittakerKernel_separatedRowTests`
-    identifies finite separated tensors with sums of ordinary scalar
-    Schwartz-test kernels. `fullWhittakerKernel_fixed_on_archRow` gives
-    the exact fixed-kernel identification on each row fiber. The direct
-    uniform height bounds, quotient unfolding, and Euler factorization
-    prove the resulting joint-test identity without assuming a
-    Casselman–Wallach completion theorem.
-  - The scope is all positive ranks and number fields, the conservative
-    absolute-convergence half-plane, and a finite-order central ratio as
-    in `CFT.Hecke`. Continuation through the exceptional factor and pole/
-    nonvanishing at one are not asserted here.
+* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) proves the
+  genuine partial equal-rank Rankin–Selberg meromorphic continuation
+  of Jacquet–Shalika II, Remark 3.8, p.804, for all positive ranks and
+  number fields with finite-order central-character ratio. The actual
+  cofinal finite exception set and its intrinsic Satake parameters are
+  constructed from the nonzero irreducible unitary cuspidal constituents.
+  The ordinary Euler product in the right half-plane continues to a
+  normalized meromorphic function on the entire complex plane.
+  - The supporting compact joint test uses the native mirabolic row
+    section and the actual rapid cuspidal representatives. Its global
+    joint integral unfolds and factors into the true partial Euler
+    product times the exceptional Mellin factor. The latter is entire
+    and strictly positive on the real axis; it is not assumed nonzero.
+    For the original classical fixed-vector argument see
+    [Jacquet–Shalika II, pp.802–804](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27).
+  - `cuspidalConstituents_exists_partialL_continuation_on_cofinal`
+    supplies the genuine functions on every sufficiently large common
+    finite exclusion set, regular at every real point other than 0 and
+    1 for the trivial central ratio and at every real point for the
+    nontrivial finite-order ratio.
 
-
-**Scope boundaries.** These modules do not construct meromorphic continuations
-of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
-One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).
-Remaining prerequisites for the Rankin–Selberg analytic argument include automatic rapid decay of `K_∞`-finite cusp forms, the global
-pointwise absolutely convergent Fourier–Whittaker expansion when needed,
-local multiplicity one and individual local-factor theory at the
-remaining exceptional and archimedean places, meromorphic continuation
-and factorization through partial Rankin–Selberg Euler products,
-the arbitrary unitary central-character-ratio extension, and
-nonvanishing/analyticity of exceptional factors at `s = 1`.
+**Scope boundaries.** The pole and nonvanishing order classification
+at one is not asserted by this continuation package. The arbitrary
+infinite-order central-character-ratio extension, completed local
+factors and converse theorems remain separate steps. Strong multiplicity
+one is established independently in
+[Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean).

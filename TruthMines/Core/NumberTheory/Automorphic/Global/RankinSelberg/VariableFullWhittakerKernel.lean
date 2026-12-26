@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableWhittakerUnfolding
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.FullWhittakerKernel
 
-/-! # Full-group Whittaker kernel of the genuine row family -/
+/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -16,7 +16,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open TruthMines.Core.MeasureTheory.DiscreteQuotient TruthMines.Core.MeasureTheory.InverseCoset
-open scoped Classical ENNReal BoundedContinuousFunction Matrix Matrix.Norms.Operator SchwartzMap
+open scoped Classical ENNReal BoundedContinuousFunction Matrix Matrix.Norms.Operator
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
@@ -54,58 +54,6 @@ theorem continuous_fullArchMirabolicRow : Continuous (fullArchMirabolicRow (K:=K
   unfold fullArchMirabolicRow
   exact continuous_pi fun v=>(RestrictedProduct.continuous_eval (Place.inf v)).comp
     ((toLocal_continuous (Fin (n+1)) K).comp hr)
-
-set_option maxHeartbeats 700000 in
-/-- On finite separated Schwartz tensors the joint row evaluation is
-literally the classical fixed-vector, scalar-test Rankin--Selberg kernel.
-The scalar test in each summand is the actual restricted Schwartz tensor. -/
-theorem fullWhittakerKernel_separatedRowTests
-    {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (T : RestrictedTest (Fin (n+1)) K)
-    (u : ι→𝓢(Rows,ℝ)) (v : κ→𝓢(Rows,ℝ))
-    (f : ι→B₁) (w : κ→B₂) :
-    ∃ J : ι→κ→RestrictedTest (Fin (n+1)) K, ∀ s : ℂ,∀ g : G,
-      Global.fullWhittakerKernel T.eval
-        (∑ i,(u i (fullArchMirabolicRow g):ℂ) • f i).val.val
-        (∑ j,(v j (fullArchMirabolicRow g):ℂ) • w j).val.val s g =
-      ∑ i,∑ j,Global.fullWhittakerKernel (J i j).eval (f i).val.val (w j).val.val s g := by
-  let a (i : ι) := SchwartzMap.postcompCLM Complex.ofRealCLM (u i)
-  let b (j : κ) := SchwartzMap.postcompCLM Complex.ofRealCLM (v j)
-  let J (i : ι) (j : κ) := T.withArch
-    (SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℝ ℂ) (b j).hasTemperateGrowth
-      (SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℝ ℂ) (a i).hasTemperateGrowth T.arch))
-  refine ⟨J,fun s g=>?_⟩
-  let x := fullArchMirabolicRow g
-  let row : Fin (n+1)→Adele K := fun j=>g.val (Fin.last n) j
-  have hJ (i : ι) (j : κ) : (J i j).eval row=T.eval row*(u i x:ℂ)*(v j x:ℂ) := by
-    change T.arch x*(u i x:ℂ)*(v j x:ℂ)*
-      (∏ᶠ l : FinPlace K,T.fin l (toLocal (Fin (n+1)) K row (.fin l))) =
-      (T.arch x*(∏ᶠ l : FinPlace K,T.fin l (toLocal (Fin (n+1)) K row (.fin l))))*
-        (u i x:ℂ)*(v j x:ℂ)
-    ring
-  have hf : globalWhittakerCoeff (∑ i,(u i x:ℂ) • f i).val.val g =
-      ∑ i,(u i x:ℂ)*globalWhittakerCoeff (f i).val.val g := by
-    change boundedWhittakerAt μ χ₁ S₁ g (∑ i,(u i x:ℂ) • f i)=
-      ∑ i,(u i x:ℂ)*boundedWhittakerAt μ χ₁ S₁ g (f i)
-    simp only [map_sum,map_smul,smul_eq_mul]
-  have hw : globalWhittakerCoeff (∑ j,(v j x:ℂ) • w j).val.val g =
-      ∑ j,(v j x:ℂ)*globalWhittakerCoeff (w j).val.val g := by
-    change boundedWhittakerAt μ χ₂ S₂ g (∑ j,(v j x:ℂ) • w j)=
-      ∑ j,(v j x:ℂ)*boundedWhittakerAt μ χ₂ S₂ g (w j)
-    simp only [map_sum,map_smul,smul_eq_mul]
-  unfold Global.fullWhittakerKernel
-  change globalWhittakerCoeff (∑ i,(u i x:ℂ) • f i).val.val g *
-    star (globalWhittakerCoeff (∑ j,(v j x:ℂ) • w j).val.val g) * T.eval row *
-      (determinantModulus (n+1) K g:ℂ)^s=_
-  rw [hf,hw,star_sum]
-  simp only [Finset.sum_mul,Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [hJ,star_mul]
-  simp <;> ring <;> simp
 
 /-- The exact variable full Whittaker kernel; only its finite row
 factors remain outside the actual compactly cut cusp representatives. -/

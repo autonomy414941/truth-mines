@@ -77,7 +77,7 @@ exceptional tests, with intrinsic unramified factors, arbitrary
 additional finite exclusions, and the same vectors smooth and rapid
 in all weighted graph norms. The pair consists of genuine bounded
 representatives of the specified irreducible Petersson constituents. -/
-theorem cuspidalConstituents_exists_compact_mirabolic_tests
+theorem cuspidalConstituents_exists_compact_mirabolic_tests_on_cofinal
     (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
     (hmin₁ : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
@@ -85,7 +85,8 @@ theorem cuspidalConstituents_exists_compact_mirabolic_tests
     (hmin₂ : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
       IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) A→A≤S₂→A≠⊥→A=S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K)) :
-    ∃ F : Finset (FinPlace K),F₀⊆F ∧
+    ∃ F₁ : Finset (FinPlace K),F₀⊆F₁ ∧
+      ∀ F : Finset (FinPlace K),F₁⊆F →
       ∃ (α β : (v : {v : FinPlace K // v∉F})→Fin (n+1)→ℂˣ)
         (U V : (v : {v : FinPlace K // v∉F})→FinitePlaceGL (n+1) v.val→ℂ),
         (∀ v,IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₁)
@@ -114,13 +115,15 @@ theorem cuspidalConstituents_exists_compact_mirabolic_tests
       with v ha hb hv hd
     exact ⟨ha,hb,hv,hd⟩
   let hbad := eventually_cofinite.mp hgood
-  let F := hbad.toFinset
+  let F₁ := hbad.toFinset
+  have hF₀ : F₀⊆F₁ := fun v hv=>hbad.mem_toFinset.mpr fun h=>h.2.2.1 hv
+  refine ⟨F₁,hF₀,?_⟩
+  intro F hFF
   let I := {v : FinPlace K // v∉F}
-  have hF₀ : F₀⊆F := fun v hv=>hbad.mem_toFinset.mpr fun h=>h.2.2.1 hv
   have hF (v : I) : v.val∈A ∧ v.val∈B ∧ v.val∉F₀ ∧
       (Place.fin v.val).dx (Place.fin v.val).subring=1 := by
     by_contra hn
-    exact v.property (hbad.mem_toFinset.mpr hn)
+    exact v.property (hFF (hbad.mem_toFinset.mpr hn))
   let iA (v : I) : A := ⟨v.val,(hF v).1⟩
   let iB (v : I) : B := ⟨v.val,(hF v).2.1⟩
   let α (v : I) := α₀ (iA v)
@@ -140,12 +143,44 @@ theorem cuspidalConstituents_exists_compact_mirabolic_tests
       fun _ hv=>(Set.notMem_empty _ hv).elim⟩
   obtain ⟨y,z,hsyz,hy,hz⟩ := exists_compactMirabolicSystem_all μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
     {v | v∉F} U V F (fun _ hv hn=>hn hv) f g hsys hfr hgr
-  refine ⟨F,hF₀,α,β,U,V,fun v=>?_,y,z,hy,hz,
+  refine ⟨α,β,U,V,fun v=>?_,y,z,hy,hz,
     IsRapidBoundedCusp.hasQuotientHeightMoments μ χ₁ S₁ y (IsArchRapidSmooth.rapid μ χ₁ S₁ hS₁ hy),
     IsRapidBoundedCusp.hasQuotientHeightMoments μ χ₂ S₂ z (IsArchRapidSmooth.rapid μ χ₂ S₂ hS₂ hz),hsyz⟩
   exact ⟨(hU₀ (iA v)).1,(hV₀ (iB v)).1,(hU₀ (iA v)).2.1,(hF v).2.2.2,
     (hU₀ (iA v)).2.2.1,(hV₀ (iB v)).2.2.1,(hU₀ (iA v)).2.2.2.1,
     (hV₀ (iB v)).2.2.2.1,(hU₀ (iA v)).2.2.2.2,(hV₀ (iB v)).2.2.2.2⟩
+
+/-- The existential common finite exception set follows from the
+cofinal result, choosing its first admissible set. -/
+theorem cuspidalConstituents_exists_compact_mirabolic_tests
+    (hχ₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
+    (hχ₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
+    (hmin₁ : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) A→A≤S₁→A≠⊥→A=S₁)
+    (hmin₂ : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) A→A≤S₂→A≠⊥→A=S₂)
+    (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (F₀ : Finset (FinPlace K)) :
+    ∃ F : Finset (FinPlace K),F₀⊆F ∧
+      ∃ (α β : (v : {v : FinPlace K // v∉F})→Fin (n+1)→ℂˣ)
+        (U V : (v : {v : FinPlace K // v∉F})→FinitePlaceGL (n+1) v.val→ℂ),
+        (∀ v,IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₁)
+            (cuspidalSummandAction μ χ₁ S₁ hS₁) v.val (SatakeParameter.ofInducingValues (α v)) ∧
+          IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₂)
+            (cuspidalSummandAction μ χ₂ S₂ hS₂) v.val (SatakeParameter.ofInducingValues (β v)) ∧
+          IsConductorZero v.val (StandardCharacter.standardGenericCharacter (n:=n+1) v.val) ∧
+          (Place.fin v.val).dx (Place.fin v.val).subring=1 ∧
+          U v 1=1 ∧ V v 1=1 ∧
+          IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (U v) ∧
+          IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (V v) ∧
+          HasMinusculeEigenvalues v.val (α v) (U v) ∧ HasMinusculeEigenvalues v.val (β v) (V v)) ∧
+        ∃ f : boundedConstituent χ₁ μ S₁,∃ g : boundedConstituent χ₂ μ S₂,
+          IsArchRapidSmooth μ χ₁ S₁ hS₁ f ∧ IsArchRapidSmooth μ χ₂ S₂ hS₂ g ∧
+          HasQuotientHeightMoments μ f.val.val ∧ HasQuotientHeightMoments μ g.val.val ∧
+          CompactMirabolicSystem μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ {v | v∉F} U V
+            (eulerExceptionalBlock F:Set (Place K)) f g := by
+  obtain ⟨F,hF,h⟩ := cuspidalConstituents_exists_compact_mirabolic_tests_on_cofinal
+    μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ F₀
+  exact ⟨F,hF,h F (Finset.Subset.refl _)⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

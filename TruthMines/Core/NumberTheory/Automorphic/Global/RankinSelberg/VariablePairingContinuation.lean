@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableTestMeasurability
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableSpectralMeasurability
+public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.SpectralMeasurability
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.UniformThetaMajorant
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.PairingContinuation
 

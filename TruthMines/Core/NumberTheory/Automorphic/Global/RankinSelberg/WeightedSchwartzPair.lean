@@ -20,20 +20,33 @@ open scoped Classical ENNReal BoundedContinuousFunction Matrix Matrix.Norms.Oper
 open scoped ContDiff FourierTransform SchwartzMap
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-private theorem exists_schwartzOrbitLift
-    {A E Y V : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
-    [FiniteDimensional ℝ A] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    [NormedAddCommGroup Y] [NormedSpace ℂ Y] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    [FiniteDimensional ℝ V] (ρ : Aˣ→*(E→L[ℂ]E)) (τ : Aˣ→*(Y→L[ℂ]Y))
-    (P : E→L[ℂ]Y) (hP : ∀ a x,P (ρ a x)=τ a (P x))
-    (f : Y) (hf : ∃ x : E,P x=f ∧ SmoothUnitVector ρ x)
+section OrbitValues
+variable {A E Y₀ V I : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+  [FiniteDimensional ℝ A] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+  [NormedAddCommGroup Y₀] [NormedSpace ℂ Y₀] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V]
+local notation "L₀" => lp (fun _ : I=>ℂ) ∞
+
+/-- A smooth lift of an orbit into pointwise bounded values gives the
+Schwartz family obtained by applying its continuous graph coordinate. -/
+private theorem exists_schwartzValues_of_lift
+    (ρ : Aˣ→*(E→L[ℂ]E)) (τ : Aˣ→*(Y₀→L[ℂ]Y₀))
+    (P : E→L[ℂ]Y₀) (Q : E→L[ℂ]L₀) (D : Y₀→I→ℂ)
+    (hP : ∀ a x,P (ρ a x)=τ a (P x))
+    (hQ : ∀ x i,Q x i=D (P x) i)
+    (f : Y₀) (hf : ∃ x : E,P x=f ∧ SmoothUnitVector ρ x)
     (φ : V→ℂ) (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ)
     {o : Set V} (ho : IsOpen o) (hφo : tsupport φ⊆o)
     (b : V→Aˣ) (hb : ContDiffOn ℝ ∞ (fun y=>(b y:A)) o) :
-    ∃ Z : 𝓢(V,E),HasCompactSupport (Z : V→E) ∧ ∀ y,P (Z y)=φ y • τ (b y) f := by
+    ∃ Z : 𝓢(V,L₀),∀ y i,Z y i=φ y • D (τ (b y) f) i := by
   obtain ⟨x,hx,hxs⟩ := hf
-  obtain ⟨w,hw,hval⟩ := exists_smoothCompactOrbitFamily ρ x hxs φ hφ hφc ho hφo b hb
-  exact ⟨w,hw.1,fun y=>by rw [hval,map_smul,hP,hx]⟩
+  obtain ⟨w,_,hw⟩ := exists_smoothCompactOrbitFamily ρ x hxs φ hφ hφc ho hφo b hb
+  refine ⟨SchwartzMap.postcompCLM Q w,fun y i=>?_⟩
+  rw [SchwartzMap.postcompCLM_apply,hw,map_smul]
+  change φ y • Q (ρ (b y) x) i=_
+  rw [hQ,hP,hx]
+
+end OrbitValues
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "R" => ArchMatrixAlgebra (n+1) K
@@ -59,21 +72,6 @@ local instance (k : ℕ) : NormedSpace ℂ (W k) := (W k).normedSpace
 local instance (k : ℕ) : CompleteSpace (W k).toSubmodule := (W k).isClosed.completeSpace_coe
 
 set_option maxHeartbeats 800000 in
-/-- The actual row family lifts to a Schwartz map in every rapid
-cuspidal graph norm, not merely a Schwartz function of its values. -/
-theorem exists_weightedSchwartz_orbit_graph
-    (k : ℕ) (f : B) (hf : IsArchRapidSmooth μ χ S hS f)
-    (φ : V→ℂ) (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ)
-    {o : Set V} (ho : IsOpen o) (hφo : tsupport φ⊆o)
-    (b : V→Rˣ) (hb : ContDiffOn ℝ ∞ (fun y=>(b y:R)) o) :
-    ∃ Z : 𝓢(V,W k), HasCompactSupport (Z : V→W k) ∧ ∀ y,
-      weightedCuspGraph_projection μ χ S k (Z y)=φ y • boundedArchAction μ χ S hS (b y) f :=
-  exists_schwartzOrbitLift (A:=R) (E:=↥(W k)) (Y:=↥B)
-    (weightedArchAction μ χ S hS k) (boundedArchAction μ χ S hS)
-    (weightedCuspGraph_projection μ χ S k) (weightedArchAction_intertwines μ χ S hS k)
-    f (hf k) φ hφ hφc ho hφo b hb
-
-set_option maxHeartbeats 800000 in
 /-- The compactly cut orbit of a single genuinely rapid smooth cusp
 representative is Schwartz with values in the bounded family of its
 pointwise arithmetic weighted values. -/
@@ -83,18 +81,15 @@ private theorem exists_weightedSchwartz_orbit_values
     {o : Set V} (ho : IsOpen o) (hφo : tsupport φ⊆o)
     (b : V→Rˣ) (hb : ContDiffOn ℝ ∞ (fun y=>(b y:R)) o) :
     ∃ Z : 𝓢(V,L),∀ y (g : NormOneG),
-      Z y g=φ y • weightedCuspEval μ χ S k (boundedArchAction μ χ S hS (b y) f) g := by
-  obtain ⟨Z,_,hZ⟩ := exists_weightedSchwartz_orbit_graph μ χ S hS k f hf φ hφ hφc ho hφo b hb
-  let Q := (ContinuousLinearMap.snd ℂ B L).comp (W k).toSubmodule.subtypeL
-  refine ⟨SchwartzMap.postcompCLM Q Z,fun y g=>?_⟩
-  rw [SchwartzMap.postcompCLM_apply]
-  change (Z y).val.2 g=_
-  rw [(weightedCuspGraph_coordinates μ χ S k (Z y)).2]
-  change weightedCuspEval μ χ S k (weightedCuspGraph_projection μ χ S k (Z y)) g=_
-  rw [hZ]
-  change ((H g.val)^k:ℝ) • (φ y • (boundedArchAction μ χ S hS (b y) f).val.val g.val)=_
-  exact (smul_comm (φ y) ((H g.val)^k:ℝ) _).symm
-
+      Z y g=φ y • weightedCuspEval μ χ S k (boundedArchAction μ χ S hS (b y) f) g :=
+  exists_schwartzValues_of_lift (A:=R) (E:=↥(W k)) (Y₀:=↥B) (I:=NormOneG)
+    (weightedArchAction μ χ S hS k) (boundedArchAction μ χ S hS)
+    (weightedCuspGraph_projection μ χ S k)
+    ((ContinuousLinearMap.snd ℂ B L).comp (W k).toSubmodule.subtypeL)
+    (weightedCuspEval μ χ S k)
+    (weightedArchAction_intertwines μ χ S hS k)
+    (fun x g=>(weightedCuspGraph_coordinates μ χ S k x).2 g)
+    f (hf k) φ hφ hφc ho hφo b hb
 
 section ScalarPair
 variable {I : Type*}
