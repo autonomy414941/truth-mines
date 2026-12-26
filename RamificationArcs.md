@@ -50,7 +50,7 @@ Choose an integer b>=1 exceeding all the normalized different bounds in §2. The
 
     t^b D_j^+  subset M_j,        t^b B_j subset O_{E_j} D_j^+ .          (2)
 
-For the first containment let l>=j. The inverse different contains t^(-b)O_{E_l}, so there is a_l in O_{E_l} with trace t^b to E. Indeed a trace-dual basis to a basis containing 1 lies in the inverse different. Lift an invariant vector at j arbitrarily to B_l, multiply by a_l, and sum its Galois conjugates over Gal(E_l/E). This gives an invariant lift of t^b times the starting vector. In this calculation the image of B_l in O_{E_l} tensor V_j contains B_j. An invariant there with coefficients in V_j has its coefficients in O_{E_j} by descent. The finite-level lifts for all l give a compatible sequence by compactness of the finite products and the finite intersection property.
+For the first containment let l>=j. The inverse different is contained in t^(-b)O_{E_l}. Choose an integral basis containing 1 and take the element of the trace-dual basis corresponding to 1. Its trace is 1 and it belongs to the inverse different. Multiplying it by t^b gives a_l in O_{E_l} with trace t^b to E. Lift an invariant vector at j arbitrarily to B_l, multiply by a_l, and sum its Galois conjugates over Gal(E_l/E). This gives an invariant lift of t^b times the starting vector. In this calculation the image of B_l in O_{E_l} tensor V_j contains B_j. An invariant there with coefficients in V_j has its coefficients in O_{E_j} by descent. The finite-level lifts for all l give a compatible sequence by compactness of the finite products and the finite intersection property.
 
 For the second containment let z_i, z_i^* be integral basis and trace-dual basis for E_j/E. Then t^b z_i^* are integral and
 
