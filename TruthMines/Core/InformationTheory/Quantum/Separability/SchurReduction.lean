@@ -6,9 +6,10 @@ public import TruthMines.Core.InformationTheory.Quantum.Separability.Duality
 # `k`-Positive Matrix Compressions and `2 ⊗ n` PPT Schur Reduction
 
 Provides:
-* `compressMap V Φ` and `isKPositive_iff_forall_compressMap_isCompletelyPositive`:
-  characterization of `k`-positivity via complete positivity of all `k × k` compressions
-  `Y ↦ Φ(V Y Vᴴ)`.
+* `congruenceMap V Φ`, `compressMap V Φ`, and
+  `isKPositive_iff_forall_compressMap_isCompletelyPositive`: matrix-algebra congruences
+  `Y ↦ Φ(V Y Vᴴ)` and characterization of `k`-positivity via complete positivity of all
+  `k × k` compressions.
 * `offDiagBlock`, `schurTerm`, and `twoByN_ppt_schur_reduction`: `2 ⊗ n` PPT product-kernel
   Schur-complement subtraction preserving positivity, partial-transpose positivity, and existing
   kernels while eliminating a product vector.
@@ -27,8 +28,6 @@ namespace TruthMines.Core.InformationTheory.Quantum
 
 /-! ### `2 ⊗ n` PPT product-kernel Schur reduction -/
 
-/-! ### Product-kernel conjugation and Lee's `2 ⊗ n` two-block PPT Schur reduction -/
-
 /-- Local block `R_{uv} = (⟨u| ⊗ I) ρ (|v⟩ ⊗ I) : Matrix n n ℂ` associated to `u, v : m → ℂ`. -/
 def offDiagBlock {m n : Type*} [Fintype m]
     (ρ : Matrix (m × n) (m × n) ℂ) (u v : m → ℂ) : Matrix n n ℂ :=
@@ -39,7 +38,7 @@ theorem partialTransposeB_mulVec_conj_product_zero {m n : Type*} [Fintype m] [Fi
     {ρ : Matrix (m × n) (m × n) ℂ} (hPPT : IsPPT ρ) (u : m → ℂ) (w : n → ℂ)
     (hker : ρ.mulVec (vecTensor u w) = 0) :
     (partialTransposeB ρ).mulVec (vecTensor u (star w)) = 0 := by
-  rw [← posSemidef_dotProduct_mulVec_eq_zero_iff hPPT.2]
+  rw [← hPPT.2.dotProduct_mulVec_zero_iff]
   have hquad :
       star (vecTensor u (star w)) ⬝ᵥ (partialTransposeB ρ).mulVec (vecTensor u (star w)) =
         star (vecTensor u w) ⬝ᵥ ρ.mulVec (vecTensor u w) := by
@@ -160,7 +159,7 @@ theorem posSemidef_sub_schurTerm {α : Type*} [Fintype α]
   unfold schurTerm
   by_cases he : star e ⬝ᵥ M.mulVec e = 0
   · simp only [he, ↓reduceIte, sub_zero]
-    exact ⟨hM, (posSemidef_dotProduct_mulVec_eq_zero_iff hM e).mp he⟩
+    exact ⟨hM, hM.dotProduct_mulVec_zero_iff.mp he⟩
   · simp only [he, ↓reduceIte]
     exact ⟨posSemidef_sub_schur_rankOne hM e he, sub_schur_rankOne_mulVec_self hM.1 e he⟩
 
@@ -405,37 +404,31 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
     rw [← sub_sub, Matrix.sub_mulVec, hH1.2, hS1_e0, sub_zero]
 
 
-/-! ### `k`-Positive maps via `k × k` completely positive compressions -/
+/-! ### Matrix-algebra congruences and `k`-positivity via `k × k` compressions -/
 
-/-- Compression `Y ↦ Φ(V Y Vᴴ)` of a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` by an operator
-`V : Matrix m (Fin k) ℂ`, producing a linear map `M_k(ℂ) →ₗ[ℂ] M_n(ℂ)`. -/
-def compressMap {m n : Type*} [Fintype m] {k : ℕ}
-    (V : Matrix m (Fin k) ℂ)
-    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    Matrix (Fin k) (Fin k) ℂ →ₗ[ℂ] Matrix n n ℂ where
+/-- Matrix-algebra congruence `Y ↦ Φ(V Y Vᴴ)` between arbitrary finite matrix algebras. -/
+def congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂]
+    (V : Matrix m₁ m₂ ℂ)
+    (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    Matrix m₂ m₂ ℂ →ₗ[ℂ] Matrix n n ℂ where
   toFun Y := Φ (V * Y * Vᴴ)
-  map_add' Y₁ Y₂ := by
-    rw [Matrix.mul_add, Matrix.add_mul, map_add]
-  map_smul' c Y := by
-    rw [Matrix.mul_smul, Matrix.smul_mul, map_smul, RingHom.id_apply]
+  map_add' Y₁ Y₂ := by rw [Matrix.mul_add, Matrix.add_mul, map_add]
+  map_smul' c Y := by rw [Matrix.mul_smul, Matrix.smul_mul, map_smul, RingHom.id_apply]
 
 @[simp]
-theorem compressMap_apply {m n : Type*} [Fintype m] {k : ℕ}
-    (V : Matrix m (Fin k) ℂ)
-    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ)
-    (Y : Matrix (Fin k) (Fin k) ℂ) :
-    compressMap V Φ Y = Φ (V * Y * Vᴴ) := rfl
+theorem congruenceMap_apply {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂]
+    (V : Matrix m₁ m₂ ℂ) (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) (Y : Matrix m₂ m₂ ℂ) :
+    congruenceMap V Φ Y = Φ (V * Y * Vᴴ) := rfl
 
-/-- The Choi matrix of `compressMap V Φ` is the local congruence `(Vᵀ ⊗ I) C_Φ (Vᵀ ⊗ I)ᴴ`. -/
-theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] {k : ℕ}
-    (V : Matrix m (Fin k) ℂ)
-    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    choiMatrix (compressMap V Φ) =
+/-- The Choi matrix of `congruenceMap V Φ` is the local congruence `(Vᵀ ⊗ I) C_Φ (Vᵀ ⊗ I)ᴴ`. -/
+theorem choiMatrix_congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂] [Fintype n]
+    [DecidableEq m₁] [DecidableEq m₂] [DecidableEq n]
+    (V : Matrix m₁ m₂ ℂ) (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    choiMatrix (congruenceMap V Φ) =
       localCongruence Vᵀ (1 : Matrix n n ℂ) (choiMatrix Φ) := by
   ext ⟨r, j₁⟩ ⟨s, j₂⟩
-  rw [choiMatrix_apply, compressMap_apply, apply_eq_sum_choiMatrix]
-  have hsingle : ∀ i₁ i₂ : m,
+  rw [choiMatrix_apply, congruenceMap_apply, apply_eq_sum_choiMatrix]
+  have hsingle : ∀ i₁ i₂ : m₁,
       (V * Matrix.single r s (1 : ℂ) * Vᴴ) i₁ i₂ = V i₁ r * star (V i₂ s) := by
     intro i₁ i₂
     simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.conjTranspose_apply]
@@ -446,8 +439,8 @@ theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
       · intro a _ ha; simp [ha.symm]
       · intro h; exact absurd (Finset.mem_univ r) h
     · intro b _ hb
-      have h0 : (∑ x : Fin k, V i₁ x * (if r = x ∧ s = b then (1 : ℂ) else 0)) = 0 := by
-        refine Finset.sum_eq_zero fun x _ => by simp [hb.symm]
+      have h0 : (∑ x : m₂, V i₁ x * (if r = x ∧ s = b then (1 : ℂ) else 0)) = 0 :=
+        Finset.sum_eq_zero fun x _ => by simp [hb.symm]
       rw [h0, zero_mul]
     · intro h; exact absurd (Finset.mem_univ s) h
   simp_rw [hsingle]
@@ -455,14 +448,14 @@ theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
     Matrix.transpose_apply, Matrix.one_apply, star_mul']
   calc
-    (∑ i₁ : m, ∑ i₂ : m, V i₁ r * star (V i₂ s) * choiMatrix Φ (i₁, j₁) (i₂, j₂))
-        = ∑ i₂ : m, (∑ i₁ : m, V i₁ r * choiMatrix Φ (i₁, j₁) (i₂, j₂)) * star (V i₂ s) := by
+    (∑ i₁ : m₁, ∑ i₂ : m₁, V i₁ r * star (V i₂ s) * choiMatrix Φ (i₁, j₁) (i₂, j₂))
+        = ∑ i₂ : m₁, (∑ i₁ : m₁, V i₁ r * choiMatrix Φ (i₁, j₁) (i₂, j₂)) * star (V i₂ s) := by
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun i₂ _ => ?_
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun i₁ _ => by ring
-    _ = ∑ x : m × n,
-          (∑ y : m × n, (V y.1 r * if j₁ = y.2 then (1 : ℂ) else 0) * choiMatrix Φ y x) *
+    _ = ∑ x : m₁ × n,
+          (∑ y : m₁ × n, (V y.1 r * if j₁ = y.2 then (1 : ℂ) else 0) * choiMatrix Φ y x) *
             (star (V x.1 s) * star (if j₂ = x.2 then (1 : ℂ) else 0)) := by
           rw [Fintype.sum_prod_type]
           refine Finset.sum_congr rfl fun i₂ _ => ?_
@@ -477,6 +470,30 @@ theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
             · intro h; exact absurd (Finset.mem_univ j₁) h
           · intro b₂ _ hb₂; simp [hb₂.symm]
           · intro h; exact absurd (Finset.mem_univ j₂) h
+
+/-- Compression `Y ↦ Φ(V Y Vᴴ)` of a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` by an operator
+`V : Matrix m (Fin k) ℂ`, producing a linear map `M_k(ℂ) →ₗ[ℂ] M_n(ℂ)`. -/
+def compressMap {m n : Type*} [Fintype m] {k : ℕ}
+    (V : Matrix m (Fin k) ℂ)
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    Matrix (Fin k) (Fin k) ℂ →ₗ[ℂ] Matrix n n ℂ :=
+  congruenceMap V Φ
+
+@[simp]
+theorem compressMap_apply {m n : Type*} [Fintype m] {k : ℕ}
+    (V : Matrix m (Fin k) ℂ)
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (Y : Matrix (Fin k) (Fin k) ℂ) :
+    compressMap V Φ Y = Φ (V * Y * Vᴴ) := rfl
+
+/-- The Choi matrix of `compressMap V Φ` is the local congruence `(Vᵀ ⊗ I) C_Φ (Vᵀ ⊗ I)ᴴ`. -/
+theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] {k : ℕ}
+    (V : Matrix m (Fin k) ℂ)
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    choiMatrix (compressMap V Φ) =
+      localCongruence Vᵀ (1 : Matrix n n ℂ) (choiMatrix Φ) :=
+  choiMatrix_congruenceMap V Φ
 
 /-- **Choi / Yang–Leung–Tang Compression Characterization of `k`-Positive Maps**
 (Yang–Leung–Tang 2016, Proposition 2.1): a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` is `k`-positive if

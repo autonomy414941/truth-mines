@@ -12,8 +12,8 @@ peel-off theorem:
 
 ## Main definitions
 * `psdPseudoInv A`: Moore–Penrose pseudoinverse of a positive semidefinite matrix `A`.
-* `congruenceMap V Φ`, `trivialLift ι κ`, and `choiPeelMap Φ p`: matrix-algebra congruences,
-  coordinate zero-padded liftings, and the rank-peeled Choi map around a pivot basis vector `p`.
+* `trivialLift ι κ` and `choiPeelMap Φ p`: coordinate zero-padded liftings (via
+  `congruenceMap`) and the rank-peeled Choi map around a pivot basis vector `p`.
 
 ## Main theorems
 * `posSemidef_fromBlocks_iff_schur`: general PSD block-matrix Schur-complement characterization
@@ -407,20 +407,6 @@ theorem posSemidef_fromBlocks_iff_schur {α β : Type*}
 
 /-! ### Section 2: General matrix-algebra congruences, trivial liftings, and Choi peel-off -/
 
-/-- Matrix-algebra congruence `Y ↦ Φ(V Y Vᴴ)` between arbitrary finite matrix algebras. -/
-def congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂]
-    (V : Matrix m₁ m₂ ℂ)
-    (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    Matrix m₂ m₂ ℂ →ₗ[ℂ] Matrix n n ℂ where
-  toFun Y := Φ (V * Y * Vᴴ)
-  map_add' Y₁ Y₂ := by rw [Matrix.mul_add, Matrix.add_mul, map_add]
-  map_smul' c Y := by rw [Matrix.mul_smul, Matrix.smul_mul, map_smul, RingHom.id_apply]
-
-@[simp]
-theorem congruenceMap_apply {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂]
-    (V : Matrix m₁ m₂ ℂ) (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) (Y : Matrix m₂ m₂ ℂ) :
-    congruenceMap V Φ Y = Φ (V * Y * Vᴴ) := rfl
-
 theorem compressMap_congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂] {k : ℕ}
     (V : Matrix m₁ m₂ ℂ) (W : Matrix m₂ (Fin k) ℂ)
     (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) :
@@ -429,56 +415,6 @@ theorem compressMap_congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype 
   change Φ (V * (W * Y * Wᴴ) * Vᴴ) j₁ j₂ = Φ ((V * W) * Y * (V * W)ᴴ) j₁ j₂
   rw [Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
-
-theorem choiMatrix_congruenceMap {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂] [Fintype n]
-    [DecidableEq m₁] [DecidableEq m₂] [DecidableEq n]
-    (V : Matrix m₁ m₂ ℂ) (Φ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    choiMatrix (congruenceMap V Φ) =
-      localCongruence Vᵀ (1 : Matrix n n ℂ) (choiMatrix Φ) := by
-  ext ⟨r, j₁⟩ ⟨s, j₂⟩
-  rw [choiMatrix_apply, congruenceMap_apply, apply_eq_sum_choiMatrix]
-  have hsingle : ∀ i₁ i₂ : m₁,
-      (V * Matrix.single r s (1 : ℂ) * Vᴴ) i₁ i₂ = V i₁ r * star (V i₂ s) := by
-    intro i₁ i₂
-    simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.conjTranspose_apply]
-    rw [Finset.sum_eq_single s]
-    · simp only [mul_ite, mul_one, mul_zero]
-      rw [Finset.sum_eq_single r]
-      · simp
-      · intro a _ ha; simp [ha.symm]
-      · intro h; exact absurd (Finset.mem_univ r) h
-    · intro b _ hb
-      have h0 : (∑ x : m₂, V i₁ x * (if r = x ∧ s = b then (1 : ℂ) else 0)) = 0 :=
-        Finset.sum_eq_zero fun x _ => by simp [hb.symm]
-      rw [h0, zero_mul]
-    · intro h; exact absurd (Finset.mem_univ s) h
-  simp_rw [hsingle]
-  unfold localCongruence
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.transpose_apply, Matrix.one_apply, star_mul']
-  calc
-    (∑ i₁ : m₁, ∑ i₂ : m₁, V i₁ r * star (V i₂ s) * choiMatrix Φ (i₁, j₁) (i₂, j₂))
-        = ∑ i₂ : m₁, (∑ i₁ : m₁, V i₁ r * choiMatrix Φ (i₁, j₁) (i₂, j₂)) * star (V i₂ s) := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun i₂ _ => ?_
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun i₁ _ => by ring
-    _ = ∑ x : m₁ × n,
-          (∑ y : m₁ × n, (V y.1 r * if j₁ = y.2 then (1 : ℂ) else 0) * choiMatrix Φ y x) *
-            (star (V x.1 s) * star (if j₂ = x.2 then (1 : ℂ) else 0)) := by
-          rw [Fintype.sum_prod_type]
-          refine Finset.sum_congr rfl fun i₂ _ => ?_
-          rw [Finset.sum_eq_single j₂]
-          · simp only [↓reduceIte, star_one, mul_one]
-            congr 1
-            rw [Fintype.sum_prod_type]
-            refine Finset.sum_congr rfl fun i₁ _ => ?_
-            rw [Finset.sum_eq_single j₁]
-            · simp
-            · intro b₁ _ hb₁; simp [hb₁.symm]
-            · intro h; exact absurd (Finset.mem_univ j₁) h
-          · intro b₂ _ hb₂; simp [hb₂.symm]
-          · intro h; exact absurd (Finset.mem_univ j₂) h
 
 theorem isCompletelyPositive_congruenceMap {m₁ m₂ n : Type*}
     [Fintype m₁] [Fintype m₂] [Fintype n] [DecidableEq m₁] [DecidableEq m₂] [DecidableEq n]

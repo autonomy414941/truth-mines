@@ -27,8 +27,7 @@ separability and entanglement dimensionality over `ℂ`, extending
 ## Main theorems
 * `posSemidef_iff_exists_sum_pureProj`: spectral characterization
   `ρ.PosSemidef ↔ ∃ t ψ, ρ = ∑ i, pureProj (ψ i)`.
-* `posSemidef_dotProduct_mulVec_eq_zero_iff` & `posSemidef_sub_schur_rankOne`: kernel
-  characterization `⟨e, M e⟩ = 0 ↔ M e = 0` and rank-one Cauchy–Schwarz Schur subtraction
+* `posSemidef_sub_schur_rankOne`: rank-one Cauchy–Schwarz Schur subtraction
   `M - ⟨e, M e⟩⁻¹ |M e⟩⟨M e| ≥ 0`.
 * `isPPT_iff_partialTransposeA`: equivalence of partial-transpose positivity on subsystem `A` vs `B`.
 * `isSeparable_isPPT` (**Peres 1996**): every separable operator has positive partial transpose.
@@ -151,15 +150,6 @@ theorem posSemidef_iff_exists_sum_pureProj {α : Type*} [Fintype α]
   · rintro ⟨t, ψ, rfl⟩
     exact posSemidef_sum_pureProj Finset.univ ψ
 
-theorem posSemidef_transpose {α : Type*} [Fintype α] {M : Matrix α α ℂ}
-    (hM : M.PosSemidef) : Mᵀ.PosSemidef := by
-  obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj M).mp hM
-  have hT : (∑ i : Fin t, pureProj (ψ i))ᵀ = ∑ i : Fin t, pureProj (star (ψ i)) := by
-    ext a b
-    simp [Matrix.transpose_apply, Matrix.sum_apply, pureProj_apply, mul_comm]
-  rw [hT]
-  exact posSemidef_sum_pureProj Finset.univ _
-
 theorem star_mulVec_dotProduct_of_isHermitian {α : Type*} [Fintype α]
     {M : Matrix α α ℂ} (hHerm : M.IsHermitian) (e x : α → ℂ) :
     star (M.mulVec e) ⬝ᵥ x = star e ⬝ᵥ M.mulVec x := by
@@ -170,34 +160,6 @@ theorem star_mulVec_dotProduct_of_isHermitian {α : Type*} [Fintype α]
   have hij : star (M i j) = M j i := congrFun (congrFun hHerm j) i
   rw [hij]
   ring
-
-/-- For a positive semidefinite matrix `M`, the quadratic form `⟨e, M e⟩` vanishes if and only if
-`e ∈ ker M`. -/
-theorem posSemidef_dotProduct_mulVec_eq_zero_iff {α : Type*} [Fintype α]
-    {M : Matrix α α ℂ} (hM : M.PosSemidef) (e : α → ℂ) :
-    star e ⬝ᵥ M.mulVec e = 0 ↔ M.mulVec e = 0 := by
-  constructor
-  · intro hzero
-    obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj M).mp hM
-    have hsum : (∑ i : Fin t, Complex.normSq (star (ψ i) ⬝ᵥ e)) = 0 := by
-      have h1 : star e ⬝ᵥ (∑ i : Fin t, pureProj (ψ i)).mulVec e =
-          ∑ i : Fin t, ((Complex.normSq (star (ψ i) ⬝ᵥ e) : ℝ) : ℂ) := by
-        rw [Matrix.sum_mulVec, dotProduct_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [star_dotProduct_pureProj_mulVec, Complex.star_def, mul_comm, Complex.mul_conj]
-      rw [hzero] at h1
-      exact_mod_cast h1.symm
-    have hall : ∀ i : Fin t, star (ψ i) ⬝ᵥ e = 0 := by
-      intro i
-      have hi : Complex.normSq (star (ψ i) ⬝ᵥ e) = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun j _ => Complex.normSq_nonneg _).mp hsum i
-          (Finset.mem_univ i)
-      exact Complex.normSq_eq_zero.mp hi
-    rw [Matrix.sum_mulVec]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [pureProj_mulVec, hall i, zero_smul]
-  · intro hMe
-    rw [hMe, dotProduct_zero]
 
 /-- Cauchy–Schwarz rank-one Schur subtraction: for `M ≥ 0` and any vector `e` with
 `⟨e, M e⟩ ≠ 0`, `M - ⟨e, M e⟩⁻¹ |M e⟩⟨M e|` remains positive semidefinite and annihilates `e`. -/
@@ -414,13 +376,13 @@ theorem isPPT_iff_partialTransposeA {m n : Type*} [Fintype m] [Fintype n]
   constructor
   · rintro ⟨h1, h2⟩
     rw [partialTransposeA_eq_transpose_partialTransposeB]
-    exact ⟨h1, posSemidef_transpose h2⟩
+    exact ⟨h1, h2.transpose⟩
   · rintro ⟨h1, h2⟩
     have hB : partialTransposeB ρ = (partialTransposeA ρ)ᵀ := by
       rw [partialTransposeA_eq_transpose_partialTransposeB, Matrix.transpose_transpose]
     unfold IsPPT
     rw [hB]
-    exact ⟨h1, posSemidef_transpose h2⟩
+    exact ⟨h1, h2.transpose⟩
 
 theorem isPPT_localCongruence {m₁ m₂ n₁ n₂ : Type*}
     [Fintype m₁] [Fintype n₁] [Fintype m₂] [Fintype n₂]

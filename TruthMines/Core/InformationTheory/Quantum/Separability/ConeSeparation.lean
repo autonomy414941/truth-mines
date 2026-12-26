@@ -14,7 +14,7 @@ decomposable Choi cone `{P + partialTransposeA Q | P.PosSemidef ∧ Q.PosSemidef
 elementary Frobenius closest-point separation theorem on proper finite-dimensional spaces, yielding
 the complete two-way Horodecki–Terhal–Størmer–Eom–Kye equivalences:
 
-* `inSchmidtCone_iff_forall_isKPositive_trace_nonneg`: for `1 ≤ k` and `ρ.PosSemidef`,
+* `inSchmidtCone_iff_forall_isKPositive_trace_nonneg`: for any `k : ℕ` and Hermitian `ρ`,
   `InSchmidtCone k ρ ↔ ∀ Φ, IsKPositive k Φ → 0 ≤ (choiMatrix Φ * ρ).trace`.
 * `isDecomposableMap_iff_forall_isPPT_trace_nonneg`: for `(choiMatrix Φ).IsHermitian` (and hence
   for every `k`-positive map with `1 ≤ k`),
@@ -38,43 +38,43 @@ namespace TruthMines.Core.InformationTheory.Quantum
 
 /-- Flattens `Matrix α α ℂ` into `α × α → ℂ`, which carries Mathlib's standard sup-norm and
 `ProperSpace` instances without global `Matrix` norm scope conflicts. -/
-def toFlat {α : Type*} (M : Matrix α α ℂ) : α × α → ℂ :=
+private def toFlat {α : Type*} (M : Matrix α α ℂ) : α × α → ℂ :=
   fun p => M p.1 p.2
 
 /-- Inverse of `toFlat`. -/
-def ofFlat {α : Type*} (f : α × α → ℂ) : Matrix α α ℂ :=
+private def ofFlat {α : Type*} (f : α × α → ℂ) : Matrix α α ℂ :=
   Matrix.of fun i j => f (i, j)
 
 @[simp]
-theorem ofFlat_toFlat {α : Type*} (M : Matrix α α ℂ) : ofFlat (toFlat M) = M := rfl
+private theorem ofFlat_toFlat {α : Type*} (M : Matrix α α ℂ) : ofFlat (toFlat M) = M := rfl
 
 @[simp]
-theorem toFlat_ofFlat {α : Type*} (f : α × α → ℂ) : toFlat (ofFlat f) = f := by
+private theorem toFlat_ofFlat {α : Type*} (f : α × α → ℂ) : toFlat (ofFlat f) = f := by
   ext ⟨i, j⟩; rfl
 
-theorem toFlat_injective {α : Type*} : Function.Injective (toFlat (α := α)) := fun M N h => by
+private theorem toFlat_injective {α : Type*} : Function.Injective (toFlat (α := α)) := fun M N h => by
   rw [← ofFlat_toFlat M, ← ofFlat_toFlat N, h]
 
 @[simp]
-theorem toFlat_add {α : Type*} (A B : Matrix α α ℂ) :
+private theorem toFlat_add {α : Type*} (A B : Matrix α α ℂ) :
     toFlat (A + B) = toFlat A + toFlat B := rfl
 
 @[simp]
-theorem toFlat_smul {α : Type*} (c : ℂ) (A : Matrix α α ℂ) :
+private theorem toFlat_smul {α : Type*} (c : ℂ) (A : Matrix α α ℂ) :
     toFlat (c • A) = c • toFlat A := rfl
 
 /-- Real Frobenius norm squared `∑ p, ‖f p‖²` on `α × α → ℂ`. -/
-def frobSq {α : Type*} [Fintype α] (f : α × α → ℂ) : ℝ :=
+private def frobSq {α : Type*} [Fintype α] (f : α × α → ℂ) : ℝ :=
   ∑ p : α × α, Complex.normSq (f p)
 
 /-- Real Frobenius inner product `∑ p, Re(f p * conj(g p))` on `α × α → ℂ`. -/
-def frobInner {α : Type*} [Fintype α] (f g : α × α → ℂ) : ℝ :=
+private def frobInner {α : Type*} [Fintype α] (f g : α × α → ℂ) : ℝ :=
   ∑ p : α × α, (f p * star (g p)).re
 
-theorem frobSq_nonneg {α : Type*} [Fintype α] (f : α × α → ℂ) : 0 ≤ frobSq f :=
+private theorem frobSq_nonneg {α : Type*} [Fintype α] (f : α × α → ℂ) : 0 ≤ frobSq f :=
   Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
 
-theorem frobSq_eq_zero_iff {α : Type*} [Fintype α] (f : α × α → ℂ) :
+private theorem frobSq_eq_zero_iff {α : Type*} [Fintype α] (f : α × α → ℂ) :
     frobSq f = 0 ↔ f = 0 := by
   constructor
   · intro h
@@ -85,12 +85,12 @@ theorem frobSq_eq_zero_iff {α : Type*} [Fintype α] (f : α × α → ℂ) :
   · rintro rfl
     simp [frobSq]
 
-theorem continuous_frobSq {α : Type*} [Fintype α] :
+private theorem continuous_frobSq {α : Type*} [Fintype α] :
     Continuous (frobSq (α := α)) := by
   unfold frobSq
   exact continuous_finsetSum _ fun p _ => Complex.continuous_normSq.comp (continuous_apply p)
 
-theorem norm_le_sqrt_frobSq {α : Type*} [Fintype α] (f : α × α → ℂ) :
+private theorem norm_le_sqrt_frobSq {α : Type*} [Fintype α] (f : α × α → ℂ) :
     ‖f‖ ≤ Real.sqrt (frobSq f) := by
   refine pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _) |>.mpr fun p => ?_
   have h1 : ‖f p‖ ^ 2 ≤ frobSq f := by
@@ -100,7 +100,7 @@ theorem norm_le_sqrt_frobSq {α : Type*} [Fintype α] (f : α × α → ℂ) :
     ‖f p‖ = Real.sqrt (‖f p‖ ^ 2) := (Real.sqrt_sq (norm_nonneg (f p))).symm
     _ ≤ Real.sqrt (frobSq f) := Real.sqrt_le_sqrt h1
 
-theorem frobSq_add_real_smul {α : Type*} [Fintype α]
+private theorem frobSq_add_real_smul {α : Type*} [Fintype α]
     (u z : α × α → ℂ) (t : ℝ) :
     frobSq (u + (t : ℂ) • z) = frobSq u + 2 * t * frobInner u z + t ^ 2 * frobSq z := by
   simp only [frobSq, frobInner, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
@@ -110,7 +110,7 @@ theorem frobSq_add_real_smul {α : Type*} [Fintype α]
     Complex.ofReal_re, Complex.ofReal_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
   ring
 
-theorem trace_mul_re_eq_frobInner_of_isHermitian {α : Type*} [Fintype α]
+private theorem trace_mul_re_eq_frobInner_of_isHermitian {α : Type*} [Fintype α]
     {A B : Matrix α α ℂ} (hB : B.IsHermitian) :
     (A * B).trace.re = frobInner (toFlat A) (toFlat B) := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, frobInner, toFlat]
@@ -173,7 +173,7 @@ theorem isClosed_of_isClosed_inter_closedBall {E : Type*} [SeminormedAddCommGrou
 /-- **Frobenius Moreau Cone Separation**: if `C` is a closed convex cone of Hermitian matrices
 containing `0`, and `X` is a Hermitian matrix with `X ∉ C`, there exists a Hermitian witness `W`
 such that `0 ≤ (W * Z).trace.re` for all `Z ∈ C` while `(W * X).trace.re < 0`. -/
-theorem exists_hermitian_separating_of_not_mem_closed_cone {α : Type*} [Fintype α]
+private theorem exists_hermitian_separating_of_not_mem_closed_cone {α : Type*} [Fintype α]
     {C : Set (Matrix α α ℂ)}
     (h0 : (0 : Matrix α α ℂ) ∈ C)
     (hadd : ∀ {A B}, A ∈ C → B ∈ C → A + B ∈ C)
@@ -344,7 +344,7 @@ theorem exists_hermitian_separating_of_not_mem_closed_cone {α : Type*} [Fintype
     linarith
 /-! ### Closedness of the positive-semidefinite and decomposable Choi cones -/
 
-theorem isClosed_posSemidefFlat {α : Type*} [Fintype α] :
+private theorem isClosed_posSemidefFlat {α : Type*} [Fintype α] :
     IsClosed (toFlat '' {P : Matrix α α ℂ | P.PosSemidef}) := by
   have hEq : toFlat '' {P : Matrix α α ℂ | P.PosSemidef} =
       {f : α × α → ℂ |
@@ -377,7 +377,7 @@ theorem isClosed_posSemidefFlat {α : Type*} [Fintype α] :
   exact (isClosed_Ici.preimage (Complex.continuous_re.comp hcont)).inter
     (isClosed_eq continuous_const (Complex.continuous_im.comp hcont))
 
-theorem norm_toFlat_le_trace_re_of_posSemidef {α : Type*} [Fintype α]
+private theorem norm_toFlat_le_trace_re_of_posSemidef {α : Type*} [Fintype α]
     {P : Matrix α α ℂ} (hP : P.PosSemidef) :
     ‖toFlat P‖ ≤ P.trace.re := by
   obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj P).mp hP
@@ -412,7 +412,7 @@ theorem norm_toFlat_le_trace_re_of_posSemidef {α : Type*} [Fintype α]
     _ = Sa := Real.mul_self_sqrt hSa_nn
 
 /-- Closedness of the decomposable Choi cone `{P + partialTransposeA Q | P, Q ≥ 0}`. -/
-theorem isClosed_decomposableChoiFlat {m n : Type*} [Fintype m] [Fintype n] :
+private theorem isClosed_decomposableChoiFlat {m n : Type*} [Fintype m] [Fintype n] :
     IsClosed (toFlat '' {W : Matrix (m × n) (m × n) ℂ |
       ∃ P Q : Matrix (m × n) (m × n) ℂ,
         P.PosSemidef ∧ Q.PosSemidef ∧ W = P + partialTransposeA Q}) := by
@@ -871,7 +871,7 @@ private theorem inSchmidtCone_exists_fixed_card {m n : Type*} [Fintype m] [Finty
         exact ih n' (Nat.lt_succ_self n') φ' hφ'_SR
 
 /-- Closedness of the Schmidt-number cone `InSchmidtCone k`. -/
-theorem isClosed_inSchmidtConeFlat {m n : Type*} [Fintype m] [Fintype n] (k : ℕ) :
+private theorem isClosed_inSchmidtConeFlat {m n : Type*} [Fintype m] [Fintype n] (k : ℕ) :
     IsClosed (toFlat '' {ρ : Matrix (m × n) (m × n) ℂ | InSchmidtCone k ρ}) := by
   let D := Fintype.card ((m × n) × (m × n) × Fin 2)
   refine isClosed_of_isClosed_inter_closedBall fun R hR => ?_
@@ -946,7 +946,7 @@ theorem isClosed_inSchmidtConeFlat {m n : Type*} [Fintype m] [Fintype n] (k : �
 
 /-- **Two-Way Biconjugate Characterization of `InSchmidtCone k`** (Terhal–Horodecki 2000):
 for any Hermitian bipartite operator `ρ` (in particular any positive semidefinite state), `ρ` lies
-in `InSchmidtCone k` (`1 ≤ k`) if and only if `0 ≤ Tr(C_Φ ρ)` for every `k`-positive map `Φ`. -/
+in `InSchmidtCone k` if and only if `0 ≤ Tr(C_Φ ρ)` for every `k`-positive map `Φ`. -/
 theorem inSchmidtCone_iff_forall_isKPositive_trace_nonneg {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] (k : ℕ)
     {ρ : Matrix (m × n) (m × n) ℂ} (hρHerm : ρ.IsHermitian) :
@@ -1077,7 +1077,7 @@ theorem forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone
 `ChoiKraus.IsPositiveMap`): every positive linear map `M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` is decomposable if
 and only if every `IsPPT` operator on `ℂ^m ⊗ ℂ^n` is separable. -/
 theorem forall_isPositiveMap_isDecomposableMap_iff_forall_isPPT_isSeparable
-    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] :
+    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] :
     (∀ Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ, IsPositiveMap Φ → IsDecomposableMap Φ) ↔
       (∀ ρ : Matrix (m × n) (m × n) ℂ, IsPPT ρ → IsSeparable ρ) := by
   have h := forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone

@@ -150,10 +150,10 @@ Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace
   positive-map decomposability and PPT separability** (`isSeparable_of_isPPT_twoByThree`,
   `isSeparable_of_isPPT_threeByTwo`, `isDecomposableMap_of_isPositive_fin2_fin3`,
   `isDecomposableMap_of_isOnePositive_fin2_fin3`, `isDecomposableMap_of_isPositive_fin3_fin2`,
-  `isDecomposableMap_of_isOnePositive_fin3_fin2`), and **Yang–Leung–Tang Theorem 1.1 /
-  Christandl–Müller-Hermes `3 ⊗ 3` `2`-positive decomposability and PPT Schmidt-number-`≤ 2`
-  theorem** (`isDecomposableMap_of_isTwoPositive_fin3_fin3`,
-  `inSchmidtCone_two_of_isPPT_fin3_fin3`).
+  `isDecomposableMap_of_isOnePositive_fin3_fin2`), and **Yang–Leung–Tang (2016, Theorem 3.2
+  and Corollary 3.6 / Remark 3.7, resolving the Sanpera–Bruß–Lewenstein 2001 conjecture)
+  `3 ⊗ 3` `2`-positive decomposability and PPT Schmidt-number-`≤ 2` theorems**
+  (`isDecomposableMap_of_isTwoPositive_fin3_fin3`, `inSchmidtCone_two_of_isPPT_fin3_fin3`).
 
 ## Mathematical References
 
@@ -204,9 +204,9 @@ Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace
   <https://doi.org/10.1016/S0375-9601(96)00706-2>.
 - Barbara M. Terhal and Paweł Horodecki, *"Schmidt number for density matrices"*, Physical Review A
   **61** (2000), 040301(R), <https://doi.org/10.1103/PhysRevA.61.040301>.
+- Anna Sanpera, Dagmar Bruß, and Maciej Lewenstein, *"Schmidt-number witnesses and bound
+  entanglement"*, Physical Review A **63** (2001), 050301,
+  <https://doi.org/10.1103/PhysRevA.63.050301>.
 - Yu Yang, Denny H. Leung, and Wai-Shing Tang, *"All 2-positive linear maps from $M_3(\mathbb{C})$
   to $M_3(\mathbb{C})$ are decomposable"*, Linear Algebra and its Applications **503** (2016),
-  233–247, <https://doi.org/10.1016/j.laa.2016.04.017>.
-- Matthias Christandl and Alexander Müller-Hermes, *"Relative Entropy Bounds on Quantum, Private
-  and Repeater Capacities"*, Communications in Mathematical Physics **353** (2017), 821–852,
-  <https://doi.org/10.1007/s00220-017-2885-y>.
+  233–247, <https://doi.org/10.1016/j.laa.2016.03.050>.

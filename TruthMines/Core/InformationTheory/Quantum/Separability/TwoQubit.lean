@@ -11,9 +11,8 @@ Proves unconditionally from first principles:
 * `isDecomposableMap_of_isPositive_fin2_fin2` & `isDecomposableMap_of_isOnePositive_fin2_fin2`
   (**Størmer 1963**): every positive (`ChoiKraus.IsPositiveMap` / `IsKPositive 1`) linear map
   `M_2(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable (`IsDecomposableMap Φ`).
-* `twoBySucc_ppt_product_kernel_compress`, `isSeparable_twoByThree_of_product_kernel`, and
-  `exists_orthog_fin3_of_two`: product-kernel compression from `2 ⊗ (n + 1)` to `2 ⊗ n` used in
-  the `2 ⊗ 3` Woronowicz–Horodecki proof.
+* `isSeparable_twoByThree_of_product_kernel`: product-kernel separability reduction on
+  `ℂ² ⊗ ℂ³` used in the `2 ⊗ 3` Woronowicz–Horodecki proof.
 -/
 
 @[expose] public section
@@ -26,7 +25,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 
 
 /-- `2 × 2` determinant `φ(0,0) φ(1,1) - φ(0,1) φ(1,0)` of a two-qubit vector `φ : Fin 2 × Fin 2 → ℂ`. -/
-def det2Vec (φ : Fin 2 × Fin 2 → ℂ) : ℂ :=
+private def det2Vec (φ : Fin 2 × Fin 2 → ℂ) : ℂ :=
   φ (0, 0) * φ (1, 1) - φ (0, 1) * φ (1, 0)
 
 /-- Any nonzero two-qubit vector `φ` with `det2Vec φ = 0` is a product of two nonzero local vectors. -/
@@ -247,7 +246,7 @@ private theorem psd_sub_smul_pureProj_and_new_ker {α : Type*} [Fintype α] [Dec
     rw [← hAx, hx0, Matrix.mulVec_zero]
   have hquad_ne : star x ⬝ᵥ A.mulVec x ≠ 0 := by
     intro h0
-    have hAx0 := (posSemidef_dotProduct_mulVec_eq_zero_iff hA x).mp h0
+    have hAx0 := hA.dotProduct_mulVec_zero_iff.mp h0
     rw [hAx] at hAx0
     exact he hAx0
   have hquad_nn : 0 ≤ star x ⬝ᵥ A.mulVec x := hA.dotProduct_mulVec_nonneg x
@@ -1483,7 +1482,7 @@ private theorem isSeparable_twoByTwo_of_both_1D_kernels
     have hd10 : τ (1, 0) (1, 0) = 0 := by rw [h10_eq, h10_01, hd01]
     have hcol0 : ∀ q : Fin 2 × Fin 2, τ.mulVec (Pi.single q 1) = 0 := by
       intro q
-      apply (posSemidef_dotProduct_mulVec_eq_zero_iff hτ_PPT.1 (Pi.single q 1)).mp
+      apply hτ_PPT.1.dotProduct_mulVec_zero_iff.mp
       have h1 : star (Pi.single q (1 : ℂ)) ⬝ᵥ τ.mulVec (Pi.single q 1) = τ q q := by
         rw [dotProduct, Finset.sum_eq_single q]
         · simp only [Pi.single_eq_same, Pi.star_apply, Matrix.mulVec, dotProduct]
@@ -1625,7 +1624,7 @@ private theorem psd_add_ker_left {α : Type*} [Fintype α]
     {K D : Matrix α α ℂ} (hK : K.PosSemidef) (hD : D.PosSemidef)
     {z : α → ℂ} (hz : (K + D).mulVec z = 0) :
     K.mulVec z = 0 := by
-  apply (posSemidef_dotProduct_mulVec_eq_zero_iff hK z).mp
+  apply hK.dotProduct_mulVec_zero_iff.mp
   have hsum : star z ⬝ᵥ K.mulVec z + star z ⬝ᵥ D.mulVec z = 0 := by
     rw [← dotProduct_add, ← Matrix.add_mulVec, hz, dotProduct_zero]
   have hK_nn := Complex.nonneg_iff.mp (hK.dotProduct_mulVec_nonneg z)
@@ -1818,56 +1817,6 @@ theorem isSeparable_twoByThree_of_product_kernel
       ⟨hPPT.2, by rw [partialTransposeB_partialTransposeB]; exact hPPT.1⟩
     exact (isSeparable_partialTransposeB_iff ρ).mp (hdirect hPT_PPT hw hk_pt)
 
-
-theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
-    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u = 0 := by
-  by_cases h01 : u 0 = 0 ∧ u 1 = 0
-  · refine ⟨![1, 0, 0], fun h => one_ne_zero (congrFun h 0), ?_⟩
-    simp [dotProduct, Fin.sum_univ_three, h01.1]
-  · refine ⟨![-star (u 1), star (u 0), 0], ?_, ?_⟩
-    · intro h
-      apply h01
-      have h1 : u 1 = 0 := star_eq_zero.mp (neg_eq_zero.mp (congrFun h 0))
-      have h0 : u 0 = 0 := star_eq_zero.mp (congrFun h 1)
-      exact ⟨h0, h1⟩
-    · simp [dotProduct, Fin.sum_univ_three]
-      ring
-
-theorem exists_orthog_fin3_of_two (u₁ u₂ : Fin 3 → ℂ) :
-    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u₁ = 0 ∧ star v ⬝ᵥ u₂ = 0 := by
-  have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := fun x => by fin_cases x <;> simp
-  let c : Fin 3 → ℂ :=
-    ![star (u₁ 1 * u₂ 2 - u₁ 2 * u₂ 1),
-      star (u₁ 2 * u₂ 0 - u₁ 0 * u₂ 2),
-      star (u₁ 0 * u₂ 1 - u₁ 1 * u₂ 0)]
-  by_cases hc : c ≠ 0
-  · refine ⟨c, hc, ?_, ?_⟩
-    · simp [c, dotProduct, Fin.sum_univ_three]
-      ring
-    · simp [c, dotProduct, Fin.sum_univ_three]
-      ring
-  · have hc0 : c = 0 := not_not.mp hc
-    have hm0 : u₁ 1 * u₂ 2 - u₁ 2 * u₂ 1 = 0 := star_eq_zero.mp (congrFun hc0 0)
-    have hm1 : u₁ 2 * u₂ 0 - u₁ 0 * u₂ 2 = 0 := star_eq_zero.mp (congrFun hc0 1)
-    have hm2 : u₁ 0 * u₂ 1 - u₁ 1 * u₂ 0 = 0 := star_eq_zero.mp (congrFun hc0 2)
-    by_cases hu₁ : u₁ = 0
-    · obtain ⟨v, hv_ne, hv₂⟩ := exists_orthog_single_fin3 u₂
-      refine ⟨v, hv_ne, ?_, hv₂⟩
-      rw [hu₁, dotProduct_zero]
-    · obtain ⟨v, hv_ne, hv₁⟩ := exists_orthog_single_fin3 u₁
-      refine ⟨v, hv_ne, hv₁, ?_⟩
-      have hex : ∃ k : Fin 3, u₁ k ≠ 0 := by
-        by_contra hall; apply hu₁; ext k; by_contra hk; exact hall ⟨k, hk⟩
-      rcases hex with ⟨k, hk⟩
-      have hmul : u₁ k * (star v ⬝ᵥ u₂) = 0 := by
-        have hv₁_exp : star (v 0) * u₁ 0 + star (v 1) * u₁ 1 + star (v 2) * u₁ 2 = 0 := by
-          simpa [dotProduct, Fin.sum_univ_three] using hv₁
-        simp only [dotProduct, Fin.sum_univ_three]
-        rcases hfin3 k with rfl | rfl | rfl
-        · linear_combination u₂ 0 * hv₁_exp + star (v 1) * hm2 - star (v 2) * hm1
-        · linear_combination u₂ 1 * hv₁_exp - star (v 0) * hm2 + star (v 2) * hm0
-        · linear_combination u₂ 2 * hv₁_exp + star (v 0) * hm1 - star (v 1) * hm0
-      exact (mul_eq_zero.mp hmul).resolve_left hk
 
 /-- **Størmer Two-Qubit (`M_2(ℂ) → M_2(ℂ)`) Positive-Map Decomposability Theorem (1963)**:
 every `1`-positive linear map `Φ : M_2(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable. -/

@@ -12,7 +12,6 @@ Builds directly on `TruthMines.Core.InformationTheory.Quantum.ChoiKraus` (`liftL
 
 ## Main definitions
 * `IsKPositive k Φ`: `liftLeft (Fin k) Φ` (`id_k ⊗ Φ`) preserves `Matrix.PosSemidef`.
-* `transposeLinearMap m`: matrix transposition `X ↦ Xᵀ` as a `ℂ`-linear map.
 * `IsDecomposableMap Φ`: `Φ = Φ₁ + Φ₂ ∘ T` for completely positive `Φ₁, Φ₂`.
 * `mapOfChoi C`: inverse Choi–Jamiołkowski bijection.
 * `swapBipartiteMatrix C` & `swapChoiMap Φ`: tensor-factor swap duality between maps
@@ -87,17 +86,12 @@ theorem choiMatrix_add {m n : Type*} [DecidableEq m]
   ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
   simp [choiMatrix_apply]
 
-/-- Transpose linear map `X ↦ Xᵀ` on `Matrix m m ℂ`. -/
-def transposeLinearMap (m : Type*) : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ where
-  toFun X := Xᵀ
-  map_add' _ _ := Matrix.transpose_add _ _
-  map_smul' _ _ := Matrix.transpose_smul _ _
-
 theorem choiMatrix_comp_transpose {m n : Type*} [DecidableEq m]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    choiMatrix (Φ.comp (transposeLinearMap m)) = partialTransposeA (choiMatrix Φ) := by
+    choiMatrix (Φ.comp (Matrix.transposeLinearEquiv m m ℂ ℂ).toLinearMap) =
+      partialTransposeA (choiMatrix Φ) := by
   ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-  simp [choiMatrix_apply, transposeLinearMap, partialTransposeA, Matrix.transpose_single]
+  simp [choiMatrix_apply, partialTransposeA, Matrix.transpose_single]
 
 /-! ### `k`-Positivity, bridge to `ChoiKraus`, and decomposability -/
 
@@ -154,7 +148,7 @@ def IsDecomposableMap {m n : Type*} [Fintype m] [Fintype n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   ∃ Φ₁ Φ₂ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ,
     IsCompletelyPositive Φ₁ ∧ IsCompletelyPositive Φ₂ ∧
-      Φ = Φ₁ + Φ₂.comp (transposeLinearMap m)
+      Φ = Φ₁ + Φ₂.comp (Matrix.transposeLinearEquiv m m ℂ ℂ).toLinearMap
 
 /-! ### Complex polarization and quadratic-form positivity -/
 
@@ -701,8 +695,8 @@ private theorem isDecomposableMap_swapChoiMap {m n : Type*} [Fintype m] [Fintype
   have hP'_psd : P'.PosSemidef :=
     posSemidef_swapBipartiteMatrix ((isCompletelyPositive_iff_choiMatrix_posSemidef Ψ₁).mp hCP₁)
   have hQ'_psd : Q'.PosSemidef :=
-    posSemidef_transpose (posSemidef_swapBipartiteMatrix
-      ((isCompletelyPositive_iff_choiMatrix_posSemidef Ψ₂).mp hCP₂))
+    (posSemidef_swapBipartiteMatrix
+      ((isCompletelyPositive_iff_choiMatrix_posSemidef Ψ₂).mp hCP₂)).transpose
   refine ⟨mapOfChoi P', mapOfChoi Q',
     (isCompletelyPositive_iff_choiMatrix_posSemidef _).mpr
       (by rw [choiMatrix_mapOfChoi]; exact hP'_psd),

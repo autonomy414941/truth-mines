@@ -16,7 +16,8 @@ Proves unconditionally from first principles:
      `isDecomposableMap_of_isOnePositive_fin2_fin3` and
      `isDecomposableMap_of_isOnePositive_fin3_fin2`: every positive linear map
      `M_2(ℂ) →ₗ[ℂ] M_3(ℂ)` or `M_3(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable.
-2. **Yang–Leung–Tang (2016) Theorem 1.1 / Christandl–Müller-Hermes (2017)** (`3 ⊗ 3`):
+2. **Yang–Leung–Tang (2016, Theorem 3.2 and Corollary 3.6 / Remark 3.7)** (`3 ⊗ 3`, resolving
+   the **Sanpera–Bruß–Lewenstein (2001)** conjecture):
    * `isDecomposableMap_of_isTwoPositive_fin3_fin3`: every `2`-positive linear map
      `M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is decomposable.
    * `inSchmidtCone_two_of_isPPT_fin3_fin3`: every two-qutrit (`ℂ³ ⊗ ℂ³`) `IsPPT` operator lies in
@@ -191,7 +192,57 @@ private theorem rArg_plaquette_eq_zero {z₀ z₁ z₂ z₃ : ℂ}
 /-- **Discrete Grid-Plaquette Winding-Number Root Theorem**:
 if `f : ℂ → ℂ` is continuous and on some circle `|z| = R` (`R > 0`) aligns in the open right
 half-plane with `e^{i m θ}` for a nonzero integer `m ≠ 0`, then `f` has a zero in `ℂ`. -/
-theorem exists_zero_of_winding_asymptotic
+private theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
+    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u = 0 := by
+  by_cases h01 : u 0 = 0 ∧ u 1 = 0
+  · refine ⟨![1, 0, 0], fun h => one_ne_zero (congrFun h 0), ?_⟩
+    simp [dotProduct, Fin.sum_univ_three, h01.1]
+  · refine ⟨![-star (u 1), star (u 0), 0], ?_, ?_⟩
+    · intro h
+      apply h01
+      have h1 : u 1 = 0 := star_eq_zero.mp (neg_eq_zero.mp (congrFun h 0))
+      have h0 : u 0 = 0 := star_eq_zero.mp (congrFun h 1)
+      exact ⟨h0, h1⟩
+    · simp [dotProduct, Fin.sum_univ_three]
+      ring
+
+private theorem exists_orthog_fin3_of_two (u₁ u₂ : Fin 3 → ℂ) :
+    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u₁ = 0 ∧ star v ⬝ᵥ u₂ = 0 := by
+  have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := fun x => by fin_cases x <;> simp
+  let c : Fin 3 → ℂ :=
+    ![star (u₁ 1 * u₂ 2 - u₁ 2 * u₂ 1),
+      star (u₁ 2 * u₂ 0 - u₁ 0 * u₂ 2),
+      star (u₁ 0 * u₂ 1 - u₁ 1 * u₂ 0)]
+  by_cases hc : c ≠ 0
+  · refine ⟨c, hc, ?_, ?_⟩
+    · simp [c, dotProduct, Fin.sum_univ_three]
+      ring
+    · simp [c, dotProduct, Fin.sum_univ_three]
+      ring
+  · have hc0 : c = 0 := not_not.mp hc
+    have hm0 : u₁ 1 * u₂ 2 - u₁ 2 * u₂ 1 = 0 := star_eq_zero.mp (congrFun hc0 0)
+    have hm1 : u₁ 2 * u₂ 0 - u₁ 0 * u₂ 2 = 0 := star_eq_zero.mp (congrFun hc0 1)
+    have hm2 : u₁ 0 * u₂ 1 - u₁ 1 * u₂ 0 = 0 := star_eq_zero.mp (congrFun hc0 2)
+    by_cases hu₁ : u₁ = 0
+    · obtain ⟨v, hv_ne, hv₂⟩ := exists_orthog_single_fin3 u₂
+      refine ⟨v, hv_ne, ?_, hv₂⟩
+      rw [hu₁, dotProduct_zero]
+    · obtain ⟨v, hv_ne, hv₁⟩ := exists_orthog_single_fin3 u₁
+      refine ⟨v, hv_ne, hv₁, ?_⟩
+      have hex : ∃ k : Fin 3, u₁ k ≠ 0 := by
+        by_contra hall; apply hu₁; ext k; by_contra hk; exact hall ⟨k, hk⟩
+      rcases hex with ⟨k, hk⟩
+      have hmul : u₁ k * (star v ⬝ᵥ u₂) = 0 := by
+        have hv₁_exp : star (v 0) * u₁ 0 + star (v 1) * u₁ 1 + star (v 2) * u₁ 2 = 0 := by
+          simpa [dotProduct, Fin.sum_univ_three] using hv₁
+        simp only [dotProduct, Fin.sum_univ_three]
+        rcases hfin3 k with rfl | rfl | rfl
+        · linear_combination u₂ 0 * hv₁_exp + star (v 1) * hm2 - star (v 2) * hm1
+        · linear_combination u₂ 1 * hv₁_exp - star (v 0) * hm2 + star (v 2) * hm0
+        · linear_combination u₂ 2 * hv₁_exp + star (v 0) * hm1 - star (v 1) * hm0
+      exact (mul_eq_zero.mp hmul).resolve_left hk
+
+private theorem exists_zero_of_winding_asymptotic
     {f : ℂ → ℂ} (hf : Continuous f) {R : ℝ} (hR : 0 < R) {m : ℤ} (hm : m ≠ 0)
     (halign : ∀ θ : ℝ,
       0 < (star (Complex.exp ((m : ℂ) * (θ : ℂ) * Complex.I)) *
@@ -1499,7 +1550,7 @@ private theorem psd_fin3_eq_pureProj_of_two_indep_ker
         _ = 0 := by simp [dotProduct_add, dotProduct_smul, hqx₁, hqx₂]
     exact hnq hqq0
   have hquad_ne : star q ⬝ᵥ S.mulVec q ≠ 0 := fun h0 =>
-    hSq_ne ((posSemidef_dotProduct_mulVec_eq_zero_iff hS q).mp h0)
+    hSq_ne (hS.dotProduct_mulVec_zero_iff.mp h0)
   have hquad_nn := Complex.nonneg_iff.mp (hS.dotProduct_mulVec_nonneg q)
   let γ : ℝ := (star q ⬝ᵥ S.mulVec q).re
   have hquad_eq : star q ⬝ᵥ S.mulVec q = (γ : ℂ) := Complex.ext rfl hquad_nn.2.symm
@@ -2765,7 +2816,7 @@ private theorem exists_product_orthog_ker_twoByThree_two_two
     have hq0 : star (vecTensor e₀ w₀) ⬝ᵥ ρ.mulVec (vecTensor e₀ w₀) = 0 := by
       rw [hA_quad, hAw₀, dotProduct_zero]
     have hρ0 : ρ.mulVec (vecTensor e₀ w₀) = 0 :=
-      (posSemidef_dotProduct_mulVec_eq_zero_iff hPPT.1 _).mp hq0
+      hPPT.1.dotProduct_mulVec_zero_iff.mp hq0
     exact Or.inl (isSeparable_twoByThree_of_product_kernel hPPT he₀ hw₀_ne (Or.inl hρ0))
   · have hA_triv : ∀ w₀ : Fin 3 → ℂ, A.mulVec w₀ = 0 → w₀ = 0 := by
       intro w₀ hw₀; by_contra hne; exact hkerA ⟨w₀, hne, hw₀⟩
@@ -3208,7 +3259,7 @@ theorem isSeparable_of_isPPT_threeByTwo
     (fun _ hΦ => isDecomposableMap_of_isOnePositive_fin3_fin2 hΦ) ρ hPPT
 
 /-- **Yang–Leung–Tang Two-Qutrit (`M_3(ℂ) → M_3(ℂ)`) `2`-Positive Decomposability Theorem
-(2016, Theorem 1.1)**: every `2`-positive linear map `Φ : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is decomposable
+(2016, Theorem 3.2)**: every `2`-positive linear map `Φ : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is decomposable
 (`IsDecomposableMap Φ`). -/
 theorem isDecomposableMap_of_isTwoPositive_fin3_fin3
     {Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ}
@@ -3217,9 +3268,9 @@ theorem isDecomposableMap_of_isTwoPositive_fin3_fin3
   (twoPositive_decomposable_of_onePositive_decomposable
     (fun _ hκ => isDecomposableMap_of_isOnePositive_fin2_fin3 hκ)).1 Φ hΦ
 
-/-- **Yang–Leung–Tang (2016) / Christandl–Müller-Hermes (2017) Two-Qutrit (`3 ⊗ 3`) PPT
-Schmidt-Number-`≤ 2` Theorem**: every positive-partial-transpose (`IsPPT`) operator on `ℂ³ ⊗ ℂ³`
-lies in `InSchmidtCone 2`. -/
+/-- **Yang–Leung–Tang Two-Qutrit (`3 ⊗ 3`) PPT Schmidt-Number-`≤ 2` Theorem (2016,
+Corollary 3.6 / Remark 3.7, resolving the Sanpera–Bruß–Lewenstein 2001 conjecture)**: every
+positive-partial-transpose (`IsPPT`) operator on `ℂ³ ⊗ ℂ³` lies in `InSchmidtCone 2`. -/
 theorem inSchmidtCone_two_of_isPPT_fin3_fin3
     {ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ} (hPPT : IsPPT ρ) :
     InSchmidtCone 2 ρ :=
