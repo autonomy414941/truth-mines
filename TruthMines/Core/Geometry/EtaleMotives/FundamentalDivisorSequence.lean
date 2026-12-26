@@ -42,7 +42,7 @@ private theorem nativeCoproductExists (T : Scheme.{u}) {ι : Type u}
   exact ⟨⟨Sheaf.sheafifyCocone (colimit.cocone D),
     Sheaf.isColimitSheafifyCocone _ (colimit.isColimit D)⟩⟩
 
-local instance divisorHasCoproduct : HasCoproduct (pointDivisorSheaf X) :=
+instance divisorHasCoproduct : HasCoproduct (pointDivisorSheaf X) :=
   nativeCoproductExists X (pointDivisorSheaf X)
 
 abbrev divisorSheaf : Sheaf X.smallEtaleTopology Ab.{u} := ∐ (pointDivisorSheaf X)
@@ -208,7 +208,7 @@ theorem divisorStalkCoordinate_compare (p : ClosedPoint (X:=X)) (hp : underlying
 normalized order on the units of the actual generic stalk. -/
 theorem divisorMap_stalk_normalized (p : ClosedPoint (X:=X)) (hp : underlyingPoint s = p.val) :
     (fiber s).map (divisorMap hd hreg) ≫ (divisorStalkCoordinate hd hreg s p hp).hom =
-      (pushGmFiberIso (genericInclusion X) s).hom ≫
+      (pushGmFiberIso (ChowPush.genericMap X) s).hom ≫
         valuationDvrUnits s hd hreg (hp.symm ▸ (TruthMines.Core.Geometry.EtaleMotives.RegularCurve.closed_iff hd).1 p.property) := by
   rw [divisorStalkCoordinate_compare,← Category.assoc,← Functor.map_comp]
   have h : divisorMap hd hreg ≫ sumDivisorMap X hd hreg = quotientπ X := by simp [divisorMap]

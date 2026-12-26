@@ -1,4 +1,5 @@
 module
+public import TruthMines.Core.Geometry.EtaleMotives.DiscreteTameSymbol
 public import Mathlib.RingTheory.OrderOfVanishing.Noetherian
 public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.Algebra.Group.TypeTags.Hom
@@ -21,17 +22,14 @@ namespace TruthMines.Core.Geometry.EtaleMotives.DvrUnitOrder
 variable (R K : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   [Field K] [Algebra R K] [IsFractionRing R K]
 
-def unitOrder : Additive Kˣ →+ ℤ :=
-  (WithZero.unitsWithZeroEquiv.toMonoidHom.comp
-    (Units.map (Ring.ordFrac R : K →*₀ WithZero (Multiplicative ℤ)).toMonoidHom)).toAdditiveLeft
+def unitOrder : Additive Kˣ →+ ℤ where
+  toFun u := DiscreteTame.order R u.toMul
+  map_zero' := DiscreteTame.order_one R
+  map_add' u v := DiscreteTame.order_mul R u.toMul v.toMul
 
 theorem unitOrder_spec (u : Additive Kˣ) :
     (WithZero.exp (unitOrder R K u) : WithZero (Multiplicative ℤ)) = Ring.ordFrac R u.toMul.val := by
-  change (↑(WithZero.unitsWithZeroEquiv
-    (Units.map (Ring.ordFrac R : K →*₀ WithZero (Multiplicative ℤ)).toMonoidHom u.toMul)) :
-      WithZero (Multiplicative ℤ)) = _
-  rw [WithZero.coe_unitsWithZeroEquiv_eq_units_val]
-  rfl
+  exact WithZero.exp_log ((map_ne_zero (Ring.ordFrac (K := K) R)).mpr u.toMul.ne_zero)
 
 theorem unitOrder_uniformizer {π : R} (hπ : Irreducible π) :
     unitOrder R K (Additive.ofMul (Units.mk0 (algebraMap R K π)
@@ -51,37 +49,14 @@ theorem unitOrder_surjective : Function.Surjective (unitOrder R K) := by
 abbrev unitsMap : Additive Rˣ →+ Additive Kˣ :=
   (Units.map (algebraMap R K).toMonoidHom).toAdditive
 
-theorem unitsMap_injective : Function.Injective (unitsMap R K) := by
-  intro a b h
-  apply congrArg Additive.ofMul
-  apply Units.ext
-  apply IsFractionRing.injective R K
-  exact congrArg (fun c : Additive Kˣ => c.toMul.val) h
-
 theorem unitOrder_kernel (u : Additive Kˣ) :
     unitOrder R K u = 0 ↔ ∃ a : Additive Rˣ, unitsMap R K a = u := by
-  have h : unitOrder R K u = 0 ↔ Ring.ordFrac R u.toMul.val = 1 := by
-    constructor
-    · intro hx
-      rw [← unitOrder_spec R K,hx]
-      rfl
-    · intro hx
-      apply WithZero.exp_injective
-      rw [unitOrder_spec,hx]
-      rfl
-  rw [h]
   constructor
   · intro hu
-    have ht : u.toMul.val ∈ MonoidHom.mker (Ring.ordFrac R) := hu
-    rw [Ring.mker_ordFrac_eq_isUnitSubmonoid (R:=R) (K:=K)] at ht
-    obtain ⟨a,ha,he⟩ := ht
-    obtain ⟨v,hv⟩ := (show IsUnit a from ha)
-    refine ⟨Additive.ofMul v,congrArg Additive.ofMul (Units.ext ?_)⟩
-    change algebraMap R K v.val = u.toMul.val
-    rw [hv]
-    exact he
+    obtain ⟨a,ha⟩ := DiscreteTame.exists_unit R u.toMul hu
+    exact ⟨Additive.ofMul a,congrArg Additive.ofMul ha⟩
   · rintro ⟨a,rfl⟩
-    exact Ring.ordFrac_of_isUnit (K:=K) a.toMul.isUnit
+    exact DiscreteTame.order_of_unit R a.toMul
 end TruthMines.Core.Geometry.EtaleMotives.DvrUnitOrder
 end
 
@@ -133,38 +108,38 @@ theorem gmFiberIso_natural :
 
 section Curve
 variable (X) [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
-abbrev genericGm := gmPush (genericInclusion X)
-abbrev gmToGeneric := gmToPush (genericInclusion X)
+abbrev genericGm := gmPush (ChowPush.genericMap X)
+abbrev gmToGeneric := gmToPush (ChowPush.genericMap X)
 abbrev quotientDivisor := cokernel (gmToGeneric X)
 abbrev quotientπ := cokernel.π (gmToGeneric X)
 variable {X}
 variable (hd : krullDim X = 1) (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
 
 def quotientFiberIso :
-    (fiber s).obj (quotientDivisor X) ≅ cokernel (unitsPullMap (genericInclusion X) s) :=
+    (fiber s).obj (quotientDivisor X) ≅ cokernel (unitsPullMap (ChowPush.genericMap X) s) :=
   PreservesCokernel.iso (fiber s) (gmToGeneric X) ≪≫
-    cokernel.mapIso _ _ (gmFiberIso s) (pushGmFiberIso (genericInclusion X) s)
-      (gmFiberIso_natural (genericInclusion X) s)
+    cokernel.mapIso _ _ (gmFiberIso s) (pushGmFiberIso (ChowPush.genericMap X) s)
+      (gmFiberIso_natural (ChowPush.genericMap X) s)
 
 theorem quotientFiberIso_π :
     (fiber s).map (quotientπ X) ≫ (quotientFiberIso s).hom =
-      (pushGmFiberIso (genericInclusion X) s).hom ≫
-        cokernel.π (unitsPullMap (genericInclusion X) s) := by
+      (pushGmFiberIso (ChowPush.genericMap X) s).hom ≫
+        cokernel.π (unitsPullMap (ChowPush.genericMap X) s) := by
   simp [quotientFiberIso]
 
 include hd hreg in
 theorem unitsPull_injective :
-    Function.Injective (unitsPullMap (genericInclusion X) s) := by
+    Function.Injective (unitsPullMap (ChowPush.genericMap X) s) := by
   letI : IsDomain (germRing s) := geometricGermDomain s hd hreg
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
   intro a b hab
   apply congrArg Additive.ofMul
   apply Units.ext
-  apply IsFractionRing.injective (germRing s) (pushedRingStalk (genericInclusion X) s)
-  exact congrArg (fun u : Additive (pushedRingStalk (genericInclusion X) s)ˣ => u.toMul.val) hab
+  apply IsFractionRing.injective (germRing s) (pushedRingStalk (ChowPush.genericMap X) s)
+  exact congrArg (fun u : Additive (pushedRingStalk (ChowPush.genericMap X) s)ˣ => u.toMul.val) hab
 
 include hd hreg in
 theorem mono_gmToGeneric : Mono (gmToGeneric X) := by
@@ -173,11 +148,11 @@ theorem mono_gmToGeneric : Mono (gmToGeneric X) := by
   let z := (Scheme.SpecToEquivOfField (SeparableClosure (X.residueField p)) X).symm
     ⟨p, CommRingCat.ofHom (algebraMap (X.residueField p) _)⟩
   change Mono ((fiber z).map (gmToGeneric X))
-  haveI : Mono (unitsPullMap (genericInclusion X) z) :=
+  haveI : Mono (unitsPullMap (ChowPush.genericMap X) z) :=
     (AddCommGrpCat.mono_iff_injective _).2 (unitsPull_injective z hd hreg)
-  haveI : Mono ((gmFiberIso z).hom ≫ unitsPullMap (genericInclusion X) z) := inferInstance
+  haveI : Mono ((gmFiberIso z).hom ≫ unitsPullMap (ChowPush.genericMap X) z) := inferInstance
   rw [← gmFiberIso_natural] at this
-  exact mono_of_mono _ (pushGmFiberIso (genericInclusion X) z).hom
+  exact mono_of_mono _ (pushGmFiberIso (ChowPush.genericMap X) z).hom
 
 include hd hreg in
 theorem genericFiberZero (hx : underlyingPoint s = genericPoint X) :
@@ -186,16 +161,16 @@ theorem genericFiberZero (hx : underlyingPoint s = genericPoint X) :
     change IsField (X.presheaf.stalk (underlyingPoint s))
     rw [hx]
     exact TruthMines.Core.Geometry.EtaleMotives.RegularCurve.stalk_generic_field (X:=X))).toField
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
-  have hbij : Function.Bijective (germPullMap (genericInclusion X) s) :=
+  have hbij : Function.Bijective (germPullMap (ChowPush.genericMap X) s) :=
     (IsFractionRing.self_iff_bijective _).1 inferInstance
-  haveI : IsIso (germPullMap (genericInclusion X) s) :=
+  haveI : IsIso (germPullMap (ChowPush.genericMap X) s) :=
     (ConcreteCategory.isIso_iff_bijective _).2 hbij
-  letI : Epi (unitsPullMap (genericInclusion X) s) := inferInstance
-  exact (IsZero.of_iso (isZero_cokernel_of_epi (unitsPullMap (genericInclusion X) s)) (quotientFiberIso s))
+  letI : Epi (unitsPullMap (ChowPush.genericMap X) s) := inferInstance
+  exact (IsZero.of_iso (isZero_cokernel_of_epi (unitsPullMap (ChowPush.genericMap X) s)) (quotientFiberIso s))
 
 theorem geometricDvrAtClosed (hx : underlyingPoint s ≠ genericPoint X) :
     @IsDiscreteValuationRing (germRing s) _ (geometricGermDomain s hd hreg) :=
@@ -205,79 +180,79 @@ section Valuation
 variable (hx : underlyingPoint s ≠ genericPoint X)
 include hd hreg hx in
 def valuationDvrUnits :
-    AddCommGrpCat.of (Additive (pushedRingStalk (genericInclusion X) s)ˣ) ⟶ AddCommGrpCat.of (ULift.{u} ℤ) := by
+    AddCommGrpCat.of (Additive (pushedRingStalk (ChowPush.genericMap X) s)ˣ) ⟶ AddCommGrpCat.of (ULift.{u} ℤ) := by
   letI : IsDomain (germRing s) := geometricGermDomain s hd hreg
   letI : IsDiscreteValuationRing (germRing s) := geometricDvrAtClosed s hd hreg hx
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
-  letI : Field (pushedRingStalk (genericInclusion X) s) :=
+  letI : Field (pushedRingStalk (ChowPush.genericMap X) s) :=
     IsFractionRing.toField (germRing s)
   exact AddCommGrpCat.ofHom ((AddEquiv.ulift : ULift.{u} ℤ ≃+ ℤ).symm.toAddMonoidHom.comp
-    (unitOrder (germRing s) (pushedRingStalk (genericInclusion X) s)))
+    (unitOrder (germRing s) (pushedRingStalk (ChowPush.genericMap X) s)))
 
 theorem valuationDvrUnits_surj : Function.Surjective (valuationDvrUnits s hd hreg hx) := by
   letI : IsDomain (germRing s) := geometricGermDomain s hd hreg
   letI : IsDiscreteValuationRing (germRing s) := geometricDvrAtClosed s hd hreg hx
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
-  letI : Field (pushedRingStalk (genericInclusion X) s) :=
+  letI : Field (pushedRingStalk (ChowPush.genericMap X) s) :=
     IsFractionRing.toField (germRing s)
   exact (AddEquiv.ulift : ULift.{u} ℤ ≃+ ℤ).symm.surjective.comp
-    (unitOrder_surjective (germRing s) (pushedRingStalk (genericInclusion X) s))
+    (unitOrder_surjective (germRing s) (pushedRingStalk (ChowPush.genericMap X) s))
 
-theorem valuationDvrUnits_kernel (u : Additive (pushedRingStalk (genericInclusion X) s)ˣ) :
+theorem valuationDvrUnits_kernel (u : Additive (pushedRingStalk (ChowPush.genericMap X) s)ˣ) :
     valuationDvrUnits s hd hreg hx u = 0 ↔
-      ∃ a : Additive (germRing s)ˣ, unitsPullMap (genericInclusion X) s a = u := by
+      ∃ a : Additive (germRing s)ˣ, unitsPullMap (ChowPush.genericMap X) s a = u := by
   letI : IsDomain (germRing s) := geometricGermDomain s hd hreg
   letI : IsDiscreteValuationRing (germRing s) := geometricDvrAtClosed s hd hreg hx
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
-  letI : Field (pushedRingStalk (genericInclusion X) s) :=
+  letI : Field (pushedRingStalk (ChowPush.genericMap X) s) :=
     IsFractionRing.toField (germRing s)
-  change ULift.up (unitOrder (germRing s) (pushedRingStalk (genericInclusion X) s) u) = ULift.up 0 ↔ _
+  change ULift.up (unitOrder (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) u) = ULift.up 0 ↔ _
   rw [ULift.up.injEq]
-  exact unitOrder_kernel (germRing s) (pushedRingStalk (genericInclusion X) s) u
+  exact unitOrder_kernel (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) u
 
 theorem valuationDvrUnits_uniformizer (r : germRing s) (hr : Irreducible r)
-    (u : Additive (pushedRingStalk (genericInclusion X) s)ˣ)
-    (hu : u.toMul.val = germPullMap (genericInclusion X) s r) :
+    (u : Additive (pushedRingStalk (ChowPush.genericMap X) s)ˣ)
+    (hu : u.toMul.val = germPullMap (ChowPush.genericMap X) s r) :
     valuationDvrUnits s hd hreg hx u = 1 := by
   letI : IsDomain (germRing s) := geometricGermDomain s hd hreg
   letI : IsDiscreteValuationRing (germRing s) := geometricDvrAtClosed s hd hreg hx
-  letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-    (germPullMap (genericInclusion X) s).hom.toAlgebra
-  letI : IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) :=
+  letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+    (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+  letI : IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
     genericPushedRingFraction s hd hreg
-  letI : Field (pushedRingStalk (genericInclusion X) s) :=
+  letI : Field (pushedRingStalk (ChowPush.genericMap X) s) :=
     IsFractionRing.toField (germRing s)
   apply ULift.ext
   apply WithZero.exp_injective
-  change WithZero.exp (unitOrder (germRing s) (pushedRingStalk (genericInclusion X) s) u) = _
+  change WithZero.exp (unitOrder (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) u) = _
   rw [unitOrder_spec,hu]
   exact Ring.ordFrac_irreducible hr
 
-theorem valuationDvrUnits_zero : unitsPullMap (genericInclusion X) s ≫ valuationDvrUnits s hd hreg hx = 0 := by
+theorem valuationDvrUnits_zero : unitsPullMap (ChowPush.genericMap X) s ≫ valuationDvrUnits s hd hreg hx = 0 := by
   apply ConcreteCategory.hom_ext
   intro u
-  change valuationDvrUnits s hd hreg hx (unitsPullMap (genericInclusion X) s u) = 0
+  change valuationDvrUnits s hd hreg hx (unitsPullMap (ChowPush.genericMap X) s u) = 0
   exact (valuationDvrUnits_kernel s hd hreg hx _).2 ⟨u,rfl⟩
 
 def valuationQuotient :
-    cokernel (unitsPullMap (genericInclusion X) s) ⟶ AddCommGrpCat.of (ULift.{u} ℤ) :=
+    cokernel (unitsPullMap (ChowPush.genericMap X) s) ⟶ AddCommGrpCat.of (ULift.{u} ℤ) :=
   cokernel.desc _ (valuationDvrUnits s hd hreg hx) (valuationDvrUnits_zero s hd hreg hx)
 
 theorem valuationQuotient_π :
-    cokernel.π (unitsPullMap (genericInclusion X) s) ≫ valuationQuotient s hd hreg hx =
+    cokernel.π (unitsPullMap (ChowPush.genericMap X) s) ≫ valuationQuotient s hd hreg hx =
       valuationDvrUnits s hd hreg hx := cokernel.π_desc _ _ _
 
 instance valuationQuotient_isIso : IsIso (valuationQuotient s hd hreg hx) := by
-  let q := cokernel.π (unitsPullMap (genericInclusion X) s)
+  let q := cokernel.π (unitsPullMap (ChowPush.genericMap X) s)
   have H := valuationQuotient_π s hd hreg hx
   haveI : Epi (valuationQuotient s hd hreg hx) := by
     apply (AddCommGrpCat.epi_iff_surjective _).2
@@ -295,7 +270,7 @@ instance valuationQuotient_isIso : IsIso (valuationQuotient s hd hreg hx) := by
     rw [hu,hz] at hh
     obtain ⟨a,ha⟩ := (valuationDvrUnits_kernel s hd hreg hx u).1 hh.symm
     rw [← hu,← ha]
-    exact ConcreteCategory.congr_hom (cokernel.condition (unitsPullMap (genericInclusion X) s)) a
+    exact ConcreteCategory.congr_hom (cokernel.condition (unitsPullMap (ChowPush.genericMap X) s)) a
   exact isIso_of_mono_of_epi _
 
 def divisorFiberOrder :
@@ -304,9 +279,9 @@ def divisorFiberOrder :
 
 theorem divisorFiberOrder_π :
     (fiber s).map (quotientπ X) ≫ (divisorFiberOrder s hd hreg hx).hom =
-      (pushGmFiberIso (genericInclusion X) s).hom ≫ valuationDvrUnits s hd hreg hx := by
+      (pushGmFiberIso (ChowPush.genericMap X) s).hom ≫ valuationDvrUnits s hd hreg hx := by
   change (fiber s).map (quotientπ X) ≫ (quotientFiberIso s).hom ≫ valuationQuotient s hd hreg hx =
-    (pushGmFiberIso (genericInclusion X) s).hom ≫ valuationDvrUnits s hd hreg hx
+    (pushGmFiberIso (ChowPush.genericMap X) s).hom ≫ valuationDvrUnits s hd hreg hx
   rw [← Category.assoc,quotientFiberIso_π,Category.assoc,valuationQuotient_π]
 
 end Valuation

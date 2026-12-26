@@ -36,22 +36,20 @@ set_option maxHeartbeats 120000
 universe u
 namespace TruthMines.Core.Geometry.EtaleMotives.CurveDivisorSection
 variable {X : Scheme.{u}} [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
-abbrev Y := genericScheme X
-abbrev j := genericInclusion X
 
 def rationalSection (r : X.functionFieldˣ) (V : X.Etale) :
     (genericGm X).obj.obj (op V) :=
   Additive.ofMul (Units.map
     (((Scheme.ΓSpecIso (X.presheaf.stalk (genericPoint X))).inv ≫
-      (pullback.snd V.hom (genericInclusion X)).appTop).hom.toMonoidHom) r)
+      (pullback.snd V.hom (ChowPush.genericMap X)).appTop).hom.toMonoidHom) r)
 
 theorem rationalSection_natural (r : X.functionFieldˣ) {V W : X.Etale} (g : V ⟶ W) :
     (genericGm X).obj.map g.op (rationalSection r W) = rationalSection r V := by
   apply congrArg Additive.ofMul
   apply Units.ext
   change (((Scheme.ΓSpecIso (X.presheaf.stalk (genericPoint X))).inv ≫
-    (pullback.snd W.hom (genericInclusion X)).appTop ≫
-    ((etaleBase (genericInclusion X)).map g).left.appTop) r.val) = _
+    (pullback.snd W.hom (ChowPush.genericMap X)).appTop ≫
+    ((etaleBase (ChowPush.genericMap X)).map g).left.appTop) r.val) = _
   rw [← Scheme.Hom.comp_appTop,etaleBase_map_snd]
   rfl
 
@@ -60,8 +58,8 @@ abbrev openObject (U : X.Opens) := (opensEtale X).obj U
 theorem rationalSection_of_regular (U : X.Opens) [Nonempty U] (a : Γ(X,U))
     (r : X.functionFieldˣ) (hr : r.val = X.germToFunctionField U a) :
     (rationalSection r (openObject U)).toMul.val =
-      (ringPullUnit (genericInclusion X)).app (op (openObject U)) (U.topIso.inv a) := by
-  have h : pullback.snd U.ι (genericInclusion X) ≫ ηU U = pullback.fst U.ι (genericInclusion X) := by
+      (ringPullUnit (ChowPush.genericMap X)).app (op (openObject U)) (U.topIso.inv a) := by
+  have h : pullback.snd U.ι (ChowPush.genericMap X) ≫ ηU U = pullback.fst U.ι (ChowPush.genericMap X) := by
     apply (cancel_mono U.ι).1
     rw [Category.assoc,genericInclusion_fac,pullback.condition]
   have htop : (ηU U).appTop = U.topIso.hom ≫ X.germToFunctionField U ≫
@@ -69,12 +67,12 @@ theorem rationalSection_of_regular (U : X.Opens) [Nonempty U] (a : Γ(X,U))
     apply (cancel_mono (Scheme.ΓSpecIso (X.presheaf.stalk (genericPoint X))).hom).1
     rw [Category.assoc,Category.assoc,Iso.inv_hom_id,Category.comp_id,genericInOpen_appTop]
   change (((Scheme.ΓSpecIso (X.presheaf.stalk (genericPoint X))).inv ≫
-    (pullback.snd U.ι (genericInclusion X)).appTop) r.val) =
-      (pullback.fst U.ι (genericInclusion X)).appTop (U.topIso.inv a)
+    (pullback.snd U.ι (ChowPush.genericMap X)).appTop) r.val) =
+      (pullback.fst U.ι (ChowPush.genericMap X)).appTop (U.topIso.inv a)
   rw [← h,Scheme.Hom.comp_appTop,htop,hr]
   change _ = (U.topIso.inv ≫ U.topIso.hom ≫ X.germToFunctionField U ≫
     (Scheme.ΓSpecIso (X.presheaf.stalk (genericPoint X))).inv ≫
-    (pullback.snd U.ι (genericInclusion X)).appTop) a
+    (pullback.snd U.ι (ChowPush.genericMap X)).appTop) a
   simp only [Iso.inv_hom_id_assoc]
   rfl
 
@@ -87,10 +85,10 @@ theorem quotientRational_zero_of_unit (U : X.Opens) [Nonempty U] (a : Γ(X,U))
   have hv : (gmToGeneric X).hom.app (op (openObject U)) v = rationalSection r (openObject U) := by
     apply congrArg Additive.ofMul
     apply Units.ext
-    change (ringPullUnit (genericInclusion X)).app (op (openObject U))
+    change (ringPullUnit (ChowPush.genericMap X)).app (op (openObject U))
         (U.topIso.inv u.val) = (rationalSection r (openObject U)).toMul.val
     rw [rationalSection_of_regular U a r hr]
-    change _ = (ringPullUnit (genericInclusion X)).app (op (openObject U)) (U.topIso.inv a)
+    change _ = (ringPullUnit (ChowPush.genericMap X)).app (op (openObject U)) (U.topIso.inv a)
     rw [show u.val = a from ha.unit_spec]
   rw [← hv]
   exact congrArg (fun f : gmSheaf X ⟶ quotientDivisor X => f.hom.app (op (openObject U)) v)
@@ -445,16 +443,16 @@ theorem globalClass_order_one :
   change (divisorFiberOrder s hd hreg hx).hom ((fiber s).map (quotientπ X) z) = 1
   have hh' := ConcreteCategory.congr_hom (divisorFiberOrder_π s hd hreg hx) z
   change (divisorFiberOrder s hd hreg hx).hom ((fiber s).map (quotientπ X) z) =
-    valuationDvrUnits s hd hreg hx ((pushGmFiberIso (genericInclusion X) s).hom z) at hh'
+    valuationDvrUnits s hd hreg hx ((pushGmFiberIso (ChowPush.genericMap X) s).hom z) at hh'
   rw [hh']
   apply valuationDvrUnits_uniformizer s hd hreg hx (TruthMines.Core.Geometry.EtaleMotives.CurveGeometricGerm.ordinaryMap s t) hirr
-  change (unitsStalkEval s (pullRing (genericInclusion X)) ((Φ s).toPresheafFiber V v
-    ((pullRing (genericInclusion X)) ⋙ TruthMines.Core.Geometry.EtaleMotives.unitsAbFunctor) a)).toMul.val = _
+  change (unitsStalkEval s (pullRing (ChowPush.genericMap X)) ((Φ s).toPresheafFiber V v
+    ((pullRing (ChowPush.genericMap X)) ⋙ TruthMines.Core.Geometry.EtaleMotives.unitsAbFunctor) a)).toMul.val = _
   rw [TruthMines.Core.Geometry.EtaleMotives.EtaleUnitStalk.unitsStalkEval_val]
-  change (Φ s).toPresheafFiber V v (pullRing (genericInclusion X)) a.toMul.val = _
-  have hval : a.toMul.val = (ringPullUnit (genericInclusion X)).app (op V) (E.U.topIso.inv E.a) :=
+  change (Φ s).toPresheafFiber V v (pullRing (ChowPush.genericMap X)) a.toMul.val = _
+  have hval : a.toMul.val = (ringPullUnit (ChowPush.genericMap X)).app (op V) (E.U.topIso.inv E.a) :=
     rationalSection_of_regular E.U E.a (rUnit E) rfl
-  rw [hval,← Point.toPresheafFiber_naturality_apply (Φ s) (ringPullUnit (genericInclusion X)) V v]
+  rw [hval,← Point.toPresheafFiber_naturality_apply (Φ s) (ringPullUnit (ChowPush.genericMap X)) V v]
   congr 1
   have hh := ordinaryGermMap_germ s x (TruthMines.Core.Geometry.EtaleMotives.CurveGeometricGerm.pointEq s) E.U hxU
   exact (ConcreteCategory.congr_hom hh E.a).symm

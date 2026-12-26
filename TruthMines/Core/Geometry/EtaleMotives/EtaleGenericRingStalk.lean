@@ -1,4 +1,5 @@
 module
+public import TruthMines.Core.Geometry.EtaleMotives.CurveGenericGraphField
 public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteFrames
 public import TruthMines.Core.Geometry.EtaleMotives.KummerSheaf
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleStructureGerm
@@ -482,16 +483,14 @@ set_option maxHeartbeats 120000
 universe u
 namespace TruthMines.Core.Geometry.EtaleMotives.CurveGenericStalk
 variable (X : Scheme.{u}) [IsIntegral X]
-abbrev genericScheme := Spec (X.presheaf.stalk (genericPoint X))
-abbrev genericInclusion : genericScheme X ⟶ X := X.fromSpecStalk (genericPoint X)
 
 variable {X}
 variable (U : X.Opens) [Nonempty U]
-abbrev ηU : genericScheme X ⟶ U :=
+abbrev ηU : ChowPush.genericSpec X ⟶ U :=
   U.fromSpecStalkOfMem (genericPoint X)
     (((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using (inferInstance : Nonempty U)))
 
-theorem genericInclusion_fac : ηU U ≫ U.ι = genericInclusion X :=
+theorem genericInclusion_fac : ηU U ≫ U.ι = ChowPush.genericMap X :=
   Scheme.Opens.fromSpecStalkOfMem_ι _ _ _
 
 theorem genericInOpen_appTop :
@@ -506,11 +505,11 @@ theorem genericInOpen_appTop :
   rw [Category.assoc,h,Category.assoc,← Spec.map_comp,Iso.inv_hom_id,Spec.map_id,Category.comp_id]
 
 theorem genericInOpen_fraction (hU : IsAffineOpen U) :
-    letI : Algebra Γ(U.toScheme,⊤) Γ(genericScheme X,⊤) := (ηU U).appTop.hom.toAlgebra
-    IsFractionRing Γ(U.toScheme,⊤) Γ(genericScheme X,⊤) := by
+    letI : Algebra Γ(U.toScheme,⊤) Γ(ChowPush.genericSpec X,⊤) := (ηU U).appTop.hom.toAlgebra
+    IsFractionRing Γ(U.toScheme,⊤) Γ(ChowPush.genericSpec X,⊤) := by
   let A := Γ(U.toScheme,⊤)
   let A₀ := Γ(X,U)
-  let B := Γ(genericScheme X,⊤)
+  let B := Γ(ChowPush.genericSpec X,⊤)
   let K := X.functionField
   let E : A ≃+* A₀ := U.topIso.commRingCatIsoToRingEquiv
   letI : Algebra A K := ((X.germToFunctionField U).hom.comp E.toRingHom).toAlgebra
@@ -543,9 +542,9 @@ theorem geometricGermDomain : IsDomain (germRing s) := by
 
 include hd hreg in
 theorem genericPushedRingFraction :
-    letI : Algebra (germRing s) (pushedRingStalk (genericInclusion X) s) :=
-      (germPullMap (genericInclusion X) s).hom.toAlgebra
-    IsFractionRing (germRing s) (pushedRingStalk (genericInclusion X) s) := by
+    letI : Algebra (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) :=
+      (germPullMap (ChowPush.genericMap X) s).hom.toAlgebra
+    IsFractionRing (germRing s) (pushedRingStalk (ChowPush.genericMap X) s) := by
   obtain ⟨U',hU,hx,-⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show underlyingPoint s ∈ (⊤ : X.Opens) by trivial)
   let U : X.Opens := U'

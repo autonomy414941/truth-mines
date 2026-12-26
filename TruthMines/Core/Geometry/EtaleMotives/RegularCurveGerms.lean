@@ -15,7 +15,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.AffineEtalePointColimit
 
 /-! # RegularCurveGerms
 
-Local rings and strict henselizations of regular integral curves. The DVR assertion is deduced from finite étale neighborhoods and uniformizer factorization, not postulated.
+Local rings and strict henselizations of regular integral curves. The DVR assertion is deduced from affine étale neighborhoods and uniformizer factorization, not postulated.
 -/
 
 @[expose] public section
