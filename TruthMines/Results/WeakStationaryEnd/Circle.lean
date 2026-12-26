@@ -73,7 +73,7 @@ lemma meanOfClosed {P : ℝ} {f g : Field} (hf : ContDiff ℝ ∞ f) (hg : ContD
 lemma growing {P a : ℝ} {f g w : Field} (hP : 0 < P) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hw : Continuous w) (hp : seam P g)
     (hz : ∀ t, mean P w t = 0)
-    (he : ∀ q, w q ≤ along ex f q + along ey g q + a * f q) :
+    (he : ∀ q : Plane, q.2 ∈ Icc 0 P → w q ≤ along ex f q + along ey g q + a * f q) :
     Monotone (fun t => exp (a*t) * mean P f t) := by
   have hd (t : ℝ) := (((hasDerivAt_id' t).const_mul a).exp).mul (diffMean hf P t)
   apply monotone_of_deriv_nonneg (fun t => (hd t).differentiableAt)
@@ -90,7 +90,7 @@ lemma growing {P a : ℝ} {f g w : Field} (hP : 0 < P) (hf : ContDiff ℝ ∞ f)
       ← intervalIntegral.integral_add (hx.add hy) (hi.const_mul _)]
     exact intervalIntegral.integral_mono_on hP.le
       ((circleContinuous hw t).intervalIntegrable _ _)
-      ((hx.add hy).add (hi.const_mul _)) (fun θ _ => he (t,θ))
+      ((hx.add hy).add (hi.const_mul _)) (fun θ hθ => he (t,θ) hθ)
   rw [hz, meanAlong hg hp, add_zero] at hle
   rw [(hd t).deriv]
   linarith only [mul_nonneg (exp_pos (a*t)).le hle]
@@ -98,7 +98,7 @@ lemma growing {P a : ℝ} {f g w : Field} (hP : 0 < P) (hf : ContDiff ℝ ∞ f)
 theorem noFlux {P a : ℝ} {f g w : Field} (hP : 0 < P) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hw : Continuous w) (hp : seam P g)
     (hz : ∀ t, mean P w t = 0)
-    (he : ∀ q, w q ≤ along ex f q + along ey g q + a * f q)
+    (he : ∀ q : Plane, q.2 ∈ Icc 0 P → w q ≤ along ex f q + along ey g q + a * f q)
     (hl : ∃ t, ∀ θ ∈ Icc 0 P, 0 < f (t,θ))
     (hr : ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, ∀ θ ∈ Icc 0 P, exp (a*t) * f (t,θ) ≤ ε) :
     False := by
