@@ -61,8 +61,8 @@ private theorem selfModel_covariance (p : ℤ) (a : ChowGroup (.ofField (j ≫ s
     (I.comap_comp (𝟙 D) j).symm 1 h s (j ≫ s) rfl (j ≫ s) (j ≫ s)
     (asIso L.subschemeι) e.symm rfl (divisorIso_field j s) (𝟙 D) (Category.id_comp _) i wi sq
     p (p+1) (by norm_num) a
-  rw [properChowPush_id] at g
-  exact g
+  have cancel := DFunLike.congr_fun (properChowPush_id (j ≫ s) p) (selfModelPush j h s p a)
+  exact cancel.symm.trans g
 
 private theorem selfModel_value (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
     selfModelPush j h s p a = -separatedChowCap (j ≫ s) p (immersionConormal_rankOne j h) a := by
