@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.Statement
+public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.DiagonalCollarGeometry
 import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
-# Witness 4a: Power-Law Spatially Flat FLRW Contracting Spacetimes for Every `p ∈ (0, 1)`
+# Power-Law FLRW Witness: Power-Law Spatially Flat FLRW Contracting Spacetimes for Every `p ∈ (0, 1)`
 
 Constructs for every `p ∈ (0, 1)` an explicit globally hyperbolic 4D spacetime on `(0, 1)_τ × ℝ³`
 (realized globally on `M = Vec4` via `collarChart4 1 zero_lt_one`) with metric
@@ -24,7 +24,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Topology Bundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
-namespace TruthMines.Results.MultiSectorBlackHoleInextendibility
+namespace TruthMines.Results.ParticleHorizonInextendibility
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
@@ -651,4 +651,4 @@ public theorem exists_powerLaw_flrw_contracting_witness :
 
 end PowerLawFLRWWitness
 
-end TruthMines.Results.MultiSectorBlackHoleInextendibility
+end TruthMines.Results.ParticleHorizonInextendibility

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.Statement
+public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 import TruthMines.Core.Geometry.Lorentzian.FlatModelConnection
 import TruthMines.Core.Geometry.Lorentzian.MGHD.IsometryRigidity
 import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 
 /-!
-# Flat 4D Minkowski Open-Subdomain Engine & Witness 4c (Pure-Vacuum `p = 1` Milne Cone)
+# Flat 4D Minkowski Open-Subdomain Engine & Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness (Pure-Vacuum `p = 1` Milne Cone)
 
 Provides:
 1. Shared flat 4D Minkowski infrastructure `(Vec4, etaSmooth4, etaExt4)` with `etaSmooth4.IsVacuum`,
@@ -18,7 +18,7 @@ Provides:
    open-subdomain restriction `(etaOpenMetric4 U, etaOpenTimeOrient4 U)` with automatic
    `(etaOpenMetric4 U).IsVacuum`, proper `C⁰ ∩ W^{1,p}_loc` embedding `Subtype.val : U → Vec4`,
    and global hyperbolicity on Minkowski-causally-convex open domains `U ⊆ Vec4`.
-2. **Witness 4c (`exists_milne_cone_vacuum_witness`)**: Closed-form critical `p = 1` 4D pure
+2. **Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness (`exists_milne_cone_vacuum_witness`)**: Closed-form critical `p = 1` 4D pure
    Einstein vacuum (`g.IsVacuum`) Milne cone on `(0, 1) × ℝ³` with
    `h_sp τ x i j = τ ^ 2 * ((if i = j then 1 else 0) - x i * x j / (1 + ‖x‖ ^ 2))`,
    embedding smoothly (`s = ⊤`) into `(Vec4, etaExt4)` with `(0 : Vec4) ∈ futureBoundary4`.
@@ -31,7 +31,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Topology Bundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
-namespace TruthMines.Results.MultiSectorBlackHoleInextendibility
+namespace TruthMines.Results.ParticleHorizonInextendibility
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
@@ -808,7 +808,7 @@ lemma isGloballyHyperbolic_etaOpenMetric4
     exact (hC_closed.preimage (continuous_const.prodMk continuous_id)).inter
       (hC_closed.preimage (continuous_id.prodMk continuous_const))
 
-/-! ## Section 3: Witness 4c — Pure-Vacuum `p = 1` Milne Cone into 4D Minkowski Space -/
+/-! ## Section 3: Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness — Pure-Vacuum `p = 1` Milne Cone into 4D Minkowski Space -/
 
 lemma joinTimeSpatial4_eq_sum (t : ℝ) (x : Vec3) :
     joinTimeSpatial4 t x = t • basisVec4 0 + ∑ i : Fin 3, x i • basisVec4 i.succ := by
@@ -1374,7 +1374,7 @@ private lemma zero_mem_futureBoundary_milne :
       change etaBilin4 (basisVec4 0) ((1 / 2 : ℝ) • basisVec4 0) < 0
       simp [map_smul, etaBilin4_basis]
 
-/-- **Witness 4c**: Critical `p = 1` closed-form 4D pure Einstein vacuum (`g.IsVacuum`) Milne cone
+/-- **Critical `p = 1` Pure-Vacuum Milne-Cone Sharpness Witness**: Critical `p = 1` closed-form 4D pure Einstein vacuum (`g.IsVacuum`) Milne cone
 on `(0, 1) × ℝ³` embedding smoothly (`s = ⊤`) into 4D Minkowski space `(Vec4, etaExt4)` with
 `(0 : Vec4) ∈ futureBoundary4 g T etaExt4 ι`. -/
 theorem exists_milne_cone_vacuum_witness :
@@ -1467,4 +1467,4 @@ theorem exists_milne_cone_vacuum_witness :
     simp
     exact h1_pos
 
-end TruthMines.Results.MultiSectorBlackHoleInextendibility
+end TruthMines.Results.ParticleHorizonInextendibility

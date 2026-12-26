@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.Statement
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.SubBallisticContracting
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.PositiveAreaCornerObstruction
+public import TruthMines.Results.ParticleHorizonInextendibility.Statement
+public import TruthMines.Results.ParticleHorizonInextendibility.SubBallisticContracting
 import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
 import TruthMines.Results.AsymptoticallyKasnerInextendibility.SliceLengthObstruction
 import TruthMines.StrongCosmicCensorship.BoundaryChart
@@ -11,7 +10,8 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Inextendibility of Sub-Ballistic Contracting / Particle-Horizon Singularities
 
-Completes Part 1 (Primary Headline Result) of `Claim.multisector_black_hole_w1s_inextendibility`:
+Completes the symmetry-free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) obstruction theorems of
+`Claim.particle_horizon_w1s_inextendibility`:
 1. `volume_subBallisticContractingExitSet4_eq_zero`: For every `(1 : ℝ≥0∞) ≤ s` (already at `s = 1`),
    every 4D smooth time-oriented spacetime `(M, g, T)`, every sub-ballistic contracting collar
    `C : SubBallisticContractingCollar4 g T`, every proper `C⁰ ∩ W^{1,s}_loc` extension
@@ -31,7 +31,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Topology Bundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
-namespace TruthMines.Results.MultiSectorBlackHoleInextendibility
+namespace TruthMines.Results.ParticleHorizonInextendibility
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence
@@ -2743,4 +2743,4 @@ theorem pastBoundary4_eq_empty_of_globalSubBallisticContracting
 
 end GlobalSubBallisticContractingInextendibility
 
-end TruthMines.Results.MultiSectorBlackHoleInextendibility
+end TruthMines.Results.ParticleHorizonInextendibility

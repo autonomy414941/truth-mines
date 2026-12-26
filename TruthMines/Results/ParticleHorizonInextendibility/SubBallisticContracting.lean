@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MultiSectorBlackHoleInextendibility.Statement
+public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalScreenCurrentTransfer
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
@@ -9,11 +9,15 @@ import TruthMines.StrongCosmicCensorship.BoundaryChart
 import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentBase
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Topology.Compactness.Lindelof
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Obstruction for 4D Sub-Ballistic Contracting / Particle-Horizon Singularities
 
-Proves Part 1 of `Claim.multisector_black_hole_w1s_inextendibility`:
+Provides the core vertical-ray calculus, coordinate Koszul momentum bounds, and open-tube
+volume-comparison helpers for `Claim.particle_horizon_w1s_inextendibility`:
 - `volume_subBallisticContractingExitSet4_eq_zero`: For every `s ≥ 1`, every 4D smooth
   time-oriented Lorentzian spacetime `(M, g, T)`, every `C : SubBallisticContractingCollar4 g T`,
   every proper `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`, and every adapted Lipschitz
@@ -25,7 +29,7 @@ Proves Part 1 of `Claim.multisector_black_hole_w1s_inextendibility`:
 
 Also exports shared `C⁰ ∩ W^{1,1}_loc` (`s ≥ 1`) Fubini–Tonelli ray integrability, coordinate
 Euler–Lagrange / Koszul momentum derivative bounds, and `chartLIntegral` volume-comparison helpers
-reused in `PositiveAreaCorner.lean`.
+used in `SubBallisticContractingObstruction.lean`.
 -/
 
 @[expose] public noncomputable section
@@ -35,7 +39,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Topology Bundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
-namespace TruthMines.Results.MultiSectorBlackHoleInextendibility
+namespace TruthMines.Results.ParticleHorizonInextendibility
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence
@@ -1102,4 +1106,260 @@ lemma koszul_vertical_ray_momentum_bound4
     _ = 3 * (∑ ν : Fin 4, |x_vec ν|) * extMetricDerivSum4 g_ext B.c w := by
         rw [← Finset.sum_mul]; ring
 
-end TruthMines.Results.MultiSectorBlackHoleInextendibility
+section SharedTubeAndGronwallHelpers
+
+lemma le_of_hasDerivAt_nonpos4 {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hfd : ∀ s ∈ Set.Icc a b, HasDerivAt f (f' s) s)
+    (hnonpos : ∀ s ∈ Set.Ioo a b, f' s ≤ 0) :
+    f b ≤ f a := by
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · exact le_rfl
+  · have hcont : ContinuousOn f (Set.Icc a b) :=
+      fun s hs => (hfd s hs).continuousAt.continuousWithinAt
+    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f f' hlt hcont
+      (fun s hs => hfd s ⟨hs.1.le, hs.2.le⟩)
+    have hpos : 0 < b - a := sub_pos.mpr hlt
+    have hle := hnonpos c hc
+    rw [hslope, div_nonpos_iff] at hle
+    rcases hle with ⟨_, hbad⟩ | ⟨hsub, _⟩ <;> linarith
+
+lemma sub_le_mul_of_hasDerivAt_le4 {f f' : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
+    (hfd : ∀ s ∈ Set.Icc a b, HasDerivAt f (f' s) s)
+    (hle : ∀ s ∈ Set.Ioo a b, f' s ≤ M) :
+    f b - f a ≤ M * (b - a) := by
+  have haux := le_of_hasDerivAt_nonpos4 (f := fun s => f s - M * s)
+    (f' := fun s => f' s - M) hab
+    (fun s hs => (hfd s hs).sub ((hasDerivAt_id s).const_mul M |>.congr_deriv (by ring)))
+    (fun s hs => sub_nonpos.mpr (hle s hs))
+  linarith
+
+lemma pos_of_hasDerivAt_ne_zero_tendsto_gt4
+    {f f' : ℝ → ℝ} {t₁ t_f L : ℝ} (hlt : t₁ < t_f)
+    (hfd : ∀ s ∈ Set.Ico t₁ t_f, HasDerivAt f (f' s) s)
+    (hf'_cont : ContinuousOn f' (Set.Ico t₁ t_f))
+    (hne : ∀ s ∈ Set.Ico t₁ t_f, f' s ≠ 0)
+    (hinit : f t₁ < L)
+    (htend : Tendsto f (nhdsWithin t_f (Set.Iio t_f)) (nhds L)) :
+    (∀ s ∈ Set.Ico t₁ t_f, 0 < f' s) ∧
+    (∀ s ∈ Set.Ico t₁ t_f, f s < L) := by
+  have h_neBot : Filter.NeBot (nhdsWithin t_f (Set.Ioo t₁ t_f)) := by
+    rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo hlt.ne]
+    exact ⟨hlt.le, le_rfl⟩
+  have htend_Ioo : Tendsto f (nhdsWithin t_f (Set.Ioo t₁ t_f)) (nhds L) :=
+    htend.mono_left (nhdsWithin_mono t_f Set.Ioo_subset_Iio_self)
+  have hpos : ∀ s ∈ Set.Ico t₁ t_f, 0 < f' s := by
+    intro s₀ hs₀
+    by_contra hnot_pos
+    have hle₀ : f' s₀ ≤ 0 := not_lt.mp hnot_pos
+    have hneg₀ : f' s₀ < 0 := lt_of_le_of_ne hle₀ (hne s₀ hs₀)
+    have hall_neg : ∀ s ∈ Set.Ico t₁ t_f, f' s ≤ 0 := by
+      intro s₁ hs₁
+      by_contra hnot_le₁
+      have hpos₁ : 0 < f' s₁ := not_le.mp hnot_le₁
+      have huIcc_sub : Set.uIcc s₀ s₁ ⊆ Set.Ico t₁ t_f := by
+        intro r hr
+        rw [Set.mem_uIcc] at hr
+        rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · exact ⟨le_trans hs₀.1 h1, lt_of_le_of_lt h2 hs₁.2⟩
+        · exact ⟨le_trans hs₁.1 h1, lt_of_le_of_lt h2 hs₀.2⟩
+      have h0_mem : (0 : ℝ) ∈ Set.uIcc (f' s₀) (f' s₁) :=
+        Set.mem_uIcc.mpr (Or.inl ⟨hneg₀.le, hpos₁.le⟩)
+      obtain ⟨c, hc_mem, hfc⟩ := intermediate_value_uIcc (hf'_cont.mono huIcc_sub) h0_mem
+      exact hne c (huIcc_sub hc_mem) hfc
+    have hle_init : ∀ᶠ s in nhdsWithin t_f (Set.Ioo t₁ t_f), f s ≤ f t₁ := by
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact le_of_hasDerivAt_nonpos4 hs.1.le
+        (fun r hr => hfd r ⟨hr.1, lt_of_le_of_lt hr.2 hs.2⟩)
+        (fun r hr => hall_neg r ⟨hr.1.le, lt_trans hr.2 hs.2⟩)
+    have hL_le : L ≤ f t₁ := le_of_tendsto htend_Ioo hle_init
+    linarith
+  refine ⟨hpos, ?_⟩
+  intro s hs
+  let s_mid := (s + t_f) / 2
+  have hs_lt_mid : s < s_mid := by dsimp [s_mid]; linarith [hs.2]
+  have hmid_lt : s_mid < t_f := by dsimp [s_mid]; linarith [hs.2]
+  have hcont_seg : ContinuousOn f (Set.Icc s s_mid) :=
+    fun r hr => (hfd r ⟨le_trans hs.1 hr.1, lt_of_le_of_lt hr.2 hmid_lt⟩).continuousAt.continuousWithinAt
+  obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f f' hs_lt_mid hcont_seg
+    (fun r hr => hfd r ⟨le_trans hs.1 hr.1.le, lt_trans hr.2 hmid_lt⟩)
+  have hfc_pos : 0 < f' c := hpos c ⟨le_trans hs.1 hc.1.le, lt_trans hc.2 hmid_lt⟩
+  have hstep_pos : f s < f s_mid := by
+    have hpos_len : 0 < s_mid - s := sub_pos.mpr hs_lt_mid
+    have hmul : 0 < f' c * (s_mid - s) := mul_pos hfc_pos hpos_len
+    have heq : f s_mid - f s = f' c * (s_mid - s) := by
+      rw [hslope, div_mul_cancel₀ _ hpos_len.ne']
+    linarith
+  have h_neBot_mid : Filter.NeBot (nhdsWithin t_f (Set.Ioo s_mid t_f)) := by
+    rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo hmid_lt.ne]
+    exact ⟨hmid_lt.le, le_rfl⟩
+  have htend_mid : Tendsto f (nhdsWithin t_f (Set.Ioo s_mid t_f)) (nhds L) :=
+    htend.mono_left (nhdsWithin_mono t_f Set.Ioo_subset_Iio_self)
+  have hge_mid : ∀ᶠ r in nhdsWithin t_f (Set.Ioo s_mid t_f), f s_mid ≤ f r := by
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    have hneg_le := le_of_hasDerivAt_nonpos4 (f := fun q => -f q) (f' := fun q => -f' q) hr.1.le
+      (fun q hq => (hfd q ⟨le_trans hs.1 (le_trans hs_lt_mid.le hq.1),
+        lt_of_le_of_lt hq.2 hr.2⟩).neg)
+      (fun q hq => neg_nonpos.mpr (hpos q ⟨le_trans hs.1 (le_trans hs_lt_mid.le hq.1.le),
+        lt_trans hq.2 hr.2⟩).le)
+    linarith
+  have hmid_le_L : f s_mid ≤ L := ge_of_tendsto htend_mid hge_mid
+  exact lt_of_lt_of_le hstep_pos hmid_le_L
+
+lemma tendsto_sub_le_mul_of_hasDerivAt_le4
+    {f f' : ℝ → ℝ} {t₁ t_f L M : ℝ}
+    (hfd : ∀ s ∈ Set.Ico t₁ t_f, HasDerivAt f (f' s) s)
+    (hle : ∀ s ∈ Set.Ico t₁ t_f, f' s ≤ M)
+    (htend : Tendsto f (nhdsWithin t_f (Set.Iio t_f)) (nhds L))
+    {s : ℝ} (hs : s ∈ Set.Ico t₁ t_f) :
+    L - f s ≤ M * (t_f - s) := by
+  have h_neBot : Filter.NeBot (nhdsWithin t_f (Set.Ioo s t_f)) := by
+    rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo hs.2.ne]
+    exact ⟨hs.2.le, le_rfl⟩
+  have htend_s : Tendsto (fun r => f r - f s - M * (r - s))
+      (nhdsWithin t_f (Set.Ioo s t_f)) (nhds (L - f s - M * (t_f - s))) := by
+    have hcont_lin : Continuous (fun r : ℝ => f s + M * (r - s)) := by fun_prop
+    have ht2 : Tendsto (fun r => f s + M * (r - s))
+        (nhdsWithin t_f (Set.Ioo s t_f)) (nhds (f s + M * (t_f - s))) :=
+      hcont_lin.continuousAt.tendsto.mono_left inf_le_left
+    simpa [sub_sub] using (htend.mono_left (nhdsWithin_mono t_f Set.Ioo_subset_Iio_self)).sub ht2
+  have hle_ev : ∀ᶠ r in nhdsWithin t_f (Set.Ioo s t_f), f r - f s - M * (r - s) ≤ 0 := by
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    have h1 := sub_le_mul_of_hasDerivAt_le4 hr.1.le
+      (fun q hq => hfd q ⟨le_trans hs.1 hq.1, lt_of_le_of_lt hq.2 hr.2⟩)
+      (fun q hq => hle q ⟨le_trans hs.1 hq.1.le, lt_trans hq.2 hr.2⟩)
+    linarith
+  have hlim_le := le_of_tendsto htend_s hle_ev
+  linarith
+
+lemma hasDerivAt_intervalIntegral_of_continuousOn_open4
+    {V : Set ℝ} {h : ℝ → ℝ} {a b : ℝ}
+    (hV : IsOpen V) (hcont : ContinuousOn h V)
+    (huIcc : Set.uIcc a b ⊆ V) (hb : b ∈ V) :
+    HasDerivAt (fun u => ∫ ξ in a..u, h ξ) (h b) b :=
+  intervalIntegral.integral_hasDerivAt_right
+    (hcont.mono huIcc).intervalIntegrable
+    (hcont.stronglyMeasurableAtFilter hV b hb)
+    (hcont.continuousAt (hV.mem_nhds hb))
+
+lemma intervalIntegral_le_setIntegral_of_nonneg4
+    {S : Set ℝ} {h : ℝ → ℝ} {a b : ℝ}
+    (hab : a ≤ b) (hS : MeasurableSet S) (hsub : Set.Ioc a b ⊆ S)
+    (hint : IntegrableOn h S volume) (hnn : ∀ ξ ∈ S, 0 ≤ h ξ) :
+    (∫ ξ in a..b, h ξ) ≤ ∫ ξ in S, h ξ := by
+  rw [intervalIntegral.integral_of_le hab]
+  exact setIntegral_mono_set hint
+    ((ae_restrict_iff' hS).mpr (Eventually.of_forall hnn))
+    (Eventually.of_forall hsub)
+
+lemma openTube_verticalSlice_volume_lower_bound4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (B : UnderGraphBoundaryChart4 g T g_ext ι)
+    {U_tube : Set Vec4} (hU_open : IsOpen U_tube)
+    (hU_ug : U_tube ⊆ underGraphOpen4 B)
+    {c_gdet : ℝ}
+    (hdet_lb : ∀ w ∈ underGraphBox4 B,
+      c_gdet ≤ |(Matrix.of (cMetricInChart4 g_ext B.c w)).det|)
+    {E : Set Vec3} {ε : ℝ}
+    (hslice : ∀ x ∈ E, ∀ t ∈ Set.Ioo (B.f x - ε) (B.f x),
+      joinTimeSpatial4 t x ∈ U_tube) :
+    ENNReal.ofReal (Real.sqrt c_gdet) * (ENNReal.ofReal ε * volume E) ≤
+      ∫⁻ w in U_tube,
+        ENNReal.ofReal (Real.sqrt |(Matrix.of (cMetricInChart4 g_ext B.c w)).det|) ∂volume := by
+  have hU_meas : MeasurableSet U_tube := hU_open.measurableSet
+  -- Step 1: lower bound determinant density on `U_tube`
+  have h1 : ENNReal.ofReal (Real.sqrt c_gdet) * volume U_tube ≤
+      ∫⁻ w in U_tube,
+        ENNReal.ofReal (Real.sqrt |(Matrix.of (cMetricInChart4 g_ext B.c w)).det|) ∂volume := by
+    rw [← setLIntegral_const U_tube (ENNReal.ofReal (Real.sqrt c_gdet))]
+    refine setLIntegral_mono' hU_meas fun w hw => ?_
+    exact ENNReal.ofReal_le_ofReal
+      (Real.sqrt_le_sqrt (hdet_lb w (underGraphOpen4_subset_box B (hU_ug hw))))
+  -- Step 2: Tonelli lower bound on `volume U_tube` via `vec4EquivTimeSpatial4.symm`
+  have hmp := measurePreserving_vec4EquivTimeSpatial4.symm
+  let ind_U : ℝ × Vec3 → ℝ≥0∞ := fun p =>
+    U_tube.indicator (fun _ => (1 : ℝ≥0∞)) (vec4EquivTimeSpatial4.symm p)
+  have hind_meas : Measurable ind_U :=
+    (measurable_const.indicator hU_meas).comp vec4EquivTimeSpatial4.symm.measurable
+  have hvol_eq : volume U_tube =
+      ∫⁻ x : Vec3, (∫⁻ t : ℝ, ind_U (t, x) ∂volume) ∂volume := by
+    have hpre : volume U_tube = ∫⁻ w : Vec4, U_tube.indicator (fun _ => (1 : ℝ≥0∞)) w ∂volume :=
+      (lintegral_indicator_one hU_meas).symm
+    rw [hpre, ← hmp.lintegral_comp (measurable_const.indicator hU_meas)]
+    exact lintegral_prod_symm ind_U hind_meas.aemeasurable
+  let φ : Vec3 → ℝ≥0∞ := fun x => ∫⁻ t : ℝ, ind_U (t, x) ∂volume
+  have hφ_meas : Measurable φ := hind_meas.lintegral_prod_left'
+  have hφ_lb : ∀ x ∈ E, ENNReal.ofReal ε ≤ φ x := by
+    intro x hx
+    have hsub : (Set.Ioo (B.f x - ε) (B.f x)).indicator (fun _ => (1 : ℝ≥0∞)) ≤
+        fun t : ℝ => ind_U (t, x) := by
+      intro t
+      by_cases ht : t ∈ Set.Ioo (B.f x - ε) (B.f x)
+      · simp only [Set.indicator_of_mem ht, ind_U, vec4EquivTimeSpatial4_symm_apply]
+        rw [Set.indicator_of_mem (hslice x hx t ht)]
+      · simp [Set.indicator_of_notMem ht]
+    calc ENNReal.ofReal ε
+        = ENNReal.ofReal (B.f x - (B.f x - ε)) := by ring_nf
+      _ = volume (Set.Ioo (B.f x - ε) (B.f x)) := Real.volume_Ioo.symm
+      _ = ∫⁻ t : ℝ, (Set.Ioo (B.f x - ε) (B.f x)).indicator (fun _ => (1 : ℝ≥0∞)) t ∂volume :=
+          (lintegral_indicator_one measurableSet_Ioo).symm
+      _ ≤ ∫⁻ t : ℝ, ind_U (t, x) ∂volume := lintegral_mono hsub
+  let A : Set Vec3 := {x : Vec3 | ENNReal.ofReal ε ≤ φ x}
+  have hA_meas : MeasurableSet A := hφ_meas measurableSet_Ici
+  have hEA : E ⊆ A := fun x hx => hφ_lb x hx
+  have h2 : ENNReal.ofReal ε * volume E ≤ volume U_tube := by
+    calc ENNReal.ofReal ε * volume E
+        ≤ ENNReal.ofReal ε * volume A := mul_le_mul_right (measure_mono hEA) _
+      _ = ∫⁻ _ in A, ENNReal.ofReal ε ∂volume := (setLIntegral_const A _).symm
+      _ ≤ ∫⁻ x in A, φ x ∂volume := setLIntegral_mono' hA_meas fun x hx => hx
+      _ ≤ ∫⁻ x : Vec3, φ x ∂volume := setLIntegral_le_lintegral A φ
+      _ = volume U_tube := hvol_eq.symm
+  exact (mul_le_mul_right h2 (ENNReal.ofReal (Real.sqrt c_gdet))).trans h1
+
+lemma hasDerivAt_joinTimeSpatial4 (x : Vec3) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => joinTimeSpatial4 s x) (basisVec4 0) t := by
+  have heq : (fun s : ℝ => joinTimeSpatial4 s x) =
+      fun s : ℝ => joinTimeSpatial4 0 x + s • basisVec4 0 := by
+    ext s μ
+    fin_cases μ <;> simp [joinTimeSpatial4, basisVec4_apply] <;> rfl
+  rw [heq]
+  simpa using ((hasDerivAt_id t).smul_const (basisVec4 0)).const_add (joinTimeSpatial4 0 x)
+
+lemma hasDerivAt_comp_joinTimeSpatial4 {F : Vec4 → ℝ} (x : Vec3) (t : ℝ)
+    (hF : DifferentiableAt ℝ F (joinTimeSpatial4 t x)) :
+    HasDerivAt (fun s : ℝ => F (joinTimeSpatial4 s x))
+      (pderiv4 0 F (joinTimeSpatial4 t x)) t :=
+  hF.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_joinTimeSpatial4 x t)
+
+lemma continuousOn_extMetricDerivSum4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (hc0 : IsProperC0Extension4 g g_ext ι)
+    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
+    ContinuousOn (extMetricDerivSum4 g_ext B.c) (underGraphOpen4 B) := by
+  obtain ⟨hsmooth, _⟩ := underGraph_metric_smooth_and_coercive hc0 B
+  have hopen := isOpen_underGraphOpen4 B
+  intro w hw
+  have hterm_cont : ∀ σ μ ν : Fin 4,
+      ContinuousAt (fun q => |pderiv4 σ (fun z => cMetricInChart4 g_ext B.c z μ ν) q|) w := by
+    intro σ μ ν
+    have hcd := (hsmooth μ ν).contDiffAt (hopen.mem_nhds hw)
+    exact (contDiffAt_pderiv4_top4 hcd).continuousAt.abs
+  have hsum : ContinuousAt
+      (fun q => ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+        |pderiv4 σ (fun z => cMetricInChart4 g_ext B.c z μ ν) q|) w :=
+    tendsto_finsetSum Finset.univ fun σ _ =>
+      tendsto_finsetSum Finset.univ fun μ _ =>
+        tendsto_finsetSum Finset.univ fun ν _ => hterm_cont σ μ ν
+  exact hsum.continuousWithinAt
+
+end SharedTubeAndGronwallHelpers
+
+
+end TruthMines.Results.ParticleHorizonInextendibility
