@@ -121,8 +121,9 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
 
 ## Module Layout
 
-* `Definitions.lean` — nearest-integer metric `nearestIntDist`, torus triple sum inequality,
-  classical `LittlewoodStatement`, and 2D uniform Littlewood functional and constant.
+* `Definitions.lean` — torus triple sum inequality and basic lemmas for `nearestIntDist`,
+  `uniformLittlewoodScale`, and `uniformLittlewoodConstant` (whose definitions live in
+  [Statement.lean](Statement.lean)).
 * `SternBrocotAndExactTwoFifthsSupremum.lean` — scale-`N` Stern–Brocot bracket, determinantal
   harmonic and AM ray-elimination, `2 / 5` finite-scale supremum (`Q ≥ 2`), and universal
   `L(x, y) ≤ 2 / 5` bound.
@@ -130,9 +131,10 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   and conditional `L(x, y) ≤ 2 / (3 + √5)` upper bound under divergent convergent ratios.
 * `FibonacciLatticeAndCoprimeSieve.lean` — Cassini/d'Ocagne 1-step Fibonacci torus product law,
   inclusion-exclusion sublinear coprime shift, and rotated square Fibonacci lattice density.
-* `MultiplicativeDirichletSpectrum.lean` — `multiplicativeDirichletSpectrum`, Lipschitz
-  window-maximum IVT interpolation, Cantor level-set embedding with simultaneous `LittlewoodPair`,
-  `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]`, and Mathlib-primitive parity theorem.
+* `MultiplicativeDirichletSpectrum.lean` — Lipschitz window-maximum IVT interpolation,
+  Cantor level-set embedding with simultaneous `LittlewoodPair`,
+  `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]`, and Mathlib-primitive parity theorem
+  (for `multiplicativeDirichletSpectrum` defined in [Statement.lean](Statement.lean)).
 * `Step3CertificateChecker.lean` — Mathlib-free `Init`-only `ChunkTree` structural verifier for the
   `5 ≤ N ≤ 27` 1D and `N ≥ 28` 3D step-3 (`5 / 13`) certificates.
 * `Step3CertificateData.lean` — packed 512-bit `ChunkTree` witnesses verified in the pure Lean
@@ -141,5 +143,5 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
   universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
   and Mathlib-primitive parity theorem.
-* [Statement.lean](Statement.lean) — public definitions and the four `Claim.*` statements.
+* [Statement.lean](Statement.lean) — public definitions (`nearestIntDist`, `LittlewoodPair`, `LittlewoodStatement`, `uniformLittlewoodScale`, `uniformLittlewoodConstant`, `goldenLittlewoodConstant`, `HasDivergentConvergentRatios`, `multiplicativeDirichletSpectrum`), the four settled `Claim.*` statements, and the four open-conjecture vocabulary definitions.
 * [Solution.lean](Solution.lean) — public theorem proofs discharging `TruthMines.Results.LittlewoodConjecture.Claim`.

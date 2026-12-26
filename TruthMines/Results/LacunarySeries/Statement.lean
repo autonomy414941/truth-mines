@@ -53,7 +53,7 @@ def series {K : Type} [Field K]
   ∑' n, σ (c n) * z ^ u n
 
 /-- Only independence in pairs is needed. -/
-def Separate {K : Type} [Field K] [NumberField K] {ι : Type*} (u : ι → K) : Prop :=
+def Separate {K : Type} [Field K] {ι : Type*} (u : ι → K) : Prop :=
   ∀ i j, i ≠ j → ∀ a b : ℕ, 0 < a → 0 < b → u i ^ a ≠ u j ^ b
 
 def SameRay (x y : ℂ) : Prop := ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ x ^ a = y ^ b
@@ -82,7 +82,7 @@ def prefixCondition {ι : Type} (z : ι → ℂ) (u : ι → ℕ → ℕ) (b : �
 namespace Realization
 
 /-- Every variable occurs in a monomial of positive weight. -/
-def Essential {ι : Type} [Fintype ι] [DecidableEq ι] (c : Finset ι → ℕ) : Prop :=
+def Essential {ι : Type} (c : Finset ι → ℕ) : Prop :=
   ∀ i, ∃ s, i ∈ s ∧ 0 < c s
 
 def form {ι : Type} [Fintype ι] {R : Type} [CommSemiring R]
@@ -103,14 +103,14 @@ abbrev rat : ℚ →+* ℂ := algebraMap ℚ ℂ
 abbrev Free (ι : Type) := {j : Option ι × ℕ // j ≠ (none, 1)}
 
 /-- The prescribed ordinary derivative as a polynomial in the free coordinates. -/
-def rhs {ι : Type} [Fintype ι] [DecidableEq ι] (b : ℕ) (c : Finset ι → ℕ) :
+def rhs {ι : Type} [Fintype ι] (b : ℕ) (c : Finset ι → ℕ) :
     MvPolynomial (Free ι) PeriodComplex :=
   (b : MvPolynomial (Free ι) PeriodComplex) *
     (form c (fun i => 1 + X (⟨(some i, 0), by simp⟩ : Free ι)) -
       form c (fun _ => (1 : MvPolynomial (Free ι) PeriodComplex)))
 
 /-- The single graph equation in all the derivative variables. -/
-def equation {ι : Type} [Fintype ι] [DecidableEq ι] (b : ℕ) (c : Finset ι → ℕ) :
+def equation {ι : Type} [Fintype ι] (b : ℕ) (c : Finset ι → ℕ) :
     MvPolynomial (Option ι × ℕ) PeriodComplex :=
   X (none, 1) - rename Subtype.val (rhs b c)
 

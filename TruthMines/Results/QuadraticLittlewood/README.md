@@ -35,7 +35,7 @@ has cardinality **`Cardinal.continuum`** ($2^{\aleph_0}$).
 
 | File | Role |
 | --- | --- |
-| [Foundations.lean](Foundations.lean) | Supporting definitions (`IsBadlyApproximable`, `QuadraticLittlewoodBounded`, `IsRationalHomographyOf`), elementary supporting lemmas (`IsBadlyApproximable.quadratic_floor`, `QuadraticLittlewoodBounded.littlewoodPair`), Gauss-map equivalence between `IsBadlyApproximable` and bounded partial quotients (reusing `TruthMines.Results.ContinuedFractions.Lagrange`), and continuant reversal transpose identities. |
+| [Foundations.lean](Foundations.lean) | Elementary supporting lemmas (`IsBadlyApproximable.quadratic_floor`, `QuadraticLittlewoodBounded.littlewoodPair`), Gauss-map equivalence between `IsBadlyApproximable` and bounded partial quotients (reusing `TruthMines.Results.ContinuedFractions.Lagrange`), and continuant reversal transpose identities. |
 | [Statement.lean](Statement.lean) | Public definitions (`IsBadlyApproximable`, `QuadraticLittlewoodBounded`, `IsRationalHomographyOf`) and `Claim.*` statements. |
 | [Solution.lean](Solution.lean) | Public theorem proofs discharging `TruthMines.Results.QuadraticLittlewood.Claim`. |
 | [RecurrentReversalTree.lean](RecurrentReversalTree.lean) | Morse–Hedlund prefix-branching lemma, binary Cantor tree `cantorVal`, countable orbit exclusion, and the main Question 2 theorems (`question2_affirmative_of_eventuallyRecurrentCF`, `question2_eventuallyRecurrent_continuum`). |

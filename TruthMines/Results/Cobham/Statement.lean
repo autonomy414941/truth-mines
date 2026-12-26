@@ -48,7 +48,7 @@ def Generates {A B : Type} (σ : A → List A) (a : A) (code : A → B) (d : ℕ
 def Reach {A : Type} (σ : A → List A) (a b : A) : Prop := ∃ n, b ∈ word σ n a
 
 /-- Incidence matrix with a row for each letter's image. -/
-def incidence {A : Type} [Fintype A] (σ : A → List A) : Matrix A A ℂ :=
+def incidence {A : Type} (σ : A → List A) : Matrix A A ℂ :=
   Matrix.of fun b c => ((σ b).count c : ℂ)
 
 end Morphism

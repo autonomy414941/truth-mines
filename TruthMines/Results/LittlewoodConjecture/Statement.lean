@@ -57,9 +57,10 @@ noncomputable def uniformLittlewoodConstant (x y : ℝ) : ℝ :=
 noncomputable def goldenLittlewoodConstant : ℝ :=
   2 / (3 + Real.sqrt 5)
 
-/-- `x : ℝ` has divergent rational approximation ratios (`sup_n q_{n+1} / q_n = ∞`, equivalently
-unbounded partial quotients, i.e., `x ∉ Bad`): there exist sequences `p_n ∈ ℤ` and strictly
-increasing `q_n ≥ 1` with `|q_n x - p_n| < 1 / q_{n+1}` and `q_{n+1} / q_n → ∞`. -/
+/-- A real number `x` has **divergent convergent ratios** (satisfied by every irrational whose
+continued-fraction partial quotients satisfy `a_n(x) → ∞`) if it admits rational approximations
+`p_n / q_n` with `1 ≤ q_0`, strictly increasing denominators `q_n < q_{n+1}`,
+`|q_n x - p_n| < 1 / q_{n+1}`, and `q_{n+1} / q_n → ∞`. -/
 def HasDivergentConvergentRatios (x : ℝ) : Prop :=
   ∃ (p : ℕ → ℤ) (q : ℕ → ℕ),
     1 ≤ q 0 ∧
@@ -84,8 +85,10 @@ def UniformLittlewoodExactTwoFifthsSupremum : Prop :=
 
 /-- **Conditional `2 / (3 + √5)` Uniform Littlewood Upper Bound Under Divergent Convergent Ratios**. -/
 def UniformLittlewoodGoldenRatioBoundOnDivergentRatios : Prop :=
-  ∀ x y : ℝ, HasDivergentConvergentRatios x ∨ HasDivergentConvergentRatios y →
-    uniformLittlewoodConstant x y ≤ goldenLittlewoodConstant
+  ∀ x y : ℝ,
+    HasDivergentConvergentRatios x ∨ HasDivergentConvergentRatios y →
+      uniformLittlewoodConstant x y ≤ goldenLittlewoodConstant ∧
+        goldenLittlewoodConstant = (3 - Real.sqrt 5) / 2
 
 /-- **Continuum Golden-Ratio Interval in the Multiplicative Dirichlet Spectrum**
 (Schleischitz `arXiv:2603.12611v1`, Section 10.1, Problem 4). -/
@@ -117,6 +120,43 @@ def UniformLittlewoodStep3AndSpectrumBound : Prop :=
     (∀ x y : ℝ, uniformLittlewoodConstant x y ≤ 5 / 13) ∧
     multiplicativeDirichletSpectrum ⊆ Set.Icc 0 (5 / 13) ∧
     (2 / 5 : ℝ) ∉ multiplicativeDirichletSpectrum
+
+/-! ## Open frontier questions -/
+
+/-- **Littlewood's Conjecture (c. 1930)**:
+For every pair of real numbers `(x, y) ∈ ℝ²`, `liminf_{q → ∞} q · ‖q x‖ · ‖q y‖ = 0`. -/
+def ClassicalLittlewoodConjecture : Prop :=
+  LittlewoodStatement
+
+/-- **Exact Determination of the Multiplicative Dirichlet Spectrum**
+(Schleischitz `arXiv:2603.12611v1`, Section 10.1, Problem 4, combined with Moshchevitin's
+golden-ratio constant `arXiv:2605.26188v1`, Theorem 1):
+`𝕊_UL = [0, 2 / (3 + √5)]`. Since `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]` is settled by
+`MultiplicativeDirichletSpectrumGoldenInterval` and `UniformLittlewoodStep3AndSpectrumBound`,
+full equality reduces to excluding values in `(2 / (3 + √5), 5 / 13]` (with each higher step
+`r ≥ 4` of the odd-Fibonacci staircase `F_{2r - 1} / F_{2r + 1} → (3 - √5) / 2` naturally
+shrinking this remaining gap). -/
+def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
+  multiplicativeDirichletSpectrum = Set.Icc 0 goldenLittlewoodConstant
+
+/-- **Global Golden-Ratio Supremum Conjecture for the Uniform Littlewood Constant**
+(project-posed question, motivated by Moshchevitin `arXiv:2605.26188v1`, Theorem 1):
+`L(x, y) ≤ 2 / (3 + √5)` for every `(x, y) ∈ ℝ²` (matching Moshchevitin's global lower bound
+`sup_{(x, y) ∈ ℝ²} L(x, y) ≥ 2 / (3 + √5)`). -/
+def UniformLittlewoodGoldenRatioSupremumConjecture : Prop :=
+  ∀ x y : ℝ, uniformLittlewoodConstant x y ≤ goldenLittlewoodConstant
+
+/-- **Finite-Scale Odd-Fibonacci Staircase Conjecture for `F_Q(x, y)`**
+(project-posed question):
+For every `r ≥ 1`, every real scale `Q ≥ F_{2r - 1}`, and all `(x, y) ∈ ℝ²`,
+`F_Q(x, y) < F_{2r - 1} / F_{2r + 1}` (settled in this package for `r = 1` on `Q ≥ 1` with bound
+`1 / 2`, for `r = 2` on `Q ≥ 2` with supremum `2 / 5`, and for `r = 3` on `Q ≥ 5` with supremum
+`5 / 13`). -/
+def UniformLittlewoodFibonacciStaircaseConjecture : Prop :=
+  ∀ r : ℕ, 1 ≤ r → ∀ Q : ℝ, (Nat.fib (2 * r - 1) : ℝ) ≤ Q →
+    ∀ x y : ℝ,
+      uniformLittlewoodScale Q x y <
+        (Nat.fib (2 * r - 1) : ℝ) / (Nat.fib (2 * r + 1) : ℝ)
 
 end TruthMines.LittlewoodConjecture
 

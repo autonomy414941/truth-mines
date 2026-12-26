@@ -22,7 +22,7 @@ public theorem uniformLittlewoodExactTwoFifthsSupremum :
 
 public theorem uniformLittlewoodGoldenRatioBoundOnDivergentRatios :
     Claim.uniformLittlewoodGoldenRatioBoundOnDivergentRatios :=
-  fun _ _ h => uniformLittlewoodConstant_le_golden_of_divergent h
+  fun _ _ h => ⟨uniformLittlewoodConstant_le_golden_of_divergent h, goldenLittlewoodConstant_eq⟩
 
 public theorem multiplicativeDirichletSpectrumGoldenInterval :
     Claim.multiplicativeDirichletSpectrumGoldenInterval :=
