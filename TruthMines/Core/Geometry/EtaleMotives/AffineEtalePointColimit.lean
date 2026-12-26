@@ -201,10 +201,26 @@ instance germResidueSepClosed : IsSepClosed (IsLocalRing.ResidueField (germRing 
   exact TruthMines.Core.NumberTheory.Transcendence.isSepClosed_transfer (IsLocalRing.ResidueField.mapEquiv e)
 
 
-section AffineGeometry
-variable [IsAffine X] [IsAffine Y] [IsFinite f]
+def stageMapToLimit (P : (affinePointed s)ᵒᵖ) : stageRing s f P ⟶ limitRing s f :=
+  (changedRingCocone s f).ι.app P
 
-theorem baseToLimit_finite : (baseToLimit s f).hom.Finite :=
+theorem stageMapToLimit_right (P : (affinePointed s)ᵒᵖ) :
+    changedBase s f P ≫ stageMapToLimit s f P = limitBase s f :=
+  Under.w ((changedAlgebraCocone s f).ι.app P)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem stageMapToLimit_left (P : (affinePointed s)ᵒᵖ) :
+    pushout.inl (stageBase s P.unop) f.appTop ≫ stageMapToLimit s f P =
+      (affineRingCocone s).ι.app P ≫ baseToLimit s f := by
+  change _ ≫ pushout.desc _ _ _ = _
+  rw [pushout.inl_desc]
+  rfl
+
+
+section AffineGeometry
+variable [IsAffine X] [IsAffine Y]
+
+theorem baseToLimit_finite [IsFinite f] : (baseToLimit s f).hom.Finite :=
   RingHom.finite_isStableUnderBaseChange.pushout_inl RingHom.finite_respectsIso
     (globalBase s) f.appTop f.finite_appTop
 
@@ -393,21 +409,6 @@ theorem pointToLimit_fromLimit (k : limitRing s f ⟶ CommRingCat.of Ω)
     rw [pointToLimit_Y]
     exact affineRingMap_affineMap _
 
-
-def stageMapToLimit (P : (affinePointed s)ᵒᵖ) : stageRing s f P ⟶ limitRing s f :=
-  (changedRingCocone s f).ι.app P
-
-theorem stageMapToLimit_right (P : (affinePointed s)ᵒᵖ) :
-    changedBase s f P ≫ stageMapToLimit s f P = limitBase s f :=
-  Under.w ((changedAlgebraCocone s f).ι.app P)
-
-set_option backward.isDefEq.respectTransparency false in
-theorem stageMapToLimit_left (P : (affinePointed s)ᵒᵖ) :
-    pushout.inl (stageBase s P.unop) f.appTop ≫ stageMapToLimit s f P =
-      (affineRingCocone s).ι.app P ≫ baseToLimit s f := by
-  change _ ≫ pushout.desc _ _ _ = _
-  rw [pushout.inl_desc]
-  rfl
 
 theorem pointToLimit_stage (z : Lift s f) (P : (affinePointed s)ᵒᵖ) :
     Spec.map (pointToLimit s f z) ≫ Spec.map (stageMapToLimit s f P) ≫
