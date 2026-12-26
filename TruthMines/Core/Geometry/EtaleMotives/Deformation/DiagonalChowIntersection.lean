@@ -39,7 +39,9 @@ theorem image_over : inv (δ).toImage ≫ s = (uZ) := by
     _ = _ := by rw [←Category.assoc,e]
 
 variable [LocallyOfFiniteType s] [QuasiCompact s]
-variable [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian (pullback s s)]
+variable [AlgebraicGeometry.IsNoetherian X]
+local instance squareNoetherian : AlgebraicGeometry.IsNoetherian (pullback s s) :=
+  noetherianOverField (pullback.fst s s ≫ s)
 attribute [local instance] NormalDeformation.centerNoetherian
 
 private abbrev swap :=  (pullbackSymmetry s s).hom

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothDiagonalChart
-public import TruthMines.Core.Geometry.Hodge.HKR.GeometricDiagonalPrime
+public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 /-! # The native regular diagonal of a smooth separated morphism -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
