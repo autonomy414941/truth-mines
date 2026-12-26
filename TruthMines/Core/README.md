@@ -27,6 +27,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Analysis
 
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
+* [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * **Special functions & radial kernels**: [BesselKernels](Analysis/BesselKernels.lean) ($J_n, \Omega_4$), [BesselEnvelopes](Analysis/BesselEnvelopes.lean) (WKB / Pohlke decay), [HarmonicTensors](Analysis/HarmonicTensors.lean) (Gegenbauer PSD features), [BetaIntegral](Analysis/BetaIntegral.lean), [RadialDecay](Analysis/RadialDecay.lean), [CompactTests](Analysis/CompactTests.lean) (directional IBP)
 * **Optimal transport & inequalities**: [TransportDual](Analysis/TransportDual.lean), [TransportGauge](Analysis/TransportGauge.lean), [TransportPlans](Analysis/TransportPlans.lean), [ReverseMinkowski](Analysis/ReverseMinkowski.lean), [WeightedVariance](Analysis/WeightedVariance.lean), [ExponentialGap](Analysis/ExponentialGap.lean) *(Apache-2.0)*
