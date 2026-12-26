@@ -43,6 +43,66 @@ def exceptionalDegreeRetraction (p : ℤ) : ChowGroup (.ofField t) p →+ Except
   map_zero' := by simp
   map_add' _ _ := by simp
 
+/-- In an individual grade the recovered exceptional coordinates vanish
+precisely when the Cartier restriction is an ordinary flat pullback.
+Only the single indicated Chow group of the centre is needed. -/
+theorem exceptionalDegreeRetraction_zero_iff (p : ℤ) (a : ChowGroup (.ofField t) p) :
+    exceptionalDegreeRetraction j h t n g s e H p a = 0 ↔
+      ∃ y : ChowGroup (.ofField s) (p-1-(n:ℤ)),
+        restrictFamily j h t (g ≫ s) e (Graded.single t p a) (p-1) =
+          Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
+            (Graded.single s (p-1-(n:ℤ)) y) (p-1) := by
+  classical
+  let l := H.rankOne n k g s (M)
+  let r := polarized_pureDimension n k g s (M) H
+  let S := ChowChern.expansionIso g s H
+  let v := restrictFamily j h t (g ≫ s) e (Graded.single t p a)
+  let A := S.symm v
+  let q := p-1
+  let z : Fin n → Graded.Family s := 0
+  have recover (B : Fin (n+1) → Graded.Family s) :
+      bundleHom n k g s (M) l r q (fun i ↦ B i (q-(i.val:ℤ))) = S B q := by
+    apply expansion_depends n k g s (M) l r
+    intro i
+    exact Pi.single_eq_same _ _
+  have same (B : Fin (n+1) → Graded.Family s) :
+      S A q = S B q ↔ ∀ i, A i (q-(i.val:ℤ)) = B i (q-(i.val:ℤ)) := by
+    constructor
+    · intro hab
+      exact congrFun ((bundleHom_bijective n k g s (M) l r H q).1
+        ((recover A).trans (hab.trans (recover B).symm)))
+    · exact expansion_depends n k g s (M) l r q A B
+  have shift (i : Fin n) : q-(i.castSucc.val:ℤ) = p-(i.succ.val:ℤ) := by
+    simp [q] <;> omega
+  have rep : S A q = v q := congrFun (S.apply_symm_apply v) q
+  constructor
+  · intro ha
+    let y := A (Fin.last n) (q-(n:ℤ))
+    let Y := Graded.single s (q-(n:ℤ)) y
+    refine ⟨y,?_⟩
+    change v q = _
+    apply rep.symm.trans
+    refine Eq.trans ?_ (congrFun (terminalProjectiveColumn j n g s H Y) q)
+    apply (same (Fin.snoc z Y)).mpr
+    intro i
+    refine Fin.lastCases ?_ (fun l' ↦ ?_) i
+    · simp only [Fin.snoc_last,Fin.val_last]
+      exact (Pi.single_eq_same _ _).symm
+    · rw [Fin.snoc_castSucc,shift]
+      have hi := congrFun ha l'
+      change -A l'.castSucc (p-(l'.succ.val:ℤ)) = 0 at hi
+      exact neg_eq_zero.mp hi
+  · rintro ⟨y,hy⟩
+    let Y := Graded.single s (q-(n:ℤ)) y
+    have eq := (same (Fin.snoc z Y)).mp
+      (rep.trans (hy.trans (congrFun (terminalProjectiveColumn j n g s H Y) q).symm))
+    funext i
+    have hi := eq i.castSucc
+    rw [Fin.snoc_castSucc,shift] at hi
+    change -A i.castSucc (p-(i.succ.val:ℤ)) = 0
+    rw [hi]
+    exact neg_zero
+
 private theorem exceptionalDepends (p : ℤ) (a b : Fin n → Graded.Family s)
     (h : ∀ i : Fin n, a i (p-(i.succ.val : ℤ)) = b i (p-(i.succ.val : ℤ))) :
     J a p = J b p := by

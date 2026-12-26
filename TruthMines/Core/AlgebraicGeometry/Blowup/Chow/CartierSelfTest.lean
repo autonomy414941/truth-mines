@@ -94,7 +94,9 @@ theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q)
     let w := cast (congrArg (ChowGroup (.ofField (v ≫ s))) (show p = (p-1)+1 by omega)) z
     change properChowPush v s (p-1) (separatedChowCap (v ≫ s) (p-1)
       (isRankOneSchemeModule_pullback v hM) w) = _
-    rw [DFunLike.congr_fun (proper_separatedChowCap v s (p-1) hM) w]
+    have projection := DFunLike.congr_fun (proper_separatedChowCap v s (p-1) hM) w
+    simp only [AddMonoidHom.comp_apply] at projection
+    rw [projection]
     apply congrArg (separatedChowCap s (p-1) hM)
     dsimp only [w]
     rw [push_degree_cast, Z]

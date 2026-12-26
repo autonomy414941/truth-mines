@@ -80,6 +80,17 @@ theorem exceptionalFamily_recover (a : Fin n → Graded.Family s) :
   funext i
   exact Fin.snoc_castSucc a 0 i
 
+/-- The terminal projective column is the actual flat pullback in the
+quotient convention, without any choice of coordinates on the centre. -/
+theorem terminalProjectiveColumn (y : Graded.Family s) :
+    (S) (Fin.snoc (0 : Fin n → Graded.Family s) y) =
+      Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H) y := by
+  let C := Graded.cap (g ≫ s) (H.rankOne n k g s (M))
+  let F := Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
+  change (∑ i : Fin (n+1), C^[n-i.val] (F ((Fin.snoc (0 : Fin n → Graded.Family s) y) i))) = _
+  rw [Fin.sum_univ_castSucc]
+  simp [Fin.snoc_castSucc,Fin.snoc_last,Function.iterate_fixed (map_zero C)]
+
 /-- The exceptional coordinates vanish precisely when the actual Cartier
 restriction is a flat pullback from the centre. This characterizes
 the normalized lift geometrically, without choosing a basis on the bundle. -/
@@ -88,13 +99,9 @@ theorem exceptionalFamilyRetraction_zero_iff (a : Graded.Family t) :
       ∃ y : Graded.Family s, restrictFamily j h t (g ≫ s) e a =
         Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H) y := by
   classical
-  let C := Graded.cap (g ≫ s) (immersionConormal_rankOne j h)
   let F := Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
   let z : Fin n → Graded.Family s := 0
-  have terminal (y : Graded.Family s) : (S) (Fin.snoc z y) = F y := by
-    change (∑ i : Fin (n+1), C^[n-i.val] (F ((Fin.snoc z y) i))) = _
-    rw [Fin.sum_univ_castSucc]
-    simp [z,Fin.snoc_castSucc,Fin.snoc_last,Function.iterate_fixed (map_zero C)]
+  have terminal := terminalProjectiveColumn j n g s H
   let v := restrictFamily j h t (g ≫ s) e a
   let A := (S).symm v
   constructor
