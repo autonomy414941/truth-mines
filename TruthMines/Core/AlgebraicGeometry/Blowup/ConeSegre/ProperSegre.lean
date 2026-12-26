@@ -3,6 +3,8 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.FlatSegre
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.AffineSegreTransfer
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedConjugacy
 
 /-! # Proper transfer of the polarized cone moments -/
 
@@ -168,5 +170,51 @@ private theorem descent_of_cone_push [IsProper f] (d : ℕ)
     geometricSegreClass_eq_sum (I.comap f) (f ≫ s) p F Finset.subset_union_right,
     map_sum,Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ congrFun (moment i) p
+local notation "L" => I.map (axisZero X)
+local notation "T" => (I.comap f).map (axisZero Y)
+omit [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] in
+private theorem affineExceptional_overField :
+    (affineExceptionalIso I).hom ≫ πX ≫ sZ =
+      divisorInBlowup L ≫ projection L ≫ affineTimeBase X ≫ s := by
+  have HH := congrArg (fun m ↦ m ≫ affineTimeBase X ≫ s) (affineSegreProjection_over I)
+  change affineExceptionalChange I ≫ πX ≫ sZ = _
+  rw [←Category.assoc,affineExceptional_overCenter]
+  simpa only [affineTimeBase,Category.assoc,axisZero_over_assoc] using HH.symm
+
+/-- For a proper dominant morphism of integral ambient schemes, the Segre
+class of the inverse-image center pushes to the generic residue-field degree
+times the original class, in the Chow group of the center itself.
+The center is arbitrary; the map can be nonflat or inseparable. -/
+theorem segreClass_proper_integral [IsIntegral X] [IsIntegral Y] [IsProper f] [IsDominant f] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) =
+        f.residueDegree (genericPoint Y) • segreClass I s p := by
+  apply descent_of_cone_push I f s _ _ p
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  let := noetherianOverField (affineTimeBase X ≫ s)
+  let := noetherianOverField (affineTimeBase Y ≫ f ≫ s)
+  let := noetherianProjectionProper L
+  let := noetherianProjectionProper T
+  let := noetherianOverField (projection L ≫ affineTimeBase X ≫ s)
+  let := noetherianOverField (projection T ≫ affineTimeBase Y ≫ f ≫ s)
+  let := affineTimeBlowupMap_proper I f
+  let sq := affineSegreMap_cartesianInBlowup I f
+  let : IsProper (affineSegreMap I f) := MorphismProperty.of_isPullback sq inferInstance
+  let := completionProper I
+  let := completionProper (I.comap f)
+  let := segreCompletionMap_proper I f
+  intro e
+  have sf : (affineExceptionalIso (I.comap f)).hom ≫ q = affineSegreMap I f ≫ (affineExceptionalIso I).hom := by
+    simp [segreCompletionMap]
+  exact Graded.pushFundamental_conjugate (affineExceptionalIso (I.comap f)) (affineExceptionalIso I)
+    (affineSegreMap I f) q sf (πX ≫ sZ) (πY ≫ sT) e _ (affineExceptional_overField I s)
+    _ (affine_exceptional_push_integral I f s)
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end
