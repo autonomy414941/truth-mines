@@ -1,5 +1,4 @@
-/- Copyright (c) Truth Mines contributors. -/
--- SPDX-License-Identifier: MIT
+/- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTwo
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteResolutionFunctions
@@ -78,9 +77,10 @@ theorem nativeTwoClass_map
       resolutionEval Y 3 Q.choose.val v
     rw [resolutionEval_map,P.choose_spec.2,Q.choose_spec.2]
     dsimp [barTwo]
-    rw [he,← map_inv,← map_mul,← map_inv,← map_mul]
-    exact congrArg (fun L => L (r ((v 0)⁻¹*v 1) ((v 1)⁻¹*v 2)))
-      (f.hom.2 (v 0))
+    rw [he]
+    simpa only [Function.comp_apply,map_mul,map_inv] using
+      (Rep.hom_comm_apply f (v 0)
+        (r ((φ (v 0))⁻¹*φ (v 1)) ((φ (v 1))⁻¹*φ (v 2))))
   have hπ := congr($(_root_.ContinuousCohomology.π_map φ (discreteTopHom f) 2) a)
   change _root_.ContinuousCohomology.map φ (discreteTopHom f) 2 (C.homologyπ 2 a) =
     D.homologyπ 2 (_root_.ContinuousCohomology.cocyclesMap φ (discreteTopHom f) 2 a) at hπ

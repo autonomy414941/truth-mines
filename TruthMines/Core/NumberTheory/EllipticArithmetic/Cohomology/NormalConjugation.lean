@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+public import Mathlib.GroupTheory.GroupAction.ConjAct
 
 /-!
 # Conjugation and restriction on continuous first cohomology
