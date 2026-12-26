@@ -39,8 +39,8 @@ public theorem firstOpen_frobeniusSlack_eq_zero_iff :
     Claim.firstOpen_frobeniusSlack_eq_zero_iff :=
   fun p h hp hpNeTwo hh => firstOpen_frobeniusSlack_eq_zero_iff_proof p h hp hpNeTwo hh
 
-public theorem charThree_firstOpen_level_nrc_rank_deficient :
-    Claim.charThree_firstOpen_level_nrc_rank_deficient :=
+public theorem charThree_firstOpen_level_nrc_rank_deficient.{u} :
+    Claim.charThree_firstOpen_level_nrc_rank_deficient.{u} :=
   fun _ _ _ _ hk _ hv => charThree_firstOpen_level_nrc_rank_deficient_proof hk hv
 
 end TruthMines.Results.ChowdhuryBinaryFormDuality

@@ -1,7 +1,7 @@
 # An inverse-sixth-power gap for general sparse polynomials
 
 For every integer polynomial $P$ with $k$ nonzero coefficients and $M(P)>1$,
-[**sparse_polynomial_gap**](Polynomial.lean) proves
+[**sparse_polynomial_gap**](Solution.lean) proves
 
 $$
 M(P)\ \ge\ 1+\frac{1}{10^{19} k^6}.

@@ -245,8 +245,8 @@ def Claim.firstOpen_frobeniusSlack_eq_zero_iff : Prop :=
 /-- **All-dimension characteristic-three `H4*(k)` NRC rank deficiency**: over any field `F` of
 characteristic `3` and every ambient dimension `k ≥ 5`, every `(3 k - 7)`-point normal rational
 subarc `v` in `PG(k - 1, F)` has rank-deficient `chowdhury v (k - 4)`. -/
-def Claim.charThree_firstOpen_level_nrc_rank_deficient : Prop :=
-  ∀ (F : Type) [Field F] [CharP F 3] {k : ℕ}, 5 ≤ k →
+def Claim.charThree_firstOpen_level_nrc_rank_deficient.{u} : Prop :=
+  ∀ (F : Type u) [Field F] [CharP F 3] {k : ℕ}, 5 ≤ k →
     ∀ {v : Matrix (Fin (3 * k - 7)) (Fin ((k - 1) + 1)) F},
       IsNormalRationalSubarc v →
       (chowdhury v (k - 4)).rank < Fintype.card (Row (3 * k - 7) (k - 1))

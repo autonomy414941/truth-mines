@@ -1,7 +1,7 @@
 # A singly exponential gap for general sparse polynomials
 
 For every $P\in\mathbb Z[X]$ with $k$ nonzero coefficients and $M(P)>1$,
-[**sparse_mahler_general**](General.lean) proves
+[**sparse_mahler_general**](Solution.lean) proves
 
 $$
 M(P)\ \ge\ 1+2^{-32768 k^4}.

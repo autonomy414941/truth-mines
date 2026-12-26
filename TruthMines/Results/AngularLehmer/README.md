@@ -22,7 +22,7 @@ For a general integer polynomial with $t>1$ terms and measure greater than
 one, [Dobrowolski, Acta Arithmetica 123 (2006), Theorem 1, p. 202](https://www.impan.pl/shop/publication/transaction/download/product/83526#page=2)
 gives the gap $\exp(-a\,3^{\lfloor(t-2)/4\rfloor}t^2\log t)$ with $a<0.785$.
 The closest general result in this repository is
-[**sparse_polynomial_gap**](../SparseGap/Polynomial.lean), giving
+[**sparse_polynomial_gap**](../SparseGap/Solution.lean), giving
 $1/(10^{19}t^6)$ for arbitrary integer polynomials. Earlier results include
 the [singly exponential bound](../SparseMahler/README.md) $2^{-32768t^4}$
 and the [inverse-cubic bound](../SparseLehmer/README.md) for monic

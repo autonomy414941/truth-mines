@@ -1,7 +1,7 @@
 # An inverse-cubic Mahler gap for sparse irreducible polynomials
 
 For every monic irreducible $P\in\mathbb Z[X]$ with $k$ nonzero coefficients and $M(P)>1$,
-[**sparse_mahler_gap**](Mahler.lean) proves
+[**sparse_mahler_gap**](Solution.lean) proves
 
 $$
 M(P)\ \ge\ 1+\frac{1}{10^{17} k^3}.

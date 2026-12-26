@@ -5,8 +5,8 @@ numbers **one** and **two**, yet together they solve wait-free binary
 consensus for **every** finite process count. All operations of either
 type are available to every process. There are no ports or caller tests.
 
-See [`separation`](Levels.lean) for the combined theorem and
-[`CanSolve`](Objects.lean) for the resource convention. We use the
+See [`separation`](Solution.lean) for the combined theorem and
+[`CanSolve`](Statement.lean) for the resource convention. We use the
 [deterministic schedule model](../TwoShot/Machine.lean). Each physical
 process can make at most two calls to **each instance**. There is no
 bound on how many instances can be supplied. Initialization is free.
@@ -41,7 +41,7 @@ unrestricted-use robustness open.
 
 ## Objects
 
-Both tables are given in [Objects.lean](Objects.lean).
+Both tables are given in [Statement.lean](Statement.lean).
 
 * **Gate** has nine states and four operations. A mark of bit `b`
   returns false. It stores the first bit forever and counts marks,

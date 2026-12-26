@@ -13,7 +13,7 @@ of total deterministic object types, the following are equivalent.
    with the same helpers and the same two-call bound.
 
 The main Lean statements are [`criterion`, `single_iff` and
-`robustness`](Hierarchy.lean). In particular the necessary condition also
+`robustness`](Solution.lean). In particular the necessary condition also
 applies to protocols using just the bank and registers. State, operation
 and return sets can be infinite. Instances can be initialized freely.
 
@@ -92,7 +92,7 @@ calls and responses, by the same finite branching argument.
 
 ## The test
 
-See [`Test`](Test.lean). Choose an initial state, a first operation for
+See [`Statement`](Statement.lean). Choose an initial state, a first operation for
 each process and two nonempty teams. The first operation executed on the
 instance determines the winning team. A rule maps an ordered list of
 processes and their first replies to second operations (possibly passes).
