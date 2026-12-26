@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.HybridDensity.Statement.Character
+public import TruthMines.Results.TwistDivisors.Statement.Selberg
 public import Mathlib.Analysis.Fourier.ZMod
 public import Mathlib.NumberTheory.DirichletCharacter.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
@@ -68,15 +68,30 @@ structure FullTwists (L : ℕ) (t v : Nat.Primes → ℝ) (Λ : Twist → ℂ �
   unit : ∀ i, ‖gauss i‖ = 1
   equation : ∀ i s, Λ i s = gauss i ^ 40 * Λ (dual i) (1 - s)
 
+/-- A single coefficient sequence gives the entire family. Every twist of
+the product belongs to the Selberg class. The factors have matching
+exceptions to membership, and one primitive factorization works
+simultaneously at all the exceptional characters. -/
+def Factorization (a : Twist → ℝ) (L : ℕ) (Λ : Twist → ℂ → ℂ) : Prop :=
+  ∃ f g : Selberg.Coeff,
+    (∀ i, Selberg.Member (Selberg.twist (f*g) i)) ∧
+    (∀ i (s : ℂ), 1 < s.re → Λ i s = arch L i s * LSeries (Selberg.twist (f*g) i) s) ∧
+    (∀ i, Selberg.Member (Selberg.twist f i) ↔ a i = 0) ∧
+    (∀ i, Selberg.Member (Selberg.twist g i) ↔ a i = 0) ∧
+    ((∀ i, i.q = 1 → a i = 0) → Selberg.Member (f*g) ∧
+      ∃ fs : List Selberg.Coeff, fs.prod = f*g ∧ (∀ u ∈ fs, Selberg.Primitive u) ∧
+        ∀ i, a i ≠ 0 → ∃ u ∈ fs, ¬ Selberg.Member (Selberg.twist u i))
+
 /-- Independently move a pair of central zeros in each real twist.
 The allowed displacement is positive at every conductor. There are
 no other off-line zeros in any twist, real or complex. -/
 def Claim.twistDivisors : Prop :=
+  ¬ Selberg.TwistsConjecture ∧
   ∃ c : ℝ, 0 < c ∧ c < 1 / 2 ∧ ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L →
     ∀ a : Twist → ℝ, (∀ i, 0 ≤ a i ∧ a i ≤ c / (i.q : ℝ) ^ 4) →
       (∀ i, dual i ≠ i → a i = 0) →
       ∃ (t v : Nat.Primes → ℝ) (Λ : Twist → ℂ → ℂ),
-        FullTwists L t v Λ ∧
+        FullTwists L t v Λ ∧ Factorization a L Λ ∧
         (∀ i, ∀ s : ℂ, s.re ≠ 1 / 2 →
           (Λ i s = 0 ↔ s = 1 / 2 + (a i : ℂ) ∨ s = 1 / 2 - (a i : ℂ))) ∧
         (∀ i, ∀ s : ℂ, s.re ≠ 1 / 2 → Λ i s = 0 → deriv (Λ i) s ≠ 0) ∧
