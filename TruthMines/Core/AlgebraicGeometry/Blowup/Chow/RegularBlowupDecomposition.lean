@@ -59,9 +59,7 @@ private theorem exceptionalDegree_exact (p : ℤ) : Function.Exact (J₀ p) (pro
     exact congrFun h₀ p
 
 include off cover hb in
-private def degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
-    ChowGroup (.ofField (b ≫ s)) p ≃ₗ[ℤ]
-      ExceptionalCoefficients n (i ≫ s) p × ChowGroup (.ofField s) p := by
+private def degreeSplitData (h : LocallyRegularSequence j.ker 1) (p : ℤ) :=
   let J₁ := (J₀ p).toIntLinearMap
   let B₁ := (properChowPush b s p).toIntLinearMap
   let R := (exceptionalDegreeRetraction j h (b ≫ s) n g (i ≫ s) (e) H p).toIntLinearMap
@@ -70,7 +68,13 @@ private def degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
   have l : R.comp J₁ = LinearMap.id := by
     apply LinearMap.ext
     exact exceptionalDegree_recover j h (b ≫ s) n g (i ≫ s) (e) H p
-  exact (ex.splitInjectiveEquiv sur ⟨R,l⟩).1
+  ex.splitInjectiveEquiv sur ⟨R,l⟩
+
+include off cover hb in
+private abbrev degreeSplit (h : LocallyRegularSequence j.ker 1) (p : ℤ) :
+    ChowGroup (.ofField (b ≫ s)) p ≃ₗ[ℤ]
+      ExceptionalCoefficients n (i ≫ s) p × ChowGroup (.ofField s) p :=
+  (degreeSplitData b i j g sq u v w off cover hb n s H h p).1
 
 include off cover hb in
 /-- The inverse on the exceptional summand is the proper image of its
@@ -78,12 +82,7 @@ explicit hyperplane expansion. No choice of lifts in the quotient occurs. -/
 private theorem degreeSplit_symm_exceptional (h : LocallyRegularSequence j.ker 1) (p : ℤ)
     (a : ExceptionalCoefficients n (i ≫ s) p) :
     (degreeSplit b i j g sq u v w off cover hb n s H h p).symm (a,0) = J₀ p a := by
-  apply (degreeSplit b i j g sq u v w off cover hb n s H h p).injective
-  rw [LinearEquiv.apply_symm_apply]
-  symm
-  apply Prod.ext
-  · exact exceptionalDegree_recover j h (b ≫ s) n g (i ≫ s) (e) H p a
-  · exact (exceptionalDegree_exact b i j g sq u v w off cover hb n s H p _).mpr ⟨a,rfl⟩
+  exact (LinearMap.congr_fun (degreeSplitData b i j g sq u v w off cover hb n s H h p).2.1 a).symm
 
 section Actual
 omit [_root_.AlgebraicGeometry.IsNoetherian X] in
@@ -129,6 +128,28 @@ pushforward, including for a class supported entirely on the divisor. -/
     letI := noetherianOverField (I.subschemeι ≫ s)
     ∀ a : ChowGroup (.ofField (projection I ≫ s)) p,
       (regularBlowupChowEquiv I n h s p a).2 = properChowPush (projection I) s p a := by
+  intros
+  rfl
+
+omit [_root_.AlgebraicGeometry.IsNoetherian X] in
+/-- The first coordinate is obtained from the Cartier Gysin restriction
+and the nonterminal hyperplane coefficients. Thus the ambient lift is
+uniquely characterized by proper push and vanishing of these coefficients. -/
+theorem regularBlowupChowEquiv_fst (I : X.IdealSheafData) (n : ℕ)
+    (h : LocallyRegularSequence I (n+1)) (s : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := AtInfinity.noetherianProjectionProper I
+    letI := noetherianOverField (projection I ≫ s)
+    letI := noetherianOverField (I.subschemeι ≫ s)
+    let H := exceptional_isPolarizedBundle I n h (I.subschemeι ≫ s)
+    letI : Flat (divisorOverCenter I) := (H.proper_flat n k _ _ _).2
+    letI := noetherianOverField (divisorOverCenter I ≫ I.subschemeι ≫ s)
+    ∀ a : ChowGroup (.ofField (projection I ≫ s)) p,
+      (regularBlowupChowEquiv I n h s p a).1 =
+        exceptionalDegreeRetraction (divisorInBlowup I) (exceptional_regular I) (projection I ≫ s)
+          n (divisorOverCenter I) (I.subschemeι ≫ s)
+          ((IsPullback.of_hasPullback (projection I) I.subschemeι).w_assoc s) H p a := by
   intros
   rfl
 
