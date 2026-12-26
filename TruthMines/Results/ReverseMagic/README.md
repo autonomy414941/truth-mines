@@ -1,5 +1,20 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## Current results
+
+The latest probability estimates are in SparseMoment.md and WidthProfile.md.
+The latter uses the positive logical rate in Eq. (150) of arXiv:2609.40220v1.
+Read Exponential.md first for the subspace selection, whole-coset comparison
+and the discrete vacuum filter. The changes replace the L^4 coloring there by
+an O(L^3) bound via the number of noncommuting pairs of probes. They also give
+a separate estimate for each physical workspace width. Combined.md,
+CleanDepth.md, CSSTerminal.md and SimpleCSS.md give the terminal circuit
+models. Their L^6 bounds remain valid, with the stronger simultaneous rates
+now specified in Statement.lean. The real simple bipartite two-body family
+has a constant preparation gap strictly inside the original difficult
+triangle. No decision hardness or unrestricted preparation conclusion is
+implied.
+
 Paper arguments for early review. The full proof is not formalized. Statement.lean specifies the multistage bound in ManyStages.md and the stronger linear-tail result in Exponential.md. The last argument gives exponential suppression at fixed depth even with unlimited discard. The reverse-only proof below is a self-contained starting point. Encoder.lean and Leakage.lean verify the local encoder and the strict compression defect for signed shifts.
 
 ## Main extension and reading order

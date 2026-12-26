@@ -141,7 +141,7 @@ def Claim.depthSpan : Prop :=
 
 
 /-- A positive linear budget of independent transported axes still forces
-logarithmic bottom depth. See Exponential.md for the paper proof. -/
+logarithmic bottom depth. See Exponential.md and SparseMoment.md. -/
 def Claim.linearTail : Prop :=
   encoder ∈ Matrix.unitaryGroup Pair ℂ ∧
     ∀ (k Δ : ℕ) (δ σ : ℝ), 0 < δ → 0 < σ →
@@ -152,7 +152,7 @@ def Claim.linearTail : Prop :=
           Shallow D V → Clifford C →
           (axisRank g : ℝ) ≤ β * n →
           energy encoder H (prepared V C g) ≤ ε * n →
-          c * n ≤ ((D : ℝ) + 1) * 2 ^ (6 * D)
+          c * n ≤ ((D : ℝ) + 1) * 2 ^ (5 * D)
 
 /-- The span of actual low-energy eigenvectors of the extensive sum. -/
 def band (H : Op (Fin n)) (θ : ℝ) : Code n :=
@@ -189,6 +189,15 @@ def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
     (∀ q, (Finset.univ.filter fun i => q ∈ S i).card ≤ Δ) ∧
     (∃ v : Data n → ℂ, v ≠ 0 ∧ ∀ i, h i *ᵥ v = 0)
 
+/-- Rate of suppression for a family with a positive logical rate.
+The physical count is n and the number of extra input wires is a.
+The last two terms use the orthogonal logical frame in WidthProfile.md. -/
+def suppression (n a D : ℕ) : ℝ :=
+  let w := 1 + (a : ℝ) / n
+  let h := 1 + Real.log w
+  let t := ((D : ℝ) + 1) * 2 ^ (5 * D)
+  max t⁻¹ (max ((2 : ℝ) ^ D * Real.sqrt (w * h))⁻¹ (Real.sqrt (t * h))⁻¹)
+
 /-- Existence statement for the combined final stage. The family may depend
 on d. The threshold and the resource budget are per physical output qubit.
 See Combined.md for the paper argument. -/
@@ -199,7 +208,7 @@ def Claim.finalStageBound : Prop :=
       ∀ (a D : ℕ) (V C W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
         Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → FinalStage d W →
         probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤
-          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
+          B * Real.exp (-(c * n * suppression n a D))
 
 /-- Product measurement axes on external outputs, in the bra convention. -/
 def externalAmplitude {a : ℕ}
@@ -228,7 +237,7 @@ def Claim.cleanDepthBound : Prop :=
             Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n →
             (∀ i, u i ∈ Matrix.unitaryGroup (Fin 2) ℂ) →
             jointProbability (band H (ε * n)) E (ε * n) u (W *ᵥ prepared V C g) ≤
-              B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
+              B * Real.exp (-(c * n * suppression n a D))
 
 /-- A single edge of color X (true) or Z (false) in the physical system. -/
 def edgeWord (i j : Fin n) (x : Bool) : Label (Fin n) :=
@@ -264,6 +273,6 @@ def Claim.simpleCSSBound : Prop :=
       ∀ (r D : ℕ) (V C W : Op (Full n r)) (g : List (Label (Full n r) × ℝ)),
         Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → CSSTerminal d W →
         probability (band H (b : ℝ)) (W *ᵥ prepared V C g) ≤
-          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
+          B * Real.exp (-(c * n * suppression n r D))
 
 end TruthMines.Results.ReverseMagic
