@@ -1,8 +1,8 @@
-# From balanced algebraic dimensions to numerical Hodge standard in all degrees
+# Nonnegative primitive intersections in every characteristic and a local implication to numerical Hodge standard
 
 Paper proof. Work over an algebraically closed field, of arbitrary characteristic, with smooth connected projective varieties and geometric rational etale cohomology at one invertible prime \(\ell\). Suppress Tate twists. Use **codimension** as the grading in even cohomology.
 
-## 1. The local implication
+## 1. Results
 
 For X of dimension n put
 \[
@@ -10,13 +10,21 @@ For X of dimension n put
                          \operatorname{cl}({\rm CH}^j(X)_{\mathbf Q}),
        \qquad N^j(X)={\rm CH}^j(X)_{\mathbf Q}/\equiv_{\rm num}.
 \]
-The hypothesis on the single variety X is
+**Theorem A (unconditional homological inequality).** Let L be a rational ample divisor, \(2r\le n\), and z a rational algebraic cycle of codimension r. Then
+\[
+  L^{n-2r+1}\operatorname{cl}(z)=0
+       \quad\Longrightarrow\quad
+           (-1)^r\int_X L^{n-2r}z^2\ \ge 0.
+\]
+The primitive condition is in geometric cohomology. In particular any zero-norm class is orthogonal to every rational algebraic primitive class for this pairing. We do not conclude that it vanishes in cohomology.
+
+For a statement with strict sign on numerical classes, the hypothesis on the single variety X is
 \[
        \dim C_\ell^j(X)=\dim C_\ell^{n-j}(X)\qquad (0\le j\le n).       \tag{E}
 \]
 Equivalently, the complementary Lefschetz powers are surjective on these spans at one rational ample polarization, by ordinary hard Lefschetz.
 
-**Theorem.** Under (E), for every real ample class L and \(2r\le n\),
+**Theorem B.** Under (E), for every real ample class L and \(2r\le n\),
 \[
 \begin{split}
   L^{n-2r}:N^r(X)_{\mathbf R}&\xrightarrow{\sim}N^{n-r}(X)_{\mathbf R},\\
@@ -166,19 +174,27 @@ Finally \(A^{r-1}=P_1+L A^{r-2}\), and the latter summand contributes nothing to
 
 ## 4. Induction and splitting
 
-Prove the assertion in degree r for **all** varieties satisfying (E), by induction on r. For \(r=0\) it is the positive volume of an ample class. Hard Lefschetz on the numerical ring is already available by the mixed property. Suppose now \(r>0,\ n\ge2r\), and take rational ample L. For a larger dimension than \(2r\), use
+Use the data of Section 2 of the codimension-two paper. Thus on a smooth projective variety X we work with a graded \(\mathbf Q_\ell\)-subalgebra C in the cohomological span of cycles, symmetric in complementary dimensions, carrying a unital surjection to \(A_X\otimes\mathbf Q_\ell\) respecting top integration, with \(A_X\) a perfect rational paired algebra. Each rational basis element has a rational algebraic lift in C. Use a rational divisor space containing a rational ample class whose members have classes in C and rational images in \(A_X\). These are the available divisors. The inputs and operations of Section 1 apply with these data without change. We prove the conclusion of Theorem B on \(A_X\), with available ample classes, by induction on r for **all** such data. For \(r=0\) it is the positive volume of an ample class. Hard Lefschetz on the numerical ring is already available by the mixed property. Suppose now \(r>0,\ n\ge2r\), and take rational ample L. For a larger dimension than \(2r\), use
 \[
-                  A=N^*(X)/\operatorname{ann}(L^{n-2r})
+                  A=A_X/\operatorname{ann}(L^{n-2r})
 \]
-as in Section 1, with the identity quotient in the equality case. This retains the original spaces up to degree r, by injection of the indicated power in these degrees. For \(i\le r\) the primitive conditions in A and on X agree: the condition in the quotient is multiplication by \(L^{2r-2i+1}\) followed by \(L^{n-2r}\). The primitive pairings are also identical. The induction hypothesis supplies all the lower signs on A. By Section 3 we have nonnegativity on primitive projections of all sums of a divisor times an arbitrary class of codimension \(r-1\). This statement has been obtained for every X satisfying (E). It remains to pass to an arbitrary primitive z.
+as in Section 1, with the identity quotient in the equality case. This retains the original spaces up to degree r, by injection of the indicated power in these degrees. For \(i\le r\) the primitive conditions in A and on X agree: the condition in the quotient is multiplication by \(L^{2r-2i+1}\) followed by \(L^{n-2r}\). The primitive pairings are also identical. The induction hypothesis supplies all the lower signs on A. By Section 3 we have nonnegativity on primitive projections of all sums of a divisor times an arbitrary class of codimension \(r-1\). This statement has been obtained for every such choice of data. It remains to pass to an arbitrary primitive z.
 
-Every rational cycle of codimension r is a rational combination of homogeneous Chern polynomials of degree r in vector bundles. For an integral subvariety, resolve its structure sheaf by vector bundles on the smooth projective variety and use the leading term of its Chern character (Fulton, *Intersection Theory*, Chapter 15). A given real class needs only finitely many such bundles. Take a tower of ordinary projective bundles successively extracting their line quotients and then the quotients of the remaining kernels. At the top, all are filtered with line quotients. Thus the full pullback of z is a sum of products of divisors. Every stage satisfies (E), since both the algebraic cohomology span and the numerical ring have the projective bundle description with monic relation. For the cohomology statement the coefficients of every algebraic class in the projective bundle basis are algebraic by pushforward with the dual basis, and the monomial degree list is symmetric. No hypothesis is introduced on a new base.
+It is crucial to split bundles without leaving the given subalgebra. For a rational class of codimension r in \(A_X\), choose its rational algebraic lift \(\tilde z\) with class in C. There is a virtual bundle in rational K-theory whose Chern character is just \(\tilde z\) in degree r and zero in **every other** degree. Indeed take a linear combination of structure sheaves in the prescribed codimension, resolve them by vector bundles, and subtract the higher Chern character components successively by the same procedure in increasing codimension. This terminates by dimension. The leading term formula is the standard Chern character formula for a sheaf with prescribed support cycle (Fulton, *Intersection Theory*, Chapter 15).
+
+Clear denominators and write the virtual class as \([U_+]-[U_-]\). Let h be an available integral very ample class and embed \(U_-\) as a subbundle of \(\mathcal O(lh)^s\) by dual generation for \(l\gg0\). Taking the direct sum of the locally free quotient with \(U_+\) gives an actual bundle G with
+\[
+             \operatorname{ch}(G)=b\tilde z+s\exp(lh),\qquad b\ne0 .
+\]
+All its Chern classes therefore have images in C with rational images in \(A_X\), by Newton identities. Conversely the desired original rational class in \(A_X\) is recovered from \(\operatorname{ch}_r(G)\) and \(h^r\). Use a finite list of such bundles for the rational components of the given real class z.
+
+Take a tower of projectivizations extracting line quotients of the bundles and then of their successive kernels. At each stage, for the bundle of rank \(d+1\) being projectivized, use the monic extension of C and of its paired quotient in powers \(0,\ldots,d\) of the tautological variable. They map as required by the projective bundle formula because all Chern coefficients belong to the data. The cohomological space embeds by the same formula. Dimensions remain symmetric and the quotient pairing remains perfect by the anti-triangular monic basis. Rational lifts are obtained by pullback and tautological powers. Enlarge the available divisor space by that variable. The next kernel has Chern classes in the data by the tautological exact sequence. At the top the full pullback of z is a sum of products of available divisors. No assertion about the dimensions of other cycle spans anywhere in the tower is used.
 
 Here are details of the limiting argument for a step \(\pi:Y\to X'\) of the tower, of fiber dimension d, where \(\dim X'=b\). Let \(\xi\) be the tautological class of the bundle of quotients, and take
 \[
                        L_t=\pi^*L'+t\xi
 \]
-where \(L'\) is the chosen rational ample class on \(X'\). This is ample for positive rational t sufficiently small by relative ampleness. Identify the graded spaces by the bases \(1,t\xi,\ldots,(t\xi)^d\) over the base ring. The relation for \(y=t\xi\) has coefficients of positive Chern index j multiplied by \(t^j\), so at zero it becomes \(y^{d+1}=0\). Divide integration by \(t^d\). It then takes the coefficient at \(y^d\) followed by integration on the base, including at zero. The limiting polarized algebra is the tensor product with the ordinary projective-space string, polarized by \(L'+y\). It has hard Lefschetz by the tensor rule for \(\mathfrak{sl}_2\) strings, or by the mixed theorem on \(X'\times\mathbf P^d\), which satisfies (E) and has this numerical ring.
+where \(L'\) is the chosen rational ample class on \(X'\). This is ample for positive rational t sufficiently small by relative ampleness. Identify the graded spaces by the bases \(1,t\xi,\ldots,(t\xi)^d\) over the chosen base ring. The relation for \(y=t\xi\) has coefficients of positive Chern index j multiplied by \(t^j\), so at zero it becomes \(y^{d+1}=0\). Divide integration by \(t^d\). It then takes the coefficient at \(y^d\) followed by integration on the base, including at zero. The limiting polarized algebra is the tensor product with the ordinary projective-space string, polarized by \(L'+y\). It has hard Lefschetz by the tensor rule for \(\mathfrak{sl}_2\) strings, or by the mixed theorem on \(X'\times\mathbf P^d\), with the external product of the chosen paired data and the projective-space ring.
 
 The primitive projection in codimension r is continuous at zero, since its formula for a polarization M in dimension m is
 \[
@@ -192,10 +208,18 @@ using the complementary inverse from degree \(m-r+1\) to \(r-1\). If \(v\) is al
 
 Start with the specified primitive \(z_0=z\). At each step choose a sufficiently small positive rational parameter and set \(z_{i+1}\) equal to the primitive projection of the pullback of \(z_i\). At the top the result is still a sum of products of a divisor and a class of codimension \(r-1\). Indeed the original full pullback is a sum of divisor products, and each correction on the way is a divisor times a class and stays of that form under every later pullback. This is why (6) was proved with an arbitrary second factor. The primitive sign at the top is nonnegative by the result already proved for this type of expression. Let the parameters tend to zero **from the last to the first**, fixing all earlier choices in each individual limit. Formula (7) applies at every step because the preceding class has already been made primitive. Each factor is positive. This gives the required nonnegativity downstairs.
 
-The primitive pairing is nondegenerate by the perfect numerical pairing and hard Lefschetz. A nonnegative nondegenerate real symmetric form is positive definite. This proves the induction for rational L. For real ample L use real hard Lefschetz and continuity of the primitive projection as above: rational approximation gives nonnegativity and nondegeneracy gives strictness. This concludes the theorem.
+The primitive pairing is nondegenerate by the perfect pairing and hard Lefschetz. A nonnegative nondegenerate real symmetric form is positive definite. This proves the induction for rational L. For real ample L use real hard Lefschetz and continuity of the primitive projection as above: rational approximation gives nonnegativity and nondegeneracy gives strictness. This concludes the theorem.
 
-## 5. Scope
+## 5. Recovering the two theorems
 
-This proves an implication on a single variety, in arbitrary dimension and without semisimplicity of its realization or lifting. For comparison, Milne, *Grothendieck's standard conjecture of Lefschetz type over finite fields*, Theorem 2, assumes the Lefschetz standard conjecture for varieties over an algebraic closure of a finite field and obtains the Hodge standard conjecture for abelian varieties. His Theorem 3 assumes the full Tate conjecture for all varieties there. The argument here is for the **numerical** sign, with (E) only on the given X. It does not assert that B on X implies D on X.
+For Theorem B take the whole algebraic span and the numerical quotient as in Section 1. For Theorem A, the case \(r=0\) is immediate. Cut by \(n-2r\) general very ample multiples of L to obtain a smooth variety of dimension \(2r\). The Gysin back on its cohomological degree \(2r+2\) is injective by dual weak Lefschetz. Applied to the restriction of \(Lz\) it gives a positive integral multiple of \(L^{n-2r+1}z\). Hence the restricted class is primitive in cohomology. Its middle square is the original weighted square times a positive integer. This reduces the question to \(n=2r\).
+
+Suppose the signed square in middle dimension is strictly negative. Use only the algebra generated by L and \(\operatorname{cl}(z)\) inside cohomology. It has basis \(1,L,\ldots,L^{2r}\) and one extra vector \(\operatorname{cl}(z)\) in the middle, since \(L\operatorname{cl}(z)=0\) and the square of the latter vector has nonzero integral. Its square is a rational multiple of \(L^{2r}\). This gives a rational model with a perfect pairing, with symmetric dimensions and rational lifts. Use this model as the paired quotient and L as the available ample class. Section 4 now forces strict positivity of the signed square on that very algebra, a contradiction. This proves Theorem A. The assertion concerning its radical follows by evaluating the inequality on sums with arbitrary rational multiples of a second primitive class.
+
+In particular the obstruction left for strict Hodge standard on cohomology is precise. For each degree it is equivalent to nondegeneracy on the space of rational cohomologically primitive algebraic classes, meaning that its only vector orthogonal to that space is zero. This formulation requires no choice of a real structure on etale cohomology.
+
+## 6. Scope
+
+This proves an implication on a single variety, in arbitrary dimension and without semisimplicity of its realization or lifting. For comparison, Milne, *Grothendieck's standard conjecture of Lefschetz type over finite fields*, Theorem 2, assumes the Lefschetz standard conjecture for varieties over an algebraic closure of a finite field and obtains the Hodge standard conjecture for abelian varieties. His Theorem 3 assumes the full Tate conjecture for all varieties there. Theorem B here is for the **numerical** sign, with (E) only on the given X. Theorem A has no assumption on cycle dimensions and gives a non-strict homological inequality. It does not assert that B on X implies D on X.
 
 The first complementary-dimension obstruction for arbitrary varieties beyond the one-cycle case still remains, as does algebraicity of a first Lefschetz inverse in general. The argument gives no comparison of orders on nonrational \(\ell\)-adic scalars. All spectral statements are established in real paired quotients with rational algebraic lifts.
