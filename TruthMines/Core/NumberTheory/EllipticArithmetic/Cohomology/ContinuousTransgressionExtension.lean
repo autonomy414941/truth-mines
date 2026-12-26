@@ -67,9 +67,10 @@ private theorem defect_locallyConstant (z : N → A)
   apply locallyConstant_curry_compact
   let t : G × N → N := fun p => conjGroupHom N p.1 p.2
   have ht : Continuous t := by
-    apply Continuous.subtype_mk
-    exact ((continuous_fst.inv.mul
-      (continuous_subtype_val.comp continuous_snd)).mul continuous_fst)
+    apply continuous_induced_rng.2
+    simpa only [t,Function.comp_def,conjGroupHom_coe] using
+      ((continuous_fst.inv.mul
+        (continuous_subtype_val.comp continuous_snd)).mul continuous_fst)
   have hz' := hz.comp_continuous ht
   have hu : IsLocallyConstant (fun p : G × N => A.ρ p.1 (z (t p))) := by
     rw [IsLocallyConstant.iff_eventually_eq]
@@ -208,8 +209,7 @@ theorem exists_mixed_extension
       _ = A.ρ (t g).val (y (s q*n.val)) + z (t g) := hyL _ _
       _ = A.ρ (t g).val (A.ρ (s q) (z n) + y (s q)) + z (t g) := by rw [hyRsec]
       _ = A.ρ g (z n) + y g := by
-        rw [map_add,← Module.End.mul_apply,← map_mul,hg,← hyL,hg]
-        abel
+        rw [map_add,add_assoc,← Module.End.mul_apply,← map_mul,hg,← hyL,hg]
   exact ⟨y,hyc,hyn,hyL,hyR⟩
 
 

@@ -223,20 +223,22 @@ private theorem residual_difference_primitive
     rw [← e,hwR]
   refine ⟨u,hu,?_⟩
   intro q r
-  apply Subtype.ext
-  have ed := hd (s q) (s r)
-  have ee := he (s q) (s r)
-  simp only [hs] at ed ee
-  have hqr : (QuotientGroup.mk (s q*s r) : G ⧸ N) = q*r := by
-    change (QuotientGroup.mk' N) (s q*s r) = _
-    rw [map_mul,show (QuotientGroup.mk' N) (s q) = q from hs q,
-      show (QuotientGroup.mk' N) (s r) = r from hs r]
-  change A.ρ (s q) (u r).val - (u (q*r)).val + (u q).val =
-    (d (q,r)).val-(e (q,r)).val
-  rw [ed,ee,← hqr,hLift,← hs q,← hs r,hLift,hLift]
-  dsimp [w]
-  rw [map_sub,map_sub,map_sub,map_mul,Module.End.mul_apply]
-  abel
+  induction q using Quotient.inductionOn with
+  | _ g =>
+    induction r using Quotient.inductionOn with
+    | _ h =>
+      apply Subtype.ext
+      change A.ρ g (u (QuotientGroup.mk h)).val -
+        (u (QuotientGroup.mk g*QuotientGroup.mk h)).val +
+        (u (QuotientGroup.mk g)).val =
+        (d (QuotientGroup.mk g,QuotientGroup.mk h)).val -
+          (e (QuotientGroup.mk g,QuotientGroup.mk h)).val
+      rw [← map_mul (QuotientGroup.mk' N) g h]
+      simp only [hLift,hd,he]
+      dsimp [w]
+      rw [map_sub,map_sub,map_sub,map_mul,Module.End.mul_apply]
+      abel
+
 
 
 
