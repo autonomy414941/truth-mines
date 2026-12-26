@@ -6,9 +6,10 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.MazurTat
 # Mixed-order Fourier coefficients of weight-two Mazur–Tate elements
 
 For a tame character of p-power order let w(q) be the order of its q-component
-minus one in a common uniformizer. At a Kolyvagin prime q, the symmetric Euler
-factor has at least twice the common precision k(q) of the *other* components
-evaluated on q. Either the character difference or the Euler factor can be cheaper.
+minus one in a common uniformizer. If k(q) bounds the precision of each other
+component evaluated on q from below, the symmetric Euler factor has valuation
+at least min(v(a(q) − 2), 2 k(q)). Either the character difference or the Euler
+factor can have the smaller order.
 The leading coefficient below uses the Kurihara moment only at the first kind of prime.
 
 All precision bounds are divisibilities, so the formula works over arbitrary
