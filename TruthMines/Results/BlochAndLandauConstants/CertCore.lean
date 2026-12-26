@@ -647,6 +647,49 @@ inductive PPrimalTree where
   | split (axis : Nat) (left right : PPrimalTree)
   deriving DecidableEq, Repr
 
+/-! ## Compact witnesses for the two primal strip certificates
+
+Only the arc subdivision and choice of minorant need to be stored. Every arc uses the
+same minorant for the shift and the minimum. The checker still validates both bounds,
+all square comparisons and the cover of the eight octants on the resulting ordinary
+trees. None of its soundness arguments rely on the encoding or the Newton iteration.
+-/
+
+namespace PArcTree
+
+/-- Five integer Newton steps from the unit radius. This only proposes a witness for
+the transverse coordinate on the dyadic grid of depth at most nine. -/
+def transverse (s : Int) : Nat :=
+  let q := Nat.sub (Nat.mul primalScaleNat primalScaleNat) (Nat.mul s.toNat s.toNat)
+  let step := fun x => Nat.div (Nat.add x (Nat.div q x)) 2
+  step (step (step (step (step primalScaleNat))))
+
+/-- Decode a terminal arc and advance past its tag and index. The upper endpoint
+at the origin is exact. Round other upper endpoints up by one unit. -/
+def unpackLeaf (s : PVal) (code : Nat) : PArcTree × Nat :=
+  let i := Nat.div (Nat.mod code 128) 2
+  let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
+  (.leaf i i (.ofNat (transverse s.hi)) (.ofNat hi), Nat.div code 128)
+
+/-- Read a preorder code, low bit first. A zero denotes a split, a one is followed
+by six bits of minorant index. The second projection is the unread suffix. At the
+depth bound the node is always a leaf. -/
+def unpack : Nat → PVal → Nat → PArcTree × Nat
+  | 0, s, code => unpackLeaf s code
+  | d + 1, s, code =>
+    if Nat.beq (Nat.mod code 2) 1 then unpackLeaf s code
+    else
+      let l := unpack d s.leftHalf (Nat.div code 2)
+      let r := unpack d s.rightHalf l.2
+      (.split l.1 r.1, r.2)
+
+end PArcTree
+
+/-- A certified primal leaf with one compact arc code per octant, in checker order. -/
+def PPrimalTree.box (cx cy radius : Int) (a b c d e f g h : Nat) : PPrimalTree :=
+  let arc := fun code => (PArcTree.unpack 9 pArcRoot code).1
+  .leaf (.certified cx cy radius ⟨arc a, arc b, arc c, arc d, arc e, arc f, arc g, arc h⟩)
+
 def pBandRoot (rootHiNum rootHiDen : Int) : PVal × PVal × PVal :=
   let hiP := divCeil (fastMulInt rootHiNum primalScale) rootHiDen
   (⟨0, primalScale⟩, ⟨0, hiP⟩, ⟨0, hiP⟩)
@@ -685,5 +728,39 @@ def checkPPrimalTree (minorants : List (Int × Int × Int))
     | _ =>
       checkPPrimalTree minorants eLoNum eLoDen eHiNum eHiDen rhoNum rhoDen l b0 b1 b2.leftHalf &&
       checkPPrimalTree minorants eLoNum eLoDen eHiNum eHiDen rhoNum rhoDen r b0 b1 b2.rightHalf
+
+/-!
+## Composing checked boxes
+
+A shard records the exact box on which its tree passes the primal checker. The
+three combinators require the two halves of the *same* box, with the split
+coordinate explicit. This keeps the large kernel computations local to small
+subtrees without storing separate equality proofs for every dyadic endpoint.
+-/
+
+structure PrimalShard (ms : List (Int × Int × Int)) (a b c d p q : Int) (x y z : PVal) where
+  tree : PPrimalTree
+  ok : checkPPrimalTree ms a b c d p q tree x y z = true
+
+namespace PrimalShard
+
+variable {ms : List (Int × Int × Int)} {a b c d p q : Int} {x y z : PVal}
+
+def splitX (l : PrimalShard ms a b c d p q x.leftHalf y z)
+    (r : PrimalShard ms a b c d p q x.rightHalf y z) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 0 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+def splitY (l : PrimalShard ms a b c d p q x y.leftHalf z)
+    (r : PrimalShard ms a b c d p q x y.rightHalf z) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 1 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+def splitZ (l : PrimalShard ms a b c d p q x y z.leftHalf)
+    (r : PrimalShard ms a b c d p q x y z.rightHalf) :
+    PrimalShard ms a b c d p q x y z :=
+  ⟨.split 2 l.tree r.tree, by simp [checkPPrimalTree, l.ok, r.ok]⟩
+
+end PrimalShard
 
 end TruthMines.Results.BlochAndLandauConstants
