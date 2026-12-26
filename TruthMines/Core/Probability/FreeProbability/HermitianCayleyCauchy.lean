@@ -42,7 +42,7 @@ private theorem scaled_arctan_image_preimage (s : Set ℝ) :
     (fun x : ℝ=>2*Real.arctan x) '' ((fun x : ℝ=>2*Real.arctan x) ⁻¹' s)=s∩Ioo (-Real.pi) Real.pi := by
   rw [Set.image_preimage_eq_inter_range,scaled_arctan_range]
 
-private theorem cauchyPDF_standard (x : ℝ) :
+theorem cauchyPDF_standard (x : ℝ) :
     cauchyPDF 0 1 x=ENNReal.ofReal ((Real.pi*(1+x^2))⁻¹) := by
   unfold cauchyPDF cauchyPDFReal
   simp only [sub_zero,NNReal.coe_one,one_pow,mul_one]
@@ -204,7 +204,7 @@ theorem cayleyTorus_measurePreserving :
     MeasurePreserving (cayleyTorus (N:=N)) (cauchySpectralBase N) (fullHaar N) :=
   measurePreserving_pi _ _ (fun _=>scalarCayleyChart_measurePreserving)
 
-private theorem scalarCayleyChart_entry_tilt (x : ℝ) :
+theorem scalarCayleyChart_entry_tilt (x : ℝ) :
     un1Entry (scalarCayleyChart x)=2*wishartTilt x-1 := by
   rw [scalarCayleyChart_entry]
   unfold wishartTilt
@@ -227,7 +227,7 @@ theorem cayleyTorus_vandermonde (x : Fin N→ℝ) :
   rw [he,wishartTilt_vandermonde,mul_pow]
   ring
 
-private theorem wishartTilt_normSq (x : ℝ) :
+theorem wishartTilt_normSq (x : ℝ) :
     Complex.normSq (wishartTilt x)=(1+x^2)⁻¹ := by
   unfold wishartTilt
   rw [Complex.normSq_inv,Complex.normSq_apply]
@@ -261,7 +261,7 @@ def cauchyEigenvalueDensity (N : ℕ) (x : Fin N→ℝ) : ℝ :=
 def cauchyEigenvalueLaw (N : ℕ) : Measure (Fin N→ℝ) :=
   (volume : Measure (Fin N→ℝ)).withDensity (fun x=>ENNReal.ofReal (cauchyEigenvalueDensity N x))
 
-private theorem cauchySpectralBase_lebesgue :
+theorem cauchySpectralBase_lebesgue :
     cauchySpectralBase N=(volume : Measure (Fin N→ℝ)).withDensity (fun x=>∏ i : Fin N,cauchyPDF 0 1 (x i)) := by
   let f : Fin N→ℝ→ℝ≥0∞ := fun _=>cauchyPDF 0 1
   have hf (i : Fin N) : Measurable (f i) := measurable_cauchyPDF _ _

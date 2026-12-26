@@ -125,7 +125,7 @@ private theorem arrowCrossProduct {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMo
   simp_rw [he,Finset.prod_div_distrib,dixonDenom_abs_erase,offdiag_abs_prod]
   rfl
 
-private theorem arrowCouplingPower {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
+theorem arrowCouplingPower {n : ℕ} {x : Fin (n+1)→ℝ} (hx : StrictMono x)
     {y : Fin (n+2)→ℝ} (hy : y∈arrowChamber x) (α : ℝ) :
     (∏ i,(arrowCoupling x y i)^(α-1))=
       (∏ i,∏ j,|x i-y j|^(α-1))/(dixonVandermonde x)^(2*(α-1)) := by

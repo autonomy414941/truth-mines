@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.CoinducedTupleEquiv
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousTupleComplex
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousShapiroComparison
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.OpenSubgroupTupleComparison
 
 /-!
@@ -91,36 +91,9 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The actual native Shapiro map is bijective. -/
 theorem continuousShapiroMap_bijective (n : ℕ) :
     Function.Bijective (continuousShapiroMap S A n) := by
-  let U := forget₂ (TopModuleCat.{u} k) (ModuleCat.{u} k)
-  let g := continuousShapiroCochainMap S A
-  let h := (U.mapHomologicalComplex (ComplexShape.up ℕ)).map g
-  let e0 := nativeContinuousTupleComplexIso (openCoinduced S A)
-  let e1 := coinducedTupleComplexIso S A
-  let e2 := openSubgroupTupleHomotopyEquiv S A
-  let e3 := nativeContinuousTupleComplexIso A
-  let E := (homologyMapIso e0 n) ≪≫ (homologyMapIso e1 n) ≪≫ e2.toHomologyIso n
-  have hc : h ≫ e3.hom = e0.hom ≫ e1.hom ≫ e2.hom :=
-    continuousShapiroCochainComparison S A
-  have hh : homologyMap h n ≫ homologyMap e3.hom n = E.hom := by
-    change homologyMap h n ≫ homologyMap e3.hom n =
-      homologyMap e0.hom n ≫ homologyMap e1.hom n ≫ homologyMap e2.hom n
-    rw [← homologyMap_comp, hc, homologyMap_comp, homologyMap_comp]
-  let : IsIso (homologyMap e3.hom n) := by
-    change IsIso (homologyMapIso e3 n).hom
-    infer_instance
-  let : IsIso (homologyMap h n ≫ homologyMap e3.hom n) := by rw [hh]; infer_instance
-  let : IsIso (homologyMap h n) := IsIso.of_isIso_comp_right (homologyMap h n) (homologyMap e3.hom n)
-  let iA := (((homogeneousCochains.{u,u,u} (discreteTopRep A)).sc n).mapHomologyIso U).inv
-  let iC := (((homogeneousCochains.{u,u,u} (discreteTopRep (openCoinduced S A))).sc n).mapHomologyIso U).inv
-  have hn : U.map (continuousShapiroMap S A n) ≫ iA = iC ≫ homologyMap h n :=
-    ShortComplex.mapHomologyIso_inv_naturality (F := U)
-      ((shortComplexFunctor (TopModuleCat.{u} k) (ComplexShape.up ℕ) n).map g)
-  let : IsIso (U.map (continuousShapiroMap S A n) ≫ iA) := by
-    rw [hn]
-    infer_instance
-  let : IsIso (U.map (continuousShapiroMap S A n)) :=
-    IsIso.of_isIso_comp_right (U.map (continuousShapiroMap S A n)) iA
-  exact ConcreteCategory.bijective_of_isIso (U.map (continuousShapiroMap S A n))
+  exact continuousCohomologyMap_bijective_of_tupleHomotopy (openSubgroupInclusion S)
+    (openCoinducedEvaluation S A) _ (coinducedTupleComplexIso S A)
+    (openSubgroupTupleHomotopyEquiv S A) (continuousShapiroCochainComparison S A) n
 
 /-- Continuous Shapiro, in all degrees, with the native canonical map. -/
 def continuousShapiroEquiv (n : ℕ) :
