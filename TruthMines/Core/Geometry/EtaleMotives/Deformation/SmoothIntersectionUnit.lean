@@ -76,7 +76,7 @@ local notation "P" => pullback u (𝟙 X)
 local notation "iP" => pullback.fst u (𝟙 X)≫u
 local notation "sP" => pullback.fst u (𝟙 X)≫u≫s
 local notation "cP" => pairCenterIso s u (𝟙 X)
-local instance graphProductNoeth : AlgebraicGeometry.IsNoetherian (P) := noetherianOverField (sP)
+local instance graphProductNoeth : AlgebraicGeometry.IsNoetherian (P) := noetherian_of_immersion (pullback.fst u (𝟙 X))
 
 private def graphPull (p : ℤ) : ChowGroup (.ofField (tU)) (p+d) →+ ChowGroup (.ofField (sU)) p :=
   (properChowPushOver (E).hom (sU) _ (graph_over s u) p).comp

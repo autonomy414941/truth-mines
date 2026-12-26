@@ -5,8 +5,9 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.IntersectionPush
 /-! # The proper support formula in a displayed intersection degree -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
-open ChowPush
+open ChowPush ChangeAmbient
 @[expose] public noncomputable section
+set_option quotPrecheck false
 attribute [local instance] NormalDeformation.centerNoetherian
 universe u
 variable {k : Type u} [Field k] {X Y Z : Scheme.{u}} (s : X ⟶ Spec (.of k))
