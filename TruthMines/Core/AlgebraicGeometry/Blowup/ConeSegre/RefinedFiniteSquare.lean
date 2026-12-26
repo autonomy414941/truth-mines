@@ -37,8 +37,8 @@ local notation "e" => ConeSegre.regularCompletedBundleIso I c h
   simp only [Iso.trans_hom,Category.assoc,Iso.symm_hom,
     (VectorTotalSpace.ChangeBase.isPullback (f:=g) hE).flip.isoPullback_inv_snd]
   change ChangeAmbient.coneCenterComparison f I ≫
-    (pullback.map _ _ _ _ _ _ _ _ _ ≫ pullback.snd _ _) = _
-  rw [pullback.map_snd,←Category.assoc,ChangeAmbient.coneCenterComparison_cone]
+    (pullback.lift _ _ _ ≫ pullback.snd _ _) = _
+  rw [pullback.lift_snd,←Category.assoc,ChangeAmbient.coneCenterComparison_cone]
   rfl
 
 @[reassoc] theorem completedRefinedCone_finite :
