@@ -1,9 +1,8 @@
 module
 
 public import TruthMines.Results.FesenkoCentralZeros.Statement.Artin
-public import TruthMines.Results.FesenkoCentralZeros.Statement.Completion
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.HasseWeilLSeries
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Analysis.Analytic.Order
 
 /-!
@@ -21,7 +20,6 @@ open scoped Classical Topology
 
 open NumberField NumberField.InfinitePlace
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open scoped FourierTransform
 
 variable (K : Type) [Field K] [NumberField K]
 
@@ -40,19 +38,13 @@ def components (q : Fin J → ℕ) (s : ℂ) : ℂ :=
   ∏ i, (1 - (q i : ℂ)^(1-s))
 
 /-- Vertical calculation with the unit contribution ζ_K(s-1)^2 removed. -/
-def unitCorrected (c A : ℝ) (q : Fin J → ℕ) (F : ℂ → ℂ) (s : ℂ) : ℂ :=
-  (c : ℂ)^(1-s) * (meromorphicZeta (poleCleared K) s * completionWeight K A s /
+def unitCorrected (c : ℝ) (q : Fin J → ℕ) (F : ℂ → ℂ) (s : ℂ) : ℂ :=
+  (c : ℂ)^(1-s) * (meromorphicZeta (poleCleared K) s /
     (components q s * F s))^2
 
 /-- The complete vertical part c^(1-s) ζ_surface(s)^2. -/
-def vertical (c A : ℝ) (q : Fin J → ℕ) (F : ℂ → ℂ) (s : ℂ) : ℂ :=
-  unitCorrected K c A q F s * (meromorphicZeta (poleCleared K) (s-1))^2
+def vertical (c : ℝ) (q : Fin J → ℕ) (F : ℂ → ℂ) (s : ℂ) : ℂ :=
+  unitCorrected K c q F s * (meromorphicZeta (poleCleared K) (s-1))^2
 
-/-- Continuous-scale Mellin representation on Re s = 4. This is
-the Fourier transform in the log modulus after a change of scale,
-with the real weight incorporated into the L¹ density. -/
-def hasLogDensity (V : ℂ → ℂ) : Prop :=
-  ∃ g : ℝ → ℂ, MeasureTheory.Integrable g ∧
-    ∀ t : ℝ, 𝓕 g t = V (4 + t * Complex.I)
 
 end TruthMines.Results.FesenkoCentralZeros

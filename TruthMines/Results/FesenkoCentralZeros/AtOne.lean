@@ -60,29 +60,19 @@ theorem shifted_analytic (K : Type) [Field K] [NumberField K] :
   exact (((pole_cleared_spec K).entire.analyticAt _).comp (f := fun s ↦ s-1) ha).div
     (ha.sub analyticAt_const) (by norm_num)
 
-private theorem completion_analytic (K : Type) [Field K] [NumberField K] {A : ℝ} (ha : 0 < A) :
-    AnalyticAt ℂ (completionWeight K A) 1 := by
-  have hg : AnalyticAt ℂ Gamma 1 :=
-    invert_analytic differentiable_one_div_Gamma (Gamma_ne_zero_of_re_pos (by simp))
-  have hp : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-  exact (analytic_pow (ofReal_ne_zero.mpr ha.ne') differentiable_id 1).mul
-    ((hg.div (analytic_pow hp differentiable_id 1) (cpow_ne_zero_iff.mpr (.inl hp))).pow _)
-
-theorem vertical_poles {c A : ℝ} {F : ℂ → ℂ} {J : ℕ} {q : Fin J → ℕ} {m : ℕ}
-    (K : Type) [Field K] [NumberField K] (ha : 0 < A) (hc : 0 < c) (hq : ∀ i, 1 < q i)
+theorem vertical_poles {c : ℝ} {F : ℂ → ℂ} {J : ℕ} {q : Fin J → ℕ} {m : ℕ}
+    (K : Type) [Field K] [NumberField K] (hc : 0 < c) (hq : ∀ i, 1 < q i)
     (hf : AnalyticAt ℂ F 1) (hm : analyticOrderAt F 1 = m) :
     ∃ G : ℂ → ℂ, AnalyticAt ℂ G 1 ∧ G 1 ≠ 0 ∧ ∀ᶠ s in 𝓝 (1 : ℂ),
-      unitCorrected K c A q F s = G s / (s-1)^(2*(J+m+1)) := by
+      unitCorrected K c q F s = G s / (s-1)^(2*(J+m+1)) := by
   obtain ⟨f, hfa, hfn, hfe⟩ := hf.analyticOrderAt_eq_natCast.mp hm
   obtain ⟨g, hga, hgn, hge⟩ := component_order hq
   have he : AnalyticAt ℂ (fun s : ℂ ↦ (c : ℂ)^(1-s)) 1 :=
     analytic_pow (ofReal_ne_zero.mpr hc.ne') ((differentiable_const _).sub differentiable_id) _
-  have hz := ((pole_cleared_spec K).entire.analyticAt 1).mul (completion_analytic K ha)
+  have hz := (pole_cleared_spec K).entire.analyticAt 1
   refine ⟨_, he.mul ((hz.div (hga.mul hfa) (mul_ne_zero hgn hfn)).pow 2), ?_, ?_⟩
-  · have hw : completionWeight K A 1 ≠ 0 := by
-      simp [completionWeight, ha.ne']
-    exact mul_ne_zero (cpow_ne_zero_iff.mpr (.inl (ofReal_ne_zero.mpr hc.ne')))
-      (pow_ne_zero 2 (div_ne_zero (mul_ne_zero (pole_cleared_spec K).one_ne_zero hw)
+  · exact mul_ne_zero (cpow_ne_zero_iff.mpr (.inl (ofReal_ne_zero.mpr hc.ne')))
+      (pow_ne_zero 2 (div_ne_zero (pole_cleared_spec K).one_ne_zero
         (mul_ne_zero hgn hfn)))
   filter_upwards [hfe, hge] with s hs hs'
   simp only [unitCorrected, meromorphicZeta, hs, hs', smul_eq_mul,

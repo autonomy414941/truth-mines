@@ -1,11 +1,12 @@
-"""Rigorous Archimedean witness for failure of the boundary pole criterion.
+"""Arithmetic and interval inputs to the conditional boundary comparison.
 
 All analytic inequalities and the reduction to these five values are in README.md.
 No floating-point or database input. The precision is fixed and any interval
 overlapping a decision threshold fails closed.
 """
 from argparse import ArgumentParser
-from math import isqrt
+from fractions import Fraction
+from math import gcd, isqrt
 from flint import arb, ctx, fmpz, fmpz_poly
 
 
@@ -116,14 +117,54 @@ def faithful(a, limit, claimed_lower):
     lo, hi = head - middle - tail, head + middle + tail
     print(f"head={head} middle<={middle} tail<={tail}")
     print(f"faithful lower={lo} upper={hi}")
-    check(claimed_lower >= 2 and lo > claimed_lower, "invalid tensor lower bound")
+    check(claimed_lower >= 2 and lo > claimed_lower and hi < 3, "invalid tensor lower bound")
+
+
+def arithmetic_inputs(offset):
+    """Check two distinct rational twist lines, fibre data and character exponents."""
+    points = [
+        (41, Fraction(106149, 100), Fraction(33645543, 1000)),
+        (205, Fraction(40751784077676736557308581669, 442373364501478986581604),
+         Fraction(8217258398554056799853634771178658501475553,
+                  294227631002327524826221991169974808) + offset),
+    ]
+    for d, x, y in points:
+        def cubic(u):
+            return 4*u**3 - 4*d*u**2 - 40*d*d*u - 79*d**3
+
+        check((2*y-d)**2 == cubic(x), "point off twist")
+        sizes = []
+        for p in (17, 23):
+            check((22*d) % p != 0, "bad torsion test prime")
+            count = 1 + sum((v*v-cubic(u)) % p == 0 for u in range(p) for v in range(p))
+            sizes.append(count)
+        m, n = sizes
+        check(gcd(m, n) == 1 and m % 23 and n % 17, "torsion not excluded")
+        print(f"point d={d} reductions={sizes}")
+
+    # b2, b4, b6, b8 of the integral equation of 11a1.
+    b2, b4, b6, b8 = -4, -20, -79, -21
+    delta = -b2**2*b8 - 8*b4**3 - 27*b6**2 + 9*b2*b4*b6
+    c4 = b2*b2 - 24*b4
+    c6 = -b2**3 + 36*b2*b4 - 216*b6
+    check(delta == -11**5 and c4 % 11 and (-c6) % 11 == 1, "split fibre")
+    check([int(fmpz(d).jacobi(11)) for d in (5, 41)] == [1, -1], "Frobenius")
+    check(half_trace(11) == 0, "noncentral Frobenius")
+    for p, sign in [(5, -1), (41, 1)]:
+        g = next(z for z in range(2, p) if len({pow(z, j, p) for j in range(p-1)}) == p-1)
+        exponent = next(j for j in range(p-1) if pow(g, j, p) == p-1)
+        check((p-1) % 4 == 0 and exponent % 4 == (2 if sign < 0 else 0), "quartic sign")
+        print(f"p={p} generator={g} exponent(-1)={exponent} sign={sign}")
+
 
 
 def main():
     parser = ArgumentParser()
     parser.add_argument("--tensor-lower", type=int, default=2)
     parser.add_argument("--order41", type=int, choices=(0, 1), default=1)
+    parser.add_argument("--point-offset", type=int, default=0)
     opts = parser.parse_args()
+    arithmetic_inputs(opts.point_offset)
     ctx.prec = 96
     limit = 2000000
     a = newform(limit)

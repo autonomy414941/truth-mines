@@ -1,13 +1,10 @@
 module
 
 public import TruthMines.Results.FesenkoCentralZeros.Statement
-public import TruthMines.Results.FesenkoCentralZeros.Supply
-public import TruthMines.Results.FesenkoCentralZeros.Comparison
-public import TruthMines.Results.FesenkoCentralZeros.Vertical
-public import TruthMines.Results.FesenkoCentralZeros.Boundary
+public import TruthMines.Results.FesenkoCentralZeros.Orders
 
 /-!
-# Failure of the pole comparison and the cost of division after projection
+# The analytic order and the failed pole prediction
 -/
 
 @[expose] public section
@@ -16,36 +13,42 @@ noncomputable section
 
 namespace TruthMines.Results.FesenkoCentralZeros
 
-open Filter Finset
-open scoped Classical Topology
-
 theorem centralAnnihilation : Claim.centralAnnihilation := by
-  intro K _ _ _ _ a b c _ A C t D J q F ha hb hc hq hD W hf ht h u H V I I₀
-  obtain ⟨l, hl, hh, ho⟩ := horizontal_exact h ht
-  rw [mul_assoc 4] at hl
-  obtain ⟨m, hm, hu⟩ := order_bound ha hb hf
-  have hh' : 0 < h := Nat.succ_pos _
-  have hp : 0 < D*h := Nat.mul_pos hD hh'
-  obtain ⟨han, ho', hi₀, hi⟩ := first_orders ha hc hq (hf.1.analyticAt 1) hm hh ho
-  refine ⟨no_log_density hc ha hf hq, l, m, ho, hl, hm, hu, ?_⟩
-  intro p
-  refine ⟨ho', ?_, ?_, ?_⟩
-  · intro hr hpos U T hU hT
-    exact pole_gap han ho' (by omega) (congrArg Nat.succ hr) hpos hU hT
-  · intro X P Q r hx hd hk R
-    have hs : R ≤ Module.finrank ℤ W.toAffine.Point := section_supply hx hd hk
-    have hd' : D*(R+1) ≤ D*h := Nat.mul_le_mul_left _ (Nat.succ_le_succ hs)
-    refine ⟨hs, ?_⟩
-    intro he
-    have hl' : p + 2*(D*h) ≤ l := by dsimp [p]; omega
-    exact ⟨hl', (ENat.natCast_le_natCast.mpr (by omega : 2*(D*h) ≤ l-p)).trans
-      (hi₀ (by change p < l; omega))⟩
-  · intro N hN
-    have hb' : ↑N ≤ analyticOrderAt I 1 := hi (by change p < l + 2*u; dsimp [N] at hN; omega)
-    refine ⟨hb', vertical_threshold hh ho hN hb', ?_⟩
-    intro μ _ _ hμ hv ω
-    have hpos : (0 : ℕ∞) < ↑N := by exact_mod_cast hN
-    obtain ⟨hω, hneg, hdiv⟩ := boundary_pole hμ hv hh ho (hpos.trans_le hb')
-    exact ⟨hω, hneg, hdiv, fun _ h ↦ match_cost hμ hv hh ho hN hb' h⟩
+  intro K _ _ _ W _ a b c d e hu ht hr ha hb hc hd he na nb zc nc zd nd ne heq r expected
+  let L := a * b * c * d * e^2
+  have hL : Differentiable ℂ L := (((ha.mul hb).mul hc).mul hd).mul (he.pow _)
+  have h2 : analyticOrderAt L 1 = 2 := by
+    have A := ha.analyticAt 1
+    have B := hb.analyticAt 1
+    have C := hc.analyticAt 1
+    have D := hd.analyticAt 1
+    have E := he.analyticAt 1
+    dsimp only [L]
+    rw [analyticOrderAt_mul (((A.mul B).mul C).mul D) (E.pow 2),
+      analyticOrderAt_mul ((A.mul B).mul C) D, analyticOrderAt_mul (A.mul B) C,
+      analyticOrderAt_mul A B, analyticOrderAt_pow E, A.analyticOrderAt_eq_zero.mpr na,
+      B.analyticOrderAt_eq_zero.mpr nb, C.analyticOrderAt_eq_one_of_zero_deriv_ne_zero zc nc,
+      D.analyticOrderAt_eq_one_of_zero_deriv_ne_zero zd nd, E.analyticOrderAt_eq_zero.mpr ne]
+    norm_num
+  refine ⟨L, hL, fun s hs ↦ (heq s hs).symm,h2,?_⟩
+  intro I
+  change 2 ≤ r at hr
+  have hp : 8 ≤ expected := by dsimp [expected]; omega
+  obtain ⟨g,hg,hge⟩ := horizontal_zeros (r+1) ht
+  obtain ⟨han,hord⟩ := vanishing hg hge
+  have hI : ↑(4 * (r-1)) ≤ analyticOrderAt I 1 := by
+    have h := first_orders (m := 2) (c := 11^40) (q := fun _ : Fin 8 ↦ 11^4)
+      (by positivity) (by intro i; norm_num) (hL.analyticAt 1) (by simpa) han hord (by omega)
+    exact le_trans (ENat.natCast_le_natCast.mpr (by omega)) h
+  refine ⟨hp,fun h ↦ by dsimp [expected]; omega,hI,?_⟩
+  intro T hT
+  have hi : AnalyticAt ℂ I 1 := by
+    by_contra hh
+    rw [analyticOrderAt_of_not_analyticAt hh] at hI
+    have hpos : (0 : ℕ∞) < ↑(4 * (r-1)) := by exact_mod_cast (by omega : 0 < 4 * (r-1))
+    exact hpos.not_ge hI
+  have hω := hi.sub hT
+  exact ⟨hω, ne_of_gt (lt_of_lt_of_le
+    (WithTop.coe_lt_coe.mpr (by omega : -(expected : ℤ) < 0)) hω.meromorphicOrderAt_nonneg)⟩
 
 end TruthMines.Results.FesenkoCentralZeros
