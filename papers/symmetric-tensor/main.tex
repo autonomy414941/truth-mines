@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=14pt]{geometry}
+\usepackage[left=21mm,right=21mm,top=19mm,bottom=19mm,headheight=14pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
 \definecolor{pine}{HTML}{104F5C}
@@ -22,8 +22,8 @@
 \predisplaypenalty=10000\postdisplaypenalty=300
 \begin{document}
 
-\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
-\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt}
 \setlength{\belowdisplayshortskip}{5pt}
 {\color{pine}\LARGE\bfseries Exceptional zeros of symmetric powers against tensor products\par}
@@ -42,7 +42,7 @@ Let \(F\) be a fixed totally real field, \(d=[F:\mathbb Q]\). Use unitary normal
   Two factors \(\Sigma=\tau_1\boxtimes\tau_2\) or \(\tau_1\boxtimes\mathrm{Sym}^2\tau_2\). Here \(\boxtimes\) denotes tensor transfer.
 \end{itemize}
 
-In particular the two-factor case permits two nonalgebraic Maaß forms. The listed transfers and their cuspidality follow from \cite[Theorem A]{NT} and \cite[Lemma 3.2 and Theorem 3.7]{TZ}. For the last transfer, \(\mathrm{Sym}^2\tau_2\) is twist-inequivalent to \(\mathrm{Sym}^2\tau_1\) by \cite[Theorem 3.7(3)]{TZ}.
+In particular the two-factor case permits two nonalgebraic Maaß forms. The listed transfers and their cuspidality follow from \cite[Theorem A]{NT} and \cite[Lemma 3.2 and Theorem 3.7]{TZ}. For the last transfer, \(\mathrm{Sym}^2\tau_2\) is twist-inequivalent to \(\mathrm{Sym}^2\tau_1\) by \cite[Theorem 3.7(3)]{TZ}. More precisely, part (1) gives the cuspidality of the product of the two degree-two forms. Part (3) gives that of \(\tau_1\boxtimes A^2(\tau_2)\), and hence of its twist by \(\omega_{\tau_2}\). Both statements require only nondihedrality and the given twist separation.
 
 \textbf{Theorem 1.} For every unitary Hecke character \(\chi\) and every real \(t\), put \[
  D=\log\left((e(M+N))^d C_\pi\prod_i C_{\tau_i}\right),\qquad
@@ -57,9 +57,11 @@ In particular the two-factor case permits two nonalgebraic Maaß forms. The list
 
 \textbf{Comparison.} Thorner \cite[Theorem 1.1 and Corollary 1.2]{T} proves a logarithmic region without an exception for two non-CM regular algebraic forms over totally real fields and a ray class character with a vertical shift. For fixed field and \(K=\max(m,n)\) the denominator there has the form \[
  K^2(K^y\log(K C_\pi C_{\tau_1})+\log(C_\chi(3+|t|)))
-\] up to fixed factors, with \(y=2\) in the general level case and \(y=0\) under additional restrictions. Here the first term is \(O_F(K^2 D)\) at all levels, the second uses \(MN\), and the twist can have arbitrary archimedean type. We allow a general Maaß form for the second form in the indicated degrees. The product of a varying high symmetric power with a cuspidal tensor transfer is another case outside that theorem. We retain a fixed field throughout. In particular we do not compare field uniformity.
+\] up to fixed factors, with \(y=2\) in the general level case and \(y=0\) under additional restrictions. Here the first term is \(O_F(K^2 D)\) at all levels, the second uses \(MN\), and the twist can have arbitrary archimedean type. The auxiliary product \cite[(4.1)]{T} uses the even symmetric powers of the other form through degree \(2n\). The use of just the adjoint traces of the other inputs here is what allows the indicated Maaß partners. The product of a varying high symmetric power with a cuspidal tensor transfer is another case outside that theorem. We retain a fixed field throughout. In particular we do not compare field uniformity.
 
 Theorem 1.3 of \cite{TZ} and the triple product results in \cite{Z} exclude exceptional zeros in several low degrees. For example they include products with two degree-two forms and one degree-three form. They do not provide (1) with arbitrarily large \(m\) and a symmetric cube of a general Maaß form, or with arbitrarily large \(m\) and two such degree-two forms. The general region in \cite[(1.4)--(1.5)]{S} can permit one simple real zero, and \cite[Theorem 1.2]{S} has an ineffective inverse small power with a fixed partner. Our main comparison concerns the simultaneous variation of degree, representations and twists.
+
+We exclude from our priority claim the specializations covered by the recent GRH preprints of Chen \cite{Ch} on classical weight-two forms and Goel \cite{Go} on elliptic curves and \cite{We} on algebraic Weil parameters. Those results are not used. The general nonalgebraic cuspidal inputs here need have no such geometric or Weil description.
 
 \subsection*{\color{pine}2. The analytic statement}\label{the-analytic-statement}
 
@@ -180,16 +182,17 @@ We obtain \[
  \tag{17}
 \] In the first estimate \(\log C_\xi\ll_F H\). Only the target needs this twist. These estimates improve the cubic bound on the finite part in \cite[Lemma 3.6]{T} by using the full local statement of \cite{NT}.
 
-\textbf{Relative bounds on the disk.} For clarity we justify uniform constants in (3). For any of the standard or Rankin--Selberg products \(D_0(s)\) of degree \(k\) over \(F\) used above, including the diagonal ones, let \(r=0,1\) be its pole order at one. Then \[
+\textbf{Relative bounds on the disk.} For clarity we justify uniform constants in (3). The normalization of \cite{PT} divides a unitary cusp by \(|\det|^{iv}\) to trivialize its central character on the positive real diagonal. Restore it by evaluating its normalized function at \(s+iv\), and add the shifts for a tensor product. This leaves the finite arithmetic conductor unchanged and replaces every archimedean parameter \(\mu\) by \(\mu+iv\) for that shift. In the functional equation the contragredient has shift \(-v\), so the same bounds apply with the actual shifted parameters. The factors with poles are the diagonals and the trivial character, with total shift zero. Thus no separate power of \(3+|v|\) is charged beyond the analytic conductors in (16) and (17). For any of the standard or Rankin--Selberg products \(D_0(s)\) of degree \(k\) over \(F\) used above, including the diagonal ones, let \(r=0,1\) be its pole order at one. Then \[
  \sup_{|w-1|\le12}|w^r D_0(1+w/200)|\le \exp(O_F(\log C_{D_0})).
  \tag{18}
 \] Here are the details. On \(\Re s=3\) the Euler logarithm is absolutely bounded by \(O_F(k)\) since each root parameter has modulus at most \(Nv\) \cite[(3.7)]{PT}. On \(\Re s=-2\) apply the functional equation. Each real gamma ratio is bounded by a fixed constant times \((3+|\mu|+|\Im s|)^{5/2}\) by Stirling's formula. Indeed, after conjugation in the numerator the two ordinary gamma arguments differ by \(5/2\), and the real part of the lower argument is greater than \(-3/2\). On bounded sets use that reciprocal gamma is entire. Together with the conductor factor this bounds \(D_0(s)\) by \(\exp(O_F(\log C_{D_0}))(3+|\Im s|)^{5kd/2}\). On the strip apply Phragmén--Lindelöf to \((s-1)^r D_0(s)/(s+4)^{3kd+2}\). The finite order needed here follows from the completed order-one functions \cite[(3.8)--(3.11)]{PT} and reciprocal gamma. We used \(k\ll_F\log C_{D_0}\). This proves (18). Removing the primes of \(\mathcal S\) costs at most \(\exp(O_F(kD))\) by the local reciprocal polynomials. This is adequate in (16)--(17), including for \(k=MN\).
 
-At \(s_0=1+1/200\) the reciprocal bounds must keep the smaller budget \(O_F(MD)\) for the many functions involving \(\rho_j\). The good-prime traces of \(\rho_j\) have modulus at most \(2j+1\) by temperedness of \(\pi\) \cite[Lemma 3.7]{T}. For each adjoint \(\tau'=\mathrm{Ad}(\tau_i)\), Cauchy--Schwarz on the good Euler logarithms gives \[
+At \(s_0=1+1/200\) the reciprocal bounds must keep the smaller budget \(O_F(MD)\) for the many functions involving \(\rho_j\). For \(\tau'\) equal to \(\mathrm{Ad}(\tau_i)\) or the trivial character, Cauchy--Schwarz on the good Euler logarithms gives \[
  \sum_{v\notin\mathcal S,k\ge1}
- \frac{|a_{\tau'}(v^k)|}{k(Nv)^{ks_0}}
- \le\big(\log\zeta_F(s_0)\log L(s_0,\tau'\times\widetilde{\tau'})\big)^{1/2}\ll_F D .
-\] Here the omitted diagonal coefficients are nonnegative \cite[Lemma 4.6]{PT} and (18) applies. This proves the smaller budget for both types of traces using \(\rho_j\). The diagonal function of \(\Sigma\) has nonnegative Euler logarithm on the good primes. For the target, the absolute Euler logarithm on the remaining primes is at most the half sum of the two full diagonal logarithms for \(\Pi\) and \(\Sigma\), at cost \(O_F((M^2+N^2)D)\) by (18). The phase from \(\xi\) has modulus one wherever present.
+ \frac{|a_{\rho_j}(v^k)a_{\tau'}(v^k)|}{k(Nv)^{ks_0}}
+ \le\big(\log L(s_0,\rho_j\times\widetilde\rho_j)
+ \log L(s_0,\tau'\times\widetilde{\tau'})\big)^{1/2}\ll_F MD .
+\] Here the omitted diagonal coefficients are nonnegative \cite[Lemma 4.6]{PT}. The first logarithm costs \(O_F(M^2D)\) by (17) and (18) applied to the diagonal of degree \((2j+1)^2\) with \(j\ll M\), using (15) and the product conductor bound. The second costs \(O_F(D)\). This proves the smaller budget for both types of traces using \(\rho_j\). The diagonal function of \(\Sigma\) has nonnegative Euler logarithm on the good primes. For the target, the absolute Euler logarithm on the remaining primes is at most the half sum of the two full diagonal logarithms for \(\Pi\) and \(\Sigma\), at cost \(O_F((M^2+N^2)D)\) by (18). The phase from \(\xi\) has modulus one wherever present.
 
 Finally, use the incomplete functions at \(s=1+w/200\) multiplied by \(w^r\). Absolute convergence gives (3) with (14). Equations (16)--(18) and the bounds just proved give (4) with \(L=C_F^*\mathcal B\) for an effective \(C_F^*\ge1\), since \(\mathcal B/M\ge MD\). Theorem 2 gives (1) after rescaling. A zero of the completed function would persist on multiplying by the reciprocal archimedean and removed finite factors. This completes the proof. \(\square\)
 \small\let\originalbibliography\thebibliography\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{1pt}}\setlength{\parskip}{1pt}
