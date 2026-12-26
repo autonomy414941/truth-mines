@@ -587,44 +587,14 @@ lemma contDiffOn_prod_matrix4_det {S : Set (ℝ × Vec3)}
     {M : (ℝ × Vec3) → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => M p μ ν) S) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p).det) S := by
-  have hfn : (fun p => (M p).det) =
-      fun p => ∑ σ : Equiv.Perm (Fin 4),
-        ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          (M p (σ 0) 0 * M p (σ 1) 1 * M p (σ 2) 2 * M p (σ 3) 3) := by
-    ext p
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul, Fin.prod_univ_four]
-  rw [hfn]
-  exact ContDiffOn.sum fun σ _ =>
-    contDiffOn_const.mul
-      ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
+  exact TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_det hM
 
 lemma contDiffOn_prod_matrix4_inv {S : Set (ℝ × Vec3)}
     {M : (ℝ × Vec3) → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => M p μ ν) S)
     (hdet : ∀ p ∈ S, (M p).det ≠ 0) (σ ρ : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p)⁻¹ σ ρ) S := by
-  have hadj : ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p).adjugate σ ρ) S := by
-    have hfn : (fun p => (M p).adjugate σ ρ) =
-        fun p => ((M p).updateRow ρ (Pi.single σ 1)).det := by
-      ext p; rw [Matrix.adjugate_apply]
-    rw [hfn]
-    refine contDiffOn_prod_matrix4_det fun μ ν => ?_
-    by_cases hμ : μ = ρ
-    · subst hμ
-      have hu : (fun p => (M p).updateRow μ (Pi.single σ 1) μ ν) =
-          fun _ => (Pi.single σ (1 : ℝ) : Fin 4 → ℝ) ν := by
-        ext p; simp
-      rw [hu]; exact contDiffOn_const
-    · have hu : (fun p => (M p).updateRow ρ (Pi.single σ 1) μ ν) = fun p => M p μ ν := by
-        ext p; simp [hμ]
-      rw [hu]; exact hM μ ν
-  refine (hadj.div (contDiffOn_prod_matrix4_det hM) hdet).congr ?_
-  intro p _
-  change (M p)⁻¹ σ ρ = (M p).adjugate σ ρ / (M p).det
-  rw [Matrix.inv_def]
-  simp [Ring.inverse_eq_inv', div_eq_inv_mul]
+  exact TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv hM hdet σ ρ
 
 /-- Existence of an open `rotZ3`-invariant nonsingular collar shell `(-r_reg, r_reg) × O_reg` around
 `{0} × unitSphere2` on which `collarRegFrameMat4` is `C^∞` and invertible with `C^∞` inverse and

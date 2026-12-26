@@ -122,65 +122,15 @@ lemma sectionTransverseNull4_properties
     exact ((hg_ιp_sm μ ν).mul
       ((contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply h1)).mul
       ((contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) ν)).clm_apply h2)
-  have hG_sm : ∀ i j : Fin 3,
-      ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec3 => sectionGramMat3 g ι (radProjS2 x) i j) shellO_S2 := by
-    intro i j
-    unfold sectionGramMat3
-    have hqi : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec3 => (radProjS2 x) i) shellO_S2 :=
-      (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) i)).clm_apply hrad_sm
-    have hqj : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec3 => (radProjS2 x) j) shellO_S2 :=
-      (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) j)).clm_apply hrad_sm
-    exact (hqi.mul hqj).add (hbilin_sm (hfd_ι_sm _ (hP_sm i)) (hfd_ι_sm _ (hP_sm j)))
-  have hmat3_det_sm : ∀ {M : Vec3 → Matrix (Fin 3) (Fin 3) ℝ},
-      (∀ i j : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x i j) shellO_S2) →
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (M x).det) shellO_S2 := by
-    intro M hM
-    have hfn : (fun x : Vec3 => (M x).det) =
-        fun x =>
-          M x 0 0 * (M x 1 1 * M x 2 2 - M x 1 2 * M x 2 1) -
-          M x 0 1 * (M x 1 0 * M x 2 2 - M x 1 2 * M x 2 0) +
-          M x 0 2 * (M x 1 0 * M x 2 1 - M x 1 1 * M x 2 0) := by
-      ext x; rw [Matrix.det_fin_three]; ring
-    rw [hfn]
-    exact (((hM 0 0).mul (((hM 1 1).mul (hM 2 2)).sub ((hM 1 2).mul (hM 2 1)))).sub
-      ((hM 0 1).mul (((hM 1 0).mul (hM 2 2)).sub ((hM 1 2).mul (hM 2 0))))).add
-      ((hM 0 2).mul (((hM 1 0).mul (hM 2 1)).sub ((hM 1 1).mul (hM 2 0))))
-  have hG_det_sm : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun x : Vec3 => (sectionGramMat3 g ι (radProjS2 x)).det) shellO_S2 :=
-    hmat3_det_sm hG_sm
   have hG_det_ne : ∀ x ∈ shellO_S2, (sectionGramMat3 g ι (radProjS2 x)).det ≠ 0 := by
     intro x hx
     have hp := hrad_maps_S2 hx
     have hLor := hData.vacuum.lorentzian (ι (radProjS2 x)) (hData.section_mapsTo_domain hp)
     exact (sectionGramMat3_det_pos hp hLor.isSymm (hData.section_spacelike _ hp)).ne'
-  have hGinv_sm : ∀ i j : Fin 3,
-      ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec3 => (sectionGramMat3 g ι (radProjS2 x))⁻¹ i j) shellO_S2 := by
-    intro i j
-    have hadj_sm : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec3 => (sectionGramMat3 g ι (radProjS2 x)).adjugate i j) shellO_S2 := by
-      have hfn : (fun x : Vec3 => (sectionGramMat3 g ι (radProjS2 x)).adjugate i j) =
-          fun x => ((sectionGramMat3 g ι (radProjS2 x)).updateRow j (Pi.single i 1)).det := by
-        ext x; rw [Matrix.adjugate_apply]
-      rw [hfn]
-      refine hmat3_det_sm fun r c => ?_
-      by_cases hr : r = j
-      · subst hr
-        have hu : (fun x : Vec3 =>
-            (sectionGramMat3 g ι (radProjS2 x)).updateRow r (Pi.single i 1) r c) =
-            fun _ => (Pi.single i (1 : ℝ) : Fin 3 → ℝ) c := by ext x; simp
-        rw [hu]; exact contDiffOn_const
-      · have hu : (fun x : Vec3 =>
-            (sectionGramMat3 g ι (radProjS2 x)).updateRow j (Pi.single i 1) r c) =
-            fun x => sectionGramMat3 g ι (radProjS2 x) r c := by ext x; simp [hr]
-        rw [hu]; exact hG_sm r c
-    refine (hadj_sm.div hG_det_sm hG_det_ne).congr ?_
-    intro x _
-    change (sectionGramMat3 g ι (radProjS2 x))⁻¹ i j =
-      (sectionGramMat3 g ι (radProjS2 x)).adjugate i j / (sectionGramMat3 g ι (radProjS2 x)).det
-    rw [Matrix.inv_def]
-    simp [Ring.inverse_eq_inv', div_eq_inv_mul]
+  have hGinv_sm := Coordinate.smooth_inv
+    (g := fun x => sectionGramMat3 g ι (radProjS2 x))
+    (fun i j => (contDiffOn_sectionGramMat3_entry hData.vacuum.smooth hData.smooth_section i j).comp
+      hrad_sm hιp_Ω) hG_det_ne
   have hTp_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec3 => T (ι (radProjS2 x))) shellO_S2 :=
     hData.smooth_T.comp hιp_sm hιp_Ω
   have hgen_of_vec_sm : ∀ {V : Vec3 → Vec4}, ContDiffOn ℝ (⊤ : ℕ∞) V shellO_S2 →

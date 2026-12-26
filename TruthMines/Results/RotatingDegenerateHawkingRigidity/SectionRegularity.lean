@@ -24,7 +24,7 @@ lemma contDiff_sphereTangentProj3_const (v : Vec3) :
     contDiff_id.inner ℝ contDiff_const
   exact contDiff_const.sub (h_in.smul contDiff_id)
 
-private lemma contDiffOn_sectionGramMat3_entry
+lemma contDiffOn_sectionGramMat3_entry
     {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4}
     (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
     (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι)

@@ -2399,7 +2399,7 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
         field_simp [hraz.ne']
       · rw [(pderiv4_kerrSchildProfile_and_nullCov ha hz μ).2.2.2.1]
         field_simp [hraz.ne']
-        <;> ring
+        ring
     rw [minkowskiBox4_of_radial_decomp a hx hα_d hβ_d hdec, hbox_r']
     have hdα : ∀ μ : Fin 4,
         pderiv4 μ α x =
