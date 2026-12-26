@@ -36,6 +36,8 @@ noncomputable section
 open Finset Matrix Set
 open scoped ContDiff Real
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-- Standard Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
@@ -474,15 +476,6 @@ lemma pderiv4_coord (μ ν : Fin 4) (x : Vec4) :
   unfold pderiv4
   rw [heq, proj.fderiv, hproj (basisVec4 μ)]
   fin_cases μ <;> fin_cases ν <;> simp [basisVec4, EuclideanSpace.single]
-
-lemma pderiv4_add {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (μ : Fin 4) :
-    pderiv4 μ (fun z => f₁ z + f₂ z) x = pderiv4 μ f₁ x + pderiv4 μ f₂ x := by
-  unfold pderiv4
-  have ha : HasFDerivAt (fun z => f₁ z + f₂ z) (fderiv ℝ f₁ x + fderiv ℝ f₂ x) x :=
-    hf₁.hasFDerivAt.add hf₂.hasFDerivAt
-  rw [ha.fderiv]
-  simp
 
 lemma pderiv4_pow {f : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
     (n : ℕ) (μ : Fin 4) :
@@ -1412,7 +1405,7 @@ theorem bilinForm4_covDerivAlongVec4_killing_self
           pderiv4 ν (fun z => g z μ α) x -
           pderiv4 α (fun z => g z μ ν) x) := by
     intro α μ ν
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     have hswap : (∑ σ : Fin 4, g x α σ *
         ((1 / 2 : ℝ) * ∑ τ : Fin 4, (g x)⁻¹ σ τ *
           (pderiv4 μ (fun z => g z ν τ) x +
@@ -2451,18 +2444,6 @@ private lemma contDiffAt_pderiv4 {f : Vec4 → ℝ} {x : Vec4}
   let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec4 μ)
   exact ev.contDiff.contDiffAt.comp x (hf.fderiv_right (m := (⊤ : ℕ∞)) (by simp))
 
-private lemma contDiffOn_pderiv4 {f : Vec4 → ℝ} {U : Set Vec4}
-    (hU : IsOpen U) (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U := by
-  intro z hz
-  exact (contDiffAt_pderiv4 (hf.contDiffAt (hU.mem_nhds hz)) μ).contDiffWithinAt
-
-private lemma pderiv4_congr_of_eventuallyEq {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
-    (h : f₁ =ᶠ[nhds x] f₂) (μ : Fin 4) :
-    pderiv4 μ f₁ x = pderiv4 μ f₂ x := by
-  change fderiv ℝ f₁ x (basisVec4 μ) = fderiv ℝ f₂ x (basisVec4 μ)
-  rw [h.fderiv_eq]
-
 private lemma dpow {f : Vec4 → ℝ} {x : Vec4}
     (hf : DifferentiableAt ℝ f x) (n : ℕ) :
     DifferentiableAt ℝ (fun z => (f z) ^ n) x := hf.pow n
@@ -2497,7 +2478,7 @@ private lemma minkowskiBox4_const_mul (c : ℝ) {f : Vec4 → ℝ} {U : Set Vec4
       exact pderiv4_const_mul c ((hf.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)) σ
     have hpeq : pderiv4 σ (pderiv4 σ (fun z => c * f z)) x =
         pderiv4 σ (fun z => c * pderiv4 σ f z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     rw [hpeq, pderiv4_const_mul c
       ((contDiffAt_pderiv4 (hf.contDiffAt (hU.mem_nhds hx)) σ).differentiableAt (by simp)) σ]
   simp_rw [hterm]
@@ -2525,7 +2506,7 @@ private lemma minkowskiBox4_mul {f₁ f₂ : Vec4 → ℝ} {U : Set Vec4}
         ((hf₂.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)) σ
     have hpeq : pderiv4 σ (pderiv4 σ (fun z => f₁ z * f₂ z)) x =
         pderiv4 σ (fun z => pderiv4 σ f₁ z * f₂ z + f₁ z * pderiv4 σ f₂ z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     have hd1 : DifferentiableAt ℝ f₁ x :=
       (hf₁.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
     have hd2 : DifferentiableAt ℝ f₂ x :=
@@ -2575,7 +2556,7 @@ private lemma minkowskiBox4_of_radial_decomp (a : ℝ) {Φ α : Vec4 → ℝ}
       exact hdecomp z hz μ
     have hpeq : pderiv4 μ (pderiv4 μ Φ) x =
         pderiv4 μ (fun z => α z * pderiv4 μ (kerrSchildRadius4 a) z + β μ z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     have hpdr : DifferentiableAt ℝ (pderiv4 μ (kerrSchildRadius4 a)) x :=
       (contDiffAt_pderiv4
         ((contDiffOn_kerrSchildRadius4 a).contDiffAt (hopen.mem_nhds hx)) μ).differentiableAt
@@ -3054,7 +3035,7 @@ private lemma kerrSchildNullCov4_dnull_and_geodesic {a : ℝ} (ha : 0 < a) {x : 
       have hp : pderiv4 μ
           (fun z => ∑ ρ : Fin 4, minkowskiMat4 ρ ρ * (kerrSchildNullCov4 a z ρ) ^ 2) x =
           pderiv4 μ (fun _ => (0 : ℝ)) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [hp, pderiv4_const]
     have hld : ∀ ρ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z ρ) x :=
       fun ρ => ((contDiffOn_kerrSchildNullCov4 ha ρ).contDiffAt
@@ -3167,7 +3148,7 @@ private lemma contDiffOn_ksDhDotL4 {a : ℝ} (ha : 0 < a) :
         (fun z => minkowskiMat4 ρ ρ * kerrSchildNullCov4 a z ρ *
           pderiv4 ρ (kerrSchildProfile4 a) z) (kerrSchildPosDomain4 a) := fun ρ =>
     ((contDiffOn_const.mul (contDiffOn_kerrSchildNullCov4 ha ρ)).mul
-      (contDiffOn_pderiv4 (isOpen_kerrSchildPosDomain4 a) (contDiffOn_kerrSchildProfile4 a) ρ))
+      (contDiffOn_pderiv4_of_isOpen (isOpen_kerrSchildPosDomain4 a) (contDiffOn_kerrSchildProfile4 a) ρ))
   have hfn : ksDhDotL4 a = fun z =>
       (minkowskiMat4 0 0 * kerrSchildNullCov4 a z 0 * pderiv4 0 (kerrSchildProfile4 a) z +
        minkowskiMat4 1 1 * kerrSchildNullCov4 a z 1 * pderiv4 1 (kerrSchildProfile4 a) z) +
@@ -3181,9 +3162,9 @@ private lemma contDiffOn_ksLinChris4 {a : ℝ} (ha : 0 < a) (σ μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ksLinChris4 a z σ μ ν) (kerrSchildPosDomain4 a) := by
   have hopen := isOpen_kerrSchildPosDomain4 a
   exact (contDiffOn_const.mul contDiffOn_const).mul
-    (((contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha ν σ) μ).add
-      (contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha μ σ) ν)).sub
-      (contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha μ ν) σ))
+    (((contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha ν σ) μ).add
+      (contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha μ σ) ν)).sub
+      (contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha μ ν) σ))
 
 private lemma contDiffOn_ksNonlinChris4 {a : ℝ} (ha : 0 < a) (σ μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ksNonlinChris4 a z σ μ ν) (kerrSchildPosDomain4 a) :=
@@ -3201,7 +3182,7 @@ private lemma contDiffOn_ksVecDiv4 {a : ℝ} (ha : 0 < a) :
         (fun z => minkowskiMat4 σ σ *
           pderiv4 σ (fun w => 2 * kerrSchildProfile4 a w * kerrSchildNullCov4 a w σ) z)
         (kerrSchildPosDomain4 a) := fun σ =>
-    contDiffOn_const.mul (contDiffOn_pderiv4 hopen
+    contDiffOn_const.mul (contDiffOn_pderiv4_of_isOpen hopen
       ((contDiffOn_const.mul (contDiffOn_kerrSchildProfile4 a)).mul
         (contDiffOn_kerrSchildNullCov4 ha σ)) σ)
   have hfn : ksVecDiv4 a = fun z =>
@@ -3225,9 +3206,7 @@ private lemma pderiv4_ksPert4 {a : ℝ} (ha : 0 < a) {x : Vec4}
   have hopen := isOpen_kerrSchildPosDomain4 a
   have hHd : DifferentiableAt ℝ (kerrSchildProfile4 a) x :=
     ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-  have hld : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z μ) x :=
-    fun μ => ((contDiffOn_kerrSchildNullCov4 ha μ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (μ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha μ)
   unfold ksPert4
   rw [pderiv4_mul (((differentiableAt_const 2).fun_mul hHd).fun_mul (hld β)) (hld γ),
       pderiv4_mul ((differentiableAt_const 2).fun_mul hHd) (hld β),
@@ -3258,7 +3237,7 @@ private lemma kerrSchild_christoffel_decomp_and_trace {a : ℝ} (ha : 0 < a) {x 
       christoffel4 (kerrSchildExtremalKerrMetric4 a) x σ μ ν =
         ksLinChris4 a x σ μ ν + ksNonlinChris4 a x σ μ ν := by
     intro σ μ ν
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     rw [kerrSchildExtremalKerrMetric4_inv ha hx]
     simp_rw [hpg]
     have hginv_expand : ∀ ρ : Fin 4,
@@ -3633,9 +3612,7 @@ private lemma kerrSchild_div_nonlin_and_lin {a : ℝ} (ha : 0 < a) {x : Vec4}
     ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
   have hdHld : DifferentiableAt ℝ (ksDhDotL4 a) x :=
     ((contDiffOn_ksDhDotL4 ha).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-  have hld : ∀ α : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z α) x :=
-    fun α => ((contDiffOn_kerrSchildNullCov4 ha α).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (α : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha α)
   refine ⟨?_, ?_⟩
   · have hterm : ∀ σ : Fin 4,
         pderiv4 σ (fun z => ksNonlinChris4 a z σ ν μ) x =
@@ -3745,7 +3722,7 @@ private lemma kerrSchild_div_nonlin_and_lin {a : ℝ} (ha : 0 < a) {x : Vec4}
           (fun z => ∑ σ : Fin 4, minkowskiMat4 σ σ *
             pderiv4 σ (fun w => ksPert4 a w α σ) z) x =
           pderiv4 β (fun z => ksVecDiv4 a z * kerrSchildNullCov4 a z α) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [← hpeq, pderiv4_sum Finset.univ (fun σ _ =>
         (differentiableAt_const _).fun_mul
           ((contDiffAt_pderiv4 ((contDiffOn_ksPert4 ha α σ).contDiffAt
@@ -3848,9 +3825,7 @@ private lemma kerrSchild_scalars_eval {a : ℝ} (ha : 0 < a) {x : Vec4}
     · rw [hP0, mul_zero]
   · have hHd : DifferentiableAt ℝ (kerrSchildProfile4 a) x :=
       ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-    have hld : ∀ σ : Fin 4, DifferentiableAt ℝ (fun w => kerrSchildNullCov4 a w σ) x :=
-      fun σ => ((contDiffOn_kerrSchildNullCov4 ha σ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-        (by simp)
+    have hld (σ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha σ)
     have hp : ∀ σ : Fin 4,
         pderiv4 σ (fun w => 2 * kerrSchildProfile4 a w * kerrSchildNullCov4 a w σ) x =
           2 * pderiv4 σ (kerrSchildProfile4 a) x * kerrSchildNullCov4 a x σ +
@@ -3950,7 +3925,7 @@ private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
       pderiv4 σ (fun z => 2 * kerrSchildProfile4 a z * ksDhDotL4 a z *
         kerrSchildNullCov4 a z σ) x =
       pderiv4 σ (fun z => B z * kerrSchildNullCov4 a z σ) x := by
-    intro σ; exact pderiv4_congr_of_eventuallyEq (hB_ev σ) σ
+    intro σ; exact pderiv4_congr_nhds (hB_ev σ) σ
   simp_rw [hp_B_l]
   have hrd : DifferentiableAt ℝ (kerrSchildRadius4 a) x :=
     ((contDiffOn_kerrSchildRadius4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
@@ -3965,9 +3940,7 @@ private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
       (((differentiableAt_const (a ^ 2)).fun_mul ((dpow hx3_d 2))).fun_sub ((dpow hrd 4)))
   have hB_d : DifferentiableAt ℝ B x :=
     differentiableAt_fun_div hnumB_d ((dpow hS_d 3)) (pow_ne_zero 3 hS_pos.ne')
-  have hld : ∀ σ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z σ) x :=
-    fun σ => ((contDiffOn_kerrSchildNullCov4 ha σ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (σ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha σ)
   have hdB : ∀ σ : Fin 4,
       pderiv4 σ B x =
         2 * a ^ 2 * r ^ 4 *
@@ -4095,7 +4068,7 @@ private lemma kerrSchild_lin_vec_and_mat_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
           a ^ 2 * r * x 3 * (if m = 3 then 1 else 0)) / S_KS ^ 2 := by
     intro m
     have hpeq : pderiv4 m (ksVecDiv4 a) x = pderiv4 m Vcl x := by
-      exact pderiv4_congr_of_eventuallyEq hV_ev m
+      exact pderiv4_congr_nhds hV_ev m
     rw [hpeq]
     dsimp [Vcl]
     rw [pderiv4_div ((differentiableAt_const (2 * a)).fun_mul ((dpow hrd 2))) hS_d hS_pos.ne',
@@ -4374,7 +4347,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
       exact htr_zero z hz μ
     have hpeq : pderiv4 ν (fun z => ∑ σ : Fin 4, christoffel4 g z σ σ μ) x =
         pderiv4 ν (fun _ => (0 : ℝ)) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     rw [hpeq, pderiv4_const]
   have hquad_tr :
       (∑ σ : Fin 4, ∑ lam : Fin 4,
@@ -4392,7 +4365,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
         (∑ σ : Fin 4, pderiv4 σ (fun z => ksNonlinChris4 a z σ ν μ) x) -
         (∑ σ : Fin 4, ∑ lam : Fin 4,
           christoffel4 g x σ ν lam * christoffel4 g x lam σ μ) := by
-    unfold ricci4 riemann4
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann
     have hp_split : ∀ σ : Fin 4,
         pderiv4 σ (fun z => christoffel4 g z σ ν μ) x =
           pderiv4 σ (fun z => ksLinChris4 a z σ ν μ) x +
@@ -4404,7 +4377,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
         exact (kerrSchild_christoffel_decomp_and_trace ha hz).1 σ ν μ
       have hpeq : pderiv4 σ (fun z => christoffel4 g z σ ν μ) x =
           pderiv4 σ (fun z => ksLinChris4 a z σ ν μ + ksNonlinChris4 a z σ ν μ) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [hpeq, pderiv4_add
         (((contDiffOn_ksLinChris4 ha σ ν μ).contDiffAt
           (hopen.mem_nhds hx)).differentiableAt (by simp))
