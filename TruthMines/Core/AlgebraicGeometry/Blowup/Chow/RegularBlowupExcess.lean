@@ -71,8 +71,8 @@ theorem regularBlowup_push_topExcess {k : Type u} [Field k] (s : I.subscheme ⟶
     letI := noetherianOverField (g ≫ s)
     let hr := polarized_pureDimension n k g s (exceptionalConormalLine I) H
     ∀ a : Graded.Family s, Graded.push g s (g ≫ s) rfl
-      (chowChernFamily (S).X₁ (g ≫ s) n (exceptionalExcess_rank I n h) n
-        (Graded.pull g s (g ≫ s) rfl hr a)) = ((-1:ℤ)^n) • a := by
+      (((-1:ℤ)^n) • chowChernFamily (S).X₁ (g ≫ s) n (exceptionalExcess_rank I n h) n
+        (Graded.pull g s (g ≫ s) rfl hr a)) = a := by
   let H := exceptional_isPolarizedBundle I n h s
   letI : IsProper g := (H.proper_flat n k _ _ _).1
   letI : Flat g := (H.proper_flat n k _ _ _).2

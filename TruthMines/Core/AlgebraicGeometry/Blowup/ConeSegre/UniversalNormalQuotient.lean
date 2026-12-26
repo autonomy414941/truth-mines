@@ -28,7 +28,8 @@ private theorem truncated_step {A : Type v} [AddCommGroup A] (T : A →+ A) (b :
     simp only [Fin.val_castSucc,map_zsmul,AddMonoidHom.id_apply,Columns.rep_apply]
     rw [show n+1-i.val=n-i.val+1 from by omega,Function.iterate_succ_apply']
   · simp [Columns.rep_apply]
-private theorem signed_last_coefficient {A : Type v} [AddCommGroup A] (T : A →+ A) (a b : ℕ → A)
+/-- Recover the signed terminal Chern coefficient from a linear-factor recurrence. -/
+theorem signed_last_coefficient {A : Type v} [AddCommGroup A] (T : A →+ A) (a b : ℕ → A)
     (hz : a 0=b 0) (hs : ∀ i, a (i+1)=b (i+1)+T (b i)) (n : ℕ) :
     ChernPolynomial.evaluate T (AddMonoidHom.id _) n a = ((-1:ℤ)^n) • b n := by
   induction n with
