@@ -32,6 +32,7 @@ def mapInjectiveResolution {A : C} (I : InjectiveResolution A) :
   ι := (singleMapHomologicalComplex F (.up ℕ) 0).inv.app A ≫
     (F.mapHomologicalComplex (.up ℕ)).map I.ι
 
+omit [EnoughInjectives C] [EnoughInjectives D] in
 theorem mapInjectiveResolution_comm {A B : C} (I : InjectiveResolution A)
     (J : InjectiveResolution B) (f : A ⟶ B) (φ : I.cocomplex ⟶ J.cocomplex)
     (h : I.ι ≫ φ = (CochainComplex.single₀ C).map f ≫ J.ι) :

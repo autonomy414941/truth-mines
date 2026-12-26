@@ -32,11 +32,13 @@ cycle object. -/
 abbrev projectiveCycle (n : ℕ) (z : (projectiveHomComplex P Y).cycles n) :
     P.complex.X n ⟶ Y := (projectiveHomComplex P Y).iCycles n z
 
+omit [HasExt C] [EnoughProjectives C] in
 theorem projectiveCycle_zero (n : ℕ) (z : (projectiveHomComplex P Y).cycles n) :
     P.complex.d (n+1) n ≫ projectiveCycle P Y n z = 0 := by
   have h := ConcreteCategory.congr_hom ((projectiveHomComplex P Y).iCycles_d n (n+1)) z
   exact h
 
+omit [Linear ℤ C] [EnoughProjectives C] in
 theorem projectiveExtMk_congr {n : ℕ} {f g : P.complex.X n ⟶ Y}
     (h : f = g) (hf : P.complex.d (n+1) n ≫ f = 0)
     (hg : P.complex.d (n+1) n ≫ g = 0) :
