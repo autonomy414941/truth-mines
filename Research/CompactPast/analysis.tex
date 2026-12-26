@@ -1,0 +1,854 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Limits of exterior perturbations in strong cosmic censorship},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bigO}{\mathrm O}
+\newcommand{\ddt}{\partial_t}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\osc}{osc}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{1.45pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\allowdisplaybreaks
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\sffamily\small Limits of exterior perturbations}
+\fancyhead[R]{\color{accent}\sffamily\small Vacuum strong cosmic censorship}
+\fancyfoot[L]{\color{ink}\footnotesize\sffamily RESEARCH DRAFT\quad / \quad 26 DEC 2026}
+\fancyfoot[R]{\color{ink}\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{defn}[thm]{Definition}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Loc}{\mathrm{loc}}
+\newcommand{\co}{\mathbin{\Subset}}
+\newcommand{\ddg}{\mathfrak d}
+\newcommand{\ssym}{\operatorname{Sym}}
+\newcommand{\Conf}{\operatorname{Conf}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\scrP}{\mathscr P}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\ts}{\textstyle}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{accent}\sffamily\bfseries MATHEMATICAL RELATIVITY \hspace{1em} / \hspace{1em} RESEARCH DRAFT}\par
+\vspace{3mm}
+\noindent{\fontsize{24}{27}\selectfont\sffamily\bfseries\color{ink}
+Limits of exterior perturbations\\in strong cosmic censorship}\par
+\vspace{1.7mm}
+\noindent{\large\color{ink}Compact causal pasts and generic initial jets in four-dimensional vacuum gravity}\par
+\vspace{3mm}
+\noindent
+A perturbation launched from an arbitrarily distant region can be decisive near a rotating Kerr bridge. We ask which part of this strategy can hold on the full space of smooth vacuum data. We give two results. First, no countable cover of the extendible data can have the uniform separation property of the exterior experiment below, even after imposing residual conditions outside a prescribed ball, arbitrary countable smooth transversality requirements on initial jets, and absence of all local Killing fields near the initial slice. Second, meagreness of extensions with a compact common initial past is equivalent to a compact-universe problem. On $\R^3$ this category problem is also equivalent to the analogous problem inside a single ball with one fixed admissible exterior. In deriving this reduction we give a proof of open density of the absence of global Killing initial data on closed smooth three-manifolds, without the constant mean curvature restriction. These statements leave the generic inextendibility conjecture open.
+
+\section{Two obstructions and their quantifiers}
+
+Let $S$ be a connected smooth three-manifold with a fixed finite nonzero number of asymptotically flat ends. Use a compact core and Euclidean end coordinates with proper escape. Write $\D(S)$ for smooth positive definite $h$ and smooth symmetric $K$ with
+\begin{equation}\label{cons}
+ R_h+(\tr_h K)^2-|K|_h^2=0,\qquad
+ \nabla^j K_{ij}-\partial_i\tr_h K=0.
+\end{equation}
+Require $D^j(h-\delta)=O(r^{-1-j})$ and $D^j K=O(r^{-2-j})$ at every order. Use the corresponding weighted sup seminorms of differences and smooth convergence on compact sets. The sign convention is $K=-\frac12\Lie_n g$ on the slice, for future unit normal $n$. On closed $S$ use the same notation with just the compact conditions. All manifolds are Hausdorff and second countable.
+
+Let $M_d$ be the smooth maximal globally hyperbolic vacuum development of $d$, with its marked slice $S$. We use the Choquet-Bruhat--Geroch theorem \cite{CBG}, including for incomplete open subdomains of initial data. Write $\E(S)$ for data admitting a proper open smooth isometric embedding of $M_d$ in a connected smooth four-manifold with a continuous nondegenerate Lorentz metric of class $W^{1,2}_{\Loc}$ and a future exit along a smooth timelike curve. We impose no field equation or global time orientation beyond the boundary. Smooth vacuum extensions are among these witnesses.
+
+\subsection{The exterior experiment}
+
+For a set $A$ of data consider the following requirement at each $d\in A$. Given any neighbourhood $U$ of $d$ and any compact $C\subset S$, produce
+\begin{equation}\tag{F}\label{F}
+   d'\in U,\qquad d'|_C=d|_C,\qquad d'\notin\cl A .
+\end{equation}
+The last condition just asks that a finite open observation at $d'$ rule out a second witness in the same test. The perturbation can be nonlinear and noncompact. It may change all asymptotic charges. There are no assumptions on how the observation or perturbation is chosen.
+
+The precise motivation is \cite[Sections 4.2 and 7.4]{Kerr}. In that local argument the exact correction fixes a ball of radius $(1-2\beta)t_T$ about a drifting centre of speed strictly less than $1-2\beta$. It fixes the rest of the bridge on the other side of that exterior. Every fixed compact is eventually protected. The contradiction uses a background in one extension test and the persistence of a finite experiment when a second datum in the same test approaches the perturbed data. The construction there starts from an arbitrary witness in the test in the putative open region of density. Our question is about extending this uniform mechanism to the full data space. We do not assume the Kerr theorem.
+
+We allow prior exclusions of the following kinds. A residual set $H\subset\D(S)$ may be arbitrary subject to membership depending only on $d|_{S\setminus B}$, with $B$ a prescribed relatively compact coordinate ball. In particular, $H$ may be invariant under all compact changes.
+
+Here are the finite-jet conditions. Let $J_m$ be the bundle of $m$-jets of $h$ and $(m-1)$-jets of $K$ satisfying \eqref{cons} through order $m-2$, with negative orders omitted. For a smooth map $p=(p_1,\ldots,p_k)$ from a finite-dimensional manifold $P$ to ordered distinct points of $S$, put
+\[
+ J_p=\prod\nolimits_{P,i}p_i^*J_{m_i},\qquad
+ j_p(d)(z)=\big(z,(j_{m_i}d(p_i(z)))_i\big).
+\]
+One may prescribe countably many such maps with arbitrary orders and smooth submanifolds $W\subset J_p$, asking $j_p(d)\pitchfork W$. One may also ask membership in a prescribed residual subset of each of countably many finite products of jet fibres at distinct fixed points. Repetitions across tests are unrestricted. All jet conditions concern the specified initial slice.
+
+\begin{thm}[Exterior perturbations do not suffice]\label{main}
+Suppose $\D(S)\ne\varnothing$. Fix $B$, a closed coordinate ball $C\subset B$ with nonempty interior, and any list of the finite-jet conditions above. There exist data $d_0$, and a nonempty relatively open neighbourhood $V$ of $d_0$ in
+\[
+      F=\{d\in\D(S): d|_C=d_0|_C\},
+\]
+with the following properties.
+\begin{enumerate}
+\item Every member of $F$ has a smooth vacuum future extension. An open patch of the exit has its entire initial causal past in a compact subset of $\operatorname{int}C$.
+\item In $V$ it is residual to pass all the listed conditions and to have no nonzero local Killing field anywhere in some open spacetime neighbourhood of the initial slice. Every $H$ as above is residual in $V$.
+\item Given any such $H$, let $G$ impose $H$, the listed conditions and the stated absence of symmetries. If $A_j$ are any countably many sets covering $\E(S)\cap G$, then for some $j$ and nonempty relatively open $V'\subset V$,
+\[
+       A_j\cap G\cap V'\quad\text{is dense in } V'.
+\]
+In particular \eqref{F} fails at a member of $A_j\cap G$, even with $A_j\cap G$ in place of $A$.
+\end{enumerate}
+One may require $d_0$ to agree outside $B$ with any given datum having no nonzero Killing initial data on $B$.
+\end{thm}
+
+Here a Killing initial datum (KID) is a solution of the formal adjoint constraint equations. We recall their relation to spacetime symmetries below. The no-symmetry conclusion is deliberately local in time. The construction has local symmetry later in its development. Part 3 holds without any definability or category regularity of the tests. It excludes the uniform procedure \eqref{F}, including countable adaptive choices of test. It leaves open procedures using deformations of the protected interior, or a separate meagreness theorem for exceptional developments. In particular, $F$ itself can be nowhere dense in the ambient space.
+
+\subsection{The compact problem}
+
+An exit box consists of local extension coordinates $(\tau,y)$ with vertical future timelike lines, a Lipschitz graph $\tau=f(y)$ outside the embedded development, and the whole region in the box below the graph in the development and to the future of the initial surface. We can always shrink such a box. Call a compact set $K\subset S$ a bound for the box if
+\begin{equation}\label{past}
+    J^-_{M_d}(q)\cap S\subset K
+       \quad\text{at every point $q$ in its lower region.}
+\end{equation}
+For an open $\Omega\subset S$ let $\B_\Omega$ mean existence of a box with a bound $K\subset\Omega$. On noncompact $S$ put $\B(S)=\B_S$. On closed $N$ let $\B_{\rm pr}(N)$ require a bound different from $N$. Write $\D_*(N)$ for data with no nonzero global KID.
+
+\begin{thm}[Transfer of the compact-past problem]\label{transfer}
+Let $N$ be closed and connected, and $S$ the complement of any positive finite number of points of $N$, with the usual Euclidean ends. The following assertions are equivalent.
+\begin{enumerate}
+\item $\B(S)$ is meagre in $\D(S)$.
+\item $\B_{\rm pr}(N)$ is meagre in $\D(N)$.
+\end{enumerate}
+For $S=\R^3$ they are also equivalent to the following assertion for \emph{any single} choice of open coordinate ball $\Omega\co S$ with smooth boundary and prescribed exterior $e$ for which the displayed space is nonempty.
+\begin{enumerate}\setcounter{enumi}{2}
+\item $\B_\Omega$ is meagre relative to
+\[
+   \F_\Omega(e)=
+   \{d\in\D(S):d|_{S\setminus\Omega}=e|_{S\setminus\Omega},\
+          \K_d(\Omega)=0\}.
+\]
+\end{enumerate}
+Here $\K_d(U)$ denotes the space of KIDs on $U$.
+\end{thm}
+
+The same equivalences hold for smooth vacuum extensions. They concern all extensions in the indicated sector, including the ones with no known model. The precise complement of that sector is described in Lemma~\ref{dichotomy}. Neither endpoint of the equivalence is asserted here. A restriction to a single exterior is a serious additional problem even when all measurements made on that exterior are fixed.
+
+\subsection{Relation to prior constructions}
+
+Iarochkin, Mamleev, Solganik and Yurov \cite{germs,taub} insert Taub regions, establish smooth extendibility, and prove meagreness results for those special regions, including changes of Cauchy slice. Their examples may have no global KID. Their protected time-symmetric footprint has local KIDs. We use their geometric idea and their local uniqueness argument. Our construction protects a later cap and proves full freedom of finite initial jets by propagation in the opposite time direction. We give the details needed for both the protected examples and the transfer theorem. We use no meagreness or solution claim from recent preprints as an input.
+
+\section{How much initial data does an exit see?}
+
+All causal relations without a tilde are intrinsic to a smooth development. We first give the local arguments because a common initial past has to control the entire chart used for attachment. Control of a single curve would leave a Hausdorff issue.
+
+\begin{lem}[First exits and their initial pasts]\label{dichotomy}
+Every future extension in the question gives an exit box. In any such box, either a smaller exit box has a bound in a prescribed increasing compact exhaustion of $S$, or a dense $G_\delta$ of its vertical lines have unbounded initial past along their approach to the graph.
+\end{lem}
+\begin{proof}
+For the first assertion we recall the compact-diamond argument of \cite[Lemmas 3.1--3.2]{Kerr}. A final segment of the exiting curve is to the future of $S$, by past continuation and the Cauchy property. Straighten the smooth timelike curve at its endpoint, which we put at $(0,0)$. In a small box all vectors $(1,v)$ with $|v|<c$ are timelike, with a common time orientation. Choose bottom height $-a$ on the curve and $0<b<a/4$ with the upper face above $2b$. On a small ball of labels every vertical segment from $-a$ to $-b$ lies in $I^+(S)$ inside the image, by compactness. For each label $y$ let $f(y)$ be its first exit, temporarily taking $2b$ if there has been none.
+
+A timelike path with endpoints in the image and lying in it cannot be deformed, through timelike paths of the same orientation with fixed endpoints, to one leaving the image. Indeed the good parameters are open by compactness and closed by compactness of the single intrinsic causal diamond joining the endpoints. If $f(y)>b$, a path from $(-a,y)$ through $(0,0)$ to $(b,y)$ contradicts this fact. For sufficiently small radius both slopes have norm $<c$, so one interpolates the spatial coordinates with those of the vertical. Thus every $f(y)$ is an actual exit. If $f(y')-f(y)>2|y'-y|/c$, take a height just below $f(y')$ and deform the vertical at $y'$ through $(f(y),y)$ by the same construction. The first leg stays strictly timelike by the common bottom and small radius. Interchange the labels to obtain the Lipschitz bound.
+
+For $K_n$ in the exhaustion let $D_n$ be the labels $y$ such that the union of the initial pasts along that vertical below $f(y)$ is contained in $K_n$. These sets are closed. Indeed, if a point outside $K_n$ is in one such causal past, it is in the timelike past of a slightly higher interior point on the same line. Openness of this relation and continuity of $f$ work on nearby lines. Interior of a $D_n$ gives a subbox. If all interiors are empty, apply Baire to their complements.
+\end{proof}
+
+\begin{lem}[Local maximality and attachment]\label{glue}
+For connected open $U\subset S$, the domain $D_{M_d}(U)$ is the maximal globally hyperbolic development of the data on $U$. If $d$ has an exit box with bound $K\subset U$, any other data agreeing on $U$ have an exit box with the same bound under that identification. This holds for an identified open region in a different initial manifold and under constant spacetime homothety.
+\end{lem}
+\begin{proof}
+We detail the argument of \cite[Lemma 2.2]{germs}. Write $M=M_d$. To the future of $S$, membership in $D=D_M(U)$ is equivalent to $J^-(q)\cap S\subset U$. Reverse time for the other side. The domain is open by closedness of the causal relation and compactness of $J^-(q')\cap S$ for $q'\gg q$. A segment from $S$ to $q\in D\cap J^+(S)$ stays in $D$. This and time reversal show that $U$ is Cauchy there.
+
+We use the following closed-limit observation repeatedly. If $q_i\to q$ in $M$, $q_i\in J^+(S)$ and all $J^-(q_i)\cap S$ lie in a fixed compact $L$, then $J^-(q)\cap S\subset L$. For $x\in J^-(q)\cap S$ choose $x_j\ll x$ tending to $x$ from the past of $S$. For each $j$ take $i$ sufficiently large that $x_j\ll q_i$. A timelike connecting curve meets $S$ in $L$. A subsequential limit $z\in L$ satisfies $x\le z$, whence $x=z$ by acausality.
+
+Let $M_U$ be the maximal development on $U$ and $\psi:D\to M_U$ the canonical open embedding. Glue $M$ to $M_U$ along $\psi$. If $q_i\in D$ converged in $M$ and $\psi(q_i)$ converged in $M_U$ to an unpaired point, we could pass to one time side, say the future. Choose $q'$ strictly to the future of the latter limit. All initial pasts of late $q_i$ lie in $J^-_{M_U}(q')\cap U$, a compact subset of $U$, by the segment property. The observation forces the limit in $M$ into $D$, a contradiction. Thus the quotient is Hausdorff. The two open charts in the sense of this gluing give second countability. The two future sides and the two past sides match. An inextendible causal curve through a point on the future side, followed backwards within either piece containing the point, must encounter that piece's Cauchy surface. Until this happens it cannot have a past endpoint in that piece, since such an endpoint would also be an endpoint or continuation point in the quotient. The curve can only cross $S$ from past to future. The same argument applies on the past side. Hence the quotient is a development on $S$. Its embedding into $M$ fixes $M$ by uniqueness of isometries with prescribed value and differential at one point. Injectivity gives $\psi(D)=M_U$.
+
+Now identify the lower region of the exit box with its image in the second development through $D$. All its initial pasts are preserved by the segment property on both sides. Glue the \emph{whole open box} to the second development along just this lower region. A failure of Hausdorff separation would give a common sequence tending both to a graph point in the box and to an ordinary point in the second development. By the observation with $L=K$, the latter belongs to the common domain. Pulling back gives convergence in the original development, impossible since the graph is outside its image. This proves Hausdorff separation even if other components of the original image met the upper region of the box. The glued metric has the required regularity by locality and smooth changes of coordinates. A short vertical segment supplies the smooth exit, extended as a smooth curve on $\R$ by a reparametrization equal to the identity on the segment and constant outside a slightly larger interval. Scaling by $a^2$, $a>0$, takes the initial data to $(a^2h,aK)$ and preserves all these properties.
+\end{proof}
+
+\subsection{Topology of the data spaces}
+
+The ambient symbol spaces of differences are Fr\'echet spaces. Take a countable compact chart exhaustion and all the fixed end seminorms. All other compact seminorms are continuous by the chain rule, and a Cauchy sequence converges smoothly on compact sets, retaining convergence in each end seminorm by passage to limits in its uniform Cauchy bounds. A smooth reference metric Euclidean near infinity gives the affine origin. Positive definiteness is open by uniform control on the ends and compactness elsewhere. It implies completeness by comparison outside a compact set. Equations \eqref{cons} are closed in that open space, as are fixed restrictions to any given sets. Thus the spaces used here are completely metrizable, including relatively open subspaces in the sense of admitting a compatible complete metric. We never assume separability of the weighted space.
+
+A KID on a connected open set corresponds to a Killing field in its development \cite{KID,CIP}. The system is of finite type. In an orthonormal splitting its initial values are a vector $v$ and a skew endomorphism $A$ in spacetime, satisfying the restriction to the slice of
+\[
+        \nabla_Z v=A Z,\qquad \nabla_Z A=R(Z,v)
+\]
+with curvature sign chosen accordingly. The second identity is Killing transport. Equivalently this follows by differentiating the Killing equation and using the Ricci identity. In particular the pair at one point determines the solution and its coefficients along the slice depend smoothly on finitely many initial jets by Gauss--Codazzi and vacuum. Absence of a KID on a fixed connected open set is open. Otherwise normalize nonzero pairs at a fixed point, pass to a subsequence there and transport on paths to obtain a nonzero limit. On coordinate balls one may use radial paths after one fixed path to their centre. This gives smooth local convergence of the transported pairs and passage in the adjoint equations. The same proof on an exhaustion shows that absence on a connected open set already holds on a relatively compact connected smooth subdomain. We only use this last assertion when such subdomains exhaust the set.
+
+\section{Repairing all finite jets from an open cone of directions}
+
+We need the actual constraint jets, including all differentiated equations. Use weight $m$ for derivatives of order $m$ of $h$ and order $m-1$ of $K$. Freeze lower weights, and take coordinates orthonormal at a point. The highest terms in \eqref{cons} at weight $m\ge2$ are
+\begin{equation}\label{symbol}
+ \partial^\alpha(\partial_i\partial_j H_{ij}-\Delta H_{ii}),\qquad
+ \partial^\alpha(\partial_j L_{ij}-\partial_i L_{jj}),\qquad |\alpha|=m-2.
+\end{equation}
+Here $H,L$ denote variations, and repeated indices are summed. The rows are independent. Indeed their transpose in homogeneous polynomial notation is
+\[
+       q(\xi)(\xi\xi^t-|\xi|^2 I),\qquad
+       \xi\odot Y(\xi)-(\xi\cdot Y(\xi))I ,
+\]
+where $a\odot b=(ab^t+ba^t)/2$. The scalar factor and vector factor must vanish if these expressions vanish, as one sees by evaluating at each nonzero $\xi$. Thus the successive jet projections are smooth affine bundles for $m\ge1$ over the positive metrics, with fibres modelled on the kernels of \eqref{symbol}. There are no equations below weight two.
+
+\begin{lem}[Symbol spanning]\label{span}
+At every weight, the following arrays span the kernel of \eqref{symbol}. Take the first variations of the slice under tangential reparametrizations and normal displacements whose first possibly nonzero jets have order $m+1$. Add the arrays
+\begin{equation}\label{waves}
+       (\xi^{\otimes m}\otimes E,\ \tfrac12\xi^{\otimes(m-1)}\otimes E),
+       \qquad |\xi|=1,\quad E^t=E,\quad E\xi=0,\quad \tr E=0,
+\end{equation}
+where $\xi$ ranges in \emph{any} nonempty open subset of the unit sphere. Omit the second component at $m=0$. The joint kernel dimension is
+\[
+    6\binom{m+2}{2}+6\binom{m+1}{2}-4\binom{m}{2}.
+\]
+\end{lem}
+\begin{proof}
+At top order the tangential variations give $(\sym\partial V,0)$ up to a constant and the normal ones give $(0,\partial^2 f)$ up to sign. Indeed the change in $h$ from the normal displacement has no derivatives of $f$, and the change in $K$ from a reparametrization has at most one derivative of $V$. All lower weights vanish. Contraction of a functional against a symmetric power of $\xi$ identifies it with a symmetric matrix polynomial $B(\xi)$ of degree $m$ for $H$, and $D(\xi)$ of degree $m-1$ for $L$. Annihilating the gauge arrays says
+\[
+       B(\xi)\xi=0,\qquad \xi^t D(\xi)\xi=0.
+\]
+Annihilating \eqref{waves} says that the trace-free tangential part of $B+D/2$ vanishes on the indicated patch. This part is real analytic on the sphere, using projection $I-\xi\xi^t$. Hence it vanishes on the sphere. The two degrees have opposite parity, so both parts vanish separately.
+
+At nonzero $\xi$, $B$ is therefore a scalar multiple of $|\xi|^2I-\xi\xi^t$. The multiplier is a polynomial. It is rational by taking the trace, and the entries of the displayed matrix have no nonconstant common divisor, as seen from the off-diagonal monomials. Its degree is $m-2$ if nonzero. In a frame along $\xi$, $D$ has zero longitudinal entry and scalar transverse block. Thus $D-\frac12\tr(D)I=\xi\odot Y$ for a unique $Y$ at each nonzero $\xi$. This vector too is polynomial, since each diagonal entry on the left vanishes on $\xi_i=0$ and division by $\xi_i$ gives $Y_i$. Taking the trace recovers $D=\xi\odot Y-(\xi\cdot Y)I$. These are exactly the transpose rows. The argument with negative degrees interpreted as zero includes $m=1$. At $m=0$ linear coordinate changes already suffice. The dimension follows from row independence.
+\end{proof}
+
+\begin{lem}[An open test killing all infinitesimal symmetries]\label{kill}
+There is a countable list of smooth transversality tests on $J_8$ which implies absence of nonzero Killing germs at every point in an open spacetime neighbourhood of the initial surface. The successful pointwise condition is open. At a fixed point its successful jets are dense.
+\end{lem}
+\begin{proof}
+Put $T=\nabla^5\Riem(g)$ at the point. A Killing field of value $v$ and derivative $A$ must satisfy
+\begin{equation}\label{killeq}
+      \nabla_v T + A\cdot T=0 ,
+\end{equation}
+where $A\cdot T$ is the sum of insertions into every covariant slot. This is a linear map on ten unknowns with coefficients determined smoothly by $J_8$. In Gaussian normal coordinates the vacuum spatial Ricci equations solve for $\partial_t^2h$ in terms of spatial derivatives through order two and first time derivatives. Differentiating determines the asserted spacetime jets.
+
+Use a local spacetime orthonormal frame obtained from the initial metric and normal. If lower weights are fixed, a weight $a\ge2$ variation \eqref{waves} changes $\nabla^{a-2}\Riem$ by
+\[
+                 k^{\otimes(a-2)}\otimes W(k,E),\qquad k=(-1,\xi),
+\]
+where $W(k,E)$ is the linearized curvature of the transverse plane wave. To see this, the recursion for highest terms after subtraction is the flat one. A solution for those terms is $H_{ij}=E_{ij}(k\cdot x)^a/a!$ with all time components zero. It solves the linearized vacuum equations by $k^2=0$, transversality and zero trace. Its prescribed initial highest terms are \eqref{waves} by $K=-\partial_t h/2$. At fixed $k$ the map $E\mapsto W$ has rank two since $W_{0i0j}=\pm E_{ij}/2$.
+
+Normalize $(v,A)$ on a Euclidean unit sphere in the ten frame components and first suppose $v\ne0$. Choose seven null covectors $k_i$ of the displayed form with $k_i(v)\ne0$ and any four independent. Such choices are possible since a proper linear hyperplane cuts out a set of empty interior on the direction sphere. The weight-eight variations change \eqref{killeq} by
+\[
+               k_i(v)\,k_i^{\otimes5}\otimes W(k_i,E).
+\]
+For each $i$ choose two linear forms vanishing on the other two triples of covectors respectively and nonzero at $k_i$. Their product, raised to degree five by multiplication by a suitable cubic, separates that $i$ from all others in the five derivative slots. The image has dimension at least fourteen.
+
+For $v=0$, $A\ne0$, use weight seven. Choose the directions so $A^t k_i$ is not proportional to $k_i$. This is possible on a nonempty open set. Otherwise every null line would be an eigenline, the eigenvalue would be constant by continuity and the finiteness of the spectrum, and $A$ would be a skew scalar, hence zero. Now the variation is $A\cdot(k_i^{\otimes5}\otimes W)$. Contract the derivative slots against the degree-five polynomial obtained by squaring both separating forms above and multiplying by a linear form zero at $k_i$ and nonzero on $A^t k_i$. It vanishes to second order at the other six covectors. At $k_i$ it eliminates the action on $W$ and detects precisely a nonzero multiple of $W$ from the action on the derivative slots. The same rank bound follows.
+
+On each of the two parameter strata there are thus local choices of fourteen equations whose joint differential in the jet variables has full rank. Cover by countably many such patches, and in each take the smooth zero locus of the fourteen equations there. In the notation of Section 1 the parameter manifold consists of the base point and the normalized unknowns on the stratum. Its dimension is at most $3+9<14$. Transversality means avoidance. For fixed base point Sard's theorem applied to projection of the zero loci gives density of successful jets, since their dimensions are smaller than that of the jet fibre. Injectivity of \eqref{killeq} persists on an open spacetime neighbourhood of each successful point. Killing transport then rules out all nonzero local Killing fields there.
+\end{proof}
+
+\section{Two constraint constructions with control of support}
+
+We record separately the two inverses needed below. On a fixed bounded domain one can leave both sides of a buffer unchanged when there is no KID. On an end one can let the error propagate outwards even when a fixed buffer would have a KID obstruction. The latter construction will also let us insert very small copies of arbitrary smooth ends.
+
+\subsection{A fixed buffer}
+
+Let $A$ be a compact connected smooth three-dimensional domain with nonempty boundary, $Z\subset\operatorname{int}A$ compact. Suppose $d$ is smooth vacuum data on $A$ with $\K_d(\operatorname{int}A)=0$. We use the following precise consequences of Chru\'sciel--Delay \cite[Theorems 3.6, 3.9, 5.9 and Corollary 5.11]{CD}.
+
+\begin{lem}[Local correction]\label{CD}
+If smooth pairs $d'$ are sufficiently close to $d$ at sufficiently many finite orders and their defect is supported in $Z$, one can add a smooth correction flat at $\partial A$ to solve \eqref{cons}. For any preassigned finite $l$ the correction is bounded in $C^l$ by a constant times a fixed finite $C^b$ norm of the defect, after imposing sufficiently high finite closeness. For smooth finite-parameter families $d+\sum t_i u_i$ with $u_i$ supported in $Z$, the corrected pairs may be taken $C^q$ in parameters into $C^l$ for any preassigned finite $l,q$. The derivative of the correction at zero in direction $u$ is bounded by
+\[
+     C\|(D\Phi)_d u\|_{C^b},
+\]
+where $\Phi$ denotes the constraint map. The constants at zero are independent of $u$.
+\end{lem}
+\begin{proof}
+Here are details of the dependence used in applying the cited theorems. Let $x$ be a smooth positive interior defining function vanishing simply at the boundary. Use $\phi=x^2$, $\psi=\exp(-s/x)$, $s>0$, in the weighted inverse of \cite{CD}. The boundary hypotheses there hold for smooth coefficients up to the boundary. The projected kernel is zero since a weighted adjoint null vector is an interior KID. The small solution of the inverse function theorem in \cite[(3.13), (5.11)]{CD} has correction of the form
+\[
+        \psi^2\,\operatorname{diag}(\phi^2,\phi^4)(D\Phi)_{d'}^*(Y,N)
+\]
+in their order $(K,h)$ and constraint normalization. The inverse is bounded uniformly for $d'$ close in $C^{k+4}$ at every fixed $k>3/2$. For sources supported in $Z$ the weighted source norm through orders $k+1,k$ is bounded by the ordinary $C^{k+1}$ norm there. The output bounds on the correction in the exponentially weighted spaces at order $k+2$ imply the ordinary $C^l$ bounds for $k>l+2$. Indeed on balls of radius comparable to a small constant times $x^2$ the exponential weight is comparable to its central value, and absorbs the fixed polynomial losses from rescaling and Sobolev embedding. Smooth zero extension follows from \cite[Corollary 5.11]{CD}, also for data small at only the one sufficiently high base order.
+
+For the parameter assertion apply the same Banach inverse function theorem with parameters, choosing $k$ first. In these spaces the maps with the correction substituted are smooth. On the above rescaled balls the products follow from Sobolev multiplication, metric inversion is analytic near a uniformly positive metric, and terms of degree at least two in the correction have an extra exponential factor after the output weight. Derivatives of the given smooth families of coefficients are bounded to any fixed order, with parameter dependence supported in the interior. This also gives the linear estimate on differentiating at zero, since the correction for zero source is identically zero. Higher base orders, when used, give the same small solution by local uniqueness in the original inverse variables. We need finite differentiability only, with the order chosen before applying Sard's theorem.
+\end{proof}
+
+A frequent application will join two nearby exact pairs in a buffer where they approach the same KID-free reference pair. Cut off their difference with transition in $Z$, then apply Lemma~\ref{CD}. For each specified neighbourhood the interpolation is possible inside that neighbourhood after sufficiently small changes. The two original pairs may come from different manifolds with the given buffer identified, including a fixed homothety.
+
+\subsection{A one-sided inverse}
+
+For Cartesian tensors put, with $0<\beta<1$ fixed,
+\[
+ \|u\|_{j,a}=\|u\|_{C^{j,\beta}(B_2)}
+ +\sup_{r\ge1}r^a\|u(r\,\cdot)\|_{C^{j,\beta}(\{1\le |y|\le 2\})}.
+\]
+Fix $m\ge3$. Use $X_a$ for pairs at $(m+2,a),(m+1,a+1)$ and $Z_b$ for scalar-vector sources at $(m,b)$. These are Banach spaces by completeness on compact subsets and passage to the supremum. For corrections and sources impose vanishing on $|y|<1$. We will also use the same spaces with vanishing on $|y|<1/2$. Backgrounds have no vanishing condition.
+
+Write $\Psi(H,L)=\Phi(\delta+H,L)$ in the normalization \eqref{cons}, $P=D\Psi(0)$, $N=\Psi-P$. We use the following two pairs of weights:
+\[
+          (a,b)=(1,4),\qquad (a,b)=(\alpha,2+\alpha),\quad 0<\alpha<1 .
+\]
+The gap between $3$ and the respective source exponents matters.
+
+\begin{lem}[Outward correction]\label{cone}
+There is a bounded linear right inverse $\T:Z_b\to X_a$ of $P$ which preserves the protected ball. In the first pair of weights take a sufficiently small background $B\in X_1$, a small $S_0\in X_1$ vanishing inside the ball with $PS_0=0$, and $e=0$. In the second take a sufficiently small background $B\in X_0$, $S_0=0$, and small $e\in Z_b$. There exists $W\in X_a$ vanishing inside the ball with
+\begin{equation}\label{correct}
+    \Psi(B+S_0+W)=\Psi(B)-e .
+\end{equation}
+At the first weights $W$ is smooth in $S_0$ and $\|D_{S_0} W|_0\|\le C\|B\|_{X_1}$. At the second $\|W\|_{X_a}\le C\|e\|_{Z_b}$. If all inputs have all symbol orders at the indicated weights, so does $W$. No smallness in infinitely many norms is required.
+\end{lem}
+\begin{proof}
+Use the conical convolution of Mao--Tao and Mao--Oh--Tao \cite{MT,MOT}. Partition the source by a smooth angular partition subordinate to finitely many circular cones of full opening angle $<\pi/2$. In the corresponding cone take a smooth angular function $\kappa$ of integral one supported strictly inside its directions. For $z\ne0$ put
+\[
+   D_{ij}=\kappa(\widehat z)\frac{z_i z_j}{|z|^3},
+   \quad U_i=\kappa(\widehat z)\frac{z_i}{|z|^3},
+   \quad V_{ij,k}= U_i\delta_{jk}+U_j\delta_{ik}-\partial_k D_{ij}.
+\]
+Direct differentiation and flux on a small sphere give, in distributions,
+\[
+    \partial_jD_{ij}=U_i,\qquad \partial_iU_i=\delta_0,\qquad
+    \partial_jV_{ij,k}=\delta_{ik}\delta_0 .
+\]
+The first boundary flux vanishes in the limit and the second has unit mass. Convolve the scalar and vector sources with $D$ and $V$, respectively, undo trace reversal on each tensor by $A\mapsto A-\frac12 I\tr A$, and sum. This gives $P\T=1$ by \eqref{symbol}. For source position $y$ and contributing displacement $z$, $|y+z|\ge |y|$. This proves both the support assertion and local finiteness.
+
+To check the norms, let the kernel have degree $q-3$, $q=2$ or $1$. At output scale $r$ only $|y|\le2r$ can contribute. Split smoothly at a fixed fraction of $r$. On the inner part $|y|<3r/4$, estimates for rescaled derivatives up to one extra order cost at most
+\[
+        C r^{q-3}\left(1+\int_1^r t^{2-b}\dd t\right)\|f\|_{m,b}.
+\]
+This is bounded by $Cr^{q-3}$ times the norm at $b=4$ and by $Cr^{q-2-\alpha}$ times the norm at $b=2+\alpha$. For comparable radii, rescale to unit size. The factor is $r^{q-b}$. Convolution on bounded sets with a smooth homogeneous kernel off zero of this degree gains $q$ H\"older derivatives. In detail, derivatives below order $q$ are locally integrable. Order $q$ gives a delta mass plus a degree $-3$ principal value of zero angular mean, by integration on annuli. After moving $m$ derivatives onto the localized source, subtract its value at the singularity. For separation $d<1/4$ the integral within $3d$ is $O(d^\beta)$ times the H\"older seminorm. On the complement the kernel difference costs $C d\int_{2d}^{C_0} t^{\beta-2}\dd t$. The integral multiplying the difference of the two subtracted values is uniformly bounded by angular cancellation on centred annuli and the bounded ratio of the radii at the inner edge. Smooth truncations away from the singularity have the usual derivative bounds. These estimates also apply to every fixed angular derivative of a smooth kernel family and to the bounded output region. This proves the asserted boundedness.
+
+The nonlinear terms in rescaled coordinates are products of smooth functions of $H$ with terms of the types
+\[
+      H\partial^2H,\quad (\partial H)^2,\quad L^2,\quad
+      H\partial L,\quad (\partial H)L .
+\]
+At the first weights a product gains two powers from the two fields and two from derivatives or the extra weight of $L$. At the second weights each difference has at least one factor of weight $\alpha$ and the other has weight at least zero, in addition to the two powers. Thus
+\[
+    f=-e-\big[N(B+S_0+\T f)-N(B)\big]
+\]
+is a contraction of a small closed ball in $Z_b$ for sufficiently small inputs. It preserves the indicated support. Here $N(B)$ alone need not belong to $Z_b$ at the second weights. The difference does. Take $W=\T f$. The contraction estimates and implicit differentiation give \eqref{correct} and both bounds.
+
+For all orders, write $R_Au(y)=u(Ay)$ for rotations and positive dilations close to the identity. Conjugation $\T_A=R_A\T R_A^{-1}$ replaces the kernels by $|\det A|K(Az)$ and replaces the angular cutoffs by their transported versions. The preceding estimates applied to their parameter derivatives show smooth dependence in operator norm on the spaces with ball $1/2$ protected. The transformed equation is a contraction there as well, using $R_A B,R_A S_0,R_A e,\T_A$ and the corresponding conjugates of the derivatives. The given all-order symbols have smooth orbits in their base spaces by Taylor expansion with uniform rescaled bounds one order higher for each derivative. The transformed fixed point stays small by boundedness of pullback. Uniqueness and the parameter implicit function theorem therefore make $R_A f$ and $R_A W$ smooth in those Banach spaces. This uses no strong continuity on the entire H\"older space. Rotation and dilation fields span away from zero, with uniformly smooth coefficients for rescaled derivatives on unit annuli. Differentiating products of the actions proves the all-order bounds, including smoothness across the protected sphere.
+\end{proof}
+
+\subsection{Access to the nonsymmetric locus}
+
+\begin{lem}\label{global}
+On every nonempty $\D(S)$ with an asymptotically flat end the absence of a global KID is open dense.
+\end{lem}
+\begin{proof}
+Openness was proved in Section 2. For density, at a large scale $R$ in one end take $y=x/R$, $(h_R,K_R)=(h(Ry),RK(Ry))$ in components. Cut their differences from the flat data to zero inside $|y|<1$, with cutoff identically one on $|y|\ge1$ and zero on $|y|\le1/2$. The resulting background $B$ in Lemma~\ref{cone} has norm $O_m(R^{-1})$ in $X_1$ at each fixed order. The H\"older part follows from one extra rescaled derivative. Fix $y_0$ with $|y_0|=2$.
+
+At flat data the map to the fibre of $J_8$ at $y_0$ has full differential rank on smooth seeds satisfying $P S_0=0$ supported near $y_0$. Indeed, use compactly supported gauge potentials as in Lemma~\ref{span}. To make either transverse tensor separately, set
+\[
+ Q(\xi)=|\xi|^2 I-\xi\xi^t,\qquad
+ D_E(\xi)=Q(\xi)E Q(\xi)-\tfrac12 Q(\xi)\tr(Q(\xi)E).
+\]
+For any constant symmetric $E$, $D_E(\partial)$ applied to a compactly supported scalar is trace free and divergence free. For unit $\xi$ transverse to a trace-free $E$ it satisfies $D_E(\xi)=E$. Acting on a cutoff of $(\xi\cdot(y-y_0))^{a+4}/(a+4)!$ gives the required derivative of order $a$ and zero lower derivatives. Use $a=m'$ in the metric slot or $a=m'-1$ in the second form at the desired weight $m'$. Spanning follows successively in the weight filtration.
+
+Take a fixed finite spanning list. For $R$ sufficiently large and the base norm of sufficiently high order, the correction in Lemma~\ref{cone} changes its differential at zero by $O(R^{-1})$. The target fibre is smooth of constant dimension, so the resulting exact jets still have full rank. Arbitrarily small parameters give a successful jet of Lemma~\ref{kill} at $y_0$. Undo the scaling. These are smooth vacuum data, with all symbol orders, and the original data inside the protected ball. The weighted seminorms of the differences at any prescribed finite list of orders tend to zero with the parameters, choosing the base order first and fixing $R$. A nonzero global KID cannot vanish near the successful jet. This proves density even with any fixed compact set protected.
+\end{proof}
+
+\subsection{Putting a complete end into a small ball}
+
+\begin{prop}[Insertion]\label{insert}
+Take a smooth vacuum receiver with a connected relatively compact smooth open set $U$ having no nonzero KID. In a small coordinate ball about an interior point $p$, one can replace the inside by a homothetic copy of any prescribed compact portion of another vacuum data set having one standard asymptotically flat end. More precisely, one cuts that end far out, keeps the entire inner part and joins it to the receiver minus a small ball, preserving the receiver off $U$. Other parts of the source are untouched up to the common scaling. Only smooth convergence
+\[
+        h_{\rm in}(L\,\cdot)\to\delta,\qquad
+        L K_{\rm in}(L\,\cdot)\to0
+\]
+on closed unit annuli is needed as $L\to\infty$. Several ends may be treated at once with separate receivers and the same homothety.
+\end{prop}
+\begin{proof}
+Use coordinates $x$ orthonormal at $p$ on the receiver. Choose $R>0$ small so the region $A=\cl U\setminus\{|x|<R/2\}$ is connected with KID-free interior. For this choice, observe that a KID on $U\setminus\{p\}$ extends across $p$. Its transport variables stay bounded on radial lines from a fixed small sphere by the smooth linear transport equations. Paths around the puncture of length comparable to distance give a Lipschitz extension there. The first order transport system then gives a smooth extension by integration and differentiation. Exhaust $U\setminus\{p\}$ and apply the compactness argument of Section 2. We are free to shrink $R$ further.
+
+Let $\epsilon\downarrow0$, choose for instance $L=\epsilon^{-1}$, and set $\lambda=\epsilon/L$. Work in $y=x/\epsilon$, dividing the metric by $\epsilon^2$ and the second form by $\epsilon$ under pullback. On $1\le |y|\le2$ interpolate from
+\[
+   (h_{\rm in}(Ly),L K_{\rm in}(Ly))
+       \quad\text{to}\quad
+   (h_{\rm rec}(\epsilon y),\epsilon K_{\rm rec}(\epsilon y))
+\]
+with transition supported strictly inside the annulus. Outside it keep the latter up to $|x|=R$. For use in the inverse only, cut to flat on $R<|x|<2R$, and cut to flat also in $1/2<|y|<1$. Let $B$ be the difference from flat. The norm $\|B\|_{X_0}$ is small at any preassigned base order by first choosing $R$ small and then $\epsilon$ small. Indeed at all exterior scales $\epsilon r\le2R$ the rescaled receiver costs $O_m(\epsilon r)$, including the extra power for its second form. At the joining scale both inputs tend smoothly to flat. All symbol orders are finite for each fixed $\epsilon$.
+
+Use $e$ equal to the constraint defect on $1<|y|<2$, zero elsewhere. It is smooth and tends to zero in $Z_{2+\alpha}$. Lemma~\ref{cone} gives exact data on $1\le|y|\le R/\epsilon$, with the inner jets unchanged. Inside use the actual scaled source. Its scaling in physical coordinates is $(\lambda^2 h_{\rm in},\lambda K_{\rm in})$. On $R/2\le |x|\le R$, after undoing the $\epsilon$ scaling, the differences from the receiver are at most
+\[
+       C_{R,j}\epsilon^\alpha \|e\|_{Z_{2+\alpha}}
+\]
+in $C^j$ up to the orders fixed in advance. For the second form the factor $\epsilon^{-1}$ is cancelled by the additional power of decay. Cut to the receiver with transition in the interior of that annulus and use Lemma~\ref{CD} on $A$. The needed order of closeness can be fixed independently of the small radius $R$. For instance for existence use the fixed order $k=2$ of \cite[Theorem 5.9]{CD} and sufficiently many more derivatives for the source norm. Its threshold may depend on $R$ and is met by the choice of $\epsilon$ last. This yields the exact insertion. For finitely many ends use $\lambda=\epsilon^2$ at each. The original embeddings of the kept regions and the receiver outside $U$ are literal up to the indicated scale and coordinate maps.
+\end{proof}
+
+The insertion construction uses the outward support of the inverse all the way to a fixed buffer. Related small-scale constructions include Hintz \cite{Hintz} with full polyhomogeneous information and the assembly method of \cite{germs,taub}. Here the data at infinity can have arbitrary smooth symbol-scale oscillations.
+
+\section{Varying an earlier cut while preserving a later region}
+
+\subsection{Finite time dependence and the available variations}
+
+Let a smooth vacuum spacetime have a Cauchy surface $Y$ and a second spacelike Cauchy surface $X$ equal to it outside a compact set. Let $U$ be a connected open subset of $Y$ with $\K(U)=0$. We vary the data on $Y$ only in $U$. We allow variations of the embedding of $X$ with compact support in a specified open neighbourhood of the observation points, including tangential reparametrizations.
+
+We spell out the use of smooth local well-posedness. Choose a smooth Cauchy temporal function $t$ with $Y=\{t=0\}$ \cite{BS}. Use the flow of a timelike vector field normalized by $dt=1$ to write $X$ as a graph over $Y$. This graph is compactly supported. Work in a slab $|t|<a$ with a margin on both sides of the graph. For changes on $Y$ supported in a fixed compact $L$, small at sufficiently many finite orders, we use vacuum metrics in this slab, on the fixed smooth manifold, in wave map gauge relative to the original metric, agreeing with it away from a compact spatial set. They depend continuously in the smooth topology. For families with sufficiently high finite regularity they have any preassigned finite number of parameter derivatives into any preassigned finite $C^l$ on compact subsets after choosing enough input orders.
+
+Here is more detail on this version of the Cauchy theorem. On a slightly larger closed slab the causal influence of $L$ is compact. Take a slightly wider metric $g-\eta\chi\,dt^2$, with $\chi\ge0$ compactly supported and equal to one on a compact neighbourhood of that influence. For small $\eta>0$ the wider influence remains in that neighbourhood, by taking limits up to a first exit. In the compact region parametrization by $t$ gives uniform velocity bounds. The levels of $t$ stay Cauchy. A causal curve with bounded $t$ which visits the compact modification infinitely often has an endpoint, by these local bounds about an accumulation point. One eventually outside is subject to the original Cauchy property. Thus one can use the smooth Cauchy theorem for the reduced Einstein equations on a compact set with a margin, and finite propagation with these wider cones to continue the background elsewhere. Fix lapse and shift initially and determine their first time derivatives from wave gauge. The constraints give propagation of gauge. This is the usual finite-time Cauchy stability argument \cite{HE,Taylor}, compare \cite[Lemma 6.2]{taub}. In local wave coordinates the principal part is $g^{ab}\partial_a\partial_b$ on each component with smooth first-order nonlinearities. For the finite parameter statement, differentiate the reduced equation. At each order the new unknown has linear wave principal part, first and zeroth order terms with background coefficients, and sources involving at most two derivatives of preceding unknowns. Energy estimates on the enlarged compact influence region, with Sobolev multiplication above the embedding threshold, give induction losing at most two additional spatial regularity orders per differentiation. Difference quotients converge by the same estimate one step lower using smooth Taylor remainders. Starting at arbitrarily high finite order gives the stated dependence.
+
+For all small changes, $t$ is temporal with Cauchy levels in the slab. The common flow remains timelike, the varied embedding is a spacelike graph by smallness and compact support, and both slices are Cauchy there. Indeed any inextendible causal curve passes the two bounding levels, and the signed graph function crosses zero only in one direction. When the cuts coincide outside a compact set, the images of their maximal developments agree. To check this, embed the slab in either maximal development. The other cut is still Cauchy there. It is a bounded graph in a Cauchy splitting based at the first cut, obtained by extending the timelike flow from a neighbourhood of the compact region between the cuts and normalizing by the new temporal function. Every flow line meeting the modified part has its full segment between the two cuts in that neighbourhood. Elsewhere the cuts coincide. The graph argument applies again. Maximality in both directions and uniqueness of isometries fixing the marked slice and future normal give the assertion.
+
+The same arguments with $X=Y$ apply to a single cut. In that case variations of its embedding can be supported strictly in $U$, so the induced variations too are supported in $U$. A family of compactly supported deformations of either cut is parametrized using a smooth auxiliary exponential map. For the Baire arguments we use small open subsets of products of spaces of vacuum data with fixed restrictions and spaces of smooth vector fields along the original embedding supported in a fixed compact domain. These are completely metrizable by Section 2. Smoothness in finite parameters will always have the finite-order meaning above.
+
+\begin{prop}[Access from null directions]\label{reach}
+Let $x_1,\ldots,x_k$ be distinct points of the embedded $X$. Suppose for each $x_i$ a nonempty open set of null directions there has its geodesic meeting $Y$ in $U$. Either sign of the affine interval is allowed, including zero. For any orders $m_i$, the evaluation of $(j_{m_i}d_X(x_i))_i$ is a submersion onto the product of the prescribed constraint jet fibres in the following sense. There is a finite-dimensional exact family of the allowed variations through the datum whose evaluation differential is onto. The family can have any preassigned finite parameter regularity into any preassigned finite order. The assertion holds at every nearby configuration satisfying the same hypotheses.
+\end{prop}
+
+\subsection{A concentrated linearized wave}
+
+We give the construction on a finite slab. It requires no curvature bound uniform along a family of backgrounds and no assumption about conjugate points. It uses the Gaussian beam method \cite{Beams} and the wave-gauge compatibility mechanism also used in \cite[Section 4.1]{Kerr}.
+
+Fix one of the rays. Normalize its future null covector at the target in the normal frame of $X$ as $k=(-1,\xi)$. Let $E$ be any of the real transverse trace-free matrices in \eqref{waves}, extended by zero on the normal. Use trace reversal $\bar H=H-\frac12g\tr_g H$ for a spacetime metric variation. Write
+\[
+    C p=\nabla^\mu p_{\mu\nu},\qquad
+    \mathcal P p=\Box_g p+2\Riem(g)*p
+\]
+with the curvature action fixed by
+\[
+  DG_g(H)_{\mu\nu}=-\tfrac12\mathcal P\bar H_{\mu\nu}
+    +\nabla_{(\mu}(C\bar H)_{\nu)}
+    -\tfrac12 g_{\mu\nu}\nabla^\alpha(C\bar H)_\alpha ,
+\]
+where $G$ is the Einstein tensor. On a Ricci-flat metric, the linearized contracted Bianchi identity gives $C\mathcal P=\Box_g C$ on symmetric tensors.
+
+For arbitrary fixed $b,N$ we will obtain complex beams $p_\lambda$, supported in a small tube about the ray on a closed interval of Cauchy times containing $Y$ and all the targets, with
+\begin{equation}\label{err}
+    \|\mathcal P p_\lambda\|_{C^b}+\|C p_\lambda\|_{C^b}
+              =O(\lambda^{-N}).
+\end{equation}
+Their phase is zero on the ray, has differential $k$ at the target, and the leading tensor at that point is $E$. The tube meets $Y$ in a fixed compact subset of $U$ and misses the other targets, since a null geodesic meets a spacelike Cauchy surface only once.
+
+For clarity, construct the Taylor series transverse to the ray in coordinates $(t,z)$ with ray $z=0$ on the interval. A moving spatial chart of uniform small radius exists by a smooth frame along this compact segment. Use a complex phase $\varphi$ satisfying the eikonal equation to infinite order there. To see the construction explicitly, take the root
+\[
+       \partial_t\varphi+\mathscr H(t,z,\partial_z\varphi)=0
+\]
+of $g^{-1}(d\varphi,d\varphi)=0$ corresponding to the ray. It is smooth and analytic in momentum near the central real momenta, since the two roots are distinct. The central covector evolves by Hamilton's equations and homogeneity makes the phase value constant, chosen zero. Start the spatial Hessian at $iI$ on $Y$. If $P_t,Q_t$ are the position and momentum blocks of the real linearized Hamilton flow applied to $(I,iI)$, then
+\[
+       P_t^* Q_t-Q_t^* P_t=2iI,\qquad
+       P_t^t Q_t-Q_t^t P_t=0 .
+\]
+Consequently $P_t$ is invertible, $Q_t P_t^{-1}$ is symmetric with positive imaginary part, and differentiating the flow gives precisely the Hessian Riccati equation. All higher homogeneous coefficients obey linear ordinary differential equations at their own degree. Indeed the possible next-degree term is multiplied by the difference between group velocity and central chart velocity, which vanishes on the ray. The differentiated Hamilton--Jacobi equation then involves only the same and lower degrees. This yields a smooth formal phase on the interval.
+
+Use formal amplitudes $a_j$ for $\exp(i\lambda\varphi)\sum_{j\ge0}\lambda^{-j}a_j$. With $K=(d\varphi)^\sharp$ and $L=2\nabla_K+\Box_g\varphi$, solve
+\begin{equation}\label{hier}
+       iL a_j+\mathcal P a_{j-1}=0,\qquad
+       b_j=i\iota_K a_j+C a_{j-1}=0,\qquad a_{-1}=0 .
+\end{equation}
+Solve the first equation in transverse Taylor series, one amplitude level at a time. The central coefficient of $\partial_t$ is nonzero and the central transverse velocity vanishes. At fixed level the degree-$d$ equations are linear ordinary differential equations coupling only degrees at most $d$, with the preceding level known. On $Y$ impose the second equation. Contraction by $K$ from symmetric two-tensors onto one-forms is surjective even when $K$ is null. For $\ell(K)=1$ a right inverse on $v$ is $\ell\otimes v+v\otimes\ell-v(K)\ell\otimes\ell$. This works in formal series. The preceding level, including its normal derivative, is already determined. The leading central transport is parallel transport times a nonzero scalar, so its initial contraction-kernel value may be chosen to give $E$ at the target. All the $b_j$ now vanish along the entire tube as formal series. Indeed conjugate $C\mathcal P=\Box_g C$ by the exponential. The first equation gives the formal wave equation and the coefficient $b_j$ of $\lambda^{1-j}$ in the divergence obeys homogeneous one-form transport once the preceding $b$'s vanish. Its initial series is zero.
+
+These formal manipulations give \eqref{err} at arbitrary finite precision. First truncate in amplitude level high enough that the last uncancelled level still saves $N+b+2$ powers. Then take Taylor polynomials of the phase and all retained amplitudes of sufficiently high common degree $D$. Differentiation in the two residuals loses at most two degrees, and $b$ further derivatives lose at most $b$ more. On a fixed small tube $\operatorname{Im}\varphi\ge c|z|^2$ by the Hessian bound. An error vanishing to order $D-2-b$ therefore costs at most $C\lambda^{2+b-(D-2-b)/2}$ there. A smooth spatial cutoff equal to one on a smaller tube gives exponentially small additional terms. Increasing $D$ gives \eqref{err}. The central jets of order $l$ have leading term $(i\lambda)^l k^{\otimes l}\otimes E$.
+
+\subsection{From beams to exact families}
+
+\begin{proof}[Proof of Proposition~\ref{reach}]
+Consider weight $m$ at the chosen target. Take the inverse trace reversal of $\lambda^{-m}\operatorname{Re}(i^{-m}p_\lambda)$. Its induced metric and second-form variations $u_\lambda$ on $Y$ are supported in a fixed compact subset of $U$. By the Gauss--Codazzi constraint identities their linearized defect is $O(\lambda^{-N})$ at any required fixed order, choosing \eqref{err} with one additional derivative and sufficient precision. The terms due to varying the normal in the Einstein tensor vanish on the vacuum background.
+
+Enclose the supports in a connected smooth compact domain in $U$ with KID-free interior, using the exhaustion argument of Section 2. Lemma~\ref{CD} applied to the finite-parameter affine seeds gives exact vacuum families. Their corrected tangent data differ from $u_\lambda$ by $O(\lambda^{-N})$ to any required fixed finite order. The radius of the parameter family may depend on $\lambda$. We only differentiate at zero.
+
+We check carefully that the propagated tangents have the required jets. On $Y$ take the normal components $H_{n\mu}$ of the approximate beam metric as free gauge values. Prescribe $H_{ij}$ and the variation of $K_{ij}$ from the corrected data. This fixes $\nabla_n H_{ij}$ with leading coefficient $-1/2$ in the second form, the other terms using the values and spatial derivatives of $H$. The four equations $C\bar H=0$ determine the remaining normal derivatives with nonzero diagonal coefficients in a normal frame. The full Cauchy data for the wave equation thus differ from the approximate ones by $O(\lambda^{-N})$ to any needed finite order. Solve $\mathcal P\bar H=0$. The linearized constraints give $\nabla_n C\bar H=0$ on $Y$ by the displayed formula for $DG$ and the vanishing of the tangential derivatives of $C\bar H$. The vector wave equation gives $C\bar H=0$ throughout. Linear wave estimates and Sobolev embedding, choosing the finite orders in \eqref{err} high enough, give errors $O(\lambda^{-N})$ at all the requested target jets.
+
+The gauge of the actual differentiated vacuum family causes no restriction. The difference of two linearized vacuum solutions inducing the same tangent data on $Y$ is $\Lie_Z g$ for a vector field $Z$ vanishing on $Y$. Indeed, for their difference $h$ solve $\Box_g Z=C\bar h$ after identifying vectors and covectors. Prescribe $Z=0$ and choose the first normal derivative to cancel the normal components of $h$ on subtracting $\Lie_Zg$. The remainder is in wave gauge, induces zero metric and second-form variations on $Y$, and now has zero full Cauchy data by the same determination of normal derivatives. Wave uniqueness proves the assertion. The embedding variations of $X$ cancel this Lie derivative near each target, with cutoffs in the allowed neighbourhoods. When $X=Y$ the induced variations there were already correct.
+
+At the chosen point the resulting weight-$m$ jets tend to \eqref{waves}, since the principal tensor at the point is spatial and trace free and $k_0=-1$. All lower weights tend to zero. At the other points all observed jets tend to zero. We explain the finite-dimensional argument, since varying a low weight need not control higher ones. Consider the linear span of attainable tangent arrays, projected to the requested orders truncated at weight $m$. This is closed in the finite-dimensional target. The preceding limits and the independent embedding variations therefore put the entire vertical kernel at weight $m$ into this projection, by Lemma~\ref{span}. Induction on $m$ gives the full tangent space. A finite list of actual seeds and embedding variations suffices for a basis. Use one correction domain containing their supports and a KID-free subdomain, or fix the tubes and that domain first for a finite spanning set of directions. The same linearized correction then applies to every seed in the list, and Lemma~\ref{CD} gives a single exact family through the datum. Equivalently, with the domain fixed, all the projected spans above are images of this one linearized construction on compactly supported seeds. This proves the assertion.
+\end{proof}
+
+\section{A later protected cap with no protected initial cone of observations}
+
+\subsection{A transversality consequence}
+
+We use the following elementary consequence of Proposition~\ref{reach}. In the parameter spaces of that section, suppose that on an open region of $X$ all points have the stated access to $U$, for every configuration under consideration. Then the simultaneous transversality conditions of Section 1 on this region are residual. The same holds for prescribed residual subsets of finite products at fixed points. We explain the details because the perturbations include an elliptic correction.
+
+Exhaust the finite-dimensional parameter manifold of each test by compact pieces, and its submanifold $W$ by compact pieces in submanifold charts. The requirement of transversality at points of the first compact mapping into the second is open by continuity of the first derivatives. To prove density fix a datum. On a compact set of configurations we may first fix finitely many tubes and a single correction domain. Indeed at one configuration finitely many rays suffice for the symbol spanning of all required orders. Their endpoints lie in $U$ and this remains true in a neighbourhood, with the directions varying smoothly and the spanning condition open. Use a finite subcover and include a compact KID-free subdomain in the connected correction domain. For each configuration the linear construction with that fixed domain is onto. A finite number of the actual seed families now suffice by compactness and openness of surjectivity. They combine in a single family by the parameter assertion of Lemma~\ref{CD}. Including the test variable $z$, the evaluation map is a submersion near the compact set. Apply Sard's theorem to the projection of its inverse image of $W$ onto the parameter space. Regular parameters give transverse maps and occur arbitrarily close to zero. One may take parameter differentiability greater than the dimension of the test domain plus one. The required closeness in the data space tests only finitely many norms. This proves density, and countable intersection proves the assertion. For fixed points the evaluation maps are locally open by the same submersion argument, so inverse images of dense open sets are dense open.
+
+In particular on any connected region $U$ where the datum has no nonzero KID, variations supported there suffice to obtain the pointwise successful test of Lemma~\ref{kill} everywhere in $U$, keeping any prescribed finite closeness. To see this use a single slice $X=Y$. For each compact family of configurations the normal and tangential cut variations can be supported inside $U$, and the induced data on that cut still agree with the old data off $U$. First restrict to the open set where $\K(U)=0$, and use the Baire space of data agreeing off $U$. This argument also works for $U$ equal to the whole manifold. On a closed manifold one may divide the test domains into countably many smaller pieces so that the finitely many observation points stay away from a fixed deleted point on each piece. This is possible locally at any finite configuration. The puncture argument in Proposition~\ref{insert} ensures absence of a global KID on the punctured manifold. Use a proper connected compact correction domain there, chosen as above on each compact piece. Thus the successful test on the entire initial slice is residual on $\D_*$, and on all of $\D(S)$ in the asymptotically flat case by Lemma~\ref{global}.
+
+\subsection{An asymptotically flat source with a Taub region}
+
+Write $\pi:\mathbb S^3\to\mathbb S^2$ for the Hopf projection and let $\sigma$ be the unit round metric on the base. In local angles use $\sigma_3=d\psi+\cos\theta\,d\phi$, where $\psi$ has period $4\pi$. The mass-zero Taub vacuum and its middle slice are
+\begin{equation}\label{Taub}
+  g_T=-\frac{dt^2}{U}+4U\sigma_3^2+(1+t^2)\pi^*\sigma,\quad
+  U=\frac{1-t^2}{1+t^2},\quad
+  (b,0)=(4\sigma_3^2+\pi^*\sigma,0),\quad -1<t<1 .
+\end{equation}
+We use the standard Taub solution \cite{Taub}. Set $s=\arcsin t$, and let $r$ be base distance from a chosen centre. In descriptions of radii and times in this section an integer $j$ in brackets denotes $[j]=j\pi/96$. The future end is $s=[48]$. We want an exact copy of $r<[60]$ on the middle slice.
+
+For completeness we give a short way to get the required source on $\R^3$, using the Green function step of \cite[Section 4]{germs}. On the scalar-flat Berger metric $b$ the orthonormal left-invariant frame has brackets $[e_1,e_2]=2e_3$, $[e_2,e_3]=e_1/2$, $[e_3,e_1]=e_2/2$. The Koszul formula gives $\Ric=\operatorname{diag}(-1,-1,2)$ and
+\[
+   (\nabla_1\Ric)_{23}-(\nabla_2\Ric)_{13}=-6 .
+\]
+Indeed $\nabla_1 e_2=e_3$, $\nabla_2 e_1=-e_3$, $\nabla_1 e_3=-e_2$, $\nabla_2 e_3=e_1$. A static potential would satisfy $\nabla^2 f=f\Ric$. Commuting derivatives with indices $1,2,3$ gives $-6f=0$ since $R_{123l}=0$. This proves absence of static potentials on every open subset.
+
+In a small normal ball disjoint from the closed cap take the positive Dirichlet Green function $G$ with $-\Delta_b G=4\pi\delta_p$, using $\Delta_b=\operatorname{div}\nabla$. In normal coordinates $z$ at $p$, $\rho=|z|$,
+\[
+          G=1/\rho+v,\qquad D^j v=O_j(\rho^{-j}).
+\]
+Indeed the residual source for $v$ is $O(\rho^{-1})$ with differentiated symbol bounds by the normal coordinate expansion. It is in $L^2$, so the Dirichlet solution is bounded by $H^2$ regularity, and interior estimates on rescaled annuli give the derivatives. On the punctured ball $(1+\epsilon G)^4 b$ is scalar flat and tends smoothly to $b$ on a fixed outer annulus. Interpolate to $b$ there by the static-kernel-free scalar curvature gluing theorem \cite[Theorem 1.1]{Delay}. For fixed small $\epsilon>0$, in the inverted chart $w=\epsilon^2 z/\rho^2$ the puncture is an asymptotically flat end with all the required symbol orders. The leading factor $(\epsilon/\rho)^4$ cancels the inversion scale and the relative errors are $O(\rho)$ with symbol derivatives. The punctured sphere is $\R^3$, and the chart can be continued by a diffeomorphism to global Euclidean coordinates by the smooth disc theorem. Take $K=0$.
+
+Choose receiver data with a successful test of Lemma~\ref{kill} everywhere in $B$. As just shown we can do this starting at any datum with $\K(B)=0$, fixing the exterior, and such starting data exist by Lemma~\ref{global} and single-slice transversality. Insert the source by Proposition~\ref{insert} with $U\co\operatorname{int}C$. The operation on the underlying manifold is replacement of a ball by a ball. Identify it with the original manifold by a diffeomorphism fixed outside this region. The metric now has the desired Taub region up to an overall scale. The whole region and the deformation below project to a compact subset of $\operatorname{int}C$. There is still a successful open patch $P_0$ in a collar of $\partial C$ outside $C$ and inside $B$. Retain a smaller such patch. All angular and causal comparisons in what follows ignore the common homothety.
+
+\subsection{The two cuts}
+
+Dividing \eqref{Taub} by $1+t^2$ gives a time part $-ds^2$, base part $\pi^*\sigma$ and positive fibre part. Thus the base speed of any causal curve is at most one in $s$. Horizontal lifts of unit speed great circles are unparametrized null geodesics. Indeed in the divided metric the conserved fibre momentum vanishes on those lifts and the remaining geodesic equations reduce to the base geodesic and constant $s$ velocity. Null trajectories are unchanged by conformal division. By Lemma~\ref{glue} the region $s\ge0$, $r+s<[60]$, $s<[48]$ is present above the Taub part of the original slice $X$. This follows by taking its domain of dependence in \eqref{Taub}, using the speed bound and embedding that development.
+
+On this region replace $s=0$ by $s=f(r)$, where $f$ equals $[32]$ up to $[21]$, vanishes from $[59]$ on, $|f'|\le8/9$, and $r+f(r)<[60]$ on its positive set. Such a smooth $f$ is obtained by mollifying the piecewise linear function constant $[32]$ up to $[22]$, linear down to zero at $[58]$, then zero. Use an even nonnegative mollifier of mass one supported in $(-[1],[1])$. This gives a spacelike graph, constant near the centre and joined smoothly to $X$. It is Cauchy by the compact graph argument of Section 5, extending the timelike field $\partial_s$ on the swept compact strip to a global timelike field. Call this cut $Y$. Protect on it the full closed solid torus
+\[
+               Q=\{s=[32],\quad r\le[20]\}.
+\]
+All its initial pasts are inside $r\le[52]$ on $X$. Identify $Y$ with $X$ by the graph map. The open part of $Y$ over $B$ minus $Q$ is connected. Indeed the embedded solid torus lies in the interior and has connected boundary, so paths can be detoured in an exterior collar of that boundary. Denote this open part by $U_Y$. It contains the successful patch $P_0$, hence $\K(U_Y)=0$.
+
+\begin{lem}[Visibility of the earlier cut]\label{vis}
+Every $x\in C$ has an open set of null directions whose lines hit $Y$ in $U_Y$. These directions exist also throughout a neighbourhood of $C$ and for all sufficiently small variations of the data on $Y$ fixed on $Q$ and outside $B$, and of the embedding of $X$ supported in a slightly larger compact ball inside $B$. For these variations $Q\subset I^+(X)$ and $J^-(Q)\cap X$ still lies in a fixed compact subset of $\operatorname{int}C$.
+\end{lem}
+\begin{proof}
+At a coincident point of the cuts the crossing is at parameter zero and is outside $Q$. Otherwise the intersection of any future null line from $x$ with $Y$ must be in the support of the graph change, by acausality of $X$. If $x$ is in the past of $Q$, then $r\le[52]$. Choose the horizontal null direction pointing radially outward, with any meridian at the centre. If it reached $Q$, its segment would lie entirely in the embedded Taub development by the Cauchy property there. In fact a past curve from a point of $Q$ followed within that open development must meet its initial surface before leaving it. The great circle would have radius $r+[32]$ at the crossing, strictly larger than $[20]$ and less than $\pi$. Thus it cannot reach $Q$. Points outside the past of $Q$ need no selection.
+
+All the crossings used here are transverse into an open subset. Smooth dependence on the data and compactness give the asserted openness and uniformity, allowing a change of sign of the crossing parameter. Strict chronological separation of $Q$ from $X$ holds initially and persists by compactness. The bound on the earlier footprint persists too. Otherwise causal segments from outside a slightly enlarged compact bound to $Q$ would have a limit violating the original bound. For this last argument use the compact influence of $Q$ between the two bounding Cauchy levels for the slightly wider metric of Section 5, parametrizing by the temporal function. The limiting segments are causal for the original metric by closedness and convexity of the smooth causal cones. Both cuts are Cauchy in the common slab, so these segments account for the entire initial past in either maximal development.
+\end{proof}
+
+\subsection{The exit and the possible double limit}
+
+For all the indicated variations the protected data on the interior of $Q$ are exact. By Lemma~\ref{glue} and the speed bound there is a full band
+\[
+              [32]<s<[48],\qquad r<[3]
+\]
+with all Hopf fibres in the maximal development. Here and below an expression such as $[32]<s$ uses the angle convention above. Its past on $Y$ is in $r<[19]$. Thus its past on the varied $X$ has the common bound of Lemma~\ref{vis}. On this band set $I'(t)=1/(2U)$ and $\widetilde\psi=\psi-I(t)$. In the regular angular gauge the metric becomes
+\begin{equation}\label{attach}
+     4\,dt\,\widetilde\sigma_3+4U\widetilde\sigma_3^2
+                 +(1+t^2)\pi^*\sigma .
+\end{equation}
+This extends smoothly and nondegenerately past $t=1$, and is vacuum there by analyticity of the formula. At the boundary $V=\partial_{\widetilde\psi}$ is null with $\nabla_V V=V$, by the Killing identity and $U'(1)=-1$. The vector $\partial_t-V$ is timelike transverse there.
+
+We check that the attachment to the entire maximal development is Hausdorff. We use the short-fibre argument of \cite[Lemma 9.1]{germs}, with the limiting holonomy read off from \eqref{attach}. Suppose a sequence $(t_i,x_i)$ in a strictly smaller band with $t_i\to1$ tends to an ordinary point. Fix a point strictly to its future. All causal segments from the compact initial fibre region on $Y$ to the late sequence points then lie in a single compact causal diamond. Their lengths for any fixed auxiliary Riemannian metric are uniformly bounded, say by $D$, by comparison with the change of a smooth temporal function on this compact set.
+
+Put $t_1^*=\sin[32]$. Choose $b_i<t_i$ by $I(t_i)-I(b_i)=2\pi$. Every point of the fibre at $b_i$ over $\pi(x_i)$ can reach the sequence point causally by motion at angular speed at most $1/(2U)$, since the period is $4\pi$. Hence the two families of null curves at fixed base point, with velocities $\partial_t\pm V/(2U)$ in the original coordinates, have lengths at most $D$ on $[t_1^*,b_i]$ for all starting angles. Integrate the two lengths in that angle, using translation invariance and the triangle inequality. With $\ell_i(t)$ the auxiliary length of the corresponding fibre,
+\[
+        \int_{t_1^*}^{b_i}\ell_i(t)\,\frac{dt}{U(t)}\le 8\pi D .
+\]
+Since $I(b_i)\to\infty$, this gives times $c_i\to1$ with $\ell_i(c_i)\to0$ by averaging on the final half of the interval in $I$.
+
+These closed curves in a fixed compact set shrink to a point along a subsequence. In a regular chart the connection is bounded and their parallel transports tend to the identity by the transport equation. But in \eqref{attach} they are the same complete circles at $c_i$, up to a rotation, and have a smooth limiting circle along a subsequence with converging base points. The limiting parallel transport has eigenvalue $\exp(-4\pi)$ on the tangent line, by $\nabla_V V=V$. The characteristic polynomial is independent of frames and starting point. This contradiction rules out all such limits. Gluing the regular open band to the development along its lower part is therefore Hausdorff. Use $\partial_t-V$ to give a smooth future exit and a smaller exit box. Its whole initial past is bounded strictly inside $C$. By Lemma~\ref{glue}, every completion of these data on $C$ has this property.
+
+\section{Category with one interior held fixed}
+
+We give a transfer argument that needs neither a countable basis in the full data space nor the Baire property of the set of extendible data.
+
+\begin{lem}[Matching through successive buffers]\label{game}
+Let $X_1,X_2$ be metrizable, with $X_2$ completely metrizable. Let $A_i\subset X_i$. For a choice of identification $\iota$ let $R_n^\iota\subset X_1\times X_2$, $n=0,1,\ldots$, denote matchings. Assume the following.
+\begin{enumerate}
+\item The first coordinates of all the $R_0^\iota$ together are dense in $X_1$.
+\item At every matched $(x,y)\in R_n^\iota$, given a neighbourhood of $x$, every sufficiently nearby $y'$ has a partner $x'$ in that neighbourhood with $(x',y')\in R_{n+1}^\iota$. The same holds with the roles interchanged.
+\item For fixed $\iota$, limits $(x,y)$ of convergent sequences of matched pairs with levels tending to infinity satisfy $x\in A_1\Rightarrow y\in A_2$.
+\end{enumerate}
+Then $A_2$ meagre implies $A_1$ meagre.
+\end{lem}
+\begin{proof}
+Choose dense open $G_j\subset X_2$ with $\bigcap G_j$ disjoint from $A_2$, indexing from one. Give $X_2$ a complete metric. Inside any nonempty open set of $X_1$ start at level zero. Move the partner in $X_2$ into $G_1$ while lifting to the given open set at level one. Choose an open ball $W_1$ around this new partner, of diameter at most $1/2$ and closure in $G_1$. By the other lifting direction there is a nonempty open subset of the given open set all of whose points have partners in $W_1$ at level two, with the same identification.
+
+Take a maximal disjoint family of such open subsets. Its union is dense by the construction in arbitrary open sets. Inside each member repeat in every open subregion, starting with a level-two match in its assigned $W_1$ and keeping the identification. At step $j$ the ball $W_j$ has diameter at most $2^{-j}$ and closure inside $W_{j-1}\cap G_j$. Again take a maximal disjoint family in each parent. The level unions in $X_1$ are open dense. Each point in their intersection has a unique branch. Its partners at the even levels converge by nesting and completeness to a point in all $G_j$. The limit assumption excludes the original point from $A_1$. Nothing here requires the disjoint families to be countable.
+\end{proof}
+
+In the data applications the matching is exact equality on a common region, with a fixed smooth identification and possibly a fixed metric rescaling. Choose a collar with transverse coordinate $r$, a monotone sequence of radii inside it tending to an interior radius, and successive compact annuli bounded by these levels. The common region decreases at each stage, retaining a fixed open region at the limit. We arrange an open patch crossing every annulus with compact closure on which the injectivity of \eqref{killeq} holds. A smaller patch still crossing all of them is chosen in advance and success on its closure is imposed as an open condition on both partners. Each connected annulus then has no nonzero KID. To lift a small change of the first partner, use its changed data on the part to remain common, keep the unchanged second partner on the far side, and join in the current annulus by Lemma~\ref{CD}. This proves the required neighbourhood assertion for each fixed stage. No estimate uniform in the annulus width is needed. Interchange the partners for the reverse lift. At the limit equality on the retained region follows from ordinary local convergence.
+
+\subsection{Residual conditions outside a ball}
+
+Let $B,C$ be as in Theorem~\ref{main}. Fix a restriction on $C$ and a nonempty relatively open set $V$ of its completions where the test \eqref{killeq} succeeds on a fixed closed patch as just described in a collar between $C$ and $S\setminus B$. For any residual $H\subset\D(S)$ depending only on the data off $B$,
+\begin{equation}\label{outside}
+                    V\setminus H\quad\text{is meagre in }V .
+\end{equation}
+Apply Lemma~\ref{game} with $X_1=V$, $X_2=\D(S)$, $A_1=V\setminus H$, $A_2=\D(S)\setminus H$. Match on the exterior of successively larger balls contained in $B$ with the collar just described, initially using identical partners. In lifting to $V$ the prescribed interior restriction is preserved. At the limit the exterior of $B$ is identical, which gives the required implication. This applies even if the smaller dense $G_\delta$ used to witness residuality has no invariance.
+
+\subsection{Simultaneous finite probes on the two sides of the boundary}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Start at the two cuts of Section 6. Use the Baire space of sufficiently small changes of the data on $Y$ fixed off $U_Y$, and embedding changes supported in a fixed compact neighbourhood of $C$ inside $B$ disjoint from the retained patch $P_0$. Make the neighbourhood of the configurations small enough to retain the hypotheses of Lemma~\ref{vis}, the successful closed patch, and $\K(U_Y)=0$. The successful patch on both cuts can be the same one since the cuts agree there. Let $O_C$ be an open neighbourhood of $C$ on which the observation points have access, with closure in the allowed embedding region. Every resulting induced datum $d_X$ has a smooth future extension with the asserted bound. It agrees off $B$ with the specified exterior, if one was given.
+
+Append the list of Lemma~\ref{kill} to the requested tests. We need a simultaneous choice of the restriction on $C$, since some observations can lie inside and some outside. For each test and each subset $I$ of the indices, restrict the parameter domain to $p_i(z)\in O_C$ for all $i\in I$. Over this open subset form the bundle with free variables $w_j\in J_{m_j,p_j(z)}$, $j\notin I$. Require transversality to $W$ of the map
+\begin{equation}\label{mixed}
+       (z,(w_j)_{j\notin I})\ \longmapsto\
+       \big(z,(j_{m_i}d_X(p_i(z)))_{i\in I},(w_j)_{j\notin I}\big),
+\end{equation}
+restoring the original order. This is residual by the submersion and compact exhaustion argument of Section 6. The free variables supply their entire vertical differential. For the residual sets in fixed finite products choose a dense $G_\delta$ inside each. In the coordinates indexed by $I$ require that the section in the remaining variables be a dense $G_\delta$. This too is a residual condition in the $I$ variables. For each dense open set of the product, project its intersection with every member of a countable basis of nonempty open sets in the other factor. Each projection is open dense. Intersect these projections. This uses only finite-dimensional jet spaces. Impose this requirement when all points indexed by $I$ lie in $C$.
+
+All requirements on $d_X$ just made are countable. Choose one successful induced datum $d_0$. Lemma~\ref{glue} proves assertion 1 for the entire fibre $F$. Take $V$ to be a relatively open neighbourhood in $F$ keeping the successful exterior patch on the closure of a small region of $P_0$. The region can meet every annulus in a sufficiently short collar interval, by choosing the limit radius through its centre. In particular $\K(S\setminus C)=0$ there by connectedness. Equation \eqref{outside} handles $H$.
+
+Fix one test. Split its parameter domain into the finitely many locally closed subsets where precisely the indices $I$ hit $C$. At a point of such a subset, all jets, including their derivatives in $z$, of the $I$ observations agree for $d\in F$ and $d_0$. This includes boundary points by smooth equality on the closed ball. For the other indices, arbitrary vertical jet variations are available by Proposition~\ref{reach} on the single slice with $U=S\setminus C$. Thus the differential in the test parameter and allowed perturbation parameters has image containing the image of the differential of \eqref{mixed} there. It is transverse to $W$. Applying the compact exhaustion and Sard argument again gives a residual set of completions in $V$ transverse to $W$ at all these points. To be explicit, on compact pieces of each locally closed subset require transversality using the full parameter tangent space of $P$. Work in open neighbourhoods of the compact pieces for the parameterized Sard argument. Near a possible hit of a compact piece of $W$, joint transversality persists by openness. The remaining compact portion can be kept away from that piece by smallness. This avoids any regularity assumption on the inverse image of $\partial C$. For a fixed finite product the remaining section is residual by choice of $d_0$, so local openness in the exterior slots gives residuality. Countable intersection proves assertion 2.
+
+Finally $V$ is a nonempty completely metrizable space. The union of $A_j\cap G\cap V$ contains a residual subset of it. At least one of these sets has closure with nonempty interior relative to $V$. Take such an interior $V'$, and choose $d\in A_j\cap G\cap V'$. For some ambient neighbourhood $O$ of $d$ we have $O\cap F\subset V'$. Every perturbation there fixing $C$ is a limit of members of $A_j\cap G$. This contradicts \eqref{F} for that background, proving assertion 3.
+\end{proof}
+
+One useful interpretation is in terms of a proposed exceptional set. If the remaining extendible data can be covered by countably many sets satisfying \eqref{F}, the exceptional set must be residual on every nonempty relatively open part of every completely metrizable fibre consisting wholly of extendible completions. Indeed each test meets the fibre in a nowhere dense set by the last argument. Theorem~\ref{main} prevents accomplishing this by any combination of the exclusions in its statement.
+
+More generally a meagre set defined by the existence of a parameter with a hit of one of countably many smooth jet strata can be excluded along with the listed tests. A transverse hit of a smooth stratum would persist under all small changes by the finite-dimensional implicit function theorem, giving interior in the ambient Baire space. Hence transversality excludes every such hit. This observation concerns exact tests on finite jets, without passing from them to arbitrary conditions on functions on open sets.
+
+\section{Removing the global symmetry restriction on the compact side}
+
+It remains to ensure that a proper-past estimate on the compact side really tests the entire compact data space. The local gluing argument alone requires an independent reason why the global KID stratum can be discarded. We give such an argument here. This is the smooth, three-dimensional, zero-cosmological-constant setting of the question following Theorem 1.3(5) of Beig--Chru\'sciel--Schoen \cite{BCS}. We do not impose a constant mean curvature condition. The argument works with a different order of smallness for each prescribed neighbourhood.
+
+\begin{thm}[Global KIDs on a closed initial manifold]\label{compact}
+For every connected closed smooth three-manifold $N$, the set $\D_*(N)$ is open dense in $\D(N)$ for smooth convergence.
+\end{thm}
+
+\subsection{The finite-dimensional constraint obstruction}
+
+For this section use
+\[
+     \Phi=(R_h-|K|^2+\tau^2,\ -2(\operatorname{div}_h K-d\tau)),\qquad
+     \tau=\tr_h K .
+\]
+The factor $-2$ makes a cokernel element $(n,Y)$ correspond to the Killing field $n\nu+Y$, with $\nu$ the future unit normal and $K=-\Lie_\nu g/2$. In particular its equation from varying $K$ is $\nabla_{(i}Y_{j)}=nK_{ij}$. All pairings and identifications of vectors and covectors below are at the fixed initial metric.
+
+At a smooth vacuum datum $d$ put $P=D\Phi_d$, $\mathcal K=\ker P^*$ and let $\Pi$ be orthogonal projection onto $\K$. For smooth $z\in\ker P$ define
+\[
+       Q(z)=\tfrac12\Pi D^2\Phi_d[z,z]\in\K .
+\]
+Use the $L^2$ pairing to regard $Q(z)$ also as a functional on $\K$. This quadratic term describes a finite obstruction at the datum. We need regular zeros of it.
+
+\begin{lem}[A sufficient finite test]\label{regular}
+Suppose there are smooth $z_1,\ldots,z_m\in\ker P$ such that
+\[
+      a\ \longmapsto\ Q\left(\sum a_jz_j\right)
+\]
+has a zero at which the differential is onto $\K$. Then $d$ is in the smooth closure of $\D_*(N)$.
+\end{lem}
+\begin{proof}
+Here are the functional-analytic details of the reduction. Use $H^{s+2}$ for both unknown tensors, $H^s\oplus H^{s+1}$ for the scalar and vector constraints, and $H^{s+4}\oplus H^{s+3}$ for scalar and vector inverse variables, with $s$ a sufficiently large integer. The map $P P^*+\Pi$ from the last to the middle space is an isomorphism. Indeed $P$ has surjective weighted principal symbol, with row orders two and one. At a nonzero covector the curvature symbol covers the scalar, and the momentum symbol in the second form covers the vector for any metric variation. Hence $P P^*$ is Douglis--Nirenberg elliptic, of block orders $4,3,3,2$. Its kernel and its adjoint kernel consist of smooth elements of $\K$ by elliptic regularity and integration by parts. The assertion follows from the elliptic Fredholm alternative, or \cite[Theorem 3.6]{CD} on the closed manifold with both weights one.
+
+For $z$ in the finite span of the $z_j$, solve
+\begin{equation}\label{ls}
+      (1-\Pi)\Phi(d+z+P^*w)+\Pi w=0 .
+\end{equation}
+Its derivative in $w$ at zero is the isomorphism just described. Sobolev multiplication and smooth metric inversion give a smooth map in the indicated spaces, so $w=w(z)$ exists and is $O(\|z\|^2)$, since $Pz=0$. The solution is spatially smooth. One verification uses pullbacks by finite products of flows of smooth vector fields. Pull back the coefficients, $d,z$, the adjoint and the finite-rank projection as well as $w$ in \eqref{ls}. The resulting equation depends smoothly on the flow parameters as a map between the same spaces. All given tensors are smooth and each conjugated differential operator has smoothly varying coefficients. The pulled-back $w$ remains small by boundedness on Sobolev spaces and is the unique small solution. Its orbit is therefore smooth by the implicit function theorem. Differentiating such orbits for fields spanning each coordinate patch gives all spatial orders. The construction can start at arbitrarily high $s$ to enforce any finite closeness.
+
+Put $F(z)=\Pi\Phi(d+z+P^*w(z))$. Its constant and linear parts vanish and its quadratic term is $Q(z)$, since $\Pi P=0$. The map
+\[
+       (t,a)\longmapsto t^{-2}F(t\textstyle\sum a_j z_j)
+\]
+extends smoothly over $t=0$ by Taylor's formula. The regular zero gives zeros $a(t)$ for small $t$ with the derivative in $a$ still onto, by the ordinary implicit function theorem. The corresponding data solve both parts of the constraints. For $t\ne0$ their full linearized constraint map is onto. In fact the directions $P^*\delta w$ with $\delta w\perp\K$ still surject onto the projected complement by smallness in operator norm. The derivatives of the corrected family with respect to $a$ have zero projected-complement defect and their remaining defects span $\K$, since the factor $t^2$ is nonzero. Hence the new adjoint kernel vanishes. Taking $t$ small proves the lemma.
+\end{proof}
+
+\subsection{Signed directions from vacuum waves}
+
+\begin{lem}\label{charge}
+For a point $p\in N$ and an $h$-unit covector $\xi$ there, set
+\[
+       \ell_{p,\xi}(n,Y)=-\tfrac14\big(n(p)+\xi(Y_p)\big).
+\]
+For any finite list with distinct base points, the quadratic maps in Lemma~\ref{regular} can approximate, in all their coefficients,
+\begin{equation}\label{orth}
+                   a\longmapsto \sum_j a_j^2\,\ell_{p_j,\xi_j}
+\end{equation}
+arbitrarily well. At a flat datum $(h,0)$ one can include simultaneously an additional square with coefficient
+\[
+                    \ell_0(n,Y)=6\int_N n\,d\mu_h .
+\]
+\end{lem}
+\begin{proof}
+Use disjoint small coordinate balls. In each take a signed distance coordinate $r$ with $dr_p=\xi$, so $h=dr^2+\gamma(r,x)$ in the ball. Let $E$ be a smooth, compactly supported, symmetric, trace-free tensor tangential to the two-dimensional levels, with $\int|E|^2\,d\mu_h=1$. Use
+\[
+          H_\lambda=\lambda^{-1} E\cos(\lambda r),\qquad
+          L_\lambda=\tfrac12 E\sin(\lambda r).
+\]
+We first correct to the \emph{exact} linearized kernel. The order-$\lambda$ terms of $P(H_\lambda,L_\lambda)$ vanish by transversality and zero trace. The remaining terms have smooth compact coefficients times oscillatory functions with nonpositive powers of $\lambda$. Cancel each successive power $\lambda^{-j}$, $j\ge0$, by adding the real part of
+\[
+          e^{i\lambda r}
+          \left(\lambda^{-2-j} A_j,\lambda^{-1-j} B_j\right).
+\]
+At this order the scalar correction is only the scalar curvature symbol on $A_j$, and the vector correction only the momentum symbol on $B_j$. Both are surjective and have smooth right inverses at $dr$ throughout the ball. The metric contribution to the momentum from this correction is one order lower. This induction preserves compact support. Truncating sufficiently far makes the error $O(\lambda^{-b})$ in $H^s\oplus H^{s+1}$ for any fixed $s,b$, since each derivative costs at most one power. For the resulting $u_\lambda$ set
+\[
+       z_\lambda=u_\lambda-P^*(P P^*+\Pi)^{-1}P u_\lambda .
+\]
+This belongs to $\ker P$ since $\Pi P=0$, and the last correction is arbitrarily small in any fixed finite norm if the truncation and $s$ are taken sufficiently high. All fields here are smooth.
+
+We compute the coefficient of the square in the constraints paired against a fixed $(n,Y)$. In an integrated coefficient one can integrate the terms $H\partial^2 H$ and $H\partial L$ once by parts. The resulting quadratic form is bounded in $H^1\oplus L^2$, with constants uniform on the unit sphere of $\K$. Thus the added corrections, tending to zero in this norm, can be omitted in computing the limit. Different balls give zero mixed terms before those corrections.
+
+Only two total derivatives on $H,H$, one on $H,L$, or none on $L,L$ contribute at order one. A derivative on any smooth coefficient in these leading expressions gives a lower order contribution. For the scalar curvature terms the fast part can therefore be computed on $dr^2+\gamma_\delta$, $\gamma_\delta=I+\delta H(r)$, in an orthonormal tangential frame, treating the slow variables as fixed. Put $B=\gamma_\delta^{-1}\gamma_\delta'/2$. The radial terms of scalar curvature are $-2(\tr B)'-(\tr B)^2-\tr(B^2)$ by the Gauss formula. The order-$\delta^2$ part is $(\tr HH')'-|H'|^2/4$. Similarly, with radial components of the variation of the second form zero, the radial momentum without the factor $-2$ is
+\[
+    -\tr(B\gamma_\delta^{-1}\delta L)-
+                 (\tr(\gamma_\delta^{-1}\delta L))'.
+\]
+Its tangential components have no fast principal term. Consequently the leading integrated square coefficients of the two constraints are
+\begin{equation}\label{flux}
+      -\tfrac14|H'|^2-|L|^2,\qquad
+       \langle H',L\rangle\,dr .
+\end{equation}
+The omitted total derivatives pair to $O(\lambda^{-1})$ since their primitives involve $H$ and $H'$ or $L$. In a general background the slow derivatives, Christoffel symbols and background $K$ in the remaining quadratic terms cost $O(\lambda^{-1})$ as well. Here $H'=-E\sin(\lambda r)+O(\lambda^{-1})$, and $\sin^2(\lambda r)$ has weak limit $1/2$. The limiting functional is
+\[
+          -\tfrac14\int_N |E|^2\big(n+dr(Y)\big)\,d\mu_h .
+\]
+This converges to the stated evaluation as the ball is shrunk, uniformly on the finite-dimensional unit sphere. Choose the balls first, then take the frequency sufficiently high.
+
+At $(h,0)$ with $h$ flat also use $z_0=(0,h)$, which belongs to $\ker P$. Its square is $(9-3,0)$ in the constraints, giving $\ell_0$. The mixed terms with this fixed smooth tensor tend to zero by weak convergence of the oscillatory arrays in $H^1\oplus L^2$. This proves the simultaneous assertion.
+\end{proof}
+
+\begin{lem}\label{balance}
+If no nonzero KID satisfies $n\ge |Y|_h$ everywhere, then $d$ is in the smooth closure of $\D_*(N)$. The same conclusion holds at a flat product datum $(h,0)$.
+\end{lem}
+\begin{proof}
+Assume $\K\ne0$. In the first case the functionals $\ell_{p,\xi}$ take both signs on every nonzero member of $\K$. In the flat case include $\ell_0$. If all wave functionals are nonpositive on a nonzero KID, then $n\ge |Y|$ everywhere and $\ell_0>0$. Reverse the KID for the other sign. By compactness of the unit sphere of $\K$ a finite list suffices with a strict margin. Distinct base points can be obtained by small changes. Equivalently zero lies in the interior of the convex hull of this list, by finite-dimensional separation. There are strictly positive weights $b_j$ with $\sum b_j\ell_j=0$. Indeed first assign the same tiny positive weight to each point and use the remaining weight to compensate in a ball about zero in that hull.
+
+The sum of squares \eqref{orth}, including the extra term when used, has a regular zero at $a_j=\sqrt{b_j}$. The derivative columns are $2a_j\ell_j$ and span. A regular zero persists under sufficiently small changes of the coefficients. Apply Lemmas~\ref{charge} and \ref{regular}.
+\end{proof}
+
+\subsection{What a one-sided lapse forces}
+
+\begin{lem}\label{transverse}
+A smooth compact vacuum datum possessing a nonzero KID with $n\ge|Y|$ is induced on a Cauchy surface of a static product with compact flat spatial metric.
+\end{lem}
+\begin{proof}
+Let $W=n\nu+Y$ be its Killing field. It cannot vanish on the initial surface at a point. At a zero, differentiation along either sign of every spatial tangent would put the derivative in both the future and past causal cones, so it vanishes. A skew spacetime endomorphism annihilating the spacelike tangent hyperplane is zero. Killing transport then gives $W=0$. Consequently $n>0$ throughout the compact slice, including in the case of null $W$.
+
+The local Killing flow gives a uniform product neighbourhood of the slice, with time-independent coefficients. Continue these same coefficients to $\R\times N$ with
+\[
+      g=-n^2 dt^2+h_{ij}(dx^i+Y^i dt)(dx^j+Y^j dt).
+\]
+The metric is vacuum by translation, $t$ is temporal and the levels are Cauchy by compactness of $N$ and bounded coordinate speeds in any auxiliary spatial metric. This construction does not require completeness of the original Killing flow. We show that this globally hyperbolic spacetime contains a \emph{complete} timelike line.
+
+The timelike field $\partial_t-Y$ gives curves between levels $0$ and $T$ of length at least $cT$, $c=\min n>0$. Take unit-speed maximizing geodesics between their endpoints, of lengths $L_T\ge cT$. Along one such geodesic $u=dt/ds>0$ has integral $T$. Extend $u$ by zero outside $[0,L_T]$. The centred Hardy--Littlewood maximal inequality gives measure at most $3T/A$ for the set where some centred average exceeds $A$. This form follows by selecting disjoint intervals with triple dilates covering any compact subset of that set. Fix $A>8/c$. Choose a parameter $s_T$ in the middle half outside this exceptional set. In particular $u(s_T)\le A$, and up to proper-time distance $L_T/4$ in either direction the change in $t$ is bounded by $2A|s-s_T|$.
+
+Translate by the time isometry to set $t(s_T)=0$. On every fixed finite interval about $s_T$, positions and velocities now remain in a compact set independent of large $T$. For velocities use
+\[
+       |du/ds|=|\nabla^2t(\dot\gamma,\dot\gamma)|\le C u^2,
+       \qquad |d\log u/dt|\le C ,
+\]
+by the uniform bounds on the future causal vectors normalized by $dt=1$. Thus a subsequence converges to a complete unit timelike geodesic by the ordinary differential equation and compactness on each finite interval. It is maximizing on each segment by continuity of time separation in globally hyperbolic spacetimes. This step prevents loss of an affine endpoint in the limiting argument.
+
+Apply Galloway's globally hyperbolic Lorentzian splitting theorem \cite{Gall}. Ricci vanishes, and we have the complete timelike line. The product has a complete spatial metric on a compact Cauchy surface, Ricci flat and hence flat in dimension three.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{compact}]
+Openness is the transport argument of Section 2. For density the only remaining case after Lemma~\ref{balance} is covered by Lemma~\ref{transverse}. In that product the original compact Cauchy surface is a smooth spacelike graph over the spatial factor. Approximate the constant-time product data by KID-free smooth vacuum data using the flat case of Lemma~\ref{balance}. Work on a fixed finite slab containing the graph and the product slice with a margin. By Cauchy stability as in Section 5 the nearby developments induce arbitrarily close smooth data on that graph. They have no nonzero KID there, for such a KID would extend to a Killing field on the common Cauchy slab and restrict to a nonzero KID on the perturbed product slice. This proves density in every prescribed finite-order neighbourhood.
+\end{proof}
+
+\section{Reduction to compact initial manifolds}
+
+\begin{proof}[Proof of Theorem~\ref{transfer}]
+For a fixed compact $K$ write $\B[K]$ for existence of a box satisfying \eqref{past} for that $K$. Under an identification of an open neighbourhood of $K$ in two initial manifolds, equality of data there up to a fixed homothety transfers such a box with its bound by Lemma~\ref{glue}. This is the limit condition in Lemma~\ref{game}. We emphasize that the copy and its scale need only be fixed along an individual nested branch. In each application take as initial matches the following dense set of choices. Use the pointwise success of Lemma~\ref{kill} throughout the region in which buffers are needed. Its density is the single-slice consequence of Proposition~\ref{reach} in Section 6, using Lemma~\ref{global} on an asymptotically flat manifold. Under homothety the injectivity condition is unchanged, since it tests a tensor and its derivative with the appropriately rescaled frame variables.
+
+\smallskip
+\noindent\textbf{From a compact estimate to asymptotically flat data.}
+Suppose assertion 2. Fix $K$ given by truncating the ends of $S$ at a sufficiently large common radius. Choose collars in the ends strictly beyond $K$. For an initial matching take data in the dense set above. Cap every end by a separate three-sphere, using Proposition~\ref{insert} with the same small scale at every end. Each receiving sphere has vacuum data and an open set with zero KID space. For example, use the time-symmetric Berger sphere of Section 6 and Theorem~\ref{compact}. Preserve a neighbourhood of $K$ and all the collars in the source, up to the one homothety. The resulting manifold is $N$, since the operation fills each truncated spherical boundary by a three-ball. Smooth boundary identifications can be chosen to agree with the compactification, using extension of diffeomorphisms of the two-sphere over the ball. The compact target belongs to $\D_*(N)$ by survival of a successful patch.
+
+Match on the inside of the collars, shrinking the common region by successive annuli but retaining a fixed neighbourhood of $K$. Use one matching annulus at each end, with the simultaneous changes on these disjoint annuli made by Lemma~\ref{CD}. The lifted data remain in their specified spaces by openness and compact support of the join on the side being changed outside the common interior. Every limiting match carries $\B[K]$ to $\B_{\rm pr}(N)$, since the copied compact region misses open subsets of the caps. Lemma~\ref{game} gives meagreness for this $K$. A countable exhaustion gives assertion 1.
+
+\smallskip
+\noindent\textbf{From an asymptotically flat estimate to the compact problem.}
+Suppose assertion 1. On $N$ take $K=N\setminus B_0$ where $B_0$ runs through a countable basis of small open balls. These bounds suffice for every proper compact bound. By Theorem~\ref{compact} the dense subset of $\D_*(N)$ used in the construction is dense in all of $\D(N)$. Starting there, keep a collar in $B_0$ around a smaller ball and perform the required number of local connected sums in the smaller ball, in disjoint still smaller balls. Use Chru\'sciel--Isenberg--Pollack \cite[Theorem 1.1]{CIP} with one copy of asymptotically flat $\R^3$ for each end. Such a copy has a KID-free open set by Lemma~\ref{global} applied starting at Euclidean data. Each sum requires vanishing of the KID space on the two gluing regions, holds with smooth vacuum data, and leaves the data unchanged outside those regions. This produces $N$ with the required number of punctures, with unchanged asymptotic ends of the copies of $\R^3$. Identify these with the specified ends of $S$, using the freedom to move finitely many punctures by a diffeomorphism of $N$ and match the standard spherical collars. The labels of the ends and the orientations of the Euclidean charts can be chosen separately.
+
+Now match on the common region containing $K$ and the collar, giving up parts of the collar while retaining an open neighbourhood of $K$. At a limiting match the past bound becomes compact in $S$. Applying Lemma~\ref{game} with the asymptotically flat space second proves assertion 2.
+
+\smallskip
+\noindent\textbf{The prescribed exterior on $\R^3$.}
+For $1\Rightarrow3$ take bounds exhausting $\Omega$ by concentric closed balls in its coordinates, and leave room in $\Omega$ for a collar outside each bound. Start from identical pairs in $\F_\Omega(e)$ and $\D(\R^3)$ with success on that collar. For density within the former, use the single-slice argument in $\Omega$, since $\K(\Omega)=0$. Match on the inner side as before. Changes lifted to the first partner keep the prescribed exterior. At the limit $\B[K]$ implies membership in $\B(\R^3)$ on the second side.
+
+For $3\Rightarrow1$ use the large compact truncations in $\R^3$ and a collar beyond each. For the receiving data take any member of $\F_\Omega(e)$. By Proposition~\ref{insert}, insert the chosen source through that entire collar into $\Omega$, preserving the given exterior. Here the source inside a large sphere is a three-ball. The new member still has zero KID space on $\Omega$ since it contains a copied successful patch. Again shrink the common interior only through the collar. At the limit $\B[K]$ implies a bound compactly contained in $\Omega$ on the second side. Lemma~\ref{game} and countable union finish this case.
+
+The only extension operations in the proof were restriction to a first-exit chart, a smooth change of coordinates and scaling, and gluing that chart along the lower open region. They preserve smooth vacuum extensions as well.
+\end{proof}
+
+\begin{lem}[A compact receiver]\label{receiver}
+The three-sphere admits smooth scalar-flat data $(H,0)$ with a connected open region having no nonzero KID.
+\end{lem}
+\begin{proof}
+Here is an explicit way to break the spatial isometries of $b$ while preserving zero scalar curvature. For local Cartesian coordinates $(x,y,z)$ around a point put
+\[
+ u=1+\tfrac12(x^2+2y^2-3z^2)
+       +\tfrac16(x^3+y^3-3(x+y)z^2)
+       +\tfrac16(x^3z-xz^3).
+\]
+It is harmonic and positive near zero. The metric $h_1=u^4\delta$ is scalar flat. At zero the differentials of the following three scalar invariants are independent:
+\[
+      I=\tr((\Ric^\sharp)^2),\qquad
+      J=\tr((\Ric^\sharp)^3),\qquad
+      L=|dI|^2_{h_1}.
+\]
+Indeed $\Ric^\sharp=-2u^{-5}D^2u+
+u^{-6}(6\,du\,du^t-2|du|^2I_3)$, using the Euclidean identification. At zero the eigenvalues are $-2,-4,6$. Direct differentiation gives
+\[
+   dI=(32,40,0),\qquad dJ=(192,120,0),\qquad
+   \partial_z L=2048 .
+\]
+The nonzero determinant is a finite-jet condition excluding spatial Killing fields on a neighbourhood, since such fields annihilate all three invariants there.
+
+On a sufficiently small fixed ball interpolate analytically $b_t=(1-t)b+t h_1$ for $0\le t\le1$. Solve the Dirichlet problem $(-8\Delta_{b_t}+R_{b_t})v_t=0$ with boundary value one. The first Dirichlet eigenvalue is positive uniformly after shrinking the ball by the Poincar\'e inequality, and $v_t>0$ by the maximum principle. The elliptic inverse and therefore $v_t$ depend real analytically on $t$ in every finite H\"older order, with $v_0=v_1=1$. The metrics $v_t^4 b_t$ are scalar flat. The determinant above at the centre is analytic and nonzero at one, so it is nonzero for arbitrarily small positive $t$. Glue to $b$ on an intermediate fixed annulus by \cite[Theorem 1.1]{Delay} for such small $t$. This keeps the successful central region and an outer region of $b$ with no static potential. On a connected set containing both, a KID at $K=0$ splits into a static potential and a spatial Killing field. These vanish on their respective regions and hence on the connected set by uniqueness of transport.
+\end{proof}
+
+\subsection{What this leaves for the conjecture}
+
+Every asymptotically flat manifold in the question admits the compactification used in the proof by filling in its given Euclidean ends. Theorem~\ref{transfer} identifies a full remaining category problem on those compactifications. It asks for absence of a \emph{patch} of extension with a proper past bound. Rigidity results requiring a compact horizon do not address this hypothesis directly. Theorem~\ref{main} also explains why initial-slice jet genericity alone does not supply the missing result. On the other hand exact Taub evolution on a later open set is exceptional, as discussed in \cite{taub}. We make no assertion that the protected completions are nonmeagre in the full space.
+
+For the complementary sector Lemma~\ref{dichotomy} provides many verticals with unbounded initial past. It gives no quantitative propagation, blueshift, or persistence theorem for waves travelling from those pasts. Control of that propagation and control of the compact problem are both needed for a proof by splitting the exits this way.
+
+\section{Checks designed to expose failure modes}
+
+The accompanying computations provide independent algebra and scale checks. They do not verify a nonlinear existence theorem, a statement at all derivative orders, or a category argument.
+
+\begin{itemize}
+\item \texttt{check\_taub.py} computes the Ricci tensor before and after both regular coordinate changes, the horizon determinant and surface gravity, the time orientation of the smooth crossing, and the cap margins. Doubling the angular shift coefficient leaves a pole. If the protected cut is too early even the fastest ray from the centre stays in the cap.
+\item \texttt{check\_gluing.py} differentiates kernels with nonconstant angular dependence and checks the compact transverse differential operator. It tests the factor $\epsilon^{-1}$ in the physical second form. A source of weight three gives a logarithm in the absolute inner mass bound and cannot be substituted into the argument at weight four.
+\item \texttt{check\_balance.py} expands the constraints for two independent transverse polarizations and both choices of propagation sign in a flat frame, with the covariant second form. The six unit axial wave charges on a flat torus span the four-dimensional dual but cannot balance with positive weights. The extra pure trace direction gives a regular zero with all wave amplitudes one and trace amplitude $1/2$ at unit volume.
+\item \texttt{check\_wave.py} verifies the frozen linearized Einstein tensor identity, gauge-determining normal block and sign of the second form. A ray system with a real focal time tests the complex Hessian argument.
+\item \texttt{check\_receiver.py} computes the curvature of $b$ in the invariant frame and the determinant for the harmonic metric of Lemma~\ref{receiver}. Multiplying the asymmetric quartic by $a$ gives determinant $-7864320a$, including failure at zero.
+\item \texttt{check\_multijets.py} uses rational directions in a narrow cone, reducing modulo $65521$. It checks the full rows of \eqref{symbol}, the two gauge maps and both polarizations, through weight nine. Modular ranks give lower bounds over the rationals. At weight nine there are 600 slots and 144 independent constraints. Gauge and a single ray attain rank 266. The cone attains the full 456. A deliberately added trace polarization violates the scalar equation.
+\item \texttt{check\_killing.py} tests the curvature variation for all three causal types of nonzero value, and pure boosts, rotations, a nilpotent null rotation and mixed generators. It also tests loss of rank when all rays are parallel and the candidate vector is aligned with them.
+\end{itemize}
+
+Two logical controls are useful. First, in $\R\times\{0,1\}^{\mathbb N}$ the single fibre with first coordinate zero is closed nowhere dense but contains every completion with that coordinate fixed. This is why failure of \eqref{F} does not disprove a residual statement. Second, invariant membership in \eqref{outside} is essential. The complement of a closed nowhere dense fibre is residual and misses that entire fibre.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{KID} R. Beig and P. T. Chru\'sciel, \emph{Killing initial data}, Class. Quantum Grav. \textbf{14} (1997), A83--A92. \href{https://arxiv.org/abs/gr-qc/9604040}{arXiv:gr-qc/9604040}.
+\bibitem{BCS} R. Beig, P. T. Chru\'sciel and R. Schoen, \emph{KIDs are non-generic}, Ann. Henri Poincar\'e \textbf{6} (2005), 155--194. \href{https://arxiv.org/abs/gr-qc/0403042}{arXiv:gr-qc/0403042}.
+\bibitem{BS} A. Bernal and M. S\'anchez, \emph{Further results on the smoothability of Cauchy hypersurfaces and Cauchy time functions}, Lett. Math. Phys. \textbf{77} (2006), 183--197.
+\bibitem{CBG} Y. Choquet-Bruhat and R. Geroch, \emph{Global aspects of the Cauchy problem in general relativity}, Commun. Math. Phys. \textbf{14} (1969), 329--335.
+\bibitem{CD} P. T. Chru\'sciel and E. Delay, \emph{On mapping properties of the general relativistic constraints operator in weighted function spaces, with applications}, M\'em. Soc. Math. France \textbf{94} (2003), 1--103. \href{https://arxiv.org/abs/gr-qc/0301073}{arXiv:gr-qc/0301073}.
+\bibitem{CIP} P. T. Chru\'sciel, J. Isenberg and D. Pollack, \emph{Initial data engineering}, Commun. Math. Phys. \textbf{257} (2005), 29--42. \href{https://arxiv.org/abs/gr-qc/0403066}{arXiv:gr-qc/0403066}.
+\bibitem{Delay} E. Delay, \emph{Localized gluing of Riemannian metrics in interpolating their scalar curvature}, Differential Geom. Appl. \textbf{29} (2011), 433--439. \href{https://arxiv.org/abs/1003.5146}{arXiv:1003.5146}.
+\bibitem{Gall} G. J. Galloway, \emph{The Lorentzian splitting theorem without the completeness assumption}, J. Differential Geom. \textbf{29} (1989), 373--387.
+\bibitem{HE} S. W. Hawking and G. F. R. Ellis, \emph{The Large Scale Structure of Space-Time}, Cambridge University Press (1973), Section 7.6.
+\bibitem{Hintz} P. Hintz, \emph{Gluing small black holes into initial data sets}, Commun. Math. Phys. \textbf{405} (2024). \href{https://arxiv.org/abs/2210.13960}{arXiv:2210.13960}.
+\bibitem{germs} D. Iarochkin, A. Mamleev, A. Solganik and E. Yurov, \emph{Finitely many vacuum germs cannot exclude a singularity-free universe}, preprint, version 2 (2026). \href{https://doi.org/10.5281/zenodo.25561119}{doi:10.5281/zenodo.25561119}.
+\bibitem{taub} D. Iarochkin, A. Mamleev, A. Solganik and E. Yurov, \emph{Vacuum data with smoothly extendible developments}, preprint (2026). \href{https://doi.org/10.5281/zenodo.25630230}{doi:10.5281/zenodo.25630230}.
+\bibitem{MOT} Y. Mao, S.-J. Oh and Z. Tao, \emph{Initial data gluing in the asymptotically flat regime via solution operators with prescribed support properties}. \href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031}, Lemma 2.5 and Remark 2.6.
+\bibitem{MT} Y. Mao and Z. Tao, \emph{Localized initial data for Einstein equations}. \href{https://arxiv.org/abs/2210.09437}{arXiv:2210.09437}.
+\bibitem{Kerr} \emph{Generic Future Inextendibility with Square-Integrable Connection Near a Fixed Kerr Spacetime}, preprint (23 September 2026). \href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\bibitem{Beams} J. Ralston, \emph{Gaussian beams and the propagation of singularities}, in Studies in Partial Differential Equations, MAA Studies in Mathematics \textbf{23} (1982), 206--248.
+\bibitem{Taylor} H. Ringstr\"om, \emph{The Cauchy Problem in General Relativity}, European Mathematical Society (2009).
+\bibitem{Taub} A. H. Taub, \emph{Empty space-times admitting a three parameter group of motions}, Ann. of Math. \textbf{53} (1951), 472--490.
+\end{thebibliography}
+\endgroup
+
+\end{document}
