@@ -217,31 +217,44 @@ private theorem sum_norm_le (h : KoteckyPreissCondition G w a) (x : P)
 
 variable {d : P → ℝ}
 
-private theorem sum_norm_mul_exp_le
+/-- A nonnegative exponential penalty may be discarded in the criterion. -/
+theorem of_weighted (h : KoteckyPreissCondition G (fun x ↦ ‖w x‖ * Real.exp (d x)) a)
+    (hd : ∀ x, 0 ≤ d x) : KoteckyPreissCondition G w a :=
+  fun x F hF ↦ (sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_right (by
+    rw [norm_mul, norm_norm, Real.norm_eq_abs, Real.abs_exp]
+    exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (hd y)))
+      (Real.exp_pos _).le).trans (h x F hF)
+
+/-- The finite-volume conclusions use only the unweighted criterion. -/
+theorem finite_volume (h : KoteckyPreissCondition G w a) (Λ : Finset P) :
+    polymerPartition G Λ w ≠ 0 ∧
+      Summable (fun c : clustersIn (Λ : Set P) ↦ ‖polymerClusterWeight G w c‖) ∧
+      Complex.exp (∑' c : clustersIn (Λ : Set P), polymerClusterWeight G w c) =
+        polymerPartition G Λ w :=
+  let h' := h.dobrushinCondition
+  ⟨h'.partition_ne_zero Λ, h'.summable_norm_polymerClusterWeight Λ,
+    h'.exp_tsum_polymerClusterWeight Λ⟩
+
+/-- Bound any family of clusters touching the incompatibility neighborhood of `x`.
+Restrict the finite sums before passing to the infinite sum. -/
+theorem weighted_cluster_bound
     (h : KoteckyPreissCondition G (fun x ↦ ‖w x‖ * Real.exp (d x)) a) (x : P)
-    (T : Finset {c : Σ n, Fin n → P // ∃ i, c.2 i = x ∨ G.Adj x (c.2 i)}) :
-    ∑ c ∈ T, ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i)) ≤ a x := by
-  have h₁ : KoteckyPreissCondition G (fun x ↦ w x * (Real.exp (d x) : ℂ)) a := by
-    simpa [KoteckyPreissCondition, abs_of_pos, Real.exp_pos] using h
-  have h₂ := h₁.sum_norm_le x (T.map (.subtype _)) fun c hc ↦ by
-    obtain ⟨c, -, rfl⟩ := mem_map.1 hc
-    exact c.2
-  rw [sum_map] at h₂
-  refine (sum_congr rfl fun c _ ↦ ?_).trans_le h₂
-  rw [Function.Embedding.subtype_apply, polymerClusterWeight_mul, norm_mul, norm_prod, Real.exp_sum]
-  simp only [Complex.norm_real, Real.norm_eq_abs, Real.abs_exp]
-
-private theorem summable_norm_polymerClusterWeight_mul_exp
-    (h : KoteckyPreissCondition G (fun x ↦ ‖w x‖ * Real.exp (d x)) a) (x : P) :
-    Summable fun c : {c : Σ n, Fin n → P // ∃ i, c.2 i = x ∨ G.Adj x (c.2 i)} ↦
-      ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i)) :=
-  summable_of_sum_le (fun _ ↦ by positivity) (h.sum_norm_mul_exp_le x)
-
-private theorem tsum_norm_polymerClusterWeight_mul_exp_le
-    (h : KoteckyPreissCondition G (fun x ↦ ‖w x‖ * Real.exp (d x)) a) (x : P) :
-    ∑' c : {c : Σ n, Fin n → P // ∃ i, c.2 i = x ∨ G.Adj x (c.2 i)},
-      ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i)) ≤ a x :=
-  (h.summable_norm_polymerClusterWeight_mul_exp x).tsum_le_of_sum_le (h.sum_norm_mul_exp_le x)
+    (s : (Σ n, Fin n → P) → Prop) (hs : ∀ c, s c → ∃ i, c.2 i = x ∨ G.Adj x (c.2 i)) :
+    Summable (fun c : {c // s c} ↦ ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i))) ∧
+    ∑' c : {c // s c}, ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i)) ≤ a x := by
+  have hb (T : Finset {c // s c}) :
+      ∑ c ∈ T, ‖polymerClusterWeight G w c‖ * Real.exp (∑ i, d (c.1.2 i)) ≤ a x := by
+    have h₁ : KoteckyPreissCondition G (fun x ↦ w x * (Real.exp (d x) : ℂ)) a := by
+      simpa [KoteckyPreissCondition, abs_of_pos, Real.exp_pos] using h
+    have h₂ := h₁.sum_norm_le x (T.map (.subtype _)) fun c hc ↦ by
+      obtain ⟨c, -, rfl⟩ := mem_map.1 hc
+      exact hs c c.2
+    rw [sum_map] at h₂
+    refine (sum_congr rfl fun c _ ↦ ?_).trans_le h₂
+    rw [Function.Embedding.subtype_apply, polymerClusterWeight_mul, norm_mul, norm_prod, Real.exp_sum]
+    simp only [Complex.norm_real, Real.norm_eq_abs, Real.abs_exp]
+  have hsum := summable_of_sum_le (fun _ ↦ by positivity) hb
+  exact ⟨hsum, hsum.tsum_le_of_sum_le hb⟩
 
 end KoteckyPreissCondition
 
@@ -267,14 +280,7 @@ theorem kotecky_preiss {d : P → ℝ} (hd : ∀ x, 0 ≤ d x)
     have h₂ (y : P) : ‖‖w y‖ * Real.exp (d y)‖ * Real.exp (a y) = ‖w y‖ * Real.exp (a y + d y) := by
       rw [norm_mul, norm_norm, Real.norm_eq_abs, Real.abs_exp, mul_assoc, ← Real.exp_add, add_comm]
     simpa only [h₂] using h
-  have h₃ : KoteckyPreissCondition G w a := fun x F hF ↦
-    (sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_right (by
-      rw [norm_mul, norm_norm, Real.norm_eq_abs, Real.abs_exp]
-      exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (hd y)))
-        (Real.exp_pos _).le).trans (h₁ x F hF)
-  have h₄ := h₃.dobrushinCondition
-  exact ⟨fun Λ ↦ ⟨h₄.partition_ne_zero Λ, h₄.summable_norm_polymerClusterWeight Λ,
-    h₄.exp_tsum_polymerClusterWeight Λ⟩, fun x ↦ ⟨h₁.summable_norm_polymerClusterWeight_mul_exp x,
-    h₁.tsum_norm_polymerClusterWeight_mul_exp_le x⟩⟩
+  exact ⟨(h₁.of_weighted hd).finite_volume,
+    fun x ↦ h₁.weighted_cluster_bound x _ (fun _ hc ↦ hc)⟩
 
 end TruthMines.Core.Probability.StatMech

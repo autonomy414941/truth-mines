@@ -405,31 +405,6 @@ lemma one_add_log_le_two_sqrt {r : ℝ} (hr : (1 : ℝ) ≤ r) :
     Real.log_le_sub_one_of_pos hs_pos
   linarith
 
-private lemma abs_sub_le_of_deriv_le_on_Icc
-    {f f' g g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
-    (hf : ∀ t ∈ Icc a b, HasDerivAt f (f' t) t)
-    (hg : ∀ t ∈ Icc a b, HasDerivAt g (g' t) t)
-    (hbnd : ∀ t ∈ Icc a b, |f' t| ≤ g' t) :
-    |f b - f a| ≤ g b - g a := by
-  rcases eq_or_lt_of_le hab with rfl | hlt
-  · simp
-  · obtain ⟨c₁, hc₁_mem, hc₁_eq⟩ := exists_hasDerivAt_eq_slope (fun t => f t - g t)
-      (fun t => f' t - g' t) hlt
-      (fun t ht => ((hf t ht).sub (hg t ht)).continuousAt.continuousWithinAt)
-      (fun t ht => (hf t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).sub (hg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩))
-    have hc₁_le : f' c₁ - g' c₁ ≤ 0 := by
-      linarith [(abs_le.mp (hbnd c₁ ⟨le_of_lt hc₁_mem.1, le_of_lt hc₁_mem.2⟩)).2]
-    rw [hc₁_eq, div_le_iff₀ (sub_pos.mpr hlt), zero_mul] at hc₁_le
-    obtain ⟨c₂, hc₂_mem, hc₂_eq⟩ := exists_hasDerivAt_eq_slope (fun t => f t + g t)
-      (fun t => f' t + g' t) hlt
-      (fun t ht => ((hf t ht).add (hg t ht)).continuousAt.continuousWithinAt)
-      (fun t ht => (hf t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).add (hg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩))
-    have hc₂_ge : 0 ≤ f' c₂ + g' c₂ := by
-      linarith [(abs_le.mp (hbnd c₂ ⟨le_of_lt hc₂_mem.1, le_of_lt hc₂_mem.2⟩)).1]
-    rw [hc₂_eq, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] at hc₂_ge
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
-
 /-- Spatial `S¹`-flow `φ_end(θ, y) = S.Φ_end_inv (exteriorSpatialFlow3 S A θ (S.Φ_end y))`
 represented inside the outer end coordinates `Vec3`. -/
 def endSpatialFlow3
@@ -1765,7 +1740,7 @@ lemma fderiv_asymptoticBochnerMap3_sub_id_bound
 
 /-! ### 4. Global injectivity, smooth inverse of `Ψ_∞`, and unit rotation frequency `ω = 1` -/
 
-private lemma coord_abs_le_euclidNorm3 (u : Vec3) (i : Fin 3) :
+lemma coord_abs_le_euclidNorm3 (u : Vec3) (i : Fin 3) :
     |u i| ≤ euclidNorm3 u := by
   have hsq : (u i) ^ 2 ≤ euclidNormSq3 u := by
     unfold euclidNormSq3
@@ -1773,7 +1748,7 @@ private lemma coord_abs_le_euclidNorm3 (u : Vec3) (i : Fin 3) :
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt hsq
 
-private lemma mem_exteriorBall3_of_gt {R : ℝ} (hR : 0 ≤ R) {u : Vec3}
+lemma mem_exteriorBall3_of_gt {R : ℝ} (hR : 0 ≤ R) {u : Vec3}
     (hgt : R < euclidNorm3 u) :
     u ∈ exteriorBall3 R := by
   change R ^ 2 < euclidNormSq3 u

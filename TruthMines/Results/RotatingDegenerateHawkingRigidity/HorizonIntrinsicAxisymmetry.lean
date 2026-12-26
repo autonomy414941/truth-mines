@@ -45,6 +45,8 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: General `2π`-Periodic `SO(2)` Cohomology Operator and Twisted Diffeomorphism Inversion -/
@@ -526,48 +528,6 @@ private lemma fderiv_apply_eq_sum_pderiv4_hia {φ : Vec4 → ℝ} {x : Vec4} (v 
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [map_smul, smul_eq_mul]; rfl
 
-private lemma contDiffOn_sectionGramMat3_det_hia
-    {g : Sym2Field4} {Ω : Set Vec4} {ι' : Vec3 → Vec4}
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι') :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (sectionGramMat3 g ι' q).det) (ι' ⁻¹' Ω) := by
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι') :=
-    hι_sm.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hproj : ∀ i : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => sphereTangentProj3 q (basisVec3 i)) := by
-    intro i
-    unfold sphereTangentProj3
-    exact contDiff_const.sub ((contDiff_id.inner ℝ contDiff_const).smul contDiff_id)
-  have he : ∀ i j : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => sectionGramMat3 g ι' q i j) (ι' ⁻¹' Ω) := by
-    intro i j
-    unfold sectionGramMat3 bilinForm4
-    have hqi : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => q i) (ι' ⁻¹' Ω) :=
-      ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff).contDiffOn
-    have hqj : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => q j) (ι' ⁻¹' Ω) :=
-      ((EuclideanSpace.proj (𝕜 := ℝ) j).contDiff).contDiffOn
-    refine (hqi.mul hqj).add (ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ => ?_)
-    have hg_c : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => g (ι' q) μ ν) (ι' ⁻¹' Ω) :=
-      (hg_sm μ ν).comp hι_sm.contDiffOn (fun _ hz => hz)
-    have hvi : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => (fderiv ℝ ι' q (sphereTangentProj3 q (basisVec3 i))) μ) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp (hdfι.clm_apply (hproj i))
-    have hvj : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => (fderiv ℝ ι' q (sphereTangentProj3 q (basisVec3 j))) ν) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) ν).contDiff.comp (hdfι.clm_apply (hproj j))
-    exact (hg_c.mul hvi.contDiffOn).mul hvj.contDiffOn
-  have hfn : (fun q : Vec3 => (sectionGramMat3 g ι' q).det) = fun q =>
-      sectionGramMat3 g ι' q 0 0 * sectionGramMat3 g ι' q 1 1 * sectionGramMat3 g ι' q 2 2 -
-      sectionGramMat3 g ι' q 0 0 * sectionGramMat3 g ι' q 1 2 * sectionGramMat3 g ι' q 2 1 -
-      sectionGramMat3 g ι' q 0 1 * sectionGramMat3 g ι' q 1 0 * sectionGramMat3 g ι' q 2 2 +
-      sectionGramMat3 g ι' q 0 1 * sectionGramMat3 g ι' q 1 2 * sectionGramMat3 g ι' q 2 0 +
-      sectionGramMat3 g ι' q 0 2 * sectionGramMat3 g ι' q 1 0 * sectionGramMat3 g ι' q 2 1 -
-      sectionGramMat3 g ι' q 0 2 * sectionGramMat3 g ι' q 1 1 * sectionGramMat3 g ι' q 2 0 := by
-    ext q; exact Matrix.det_fin_three (sectionGramMat3 g ι' q)
-  rw [hfn]
-  exact ((((((he 0 0).mul (he 1 1)).mul (he 2 2)).sub
-    (((he 0 0).mul (he 1 2)).mul (he 2 1))).sub
-    (((he 0 1).mul (he 1 0)).mul (he 2 2)) |>.add
-    (((he 0 1).mul (he 1 2)).mul (he 2 0)) |>.add
-    (((he 0 2).mul (he 1 0)).mul (he 2 1))).sub
-    (((he 0 2).mul (he 1 1)).mul (he 2 0)))
-
 lemma isOpen_horizonRegDomain4 {Ω : Set Vec4} (hOpen : IsOpen Ω)
     {f_H : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f_H Ω) :
     IsOpen (horizonRegDomain4 Ω f_H) := by
@@ -645,7 +605,7 @@ lemma contDiffOn_hajicekCov4
         fun x => pderiv4 μ (fun z => lorentzGrad4 g f_H z σ) x +
           ∑ ν : Fin 4, christoffel4 g x σ μ ν * lorentzGrad4 g f_H x ν := by
       ext x
-      unfold covDerivAlongVec4
+      unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
       simp [WithLp.equiv_symm_apply, basisVec4, EuclideanSpace.single]
     rw [hfn]
     refine ((contDiffOn_iterPderiv4 hOpen (hℓ_c σ) [μ]).mono hsub).add
@@ -666,7 +626,7 @@ lemma sum_hajicekCov4_mul_eq_bilinForm4
         (horizonTransverseGrad4 f_H x) := by
   have hbasis : ∀ μ ν : Fin 4, basisVec4 μ ν = if ν = μ then 1 else 0 := by
     intro μ ν; fin_cases μ <;> fin_cases ν <;> rfl
-  unfold hajicekCov4 bilinForm4 covDerivAlongVec4
+  unfold hajicekCov4 bilinForm4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
   simp only [WithLp.equiv_symm_apply, hbasis, Fin.sum_univ_four]
   norm_num
   ring
@@ -719,7 +679,7 @@ theorem covDerivAlongVec4_lorentzGrad_eq_hajicek_on_horizon
         a₃ • covDerivAlongVec4 g u₃ ℓ_H x₀ := by
     intro a₁ a₂ a₃ u₁ u₂ u₃
     ext σ
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.equiv_symm_apply,
       Fin.sum_univ_four]
     ring
@@ -1008,7 +968,7 @@ theorem sectionGeneratorAccel4_and_surfaceGravity_of_collinear
     hOpen_reg.preimage hι'_sm.continuous
   have hdet_cont : ContinuousOn (fun z : Vec3 => (sectionGramMat3 g ι' z).det)
       (ι' ⁻¹' (horizonRegDomain4 Ω f_H)) :=
-    ((contDiffOn_sectionGramMat3_det_hia hData.vacuum.smooth hι'_sm).mono
+    ((contDiffOn_sectionGramMat3_det hData.vacuum.smooth hι'_sm).mono
       (fun _ hz => hz.1)).continuousOn
   let W₀ : Set Vec3 :=
     {z ∈ ι' ⁻¹' (horizonRegDomain4 Ω f_H) | (sectionGramMat3 g ι' z).det ≠ 0}
@@ -1258,7 +1218,7 @@ theorem sectionGeneratorAccel4_and_surfaceGravity_of_collinear
         ∑ μ : Fin 4, n0 μ * pderiv4 μ (fun z => ℓ_H z σ) p :=
       fderiv_apply_eq_sum_pderiv4_hia n0
     have hcov_σ := congr_arg (fun v : Vec4 => v σ) hcov_eq
-    unfold covDerivAlongVec4 at hcov_σ
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant at hcov_σ
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul] at hcov_σ
     have hΓ_n0 :
         (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g p σ μ ν * n0 μ * n0 ν) =
@@ -1492,10 +1452,10 @@ private lemma covDerivVec4_comm_lorentzGrad_on_horizon_eq_curl
       rw [fderiv_apply_eq_sum_pderiv4_hia (A p₀)]
       ring
     have hcov_A_σ := congr_arg (fun v : Vec4 => v σ) hcov_A
-    unfold covDerivAlongVec4 at hcov_A_σ
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant at hcov_A_σ
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul] at hcov_A_σ
     change covDerivAlongVec4 g (A p₀) (covDerivVec4 g B ℓ_H) p₀ σ = _
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul]
     have hsplit_sum :
         (∑ μ : Fin 4, A p₀ μ *
@@ -1751,7 +1711,7 @@ theorem pure_vacuum_hajicek_curl_zero
       convert Finset.sum_const_zero with ρ _
       convert Finset.sum_const_zero with ν _
       rw [hData.vacuum.ricci_zero p₀ hp₀_Ω ρ ν, zero_mul, zero_mul]
-    unfold ricci4 at hric0
+    unfold ricci4 Coordinate.ricci at hric0
     simp_rw [hR_inv, hinv_entry] at hric0
     -- Term 1 (E₁ * E₁) vanishes by skew-symmetry in last two indices (μ, ν)
     have hTerm1 :
@@ -2960,7 +2920,7 @@ theorem orbit_integral_sectionSurfaceGravity3_eq_zero
     unfold sectionAreaDensity3
     have hS2_pre : unitSphere2 ⊆ ι ⁻¹' Ω := fun _ hq => hData.section_mapsTo_domain hq
     exact Real.continuous_sqrt.comp_continuousOn
-      ((contDiffOn_sectionGramMat3_det_hia hData.vacuum.smooth hData.smooth_section).continuousOn.mono
+      ((contDiffOn_sectionGramMat3_det hData.vacuum.smooth hData.smooth_section).continuousOn.mono
         hS2_pre)
   have hρ_cont_sh : ContinuousOn ρ_pi sh_pi := by
     have hnorm_inv : ContinuousOn (fun u : Fin 3 → ℝ => (‖ev3 u‖ ^ 3)⁻¹) sh_pi :=
@@ -5337,7 +5297,7 @@ theorem exists_hollands_ishibashi_resliced_section
           covDerivAlongVec4 g (c₁ • V₁ + V₂) ℓ_H (ι q) =
             c₁ • covDerivAlongVec4 g V₁ ℓ_H (ι q) + covDerivAlongVec4 g V₂ ℓ_H (ι q) := by
         intro c₁ V₁ V₂
-        unfold covDerivAlongVec4
+        unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
         ext σ
         simp only [WithLp.equiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
           Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -5535,7 +5495,7 @@ theorem exists_hollands_ishibashi_resliced_section
           fun z => cylMetricMat3 g ι z b c :=
         hev_q.fun_comp (fun M => M b c)
       rw [hev_bc.fderiv_eq]
-    unfold christoffel3
+    unfold christoffel3 Coordinate.christoffel
     rw [hcyl_eq q hq_ne]
     simp_rw [hpderiv_entry]
   refine ⟨ι_HI, Φ_tilde, Z_rad, Ω_rot, p_minus, p_plus, e₁, e₂,

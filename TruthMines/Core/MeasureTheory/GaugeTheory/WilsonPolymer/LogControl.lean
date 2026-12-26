@@ -61,11 +61,11 @@ private theorem weight_le_rooted {N : ℕ} (β : ℂ) (p : Plaquette4D L) (c : W
 private theorem summable_domain {N : ℕ} (hN : 1≤N) (β : ℂ)
     (hβ : ‖β‖≤strongCouplingRadius) (A : Finset (Plaquette4D L)) :
     Summable ((logDomain A).indicator (wilsonClusterWeight N β)) := by
-  apply Summable.of_norm
-  rw [show (fun c=>‖(logDomain A).indicator (wilsonClusterWeight N β) c‖)=
-    (logDomain A).indicator (fun c=>‖wilsonClusterWeight N β c‖) by
-      funext c; exact norm_indicator_eq_indicator_norm _ _]
-  exact summable_subtype_iff_indicator.mp (wilsonClusterLog_correct hN β hβ A).2.1
+  let w := fun P : FacePolymer L => occupiedActivity N β P.val
+  let d := fun P : FacePolymer L => (P.val.card : ℝ)
+  have h := wilson_weighted_kp_condition (L := L) hN β hβ
+  have hk := h.of_weighted (w := w) (d := d) (fun _ => Nat.cast_nonneg _)
+  exact hk.dobrushinCondition.summable_indicator (polymersIn (faceGraph L) A)
 
 /-- The actual boundary deletion estimate, at any complex coupling in
 the common closed strong-coupling disk. -/
@@ -111,48 +111,36 @@ theorem norm_log_sub_log_le_deleted {N : ℕ} (hN : 1≤N) (β : ℂ)
   simpa only [one_mul] using norm_log_sub_log_le_deleted_of_condition hN β hβ 1
     (by simpa only [one_mul] using wilson_weighted_kp_condition (L:=L) hN β hβ) hAB
 
+private theorem wilsonClusterLog_eq_zero_of_vanishing (N : ℕ) (β : ℂ)
+    (A : Finset (Plaquette4D L))
+    (h : ∀ P : FacePolymer L, P.val ⊆ A → occupiedActivity N β P.val = 0) :
+    wilsonClusterLog N β A = 0 := by
+  unfold wilsonClusterLog
+  refine (tsum_congr (g := fun _ => (0 : ℂ)) ?_).trans tsum_zero
+  intro c
+  by_contra hc
+  obtain ⟨i⟩ := (connected_of_polymerClusterWeight_ne_zero hc).nonempty
+  have hi := mem_logDomain.mp (show c.val ∈ logDomain A from c.property) i
+  apply hc
+  unfold wilsonClusterWeight polymerClusterWeight
+  rw [Finset.prod_eq_zero (Finset.mem_univ i) (h _ hi), mul_zero]
+
 /-- The normalized analytic branch has its free-coupling value zero. -/
 theorem wilsonClusterLog_zero (N : ℕ) (A : Finset (Plaquette4D L)) :
     wilsonClusterLog N 0 A=0 := by
-  classical
-  unfold wilsonClusterLog
-  calc
-    _ = ∑' _ : clustersIn (polymersIn (faceGraph L) A : Set (FacePolymer L)),(0:ℂ) := by
-      apply tsum_congr
-      intro c
-      by_contra h
-      obtain ⟨i⟩ := (connected_of_polymerClusterWeight_ne_zero h).nonempty
-      have hP : (c.val.2 i).val.Nonempty := by
-        obtain ⟨p⟩ := (c.val.2 i).property.nonempty
-        exact ⟨p.val,p.property⟩
-      obtain ⟨p,hp⟩ := hP
-      have hA : occupiedActivity N 0 (c.val.2 i).val=0 := by
-        unfold occupiedActivity occupiedProduct
-        have hz (U : GaugeConfig N L) :
-            ∏ q∈(c.val.2 i).val,activePlaquette 0 U q=0 :=
-          Finset.prod_eq_zero hp (by simp [activePlaquette])
-        simp only [hz,integral_zero]
-      apply h
-      unfold wilsonClusterWeight polymerClusterWeight
-      rw [Finset.prod_eq_zero (Finset.mem_univ i) hA,mul_zero]
-    _ = 0 := tsum_zero
+  refine wilsonClusterLog_eq_zero_of_vanishing N 0 A fun P _ => ?_
+  obtain ⟨p,hp⟩ := polymer_nonempty (faceGraph L) P
+  unfold occupiedActivity occupiedProduct
+  have hz (U : GaugeConfig N L) : ∏ q ∈ P.val, activePlaquette 0 U q = 0 :=
+    Finset.prod_eq_zero hp (by simp [activePlaquette])
+  simp only [hz, integral_zero]
 
 /-- No faces means the canonical logarithm is identically zero. -/
 theorem wilsonClusterLog_empty (N : ℕ) (β : ℂ) :
     wilsonClusterLog N β (∅ : Finset (Plaquette4D L))=0 := by
-  classical
-  unfold wilsonClusterLog
-  calc
-    _ = ∑' _ : clustersIn (polymersIn (faceGraph L) (∅ : Finset (Plaquette4D L)) :
-        Set (FacePolymer L)),(0:ℂ) := by
-      apply tsum_congr
-      intro c
-      by_contra h
-      obtain ⟨i⟩ := (connected_of_polymerClusterWeight_ne_zero h).nonempty
-      have hc := mem_logDomain.mp (show c.val∈logDomain ∅ from c.property) i
-      obtain ⟨p⟩ := (c.val.2 i).property.nonempty
-      exact Finset.notMem_empty _ (hc p.property)
-    _ = 0 := tsum_zero
+  refine wilsonClusterLog_eq_zero_of_vanishing N β ∅ fun P hP => ?_
+  obtain ⟨p,hp⟩ := polymer_nonempty (faceGraph L) P
+  exact (Finset.notMem_empty p (hP hp)).elim
 
 theorem norm_wilsonClusterLog_le {N : ℕ} (hN : 1≤N) (β : ℂ)
     (hβ : ‖β‖≤strongCouplingRadius) (A : Finset (Plaquette4D L)) :
