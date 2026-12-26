@@ -14,12 +14,20 @@ of Euler degree, the square moment in its Dirichlet convergence form, and
 real Gamma factors in unitary normalization. The fixed-function case is
 obtained by taking only the character of conductor one. In the hybrid
 case only the conductor, the root number and the Gamma shifts vary besides
-the explicit character twist. There is no hypothesis on zero locations.
+the explicit character twist.
 
-The reference point for degree two is C. Cossaboom, arXiv:2609.27715,
+For individual degree-two comparisons see Pintz, arXiv:2611.34587,
+and C. Cossaboom, arXiv:2609.27715,
 §4, especially Theorem 4.2. Here we work with entire completions,
 archimedean shifts of real part greater than -1/2, and no fourth moment
-assumption. The estimate includes a sum over the whole specified family.
+assumption. For the simultaneous estimate compare Pascadi and Thorner,
+arXiv:2508.14888v3, Theorem 1.3.
+
+The pair correlations use GRH for finite-order Dirichlet characters via
+`poleFreeLFunction_ne_zero` in `Analytic.PrimeProgressions.ZeroFree`,
+a consequence of the theorem in
+`TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main`.
+No zero-location hypothesis on the target family is needed.
 -/
 
 @[expose] public section

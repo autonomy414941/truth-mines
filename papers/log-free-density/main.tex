@@ -246,7 +246,26 @@ The fixed-margin input is the proved theorem of \emph{Hybrid zero density for en
 
 Pintz \cite[Theorem 1 and Corollary 1]{Pintz} already gives the individual power \(2(1-\sigma)+\varepsilon\) for fixed \(\sigma>3/4\) under classical Lindel\"of for zeta, with subpower coefficient and inverse bounds and a critical-line mean square hypothesis. This covers the fixed holomorphic comparison since the input on zeta follows from RH. His result does not remove the additive loss or sum the twists with conductor varying.
 
-The proof of (2) is formalized as \texttt{TruthMines.Results.LogFreeDensity.logFreeDensity}. It invokes the proved finite-order theorem for Dirichlet characters. There is no zero-location axiom on the family. No extension of the formal result to arbitrary number fields, zero-free half-plane, or central nonvanishing is asserted.
+For the full rational twist family the power beats the elementary \(O(T^2\log T)\) count for fixed \(\sigma>\max(3/4,1-2/d)\), taking a sufficiently small loss. For a single function the corresponding comparison with \(O(T\log T)\) needs \(\sigma>\max(3/4,1-1/d)\). Thus the full hybrid range is nontrivial by this criterion through degree eight, and the individual range through degree four. The degree-one Dirichlet case is already zero-free here by the finite-order theorem.
+
+There is further overlap for single Selberg-class functions. Pintz \cite[(1.8)]{P24} gives \(\max(2,d)(1-\sigma)+\varepsilon\) for \(\sigma\ge9/10\). Gu and Iskander \cite[Theorem 15.1]{GI} give \(\min(1,\max(3,d)(1-\sigma))+\varepsilon\) for fixed \(\sigma\ge1/2\) up to one. Chen \cite[Theorem 1.1]{Ch} claims GRH for all Dirichlet twists of weight-two newforms among other cases. We make no priority claim on that subclass. The weight-twelve and general Maass examples lie outside its stated scope.
+
+For \(q_\chi\le Q,\ |\Im\rho|\le H,\ H\ge2\), specialize Pascadi and Thorner \cite[Theorems 1.3 and 1.5]{PT} to \(n=1,\ n_0=d\) over \(\mathbb Q\), with \(O(Q^2)\) characters and fixed base \(\pi\). Their bounds are
+\[
+ (Q^{d+10}H^{d+5})^{(1-\sigma)/(3-2\sigma)+o(1)}
+ \quad\text{and}\quad
+ (\max(C_\pi,Q)H)^{585d^3(1-\sigma)}
+\]
+up to constants. Their general results control variation of the base. Here \(T=Q(1+H)\) suffices for the same rectangle. The improvement in degree two applies in both aspects. The preprints cited for comparison are not inputs.
+
+The correlation argument uses GRH for Dirichlet characters, proved via the extended Riemann hypothesis for Dedekind zeta functions. The modules in the repository are
+\begin{center}\small\ttfamily
+TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main\\
+TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.ZeroFree
+\end{center}
+The latter supplies {\small\ttfamily poleFreeLFunction\_ne\_zero}. The target family has no zero-location hypothesis.
+
+The proof of (2) is formalized as \texttt{TruthMines.Results.LogFreeDensity.logFreeDensity}. No extension of the formal result to arbitrary number fields, zero-free half-plane, or central nonvanishing is asserted.
 
 \subsection*{\color{pine}Guide to the formal proof}
 

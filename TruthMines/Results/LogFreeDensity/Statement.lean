@@ -12,7 +12,14 @@ logarithmic weights. Its cutoff is the logarithm of the norm.
 
 The reference hybrid estimate is Lemke Oliver and Thorner,
 arXiv:1505.03122, Corollary 1.4. Here the base data are fixed and
-the conductor and height of the twist share one budget.
+the conductor and height of the twist share one budget. See also
+Pascadi and Thorner, arXiv:2508.14888v3, Theorem 1.5.
+
+The pair correlations use GRH for finite-order Dirichlet characters via
+`poleFreeLFunction_ne_zero` in `Analytic.PrimeProgressions.ZeroFree`,
+a consequence of the theorem in
+`TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main`.
+No zero-location hypothesis on the target family is needed.
 -/
 
 @[expose] public section
