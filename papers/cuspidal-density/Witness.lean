@@ -1,4 +1,4 @@
-import TruthMines.Results.CuspidalDensity.Statement
+import TruthMines.Results.CuspidalDensity.Solution
 import TruthMines.Results.CuspidalDensity.Inverse
 import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.CompletedContour
 import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Weight
@@ -676,5 +676,26 @@ theorem realized {δ R : ℝ} (hδ : 0 < δ) (hd : δ ≤ 1/8) :
   have hs : z.re = 1/2 := by simp [z]
   have hi : z.im = γ+t := by simp [z]
   exact reflect_row i hv hδ hd hT hs (hb T hT hD q i.val hq z γ t M hs hi hg hm')
+
+/-- End-to-end check of the quantifiers, including the choice of the strip
+before the growth exponent. The zero count uses actual analytic orders.
+The ramified Gram factors of higher rank and gamma parameters with negative
+real shifts are treated in the paper, outside this example. -/
+theorem density_test (σ₀ ε : ℝ) (hσ₀ : 1 / 2 < σ₀) (hε : 0 < ε) :
+    Nonempty (Rows 3) ∧ ∀ᶠ T : ℝ in atTop, ∀ (q : ℕ) [NeZero q], (q:ℝ) ≤ T →
+      ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 1 → ∀ Z : Finset (Rows q × ℂ),
+        (∀ z ∈ Z, |z.2.im| ≤ T ∧ σ ≤ z.2.re ∧ z.2.re ≤ 1) →
+        (∑ z ∈ Z, (analyticOrderNatAt ((family q).f z.1) z.2 : ℝ)) ≤
+          T ^ ((2 * 3 / (2 * σ - 1) + 6) * (1 - σ) + ε) := by
+  refine ⟨exists_row, ?_⟩
+  obtain ⟨δ, R, hδ, hd, _, hbound⟩ :=
+    cuspidalDensity 6 σ₀ (min ε (1/8)) (by norm_num) hσ₀ (by positivity)
+  obtain ⟨M, hfamily⟩ := realized (R := R) hδ (hd.trans (min_le_right _ _))
+  filter_upwards [eventually_ge_atTop (1 : ℝ), hbound M, hfamily] with T hT h hv
+  intro q hq₀ hq σ hs hs' Z hZ
+  obtain ⟨hval, href⟩ := hv q hq
+  refine (h _ (family q) 3 6 T (by norm_num) (by norm_num) (by norm_num) le_rfl hT
+    hval href σ hs hs' Z hZ).trans ?_
+  exact Real.rpow_le_rpow_of_exponent_le hT (add_le_add_right (min_le_left _ _) _)
 
 end CharacterTest

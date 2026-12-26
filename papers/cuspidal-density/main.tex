@@ -28,11 +28,11 @@
 \setlength{\belowdisplayshortskip}{5pt}
 {\color{pine}\LARGE\bfseries Mixed moments at zeros and density in the full cuspidal family\par}
 \vspace{2mm}
-\textbf{Abstract.} We bound the number of zeros of standard cuspidal \(L\)-functions on \(\mathrm{GL}_n\) over a fixed number field, allowing all levels and archimedean parameters up to a conductor bound. The same estimate holds for entire Rankin--Selberg targets with a common auxiliary representation. For the full standard family of conductor at most \(Q\) and rank \(n\ge2\) at bounded height, the exponent of \(Q\) is \((1-\sigma)(2n/(2\sigma-1)+1)\), up to an arbitrarily small additive loss. We use a mixed moment at the actual zero ordinates. Conjugation in the second part of a functional equation makes both polynomials compatible with the same truncated inverse in a single Gram estimate. The analytic theorem is proved in Lean. The automorphic application uses classical results on paper.
+\textbf{Abstract.} We bound the number of zeros of standard cuspidal \(L\)-functions on \(\mathrm{GL}_n\) over a fixed number field, allowing all levels and archimedean parameters up to a conductor bound. The same estimate holds for entire Rankin--Selberg targets with a common auxiliary representation. For the full standard family of rank two over the rationals with analytic conductor and height at most \(Q\), we obtain the exponent \(13/10\) at \(\sigma=9/10\), up to an arbitrarily small additive loss. Combining the published height-integrated detector and integer moment estimates at these parameters gives \(45/26\). We use a mixed moment at the actual zero ordinates. Conjugation in the second part of a functional equation makes both polynomials compatible with the same truncated inverse in a single Gram estimate. The analytic theorem is proved in Lean. The automorphic application uses classical results on paper.
 
 \subsection*{\color{pine}1. The automorphic estimate}\label{the-automorphic-estimate}
 
-Fix a number field \(F\) of degree \(d\) and ranks \(n,m\ge1\). Use the unitary normalization of Pascadi and Thorner \cite[\S \S 1,3]{PT}. Take \(\mathfrak F_n(Q)\) to be all unitary cuspidal automorphic representations of \(\mathrm{GL}_n(\mathbb A_F)\) of analytic conductor at most \(Q\), with central character trivial on the diagonal positive real subgroup. Fix an auxiliary \(\pi_0\in\mathfrak F_m(U)\), allowed to vary with the parameters. Let \(Q,H,U\ge2\). Write \[
+Fix a number field \(F\) of degree \(d\) and ranks \(n,m\ge1\). Use the unitary normalization of Pascadi and Thorner \cite[§§1,3]{PT}. Take \(\mathfrak F_n(Q)\) to be all unitary cuspidal automorphic representations of \(\mathrm{GL}_n(\mathbb A_F)\) of analytic conductor at most \(Q\), with central character trivial on the diagonal positive real subgroup. Fix an auxiliary \(\pi_0\in\mathfrak F_m(U)\), allowed to vary with the parameters. Let \(Q,H,U\ge2\). Write \[
  P=n\log Q+\tfrac12 dn^2\log H,\quad
  E=m\log Q+n\log U+dnm\log H,\quad T=QHU.
 \]
@@ -50,7 +50,7 @@ Fix a number field \(F\) of degree \(d\) and ranks \(n,m\ge1\). Use the unitary 
  \tag{2}
 \] This includes Maass forms of varying level and spectral parameter. The additive loss matters at the right edge. These estimates allow isolated zeros close to one.
 
-\subsubsection*{\color{pine}Comparison after selecting the contributing rows}\label{comparison-after-selecting-the-contributing-rows}
+\subsubsection*{\color{blue}Comparison after selecting the contributing rows}\label{comparison-after-selecting-the-contributing-rows}
 
 For a fixed field, the second display of Pascadi and Thorner \cite[Theorem 1.3]{PT} with auxiliary rank \(m\) and \(C_{\pi_0}\le U\) bounds the sum over any subset \(S\) by \[
  \left(\exp(2P+E) H^4 |S|^4\right)^{\Delta/(1+2\Delta)+o(1)}.
@@ -61,22 +61,37 @@ For a fixed field, the second display of Pascadi and Thorner \cite[Theorem 1.3]{
 \] The \(o(1)\) is harmless by the polynomial family bound \cite[Corollary 1.9]{PT} and the fixed lower bound on \(2\sigma-1\). A comparison using \(|S|=|\mathfrak F_n(Q)|\) would miss this improvement. Formula (1) saves \[
  \frac{2\Delta^2 E}{2\sigma-1}
       +\frac{4\Delta\log H}{2\sigma-1}
-\] in the logarithm before losses. For any fixed \(\sigma\) strictly between \(1/2\) and \(1\) this is a power saving. As usual one can also take the minimum with the elementary count. For standard functions of degree two over the rationals at \(\sigma=9/10\) the exponents in \(Q\) are
+\] in the logarithm before losses. For any fixed \(\sigma\) strictly between \(1/2\) and \(1\) this is a power saving. Comparisons over all conductors and a growing height range are especially informative. Up to arbitrarily small losses, for standard functions over \(\mathbb Q\) with \(n=2\) and \(\sigma=9/10\), we obtain
 
-\begin{longtable}[]{@{}lcc@{}}
+\begin{longtable}[]{@{}lccc@{}}
 \toprule\noalign{}
-Parameter range & (3) & (2) \\
+Height & (3) & Combined moment bound below & (2) \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\(H\) bounded & \(5/8\) & \(3/5\) \\
-\(H=Q\) & \(15/8\) & \(13/10\) \\
+\(H=Q\) & \(15/8\) & \(45/26\) & \(13/10\) \\
+bounded & \(5/8\) & \(3/5\) & \(3/5\) \\
 \end{longtable}
 
-For \(H\) bounded and \(H=Q\) both exponents in (2) also beat the elementary count from \cite[Corollary 1.9]{PT} and the standard zero count. This comparison is for a varying family. For example, for bounded \(Q\) over the rationals in this degree at \(\sigma=9/10\), one can instead sum \cite[Theorem 1.1]{Co} over the fixed finite set to obtain the better height exponent \(1/4\).
+The entries are exponents of \(Q\). We make \textbf{no claim of novelty} for the second row. For the first row both the height and the spectral and arithmetic conductors vary. With \(m=3\), \(H=U=Q\) at the same \(n,d,\sigma\), (1) gives \(21/10\) against \(23/8\) in (3). In general the elementary bound from \cite[Corollary 1.9]{PT} and the usual zero count is \(Q^{2n}H T^{o(1)}\). Thus (1) improves this bound by a power of \(T\) whenever \(\Delta(2P/(2\sigma-1)+E)\) is smaller than \(2n\log Q+\log H\) by a fixed positive multiple of \(\log T\). We always allow taking the minimum.
 
-Both the large sieve of \cite{HT} and the subset estimates of \cite{PT} are relevant here. In \S 7 of \cite{PT} the short inverse and the long tail are estimated in height integrals, and \cite[Theorem 1.6]{PT} also uses integer moments on subsets. We take a first moment of the product coefficients over the zeros themselves, at individual ordinates and with repetitions. We shift the detection integral to the central line. The inverse multiplied by \textbf{each} of the two polynomials from the functional equation is a polynomial in the same Hilbert space. It has a row-independent column even though the gamma factors vary over the whole family. The Gram error from the joint length can then be absorbed at the same time as the original detection error.
+For a prescribed thin subset the direct formula before (3) can be better. For \(0<\Delta<1/2\), ignoring losses and comparing that formula directly with (1), the crossover is \[
+ \log|S|=\frac{2\Delta P}{2\sigma-1}+\frac{\Delta E}{2}-\log H .
+\] The subset result wins below this value. Also for bounded \(Q\) at \(n=2\), \(F=\mathbb Q\) and \(\sigma=9/10\), summing \cite[Theorem 1.1]{Co} over a fixed finite set gives the better height exponent \(1/4\).
+
+\subsubsection*{\color{blue}Comparison including the integer moments}\label{comparison-including-the-integer-moments}
+
+Here is a derivation of the middle column using the formulas in \cite[Corollaries 1.2 and 7.1]{PT} and the proofs on pp.~23 and 26--27 there. This is a derived benchmark. Write \(H=Q^h\) with \(h=1\) or take bounded \(H\) with \(h=0\). In this calculation \(\ll_*\) allows arbitrarily small powers of \(Q\) with \(k\) fixed. At these ranks and \(\sigma\), the detector in \cite[§7]{PT} with \(X=Q^{2+3h+\eta}|S|\) for arbitrarily small fixed \(\eta>0\) gives \[
+ R\ll_* Y^{1/5}+Y^{-2/5}X^{1/2} I^{1/2},\qquad
+ I=\int_{-H}^H\sum_{\pi\in S}|L(1/2+iv,\pi)|^2\,dv .
+\] We use \(|S|\le R\) and take \(Y=Q^y\) with \(y\) fixed. The additional term \(Y^{1/10}\) is smaller than \(Y^{1/5}\). In the argument on p.~27 keep \(k\ge1\) arbitrary before integrating, obtaining \[
+ I\ll_* Q^{1/2+2h}|S|^{1-1/k}+Q^{h+2/k}|S|.
+\] Indeed the length at fixed height is at most \(Q^{1/2+h+o(1)}\) and the other cost in (1.11) there is \(Q^{2/k}\). Now choose \[
+ \frac y5=\max\left\{\frac{5/2+5h}{4+1/k},\ \frac{2+4h+2/k}{4}\right\}+\eta'
+\] for a small margin \(\eta'>0\). The second summand of the moment contributes a coefficient of \(R\) smaller than a negative power of \(Q\) after the losses are chosen sufficiently small. The first contributes \(Q^{(5/2+5h)/2-2y/5+\eta/2+o(1)}R^{1-1/(2k)}\), which is absorbable for \(R>Q^{y/5}\) with the same convention on the losses. The two entries of the maximum increase and decrease respectively with \(k\). At \(h=1\) the minimum for integer \(k\) is \(45/26\) at \(k=3\), by comparing \(k=2,3\). At \(h=0\) the values for \(k=5,6\) are both \(3/5\), the minimum. In these applications \(Y>X\) for small margins by (3). The optimization concerns this specific use of the two bounds.
+
+Both the large sieve of \cite{HT} and the subset estimates of \cite{PT} are relevant here. In \cite[§7]{PT} the short inverse and the long tail are estimated in height integrals, and \cite[Theorem 1.6]{PT} also uses integer moments on subsets. We take a first moment of the product coefficients over the zeros themselves, at individual ordinates and with repetitions. We shift the detection integral to the central line. The inverse multiplied by \textbf{each} of the two polynomials from the functional equation is a polynomial in the same Hilbert space. It has a row-independent column even though the gamma factors vary over the whole family. The Gram error from the joint length can then be absorbed at the same time as the original detection error.
 
 Theorems giving a loss inside the factor \(\Delta\), including \cite[Theorem 1.2]{TZ} and \cite[Theorem 1.5]{PT}, have a different advantage near one. Single-function estimates such as \cite[(1.8)]{P24}, \cite[Theorem 1]{Pintz}, \cite[Theorem 15.1]{GI} and \cite[Theorem 1.1]{Co} have different uniformity. The full-family sum also differs from twists of a fixed representation. We make no priority claim on subfamilies covered by stronger special results, including the weight-two case of \cite[Theorem 1.1]{Ch}.
 
@@ -111,7 +126,7 @@ Here is the family model of the Lean theorem. Let \(i\) range over an arbitrary 
 \tag{6a}
 \] Holomorphy on the closed strips can be weakened to differentiability within them. The weights may depend on the row and ordinate. Only the weight bounds are uniform.
 
-\textbf{Theorem.} Given \(A\ge1,\ \sigma_0>1/2\) and \(\varepsilon>0\), some \(0<\delta\le\varepsilon\) and \(D\ge2\) work for every \(M\) and all sufficiently large \(T\) depending only on \(A,\sigma_0,\varepsilon,\delta,M\). For any data as above and any \(\sigma_0\le\sigma\le1\), the sum \(R\) of the analytic orders of \(f_i\) over any finite collection of distinct pairs \((i,\rho)\) with \(\sigma\le\Re\rho\le1\) and \(|\Im\rho|\le H\) satisfies \[
+\textbf{Theorem.} Given \(A\ge1,\ \sigma_0>1/2\) and \(\varepsilon>0\), some \(0<\delta\le\varepsilon\) and \(D\ge2\) work for every \(M\) and all sufficiently large \(T\) depending only on \(A,\sigma_0,\varepsilon,\delta,D,M\). For any data as above and any \(\sigma_0\le\sigma\le1\), the sum \(R\) of the analytic orders of \(f_i\) over any finite collection of distinct pairs \((i,\rho)\) with \(\sigma\le\Re\rho\le1\) and \(|\Im\rho|\le H\) satisfies \[
  R\le T^{\Delta(2p/(2\sigma-1)+e)+\varepsilon}.
  \tag{7}
 \]
@@ -124,14 +139,14 @@ The conductors of the targets and pairs at height \(t+v\) in the respective rang
  \mathcal C_{i,*}(t+v)\ll e^E(3+|v|)^{dnm},\quad
  \mathcal C_{i,j}(t+v)\ll e^{2P}(3+|v|)^{dn^2},\quad
  \mathcal C_{*,*}(0)\ll U^{2m}
-\] by \cite[(3.9)--(3.10)]{PT}. We use \(e\) as the natural base in \(e^E\) and \(e^{2P}\). Use \cite[Lemma 3.1, (3.12)]{PT} with loss \(\delta/(16A)\) on the entire real-part range \(\Re w\ge0\) occurring here. For \(\Re w\ge1\) the convexity exponent there is zero before this loss. In particular the first quantity in (5) is \(D_{ii}(1+\delta)^4\ll_\delta T^{\delta/2}\), also for the extra row. The pole regularization \((w-1)/(w+1)\) costs only a constant depending on \(\delta\) there. At one the regularized value is half the residue. In (6), \(|w+1|\le2(1+|w-1|)\) suffices for the diagonal. These estimates imply (5)--(6) for large \(T\), with room to absorb constants. After \(D,\delta\) have been fixed one may use \(M=\lceil (D+2)A\rceil\) for both (6) and (6a).
+\] by \cite[(3.9)--(3.10)]{PT}. We use \(e\) as the natural base in \(e^E\) and \(e^{2P}\). Use \cite[Lemma 3.1, (3.12)]{PT} with loss \(\delta/(16A)\) on the entire real-part range \(\Re w\ge0\) occurring here. For \(\Re w\ge1\) the convexity exponent there is zero before this loss. In particular the first quantity in (5) is \(D_{ii}(1+\delta)^4\ll_\delta T^{\delta/2}\), also for the extra row since \((U^{2m})^{4\delta/(16A)}\le T^{\delta/2}\). The pole regularization \((w-1)/(w+1)\) costs only a constant depending on \(\delta\) there. At one the regularized value is half the residue. In (6), \(|w+1|\le2(1+|w-1|)\) suffices for the diagonal. These estimates imply (5)--(6) for large \(T\), with room to absorb constants. After \(D,\delta\) have been fixed one may use \(M=\lceil (D+2)A\rceil\) for both (6) and (6a).
 
 Let \(\mathcal Q\) be the arithmetic conductor including the discriminant factor and write the archimedean factors as \(\Gamma_{\mathbb R}(s+\mu_j)\), \(1\le j\le dnm\). Put \(a_j=s+\mu_j\). By \cite[(3.7)--(3.10)]{PT} we have \(\Re a_j>-1/2\) and \[
  \mathcal C=\mathcal Q\prod_j(3+|a_j|)\ll T^e(3+|t|)^{dnm}.
 \] First use this actual conductor at the ordinate to define \[
  h(w)=e^{w^2}\prod_{\Re a_j\le-\delta/2}(1-w/\overline{a_j}),\qquad
  U(w)=\mathcal C^{w/2}h(w),\qquad \mathcal H(w)=U(w)f_i(s+w).
-\] Since \(f_i\) is entire of polynomial growth on fixed vertical strips, the condition on \(\mathcal H\) holds. The functional equation in \cite[\S 3]{PT} gives, for the root number \(\omega_i\), \[
+\] Since \(f_i\) is entire of polynomial growth on fixed vertical strips, the condition on \(\mathcal H\) holds. The functional equation in \cite[§3]{PT} gives, for the root number \(\omega_i\), \[
  V(w)=\overline{\omega_i}\mathcal Q^{1/2-\bar s+w}
  \mathcal C^{-w/2}\overline{h(-\overline w)}
  \prod_j\frac{\Gamma_{\mathbb R}(a_j+w)}
@@ -139,7 +154,9 @@ Let \(\mathcal Q\) be the arithmetic conductor including the discriminant factor
 \] Indeed the contragredient followed by conjugation gives back \(f_i\) itself. On writing \(w=u+iv\) in the right strip, the gamma product multiplied by \(\overline{h(-\overline w)}\) is regular and bounded by \[
  \ll_{\delta,D,F,n,m} e^{-v^2}(3+|v|)^{O_{\delta,D,F,n,m}(1)}
           \prod_j(3+|a_j|)^u .
-\] To see this, conjugate each denominator in the absolute value. The two gamma arguments now have the same imaginary part, with real parts separated by \(2u\). Uniform Stirling applies outside a fixed compact set since the real parts are bounded below. In the compact set the numerator has real part of its argument at least \(\delta/2\) if \(\Re a_j>-\delta/2\). Otherwise its only possible pole, at zero, is removed by \(1+w/a_j\), with \(|a_j|\ge\delta/2\). Reciprocal gamma is entire. This also covers a parameter tending to a pole at the center. After inserting the conductor powers both weights have the required bound in (6a), since \(M\) can be enlarged and a fixed constant absorbed in \(T^\delta\).
+\] To see this, conjugate each denominator in absolute value. In terms of the ordinary gamma function the arguments have common imaginary part \((\Im a_j+v)/2\) and real parts \((\Re a_j\pm u)/2\). For \(\Re a_j>2D\) use uniform Stirling in the closed right half-plane, with the bounded real displacement \(u\). For \(-1/2<\Re a_j\le2D\) and \(|\Im a_j+v|>1\) use vertical-strip Stirling and continuity in the bounded remainder of this range. In either range the ratio is \(\ll_D(3+|a_j|+|v|)^u\). Any additional factor \(1+w/a_j\) from the reflected polynomial is \(O_{\delta,D}(3+|v|)\) and the Gaussian absorbs it. In the remaining box \(\Re a_j\le 2D\), \(|\Im a_j+v|\le1\), the numerator of the real gamma ratio has argument of real part at least \(\delta/2\) if \(\Re a_j>-\delta/2\). Otherwise its only possible pole is at \(a_j+w=0\). There the product with \(1+w/a_j\) extends holomorphically with value \(2/a_j\), and \(|a_j|\ge\delta/2\). The reciprocal gamma is entire. This proves uniformity also when a parameter tends to a pole at the center.
+
+After restoring conductor powers, both weights are bounded by a constant times \(\mathcal C^{u/2}(1+|v|)^{-2}\). The choice \(M=\lceil(D+2)A\rceil\) made after \(D\) covers the resulting shift factor \((3+|t|)^{dnmD/2}\). It also covers the polynomial growth in (6). The eventual threshold in \(T\), taken after \(M\), absorbs all fixed constants into \(T^\delta\).
 
 This proves (1) from (7), with bounded parameters handled by finiteness. In particular, there is no hypothesis about zeros of a different family.
 
@@ -152,7 +169,7 @@ We prove (7). We may assume \(\sigma_0\le1\). Write \(b=2\sigma-1\). Take \(0<\e
 
 For every row at every height \(v\), the number of sampled zeros in \(|\gamma_j-v|\le1\) is \(O(\log T)\). In fact (4) gives the reciprocal series by multiplying each coefficient by \((-1)^{|a|}\). Absolute convergence and the two-sided upper and lower bounds at \(2+iv\) follow from (5), since the sums of the absolute values of both series are at most \(2T^\delta\). The cancellation identity is \[
  \sum_{c+d=a}m_c m_d u^{|c|}v^{|d|}=m_a(u+v)^{|a|}.
-\] Apply Jensen\textquotesingle s formula at \(2+iv\) with inner and outer radii \(29/16\) and \(15/8\). The inner disc contains the indicated samples since \(9/4+1<(29/16)^2\). If it contains an indicated sample, use that sample\textquotesingle s ordinate in (6) to bound the outer circle by \(4^M T^{A/2+\delta}\). Thus for a fixed row and every \(t\), \[
+\] Apply Jensen's formula at \(2+iv\) with inner and outer radii \(29/16\) and \(15/8\). The inner disc contains the indicated samples since \(9/4+1<(29/16)^2\). If it contains an indicated sample, use that sample's ordinate in (6) to bound the outer circle by \(4^M T^{A/2+\delta}\). Thus for a fixed row and every \(t\), \[
  \sum_{j\ {\rm in\ that\ row}}(1+|t-\gamma_j|)^{-2}\ll\log T .
  \tag{9}
 \]
@@ -182,7 +199,7 @@ The only pole crossed can occur on equal rows at \(z=1-s\). Its contribution is 
 Let \(M_j(s)\) be the reciprocal series for \(f_j\) truncated at \(q_a\le X\). In \(f_j M_j\) the original coefficient at \(a\) is multiplied by \[
  d(a)=\sum_{\substack{c+d'=a\\ q_c\le X}}
         (-1)^{|c|}\frac{m_c m_{d'}}{m_a}.
-\] This equals one for \(a=0\), vanishes for \(1<q_a\le X\), and has absolute value at most \(2^{|a|}\) by the identity in \S 3.
+\] This equals one for \(a=0\), vanishes for \(1<q_a\le X\), and has absolute value at most \(2^{|a|}\) by the identity in §3.
 
 \textbf{The product.} Choose \((L,U)=(X,Y)\) and \(s_j=\rho_j\) with \(r=\sigma\). Take the column \[
 c(a)=\sqrt{w(q_a)}\,d(a)\overline{V_*(a)}q_a^{-(1+\delta)/2}.
@@ -253,8 +270,7 @@ In (12), the exponent on the coefficient of \(R^2\) is \(p-bx+O(\delta)=-b\eta+O
  2\Delta y=\Delta(2p/b+e)+2\Delta(\eta+\delta).
 \] After decreasing \(\delta\) and increasing the uniform threshold, the coefficient of \(R\) in each bound is at most \(T^{\Delta(2p/b+e)+\varepsilon}/16\). Absorption proves (7), including \(R=0\). \(\square\)
 
-The formal theorem is \texttt{TruthMines.Results.CuspidalDensity.cuspidalDensity}. Its conclusion uses the analytic order at each point, so repeated samples in the argument above require no spacing or selection. The separate file \texttt{Witness.lean} tests the analytic hypotheses on primitive nonprincipal Dirichlet functions at a common modulus. The automorphic application and comparisons in \S \S 1--2 are classical arguments on paper.
-
+The formal theorem is \texttt{TruthMines.Results.CuspidalDensity.cuspidalDensity}. Its conclusion uses the analytic order at each point, so repeated samples in the argument above require no spacing or selection. The separate file \texttt{Witness.lean} verifies the hypotheses for primitive nonprincipal Dirichlet functions at a common modulus and applies the theorem with uniform quantifiers. This instance has rank one and positive real gamma shifts. It does not test the pole cancellation for negative shifts or the higher-rank Gram matrices at ramified places. The automorphic application and comparisons in §§1--2 are classical arguments on paper.
 \small\setlength{\parskip}{1pt}
 \bibliographystyle{alpha}
 \bibliography{references}

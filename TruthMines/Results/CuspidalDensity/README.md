@@ -40,19 +40,27 @@ representation when the target is entire. The Lean theorem proves
 the analytic estimate. The independent [model check](../../../papers/cuspidal-density/Witness.lean)
 realizes every hypothesis for all primitive nonprincipal Dirichlet
 characters at a common, varying modulus. It checks nonemptiness at
-modulus three and the uniform hypotheses even as the modulus and
-height grow. Its exponents are chosen only to test the model. The realization by automorphic representations
-and the comparison with the literature are on paper.
+modulus three and applies the theorem at growing modulus and height in
+`CharacterTest.density_test`. Its exponents are chosen only to test
+the model. The higher-rank ramified calculation, the negative-shift
+gamma argument and the literature comparison are on paper.
 
 [Pascadi and Thorner, Theorem 1.3](https://arxiv.org/abs/2508.14888v3)
 already allows selection of just the rows with a zero. If $R$ is the
 count and $\Delta=1-\sigma$, the selected set has size at most $R$.
 Moving $R^{4\Delta}$ to the left after raising to $1+2\Delta$ gives
 $(Q^{2n+1}H^{dn(n+1)+4})^{\Delta/(1-2\Delta)}(QH)^{o(1)}$.
-Over the rationals for $n=2$ and $\sigma=9/10$, ignoring arbitrarily
-small losses, this gives the exponent $5/8$ of $Q$ at bounded height
-and $15/8$ at $H=Q$. The new exponents are $3/5$ and $13/10$.
-In general the improvement in the logarithm, before losses, is
+Over the rationals for $n=2$, $H=Q$ and $\sigma=9/10$, (2) of our
+paper gives the exponent $13/10$ of $Q$. Selection in their Theorem 1.3
+gives $15/8$. Combining their detector with the central moment estimates
+prior to the choice of integer moment on p. 27 gives $45/26$ at $k=3$.
+Section 1 gives the optimization for that specific combination.
+At bounded height the exponent $3/5$ obtained here also follows from
+their inputs, although selection in their Theorem 1.3 alone gives $5/8$.
+We claim no improvement there. On a sufficiently thin prescribed
+subfamily the direct subset estimate can be stronger.
+The saving in the logarithm relative to selection in Theorem 1.3,
+before the additive losses, is
 $\Delta(2\Delta e\log T+4\log H)/(2\sigma-1)$.
 At the edge the additive loss matters. The result can allow zeros
 arbitrarily close to one.
