@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.DobrushinComparison
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Causal comparison over a finite number of parallel updates
@@ -224,5 +226,73 @@ theorem transfer {m : ℕ → ℝ} {D : ℕ} {A : ℝ}
       ← pow_mul, ← pow_mul]
     exact (lower _).trans (decay n))
   exact h0.not_ge (by simpa using h)
+
+/-- Apply the scalar transfer test directly to a bounded self-adjoint transfer
+operator on the centered Hilbert space. Only the even-time matrix elements on a dense
+set enter. In particular no positivity of the spectrum is needed. -/
+theorem transfer_norm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H] {P : H →L[ℝ] H} (hs : IsSelfAdjoint P)
+    {D : ℕ} (hD : 0 < D) {s : Set H} (hd : Dense s)
+    (bound : ∀ x ∈ s, ∃ A : ℝ, ∀ n : ℕ,
+      inner ℝ x (P^[2 * (D*n)] x) ≤ q ^ (2 * (2*n)) * A) :
+    ‖P‖ ≤ (q ^ 2) ^ (D : ℝ)⁻¹ := by
+  let r := (q ^ 2) ^ (D : ℝ)⁻¹
+  have hr : 0 ≤ r := Real.rpow_nonneg (sq_nonneg _) _
+  apply P.opNorm_le_bound hr
+  have closed : IsClosed {x : H | ‖P x‖ ≤ r * ‖x‖} :=
+    isClosed_le P.continuous.norm (continuous_const.mul continuous_norm)
+  suffices sub : s ⊆ {x : H | ‖P x‖ ≤ r * ‖x‖} from
+    fun x => closure_minimal sub closed (hd x)
+  intro x hx
+  change ‖P x‖ ≤ r * ‖x‖
+  by_cases h : x = 0
+  · simp [h]
+  obtain ⟨A, ha⟩ := bound x hx
+  have symm (k : ℕ) (u v : H) :
+      inner ℝ (P^[k] u) v = inner ℝ u (P^[k] v) := by
+    induction k generalizing u v with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply P k v]
+      exact (hs.isSymmetric _ _).trans (ih _ _)
+  have logc (k : ℕ) : ‖P^[k+1] x‖ ^ 2 ≤ ‖P^[k] x‖ * ‖P^[k+2] x‖ := by
+    have he : inner ℝ (P^[k+1] x) (P^[k+1] x) =
+        inner ℝ (P^[k] x) (P^[k+2] x) := by
+      rw [show k+2 = k+1+1 from rfl, Function.iterate_succ_apply' P (k+1)]
+      rw [Function.iterate_succ_apply' P k]
+      exact hs.isSymmetric (P^[k] x) (P (P^[k] x))
+    rw [← real_inner_self_eq_norm_sq, he]
+    exact real_inner_le_norm _ _
+  have dec (n : ℕ) : ‖P^[D*n] x‖ ≤ q ^ (2*n) * Real.sqrt A := by
+    have he := ha n
+    rw [two_mul (D*n), Function.iterate_add_apply, ← symm, real_inner_self_eq_norm_sq] at he
+    have sqle := Real.sqrt_le_sqrt he
+    rw [Real.sqrt_sq (norm_nonneg _), mul_comm 2 (2*n),
+      pow_mul, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by rw [pow_mul]; exact pow_nonneg (sq_nonneg q) _)] at sqle
+    exact sqle
+  have hp := transfer (m := fun k => ‖P^[k] x‖) (norm_pos_iff.mpr h) (fun _ => norm_nonneg _)
+    logc dec
+  have ht : (‖P x‖ / ‖x‖)^D ≤ r^D := by
+    rw [show r ^ D = q^2 from Real.rpow_inv_natCast_pow (sq_nonneg _) hD.ne']
+    exact hp
+  exact (div_le_iff₀ (norm_pos_iff.mpr h)).mp (le_of_pow_le_pow_left₀ hD.ne' hr ht)
+
+omit [MeasurableSpace X] in
+/-- A single output event tests *all* endpoint matrices. Each source can use
+its own adversarial pair. No common initial background is required. -/
+theorem obstruction
+    (pair : ∀ i x t, Nonempty (Pairing μ K allowed c i x t))
+    (col : ∀ j, ∑ i, c i j ≤ q)
+    (hF : allowed F) (ha : OscillationBound F a)
+    (x : ι → ι → X) (t : ι → X) :
+    ∑ i, |K F (Function.update (x i) i (t i)) - K F (x i)| ≤ q * ∑ j, a j := by
+  have h := transport pair hF ha
+  refine (Finset.sum_le_sum (s := Finset.univ) fun i _ =>
+    show |K F (Function.update (x i) i (t i)) - K F (x i)| ≤ ∑ j, c i j * a j
+    from by rw [← Real.norm_eq_abs]; exact h _ _ _).trans ?_
+  rw [Finset.sum_comm, Finset.mul_sum]
+  exact Finset.sum_le_sum fun j _ => by
+    rw [← Finset.sum_mul]
+    exact mul_le_mul_of_nonneg_right (col j) (ha.nonneg j)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CausalMixing
