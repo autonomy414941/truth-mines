@@ -141,4 +141,53 @@ theorem gammaBase_tilted_integrable (α j : ℕ) (a : ℝ) :
   simp_rw [he]
   exact (complexLaplace_integrable (α+j) (1-(a:ℂ)*I) (by simp [Complex.mul_re])).const_mul _
 
+
+/-! ## Moments for every positive real gamma shape -/
+
+theorem gammaRealMoment_weight (a : ℝ) (ha : 0<a) (n : ℕ) :
+    (fun x : ℝ=>(gammaPDF a 1 x).toReal • (x:ℂ)^n) =ᵐ[(volume : Measure ℝ)]
+      (Ioi (0:ℝ)).indicator (fun x=>((Real.Gamma a)⁻¹*x^(a+(n:ℝ)-1)*Real.exp (-x):ℝ)) := by
+  have hn : ∀ᵐ x : ℝ ∂volume,x≠0 := by rw [ae_iff]; simpa using (measure_singleton (0:ℝ))
+  filter_upwards [hn] with x hx
+  by_cases h : 0<x
+  · rw [indicator_of_mem (show x∈Ioi (0:ℝ) from h),gammaPDF,ENNReal.toReal_ofReal (gammaPDFReal_nonneg ha zero_lt_one x),
+      Complex.real_smul,gammaPDFReal,if_pos h.le]
+    simp only [Real.one_rpow,one_div,mul_one,one_mul]
+    have he : x^(a+(n:ℝ)-1)=x^(a-1)*x^n := by
+      rw [show a+(n:ℝ)-1=a-1+n by ring,Real.rpow_add h,Real.rpow_natCast]
+    rw [he]
+    push_cast
+    ring
+  · have hneg : x<0 := lt_of_le_of_ne (le_of_not_gt h) hx
+    rw [indicator_of_notMem (show x∉Ioi (0:ℝ) from h),gammaPDF_of_neg hneg,ENNReal.toReal_zero,zero_smul]
+
+theorem gammaRealMoment_integrable (a : ℝ) (ha : 0<a) (n : ℕ) :
+    Integrable (fun x : ℝ=>(x:ℂ)^n) (gammaMeasure a 1) := by
+  have hm : AEMeasurable (gammaPDF a 1) (volume : Measure ℝ) :=
+    (ENNReal.measurable_ofReal.comp (measurable_gammaPDFReal _ _)).aemeasurable
+  have hf : ∀ᵐ x ∂(volume : Measure ℝ),gammaPDF a 1 x<∞ :=
+    Filter.Eventually.of_forall fun _=>ENNReal.ofReal_lt_top
+  rw [gammaMeasure,integrable_withDensity_iff_integrable_smul₀' hm hf]
+  apply Integrable.congr _ (gammaRealMoment_weight a ha n).symm
+  rw [integrable_indicator_iff measurableSet_Ioi]
+  have h0 := integrableOn_rpow_mul_exp_neg_mul_rpow (s:=a+(n:ℝ)-1) (p:=1) (b:=1)
+    (by linarith [show (0:ℝ)≤(n:ℝ) by positivity] : -1<a+(n:ℝ)-1) one_pos one_pos
+  have h1 : IntegrableOn (fun x : ℝ=>x^(a+(n:ℝ)-1)*Real.exp (-x)) (Ioi 0) := by simpa using h0
+  simpa only [mul_assoc,IntegrableOn] using! (h1.const_mul ((Real.Gamma a)⁻¹)).ofReal
+
+theorem gammaRealMoment (a : ℝ) (ha : 0<a) (n : ℕ) :
+    (∫ x : ℝ,(x:ℂ)^n ∂gammaMeasure a 1)= (Real.Gamma (a+n):ℂ)/(Real.Gamma a:ℂ) := by
+  rw [gammaMeasure,integral_withDensity_eq_integral_toReal_smul]
+  · rw [integral_congr_ae (gammaRealMoment_weight a ha n),integral_indicator measurableSet_Ioi]
+    rw [integral_complex_ofReal]
+    have he : (fun x : ℝ=>(Real.Gamma a)⁻¹*x^(a+(n:ℝ)-1)*Real.exp (-x))=
+      (fun x : ℝ=>(Real.Gamma a)⁻¹*(x^(a+(n:ℝ)-1)*Real.exp (-(1*x)))) := by funext x; simp [mul_assoc]
+    rw [he,integral_const_mul,Real.integral_rpow_mul_exp_neg_mul_Ioi (by positivity : 0<a+(n:ℝ)) one_pos]
+    push_cast
+    simp
+    ring
+  · exact ENNReal.measurable_ofReal.comp (measurable_gammaPDFReal _ _)
+  · filter_upwards [] with x
+    exact ENNReal.ofReal_lt_top
+
 end TruthMines.Core.Probability.GaussianSpectral

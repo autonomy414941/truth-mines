@@ -675,3 +675,145 @@ from the preceding section have the Laguerre determinantal process.
 This is the finite theorem for the actual complex Wishart ensemble,
 not a claim about a limiting Bessel or Airy kernel, asymptotic
 universality, or a physical mass gap.
+
+### Hermitian Weyl integration and the complex matrix-variate gamma law
+
+References: G. Menon, [*Lectures on Random Matrix Theory* (2015)](https://www.dam.brown.edu/people/menon/publications/notes/rmt-notes.pdf),
+Theorem 13 and §2.5 (complex Hermitian Weyl integration); A. M. Mathai,
+S. B. Provost and H. J. Haubold, [*Multivariate Statistical Analysis in the
+Real and Complex Domains* (2022), Chapter 5](https://link.springer.com/chapter/10.1007/978-3-030-95864-0_5),
+§5.1a, equations (5.1a.2)–(5.1a.3) (complex matrix-variate gamma), with
+positive real shape for the probability law.
+
+* `hermitianFromCoords` and `hermitianToCoords` are inverse on the
+  Hermitian cone's ambient real vector space. `hermitianVolume` is
+  precisely product Lebesgue measure in the independent real diagonal
+  and complex strict-upper coordinates, carried to actual Hermitian
+  matrices. It is sigma-finite and supported on Hermitian matrices.
+  This is the independent-entry volume, not ambient complex matrix
+  volume or the trace metric's rescaled Riemannian volume.
+* `standardGUELaw_volume` identifies the already-defined full GUE
+  measure with its usual density relative to these coordinates.
+  Cancelling the strictly positive Gaussian density against the
+  adopted full orbital GUE law proves `hermitianVolume_orbitalVolume`
+  and `hermitianWeyl_lintegral`, for every nonnegative measurable
+  integrand on matrices. With Haar probability on U(N) and unordered
+  eigenvalues in ℝ^N, the exact Weyl constant is
+  π^(N(N−1)/2)/(N! ∏_{j=0}^{N−1} j!).
+* `gammaMomentDet` and `gammaVandermonde_integral` use ordinary
+  positive-real-shape scalar gamma moments, Mathlib's monic rising
+  factorial polynomials and native polynomial Vandermonde evaluation,
+  and the adopted Andréief theorem. There is no integrality
+  restriction on the shape a > 0.
+* `hermitianGamma_integral` and `hermitianGamma_integrable` give exactly
+  the complex matrix-variate gamma integral, with matrix shape
+  s=a+N−1>N−1. The density weight is
+  det(H)^(a−1) exp(−Tr H) on actual positive-definite Hermitian matrices,
+  zero elsewhere. The integral is π^(N(N−1)/2) ∏_{j=0}^{N−1} Γ(a+j).
+  `gammaMatrixLaw_probability`, `gammaMatrixLaw_density` and
+  `gammaMatrixLaw_ae_posDef` give the resulting normalized Borel
+  probability with positive-definite support.
+* `standardWishartLaw_hermitianLebesgue` identifies the existing
+  full complex rectangular Gaussian XX* law (N rows, N+α columns)
+  with this exact independent-entry matrix density at a=α+1,
+  not just the eigenvalue law.
+
+This is the classical finite-dimensional theorem for all positive
+integer ranks and every admissible real matrix-gamma shape. No
+asymptotic result, complex-valued shape density or physical mass gap
+is asserted.
+
+### Complex matrix beta-gamma independence and the Jacobi ensemble
+
+References: A. M. Mathai, S. B. Provost and H. J. Haubold,
+[*Multivariate Statistical Analysis in the Real and Complex Domains*
+(2022), Chapter 5](https://link.springer.com/chapter/10.1007/978-3-030-95864-0_5),
+§5.3a, equations (5.3a.1)–(5.3a.2); B. Collins,
+[*Product of random projections, Jacobi ensembles and universality
+problems arising from free probability*](https://arxiv.org/abs/math/0406560),
+Lemma 2.1 (independent Wishart sum and normalized ratio).
+
+* `hermitianVolume_map_congruence` proves the actual independent-entry
+  Hermitian volume Jacobian under H ↦ C H C for every positive-definite
+  C: the pushforward is det(C)^(-2N) times the original volume.
+  It uses the same coordinate triangle decomposition and positive
+  diagonal scales, followed by the adopted Weyl formula and Haar
+  invariance. `hermitianVolume_pair_shear` and
+  `hermitianVolume_sqrt_congruence_lintegral` give the changes of
+  variables in every nonnegative measurable integral.
+* `hermitianBeta_integral` evaluates the type-I complex matrix beta
+  weight det(Z)^(a−1) det(I−Z)^(b−1) on the actual matrix interval
+  0<Z<I, with zero weight outside it, for all real a,b>0. The
+  normalizer is G_N(a) G_N(b)/G_N(a+b+N−1), using the preceding
+  matrix-gamma normalizer G_N. The standard matrix shapes are
+  a+N−1 and b+N−1. This includes Bochner integrability, normalized
+  Borel probability, and almost-sure positive-definite interval
+  support.
+* `matrixBetaGamma_collect_probability` proves independence of
+  S=X+Y and Z=S^(-1/2) X S^(-1/2) for independent matrix-gamma
+  inputs of shapes a,b. The output law is precisely the product of
+  the combined matrix gamma and the type-I matrix beta.
+  `matrixBetaGamma_wishart` specializes this to the native independent
+  rectangular complex Gaussian Wishart probabilities, with the
+  combined column count for the sum. Both maps are actual matrix
+  maps; the proof does not impose commutativity.
+* `betaMatrixLaw_spectral_law` and `wishartRatio_jacobi_spectral_law`
+  identify the exact joint unordered eigenvalue law, in the existing
+  faithful characteristic-polynomial encoding, with the Jacobi
+  density (squared Vandermonde times ∏ xᵢ^(a−1)(1−xᵢ)^(b−1) on
+  (0,1)^N). `jacobiSelberg_integral` proves its explicit gamma-product
+  normalizer (the β=2 Selberg integral), together with probability,
+  strict interval support and simplicity of the spectrum.
+
+These are exact finite-dimensional type-I matrix beta and Jacobi
+results at every positive rank and admissible real shape, not
+asymptotic results or the distinct type-II beta integral.
+
+### Haar random projection compression and the all-rank double-Wishart law
+
+Reference: B. Collins, [*Product of random projections, Jacobi ensembles
+and universality problems arising from free probability*](https://arxiv.org/abs/math/0406560),
+Lemma 2.1 and Theorem 2.2 (finite-dimensional Haar projection product).
+Every positive ambient and corner rank is permitted, including
+singular individual Wisharts, zero-column inputs, and rank-zero or
+full-rank reference projections.
+
+* `rectangularGaussianLaw_rows` identifies the native entrywise
+  Gaussian matrix law with the product of row Gaussians.
+  `rectangularGaussianLaw_map_right_unitary` proves right-unitary
+  invariance directly from the adopted vector Gaussian theorem and
+  Mathlib's native transpose on the unitary group. The actual Gaussian
+  polar row frame (XX*)^(-1/2)X is almost surely orthonormal when
+  there are at least as many columns as rows.
+* `rectangularFrameLaw_haar` identifies the complete row-frame law
+  with the first rows of a genuine Haar unitary, and
+  `rectangularFrameLaw_fixed_frame` shows it also equals the law
+  obtained by rotating any fixed orthonormal row frame. The proof
+  uses pointwise orthonormal basis completion and Haar averaging,
+  without an assumed measurable unitary choice.
+* `independentWishart_sum_law` proves exact sum stability at every
+  rectangular dimension, including singular and zero-column inputs.
+  `independentWishart_ae_sum_posDef` proves the sum's positive
+  definiteness in the stated full-total-rank range N≤P+Q.
+  `haarProjectionCompression_wishart_ratio` identifies the full
+  Haar compression in an N-dimensional row frame with the actual
+  normalized ratio (X+Y)^(-1/2) X (X+Y)^(-1/2), for independent
+  native Wisharts with P and Q columns, without requiring P,Q≥N.
+* `orthogonalProjection_unitary_orbit` proves that every rank-P
+  Hermitian idempotent is in the canonical rank-P unitary orbit.
+  `haarProjectionOrbit_reference` proves independence from the
+  reference representative. `orthogonalProjection_exists_frame`
+  realizes every fixed rank-N orthogonal projection as E*E with
+  EE*=I. `orthonormalFrame_compress_expand` and
+  `orthonormalFrame_expand_compress` give the inverse corner
+  identification, and `orthogonalProjection_corner_wishart_ratio`
+  gives Collins' Theorem 2.2 for arbitrary actual orthogonal
+  projections, not just diagonal representatives.
+* When P,Q≥N, `haarProjectionCompression_betaLaw` and
+  `haarProjectionCompression_jacobi_spectral_law` invoke the
+  adopted complex matrix beta and Jacobi eigenvalue theorems
+  with the exact exponents P−N and Q−N. The full ratio law above
+  continues to hold outside this nonsingular-density range.
+
+No large-dimension limit, edge universality or physical mass-gap
+claim is made.
