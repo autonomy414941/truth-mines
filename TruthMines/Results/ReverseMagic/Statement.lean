@@ -275,4 +275,25 @@ def Claim.simpleCSSBound : Prop :=
         probability (band H (b : ℝ)) (W *ᵥ prepared V C g) ≤
           B * Real.exp (-(c * n * suppression n r D))
 
+/-- Arbitrary disjoint gates on at most b qubits each. On zeros these
+produce exactly the pure products of bounded-size blocks. -/
+def BlockLayer (b : ℕ) (V : Op ι) : Prop :=
+  ∃ gates : List (Finset ι × Op ι),
+    (∀ g ∈ gates, g.1.card ≤ b ∧ g.2 ∈ Matrix.unitaryGroup (Bits ι) ℂ ∧
+      Supported g.1 g.2) ∧
+    (gates.flatMap fun g => g.1.toList).Nodup ∧ V = (gates.map Prod.snd).prod
+
+/-- Two full-width layers, arbitrary discard, then output-only depth d.
+Use one bound b on initial depth and width ratio, or on initial block size.
+The Hamiltonian family is independent of b. See Anchors.md. -/
+def Claim.anchoredBound : Prop :=
+  ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℕ → ℝ),
+    (∀ b, 0 < ε b ∧ 0 < β b ∧ 0 < c b ∧ 1 ≤ B b) ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ LocalFamily H k Δ ∧
+      ∀ (b a : ℕ) (V C M : Op (Full n a)) (U : Op (Fin n)) (g : List (Label (Full n a) × ℝ)),
+        ((Shallow b V ∧ n + a ≤ b * n) ∨ BlockLayer b V) →
+        Clifford C → (axisRank g : ℝ) ≤ β b * n → Shallow 2 M → Shallow d U →
+        probability (band H (ε b * n)) ((onSystem a U * M) *ᵥ prepared V C g) ≤
+          B b * Real.exp (-(c b * n))
+
 end TruthMines.Results.ReverseMagic
