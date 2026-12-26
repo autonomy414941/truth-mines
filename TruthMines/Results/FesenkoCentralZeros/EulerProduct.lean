@@ -50,7 +50,7 @@ private theorem over_prime (S : Finset (FinPlace K)) (k : ℕ) :
     _ = ∏ _v ∈ T, stepFactor (k+2) := prod_congr rfl fun v hv ↦ congrArg stepFactor (h v hv)
     _ ≤ _ := by rw [prod_const]; exact pow_le_pow_right₀ (one_le_step _ (by omega)) hcard
 
-private theorem finite_product (S : Finset (FinPlace K)) :
+theorem finite_product (S : Finset (FinPlace K)) :
     ∏ v ∈ S, stepFactor v.resPrime.val ^ 2 ≤ (2 : ℝ) ^ (2 * Module.finrank ℚ K) := by
   let f : FinPlace K → ℕ := fun v ↦ v.resPrime.val - 2
   let n := S.sup f + 1

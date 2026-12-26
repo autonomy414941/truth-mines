@@ -70,7 +70,7 @@ theorem one_le_step (p : ℕ) (hp : 2 ≤ p) : 1 ≤ stepFactor p := by
   have hx : 1 / (p : ℝ)^2 < 1 := by rw [div_lt_iff₀ (by positivity)]; nlinarith
   exact (one_le_inv₀ (by linarith)).mpr (by linarith [show 0 ≤ 1 / (p : ℝ)^2 by positivity])
 
-private theorem sandwich (p : ℕ) (hp : 2 ≤ p) (w : ℂ)
+theorem sandwich (p : ℕ) (hp : 2 ≤ p) (w : ℂ)
     (hw : ‖w - 1‖ ≤ 7 / 4 * (1 / (p : ℝ)^2)) :
     ‖w⁻¹‖ ≤ stepFactor p ^ 2 ∧ 1 ≤ ‖w⁻¹‖ * stepFactor p ^ 2 := by
   have h : 2 ≤ (p : ℝ) := by exact_mod_cast hp

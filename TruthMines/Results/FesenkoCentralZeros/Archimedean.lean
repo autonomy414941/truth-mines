@@ -44,7 +44,7 @@ variable {K : Type*} [Field K] [NumberField K]
 private theorem norm_completed (hA : 0 < A) (hf : IsCompletion W A F)
     {z : ℂ} (hz : 3 ≤ z.re) :
     ‖F z‖ = A^z.re * (‖Gamma z‖ / (2*Real.pi)^z.re)^(Module.finrank ℚ K) * ‖W.LSeries z‖ := by
-  rw [hf.2.1 z (by linarith), eulerCompletion, norm_mul, norm_mul, norm_cpow_eq_rpow_re_of_pos hA,
+  rw [hf.2.1 z (by linarith), eulerCompletion, completionWeight, norm_mul, norm_mul, norm_cpow_eq_rpow_re_of_pos hA,
     norm_pow, norm_div, norm_cpow_eq_rpow_re_of_pos (by positivity)]
 
 private theorem interior (hA : 0 < A) (hf : IsCompletion W A F) :

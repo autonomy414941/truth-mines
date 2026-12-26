@@ -18,12 +18,15 @@ open scoped Classical Topology
 
 open NumberField
 
+/-- The weight relating the completed and ordinary L-functions. -/
+def completionWeight (K : Type*) [Field K] [NumberField K] (A : ℝ) (s : ℂ) : ℂ :=
+  (A : ℂ)^s * (Complex.Gamma s / ((2 * Real.pi : ℝ) : ℂ)^s)^(Module.finrank ℚ K)
+
 /-- Completion on the Euler half-plane. A is the positive square root
 of the conductor including the square of the field discriminant. -/
 def eulerCompletion {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K)
     (A : ℝ) (s : ℂ) : ℂ :=
-  (A : ℂ)^s * (Complex.Gamma s / ((2 * Real.pi : ℝ) : ℂ)^s)^(Module.finrank ℚ K) *
-    W.LSeries s
+  completionWeight K A s * W.LSeries s
 
 /-- The usual completed Hasse–Weil function. Only the absolute value
 functional equation and boundedness on one fixed strip are needed. -/
