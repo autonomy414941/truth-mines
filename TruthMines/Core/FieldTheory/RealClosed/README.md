@@ -45,9 +45,9 @@ quotient, not substitute versions of those concepts.
   - `not_odd_natDegree_dvd_one_add_sumSq`: over any ordered field, no
     odd-degree polynomial divides `1 + s` for a sum of squares `s`.
   - `exists_realClosed_ordered_extension`: every ordered field
-    `K : Type u` embeds via a strictly monotone ring homomorphism
-    `K →+* R` into a real closed ordered field `R : Type u` in the same
-    universe.
+    `K : Type u` admits an algebraic real closed ordered field extension
+    `R : Type u` in the same universe (`Algebra.IsAlgebraic K R` with
+    `StrictMono (algebraMap K R)`).
   - `IsRealClosed.irreducible_natDegree_le_two` (deduced directly from
     `isRealClosed_iff_algClosure_finrank_eq_two`) and
     `IsRealClosed.exists_linear_pos_factorization`: every irreducible
@@ -68,8 +68,10 @@ quotient, not substitute versions of those concepts.
 * `QuantifierElimination`:
   - `compilePolyList` / `compilePolyList_spec`: division-free parametric
     Cohen–Hörmander sign-table compiler over an arbitrary commutative
-    ring `A`, specializing uniformly to `ExactSignTable` / `SemiSignTable`
-    over any real closed ordered field.
+    ring `A`, specializing uniformly to a `SemiSignTable` over any real
+    closed ordered field (with exact root-grid extraction provided by
+    `filterSignTableCols` / `filterSignTableCols_spec` into an
+    `ExactSignTable`).
   - `OrderedRingFormula.holds_iff_eliminateQuantifiers`: full first-order
     quantifier elimination for `{0, 1, +, -, *, =, <}` with
     `ℤ`-coefficients across all real closed ordered fields

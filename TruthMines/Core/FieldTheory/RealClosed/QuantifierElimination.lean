@@ -25,7 +25,7 @@ transfer principle) for the theory of real closed ordered fields
    Computes pseudo-remainders `(q.coeff d_q)^s * p = Q * q + r` (`r.natDegree < d_q`) uniformly
    over arbitrary commutative rings `A = MvPolynomial (Fin n) ℤ`, commuting identically with
    `Polynomial.map (MvPolynomial.eval a)`.
-3. **Uniform Recursive Sign-Table Compiler (`compileBoundedSignTable`)**:
+3. **Uniform Recursive Sign-Table Compiler (`compilePolyList`)**:
    By nested natural-number induction on `(maxDeg, topCount, subDegSum)`, compiles any finite list
    of parametric polynomials in `(MvPolynomial (Fin n) ℤ)[X]` into a finite list of parameter
    polynomials `cs : List (MvPolynomial (Fin n) ℤ)` and a field-independent combinatorial table
@@ -1618,32 +1618,11 @@ section ParametricCompiler
 
 universe u v
 
-/-- Natural-number power on `SignType`, avoiding external monoid-power lemma dependencies. -/
-def powSign (s : SignType) : ℕ → SignType
-  | 0 => 1
-  | e + 1 => s * powSign s e
-
-theorem sign_pow_eq_powSign {R : Type u} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-    (c : R) (e : ℕ) : SignType.sign (c ^ e) = powSign (SignType.sign c) e := by
-  induction e with
-  | zero => simp [powSign]
-  | succ k ih => rw [pow_succ', sign_mul, ih]; rfl
-
-theorem powSign_mul_self_of_ne_zero {s : SignType} (hs : s ≠ 0) (e : ℕ) :
-    powSign s e * powSign s e = 1 := by
-  have hss : s * s = 1 := by
-    cases s with
-    | zero => exact (hs rfl).elim
-    | pos => rfl
-    | neg => rfl
-  induction e with
-  | zero => rfl
-  | succ k ih =>
-    dsimp only [powSign]
-    calc (s * powSign s k) * (s * powSign s k)
-        = (s * s) * (powSign s k * powSign s k) := by ac_rfl
-      _ = 1 * 1 := by rw [hss, ih]
-      _ = 1 := rfl
+private theorem sign_pow_mul_self {s : SignType} (hs : s ≠ 0) (e : ℕ) :
+    s ^ e * s ^ e = 1 := by
+  rw [← mul_pow]
+  have hss : s * s = 1 := by cases s <;> simp_all
+  rw [hss, one_pow]
 
 /-- A parametric polynomial item carrying a syntactic degree upper bound `deg` and a flag `checked`
 recording whether `poly.coeff deg` has already been verified nonzero in the current branch. -/
@@ -1999,7 +1978,7 @@ noncomputable def compileAllChecked {A : Type v} [CommRing A] (D : ℕ)
                 fgNonzero i && decide (oddFull (Fin.castAdd aux_items.length i) = (0 : SignType))) with
               | none => 0
               | some i₀ =>
-                  powSign (fgCoeffSign i₀) (exps.getD i₀.val 0) *
+                  (fgCoeffSign i₀) ^ (exps.getD i₀.val 0) *
                     oddFull (Fin.natAdd fg_items.length ⟨i₀.val, by simp [aux_items]⟩)
           insertPolyCols gs_items.length (D + 1) lcSign cols_fg pOdds
       have hlen : items.length = pre.length + (1 + post.length) := by
@@ -2408,7 +2387,7 @@ private theorem compileAllChecked_spec [IsRealClosed R] (φ : A →+* R) (D : �
           fgNonzero i && decide (oddFull (Fin.castAdd aux_items.length i) = (0 : SignType))) with
         | none => 0
         | some i₀ =>
-            powSign (fgCoeffSign i₀) (exps.getD i₀.val 0) *
+            (fgCoeffSign i₀) ^ (exps.getD i₀.val 0) *
               oddFull (Fin.natAdd fg_items.length ⟨i₀.val, by simp [aux_items]⟩)
     have hfilt2_len : filtRaw.2.length = roots'.length := by
       rw [show filtRaw.2 = _ from hfilt_pair.2, List.length_map, hlen2_eval]
@@ -2479,7 +2458,7 @@ private theorem compileAllChecked_spec [IsRealClosed R] (φ : A →+* R) (D : �
             fgNonzero i && decide (oddFull (Fin.castAdd aux_items.length i) = (0 : SignType))) with
           | none => 0
           | some i₀ =>
-              powSign (fgCoeffSign i₀) (exps.getD i₀.val 0) *
+              (fgCoeffSign i₀) ^ (exps.getD i₀.val 0) *
                 oddFull (Fin.natAdd fg_items.length ⟨i₀.val, by simp [aux_items]⟩) :=
         List.getElem_map _
       rw [hpOdds_k]
@@ -2538,10 +2517,10 @@ private theorem compileAllChecked_spec [IsRealClosed R] (φ : A →+* R) (D : �
         simp only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_C,
           eval_mul, eval_add, eval_C, hq_ev0, mul_zero, zero_add] at hQ_map
         have hsign_eq := congrArg SignType.sign hQ_map
-        rw [sign_mul, map_pow, sign_pow_eq_powSign] at hsign_eq
+        rw [sign_mul, map_pow, sign_pow] at hsign_eq
         dsimp only
         rw [hodd_aux_k i₀, haux_get, hexp_get, hfgCoeff_eq i₀, ← hsign_eq, ← mul_assoc,
-          powSign_mul_self_of_ne_zero (sign_ne_zero.mpr hcnz), one_mul]
+          sign_pow_mul_self (sign_ne_zero.mpr hcnz), one_mul]
     have hlcSign_eq : lcSign = SignType.sign (it_p.poly.map φ).leadingCoeff := by
       rw [hp_map_lc]
       rfl
@@ -2566,7 +2545,7 @@ private theorem compileAllChecked_spec [IsRealClosed R] (φ : A →+* R) (D : �
               fgNonzero' i && decide (oddFull (Fin.castAdd aux_items.length i) = (0 : SignType))) with
             | none => 0
             | some i₀ =>
-                powSign (fgCoeffSign' i₀) (exps.getD i₀.val 0) *
+                (fgCoeffSign' i₀) ^ (exps.getD i₀.val 0) *
                   oddFull (Fin.natAdd fg_items.length ⟨i₀.val, by simp [aux_items]⟩)
         insertPolyCols gs_items.length (D + 1) lcSign' cols_fg' pOdds'
     have hcons_eval :

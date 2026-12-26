@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.Ring.Ordering.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.FieldTheory.IsRealClosed.Basic
+public import Mathlib.RingTheory.Algebraic.Defs
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -30,9 +31,9 @@ real closed ordered fields (`[Field R] [LinearOrder R] [IsStrictOrderedRing R] [
    - Over any ordered field `R`, no odd-degree polynomial divides `1 + s` for a sum of squares `s`
      in `R[X]` (`not_odd_natDegree_dvd_one_add_sumSq`), and every non-square `a > 0` admits an
      explicit positive-cone extension on `QuadraticAlgebra R a 0`.
-   - By Zorn's lemma on ordered subfields of `AlgebraicClosure K`, every ordered field `K` embeds
-     via a strictly monotone ring homomorphism `f : K →+* R` into a real closed ordered field `R`
-     in the same universe.
+   - By Zorn's lemma on ordered subfields of `AlgebraicClosure K`, every ordered field `K` admits
+     an algebraic real closed ordered field extension `R` in the same universe whose structure map
+     `algebraMap K R` is strictly monotone.
 2. **Irreducible Factorization over `IsRealClosed`**:
    Combining `isRealClosed_iff_algClosure_finrank_eq_two` from `FiniteAlgebraicClosure` with
    quadratic discriminant factorization, every irreducible polynomial in `R[X]` has degree `1` or `2`
@@ -548,12 +549,13 @@ private structure OrderedSubfield {K : Type u} [Field K] [LinearOrder K] [IsStri
   total : ∀ z ∈ field, z ∈ cone ∨ -z ∈ cone
 
 /-- **Artin–Schreier Real Closure Theorem (`exists_realClosed_ordered_extension`)**:
-Every ordered field `(K : Type u)` embeds via a strictly monotone ring homomorphism `f : K →+* R`
-into a real closed ordered field `(R : Type u)` in the same universe. -/
+Every ordered field `(K : Type u)` admits an algebraic real closed ordered field extension
+`(R : Type u)` in the same universe with strictly monotone `algebraMap K R`. -/
 theorem exists_realClosed_ordered_extension (K : Type u) [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] :
     ∃ (R : Type u) (_ : Field R) (_ : LinearOrder R) (_ : IsStrictOrderedRing R)
-      (_ : IsRealClosed R) (f : K →+* R), StrictMono f := by
+      (_ : IsRealClosed R) (_ : Algebra K R),
+      Algebra.IsAlgebraic K R ∧ StrictMono (algebraMap K R) := by
   let Ω : Type u := AlgebraicClosure K
   let ι : K →+* Ω := algebraMap K Ω
   have hι_inj : Function.Injective ι := ι.injective
@@ -947,7 +949,20 @@ theorem exists_realClosed_ordered_extension (K : Type u) [Field K] [LinearOrder 
     intro heq
     have : ι a = ι b := congrArg Subtype.val heq
     exact hab.ne (hι_inj this)
-  exact ⟨R, inferInstance, lo_R, hsor_R, hrc_R, f, hf_mono⟩
+  let instAlg : Algebra K R := f.toAlgebra
+  have halg : @Algebra.IsAlgebraic K R _ _ instAlg := by
+    let _ : Algebra K R := instAlg
+    refine ⟨fun x => ?_⟩
+    obtain ⟨p, hp0, hp⟩ := (AlgebraicClosure.isAlgebraic K).isAlgebraic x.1
+    refine ⟨p, hp0, ?_⟩
+    apply subR.injective
+    rw [map_zero, aeval_def, Polynomial.hom_eval₂]
+    have hcomp : subR.comp (algebraMap K R) = algebraMap K Ω := by
+      ext k
+      rfl
+    rw [hcomp]
+    exact hp
+  exact ⟨R, inferInstance, lo_R, hsor_R, hrc_R, instAlg, halg, hf_mono⟩
 
 end ArtinSchreier
 
