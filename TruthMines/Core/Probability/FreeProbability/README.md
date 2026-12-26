@@ -885,3 +885,39 @@ to uniform angle and then the genuine rank-one Haar group
 [`unHaar_eq_cue_orbital`](../../MeasureTheory/GaugeTheory/CircularUnitaryEnsemble/OrbitalLaw.lean),
 and reuses the existing complex CUE/Vandermonde and Hermitian Weyl integration
 theorems. No matrix probability, spectral model or Haar measure is replaced.
+
+### General real beta-Laguerre bidiagonal matrix model
+
+**Primary reference:** I. Dumitriu and A. Edelman, *Matrix models for beta
+ensembles*, J. Math. Phys. **43** (2002), 5830--5847, Theorem 3.4
+([arXiv:math-ph/0206043](https://arxiv.org/abs/math-ph/0206043)).
+
+The rank is m = n+1, β = 2α > 0, and a > nα.
+In the unit-rate convention, the real lower-bidiagonal factor B
+has squared diagonal variables independently distributed as
+Gamma(a − iα, 1), 0 ≤ i < m, and squared subdiagonal variables
+independently distributed as Gamma((n − i)α, 1), 0 ≤ i < n.
+The matrix is the actual Gram matrix B Bᵀ.
+
+* `BetaLaguerreMatrix.lean` proves the complete positive-definite
+  Cholesky chart, unique positive input coordinates, native Gram
+  identity, determinant and the first two trace powers.
+* `BetaLaguerreDensity.lean` proves the native Jacobian and the
+  exact change from the independent Gamma coordinates to the
+  adopted beta-Hermite matrix law by the determinant/trace tilt
+  `betaLaguerreMatrixLaw_tilt`.
+* `BetaLaguerreSpectral.lean` proves `betaLaguerreSpectral_law`,
+  `betaLaguerreFullSpectral_law`, and
+  `betaLaguerreSpectral_ae_actual`: the exact ordered joint law of the
+  simple positive eigenvalues and their actual squared endpoint
+  eigenvector coordinates, which have the independent symmetric
+  Dirichlet(α) law. The density on the unordered positive
+  coordinates is proportional to
+  `|Δ(x)|^(2α) ∏ x_i^(a − nα − 1) exp(−∑ x_i)`.
+  `laguerre_unordered_symmetric` and `laguerre_lintegral` prove this
+  full-space law and the complete Gamma-product normalizer
+  `∏_{j=1}^m Γ(a − (j−1)α) Γ(1 + jα) / Γ(1 + α)`.
+  `chiLaguerreMatrixLaw_entries` and `chiLaguerreSpectral_law` recover
+  the original chi convention exactly: multiply the factor by
+  √2, its Gram matrix and eigenvalues by 2, and retain
+  the endpoint weights unchanged.
