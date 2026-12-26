@@ -22,7 +22,7 @@ open scoped Topology ENNReal
 namespace TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core.Probability.DirichletSimplex
-attribute [local fun_prop] continuous_un1Entry measurable_diskLebesgueDensity
+attribute [local fun_prop] continuous_un1Entry
 
 /-- The actual (nonnegative real) complex charge, using the log of the
 individual reflected factor. It makes no choice of a total determinant

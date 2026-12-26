@@ -116,7 +116,12 @@ private theorem disk_lintegral_radial (k : ℝ) (hk : 0<k) (f : ℂ→ℝ≥0∞
   rw [disk_angle_integral f hf (r^2),Real.sqrt_sq hr.1.le]
   change _=∫⁻ θ in Set.Ioo (-π) π,ENNReal.ofReal (k/π*r*(1-r^2)^(k-1))*f ((r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))
   rw [lintegral_const_mul _ (hf.comp (show Measurable (fun θ : ℝ=>(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I)) by fun_prop))]
-  rw [← mul_assoc,← mul_assoc,← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+  have hr0 : 0≤r := hr.1.le
+  have hrad : 0≤1-r^2 := by nlinarith [hr.2,mul_nonneg hr0 (sub_nonneg.mpr hr.2.le)]
+  have hK : 0≤k*(1-r^2)^(k-1) := mul_nonneg hk.le (Real.rpow_nonneg hrad _)
+  have h2r : 0≤2*r := by positivity
+  rw [← mul_assoc,← mul_assoc,← ENNReal.ofReal_mul h2r,
+    ← ENNReal.ofReal_mul (mul_nonneg h2r hK)]
   congr 2
   field_simp [Real.pi_ne_zero]
   <;> ring
@@ -125,7 +130,7 @@ def diskLebesgueDensity (k : ℝ) (z : ℂ) : ℝ≥0∞ :=
   ({z : ℂ|Complex.normSq z<1}).indicator
     (fun z=>ENNReal.ofReal (k/π*(1-Complex.normSq z)^(k-1))) z
 
-theorem measurable_diskLebesgueDensity (k : ℝ) :
+@[fun_prop] theorem measurable_diskLebesgueDensity (k : ℝ) :
     Measurable (diskLebesgueDensity k) := by
   unfold diskLebesgueDensity
   refine (ENNReal.measurable_ofReal.comp (by fun_prop)).indicator ?_

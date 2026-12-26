@@ -3,6 +3,8 @@ module
 
 public import TruthMines.Core.Probability.FreeProbability.CircularJacobiDeformation
 import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Topology.Order.IntermediateValue
 
 /-! # Exact logarithmic factorization with complex charge
 
@@ -317,11 +319,11 @@ private theorem jacobiRadialFactor_log_sum {n : ℕ} (d : CircleData (n+1)) (h1 
     ∑ i,Complex.log (1-star (d.z i)*(t:ℂ))
   have hD : ContinuousOn D (Icc (0:ℝ) 1) := by
     apply ContinuousOn.sub
-    · apply continuousOn_finset_sum
+    · apply continuousOn_finsetSum
       intro k _
       exact (continuousOn_radialFactor d k).clog
         (fun t ht=>Complex.mem_slitPlane_iff.mpr (Or.inl (jacobiRadialFactor_rightHalf d h1 k t ht)))
-    · apply continuousOn_finset_sum
+    · apply continuousOn_finsetSum
       intro i _
       have hc : Continuous (fun t : ℝ=>1-star (d.z i)*(t:ℂ)) := by fun_prop
       apply hc.continuousOn.clog
