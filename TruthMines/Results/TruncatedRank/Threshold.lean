@@ -8,7 +8,7 @@ public import TruthMines.Results.TruncatedRank.Statement
 @[expose] public section
 
 
-open Finset Module
+open Finset Module TruthMines.Core.Combinatorics.UniformIntegerCoupling
 
 namespace TruthMines.Results.TruncatedRank
 noncomputable section

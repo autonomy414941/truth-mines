@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TruncatedRank.Pairing
+public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Pairing
 
 /-! Peel off an edge from a loopless multigraph degree sequence. -/
 
@@ -9,7 +9,7 @@ public import TruthMines.Results.TruncatedRank.Pairing
 
 open Finset Module
 
-namespace TruthMines.Results.TruncatedRank
+namespace TruthMines.Core.Combinatorics.UniformIntegerCoupling
 noncomputable section
 
 variable {I : Type} [Fintype I]
@@ -83,4 +83,4 @@ theorem remove_edge {D : ℕ} (hm : 2 ≤ Fintype.card I) {h : I → ℕ}
     omega
 
 end
-end TruthMines.Results.TruncatedRank
+end TruthMines.Core.Combinatorics.UniformIntegerCoupling

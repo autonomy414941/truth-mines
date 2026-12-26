@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TruncatedRank.Widths
+public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Widths
 
 /-! A product of differences with prescribed degrees and two vanishing derivatives. -/
 
@@ -9,7 +9,7 @@ public import TruthMines.Results.TruncatedRank.Widths
 
 open Finset Module MvPolynomial
 
-namespace TruthMines.Results.TruncatedRank
+namespace TruthMines.Core.Combinatorics.UniformIntegerCoupling
 noncomputable section
 
 variable {I : Type} [Fintype I]
@@ -91,4 +91,4 @@ theorem balanced_exists {D : ℕ} (hm : 2 ≤ Fintype.card I) {h : I → ℕ}
     exact ⟨_,multiply hP (edge i j hij)⟩
 
 end
-end TruthMines.Results.TruncatedRank
+end TruthMines.Core.Combinatorics.UniformIntegerCoupling

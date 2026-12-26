@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TruncatedRank.Invariant
+public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Invariant
 
 /-! A coefficient slice and its commutator with the total derivative. -/
 
@@ -9,7 +9,7 @@ public import TruthMines.Results.TruncatedRank.Invariant
 
 open Finset Module MvPolynomial
 
-namespace TruthMines.Results.TruncatedRank
+namespace TruthMines.Core.Combinatorics.UniformIntegerCoupling
 noncomputable section
 
 variable {I : Type}
@@ -116,4 +116,4 @@ theorem equal_parts {h : I → ℕ} {D : ℕ} {P : Poly I} (hp : Balanced D h P)
     exact (sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hn)).symm.trans (ih (by omega))
 
 end
-end TruthMines.Results.TruncatedRank
+end TruthMines.Core.Combinatorics.UniformIntegerCoupling

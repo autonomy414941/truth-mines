@@ -15,7 +15,7 @@ import Mathlib.Tactic.LinearCombination
 
 open Finset Module MvPolynomial
 
-namespace TruthMines.Results.TruncatedRank
+namespace TruthMines.Core.Combinatorics.UniformIntegerCoupling
 noncomputable section
 
 variable {I : Type} [Fintype I]
@@ -113,4 +113,4 @@ theorem adjoint (h : I → ℕ) (P Q : Poly I) (i : I) (hin : Inside h P) :
     rw [he,pair_add,pair_add,hq,hr]
 
 end
-end TruthMines.Results.TruncatedRank
+end TruthMines.Core.Combinatorics.UniformIntegerCoupling

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TruncatedRank.Uniform
+public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Uniform
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 
 
-open Finset Module
+open Finset Module TruthMines.Core.Combinatorics.UniformIntegerCoupling
 
 namespace TruthMines.Results.TruncatedRank
 noncomputable section
