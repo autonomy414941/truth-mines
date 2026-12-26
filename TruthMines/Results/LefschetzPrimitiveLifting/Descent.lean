@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LefschetzPrimitiveLifting.Grading
+public import TruthMines.Results.LefschetzPrimitiveLifting.Operators
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!

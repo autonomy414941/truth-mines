@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LefschetzPrimitiveLifting.Statement
+public import TruthMines.Results.LefschetzPrimitiveLifting.Operators
 public import TruthMines.Results.LefschetzPrimitiveLifting.Polar
 
 /-!
