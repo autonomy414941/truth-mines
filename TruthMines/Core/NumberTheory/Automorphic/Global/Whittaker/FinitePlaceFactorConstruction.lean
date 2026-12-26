@@ -66,7 +66,8 @@ theorem exists_boundedConstituent_finitePlaceFactor_with_submodule
     (x : B) (hx : x∈C) (hxQ : x∈Q) (hx₁ : boundedWhittakerAt μ χ S 1 x=1)
     (f : Gn n Fv→ℂ) (hf : IsMirabolicCompactTest v f) (hf₁ : f 1=1) :
     ∃ y : B,y∈C ∧ y∈Q ∧ boundedWhittakerAt μ χ S 1 y=1 ∧
-      y∈whittakerPlaceFactorClosed μ χ S (.fin v) (finiteWhittakerTestMultiplier v f) := by
+      y∈whittakerPlaceFactorClosed μ χ S (.fin v) (finiteWhittakerTestMultiplier v f) ∧
+      (∀ᶠ a : FinitePlaceGL (n+1) v in 𝓝 1,ρ (placeGLEmbed (n+1) (.fin v) a) y=y) := by
   let L := boundedWhittakerAt μ χ S 1
   have hnn : {z : B|L z≠0}∈𝓝 x :=
     (isOpen_ne_fun L.continuous continuous_const).mem_nhds (by change L x≠0; rw [hx₁]; exact one_ne_zero)
@@ -115,7 +116,12 @@ theorem exists_boundedConstituent_finitePlaceFactor_with_submodule
     change boundedWhittakerAt μ χ S (placeGLEmbed (n+1) (.fin v) q.val*g) y =
       finiteWhittakerTestMultiplier v f q * boundedWhittakerAt μ χ S g z at h
     rwa [←hyOut g hg] at h
-  exact ⟨y,hyC,hyQ,(hyOut 1 (map_one _)).trans hz₁,hyF⟩
+  have hyS : y∈smoothVectorSpace (σ.comp (placeGLEmbed (n+1) (.fin v))) :=
+    (Submodule.span_le.mpr (by
+      rintro _ ⟨a,rfl⟩
+      exact smoothVector_translate (σ.comp (placeGLEmbed (n+1) (.fin v))) a hzs) :
+      _≤smoothVectorSpace (σ.comp (placeGLEmbed (n+1) (.fin v)))) hys
+  exact ⟨y,hyC,hyQ,(hyOut 1 (map_one _)).trans hz₁,hyF,hyS⟩
 
 /-- The ordinary bounded case has no additional algebraic regularity condition. -/
 theorem exists_boundedConstituent_finitePlaceFactor
@@ -125,7 +131,7 @@ theorem exists_boundedConstituent_finitePlaceFactor
     (f : Gn n Fv→ℂ) (hf : IsMirabolicCompactTest v f) (hf₁ : f 1=1) :
     ∃ y : B,y∈C ∧ boundedWhittakerAt μ χ S 1 y=1 ∧
       y∈whittakerPlaceFactorClosed μ χ S (.fin v) (finiteWhittakerTestMultiplier v f) := by
-  obtain ⟨y,hy,_,hy₁,hyf⟩ :=
+  obtain ⟨y,hy,_,hy₁,hyf,_⟩ :=
     exists_boundedConstituent_finitePlaceFactor_with_submodule v μ χ S hS C hC
       ⊤ (fun _ _ _=>Submodule.mem_top) (fun _ _ _ _=>Submodule.mem_top)
       x hx Submodule.mem_top hx₁ f hf hf₁
