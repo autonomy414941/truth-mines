@@ -111,28 +111,27 @@ theorem matrix_bound_of_pairings {I U : Type*} [Fintype I] [AddCommGroup U] [Mod
   rw [Matrix.rank_eq_finrank_span_cols]
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_map_le _ _)
 
-/-- Each permutation matrix contributes a trace witness. Even if we
-enlarge the algebra on the power, the same Gram matrix survives. -/
+/-- The rank is already detected on the displayed family, measured
+in the quotient by arbitrary ambient lifts. -/
 theorem gram_le_defect
-    (ht : partialTraceClosed A C)
-    (ha : ∀ a ∈ A, TensorProduct.map a 1 ∈ C)
     (hp : ∀ σ : Perm (Fin m), TensorProduct.map 1 (P σ) ∈ C)
-    (hh : h ∈ A) (he : ⁅e, f⁆ = h)
-    (hs : s ∈ C) (hss : s * s = 1) (hsh : s * total m h = total m h * s)
-    (hse : s * total m e = -(total m e * s))
-    (hz : z ∈ A) (hz0 : ⁅h, z⁆ = 0) (hz1 : ⁅e, z⁆ ∈ traceAnnihilator A)
+    (hh : TensorProduct.map h 1 ∈ C) (he : ⁅e, f⁆ = h)
+    (hs : s ∈ C) (hss : s*s = 1) (hse : s * total m e = -(total m e * s))
     (hne : trace K _ (h*z) ≠ 0) :
-    (permGram K ι m).rank ≤ liftingDefect C (total m h) (total m e) := by
+    let S := Set.range (fun σ : Perm (Fin m) => s * TensorProduct.map z (P σ))
+    let R := ambientLifts C (total m e)
+    (permGram K ι m).rank ≤ obstructionRank (Submodule.span K S) R := by
+  dsimp only [obstructionRank]
   let b : End K (Power K ι m) →ₗ[K] (Perm (Fin m) → K) :=
     LinearMap.pi (fun σ => (trace K _ (h*z))⁻¹ •
       (T ∘ₗ mulLeft K (TensorProduct.map h (P σ⁻¹)) ∘ₗ mulLeft K s))
   apply matrix_bound_of_pairings (a := fun σ => s * TensorProduct.map z (P σ)) (b := b)
-  · exact extend_witness ht ha hp hs hsh hse hz hz0 hz1
+  · exact fun i => Submodule.subset_span (Set.mem_range_self i)
   · intro x hx
     change b x = 0
     funext σ
     change (trace K _ (h*z))⁻¹ * T (TensorProduct.map h (P σ⁻¹) * (s*x)) = 0
-    rw [detect_ambient he (ha h hh) hp hs hse hx, mul_zero]
+    rw [detect_ambient he hh hp hs hse hx, mul_zero]
   · intro σ τ
     change (trace K _ (h*z))⁻¹ *
       T (TensorProduct.map h (P σ⁻¹) * (s*(s * TensorProduct.map z (P τ)))) = _

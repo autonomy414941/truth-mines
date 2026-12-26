@@ -65,7 +65,7 @@ theorem unsigned_lift (hs : s ∈ C) (hse : s * E = -(E * s)) (hx : x ∈ ambien
 theorem radical_lift [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
     (hhe : ⁅H, E⁆ = (2 : K) • E) (hhf : ⁅H, F⁆ = (-2 : K) • F) (hef : ⁅E, F⁆ = H)
     (hx : x ∈ C) (hx0 : ⁅H, x⁆ = 0) (hx1 : ⁅E, x⁆ ∈ traceAnnihilator C) :
-    ∃ y, ⁅E, y⁆ = 0 ∧ x - y ∈ traceAnnihilator C := by
+    ∃ y ∈ C, ⁅E, y⁆ = 0 ∧ x - y ∈ traceAnnihilator C := by
   have art : IsArtinianRing C := isArtinian_of_tower K (inferInstance : IsArtinian K C)
   let h : C := ⟨H, hh⟩
   let e : C := ⟨E, he⟩
@@ -78,27 +78,22 @@ theorem radical_lift [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
     (show ⁅h, f⁆ = (-2 : K) • f from Subtype.ext hhf)
     (show ⁅e, f⁆ = h from Subtype.ext hef) IsSemiprimaryRing.isNilpotent
     (show ⁅h, z⁆ = 0 from Subtype.ext hx0) j
-  exact ⟨y.val, congrArg Subtype.val hy, fun a ha => trace_of_mem_jacobson C.val hy' ⟨a, ha⟩⟩
+  exact ⟨y.val, y.property, congrArg Subtype.val hy, fun a ha => trace_of_mem_jacobson C.val hy' ⟨a, ha⟩⟩
 
 theorem zero_defect [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
     (hhe : ⁅H, E⁆ = (2 : K) • E) (hhf : ⁅H, F⁆ = (-2 : K) • F) (hef : ⁅E, F⁆ = H)
     (hs : s ∈ C) (hss : s * s = 1) (hsh : s * H = H * s) (hse : s * E = -(E * s)) :
-    liftingDefect C H E = 0 := by
-  have hl : numericalPrimitive C H E ≤ ambientLifts C E := by
-    rintro x ⟨⟨hx, hx0⟩, hx1⟩
-    have hr : ⁅E, s*x⁆ ∈ traceAnnihilator C := by
-      rw [(signed_bracket hse x).1]
-      exact null_mul (C.neg_mem hs) hx1
-    obtain ⟨y, hy, hy'⟩ := radical_lift hh he hf hhe hhf hef (C.mul_mem hs hx)
-      (signed_weight hsh hx0) hr
-    refine Submodule.mem_sup.mpr ⟨s*y, ?_, s*(s*x-y), null_mul hs hy', ?_⟩
-    · rw [LinearMap.mem_ker, (signed_bracket hse y).2, hy, mul_zero]
-    · rw [mul_sub, ← mul_assoc, hss, one_mul, add_sub_cancel]
-  have hz : (numericalPrimitive C H E).map (ambientLifts C E).mkQ = ⊥ := by
-    rw [eq_bot_iff, Submodule.map_le_iff_le_comap]
-    exact (show numericalPrimitive C H E ≤ (ambientLifts C E).mkQ.ker by
-      rwa [Submodule.ker_mkQ])
-  rw [liftingDefect, hz, finrank_bot]
+    numericalPrimitive C H E ≤ (ker (plusAction E) ⊓ C.toSubmodule) ⊔ traceAnnihilator C := by
+  rintro x ⟨⟨hx, hx0⟩, hx1⟩
+  have hr : ⁅E, s*x⁆ ∈ traceAnnihilator C := by
+    rw [(signed_bracket hse x).1]
+    exact null_mul (C.neg_mem hs) hx1
+  obtain ⟨y, hyc, hy, hy'⟩ := radical_lift hh he hf hhe hhf hef (C.mul_mem hs hx)
+    (signed_weight hsh hx0) hr
+  refine Submodule.mem_sup.mpr ⟨s*y, ⟨?_, C.mul_mem hs hyc⟩, s*(s*x-y), null_mul hs hy', ?_⟩
+  · change plusAction E (s*y) = 0
+    rw [(signed_bracket hse y).2, hy, mul_zero]
+  · rw [mul_sub, ← mul_assoc, hss, one_mul, add_sub_cancel]
 
 theorem trace_witness [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hn : F ∉ C)
     (hss : H.IsSemisimple) (hhe : ⁅H, E⁆ = (2 : K) • E)
