@@ -389,6 +389,7 @@ on simple graphs. Two coherent correction layers are used internally
 for the comparison. The graph has only the stated pure edges. -/
 def Claim.uniformCSS : Prop :=
   ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ), 0 < a ∧ a < b ∧ b < 1 / 2 ∧
+    b < 3 * a / 2 ∧ b < 1 / 4 + a / 2 ∧
     ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ SimpleCSS H Δ ∧
       (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
       ∀ (D r : ℕ) (V C W : Op (Full n r)),
@@ -505,7 +506,7 @@ def ExpandingDegree (Δ : ℕ) (H : Op (Fin n)) (h : ℝ) : Prop :=
 /-- The simultaneous paper target in OneFamily.md. The family and its
 expansion precede both depths. The first cut depends on both, the second
 only on the terminal depth. The completeness cut is common. -/
-def Claim.oneFamilyAt (Δ : ℕ) : Prop :=
+def OneFamilyAt (Δ : ℕ) : Prop :=
   ∃ (h : ℝ) (n₀ : ℕ) (H : ∀ N : ℕ, Op (Fin N)),
     0 < h ∧
     (∀ N ≥ n₀, ExpandingDegree Δ (H N) h ∧
@@ -524,9 +525,9 @@ def Claim.oneFamilyAt (Δ : ℕ) : Prop :=
           Real.exp (-c' * Real.exp (b * Real.log (Real.log N)))
 
 /-- The direct construction in UnitDegree.md and OneFamily.md. -/
-def Claim.oneFamily : Prop := Claim.oneFamilyAt 6
+def Claim.oneFamily : Prop := OneFamilyAt 6
 
 /-- The second construction with a common fork in DegreeFive.md. -/
-def Claim.oneFamilyFive : Prop := Claim.oneFamilyAt 5
+def Claim.oneFamilyFive : Prop := OneFamilyAt 5
 
 end TruthMines.Results.ReverseMagic

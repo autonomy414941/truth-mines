@@ -24,7 +24,7 @@ Use exactly the construction of Anchors.md Sections 2-3 and SwapPath.md Sections
 
     pi=4^(-q),      f=pi/4.
 
-Pull back the protected projection through the terminal circuit, calling it Q. It acts only on B, contains the band of energy <=lambda n for a fixed lambda>0, and has a logical factor of dimension R>=exp(rho n) for fixed rho>0. Whenever a B Pauli label misses more than f n site cones, (S7) says on Q that
+Retain exactly the gates met in a backward traversal from the physical outputs, as in Accessible.md Section 2. This causal subcircuit is a unitary on B. For every output operator it gives the same pullback as the original circuit, tensored by the identity off B. At each layer the omitted gates are disjoint from the current support. This remains true even if those gates touched B at a time when their wires were outside the current support. Pull back the protected projection by this subcircuit and call the resulting operator on B alone Q. Apply (S7) to this same subcircuit. It acts only on B, contains the band of energy <=lambda n for a fixed lambda>0, and has a logical factor of dimension R>=exp(rho n) for fixed rho>0. Whenever a B Pauli label misses more than f n site cones, (S7) says on Q that
 
     Q W Q = I_log tensor T_W + E_W,     ||E_W|| <= C exp(-gamma n).          (U2)
 
@@ -69,7 +69,7 @@ Terms with zero weight are kept in the sum. The following facts hold for each fi
 * For tuples of t pairwise nonadjacent indices, the magnitude of the expectation of the ordered product of Y's is at most p^(-1) times the product of the w_i. If the product B label misses more than f n site cones, the difference between its expectations on theta and sigma is bounded by 2C exp(-gamma n)/p times this product.
 * The sum of the absolute expectations for all remaining tuples, divided by (cn)^t, is O_t(1/n), even when the total number of indices is unbounded relative to n.
 
-For the first bound the product lies between plus and minus the product of the D_i, by commutation across indices. This last product acts only on the exterior, and its phi expectation factors. The same domination applies to the exterior coefficient of the single product label. The part proportional to I_log in (U2) has equal expectations, and the error costs at most the stated amount by tensor order and exterior domination. This proves the first fact.
+For the first bound the product lies between plus and minus the product of the D_i, by commutation across indices. This last product acts only on the exterior, and its phi expectation factors. Write the product as W tensor E with W the Hermitian Pauli representative of the B label. The B factors can anticommute even when the full operators commute. Include their product phase, possibly i or -i, in E. The product is Hermitian, so E is Hermitian as well. Restriction to a W eigenspace gives the same domination for E. In (U2) both terms may be taken Hermitian by taking Hermitian parts. The part proportional to I_log in (U2) has equal expectations, and the error costs at most the stated amount by tensor order and exterior domination. This proves the first fact.
 
 For the second, group positions by connected components in the tuple. A singleton contributes w_i. In each nonsingleton group use the leftmost and rightmost factors as endpoints, with all interior factors contractions. Moving different groups past each other and using Cauchy-Schwarz gives the bound
 
@@ -91,7 +91,7 @@ Here are details of the limit construction. All column and row L² spaces use th
 
     ||X_n-X_{n,l}||_(L²(rows) -> L²(columns)) <= 2^(-l).                   (U6)
 
-The numbers of cells at each level are bounded independently of n. In fact if the target eta is missed, choose a real row function g of L² norm one witnessing the failure. Quantize X_n g, whose values lie in [-1,1], into intervals of length eta/2 and refine. Its squared projection gain exceeds eta²/4 and hence so does the squared Hilbert-Schmidt gain for the conditional matrix. The latter total is at most one. This finite procedure works at each level, starting at the preceding partition. Null cells have arbitrary bounded representatives. Pad the refinement tree by empty cells to fixed branching numbers.
+The numbers of cells at each level are bounded independently of n. In fact if the target eta is missed, choose a real row function g of L² norm one witnessing the failure. Quantize X_n g, whose values lie in [-1,1], into intervals of length eta/2 and refine. Its squared projection gain exceeds eta²/4 and hence so does the squared Hilbert-Schmidt gain for the conditional matrix. The latter total is at most one. This finite procedure works at each level, starting at the preceding partition. Set the averages on null cells to +1 on identity rows and to zero otherwise. Pad the refinement tree by empty cells to fixed branching numbers.
 
 On a subsequence the column paths have a limiting probability law nu on the infinite path space. Simultaneously the joint array of row cell averages in [-1,1], including a marker for the identity rows, has a limiting law mu. This is sequential compactness on countable products of compact metric spaces. Write x for a path and r for such an array. The average identities between successive levels pass to the limit by convergence of the cell masses. For mu-almost all r the cell averages X_l(x,r) form a bounded martingale in x. They converge in L²(nu times mu) to X(x,r) in [-1,1]. On the identity marker of mass at least pi this is one almost everywhere.
 
@@ -99,7 +99,11 @@ For every fixed t the limiting kernel is
 
     K_t(x_1,...,x_t)=integral product_j X(x_j,r) dmu(r).
 
-To justify use of this kernel in bounded moment tests, replacing X_n by X_{n,l} in K_{n,t} costs at most t 2^(-l) in L² of independent columns. Telescope one factor at a time. With the other columns fixed their signs or cell averages give a row function of norm <=1, so (U6) applies. The finite-level kernels converge on all cells of positive limiting mass. Passing l to infinity gives K_t in L². In particular K_t>=0 almost everywhere. The same approximations apply to any fixed Lipschitz function of the kernel. This construction uses independent column sampling only in the integrals of kernels.
+To justify use of this kernel in bounded moment tests, replacing X_n by X_{n,l} in K_{n,t} costs at most t 2^(-l) in L² of independent columns. Telescope one factor at a time. With the other columns fixed their signs or cell averages give a row function of norm <=1, so (U6) applies. The finite-level kernels converge on all cells of positive limiting mass. Passing l to infinity gives K_t in L². In particular K_t>=0 almost everywhere. The same approximations apply to any fixed Lipschitz function of the kernel. For clarity, take any two kernels F,G bounded by one and a product of bounded cylinder tests of modulus at most one. In a normalized moment sum of Section 3, replacing F by G changes each expectation by at most
+
+    p^(-1) ||F-G||_(L¹(nu_n^t)) + O_t(1/n).
+
+Sum the separated tuples by their product weights and the remaining tuples by twice the adjacency estimate. In particular zero-weight columns cost nothing in the first sum. This justifies use of independent column sampling for kernels while retaining all ordered tuples in the observable moments.
 
 Pass to a further common subsequence on which p converges to p_* and every ordered moment of the A_n on cell indicators converges on phi, theta and sigma. There are only countably many such choices. The normalized limits are commutative positive functionals by Section 3. They are represented by random real functions b(x) with |b|<=1 almost everywhere, meaning that a cell observable has random value integral_cell b dnu. On phi denote the function by a, on theta by b_0, and on sigma by b_1. The first function is deterministic by factorization. These representations can be on separate probability spaces. Here is the bounded moment argument.
 
@@ -123,7 +127,7 @@ The following two consequences will be used.
 
        integral X(x,r) b_1(x) dnu(x),                                      (U8)
 
-   with r independent of b_1. This follows by the identical kernel calculation with K_{n,t} in place of (K_{n,t}-f)_+, without taking a difference. The moment convergence implies weak convergence since higher even moments are uniformly bounded for each fixed order, and the limiting variable is bounded. By (U4) this law gives zero mass to a neighborhood of zero. For instance the open interval (-v/(2c),v/(2c)) has vanishing mass.
+   with r independent of b_1. This follows by the identical kernel calculation with K_{n,t} in place of (K_{n,t}-f)_+, without taking a difference. The spectral supports can be unbounded as the width grows. The second moments give tightness and the bounds on all higher even moments give uniform integrability of every fixed power. Every weak subsequential limit therefore has the displayed moments. It is supported on [-1,1] by the bounds on its even moments and is unique there by polynomial approximation. This proves weak convergence. By (U4) this law gives zero mass to a neighborhood of zero. For instance the open interval (-v/(2c),v/(2c)) has vanishing mass.
 
 ## 5. Repetition, absolute values and signs
 
@@ -135,23 +139,27 @@ For independent paths x_1,...,x_k and positive integers m_i write
 
 For almost all such tuples, whenever D_m>f the two fields have equal expected products of b(x_i)^(m_i). To see this, replace each occurrence by an independently resampled point in the level-l cell of its original path. At every finite level the joint law is absolutely continuous with respect to the full product path law, so (U7) applies. For any of the bounded fields X,b_0,b_1 the mean square change per occurrence tends to zero by martingale convergence, integrating also over its auxiliary randomness. The kernels and expected products thus converge in L¹ by telescoping. Multiply the equality by the positive part of the excess over f and take the limit. This proves the repeated-argument assertion simultaneously for countably many multiplicities and subsets of the k paths.
 
-All even multiplicities have D_m>=pi. Thus the joint distributions of absolute values at any fixed number of independent paths agree, by polynomial approximation in the squares, including all subsets. Moreover the absolute fields themselves have the same law, since all moments of their cell integrals agree.
+All even multiplicities have D_m>=pi. Thus the joint distributions of absolute values at any fixed number of independent paths agree, by polynomial approximation in the squares, including all subsets.
 
 For a fixed k-tuple of paths and S a subset of its indices put
 
     E_x={r : |X(x_i,r)|=1 for all i},
     d_S=integral_(E_x) product_(i in S) X(x_i,r) dmu(r).
 
-These numbers are nonnegative for almost all tuples, since the repeated kernels are nonnegative and converge to d_S as all m_i grow with parity odd exactly on S. Nonnegativity of the repeated kernels follows by the resampling argument as well. If d_S>f then all sufficiently large multiplicities with this parity have identical field moments. Consequently on any event prescribing nonzero absolute values at all k paths, the signed moments product_(i in S) sign b(x_i) restricted to that event agree for b_0 and b_1. Indeed on the cube of squared magnitudes, weight the difference of signed measures by the product of the absolute values raised to sufficiently large fixed powers of the prescribed parities. All polynomial moments vanish. The weight is nonzero in the positive orthant. This proves the assertion even at atoms and does not divide by any uniform lower bound on |b|.
+These numbers are nonnegative for almost all tuples, since the repeated kernels are nonnegative and converge to d_S as all m_i grow with parity odd exactly on S. Nonnegativity of the repeated kernels follows by the resampling argument as well. For N_0>=1 and m_i=2N_0+2r_i+1[i in S], r_i>=0, one has
 
-Suppose first that the set {x : a(x) != 0} has positive measure, and draw k independent paths there with the normalized restricted law. Put s_i=sign a(x_i). For each field b_j consider the probability, over that field and an independent r, of the event
+    |D_m-d_S| <= integral_(E_x complement) product_i |X(x_i,r)|^(2N_0) dmu(r).
+
+This tends to zero by dominated convergence, uniformly in the independent choices of the r_i. If d_S>f then all sufficiently large multiplicities with this parity have identical field moments. Consequently on any event prescribing nonzero absolute values at all k paths, the signed moments product_(i in S) sign b(x_i) restricted to that event agree for b_0 and b_1. Indeed on the cube of squared magnitudes, weight the difference of signed measures by the product of the absolute values raised to sufficiently large fixed powers of the prescribed parities. All polynomial moments vanish. The weight is nonzero in the positive orthant. This proves the assertion even at atoms and does not divide by any uniform lower bound on |b|.
+
+Sample k independent paths under nu. First use the preceding argument only on the subtuple where a(x_i) is nonzero, of length k'. This is legitimate simultaneously for all subsets since k is finite. Relabel that subtuple, use its event E_x and put s_i=sign a(x_i). For each field b_j consider the probability, over that field and an independent r, of the event
 
     |b_j(x_i)|=|a(x_i)|,     r in E_x,     sign b_j(x_i)=s_i X(x_i,r)
                                   for all i.
 
-Expand the sign comparisons as the product of (1+s_i X(x_i,r) sign b_j(x_i))/2. The subset S coefficient after row averaging is 2^(-k) d_S times the product of the corresponding s_i. For d_S>f the contribution is the same for both fields. The sum of the absolute differences of all other contributions is <=2f. The probability for b_0 is at least p_* pi by the atom and the identity rows. Thus for b_1 it is at least p_* pi-2f, uniformly in k.
+Expand the sign comparisons as the product of (1+s_i X(x_i,r) sign b_j(x_i))/2. The subset S coefficient after row averaging is 2^(-k') d_S times the product of the corresponding s_i. For d_S>f the contribution is the same for both fields. The sum of the absolute differences of all other contributions is <=2f. The probability for b_0 is at least p_* pi by the atom and the identity rows. Thus for b_1 it is at least p_* pi-2f, uniformly in k', including the empty subtuple where the event is certain. On the remaining coordinates b_1 vanishes jointly with probability at least p_* by equality of the finite-dimensional absolute-value laws and the atom for b_0. A union bound gives probability at least p_* pi - 2f - (1-p_*) of matching X(x_i,r)b_1(x_i)=a(x_i) at all k paths.
 
-Average over the sampled paths and take k to infinity. Conditional on the field and the row this is the k-th power of the fraction of matching paths. Hence with probability at least p_* pi-2f the equality X(x,r)b_1(x)=a(x) holds almost everywhere on the nonzero set of a. If that set is null, this conclusion is automatic. On the zero set, b_1 vanishes almost everywhere with probability at least p_* by equality in law of absolute fields and the atom for b_0. Therefore with probability at least
+Average over the paths. Conditional on the field and the row the matching probability is the k-th power of the measure of matching paths. Taking k to infinity gives probability at least
 
     p_* pi - 2f - (1-p_*) > 0
 

@@ -13,7 +13,7 @@ The statements allow arbitrary connectivity and branchwise mixtures. There is no
 
 ## 2. A family with readable correlations and maximally mixed small marginals
 
-Take n data qubits in the positive-rate, linear-barrier family from Wei et al., arXiv:2609.40220v1, Theorem 19 and Eq. (150), along the unpadded subsequence. Its linear low band contains a tensor factor of dimension at least exp(rho n), rho>0, protected from every operator on at most a_0 n data sites. Decrease a_0 if needed. Use n sites of s physical qubits each, N=sn.
+Take n data qubits in the positive-rate, linear-barrier family from Wei et al., arXiv:2609.40220v1, Theorem 19 and Eq. (150), along the unpadded subsequence. Here n is twice the ternary block length, since one ternary coordinate is embedded in a pair of data qubits. Its linear low band contains a tensor factor of dimension at least exp(rho n), rho>0, protected from every operator on at most a_0 n data sites. Decrease a_0 if needed. Use n sites of s physical qubits each, N=sn.
 
 Use Delta=11 independent permutations of the sites as directed edges, fixing a choice with the following expansion in both directions. Each set of size m<=n/2, together with its out-neighbors, has size at least 1.1m. For existence, a failure for a fixed size fits all images into a set of size b=floor(1.1m). A union bound costs at most
 
