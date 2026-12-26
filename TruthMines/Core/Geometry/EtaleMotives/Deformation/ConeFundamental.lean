@@ -56,14 +56,14 @@ theorem timeZero_extend_fundamental :
 
 /-- The fundamental class of the whole deformation specializes to the fundamental
 cycle of the scheme-theoretic normal cone, including its multiplicities. -/
-theorem productChowSpecialization_fundamental [IsIntegral X] (δ : CycleDimensionFunction T) (n : ℤ)
+theorem productChowSpecialization_fundamental_of_cut (hcut : SingularTame.scalarCut (t) (fundamentalCycle T) =
+      closedSubschemeCycle (sectionZeroIdeal (hO) (v))) (δ : CycleDimensionFunction T) (n : ℤ)
     (ht : fundamentalCycle T ∈ degreeCycles δ (n+1)) :
     ∃ hc : fundamentalCycle C ∈ degreeCycles (δ.onClosed (i)) n,
       productChowSpecialization base I δ n (openChowRestrict (j) δ (n+1)
         (QuotientAddGroup.mk (⟨fundamentalCycle T,ht⟩ : degreeCycles δ (n+1)))) =
         QuotientAddGroup.mk (⟨fundamentalCycle C,hc⟩ : degreeCycles (δ.onClosed (i)) n) := by
-  letI := integralDeformation base I
-  obtain ⟨hd,eq⟩ := SingularTame.principalSupportChowCap_fundamental (t) (sT) (timeSection_ne_zero base I) δ n ht
+  obtain ⟨hd,eq⟩ := SingularTame.principalSupportChowCap_fundamental_of_cut (t) (sT) hcut δ n ht
   rw [productChowSpecialization_restrict,eq]
   let a := extendGraded (δ.onClosed (sectionZeroImmersion (hO) (v))) (δ.onClosed (i)) n
     ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
@@ -72,11 +72,20 @@ theorem productChowSpecialization_fundamental [IsIntegral X] (δ : CycleDimensio
   have h : a.val = fundamentalCycle C := timeZero_extend_fundamental I
   exact ⟨h ▸ a.prop, congrArg (QuotientAddGroup.mk' _) (Subtype.ext h)⟩
 
+theorem productChowSpecialization_fundamental [IsIntegral X] (δ : CycleDimensionFunction T) (n : ℤ)
+    (ht : fundamentalCycle T ∈ degreeCycles δ (n+1)) :
+    ∃ hc : fundamentalCycle C ∈ degreeCycles (δ.onClosed (i)) n,
+      productChowSpecialization base I δ n (openChowRestrict (j) δ (n+1)
+        (QuotientAddGroup.mk (⟨fundamentalCycle T,ht⟩ : degreeCycles δ (n+1)))) =
+        QuotientAddGroup.mk (⟨fundamentalCycle C,hc⟩ : degreeCycles (δ.onClosed (i)) n) := by
+  letI := integralDeformation base I
+  exact productChowSpecialization_fundamental_of_cut base I (SingularTame.scalarCut_fundamental (t) (timeSection_ne_zero base I)) δ n ht
+
 local notation "G" => pullback base (torusBase F)
 local notation "π" => pullback.fst base (torusBase F)
 local notation "Δ" => CycleDimensionFunction.ofField (sT)
 
-private theorem fundamental_flatPull_product (n : ℤ)
+theorem fundamental_flatPull_product (n : ℤ)
     (hx : fundamentalCycle X ∈ degreeCycles (.ofField base) n) :
     ∃ hu : fundamentalCycle (G) ∈ degreeCycles ((Δ).onOpen (j)) (n+1),
       pullToPunctured base I n (QuotientAddGroup.mk (⟨fundamentalCycle X,hx⟩ : degreeCycles (.ofField base) n)) =
@@ -95,6 +104,32 @@ private theorem fundamental_flatPull_product (n : ℤ)
   rw [ea]
   exact specializationChowRegrade_mk eδ.symm _ _ _ _
 
+theorem specializationToNormalCone_fundamental_of_cut (n : ℤ)
+    (hx : fundamentalCycle X ∈ degreeCycles (.ofField base) n)
+    (ht : fundamentalCycle T ∈ degreeCycles (Δ) (n+1))
+    (hcut : SingularTame.scalarCut (t) (fundamentalCycle T) = closedSubschemeCycle (sectionZeroIdeal (hO) (v))) :
+    ∃ hc : fundamentalCycle C ∈ degreeCycles (.ofField ((i) ≫ sT)) n,
+      specializationToNormalCone base I n (QuotientAddGroup.mk (⟨fundamentalCycle X,hx⟩ : degreeCycles (.ofField base) n)) =
+        QuotientAddGroup.mk (⟨fundamentalCycle C,hc⟩ : degreeCycles (.ofField ((i) ≫ sT)) n) := by
+  obtain ⟨hu,hp⟩ := fundamental_flatPull_product base I n hx
+  let a : degreeCycles (Δ) (n+1) := ⟨fundamentalCycle T,ht⟩
+  let b : degreeCycles ((Δ).onOpen (j)) (n+1) := ⟨fundamentalCycle (G),hu⟩
+  have emb : openGradedRestrict (j) (Δ) (n+1) a = b := by
+    apply Subtype.ext
+    ext y
+    change fundamentalCycle T ((j) y) = fundamentalCycle (G) y
+    exact (fiberPullCycle_apply_open (j) _ y).symm.trans (congrArg (fun g : AlgebraicCycle (G) ℤ ↦ g y)
+      (fiberPullCycle_fundamental (j)))
+  obtain ⟨hc,hs⟩ := productChowSpecialization_fundamental_of_cut base I hcut (Δ) n ht
+  have hq : openChowRestrict (j) (Δ) (n+1) (QuotientAddGroup.mk a) = QuotientAddGroup.mk b :=
+    congrArg (QuotientAddGroup.mk' _) emb
+  have eδ := ofField_onClosed (i) (sT)
+  have hcf : fundamentalCycle C ∈ degreeCycles (.ofField ((i) ≫ sT)) n := eδ ▸ hc
+  refine ⟨hcf,?_⟩
+  change intrinsicConeGrading base I n (productChowSpecialization base I (Δ) n (pullToPunctured base I n _)) = _
+  rw [hp,← hq,hs]
+  exact specializationChowRegrade_mk eδ _ _ _ _
+
 /-- Fulton §5.2 on the fundamental class: specializing the ambient integral
 scheme gives its entire normal cone with its actual generic multiplicities. -/
 theorem specializationToNormalCone_fundamental [IsIntegral X] (n : ℤ)
@@ -110,22 +145,7 @@ theorem specializationToNormalCone_fundamental [IsIntegral X] (n : ℤ)
     have hy := (mem_degreeCycles _ _ _).mp hu (genericPoint (↑(G : Scheme.{u}))) (by rw [fundamentalCycle_eq_pointBasisOne]; simp [pointBasisOne_apply])
     change (Δ).dim ((j) (genericPoint (↑(G : Scheme.{u})))) = n+1 at hy
     rwa [genericPoint_eq_of_isOpenImmersion] at hy
-  let a : degreeCycles (Δ) (n+1) := ⟨fundamentalCycle T,ht⟩
-  let b : degreeCycles ((Δ).onOpen (j)) (n+1) := ⟨fundamentalCycle (G),hu⟩
-  have emb : openGradedRestrict (j) (Δ) (n+1) a = b := by
-    apply Subtype.ext
-    ext y
-    change fundamentalCycle T ((j) y) = fundamentalCycle (G) y
-    exact (fiberPullCycle_apply_open (j) _ y).symm.trans (congrArg (fun g : AlgebraicCycle (G) ℤ ↦ g y)
-      (fiberPullCycle_fundamental (j)))
-  obtain ⟨hc,hs⟩ := productChowSpecialization_fundamental base I (Δ) n ht
-  have hq : openChowRestrict (j) (Δ) (n+1) (QuotientAddGroup.mk a) = QuotientAddGroup.mk b :=
-    congrArg (QuotientAddGroup.mk' _) emb
-  have eδ := ofField_onClosed (i) (sT)
-  have hcf : fundamentalCycle C ∈ degreeCycles (.ofField ((i) ≫ sT)) n := eδ ▸ hc
-  refine ⟨hcf,?_⟩
-  change intrinsicConeGrading base I n (productChowSpecialization base I (Δ) n (pullToPunctured base I n _)) = _
-  rw [hp,← hq,hs]
-  exact specializationChowRegrade_mk eδ _ _ _ _
+  exact specializationToNormalCone_fundamental_of_cut base I n hx ht
+    (SingularTame.scalarCut_fundamental (t) (timeSection_ne_zero base I))
 
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
