@@ -24,6 +24,12 @@ variable {A E : Type*} [NormedRing A] [NormedAlgebra ℝ A]
   [NormedAddCommGroup E] [NormedSpace ℂ E]
 variable (ρ : Aˣ→*(E→L[ℂ] E))
 
+/-- The genuine open unit locus in a real algebra chart. -/
+def unitAlgebraDomain (A : Type*) [Monoid A] : Set A := {a | IsUnit a}
+
+omit [NormedAlgebra ℝ A] in
+@[simp] theorem mem_unitAlgebraDomain (a : A) : a∈unitAlgebraDomain A ↔ IsUnit a := Iff.rfl
+
 /-- Write the actual unit orbit in the ambient real algebra chart. Its
 extension by zero at nonunits is used only to give a total function. -/
 def unitOrbit (x : E) (a : A) : E :=
@@ -38,7 +44,7 @@ omit [NormedAlgebra ℝ A] in
 /-- Smooth vectors are defined by differentiability in the true open
 unit-algebra chart. -/
 def SmoothUnitVector (x : E) : Prop :=
-  ContDiffOn ℝ ∞ (unitOrbit ρ x) {a : A|IsUnit a}
+  ContDiffOn ℝ ∞ (unitOrbit ρ x) (unitAlgebraDomain A)
 
 omit [NormedAlgebra ℝ A] in
 theorem unitOrbit_mul_left (x : E) (a : Aˣ) (b : A) :

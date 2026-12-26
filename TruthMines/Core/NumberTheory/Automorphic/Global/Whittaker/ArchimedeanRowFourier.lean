@@ -25,7 +25,7 @@ variable {V E Y : Type*}
 variable (ρ : V→(E→L[ℂ] E))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [CompleteSpace E] in
-private theorem continuous_isometric_evaluation
+theorem continuous_isometric_evaluation
     (hρ : ∀ x : E, Continuous fun u=>ρ u x)
     (hnorm : ∀ u x, ‖ρ u x‖=‖x‖)
     {f : V→E} (hf : Continuous f) :

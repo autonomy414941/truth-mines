@@ -113,6 +113,26 @@ theorem globalSimpleRootSum_mirabolicLevi (u : Gn.N n F) :
       have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
       simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.zero_apply, add_zero]
 
+/-- The final column carries exactly its last simple-root coordinate;
+this algebraic identity applies at every local place. -/
+theorem globalSimpleRootSum_mirabolicColumn (b : Fin (n + 1) → F) :
+    globalSimpleRootSum (mirabolicColumnUnipotent (n + 1) F (Multiplicative.ofAdd b)) =
+      b (Fin.last n) := by
+  rw [globalSimpleRootSum_succ, Fin.sum_univ_castSucc]
+  change
+    ((∑ i : Fin n, (mirabolicBlock (1 : Gn (n + 1) F) (Matrix.of fun j _ => b j)).val
+      i.castSucc.castSucc i.castSucc.succ) +
+     (mirabolicBlock (1 : Gn (n + 1) F) (Matrix.of fun j _ => b j)).val
+       (Fin.last n).castSucc (Fin.last n).succ) = _
+  have h (i : Fin n) : i.castSucc.succ = i.succ.castSucc := Fin.ext rfl
+  have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
+  simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.of_apply]
+  have hs (i : Fin n) : i.castSucc ≠ i.succ := by
+    intro he
+    have hv := congrArg Fin.val he
+    simp at hv
+  simp [hs]
+
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -123,20 +143,7 @@ theorem upperUnipotentWhittakerCharacter_column (b : Fin (n + 1) → Fv) :
     (upperUnipotentWhittakerCharacter v (n + 2)
       (mirabolicColumnUnipotent (n + 1) Fv (Multiplicative.ofAdd b))).val =
       (Place.fin v).psi (b (Fin.last n)) := by
-  rw [upperUnipotentWhittakerCharacter_apply, globalSimpleRootSum_succ, Fin.sum_univ_castSucc]
-  change (Place.fin v).psi
-    ((∑ i : Fin n, (mirabolicBlock (1 : Gn (n + 1) Fv) (Matrix.of fun j _ => b j)).val
-      i.castSucc.castSucc i.castSucc.succ) +
-     (mirabolicBlock (1 : Gn (n + 1) Fv) (Matrix.of fun j _ => b j)).val
-       (Fin.last n).castSucc (Fin.last n).succ) = _
-  have h (i : Fin n) : i.castSucc.succ = i.succ.castSucc := Fin.ext rfl
-  have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
-  simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.of_apply]
-  have hs (i : Fin n) : i.castSucc ≠ i.succ := by
-    intro he
-    have hv := congrArg Fin.val he
-    simp at hv
-  simp [hs]
+  rw [upperUnipotentWhittakerCharacter_apply, globalSimpleRootSum_mirabolicColumn]
 
 /-- Under the standard Levi embedding the characters at consecutive ranks agree. -/
 theorem upperUnipotentWhittakerCharacter_levi_succ (u : Gn.N (n + 1) Fv) :
