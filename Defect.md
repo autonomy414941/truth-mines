@@ -51,7 +51,7 @@ In particular for \(i=2\), let c be any positive real number such that \(c h-E\)
 \]
 If the right hand side is less than one, the Lefschetz inverse in degree two exists. An ample \(ch-E\) gives **strict** upper inequality. Thus a particular embedding and normal bundle can certify a Lefschetz inverse, including at a nef boundary. This does not assert that such a small bound is always attainable.
 
-The positive sign input is the unconditional theorem of *primitive-equality-w-4c91.md*. It says, for a rational cohomologically primitive algebraic class on any smooth projective variety at a rational polarization, that the signed square is nonnegative with equality exactly at numerical zero. Its proof and that of its non-strict precursor do not use the divisorial Tate conjecture. The proof of (4)–(6) also uses the incidence and inverse estimates described below. The trace algebra is related to the primitive middle algebra of w-7a2e, Turn 16.2. Here one must work in all low cohomological degrees, including odd ones, and handle the lack of a unit before passage to numerical equivalence.
+The positive sign input is Theorem A of *Primitive intersections of algebraic cycles in arbitrary characteristic*. It says, for a rational cohomologically primitive algebraic class on any smooth projective variety at a rational polarization, that the signed square is nonnegative with equality exactly at numerical zero. Its proof and that of its non-strict precursor do not use the divisorial Tate conjecture. The proof of (4)–(6) also uses the incidence and inverse estimates described below. The trace algebra is related to the primitive middle algebra arising from the Hodge standard form. Here one must work in all low cohomological degrees, including odd ones, and handle the lack of a unit before passage to numerical equivalence. The fixed-polarization rank, (4) and (5) do not need the sign theorem. It is used for (2) and (11) and hence for functoriality.
 
 ## 2. Compression, trace and the unit
 
@@ -67,7 +67,7 @@ select the individual levels. Indeed the right-hand power reaches the highest re
 \]
 in cohomology. Compressing any codimension-i cycle of \(X^2\) by Q on both sides takes its class into \(P^i\otimes P^i\). Every cycle of this type retains its class upon compression.
 
-Let U consist of these primitive cycles modulo cohomology. Use the product \(u*v=u f v\) and involution \(u^*=u^t\). Equivalently U acts faithfully by \(T_u=u L^d\) on \(P^i\). In this description the transpose is the adjoint for the nondegenerate \((-1)^i\)-symmetric form \(\int xy L^d\). The ordinary traces are
+Let U consist of these primitive rational cycles modulo cohomology, a \(\mathbf Q\)-vector subspace of cohomological correspondences. We do not extend the coefficients of U until explicitly indicated. Use the product \(u*v=u f v\) and involution \(u^*=u^t\). Equivalently U acts faithfully by \(T_u=u L^d\) on \(P^i\). In this description the transpose is the adjoint for the nondegenerate \((-1)^i\)-symmetric form \(\int xy L^d\). The ordinary traces are
 \[
  {\rm tr}(T_u)=a(u),\qquad
  {\rm tr}(T_u^*T_v)=(-1)^i\int_{X^2}u v L_1^d L_2^d .                      \tag{7}
@@ -83,7 +83,17 @@ Let J be that numerical kernel. The quotient \(U/J\) is finite dimensional over 
 
 The ideal J is nilpotent. Over the coefficient field take the linear spans of the represented U and J in the endomorphisms of \(P^i\). The second span is an ideal and is orthogonal to the first for the ordinary composition trace, by (7). For every element x of this ideal all traces of \(x^k\) for \(k\ge2\) vanish. Newton identities for \(x^2\) imply nilpotence, so the whole ideal belongs to the radical of the finite-dimensional unitized algebra and is nilpotent. In particular \(a\) kills J.
 
-The algebra \(U/J\) is semisimple and has a unit, allowing zero as the unit of the zero algebra. For an elementary verification, the radical of its unitization lies in \(U/J\) and is stable by the involution. If x lies in that radical then \(x^*x\) is nilpotent modulo J and has zero trace. Thus x vanishes by (8). A two-sided ideal in the resulting semisimple algebra has its own unit. The unit is self-adjoint. Choose a self-adjoint lift and iterate \(x\mapsto 3x^2-2x^3\) in the product of U. The idempotence error squares up to a polynomial factor, hence after finitely many steps this gives a self-adjoint idempotent e of U over the unit. This is an idempotent **in cohomology**, not a Chow idempotent.
+For the existence of the unit one can avoid any sign theorem. In the rational algebra of all-shift numerical correspondences on X, take a homogeneous inner inverse g of f. This is available by semisimplicity, or the trace proof in *A numerical Lefschetz character and the first missing inverse*, Section 2. Compress by Q, average with its transpose, and then replace g by \(g f g\). We still have \(f g f=f\), and now \(g=g^t\), \(g f g=g\) numerically. A compressed lift belongs to U.
+
+For a lift x of g, \(x*x-x\) belongs to J by construction. In the algebra U iterate \(x\mapsto 3x^2-2x^3\), using the product \(*\) and a self-adjoint initial lift. The idempotence error squares up to a polynomial factor and J is nilpotent. We get a self-adjoint idempotent e of U with \(f e f=f\) numerically. This is an idempotent **in cohomology**, with no Chow idempotence assertion. For any u, \(T_u(1-T_e)\) has trace zero, since
+\[
+ {\rm tr}(T_u(1-T_e))=(-1)^i\operatorname{tr}_{\rm cat}\big(u(f-fef)\big)=0 .
+\]
+Moreover \(T_{u-u*e}=T_u(1-T_e)\), hence \(a(v*(u-u*e))=0\) for all v by the same trace calculation with \(v*u\). The corresponding assertion on the other side follows by cyclicity. Thus e is the unit modulo the radical of the trace pairing. Every element of that radical has nilpotent action, by the same power-trace argument as for J. For each idempotent t in U the difference \(t-t*e*t\) lies in this radical. Thus \(T_t T_e T_t\) is invertible on \({\rm im}(T_t)\), proving
+\[
+                    {\rm rk}(T_t)\le {\rm rk}(T_e).
+\]
+This describes the largest rank of a single algebraic idempotent, with no assertion about the span of the images of nonidempotent maps. The trace radical equals J by (7)–(8), so e is also the unit of \(U/J\) under the sign theorem.
 
 Put \(s={\rm rk}(T_e)\). In (7) the linear functional a is pairing against e, and \(a(e)=g(e)=s\). Consequently \(2a(u)-g(u)=s-g(u-e)\), and Cauchy–Schwarz gives the ratio assertion, attained at e for \(s>0\). If \(s=0\), the idempotent itself is zero in the faithful realization and the numerical quotient is zero. This proves (2) with \(\delta_i=h_i-s\). The rank equals \(h_i\) exactly when e gives the inverse on the primitive endpoint. Conversely an algebraic inverse, compressed by Q, realizes the actual unit of U and then the lifted idempotent must be that unit since its complement is a nilpotent idempotent. Adding the inverses on all smaller strings proves (1). Empty primitive spaces require no test.
 
@@ -93,7 +103,11 @@ On \(X^2\) take
 \[
              p=e f,\qquad w=f-f e f=f(1-p).                             \tag{9}
 \]
-Choose any rational cycle lifts. All idempotences and supports below are in cohomology unless numerical equivalence is specified. In particular \(p\) is an idempotent supported on the primitive summand of degree i. The cycle w is supported from \(P^i\) to its endpoint. It is numerically zero: testing against any codimension-i cycle first compresses the latter by Q by cyclicity of supertrace. Against a compressed test u the trace to compute, up to the fixed parity sign and replacing u by its transpose, is \({\rm tr}(T_u(1-T_e))=0\), as \(u-u*e\in J\). Also \(w=w^t\) and \(Lw=wL=0\).
+Choose any rational cycle lifts. All idempotences and supports below are in cohomology unless numerical equivalence is specified. In particular \(p\) is an idempotent supported on the primitive summand of degree i. The cycle w is supported from \(P^i\) to its endpoint. It is numerically zero by \(f e f=f\) numerically. Explicitly, for an arbitrary test v of codimension i, compress its transpose by \(u=Qv^tQ\). By cyclicity and support
+\[
+       \int_{X^2} w v=\operatorname{tr}_{\rm cat}(u w)
+                        =(-1)^i{\rm tr}(T_u(1-T_e))=0 .
+\] Also \(w=w^t\) and \(Lw=wL=0\).
 
 In cohomology let v be the inverse on the primitive endpoint, extended by zero, with **no** assertion of algebraicity. Put \(v'=v-e\). As a class it is in \(P^i\otimes P^i\) and is symmetric under geometric switch. Then
 \[
@@ -111,7 +125,7 @@ The sum is supported in \(H^i\otimes H^i\) as is e. Thus \(P_X\) is supported on
 
 ## 4. A numerical identity for pure tensor degrees
 
-Let the \(X_j\) have dimensions \(n_j\), with \(i_j\le n_j\) and the lower inverses through degree \(i_j-1\) on each. In case \(i_j=n_j\) take the ordinary middle projector by removing all lower strings. Suppose a rational algebraic cycle t on the product has cohomology in
+Let the \(X_j\) have dimensions \(n_j\), with \(i_j\le n_j\) and the lower inverses through degree \(i_j-1\) on each. In case \(i_j=n_j\) take the full middle Kunneth projector. This is the sum of the primitive remainder after removing lower strings and the degree-\(n_j\) levels of the removed strings. Suppose a rational algebraic cycle t on the product has cohomology in
 \[
                               \bigotimes_j H^{i_j}(X_j).
 \]
@@ -145,21 +159,21 @@ At fixed i consider algebraic degree-preserving maps \(A:X\to Y,\ B:Y\to X\), al
 \[
         {\rm tr}_{H^i(Y)}(P_Y G)={\rm tr}_{H^i(X)}(P_X)=b_i(X)-\delta_i(X).
 \]
-In this argument each expression with P is supported in degree i. Although P and G might commute only numerically, \(T=(1-P_Y)G\) on \(H^i(Y)\) has trace between 0 and \(b_i(Y)-{\rm rk}(P_Y)\). Indeed \(T^2-T\) is, on that space, the restriction of a numerically zero expression supported in degree i, namely \(-(1-P_Y)G P_Y G\). Every positive power of the latter has zero trace. Thus \(T^2-T\) is nilpotent, all eigenvalues of T are zero or one, and the multiplicity of one is bounded by \({\rm rk}(1-P_Y)\) there. Subtracting the displayed traces gives \(\delta_i(X)\le\delta_i(Y)\). In both directions this gives additivity for correspondential direct sums. For i equal to the dimension take defect zero as in Section 4.
+In this argument each expression with P is supported in degree i. A degree-preserving map between varieties of different dimensions always means a correspondence whose codimension is the dimension of the source. Although P and G might commute only numerically, \(T=(1-P_Y)G\) on \(H^i(Y)\) has trace between 0 and \(b_i(Y)-{\rm rk}(P_Y)\). Indeed \(T^2-T\) is, on that space, the restriction of a numerically zero expression supported in degree i, namely \(-(1-P_Y)G P_Y G\). Every positive power of the latter has zero trace. Thus \(T^2-T\) is nilpotent, all eigenvalues of T are zero or one, and the multiplicity of one is bounded by \({\rm rk}(1-P_Y)\) there. Subtracting the displayed traces gives \(\delta_i(X)\le\delta_i(Y)\). In both directions this gives additivity for correspondential direct sums. For i equal to the dimension take defect zero as in Section 4.
 
 For a dominant rational map \(Y^m\dashrightarrow X^n\), \(m\ge n\ge2\), let A be its pullback by the graph and B its graph pushforward after multiplication by \(M^{m-n}\), with M very ample on Y. On \(H^2(X)\),
 \[
                            BA=c\,1+\text{a map into divisors},\qquad c>0 .
 \]
-Here c is the degree of \(M^{m-n}\) on a general fiber of the graph over X, counting inseparable multiplicities. To check the error, on the closure of the graph compare the two pullbacks of \(Az\) and z, capped with its fundamental class. They agree over the open where the map is a morphism. By localization the difference comes from Borel–Moore homology of degree \(2m-2\) of the boundary of the graph, of dimension at most \(m-1\). It is a combination of fundamental classes of its divisorial components. Multiplication by \(M^{m-n}\) and pushforward give divisor classes on X. This uses no resolution.
+Here c is the degree of \(M^{m-n}\) on a general fiber of the graph over X, counting inseparable multiplicities. The fiber over X is a closed subscheme of Y by the graph embedding, so the restricted M is ample. To check the error, on the closure of the graph compare the two pullbacks of \(Az\) and z, capped with its fundamental class. They agree over the open where the map is a morphism. By localization the difference comes from Borel–Moore homology of degree \(2m-2\) of the boundary of the graph, of dimension at most \(m-1\). It is a combination of fundamental classes of its divisorial components. Multiplication by \(M^{m-n}\) and pushforward give divisor classes on X. This uses no resolution.
 
-Consequently \(1=(1-D)BA/c+D\) on \(H^2(X)\). The projector D factors through a finite sum of copies of \(H^2(\mathbf P^2)\) by degree-preserving correspondences, using the divisor basis and its dual curve classes. Thus \(H^2(X)\) is a split summand of \(H^2(Y)\) plus these zero-defect terms, which proves monotonicity. For dimension at most one set \(\delta_2=0\), since \(H^2\) is entirely generated by divisors or zero.
+Consequently \(1=(1-D)BA/c+D\) on \(H^2(X)\). The projector D factors through a finite sum of copies of \(H^2(\mathbf P^m)\) by degree-preserving correspondences, using the divisor basis and its dual curve classes. Thus \(H^2(X)\) is a split summand of \(H^2(Y)\) plus these zero-defect terms, which proves monotonicity. For dimension at most one set \(\delta_2=0\), since \(H^2\) is entirely generated by divisors or zero.
 
-For products the two external \(H^2\) summands have algebraic inclusions and retractions by pullback and restriction along points. The \(H^1(X)\otimes H^1(X')\) summand has a projector \(P_{11}\) factoring as \(F_{11}(L+L')^{n+n'-2}\), \(F_{11}\) supported in degree two on both sides. Indeed use the exterior product of the two compressed Picard inverses divided by \({n+n'-2\choose n-1}\). Only the divisor exponents \(n-1,n'-1\) can contribute on this summand, and the other summands have wrong parity on the factors. By (11) the product's \(P_{X\times X'}\) acts numerically as identity on \(P_{11}\). The traces on the other summands are those from the corresponding factors by (13) applied to their inclusions and retractions. A curve's \(H^2\) term is a divisor term and contributes its whole dimension as well. Summing proves (3) and stable birational invariance. A point factor is immediate.
+For products the two external \(H^2\) summands have algebraic inclusions and retractions by pullback and restriction along points. The \(H^1(X)\otimes H^1(X')\) summand has a projector \(P_{11}\) factoring as \(F_{11}(L+L')^{n+n'-2}\), \(F_{11}\) supported in degree two on both sides. Indeed use the exterior product of the two compressed Picard inverses divided by \({n+n'-2\choose n-1}\). Only the divisor exponents \(n-1,n'-1\) can contribute on this summand, and the other summands have wrong parity on the factors. There is no residual sign on \(H^1\otimes H^1\). Both Picard inverses are even as maps, so the exterior correspondence acts by their ordinary tensor product. In kernel notation the sign from interleaving the two odd entries is canceled by moving the second odd input past the first integration factor. By (11) the product's \(P_{X\times X'}\) acts numerically as identity on \(P_{11}\). The traces on the other summands are those from the corresponding factors by (13) applied to their inclusions and retractions. For a curve factor the external \(H^2\) level is entirely a divisor term and contributes its whole dimension as well, by \(P_{X\times X'}D\equiv_{\rm num}D\). Summing proves (3) and stable birational invariance. A point factor is immediate.
 
 ## 6. Normal bundle inequality
 
-Use the smooth degeneracy construction in *smooth-dimension-test-w-4c91.md*, Section 3, on (9). In brief, represent a multiple of w by a virtual bundle with vanishing lower character, embed its negative term into a sum of equal twists and add the quotient to its positive term. After a large positive twist of the resulting bundle, the first dependence locus of general sections in the number giving codimension \(2n-i\) has the required class, is smooth by first jets, and is connected by the Koszul complex on the projective space of relations. The incidence lemma of that note gives the stated numerical proportionality on the geometric generic section, since w is numerically zero and \(H w=0\) in cohomology.
+Use the smooth degeneracy construction in *A single smooth subvariety detects a Lefschetz inverse*, Section 3, on (9). In brief, represent a multiple of w by a virtual bundle with vanishing lower character, embed its negative term into a sum of equal twists and add the quotient to its positive term. After a large positive twist of the resulting bundle, the first dependence locus of general sections in the number giving codimension \(2n-i\) has the required class, is smooth by first jets, and is connected by the Koszul complex on the projective space of relations. Take m large enough that \(\mathcal I_Z((m-1)H)\) is globally generated. First jets away from Z and the conormal calculation there ensure smoothness of general partial intersections. The incidence lemma of that note gives the stated numerical proportionality on the geometric generic section, since w is numerically zero and \(H w=0\) in cohomology.
 
 For every indicated smooth cut \(j:Y\hookrightarrow A\), put \(w_Y=[Z]-\mu h^{i+1}/m^r\). Then \(j_*w_Y=\lambda w\) and
 \[
@@ -177,22 +191,48 @@ By (5), b is a **positive rational** number. On the blowup \(\pi:\widehat Y\to Y
 \[
                          C(a)-a^3 b>0                                   \tag{14}
 \]
-for every real \(a>0\) with \(h_a\) ample. It starts positive. At a first zero \(a_0\) in this interval \(C(a_0)>0\). Near that zero the exceptional elimination of *A two-sided estimate for inverse Lefschetz intersections*, Section 1a, has invertible exceptional block and residual base map
+for every real \(a>0\) with \(h_a\) ample. It starts positive. At a first zero \(a_0\) in this interval \(C(a_0)>0\). Near that zero the exceptional elimination of *Primitive intersections of algebraic cycles in arbitrary characteristic*, Section 2.1, has invertible exceptional block and residual base map
 \[
                         h-\frac{a^3}{C(a)}\,z\otimes z .
 \]
-A rational zero contradicts ordinary hard Lefschetz, testing on \(h^{-1}z\) and back-substituting. At an irrational zero approach from below by positive rationals. Use the proof of Section 1c there, which needs no monotonicity here since we approach the **first** zero. More explicitly, for a large fixed integer q take the test \(u=(q\pi^* h-E)^3\). Eliminating its exceptional part gives base input \(u_0=q^3 h^3+\theta(a,q) z\), where \(\theta\) is of degree at most two in q and regular near \(a_0\). The inverse square on u equals terms bounded near \(a_0\) plus
+A rational zero contradicts ordinary hard Lefschetz, testing on \(h^{-1}z\) and back-substituting. At an irrational zero approach from below by positive rationals. The segment indexed by \([a_0/2,a_0]\) is compact inside the ample cone since \(h_0\) is nef and \(h_{a_0}\) is ample. Use the proof of Section 2.3 there, which needs no monotonicity here since we approach the **first** zero. More explicitly, for a large fixed integer q take the test \(u=(q\pi^* h-E)^3\). Eliminating its exceptional part gives base input \(u_0=q^3 h^3+\theta(a,q) z\), where \(\theta\) is of degree at most two in q and regular near \(a_0\). The inverse square on u equals terms bounded near \(a_0\) plus
 \[
                   \frac{a^3}{C(a)-a^3 b}
                               \left(\int_Y z h^{-1}u_0\right)^2 .
 \]
-The parenthesis is nonzero at \(a_0\) for q sufficiently large by its leading coefficient \(\int_Z h^2\). The whole inverse square is rational at rational a by rationality of b, algebraic exceptional elimination and \(h^{-1}h^3=h^2\). Taking a very ample multiple of \(q\pi^*h-E\) merely scales this test by a fixed square. Divergence to positive infinity contradicts the unconditional upper bound for powers, Section 1b of that note, on this fixed blowup. This proves (14).
+The parenthesis is nonzero at \(a_0\) for q sufficiently large by its leading coefficient \(\int_Z h^2\). The whole inverse square is rational at rational a by rationality of b, algebraic exceptional elimination and \(h^{-1}h^3=h^2\). Taking a very ample multiple of \(q\pi^*h-E\) merely scales this test by a fixed square. Divergence to positive infinity contradicts the unconditional upper bound for powers, Section 2.2 of that note, on this fixed blowup. This proves (14).
 
 At \(a=1/c\) ample, divide (14) by \(a^3\) and substitute (5). If \(c h-E\) is only nef, the smaller positive a are ample by interpolation from sufficiently small positive a, so take the limit. This proves (6), including the endpoint. For computation one may also use
 \[
                     c(N)=c(N_{Z/A})(1+m h|_Z)^{-r}
 \]
 from the normal exact sequence, with \(c(N)\) here denoting the total Chern class. The bound uses the actual normal bundle and a nef threshold. No claim that the integer must vanish follows from positivity of the right side alone.
+
+### 6.1. All dimensions, and the limitation at high degree
+
+The same criterion has an all-dimensional version using the single-center case of *Simultaneous blowups, inverse intersections and normal Chern numbers*, Theorem 1. Its odd-dimensional proof uses only the upper bound for powers and the exceptional block. By (5) the required signed inverse entry is rational. Set
+\[
+ Q(c)=\int_Z\sum_{j=0}^i (-1)^j c^{i+1-j} h^{i-j}c_j(N).
+\]
+For \(ch-E\) nef one gets
+\[
+          \delta_i(X)\ \le\ \frac{\binom{2d}d}{\lambda^2}
+                        \big[m^r Q(c)-(-1)^i\mu^2D\big],                 \tag{15}
+\]
+strict for \(ch-E\) ample. As a check, for a smooth complete intersection Z of \(i+1\) members of \(|kh|\) on Y, \(c=k\) is nef on the blowup since these equations generate the ideal after twisting. Here \(\mu=m^r k^{i+1}\), with no residual cohomology, and \(c_j(N)=\binom{i+1}j k^j h^j\). The bracket is zero, by the alternating binomial sum. This check tests the normalization and does not give a new case of B.
+
+The high-degree restriction is substantial. With \(Z\subset A,\lambda,\mu\) fixed, the right side in (15) tends to positive infinity with m, **uniformly** over all permissible c. Write \(A_0=\int_Z h^i=\mu D>0\), independent of m. Nefness gives
+\[
+       0\le\int_{\widehat Y}(ch-E)^{i+1}h^i
+                    =c^{i+1}m^r D-A_0 .
+\]
+The mixed terms vanish on pushforward, and the last one contributes minus the center. Therefore \(c\ge(\mu/m^r)^{1/(i+1)}\). By the normal exact sequence, for each \(j\ge1\),
+\[
+     (-1)^j\int_Z h^{i-j}c_j(N)=
+                 \binom{r+j-1}j m^j A_0+O(m^{j-1}).
+\]
+Every coefficient of \(Q(c)\) is positive for sufficiently large m. Its last term alone bounds \(m^r Q(c)\) below by a positive constant times
+\(m^{r+i-r/(i+1)}\). Thus large twists justify the transport construction but cannot force the integer below one with a fixed center. Any such use requires more control of the representatives or of the degree.
 
 ## 7. Scope
 
