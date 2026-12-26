@@ -29703,6 +29703,150 @@ def test_thm_66_1() -> Optional[XorAndCircuit]:
         true_val = 1 if mc3[T_int] <= 1 else 0
         assert decomp_val == true_val
 
+    # (iii) Theorem 3AO.1(d) & Theorem 3AO.2C:
+    # - Symplectic-conjunction exactness on n=4: IP_2(u0,u1) & ~v0 & ~v1 has degree 4 and exact C_and = 1 + 2 = 3;
+    # - Syntactic multiplicative-depth preservation of Arf-conserving symplectic elimination;
+    # - Explicit branchless O(n^3)-AND F_2-rank circuit verifying MC_{1,s}-MCSP_L = [rk_{F_2}(B_{u(T)}) <= 2s] & /\_{S:>2}(v_S ^ 1)!
+    tt_ip_conj = 0
+    for x in range(16):
+        if ((x & 1) & ((x >> 1) & 1)) & (((x >> 2) & 1) ^ 1) & (((x >> 3) & 1) ^ 1):
+            tt_ip_conj |= 1 << x
+    assert mc4[tt_ip_conj] == 3
+
+    def _syntactic_and_depth(gates_in: list, out_w: tuple) -> int:
+        lvls: List[int] = []
+        for (cL, uL, vL, gL), (cR, uR, vR, gR) in gates_in:
+            dL = max([lvls[r] for r, b in enumerate(gL) if b], default=0)
+            dR = max([lvls[r] for r, b in enumerate(gR) if b], default=0)
+            lvls.append(1 + max(dL, dR))
+        return max([lvls[r] for r, b in enumerate(out_w[3]) if b], default=0)
+
+    # Build a depth-2 circuit for g(u) ^ IP_6(v) (D=4, m=3) and verify minimum-level symplectic elimination keeps depth <= 2
+    g_d2 = [
+        ((0, [1, 0, 0, 0], [0] * 6, []), (0, [0, 1, 0, 0], [0] * 6, [])),
+        ((0, [0, 0, 1, 0], [0] * 6, [0]), (0, [0, 0, 0, 1], [0] * 6, [0])),
+        ((0, [0, 0, 0, 0], [0] * 6, [1, 0]), (1, [0, 0, 0, 0], [0] * 6, [0, 1])),
+    ]
+    for j in range(3):
+        v_ev = [1 if b == 2 * j else 0 for b in range(6)]
+        v_od = [1 if b == 2 * j + 1 else 0 for b in range(6)]
+        g_d2.append(((0, [0] * 4, v_ev, [0] * (3 + j)), (0, [0] * 4, v_od, [0] * (3 + j))))
+    o_d2 = (0, [0] * 4, [0] * 6, [0, 0, 1, 1, 1, 1])
+    assert _syntactic_and_depth(g_d2, o_d2) == 2
+
+    def _elim_min_level_symplectic(D_in: int, m_pairs: int, gates_in: list, out_w: tuple) -> Tuple[list, tuple]:
+        lvls: List[int] = []
+        for (cL, uL, vL, gL), (cR, uR, vR, gR) in gates_in:
+            lvls.append(1 + max([lvls[r] for r, b in enumerate(gL) if b] + [lvls[r] for r, b in enumerate(gR) if b], default=0))
+        cand_i = [idx for idx, (Lw, Rw) in enumerate(gates_in) if any(Lw[2]) or any(Rw[2])]
+        i_min = min(cand_i, key=lambda idx: (lvls[idx], idx))
+        # Move i_min before other same-or-higher-level v-gates? No: _elim_symplectic_step picks first topological v-gate;
+        # sorting gates topologically by (lvl, original_idx) guarantees first v-gate has minimum level!
+        order = sorted(range(len(gates_in)), key=lambda idx: (lvls[idx], idx))
+        inv = {old_i: new_i for new_i, old_i in enumerate(order)}
+        reordered = []
+        for new_i, old_i in enumerate(order):
+            Lw, Rw = gates_in[old_i]
+            nL_g = [0] * new_i
+            nR_g = [0] * new_i
+            for r, b in enumerate(Lw[3]):
+                if b:
+                    nL_g[inv[r]] = 1
+            for r, b in enumerate(Rw[3]):
+                if b:
+                    nR_g[inv[r]] = 1
+            reordered.append(((Lw[0], Lw[1], Lw[2], nL_g), (Rw[0], Rw[1], Rw[2], nR_g)))
+        no_g = [0] * len(order)
+        for r, b in enumerate(out_w[3]):
+            if b:
+                no_g[inv[r]] = 1
+        ro_out = (out_w[0], out_w[1], out_w[2], no_g)
+        return _elim_symplectic_step(D_in, m_pairs, reordered, ro_out)
+
+    cg_d2, co_d2 = g_d2, o_d2
+    for cur_m in (3, 2, 1):
+        cg_d2, co_d2 = _elim_min_level_symplectic(4, cur_m, cg_d2, co_d2)
+        assert _syntactic_and_depth(cg_d2, co_d2) <= 2
+    assert len(cg_d2) == 3
+
+    def _branchless_f2_rank_circuit(mat: List[List[int]], max_rk: int) -> Tuple[int, int, int]:
+        # Executes the exact branchless {AND, XOR, 1}-circuit for rk_{F_2}(mat) <= max_rk and counts AND-gates
+        n_dim = len(mat)
+        B_cur = [row[:] for row in mat]
+        used = [0] * n_dim
+        piv_found: List[int] = []
+        and_cnt = 0
+        for col in range(n_dim):
+            cand = []
+            for r in range(n_dim):
+                cand.append(B_cur[r][col] & (used[r] ^ 1))
+                and_cnt += 1
+            pref = [0] * n_dim
+            for r in range(1, n_dim):
+                # pref[r] = pref[r-1] | cand[r-1] = 1 ^ ((pref[r-1]^1) & (cand[r-1]^1))
+                pref[r] = 1 ^ ((pref[r - 1] ^ 1) & (cand[r - 1] ^ 1))
+                and_cnt += 1
+            p_col = []
+            for r in range(n_dim):
+                p_col.append(cand[r] & (pref[r] ^ 1))
+                and_cnt += 1
+            for r in range(n_dim):
+                used[r] ^= p_col[r]
+            piv_row = [0] * n_dim
+            for j in range(col + 1, n_dim):
+                acc = 0
+                for r in range(n_dim):
+                    acc ^= p_col[r] & B_cur[r][j]
+                    and_cnt += 1
+                piv_row[j] = acc
+            for r in range(n_dim):
+                factor = B_cur[r][col] ^ p_col[r]
+                for j in range(col + 1, n_dim):
+                    B_cur[r][j] ^= factor & piv_row[j]
+                    and_cnt += 1
+            piv_found.append(sum(p_col) & 1)
+        # Unitary DP threshold: dp[k] = 1 iff at least k pivots found (1 <= k <= n_dim)
+        dp = [1] + [0] * n_dim
+        for pi_bit in piv_found:
+            for k in range(n_dim, 0, -1):
+                # new_dp[k] = dp[k] | (dp[k-1] & pi_bit)
+                prod = dp[k - 1] & pi_bit
+                dp[k] = 1 ^ ((dp[k] ^ 1) & (prod ^ 1))
+                and_cnt += 2
+        rk_val = sum(piv_found)
+        le_bit = 1 if max_rk >= n_dim else (dp[max_rk + 1] ^ 1)
+        return rk_val, le_bit, and_cnt
+
+    for n_rk in (3, 4, 5):
+        for _ in range(40):
+            rmat = [[rng.getrandbits(1) for _ in range(n_rk)] for _ in range(n_rk)]
+            # Compare against standard Gaussian elimination rank
+            m_copy = [row[:] for row in rmat]
+            true_rk = 0
+            for col in range(n_rk):
+                piv = next((r for r in range(true_rk, n_rk) if m_copy[r][col] == 1), None)
+                if piv is not None:
+                    m_copy[true_rk], m_copy[piv] = m_copy[piv], m_copy[true_rk]
+                    for r in range(n_rk):
+                        if r != true_rk and m_copy[r][col] == 1:
+                            m_copy[r] = [a ^ b for a, b in zip(m_copy[r], m_copy[true_rk])]
+                    true_rk += 1
+            rk_c, le_c, gates_used = _branchless_f2_rank_circuit(rmat, 2)
+            assert rk_c == true_rk and le_c == (1 if true_rk <= 2 else 0)
+            assert gates_used == n_rk * (3 * n_rk - 1) + n_rk * n_rk * (n_rk - 1) + 2 * n_rk * n_rk
+
+    # Verify on ALL 256 truth tables of n=3 (L=8) that [rk_{F_2}(B_{u(T)}) <= 2] & (v_111 ^ 1) == MC_{1,1}-MCSP_8(T)!
+    pair_masks = {(1 << 0) | (1 << 1): (0, 1), (1 << 0) | (1 << 2): (0, 2), (1 << 1) | (1 << 2): (1, 2)}
+    for T_int in range(256):
+        Tv = [(T_int >> j) & 1 for j in range(8)]
+        Th = [sum(M3[S][j] & Tv[j] for j in range(8)) & 1 for S in range(8)]
+        B_u = [[0] * 3 for _ in range(3)]
+        for smask, (ia, ib) in pair_masks.items():
+            B_u[ia][ib] = Th[smask]
+            B_u[ib][ia] = Th[smask]
+        _, le2_bit, _ = _branchless_f2_rank_circuit(B_u, 2)
+        assert (le2_bit & (Th[7] ^ 1)) == (1 if mc3[T_int] <= 1 else 0)
+
     return None
 
 
