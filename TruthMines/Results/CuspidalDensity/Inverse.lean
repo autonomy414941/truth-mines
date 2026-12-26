@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.CuspidalDensity.Mask
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-! # Size, convergence and reciprocal estimates -/
 
@@ -109,8 +111,7 @@ theorem short_norm (hu : Small q u δ T) (hv : Small q v δ T) (hX : 1 ≤ X)
   rw [← Finset.mul_sum, sum_add_distrib, mul_comm 2 X, mul_assoc X 2]
   exact mul_le_mul_of_nonneg_left (by linarith [hl u hu, hl v hv]) hX0
 
-theorem short_product (hu : Small q u δ T) (hv : Small q v δ T)
-    (hs : 1 + δ ≤ s.re) (hf : HasSum (pairTerm q u v s) f) (X : ℝ) :
+theorem short_product (hf : HasSum (pairTerm q u v s) f) (X : ℝ) :
     HasSum (fun a => (mask (cut q X) a : ℂ) * pairTerm q u v s a)
       (short q u v X s * f) := by
   have h (a : Mode) (ha : a ∉ q.box X) :
@@ -122,7 +123,6 @@ theorem short_product (hu : Small q u δ T) (hv : Small q v δ T)
       simp [cut,ha]
     rw [he]
     exact hasSum_sum_of_ne_finset_zero h
-  exact mask_hasSum hf hg (hu.pair hv hs).1
-    (hasSum_sum_of_ne_finset_zero (s := q.box X) (fun a ha => norm_eq_zero.mpr (h a ha))).summable
+  exact mask_hasSum hf hg hf.summable.norm hg.summable.norm
 
 end TruthMines.Results.CuspidalDensity
