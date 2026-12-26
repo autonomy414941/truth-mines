@@ -114,3 +114,30 @@ This is Fulton's regular-embedding formula in the quotient convention:
 for a Cartier divisor D the first correction is c₁(𝒪_D(−D)) cap [D].
 `ConeSegre.regularSegreClass_components` gives the dimensionwise sum, and
 `ConeSegre.regularSegreClass_rankZero` gives [Z] in rank zero.
+
+### Flat and proper transformations of the geometric Segre class
+
+For a closed subscheme defined by an ideal sheaf and its scheme-theoretic
+inverse image, Fulton, *Intersection Theory*, 2nd ed., Proposition 4.2(b)
+is `AtInfinity.segreClass_flat` ([FlatSegre](ConeSegre/FlatSegre.lean)).
+For a flat map of pure relative dimension it identifies the pullback of
+each Segre class on the center with the Segre class on the inverse-image
+center. The center and ambient may be nonreduced or of mixed dimension.
+
+Proposition 4.2(a) is implemented in [ProperSegre](ConeSegre/ProperSegre.lean).
+`AtInfinity.segreClass_proper_components` handles an integral target and
+any pure-dimensional source whose components dominate it: the coefficient
+is the sum of the generic lengths multiplied by the full residue degrees.
+`segreClass_proper_integral` specializes this to varieties.
+`segreClass_proper` also applies to nonreduced and reducible pure targets
+when direct image on the ambient fundamental cycles has the given integral
+degree. More generally, `segreClass_proper_scaled` transfers any integral
+cross-multiplied fundamental-cycle identity. For an irreducible nonreduced
+target and a pure-dimensional source whose components all dominate it,
+`segreClass_proper_irreducible` derives this identity outright:
+its generic length multiplies the pushed Segre class, and the weighted
+source degree multiplies the target Segre class. In particular the theorem
+does not cancel a possibly noninvertible integer in a group with torsion.
+No cancellation after pushing into the ambient Chow group is used.
+For a finite flat morphism, `segreClass_finiteFlat` computes the image
+of the Segre class of the inverse-image center using the locally free rank.
