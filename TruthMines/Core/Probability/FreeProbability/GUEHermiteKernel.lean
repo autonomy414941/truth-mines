@@ -114,23 +114,7 @@ theorem gueEigenvalueLaw_marginal (m k : ℕ) [NeZero (m+k)] :
 /-- The actual finite GUE has a simple point configuration almost surely:
 the Vandermonde density is zero at every repeated coordinate. -/
 theorem gueEigenvalueLaw_ae_injective (N : ℕ) [NeZero N] :
-    ∀ᵐ x ∂gueEigenvalueLaw N,Function.Injective x := by
-  have hS : MeasurableSet {x : Fin N→ℝ | ¬Function.Injective x} := by
-    have he : {x : Fin N→ℝ | ¬Function.Injective x}={x | vandermondeWeight x=0} := by
-      ext x
-      change (¬Function.Injective x) ↔ (Matrix.vandermonde x).det^2=0
-      rw [← Matrix.det_vandermonde_ne_zero_iff,not_not,pow_eq_zero_iff two_ne_zero]
-    rw [he]
-    exact (continuous_vandermondeWeight N).measurable (measurableSet_singleton 0)
-  rw [ae_iff,gueEigenvalueLaw,withDensity_apply _ hS]
-  calc
-    _=∫⁻ _ in {x : Fin N→ℝ | ¬Function.Injective x},(0:ℝ≥0∞) ∂standardSpectralBase N := by
-      apply lintegral_congr_ae
-      filter_upwards [ae_restrict_mem hS] with x hx
-      have hz : (Matrix.vandermonde x).det=0 := by
-        by_contra hn
-        exact hx (Matrix.det_vandermonde_ne_zero_iff.mp hn)
-      simp [vandermondeWeight,hz]
-    _=0 := lintegral_zero
+    ∀ᵐ x ∂gueEigenvalueLaw N,Function.Injective x :=
+  vandermondeLaw_ae_injective N (standardSpectralBase N) (spectralNormalizer N)
 
 end TruthMines.Core.Probability.GaussianSpectral
