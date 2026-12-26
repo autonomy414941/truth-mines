@@ -86,7 +86,7 @@ private theorem betaOne_lintegral_sqrt (k : ℝ) (hk : 0<k)
     (fun r _=>(hder r).hasDerivWithinAt) hi]
   apply setLIntegral_congr_fun measurableSet_Ioo
   intro r hr
-  change ENNReal.ofReal |2*r|*w (r^2)=ENNReal.ofReal (2*r)*ENNReal.ofReal (k*(1-r^2)^(k-1))*g (r^2)
+  change ENNReal.ofReal (abs (2*r)) * w (r^2)=ENNReal.ofReal (2*r)*ENNReal.ofReal (k*(1-r^2)^(k-1))*g (r^2)
   rw [abs_of_pos (mul_pos (by norm_num) hr.1)]
   simp only [w,mul_assoc]
 
@@ -178,7 +178,9 @@ theorem complexDiskLaw_density (k : ℝ) (hk : 0<k) :
         unfold diskLebesgueDensity
         rw [Set.indicator_of_mem (show (r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I)∈{z : ℂ|Complex.normSq z<1} from hB),
           normSq_polar_exp]
-      rw [hD,← ENNReal.ofReal_mul h0.le]
+      rw [hD]
+      simp only [Prod.fst,Prod.snd,← mul_assoc]
+      rw [← ENNReal.ofReal_mul h0.le]
       congr 2
       ring
     · rw [Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) 1 from fun h=>h1 h.2)]

@@ -229,7 +229,7 @@ private theorem fourier_reflect_conj (f : ℝ→ℂ) (ξ : ℝ) :
     simp only [Real.inner_apply,smul_eq_mul,map_mul,← Complex.exp_conj,
       map_mul,Complex.conj_ofReal,Complex.conj_I,neg_neg,Complex.ofReal_mul,Complex.ofReal_neg]
     congr 2
-    simp only [map_neg,map_ofNat,map_natCast]
+    simp only [map_neg,map_ofNat,map_natCast,Complex.conj_ofReal]
     ring)
 
 private def gammaCorr (a : ℂ) : ℝ→ℂ :=
@@ -357,7 +357,7 @@ private theorem gammaCorr_continuous_right (a : ℂ) (ha : (1/2:ℝ)<a.re) :
       have hpow : ContinuousAt (fun z : ℂ=>z^(a-1)) ((y+0:ℝ):ℂ) :=
         continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (by simpa using hy))
       have hbase : ContinuousAt (fun x : ℝ=>((y+x:ℝ):ℂ)) 0 := by fun_prop
-      exact hpow.comp hbase
+      exact ContinuousAt.comp' (f:=fun x : ℝ=>((y+x:ℝ):ℂ)) hpow hbase
     exact hc.tendsto.mono_left nhdsWithin_le_nhds
   have ht := tendsto_integral_filter_of_dominated_convergence (gammaCorrBound a) hMeas hBd hbound hLim
   change Tendsto (gammaCorr a) (𝓝[Ici (0:ℝ)] 0) (𝓝 (gammaCorr a 0))

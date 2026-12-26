@@ -75,10 +75,11 @@ theorem circleOP_reverse_last {n : ℕ} (d : CircleData n) :
   change (starReverse (circleOP d (Fin.last n))).eval z=(∏ i,(1-C (star (d.z i))*X)).eval z
   rw [starReverse_eval _ _ hz,(circleOP_spec d (Fin.last n)).2.1,circleOP_last,supportPolynomial]
   simp only [Fin.val_last,Polynomial.eval_prod,Polynomial.eval_sub,Polynomial.eval_X,Polynomial.eval_C,
-    Polynomial.eval_one,map_prod,star_sub]
+    Polynomial.eval_one,star_prod,star_sub]
   rw [show z^n=∏ _ : Fin n,z by simp,← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro i _
+  simp only [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,star_sub]
   rw [mul_sub,Complex.star_def,Complex.mul_conj,hz,Complex.ofReal_one]
   ring
 
@@ -414,7 +415,7 @@ private theorem deformedVerblunsky_actual {n : ℕ} (d : CircleData (n+1)) (k : 
 private theorem jacobiRadialFactor_at_one {n : ℕ} (d : CircleData (n+1)) (k : Fin (n+1)) :
     jacobiRadialFactor d k 1=1-star (deformedVerblunskyParameters (verblunsky d) k) := by
   rw [jacobiRadialFactor,deformedVerblunsky_actual,reverse_at_one,Complex.ofReal_one,mul_one]
-  simp only [star_mul,star_div,star_star,star_inv₀]
+  simp only [star_mul,star_div₀,star_star,star_inv₀]
   ring
 
 /-- Exact equality of the principal log sums of the actual deformed
