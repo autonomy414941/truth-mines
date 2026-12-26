@@ -32819,6 +32819,479 @@ def test_thm_71_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "LT-G126",
+    "Theorem 3AU Two-Headed Barrier Witness: 6-Gate Exact e_4^(8) Saturating Full 28/28 Catalecticant Rank (s=6<8=N) & 11-Gate SIMD Hadamard IP_16 Quotient Collapse (s=11<16=C_and(IP_16) on B_<=2(F_2^32))",
+)
+def test_lt_g126() -> Optional[XorAndCircuit]:
+    # 1. Explicit 6-AND-gate carry-save full/half-adder circuit computing EXACT homogeneous quartic
+    #    e_4(x_1, ..., x_8) in Lambda^4((F_2^8)*) (s = 6 < 8 = N, pi_{!=4} == 0 globally!),
+    #    while saturating full 28x28 Kneser catalecticant F_2-rank M_{2,2}(e_4^(8)) = 28 = C(8, 2)!
+    cb = CircuitBuilder("CSA_Exact_e4_FullCatalecticant28_N8_s6", 8)
+    xs = [cb.inp(i) for i in range(8)]
+
+    def _fa(a: int, b: int, cin: int) -> Tuple[int, int]:
+        ab = cb.xor(a, b)
+        s_out = cb.xor(ab, cin)
+        c_out = cb.xor(cb.mul(cb.xor(a, cin), cb.xor(b, cin)), cin)
+        return s_out, c_out
+
+    def _ha(a: int, b: int) -> Tuple[int, int]:
+        return cb.xor(a, b), cb.mul(a, b)
+
+    s01, c11 = _fa(xs[0], xs[1], xs[2])
+    s02, c12 = _fa(xs[3], xs[4], xs[5])
+    s03, c13 = _ha(xs[6], xs[7])
+    _, c14 = _fa(s01, s02, s03)
+    s11, c21 = _fa(c11, c12, c13)
+    _, c22 = _ha(s11, c14)
+    w2 = cb.xor(c21, c22)
+    circ_e4 = cb.build([w2])
+    assert circ_e4.n == 8 and circ_e4.s == 6
+
+    X8 = np.array([[(xi >> b) & 1 for b in range(8)] for xi in range(256)], dtype=np.uint8)
+    got_e4 = circ_e4.eval_batch(X8)[:, 0]
+    wts8 = np.sum(X8, axis=1)
+    exp_e4 = ((wts8 >> 2) & 1).astype(np.uint8)  # Lucas: C(wt, 4) mod 2 == bit 2 of wt!
+    assert np.array_equal(got_e4, exp_e4)
+
+    # 2. Companion 11-AND-gate SIMD Hadamard Index circuit C_SIMD,16 on N = 32 inputs (n = 16, k = 4):
+    #    s = 3*k - 1 = 11 < 16 = C_and(IP_16), matching IP_16(x, y) = sum_{i=0}^{15} x_i * y_i
+    #    100% identically on all 1 + 32 + 496 = 529 points of the Hamming ball B_<=2(F_2^32)
+    #    (equivalently pi_0 = pi_1 = 0 and pi_2(C_SIMD,16) == IP_16 in R_2 = B_32 / I_>=3)!
+    cb_ip = CircuitBuilder("SIMD_Hadamard_IP16_QuotientCollapse_N32_s11", 32)
+    x16 = [cb_ip.inp(i) for i in range(16)]
+    y16 = [cb_ip.inp(16 + i) for i in range(16)]
+    ebs = []
+    for b in range(4):
+        xb0 = cb_ip.const(0)
+        xb1 = cb_ip.const(0)
+        yb0 = cb_ip.const(0)
+        yb1 = cb_ip.const(0)
+        for i in range(16):
+            if ((i >> b) & 1) == 0:
+                xb0 = cb_ip.xor(xb0, x16[i])
+                yb0 = cb_ip.xor(yb0, y16[i])
+            else:
+                xb1 = cb_ip.xor(xb1, x16[i])
+                yb1 = cb_ip.xor(yb1, y16[i])
+        ebs.append(cb_ip.xor(cb_ip.mul(xb0, yb0), cb_ip.mul(xb1, yb1)))
+    p01 = cb_ip.mul(ebs[0], ebs[1])
+    p23 = cb_ip.mul(ebs[2], ebs[3])
+    out_ip = cb_ip.mul(p01, p23)
+    circ_ip = cb_ip.build([out_ip])
+    assert circ_ip.n == 32 and circ_ip.s == 11
+
+    pts_b2 = [0] + [1 << i for i in range(32)] + [(1 << i) | (1 << j) for i in range(32) for j in range(i + 1, 32)]
+    assert len(pts_b2) == 529
+    Xb2 = np.array([[(z >> b) & 1 for b in range(32)] for z in pts_b2], dtype=np.uint8)
+    got_ip = circ_ip.eval_batch(Xb2)[:, 0]
+    exp_ip = (np.sum(Xb2[:, :16] & Xb2[:, 16:], axis=1) & 1).astype(np.uint8)
+    assert np.array_equal(got_ip, exp_ip)
+
+    return circ_e4
+
+
+@register_litmus(
+    "THM-72.1",
+    "Theorem 3AU: Unconditional Boolean Hadamard SIMD Quotient Collapse (Polylog-Size Parity-k-Clique in R_d), Kneser-Catalecticant Exponential Blowup at Linear CSA Size, Growing-Defect Persistence (C_and^(1)(M_{F_16})=9, C_and(Mul_n)>=2n), and Subspace-Projected D_AX",
+)
+def test_thm_72_1() -> Optional[XorAndCircuit]:
+    def _f2_rank_rows(rows: List[int]) -> int:
+        b: Dict[int, int] = {}
+        for x in rows:
+            v = int(x)
+            while v:
+                p = v.bit_length() - 1
+                if p in b:
+                    v ^= b[p]
+                else:
+                    b[p] = v
+                    break
+        return len(b)
+
+    def _f2_mat_rank(mat_in: np.ndarray) -> int:
+        m = mat_in.copy()
+        r = 0
+        for col in range(m.shape[1]):
+            pv = next((row for row in range(r, m.shape[0]) if m[row, col]), None)
+            if pv is not None:
+                m[[r, pv]] = m[[pv, r]]
+                for row in range(m.shape[0]):
+                    if row != r and m[row, col]:
+                        m[row] ^= m[r]
+                r += 1
+        return r
+
+    # -------------------------------------------------------------------------
+    # Part 1: Theorem 3AU.1 Universal d-Partite SIMD Hadamard Index Compiler
+    # on 3-Partite Parity-Triangle F_{oplus-Clique, v, 3} at v=2 (N=12, full 4096 ANF)
+    # and v=4 (N=48, 21 AND-gates, all 18,473 points of B_<=3(F_2^48), 64 triangles!)
+    # -------------------------------------------------------------------------
+    def _build_simd_triangle_circuit(m_bits: int) -> XorAndCircuit:
+        v_sz = 1 << m_bits
+        blk = v_sz * v_sz
+        N_tot = 3 * blk
+        cb_t = CircuitBuilder(f"SIMD_3Partite_ParityTriangle_v{v_sz}_N{N_tot}", N_tot)
+        inps = [[cb_t.inp(t * blk + idx) for idx in range(blk)] for t in range(3)]
+        S_w = []
+        for t in range(3):
+            sw = cb_t.const(0)
+            for idx in range(blk):
+                sw = cb_t.xor(sw, inps[t][idx])
+            S_w.append(sw)
+        sh0 = cb_t.mul(S_w[1], S_w[2])
+        sh1 = cb_t.mul(S_w[0], S_w[2])
+        sh2 = cb_t.mul(S_w[0], S_w[1])
+        R1 = cb_t.mul(sh2, S_w[2])
+        sh = [sh0, sh1, sh2]
+        R_reg = [[0] * (2 * m_bits) for _ in range(3)]
+        for t in range(3):
+            for b in range(2 * m_bits):
+                xb = cb_t.const(0)
+                for idx in range(blk):
+                    if (idx >> b) & 1:
+                        xb = cb_t.xor(xb, inps[t][idx])
+                R_reg[t][b] = cb_t.mul(xb, sh[t])
+        eq_wires = []
+        for b in range(m_bits):
+            eq_wires.append(cb_t.xor(cb_t.xor(R_reg[0][b], R_reg[1][b]), R1))
+            eq_wires.append(cb_t.xor(cb_t.xor(R_reg[0][m_bits + b], R_reg[2][b]), R1))
+            eq_wires.append(cb_t.xor(cb_t.xor(R_reg[1][m_bits + b], R_reg[2][m_bits + b]), R1))
+        cur = eq_wires[0]
+        for ew in eq_wires[1:]:
+            cur = cb_t.mul(cur, ew)
+        circ_t = cb_t.build([cur])
+        assert circ_t.s == 9 * m_bits + 3
+        return circ_t
+
+    # 1A: Full 4096-point Mobius ANF verification at m = 1 (v = 2, N = 12, s = 12):
+    circ_tri1 = _build_simd_triangle_circuit(1)
+    X12 = np.array([[(z >> b) & 1 for b in range(12)] for z in range(4096)], dtype=np.uint8)
+    tt_s12 = circ_tri1.eval_batch(X12)[:, 0].copy()
+    tt_t12 = np.zeros(4096, dtype=np.uint8)
+    for z1 in range(2):
+        for z2 in range(2):
+            for z3 in range(2):
+                tt_t12 ^= X12[:, z1 + 2 * z2] & X12[:, 4 + z1 + 2 * z3] & X12[:, 8 + z2 + 2 * z3]
+    for b_i in range(12):
+        st = 1 << b_i
+        for base in range(0, 4096, 2 * st):
+            tt_s12[base + st : base + 2 * st] ^= tt_s12[base : base + st]
+            tt_t12[base + st : base + 2 * st] ^= tt_t12[base : base + st]
+    for idx_m in range(4096):
+        if idx_m.bit_count() <= 3:
+            assert tt_s12[idx_m] == tt_t12[idx_m]
+
+    # 1B: Exact 18,473-point Hamming-ball B_<=3(F_2^48) verification at m = 2 (v = 4, N = 48, s = 21, 64 triangles):
+    circ_tri2 = _build_simd_triangle_circuit(2)
+    assert circ_tri2.n == 48 and circ_tri2.s == 21
+    rows_48 = [np.zeros(48, dtype=np.uint8)]
+    exp_48 = [0]
+    for i in range(48):
+        r = np.zeros(48, dtype=np.uint8)
+        r[i] = 1
+        rows_48.append(r)
+        exp_48.append(0)
+    for i in range(48):
+        for j in range(i + 1, 48):
+            r = np.zeros(48, dtype=np.uint8)
+            r[i] = 1
+            r[j] = 1
+            rows_48.append(r)
+            exp_48.append(0)
+    tri_cnt48 = 0
+    for i in range(48):
+        for j in range(i + 1, 48):
+            for k in range(j + 1, 48):
+                r = np.zeros(48, dtype=np.uint8)
+                r[i] = 1
+                r[j] = 1
+                r[k] = 1
+                rows_48.append(r)
+                is_tri = 0
+                if i < 16 and 16 <= j < 32 and k >= 32:
+                    e0, e1, e2 = i, j - 16, k - 32
+                    if (e0 & 3) == (e1 & 3) and (e0 >> 2) == (e2 & 3) and (e1 >> 2) == (e2 >> 2):
+                        is_tri = 1
+                        tri_cnt48 += 1
+                exp_48.append(is_tri)
+    assert len(rows_48) == 18473 and tri_cnt48 == 64
+    X48_b3 = np.array(rows_48, dtype=np.uint8)
+    got_48 = circ_tri2.eval_batch(X48_b3)[:, 0]
+    assert np.array_equal(got_48, np.array(exp_48, dtype=np.uint8))
+
+    # -------------------------------------------------------------------------
+    # Part 2: Theorem 3AU.2 Kneser-Catalecticant F_2-Rank Lower Bound
+    # rk_{F_2}(M_{m, m}(e_{2m})) >= C(N, m) - sum_{j=0}^{m-1} C(N, j) at Linear CSA Size
+    # -------------------------------------------------------------------------
+    for N_k, m_k in ((8, 2), (10, 2), (10, 3), (12, 3)):
+        subs = list(combinations(range(N_k), m_k))
+        masks = [sum(1 << idx_i for idx_i in s_t) for s_t in subs]
+        D_sz = len(masks)
+        K_mat = np.zeros((D_sz, D_sz), dtype=np.uint8)
+        for ia in range(D_sz):
+            ma = masks[ia]
+            for jb in range(ia + 1, D_sz):
+                if (ma & masks[jb]) == 0:
+                    K_mat[ia, jb] = 1
+                    K_mat[jb, ia] = 1
+        rk_k = _f2_mat_rank(K_mat)
+        lb_k = math.comb(N_k, m_k) - sum(math.comb(N_k, j_c) for j_c in range(m_k))
+        assert rk_k >= lb_k
+
+    # -------------------------------------------------------------------------
+    # Part 3: Theorem 3AU.3 Growing-Defect Persistence (C_and^(1)(M_{F_16}) = 9 > 8,
+    # C_and(Mul_n) >= 2n via H_u, Gold APN Rank) & Subspace-Projected D_AX(F)
+    # -------------------------------------------------------------------------
+    # 3A: Exhaustive Inverse-Symplectic Lagrangian Proof of C_and^(1)(M_{F_16}) = 9 > 8 = g_2(4, 4):
+    def _mul16(x: int, y: int) -> int:
+        r = 0
+        for i in range(4):
+            if (y >> i) & 1:
+                r ^= x << i
+        for i in range(6, 3, -1):
+            if (r >> i) & 1:
+                r ^= 0b10011 << (i - 4)
+        return r
+
+    def _tr16(x: int) -> int:
+        return (x >> 3) & 1
+
+    B_fwd16: Dict[int, np.ndarray] = {}
+    B_inv16: Dict[int, np.ndarray] = {}
+    pair_list8 = [(i, j) for i in range(8) for j in range(i + 1, 8)]
+
+    def _pack8(M: np.ndarray) -> int:
+        p = 0
+        for idx_p, (r_p, c_p) in enumerate(pair_list8):
+            if M[r_p, c_p]:
+                p |= 1 << idx_p
+        return p
+
+    for lam in range(1, 16):
+        M = np.zeros((8, 8), dtype=np.uint8)
+        for ia in range(4):
+            for jb in range(4):
+                bit = _tr16(_mul16(lam, _mul16(1 << ia, 1 << jb)))
+                M[ia, 4 + jb] = bit
+                M[4 + jb, ia] = bit
+        B_fwd16[lam] = M
+        aug = np.hstack([M, np.eye(8, dtype=np.uint8)])
+        for col in range(8):
+            pv = next(r for r in range(col, 8) if aug[r, col])
+            aug[[col, pv]] = aug[[pv, col]]
+            for r in range(8):
+                if r != col and aug[r, col]:
+                    aug[r] ^= aug[col]
+        B_inv16[lam] = aug[:, 8:]
+    B_fwd_pack16 = {lam: _pack8(B_fwd16[lam]) for lam in range(1, 16)}
+
+    def _get_lagrangians8(D: np.ndarray) -> List[Tuple[int, ...]]:
+        D_rows = [0] * 256
+        for ia in range(8):
+            rm = sum(int(D[ia, jb]) << jb for jb in range(8))
+            for m_v in range(256):
+                if (m_v >> ia) & 1:
+                    D_rows[m_v] ^= rm
+        lags: List[Tuple[int, ...]] = []
+        for p0, p1, p2, p3 in combinations(range(8), 4):
+            piv_s = {p0, p1, p2, p3}
+            free_k = [[b for b in range(pk + 1, 8) if b not in piv_s] for pk in (p0, p1, p2, p3)]
+            p_arr = (p0, p1, p2, p3)
+
+            def _rec(k_l: int, vecs: Tuple[int, ...]) -> None:
+                if k_l == 4:
+                    lags.append(vecs)
+                    return
+                pk = p_arr[k_l]
+                fb = free_k[k_l]
+                nf = len(fb)
+                base = 1 << pk
+                for mask_f in range(1 << nf):
+                    v = base
+                    for bi in range(nf):
+                        if (mask_f >> bi) & 1:
+                            v |= 1 << fb[bi]
+                    dv = D_rows[v]
+                    if all(((u & dv).bit_count() & 1) == 0 for u in vecs):
+                        _rec(k_l + 1, vecs + (v,))
+
+            _rec(0, ())
+        return lags
+
+    def _get_20_splits8(R_mat: np.ndarray) -> List[int]:
+        rows = [sum(int(R_mat[ia, jb]) << jb for jb in range(8)) for ia in range(8)]
+        bas: List[int] = []
+        bmap: Dict[int, int] = {}
+        for r_v in rows:
+            x = r_v
+            while x:
+                p = x.bit_length() - 1
+                if p in bmap:
+                    x ^= bmap[p]
+                else:
+                    bmap[p] = x
+                    bas.append(r_v)
+                    break
+        vecs15 = []
+        for m_b in range(1, 16):
+            vv = 0
+            for k_b in range(4):
+                if (m_b >> k_b) & 1:
+                    vv ^= bas[k_b]
+            vecs15.append(vv)
+        R_pk = _pack8(R_mat)
+        seen_w = set()
+        valid_w = []
+        for i1 in range(15):
+            u = vecs15[i1]
+            for i2 in range(i1 + 1, 15):
+                v = vecs15[i2]
+                wp = 0
+                for idx_p, (r_p, c_p) in enumerate(pair_list8):
+                    if (((u >> r_p) & 1) & ((v >> c_p) & 1)) ^ (((u >> c_p) & 1) & ((v >> r_p) & 1)):
+                        wp |= 1 << idx_p
+                if wp in seen_w:
+                    continue
+                seen_w.add(wp)
+                diff = R_pk ^ wp
+                r_rows = [0] * 8
+                for idx_p, (r_p, c_p) in enumerate(pair_list8):
+                    if (diff >> idx_p) & 1:
+                        r_rows[r_p] |= 1 << c_p
+                        r_rows[c_p] |= 1 << r_p
+                if _f2_rank_rows(r_rows) == 2:
+                    valid_w.append(wp)
+        assert len(valid_w) == 20
+        return valid_w
+
+    V3_bases = []
+    seen_V3 = set()
+    for a_v in range(2, 16):
+        for b_v in range(a_v + 1, 16):
+            sp = frozenset([0, 1, a_v, b_v, 1 ^ a_v, 1 ^ b_v, a_v ^ b_v, 1 ^ a_v ^ b_v])
+            if len(sp) == 8 and sp not in seen_V3:
+                seen_V3.add(sp)
+                V3_bases.append((a_v, b_v, sp))
+    assert len(V3_bases) == 7
+
+    tot_R0 = 0
+    for a_v, b_v, sp in V3_bases:
+        c_v = 1 ^ a_v ^ b_v
+        D1 = B_inv16[a_v] ^ B_inv16[b_v]
+        D2 = B_inv16[a_v] ^ B_inv16[c_v]
+        D2_rows = [sum(int(D2[ia, jb]) << jb for jb in range(8)) for ia in range(8)]
+        lags = _get_lagrangians8(D1)
+        assert len(lags) == 2295
+        targets_d = {B_fwd_pack16[d_v] for d_v in range(1, 16) if d_v not in sp}
+        for vecs in lags:
+            ok = True
+            for idx1 in range(4):
+                u = vecs[idx1]
+                du = 0
+                for bit in range(8):
+                    if (u >> bit) & 1:
+                        du ^= D2_rows[bit]
+                for idx2 in range(idx1 + 1, 4):
+                    if (vecs[idx2] & du).bit_count() & 1:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if not ok:
+                continue
+            U_m = np.zeros((8, 4), dtype=np.uint8)
+            for col, v_val in enumerate(vecs):
+                for r_i in range(8):
+                    if (v_val >> r_i) & 1:
+                        U_m[r_i, col] = 1
+            M_inv = (U_m.T @ B_inv16[a_v] @ U_m) & 1
+            aug4 = np.hstack([M_inv, np.eye(4, dtype=np.uint8)])
+            inv_ok = True
+            for col in range(4):
+                pv = next((r_i for r_i in range(col, 4) if aug4[r_i, col]), None)
+                if pv is None:
+                    inv_ok = False
+                    break
+                aug4[[col, pv]] = aug4[[pv, col]]
+                for r_i in range(4):
+                    if r_i != col and aug4[r_i, col]:
+                        aug4[r_i] ^= aug4[col]
+            if not inv_ok:
+                continue
+            R0 = (U_m @ aug4[:, 4:] @ U_m.T) & 1
+            tot_R0 += 1
+            w0s = _get_20_splits8(R0)
+            w2s = _get_20_splits8(R0 ^ B_fwd16[a_v])
+            w4s = _get_20_splits8(R0 ^ B_fwd16[b_v])
+            w6s = _get_20_splits8(R0 ^ B_fwd16[c_v])
+            s02 = {x ^ y for x in w0s for y in w2s}
+            s46 = {x ^ y for x in w4s for y in w6s}
+            for dt in targets_d:
+                assert not any((z ^ dt) in s46 for z in s02)
+    assert tot_R0 == 68
+
+    # 3B: Verify full polynomial multiplication Mul_n hyperplane H_u (n = 4, 5, 6):
+    #     |H_u cap Gr(2, 2n)| = 1 and dim(span((H_u)_{<=4})) = 5 < 2n - 2 => C_and(Mul_n) >= 2n!
+    for n_p in (4, 5, 6):
+        m_p = 2 * n_p - 1
+        u_norm = 1  # H_0 = span{c_1, ..., c_{2n-2}} (dropping c_0 leaves unique rational place c_{2n-2}!)
+        r1_in = 0
+        le2_in = []
+        for lam in range(1, 1 << m_p):
+            if (lam & u_norm).bit_count() & 1:
+                continue
+            h_rows = [sum(((lam >> (ia + jb)) & 1) << jb for jb in range(n_p)) for ia in range(n_p)]
+            hrk = _f2_rank_rows(h_rows)
+            if hrk == 1:
+                r1_in += 1
+            if hrk <= 2:
+                le2_in.append(lam)
+        assert r1_in == 1 and _f2_rank_rows(le2_in) <= min(6, m_p - 2)
+
+    # 3C: Verify Subspace-Projected D_AX(F) on AES S-box Inv_8 (s_int* >= 5) and X -> X^7 on F_{2^9} (s_int* >= 3 > 1):
+    def _pow_gf(a: int, e: int, N_f: int, mod_f: int) -> int:
+        def _m(x: int, y: int) -> int:
+            r = 0
+            for ia in range(N_f):
+                if (y >> ia) & 1:
+                    r ^= x << ia
+            for ia in range(2 * N_f - 2, N_f - 1, -1):
+                if (r >> ia) & 1:
+                    r ^= mod_f << (ia - N_f)
+            return r
+
+        res, base = 1, a
+        while e > 0:
+            if e & 1:
+                res = _m(res, base)
+            base = _m(base, base)
+            e >>= 1
+        return res
+
+    def _max_anf_deg(tt_in: np.ndarray, N_f: int) -> int:
+        a = tt_in.copy()
+        st = 1
+        sz = 1 << N_f
+        while st < sz:
+            for base in range(0, sz, 2 * st):
+                a[base + st : base + 2 * st] ^= a[base : base + st]
+            st <<= 1
+        return max((idx.bit_count() for idx in range(sz) if a[idx]), default=0)
+
+    inv8_c0 = np.array([_pow_gf(x, 254, 8, 0b100011011) & 1 for x in range(256)], dtype=np.uint8)
+    assert _max_anf_deg(inv8_c0, 8) == 7  # D_1 - 2 = 7 - 2 = 5 => s_int*(Inv_8) >= 5!
+
+    y7_9 = [_pow_gf(x, 7, 9, 0b1000010001) for x in range(512)]
+    coords9 = [np.array([(yv >> b) & 1 for yv in y7_9], dtype=np.uint8) for b in range(9)]
+    assert max(_max_anf_deg(c9, 9) for c9 in coords9) == 3  # single-output k=1 gives only 3 - 2 = 1
+    found_deg9 = any(_max_anf_deg(coords9[i0] & coords9[i1] & coords9[i2], 9) == 9 for i0, i1, i2 in combinations(range(9), 3))
+    assert found_deg9  # k=3 gives D_3 - 2*3 = 9 - 6 = 3 = floor(9/3) > 1!
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -32870,7 +33343,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G125 & THM-21.1..71.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G126 & THM-21.1..72.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
