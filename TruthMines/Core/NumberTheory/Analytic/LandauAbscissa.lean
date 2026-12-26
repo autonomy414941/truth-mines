@@ -59,7 +59,7 @@ theorem not_analyticAt_of_eq_LSeries_at_abscissa
   have hDiff : DifferentiableOn ℂ F (Metric.ball (x:ℂ) (3*r/4)) := by
     intro z hz
     apply (hball ?_).differentiableAt.differentiableWithinAt
-    calc dist z (σ:ℂ) ≤ dist z (x:ℂ)+dist (x:ℂ) (σ:ℂ) := dist_triangle .. 
+    calc dist z (σ:ℂ) ≤ dist z (x:ℂ)+dist (x:ℂ) (σ:ℂ) := dist_triangle ..
          _ < r := by
            rw [Complex.isometry_ofReal.dist_eq,Real.dist_eq,abs_of_pos (sub_pos.mpr hx)]
            have hz' := Metric.mem_ball.mp hz

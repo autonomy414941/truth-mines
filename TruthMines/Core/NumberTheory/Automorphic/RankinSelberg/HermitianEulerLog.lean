@@ -43,10 +43,11 @@ theorem hasSum_hermitian_log_product (a : Multiset ℂ) (u : ℂ)
     rw [Complex.ofReal_div,←hp]
     simp only [div_eq_mul_inv]
     rw [← Multiset.sum_map_mul_right, ← Multiset.sum_map_mul_right]
-    simp only [Multiset.map_map, Function.comp_def, mul_pow, div_eq_mul_inv]
+    simp only [mul_pow, div_eq_mul_inv]
     apply congrArg Multiset.sum
     apply Multiset.map_congr rfl
     intro z _
+    push_cast
     ring
   have hlog (v : Multiset ℂ) (hv : ∀ z∈v,‖z*u‖<1) :
       HasSum (fun k : ℕ=>(v.map fun z=>(z*u)^(k+1)/((k+1:ℕ):ℂ)).sum)
@@ -54,9 +55,15 @@ theorem hasSum_hermitian_log_product (a : Multiset ℂ) (u : ℂ)
     induction v using Multiset.induction_on with
     | empty => simp [hasSum_zero]
     | cons z v ih =>
+      have hz : ‖z*u‖<1 := hv z (Multiset.mem_cons_self z v)
+      have hv' : ∀ w∈v,‖w*u‖<1 := fun w hw=>hv w (Multiset.mem_cons_of_mem hw)
+      have h₁ : HasSum (fun k : ℕ=>(z*u)^(k+1)/((k+1:ℕ):ℂ))
+          (-Complex.log (1-z*u)) := by
+        simpa only [Nat.cast_add,Nat.cast_one] using
+          (Complex.hasSum_taylorSeries_neg_log' (z:=z*u) hz)
+      have h₂ := ih hv'
       simp only [Multiset.map_cons,Multiset.sum_cons]
-      exact (Complex.hasSum_taylorSeries_neg_log' (hv z (Multiset.mem_cons_self _ _))).add
-        (ih fun w hw=>hv w (Multiset.mem_cons_of_mem hw))
+      exact h₁.add h₂
   have hexp (v : Multiset ℂ) : Complex.exp v.sum=(v.map Complex.exp).prod := by
     induction v using Multiset.induction_on with
     | empty => simp

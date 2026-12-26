@@ -48,8 +48,21 @@ theorem exists_norm_power_sum_ge_one_of_det_unit
       have hcard : B.card=k := by
         have heq : B=(Finset.antidiagonal k).erase (k,0) := by
           ext u
-          simp only [B,Finset.mem_filter,Finset.mem_erase,Finset.mem_antidiagonal,Prod.ext_iff]
-          omega
+          constructor
+          · intro hu
+            obtain ⟨hu,hu'⟩ := Finset.mem_filter.mp hu
+            refine Finset.mem_erase.mpr ⟨?_,hu⟩
+            intro h
+            rw [h] at hu'
+            exact (lt_irrefl _ hu')
+          · intro hu
+            obtain ⟨hne,hu⟩ := Finset.mem_erase.mp hu
+            refine Finset.mem_filter.mpr ⟨hu,?_⟩
+            have hs := Finset.mem_antidiagonal.mp hu
+            by_contra hn
+            have h₁ : u.1=k := by omega
+            have h₂ : u.2=0 := by omega
+            exact hne (Prod.ext h₁ h₂)
         rw [heq,Finset.card_erase_of_mem (by simp),Finset.Nat.card_antidiagonal]
         omega
       have hlt (u : ℕ×ℕ) (hu : u∈B) :
@@ -72,7 +85,7 @@ theorem exists_norm_power_sum_ge_one_of_det_unit
       change (k:ℝ)*‖e k‖=‖∑ u∈B,(-1:ℂ)^u.1*e u.1*p u.2‖ at hrec'
       have hnow : ‖e k‖<1 := by
         have h := hrec'.trans_lt hsum
-        exact (mul_lt_mul_left₀ (by exact_mod_cast hkp)).mp (by simpa only [mul_one] using h)
+        exact (mul_lt_mul_iff_of_pos_left (by exact_mod_cast hkp : (0:ℝ)<k)).mp (by simpa only [mul_one] using h)
       exact ⟨hnow.le,fun _=>hnow⟩
   have hlt := (he N le_rfl).2 hN
   rw [heN,hd] at hlt

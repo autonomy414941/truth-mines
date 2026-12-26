@@ -25,7 +25,7 @@ theorem hermitianReflect_analyticAt {f : ℂ→ℂ} {z : ℂ}
   apply DifferentiableOn.analyticAt _ hU
   intro w hw
   have h' := (hball (conj w) hw).differentiableAt.conj_conj
-  exact (by simpa [hermitianReflect,Function.comp_def] using h' :
+  exact (by simpa [hermitianReflect,Function.comp_def] using! h' :
     DifferentiableAt ℂ (hermitianReflect f) w).differentiableWithinAt
 
 theorem hermitianReflect_meromorphicAt {f : ℂ→ℂ} {z : ℂ}

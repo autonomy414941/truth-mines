@@ -16,7 +16,7 @@ preserves the nonnegative series, including its abscissa.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-open Matrix NumberField Filter Topology Set
+open Matrix NumberField Filter Topology Set IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
 open scoped Classical
 namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
@@ -44,7 +44,7 @@ theorem primePowerFiber_finite (m : ℕ) : Finite {x : PrimePowerIndex F//primeP
     have h₁ : 2≤x.val.1.val.asIdeal.absNorm := HeightOneSpectrum.one_lt_absNorm _
     have h₂ : x.val.2+1≤m := by
       calc _ ≤ primePowerNorm F x.val :=
-            (Nat.lt_two_pow_self _).le.trans (Nat.pow_le_pow_left h₁ _)
+            Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left h₁ _)
            _=m := x.property
     omega
   let e (x : B) : A×Fin (m+1) := (⟨x.val.1.val,hq x⟩,⟨x.val.2,hk x⟩)
@@ -91,7 +91,10 @@ private theorem summable_real_grouping (hc : ∀ x,0≤c x) (s : ℝ) :
     change c x.2.val/(primePowerNorm F x.2.val:ℝ)^s=c x.2.val/(x.1:ℝ)^s
     rw [x.2.property]
   have hg := summable_sigma_of_nonneg (fun x : Σ m,{x : PrimePowerIndex F//primePowerNorm F x=m}=>hb x.1 x.2)
-  rw [←e.summable_iff,show (fun x=>c (e x)/(primePowerNorm F (e x):ℝ)^s)=
+  rw [←e.summable_iff]
+  change Summable (fun m=>primePowerCoefficient F c m/(m:ℝ)^s) ↔
+    Summable (fun x=>c (e x)/(primePowerNorm F (e x):ℝ)^s)
+  rw [show (fun x=>c (e x)/(primePowerNorm F (e x):ℝ)^s)=
     (fun x=>b x.1 x.2) from funext heq,hg]
   simp only [hfin,true_and,hsum]
 
@@ -165,10 +168,10 @@ theorem not_summable_prime_reciprocal :
         (PrimeDensity.weight 1 v.val : ℂ)) := by
       apply Complex.summable_ofReal.mpr
       simpa [PrimeDensity.weight,Real.rpow_neg_one] using h
-    change Summable ((fun v : FinPlace K=>(PrimeDensity.weight 1 v:ℂ)) ∘
-      (Subtype.val : {v : FinPlace K//v∉F}→FinPlace K)) at h'
-    rw [summable_subtype_iff_indicator] at h'
-    convert h' using 1
+    have hi := (summable_subtype_iff_indicator
+      (s:=(F : Set (FinPlace K))ᶜ)
+      (f:=fun v : FinPlace K=>(PrimeDensity.weight 1 v:ℂ))).mp h'
+    convert hi using 1
     funext v
     by_cases hv : v∈F <;> simp [f,hv]
   have hz := PrimeDensity.hasMean_zero hsum
