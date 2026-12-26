@@ -468,11 +468,5 @@ reducible smooth schemes. Tensor product of sheaves is addition in N¹. -/
     rw [add_zero] at H
     exact (add_left_cancel ((add_zero _).trans H)).symm
 
-/-- On an actual invertible module the homomorphism evaluates to the
-geometric divisor class of that module on the fundamental cycle. -/
-@[simp] theorem numericalPicardHom_line {M : X.Modules} (hM : IsRankOneSchemeModule M) :
-    numericalPicardHom s d (sitePicardGroupMk X.sheaf
-      ⟨M,(locallyInhabited_frame_iff_scheme M).mpr hM⟩) = numericalDivisorClass s d hM := rfl
-
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
