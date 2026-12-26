@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Tactic.Ring
+public import TruthMines.Core.LinearAlgebra.Determinant.MonicEvaluation
 
 /-! # Exact tilted standard Gaussian moments via native Hermite polynomials -/
 
@@ -51,28 +52,17 @@ theorem integrable_gaussianTiltedMonomial (n : ℕ) (z : ℂ) :
 
 theorem det_hermite_evaluation {N : ℕ} (a : Fin N→ℂ) :
     (Matrix.of fun i j=>aeval (a i) (hermite j.val)).det=(Matrix.vandermonde a).det := by
-  let C : Matrix (Fin N) (Fin N) ℂ := fun i j=>((hermite j.val).coeff i.val:ℂ)
-  have hC : C.IsUpperTriangular := by
-    intro i j hij
-    change ((hermite j.val).coeff i.val:ℂ)=0
-    rw [coeff_hermite_of_lt (show j.val < i.val from hij),Int.cast_zero]
-  have hdet : C.det=1 := by
-    rw [Matrix.det_of_isUpperTriangular hC]
-    simp [C]
-  have hm : (Matrix.of fun i j=>aeval (a i) (hermite j.val))=Matrix.vandermonde a*C := by
-    ext i j
-    change aeval (a i) (hermite j.val)=(Matrix.vandermonde a*C) i j
-    rw [aeval_eq_sum_range' (p:=hermite j.val) (n:=N) (by rw [natDegree_hermite]; exact j.isLt)]
-    simp_rw [zsmul_eq_mul]
-    change (∑ x ∈ range N, (↑((hermite j.val).coeff x):ℂ)*a i ^ x) =
-      ∑ k : Fin N,a i ^ k.val*(↑((hermite j.val).coeff k.val):ℂ)
-    calc
-      _ = ∑ k ∈ range N,a i ^ k * (↑((hermite j.val).coeff k):ℂ) := by
-        apply sum_congr rfl
-        intro k _
-        ring
-      _ = _ := (Fin.sum_univ_eq_sum_range (fun k : ℕ=>a i ^ k*(↑((hermite j.val).coeff k):ℂ)) N).symm
-  rw [hm,Matrix.det_mul,hdet,mul_one]
+  let p : Fin N→ℂ[X] := fun j=>(hermite j.val).map (Int.castRingHom ℂ)
+  have hp (j : Fin N) : IsMonicOfDegree (p j) j.val := by
+    refine ⟨?_,(hermite_monic _).map _⟩
+    dsimp only [p]
+    rw [natDegree_map_eq_of_injective (Int.cast_injective) _,natDegree_hermite]
+  have h (i j : Fin N) : aeval (a i) (hermite j.val)=(p j).eval (a i) := by
+    dsimp only [p]
+    rw [eval_map]
+    rfl
+  simp_rw [h]
+  exact TruthMines.Core.LinearAlgebra.det_monic_evaluation a p hp
 
 theorem det_vandermonde_scale {N : ℕ} (a : Fin N→ℂ) (z : ℂ) :
     (Matrix.vandermonde (fun i=>z*a i)).det=

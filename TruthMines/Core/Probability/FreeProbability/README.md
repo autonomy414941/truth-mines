@@ -630,3 +630,48 @@ N! ∏ⱼ₌₀^(N−1) j! (M−N+j)!.
   the result to the existing native 1/N-normalized Wishart model.
 
 No asymptotic universality, scaling limit or mass gap is asserted.
+
+### Finite complex Wishart Laguerre determinantal point process
+
+References: S. Lalley, [*Gaussian Unitary Ensemble: The Eigenvalue
+Point Process*](https://galton.uchicago.edu/~lalley/Courses/386/GUE.pdf),
+Section 2.2, Corollary 2 (complex Wishart); P. J. Forrester,
+*Log-Gases and Random Matrices* (2010), Chapter 5 and
+Propositions 5.2.1–5.2.2 (gap determinant); and P. J. Forrester and
+A. K. Trinh, [arXiv:1710.07387](https://arxiv.org/abs/1710.07387),
+equations (2.3)–(2.7). For every positive finite rank and nonnegative
+rectangular excess α, the actual nonzero complex Wishart eigenvalues
+from the preceding section have the Laguerre determinantal process.
+
+* `GaussianSpectral.laguerrePoly_rodrigues` identifies the polynomial
+  family with the standard monic generalized Laguerre polynomials
+  `(-1)^n n! L_n^α` by its Rodrigues derivative formula. The exact
+  fixed-parameter three-term recurrence, monicity and derivative
+  identities hold for all degrees.
+* `laguerre_orthogonal` gives the exact orthogonality in the native
+  gamma probability, with squared norm `n! (α+n)!/α!`; the proof
+  uses exact gamma moments and algebraic integration by parts.
+  `normalizedLaguerre_orthonormal` gives the actual normalized
+  polynomial features.
+* `laguerreEigenvalueLaw_eq_projection` identifies the native
+  spectral measure with its rank-N orthogonal projection law.
+  This uses the common monic-polynomial Vandermonde evaluation
+  determinant, which also replaces the preceding Hermite-specific
+  proof in place.
+* `laguerre_factorialMeasure_lebesgue` gives the actual factorial
+  correlation measure for every order, summing over injective
+  selections of eigenvalue labels, with the classical determinant
+  of the Lebesgue Laguerre kernel. Beyond the rank the measure and
+  determinant are zero. The common projection transport theorem
+  also now proves the GUE weighted marginals and factorial
+  measures, with their original statements unchanged.
+* `laguerreKernel_CD`, `laguerreKernel_CD_div`, and
+  `laguerreLebesgueKernel_CD` prove the usual Christoffel–Darboux
+  formula, in denominator-free form also on the diagonal.
+  `laguerreEigenvalueLaw_gap` identifies the exact probability
+  of no eigenvalue in any Borel set with the finite Gram
+  determinant on its complement.
+
+This is the finite theorem for the actual complex Wishart ensemble,
+not a claim about a limiting Bessel or Airy kernel, asymptotic
+universality, or a physical mass gap.

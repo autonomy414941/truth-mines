@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.FreeProbability.GUEHermiteKernel
-public import TruthMines.Core.Probability.PointProcess.ProjectionFactorial
+public import TruthMines.Core.Probability.PointProcess.ProjectionWeighted
 
 /-! # Christoffel–Darboux and the Lebesgue factorial correlation measures -/
 
@@ -71,29 +71,19 @@ theorem gueKernel_christoffelDarboux_div (n : ℕ) {x y : ℝ} (h : x≠y) :
 /-- The standard Lebesgue Hermite kernel: the one-coordinate Gaussian
 density is split into a square-root factor on each side. -/
 def gueLebesgueKernel (N : ℕ) (x y : ℝ) : ℂ :=
-  (Real.sqrt (gaussianPDFReal 0 1 x):ℂ)*gueKernel N x y*(Real.sqrt (gaussianPDFReal 0 1 y):ℂ)
+  weightedKernel (gaussianPDFReal 0 1) (gueKernel N) x y
 
 def gueLebesgueCorrelation (N : ℕ) (x : Fin k→ℝ) : ℂ :=
   correlationDeterminant (gueLebesgueKernel N) x
 
 theorem gueLebesgueCorrelation_eq (x : Fin k→ℝ) :
     gueLebesgueCorrelation N x=
-      ((∏ i,gaussianPDFReal 0 1 (x i):ℝ):ℂ)*gueCorrelation N x := by
-  let D : Matrix (Fin k) (Fin k) ℂ := Matrix.diagonal fun i=>(Real.sqrt (gaussianPDFReal 0 1 (x i)):ℂ)
-  let B : Matrix (Fin k) (Fin k) ℂ := Matrix.of fun i j=>gueKernel N (x i) (x j)
-  have he : (Matrix.of fun i j=>gueLebesgueKernel N (x i) (x j))=D*B*D := by
-    ext i j
-    simp [D,B,gueLebesgueKernel,Matrix.diagonal_mul,Matrix.mul_diagonal]
-  rw [gueLebesgueCorrelation,correlationDeterminant,he,Matrix.det_mul,Matrix.det_mul]
-  change D.det*gueCorrelation N x*D.det=_
-  rw [show D.det*gueCorrelation N x*D.det=D.det^2*gueCorrelation N x by ring]
-  change (Matrix.diagonal (fun i : Fin k=>(Real.sqrt (gaussianPDFReal 0 1 (x i)):ℂ))).det^2*gueCorrelation N x=_
-  rw [Matrix.det_diagonal,← Finset.prod_pow]
-  simp_rw [← Complex.ofReal_pow,Real.sq_sqrt (gaussianPDFReal_nonneg 0 1 _),Complex.ofReal_prod]
+      ((∏ i,gaussianPDFReal 0 1 (x i):ℝ):ℂ)*gueCorrelation N x :=
+  weightedCorrelation_eq _ (gaussianPDFReal_nonneg 0 1) _ x
 
 theorem gueLebesgueCorrelation_re (x : Fin k→ℝ) :
-    (gueLebesgueCorrelation N x).re=(∏ i,gaussianPDFReal 0 1 (x i))*(gueCorrelation N x).re := by
-  rw [gueLebesgueCorrelation_eq,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+    (gueLebesgueCorrelation N x).re=(∏ i,gaussianPDFReal 0 1 (x i))*(gueCorrelation N x).re :=
+  weightedCorrelation_re _ (gaussianPDFReal_nonneg 0 1) _ x
 
 theorem gueLebesgueCorrelation_re_nonneg (x : Fin k→ℝ) : 0≤(gueLebesgueCorrelation N x).re := by
   rw [gueLebesgueCorrelation_re]
@@ -103,22 +93,11 @@ theorem gueEigenvalueLaw_marginal_lebesgue (m k : ℕ) [NeZero (m+k)] :
     Measure.map (fun z : Fin (m+k)→ℝ=>z∘Fin.natAdd m) (gueEigenvalueLaw (m+k))=
       (volume : Measure (Fin k→ℝ)).withDensity (fun z=>
         ENNReal.ofReal ((m.factorial:ℝ)*(gueLebesgueCorrelation (m+k) z).re/(m+k).factorial)) := by
-  have hg : Measurable (fun z : Fin k→ℝ=>∏ i : Fin k,gaussianPDF 0 1 (z i)) :=
-    Finset.measurable_prod _ (fun i _=>(measurable_gaussianPDF 0 1).comp (measurable_pi_apply i))
-  have hd : Measurable (fun z : Fin k→ℝ=>ENNReal.ofReal
-      ((m.factorial:ℝ)*(gueCorrelation (m+k) z).re/(m+k).factorial)) :=
-    ENNReal.measurable_ofReal.comp ((measurable_const.mul (Complex.measurable_re.comp
-      (measurable_featureDet (gueFeatures (m+k)) gueFeatures_measurable))).div_const _)
-  rw [gueEigenvalueLaw_marginal,standardSpectralBase_lebesgue,← withDensity_mul _ hg hd]
-  congr 1
-  funext x
-  change (∏ i : Fin k,ENNReal.ofReal (gaussianPDFReal 0 1 (x i))) *
-    ENNReal.ofReal ((m.factorial:ℝ)*(gueCorrelation (m+k) x).re/(m+k).factorial)=_
-  rw [← ENNReal.ofReal_prod_of_nonneg (fun i _=>gaussianPDFReal_nonneg 0 1 (x i)),
-    ← ENNReal.ofReal_mul (prod_nonneg fun i _=>gaussianPDFReal_nonneg 0 1 (x i))]
-  congr 1
-  rw [gueLebesgueCorrelation_re]
-  ring
+  rw [gueEigenvalueLaw_eq_projection]
+  exact law_marginal_weighted standardNormal volume (gaussianPDFReal 0 1)
+    (gaussianPDFReal_nonneg 0 1) (measurable_gaussianPDFReal 0 1)
+    (gaussianReal_of_var_ne_zero 0 one_ne_zero) m k (gueFeatures (m+k))
+    gueFeatures_measurable gueFeatures_pair_integrable gueFeatures_orthonormal
 
 /-- The k-point factorial correlation measure of the actual size m+k
 GUE, with the classical Hermite determinant as its Lebesgue density. -/
@@ -127,17 +106,11 @@ theorem gue_factorial_correlation_lebesgue (m k : ℕ) [NeZero (m+k)] :
       (fun z : Fin (m+k)→ℝ=>z∘Fin.natAdd m) (gueEigenvalueLaw (m+k))=
       (volume : Measure (Fin k→ℝ)).withDensity
         (fun z=>ENNReal.ofReal (gueLebesgueCorrelation (m+k) z).re) := by
-  rw [gueEigenvalueLaw_marginal_lebesgue,← withDensity_smul' _ _ (by simp)]
-  congr 1
-  funext x
-  change ((m+k).descFactorial k:ℝ≥0∞)*ENNReal.ofReal
-    ((m.factorial:ℝ)*(gueLebesgueCorrelation (m+k) x).re/(m+k).factorial)=_
-  rw [← ENNReal.ofReal_natCast,← ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  have h := Nat.factorial_mul_descFactorial (n:=m+k) (k:=k) (by omega : k≤m+k)
-  rw [Nat.add_sub_cancel_right,mul_comm] at h
-  have hR : ((m+k).descFactorial k:ℝ)*(m.factorial:ℝ)=((m+k).factorial:ℝ) := by exact_mod_cast h
-  rw [← mul_div_assoc,← mul_assoc,hR,mul_div_cancel_left₀ _ (by exact_mod_cast Nat.factorial_ne_zero (m+k))]
+  rw [gueEigenvalueLaw_eq_projection]
+  exact law_factorial_correlation_weighted standardNormal volume (gaussianPDFReal 0 1)
+    (gaussianPDFReal_nonneg 0 1) (measurable_gaussianPDFReal 0 1)
+    (gaussianReal_of_var_ne_zero 0 one_ne_zero) m k (gueFeatures (m+k))
+    gueFeatures_measurable gueFeatures_pair_integrable gueFeatures_orthonormal
 
 /-- Literal factorial moment measure: sum over all injective selections
 of k labels from the actual native GUE's unordered eigenvalue law. -/
@@ -145,9 +118,11 @@ theorem gue_factorialMeasure_lebesgue (m k : ℕ) [NeZero (m+k)] :
     factorialMeasure (gueEigenvalueLaw (m+k)) k=
       (volume : Measure (Fin k→ℝ)).withDensity
         (fun z=>ENNReal.ofReal (gueLebesgueCorrelation (m+k) z).re) := by
-  rw [gueEigenvalueLaw_eq_projection,law_factorialMeasure (gueFeatures (m+k)) gueFeatures_measurable,
-    ← gueEigenvalueLaw_eq_projection]
-  exact gue_factorial_correlation_lebesgue m k
+  rw [gueEigenvalueLaw_eq_projection]
+  exact law_factorialMeasure_weighted standardNormal volume (gaussianPDFReal 0 1)
+    (gaussianPDFReal_nonneg 0 1) (measurable_gaussianPDFReal 0 1)
+    (gaussianReal_of_var_ne_zero 0 one_ne_zero) m k (gueFeatures (m+k))
+    gueFeatures_measurable gueFeatures_pair_integrable gueFeatures_orthonormal
 
 theorem gue_factorialMeasure_zero (N k : ℕ) [NeZero N] (h : N<k) :
     factorialMeasure (gueEigenvalueLaw N) k=0 :=
