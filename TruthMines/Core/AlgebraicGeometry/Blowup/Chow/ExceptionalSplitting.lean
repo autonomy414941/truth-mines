@@ -75,23 +75,5 @@ theorem exceptionalFamily_exact : Function.Exact (J) (B₀) := by
       (b ≫ s) (i ≫ s) s (e) rfl rfl rfl p) (z p)
     exact tr.trans ((congrArg (properChowPush i s p) (congrFun hz p)).trans (map_zero _))
 
-include off cover hb in
-/-- The retraction is fixed geometrically and is not an abstract
-choice of a splitting of a short exact sequence of abelian groups. -/
-def exceptionalFamilyEquiv (h : LocallyRegularSequence j.ker 1) :
-    Graded.Family (b ≫ s) ≃ₗ[ℤ] (Fin n → Graded.Family (i ≫ s)) × Graded.Family s := by
-  let J₁ := (J).toIntLinearMap
-  let B₁ := (B₀).toIntLinearMap
-  let R := (exceptionalFamilyRetraction j h (b ≫ s) n g (i ≫ s) (e) H).toIntLinearMap
-  have ex : Function.Exact J₁ B₁ := exceptionalFamily_exact b i j g sq u v w off cover hb n s H
-  have sur : Function.Surjective B₁ := by
-    intro y
-    have l (p : ℤ) := (chow_envelope_exact b s hb p).2 (y p)
-    choose z hz using l
-    exact ⟨z,funext hz⟩
-  have left : R.comp J₁ = LinearMap.id := by
-    apply LinearMap.ext
-    exact exceptionalFamily_recover j h (b ≫ s) n g (i ≫ s) (e) H
-  exact (ex.splitInjectiveEquiv sur ⟨R,left⟩).1
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end
