@@ -90,7 +90,7 @@ theorem pulledFiniteOpen_range : Set.range (pulledFiniteOpen f E r he) = Set.ran
   have h₂ := range_of_pullback_square (completionBaseMap_infinity_cartesian f E r he)
   rw [VectorTotalSpace.infinity_complement,VectorTotalSpace.infinity_complement] at h₂
   rw [h₁]
-  exact (Set.compl_injective h₂).symm
+  exact (compl_injective h₂).symm
 
 /-- Two coordinatizations of the same genuine affine open, over the test center. -/
 def finiteOpenReindex : VectorTotalSpace.total F r hf ≅ VectorTotalSpace.total F r hf :=

@@ -100,7 +100,7 @@ theorem push_signed_universal_kernel :
   apply Finset.sum_congr rfl
   intro i _
   congr 1
-  have ht : Commute (T : fieldChowFamily σ → fieldChowFamily σ)
+  have ht : Function.Commute (T : fieldChowFamily σ → fieldChowFamily σ)
       (chowChernFamily (G.obj E) σ r hG i.val) :=
     fun a ↦ lineCap_chowChernFamily σ (G.obj E) r hG hM i.val a
   rw [Columns.rep_apply,ht.iterate_left (r-i.val) y]

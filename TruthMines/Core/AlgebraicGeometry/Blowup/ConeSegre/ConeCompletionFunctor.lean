@@ -57,7 +57,6 @@ theorem namedCompletionMap_closed [IsClosedImmersion f] : IsClosedImmersion (nam
   unfold namedCompletionMap segreCompletionMap
   infer_instance
 
-omit e in
 private theorem namedTime_effective (K : Z.IdealSheafData) (g : Z ⟶ X) (eK : K=I.comap g) :
     IsEffectiveCartierIdeal ((I.map (axisZero X)).comap (projection (K.map (axisZero Z)) ≫ affineTimeMap g)) := by
   subst K
