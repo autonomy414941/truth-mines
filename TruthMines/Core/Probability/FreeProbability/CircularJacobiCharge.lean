@@ -165,8 +165,9 @@ private theorem halfAngle_integral (f : ℂ→ℝ≥0∞) (hf : Measurable f) :
   have hm : Measurable (fun z : UN 1=>f (un1Entry z)) := hf.comp continuous_un1Entry.measurable
   have he : (∫⁻ z : UN 1,f (un1Entry z) ∂unHaar 1)=
       ENNReal.ofReal ((2*π)⁻¹)*(∫⁻ x in Set.Ioo (-π) π,f (-Complex.exp ((x:ℂ)*Complex.I))) := by
+    have hrot : Measurable (fun z : UN 1=>f (un1Entry (negPhase*z))) := hm.comp hR.measurable
     rw [← hR.map_eq,lintegral_map hm hR.measurable,← jacobiAngleUnitary_law,
-      lintegral_map (by fun_prop) continuous_jacobiAngleUnitary.measurable,lintegral_smul_measure]
+      lintegral_map hrot continuous_jacobiAngleUnitary.measurable,lintegral_smul_measure]
     simp [un1Entry_mul,negPhase,jacobiAngleUnitary_entry,smul_eq_mul]
   have hImage : (fun θ : ℝ=>2*θ) '' Set.Ioo (-(π/2)) (π/2)=Set.Ioo (-π) π := by
     ext t
@@ -225,7 +226,9 @@ private theorem diskPolar_radial_factor (k : ℝ) (δ : ℂ) (hk : 0<k)
       jacobiChargeWeight δ (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))=
       ENNReal.ofReal (k/π*Real.exp (2*δ.im*θ))*
         ENNReal.ofReal (r^(k+2*δ.re)*(2*Real.cos θ-r)^(k-1)) := by
-  rw [diskLebesgueDensity,Set.indicator_of_mem ((shifted_in_disk r θ hr.1).mpr hr.2),
+  have hD : (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))∈
+      {z : ℂ|Complex.normSq z<1} := (shifted_in_disk r θ hr.1).mpr hr.2
+  rw [diskLebesgueDensity,Set.indicator_of_mem hD,
     shifted_normSq,charge_polar_shift δ r θ hr.1 hθ]
   have hshift : 1-(1-2*r*Real.cos θ+r^2)=r*(2*Real.cos θ-r) := by ring
   rw [hshift,Real.mul_rpow hr.1.le (sub_nonneg.mpr hr.2.le),
@@ -259,14 +262,16 @@ private theorem diskPolar_radial_integral (k : ℝ) (δ : ℂ) (hk : 0<k)
     apply lintegral_congr
     intro r
     by_cases hr : 0<r
-    · rw [Set.indicator_of_mem hr]
+    · rw [Set.indicator_of_mem (show r∈Set.Ioi (0:ℝ) from hr)]
       by_cases hB : r<R
       · rw [Set.indicator_of_mem (show r∈Set.Ioo (0:ℝ) R from ⟨hr,hB⟩)]
         exact diskPolar_radial_factor k δ hk θ hθ r ⟨hr,hB⟩
       · rw [Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) R from fun h=>hB h.2)]
         unfold F diskLebesgueDensity
-        rw [Set.indicator_of_notMem (fun h=>hB ((shifted_in_disk r θ hr).mp h)),mul_zero,zero_mul]
-    · rw [Set.indicator_of_notMem hr,Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) R from fun h=>hr h.1)]
+        have hD : (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))∉{z : ℂ|Complex.normSq z<1} :=
+          fun h=>hB ((shifted_in_disk r θ hr).mp h)
+        rw [Set.indicator_of_notMem hD,mul_zero,zero_mul]
+    · rw [Set.indicator_of_notMem (show r∉Set.Ioi (0:ℝ) from hr),Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) R from fun h=>hr h.1)]
   rw [hEq]
   have hG : Measurable (fun r : ℝ=>ENNReal.ofReal (r^(k+2*δ.re)*(R-r)^(k-1))) := by fun_prop
   rw [show G=(fun r=>ENNReal.ofReal (k/π*Real.exp (2*δ.im*θ))*
@@ -291,9 +296,12 @@ theorem jacobiDisk_charge_mass (k : ℝ) (δ : ℂ) (hk : 0<k) (hδ : -(1/2:ℝ)
   have hF : Measurable F := (measurable_diskLebesgueDensity k).mul (measurable_jacobiChargeWeight δ)
   have hshift : MeasurePreserving (fun z : ℂ=>1-z) volume volume :=
     (measurePreserving_add_left (volume : Measure ℂ) 1).comp (Measure.measurePreserving_neg _)
+  change (∫⁻ z,F z ∂volume)=_
   rw [← hshift.map_eq,lintegral_map hF hshift.measurable,
     ← Complex.lintegral_comp_polarCoord_symm,polarCoord_target,Measure.volume_eq_prod]
-  simp_rw [smul_eq_mul,Complex.polarCoord_symm_apply,← Complex.exp_mul_I,Pi.mul_apply,mul_assoc]
+  have hpol (p : ℝ×ℝ) : Complex.polarCoord.symm p=(p.1:ℂ)*Complex.exp ((p.2:ℂ)*Complex.I) := by
+    rw [Complex.polarCoord_symm_apply,Complex.exp_mul_I,Complex.ofReal_cos,Complex.ofReal_sin]
+  simp only [smul_eq_mul,hpol,F,Pi.mul_apply,mul_assoc]
   rw [setLIntegral_prod_symm _ (by
     have hm (k : ℝ) : Measurable (diskLebesgueDensity k) := measurable_diskLebesgueDensity k
     fun_prop)]
@@ -320,7 +328,7 @@ theorem jacobiDisk_charge_mass (k : ℝ) (δ : ℂ) (hk : 0<k) (hδ : -(1/2:ℝ)
         have hn : ¬Complex.normSq (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))<1 :=
           fun h=>by have := (shifted_in_disk r θ hr).mp h;linarith
         unfold diskLebesgueDensity
-        rw [Set.indicator_of_notMem hn,zero_mul,mul_zero]
+        rw [Set.indicator_of_notMem (show (1-(r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))∉{z : ℂ|Complex.normSq z<1} from hn),zero_mul,mul_zero]
     · rw [Set.indicator_of_notMem hθ,Set.indicator_of_notMem (show θ∉Set.Ioo (-(π/2)) (π/2) from
         fun ht=>hθ ⟨by linarith [ht.1,Real.pi_pos],by linarith [ht.2,Real.pi_pos]⟩)]
   rw [hangular]
