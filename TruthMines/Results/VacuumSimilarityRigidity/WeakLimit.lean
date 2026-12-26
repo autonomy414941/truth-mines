@@ -45,6 +45,52 @@ theorem weak_continuity {Γ : ℕ → Symbols} {A : Symbols}
   refine ((der i j).sub (der j i)).add ?_
   exact tendsto_finsetSum _ fun m _ => (quad i j m).sub (quad j i m)
 
+/-- A single nonzero curvature test separates an entire L² neighborhood
+from small values of the same test. The radius only uses the target. -/
+private theorem test_gap {A : Symbols} (hA : ∀ a i b, MemLp (A a i b) 2 μ)
+    {a b i j : Fin 4} {ψ : V → ℝ} (hψ : test ψ) (hne : weakCurvature A a b i j ψ ≠ 0) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ B : Symbols, (∀ k l m, PatchC1 (B k l m)) →
+      Near B A ε → ε ≤ |weakCurvature B a b i j ψ| := by
+  by_contra! h
+  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  have hr : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  choose Γ reg near small using fun n => h (r n) (by unfold r; positivity)
+  have hlim : StrongLimit Γ A := by
+    intro k l m
+    refine ⟨hA k l m, squeeze_zero (fun _ => integral_nonneg fun _ => sq_nonneg _)
+      (fun n => (near n k l m).le) ?_⟩
+    simpa only [sq, zero_mul] using hr.pow 2
+  have hz : Tendsto (fun n => weakCurvature (Γ n) a b i j ψ) atTop (𝓝 0) := by
+    exact squeeze_zero_norm (fun n => by rw [Real.norm_eq_abs]; exact (small n).le) hr
+  exact hne (tendsto_nhds_unique (weak_continuity hlim reg a b i j hψ) hz)
+
+/-- The radius is chosen before the physical spacetime. Even repeated
+visits suffice, with no convergence required on the zooms. -/
+theorem profile_radius (A : Symbols) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ Γ : ℕ → Symbols, (∀ n a i b, PatchC1 (Γ n a i b)) →
+      (∀ a b i j, ∀ ψ, test ψ → Tendsto (fun n => weakCurvature (Γ n) a b i j ψ)
+        atTop (𝓝 0)) →
+      (∀ a i b, MemLp (A a i b) 2 μ) → (∃ᶠ n in atTop, Near (Γ n) A ε) → Flat A := by
+  by_cases h : (∀ a i b, MemLp (A a i b) 2 μ) ∧ ¬ Flat A
+  · obtain ⟨hA,hn⟩ := h
+    unfold Flat at hn
+    push Not at hn
+    obtain ⟨a,b,i,j,ψ,hψ,ne⟩ := hn
+    obtain ⟨ε,hε,gap⟩ := test_gap hA hψ ne
+    refine ⟨ε,hε,?_⟩
+    intro Γ reg vanish _ freq
+    have hz := (vanish a b i j ψ hψ).abs
+    rw [abs_zero] at hz
+    obtain ⟨n,near,small⟩ := (freq.and_eventually (hz.eventually (gt_mem_nhds hε))).exists
+    exact (not_lt_of_ge (gap _ (reg n) near) small).elim
+  · exact ⟨1,one_pos,fun _ _ _ hA _ => by_contra fun hf => h ⟨hA,hf⟩⟩
+
+theorem StrongLimit.recurs {Γ : ℕ → Symbols} {A : Symbols} (h : StrongLimit Γ A)
+    {ε : ℝ} (he : 0 < ε) : ∃ᶠ n in atTop, Near (Γ n) A ε := by
+  apply Eventually.frequently
+  exact eventually_all.mpr fun a => eventually_all.mpr fun i => eventually_all.mpr fun b =>
+    (h a i b).2.eventually (gt_mem_nhds (sq_pos_of_pos he))
+
 variable {g : LorentzianMetric I₄ M}
   {D : CovariantDerivative I₄ V (TangentSpace I₄ : M → Type _)}
   (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U)

@@ -47,13 +47,15 @@ private theorem flat_example :
 end ConeExample
 
 public theorem noNonflatTangent.{u,v} : Claim.noNonflatTangent.{u,v} := by
+  choose ε pos gap using profile_radius
+  refine ⟨ε,pos,?_⟩
   intro X _ _ _ _ g D hc ht hs hr r z
-  have weak (A : Symbols) (h : StrongLimit (fun n => coefficients D (z.e n)) A) : Flat A := by
-    intro a b i j ψ hψ
-    exact tendsto_nhds_unique
-      (weak_continuity h (zoom_regular hs r z) a b i j hψ)
-      (weak_vanishes hs ht hc hr r z a b i j hψ)
-  refine ⟨weak, ?_, ?_⟩
+  have visits (A : Symbols) :=
+    gap A (fun n => coefficients D (z.e n)) (zoom_regular hs r z)
+      (fun a b i j _ hψ => weak_vanishes hs ht hc hr r z a b i j hψ)
+  have weak (A : Symbols) (h : StrongLimit (fun n => coefficients D (z.e n)) A) : Flat A :=
+    visits A (fun a i b => (h a i b).1) (h.recurs (pos A))
+  refine ⟨visits, ?_, ?_⟩
   · intro H hH h
     have lim := metric_strong hc ht hs z.atlas z.covers hH h (modelSymbols H)
       (fun _ _ _ _ _ => rfl)

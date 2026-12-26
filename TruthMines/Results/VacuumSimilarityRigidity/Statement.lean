@@ -40,6 +40,11 @@ def StrongLimit (Γ : ℕ → Symbols) (A : Symbols) : Prop :=
     Tendsto (fun n => ∫ y in patch, (Γ n a i b y - A a i b y) ^ 2)
       atTop (𝓝 0)
 
+/-- An open ball for the maximum of the 64 component L² distances.
+We only apply this with both arrays square-integrable on the closed ball. -/
+def Near (B A : Symbols) (ε : ℝ) : Prop :=
+  ∀ a i b, (∫ y in patch, (B a i b y - A a i b y) ^ 2) < ε ^ 2
+
 /-- The curvature tested against compactly supported real C¹ functions.
 Both terms of the commutator are retained. -/
 def weakCurvature (A : Symbols) (a b i j : Fin 4) (ψ : V → ℝ) : ℝ :=
@@ -85,11 +90,14 @@ def MetricLimit (g : LorentzianMetric I₄ M) (e : ℕ → OpenPartialHomeomorph
       (fun n y => w n * fderiv ℝ (entry g (e n) i j) y (axes k))
       (fun y => fderiv ℝ (fun y => G y i j) y (axes k)) atTop patch
 
-/-- In every smooth four-dimensional vacuum solution, no such zoom sequence
-can acquire a nonflat strong L² limit of its Christoffel symbols. The region
-hypotheses hold throughout the region, including between zooms. On its
-incoming affine null collar they allow scaled transverse and angular
-observer rates growing as q^(-1/2) and q^(-1/4), respectively, where
+/-- Around each nonflat L² connection on the unit ball there is a
+positive radius, independent of the spacetime, observer and chart
+distortion, within which the Christoffel symbols can occur only finitely
+often on any such zoom sequence. In particular every strong L² limit
+is distributionally flat. The hypotheses hold throughout the region,
+including between zooms. On its incoming affine null collar they
+allow scaled transverse and angular observer rates growing as
+q^(-1/2) and q^(-1/4), respectively, where
 q = w/u tends to zero at the face. The zooms may be subsequential.
 The Levi-Civita connection is quantified explicitly
 so that it is the same one in all curvature, observer and limit expressions.
@@ -100,6 +108,7 @@ zero classical curvature. For a smooth comparison spacetime this is also
 stated directly for the intrinsic curvature operator. Neither conclusion
 requires the limit to be vacuum or self-similar. -/
 def Claim.noNonflatTangent.{u,v} : Prop :=
+  ∃ ε : Symbols → ℝ, (∀ A, 0 < ε A) ∧
   ∀ {X : Type u} [TopologicalSpace X] [T2Space X] [ChartedSpace V X] [IsManifold I₄ ∞ X]
     (g : LorentzianMetric I₄ X)
     (D : CovariantDerivative I₄ V (TangentSpace I₄ : X → Type _))
@@ -107,7 +116,8 @@ def Claim.noNonflatTangent.{u,v} : Prop :=
     (hs : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U)
     (_ : ∀ p, ricciTensor D hs ht p = 0)
     (r : Region g D) (z : Zooms r),
-    (∀ A : Symbols, StrongLimit (fun n => coefficients D (z.e n)) A → Flat A) ∧
+    (∀ A : Symbols, (∀ a i b, MemLp (A a i b) 2 (volume.restrict patch)) →
+      (∃ᶠ n in atTop, Near (coefficients D (z.e n)) A (ε A)) → Flat A) ∧
     (∀ G : MetricArray, Profile G → MetricLimit g z.e G →
       ∀ y ∈ Metric.ball (0 : V) 1, ∀ a b i j, profileRiemann G y a b i j = 0) ∧
     (∀ {Y : Type v} [TopologicalSpace Y] [ChartedSpace V Y] [IsManifold I₄ ∞ Y]
