@@ -53,14 +53,14 @@ theorem kernelCard_split_top (D P P' : Matrix ι ι R)
   have hF : IsUnit F := lower_unit _
   have hAE : A * E = Matrix.fromBlocks (D * P) 0 (S * D) H := by
     have hcancel : D * P * (P⁻¹ * Q) = D * Q := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc P P⁻¹ Q, isUnit_mul_inv_self hP, one_mul]
+      rw [Matrix.mul_assoc, ← Matrix.mul_assoc P P⁻¹ Q, isUnit_mul_inv_self hP, Matrix.one_mul]
     simp [A, E, upper, H, Matrix.fromBlocks_multiply, hcancel,
       sub_eq_add_neg, Matrix.mul_assoc, add_comm, isUnit_mul_inv_self hP]
   have hFAE : F * (A * E) = Matrix.fromBlocks (D * P) 0 0 H := by
     rw [hAE]
     have hcancel : S * P'⁻¹ * (D * P) = S * D := by
       rw [hD, ← Matrix.mul_assoc (S * P'⁻¹) P' D, Matrix.mul_assoc S P'⁻¹ P',
-        isUnit_inv_mul_self hP', mul_one]
+        isUnit_inv_mul_self hP', Matrix.mul_one]
     simp [F, lower, Matrix.fromBlocks_multiply, hcancel]
   change kernelCard A = _
   rw [← kernelCard_mul_unit_right A E hE, ← kernelCard_unit_mul_left F (A * E) hF,
@@ -81,13 +81,13 @@ theorem kernelCard_scaled_schur (c : R)
   have hF : IsUnit F := lower_unit _
   have hAE : A * E = Matrix.fromBlocks V 0 C H := by
     have hc : V * (V⁻¹ * B) = B := by
-      rw [← Matrix.mul_assoc, isUnit_mul_inv_self hV, one_mul]
+      rw [← Matrix.mul_assoc, isUnit_mul_inv_self hV, Matrix.one_mul]
     simp [A, E, upper, H, Matrix.fromBlocks_multiply, hc,
       sub_eq_add_neg, Matrix.mul_assoc, add_comm, isUnit_mul_inv_self hV]
   have hFAE : F * (A * E) = Matrix.fromBlocks V 0 0 H := by
     rw [hAE]
     have hc : C * V⁻¹ * V = C := by
-      rw [Matrix.mul_assoc, isUnit_inv_mul_self hV, mul_one]
+      rw [Matrix.mul_assoc, isUnit_inv_mul_self hV, Matrix.mul_one]
     simp [F, lower, Matrix.fromBlocks_multiply, hc]
   change kernelCard (c • A) = _
   have hscale := kernelCard_scaled_mul c F A E hF hE
@@ -125,13 +125,13 @@ theorem kernelCard_binary_pivot (c : R)
       _ = U * V⁻¹ * ((2 : R) • V) - U * V⁻¹ * U := by
         rw [zero_sub, mul_sub, neg_sub]
       _ = (2 : R) • U - (2 : R) • (U * V⁻¹ * U₁) := by
-        rw [Matrix.mul_smul, Matrix.mul_assoc U V⁻¹ V, isUnit_inv_mul_self hV, mul_one]
+        rw [Matrix.mul_smul, Matrix.mul_assoc U V⁻¹ V, isUnit_inv_mul_self hV, Matrix.mul_one]
         have hU' : U * V⁻¹ * U = (2 : R) • (U * V⁻¹ * U₁) := by
           calc
             _ = (U * V⁻¹) * ((2 : R) • U₁) := congrArg (fun z => U * V⁻¹ * z) hU
             _ = _ := Matrix.mul_smul _ _ _
         rw [hU']
-      _ = _ := by rw [mul_sub, mul_one, ← Matrix.mul_assoc, smul_sub]
+      _ = _ := by rw [mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, smul_sub]
   rw [hs, smul_smul, mul_comm c, ← Matrix.smul_mul, kernelCard_mul_unit_right _ _ hq]
   have hv : kernelCard (c • V) = kernelCard (c • (1 : Matrix ι ι R)) := by
     simpa [← Matrix.smul_mul] using

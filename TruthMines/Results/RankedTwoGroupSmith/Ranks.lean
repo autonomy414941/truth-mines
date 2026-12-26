@@ -73,7 +73,7 @@ theorem previousSpan_map_split {m : ℕ} (v : Fin (m+1) → G)
   change P = (⊤ : Submodule F₂ F₂).prod Q
   have hgen (i : Fin (m+1)) (hi : i < j.succ) : e (v i) ∈ P :=
     ⟨v i, subset_span ⟨i, hi, rfl⟩, rfl⟩
-  have hhead : (1,0) ∈ P := he ▸ hgen 0 (Fin.zero_lt_succ j)
+  have hhead : (1,0) ∈ P := he ▸ hgen 0 (Fin.succ_pos j)
   have hfirst (a : F₂) : (a,0) ∈ P := by
     simpa using P.smul_mem a hhead
   apply le_antisymm
@@ -92,6 +92,7 @@ theorem previousSpan_map_split {m : ℕ} (v : Fin (m+1) → G)
     · exact subset_span ⟨k, by simpa using hk, rfl⟩
   · rintro ⟨a,b⟩ hab
     have hb : b ∈ Q := (Submodule.mem_prod.mp hab).2
+    clear hab
     have hs : (0,b) ∈ P := by
       change b ∈ span F₂ { x | ∃ i : Fin m, i < j ∧ projectedTail e v i = x } at hb
       induction hb using Submodule.span_induction with
@@ -99,7 +100,11 @@ theorem previousSpan_map_split {m : ℕ} (v : Fin (m+1) → G)
         obtain ⟨i, hi, rfl⟩ := hy
         have hv := hgen i.succ (by simpa using hi)
         have hh := P.sub_mem hv (hfirst (e (v i.succ)).1)
-        simpa [projectedTail] using hh
+        have heq : e (v i.succ) - ((e (v i.succ)).1, 0) =
+            (0, (e (v i.succ)).2) := by
+          apply Prod.ext <;> simp
+        rw [heq] at hh
+        exact hh
       | zero => exact P.zero_mem
       | add x y hx hy ihx ihy => simpa using P.add_mem ihx ihy
       | smul c x hx ih => simpa using P.smul_mem c ih
@@ -129,7 +134,7 @@ theorem previousRank_projected {m : ℕ} [Finite G] [Finite W]
     (j : Fin m) :
     previousRank v j.succ = 1 + previousRank (projectedTail e v) j := by
   unfold previousRank
-  rw [← Submodule.finrank_map_eq e, previousSpan_map_split v e he j]
+  rw [← LinearEquiv.finrank_map_eq e, previousSpan_map_split v e he j]
   rw [(Submodule.prodEquiv (⊤ : Submodule F₂ F₂) _).finrank_eq,
     Module.finrank_prod, finrank_top, Module.finrank_self]
 
@@ -142,8 +147,9 @@ theorem projectedTail_spans {m : ℕ} (v : Fin (m+1) → G)
   intro b _
   let y := e.symm (0,b)
   have hy : y ∈ span F₂ (Set.range v) := by rw [hspan]; trivial
-  have hproj : (e y).2 ∈ Q := by
-    induction hy using Submodule.span_induction with
+  have hproj : ∀ z ∈ span F₂ (Set.range v), (e z).2 ∈ Q := by
+    intro z hz
+    induction hz using Submodule.span_induction with
     | mem z hz =>
       obtain ⟨i, rfl⟩ := hz
       refine Fin.cases ?_ (fun k => ?_) i
@@ -153,7 +159,7 @@ theorem projectedTail_spans {m : ℕ} (v : Fin (m+1) → G)
     | zero => simp [Q]
     | add x y hx hy ihx ihy => simpa using Q.add_mem ihx ihy
     | smul c x hx ih => simpa using Q.smul_mem c ih
-  simpa [y, Q] using hproj
+  simpa [y, Q] using hproj y hy
 
 theorem rank_split [Finite G] [Finite W] (e : G ≃ₗ[F₂] F₂ × W) :
     Module.finrank F₂ G = 1 + Module.finrank F₂ W := by
@@ -161,6 +167,6 @@ theorem rank_split [Finite G] [Finite W] (e : G ≃ₗ[F₂] F₂ × W) :
 
 theorem card_binarySpace (G : Type*) [AddCommGroup G] [Module F₂ G] [Fintype G] :
     Fintype.card G = 2 ^ Module.finrank F₂ G := by
-  rw [Module.card_eq_pow_finrank, ZMod.card]
+  rw [Module.card_eq_pow_finrank (K := F₂) (V := G), ZMod.card]
 
 end TruthMines.Results.RankedTwoGroupSmith

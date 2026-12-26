@@ -174,7 +174,7 @@ theorem weighted_character_first_nonzero (n : ℕ) [Fintype G] {m : ℕ}
       rw [hz, add_zero]
     apply Finset.sum_eq_zero
     intro l _
-    have hz : a l.succ-a 0 ≠ 0 := Nat.ne_of_gt (Nat.sub_pos_of_lt (ha (Fin.zero_lt_succ l)))
+    have hz : a l.succ-a 0 ≠ 0 := Nat.ne_of_gt (Nat.sub_pos_of_lt (ha (Fin.succ_pos l)))
     simp [show (2 : F₂)=0 by decide, zero_pow hz]
   rw [heq, coeff_scaled_unit_kernelCard _ _ _ (unit_coeff_matrix_of_residue n E (by rw [hre]; exact hC))]
 

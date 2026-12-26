@@ -26,7 +26,7 @@ def splitLinear (v : G) (f : G →ₗ[ZMod 2] ZMod 2) (hf : f v = 1) :
     G ≃ₗ[ZMod 2] ZMod 2 × LinearMap.ker f where
   toFun x := (f x, ⟨x - f x • v, by simp [LinearMap.mem_ker, hf]⟩)
   invFun x := x.1 • v + x.2.val
-  left_inv x := by simp; abel
+  left_inv x := by simp
   right_inv x := by
     rcases x with ⟨a, b⟩
     have hb : f b.val = 0 := b.property
@@ -38,13 +38,16 @@ def splitLinear (v : G) (f : G →ₗ[ZMod 2] ZMod 2) (hf : f v = 1) :
     apply Prod.ext
     · simp
     · apply Subtype.ext
-      simp only [map_add, add_smul, Submodule.coe_add]
+      change x + y - f (x+y) • v = (x-f x • v)+(y-f y • v)
+      rw [map_add, add_smul]
       abel
   map_smul' a x := by
     apply Prod.ext
     · simp
     · apply Subtype.ext
-      simp [smul_sub, smul_smul, mul_smul]
+      change a • x - f (a • x) • v = a • (x - f x • v)
+      rw [map_smul, smul_sub, smul_smul]
+      rfl
 
 @[simp] theorem splitLinear_apply_head (v : G) (f : G →ₗ[ZMod 2] ZMod 2)
     (hf : f v = 1) : splitLinear v f hf v = (1,0) := by
@@ -65,7 +68,12 @@ def outerCoordinates : Outer S ≃+ S × S where
   invFun x := single 0 (x.1 - x.2) + single 1 x.2
   left_inv a := by
     ext g
-    fin_cases g <;> simp
+    change (single (0 : ZMod 2) (a.coeff 0 + a.coeff 1 - a.coeff 1) +
+      single 1 (a.coeff 1)).coeff g = a.coeff g
+    simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+      AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+    have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+    rcases h01 g with rfl | rfl <;> simp
   right_inv a := by
     apply Prod.ext <;> simp
   map_add' a b := by
@@ -80,7 +88,12 @@ def outerAug : Outer S →+* S :=
 theorem outer_expansion (a : Outer S) :
     a = single 0 (a.coeff 0) + single 1 (a.coeff 1) := by
   ext g
-  fin_cases g <;> simp
+  change a.coeff g = (single (0 : ZMod 2) (a.coeff 0) +
+    single 1 (a.coeff 1)).coeff g
+  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+    AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+  rcases h01 g with rfl | rfl <;> simp
 
 @[simp] theorem outerAug_eq (a : Outer S) :
     outerAug a = (outerCoordinates a).1 := by
@@ -105,7 +118,7 @@ theorem outerCoordinates_mul (a b : Outer S) :
       conv_lhs =>
         arg 1
         rw [outer_expansion a, outer_expansion b]
-      simp [add_mul, mul_add, single_mul_single, AddMonoidAlgebra.coeff_single]
+      simp [add_mul, mul_add, single_mul_single, AddMonoidAlgebra.coeff_single] <;> ring
     rw [h]
     ring
 
@@ -117,8 +130,8 @@ theorem outerCoordinates_powTwo_smul (d : ℕ) (a : Outer S) :
     outerCoordinates ((2 : Outer S)^d * a) =
       (((2 : S)^d) * (outerCoordinates a).1, ((2 : S)^d) * (outerCoordinates a).2) := by
   have h : (2 : Outer S)^d = single 0 ((2 : S)^d) := by
-    change _ = algebraMap S (Outer S) ((2 : S)^d)
-    simp
+    simpa only [Nat.cast_pow, Nat.cast_ofNat] using
+      (AddMonoidAlgebra.natCast_def (R := S) (M := ZMod 2) (2^d))
   rw [h, outerCoordinates_mul, outerCoordinates_single]
   simp
 
@@ -152,12 +165,9 @@ theorem outerBlock_mulVec (A : Matrix ι ι (Outer S)) (x : ι → Outer S) :
   | inr i =>
     change (outerCoordinates (∑ j, A i j * x j)).2 =
       (outerBlock A *ᵥ outerVectorEquiv x) (Sum.inr i)
-    rw [map_sum]
-    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, outerBlock, outerFirst,
-      outerSecond, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      outerVectorEquiv, Sum.elim_inl, Sum.elim_inr, Matrix.map_apply, sub_apply,
-      smul_apply, smul_eq_mul, outerAug_eq, outerCoordinates_mul, Prod.snd_sum]
-    exact Finset.sum_add_distrib
+    rw [map_sum, Prod.snd_sum]
+    simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, outerBlock, outerFirst,
+      outerSecond, outerVectorEquiv, outerCoordinates_mul, Finset.sum_add_distrib]
 
 theorem outerBlock_scaled (d : ℕ) (A : Matrix ι ι (Outer S)) :
     outerBlock ((2 : Outer S)^d • A) = (2 : S)^d • outerBlock A := by
@@ -192,7 +202,8 @@ def groupRingSplit {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W) :
 @[simp] theorem groupRingSplit_single {n : ℕ}
     (e : G ≃ₗ[ZMod 2] ZMod 2 × W) (v : G) (c : Coeff n) :
     groupRingSplit e (single v c) = single (e v).1 (single (e v).2 c) := by
-  simp [groupRingSplit, ← Prod.mk.eta (e v)]
+  rcases h : e v with ⟨a,b⟩
+  simp [groupRingSplit,h]
 
 def projectedRing {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W) :
     RingAt n G →+* RingAt n W := outerAug.comp (groupRingSplit e).toRingHom
@@ -210,8 +221,7 @@ def projectedRing {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W) :
 theorem residualAug_projectedRing {n : ℕ} [Fintype G]
     (e : G ≃ₗ[ZMod 2] ZMod 2 × W) (x : RingAt n G) :
     residualAugmentation n W (projectedRing e x) = residualAugmentation n G x := by
-  conv_lhs => arg 1; arg 1; rw [ring_sum_coeff_single n x]
-  conv_rhs => arg 1; rw [ring_sum_coeff_single n x]
+  rw [ring_sum_coeff_single n x]
   simp only [map_sum, projectedRing_single, residualAug_single]
 
 theorem first_pivot_outerCoordinates {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W)
@@ -224,7 +234,7 @@ theorem first_pivot_outerCoordinates {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W
   have hy : outerCoordinates (single (1 : ZMod 2) (1 : RingAt n W) - 1) = (0,1) := by
     apply Prod.ext <;> simp [outerCoordinates, AddMonoidAlgebra.one_def]
   rw [map_mul, outerCoordinates_mul, hx, hy]
-  simp [projectedRing, outerAug_eq]
+  simp [projectedRing, outerAug_eq, sub_eq_add_neg]
 
 end Transport
 

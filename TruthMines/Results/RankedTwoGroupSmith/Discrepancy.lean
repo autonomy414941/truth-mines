@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.RankedTwoGroupSmith.CharacterProduct
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Linarith
 
 /-! Integral discrepancy between all character fibers and the full cokernel. -/
@@ -30,8 +31,9 @@ theorem pivotMultiplicity_zero_head {m : ℕ} (g : ℕ) (v : Fin (m+1) → G) (h
   intro j _
   have hs := previousSpan_tail_zero v hv j
   have hr : previousRank v j.succ = previousRank (tailList v) j := by
-    simp [previousRank, hs]
-  simp [hs, hr, tailList]
+    exact congrArg (fun P : Submodule F₂ G => Module.finrank F₂ P) hs
+  rw [hs, hr]
+  by_cases hh : v j.succ ∈ previousSpan (tailList v) j <;> simp [hh, tailList]
 
 theorem pivotMultiplicity_pivot {m : ℕ} [Finite G] [Finite W]
     (v : Fin (m+1) → G) (e : G ≃ₗ[F₂] F₂ × W) (he : e (v 0) = (1,0))

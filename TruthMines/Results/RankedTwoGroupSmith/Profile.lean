@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.RankedTwoGroupSmith.Pivots
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-! Induction over an ordered spanning list, including discarded directions. -/
 
@@ -34,8 +35,9 @@ theorem singularExponent_zero_head {m : ℕ}
   intro j _
   have hs := previousSpan_tail_zero v hv j
   have hr : previousRank v j.succ = previousRank (tailList v) j := by
-    simp [previousRank, hs]
-  simp only [hs, hr, tailList]
+    exact congrArg (fun P : Submodule F₂ G => Module.finrank F₂ P) hs
+  rw [hs, hr]
+  by_cases hh : v j.succ ∈ previousSpan (tailList v) j <;> simp [hh, tailList]
 
 theorem singularExponent_pivot {m : ℕ} {W : Type*} [AddCommGroup W] [Module F₂ W]
     [Finite G] [Finite W]
@@ -63,7 +65,12 @@ theorem singularExponent_pivot {m : ℕ} {W : Type*} [AddCommGroup W] [Module F�
     rw [previousSpan_mem_projected v e he j, previousRank_projected v e he j]
     split
     · rfl
-    · congr 2 <;> omega
+    · have hsub' : 1 + Module.finrank F₂ W -
+          (1 + previousRank (projectedTail e v) j) - 1 =
+          Module.finrank F₂ W - previousRank (projectedTail e v) j - 1 := by omega
+      have hadd : k+a j.succ+(1+previousRank (projectedTail e v) j) =
+          k+1+a j.succ+previousRank (projectedTail e v) j := by omega
+      rw [hsub', hadd]
   rw [htail]
   ring
 
@@ -85,8 +92,9 @@ theorem weighted_kernel_profile {ι : Type*} [Fintype ι] [DecidableEq ι]
       refine ⟨fun x y => ?_⟩
       have hx : x ∈ (⊥ : Submodule F₂ G) := by rw [he]; trivial
       have hy : y ∈ (⊥ : Submodule F₂ G) := by rw [he]; trivial
-      simpa using (show x = y from
-        (Submodule.mem_bot.mp hx).trans (Submodule.mem_bot.mp hy).symm)
+      have hx' : x = 0 := by simpa using hx
+      have hy' : y = 0 := by simpa using hy
+      exact hx'.trans hy'.symm
     letI := hsub
     letI : Unique G := { default := 0, uniq := fun x => Subsingleton.elim _ _ }
     simp [weighted, singularExponent, kernelCard_zero, Fintype.card_unique]

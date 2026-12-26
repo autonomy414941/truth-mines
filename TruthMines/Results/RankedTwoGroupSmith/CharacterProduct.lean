@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.RankedTwoGroupSmith.Characters
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-! Product over the entire character group and its exact integral discrepancy. -/
 
@@ -35,8 +36,9 @@ theorem characterExponent_zero_head {m : ℕ} (g t n : ℕ)
   intro j _
   have hs := previousSpan_tail_zero v hv j
   have hr : previousRank v j.succ = previousRank (tailList v) j := by
-    simp [previousRank, hs]
-  simp [hs, hr, tailList]
+    exact congrArg (fun P : Submodule F₂ G => Module.finrank F₂ P) hs
+  rw [hs, hr]
+  by_cases hh : v j.succ ∈ previousSpan (tailList v) j <;> simp [hh, tailList]
 
 theorem characterExponent_pivot {m : ℕ} [Finite G] [Finite W]
     (t n : ℕ) (v : Fin (m+1) → G) (a : Fin (m+1) → ℕ)
@@ -62,7 +64,10 @@ theorem characterExponent_pivot {m : ℕ} [Finite G] [Finite W]
     rw [previousSpan_mem_projected v e he j, previousRank_projected v e he j]
     split
     · rfl
-    · congr 2 <;> omega
+    · have hsub' : 1 + Module.finrank F₂ W -
+          (1 + previousRank (projectedTail e v) j) - 1 =
+          Module.finrank F₂ W - previousRank (projectedTail e v) j - 1 := by omega
+      rw [hsub']
   rw [htail]
   ring
 

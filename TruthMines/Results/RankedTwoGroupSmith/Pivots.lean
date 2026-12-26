@@ -26,15 +26,15 @@ theorem weighted_residual_zero (n : ℕ) {m : ℕ} {ι κ : Type*}
     (v : Fin m → G) (a : Fin m → ℕ)
     (C : Fin m → Matrix ι κ (RingAt n G)) :
     (weighted n v a C).map (residualAugmentation n G) = 0 := by
-  ext i j
+  ext i j : 1
   simp [weighted, Matrix.sum_apply, smul_eq_mul]
 
 theorem weighted_shift (n : ℕ) {m : ℕ} {ι κ : Type*}
     (v : Fin m → G) (a : Fin m → ℕ)
     (C : Fin m → Matrix ι κ (RingAt n G)) (b : ℕ) :
     weighted n v (fun j => b + a j) C = (2 : RingAt n G)^b • weighted n v a C := by
-  ext i j
-  simp only [weighted, Matrix.sum_apply, smul_apply, smul_eq_mul, pow_add, Finset.mul_sum]
+  ext i j : 1
+  simp only [weighted, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, pow_add, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   ring
@@ -44,8 +44,8 @@ theorem weighted_map_projected (n : ℕ) {m : ℕ} {ι κ : Type*}
     (v : Fin m → G) (a : Fin m → ℕ) (C : Fin m → Matrix ι κ (RingAt n G)) :
     (weighted n v a C).map (projectedRing e) =
       weighted n (fun j => (e (v j)).2) a (fun j => (C j).map (projectedRing e)) := by
-  ext i j
-  simp [weighted, Matrix.sum_apply, smul_eq_mul, map_sum]
+  ext i j : 1
+  simp [weighted, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_ofNat]
 
 theorem weighted_head_zero (n : ℕ) {m : ℕ} {ι κ : Type*}
     (v : Fin (m+1) → G) (a : Fin (m+1) → ℕ)
@@ -62,9 +62,13 @@ theorem kernelCard_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
   apply Equiv.subtypeEquiv (Equiv.piCongrRight fun _ => e.toEquiv)
   intro x
   change A *ᵥ x = 0 ↔ A.map e *ᵥ (e ∘ x) = 0
-  rw [← RingHom.map_mulVec e.toRingHom]
+  have hm : A.map e *ᵥ (e ∘ x) = e ∘ (A *ᵥ x) := by
+    funext i
+    exact (RingHom.map_mulVec e.toRingHom A x i).symm
+  rw [hm]
   constructor
   · intro h
+    funext i
     simp [h, Function.comp_def]
   · intro h
     funext i
@@ -85,12 +89,11 @@ private theorem pivot_second_residual (n : ℕ) [Fintype G] {ι : Type*} {m : �
     (outerSecond ((weighted n v (fun j => a j - a 0) C).map (groupRingSplit e))).map
         (residualAugmentation n W) =
       (C 0).map (residualAugmentation n G) := by
-  ext i j
+  ext i j : 1
   change residualAugmentation n W (secondAdd n e
     ((weighted n v (fun j => a j - a 0) C) i j)) = _
-  simp only [weighted, Matrix.sum_apply, smul_apply, smul_eq_mul, map_sum]
-  rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Nat.sub_self, pow_zero, one_mul,
-    map_add, map_add]
+  simp only [weighted, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum]
+  rw [Fin.sum_univ_succ, Nat.sub_self, pow_zero, one_mul]
   have hhead :
       residualAugmentation n W (secondAdd n e (difference n (v 0) * C 0 i j)) =
         residualAugmentation n G (C 0 i j) := by
@@ -98,16 +101,16 @@ private theorem pivot_second_residual (n : ℕ) [Fintype G] {ι : Type*} {m : �
       (outerCoordinates (groupRingSplit e (difference n (v 0) * C 0 i j))).2 = _
     rw [first_pivot_outerCoordinates e (v 0) he, map_sub, map_mul, map_ofNat,
       residualAug_projectedRing e]
-    ring_nf
-    simp
+    simp [show (2 : F₂) = 0 by decide]
   rw [hhead]
   suffices hzero : ∑ k : Fin m, residualAugmentation n W
       (secondAdd n e (((2 : RingAt n G)^(a k.succ - a 0) *
         difference n (v k.succ)) * C k.succ i j)) = 0 by
     rw [hzero, add_zero]
+    rfl
   apply Finset.sum_eq_zero
   intro k _
-  have hpos : 0 < a k.succ - a 0 := Nat.sub_pos_of_lt (ha (Fin.zero_lt_succ k))
+  have hpos : 0 < a k.succ - a 0 := Nat.sub_pos_of_lt (ha (Fin.succ_pos k))
   change residualAugmentation n W
     (outerCoordinates (groupRingSplit e (((2 : RingAt n G)^(a k.succ-a 0) *
       difference n (v k.succ)) * C k.succ i j))).2 = 0
@@ -160,7 +163,7 @@ theorem pivot_kernelCard (n k : ℕ) [Fintype G] [Fintype W] {m : ℕ}
     have hab : (fun j : Fin m => a j.succ-a 0) =
         (fun j => 1+(a j.succ-a 0-1)) := by
       funext j
-      have h := ha (Fin.zero_lt_succ j)
+      have h := ha (Fin.succ_pos j)
       omega
     rw [hab, weighted_shift, pow_one]
   have hU₁ : U₁.map (residualAugmentation n W) = 0 := weighted_residual_zero _ _ _ _
@@ -175,13 +178,14 @@ theorem pivot_kernelCard (n k : ℕ) [Fintype G] [Fintype W] {m : ℕ}
     rw [← weighted_shift]
     congr 2
     funext j
+    have := ha0 j
     omega
   have hmap :
       ((2 : RingAt n G)^k • weighted n v a C).map (groupRingSplit e) =
         (2 : Outer (RingAt n W))^(k+a 0) • B := by
     rw [hscale, smul_smul, ← pow_add]
-    ext i j
-    simp [B, smul_eq_mul]
+    ext i j : 1
+    simp [B, Matrix.smul_apply, smul_eq_mul, map_mul, map_pow, map_ofNat]
   rw [← kernelCard_ringEquiv (groupRingSplit e), hmap,
     outerBlock_kernelCard, outerBlock_scaled]
   change kernelCard ((2 : RingAt n W)^(k+a 0) •
@@ -196,7 +200,7 @@ theorem pivot_kernelCard (n k : ℕ) [Fintype G] [Fintype W] {m : ℕ}
     have := ha0 j.succ
     omega
   rw [← pow_succ', hscale', smul_smul, ← pow_add]
-  congr 2
-  omega
+  have hh : k+a 0+1 = k+1+a 0 := by omega
+  rw [hh]
 
 end TruthMines.Results.RankedTwoGroupSmith
