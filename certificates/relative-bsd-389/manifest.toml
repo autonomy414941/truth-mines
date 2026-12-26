@@ -1,6 +1,6 @@
 schema_version = 1
 family = "relative-bsd-389"
-description = "All new twists and the relative 5-primary BSD formula in the C25 x C25 x C5 x Z5 tower of 389a1."
+description = "Relative 5-primary BSD and elementary divisors in two mixed abelian towers of 389a1."
 
 [[claims]]
 id = "all-layers"
@@ -42,3 +42,48 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/dis
 timeout_seconds = 540
 expect_exit = 1
 expect_stderr_contains = ["Rejected: incorrect orbit in row 4031"]
+
+[[claims]]
+id = "conic"
+summary = "Elementary divisors of Sha at all subfields of the 101,151,cyclotomic tower of 389a1 at 5. Verify the ternary quadratic, full matrix witness to precision nine, 2607 subgroup computations to precision seven and the 23-row table in conic.md."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.inputs]]
+path = "action.tsv"
+sha256 = "fb662eb744fcab4a4473fdb73e52a7a1cc6fcad9132db5e54f03cdb929b2f7d9"
+
+[[claims.inputs]]
+path = "profiles.tsv"
+sha256 = "b1029d622fd4775eb673545771bfcec5da94f9979bd2205e33ba9f764cbee3bc"
+
+[[claims.build]]
+name = "compile-conic"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-fopenmp", "{family_dir}/conic.cpp", "-o", "{build_dir}/conic"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "check-matrix-and-all-profiles"
+kind = "positive"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv"]
+timeout_seconds = 560
+expect_stdout_contains = ["Verified the ternary quadratic and quartic contact at 24 vectors.", "Verified both remainder coordinates modulo 5^9.", "Verified 2607 subfields, 23 rows, all Smith profiles and orbit lengths."]
+
+[[claims.checks]]
+name = "reject-error-in-last-digit"
+kind = "negative"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv", "--bad-action"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: nonzero determinant remainder"]
+
+[[claims.checks]]
+name = "reject-same-order-different-group"
+kind = "negative"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv", "--bad-profile"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: incorrect elementary divisors"]
