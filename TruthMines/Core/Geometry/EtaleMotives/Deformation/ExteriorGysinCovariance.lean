@@ -60,8 +60,8 @@ variable [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
   [LocallyOfFiniteType t] [QuasiCompact t] [IsSeparated t]
   [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
 attribute [local instance] NormalDeformation.centerNoetherian
-local instance : AlgebraicGeometry.IsNoetherian (pullback s t) := noetherianOverField (j ≫ s)
-local instance : AlgebraicGeometry.IsNoetherian (pullback sA t) := noetherianOverField (pullback.fst sA t ≫ sA)
+local instance exteriorGysinCovarianceNoeth1 : AlgebraicGeometry.IsNoetherian (pullback s t) := noetherianOverField (j ≫ s)
+local instance exteriorGysinCovarianceNoeth2 : AlgebraicGeometry.IsNoetherian (pullback sA t) := noetherianOverField (pullback.fst sA t ≫ sA)
 
 /-- Refined Gysin for the left-factor test, viewed on its canonical product centre. -/
 def exteriorTestGysin (r : ℕ) (hr : LocallyRegularSequence I r) (p n : ℤ) (hn : n=p+r) :
@@ -71,8 +71,8 @@ def exteriorTestGysin (r : ℕ) (hr : LocallyRegularSequence I r) (p n : ℤ) (h
 
 variable [IsProper l]
 variable [AlgebraicGeometry.IsNoetherian B]
-local instance : AlgebraicGeometry.IsNoetherian (pullback s (l≫t)) := noetherianOverField (j' ≫ s)
-local instance : AlgebraicGeometry.IsNoetherian (pullback sA (l≫t)) := noetherianOverField (pullback.fst sA (l≫t) ≫ sA)
+local instance exteriorGysinCovarianceNoeth3 : AlgebraicGeometry.IsNoetherian (pullback s (l≫t)) := noetherianOverField (j' ≫ s)
+local instance exteriorGysinCovarianceNoeth4 : AlgebraicGeometry.IsNoetherian (pullback sA (l≫t)) := noetherianOverField (pullback.fst sA (l≫t) ≫ sA)
 private theorem rightMap_field {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
     exteriorRightMap t l v ≫ pullback.fst v t ≫ v = pullback.fst v (l≫t) ≫ v :=
   rightMap_fst_assoc t l v _
@@ -108,7 +108,7 @@ private theorem exteriorAt_right_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k)
   simpa only [exteriorAtField,properChowPush_id,AddMonoidHom.id_apply] using h
 
 omit [QuasiCompact t] [IsSeparated t] in
-private theorem pushPointClosure (y : Y) (q : ℤ) (hy : (CycleDimensionFunction.ofField t).dim y = q) :
+theorem pushPointClosure (y : Y) (q : ℤ) (hy : (CycleDimensionFunction.ofField t).dim y = q) :
     let W := pointClosure Y y
     let g := W.inclusion ≫ t
     have hg : (CycleDimensionFunction.ofField g).dim (genericPoint W.carrier) = q := by

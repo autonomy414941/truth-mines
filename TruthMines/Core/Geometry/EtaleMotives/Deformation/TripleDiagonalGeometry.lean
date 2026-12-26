@@ -51,7 +51,7 @@ def tripleFlipIso : (W) ≅ (W) where
   inv_hom_id := tripleFlip_sq s
 instance : IsIso (tripleFlip s) := (tripleFlipIso s).isIso_hom
 
-private theorem diagonalImage_fst : (iI) ≫ (F) = inv (δ).toImage := by
+theorem diagonalImage_fst : (iI) ≫ (F) = inv (δ).toImage := by
   apply (cancel_epi (δ).toImage).mp
   change (δ).toImage ≫ (δ).imageι ≫ (F) = _
   rw [←Category.assoc,(δ).toImage_imageι,IsIso.hom_inv_id,pullback.diagonal_fst]

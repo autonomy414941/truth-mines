@@ -28,7 +28,7 @@ local notation "j" => Scheme.IdealSheafData.subschemeι (C)
 local notation "e" => pairCenterIso s f g
 local notation "l" => Iso.hom (e) ≫ (w) ≫ Scheme.Hom.toImage (δ)
 
-private theorem pairCenter_diagonal : (e).hom ≫ (w) ≫ (δ) = (j) ≫ (m) := by
+theorem pairCenter_diagonal : (e).hom ≫ (w) ≫ (δ) = (j) ≫ (m) := by
   apply pullback.hom_ext
   · simp only [Category.assoc,pullback.diagonal_fst,Category.comp_id,pairTest,pullback.map,pullback.lift_fst,pairCenterIso_fst_assoc]
   · simp only [Category.assoc,pullback.diagonal_snd,Category.comp_id,pairTest,pullback.map,pullback.lift_snd]

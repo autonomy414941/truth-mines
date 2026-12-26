@@ -81,8 +81,8 @@ end ThreeMaps
 variable {k : Type u} [Field k] (s : X ⟶ Spec (.of k)) (t : Y ⟶ Spec (.of k))
    [LocallyOfFiniteType s] [QuasiCompact s] [LocallyOfFiniteType t] [QuasiCompact t]
    [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
-local instance : AlgebraicGeometry.IsNoetherian (pullback s t) := noetherianOverField (pullback.fst s t ≫ s)
-local instance : AlgebraicGeometry.IsNoetherian (pullback t s) := noetherianOverField (pullback.fst t s ≫ t)
+local instance tripleExteriorNoeth1 : AlgebraicGeometry.IsNoetherian (pullback s t) := noetherianOverField (pullback.fst s t ≫ s)
+local instance tripleExteriorNoeth2 : AlgebraicGeometry.IsNoetherian (pullback t s) := noetherianOverField (pullback.fst t s ≫ t)
 
 private theorem iso_fundamental {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
     [AlgebraicGeometry.IsNoetherian B] (e : A ≅ B) :
@@ -96,7 +96,7 @@ private theorem exterior_fundamental_integral_right [IsIntegral Y] :
     exteriorCycle s t (fundamentalCycle X) (fundamentalCycle Y) = fundamentalCycle (pullback s t) := by
   rw [←fiberPullCycle_eq_exterior_fundamental, fiberPullCycle_fundamental]
 
-private theorem exterior_fundamental_integral_left [IsIntegral X] :
+theorem exterior_fundamental_integral_left [IsIntegral X] :
     exteriorCycle s t (fundamentalCycle X) (fundamentalCycle Y) = fundamentalCycle (pullback s t) := by
   rw [←exteriorCycle_swap t s,exterior_fundamental_integral_right t s]
   exact iso_fundamental (pullbackSymmetry t s)
@@ -106,9 +106,9 @@ variable (v : Z ⟶ Spec (.of k)) [LocallyOfFiniteType v] [QuasiCompact v]
     [AlgebraicGeometry.IsNoetherian Z]
 local notation "st" => pullback.fst s t ≫ s
 local notation "tv" => pullback.fst t v ≫ t
-local instance : AlgebraicGeometry.IsNoetherian (pullback t v) := noetherianOverField (pullback.fst t v ≫ t)
-local instance : AlgebraicGeometry.IsNoetherian (pullback st v) := noetherianOverField (pullback.fst st v ≫ st)
-local instance : AlgebraicGeometry.IsNoetherian (pullback s tv) := noetherianOverField (pullback.fst s tv ≫ s)
+local instance tripleExteriorNoeth3 : AlgebraicGeometry.IsNoetherian (pullback t v) := noetherianOverField (pullback.fst t v ≫ t)
+local instance tripleExteriorNoeth4 : AlgebraicGeometry.IsNoetherian (pullback st v) := noetherianOverField (pullback.fst st v ≫ st)
+local instance tripleExteriorNoeth5 : AlgebraicGeometry.IsNoetherian (pullback s tv) := noetherianOverField (pullback.fst s tv ≫ s)
 
 variable (A : IntegralSubscheme X) (B : IntegralSubscheme Y) (C : IntegralSubscheme Z)
 local notation "α" => A.inclusion ≫ s
