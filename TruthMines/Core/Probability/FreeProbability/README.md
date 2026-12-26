@@ -768,3 +768,52 @@ Lemma 2.1 (independent Wishart sum and normalized ratio).
 These are exact finite-dimensional type-I matrix beta and Jacobi
 results at every positive rank and admissible real shape, not
 asymptotic results or the distinct type-II beta integral.
+
+### Haar random projection compression and the all-rank double-Wishart law
+
+Reference: B. Collins, [*Product of random projections, Jacobi ensembles
+and universality problems arising from free probability*](https://arxiv.org/abs/math/0406560),
+Lemma 2.1 and Theorem 2.2 (finite-dimensional Haar projection product).
+Every positive ambient and corner rank is permitted, including
+singular individual Wisharts, zero-column inputs, and rank-zero or
+full-rank reference projections.
+
+* `rectangularGaussianLaw_rows` identifies the native entrywise
+  Gaussian matrix law with the product of row Gaussians.
+  `rectangularGaussianLaw_map_right_unitary` proves right-unitary
+  invariance directly from the adopted vector Gaussian theorem and
+  Mathlib's native transpose on the unitary group. The actual Gaussian
+  polar row frame (XX*)^(-1/2)X is almost surely orthonormal when
+  there are at least as many columns as rows.
+* `rectangularFrameLaw_haar` identifies the complete row-frame law
+  with the first rows of a genuine Haar unitary, and
+  `rectangularFrameLaw_fixed_frame` shows it also equals the law
+  obtained by rotating any fixed orthonormal row frame. The proof
+  uses pointwise orthonormal basis completion and Haar averaging,
+  without an assumed measurable unitary choice.
+* `independentWishart_sum_law` proves exact sum stability at every
+  rectangular dimension, including singular and zero-column inputs.
+  `independentWishart_ae_sum_posDef` proves the sum's positive
+  definiteness in the stated full-total-rank range N≤P+Q.
+  `haarProjectionCompression_wishart_ratio` identifies the full
+  Haar compression in an N-dimensional row frame with the actual
+  normalized ratio (X+Y)^(-1/2) X (X+Y)^(-1/2), for independent
+  native Wisharts with P and Q columns, without requiring P,Q≥N.
+* `orthogonalProjection_unitary_orbit` proves that every rank-P
+  Hermitian idempotent is in the canonical rank-P unitary orbit.
+  `haarProjectionOrbit_reference` proves independence from the
+  reference representative. `orthogonalProjection_exists_frame`
+  realizes every fixed rank-N orthogonal projection as E*E with
+  EE*=I. `orthonormalFrame_compress_expand` and
+  `orthonormalFrame_expand_compress` give the inverse corner
+  identification, and `orthogonalProjection_corner_wishart_ratio`
+  gives Collins' Theorem 2.2 for arbitrary actual orthogonal
+  projections, not just diagonal representatives.
+* When P,Q≥N, `haarProjectionCompression_betaLaw` and
+  `haarProjectionCompression_jacobi_spectral_law` invoke the
+  adopted complex matrix beta and Jacobi eigenvalue theorems
+  with the exact exponents P−N and Q−N. The full ratio law above
+  continues to hold outside this nonsingular-density range.
+
+No large-dimension limit, edge universality or physical mass-gap
+claim is made.
