@@ -1006,3 +1006,47 @@ the terminal circle parameter.
 The construction concerns deterministic finite complex spectral
 data. It does not assert a random circular beta ensemble law or
 an infinite-support Verblunsky theorem.
+
+### Finite circular beta ensemble: the complex Killip–Nenciu CMV model
+
+**Primary reference:** R. Killip and I. Nenciu, *Matrix models for
+circular ensembles*, Int. Math. Res. Not. (2004), Theorem 1 and
+Propositions 3.1, 3.3, 4.2
+([arXiv:math/0410034](https://arxiv.org/abs/math/0410034)).
+
+For every positive rank m and real shape s=β/2>0, independently
+sample the first m−1 complex Verblunsky coefficients with uniform
+phase and squared radial laws Beta(1,s(m−1−k)); the final coefficient
+is uniform on the unit circle. The resulting native CMV matrix has
+the circular β ensemble law: its eigenvalues are distributed as the
+normalized product-circle Haar density |Δ|^(2s), up to permutation,
+and its probability spectral weights at the first basis vector
+are independent of the nodes and symmetric Dirichlet(s).
+
+The proof uses genuine finite unitary Haar synthesis at β=2 and
+then the recurrence Gram determinant to transport both distributions
+to arbitrary β>0. In particular there is no assumed measurable
+diagonalization or spectral Jacobian. The parameter map is Borel
+by the continuous injective endpoint moment signature on admissible
+CMV coefficients. Actual native orbital conjugation, the measurable
+first-column unitary section, smaller independent Haar matrices and
+the native CMV block recursion prove the independent β=2 disk law.
+The existing complex Gaussian frame and normalized Gamma laws give
+the actual Haar first-row squared weights. Finally the exact
+weighted Vandermonde identity separates the determinant tilt into
+the respective normalized Beta, Dyson circular, and Dirichlet laws.
+
+* The `CircularBetaCMV*` modules establish the measurable parameter
+  map, exact Haar synthesis, independent Haar disk parameter law,
+  and the full normalized positive-beta transport.
+  `circularCMVParameterLaw_eq_pi` proves independence as an actual
+  finite product of the specified complex-coordinate probability laws.
+* `killipNenciuCircular_parameter_law` and
+  `killipNenciuCircular_matrix_law` give equality of the complete
+  probability measures, not merely equality of their moments.
+  `killipNenciuCircular_spectral_actual` identifies the coupled
+  nodes with actual matrix eigenvalues and the independent
+  Dirichlet masses with squared first-row eigenbasis entries.
+
+The assertions are for finite complex CMV matrices. They do not
+assert an infinite-support limit or a continuum gauge-theory result.
