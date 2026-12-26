@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.PositiveTwists.Statement.Rows
+public import TruthMines.Results.PositiveTwists.Rows
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.SpecialFunctions.Exp
