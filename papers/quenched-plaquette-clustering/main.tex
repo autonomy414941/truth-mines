@@ -1,0 +1,668 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz,xurl}
+\definecolor{ink}{HTML}{17384C}
+\definecolor{teal}{HTML}{006C67}
+\definecolor{orange}{HTML}{AA490F}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Failure of uniform quenched plaquette clustering in Wilson theory}]{hyperref}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ch}{\chi}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\QQ}{\mathcal Q}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{remark}\newtheorem{rem}[thm]{Remark}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\sffamily\small\color{teal} MATHEMATICAL DRAFT \quad / \quad DECEMBER 2026}\\[10pt]
+{\LARGE\bfseries\color{ink}Failure of uniform quenched plaquette clustering\\[4pt]
+in four-dimensional $\SU(2)$ Wilson theory}
+\end{center}
+\begin{abstract}
+Sample the spatial links of two consecutive time slices from the Wilson
+measure. How well can one bound all the conditional covariances of
+elementary temporal plaquettes in the intervening layer? For each
+$\beta>4G_3(0)$, where $G_3$ is the nearest-neighbor lattice Green
+function, there exists $c_\beta>0$ with the following property.
+For every fixed minimum distance $r_0$, with probability tending to one
+some pair at distance $r\ge r_0$ has absolute conditional covariance
+greater than $c_\beta/r^2$. The time length can vary arbitrarily.
+The proof converts radial derivatives into changes of the two spatial
+link orientations. A finite-volume averaging argument then permits
+arbitrary local changes despite the quantifier over sampled backgrounds.
+Cutting the resulting spin system would force a reflection-positive
+$O(4)$ state with incompatible ordering and mixing properties.
+The assertion concerns a simultaneous bound over placements. The
+unconditioned physical mass gap remains open.
+\end{abstract}
+
+\section{The conditional question}
+On a periodic $N_t\times L^3$ lattice, $N_t,L\ge4$, use one $\SU(2)$
+variable per positively oriented link and Haar probability as reference.
+The Wilson density is proportional to
+$\exp(\beta\sum_p \frac12\Re\Tr U_p)$, counting each elementary
+plaquette once. Identify $\SU(2)$ with unit quaternions and write
+$\langle s,t\rangle=\Re(s^{-1}t)$ on the unit sphere in $\R^4$.
+Thus $\Re$ of a quaternion equals half the real trace in the fundamental
+representation. Let $\EE_L$ be the positive spatial bonds in the
+three-torus of side $L$. At times 0 and 1 observe the spatial links
+$S=(A_e,B_e)_{e\in\EE_L}$ and write $s_i$ for the temporal link out
+of $(0,i)$. The conditional law is
+\begin{equation}\label{law}
+ \mu_S(ds)=Z(S)^{-1}\exp\Big(\beta\sum_{e\in\EE_L}u_e\Big)
+ \prod_i ds_i,\qquad
+ u_{(i,j)}=\langle s_i,A_{(i,j)}s_jB_{(i,j)}^{-1}\rangle .
+\end{equation}
+Indeed only the indicated temporal plaquettes involve those links.
+Observing all spatial links gives exactly the same formula.
+
+Write $C_{ef}(S)=\Cov_{\mu_S}(u_e,u_f)$, and let $d(e,f)$ be the
+periodic maximum-norm distance between base sites. Use the positive
+lattice Laplacian with symbol $2\sum_{j=1}^3(1-\cos p_j)$, so that
+\[
+ G_3(0)=\int_{[-\pi,\pi]^3}\frac{dp}{(2\pi)^3\,2\sum_{j=1}^3(1-\cos p_j)},
+ \qquad 4G_3(0)=1.0109240394\ldots
+\]
+
+\begin{thm}\label{main}
+For each $\beta>4G_3(0)$ there is $c_\beta>0$ such that, for every
+fixed positive integer $r_0$,
+\begin{equation}\label{claim}
+ \lim_{L\to\infty}\ \inf_{N_t\ge4}\Prob_{N_t,L,\beta}
+ \left\{\max_{d(e,f)\ge r_0} d(e,f)^2 |C_{ef}(S)|>c_\beta\right\}=1.
+\end{equation}
+Here $\Prob_{N_t,L,\beta}$ uses the unmodified Wilson measure.
+\end{thm}
+In particular any deterministic envelope $o(r^{-2})$ for all pairs
+simultaneously has probability tending to zero. The same conclusion holds
+for a fixed exponential rate when the global prefactor is tight,
+by truncating it before choosing $r_0$. Neither the distance of
+the offending pair relative to $L$ nor its location is prescribed.
+
+\paragraph{Scope and prior work.}
+Grady \cite[pp.~3--4]{Grady} studies the conditional spins in
+\eqref{law} using replicas and a numerical overlap diagnostic.
+Our statement uses one copy and makes no assumption about a spin-glass
+transition. The role of the infrared bound is related to the ordering
+argument of Fr\"ohlich, Simon and Spencer \cite{FSS}. We apply that
+argument only after deriving the required reflection positivity.
+Local reweighting is familiar from coupling covariance in disordered
+spin systems \cite[Sec.~III]{NRS}. Here the disorder distribution is
+itself a marginal of an interacting gauge theory. The averaging in
+Section~\ref{finite} explains why the required simultaneous control of
+reweighted measures would follow from a positive probability bound.
+
+Chatterjee's mass-gap question \cite[Problem 5.1]{Cha} concerns
+\emph{unconditioned} plaquette correlations. In particular,
+\[
+ \Cov(u_e,u_f)=\E C_{ef}(S)
+       +\Cov\big(\E_{\mu_S}u_e,\E_{\mu_S}u_f\big).
+\]
+Theorem~\ref{main} does not bound either term from below at any
+predetermined pair. It precludes passing through a placement-uniform
+conditional exponential estimate, even for the two elementary insertions
+themselves.
+
+\paragraph{Structure of the proof.}
+Suppose there are arbitrarily small $a>0$ for which, for some
+$r_0=r_0(a)$, the bound $|C_{ef}|\le a/d(e,f)^2$ at distances
+$\ge r_0$ has positive probability along some sequence of increasing
+volumes. We need no uniformity of that probability in $a$. We first
+show that in any fixed finite patch we can impose this estimate,
+up to an arbitrarily small tolerance, for \emph{every} choice of the
+spatial links there. A second use of the elliptic equation below
+converts these covariance estimates to bounds for partition ratios.
+The two-dimensional boundary size of a spatial cube explains the
+power of distance in \eqref{claim}.
+\section{Changing an orientation from a radial derivative}\label{radial}
+
+For one link $A_e$ replace $\beta A_e$ by a real four-vector $z$
+of length at most $\beta$. The exponent involving this link becomes
+$z\cdot v$ for a unit vector $v$ because multiplication by a unit
+quaternion and quaternion conjugation are orthogonal real maps. The same holds for $B_e$. Consequently the partition integral
+$Z$ and the numerator $Y$ of the expectation of any bounded observable
+independent of this orientation have the form
+\[
+ U(z)=\int_{\mathbb S^3} e^{z\cdot v}\,d\lambda(v)
+\]
+for a finite, possibly signed measure $\lambda$, positive and nonzero
+in the case of $Z$. These functions satisfy $\Delta_{\R^4}U=U$ with
+the usual sign of the Euclidean Laplacian.
+
+\begin{lem}\label{rad}
+For $Y,Z$ of this form, writing $\partial_n$ for the outward unit
+normal derivative,
+\[
+ \osc_{|z|=\beta}(Y/Z)
+ \le K_\beta\sup_{|z|=\beta}|\partial_n(Y/Z)|.
+\]
+\end{lem}
+\begin{proof}
+Let $M$ be the maximum on the sphere and set $P=MZ-Y$. Then $P\ge0$
+on the closed ball, since at a negative interior minimum the equation
+would give $\Delta_{\R^4}P<0$. The integral of $P$ on a ball of radius
+$r$ about $z$ is $P(z)$ times $\int_{|x|\le r}e^{x_1}\,dx$, by rotation
+invariance and Fubini. For $|z|\le\beta/4$ a ball about $z$ of radius
+$\beta/2$ contains the centered ball of radius $\beta/4$ and stays
+inside the original ball. Thus $P(z)\ge k_\beta P(0)$ there for a
+strictly positive $k_\beta$.
+
+Put $\lambda=2+12/\beta$ and
+$w(z)=e^{-\lambda |z|}-e^{-\lambda\beta}$. On
+$\beta/4\le |z|\le\beta$ one has $0\le w\le1$ and
+\[
+ (\Delta_{\R^4}-1)w
+ =(\lambda^2-3\lambda/|z|-1)e^{-\lambda |z|}+e^{-\lambda\beta}>0.
+\]
+The same minimum argument gives $P\ge k_\beta P(0)w$ on this annulus.
+At a maximizing point on the outer sphere both sides vanish. Hence
+\[
+ Z\partial_n(Y/Z)=-\partial_n P
+ \ge k_\beta\lambda e^{-\lambda\beta}P(0).
+\]
+Use $Z(z)\le e^\beta Z(0)$ and repeat with $-Y$.
+\end{proof}
+
+Write $\delta_e$ for the finite difference from replacing one or both
+orientations at bond $e$. A bound on just the two real traces now
+controls logarithmic partition differences.
+\begin{lem}\label{mixed}
+For distinct $e,f$, if $|C_{ef}|\le d$ for all orientations at these
+bonds, other links held fixed, then
+\[
+ |\delta_e\delta_f\log Z|\le K_\beta' d .
+\]
+\end{lem}
+\begin{proof}
+Change first only one of $A_e,B_e$. The normal derivative at $e$
+of the expectation of $u_f$ is its covariance with $u_e$. By
+Lemma~\ref{rad}, changing this orientation changes the expectation
+by at most $K_\beta d$. Now use the variable $z$ at $f$ and take the
+ratio of the partition functions after and before that change at $e$.
+The ratio lies in $[e^{-2\beta},e^{2\beta}]$ and its logarithmic normal
+derivative is exactly the difference of the expectations of $u_f$.
+Apply Lemma~\ref{rad} again, then take logarithms. Split a two-link
+change into its two parts at each bond.
+\end{proof}
+
+We will use a continuity consequence in which a second environment can
+differ anywhere away from $e,f$. For each orientation of $A_e$, compare
+the two means of $u_e$ and the two means of $u_f$.
+\begin{lem}\label{recover}
+If both differences are bounded by $\eta$ in absolute value uniformly
+in $A_e$, the covariances $C_{ef}$ at the original common orientation
+differ by at most $C_\beta\sqrt\eta$.
+\end{lem}
+\begin{proof}
+Normalize each partition integral to one at the original orientation.
+Both then lie between $e^{-2\beta}$ and $e^{2\beta}$ on the ball and the
+normal derivative of their log ratio is bounded by $\eta$.
+Lemma~\ref{rad} implies their difference is $O_\beta(\eta)$ on the
+sphere. So is the difference of the corresponding $u_f$ numerators,
+using the same normalizations. The interior maximum and minimum
+arguments apply to both differences. Thus the two $u_f$ expectations
+are within $O_\beta(\eta)$ throughout the ball. Their radial second
+derivatives are bounded by an absolute constant by differentiation of
+bounded tilts. Use a backward difference of step $\sqrt\eta$ at the
+original radius when $0<\eta<\beta^2$. The zero case follows by a limit
+and larger $\eta$ by boundedness.
+\end{proof}
+
+\section{From positive probability to every local change}\label{finite}
+
+Fix an envelope $d_*(r)$ that tends to zero. Below a desired distance
+one may use the bound 1. Let $\mathcal G$ denote the event
+\[
+ |C_{ef}(S)|\le d_*(d(e,f))\quad\text{for all distinct }e,f.
+\]
+All spatial expectations in this section use the marginal law of $S$.
+
+\begin{prop}\label{sat}
+Suppose $\Prob(\mathcal G)$ stays bounded away from zero along some
+sequence $L\to\infty$. Given a finite spatial bond patch $P$ and
+$\epsilon>0$, in arbitrarily large such volumes there is a choice of
+background outside $P$ for which
+\[
+ |C_{ef}|\le d_*(d(e,f))+\epsilon
+ \qquad(e,f\in P,\ e\ne f)
+\]
+for all simultaneous choices of $A,B$ on $P$.
+\end{prop}
+
+\begin{proof}
+A local change $T$ means left multiplication of finitely many spatial
+links by prescribed unit quaternions. Constants for bounded-size
+changes may depend on the number changed and $\beta$ but are uniform in
+the positions, multipliers, $N_t\times L^3$ volume and the envelope.
+Changing variables in the full Wilson integral and counting the
+affected plaquettes bounds the law of $TS$ by a constant times the
+law of $S$. The density $d\mu_{TS}/d\mu_S$ is also bounded by a constant
+by \eqref{law}.
+
+Let $m=3L^3$, $D(S)=\|C(S)\|_{\op}/m$ and $m_e(S)=\E_{\mu_S}u_e$.
+The row-sum bound gives $D\le\alpha_L$ on $\mathcal G$ with
+$\alpha_L\to0$. Indeed split off any fixed finite distance and bound
+the other summands by the supremum of the tail. For local $T$,
+\begin{align}
+ D(TS)&\le K(D(S)+m^{-1}), \label{opchange}\\
+ \frac1m\sum_f |m_f(TS)-m_f(S)|^2&\le K(D(S)+m^{-1}). \label{meanchange}
+\end{align}
+For \eqref{opchange} take a linear combination of the plaquettes
+with coefficient vector of Euclidean norm one. The explicitly changed
+terms alter this function by a bounded amount in sup norm, and the
+change of measure increases the variance of the old function at most
+by the density bound. For \eqref{meanchange}, on unchanged bonds
+the differences are covariances with the normalized density. By testing
+against a unit coefficient vector, their squared Euclidean norm is at
+most $\|C\|_{\op}$ times the variance of that density. The remaining
+entries have bounded total squared error.
+
+Fix a pair pattern $e,f$ at a given displacement and write $e_x,f_x$
+for its translates. By \eqref{meanchange}, for $j=e,f$,
+\[
+ \frac1{L^3}\sum_x\E\big[\id_{\mathcal G}
+     |m_{j_x}(TS)-m_{j_x}(S)|\big]\longrightarrow 0.
+\]
+This also holds if \emph{inside the absolute value} we first replace
+$S$ by $U_x(g)S$, where $U_x(g)$ left-multiplies $A_{e_x}$ by $g$.
+Discard the bounded number of overlaps with $T$. In each summand the
+pushforward of the law restricted to $\mathcal G$ is bounded by a
+constant times the original law restricted to
+$\{D\le K(\alpha_L+m^{-1})\}$ by \eqref{opchange}.
+The latter restriction is common to all summands, so \eqref{meanchange}
+applies again. Uniform Lipschitz continuity in $g$ follows by the
+bounded single-bond tilt and $\|u_e\|_\infty\le1$. Finite nets, fixed
+before $L$ grows, allow the supremum over $g$ inside the expectation.
+By commutation off the discarded overlaps, Lemma~\ref{recover} and
+Cauchy--Schwarz we get
+\begin{equation}\label{diffcov}
+ \frac1{L^3}\sum_x\E\big[\id_{\mathcal G}
+ |C_{e_x f_x}(TS)-C_{e_x f_x}(S)|\big]\longrightarrow 0.
+\end{equation}
+Convergence is uniform over all such bounded-size $T$.
+
+Let $H_x\in[0,1]$ be the largest positive violation in $P+x$, capped
+at one, and let $A=L^{-3}\sum_x H_x$. By \eqref{diffcov},
+$\E[\id_{\mathcal G} A(TS)]\to0$ uniformly for the indicated changes.
+To move a change \emph{with} the tested patch, write $T_x$ for the
+translate of $T$. Splitting at $A(T_xS)\le h$ gives
+\begin{equation}\label{count}
+ \frac1{L^3}\sum_x\E[\id_{\mathcal G} H_x(T_xS)]
+ \le Kh+\frac1{hL^3}\sum_x\E[\id_{\mathcal G} A(T_xS)] .
+\end{equation}
+For the first term drop $\id_{\mathcal G}$, change variables and use
+$A\id_{\{A\le h\}}\le h$. For the second use $0\le H_x\le1$.
+Send $L$ to infinity and then $h$ to zero.
+
+For any finite list of changes supported on $P$, \eqref{count} and the
+positive probability hypothesis give a common background and translate
+with arbitrarily small violations after \emph{every} change in the
+list. Take a sufficiently fine net in the finite product of multiplier
+groups. The expectations are uniformly continuous in these multipliers
+with a modulus depending on $P,\beta$ only, by \eqref{law}. The net thus
+controls all orientations on the translated patch. Relabel sites.
+\end{proof}
+\section{Cutting bonds and recovering the spin state}\label{cut}
+
+Assume the negation described after Theorem~\ref{main}.
+For each admissible $a$ use
+\[
+ d_a(r)=
+ \begin{cases}
+  1 & r<r_0(a),\\
+  a/r^2 & r\ge r_0(a).
+ \end{cases}
+\]
+The given background estimate at large distance implies the envelope
+at all distances by Cauchy--Schwarz. For finite disjoint bond sets $E,H$
+in the infinite lattice define
+\[
+ B_a(E,H)=K'_\beta\sum_{e\in E,\ f\in H} d_a(d(e,f)).
+\]
+In any fixed patch Proposition~\ref{sat} and Lemma~\ref{mixed} bound
+the mixed difference of the log partition function for modifications on
+$E,H$ by $B_a(E,H)+K'_\beta\epsilon |E||H|$, by changing one bond at a
+time. This estimate holds with arbitrary orientations elsewhere in
+the patch. We always take $L$ large enough that the fixed patch has
+ordinary lattice distances.
+
+\subsection{Ratios in free cubes}
+
+For a spatial cube $Q\subset\Z^3$ put $A=B=1$ on its internal bonds
+and let $\mu_Q$ be the $O(4)$ spin measure using only those bonds,
+with free boundary. For new orientations on a finite internal set $E$,
+write
+\[
+ F_E(s)=\prod_{e=(i,j)\in E}
+ \exp\!\big(\beta \langle s_i,A_e s_j B_e^{-1}-s_j\rangle\big),
+ \qquad R_Q(E)=\E_{\mu_Q}F_E .
+\]
+Dependence on the new orientations is implicit. Write $\partial Q$
+for the bonds crossing out of $Q$, regardless of their positive
+orientation. The surface error is
+$\err_a(E,Q)=B_a(E,\partial Q)$.
+
+\begin{lem}\label{cutlemma}
+If $E,H$ are disjoint internal sets then
+\begin{equation}\label{ratioineq}
+ \left|\log\frac{R_Q(E\cup H)}{R_Q(E)R_Q(H)}\right|
+ \le B_a(E,H)+2\err_a(E,Q).
+\end{equation}
+For a strictly interior cube $Q'$ containing $E$ as internal bonds,
+\begin{equation}\label{boxineq}
+ |\log R_Q(E)-\log R_{Q'}(E)|
+ \le 2\err_a(E,Q)+\err_a(E,Q').
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Embed $Q$ and its boundary bonds in a fixed patch, obtaining the
+estimate with tolerance $\epsilon$. The ratio for changing $E$
+is altered in log by at most $\err_a(E,Q)+K'_\beta\epsilon |E||\partial Q|$
+by arbitrarily changing the crossing orientations. One may integrate
+the numerator and denominator partition functions separately over
+the crossing $A$'s and retain that bound, since their ratio becomes a
+positive weighted average of ratios. Each crossing factor integrates
+to a constant independent of the spins by Haar invariance. What
+remains inside $Q$ is precisely the free ratio.
+
+Make this comparison twice, before and after the change on $H$.
+The mixed bound before cutting and the two comparison errors give
+\eqref{ratioineq} on sending $\epsilon$ to zero. Both free ratios
+are independent of the choice of exterior made for each tolerance.
+In \eqref{ratioineq} take $H=\partial Q'$ and integrate its crossing
+orientations as before, giving \eqref{boxineq}. In particular, this
+argument accounts for the change of correlations upon averaging
+the crossing links.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=0.68cm,y=0.60cm,>=stealth,font=\small]
+\fill[teal!4] (0,0) rectangle (8,4.4);
+\draw[line width=1.05pt,ink] (0,0) rectangle (8,4.4);
+\fill[teal!12] (1.6,0.9) rectangle (6.4,3.5);
+\draw[teal,thick] (1.6,0.9) rectangle (6.4,3.5);
+\foreach \x in {1,...,7}{
+\draw[orange,thick] (\x,-.25) -- (\x,.25);
+\draw[orange,thick] (\x,4.15) -- (\x,4.65);}
+\foreach \y in {.6,1.4,2.2,3,3.8}{
+\draw[orange,thick] (-.25,\y)--(.25,\y);
+\draw[orange,thick] (7.75,\y)--(8.25,\y);}
+\foreach \x in {2,3,4,5,6}{
+\draw[teal] (\x,.7)--(\x,1.1);
+\draw[teal] (\x,3.3)--(\x,3.7);}
+\foreach \y in {1.4,2.2,3}{
+\draw[teal] (1.4,\y)--(1.8,\y);
+\draw[teal] (6.2,\y)--(6.6,\y);}
+\draw[ink,very thick] (3.1,1.8)--(3.7,1.8)--(3.7,2.4)--(4.3,2.4);
+\foreach \x/\y in {3.1/1.8,3.7/1.8,3.7/2.4,4.3/2.4}
+\fill[ink] (\x,\y) circle (2pt);
+\node[ink] at (4.8,2.1) {$E$};
+\node[ink] at (.65,3.8) {$Q$};
+\node[teal] at (2.25,2.9) {$Q'$};
+\draw[orange,->] (8.3,3.8)--(9,3.8);
+\node[anchor=west,orange] at (9.05,3.8) {Outer cut};
+\node[anchor=west] at (9.05,3.12) {$2\err_a(E,Q)$};
+\draw[teal,->] (6.65,1.4)--(9,1.4);
+\node[anchor=west,teal] at (9.05,1.4) {Inner cut};
+\node[anchor=west] at (9.05,.72) {$\err_a(E,Q')$};
+\end{tikzpicture}
+
+{\small\itshape A section of the two cuts in \eqref{boxineq}.
+The outer cut is used for both orientations of the inner boundary.}
+\end{center}
+
+\subsection{Uniqueness and factorization of local ratios}
+
+Take growing spatial cubes centered within bounded distance of the
+origin. For fixed $E$ and fixed admissible $a$, their boundary bonds
+eventually lie farther than $r_0(a)$ from $E$. There are $O(R^2)$
+of them at distances comparable to the radius $R$, whence
+\begin{equation}\label{surface}
+ \limsup_{Q\uparrow\Z^3}\err_a(E,Q)\le C_\beta |E| a .
+\end{equation}
+The constant is independent of $a$ and the permitted bounded shift.
+Comparing any two large cubes with a still larger common cube
+by \eqref{boxineq} shows that the oscillation at infinity of
+$\log R_Q(E)$ is at most $C'_\beta|E|a$.
+Now let the admissible $a$ tend to zero. We have a unique limit
+$R(E)$, independent of those center shifts. In particular $R(E)$
+is unchanged by translating the test.
+
+For fixed disjoint $E,H$, taking $Q$ to infinity in \eqref{ratioineq}
+gives
+\[
+ \left|\log\frac{R(E\cup H)}{R(E)R(H)}\right|
+ \le B_a(E,H)+2C_\beta |E|a.
+\]
+First translate $H$ away to infinity, keeping $a$ fixed, and then
+let $a$ decrease to zero. This proves factorization in the limit of
+large displacement for each fixed pair of tests.
+
+\subsection{Why changes on single bonds generate enough tests}
+
+Call a function even if it is invariant under the simultaneous sign
+change of all spins. This is a single global sign.
+
+\begin{lem}\label{span}
+On a finite connected grid graph with minimum degree two, the complex
+linear span of the $F_E$ with arbitrary orientations on the edges of
+the graph is uniformly dense in the even continuous functions of its
+spins.
+\end{lem}
+\begin{proof}
+We can use the entire edge set and allow unchanged orientations.
+Multiplication by the common positive even denominator reduces the
+claim to the span of the products of numerator kernels. Write
+$\chi_n$ for the $\SU(2)$ character of dimension $n+1$.
+In the expansion of $e^{\beta\Re q}$ every coefficient $c_n$ is
+positive, as one sees by expanding $e^{(\beta/2)\chi_1(q)}$ in powers of $\chi_1$.
+All tensor product multiplicities are nonnegative and degree $n$
+occurs in the $n$th power. This also gives absolute uniform convergence,
+by summing dimensions at the identity.
+
+On one edge, Schur orthogonality in the two independent orientations
+$A,B$ gives
+\begin{align*}
+ &\int e^{\beta\Re(s^{-1}AtB^{-1})}
+   \chi_n(v^{-1}AwB^{-1})\,dA\,dB\\
+ &\hspace{30mm}=\frac{c_n}{(n+1)^2}\chi_n(s^{-1}v)\chi_n(t^{-1}w).
+\end{align*}
+Indeed integrate first in $B$, which matches the degree, then average
+the conjugation by $A$. The translates of the character span the full
+space of matrix coefficients at that degree. The displayed integral
+is a uniform limit of finite linear combinations, so the two endpoint
+entries at fixed degree can be prescribed independently. This applies
+simultaneously to all the edges, in the closed linear span of the
+products.
+
+By Peter--Weyl and sign symmetrization we need any vertex labels
+$\ell_v$ with even total degree. Choose an edge subset with odd-degree
+vertices exactly where $\ell_v$ is odd, by pairing those vertices
+and taking paths modulo two. For large even $n$, put label $n+1$ on
+that subset and $n$ elsewhere. At each vertex the tensor product of
+the incident labels contains $\ell_v$. In fact the first two labels
+give every degree of their parity starting at 0 or 1 through at least
+$2n$, by the $\SU(2)$ Clebsch--Gordan rule. Each additional label
+$n$ or $n+1$ gives the entire interval of the resulting parity up to
+the new sum, since the previous interval comes within one of this label and
+the consecutive output intervals overlap or abut in steps of two.
+Its parity is the prescribed one and $n$ can exceed every target.
+A matrix entry of a contained summand is a linear combination of
+products of entries. This proves the claim.
+\end{proof}
+
+Any finite set of sites fits in a grid box of minimum degree at least
+two. The spin space on $\Z^3$ is compact metrizable in the product
+topology, and we can extend the free cube laws arbitrarily off their
+cubes before passing to subsequences. Lemma~\ref{span} and the ratio
+limits determine every even local continuous expectation. Odd ones
+vanish by global sign symmetry in each sufficiently large cube.
+Consequently there is a unique free limit $\mu$, invariant under
+translations and the common $O(4)$ action. It satisfies the
+nearest-neighbor Gibbs specification by continuity of the finite
+conditional kernels. Factorization of the ratios and uniform
+approximation give
+\begin{equation}\label{mix}
+ \lim_{|z|\to\infty} \E_\mu[F\,\tau_z H]=\E_\mu F\,\E_\mu H
+ \quad\text{for all even continuous local }F,H ,
+\end{equation}
+where $\tau_z$ translates the support by $z$.
+\section{Reflection and order}\label{order}
+
+We derive an infrared inequality for precisely the state just obtained.
+The sign-even restriction in \eqref{mix} matters because the spin
+components are odd.
+
+\begin{lem}\label{gauss}
+Let $D$ be the positive lattice Laplacian on $\Z^3$. For each real
+finitely supported $h$, each spin coordinate $i$, and $t\in\R$,
+\begin{equation}\label{gaussian}
+ \E_\mu\exp\left(t\sum_x (Dh)_x s_{x,i}\right)
+ \le \exp\left(\frac{t^2}{2\beta}(h,Dh)\right).
+\end{equation}
+\end{lem}
+\begin{proof}
+First work on a periodic box of even sides.
+For a vector field $v$ on the vertices consider the integral with weight
+\[
+ \exp\left(-\frac{\beta}{2}
+  \sum_{\{x,y\}} |(s_x-v_x)-(s_y-v_y)|^2\right).
+\]
+Its maximum over $v$ is attained at a constant field. Here is the
+reflection argument. A maximum exists modulo constants, since the
+integral tends to zero as the largest bond difference diverges, and
+the graph is connected. Among maximizers choose one with the most
+bonds on which the two $v$ values agree. Across any bond reflection,
+copy the field on each half to the other half by reflection to get two
+new fields. The original integral squared is at most the product of
+the two new integrals. This is Cauchy--Schwarz for the positive
+crossing kernel
+$\exp(-\beta |a-b|^2/2)$, whose positivity follows by expanding
+$\exp(\beta a\cdot b)$ and retaining the one-variable factors.
+Both copies must maximize. Their average number of equal bonds
+increases if any crossing bond had unequal values, since interior
+counts average to the original interior count. Each bond can be
+crossed in this way. This proves maximality at constant $v$.
+Set $v_x=(t/\beta)h_x e_i$ and expand the square to obtain the
+periodic inequality.
+
+The infinite-volume state $\mu$ is reflection positive in each bond
+plane. Indeed take free cubes symmetric about that plane and pass to
+the unique limit, using positivity of the crossing kernel
+$\exp(\beta s_x\cdot s_y)$. This is legitimate for all fixed planes by
+the shift independence above. For the exponential $F$ on the left of
+\eqref{gaussian}, choose a cube with a blank collar around the support
+of $h$ and $Dh$. By reflection positivity $(\E_\mu F)^2\le
+\E_\mu[F\,\theta F]$ across a bond plane just beyond a face. Double
+in each of the three directions and repeat. After $j$ rounds,
+$(\E_\mu F)^{8^j}$ is bounded by the expectation of the product
+of the copies in a cube of side $2^j$ times the original side.
+Its source is the Laplacian of the glued reflected copies of $h$,
+of total Dirichlet energy $8^j(h,Dh)$. The blank collars prevent
+any extra terms.
+
+Condition outside this cube. Changing the boundary interaction to
+periodic costs at most $\exp(O_{\beta,h}(4^j))$ in the expectation
+by the number of boundary bonds, uniformly in the exterior spins.
+Apply the periodic inequality, take $8^j$th roots and let $j\to\infty$.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+Let $P=I-D/12$ be the lazy random walk. For
+$h_n=\frac1{12}\sum_{j=0}^{n-1}P^j\delta_0$ we have
+$Dh_n=\delta_0-P^n\delta_0$. Use the second derivative at zero in
+\eqref{gaussian} and sum over the four coordinates. Since $h_n\ge0$,
+\begin{equation}\label{walk}
+ \E_\mu\left|s_0-\sum_x P^n(0,x)s_x\right|^2
+ \le \frac4\beta(h_n,Dh_n)
+ \le \frac4\beta h_n(0)
+ \le \frac{4G_3(0)}{\beta}<1.
+\end{equation}
+The last Green estimate follows by summing the walk probabilities
+using the nonnegative Fourier multiplier of $P$ and monotone
+convergence. The reciprocal Laplacian is integrable in three dimensions.
+
+On $L^2(\mu)$ the corresponding average of shifts is a positive
+self-adjoint contraction. Its powers converge strongly to the
+orthogonal projection onto its fixed space by the spectral theorem.
+The sum of squared nearest-shift differences identifies this fixed
+space with the translation invariants. Thus the spin average in
+\eqref{walk} converges in $L^2$ to the projection $M$ of $s_0$ and
+\[
+ \E_\mu|M|^2\ge 1-4G_3(0)/\beta>0.
+\]
+But every entry of $MM^\mathsf{T}$ is translation invariant and is
+an $L^2$ limit of even continuous local observables, using products
+of the bounded walk averages. By \eqref{mix} its variance is zero.
+The resulting deterministic matrix commutes with every orthogonal
+map by $O(4)$ symmetry, hence is scalar. Its rank is at most one,
+so it is zero, a contradiction. This excludes arbitrarily small
+admissible $a$, which is exactly \eqref{claim}.
+\end{proof}
+
+\section{Which ingredients are specific to this test?}
+
+The radial identity requires the linear fundamental plaquette coupling
+and the unit Euclidean quaternion coefficient. Access to \emph{both}
+spatial links at a bond gives the two independent group integrals
+in Lemma~\ref{span}. The power two in the envelope is the dimension
+of the spatial boundary. The ordering step uses transience on the
+three-dimensional slice. In particular, this obstruction is not
+a mechanism selecting confinement in four space-time dimensions over
+a Coulomb phase in higher dimensions. It explains why a proof relying
+on typical spatial holonomy must control more than a global uniform
+bound after the spatial links are observed.
+
+\paragraph{Finite checks.}
+The accompanying script checks quaternion reweightings, examples
+where pointwise radial information or an uncorrected cut would fail,
+exact Haar projections through degree five, the representation
+parity construction on a cube, and the lazy-walk identities at
+selected times through 30. It uses rational arithmetic. None of
+these finite checks is an assumption in the proof.
+
+\begin{thebibliography}{9}
+\bibitem{Cha}
+S. Chatterjee.
+\emph{Yang--Mills for probabilists}.
+In \emph{Probability and Analysis in Interacting Physical Systems},
+Springer Proc. Math. Stat. 283 (2019).
+\href{https://arxiv.org/abs/1803.01950}{arXiv:1803.01950}.
+\bibitem{Grady}
+M. Grady.
+\emph{Is SU(2) lattice gauge theory a spin glass?}
+\href{https://arxiv.org/abs/0907.4102}{arXiv:0907.4102} (2009).
+\bibitem{FSS}
+J. Fr\"ohlich, B. Simon and T. Spencer.
+Infrared bounds, phase transitions and continuous symmetry breaking.
+\emph{Comm. Math. Phys.} \textbf{50} (1976), 79--95.
+\href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}.
+\bibitem{NRS}
+C. M. Newman, N. Read and D. L. Stein.
+\emph{Metastates and replica symmetry breaking}.
+\href{https://arxiv.org/abs/2204.10345}{arXiv:2204.10345} (2022).
+\end{thebibliography}
+\end{document}
