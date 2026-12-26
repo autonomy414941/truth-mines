@@ -1,5 +1,7 @@
 # From vanishing individual periods to a single horizon
 
+Read with MixedCollars.md and SpinLocal.md, which replace the original radial derivative and auxiliary Killing-development arguments below.
+
 Paper candidate for audit, using [ParallelPairs](ParallelPairs.md), the [rotating throat argument](../RotatingThroat/README.md) and the two finite-cut end models of [NonrotatingEnds](NonrotatingEnds.md). The proof below is separate from the area argument for a connected rotating degenerate horizon. In particular it does not use a lower bound for the sum of areas by the square of total charge.
 
 **Claim under investigation.** In the smooth I⁺-regular one-ended four-dimensional stationary AF vacuum setting suppose the spherical horizon components have the local stationary Killing collars described below. If the individual periods of

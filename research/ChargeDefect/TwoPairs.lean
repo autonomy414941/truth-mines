@@ -1,4 +1,3 @@
-/- SPDX-License-Identifier: MIT -/
 module
 
 public import Mathlib.Analysis.Complex.Basic
@@ -192,8 +191,10 @@ private lemma row_near {p : X} {C : X → Row} (hc : C p ≠ emptyRow)
 /-- Vanishing of each self-dual Weyl row once the two commuted equations,
 the first derivatives of both potentials and the three pair products hold
 on an open set with non-null electromagnetic field.  The right-hand side
-of the commuted equation may depend on the point and on the chosen row. -/
-theorem two_pairs_row_zero {j : ℂ} (hj : j^2 = -1)
+of the commuted equation may depend on the point and on the chosen row.
+For the geometric application the potentials are conjugated. The Weyl
+row uses j and the Maxwell gradient uses the opposite duality k = -j. -/
+theorem two_pairs_row_zero {j k : ℂ} (hj : j^2 = -1) (hk : k^2 = -1)
     {U : Set X} (ho : IsOpen U)
     {C E : X → Row} {S V R : X → Four} {z w : X → ℂ} {b : ℝ}
     {e : X → Fin 4 → X}
@@ -203,8 +204,8 @@ theorem two_pairs_row_zero {j : ℂ} (hj : j^2 = -1)
     (hz : DifferentiableOn ℝ z U) (hw : ContinuousOn w U)
     (he : ∀ p ∈ U, invariant (E p) ≠ 0)
     (hV : ∀ p ∈ U, V p ≠ origin)
-    (hdz : ∀ p ∈ U, frameGradient (e p) z p = contract j (E p) (S p))
-    (hdw : ∀ p ∈ U, frameGradient (e p) w p = contract j (E p) (V p))
+    (hdz : ∀ p ∈ U, frameGradient (e p) z p = contract k (E p) (S p))
+    (hdw : ∀ p ∈ U, frameGradient (e p) w p = contract k (E p) (V p))
     (hs : ∀ p ∈ U, square (S p) = 1 - z p * conj (z p))
     (hv : ∀ p ∈ U, square (V p) = -(w p * conj (w p)))
     (hb0 : ∀ p ∈ U, 2 * lor (S p) (V p) =
@@ -218,7 +219,7 @@ theorem two_pairs_row_zero {j : ℂ} (hj : j^2 = -1)
     ((hb p hp).continuousAt (ho.mem_nhds hp))
     ((hc p hp).continuousAt (ho.mem_nhds hp))
   have np (q : X) (hq : q ∈ U) (c : ℝ) :=
-    not_proportional hj (he q hq) (hV q hq)
+    not_proportional hk (he q hq) (hV q hq)
       (hz.differentiableAt (ho.mem_nhds hq))
       (hdz q hq) (hdw q hq) (hs q hq) (hv q hq) c
   have factor : ∀ᶠ q in 𝓝 p, w q * (w q - (2:ℂ) * b * z q) = 0 := by
@@ -237,4 +238,3 @@ theorem two_pairs_row_zero {j : ℂ} (hj : j^2 = -1)
 end TruthMines.ChargeDefect
 end
 end
-
