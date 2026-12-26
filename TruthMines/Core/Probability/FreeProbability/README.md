@@ -655,9 +655,9 @@ from the preceding section have the Laguerre determinantal process.
   polynomial features.
 * `laguerreEigenvalueLaw_eq_projection` identifies the native
   spectral measure with its rank-N orthogonal projection law.
-  This uses the common monic-polynomial Vandermonde evaluation
-  determinant, which also replaces the preceding Hermite-specific
-  proof in place.
+  This uses Mathlib's native
+  `Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde`,
+  which also replaces the preceding Hermite-specific proof in place.
 * `laguerre_factorialMeasure_lebesgue` gives the actual factorial
   correlation measure for every order, summing over injective
   selections of eigenvalue labels, with the classical determinant

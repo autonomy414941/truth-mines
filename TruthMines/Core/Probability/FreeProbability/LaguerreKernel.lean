@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.LaguerreOrthogonality
-public import TruthMines.Core.LinearAlgebra.Determinant.MonicEvaluation
+public import Mathlib.LinearAlgebra.Vandermonde
 public import TruthMines.Core.Probability.PointProcess.ProjectionLaw
 public import TruthMines.Core.Probability.FreeProbability.WishartEigenvalueProbability
 
@@ -15,7 +15,7 @@ open Finset Matrix Polynomial MeasureTheory ProbabilityTheory Complex
 open scoped BigOperators ENNReal ComplexOrder
 namespace TruthMines.Core.Probability.GaussianSpectral
 
-open TruthMines.Core.Probability.ProjectionKernel TruthMines.Core.LinearAlgebra
+open TruthMines.Core.Probability.ProjectionKernel
 variable {N k : ℕ}
 
 def laguerreFeatures (α N : ℕ) : Fin N→ℝ→ℂ := fun i=>normalizedLaguerre α i.val
@@ -52,7 +52,9 @@ theorem laguerreFeatures_det (α : ℕ) (x : Fin N→ℝ) :
     simp [features,laguerreFeatures,normalizedLaguerre,normalizedLaguerrePolynomial,H,D,Matrix.mul_diagonal,mul_comm]
   rw [he,Matrix.det_mul,Matrix.det_diagonal]
   change (Matrix.of fun i j=>(laguerrePoly ℂ α j.val).eval (x i:ℂ)).det * _ = _
-  rw [det_monic_evaluation _ _ (fun j=>laguerrePoly_monic α j.val)]
+  rw [← Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde (fun i : Fin N=>(x i:ℂ))
+    (fun j=>laguerrePoly ℂ α j.val) (fun j=>(laguerrePoly_monic α j.val).natDegree_eq)
+    (fun j=>(laguerrePoly_monic α j.val).monic)]
 
 theorem laguerreCorrelation_full (α : ℕ) (x : Fin N→ℝ) :
     laguerreCorrelation α N x=(vandermondeWeight x:ℂ)/(∏ j : Fin N,laguerreNorm α j.val) := by

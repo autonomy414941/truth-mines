@@ -6,7 +6,6 @@ public import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.LinearAlgebra.Determinant.MonicEvaluation
 
 /-! # Exact tilted standard Gaussian moments via native Hermite polynomials -/
 
@@ -53,16 +52,16 @@ theorem integrable_gaussianTiltedMonomial (n : ℕ) (z : ℂ) :
 theorem det_hermite_evaluation {N : ℕ} (a : Fin N→ℂ) :
     (Matrix.of fun i j=>aeval (a i) (hermite j.val)).det=(Matrix.vandermonde a).det := by
   let p : Fin N→ℂ[X] := fun j=>(hermite j.val).map (Int.castRingHom ℂ)
-  have hp (j : Fin N) : IsMonicOfDegree (p j) j.val := by
-    refine ⟨?_,(hermite_monic _).map _⟩
+  have hdeg (j : Fin N) : (p j).natDegree=j.val := by
     dsimp only [p]
     rw [natDegree_map_eq_of_injective (Int.cast_injective) _,natDegree_hermite]
+  have hmonic (j : Fin N) : (p j).Monic := (hermite_monic _).map _
   have h (i j : Fin N) : aeval (a i) (hermite j.val)=(p j).eval (a i) := by
     dsimp only [p]
     rw [eval_map]
     rfl
   simp_rw [h]
-  exact TruthMines.Core.LinearAlgebra.det_monic_evaluation a p hp
+  exact (Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde a p hdeg hmonic).symm
 
 theorem det_vandermonde_scale {N : ℕ} (a : Fin N→ℂ) (z : ℂ) :
     (Matrix.vandermonde (fun i=>z*a i)).det=
