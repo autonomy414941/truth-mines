@@ -43,7 +43,7 @@ theorem orderedIntersection_detect (p n : ℤ) (h : n=p+r+d) (x : ChowGroup (.of
     fieldFlatChowPull PA sA _ rfl hA p n (by push_cast; omega) (G p n h x) =
     jointBundleSpecialization s f I r hr g J d hd n x := by
   have hn : n=(p+d)+r := by omega
-  subst n
+  cases hn
   let y := refinedGysin (iB ≫ f) I r hr (iB ≫ s) p
     (gysinOnAt g J _ rfl d hd s (p+r) ((p+d)+r) (by omega) x)
   have B := orderedBundle_flatComparison s f I r hr g J d hd p ((p+d)+r) rfl y
@@ -67,7 +67,7 @@ theorem refinedGysin_commute (p n : ℤ) (h : n=p+r+d) (x : ChowGroup (.ofField 
     properChowPushOver τ sB sA (supportSwap_field s f I g J) p (G p n h x) =
       G' p n (by omega) x := by
   have ht : n=p+(r+d:ℕ) := by push_cast; omega
-  subst n
+  cases ht
   apply detect_on_first_structure s g J d hd f I r hr p _ rfl
   rw [←pairFlat_push_swap s f I r hr g J d hd p,orderedIntersection_detect,
     orderedIntersection_detect]
