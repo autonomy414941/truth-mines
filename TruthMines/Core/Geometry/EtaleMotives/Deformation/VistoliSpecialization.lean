@@ -71,16 +71,6 @@ def vistoliPullToTwoTori (n : ℤ) :
       (fieldFlatChowPull (pullback.fst s (torusBase k)) s ((jA) ≫ (pA) ≫ s)
         (by rw [←Category.assoc,productInclusion_toOriginal]) (productProjection_pureOne k s) n (n+1) rfl))
 
-/-- Identification of two closed presentations over the same scheme is
-grading-compatible for every dimension function, before any field grading. -/
-def transportClosedPresentation {Y T S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian Y]
-    [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian S]
-    (i : Y ⟶ S) [IsClosedImmersion i] (j : T ⟶ S) [IsClosedImmersion j]
-    (e : Y ≅ T) (he : e.hom ≫ j = i) (δ : CycleDimensionFunction S) (n : ℤ) :
-    ChowGroup (δ.onClosed i) n →+ ChowGroup (δ.onClosed j) n :=
-  closedChowPushCompatible e.hom (δ.onClosed i) (δ.onClosed j) n
-    (fun z ↦ congrArg (fun m : Y ⟶ S ↦ δ.dim (m z)) he)
-
 theorem vistoliCornerDimension (z : vistoliCorner A B) :
     (Δ).dim ((c) z) = (CycleDimensionFunction.ofField ((c) ≫ (vW))).dim z :=
   congrArg (fun η : CycleDimensionFunction (vistoliCorner A B) ↦ η.dim z) (ofField_onClosed (c) (vW))
