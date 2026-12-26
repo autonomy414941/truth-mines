@@ -27,16 +27,27 @@ abbrev Lines (k : ℕ) := Set.range (@projector k)
 def compressedDim (k : ℕ) : ℕ := k * (k + 1) / 2 - 2
 
 /-- For a nonexpansive map, the best possible lower ratio of squared distances. -/
-def optimalSquaredFactor (k : ℕ) : ℝ :=
+noncomputable def optimalSquaredFactor (k : ℕ) : ℝ :=
   1 - (k : ℝ) / (2 * (k / 2 : ℕ) * ((k + 1) / 2 : ℕ))
 
-/-- The attained optimal lower squared factor among all nonexpansive maps. -/
+/-- The sharp squared ratio after dropping two coordinates. It vanishes for k = 3. -/
+noncomputable def secondSquaredFactor (k : ℕ) : ℝ := 1 - (1 : ℝ) / ((k / 2 : ℕ) : ℝ)
+
+/-- The optimum is attained, and every competitor has a witness at maximum
+chordal distance, equivalently a pair of orthogonal lines. -/
+def SharpAt (k m : ℕ) (factor : ℝ) : Prop :=
+  IsGreatest
+    { c : ℝ | ∃ f : Lines k → Coord m,
+        (∀ x y, dist (f x) (f y) ≤ dist x y) ∧
+        ∀ x y, c * dist x y ^ 2 ≤ dist (f x) (f y) ^ 2 } factor ∧
+  ∀ f : Lines k → Coord m, (∀ x y, dist (f x) (f y) ≤ dist x y) →
+    ∃ x y, dist x y ^ 2 = 2 ∧ dist (f x) (f y) ^ 2 ≤ 2 * factor
+
+/-- The two first critical dimension losses. Even dimensions have a plateau;
+in odd dimension the second loss costs strictly more than the first. -/
 def Claim.sharpProjectiveCompression : Prop :=
   ∀ k : ℕ, 3 ≤ k →
-    IsGreatest
-      { c : ℝ | ∃ f : Lines k → Coord (compressedDim k),
-          (∀ x y, dist (f x) (f y) ≤ dist x y) ∧
-          ∀ x y, c * dist x y ^ 2 ≤ dist (f x) (f y) ^ 2 }
-      (optimalSquaredFactor k)
+    SharpAt k (compressedDim k) (optimalSquaredFactor k) ∧
+    SharpAt k (compressedDim k - 1) (secondSquaredFactor k)
 
 end TruthMines.Results.ProjectiveChordalCompression
