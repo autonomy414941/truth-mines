@@ -1324,3 +1324,49 @@ variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19).
   `hasProd_numberFieldEulerFactor_LSeries`,
   `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
   `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.
+
+## Explicit Vélu `2`-isogeny, Kummer descent, and good-odd local Euler invariance
+
+[TwoIsogeny.lean](TwoIsogeny.lean) formalizes explicit descent by `2`-isogeny
+and finite-field / good-odd local Euler polynomial invariance for elliptic curves
+with a rational `2`-torsion point written in Silverman's normal form
+`E_{a, b} : y² = x³ + a x² + b x` over any field of characteristic `≠ 2`
+(`b ≠ 0`, `a² - 4 b ≠ 0`), following J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. III §4.5, Ch. X §4 Proposition 4.9,
+and Ch. V §2:
+
+- **Explicit Vélu `2`-isogeny and dual `2`-isogeny**: defines
+  `twoIsogenyCurve K a b`, the codomain
+  `twoIsogenyCodomain K a b` (`Y² = X³ - 2 a X² + (a² - 4 b) X`), the additive
+  group homomorphism `twoIsogenyHom : E_{a, b}(K) →+ E'_{a, b}(K)` with kernel
+  `{0, (0, 0)}` (`mem_ker_twoIsogenyHom_iff`), and the dual `2`-isogeny
+  `dualTwoIsogenyHom : E'_{a, b}(K) →+ E_{a, b}(K)` (constructed via
+  [AffinePointChange.lean](AffinePointChange.lean)) with kernel `{0, (0, 0)}`
+  (`mem_ker_dualTwoIsogenyHom_iff`) and composition identities
+  `φ̂(φ(P)) = 2 • P` (`dualTwoIsogenyHom_comp_twoIsogenyHom`) and
+  `φ(φ̂(Q)) = 2 • Q` (`twoIsogenyHom_comp_dualTwoIsogenyHom`).
+- **Exact Kummer descent sequence**: constructs the connecting homomorphisms
+  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SquareClass K)` and
+  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SquareClass K)` into
+  Mathlib's square-class quotient `SquareClass K = Kˣ ⧸ (powMonoidHom 2).range`,
+  and proves exactness in both directions over every field of characteristic
+  `≠ 2`: `(twoIsogenyKummerHom h2 hb hdisc).ker = (twoIsogenyHom h2 hb hdisc).range`
+  (`ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom`) and
+  `(dualTwoIsogenyKummerHom h2 hb hdisc).ker = (dualTwoIsogenyHom h2 hb hdisc).range`
+  (`ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom`).
+- **Finite-field point count and Kummer surjectivity**: proves
+  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`) and
+  surjectivity of `twoIsogenyKummerHom` onto `Additive (SquareClass F)`
+  (`twoIsogenyKummerHom_surjective_of_finite`, reusing
+  [LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean))
+  over every finite field `F` of characteristic `≠ 2`.
+- **Good-odd local Euler polynomial invariance**: over any discrete valuation
+  ring `R` with finite residue field of characteristic `≠ 2` and fraction field
+  `K`, if `b₀` and `a₀² - 4 b₀` are units in `R`, then
+  `localPolynomial_twoIsogeny_eq_of_good_odd` proves
+  `(twoIsogenyCodomain K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R = (twoIsogenyCurve K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R`
+  via [LFunction/LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean).
+
+This module does not cover characteristic `2`, arbitrary-degree Vélu isogenies,
+local Euler invariance at bad or dyadic places, or global `2`-isogeny Selmer
+groups.
