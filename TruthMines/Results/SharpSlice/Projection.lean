@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Algebra.SliceRank
-public import TruthMines.Results.CyclicCover.Ranks
+public import TruthMines.Results.CyclicCover.Statement
 public import TruthMines.Results.SharpSlice.Orthogonality
 
 /-! A scalar projection of the output preserves the small zero probability

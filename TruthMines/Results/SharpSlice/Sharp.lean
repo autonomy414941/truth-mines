@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SharpSlice.Lower
 public import TruthMines.Results.SharpSlice.Upper
 public import TruthMines.Results.SharpSlice.Statement
+import Mathlib.FieldTheory.Finite.Extension
 
 /-! The d/2 factor in slice-rank descent is sharp over each finite field. -/
 

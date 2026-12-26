@@ -28,11 +28,11 @@ $$
 $$
 
 and pair the four output coordinates with the third input by the
-ordinary dot product. [Tensor.lean](Tensor.lean) lists the 64 integer
-coefficients as `coeff` and checks the formula after reduction. The bar is
-the linear operation $(u,v)\mapsto(u,-v)$ over every field.
-[Powers.lean](Powers.lean) defines `blocks r` by taking the direct sum of
-$r$ copies. It proves that zero counts multiply and analytic ranks add.
+ordinary dot product. [Statement.lean](Statement.lean) lists the 64 integer
+coefficients as `coeff` and defines `blocks r` by taking the direct sum of
+$r$ copies. [Tensor.lean](Tensor.lean) checks the formula after reduction
+(with the bar $(u,v)\mapsto(u,-v)$ over every field), and
+[Powers.lean](Powers.lean) proves that zero counts multiply and analytic ranks add.
 
 ## The two counts
 

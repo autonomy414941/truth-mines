@@ -43,19 +43,16 @@ variable [Fintype (Aggregate M)] [DecidableEq (Aggregate M)]
 def adjust (x : P) (o : Aggregate M) (u : Factor M o) : P :=
   e.symm (Function.update (e x) o u)
 
-omit [Fintype (Aggregate M)] in
 include he in
 theorem adjust_project (x : P) (o : Aggregate M) (u : Factor M o) (t : Aggregate M) :
     project M t (adjust M e x o u) = Function.update (e x) o u t := by
   rw [← he, adjust, Equiv.apply_symm_apply]
 
-omit [Fintype (Aggregate M)] in
 include he in
 theorem adjust_self (x : P) (o : Aggregate M) :
     adjust M e x o (project M o x) = x := by
   rw [← he,adjust,Function.update_eq_self,Equiv.symm_apply_apply]
 
-omit [Fintype (Aggregate M)] in
 include he in
 theorem adjust_edge (j : I) (x : P) (o : Aggregate M) {u v : Factor M o}
     {i : FactorName M o} (hi : i.val ≠ j)
@@ -72,7 +69,6 @@ theorem adjust_edge (j : I) (x : P) (o : Aggregate M) {u v : Factor M o}
       read M (name M k) (project M (name M k) (adjust M e x o v)) ⟨k,rfl⟩
     rw [adjust_project M e he,adjust_project M e he,Function.update_of_ne ho,Function.update_of_ne ho]
 
-omit [Fintype (Aggregate M)] in
 include he in
 theorem adjust_avoiding (j : I) (x : P) {u v : Factor M (name M j)}
     (h : Relation.ReflTransGen (FactorAvoid M j) u v) :
@@ -83,7 +79,6 @@ theorem adjust_avoiding (j : I) (x : P) {u v : Factor M (name M j)}
     obtain ⟨k,hk,he'⟩ := hw
     exact ih.tail (adjust_edge M e he j x (name M j) hk he')
 
-omit [Fintype (Aggregate M)] in
 include he in
 theorem adjust_other (j : I) (x : P) {o : Aggregate M} (ho : o ≠ name M j)
     {u v : Factor M o} (h : Relation.ReflTransGen (Edge (factorAction M o)) u v) :

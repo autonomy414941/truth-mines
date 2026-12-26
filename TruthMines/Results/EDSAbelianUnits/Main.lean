@@ -56,7 +56,6 @@ variable (hTrans : ∀ x y : Q, ∃ g, σ g x = y)
 variable [Fintype (Quotient (codeEq E π))] [Fintype (Quotient (cloudEq E π D))]
 variable [DecidableEq (Quotient (codeEq E π))] [DecidableEq (Quotient (cloudEq E π D))] [DecidableEq V]
 
-omit [FiniteDimensional ℚ V] [DecidableEq Q] in
 include hμ hTrans hπ in
 theorem direct_img (honto : Function.Surjective π) (hs : M.IsStronglyConnected) (hr : M.IsSynchronizing)
     (c₀ : Quotient (cloudEq E π D)) :

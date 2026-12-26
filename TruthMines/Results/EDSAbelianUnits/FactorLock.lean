@@ -31,24 +31,20 @@ structure Plan where
 
 def Image (U : Plan M b) : Finset P := img M U.src U.word
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem image_nonempty (U : Plan M b) : (Image M b U).Nonempty :=
   nonempty_img M U.src U.word
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem image_lands {U : Plan M b} {x : P} (hx : x ∈ Image M b U) : M.part x = b := by
   obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
   exact U.lands y (Finset.mem_filter.mp hy).2
 
 def atTarget (x : P) : Fibre M b := if h : M.part x = b then ⟨x,h⟩ else T.base
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem atTarget_eq {U : Plan M b} {x : P} (hx : x ∈ Image M b U) :
     atTarget M b T x = ⟨x,image_lands M b hx⟩ := by simp [atTarget,image_lands M b hx]
 
 abbrev Proj (o : Leaf T) (x : P) := project T.act o.val (atTarget M b T x)
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 include hRead in
 theorem proj_read {U : Plan M b} {x : P} (hx : x ∈ Image M b U) (o : Leaf T)
     (i : FactorName T.act o.val) :
@@ -58,7 +54,6 @@ theorem proj_read {U : Plan M b} {x : P} (hx : x ∈ Image M b U) (o : Leaf T)
 def Locked (U : Plan M b) (o : Leaf T) : Prop :=
   ∀ x y : P, x ∈ Image M b U → y ∈ Image M b U → Proj M b T o x = Proj M b T o y
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem locked_mono {U V : Plan M b} (hi : Image M b V ⊆ Image M b U)
     {o : Leaf T} (h : Locked M b T U o) : Locked M b T V o :=
   fun x y hx hy => h x y (hi hx) (hi hy)
@@ -69,14 +64,12 @@ def Proper (U : Plan M b) (o : Leaf T) : Prop :=
 def Drop (U : Plan M b) (j : I) : Prop :=
   ∀ x y : P, x ∈ Image M b U → y ∈ Image M b U → M.read x j = M.read y j
 
-omit [AddCommGroup D] [Fintype P] [DecidableEq P] [DecidableEq C] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem path_mem_end {W : P → Prop} {i : I} {x y : P} (hx : W x)
     (h : AvoidPath M W i x y) : W y := by
   induction h with
   | refl => exact hx
   | tail _ h _ => exact h.choose_spec.2.2.1
 
-omit [AddCommGroup D] [Fintype P] [DecidableEq P] [DecidableEq C] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem path_read_eq {W : P → Prop} {i : I} {x y : P}
     (h : AvoidPath M W i x y) : M.read x i = M.read y i := by
   induction h with
@@ -85,7 +78,6 @@ theorem path_read_eq {W : P → Prop} {i : I} {x y : P}
     obtain ⟨j,hji,_,_,_,hh⟩ := h
     exact ih.trans (hh i hji.symm)
 
-omit [AddCommGroup D] in
 theorem cut (hU : UniqueOutput M) (hC : Connected M)
     (hreset : ∀ x : P, ∃ y w, run M w y = x ∧ ∀ j, trace M w j = none)
     (U : Plan M b) (j : I) {x : P} (hx : x ∈ Image M b U)
@@ -113,7 +105,6 @@ theorem cut (hU : UniqueOutput M) (hC : Connected M)
   exact ⟨V,by simp only [V,List.length_append]; omega,
     fun y hy => path_mem_end M hx (hPath y hy),hPath⟩
 
-omit [AddCommGroup D] [Fintype P] [DecidableEq P] [DecidableEq C] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem run_plain (hU : UniqueOutput M) {X Y : P → Prop} (w : List A)
     (hs : ∀ x, X x → Y (run M w x)) {x y : P}
     (h : Relation.ReflTransGen (PlainEdge M X) x y) :
@@ -139,7 +130,6 @@ theorem run_plain (hU : UniqueOutput M) {X Y : P → Prop} (w : List A)
       · rwa [← eq]
       · exact hInd.tail ⟨k',hk'⟩
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 theorem image_connected (hU : UniqueOutput M) (hC : Connected M)
     {U : Plan M b} {x y : P} (hx : x ∈ Image M b U) (hy : y ∈ Image M b U) :
     Relation.ReflTransGen (PlainEdge M (fun q => q ∈ Image M b U)) x y := by
@@ -151,7 +141,6 @@ theorem image_connected (hU : UniqueOutput M) (hC : Connected M)
     ⟨z,by simp [cloud,show M.part z = M.part p from hz,hp'],rfl⟩)
     (hC p q (hq'.trans hp'.symm))
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 include hRead in
 theorem projection_edge {U : Plan M b} {x y : P} (hx : x ∈ Image M b U) (hy : y ∈ Image M b U)
     (o : Leaf T) (i : I) (hi : ∀ k, k ≠ i → M.read x k = M.read y k) :
@@ -170,7 +159,6 @@ theorem projection_edge {U : Plan M b} {x y : P} (hx : x ∈ Image M b U) (hy : 
     rw [proj_read M b T hRead hx,proj_read M b T hRead hy]
     exact hi _ (fun hk => he (hk ▸ k.property))
 
-omit [AddCommGroup D] [DecidableEq D] [Fintype I] [Fintype C] in
 include hRead in
 theorem clique_locked_of_drop {U : Plan M b} {j : I} (hj : LiveName T j)
     (hS : Subsingleton (FactorName T.act (leafOf T hj).val))
@@ -183,7 +171,6 @@ theorem clique_locked_of_drop {U : Plan M b} {j : I} (hj : LiveName T j)
   rw [hk]
   exact h x y hx hy
 
-omit [AddCommGroup D] [Fintype I] [Fintype C] in
 include hRead in
 theorem proper_of_drop {U : Plan M b} {j : I} (hj : LiveName T j)
     (h : Drop M b U j) : Proper M b T U (leafOf T hj) := by
@@ -227,7 +214,6 @@ noncomputable def backName (o : Leaf T) (Y : Cycle (factorAction T.act o.val))
     (v : Factor T.act o.val) : FactorName T.act o.val :=
   edgeColour (factorAction T.act o.val) (read_injective T.act o.val) Y (Y.succ.symm v)
 
-omit [Fintype P] [DecidableEq P] [DecidableEq C] [DecidableEq D] [Fintype I] [Fintype C] [Nonempty I] in
 theorem back_ne (o : Leaf T) (Y : Cycle (factorAction T.act o.val))
     (v : Factor T.act o.val) :
     ChartFactors.read T.act o.val v (backName M b T o Y v) ≠ ChartFactors.read T.act o.val (Y.succ.symm v) (backName M b T o Y v) := by
@@ -238,7 +224,6 @@ theorem back_ne (o : Leaf T) (Y : Cycle (factorAction T.act o.val))
   rw [Y.succ.apply_symm_apply, h, sub_self] at hs
   exact hs rfl
 
-omit [Nonempty I] [DecidableEq D] [Fintype I] [Fintype C] in
 include hRead in
 theorem boundary_step {U : Plan M b} (o : Leaf T) (Y : Cycle (factorAction T.act o.val))
     (v : Factor T.act o.val) {x y : P} (hx : x ∈ Image M b U) (hy : y ∈ Image M b U)
@@ -267,7 +252,6 @@ theorem boundary_step {U : Plan M b} (o : Leaf T) (Y : Cycle (factorAction T.act
 variable (hU : UniqueOutput M) (hC : Connected M)
   (hReset : ∀ x : P, ∃ y w, run M w y = x ∧ ∀ j, trace M w j = none)
 
-omit [Nonempty I] in
 include hRead hU hC hReset in
 theorem cycle_proper_lock (U : Plan M b) (o : Leaf T)
     (Y : Cycle (factorAction T.act o.val)) (hProper : Proper M b T U o) :
@@ -315,7 +299,6 @@ theorem cycle_proper_lock (U : Plan M b) (o : Leaf T)
       along y (image_connected M b hU hC hx hy)
     exact ⟨U,by omega,fun _ h => h,fun y z hy hz => (constant y hy).trans (constant z hz).symm⟩
 
-omit [Nonempty I] in
 include hRead hU hC hReset in
 theorem cycle_lock (U : Plan M b) (o : Leaf T)
     (Y : Cycle (factorAction T.act o.val)) :
@@ -346,7 +329,6 @@ theorem cycle_lock (U : Plan M b) (o : Leaf T)
     obtain ⟨W,hw,hSub',hFix⟩ := cycle_proper_lock M b T hRead hU hC hReset V o Y hProper'
     exact ⟨W,by omega,hSub'.trans hSub,hFix⟩
 
-omit [Fintype (Fibre M b)] [Nonempty I] [AddCommGroup D] in
 include hRead hU hC hReset in
 theorem clique_lock (U : Plan M b) (o : Leaf T) (hS : Subsingleton (FactorName T.act o.val)) :
     ∃ V : Plan M b, V.word.length ≤ U.word.length + Fintype.card (Refined.Node M) ∧
@@ -374,7 +356,6 @@ theorem clique_lock (U : Plan M b) (o : Leaf T) (hS : Subsingleton (FactorName T
     rw [hS.elim l k,proj_read M b T hRead (hSub hu),proj_read M b T hRead (hSub hv)]
     exact (path_read_eq M (hPath u hu)).symm.trans (path_read_eq M (hPath v hv))
 
-omit [Nonempty I] in
 include hRead hU hC hReset in
 theorem lock_one (U : Plan M b) (o : Leaf T) :
     ∃ V : Plan M b, V.word.length ≤ U.word.length + cutCost T o*Fintype.card (Refined.Node M) ∧
@@ -386,7 +367,6 @@ theorem lock_one (U : Plan M b) (o : Leaf T) :
   | cycle Y =>
     simpa only [Shape.cost] using cycle_lock M b T hRead hU hC hReset U o Y
 
-omit [Nonempty I] in
 include hRead hU hC hReset in
 theorem lock_with_drop (U : Plan M b) {j : I} (hj : LiveName T j) (hDrop : Drop M b U j) :
     ∃ V : Plan M b, V.word.length ≤
@@ -399,7 +379,6 @@ theorem lock_with_drop (U : Plan M b) {j : I} (hj : LiveName T j) (hDrop : Drop 
     simpa only [Shape.cost, show (2:ℕ)-1=1 from rfl, one_mul] using
       cycle_proper_lock M b T hRead hU hC hReset U (leafOf T hj) Y (proper_of_drop M b T hRead hj hDrop)
 
-omit [Nonempty I] in
 include hRead hU hC hReset in
 theorem lock_set (S : Finset (Leaf T)) (U : Plan M b) :
     ∃ V : Plan M b, V.word.length ≤ U.word.length + (∑ o ∈ S, cutCost T o)*Fintype.card (Refined.Node M) ∧

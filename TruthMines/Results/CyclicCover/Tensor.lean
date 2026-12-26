@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.CyclicCover.Cycles
 public import TruthMines.Results.CyclicCover.Orbit
-public import TruthMines.Results.CyclicCover.Ranks
+public import TruthMines.Results.CyclicCover.Statement
 
 /-! The tensor is defined over F by expanding products in an F-basis of K.
 After base change, the orbit maps turn each output block into L monomials. -/

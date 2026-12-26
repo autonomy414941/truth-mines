@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CyclicCover.SplitCount
+public import TruthMines.Results.SharpBias.Geometry
 
 /-! A generic point of the split subspace. Its free coordinates can all
 be recovered as linear combinations over the splitting field. -/

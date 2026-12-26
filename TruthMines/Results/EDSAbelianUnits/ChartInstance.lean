@@ -58,13 +58,12 @@ def quotientPoint {R : Setoid Q} (hR : Stable (R := R) M) : G →* Equiv.Perm (Q
 abbrev codePoint := quotientPoint M σ μ hμ (Instance.stable_code M hE π hπ)
 abbrev cloudPoint := quotientPoint M σ μ hμ (Instance.stable_cloud M hE π D hπ)
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem proj_compatible (g : G) (p : Quotient (codeEq E π)) :
     (Instance.chartModel M hE π D hπ).part (codePoint M hE π hπ σ μ hμ g p) =
     cloudPoint M hE π D hπ σ μ hμ g ((Instance.chartModel M hE π D hπ).part p) :=
   Quotient.inductionOn p (fun _ => rfl)
 
-omit [Fintype Q] [DecidableEq Q] [FiniteDimensional ℚ V] [Nontrivial V] in
+omit [Nontrivial V] in
 include hμ hπ in
 theorem read_equivariant (g : G) (i : D.I) {x y : Q} (hr : E.r x y) :
     coord D (UnitAction.perm D μ g i) (chart E π (σ g x)) =
@@ -119,14 +118,12 @@ def action (c : Quotient (cloudEq E π D)) :
     have hr : E.r p q := cloud_finer E π D (Quotient.exact (hp.trans hq.symm))
     exact read_equivariant M hE π D hπ σ μ hμ g.val i hr
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem read_injective (c : Quotient (cloudEq E π D)) :
     Function.Injective (action M hE π D hπ σ μ hμ c).read := by
   intro x y he
   apply Subtype.ext
   exact (Instance.chartModel M hE π D hπ).decode _ _ (x.property.trans y.property.symm) (congrFun he)
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem transitive (hT : ∀ x y : Q, ∃ g, σ g x = y) (c : Quotient (cloudEq E π D))
     (x y : Chart M hE π D hπ c) :
     ∃ g, (action M hE π D hπ σ μ hμ c).point g x = y := by
@@ -138,7 +135,6 @@ theorem transitive (hT : ∀ x y : Q, ∃ g, σ g x = y) (c : Quotient (cloudEq 
     exact ⟨g,congrArg (Quotient.mk _) hg⟩
   exact fibre_transitive _ _ _ (proj_compatible M hE π D hπ σ μ hμ) ht c x y
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem unique_output :
     Refined.UniqueOutput (Instance.chartModel M hE π D hπ) := by
   intro a j k i h₁ h₂
@@ -146,7 +142,6 @@ theorem unique_output :
   change back D (namedLetter M a) k = some i at h₂
   exact Option.some.inj (((back_some D _ _ _).1 h₁).symm.trans ((back_some D _ _ _).1 h₂))
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem chart_connected [Fintype (Quotient (codeEq E π))]
     [DecidableEq (Quotient (cloudEq E π D))] :
     Refined.Connected (Instance.chartModel M hE π D hπ) := by

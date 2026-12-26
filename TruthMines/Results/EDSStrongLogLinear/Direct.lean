@@ -43,7 +43,7 @@ theorem cloud_fibre_sum : ∑ c, (cloud M c).card = Fintype.card P := by
       (Finset.univ : Finset P) (Finset.univ : Finset C) M.part
   simpa [cloud] using he
 
-omit [DecidableEq P] [DecidableEq D] [Fintype I] in
+omit [DecidableEq D] [Fintype I] in
 theorem cloud_debt : ∑ c, ((cloud M c).card - 1) = Fintype.card P - Fintype.card C := by
   have hc := cloud_fibre_sum M
   have hs : (∑ c, ((cloud M c).card - 1)) + Fintype.card C = ∑ c, (cloud M c).card := by

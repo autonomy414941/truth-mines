@@ -34,8 +34,9 @@ logarithm, as in [Cohen and Moshkovitz, Fact 4.5](https://arxiv.org/pdf/2102.046
 [Count.lean](Count.lean) proves the equivalent integer inequality `count_le`.
 The input and output coordinate sets are arbitrary finite types.
 
-[Geometry.lean](Geometry.lean) uses the transcendence-degree definition
-of codimension. The predicate `GeomAtLeast T r` quantifies over all field
+[Statement.lean](Statement.lean) defines `GeomAtLeast T r` via the
+transcendence-degree definition of codimension (with supporting lemmas and
+`GeomAtLeast.sides` in [Geometry.lean](Geometry.lean)). The predicate quantifies over all field
 extensions and all pairs $x,y$ with $B(x,y)=0$. It requires that the
 maximum number of algebraically independent elements among their
 coordinates, plus $r$, be at most $n+m$. This maximum is the rank of the

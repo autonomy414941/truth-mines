@@ -34,12 +34,10 @@ noncomputable def rep {c : C} (n : Local M c) : Fibre M c :=
   let h := Finset.mem_image.mp n.2.property
   ⟨Classical.choose h, (Finset.mem_filter.mp (Classical.choose_spec h).1).2⟩
 
-omit [AddCommGroup D] in
 theorem rep_spec {c : C} (n : Local M c) :
     component M c n.1.val (rep M n).val = n.2.val :=
   (Classical.choose_spec (Finset.mem_image.mp n.2.property)).2
 
-omit [AddCommGroup D] [DecidableEq P] in
 theorem live_of_active {c : C} (S : Transport M T c) (i : ↥(activeCoords M c)) :
     LiveName T (S.name i.val) := by
   obtain ⟨d,hd,e,he,hne⟩ := Finset.one_lt_card.mp (Finset.mem_filter.mp i.property).2
@@ -49,7 +47,6 @@ theorem live_of_active {c : C} (S : Transport M T c) (i : ↥(activeCoords M c))
   let q : Fibre M c := ⟨y,(Finset.mem_filter.mp hy).2⟩
   exact ⟨S.point p,S.point q, fun he => hne ((S.eq_read p q i.val).1 he)⟩
 
-omit [AddCommGroup D] [Fintype P] [DecidableEq P] [DecidableEq C] [DecidableEq D] [Fintype I] in
 theorem pull_path {c : C} (S : Transport M T c) {j : J} {x y : Q}
     (h : (LocalCount.cut T.act j).r x y) :
     AvoidPath M (Inside M c) (S.name.symm j) (S.point.symm x).val (S.point.symm y).val := by
@@ -66,7 +63,6 @@ theorem pull_path {c : C} (S : Transport M T c) {j : J} {x y : Q}
     simp only [Equiv.apply_symm_apply]
     exact hEq _ (fun e => hi (by simpa only [Equiv.symm_apply_apply] using congrArg S.name.symm e))
 
-omit [AddCommGroup D] [DecidableEq P] [DecidableEq D] [Fintype I] in
 theorem components_equal {c : C} {i : I} {x y : P}
     (h : AvoidPath M (Inside M c) i x y) :
     component M c i x = component M c i y := by
@@ -77,7 +73,6 @@ theorem components_equal {c : C} {i : I} {x y : P}
 noncomputable def localMap {c : C} (S : Transport M T c) (n : Local M c) : Nodes T.act :=
   ⟨⟨S.name n.1.val,live_of_active M T S n.1⟩,Quotient.mk _ (S.point (rep M n))⟩
 
-omit [AddCommGroup D] in
 theorem localMap_injective {c : C} (S : Transport M T c) :
     Function.Injective (localMap M T S) := by
   rintro ⟨i,k⟩ ⟨j,l⟩ H

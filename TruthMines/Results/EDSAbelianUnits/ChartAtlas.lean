@@ -119,7 +119,6 @@ omit [Fintype I] [Nonempty I] in
 theorem volume_min (o : Leaf T) : 2^(cutCost T o) ≤ volume T o :=
   Shape.min_size (factorAction T.act o.val) (ShapeAt T o)
 
-omit [AddCommGroup V] in
 theorem card_eq_volume_product : Fintype.card P = ∏ o : Leaf T, volume T o := by
   classical
   rw [Fintype.card_congr (liveCart T), Fintype.card_pi]

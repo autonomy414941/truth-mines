@@ -500,7 +500,6 @@ theorem return_route_complete (w : List A) (x : P) (j : I) (hz : trace M w j = n
         rw [h]
         exact read_constant M hz hi
 
-omit [DecidableEq P] in
 theorem hasShortReturn_from_routes [Fintype C]
     (hreset : ∀ x : P, ∃ y w, run M w y = x ∧ ∀ j, trace M w j = none) :
     HasShortReturn M (Fintype.card (Node M)) := by

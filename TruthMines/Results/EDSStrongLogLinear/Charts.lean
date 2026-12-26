@@ -150,7 +150,6 @@ theorem action_pair (s : S) {x y : Q} (h : E.r x y) :
 
 variable {R : S →* Module.End ℚ V}
 
-omit [Fintype Q] [DecidableEq Q] in
 theorem chart_action
     (hπ : ∀ s v, π (differenceAction E φ stable s v) = R s (π v))
     (s : S) {x y : Q} (hxy : E.r x y) :
@@ -170,7 +169,6 @@ theorem codeEq_iff (x y : Q) :
   · rintro ⟨h₁,h₂⟩
     exact Prod.ext (Quotient.sound h₁) h₂
 
-omit [Fintype Q] [DecidableEq Q] in
 theorem codeEq_action
     (hπ : ∀ s v, π (differenceAction E φ stable s v) = R s (π v))
     (s : S) (x y : Q) (h : (codeEq E π).r x y) :
@@ -215,7 +213,7 @@ theorem code_finer_cloud [Nontrivial V] {x y : Q} (h : (codeEq E π).r x y) :
   obtain ⟨hE,hc⟩ := (codeEq_iff E π x y).1 h
   exact Relation.ReflTransGen.single ⟨hE,i,fun j _ => congrArg (coord D j) hc⟩
 
-omit [Fintype Q] [DecidableEq Q] [FiniteDimensional ℚ V] in
+omit [FiniteDimensional ℚ V] in
 theorem edge_action [Nontrivial V]
     (hπ : ∀ s v, π (differenceAction E φ stable s v) = R s (π v))
     (s : S) {x y : Q} (h : edge E π D x y) :
@@ -236,7 +234,6 @@ theorem edge_action [Nontrivial V]
     change R s (coord D k (chart E π x - chart E π y)) = 0
     rw [map_sub,hi k hk,sub_self,map_zero]
 
-omit [Fintype Q] [DecidableEq Q] [FiniteDimensional ℚ V] in
 theorem cloud_action [Nontrivial V]
     (hπ : ∀ s v, π (differenceAction E φ stable s v) = R s (π v))
     (s : S) {x y : Q} (h : (cloudEq E π D).r x y) :
@@ -247,7 +244,7 @@ theorem cloud_action [Nontrivial V]
   | refl => exact Relation.ReflTransGen.refl
   | tail _ he ih => exact ih.tail (edge_action E π φ stable D hπ s he)
 
-omit [DecidableEq Q] [FiniteDimensional ℚ V] in
+omit [FiniteDimensional ℚ V] in
 theorem nontrivial_cloud_edge [Nontrivial V]
     (hπ : ∀ s v, π (differenceAction E φ stable s v) = R s (π v))
     (honto : Function.Surjective π) :

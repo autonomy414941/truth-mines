@@ -47,7 +47,7 @@ along the divisibility-directed system of extensions.
 
 ## Model
 
-[Ranks.lean](Ranks.lean) defines the contraction by summing the products
+[Statement.lean](Statement.lean) defines the contraction by summing the products
 of tensor entries and input coordinates. The last slot pairs with the
 output vector. The bias is the number of zero contractions divided by
 the number of inputs, equivalently the character average after summing

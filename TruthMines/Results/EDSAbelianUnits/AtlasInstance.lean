@@ -43,7 +43,6 @@ def atlasBase (c : Quotient (cloudEq E π D)) :
     Fibre (X M hE π D hπ) c :=
   ⟨Classical.choose ((X M hE π D hπ).covers c),Classical.choose_spec ((X M hE π D hπ).covers c)⟩
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem lift_path (c : Quotient (cloudEq E π D)) {p q : Quotient (codeEq E π)}
     (hp : (X M hE π D hπ).part p = c) (hq : (X M hE π D hπ).part q = c)
     (h : Relation.ReflTransGen (Edge (X M hE π D hπ).read (cloud (X M hE π D hπ) c)) p q) :
@@ -65,7 +64,6 @@ def atlas (hTrans : ∀ x y : Q, ∃ g, σ g x = y) (c : Quotient (cloudEq E π 
       ⟨Finset.mem_univ _,(atlasBase M hE π D hπ c).property⟩) _
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _,x.property⟩))
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem atlas_read (hTrans : ∀ x y : Q, ∃ g, σ g x = y) (c : Quotient (cloudEq E π D))
     (p : Fibre (X M hE π D hπ) c) (i : D.I) :
     (atlas M hE π D hπ σ μ hμ hTrans c).act.read p i = (X M hE π D hπ).read p.val i := rfl

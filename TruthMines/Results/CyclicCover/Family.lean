@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.CyclicCover.Analytic
 public import TruthMines.Results.CyclicCover.Geometric
+import Mathlib.FieldTheory.Finite.Extension
 
 /-! A single tensor over a prescribed finite field, with different rank
 bounds in two infinite sets of extension degrees. -/

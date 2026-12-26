@@ -41,13 +41,11 @@ abbrev Compatible : Prop :=
 variable (hπ : Compatible (Δ := Δ) M hE π)
 
 omit [FiniteDimensional ℚ V] [Nontrivial V] in
-omit [Fintype Q] [DecidableEq Q] in
 include hπ in
 theorem stable_code : Stable (R := codeEq E π) M := by
   intro a x y h
   exact codeEq_action E π (transform M) (stable_transform M hE) hπ (namedLetter M a) x y h
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 include hπ in
 theorem stable_cloud : Stable (R := cloudEq E π D) M := by
   intro a x y h
@@ -93,7 +91,6 @@ def chartModel :
       ⟨cloud_finer E π D (Quotient.exact he), code_equal D hl⟩
   covers := project_surjective (R:=codeEq E π) (S:=cloudEq E π D) (by intro x y h; exact code_finer_cloud E π D h)
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 @[simp] theorem run_model (w : List A) (x : Q) :
     Routing.run (chartModel M hE π D hπ) w (Quotient.mk (codeEq E π) x) =
       Quotient.mk (codeEq E π) (M.eval x w) := by
@@ -101,7 +98,6 @@ omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
   | nil => rfl
   | cons a w ih => exact ih (M.step x a)
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem trace_model (w : List A) (j : D.I) :
     Routing.trace (chartModel M hE π D hπ) w j = back D (wordValue (namedLetter M) w) j := by
   induction w with
@@ -111,7 +107,6 @@ theorem trace_model (w : List A) (j : D.I) :
       back D (wordValue (namedLetter M) w * namedLetter M a) j
     rw [ih,back_mul]
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem reset_model (honto : Function.Surjective π) (hs : M.IsStronglyConnected)
     (hr : M.IsSynchronizing) (p : Quotient (codeEq E π)) :
     ∃ y w, Routing.run (chartModel M hE π D hπ) w y = p ∧
@@ -139,7 +134,6 @@ theorem reset_model (honto : Function.Surjective π) (hs : M.IsStronglyConnected
   rw [trace_model]
   exact back_zero D hD j
 
-omit [FiniteDimensional ℚ V] [Fintype Q] [DecidableEq Q] in
 theorem model_connected
     [Fintype (Quotient (codeEq E π))] [DecidableEq (Quotient (cloudEq E π D))]
     (c : Quotient (cloudEq E π D)) (p : Quotient (codeEq E π))
@@ -169,7 +163,6 @@ theorem model_connected
       exact hv.2
   exact liftPath he
 
-omit [FiniteDimensional ℚ V] [DecidableEq Q] in
 include hπ in
 theorem direct_words [Fintype (Quotient (codeEq E π))] [Fintype (Quotient (cloudEq E π D))]
     (honto : Function.Surjective π) (hs : M.IsStronglyConnected) (hr : M.IsSynchronizing)
