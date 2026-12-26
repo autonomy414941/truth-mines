@@ -98,7 +98,7 @@ Choose the usual nq generators for Delta_Q. Since all cyclic factors have order 
 
 Use **constant** coefficients at the following product level. Write T_v=k(v)^{*n}, its p-part as T_v(p), and Z for the p-primary global roots of §C.
 
-* At A use the pro-residue-characteristic Iwahori Iw(1,1), so all levels are neat by [ACC, Lemma 6.5.2]. Project onto invariants under the prime-to-p part of its finite diagonal quotient by averaging. Retain the p-part D_A=product T_v(p).
+* At A use the pro-residue-characteristic Iwahori Iw(1,1), so all levels are neat by [ACC, Lemma 6.5.2]. Project onto invariants under the prime-to-p part of its finite diagonal quotient by averaging. This means taking an exact direct summand on complexes after applying §B and free level descent at the neat Iw(1,1) level. The idempotent commutes with the deck actions and descent maps. In particular we do not assert neatness after adjoining prime-to-p diagonal elements. Retain the p-part D_A=product T_v(p).
 * At each v in R take the inverse image in Iw of the kernel of T_v -> T_v(p)/diagonal k(v)^*(p). Let D_R be the product of those quotients. Thus the subgroup contains Iw(1,1) **and all scalar units**. Both tuples of §C give characters of D_R by their product-one condition. This choice avoids introducing a central deck transformation at R.
 * At Q use the subgroup K_1(Q) of [ACC, §6.6.1] with quotient Delta_Q in Iw. At p take K(c,c), c>=1, of that section. Elsewhere use full level.
 
