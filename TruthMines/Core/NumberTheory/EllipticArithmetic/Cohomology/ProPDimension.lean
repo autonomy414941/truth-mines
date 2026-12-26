@@ -56,69 +56,48 @@ theorem finitePGroup_trivialQuotient (hP : IsPGroup p P)
     (ht : ∀ b : B, p • b = 0) :
     ∃ f : B ⟶ Rep.trivial ℤ P (ZMod p), Function.Surjective f.hom := by
   classical
+  -- The prime-field dual is equivalently the integer-linear dual into F_p.
+  -- Its conjugation action is the existing representation linHom.
+  letI : Module ℤ (B : Type) := B.hV2
   letI : Module (ZMod p) B := AddCommGroup.zmodModule ht
-  let ρg (g : P) : Module.End (ZMod p) (B : Type) := {
-    toFun := B.ρ g
-    map_add' := map_add (B.ρ g)
-    map_smul' := fun r x => ZMod.map_smul (B.ρ g) r x }
-  let D : Type := (B : Type) →ₗ[ZMod p] ZMod p
-  let evalFun : D → (↥B → ZMod p) := fun f b => f b
-  have heval : Function.Injective evalFun := by
-    intro f g h
-    apply LinearMap.ext
-    intro b
-    exact congrFun h b
-  letI : Finite D := Finite.of_injective evalFun heval
-  obtain ⟨b,hb⟩ := exists_ne (0:B)
-  obtain ⟨f,hf⟩ := Module.Projective.exists_dual_ne_zero (ZMod p) hb
-  have hf0 : f ≠ 0 := by intro e; apply hf; rw [e]; rfl
-  let fline : ZMod p →ₗ[ZMod p] D := LinearMap.toSpanSingleton (ZMod p) D f
-  have hline : Function.Injective fline := by
-    intro x y hxy
-    apply sub_eq_zero.mp
-    have hz : (x-y) • f = 0 := by
-      change fline (x-y) = 0
-      rw [map_sub,hxy,sub_self]
-    by_contra hn
-    have he := congrArg (fun z : D => (x-y)⁻¹ • z) hz
-    rw [smul_smul,inv_mul_cancel₀ hn,one_smul,smul_zero] at he
-    exact hf0 he
-  have hpD : p ∣ Nat.card D := by
-    have he := AddSubgroup.card_dvd_of_injective fline.toAddMonoidHom hline
-    simpa using he
-  -- This is the contragredient action on the actual prime-field dual:
-  -- precompose a functional with the inverse of the original action.
-  letI : MulAction P D := {
-    smul := fun g x => x.comp (ρg g⁻¹)
-    one_smul := by
-      intro x
-      ext a
-      change x (B.ρ ((1:P)⁻¹) a) = x a
-      rw [inv_one,map_one]
-      rfl
-    mul_smul := by
-      intro g h x
-      ext a
-      change x (B.ρ ((g*h)⁻¹) a) = x (B.ρ h⁻¹ (B.ρ g⁻¹ a))
-      rw [mul_inv_rev,map_mul]
-      rfl }
-  have hzero : (0:D) ∈ MulAction.fixedPoints P D := by
-    intro g
-    ext x
-    rfl
-  obtain ⟨ℓ,hℓ,hℓ0⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point D hpD hzero
-  have hℓinv (g : P) (x : B) : ℓ (B.ρ g x) = ℓ x := by
-    have h := congrArg (fun a : D => a x) (hℓ g⁻¹)
-    change ℓ (B.ρ (g⁻¹)⁻¹ x) = ℓ x at h
-    rwa [inv_inv] at h
-  let fℓ : B →ₗ[ℤ] ZMod p := {
-    toFun := ℓ
-    map_add' := map_add _
+  let v := Module.Basis.ofVectorSpace (ZMod p) ↥B
+  obtain ⟨j⟩ := v.index_nonempty
+  let y := v.repr.symm.toFun (Finsupp.single j 1)
+  have hval : (v.coord j).toFun y = 1 := by
+    exact (v.coord_repr_symm j (Finsupp.single j 1)).trans Finsupp.single_eq_same
+  let fa := (v.coord j).toAddMonoidHom
+  let f₀ : ↥B →ₗ[ℤ] ZMod p := {
+    toFun := fa
+    map_add' := map_add fa
     map_smul' := fun z x => by
       simp only [RingHom.id_apply]
-      exact (ℓ.toAddMonoidHom.map_zsmul z x).trans (int_smul_eq_zsmul _ z (ℓ x)).symm }
-  let q : B ⟶ Rep.trivial ℤ P (ZMod p) := Rep.ofHom ⟨fℓ,fun g => by
-    ext x; exact hℓinv g x⟩
+      exact (congrArg fa (int_smul_eq_zsmul B.hV2 z x)).trans
+        ((fa.map_zsmul z x).trans (int_smul_eq_zsmul _ z (fa x)).symm) }
+  have hf₀ : f₀ y = 1 := hval
+  letI : Finite (↥B →ₗ[ℤ] ZMod p) := Finite.of_injective _ DFunLike.coe_injective
+  let line : ZMod p →+ (↥B →ₗ[ℤ] ZMod p) := {
+    toFun := fun a => a • f₀
+    map_zero' := zero_smul _ _
+    map_add' := fun a b => add_smul a b f₀ }
+  have hline : Function.Injective line := by
+    intro a b hab
+    have h := congrArg (fun f : ↥B →ₗ[ℤ] ZMod p => f y) hab
+    change a * f₀ y = b * f₀ y at h
+    rwa [hf₀,mul_one,mul_one] at h
+  have hpD : p ∣ Nat.card (↥B →ₗ[ℤ] ZMod p) := by
+    have he := AddSubgroup.card_dvd_of_injective line hline
+    simpa using he
+  let C := Rep.trivial ℤ P (ZMod p)
+  let d := Representation.linHom B.ρ C.ρ
+  letI : MulAction P (↥B →ₗ[ℤ] ZMod p) := {
+    smul := fun g x => d g x
+    one_smul := by intro x; change d 1 x = x; rw [map_one]; rfl
+    mul_smul := by intro g h x; change d (g*h) x = d g (d h x); rw [map_mul]; rfl }
+  have hzero : (0:(↥B →ₗ[ℤ] ZMod p)) ∈ MulAction.fixedPoints P (↥B →ₗ[ℤ] ZMod p) := by
+    intro g
+    exact map_zero (d g)
+  obtain ⟨ℓ,hℓ,hℓ0⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point (↥B →ₗ[ℤ] ZMod p) hpD hzero
+  let q : B ⟶ C := (Representation.linHom.invariantsEquivRepHom B C) ⟨ℓ,hℓ⟩
   refine ⟨q,?_⟩
   intro a
   have hne : ℓ ≠ 0 := hℓ0.symm
@@ -131,7 +110,7 @@ theorem finitePGroup_trivialQuotient (hP : IsPGroup p P)
   obtain ⟨x,hx⟩ := he
   refine ⟨(a*(ℓ x)⁻¹) • x,?_⟩
   change ℓ ((a*(ℓ x)⁻¹) • x) = a
-  rw [map_smul,smul_eq_mul,mul_assoc,inv_mul_cancel₀ hx,mul_one]
+  rw [ZMod.map_smul,smul_eq_mul,mul_assoc,inv_mul_cancel₀ hx,mul_one]
 
 end FiniteGroup
 

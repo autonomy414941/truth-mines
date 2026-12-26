@@ -48,10 +48,12 @@ private theorem constantPrimeH0_nontrivial (p : ℕ) [Fact p.Prime] :
   let A : DiscreteContinuousRep J := ⟨constantPrimeRep p J,fun a => IsLocallyConstant.const a⟩
   let e := (((discreteContinuousInvariants J).rightDerivedZeroIsoSelf.app A).symm ≪≫
     discreteContinuousRightDerivedIso J A 0).toLinearEquiv
-  let u : (discreteContinuousInvariants J).obj A := ⟨1,fun g => rfl⟩
+  let u : (discreteContinuousInvariants J).obj A := ⟨(show ((discreteContinuousInclusion J).obj A : Type) from (1 : ZMod p)),fun g => rfl⟩
   have hu : u ≠ 0 := by
     intro h
-    exact one_ne_zero (congrArg (fun x : (discreteContinuousInvariants J).obj A => x.val) h)
+    have e : (1 : ZMod p) = 0 := congrArg
+      (fun x : (discreteContinuousInvariants J).obj A => (x.val : ZMod p)) h
+    exact one_ne_zero e
   exact ⟨⟨e u,e 0,fun h => hu (e.injective h)⟩⟩
 
 /-- Exact ordinary dimension is detected by nonzero top cohomology of
@@ -67,7 +69,7 @@ theorem exists_open_top_nontrivial (p n : ℕ) [Fact p.Prime]
       fun h' => hn ((hasPCohomologicalDimensionLE_iff_openSubgroups p n).mpr h')
     push_neg at h'
     obtain ⟨U,hU⟩ := h'
-    exact ⟨U,not_subsingleton_iff_nontrivial.mp hU⟩
+    exact ⟨U,hU⟩
 
 /-- For an actual pro-p group, the top cohomology of the group itself
 detects exact finite ordinary dimension. -/
@@ -180,7 +182,9 @@ theorem extensionDimensionExact (p m n : ℕ) [Fact p.Prime]
   obtain ⟨U,hU⟩ := exists_open_top_nontrivial p n hNexact
   letI : Finite (constantPrimeCohomology p U n) := hfin U
   obtain ⟨S,hS⟩ := exists_open_intersection N U
+  letI : CompactSpace (S : Type) := isCompact_iff_compactSpace.mp S.isClosed.isCompact
   let K := N.subgroupOf S.toSubgroup
+  letI : K.Normal := inferInstanceAs ((N.subgroupOf S.toSubgroup).Normal)
   letI : IsClosed (K : Set S) := hN.preimage continuous_subtype_val
   letI : ZeroDimensionalSpace S := subgroup_zeroDimensional S.toSubgroup
   letI : CompactSpace K := isCompact_iff_compactSpace.mp (show IsClosed (K:Set S) from inferInstance).isCompact
@@ -189,11 +193,10 @@ theorem extensionDimensionExact (p m n : ℕ) [Fact p.Prime]
   have hKexact := dimensionExact_of_equiv p n eK.symm (dimensionExact_open p n hNexact U)
   let T : OpenSubgroup (G ⧸ N) :=
     ⟨(restrictedProjection N S.toSubgroup).range, restrictedProjection_open N S⟩
-  let R := S ⧸ K
-  letI : ZeroDimensionalSpace R := quotient_zeroDimensional K
-  let eR : R ≃ₜ* T := restrictedProjectionQuotientEquiv N S.toSubgroup S.isClosed
+  letI : ZeroDimensionalSpace (S ⧸ K) := quotient_zeroDimensional K
+  let eR : (S ⧸ K) ≃ₜ* T := restrictedProjectionQuotientEquiv N S.toSubgroup S.isClosed
   have hRexact := dimensionExact_of_equiv p m eR.symm (dimensionExact_open p m hQexact T)
-  obtain ⟨P,hP⟩ := exists_profiniteSylow (G := R) p
+  obtain ⟨P,hP⟩ := exists_profiniteSylow (G := (S ⧸ K)) p
   letI : CompactSpace P := isCompact_iff_compactSpace.mp hP.1.isCompact
   letI : ZeroDimensionalSpace P := subgroup_zeroDimensional P
   have hPpro : IsProPGroup p P := ((isProPSubgroup_iff_intrinsic p P).mp (hP.isProPSubgroup p)).2
@@ -204,28 +207,30 @@ theorem extensionDimensionExact (p m n : ℕ) [Fact p.Prime]
   letI : CompactSpace L := isCompact_iff_compactSpace.mp hL.isCompact
   letI : ZeroDimensionalSpace L := subgroup_zeroDimensional L
   let D := K.subgroupOf L
+  letI : D.Normal := inferInstanceAs ((K.subgroupOf L).Normal)
   letI hD : IsClosed (D : Set L) := (show IsClosed (K : Set S) from inferInstance).preimage continuous_subtype_val
   letI : CompactSpace D := isCompact_iff_compactSpace.mp hD.isCompact
   have hKL : K ≤ L := by
     intro x hx
-    change (QuotientGroup.mk x : R) ∈ P
+    change (QuotientGroup.mk x : (S ⧸ K)) ∈ P
     rw [(QuotientGroup.eq_one_iff x).mpr hx]
     exact one_mem P
   let eD : D ≃ₜ* U := (Subgroup.subgroupOfContinuousMulEquivOfLe hKL).trans eK
   have hDdim : HasPCohomologicalDimensionLE p D n :=
     hasPCohomologicalDimensionLE_of_equiv p n (Subgroup.subgroupOfContinuousMulEquivOfLe hKL).symm
       ((hKexact n).mpr le_rfl)
-  let Q := L ⧸ D
-  letI : ZeroDimensionalSpace Q := quotient_zeroDimensional D
-  let eQ : Q ≃ₜ* P := (restrictedProjectionQuotientEquiv K L hL).trans
+  letI : ZeroDimensionalSpace (L ⧸ D) := quotient_zeroDimensional D
+  let eQ : (L ⧸ D) ≃ₜ* P := (restrictedProjectionQuotientEquiv K L hL).trans
     (subgroupEqEquiv (restrictedProjection_preimage_range K P))
-  have hQpro : IsProPGroup p Q := isProPGroup_of_equiv p hPpro eQ.symm
+  have hQpro : IsProPGroup p (L ⧸ D) := isProPGroup_of_equiv p hPpro eQ.symm
   have hQ'exact := dimensionExact_of_equiv p m eQ.symm hPexact
   have hQ'dim := (hQ'exact m).mpr le_rfl
   have hQtop := proP_top_nontrivial p m hQpro hQ'exact
   let eU := constantPrimeCohomologyEquiv p n eD
   letI : Finite (constantPrimeCohomology p D n) := Finite.of_injective eU eU.injective
-  letI : Nontrivial (constantPrimeCohomology p D n) := Nontrivial.of_injective eU.symm eU.symm.injective
+  letI : Nontrivial (constantPrimeCohomology p D n) := by
+    obtain ⟨a,b,hab⟩ := hU.exists_pair_ne
+    exact ⟨⟨eU.symm a,eU.symm b,fun h => hab (eU.symm.injective h)⟩⟩
   let A : DiscreteContinuousRep L := ⟨constantPrimeRep p L,fun a => IsLocallyConstant.const a⟩
   let B := continuousNormalSubgroupCohomologyRep D A n
   letI : Finite B.obj := inferInstanceAs (Finite (constantPrimeCohomology p D n))
