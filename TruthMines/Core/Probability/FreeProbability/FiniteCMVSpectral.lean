@@ -252,7 +252,7 @@ equal to the positive square root of its mass. -/
 def endpointPhase {n : ℕ} (d : CircleData (n+1)) (W : Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (i : Fin (n+1)) : ℂ := endpointVector W i/(Real.sqrt (d.w i):ℂ)
 
-theorem endpointPhase_mul_sqrt {n : ℕ} (d : CircleData (n+1))
+private theorem endpointPhase_mul_sqrt {n : ℕ} (d : CircleData (n+1))
     (W : Matrix.unitaryGroup (Fin (n+1)) ℂ) (i : Fin (n+1)) :
     endpointPhase d W i*(Real.sqrt (d.w i):ℂ)=endpointVector W i := by
   unfold endpointPhase

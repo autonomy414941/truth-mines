@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.FreeProbability.CircularBetaCMVWeights
-public import TruthMines.Core.Probability.FreeProbability.BetaHermiteMatrix
+public import TruthMines.Core.Probability.FreeProbability.BetaHermiteSpectral
 
 /-! # Actual Haar orbital spectral parameters
 The native Haar orbital law, actual row weights and endpoint moments
@@ -31,13 +31,6 @@ def unitaryParameters {n : ℕ} (U : UN (n+1)) : CMVParameterSpace n :=
     Measurable (unitaryParameters (n:=n)) :=
   (measurable_recoverParameters n).comp ((continuous_endpointMoments n).measurable.comp continuous_subtype_val.measurable)
 
-@[fun_prop] theorem continuous_fullWeights (n : ℕ) :
-    Continuous (fullDirichletCoordinates (n:=n)) := by
-  apply continuous_pi
-  intro i
-  refine Fin.lastCases ?_ (fun j=>?_) i <;>
-    simp only [fullDirichletCoordinates,Fin.snoc_last,Fin.snoc_castSucc] <;> fun_prop
-
 /-- The actual moment sequence supplied by the ordered input spectral
 nodes (no claim about their order) and the independent simplex chart. -/
 def circleSpectralSignature {n : ℕ} (p : (Fin n→ℝ)×FullTorus (n+1)) : ℕ→ℂ :=
@@ -51,7 +44,7 @@ def circleSpectralSignature {n : ℕ} (p : (Fin n→ℝ)×FullTorus (n+1)) : ℕ
   apply Finset.measurable_sum
   intro i _
   have hu : Measurable (fun p : (Fin n→ℝ)×FullTorus (n+1)=>fullDirichletCoordinates p.1 i) :=
-    (((continuous_apply i).comp (continuous_fullWeights n)).comp continuous_fst).measurable
+    (((continuous_apply i).comp (continuous_fullDirichletCoordinates n)).comp continuous_fst).measurable
   have hz : Measurable (fun p : (Fin n→ℝ)×FullTorus (n+1)=>un1Entry (p.2 i)) :=
     ((continuous_un1Entry.comp (continuous_apply i : Continuous (fun z : FullTorus (n+1)=>z i))).comp continuous_snd).measurable
   exact (Complex.continuous_ofReal.measurable.comp hu).mul (hz.pow_const k)
@@ -66,7 +59,8 @@ def circleSpectralParameters {n : ℕ} (p : (Fin n→ℝ)×FullTorus (n+1)) : CM
 theorem fullWeights_haar {n : ℕ} (U : UN (n+1)) (i : Fin (n+1)) :
     fullDirichletCoordinates (haarWeightPrefix U) i=Complex.normSq (U.val 0 i) := by
   refine Fin.lastCases ?_ (fun j=>?_) i
-  · have hs := haarWeight_sum U
+  · have hs := endpoint_weights_sum U
+    simp_rw [endpointVector_entry,Complex.star_def,Complex.normSq_conj] at hs
     rw [Fin.sum_univ_castSucc] at hs
     simp only [fullDirichletCoordinates,Fin.snoc_last,haarWeightPrefix]
     linarith

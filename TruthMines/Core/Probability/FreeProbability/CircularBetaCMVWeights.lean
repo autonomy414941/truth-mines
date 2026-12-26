@@ -207,14 +207,6 @@ theorem haarWeightPrefix_law (n : ℕ) :
 
 
 
-theorem haarWeight_sum {n : ℕ} (U : UN (n+1)) :
-    ∑ i,Complex.normSq (U.val 0 i)=1 := by
-  have hu : U.val*U.valᴴ=1 := Matrix.mem_unitaryGroup_iff.mp U.prop
-  have h := congrArg (fun A : Matrix (Fin (n+1)) (Fin (n+1)) ℂ=>A 0 0) hu
-  rw [Matrix.mul_apply,Matrix.one_apply_eq] at h
-  simp only [Matrix.conjTranspose_apply,Complex.star_def,Complex.mul_conj,← Complex.ofReal_sum] at h
-  exact_mod_cast h
-
 theorem haarWeightPrefix_ae_simplex (n : ℕ) :
     ∀ᵐ U ∂unHaar (n+1),haarWeightPrefix U∈openDirichletSimplex n := by
   have hp : MeasurePreserving (haarWeightPrefix (n:=n)) (unHaar (n+1)) (dirichletLaw (fun _ : Fin (n+1)=>1)) :=
@@ -226,7 +218,8 @@ theorem haarWeights_ae_positive (n : ℕ) :
   filter_upwards [haarWeightPrefix_ae_simplex n] with U h
   intro i
   refine Fin.lastCases ?_ (fun j=>?_) i
-  · have hs:=haarWeight_sum U
+  · have hs:=endpoint_weights_sum U
+    simp_rw [endpointVector_entry,Complex.star_def,Complex.normSq_conj] at hs
     rw [Fin.sum_univ_castSucc] at hs
     change (∑ i,haarWeightPrefix U i)+Complex.normSq (U.val 0 (Fin.last n))=1 at hs
     exact by linarith [h.2]

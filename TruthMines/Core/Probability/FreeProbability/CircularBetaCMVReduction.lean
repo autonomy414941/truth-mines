@@ -102,7 +102,7 @@ theorem headTheta_unitary (n : ℕ) (a : ℂ) (ha : Complex.normSq a<1) :
   all_goals by_cases h : i=j <;> simp [h,eq_comm]
 
 /-- Every actual unitary with first column the distinguished vector is
-a block-diagonal extension of a unique smaller unitary. -/
+a block-diagonal extension of a smaller unitary. -/
 theorem headExtend_of_first_column {n : ℕ} (U : Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (h0 : U.val 0 0=1) (hc : ∀ i : Fin n,U.val i.succ 0=0) :
     ∃ V : Matrix.unitaryGroup (Fin n) ℂ,headExtendU V=U := by
