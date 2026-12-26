@@ -121,18 +121,18 @@ private lemma pderiv4_const_zero (μ : Fin 4) (c : ℝ) (x : Vec4) :
 
 private lemma christoffel4_minkowskiG4 (x : Vec4) (σ μ ν : Fin 4) :
     christoffel4 minkowskiG4 x σ μ ν = 0 := by
-  unfold christoffel4 minkowskiG4
+  unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel minkowskiG4
   simp [pderiv4_const_zero]
 
 private lemma riemann4_minkowskiG4 (x : Vec4) (σ ρ μ ν : Fin 4) :
     riemann4 minkowskiG4 x σ ρ μ ν = 0 := by
-  unfold riemann4
+  unfold riemann4 TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann
   simp_rw [christoffel4_minkowskiG4]
   simp [pderiv4_const_zero]
 
 private lemma ricci4_minkowskiG4 (x : Vec4) (μ ν : Fin 4) :
     ricci4 minkowskiG4 x μ ν = 0 := by
-  unfold ricci4
+  unfold ricci4 TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
   simp [riemann4_minkowskiG4]
 
 private lemma satisfiesEinsteinVacuum4_minkowskiG4 :

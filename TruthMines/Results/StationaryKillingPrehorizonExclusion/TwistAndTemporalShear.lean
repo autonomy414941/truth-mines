@@ -116,7 +116,7 @@ lemma leg_christoffel4_eq (g : Sym2Field4) (x : Vec4) (σ μ ν : Fin 4) :
     fun a b c => leg_pderiv4_comp a (fun z => g z b c) x
   have hinv : (toLegMetric4 g (toLeg4 x))⁻¹ = (g x)⁻¹ := by
     dsimp [toLegMetric4]; rw [toLeg4.symm_apply_apply]
-  unfold TruthMines.DegenerateErgoregionKillingExtension.christoffel4 christoffel4
+  unfold TruthMines.DegenerateErgoregionKillingExtension.christoffel4 christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
   rw [hinv]; congr 1
   refine Finset.sum_congr rfl fun ρ _ => ?_
   rw [hp μ ν ρ, hp ν μ ρ, hp ρ μ ν]
@@ -129,7 +129,7 @@ lemma leg_riemann4_eq (g : Sym2Field4) (x : Vec4) (σ ρ μ ν : Fin 4) :
         TruthMines.DegenerateErgoregionKillingExtension.christoffel4 (toLegMetric4 g) y a b c) =
       (fun y : LegVec4 => christoffel4 g (toLeg4.symm y) a b c) := by
     intro a b c; funext y; simpa using leg_christoffel4_eq g (toLeg4.symm y) a b c
-  unfold TruthMines.DegenerateErgoregionKillingExtension.riemann4 riemann4
+  unfold TruthMines.DegenerateErgoregionKillingExtension.riemann4 riemann4 TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann
   rw [hchr σ ν ρ, hchr σ μ ρ,
     leg_pderiv4_comp μ (fun z => christoffel4 g z σ ν ρ) x,
     leg_pderiv4_comp ν (fun z => christoffel4 g z σ μ ρ) x]
@@ -140,7 +140,7 @@ lemma leg_riemann4_eq (g : Sym2Field4) (x : Vec4) (σ ρ μ ν : Fin 4) :
 lemma leg_ricci4_eq (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) :
     TruthMines.DegenerateErgoregionKillingExtension.ricci4 (toLegMetric4 g) (toLeg4 x) μ ν =
       ricci4 g x μ ν := by
-  unfold TruthMines.DegenerateErgoregionKillingExtension.ricci4 ricci4
+  unfold TruthMines.DegenerateErgoregionKillingExtension.ricci4 ricci4 TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
   exact Finset.sum_congr rfl fun σ _ => leg_riemann4_eq g x σ μ σ ν
 
 lemma leg_lieDerivMetric4_eq (X : VecField4) (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) :
@@ -463,7 +463,7 @@ lemma covDerivCovec4_stationary_eq_half_curl {g : Sym2Field4} {U : Set Vec4}
     rw [← h1]; refine Finset.sum_congr rfl fun τ _ => by rw [hsymm 0 τ]; ring
   have hchr : ∑ σ : Fin 4, christoffel4 g x σ c d * g x σ 0 =
       (1 / 2 : ℝ) * (pderiv4 c (fun z => g z d 0) x + pderiv4 d (fun z => g z c 0) x) := by
-    unfold christoffel4
+    unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
     have hp0 := pderiv4_zero_of_stationary_killing hkill hx c d
     have hrew :
         (∑ σ : Fin 4, (1 / 2 : ℝ) * (∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
@@ -535,7 +535,7 @@ theorem vacuum_stationary_killingNorm_wave_eq {g : Sym2Field4} {U : Set Vec4}
   have hchr_a0 : ∀ a τ : Fin 4,
       christoffel4 g x τ a 0 = ∑ d : Fin 4, (g x)⁻¹ τ d * covDerivCovec4 g stationaryVec4 x a d := by
     intro a τ
-    unfold christoffel4
+    unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
     rw [mul_comm (1 / 2 : ℝ), Finset.sum_mul]
     refine Finset.sum_congr rfl fun d _ => ?_
     rw [covDerivCovec4_stationary_eq_half_curl hvac.lorentzian hkill hx a d,
@@ -608,7 +608,7 @@ theorem vacuum_stationary_killingNorm_wave_eq {g : Sym2Field4} {U : Set Vec4}
             simp only [Fin.sum_univ_four]; ring
       _ = -2 * ricci4 g x 0 0 := by
             congr 1
-            unfold ricci4
+            unfold ricci4 TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
             refine Finset.sum_congr rfl fun a _ => ?_
             simp_rw [hinv_g a]
             simp

@@ -271,7 +271,7 @@ lemma contDiffOn_riemann4_qh {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4}
     unfold pderiv4
     exact (ContinuousLinearMap.apply ℝ ℝ (basisVec4 c)).contDiff.comp_contDiffOn
       ((hΓ s a b).fderiv_of_isOpen hOpen (by simp))
-  unfold riemann4
+  unfold riemann4 TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann
   refine ((hpΓ μ σ ν ρ).sub (hpΓ ν σ μ ρ)).add (ContDiffOn.sum fun lam _ => ?_)
   exact ((hΓ σ μ lam).mul (hΓ lam ν ρ)).sub ((hΓ σ ν lam).mul (hΓ lam μ ρ))
 
@@ -705,7 +705,7 @@ lemma openSpacetime4_connectionSymbol_eq_christoffel4
              pderiv4 ρ (fun z => g z α ν) p.1) * u α * v ν) := by
           refine Finset.sum_congr rfl fun ρ _ => by rw [hlow ρ]
     _ = ∑ α : Fin 4, ∑ ν : Fin 4, christoffel4 g p.1 σ α ν * u α * v ν := by
-          unfold christoffel4
+          unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
           calc (∑ ρ : Fin 4, (g p.1)⁻¹ σ ρ *
                 ((1 / 2 : ℝ) * ∑ α : Fin 4, ∑ ν : Fin 4,
                   (pderiv4 α (fun z => g z ν ρ) p.1 +
@@ -1098,7 +1098,7 @@ theorem vacuum_null_screen_riemann_trace_zero4
                     refine Finset.sum_congr rfl fun σ _ => by rw [Finset.sum_mul]
       _ = -ricci4 g x α ν := by
             congr 1
-            unfold ricci4
+            unfold ricci4 TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
             refine Finset.sum_congr rfl fun μ _ => ?_
             simp [hinv_g μ]
   calc (∑ α : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
@@ -1313,7 +1313,7 @@ lemma bilinForm4_covAccelVec4_eq {g : Sym2Field4} {x : Vec4}
                          pderiv4 ρ (fun z => g z α ν) x) * v α * v ν) := by
                     refine Finset.sum_congr rfl fun σ _ => ?_
                     rw [hσ σ]
-                    unfold christoffel4
+                    unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
                     calc g x σ τ * (∑ α : Fin 4, ∑ ν : Fin 4,
                             ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
                               (pderiv4 α (fun z => g z ν ρ) x +
@@ -2270,7 +2270,7 @@ lemma g_end_far_bounds {R : ℝ} (hR : S.asympRadius ≤ R) {z : Vec4}
       exact hdec1 k μ ν
   have hchr : ∀ σ α ν : Fin 4, |christoffel4 S.g_end z σ α ν| ≤ 12 * S.C_af / r ^ 2 := by
     intro σ α ν
-    unfold christoffel4
+    unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
     rw [abs_mul, show |(1 / 2 : ℝ)| = 1 / 2 by norm_num]
     have hsum_bd :
         |∑ ρ : Fin 4, (S.g_end z)⁻¹ σ ρ *
@@ -3362,7 +3362,7 @@ lemma christoffel4_symm_qh {g : Sym2Field4} {x : Vec4}
       simpa [Matrix.transpose_apply] using this
     unfold pderiv4
     rw [hev.fderiv_eq]
-  unfold christoffel4
+  unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
   congr 1
   refine Finset.sum_congr rfl fun ρ _ => ?_
   rw [hp ρ]
@@ -3381,7 +3381,7 @@ lemma g_sum_christoffel4_eq {g : Sym2Field4} {x : Vec4}
     intro ρ
     have := congr_fun (congr_fun hmul τ) ρ
     simpa [Matrix.mul_apply, Matrix.one_apply] using this
-  unfold christoffel4
+  unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
   calc (∑ σ : Fin 4, g x τ σ *
           ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
             (pderiv4 α (fun z => g z ν ρ) x +
@@ -4280,7 +4280,7 @@ lemma covDeriv_commutator_riemann_coord4
     ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
       riemann4 g z σ ρ μ ν * v ρ * v μ * L ν := by
   dsimp [covDerivCurveVec4, covDerivCurveDerivVec4]
-  unfold riemann4
+  unfold riemann4 TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann
   have hc_WL :
       (∑ α : Fin 4, ∑ ν : Fin 4, christoffel4 g z σ α ν * w α * L ν) =
       (∑ α : Fin 4, ∑ ν : Fin 4, christoffel4 g z σ α ν * L α * w ν) := by

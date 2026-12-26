@@ -1281,7 +1281,7 @@ lemma isMaximalNullGeneratorIn4_genOrbit
           intro α ν
           have hx0 : spacetimePoint4 0 q_star ∈ S.exteriorDomain := by
             simpa [SmoothStationaryVacuumDOC4.exteriorDomain, stationaryCylinder4] using hq_star
-          unfold christoffel4
+          unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
           have hβs : β s = stationaryFlow4 (genTime κ s) (spacetimePoint4 0 q_star) := by
             dsimp [β]; rw [stationaryFlow4_spacetimePoint4_e4, zero_add]
           rw [hβs, S.g_exterior_stationaryFlow_eq hx0]
@@ -1701,7 +1701,7 @@ lemma local_leaf_and_generator_of_hasChartPrehorizon3
   have hΓ00 : ∀ σ : Fin 4,
       christoffel4 S.g x_star σ 0 0 = if σ = 0 then κ else 0 := by
     intro σ
-    unfold christoffel4
+    unfold christoffel4 TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
     have hp0 : ∀ ρ : Fin 4, pderiv4 0 (fun z => S.g z 0 ρ) x_star = 0 :=
       fun ρ => S.pderiv4_zero_metric hx_star_mem 0 ρ
     simp_rw [hp0, zero_add, zero_sub, hpderiv_X]
