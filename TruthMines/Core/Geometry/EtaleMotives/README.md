@@ -705,7 +705,8 @@ no noetherian hypothesis.
 [HenselianFiniteAlgebra.lean](HenselianFiniteAlgebra.lean) proves
 [Stacks, Lemma 59.32.5 (03QJ)](https://stacks.math.columbia.edu/tag/03QJ),
 using the finite-algebra characterization in
-[Algebra, Lemma 10.153.3 (04GG)](https://stacks.math.columbia.edu/tag/04GG).
+[Algebra, Lemma 10.153.3 (04GG)](https://stacks.math.columbia.edu/tag/04GG) and
+[Lemma 10.153.4 (04GH)](https://stacks.math.columbia.edu/tag/04GH).
 Every module-finite algebra over an arbitrary henselian local ring
 is a finite product of module-finite henselian local algebras
 (`exists_finite_henselian_product`). The factors are actual
@@ -716,8 +717,10 @@ hypothesis on the finite algebra.
 
 The proof uses Mathlib's étale neighborhood splitting of finite
 fibers and the actual henselian-local residue-point lifting
-(`exists_etale_retraction_at`) to descend the complete idempotent
-family. It then proves `finiteLocal_henselian`: for a monic
+(`exists_etale_retraction_at`, via the existing smooth lifting theorem)
+to descend the complete idempotent family. The existing
+`SingularTame.closedResidueModel` is shared with the prime-curve
+module through `LocalResidueField.lean`. It then proves `finiteLocal_henselian`: for a monic
 polynomial over a finite local algebra, the idempotent factor of
 the actual monic root algebra containing a simple residual root
 has bijective scalar map. Injectivity uses its unit coefficient

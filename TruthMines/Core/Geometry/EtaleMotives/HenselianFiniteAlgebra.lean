@@ -1,5 +1,6 @@
 module
-public import TruthMines.Core.Geometry.EtaleMotives.EtaleHenselianLocal
+public import TruthMines.Core.Geometry.EtaleMotives.LocalResidueField
+public import TruthMines.Core.NumberTheory.Transcendence.Deep.Et.Hensel
 public import Mathlib.RingTheory.Etale.QuasiFinite
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
@@ -8,14 +9,15 @@ public import Mathlib.FieldTheory.PurelyInseparable.Basic
 /-!
 # Finite algebras over henselian local rings
 
-Stacks, Lemma 59.32.5 (03QJ) and Algebra, Lemma 10.153.3 (04GG).
+Stacks, Lemma 59.32.5 (03QJ) and Algebra, Lemmas 10.153.3–10.153.4 (04GG, 04GH).
 Every module-finite algebra over an arbitrary henselian local ring
 is a finite product of henselian local algebras. No noetherian,
 flatness, or separability hypothesis on the finite algebra is used.
 
 The existing étale neighborhood decomposition of finite fibers
 descends by the henselian-local section. Chinese remaindering
-gives the genuine quotient factors. To prove that a finite local
+via Mathlib's complete-idempotent product equivalence gives the
+genuine quotient factors. To prove that a finite local
 algebra is henselian, the factor of a monic root algebra containing
 a simple residual root is considered: its scalar map is injective
 by a unit coefficient of the idempotent in the true power basis,
@@ -25,56 +27,24 @@ passes to finite local algebras.
 @[expose] public section
 open scoped TensorProduct
 open Function
-open CategoryTheory Limits AlgebraicGeometry IsLocalRing
-open TruthMines.Core.Geometry.EtaleMotives.EtaleHenselianLocal
+open IsLocalRing
+open TruthMines.Core.Geometry.EtaleMotives.SingularTame
 noncomputable section
 universe u v
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.Geometry.EtaleMotives.HenselianFiniteAlgebra
 variable {R : Type u} [CommRing R] [HenselianLocalRing R]
-variable {B : Type u} [CommRing B] [Algebra R B] [Algebra.Etale R B]
+variable {B : Type v} [CommRing B] [Algebra R B] [Algebra.Etale R B]
 
 /-- A rational residue point of an actual étale algebra over a henselian
 local ring lifts to an algebra retraction. -/
 theorem exists_etale_retraction (f : B →ₐ[R] ResidueField R) :
     ∃ g : B →ₐ[R] R, (residue R).comp g.toRingHom = f.toRingHom := by
-  let q := Spec.map (CommRingCat.ofHom (algebraMap R B))
-  letI : Etale q := (HasRingHomProperty.Spec_iff (P := @Etale)).2 (RingHom.etale_algebraMap.mpr inferInstance)
-  let y := Spec.map (CommRingCat.ofHom f.toRingHom)
-  have hy : y ≫ q = closedResidueMap R := by
-    rw [← Spec.map_comp]
-    congr 1
-    exact CommRingCat.hom_ext f.comp_algebraMap
-  obtain ⟨l,hl,hr⟩ := etaleResidualPointSection q y hy
-  let g : B →ₐ[R] R :=
-    ⟨(Spec.preimage l).hom, by
-      intro r
-      have h : CommRingCat.ofHom (algebraMap R B) ≫ Spec.preimage l = 𝟙 _ := by
-        apply Spec.map_injective
-        rw [Spec.map_comp,Spec.map_preimage,Spec.map_id]
-        exact hl
-      exact congrArg (fun φ : CommRingCat.of R ⟶ CommRingCat.of R => φ r) h⟩
-  refine ⟨g,?_⟩
-  ext b
-  have h : Spec.preimage l ≫ CommRingCat.ofHom (residue R) = CommRingCat.ofHom f.toRingHom := by
-    apply Spec.map_injective
-    rw [Spec.map_comp,Spec.map_preimage]
-    exact hr
-  exact congrArg (fun φ : CommRingCat.of B ⟶ CommRingCat.of (ResidueField R) => φ b) h
+  obtain ⟨g,hg⟩ := TruthMines.Core.NumberTheory.Transcendence.Hensel.smooth_lift (R := R) f
+  exact ⟨g,RingHom.ext hg⟩
 
 abbrev baseMaximalIdeal := maximalIdeal R
-
-def localResidueEquiv : ResidueField R ≃+* (baseMaximalIdeal (R:=R)).ResidueField := by
-  change (R ⧸ baseMaximalIdeal (R:=R)) ≃+* (baseMaximalIdeal (R:=R)).ResidueField
-  exact RingEquiv.ofBijective (algebraMap (R ⧸ baseMaximalIdeal (R:=R)) (baseMaximalIdeal (R:=R)).ResidueField)
-    (Ideal.bijective_algebraMap_quotient_residueField _)
-
-theorem localResidueEquiv_residue (r : R) :
-    localResidueEquiv (R:=R) (residue R r) = algebraMap R (baseMaximalIdeal (R:=R)).ResidueField r := by
-  change algebraMap (R ⧸ baseMaximalIdeal (R:=R)) (baseMaximalIdeal (R:=R)).ResidueField ((Ideal.Quotient.mk _) r) = _
-  rw [IsScalarTower.algebraMap_apply R (R ⧸ baseMaximalIdeal (R:=R)) (baseMaximalIdeal (R:=R)).ResidueField]
-  rfl
 
 variable (P : Ideal B) [P.IsPrime] [P.LiesOver (baseMaximalIdeal (R:=R))]
 variable (hP : Function.Bijective (Ideal.ResidueField.mapₐ (baseMaximalIdeal (R:=R)) P (Algebra.ofId _ _) (P.over_def _)))
@@ -83,15 +53,15 @@ abbrev neighborResidueEquiv : (baseMaximalIdeal (R:=R)).ResidueField ≃+* P.Res
   RingEquiv.ofBijective (Ideal.ResidueField.mapₐ (baseMaximalIdeal (R:=R)) P (Algebra.ofId _ _) (P.over_def _)).toRingHom hP
 
 def rationalResiduePoint : B →ₐ[R] ResidueField R where
-  toRingHom := (localResidueEquiv (R:=R)).symm.toRingHom.comp
+  toRingHom := (closedResidueModel R).toRingHom.comp
     ((neighborResidueEquiv P hP).symm.toRingHom.comp (algebraMap B P.ResidueField))
   commutes' r := by
-    apply (localResidueEquiv (R:=R)).injective
+    change closedResidueModel R ((neighborResidueEquiv P hP).symm
+      (algebraMap B P.ResidueField (algebraMap R B r))) = _
+    rw [ResidueField.algebraMap_eq, ← closedResidueModel_map r]
+    apply congrArg (closedResidueModel R)
     apply (neighborResidueEquiv P hP).injective
-    change neighborResidueEquiv P hP (localResidueEquiv (R:=R) ((localResidueEquiv (R:=R)).symm
-      ((neighborResidueEquiv P hP).symm (algebraMap B P.ResidueField (algebraMap R B r))))) =
-      neighborResidueEquiv P hP (localResidueEquiv (R:=R) (algebraMap R (ResidueField R) r))
-    rw [RingEquiv.apply_symm_apply,RingEquiv.apply_symm_apply,ResidueField.algebraMap_eq,localResidueEquiv_residue]
+    rw [RingEquiv.apply_symm_apply]
     change _ = Ideal.ResidueField.mapₐ (baseMaximalIdeal (R:=R)) P (Algebra.ofId _ _) (P.over_def _)
       (algebraMap R (baseMaximalIdeal (R:=R)).ResidueField r)
     rw [AlgHom.commutes,IsScalarTower.algebraMap_apply R B P.ResidueField]
@@ -100,8 +70,8 @@ theorem rationalResiduePoint_ker :
     RingHom.ker (rationalResiduePoint P hP).toRingHom = P := by
   ext b
   rw [RingHom.mem_ker]
-  change (localResidueEquiv (R:=R)).symm ((neighborResidueEquiv P hP).symm (algebraMap B P.ResidueField b)) = 0 ↔ _
-  rw [map_eq_zero_iff _ (localResidueEquiv (R:=R)).symm.injective,map_eq_zero_iff _ (neighborResidueEquiv P hP).symm.injective]
+  change closedResidueModel R ((neighborResidueEquiv P hP).symm (algebraMap B P.ResidueField b)) = 0 ↔ _
+  rw [map_eq_zero_iff _ (closedResidueModel R).injective,map_eq_zero_iff _ (neighborResidueEquiv P hP).symm.injective]
   rw [← RingHom.mem_ker,Ideal.ker_algebraMap_residueField]
 
 include hP in
@@ -234,36 +204,10 @@ private theorem componentIdeal_le_of_nonmem (i : Fin n) (Q : Ideal S) [Q.IsPrime
   have hz : d i * (1-d i) = 0 := by rw [mul_sub,mul_one,(hd.idem i).eq,sub_self]
   exact ((show Q.IsPrime from inferInstance).mem_or_mem (hz.symm ▸ Q.zero_mem)).resolve_left hQ
 
-theorem componentIdeals_coprime : Pairwise (IsCoprime on componentIdeal S d) := by
-  intro i j hij
-  apply Ideal.isCoprime_iff_sup_eq.mpr
-  rw [Ideal.eq_top_iff_one]
-  have hi : 1-d i ∈ componentIdeal S d i := Ideal.subset_span (by simp)
-  have hj : 1-d j ∈ componentIdeal S d j := Ideal.subset_span (by simp)
-  have h₁ : 1-d i ∈ componentIdeal S d i ⊔ componentIdeal S d j := (show componentIdeal S d i ≤ componentIdeal S d i ⊔ componentIdeal S d j from le_sup_left) hi
-  have h₂ : d i * (1-d j) ∈ componentIdeal S d i ⊔ componentIdeal S d j :=
-    (show componentIdeal S d j ≤ componentIdeal S d i ⊔ componentIdeal S d j from le_sup_right) ((componentIdeal S d j).mul_mem_left _ hj)
-  have h := (componentIdeal S d i ⊔ componentIdeal S d j).add_mem h₁ h₂
-  rw [mul_sub,mul_one,hd.ortho hij,sub_zero,sub_add_cancel] at h
-  exact h
-
-theorem componentIdeals_inf : ⨅ i, componentIdeal S d i = ⊥ := by
-  apply le_antisymm _ bot_le
-  intro a ha
-  rw [Ideal.mem_bot]
-  have h (i : Fin n) : d i * a = 0 := by
-    have hm : a ∈ componentIdeal S d i := Ideal.mem_iInf.mp ha i
-    obtain ⟨t,ht⟩ := Ideal.mem_span_singleton.mp hm
-    rw [ht,← mul_assoc,mul_sub,mul_one,(hd.idem i).eq,sub_self,zero_mul]
-  calc
-    a = (∑ i, d i) * a := by rw [hd.complete,one_mul]
-    _ = 0 := by simp [Finset.sum_mul,h]
-
 /-- Canonical quotient presentation of the idempotent product decomposition as an algebra. -/
 def finiteComponentEquiv : S ≃ₐ[R] Π i : Fin n, S ⧸ componentIdeal S d i :=
-  AlgEquiv.ofRingEquiv (f := (RingEquiv.quotientBot S).symm.trans
-    ((Ideal.quotEquivOfEq (componentIdeals_inf S d hd).symm).trans
-      (Ideal.quotientInfRingEquivPiQuotient _ (componentIdeals_coprime S d hd)))) (fun _ => rfl)
+  AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective
+    (RingHom.pi fun i ↦ Ideal.Quotient.mk (componentIdeal S d i)) hd.bijective_pi) (fun _ => rfl)
 
 @[simp] theorem finiteComponentEquiv_apply (a : S) (i : Fin n) :
     finiteComponentEquiv R S d hd a i = Ideal.Quotient.mk _ a := rfl
