@@ -146,12 +146,17 @@ theorem curvatureTensor_metric (B : FramedGeometry E M) (hg : A.g = B.g) (p : M)
   have hF (i j k : Fin 3) :
       curvatureTensor A.cov A.smooth A.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) =
         curvatureTensor B.cov B.smooth B.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) := by
-    rw [curvatureTensor_apply A.cov A.smooth A.torsionFree isOpen_univ (Set.mem_univ p)
-          _ _ _ (A.frame_smooth i).contMDiffOn (A.frame_smooth j).contMDiffOn
-          (A.frame_smooth k).contMDiffOn,
-        curvatureTensor_apply B.cov B.smooth B.torsionFree isOpen_univ (Set.mem_univ p)
-          _ _ _ (A.frame_smooth i).contMDiffOn (A.frame_smooth j).contMDiffOn
-          (A.frame_smooth k).contMDiffOn]
+    have ha : curvatureTensor A.cov A.smooth A.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) =
+        curvature A.cov (A.frame i) (A.frame j) (A.frame k) p :=
+      curvatureTensor_apply A.cov A.smooth A.torsionFree isOpen_univ (Set.mem_univ p)
+        (A.frame i) (A.frame j) (A.frame k) (A.frame_smooth i).contMDiffOn
+        (A.frame_smooth j).contMDiffOn (A.frame_smooth k).contMDiffOn
+    have hb : curvatureTensor B.cov B.smooth B.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) =
+        curvature B.cov (A.frame i) (A.frame j) (A.frame k) p :=
+      curvatureTensor_apply B.cov B.smooth B.torsionFree isOpen_univ (Set.mem_univ p)
+        (A.frame i) (A.frame j) (A.frame k) (A.frame_smooth i).contMDiffOn
+        (A.frame_smooth j).contMDiffOn (A.frame_smooth k).contMDiffOn
+    rw [ha,hb]
     change A.cov (along A.cov (A.frame j) (A.frame k)) p (A.frame i p) -
       A.cov (along A.cov (A.frame i) (A.frame k)) p (A.frame j p) -
       A.cov (A.frame k) p (VectorField.mlieBracket I₀ (A.frame i) (A.frame j) p) =
@@ -159,9 +164,13 @@ theorem curvatureTensor_metric (B : FramedGeometry E M) (hg : A.g = B.g) (p : M)
       B.cov (along B.cov (A.frame i) (A.frame k)) p (A.frame j p) -
       B.cov (A.frame k) p (VectorField.mlieBracket I₀ (A.frame i) (A.frame j) p)
     rw [← hAlong j k,← hAlong i k]
-    rw [A.cov_eq_at B hg p _ (A.along_mdifferentiable _ (A.frame_smooth j) k p) _,
-      A.cov_eq_at B hg p _ (A.along_mdifferentiable _ (A.frame_smooth i) k p) _,
-      A.cov_eq_at B hg p _ ((A.frame_smooth k p).mdifferentiableAt (by simp)) _]
+    have e1 := A.cov_eq_at B hg p (along A.cov (A.frame j) (A.frame k))
+      (A.along_mdifferentiable (A.frame j) (A.frame_smooth j) k p) (A.frame i p)
+    have e2 := A.cov_eq_at B hg p (along A.cov (A.frame i) (A.frame k))
+      (A.along_mdifferentiable (A.frame i) (A.frame_smooth i) k p) (A.frame j p)
+    have e3 := A.cov_eq_at B hg p (A.frame k) ((A.frame_smooth k p).mdifferentiableAt (by simp))
+      (VectorField.mlieBracket I₀ (A.frame i) (A.frame j) p)
+    rw [e1,e2,e3]
   apply ContinuousLinearMap.ext
   intro u
   apply ContinuousLinearMap.ext
@@ -270,6 +279,7 @@ matrix symmetry. -/
 def curvatureMatrix (p : M) (i : Fin 3) : Triple :=
   A.axialCurvature p (A.frame (i + 1) p) (A.frame (i + 2) p)
 
+set_option maxHeartbeats 800000 in
 theorem curvatureMatrix_symm (p : M) (i j : Fin 3) :
     A.curvatureMatrix p i j = A.curvatureMatrix p j i := by
   -- In the three-dimensional oriented bivector basis, any two
@@ -288,9 +298,14 @@ theorem curvatureMatrix_symm (p : M) (i j : Fin 3) :
     have hs := A.curvatureCoeff_skew p (A.frame a p) (A.frame b p) b c
     have hz := A.curvatureCoeff_skew p (A.frame c p) (A.frame a p) b b
     linarith only [h,hs,hz]
-  fin_cases i <;> fin_cases j <;>
-    simp [curvatureMatrix,axialCurvature] <;>
-    first | rfl | apply adjacent | symm; apply adjacent
+  fin_cases i <;> fin_cases j <;> simp [curvatureMatrix,axialCurvature]
+  all_goals first
+    | exact adjacent 0 1 2
+    | exact adjacent 1 2 0
+    | exact adjacent 2 0 1
+    | exact (adjacent 0 1 2).symm
+    | exact (adjacent 1 2 0).symm
+    | exact (adjacent 2 0 1).symm
 
 /-- Ordinary scalar curvature, the trace of the genuine Ricci form
 in an orthonormal basis. -/
@@ -328,6 +343,12 @@ theorem scalarCurvature_metric (B : FramedGeometry E M) (hg : A.g = B.g) (p : M)
       intro i _
       rw [hu i]
       simp only [map_sum,map_smul,sum_apply,smul_apply,smul_eq_mul,Finset.mul_sum,mul_assoc]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro j _
+      apply Finset.sum_congr rfl
+      intro k _
+      ring
     _ = ∑ j, ∑ k, (∑ i, u i j*u i k) * F (A.frame j p) (A.frame k p) := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl

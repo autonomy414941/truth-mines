@@ -67,7 +67,9 @@ def cliffordRepresentation : CliffordAlgebra spatialQuadratic →ₐ[ℝ] Spinor
 
 @[simp] theorem cliffordRepresentation_ι (v : Triple) :
     cliffordRepresentation (CliffordAlgebra.ι spatialQuadratic v) = symbol v :=
-  by simp [cliffordRepresentation,symbolLinear]
+  by
+    unfold cliffordRepresentation
+    rw [CliffordAlgebra.lift_ι_apply] <;> rfl
 
 /-- The lift intertwines the vector and spin representations of so(3);
 in particular its coefficient is fixed by the Clifford connection law. -/

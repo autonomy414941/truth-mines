@@ -10,7 +10,8 @@ public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.BoundaryFlux
 Dirac flux on stationary spatial quotient charts. -/
 
 @[expose] public noncomputable section
-open Bundle
+set_option backward.isDefEq.respectTransparency false
+open Bundle Set
 open scoped Manifold ContDiff BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 
@@ -72,16 +73,23 @@ theorem horizontal_bracket_spinAlong_basic (A : FramedGeometry E E)
       A.spinRate (VectorField.mlieBracket 𝓘(ℝ,E) X Y) p.2 * ψ p.2 =
       A.spinAlong (VectorField.mlieBracket 𝓘(ℝ,E) X Y) ψ p.2 := by
   rw [HorizontalLift.bracket_basic_derivative α X Y ψ p hα hX hY hψ]
+  let X' : (x : E) → TangentSpace 𝓘(ℝ,E) x := X
+  let Y' : (x : E) → TangentSpace 𝓘(ℝ,E) x := Y
   have hbr : VectorField.mlieBracket 𝓘(ℝ,E) X Y = VectorField.lieBracket ℝ X Y := by
-    rw [← VectorField.mlieBracketWithin_univ,VectorField.mlieBracketWithin_eq_lieBracketWithin,
-      VectorField.lieBracketWithin_univ]
+    change VectorField.mlieBracket 𝓘(ℝ,E) X' Y' = VectorField.lieBracket ℝ X' Y'
+    calc
+      _ = VectorField.mlieBracketWithin 𝓘(ℝ,E) X' Y' Set.univ :=
+        (VectorField.mlieBracketWithin_univ (I := 𝓘(ℝ,E)) (V := X') (W := Y')).symm
+      _ = VectorField.lieBracketWithin ℝ X' Y' Set.univ :=
+        VectorField.mlieBracketWithin_eq_lieBracketWithin
+      _ = _ := VectorField.lieBracketWithin_univ
   rw [FramedGeometry.spinAlong,dir,mvfderiv_eq_fderiv,hbr] <;> rfl
 
 /-- The commutator of the pulled-back spatial spin derivatives on basic
 spinors is the actual spatial spin curvature. The true lifted bracket
 appears in the third term; its vertical defect is not treated as torsion. -/
 theorem horizontal_spinCurvature_basic (A : FramedGeometry E E)
-    (α : E → E →L[ℝ] ℝ) (X Y : E → E)
+    (α : E → E →L[ℝ] ℝ) (X Y : PseudoRiemannianMetric.TangentField 𝓘(ℝ,E) E)
     (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (T% Y))
     (ψ : E → Spinor) (hψ : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,Spinor) ∞ ψ)
     (p : ℝ × E) (hα : DifferentiableAt ℝ α p.2) :
@@ -91,17 +99,26 @@ theorem horizontal_spinCurvature_basic (A : FramedGeometry E E)
         (VectorField.lieBracket ℝ (HorizontalLift.lift α X) (HorizontalLift.lift α Y) p) +
         A.spinRate (VectorField.mlieBracket 𝓘(ℝ,E) X Y) p.2 * ψ p.2) =
       spinLift (A.axialCurvature p.2 (X p.2) (Y p.2)) * ψ p.2 := by
-  have hx : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ X :=
-    (contMDiff_snd_tangentBundle_modelSpace (n := ∞) E 𝓘(ℝ,E)).comp hX
-  have hy : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ Y :=
-    (contMDiff_snd_tangentBundle_modelSpace (n := ∞) E 𝓘(ℝ,E)).comp hY
-  have hDx : DifferentiableAt ℝ X p.2 := (contMDiff_iff_contDiff.mp hx).differentiableAt (by simp)
-  have hDy : DifferentiableAt ℝ Y p.2 := (contMDiff_iff_contDiff.mp hy).differentiableAt (by simp)
-  have hDψ : DifferentiableAt ℝ ψ p.2 := (contMDiff_iff_contDiff.mp hψ).differentiableAt (by simp)
-  have hSY : DifferentiableAt ℝ (A.spinAlong Y ψ) p.2 :=
-    (contMDiff_iff_contDiff.mp (A.spinAlong_smooth Y hY ψ hψ)).differentiableAt (by simp)
-  have hSX : DifferentiableAt ℝ (A.spinAlong X ψ) p.2 :=
-    (contMDiff_iff_contDiff.mp (A.spinAlong_smooth X hX ψ hψ)).differentiableAt (by simp)
+  have hx : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ X := by
+    have h := (contMDiff_snd_tangentBundle_modelSpace (n := ∞) E 𝓘(ℝ,E)).comp hX
+    change ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ X at h
+    exact h
+  have hy : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ Y := by
+    have h := (contMDiff_snd_tangentBundle_modelSpace (n := ∞) E 𝓘(ℝ,E)).comp hY
+    change ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ Y at h
+    exact h
+  have cdX : ContDiff ℝ ∞ X := contMDiff_iff_contDiff.mp hx
+  have cdY : ContDiff ℝ ∞ Y := contMDiff_iff_contDiff.mp hy
+  have cdψ : ContDiff ℝ ∞ ψ := contMDiff_iff_contDiff.mp hψ
+  have cdSY : ContDiff ℝ ∞ (A.spinAlong Y ψ) :=
+    contMDiff_iff_contDiff.mp (A.spinAlong_smooth Y hY ψ hψ)
+  have cdSX : ContDiff ℝ ∞ (A.spinAlong X ψ) :=
+    contMDiff_iff_contDiff.mp (A.spinAlong_smooth X hX ψ hψ)
+  have hDx : DifferentiableAt ℝ X p.2 := ContDiff.differentiable cdX (by simp) p.2
+  have hDy : DifferentiableAt ℝ Y p.2 := ContDiff.differentiable cdY (by simp) p.2
+  have hDψ : DifferentiableAt ℝ ψ p.2 := ContDiff.differentiable cdψ (by simp) p.2
+  have hSY : DifferentiableAt ℝ (A.spinAlong Y ψ) p.2 := ContDiff.differentiable cdSY (by simp) p.2
+  have hSX : DifferentiableAt ℝ (A.spinAlong X ψ) p.2 := ContDiff.differentiable cdSX (by simp) p.2
   rw [horizontalBasicAlong_eq A α X _ p hSY,horizontalBasicAlong_eq A α Y _ p hSX,
     horizontal_bracket_spinAlong_basic A α X Y ψ p hα hDx hDy hDψ]
   exact A.spin_curvature X Y hX hY ψ hψ p.2
