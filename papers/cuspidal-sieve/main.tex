@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,lmodern,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Log-free density for the full cuspidal family by a sieve on prime-power multiplicities}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2.7pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Cuspidal zero density\enspace / \enspace Paper for audit}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries Log-free density for the full cuspidal family by a sieve on prime-power multiplicities\par}
+\vspace{2mm}
+\textbf{Status.} Paper proof for audit. The base field \(F\) is fixed throughout. The proof uses the unconditional Rankin--Selberg theory and positivity at all primes in \cite{PT}. In particular the present paper does not invoke RH for any other class. A log-free bound controls the count near one. It can still allow isolated zeros.
+
+\subsection*{\color{pine}1. Results}\label{results}
+
+Write \(d=[F:\mathbb Q]\). Use \cite[\S \S 1,3]{PT} for normalization. Let \(\mathfrak F_n(Q)\) be \textbf{all} unitary cuspidal automorphic representations of \(\mathrm{GL}_n(\mathbb A_F)\) with central character trivial on the diagonally embedded positive reals and analytic conductor \(C_\pi\le Q\). This condition fixes the continuous norm twist. Use the usual unitary normalization with center \(1/2\). Fix ranks \(n,m\ge1\). Write \(\pi_0\) for a member of \(\mathfrak F_m(U)\) and \[
+ \mathcal N(\sigma)=\sum_{\pi\in\mathfrak F_n(Q)}
+    N_{\pi\times\pi_0}(\sigma,H).
+\] Here \(N\) counts zeros with multiplicities, \(\Re\rho\ge\sigma\), \(|\Im\rho|\le H\), of the primitive completed Rankin--Selberg function after pole removal. We use \(Q,U,H\ge2\) and \(0\le\sigma\le1\). There is no exceptional set. For \(\pi_0=\mathbf1\) these are the standard functions, including all archimedean types and ramification. Put \(\Delta=1-\sigma\).
+
+\textbf{Theorem 1.} For fixed \(\pi_0\), for every \(\varepsilon>0\), \[
+ \mathcal N(\sigma)
+ \ll_{F,n,\pi_0,\varepsilon}
+ \left(Q^{\max(6n+m,4n+2m)+\varepsilon}
+ H^{dn(n+2m)+2+\varepsilon}\right)^\Delta .
+ \tag{1}
+\] In particular, for every \(n\ge2\), \[
+ \boxed{\displaystyle
+ \sum_{\pi\in\mathfrak F_n(Q)}N_\pi(\sigma,H)
+ \ll_{F,n,\varepsilon}
+ \left(Q^{6n+1+\varepsilon}H^{dn(n+2)+2+\varepsilon}\right)^\Delta .}
+ \tag{2}
+\] For some \(\Delta_*>0\) depending on the fixed data and loss, in \(0\le\Delta\le\Delta_*\) the powers of \(Q,H\) inside the parentheses in (1) can be taken to be \[
+ 6n+m+\varepsilon,\qquad dn(n+m)+\varepsilon.
+ \tag{3}
+\] In degree two over \(\mathbb Q\) these are \(13+\varepsilon\) and \(6+\varepsilon\) for the standard function. All fixed Maass forms as well as Maass forms with spectral parameter and level varying are included.
+
+Here is a second estimate uniform in the other representation. Write \[
+\begin{gathered}
+ x=\log Q,\quad y=dn\log H,\quad z=\log U,\quad L=x+y+z,\\
+ D=nx,\quad D_0=mz,\quad P=nx+ny/2,\quad E=m(x+y)+nz,\\
+ A=2D+2(\sqrt{P+2D}+\sqrt{D_0})^2+E,\\
+ B=\max(6n+m,4n+2m)x+
+        (n+2m+2/(dn))y+2nz.
+\end{gathered}
+\]
+
+\textbf{Theorem 2.} Uniformly in \(\pi_0\in\mathfrak F_m(U)\), \[
+ \mathcal N(\sigma)
+ \ll_{F,n,m,\varepsilon}
+ \exp\!\left((\max(A,B)+\varepsilon L)\Delta\right).
+ \tag{4}
+\] For \(0\le\Delta\le\Delta_*(F,n,m,\varepsilon)\) use \(A\) alone. This is uniform in \(\pi_0\) without summing over it. At \(U=Q\), \(H\) bounded, the conductor slope at the edge is \(9n+3m+4\sqrt{3nm}\) up to an arbitrarily small loss. Both ranks enter at most linearly here.
+
+\textbf{A fixed-distance refinement.} The proof also gives, for any fixed \(\Delta_{\max}<1/2\), uniformly in \(\pi_0\) for \(0\le\Delta\le\Delta_{\max}\), \[
+ \mathcal N(\sigma)\ll_\varepsilon
+ \exp\!\left(2\Delta\left(\frac{P}{1-2\Delta}+E\right)+\varepsilon L\right).
+ \tag{5}
+\] In (5) we can replace the expression in parentheses by the smaller of itself and \((P/(1-2\Delta)+E/2)/(1-\Delta)\). Throughout \(0\le\Delta\le1\), in the first expression we may also replace \(P/(1-2\Delta)\) by \(2P\) (using just the latter when \(\Delta\ge1/2\)). This refinement has an \textbf{additive} loss, which matters at the edge. Constants in (5) may also depend on \(F,n,m,\Delta_{\max}\).
+
+\subsubsection*{\color{pine}Comparisons}\label{comparisons}
+
+Pascadi and Thorner \cite[Theorem 1.5]{PT} prove the bound \((\max(Q,U) H^d)^{585\max(n^3,m^3)\Delta}\) up to constants, with uniformity also in the field subject to a lower cutoff. For fixed field the new bounds are linear in the ranks in the conductor aspect. For the full degree-two standard family over the rationals, the slope in the conductor cutoff for bounded height in that theorem is \(4680\). Formula (2) gives \(13+\varepsilon\). For \(U=Q\), \(n=m=2\), (4) near one gives \(24+8\sqrt3\) before losses. The discriminant uniformity of \cite{PT} is not asserted here.
+
+An important closer comparison for a fixed \(\sigma\) is \cite[Theorem 1.3]{PT}. In its first estimate, putting \(S=\mathfrak F_n(Q)\) gives \[
+ (Q^{2n+1}H^{dn(n+1)+4}|S|^4)^{\Delta/(1+2\Delta)+o(1)}
+\] for the standard functions at fixed field. That estimate is often more useful for small subfamilies. For the full family \cite[(1.3) and Corollary 1.9]{PT} give \(Q^{n+1}\ll |S|\ll_\varepsilon Q^{2n+\varepsilon}\). At \(\sigma=9/10\), bounded height and \(n=2\), the displayed benchmark has conductor exponent at least \(17/12\) before losses. Formula (5) with its refinement gives \[
+ 2(1/10)\,\frac{2/(4/5)+1/2}{9/10}=\frac23
+\] before losses, unconditionally for the whole family. At \(\sigma\) tending to one, (5) approaches conductor slope \(2n+1\) with additive loss.
+
+Thorner and Zaman \cite[Theorem 1.2]{TZ} prove a log-free estimate with slope \(10^7n^4\). Humphries and Thorner \cite{HT} treat Rankin--Selberg families, including substantial uniformity. An \cite[Theorem 1.1]{An} imposes Ramanujan and archimedean restrictions. The fixed-function Selberg-class results of Pintz \cite{P24,Pintz} and of Gu--Iskander \cite[Theorem 15.1]{GI} and results on Dirichlet twists of a single form do not provide a sum over the full conductor family. Recent GRH claims for special classes, for example weight-two newforms \cite{Ch}, are not used. No priority is claimed for individual exponents on those classes.
+
+The proof below uses the positive semidefinite matrices for the coefficients of \(\log L\) in \cite[Lemma 4.6]{PT}. The pre-sifted estimates of \cite[\S 4]{TZ} and \cite[Theorem 5.1]{PT} motivate the use of a sieve. In this proof the variables being sieved are multiplicities of \textbf{prime powers} in an exponential series. The product of two sieve polynomials of length \(Z\) contributes a Dirichlet polynomial of length \(Z^2\), with subpower norm on any fixed line to the right of one. A second use of the same orthogonal polynomials imposes exact cancellation of all small indices at a controlled cost even when \(\pi_0\) varies.
+
+\subsection*{\color{pine}2. Analytic estimates}\label{analytic-estimates}
+
+Write \(\pi_i\) for a row representation and use the index \(*\) in a kernel for \(\widetilde{\pi_0}\), so that \[
+ D_{ij}(s)=L(s,\pi_i\times\widetilde{\pi_j}),\qquad
+ F_i(s)=D_{i*}(s)=L(s,\pi_i\times\pi_0).
+\] We use ordinary functions with all finite factors. Write \(D_i=D_{ii}\), \(R_i=\operatorname{Res}_{s=1}D_i(s)\). Distinguish the logarithmic budgets \(D,D_0\) in §1 from functions \(D_i(s)\). The following facts are used for a finite list of pairs \((\pi_i,\rho_i)\) from the count. Write \(\rho_i=\beta_i+i\gamma_i\). Repetitions are allowed up to the analytic multiplicity. An \(i\) multiplying a real shift denotes \(\sqrt{-1}\).
+
+\begin{itemize}
+\tightlist
+\item
+  The pair function has only a possible simple pole at one, exactly for \(\pi_i\simeq\pi_j\). After pole removal, its completion is entire of order one with zeros in the closed critical strip. In this normalization no other imaginary displacement of a pole is possible. For the ordinary target the possible pole occurs only for \(\pi_i=\widetilde{\pi_0}\). By \cite[(3.7)--(3.10)]{PT} the analytic conductors at the arguments used below are bounded by \[
+  \begin{aligned}
+   C_{i\times\widetilde j}(i(\gamma_i-\gamma_j+v))
+    &\ll e^{2P}(3+|v|)^{dn^2},\qquad C_{i\times\widetilde i}\ll e^{2D},\\
+   C_{i\times\pi_0}(i(\gamma_i+v))&\ll e^E(3+|v|)^{dnm},
+   \qquad C_{\pi_0\times\widetilde{\pi_0}}\ll e^{2D_0}.
+  \end{aligned}
+  \] The gamma parameters have real parts bounded below by \(-1+c_{n,m}\) with \(c_{n,m}>0\), using the analogous \(c_{n,n}\) for row pairs. In particular zeros of completions at the points used in detection are zeros of ordinary functions with at least the given multiplicity.
+\item
+  For any fixed \(\nu>0\), \cite[Lemma 3.1]{PT} gives, up to a factor \(\ll_\nu e^{\nu L}(3+|v|)^{O_\nu(1)}\), the bound \(e^P\) for the pair on the line zero and \(e^{E/2}\) for the target on that line. On the line \(-M\), \(M>0\) fixed, the target bound is \(e^{(M+1/2)E}\) with the same convention allowing dependence on \(M\). On \(1+\nu\) the positive diagonal functions are \(\ll_{\nu,\delta}e^{\delta L}\) for every \(\delta>0\). The bounds throughout finite horizontal shifts hold off a neighborhood of the possible pole. All constants in such statements can depend on the fixed field and ranks.
+\item
+  For \(0<u\le1\), with \(r_i=1\) if \(\pi_i=\widetilde{\pi_0}\) and zero otherwise, the Hadamard products give \[
+  \begin{aligned}
+   0\le -D_i'/D_i(1+u)&\le 1/u+D+O(1),\\
+   \sum_{\rho}\Re\frac1{1+u+it-\rho}
+   &\ll 1+r_i/u+\log C_{i\times\pi_0}(it)
+       +|F_i'/F_i(1+u+it)|.
+  \end{aligned} \tag{6}
+  \] In the first line the bound for \(D_*\) has \(D_0\) in place of \(D\). To see the constants, take real parts of the completed logarithmic derivative. The additive real constant in its zero expansion is zero by the functional equation. Indeed on \(\Re s=1/2\) away from zeros the real derivative is zero, and the zero terms in reciprocal form pair to zero by reflection about that line. Their real parts are absolutely summable by order one. On \(\Re s>1\) every zero term is nonnegative. The pole correction contributes \(\Re(1/s+1/(s-1))\) when a pole is present. The conductor and gamma terms together are at most \(\frac12\log C(it)+O(1)\) by the lower bound for the real parts at \(1+u\) and the logarithmic derivative of Stirling\textquotesingle s formula. The lower bound on the first line follows from positivity as detailed in §3.
+\end{itemize}
+
+By \cite[Lemma 4.6]{PT} and Cauchy--Schwarz on the logarithmic derivatives, \(|F_i'/F_i(1+u+it)|\) is bounded by the geometric mean of \(-D_i'/D_i(1+u)\) and \(-D_*'/D_*(1+u)\). Consequently for \(|t|\le H+2\), the number of zeros for \textbf{each fixed representation} with \(\beta\ge 1-\Delta\) and \(|\gamma-t|\le 1/L\) is \[
+ O(1+K),\qquad K=\Delta L . \tag{7}
+\] Use \(u=\Delta+1/L\) when this is at most one. Each such term on the second line of (6) is \(\gg 1/u\). For larger \(\Delta\) use \(u=1\). Also \(u=1\) bounds the total number in each unit interval by \(O(L)\). These statements count multiplicities. In particular the possible pole row has only \(O(1)\) zeros at distance \(\le 1/L\) from one, which can be counted separately.
+
+Finally (6) implies for each fixed \(c>0\) and \(L\) sufficiently large \[
+ R_i\le \frac{c}{L}\exp\left((D+O(1))c/L\right)D_i(1+c/L).
+ \tag{8}
+\] Integrate the lower bound on the logarithmic derivative of \(uD_i(1+u)\) from zero to \(c/L\).
+
+\subsection*{\color{pine}3. The exponential series}\label{the-exponential-series}
+
+At each prime power \(\mathfrak p^k\), \(k\ge1\), the matrix of coefficients of \(\log D_{ij}\) is positive semidefinite by \cite[Lemma 4.6]{PT}, including at ramified primes and including the auxiliary representation of rank \(m\). Factor it as a finite Gram matrix. Give each coordinate \(\ell\) of this factorization the size \(q_\ell=(N\mathfrak p)^k\). Then \[
+ \log D_{ij}(s)=\sum_\ell u_{i\ell}\overline{u_{j\ell}}q_\ell^{-s}.
+ \tag{9}
+\] Use one vector per isomorphism class, repeated for repeated rows. The Euler logarithm, with value tending to zero as the real argument tends to infinity, has absolute convergence for \(\Re s>1\). This also follows for the positive diagonal via Landau\textquotesingle s theorem from absence of singularities on the real axis to the right of one, and then for all pairs by Cauchy--Schwarz. The first line of (6) and the derivative comparison use (9).
+
+A multi-index \(a\) consists of nonnegative integer multiplicities of finite support. Put \(q_a=\prod q_\ell^{a_\ell}\), \(a!=\prod a_\ell!\), \(|a|=\sum a_\ell\), \(u_i^a=\prod u_{i\ell}^{a_\ell}\) and \(V_i(a)=u_i^a/\sqrt{a!}\). Exponentiation gives \[
+ D_{ij}(s)=\sum_a V_i(a)\overline{V_j(a)}q_a^{-s}.
+ \tag{10}
+\] There may be many \(a\) of the same size. Keeping these indices separate is essential.
+
+A polynomial of length \(Z\) on this set means \[
+ r(a)=\sum_{q_b\le Z} c_b\binom{a}{b}, \qquad
+ \binom{a}{b}=\prod_\ell\binom{a_\ell}{b_\ell}.
+\] It involves only finitely many coordinates. Products of two such polynomials have length at most the product of their lengths. In one coordinate, count two subsets by their union, of size at most the sum of their sizes, and multiply the identities over the coordinates. For a polynomial \(r\) of length \(Z\), \[
+ \sum_a r(a)V_i(a)\overline{V_j(a)}q_a^{-s}
+ =D_{ij}(s)\sum_{q_b\le Z}c_b (u_i\overline{u_j})^b q_b^{-s}/b!.
+ \tag{11}
+\] This follows by shifting \(a\mapsto a+b\) in each term. The rule is valid for any coordinate factorization of (9), including one in which a coordinate has been split into two orthogonal copies of prescribed squared sizes summing to its original squared size.
+
+Here is a useful norm observation. If the left side of (11) has absolute sum \(\ll_{\nu,\delta}e^{\delta L}\) at \(1+\nu\) for every fixed \(\nu,\delta>0\), the Dirichlet polynomial on the right, after grouping by size, has the same bound there in absolute sum. Indeed the absolute sum for \(1/D_{ij}\) is bounded by \[
+ \exp\!\left(\sum_\ell |u_{i\ell}u_{j\ell}|q_\ell^{-1-\nu}\right)
+ \le (D_i(1+\nu)D_j(1+\nu))^{1/2}.
+\] Multiply the series with a smaller initial loss and use uniqueness. Thus at \(\Re s=-M\) the polynomial is \(\ll_\delta Z^{1+M}e^{\delta L}\) for \(M\ge0\) and \(\log Z=O(L)\), by taking \(\nu\) sufficiently small.
+
+\subsection*{\color{pine}4. Two polynomial constructions}\label{two-polynomial-constructions}
+
+Let \(\lambda=(\lambda_\ell)\) be a finite vector of positive real numbers. Zero coordinates can be omitted. Write \(w_a=\lambda^a/a!\), \(\Lambda=\sum\lambda_\ell\). Define the Charlier polynomials by \[
+ \sum_b C_b(a)t^b=e^{-\lambda\cdot t}\prod_\ell(1+t_\ell)^{a_\ell}.
+\] Multiplying two generating functions and summing with weights \(w_a\) gives \(e^\Lambda\exp(\sum_\ell\lambda_\ell t_\ell t'_\ell)\). In particular \[
+ \sum_a w_a C_b(a)C_{b'}(a)=e^\Lambda w_b {\bf1}_{b=b'}.
+ \tag{12}
+\]
+
+\textbf{Lemma 1 (short sieve).} Put \(G(Z)=\sum_{q_b\le Z}w_b\). There is a real polynomial \(r\) of length \(Z\ge1\) with \(r(0)=1\), \(|r(a)|\le 2^{|a|}\), and \[
+ e^{-\Lambda}\sum_a w_a r(a)^2=1/G(Z).
+ \tag{13}
+\] Take \(r(a)=\sum_{q_b\le Z}(-1)^{|b|}C_b(a)/G(Z)\). Formula (12) gives the norm, and \(C_b(0)=(-1)^{|b|}w_b\). In the binomial basis its coefficient at \(e\) is \((-1)^{|e|}G(Z/q_e)/G(Z)\), of absolute value at most one. This proves the lemma.
+
+\textbf{Lemma 2 (a hole in the support).} Let \(X\ge1\) and \(0<\eta<1\). Put \(M_0=\sum \lambda_\ell\log q_\ell\). If \[
+ (\sqrt{\log X}+\sqrt{M_0})^2 \le (1-\eta)\log Z ,
+\] there exists a real polynomial \(r\) of length \(Z\) with \[
+ r(0)=1,\quad r(a)=0\ (1<q_a\le X),\qquad
+ \sum_a w_a r(a)^2\le 1/\eta . \tag{14}
+\]
+
+\emph{Proof.} The matrix \(U_{ab}=e^{-\Lambda/2}\sqrt{w_a/w_b}\,C_b(a)\) is orthogonal on counting \(\ell^2\). Its columns are orthonormal by (12). Its rows are orthonormal as well. Indeed the binomial expansion gives \(U_{ab}=(-1)^{|a|+|b|}U_{ba}\). Differentiate the generating function to obtain \[
+ \sqrt{b_\ell+1}\,U_{a,b+e_\ell}
+ =\sqrt{a_\ell}\,U_{a-e_\ell,b}-\sqrt{\lambda_\ell}\,U_{ab},
+\] with zero first term if \(a_\ell=0\). For a vector \(v\) supported on \(q_a\le X\) this gives \[
+ \sum_b\log q_b\,|(U^*v)_b|^2
+ \le(\sqrt{\log X}+\sqrt{M_0})^2\|v\|_2^2.
+\] Indeed form the vectors with entries \(\sqrt{b_\ell+1}(U^*v)_{b+e_\ell}\), weight their squared norms by \(\log q_\ell\), and apply the triangle inequality to the two terms above. The first terms have total squared norm \(\sum_a\log q_a|v_a|^2\) by orthogonality and the second terms have total squared norm \(M_0\|v\|^2\).
+
+Let \(P_X,P_Z\) be the two size projections. For \(Z>1\), the squared norm in \(q_b>Z\) is at most \((1-\eta)\|v\|^2\) by the displayed inequality. Thus \(T=P_X U P_Z\) satisfies \(TT^*\ge\eta I\) on the low output space. The vector \(f=T^*(TT^*)^{-1}e_0\) has squared norm at most \(1/\eta\), is supported on \(q_b\le Z\) and has \(P_XUf=e_0\). Write \((Uf)_a=\sqrt{w_a}r(a)\) to obtain (14), since each \(C_b\) has length at most \(q_b\). The empty-coordinate case is immediate, including when \(Z=1\). \(\square\)
+
+\subsection*{\color{pine}5. Sieve and Gram matrix through the edge}\label{sieve-and-gram-matrix-through-the-edge}
+
+All auxiliaries here and below may be chosen for sufficiently large \(L\). A bounded range follows from finiteness and (7). Fix a small constant \(\eta>0\) and take \[
+ Z=\exp(D+\eta L),\qquad c>4/\eta .
+\] For \(h\ge0\), split each coordinate of (9) simultaneously for all the row representations into two copies, \[
+ u_{i\ell}^{(1)}=\sqrt{1-q_\ell^{-h}}\,u_{i\ell},\qquad
+ u_{i\ell}^{(2)}=q_\ell^{-h/2}u_{i\ell}.
+\] At \(h=0\) the first copy disappears. Denote the two multi-indices by \(a,b\), and the vectors in (10) by \(V_i^{(1)}(a),V_i^{(2)}(b)\). For each distinct representation use Lemma 1 on the second copy with \(\lambda_\ell=|u_{i\ell}|^2/q_\ell^{1+h}\) for \(q_\ell\le Z\). The polynomial \(r_i(b)\) has no dependence on the other coordinates and is the same for every occurrence of that representation. Denote its denominator by \(G_i\).
+
+The series with rows \[
+ U_i(a,b)=V_i^{(1)}(a)V_i^{(2)}(b)r_i(b),\qquad q=q_a q_b,
+\] has cross kernel \[
+ \sum_{a,b} U_i(a,b)\overline{U_j(a,b)}q^{-s}
+   =D_{ij}(s)M_{ij}(s),
+\] where \(M_{ij}\) is of length at most \(Z^2\) by (11). At \(1+\nu\) its absolute norm is \(\ll_{\nu,\delta} e^{\delta L}\) for every \(\delta>0\). Indeed \(|r_i(b)r_j(b)|\le4^{|b|}\) and the absolute sum on the left is at most \((D_i(1+\nu)D_j(1+\nu))^2\) by the exponential formula. Use the norm observation of §3. On the diagonal, (13) yields exactly \[
+ M_{ii}(1)=1/G_i .
+\] One can verify this at a real argument \(s>1\) by dividing the absolutely convergent series by \(D_i(s)\), then using the finite-coordinate expectation as \(s\) decreases to one. If \(\pi_i=\pi_j\) the same conclusion holds for \(M_{ij}\).
+
+We claim uniformly for all \(h\ge0\) that \[
+ \frac{L R_i}{G_i}\ll_\eta \exp(O(hL)).
+ \tag{15}
+\] At \(1+h+c/L\) use independent Poisson variables of means \(|u_{i\ell}|^2/q_\ell^{1+h+c/L}\) on \textbf{all} coordinates. Their total mean is finite and the expected log size is \(-D_i'/D_i(1+h+c/L)\). By positivity and (6) this is at most \(D+L/c+O(1)\). Markov\textquotesingle s inequality leaves a fraction \(\gg_{n,\eta}1\) of the mass on \(q_b\le Z\), since \(\log Z\le(n+\eta)L\). The weights there only increase if \(c/L\) is omitted from the exponent. Hence \(G_i\gg_\eta D_i(1+h+c/L)\). By (8) and monotonicity of the positive logarithmic derivative series, \[
+ \log\frac{D_i(1+c/L)}{D_i(1+h+c/L)}
+ \le h(D+L/c+O(1)).
+\] This proves (15).
+
+Let \(W\) be a smooth function of the logarithmic size, supported in \([a_0,b_0]\), where \[
+ a_0 L=P+2D+4\eta L,\qquad b_0-a_0\gg 1,\qquad b_0\ll 1.
+\] The constants here may depend on ranks and on the chosen margins. Assume uniform bounds on each fixed derivative. On a list of \(J\) zeros define rows \[
+ \mathcal R_i(a,b;W)=U_i(a,b)q^{1/2-\rho_i} W(\log q/L).
+\] For \(\Delta\) sufficiently small in terms of the margins and ranks, their Gram operator satisfies \[
+ \|\operatorname{Gram}\|\ll_\eta
+ (1+K)^{C_1}\left(e^{2b_0K+C_2 hL}+J e^{-\eta L}\right)
+ \tag{16}
+\] for constants \(C_1,C_2\) independent of \(h\). It also bounds the operator with the columns restricted to \(b=0\), by positivity.
+
+Here are the shift and spacing details. Put \(\tau=\gamma_i-\gamma_j\) and \(f(v)=|W(v)|^2e^{(2-\beta_i-\beta_j)Lv}\). The entry is the vertical integral, with measure \(dw/(2\pi i)\) on \(\Re w=1/L\), of \[
+ \left(L\int f(v)e^{wLv}\,dv\right)
+ D_{ij}(1+i\tau+w)M_{ij}(1+i\tau+w).
+\] Shift to \(\Re w=-1\). On the new line the first factor is \[
+ \ll_N L(1+K)^N e^{-a_0(1-2\Delta)L}(1+|\Im w|)^{-N}.
+\] Use the bound without integration by parts for \(|\Im w|\le1\), and integrate by parts against \(e^{wLv}\) for larger frequencies. By §2 and §3 the rest is \(\ll_\delta Z^2 e^{P+\delta L}(3+|\Im w|)^{O_\delta(1)}\). Fix \(\delta<\eta/4\) and take \(N\) large enough. The integral is \(O(e^{-\eta L})\) by the choice of \(a_0\) and by decreasing the allowed \(\Delta\) so that \(2a_0\Delta<\eta/2\). Powers of \(L\) are absorbed by the remaining margin. Horizontal integrals vanish by the same decay for fixed parameters.
+
+Only a pair from the same representation has a residue. The bound for it, by (15) and integration by parts in \(v\) at \(w=-i\tau\), is \[
+ \ll_\eta e^{2b_0K+C_2 hL}(1+K)^2(1+L|\tau|)^{-2}.
+\] There are \(O(1+K)\) entries per interval of length \(1/L\) for that representation by (7). Absolute row sums give (16).
+
+\subsection*{\color{pine}6. Detecting zeros}\label{detecting-zeros}
+
+Here is a common form of the detection step. At each zero let \(M_i(s)\) be an ordinary Dirichlet polynomial, supported on ideal norms or integer sizes \(\le e^{B_i}\), with \(B_i=O(L)\) and absolute norm at \(1+\nu\) bounded by \(\ll_{\nu,\delta}e^{\delta L}\) for all fixed \(\nu,\delta>0\). Suppose \[
+ F_i(s)M_i(s)=\sum_q b_i(q)q^{-s},\quad b_i(1)=1,\quad
+ b_i(q)=0\quad(1<q\le e^{a_0 L+\eta L}).
+ \tag{17}
+\] Identical sizes are grouped. For the near-edge argument assume \[
+ b_0 L\ge \max_i B_i+E/2+5\eta L,\qquad
+ (b_0-a_0)L\ge 5\eta L .
+\] In the fixed-\(\pi_0\) case one may use \(z=0\) in the budgets, with constants depending on \(\pi_0\).
+
+Choose a fixed smooth transition \(V\) equal to one up to \(b_0-3\eta\) and zero from \(b_0-2\eta\) onwards, by a translation of a fixed function. We use it and possibly a translate \(V(v-\delta')\), \(0\le\delta'\le\eta\), in each row. If the target has a pole and \(L|1-\rho_i|\ge1\), choose a combination \[
+ \frac{A' V(v)-V(v-\delta')}{A'-1},\qquad A'=e^{\delta' L(1-\rho_i)}
+\] with both coefficients bounded in terms of \(\eta\). Indeed if \(L(1-\beta_i)\ge1/2\) take \(\delta'=\eta\). Otherwise \(L|\gamma_i|\ge1/2\), and for \(\eta<1\) take \(\delta'=\min(\eta,\pi/(L|\gamma_i|))\), putting the absolute phase in \([\eta/2,\pi]\). This cancels the Mellin transform at the pole. Zeros within \(1/L\) of the pole were covered in (7). In the nonpolar case just use \(V\). Write \(V_i^\circ\) for the resulting test.
+
+We have \[
+ \sum_q b_i(q)q^{-\rho_i}V_i^\circ(\log q/L)=o(1).
+ \tag{18}
+\] Indeed the Mellin transform is \(-w^{-1}\int (V_i^\circ)'(v)e^{wLv}\,dv\) initially for \(\Re w>0\). In the inverse integral shift from \(\Re w=2\) to \(\Re(\rho_i+w)=0\). The zero cancels the pole at \(w=0\), and any other possible pole is canceled by the test. By §§2--3, the norm hypothesis and repeated integration by parts, the exponent in the bound, up to an arbitrarily small additive multiple of \(L\), is at most \[
+ B_i+E/2-\beta_i(b_0-3\eta)L .
+\] It is \(\le-\eta L\) for \(\Delta\) sufficiently small. This proves (18).
+
+Subtract the term \(q=1\) and cut the weight off smoothly on the left between \(a_0\) and \(a_0+\eta\). By (17) we obtain an absolute lower bound \(1/2\) for the resulting sum over the band. Although the weights vary by row, only common weights are needed in the operator estimates. To be precise, take \(W\) supported on \([a_0,b_0]\) and one on \([a_0+\eta/2,b_0-\eta/2]\). Make the left transition within \([a_0+\eta/2,a_0+\eta]\). Expand the row test with this transition as a periodic smooth function on a common interval strictly containing \([a_0,b_0]\), with zero extension before periodization. Multiplication by \(W\) does not change it. Its Fourier coefficients are uniformly \(O_N((1+|k|)^{-N})\). Multiplying columns by the Fourier phases of \(\log q/L\) and rows by bounded scalars preserves the operator bound up to that scalar bound. Summing the norms over \(k\) costs a constant.
+
+\subsection*{\color{pine}7. Fixed auxiliary representation}\label{fixed-auxiliary-representation}
+
+In this section \(\pi_0\) is fixed and we use \(z=0\). Let \(P_0\) be compactly supported, equal to one on \([0,a_0+\eta]\) and zero on \([a_0+2\eta,\infty)\), with uniform Fourier decay \[
+ |\widehat P_0(t)|\ll \exp(-c_\eta |t|^{2/3}).
+\] For example convolve an interval indicator with a probability measure supported on \([-\eta/4,\eta/4]\) formed by convolution of uniform probabilities on centered intervals of lengths \(c'_\eta j^{-3/2}\), \(j\ge1\). Choose the constants so the sum of the half-lengths is \(\eta/4\), and the initial interval to contain \([-\eta/4,a_0+5\eta/4]\) with right endpoint \(a_0+5\eta/4\). The independent series converges absolutely. For large \(|t|\) the first \(\gg_\eta |t|^{2/3}\) sinc factors have modulus \(\le1/2\). Fourier inversion gives smoothness and the desired bound.
+
+Take for \(M_i\) the inverse of \(F_i\) truncated by \(P_0(\log q/L)\) on the coefficients. Its absolute norm bound follows from (9) and §3, and (17) follows by inversion, since all divisors of a small size are small. Use \(B_i=(a_0+2\eta)L\) and \(b_0=a_0+E/(2L)+7\eta\).
+
+Fourier inversion in \(P_0\) writes \(b_i(q)\) as the integral against \(\widehat P_0(t)\,dt/(2\pi)\) of the coefficient at \(q\) of \(F_i(s)/F_i(s-it/L)\). In (9) the logarithm of this quotient has coordinate multipliers \(1-q_\ell^{it/L}\). Write \(T=1+|t|\), \(h=\sqrt T/L\). In the rows of (16) keep only \(b=0\). At a given frequency use the following common column on \(q_a\le e^{b_0L}\), \[
+ B_t(a)=\frac{\overline{V_*(a)}}{\sqrt{q_a}}
+ \prod_\ell\left(\frac{1-q_\ell^{it/L}}{\sqrt{1-q_\ell^{-h}}}\right)^{a_\ell}.
+\] Its product with the row gives the desired coefficients times \(q^{-\rho_i}\) and the band weight, exactly, by exponentiating (9). Only finite sums are needed at each frequency.
+
+We verify \[
+ \|B_t\|_2^2\le \exp(O_{\pi_0}(\sqrt T)).
+ \tag{19}
+\] Extend the exponential series in the multiplicities, retaining only coordinates with \(x_\ell=(\log q_\ell)/L\le b_0\). The logarithm of the bound becomes \[
+ \sum_{x_\ell\le b_0}
+ \frac{|u_{*\ell}|^2}{q_\ell}\,
+ \frac{|1-e^{it x_\ell}|^2}{1-e^{-\sqrt T x_\ell}} .
+\] For \(0<v\le b_0\), (6) for the fixed representation gives \[
+ \sum_{x_\ell\le v} x_\ell |u_{*\ell}|^2/q_\ell\ll v.
+\] Indeed use \(1+1/(vL)\) if \(vL\ge1\), and the bounded range \(q_\ell\le e\) otherwise, which is empty for \(vL<\log 2\). On \(x_\ell\le 1/T\) the ratio is \(\ll T^{3/2}x_\ell\), and on \(x_\ell>1/T\) it is \(\ll 1+1/(\sqrt T x_\ell)\). The first range contributes \(O(\sqrt T)\). Summing the second over dyadic intervals in \(x_\ell\) gives \(O(1+\log T+\sqrt T)\). This proves (19).
+
+Combine (16) and (19) with the lower bound after (18). The Fourier integral converges in norm since \(hL=\sqrt T\). The triangle inequality in \(\ell^2\) over rows, followed by squaring, gives \[
+ J\ll_\eta (1+K)^{C_3}\left(e^{2b_0K}+J e^{-\eta L}\right).
+ \tag{20}
+\] Absorb the second term for large \(L\). Since \[
+ 2b_0L=2P+4D+E+22\eta L
+    =(6n+m)x+(n+m)y+22\eta L,
+\] and a fixed polynomial in \(1+K\) costs at most \(O_\delta(e^{\delta K})\), we obtain (3) by taking \(\eta,\delta\) sufficiently small. The exceptional \(O(1)\) count at the pole fits the same bound.
+
+\subsection*{\color{pine}8. Uniform auxiliary representation}\label{uniform-auxiliary-representation}
+
+Now allow \(U\) to vary. Use the unsplit rows of §5, meaning \(h=0\), with \(r_i\) of length \(Z\). We construct a single column polynomial \(r_*\) which vanishes exactly below the required cutoff. It will be inserted in the detector together with \(r_i\).
+
+Use Lemma 2 with \[
+ \begin{aligned}
+ X &=e^{(a_0+\eta)L},\\
+ Z_* &=\exp\left((\sqrt{\log X}+\sqrt{D_0+\eta L})^2+\eta L\right),\\
+ \lambda_\ell&=|u_{*\ell}|^2 q_\ell^{-1-c/L}.
+ \end{aligned}
+\] Use only positive coordinates of size \(\le X\). The moment in the lemma is at most \(D_0+\eta L\) by (6) for all sufficiently large \(L\). Since \(\log Z_*=O(L)\), the margin in Lemma 2 is bounded below by a positive constant depending on the ranks and \(\eta\). Extend \(r_*\) to ignore all other coordinates. Then \[
+ \sum_a |r_*(a)|^2 |V_*(a)|^2 q_a^{-1-c/L}\ll_\eta 1.
+ \tag{21}
+\] The exponential from coordinates \(q_\ell>X\) is at most \(\exp((D_0+\eta L)/\log X)\) by the same moment estimate. Terms using a zero coordinate have zero coefficient. In particular, for \(1<q_a\le X\) we have \(r_*(a)V_*(a)=0\).
+
+Use (11) to define the polynomial \(M_i\) by \[
+ F_i(s)M_i(s)=
+ \sum_a r_i(a)r_*(a)V_i(a)\overline{V_*(a)}q_a^{-s}.
+\] Its length is at most \(Z Z_*\), and (17) follows by construction. The absolute norm condition of §6 holds by (21), the estimate \(|r_i(a)|\le 2^{|a|}\), and the norm observation of §3. More explicitly, for fixed \(\nu>0\) and \(L\ge c/\nu\), Cauchy--Schwarz bounds the absolute sum on \(1+\nu\) by a constant times \(D_i(1+\nu)^2\).
+
+Use \(B_i=\log (Z Z_*)\) and \(b_0L=B_i+E/2+5\eta L\). The column \(r_*(a)\overline{V_*(a)}/\sqrt{q_a}\) on the band has bounded norm by (21), losing at most \(e^{cb_0/2}\), a fixed constant. Apply (16) and §6 directly, obtaining (20). Now \[
+ 2b_0 L=2D+2(\sqrt{P+2D}+\sqrt{D_0})^2+E+O_{n,m}(\sqrt\eta\, L).
+\] This proves the edge assertion of Theorem 2. No bound on the size of the coefficients of the interpolation polynomial in Lemma 2 was used.
+
+\subsection*{\color{pine}9. Fixed-distance estimates and joining the ranges}\label{fixed-distance-estimates-and-joining-the-ranges}
+
+We prove (5) with \(U\) variable. Use the unsplit coordinates, rows \(V_i(a)\) with no sieve, and the column \(\overline{V_*(a)}r_*(a)/\sqrt{q_a}\) where now \[
+ r_*(a)=\sum_{q_b\le X}(-1)^{|b|}\binom{a}{b},\quad
+ a_0L=P/(1-2\Delta)+4\eta L,\quad X=e^{(a_0+\eta)L}.
+\] Thus \(r_*(0)=1\), \(|r_*(a)|\le2^{|a|}\) and it is zero on \(1<q_a\le X\). By (11) the detector uses the sharp inverse of \(F_i\) up to \(X\). On a band of sizes \(q_a\le e^{b_0L}\) with \(b_0\) bounded, the column norm squared is \(\le e^{b_0\nu L} D_*(1+\nu)^4\), hence \(\ll_\delta e^{\delta L}\) for every fixed \(\delta>0\). The same bound holds for the absolute norm of the inverse at \(1+\nu\) by §3.
+
+Take \(b_0\) to be the smaller of \[
+ a_0+E/L+7\eta,\qquad
+ \frac{a_0+E/(2L)+7\eta}{1-\Delta}.
+\] For the second choice, the proof of (18) works directly on the line zero, since \((b_0-3\eta)(1-\Delta)L\) exceeds \(\log X+E/2\) by at least \(3\eta L\). For the first choice shift to \(\Re(\rho_i+w)=-M\). The exponent before arbitrarily small losses is at most \[
+ (1+M)\log X+(M+1/2)E-(M+\beta_i)(b_0-3\eta)L.
+\] The coefficient of \(M\) is \(-3\eta L\) and the rest is \(O(L)\). A fixed large \(M\) suffices. Both choices satisfy the transition constraints for the row tests.
+
+Repeat the Gram calculation of §5 with no \(M_{ij}\) factor. The integral on the new line is exponentially small since \((1-2\Delta)a_0 L-P\ge 4\eta(1-2\Delta_{\max})L\). The residue is bounded by \(O_\delta(e^{2b_0K+\delta L})\) times the spacing kernel, using \(R_i\ll_\delta e^{\delta L}\) from \cite[Lemma 3.1]{PT} and absorbing polynomial factors. This last lemma bounds the residue by evaluating the regularized function at one. The column norm and all other additive losses can be taken smaller than the exponential saving in the shifted term. Absorption as in (20) proves (5) with its stated refinement, by taking \(\eta\) sufficiently small.
+
+For the further bound \(2\Delta(2P+E)+\varepsilon L\), take \(a_0 L=2P+4\eta L\) and the first choice of \(b_0\). In the Gram integral use \(\Re w=-1-M'\) instead of \(-1\). By \cite[(3.13)]{PT} the exponent in the off-residue bound, before arbitrarily small losses, is \[
+ (1+2M')P-(1+M'-2\Delta)a_0 L.
+\] Its coefficient of \(M'\) is \(-4\eta L\), so the same argument applies with fixed large \(M'\), even up to \(\Delta=1\).
+
+By \cite[Corollary 1.9]{PT} and the unit-interval count after (7), the trivial logarithmic exponent is \(2nx+y/(dn)+o(L)\). For \(\Delta\) bounded below by a positive constant, the following computation joins the fixed-distance and trivial estimates with a loss \(\varepsilon L\Delta\). Put \[
+ u=1/(dn),\quad T_0=2nx+uy,\qquad B'=B-2nz .
+\] If \(\Delta\ge T_0/B'\) use the trivial estimate. Otherwise \(T_0/B'\le 1/3\) and \[
+ 2P/(1-2\Delta)+2m(x+y)\le B'.
+\] Indeed \[
+ (B'-2m(x+y))(B'-2T_0)-2P B'
+ =c_{20}x^2+c_{11}xy+4mu y^2,
+\] with \[
+\begin{array}{c|cc}
+ &c_{20}&c_{11}\\ \hline
+ m\le2n&m(2n-m)&m(7n-2m+2u)\\
+ m\ge2n&4n(m-2n)&2(2mn+2mu-n^2-2nu).
+\end{array}
+\] Every coefficient is nonnegative. Apply (5) with \(\Delta_{\max}=1/3\) and add the term \(2nz\) in \(B\). Joining at the fixed positive boundary of the edge range proves (4). For fixed \(\pi_0\) put \(z=0\) throughout and use (3) at the edge, giving (1) and (2). \(\square\)
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
