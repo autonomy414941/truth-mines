@@ -46,11 +46,6 @@ theorem relativeCenter_eq_cone_kernel :
   change J.comap j.opensRange.ι = L.comap j.opensRange.ι
   rw [← j.isoOpensRange_inv_comp,Scheme.IdealSheafData.comap_comp,Scheme.IdealSheafData.comap_comp,hj]
 
-private theorem transport_projection {J K : X.IdealSheafData} (h : J = K) :
-    (eqToIso (congrArg scheme h)).hom ≫ projection K = projection J := by
-  subst K
-  simp
-
 @[reassoc (attr := simp)]
 theorem extendedDeformationInInfinity_over :
     extendedDeformationInInfinity I ≫ projection (I.map (infinitySection X)) =

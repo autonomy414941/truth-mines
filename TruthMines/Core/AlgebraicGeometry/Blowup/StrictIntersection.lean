@@ -38,16 +38,11 @@ instance : IsClosedImmersion (strictInInfinity I) := by
   unfold strictInInfinity
   infer_instance
 
-private theorem transport_over {A B : X.IdealSheafData} (eq : A = B) :
-    (eqToIso (congrArg scheme eq)).hom ≫ projection B = projection A := by
-  subst B
-  simp
-
 @[reassoc (attr := simp)]
 theorem strictInInfinity_over :
     strictInInfinity I ≫ projection (I.map (infinitySection X)) =
       projection I ≫ infinitySection X := by
-  rw [strictInInfinity,Category.assoc,baseChangeMap_projection,←Category.assoc,transport_over]
+  rw [strictInInfinity,Category.assoc,baseChangeMap_projection,←Category.assoc,transport_projection]
   all_goals exact (strictCenter_pullback I).symm
 
 private theorem exceptional_on_strict :
@@ -63,7 +58,7 @@ def strictExceptionalInclusion : exceptional I ⟶ exceptional (I.map (infinityS
     rw [Scheme.Hom.ker_comp,Scheme.IdealSheafData.le_map_iff_comap_le]
     exact (exceptional_on_strict I).le)
 
-private theorem strictExceptionalInclusion_over :
+@[reassoc] theorem strictExceptionalInclusion_over :
     strictExceptionalInclusion I ≫ divisorInBlowup (I.map (infinitySection X)) =
       divisorInBlowup I ≫ strictInInfinity I := by
   unfold strictExceptionalInclusion

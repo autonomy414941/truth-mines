@@ -16,6 +16,13 @@ set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 variable {X Y : Scheme.{u}} {R : CommRingCat.{u}} (I : X.IdealSheafData)
+/-- Transport of a blowup along equality of its actual defining ideals
+commutes with its projection to the unchanged base. -/
+@[reassoc (attr := simp)] theorem transport_projection {J K : X.IdealSheafData} (h : J = K) :
+    (eqToIso (congrArg scheme h)).hom ≫ projection K = projection J := by
+  subst K
+  simp
+
 variable (j : Spec R ⟶ X) (K : Ideal R) (e : centerOnSpec I j = K)
 include e
 
