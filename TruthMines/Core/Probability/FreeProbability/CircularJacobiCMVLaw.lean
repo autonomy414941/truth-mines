@@ -12,7 +12,9 @@ normalized charge-tilted disk and circle laws. The inverse deformation
 gives native CMV matrices with the exact circular Jacobi eigenvalue
 density and independent actual Dirichlet spectral masses. This is the
 finite complex CMV model of Bourgade–Nikeghbali–Rouault (2009),
-Theorems 3.2–3.3 and Section 3.3.
+Theorems 3.2–3.3 and Section 4 (CMV remark after Theorem 4.1).
+The asymmetric Morris normalization is Forrester, Log-Gases and
+Random Matrices, Section 4.1, equation (4.4).
 -/
 
 @[expose] public section
@@ -235,6 +237,7 @@ private theorem chargeProduct_spectral {n : ℕ} (δ : ℂ) (p : (Fin n→ℝ)×
   have hlinear (f : Fin (n+1)→ℂ) : ∑ i,2*(δ*f i).re=2*(δ*(∑ i,f i)).re := by
     rw [Finset.mul_sum,Complex.re_sum,Finset.mul_sum]
   rw [hlinear,hlinear,hlog]
+  rfl
 
 private theorem ae_jacobi_nodes_regular (m : ℕ) :
     ∀ᵐ z : FullTorus m ∂fullHaar m,∀ i,un1Entry (z i)≠1 := by
@@ -380,6 +383,7 @@ theorem asymmetricMorrisNormalizer_classical_product (s : ℝ) (hs : 0<s) (δ : 
     have hC : ‖Complex.Gamma ((1:ℂ)+δ)‖≠0 :=
       norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by simp;linarith))
     field_simp [hG,hC]
+    simp [mul_comm]
   | succ n ih =>
     rw [Fin.prod_univ_castSucc]
     simp only [Fin.val_castSucc,Fin.val_last]
@@ -387,9 +391,13 @@ theorem asymmetricMorrisNormalizer_classical_product (s : ℝ) (hs : 0<s) (δ : 
     unfold asymmetricMorrisNormalizer
     rw [jacobiParamNormalizer,hd,hd,jacobiChargeNormalizer]
     have hA := (Real.Gamma_pos_of_pos (show 0<s*((n+1:ℕ):ℝ)+1 by positivity)).ne'
+    have hn : 0≤s*((n+1:ℕ):ℝ) := by positivity
     have hC : ‖Complex.Gamma ((s*((n+1:ℕ):ℝ)+1:ℝ)+δ)‖≠0 :=
-      norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by simp; have hn : 0≤s*((n+1:ℕ):ℝ) := by positivity; linarith))
+      norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by
+        simp only [Complex.add_re,Complex.ofReal_re]
+        linarith only [hn,hδ]))
     rw [pow_succ]
+    simp only [Nat.cast_add,Nat.cast_one] at hA hC ⊢
     field_simp [hG,hA,hC] <;> ring
 
 /-- Native CMV matrix obtained by inverting the deformed coordinates. -/
@@ -409,7 +417,8 @@ theorem circularJacobi_nativeCMV_law (s : ℝ) (hs : 0<s) (δ : ℂ) (hδ : -(1/
   funext p
   change cmvMatrix (jacobiUndeformAux n 1 (jacobiDeformAux n 1 (circleSpectralRawParameters p)))=
     cmvMatrix (circleSpectralRawParameters p)
-  rw [jacobi_deform_inverse n 1 (by simp) _ (circleSpectralParameters p).prop]
+  rw [jacobi_deform_inverse n 1 (by simp) (circleSpectralRawParameters p)
+    (circleSpectralParameters p).prop]
 
 /-- The coupled circular Jacobi nodes really are the eigenvalues of
 the sampled native CMV matrix and the independent simplex entries
@@ -428,6 +437,7 @@ theorem circularJacobi_spectral_actual (s : ℝ) (hs : 0<s) (δ : ℂ) (n : ℕ)
   obtain ⟨W,hW,hw⟩ := hp
   refine ⟨W,?_,hw⟩
   change cmvMatrix (jacobiUndeformAux n 1 (jacobiDeformAux n 1 (circleSpectralRawParameters p)))=_
-  rwa [jacobi_deform_inverse n 1 (by simp) _ (circleSpectralParameters p).prop]
+  rwa [jacobi_deform_inverse n 1 (by simp) (circleSpectralRawParameters p)
+    (circleSpectralParameters p).prop]
 
 end TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC

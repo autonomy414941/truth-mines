@@ -1057,7 +1057,11 @@ assert an infinite-support limit or a continuum gauge-theory result.
 **Primary reference:** P. Bourgade, A. Nikeghbali and A. Rouault,
 *Circular Jacobi ensembles and deformed Verblunsky coefficients*,
 Int. Math. Res. Not. (2009), Lemma 3.1, Theorems 3.2–3.3 and
-§3.3 ([arXiv:0804.4512](https://arxiv.org/abs/0804.4512)).
+Section 4 (CMV remark after Theorem 4.1)
+([author manuscript](https://math.nyu.edu/~bourgade/papers/IMRN2009.pdf)).
+Forrester, [*Log-Gases and Random Matrices*](https://press.princeton.edu/books/hardcover/9780691128290/log-gases-and-random-matrices-lms-34),
+§3.9 (3.120), (3.124) and §4.1 (4.4), gives the general
+conjugate-complex circular Jacobi density and Morris normalization.
 
 For all positive finite ranks, s=β/2>0 and arbitrary complex δ with
 Re(δ)>−1/2, the deformed Verblunsky coefficients have independent
@@ -1088,7 +1092,8 @@ and the beta integral give the disk and circle factors.
 (`jacobiDeformedLaw_eq_pi`), the exact transport
 (`circularJacobi_deformed_law`) and the asymmetric complex-charge
 Morris integral (`asymmetricMorris_lintegral`, with explicit Gamma
-product `asymmetricMorrisNormalizer_gamma_product`). The transported
+products `asymmetricMorrisNormalizer_gamma_product` and
+`asymmetricMorrisNormalizer_classical_product`). The transported
 node law is the genuinely normalized full torus density
 (`jacobiNodeLaw_density`). The inverse deformation samples actual
 native CMV matrices (`circularJacobi_nativeCMV_law`); the coupled
