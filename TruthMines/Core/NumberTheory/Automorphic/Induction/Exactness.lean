@@ -37,24 +37,6 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   {P : Subgroup G}
   {ρ : Representation ℂ P V} {σ : Representation ℂ P W} {τ : Representation ℂ P U}
 
-/-- Postcomposition restricts Mathlib's coinduction map to locally constant vectors. -/
-def locallyConstantCoindMap (f : ρ.IntertwiningMap σ) :
-    (locallyConstantCoind P ρ).IntertwiningMap (locallyConstantCoind P σ) where
-  toLinearMap := (Representation.coindMap P.subtype f).toLinearMap.restrict fun x hx => by
-    change IsLocallyConstant (fun g => f (x.val g))
-    exact (show IsLocallyConstant x.val from hx).comp f
-  isIntertwining' g := by
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    apply Subtype.ext
-    funext h
-    rfl
-
-@[simp] theorem locallyConstantCoindMap_apply (f : ρ.IntertwiningMap σ)
-    (x : locallyConstantCoindV P ρ) (g : G) :
-    (locallyConstantCoindMap f x).val.val g = f (x.val.val g) := rfl
-
 /-- The smooth vectors in the already-defined locally constant coinduction. -/
 def smoothInductionV (P : Subgroup G) (ρ : Representation ℂ P V) :
     Submodule ℂ (locallyConstantCoindV P ρ) where
