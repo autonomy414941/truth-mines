@@ -24,8 +24,8 @@ descent to a finite field and [Katz–Messing, Theorem 2(1)](https://gdz.sub.uni
 It is a genuine hypothesis in general, including over $\mathbb C$.
 
 **Verification boundary.** Lean proves the entire operator dichotomy below,
-including rational descent, the signed intersection identity, the power bound
-and satisfiability checks. The specialization to varieties uses the usual
+including rational descent, the signed intersection identity, and
+satisfiability checks. The specialization to varieties uses the usual
 cycle-class formalism and hard Lefschetz on paper. It does not construct
 a cohomology theory in Lean or prove nonnegativity or $B(X)$ for arbitrary $X$.
 
@@ -53,19 +53,6 @@ intersection numbers. Such a $y$ need not have weight zero or belong to $R$.
 * If $f\in R$, every numerical middle primitive has a lift in $R$ of weight zero.
 * Otherwise $f$ is outside even the $K$-span of $R$. There is a numerical middle
   primitive $x$ with $(-1)^n I(x,x)<0$ and **no ambient lift**.
-
-The same alternatives propagate to every compatible power $T=V^{\otimes(m+1)}$,
-of formal dimension $N=n(m+1)$. The negative branch gives a rational subspace
-$W$ of numerical middle primitives, negative definite for $(-1)^N I_T$,
-with no nonzero liftable vector. If $d=\dim V$ and $\rho$ is the dimension
-of the image of $\mathrm{span}_K W$ modulo **all** liftable vectors, then
-
-$$
-\rho\binom{m+d^2-1}{m}\ge d^{2m}.
-$$
-
-The power hypotheses are explicit in `Compatible`. They do not enter the
-one-square conclusion.
 
 ## Why the sign is forced
 
@@ -97,15 +84,6 @@ one-square conclusion.
    $v\mapsto\mathrm{Tr}(hsv)$ kills all liftable vectors since $h=[e,f]$
    and $s$ takes exact primitives to commuting operators. It takes value
    $q$ on $x$.
-5. On $T$ take the total phase and the family $s_T(z\otimes P_\sigma)$
-   for unsigned place permutations of the auxiliary factors. Contraction
-   preserves numerical vanishing. The signed Gram matrix is $-qG$ where
-   $G_{\sigma\tau}=d^{\#\mathrm{cycles}(\sigma^{-1}\tau)}$. Tests using
-   $h\otimes P_{\sigma^{-1}}$ detect $qG$ modulo all lifts. The rational
-   Frobenius norm of a permutation combination proves strict negativity
-   for every nonzero vector. Cauchy–Schwarz and orbit counting on pairs
-   of words give the rank estimate.
-
 ## Specialization to cycles
 
 Use [Kleiman (1968), §§1.3–1.4 and Proposition 2.3](https://download.uni-mainz.de/mathematik/Algebraische%20Geometrie/Lehre/WS23.Padische.1966.kleiman.weil.pdf).
@@ -127,26 +105,6 @@ The distinction agrees with the quotient by the degree pairing in
 [Core](../../Core/Geometry/EtaleMotives/Deformation/NumericalPairing.lean).
 The realization connecting those Chow groups to cohomology is external.
 
-For $Y=X^{m+1}$ use all rational self-correspondences of $Y$. External
-products give the distinguished action and the sums over slots. A geometric
-swap acts with the Koszul sign. The correction
-$1-2\pi_{\rm odd}\otimes\pi_{\rm odd}$ makes it unsigned. For homogeneous tensors the product
-pairing has cross sign $(-1)^{\sum_{i<j}|v_j||w_i|}$. A nonzero pairing
-requires matching parities in every slot, so the exponent counts pairs of
-odd slots and is permutation invariant. This gives the inverse permutation
-as adjoint. Finally pull the auxiliary source and target back to their
-diagonal and push forward over the auxiliary factors. The resulting
-correspondence $a$ satisfies
-
-$$
-\mathrm{Tr}(\epsilon_T(b\otimes1)x)=\mathrm{Tr}(\epsilon b a)
-$$
-
-for every ambient $b$. Indeed in a homogeneous product basis
-$a_{ij}=\sum_u(-1)^{|u|}x_{iu,ju}$ by diagonal contraction. The formula
-holds before testing against any algebraic class. This verifies the
-stronger ambient quantifier in `Compatible`.
-
 ## How this differs from other tests
 
 * [Grothendieck (1969), §4](https://webusers.imj-prg.fr/~leila.schneps/grothendieckcircle/StandardConjs.pdf)
@@ -162,7 +120,24 @@ stronger ambient quantifier in `Compatible`.
   uses the map from codimension $n-1$ to $n+1$ on algebraic cohomology
   classes. Here the obstruction is a negative direction in the numerical
   middle kernel itself.
-* [Models.lean](Models.lean) checks both alternatives on every power.
+* [Milne (2020), §6](https://arxiv.org/pdf/2011.06563) gives $D(X^2)\Rightarrow B(X)$
+  (Corollary 6.2) and $C$ with conservativity (Proposition 6.4). Proposition
+  6.6 transfers the inverse of a Lefschetz map from numerical to homological
+  motives through a nilpotent radical, under the existence of a Weil
+  cohomology satisfying $D$ and hard Lefschetz. Remark 6.8 identifies
+  invertibility of the numerical Lefschetz map as the remaining question
+  in that route. Thus the lifting through the radical is not itself the
+  novelty here: instead, nonnegativity on a single numerical middle kernel
+  forces the lowering, without either $D$ or numerical hard Lefschetz.
+* [Smirnov (1997), Invent. Math. 128, 201–206](https://doi.org/10.1007/s002220050140)
+  is a close graded-associative-algebra approach to the implication from
+  semisimplicity of the correspondence algebra. The publisher record
+  was accessible, but its full article is subscription-only; the detailed
+  hypothesis comparison remains unchecked. Unlike that reported route,
+  this theorem does not require semisimplicity of the given algebra; it
+  permits a nonzero trace radical, and gives a signed witness if rational
+  lowering fails.
+* [Models.lean](Models.lean) checks both alternatives on the square.
   Take a two-dimensional string in degrees $0,2$ with the antidiagonal
   form. Use all rational matrices, or those preserving the upper weight
   filtration. In the latter case the numerical quotient on the square
