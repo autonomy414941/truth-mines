@@ -67,7 +67,8 @@ private theorem exchange_of_cyclic {V : Type*} (F : V → V → V → V → ℝ)
   rw [rev a b c d] at e₄
   linarith only [e₁,e₂,e₃,e₄]
 
-private theorem first_skew (g : PseudoRiemannianMetric I₀ M)
+/-- Skew-symmetry in the first pair of the actual lowered curvature. -/
+theorem loweredRiemann_first_skew (g : PseudoRiemannianMetric I₀ M)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _))
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (ht : D.torsion = 0)
@@ -114,6 +115,18 @@ theorem trace_loweredRiemann (g : PseudoRiemannianMetric I₀ M)
   have eq := congrArg (fun l : Module.Dual ℝ T => l (F (b i))) ((g.musical p).apply_symm_apply (b.coord i))
   exact eq
 
+/-- Pair exchange of the actual lowered Levi-Civita curvature, without
+a Ricci-flat or Einstein assumption. -/
+theorem loweredRiemann_exchange_pairs (g : PseudoRiemannianMetric I₀ M)
+    (D : CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _))
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
+    (ht : D.torsion = 0) (hc : g.Compatible D)
+    (p : M) (a b c d : TangentSpace I₀ p) :
+    (loweredRiemann g D hs ht p).eval a b c d =
+      (loweredRiemann g D hs ht p).eval c d a b :=
+  exchange_of_cyclic _ (loweredRiemann_first_skew g D hs ht p)
+    (curvatureTensor_metric_skew g D hc hs ht p) (cyclic_lower g D hs ht p) a b c d
+
 /-- When the genuine Ricci tensor vanishes at a point the genuine lowered
 curvature satisfies all four clauses required by the existing Weyl interface. -/
 theorem loweredRiemann_isWeylAt (g : LorentzianMetric I₀ M)
@@ -123,10 +136,9 @@ theorem loweredRiemann_isWeylAt (g : LorentzianMetric I₀ M)
     (hc : g.toPseudoRiemannianMetric.Compatible D)
     (p : M) (hr : ricciTensor D hs ht p = 0) :
     IsWeylAt g (loweredRiemann g.toPseudoRiemannianMetric D hs ht p) where
-  alternating_first := first_skew g.toPseudoRiemannianMetric D hs ht p
+  alternating_first := loweredRiemann_first_skew g.toPseudoRiemannianMetric D hs ht p
   cyclic := cyclic_lower g.toPseudoRiemannianMetric D hs ht p
-  exchange_pairs := exchange_of_cyclic _ (first_skew _ D hs ht p)
-    (curvatureTensor_metric_skew _ D hc hs ht p) (cyclic_lower _ D hs ht p)
+  exchange_pairs := loweredRiemann_exchange_pairs _ D hs ht hc p
   trace_free u v := by rw [trace_loweredRiemann _ D hs ht hc,hr]; simp
 
 /-- Vanishing of its lowered tensor detects the entire original tangent
