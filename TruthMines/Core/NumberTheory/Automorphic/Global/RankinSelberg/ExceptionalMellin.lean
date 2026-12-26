@@ -140,8 +140,8 @@ private theorem compactQuotientMellin (hH : IsClosed (H:Set G))
     (hmi : ∀ (u : H) g,m (u.val*g)=m g) :
     (∀ s : ℂ,Integrable (fun g=>(c g).toReal • (F g*(m g:ℂ)^s)) μ ∧
       AnalyticAt ℂ (fun z=>∫ g,(c g).toReal • (F g*(m g:ℂ)^z) ∂μ) s) ∧
-    ((∀ g,∃ r : ℝ,r≥0 ∧ F g=(r:ℂ))→F 1≠0→
-      ∃ r : ℝ,0<r ∧ (∫ g,(c g).toReal • (F g*(m g:ℂ)^ (1:ℂ)) ∂μ)=(r:ℂ)) := by
+    ((∀ g,∃ r : ℝ,r≥0 ∧ F g=(r:ℂ))→F 1≠0→∀ β : ℝ,
+      ∃ r : ℝ,0<r ∧ (∫ g,(c g).toReal • (F g*(m g:ℂ)^ (β:ℂ)) ∂μ)=(r:ℂ)) := by
   let ν := quotientMeasureLCSC H μ η hH
   let : IsFiniteMeasureOnCompacts ν := quotientMeasureLCSC_finiteOnCompacts H μ η hH
   let f := descend H F hFi
@@ -192,20 +192,23 @@ private theorem compactQuotientMellin (hH : IsClosed (H:Set G))
       simpa [f,a] using hi
     · simp_rw [←heq]
       exact compactMellin_analyticAt ν f a hf ha hap hsupp s
-  · intro hFpos hF1
+  · intro hFpos hF1 β
     have hfp (q : G⧸H) : 0≤(f q).re ∧ f q=((f q).re:ℂ) := by
       obtain ⟨g,rfl⟩ := inverseCoset_surj H q
       obtain ⟨r,hr,he⟩ := hFpos g
       simpa [f,he] using hr
-    let r(q : G⧸H) := (f q).re*a q
-    have hr : Continuous r := (Complex.continuous_re.comp hf).mul ha
+    let r(q : G⧸H) := (f q).re*Real.exp (Real.log (a q)*β)
+    have hloga : Continuous (fun q=>Real.log (a q)) := continuous_iff_continuousAt.mpr
+      (fun q=>(Real.continuousAt_log (hap q).ne').comp ha.continuousAt)
+    have hr : Continuous r := (Complex.continuous_re.comp hf).mul
+      (Real.continuous_exp.comp (hloga.mul continuous_const))
     have hrs : HasCompactSupport r := by
       apply hsupp.of_isClosed_subset isClosed_closure
       apply closure_mono
       intro q hq hzero
       exact hq (by simp [r,hzero])
     have hri := hr.integrable_of_hasCompactSupport (μ:=ν) hrs
-    have hrp (q : G⧸H) : 0≤r q := mul_nonneg (hfp q).1 (hap q).le
+    have hrp (q : G⧸H) : 0≤r q := mul_nonneg (hfp q).1 (Real.exp_pos _).le
     have hU : IsOpen (Function.support r) := isOpen_ne_fun hr continuous_const
     have hne : (Function.support r).Nonempty := by
       refine ⟨inverseCoset H 1,?_⟩
@@ -216,7 +219,7 @@ private theorem compactQuotientMellin (hH : IsClosed (H:Set G))
         have he := (hfp (inverseCoset H 1)).2
         rw [hz,Complex.ofReal_zero] at he
         simpa [f] using he
-      exact mul_ne_zero h (hap _).ne'
+      exact mul_ne_zero h (Real.exp_ne_zero _)
     have hp := quotient_open_positive H hH μ η _ hU hne
     have hpos := (integral_pos_iff_support_of_nonneg hrp hri).mpr hp
     refine ⟨∫ q,r q ∂ν,hpos,?_⟩
@@ -224,7 +227,8 @@ private theorem compactQuotientMellin (hH : IsClosed (H:Set G))
     calc _ = ∫ q,(r q:ℂ) ∂ν := by
            apply integral_congr_ae
            filter_upwards [] with q
-           rw [Complex.cpow_one]
+           rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (hap q).ne'),
+             ←Complex.ofReal_log (hap q).le,←Complex.ofReal_mul,←Complex.ofReal_exp]
            conv_lhs => rw [(hfp q).2]
            simp only [r,Complex.ofReal_mul]
          _ = _ := integral_ofReal
@@ -345,9 +349,9 @@ def CompactCuspRowFamily.exceptionalMellin
     ∂exceptionalWhittakerMeasure F μC
 
 /-- A common compact mirabolic system gives the genuine exceptional
-Mellin factor which is entire and nonzero at one, simultaneously for
+Mellin factor which is entire and strictly positive on the real axis, simultaneously for
 both original cuspidal representations. -/
-theorem CompactCuspRowFamily.exceptionalMellin_analytic_ne_zero
+theorem CompactCuspRowFamily.exceptionalMellin_analytic_positive
     (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
     (hdx : ∀ v∉F,(Place.fin v).dx (Place.fin v).subring=1)
     (φ : (v : E)→mirabolicSubgroup (n+1) v.val.Completion→ℂ)
@@ -357,7 +361,7 @@ theorem CompactCuspRowFamily.exceptionalMellin_analytic_ne_zero
     (h₁ : boundedWhittakerAt μ χ₁ S₁ 1 f₁=1)
     (h₂ : boundedWhittakerAt μ χ₂ S₂ 1 f₂=1) :
     (∀ s,AnalyticAt ℂ (D.exceptionalMellin μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ μC) s) ∧
-    ∃ r : ℝ,0<r ∧ D.exceptionalMellin μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ μC 1=(r:ℂ) := by
+    ∀ β : ℝ,∃ r : ℝ,0<r ∧ D.exceptionalMellin μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ μC (β:ℂ)=(r:ℂ) := by
   let η := exceptionalUnipotentHaar (n:=n) F
   let hH := isClosed_exceptionalUnipotent (n:=n) F
   letI : IsClosed (N:Set Z) := hH
