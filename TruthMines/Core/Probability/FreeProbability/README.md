@@ -817,3 +817,71 @@ full-rank reference projections.
 
 No large-dimension limit, edge universality or physical mass-gap
 claim is made.
+
+### Finite complex Jacobi determinantal ensemble
+
+[JacobiKernel.lean](JacobiKernel.lean) and
+[JacobiOrthogonality.lean](../JacobiOrthogonality.lean) formalize the finite
+Jacobi orthogonal-polynomial ensemble, in the shifted interval convention.
+References: Szegő, *Orthogonal Polynomials*, 4th ed., formula (4.5.2);
+[NIST DLMF §18.3](https://dlmf.nist.gov/18.3), [§18.5(ii)](https://dlmf.nist.gov/18.5#ii),
+[§18.2(v), formulas 18.2.15–17](https://dlmf.nist.gov/18.2#v);
+Collins, *Product of random projections, Jacobi ensembles and universality
+problems arising from free probability*, §3.3.1 and §3.3.3, especially
+equation (11) ([arXiv:math/0406560](https://arxiv.org/abs/math/0406560)).
+
+* `jacobiPoly_rodrigues`, `jacobiPoly_monic`, `jacobi_orthogonal`, and
+  `jacobiNorm_eq_beta` give the genuine monic shifted Jacobi polynomials
+  at every degree and every positive real shape pair `a,b`, for the actual
+  Mathlib beta probability with density proportional to
+  `x^(a-1)*(1-x)^(b-1)` on `(0,1)`. The normalized Rodrigues identity
+  is valid throughout that open interval, and the norm formula uses the
+  beta-function ratio and the exact leading factor.
+* `jacobiNormalizer_eq_norms` and `jacobiEigenvalueLaw_eq_projection`
+  identify the already-established joint eigenvalue measure of the
+  complex matrix beta ensemble with the finite projection DPP, and
+  agree with its exact Selberg normalizer.
+* `jacobiKernel_CD`, `jacobiKernel_CD_div`, and
+  `jacobiLebesgueKernel_CD` prove Christoffel–Darboux (the multiplied
+  version remains valid at coincident arguments), and
+  `jacobiKernel_reproduce` proves the projection property.
+* `jacobi_factorialMeasure_lebesgue_all` gives the actual factorial
+  correlation measure, at every order including orders above the rank,
+  using the determinant of the beta-density-weighted kernel against
+  Lebesgue measure. `jacobiEigenvalueLaw_gap` gives the finite Gram
+  determinant for avoidance of any Borel set. These are finite-rank
+  identities, not asymptotic universality claims.
+
+### The Hermitian Cauchy ensemble under the Haar-unitary Cayley transform
+
+[HermitianCayleyCauchy.lean](HermitianCayleyCauchy.lean) proves the complex
+matrix Cauchy case of Forrester, *Log-Gases and Random Matrices* (2010),
+§2.5, equations (2.50)–(2.55), for every positive finite rank. In particular,
+`matrixCayleyLaw_lebesgue` proves the actual normalized Haar pushforward
+by the genuine matrix map $U\mapsto i(1-U)(1+U)^{-1}$, with
+`unHaar_ae_cayley_noPole` establishing that its singular denominator
+occurs only on a Haar-null set.
+
+In the native Hermitian Lebesgue coordinates (one real diagonal entry,
+two real components for each off-diagonal pair), set $m=N(N-1)/2$.
+The density is
+$$
+  \frac{4^m\prod_{j=0}^{N-1}j!}{\pi^{N+m}}
+  \det(1+H^2)^{-N}.
+$$
+The unordered eigenvalue Lebesgue density is
+$$
+  \frac{4^m}{N!\pi^N}\Delta(x)^2\prod_{j=1}^N (1+x_j^2)^{-N}.
+$$
+The Lean declarations `cauchyMatrixDensity_constant`,
+`cauchyMatrixLaw_probability`, `cauchyMatrixLaw_spectral_law`, and
+`cauchyMatrixLaw_ae_hermitian` record the exact constant, probability,
+genuine spectral transport and Hermitian support. No rank limit,
+generalized nonzero Hua–Pickrell parameter, or physical result is claimed.
+
+The proof transports Mathlib's actual Cauchy probability by twice arctangent
+to uniform angle and then the genuine rank-one Haar group
+(`scalarCayleyChart_measurePreserving`), uses the full orbital lift
+[`unHaar_eq_cue_orbital`](../../MeasureTheory/GaugeTheory/CircularUnitaryEnsemble/OrbitalLaw.lean),
+and reuses the existing complex CUE/Vandermonde and Hermitian Weyl integration
+theorems. No matrix probability, spectral model or Haar measure is replaced.
