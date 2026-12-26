@@ -59,10 +59,6 @@ private def localEntryProduct (v : Place K)
     (A : Matrix (Fin (n+1)) (Fin (n+1)) v.Completion) : ℝ :=
   ∏ i : Fin (n+1),∏ j : Fin (n+1),max 1 (v.moduleCharacter (A i j))
 
-private theorem one_le_localEntryProduct (v : Place K)
-    (A : Matrix (Fin (n+1)) (Fin (n+1)) v.Completion) :
-    1≤localEntryProduct v A := Finset.one_le_prod₀ fun i _=>Finset.one_le_prod₀ fun j _=>le_max_left ..
-
 private theorem rawEntryProduct_pow_eq (v : Place K)
     (A : Matrix (Fin (n+1)) (Fin (n+1)) v.Completion) :
     rawEntryProduct A ^ v.deg=localEntryProduct v A := by

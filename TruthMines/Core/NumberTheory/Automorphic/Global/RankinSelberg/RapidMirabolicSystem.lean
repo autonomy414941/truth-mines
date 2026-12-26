@@ -243,7 +243,7 @@ theorem exists_compactMirabolicSystem_all
         μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ good U V _ w hnot u₁ u₂ hu hu₁ hu₂
       have he : s₀∪Place.inf '' ((insert w t : Finset _):Set _)=
           insert (.inf w) (s₀∪Place.inf '' (t:Set _)) := by
-        ext x; simp [Finset.coe_insert] <;> tauto
+        ext x; simp [Finset.coe_insert]
       exact ⟨v₁,v₂,he.symm▸hv,hv₁,hv₂⟩
   obtain ⟨u₁,u₂,hu,hu₁,hu₂⟩ := hinf Finset.univ
   have he : s₀∪Place.inf '' ((Finset.univ:Finset (InfinitePlace K)):Set _) =
