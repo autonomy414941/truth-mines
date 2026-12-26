@@ -146,12 +146,7 @@ theorem covDeriv12_pullbackSym2_4_eq
   have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
   have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   let B_pb : Fin 4 → Vec4 → Fin 4 → Fin 4 → ℝ := fun α w e' b' =>
     ∑ σ : Fin 4, ∑ ν : Fin 4, (J w)⁻¹ e' σ * S (Ξ w) σ α ν * J w ν b'

@@ -1341,70 +1341,29 @@ lemma pderiv4_congr_nhds {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
 lemma contDiffOn_matrix4_det {U : Set Vec4} {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x μ ν) U) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (M x).det) U := by
-  have hfn : (fun x => (M x).det) =
-      fun x => ∑ σ : Equiv.Perm (Fin 4),
-        ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          (M x (σ 0) 0 * M x (σ 1) 1 * M x (σ 2) 2 * M x (σ 3) 3) := by
-    ext x
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul, Fin.prod_univ_four]
-  rw [hfn]
-  exact ContDiffOn.sum fun σ _ =>
-    contDiffOn_const.mul
-      ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
+  exact Coordinate.smooth_det hM
 
 lemma contDiffOn_matrix4_inv {U : Set Vec4} {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x μ ν) U)
     (hdet : ∀ x ∈ U, (M x).det ≠ 0) (σ ρ : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (M x)⁻¹ σ ρ) U := by
-  have hadj : ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (M x).adjugate σ ρ) U := by
-    have hfn : (fun x => (M x).adjugate σ ρ) =
-        fun x => ((M x).updateRow ρ (Pi.single σ 1)).det := by
-      ext x; rw [Matrix.adjugate_apply]
-    rw [hfn]
-    refine contDiffOn_matrix4_det fun μ ν => ?_
-    by_cases hμ : μ = ρ
-    · subst hμ
-      have hu : (fun x => (M x).updateRow μ (Pi.single σ 1) μ ν) =
-          fun _ => (Pi.single σ (1 : ℝ) : Fin 4 → ℝ) ν := by
-        ext x; simp
-      rw [hu]; exact contDiffOn_const
-    · have hu : (fun x => (M x).updateRow ρ (Pi.single σ 1) μ ν) = fun x => M x μ ν := by
-        ext x; simp [hμ]
-      rw [hu]; exact hM μ ν
-  refine (hadj.div (contDiffOn_matrix4_det hM) hdet).congr ?_
-  intro x _
-  change (M x)⁻¹ σ ρ = (M x).adjugate σ ρ / (M x).det
-  rw [Matrix.inv_def]
-  simp [Ring.inverse_eq_inv', div_eq_inv_mul]
+  exact Coordinate.smooth_inv hM hdet σ ρ
 
 lemma contDiffOn_christoffel4 {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4}
     (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) U)
     (hdet : ∀ x ∈ U, (g x).det ≠ 0) (σ μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => christoffel4 g x σ μ ν) U := by
-  unfold christoffel4 Coordinate.christoffel
-  refine contDiffOn_const.mul (ContDiffOn.sum fun ρ _ => ?_)
-  refine (contDiffOn_matrix4_inv hg hdet σ ρ).mul ?_
-  exact ((contDiffOn_pderiv4_of_isOpen hOpen (hg ν ρ) μ).add
-    (contDiffOn_pderiv4_of_isOpen hOpen (hg μ ρ) ν)).sub
-    (contDiffOn_pderiv4_of_isOpen hOpen (hg μ ν) ρ)
+  exact Coordinate.smooth_christoffel basisVec4 hOpen hg hdet σ μ ν
 
 lemma pderiv4_metric_symm {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4}
     (hSymm : ∀ z ∈ U, (g z).IsSymm) {x : Vec4} (hx : x ∈ U) (α μ ν : Fin 4) :
     pderiv4 α (fun z => g z μ ν) x = pderiv4 α (fun z => g z ν μ) x := by
-  refine pderiv4_congr_nhds ?_ α
-  filter_upwards [hOpen.mem_nhds hx] with z hz
-  simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm z hz) ν) μ
+  exact Coordinate.partial_symm basisVec4 hOpen hSymm hx α μ ν
 
 lemma christoffel4_symm {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4}
     (hSymm : ∀ z ∈ U, (g z).IsSymm) {x : Vec4} (hx : x ∈ U) (σ μ ν : Fin 4) :
     christoffel4 g x σ μ ν = christoffel4 g x σ ν μ := by
-  unfold christoffel4 Coordinate.christoffel
-  congr 1
-  refine Finset.sum_congr rfl fun ρ _ => ?_
-  rw [pderiv4_metric_symm hOpen hSymm hx ρ μ ν]
-  ring
+  exact Coordinate.christoffel_symm basisVec4 hOpen hSymm hx σ μ ν
 
 lemma lieDerivMetric4_symm {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {Z : VecField4}
     (hSymm : ∀ z ∈ U, (g z).IsSymm) {x : Vec4} (hx : x ∈ U) (μ ν : Fin 4) :

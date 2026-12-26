@@ -8,6 +8,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Order.Compact
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionCalibration
 
 /-!
@@ -225,74 +226,50 @@ theorem killing_covDerivAlongVec4_eq_lieDerivMetric4
     bilinForm4 (g x) (covDerivAlongVec4 g u K x) v +
       bilinForm4 (g x) (covDerivAlongVec4 g v K x) u =
     bilinForm4 (lieDerivMetric4 K g x) u v := by
-  have hgs : ∀ a b : Fin 4, g x a b = g x b a := fun a b => by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm x hx) b) a
-  have hdg_sym : ∀ c a b : Fin 4,
-      pderiv4 c (fun z => g z a b) x = pderiv4 c (fun z => g z b a) x := by
-    intro c a b
-    unfold pderiv4
-    have hev : (fun z => g z a b) =ᶠ[nhds x] fun z => g z b a := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz
-      simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm z hz) b) a
-    rw [hev.fderiv_eq]
-  have hlow_Γ : ∀ τ a b : Fin 4,
-      ∑ σ : Fin 4, g x τ σ * christoffel4 g x σ a b =
-        (1 / 2 : ℝ) * (pderiv4 a (fun z => g z b τ) x +
-          pderiv4 b (fun z => g z a τ) x - pderiv4 τ (fun z => g z a b) x) := by
-    intro τ a b
-    unfold christoffel4 Coordinate.christoffel
-    have hinv : g x * (g x)⁻¹ = 1 :=
-      Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr (hdet x hx))
-    calc ∑ σ : Fin 4, g x τ σ * ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
-            (pderiv4 a (fun z => g z b ρ) x + pderiv4 b (fun z => g z a ρ) x -
-              pderiv4 ρ (fun z => g z a b) x))
-        = (1 / 2 : ℝ) * ∑ ρ : Fin 4, ((g x * (g x)⁻¹) τ ρ) *
-            (pderiv4 a (fun z => g z b ρ) x + pderiv4 b (fun z => g z a ρ) x -
-              pderiv4 ρ (fun z => g z a b) x) := by
-            simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
-      _ = (1 / 2 : ℝ) * (pderiv4 a (fun z => g z b τ) x +
-            pderiv4 b (fun z => g z a τ) x - pderiv4 τ (fun z => g z a b) x) := by
-            rw [hinv]; simp [Matrix.one_apply]
-  have hbilin_cov : ∀ w₁ w₂ : Vec4,
-      bilinForm4 (g x) (covDerivAlongVec4 g w₁ K x) w₂ =
-        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ σ : Fin 4,
-          g x σ τ * pderiv4 μ (fun z => K z σ) x * w₁ μ * w₂ τ) +
-        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ ν : Fin 4,
-          (∑ σ : Fin 4, g x τ σ * christoffel4 g x σ μ ν) * K x ν * w₁ μ * w₂ τ) := by
-    intro w₁ w₂
-    unfold bilinForm4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
-    have hs : ∀ σ τ : Fin 4, g x σ τ = g x τ σ := fun σ τ => hgs σ τ
-    simp only [WithLp.equiv_symm_apply]
-    have h1 :
-        ∑ σ : Fin 4, ∑ τ : Fin 4, g x σ τ *
-          (∑ μ : Fin 4, w₁ μ * (pderiv4 μ (fun z => K z σ) x +
-            ∑ ν : Fin 4, christoffel4 g x σ μ ν * K x ν)) * w₂ τ =
-        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ σ : Fin 4,
-          g x σ τ * pderiv4 μ (fun z => K z σ) x * w₁ μ * w₂ τ) +
-        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ ν : Fin 4,
-          (∑ σ : Fin 4, g x σ τ * christoffel4 g x σ μ ν) * K x ν * w₁ μ * w₂ τ) := by
-      simp only [Fin.sum_univ_four]; ring
-    rw [h1]
+  let B (a b : Fin 4) := ∑ i, g x b i * covDerivVec10_4 g K x a i
+  have hgs (i j : Fin 4) : g x i j = g x j i := congr_fun (congr_fun (hSymm x hx) j) i
+  have hΓ (i a s : Fin 4) : christoffel4 g x i a s = christoffel4 g x i s a :=
+    Coordinate.christoffel_symm basisVec4 hOpen hSymm hx i a s
+  have hcompat (s a b : Fin 4) : pderiv4 s (fun z => g z a b) x =
+      (∑ i, g x b i * christoffel4 g x i s a) + (∑ i, g x a i * christoffel4 g x i s b) :=
+    Coordinate.metric_compatible basisVec4 hOpen hSymm hx (hdet x hx) s a b
+  have hB (a b : Fin 4) : B a b =
+      (∑ i, g x b i * pderiv4 a (fun z => K z i) x) +
+      ∑ s, K x s * (∑ i, g x b i * christoffel4 g x i s a) := by
+    simp only [B, covDerivVec10_4, Coordinate.covariant, mul_add, Finset.sum_add_distrib,
+      Finset.mul_sum]
     congr 1
-    refine Finset.sum_congr rfl fun μ _ =>
-      Finset.sum_congr rfl fun τ _ =>
-        Finset.sum_congr rfl fun ν _ => ?_
-    congr 3
-    refine Finset.sum_congr rfl fun σ _ => by rw [hs σ τ]
-  rw [hbilin_cov u v, hbilin_cov v u]
-  simp_rw [hlow_Γ]
-  unfold bilinForm4 lieDerivMetric4
-  have hgs0 : ∀ a : Fin 4, g x 0 a = g x a 0 := fun a => hgs 0 a
-  have hgs1 : ∀ a : Fin 4, g x 1 a = g x a 1 := fun a => hgs 1 a
-  have hgs2 : ∀ a : Fin 4, g x 2 a = g x a 2 := fun a => hgs 2 a
-  have hgs3 : ∀ a : Fin 4, g x 3 a = g x a 3 := fun a => hgs 3 a
-  have hd0 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 0 a) x = pderiv4 c (fun z => g z a 0) x := fun c a => hdg_sym c 0 a
-  have hd1 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 1 a) x = pderiv4 c (fun z => g z a 1) x := fun c a => hdg_sym c 1 a
-  have hd2 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 2 a) x = pderiv4 c (fun z => g z a 2) x := fun c a => hdg_sym c 2 a
-  have hd3 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 3 a) x = pderiv4 c (fun z => g z a 3) x := fun c a => hdg_sym c 3 a
-  simp only [Fin.sum_univ_four]
-  simp_rw [hgs1 0, hgs2 0, hgs2 1, hgs3 0, hgs3 1, hgs3 2,
-           hd0 _ 1, hd0 _ 2, hd0 _ 3, hd1 _ 2, hd1 _ 3, hd2 _ 3]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun i _ => ?_
+    rw [hΓ i a s]
+    ring
+  have hLie (a b : Fin 4) : B a b + B b a = lieDerivMetric4 K g x a b := by
+    have hs : (∑ i, g x i b * pderiv4 a (fun z => K z i) x) =
+        ∑ i, g x b i * pderiv4 a (fun z => K z i) x :=
+      Finset.sum_congr rfl fun i _ => by rw [hgs i b]
+    rw [hB, hB, lieDerivMetric4, hs]
+    simp_rw [hcompat]
+    simp only [mul_add, Finset.sum_add_distrib]
+    ring
+  have hpair (u v : Vec4) :
+      bilinForm4 (g x) (covDerivAlongVec4 g u K x) v = ∑ a, ∑ b, B a b * u a * v b := by
+    simp only [bilinForm4, covDerivAlongVec4, WithLp.equiv_symm_apply, B, Finset.mul_sum,
+      Finset.sum_mul]
+    conv_lhs => rw [Finset.sum_comm]
+    conv_rhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => ?_
+    rw [hgs i b]
+    ring
+  rw [hpair u v, hpair v u]
+  change _ = ∑ a : Fin 4, ∑ b : Fin 4, lieDerivMetric4 K g x a b * u a * v b
+  conv_lhs => rhs; rw [Finset.sum_comm]
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [← hLie]
   ring
 
 /-- Pairing identity `g_x(∇^♯ f(x), v) = ∑_ν ∂_ν f(x) v^ν`. -/
@@ -653,21 +630,7 @@ theorem sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null
 lemma pderiv4_comm_of_contDiffOn {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {x : Vec4} (hx : x ∈ U) (α β : Fin 4) :
     pderiv4 α (pderiv4 β f) x = pderiv4 β (pderiv4 α f) x := by
-  have h2 : ContDiffAt ℝ 2 f x :=
-    (hf.contDiffAt (hOpen.mem_nhds hx)).of_le (by simp)
-  have hp : ∀ μ ν : Fin 4, pderiv4 μ (pderiv4 ν f) x =
-      fderiv ℝ (fderiv ℝ f) x (basisVec4 μ) (basisVec4 ν) := by
-    intro μ ν
-    unfold pderiv4
-    have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-      (h2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-    have hcomp : HasFDerivAt (fun z => fderiv ℝ f z (basisVec4 ν))
-        (((ContinuousLinearMap.apply ℝ ℝ (basisVec4 ν)).comp (fderiv ℝ (fderiv ℝ f) x))) x :=
-      (ContinuousLinearMap.apply ℝ ℝ (basisVec4 ν)).hasFDerivAt.comp x hd.hasFDerivAt
-    rw [hcomp.fderiv]
-    rfl
-  rw [hp α β, hp β α]
-  exact h2.isSymmSndFDerivAt (by norm_num) (basisVec4 α) (basisVec4 β)
+  exact Coordinate.partial_comm basisVec4 hOpen hf hx α β
 
 /-- **Stationary Collinearity Propagation Along Complete Killing Orbits**:
 Under `RotatingMeanDegenerateHorizonData4`, if `T(p) = c • lorentzGrad4 g f_H p` at `p ∈ Ω`, then
