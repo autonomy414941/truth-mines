@@ -4,6 +4,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalChartCompariso
 
 /-! # Compatibility of the exceptional ideal comparison along affine refinements -/
 public noncomputable section
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup

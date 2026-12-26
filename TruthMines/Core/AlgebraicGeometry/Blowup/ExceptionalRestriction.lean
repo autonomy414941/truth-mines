@@ -4,6 +4,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalDivisor
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NormalInitialNaturality
 
 /-! # Restriction of the projectivized normal cone atlas -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation Polynomial
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
