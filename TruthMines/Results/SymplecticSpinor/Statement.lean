@@ -7,11 +7,14 @@ public import TruthMines.Results.SymmetricTensor.Statement
 
 Effective zero-free intervals without exceptional Landau–Siegel zeros for
 Rankin–Selberg convolutions against genuine degree-four tempered symplectic
-parameters (such as spinor transfers of non-CAP, non-Yoshida holomorphic
-genus-two Siegel modular cusp forms on `GSp₄ → GL₄`, whose exterior square
-splits as `1 ⊞ W₅` by Kim, J. Amer. Math. Soc. 16 (2003), 139–183, and whose
-unramified reciprocal-pair traces satisfy `|sᵢ| ≤ 2` at every prime power by
-Weissauer, Lecture Notes in Math. 1968 (2009)).
+parameters of trivial symplectic multiplier (such as spinor transfers of
+full-level non-Saito–Kurokawa holomorphic genus-two Siegel cuspidal Hecke
+eigenforms on `Sp₄(ℤ)` by Pitale–Saha–Schmidt, Math. Ann. 360 (2014), 625–667,
+or general-level non-CAP, non-endoscopic cuspidal `GSp₄` eigenforms of trivial
+central character, whose exterior square splits as `1 ⊞ W₅` by Kim, J. Amer.
+Math. Soc. 16 (2003), 139–183, and whose unramified reciprocal-pair traces
+satisfy `|sᵢ| ≤ 2` at every prime power by Weissauer, Lecture Notes in Math.
+1968 (2009)).
 
 Compare Thorner, IMRN 2025 (arXiv:2404.06482v2), Thorner–Zhao,
 arXiv:2601.04189v1, Proposition 1.1 and Theorem 1.3, Zhao,

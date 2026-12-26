@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.SymplecticSpinor.Statement
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
@@ -12,17 +11,13 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Positivity
 
 /-!
-# Independent quadrature realizations and pointwise endpoint sharpness
+# Independent quadrature realizations for symplectic spinor systems
 
 1. `spinorSystem_realized`: for every degree `m`, a finite quadrature on
    `Fin q × Fin 4 × Bool` realizes `SpinorSystem` with nonconstant target
    `w + 7`, `z² = P_m * spinorSq` at every index, and `exterior = ±1 ≠ 0`.
 2. `adjointSystem_realized`: a finite quadrature realizes `AdjointSystem`
    with nonconstant target `w + 7`, `|lam| = 1`, and `exterior = ±1 ≠ 0`.
-3. `endpoint_obstruction`: in the abstract pointwise model, relaxing
-   `|sᵢ| ≤ 2` to `|sᵢ| ≤ 1 + √2` at `m = 1` admits a realization with
-   arbitrarily many even-character companions `k ≤ K` whose target `f(w) = w`
-   vanishes at `0`.
 
 This file imports only `Statement.lean` and Mathlib.
 -/
@@ -528,103 +523,6 @@ theorem adjointSystem_realized (q : ℕ) (hq : 5 < q) :
         apply sum_congr rfl; intro p _; ring
       rw [heq, hp, sp_sum_ext, mul_zero])⟩,
     hlam_eq, fun j => sp_ext_sq j.1.2, by norm_num [target]⟩
-
-def endS1 (i : Fin q) : ℝ := (-val i + √(val i ^ 2 + 4)) / 2
-def endS2 (i : Fin q) : ℝ := (-val i - √(val i ^ 2 + 4)) / 2
-def endZ (i : Fin q) : ℝ := -(val i ^ 2)
-def μEnd (u : ℝ) (i : Fin q) : ℝ := wt i / u
-
-/-- Pointwise-model sharpness at `M = 1 + √2` (`m = 1`): for any finite moment
-cutoff `K`, relaxing `|sᵢ| ≤ 2` to `|sᵢ| ≤ 1 + √2` admits a system whose target
-`f(w) = w` vanishes at `0`. -/
-theorem endpoint_obstruction (K q : ℕ) (hq : K + 2 < q) {L : ℝ} (hL : 3 ≤ L) :
-    (∀ u : ℝ, 0 < u → u ≤ 1 → ∀ i : Fin q, 0 ≤ μEnd u i) ∧
-    (∀ i : Fin q, |endS1 i| ≤ 1 + √2 ∧ |endS2 i| ≤ 1 + √2) ∧
-    (∀ i : Fin q, endZ i ^ 2 = P 1 val i * spinorSq endS1 endS2 i) ∧
-    Represents L (μEnd (q := q)) endZ 0 (fun w => w) ∧
-    Companion L (μEnd (q := q)) (spinorSq endS1 endS2) 1 ∧
-    (∀ k ≤ K, Companion L (μEnd (q := q)) (U val k) (if k = 0 then 1 else 0)) ∧
-    (∀ k ≤ K, Companion L (μEnd (q := q)) (exterior endS1 endS2 * U val k) 0) ∧
-    (fun w : ℂ => w) 0 = 0 := by
-  have hval_le (i : Fin q) : |val i| ≤ 2 := by
-    unfold val
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    linarith [abs_cos_le_one (angle i)]
-  have hsqrt_le (i : Fin q) : √(val i ^ 2 + 4) ≤ 2 * √2 := by
-    obtain ⟨hvl, hvu⟩ := abs_le.mp (hval_le i)
-    have hv2 : val i ^ 2 ≤ 4 := by nlinarith
-    calc √(val i ^ 2 + 4) ≤ √(4 + 4) := Real.sqrt_le_sqrt (by linarith)
-      _ = 2 * √2 := by
-        rw [show (4 + 4 : ℝ) = 2 ^ 2 * 2 by norm_num,
-          Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
-  have hs_bds (i : Fin q) : |endS1 i| ≤ 1 + √2 ∧ |endS2 i| ≤ 1 + √2 := by
-    have hs0 : 0 ≤ √(val i ^ 2 + 4) := Real.sqrt_nonneg _
-    obtain ⟨hl, hu⟩ := abs_le.mp (hval_le i)
-    have hsu := hsqrt_le i
-    unfold endS1 endS2
-    exact ⟨abs_le.mpr ⟨by linarith, by linarith⟩,
-           abs_le.mpr ⟨by linarith, by linarith⟩⟩
-  have hext0 (i : Fin q) : exterior endS1 endS2 i = 0 := by
-    unfold exterior endS1 endS2
-    have hsq : √(val i ^ 2 + 4) ^ 2 = val i ^ 2 + 4 :=
-      Real.sq_sqrt (by positivity)
-    linarith [show 1 + (-val i + √(val i ^ 2 + 4)) / 2 * ((-val i - √(val i ^ 2 + 4)) / 2) =
-      1 + (val i ^ 2 - √(val i ^ 2 + 4) ^ 2) / 4 by ring]
-  have hsp_sq (i : Fin q) : spinorSq endS1 endS2 i = val i ^ 2 := by
-    unfold spinorSq endS1 endS2; ring
-  have hid_reg : Regular L (fun w : ℂ => w) := by
-    refine ⟨differentiableOn_id, ?_, ?_⟩
-    · intro w _ hw h0
-      change w = 0 at h0
-      rw [h0] at hw
-      norm_num at hw
-    · intro w hw
-      rw [mem_closedBall, dist_eq_norm] at hw
-      have h13 : ‖w‖ ≤ 13 := by
-        have := norm_add_le (w - 1) 1
-        simp only [sub_add_cancel, norm_one] at this
-        linarith
-      rw [norm_one, mul_one]
-      have hexp3 : (13 : ℝ) ≤ Real.exp 3 := by
-        have hsum := Real.sum_le_exp_of_nonneg (x := (3 : ℝ)) (by norm_num) 4
-        simp [Finset.sum_range_succ, Nat.factorial] at hsum
-        linarith
-      exact h13.trans (hexp3.trans (Real.exp_le_exp.mpr hL))
-  have comp_end {W : Fin q → ℝ} {r : ℝ} (hr : ∑ i : Fin q, wt i * W i = r) :
-      Companion L (μEnd (q := q)) W r := by
-    refine ⟨fun _ => 1, const_reg (by linarith), fun u _ _ => ?_⟩
-    simp only [deriv_const', zero_div, Complex.zero_re, sub_zero]
-    have ss : (∑ i : Fin q, μEnd u i * W i) = r / u := by
-      rw [← hr, div_eq_mul_inv, Finset.sum_mul]
-      apply sum_congr rfl; intro i _; unfold μEnd; ring
-    rw [← ss]; exact hasSum_fintype _
-  refine ⟨fun u hu _ i => by unfold μEnd wt; positivity,
-    hs_bds,
-    fun i => by unfold endZ P; rw [hsp_sq]; simp [V]; ring,
-    ⟨hid_reg, fun u hu _ => ?_⟩,
-    comp_end (by
-      have heq : (∑ i : Fin q, wt i * spinorSq endS1 endS2 i) =
-          ∑ i : Fin q, wt i * V (val i) 1 ^ 2 := by
-        apply sum_congr rfl; intro i _; rw [hsp_sq]; simp [V]
-      rw [heq, square_mean (q := q) (n := 1) (by omega)]),
-    fun k hk => comp_end (even_mean (q := q) (j := k) (by omega)),
-    fun k _ => comp_end (by
-      apply sum_eq_zero
-      intro i _
-      change wt i * (exterior endS1 endS2 i * U val k i) = 0
-      rw [hext0 i, zero_mul, mul_zero]),
-    rfl⟩
-  rw [deriv_id'']
-  change HasSum (fun j => μEnd u j * endZ j) (0 / u - ((1 : ℂ) / (u : ℂ)).re)
-  rw [one_div, ← Complex.ofReal_inv, Complex.ofReal_re, zero_div]
-  have ss : (∑ i : Fin q, μEnd u i * endZ i) = 0 - u⁻¹ := by
-    have h1 := square_mean (q := q) (n := 1) (by omega)
-    have heq : (∑ i : Fin q, μEnd u i * endZ i) =
-        -(u⁻¹ * (∑ i : Fin q, wt i * V (val i) 1 ^ 2)) := by
-      rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
-      apply sum_congr rfl; intro i _; unfold μEnd endZ; simp [V]; ring
-    rw [heq, h1]; ring
-  rw [← ss]; exact hasSum_fintype _
 
 end TruthMines.Results.SymplecticSpinor.Witness
 
