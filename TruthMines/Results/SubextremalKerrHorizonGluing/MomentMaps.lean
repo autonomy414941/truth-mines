@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrCorrection
+public import TruthMines.Results.SubextremalKerrHorizonGluing.RoundSmooth
 public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereSubstitution
 
 /-!
@@ -20,6 +20,19 @@ open Superposition
 
 set_option backward.isDefEq.respectTransparency false
 
+
+abbrev Potentials (s : ℕ) := SphereEvenL2H s × SphereEvenL2H s
+
+abbrev FirstControl (s : ℕ) := Potentials (s+2+6) × SphereEvenH (s+2+4)
+abbrev SecondControl (s : ℕ) := Potentials (s+8)
+abbrev FirstError (s : ℕ) := Potentials (s+2) × SphereEvenH (s+2+2)
+abbrev SecondError (s : ℕ) := Potentials s
+
+abbrev Control (s : ℕ) := FirstControl s × SecondControl s
+abbrev Error (s : ℕ) := FirstError s × SecondError s
+
+scoped instance (s : ℕ) : NormedSpace ℝ (Potentials s) :=
+  inferInstanceAs (NormedSpace ℝ (SphereEvenL2H s × SphereEvenL2H s))
 
 variable (b : ℝ) (hb : |b| < 1) (s : ℕ)
 

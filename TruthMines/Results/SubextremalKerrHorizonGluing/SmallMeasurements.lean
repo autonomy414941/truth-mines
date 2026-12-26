@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalDerivative
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrCorrection
 
 /-!
 # Local nonlinear matching from the two pulse measurements

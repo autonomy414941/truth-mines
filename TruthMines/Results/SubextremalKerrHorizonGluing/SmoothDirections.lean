@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.MomentMaps
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KernelPointwise
 
 /-!
 # Smooth directions suffice for linear response
