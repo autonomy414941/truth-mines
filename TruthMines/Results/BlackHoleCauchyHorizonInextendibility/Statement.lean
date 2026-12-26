@@ -62,9 +62,9 @@ p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 202
    For **every** `s : ℝ≥0∞` with `1 < s` (covering `1 < s < 2`, Christodoulou's `s = 2`,
    `2 < s < ∞`, and Lipschitz `s = ∞`) and **every** proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension
    `ι : (M, g) ↪ (M_ext, g_ext)` (with no symmetry, time-orientability, or field equation imposed
-   on `(M_ext, g_ext)`), `volume (opticalHorizonExitSet4 B H) = 0` in every adapted Lipschitz
+   on `(M_ext, g_ext)`), `volume (sphericalHorizonExitSet4 B H) = 0` in every adapted Lipschitz
    under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic the
-   component-confined Cauchy-horizon future boundary `opticalComponentFutureBoundary4 g T H g_ext ι`
+   component-confined Cauchy-horizon future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι`
    below `H_q = {u = u_f}` is empty.
 3. **Satisfiability and Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check:**
    There exist an explicit globally hyperbolic 4D smooth Lorentzian spacetime `(M, g, T)`
@@ -75,7 +75,7 @@ p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 202
    `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`, and active `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up),
    and an explicit proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` onto
    `(-1, 1) × (-δ0Wit, δ0Wit) × S²` with nonempty
-   `opticalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
+   `sphericalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
    every hypothesis field of `SphericalSpin2CauchyHorizon4` and sharpness of `s > 1` for the
    abstract collar criterion (pure-vacuum `S²` developments with exact extension spectrum `{1}` were
    previously constructed by **Y. Li**, `hexagon:2612.01346v1`, Propositions 5.3 & 6.3 and
@@ -157,7 +157,7 @@ Each hypothesis field corresponds to estimates in `arXiv:2604.04877v1` as follow
   Luk–Sbierski Theorem 1.2(3) excludes **unconfined** Lipschitz extensions reached by even a single
   timelike curve with `lim u < u_f` (cf. **Galloway–Ling–Sbierski**, `arXiv:1704.00353`, Theorem 3.3,
   and **Sbierski**, `arXiv:2007.12049`, Prop. 2.11), whereas Part 2's global boundary conclusion
-  `opticalComponentFutureBoundary4 = ∅` is **more localized**, requiring the terminal connected
+  `sphericalComponentFutureBoundary4 = ∅` is **more localized**, requiring the terminal connected
   component `connectedComponentIn (U_ext ∩ range ι) (γ s₀)` to stay in the collar with `u ≤ u₂ < u_f`.
 - **OpenAI (`doi:10.83295/42jj-ered`, Sept 2026), Cameron–Sbierski (`arXiv:2609.05167`), &
   Shen–Song–Wan (`arXiv:2611.15318`)**: OpenAI proves local Baire-meagre `C⁰ ∩ W^{1,2}_loc` (`s = 2`)
@@ -613,6 +613,18 @@ def SphericalOpticalCollar4.χ_incoming
     let ϑ_s := H.flow_bv u v s ϑ
     let dφ := mfderiv 𝓘(ℝ, Vec2) 𝓘(ℝ, Vec2) (H.flow_bv u v s) ϑ
     H.γ_screen u s ϑ_s (dφ w₁) (dφ w₂)) v
+
+/-- The incoming second fundamental form on the five-mode subclass. -/
+abbrev SphericalSpin2CauchyHorizon4.χ_incoming
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    {g : LorentzianMetric 𝓘(ℝ, Vec4) M} {T : TimeOrientation g}
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (u v : ℝ) (ϑ : S2)
+    (w₁ w₂ : TangentSpace 𝓘(ℝ, Vec2) ϑ) : ℝ :=
+  H.toSphericalOpticalCollar4.χ_incoming u v ϑ w₁ w₂
 
 /-- Boundary-chart spatial parameters `x ∈ B(0, r)` whose vertical exit curve `(t, x)` (`t ↑ f(x)`)
 approaches the spherical Cauchy horizon `CH⁺ = {v = 0, u ∈ (u_min, u_f)}` of `H`. -/

@@ -11,11 +11,10 @@ import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.Analysis.Calculus.Rademacher
 
 /-!
-# Optical Screen-Current Energy Transfer for Spherical Spin-`2` Cauchy Horizons (`1 < s ≤ ∞`)
+# Optical screen-current energy transfer
 
-Proves `volume (opticalHorizonExitSet4 B H) = 0` for every Sobolev exponent `(1 : ℝ≥0∞) < s`
-and every adapted Lipschitz under-graph future boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι`
-of a proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension `(M_ext, g_ext, ι)`.
+Develops the angular cone and measure estimates used by the exit argument in
+`HorizonExitNull`, for exponents strictly greater than one.
 -/
 
 @[expose] public noncomputable section

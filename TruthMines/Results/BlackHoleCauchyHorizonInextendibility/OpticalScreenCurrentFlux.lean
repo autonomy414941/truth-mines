@@ -4,13 +4,11 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalSc
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
 
 /-!
-# Optical Screen-Current Flux Contradiction & Null Horizon Exit Measure (`1 < s ≤ ∞`)
+# Optical screen-current flux and localization
 
-Proves `volume_opticalHorizonExitSet4_eq_zero`: for any `(1 : ℝ≥0∞) < s`, any proper
-`C⁰ ∩ W^{1,s}_loc` Lorentzian extension `(M_ext, g_ext, ι)` of `(M, g)`, any adapted Lipschitz
-under-graph future boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι`, and any spherical
-spin-`2` Cauchy-horizon collar `H : SphericalOpticalCollar4 g T h_S2`,
-`volume (opticalHorizonExitSet4 B H) = 0`.
+Transfers fixed-label divergence to almost every angular chart point and
+localizes a positive-measure family of exits. The contradiction from these
+estimates is proved in `HorizonExitNull`.
 -/
 
 @[expose] public noncomputable section

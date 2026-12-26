@@ -28,11 +28,11 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄
   [MeasurableSpace S2] [BorelSpace S2]
   {h_S2 : PseudoRiemannianMetric I₂ S2}
 
-private lemma damping_estimate {Ω τ ω A B : ℝ}
-    (ht : |Ω * τ| ≤ A) (hw : |Ω * ω| ≤ B) :
-    ‖(Ω : ℂ) * ((τ : ℂ) + 2 * Complex.I * (ω : ℂ))‖ ≤ A + 2 * B := by
-  rw [show (Ω : ℂ) * ((τ : ℂ) + 2 * Complex.I * (ω : ℂ)) =
-    ((Ω * τ : ℝ) : ℂ) + 2 * Complex.I * ((Ω * ω : ℝ) : ℂ) by push_cast; ring]
+private lemma damping_estimate {Ω τ spin A B : ℝ}
+    (ht : |Ω * τ| ≤ A) (hw : |Ω * spin| ≤ B) :
+    ‖(Ω : ℂ) * ((τ : ℂ) + 2 * Complex.I * (spin : ℂ))‖ ≤ A + 2 * B := by
+  rw [show (Ω : ℂ) * ((τ : ℂ) + 2 * Complex.I * (spin : ℂ)) =
+    ((Ω * τ : ℝ) : ℂ) + 2 * Complex.I * ((Ω * spin : ℝ) : ℂ) by push_cast; ring]
   refine (norm_add_le _ _).trans ?_
   rw [norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_I, mul_one,
     Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -42,8 +42,8 @@ lemma divergent_iff_not_memLp {f : ℝ → ℂ} {a : ℝ} (hc : ContinuousOn f (
     (∫⁻ v in Ico a 0, ENNReal.ofReal (Real.rpow ‖f v‖ 2)) = ⊤ ↔
       ¬ MemLp f 2 (volume.restrict (Ico a 0)) := by
   rw [memLp_two_iff_integrable_sq_norm (hc.aestronglyMeasurable measurableSet_Ico)]
-  simp only [Real.rpow_two, Integrable, HasFiniteIntegral, ← ofReal_norm_eq_enorm,
-    Real.norm_of_nonneg (sq_nonneg (‖f _‖)), not_lt, top_le_iff]
+  simp only [Integrable, HasFiniteIntegral, ← ofReal_norm,
+    Real.norm_of_nonneg (sq_nonneg (‖f _‖))]
   have hm : AEStronglyMeasurable (fun v => ‖f v‖ ^ 2) (volume.restrict (Ico a 0)) :=
     (hc.norm.pow 2).aestronglyMeasurable measurableSet_Ico
   simp [hm]
@@ -66,8 +66,8 @@ theorem primitive_iff_shear (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_
   let Ω := fun v => H.Ω_sq u v (η v)
   let Y := fun v => psiChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ v)
   let τ := fun v => trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ v)
-  let ω := fun v => omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ v)
-  let d := fun v => (Ω v : ℂ) * ((τ v : ℂ) + 2 * Complex.I * (ω v : ℂ))
+  let spin := fun v => omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ v)
+  let d := fun v => (Ω v : ℂ) * ((τ v : ℂ) + 2 * Complex.I * (spin v : ℂ))
   let F := fun v => tidalDensity H i u v (η v)
   have hcol : Ico a 0 ⊆ Ioo (-H.δ₀) 0 := fun _ hv => ⟨ha.1.trans_le hv.1, hv.2⟩
   have hsrc : ∀ v ∈ Ico a 0, σ v ∈ (collarChart4 H i).source := fun v hv =>
@@ -100,11 +100,11 @@ theorem primitive_iff_shear (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_
   have hY : ContinuousOn Y (Ico a 0) := fun v hv => (hode v hv).continuousAt.continuousWithinAt
   have hΩ : ContinuousOn Ω (Ico a 0) := by
     have Hc : ContinuousOn (fun v => Ω_chart H i (collarChart4 H i (σ v))) (Ico a 0) :=
-      fun v hv => ((contDiffAt_Ω_chart H i ((collarChart4 H i).map_source (hsrc v hv))).continuousAt.comp
+      fun v hv => ((contDiffAt_Ω_chart H i ((collarChart4 H i).map_source (hsrc v hv))).continuousAt.comp (f := fun t => collarChart4 H i (σ t))
         ((contMDiffAt_of_mem_maximalAtlas (collarChart4_mem_maximalAtlas H i)
           (hsrc v hv)).comp v (hvel v hv).1).continuousAt).continuousWithinAt
     refine Hc.congr fun v hv => ?_
-    unfold Ω_chart σ Ω
+    dsimp only [Ω_chart, σ, Ω, η]
     rw [collarChart4_apply_Φ H i hu (hcol hv), mkCollarVec4_zero, mkCollarVec4_one,
       angProj4_mkCollarVec4, (H.e_chart i).left_inv (hgen v hv).1]
   have hd : ContinuousOn d (Ico a 0) := by
@@ -114,7 +114,7 @@ theorem primitive_iff_shear (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_
         ((collarChart4 H i).open_source.mem_nhds (hsrc v hv))).comp v
           (hvel v hv).1).continuousAt.continuousWithinAt
     have ht : ContinuousOn τ (Ico a 0) := (hcs 0 0).add (hcs 1 1)
-    have hw : ContinuousOn ω (Ico a 0) := fun v hv =>
+    have hw : ContinuousOn spin (Ico a 0) := fun v hv =>
       (((contMDiffOn_omegaSpin4_collar H i).contMDiffAt
         ((collarChart4 H i).open_source.mem_nhds (hsrc v hv))).comp v
           (hvel v hv).1).continuousAt.continuousWithinAt

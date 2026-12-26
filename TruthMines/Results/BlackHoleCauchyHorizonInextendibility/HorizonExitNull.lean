@@ -5,8 +5,8 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalSc
 /-!
 # Null Measure of the Spherical Cauchy-Horizon Exit Set (`1 < s ≤ ∞`)
 
-Completes Part 2 of `BlackHoleCauchyHorizonInextendibility` (`volume_opticalHorizonExitSet4_eq_zero`
-and `opticalComponentFutureBoundary4_eq_empty`) by combining:
+Completes Part 2 of `BlackHoleCauchyHorizonInextendibility` (`volume_sphericalHorizonExitSet4_eq_zero`
+and `sphericalComponentFutureBoundary4_eq_empty`) by combining:
 1. Terminal angular pushforward `Y_inf` on the localized exit tube `E₃` and 4D slab Jacobian
    domination `ν ≤ C_ν • volume` (`exists_limiting_ang_measure_and_density_spot4`);
 2. Clamped base-generator incoming shear `F₀(v, y)` and smooth `u`-Gronwall transport along
@@ -3811,7 +3811,7 @@ public theorem volume_sphericalHorizonExitSet4_eq_zero
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (H : SphericalSpin2CauchyHorizon4 g T h_S2) :
     volume (sphericalHorizonExitSet4 B H) = 0 := by
-  apply volume_sphericalHorizonExitSet4_eq_zero_of_divergence hs h_ext B H.toSphericalOpticalCollar4
+  apply volume_opticalHorizonExitSet4_eq_zero_of_divergence hs h_ext B H.toSphericalOpticalCollar4
   obtain ⟨_, _, hae⟩ := ae_pointwise_weyl_and_chi_Lp_blowup H
   obtain ⟨hp, _, _, _⟩ := integrableOn_extMetricDerivSum_rpow hs h_ext B
   intro i u hu

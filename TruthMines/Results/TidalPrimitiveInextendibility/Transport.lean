@@ -65,7 +65,7 @@ private lemma propagate (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_char
     (hdiv : ∫⁻ v in Ico a 0, ENNReal.ofReal (magnitude H i y u₀ v ^ (2 : ℝ)) = ⊤) :
     ∫⁻ v in Ico a 0, ENNReal.ofReal (magnitude H i y u v ^ (2 : ℝ)) = ⊤ := by
   obtain ⟨c, _, L, _, hc, hL, _, _, _, _, _, _, hstrip⟩ :=
-    collar_strip_pderiv_bounds4 H i ha.1 ha.2 (lt_min hu₀.1 hu.1) (min_le_max u₀ u)
+    collar_strip_pderiv_bounds4 H i ha.1 ha.2 (lt_min hu₀.1 hu.1) min_le_max
       (max_lt hu₀.2 hu.2) isCompact_singleton (singleton_nonempty (prodToVec2 y))
       (singleton_subset_iff.mpr hy)
   let δ := |u₀ - u|
@@ -82,16 +82,13 @@ private lemma propagate (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_char
 
 /-- The horizon label is frozen only after the curvature calculation along
 the incoming null geodesic. Then the longitudinal estimate applies at fixed angle. -/
-theorem tidal_exit_null [T2Space M] (H : SphericalOpticalCollar4 g T h_S2)
-    (h : HasTidalBlowup H)
-    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (he : IsProperC0W1pLocExtension4 2 g g_ext ι)
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    volume (opticalHorizonExitSet4 B H) = 0 := by
+private theorem all_slices (H : SphericalOpticalCollar4 g T h_S2)
+    (h : HasTidalBlowup H) :
+    ∀ i : Fin H.k_charts, ∀ u ∈ Ioo H.u_min H.u_f,
+      ∀ᵐ y ∂(volume : Measure (ℝ × ℝ)), prodToVec2 y ∈ (H.e_chart i).target →
+        ∀ a ∈ Ioo (-H.δ₀) 0,
+          ∫⁻ v in Ico a 0, ENNReal.ofReal (magnitude H i y u v ^ (2 : ℝ)) = ⊤ := by
   obtain ⟨u₀, hu₀, hd⟩ := h
-  apply volume_opticalHorizonExitSet4_eq_zero_of_divergence one_lt_two he B H
   intro i u hu
   have hbase := ae_plane_chi_chart_Lp_blowup H i hu₀ (p := 2) one_lt_two (by
     filter_upwards [hd] with ξ hξ
@@ -101,7 +98,18 @@ theorem tidal_exit_null [T2Space M] (H : SphericalOpticalCollar4 g T h_S2)
     exact fixed_label_of_divergent_generator H j (ϑ_init := θ) hu₀ hξj one_lt_two le_rfl
       ha hr hC hK hg hψ)
   filter_upwards [hbase] with y hy hyt a ha
-  rw [min_self, ENNReal.toReal_ofNat]
   exact propagate H i hyt hu₀ hu ha (hy hyt a ha)
+
+theorem tidal_exit_null [T2Space M] (H : SphericalOpticalCollar4 g T h_S2)
+    (h : HasTidalBlowup H)
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (he : IsProperC0W1pLocExtension4 2 g g_ext ι)
+    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
+    volume (opticalHorizonExitSet4 B H) = 0 := by
+  apply volume_opticalHorizonExitSet4_eq_zero_of_divergence one_lt_two he B H
+  rw [min_self, ENNReal.toReal_ofNat]
+  exact all_slices H h
 
 end TruthMines.Results.TidalPrimitiveInextendibility
