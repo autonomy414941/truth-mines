@@ -101,7 +101,7 @@ private lemma list_perm_tangential_append_replicate_one (L : List (Fin 4)) :
           rw [hcnt, List.cons_append]
           exact hperm.cons μ
 
-private lemma isHorFlatUpTo_of_replicate {V : Set Vec4} (hOpen : IsOpen V)
+lemma isHorFlatUpTo_of_replicate {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
     (hrep : ∀ k ≤ m, ∀ z ∈ V, z 1 = 0 → iterPderiv4 (List.replicate k 1) f z = 0) :
     IsHorFlatUpTo V m f := by
@@ -132,7 +132,7 @@ private lemma IsHorFlatUpTo.mono_nat {V : Set Vec4} {m₁ m₂ : ℕ} (hle : m�
     IsHorFlatUpTo V m₁ f :=
   ⟨hf.1, fun L hL z hz hz1 => hf.2 L (le_trans hL hle) z hz hz1⟩
 
-private lemma IsHorFlatUpTo.congr_on {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
+lemma IsHorFlatUpTo.congr_on {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : IsHorFlatUpTo V m f₁) (heq : EqOn f₁ f₂ V) :
     IsHorFlatUpTo V m f₂ := by
   refine ⟨hf₁.1.congr heq.symm, fun L hL z hz hz1 => ?_⟩
@@ -169,7 +169,7 @@ private lemma IsHorFlatUpTo.const_mul {V : Set Vec4} (hOpen : IsOpen V) (c : ℝ
   refine ⟨contDiffOn_const.mul hf.1, fun L hL z hz hz1 => ?_⟩
   rw [iterPderiv4_const_mul hOpen c hf.1 L hz, hf.2 L hL z hz hz1, mul_zero]
 
-private lemma IsHorFlatUpTo.sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
+lemma IsHorFlatUpTo.sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ s, IsHorFlatUpTo V m (f i)) :
     IsHorFlatUpTo V m (fun w => ∑ i ∈ s, f i w) := by
   refine ⟨ContDiffOn.sum fun i hi => (hf i hi).1, fun L hL z hz hz1 => ?_⟩
@@ -248,7 +248,7 @@ private lemma IsHorFlatUpTo.mul_smooth_right {V : Set Vec4} (hOpen : IsOpen V) {
         rw [ih (h₁.pderiv_tangential hOpen hμ) h₂ hL' z hz hz1,
             ih h₁ hdf₂ hL' z hz hz1, add_zero]
 
-private lemma IsHorFlatUpTo.mul_smooth_left {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
+lemma IsHorFlatUpTo.mul_smooth_left {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (h₂ : IsHorFlatUpTo V m f₂) :
     IsHorFlatUpTo V m (fun w => f₁ w * f₂ w) :=
   (h₂.mul_smooth_right hOpen h₁).congr_on hOpen fun w _ => mul_comm (f₂ w) (f₁ w)

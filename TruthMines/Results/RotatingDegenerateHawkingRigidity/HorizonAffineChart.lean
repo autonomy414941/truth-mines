@@ -1213,8 +1213,9 @@ private lemma accel_g00_4d_cancel
         M μ ν * dJ1 μ * n0 ν +
         M μ ν * J1 μ * (-(∑ α : Fin 4, ∑ β : Fin 4, Γ ν α β * n0 α * n0 β)))) = 0 := by
   have h := gauss_lemma_4d_cancel M dg Γ n0 J1 dJ1 hsym hdsym hΓ
-  rw [sub_eq_zero, ← inv_mul_eq_iff₀ (by norm_num : (2 : ℝ) ≠ 0),
-    ← one_div, ← sub_eq_zero.mp h, Finset.sum_comm]
+  have half (X Y : ℝ) (hXY : 1 / 2 * X = Y) : X - 2 * Y = 0 := by linarith
+  apply half
+  rw [← sub_eq_zero.mp h, Finset.sum_comm]
   refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
   simp_rw [hsym ν μ, hdsym _ μ ν]
   ring

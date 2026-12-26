@@ -818,8 +818,8 @@ lemma exists_euclidean_orthonormal_frame_at_sphere
   refine ⟨b 0, b 1, ?_, ?_, ?_, ?_, ?_, fun z => ?_⟩
   · simp [← h₂, b.inner_eq_ite]
   · simp [← h₂, b.inner_eq_ite]
-  · simp [b.inner_eq_ite]
-  · simp [b.inner_eq_ite]
+  · simp
+  · simp
   · simp [b.inner_eq_ite]
   · simpa [Fin.sum_univ_three, h₂] using (b.sum_repr' z).symm
 
