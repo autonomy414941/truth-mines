@@ -267,13 +267,30 @@ lemma jetDoubleNullMetric4_eq_on_of_jetDataEqOn4 {W : Set Vec4}
     jetGamma22, jetGamma23, jetGamma33,
     h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19]
 
+/-- The normal constraint recovers the missing trace once the lower stages agree. -/
+def TraceDeterminesCut (A B : DoubleNullJetData4) (w : Vec4) : Prop :=
+  A.g33 w * (A.h22 w - B.h22 w) - 2 * A.g23 w * (A.h23 w - B.h23 w) +
+    A.g22 w * (A.h33 w - B.h33 w) = 0 →
+  A.h22 w = B.h22 w ∧ A.h23 w = B.h23 w
+
+lemma TraceDeterminesCut.of_pure {A B : DoubleNullJetData4} {w : Vec4}
+    (hd : 0 < A.g22 w * A.g33 w - A.g23 w ^ 2) {t : ℝ}
+    (h₁ : A.h22 w - B.h22 w = t * A.g22 w) (h₂ : A.h23 w - B.h23 w = t * A.g23 w)
+    (h₃ : A.h33 w - B.h33 w = t * A.g33 w) : TraceDeterminesCut A B w := by
+  intro h
+  rw [h₁,h₂,h₃] at h
+  have ht : t = 0 := (mul_eq_zero.mp
+    (show t * (A.g22 w * A.g33 w - A.g23 w ^ 2) = 0 by linarith only [h])).resolve_right hd.ne'
+  subst t
+  exact ⟨sub_eq_zero.mp (h₁.trans (zero_mul _)),sub_eq_zero.mp (h₂.trans (zero_mul _))⟩
+
 /-- **Master Ray-Open Two-Jet (`toStage6`, 16-Field) Uniqueness**:
 If `J₁, J₂` are `C^3` on `cylH4 v_lo v_hi` with positive Stage-0 `(Ω₀, g22, Δ₀)`, and on a
 `projH4`-closed, ray-closed open set `W ⊆ cylH4 v_lo v_hi` they are `u`-independent, share Stage-0
-`(Ω₀, g22, g23, g33)`, agree on `(b12, b13, k22, k23, k33, w1, h22, h23, w2)` at `{u = 0, v = v₀}`,
+`(Ω₀, g22, g23, g33)`, agree on `(b12, b13, k22, k23, k33, w1, w2)` and the trace-free part of `h` at `{u = 0, v = v₀}`,
 and satisfy `Ric = 0` and `∂_u Ric_{2 2} = ∂_u Ric_{2 3} = ∂_u Ric_{0 1} = 0` along `{w ∈ W | w 0 = 0}`,
 then all 16 two-jet fields (`toStage6`) of `J₁` and `J₂` coincide everywhere on `W`. -/
-theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
+theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
     {W : Set Vec4} (hW_open : IsOpen W) (hW_sub : W ⊆ cylH4 v_lo v_hi)
     (hW_proj : ∀ u ∈ W, projH4 u ∈ W)
     (hW_ray : ∀ z ∈ W, ∀ s ∈ Icc (0 : ℝ) 1, rayToZ4 v₀ s z ∈ W)
@@ -294,7 +311,7 @@ theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
       J₁.b12 w = J₂.b12 w ∧ J₁.b13 w = J₂.b13 w ∧
       J₁.k22 w = J₂.k22 w ∧ J₁.k23 w = J₂.k23 w ∧ J₁.k33 w = J₂.k33 w ∧
       J₁.w1 w = J₂.w1 w ∧
-      J₁.h22 w = J₂.h22 w ∧ J₁.h23 w = J₂.h23 w ∧
+      TraceDeterminesCut J₁ J₂ w ∧
       J₁.w2 w = J₂.w2 w)
     (hRic₁ : ∀ w ∈ W, w 0 = 0 → ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 J₁) w μ ν = 0)
     (hRic₂ : ∀ w ∈ W, w 0 = 0 → ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 J₂) w μ ν = 0)
@@ -806,8 +823,15 @@ theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
           have hh23 := (hproj₂ w hw).2.2.2.2.2.2.2.2.2.2.2.2.2.1
           ext i; fin_cases i <;> simp [y₂, hh22, hh23])
         (fun w hw hw0 hw1 => by
-          have hh22 := (hinit w hw hw0 hw1).2.2.2.2.2.2.1
-          have hh23 := (hinit w hw hw0 hw1).2.2.2.2.2.2.2.1
+          have ht := (hinit w hw hw0 hw1).2.2.2.2.2.2.1
+          have htr : J₁.g33 w * (J₁.h22 w - J₂.h22 w) - 2 * J₁.g23 w * (J₁.h23 w - J₂.h23 w) +
+              J₁.g22 w * (J₁.h33 w - J₂.h33 w) = 0 := by
+            obtain ⟨_,ha,hb,hc⟩ := hstage0 w hw
+            have hl := (eq_div_iff (hg22₁_pos w (hW_sub hw)).ne').mp (hh33_alg₁ w hw hw0)
+            have hr := (eq_div_iff (hg22₂_pos w (hW_sub hw)).ne').mp (hh33_alg₂ w hw hw0)
+            rw [← ha,← hb,← hc,← hR3_eq w hw 0 0] at hr
+            linarith only [hl,hr]
+          obtain ⟨hh22,hh23⟩ := ht htr
           ext i; fin_cases i <;> simp [y₁, y₂, hh22, hh23])
         (fun w hw hw0 i => by
           have hwc := hW_sub hw
@@ -973,7 +997,7 @@ theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
         ((contDiffOn_pi.mpr fun _ => hJ₂_1.hw2).mono hW_sub)
         (fun w hw => by ext _; exact (hproj₁ w hw).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1)
         (fun w hw => by ext _; exact (hproj₂ w hw).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1)
-        (fun w hw hw0 hw1 => by ext _; exact (hinit w hw hw0 hw1).2.2.2.2.2.2.2.2)
+        (fun w hw hw0 hw1 => by ext _; exact (hinit w hw hw0 hw1).2.2.2.2.2.2.2)
         (fun w hw hw0 _ => by
           have hwc := hW_sub hw
           have hC2 := (pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 hJ₁_3 hΩ₁_pos hg22₁_pos
@@ -1006,6 +1030,47 @@ theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
   obtain ⟨h11, h12⟩ := hb2_eq w hw
   obtain ⟨h13, h14, h15⟩ := hh_eq w hw
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hw1_eq w hw, h11, h12, h13, h14, h15, hw2_eq w hw⟩
+
+theorem unique_doubleNullJet_toStage6_on_ray_open {v_lo v_hi v₀ : ℝ}
+    {W : Set Vec4} (hW_open : IsOpen W) (hW_sub : W ⊆ cylH4 v_lo v_hi)
+    (hW_proj : ∀ u ∈ W, projH4 u ∈ W)
+    (hW_ray : ∀ z ∈ W, ∀ s ∈ Icc (0 : ℝ) 1, rayToZ4 v₀ s z ∈ W)
+    {J₁ J₂ : DoubleNullJetData4}
+    (hJ₁_3 : JetDataContDiffOn4 3 v_lo v_hi J₁)
+    (hJ₂_3 : JetDataContDiffOn4 3 v_lo v_hi J₂)
+    (hΩ₁_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₁.Ω₀ w)
+    (hg22₁_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₁.g22 w)
+    (hdet₁_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₁.g22 w * J₁.g33 w - (J₁.g23 w) ^ 2)
+    (hΩ₂_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₂.Ω₀ w)
+    (hg22₂_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₂.g22 w)
+    (hdet₂_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J₂.g22 w * J₂.g33 w - (J₂.g23 w) ^ 2)
+    (hproj₁ : JetDataProjInvOn4 W J₁)
+    (hproj₂ : JetDataProjInvOn4 W J₂)
+    (hstage0 : ∀ w ∈ W,
+      J₁.Ω₀ w = J₂.Ω₀ w ∧ J₁.g22 w = J₂.g22 w ∧ J₁.g23 w = J₂.g23 w ∧ J₁.g33 w = J₂.g33 w)
+    (hinit : ∀ w ∈ W, w 0 = 0 → w 1 = v₀ →
+      J₁.b12 w = J₂.b12 w ∧ J₁.b13 w = J₂.b13 w ∧
+      J₁.k22 w = J₂.k22 w ∧ J₁.k23 w = J₂.k23 w ∧ J₁.k33 w = J₂.k33 w ∧
+      J₁.w1 w = J₂.w1 w ∧
+      J₁.h22 w = J₂.h22 w ∧ J₁.h23 w = J₂.h23 w ∧
+      J₁.w2 w = J₂.w2 w)
+    (hRic₁ : ∀ w ∈ W, w 0 = 0 → ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 J₁) w μ ν = 0)
+    (hRic₂ : ∀ w ∈ W, w 0 = 0 → ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 J₂) w μ ν = 0)
+    (hdRic₁ : ∀ w ∈ W, w 0 = 0 →
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₁) u 2 2) w = 0 ∧
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₁) u 2 3) w = 0 ∧
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₁) u 0 1) w = 0)
+    (hdRic₂ : ∀ w ∈ W, w 0 = 0 →
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₂) u 2 2) w = 0 ∧
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₂) u 2 3) w = 0 ∧
+      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J₂) u 0 1) w = 0) :
+    JetDataEqOnStage6_4 W J₁ J₂ := by
+  refine unique_twoJet_of_trace hW_open hW_sub hW_proj hW_ray
+    hJ₁_3 hJ₂_3 hΩ₁_pos hg22₁_pos hdet₁_pos hΩ₂_pos hg22₂_pos hdet₂_pos
+    hproj₁ hproj₂ hstage0 ?_ hRic₁ hRic₂ hdRic₁ hdRic₂
+  intro w hw hw0 hw1
+  obtain ⟨ha,hb,hc,hd,he,hf,hg,hh,hi⟩ := hinit w hw hw0 hw1
+  exact ⟨ha,hb,hc,hd,he,hf,fun _ => ⟨hg,hh⟩,hi⟩
 
 /-- **Master Ray-Open Full Three-Jet (19-Field) Uniqueness**:
 When in addition `∂_u Ric_{0 2} = ∂_u Ric_{0 3} = ∂_u Ric_{0 0} = 0` along `{w ∈ W | w 0 = 0}`, all

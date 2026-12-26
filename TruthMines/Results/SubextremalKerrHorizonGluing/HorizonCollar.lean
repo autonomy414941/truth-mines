@@ -567,7 +567,7 @@ theorem horizonCollarEnd_spec {k : ℕ} (hk : 3 ≤ k)
         (J_bridge b).k22 w = (J₃ b).k22 w ∧ (J_bridge b).k23 w = (J₃ b).k23 w ∧
         (J_bridge b).k33 w = (J₃ b).k33 w ∧
         (J_bridge b).w1 w = (J₃ b).w1 w ∧
-        (J_bridge b).h22 w = (J₃ b).h22 w ∧ (J_bridge b).h23 w = (J₃ b).h23 w ∧
+        TraceDeterminesCut (J_bridge b) (J₃ b) w ∧
         (J_bridge b).w2 w = (J₃ b).w2 w) →
       MatchesMetricTwoJetAlong4 k v₃ δ
         (fun b => jetDoubleNullMetric4 (J_bridge b))

@@ -1433,7 +1433,8 @@ theorem boyerLindquistCollarEnd_spec {k : ℕ} (hk : 3 ≤ k)
           have hz_ann : z ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ) :=
             ⟨⟨⟨by linarith, by linarith⟩, hz4⟩, hz14⟩
           exact (hΦ₀_st z hz_ann).2.symm)
-        hw1 hw2 hJb3 hΩb hg22b hdetb hprojb hRicb hdRicb hst0 hini⟩
+        hw1 hw2 hJb3 hΩb hg22b hdetb hprojb hRicb hdRicb hst0
+        (fun b w hw h0 h1 => cut_trace_of_equal (hini b w hw h0 h1))⟩
   -- Verify `MapsStartToBoyerLindquistSphere4 v₁ vK₁ r₁ Φ₁`:
   intro b X Y hXY
   let z := mkVec4 0 v₁ X Y

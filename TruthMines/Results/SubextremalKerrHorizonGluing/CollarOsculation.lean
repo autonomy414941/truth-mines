@@ -1121,11 +1121,21 @@ theorem doubleNullCubicCollar_osculation_at {r : ℕ} {v_lo v_hi v₀ κ : ℝ} 
     dsimp only [collarF3, collarJet11Deriv3, J, doubleNullCubicCollarJet4, Φ_b3]
     rw [hpp]; ring
 
+lemma cut_trace_of_equal {A B : DoubleNullJetData4} {w : Vec4}
+    (h : A.b12 w = B.b12 w ∧ A.b13 w = B.b13 w ∧
+      A.k22 w = B.k22 w ∧ A.k23 w = B.k23 w ∧ A.k33 w = B.k33 w ∧
+      A.w1 w = B.w1 w ∧ A.h22 w = B.h22 w ∧ A.h23 w = B.h23 w ∧ A.w2 w = B.w2 w) :
+    A.b12 w = B.b12 w ∧ A.b13 w = B.b13 w ∧
+      A.k22 w = B.k22 w ∧ A.k23 w = B.k23 w ∧ A.k33 w = B.k33 w ∧
+      A.w1 w = B.w1 w ∧ TraceDeterminesCut A B w ∧ A.w2 w = B.w2 w := by
+  obtain ⟨ha,hb,hc,hd,he,hf,hg,hh,hi⟩ := h
+  exact ⟨ha,hb,hc,hd,he,hf,fun _ => ⟨hg,hh⟩,hi⟩
+
 /-- **Master Single-Chart Cubic Collar Two-Jet Matching Theorem**:
 Given an `OutgoingNullSliceData4` on `cylH4 v_lo v_hi`, `C^{k + 11}` / `C^{k + 4}` sphere data
 `(w1_init, w2_init)` (`k ≥ 3`), and a `C^3` vacuum double-null bridge `J_bridge` on `cylH4 v_lo' v_hi'`
 containing `cylH4 (v₀ - δ) (v₀ + δ)` (`0 < δ`, `v_lo ≤ v₀ - δ`, `v₀ + δ ≤ v_hi`) whose Stage-0 data
-and initial sphere data at `v = v₀` match `J_end = doubleNullCubicCollarJet4 hS hw1 w2_init`:
+and initial sphere data at `v = v₀` (up to the constrained trace) match `J_end = doubleNullCubicCollarJet4 hS hw1 w2_init`:
 1. `Φ = doubleNullCubicCollarPhi4 hS hw1 w2_init` is an orientation-preserving `C^k` map into `U_K`
    on an open neighborhood `W ⊆ jetDoubleNullDomain4 v_lo' v_hi' J_bridge` of
    `{z | z 0 = 0 ∧ |z 1 - v₀| < δ ∧ (z 2)² + (z 3)² < 4}`;
@@ -1165,7 +1175,7 @@ theorem doubleNullCubicCollar_twoJet_match {k : ℕ} (hk : 3 ≤ k)
       J_bridge.k22 w = J_end.k22 w ∧ J_bridge.k23 w = J_end.k23 w ∧
       J_bridge.k33 w = J_end.k33 w ∧
       J_bridge.w1 w = J_end.w1 w ∧
-      J_bridge.h22 w = J_end.h22 w ∧ J_bridge.h23 w = J_end.h23 w ∧
+      TraceDeterminesCut J_bridge J_end w ∧
       J_bridge.w2 w = J_end.w2 w) :
     let Φ := doubleNullCubicCollarPhi4 hS hw1 w2_init
     let J_end := doubleNullCubicCollarJet4 hS hw1 w2_init
@@ -1533,7 +1543,7 @@ theorem doubleNullCubicCollar_twoJet_match {k : ℕ} (hk : 3 ≤ k)
     exact ⟨hric_w, by linarith, by linarith, by linarith⟩
   have hv₀_W : v₀ ∈ Ioo (v₀ - δ) (v₀ + δ) := ⟨by linarith, by linarith⟩
   have heq6 : JetDataEqOnStage6_4 W_col J_bridge J_end :=
-    unique_doubleNullJet_toStage6_on_ray_open hW_col_open Subset.rfl
+    unique_twoJet_of_trace hW_col_open Subset.rfl
       (fun _ hu => projH4_mem_cylH4.mpr hu)
       (fun _ hz _ hs => rayToZ4_mem_cylH4 hv₀_W hs hz)
       hJb_W3 hJe_W3

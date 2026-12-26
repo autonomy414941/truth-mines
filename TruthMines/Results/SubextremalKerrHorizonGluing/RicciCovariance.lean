@@ -933,7 +933,7 @@ private lemma unitKerrCubicCollarJet_compat (b : ℝ) (hb : |b| < 1)
         (hRic_v c)
         (fun w hw hw0 => ⟨hdRic_v c w hw hw0 2 2, hdRic_v c w hw hw0 2 3, hdRic_v c w hw hw0 0 1⟩)
         (fun w hw => hst0_agree c w (hsub_half hw))
-        (fun w hw hw0 hw1 => hinit_agree c w (hsub_half hw) hw0 hw1)).2.1
+        (fun w hw hw0 hw1 => cut_trace_of_equal (hinit_agree c w (hsub_half hw) hw0 hw1))).2.1
   have hproj_out : ∀ c : Bool, JetDataProjInvOn4 (cylH4 0 2) (J_out c) := fun c => (hcd c).2.2
   have hb32_out : ∀ c : Bool, (J_out c).b32 = fun _ => 0 := fun _ => rfl
   have hb33_out : ∀ c : Bool, (J_out c).b33 = fun _ => 0 := fun _ => rfl

@@ -2175,7 +2175,7 @@ theorem matchesMetricTwoJetAlong4_of_doubleNullCubicCollar {k : ℕ} (hk : 3 ≤
       (J_bridge b).k22 w = J_end.k22 w ∧ (J_bridge b).k23 w = J_end.k23 w ∧
       (J_bridge b).k33 w = J_end.k33 w ∧
       (J_bridge b).w1 w = J_end.w1 w ∧
-      (J_bridge b).h22 w = J_end.h22 w ∧ (J_bridge b).h23 w = J_end.h23 w ∧
+      TraceDeterminesCut (J_bridge b) J_end w ∧
       (J_bridge b).w2 w = J_end.w2 w) :
     MatchesMetricTwoJetAlong4 k v₀ δ
       (fun b => jetDoubleNullMetric4 (J_bridge b))

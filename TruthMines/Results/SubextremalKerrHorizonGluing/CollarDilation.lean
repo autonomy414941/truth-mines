@@ -573,8 +573,8 @@ theorem kerrHorizon_characteristicVacuumBridge4 {k : ℕ} (hk : 4 ≤ k)
         (fun w hw hw0 => ⟨hdRic_v b w hw hw0 2 2, hdRic_v b w hw hw0 2 3, hdRic_v b w hw hw0 0 1⟩)
         (fun w hw => hst0_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
           lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩)
-        (fun w hw hw0 hw1 => hinit_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
-          lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩ hw0 hw1)).2.1
+        (fun w hw hw0 hw1 => cut_trace_of_equal (hinit_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
+          lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩ hw0 hw1))).2.1
   have htrans_v : ∀ z ∈ jetDoubleNullDomain4 v_lo v_hi (J_vac true),
       (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 →
       stereoTransition4 z ∈ jetDoubleNullDomain4 v_lo v_hi (J_vac false) →
@@ -638,8 +638,8 @@ theorem kerrHorizon_characteristicVacuumBridge4 {k : ℕ} (hk : 4 ≤ k)
       (fun b w hw hw0 => ⟨hdRic_v b w hw hw0 2 2, hdRic_v b w hw hw0 2 3, hdRic_v b w hw hw0 0 1⟩)
       (fun b w hw => hst0_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
         lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩)
-      (fun b w hw hw0 hw1 => hinit_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
-        lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩ hw0 hw1)
+      (fun b w hw hw0 hw1 => cut_trace_of_equal (hinit_agree b w ⟨⟨lt_of_le_of_lt hv_lo_δ hw.1.1,
+        lt_of_lt_of_le hw.1.2 hv_hi_δ⟩, hw.2⟩ hw0 hw1))
   refine ⟨fun b => jetDoubleNullMetric4 (J_vac b),
     fun b => jetDoubleNullDomain4 v_lo v_hi (J_vac b),
     fun b => doubleNullCubicCollarPhi4 (r := k) (hS b)
