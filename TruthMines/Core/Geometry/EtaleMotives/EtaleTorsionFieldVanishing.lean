@@ -42,7 +42,7 @@ universe u
 geometric stalk is killed by a positive integer. -/
 def IsTorsionEtaleSheaf {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopology Ab.{u}) : Prop :=
   ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
-    (a : (Scheme.pointSmallEtale s).sheafFiber.obj F),
+    (a : ((Scheme.pointSmallEtale s).sheafFiber (A:=Ab.{u})).obj F),
     ∃ m : ℕ, 0 < m ∧ m • a = 0
 
 
@@ -100,9 +100,11 @@ theorem torsion_iff_locally_annihilated {X : Scheme.{u}}
       (P:=F.obj) V v (m • a) 0).mp hz
     have ha' : S d := ⟨m,hm,by simpa only [map_nsmul,map_zero] using ha⟩
     have ht : w.left ≫ d.left = t := congrArg Over.Hom.left hw
-    refine Set.mem_iUnion.2 ⟨⟨U,d,ha'⟩,w.left default,?_⟩
-    exact (congrArg (fun f : Spec (.of Ω) ⟶ V.left => f default) ht).trans
-      (canonicalPoint_x V.left y)
+    refine Set.mem_iUnion.2 ⟨⟨U,d,ha'⟩,w.left (closedPoint Ω),?_⟩
+    exact (congrArg (fun f : Spec (.of Ω) ⟶ V.left => f (closedPoint Ω)) ht).trans
+      (by
+        rw [Subsingleton.elim (closedPoint Ω) default]
+        exact canonicalPoint_x V.left y)
   · intro h Ω _ _ s x
     obtain ⟨V,v,a,rfl⟩ := (Φ s).toPresheafFiber_jointly_surjective (P:=F.obj) x
     obtain ⟨W,g,hg,w,hw⟩ := (Φ s).jointly_surjective _ (h V a) v
@@ -117,8 +119,7 @@ theorem inverseImage_torsion {X Y : Scheme.{u}} (f : Y ⟶ X)
   intro Ω _ _ s a
   let e := ((etaleInverseStalkIso f Ab.{u} s).app F).addCommGroupIsoToAddEquiv
   obtain ⟨m,hm,ha⟩ := hF Ω (s ≫ f) (e a)
-  refine ⟨m,hm,e.injective ?_⟩
-  rw [map_nsmul,map_zero,ha]
+  exact ⟨m,hm,e.injective (by simpa only [map_nsmul,map_zero] using ha)⟩
 
 variable (K : Type) [Field K]
 
@@ -136,6 +137,7 @@ theorem fieldEtaleTorsionH_subsingleton (hK : IsC1Field K)
     obtain ⟨m,hm,ha⟩ := hF Ω (Spec.map (CommRingCat.ofHom (algebraMap K Ω))) (e a)
     refine ⟨m,hm,e.injective ?_⟩
     rw [map_nsmul,map_zero,ha]
+  letI : T2Space (Ω ≃ₐ[K] Ω) := krullTopology_t2
   haveI := torsionCohomology_succ_subsingleton (n+1)
     (G:= Ω ≃ₐ[K] Ω) (fun p hp A hpA hA => by
       letI : Fact p.Prime := ⟨hp⟩
@@ -166,6 +168,7 @@ theorem higherLocalTorsionZero (V : X.Etale) [IsAffine V.left] (hK : IsC1Field K
   let W := (etaleBase f).obj V
   letI : Etale W.hom := W.prop
   letI : IsAffine W.left := affineBaseChange K f V
+  letI : IsAffine ((𝟭 Scheme).obj W.left) := ‹IsAffine W.left›
   let e := (higherDirectImageLocalCohomNatIso f V (n+2)).app F
   exact (AddCommGrpCat.isZero_iff_subsingleton.2
     (affineEtaleTorsionH_subsingleton K W.hom hK _ (inverseImage_torsion W.hom hF) n)).of_iso e

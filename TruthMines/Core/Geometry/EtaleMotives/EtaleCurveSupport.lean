@@ -31,6 +31,8 @@ open TruthMines.Core.Geometry.EtaleMotives.EtaleOpenImmersion
 open TruthMines.Core.Geometry.EtaleMotives.EtaleExtensionByZero
 open TruthMines.Core.Geometry.EtaleMotives.CurveDivisorSupport
 open TruthMines.Core.Geometry.EtaleMotives.EtaleCompactCoproduct
+open TruthMines.Core.Geometry.EtaleMotives.EtaleDirectSumModel
+open scoped BigOperators
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
@@ -68,7 +70,7 @@ theorem closed_of_not_generic (hd : krullDim X ≤ 1) {x : X}
 def GenericStalkZero (F : Sheaf X.smallEtaleTopology Ab.{u}) : Prop :=
   ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X),
     underlyingPoint s ∈ genericPoints X →
-    IsZero ((Scheme.pointSmallEtale s).sheafFiber.obj F)
+    IsZero (((Scheme.pointSmallEtale s).sheafFiber (A:=Ab.{u})).obj F)
 
 variable (F : Sheaf X.smallEtaleTopology Ab.{u}) {V : X.Etale}
   (a : F.obj.obj (op V))
@@ -194,7 +196,7 @@ instance : Mono (pointSupportMap p F) := inferInstanceAs (Mono (kernel.ι (suppo
 variable {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
 
 theorem supportOutsideZero (h : underlyingPoint s ≠ p.val) :
-    IsZero ((Φ s).sheafFiber.obj (pointSupport p F)) := by
+    IsZero (((Φ s).sheafFiber (A:=Ab.{u})).obj (pointSupport p F)) := by
   let e := (Φ s).sheafFiber.mapIso ((supportImageIso (i p)).app F)
   have hs : s default ∉ Set.range (i p) := by
     rw [Scheme.range_fromSpecResidueField,Set.mem_singleton_iff]
@@ -204,7 +206,7 @@ theorem supportOutsideZero (h : underlyingPoint s ≠ p.val) :
 private theorem affineSupportGerm_surj [IsAffine V.left]
     (hd : krullDim X ≤ 1) (hF : GenericStalkZero F)
     (hs : underlyingPoint s = p.val) (v : (Φ s).fiber.obj V) :
-    ∃ b : (Φ s).sheafFiber.obj (pointSupport p F),
+    ∃ b : ((Φ s).sheafFiber (A:=Ab.{u})).obj (pointSupport p F),
       (Φ s).sheafFiber.map (pointSupportMap p F) b = (Φ s).toPresheafFiber V v F.obj a := by
   classical
   obtain ⟨T,hT,hcl,hcover⟩ := finiteClosedSupport F a hd hF
@@ -287,8 +289,8 @@ def supportedSumToSheaf : sumSheaf (closedPointFamily X F) ⟶ F :=
 variable {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
 
 private theorem supportSumGerm_decompose
-    (x : (Φ s).sheafFiber.obj (sumSheaf (closedPointFamily X F))) :
-    ∃ (T : Finset (ClosedPoint (X:=X))) (y : ∀ p, (Φ s).sheafFiber.obj (pointSupport p F)),
+    (x : ((Φ s).sheafFiber (A:=Ab.{u})).obj (sumSheaf (closedPointFamily X F))) :
+    ∃ (T : Finset (ClosedPoint (X:=X))) (y : ∀ p, ((Φ s).sheafFiber (A:=Ab.{u})).obj (pointSupport p F)),
       x = ∑ p ∈ T, (Φ s).sheafFiber.map (sheafInj (closedPointFamily X F) p) (y p) := by
   let G := sumSheaf (closedPointFamily X F)
   obtain ⟨U,v,a,rfl⟩ := (Φ s).toPresheafFiber_jointly_surjective (P:=G.obj) x

@@ -107,8 +107,10 @@ private theorem affineGenericLift {W : Scheme.{u}} [IsAffine W]
   obtain ⟨l,hl,hr⟩ := localPointLift (C:=L) (limitSchemeMap s f) k g w (hw.trans hq.symm)
   let b := affineRingMap l
   have hb : g.appTop ≫ b = limitBase s f := by
-    rw [← affineRingMap_affineMap (Z:=Y) (limitBase s f),← hl]
-    exact (Scheme.Hom.comp_appTop_assoc _ _ _).symm
+    calc
+      _ = affineRingMap (l ≫ g) := (Scheme.Hom.comp_appTop_assoc _ _ _).symm
+      _ = affineRingMap (limitSchemeMap s f) := congrArg affineRingMap hl
+      _ = _ := affineRingMap_affineMap (limitBase s f)
   have hfp : g.appTop.hom.FinitePresentation :=
     (RingHom.Etale.iff_flat_and_formallyUnramified.mp
       ((HasRingHomProperty.iff_of_isAffine (P := @Etale)).mp
@@ -148,8 +150,10 @@ theorem genericPointedBase_nonempty_hom
     rw [genericPoint_eq_of_isOpenImmersion U.ι]
     change U.ι (s (closedPoint Ω)) = x
     rw [← Scheme.Hom.comp_apply,Category.assoc,hf,Scheme.Hom.comp_apply]
+    letI : Subsingleton (ChowPush.genericSpec X) :=
+      inferInstanceAs (Subsingleton (PrimeSpectrum X.functionField))
     exact (congrArg j (Subsingleton.elim _ (genericPoint (ChowPush.genericSpec X)))).trans
-      (ChowPush.genericMap_generic X)
+      ChowPush.genericMap_generic
   let y : Spec (.of Ω) ⟶ V.obj.left := V.val.left
   obtain ⟨R,a,ha,hy,-⟩ := Scheme.exists_affine_mem_range_and_range_subset
     (x := y default) (U := ⊤) (by simp)
