@@ -1,0 +1,256 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Mixed moments at zeros and density in the full cuspidal family}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2.7pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Cuspidal zero density\enspace / \enspace Mixed moments}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries Mixed moments at zeros and density in the full cuspidal family\par}
+\vspace{2mm}
+\textbf{Abstract.} We bound the number of zeros of standard cuspidal \(L\)-functions on \(\mathrm{GL}_n\) over a fixed number field, allowing all levels and archimedean parameters up to a conductor bound. The same estimate holds for entire Rankin--Selberg targets with a common auxiliary representation. For the full standard family of conductor at most \(Q\) and rank \(n\ge2\) at bounded height, the exponent of \(Q\) is \((1-\sigma)(2n/(2\sigma-1)+1)\), up to an arbitrarily small additive loss. We use a mixed moment at the actual zero ordinates. Conjugation in the second part of a functional equation makes both polynomials compatible with the same truncated inverse in a single Gram estimate. The analytic theorem is proved in Lean. The automorphic application uses classical results on paper.
+
+\subsection*{\color{pine}1. The automorphic estimate}\label{the-automorphic-estimate}
+
+Fix a number field \(F\) of degree \(d\) and ranks \(n,m\ge1\). Use the unitary normalization of Pascadi and Thorner \cite[\S \S 1,3]{PT}. Take \(\mathfrak F_n(Q)\) to be all unitary cuspidal automorphic representations of \(\mathrm{GL}_n(\mathbb A_F)\) of analytic conductor at most \(Q\), with central character trivial on the diagonal positive real subgroup. Fix an auxiliary \(\pi_0\in\mathfrak F_m(U)\), allowed to vary with the parameters. Let \(Q,H,U\ge2\). Write \[
+ P=n\log Q+\tfrac12 dn^2\log H,\quad
+ E=m\log Q+n\log U+dnm\log H,\quad T=QHU.
+\]
+
+\textbf{Corollary.} Let \(1/2<\sigma_0\le\sigma\le1\) and \(\Delta=1-\sigma\). For every \(\varepsilon>0\) we have \[
+ \sum_{\substack{\pi\in\mathfrak F_n(Q)\\\pi\not\simeq\widetilde{\pi_0}}}
+ N_{\pi\times\pi_0}(\sigma,H)
+ \ll_{F,n,m,\sigma_0,\varepsilon}
+ \exp\left(\Delta\left(\frac{2P}{2\sigma-1}+E\right)\right)T^\varepsilon .
+ \tag{1}
+\] The count concerns zeros with multiplicity of the primitive completed function with \(\Re\rho\ge\sigma\) and \(|\Im\rho|\le H\). The single excluded identity specifies the polar case. In particular for the standard functions of rank \(n\ge2\) there is \textbf{no exclusion}. Take \(\pi_0=\mathbf1\), \(U\) a suitable constant depending only on the field, to obtain \[
+ \sum_{\pi\in\mathfrak F_n(Q)} N_\pi(\sigma,H)
+ \ll \left(Q^{2n/(2\sigma-1)+1}
+ H^{dn^2/(2\sigma-1)+dn}\right)^\Delta (QH)^\varepsilon .
+ \tag{2}
+\] This includes Maass forms of varying level and spectral parameter. The additive loss matters at the right edge. These estimates allow isolated zeros close to one.
+
+\subsubsection*{\color{pine}Comparison after selecting the contributing rows}\label{comparison-after-selecting-the-contributing-rows}
+
+Pascadi and Thorner \cite[Theorem 1.3]{PT} give the bound \[
+ \left(\exp(2P+E) H^4 |S|^4\right)^{\Delta/(1+2\Delta)+o(1)}
+\] at fixed field for the sum over any subset \(S\). We compare even after selecting only representations with at least one counted zero. Then \(|S|\le R\), where \(R\) is the sum in (1). When \(R>0\), raising to \(1+2\Delta\) and dividing out \(R^{4\Delta}\) gives \[
+ R\ll \exp\left(\frac{\Delta}{2\sigma-1}
+   (2P+E+4\log H)\right) T^{o(1)}.
+ \tag{3}
+\] The \(o(1)\) is harmless by the polynomial family bound \cite[Corollary 1.9]{PT} and the fixed lower bound on \(2\sigma-1\). A comparison using \(|S|=|\mathfrak F_n(Q)|\) would miss this improvement. Formula (1) saves \[
+ \frac{2\Delta^2 E}{2\sigma-1}
+      +\frac{4\Delta\log H}{2\sigma-1}
+\] in the logarithm before losses. For any fixed \(\sigma\) strictly between \(1/2\) and \(1\) this is a power saving. As usual one can also take the minimum with the elementary count. For standard functions of degree two over the rationals at \(\sigma=9/10\) the exponents in \(Q\) are
+
+\begin{longtable}[]{@{}lcc@{}}
+\toprule\noalign{}
+Parameter range & (3) & (2) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(H\) bounded & \(5/8\) & \(3/5\) \\
+\(H=Q\) & \(15/8\) & \(13/10\) \\
+\end{longtable}
+
+Both the large sieve of \cite{HT} and the subset estimates of \cite{PT} are relevant here. In \S 7 of \cite{PT} the short inverse and the long tail are estimated in height integrals, and \cite[Theorem 1.6]{PT} also uses integer moments on subsets. We take a first moment of the product coefficients over the zeros themselves, at individual ordinates and with repetitions. We shift the detection integral to the central line. The inverse multiplied by \textbf{each} of the two polynomials from the functional equation is a polynomial in the same Hilbert space. It has a row-independent column even though the gamma factors vary over the whole family. The Gram error from the joint length can then be absorbed at the same time as the original detection error.
+
+Theorems giving a loss inside the factor \(\Delta\), including \cite[Theorem 1.2]{TZ} and \cite[Theorem 1.5]{PT}, have a different advantage near one. Single-function estimates such as \cite[(1.8)]{P24}, \cite[Theorem 1]{Pintz}, \cite[Theorem 15.1]{GI} and \cite[Theorem 1.1]{Co} have different uniformity. The full-family sum also differs from twists of a fixed representation. We make no priority claim on subfamilies covered by stronger special results, including the weight-two case of \cite[Theorem 1.1]{Ch}.
+
+\subsection*{\color{pine}2. Analytic theorem and its application}\label{analytic-theorem-and-its-application}
+
+Here is the family model of the Lean theorem. Let \(i\) range over an arbitrary index set, and let \(\ell\) range over a countable list of coordinates with integral sizes \(q_\ell\ge2\), finitely many below any fixed bound. For a finitely supported multi-index \(a\) of nonnegative integers put \[
+ q_a=\prod q_\ell^{a_\ell},\quad |a|=\sum a_\ell,\quad
+ m_a=1/\prod a_\ell!,\quad V_i(a)=\sqrt{m_a}\,u_i^a.
+\] The array \(u_i=(u_{i\ell})\) is complex. Use a common auxiliary vector \(u_*\) as well. Write \(f_i\) for the targets and \(g_{ij}(s)=(s-1)D_{ij}(s)\). We require \(f_i,g_{ij}\) entire, \(g_{ij}(1)=0\) for \(i\ne j\), and for \(\Re s>1\) \[
+ D_{ij}(s)=\sum_a V_i(a)\overline{V_j(a)}q_a^{-s},\qquad
+ f_i(s)=\sum_a V_i(a)\overline{V_*(a)}q_a^{-s}
+ \tag{4}
+\] with absolute convergence. The hypotheses at scale \(T\) for \(H\ge1\), \(\delta>0\), \(0\le p,e\le A\) and an integer \(M\ge0\) are \[
+ \sum_a 4^{|a|}|V_i(a)|^2 q_a^{-1-\delta}\le T^\delta,\qquad
+ |g_{ii}(1)|\le T^\delta.
+ \tag{5}
+\] The sum bound also applies to the auxiliary vector. For \(1/8\le\Re w\le4\) in the first line and \(\delta\le\Re w\le4\) in the second, assume \[
+\begin{aligned}
+ |f_i(w)|&\le T^{e/2+\delta}(1+|\Im w-t|)^M&& (|t|\le H),\\
+ |g_{ij}(w)|&\le(1+|w-1|)T^{p+\delta}(1+|\Im w-t|)^M&& (|t|\le2H).
+\end{aligned}
+ \tag{6}
+\] The family, the scale of the height, the coordinates and the two growth exponents may vary with \(T\).
+
+\textbf{Functional equations.} We give a weighted form convenient for different archimedean parameters. For a fixed \(D\ge2\), at every \(s=1/2+i(\gamma+t)\) with \(|\gamma|\le H\), \(t\in\mathbb R\), assume that there are functions \(\mathcal H,U,V\) with the following properties. On \(-D\le\Re w\le D\), \(\mathcal H\) is holomorphic, \(\mathcal H(0)=f_i(s)\) and \(\mathcal H(w)=O((1+|\Im w|)^{-2})\) with an arbitrary constant for each instance. On \(\delta\le\Re w\le D\), \(U,V\) are holomorphic and \[
+\begin{aligned}
+  \mathcal H(w)&=U(w)f_i(s+w),&
+  \overline{\mathcal H(-\overline w)}&=V(w)f_i(s+w),\\
+  \max(|U(w)|,|V(w)|)&\le
+  T^{(e/2)\Re w+\delta}(1+|t|)^M(1+|\Im w|)^{-2}.&&
+\end{aligned}
+\tag{6a}
+\] Holomorphy on the closed strips can be weakened to differentiability within them. The weights may depend on the row and ordinate. Only the weight bounds are uniform.
+
+\textbf{Theorem.} Given \(A\ge1,\ \sigma_0>1/2\) and \(\varepsilon>0\), some \(0<\delta\le\varepsilon\) and \(D\ge2\) work for every \(M\) and all sufficiently large \(T\) depending only on \(A,\sigma_0,\varepsilon,\delta,M\). For any data as above and any \(\sigma_0\le\sigma\le1\), the sum \(R\) of the analytic orders of \(f_i\) over any finite collection of distinct pairs \((i,\rho)\) with \(\sigma\le\Re\rho\le1\) and \(|\Im\rho|\le H\) satisfies \[
+ R\le T^{\Delta(2p/(2\sigma-1)+e)+\varepsilon}.
+ \tag{7}
+\]
+
+\textbf{Application.} Choose \(p=P/\log T,\ e=E/\log T\). Use \(D_{ij}=L(s,\pi_i\times\widetilde{\pi_j})\), \(f_i=L(s,\pi_i\times\pi_0)\) and take the extra row to be \(\widetilde{\pi_0}\). For any finite list, \cite[Lemma 4.6]{PT} gives a positive semidefinite matrix at each prime power for the Dirichlet coefficients of the logarithms. Factor this matrix as a Gram matrix and take one coordinate for each component of the factorization, of size the norm of the prime power. Repeated sizes are kept. Exponentiation gives (4), including at ramified primes. Absolute convergence follows on the diagonal from positivity and the usual right half-plane theory, and elsewhere by Cauchy--Schwarz. Pad a finite list of coordinates by zero vectors of increasing sizes if necessary.
+
+The first quantity in (5) equals \(D_{ii}(1+\delta)^4\), including when the auxiliary row is used. The conductors of targets and pairs at height \(t+v\) in the respective ranges in (6) are \[
+ \ll e^E(3+|v|)^{dnm},\qquad
+ \ll e^{2P}(3+|v|)^{dn^2}
+\] by \cite[(3.9)--(3.10)]{PT}. Here and in exponentials \(e\) as a base denotes the natural exponential base. Thus \cite[Lemma 3.1]{PT} gives (5)--(6), using a sufficiently small loss there. Indeed its regularizing factor for a diagonal pole is \((s-1)/(s+1)\), so \(|s+1|\le2(1+|s-1|)\) suffices, and evaluating at one bounds the residue. Constants are absorbed by first reserving half the available loss. The central character normalization rules out displaced poles, and all targets in (1) are entire. The inverse gamma factors are entire, so a zero of the completion is counted by the ordinary function with at least the same order. The completed zeros lie in the closed critical strip. It remains to verify (6a).
+
+Let \(\mathcal Q\) be the arithmetic conductor including the discriminant factor and write the archimedean factors as \(\Gamma_{\mathbb R}(s+\mu_j)\), \(1\le j\le dnm\). Put \(a_j=s+\mu_j\). By \cite[(3.7)--(3.10)]{PT} we have \(\Re a_j>-1/2\) and \[
+ \mathcal C=\mathcal Q\prod_j(3+|a_j|)\ll T^e(3+|t|)^{dnm}.
+\] First use this actual conductor at the ordinate to define \[
+ h(w)=e^{w^2}\prod_{\Re a_j\le-\delta/2}(1-w/\overline{a_j}),\qquad
+ U(w)=\mathcal C^{w/2}h(w),\qquad \mathcal H(w)=U(w)f_i(s+w).
+\] Since \(f_i\) is entire of polynomial growth on fixed vertical strips, the condition on \(\mathcal H\) holds. The functional equation in \cite[\S 3]{PT} gives, for the root number \(\omega_i\), \[
+ V(w)=\overline{\omega_i}\mathcal Q^{1/2-\bar s+w}
+ \mathcal C^{-w/2}\overline{h(-\overline w)}
+ \prod_j\frac{\Gamma_{\mathbb R}(a_j+w)}
+               {\Gamma_{\mathbb R}(\overline{a_j}-w)}.
+\] Indeed the contragredient followed by conjugation gives back \(f_i\) itself. On writing \(w=u+iv\) in the right strip, the gamma product multiplied by \(\overline{h(-\overline w)}\) is regular and bounded by \[
+ \ll_{\delta,D,F,n,m} e^{-v^2}(3+|v|)^{O_{\delta,D,F,n,m}(1)}
+          \prod_j(3+|a_j|)^u .
+\] To see this, conjugate each denominator in the absolute value. The two gamma arguments now have the same imaginary part, with real parts separated by \(2u\). Uniform Stirling applies outside a fixed compact set since the real parts are bounded below. In the compact set the numerator has real part of its argument at least \(\delta/2\) if \(\Re a_j>-\delta/2\). Otherwise its only possible pole, at zero, is removed by \(1+w/a_j\), with \(|a_j|\ge\delta/2\). Reciprocal gamma is entire. This also covers a parameter tending to a pole at the center. After inserting the conductor powers both weights have the required bound in (6a), since \(M\) can be enlarged and a fixed constant absorbed in \(T^\delta\).
+
+This proves (1) from (7), with bounded parameters handled by finiteness. In particular, there is no hypothesis about zeros of a different family.
+
+\subsection*{\color{pine}3. Inversion and a first moment}\label{inversion-and-a-first-moment}
+
+We prove (7). We may assume \(\sigma_0\le1\). Write \(b=2\sigma-1\). Take \(0<\eta\le\min(1,\varepsilon/16)\), then choose \(\delta\) sufficiently small in terms of \(A,\eta,2\sigma_0-1\), with \(\delta\le\min(1/4,\varepsilon,b/3)\). Use \[
+ x=p/b+\eta,\quad y=x+e/2+\delta,\quad X=T^x,\quad N=T^{e/2+\delta},\quad Y=XN=T^y .
+ \tag{8}
+\] Choose \(D\) large enough that \(D\delta\ge A/2+3\delta\). All length exponents are bounded in terms of \(A,\sigma_0\). We use \(O(\delta)\) in exponents with constants depending only on these two parameters. Multiplicative constants may also depend on the chosen margins and \(M\). Each occurrence of a sample in sums below is repeated according to its order. Write \(\rho_j=\beta_j+i\gamma_j\) with row index \(i_j\), and abbreviate \(V_{i_j}\) and \(f_{i_j}\) by \(V_j,f_j\) when indexing by samples. Distinguish agreement of rows from agreement of samples. We can discard points of order zero.
+
+For every row at every height \(v\), the number of sampled zeros in \(|\gamma_j-v|\le1\) is \(O(\log T)\). In fact (4) gives the reciprocal series by multiplying each coefficient by \((-1)^{|a|}\). Absolute convergence and the two-sided upper and lower bounds at \(2+iv\) follow from (5), since the sums of the absolute values of both series are at most \(2T^\delta\). The cancellation identity is \[
+ \sum_{c+d=a}m_c m_d u^{|c|}v^{|d|}=m_a(u+v)^{|a|}.
+\] Apply Jensen\textquotesingle s formula at \(2+iv\) with inner and outer radii \(29/16\) and \(15/8\). The inner disc contains the indicated samples since \(9/4+1<(29/16)^2\). If it contains an indicated sample, use that sample\textquotesingle s ordinate in (6) to bound the outer circle by \(4^M T^{A/2+\delta}\). Thus for a fixed row and every \(t\), \[
+ \sum_{j\ {\rm in\ that\ row}}(1+|t-\gamma_j|)^{-2}\ll\log T .
+ \tag{9}
+\]
+
+Choose \(k=M+3\) and put \(W_U(q)=\max(1-q/U,0)^k\). For \(1\le L\le U\) set \(w=W_U-W_L\). Given sample abscissae \(r\le\Re s_j\le1\) with \(\Im s_j=\gamma_j\) and \(2r-1-\delta\ge2\delta\), use the rows \[
+ v_j(a)=\sqrt{w(q_a)}\,V_j(a)q_a^{(1+\delta)/2-s_j}.
+\] For any common column \(c\), in the bilinear summation convention, \[
+ \left(\sum_j\left|\sum_a c(a)v_j(a)\right|\right)^2
+ \le\|c\|_2^2\sum_{j,l}|\langle v_j,v_l\rangle|.
+ \tag{10}
+\] Choose phases to make each summand in the outer sum nonnegative and apply Cauchy--Schwarz. The terms are finite. In Lean the factors \(m_a w(q_a)q_a^{-1-\delta}\) are put into the measure.
+
+Write \(s=s_j+\overline{s_l}-(1+\delta)\), \(\tau=\gamma_j-\gamma_l\) and \(K(z)=k!/\prod_{h=1}^k(z+h)\). Mellin inversion gives the Gram entry as \[
+ \frac1{2\pi i}\int_{(2)}
+ \frac{U^z-L^z}{z}K(z)D_{i_j i_l}(s+z)\,dz .
+\] The divided difference is entire. Move to \(\Re z=\delta-\Re s\). The integral is \(\ll T^{p+\delta} L^{1-2r+2\delta}\). Indeed \(2\delta\le\Re s\le1-\delta\), so \(|z|\ge\delta\) on the left line and \(|s+z-1|\ge1-\delta\). On the whole strip of integration \(K(z)\ll_{\delta,k}(1+|\Im z|)^{-k}\). Apply (6) with \(t=\tau\). The factor \(1+|s+z-1|\) is cancelled up to a bounded factor on the new line by the denominator in \(D\). On horizontal segments of sufficiently large height the same estimates ensure decay for fixed parameters.
+
+The only pole crossed can occur on equal rows at \(z=1-s\). Its contribution is \(\ll T^\delta U^{2-2r+\delta}(1+|\tau|)^{-2}\) by (5), since \(\Re(1-s)\ge\delta\). Thus (9) gives \[
+ \sum_{j,l}|\langle v_j,v_l\rangle|
+ \ll R^2 T^{p+\delta}L^{1-2r+2\delta}
+   +R T^{2\delta}U^{2-2r+\delta}.
+ \tag{11}
+\]
+
+\subsection*{\color{pine}4. The two columns}\label{the-two-columns}
+
+Let \(M_j(s)\) be the reciprocal series for \(f_j\) truncated at \(q_a\le X\). In \(f_j M_j\) the original coefficient at \(a\) is multiplied by \[
+ d(a)=\sum_{\substack{c+d'=a\\ q_c\le X}}
+        (-1)^{|c|}\frac{m_c m_{d'}}{m_a}.
+\] This equals one for \(a=0\), vanishes for \(1<q_a\le X\), and has absolute value at most \(2^{|a|}\) by the identity in \S 3.
+
+\textbf{The product.} Choose \((L,U)=(X,Y)\) and \(s_j=\rho_j\) with \(r=\sigma\). Take the column \[
+c(a)=\sqrt{w(q_a)}\,d(a)\overline{V_*(a)}q_a^{-(1+\delta)/2}.
+\] Its squared norm is at most \(T^\delta\) by (5). Denote the bilinear sum against the row by \(B_j\). Equations (10)--(11) give \[
+ \left(\sum_j |B_j|\right)^2
+ \ll R^2 T^{p+2\delta}X^{-b+2\delta}
+     +R T^{3\delta} Y^{2\Delta+\delta}.
+ \tag{12}
+\]
+
+\textbf{The joint polynomial.} Choose \((L,U)=(1,2Y)\), \(r=(1+3\delta)/2\) and \(s_j=r+i\gamma_j\). For each real \(t\) and each choice of coefficients \(|h(a)|\le2^{|a|}\) common to all samples, take the column supported on \(q_a\le Y\), \[
+ c_t(a)=\frac{h(a)\overline{V_*(a)}
+ q_a^{r-1/2-it-(1+\delta)/2}}{\sqrt{w(q_a)}} .
+\] Here \(w(q_a)\ge2^{-k}\) on the support since \(W_1(q_a)=0\). The squared norm is at most \(2^k Y^{3\delta}T^\delta\) by (5), using \(2r-1=3\delta\). Put \(z_j=1/2+i(\gamma_j+t)\). Equations (10)--(11) give \[
+ \left(\sum_j\left|\sum_{q_a\le Y} h(a)V_j(a)\overline{V_*(a)}q_a^{-z_j}\right|\right)^2
+ \ll Y^{3\delta} T^\delta R\left(R T^{p+\delta}+Y T^{2\delta}\right)=:\mathcal B.
+ \tag{13}
+\] The shift \(t\) occurs only in the column. The pair conductor uses only differences of the original ordinates. The same samples with the same multiplicities occur in (12) and (13).
+
+Let \(P_j(s)\) denote the sharp truncation of \(f_j\) at \(q_a\le N\). For each \(w\) with \(\Re w\ge0\) we have \[
+ \sum_j |M_j(z_j)|\ll\sqrt{\mathcal B},\qquad
+ \sum_j |M_j(z_j)P_j(z_j+w)|\ll\sqrt{\mathcal B}.
+ \tag{14}
+\] For the first use \(h(a)=(-1)^{|a|}\) restricted to \(q_a\le X\). For the second the product column has \[
+ h(a)=\sum_{\substack{c+d'=a\\ q_c\le X,\ q_{d'}\le N}}
+ \frac{m_c m_{d'}}{m_a}(-1)^{|c|}q_{d'}^{-w}.
+\] The support condition is \(q_a\le XN=Y\), and the same binomial identity gives the required bound. No coprimality between the two factors is used.
+
+\subsection*{\color{pine}5. A mixed moment at the zero ordinates}\label{a-mixed-moment-at-the-zero-ordinates}
+
+At \(s=z_j\) apply the residue theorem to \(\mathcal H(w)/w\) from (6a). With \[
+ I_D(U,g)=\frac{1}{2\pi i}\int_{(D)} U(w)g(s+w)\frac{dw}{w},
+\] this gives \[
+ |f_j(s)|\le|I_D(U,f_j)|+|I_D(V,f_j)|.
+\] Indeed conjugate the integral on the negative line, changing \(w\) to \(-\overline w\). The second part now has exactly the ordinary coefficients of the first. In particular no conjugate of the common auxiliary row is introduced by just one part.
+
+For either weight, (5) gives on \(\Re w=D\) \[
+ |f_j(s+w)-P_j(s+w)|\le 2 T^\delta N^{1-D}.
+\] This follows by termwise comparison with the diagonal sums at \(1+\delta\), since \(\delta\le1/4\). The choice of \(D\) gives \[
+ T^{(e/2)D+\delta}\cdot 2 T^\delta N^{1-D}
+ =2T^{e/2+3\delta-\delta D}\le2 .
+\] Hence the tail in \(I_D\) costs \(O((1+|t|)^M)\). In \(I_D(U,P_j)\) and \(I_D(V,P_j)\) move to the line \(\Re w=\delta\). The polynomials are bounded on this strip for fixed data, and the weight estimate justifies the horizontal limits. We obtain \[
+ |f_j(s)|\ll (1+|t|)^M
+ \left(1+T^{(e/2)\delta+\delta}
+    \int_{\mathbb R}\frac{|P_j(s+\delta+iv)|}{(1+|v|)^2}\,dv\right).
+\] The weights can depend on the row but the polynomial lengths and integration variable are common. Multiply by \(|M_j(s)|\) and sum. Apply (14) at each \(w=\delta+iv\) before integrating. Thus \[
+ \sum_j |M_j(z_j)f_j(z_j)|
+ \ll (1+|t|)^M T^{(e/2)\delta+\delta}\sqrt{\mathcal B}.
+ \tag{15}
+\] The estimate for the inverse alone in (14) pays for the truncation error, regardless of its correlation with the inverse.
+
+\subsection*{\color{pine}6. Shifting the detector}\label{shifting-the-detector}
+
+The \(W_X\) sum for \(f_jM_j\) is \(W_X(1)\) by inversion. Therefore \[
+ B_j+W_X(1)=\frac1{2\pi i}\int_{(2)}
+   Y^z \frac{K(z)}z f_j(\rho_j+z)M_j(\rho_j+z)\,dz .
+\] Group by \(q_a\) on the absolute convergence line to apply Mellin inversion. Shift to \(\Re z=1/2-\beta_j\). The residue at zero vanishes. The bound (6) and the trivial bound \(2XT^\delta\) for \(M_j\) on this strip justify the horizontal limits. The latter follows from (5) by comparison with the absolute sum at \(1+\delta\). Writing \(t=\Im z\), we have \(\rho_j+z=z_j\) on the new line, where \(|z|\ge\delta\). The absolute integrand is \[
+ \ll Y^{1/2-\sigma}(1+|t|)^{-M-2}|M_j(z_j)f_j(z_j)|.
+\] Use (15) before integrating in \(t\). This gives \[
+ \left(\sum_j |B_j+W_X(1)|\right)^2
+ \ll Y^{-b} T^{(e+2)\delta}\mathcal B.
+ \tag{16}
+\] For all sufficiently large \(T\), \(W_X(1)\ge3/4\) by \(X\ge T^\eta\). Thus \(R^2/4\) is at most the sum of the two left sides of (12) and (16).
+
+In (12), the exponent on the coefficient of \(R^2\) is \(p-bx+O(\delta)=-b\eta+O(\delta)\). In (16) it is \[
+ p-by+O(\delta)\le-b\eta+O(\delta).
+\] Both coefficients are at most \(1/16\) for sufficiently small fixed \(\delta\) and all sufficiently large \(T\). The two exponents on the linear terms are at most \(2\Delta y+O(\delta)\), since \(1-b=2\Delta\) in (16). Finally \[
+ 2\Delta y=\Delta(2p/b+e)+2\Delta(\eta+\delta).
+\] After decreasing \(\delta\) and increasing the uniform threshold, the coefficient of \(R\) in each bound is at most \(T^{\Delta(2p/b+e)+\varepsilon}/16\). Absorption proves (7), including \(R=0\). \(\square\)
+
+The formal theorem is \texttt{TruthMines.Results.CuspidalDensity.cuspidalDensity}. Its conclusion uses the analytic order at each point, so repeated samples in the argument above require no spacing or selection. The separate file \texttt{Witness.lean} tests the analytic hypotheses on primitive nonprincipal Dirichlet functions at a common modulus. The automorphic application and comparisons in \S \S 1--2 are classical arguments on paper.
+
+\small\setlength{\parskip}{1pt}
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
