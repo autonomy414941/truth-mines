@@ -141,8 +141,6 @@ theorem fullGroupLineFunction_integral (hn : 0<n) (μ : Measure G₁)
       congrArg Prod.fst ((normOneCenterHomeomorph (K:=K) hn).apply_symm_apply p)
     rw [show d (e p)=c p.1 from congrArg c hp]
     exact congrArg ((c p.1).toReal • ·) (fullGroupLineFunction_rep hi p.1 p.2).symm
-  have hZF : Measurable (fun p : G₁×ℝ=>Z (inverseCoset U₁ p.1,p.2)) :=
-    hZ.measurable.comp (((measurable_inverseCoset _).comp measurable_fst).prodMk measurable_snd)
   have hmD : Measurable (fun g=>(d g).toReal • F g) := hd.ennreal_toReal.smul hF.measurable
   have hprod : MeasurePreserving (fun p : G₁×ℝ=>(inverseCoset U₁ p.1,p.2))
       ((μ.withDensity c).prod volume) ((unipotentQuotientMeasure μ).prod volume) :=
