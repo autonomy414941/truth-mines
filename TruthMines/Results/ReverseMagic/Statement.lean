@@ -370,4 +370,29 @@ def Claim.unlimitedCSS : Prop :=
         probability (band H (b : ℝ)) (M *ᵥ prepared V C g) ≤
           B * Real.exp (-(c * n))
 
+/-- Mean energy on the output wires after arbitrary discard. -/
+def outputMean {a : ℕ} (H : Op (Fin n)) (v : Bits (Full n a) → ℂ) : ℝ :=
+  ∑ z : Data a, cost H (fun x => v (Sum.elim x z))
+
+/-- The family and the positive cut are chosen before the initial
+depth. At stage j the size exceeds j and all depths through j are
+excluded at once. There is no rotation tail. See UniformCut.md. -/
+def Claim.uniformCut : Prop :=
+  ∀ d : ℕ, ∃ (k Δ M : ℕ) (ε : ℝ), 0 < M ∧ 0 < ε ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ GridFamily H k Δ M ∧
+      ∀ (D a : ℕ) (V C W : Op (Full n a)),
+        D ≤ j → Shallow D V → Clifford C → Shallow d W →
+        ε * n ≤ outputMean H (W *ᵥ prepared V C [])
+
+/-- The same order of quantifiers for one fixed pair of rational cuts
+on simple graphs. Two coherent correction layers are used internally
+for the comparison. The graph has only the stated pure edges. -/
+def Claim.uniformCSS : Prop :=
+  ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ), 0 < a ∧ a < b ∧ b < 1 / 2 ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ SimpleCSS H Δ ∧
+      (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
+      ∀ (D r : ℕ) (V C W : Op (Full n r)),
+        D ≤ j → Shallow D V → Clifford C → Shallow d W →
+        (b : ℝ) ≤ outputMean H (W *ᵥ prepared V C [])
+
 end TruthMines.Results.ReverseMagic
