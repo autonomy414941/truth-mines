@@ -113,7 +113,7 @@ $h(x)=h(b)/n$, as required.
 * The local argument adapts the characteristic-$p$ quotient step of
   [Alpöge–Anonymous–Claude, project 11, M41683](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41683.lean#L12-L26)
   to normalized monomials, in the same spirit as
-  [the integral resultant argument](../../SparseLehmer/Products.lean).
+  [the integral resultant argument](../SparseLehmer/Products.lean).
   The full Witt-vector machinery is unnecessary here.
 * The proof uses the existing
   [adelic estimates](../../Core/NumberTheory/Arith/AlgHeight/Budget.lean)

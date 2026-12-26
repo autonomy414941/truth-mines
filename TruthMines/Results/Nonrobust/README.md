@@ -43,12 +43,12 @@ problem matters here.
   returns the old state on every operation.
   [Nguyen and Sutra, PODC 2025, pp. 477–478, 486](https://hal.science/hal-05472541/document#page=2)
   explicitly identify the general deterministic question as open.
-  Their two-shot setting and the repository's [two-shot results](../../TwoShot/README.md)
+  Their two-shot setting and the repository's [two-shot results](../TwoShot/README.md)
   bound accesses per process per instance. There is no such hypothesis here.
 
 ## The model
 
-[Object](../../TwoShot/Machine.lean) has a total transition function of
+[Object](../TwoShot/Machine.lean) has a total transition function of
 state and operation, with **no caller parameter**. A name or role is
 an ordinary argument. Impersonation, repeated calls, guessing and
 withholding calls are all allowed. The tables are computable by finite
