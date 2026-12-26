@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Mixed tensor products without exceptional zeros}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Zero-free regions\enspace / \enspace Mixed tensor products}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries Mixed tensor products without exceptional zeros\par}
+\vspace{2mm}
+\textbf{Abstract.} We give effective logarithmic zero-free regions, without a Landau--Siegel exception, for products of independently varying cuspidal forms on \(\mathrm{GL}_2\) with symmetric powers. We treat three factors of exponents \((1,r,s)\) for \(r=1,2\) and \(s=3,4\), and four factors of exponents \((1,1,r,2)\) for \(r=1,2\). The degrees range from 16 to 36. Neither algebraicity nor temperedness is needed. The proof optimizes simultaneously over the local equality conditions of several Rankin--Selberg inequalities. A finite moment argument keeps the signs of the errors at infinity and gives effective constants. It also allows us to remove two separation conditions in smaller degrees.
+
+\subsection*{\color{pine}1. The zero-free regions}\label{the-zero-free-regions}
+
+Fix a number field \(F\) of degree \(d\). Use unitary normalization, analytic conductor \(C\) as in \cite[§3]{PT}, and write \[
+ D_i(1)=\pi_i,\quad D_i(2)=\mathrm{Sym}^2\pi_i\otimes\omega_i^{-1},\quad
+ D_i(3)=\mathrm{Sym}^3\pi_i\otimes\omega_i^{-1},\quad
+ D_i(4)=\mathrm{Sym}^4\pi_i\otimes\omega_i^{-2},
+\] where \(\omega_i\) is the central character of \(\pi_i\). The even powers have trivial central character. We use \(\boxtimes\) for tensor transfer, and \(\times\) for a Rankin--Selberg product.
+
+\textbf{Theorem 1.} Let the \(\pi_i\) be cuspidal representations of \(\mathrm{GL}_2(\mathbb A_F)\) outside the dihedral, tetrahedral and octahedral types. Assume they are pairwise inequivalent up to idele class twists. Take the following pairs \((P,Q)\) with \(r=1,2\) and \(s=3,4\).
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Number of inputs & \(P\) & \(Q\) & Product degrees \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Three & \(\pi_1\boxtimes D_2(r)\) & \(D_3(s)\) & \(16,20,24,30\) \\
+Four & \(\pi_1\boxtimes D_3(r)\) & \(\pi_2\boxtimes D_4(2)\) & \(24,36\) \\
+\end{longtable}
+
+For every unitary Hecke character \(\chi\) and every real \(t\) set \[
+ \mathcal L=\log\left(e C_\chi(3+|t|)^d\prod_i C_{\pi_i}\right).
+\] Then for an effectively computable \(c_F>0\) the completed function satisfies \[
+ \boxed{\Lambda(\sigma+it,P\times(Q\otimes\chi))\ne0
+              \qquad (\sigma\ge1-c_F/\mathcal L).}
+ \tag{1}
+\] The factors \(P,Q\) are cuspidal and twist-inequivalent, so the product is entire. There is no separation condition on the fourth powers. All conductors and infinite parameters may vary simultaneously. In particular one may take nonalgebraic Maaß forms with trivial central characters and take \(\chi=1\).
+
+\textbf{Two-factor consequence.} Under the same conditions on the original two forms, (1) also holds for \[
+ (\pi_1,D_2(3)),\qquad (D_1(2),D_2(4)).
+ \tag{2}
+\]
+
+\textbf{Comparison.} The general self-dual logarithmic region allows one simple real zero \cite[(1.4)--(1.5)]{S}. The general effective individual bound \cite[(1.6)]{S} can have inverse-power width, and \cite[Theorem 1.2]{S} has ineffective constants and one fixed factor. Thorner--Zhao \cite[Theorem 1.3(1)]{TZ} give several unconditional zero-free regions without exceptions. Their list includes three degree-two forms, two degree-two forms with a degree-three form, and one degree-two form with two symmetric squares. Also see \cite{Z} for the triple product. These results do not include a general cubic or quartic power together with the other two varying forms in Theorem 1, or the two independent degree-six transfers there. The two cases (2) remove, in the indicated nonpolyhedral range, the provisos in \cite[Theorem 1.3(2),(3)]{TZ} concerning a relation between cubic powers or a simultaneous fourth-power and character relation. For the second case of (2) we use \cite{TZ} when the normalized fourth powers differ. We make no assertion about how often the coincidences occur.
+
+We exclude from our priority claim the specializations covered by the recent GRH preprints of Chen \cite{Ch} on classical weight-two forms and Goel \cite{Go} on elliptic curves and \cite{We} on algebraic Weil parameters. Those results are not used. The general nonalgebraic cuspidal inputs here need have no such geometric or Weil description.
+
+\textbf{Method.} At an exceptional zero two traces of mean square at most one must be negatives of one another after conjugation. Several groupings can enforce that constraint simultaneously. We pass to an exact finite distribution of the squared degree-two traces and one signed trace. For example at degree 20 the vanishing conditions force, away from the zero set of an adjoint trace \(a\), both of two squared traces to equal \(a^2-a-1\). The distribution has too little mass left for their second moments. At degree 30 a coincidence of two fourth powers changes one pole count. We then obtain a polynomial of degree nine in one adjoint trace that is positive on its full half-line and has nonpositive average. At degree 36 a different polynomial first reduces the possible nonzero absolute traces to a finite list. The sign restriction on adjoint traces eliminates that list.
+
+\subsection*{\color{pine}2. A uniform moment gap}\label{a-uniform-moment-gap}
+
+Use a fixed list of two, three or four real numbers \(x_i\ge0\) at each point. Write \[
+ a_i=x_i-1,\qquad B_i=x_i^2-3x_i+1=a_i^2-a_i-1.
+\] Fix an equivalence relation \(\sim_4\) on the labels. Equivalent labels have equal \(B\) values and retain this equality on replacing each \(x_i\) by \((x_i-2)^2\). Thus \[
+ i\sim_4 j\quad\Longrightarrow\quad
+ a_i=a_j\quad\text{or}\quad a_i+a_j=1,\ a_i a_j=-1 .
+ \tag{3}
+\] Indeed, for unequal \(x_i,x_j\) their sum is three. The doubled values are then distinct, with sum three, giving \(x_ix_j=1\). In the second alternative both \(B\) values vanish and \((a_i-a_j)^2=5\).
+
+Write \(Y_i(1)=x_i\) and \(Y_i(2)=a_i^2\). Include a real variable \(T\) at each point. The following table describes the target \(Z\), an upper bound for \(T^2\), and a list of additional traces \(W\). The letter \(s\) in the triple row denotes the exponent, independent of the complex variable in an \(L\)-function.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Triple.} Put \(x=x_1,\ y=Y_2(r),\ u=x_3,\ a=a_3,\ B=B_3\). Use \[
+  \begin{array}{c|c|c|c}
+   s&T^2\ \text{at most}& Z& W\\ \hline
+   3&xyu&(a-1)T&T\\
+   4&xy&BT&T,\ aT .
+  \end{array}
+  \] Here and below \(r\in\{1,2\}\).
+\item
+  \textbf{Four inputs.} Put \(x=x_1,\ y=x_2,\ v=Y_3(r),\ w=a_4^2\). Use \(T^2\le xyvw,\ Z=T\), with no additional traces.
+\item
+  \textbf{Two inputs.} In the cubic case put \(x=x_1,\ u=x_2,\ a=a_2\), and use \(T^2\le xu(a-1)^2\). In the quartic case require \(1\sim_4 2\) and use \(T^2\le a_1^2 B_2^2\). Both cases take \(Z=T\) with no additional traces.
+\end{itemize}
+
+An average \(E\) uses common nonnegative weights, with absolute convergence, and may have mass different from one. The required upper bounds have a common tolerance \(\eta\ge0\). \[
+\begin{aligned}
+ E1&\le 1+\eta,\\
+ E a_i,\ E B_i,\ E((a_i-1)B_i),\ E(a_iB_j)&\le\eta &&(\text{all }i,j),\\
+ E(a_i a_j)&\le\eta &&(i\ne j),\\
+ E(B_i B_j)&\le{\bf 1}_{i\sim_4 j}+\eta &&(\text{all }i,j),\\
+ EW&\le\eta &&(\text{each additional trace}).
+\end{aligned}
+\tag{4}
+\]
+
+\textbf{Theorem 2.} There is an effectively computable absolute \(\eta>0\) such that in every case above, (4) implies \[
+ EZ>-1+\eta .
+ \tag{5}
+\] Only upper bounds enter (4). In particular no uniform lower bound for an adjoint value at one is a hypothesis.
+
+\textbf{Reduction to an exact finite average.} Suppose that (5) fails along a sequence \(\eta\downarrow0\). Pass to a single row, exponents and equivalence relation. Since \[
+ x_i^4=13+21a_i+13B_i+6a_i B_i+B_i^2 ,
+ \tag{6}
+\] we have \(E x_i^4\le14+O(\eta)\). The variables in the table give \(|T|,|Z|,|W|\ll (1+\sum_i x_i)^3\). All the expressions to be averaged are absolutely integrable.
+
+We spell out a finite-dimensional compactness argument. Make the list of expectations in (4), (5) and (6), including the constant, a vector of fixed dimension \(D\). Approximate each vector within \(\eta\) in every entry by truncating the sum. If a truncation has more than \(D\) positive weights, its columns are linearly dependent. Subtract a multiple of a dependence, oriented to have a positive entry and scaled by the least ratio of weight to positive entry. This leaves the vector unchanged, keeps all weights nonnegative and kills at least one. Thus at most \(D\) points suffice. Zero weights allow padding with repeated points. The completely zero sum cannot violate (5) for \(\eta<1\).
+
+Take a subsequence on which all \(D\) weights converge and, at each point, \(M=1+\sum_i x_i\) has a finite limit or tends to infinity. At bounded points pass to limits of all variables. At any escaping point the weight is \(O(M^{-4})\) by (6). It contributes zero in the limit to all expressions of growth \(O(M^3)\) or less. Among the remaining expressions the only ones needed in (4) are \(B_i B_j\), whose leading terms \(x_i^2 x_j^2\) are nonnegative, including on the diagonal. Dropping those points preserves every upper bound. This proves that failure implies a finite average satisfying (4) at \(\eta=0\) and \(EZ\le-1\). We use only points of positive weight.
+
+Conversely this reduction gives effectivity once we obtain a contradiction. For each fixed table row the assertion that a nonnegative combination of at most \(D\) columns satisfies (4) and \(EZ\le-1+\eta\) is a first-order sentence in the ordered real field for rational \(\eta\). Test \(\eta=2^{-j}\) by real quantifier elimination until all these finitely many tests are negative. The argument above guarantees termination. Half that \(\eta\) works for arbitrary sums by truncation and linear dependence. No estimate for the running time is needed.
+
+\subsection*{\color{pine}3. Three input traces}\label{three-input-traces}
+
+For the rest of the proof of Theorem 2 suppose we have the exact average in §2. We will use the following observation repeatedly. \[
+ \left.
+ \begin{array}{c}
+ P,Q\ge0,\quad Z_*^2\le PQ\\
+ EP,EQ\le1,\quad EZ_*\le-1
+ \end{array}
+ \right\}\ \Longrightarrow\
+ P=Q=-Z_*\ \text{at every point},\quad EP=EQ=1.
+ \tag{7}
+\] Indeed the nonnegative expression \(P+Q+2Z_*\) has nonpositive average. Its vanishing forces both equalities at a point.
+
+We have \(Y_i(1)=1+a_i\) and \(Y_i(2)=1+a_i+B_i\). Therefore \(E(Y_i(h)Y_j(k))\le1\) for distinct labels, except possibly when \(h=k=2\) and \(i\sim_4 j\). Each time such a product without this exception has average one, \(E1=1\) and \textbf{every} nonconstant trace in its expansion has average zero. This follows by adding the individual upper bounds in (4). Likewise \(E Y_i(h)\le1\). Two more observations are useful: \[
+ \begin{gathered}
+ E1=1,\ Ex_i=1\ \Longrightarrow\ x_i\ \text{is not constant},\\
+ E1=1,\ Ex_i=Ex_j=1,\ i\ne j\ \Longrightarrow\
+ x_i=x_j\ \text{cannot hold at every point}.
+ \end{gathered}
+ \tag{8}
+\] For the first, the value one would give \((a_i-1)B_i=1\) identically. For the second, equality gives \(E a_i^2=E a_i a_j\le0\), contradicting the first.
+
+\subsubsection*{\color{blue}The cubic power}\label{the-cubic-power}
+
+Here \(u(a-1)^2=1+aB\). Use (7) with both triples \((P,Q,Z_*)\) below. \[
+ (xy,\ u(a-1)^2,\ (a-1)T),\qquad
+ (xa^2,\ yu,\ aT).
+ \tag{9}
+\] In the second triple use \(aT=Z+T\). All the upper bounds follow from (4) and the product rule above. If \(r=1\), we can also use \((ya^2,xu,aT)\). Subtracting the two last equalities of squared traces gives \((x-y)(a^2+u)=0\). Since \(a^2+u=u^2-u+1>0\), this contradicts (8) for inputs one and two.
+
+Let \(r=2\), so \(y=b^2\) with \(b=a_2\). We have \[
+ xb^2=u(a-1)^2,\qquad xa^2=b^2u .
+\] At \(u=0\) the second equation gives \(x=0\). At \(u>0\), multiplication of the first equation by \(a^2\) gives \(b^4=a^2(a-1)^2\). Both \((a-1)T\) and \(aT\) are nonpositive by (7). If \(T\ne0\) this implies \(a(a-1)\ge0\). If \(T=0\) the first equality in (9) implies \(a=1\). Thus \[
+ b^2=a(a-1)=1+B\qquad (u>0).
+ \tag{10}
+\] Also \(a=0\) is impossible there by the two displayed equations.
+
+If \(2\sim_4 3\), then \(B=b^2-b-1\), and (10) forces \(b=0\), hence \(a=0\) by (3). This would leave only \(u=0\), while \(Eu=1\) by (9). Otherwise \(E(b^2B)\le0\) by expanding \(b^2=1+b+B_2\). We have \(E b^2=1\) and \(EB=0\) from \(E(xy)=E(xa^2)=1\). Write \(p\) for the weight of \(u=0\), where \(B=1\). As \(E(b^2-1-B)=0\), (10) gives \(E_{u=0} b^2=2p\), with the subscript denoting restriction without renormalization. Consequently \[
+ 0\ge E(b^2 B)=E_{u>0} B^2+p .
+\] Thus \(u>0\), \(B=0\), \(b^2=1\) throughout. Now \(a^2=a+1=u\) and \(xa^2=b^2u\) give \(x=1\), again contradicting (8).
+
+\subsubsection*{\color{blue}The fourth power}\label{the-fourth-power}
+
+Apply (7) first to \((xy,B^2,BT)\). In particular \[
+ xy=B^2,\qquad BT=-B^2,\qquad E(xy)=E B^2=1.
+ \tag{11}
+\] Suppose \(r=1\), or \(r=2\) with \(2\not\sim_4 3\). We can use (7) again with \((xa^2,ya^2,a^2 T)\) since \(a^2T=Z+T+aT\). Wherever \(a\ne0\) we thus have \(x=y=-T\). By (11), including its case \(B=0\), this gives \[
+ x=y=B\ge0\quad(a\ne0),\qquad xy=1\quad(a=0).
+ \tag{12}
+\] All of \(Ex,Ey,E1\) equal one. We have \(Ea=EB=E(xa)=0\) since \(E(xa^2)=1\). Moreover \(E(x^2a)\le0\) since \(x^2=2+3a_1+B_1\). At \(a\ne0\) we have the signed inequality \[
+ (2-a)(B^2-B)=-(a-2)^2(a+1)B\le0 ,
+\] using exactly the lower bound \(a\ge-1\). Write \(p\) for the weight of \(a=0\). Since \(B=-1\) there, we get \[
+ 2(1-2p)=2E_{a\ne0}(B^2-B)
+       \le E_{a\ne0}a(B^2-B)=E(x^2a)-E(xa)\le0 .
+\] On the other hand \(E_{a\ne0} B=p\), so (12) and the arithmetic-geometric mean give \[
+ 2=E(x+y)\ge 2p+2p.
+\] Both inequalities must be equalities. Thus \(x=y=1\) at \(a=0\), and \(x=y\) everywhere. In particular \(Ex^2=E(xy)=1=Ex\), contrary to (8).
+
+\textbf{The remaining coincidence.} Suppose \(r=2\) and \(2\sim_4 3\). Now \(y=b^2\) with \(b=a_2\), and \(B=b^2-b-1\). Put \(A=a_1,\ C=B_1,\ h=(a+b)/2\). Since \(xb^2=B^2\) we cannot have \(b=0\). If \(a\ne b\), (3) gives \(B=x=0\). In particular \(xa^2=xb^2\) at every point, so both expressions have average one. Hence \(EA=EB=E(Ah)=E(AB)=0\). We claim the polynomial \[
+ J=h+7ab+2C+5Ch-4B-3A-2Ah-3AB
+ \tag{13}
+\] is everywhere positive. This suffices since \(EJ\le0\) by (4).
+
+If \(a\ne b\), then \(h=1/2,\ ab=-1,\ C=1,\ A=-1\), giving \(J=2\). Otherwise put \(a=b\) and substitute \(x=B^2/b^2\). Expansion gives \[
+ b^4 J=5b^9-21b^8-6b^7+75b^6+20b^5-69b^4-32b^3+18b^2+13b+2=:G(b).
+\] To verify positivity for \(b\ge-1\), on \([c,d)\) write \(b=(c+dz)/(1+z)\) with \(z\ge0\). The minimum coefficient of \((1+z)^9G((c+dz)/(1+z))\) is given below. In the last row use \(G(3+z)\) instead.
+
+\begin{longtable}[]{@{}lrlr@{}}
+\toprule\noalign{}
+\([c,d)\) & Minimum coefficient & \([c,d)\) & Minimum coefficient \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\([-1,-1/2)\) & \(97/512\) & \([1/2,1)\) & \(5\) \\
+\([-1/2,-1/4)\) & \(745/8192\) & \([1,2)\) & \(5\) \\
+\([-1/4,0)\) & \(27335/262144\) & \([2,3)\) & \(596\) \\
+\([0,1/2)\) & \(2\) & \([3,\infty)\) & \(5\) \\
+\end{longtable}
+
+For instance the contribution of a monomial \(G_j b^j\) to coefficient \(k\) is \(G_j\sum_i\binom ji c^{j-i}d^i\binom{9-j}{k-i}\). All entries are positive. This proves the claim and finishes the triple cases.
+
+\subsection*{\color{pine}4. Four input traces}\label{four-input-traces}
+
+The two applications of (7) to \((xv,yw,T)\) and \((xw,yv,T)\) always hold. Write \(S=x+y,\ H=v+w,\ U=xy\). We have \(Ex=Ey=Ev=Ew=E1=1\). Furthermore \(E x^2,E y^2\le2\), and \(E(xy)\le1\).
+
+Suppose first that \(r=2\) and \(3\sim_4 4\). Write \(s=a_3,\ t=a_4\), so \(v=s^2,\ w=t^2\). In this case \(E(vw)\) could exceed one. Instead, wherever \(s\ne t\) we have \((s-t)^2=5\) and \(v\ne w\) by (3). Adding the relevant equalities \(xv=yw\) and \(yv=xw\) gives \(S(v-w)=0\). The weight of \(S=0\) is therefore at least \[
+ \tfrac15 E(s-t)^2=\tfrac15(2-2E(st))\ge2/5 .
+\] It is also at most \(E(1-S/3)^2\le1-4/3+6/9=1/3\). This is impossible.
+
+In all other cases use (7) also with \((xy,vw,T)\). Thus \[
+ xv=yw=xw=yv=xy=vw=-T .
+ \tag{14}
+\] At a point with a zero among \(x,y,v,w\) at most one entry can be nonzero. Otherwise all four entries are equal. Moreover \(E(a_1 a_2)=0\). If \(1\sim_4 2\), (3) gives \(x=y\) everywhere since the unequal alternative has \(xy=1\), and (8) applies. Assume \(1\not\sim_4 2\).
+
+Consider \[
+ K=(4-2S-H+2U)^2+4U(H-S).
+\] The second term vanishes everywhere by (14). Yet direct expansion gives \[
+ K=-8+H^2-16(a_1+a_2)+4(a_1+a_2)H-12a_1a_2+4B_1B_2 .
+ \tag{15}
+\] The expectations of \(a_i H\) for \(i=1,2\) are zero by the first two applications of (7), and \(E B_1B_2\le0\). Hence \[
+ 0\le EK\le -8+E v^2+E w^2+2 .
+\] An ordinary squared trace \(x_i\) has second moment at most two. A squared adjoint trace \(a_i^2=1+a_i+B_i\) has second moment at most three, by squaring this identity and using (4). This proves a contradiction for \(r=1\).
+
+For \(r=2\) the last bound forces \(K=0\) at every point. Again write \(s=a_3,t=a_4\). The polynomial \[
+ J=s+t+3(B_1B_2-a_1a_2)-(v+w)/4
+\] has expectation at most \(-1/2\). On the other hand \(4-2S-H+2U=0\) leaves only the following possibilities.
+
+\begin{itemize}
+\tightlist
+\item
+  On either of the first two axes the nonzero coordinate is \(2\), and \(J=0\).
+\item
+  On either of the last two axes the nonzero coordinate is \(4\). The corresponding adjoint trace is \(2\) since it is at least \(-1\). Then \(J=1\).
+\item
+  On the diagonal of common value \(q\) we have \(2(q-1)(q-2)=0\). For \(q=1\) we have \(B_1B_2-a_1a_2=1\) and \(J\ge1/2\). For \(q=2\) we have \(s=t=\sqrt2\) and \(J=2\sqrt2-1\).
+\end{itemize}
+
+This contradiction proves the four-input cases.
+
+\subsection*{\color{pine}5. Two input traces}\label{two-input-traces}
+
+In the cubic case (7) gives \(x=u(a-1)^2\) everywhere and \(Ex=E1=1\). We have \((4-u)x\le4\) since \[
+ (4-u)u(u-2)^2=4-((u-2)^2-2)^2 .
+\] Consequently \(3x^2-4x\le x^2a\) with \(E(x^2a)\le0\). Write \(A=a_1,\ C=B_1\). We obtain \[
+ 0\le E\left[-(3x^2-4x)+\tfrac3{16}(1+2A+2C)^2\right].
+\] Here \(3x^2-4x=2+5A+3C\) and the square expands to \(5+8A+16C+4C^2+8(A-1)C\). Since \(EA=0\), the right hand side is at most \(-2+27/16<0\).
+
+In the quartic coincidence case (7) gives \(a_1^2=B_2^2\) everywhere, with mean one. At unequal adjoint traces, (3) would force \(B_2=0\) and \(a_1\ne0\). Thus \(a_1=a_2\) throughout, contradicting \(E(a_1a_2)\le0\). This finishes the proof of Theorem 2. \(\square\)
+
+\subsection*{\color{pine}6. Realization by automorphic forms}\label{realization-by-automorphic-forms}
+
+Absorb the height in \(\xi=\chi|\cdot|^{it}\). Take a common finite set \(\mathcal S\) of finite places consisting of the ramification sets of the inputs, twists and transfers in use and the places above two. Use all pairs \((v,k)\) with \(v\notin\mathcal S\), \(k\ge1\), and put \(q=Nv\). At this pair let \(t_i\) be the trace of the \(k\)-th power of the local parameter of \(\pi_i\), and put \(x_i=|t_i|^2\). If \(\alpha,\beta\) are the two original eigenvalues, unitarity gives \[
+ \overline{t_i}=t_i/(\alpha\beta)^k,\qquad
+ x_i=2+(\alpha/\beta)^k+(\beta/\alpha)^k .
+\] This uses the dual multiset identity and allows non-tempered parameters. At \(2k\) the squared trace is \((x_i-2)^2\). The traces of \(D_i(1),\ldots,D_i(4)\) are \[
+ t_i,\quad a_i,\quad t_i(a_i-1),\quad B_i.
+ \tag{16}
+\] Use equality of \(D_i(4)\) as the equivalence relation \(\sim_4\). It gives the required identities at both powers.
+
+\textbf{Auxiliary functions.} The standard transfers \(D_i(j)\) are cuspidal by \cite[Lemma 3.2]{TZ}. The adjoints \(D_i(2)\) are pairwise twist-inequivalent, and the tensor transfers displayed in Theorem 1 are cuspidal by \cite[Theorem 3.7]{TZ}. Use the incomplete Dedekind zeta function for \(1\) and the standard functions of the two even powers for \(a_i,B_i\). For ordinary products of traces use their Rankin--Selberg functions. Both even powers are self-dual. The Rankin--Selberg pole criterion \cite[§3]{PT} gives precisely the pole allowances on the right of (4) before adding \(\eta\). In particular \(B_iB_j\) has a pole contribution one exactly for equivalent labels. Equality after a pure norm twist of these two degree-five forms already implies equality by their trivial central characters. The diagonal \(a_i B_i\) comes from degrees three and five and has no pole.
+
+For \((a_i-1)B_i\) use the incomplete quotient \[
+ \frac{L^{\mathcal S}(z,D_i(2)\times D_i(4))}
+      {L^{\mathcal S}(z,D_i(4))}.
+ \tag{17}
+\] The full quotient is holomorphic for \(\Re z>56/65\) by \cite[Corollary 3.6]{TZ}. The deleted local factors preserve holomorphy there. The reciprocal local polynomial for the numerator is entire, and the standard local factor of the denominator has no pole to the right of \(1/2\) by \cite[(3.3)]{PT}.
+
+For a triple write \(d_2\) for the trace of \(D_2(r)\) at this prime power and \(\xi_k=\xi_v(\varpi_v)^k\). In the cubic case set \(T=\Re(\xi_k t_1d_2 t_3)\), and in the quartic case set \(T=\Re(\xi_k t_1d_2)\). The target trace has real part \(Z\) in §2. The additional trace \(T\) in the first case comes from \(P\times(\pi_3\otimes\xi)\), of unequal degrees. In the second case use the standard function of \(P\otimes\xi\) for \(T\) and the function of \(P\times(D_3(2)\otimes\xi)\) for \(aT\). These are entire. For the other rows take \(T\) to be the real part of the twisted product trace itself. The unramified eigenvalue rule gives all pointwise bounds for \(T^2\).
+
+\textbf{Excluding a polar pairing.} Unequal degrees suffice except for the products of degree sixteen and thirty-six in Theorem 1. In the first case the exterior square of the tensor of two degree-two parameters, after dividing by the determinants, gives the sum of their adjoint parameters. The exterior square for \(D_3(3)\) gives \(1\boxplus D_3(4)\) up to a character, by taking two-element products of its four eigenvalues. A twist relation therefore identifies an isobaric sum of degrees \(3,3\) with one of degrees \(1,5\), up to twist, away from \(\mathcal S\). Strong multiplicity one and uniqueness of cuspidal support rule this out. We only need the displayed isobaric sums.
+
+For degree thirty-six suppose the two tensor transfers are twists. Then \(xv=yw\) at every good prime power in the notation of §2. Use the artificial real trace \(T=-xv\) in the four-input row. It has \(T^2=xyvw\). For these \textbf{fixed} data let \(E_\lambda\) use weights \[
+ \lambda(\log q)q^{-k(1+\lambda)}\qquad(\lambda>0).
+\] The nonvanishing at one for standard and Rankin--Selberg functions \cite[§§1--2]{TZ} and the pole criterion give all of (4) up to \(o(1)\) as \(\lambda\downarrow0\). The deleted factors are regular and nonvanishing at one by the local bounds \cite[(3.3),(3.7)]{PT}. In particular \(E_\lambda(xv)\to1\) by expanding \(xv=(1+a_1)(1+a_3+B_3)\). This contradicts Theorem 2. Every transfer in the table is a twist of its own contragredient by (16) and strong multiplicity one. This proves the required absence of poles also after any unitary twist.
+
+\subsubsection*{\color{blue}Uniform local analysis at one}\label{uniform-local-analysis-at-one}
+
+We include details to make effectivity explicit. For any of the incomplete ordinary functions \(D(z)\) above, including the target, let \(r\) be its pole order at one. Put \(w=200(z-1)\) and \(f(w)=w^r D(1+w/200)\). Then \(f\) is holomorphic on a neighborhood of \(|w-1|\le12\), nonzero on the part with \(\Re w>0\), and \[
+ |f(w)|\le e^L|f(1)|,\qquad L=C_F^*\mathcal L\ge1
+ \tag{18}
+\] with an effective common \(C_F^*\).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  All analytic conductors have logarithm \(O_F(\mathcal L)\) by \cite[(2.8), Lemma 3.4 and Theorem 3.7]{TZ} and \cite[(3.10)]{PT}. In particular \(C_\xi\ll_F C_\chi(3+|t|)^d\). The transfers of degrees two by two and two by three have the local factors of their Rankin--Selberg product. The sum of \(\log Nv\) over \(\mathcal S\) is \(O_F(\mathcal L)\) by divisibility of the conductor by all ramified primes.
+\item
+  With the normalization of \cite{PT} a continuous norm twist is moved to the imaginary part of the argument. The conductor at the shifted height is exactly the conductor with this twist included, by the archimedean parameter formula. On \(|w-1|\le24\) the real part of \(z\) is at least \(177/200>56/65\). For each standard or Rankin--Selberg factor after pole removal we have the upper bound \(\exp(O_F(\mathcal L))\) by \cite[Lemma 3.1]{PT}. Removing the bad Euler factors costs at most this again. Indeed the reciprocal polynomial at each prime has bounded degree and each root parameter is bounded by \(q\) by \cite[(3.3), (3.7)]{PT}. The ratio between the pole-removing factors here and in \cite{PT} is bounded on this disk.
+\item
+  At \(w=1\) the same bound holds for the reciprocal. For an incomplete product of \(\tau,\tau'\) use the good-prime inequality \[
+   |\log L^{\mathcal S}(z,\tau\times\tau')|
+   \le \tfrac12\log L(z,\tau\times\widetilde\tau)
+  +\tfrac12\log L(z,\tau'\times\widetilde{\tau'})
+  \] at \(z=1+1/200\). Use the Euler logarithm, \(2|ab|\le |a|^2+|b|^2\), and nonnegativity on the omitted diagonal prime powers \cite[Lemma 2.2]{TZ}. The last two functions have the upper bound in step 2 at this fixed point. The same argument applies with a trivial one-dimensional factor.
+\item
+  For (17) the numerator and denominator separately have these estimates. To bound their holomorphic quotient on \(|w-1|\le12\), take a circle of radius between \(20\) and \(24\) centered at one avoiding zeros of both. Jensen's formula gives a lower bound \(-O_F(\mathcal L)\) for the mean log modulus of the denominator. The positive part is already bounded above by \(O_F(\mathcal L)\), so the mean negative part is also \(O_F(\mathcal L)\). The positive log modulus of the quotient has the same mean bound. The Poisson majorant on the inner disk has kernel at most \((20+12)/(20-12)=4\). This gives the required upper bound. The lower bound at one follows by division.
+\end{enumerate}
+
+For \(0<\ell\le1\) take weights \(\mu_{v,k}=(\ell\log q/200)q^{-k(1+\ell/200)}\) and denote the corresponding sum by \(E\). Each represented trace \(Y\) satisfies \[
+ EY=r-\ell\Re(f'(\ell)/f(\ell))\le r+10L\ell .
+ \tag{19}
+\] The equality follows by absolute convergence and the logarithmic derivative formula \cite[(2.5)--(2.6)]{TZ}. If \(f(-h)=0\) with \(0\le h\le1\), subtract \(\ell/(\ell+h)\) from the right side.
+
+Here is a direct proof of the inequality. Divide out each zero \(\rho\) with \(|\rho-1|<4\), with multiplicities, using \((w-\rho)/4\). Each step decreases the relative boundary bound by at least a factor two without decreasing the absolute value at one. The process terminates by maximum modulus. Each removed factor contributes \(\Re(1/(\ell-\rho))\ge0\) to the original real logarithmic derivative since \(\Re\rho\le0\). A designated zero \(-h\) contributes \(1/(\ell+h)\). For the remaining zero-free function \(g\) the logarithm of \(g(w)/g(1)\) vanishing at one has real part at most \(L\) on \(|w-1|<4\). Borel--Carathéodory gives modulus at most \(2L\) on \(|w-1|\le2\). Cauchy's estimate on the unit circle about \(\ell\) proves (19).
+
+Choose the constant of Theorem 2 with \(0<\eta\le1/2\). At \(\ell=\eta/(40L)\) all the bounds (4) hold. A target zero at \(-h\) with \(0\le h\le\eta\ell/4\) would give \[
+ EZ\le \eta/4-1+h/\ell\le-1+\eta/2 ,
+\] contradicting (5). The reciprocal gamma and omitted finite factors are entire, so any zero of the completed function would give a zero here as well. Restoring the scale \(200\) gives (1). For the second case of (2) with distinct fourth powers invoke \cite[Theorem 1.3(3)]{TZ} after absorbing \(t\) and the determinant shifts into the variable character. This finishes the proof. \(\square\)
+\small\let\originalbibliography\thebibliography\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{1pt}}\setlength{\parskip}{1pt}
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
