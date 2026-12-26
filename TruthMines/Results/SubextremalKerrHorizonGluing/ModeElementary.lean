@@ -110,8 +110,9 @@ def realNeg (h : Background κ α r) : Background κ α (fun x => -r x) := by
 def realDiv (h : Background κ α r) (k : Background κ β u)
     (hne : ∀ x, band x → u x ≠ 0) (he : α - β = γ) :
     Background κ γ (fun x => r x / u x) := by
+  refine ⟨convolution h.val (reciprocal k.val), ?_⟩
   simp_rw [div_eq_mul_inv]
-  exact h.realMul (k.inverse hne) he
+  exact (h.realMul (k.inverse hne) he).spec
 
 def normalCoord (κ : ℝ) : Background κ (-κ) (fun x => x 0) := by
   refine ⟨fun n _ => if n = 1 then 1 else 0, ?_⟩

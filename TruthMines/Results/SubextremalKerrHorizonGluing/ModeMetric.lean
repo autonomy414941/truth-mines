@@ -45,13 +45,15 @@ def times (h : Background κ 0 r) (k : Background κ 0 s) :
 def div (h : Symbol κ α m r s) (k : Background κ β u)
     (hne : ∀ x, band x → u x ≠ 0) (he : α - β = γ) :
     Symbol κ γ m (fun x => r x / u x) (fun x => s x / u x) := by
+  refine ⟨convolution h.val (reciprocal k.val), ?_⟩
   simp_rw [div_eq_mul_inv]
-  exact h.right (k.inverse hne) he
+  exact (h.right (k.inverse hne) he).spec
 
 def divConst (h : Symbol κ α m r s) (c : ℝ) :
     Symbol κ α m (fun x => r x / c) (fun x => s x / c) := by
+  refine ⟨convolution h.val (base fun _ => ((c⁻¹:ℝ):ℂ)), ?_⟩
   simp_rw [div_eq_mul_inv]
-  exact h.right (constant κ c⁻¹) (add_zero _)
+  exact (h.right (constant κ c⁻¹) (add_zero _)).spec
 
 def timesConst (c : ℝ) (h : Symbol κ α m r s) :
     Symbol κ α m (fun x => c * r x) (fun x => c * s x) :=

@@ -94,8 +94,9 @@ def stageThree (G : Stationary κ J) (h : Regular J) (H : Wave κ α m R S) (μ 
   let lin := G.stage2.curv hg H 0 1
   let t := (lin.project.timesConst (1/2)).castRate (show α + κ + 0 = α + κ from add_zero _)
   let z : Symbol κ (α + κ) m (fun x => 0 * R.Ω₀ (projH4 x)) (fun x => 0 * S.Ω₀ (projH4 x)) := by
+    refine ⟨0, ?_⟩
     simp only [zero_mul]
-    exact Symbol.zero _ _ _
+    exact (Symbol.zero _ _ _).spec
   exact ⟨H.lapse, H.g22, H.g23, H.g33, H.b12, H.b13, H.k22, H.k23, H.k33,
     (t.sub z).divConst μ, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
     Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
