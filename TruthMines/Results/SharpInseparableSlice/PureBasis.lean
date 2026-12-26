@@ -130,7 +130,7 @@ theorem imperfection_degree_extension (L : Type) [Field L] [Algebra K L]
     exact (congrArg Subtype.val (eK.apply_symm_apply x)).symm)
   have hd : finrank K L=finrank F P := Algebra.finrank_eq_of_equiv_equiv eK eL (by
     ext x
-    change eL (algebraMap K L x)=eL (algebraMap K L (eK.symm (eK x)))
+    change eL (algebraMap K L (eK.symm (eK x)))=eL (algebraMap K L x)
     rw [RingEquiv.symm_apply_apply])
   letI : FiniteDimensional F K := Module.finite_of_finrank_pos (by
     change 0<finrank (powerSubfield K p) K

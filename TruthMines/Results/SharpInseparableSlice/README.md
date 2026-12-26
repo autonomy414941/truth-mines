@@ -10,7 +10,13 @@ extension to the algebraic closure by d / V(d,r). Conversely, for every
 constant less than 1/(d V(d,r)), a genuine single order-d tensor over the
 same field exhibits a larger loss. Thus the worst possible loss is
 determined by this ordinary real volume up to a factor d^2 independent of
-r and p. This is not a claim to determine the exact optimum constant.
+r and p. If C(d,r) denotes the optimal loss constant, the classical
+Cramer large-deviation theorem applied to independent uniform [0,1]
+variables identifies its exponential growth base as exp(I(1/d)), where
+I(x) is the rate function of a uniform variable. In particular for d=3
+the base is approximately 1.19, not 3. The finite-r volume sandwich is
+the formal claim; this asymptotic interpretation is explanatory.
+This is not a claim to determine the exact optimum constant.
 
 The common-box definition is the usual tensor-subspace slice rank:
 annihilators of the input subspaces yield the corresponding slice ideal,
@@ -46,10 +52,22 @@ into pairs; on each pair take the triangle with nonnegative coordinates
 and sum at most 2/d. Its area is 2/d^2, and an odd last coordinate uses
 the interval [0,1/d]. Therefore V >= 2^floor(r/2)/d^r. The new bound
 improves the older d^(r+1) bound by an exponentially growing factor.
+The old upper bound is for a single tensor over an infinite ground field
+and any extension; the new upper bound is simultaneous over arbitrary
+rectangular spaces for the algebraic closure and includes finite fields.
+The binary trilinear witness in InseparableSlice uses 3m independent
+active parameters over a fixed infinite-imperfection ground field and
+gives a loss at least (32/27)^m/3. SliceBoundary also establishes
+unboundedness at infinite imperfection. Neither is a matching finite-r
+bound over every field. At r=0 our upper bound d is weaker than the
+known perfect-field bound d/2, and does not claim novelty there. The
+factors d in the two sides arise from the finite simple extension
+step and from the d-slot witness box, respectively.
 
-The combinatorial input is a uniform coupling of bounded integer layers,
-as studied by Keevash--Lim, arXiv:2605.00816v2, Theorem 1.5 and Corollary
-2.4. We obtain it by two-coordinate resampling: the normalized
+The combinatorial input is a uniform coupling of bounded integer layers.
+Keevash--Lim, arXiv:2605.00816v2, Theorem 1.5 and Corollary 2.4,
+establish the three-exact-layer coupling and its additive form.
+We construct the required d+1-row coupling by two-coordinate resampling: the normalized
 factorial-pairing construction already in TruncatedRank supplies the
 bounded-simplex coupling, now shared in Core. Each row has precisely
 its own symmetric, irreducible conditional-resampling kernel.
@@ -83,5 +101,13 @@ assumption is made.
   the finite lower-tail cardinality, and the same volume limit yields
   the asserted lower bound.
 
-The result is about ordinary slice rank, not G-stable rank, asymptotic
+The result is the quantitative correction of the unrestricted published
+Chen--Ye constant: the dependence on finite imperfection degree is
+necessary and has the above matching exponential rate. It is about
+ordinary slice rank, not G-stable rank, asymptotic
 tensor powers, partition rank, or a restricted class of tensor spaces.
+Barez, hexagon:2612.01299v1, Proposition 9.1, concerns asymptotic support/
+flag slice rank, not ordinary field descent. The latest Chen--Ye arXiv
+version and journal article were checked 2026-12-26; no erratum was
+found. The general mathematical prior and the active repository results
+were checked; no exhaustive claim about unindexed manuscripts is made.

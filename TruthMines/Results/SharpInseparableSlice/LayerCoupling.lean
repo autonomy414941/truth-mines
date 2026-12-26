@@ -19,7 +19,7 @@ open scoped Classical
 
 noncomputable section
 
-variable {I : Type*} [Fintype I]
+variable {I : Type} [Fintype I]
 
 def Mat (r M : ℕ) (s : I → ℕ) :=
   {x : ∀ i, Row r M (s i) // ∀ j, ∑ i, val (x i) j = M}

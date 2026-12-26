@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Balance
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.BigOperators.Field
 
 /-! Fractional matchings on the integer simplex with uniform marginals. -/
 
@@ -89,14 +90,16 @@ def Covers (D : ℕ) (w : I → ℕ → ℝ) : Prop :=
 theorem uniform_bound (hm : 2 ≤ Fintype.card I) (hw : Widths D h)
     {w : I → ℕ → ℝ} (hc : Covers D w) :
     1 ≤ ∑ i, prefixSum (w i) (h i) / (h i + 1 : ℝ) := by
-  obtain ⟨P,hp⟩ := balanced_exists hm hw
-  apply le_of_mul_le_mul_left _ (total_pos hp)
-  rw [mul_one,mul_sum]
-  simp_rw [← uniform hp]
-  rw [sum_comm (s := univ)]
-  refine sum_le_sum fun e he => ?_
-  rw [← mul_sum]
-  exact le_mul_of_one_le_right (mass_pos hp e he).le (hc e (hp.total e he))
+  obtain ⟨s,μ,hμ0,hμ1,hμ2,hμ3⟩ := exists_simplex_weights hm hw
+  calc
+    1 = ∑ e ∈ s, μ e := hμ1.symm
+    _ ≤ ∑ e ∈ s, μ e * ∑ i,w i (e i) := by
+      exact sum_le_sum fun e he => le_mul_of_one_le_right (hμ0 e he) (hc e (hμ2 e he).1)
+    _ = ∑ i, ∑ e ∈ s, μ e * w i (e i) := by
+      simp_rw [mul_sum]
+      rw [sum_comm]
+    _ = ∑ i, prefixSum (w i) (h i) / (h i + 1 : ℝ) :=
+      sum_congr rfl fun i _ => hμ3 i (w i)
 
 def objective (C : I → ℝ) (h : I → ℕ) := ∑ i, C i / (h i + 1 : ℝ)
 

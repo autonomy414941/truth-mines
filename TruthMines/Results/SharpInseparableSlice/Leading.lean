@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.SharpInseparableSlice.Statement
+public import TruthMines.Results.SharpInseparableSlice.CommonRank
 public import Mathlib.RingTheory.AlgebraTower
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic

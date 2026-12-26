@@ -135,7 +135,7 @@ private theorem avg_mass (P : A → A → ℝ) (hP : ∀ a, IsMass (P a))
   unfold avg
   rw [← sum_div, sum_comm]
   simp_rw [fun k => (h k).2]
-  simp [Nat.cast_add]
+  simp [Nat.cast_add,show (n:ℝ)+1≠0 by positivity]
 
 private theorem avg_diff (P : A → A → ℝ) (μ : A → ℝ) (n : ℕ) (a : A) :
     act P (avg P μ n) a - avg P μ n a =
