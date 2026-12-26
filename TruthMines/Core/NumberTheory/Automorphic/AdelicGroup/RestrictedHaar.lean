@@ -24,13 +24,15 @@ instance restrictedAdelicGLMeasurableSpace (n : ℕ) :
 instance restrictedAdelicGLBorel (n : ℕ) :
     BorelSpace (RestrictedAdelicGL n K) := ⟨rfl⟩
 
-local instance (n : ℕ) (v : Place K) : SecondCountableTopology (PlaceGL n v) :=
+theorem placeGL_secondCountable (n : ℕ) (v : Place K) : SecondCountableTopology (PlaceGL n v) :=
   generalLinearGroup_secondCountable n
 
-local instance (n : ℕ) (v : Place K) : LocallyCompactSpace (PlaceGL n v) := by
+theorem placeGL_locallyCompact (n : ℕ) (v : Place K) : LocallyCompactSpace (PlaceGL n v) := by
   let : LocallyCompactSpace (Matrix (Fin n) (Fin n) v.Completion) :=
     inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → v.Completion))
   exact inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) v.Completion)ˣ)
+
+attribute [local instance] placeGL_secondCountable placeGL_locallyCompact
 
 local instance (n : ℕ) : Fact (∀ v : Place K,
     IsOpen (placeGLSubgroup n v : Set (PlaceGL n v))) :=
