@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 
 @[expose] public section
@@ -38,12 +39,45 @@ def overlapCorrelation (b : ℝ) (x y : Site4D (box n)) : ℝ :=
   ∫ U, (∫ W, conditionalWeight b U W * (overlap U (refresh U W) x *
     overlap U (refresh U W) y) ∂configHaar 2 (box n)) ∂wilsonMeasure 2 (box n) b
 
+/-- Real coordinates of a temporal spin in the fundamental representation. -/
+def spin (x : Site4D (box n)) (i : Fin 4) (W : Field n) : ℝ :=
+  let u := (W (x,0)).1
+  ![(u 0 0).re, (u 0 0).im, (u 0 1).re, (u 0 1).im] i
+
+def slabMean (b : ℝ) (U : Field n) (f : Field n → ℝ) : ℝ :=
+  ∫ W, conditionalWeight b U W * f W ∂configHaar 2 (box n)
+
+/-- Conditional covariance given the complementary links. -/
+def slabCov (b : ℝ) (U : Field n) (x y : Site4D (box n)) (i j : Fin 4) : ℝ :=
+  slabMean b U (fun W => spin x i W * spin y j W) -
+    slabMean b U (spin x i) * slabMean b U (spin y j)
+
+def axisDist (a b : ZMod n) : ℕ := min (a-b).val (b-a).val
+
+/-- Exact relation to the charged two-spin matrix. -/
+def replicaIdentity : Prop :=
+  ∀ (L : ℕ) [NeZero L], 4 ≤ L → ∀ b : ℝ, ∀ x y : Site4D (box L), x 0 = 0 → y 0 = 0 →
+    overlapCorrelation b x y =
+      (∫ U, ∑ i, ∑ j, slabCov b U x y i j ^ 2 ∂wilsonMeasure 2 (box L) b) ∧
+    0 ≤ overlapCorrelation b x y ∧ overlapCorrelation b x y ≤ 1
+
+/-- Exponential decay along each coordinate in the Dobrushin regime. -/
+def strongCouplingDecay : Prop :=
+  ∀ (L : ℕ) [NeZero L], 4 ≤ L → ∀ b : ℝ, 0 ≤ b → 6 * Real.tanh b < 1 →
+    ∀ x y : Site4D (box L), x 0 = 0 → y 0 = 0 → ∀ a : Fin 4,
+      overlapCorrelation b x y ≤
+        256 * (6 * Real.tanh b) ^ (2 * axisDist (x a) (y a))
+
 /-- Uniform long-range replica order at weak coupling on the periodic four-torus.
 The two sites are specified before averaging, with arbitrary spatial separation. -/
-def Claim.weakCouplingOrder : Prop :=
+def weakCouplingOrder : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ B : ℝ, ∃ n₀ : ℕ, ∀ b : ℝ, B ≤ b →
     ∀ (L : ℕ) [NeZero L], Even L → n₀ ≤ L →
     ∀ x y : Site4D (box L), x 0 = 0 → y 0 = 0 →
       1 - ε ≤ overlapCorrelation b x y
+
+/-- The two regimes of temporal replica overlap for the pure, isotropic Wilson law. -/
+def Claim.replicaOrder : Prop :=
+  replicaIdentity ∧ strongCouplingDecay ∧ weakCouplingOrder
 
 end TruthMines.Results.WilsonSlabOverlap

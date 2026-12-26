@@ -42,7 +42,8 @@ approaching one, even for sites specified before sampling the disorder.
 The proof compares the logarithmic derivatives of the two Wilson
 weights along a column of spatial plaquettes. Their difference detects
 a relative adjoint rotation. A multiscale majority argument controls
-the remaining center signs. The result rules out absolute conditional
+the remaining center signs. The same correlation decays exponentially
+at strong coupling. The result rules out absolute conditional
 two-point decay in the height-one area-law argument at sufficiently
 weak coupling. It leaves the unconditioned physical gap open.
 \end{abstract}
@@ -86,14 +87,49 @@ such that for all $b\ge b_0$, even $L\ge L_0$, and spatial sites $x,y$,
 \[
   1-\epsilon\ \le\ \E q_x q_y\ =\ \E\|C_{xy}(S)\|_{\HS}^2\ \le\ 1 .
 \]
+For $L\ge4$ let $d$ denote the periodic maximum coordinate distance
+between the two sites. If $0\le b$ and $r=6\tanh b<1$, then
+\[
+  0\ \le\ \E q_x q_y\ \le\ 256\,r^{2d}.
+\]
 \end{thm}
 
-Averaging over both sites gives the same bounds on
-$\E (L^{-3}\sum_x q_x)^2$, the normalized second moment of the
-overlap studied numerically by Grady \cite[pp.~3--5]{Grady}.
-The theorem proves low-temperature order of that observable. It
-does not locate a transition or distinguish a spin glass from
-ferromagnetic order in a particular gauge.
+Equivalently, the spatially averaged second moment tends to one in the
+uniform weak-coupling limit. Indeed, writing $M=L^{-3}\sum_z q_z$,
+translation invariance and
+$1-ab\le(1-ac)+(1-bc)$ for $a,b,c\in[-1,1]$ give
+$1-\E q_x q_y\le2(1-\E M^2)$. At the other end of the coupling
+range $\E M^2\to0$ with the volume by summing the exponential bound.
+These are two regimes for the observable measured by Grady
+\cite[pp.~3--5]{Grady}. We do not determine a critical parameter or
+assert a thermodynamic singularity.
+
+\paragraph{Strong-coupling proof.}
+In \eqref{cond} changing one of six neighbors changes the single-spin
+log weight by at most $2b$. The total variation change is at most
+$\tanh b$. Indeed the normalized likelihood ratio lies in an interval
+$[a,c]$ with $c/a\le e^{4b}$ and mean one. Its mean positive excess
+above one is at most $(1-a)(c-1)/(c-a)$ by linear interpolation
+when $a<c$. Maximizing gives $(e^{2b}-1)/(e^{2b}+1)$.
+
+For completeness, track how the oscillation of one real coordinate of
+$s_x$ propagates when integrating one spin at a time, keeping the factor
+at $y$ fixed. The initial oscillation bound is two at $x$ and zero
+elsewhere. A single-site conditional average removes the bound at that
+site and adds at most $\tanh b$ times the removed bound at each
+neighbor, by the variation estimate. For $d$ rounds update each site
+carrying positive bound at the start of a round once, in any order.
+The set of sites scheduled in round $j$ is within distance $j-1$ of
+$x$, since each addition is to a neighbor of a scheduled site. Thus
+$y$ is never updated. Each round reduces the total by a factor at most
+$r$, since the amount removed is at least the starting total. These
+conditional averages preserve the integral of the product with the
+coordinate at $y$, and also the zero mean of the first factor. Its
+final supremum norm is at most its total oscillation bound $2r^d$.
+This suffices for the stated estimate after squaring and summing the
+sixteen entries, even allowing the more general covariance bound
+$4r^d$ per entry. See also the strong-coupling decay argument in
+\cite[Proposition 3.2]{CNS}.
 
 Durhuus and Fr\"ohlich \cite{DF}, as restated by Cao, Nissim and
 Sheffield \cite[Definition 2.1 and Theorem 2.3]{CNS}, obtain the
@@ -110,7 +146,7 @@ in probability or in mean absolute norm as the sites move apart at
 sufficiently large fixed $b$. A bounded matrix product inside the
 unconditioned Wilson trace can have cancellations invisible to this
 norm. The theorem gives no lower bound on that trace, no estimate
-of the confinement scale and no claim about a specified finite $b$.
+of the confinement scale and no numerical weak-coupling threshold.
 
 The two fields in \eqref{cond} act on opposite sides of a quaternion,
 and their distribution is the interacting Wilson marginal. In
@@ -120,7 +156,13 @@ line \cite[Definition 1.5]{GS} are absent. Our proof obtains joint
 bounds on selected tests from the original Wilson law. This treats a
 different observable from an approximation to the magnetization of a
 single spin field, as in the discussion of bath fluctuations in
-\cite{Koma}.
+\cite{Koma}. Grady's later argument \cite[pp.~7--9]{Grady2} concerns
+a single-field Coulomb-gauge magnetization and continuation from
+infinite spatial coupling. We work directly with the isotropic measure
+at finite $b$. Even on the completely flat background, full $\mathrm O(4)$
+symmetry yields $C_{xx}=I_4/4$, with squared norm $1/4$, so that
+background alone cannot give our estimate. The Edwards--Anderson-type
+observable in \cite{GM} concerns a model with an additional Higgs field.
 
 \section{Three estimates in one copy}
 Call an oriented edge variable $u$. Each of the six faces through it
@@ -220,6 +262,7 @@ the integral with weight $\sqrt{1-x^2}$. Use $1-\re U_p=|1-U_p|^2/2$
 and Markov's inequality to finish.
 \end{proof}
 
+Evenness enters the alternative chessboard proof below.
 Only qualitative smallness is needed. On the even tori one can equally
 use the four-axis Wilson chessboard estimate with defect threshold
 $\rho^2/2$ and cap radius $\rho/32$. Its per-plaquette loss grows at
@@ -348,7 +391,7 @@ Pair successive $X$'s. Require at least $N/2$ pairs $U,V$ with
 \end{equation}
 Condition on everything except the first bottom edge in each tested
 plaquette. Again $P_j$ is fixed. Conditional on the partner value,
-test in a perpendicular unit direction in $\R^3$. Lemma~\ref{strip}
+test in a perpendicular unit direction in $\R^3$ (any direction for a zero partner). Lemma~\ref{strip}
 bounds failure of each inequality by $1/16$. The pairs are
 conditionally independent, so the simultaneous failure bound is
 $(2^N(1/8)^{N/2})^m$.
@@ -374,7 +417,7 @@ counting the two copies and four score positions separately.
 For any assignment of types to $m$ sites keep the most frequent
 type, then sum over at most $11^m$ assignments. It suffices to make
 each per-site bound at most $(p/11)^{11}$. First choose $H$ large,
-next $N$ large, then $b$ large. Take $L>6N+10$.
+next $N$ large, then $b$ large. Take $L_0>6N+10$ independently of $b$.
 
 On a good site apply $\Pi$ to the matrix of differences in
 Lemma~\ref{diff}. It fixes the three coordinate columns of
@@ -477,7 +520,8 @@ probability of different signs is at most
  384 \sum_{k\ge0} (2Cp)^{2^k} .
 \]
 This tends to zero with $p$. Use at most three such segments in the
-three spatial directions, choosing an appropriate plane for each.
+three spatial directions, choosing an appropriate plane for each. Good-site tests can change with
+the plane, while the sign $T_0$ is common to all planes.
 At the original endpoints also require the good-site bounds, at
 additional error probability at most $2p$. On success $q_xq_y\ge
 1-\delta$ and it is always at least $-1$. Choosing $\delta$ and $p$

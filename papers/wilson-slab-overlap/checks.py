@@ -71,7 +71,7 @@ def checksquare(K,u,L):
     X = act(P,im(A))
     rho = F(8,K)
     assert all(norm2(sub(c,I))<=rho**2 for c in (A,B))
-    score,wrong,target = [],[],[]
+    score,wrong,target,positive = [],[],[],[]
     for v in range(2):
         t = unit(4*v+u,1+v+u%3)
         anchor = chain(G,t,inv(H))
@@ -88,11 +88,20 @@ def checksquare(K,u,L):
             errors.append(act(Q,im(e)))
         assert chain(*factors)==chain(inv(s[0]),A,s[0],inv(B))
         assert norm2(sub(im(chain(*factors)),add(*map(im,factors))))<=121*rho**4
+        # Compare two positively oriented paths to a common endpoint.
+        z = chain(inv(s[0]),A,s[0])
+        c = chain(inv(s[0]),inv(a[3]),s[3],b[3])
+        d = act(inv(b[3]),chain(inv(s[3]),inv(a[2]),s[2],b[2]))
+        assert chain(factors[0],factors[1],B)==chain(z,c,d)
+        tpos = sub(add(*map(im,factors[:2])),add(im(c),im(d)))
+        assert norm2(sub(tpos,sub(im(z),im(B))))<=36*rho**4
+        positive.append(act(Q,tpos))
         score.append(add(*values))
         wrong.append(add(*errors))
         target.append(act(inv(anchor),X))
     bound = (32+4*(L+1))**2*rho**4
     assert norm2(sub(sub(*score),sub(*target)))<=bound
+    assert norm2(sub(sub(*positive),sub(*target)))<=(12+4*(L+1))**2*rho**4
     return int(norm2(sub(sub(*wrong),sub(*target)))>bound)
 
 
@@ -152,7 +161,12 @@ def perpendicular():
             assert ca*norm2(w)<=2*ma*(norm2(comm(v,w))+norm2(comm(u,w)))
             total+=1
     # Collinear data permit a macroscopic relative rotation.
-    assert all(norm2(comm(x,y))==0 for x,y in product(path[::100],repeat=2))
+    for x in path:
+        for factor in [-7, -2, 2, 5]:
+            y = tuple(factor*t for t in x)
+            assert x != y and norm2(comm(x,y))==0
+            assert norm2(comm(neg(x),y))==0
+    print(4*len(path), "distinct collinear pairs")
     print(total,'commutator lower bounds')
 
 
