@@ -1251,81 +1251,10 @@ lemma pole_rotation_weight_pm_one (S : RotatingDegenerateVacuumExterior4)
     have hU_open : IsOpen Ucol := isOpen_stationaryCylinder4 S.W_col_open
     have hpderivZ_zero : ∀ ν σ : Fin 4, pderiv4 ν (fun z => S.Z_col z σ) p₀ = 0 := by
       intro ν σ
-      let Ψ : ℝ × Vec4 → ℝ := fun p => S.Φ_col p.1 p.2 σ
-      have hΨ_open : IsOpen ((Set.univ : Set ℝ) ×ˢ Ucol) := isOpen_univ.prod hU_open
-      have hΨ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) Ψ ((Set.univ : Set ℝ) ×ˢ Ucol) :=
-        S.periodic_collar_flow.flow_smooth σ
-      have hdfΨ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ Ψ) ((Set.univ : Set ℝ) ×ˢ Ucol) :=
-        hΨ_smooth.fderiv_of_isOpen hΨ_open (by simp)
-      have hdfΨ_diff : DifferentiableAt ℝ (fderiv ℝ Ψ) (0, p₀) :=
-        ((hdfΨ_smooth.contDiffAt
-          (hΨ_open.mem_nhds ⟨trivial, hp₀_col⟩)).of_le (by simp)).differentiableAt one_ne_zero
-      have hsymm : fderiv ℝ (fderiv ℝ Ψ) (0, p₀) ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), basisVec4 ν) =
-          fderiv ℝ (fderiv ℝ Ψ) (0, p₀) ((0 : ℝ), basisVec4 ν) ((1 : ℝ), (0 : Vec4)) := by
-        refine second_derivative_symmetric_of_eventually (f := Ψ) ?_ hdfΨ_diff.hasFDerivAt _ _
-        filter_upwards [hΨ_open.mem_nhds ⟨trivial, hp₀_col⟩] with p hp
-        exact (((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds hp)).of_le
-          (by simp)).differentiableAt one_ne_zero).hasFDerivAt
-      have hlhs : HasDerivAt (fun s : ℝ => fderiv ℝ Ψ (s, p₀) ((0 : ℝ), basisVec4 ν))
-          (fderiv ℝ (fderiv ℝ Ψ) (0, p₀) ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), basisVec4 ν)) 0 := by
-        have hin : HasDerivAt (fun s : ℝ => (s, p₀)) ((1 : ℝ), (0 : Vec4)) 0 :=
-          (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) p₀)
-        have hc1 := HasFDerivAt.comp_hasDerivAt 0 (l := fderiv ℝ Ψ)
-          (f := fun s : ℝ => (s, p₀)) hdfΨ_diff.hasFDerivAt hin
-        exact (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), basisVec4 ν)).hasFDerivAt.comp_hasDerivAt 0 hc1
-      have hlhs_const : (fun s : ℝ => fderiv ℝ Ψ (s, p₀) ((0 : ℝ), basisVec4 ν)) =
-          fun _ => basisVec4 ν σ := by
-        ext s
-        have hΨ_at : DifferentiableAt ℝ Ψ (s, p₀) :=
-          ((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds ⟨trivial, hp₀_col⟩)).of_le
-            (by simp)).differentiableAt one_ne_zero
-        have hin_y : HasFDerivAt (fun z : Vec4 => (s, z))
-            (ContinuousLinearMap.inr ℝ ℝ Vec4) p₀ :=
-          (hasFDerivAt_const s p₀).prodMk (hasFDerivAt_id p₀)
-        have hc1 : HasFDerivAt (fun z : Vec4 => S.Φ_col s z σ)
-            ((fderiv ℝ Ψ (s, p₀)).comp (ContinuousLinearMap.inr ℝ ℝ Vec4)) p₀ :=
-          hΨ_at.hasFDerivAt.comp p₀ hin_y
-        have hΦs_diff : DifferentiableAt ℝ (S.Φ_col s) p₀ := by
-          have hp_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun q : ℝ × Vec4 => S.Φ_col q.1 q.2) (s, p₀) :=
-            (contDiffOn_pi.mpr fun μ => S.periodic_collar_flow.flow_smooth μ).contDiffAt
-              (hΨ_open.mem_nhds ⟨trivial, hp₀_col⟩)
-          exact ((hp_cd.comp p₀ (contDiffAt_const.prodMk contDiffAt_id)).of_le
-            (by simp)).differentiableAt one_ne_zero
-        have hc2 : HasFDerivAt (fun z : Vec4 => S.Φ_col s z σ)
-            ((coordCLM4 σ).comp (fderiv ℝ (S.Φ_col s) p₀)) p₀ :=
-          (coordCLM4 σ).hasFDerivAt.comp p₀ hΦs_diff.hasFDerivAt
-        have heq_clm := hc1.unique hc2
-        have happ := congr_arg (fun L : Vec4 →L[ℝ] ℝ => L (basisVec4 ν)) heq_clm
-        simpa [hall_id s] using happ
-      rw [hlhs_const] at hlhs
-      have hlhs_zero :
-          fderiv ℝ (fderiv ℝ Ψ) (0, p₀) ((1 : ℝ), (0 : Vec4)) ((0 : ℝ), basisVec4 ν) = 0 :=
-        hlhs.unique (hasDerivAt_const (0 : ℝ) (basisVec4 ν σ))
-      have hrhs_Z : fderiv ℝ (fderiv ℝ Ψ) (0, p₀) ((0 : ℝ), basisVec4 ν) ((1 : ℝ), (0 : Vec4)) =
-          pderiv4 ν (fun z => S.Z_col z σ) p₀ := by
-        have hin_z : HasFDerivAt (fun z : Vec4 => ((0 : ℝ), z))
-            (ContinuousLinearMap.inr ℝ ℝ Vec4) p₀ :=
-          (hasFDerivAt_const (0 : ℝ) p₀).prodMk (hasFDerivAt_id p₀)
-        have hc1 : HasFDerivAt (fun z : Vec4 => fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4)))
-            (((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec4))).comp
-              (fderiv ℝ (fderiv ℝ Ψ) (0, p₀))).comp (ContinuousLinearMap.inr ℝ ℝ Vec4)) p₀ :=
-          ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec4))).hasFDerivAt.comp (0, p₀)
-            hdfΨ_diff.hasFDerivAt).comp p₀ hin_z
-        have hev_Z : (fun z : Vec4 => fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4))) =ᶠ[nhds p₀]
-            fun z : Vec4 => S.Z_col z σ := by
-          filter_upwards [hU_open.mem_nhds hp₀_col] with z hz
-          have hΨ_z : DifferentiableAt ℝ Ψ (0, z) :=
-            ((hΨ_smooth.contDiffAt (hΨ_open.mem_nhds ⟨trivial, hz⟩)).of_le
-              (by simp)).differentiableAt one_ne_zero
-          have hd_z : HasDerivAt (fun s : ℝ => S.Φ_col s z σ)
-              (fderiv ℝ Ψ (0, z) ((1 : ℝ), (0 : Vec4))) 0 :=
-            HasFDerivAt.comp_hasDerivAt 0 (l := Ψ) (f := fun s : ℝ => (s, z))
-              hΨ_z.hasFDerivAt ((hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) z))
-          rw [← S.periodic_collar_flow.flow_generator z hz σ]
-          exact hd_z.deriv.symm
-        have hcZ := hc1.congr_of_eventuallyEq hev_Z.symm
-        simpa [pderiv4] using (congr_arg (fun L : Vec4 →L[ℝ] ℝ => L (basisVec4 ν)) hcZ.fderiv).symm
-      linarith
+      have hd := S.periodic_collar_flow.toIsPeriodicKillingFlow4.hasDerivAt_fderiv_zero
+        hU_open hp₀_col (basisVec4 ν) σ
+      simp only [hall_id, ContinuousLinearMap.id_apply] at hd
+      simpa [basisVec4] using hd.unique (hasDerivAt_const (0 : ℝ) (basisVec4 ν σ))
     -- Deduce `covDerivCovec4 S.g S.Z_col p₀ a b = 0`
     have hcov_zero : ∀ a b : Fin 4,
         covDerivCovec4 S.g S.Z_col p₀ a b = covDerivCovec4 S.g (fun _ => 0) p₀ a b := by
