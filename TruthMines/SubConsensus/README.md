@@ -106,7 +106,7 @@ construct common continuations by decreasing the remaining step budget.
 Some process must decide identically, contradicting the split.
 [Lower.lean](Lower.lean) allows even an additional log helper for each
 proper subset missing one process, as in the
-[two-shot model](../TwoShot/README.md). The agreement algorithm uses
+[two-shot model](../Results/TwoShot/README.md). The agreement algorithm uses
 none of these helpers.
 
 ## Quantifiers and verification

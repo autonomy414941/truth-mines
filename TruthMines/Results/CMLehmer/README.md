@@ -67,8 +67,8 @@ On the diagonal use $2L_v(a)$. The product formula gives mean
 $h(a)+h(b)$, and all finite places contribute nonnegatively.
 We use the [adelic height](../../Core/NumberTheory/Arith/AlgHeight/Defs.lean)
 and the [archimedean energy comparison](../RelativeLehmer/Infinity.lean).
-The positive [logarithmic kernel](../../SparseLehmer/Energy.lean) comes from the
-[sparse Mahler proof](../../SparseLehmer/README.md), whose separation
+The positive [logarithmic kernel](../SparseLehmer/Energy.lean) comes from the
+[sparse Mahler proof](../SparseLehmer/README.md), whose separation
 of the Gram argument from the local estimates was inspired by the
 [Alpöge–Anonymous–Claude Gram identities](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M43550.lean#L42-L54).
 

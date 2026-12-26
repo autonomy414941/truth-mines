@@ -306,25 +306,6 @@ theorem matrixBetaGamma_split_probability [NeZero N] (a b : ℝ) (ha : 0<a) (hb 
     (gammaMatrixNormalizer_pos b hb N).ne'] <;> rfl
 
 
-private theorem matrix_inv_measurable (N : ℕ) : Measurable (Inv.inv : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) := by
-  have hAdj : Measurable (Matrix.adjugate : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) := by
-    refine Measurable.of_eval_matrix _ (fun i j=>?_ )
-    simp_rw [Matrix.adjugate_apply]
-    have hR : Measurable (fun M : Matrix (Fin N) (Fin N) ℂ=>M.updateRow j (Pi.single i 1)) := by
-      refine Measurable.of_eval_matrix _ (fun r k=>?_ )
-      by_cases hr : r=j
-      · subst r
-        simp only [Matrix.updateRow_self]
-        exact measurable_const
-      · simp only [Matrix.updateRow_ne hr]
-        fun_prop
-    exact (show Measurable (Matrix.det : Matrix (Fin N) (Fin N) ℂ→ℂ) by fun_prop).comp hR
-  have he : (Inv.inv : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) = fun M=>M.det⁻¹ • M.adjugate := by
-    funext M
-    rw [Matrix.inv_def,Ring.inverse_eq_inv]
-  rw [he]
-  fun_prop
-
 /-- The sum and positive-Hermitian normalized ratio of two matrices.
 On the positive cone the inverse is the genuine inverse square root. -/
 def betaCollect (p : Matrix (Fin N) (Fin N) ℂ×Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ×Matrix (Fin N) (Fin N) ℂ :=
