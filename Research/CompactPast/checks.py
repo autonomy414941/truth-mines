@@ -1,7 +1,7 @@
 # Reproducible checks for the compact-past and exterior experiment manuscript.
 
 # taub
-"""Checks for the protected-cap construction. 
+"""Checks for the protected-cap construction.
 This is a symbolic / negative-control audit, not a substitute for the existence proof.
 """
 import sympy as s
