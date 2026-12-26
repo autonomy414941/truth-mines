@@ -6,6 +6,8 @@ Start with Accessible.md. It removes the initial width restriction in SwapPath.m
 
 The history below records different scopes of the proof. In particular the two-color proof can be skipped by reading Anchors.md Sections 2-3, then SwapPath.md Sections 2-4 and Accessible.md Sections 2-6, with the twirl and positive-product prerequisites from Exponential.md.
 
+The same-family, coefficient-grid and idle-wire requirements for the graph proof are now specified together in Claim.commonTarget and justified in CSSTerminal.md. In the simple graph statements the triangle normalization is recorded in the paper proof. The existence of a positive preparation gap is the relevant threshold conclusion. See SimpleCSS.md Section 5.
+
 ## Prescribed depth on the whole workspace
 
 The new paper theorem is Claim.sandwichBound. Read Anchors.md Sections 2-3, SwapPath.md and Anchors.md Sections 6-7. For any prescribed full-width terminal depth there is a bounded-degree family excluding arbitrary initial fixed depth at any fixed linear width ratio, as well as any fixed block-size product at unlimited width. Between the two stages allow an arbitrary global Clifford and a linear transported binary span of interleaved rotations. The entire workspace can be discarded except for the output. The probability of the low-energy band is exponentially small. The positive cut and rates may depend on the fixed preparation bounds. The simple bipartite two-body consequence is established for the unbounded-width block-product case. The separate full-width one-layer theorem below retains its stronger growing-depth and unrestricted-width quantifiers.

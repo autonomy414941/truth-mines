@@ -180,14 +180,19 @@ def FinalStage {a : ℕ} (d : ℕ) (W : Op (Full n a)) : Prop :=
 
 /-- A real rational commuting-projector Hamiltonian with a common zero vector.
 The number of terms is comparable to the number of physical qubits. -/
-def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
+def GridFamily (H : Op (Fin n)) (k Δ M : ℕ) : Prop :=
   ∃ (m : ℕ) (S : Fin m → Finset (Fin n)) (h : Fin m → Op (Fin n)),
     n ≤ k * m ∧ m ≤ Δ * n ∧ H = ∑ i, h i ∧
     (∀ i, (h i)ᴴ = h i ∧ h i * h i = h i ∧ Supported (S i) (h i) ∧
-      (S i).card ≤ k ∧ ∀ x y, ∃ q : ℚ, h i x y = (q : ℂ)) ∧
+      (S i).card ≤ k ∧ ∀ x y, ∃ z : ℤ, M * h i x y = (z : ℂ)) ∧
     (∀ i j, Commute (h i) (h j)) ∧
     (∀ q, (Finset.univ.filter fun i => q ∈ S i).card ≤ Δ) ∧
     (∃ v : Data n → ℂ, v ≠ 0 ∧ ∀ i, h i *ᵥ v = 0)
+
+/-- A common denominator exists for the local terms at this size.
+For simulation the stronger commonTarget fixes M before the size. -/
+def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
+  ∃ M : ℕ, 0 < M ∧ GridFamily H k Δ M
 
 /-- Rate of suppression for a family with a positive logical rate.
 The physical count is n and the number of extra input wires is a.
@@ -239,6 +244,35 @@ def Claim.cleanDepthBound : Prop :=
             jointProbability (band H (ε * n)) E (ε * n) u (W *ᵥ prepared V C g) ≤
               B * Real.exp (-(c * n * suppression n a D))
 
+/-- A shallow circuit for which unused external wires can explicitly be
+excluded. A designates the external wires allowed to occur in gates. -/
+def Active {a : ℕ} (d : ℕ) (A : Finset (Fin a)) (W : Op (Full n a)) : Prop :=
+  ∃ U : List (Op (Full n a)), U.length ≤ d ∧ W = U.prod ∧ ∀ L ∈ U,
+    ∃ gates : List (Finset (Full n a) × Op (Full n a)),
+      (∀ g ∈ gates, g.1.card ≤ 2 ∧ g.2 ∈ Matrix.unitaryGroup (Bits (Full n a)) ℂ ∧
+        Supported g.1 g.2 ∧ ∀ i, Sum.inr i ∈ g.1 → i ∈ A) ∧
+      (gates.flatMap fun g => g.1.toList).Nodup ∧ L = (gates.map Prod.snd).prod
+
+/-- Internal simultaneous version used for the simulator. Choose the
+projector list, coefficient grid, and all constants once. The return
+test only concerns active external wires. This is a paper target. -/
+def Claim.commonTarget : Prop :=
+  ∀ d : ℕ, ∃ (k Δ M : ℕ) (ε β c B : ℝ),
+    0 < M ∧ 0 < ε ∧ 0 < β ∧ 0 < c ∧ 1 ≤ B ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ GridFamily H k Δ M ∧
+      (∀ (a D : ℕ) (V C W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
+        Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → FinalStage d W →
+        probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤
+          B * Real.exp (-(c * n * suppression n a D))) ∧
+      (∀ (a : ℕ) (A : Finset (Fin a)) (W : Op (Full n a)), Active d A W →
+        ∃ E ⊆ A, E.card ≤ 4 ^ (3 * d) * n ∧
+          ∀ (D : ℕ) (V C : Op (Full n a)) (g : List (Label (Full n a) × ℝ))
+              (u : Fin a → Matrix (Fin 2) (Fin 2) ℂ),
+            Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n →
+            (∀ i, u i ∈ Matrix.unitaryGroup (Fin 2) ℂ) →
+            jointProbability (band H (ε * n)) E (ε * n) u (W *ᵥ prepared V C g) ≤
+              B * Real.exp (-(c * n * suppression n a D)))
+
 /-- A single edge of color X (true) or Z (false) in the physical system. -/
 def edgeWord (i j : Fin n) (x : Bool) : Label (Fin n) :=
   fun v => if v = i ∨ v = j then (if x then 1 else 3) else 0
@@ -261,12 +295,12 @@ def SimpleCSS (H : Op (Fin n)) (Δ : ℕ) : Prop :=
 def CSSTerminal {a : ℕ} (d : ℕ) (W : Op (Full n a)) : Prop :=
   Shallow 1 W ∨ (∃ U : Op (Fin n), Shallow d U ∧ W = onSystem a U)
 
-/-- The simple field-free two-body model with thresholds inside the original
-triangle. The average energy is used, and the two terminal options are
-alternatives. See SimpleCSS.md and CSSTerminal.md. -/
+/-- The simple field-free two-body model in average energy units.
+The two terminal options are alternatives. The optional triangle
+normalization is explained in SimpleCSS.md. -/
 def Claim.simpleCSSBound : Prop :=
   ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ) (β c B : ℝ),
-    0 < a ∧ a < b ∧ b < 3 * a / 2 ∧ b < 1 / 4 + a / 2 ∧ b < 1 / 2 ∧
+    0 < a ∧ a < b ∧ b < 1 / 2 ∧
     0 < β ∧ 0 < c ∧ 1 ≤ B ∧
     ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ SimpleCSS H Δ ∧
       (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
@@ -324,10 +358,10 @@ def Claim.unlimitedSandwich : Prop :=
 
 /-- Both end depths are prescribed before selecting the simple graph.
 There is no width bound, return test, multiplicity, field or weight.
-Both cuts are strictly inside the original difficult triangle. -/
+The optional triangle normalization follows by shrinking b. -/
 def Claim.unlimitedCSS : Prop :=
   ∀ D d : ℕ, ∃ (Δ : ℕ) (a b : ℚ) (β c B : ℝ),
-    0 < a ∧ a < b ∧ b < 3 * a / 2 ∧ b < 1 / 4 + a / 2 ∧ b < 1 / 2 ∧
+    0 < a ∧ a < b ∧ b < 1 / 2 ∧
     0 < β ∧ 0 < c ∧ 1 ≤ B ∧
     ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ SimpleCSS H Δ ∧
       (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧

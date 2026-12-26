@@ -68,6 +68,8 @@ Take rational a=(C+M epsilon/8)/C' and b=(C+M epsilon/4)/C', with epsilon decrea
 
 This constructs low-energy preparation obstructions on a sequence of yes instances. Neither orientation is a QMA decision reduction. The two-layer exchange example in CSSTerminal.md remains a limitation when combining the two terminal options.
 
+The two sloping bounds on b express the requested location of the displayed cuts. They add no independent hardness to an existential pair of thresholds. Indeed for 0<a<b<1/2 one can always choose a rational b' strictly between a and min(b,3a/2,1/4+a/2), and the lower-energy spectral event is a subset of the old one. The substantive gap is positive and constant at bounded degree with a simple unweighted interaction graph. The same observation applies to the version with both depths prescribed. Neither statement supplies a test for an arbitrary promised instance.
+
 ## 6. An explicit uniform choice and uniform decision simulation
 
 Randomness in Section 4 is dispensable. For instance, take the 8-regular Margulis--Gabber--Galil adjacency matrix A on Z_s^2 with its original multiplicities. Its norm on the orthogonal complement of constants is <=5 sqrt(2). A precise reference including the graph convention is the Archive of Formal Proofs theory Expander_Graphs_MGG, definitions mgg_graph, MGG_bound and lemma mgg_numerical_radius:
