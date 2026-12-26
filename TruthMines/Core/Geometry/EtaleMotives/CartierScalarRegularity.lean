@@ -10,20 +10,6 @@ component's Artinian generic stalk it is a unit. -/
 open AlgebraicGeometry CategoryTheory TopologicalSpace Order
 namespace TruthMines.Core.Geometry.EtaleMotives.SingularTame
 universe u
-theorem regular_of_injective {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    (hf : Function.Injective f) (x : R) (hr : f x ∈ nonZeroDivisors S) : x ∈ nonZeroDivisors R := by
-  constructor
-  · intro y hy
-    apply hf
-    rw [map_zero]
-    apply hr.1
-    rw [←map_mul,hy,map_zero]
-  · intro y hy
-    apply hf
-    rw [map_zero]
-    apply hr.2
-    rw [←map_mul,hy,map_zero]
-
 theorem affine_germ_regular {Y : Scheme.{u}} [IsAffine Y] (a : Γ(Y,⊤))
     (ha : a ∈ nonZeroDivisors Γ(Y,⊤)) (x : Y) :
     Y.presheaf.germ ⊤ x trivial a ∈ nonZeroDivisors (Y.presheaf.stalk x) := by

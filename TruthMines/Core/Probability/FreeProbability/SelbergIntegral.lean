@@ -293,7 +293,7 @@ private theorem measurable_selbergJointIntegrand {n : ℕ} (a b g : ℝ) :
   simp_rw [Matrix.det_vandermonde]
   fun_prop
 
-private theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
+theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
     Measurable (selbergWeight (n:=n) a b g) := by
   unfold selbergWeight selbergBoundaryWeight dixonVandermonde
   simp_rw [Matrix.det_vandermonde]
@@ -502,11 +502,11 @@ theorem measurableSet_selbergCube (n : ℕ) : MeasurableSet (selbergCube n) := b
 private def selbergPermutationChamber {n : ℕ} (σ : Equiv.Perm (Fin n)) : Set (Fin n→ℝ) :=
   (fun x=>x∘σ)⁻¹' selbergOrderedCube n
 
-private theorem measurable_permCoord {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+theorem measurable_permCoord {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     Measurable (fun x : Fin n→ℝ=>x∘σ) :=
   measurable_pi_iff.mpr fun i=>measurable_pi_apply _
 
-private theorem preserving_permCoord {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+theorem preserving_permCoord {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     MeasurePreserving (fun x : Fin n→ℝ=>x∘σ) volume volume := by
   have he : (fun x : Fin n→ℝ=>x∘σ)=
       ⇑(MeasurableEquiv.piCongrLeft (fun _ : Fin n=>ℝ) σ.symm) := by
@@ -538,7 +538,7 @@ private theorem selbergWeight_perm {n : ℕ} (a b g : ℝ) (x : Fin n→ℝ) (σ
       (Matrix.vandermonde x).submatrix σ (Equiv.refl _) := by ext i j; rfl
   rw [hb,hv,Matrix.abs_det_submatrix_equiv_equiv]
 
-private theorem exists_strictMono_perm {n : ℕ} (x : Fin n→ℝ) (hx : Function.Injective x) :
+theorem exists_strictMono_perm {n : ℕ} (x : Fin n→ℝ) (hx : Function.Injective x) :
     ∃ σ : Equiv.Perm (Fin n),StrictMono (x∘σ) := by
   classical
   let A := (Finset.univ : Finset (Fin n)).image x
@@ -560,7 +560,7 @@ private theorem exists_strictMono_perm {n : ℕ} (x : Fin n→ℝ) (hx : Functio
   rw [he,he]
   exact ord.strictMono hij
 
-private theorem strictMono_perm_unique {n : ℕ} (x : Fin n→ℝ) (σ τ : Equiv.Perm (Fin n))
+theorem strictMono_perm_unique {n : ℕ} (x : Fin n→ℝ) (σ τ : Equiv.Perm (Fin n))
     (hs : StrictMono (x∘σ)) (ht : StrictMono (x∘τ)) : σ=τ := by
   let ρ := σ.trans τ.symm
   have hρ : StrictMono (ρ : Fin n→Fin n) := by
@@ -631,7 +631,7 @@ def selbergGammaProduct (n : ℕ) (a b g : ℝ) : ℝ :=
     Real.Gamma (1+((j.val:ℝ)+1)*g)/
     (Real.Gamma (a+b+((n:ℝ)+(j.val:ℝ)-1)*g)*Real.Gamma (1+g))
 
-private theorem factorial_eq_fin_real_prod (n : ℕ) :
+theorem factorial_eq_fin_real_prod (n : ℕ) :
     (∏ j : Fin n,((j.val:ℝ)+1))=(n.factorial:ℝ) := by
   induction n with
   | zero => simp

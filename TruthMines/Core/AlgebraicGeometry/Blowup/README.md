@@ -133,11 +133,14 @@ is the sum of the generic lengths multiplied by the full residue degrees.
 when direct image on the ambient fundamental cycles has the given integral
 degree. More generally, `segreClass_proper_scaled` transfers any integral
 cross-multiplied fundamental-cycle identity. For an irreducible nonreduced
-target, `segreClass_proper_irreducible` derives this identity outright:
+target and a pure-dimensional source whose components all dominate it,
+`segreClass_proper_irreducible` derives this identity outright:
 its generic length multiplies the pushed Segre class, and the weighted
 source degree multiplies the target Segre class. In particular the theorem
 does not cancel a possibly noninvertible integer in a group with torsion.
 No cancellation after pushing into the ambient Chow group is used.
+For a finite flat morphism, `segreClass_finiteFlat` computes the image
+of the Segre class of the inverse-image center using the locally free rank.
 
 ### Computing a refined intersection on its support
 

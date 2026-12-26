@@ -42,11 +42,11 @@ theorem germ_regular_of_effective_principal [AlgebraicGeometry.IsNoetherian X] (
   have hr : v' ∈ nonZeroDivisors (V.X i) :=
     (mul_mem_nonZeroDivisors.mp (hb ▸ ha)).1
   have hv : v ∈ nonZeroDivisors Γ(S,⊤) :=
-    regular_of_injective e.hom.hom e.commRingCatIsoToRingEquiv.injective v hr
+    mem_nonZeroDivisors_of_injective (f := e.hom.hom) e.commRingCatIsoToRingEquiv.injective hr
   have hreg := affine_germ_regular v hv y
   have H : (j.stalkMap y) (X.presheaf.germ ⊤ (j y) trivial t) ∈ nonZeroDivisors (S.presheaf.stalk y) := by
     rw [Scheme.Hom.germ_stalkMap_apply]; exact hreg
-  exact he ▸ regular_of_injective (j.stalkMap y).hom (asIso (j.stalkMap y)).commRingCatIsoToRingEquiv.injective _ H
+  exact he ▸ mem_nonZeroDivisors_of_injective (f := (j.stalkMap y).hom) (asIso (j.stalkMap y)).commRingCatIsoToRingEquiv.injective H
 
 /-- Proper covariance of regular scalar zero schemes on the native integral
 cycles, with all generic lengths; dimensions of the two ambients may differ. -/
