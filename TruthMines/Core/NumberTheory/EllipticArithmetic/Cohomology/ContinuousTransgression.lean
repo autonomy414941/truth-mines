@@ -186,8 +186,12 @@ private theorem residual_difference_primitive
     ((hA a).sub (IsLocallyConstant.const a))
   have hwL (n : N) (g : G) : w (n.val*g) = A.ρ n.val (w g) := by
     dsimp [w]
-    rw [hyL,hyL',map_mul,Module.End.mul_apply,map_sub,map_sub,ha']
-    abel
+    rw [hyL,hyL']
+    simp only [map_mul,Module.End.mul_apply,map_sub]
+    calc
+      _ = A.ρ n.val (y g)-A.ρ n.val (y' g)+(z n-z' n) -
+          (A.ρ n.val (A.ρ g a)-a) := by abel
+      _ = _ := by rw [ha']; abel
   have hwR (g : G) (n : N) : w (g*n.val) = w g := by
     dsimp [w]
     rw [hyR,hyR',map_mul,Module.End.mul_apply]
@@ -338,9 +342,12 @@ private def witnessAdd {x x' : nativeRestrictionInvariants A N}
   d := a.d+b.d
   hz := a.hz.add b.hz
   hclass := by
-    unfold representsNativeH1 at *
-    rw [map_add,a.hclass,b.hclass]
-    rfl
+    unfold representsNativeH1
+    change H1π _ (a.z+b.z) =
+      (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA)
+        (x.val+x'.val)).val
+    simp only [map_add,Submodule.coe_add]
+    rw [a.hclass,b.hclass]
   hy := a.hy.add b.hy
   hyN n := by change a.y n.val+b.y n.val = a.z n+b.z n; rw [a.hyN,b.hyN]
   hyL n g := by
