@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={An Elementary Proof of Cattani's Mixed Hodge-Riemann Theorem on Arbitrary Convex Sets},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\ann}{\operatorname{ann}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\HR}{\mathrm{HR}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\MHR}{\mathrm{MHR}}
+\newcommand{\MHL}{\mathrm{MHL}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{An Elementary Proof of Cattani's Mixed Hodge--Riemann\\
+Theorem on Arbitrary Convex Sets}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository under \lean{TruthMines/Results/ConvexMixedHodgeRiemann/} (6 Lean~4 modules, 2,991 lines, with no imports from elsewhere in the repository outside this package; package Git tree hash \lean{01b16046bca0682e0473ce77541680f9a853e16f}) at pinned commit \lean{1939a8153605ba6e44eb4b6d72a29fc35d475d16} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The exported headline theorem \lean{mixedPackage_of_convex_hodgeRiemann} in \lean{Solution.lean}---covering Theorem~\ref{thm:main}---together with the companion compiled theorems \lean{kahlerPackage_of_convex_hyperplaneCut} in \lean{CattaniCut.lean} (Theorem~\ref{thm:hyperplane-descent}) and \lean{exists_nonvacuous_convex_mixedHodgeRiemann} in \lean{ConvexMixed.lean} (Proposition~\ref{prop:nonvacuity}) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, exact Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+Let $(A, \deg)$ be a finite-dimensional connected commutative $\N$-graded Poincar{\'e} duality (oriented Artinian Gorenstein) $\R$-algebra of formal socle degree $n \ge 0$, without assuming that $A$ is generated in degree~$1$.
+A classical theorem of Cattani (\emph{Int.\ Math.\ Res.\ Not.}\ 2008) deduces the mixed Hard Lefschetz property and mixed Hodge--Riemann bilinear relations on an open polarizing cone from the ordinary single-polarization Hodge--Riemann relations by appealing to degenerating variations of polarized Hodge structure, the multivariable $\SL_2$-orbit theorem of Cattani, Kaplan, and Schmid, and their $L^2$ descent lemma.
+Macias Marques, McDaniel, and Seceleanu (\emph{Int.\ Math.\ Res.\ Not.}\ 2025, Open Problem~5.3) asked for an elementary proof of Cattani's theorem in $m \ge 2$ variables; McDaniel (\texttt{arXiv:2507.15043v2}) subsequently supplied an elementary proof in the two-variable polynomial case via Toeplitz matrices and $\GL_2(\R)$-equivalence of pointed two-dimensional open cones.
+
+We give a self-contained, elementary real-linear-algebraic proof valid across all formal socle degrees $n \ge 0$, arbitrary $\dim_\R A^1$, and arbitrary \emph{convex} subsets $U \subseteq A^1$ (requiring neither openness nor conicity of $U$, nor degree-$1$ generation of $A$): whenever $U \subseteq A^1$ is convex, the ordinary Hodge--Riemann property holds on $U$ if and only if the mixed Hodge--Riemann property holds on $U$, and it implies the mixed Hard Lefschetz property on $U$.
+The core ingredient is an elementary hyperplane-section K{\"a}hler descent theorem for the colon quotient $C = A / \ann_A(L_0)$ ($L_0 \in U$).
+Along any affine segment in $q(U)$ connecting $q(L_0)$ to a target $q(L_1)$, connectedness of the half-open interval propagates the Hodge--Riemann signs (directly via the intermediate value theorem in degree~$0$, and in degrees $k \ge 1$ via the continuous adjugate-defined primitive projection and compactness of the $\ell^1$-unit sphere); a first-order Taylor perturbation at the smallest failing degree of the first Hard Lefschetz degeneracy then yields a sign contradiction from the ordinary Hodge--Riemann property of $A$ one degree higher; finally, openness of the ambient Hard Lefschetz determinant locus in $C^1$ extends the segment past the closed endpoint $q(L_1)$ to establish Hodge--Riemann at $q(L_1)$ itself.
+Induction on the number of polarization factors then yields the full mixed package on $U$.
+We also verify an explicit non-vacuity witness modeled on the degree-halved cohomology ring $H^*(\PP^1 \times \PP^2, \R) \cong \R[x, y]/(x^2, y^3)$ exhibiting a mixed-primitive class for a pair $(L_0, L_1)$ that is primitive for neither $L_0$ nor $L_1$.
+The formal definitions, descent theorem, main equivalence, and an explicit non-vacuity witness are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}\label{sec:intro}
+
+The Hard Lefschetz theorem and the Hodge--Riemann bilinear relations form the core linear-algebraic structure underlying K{\"a}hler geometry, toric and polytope cohomology, matroid Chow rings, Lorentzian polynomials, and graded Artinian Gorenstein algebras~\cite{Timorin1998,Timorin1999,Cattani2008,AdiprasitoHuhKatz2018,BrandenHuh2020,MaciasMarquesMcDanielSeceleanu2025,AminiHuhLarson2025}.
+In their \emph{ordinary} (single-polarization) form, these properties assert that multiplication by powers $L^{n - 2k}$ of a single degree-$1$ class $L \in U \subseteq A^1$ is an isomorphism $A^k \xrightarrow{\sim} A^{n - k}$ and that the associated symmetric bilinear form $(-1)^k \deg(L^{n - 2k} u v)$ is positive definite on the $L$-primitive subspace $\ker(L^{n - 2k + 1} : A^k \to A^{n - k + 1})$.
+In their \emph{mixed} form, powers of a single class $L$ are replaced by products $L_1 \cdots L_{n - 2k}$ of possibly different classes from $U$, with primitivity tested against an additional class $L_0 \in U$.
+
+A central question is whether the ordinary Hodge--Riemann relations on a convex parameter set $U \subseteq A^1$ already force the full mixed Hard Lefschetz and mixed Hodge--Riemann relations on $U$.
+To state this precisely, we first fix our algebraic framework.
+
+\begin{definition}[Graded Poincar{\'e} duality $\R$-algebra]\label{def:gpda}
+Let $n \ge 0$ be an integer.
+A \emph{graded Poincar{\'e} duality $\R$-algebra} (or \emph{graded oriented Artinian Gorenstein $\R$-algebra}) of formal socle degree $n$ is a tuple $(A, \{A^k\}_{k \in \N}, \deg)$ consisting of a finite-dimensional commutative associative unital $\R$-algebra $A$ equipped with $\R$-linear subspaces $\{A^k\}_{k \in \N}$ forming an internal direct sum $A = \bigoplus_{k \in \N} A^k$ with $1 \in A^0$ and $A^i \cdot A^j \subseteq A^{i+j}$ for all $i, j \in \N$, together with an $\R$-linear orientation map $\deg : A \to \R$ satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Connectedness:} $A^0 = \R \cdot 1$ with $1 \neq 0$;
+  \item \emph{Socle cutoff:} $A^k = 0$ for every $k > n$;
+  \item \emph{Degree support:} $\deg(x) = 0$ whenever $x \in A^k$ with $k \neq n$;
+  \item \emph{Poincar{\'e} duality:} for every $0 \le k \le n$, the bilinear multiplication pairing
+  \[
+    A^k \times A^{n - k} \longrightarrow \R,
+    \qquad
+    (x, y) \longmapsto \deg(xy)
+  \]
+  is nondegenerate on both sides: if $x \in A^k$ satisfies $\deg(xy) = 0$ for all $y \in A^{n - k}$ then $x = 0$, and if $y \in A^{n - k}$ satisfies $\deg(xy) = 0$ for all $x \in A^k$ then $y = 0$.
+\end{enumerate}
+Note that $A$ is \emph{not} required to be generated as an $\R$-algebra by $A^1$.
+\end{definition}
+
+\begin{definition}[Lefschetz and Hodge--Riemann properties]\label{def:hr-hl}
+Let $(A, \deg)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n$ and let $U \subseteq A^1$ be a subset.
+For $0 \le k \le n$ and $P \in A$, we say that $P$ is a \emph{degree-$k$ Lefschetz multiplier} if multiplication by $P$ maps $A^k$ bijectively onto $A^{n - k}$ (that is, $P A^k \subseteq A^{n - k}$ and $x \mapsto Px$ is both injective on $A^k$ and surjective onto $A^{n - k}$).
+We define four properties of the pair $(A, U)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \emph{Ordinary Hard Lefschetz ($\HL(A, U)$):} for every $k \in \N$ with $2k \le n$ and every $L \in U$, the power $L^{n - 2k}$ is a degree-$k$ Lefschetz multiplier.
+  \item \emph{Ordinary Hodge--Riemann ($\HR(A, U)$):} for every $k \in \N$ with $2k \le n$, every $L \in U$, and every nonzero $L$-primitive element $z \in A^k$ (meaning $L^{n - 2k + 1} z = 0$),
+  \[
+    (-1)^k \deg(L^{n - 2k} z^2) > 0.
+  \]
+  \item \emph{Mixed Hard Lefschetz ($\MHL(A, U)$):} for every $k \in \N$ with $2k \le n$ and every $(n - 2k)$-tuple $(L_1, \dots, L_{n - 2k}) \in U^{n - 2k}$, the product $\prod_{i=1}^{n - 2k} L_i$ is a degree-$k$ Lefschetz multiplier.
+  \item \emph{Mixed Hodge--Riemann ($\MHR(A, U)$):} for every $k \in \N$ with $2k \le n$, every $L_0 \in U$, every $(n - 2k)$-tuple $(L_1, \dots, L_{n - 2k}) \in U^{n - 2k}$, and every nonzero mixed-primitive element $z \in A^k$ (meaning $L_0 L_1 \cdots L_{n - 2k} z = 0$),
+  \[
+    (-1)^k \deg\Bigl(\Bigl(\prod_{i=1}^{n - 2k} L_i\Bigr) z^2\Bigr) > 0.
+  \]
+\end{enumerate}
+We refer to the conjunction of $\HL(A, U)$ and $\HR(A, U)$ as the \emph{single-polarization K{\"a}hler package} on $(A, U)$.
+\end{definition}
+
+\paragraph{Historical context and relation to prior art.}
+In~\cite{Cattani2008} (Definition~2.3 and Theorems~3.2, 4.2, and~4.4), Cattani established mixed Hard Lefschetz and mixed Hodge--Riemann relations on open polarizing cones in the broad setting of bigraded Hodge--Lefschetz modules (without requiring generation in degree~$1$).
+Cattani's argument places the polarizing cone inside a nilpotent orbit of polarized Hodge structures, so that the key descent step~\cite[Theorem~3.2]{Cattani2008} is a restatement of~\cite[Lemma~1.16]{CattaniKaplanSchmid1987}, proved in Section~2 of~\cite{CattaniKaplanSchmid1987} using degenerating variations of polarized Hodge structure and the multivariable $\SL_2$-orbit theorem of Cattani, Kaplan, and Schmid~\cite{CattaniKaplanSchmid1986} (extending Schmid's one-variable $\SL_2$-orbit theorem~\cite{Schmid1973}; see also~\cite[Section~4.2, Lemma~4.5]{AminiHuhLarson2025} for a recent Hodge-theoretic application of Cattani's descent).
+Earlier, Timorin proved mixed Hodge--Riemann bilinear relations in the linear situation~\cite{Timorin1998} and established an analogue of the Hodge--Riemann relations for simple convex polytopes~\cite{Timorin1999}; subsequently, combinatorial Hodge theory~\cite{AdiprasitoHuhKatz2018,BrandenHuh2020} established deep connections between Hodge--Riemann relations, Lorentzian polynomials, and Artinian Gorenstein algebras.
+
+Motivated by higher Lorentzian polynomials and higher Hessians of graded oriented Artinian Gorenstein algebras, Macias Marques, McDaniel, and Seceleanu~\cite{MaciasMarquesMcDanielSeceleanu2025} (Open Problem~5.3; earlier~\cite[Problem~5.1]{MaciasMarquesMcDanielSeceleanuWatanabe2022}) posed the open problem of finding an \emph{elementary} proof of Cattani's mixed Hodge--Riemann theorem in $m \ge 2$ variables, avoiding variations of Hodge structure and $\SL_2$-orbit theory.
+McDaniel~\cite{McDaniel2025} (Theorem~1, Fact~2.4, and Remark~2.4) subsequently gave an elementary proof in the two-variable standard-graded polynomial case ($m = 2$) using total nonnegativity of Toeplitz matrices and the $\GL_2(\R)$-equivalence of pointed two-dimensional open cones (such as the positive quadrant).
+
+\paragraph{Our contribution.}
+We resolve Open Problem~5.3 of~\cite{MaciasMarquesMcDanielSeceleanu2025} in full generality for graded Poincar{\'e} duality $\R$-algebras by a completely elementary argument using only finite-dimensional real linear algebra and elementary real analysis (determinant and adjugate continuity, compactness of the $\ell^1$-unit sphere in $\R^d$, the intermediate value theorem, connectedness of half-open real intervals, and a first-order Taylor expansion).
+Our proof requires no complexification, no period domains, no $\SL_2$-orbit theorem, no degree-$1$ generation assumption on $A$, no restriction on $\dim_\R A^1$, and neither openness nor conicity of the parameter set $U \subseteq A^1$---only convexity.
+(We note for precision that Cattani's theorem in~\cite{Cattani2008} applies more generally to bigraded Hodge--Lefschetz modules over open cones, whereas our theorem treats arbitrary commutative graded Poincar{\'e} duality $\R$-algebras over arbitrary convex sets $U \subseteq A^1$.)
+
+\begin{theorem}[Equivalence of ordinary and mixed Hodge--Riemann on convex sets]\label{thm:main}
+Let $n \ge 0$, let $(A, \deg)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n$, and let $U \subseteq A^1$ be a convex subset.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $\HR(A, U) \iff \MHR(A, U)$;
+  \item $\HR(A, U) \implies \MHL(A, U)$.
+\end{enumerate}
+\end{theorem}
+
+The heart of Theorem~\ref{thm:main} is an elementary hyperplane-section K{\"a}hler descent theorem, which replaces the Cattani--Kaplan--Schmid $L^2$ descent lemma in our setting.
+Given $(A, \deg)$ of formal socle degree $n + 1$ and $L_0 \in A^1$, a \emph{colon hyperplane section} of $(A, U)$ along $L_0$ is a pair $(C, U_C)$ consisting of a graded Poincar{\'e} duality $\R$-algebra $C$ of formal socle degree $n$, a subset $U_C \subseteq C^1$, and a surjective $\R$-algebra homomorphism $q : A \to C$ such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\ker(q) = \ann_A(L_0) := \{x \in A : L_0 x = 0\}$;
+  \item $C^k = q(A^k)$ for all $k \in \N$;
+  \item $\deg_C(q(x)) = \deg_A(L_0 x)$ for all $x \in A$;
+  \item $U_C = \{q(x) : x \in U\} \subseteq C^1$.
+\end{enumerate}
+
+\begin{theorem}[Elementary convex hyperplane-section K{\"a}hler descent]\label{thm:hyperplane-descent}
+Let $n \ge 0$, let $(A, \deg_A)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n + 1$, let $U \subseteq A^1$ be a convex subset, and suppose $(A, U)$ satisfies the single-polarization K{\"a}hler package ($\HL(A, U)$ and $\HR(A, U)$).
+Let $L_0 \in U$, and let $(C, U_C)$ be any colon hyperplane section of $(A, U)$ along $L_0$.
+Then $(C, U_C)$ satisfies the single-polarization K{\"a}hler package ($\HL(C, U_C)$ and $\HR(C, U_C)$).
+\end{theorem}
+
+We also verify an explicit geometric instance demonstrating that the hypotheses of Theorem~\ref{thm:main} are satisfied non-vacuously and that mixed primitivity for a given pair of polarizations need not imply ordinary primitivity with respect to either constituent polarization.
+
+\begin{proposition}[Explicit non-vacuity witness]\label{prop:nonvacuity}
+Let $A = \R[x, y]/(x^2, y^3)$ (isomorphic to the regraded, degree-halved cohomology ring $H^*(\PP^1 \times \PP^2, \R)$, with generators $x, y$ placed in formal degree~$1$ rather than topological degree~$2$) be the $6$-dimensional graded Poincar{\'e} duality $\R$-algebra of formal socle degree~$3$ with $\deg(xy^2) = 1$, and let $U = \{a x + b y : a > 0,\, b > 0\} \subseteq A^1$ be its open K{\"a}hler quadrant.
+Then $U$ is convex and satisfies $\HR(A, U)$, $\MHL(A, U)$, and $\MHR(A, U)$.
+Moreover, the distinct polarizations $L_0 = x + y \in U$ and $L_1 = 2x + y \in U$ and the nonzero degree-$1$ class $z = 3x - y \in A^1$ satisfy $L_0 L_1 z = 0$ while $L_0^2 z \neq 0$ and $L_1^2 z \neq 0$.
+\end{proposition}
+
+\paragraph{Overview of the proof.}
+In Section~\ref{sec:gpda-cut}, we record basic consequences of Poincar{\'e} duality, construct the concrete colon hyperplane section $C = A/\ann_A(L_0)$ whenever $\deg_A(L_0^{n+1}) > 0$, and verify that $\HL$ and $\HR$ at $L_0$ descend directly to $M_0 = q(L_0)$ on $C$.
+In Section~\ref{sec:connectedness}, we prove that along any affine segment $\gamma(s) = (1 - s)M_0 + s M_1$ ($s \in [0, T)$) on which $\HL$ holds everywhere, $\HR$ propagates from $s = 0$ to all $s \in [0, T)$: degree~$0$ follows directly from the intermediate value theorem, while each degree $k \ge 1$ follows by connectedness of $[0, T)$, where openness uses the continuous adjugate-defined primitive projection and compactness of the $\ell^1$-unit sphere, and closedness uses nondegeneracy of the Lefschetz form on the primitive subspace together with the elementary upgrade from positive semidefinite nondegenerate to strictly positive definite.
+In Section~\ref{sec:perturbation}, we prove Theorem~\ref{thm:hyperplane-descent} in two steps.
+First, if $\HL$ failed at some $M_1 = q(L_1) \in U_C$, we take the infimal failure parameter $t_0 \in (0, 1]$ along the segment from $M_0$ to $M_1$ and the minimal degree $k$ at which $\HL_k$ fails for $M_{\mathrm{crit}} = \gamma(t_0) = q(L_{\mathrm{crit}})$.
+Since $U$ is convex, $L_{\mathrm{crit}} = (1 - t_0)L_0 + t_0 L_1 \in U$.
+Lifting a nonzero kernel vector $\bar{x} = q(x) \in C^k$ of $M_{\mathrm{crit}}^{n - 2k}$ to $y = L_0 x \in A^{k+1}$ produces a nonzero $L_{\mathrm{crit}}$-primitive class in $A^{k+1}$, whose ordinary $\HR$ sign on $A$ forces $\alpha := (-1)^k \deg_C(M_0 M_{\mathrm{crit}}^{n - 2k - 1} \bar{x}^2) < 0$.
+Perturbing into the already-established K{\"a}hler region via $M(\eta) = M_{\mathrm{crit}} + \eta M_0 = (1 + \eta)\gamma(t_0/(1 + \eta))$ ($\eta > 0$) yields a first-order negative energy $\eta(n - 2k)\alpha + O(\eta^2)$; for $k = 0$ the vector $\bar{x}$ is already $M(\eta)$-primitive, while for $k \ge 1$ projecting $\bar{x}$ to an $M(\eta)$-primitive vector $z_\eta = \bar{x} - \eta M(\eta) u(\eta)$ (using invertibility of $M_{\mathrm{crit}}^{n - 2(k-1)}$ from minimality of $k$) changes the quadratic form only at order $O(\eta^2)$, contradicting $\HR(C, \{M(\eta)\})$ for small $\eta > 0$.
+Second, once $\HL$ holds on the closed segment $[0, 1]$, openness of the ambient nonvanishing determinant locus in $C^1$ extends $\HL$ to $[0, 1 + \delta/2)$ for some $\delta > 0$, allowing Section~\ref{sec:connectedness} to reach the closed endpoint $s = 1$ without requiring $U$ to be open.
+Theorem~\ref{thm:main} then follows by a short induction on $d = n - 2k$.
+Section~\ref{sec:witness} proves Proposition~\ref{prop:nonvacuity}, and Section~\ref{sec:verification} documents the Lean~4 verification record and trust boundary.
+
+\section{Graded Poincar{\'e} Duality Algebras and Colon Hyperplane Sections}\label{sec:gpda-cut}
+
+We first collect the elementary properties of a graded Poincar{\'e} duality $\R$-algebra $(A, \deg)$ of formal socle degree $n$.
+
+\begin{lemma}[Basic structural consequences]\label{lem:basic-gpda}
+Let $(A, \deg)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n$, and let $U \subseteq A^1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item For every $0 \le k \le n$, $\dim_\R A^k = \dim_\R A^{n - k}$.
+  \item For $2k \le n$ and $P \in A^{n - 2k}$, $P$ is a degree-$k$ Lefschetz multiplier if and only if multiplication by $P$ is injective on $A^k$.
+  \item $\HR(A, U) \implies \HL(A, U)$.
+  \item If $\HL(A, U)$ holds, then $\deg(L^n) \neq 0$ for every $L \in U$.
+  If $\HR(A, U)$ holds, then $\deg(L^n) > 0$ for every $L \in U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The left pairing $x \mapsto (y \mapsto \deg(xy))$ defines an $\R$-linear map $A^k \to (A^{n - k})^*$, which is injective by Definition~\ref{def:gpda}(iv); hence $\dim_\R A^k \le \dim_\R (A^{n - k})^* = \dim_\R A^{n - k}$.
+Applying the right pairing $A^{n - k} \to (A^k)^*$ yields the reverse inequality.
+
+(2) Since $P \in A^{n - 2k}$, multiplication by $P$ defines an $\R$-linear map $A^k \to A^{n - k}$ between finite-dimensional $\R$-vector spaces of equal dimension by~(1), so injectivity is equivalent to bijectivity.
+
+(3) Suppose $\HR(A, U)$ holds, $2k \le n$, and $L \in U$.
+By~(2) (with $L^{n - 2k} \in A^{n - 2k}$), it suffices to show injectivity on $A^k$.
+If $x \in A^k$ satisfies $L^{n - 2k} x = 0$ and $x \neq 0$, then $L^{n - 2k + 1} x = L (L^{n - 2k} x) = 0$, so $x$ is nonzero $L$-primitive; applying $\HR(A, U)$ gives $0 < (-1)^k \deg(L^{n - 2k} x^2) = 0$, a contradiction.
+
+(4) Under $\HL(A, U)$, taking $k = 0$ gives injectivity of multiplication by $L^n$ on $A^0 = \R \cdot 1$, so $L^n = L^n \cdot 1 \neq 0$.
+If $\deg(L^n) = 0$, then for every $x = c \cdot 1 \in A^0$ we have $\deg(x L^n) = c \deg(L^n) = 0$, forcing $L^n = 0$ by Poincar{\'e} duality at $k = 0$, a contradiction.
+Under $\HR(A, U)$, since $L^{n + 1} \in A^{n + 1} = 0$, the element $1 \in A^0 \setminus \{0\}$ is $L$-primitive at $k = 0$, so $\HR(A, U)$ yields $0 < (-1)^0 \deg(L^n \cdot 1^2) = \deg(L^n)$.
+\end{proof}
+
+We now construct the canonical colon hyperplane section $A / \ann_A(L)$ of formal socle degree $n$ from an algebra of formal socle degree $n + 1$ (cf.~\cite[Theorem~3.2]{Cattani2008} and~\cite[Lemma~2.6]{MaciasMarquesMcDanielSeceleanu2025}).
+
+\begin{proposition}[Construction of the colon hyperplane section]\label{prop:cut-construction}
+Let $(A, \deg_A)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n + 1$, let $L \in A^1$ satisfy $\deg_A(L^{n + 1}) > 0$, and let $I = \ann_A(L) = \{x \in A : Lx = 0\}$.
+Let $q : A \to C := A / I$ be the quotient $\R$-algebra homomorphism.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $I$ is a homogeneous ideal of $A$: for every $x = \sum_{k \ge 0} x_k \in I$ ($x_k \in A^k$), each component $x_k$ lies in $I$.
+  \item Setting $C^k = q(A^k)$ gives an internal $\N$-grading $C = \bigoplus_{k \in \N} C^k$, and the functional $\deg_C(q(x)) := \deg_A(Lx)$ is a well-defined $\R$-linear map $C \to \R$.
+  \item With $\{C^k\}_{k \in \N}$ and $\deg_C$, $(C, \deg_C)$ is a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $n$.
+  \item For any subset $U \subseteq A^1$, setting $U_C := q(U) \subseteq C^1$ makes $(C, U_C)$ a colon hyperplane section of $(A, U)$ along $L$.
+  In particular, if $U$ is convex in $A^1$, then $U_C$ is convex in $C^1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Write $x = \sum_i x_i$ with $x_i \in A^i$.
+Since $L \in A^1$, we have $L x_i \in A^{i + 1}$ for every $i$.
+From $0 = Lx = \sum_i L x_i$ and the direct-sum decomposition $A = \bigoplus_r A^r$, projecting onto $A^{k + 1}$ yields $L x_k = 0$, i.e., $x_k \in I$.
+
+(2) Clearly $1_C = q(1) \in C^0$ and $C^i C^j = q(A^i A^j) \subseteq q(A^{i + j}) = C^{i + j}$.
+By~(1), the linear map $x \mapsto \sum_k q(x_k) \in \bigoplus_{k \in \N} C^k$ vanishes on $I$ and therefore descends to a linear map $C \to \bigoplus_{k \in \N} C^k$ that is two-sided inverse to the summation map $\bigoplus_{k \in \N} C^k \to C$.
+Thus $C = \bigoplus_{k \in \N} C^k$ is an internal $\N$-grading.
+Because $x \mapsto \deg_A(Lx)$ vanishes on $I = \ker(q)$, it descends uniquely to an $\R$-linear functional $\deg_C : C \to \R$ satisfying $\deg_C(q(x)) = \deg_A(Lx)$.
+
+(3) Since $C$ is a quotient of the finite-dimensional $\R$-vector space $A$, $C$ is finite-dimensional over $\R$.
+We check Definition~\ref{def:gpda}(i)--(iv) for formal socle degree $n$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Connectedness:} $C^0 = q(A^0) = q(\R \cdot 1) = \R \cdot 1_C$.
+  If $1_C = 0$, then $1 \in I$, so $L = L \cdot 1 = 0$, hence $L^{n + 1} = 0$ and $\deg_A(L^{n + 1}) = 0$, contradicting $\deg_A(L^{n + 1}) > 0$.
+  \item \emph{Socle cutoff:} let $k > n$ and $q(u) \in C^k$ with $u \in A^k$.
+  If $k = n + 1$, then $Lu \in A^{n + 2} = 0$, so $u \in I$ and $q(u) = 0$; if $k > n + 1$, then $u \in A^k = 0$ already.
+  \item \emph{Degree support:} if $k \neq n$ and $u \in A^k$, then $Lu \in A^{k + 1}$ with $k + 1 \neq n + 1$, so $\deg_C(q(u)) = \deg_A(Lu) = 0$.
+  \item \emph{Poincar{\'e} duality:} fix $0 \le k \le n$.
+  Suppose $q(u) \in C^k$ ($u \in A^k$) satisfies $\deg_C(q(u) q(v)) = 0$ for all $v \in A^{n - k}$.
+  Then $\deg_A((Lu) v) = \deg_A(L(uv)) = \deg_C(q(uv)) = 0$ for all $v \in A^{(n + 1) - (k + 1)}$.
+  Since $Lu \in A^{k + 1}$ and $k + 1 \le n + 1$, left Poincar{\'e} duality of $A$ forces $Lu = 0$, i.e., $q(u) = 0$.
+  Symmetrically, if $q(v) \in C^{n - k}$ ($v \in A^{n - k}$) satisfies $\deg_C(q(u) q(v)) = 0$ for all $u \in A^k$, then $\deg_A(u (Lv)) = 0$ for all $u \in A^k$, where $Lv \in A^{(n + 1) - k}$, so right Poincar{\'e} duality of $A$ forces $Lv = 0$, i.e., $q(v) = 0$.
+\end{itemize}
+
+(4) Conditions (a)--(d) of a colon hyperplane section hold by construction.
+Since $q|_{A^1} : A^1 \to C^1$ is $\R$-linear, the image $U_C = q(U)$ of any convex set $U \subseteq A^1$ is convex in $C^1$.
+\end{proof}
+
+As the starting point for our homotopy along segments in $U_C$, the single-polarization K{\"a}hler package at $L_0$ itself descends immediately to $M_0 = q(L_0)$ on any colon hyperplane section along $L_0$.
+
+\begin{lemma}[Base-point K{\"a}hler descent]\label{lem:base-point}
+Let $(A, \deg_A)$ have formal socle degree $n + 1$, let $U \subseteq A^1$ satisfy $\HL(A, U)$ and $\HR(A, U)$, let $L_0 \in U$, and let $(C, U_C)$ be any colon hyperplane section of $(A, U)$ along $L_0$ with quotient map $q : A \to C$.
+Set $M_0 = q(L_0) \in U_C$.
+Then $(C, \{M_0\})$ satisfies both $\HL(C, \{M_0\})$ and $\HR(C, \{M_0\})$.
+\end{lemma}
+
+\begin{proof}
+Fix $k \in \N$ with $2k \le n$.
+Then $2k \le n + 1$, $(n + 1) - 2k = (n - 2k) + 1$, and $(n + 1) - 2k + 1 = (n - 2k + 1) + 1$.
+
+For $\HL(C, \{M_0\})$, by Lemma~\ref{lem:basic-gpda}(2) it suffices to check injectivity of multiplication by $M_0^{n - 2k}$ on $C^k$.
+Let $\bar{x} = q(x) \in C^k$ ($x \in A^k$) satisfy $M_0^{n - 2k} \bar{x} = 0$.
+Then $q(L_0^{n - 2k} x) = 0$, so by $\ker(q) = \ann_A(L_0)$,
+\[
+  L_0^{(n + 1) - 2k} x = L_0 (L_0^{n - 2k} x) = 0.
+\]
+By $\HL(A, U)$ at $L_0$, $x = 0$, hence $\bar{x} = q(0) = 0$.
+
+For $\HR(C, \{M_0\})$, let $\bar{z} = q(z) \in C^k$ ($z \in A^k$) be nonzero and satisfy $M_0^{n - 2k + 1} \bar{z} = 0$.
+Then $z \neq 0$ and $q(L_0^{n - 2k + 1} z) = 0$, so
+\[
+  L_0^{(n + 1) - 2k + 1} z = L_0 (L_0^{n - 2k + 1} z) = 0.
+\]
+Thus $z$ is nonzero $L_0$-primitive in $A^k$.
+Moreover,
+\[
+  \deg_C(M_0^{n - 2k} \bar{z}^2)
+  = \deg_C\bigl(q(L_0^{n - 2k} z^2)\bigr)
+  = \deg_A\bigl(L_0 \cdot L_0^{n - 2k} z^2\bigr)
+  = \deg_A\bigl(L_0^{(n + 1) - 2k} z^2\bigr),
+\]
+so $(-1)^k \deg_C(M_0^{n - 2k} \bar{z}^2) > 0$ by $\HR(A, U)$ at $L_0$.
+\end{proof}
+
+\section{Primitive Projection and Connectedness Propagation Along Hard Lefschetz Segments}\label{sec:connectedness}
+
+In this section we work on a fixed graded Poincar{\'e} duality $\R$-algebra $(C, \deg)$ of formal socle degree $m \ge 0$, equipped with its unique Hausdorff vector-space topology (the module topology on the finite-dimensional real vector space $C$, under which addition, scalar multiplication, ring multiplication, and every $\R$-linear map $C \to \R$ are continuous).
+
+We first record a completely elementary linear-algebraic fact needed to show that the Hodge--Riemann locus is closed inside a Hard Lefschetz segment.
+
+\begin{lemma}[Positive-definite upgrade]\label{lem:pos-of-psd}
+Let $V$ be an $\R$-vector space and $B : V \times V \to \R$ a symmetric, positive-semidefinite, nondegenerate $\R$-bilinear form (so $B(u, u) \ge 0$ for all $u \in V$, and $B(u, v) = 0$ for all $v \in V$ implies $u = 0$).
+Then $B(u, u) > 0$ for every $u \in V \setminus \{0\}$.
+\end{lemma}
+
+\begin{proof}
+Suppose $u \in V$ satisfies $B(u, u) \le 0$; then $B(u, u) = 0$.
+For any $v \in V$, we have $B(v, v) + 1 > 0$.
+Setting $t = -B(u, v)/(B(v, v) + 1)$, positive semidefiniteness gives
+\[
+  0 \le B(u + tv, u + tv)
+  = 2t B(u, v) + t^2 B(v, v)
+  \le 2t B(u, v) + t^2 (B(v, v) + 1)
+  = -\frac{B(u, v)^2}{B(v, v) + 1}.
+\]
+Hence $B(u, v)^2 \le 0$, so $B(u, v) = 0$ for every $v \in V$, forcing $u = 0$ by nondegeneracy.
+\end{proof}
+
+Next, fix $\R$-bases $\mathcal{B}_k = (e_1, \dots, e_{d_k})$ of $C^k$ for each $0 \le k \le m$, where $d_k = \dim_\R C^k$.
+By Lemma~\ref{lem:basic-gpda}(1), $d_k = d_{m - k}$, so for every $2k \le m$ and $P \in C^{m - 2k}$, multiplication by $P$ as a linear map $\mu_{k, P} : C^k \to C^{m - k}$ is represented with respect to $(\mathcal{B}_k, \mathcal{B}_{m - k})$ by a square $d_k \times d_k$ real matrix $A_k(P)$ (with the standard convention that the empty $0 \times 0$ matrix has determinant~$1$ when $d_k = 0$).
+For $M \in C^1$, define the \emph{degree-$k$ Lefschetz determinant}
+\[
+  \Delta_k(M) :=
+  \begin{cases}
+    \det A_k(M^{m - 2k}) & \text{if } 2k \le m,\\
+    1 & \text{if } 2k > m.
+  \end{cases}
+\]
+
+\begin{lemma}[Determinant characterization, adjugate inverse, and scaling]\label{lem:det-adj}
+Let $(C, \deg)$ have formal socle degree $m$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item For $2k \le m$ and $P \in C^{m - 2k}$, $P$ is a degree-$k$ Lefschetz multiplier if and only if $\det A_k(P) \neq 0$.
+  In this case, the matrix $(\det A_k(P))^{-1} \adj(A_k(P))$ represents the linear inverse $\mu_{k, P}^{-1} : C^{m - k} \to C^k$.
+  \item For any $M \in C^1$, $\HL(C, \{M\})$ holds if and only if $\prod_{k = 0}^m \Delta_k(M) \neq 0$.
+  Moreover, for any $M_0, M_1 \in C^1$ and continuous functions $a, b : \R \to \R$, the function $t \mapsto \Delta_k(a(t) M_0 + b(t) M_1)$ is continuous on $\R$ for every $k \in \N$, and whenever $2k \le m$ the entries of $A_k((a(t) M_0 + b(t) M_1)^{m - 2k})$ and of its adjugate also depend continuously on $t \in \R$.
+  \item If $M \in C^1$ satisfies $\HL(C, \{M\})$ and $\HR(C, \{M\})$, then for every scalar $c > 0$, $cM$ also satisfies $\HL(C, \{cM\})$ and $\HR(C, \{cM\})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $P$ is a degree-$k$ Lefschetz multiplier, $\mu_{k, P}$ is bijective and has a matrix inverse $B$ with $B A_k(P) = I$, so $\det A_k(P) \neq 0$.
+Conversely, if $\det A_k(P) \neq 0$, then $\adj(A_k(P)) A_k(P) = (\det A_k(P)) I$ implies $\ker A_k(P) = 0$ (hence $\mu_{k, P}$ is bijective by Lemma~\ref{lem:basic-gpda}(2)) and $A_k(P) \cdot (\det A_k(P))^{-1} \adj(A_k(P)) = I$, giving the explicit inverse $\mu_{k, P}^{-1}$.
+
+(2) The equivalence follows immediately from~(1) because $\Delta_k(M) = 1 \neq 0$ for $2k > m$.
+For $2k > m$, $\Delta_k \equiv 1$ is constant and hence continuous.
+For $2k \le m$, the $(i, j)$-entry of $A_k(\gamma(t)^{m - 2k})$ (where $\gamma(t) = a(t) M_0 + b(t) M_1$) equals $\varphi_i(\gamma(t)^{m - 2k} e_j)$ for the linear functional $\varphi_i : C \to \R$ extracting the $i$-th coordinate of the degree-$(m - k)$ component with respect to $\mathcal{B}_{m - k}$, which is continuous in $t$.
+Since determinant and adjugate entries are polynomials in the matrix entries, they are continuous in $t$.
+
+(3) Positive scaling multiplies $M^r$ by $c^r > 0$, leaving kernels unchanged and scaling $(-1)^k \deg((cM)^{m - 2k} z^2)$ by $c^{m - 2k} > 0$.
+\end{proof}
+
+For $1 \le k$ with $2k \le m$ and $M \in C^1$, define the signed Lefschetz symmetric bilinear form $Q_{k, M} : C^k \times C^k \to \R$ by
+\[
+  Q_{k, M}(u, v) = (-1)^k \deg(M^{m - 2k} u v),
+\]
+and the primitive subspace
+\[
+  P^k(M) = \{z \in C^k : M^{m - 2k + 1} z = 0\}.
+\]
+Whenever $M^{m - 2(k - 1)}$ is a degree-$(k - 1)$ Lefschetz multiplier (so $\mu_{k - 1, M^{m - 2(k - 1)}}$ is invertible), define the \emph{degree-$k$ primitive projection} $\pi_{k, M} : C^k \to C^k$ by
+\begin{equation}\label{eq:prim-proj}
+  \pi_{k, M}(v) := v - M \cdot \mu_{k - 1, M^{m - 2(k - 1)}}^{-1}\bigl(M^{m - 2k + 1} v\bigr).
+\end{equation}
+
+\begin{lemma}[Properties of the primitive projection and nondegeneracy on $P^k(M)$]\label{lem:prim-proj}
+Let $1 \le k$ with $2k \le m$, and let $M \in C^1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item Suppose $M^{m - 2(k - 1)}$ is a degree-$(k - 1)$ Lefschetz multiplier.
+  Then for every $v \in C^k$, $\pi_{k, M}(v) \in P^k(M)$, and $\pi_{k, M}(z) = z$ for every $z \in P^k(M)$.
+  \item Suppose in addition that $M^{m - 2k}$ is a degree-$k$ Lefschetz multiplier.
+  Then the restriction of $Q_{k, M}$ to $P^k(M) \times P^k(M)$ is nondegenerate.
+  \item Let $M_0, M_1 \in C^1$, $T > 0$, and $\gamma(s) = (1 - s) M_0 + s M_1$.
+  If $\gamma(s)^{m - 2(k - 1)}$ is a degree-$(k - 1)$ Lefschetz multiplier for all $s \in [0, T)$, then the maps
+  \[
+    (s, w) \longmapsto \bigl[\pi_{k, \gamma(s)}(v_w)\bigr]_{\mathcal{B}_k}
+    \qquad\text{and}\qquad
+    (s, w) \longmapsto Q_{k, \gamma(s)}\bigl(\pi_{k, \gamma(s)}(v_w),\, \pi_{k, \gamma(s)}(v_w)\bigr)
+  \]
+  are continuous on $[0, T) \times \R^{d_k}$, where $v_w = \sum_{j=1}^{d_k} w_j e_j \in C^k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Writing $w = \mu_{k - 1, M^{m - 2(k - 1)}}^{-1}(M^{m - 2k + 1} v) \in C^{k - 1}$ and noting $m - 2(k - 1) = m - 2k + 2$, we have
+\[
+  M^{m - 2k + 1} \pi_{k, M}(v)
+  = M^{m - 2k + 1} v - M^{m - 2k + 2} w
+  = M^{m - 2k + 1} v - M^{m - 2k + 1} v = 0,
+\]
+so $\pi_{k, M}(v) \in P^k(M)$.
+If $z \in P^k(M)$, then $M^{m - 2k + 1} z = 0$, hence $\pi_{k, M}(z) = z$.
+
+(2) Let $z \in P^k(M)$ satisfy $Q_{k, M}(z, u) = 0$ for all $u \in P^k(M)$.
+We show $\deg(zy) = 0$ for all $y \in C^{m - k}$, which forces $z = 0$ by Poincar{\'e} duality.
+Given $y \in C^{m - k}$, surjectivity of $\mu_{k, M^{m - 2k}}$ gives $v \in C^k$ with $y = M^{m - 2k} v$.
+By~\eqref{eq:prim-proj}, $v = u + Mw$ with $u = \pi_{k, M}(v) \in P^k(M)$ and $w \in C^{k - 1}$.
+Then
+\begin{align*}
+  \deg(zy)
+  &= \deg(M^{m - 2k} z u) + \deg(M^{m - 2k} z M w) \\
+  &= (-1)^k Q_{k, M}(z, u) + \deg\bigl((M^{m - 2k + 1} z) w\bigr)
+  = 0 + 0 = 0.
+\end{align*}
+
+(3) On $[0, T)$, $\det A_{k - 1}(\gamma(s)^{m - 2(k - 1)}) \neq 0$, so by Lemma~\ref{lem:det-adj}(1)--(2), the explicit adjugate formula
+\[
+  \mu_{k - 1, \gamma(s)^{m - 2(k - 1)}}^{-1}\bigl(\gamma(s)^{m - 2k + 1} v_w\bigr)
+\]
+depends continuously on $(s, w) \in [0, T) \times \R^{d_k}$.
+Since ring multiplication, coordinate extraction with respect to $\mathcal{B}_k$, and $\deg : C \to \R$ are continuous, both displayed maps are continuous on $[0, T) \times \R^{d_k}$.
+\end{proof}
+
+We now prove that Hodge--Riemann signs cannot change along any half-open affine segment inside the Hard Lefschetz locus.
+
+\begin{theorem}[Connectedness propagation of Hodge--Riemann along an $\HL$ segment]\label{thm:hr-segment}
+Let $(C, \deg)$ be a graded Poincar{\'e} duality $\R$-algebra of formal socle degree $m$, let $M_0, M_1 \in C^1$, and let $T > 0$.
+Set $\gamma(s) = (1 - s) M_0 + s M_1$.
+Suppose that $\HL(C, \{\gamma(s)\})$ holds for every $s \in [0, T)$ and that $\HR(C, \{M_0\})$ holds.
+Then $\HR(C, \{\gamma(s)\})$ holds for every $s \in [0, T)$.
+\end{theorem}
+
+\begin{proof}
+Fix $k \in \N$ with $2k \le m$; we prove the degree-$k$ Hodge--Riemann condition at $\gamma(s_0)$ for every $s_0 \in [0, T)$.
+
+\emph{Case $k = 0$.}
+Every $z \in C^0 \setminus \{0\}$ has the form $z = c \cdot 1$ with $c \neq 0$, and $(-1)^0 \deg(\gamma(s_0)^m z^2) = c^2 \deg(\gamma(s_0)^m)$.
+Consider the continuous function $g(s) = \deg(\gamma(s)^m)$ on $[0, s_0]$.
+By Lemma~\ref{lem:basic-gpda}(4), $g(0) = \deg(M_0^m) > 0$ (from $\HR(C, \{M_0\})$) and $g(s) \neq 0$ for all $s \in [0, s_0]$ (from $\HL(C, \{\gamma(s)\})$).
+By the intermediate value theorem, $g(s_0) > 0$, whence $c^2 g(s_0) > 0$.
+
+\emph{Case $k \ge 1$.}
+Let $I = [0, T)$ and define
+\[
+  S := \bigl\{s \in I : Q_{k, \gamma(s)}(z, z) > 0 \text{ for all } z \in P^k(\gamma(s)) \setminus \{0\}\bigr\}.
+\]
+Since $\gamma(0) = M_0$, we have $0 \in S$ by $\HR(C, \{M_0\})$.
+Because $I = [0, T)$ is connected, it suffices to show that $S$ is both open and closed in $I$.
+
+\emph{Openness of $S$ in $I$.}
+Let $s_* \in S$.
+Let $\Sigma = \{w \in \R^{d_k} : \|w\|_1 = 1\}$ be the $\ell^1$-unit sphere (which is closed in $[-1, 1]^{d_k}$, hence compact; when $d_k = 0$, $\Sigma$ is empty and $S = I$ vacuously, so the argument below still holds verbatim).
+For $(s, w) \in I \times \R^{d_k}$, write $u(s, w) = \pi_{k, \gamma(s)}(v_w) \in P^k(\gamma(s))$ and define the nonnegative-penalty function
+\[
+  \Psi(s, w) := Q_{k, \gamma(s)}\bigl(u(s, w),\, u(s, w)\bigr) + \bigl\|w - [u(s, w)]_{\mathcal{B}_k}\bigr\|_1.
+\]
+By Lemma~\ref{lem:prim-proj}(3), $\Psi$ is continuous on $I \times \R^{d_k}$.
+We claim $\Psi(s_*, w) > 0$ for every $w \in \Sigma$: if $u(s_*, w) = 0$, then $\Psi(s_*, w) = 0 + \|w\|_1 = 1 > 0$; if $u(s_*, w) \neq 0$, then $u(s_*, w) \in P^k(\gamma(s_*)) \setminus \{0\}$ and $s_* \in S$ give $Q_{k, \gamma(s_*)}(u(s_*, w), u(s_*, w)) > 0$, while the $\ell^1$-term is nonnegative.
+
+Set $b = (s_* + T)/2 \in (s_*, T)$ and $J = [0, b] \subset I$.
+Then $J \times \Sigma$ is compact, so the closed subset $B = \{(s, w) \in J \times \Sigma : \Psi(s, w) \le 0\}$ is compact; hence its first-coordinate projection $B_1 = \{s \in J : \exists w \in \Sigma,\; \Psi(s, w) \le 0\}$ is closed in $\R$ and satisfies $s_* \notin B_1$.
+Therefore $U_0 = (I \cap (-\infty, b)) \setminus B_1$ is an open neighborhood of $s_*$ in $I$.
+For any $s \in U_0$ and any $z \in P^k(\gamma(s)) \setminus \{0\}$, let $w_0 = [z]_{\mathcal{B}_k} \neq 0$, set $c = \|w_0\|_1^{-1} > 0$, and put $w = c w_0 \in \Sigma$.
+Then $v_w = cz \in P^k(\gamma(s))$, so Lemma~\ref{lem:prim-proj}(1) gives $u(s, w) = \pi_{k, \gamma(s)}(cz) = cz$ and $[u(s, w)]_{\mathcal{B}_k} = w$.
+Since $s \in J \setminus B_1$, we have
+\[
+  0 < \Psi(s, w) = Q_{k, \gamma(s)}(cz, cz) + 0 = c^2 Q_{k, \gamma(s)}(z, z),
+\]
+whence $Q_{k, \gamma(s)}(z, z) > 0$.
+Thus $U_0 \subseteq S$, proving that $S$ is open in $I$.
+
+\emph{Closedness of $S$ in $I$.}
+Let $s_* \in I \setminus S$.
+By Lemma~\ref{lem:prim-proj}(2), $Q_{k, \gamma(s_*)}$ is a symmetric nondegenerate bilinear form on $P^k(\gamma(s_*))$.
+If $Q_{k, \gamma(s_*)}$ were positive semidefinite on $P^k(\gamma(s_*))$, Lemma~\ref{lem:pos-of-psd} would imply $s_* \in S$, a contradiction.
+Hence there exists $z_1 \in P^k(\gamma(s_*)) \setminus \{0\}$ with $Q_{k, \gamma(s_*)}(z_1, z_1) < 0$.
+Let $w_1 = [z_1]_{\mathcal{B}_k} \in \R^{d_k}$, and consider the two continuous functions on $I$ (by Lemma~\ref{lem:prim-proj}(3)):
+\[
+  f_-(s) := Q_{k, \gamma(s)}\bigl(u(s, w_1),\, u(s, w_1)\bigr),
+  \qquad
+  g_+(s) := \bigl\|[u(s, w_1)]_{\mathcal{B}_k}\bigr\|_1.
+\]
+At $s = s_*$, Lemma~\ref{lem:prim-proj}(1) gives $u(s_*, w_1) = \pi_{k, \gamma(s_*)}(z_1) = z_1$, so $f_-(s_*) < 0$ and $g_+(s_*) = \|w_1\|_1 > 0$.
+Hence $V_0 = \{s \in I : f_-(s) < 0 \text{ and } g_+(s) > 0\}$ is an open neighborhood of $s_*$ in $I$.
+For every $s \in V_0$, the vector $z_s = u(s, w_1) \in P^k(\gamma(s))$ is nonzero (since $g_+(s) > 0$) and satisfies $Q_{k, \gamma(s)}(z_s, z_s) = f_-(s) < 0$, so $s \notin S$.
+Thus $I \setminus S$ is open in $I$, i.e., $S$ is closed in $I$.
+
+Since $I$ is connected and $0 \in S$, we conclude $S = I$.
+\end{proof}
+
+\section{First-Order Perturbation Descent and Proof of the Main Theorems}\label{sec:perturbation}
+
+We first isolate the homogeneous first-order Taylor expansion of $(a + \eta b)^r u$ in a graded Poincar{\'e} duality $\R$-algebra.
+
+\begin{lemma}[Homogeneous first-order Taylor expansion]\label{lem:taylor}
+Let $(C, \deg)$ have formal socle degree $m$, let $a, b \in C^1$, let $u \in C^k$, and let $r \in \N$ with $r \ge 1$.
+Then there exists a continuous map $\mathrm{tail}_r : \R \to C^{r + k}$ such that for every $\eta \in \R$,
+\begin{equation}\label{eq:taylor}
+  (a + \eta b)^r u = a^r u + (\eta r) b a^{r - 1} u + \eta^2 \mathrm{tail}_r(\eta).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $r \ge 1$.
+For $r = 1$, $(a + \eta b) u = au + \eta bu + \eta^2 \cdot 0$, so $\mathrm{tail}_1 \equiv 0$ works.
+Assuming~\eqref{eq:taylor} for $r \ge 1$, multiplying by $a + \eta b$ gives
+\begin{align*}
+  (a + \eta b)^{r + 1} u
+  &= (a + \eta b)\bigl(a^r u + \eta r b a^{r - 1} u + \eta^2 \mathrm{tail}_r(\eta)\bigr) \\
+  &= a^{r + 1} u + \eta(r + 1) b a^r u
+     + \eta^2 \bigl(r b^2 a^{r - 1} u + a\,\mathrm{tail}_r(\eta) + \eta b\,\mathrm{tail}_r(\eta)\bigr),
+\end{align*}
+since $a \cdot a^{r - 1} = a^r$ for $r \ge 1$.
+Setting $\mathrm{tail}_{r + 1}(\eta) := r b^2 a^{r - 1} u + a\,\mathrm{tail}_r(\eta) + \eta b\,\mathrm{tail}_r(\eta) \in C^{r + 1 + k}$ gives a continuous remainder satisfying~\eqref{eq:taylor} for $r + 1$.
+\end{proof}
+
+We now have all ingredients to prove Theorem~\ref{thm:hyperplane-descent}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hyperplane-descent}]
+Write $m = n$ so that $A$ has formal socle degree $m + 1$ and $C$ has formal socle degree $m$, with quotient homomorphism $q : A \to C$, $\ker(q) = \ann_A(L_0)$, $C^k = q(A^k)$, $\deg_C(q(x)) = \deg_A(L_0 x)$, and $U_C = q(U)$.
+Set $M_0 = q(L_0) \in U_C$.
+By Lemma~\ref{lem:base-point}, $(C, \{M_0\})$ satisfies both $\HL(C, \{M_0\})$ and $\HR(C, \{M_0\})$.
+
+\paragraph{Step 1: $\HL(C, U_C)$ holds.}
+Suppose for contradiction that $\HL(C, U_C)$ fails at some $M_1 = q(L_1) \in U_C$ ($L_1 \in U$).
+Consider the affine segment $\gamma(t) = (1 - t) M_0 + t M_1$ in $C^1$ and the continuous determinant product
+\[
+  D(t) := \prod_{j = 0}^m \Delta_j(\gamma(t)).
+\]
+By Lemma~\ref{lem:det-adj}(2), $D$ is continuous on $\R$, $D(0) \neq 0$ (since $\HL(C, \{M_0\})$ holds), and $D(1) = 0$ (since $\HL(C, \{M_1\})$ fails).
+Therefore the set $B = \{t \in [0, 1] : D(t) = 0\}$ is nonempty and compact (closed in $[0, 1]$), so its infimum
+\[
+  t_0 := \inf B
+\]
+lies in $B$ and satisfies $0 < t_0 \le 1$.
+For every $s \in [0, t_0)$, we have $D(s) \neq 0$, hence $\HL(C, \{\gamma(s)\})$ holds by Lemma~\ref{lem:det-adj}(2).
+Applying Theorem~\ref{thm:hr-segment} on $[0, t_0)$ yields
+\begin{equation}\label{eq:hr-before-t0}
+  \HL(C, \{\gamma(s)\}) \text{ and } \HR(C, \{\gamma(s)\}) \qquad \text{for all } s \in [0, t_0).
+\end{equation}
+
+Define the critical polarization
+\[
+  L_{\mathrm{crit}} := (1 - t_0) L_0 + t_0 L_1 \in A^1,
+  \qquad
+  M_{\mathrm{crit}} := \gamma(t_0) = q(L_{\mathrm{crit}}) \in C^1.
+\]
+Crucially, because $U \subseteq A^1$ is \emph{convex} and $t_0 \in (0, 1]$, we have $L_{\mathrm{crit}} \in U$.
+Since $D(t_0) = 0$, $\HL(C, \{M_{\mathrm{crit}}\})$ fails; let $k \in \N$ be the \emph{minimal} degree with $2k \le m$ such that $M_{\mathrm{crit}}^{m - 2k}$ is not a degree-$k$ Lefschetz multiplier on $C$.
+Set $r := m - 2k$.
+By Lemma~\ref{lem:basic-gpda}(2), there exists $\bar{x} \in C^k \setminus \{0\}$ such that
+\begin{equation}\label{eq:crit-ker}
+  M_{\mathrm{crit}}^r \bar{x} = 0.
+\end{equation}
+Notice that $r \ge 1$ (if $r = 0$, then~\eqref{eq:crit-ker} reads $\bar{x} = 0$, impossible).
+
+\emph{Lift to $A^{k + 1}$ and sign of the first-order coefficient.}
+Since $C^k = q(A^k)$, choose $x \in A^k$ with $q(x) = \bar{x}$, and put $y := L_0 x \in A^{k + 1}$.
+Because $\bar{x} = q(x) \neq 0$ and $\ker(q) = \ann_A(L_0)$, we have $y = L_0 x \neq 0$.
+Moreover, $q(L_{\mathrm{crit}}^r x) = M_{\mathrm{crit}}^r \bar{x} = 0$ implies $L_0 (L_{\mathrm{crit}}^r x) = 0$, and since $(m + 1) - 2(k + 1) + 1 = m - 2k = r$,
+\[
+  L_{\mathrm{crit}}^{(m + 1) - 2(k + 1) + 1} y
+  = L_{\mathrm{crit}}^r (L_0 x)
+  = L_0 (L_{\mathrm{crit}}^r x) = 0.
+\]
+Because $r \ge 1$, we have $2(k + 1) \le m + 1$, so $y$ is a nonzero $L_{\mathrm{crit}}$-primitive element of $A^{k + 1}$.
+Applying $\HR(A, U)$ to $L_{\mathrm{crit}} \in U$ in degree $k + 1$ gives
+\[
+  0 < (-1)^{k + 1} \deg_A\bigl(L_{\mathrm{crit}}^{(m + 1) - 2(k + 1)} y^2\bigr)
+  = (-1)^{k + 1} \deg_A\bigl(L_{\mathrm{crit}}^{r - 1} L_0^2 x^2\bigr).
+\]
+On the other hand, by the degree axiom of the colon hyperplane section,
+\[
+  \deg_C\bigl(M_0 M_{\mathrm{crit}}^{r - 1} \bar{x}^2\bigr)
+  = \deg_C\bigl(q(L_0 L_{\mathrm{crit}}^{r - 1} x^2)\bigr)
+  = \deg_A\bigl(L_0 \cdot L_0 L_{\mathrm{crit}}^{r - 1} x^2\bigr)
+  = \deg_A\bigl(L_{\mathrm{crit}}^{r - 1} y^2\bigr).
+\]
+Defining
+\[
+  \alpha := (-1)^k \deg_C\bigl(M_0 M_{\mathrm{crit}}^{r - 1} \bar{x}^2\bigr),
+\]
+we obtain $-\alpha > 0$, hence $\alpha < 0$, and since $r \ge 1$,
+\begin{equation}\label{eq:ralpha-neg}
+  r \alpha < 0.
+\end{equation}
+
+\emph{Perturbation into the K{\"a}hler segment.}
+For every $\eta \in \R$, set $M(\eta) := M_{\mathrm{crit}} + \eta M_0 \in C^1$ (so $M(0) = M_{\mathrm{crit}}$).
+Whenever $\eta > 0$, setting $s_\eta := t_0 / (1 + \eta) \in (0, t_0)$ gives the exact scaling identity
+\[
+  (1 + \eta) \gamma(s_\eta)
+  = (1 + \eta)\bigl((1 - s_\eta) M_0 + s_\eta M_1\bigr)
+  = \bigl((1 - t_0) + \eta\bigr) M_0 + t_0 M_1
+  = M_{\mathrm{crit}} + \eta M_0 = M(\eta).
+\]
+By~\eqref{eq:hr-before-t0} and Lemma~\ref{lem:det-adj}(3), $(C, \{M(\eta)\})$ satisfies both $\HL(C, \{M(\eta)\})$ and $\HR(C, \{M(\eta)\})$ for every $\eta > 0$.
+
+Apply Lemma~\ref{lem:taylor} to $M(\eta)^r \bar{x} = (M_{\mathrm{crit}} + \eta M_0)^r \bar{x}$.
+Using $M_{\mathrm{crit}}^r \bar{x} = 0$, we obtain a continuous map $\mathrm{tail}_r : \R \to C^{m - k}$ such that
+\[
+  M(\eta)^r \bar{x} = (\eta r) M_0 M_{\mathrm{crit}}^{r - 1} \bar{x} + \eta^2 \mathrm{tail}_r(\eta).
+\]
+Multiplying by $\bar{x}$ and applying $(-1)^k \deg_C$ gives, for every $\eta \in \R$,
+\begin{equation}\label{eq:energy-xbar}
+  (-1)^k \deg_C\bigl(M(\eta)^r \bar{x}^2\bigr) = \eta \bigl(r \alpha + \eta q_{\mathrm{tail}}(\eta)\bigr),
+\end{equation}
+where $q_{\mathrm{tail}}(\eta) := (-1)^k \deg_C(\mathrm{tail}_r(\eta) \bar{x})$ is continuous on $\R$.
+
+We now split according to whether $k = 0$ or $k \ge 1$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Subcase $k = 0$:} Here $\bar{x} \in C^0 \setminus \{0\}$ and $M(\eta)^{m + 1} \bar{x} \in C^{m + 1} = 0$, so $\bar{x}$ is automatically $M(\eta)$-primitive for every $\eta > 0$.
+  Thus $\HR(C, \{M(\eta)\})$ yields $(-1)^0 \deg_C(M(\eta)^r \bar{x}^2) > 0$, so~\eqref{eq:energy-xbar} divided by $\eta > 0$ gives
+  \[
+    0 < r \alpha + \eta q_{\mathrm{tail}}(\eta) \qquad \text{for all } \eta > 0.
+  \]
+  However, $H_0(\eta) := r \alpha + \eta q_{\mathrm{tail}}(\eta)$ is continuous on $\R$ with $H_0(0) = r\alpha < 0$ by~\eqref{eq:ralpha-neg}, so $H_0(\eta) < 0$ for all sufficiently small $\eta > 0$, a contradiction.
+
+  \item \emph{Subcase $k \ge 1$:} By minimality of $k$, $M_{\mathrm{crit}}^{m - 2(k - 1)} = M_{\mathrm{crit}}^{r + 2}$ \emph{is} a degree-$(k - 1)$ Lefschetz multiplier on $C$, so $\det A_{k - 1}(M_{\mathrm{crit}}^{r + 2}) \neq 0$.
+  From~\eqref{eq:crit-ker} we also have $M_{\mathrm{crit}}^{r + 1} \bar{x} = 0$, so Lemma~\ref{lem:taylor} at exponent $r + 1$ produces a continuous map $\mathrm{tail}_{r + 1} : \R \to C^{m - (k - 1)}$ with
+  \[
+    M(\eta)^{r + 1} \bar{x} = \eta\, p(\eta),
+    \qquad
+    p(\eta) := (r + 1) M_0 M_{\mathrm{crit}}^r \bar{x} + \eta\,\mathrm{tail}_{r + 1}(\eta) \in C^{m - (k - 1)}.
+  \]
+  For every $\eta \in \R$ where $\det A_{k - 1}(M(\eta)^{r + 2}) \neq 0$ (in particular at $\eta = 0$, where $M(0) = M_{\mathrm{crit}}$, and for all $\eta > 0$), define via the adjugate inverse of Lemma~\ref{lem:det-adj}(1)
+  \[
+    u(\eta) := \mu_{k - 1, M(\eta)^{r + 2}}^{-1}\bigl(p(\eta)\bigr) \in C^{k - 1},
+    \qquad
+    \mathrm{corr}(\eta) := (-1)^k \deg_C\bigl(M(\eta)^{r + 2} u(\eta)^2\bigr).
+  \]
+  Because $\eta \mapsto \det A_{k - 1}(M(\eta)^{r + 2})$ is continuous on $\R$ by Lemma~\ref{lem:det-adj}(2) and nonzero at $\eta = 0$ (where $M(0) = M_{\mathrm{crit}}$), it remains nonzero on an open neighborhood $W \subseteq \R$ of $0$.
+  On $W$, both $u(\eta)$ and $\mathrm{corr}(\eta)$ are given by rational expressions in the continuous functions $p(\eta)$, $A_{k - 1}(M(\eta)^{r + 2})$, and $\adj(A_{k - 1}(M(\eta)^{r + 2}))$ with nonvanishing denominator $\det A_{k - 1}(M(\eta)^{r + 2})$, so both $u(\eta)$ and $\mathrm{corr}(\eta)$ are \emph{continuous at $\eta = 0$}.
+
+  For every $\eta > 0$, set
+  \[
+    z_\eta := \bar{x} - \eta M(\eta) u(\eta) \in C^k.
+  \]
+  By definition of $u(\eta)$, $M(\eta)^{r + 2} u(\eta) = p(\eta)$, and therefore
+  \[
+    M(\eta)^{r + 1} z_\eta
+    = M(\eta)^{r + 1} \bar{x} - \eta M(\eta)^{r + 2} u(\eta)
+    = \eta p(\eta) - \eta p(\eta) = 0,
+  \]
+  so $z_\eta \in P^k(M(\eta))$.
+  By $\HR(C, \{M(\eta)\})$ (whether $z_\eta = 0$ or $z_\eta \neq 0$), we have
+  \[
+    (-1)^k \deg_C\bigl(M(\eta)^r z_\eta^2\bigr) \ge 0.
+  \]
+  Furthermore, the cross-term vanishes by $M(\eta)$-primitivity of $z_\eta$:
+  \[
+    \deg_C\bigl(M(\eta)^r z_\eta \cdot (M(\eta) u(\eta))\bigr)
+    = \deg_C\bigl((M(\eta)^{r + 1} z_\eta) u(\eta)\bigr) = 0.
+  \]
+  Substituting $\bar{x} = z_\eta + \eta M(\eta) u(\eta)$ into $(-1)^k \deg_C(M(\eta)^r \bar{x}^2)$ therefore yields the exact orthogonal decomposition
+  \[
+    (-1)^k \deg_C\bigl(M(\eta)^r \bar{x}^2\bigr)
+    = (-1)^k \deg_C\bigl(M(\eta)^r z_\eta^2\bigr) + \eta^2 \mathrm{corr}(\eta).
+  \]
+  Combining this with~\eqref{eq:energy-xbar} gives
+  \[
+    \eta\bigl(r\alpha + \eta(q_{\mathrm{tail}}(\eta) - \mathrm{corr}(\eta))\bigr)
+    = (-1)^k \deg_C\bigl(M(\eta)^r z_\eta^2\bigr) \ge 0.
+  \]
+  Dividing by $\eta > 0$, the function $H_1(\eta) := r\alpha + \eta(q_{\mathrm{tail}}(\eta) - \mathrm{corr}(\eta))$ satisfies $H_1(\eta) \ge 0$ for all $\eta > 0$.
+  Yet $H_1$ is continuous at $\eta = 0$ with $H_1(0) = r\alpha < 0$ by~\eqref{eq:ralpha-neg}, so $H_1(\eta) < 0$ for all sufficiently small $\eta > 0$, a contradiction.
+\end{itemize}
+This proves $\HL(C, U_C)$.
+
+\paragraph{Step 2: $\HR(C, U_C)$ holds at every closed endpoint.}
+Let $M_1 = q(L_1) \in U_C$ ($L_1 \in U$), and again set $\gamma(s) = (1 - s) M_0 + s M_1$ and $D(s) = \prod_{j=0}^m \Delta_j(\gamma(s))$.
+For every $s \in [0, 1]$, convexity of $U$ gives $(1 - s)L_0 + s L_1 \in U$, so $\gamma(s) = q((1 - s)L_0 + s L_1) \in U_C$; hence $\HL(C, \{\gamma(s)\})$ holds by Step~1.
+In particular, $D(1) \neq 0$ by Lemma~\ref{lem:det-adj}(2).
+Because $D : \R \to \R$ is continuous, the open set $\{s \in \R : D(s) \neq 0\}$ contains an open ball $(1 - \delta, 1 + \delta)$ around $1$ for some $\delta > 0$.
+Setting $T := 1 + \delta/2 > 1$, we have $\HL(C, \{\gamma(s)\})$ for every $s \in [0, T)$ (using Step~1 on $[0, 1]$ and $D(s) \neq 0$ on $(1, T)$).
+Applying Theorem~\ref{thm:hr-segment} on $[0, T)$ yields $\HR(C, \{\gamma(s)\})$ for all $s \in [0, T)$, and evaluating at $s = 1 \in [0, T)$ gives $\HR(C, \{M_1\})$.
+\end{proof}
+
+\begin{remark}[Why neither openness nor conicity of $U$ is needed]
+Step~2 of the proof above explains why Theorem~\ref{thm:hyperplane-descent} holds on an arbitrary convex set $U \subseteq A^1$ rather than only on open cones.
+Connectedness propagation (Theorem~\ref{thm:hr-segment}) requires $\HL$ on a half-open interval $[0, T)$ strictly containing $[0, 1]$, and even when $M_1 = \gamma(1)$ lies on the boundary of $U_C$ (for instance, when $U$ is a closed line segment $[L_0, L_1]$), the Hard Lefschetz locus $\{M \in C^1 : \prod_j \Delta_j(M) \neq 0\}$ is \emph{open in the ambient vector space $C^1$}, so the affine line $s \mapsto \gamma(s)$ automatically remains inside the Hard Lefschetz locus of $C$ slightly beyond $s = 1$.
+\end{remark}
+
+We can now prove Theorem~\ref{thm:main} by a short induction on the number of polarization factors $d = n - 2k$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First we prove $\HR(A, U) \implies \MHR(A, U)$.
+Fix $k \in \N$ with $2k \le n$ and set $d := n - 2k$.
+We proceed by induction on $d$, quantifying over all formal socle degrees $n \ge 2k$, all graded Poincar{\'e} duality $\R$-algebras $A$ of formal socle degree $n$, and all convex subsets $U \subseteq A^1$ satisfying $\HR(A, U)$.
+
+\emph{Base case $d = 0$ ($n = 2k$).}
+The empty product of polarizations is $1$, so for $L_0 \in U$ and $z \in A^k \setminus \{0\}$ with $L_0 z = 0$, we have $L_0^{n - 2k + 1} z = L_0 z = 0$.
+Thus $\HR(A, U)$ directly gives $(-1)^k \deg(1 \cdot z^2) = (-1)^k \deg(L_0^0 z^2) > 0$.
+
+\emph{Inductive step $d \to d + 1$.}
+Here $n - 2k = d + 1 \ge 1$, so $n = m + 1$ for $m = n - 1 \ge 2k$ with $m - 2k = d$.
+Let $L_0 \in U$, let $(L_1, \dots, L_{d+1}) \in U^{d+1}$, and let $z \in A^k \setminus \{0\}$ satisfy $L_0 L_1 \cdots L_{d+1} z = 0$.
+By Lemma~\ref{lem:basic-gpda}(3)--(4), $\HL(A, U)$ holds and $\deg_A(L_1^{m+1}) > 0$.
+Form the colon hyperplane section $C = A/\ann_A(L_1)$ of formal socle degree $m$ with quotient map $q : A \to C$ and projected set $U_C = q(U) \subseteq C^1$ via Proposition~\ref{prop:cut-construction}.
+Then $U_C$ is convex in $C^1$, and Theorem~\ref{thm:hyperplane-descent} implies that $(C, U_C)$ satisfies $\HR(C, U_C)$.
+
+Set $M_0 = q(L_0) \in U_C$, $M_j = q(L_{j + 1}) \in U_C$ for $1 \le j \le d$, and $\bar{z} = q(z) \in C^k$.
+We verify that $\bar{z} \neq 0$: if $\bar{z} = 0$, then $L_1 z = 0$, hence $L_1^{n - 2k} z = L_1^{d + 1} z = 0$, forcing $z = 0$ by $\HL(A, U)$ at $L_1$, a contradiction.
+Writing $P = \prod_{j=2}^{d+1} L_j$, we have $q(P) = \prod_{j=1}^d M_j$, and
+\[
+  M_0 \Bigl(\prod_{j=1}^d M_j\Bigr) \bar{z} = q(L_0 P z) = 0
+\]
+because $L_1 (L_0 P z) = L_0 (L_1 P) z = L_0 L_1 \cdots L_{d+1} z = 0$, so $L_0 P z \in \ann_A(L_1) = \ker(q)$.
+Applying the induction hypothesis to $(C, U_C)$ at degree $k$ (with $m - 2k = d$) gives
+\begin{align*}
+  0 &< (-1)^k \deg_C\Bigl(\Bigl(\prod_{j=1}^d M_j\Bigr) \bar{z}^2\Bigr)
+     = (-1)^k \deg_C\bigl(q(P z^2)\bigr) \\
+    &= (-1)^k \deg_A(L_1 P z^2)
+     = (-1)^k \deg_A\Bigl(\Bigl(\prod_{i=1}^{d+1} L_i\Bigr) z^2\Bigr).
+\end{align*}
+This completes the induction and proves $\HR(A, U) \implies \MHR(A, U)$.
+
+Conversely, $\MHR(A, U) \implies \HR(A, U)$ holds unconditionally (even without convexity) by specializing $L_0 = L_1 = \dots = L_{n - 2k} = L \in U$.
+This establishes~(1).
+
+For~(2), assume $\HR(A, U)$, so $\MHR(A, U)$ holds by~(1).
+Fix $k \in \N$ with $2k \le n$ and $(L_1, \dots, L_{n - 2k}) \in U^{n - 2k}$, and set $P = \prod_{i=1}^{n - 2k} L_i \in A^{n - 2k}$.
+By Lemma~\ref{lem:basic-gpda}(2), it suffices to show that $P z = 0$ with $z \in A^k$ implies $z = 0$.
+If $n - 2k = 0$, then $P = 1$ and $1 \cdot z = 0$ gives $z = 0$ immediately.
+If $n - 2k \ge 1$ and $z \neq 0$ satisfied $Pz = 0$, then choosing $L_0 = L_1 \in U$ gives $L_0 P z = 0$, so $\MHR(A, U)$ yields $0 < (-1)^k \deg(P z^2) = 0$, a contradiction.
+Hence $\MHL(A, U)$ holds.
+\end{proof}
+
+\section{Explicit Geometric Non-Vacuity Witness}\label{sec:witness}
+
+We now verify Proposition~\ref{prop:nonvacuity}, confirming directly that the hypotheses of Theorem~\ref{thm:main} are non-vacuous and that mixed primitivity for a pair $(L_0, L_1)$ need not imply ordinary primitivity for either $L_0$ or $L_1$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:nonvacuity}]
+Take $A = \R[x, y]/(x^2, y^3)$, the $6$-dimensional commutative $\R$-algebra with homogeneous bases $1$ in degree~$0$, $(x, y)$ in degree~$1$, $(xy, y^2)$ in degree~$2$, and $xy^2$ in degree~$3$ (with $A^k = 0$ for $k \ge 4$); define $\deg : A \to \R$ as the linear functional extracting the coefficient of $xy^2$.
+Clearly $A^0 = \R \cdot 1$ with $1 \neq 0$, $A^k = 0$ for $k > 3$, and $\deg$ vanishes on $A^k$ for $k \neq 3$.
+We check Poincar{\'e} duality in degrees $k = 0, 1, 2, 3$:
+\begin{itemize}[leftmargin=1.5em]
+  \item $k = 0$: for $c \cdot 1 \in A^0$, pairing with $xy^2 \in A^3$ gives $\deg(c x y^2) = c$.
+  \item $k = 1$: for $px + qy \in A^1$, pairing with $qxy + py^2 \in A^2$ gives $\deg((px + qy)(qxy + py^2)) = p^2 + q^2$, which vanishes only if $p = q = 0$.
+  \item $k = 2$: for $r xy + s y^2 \in A^2$, pairing with $sx + ry \in A^1$ gives $r^2 + s^2$, vanishing only if $r = s = 0$.
+  \item $k = 3$: for $w xy^2 \in A^3$, pairing with $1 \in A^0$ gives $w$.
+\end{itemize}
+By commutativity, right Poincar{\'e} duality follows identically from left Poincar{\'e} duality.
+Hence $(A, \deg)$ is a graded Poincar{\'e} duality $\R$-algebra of formal socle degree~$3$.
+
+The open quadrant $U = \{a x + b y : a > 0,\, b > 0\} \subseteq A^1$ is visibly convex (for $s, t \ge 0$ with $s + t = 1$, at least one of $s, t$ is strictly positive, so $s a_1 + t a_2 > 0$ and $s b_1 + t b_2 > 0$).
+We verify $\HR(A, U)$ directly for $2k \le 3$, i.e., $k \in \{0, 1\}$, at any $L = ax + by \in U$ ($a, b > 0$):
+\begin{itemize}[leftmargin=1.5em]
+  \item For $k = 0$ and $z = c \cdot 1 \in A^0 \setminus \{0\}$ ($c \neq 0$), we have $L^3 = (ax + by)^3 = 3 a b^2 xy^2$, so
+  \[
+    (-1)^0 \deg(L^3 z^2) = 3 a b^2 c^2 > 0.
+  \]
+  \item For $k = 1$ and $z = px + qy \in A^1 \setminus \{0\}$, the primitivity condition $L^2 z = 0$ reads
+  \[
+    0 = (2ab xy + b^2 y^2)(px + qy) = b(2aq + bp) xy^2,
+  \]
+  and since $b > 0$, this is equivalent to $2aq + bp = 0$.
+  In particular $q \neq 0$ (otherwise $bp = 0$ forces $p = 0$, contradicting $z \neq 0$).
+  Computing the quadratic form yields
+  \begin{align*}
+    (-1)^1 \deg(L z^2)
+    &= -\deg\bigl((ax + by)(2pq xy + q^2 y^2)\bigr) \\
+    &= -(a q^2 + 2 b p q)
+     = 3 a q^2 - 2q(2aq + bp)
+     = 3 a q^2 > 0.
+  \end{align*}
+\end{itemize}
+Thus $\HR(A, U)$ holds; by Theorem~\ref{thm:main}, $\MHL(A, U)$ and $\MHR(A, U)$ also hold.
+
+Finally, take $L_0 = x + y \in U$, $L_1 = 2x + y \in U$ (clearly $L_0 \neq L_1$), and $z = 3x - y \in A^1 \setminus \{0\}$.
+Direct multiplication in $\R[x, y]/(x^2, y^3)$ gives
+\[
+  L_0^2 z = (2xy + y^2)(3x - y) = xy^2 \neq 0,
+  \qquad
+  L_1^2 z = (4xy + y^2)(3x - y) = -xy^2 \neq 0,
+\]
+whereas
+\[
+  L_0 L_1 z = (3xy + y^2)(3x - y) = (-3 + 3) xy^2 = 0.
+\]
+Hence $z$ is mixed-primitive for $(L_0, L_1)$ without being $L_0$-primitive or $L_1$-primitive (and as guaranteed by $\MHR(A, U)$, $(-1)^1 \deg(L_1 z^2) = 4 > 0$ and $(-1)^1 \deg(L_0 z^2) = 5 > 0$).
+\end{proof}
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization consists of 6 Lean~4 modules totaling 2,991 lines under \lean{TruthMines/Results/ConvexMixedHodgeRiemann/} at pinned commit \lean{1939a8153605ba6e44eb4b6d72a29fc35d475d16} (package Git tree hash \lean{01b16046bca0682e0473ce77541680f9a853e16f}) on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The package has zero external imports from elsewhere in the repository; all 6 modules depend exclusively on Lean~4, Mathlib, and one another.
+
+\paragraph{Verification summary.}
+Clean compilation at commit \lean{1939a8153605ba6e44eb4b6d72a29fc35d475d16} built \lean{TruthMines.Results.ConvexMixedHodgeRiemann.Solution} (2,059 Lake jobs, exit code~0, zero errors).
+The compiled-environment checker \lean{tools/verify_lean.py} across all 6 package modules passed with \texttt{mode: lake-compiled} and \texttt{exit\_code: 0} on every file, auditing 133 non-private compiled theorem-valued constants (including Lean-generated structure projection and injectivity lemmas as well as user-declared theorems and helper \texttt{simp} lemmas) with zero errors, zero missing axiom reports, and zero disallowed axioms.
+Running \texttt{\#print axioms} on the exported headline theorem \lean{mixedPackage_of_convex_hodgeRiemann} in \lean{Solution.lean}, as well as on \lean{hodgeRiemann_iff_mixedHodgeRiemann_of_convex}, \lean{satisfiesMixedPackage_of_convex_hodgeRiemann}, \lean{kahlerPackage_of_convex_hyperplaneCut}, and \lean{exists_nonvacuous_convex_mixedHodgeRiemann}, confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and representative public Lean~4 declarations in \lean{TruthMines/Results/ConvexMixedHodgeRiemann/}, with per-module line counts and total compiled theorem-valued constants audited by \lean{verify_lean.py}. In \lean{Statement.lean}, the 8 audited constants are the Lean-generated structure lemmas for \lean{GradedPoincareDualityAlgebra} (5 field projections, 2 constructor-injectivity lemmas, and \lean{mk.sizeOf_spec}); in \lean{CattaniCut.lean}, Lemma~\ref{lem:base-point} is proved inline inside \lean{kahlerPackage_of_convex_hyperplaneCut}.}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\lean}[1]{{\scriptsize\upshape\nolinkurl{#1}}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedleft\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module (Lines)} & \textbf{Thms} & \textbf{Representative Lean Declarations} \\
+\midrule
+Defs.~\ref{def:gpda}--\ref{def:hr-hl}, Claim & \lean{Statement.lean} (138) & 8 & \lean{GradedPoincareDualityAlgebra}, \lean{IsLefschetzMultiplier}, \lean{SatisfiesHodgeRiemann}, \lean{SatisfiesMixedHardLefschetz}, \lean{SatisfiesMixedHodgeRiemann}, \lean{Claim.mixedPackage_of_convex_hodgeRiemann} \\
+Lemma~\ref{lem:basic-gpda}(1)--(2),(4) & \lean{Basic.lean} (237) & 11 & \lean{SatisfiesHardLefschetz}, \lean{SatisfiesKahlerPackage}, \lean{IsHyperplaneCutGPDA}, \lean{finrank_piece_symm}, \lean{isLefschetzMultiplier_iff_inj}, \lean{deg_pow_ne_zero_of_hardLefschetz}, \lean{deg_pow_pos_of_hodgeRiemann} \\
+Prop.~\ref{prop:cut-construction} & \lean{Constructions.lean} (342) & 12 & \lean{annIdeal}, \lean{decompose_mem_annIdeal}, \lean{cutGPDA}, \lean{cutCone}, \lean{cutCone_eq_image}, \lean{isHyperplaneCutGPDA_cutGPDA} \\
+Lemmas~\ref{lem:base-point}--\ref{lem:taylor}, Thms.~\ref{thm:hr-segment},~\ref{thm:hyperplane-descent} & \lean{CattaniCut.lean} (1,574) & 24 & \lean{pos_of_psd_nondeg}, \lean{isLefschetzMultiplier_iff_det_ne_zero}, \lean{invMulPieceMap}, \lean{primProjMap}, \lean{exists_add_smul_pow_tail}, \lean{hr_along_hl_segment}, \lean{kahlerPackage_of_convex_hyperplaneCut} \\
+Lemma~\ref{lem:basic-gpda}(3), Thm.~\ref{thm:main}, Prop.~\ref{prop:nonvacuity} & \lean{ConvexMixed.lean} (675) & 77 & \lean{hardLefschetz_of_hodgeRiemann}, \lean{mixedHodgeRiemann_of_convex_hodgeRiemann}, \lean{satisfiesMixedPackage_of_convex_hodgeRiemann}, \lean{hodgeRiemann_iff_mixedHodgeRiemann_of_convex}, \lean{P1P2Alg}, \lean{p1p2GPDA}, \lean{exists_nonvacuous_convex_mixedHodgeRiemann} \\
+Exported claim & \lean{Solution.lean} (25) & 1 & \lean{mixedPackage_of_convex_hodgeRiemann} \\
+\midrule
+\textbf{Total} & \textbf{6 modules (2,991)} & \textbf{133} & \textbf{1 exported public theorem in \lean{Solution.lean}; standard axioms only} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies \lean{Claim.mixedPackage_of_convex_hodgeRiemann} unconditionally across all formal socle degrees $n \in \N$, all \lean{GradedPoincareDualityAlgebra}\,$n$ structures (with carrier in \texttt{Type}), and all convex subsets $U \subseteq A^1$.
+Three boundaries merit explicit distinction:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions.} The correspondence between the formal definitions in \lean{Statement.lean} (138 lines)---\lean{GradedPoincareDualityAlgebra}, \lean{IsLefschetzMultiplier}, \lean{SatisfiesHodgeRiemann}, \lean{SatisfiesMixedHardLefschetz}, and \lean{SatisfiesMixedHodgeRiemann}, together with Mathlib's \lean{GradedAlgebra}, \lean{FiniteDimensional}, and \lean{Convex}---and the auxiliary predicates in \lean{Basic.lean}---\lean{SatisfiesHardLefschetz}, \lean{SatisfiesKahlerPackage}, and \lean{IsHyperplaneCutGPDA}---versus Definitions~\ref{def:gpda}--\ref{def:hr-hl} and Section~\ref{sec:intro} must be verified by direct inspection of \lean{Statement.lean} and \lean{Basic.lean}.
+  Note that \lean{GradedPoincareDualityAlgebra.Carrier} is typed in \texttt{Type} (universe~0), which encompasses all finite-dimensional real vector spaces up to isomorphism.
+  \item \textbf{Scope of the formalized witness and intermediate lemmas.} In \lean{ConvexMixed.lean}, \lean{exists_nonvacuous_convex_mixedHodgeRiemann} is an existentially quantified theorem proved using the explicit $6$-component coordinate algebra \lean{P1P2Alg} and its structure \lean{p1p2GPDA}.
+  The standard identifications of this coordinate model with $\R[x, y]/(x^2, y^3)$ and with the regraded (degree-halved) cohomology ring $H^*(\PP^1 \times \PP^2, \R)$ are informal context outside the formalization, and the explicit numerical evaluations $(-1)^1 \deg(L_1 z^2) = 4$ and $(-1)^1 \deg(L_0 z^2) = 5$ are checked directly by computation in Section~\ref{sec:witness} rather than formalized as separate Lean theorem statements.
+  Likewise, several intermediate expository steps (such as Lemma~\ref{lem:base-point}) are proved inline inside larger compiled proofs in \lean{CattaniCut.lean} rather than exported as standalone declarations.
+  \item \textbf{Classical choice.} The formalization uses \lean{Classical.choice} (for example, choosing vector-space bases of homogeneous pieces via \lean{Module.Basis.ofVectorSpace}, classical decidability in finite sums, and \lean{Nat.find} for the minimal failing degree $k$), which is standard in Mathlib and in classical real linear algebra.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
