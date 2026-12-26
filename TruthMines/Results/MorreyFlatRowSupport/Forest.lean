@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.TaggedTree
+public import TruthMines.Results.MorreyFlatRowSupport.Statement.TaggedTree
 public import TruthMines.Results.MorreyFlatRowSupport.CrossingPair
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Abel

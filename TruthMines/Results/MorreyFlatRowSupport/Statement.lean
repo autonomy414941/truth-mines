@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.TaggedTree
+public import TruthMines.Results.MorreyFlatRowSupport.Statement.TaggedTree
 
 @[expose] public noncomputable section
 namespace TruthMines.Results.MorreyFlatRowSupport

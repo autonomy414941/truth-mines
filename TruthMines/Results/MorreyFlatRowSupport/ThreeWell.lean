@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.Completion
+public import TruthMines.Results.MorreyFlatRowSupport.TreeRigidity
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -41,6 +41,40 @@ theorem determinant_balance : a.det + b.det + c.det = 0 ∧ a+b+c = 0 := by
   constructor
   · norm_num [a,b,c,Matrix.det_fin_two]
   · ext i j; fin_cases i <;> fin_cases j <;> norm_num [a,b,c]
+
+private def separatedWells : Set Mat₂ :=
+  {X | X = a ∨ X = b ∨ X = c ∨ X = 0}
+
+private theorem separatedWells_rigid : ∀ X ∈ separatedWells, ∀ Y ∈ separatedWells,
+    (X-Y).det = 0 → X = Y := by
+  rintro X (rfl|rfl|rfl|rfl) Y (rfl|rfl|rfl|rfl) h
+  all_goals first | rfl | (exfalso; norm_num [a,b,c,Matrix.det_fin_two] at h)
+
+/-- Even adding arbitrarily much correcting mass at the prescribed
+barycentre does not produce a finite tree. Thus a correction concentrated
+at a single point cannot work for this example: its barycentre would
+require that point to be zero. -/
+theorem no_central_correction (t m : ℝ) :
+    ¬ FiniteLaminate domain m 0 (original + Finsupp.single 0 t) := by
+  classical
+  intro T
+  have hs : ∀ X ∈ (original + Finsupp.single 0 t).support, X ∈ separatedWells := by
+    intro X hX
+    by_contra he
+    change ¬ (X=a ∨ X=b ∨ X=c ∨ X=0) at he
+    push_neg at he
+    have hx := Finsupp.mem_support_iff.mp hX
+    apply hx
+    simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne (Ne.symm he.1),
+      Finsupp.single_eq_of_ne (Ne.symm he.2.1),
+      Finsupp.single_eq_of_ne (Ne.symm he.2.2.1),Finsupp.single_eq_of_ne (Ne.symm he.2.2.2)]
+  obtain ⟨_,h⟩ := T.single_of_rigid_support separatedWells separatedWells_rigid hs
+  have ev := congrArg (fun μ : AtomicMass => μ a) h
+  have ab : b ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a,b] at e
+  have ac : c ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a,c] at e
+  have az : (0:Mat₂) ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a] at e
+  simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne ab,Finsupp.single_eq_of_ne ac,
+    Finsupp.single_eq_of_ne az] at ev
 
 private macro "well_simp" : tactic =>
   `(tactic| norm_num [a,b,c,u,v,z,b',c',bc,abc,domain,Matrix.det_fin_two])

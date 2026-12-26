@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MorreyFlatRowSupport.OnlyIfBalance
-public import TruthMines.Results.MorreyFlatRowSupport.RowTransport
+public import TruthMines.Results.MorreyFlatRowSupport.CrossingPair
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.Completion
+public import TruthMines.Results.MorreyFlatRowSupport.Statement.AtomicMass
 
 /-! Provenance and multiplicity of the leaves of an actual finite split. -/
 @[expose] public noncomputable section
