@@ -43,12 +43,15 @@ def WeakDecay (g : Sym2Field4) (b : ℝ) : Prop :=
       |exp t ^ 2 * pderiv4 l (pderiv4 k (fun q => g q i j)) p| ≤ exp (-a * t)
 
 /-- On a stationary vacuum end, strict timelikeness outside a compact
-spatial set forces the asymptotic translation to be timelike. -/
+spatial set forces the asymptotic translation to be timelike, with a uniform negative bound on the
+Killing norm outside a possibly larger compact spatial set. -/
 def Claim.timelike_translation : Prop :=
   ∀ (g : Sym2Field4) (R b : ℝ), 0 < R → 0 ≤ b →
     SatisfiesEinsteinVacuum4 g {p | R < radius p} →
     IsKillingField4 timeField g {p | R < radius p} →
     WeakDecay g b →
-    (∀ p : Vec4, R < radius p → g p 0 0 < 0) → b < 1
+    (∀ p : Vec4, R < radius p → g p 0 0 < 0) →
+    b < 1 ∧ ∃ c : ℝ, 0 < c ∧ ∃ D : ℝ, R ≤ D ∧
+      ∀ p : Vec4, D ≤ radius p → g p 0 0 ≤ -c
 
 end TruthMines.Results.WeakStationaryEnd

@@ -1,0 +1,1762 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=26.5mm,bottom=26.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{microtype,xcolor,titlesec,booktabs,enumitem,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{Ink}{RGB}{23,37,53}
+\definecolor{Blue}{RGB}{21,71,106}
+\definecolor{Sea}{RGB}{0,103,103}
+\definecolor{Copper}{RGB}{162,74,40}
+\definecolor{Mist}{RGB}{240,246,247}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,linktoc=all,colorlinks=true,
+    citecolor=Sea,urlcolor=Blue,linkcolor=Blue]{hyperref}
+\hypersetup{pdftitle={A single light cone and the uniqueness of a smooth stationary black hole},
+ pdfsubject={Connected future horizons, including mean degeneracy},
+ pdfauthor={Truth Mines working notes}}
+\linespread{1.045}
+\setlength\parindent{1.12em}
+\setlength\parskip{1.4pt plus 0.8pt}
+\setlength\emergencystretch{1.45em}
+\setlist{leftmargin=1.85em,itemsep=1pt,topsep=3pt}
+\setlength\abovedisplayskip{8pt plus 2pt minus 2pt}
+\setlength\belowdisplayskip{8pt plus 2pt minus 2pt}
+\titleformat{\section}{\large\bfseries\sffamily\color{Blue}}{\textcolor{Sea}{\thesection}}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{Ink}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\newtheoremstyle{mine}{6pt plus 2pt}{5pt}{\itshape}{}{\bfseries\color{Blue}}{.}{.6em}{}
+\theoremstyle{mine}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}[section]
+\newtheorem{lem}[prop]{Lemma}
+\newtheorem{cor}[prop]{Corollary}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\SSp}{\mathbb S}
+\newcommand{\E}{\mathcal E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\G}{\mathcal G}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\T}{\mathsf T}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\Fl}{\mathrm{Fl}}
+\newcommand{\Ric}{\mathrm{Ric}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\grad}{\mathrm{grad}}
+\newcommand{\dive}{\mathrm{div}}
+\newcommand{\Vol}{\mathrm{Vol}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\pa}{\partial}
+\newcommand{\rh}{\widehat{\rho}}
+\newcommand{\wO}{\Omega}
+\newcommand{\wh}{\widehat}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\pair}[1]{\langle#1\rangle}
+\newcommand{\sq}[1]{\abs{#1}^2}
+\newcommand{\rest}[1]{\big|_{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.19em #1}}
+\newcommand{\pr}[1]{\href{https://github.com/tomato414941/truth-mines/pull/#1}{\##1}}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\footnotesize\color{Sea}\textls[95]{#1}}}
+\newcommand{\topic}[1]{\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\minor}[1]{\textcolor{Blue}{\textsf{#1}}}
+\numberwithin{equation}{section}
+\raggedbottom
+\allowdisplaybreaks[2]
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=9000
+\pagestyle{plain}
+\begin{document}
+\color{Ink}
+\pdfbookmark[0]{A single light cone and the uniqueness of a smooth stationary black hole}{title}
+\noindent\tagline{TRUTH MINES\quad / \quad MATHEMATICAL RELATIVITY}\hfill
+{\sffamily\small\color{Blue}26 December 2026}\par
+\vspace{7pt}\noindent{\color{Sea}\rule{\linewidth}{1.1pt}}\par
+\vspace{9pt}
+{\raggedright\fontsize{23.4}{26.4}\selectfont\bfseries\color{Ink}
+ A single light cone and the uniqueness\\
+ of a smooth stationary black hole\par}
+\vspace{5pt}
+\noindent{\sffamily\color{Sea}Connected future horizons, including mean degeneracy}\par
+\vspace{9pt}
+\noindent{\sffamily\footnotesize Paper proof for review\qquad Smooth vacuum in four dimensions}\par
+\vspace{7pt}
+\noindent{\setlength\fboxsep{10pt}\colorbox{Mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\small\textbf{Abstract.} We give a proposed proof of the Kerr classification for a single
+stationary black hole in the smooth $I^+$-regular class. A free-endpoint timelike
+index estimate keeps a family of Harrison metrics globally hyperbolic up to every
+positive parameter. On the horizon we average a primitive only on a two-sphere.
+Stability gives an area lower bound even when the transverse metric jet varies
+along the generators. At the other end a translated past light front, evaluated on one
+Cauchy slice, retains the area loss on every prescribed finite ray segment.
+Saturation at the limiting parameter determines the full radial development.
+We identify the last level by a periodic vector field and invert the transformation
+through the stationary limit. An appendix treats arbitrary positive decay of the
+vacuum initial data. The argument for a single component uses neither an axial
+Killing collar nor a maximal hypersurface.}}}\par
+\section{The statement and the role of connectedness}\label{sec:intro}
+We use signature $(-,+,+,+)$. The complete stationary field $T$ is future timelike
+sufficiently far out on a chosen asymptotically flat end. Write $\E$ for its domain of
+outer communications and $\HH=\pa\E\cap I^+(\mathcal M_{\rm ext})$ for the future
+boundary associated with that end. The hypotheses on this domain and its section
+are precisely those in Chru\'sciel--Costa \cite[Definition 1.1]{CC}, with one end.
+We describe them in \S\ref{sec:end}.
+
+\begin{thm}\label{thm:main}
+Let a smooth, four-dimensional, asymptotically flat, stationary vacuum spacetime be
+$I^+$-regular. Suppose the exterior section has one end and $\HH$ is nonempty and
+connected. Then the mass $M$ is positive. After normalizing $T$ at infinity, the
+domain $\E$ is stationary isometric to a Kerr exterior of mass $M$ and spin parameter
+$a$ with $\abs a\le M$. For the stationary slicing normalization of the null generators,
+the mean surface gravity and horizon area are
+\[
+  \pair{\kappa}=\frac{\sqrt{M^2-a^2}}{2M(M+\sqrt{M^2-a^2})},
+  \qquad \cA=8\pi M(M+\sqrt{M^2-a^2}).
+\]
+In particular a rotating horizon with zero mean surface gravity gives extremal Kerr.
+\end{thm}
+
+\noindent\textbf{Verification status.} The argument is presented for independent mathematical scrutiny.
+Only the specific end theorem described in Appendix~\ref{sec:weak} has a complete Lean
+proof among the new geometric steps used here. The global theorem is a paper claim.
+\clearpage
+\subsection{What needs to be proved beyond the end}
+The proof builds on the Harrison family and the end analysis of Radu~\cite{R}
+and the null comparison strategy of Huang, Li, Li and Zhu~\cite{HLLZ}.
+Radu proves rigidity near infinity under his regularity hypotheses and uses a small
+angular momentum condition for the global conclusion. Huang et al.\ treat a rotating
+nondegenerate black hole with a bifurcate structure. Their \S1.3 explicitly separates
+the degenerate case. The present argument uses the future horizon alone. We do not
+infer a bifurcation sphere from a future boundary at zero surface gravity.
+
+There are other approaches to extending a second symmetry. Radu~\cite{RN} uses
+nontrapping for null geodesics orthogonal to $T$. The formal result
+\pr{1523} in \cite{TM} likewise includes a nontrapping condition and a local
+rotating collar in its data. The local theorem \pr{999} concerns the smooth
+mean-degenerate rotating case. Alexakis~\cite{A} treats extension under hypotheses
+on the nondegenerate horizons and the ergoregions, including a regularity condition
+on the stationary limit. The proof below allows isolated ergoregions and singular
+stationary limits. It never constructs a second Killing field on an unknown side of
+such a limit.
+
+\subsection{The two inequalities}
+Use units $M=1$. Write $g_q$ for the transformed metrics, $0\le q\le1$, with
+$g_1=g$. Let $\cA_q$ be their horizon areas. The stationary charge at infinity has
+magnitude $\sqrt{1-q^2}$. For each fixed $q>0$, a large outer cut $C_q$ and a regular
+finite patch $P$ of its past null rays yield
+\begin{equation}\label{eq:mainbudget}
+ 4\pi(1-q^2)\ \le\ \cA_q\ \le\
+ |C_q|_q-\int_P\big(1-\mathcal J_q(b,p)\big)\,\dd A_q(p).
+\end{equation}
+Here $\mathcal J_q$ measures the ratio of screen areas at a prescribed finite affine
+distance $b$. A single cone from a regular conformal vertex gives $|C_0|_0\le4\pi$.
+The nonnegative loss in \eqref{eq:mainbudget} must vanish in the limit on every
+finite patch. This local conclusion is what lets us go past the asymptotic end.
+
+The lower bound needs stability, obtained here by a first-arrival argument. For the
+upper bound the far cut is translated to late time. All rays are evaluated on the
+\emph{same} Cauchy slice. The coarea issue at a nonsmooth front is thereby reduced
+to an ordinary Jacobian inequality for a smooth map restricted to a closed subset.
+We let the translation and the depth of the inner cut depend freely on $q$. Neither
+a limiting Cauchy slice nor global hyperbolicity at $q=0$ is assumed.
+
+Connectedness enters twice. First, vanishing of the total period supplies a global
+one-form needed in the transformation. Second, the total charge passes through
+a single horizon section. With several components the first step has a cohomology
+obstruction and the second involves a sum of squares. We give the precise boundary
+of the argument in \S\ref{sec:multiple}.
+\section{The exterior and its weak asymptotic end}\label{sec:end}
+
+\subsection{Geometric hypotheses}
+The asymptotic section is the exterior of a ball in $\RR^3$. In its Cartesian
+coordinates $x$ write $R=\abs x$. We use $O_k(R^\beta)$ for bounds
+$O(R^{\beta-j})$ on spatial derivatives of all orders $0\le j\le k$ and $O_*$ when
+this holds for every fixed $k$. The induced metric and second form obey
+\begin{equation}\label{eq:initialend}
+ h_{ij}-\delta_{ij}=O_2(R^{-\alpha}),\qquad
+ k_{ij}=O_1(R^{-1-\alpha}),\qquad \alpha>0.
+\end{equation}
+Let $\mathcal M_{\rm ext}$ be the stationary saturation of the end.
+The spacetime is smooth, vacuum, time oriented and contains the future horizon.
+The Killing field is complete. The domain
+$\E=I^+(\mathcal M_{\rm ext})\cap I^-(\mathcal M_{\rm ext})$ is globally hyperbolic.
+It contains a connected acausal spacelike hypersurface including the asymptotic
+section. Its closure is a topological manifold with boundary, the union of a compact
+part and the one asymptotic end. Its boundary lies on $\HH$ and meets each generator
+precisely once. These are the $I^+$-regularity assumptions with our end convention.
+
+We stress an order-of-proof issue in applying the standard structure results.
+The timelike character of the \emph{limiting translation} must be justified before
+using a rest-frame improvement and applying a positive energy theorem.
+The latter need not accept the initial exponent in \eqref{eq:initialend}.
+
+\subsection{The translation and the stationary product}
+After reducing $\alpha$ to $(0,1)$, apply Beig--Chru\'sciel
+\cite[Proposition 2.2]{BC} to the Killing lapse and shift on the vacuum end. The
+Killing initial data equations hold with zero matter and stress. A nonzero linear
+term of the lapse has opposite signs along opposite rays, contrary to its fixed sign.
+A linear rotation of the shift is then ruled out by timelikeness. Their conclusion
+gives a constant causal limit with $O_2(R^{-\alpha})$ errors. For the derivative count, once the lapse and shift and their first
+derivatives have these bounds, the lapse Hessian is controlled by the spatial Ricci
+tensor, quadratic terms in $k$ and the Lie derivative of $k$ along the shift.
+Differentiating the symmetric shift equation and commuting derivatives controls
+the shift Hessian by the spatial curvature times the shift and the derivative of
+the lapse times $k$ as a product. All these terms are $O(R^{-2-\alpha})$.
+The limit is nonzero
+by the last assertion of the proposition. Normalize the limiting lapse to one and
+turn the limiting shift into $b\pa_z$ with $b\ge0$. The stationary development has
+\[
+ g=-\dd t^2+\dd x_1^2+\dd x_2^2+(\dd z+b\,\dd t)^2+O_2(R^{-\alpha}).
+\]
+The end lemma proved in Appendix~\ref{sec:weak} gives $b<1$.
+Normalize $T$ to unit limiting length. An affine transformation to the flat rest
+frame with first vector parallel to $(1,0,0,b)$ now gives $T=\pa_t$ and
+$g=\eta+O_2(R^{-\alpha})$. In fact the new spatial coordinates depend only
+on the old spatial coordinates and are an invertible linear change of them.
+These calculations can first be made on the abstract stationary development.
+
+Apply \cite[Corollaries 2.4--2.5 and Theorems 4.5, 4.11]{CC}, with $s=1$ in
+the structure theorem. The acausal section gives the section alternative in
+Theorem 4.11. Its proof by vanishing expansion, followed by Raychaudhuri, gives
+a smooth $\HH$ with zero null second form. We obtain
+\begin{equation}\label{eq:product}
+ \E\cup\HH\simeq\RR\times\overline Q,\quad
+ \E\simeq\RR\times Q,\quad \HH\simeq\RR\times C,\quad C\simeq\SSp^2 .
+\end{equation}
+Here $Q$ is simply connected and the stationary translations act freely in the
+first variable. In particular $T$ never vanishes in this product. A smooth spacelike
+section extends up to the boundary and all its translates are spacelike. We call
+the corresponding time a stationary time, so that its $T$ derivative is one.
+A covector or function called temporal increases strictly on nonzero future causal
+vectors and has timelike metric dual.
+
+Truncate $\overline Q$ at a large sphere. This compact orientable manifold is still
+simply connected by retraction and the boundary collar. Its relative second homology
+over $\RR$ vanishes by Poincar\'e--Lefschetz duality. The boundary spheres thus
+generate absolute second homology with the single oriented sum relation. A closed
+two-form on the product is exact as soon as its integral on the outer sphere is zero.
+
+\subsection{Elliptic improvement and mass}\label{sec:improve}
+We include details of the improvement underlying \cite[\S2.1]{CC} to specify the
+order of regularity needed before using the boundary positive mass theorem.
+Compare \cite[\S IV]{KO}. In the timelike rest chart one may choose stationary
+spacetime harmonic coordinates and obtain, for some $0<\nu<1$,
+\begin{equation}\label{eq:improved}
+ g_{\mu\nu}=\eta_{\mu\nu}+\frac{c_{\mu\nu}}{R}
+                  +O_*(R^{-1-\nu}),\quad
+ c_{0i}=0,\qquad c_{ij}=c_{00}\delta_{ij}.
+\end{equation}
+
+Here is one direct proof. Under simultaneous rescaling of space and time by a large
+length, divide the metric by the square of that length. After spatial cutoff to the
+flat metric inside the unit ball the coefficients of $\Box_g$ on stationary scalars
+are a small perturbation of those of $\Delta$. Its second-order coefficients differ
+from $\delta^{ij}$ by $O_2(\eps\langle R\rangle^{-\alpha})$, and its first-order
+coefficients are $O_1(\eps\langle R\rangle^{-1-\alpha})$, with $\eps$ arbitrarily
+small and $\langle R\rangle=(1+R^2)^{1/2}$. We use $C^{k,\beta}_d$ for the norm
+obtained by taking the usual norm in the unit ball and the supremum of
+$\lambda^{-d}$ times the $C^{k,\beta}$ norm on unit annuli after dilation by
+$\lambda\ge1$. Fix $0<\beta<1$.
+
+For $0<d<1$ a bounded right inverse of the Laplacian from $C^{0,\beta}_{d-2}$
+to $C^{2,\beta}_d$ is convolution with
+$-(\abs{x-y}^{-1}-\abs y^{-1})/(4\pi)$ in the integration variable $y$.
+The zeroth order bound follows by splitting at $\abs y=2\langle R\rangle$ and
+using $O(R/\abs y^2)$ outside. Interior estimates on rescaled annuli give the
+derivatives. With $d=1-\alpha$ solve
+$\Box_g u^\mu=-\Box_g x^\mu$ for stationary corrections by a Neumann series
+using this inverse, including for $x^0=t$. Their first derivatives are uniformly
+small, giving coordinates on an end. Their spatial map is globally invertible
+on the extended ball model by the contraction principle. The coordinates are
+smooth by elliptic regularity.
+
+In that gauge the metric is initially $\eta+C^{1,\beta}_{-\alpha}$. The harmonic
+coordinate vacuum equations have uniformly elliptic principal part
+$g^{ij}\pa_i\pa_j$ on the stationary coefficients and a smooth quadratic expression
+in first derivatives on the right. Rescaled interior estimates therefore give
+$O_*(R^{-\alpha})$ decay of the difference. If its decay order is $a>0$,
+the flat Laplacian of the difference is $O_*(R^{-2-2a})$. Cut off smoothly
+inside and use the ordinary Newton integral. The discrepancy is harmonic on
+$\RR^3$ and tends to zero, so vanishes. For $2a<1$ splitting the integral at
+$R/2,2R$ improves the order to $2a$. For $2a>1$ subtract its monopole to
+obtain a remainder $O_*(R^{-1-\nu})$ for $0<\nu<\min(1,2a-1)$. Indeed the
+kernel difference inside $R/2$ is $O(\abs y/R^2)$, and the outer contribution
+is $O(R^{-2a})$. Derivative estimates follow again by rescaling. Start with
+a slightly smaller exponent to avoid the borderline at each doubling. The
+leading harmonic gauge identities give
+$c_{i\mu}=\eta_{i\mu}\tr_\eta(c)/2$ for every spatial $i$. This proves
+\eqref{eq:improved}.
+
+Join the asymptotic stationary time to the product time on the interior by
+clipping the latter between $t_{\rm end}\pm B(R)$. Start with $B$ larger than
+the bounded time difference at the interface and decrease it to zero with
+small derivative, keeping both bounds temporal. Smooth the compact transition
+on the spatial quotient. This uses convexity of the temporal covector cone.
+Details of this procedure also appear in \S\ref{sec:continue}.
+
+The resulting spacelike section is complete as a metric space with compact
+boundary. Its spatial metric is $\delta+O_3(R^{-1})$ and second form
+$O_2(R^{-2})$ by stationarity. With normal pointing into the section the
+horizon generator is a positive multiple of one of its future null normals.
+The corresponding expansion vanishes. This is an allowed boundary sign in
+Lee--Lesourd--Unger \cite[Theorems 1.3--1.4]{LLU}. For their Definition 2.1
+and Theorem 4.1 take $p=4$, decay exponent $3/4$ and H\"older exponent $1/2$.
+The weighted Sobolev and H\"older bounds, also for the momentum tensor, follow
+by rescaling, and $3/4+1/2>1$. The matter densities vanish. Nonempty boundary
+gives $E_{\rm ADM}>\abs{P_{\rm ADM}}$. Direct evaluation on
+\eqref{eq:improved} gives $M=E_{\rm ADM}=c_{00}/2>0$ and zero spatial
+momentum. Henceforth use mass-one units.
+
+\subsection{The potentials}
+Fix the orientation and contraction conventions of \cite[(3.2)]{R}, with
+contraction in the first slot. Define
+\begin{equation}\label{eq:pot}
+ \alpha=T^\flat,\quad F=\tfrac12\dd\alpha,\quad f=-g(T,T),\quad
+ \dd\psi=2\iota_T *F,\quad \psi(\infty)=0,\quad \sigma=f+\ii\psi .
+\end{equation}
+From here on $\alpha$ denotes the one-form except in Appendix~\ref{sec:weak}.
+The vacuum Killing equations give $\dd{*F}=0$ and the twist is closed.
+Simple connectivity supplies the potential, smooth up to $\HH$.
+On the timelike end put
+\[
+ \gamma=f g+\alpha\otimes\alpha,\qquad
+ g=-f(\dd t+\vartheta)^2+f^{-1}\gamma .
+\]
+The first expression is basic and is also well defined at $f=0$.
+
+We will only need the following finite part of the multipole information, valid
+for every fixed number of derivatives. Put $\omega=x/R$. There is a constant
+vector $\mathbf S$ such that
+\begin{equation}\label{eq:dipole}
+ \begin{split}
+ f&=1-2/R+O_*(R^{-1-\nu}),\qquad
+ \gamma_{ij}=\delta_{ij}+O_*(R^{-1-\nu}),\\
+ \psi&=2(\mathbf S\cdot\omega)R^{-2}+O_*(R^{-2-\nu}),\qquad
+ \vartheta_i=O_*(R^{-2}).
+ \end{split}
+\end{equation}
+Indeed \eqref{eq:improved} gives $\dd\psi=O_*(R^{-2-\nu})$, by the spatial curl
+and the extra factor $g^{0i}$ on the electric terms. Radial integration and
+angular differentiation give $\psi=O_*(R^{-1-\nu})$ after fixing the constant.
+From $\dd\vartheta=-f^{-2}*_\gamma\dd\psi$ one has
+$\Delta_\gamma\psi=2 f^{-1}\pair{\dd f,\dd\psi}_\gamma$.
+Thus $\Delta\psi=O_*(R^{-4-\nu})$. Use the preceding Newton integral, now
+subtracting also its dipole. The kernel error for $\abs y<R/2$ is
+$O(\abs y^2/R^3)$. There is no monopole by the initial decay of $\psi$,
+and the asserted dipole follows. Use the radial primitive of $\dd\vartheta$
+from infinity, setting $\vartheta_R=0$. Its angular components are $O_*(R^{-1})$
+in a spherical coframe, giving \eqref{eq:dipole} in Cartesian components.
+The difference from the old connection is exact on this end. This stationary
+gauge can be joined to the interior as before.
+
+We use this elementary finite-order route so that no global analyticity
+assumption or maximal slice is needed for the vertex construction. The stronger
+analytic completion at spatial infinity in \cite[Lemma 4.1]{R} gives the same
+leading data.
+\section{Control of long proper times}\label{sec:clock}
+The purpose of the next estimate is twofold. A strictly sublinear loss for clocks
+beginning and ending at the same large radius excludes $f\ge1$ anywhere in $\E$.
+A coarser estimate uniform in a family controls causality of limiting metrics.
+Only a logarithmic loss is needed.
+
+\begin{prop}\label{prop:clock}
+Let a globally hyperbolic spacetime satisfy $\Ric(K,K)\ge0$ for timelike $K$
+and have a stationary end. Write $S_R(t)$ for the large coordinate spheres
+and $d$ for the Lorentzian distance, taken as zero outside the causal relation.
+Put
+\[
+ H_R(s)=\max_{p\in S_R(0),\,p'\in S_R(s)}d(p,p').
+\]
+For a family with uniform $g=\eta+O_2(R^{-1})$ on the end, and any sufficiently
+large fixed $R$, there is a constant depending only on these end bounds and $R$
+such that
+\begin{equation}\label{eq:rough}
+ H_R(s)\le C_R+2\max(s,0).
+\end{equation}
+For one metric satisfying, with $r=\abs x$ and $0<\nu<1$,
+\begin{equation}\label{eq:clockend}
+ g_{tt}=-1+2/r+O_2(r^{-1-\nu}),\quad g_{ti}=O_2(r^{-2}),\quad
+ g_{ij}=\delta_{ij}+O_2(r^{-1}),
+\end{equation}
+we have $H_R(s)\le s-c_R\log(1+s)+C_R$ for $s\ge0$, with $c_R>0$.
+No restriction is made on the interior of the maximizing segments.
+\end{prop}
+
+\begin{proof}
+The maximum is finite and continuous by global hyperbolicity. Any two points
+of the large sphere can be joined on its stationary cylinder in a fixed positive
+time $B_R$, uniformly in the first assertion. Indeed a sufficiently slow spherical
+arc is timelike and one can wait on the final orbit. Chronology thus forces the
+time change on \emph{every} future causal trip between points of the cylinder
+to exceed $-B_R$. In particular $H_R(s)=0$ for $s\le-B_R$.
+
+When $H_R(s)>0$ choose a maximizing unit timelike geodesic of proper length
+$L=H_R(s)$. It is orthogonal to both spheres by first variation. Denote its
+future tangent by $K$, the outer unit normal to the cylinder by $n$, and the
+future unit timelike normal to the sphere within that cylinder by $N$. At the
+start, with $v\ge0$,
+\[
+ K=aN\pm v n,\qquad a^2=1+v^2,\qquad E=-g(T,K)=aV,\qquad
+ V^2=-g(T,T)+\abs{T^\top}^2 .
+\]
+Here $V=-g(T,N)>0$, $T^\top$ is the projection tangent to the sphere and $E$
+is conserved. The projection is $O(R^{-1})$ in the rough case and $O(R^{-2})$
+under \eqref{eq:clockend}.
+
+\topic{Inward starts}
+In the second assertion suppose $E\ge1-1/(10R)$ and the inward sign holds.
+Then $v^2\ge(9/5+o(1))/R$. Take parallel orthonormal fields $E_i$ in $K^\perp$,
+the first two initially tangent to the sphere. Use the curvature convention
+$\cR_i=g(\mathrm{Riem}(E_i,K)K,E_i)$ with $\sum\cR_i=\Ric(K,K)$.
+In the index form give the first two fields coefficient one to time $\ell$,
+the third coefficient $\tau/\ell$ there, and then all three a linear decrease
+to zero at $L$. For $0<\ell<L$ maximality gives
+\begin{equation}\label{eq:index}
+ 0\le \tr_{S_R} g(\nabla K,\cdot)+\frac1\ell+\frac3{L-\ell}
+   +\int_0^\ell \Big(1-\frac{\tau^2}{\ell^2}\Big)\cR_3\,\dd\tau
+   -\int_0^L\phi^2\Ric(K,K)\,\dd\tau .
+\end{equation}
+Here $\phi=1$ up to $\ell$ and $\phi=(L-\tau)/(L-\ell)$ afterwards.
+The trace is computed with a normal extension at the initial sphere. Indeed
+the initial boundary term in the second variation of length is
+$g(\nabla_e e,K)=-g(\nabla_e K,e)$ for a unit tangent $e$. The radial field
+vanishes at the initial point. These piecewise linear coefficients are admissible
+by smoothing in $H^1$. The trace in \eqref{eq:index} is
+$-(2+o(1))v/R$, since the $n$ trace is $2/R+O(R^{-2})$, the $N$ trace is
+$O(R^{-2})$ and $a/v=O(\sqrt R)$.
+
+Choose $\ell=8R/(15v)$. We claim that throughout this initial segment,
+uniformly for the possible boosts,
+\begin{equation}\label{eq:annulus}
+ r\ge R/4,\qquad \cR_3=-2/r^3+o(R^{-3}).
+\end{equation}
+Set $y=x/R$ and $u=v\tau/R$. On a fixed scaled annulus for bounded $y_u$,
+energy conservation gives $\dot t=(E+g_{ti}\dot x^i)/(-g_{tt})$.
+The spatial Christoffel symbols satisfy
+\[
+ \Gamma^i_{tt}=x^i/r^3+O(r^{-2-\nu}),\qquad
+ \Gamma^i_{tj}=O(r^{-3}),\qquad \Gamma^i_{jk}=O(r^{-2}).
+\]
+Consequently
+\[
+ y_{uu}=-\frac1{Rv^2}\frac{y}{\abs y^3}+o(1),\qquad y_u(0)=-y(0)+o(1).
+\]
+In fact $\dot t^2=1+v^2+O((1+v^2)/R)$, so replacing that square by one in
+the leading term costs $o(1)$ in the scaled equation. Along any sequence of
+radii tending to infinity pass to a subsequence with $1/(Rv^2)\to\mu\in[0,5/9]$.
+The radial limiting solution has inward speed
+$\sqrt{1+2\mu(1/\abs y-1)}\le\sqrt{10/(9\abs y)}$ for $\abs y\le1$.
+Its time to reach $1/4$ is at least
+$\sqrt{9/10}\,(2/3)(1-1/8)>8/15$. Continuous dependence, stopping at first
+exit from a slightly larger compact set in position and velocity, proves the
+radius bound.
+
+For the curvature calculation transport the \emph{bivector} $K\wedge E_3$.
+Its initial value is $\pm N\wedge n$, without a boost factor. Its Cartesian
+change is $o(1)$ by parallel transport since the connection is $O(R^{-2})$
+and the coordinate length is $O(R(1+a/v))=O(R^{3/2})$. Thus it is the time-radial
+bivector up to $o(1)$, by the radial limit. All curvature components are
+$O(R^{-3})$ and the time-radial entry is
+$-\pa_{rr}g_{tt}/2+O(R^{-4})=-2/r^3+o(R^{-3})$. This proves
+\eqref{eq:annulus}.
+
+If $L\ge100R/v$, the first two terms on the right of \eqref{eq:index} sum to
+$(-2+15/8+o(1))v/R$. The third term is at most $3v/((100-8/15)R)$ and
+both integral contributions are nonpositive. This is impossible. Since $v$
+has a lower bound at fixed $R$, every sufficiently long inward maximizer has
+$E<1-1/(10R)$.
+
+For \eqref{eq:rough} it suffices to exclude $E\ge2$. Then $v$ is bounded
+below independently of large $R$. The scaled equation has $y_{uu}=o(1)$
+under the uniform rough assumptions. The same bivector argument gives
+$\abs{\cR_3}=O(R^{-3})$, costing only $O(1/(vR^2))=o(v/R)$ in
+\eqref{eq:index}. This gives a uniform threshold on $L$ for inward starts.
+
+\topic{Outward starts}
+If the initial radial speed is strictly positive, take a radial maximum $r=A$
+before the first return to $R$. In the rough case $E\ge2$ would force
+$\abs{\dot x}/\dot t$ bounded away from zero, whereas at this maximum
+\[
+ \ddot r=\frac{\abs{\dot x}^2}{A}
+            +O\big((\dot t^2+\abs{\dot x}^2)/A^2\big)>0
+\]
+for large $R$. Under \eqref{eq:clockend}, the sharper equation there is
+\[
+ 0\ge\ddot r=\frac{\abs{\dot x}^2}{A}-\frac{\dot t^2}{A^2}
+   +O\big(A^{-2-\nu}\dot t^2+A^{-2}\abs{\dot x}^2\big)
+\]
+by the cone bound $\abs{\dot x}\le C\dot t$.
+It follows that $\abs{\dot x}^2/\dot t^2\le 1/A+O(A^{-1-\nu})$.
+The unit condition and the energy formula give
+$E^2\le1-1/A+O(A^{-1-\nu})$. The time spent up to the first return is at most
+$s+B_R$, by the cylinder estimate on the remaining trip. Thus
+$A\le R+C(s+B_R)$, an estimate sufficient here. When the initial radial speed
+is zero, $E=V$ already has the claimed upper bounds.
+
+\topic{The maximum as a function of time}
+For $H_R(s)>0$ move the final endpoint by $-hT$ along its orbit, varying just
+the last part of the segment. This is a smooth timelike variation for small $h$.
+First variation gives
+\[
+ \limsup_{h\downarrow0}\frac{H_R(s)-H_R(s-h)}h\le E .
+\]
+Hence its upper left derivative when above a fixed length threshold is at most
+$2$ in the rough case and, in the other case, at most
+$1-c_R/(1+\max(s,0))$ for some $0<c_R<1$.
+For a continuous function this bound by a continuous function can be integrated
+on each interval where it holds. Subtract the primitive and a small positive
+linear slope and take a maximum. A maximum away from the left endpoint
+contradicts the resulting strict upper left derivative. Apply this on the
+components above the threshold using $H_R(-B_R)=0$. This proves both assertions.
+\end{proof}
+
+\begin{cor}\label{cor:norm}
+On the original $\E$ one has $f<1$ everywhere.
+\end{cor}
+\begin{proof}
+If $f(p)\ge1$, connect the reference sphere to $p$ and its orbit back to
+the sphere by fixed future timelike connectors. Such paths exist by the
+definition of $\E$ and access within the timelike end. They stay in $\E$ by
+chronological transitivity. Wait on the orbit and translate one connector.
+The field $T$ is future on this timelike orbit by the stationary temporal
+coordinate in \eqref{eq:product}. Thus $H_R(s)\ge s-O(1)$, contrary to
+Proposition~\ref{prop:clock} and \eqref{eq:dipole}.
+\end{proof}
+
+\section{Continuation of Cauchy times}\label{sec:continue}
+We record the required causality argument separately. The metrics in this
+section are stationary on a common open product $\RR\times Q$ with $T=\pa_t$.
+Allow end times differing from $t$ by functions of the spatial point.
+
+\begin{prop}\label{prop:continue}
+Suppose the metrics vary smoothly on a compact parameter interval and have
+timelike convergence, a common uniformly asymptotically flat end as in
+\eqref{eq:rough} up to continuous positive constant rescalings, and two-way
+timelike access to its stationary cylinder. On each compact spatial set assume
+the access paths have uniformly bounded time changes and can be chosen with
+projections in a common compact set. At each end suppose there is a smoothly
+varying stationary time $t_e$ with $t_e\pm c b$ temporal, where $b$ is a
+spatial proper radial variable tending to infinity there and $c>0$ is locally
+uniform in the parameter. The complement of these finitely many ends is
+spatially compact. If one member is globally hyperbolic then every member
+admits a smooth stationary Cauchy time agreeing with $t_e$ deep on each end.
+\end{prop}
+
+\begin{proof}
+Let globally hyperbolic members converge to a limiting metric.
+Take a compact spacetime set and a Lipschitz future curve $c$ in it for the
+limit, with $g(\dot c,\dot c)\le-\eps_c<0$ almost everywhere. Each fixed
+such curve stays future timelike for all sufficiently late metrics since its
+coordinate speeds are bounded. Append two access paths to reach the reference
+cylinder at each end of the trip, translating as needed. The time change of
+the entire trip has a uniform upper bound depending only on the compact set
+and the family. Proposition~\ref{prop:clock} bounds the proper length of the
+original segment. Passing to the limit gives a bound independent of $\eps_c$.
+This is exactly the hypothesis of Radu~\cite[Lemma B.2]{R}, a local causality
+result for $C^2$ metrics. It gives a smooth temporal function near any prescribed
+compact subset of the limiting spacetime.
+
+\topic{Why the compact causality lemma applies}
+Here is the argument of \cite[Lemma B.2]{R} to make explicit why no causal
+hypothesis about the limit is needed. If a future-inextendible causal curve is
+confined to a compact set, choose a smooth future unit field $V$ and parametrize
+so its tangent $l$ satisfies $g(l,V)=-1$ almost everywhere. The parameter covers
+$[0,\infty)$ since $l$ is bounded for $g+2V^\flat\otimes V^\flat$. Put
+$b=g(l,\nabla_l V)$, $\abs b\le K$, $K\ge1$, and $A(s)=\int_0^s e^{\int_0^r b}\dd r$.
+For a large constant $D$ put
+\[
+ u=-\frac{A'}{D(1+A)}\quad(A(\infty)=\infty),\qquad
+ u=\frac{A'}{D(A(\infty)-A)}\quad(A(\infty)<\infty).
+\]
+Then $u'-bu=Du^2$, $\abs u\le K/D$ and $\int_0^\infty\abs u=\infty$.
+Indeed $A'\le1+KA$ and $\int_s^\infty A'\ge A'(s)/K$.
+Apply the time-$u(s)$ flow of $V$ to the curve. Its squared speed is
+\[
+ g(l,l)+2bu-2u'-(u')^2+O(u^2+\abs{uu'})\le -D u^2
+\]
+by Taylor expansion of the pulled-back metric and $\abs{u'}\le2K\abs u$.
+The curve stays in a fixed compact neighborhood, is future directed and on
+each finite segment has the required strict bound since $\abs u$ has a positive
+minimum there. Its lengths are unbounded, a contradiction. On a relatively
+compact open neighborhood of our chosen compact set one can now widen the
+cones preserving causality. Otherwise closed causal curves for metrics
+converging to $g$ could be repeated indefinitely and parametrized by auxiliary
+arclength. The limit curve theorem gives a future-inextendible causal curve in
+the compact closure, using uniformly positive local time speed on unit vectors.
+Stable causality gives a smooth temporal function \cite{Mi}.
+
+\topic{Averaging in stationary time}
+To make the time stationary on a compact spatial region $K$, choose a reference
+cylinder event $o$ at time zero and $a>0$ with
+\[
+ (-a,x)\ll o\ll(a,x)\qquad (x\in K).
+\]
+The timelike paths can all be taken in one compact spacetime set by the
+access assumption, time translation and waiting on the cylinder. Use the lemma
+on that set together with $[-a,a]\times K$, and write $\tau$ for the resulting
+temporal function. There are uniform gaps between $\tau(-a,x),\tau(o),\tau(a,x)$.
+Let $\chi$ be a smooth nondecreasing cutoff rising from zero to one in a small
+interval around $\tau(o)$ within the gaps. Put
+\begin{equation}\label{eq:average}
+ G(t,x)=t+\int_{-a}^a\chi(\tau(u,x))\,\dd u .
+\end{equation}
+Its differential equals the integral of the translates of $\dd(\chi\circ\tau)$,
+since the integral of the $u$ derivative is one. The covector is strictly temporal
+by convexity and stationarity. Its $T$ derivative is one. This construction
+requires no sign of $g(T,T)$ in $K$.
+
+Fix the end interfaces first and choose access paths through $o$ for those
+interfaces. Include their projections in $K$. After normalizing $G(o)=0$,
+evaluating it on these paths bounds $\abs{G-t_e}$ at the interfaces independently
+of later enlargement of $K$. Before \eqref{eq:average} we may therefore already
+include all the compact transition regions where a nonnegative smooth function
+$B(b)$ decreases from above that bound to zero with $\abs{B'}<c$.
+Clip $G$ between $t_e\pm B$. This keeps $G$ near each inner interface and gives
+exactly $t_e$ beyond the transition. Almost everywhere the differential is
+temporal, with a uniform strict margin on compact spatial sets.
+
+Smooth only the stationary spatial corrections on a compact transition. For
+example use local convolution in finitely many small spatial charts and a
+partition of unity. On each such chart the nearby bounded covectors remain in
+the temporal cone at the evaluation point with a common positive margin in a
+smooth orthonormal frame. Convex combinations preserve the margin. Terms
+involving derivatives of the partition tend uniformly to zero by uniform
+approximation. Use the original smooth functions on neighborhoods of the
+ends. This proves the asserted smoothness and strict inequalities.
+
+Bounded time variation precludes escape in an end because
+$\abs{\dd b}\le c^{-1}\dd t_e$ on future causal vectors there. On a compact
+spatial set the differential has a positive lower bound on causal unit vectors
+for a fixed stationary auxiliary Riemannian norm. An inextendible causal curve
+must therefore have full time range. The levels are Cauchy. This gives
+closedness. For openness use the same corrections on the compact middle and
+the varying end times on the ends, interpolating on fixed compact bands.
+Strict inequalities persist by compactness modulo translations. To initiate the
+argument at a globally hyperbolic member, one may use a global smooth temporal
+function in \eqref{eq:average}. This proves the proposition.
+\end{proof}
+\section{The Harrison family from a single boundary section}\label{sec:change}
+Use the real $F$ of \eqref{eq:pot} for the vacuum Killing form. In the remainder
+of the paper $F_q$ denotes an electromagnetic field, so $F_1=0$.
+For $0\le q\le1$ put
+\[
+ E_q=1+q-(1-q)\sigma,\quad D_q=\abs{E_q}^2,\quad Q_q=\sqrt{1-q^2}.
+\]
+In $\E$ the real part $2q+(1-q)(1-f)$ is positive by
+Corollary~\ref{cor:norm}. On $\HH$, $f\le0$ because $T$ is tangent,
+so $D_q\ge1$ there.
+
+\subsection{One primitive and its average}
+Define
+\begin{equation}\label{eq:periodform}
+ \Theta_0=4\big((f-1)F+\psi\,{*F}\big),\qquad \iota_T\Theta_0=\dd D_0 .
+\end{equation}
+The identity $\dd f\wedge F=-\dd\psi\wedge {*F}$ follows by contracting
+$F\wedge F=-{*F}\wedge {*F}$ with $T$, so $\Theta_0$ is closed.
+Its spatial components are $O_*(R^{-4})$ by \eqref{eq:dipole}. Its period
+on the outer sphere therefore vanishes. The topology of \S\ref{sec:end} makes it
+exact, including on the future horizon.
+
+In stationary coordinates $(v,p)$ on $\HH$ with $C=\{v=0\}$, let $V$ be the
+future null generator normalized by $Vv=1$. Write
+\[
+ T=\pa_v,\qquad V=T-Y ,
+\]
+where $Y$ is a vector field on $C$ extended by time translation. The induced
+degenerate metric on the horizon is preserved both by $T$ and, by zero null
+second form, by $V$. Consequently $Y$ is Killing for the section metric $h$.
+There is no assumption about a spacetime extension of $Y$.
+
+For every horizon tangent $A$, $\nabla_A V$ is proportional to $V$. In
+particular $\nabla_V T=\nabla_T V$ is proportional to $V$. It follows that both
+$\iota_V F$ and $\iota_V {*F}$ vanish on tangents, using a null frame for the
+second assertion. Thus $Vf=V\psi=0$. The pulled-back $\Theta_0$ annihilates
+$V$ and is invariant under $V$ by Cartan, hence also invariant under $Y$.
+
+Take a primitive $w$ on $C$ of the restriction of $\Theta_0$. Average $w$ over
+the closure of the $Y$-flow in the compact isometry group of $(C,h)$. The result
+is still a primitive. Cartan's identity now gives
+\begin{equation}\label{eq:wY}
+ \dd(w(Y)+D_0)=0,\qquad w(Y)=d_0-D_0 .
+\end{equation}
+Here $d_0$ is a single positive constant. Indeed $Y$ has a zero on the sphere,
+and $D_0\ge1$ there. This argument also covers $Y=0$.
+
+Prescribe a stationary $W_0$ by $W_0(T)=d_0-D_0$ on the product and
+$W_0|_C=w$. Then $W_0(V)=0$ on $\HH$ and the mixed time-space components
+of $\dd W_0=\Theta_0$ follow from \eqref{eq:periodform}. Extend the spatial
+primitive by radial homotopy in the collar. At the distant end use radial homotopy
+from infinity, with zero radial component. This gives spatial coefficients
+$O_*(R^{-3})$ in the Cartesian end gauge of \eqref{eq:dipole}. Both primitives
+can be matched to one global spatial primitive by cutting off exact differences,
+since both spherical overlaps have vanishing first cohomology. Thus all the
+prescribed data hold simultaneously.
+
+\subsection{Local field equations, including the null set}
+Use the algebraic form of the transformation in \cite[(3.11)--(3.25)]{R}.
+Define
+\begin{equation}\label{eq:change}
+ \begin{split}
+ W_q &=(1-q)^2W_0-4q(1-q)\alpha,\qquad d_q=(1-q)^2d_0+4q,\\
+ A_q &=\Id+T\otimes W_q/D_q,\quad
+ g_q=\tfrac14 D_q A_q^*g,\qquad S_q=4T/d_q,\\
+ \Phi_q &=-Q_q(1+\sigma)/E_q,\qquad
+ F_q+\ii{*_{g_q}F_q}=-Q_q\frac{\overline E_q}{E_q}
+             \left(F+\ii{*F}+\frac{W_q\wedge\dd\sigma}{2D_q}\right).
+ \end{split}
+\end{equation}
+Here pullback is by a linear map of each tangent space.
+By expansion $W_q(T)=d_q-D_q$, so $\det A_q=d_q/D_q>0$ and
+$A_q^{-1}=\Id-T\otimes W_q/d_q$. Use the time orientation pulled back by
+$A_q$. The metrics are smooth in $q$ through both endpoints. The electromagnetic
+fields are continuous with every spatial derivative. They satisfy
+\begin{equation}\label{eq:em}
+ \begin{split}
+ \dd F_q&=\dd{*_{g_q}F_q}=0,\qquad
+ \iota_{S_q}(F_q+\ii{*_{g_q}F_q})=\dd\Phi_q,\\
+ \Ric(g_q)_{ab}
+ &=2\left((F_q)_{ac}(F_q)_b{}^c-\tfrac14(g_q)_{ab}(F_q)_{cd}(F_q)^{cd}\right).
+ \end{split}
+\end{equation}
+In particular there is both null and timelike convergence. The normalization
+in the first line follows from $\iota_T(F+\ii{*F})=\dd\sigma/2$ and
+$E_q\overline E_q=D_q$. We use only the local field calculation of
+\cite[Appendix A, (A.12)--(A.25)]{R}. Its inputs are vacuum, the potential
+equations, $T\ne0$, the two positive denominators, and
+\[
+ \dd W_q=4(1-q)\big(((1-q)f-(1+q))F+(1-q)\psi\,{*F}\big).
+\]
+The last identity is immediate from \eqref{eq:periodform}. To recall the check
+at $f=0$, the calculation at $f\ne0$ uses the reduced equations. At a null point
+one varies $g_{tt}$ to make $T$ timelike and corrects the spatial second derivatives
+at that point to restore the vacuum equations. The Einstein symbols for three
+directions $\xi,\zeta,\xi+\zeta$ annihilating $T$, independent for the first two
+and all spacelike, span the symmetric tensors in their combined ranges.
+Indeed each range consists of tensors killing the corresponding raised covector.
+The three annihilators are of the form $\xi\odot T_p^*\mathcal M$ and have zero
+common intersection. The potential jets are restored by their first-order equations
+and the differentiated closure identities. This is a jet computation, so no local
+realization theorem or density assertion about $\{f\ne0\}$ is needed. The
+equations extend to $\HH$ by smoothness.
+
+Three identities valid without division by $f$ will be used repeatedly. With
+$\alpha_q=g_q(S_q,\cdot)$ and $f_q=-g_q(S_q,S_q)$, they read
+\begin{equation}\label{eq:basic}
+ f_q=4f/D_q,\qquad \alpha_q=\alpha-f W_q/D_q,\qquad
+ f_q g_q+\alpha_q\otimes\alpha_q=\gamma .
+\end{equation}
+
+\subsection{The far end and charge}
+Use $\tau=d_q t/4$ so that $S_q=\pa_\tau$. On the timelike end
+\begin{equation}\label{eq:endq}
+ g_q=-f_q(\dd\tau+\vartheta_q)^2+f_q^{-1}\gamma,\qquad
+ \vartheta_q=(1-q)^2\vartheta_0+q\vartheta,\qquad
+ 4\vartheta_0=D_0\vartheta+(W_0)_{\rm sp}.
+\end{equation}
+This follows by substitution or \cite[(3.26)--(3.27)]{R}.
+In these radial gauges $\vartheta_{0,i}=O_*(R^{-3})$. At each $q>0$ the
+coordinates $\tau/q,qx$ give Minkowski leading coefficients, with
+$O_2(R^{-1})$ error locally uniform for positive $q$. In those coordinates the
+electric and magnetic potentials, up to constants, are the real and imaginary
+parts of
+\[
+ q\Phi_q+Q_q=Q_q\frac{1-\sigma}{E_q}
+     =\frac{Q_q}{qR}+O_*(R^{-1-\nu}).
+\]
+The electric flux therefore has magnitude $4\pi Q_q$ and the magnetic flux
+vanishes. By \eqref{eq:em} and the homology relation these are the fluxes at $C$
+as well. The conclusions extend to $q=0$ by continuity on $C$.
+\section{The inner end at every positive parameter}\label{sec:inner}
+\subsection{The geometry induced on the horizon}
+On $\HH$ we have $W_q(V)=0$, $W_q(Y)=d_q-D_q$ and $A_qV=V$.
+Since $g(T,V)=0$ there,
+\[
+ g_q(V,\cdot)=\tfrac14D_q\,g(V,\cdot).
+\]
+Thus the same $V$ generates the future null boundary for the transformed
+metric, in the sense of the null line and the choice of future direction.
+On the cut its metric $h_q$ is the pullback of $(D_q/4)h$ by the linear map
+$\Id+Y\otimes W_q/D_q$. The latter has determinant $d_q/D_q$ by
+\eqref{eq:wY}. Hence
+\begin{equation}\label{eq:areaH}
+ \dd A_{h_q}=\tfrac14 d_q\,\dd A_h,\qquad
+ \cA_q=\tfrac14 d_q\,\cA_1,\qquad \cL_Y h_q=0 .
+\end{equation}
+The last equality uses invariance of $w$, $f$, $\psi$, $h$ and $\alpha|_C=h(Y,\cdot)$
+under $Y$. By stationarity the full induced null metric is invariant under
+$V=T-Y$. It follows that the null second form still vanishes.
+
+\subsection{A logarithmic time and an angular projection}
+Choose smooth stationary collar coordinates $(v,s,p)$ extending the ones on $\HH$
+with exterior $s>0$ and $\dd s\ne0$ on $\HH$. The raised conormal of $s$ at
+the horizon is future directed. To check the sign, a short past timelike segment
+from $\HH\subset I^+(\mathcal M_{\rm ext})$ enters $\E$, by openness
+and approximation from $\E$. Thus $g(V,\pa_s)>0$ at $s=0$. The same holds
+for $g_q$ and $g_q^{-1}(\dd s,\dd v)>0$ there. Also
+$g_q^{-1}(\dd s,\dd s)=O(s)$ and $g_q^{-1}(\dd v,\dd v)=O(1)$.
+Consequently
+\begin{equation}\label{eq:logtime}
+ u=v-\eps\log s,\qquad u\pm(\eps/2)\log s
+\end{equation}
+are temporal near the inner end for sufficiently small $\eps>0$. Indeed the
+negative mixed term of size $\eps/s$ dominates the other two terms of orders
+$1$ and $\eps^2/s$. All bounds may be fixed on a compact parameter interval.
+
+Every original future timelike path has a transformed future timelike lift with
+the same spatial projection. Apply $A_q^{-1}$ to velocities, translating the point
+in the stationary direction to account for the integrated time adjustment. The
+coefficients are stationary so this is an ordinary integral. On a finite collection
+of compact paths the time adjustments stay bounded. Timelike endpoint variations
+and compactness give the uniform access families of Proposition~\ref{prop:continue},
+using the original two-way access. At infinity a stationary time with a sufficiently
+small linear radial term of either sign is temporal uniformly for $q\in[\delta,1]$
+by \eqref{eq:endq}. Use \eqref{eq:logtime} at the inner end. Starting at $q=1$,
+Proposition~\ref{prop:continue} therefore gives, for each $q>0$, a stationary
+Cauchy time $G$ equal to $u$ deep in the collar. Its levels are spacelike.
+
+On the slice $\Sigma=\{G=0\}$ in that collar, $v=\eps\log s$. Project by
+\begin{equation}\label{eq:projection}
+ \pi(s,p)=\Fl_v^Y(p),\qquad v=\eps\log s .
+\end{equation}
+The flow is complete on the compact cut. Extend $Y$ independently of $s$.
+The kernel of the projection is generated by
+$D=\pa_s+(\eps/s)(T-Y)$. Since $g_q(T-Y,T-Y)=O(s)$ and
+$g_q(T-Y,\pa_s)$ has positive limit, after shrinking $\eps$ we have
+\[
+ g_q(D,D)\ge c\eps/s,\qquad g_q(D,\pa_A)=O(1)
+\]
+on bounded cut vectors $\pa_A$. The angular block is $h_q+O(s)$. Its Schur
+complement off the line of $D$ is bounded below by $(1-O(s))h_q$ at fixed
+$\eps$. The angular maps are isometries of $h_q$ even for unbounded $v$.
+Thus the two-dimensional area Jacobian of $\pi$ on \emph{every} two-plane in
+the slice is at most $1+O(s)$. The curves of constant projected angle are
+defined for every sufficiently small $s>0$. The speed control in
+\eqref{eq:logtime} gives $\abs{\dd\log s}\le(2/\eps)\dd G$ on future causal
+vectors there. Neither this conclusion nor the projection bound uses any
+regularity of a circular spacetime chart at the poles.
+
+\section{Charge and outward stability on a regular cut}\label{sec:stable}
+The lower bound in \eqref{eq:mainbudget} follows from outward stability.
+We include the transverse derivatives since the generator $V$ has not been
+extended to a local spacetime symmetry.
+
+\begin{prop}\label{prop:charge}
+For $q>0$ let $e_q,b_q$ be the flux densities of $*_{g_q}F_q, F_q$ on
+the oriented cut $C$ relative to $\dd A_{h_q}$. Then
+\begin{equation}\label{eq:charge}
+ \int_C(e_q^2+b_q^2)\,\dd A_{h_q}\le4\pi,\qquad
+ \cA_q\ge4\pi(1-q^2).
+\end{equation}
+Both inequalities extend to zero. If $\cA_0=4\pi$ then the pullback of $F_0$
+to $\HH$ is zero.
+\end{prop}
+
+\begin{proof}
+Fix $q>0$. Introduce Gaussian null coordinates $(w,\lambda,x^A)$ for $g_q$
+from the cut with $\pa_w=V$ on the horizon, $w=0$ on the cut and $\lambda>0$
+in the exterior. Take the transverse null geodesics with initial tangent
+orthogonal to the cut at each $w$ and inner product one with $V$. Thus
+$g_{w\lambda}=1$ and $g_{\lambda\lambda}=g_{\lambda A}=0$, where subscripts
+in this calculation refer to $g_q$. Write
+\[
+ \begin{split}
+ g_{ww}&=-2k\lambda+O(\lambda^2),\qquad g_{wA}=\lambda h_A+O(\lambda^2),\\
+ g_{AB}&=\gamma_{AB}(x)+\lambda c_{AB}(w,x)+O(\lambda^2).
+ \end{split}
+\]
+Only $\gamma=h_q$ in transported coordinates is independent of $w$ by
+\eqref{eq:areaH} and zero null second form. Let $D$ be its connection, write
+$\omega_A=h_A/2$ and put
+$B=\tfrac12\tr_\gamma(\pa_w c+k c)$. The angular Ricci equation on $C$ is
+\begin{equation}\label{eq:ricci}
+ \Ric(g_q)_{AB}=\Ric(\gamma)_{AB}
+    +D_{(A}h_{B)}-\tfrac12 h_Ah_B-\pa_w c_{AB}-k c_{AB}.
+\end{equation}
+Indeed $\Gamma^\lambda_{AB}=0$ there and its $\lambda$ derivative is
+$D_{(A}h_{B)}-\pa_w c_{AB}/2-k c_{AB}$.
+The entry $\Gamma^w_{AB}=-c_{AB}/2$ supplies the other half of the mixed
+derivative. The two diagonal entries
+$\Gamma^w_{Aw}=-h_A/2$, $\Gamma^\lambda_{A\lambda}=h_A/2$
+give the negative quadratic term. The remaining angular derivatives and
+connection products form $\Ric(\gamma)$.
+
+Raychaudhuri gives $\Ric(g_q)(V,V)=0$ since the entire null second form
+vanishes, also for a nonaffine generator. By \eqref{eq:em} the components
+$F_q(V,\pa_A)$ vanish. In a null frame the normal and tangential entries of
+$F_q$ have magnitudes $\abs{e_q}$ and $\abs{b_q}$.
+The contraction $(F_q)_{cd}(F_q)^{cd}=2(b_q^2-e_q^2)$ and the angular
+contraction $(F_q)_{Ac}(F_q)_B{}^c=b_q^2\gamma_{AB}$ give
+$\Ric(g_q)_{AB}=(e_q^2+b_q^2)\gamma_{AB}$.
+Taking half the trace of \eqref{eq:ricci}, the Gaussian curvature satisfies
+\begin{equation}\label{eq:gauss}
+ K_\gamma=\abs\omega^2-\dive_\gamma\omega+e_q^2+b_q^2+B .
+\end{equation}
+
+On the surface $w=0$, $\lambda=\delta z(x)$ the outward future null
+normal with $w$-component one has lowered form
+$\dd\lambda-\delta(kz\,\dd w+\dd z)+O(\delta^2)$.
+Its angular part is $-\delta(\grad z+zh^\sharp)+O(\delta^2)$ and its
+$\lambda$ component is $\delta k z+O(\delta^2)$. The expansion is consequently
+$\delta Lz+O(\delta^2)$, where
+\begin{equation}\label{eq:stability}
+ Lz=-\Delta_\gamma z-\dive_\gamma(zh)+Bz.
+\end{equation}
+For instance the change of the angular metric in the $w$ direction on the
+displaced surface contributes $\delta z\tr_\gamma(\pa_w c)/2$. This term
+has to be kept both here and in \eqref{eq:gauss}.
+
+Choose a positive principal eigenfunction $Lz=\mu z$ on $C$.
+The standard compact elliptic principal eigenvalue theorem applies, equivalently
+by strong positivity of the inverse after adding a sufficiently large constant.
+If $\mu<0$, take one fixed small $\delta>0$. The resulting compact spacelike
+surface in $\E$ has future outward expansion bounded above by $-c<0$.
+
+Consider first arrival from this surface at a distant stationary cylinder, measured
+by the Cauchy time $G$. Timelike access makes the arrival set nonempty and its
+$G$ values are bounded below by the minimum on the initial surface. Bounded
+time strips on the cylinder are compact because $TG=1$. Global hyperbolicity
+therefore gives a first event in the causal future of the surface. It is outside
+the chronological future, or one could move it slightly backward along $T$.
+The generating geodesic is null, normal and free of focal points strictly before
+arrival, by first variation and the null index theorem. The inward normal
+$-\pa_\lambda$ runs into the horizon within the collar. Therefore arrival must
+be along an outward ray. In the stated initial normalization its affine length is
+bounded by $2/c$ by null convergence and focusing. But its conserved positive
+$S_q$ energy is bounded above by a constant on that fixed initial surface.
+On the distant end uniform timelikeness of $S_q$ bounds the affine radial
+speed by a constant times that energy. The final portion outside a fixed distant
+sphere requires arbitrarily large affine length as the cylinder recedes. This
+contradiction proves $\mu\ge0$.
+
+Divide \eqref{eq:stability} by $z$ and use \eqref{eq:gauss}. Integrate, discarding
+the divergences. By Gauss--Bonnet,
+\begin{equation}\label{eq:stabsq}
+ 4\pi=\mu\cA_q+\int_C
+   \big(e_q^2+b_q^2+\abs{\omega+D\log z}^2\big)\,\dd A_{h_q}.
+\end{equation}
+In particular $B$ has disappeared, along with every mixed derivative in it.
+Use the electric flux and Cauchy--Schwarz to get \eqref{eq:charge}.
+The metric and the two flux densities are continuous on $C$ down to $q=0$,
+so we can pass to zero without a limiting eigenfunction. Equality of the
+areas at zero forces $b_0=0$ and constant $e_0$. The generator-screen components
+vanish as well by the preceding argument at zero. These facts and stationarity
+give the pullback assertion on all of $\HH$.
+\end{proof}
+\section{One cone, at a fixed far radius}\label{sec:outer}
+
+We construct only an outgoing cut. In particular we do not need two intersecting
+cones or a boundary condition on the other expansion. The construction is related
+to \cite[\S4]{R}. Here the conformal vertex can be used with just
+\eqref{eq:dipole}.
+
+\subsection{A vertex with integrable connection coefficients}
+Set $y=x/\abs x^2$, $\rho=\abs y$ and $\Omega=D_0/(4f)$ on the end. Then
+\begin{equation}\label{eq:vertex}
+ \overline g=\Omega g_0=-(\dd\tau+\vartheta_0)^2+\Omega^2\gamma,\qquad
+ \Omega=\rho^2(1+O_*(\rho^\nu)),\qquad
+ \overline g=\eta+O_*(\rho^\nu).
+\end{equation}
+The metric estimate is in $(\tau,y)$, using the inversion differential, which
+is $\rho^{-2}$ times an orthogonal map in the spatial variables. In particular
+$\vartheta_0$ is $O_*(\rho)$ in $y$. Here $O_*$ at zero has the analogous
+derivative convention. We only solve the null equation away from $\rho=0$,
+with a specified limiting tangent there.
+
+For each $\xi\in\SSp^2$ the short past null cone from $(0,0)$ has
+$\overline g$-affine parameter $l$ and coordinates
+\begin{equation}\label{eq:coneinitial}
+ \tau=-l+O(l^{1+\nu}),\qquad y=l\xi+O(l^{1+\nu}),
+\end{equation}
+with the corresponding derivative bounds in $l$ and any fixed number of angular
+derivatives. Here is a direct justification. Write $X=(\tau,y)$ and
+$U=\dot X$, the dot denoting an $l$ derivative. On a small interval $[0,d]$
+solve the integral equation
+\[
+ U(l)=(-1,\xi)-
+  \int_0^l\overline\Gamma\left(\int_0^t U(s)\,\dd s\right)[U(t),U(t)]\,\dd t.
+\]
+In a small fixed uniform-norm ball about the initial velocity one has
+$\abs{y(t)}\asymp t$. The bounds
+$\abs{\overline\Gamma}\le Ct^{-1+\nu}$ and
+$\abs{\pa\overline\Gamma}\le Ct^{-2+\nu}$ give contraction constant
+$Cd^\nu$ because variation of the position costs a factor $t$.
+Higher derivatives have the same compensation for each position variation.
+The fixed point therefore depends smoothly on $\xi$ in each local sphere chart,
+with the stated remainders by the integral equation. Higher radial derivatives
+on $l>0$ follow by differentiation. Nullity and the Killing energy are fixed
+by their limits at zero. Orthogonality to angular variations holds as well,
+since the inner products with the tangent are constant in $l$ and tend to zero.
+The map $l\xi\mapsto y$ is the identity plus an error with derivative
+$O(l^\nu)$ and is $C^1$ at zero. On a smaller ball it gives a diffeomorphism
+away from zero and its image contains a punctured neighborhood.
+
+The future outward $g_0$-affine tangent is $L=-\Omega\pa_l$, normalized by
+$-g_0(S_0,L)=1$. For an affine $r$ with $Lr=1$ we have $rl\to1$.
+The induced screen metric tends to the unit round metric in $\xi$, with
+$O(l^\nu)$ remainder and radial derivative $O(l^{\nu-1})$ in $l$.
+If $\mathcal J$ denotes area density relative to the round sphere, then
+$\theta=\pa_r\log\mathcal J=O(l^{1+\nu})$. Raychaudhuri gives
+\begin{equation}\label{eq:ray}
+ \pa_r\theta=-\tfrac12\theta^2-\abs{\widehat\chi}^2
+              -2\sum_{A=1}^2 F_0(L,e_A)^2\le0
+\end{equation}
+in a screen orthonormal frame. Hence $\theta\ge0$ and $\mathcal J\le1$ on the
+short cone. Changing its cut adds only multiples of $L$ to the angular vectors.
+
+\subsection{Strict expansion for positive parameters}
+Use $x_{\rm rad}=1/\rho$ and fix a large radius $R$. Cut the cone at
+$x_{\rm rad}=R$ and translate by $1/R$ in $\tau$. In the end angles
+$\omega=y/\rho$, the translated cut $C_0$ is given by
+$\tau=v_R(\omega)/R$ with $v_R=O(R^{-\nu})$ in all fixed angular norms by
+\eqref{eq:coneinitial}. Its area is at most $4\pi$ and its future outward
+expansion is nonnegative.
+
+To define the family $C_q$ put
+\[
+ L_R=1+qR,\qquad a=qR/L_R,\qquad z=\log(x_{\rm rad}/R),\qquad
+ y^0=R\tau/L_R^2 .
+\]
+Take $z=0$, $y^0=v_R(\omega)$. For $\abs z\le\log2$ put $B=1-a+a e^z$.
+Uniformly in $0\le q\le1$ the scaled metric is
+\begin{equation}\label{eq:scaled}
+ L_R^{-2}g_q=-e^{2z}B^{-2}(\dd y^0)^2+
+      B^2(\dd z^2+\dd\omega^2)+O(R^{-\nu}).
+\end{equation}
+The error is controlled with any fixed number of space derivatives and one
+$a$ derivative at the displayed scaled coordinates. Indeed
+\[
+ \frac{D_q}{4f}=\frac{\abs{2q+(1-q)(1-\sigma)}^2}{4f},\qquad
+ \frac{x_{\rm rad}}{L_R}\frac{2q+(1-q)(1-\sigma)}2
+     =a e^z+1-a+O(R^{-\nu}).
+\]
+Here $(1-q)/L_R=1-a-a/R$, so differentiating in $a$ preserves the estimate.
+Also $x_{\rm rad}^{-2}\gamma$ is close to the product of the line and the
+sphere. The rescaled connection is
+\[
+ R\vartheta_q/L_R^2
+     =R(1-a-a/R)^2\vartheta_0+a(1-a)\vartheta .
+\]
+Its angular coefficients are $O(R^{-1})$ with the same derivative bounds
+and there is no radial coefficient. Since $B\ge1/2$, this proves
+\eqref{eq:scaled}.
+
+Normalize the orthogonal projection of $\pa_{y^0}$ to the normal plane to
+get the future unit normal. Orthogonalize $\pa_z$ against it and the cut to
+get the outward unit normal. In the model at $z=y^0=0$ the expansion of
+their sum is $2a$, by the radial logarithmic derivative of the area density.
+The true expansion is a smooth function of metric first jets and immersion
+second jets on a uniformly nondegenerate set for the scaled metric. Its
+$a$ derivative is therefore $2+O(R^{-\nu})$. Its value at zero is nonnegative,
+so the future outward expansion is strictly positive at every $q>0$
+for this \emph{same} sufficiently large $R$.
+
+The two future null normals have opposite strict radial velocities. The
+cylinder is timelike and $T$ is future timelike there. On the region
+$x_{\rm rad}\ge R$ there is a temporal function vanishing on $C_q$.
+Use $y^0-\zeta(z)v_R(\omega)$ with a cutoff equal to one near zero and zero
+before $\log2$. Its correction is small in $C^1$ in \eqref{eq:scaled}.
+Continue with $y^0$ outside, where $\dd\tau$ is temporal by applying
+\eqref{eq:scaled} at each larger local radius.
+
+\section{Retaining the loss on every finite patch}\label{sec:compare}
+Fix $q>0$, a stationary Cauchy time $G$ as in \S\ref{sec:inner}, and
+$\Sigma=\{G=0\}$. Write $C_{q,h}$ for the $T$-translate of $C_q$ by time
+$h$. Choose $h$ large so that the whole translated cut lies in $G>0$.
+Take $\eta>0$ small enough for \eqref{eq:projection} on $0<s\le\eta$.
+
+\begin{lem}\label{lem:cover}
+For every sufficiently large $h$ the past boundary
+$\pa I^-(C_{q,h})$ meets each curve of constant projected angle in $\Sigma$,
+$0<s\le\eta$. Each such hit is connected to $C_{q,h}$ by a ray arriving
+with its future outward null normal.
+\end{lem}
+\begin{proof}
+The whole compact sphere $s=\eta$ on $\Sigma$ is in $I^-(C_{q,h})$
+for all sufficiently large $h$. From each point one can reach the cylinder
+by a timelike path and then wait along its timelike orbit for the cut.
+Use openness, compactness and a common further translation. On the other
+hand, arriving at $s=\eta$ from a sufficiently small $s$ costs more
+$G$ time than the finite maximum on $C_{q,h}$, by \eqref{eq:logtime}.
+This gives separation on every curve.
+
+Global hyperbolicity and compactness imply
+$\pa I^-(C_{q,h})=J^-(C_{q,h})\setminus I^-(C_{q,h})$.
+First variation and the null index theorem give a null geodesic to the cut,
+normal there and with no focal point strictly between. The other, inward
+future normal would place the final preceding portion in $x_{\rm rad}>R$.
+At its last earlier cylinder crossing the translated exterior temporal function
+would be negative. Waiting from that crossing along the cylinder orbit to the
+cut would make the original hit chronological by push-up, a contradiction.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\fill[Mist,rounded corners=1.5pt] (0,-.07) rectangle (3.05,4.12);
+\draw[Blue!55,thick] (0,0)--(0,4.05);
+\draw[Blue!45,dashed] (3.05,.67)--(3.05,4.1);
+\draw[Ink,line width=1.25pt] (0.06,.67)--(13.25,.67);
+\draw[Blue!65,thick] (11.15,.15)--(11.15,4.15);
+\draw[Sea,line width=1.1pt] (1.32,.67) .. controls (3.4,1.42) and (7.9,3.14) .. (11.15,3.66);
+\draw[Sea,line width=1.1pt] (2.48,.67) .. controls (4.55,1.1) and (8.05,2.68) .. (11.15,3.66);
+\draw[Sea,thick,->] (8.87,3.19)--(8.52,3.10);
+\draw[Copper,thick] (7.55,2.46)--(7.55,2.86);
+\draw[Copper,thick] (7.61,2.5)--(7.61,2.91);
+\draw[Copper!80] (7.57,2.44)--(7.57,1.91);
+\node[anchor=north,text=Copper,align=center] at (7.57,1.94){fixed affine\\segment ends};
+\fill[Blue] (11.15,3.66) circle (2.2pt);
+\node[anchor=west,text=Blue] at (11.26,3.66){$C_{q,h}$};
+\node[anchor=west,text=Blue] at (11.3,2.6){$x_{\rm rad}=R$};
+\node[anchor=west,text=Blue] at (11.3,1.22){$\Sigma$};
+\node[anchor=north,text=Ink] at (3.05,.57){$s=\eta$};
+\node[anchor=west,text=Sea] at (4.07,3.36){past rays};
+\node[align=center,text=Blue] at (1.54,3.47){inner\\collar};
+\fill[Sea] (1.32,.67) circle (2pt);
+\fill[Sea] (2.48,.67) circle (2pt);
+\draw[<->,Blue] (1.32,.32)--(2.40,.32);
+\draw[Blue,->] (12.97,2.16)--(12.97,3.06);
+\node[anchor=south,text=Blue] at (12.97,3.05){$G$};
+\end{tikzpicture}
+\caption{Schematic of the fixed-slice comparison. The directions of the rays are
+separated for clarity. Increasing $h$ puts any prescribed compact ray segment
+above $\Sigma$. Only hits on the past boundary are used to cover the cut
+of the horizon.}
+\label{fig:slice}
+\end{figure}
+
+\begin{prop}\label{prop:loss}
+Normalize the future outward normal $L$ by $-g_q(S_q,L)=1$. From $C_q$
+follow $-L$ into the past, using affine distance $l\ge0$. Let $\mathcal J_q(l,p)$
+be the unsigned screen area ratio relative to $\dd A_q$ on the cut. For any
+compact patch $P$ whose rays exist without focal point through $l=b$,
+\begin{equation}\label{eq:loss}
+ \cA_q\le |C_q|_q-\int_P(1-\mathcal J_q(b,p))\,\dd A_q(p).
+\end{equation}
+\end{prop}
+\begin{proof}
+Identify the two cuts by translation. Continue the translated rays maximally
+inside $\E$, even beyond cuts or focal points. Every one meets $\Sigma$ exactly
+once. Indeed a maximal null geodesic having an interior past endpoint as a causal
+curve would extend locally, as can also be seen by normalizing its tangent by a
+local temporal differential. The Cauchy property applies. The hitting distance
+$l_h(p)$ and map $X_h\colon C_q\to\Sigma$ are smooth by transversality and smooth
+geodesic dependence. This smoothness holds even at conjugate hits.
+
+Let $D_{h,\eta}$ be the set of initial points whose hits belong to the past
+boundary and to $0<s\le\eta$ in the closed end portion of $\Sigma$.
+This is closed in the compact cut, since hits vary continuously in $\Sigma$
+and $s=0$ is not a point of $\Sigma$. By Lemma~\ref{lem:cover},
+$\pi\circ X_h$ maps it onto $C$. Varying the hitting parameter adds only
+multiples of the ray tangent to the two angular Jacobi fields. Both fields are
+orthogonal to that tangent by the normal initial data. Hence the area Jacobian
+of $X_h$ is exactly $\mathcal J_q(l_h(p),p)$, including zero at a focal hit.
+By \eqref{eq:projection} and the area formula,
+\begin{equation}\label{eq:hit}
+ \cA_q\le (1+O(\eta))\int_{D_{h,\eta}}\mathcal J_q(l_h(p),p)\,\dd A_q(p).
+\end{equation}
+For an elementary justification, discard the critical values of the composite
+map, a null set by Sard. Cover its regular domain by countably many neighborhoods
+of injectivity and disjoint their intersections with $D_{h,\eta}$ by successive
+subtraction. Change of variables on these Borel pieces gives the bound since
+multiple images only increase the sum. No differentiability of the past boundary
+is being asserted.
+
+Before each such hit the ratio is nonincreasing from one by positive initial
+outward expansion, null convergence and absence of earlier focal points.
+Continuity includes a focal endpoint. The compact patch and its ray tube up to
+$b$ are entirely in $G>0$ after sufficiently late translation. All hits on $P$
+then occur after $b$. Thus the integrand of \eqref{eq:hit}, extended by zero,
+is bounded by $\mathcal J_q(b,p)$ on $P$ and by one elsewhere. For each $\eta$
+choose one sufficiently late $h$ and then send $\eta$ to zero. This proves
+\eqref{eq:loss}.
+\end{proof}
+
+\subsection{Equality without a limiting Cauchy surface}
+The quantifiers are important. We first obtain \eqref{eq:loss} for each $q>0$
+at the common large radius, and only then let $q\downarrow0$. From
+Proposition~\ref{prop:charge}, continuity of the areas and $|C_0|_0\le4\pi$,
+\begin{equation}\label{eq:saturation}
+ \cA_0=|C_0|_0=4\pi,\qquad F_0|_{T\HH}=0 .
+\end{equation}
+Fix any finite $g_0$ ray segment in the open domain without a focal point.
+A sufficiently small closed initial patch and the same length are admissible
+for small positive $q$ by smooth dependence. Apply \eqref{eq:loss} and take the
+limit. The continuous nonnegative function $1-\mathcal J_0(b,\cdot)$ has zero
+integral on the patch. Thus $\mathcal J_0=1$ on every such segment.
+A first focal point in the open domain would contradict continuity from below.
+By Raychaudhuri the whole null second form is zero and $F_0(L,e_A)=0$ along
+all the open rays. The same statements hold on the vertex side of the cut by
+\eqref{eq:ray} and equality of the cut area. These conclusions use no causal
+limit of the translated fronts.
+\section{Development of the rays}\label{sec:rays}
+
+Let $u$ measure translation by $S_0$ from the original cut and carry the vertex
+directions $\xi$ along the rays. Use a future affine coordinate $r$ as in
+\S\ref{sec:outer}. The development in $(u,r,\xi)$ is a local diffeomorphism
+while the rays exist. Indeed the angular screen is round by zero null second
+form, and $g_0(S_0,L)=-1$ by Killing conservation. This is a local assertion
+even where two different rays might meet. All coefficients are independent of
+$u$. We give the reconstruction, following \cite[(4.19)--(4.23)]{R}, on
+this full development.
+
+\subsection{The product metric}
+With $\gamma^\circ$ the round metric and $\dd A^\circ$ its oriented area form,
+\[
+ g_0=\gamma^\circ-2\,\dd u\,\dd r-f_0\,\dd u^2+2a_A\,\dd u\,\dd x^A,\qquad
+ F_0=\dd u\wedge\dd\Re\Phi_0+(\pa_r\Im\Phi_0)\,\dd A^\circ .
+\]
+In fact $(F_0)_{rA}=0$ by equality. The other entries follow from
+\eqref{eq:em}, with volume orientation $\dd u\wedge\dd r\wedge\dd A^\circ$.
+The determinant has absolute value $\det\gamma^\circ$ and
+$g_0^{ur}=-1$, $g_0^{uu}=g_0^{uA}=0$. Thus
+$(F_0)^{Au}=0$, $(F_0)^{ru}=\pa_r\Re\Phi_0$.
+Maxwell divergence in the $u$ component and closure in the $rAB$ components
+give
+\[
+ \pa_r^2\Re\Phi_0=\pa_r^2\Im\Phi_0=0 .
+\]
+At the asymptotic end,
+$\Phi_0=1-2/(1-\sigma)$, so
+$\Re\Phi_0/r\to-1$ and $\Im\Phi_0\to-\mathbf S\cdot\xi$
+by \eqref{eq:dipole}, $rl\to1$ and \eqref{eq:coneinitial}. We may fix the
+affine origins by the single ambient function
+\begin{equation}\label{eq:r}
+ r=-\Re\Phi_0=2\Re\frac1{1-\sigma}-1,\qquad
+ c=\Im\Phi_0=-\mathbf S\cdot\xi,\qquad F_0=\dd r\wedge\dd u
+\end{equation}
+on the development. Only multiples of $L$ have been added to the angular
+vectors. The same Maxwell equations now yield
+$\dd c=*_{\gamma^\circ}a$ since $(F_0)^{rA}=a^A$.
+From \eqref{eq:basic}, $f_0=\abs{\Phi_0}^2-1$.
+Put $J=\abs{\mathbf S}$ in mass-one units and choose the north pole along
+$\mathbf S$ if $J>0$. In the resulting coordinates $(\theta,\varphi)$,
+\begin{equation}\label{eq:br}
+ \begin{split}
+ c&=-J\cos\theta,\qquad a=-J\sin^2\theta\,\dd\varphi,\qquad
+ \Delta=r^2+J^2-1,\\
+ g_0&=-\Delta\,\dd u^2-2\,\dd u\,\dd r+\dd\theta^2+
+             \sin^2\theta(\dd\varphi-J\,\dd u)^2 .
+ \end{split}
+\end{equation}
+The polar expressions have their smooth sphere interpretation. In particular
+this is a product after changing the angular variable by $-Ju$.
+The conclusion has been obtained by transport along every ray, without
+assuming a continuation property of the vacuum metric at $f=0$.
+
+\subsection{A vector field defined in the ambient domain}
+Use the globally smooth endomorphisms and stationary vectors
+\begin{equation}\label{eq:projector}
+ A^i{}_j=g_0^{ik}(F_0)_{kj},\qquad P=A^2,\qquad K'=PS_0,\qquad B'=(\Id-P)S_0.
+\end{equation}
+On the development $P$ is the orthogonal projection onto the Lorentzian factor.
+With $S_0=\pa_u$ one has $B'=-J\pa_\varphi$ and
+\begin{equation}\label{eq:radial}
+ \begin{split}
+ AS_0&=\grad_0 r,\qquad K'=A\grad_0 r,\qquad
+ \grad_0 r=-K'+\Delta L,\\
+ g_0^{-1}(\dd r,\dd r)&=\Delta,\qquad
+ g_0(K',K')=-\Delta .
+ \end{split}
+\end{equation}
+The first identity holds everywhere by \eqref{eq:em}. Where $\Delta>0$, the
+formula
+\begin{equation}\label{eq:L}
+ L=\frac{\grad_0 r+K'}{\Delta}
+\end{equation}
+is a smooth stationary ambient field. It projects to the spatial quotient.
+There is no self-intersection on the interval reached from infinity with
+$\Delta>0$. Indeed distinct levels have distinct ambient values of $r$.
+A coincidence at the same level, also after a stationary translation, would
+propagate by uniqueness for \eqref{eq:L} to a large sphere, contrary to the
+embedded asymptotic parametrization in \S\ref{sec:outer}. At large $r$ that
+parametrization includes full levels by \eqref{eq:r} and the affine normalization.
+For $J>0$ the $B'$-orbits on full levels close in spacetime at time $2\pi/J$,
+including the constant orbits at the poles.
+
+\section{The last full level}\label{sec:last}
+On $\HH$, $r$ has a constant value $r_H$, by
+$\iota_{S_0}F_0=-\dd r$, tangency of $S_0$ and \eqref{eq:saturation}.
+The function $r$ is smooth and stationary on the completed product and
+$r>-1$ by \eqref{eq:r} and $f<1$. Its bounded closed level strips in
+$\overline Q$ are compact since it tends to infinity at the only distant end.
+
+Follow the full levels down the largest connected open interval from infinity
+on which all rays exist in $\E$ and $\Delta>0$. Its lower endpoint $r_*$
+is finite by the lower bound for $r$. Denote the spatial image by $U\subset Q$.
+Let $\Lambda$ be the set of limits in $\overline Q$ as $r\downarrow r_*$.
+It is nonempty and compact and equals the boundary of $U$ in $\overline Q$.
+Indeed every compact subinterval has compact image by smooth dependence on
+the sphere, and no sequence escaping to infinity can have a finite limit.
+Conversely a limit at $r_*$ is outside $U$. If $\Delta(r_*)>0$ and $\Lambda$
+avoids $\HH$, \eqref{eq:L} has bounded smooth coefficients on a compact
+spatial neighborhood of the entire limiting set. This continues the whole
+sphere past $r_*$, which is impossible. For the lifting in time, stationarity
+bounds the time component on the same neighborhood.
+
+\begin{lem}\label{lem:submersion}
+At every point of $\Lambda$ the differential $\dd r$ is nonzero.
+\end{lem}
+\begin{proof}
+If $\dd r$ vanished then $K'=0$ by \eqref{eq:radial}. For $J=0$, $B'=0$
+by continuity from $U$, contradicting $S_0\ne0$. For $J>0$, $B'$ would equal
+$S_0$ along the whole limiting stationary orbit. Approaching points may be
+represented on a regular stationary section. Their $B'$-orbits have common
+return time $2\pi/J$ in \emph{spacetime}. The limit of these periodic segments
+must close, contrary to freeness of the stationary translation.
+
+To justify the last limit even at a boundary point, take a spatial coordinate
+ball about that point, extending smoothly across the boundary if needed.
+Use a stationary product box with time range containing the limiting translation
+segment with positive margin. That segment stays at a single spatial coordinate.
+The extended field is Lipschitz on a smaller closed box still containing it
+in the interior. Up to first exit, the distance to the limiting solution is at most
+the initial distance times $\exp(2\pi C/J)$ with $C$ a Lipschitz constant.
+For sufficiently close starts this excludes first exit. Continuous dependence
+at the return time follows in this one chart. Spatial periodicity alone would
+not yield the contradiction.
+\end{proof}
+
+At an interior point of $\Lambda$ take a small submersion box for $r$.
+The connected half $r>r_*$ is entirely in $U$ by relative closedness and
+openness there. Thus $\Lambda$ is the whole level locally. At a point of
+$\Lambda$ on the horizon the same reasoning applies in a boundary half-box
+because $r$ is constant on that boundary and $\dd r\ne0$. The side in $Q$
+must have $r>r_*$ by approach from $U$. Hence $\Lambda\cap\pa\overline Q$
+is open and closed in $\pa\overline Q$, and no interior part of $\Lambda$
+accumulates there. A contact with the horizon for $\Delta(r_*)>0$ is
+impossible because a nonzero conormal there is null for $g_0$, contrary to
+\eqref{eq:radial}. The uniform continuation observation above excludes the
+remaining possibility with $\Delta(r_*)>0$. Therefore
+\begin{equation}\label{eq:root}
+ \Delta(r_*)=0,\qquad 0\le J\le1,\qquad r_*=\sqrt{1-J^2}.
+\end{equation}
+The root is the first one encountered from infinity.
+
+\begin{lem}\label{lem:nointerior}
+There is no interior part of $\Lambda$.
+\end{lem}
+\begin{proof}
+Such a part would be a compact regular level in $Q$. Saturate any one of
+its connected components by stationary translations. Since $\dd r(T)=0$,
+\eqref{eq:change} gives
+\[
+ g^{-1}(\dd r,\dd r)=\tfrac14 D_0\,g_0^{-1}(\dd r,\dd r)=0
+\]
+there. Hence even in the \emph{original} spacetime this is a cooriented
+null hypersurface. Its conormal has fixed causal orientation on that component.
+A future timelike path passing through a point on the component and returning
+to the same stationary orbit exists by two-way access, with waiting on the
+timelike end. Choose a short timelike segment through the point first and
+join its ends by way of the end using translations. The resulting projected
+loop can be taken piecewise smooth, transverse to the component at every
+crossing, with the crossings away from corners. All crossings have the same
+sign and are finite in number by closedness and compactness. Their algebraic
+count cannot vanish. On the other hand it must vanish by simple connectivity
+of $Q$. For example a unit-integral bump in a signed tubular distance times
+its differential, extended by zero, gives the closed one-form computing that
+count. It is exact. This is a contradiction.
+\end{proof}
+
+It follows that $\Lambda=\pa\overline Q$ by nonemptiness and connectedness.
+The image $U$ has no remaining boundary in $Q$ and hence is all of $Q$.
+The complete stationary development is now identified with
+$\RR\times(r_*,\infty)\times\SSp^2$ in \eqref{eq:br}.
+\section{Smooth inversion and the mean surface gravity}\label{sec:invert}
+\subsection{Inversion across the stationary limit}
+Set
+\[
+ t=4u/d_0,\quad R=r+1,\quad
+ \phi=\varphi+\int^r J/\Delta(\tilde r)\,\dd\tilde r,\quad
+ \Sigma_K=R^2+J^2\cos^2\theta .
+\]
+Then $\pa_t=T$. The angular change is a smooth rotation of each sphere
+on the open radial interval. Solving \eqref{eq:r} for $\sigma$, and using
+\eqref{eq:basic} on \eqref{eq:br}, gives
+\begin{equation}\label{eq:inverse}
+ \begin{split}
+ D_0&=4/\Sigma_K,\qquad f=f_0/\Sigma_K,\qquad
+ \psi=2J\cos\theta/\Sigma_K,\qquad f_0=r^2+J^2\cos^2\theta-1,\\
+ \gamma&=f_0\left(\frac{\dd R^2}{\Delta}+\dd\theta^2\right)
+                   +\Delta\sin^2\theta\,\dd\phi^2 .
+ \end{split}
+\end{equation}
+These are the invariant tensors of the mass-one Kerr metric of parameter $J$
+in Boyer--Lindquist coordinates. In particular
+\[
+ \alpha_K=-f\,\dd t-\frac{2JR\sin^2\theta}{\Sigma_K}\,\dd\phi .
+\]
+For clarity, the metric used for comparison is
+\[
+ \begin{split}
+ g_K={}&-f\,\dd t^2-\frac{4JR\sin^2\theta}{\Sigma_K}\,\dd t\,\dd\phi
+     +\Sigma_K\left(\frac{\dd R^2}{\Delta}+\dd\theta^2\right)\\
+ &+\left(R^2+J^2+\frac{2RJ^2\sin^2\theta}{\Sigma_K}\right)
+      \sin^2\theta\,\dd\phi^2 .
+ \end{split}
+\]
+Its twist with the chosen orientation is $\dd\psi$ by direct substitution,
+as in \cite[(4.25)--(4.27)]{R}. This calculation is a rational identity on
+$f\ne0$ and extends by smoothness. We must still recover a \emph{single}
+time gauge through $f=0$.
+
+From \eqref{eq:basic} the one-form of $S_0$ is
+\[
+ \alpha_0=\alpha-fW_0/D_0
+    =-f_0\,\dd u-f_0\,\dd r/\Delta-J\sin^2\theta\,\dd\phi .
+\]
+Hence $\alpha-\alpha_K=f\lambda$ everywhere with
+\begin{equation}\label{eq:shear}
+ \lambda=W_0/D_0+\dd t-\Sigma_K\dd u-\Sigma_K\dd r/\Delta
+                          -J\sin^2\theta\,\dd\phi .
+\end{equation}
+The angular term is smooth at the axis since $\sin^2\theta\,\dd\phi$ equals
+$\sin^2\theta\,\dd\varphi+(J\sin^2\theta/\Delta)\,\dd r$ and the first summand
+is dual to sphere rotation. Thus $\lambda$ is smooth even at $f=0$ and is basic since
+$W_0(T)=d_0-D_0$. At $f\ne0$ the pointwise shear $\dd t\mapsto\dd t-\lambda$
+identifies $g_K$ with $g$ by \eqref{eq:inverse}. It fixes $T$, preserves
+orientation and acts trivially on basic forms. The difference between
+$\alpha\wedge\dd\alpha$ and the pointwise sheared Kerr expression is
+$f\alpha\wedge\dd\lambda$. Equality of the twists implies it vanishes.
+Contracting with $T$ gives $\dd\lambda=0$ off $f=0$. This calculation works
+on both signs of $f$. The explicit zero set in \eqref{eq:inverse} has empty
+interior, so $\dd\lambda=0$ everywhere. The spatial product is simply
+connected. Write $\lambda=\dd\chi$. Then $(t,R,\theta,\phi)\mapsto
+(t-\chi,R,\theta,\phi)$ gives the required global stationary isometry,
+with time orientation fixed at infinity. This step explains why local inversion
+in the timelike end suffices only after the smooth form \eqref{eq:shear} is known.
+
+\subsection{The normalization of the generators}
+On the original $\HH$ let $\nabla_A V=\eta(A)V$ for tangents $A$, and
+$k=\eta(V)$. Its cut average is the mean surface gravity in the stationary
+slicing, as in \cite[(3.6)--(3.7)]{C}. In Gaussian null coordinates generated
+by $V$, this is exactly the coefficient of $-2\lambda$ in $g_{ww}$.
+A different stationary section $v'=v-a(p)$ gives
+\[
+ b=Vv'=1+Ya>0,\qquad V'=V/b,\qquad
+ k'=(k+Y\log b)/b,\qquad \dd A'=b\,\dd A .
+\]
+Indeed the cut metric pulls back by $\xi\mapsto\xi+\dd a(\xi)Y$.
+The nonzero factor $b$ is positive at a critical point of $a$ and hence
+everywhere. The integral is unchanged since $\dive Y=0$. This refers
+specifically to stationary sections with the stated normalization.
+
+We claim that the mean equals $k(p)$ at any zero $p$ of $Y$.
+First $\iota_V\dd\eta=0$. In fact for tangents $A,B$,
+$\mathrm{Riem}(A,B)V=\dd\eta(A,B)V$ by total geodesy. In a null frame the
+screen trace in $\Ric(V,A)$ vanishes by this formula and pair symmetry.
+The remaining contraction is $\dd\eta(V,A)$ up to sign, hence is zero by vacuum.
+Thus $\cL_V\eta=\dd k$. If $Y=0$ this says $k$ is constant by stationarity.
+Otherwise $Y$ has a common period $P>0$. At a zero its derivative is a nonzero
+skew rotation, since an isometry of a connected surface fixing a frame is the
+identity. The return of the frame therefore gives a period. On $\HH$ the
+time-$P$ flow of $V$ is translation by $T$ for time $P$, preserving $\eta$.
+Integrating $\cL_V\eta=\dd k$ shows
+$\int_0^P k\circ\Fl^V_t\,\dd t$ is constant. Its cut average is $P\pair k$
+by stationarity and area preservation. At $p$ it is $Pk(p)$.
+
+At $p$, $T=V$ and $\nabla_TY=\nabla_YT=0$ along the horizon at that point.
+Thus $\nabla_TT=k(p)T$ and $\dd f=2k(p)\alpha$.
+The self-adjoint idempotent $P$ of \eqref{eq:projector} extends to the
+boundary with trace two. Its image and kernel are complementary nondegenerate
+orthogonal planes. The kernel remains positive definite by continuity.
+At $p$ both $\Delta$ and $f_0$ vanish, so
+$g_0(B',B')=-f_0+\Delta=0$ and $B'=0$. In the Lorentzian plane $A$ is
+skew and squares to the identity. Thus $\grad_0 r=AS_0=\pm S_0$ there.
+The sign is positive since the raised conormal of the exterior defining
+function $r-r_*$ is future and $S_0$ is a positive multiple of $V$ there.
+Consequently $\dd r=\alpha_0=\alpha$ at $p$. Also $\dd c=0$ there, since
+$\iota_{K'}{*_{g_0}F_0}=0$ in the product and hence up to its boundary.
+
+Differentiate $4f/D_0=r^2+c^2-1$ now at $p$. Since $D_0(p)=d_0$ and
+$r_*=2/d_0-1$ by \eqref{eq:wY} and \eqref{eq:r}, this gives
+\begin{equation}\label{eq:kap}
+ \pair k=k(p)=d_0r_*/4=\frac{r_*}{2(1+r_*)},\qquad
+ \cA_1=16\pi/d_0=8\pi(1+r_*) .
+\end{equation}
+The area identity uses \eqref{eq:areaH} and \eqref{eq:saturation}.
+Restoring the mass, $\abs a=MJ$ in the dimensionless notation of
+\eqref{eq:root}, and the mean scales as inverse length. This proves
+Theorem~\ref{thm:main}. In particular vanishing mean selects $r_*=0$ and
+the extremal Kerr exterior. No nontrapping or regular-stationary-limit
+hypothesis entered the argument.
+
+\section{What the comparison says for several components}\label{sec:multiple}
+We give a consequence of the same calculation and state exactly where the
+unconditional comparison stops. Continue to use mass-one units.
+With several boundary spheres $C_i$, let $m_i$ be their signed Komar masses
+for $T$, oriented consistently with the sphere at infinity, so $\sum_i m_i=1$.
+In our convention $m_i=-(4\pi)^{-1}\int_{C_i}{*F}$ by direct evaluation at
+infinity and Stokes. Write $\cP_i=\int_{C_i}\Theta_0$. If $Y_i=0$ on $C_i$
+let $\beta_i$ be the constant twist there. Otherwise write $Y_i=\Omega_i Z_i$
+with $Z_i$ of effective period $2\pi$, and take $\beta_i$ to be the arithmetic
+mean of the twist at its two poles. Then
+\begin{equation}\label{eq:periods}
+ \cP_i=4\beta_i\int_{C_i}{*F}=-16\pi\beta_i m_i,\qquad
+ \sum_i\beta_i m_i=0 .
+\end{equation}
+For the rotating case, the two poles follow by the index theorem since
+each zero is a rotation center of index one. The regular orbits have trivial
+stabilizer by orientation and effectiveness. Contracting on the cut gives
+$\Omega_i\iota_{Z_i}\Theta_0=\dd D_0$ and
+$2\Omega_i\iota_{Z_i}{*F}=\dd\psi$. Meridian integration proves
+\eqref{eq:periods}, since $D_0=1+\psi^2$ at both poles. If $Y_i=0$ then
+$\alpha$ and $F$ pull back to zero and $\psi$ is constant, giving the same
+formula. The last identity follows from the vanishing outer period.
+
+\begin{cor}\label{cor:multiple}
+In a disconnected configuration there must be at least two nonzero component
+Komar masses. If every $\cP_i=0$, one has $\sum_i m_i^2\le1$, strictly if any
+component has zero mass.
+\end{cor}
+\begin{proof}
+The boundary classes generate second homology as in \S\ref{sec:end}, so for
+vanishing individual periods a primitive exists. Average separately on the
+cuts to get constants $d_{i,0}$ as in \eqref{eq:wY}, and choose any common
+$d_0>0$ in the time component. Set $d_{i,q}=(1-q)^2d_{i,0}+4q$.
+On $C_i$, $W_q(Y_i)=d_{i,q}-D_q$ and
+\[
+ A_q\left(T-\frac{d_q}{d_{i,q}}Y_i\right)=
+                 \frac{d_q}{d_{i,q}}(T-Y_i).
+\]
+Thus the normalized generator is the one in parentheses and the area
+factor is $d_{i,q}/4$. All the cut, projection and stability arguments apply
+componentwise. For the component charges use the global identity, for $q<1$,
+\[
+ F_q+\ii{*_{g_q}F_q}=
+ Q_q\,\overline{(F+\ii{*F})}+\frac{Q_q}{2(1-q)}\,\dd(W_q/E_q),
+\]
+obtained by expanding \eqref{eq:change} and $\dd W_q$.
+Hence the absolute electric flux on $C_i$ is $4\pi Q_q\abs{m_i}$.
+For each fixed positive $q$, choose a common small $\eta$ and then one
+sufficiently late translation for all ends. The closed sets of directions
+hitting those ends on $\Sigma$ are pairwise disjoint. Sum \eqref{eq:hit}
+before removing the cutoff. Taking $q\downarrow0$ last gives
+\[
+ \sum_i m_i^2\ \le\ \sum_i |C_i|_0/(4\pi)\ \le\ 1 .
+\]
+Every limiting cut has positive area, giving the asserted strictness. If only
+one mass were nonzero it would equal one and all periods would vanish by
+\eqref{eq:periods}, contradicting strictness.
+\end{proof}
+
+The sum in \eqref{eq:periods} permits opposite nonzero periods. Even with a
+primitive, the sum-of-squares estimate permits two positive masses adding to
+one. In particular the proof does not show that an arbitrary smooth stationary
+exterior has connected horizon. The global axial symmetry hypothesis in the
+multiple-horizon theorem of \cite{HKWX} has not been established here.
+\appendix
+\section{Timelikeness before the positive energy step}\label{sec:weak}
+Here $\alpha$ again denotes a decay exponent. We include an end-local proof
+to cover exactly \eqref{eq:initialend}. Hirsch--Huang~\cite[Theorem 2]{HH}
+give a local uniformity result for a wider curvature class, under the decay
+and regularity assumptions in their Appendix A.2. The order there in spatial
+dimension three is greater than $1/2$. Our vacuum proof works for arbitrarily
+small positive order.
+
+\begin{lem}\label{lem:weak}
+Let a smooth vacuum end have stationary Killing field $\pa_t$, timelike
+throughout the end, and
+\[
+ g=-\dd t^2+\dd x_1^2+\dd x_2^2+(\dd z+b\,\dd t)^2+O_2(r^{-\alpha}),
+ \qquad r^2=x_1^2+x_2^2+z^2,\qquad b\ge0,\quad \alpha>0 .
+\]
+Then $b<1$.
+\end{lem}
+
+\begin{proof}
+Only $b=1$ needs exclusion. Decrease $\alpha$ to lie in $(0,1)$.
+Write $X=g(T,T)=-f$, $\lambda=T^\flat$ on the spatial section and
+$H_i=\pa_i+b_i\pa_z$ for $i=1,2$, with $b_i=-\lambda_i/\lambda_z$.
+Here $f>0$, $f=O_2(r^{-\alpha})$, $\lambda=\dd z+O_2(r^{-\alpha})$ and
+$b_i=O_2(r^{-\alpha})$. Use a spatial twist potential $\psi$, reversing
+its sign if necessary for this appendix. It exists on the simply connected
+end and $\dd\psi=O_1(r^{-1-\alpha})$. The following first-order system is
+regular at the null limit, writing $H$ for the column of the two derivatives
+and $J$ for a fixed Euclidean quarter turn.
+\begin{equation}\label{eq:weakrow}
+ \begin{split}
+ H\psi&=M Hf+c f,\quad
+       M=J+O_1(r^{-\alpha}),\quad c=O_1(r^{-1-\alpha}),\\
+ [H_1,H_2]&=k_0\pa_z,\quad
+ \abs{k_0}\le C\big(\abs{\psi_z}+\abs{Hf}+r^{-1-\alpha}f\big).
+ \end{split}
+\end{equation}
+To check this, orthonormalize $H_1,H_2$ for the spatial metric, a change
+$I+O_2(r^{-\alpha})$. With $n$ the future unit normal, lapse $N$ and shift
+$\beta$, complete the two vectors $e_2,e_3$ by
+\[
+ e_0=T,\qquad e_1=(n-\beta/\abs\beta)/(N+\abs\beta).
+\]
+The inverse metric on the first block has rows $(0,-1)$ and $(-1,-X)$.
+With $(\dd\psi)_i=2(*F)_{i0}$ for this calculation, $2F_{i0}=X_i$ gives
+\[
+ e_1\psi=-2F_{23},\qquad e_2\psi=X_3-2X F_{13},\qquad
+ e_3\psi=-X_2+2X F_{12}.
+\]
+Undo the orthonormalization. Also
+$\lambda([H_1,H_2])=-\dd\lambda(H_1,H_2)$ and
+$\dd\lambda(e_2,e_3)=-e_1\psi$, where on stationary functions
+$e_1=-\beta/(N\abs\beta)$. This proves \eqref{eq:weakrow}.
+Positivity and the Cartesian second derivative bound give
+\begin{equation}\label{eq:glaeser}
+ \abs{Df}^2\le C r^{-2-\alpha} f .
+\end{equation}
+Indeed on the ball of radius $r/4$ about the point a Hessian bound
+$L=C r^{-2-\alpha}$ may be enlarged so $\abs{Df}/L\le r/4$.
+Use Taylor's inequality in the negative gradient direction through this distance.
+
+\topic{A plane with controlled radial lift}
+Start on the axis at height $l\gg1$, and write $x=(x_1,x_2)$, $\rho=\abs x$,
+$R=(l^2+\rho^2)^{1/2}$. Lift all straight segments from zero by the horizontal
+fields $H_i$. Their endpoints give a smooth graph $z=Z(x)$ on the entire
+plane. For $\rho\le l$ a bootstrap with $z\ge l/2$ bounds the displacement
+by $Cl^{1-\alpha}$. Beyond $l$ use $r\ge\rho$ to get $C\rho^{1-\alpha}$.
+Thus $r\asymp R$ with uniform constants. Smoothness follows by solving the
+ODE on $[0,1]$ with endpoint $x$ as parameter.
+
+Restrict ambient quantities to the graph unless stated otherwise. Use
+$\nabla,\pa$ for planar derivatives of the restrictions. Set
+$e_i=\pa_i Z-b_i$ and $\mathcal D=x\cdot\pa$. Then $x\cdot e=0$, and
+differentiating $\mathcal D Z=x\cdot b$ gives
+\[
+ (\mathcal D+1)e_i=\sum_j x_j(H_i b_j-H_j b_i)+(x\cdot b_z)e_i .
+\]
+The integrating factor for the last coefficient has ratio bounded by
+$\exp(C\int_0^\infty(l+s)^{-1-\alpha}\,\dd s)$. Radial integration gives
+\begin{equation}\label{eq:lift}
+ \abs{e(x)}\le C\rho\int_0^1 t\abs{k_0(tx,Z(tx))}\,\dd t .
+\end{equation}
+In particular $e=O(R^{-\alpha})$ by the original first derivative estimates,
+$\pa Z$ is bounded and $R\abs{\pa M}+\abs{M-J}\le C l^{-\alpha}$.
+
+\topic{Estimating the normal derivatives}
+Fix $0<a<\alpha$, set $w=R^a$ and use the planar norm
+$\|v\|^2=\int w\abs v^2\,\dd x$. Put
+\[
+ m=\int w f/R^2\,\dd x,\quad u=f_z,\quad v=\psi_z,\quad
+ U=\|u\|,\quad V=\|v\|,\quad D=\|e/R\|,\quad \eps=l^{-\alpha}.
+\]
+These quantities are finite. Equations \eqref{eq:glaeser} and \eqref{eq:lift}
+give
+\begin{equation}\label{eq:weak0}
+ U+\|Hf\|+\|f/R\|\le C\sqrt{\eps m},\qquad
+ D\le C(V+\sqrt{\eps m}).
+\end{equation}
+For the second estimate dilation on the lifted plane gives
+$\|k_0(t\,\cdot)\|\le t^{-1-a/2}\|k_0\|$ in \eqref{eq:lift}, leaving
+the integrable weight $t^{-a/2}$.
+
+Differentiate \eqref{eq:weakrow} in the ambient $z$ direction \emph{before}
+restriction, then use $\pa_i=H_i+e_i\pa_z$ on the graph. This gives
+\begin{equation}\label{eq:weak1}
+ \begin{split}
+ \nabla v&=M\nabla u+L,\qquad \|R L\|\le C\eps(V+\sqrt{\eps m}),\\
+ L&=M_z Hf+M b_z u-b_z v+c_z f+c u+e\psi_{zz}-M e f_{zz}.
+ \end{split}
+\end{equation}
+Only the original first and second derivative bounds and \eqref{eq:weak0}
+are needed here. In particular the $e$ terms cost at most $C\eps D$.
+
+Twice integrating by parts, with integrals on the plane, gives
+\begin{equation}\label{eq:weak2}
+ \begin{split}
+ \int\dive(w x)\, v^2={}&-2\int w v\, x\cdot L
+          +2\int uv\,\dive(w M^\top x)\\
+ &+2\int w u\,x\cdot M L-\int u^2\dive\big(w(M^\top)^2 x\big).
+ \end{split}
+\end{equation}
+Indeed insert \eqref{eq:weak1} into $-2\int w v\,x\cdot\nabla v$, transfer
+the $u$ derivative and substitute again. For the last term use
+$(M^\top x)\cdot M\nabla u=((M^\top)^2x)\cdot\nabla u$.
+Boundary terms vanish on circles tending to infinity since
+$u,v=O(R^{-1-\alpha})$. The left side is at least $2V^2$, while the other
+divergences are bounded by $Cw$. It follows that
+\[
+ 2V^2\le C(UV+U^2)+(2V+CU)\|R L\|,\qquad
+ V+D\le C\sqrt{\eps m}
+\]
+after using \eqref{eq:weak0}--\eqref{eq:weak1} and absorbing for large $l$.
+
+\topic{Contradiction}
+The undifferentiated equation on the graph reads
+$\nabla\psi=M\nabla f+cf+ev-Meu$.
+Set $Y=wx/R^2$. The integral of $Y\cdot J^{-1}\nabla\psi$ over every
+centered disk is zero, being an angular derivative with radial weight.
+On the other hand
+\[
+ \dive Y=\frac{w}{R^2}\left(2+(a-2)\frac{\rho^2}{R^2}\right)
+        \ge\frac{aw}{R^2}.
+\]
+Integrate the $M-J$ error by parts onto its coefficients.
+The bound $\abs{\dive((M-J)^\top JY)}\le C\eps w/R^2$ follows from the
+graph estimates. Boundary terms containing $f$ tend to zero since $a<\alpha$.
+The $c$ term costs at most $C\eps m$. Cauchy--Schwarz gives
+\[
+ a m\le\int f\dive Y\le C\eps m+C D(U+V)\le C'\eps m.
+\]
+Taking $l$ large forces $m=0$, contradicting $f>0$.
+\end{proof}
+
+\noindent\textbf{Formal scope.} The end lemma, starting in the displayed
+stationary chart, has an independent circle-flux proof checked in Lean. See \pr{1694} in \cite{TM}
+for the result \texttt{timelike\_translation} in the \texttt{WeakStationaryEnd}
+package. The reduction from the
+initial Killing lapse and shift uses \cite{BC} separately. Neither that
+reduction nor Theorem~\ref{thm:main} is part of the formal claim.
+\begingroup
+\small
+\begin{thebibliography}{HLLZ}
+\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem[A]{A} S. Alexakis.
+\emph{Extension of symmetry and the uniqueness of black holes}.
+\arxiv{2612.32747}, 2026.
+\bibitem[BC]{BC} R. Beig and P. T. Chru\'sciel.
+\emph{Killing vectors in asymptotically flat space-times. I. Asymptotically
+translational Killing vectors and the rigid positive energy theorem}.
+\arxiv{gr-qc/9510015}, 1996.
+\bibitem[C]{C} P. T. Chru\'sciel. \emph{Remarks on stationary vacuum black holes}.
+\arxiv{2305.07329}, 2023.
+\bibitem[CC]{CC} P. T. Chru\'sciel and J. Lopes Costa.
+\emph{On uniqueness of stationary vacuum black holes}.
+\arxiv{0806.0016}, 2008.
+\bibitem[HH]{HH} S. Hirsch and L.-H. Huang.
+\emph{Monotonicity of causal Killing vectors and geometry of ADM mass minimizers}.
+\arxiv{2510.10306}, 2025.
+\bibitem[HKWX]{HKWX} Q. Han, M. Khuri, G. Weinstein and J. Xiong.
+\emph{Kerr black hole uniqueness}. \arxiv{2608.23325}, 2026.
+\bibitem[HLLZ]{HLLZ} Y. Huang, J. Li, J. Li and X.-P. Zhu.
+\emph{The uniqueness of smooth stationary black holes}.
+\arxiv{2611.16853}, 2026.
+\bibitem[KO]{KO} D. Kennefick and N. \'O Murchadha.
+\emph{Weakly decaying asymptotically flat static and stationary solutions
+to the Einstein equations}. \arxiv{gr-qc/9311012}, 1993.
+\bibitem[LLU]{LLU} D. A. Lee, M. Lesourd and R. Unger.
+\emph{Density and positive mass theorems for initial data sets with boundary}.
+\arxiv{2112.12017}, 2022.
+\bibitem[Mi]{Mi} E. Minguzzi.
+\emph{Lorentzian causality theory}. Living Reviews in Relativity 22, 3 (2019).
+\bibitem[R]{R} A. F. Radu.
+\emph{Rigidity of stationary black holes with small ADM angular momentum}.
+\arxiv{2610.09729}, 2026.
+\bibitem[RN]{RN} A. F. Radu.
+\emph{On rigidity of stationary black holes under a nontrapping assumption}.
+\arxiv{2609.23872}, 2026.
+\bibitem[TM]{TM} \href{https://github.com/tomato414941/truth-mines}{Truth Mines}.
+\emph{Lean results in mathematical relativity}.
+\pr{999} (local rotation), \pr{1523} (extremal uniqueness with nontrapping),
+\pr{1675} (local prehorizon closure), \pr{1694} (weak stationary end).
+\end{thebibliography}
+\endgroup
+\end{document}

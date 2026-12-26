@@ -73,15 +73,6 @@ lemma has_rad (hf : ContDiff ℝ ∞ f) (r θ : ℝ) :
   refine hd.congr_deriv ?_
   exact decomp f (planar (r,θ)) (cos θ,sin θ)
 
-lemma has_ang (hf : ContDiff ℝ ∞ f) (r θ : ℝ) :
-    HasDerivAt (fun s => f (planar (r,s)))
-      (r * ang θ (along ex f (planar (r,θ))) (along ey f (planar (r,θ)))) θ := by
-  have hd := (hf.differentiable (by simp) (planar (r,θ))).hasFDerivAt.comp_hasDerivAt θ (dy' r θ)
-  refine hd.congr_deriv ?_
-  rw [← along, decomp]
-  simp only [smul_eq_mul,ang]
-  ring
-
 variable (h : End g R a) (H : Graph g R q Z)
 include H
 
