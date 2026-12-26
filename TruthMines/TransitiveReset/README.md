@@ -51,7 +51,7 @@ remain open here.
   Each swap is necessary for transitivity and reversing the path takes
   $\binom n2$ swaps by inversion count. The singular letter has defect
   two. Every individual letter has at least $n-2$ cycles, counting fixed
-  points, so the [bounded-cycle theorem](../BoundedCycleReset/README.md)
+  points, so the [bounded-cycle theorem](../Results/BoundedCycleReset/README.md)
   does not supply a uniform fixed cycle bound either. This example
   separates hypotheses, with no claim about large reset thresholds.
 
