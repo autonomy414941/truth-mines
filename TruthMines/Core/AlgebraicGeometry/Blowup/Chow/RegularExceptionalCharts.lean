@@ -1,0 +1,130 @@
+/- SPDX-License-Identifier: MIT -/
+module
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularCompletionCharts
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalLineCharts
+public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectiveBundleChow
+
+/-! # Framed charts of the exceptional divisor of a regular embedding
+
+The conormal sheaf of the exceptional divisor is the positive polarization,
+not the normal line. The identification below is induced by the actual
+conormal-to-associated-graded map. It does not assume smoothness of the
+ambient scheme or use geometric points in place of the fibre product. -/
+@[expose] public noncomputable section
+open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TruthMines.Core.Geometry.EtaleMotives NormalDeformation Projectivization
+open TruthMines.Core.Algebra.SymmetricGrading
+open TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
+namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
+universe u
+variable {X : Scheme.{u}} (I : X.IdealSheafData) (c : ℕ)
+  (h : LocallyRegularSequence I c) (U : FramedAmbient I c)
+set_option quotPrecheck false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+local notation "E" => conormalModule I
+local notation "b" => U.property.some
+local notation "K" => I.ideal U.val
+local notation "V" => frameU I c U.val b
+local notation "F" => regularChartGraded I c h U.val b
+local notation "G" => inverseGraded I c h U.val b
+
+/-- The affine-base isomorphism uses the actual sections of the conormal
+sheaf on the framed open, rather than an independently chosen free module. -/
+def regularExceptionalChartIso : projectivizedNormal K ≅
+    affineProjectivization (Relative.sectionRing E c V) (Relative.sectionModule E c V) where
+  hom := Proj.map F (ProjectiveSpace.quotient_irrelevant F (framedBijective I c h U.val b).2)
+  inv := Proj.map G (ProjectiveSpace.quotient_irrelevant G (framedEquiv I c h U.val b).symm.surjective)
+  hom_inv_id := by
+    rw [← Proj.map_comp]
+    have l : (F).comp G = GradedRingHom.id _ := by
+      apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).apply_symm_apply x
+    simp only [l,Proj.map_id]
+  inv_hom_id := by
+    rw [← Proj.map_comp]
+    have r : (G).comp F = GradedRingHom.id _ := by
+      apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).symm_apply_apply x
+    simp only [r,Proj.map_id]
+
+theorem regularExceptionalChart_overAffine :
+    (regularExceptionalChartIso I c h U).hom ≫ affineProjection =
+      exceptionalProjection K ≫ Spec.map (baseRead I U.val).hom := by
+  let a := scalarZero (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V)
+  let r := (baseRead I U.val).hom.hom
+  let w := (normalScalar K).comp r
+  have hs (z) : F (a z).val = (w z).val := comparison_commutes_base I c h U.val b z
+  have H := ProjectiveSpace.projMap_over_scalars F (ProjectiveSpace.quotient_irrelevant F
+    (framedBijective I c h U.val b).2) a w hs
+  refine H.trans ?_
+  unfold exceptionalProjection
+  rw [Category.assoc]
+  apply congrArg (Proj.toSpecZero (normalHomogeneous K) ≫ ·)
+  exact Spec.map_comp (baseRead I U.val).hom (CommRingCat.ofHom (normalScalar K))
+
+/-- The pullback of the actual ideal of the exceptional divisor, on the
+divisor. The dual is the negative tautological line. -/
+abbrev exceptionalConormalLine := (Scheme.Modules.pullback (divisorInBlowup I)).obj
+  (ambientIdealModule (divisorInBlowup I).ker)
+
+def exceptionalConormalOnChart :
+    (Scheme.Modules.pullback (exceptionalChartInclusion I U.val)).obj (exceptionalConormalLine I) ≅
+      ProjTwist.moduleSheaf (normalHomogeneous K) 1 :=
+  (Scheme.Modules.pullbackComp _ _).app _ ≪≫
+  (Scheme.Modules.pullbackCongr (exceptionalChartInclusion_toBlowup I U.val)).app _ ≪≫
+  ((Scheme.Modules.pullbackComp (exceptionalEmbedding K) (reesChartIn I U.val)).app _).symm ≪≫
+  (Scheme.Modules.pullback (exceptionalEmbedding K)).mapIso (exceptionalIdealOnAffine I U.val) ≪≫
+  reesTwistOnExceptional K 1
+
+def exceptionalChartTwist :
+    (Scheme.Modules.pullback ((regularExceptionalChartIso I c h U).inv ≫
+      exceptionalChartInclusion I U.val)).obj (exceptionalConormalLine I) ≅
+        affineTwist (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V) := by
+  let e := regularExceptionalChartIso I c h U
+  let j := exceptionalChartInclusion I U.val
+  let A := Scheme.Modules.pullback e.inv
+  let L := affineTwist (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V)
+  have t : (Scheme.Modules.pullback e.hom).obj L ≅ ProjTwist.moduleSheaf (normalHomogeneous K) 1 :=
+    @symmetricQuotientTwistIso (Relative.sectionRing E c V) (Relative.sectionModule E c V) _ _ _
+      (normalRing K) (Submodule (Γ(X,U.val.val) ⧸ K) (normalRing K)) _ _ _
+      (normalHomogeneous K) (normalGrading K) F (framedBijective I c h U.val b).2 1
+  calc
+    _ ≅ A.obj ((Scheme.Modules.pullback j).obj (exceptionalConormalLine I)) :=
+      ((Scheme.Modules.pullbackComp e.inv j).app _).symm
+    _ ≅ A.obj (ProjTwist.moduleSheaf (normalHomogeneous K) 1) :=
+      A.mapIso (exceptionalConormalOnChart I c U)
+    _ ≅ A.obj ((Scheme.Modules.pullback e.hom).obj L) := A.mapIso t.symm
+    _ ≅ (Scheme.Modules.pullback (e.inv ≫ e.hom)).obj L := (Scheme.Modules.pullbackComp _ _).app _
+    _ ≅ L := by rw [e.inv_hom_id]; exact (Scheme.Modules.pullbackId _).app L
+
+abbrev exceptionalBaseChartIso :
+    Spec (.of (Γ(X,U.val.val) ⧸ K)) ≅ (centerOpen I U.val).toScheme :=
+  (asIso (Spec.map (baseRead I U.val).hom)) ≪≫ (centerOpen_affine I U.val).isoSpec.symm
+
+theorem regularExceptionalChart_cartesian :
+    IsPullback ((regularExceptionalChartIso I c h U).inv ≫ exceptionalChartInclusion I U.val)
+      (Relative.localProjection E c V) (divisorOverCenter I) (centerOpen I U.val).ι := by
+  let e := regularExceptionalChartIso I c h U
+  let d := exceptionalBaseChartIso I c U
+  apply (projectivizedNormal_chart I U.val).flip.of_iso e (.refl _) d (.refl _)
+  · simp [e]
+  · change exceptionalProjection K ≫ Spec.map (baseRead I U.val).hom ≫ _ =
+      e.hom ≫ affineProjection ≫ _
+    rw [←Category.assoc,←regularExceptionalChart_overAffine I c h U,Category.assoc]
+  · simp
+  · simpa [d,exceptionalBaseChartIso] using (baseRead_overCenter I c U).symm
+
+/-- Over the scheme-theoretic regular centre, the exceptional divisor with
+its actual conormal line is a polarized projective bundle. In particular,
+the projective bundle formula applies over singular and nonreduced bases. -/
+theorem exceptional_isPolarizedBundle {k : Type u} [Field k] (n : ℕ)
+    (H : LocallyRegularSequence I (n+1)) (s : I.subscheme ⟶ Spec (.of k)) [IsSeparated s] :
+    ProjectiveSpace.IsPolarizedBundle n k (divisorOverCenter I) s (exceptionalConormalLine I) := by
+  intro x
+  obtain ⟨B,hx,hb,_⟩ := goodChart_at I (n+1) H x
+  let Q : FramedAmbient I (n+1) := ⟨B,hb⟩
+  let W := frameU I (n+1) B Q.property.some
+  refine ⟨centerOpen I B,hx,Relative.finiteChartOfSymmetric E n s W _ _ _ ?_ ?_⟩
+  · exact regularExceptionalChart_cartesian I (n+1) H Q
+  · exact exceptionalChartTwist I (n+1) H Q
+end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
+end

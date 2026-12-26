@@ -21,10 +21,14 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (E : X.Modules) (n : ℕ)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-private theorem finiteChart (U : FramedAffine E (n+1)) (N : (projectivization E (n+1) he).Modules)
-    (eN : (Scheme.Modules.pullback (chartIn E (n+1) he U)).obj N ≅
+/-- Transport a genuine polarized symmetric-algebra chart to the standard projective-space chart. The target need not already be presented by relative projectivization. -/
+theorem finiteChartOfSymmetric (U : FramedAffine E (n+1)) {T : Scheme.{u}}
+    (π : T ⟶ X) (N : T.Modules)
+    (l : affineProjectivization (sectionRing E (n+1) U) (sectionModule E (n+1) U) ⟶ T)
+    (square : IsPullback l (localProjection E (n+1) U) π U.val.val.ι)
+    (eN : (Scheme.Modules.pullback l).obj N ≅
       affineTwist (R := sectionRing E (n+1) U) (M := sectionModule E (n+1) U)) :
-    ProjectiveSpace.HasPolarizedChart n k (projection E (n+1) he) s N U.val.val.ι := by
+    ProjectiveSpace.HasPolarizedChart n k π s N U.val.val.ι := by
   have : X.IsSeparated := ⟨by rw [← terminal.comp_from s]; infer_instance⟩
   let R := sectionRing E (n+1) U
   let V := sectionModule E (n+1) U
@@ -36,8 +40,7 @@ private theorem finiteChart (U : FramedAffine E (n+1)) (N : (projectivization E 
   let φ := (Spec.preimage g).hom
   let v := a.hom ≫ ProjectiveSpace.coefficientsMap I φ
   have HG : Spec.map (CommRingCat.ofHom φ) = g := Spec.map_preimage _
-  refine ⟨_,chartIn E (n+1) he U,localProjection E (n+1) U,v,
-    (affineChart_isPullback E (n+1) he U).flip,?_,⟨?_⟩⟩
+  refine ⟨_,l,localProjection E (n+1) U,v,square,?_,⟨?_⟩⟩
   · apply (ProjectiveSpace.coefficientsCartesian (ι := I) φ).of_iso' a (.refl _) U.val.property.isoSpec (.refl _)
     · simp [v]
     · simpa [a,localProjection] using frameIso_projection b
@@ -57,7 +60,8 @@ theorem isPolarizedBundle_of_chartTwist (N : (projectivization E (n+1) he).Modul
   intro x
   obtain ⟨U,⟨V,rfl⟩,hx,_⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     (isBasis_framedAffines E (n+1) he) (TopologicalSpace.Opens.mem_top x)
-  exact ⟨V.val.val,hx,finiteChart E n he s V N (eN V)⟩
+  exact ⟨V.val.val,hx,finiteChartOfSymmetric E n s V _ N (chartIn E (n+1) he V)
+    (affineChart_isPullback E (n+1) he V).flip (eN V)⟩
 
 /-- The genuine positive twist meets the local hypotheses with no fiber
 or Chow assumptions. -/

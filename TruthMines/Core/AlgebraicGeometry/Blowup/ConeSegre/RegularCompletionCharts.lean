@@ -71,7 +71,8 @@ theorem regularCompletionChart_overAffine :
   apply congrArg (Proj.toSpecZero (completionComponent K) ≫ ·)
   exact Spec.map_comp (baseRead I U.val).hom (CommRingCat.ofHom (completionScalar K))
 
-private theorem baseRead_overCenter :
+/-- The affine quotient chart is over the actual centre, including its scheme structure. -/
+theorem baseRead_overCenter :
     Spec.map (baseRead I U.val).hom ≫ (centerOpen_affine I U.val).fromSpec = I.subschemeCover.f U.val := by
   let B := centerOpen I U.val
   let i := I.subschemeCover.f U.val
