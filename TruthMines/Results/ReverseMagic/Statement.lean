@@ -152,7 +152,7 @@ def Claim.linearTail : Prop :=
           Shallow D V → Clifford C →
           (axisRank g : ℝ) ≤ β * n →
           energy encoder H (prepared V C g) ≤ ε * n →
-          c * n ≤ ((D : ℝ) + 1) * 2 ^ (7 * D)
+          c * n ≤ ((D : ℝ) + 1) * 2 ^ (6 * D)
 
 /-- The span of actual low-energy eigenvectors of the extensive sum. -/
 def band (H : Op (Fin n)) (θ : ℝ) : Code n :=
@@ -197,6 +197,6 @@ def Claim.finalStageBound : Prop :=
       ∀ (a D : ℕ) (V C W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
         Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → FinalStage d W →
         probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤
-          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (7 * D)))
+          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
 
 end TruthMines.Results.ReverseMagic

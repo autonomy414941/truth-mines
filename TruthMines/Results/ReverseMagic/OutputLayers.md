@@ -6,9 +6,9 @@ Paper theorem, 2026-12-26. This uses the unrestricted-width estimate in Exponent
 
 For every fixed integer d>=0 there is a family of real rational frustration-free commuting-projector Hamiltonians of bounded degree and bounded locality, with N=s n binary qubits for a fixed s depending on d. For constants epsilon,beta,c>0 and C>=1 depending on the family, the probability of measuring energy <=epsilon n on any output of the following form is at most
 
-    C exp(-c n/(2^(7D) (1+D))).
+    C exp(-c n/(2^(6D) (1+D))).
 
-The preparation uses zeros on any finite width, arbitrary two-qubit depth D, an unrestricted global Clifford, any number of additional Pauli rotations interspersed with Cliffords with transported binary span dimension <=beta n, arbitrary discard down to the N system wires, and then **arbitrary two-qubit depth d on those N wires**. All matchings and gates in the last d layers may depend on the instance. No term in the angle or axis budget is charged for these final d layers. The same uniform probability bound holds for classical mixtures. Sufficiently small constant energy density therefore requires D >= (log2 n - log2 log2 n)/7 - O(1).
+The preparation uses zeros on any finite width, arbitrary two-qubit depth D, an unrestricted global Clifford, any number of additional Pauli rotations interspersed with Cliffords with transported binary span dimension <=beta n, arbitrary discard down to the N system wires, and then **arbitrary two-qubit depth d on those N wires**. All matchings and gates in the last d layers may depend on the instance. No term in the angle or axis budget is charged for these final d layers. The same uniform probability bound holds for classical mixtures. Sufficiently small constant energy density therefore requires D >= (log2 n - log2 log2 n)/6 - O(1).
 
 In particular the empty rotation sequence allows shallow, Clifford, shallow preparations, including an unrestricted discarded register at the intermediate cut. This is a quantified extension in the direction of Parham, arXiv:2504.19966, Open Problem 4. It is important that d is specified before the family is chosen. The last d layers do not interact with discarded or fresh ancillary wires. This theorem does not rule out the unrestricted second level of the hierarchy. Constants and locality can deteriorate very rapidly with d.
 

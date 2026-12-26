@@ -24,7 +24,7 @@ Implement exactly this projection coherently, keeping all purifying wires. In sy
 
 For each member s of a basis of S chosen from the high-expectation labels, the new pre-R expectation is unchanged. The remaining generators completing the Pauli basis of B can be taken as X on each retained copy and X,Z on each fresh Bell half in normal coordinates. Pulled back through C' V, each of these flips or phases only fresh zero wires (X on the CNOT target pulls back to itself). Hence each costs at most two input excitations. This particular implementation is important. Arbitrary purifications of a twirl need not provide this bound.
 
-Apply the excitation-count proof of README.md to U0=C' V on register B. It uses only this basis property. The h=L^4 cone colors give mu(s)<=h log(1/tau^2)=O(h(1+r)) on the high labels. With O(n) basis members we obtain
+Apply the excitation-count proof of README.md to U0=C' V on register B. It uses only this basis property. Use the original color bound for the mean, since the single-generator variance refinement would cost an exponential factor in r. The h=L^4 cone colors give mu(s)<=h log(1/tau^2)=O(h(1+r)) on the high labels. With O(n) basis members we obtain
 
     K=C0 n(1+r)L^7,   E_tw exp(s A)<=exp(2sK) for 0<=s<=1/h,
 

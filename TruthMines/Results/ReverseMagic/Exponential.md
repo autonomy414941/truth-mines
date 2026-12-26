@@ -8,9 +8,9 @@ Let Q be the system projection in README.md on N=O(n) qubits, with at least two 
 
 Here R acts on B of b<=a n qubits containing the system, and conjugation by R sends each B Pauli to a linear combination of at most exp(delta n) Paulis, where delta>0 is sufficiently small. The initial and discarded widths can exceed every function of n. As in ManyStages.md, a multistage tail with transported binary span dimension r<=delta n/log 2 meets these hypotheses after an irrelevant Clifford on the discarded wires, enlarging a by a constant. Write L=2^D and J=1+log L (natural log). Then some constants c>0 and C0>=1 depending only on a,gamma suffice for
 
-    p = Tr(Q psi) <= C0 exp(-c n/(L^7 J)).
+    p = Tr(Q psi) <= C0 exp(-c n/(L^6 J)).
 
-Here psi denotes the system density matrix after discard. For sufficiently small mean energy density p is at least 1/2. Thus either r is linear or L^7 J = Omega(n), giving logarithmic depth even with a sufficiently small positive linear budget of independent transported axes. For fixed D this is an exponential probability bound. The proof permits an arbitrary R subject only to the one-directional expansion condition above.
+Here psi denotes the system density matrix after discard. For sufficiently small mean energy density p is at least 1/2. Thus either r is linear or L^6 J = Omega(n), giving logarithmic depth even with a sufficiently small positive linear budget of independent transported axes. For fixed D this is an exponential probability bound. The proof permits an arbitrary R subject only to the one-directional expansion condition above.
 
 ## 1. Local geometry and a choice of subspace
 
@@ -35,9 +35,17 @@ replace S by S'. Stop after at most m steps. Record the subspaces S_i. We will u
 
 First, for every g in the final S,
 
-    mu(g) <= 16 L u m.
+    mu(g) <= 16 u m.
 
-Indeed at a step, the squared Hilbert-Schmidt distance between the successive square roots on F_j is at most twice the average of d_j(g|S_i) over S_(i+1). This follows from concavity of the positive square root applied to the average of the conjugates, or by squaring the average of the square roots and using operator monotonicity. Each j sees at most 2L genuine changes of the local label space. Thus the squared distance from sqrt(rho_j) to the final square root is at most 2L times the sum of the squared increments. The final square root is invariant under T_g. By the triangle inequality, the squared distance between sqrt(rho_j) and its T_g conjugate is at most four times the squared distance to that invariant matrix. It bounds mu_j(g) since H_j is a projection annihilating sqrt(rho_j). Summing proves the claim.
+Here is an orthogonal-increments argument avoiding a factor L in this estimate. Fix j. In the real Hilbert space of Hermitian matrices with trace inner product put x_i=sqrt(sigma_j(S_i)). Let E_i be the local twirl over S_i, an orthogonal projection onto the invariant matrices. Its range decreases with i. For each step set
+
+    y_i=x_i-E_(i+1) x_i,     z_i=x_(i+1)-E_(i+1) x_i.
+
+The y_i are pairwise orthogonal and orthogonal to the final x_f. Each z_i is positive semidefinite: the average of the conjugate squares dominates the square of the average, so use operator monotonicity of the square root. Write Y=sum y_i, Z=sum z_i. Since x_0-x_f=Y-Z and all x_i have squared norm one,
+
+    ||x_0-x_f||_2^2 = 2 <x_0,Y-Z> <= 2 <x_0-x_f,Y> <= 2 ||x_0-x_f||_2 ||Y||_2.
+
+The squared norm of Y is the sum of the squared norms of y_i. Each such squared norm is 1-<x_i,E_(i+1) x_i>, precisely the average of d_j(g|S_i) over S_(i+1). The final square root is invariant under T_g for g in S. The squared distance between x_0 and its T_g conjugate is therefore at most four times the squared distance to x_f. It bounds mu_j(g) since H_j is a projection annihilating x_0. Summing over patches and steps proves the claim.
 
 Second, for any y>=0 and q=dim(G/S),
 
@@ -73,7 +81,7 @@ In particular this holds for F=R* (Q tensor I) R. No sparse expansion of F and n
 
 Purify the projection onto S using the Clifford implementation in ManyStages.md. After symplectic elimination retain full pairs, retain the target of a CNOT copying a single Z coordinate, and use half of a fresh Bell pair for each missing pair. Every B Pauli pulled back through the new Clifford is T_s for some s in S times a Pauli acting on at most 2b fresh zero inputs. For a copy, Z pulls back to the product of the source and target Z and X to the target X. Hence the total mean excitation of every orbit element is at most
 
-    K=K0 A n L^5 J,
+    K=K0 A n L^4 J,
 
 where K0 depends only on a. The same h colors work, adding the fresh bits as independent singleton patches. The Clifford and R can have arbitrary depth. Let xi be the full purified output, U its unitary preparation, G0 the input count of ones and Z=U G0 U*. With E_tw denoting expectation after a full B Pauli twirl of xi,
 
@@ -96,7 +104,7 @@ Set T=100(K+(b+1)h). For any integer 1<=k<=T/2 there is a real polynomial f of d
 
 where T_m is the Chebyshev polynomial. This factor has absolute value <=1 on [0,T] and <=2 exp(-12k) on [v,T]. At an integer x>k use the largest included j with v<=x. Then x<=4v, the initial product has magnitude binom(x-1,k)<=(4e 2^j)^k and the first j+1 factors provide the required suppression. The degree bound follows by geometric summation. All roots are positive, so the weighted absolute coefficient sum equals f(-T). The initial product costs at most (2eT/k)^k and each other factor at most 14^m. Since t>=6 sqrt(T k), these give the claimed estimate.
 
-Choose delta<=gamma/4 and k=floor(c0 n/(A L^7 J)) with c0>0 sufficiently small, independently of A>=1. For k>=1,
+Choose delta<=gamma/4 and k=floor(c0 n/(A L^6 J)) with c0>0 sufficiently small, independently of A>=1. For k>=1,
 
     Lt <= C3 sqrt(c0) n,     t<=T/(2h),     k<=c0 n.
 
@@ -112,7 +120,7 @@ Both estimates are o(exp(-k)), uniformly for sufficiently small c0. For the seco
 
 Finally (1) gives log p <= -k/2 + 2a n exp(-A J/2). Take A so large that
 
-    2a exp(-A J/2) <= c0/(4 A L^7 J)     for every L>=1.
+    2a exp(-A J/2) <= c0/(4 A L^6 J)     for every L>=1.
 
 Such a choice exists because J=1+log L. This proves the result with c=c0/(4A), increasing C0 to absorb floors and bounded n. The proof works unchanged for an ensemble with common resource bounds by averaging the final inequality.
 
@@ -121,3 +129,7 @@ Such a choice exists because J=1+log L. This proves the result with c=c0/(4A), i
 For the operator-sound code application (README.md), this bounds the probability of Q. It implies the mean-energy statement there, since Q has probability at least 1/2 at sufficiently small energy density. Operator soundness alone does not assert spectral inclusion. To bound actual energy-measurement probabilities, use the real rational family of Wei, Han, Li and Liu, arXiv:2609.40220v1 Eq. (134), Corollary 18 and Theorem 19. Their protected low data band supplies the logical factor for linear support. Add the independent pins, cut their count at a small linear threshold, then conjugate by the site encoding E. The product projection contains the entire sufficiently low spectral band since the two pre-encoding sums commute. The large-weight estimate of README.md is unchanged. Consequently the theorem bounds the probability of measuring any energy in that band.
 
 For fixed D and sufficiently small delta, a normalized coherent sum of preparations of this class on a common register needs exponential coefficient one-norm to reach constant probability in the protected band. Indeed the projected norm is subadditive. This does not assert a cardinality lower bound in the presence of ill-conditioned cancellations. With an explicit branch register, conditioning on an event of probability exp(-o(n)) also cannot give constant success if the unconditioned circuit is in the stated class and conditioning acts only on the discarded wires.
+
+### Sharper mean-energy statement in the absence of a dense tail
+
+When there is no intermediate rotation tail, the lower bound at positive energy density is L^6 >= c' n, without J. The same holds if the normalized Hamiltonian pulled back to B through R has Pauli coefficient one-norm bounded by a constant. Indeed set u=A h, dropping J throughout the construction. Every nonzero coset now has d(g|S)>2u by applying the stopping condition to a one-dimensional extension. Every deleted Pauli expectation is therefore <=exp(-A) in modulus, by the coset trace-norm estimate. The change in normalized energy is arbitrarily small for a fixed choice of A. Low original energy implies p_S>=1/2. The integer vacuum test gives a contradiction whenever n/L^6 is sufficiently large. Both final-stage models satisfy the coefficient assumption when the intermediate tail is empty, since a fixed-depth pullback leaves each local term on bounded support. The same argument works with a bounded one-norm for the pulled-back energy following the local reference decoder of the real two-body simulation.

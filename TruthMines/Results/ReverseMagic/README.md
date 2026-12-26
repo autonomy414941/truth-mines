@@ -4,7 +4,7 @@ Paper arguments for early review. The full proof is not formalized. Statement.le
 
 ## Main extension and reading order
 
-The latest paper target is Claim.finalStageBound in Statement.lean. For every prescribed final depth d, there is a real rational bounded-degree commuting-projector family. First apply arbitrary two-qubit depth D to zeros at any finite width. Follow this by an arbitrary global Clifford and an arbitrary multistage Clifford and rotation tail with a sufficiently small linear budget of independent transported axes. Allow **either** one further arbitrary layer on the entire width before discard **or** d layers on the system alone after discard. Low-band probability is at most B exp(-c N/((1+D) 2^(7D))) in physical output size N. The family may depend on d. There is no assertion for additional unrestricted layers. The existence application uses the real binary construction of Wei, Han, Li and Liu. It is not yet formalized.
+The latest paper target is Claim.finalStageBound in Statement.lean. For every prescribed final depth d, there is a real rational bounded-degree commuting-projector family. First apply arbitrary two-qubit depth D to zeros at any finite width. Follow this by an arbitrary global Clifford and an arbitrary multistage Clifford and rotation tail with a sufficiently small linear budget of independent transported axes. Allow **either** one further arbitrary layer on the entire width before discard **or** d layers on the system alone after discard. Low-band probability is at most B exp(-c N/((1+D) 2^(6D))) in physical output size N. The family may depend on d. There is no assertion for additional unrestricted layers. The existence application uses the real binary construction of Wei, Han, Li and Liu. The full proof is not yet formalized. See Exponential.md for the further mean-energy improvement to 2^(6D)>=c N without a dense tail.
 
 Read this file for positive products and the protected projector, ManyStages.md for the circuit normal form and coherent twirl, Exponential.md for the new probability estimate, OutputLayers.md for local rigidity at prescribed depth, and LastLayer.md for a final layer with entangled discarded wires. The 70-qubit site in LastLayer.md suffices when only one final full-width layer is requested. The swap example at its end explains a limitation of this method. The inequality in the next section concerns the simpler two-qubit site and no final layer.
 
@@ -16,9 +16,9 @@ There is a fixed two-qubit encoding per site, with one fresh pin per site, givin
 
     |0...0> -> arbitrary two-qubit circuit V of depth D -> global Clifford C -> discard
 
-requires D >= (log2 n)/9 - O(1), with arbitrary connectivity and any finite number of discarded qubits. The energy is the sum of terms. The bound also holds for classical mixtures with a common depth bound. Gates in V may include single-qubit gates. There is no restriction on Clifford depth or size.
+requires D >= (log2 n)/7 - O(1), with arbitrary connectivity and any finite number of discarded qubits. The energy is the sum of terms. The bound also holds for classical mixtures with a common depth bound. For the displayed two-qubit encoder decoding is a single disjoint layer. Gates in V may include single-qubit gates. There is no restriction on Clifford depth or size.
 
-The input exists by Wei, Han, Li and Liu [arXiv:2609.40220v1](https://arxiv.org/abs/2609.40220), Theorem 4. On that input their forward obstruction survives the encoding by decoding in constant depth. Thus one bounded-degree family excludes the convex hull of both orders at logarithmic depth with arbitrary discarded qubits. Compare Parham [arXiv:2504.19966](https://arxiv.org/abs/2504.19966), Open Problem 4, and Al-Ghattas, Gamarnik and Kiani [arXiv:2610.02166v2](https://arxiv.org/abs/2610.02166), Corollary 1.7, for dense random spin models with width or clean-workspace restrictions. This does not exclude an additional alternating stage or general polynomial preparation.
+The input exists by Wei, Han, Li and Liu [arXiv:2609.40220v1](https://arxiv.org/abs/2609.40220), Theorem 4. Theorem 4 supplies a sequence of unbounded sizes with m=Theta(n) and the growing-prime-factor property in Theorem 3. On that input their forward obstruction survives the encoding by decoding in constant depth. Thus one bounded-degree family excludes the convex hull of both orders at logarithmic depth with arbitrary discarded qubits. Compare Parham [arXiv:2504.19966](https://arxiv.org/abs/2504.19966), Open Problem 4, and Al-Ghattas, Gamarnik and Kiani [arXiv:2610.02166v2](https://arxiv.org/abs/2610.02166), Corollary 1.7, for dense random spin models with width or clean-workspace restrictions. This does not exclude an additional alternating stage or general polynomial preparation.
 
 ## Local encoding and protected space
 
@@ -40,14 +40,14 @@ where P may be multiplied by a scalar phase. Encoder.lean verifies the unitary a
 
 Conjugate H on the data plus the sum of the n penalties I-|0><0| on pin qubits by the product of E. This defines the new sum H'. A site is valid in the range of J.
 
-Choose r>0 small compared with delta and t0=floor(lambda n) for sufficiently small fixed lambda>0. Let Q project onto the image under the encoding unitaries of
+Choose r>0 small compared with delta and t0=floor(lambda n) for sufficiently small fixed 0<lambda<1. Thus t0<=n-1 and we require 2t0+floor(rn)<delta n. Let Q project onto the image under the encoding unitaries of
 
     V_t0 tensor span{basis strings with at most t0 nonzero pins}.
 
 Three properties will be used.
 
 1. Outside probability under Q is at most (n/(sigma m)+1) times the H' energy divided by t0+1. Indeed Delta >= (t0+1)(I-proj V_t0) by nesting, and the pin count gives the other term by a union bound.
-2. The range of Q has a logical tensor factor of dimension at least two on which every compressed operator on at most rn sites acts as identity tensored with some operator. To see this, choose an orthonormal code basis indexed by i. The matrix elements between errored basis vectors F|i> and G|j> of a data operator O on at most rn sites are scalar times the Kronecker delta in i,j, since 2t0+rn is below distance. Taking O=I gives the same Gram matrix of error labels for every i, with orthogonal spans across i. Quotienting the null space gives the tensor factorization. Pin matrix elements and sitewise encoding preserve this property.
+2. The range of Q has a logical tensor factor of dimension at least two on which every compressed operator on at most rn sites acts as identity tensored with some operator. To see this, choose an orthonormal code basis indexed by i. The matrix elements between errored basis vectors F|i> and G|j> of a data operator O on at most rn sites are scalar times the Kronecker delta in i,j, since 2t0+rn is below distance. This is the protected-subsystem argument of Wei et al., Lemma 7. Taking O=I gives the same Gram matrix of error labels for every i, with orthogonal spans across i. Quotienting the null space gives the tensor factorization. Pin matrix elements and sitewise encoding preserve this property.
 3. For every system Pauli P acting on more than rn sites, ||Q P Q|| <= exp(-gamma n) for some fixed gamma>0. Split by the set of invalid sites, of size at most t0. For each pair of such sets at least rn-2t0 acted sites are valid on both sides. Enlarging to the full corresponding validity sectors bounds that block by eta^(rn-2t0). Even multiplying by the square of the number of sets costs at most exp(2n h(lambda)), with h binary entropy in nats. Choose lambda so this is absorbed.
 
 ## Replacing exceptional sites and constructing two vectors
@@ -62,13 +62,15 @@ Choose epsilon small enough that p=||Q psi||^2 >= 1-1/1024, suppressing identity
 
 Let L=2^D, G=sum_j N_j the number of input ones, A=U G U*, and W_g=U* g U for a system Pauli g. Define mu_j(g)=||N_j W_g |0>||^2 and mu(g)=sum_j mu_j(g). Up to phase W_g=V* P_g V for a tensor Pauli P_g. Use fixed circuit cones ignoring gate cancellations. Within each of h=L^4 colors of output bits their backward cones through W_g are disjoint, since each cone has size and participation at most L^2. Hence measurements within a color are independent on the zero input. For each basis generator s with large expectation, all-zero probability is at least tau^2, so each color has sum of means <=log(1/tau^2). For fresh generators mu(s)<=3.
 
+For this fixed-threshold argument one can sharpen the single-generator mean to L^2/tau^2. Set X_j=W_s* N_j W_s and v_j=(X_j-mu_j(s) I)|0>. Each v_j has zero vacuum coefficient, and its other coefficients are supported on binary strings with all ones in the fixed cone T_j. Each nonzero string occurs for at most L^2 indices j, by choosing an occupied position. Coordinatewise Cauchy-Schwarz bounds the squared norm of the sum by L^2 sum_j ||v_j||^2 <= L^2 mu(s), since X_j is a projection. Pair the sum with the unit vector W_s* |0>, annihilated by all X_j. Its squared inner product is at least tau^2 mu(s)^2. This proves the sharper bound. We still use h=L^4 for exponential moments. The support graph has maximum degree at most L^2(L^2-1), so h colors suffice. All generator labels are modulo phase; the probabilities are phase independent.
+
 For each j the mean mu_j(g) depends only on P_g restricted to the forward cone of j through V, of size <=L. The restriction map on Pauli labels is linear, so for this j replace g by a product of at most 2L distinct basis generators having the same restriction. Let T_j be the common backward cone of bit j through V* P V. For any prefix f, W_f* N_j W_f is a projection supported there. Splitting W_s |0> into its zero and nonzero parts on T_j gives
 
     sqrt(mu_j(fs)) <= sqrt(mu_j(f)) + sqrt(sum_{i in T_j} mu_i(s)).
 
 The first part uses the norm of that projection on local zero input, and the second a union bound. Telescope from the identity and square by Cauchy-Schwarz. Upper bound the sum over the selected generators by the sum over the full basis. Every input belongs to at most L^2 cones T_j. Consequently
 
-    mu(g) <= 2 L^3 sum_s mu(s) <= K = C0 n L^7
+    mu(g) <= 2 L^3 sum_s mu(s) <= K = C0 n L^5
 
 for a constant C0>=1. Let E_tw be expectation in the state I/2^N tensor sigma_0, the uniform system-Pauli twirl of psi. For 0<=s<=1/h, Holder across the h colors followed by independence inside each color gives
 
@@ -82,7 +84,11 @@ Put H_j=U N_j U*. For an ordered tuple of k indices, including repetitions, Y=pr
 
     -B_I <= B_P <= B_I.
 
-This follows by testing the partial trace against I plus or minus P. For small site weight diff(P tensor B_P)=0 by logical protection. For large weight, factor B_P=B_I^(1/2) D_P B_I^(1/2) with ||D_P||<=1 on its support. Applying B_I^(1/2) on discarded wires keeps each vector inside Q. Thus
+This follows by testing the partial trace against I plus or minus P. For small site weight diff(P tensor B_P)=0 by logical protection. For large weight set X=Q P Q and A=exp(-gamma n) Q. Both A plus or minus X and B_I plus or minus B_P are positive semidefinite. Tensor them with equal signs or opposite signs, add the two products and divide by two. This yields
+
+    -A tensor B_I <= X tensor B_P <= A tensor B_I,
+
+including singular B_I. PositiveProduct.lean verifies this order bound from positivity of Y and the indicated bounds on X and P. Thus
 
     |diff(P tensor B_P)| <= 2 exp(-gamma n) Tr(sigma' B_I)
                           <= (2/p) exp(-gamma n) E_tw Y.
@@ -95,7 +101,7 @@ This step avoids a factor M^k. It is essential to keep the discarded-state weigh
 
 ## Polynomial vacuum test and its tails
 
-Set R=100(K+(N+1)h), t=ceil(4 sqrt(R)). It suffices to consider L<=n^(1/9), since otherwise the result holds already. Then t=O(sqrt(n)L^(7/2))=o(n) and t<=R/(2h) eventually. Define
+Set R=100(K+(N+1)h), t=ceil(4 sqrt(R)). It suffices to consider L<=n^(1/7), since otherwise the result holds already. Then t=O(sqrt(n)L^(5/2))=o(n) and t<=R/(2h) eventually. Define
 
     f(x)=T_t((R+1-2x)/(R-1))/T_t((R+1)/(R-1))
 
@@ -107,10 +113,10 @@ It remains to justify that the polynomial detects the vacuum even when M greatly
 
     <psi_i|Z|psi_i> <= (4^N/p) E_tw Z
 
-by vector Cauchy-Schwarz. Apply this to |f(A)| on A>R. The expectation there is at most
+by vector Cauchy-Schwarz. Apply this to |f(A)| on A>R using 1_(x>R)<=exp((x-R)/(2h)) and the moment generating function at 1/h. The expectation there is at most
 
     (4^N/p) 10^t exp(-R/(2h)+2K/h) = o(1).
 
-The vacuum projector of A is |psi><psi|, whose expectations differ by at least 1-2/256 since psi_0 is within 1/16 of psi and psi_1 is orthogonal to psi_0. Therefore |diff(f(A))|>1/2 eventually. Comparison forces Lt=Omega(n), hence L^9=Omega(n) as claimed.
+The vacuum projector of A is |psi><psi|, whose expectations differ by at least 1-2/256 since psi_0 is within 1/16 of psi and psi_1 is orthogonal to psi_0. Therefore |diff(f(A))|>1/2 eventually. Comparison forces Lt=Omega(n), hence L^7=Omega(n) as claimed.
 
 All constants are independent of width. The argument uses the final Clifford exactly, and no conclusion follows for an arbitrary final non-Clifford circuit.
