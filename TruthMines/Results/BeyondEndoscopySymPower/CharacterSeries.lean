@@ -1401,7 +1401,11 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
     ∃ F_unip : ℂ → ℂ,
       MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
       (Odd k → AnalyticOnNhd ℂ F_unip {s : ℂ | (1 : ℝ) / 2 < s.re}) ∧
-      (Even k → meromorphicOrderAt F_unip 1 = (-1 : ℤ)) ∧
+      (Even k →
+        meromorphicOrderAt F_unip 1 = (-1 : ℤ) ∧
+        ∃ R_u : ℝ, R_u < 0 ∧
+          Tendsto (fun s_B : ℂ => (s_B - 1) * F_unip s_B)
+            (nhdsWithin 1 ({1}ᶜ)) (nhds (R_u : ℂ))) ∧
       ∀ s_B : ℂ, 1 < s_B.re →
         Summable (fun m : ℕ =>
           unipotentDirichletCoeff k (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
@@ -1519,10 +1523,62 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
         dsimp [num]
         rw [zetaMulSubOne_one, mul_one]
         exact mul_ne_zero (by norm_num) hG1_ne
-      rw [meromorphicOrderAt_eq_int_iff (hF_mero 1 h1_mem)]
-      refine ⟨num, hnum_at1, hnum1_ne, ?_⟩
-      filter_upwards [self_mem_nhdsWithin] with z _
-      simpa [F_unip] using div_eq_inv_mul (num z) (z - 1)
+      refine ⟨?_, ?_⟩
+      · rw [meromorphicOrderAt_eq_int_iff (hF_mero 1 h1_mem)]
+        refine ⟨num, hnum_at1, hnum1_ne, ?_⟩
+        filter_upwards [self_mem_nhdsWithin] with z _
+        simpa [F_unip] using div_eq_inv_mul (num z) (z - 1)
+      · have hsum1 : Summable (LSeries.term (unipPowerfulFactor h) 1) :=
+          lseriesSummable_of_forall_gt _ _ hsum_pow (by norm_num : (1 : ℝ) / 2 < (1 : ℂ).re)
+        have hre_sum : Summable (fun d : ℕ => (LSeries.term (unipPowerfulFactor h) 1 d).re) :=
+          Complex.reCLM.summable hsum1
+        have hre_eq : (G 1).re = ∑' d : ℕ, (LSeries.term (unipPowerfulFactor h) 1 d).re :=
+          Complex.reCLM.map_tsum hsum1
+        have him_eq : (G 1).im = ∑' d : ℕ, (LSeries.term (unipPowerfulFactor h) 1 d).im :=
+          Complex.imCLM.map_tsum hsum1
+        have hterm_nonneg : ∀ d : ℕ, 0 ≤ (LSeries.term (unipPowerfulFactor h) 1 d).re := by
+          intro d
+          rcases eq_or_ne d 0 with rfl | hd0
+          · simp
+          · rw [LSeries.term_of_ne_zero hd0, Complex.cpow_one]
+            unfold unipPowerfulFactor
+            have : ((unipPowerfulNatFactor h d : ℂ) / (d : ℂ)) =
+                (((unipPowerfulNatFactor h d : ℝ) / (d : ℝ) : ℝ) : ℂ) := by
+              push_cast; rfl
+            rw [this, Complex.ofReal_re]
+            positivity
+        have hterm_im : ∀ d : ℕ, (LSeries.term (unipPowerfulFactor h) 1 d).im = 0 := by
+          intro d
+          rcases eq_or_ne d 0 with rfl | hd0
+          · simp
+          · rw [LSeries.term_of_ne_zero hd0, Complex.cpow_one]
+            unfold unipPowerfulFactor
+            have : ((unipPowerfulNatFactor h d : ℂ) / (d : ℂ)) =
+                (((unipPowerfulNatFactor h d : ℝ) / (d : ℝ) : ℝ) : ℂ) := by
+              push_cast; rfl
+            rw [this, Complex.ofReal_im]
+        have h1_val : (LSeries.term (unipPowerfulFactor h) 1 1).re = 1 := by
+          rw [LSeries.term_of_ne_zero one_ne_zero]
+          unfold unipPowerfulFactor unipPowerfulNatFactor
+          simp
+        have hG1_re_ge : 1 ≤ (G 1).re := by
+          rw [hre_eq, ← h1_val]
+          exact hre_sum.le_tsum 1 (fun d _ => hterm_nonneg d)
+        have hG1_im : (G 1).im = 0 := by
+          rw [him_eq]; simp [hterm_im]
+        have hG1_real : G 1 = ((G 1).re : ℂ) := by
+          apply Complex.ext <;> simp [hG1_im]
+        refine ⟨-(1 / 2 : ℝ) * (G 1).re, by linarith, ?_⟩
+        have hnum1_eq : num 1 = ((-(1 / 2 : ℝ) * (G 1).re : ℝ) : ℂ) := by
+          dsimp [num]
+          rw [zetaMulSubOne_one, mul_one, hG1_real]
+          apply Complex.ext <;> simp
+        rw [← hnum1_eq]
+        refine (hnum_at1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with s_B hs_B
+        have hsub_ne : s_B - 1 ≠ 0 := sub_ne_zero.mpr hs_B
+        dsimp [F_unip]
+        exact (mul_div_cancel₀ (num s_B) hsub_ne).symm
     · intro s_B hs
       have hs_ne1 : s_B ≠ 1 := by
         intro hEq; rw [hEq, Complex.one_re] at hs; linarith
@@ -2766,7 +2822,7 @@ lemma klOdd_mul_coprime (l₁ f₁ l₂ f₂ n : ℕ)
 def sqDivCount (n M : ℕ) : ℕ :=
   ((Finset.Icc 1 M).filter (fun g => g ^ 2 ∣ M ∧ (M / g ^ 2) ∣ n)).card
 
-private def localSqDivCount (μ ν : ℕ) : ℕ :=
+def localSqDivCount (μ ν : ℕ) : ℕ :=
   ((Finset.range (μ / 2 + 1)).filter (fun γ => μ - 2 * γ ≤ ν)).card
 
 private lemma localSqDivCount_zero (μ : ℕ) :
@@ -2823,7 +2879,7 @@ private lemma localSqDivCount_add_two_ge {μ : ℕ} (hμ : 2 ≤ μ) (ν : ℕ) 
     simp only [Finset.mem_filter, Finset.mem_range] at hγ
     exact ⟨γ, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hγ.1, by omega⟩, rfl⟩
 
-private lemma sqDivCount_prime_pow {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (μ : ℕ) :
+lemma sqDivCount_prime_pow {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (μ : ℕ) :
     sqDivCount n (p ^ μ) = localSqDivCount μ (n.factorization p) := by
   unfold sqDivCount localSqDivCount
   symm
@@ -2855,7 +2911,7 @@ private lemma sqDivCount_prime_pow {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (μ
       (hp.pow_dvd_iff_le_factorization hn).mp (hquot ▸ hg.2.2)
     exact ⟨γ, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hle_fac⟩, rfl⟩
 
-private lemma sqDivCount_mul_coprime (n : ℕ) {M₁ M₂ : ℕ}
+lemma sqDivCount_mul_coprime (n : ℕ) {M₁ M₂ : ℕ}
     (hM₁ : 1 ≤ M₁) (hM₂ : 1 ≤ M₂) (hc : Nat.Coprime M₁ M₂) :
     sqDivCount n (M₁ * M₂) = sqDivCount n M₁ * sqDivCount n M₂ := by
   unfold sqDivCount
@@ -3167,7 +3223,7 @@ private lemma jacobiSym_prime_odd_pow (p : ℕ) (a : ℤ) (t : ℕ) :
   · rw [h1, one_pow]
   · rw [hm1, pow_add, pow_mul, neg_one_sq, one_pow, one_mul, pow_one]
 
-private lemma klOdd_one_one (n : ℕ) : klOdd 1 1 n = 1 := by
+lemma klOdd_one_one (n : ℕ) : klOdd 1 1 n = 1 := by
   unfold klOdd
   have hset : (Finset.range (1 * 1 ^ 2)).filter
       (fun x : ℕ => ((1 : ℕ) : ℤ) ^ 2 ∣ ((x : ℤ) ^ 2 - 4 * (n : ℤ))) = {0} := by
@@ -3981,7 +4037,7 @@ private lemma sum_klOdd_odd_diag_unramified {p n : ℕ} [hp : Fact p.Prime] (hp2
     klOdd_prime_odd_pow p m 1 n hp.1.pos le_rfl, klOdd_prime_one_unramified hp2 hpn, mul_neg_one]
 
 /-- Odd prime-power diagonal convolution evaluation of `klOdd`. -/
-private lemma sum_klOdd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+lemma sum_klOdd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ∀ (n : ℕ), 1 ≤ n → ∀ (μ : ℕ),
       (∑ k ∈ Finset.range (μ + 1),
         ∑ a ∈ Finset.range (k / 2 + 1),
@@ -4210,7 +4266,7 @@ private lemma klZeroPred_one (n x : ℕ) : klZeroPred 1 n x := by
   rw [hmod]
   exact int_sq_mod_four_eq_zero_or_one (x : ℤ)
 
-private lemma klZero_one_one (n : ℕ) : klZero 1 1 n = 4 := by
+lemma klZero_one_one (n : ℕ) : klZero 1 1 n = 4 := by
   unfold klZero
   have hfilt : (Finset.range (4 * 1 * 1 ^ 2)).filter
       (fun a : ℕ => klZeroPred 1 n a) = Finset.range 4 := by
@@ -5369,7 +5425,7 @@ private lemma klZero_two_pow_scale (v u' m : ℕ) :
       rw [hquot, Int.add_mul_emod_self_right]
 
 /-- $2$-adic prime-power diagonal convolution evaluation of `klZero`. -/
-private lemma sum_klZero_two_pow :
+lemma sum_klZero_two_pow :
     ∀ (n : ℕ), 1 ≤ n → ∀ (μ : ℕ),
       (∑ k ∈ Finset.range (μ + 1),
         ∑ u ∈ Finset.range (k / 2 + 1),
