@@ -29,7 +29,7 @@ open MeasureTheory MeasureTheory.Measure Real Complex Set Finset Matrix
 open scoped ENNReal Real NNReal
 namespace TruthMines.Core.Probability.GaussianSpectral
 
-private theorem gamma_lintegral_scale (q b : ℝ) (hq : 0<q) (hb : 0<b) :
+theorem gamma_lintegral_scale (q b : ℝ) (hq : 0<q) (hb : 0<b) :
     (∫⁻ t in Ioi (0:ℝ),ENNReal.ofReal (t^(q-1)*Real.exp (-b*t)))=
       ENNReal.ofReal (b^(-q)*Real.Gamma q) := by
   have h := _root_.integral_rpow_mul_exp_neg_mul_rpow (p:=1) (q:=q-1) (b:=b) (by norm_num) (by linarith) hb
