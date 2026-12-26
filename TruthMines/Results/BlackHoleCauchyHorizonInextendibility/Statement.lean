@@ -23,27 +23,40 @@ public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement
 
 /-!
-# Symmetry-Free `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Inextendibility Criterion for Spherical Spin-`2` Cauchy Horizons
+# Component-Confined Conditional Five-Mode Extraction Criterion for Spherical Spin-`2` Cauchy Horizons in `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`)
 
-This module specifies `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`, a conditional
-geometric-analytic criterion on four-dimensional time-oriented Lorentzian manifolds `(M, g, T)`
-carrying a spherical `S²` double-null Cauchy-horizon collar `SphericalSpin2CauchyHorizon4 g T h_S2`
-modeled on the Section 4, Section 6, and Section 8 five-mode complex spin-`2`, `ℓ = 2`
-spherical-harmonic instability structure of **Luk & Sbierski** (`arXiv:2604.04877v1`), built
-strictly on `Mathlib`, `TruthMines.Core.Geometry.Lorentzian`, and the continuous-extension
-vocabulary of `TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement`:
+This module specifies `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`, a **component-confined
+conditional five-mode extraction criterion** on four-dimensional time-oriented Lorentzian manifolds
+`(M, g, T)` carrying a spherical `S²` double-null Cauchy-horizon collar
+`SphericalSpin2CauchyHorizon4 g T h_S2` modeled on the Section 4, Section 6, and Section 8 five-mode
+complex spin-`2`, `ℓ = 2` spherical-harmonic instability estimates of **Luk & Sbierski**
+(`arXiv:2604.04877v1`). It is built strictly on `Mathlib`, `TruthMines.Core.Geometry.Lorentzian`,
+and the continuous-extension vocabulary of
+`TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement`, advancing the finite-exponent
+`C⁰ ∩ W^{1,s}_loc` (`1 < s < ∞`) curvature-driven Cauchy-horizon obstruction problem posed by
+**Sbierski** (*Invent. Math.* **243** (2026), 961–991 / `arXiv:2409.18838v2`, pp. 3–4 & Remark 3.38
+p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 2022 expectation on
+`W^{1,p}` (`p > 1`) inextendibility across generic weak null Cauchy horizons (cited in **Y. Li**,
+`hexagon:2612.01346v1`, p. 2):
 
-1. **Five-Mode Spin-`2` Spherical-Harmonic Pointwise Extraction Across All `p > 1`:**
+1. **Five-Mode Spin-`2` Spherical-Harmonic Extraction to Fixed-Label Weyl and Full `χ_incoming`
+   `L^p(dv)` Blow-Up Across All `p > 1`:**
    From the five-mode `ℓ = 2` complex spin-`2` spherical-harmonic lower bound
-   `∫⁻_{s ≥ v1_plus} s^{q_exp} ∑_{m=0}^4 ‖f_mode m s‖² ds = ⊤`, asymptotically bi-Lipschitz null
-   projection `Π(u̲, ϑ) = (v_+(u̲, ϑ), ϑ_=(u̲, ϑ))`, and Bianchi Grönwall / `loweredRiemann` bridge
-   across a finite maximal-atlas chart cover of `(S2, h_S2) ≃ S²`, there exists an intermediate
-   polynomial exponent `q_tilde ∈ (0, q_exp]` such that for **every** `u ∈ (u_min, u_f)` and
-   **`metricVolumeMeasure h_S2`-almost every `ϑ ∈ S2`**:
+   `∫⁻_{s ≥ v1_plus} s^{q_exp} ∑_{m=0}^4 ‖f_mode m s‖² ds = ⊤`, a measure-dominating null
+   projection `Π(u̲, ϑ) = (v_+(u̲, ϑ), ϑ_=(u̲, ϑ))` converging at rate `u̲^{-δ_ang}` to a
+   null-preserving limiting sphere map `Φ_inf : S2 → S2`, and a Bianchi Grönwall / `loweredRiemann`
+   bridge across a finite maximal-atlas chart cover of `(S2, h_S2) ≃ S²`, there exists an
+   intermediate polynomial exponent `q_tilde ∈ (0, q_exp]` such that for **every** `u ∈ (u_min, u_f)`
+   and **`metricVolumeMeasure h_S2`-almost every angular coordinate label `ϑ ∈ S2`**:
    - the `u̲^{q_tilde}`-weighted renormalized incoming Weyl energy diverges (`= ⊤`) on every chart
      containing `ϑ`; and
-   - for **every** real exponent `1 < p < ∞`, the transverse `L^p(dv)` incoming null second
-     fundamental form `χ_incoming` diverges (`= ⊤`) along `(u, ·, ϑ)`.
+   - for **every** real exponent `1 < p < ∞`, the transverse `L^p(dv)` norm of the **full** incoming
+     null second fundamental form `χ_incoming = ½ Ω⁻² ℒ_L γ` evaluated at the **fixed angular
+     label** `(u, ·, ϑ)` diverges (`= ⊤`), obtained by propagating trace-free tidal curvature into
+     moving-generator shear along `L = ∂_v + b_v` (using a fixed limiting screen frame as in
+     Luk–Sbierski Lemma 8.55 so no `v`-derivative hits a moving frame) and transferring from moving
+     `flow_bv` generators back to fixed coordinate slices `(u, ·, ϑ)` via the angular Lipschitz
+     envelope `‖D_y χ‖ ≤ h_env(v)`.
 2. **Symmetry-Free `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Exit-Measure Vanishing and Component-Confined
    Boundary Emptiness:**
    For **every** `s : ℝ≥0∞` with `1 < s` (covering `1 < s < 2`, Christodoulou's `s = 2`,
@@ -53,83 +66,106 @@ vocabulary of `TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement`
    under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic the
    component-confined Cauchy-horizon future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι`
    below `H_q = {u = u_f}` is empty.
-3. **Non-Vacuity and Sharp `C⁰ ∩ W^{1,1}_loc` Threshold Witness:**
-   There exist an explicit globally hyperbolic 4D smooth Lorentzian spacetime `(M, g, T)` over a
-   unit round 2-sphere `(S2, h_S2)`, an explicit collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`
-   (constructed via a Raychaudhuri-balanced conformal factor solving `R₁₁ + R₂₂ = 0` with active
-   `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up), and an explicit proper `C⁰ ∩ W^{1,1}_loc`
-   Lorentzian extension `(M_ext, g_ext, ι)` with nonempty
-   `sphericalComponentFutureBoundary4 g T H g_ext ι`, certifying both non-vacuity of
-   `SphericalSpin2CauchyHorizon4` and exact optimality of the Sobolev threshold `1 < s ≤ ∞`.
+3. **Non-Vacuum Satisfiability and Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check:**
+   There exist an explicit globally hyperbolic 4D smooth **non-vacuum** Lorentzian spacetime
+   `(M, g, T)` over a unit round 2-sphere `(S2, h_S2)`, an explicit inhabitant
+   `H : SphericalSpin2CauchyHorizon4 g T h_S2` (constructed via a Raychaudhuri-balanced lapse
+   solving the null-trace condition `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`, while tangential `S²` Ricci
+   components are nonzero, with active `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up), and an
+   explicit proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` with nonempty
+   `sphericalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
+   every hypothesis field of `SphericalSpin2CauchyHorizon4` and sharpness of `s > 1` for the
+   abstract collar criterion (pure-vacuum `S²` developments with exact extension spectrum `{1}` were
+   previously constructed by **Y. Li**, `hexagon:2612.01346v1`, Propositions 5.3 & 6.3 and
+   Corollary 6.2).
 
 ## Scope and Field-to-Equation Mapping to Luk & Sbierski (`arXiv:2604.04877v1`)
 
-`SphericalSpin2CauchyHorizon4` is a **conditional geometric-analytic collar criterion** (it does
-not formalize the exterior/interior nonlinear Einstein vacuum PDE evolution of Luk & Sbierski
-Theorem 1.2). Each hypothesis field maps to the corresponding estimate in `arXiv:2604.04877v1`:
+`SphericalSpin2CauchyHorizon4` is a **conditional geometric-analytic collar criterion**: it packages
+post-Teukolsky / post-Bianchi estimates into geometric hypotheses and does **not** formalize in Lean
+that rotating Kerr / Dafermos–Luk vacuum black-hole interiors satisfy `SphericalSpin2CauchyHorizon4`.
+Each hypothesis field corresponds to estimates in `arXiv:2604.04877v1` as follows:
 
-- `hmetric`, `e_chart` (`(4.36)`–`(4.37)`, Theorem 4.35 & §4.2.5): double-null metric
-  `g = -2 Ω² (du dv + dv du) + γ(dϑ - b_v dv, dϑ - b_v dv)` on a finite maximal-atlas cover of `S²`
-  (such as the two stereographic charts `V₁' ∪ V₂' = S²`).
+- `hmetric`, `e_chart` (**unnumbered display immediately after Theorem 4.35**, `(4.36)`–`(4.37)`,
+  & §4.2.5): double-null metric `g = -2 Ω² (du dv + dv du) + γ(dϑ - b_v dv, dϑ - b_v dv)` on a
+  finite maximal-atlas cover of `S²` (in Luk–Sbierski, `(4.36)` is the determinant identity and
+  `(4.37)` defines `e_4 = Ω⁻² (∂_v + b_v)` on the two stereographic charts `V₁' ∪ V₂' = S²`).
 - `hchart_regularity` (Prop. 4.40 `(4.41)`–`(4.42)`, Prop. 6.56, Prop. 6.112 `(6.113)` & `(6.116)`,
-  Prop. 6.123 `(6.124)`–`(6.125)`, Prop. 8.45 `(8.46)`): uniform `C⁰` nondegeneracy of `(Ω², γ)`,
-  bounded first derivatives `(b_v, ∂_u b_v, D_y b_v, ∂_u Ω², D_y Ω², ∂_u γ, D_y γ)`, transverse
-  envelope `|χ| + ‖D_y χ‖ ≤ h_env(v)` with `h_env ∈ C⁰ ∩ L¹(dv)` and `∫ |v| h_env(v)² dv < ∞`, and
-  the vacuum-type cross-null transport bound `|∂_u χ| ≤ C_H (1 + |χ|)` (derived in 4D vacuum from
-  the affine-linear cross-null shear ODE; cf. Prop. 6.56 and Y. Li `hexagon:2612.01346v1` Prop. 5.2
-  eq. `(5.1)`).
+  Prop. 6.123 `(6.124)`–`(6.125)`, **Prop. 8.45(5)** & `(8.46)`): uniform `C⁰` nondegeneracy of
+  `(Ω², γ)`, bounded first derivatives `(b_v, ∂_u b_v, D_y b_v, ∂_u Ω², D_y Ω², ∂_u γ, D_y γ)`,
+  pointwise-in-`(u, ϑ)` transverse envelope `|χ| + ‖D_y χ‖ ≤ h_env(v)` (motivated by the pointwise
+  bound Prop. 8.45(5) together with `(6.125)`) with `h_env ∈ C⁰ ∩ L¹(dv)` and
+  `∫ |v| h_env(v)² dv < ∞`, and the cross-null transport bound `|∂_u χ| ≤ C_H (1 + |χ|)` (cf.
+  Prop. 6.56 and Y. Li `hexagon:2612.01346v1` Prop. 5.2 eq. `(5.1)`).
+  *Two analytic remarks on `hchart_regularity`:* (i) In Luk–Sbierski spacetimes, Prop. 8.45(5) and
+  `(6.125)` also give `sup |v| |χ| < ∞` on compact `u`-ranges, so omitting `sup |v| h_env(v) < ∞`
+  here is extra generality (handled via a fixed limiting test frame as in Lemma 8.55) rather than
+  needed for Luk–Sbierski's interior bounds. (ii) Transverse derivatives `∂_v Ω²` and `∂_v b_v` are
+  intentionally omitted: the Part 2 observer-momentum bound contracts the ambient chart vector field
+  against the dual null pair `(∂_u, Ω⁻² L)` (`L = ∂_v + b_v`), where Koszul cancellation from
+  `g(L, L) = 0` and `g(L, ∂_u) = -2 Ω²` eliminates `∂_v Ω²` and `∂_v b_v`, leaving only
+  `∂_u Ω²`, `D_y Ω²`, `∂_u b_v`, `D_y b_v`, and `χ_incoming`.
 - `f_mode`, `R_gamma`, `v_plus`, `ϑ_eq`, `Φ_inf`, `hproj_bounds` (§8.1 `(8.20)`–`(8.23)`, Lemma
-  6.108 `(6.109)`, §8.2 `(8.33)`–`(8.36)`): five-mode `ℓ = 2` spin-`2` decomposition on `Γ` with
-  finite unweighted `L²` energy, `s^{q_exp}`-weighted blow-up, `L²(Γ)` higher-mode remainder, and
-  asymptotically bi-Lipschitz null projection `Π` converging at rate `u̲^{-δ_ang}` to `Φ_inf`.
-- `hf_CH_bianchi`, `hf_CH_regularity_and_riemann` (§8.2 `(8.43)` & `(8.52)`–`(8.53)`, Prop. 8.54
-  `(1)`–`(2)`, Lemma 8.55 & Remark 8.56, §8.3 `(8.57)`–`(8.61)`): chartwise Gram–Schmidt
-  renormalized incoming Weyl scalars `f_CH i` bounded in `L²_{u̲} ∩ L^∞_{u̲}` together with `∂_{u̲} f_CH i`,
-  angular gradient envelope `g_grad ∈ L²_{u̲}`, and trace-free tidal curvature bridge to
-  `CurvatureOperator.loweredRiemann` paired with the vacuum-type Ricci-trace integrability
-  condition `|R₁₁ + R₂₂| ≤ R_sub(v) ∈ L¹(dv)` (which holds identically with `R₁₁ + R₂₂ = -Ric(E₄, E₄) = 0`
+  6.108 `(6.109)`, §8.2 Lemmas 8.31–8.32, Prop. 8.29 & `(8.33)`–`(8.36)`): five-mode `ℓ = 2`
+  spin-`2` decomposition on `Γ` with finite unweighted `L²` energy, `s^{q_exp}`-weighted blow-up,
+  `L²(Γ)` higher-mode remainder, and a **measure-dominating null projection** `Π = (v_plus, ϑ_eq)`
+  converging at rate `u̲^{-δ_ang}` to a null-preserving measurable sphere map `Φ_inf` (note that
+  `hproj_bounds` axiomatizes only longitudinal monotonicity/linear growth, pushforward Jacobian
+  domination, and null-set preservation—not homeomorphism or bi-Lipschitz invertibility).
+- `hf_CH_bianchi`, `hf_CH_regularity_and_riemann` (`(6.96)` with 2-sphere Sobolev embedding `(6.33)`,
+  `(8.43)`, `(8.46)`, `(8.52)`–`(8.53)`, Prop. 8.54 p. 126 mixed `L²` estimates, Lemma 8.55, &
+  §8.3 `(8.57)`–`(8.61)` pp. 128–129; note that Prop. 8.54 supplies mixed `L²` bounds and Remark
+  8.56 states alternative analytic hypotheses for Lemma 8.55 rather than directly proving uniform
+  `L^∞_{u̲}` derivative bounds, which in `arXiv:2604.04877v1` combine `(6.96)`/`(6.33)` with
+  Section 8 transport): chartwise Gram–Schmidt renormalized incoming Weyl scalars `f_CH i` bounded in
+  `L²_{u̲} ∩ L^∞_{u̲}` together with `∂_{u̲} f_CH i`, angular gradient envelope `g_grad ∈ L²_{u̲}`, and
+  trace-free tidal curvature bridge to `CurvatureOperator.loweredRiemann` paired with the
+  Ricci-trace integrability condition `|R₁₁ + R₂₂| ≤ R_sub(v) ∈ L¹(dv)` (`R₁₁ + R₂₂ = -Ric(E₄, E₄) = 0`
   in 4D vacuum).
 
-## Comparison Against Closest Prior Art and Repository Results
+## Mathematical Delta and Comparison Against Closest Prior Art
 
+- **Exact delta beyond Y. Li (`hexagon:2612.01346v1`, Corollary 4.4) and
+  `TruthMines/StrongCosmicCensorship`:** **Y. Li** (`hexagon:2612.01346v1`, Sections 2 & 4 p. 4,
+  Theorems 4.1–4.2 & **Corollary 4.4**) explicitly treats both double-null shift conventions and
+  proves local, **one-face**, field-equation-free `C⁰ ∩ W^{1,p}_loc` (`1 < p ≤ 2`) optical
+  screen-current transfer and null exit-measure vanishing across **arbitrary compact screens
+  including `S²`** whenever a.e.-label `L^p` shear divergence is supplied as an input (only Li's
+  Theorem 4.6 and vacuum applications require a two-face product, and Propositions 5.3 & 6.3 and
+  Corollary 6.2 construct pure-vacuum `S²` developments with exact spectrum `{1}`), while
+  `TruthMines/StrongCosmicCensorship` (`UnpolarizedTidalPropagation.lean:816`, `README.md` ll.
+  194–207) proved generatorwise curvature-to-shear `L^p` propagation on planar charts under
+  `sup (-V) M_V < ∞` and explicitly flagged the Section 8 five-mode `S²` integral-to-pointwise gap.
+  The specific contribution of this package is: (a) extracting a.e.-label `u̲^{q_tilde}`-weighted
+  Weyl divergence on `S²` from the five-mode `ℓ = 2` spin-`2` spherical-harmonic lower bound across
+  any measure-dominating null projection `Π` (`TidalShearPropagation.lean`), (b) propagating that
+  Weyl blow-up to all-`p > 1` `L^p(dv)` divergence of the full fixed-label `χ_incoming` via a fixed
+  limiting frame without `sup |v| h_env < ∞`, and (c) coupling to `S²` `A_p`-weighted screen-current
+  exit-measure vanishing without `∂_v Ω²` or `∂_v b_v` assumptions via `(∂_u, Ω⁻² L)` Koszul
+  cancellation (`HorizonExitNull.lean`).
 - **Luk & Sbierski (`arXiv:2604.04877v1`, Theorems 1.2 & 4.38, Prop. 4.40) & Gurriaran
-  (`arXiv:2603.17911`)**: establish `C^{0,1}_loc` (Lipschitz) inextendibility against extensions
-  admitting a single terminating timelike geodesic via `K`-integrated double-integral curvature
-  blow-up `(4.39)` and **Sbierski** (`arXiv:2409.18838v2`, Theorem 3.14; cf. Remark 3.38 p. 20 on
-  the `C⁰ ∩ W^{1,p}_loc` diffeomorphism obstacle). At Sobolev regularity `C⁰ ∩ W^{1,s}_loc`
-  (`1 < s < ∞`), a single curve has capacity zero so integral exit-measure control is required:
-  Part 1 upgrades the five-mode `ℓ = 2` spin-`2` lower bound `(8.33)` to a.e.-generatorwise Weyl
-  and all-`p > 1` incoming shear blow-up on `S²`, and Part 2 rules out positive-measure under-graph
-  horizon exits and component-confined future boundary points across **all** `1 < s ≤ ∞` (note that
-  `sphericalComponentFutureBoundary4` additionally requires connected-component confinement below
-  `H_q = {u = u_f}` in `U_ext ∩ range ι`, avoiding periodic ambient re-entry above the boundary graph).
-- **OpenAI (`doi:10.83295/42jj-ered`, Sept 2026)**: proves a local initial-data Baire-meagre
-  genericity result for `C⁰ ∩ W^{1,2}_loc` (`s = 2`) extendibility in a tenth-seminorm weighted
-  smooth neighborhood of a fixed two-ended rotating subextremal Kerr bridge (`0 < |𝔞| < M`). By
-  contrast, `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility` is a deterministic
-  individual-spacetime collar criterion (requiring no Baire-category genericity argument and no
-  two-ended Kerr bridge topology) and covers the full sharp exponent interval `1 < s ≤ ∞`.
-- **Y. Li (`hexagon:2612.01346v1`, Theorems 4.1, 4.2 & 4.6, Prop. 5.2, Remark 6.4;
-  `hexagon:2612.01235v1`; `hexagon:2612.02652v1`) & Cameron–Sbierski (`arXiv:2609.05167`)**:
-  Cameron & Sbierski (`arXiv:2609.05167`, Theorem 1.1) and Li (`hexagon:2612.01235v1`) establish
-  `C⁰ ∩ W^{1,s}_loc` (`s > 1`, with `s = 1` sharp) results in spherical symmetry, while
-  `hexagon:2612.01346v1` establishes symmetry-free local `W^{1,p}_loc` (`1 < p ≤ 2`) optical
-  screen-current transfer (Theorems 4.1 & 4.2, verifying `|D_K C| ≤ c(1 + |C|)` in 4D vacuum via
-  Prop. 5.2 eq. `(5.1)`) when a.e.-generatorwise `L^p` shear divergence is supplied as an input on
-  Luk's (`arXiv:1311.4970`) two-face characteristic product `(0, U_*) × (0, V_*) × S²` (Remark 6.4
-  p. 21 explicitly notes that it does not infer inextendibility from curvature bounds or represent
-  rotating Kerr developments). Here we derive a.e.-generatorwise `L^p(dv)` (`∀ p > 1`) shear
-  divergence on `S²` from the five-mode spin-`2` `ℓ = 2` spherical-harmonic instability and carry
-  out the `1 < p ≤ 2` `A_p`-weighted screen-current transfer directly in the `(4.36)` `b_v dv`
-  spherical collar gauge.
-- **Repository `TruthMines/StrongCosmicCensorship` (`Main.lean` ll. 217–254, `README.md` ll.
-  194–207)**: `OneSidedCauchyHorizonCollar4` assumed generatorwise redshift curvature blow-up as an
-  input while explicitly recording (`README.md` ll. 194–207) that Luk–Sbierski's Section 8 five-mode
-  integrated estimate was not shown to imply generatorwise divergence, assumed `sup (-V) M_V < ∞`
-  and full open neighborhood confinement `ι ⁻¹' U_ext`, and restricted Theorem 1B to planar
-  `W_ang = ℝ²`. The present package closes that five-mode `S²` extraction gap without
-  `sup |v| h_env(v) < ∞` and provides a kernel-verified spherical `S²` witness with an explicit
-  `C⁰ ∩ W^{1,1}_loc` extension.
+  (`arXiv:2603.17911`)**: establish `C^{0,1}_loc` (Lipschitz) inextendibility via compactly
+  integrated square-curvature blow-up `(4.39)` and **Sbierski** (`arXiv:2409.18838v2`, Theorem 3.14).
+  In 4D, a smooth nontrivial arc has zero `W^{1,s}` Sobolev capacity for **`1 < s ≤ 3`** and
+  positive `W^{1,s}` Sobolev capacity for **`s > 3`** (**Kinnunen**, *Sobolev Spaces*, Theorem 4.18,
+  `https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=106`), while even for `3 < s < ∞`
+  a `C⁰ ∩ W^{1,s}_loc` extension lacks bounded Christoffel symbols (`Γ ∈ L^∞_loc`) required by
+  single-geodesic tidal arguments (cf. Sbierski `arXiv:2409.18838v2` Remark 3.38 p. 20), so
+  positive-measure exit-family control is needed throughout `1 < s < ∞`. Conversely, note that
+  Luk–Sbierski Theorem 1.2(3) excludes **unconfined** Lipschitz extensions reached by even a single
+  timelike curve with `lim u < u_f` (cf. **Galloway–Ling–Sbierski**, `arXiv:1704.00353`, Theorem 3.3,
+  and **Sbierski**, `arXiv:2007.12049`, Prop. 2.11), whereas Part 2's global boundary conclusion
+  `sphericalComponentFutureBoundary4 = ∅` is **more localized**, requiring the terminal connected
+  component `connectedComponentIn (U_ext ∩ range ι) (γ s₀)` to stay in the collar with `u ≤ u₂ < u_f`.
+- **OpenAI (`doi:10.83295/42jj-ered`, Sept 2026), Cameron–Sbierski (`arXiv:2609.05167`), &
+  Shen–Song–Wan (`arXiv:2611.15318`)**: OpenAI proves local Baire-meagre `C⁰ ∩ W^{1,2}_loc` (`s = 2`)
+  extendibility in a tenth-seminorm weighted smooth neighborhood of a fixed two-ended subextremal
+  Kerr bridge (`0 < |𝔞| < M`); **Cameron & Sbierski** (`arXiv:2609.05167`, Theorem 1.1) and **Y. Li**
+  (`hexagon:2612.01235v1`, `hexagon:2612.02652v1`) prove spherical-symmetry and plane-wave
+  `C⁰ ∩ W^{1,s}_loc` (`s > 1`, sharp at `s = 1`) results; and **Shen, Song & Wan** (`arXiv:2611.15318`)
+  analyze weak null singularities in spherically symmetric Einstein–Vlasov interiors. By contrast,
+  `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility` is a deterministic, symmetry-free
+  conditional `S²`-collar criterion covering all `1 < s ≤ ∞`.
 -/
 
 @[expose] public noncomputable section
@@ -221,7 +257,7 @@ structure IsGloballyHyperbolicSpacetime4 {M : Type*} [TopologicalSpace M] [T2Spa
   strongly_causal : T.StronglyCausal
   compact_diamonds : ∀ p q : M, IsCompact (T.causalDiamond p q)
 
-/-! ### 2. Spherical Spin-`2` Cauchy-Horizon Collars (`(4.36)` Gauge & Section 8 Five-Mode Instability) -/
+/-! ### 2. Spherical Spin-`2` Cauchy-Horizon Collars (Post-Theorem 4.35 Double-Null Gauge & Section 8 Five-Mode Instability) -/
 
 /-- Explicit smooth isometric embedding `ι_S2 : S2 → ℝ³` realizing `(S2, h_S2)` as the unit round
 2-sphere `S² = Metric.sphere 0 1 ⊂ ℝ³`. -/
@@ -280,9 +316,10 @@ def gramSchmidtScreenBasis2 {S2 : Type*} [TopologicalSpace S2]
   (E₁, E₂)
 
 /-- Conditional geometric-analytic Cauchy-horizon collar `(u_min, u_f)_u × (-δ₀, 0)_v × S2` in
-`(M, g, T)` over a unit round 2-sphere `(S2, h_S2)` satisfying the double-null `(4.36)` gauge,
-first-order shift and cross-null connection bounds, and five-mode complex spin-`2`, `ℓ = 2`
-spherical-harmonic & Bianchi Grönwall structure of **Luk & Sbierski** (`arXiv:2604.04877v1`). -/
+`(M, g, T)` over a unit round 2-sphere `(S2, h_S2)` satisfying the double-null metric display
+following Theorem 4.35, first-order shift and cross-null connection bounds, and five-mode complex
+spin-`2`, `ℓ = 2` spherical-harmonic & Bianchi Grönwall estimates modeled on **Luk & Sbierski**
+(`arXiv:2604.04877v1`). -/
 structure SphericalSpin2CauchyHorizon4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
@@ -365,7 +402,7 @@ structure SphericalSpin2CauchyHorizon4
     ∀ v ∈ Set.Ioo (-δ₀) 0, ∀ ϑ : S2,
     curveVelocity (I := 𝓘(ℝ, Vec2)) (fun s => flow_bv u v_ref s ϑ) v =
       b_v u v (flow_bv u v_ref v ϑ)
-  /-- Theorem 4.35 eq. `(4.36)` double-null metric (`L = ∂_v + b_v`, `N' = ∂_u`). -/
+  /-- Double-null metric display following Theorem 4.35 (`L = ∂_v + b_v`, `N' = ∂_u`; cf. `(4.37)` for `e_4`). -/
   hmetric : ∀ u ∈ Set.Ioo u_min u_f, ∀ v ∈ Set.Ioo (-δ₀) 0, ∀ ϑ : S2,
     let q := Φ u v ϑ
     let du_vec := curveVelocity (I := 𝓘(ℝ, Vec4)) (fun s => Φ s v ϑ) u
@@ -387,9 +424,11 @@ structure SphericalSpin2CauchyHorizon4
   e_chart : Fin k_charts → OpenPartialHomeomorph S2 Vec2
   he_chart_atlas : ∀ i : Fin k_charts, e_chart i ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec2) ∞ S2
   he_chart_cover : (⋃ i : Fin k_charts, (e_chart i).source) = Set.univ
-  /-- Chartwise connection, first-order shift, transverse envelope, and cross-null shear transport
-  bounds (Prop. 4.40 `(4.41)`–`(4.42)`, Prop. 6.56, Prop. 6.112 `(6.113)` & `(6.116)`, Prop. 6.123,
-  Prop. 8.45 `(8.46)`, and vacuum cross-null shear ODE Prop. 5.2 eq. `(5.1)` of `hexagon:2612.01346v1`). -/
+  /-- Chartwise connection, first-order shift, pointwise-in-`(u, ϑ)` transverse envelope
+  (Prop. 8.45(5) & `(6.125)`, omitting `∂_v Ω²` and `∂_v b_v` via `(∂_u, Ω⁻² L)` Koszul cancellation
+  and omitting `sup |v| h_env < ∞` via fixed limiting frames), and cross-null transport bounds
+  (Prop. 4.40 `(4.41)`–`(4.42)`, Prop. 6.56, Prop. 6.112 `(6.113)` & `(6.116)`, `(8.46)`, and
+  Y. Li `hexagon:2612.01346v1` Prop. 5.2 eq. `(5.1)`). -/
   hchart_regularity : ∀ (i : Fin k_charts) (v₁ u₁' u₂' : ℝ) (K_ang : Set Vec2),
     -δ₀ < v₁ → v₁ < 0 → u_min < u₁' → u₁' ≤ u₂' → u₂' < u_f →
     IsCompact K_ang → K_ang ⊆ (e_chart i).target →
@@ -449,8 +488,10 @@ structure SphericalSpin2CauchyHorizon4
   hR_gamma_l2 :
     ∫⁻ p, ENNReal.ofReal (Real.rpow p.1 q_exp) * (‖R_gamma p.1 p.2‖₊ : ℝ≥0∞) ^ 2
       ∂((volume.restrict (Set.Ici v1_plus)).prod (ManifoldDivergence.metricVolumeMeasure h_S2)) < ⊤
-  /-- Section 8.1 asymptotically bi-Lipschitz projection `Π(u̲, ϑ) = (v_plus u̲ ϑ, ϑ_eq u̲ ϑ)` and
-  asymptotic sphere homeomorphism `Φ_inf : S2 → S2` (`(8.20)`–`(8.23)` & Lemma 6.108 `(6.109)`). -/
+  /-- Section 8.1 measure-dominating null projection `Π(u̲, ϑ) = (v_plus u̲ ϑ, ϑ_eq u̲ ϑ)` and
+  null-preserving limiting sphere map `Φ_inf : S2 → S2` with `u̲^{-δ_ang}` angular convergence
+  (`(8.20)`–`(8.23)` & Lemma 6.108 `(6.109)`; homeomorphism or bi-Lipschitz invertibility is not
+  required). -/
   v_plus : ℝ → S2 → ℝ
   ϑ_eq : ℝ → S2 → S2
   Φ_inf : S2 → S2
@@ -478,9 +519,10 @@ structure SphericalSpin2CauchyHorizon4
           ∂((volume.restrict (Set.Ici v1_plus)).prod
             (ManifoldDivergence.metricVolumeMeasure h_S2))))
   /-- Section 8.2–8.3 chartwise renormalized incoming Weyl scalars `f_CH`, frame comparison &
-  Bianchi Grönwall transfer `(8.43)` & `(8.52)`–`(8.53)`, `L² ∩ L^∞` regularity (Prop. 8.54 &
-  Remark 8.56), and `CurvatureOperator.loweredRiemann` bridge `(8.57)`–`(8.59)` with vacuum-type
-  Ricci-trace `L¹(dv)` integrability `|R₁₁ + R₂₂| ≤ R_sub`. -/
+  Bianchi Grönwall transfer `(8.43)` & `(8.52)`–`(8.53)`, `L² ∩ L^∞` regularity (`(6.96)`/`(6.33)`,
+  `(8.46)`, Prop. 8.54 p. 126 mixed `L²` bounds, Lemma 8.55, & `(8.60)`–`(8.61)`), and
+  `CurvatureOperator.loweredRiemann` bridge `(8.57)`–`(8.59)` with null Ricci-trace `L¹(dv)`
+  integrability `|R₁₁ + R₂₂| ≤ R_sub`. -/
   C_LC : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _)
   hreg_LC : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ C_LC.toFun U
   htorsion_LC : C_LC.torsion = 0
@@ -620,25 +662,28 @@ def sphericalComponentFutureBoundary4
 
 /-! ### 3. Main Theorem Specification -/
 
-/-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Inextendibility Criterion for
-Spherical Spin-`2` Cauchy Horizons and Sharp `W^{1,1}_loc` Threshold Witness**:
-1. (*Five-Mode Spin-`2` Pointwise Extraction & All-`s > 1` Sobolev Obstruction*): For any 4D
-   time-oriented Lorentzian manifold `(M, g, T)` and any spherical `S²` Cauchy-horizon collar
-   `H : SphericalSpin2CauchyHorizon4 g T h_S2`:
+/-- **Main Claim — Component-Confined Conditional Five-Mode Extraction Criterion for Spherical
+Spin-`2` Cauchy Horizons in `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) and Non-Vacuum `W^{1,1}_loc`
+Satisfiability Witness**:
+1. (*Five-Mode Spin-`2` Fixed-Label Extraction & All-`s > 1` Component-Confined Sobolev
+   Obstruction*): For any 4D time-oriented Lorentzian manifold `(M, g, T)` and any spherical `S²`
+   Cauchy-horizon collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`:
    - there exists `q_tilde ∈ (0, H.q_exp]` such that for **every** `u ∈ (H.u_min, H.u_f)` and
-     **`metricVolumeMeasure h_S2`-almost every `ϑ ∈ S2`**, the `u̲^{q_tilde}`-weighted renormalized
-     incoming Weyl energy diverges (`= ⊤`) on every chart containing `ϑ`, and for **every** real
-     exponent `1 < p` there exist `v₁ ∈ (-H.δ₀, 0)` and `w₁, w₂ ∈ T_ϑ S2` such that
+     **`metricVolumeMeasure h_S2`-almost every angular label `ϑ ∈ S2`**, the `u̲^{q_tilde}`-weighted
+     renormalized incoming Weyl energy diverges (`= ⊤`) on every chart containing `ϑ`, and for
+     **every** real exponent `1 < p` there exist `v₁ ∈ (-H.δ₀, 0)` and `w₁, w₂ ∈ T_ϑ S2` such that
+     the full incoming null second fundamental form `H.χ_incoming` at fixed label `ϑ` satisfies
      `∫⁻_{v ∈ [v₁, 0)} |H.χ_incoming u v ϑ w₁ w₂|^p dv = ⊤`;
    - for **every** `s : ℝ≥0∞` with `1 < s` (in particular `s = 2`, Christodoulou's
      `C⁰ ∩ W^{1,2}_loc`) and **every** proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension
      `ι : (M, g) ↪ (M_ext, g_ext)`, `volume (sphericalHorizonExitSet4 B H) = 0` on every adapted
      Lipschitz under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic,
-     `sphericalComponentFutureBoundary4 g T H g_ext ι = ∅`.
-2. (*Non-Vacuity & Sharp `C⁰ ∩ W^{1,1}_loc` Threshold Witness*): There exist a globally hyperbolic
-   4D smooth Lorentzian spacetime `(M, g, T)` over a unit round 2-sphere `(S2, h_S2)`, an explicit
-   collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`, and a proper `C⁰ ∩ W^{1,1}_loc` Lorentzian
-   extension `(M_ext, g_ext, ι)` (`s = 1`) for which
+     the component-confined future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι` is
+     empty (`= ∅`).
+2. (*Non-Vacuum Satisfiability & Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check*): There exist a
+   globally hyperbolic 4D smooth (non-vacuum, `R₁₁ + R₂₂ ≡ 0`) Lorentzian spacetime `(M, g, T)` over
+   a unit round 2-sphere `(S2, h_S2)`, an explicit collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`,
+   and a proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` (`s = 1`) for which
    `(sphericalComponentFutureBoundary4 g T H g_ext ι).Nonempty`. -/
 def Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility : Prop :=
   (∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]

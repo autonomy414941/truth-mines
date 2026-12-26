@@ -713,6 +713,9 @@ lemma hchart_regularity_ΦWit :
               aLogWitDeriv1 v * F_χa_all (y', (psiWit v, aLogWit v)) A B := by
           filter_upwards [hU.mem_nhds hy_tgt] with y' hy'
           exact χ_chart_eq_param i u hv_lo hv.2 hy' A B
+        let ι_y : Vec2 →L[ℝ] Vec2 × (ℝ × ℝ) := (ContinuousLinearMap.id ℝ Vec2).prod 0
+        have hemb_y : HasFDerivAt (fun y' : Vec2 => (y', (psiWit v, aLogWit v))) ι_y y :=
+          (hasFDerivAt_id y).prodMk (hasFDerivAt_const (psiWit v, aLogWit v) y)
         refine ⟨?_, ?_, ?_, ?_, ?_⟩
         · have : (fun s_u => γ_c s_u v y A B) = fun _ => γ_c 0 v y A B := funext fun _ => rfl
           rw [this, deriv_const, abs_zero]; exact hCH_nn
@@ -720,9 +723,10 @@ lemma hchart_regularity_ΦWit :
           let evAB : (Fin 2 → Fin 2 → ℝ) →L[ℝ] ℝ :=
             (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) B).comp
               (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => Fin 2 → ℝ) A)
-          have hDiff : DifferentiableAt ℝ (fun y' => F_γ_all (y', (psiWit v, aLogWit v))) y := by
-            have h1 := (hγ_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds (show (y, (psiWit v, aLogWit v)) ∈ (eChartS2Wit i).target ×ˢ Set.univ from ⟨hy_tgt, trivial⟩))).differentiableAt one_ne_zero
-            exact h1.comp y (differentiableAt_id.prodMk (differentiableAt_const _))
+          have hDiff : DifferentiableAt ℝ (fun y' : Vec2 => F_γ_all (y', (psiWit v, aLogWit v))) y := by
+            have h1 : DifferentiableAt ℝ F_γ_all (y, (psiWit v, aLogWit v)) :=
+              (hγ_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds ⟨hy_tgt, trivial⟩)).differentiableAt one_ne_zero
+            exact (h1.hasFDerivAt.comp y hemb_y).differentiableAt
           have hcomp_fd : fderiv ℝ (fun y' => evAB (F_γ_all (y', (psiWit v, aLogWit v)))) y =
               evAB.comp (fderiv ℝ (fun y' => F_γ_all (y', (psiWit v, aLogWit v))) y) :=
             (evAB.hasFDerivAt.comp y hDiff.hasFDerivAt).fderiv
@@ -766,24 +770,40 @@ lemma hchart_regularity_ΦWit :
             refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun g => ?_
             rw [one_mul]; dsimp [evAB]
             exact le_trans (norm_le_pi_norm (g A) B) (norm_le_pi_norm g A)
-          have hDiffP : DifferentiableAt ℝ (fun y' => evAB (F_χp_all (y', (psiWit v, aLogWit v)))) y := by
-            have h1 := (hχp_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds (show (y, (psiWit v, aLogWit v)) ∈ (eChartS2Wit i).target ×ˢ Set.univ from ⟨hy_tgt, trivial⟩))).differentiableAt one_ne_zero
-            exact evAB.differentiableAt.comp y (h1.comp y (differentiableAt_id.prodMk (differentiableAt_const _)))
-          have hDiffA : DifferentiableAt ℝ (fun y' => evAB (F_χa_all (y', (psiWit v, aLogWit v)))) y := by
-            have h1 := (hχa_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds (show (y, (psiWit v, aLogWit v)) ∈ (eChartS2Wit i).target ×ˢ Set.univ from ⟨hy_tgt, trivial⟩))).differentiableAt one_ne_zero
-            exact evAB.differentiableAt.comp y (h1.comp y (differentiableAt_id.prodMk (differentiableAt_const _)))
-          have hfdP_le : ‖fderiv ℝ (fun y' => evAB (F_χp_all (y', (psiWit v, aLogWit v)))) y‖ ≤ M_χp := by
-            have h1 := (hχp_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds (show (y, (psiWit v, aLogWit v)) ∈ (eChartS2Wit i).target ×ˢ Set.univ from ⟨hy_tgt, trivial⟩))).differentiableAt one_ne_zero
-            have hc := (evAB.hasFDerivAt.comp y (h1.comp y (differentiableAt_id.prodMk (differentiableAt_const _))).hasFDerivAt).fderiv
+          have h1P : DifferentiableAt ℝ F_χp_all (y, (psiWit v, aLogWit v)) :=
+            (hχp_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds ⟨hy_tgt, trivial⟩)).differentiableAt one_ne_zero
+          have h1A : DifferentiableAt ℝ F_χa_all (y, (psiWit v, aLogWit v)) :=
+            (hχa_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds ⟨hy_tgt, trivial⟩)).differentiableAt one_ne_zero
+          have hfdP_in : HasFDerivAt (fun y' : Vec2 => F_χp_all (y', (psiWit v, aLogWit v)))
+              ((fderiv ℝ F_χp_all (y, (psiWit v, aLogWit v))).comp ι_y) y :=
+            (h1P.hasFDerivAt.comp y hemb_y).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun _ => rfl)
+          have hfdA_in : HasFDerivAt (fun y' : Vec2 => F_χa_all (y', (psiWit v, aLogWit v)))
+              ((fderiv ℝ F_χa_all (y, (psiWit v, aLogWit v))).comp ι_y) y :=
+            (h1A.hasFDerivAt.comp y hemb_y).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun _ => rfl)
+          have hDiffP : DifferentiableAt ℝ (fun y' : Vec2 => evAB (F_χp_all (y', (psiWit v, aLogWit v)))) y :=
+            ((evAB.hasFDerivAt.comp y hfdP_in).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun _ => rfl)).differentiableAt
+          have hDiffA : DifferentiableAt ℝ (fun y' : Vec2 => evAB (F_χa_all (y', (psiWit v, aLogWit v)))) y :=
+            ((evAB.hasFDerivAt.comp y hfdA_in).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun _ => rfl)).differentiableAt
+          have hfdP_le : ‖fderiv ℝ (fun y' : Vec2 => evAB (F_χp_all (y', (psiWit v, aLogWit v)))) y‖ ≤ M_χp := by
+            have hc : fderiv ℝ (fun y' : Vec2 => evAB (F_χp_all (y', (psiWit v, aLogWit v)))) y =
+                evAB.comp (fderiv ℝ (fun y' : Vec2 => F_χp_all (y', (psiWit v, aLogWit v))) y) :=
+              ((evAB.hasFDerivAt.comp y hfdP_in.differentiableAt.hasFDerivAt).congr_of_eventuallyEq
+                (Filter.Eventually.of_forall fun _ => rfl)).fderiv
             rw [hc]
             calc ‖evAB.comp (fderiv ℝ (fun y' => F_χp_all (y', (psiWit v, aLogWit v))) y)‖
                 ≤ ‖evAB‖ * ‖fderiv ℝ (fun y' => F_χp_all (y', (psiWit v, aLogWit v))) y‖ :=
                   ContinuousLinearMap.opNorm_comp_le _ _
               _ ≤ 1 * M_χp := mul_le_mul hev_norm (hM_χp y hy _ hpa).2 (norm_nonneg _) zero_le_one
               _ = M_χp := one_mul _
-          have hfdA_le : ‖fderiv ℝ (fun y' => evAB (F_χa_all (y', (psiWit v, aLogWit v)))) y‖ ≤ M_χa := by
-            have h1 := (hχa_cd.contDiffAt ((hU.prod isOpen_univ).mem_nhds (show (y, (psiWit v, aLogWit v)) ∈ (eChartS2Wit i).target ×ˢ Set.univ from ⟨hy_tgt, trivial⟩))).differentiableAt one_ne_zero
-            have hc := (evAB.hasFDerivAt.comp y (h1.comp y (differentiableAt_id.prodMk (differentiableAt_const _))).hasFDerivAt).fderiv
+          have hfdA_le : ‖fderiv ℝ (fun y' : Vec2 => evAB (F_χa_all (y', (psiWit v, aLogWit v)))) y‖ ≤ M_χa := by
+            have hc : fderiv ℝ (fun y' : Vec2 => evAB (F_χa_all (y', (psiWit v, aLogWit v)))) y =
+                evAB.comp (fderiv ℝ (fun y' : Vec2 => F_χa_all (y', (psiWit v, aLogWit v))) y) :=
+              ((evAB.hasFDerivAt.comp y hfdA_in.differentiableAt.hasFDerivAt).congr_of_eventuallyEq
+                (Filter.Eventually.of_forall fun _ => rfl)).fderiv
             rw [hc]
             calc ‖evAB.comp (fderiv ℝ (fun y' => F_χa_all (y', (psiWit v, aLogWit v))) y)‖
                 ≤ ‖evAB‖ * ‖fderiv ℝ (fun y' => F_χa_all (y', (psiWit v, aLogWit v))) y‖ :=
@@ -900,11 +920,12 @@ lemma hf_mode_blowup_Wit :
     have hc0 := c0HarmInvWit_pos
     have hsingle : (‖fModeWit 2 s‖₊ : ℝ≥0∞) ^ 2 ≤
         ∑ m : Fin 5, (‖fModeWit m s‖₊ : ℝ≥0∞) ^ 2 :=
-      Finset.single_le_sum (f := fun m : Fin 5 => (‖fModeWit m s‖₊ : ℝ≥0∞) ^ 2) (fun _ _ => zero_le _) (Finset.mem_univ (2 : Fin 5))
-    refine le_trans ?_ (mul_le_mul_left' hsingle _)
+      Finset.single_le_sum (f := fun m : Fin 5 => (‖fModeWit m s‖₊ : ℝ≥0∞) ^ 2)
+        (fun _ _ => zero_le) (Finset.mem_univ (2 : Fin 5))
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left hsingle zero_le)
     have h1 : (‖fModeWit 2 s‖₊ : ℝ≥0∞) ^ 2 = ENNReal.ofReal (‖fModeWit 2 s‖ ^ 2) := by
       rw [← ENNReal.ofReal_coe_nnreal, coe_nnnorm, ENNReal.ofReal_pow (norm_nonneg _)]
-    rw [h1, Real.rpow_two, ← ENNReal.ofReal_mul hc_pos.le,
+    rw [h1, show Real.rpow s 2 = s ^ 2 from Real.rpow_two s, ← ENNReal.ofReal_mul hc_pos.le,
       ← ENNReal.ofReal_mul (sq_nonneg s)]
     apply ENNReal.ofReal_le_ofReal
     simp only [fModeWit, true_and, hs4, ↓reduceIte, Complex.norm_real, Real.norm_eq_abs, sq_abs]
@@ -913,7 +934,8 @@ lemma hf_mode_blowup_Wit :
       calc (8 * (s + 1) * Real.sqrt (s - 2)) ^ 2
           = 64 * (s + 1) ^ 2 * (Real.sqrt (s - 2)) ^ 2 := by ring
         _ = 64 * (s + 1) ^ 2 * (s - 2) := by rw [hsq_s2]
-    have hden_pos : 0 < 64 * (s + 1) ^ 2 * (s - 2) := by positivity
+    have hden_pos : 0 < 64 * (s + 1) ^ 2 * (s - 2) :=
+      mul_pos (mul_pos (by norm_num) (sq_pos_of_pos (by linarith))) (by linarith)
     have hden_le : 64 * (s + 1) ^ 2 * (s - 2) ≤ 256 * s ^ 3 := by
       have h_s1 : s + 1 ≤ 2 * s := by linarith
       have h_s2 : s - 2 ≤ s := by linarith
@@ -1216,7 +1238,7 @@ lemma hf_CH_bianchi_Wit :
         field_simp [hw_pos.ne', hrt_pos.ne']
       have hrhs : q_lat * (1 / 4 : ℝ) * (15 / (512 * (s + 1) * Real.sqrt (s - 2))) =
           (15 / 2048 : ℝ) * (q_lat / ((s + 1) * Real.sqrt (s - 2))) := by
-        field_simp [hw_pos.ne', hrt_pos.ne']
+        field_simp [hw_pos.ne', hrt_pos.ne']; norm_num
       rw [hlhs, hrhs]
       nlinarith
     exact le_trans h2 h1
@@ -1241,7 +1263,7 @@ lemma hf_CH_bianchi_Wit :
     abs_of_pos (div_pos hq_pos (by positivity))]
   have h32 : ((1 / 32 : ℝ)⁻¹) * (q_lat / (256 * (s + 1) * Real.sqrt (s - 2))) =
       q_lat / (8 * (s + 1) * Real.sqrt (s - 2)) := by
-    field_simp [hw_pos.ne', hrt_pos.ne']
+    field_simp [hw_pos.ne', hrt_pos.ne']; norm_num
   nlinarith [hfCH_lo]
 
 /-! ## Section 4: Smooth Coordinate Factorization of `fCHWit` and `hf_CH_regularity_and_riemann` -/
@@ -1336,14 +1358,15 @@ lemma gSmoothParam_eq_factor (i : Fin 2) {y : Vec2} (hy : y ∈ (eChartS2Wit i).
     rfl
   let b2_t : TangentSpace I₂ ϑ :=
     mfderiv I₂ I₂ (eChartS2Wit i).symm ((eChartS2Wit i) ϑ) (EuclideanSpace.single 1 (1 : ℝ))
-  have hb2_orth : dIotaS2Wit ϑ (b2_t - (γScreenWit 0 v ϑ b2_t gs.1) • gs.1) =
-      b2OrthVecParam i (y, (psiWit v, aLogWit v)) := by
-    dsimp only [b2OrthVecParam]
+  let b2_orth : TangentSpace I₂ ϑ := b2_t - (γScreenWit 0 v ϑ b2_t gs.1) • gs.1
+  have hb2_orth : dIotaS2Wit ϑ b2_orth = b2OrthVecParam i (y, (psiWit v, aLogWit v)) := by
+    dsimp only [b2_orth, b2OrthVecParam]
     rw [map_sub, map_smul, hb2, γScreenWit_apply, hb2, hE1, ← bScreenParam_eq_bScreenWit]
     rfl
+  have hgs2 : gs.2 = (Real.sqrt (γScreenWit 0 v ϑ b2_orth b2_orth))⁻¹ • b2_orth := rfl
   have hE2 : dIotaS2Wit ϑ gs.2 = e2VecParam i (y, (psiWit v, aLogWit v)) := by
-    dsimp only [gs, gramSchmidtScreenBasis2, e2VecParam]
-    rw [map_smul, hb2_orth, γScreenWit_apply, hb2_orth, ← bScreenParam_eq_bScreenWit]
+    dsimp only [e2VecParam]
+    rw [hgs2, map_smul, γScreenWit_apply, hb2_orth, ← bScreenParam_eq_bScreenWit]
     rfl
   dsimp only [gSmoothParam, gSmoothFactorWit]
   change ((-(1 / 2 : ℝ) *
@@ -1868,13 +1891,13 @@ private lemma fCHWit_compact_bounds (i : Fin 2) (u : ℝ)
       intro y' hy' τ
       dsimp [fCHWit, qChart, ξChartWit, paUBarWit]
       rw [gSmoothParam_eq_factor i hy']
+    have h3MG_le_MK : 3 * M_G ≤ M_K := by dsimp [M_K]; nlinarith
     refine ⟨?_, ?_, ?_, ?_⟩
     · -- `‖fCHWit i u s ϑ‖ ≤ M_K * (1 / s)`
-      change ‖fCHWit i u s ((eChartS2Wit i).symm y)‖ ≤ M_K * (1 / s)
       rw [hf_val y hy_tgt s, norm_mul, Complex.norm_real, Real.norm_eq_abs]
       calc |hCurvUBarWit s (qChart y)| * ‖gSmoothParam i (y, paUBarWit s)‖
           ≤ (1 / s) * M_G := mul_le_mul hh_abs hG0_le (norm_nonneg _) (one_div_nonneg.mpr hs_pos.le)
-        _ ≤ M_K * (1 / s) := by dsimp [M_K]; nlinarith [one_div_nonneg.mpr hs_pos.le]
+        _ ≤ M_K * (1 / s) := by nlinarith [h3MG_le_MK, one_div_nonneg.mpr hs_pos.le]
     · -- `‖deriv_s fCHWit‖ ≤ M_K * (1 / s)`
       have hev_s : (fun τ => fCHWit i u τ ϑ) =ᶠ[𝓝 s]
           fun τ => Complex.ofRealCLM (hCurvUBarWit τ (qChart y)) *
@@ -1882,20 +1905,29 @@ private lemma fCHWit_compact_bounds (i : Fin 2) (u : ℝ)
         Filter.Eventually.of_forall fun τ => hf_val y hy_tgt τ
       rw [hev_s.deriv_eq]
       have hh_diff : DifferentiableAt ℝ (fun τ => hCurvUBarWit τ (qChart y)) s := by
-        have h1 := (contDiffOn_hCurvUBarWit.contDiffAt
-          ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨hs3, trivial⟩)).differentiableAt (by simp)
-        exact h1.comp s (differentiableAt_id.prodMk (differentiableAt_const _))
+        have h1 : DifferentiableAt ℝ (fun p : ℝ × ℝ => hCurvUBarWit p.1 p.2) (s, qChart y) :=
+          (contDiffOn_hCurvUBarWit.contDiffAt
+            ((isOpen_Ioi.prod isOpen_univ).mem_nhds (show ((s, qChart y) : ℝ × ℝ) ∈ Set.Ioi (3 : ℝ) ×ˢ Set.univ from ⟨hs3, trivial⟩))).differentiableAt (by simp)
+        exact (h1.hasFDerivAt.comp_hasDerivAt s
+          ((hasDerivAt_id s).prodMk (hasDerivAt_const s (qChart y)))).differentiableAt
       have h1_hd : HasDerivAt (fun τ => Complex.ofRealCLM (hCurvUBarWit τ (qChart y)))
           (Complex.ofRealCLM (deriv (fun τ => hCurvUBarWit τ (qChart y)) s)) s :=
-        Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt s hh_diff.hasDerivAt
+        (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt s hh_diff.hasDerivAt).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun _ => rfl)
       have hpa_diff : DifferentiableAt ℝ paUBarWit s :=
         (contDiffOn_paUBarWit.contDiffAt (isOpen_Ioi.mem_nhds hs3)).differentiableAt (by simp)
       have hG_at : DifferentiableAt ℝ (gSmoothParam i) (y, paUBarWit s) :=
         (hG_cd.contDiffAt (hDom_open.mem_nhds ⟨hy_tgt, trivial⟩)).differentiableAt (by simp)
       have h2_hd : HasDerivAt (fun τ => gSmoothParam i (y, paUBarWit τ))
           (fderiv ℝ (gSmoothParam i) (y, paUBarWit s) ((0 : Vec2), deriv paUBarWit s)) s :=
-        hG_at.hasFDerivAt.comp_hasDerivAt s ((hasDerivAt_const s y).prodMk hpa_diff.hasDerivAt)
-      rw [(h1_hd.mul h2_hd).deriv]
+        (hG_at.hasFDerivAt.comp_hasDerivAt s
+          ((hasDerivAt_const s y).prodMk hpa_diff.hasDerivAt)).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun _ => rfl)
+      have hprod_hd : HasDerivAt
+          (fun τ => Complex.ofRealCLM (hCurvUBarWit τ (qChart y)) * gSmoothParam i (y, paUBarWit τ))
+          _ s :=
+        (h1_hd.mul h2_hd).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
+      rw [hprod_hd.deriv]
       have hn1 : ‖Complex.ofRealCLM (deriv (fun τ => hCurvUBarWit τ (qChart y)) s) *
           gSmoothParam i (y, paUBarWit s)‖ ≤ (2 * (1 / s)) * M_G := by
         rw [norm_mul, Complex.ofRealCLM_apply, Complex.norm_real, Real.norm_eq_abs]
@@ -1916,52 +1948,56 @@ private lemma fCHWit_compact_bounds (i : Fin 2) (u : ℝ)
             _ = M_G := mul_one _
         exact mul_le_mul hh_abs happ_le (norm_nonneg _) (one_div_nonneg.mpr hs_pos.le)
       refine le_trans (norm_add_le _ _) ?_
-      dsimp [M_K]
-      nlinarith [one_div_nonneg.mpr hs_pos.le]
+      nlinarith [h3MG_le_MK, one_div_nonneg.mpr hs_pos.le]
     · -- `ContDiffAt ℝ 1 (fun y' => fCHWit i u s (e.symm y')) y`
-      have hev_y : (fun y' => fCHWit i u s ((eChartS2Wit i).symm y')) =ᶠ[𝓝 y]
-          fun y' => Complex.ofRealCLM (hCurvUBarWit s (qChart y')) *
+      have hev_y : (fun y' : Vec2 => fCHWit i u s ((eChartS2Wit i).symm y')) =ᶠ[𝓝 y]
+          fun y' : Vec2 => Complex.ofRealCLM (hCurvUBarWit s (qChart y')) *
             gSmoothParam i (y', paUBarWit s) := by
         filter_upwards [hU.mem_nhds hy_tgt] with y' hy'
         exact hf_val y' hy' s
       have hcd_q : ContDiffAt ℝ 1 qChart y :=
         (hqChart_cd.contDiffAt (hU.mem_nhds hy_tgt)).of_le (by simp)
-      have hcd_h : ContDiffAt ℝ 1 (fun q' => hCurvUBarWit s q') (qChart y) := by
-        have h1 := (contDiffOn_hCurvUBarWit.contDiffAt
-          ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨hs3, trivial⟩)).of_le (by simp : (1 : ℕ∞) ≤ ⊤)
+      have hcd_h : ContDiffAt ℝ 1 (fun q' : ℝ => hCurvUBarWit s q') (qChart y) := by
+        have h1 : ContDiffAt ℝ 1 (fun p : ℝ × ℝ => hCurvUBarWit p.1 p.2) (s, qChart y) :=
+          (contDiffOn_hCurvUBarWit.contDiffAt
+            ((isOpen_Ioi.prod isOpen_univ).mem_nhds (show ((s, qChart y) : ℝ × ℝ) ∈ Set.Ioi (3 : ℝ) ×ˢ Set.univ from ⟨hs3, trivial⟩))).of_le (by simp)
         exact h1.comp (qChart y) (contDiffAt_const.prodMk contDiffAt_id)
-      have hcd_1 : ContDiffAt ℝ 1 (fun y' => Complex.ofRealCLM (hCurvUBarWit s (qChart y'))) y :=
-        (Complex.ofRealCLM.contDiff.contDiffAt.of_le (by simp)).comp y (hcd_h.comp y hcd_q)
-      have hcd_2 : ContDiffAt ℝ 1 (fun y' => gSmoothParam i (y', paUBarWit s)) y :=
-        ((hG_cd.contDiffAt (hDom_open.mem_nhds ⟨hy_tgt, trivial⟩)).of_le (by simp)).comp y
-          (contDiffAt_id.prodMk contDiffAt_const)
+      have hcd_1 : ContDiffAt ℝ 1 (fun y' : Vec2 => Complex.ofRealCLM (hCurvUBarWit s (qChart y'))) y :=
+        ((Complex.ofRealCLM.contDiff (n := 1)).contDiffAt.comp y (hcd_h.comp y hcd_q))
+      have hG_cd1 : ContDiffAt ℝ 1 (gSmoothParam i) (y, paUBarWit s) :=
+        (hG_cd.contDiffAt (hDom_open.mem_nhds ⟨hy_tgt, trivial⟩)).of_le (by simp)
+      have hcd_2 : ContDiffAt ℝ 1 (fun y' : Vec2 => gSmoothParam i (y', paUBarWit s)) y :=
+        hG_cd1.comp y (contDiffAt_id.prodMk contDiffAt_const)
       exact (hcd_1.mul hcd_2).congr_of_eventuallyEq hev_y
     · -- `‖fderiv_y fCHWit‖ ≤ M_K * (1 / s)`
-      have hev_y : (fun y' => fCHWit i u s ((eChartS2Wit i).symm y')) =ᶠ[𝓝 y]
-          fun y' => hCurvUBarWit s (qChart y') • gSmoothParam i (y', paUBarWit s) := by
+      have hev_y : (fun y' : Vec2 => fCHWit i u s ((eChartS2Wit i).symm y')) =ᶠ[𝓝 y]
+          fun y' : Vec2 => hCurvUBarWit s (qChart y') • gSmoothParam i (y', paUBarWit s) := by
         filter_upwards [hU.mem_nhds hy_tgt] with y' hy'
         rw [hf_val y' hy' s, Complex.real_smul]
       rw [hev_y.fderiv_eq]
       have hq_diff : DifferentiableAt ℝ qChart y :=
         (hqChart_cd.contDiffAt (hU.mem_nhds hy_tgt)).differentiableAt (by simp)
-      have hh_q_diff : DifferentiableAt ℝ (fun q' => hCurvUBarWit s q') (qChart y) := by
-        have h1 := (contDiffOn_hCurvUBarWit.contDiffAt
-          ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨hs3, trivial⟩)).differentiableAt (by simp)
-        exact h1.comp (qChart y) ((differentiableAt_const s).prodMk differentiableAt_id)
-      have h1_fd : HasFDerivAt (fun y' => hCurvUBarWit s (qChart y'))
-          (deriv (fun q' => hCurvUBarWit s q') (qChart y) • fderiv ℝ qChart y) y := by
-        have hc := hh_q_diff.hasDerivAt.comp_hasFDerivAt y hq_diff.hasFDerivAt
-        simpa using hc
+      have hh_q_diff : DifferentiableAt ℝ (fun q' : ℝ => hCurvUBarWit s q') (qChart y) := by
+        have h1 : DifferentiableAt ℝ (fun p : ℝ × ℝ => hCurvUBarWit p.1 p.2) (s, qChart y) :=
+          (contDiffOn_hCurvUBarWit.contDiffAt
+            ((isOpen_Ioi.prod isOpen_univ).mem_nhds (show ((s, qChart y) : ℝ × ℝ) ∈ Set.Ioi (3 : ℝ) ×ˢ Set.univ from ⟨hs3, trivial⟩))).differentiableAt (by simp)
+        exact (h1.hasFDerivAt.comp_hasDerivAt (qChart y)
+          ((hasDerivAt_const (qChart y) s).prodMk (hasDerivAt_id (qChart y)))).differentiableAt
+      have h1_fd := hh_q_diff.hasDerivAt.comp_hasFDerivAt y hq_diff.hasFDerivAt
       let ι_y : Vec2 →L[ℝ] Vec2 × (ℝ × ℝ) := (ContinuousLinearMap.id ℝ Vec2).prod 0
+      have hemb_y : HasFDerivAt (fun y' : Vec2 => (y', paUBarWit s)) ι_y y :=
+        (hasFDerivAt_id y).prodMk (hasFDerivAt_const (paUBarWit s) y)
       have hG_at : DifferentiableAt ℝ (gSmoothParam i) (y, paUBarWit s) :=
         (hG_cd.contDiffAt (hDom_open.mem_nhds ⟨hy_tgt, trivial⟩)).differentiableAt (by simp)
-      have h2_fd : HasFDerivAt (fun y' => gSmoothParam i (y', paUBarWit s))
-          ((fderiv ℝ (gSmoothParam i) (y, paUBarWit s)).comp ι_y) y :=
-        hG_at.hasFDerivAt.comp y ((hasFDerivAt_id y).prodMk (hasFDerivAt_const (paUBarWit s) y))
-      rw [(h1_fd.smul h2_fd).fderiv]
+      have h2_fd := hG_at.hasFDerivAt.comp y hemb_y
+      have hsmul_fd : HasFDerivAt
+          (fun y' : Vec2 => hCurvUBarWit s (qChart y') • gSmoothParam i (y', paUBarWit s))
+          _ y :=
+        (h1_fd.smul h2_fd).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
+      rw [hsmul_fd.fderiv]
       refine ContinuousLinearMap.opNorm_le_bound _
         (mul_nonneg (by dsimp [M_K]; positivity) (one_div_nonneg.mpr hs_pos.le)) fun w => ?_
-      simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+      simp only [add_apply, smul_apply,
         ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply]
       have hι_norm : ‖ι_y w‖ = ‖w‖ := by simp [ι_y, Prod.norm_def]
       have hb1 : ‖hCurvUBarWit s (qChart y) •
@@ -1994,11 +2030,17 @@ private lemma fCHWit_compact_bounds (i : Fin 2) (u : ℝ)
               mul_le_mul hprod1 hG0_le (norm_nonneg _) (by positivity)
           _ = ((1 / s) * M_q1 * M_G) * ‖w‖ := by ring
       refine le_trans (norm_add_le _ _) ?_
-      dsimp [M_K]
-      have h1 : (1 / s) * M_G + (1 / s) * M_q1 * M_G ≤ 4 * M_G * M_q1 * (1 / s) := by
-        have : M_G + M_q1 * M_G ≤ 4 * M_G * M_q1 := by nlinarith
-        nlinarith [one_div_nonneg.mpr hs_pos.le]
-      nlinarith [norm_nonneg w]
+      have h1 : (1 / s) * M_G + (1 / s) * M_q1 * M_G ≤ M_K * (1 / s) := by
+        have hcoef : M_G + M_q1 * M_G ≤ M_K := by dsimp [M_K]; nlinarith
+        calc (1 / s) * M_G + (1 / s) * M_q1 * M_G
+            = (M_G + M_q1 * M_G) * (1 / s) := by ring
+          _ ≤ M_K * (1 / s) := mul_le_mul_of_nonneg_right hcoef (one_div_nonneg.mpr hs_pos.le)
+      calc ‖hCurvUBarWit s (qChart y) • fderiv ℝ (gSmoothParam i) (y, paUBarWit s) (ι_y w)‖ +
+            ‖(deriv (fun q' => hCurvUBarWit s q') (qChart y) * fderiv ℝ qChart y w) •
+              gSmoothParam i (y, paUBarWit s)‖
+          ≤ ((1 / s) * M_G) * ‖w‖ + ((1 / s) * M_q1 * M_G) * ‖w‖ := add_le_add hb1 hb2
+        _ = ((1 / s) * M_G + (1 / s) * M_q1 * M_G) * ‖w‖ := by ring
+        _ ≤ (M_K * (1 / s)) * ‖w‖ := mul_le_mul_of_nonneg_right h1 (norm_nonneg w)
 
 lemma hf_CH_regularity_and_riemann_Wit :
     ∀ (i : Fin 2), ∀ u ∈ Set.Ioo (-1 : ℝ) 1,
