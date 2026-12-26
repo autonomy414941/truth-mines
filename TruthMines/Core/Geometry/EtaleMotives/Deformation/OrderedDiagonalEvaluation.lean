@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.OrderedGysinEvaluation
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.TripleDiagonalGeometry
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GeometricDiagonalTransport
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedGysinInterchange
@@ -77,32 +78,14 @@ private theorem lastCentreIso_over : (lastCentreIso s f g).hom ≫ s = (iK) ≫ 
 private theorem common_last : (O).hom ≫ (commonDiagIso s f g).hom = (lastCentreIso s f g).hom ≫ 𝟙 X := by
   rw [Category.comp_id,lastCentreIso_hom,commonDiagIso_eval]
 
-private theorem last_projection (p : ℤ) (b : ChowGroup (.ofField ((iB)≫w)) (p+d)) :
-    properChowPushOver (lastCentreIso s f g).hom s _ (lastCentreIso_over s f g w hw) p
-      (refinedGysin (q) (I) d (R) ((iB)≫w) p b) =
-    diagonalPull s d p (p+d) rfl
-      (properChowPushOver (q) (sP) ((iB)≫w) (by rw [Category.assoc,hw]) (p+d) b) :=
-  diagonalPull_testCentre s d (q) ((iB)≫w) (by rw [Category.assoc,hw])
-    (lastCentreIso s f g).hom (lastCentreIso_over s f g w hw) (lastCentreIso_hom s f g).symm p b
-
-private theorem last_transport (p : ℤ) (x : ChowGroup (.ofField ((iK)≫(iB)≫w)) p) :
-    properChowPushOver (commonDiagIso s f g).hom s _ (commonDiagIso_over s f g w hw) p
-      (properChowPushOver (O).hom _ _ (orderedCenterToCommon_field f (I) g (I) w) p x) =
-    properChowPushOver (lastCentreIso s f g).hom s _ (lastCentreIso_over s f g w hw) p x := by
-  have C := DFunLike.congr_fun (properSquare (O).hom (commonDiagIso s f g).hom (lastCentreIso s f g).hom
-    (𝟙 X) (common_last s f g) _ _ s s (orderedCenterToCommon_field f (I) g (I) w)
-    (commonDiagIso_over s f g w hw) (lastCentreIso_over s f g w hw) (Category.id_comp s) p) x
-  simpa only [AddMonoidHom.comp_apply,properChowPush_id,AddMonoidHom.id_apply] using C
-
-theorem orderedDiag_eval (p n : ℤ) (hn : n=p+d+d) (a : ChowGroup (.ofField w) n) :
-    properChowPushOver (commonDiagIso s f g).hom s _ (commonDiagIso_over s f g w hw) p
-      (orderedRefinedIntersection f (I) g (I) w d (R) d (R) p n hn a) =
-      diagonalPull s d p (p+d) rfl
-        (properChowPushOver (q) (sP) ((iB)≫w) (by rw [Category.assoc,hw]) (p+d)
-          (gysinOnAt g (I) _ rfl d (R) w (p+d) n hn a)) := by
-  let b := gysinOnAt g (I) _ rfl d (R) w (p+d) n hn a
-  exact (last_transport s f g w hw p (refinedGysin (q) (I) d (R) ((iB)≫w) p b)).trans
-    (last_projection s f g w hw d p b)
+/-- The ordered common-support pull evaluated on the original smooth scheme
+agrees with applying the second genuine diagonal to the image of the first. -/
+@[no_expose] def orderedDiag_eval (p n : ℤ) (hn : n=p+d+d) (a : ChowGroup (.ofField w) n) :=
+  orderedGysin_commonModel f (I) g (I) w d (R) d (R) p n hn (sP) s
+    (by rw [Category.assoc,hw]) (commonDiagIso s f g).hom (commonDiagIso_over s f g w hw)
+    (lastCentreIso s f g).hom (lastCentreIso_over s f g w hw) (inv (δ).toImage) (image_over s)
+    (by rw [commonDiagIso_eval,lastCentreIso_hom]) (lastCentreIso_hom s f g).symm
+    (diagonalPull s d p (p+d) rfl) (centerEvaluationHom s d p) a
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
