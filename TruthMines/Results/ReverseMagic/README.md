@@ -1,12 +1,12 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
-Paper argument for early review. The proof is not formalized.
+Paper argument for early review. The full proof is not formalized. Statement.lean specifies the stronger multistage bound in ManyStages.md.
 
 ## Result
 
 Take a frustration-free qubit Hamiltonian family on n qubits with m=Theta(n) positive contractions of bounded locality and bounded occurrence. Assume the ground code has dimension at least two, distance at least delta n, and operator local testability H/m >= sigma Delta/n for constants delta,sigma>0. Here V_j is the span of code vectors acted on by arbitrary errors on at most j qubits and Delta is the sum over j=0,...,n-1 of I minus the projector onto V_j.
 
-There is a fixed three-qubit encoding per site, with two fresh pins per site, giving a bounded-degree frustration-free family on N=3n qubits. For some epsilon>0 any preparation with energy at most epsilon n by
+There is a fixed two-qubit encoding per site, with one fresh pin per site, giving a bounded-degree frustration-free family on N=2n qubits. For some epsilon>0 any preparation with energy at most epsilon n by
 
     |0...0> -> arbitrary two-qubit circuit V of depth D -> global Clifford C -> discard
 
@@ -16,33 +16,39 @@ The input exists by Wei, Han, Li and Liu [arXiv:2609.40220v1](https://arxiv.org/
 
 ## Local encoding and protected space
 
-Use the isometry J whose rows, before division by four, are
+In the computational order 00,01,10,11 let E be the following orthogonal matrix divided by nine:
 
-    (2,0), (2,2), (1,-2), (2,0), (1,-2), (-1,0), (0,2), (-1,0).
+    1   0  -4  -8
+    8   3  -2   2
+    4  -6   5  -2
+    0  -6  -6   3
 
-Its columns are orthonormal after scaling. Every nonidentity three-qubit Pauli P satisfies ||J* P J|| <= eta=sqrt(240)/16 < 1. Here is an integer check. Write M=4J and for binary triples a,b not both zero put
+Put J|x>=E|x,0>. Every nonidentity two-qubit Pauli P satisfies ||J* P J|| <= eta for a fixed eta<1. Indeed the complementary block <i,1| E* P E |j,0> has nonzero determinant for each such P. If the compression had norm one, a unit input attaining norm one for J* P J would have zero complementary output, contradicting injectivity. More explicitly, for a signed shift Z^z X^x the determinant multiplied by 9^4, with rows x and columns z, has absolute values
 
-    A = sum_{i=0}^7 (-1)^(b dot i) transpose(M_i) M_(i xor a).
+       0 4032 2880 1152
+    1035 6525 1845 3645
+    2880 1152 5832 1800
+    1845 3645 4797  693
 
-The minima of the upper left entry and determinant of 240 I - transpose(A) A over the 63 pairs are 40 and 336 respectively. The phase of P is immaterial.
+where P may be multiplied by a scalar phase. Encoder.lean verifies the unitary and nonzero integer determinants. A common eta exists by finiteness and compactness.
 
-Complete J to a local unitary E with E(|v> tensor |00>)=J|v>. Conjugate H on the data plus the sum of the n penalties I-|00><00| on ancillary pairs by the product of E. This defines the new sum H'. A site is valid in the range of J.
+Conjugate H on the data plus the sum of the n penalties I-|0><0| on pin qubits by the product of E. This defines the new sum H'. A site is valid in the range of J.
 
 Choose r>0 small compared with delta and t0=floor(lambda n) for sufficiently small fixed lambda>0. Let Q project onto the image under the encoding unitaries of
 
-    V_t0 tensor span{basis strings with at most t0 nonzero ancillary pairs}.
+    V_t0 tensor span{basis strings with at most t0 nonzero pins}.
 
 Three properties will be used.
 
 1. Outside probability under Q is at most (n/(sigma m)+1) times the H' energy divided by t0+1. Indeed Delta >= (t0+1)(I-proj V_t0) by nesting, and the pin count gives the other term by a union bound.
-2. The range of Q has a logical tensor factor of dimension at least two on which every compressed operator on at most rn sites acts as identity tensored with some operator. To see this, choose an orthonormal code basis indexed by i. The matrix elements between errored basis vectors F|i> and G|j> of a data operator O on at most rn sites are scalar times the Kronecker delta in i,j, since 2t0+rn is below distance. Taking O=I gives the same Gram matrix of error labels for every i, with orthogonal spans across i. Quotienting the null space gives the tensor factorization. Ancillary-pair matrix elements and sitewise encoding preserve this property.
+2. The range of Q has a logical tensor factor of dimension at least two on which every compressed operator on at most rn sites acts as identity tensored with some operator. To see this, choose an orthonormal code basis indexed by i. The matrix elements between errored basis vectors F|i> and G|j> of a data operator O on at most rn sites are scalar times the Kronecker delta in i,j, since 2t0+rn is below distance. Taking O=I gives the same Gram matrix of error labels for every i, with orthogonal spans across i. Quotienting the null space gives the tensor factorization. Pin matrix elements and sitewise encoding preserve this property.
 3. For every system Pauli P acting on more than rn sites, ||Q P Q|| <= exp(-gamma n) for some fixed gamma>0. Split by the set of invalid sites, of size at most t0. For each pair of such sets at least rn-2t0 acted sites are valid on both sides. Enlarging to the full corresponding validity sectors bounds that block by eta^(rn-2t0). Even multiplying by the square of the number of sets costs at most exp(2n h(lambda)), with h binary entropy in nats. Choose lambda so this is absorbed.
 
 ## Replacing exceptional sites and constructing two vectors
 
-Fix a low-energy pure branch. On each site of invalid probability <=alpha, the Paulis whose absolute expectations are at least tau span the full binary Pauli space, for suitable constants alpha,tau>0. Otherwise a nonidentity Pauli R commutes with all of them by symplectic orthogonality. For the reduced state rho, Pauli expansion gives ||rho-R rho R||_1 <= 2 times 64 times tau. But validity has probability >=1-alpha on rho and <=(eta+sqrt(alpha))^2 on R rho R by splitting a purification into its valid and invalid parts. Choose alpha and then tau so these bounds contradict one another.
+Fix a low-energy pure branch. On each site of invalid probability <=alpha, the Paulis whose absolute expectations are at least tau span the full binary Pauli space, for suitable constants alpha,tau>0. Otherwise a nonidentity Pauli R commutes with all of them by symplectic orthogonality. For the reduced state rho, Pauli expansion gives ||rho-R rho R||_1 <= 2 times 16 times tau. But validity has probability >=1-alpha on rho and <=(eta+sqrt(alpha))^2 on R rho R by splitting a purification into its valid and invalid parts. Choose alpha and then tau so these bounds contradict one another.
 
-There are at most epsilon n/alpha exceptional sites. Swap each into the discarded register and supply three fresh zeros at its output. This only changes the final Clifford and total width. It increases energy by at most the constant incidence bound times the number replaced. Write U=C V and psi=U|0> for this modified preparation, including all discarded wires, of total width M. A basis of the system Pauli space now consists of O(n) single-site generators, each either having expectation of absolute value at least tau or acting on freshly supplied zeros. Reduced states on surviving sites did not change.
+There are at most epsilon n/alpha exceptional sites. Swap each into the discarded register and supply two fresh zeros at its output. This only changes the final Clifford and total width. It increases energy by at most the constant incidence bound times the number replaced. Write U=C V and psi=U|0> for this modified preparation, including all discarded wires, of total width M. A basis of the system Pauli space now consists of O(n) single-site generators, each either having expectation of absolute value at least tau or acting on freshly supplied zeros. Reduced states on surviving sites did not change.
 
 Choose epsilon small enough that p=||Q psi||^2 >= 1-1/1024, suppressing identity factors. Let psi_0=Q psi/sqrt(p) and obtain psi_1 by a cyclic shift of an eigenbasis of its logical reduced state on the protected factor. Then psi_0,psi_1 are orthogonal and ||psi_0-psi||<=1/16. Both have the same discarded state sigma', with sigma' <= sigma_0/p for sigma_0 the discarded state of psi. Indeed both vectors arise by system contractions divided by sqrt(p). Write diff(X) for the expectation on psi_0 minus that on psi_1.
 
