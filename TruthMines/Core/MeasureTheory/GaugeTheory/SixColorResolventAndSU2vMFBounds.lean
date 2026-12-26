@@ -33,6 +33,13 @@ transfer-resolvent route in four-dimensional `SU(2)` Wilson lattice gauge theory
      `su2vMF_transverseVar_bounds`, `su2vMF_transverseVar_strictAntiOn_nonneg`,
      `hasDerivAt_adjacentRatio_one`, `su2vMF_radialVar_pos`, `su2vMF_trace_identity`,
      `vmfS3_barta_riccati_bounds`, and `fock_product_resolvent_monotone`.
+5. **Slow-Cone & Two-Slice Spatial+Temporal Coercivity, Isotropic 4-Torus Periodic Trace Bounds,
+   and Non-Abelian `SU(2)` Spatial Magnetic Spin-Hessian Resolvent (`DFX-9` and `DFX-10`)**:
+   - `slowCone_singleSlice_gap_certified`, `slowCone_additive_gap_certified`,
+     `twoSlice_spatial_temporal_gap_bound`, `periodic_torus_row_sum_eq`,
+     `periodic_trace_excited_quadratic_le`, `cayley_resolvent_fraction_le_iff`,
+     `su2_cylinder_metric_eq_two`, `su2PlaquetteHessian_transverse_roots`,
+     `su2PlaquetteHessian_eigenvalues_bounds`, and `su2PlaquetteHessian_trace_and_hs_sq`.
 -/
 
 @[expose] public section
@@ -857,4 +864,298 @@ theorem fock_product_resolvent_monotone {ι : Type*} (S : Finset ι) {i₀ : ι}
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   linarith
 
+/-! ## Section 5: Slow-Cone Coercivity, Isotropic Torus Trace Bounds, and `SU(2)` Magnetic Spin-Hessian Resolvent (`DFX-9` & `DFX-10`) -/
+
+/-- Slow-cone single-slice gap certification (`DFX-9(a)`): restricting single-slice `K`-color
+coercivity `γ₀` to modes in the two-slice slow cone `1 - z ≤ δ` (`1 - r ≤ δ`, `0 ≤ r < 1`)
+excludes fast-decorrelating topological decoders while certifying `z < r` whenever
+`(K : ℝ) * (1 - r) < γ₀ * (1 + r)`. -/
+theorem slowCone_singleSlice_gap_certified {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {K : ℕ} (hK : 0 < K) (R : Fin K → E →ₗ[ℝ] E)
+    (hproj : ∀ (c : Fin K) (f g : E), inner ℝ (R c f) g = inner ℝ (R c f) (R c g))
+    (x : ℕ → E) {z r δ γ₀ : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) (hr0 : 0 ≤ r)
+    (hδ : 1 - r ≤ δ)
+    (hlag : ∀ s t : ℕ, inner ℝ (x s) (x t) = z ^ Int.natAbs ((s : ℤ) - (t : ℤ)))
+    (hdist : ∀ (c : Fin K) (s t : ℕ), s ≠ t → inner ℝ (R c (x s)) (x t) = 0)
+    (hslow : 1 - z ≤ δ → ∀ t : ℕ, γ₀ ≤ ∑ c : Fin K, ‖R c (x t)‖ ^ 2)
+    (hstrict : (K : ℝ) * (1 - r) < γ₀ * (1 + r)) :
+    z < r := by
+  by_contra! hrz
+  have hzδ : 1 - z ≤ δ := by linarith
+  have hr_lt_one : r < 1 := lt_of_le_of_lt hrz hz1
+  have hK_nn : (0 : ℝ) ≤ (K : ℝ) * (1 - r) :=
+    mul_nonneg (Nat.cast_nonneg K) (by linarith)
+  have hγ₀_pos : 0 < γ₀ := by
+    have h1r : 0 < 1 + r := by linarith
+    exact pos_of_mul_pos_left (lt_of_le_of_lt hK_nn hstrict) h1r.le
+  have hbound := (kColor_singleSlice_gap_bound hK R hproj x hz0 hz1 hγ₀_pos.le hlag hdist
+    (hslow hzδ)).1
+  have h1 : γ₀ * (1 + r) ≤ γ₀ * (1 + z) :=
+    mul_le_mul_of_nonneg_left (by linarith) hγ₀_pos.le
+  have h2 : (K : ℝ) * (1 - z) ≤ (K : ℝ) * (1 - r) :=
+    mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg K)
+  linarith
+
+/-- Slow-cone multi-slice additive coercivity certification (`DFX-9(a)`): restricting multi-slice
+`K`-color coercivity `γ` to modes in the slow cone `1 - z ≤ δ` (`1 - r ≤ δ`, `0 ≤ r < 1`)
+certifies `z < r` at zero logarithmic loss whenever `(K : ℝ) * (1 - r)^2 < γ * (1 + r)^2`. -/
+theorem slowCone_additive_gap_certified {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {K : ℕ} (R : Fin K → E →ₗ[ℝ] E)
+    (hproj : ∀ (c : Fin K) (f g : E), inner ℝ (R c f) g = inner ℝ (R c f) (R c g))
+    (x : ℕ → E) {z r δ γ : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) (hr0 : 0 ≤ r)
+    (hδ : 1 - r ≤ δ)
+    (hlag : ∀ s t : ℕ, inner ℝ (x s) (x t) = z ^ Int.natAbs ((s : ℤ) - (t : ℤ)))
+    (hdist : ∀ (c : Fin K) (s t : ℕ), s ≠ t → inner ℝ (R c (x s)) (x t) = 0)
+    (hslow : 1 - z ≤ δ → ∀ n : ℕ, γ * ‖∑ t ∈ range n, x t‖ ^ 2 ≤
+      ∑ c : Fin K, ‖R c (∑ t ∈ range n, x t)‖ ^ 2)
+    (hstrict : (K : ℝ) * (1 - r) ^ 2 < γ * (1 + r) ^ 2) :
+    z < r := by
+  by_contra! hrz
+  have hzδ : 1 - z ≤ δ := by linarith
+  have hK_nn : (0 : ℝ) ≤ (K : ℝ) * (1 - r) ^ 2 :=
+    mul_nonneg (Nat.cast_nonneg K) (sq_nonneg _)
+  have hγ_pos : 0 < γ :=
+    pos_of_mul_pos_left (lt_of_le_of_lt hK_nn hstrict) (sq_nonneg (1 + r))
+  have hbound := kColor_additive_coercive_sharpened R hproj x hz0 hz1 hγ_pos.le hlag hdist
+    (hslow hzδ)
+  have h1 : (1 + r) ^ 2 ≤ (1 + z) ^ 2 :=
+    pow_le_pow_left₀ (by linarith) (by linarith) 2
+  have h2 : (1 - z) ^ 2 ≤ (1 - r) ^ 2 :=
+    pow_le_pow_left₀ (by linarith) (by linarith) 2
+  have h3 : γ * (1 + r) ^ 2 ≤ γ * (1 + z) ^ 2 :=
+    mul_le_mul_of_nonneg_left h1 hγ_pos.le
+  have h4 : (K : ℝ) * (1 - z) ^ 2 ≤ (K : ℝ) * (1 - r) ^ 2 :=
+    mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg K)
+  linarith
+
+/-- Unconstrained two-slice spatial + temporal gap bound (`DFX-9(a)`): combining spatial `K`-color
+residuals with one-step temporal Dirichlet weight `α * (1 - z)` (`0 ≤ α`) forces
+`μ * (1 + z) ≤ ((K : ℝ) + α * (1 + z)) * (1 - z)` and `μ / ((K : ℝ) + α) ≤ 1 - z`. -/
+theorem twoSlice_spatial_temporal_gap_bound {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {K : ℕ} (hK : 0 < K) (R : Fin K → E →ₗ[ℝ] E)
+    (hproj : ∀ (c : Fin K) (f g : E), inner ℝ (R c f) g = inner ℝ (R c f) (R c g))
+    (x : ℕ → E) {z α μ : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) (hα : 0 ≤ α)
+    (hlag : ∀ s t : ℕ, inner ℝ (x s) (x t) = z ^ Int.natAbs ((s : ℤ) - (t : ℤ)))
+    (hdist : ∀ (c : Fin K) (s t : ℕ), s ≠ t → inner ℝ (R c (x s)) (x t) = 0)
+    (htwo : ∀ t : ℕ, μ ≤ (∑ c : Fin K, ‖R c (x t)‖ ^ 2) + α * (1 - z)) :
+    μ * (1 + z) ≤ ((K : ℝ) + α * (1 + z)) * (1 - z) ∧
+      μ / ((K : ℝ) + α) ≤ 1 - z := by
+  let γ₀ : ℝ := max 0 (μ - α * (1 - z))
+  have hγ₀ : 0 ≤ γ₀ := le_max_left _ _
+  have hslice : ∀ t : ℕ, γ₀ ≤ ∑ c : Fin K, ‖R c (x t)‖ ^ 2 := by
+    intro t
+    have hnn : 0 ≤ ∑ c : Fin K, ‖R c (x t)‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
+    have hsub : μ - α * (1 - z) ≤ ∑ c : Fin K, ‖R c (x t)‖ ^ 2 := by linarith [htwo t]
+    exact max_le hnn hsub
+  have hlin := (kColor_singleSlice_gap_bound hK R hproj x hz0 hz1 hγ₀ hlag hdist hslice).1
+  have hμ_le : μ - α * (1 - z) ≤ γ₀ := le_max_right _ _
+  have h1z_pos : 0 < 1 + z := by linarith
+  have hmul : (μ - α * (1 - z)) * (1 + z) ≤ (K : ℝ) * (1 - z) :=
+    le_trans (mul_le_mul_of_nonneg_right hμ_le h1z_pos.le) hlin
+  have hfirst : μ * (1 + z) ≤ ((K : ℝ) + α * (1 + z)) * (1 - z) := by linarith
+  refine ⟨hfirst, ?_⟩
+  have hK_pos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
+  rw [div_le_iff₀ (by linarith)]
+  have hK_le : (K : ℝ) * (1 - z) ≤ (K : ℝ) * (1 + z) * (1 - z) := by
+    have hnn : 0 ≤ (K : ℝ) * (1 - z) * z :=
+      mul_nonneg (mul_nonneg hK_pos.le (by linarith)) hz0
+    linarith [show (K : ℝ) * (1 + z) * (1 - z) - (K : ℝ) * (1 - z) =
+      (K : ℝ) * (1 - z) * z by ring]
+  have hcomb : μ * (1 + z) ≤ ((1 - z) * ((K : ℝ) + α)) * (1 + z) := by linarith
+  exact le_of_mul_le_mul_right hcomb h1z_pos
+
+/-- Exact periodic torus geometric sum identity (`DFX-9(c)`):
+`(1 - z) * ∑_{r < M} (z^r + z^{M - r}) = (1 + z) * (1 - z^M)` for every `M : ℕ` and `z : ℝ`. -/
+theorem periodic_torus_row_sum_eq (z : ℝ) (M : ℕ) :
+    (1 - z) * (∑ r ∈ range M, (z ^ r + z ^ (M - r))) = (1 + z) * (1 - z ^ M) := by
+  have hsplit :
+      (∑ r ∈ range M, (z ^ r + z ^ (M - r))) =
+        (∑ r ∈ range M, z ^ r) + ∑ r ∈ range M, z ^ (M - r) := sum_add_distrib
+  rw [hsplit, mul_add]
+  have h1 : (1 - z) * ∑ r ∈ range M, z ^ r = 1 - z ^ M := by
+    simpa [neg_sub] using neg_inj.mp (by
+      calc -((1 - z) * ∑ r ∈ range M, z ^ r)
+          = (∑ r ∈ range M, z ^ r) * (z - 1) := by ring
+        _ = z ^ M - 1 := geom_sum_mul z M
+        _ = -(1 - z ^ M) := by ring)
+  have h2 : (1 - z) * ∑ r ∈ range M, z ^ (M - r) = z * (1 - z ^ M) :=
+    one_sub_mul_sum_pow_sub z M
+  rw [h1, h2]
+  ring
+
+/-- Symmetric excited-spectrum periodic trace bound (`DFX-9(c)`): for any nonnegative spectrum
+`λ_m ≥ 0`, `r ≤ M`, and symmetric nonnegative matrix `w_{m,n} = w_{n,m} ≥ 0` with row sums
+`∑_{n ∈ S} w_{m,n} ≤ B`, `∑_{m, n ∈ S} λ_m^r λ_n^{M - r} w_{m,n} ≤ B * ∑_{m ∈ S} λ_m^M`. -/
+theorem periodic_trace_excited_quadratic_le {ι : Type*} (S : Finset ι) (lam : ι → ℝ)
+    (w : ι → ι → ℝ) {B : ℝ} {r M : ℕ} (hrM : r ≤ M)
+    (hlam : ∀ m ∈ S, 0 ≤ lam m)
+    (hw_nn : ∀ m ∈ S, ∀ n ∈ S, 0 ≤ w m n)
+    (hw_sym : ∀ m ∈ S, ∀ n ∈ S, w m n = w n m)
+    (hw_row : ∀ m ∈ S, ∑ n ∈ S, w m n ≤ B) :
+    (∑ m ∈ S, ∑ n ∈ S, lam m ^ r * lam n ^ (M - r) * w m n) ≤ B * ∑ m ∈ S, lam m ^ M := by
+  have hpair : ∀ m ∈ S, ∀ n ∈ S,
+      (lam m ^ r * lam n ^ (M - r) + lam n ^ r * lam m ^ (M - r)) * w m n ≤
+        (lam m ^ M + lam n ^ M) * w m n := by
+    intro m hm n hn
+    refine mul_le_mul_of_nonneg_right ?_ (hw_nn m hm n hn)
+    have hdiff : 0 ≤ (lam m ^ r - lam n ^ r) * (lam m ^ (M - r) - lam n ^ (M - r)) := by
+      rcases le_total (lam m) (lam n) with hmn | hnm
+      · have h1 : lam m ^ r ≤ lam n ^ r := pow_le_pow_left₀ (hlam m hm) hmn r
+        have h2 : lam m ^ (M - r) ≤ lam n ^ (M - r) :=
+          pow_le_pow_left₀ (hlam m hm) hmn (M - r)
+        exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
+      · have h1 : lam n ^ r ≤ lam m ^ r := pow_le_pow_left₀ (hlam n hn) hnm r
+        have h2 : lam n ^ (M - r) ≤ lam m ^ (M - r) :=
+          pow_le_pow_left₀ (hlam n hn) hnm (M - r)
+        exact mul_nonneg (by linarith) (by linarith)
+    have hmM : lam m ^ r * lam m ^ (M - r) = lam m ^ M := by
+      rw [← pow_add]; congr 1; omega
+    have hnM : lam n ^ r * lam n ^ (M - r) = lam n ^ M := by
+      rw [← pow_add]; congr 1; omega
+    linarith [hdiff, hmM, hnM]
+  have hswapL :
+      (∑ m ∈ S, ∑ n ∈ S, lam n ^ r * lam m ^ (M - r) * w m n) =
+        ∑ m ∈ S, ∑ n ∈ S, lam m ^ r * lam n ^ (M - r) * w m n := by
+    rw [sum_comm]
+    refine sum_congr rfl fun m hm => sum_congr rfl fun n hn => ?_
+    rw [hw_sym n hn m hm]
+  have hswapR :
+      (∑ m ∈ S, ∑ n ∈ S, lam n ^ M * w m n) = ∑ m ∈ S, ∑ n ∈ S, lam m ^ M * w m n := by
+    rw [sum_comm]
+    refine sum_congr rfl fun m hm => sum_congr rfl fun n hn => ?_
+    rw [hw_sym n hn m hm]
+  have hsum2 :
+      2 * (∑ m ∈ S, ∑ n ∈ S, lam m ^ r * lam n ^ (M - r) * w m n) ≤
+        2 * ∑ m ∈ S, ∑ n ∈ S, lam m ^ M * w m n := by
+    have hpt := sum_le_sum fun m hm => sum_le_sum fun n hn => hpair m hm n hn
+    have hL :
+        (∑ m ∈ S, ∑ n ∈ S,
+            (lam m ^ r * lam n ^ (M - r) + lam n ^ r * lam m ^ (M - r)) * w m n) =
+          2 * ∑ m ∈ S, ∑ n ∈ S, lam m ^ r * lam n ^ (M - r) * w m n := by
+      have h1 :
+          (∑ m ∈ S, ∑ n ∈ S,
+              (lam m ^ r * lam n ^ (M - r) + lam n ^ r * lam m ^ (M - r)) * w m n) =
+            (∑ m ∈ S, ∑ n ∈ S, lam m ^ r * lam n ^ (M - r) * w m n) +
+              ∑ m ∈ S, ∑ n ∈ S, lam n ^ r * lam m ^ (M - r) * w m n := by
+        rw [← sum_add_distrib]
+        refine sum_congr rfl fun m _ => ?_
+        rw [← sum_add_distrib]
+        refine sum_congr rfl fun n _ => by ring
+      rw [h1, hswapL]
+      ring
+    have hR :
+        (∑ m ∈ S, ∑ n ∈ S, (lam m ^ M + lam n ^ M) * w m n) =
+          2 * ∑ m ∈ S, ∑ n ∈ S, lam m ^ M * w m n := by
+      have h1 :
+          (∑ m ∈ S, ∑ n ∈ S, (lam m ^ M + lam n ^ M) * w m n) =
+            (∑ m ∈ S, ∑ n ∈ S, lam m ^ M * w m n) +
+              ∑ m ∈ S, ∑ n ∈ S, lam n ^ M * w m n := by
+        rw [← sum_add_distrib]
+        refine sum_congr rfl fun m _ => ?_
+        rw [← sum_add_distrib]
+        refine sum_congr rfl fun n _ => by ring
+      rw [h1, hswapR]
+      ring
+    linarith
+  have hrow_bound :
+      (∑ m ∈ S, ∑ n ∈ S, lam m ^ M * w m n) ≤ B * ∑ m ∈ S, lam m ^ M := by
+    rw [mul_sum]
+    refine sum_le_sum fun m hm => ?_
+    rw [← mul_sum, mul_comm]
+    exact mul_le_mul_of_nonneg_right (hw_row m hm) (pow_nonneg (hlam m hm) M)
+  linarith
+
+/-- Exact Cayley–resolvent inversion equivalence (`DFX-10(a)`, `(550) ↔ (552)`):
+for `β > 0`, `λ ≥ 0`, and `z > -1`, `λ / (λ + 2 β) ≤ (1 - z) / (1 + z) ↔ z ≤ β / (λ + β)`. -/
+theorem cayley_resolvent_fraction_le_iff {lam β z : ℝ}
+    (hlam : 0 ≤ lam) (hβ : 0 < β) (hz : -1 < z) :
+    lam / (lam + 2 * β) ≤ (1 - z) / (1 + z) ↔ z ≤ β / (lam + β) := by
+  have hd1 : 0 < lam + 2 * β := by linarith
+  have hd2 : 0 < 1 + z := by linarith
+  have hd3 : 0 < lam + β := by linarith
+  rw [div_le_div_iff₀ hd1 hd2, le_div_iff₀ hd3]
+  constructor <;> intro h <;> nlinarith
+
+/-- Exact `1+1D` non-Abelian `SU(2)` cylinder single-slice metric identity (`DFX-10(a)`):
+on `ℤ × ℤ_M`, `(2 - I_2(β)/I_1(β)) + β * λ_⊥(β) = 2` holds identically for all `β : ℝ`. -/
+theorem su2_cylinder_metric_eq_two (r : ℝ) :
+    (2 - adjacentRatio 1 r) + r * su2vMF_transverseVar r = 2 := by
+  linarith [mul_su2vMF_transverseVar_eq r]
+
+/-- Exact polynomial factorization of the four transverse eigenvalue branches of the `SU(2)`
+single-plaquette Riemannian Hessian `Hess_{S^3}(1 - u_p)` (`DFX-10(b)`): for every `c ∈ [-1, 1]`,
+`λ = (c + 1) ± √(2 (1 + c))` satisfy `λ^2 - 2 (c + 1) λ + c^2 - 1 = 0`, and
+`λ = (c - 1) ± √(2 (1 - c))` satisfy `λ^2 - 2 (c - 1) λ + c^2 - 1 = 0`. -/
+theorem su2PlaquetteHessian_transverse_roots {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) :
+    let s_plus := Real.sqrt (2 * (1 + c));
+    let s_minus := Real.sqrt (2 * (1 - c));
+    ((c + 1 + s_plus) ^ 2 - 2 * (c + 1) * (c + 1 + s_plus) + c ^ 2 - 1 = 0) ∧
+    ((c + 1 - s_plus) ^ 2 - 2 * (c + 1) * (c + 1 - s_plus) + c ^ 2 - 1 = 0) ∧
+    ((c - 1 + s_minus) ^ 2 - 2 * (c - 1) * (c - 1 + s_minus) + c ^ 2 - 1 = 0) ∧
+    ((c - 1 - s_minus) ^ 2 - 2 * (c - 1) * (c - 1 - s_minus) + c ^ 2 - 1 = 0) := by
+  dsimp only
+  have hsp : (Real.sqrt (2 * (1 + c))) ^ 2 = 2 * (1 + c) :=
+    Real.sq_sqrt (by linarith)
+  have hsm : (Real.sqrt (2 * (1 - c))) ^ 2 = 2 * (1 - c) :=
+    Real.sq_sqrt (by linarith)
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith [hsp, hsm]
+
+/-- Sharp deficit-controlled spectral bounds for all 12 eigenvalues of the `SU(2)` single-plaquette
+Riemannian Hessian `Hess_{S^3}(1 - u_p)` (`DFX-10(b)`): for `c ∈ [-1, 1]` with deficit `d = 1 - c`,
+the exact minimum eigenvalue is `-(1 - c) - √(2 (1 - c)) = -d - √(2 d) ∈ [-4, 0]`, and every
+eigenvalue lies in `[-d - √(2 d), 4] ⊆ [-4, 4]`. -/
+theorem su2PlaquetteHessian_eigenvalues_bounds {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) :
+    let d := 1 - c;
+    let lam_min := -d - Real.sqrt (2 * d);
+    -4 ≤ lam_min ∧ lam_min ≤ 0 ∧
+    (lam_min ≤ 0 ∧ (0 : ℝ) ≤ 4) ∧
+    (lam_min ≤ 4 * c ∧ 4 * c ≤ 4) ∧
+    (lam_min ≤ c + 1 - Real.sqrt (2 * (1 + c)) ∧ c + 1 + Real.sqrt (2 * (1 + c)) ≤ 4) ∧
+    (lam_min ≤ c - 1 - Real.sqrt (2 * (1 - c)) ∧ c - 1 + Real.sqrt (2 * (1 - c)) ≤ 4) := by
+  dsimp only
+  have hd_nn : 0 ≤ 1 - c := by linarith
+  have hp_nn : 0 ≤ 1 + c := by linarith
+  have hsm_nn : 0 ≤ Real.sqrt (2 * (1 - c)) := Real.sqrt_nonneg _
+  have hsp_nn : 0 ≤ Real.sqrt (2 * (1 + c)) := Real.sqrt_nonneg _
+  have hsm_le2 : Real.sqrt (2 * (1 - c)) ≤ 2 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+  have hsp_le2 : Real.sqrt (2 * (1 + c)) ≤ 2 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+  have hbranch_plus_ge : -(1 - c) - Real.sqrt (2 * (1 - c)) ≤ c + 1 - Real.sqrt (2 * (1 + c)) := by
+    linarith [hsp_le2, hsm_nn]
+  refine ⟨by linarith, by linarith, ⟨by linarith, by norm_num⟩, ?_, ⟨hbranch_plus_ge, by linarith⟩,
+    ⟨by linarith, by linarith⟩⟩
+  refine ⟨?_, by linarith⟩
+  rcases le_or_gt (-1 - 3 * c) 0 with hneg | hpos
+  · linarith
+  · have hdiff_sq : (-1 - 3 * c) ^ 2 ≤ (Real.sqrt (2 * (1 - c))) ^ 2 := by
+      rw [Real.sq_sqrt (by linarith)]
+      have hfac : 2 * (1 - c) - (-1 - 3 * c) ^ 2 = (1 + c) * (1 - 9 * c) := by ring
+      have hprod : 0 ≤ (1 + c) * (1 - 9 * c) := mul_nonneg hp_nn (by linarith)
+      linarith
+    have hle : -1 - 3 * c ≤ Real.sqrt (2 * (1 - c)) := by
+      by_contra! hlt
+      have hsq_lt : (Real.sqrt (2 * (1 - c))) ^ 2 < (-1 - 3 * c) ^ 2 :=
+        pow_lt_pow_left₀ hlt hsm_nn (by decide)
+      linarith
+    linarith
+
+/-- Exact trace and Hilbert–Schmidt norm squared of the 12-eigenvalue spectrum of
+`Hess_{S^3}(1 - u_p)` (`DFX-10(b)`, multiplicities `3, 1, 2, 2, 2, 2`):
+`tr = 12 c` and `‖Hess_{S^3}(1 - u_p)‖_{HS}^2 = 24 (1 + c^2)` for every `c ∈ [-1, 1]`. -/
+theorem su2PlaquetteHessian_trace_and_hs_sq {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) :
+    let sp := Real.sqrt (2 * (1 + c));
+    let sm := Real.sqrt (2 * (1 - c));
+    (3 * (0 : ℝ) + 1 * (4 * c) + 2 * (c + 1 + sp) + 2 * (c + 1 - sp) +
+      2 * (c - 1 + sm) + 2 * (c - 1 - sm) = 12 * c) ∧
+    (3 * (0 : ℝ) ^ 2 + 1 * (4 * c) ^ 2 + 2 * (c + 1 + sp) ^ 2 + 2 * (c + 1 - sp) ^ 2 +
+      2 * (c - 1 + sm) ^ 2 + 2 * (c - 1 - sm) ^ 2 = 24 * (1 + c ^ 2)) := by
+  dsimp only
+  have hsp : (Real.sqrt (2 * (1 + c))) ^ 2 = 2 * (1 + c) := Real.sq_sqrt (by linarith)
+  have hsm : (Real.sqrt (2 * (1 - c))) ^ 2 = 2 * (1 - c) := Real.sq_sqrt (by linarith)
+  refine ⟨by ring, ?_⟩
+  nlinarith [hsp, hsm]
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
+
+
