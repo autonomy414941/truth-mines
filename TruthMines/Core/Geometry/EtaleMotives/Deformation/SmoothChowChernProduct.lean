@@ -123,6 +123,19 @@ theorem sectionPull_chern (E : V.Modules) (b : ℕ) (h : HasLocalFrames E b)
     (sectionPull a π ha t d hr p (p+d) rfl) (sectionPull a π ha t d hr (p+i) n hn)
     (sectionPull_formula a π ha t d hr p (p+d) rfl) (sectionPull_formula a π ha t d hr (p+i) n hn) x
 
+private theorem sectionPull_chern_of_eq (E : V.Modules) (b : ℕ) (h : HasLocalFrames E b)
+    (i : ℕ) (p n : ℤ) (hn : n=(p+i)+d)
+    (A : fieldChow (π≫t) (p+d) →+ fieldChow t p)
+    (B : fieldChow (π≫t) n →+ fieldChow t (p+i))
+    (ha' : A = sectionPull a π ha t d hr p (p+d) rfl)
+    (hb' : B = sectionPull a π ha t d hr (p+i) n hn)
+    (x : fieldChow (π≫t) n) :
+    A (chernAt ((Scheme.Modules.pullback π).obj E) (π≫t) b (HasLocalFrames.pullback π h)
+      i (p+d) n (by omega) x) = chernAt E t b h i p (p+i) rfl (B x) :=
+  sectionGysin_chern a π ha t d hr E b h i p n hn A B
+    (ha'.trans (sectionPull_formula a π ha t d hr p (p+d) rfl))
+    (hb'.trans (sectionPull_formula a π ha t d hr (p+i) n hn)) x
+
 end
 
 end
@@ -140,7 +153,9 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) (d : �
     [AlgebraicGeometry.IsNoetherian X] (E : X.Modules) (b : ℕ) (h : HasLocalFrames E b)
 local notation "j" => pullback.fst s s
 local notation "t" => (j) ≫ s
-local notation "Δ" => pullback.diagonal s
+private noncomputable def normalizedDiagonal {K : Type u} [Field K] {Z : Scheme.{u}}
+    (z : Z ⟶ Spec (.of K)) : Z ⟶ pullback z z := pullback.diagonal z
+local notation "Δ" => normalizedDiagonal s
 local notation "I" => Scheme.Hom.ker (Δ)
 local notation "uZ" => (I).subschemeι ≫ (t)
 local notation "v" => inv (Δ).toImage
@@ -148,36 +163,39 @@ local notation "EP" => (Scheme.Modules.pullback (j)).obj E
 local notation "hP" => HasLocalFrames.pullback (j) h
 attribute [local instance] squareNoetherian NormalDeformation.centerNoetherian
 
+private theorem diagClosed {K : Type u} [Field K] {Z : Scheme.{u}} (z : Z ⟶ Spec (.of K)) [IsSeparated z] :
+    IsClosedImmersion (normalizedDiagonal z) := by
+  unfold normalizedDiagonal
+  infer_instance
+private theorem squareFinite {K : Type u} [Field K] {Z : Scheme.{u}} (z : Z ⟶ Spec (.of K)) [LocallyOfFiniteType z] :
+    LocallyOfFiniteType (pullback.fst z z ≫ z) := inferInstance
+private theorem squareCompact {K : Type u} [Field K] {Z : Scheme.{u}} (z : Z ⟶ Spec (.of K)) [QuasiCompact z] :
+    QuasiCompact (pullback.fst z z ≫ z) := inferInstance
+private theorem squareSeparated {K : Type u} [Field K] {Z : Scheme.{u}} (z : Z ⟶ Spec (.of K)) [IsSeparated z] :
+    IsSeparated (pullback.fst z z ≫ z) := inferInstance
+attribute [local instance 2000] diagClosed squareFinite squareCompact squareSeparated
+private theorem first_retracts_diagonal : (Δ) ≫ (j) = 𝟙 X := by
+  unfold normalizedDiagonal
+  exact pullback.diagonal_fst s
+
+
+
+private theorem normalized_regular : LocallyRegularSequence (I) d := by
+  unfold normalizedDiagonal
+  exact locallyRegularSequence_diagonal s d
 
 private theorem diagonalPull_eq_section (p n : ℤ) (hn : n=p+d) :
-    diagonalPull s d p n hn = sectionPull (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) p n hn :=
+    diagonalPull s d p n hn = sectionPull (T := pullback s s) (V := X) (Δ) (j) (first_retracts_diagonal s) s d (normalized_regular s d) p n hn :=
   rfl
 
-private theorem transferSquare {A B C D : Type*}
-    [AddCommGroup A] [AddCommGroup B] [AddCommGroup C] [AddCommGroup D]
-    (L L' : B →+ D) (R R' : A →+ C) (u : A →+ B) (vOp : C →+ D)
-    (hL : L=L') (hR : R=R') (x : A) (h : L' (u x) = vOp (R' x)) : L (u x) = vOp (R x) := by
-  rwa [hL,hR]
-
-private theorem diagonalSection_chern (i : ℕ) (p n : ℤ) (hn : n=(p+i)+d) (x : fieldChow (t) n) :
-    sectionPull (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) p (p+d) rfl
-      (chernAt (EP) (t) b (hP) i (p+d) n (by omega) x) =
-      chernAt E s b h i p (p+i) rfl
-        (sectionPull (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) (p+i) n hn x) :=
-  sectionPull_chern (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) E b h i p n hn x
-
-set_option maxHeartbeats 150000 in
+set_option maxHeartbeats 600000 in
 theorem diagonalPull_chern (i : ℕ) (p n : ℤ) (hn : n=(p+i)+d) (x : fieldChow (t) n) :
     diagonalPull s d p (p+d) rfl (chernAt (EP) (t) b (hP) i (p+d) n (by omega) x) =
       chernAt E s b h i p (p+i) rfl (diagonalPull s d (p+i) n hn x) := by
-  exact transferSquare (diagonalPull s d p (p+d) rfl)
-    (sectionPull (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) p (p+d) rfl)
-    (diagonalPull s d (p+i) n hn)
-    (sectionPull (Δ) (j) (by simp) s d (locallyRegularSequence_diagonal s d) (p+i) n hn)
-    (chernAt (EP) (t) b (hP) i (p+d) n (by omega)) (chernAt E s b h i p (p+i) rfl)
+  exact sectionPull_chern_of_eq (T := pullback s s) (V := X) (Δ) (j) (first_retracts_diagonal s)
+    s d (normalized_regular s d) E b h i p n hn
+    (diagonalPull s d p (p+d) rfl) (diagonalPull s d (p+i) n hn)
     (diagonalPull_eq_section s d p (p+d) rfl) (diagonalPull_eq_section s d (p+i) n hn) x
-    (diagonalSection_chern s d E b h i p n hn x)
-
 
 private theorem exterior_chern_at (i : ℕ) (p a q z w : ℤ) (ha : a=p+i) (hz : z=p+q)
     (hw : w=a+q) (x : fieldChow s a) (y : fieldChow s q) :

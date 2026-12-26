@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GysinChernTransport
 public import TruthMines.Core.Geometry.EtaleMotives.HigherChowChernClasses
 /-! # Refined Gysin maps commute with all Chern classes
+This is Fulton's *Intersection Theory*, second edition, §6.3, Proposition 6.3:
+the bundle is on the test scheme, and its restriction is on the inverse-image center.
 The comparison on projective families uses the intrinsic positive twisting
 sheaf and the genuine Cartesian isomorphism of projectivizations. It does
 not require a regular embedding after base change. -/
