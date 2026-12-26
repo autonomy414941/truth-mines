@@ -63,6 +63,13 @@ theorem trace_transfer (x y z : End K V) : tr (⁅x,y⁆*z) = tr (y*⁅z,x⁆) :
   rw [← lie_skew x y, neg_mul, map_neg, trace_lie_mul_eq, ← lie_skew x z, mul_neg,
     map_neg, neg_neg]
 
+theorem excludes_lowering (heb : ⁅e,f⁆ = h) (hx : x ∈ weakCentralizer A h e)
+    (hne : tr (h*x) ≠ 0) : f ∉ A := by
+  intro hf
+  apply hne
+  rw [← heb, trace_transfer, ← lie_skew x e, mul_neg, map_neg, trace_mul_comm,
+    hx.2.2 _ hf, neg_zero]
+
 variable [CharZero K] [Module ℚ V] [IsScalarTower ℚ K V]
   {R : Subalgebra ℚ (End K V)} {D : End K (End K V)}
 
@@ -97,21 +104,61 @@ theorem transpose_weak (hs : rationalSystem R A h e) (hd : transposeOn R h e D)
     hmul _ hy _ hr', he, trace_mul_comm, ← neg_sub, neg_mul, map_neg, neg_eq_zero] at hn
   exact hn
 
-variable [FiniteDimensional K V] [IsAlgClosed K]
+variable [FiniteDimensional K V]
+
+/-- Rationalize an approximate lowering before the final correction. The
+equations descend because the trace of h against a rational test is rational. -/
+theorem trace_witness (hs : rationalSystem R A h e) (hn : f ∉ R)
+    (hss : h.IsSemisimple) (hhe : ⁅h, e⁆ = (2 : K) • e)
+    (hhf : ⁅h, f⁆ = (-2 : K) • f) (hef : ⁅e, f⁆ = h) :
+    ∃ z ∈ A, ⁅h, z⁆ = 0 ∧ ⁅e, z⁆ ∈ traceAnnihilator A ∧ tr (h*z) ≠ 0 := by
+  have art : IsArtinianRing A := isArtinian_of_tower K (inferInstance : IsArtinian K A)
+  have hh := hs.2.2.1
+  have he := hs.2.2.2.1
+  let H : A := ⟨h, hs.le hh⟩
+  let E : A := ⟨e, hs.le he⟩
+  have hw : ⁅H, E⁆ = (2 : K) • E := Subtype.ext hhe
+  by_contra! none
+  have hi : Function.Injective A.val := fun _ _ h => Subtype.ext h
+  obtain ⟨w, hw0, hw1⟩ := approximation A.val hi (h := H) hss hw (by
+    intro z hz hz'
+    exact none z.val z.property (congrArg Subtype.val hz) (fun y hy => hz' ⟨y, hy⟩))
+  obtain ⟨b, hb, hb0, hbt⟩ := descended_tests hs w.property (c := -2) (congrArg Subtype.val hw0)
+  let B : A := ⟨b, hs.le hb⟩
+  have hwtest (a : End K V) (ha : a ∈ R) : tr (w.val * ⁅a,e⁆) = tr (h*a) := by
+    have ht : tr ((⁅e,w.val⁆ - h)*a) = 0 := trace_of_mem_jacobson A.val hw1 ⟨a, hs.le ha⟩
+    rw [sub_mul, map_sub, trace_transfer, sub_eq_zero] at ht
+    exact ht
+  have hnull : ⁅e,b⁆ - h ∈ traceAnnihilator A := by
+    apply hs.null
+    intro a ha
+    have hat := hwtest a ha
+    obtain ⟨q, hq⟩ := hs.2.1 _ (R.mul_mem hh ha)
+    rw [sub_mul, map_sub, trace_transfer, hbt _ (rational_bracket ha he) ⟨q, hat.trans hq⟩,
+      hat, sub_self]
+  have bj : ⁅E,B⁆ - H ∈ Ring.jacobson A :=
+    mem_jacobson_of_trace A.val hi _ fun a => hnull a a.property
+  obtain ⟨a, ha, haf⟩ := lowering_of_approximation A.val (b := f)
+    (R := R.comap (A.val.restrictScalars ℚ)) hw
+    (show ⁅H, B⁆ = (-2 : K) • B from Subtype.ext hb0) bj IsSemiprimaryRing.isNilpotent he hb hhf hef
+  exact hn (haf ▸ (show A.val a ∈ R from ha))
+
+variable [IsAlgClosed K]
 
 theorem signed_witness (hs : rationalSystem R A h e) (hd : transposeOn R h e D)
-    (hf : f ∉ A) (hss : h.IsSemisimple)
+    (hf : f ∉ R) (hss : h.IsSemisimple)
     (hhe : ⁅h,e⁆ = (2 : K) • e) (hhf : ⁅h,f⁆ = (-2 : K) • f) (hef : ⁅e,f⁆ = h) :
     ∃ y ∈ R, y ∈ weakCentralizer A h e ∧
       ∃ q : ℚ, 0 < q ∧ tr (h*y) = (q : K) ∧ tr (D y*y) = -(q : K) := by
   have hr := hs.2.2.1
-  obtain ⟨w, hw, hw0, hw1, hw2⟩ := trace_witness (hs.le hr) (hs.le hs.2.2.2.1)
-    hf hss hhe hhf hef
+  obtain ⟨w, hw, hw0, hw1, hw2⟩ := trace_witness hs hf hss hhe hhf hef
   let B := weakCentralizer A h e
   have hc : ∀ b ∈ B, h*b = b*h := fun b hb => sub_eq_zero.mp hb.2.1
   obtain ⟨z, hz, hp, q, hq, ht⟩ := positive_trace_projection B hc
     (fun p hpb => grading_projection_trace hs.2.2.2.2 (hc p hpb)) ⟨w, ⟨hw, hw0, hw1⟩, hw2⟩
-  obtain ⟨y, hy, hyc, hty⟩ := descended_tests hs hz.1 (hc z hz)
+  obtain ⟨y, hy, hyc, hty⟩ := descended_tests hs hz.1
+    (c := 0) (by rw [hc z hz, sub_self, zero_smul])
+  rw [zero_smul, sub_eq_zero] at hyc
   have hy' := weak_descent hs hz hy hyc hty
   have hyt : tr (h*y) = (q : K) := by
     rw [trace_mul_comm, hty h hr ⟨q, (trace_mul_comm K z h).trans ht⟩,

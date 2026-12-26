@@ -88,10 +88,11 @@ theorem rationalSystem.null (hs : rationalSystem R A h e)
   | smul c a _ ha => rw [mul_smul_comm, map_smul, ha, smul_zero]
 
 omit [FiniteDimensional K V] in
-theorem descended_tests (hs : rationalSystem R A h e) (hz : z ∈ A) (hc : h*z = z*h) :
-    ∃ y ∈ R, h*y = y*h ∧ ∀ a ∈ R,
+theorem descended_tests (hs : rationalSystem R A h e) (hz : z ∈ A) {c : K}
+    (hc : h*z - z*h = c • z) :
+    ∃ y ∈ R, h*y - y*h = c • y ∧ ∀ a ∈ R,
       (∃ q : ℚ, trace K V (z*a) = (q : K)) → trace K V (y*a) = trace K V (z*a) := by
-  obtain ⟨F, hF, hFc, hFi⟩ := grading_cut hs.2.2.2.2
+  obtain ⟨F, hF, hFc, hFi⟩ := grading_cut hs.2.2.2.2 c
   change z ∈ A.toSubmodule at hz
   rw [← hs.1] at hz
   obtain ⟨y, hy, ht⟩ := rational_descent R.toSubmodule hz

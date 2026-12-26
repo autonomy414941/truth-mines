@@ -4,8 +4,7 @@ public import Mathlib.Algebra.Lie.AdjointAction.Basic
 public import Mathlib.RingTheory.Artinian.Ring
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 
 /-!
 # Lefschetz strings in a filtered algebra
@@ -177,15 +176,6 @@ theorem reflect_power (he : ⁅h, e⁆ = (2 : K) • e)
     obtain ⟨m, hm⟩ := end_of_string (by norm_num : (2 : K) ≠ 0) he hw
     exact injective_layer he hf hr (ih <| Ideal.pow_le_pow_right (Nat.le_succ j) hfx)
       hw hk hm hfx
-
-theorem injective_power (he : ⁅h, e⁆ = (2 : K) • e)
-    (hf : ⁅h, f⁆ = (-2 : K) • f) (hr : ⁅e, f⁆ - h ∈ J) (hn : IsNilpotent J)
-    {w k : ℕ} (hw : ⁅h, x⁆ = (w : K) • x) (hk : k ≤ w)
-    (hfx : (D f ^ k) x = 0) : x = 0 := by
-  obtain ⟨j, hj⟩ := hn
-  have hx := reflect_power he hf hr hw hk (j := j) (by rw [hfx]; exact zero_mem _)
-  rw [hj] at hx
-  exact hx
 
 omit [CharZero K] [FiniteDimensional K B] [J.IsTwoSided] in
 theorem swap_error (hr : ⁅e, f⁆ - h ∈ J) : ⁅f, e⁆ - -h ∈ J := by

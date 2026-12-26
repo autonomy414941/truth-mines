@@ -62,10 +62,13 @@ theorem unsigned_lift (hs : s ∈ C) (hse : s * E = -(E * s)) (hx : x ∈ ambien
   · rw [mul_add, add_sub_cancel_left]
     exact null_mul hs hb
 
-theorem radical_lift [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
+variable [CharZero K] [Module ℚ U] [IsScalarTower ℚ K U]
+
+theorem radical_lift (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
     (hhe : ⁅H, E⁆ = (2 : K) • E) (hhf : ⁅H, F⁆ = (-2 : K) • F) (hef : ⁅E, F⁆ = H)
-    (hx : x ∈ C) (hx0 : ⁅H, x⁆ = 0) (hx1 : ⁅E, x⁆ ∈ traceAnnihilator C) :
-    ∃ y ∈ C, ⁅E, y⁆ = 0 ∧ x - y ∈ traceAnnihilator C := by
+    (hx : x ∈ C) (hx0 : ⁅H, x⁆ = 0) (hx1 : ⁅E, x⁆ ∈ traceAnnihilator C)
+    {N : Subalgebra ℚ (End K U)} (hen : E ∈ N) (hfn : F ∈ N) (hxn : x ∈ N) :
+    ∃ y ∈ N, y ∈ C ∧ ⁅H, y⁆ = 0 ∧ ⁅E, y⁆ = 0 ∧ x - y ∈ traceAnnihilator C := by
   have art : IsArtinianRing C := isArtinian_of_tower K (inferInstance : IsArtinian K C)
   let h : C := ⟨H, hh⟩
   let e : C := ⟨E, he⟩
@@ -73,44 +76,29 @@ theorem radical_lift [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
   let z : C := ⟨x, hx⟩
   have j : ⁅e, z⁆ ∈ Ring.jacobson C :=
     mem_jacobson_of_trace C.val (fun _ _ h => Subtype.ext h) _ fun b => hx1 b b.2
-  obtain ⟨y, _, hy, hy'⟩ := exact_primitive_lift
+  obtain ⟨y, hyn, hy0, hy, hy'⟩ := exact_primitive_lift (R := N.comap (C.val.restrictScalars ℚ))
     (show ⁅h, e⁆ = (2 : K) • e from Subtype.ext hhe)
     (show ⁅h, f⁆ = (-2 : K) • f from Subtype.ext hhf)
-    (show ⁅e, f⁆ = h from Subtype.ext hef) IsSemiprimaryRing.isNilpotent
+    (show ⁅e, f⁆ = h from Subtype.ext hef) IsSemiprimaryRing.isNilpotent hen hfn
+    (show z ∈ N.comap (C.val.restrictScalars ℚ) from hxn)
     (show ⁅h, z⁆ = 0 from Subtype.ext hx0) j
-  exact ⟨y.val, y.property, congrArg Subtype.val hy, fun a ha => trace_of_mem_jacobson C.val hy' ⟨a, ha⟩⟩
+  exact ⟨y.val, hyn, y.property, congrArg Subtype.val hy0, congrArg Subtype.val hy,
+    fun a ha => trace_of_mem_jacobson C.val hy' ⟨a, ha⟩⟩
 
-theorem zero_defect [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
+theorem zero_defect (hh : H ∈ C) (he : E ∈ C) (hf : F ∈ C)
     (hhe : ⁅H, E⁆ = (2 : K) • E) (hhf : ⁅H, F⁆ = (-2 : K) • F) (hef : ⁅E, F⁆ = H)
     (hs : s ∈ C) (hss : s * s = 1) (hsh : s * H = H * s) (hse : s * E = -(E * s)) :
-    numericalPrimitive C H E ≤ (ker (plusAction E) ⊓ C.toSubmodule) ⊔ traceAnnihilator C := by
-  rintro x ⟨⟨hx, hx0⟩, hx1⟩
+    internalRepair C H E F s := by
+  rintro N hsn hen hfn x hxn ⟨⟨hx, hx0⟩, hx1⟩
   have hr : ⁅E, s*x⁆ ∈ traceAnnihilator C := by
     rw [(signed_bracket hse x).1]
     exact null_mul (C.neg_mem hs) hx1
-  obtain ⟨y, hyc, hy, hy'⟩ := radical_lift hh he hf hhe hhf hef (C.mul_mem hs hx)
-    (signed_weight hsh hx0) hr
-  refine Submodule.mem_sup.mpr ⟨s*y, ⟨?_, C.mul_mem hs hyc⟩, s*(s*x-y), null_mul hs hy', ?_⟩
-  · change plusAction E (s*y) = 0
-    rw [(signed_bracket hse y).2, hy, mul_zero]
-  · rw [mul_sub, ← mul_assoc, hss, one_mul, add_sub_cancel]
-
-theorem trace_witness [CharZero K] (hh : H ∈ C) (he : E ∈ C) (hn : F ∉ C)
-    (hss : H.IsSemisimple) (hhe : ⁅H, E⁆ = (2 : K) • E)
-    (hhf : ⁅H, F⁆ = (-2 : K) • F) (hef : ⁅E, F⁆ = H) :
-    ∃ z ∈ C, ⁅H, z⁆ = 0 ∧ ⁅E, z⁆ ∈ traceAnnihilator C ∧ trace K U (H*z) ≠ 0 := by
-  have art : IsArtinianRing C := isArtinian_of_tower K (inferInstance : IsArtinian K C)
-  let h : C := ⟨H, hh⟩
-  let e : C := ⟨E, he⟩
-  have hw : ⁅h, e⁆ = (2 : K) • e := Subtype.ext hhe
-  by_contra! none
-  have hi : Function.Injective C.val := fun _ _ h => Subtype.ext h
-  obtain ⟨b, hb, hb'⟩ := approximation C.val hi (h := h) hss hw (by
-    intro z hz hz'
-    exact none z.val z.property (congrArg Subtype.val hz) (fun y hy => hz' ⟨y, hy⟩))
-  obtain ⟨a, ha⟩ := lowering_of_approximation C.val (b := F) hw hb hb'
-    IsSemiprimaryRing.isNilpotent hhf hef
-  exact hn (ha ▸ (show C.val a ∈ C from a.property))
+  obtain ⟨y, hyn, hyc, hy0, hy, hy'⟩ := radical_lift hh he hf hhe hhf hef (C.mul_mem hs hx)
+    (signed_weight hsh hx0) hr hen hfn (N.mul_mem hsn hxn)
+  refine ⟨s*y, N.mul_mem hsn hyn, C.mul_mem hs hyc, sub_eq_zero.mp (signed_weight hsh hy0), ?_, ?_⟩
+  · rw [(signed_bracket hse y).2, hy, mul_zero]
+  · have hp := null_mul hs hy'
+    rwa [mul_sub, ← mul_assoc, hss, one_mul] at hp
 
 end
 end TruthMines.Results.LefschetzPrimitiveLifting
