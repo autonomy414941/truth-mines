@@ -7,6 +7,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterCharts
 
 The diagram uses the graded coefficient-restriction maps on **all** affine opens.
 The colimit here is in schemes; no separation or finiteness of the centre is required. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup

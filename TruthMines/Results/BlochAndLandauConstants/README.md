@@ -33,26 +33,40 @@ All definitions in [`Statement.lean`](Statement.lean) match the standard Mathlib
 1. **Hyperbolic maximization and Klein-four symmetry reduction** (`le_blochConstant_of_normalized`, `le_blochConstant_of_symm_normalized`): via disk automorphisms $\phi_b(w) = (w + b) / (1 + \bar{b} w)$, extremal maximization of $(1 - \|z\|^2)\|f'(z)\|$ on a concentric subdisk, and rotational plus complex-conjugation normalization, any Bloch-constant witness reduces to a Bloch-normalized holomorphic map $G$ with $G(0) = 0$, $G'(0) = 1$, $a_2(G') = -r_2$ for $r_2 \in [0, 1]$, and $a_3(G') = u_3 + i v_3$ with $u_3, v_3 \ge 0$.
 2. **Universal dual-LP third-coefficient bound and radial minorants** (`norm_taylorCoeff_three_le_of_cert`, `thirdCoeffUpper_cert`, `radial_integral_ge_affine_of_cert`): $2^{160}$-scaled biased-`Nat` dual linear-programming certificates over stereographic unit-circle test rows (`DualCertificate.lean`) bound $\|a_3(G')\| \le \frac{33}{10}$ universally and produce rigorous affine lower bounds on radial real-part integrals and directional derivatives, with analytic Cauchy tail bounds beyond truncation degree $K = 220$.
 3. **Four-strip multi-radius partition over $\|a_3(G')\| \in [0, 33/10]$**:
-   * **Inner strip** (`InnerStripCert.lean`, $\|a_3\| \in [0, 11/50]$, integration radius $r = \frac{1467}{2500} = 0.5868$): closed-form analytic center shift (`schlicht_disk_of_analytic_strip_cert`, requiring zero 3D branch-and-bound boxes) paired with three radial positivity slice-chain shards proving $\operatorname{Re} G'(z) > 0$ on $\mathrm{ball}(0, r)$.
-   * **Low-mid strip** (`LowMidStripCert.lean`, $\|a_3\| \in (11/50, 9/20]$, radius $r = \frac{5841}{10000} = 0.5841$): closed-form analytic center shift paired with three radial positivity slice-chain shards.
-   * **High-mid strip** (`HighMidStripCert.lean`, $\|a_3\| \in (9/20, 39/50]$, radius $r = \frac{2904}{5000} = 0.5808$): $2^{40}$-scaled fixed-point 3D `(r₂, u₃, v₃)` primal branch-and-bound tree (`PPrimalTree`) with 8-octant Chebyshev unit-circle arc trees (`schlicht_disk_of_tree_strip_cert`), two radial positivity shards, and four integral-minorant shards.
-   * **Outer strip** (`OuterStripCert.lean`, $\|a_3\| \in (39/50, 33/10]$, radius $r = \frac{28867513}{50000000} < \frac{1}{\sqrt{3}}$): positivity $\operatorname{Re} G'(z) > 0$ directly from Bonk's distortion theorem (`bonk_re_pos`), combined with a 3D `PPrimalTree` certificate over twelve integral-minorant shards.
+   * **Inner strip** (`InnerStripCert.lean`, $\|a_3\| \in [0, 11/50]$, integration radius $r = \frac{1467}{2500} = 0.5868$): closed-form analytic center shift (`schlicht_disk_of_analytic_strip_cert`, requiring zero 3D branch-and-bound boxes) paired with three radial positivity slice chains proving $\operatorname{Re} G'(z) > 0$ on $\mathrm{ball}(0, r)$.
+   * **Low-mid strip** (`LowMidStripCert.lean`, $\|a_3\| \in (11/50, 9/20]$, radius $r = \frac{5841}{10000} = 0.5841$): closed-form analytic center shift paired with three radial positivity slice chains.
+   * **High-mid strip** (`HighMidStripCert.lean`, $\|a_3\| \in (9/20, 39/50]$, radius $r = \frac{2904}{5000} = 0.5808$): $2^{40}$-scaled fixed-point 3D `(r₂, u₃, v₃)` primal branch-and-bound tree (`PPrimalTree`) with 8-octant Chebyshev unit-circle arc trees (`schlicht_disk_of_tree_strip_cert`), two radial positivity chains, and four integral-minorant triples.
+   * **Outer strip** (`OuterStripCert.lean`, $\|a_3\| \in (39/50, 33/10]$, radius $r = \frac{28867513}{50000000} < \frac{1}{\sqrt{3}}$): positivity $\operatorname{Re} G'(z) > 0$ directly from Bonk's distortion theorem (`bonk_re_pos`), combined with a 3D `PPrimalTree` certificate over twelve integral-minorant triples.
 
-## Primal certificate encoding
+## Certificate encoding
 
-Each certified box gives its center and radius followed by eight hexadecimal
-natural numbers in octant order. Read each number from the low end in preorder.
-A zero bit splits the current interval into its left and right halves. A one bit
-followed by six bits gives the index used for both minorants at a leaf. The
-initial interval is $[0, 3/4]$ and the maximum depth is nine.
+The point and integral checks use one outward-rounded power recurrence
+(`buildPowerDList`). The initial power is $1$ or $r$, and the divisor at
+degree $k$ is $1$ or $k+1$, respectively. Nine bisections on the thousandths grid
+select the radii for `buildCauchyTableAux`, comparing the exact integer
+denominators at adjacent grid points. The equality `certBTable_eq` checks that
+the recurrence succeeds. Each group of up to eight dual rows stores the
+exact stereographic parameters and dyadic weights. See `RowSpec.fromBlocks`
+in [SharedCertData](SharedCertData.lean) for the field layout.
 
-`PArcTree.unpack` reconstructs the transverse bounds from the dyadic endpoints
-using five integer Newton steps. These bounds are candidate witnesses. The
-original checker verifies their squared inequalities and both minorant tests on
-every arc. Each small subtree is checked by `decide +kernel`. The three
-`PrimalShard` combinators then assemble the proofs along the specified axes.
+Each primal subtree has a type fixing the six dyadic endpoints of its
+domain. `PPrimalTree.fromWords` reads a preorder traversal one hexadecimal
+digit at a time, low end first. Digits 0–2 split the corresponding axis,
+3 reads one box word, 4–5 exclude the lower and upper bands and 6–C
+specify linear cuts. The first three 40-bit fields of a box word store
+the first coordinate, the absolute value of the nonpositive second
+coordinate and the radius. Remaining bits encode eight octants in order.
 
-## Architecture (39 Modules)
+On each octant start at $[0,3/4]$. A low bit of zero splits the arc.
+Low bits `01` reuse the previous minorant index (initially zero), while
+`11` reads a new six-bit index. The depth bound is nine. Integer Newton
+steps propose transverse endpoints. The kernel checks both square
+inequalities, both minorant bounds and coverage on the reconstructed
+trees via `decide +kernel`. The `PrimalShard` split operations combine
+the verified subtrees. No correctness assumption on the encoding or the
+Newton steps is required.
+
+## Architecture (20 Modules)
 
 | Module | Contents |
 | --- | --- |
@@ -65,9 +79,9 @@ every arc. Each small subtree is checked by `decide +kernel`. The three
 | [`DualCertificate.lean`](DualCertificate.lean) | Soundness of biased-`Nat` dual-LP evaluation (`evalRowsBiasedCached_sound`), `norm_taylorCoeff_three_le_of_cert`, `radial_integral_ge_affine_of_cert`, `schlicht_disk_of_analytic_strip_cert`, and `checkSliceChainCached_sound` |
 | [`PrimalTree.lean`](PrimalTree.lean) | Soundness of `PVal` interval arithmetic, 8-octant unit-circle arc covers (`checkPOctantTrees_sound`), 3D primal branch-and-bound (`checkPPrimalTree_sound`), and `schlicht_disk_of_tree_strip_cert` |
 | [`SharedCertData.lean`](SharedCertData.lean) | Target rational radius $44841271 / 100000000$, degree-$220$ Cauchy tail table (`certSden_eq`, `certBTable_eq`), and universal $\|a_3\| \le 33/10$ dual certificate (`thirdCoeffUpper_cert`) |
-| [`InnerPos*Cert.lean`](InnerPosInnerOriginCert.lean) (3 modules), [`InnerStripCert.lean`](InnerStripCert.lean) | Inner-strip ($\|a_3\| \le 11/50$, $r = 1467/2500$) radial positivity slice-chain shards (`InnerOrigin`, `LowerMid`, `Central`) and analytic-center certificate |
-| [`LowMidPos*Cert.lean`](LowMidPosInnerOriginCert.lean) (3 modules), [`LowMidStripCert.lean`](LowMidStripCert.lean) | Low-mid-strip ($\|a_3\| \in (11/50, 9/20]$, $r = 5841/10000$) radial positivity slice-chain shards (`InnerOrigin`, `LowerMid`, `Central`) and analytic-center certificate |
-| [`HighMidPos*Cert.lean`](HighMidPosInnerOriginCert.lean) (2 modules), [`HighMidMin*Cert.lean`](HighMidMinPrimaryCert.lean) (4 modules), [`HighMidStripCert.lean`](HighMidStripCert.lean) | High-mid-strip ($\|a_3\| \in (9/20, 39/50]$, $r = 2904/5000$) positivity shards (`InnerOrigin`, `LowerMid`), minorant shards (`Primary`, `Boundary`, `NearSteep`, `MidSteep`), and 3D `PPrimalTree` certificate |
-| [`OuterMin*Cert.lean`](OuterMinPrimaryCert.lean) (12 modules), [`OuterStripCert.lean`](OuterStripCert.lean) | Outer-strip ($\|a_3\| \in (39/50, 33/10]$, $r = 28867513/50000000$) minorant shards (`Primary`, `Boundary`, `NearSteep`, `MidSteep`, `FarSteep`, `Moderate`, `Broad`, `Wide`, `Positive`, `FarPositive`, `Extreme`, `OuterTail`) and 3D `PPrimalTree` certificate |
+| [`InnerStripCert.lean`](InnerStripCert.lean) | Inner-strip ($\|a_3\| \le 11/50$, $r = 1467/2500$) radial positivity slice chains (`InnerOrigin`, `LowerMid`, `Central`) and analytic-center certificate |
+| [`LowMidStripCert.lean`](LowMidStripCert.lean) | Low-mid-strip ($\|a_3\| \in (11/50, 9/20]$, $r = 5841/10000$) radial positivity slice chains (`InnerOrigin`, `LowerMid`, `Central`) and analytic-center certificate |
+| [`HighMidPositivity.lean`](HighMidPositivity.lean), [`HighMidMinorants.lean`](HighMidMinorants.lean), [`HighMidStripCert.lean`](HighMidStripCert.lean) | High-mid-strip ($\|a_3\| \in (9/20, 39/50]$, $r = 2904/5000$) positivity chains (`InnerOrigin`, `LowerMid`), minorant triples (`Primary`, `Boundary`, `NearSteep`, `MidSteep`), and 3D `PPrimalTree` certificate |
+| [`OuterSteepMinorants.lean`](OuterSteepMinorants.lean), [`OuterWideMinorants.lean`](OuterWideMinorants.lean), [`OuterTailMinorants.lean`](OuterTailMinorants.lean), [`OuterStripCert.lean`](OuterStripCert.lean) | Outer-strip ($\|a_3\| \in (39/50, 33/10]$, $r = 28867513/50000000$) minorant triples (`Primary`, `Boundary`, `NearSteep`, `MidSteep`, `FarSteep`, `Moderate`, `Broad`, `Wide`, `Positive`, `FarPositive`, `Extreme`, `OuterTail`) and 3D `PPrimalTree` certificate |
 | [`MainTheorem.lean`](MainTheorem.lean) | Assembly of all four strips into `blochConstant_ge_rational`, `blochConstant_lower_bound_improved`, `blochConstant_gt_wikstrom_2026`, `blochConstant_lower_bound`, and induced bounds on $\mathcal{B}_\infty, \mathcal{B}_u, \mathcal{L}$ |
 | [`Solution.lean`](Solution.lean) | Exports machine-checked proofs for all six `Claim.*` declarations in `Statement.lean` |
