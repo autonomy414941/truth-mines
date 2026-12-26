@@ -110,11 +110,12 @@ theorem exists_boundedConstituent_seed
 
 /-- The Banach realization is genuinely generic and hyperspecial fixed
 at almost every finite place. -/
-theorem exists_boundedConstituent_cofiniteFixed_seed
+theorem exists_boundedConstituent_cofiniteFixed_seed_with_convolution
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (S : ClosedSubmodule ℂ (cuspHilbert μ))
     (hS : IsClosedInvariant (cuspHilbertAction μ hn χ) S) (hS₀ : S≠⊥) :
-    ∃ f : boundedConstituent χ μ S,
+    ∃ f : boundedConstituent χ μ S,∃ T : RestrictedGLTest n K,∃ φ : boundedCusp n K,
+      f.val=boundedCuspConvolution μ T φ ∧
       (∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup n v,
         boundedConstituentAction χ μ hn S hS (placeGLEmbed n (.fin v) k.val) f=f) ∧
       ∃ g,globalWhittakerCoeff f.val.val g≠0 := by
@@ -126,12 +127,25 @@ theorem exists_boundedConstituent_cofiniteFixed_seed
       ext x
       exact congrFun hzero x
     exact hne (by rw [h₀,map_zero])
-  refine ⟨f,?_,exists_globalWhittakerCoeff_ne_zero hn f.val.property hF⟩
+  refine ⟨f,T,φ,he,?_,exists_globalWhittakerCoeff_ne_zero hn f.val.property hF⟩
   filter_upwards [boundedCuspConvolution_cofinite_fixed μ T φ] with v hv k
   apply Subtype.ext
   change boundedCuspRightAction n K (placeGLEmbed n (.fin v) k.val) f.val=f.val
   rw [he]
   exact hv k
+
+/-- The same genuine generic seed, without the explicit smoothing witness. -/
+theorem exists_boundedConstituent_cofiniteFixed_seed
+    (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
+    (S : ClosedSubmodule ℂ (cuspHilbert μ))
+    (hS : IsClosedInvariant (cuspHilbertAction μ hn χ) S) (hS₀ : S≠⊥) :
+    ∃ f : boundedConstituent χ μ S,
+      (∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup n v,
+        boundedConstituentAction χ μ hn S hS (placeGLEmbed n (.fin v) k.val) f=f) ∧
+      ∃ g,globalWhittakerCoeff f.val.val g≠0 := by
+  obtain ⟨f,T,φ,he,hf,hnon⟩ :=
+    exists_boundedConstituent_cofiniteFixed_seed_with_convolution μ hn χ hχ S hS hS₀
+  exact ⟨f,hf,hnon⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
