@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolsky
+public import TruthMines.Results.SubextremalKerrHorizonGluing.Defs
 
 /-!
 # Subextremal Kerr Horizon Conformal Uniformization and Full-Spin Operator Invertibility
