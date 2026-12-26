@@ -10,6 +10,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChernAction
 open Projectivization Projectivization.Relative ProjectiveSpace ChowPush
 @[expose] public noncomputable section
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
@@ -89,7 +90,7 @@ theorem chowChern_exterior (i : ℕ) (p q : ℤ) (x : fieldChow s (p+i)) (y : fi
       change (CycleDimensionFunction.ofField t).dim ((pointClosure Y w).inclusion (genericPoint _)) = _
       rwa [pointClosure_generic]
     have e' := pushPointClosure t w q hw
-    subst q
+    cases e
     simp only [F,G,C,AddMonoidHom.comp_apply]
     rw [←e']
     exact properExterior_chern s t E d h W.inclusion i p x

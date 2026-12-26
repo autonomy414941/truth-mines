@@ -17,7 +17,7 @@ variable {k : Type u} [Field k] {U V : Scheme.{u}}
     [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
     [LocallyOfFiniteType t] [QuasiCompact t] [IsSeparated t] (d : ℕ) (h : HasLocalFrames E d)
 
-theorem chernAt_iso (F : V.Modules) (hF : HasLocalFrames F d) (a : E≅F) (i : ℕ)
+theorem chernAt_iso [AlgebraicGeometry.IsNoetherian V] (F : V.Modules) (hF : HasLocalFrames F d) (a : E≅F) (i : ℕ)
     (p n : ℤ) (hn : n=p+i) (x : fieldChow t n) :
     chernAt E t d h i p n hn x = chernAt F t d hF i p n hn x := by
   let u := Graded.single t n x
@@ -27,7 +27,7 @@ theorem chernAt_iso (F : V.Modules) (hF : HasLocalFrames F d) (a : E≅F) (i : �
 
 /-- On a line sheaf the first degree operation is the actual Cartier action
 constructed using rational equivalence, with its ordinary sign. -/
-theorem chernAt_line (M : V.Modules) (hM : IsRankOneSchemeModule M)
+theorem chernAt_line [AlgebraicGeometry.IsNoetherian V] (M : V.Modules) (hM : IsRankOneSchemeModule M)
     (p : ℤ) (x : fieldChow t (p+1)) :
     chernAt M t 1 ((hasLocalFrames_one M).mpr hM) 1 p (p+1) (by simp) x =
       separatedChowCap t p hM x := by
