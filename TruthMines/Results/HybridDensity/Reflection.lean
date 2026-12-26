@@ -30,16 +30,43 @@ def reflects (F : Family d) (R a : ℝ) : Prop :=
 theorem twist_height_ge_one (x : Twist) (v : ℝ) : 1 ≤ (x.q : ℝ) * (1 + |v|) :=
   one_le_mul_of_one_le_of_one_le (by exact_mod_cast x.pos) (by simp)
 
-theorem Family.Admissible.reflection_bound (h : F.Admissible)
-    {a : ℝ} (ha : 1 / 2 < a) (ha' : a ≤ 3 / 4) :
-    ∃ R : ℝ, 1 ≤ R ∧ reflects F R a := by
+private theorem shift_gap (S : Finset ℂ) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/4 ∧ ∀ κ ∈ S, -1/2 < κ.re → δ ≤ 1/2 + κ.re := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => exact ⟨1/4,by norm_num,le_rfl,by simp⟩
+  | @insert a S _ ih =>
+    obtain ⟨δ,hδ,hδ',h⟩ := ih
+    by_cases ha : -1 / 2 < a.re
+    · refine ⟨min δ (1/2+a.re),lt_min hδ (by linarith),(min_le_left _ _).trans hδ',?_⟩
+      intro κ hκ hk
+      rcases mem_insert.mp hκ with rfl | hm
+      · exact min_le_right _ _
+      exact (min_le_left _ _).trans (h κ hm hk)
+    refine ⟨δ,hδ,hδ',?_⟩
+    intro κ hκ hk
+    rcases mem_insert.mp hκ with rfl | hm
+    · exact (ha hk).elim
+    exact h κ hm hk
+
+/-- The finite set of shifts gives uniformity as the abscissa tends to
+the critical line from the left. -/
+theorem Family.Admissible.uniform_reflection (h : F.Admissible) :
+    ∃ R : ℝ, 1 ≤ R ∧ reflects F R (1/2) := by
   obtain ⟨A, hA, hq⟩ := h.level
   obtain ⟨S, hS⟩ := h.arch
   let K := 1 + ∑ κ ∈ S, ‖κ‖
   have hK : 1 ≤ K := le_add_of_nonneg_right (sum_nonneg fun _ _ => norm_nonneg _)
-  obtain ⟨C, hC, hΓ⟩ := archimedean_ratio ha ha' hK
+  obtain ⟨δ,hδ,hδ',hgap⟩ := shift_gap S
+  obtain ⟨C, hC, hΓ⟩ := archimedean_ratio_gap hδ hδ' hK
   refine ⟨A ^ 2 * C ^ d, one_le_mul_of_one_le_of_one_le (one_le_pow₀ hA) (one_le_pow₀ hC), ?_⟩
   intro x hx s hs hs'
+  rcases lt_or_eq_of_le hs' with hlt | heq
+  case inr =>
+    have he : 1 - conj s = s := by apply Complex.ext <;> simp; linarith
+    rw [he,heq,show (1/2:ℝ)-(1-1/2) = 0 by norm_num,mul_zero,Real.rpow_zero,mul_one]
+    exact le_mul_of_one_le_left (norm_nonneg _)
+      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hA) (one_le_pow₀ hC))
   let e := 1 / 2 - s.re
   have he : 0 ≤ e := by unfold e; linarith
   have he2 : e ≤ 2 := by unfold e; linarith
@@ -54,7 +81,8 @@ theorem Family.Admissible.reflection_bound (h : F.Admissible)
       (single_le_sum (f := fun κ => ‖κ‖) (fun _ _ => norm_nonneg _) (hS x hx j).1).trans
         (le_add_of_nonneg_left zero_le_one)
     refine (prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j _ =>
-      hΓ (F.shift x j) s (hS x hx j).2 (hb j) hs hs')).trans ?_
+      hΓ (F.shift x j) s (hS x hx j).2 (hb j) hs (by linarith)
+        (by linarith [hgap _ (hS x hx j).1 (hS x hx j).2]))).trans ?_
     rw [prod_const, card_univ, Fintype.card_fin, mul_pow, mul_comm (d : ℝ),
       Real.rpow_mul_natCast (by positivity)]
   rw [h.norm_reflection hx (by linarith : s.re < 1 / 2)]
@@ -63,6 +91,12 @@ theorem Family.Admissible.reflection_bound (h : F.Admissible)
   rw [Real.mul_rpow (by positivity : 0 ≤ (x.q : ℝ)) (by positivity : 0 ≤ 1 + |s.im|)]
   unfold e
   exact le_of_eq (by ring)
+
+theorem Family.Admissible.reflection_bound (h : F.Admissible)
+    {a : ℝ} (ha : 1 / 2 < a) (ha' : a ≤ 3 / 4) :
+    ∃ R : ℝ, 1 ≤ R ∧ reflects F R a := by
+  obtain ⟨R,hR,hr⟩ := h.uniform_reflection
+  exact ⟨R,hR,fun x hx s hs hs' => hr x hx s hs (by linarith [ha'])⟩
 
 def hasGrowth (F : Family d) (B : ℝ) : Prop :=
   ∀ x ∈ F.twists, ∀ s : ℂ, 1 / 8 ≤ s.re → s.re ≤ 4 →
