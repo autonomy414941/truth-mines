@@ -27,12 +27,14 @@ def germ (h : Background κ α r)
   simp only [join, hx]
 
 def sq (h : Background κ α r) : Background κ (α + α) (fun x => r x ^ 2) := by
+  refine ⟨convolution h.val h.val, ?_⟩
   simp_rw [pow_two]
-  exact h.realMul h rfl
+  exact (h.realMul h rfl).spec
 
 def cube (h : Background κ α r) : Background κ (α + α + α) (fun x => r x ^ 3) := by
+  refine ⟨convolution (convolution h.val h.val) h.val, ?_⟩
   simp_rw [show ∀ x : ℝ, x ^ 3 = x ^ 2 * x from fun x => pow_succ x 2]
-  exact h.sq.realMul h rfl
+  exact (h.sq.realMul h rfl).spec
 
 def scale (c : ℝ) (h : Background κ α r) : Background κ α (fun x => c * r x) :=
   (constant κ c).realMul h (zero_add _)
