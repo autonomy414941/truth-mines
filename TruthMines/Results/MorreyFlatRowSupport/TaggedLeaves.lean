@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.TaggedTree
+public import TruthMines.Results.MorreyFlatRowSupport.TaggedForget
 import TruthMines.Results.MorreyFlatRowSupport.TreeMoments
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith

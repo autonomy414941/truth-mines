@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MorreyFlatRowSupport.Statement
+public import TruthMines.Results.MorreyFlatRowSupport.Domain
 public import Mathlib.Data.Finsupp.Basic
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 
@@ -37,24 +37,5 @@ inductive FiniteLaminate (S : Set Mat₂) : ℝ → Mat₂ → AtomicMass → Pr
       (barycentre : (u + v) • C = u • A + v • B) :
       FiniteLaminate S (u + v) C (μ + ν)
 
-namespace Claim
-
-/-- A finite nonnegative measure centred at `A₀` commutes with the determinant
-iff it admits exact finite laminate completion by changing only the masses
-on its mean-first-row plane. The rooted tree contains the unaltered original
-measure, the correction has the same barycentre, and its support has linear
-size in the original support. -/
-def finiteLaminateCompletion : Prop :=
-  ∀ (P K : Set Row) (A₀ : Mat₂) (μ : AtomicMass),
-    IsOpen P → Convex ℝ P → IsOpen K → Convex ℝ K → A₀ ∈ rowCylinder P K →
-    (∀ A, 0 ≤ μ A) → 0 < μ.mass → (∀ A ∈ μ.support, A ∈ rowCylinder P K) →
-    μ.moment = μ.mass • A₀ →
-    (μ.detMoment = μ.mass * A₀.det ↔
-      ∃ ν : AtomicMass, (∀ A, 0 ≤ ν A) ∧
-        (∀ A ∈ ν.support, A ∈ rowCylinder P K ∧ A 0 = A₀ 0) ∧
-        ν.moment = ν.mass • A₀ ∧ ν.support.card ≤ 2 * μ.support.card - 1 ∧
-        FiniteLaminate (rowCylinder P K) (μ.mass + ν.mass) A₀ (μ + ν))
-
-end Claim
 end TruthMines.Results.MorreyFlatRowSupport
 end

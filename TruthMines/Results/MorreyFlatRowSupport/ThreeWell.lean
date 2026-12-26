@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MorreyFlatRowSupport.Completion
-import Mathlib.Data.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Abel

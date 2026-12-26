@@ -1,5 +1,5 @@
 module
-import TruthMines.Results.MorreyFlatRowSupport.Statement
+public import TruthMines.Results.MorreyFlatRowSupport.Domain
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
