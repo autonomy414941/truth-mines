@@ -71,7 +71,8 @@ theorem ord_regular_of_mem_basicOpen (b : Γ(X,⊤)) (hb : b ≠ 0)
   have q := stalkRationalUnits_le_orderKer X x (show regularFunctionUnit b hb ∈ stalkRationalUnits X x from ⟨v,e⟩)
   exact congrArg Multiplicative.toAdd q
 
-private theorem pointClosure_appTop_zero (b : Γ(X,⊤)) (x : X) (hx : x ∉ X.basicOpen b) :
+omit [IsIntegral X] in
+theorem pointClosure_appTop_zero (b : Γ(X,⊤)) (x : X) (hx : x ∉ X.basicOpen b) :
     (pointClosure X x).inclusion.appTop b = 0 := by
   let W := pointClosure X x
   by_contra h
