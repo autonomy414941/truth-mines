@@ -14,7 +14,7 @@ This answers [Seyed Fakhari's Question 1.1](https://arxiv.org/pdf/1808.03189#pag
 negatively for both modules. The question concerns ordinary powers of a
 fixed ideal. Tensor powers of a face ring use a growing set of variables.
 Replacing powers by their integral closures also changes the problem,
-as the [analytic spread bounds](../AnalyticSpread/README.md) illustrate.
+as the [analytic spread bounds](../Results/AnalyticSpread/README.md) illustrate.
 
 ## Making both deficits occur together
 

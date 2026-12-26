@@ -21,7 +21,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Algebra
 
 * **Tensor / polynomial rank & strength**: [SliceRank](Algebra/SliceRank.lean), [PartitionRank](Algebra/PartitionRank.lean), [TensorStrength](Algebra/TensorStrength.lean), [PolynomialStrength](Algebra/PolynomialStrength.lean)
-* **Groups, characters & power sums**: [AbelianCharacterFourier](Algebra/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](Algebra/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](Algebra/GroupRingFrobenius.lean), [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
+* **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
 * **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine.lean) (Fröberg Hilbert series, Koszul pairs), [Polynomial/](Algebra/Polynomial) *(Apache-2.0)* (matroid circuits, Wronskians), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
 ### Analysis
@@ -70,6 +70,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Convex / discrete geometry & rotations**: [Jung](Geometry/Jung.lean), [RadoBallCovering](Geometry/RadoBallCovering.lean), [TolerantPartition](Geometry/TolerantPartition.lean) (Tverberg), [QuaternionRotation](Geometry/QuaternionRotation.lean) ($\mathrm{SO}(3)$, $B^4$ cap)
 * *Cross-domain*: normed-space packing / $\varepsilon$-nets live in [NumberTheory/Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean) *(Apache-2.0)*.
 
+### GroupTheory
+
+* **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean)
+
 ### InformationTheory
 
 * [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo
@@ -93,6 +97,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
 * [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
+* [EuclideanNumberFields/](NumberTheory/EuclideanNumberFields/README.md) — Motzkin–Samuel filtration, finite-unit classification, multidimensional torus / Wilson large sieve, Harper's criterion, and Weinberger–Lenstra classification (via ERH)
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, modular curves & Manin symbols
 * [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, crystalline fundamental exact sequences, admissible, Hodge–Tate, de Rham, crystalline and semistable representations (including the actual $B_{\mathrm{st}}$ with Frobenius and monodromy and the crystalline zero-monodromy criterion), continuous Galois Hilbert 90, torsion, integral and rational adic Kummer theory, all-degree localization of continuous cohomology for finite free adic lattices, and the native all-degree Milnor exact sequence and Mittag–Leffler comparison
 * [Sieve/BetaSieve/](NumberTheory/Sieve/BetaSieve/README.md) (MIT) — Rosser–Iwaniec upper/lower fundamental lemma, native weighted and linear-forms sieves
@@ -126,4 +131,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `GroupTheory`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).

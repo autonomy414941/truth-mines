@@ -1,0 +1,36 @@
+module
+
+public import TruthMines.Results.PvsNPBarriers.Statement
+import TruthMines.Results.PvsNPBarriers.GctDeterminantalBarriers
+import TruthMines.Results.PvsNPBarriers.KrajicekLemma4Obstructions
+import TruthMines.Results.PvsNPBarriers.KrajicekPhpSearchTrees
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.PvsNPBarriers
+
+public theorem allCharacteristicKernelDegreeDeterminantalGapAndSharpness :
+    Claim.allCharacteristicKernelDegreeDeterminantalGapAndSharpness :=
+  allCharacteristicKernelDegreeDeterminantalGapAndSharpness_aux
+
+public theorem gctOddSkewBorderLimitAndOrbitClosureInvariantBlindness :
+    Claim.gctOddSkewBorderLimitAndOrbitClosureInvariantBlindness :=
+  gctOddSkewBorderLimitAndOrbitClosureInvariantBlindness_aux
+
+public theorem krajicekLemma5_1LabelingUniversalColumnSeparation :
+    Claim.krajicekLemma5_1LabelingUniversalColumnSeparation :=
+  Lemma4.krajicekLemma5_1LabelingUniversalColumnSeparation_aux
+
+public theorem krajicekLemma4QueryRetentionAndOmega1Obstruction :
+    Claim.krajicekLemma4QueryRetentionAndOmega1Obstruction :=
+  Lemma4.krajicekLemma4QueryRetentionAndOmega1Obstruction_aux
+
+public theorem krajicekCompressedLemma4BisectionEquivalenceAndOptimalDepthCollapse :
+    Claim.krajicekCompressedLemma4BisectionEquivalenceAndOptimalDepthCollapse :=
+  Lemma4.krajicekCompressedLemma4BisectionEquivalenceAndOptimalDepthCollapse_aux
+
+public theorem krajicekPhpDegree2BoundedSupportEquation3LowerBound :
+    Claim.krajicekPhpDegree2BoundedSupportEquation3LowerBound :=
+  krajicekPhpDegree2BoundedSupportEquation3LowerBound_aux
+
+end TruthMines.Results.PvsNPBarriers

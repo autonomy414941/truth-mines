@@ -1,6 +1,6 @@
 # Certificate for hard-square uniqueness on the square lattice
 
-The [theorem and reduction](../../TruthMines/HardSquareMixing/README.md)
+The [theorem and reduction](../../TruthMines/Results/HardSquareMixing/README.md)
 use the two finite objects described below. The family has one conclusion,
 uniqueness for every $0<\lambda\le72/25$. All decisions in both replays
 use integers or exact fractions.

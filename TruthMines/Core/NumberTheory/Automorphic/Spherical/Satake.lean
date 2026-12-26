@@ -51,12 +51,6 @@ private theorem principalHeckeAction_jump (v : FinPlace K) (α : Fin (n+1) → �
   rw [localHeckeAction_cartan,hD,sphericalHeckeOperator_minuscule_apply,hcard,
     satakeNormalizationUnit_val]
 
-private theorem minusculeEulerCoefficient_top (α : Fin n → ℂˣ) :
-    minusculeEulerCoefficient α n = ∏ i, (α i : ℂ) := by
-  have hp : (Finset.univ : Finset (Fin n)).powersetCard n = {Finset.univ} := by
-    simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin n))
-  rw [minusculeEulerCoefficient_eq_sum,hp,Finset.sum_singleton]
-
 set_option maxHeartbeats 600000 in
 private theorem principalHeckeAction_central_one (v : FinPlace K) (α : Fin n → ℂˣ)
     (w : UnramifiedSphericalSpace v α) :

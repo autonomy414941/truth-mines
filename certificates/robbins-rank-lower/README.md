@@ -22,7 +22,7 @@ place the optimum near 2.306. Its exact value remains open.
 **Verification boundary.** This file gives the probabilistic reduction.
 [Quadrature](quadrature.md) explains the finite upper bound and the
 rounding in `replay.cpp`. The checker uses only integers, including for
-the Poisson distributions. The [Lean modules](../../TruthMines/RobbinsRank)
+the Poisson distributions. The [Lean modules](../../TruthMines/Results/RobbinsRank)
 prove the policy inequality, the finite-grid crossing argument behind
 height interpolation, and several other deterministic comparisons
 identified below. The Poisson process arguments, passage to continuous

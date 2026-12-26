@@ -15,7 +15,7 @@ $$
 Thus $T_3(A)=O(n^{3/2}\sqrt{\log n})$. The bound is uniform over all
 alphabets and does not assume strong connectivity. The Lean conclusion
 exhibits a word and a state with at least three preimages in the
-[total transition function model](../CernyCubicResetBound/AutomataAndCorank.lean).
+[total transition function model](../Results/CernyCubicResetBound/AutomataAndCorank.lean).
 
 [Szykuła, §2.5, Theorem 10 and Conjecture 11](https://arxiv.org/abs/2608.24245)
 records a quadratic upper bound and asks for $O(kn)$ time to merge
@@ -151,7 +151,7 @@ $$T_3(A)\le (1/12+\varepsilon)n^2.$$
 
 The theorem exhibits the conclusion as the existence of a word and a fiber
 of size at least three. It uses the repository's [total transition function
-model](../CernyCubicResetBound/AutomataAndCorank.lean). Neither strong
+model](../Results/CernyCubicResetBound/AutomataAndCorank.lean). Neither strong
 connectivity nor a bound on the alphabet is assumed. The finite version,
 `triple_rendezvous_finite`, gives for each positive integer $k$ a constant
 $C_k$ such that $12kT_3(A)\le (k+1)n^2+C_kn$ for all $n\ge 3$. The constants

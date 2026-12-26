@@ -970,6 +970,36 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Cyclotomic Mellin power series
+
+[CyclotomicCoordinate.lean](LFunction/CyclotomicCoordinate.lean) proves the
+classical principal-unit coordinate $x \mapsto \gamma^x$, with
+$\gamma = 1 + p$ at odd primes and $\gamma = 5$ at $p = 2$.
+It uses Mathlib's continuous additive character and lifting-the-exponent
+valuations to show that the normalized coordinate is a self-isometry of the
+compact $p$-adic integers and hence surjective, giving the topological group
+isomorphism (`bijective_principalHom`, `principalMulEquiv`,
+`principalHomeomorph`) and topological generation
+(`generator_topologically_generates`), not just dense generation at each fixed
+conductor. Continuous additive-character evaluation uses Mathlib's Amice
+transform with convergence of the actual series (`hasSum_amiceTransform_character`).
+
+[UnitsMellin.lean](LFunction/UnitsMellin.lean) translates the coordinate to
+each finite unit coset in $(\mathbb{Z}/p^{\mathrm{depth}(p)}\mathbb{Z})^\times$
+(`residueHomeomorph`) and proves the Iwasawa power-series
+expression for the integral of an arbitrary continuous multiplicative character
+$\kappa : \mathbb{Z}_p^\times \to R$ against an intrinsic Mathlib measure
+$\mu \in D(\mathbb{Z}_p^\times, R)$ over a complete nonarchimedean normed
+$\mathbb{Z}_p$-algebra $R$ (`hasSum_residueAmice`, `mellin_eq_sum_residueAmice`):
+for each residue representative $\widehat{a}$, the Amice power series of the
+transported measure `residueMeasure` is evaluated at $\kappa(\gamma) - 1$ and
+weighted by $\kappa(\widehat{a})$ before summing over the finite residue unit
+group. See Serre, *A Course in Arithmetic*, Ch. II, §3.2, Proposition 8;
+Washington, *Introduction to Cyclotomic Fields*, §§5.1, 7.1, 12.1–12.2 (Theorem 12.4); Amice (1964)
+and Colmez, *Astérisque* 330 (2010), §II.2; and Mazur–Tate–Teitelbaum,
+*Invent. Math.* 84 (1986), §§I.11–I.13. This does not identify an algebraically
+normalized period or compare a $p$-adic moment with a complex special value.
+
 ## Complex periods of weight-two cusp forms
 
 [WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)
@@ -1008,6 +1038,21 @@ for period equivariance and
 [Voight, Proposition 40.5.10](https://jvoight.github.io/quat-book.pdf)
 for the multiplication formula. The ramified operator and algebraic
 period normalization are not part of this result.
+
+### Positive-determinant rational period covariance and Fricke compatibility
+
+[WeightTwoCuspTransport.lean](LFunction/WeightTwoCuspTransport.lean) proves
+change-of-variables covariance (`cuspPeriodValue_rationalTranslate`,
+`cuspPeriodValue_diff_rationalTranslate`) for the weight-two period pairing
+under every rational matrix in $\mathrm{GL}_2^+(\mathbb{Q})$, including
+nonsquare determinants (Stein, *Modular Forms: A Computational Approach*,
+Proposition 1.38).
+[WeightTwoFrickePeriods.lean](LFunction/WeightTwoFrickePeriods.lean) applies
+this to the Fricke matrix $W_N$ to intertwine the analytic Fricke companion
+`frickeMate` with the integral modular-symbol involution `weightTwoFricke`
+(`complexPeriodSymbol_frickeMate`), yielding eigenvalue equivalence
+(`complexPeriodSymbol_fricke_eigenvalue_iff`) and `frickeMate_frickeMate`
+via period injectivity.
 
 ### Classical weight-two p-stabilization
 
@@ -1080,6 +1125,36 @@ since reciprocal residues commute with reduction. The classical
 comparison is [Ota, §2.3, (2.4) and Proposition 2.5](https://numdam.org/item/10.5802/aif.3557.pdf#page=10).
 There is no comparison between complex and p-adic periods or claim
 about the rank of a Selmer group.
+
+### General-conductor norm laws, Birch interpolation, and analytic character reduction
+
+[ModularSymbols/RamifiedHecke.lean](ModularSymbols/RamifiedHecke.lean)
+constructs the integral ramified Hecke operator `weightTwoUp` ($U_p$, $p \mid N$)
+on `WeightTwoSymbols (Gamma0Projective N)` and
+[LFunction/WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
+intertwines it with the analytic `cuspFormUp` under `complexPeriodMap`
+(`complexPeriodMap_cuspFormUp`).
+[LFunction/MazurTateConductorNorms.lean](LFunction/MazurTateConductorNorms.lean)
+extends the Mazur–Tate norm laws from prime powers to arbitrary positive
+conductors $m \mid M$ at both good primes (`projectTheta_good_coprimeConductor`,
+`projectTheta_good_dvdConductor`) and ramified primes
+(`projectTheta_ramified_coprimeConductor`, `projectTheta_ramified_dvdConductor`)
+without requiring an eigenrelation (Mazur–Tate 1987, §1.2; Ota 2018,
+Proposition 2.2(1)).
+[LFunction/MazurTateBirch.lean](LFunction/MazurTateBirch.lean) proves Birch's
+complex interpolation formula (`complexCharacterEvaluation_thetaAtConductor_eq_gauss_mul`)
+relating primitive character evaluations of `thetaAtConductor` to Gauss sums and
+central twisted completed $L$-values (Mazur–Tate–Teitelbaum 1986, §I.8 (8.6)).
+[LFunction/MazurTateCharacterFunctorial.lean](LFunction/MazurTateCharacterFunctorial.lean),
+[LFunction/MazurTateImprimitive.lean](LFunction/MazurTateImprimitive.lean),
+[LFunction/MazurTatePrimitiveReduction.lean](LFunction/MazurTatePrimitiveReduction.lean),
+and [LFunction/MazurTateAnalyticReduction.lean](LFunction/MazurTateAnalyticReduction.lean)
+combine these norm laws and Birch's formula to reduce every finite (possibly
+imprimitive) Dirichlet character evaluation of a weight-two cusp form's
+Mazur–Tate element through a uniform operator in the analytic prime Hecke
+algebra to a primitive inverse twist at the character's conductor
+(`exists_symbolPrimeAlgebra_reduce_to_conductor`,
+`complexCharacterEvaluation_theta_eq_primitive_twist_of_analytic_transform`).
 
 ### Augmentation-filtration parity
 
@@ -1202,3 +1277,50 @@ equation has integral coefficients and unit discriminant (`integralGoodModelAt`;
 `unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Mazur,
 *Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
 *Arithmetic Duality Theorems*, Proposition I.3.8).
+
+## Characteristic-free Hasse bound and number-field Hasse–Weil L-series
+
+[LocalReduction/HasseBound.lean](LocalReduction/HasseBound.lean) proves Hasse's
+theorem (`hasse_bound_finiteField`) on the Frobenius trace of an elliptic
+Weierstrass curve over any finite field $F$, including characteristics $2$ and
+$3$:
+`((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (Nat.card F : ℤ)`.
+The proof works directly on Mathlib's `WeierstrassCurve` via the
+characteristic-free projective $F[X]$ height parallelogram law on
+$\sigma$-anti-invariant function-field points, following H. Hasse, *Zur Theorie
+der abstrakten elliptischen Funktionenkörper. I–III*, J. Reine Angew. Math.
+175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. V, Theorem 1.1. It also derives
+`four_mul_prime_ne_sq` and the strict prime-field bound
+`hasse_bound_primeField_strict` ($a_p^2 < 4 p$).
+
+[LFunction/HasseWeilLSeries.lean](LFunction/HasseWeilLSeries.lean) builds the
+unconditional local and global Hasse–Weil $L$-series theory for an arbitrary
+Weierstrass curve `W : WeierstrassCurve K` over any number field $K$, directly
+on Mathlib's `WeierstrassCurve.LFunction` and `WeierstrassCurve.LSeries`
+(Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Ch. V,
+Theorem 1.1 and Appendix C, §16; Serre, *Facteurs locaux des fonctions zêta des
+variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19). It establishes:
+- canonical residue-field identification
+  `(A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)`
+  (`adicCompletionResidueFieldEquiv`, `adicCompletionResidueFieldEquiv_mk`),
+  residue cardinality `card_residueField_adicCompletionIntegers_eq_absNorm`, and
+  the `Northcott` property (`northcott_card_residueField_adicCompletionIntegers`);
+- uniform local DVR Euler power-series coefficient bounds
+  `abs_localPowerSeries_coeff_le` across good, multiplicative, and additive
+  reduction, with Hasse-disk convergence and non-vanishing
+  (`summable_localPowerSeries_eval`,
+  `tsum_localPowerSeries_mul_localPolynomial_eval`,
+  `localPolynomial_eval_ne_zero`, `hasSum_localPowerSeries_eval`);
+- global multiplicativity and prime-power place factorization of `W.LFunction`
+  (`numberField_LFunction_isMultiplicative`,
+  `numberField_LFunction_prime_pow_eq_prod_pPlaces`), the uniform coefficient
+  bound `abs_numberField_LFunction_le_zeta_pow_mul_sqrt` (and rational
+  specialization `abs_LFunction_le_card_divisors_mul_sqrt`), abscissa bound
+  `abscissaOfAbsConv_numberField_LFunction_le`, complex analyticity
+  `analyticOnNhd_numberField_LSeries`, absolutely convergent Euler product
+  (`numberFieldEulerFactor`, `summable_norm_numberFieldEulerFactor_sub_one`,
+  `multipliable_numberFieldEulerFactor`,
+  `hasProd_numberFieldEulerFactor_LSeries`,
+  `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
+  `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.

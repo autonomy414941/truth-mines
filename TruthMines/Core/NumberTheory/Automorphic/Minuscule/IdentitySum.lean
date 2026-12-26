@@ -65,6 +65,7 @@ theorem minusculeCosetSum_eq_schubert {M : Type*} [AddCommMonoid M]
     _ = _ := Fintype.sum_sigma' (ι := JType) (α := fun J => minusculeFreePositions J.val → ResidueAt v)
       (fun J c => f (schubertRepresentative v J.val c).val)
 
+set_option maxHeartbeats 500000 in
 private theorem sphericalValueAt_sameCoset (v : FinPlace K) (α : Fin n → ℂˣ)
     (f : UnramifiedSphericalSpace v α) {x y : FinitePlaceGL n v}
     (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :

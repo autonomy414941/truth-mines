@@ -1,7 +1,0 @@
-module
-
-public import TruthMines.RMQuarticDivisibility.Basic
-public import TruthMines.RMQuarticDivisibility.QuadraticField
-public import TruthMines.RMQuarticDivisibility.ExteriorBridge
-public import TruthMines.RMQuarticDivisibility.LocalDivisibility
-public import TruthMines.RMQuarticDivisibility.Main

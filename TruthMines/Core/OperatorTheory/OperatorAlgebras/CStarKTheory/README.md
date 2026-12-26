@@ -161,7 +161,7 @@ This package builds directly on existing Mathlib and repository APIs without red
 - **`TruthMines/Core/Geometry/Hodge/ChernWeil/SmoothProjectorKZero.lean`**: constructs the
   Grothendieck ring and Chern character of smooth projectors (a distinct geometric object, not
   C*-algebra `K₀`/`K₁`).
-- **`TruthMines/WeakComplexityRankRealRank/`**: formalizes weak complexity rank at most one and
+- **`TruthMines/Results/WeakComplexityRankRealRank/`**: formalizes weak complexity rank at most one and
   real rank zero for unital C*-algebras; it defines no `K₀`/`K₁` groups.
 - **External Lean prior art**: `google-deepmind/formal-papers` includes
   `PaperLib/Analysis/OperatorAlgebraClassification/KTheoryIndex.lean`, which works with
