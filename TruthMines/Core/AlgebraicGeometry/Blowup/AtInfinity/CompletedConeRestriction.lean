@@ -15,6 +15,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+attribute [local instance] completionRing
 universe u
 variable {R A : Type u} [CommRing R] [CommRing A]
 variable (f : R →+* A) (I : Ideal R) (K : Ideal A) (e : I.map f = K)

@@ -5,8 +5,9 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.TimeChart
 
 /-! # The strict zero-time transform in Rees coordinates
 
-Taking the Rees algebra preserves a ring quotient if the target ideal
-is the actual extended ideal. Thus the induced map of blowups is a
+A surjective coefficient homomorphism induces a graded surjection
+onto the Rees algebra of the extended ideal; ordinary tensor base change
+need not be an isomorphism. Thus the induced map of blowups is a
 closed immersion, in particular for the strict zero-time transform. -/
 
 @[expose] public noncomputable section

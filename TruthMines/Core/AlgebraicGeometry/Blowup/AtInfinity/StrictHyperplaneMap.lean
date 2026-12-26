@@ -17,6 +17,7 @@ open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+attribute [local instance] completionRing
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "φ" => evalRingHom (0 : R)

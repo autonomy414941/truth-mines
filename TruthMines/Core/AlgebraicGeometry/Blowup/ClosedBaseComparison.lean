@@ -9,7 +9,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ReesQuotient
 For a closed immersion, the functorial blowup map is a closed immersion,
 even when the closed subscheme is not flat and the blowup does not commute
 with the base change. This is the geometric strict-transform comparison
-of Stacks, Lemma 31.34.2. -/
+for a closed base immersion in Stacks, Lemma 31.34.2(1). -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
 set_option backward.isDefEq.respectTransparency false

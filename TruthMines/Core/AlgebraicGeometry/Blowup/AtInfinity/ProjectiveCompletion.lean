@@ -23,7 +23,10 @@ universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "P" => (normalRing I)[X]
 local notation "Jt" => center I
-scoped instance completionRing : CommRing P := @Polynomial.commRing (normalRing I) (Ideal.Quotient.commRing _)
+/-- Explicit spelling used only where synthesis cannot infer the nested
+quotient-ring source of a graded map. This exports no instance. -/
+abbrev completionRing : CommRing P := @Polynomial.commRing (normalRing I) (Ideal.Quotient.commRing _)
+attribute [local instance] completionRing
 
 private def componentEquiv (n : ℕ) :
     completionComponent I n ≃+ normalHomogeneous Jt n where

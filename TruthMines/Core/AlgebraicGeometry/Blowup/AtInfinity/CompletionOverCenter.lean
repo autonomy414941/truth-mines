@@ -15,6 +15,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+attribute [local instance] completionRing
 universe u
 variable {R : Type u} [CommRing R] (K : Ideal R)
 
@@ -23,6 +24,65 @@ degree-zero coefficient ring R/I, with the actual identification of scalars. -/
 def completedProjection : completedConeProj K ⟶ Spec (.of (R ⧸ K)) :=
   (projectiveCompletionIso K).inv ≫ exceptionalProjection (center K) ≫
     Spec.map (CommRingCat.ofHom (closedTimeQuotient K).symm.toRingHom)
+
+/-- Coefficients included into the actual degree-zero polynomial piece. -/
+def completionScalar : R ⧸ K →+* completionComponent K 0 :=
+  { ((Polynomial.C : normalRing K →+* (normalRing K)[X]).comp
+      (algebraMap (R ⧸ K) (normalRing K))) with
+    toFun := fun q ↦ ⟨C (algebraMap (R ⧸ K) (normalRing K) q),by
+      apply C_mem_component
+      rw [normalHomogeneous_zero,Submodule.mem_one]
+      exact ⟨q,rfl⟩⟩
+    map_zero' := Subtype.ext (map_zero ((Polynomial.C : normalRing K →+* (normalRing K)[X]).comp
+      (algebraMap (R ⧸ K) (normalRing K))))
+    map_one' := Subtype.ext (map_one ((Polynomial.C : normalRing K →+* (normalRing K)[X]).comp
+      (algebraMap (R ⧸ K) (normalRing K))))
+    map_add' x y := Subtype.ext (map_add ((Polynomial.C : normalRing K →+* (normalRing K)[X]).comp
+      (algebraMap (R ⧸ K) (normalRing K))) x y)
+    map_mul' x y := Subtype.ext (map_mul ((Polynomial.C : normalRing K →+* (normalRing K)[X]).comp
+      (algebraMap (R ⧸ K) (normalRing K))) x y) }
+
+private abbrev scalarFromTime : R ⧸ K →+* normalHomogeneous (center K) 0 :=
+  (normalScalar (center K)).comp (closedTimeQuotient K).symm.toRingHom
+
+private theorem scalarFromTime_mk (r : R) :
+    (scalarFromTime K (Ideal.Quotient.mk K r)).val =
+      algebraMap R[X] (normalRing (center K)) (C r) := by
+  have e : (closedTimeQuotient K).symm (Ideal.Quotient.mk K r) =
+      Ideal.Quotient.mk (center K) (C r) := by
+    apply (closedTimeQuotient K).injective
+    rw [RingEquiv.apply_symm_apply,closedTimeQuotient_mk,eval_C]
+  change algebraMap (R[X] ⧸ center K) (normalRing (center K))
+    ((closedTimeQuotient K).symm (Ideal.Quotient.mk K r)) = _
+  rw [e]; rfl
+
+private theorem scalar_agreement (q : R ⧸ K) :
+    (normalToCompletion K) (scalarFromTime K q).val = (completionScalar K q).val := by
+  obtain ⟨r,rfl⟩ := Ideal.Quotient.mk_surjective q
+  rw [scalarFromTime_mk]
+  change (conormalCompletionEquiv K).symm (algebraMap R[X] (normalRing (center K)) (C r)) =
+    C (algebraMap R (normalRing K) r)
+  exact (conormalCompletionEquiv K).symm_apply_eq.mpr (completion_base K r).symm
+
+private theorem quotientProjection_eq :
+    exceptionalProjection (center K) ≫ Spec.map (CommRingCat.ofHom (closedTimeQuotient K).symm.toRingHom) =
+    Proj.toSpecZero (normalHomogeneous (center K)) ≫ Spec.map (CommRingCat.ofHom (scalarFromTime K)) := by
+  unfold exceptionalProjection
+  rw [Category.assoc,←Spec.map_comp,←CommRingCat.ofHom_comp]
+
+/-- The projection of the independently graded polynomial scheme:
+the native degree-zero map followed by restriction to base scalars. -/
+def independentCompletedProjection : completedConeProj K ⟶ Spec (.of (R ⧸ K)) :=
+  Proj.toSpecZero (completionComponent K) ≫ Spec.map (CommRingCat.ofHom (completionScalar K))
+
+/-- The structural map used by the global atlas is the native degree-zero
+morphism of the standard polynomial grading. -/
+theorem completedProjection_toSpecZero : completedProjection K = independentCompletedProjection K := by
+  unfold completedProjection
+  rw [quotientProjection_eq]
+  unfold independentCompletedProjection
+  apply ProjectiveSpace.projMap_over_scalars
+  exact scalar_agreement K
 
 @[reassoc] private theorem quotient_time_over :
     Spec.map (CommRingCat.ofHom (closedTimeQuotient K).symm.toRingHom) ≫

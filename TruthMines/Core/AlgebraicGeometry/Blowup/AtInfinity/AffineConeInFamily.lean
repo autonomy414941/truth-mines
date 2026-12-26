@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.CompletionOverCenter
+public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.NormalGenerators
 
 /-! # The affine dehomogenization agrees with the global normal-cone open
 
@@ -15,6 +16,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+attribute [local instance] completionRing
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "L" => center I
@@ -92,6 +94,181 @@ theorem affineConeIntoCompletion_blowup :
       coneInclusion I ≫ deformationInclusion I := by
   rw [← Category.assoc,affineConeIntoCompletion_normal,Category.assoc,exceptional_chart_whisker L t]
   exact vertex_to_blowup I
+
+open HomogeneousLocalization
+open scoped Polynomial
+local instance normalCoeffRing (K : Ideal R) : CommRing (normalRing K) := Ideal.Quotient.commRing _
+
+/-- Universal chart specialization for a homomorphism sending the distinguished coordinate to one. -/
+def evaluateHomogeneousChartAtOne {A B σ : Type u} [CommRing A] [CommRing B]
+    [SetLike σ A] [AddSubgroupClass σ A] (G : ℕ → σ) [GradedRing G]
+    (z : A) (f : A →+* B) (h : f z = 1) : Away G z →+* B :=
+  (IsLocalization.Away.lift (S := Localization.Away z) (g := f) z (by rw [h]; exact isUnit_one)).comp
+    (algebraMap (Away G z) _)
+
+private theorem evaluateUnit_mk {A B σ : Type u} [CommRing A] [CommRing B]
+    [SetLike σ A] [AddSubgroupClass σ A] (G : ℕ → σ) [GradedRing G]
+    (z : A) (hz : z ∈ G 1) (f : A →+* B) (h : f z = 1)
+    (n : ℕ) (p : A) (hp : p ∈ G (n • 1)) :
+    evaluateHomogeneousChartAtOne G z f h (Away.mk G hz n p hp) = f p := by
+  let l : Localization.Away z →+* B :=
+    IsLocalization.Away.lift (g := f) z (by rw [h]; exact isUnit_one)
+  let d : Submonoid.powers z := ⟨z^n,n,rfl⟩
+  have hd (v : A) : l (algebraMap A _ v) = f v := IsLocalization.Away.lift_eq _ _ _
+  have e := congrArg l (IsLocalization.mk'_spec (Localization.Away z) p d)
+  change l (IsLocalization.mk' _ p d * algebraMap _ _ d.val) = _ at e
+  rw [map_mul,hd,hd] at e
+  change l (Localization.mk p d) = _
+  rw [Localization.mk_eq_mk'_apply]
+  simpa only [d,map_pow,h,one_pow,mul_one] using e
+
+local notation "z" => initialFormMap L (parameter L t)
+private def vertexNumerator : normalRing L →+* normalRing I :=
+  (evalRingHom (1 : normalRing I)).comp (conormalCompletionEquiv I).symm.toRingHom
+
+private theorem vertexNumerator_time : vertexNumerator I z = 1 := by
+  change ((conormalCompletionEquiv I).symm (normalLinearInitial L t)).eval 1 = _
+  rw [←completion_time_initial I,RingEquiv.symm_apply_apply,eval_X]
+
+private def vertexEvaluate : normalChart L t →+* normalRing I :=
+  evaluateHomogeneousChartAtOne (A := normalRing L) (B := normalRing I) (normalHomogeneous L) z (vertexNumerator I) (vertexNumerator_time I)
+
+private theorem vertexEvaluate_frac (n : ℕ) (a : Polynomial R) (ha : a ∈ L^n) :
+    vertexEvaluate I (exceptionalChartMap L t (frac L t n a ha)) =
+      vertexNumerator I (initialFormMap L (reesMonomial L n a ha)) := by
+  unfold exceptionalChartMap frac
+  rw [Away.map_mk]
+  exact evaluateUnit_mk (A := normalRing L) (B := normalRing I) (normalHomogeneous L) z _ (vertexNumerator I) (vertexNumerator_time I) n _ _
+
+private theorem direction_frac (a : I) :
+    blowupChartEquiv L t (frac L t 1 (C a.val) (by rw [pow_one]; exact (spatialGenerator I a).property)) =
+      generator L t (spatialGenerator I a) := by
+  apply Subtype.ext
+  exact (blowupChartEquiv_monomial_val L t 1 (C a.val) _ _).trans (by simp [generator,ratio,spatialGenerator])
+
+private theorem vertex_actual_base (r : R) :
+    vertexChartEquiv I (exceptionalChartMap L t (chartScalar L t (C r))) =
+      algebraMap R (normalRing I) r := by
+  rw [vertexChart_specialization,blowupChartEquiv_chartScalar]
+  change specialize I (comparison I (algebraMap _ _ (C r))) = _
+  rw [comparison_base,polynomialTime_C,specialize_constant]
+
+private theorem vertex_actual_direction (a : I) :
+    vertexChartEquiv I (exceptionalChartMap L t
+      (frac L t 1 (C a.val) (by rw [pow_one]; exact (spatialGenerator I a).property))) =
+      normalLinearInitial I a := by
+  rw [vertexChart_specialization,direction_frac]
+  exact (congrArg (specialize I) (comparison_direction I a)).trans (specialize_extendedDirection I a)
+
+private theorem vertex_evaluate_eq : vertexEvaluate I = (vertexChartEquiv I).toRingHom := by
+  let e := vertexChartEquiv I
+  let u := vertexEvaluate I
+  have h : u.comp e.symm.toRingHom = RingHom.id _ := by
+    apply normal_hom_ext (B := normalRing I) I _ _
+    · intro r
+      change u (e.symm (algebraMap R (normalRing I) r)) = _
+      have hv : e.symm (algebraMap R (normalRing I) r) =
+          exceptionalChartMap L t (chartScalar L t (C r)) := by
+        apply e.injective
+        rw [RingEquiv.apply_symm_apply]
+        exact (vertex_actual_base I r).symm
+      rw [hv]
+      change vertexEvaluate I (exceptionalChartMap L t (frac L t 0 (C r) _)) = _
+      rw [vertexEvaluate_frac]
+      change ((conormalCompletionEquiv I).symm (algebraMap R[X] (normalRing L) (C r))).eval 1 = _
+      rw [←completion_base I r,RingEquiv.symm_apply_apply,eval_C, RingHom.id_apply]
+    · intro a
+      change u (e.symm (normalLinearInitial I a)) = _
+      have hv : e.symm (normalLinearInitial I a) =
+          exceptionalChartMap L t (frac L t 1 (C a.val) (by rw [pow_one]; exact (spatialGenerator I a).property)) := by
+        apply e.injective
+        rw [RingEquiv.apply_symm_apply]
+        exact (vertex_actual_direction I a).symm
+      rw [hv]
+      change vertexEvaluate I (exceptionalChartMap L t (frac L t 1 (C a.val) _)) = _
+      rw [vertexEvaluate_frac]
+      change ((conormalCompletionEquiv I).symm (normalLinearInitial L (spatialGenerator I a))).eval 1 = _
+      rw [←completion_constant_initial I a,RingEquiv.symm_apply_apply,eval_C, RingHom.id_apply]
+  apply RingHom.ext
+  intro x
+  have h' := DFunLike.congr_fun h (e x)
+  change u (e.symm (e x)) = e x at h'
+  rwa [RingEquiv.symm_apply_apply] at h'
+
+
+theorem completionVariable_mem_one : (X : (normalRing I)[X]) ∈ completionComponent I 1 := by
+  rw [completionComponent,pow_one]
+  exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
+
+/-- The intrinsic affine chart map evaluates the extra polynomial
+coordinate at one, not at zero. -/
+def affineDehomogenize : Away (completionComponent I) (X : (normalRing I)[X]) →+* normalRing I :=
+  evaluateHomogeneousChartAtOne (A := (normalRing I)[X]) (B := normalRing I) (completionComponent I) X (evalRingHom (1 : normalRing I)) (Polynomial.eval_X (x := (1 : normalRing I)))
+
+/-- Every homogeneous fraction p(S)/Sⁿ on D₊(S) has value p(1). -/
+theorem affineDehomogenize_mk (n : ℕ) (p : (normalRing I)[X])
+    (hp : p ∈ completionComponent I (n • 1)) :
+    affineDehomogenize I (Away.mk _ (completionVariable_mem_one I) n p hp) = p.eval 1 :=
+  evaluateUnit_mk (A := (normalRing I)[X]) (B := normalRing I) (completionComponent I) X (completionVariable_mem_one I) (evalRingHom (1 : normalRing I)) (Polynomial.eval_X (x := (1 : normalRing I))) n p hp
+
+private theorem change_chart_coordinate {A B σ : Type u} [CommRing A] [CommRing B]
+    [SetLike σ A] [AddSubgroupClass σ A] (G : ℕ → σ) [GradedRing G] (f : A →+* B)
+    {x y : A} (hxy : x=y) (hx : x ∈ G 1) (hy : y ∈ G 1) (fx : f x=1) (fy : f y=1) :
+    Spec.map (CommRingCat.ofHom (evaluateHomogeneousChartAtOne G x f fx)) ≫ Proj.awayι G x hx zero_lt_one =
+      Spec.map (CommRingCat.ofHom (evaluateHomogeneousChartAtOne G y f fy)) ≫ Proj.awayι G y hy zero_lt_one := by
+  subst y; rfl
+
+/-- Native S=1 dehomogenization gives the same open immersion as the
+geometric deformation cone (in particular it agrees over the centre). -/
+@[reassoc] theorem affineConeIntoCompletion_dehomogenize :
+    affineConeIntoCompletion I =
+      Spec.map (CommRingCat.ofHom (affineDehomogenize I)) ≫
+        Proj.awayι (completionComponent I) X (completionVariable_mem_one I) zero_lt_one := by
+  let F := completionToNormal I
+  let f := vertexNumerator I
+  let h : F X = z := completion_time_initial I
+  have hx : f (F X)=1 := by rw [h]; exact vertexNumerator_time I
+  let v := evaluateHomogeneousChartAtOne (A := normalRing L) (B := normalRing I) (normalHomogeneous L) (F X) f hx
+  have hv : v.comp (Away.map F X) = affineDehomogenize I := by
+    apply RingHom.ext
+    intro a
+    obtain ⟨d,p,hp,rfl⟩ := Away.mk_surjective _ (completionVariable_mem_one I) a
+    simp only [RingHom.comp_apply,Away.map_mk]
+    rw [affineDehomogenize_mk]
+    change evaluateHomogeneousChartAtOne _ _ f hx _ = _
+    rw [evaluateUnit_mk]
+    change ((conormalCompletionEquiv I).symm ((conormalCompletionEquiv I) p)).eval 1 = _
+    rw [RingEquiv.symm_apply_apply]
+  have hc := change_chart_coordinate (normalHomogeneous L) f h.symm
+    ((initialFormMap L).map_mem (parameter_mem L t)) (F.map_mem (completionVariable_mem_one I))
+    (vertexNumerator_time I) hx
+  have e := congrArg (· ≫ (projectiveCompletionIso I).hom) (affineConeIntoCompletion_normal I)
+  simp only [Category.assoc,Iso.inv_hom_id,Category.comp_id] at e
+  rw [e, ←vertex_evaluate_eq, ←Category.assoc]
+  refine (congrArg (· ≫ (projectiveCompletionIso I).hom) hc).trans ?_
+  rw [Category.assoc]
+  change _ ≫ Proj.awayι _ _ _ _ ≫ Proj.map F _ = _
+  rw [Proj.awayι_comp_map,←Category.assoc,←Spec.map_comp,←CommRingCat.ofHom_comp,hv]
+
+/-- The canonical map on chart rings is bijective, since it induces the
+already identified affine cone isomorphism on the actual distinguished open. -/
+theorem affineDehomogenize_bijective : Function.Bijective (affineDehomogenize I) := by
+  let a := @CommRingCat.ofHom (Away (completionComponent I) (X : (normalRing I)[X])) (normalRing I) inferInstance (Ideal.Quotient.commRing _) (affineDehomogenize I)
+  let h := completionVariable_mem_one I
+  let e := Proj.basicOpenIsoSpec (completionComponent I) X h zero_lt_one
+  have hv : Spec.map a = (affineConeOpenIso I).inv ≫ e.hom := by
+    apply (cancel_mono (Proj.awayι (completionComponent I) X h zero_lt_one)).mp
+    rw [←affineConeIntoCompletion_dehomogenize]
+    simp only [affineConeIntoCompletion,Proj.awayι,Category.assoc,e,Iso.hom_inv_id_assoc]
+  have : IsIso (Scheme.Spec.map a.op) := show IsIso (Spec.map a) from hv ▸ inferInstance
+  have : IsIso a.op := isIso_of_reflects_iso _ Scheme.Spec
+  have : IsIso a := isIso_of_op a
+  exact (ConcreteCategory.isIso_iff_bijective a).mp inferInstance
+
+/-- D₊(S)'s actual coordinate ring is the whole conormal algebra. -/
+def affineDehomogenization :
+    Away (completionComponent I) (X : (normalRing I)[X]) ≃+* normalRing I :=
+  RingEquiv.ofBijective (affineDehomogenize I) (affineDehomogenize_bijective I)
 
 variable {X : Scheme.{u}} (𝓘 : X.IdealSheafData)
 local instance : Quiver.IsThin (gluing 𝓘).cover.I₀ := inferInstanceAs (Quiver.IsThin X.affineOpens)

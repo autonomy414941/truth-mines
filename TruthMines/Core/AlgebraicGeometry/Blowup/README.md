@@ -49,6 +49,7 @@ graded algebra. No relative ampleness or intersection formula is claimed.
 
 Import `TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily`.
 The public namespace is `TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity`.
+Open that scope for the canonical grading of the polynomial completion.
 Fix a scheme X, its closed subscheme Z defined by the given quasi-coherent
 ideal, and the closed infinity section of the relative projective line.
 Write W for the blowup at the image of Z under this section, E for the
@@ -59,14 +60,16 @@ The following are [Stacks, §42.53, assertions (3), (5)–(7)](https://stacks.ma
   `strictExceptional_cartesian` identifies X′ ×_W E with the original
   exceptional divisor of X′. The affine chart ideal is the saturation in
   `strictSpatial_saturated_kernel`. The closed comparison underlying the
-  transform is `Blowup.closed_base_comparison`; compare
+  transform is `Blowup.closed_base_comparison`, the closed-immersion case of
   [Stacks 31.34.2(1)](https://stacks.math.columbia.edu/tag/080E).
 - **Completion (5).** `exceptionalCompletionIso` identifies E with the
   colimit of the actual projective spectra Proj((gr I)[S]) over all affine
   opens. The transition maps `completionCoeffGraded` restrict coefficients
   and fix S. In `completionComponent_coeff_iff`, coefficient j lies in
   the old component of degree n−j and vanishes for j>n.
-  `completedConeChart_overCenter` makes each chart Cartesian over Z.
+  `completedConeChart_overCenter` makes each chart Cartesian over Z;
+  `completedProjection_toSpecZero` identifies its projection with the native
+  map to the spectrum of the degree-zero coefficient ring.
 - **Hyperplane (6).** On those charts, `strictBoundary_cartesian`
   identifies the closed intersection with the homogeneous quotient S=0.
   Together with `Blowup.exceptionalRelativeProjIso`, this identifies the
@@ -75,7 +78,10 @@ The following are [Stacks, §42.53, assertions (3), (5)–(7)](https://stacks.ma
   with the **whole** normal cone, including its vertex and nilpotents.
   `coneInExceptional_overCenter` gives the equality over Z and
   `affineConeIntoCompletion_cartesian` identifies the chart embedding with
-  the standard open D₊(S), using the genuine degree-zero localization.
+  the standard open D₊(S). `affineDehomogenization` gives its actual coordinate
+  ring; `affineDehomogenize_mk` computes p(S)/Sⁿ ↦ p(1), and
+  `affineConeIntoCompletion_dehomogenize` identifies this normalization
+  with the same global open immersion.
   See [Stacks, §42.53(7)](https://stacks.math.columbia.edu/tag/0FBH).
 
 The reference assumes an ideal of finite type. These four identifications

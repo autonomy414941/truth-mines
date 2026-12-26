@@ -4,8 +4,9 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRestriction
 
 /-! # Rees quotients and affine blowups along a closed base
 
-Taking the Rees algebra preserves a ring quotient if the target ideal
-is the actual extended ideal. Thus the induced map of blowups is a
+A surjective coefficient homomorphism induces a graded surjection
+onto the Rees algebra of the extended ideal; ordinary tensor base change
+need not be an isomorphism. Thus the induced map of blowups is a
 closed immersion for a surjection on affine coordinates. -/
 
 @[expose] public noncomputable section
