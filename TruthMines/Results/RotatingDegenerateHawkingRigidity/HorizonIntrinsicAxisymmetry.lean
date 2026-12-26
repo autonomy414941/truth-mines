@@ -5537,7 +5537,7 @@ theorem exists_hollands_ishibashi_resliced_section
           fun z => cylMetricMat3 g ι z b c :=
         hev_q.fun_comp (fun M => M b c)
       rw [hev_bc.fderiv_eq]
-    unfold christoffel3
+    unfold christoffel3 Coordinate.christoffel
     rw [hcyl_eq q hq_ne]
     simp_rw [hpderiv_entry]
   refine ⟨ι_HI, Φ_tilde, Z_rad, Ω_rot, p_minus, p_plus, e₁, e₂,
