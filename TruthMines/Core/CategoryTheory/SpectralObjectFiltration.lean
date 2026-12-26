@@ -79,10 +79,10 @@ theorem spectralAbutmentFiltration_eq_bot (n : ℤ) (p : EInt)
 theorem spectralAbutmentFiltration_eq_top (n : ℤ) (p : EInt)
     (hz : IsZero (spectralInterval Y n p ⊤ le_top)) :
     spectralAbutmentFiltration Y n p = ⊤ := by
-  letI : Epi (spectralFiltrationMap Y n p) :=
+  let _ : Epi (spectralFiltrationMap Y n p) :=
     spectralIntervalMap_right_epi Y n (bot_le : (⊥ : EInt) ≤ p) le_top hz
-  letI : Epi (image.ι (spectralFiltrationMap Y n p)) := epi_image_of_epi _
-  letI : IsIso (image.ι (spectralFiltrationMap Y n p)) := isIso_of_mono_of_epi _
+  let _ : Epi (image.ι (spectralFiltrationMap Y n p)) := epi_image_of_epi _
+  let _ : IsIso (image.ι (spectralFiltrationMap Y n p)) := isIso_of_mono_of_epi _
   change Subobject.mk (image.ι (spectralFiltrationMap Y n p)) = ⊤
   exact Subobject.mk_eq_top_of_isIso _
 
@@ -141,7 +141,13 @@ def spectralFiltrationQuotientComplex (n : ℤ) {p q : EInt} (hpq : p ≤ q) :
         spectralFiltrationInclusion_ι_assoc, zero_comp]
       apply (cancel_epi (factorThruImage (spectralFiltrationMap Y n p))).1
       rw [image.fac_assoc, comp_zero]
-      exact (spectralIntervalExactComplex Y n (bot_le : (⊥ : EInt) ≤ p) le_top).zero)
+      change spectralIntervalMap Y n (bot_le : (⊥ : EInt) ≤ p)
+          (bot_le : (⊥ : EInt) ≤ ⊤) le_rfl le_top ≫
+        spectralIntervalMap Y n (bot_le : (⊥ : EInt) ≤ ⊤)
+          (le_top : p ≤ ⊤) bot_le le_rfl = 0
+      rw [spectralIntervalMap_right Y n (bot_le : (⊥ : EInt) ≤ p) (le_top : p ≤ ⊤),
+        spectralIntervalMap_left Y n (bot_le : (⊥ : EInt) ≤ p) (le_top : p ≤ ⊤)]
+      exact Y.zero₂ _ _ _ (Subsingleton.elim _ _) n)
 
 theorem spectralFiltrationQuotientComplex_exact (n : ℤ) {p q : EInt} (hpq : p ≤ q) :
     (spectralFiltrationQuotientComplex Y n hpq).Exact := by
@@ -152,14 +158,27 @@ theorem spectralFiltrationQuotientComplex_exact (n : ℤ) {p q : EInt} (hpq : p 
     have hz : x ≫ spectralFiltrationQuotientMap Y n p q = 0 := hx
     rw [Category.assoc, ← spectralFiltrationQuotientMap_ι, ← Category.assoc, hz, zero_comp]
   obtain ⟨T', e, he, y, hy⟩ :=
-    (spectralIntervalExactComplex_exact Y n (bot_le : (⊥ : EInt) ≤ p) le_top).exact_up_to_refinements
-      (x ≫ image.ι (spectralFiltrationMap Y n q)) hx'
+    (Y.exact₂ (homOfLE (bot_le : (⊥ : EInt) ≤ p))
+      (homOfLE (le_top : p ≤ ⊤)) (homOfLE (bot_le : (⊥ : EInt) ≤ ⊤))
+      (Subsingleton.elim _ _) n).exact_up_to_refinements
+      (x ≫ image.ι (spectralFiltrationMap Y n q)) (by
+        change (x ≫ image.ι (spectralFiltrationMap Y n q)) ≫
+          (Y.H n).map (twoδ₁Toδ₀ (homOfLE (bot_le : (⊥ : EInt) ≤ p))
+            (homOfLE (le_top : p ≤ ⊤)) (homOfLE (bot_le : (⊥ : EInt) ≤ ⊤))
+            (Subsingleton.elim _ _)) = 0
+        rw [← spectralIntervalMap_left Y n (bot_le : (⊥ : EInt) ≤ p) (le_top : p ≤ ⊤)]
+        exact hx')
   refine ⟨T', e, he, y ≫ factorThruImage (spectralFiltrationMap Y n p), ?_⟩
   apply (cancel_mono (image.ι (spectralFiltrationMap Y n q))).1
   change (e ≫ x) ≫ image.ι (spectralFiltrationMap Y n q) =
     ((y ≫ factorThruImage (spectralFiltrationMap Y n p)) ≫
       spectralFiltrationInclusion Y n hpq) ≫ image.ι (spectralFiltrationMap Y n q)
   simp only [Category.assoc, spectralFiltrationInclusion_factor_assoc, image.fac, spectralIntervalMap_comp]
+  change e ≫ (x ≫ image.ι (spectralFiltrationMap Y n q)) =
+    y ≫ (Y.H n).map (twoδ₂Toδ₁ (homOfLE (bot_le : (⊥ : EInt) ≤ p))
+      (homOfLE (le_top : p ≤ ⊤)) (homOfLE (bot_le : (⊥ : EInt) ≤ ⊤))
+      (Subsingleton.elim _ _)) at hy
+  rw [← spectralIntervalMap_right Y n (bot_le : (⊥ : EInt) ≤ p) (le_top : p ≤ ⊤)] at hy
   exact hy
 
 /-- The quotient of actual filtration image objects F_q/F_p

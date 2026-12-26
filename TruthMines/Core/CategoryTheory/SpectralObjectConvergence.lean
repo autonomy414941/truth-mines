@@ -102,6 +102,19 @@ def spectralPageEndpointMap (n : ℤ) {a a' b c d d' : EInt}
     (spectralPageEndpointComparison hab hbc hcd ha'b hcd' ha hd) (n-1) n (n+1)
 
 omit [SpectralStationary Y] in
+@[reassoc]
+theorem spectralPageEndpointMap_comp (n : ℤ) {a a' a'' b c d d' d'' : EInt}
+    (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
+    (ha'b : a' ≤ b) (hcd' : c ≤ d') (ha''b : a'' ≤ b) (hcd'' : c ≤ d'')
+    (ha : a ≤ a') (hd : d ≤ d') (ha' : a' ≤ a'') (hd' : d' ≤ d'') :
+    spectralPageEndpointMap Y n hab hbc hcd ha'b hcd' ha hd ≫
+      spectralPageEndpointMap Y n ha'b hbc hcd' ha''b hcd'' ha' hd' =
+    spectralPageEndpointMap Y n hab hbc hcd ha''b hcd'' (ha.trans ha') (hd.trans hd') := by
+  unfold spectralPageEndpointMap
+  rw [← Y.map_comp _ _ _ _ _ _ _ _ _ _ _ (n-1) n (n+1)]
+  congr 1
+
+omit [SpectralStationary Y] in
 /-- The exact endpoint criterion for an isomorphism of the actual
 spectral terms: the left-endpoint change is monic on the outgoing
 term, the right-endpoint change epic on the incoming term. -/
@@ -126,13 +139,13 @@ theorem spectralPageEndpointMap_isIso (n : ℤ) {a a' b c d d' : EInt}
   have h₃ : φ.τ₃ = spectralIntervalMap Y (n+1) hab ha'b ha le_rfl := by
     dsimp [φ, spectralPageEndpointComparison, spectralIntervalMap]
     congr 1
-  letI : Epi φ.τ₁ := by
+  let _ : Epi φ.τ₁ := by
     rw [h₁]
     exact spectralIntervalMap_right_epi Y (n-1) hcd hd hright
-  letI : IsIso φ.τ₂ := by
+  let _ : IsIso φ.τ₂ := by
     rw [h₂]
     exact (Iso.refl (spectralInterval Y n b c hbc)).isIso_hom
-  letI : Mono φ.τ₃ := by
+  let _ : Mono φ.τ₃ := by
     rw [h₃]
     exact spectralIntervalMap_left_mono Y (n+1) ha ha'b hleft
   change IsIso (ShortComplex.homologyMap φ)
@@ -155,6 +168,46 @@ def spectralPageLimitIso (n : ℤ) {a b c d : EInt}
   letI : IsIso g := spectralPageEndpointMap_isIso Y n bot_le hbc hcd bot_le le_top le_rfl le_top
     (spectralInterval_diagonal_zero Y (n+1) ⊥) hright
   exact (asIso f).symm ≪≫ asIso g
+
+omit [SpectralStationary Y] in
+/-- The limiting identification takes the canonical map from the common
+left endpoint to the canonical map to the common right endpoint. -/
+@[reassoc]
+theorem spectralPageEndpointMap_limitIso_hom (n : ℤ) {a b c d : EInt}
+    (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
+    (hleft : IsZero (spectralInterval Y (n+1) ⊥ a bot_le))
+    (hright : IsZero (spectralInterval Y (n-1) d ⊤ le_top)) :
+    spectralPageEndpointMap Y n bot_le hbc hcd hab hcd bot_le le_rfl ≫
+      (spectralPageLimitIso Y n hab hbc hcd hleft hright).hom =
+    spectralPageEndpointMap Y n (bot_le : (⊥ : EInt) ≤ b) hbc hcd bot_le le_top
+      le_rfl le_top := by
+  simp only [spectralPageLimitIso, Iso.trans_hom, Iso.symm_hom, asIso_inv, asIso_hom,
+    IsIso.hom_inv_id_assoc]
+
+omit [SpectralStationary Y] in
+/-- The canonical limiting isomorphisms are coherent with actual
+spectral-object comparison maps, not just abstract object isomorphisms. -/
+@[reassoc]
+theorem spectralPageLimitIso_natural (n : ℤ) {a a' b c d d' : EInt}
+    (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
+    (ha'b : a' ≤ b) (hcd' : c ≤ d') (ha : a ≤ a') (hd : d ≤ d')
+    (hl : IsZero (spectralInterval Y (n+1) ⊥ a bot_le))
+    (hu : IsZero (spectralInterval Y (n-1) d ⊤ le_top))
+    (hl' : IsZero (spectralInterval Y (n+1) ⊥ a' bot_le))
+    (hu' : IsZero (spectralInterval Y (n-1) d' ⊤ le_top)) :
+    spectralPageEndpointMap Y n hab hbc hcd ha'b hcd' ha hd ≫
+      (spectralPageLimitIso Y n ha'b hbc hcd' hl' hu').hom =
+      (spectralPageLimitIso Y n hab hbc hcd hl hu).hom := by
+  let f := spectralPageEndpointMap Y n bot_le hbc hcd hab hcd bot_le le_rfl
+  let _ : IsIso f := spectralPageEndpointMap_isIso Y n bot_le hbc hcd hab hcd
+    bot_le le_rfl hl (spectralInterval_diagonal_zero Y (n-1) d)
+  apply (cancel_epi f).1
+  dsimp only [f]
+  rw [spectralPageEndpointMap_limitIso_hom,
+    ← Category.assoc, spectralPageEndpointMap_comp]
+  rw [← spectralPageEndpointMap_comp Y n bot_le hbc hcd bot_le hcd' ha'b hcd'
+    le_rfl hd bot_le le_rfl, Category.assoc, spectralPageEndpointMap_limitIso_hom,
+    spectralPageEndpointMap_comp]
 
 /-- Verdier 4.4.3(c), with the canonical limiting term and its
 identification with the actual image-filtration graded quotient.

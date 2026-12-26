@@ -69,38 +69,19 @@ theorem spectralIntervalMap_left (n : ℤ) {a b c : EInt} (hab : a ≤ b) (hbc :
   rw [spectralIntervalMap]
   congr 1
 
-/-- The actual spectral-object exact sequence at three endpoints. -/
-def spectralIntervalExactComplex (n : ℤ) {a b c : EInt} (hab : a ≤ b) (hbc : b ≤ c) :
-    ShortComplex C :=
-  ShortComplex.mk (spectralIntervalMap Y n hab (hab.trans hbc) le_rfl hbc)
-    (spectralIntervalMap Y n (hab.trans hbc) hbc hab le_rfl) (by
-      rw [spectralIntervalMap_right, spectralIntervalMap_left]
-      exact Y.zero₂ _ _ _ (Subsingleton.elim _ _) n)
-
-theorem spectralIntervalExactComplex_exact (n : ℤ) {a b c : EInt}
-    (hab : a ≤ b) (hbc : b ≤ c) :
-    (spectralIntervalExactComplex Y n hab hbc).Exact := by
-  let S := Y.sc₂ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
-    (Subsingleton.elim _ _) n
-  let e : S ≅ spectralIntervalExactComplex Y n hab hbc :=
-    ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      (by
-        simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
-        exact spectralIntervalMap_right Y n hab hbc)
-      (by
-        simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
-        exact spectralIntervalMap_left Y n hab hbc)
-  exact ShortComplex.exact_of_iso e (Y.exact₂ _ _ _ (Subsingleton.elim _ _) n)
-
 theorem spectralIntervalMap_left_mono (n : ℤ) {a b c : EInt}
     (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y n a b hab)) :
-    Mono (spectralIntervalMap Y n (hab.trans hbc) hbc hab le_rfl) :=
-  (spectralIntervalExactComplex_exact Y n hab hbc).mono_g (hz.eq_of_src _ _)
+    Mono (spectralIntervalMap Y n (hab.trans hbc) hbc hab le_rfl) := by
+  rw [spectralIntervalMap_left]
+  exact (Y.exact₂ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
+      (Subsingleton.elim _ _) n).mono_g (hz.eq_of_src _ _)
 
 theorem spectralIntervalMap_right_epi (n : ℤ) {a b c : EInt}
     (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y n b c hbc)) :
-    Epi (spectralIntervalMap Y n hab (hab.trans hbc) le_rfl hbc) :=
-  (spectralIntervalExactComplex_exact Y n hab hbc).epi_f (hz.eq_of_tgt _ _)
+    Epi (spectralIntervalMap Y n hab (hab.trans hbc) le_rfl hbc) := by
+  rw [spectralIntervalMap_right]
+  exact (Y.exact₂ (homOfLE hab) (homOfLE hbc) (homOfLE (hab.trans hbc))
+      (Subsingleton.elim _ _) n).epi_f (hz.eq_of_tgt _ _)
 
 theorem spectralIntervalMap_left_epi (n : ℤ) {a b c : EInt}
     (hab : a ≤ b) (hbc : b ≤ c) (hz : IsZero (spectralInterval Y (n+1) a b hab)) :
