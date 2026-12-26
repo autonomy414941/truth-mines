@@ -486,4 +486,41 @@ def Claim.phaseHamiltonian : Prop :=
         (axisRank g : ℝ) ≤ b * size j → Shallow d W →
         probability (band (H j) (ε * size j)) (W *ᵥ prepared V C g) ≤ Real.exp (-c * size j)
 
+/-- A unit-edge realization of an average. The same graph must witness
+expansion and the degree-six bound. Each edge crosses a common partition. -/
+def ExpandingSix (H : Op (Fin n)) (h : ℝ) : Prop :=
+  ∃ (m : ℕ) (side : Fin n → Bool) (i j : Fin m → Fin n)
+      (x neg : Fin m → Bool),
+    0 < m ∧ n ≤ m ∧ m ≤ 3 * n ∧
+    (∀ r, side (i r) = false ∧ side (j r) = true) ∧
+    Function.Injective (fun r => (i r, j r)) ∧
+    (∀ v, (Finset.univ.filter fun r => i r = v ∨ j r = v).card ≤ 6) ∧
+    (∀ S : Finset (Fin n), 2 * S.card ≤ n →
+      h * S.card ≤ ((Finset.univ.filter fun r =>
+        (i r ∈ S ∧ j r ∉ S) ∨ (i r ∉ S ∧ j r ∈ S)).card : ℝ)) ∧
+    H = ((2 * m : ℂ)⁻¹) • ∑ r : Fin m,
+      (1 - if neg r then -word (edgeWord (i r) (j r) (x r))
+        else word (edgeWord (i r) (j r) (x r)))
+
+/-- The simultaneous paper target in OneFamily.md. The family and its
+expansion precede both depths. The first cut depends on both, the second
+only on the terminal depth. The completeness cut is common. -/
+def Claim.oneFamily : Prop :=
+  ∃ (h : ℝ) (n₀ : ℕ) (H : ∀ N : ℕ, Op (Fin N)),
+    0 < h ∧
+    (∀ N ≥ n₀, ExpandingSix (H N) h ∧
+      (∃ v : Data N → ℂ, sq v = 1 ∧ cost (H N) v ≤ 1/8) ∧
+      ∀ v : Data N → ℂ, sq v = 1 → 1/8 - 1/(N : ℝ) ≤ cost (H N) v) ∧
+    (∀ D d : ℕ, ∃ (ε : ℚ) (b c : ℝ) (n₁ : ℕ), 0 < ε ∧ ε < 1/16 ∧ 0 < b ∧ 0 < c ∧
+      ∀ (N a : ℕ) (V C W : Op (Full N a)) (g : List (Label (Full N a) × ℝ)),
+        n₁ ≤ N → Shallow D V → Clifford C → (axisRank g : ℝ) ≤ b * N → Shallow d W →
+        probability (band (H N) (1/8 + ε)) (W *ᵥ prepared V C g) ≤ Real.exp (-c * N)) ∧
+    ∀ d : ℕ, ∃ (ε : ℚ) (c c' b : ℝ) (n₁ : ℕ),
+      0 < ε ∧ ε < 1/16 ∧ 0 < c ∧ 0 < c' ∧ 0 < b ∧
+      ∀ (N D a : ℕ) (V C W : Op (Full N a)) (g : List (Label (Full N a) × ℝ)),
+        n₁ ≤ N → (2 : ℝ)^D ≤ c * Real.log (Real.log N) → Shallow D V → Clifford C →
+        (axisRank g : ℝ) ≤ c * Real.exp (b * Real.log (Real.log N)) → Shallow d W →
+        probability (band (H N) (1/8 + ε)) (W *ᵥ prepared V C g) ≤
+          Real.exp (-c' * Real.exp (b * Real.log (Real.log N)))
+
 end TruthMines.Results.ReverseMagic
