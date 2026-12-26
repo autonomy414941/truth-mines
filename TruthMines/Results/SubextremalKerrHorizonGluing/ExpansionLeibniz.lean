@@ -92,7 +92,14 @@ lemma match_choose {e : Data} {x : A} {a : Code}
     rwa [h, Nat.cast_one, one_mul]
   · exact (Code.represents.nat e _).mul hx
 
-def product (a b : ℕ → Code) (n : ℕ) : Code :=
-  total (fun i => chooseScale n i (a i) * b (n-i)) (n+1)
+/-- A derivative of order zero or one does not require a binomial sum. -/
+def product (a b : ℕ → Code) : ℕ → Code
+  | 0 => a 0*b 0
+  | 1 => a 0*b 1 + a 1*b 0
+  | n+2 => total (fun i => chooseScale (n+2) i (a i) * b (n+2-i)) (n+3)
+
+lemma product_eq (a b : ℕ → Code) (n : ℕ) : product a b n =
+    total (fun i => chooseScale n i (a i) * b (n-i)) (n+1) := by
+  rcases n with _|_|n <;> rfl
 
 end TruthMines.SubextremalKerrHorizonGluing.Expansion

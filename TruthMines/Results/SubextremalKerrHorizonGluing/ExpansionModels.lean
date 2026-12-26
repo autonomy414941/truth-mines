@@ -74,11 +74,19 @@ lemma mul [HMul R S U] [Compatible R S U] [HMul Scalar U U] [Compatible Scalar U
     {b : Jet S} (ha : Models e a p) (hb : Models e b q) :
     Models e (a*b) (ModeJet.convolution p q) := by
   intro n z
-  change ev z (get e (total
-    (fun j => Jet.timesNat (n.choose j) (a.atOrder j * b.atOrder (n-j))) (n+1))) = _
-  rw [eval_total, ModeJet.convolution]
-  refine sum_congr rfl fun j _ => ?_
-  rw [eval_scale, Compatible.product_val, map_mul, ha, hb, mul_assoc]
+  rcases n with _|_|n
+  · change ev z (get e (a.atOrder 0 * b.atOrder 0)) = _
+    rw [Compatible.product_val, map_mul, ha, hb]
+    simp [ModeJet.convolution]
+  · change ev z (get e (a.atOrder 0 * b.atOrder 1 + a.atOrder 1 * b.atOrder 0)) = _
+    rw [add_val, Compatible.product_val, Compatible.product_val, map_add, map_mul, map_mul,
+      ha, ha, hb, hb]
+    simp [ModeJet.convolution, sum_range_succ]
+  · change ev z (get e (total (fun j => Jet.timesNat ((n+2).choose j)
+      (a.atOrder j * b.atOrder (n+2-j))) (n+3))) = _
+    rw [eval_total, ModeJet.convolution]
+    refine sum_congr rfl fun j _ => ?_
+    rw [eval_scale, Compatible.product_val, map_mul, ha, hb, mul_assoc]
 
 lemma sum3 {a : Fin 3 → Jet R} {p : Fin 3 → ModeJet.Profile}
     (h : ∀ i, Models e (a i) (p i)) :
@@ -99,10 +107,10 @@ lemma diff [HMul Scalar R R] [Compatible Scalar R R] (ha : Models e a p)
   intro n z
   fin_cases i
   · exact ha (n+1) z
-  · change ev z (get e ((α + Scalar.nat n * κ) * a.atOrder n)) =
+  · change ev z (get e (Jet.rateAt κ α n * a.atOrder n)) =
       ((r + n*k : ℝ) : ℂ) * p n z
     rw [Compatible.product_val, get_scalar, map_mul, ha]
-    simp [hk, hr]
+    cases n <;> simp [Jet.rateAt, hk, hr]
   · have hh : p n =ᶠ[𝓝 z.val] Latitude.extend (get e (a.atOrder n)) := by
       filter_upwards [isOpen_Ioo.mem_nhds z.property] with t ht
       rw [extend_eq ht]

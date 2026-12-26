@@ -61,8 +61,8 @@ lemma unit (e : Data) : UnitCut e (ModeJet.kerr e.b e.sub) invDet := by
   refine ⟨fun _ => by change ((1:ℝ):ℂ) = 1; simp, ?_⟩
   intro z
   rw [← (stationary e).det 0 z, get_scalar]
-  change ev z (invDet.val e) = (ev z (((0+g22*g33) - (0+0*0) : Scalar).val e))⁻¹
-  simp only [val_sub, val_add, val_mul, val_zero, mul_zero, sub_zero, zero_add]
+  change ev z (invDet.val e) = (ev z ((g22*g33 - 0*0 : Scalar).val e))⁻¹
+  simp only [val_sub, val_mul, val_zero, mul_zero, sub_zero]
   apply eq_inv_of_mul_eq_one_left
   rw [← map_mul, detInverse, map_one]
 

@@ -70,15 +70,26 @@ instance : Neg (Jet R) := ⟨fun a => ⟨fun n => -a.atOrder n⟩⟩
 def timesNat [HMul Scalar R R] (k : ℕ) (x : R) : R :=
   if k = 1 then x else Scalar.nat k * x
 
+def convolution [HMul R S U] [HMul Scalar U U] (a : Jet R) (b : Jet S) (n : ℕ) : U :=
+  match n with
+    | 0 => a.atOrder 0 * b.atOrder 0
+    | 1 => a.atOrder 0 * b.atOrder 1 + a.atOrder 1 * b.atOrder 0
+    | n+2 => total (fun j => timesNat ((n+2).choose j)
+        (a.atOrder j * b.atOrder (n+2-j))) (n+3)
+
 instance [HMul R S U] [HMul Scalar U U] : HMul (Jet R) (Jet S) (Jet U) :=
-  ⟨fun a b => ⟨fun n => total
-    (fun j => timesNat (n.choose j) (a.atOrder j * b.atOrder (n-j))) (n+1)⟩⟩
+  ⟨fun a b => ⟨convolution a b⟩⟩
+
+def rateAt (κ α : Scalar) : ℕ → Scalar
+  | 0 => α
+  | n+1 => α + Scalar.nat (n+1) * κ
 
 def diff [HMul Scalar R R] (a : Jet R) (κ α ω : Scalar) (i : Fin 4) : Jet R :=
-  ⟨![fun n => a.atOrder (n+1),
-     fun n => (α + Scalar.nat n * κ) * a.atOrder n,
-     fun n => derivZ (a.atOrder n),
-     fun n => ω * a.atOrder n] i⟩
+  ⟨match i.val with
+    | 0 => fun n => a.atOrder (n+1)
+    | 1 => fun n => rateAt κ α n * a.atOrder n
+    | 2 => fun n => derivZ (a.atOrder n)
+    | _ => fun n => ω * a.atOrder n⟩
 
 def normal : SJ := ⟨fun n => if n = 1 then 1 else 0⟩
 

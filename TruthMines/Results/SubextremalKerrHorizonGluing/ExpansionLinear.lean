@@ -53,7 +53,7 @@ instance : HMul Scalar Linear Linear := ⟨fun f g => {
   order := g.order
   code := fun n a b => product f.code (fun j => g.code j a b) n
   valid := fun e n k h => by
-    rw [leibniz]
+    simp only [leibniz, product_eq]
     exact Form.sum (c := fun i a b => chooseScale n i (f.code i) * g.code (n-i) a b)
       _ (fun i _ => Form.scale (match_choose (f.valid e i) n i)
         (g.valid e (n-i) k (by omega))) }⟩

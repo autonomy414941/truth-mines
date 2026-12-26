@@ -89,7 +89,7 @@ instance : Mul Scalar := ⟨fun f g => {
   val := fun e => f.val e * g.val e
   code := product f.code g.code
   valid := fun e n => by
-    rw [leibniz]
+    rw [leibniz, product_eq]
     exact code_sum _ (fun i _ => (match_choose (f.valid e i) n i).mul (g.valid e _)) }⟩
 
 def power (f : Scalar) : ℕ → Scalar
