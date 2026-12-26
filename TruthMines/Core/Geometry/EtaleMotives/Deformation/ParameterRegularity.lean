@@ -19,8 +19,9 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 local notation "T" => globalDeformation I
 local notation "t" => timeSection I
 
+open SingularTame
+
 /-- Regularity in the stalk is stronger than avoiding generic points. -/
-open SingularTame in
 theorem timeSection_germ_regular (x : T) :
     (T).presheaf.germ ⊤ x trivial t ∈ nonZeroDivisors ((T).presheaf.stalk x) := by
   let U := (gluing I).cover.idx x
