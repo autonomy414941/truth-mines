@@ -21,7 +21,28 @@ set_option backward.isDefEq.respectTransparency false
 universe u
 variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   (s : X ⟶ Spec (.of k)) (t : Y ⟶ Spec (.of k))
-  [LocallyOfFiniteType s] [QuasiCompact s] [LocallyOfFiniteType t] [QuasiCompact t]
+
+open NormalDeformation NormalDeformation.ChangeAmbient
+variable {Z : Scheme.{u}} (f : X ⟶ Z) (I : Z.IdealSheafData)
+local notation "j" => pullback.fst s t
+local notation "J" => I.comap f
+local notation "L" => I.comap (j ≫ f)
+local notation "w" => testCenterMap j f I
+
+/-- This is the product of the actual inverse-image centre and the second factor. -/
+theorem exteriorCenter_cartesian :
+    IsPullback w ((L).subschemeι ≫ pullback.snd s t) ((J).subschemeι ≫ s) t :=
+  ((testCenter_cartesian j f I).paste_horiz (IsPullback.of_hasPullback s t).flip).flip
+
+def exteriorCenterIso :
+    (L).subscheme ≅ pullback ((J).subschemeι ≫ s) t :=
+  (exteriorCenter_cartesian s t f I).isoPullback
+
+@[reassoc] theorem exteriorCenterIso_fst :
+    (exteriorCenterIso s t f I).hom ≫ pullback.fst _ _ = w :=
+  (exteriorCenter_cartesian s t f I).isoPullback_hom_fst
+
+variable [LocallyOfFiniteType s] [QuasiCompact s] [LocallyOfFiniteType t] [QuasiCompact t]
   [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
   [AlgebraicGeometry.IsNoetherian (pullback s t)]
 /-- The graded Chow exterior product with an integral whole factor retains the actual
@@ -59,25 +80,6 @@ theorem chowExterior_integral_fundamental [IsIntegral Y] (p : ℤ)
   unfold ChowPush.integralFundamentalClass
   exact chowExterior_integralRight_flat s t _ _ p _ rfl x
 
-open NormalDeformation NormalDeformation.ChangeAmbient
-variable {Z : Scheme.{u}} (f : X ⟶ Z) (I : Z.IdealSheafData)
-local notation "j" => pullback.fst s t
-local notation "J" => I.comap f
-local notation "L" => I.comap (j ≫ f)
-local notation "w" => testCenterMap j f I
-
-/-- This is the product of the actual inverse-image centre and the second factor. -/
-theorem exteriorCenter_cartesian :
-    IsPullback w ((L).subschemeι ≫ pullback.snd s t) ((J).subschemeι ≫ s) t :=
-  ((testCenter_cartesian j f I).paste_horiz (IsPullback.of_hasPullback s t).flip).flip
-
-def exteriorCenterIso :
-    (L).subscheme ≅ pullback ((J).subschemeι ≫ s) t :=
-  (exteriorCenter_cartesian s t f I).isoPullback
-
-@[reassoc] theorem exteriorCenterIso_fst :
-    (exteriorCenterIso s t f I).hom ≫ pullback.fst _ _ = w :=
-  (exteriorCenter_cartesian s t f I).isoPullback_hom_fst
 
 open ChowPush
 set_option backward.isDefEq.respectTransparency.types false in
