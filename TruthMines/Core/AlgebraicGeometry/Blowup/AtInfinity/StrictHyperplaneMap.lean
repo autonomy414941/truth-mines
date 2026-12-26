@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.StrictRees
+public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.NormalGenerators
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.CompletionHyperplane
 
 /-! # The strict exceptional inclusion is the actual hyperplane S=0
@@ -26,35 +27,24 @@ private theorem eval_mem (a : center I) : φ a.val ∈ I :=
 
 private theorem eval_initial (a : center I) :
     evaluateNormal I (normalLinearInitial (center I) a) =
-      normalLinearInitial I ⟨φ a.val,eval_mem I a⟩ := by
-  rw [evaluateNormal,normalLinearInitial_eq,normalMap_monomial,normalLinearInitial_eq]
-  rfl
+      normalLinearInitial I ⟨φ a.val,eval_mem I a⟩ :=
+  normalMap_initial φ (center I) I (center_map_eval I).le a
 
 private theorem eval_constant_component (v : normalRing I) :
     evaluateNormal I (conormalCompletionEquiv I (C v)) = v := by
-  obtain ⟨w,rfl⟩ := normalSymmetricPresentation_surjective I v
-  induction w using SymmetricAlgebra.induction with
-  | algebraMap r =>
-    rw [AlgHom.commutes]
-    obtain ⟨r,rfl⟩ := Ideal.Quotient.mk_surjective r
+  let l := (evaluateNormal I).comp ((conormalCompletionEquiv I).toRingHom.comp C)
+  refine DFunLike.congr_fun (f := l) (g := RingHom.id _) ?_ v
+  refine @normal_hom_ext R _ (normalRing I) (Ideal.Quotient.commRing _) I l _ ?_ ?_
+  · intro r
     change evaluateNormal I (conormalCompletionEquiv I (C (algebraMap R (normalRing I) r))) = _
-    rw [completion_base,←specialize_constant,evaluateNormal,normalMap_specialize,map_constant,specialize_constant]
+    rw [completion_base,evaluateNormal,normalMap_base]
     change algebraMap R (normalRing I) ((C r).eval 0) = _
-    rw [eval_C]
-    rfl
-  | ι x =>
-    obtain ⟨a,rfl⟩ := I.toCotangent_surjective x
-    rw [normalSymmetricPresentation_generator]
-    change evaluateNormal I (conormalCompletionEquiv I (C (normalLinearInitial I a))) = normalLinearInitial I a
+    rw [eval_C]; rfl
+  · intro a
+    change evaluateNormal I (conormalCompletionEquiv I (C (normalLinearInitial I a))) = _
     rw [completion_constant_initial,eval_initial]
     apply congrArg (normalLinearInitial I)
     exact Subtype.ext (eval_C ..)
-  | mul a b ha hb => simp only [map_mul,ha,hb]
-  | add a b ha hb =>
-    let f := (evaluateNormal I).comp ((conormalCompletionEquiv I).toRingHom.comp
-      (Polynomial.C.comp (normalSymmetricPresentation I).toRingHom))
-    exact (f.map_add a b).trans ((congrArg₂ (· + ·) ha hb).trans
-      ((normalSymmetricPresentation I).toRingHom.map_add a b).symm)
 
 private theorem eval_new_coordinate :
     evaluateNormal I (conormalCompletionEquiv I X) = 0 := by
