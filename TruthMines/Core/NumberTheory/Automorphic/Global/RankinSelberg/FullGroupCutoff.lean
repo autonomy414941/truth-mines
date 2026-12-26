@@ -57,13 +57,18 @@ theorem lintegral_placeWeilCutoff (n : ℕ) (v : Place K) (g : PlaceGL n v) :
     (∫⁻ u : (Pattern.full n).grp v.Completion, placeWeilCutoff n v (u.val*g)
         ∂placeUnipotentHaar n v)=1 := (exists_placeWeilCutoff n v).choose_spec.2.2.1 g
 
+theorem placeWeilCutoff_reference_of_dx (n : ℕ) (v : FinPlace K)
+    (hv : (Place.fin v).dx (Place.fin v).subring=1) :
+    ∀ g∈placeGLSubgroup n (.fin v),placeWeilCutoff n (.fin v) g=1 := by
+  apply (exists_placeWeilCutoff n (.fin v)).choose_spec.2.2.2
+  rw [placeUnipotentHaar_eq_finite v hv,placeGLSubgroup_fin]
+  exact finitePlaceUnipotentHaar_unitMass (n:=n) (v:=v)
+
 theorem eventually_placeWeilCutoff_reference (n : ℕ) :
     ∀ᶠ v : Place K in cofinite,∀ g∈placeGLSubgroup n v, placeWeilCutoff n v g=1 := by
   apply Place.eventually_iff_fin.mpr
   filter_upwards [Place.eventually_iff_fin.mp (Place.eventually_dx_subring (K:=K))] with v hv
-  apply (exists_placeWeilCutoff n (.fin v)).choose_spec.2.2.2
-  rw [placeUnipotentHaar_eq_finite v hv,placeGLSubgroup_fin]
-  exact finitePlaceUnipotentHaar_unitMass (n:=n) (v:=v)
+  exact placeWeilCutoff_reference_of_dx n v hv
 
 /-- The actual adelic normalized cutoff is the restricted product
 of normalized local fiber cutoffs. -/
