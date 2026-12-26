@@ -687,29 +687,13 @@ private theorem rawWilsonSlabExpansion {β : ℝ} (hβ : 0 ≤ β) :
         (wilsonTransferL2 β (sliceWeight β)) ∧
       HasSum (fun i => (a i : ℂ) • FiniteKernelTrace.pairedOuterKernel (b i) (b i))
         (rawWilsonSlabKernel (S := S) (N := N) β) := by
-  obtain ⟨I, a, b, ha, hb, ht, hp⟩ := wilsonKernelSquareExpansion (E := SliceLink S) (N := N)
-    hβ (sliceWeight (S := S) (N := N) β)
-  let F (i : I) : C(Cfg × Cfg, ℂ) := (a i : ℂ) • FiniteKernelTrace.pairedOuterKernel (b i) (b i)
-  have hBound (i : I) : ‖F i‖ ≤ a i * ‖b i‖ ^ 2 := by
-    dsimp only [F]
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i)]
-    apply mul_le_mul_of_nonneg_left _ (ha i)
-    refine (ContinuousMap.norm_le _ (sq_nonneg _)).2 fun z => ?_
-    change ‖b i z.1 * star (b i z.2)‖ ≤ ‖b i‖ ^ 2
-    rw [norm_mul, norm_star, pow_two]
-    exact mul_le_mul ((b i).norm_coe_le_norm z.1) ((b i).norm_coe_le_norm z.2)
-      (norm_nonneg _) (norm_nonneg _)
-  have hSum : Summable F := Summable.of_norm
-    (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hBound hb)
-  have hEq : (∑' i, F i) = rawWilsonSlabKernel β := by
+  obtain ⟨I, a, b, K, ha, hb, ht, hk, he⟩ := wilsonKernelContinuousExpansion (E := SliceLink S)
+    (N := N) hβ (sliceWeight (S := S) (N := N) β)
+  have hEq : K = rawWilsonSlabKernel β := by
     apply ContinuousMap.ext
-    intro z
-    have hz := (ContinuousMap.evalCLM ℂ z).hasSum hSum.hasSum
-    rw [rawWilsonSlabKernel_apply]
-    refine HasSum.unique ?_ (hp z.1 z.2)
-    simpa only [Function.comp_apply, ContinuousMap.evalCLM_apply, F, smul_apply,
-      FiniteKernelTrace.pairedOuterKernel, ContinuousMap.coe_mk, ContinuousMap.smul_apply, smul_eq_mul] using hz
-  exact ⟨I, a, b, ha, hb, ht, hEq ▸ hSum.hasSum⟩
+    rintro ⟨U, V⟩
+    rw [he, rawWilsonSlabKernel_apply]
+  exact ⟨I, a, b, ha, hb, ht, hEq ▸ hk⟩
 
 /-- The canonical raw kernel has an absolutely norm-summable expansion
 using the same words as the Wilson transfer. -/
