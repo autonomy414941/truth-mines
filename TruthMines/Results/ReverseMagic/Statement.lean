@@ -230,4 +230,40 @@ def Claim.cleanDepthBound : Prop :=
             jointProbability (band H (ε * n)) E (ε * n) u (W *ᵥ prepared V C g) ≤
               B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
 
+/-- A single edge of color X (true) or Z (false) in the physical system. -/
+def edgeWord (i j : Fin n) (x : Bool) : Label (Fin n) :=
+  fun v => if v = i ∨ v = j then (if x then 1 else 3) else 0
+
+/-- An unweighted average of signed XX and ZZ costs on one simple bipartite
+graph. The ordered endpoints always run from left (false) to right (true).
+Both the upper and lower incidence counts concern physical qubits. -/
+def SimpleCSS (H : Op (Fin n)) (Δ : ℕ) : Prop :=
+  ∃ (m : ℕ) (side : Fin n → Bool) (i j : Fin m → Fin n)
+      (x neg : Fin m → Bool),
+    0 < m ∧ n ≤ Δ * m ∧ m ≤ Δ * n ∧
+    (∀ r, side (i r) = false ∧ side (j r) = true) ∧
+    Function.Injective (fun r => (i r, j r)) ∧
+    (∀ v, (Finset.univ.filter fun r => i r = v ∨ j r = v).card ≤ Δ) ∧
+    H = ((2 * m : ℂ)⁻¹) • ∑ r : Fin m,
+      (1 - if neg r then -word (edgeWord (i r) (j r) (x r))
+        else word (edgeWord (i r) (j r) (x r)))
+
+/-- The two alternative terminal models on the simulator. -/
+def CSSTerminal {a : ℕ} (d : ℕ) (W : Op (Full n a)) : Prop :=
+  Shallow 1 W ∨ (∃ U : Op (Fin n), Shallow d U ∧ W = onSystem a U)
+
+/-- The simple field-free two-body model with thresholds inside the original
+triangle. The average energy is used, and the two terminal options are
+alternatives. See SimpleCSS.md and CSSTerminal.md. -/
+def Claim.simpleCSSBound : Prop :=
+  ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ) (β c B : ℝ),
+    0 < a ∧ a < b ∧ b < 3 * a / 2 ∧ b < 1 / 4 + a / 2 ∧ b < 1 / 2 ∧
+    0 < β ∧ 0 < c ∧ 1 ≤ B ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ SimpleCSS H Δ ∧
+      (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
+      ∀ (r D : ℕ) (V C W : Op (Full n r)) (g : List (Label (Full n r) × ℝ)),
+        Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n → CSSTerminal d W →
+        probability (band H (b : ℝ)) (W *ᵥ prepared V C g) ≤
+          B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
+
 end TruthMines.Results.ReverseMagic
