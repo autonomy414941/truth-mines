@@ -89,7 +89,7 @@ theorem weightedCurrent_gauge (B : FramedGeometry E M) (q ψ : M → Spinor)
   apply A.g.eq_of_form_eq
   intro v
   have hB := B.weightedCurrent_pair (fun x => q x*ψ x) τ p v
-  rw [ha,hu,A.dirac_gauge B q hq hunit hc hrot hg ψ hψ,← mul_assoc,hrot p v,mul_assoc,
+  rw [ha,hu,A.dirac_gauge B q hq hunit hc hrot hg ψ hψ p,← mul_assoc,hrot p v,mul_assoc,
     unitQuaternion_inner _ _ _ (hunit p)] at hB
   rw [← hg] at hB
   exact hB.trans (A.weightedCurrent_pair ψ τ p v).symm
@@ -128,6 +128,8 @@ theorem growing_flux_error (ψ : M → Spinor) (τ Λ : M → ℝ)
     have hmf : mvfderiv I₀ (spinNormSq ψ) p = mvfderiv I₀ (fun q => Λ q^2) p := by
       unfold mvfderiv
       rw [hU.mfderiv_eq]
+      ext x
+      rfl
     rw [hmf]
     have eq : (fun q => Λ q^2) = fun q => Λ q * Λ q := funext fun _ => pow_two _
     rw [eq,mvfderiv_fun_mul ((hΛ p).mdifferentiableAt (by simp)) ((hΛ p).mdifferentiableAt (by simp))]
@@ -205,9 +207,10 @@ theorem integrated_flux_comparison {α : Type*} [MeasurableSpace α] (μ : Measu
         2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) :
     |(∫ x, A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x) ∂μ) -
         ∫ x, scalar x ∂μ| ≤ δ * μ.real Set.univ := by
-  rw [← integral_sub hspin hscalar]
+  rw [← integral_sub hspin hscalar,← Real.norm_eq_abs]
   apply norm_integral_le_of_norm_le_const
   filter_upwards [hdata] with x hx
+  rw [Real.norm_eq_abs]
   exact (A.compare_scalar_flux ψ τ Λ (r x) (n x) hx.1 hΛ hx.2.1 hx.2.2.1
     (scalar x) (err x) hx.2.2.2.1).trans hx.2.2.2.2
 

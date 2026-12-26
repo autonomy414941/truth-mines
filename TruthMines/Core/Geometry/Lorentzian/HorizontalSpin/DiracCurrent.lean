@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DiracLichnerowicz
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -43,13 +44,13 @@ def fieldOf (v : Fin 3 → M → ℝ) : Field :=
 
 theorem component_fieldOf (v : Fin 3 → M → ℝ) (p : M) (i : Fin 3) :
     A.component p (A.fieldOf v p) i = v i p := by
-  simp [component_eq_coord,fieldOf,frame,map_sum,map_smul,Module.Basis.coord_apply,smul_eq_mul]
+  simp [component_eq_coord,fieldOf,frame,map_sum,map_smul,Module.Basis.coord_apply,smul_eq_mul,Finsupp.single_apply]
 
 theorem fieldOf_smooth (v : Fin 3 → M → ℝ) (hv : ∀ i, SmoothReal (v i)) :
     CMDiff ∞ (T% (A.fieldOf v)) := by
   have h (i : Fin 3) : CMDiff ∞ (T% (fun p => v i p • A.frame i p)) :=
-    (hv i).smul_section (A.frame_smooth i)
-  have hh := ((h 0).add_section (h 1)).add_section (h 2)
+    ContMDiff.smul_section (hv i) (A.frame_smooth i)
+  have hh := ContMDiff.add_section (ContMDiff.add_section (h 0) (h 1)) (h 2)
   change CMDiff ∞ (T% (fun p => v 0 p • A.frame 0 p + v 1 p • A.frame 1 p +
       v 2 p • A.frame 2 p)) at hh
   simpa only [fieldOf,Fin.sum_univ_three] using hh
@@ -209,13 +210,18 @@ theorem unweighted_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M
   rw [hG,hD,A.lichnerowicz ψ hψ] at hpair
   simp only [neg_add_cancel_left,real_inner_smul_left] at hpair
   have hcross : ∑ i, ⟪B i p,C i p⟫ = - spinNormSq (A.dirac ψ) p := by
-    simp only [B,cliff_skew,← Finset.sum_neg_distrib,C,← inner_sum,dirac,spinNormSq]
+    simp only [B,cliff_skew,C,spinNormSq]
+    rw [Finset.sum_neg_distrib,← inner_sum]
+    rfl
   have hj : A.diracCurrent ψ = A.fieldOf (fun i q => 2 * v i q) := by
     unfold diracCurrent
     congr 1
     funext i q
     exact A.currentComponent_eq ψ hψ i q
-  rw [hj,A.divergence_fieldOf _ (fun i => contMDiff_const.mul (hv i))]
+  have hv2 (i : Fin 3) : SmoothReal (fun q => 2*v i q) := by
+    change SmoothReal ((fun _ : M => (2:ℝ)) * v i)
+    exact contMDiff_const.mul (hv i)
+  rw [hj,A.divergence_fieldOf _ hv2]
   have hd (i : Fin 3) : dir (A.frame i) (fun q => 2 * v i q) p = 2 * dir (A.frame i) (v i) p := by
     simpa [smul_eq_mul,dir_const] using dir_smul (A.frame i) (fun _ => (2:ℝ)) (v i)
       contMDiff_const (hv i) p

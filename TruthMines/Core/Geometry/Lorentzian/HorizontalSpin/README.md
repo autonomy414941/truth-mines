@@ -13,8 +13,11 @@ Mathematical references:
   `outer-flux`), §15 (equations `spin-curv`, `spin-conformal`,
   `spin-energy`). The computations here use the genuine metric-compatible
   torsion-free connection and actual manifold differential calculus.
-* The spin curvature, Lichnerowicz formula and conformal covariance
-  use the classical real Clifford representation of Spin(3) on quaternions.
+* The classical Schrödinger–Lichnerowicz formula (Lawson and Michelsohn,
+  *Spin Geometry*, Chapter II, §8) is proved as
+  `FramedGeometry.lichnerowicz` in the real Clifford representation
+  of Spin(3) on quaternions. The spin connection, gauge law and conformal
+  covariance likewise use this standard representation.
 
 The ambient curvature convention is R(X,Y)Z = ∇ₓ∇ᵧZ−∇ᵧ∇ₓZ−∇_[X,Y]Z,
 Ric(z,y) = tr(x ↦ R(x,y)z), and C(v)² = −|v|².

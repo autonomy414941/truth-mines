@@ -26,9 +26,9 @@ open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 private theorem center_of_cliff (z : Spinor)
     (hI : z * cliff 0 = cliff 0 * z) (hJ : z * cliff 1 = cliff 1 * z) :
     z = (z.re : Spinor) := by
-  have hy := congrArg Quaternion.imK hI
-  have hz := congrArg Quaternion.imJ hI
-  have hx := congrArg Quaternion.imK hJ
+  have hy := congrArg (fun z : Spinor => z.imK) hI
+  have hz := congrArg (fun z : Spinor => z.imJ) hI
+  have hx := congrArg (fun z : Spinor => z.imK) hJ
   simp [cliff_eq] at hx hy hz
   ext <;> simp <;> linarith
 
@@ -55,7 +55,11 @@ theorem orthogonal_clifford_trace (u : Fin 3 → Triple) (S : Fin 3 → Spinor)
   calc
     _ = ∑ i, ∑ j, ∑ k, (u i j * u i k) • (cliff j * S k) := by
       simp only [symbol_component_sum,Finset.sum_mul,Finset.mul_sum,smul_mul_assoc,mul_smul_comm,
-        smul_smul]
+        Finset.smul_sum,smul_smul]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.sum_comm]
+      simp only [mul_comm]
     _ = ∑ j, ∑ k, (∑ i, u i j * u i k) • (cliff j * S k) := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -77,10 +81,10 @@ theorem cliffordField_frame (i : Fin 3) (p : M) :
     A.cliffordField (A.frame i) p = cliff i := by
   have h : A.component p (A.frame i p) = Pi.single i 1 := by
     funext j
-    simp [component,frame,A.gram,Pi.single_apply]
+    simp [component,frame,A.gram,Pi.single_apply,eq_comm]
   rw [cliffordField,h,cliff]
 
-variable (q : M → Spinor) (hq : SmoothSpin q) (hunit : ∀ p, ‖q p‖ = 1)
+variable (q : M → Spinor) (hq : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,Spinor) ∞ q) (hunit : ∀ p, ‖q p‖ = 1)
     (hc : A.cov = B.cov)
     (hrot : ∀ p v, symbol (B.component p v) * q p = q p * symbol (A.component p v))
 
@@ -146,15 +150,14 @@ private theorem gauge_defect_zero (X : Field) (p : M) :
     funext x
     simp [real_inner_self_eq_norm_mul_norm,hunit x]
   have hd := dir_inner X q q hq hq p
-  rw [hnorm,dir_const,real_inner_comm (q p) (dir X q p)] at hd
+  rw [hnorm,dir_const] at hd
   have hd0 : ⟪dir X q p,z⟫ = 0 := by
-    change 0 = ⟪dir X q p,z⟫ + ⟪dir X q p,z⟫ at hd
-    linarith
+    change 0 = ⟪dir X q p,z⟫ + ⟪z,dir X q p⟫ at hd
+    linarith [real_inner_comm z (dir X q p)]
   have hb0 : ⟪B.spinRate X p*z,z⟫ = 0 := by
     have h := spinLift_skew (B.omega p (X p)) z z
-    rw [real_inner_comm z (spinLift (B.omega p (X p)) * z)] at h
-    change ⟪B.spinRate X p*z,z⟫ = - ⟪B.spinRate X p*z,z⟫ at h
-    linarith
+    change ⟪B.spinRate X p*z,z⟫ = - ⟪z,B.spinRate X p*z⟫ at h
+    linarith [real_inner_comm z (B.spinRate X p*z)]
   have ha0 : ⟪z*A.spinRate X p,z⟫ = 0 := by
     rw [inner_right_mul]
     simp [spinRate,spinLift,symbol]
@@ -175,7 +178,9 @@ metric rule force the transition law. -/
 theorem spinAlong_gauge (X : Field) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     B.spinAlong X (fun x => q x * ψ x) p = q p * A.spinAlong X ψ p := by
   have h := A.gauge_defect_zero B q hq hunit hc hrot X p
-  rw [spinAlong,dir_mul X q ψ hq hψ,spinAlong]
+  change dir X (fun x => q x*ψ x) p + B.spinRate X p*(q p*ψ p) =
+    q p*(dir X ψ p + A.spinRate X p*ψ p)
+  rw [dir_mul X q ψ hq hψ]
   apply sub_eq_zero.mp
   calc
     _ = (dir X q p + B.spinRate X p*q p - q p*A.spinRate X p)*ψ p := by noncomm_ring
@@ -207,7 +212,6 @@ theorem dirac_gauge (hg : A.g = B.g) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (
   simp_rw [A.spinAlong_gauge B q hq hunit hc hrot _ ψ hψ,← mul_assoc,hi,hS]
   simp only [mul_assoc]
   rw [← Finset.mul_sum,orthogonal_clifford_trace u S ho]
-  rfl
 
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin

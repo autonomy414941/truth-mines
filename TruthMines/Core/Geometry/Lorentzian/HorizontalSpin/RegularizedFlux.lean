@@ -26,8 +26,6 @@ open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 
-local notation "spinSquare" z => (⟪z,z⟫)
-
 /-- The correction in the conformal spinor square completion. -/
 def correction (θ : Triple) (i : Fin 3) (ψ : Spinor) : Spinor :=
   (3 * θ i) • ψ + cliff i * symbol θ * ψ
@@ -35,8 +33,8 @@ def correction (θ : Triple) (i : Fin 3) (ψ : Spinor) : Spinor :=
 /-- Exact coefficient of the quadratic correction, with the three
 spatial Clifford generators of square −1. -/
 theorem correction_square (θ : Triple) (ψ : Spinor) :
-    (∑ i, spinSquare (correction θ i ψ)) = 6 * spinSquare ψ * (∑ i, (θ i)^2) := by
-  simp [Fin.sum_univ_three,correction,Quaternion.inner_def,cliff_eq,symbol]
+    (∑ i, Quaternion.normSq (correction θ i ψ)) = 6 * Quaternion.normSq ψ * (∑ i, (θ i)^2) := by
+  simp [Fin.sum_univ_three,correction,Quaternion.normSq_def',cliff_eq,symbol]
   ring
 
 /-- The mixed energy term. The Clifford current involves the full Dirac
@@ -48,14 +46,15 @@ theorem correction_mixed (θ : Triple) (ψ : Spinor) (S : Fin 3 → Spinor) :
   ring
 
 theorem corrected_square_expansion (θ : Triple) (ψ : Spinor) (S : Fin 3 → Spinor) :
-    (∑ i, spinSquare (S i - correction θ i ψ)) =
-      (∑ i, spinSquare (S i)) + 6 * spinSquare ψ * (∑ i, (θ i)^2) -
+    (∑ i, Quaternion.normSq (S i - correction θ i ψ)) =
+      (∑ i, Quaternion.normSq (S i)) + 6 * Quaternion.normSq ψ * (∑ i, (θ i)^2) -
         2 * (∑ i, θ i * (3 * ⟪S i,ψ⟫ + ⟪cliff i * (∑ j, cliff j * S j),ψ⟫)) := by
   calc
-    _ = (∑ i, (spinSquare (S i) + spinSquare (correction θ i ψ) -
+    _ = (∑ i, (Quaternion.normSq (S i) + Quaternion.normSq (correction θ i ψ) -
         2 * ⟪S i,correction θ i ψ⟫)) := by
       apply Finset.sum_congr rfl
       intro i _
+      simp only [← Quaternion.inner_self]
       rw [inner_sub_left,inner_sub_right,inner_sub_right,
         real_inner_comm (correction θ i ψ) (S i)]
       ring
@@ -74,8 +73,9 @@ private theorem dir_mul_real (X : Field) (a b : M → ℝ)
     dir X (fun q => a q * b q) p = a p * dir X b p + dir X a p * b p := by
   simpa only [smul_eq_mul] using dir_smul X a b ha hb p
 
-/-- Use two positive square roots rather than a singular spinor norm. -/
 open FramedGeometry
+
+/-- Use two positive square roots rather than a singular spinor norm. -/
 
 def regularizer (ψ : M → Spinor) (τ : M → ℝ) (p : M) : ℝ :=
   Real.sqrt (Real.sqrt (spinNormSq ψ p + τ p ^ 2))
@@ -149,18 +149,26 @@ private theorem derivative_fourth (ψ : M → Spinor) (hψ : SmoothSpin ψ)
         2 * τ p * dir (A.frame i) τ p := by
   let f := regularizer ψ τ
   let X := A.frame i
-  have hf := regularizer_smooth ψ hψ τ hτ ht
+  have hf : SmoothReal f := regularizer_smooth ψ hψ τ hτ ht
+  have hf2 : SmoothReal (fun q => f q*f q) := by
+    change SmoothReal (f*f)
+    exact hf.mul hf
+  have ht2 : SmoothReal (fun q => τ q*τ q) := by
+    change SmoothReal (τ*τ)
+    exact hτ.mul hτ
   have he : (fun q => (f q * f q) * (f q * f q)) =
       fun q => spinNormSq ψ q + τ q * τ q := by
     funext q
     simpa [f,pow_succ,pow_one,mul_assoc] using regularizer_fourth ψ τ q
   have h := congrArg (fun g : M → ℝ => dir X g p) he
-  rw [dir_mul_real X _ _ (hf.mul hf) (hf.mul hf),
-    dir_mul_real X f f hf hf,dir_add X _ _ (inner_smooth _ _ hψ hψ) (hτ.mul hτ),
-    dir_mul_real X τ τ hτ hτ] at h
+  have hU : SmoothReal (spinNormSq ψ) := inner_smooth _ _ hψ hψ
+  rw [dir_mul_real X _ _ hf2 hf2 p,
+    dir_mul_real X f f hf hf p,dir_add X (spinNormSq ψ) _ hU ht2 p,
+    dir_mul_real X τ τ hτ hτ p] at h
   have hp := regularizer_pos ψ τ p (ht p)
-  change _ = 4 * f p^4 * (dir X f p / f p) - _
-  field_simp [hp.ne']
+  change 0 < f p at hp
+  change dir X (spinNormSq ψ) p = 4 * f p^4 * (dir X f p / f p) - 2*τ p*dir X τ p
+  rw [eq_sub_iff_add_eq,← mul_div_assoc,eq_div_iff hp.ne']
   linear_combination - f p * h
 
 private theorem derivative_multiplier (ψ : M → Spinor) (hψ : SmoothSpin ψ)
@@ -171,18 +179,22 @@ private theorem derivative_multiplier (ψ : M → Spinor) (hψ : SmoothSpin ψ)
   let f := regularizer ψ τ
   let a := multiplier ψ τ
   let X := A.frame i
-  have hf := regularizer_smooth ψ hψ τ hτ ht
-  have ha := multiplier_smooth ψ hψ τ hτ ht
+  have hf : SmoothReal f := regularizer_smooth ψ hψ τ hτ ht
+  have ha : SmoothReal a := multiplier_smooth ψ hψ τ hτ ht
+  have hf2 : SmoothReal (fun q => f q*f q) := by
+    change SmoothReal (f*f)
+    exact hf.mul hf
   have he : (fun q => a q * (f q * f q)) = fun _ => (1:ℝ) := by
     funext q
     simp only [a,multiplier,f, pow_two]
     exact inv_mul_cancel₀ (mul_ne_zero (regularizer_pos ψ τ q (ht q)).ne'
       (regularizer_pos ψ τ q (ht q)).ne')
   have h := congrArg (fun g : M → ℝ => dir X g p) he
-  rw [dir_mul_real X _ _ ha (hf.mul hf),dir_mul_real X f f hf hf, dir_const] at h
+  rw [dir_mul_real X _ _ ha hf2 p,dir_mul_real X f f hf hf p, dir_const] at h
   have hp := regularizer_pos ψ τ p (ht p)
+  change 0 < f p at hp
   change dir X a p = -2 * a p * (dir X f p / f p)
-  field_simp [hp.ne']
+  rw [← mul_div_assoc,eq_div_iff hp.ne']
   apply mul_right_cancel₀ hp.ne'
   linear_combination h
 
@@ -194,10 +206,13 @@ theorem weighted_divergence_formula (ψ : M → Spinor) (hψ : SmoothSpin ψ)
         2 * ∑ i, A.theta ψ τ p i * A.currentComponent ψ i p) := by
   let a := multiplier ψ τ
   let J := A.currentComponent ψ
-  have ha := multiplier_smooth ψ hψ τ hτ ht
-  have hJ := A.currentComponent_smooth ψ hψ
+  have ha : SmoothReal a := multiplier_smooth ψ hψ τ hτ ht
+  have hJ (i : Fin 3) : SmoothReal (J i) := A.currentComponent_smooth ψ hψ i
+  have hv (i : Fin 3) : SmoothReal (fun q => a q*J i q) := by
+    change SmoothReal (a*J i)
+    exact ha.mul (hJ i)
   unfold weightedCurrent
-  rw [A.divergence_fieldOf _ (fun i => ha.mul (hJ i))]
+  rw [A.divergence_fieldOf _ hv]
   have hd (i : Fin 3) :
       dir (A.frame i) (fun q => a q * J i q) p =
         a p * dir (A.frame i) (J i) p - 2 * a p * A.theta ψ τ p i * J i p := by
@@ -215,6 +230,7 @@ theorem weighted_divergence_formula (ψ : M → Spinor) (hψ : SmoothSpin ψ)
   rw [he,A.unweighted_dirac_energy ψ hψ]
   ring
 
+set_option maxHeartbeats 1000000 in
 /-- Exact regularized spatial energy, including the variable τ term,
 and the divergence of the genuine smooth weighted Dirac current. This
 identity has no assumption that ψ is nonvanishing or solves Dψ=0. -/
@@ -223,7 +239,7 @@ theorem regularized_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ)
     4 * (∑ i, (dir (A.frame i) (regularizer ψ τ) p)^2) +
       A.scalarCurvature p / 2 * regularizer ψ τ p^2 +
       multiplier ψ τ p *
-        (2 * (∑ i, spinSquare (A.correctedDerivative ψ τ p i)) +
+        (2 * (∑ i, Quaternion.normSq (A.correctedDerivative ψ τ p i)) +
           (4/3) * ∑ i, (dir (A.frame i) τ p - 3 * τ p * A.theta ψ τ p i)^2) =
       multiplier ψ τ p *
         (2 * spinNormSq (A.dirac ψ) p + (4/3) * ∑ i, (dir (A.frame i) τ p)^2 +
@@ -247,9 +263,11 @@ theorem regularized_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ)
     rw [A.currentComponent_eq ψ hψ,inner_add_left]
     ring
   have hsq := corrected_square_expansion θ (ψ p) S
-  change (∑ i, spinSquare (A.correctedDerivative ψ τ p i)) =
+  simp only [← Quaternion.inner_self] at hsq
+  change (∑ i, ⟪A.correctedDerivative ψ τ p i,A.correctedDerivative ψ τ p i⟫) =
     A.gradientNormSq ψ p + 6 * spinNormSq ψ p * (∑ i, θ i^2) -
       2 * ∑ i, θ i * (3 * ⟪S i,ψ p⟫ + ⟪cliff i * Dψ,ψ p⟫) at hsq
+  simp only [← Quaternion.inner_self]
   rw [A.weighted_divergence_formula ψ hψ τ hτ ht,hsq]
   simp only [hJ,hθ,Fin.sum_univ_three]
   -- This is the exact square completion, with no inequality or omitted
@@ -258,14 +276,10 @@ theorem regularized_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ)
   have hu1 := hU 1
   have hu2 := hU 2
   change _ = _
-  nlinarith only [h4,ha,hu0,hu1,hu2,
-    congrArg (fun x : ℝ => a * x * θ 0) hu0,
-    congrArg (fun x : ℝ => a * x * θ 1) hu1,
-    congrArg (fun x : ℝ => a * x * θ 2) hu2,
-    congrArg (fun x : ℝ => a * x * (θ 0^2+θ 1^2+θ 2^2)) h4,
-    congrArg (fun x : ℝ => f^2 * x * (θ 0^2+θ 1^2+θ 2^2)) ha,
-    congrArg (fun x : ℝ => a * x * (A.scalarCurvature p)/2) h4,
-    congrArg (fun x : ℝ => f^2 * x * (A.scalarCurvature p)/2) ha]
+  linear_combination
+    -4*a*θ 0*hu0 - 4*a*θ 1*hu1 - 4*a*θ 2*hu2 +
+    a*(A.scalarCurvature p/2-12*(θ 0^2+θ 1^2+θ 2^2))*h4 -
+    f^2*(4*(θ 0^2+θ 1^2+θ 2^2)+A.scalarCurvature p/2)*ha
 
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin

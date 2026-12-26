@@ -30,7 +30,7 @@ local notation "Field" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "SmoothSpin" f => ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ f
 local notation "SmoothReal" f => ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ f
 namespace FramedGeometry
-variable (A B : FramedGeometry E M) (u : M → ℝ) (hu : SmoothReal u)
+variable (A B : FramedGeometry E M) (u : M → ℝ) (hu : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,ℝ) ∞ u)
 
 variable (hm : ∀ p v w, B.g.form p v w = Real.exp (2*u p) * A.g.form p v w)
 include hu hm
@@ -44,14 +44,19 @@ private theorem conformal_metricRate (X Y Z : Field)
     exact hm q (Y q) (Z q)
   change dir X (B.g.pairField Y Z) p = _
   rw [hf]
-  have h : SmoothReal (fun q => Real.exp (2*u q)) := Real.contDiff_exp.contMDiff.comp (contMDiff_const.mul hu)
+  have h2 : SmoothReal (fun q => 2*u q) := by
+    change SmoothReal ((fun _ : M => (2:ℝ)) * u)
+    exact contMDiff_const.mul hu
+  have h : SmoothReal (fun q => Real.exp (2*u q)) := Real.contDiff_exp.contMDiff.comp h2
   rw [show (fun q => Real.exp (2*u q) * A.g.pairField Y Z q) =
     (fun q => Real.exp (2*u q) • A.g.pairField Y Z q) by rfl,
-    dir_smul X _ _ h (A.pairField_smooth Y Z hY hZ),dir_exp X _ (contMDiff_const.mul hu)]
+    dir_smul X _ _ h (A.pairField_smooth Y Z hY hZ),dir_exp X _ h2 p]
   have he : (fun q => 2 * u q) = fun q => (2:ℝ) • u q := rfl
   rw [he,dir_smul X _ _ contMDiff_const hu,dir_const]
-  simp [smul_eq_mul,PseudoRiemannianMetric.metricRate,dir, mvfderiv,
-    PseudoRiemannianMetric.pairField] <;> ring
+  have hRate : dir X (A.g.pairField Y Z) p = A.g.metricRate X Y Z p := rfl
+  rw [hRate]
+  simp only [smul_eq_mul,zero_mul,add_zero,PseudoRiemannianMetric.pairField]
+  ring
 
 /-- The difference of the two genuine Levi-Civita connections, derived
 from Koszul's identity for each metric. -/
@@ -85,18 +90,26 @@ private theorem conformal_gamma (X : Field) (hX : CMDiff ∞ (T% X))
       dir (A.frame j) u p * A.component p (X p) i -
       dir (A.frame i) u p * A.component p (X p) j := by
   let r := fun q => Real.exp (-u q)
-  have hr : SmoothReal r := Real.contDiff_exp.contMDiff.comp hu.neg
+  have hne : SmoothReal (fun q => -u q) := by
+    change SmoothReal (-u)
+    exact hu.neg
+  have hr : SmoothReal r := Real.contDiff_exp.contMDiff.comp hne
   have hf : B.frame j = fun q => r q • A.frame j q := funext fun q => hframe j q
+  have hneg : dir X (fun q => -u q) p = -dir X u p := by
+    change dir X (-u) p = _
+    simp [dir,mvfderiv_neg]
   have hd : dir X r p = -r p * dir X u p := by
-    rw [show r = fun q => Real.exp (-u q) by rfl,dir_exp _ _ hu.neg]
-    simp [dir,mvfderiv_neg,r]
-  have hleib := B.cov.isCovariantDerivativeOnUniv.leibniz
-    ((A.frame_smooth j p).mdifferentiableAt (by simp)) ((hr p).mdifferentiableAt (by simp))
+    rw [show r = fun q => Real.exp (-u q) by rfl,dir_exp X _ hne p,hneg]
+    simp
+  have hj : MDiffAt (T% (A.frame j)) p := (A.frame_smooth j p).mdifferentiableAt (by simp)
+  have hleib := B.cov.isCovariantDerivativeOnUniv.leibniz hj ((hr p).mdifferentiableAt (by simp))
   have hder : B.cov (B.frame j) p (X p) =
       r p • B.cov (A.frame j) p (X p) + dir X r p • A.frame j p := by
     rw [hf]
     have h := congrArg (fun L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p => L (X p)) hleib
-    simpa only [dir,add_apply,smul_apply,ContinuousLinearMap.smulRight_apply] using h
+    change B.cov (fun q => r q • A.frame j q) p (X p) =
+      r p • B.cov (A.frame j) p (X p) + dir X r p • A.frame j p at h
+    exact h
   have hc := A.conformal_covariant_pair B u hu hm X (A.frame j) (A.frame i)
       hX (A.frame_smooth j) (A.frame_smooth i) p
   unfold gamma component
@@ -119,7 +132,7 @@ theorem conformal_spinRate (X : Field) (hX : CMDiff ∞ (T% X)) (p : M) :
     B.spinRate X p =
       A.spinRate X p - (1/2 : ℝ) •
         (symbol (A.component p (X p)) * symbol (A.conformalGradientComponents u p) +
-          (dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) := by
+          ((dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : ℝ) : Spinor)) := by
   rw [symbol_mul]
   ext <;> simp [spinRate,spinLift,omega,A.conformal_gamma B u hu hm hframe X hX,
     symbol,cross_apply,dotProduct,Fin.sum_univ_three,conformalGradientComponents] <;> ring
@@ -129,7 +142,7 @@ theorem conformal_connection (X : Field) (hX : CMDiff ∞ (T% X))
     (ψ : M → Spinor) (p : M) :
     B.spinAlong X ψ p = A.spinAlong X ψ p -
       (1/2 : ℝ) • ((symbol (A.component p (X p)) * symbol (A.conformalGradientComponents u p) +
-          (dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) * ψ p) := by
+          ((dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : ℝ) : Spinor)) * ψ p) := by
   simp only [spinAlong,A.conformal_spinRate B u hu hm hframe X hX,sub_mul,smul_mul_assoc]
   abel
 
@@ -139,13 +152,19 @@ theorem conformal_dirac (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     B.dirac (fun q => Real.exp (-u q) • ψ q) p = Real.exp (-2*u p) • A.dirac ψ p := by
   let r := fun q => Real.exp (-u q)
   let θ := A.conformalGradientComponents u p
-  have hr : SmoothReal r := Real.contDiff_exp.contMDiff.comp hu.neg
+  have hne : SmoothReal (fun q => -u q) := by
+    change SmoothReal (-u)
+    exact hu.neg
+  have hr : SmoothReal r := Real.contDiff_exp.contMDiff.comp hne
   have hder (i : Fin 3) : dir (A.frame i) r p = - r p * θ i := by
-    rw [show r = fun q => Real.exp (-u q) by rfl,dir_exp _ _ hu.neg]
-    simp [dir,mvfderiv_neg,r,θ,conformalGradientComponents]
+    have hneg : dir (A.frame i) (fun q => -u q) p = -dir (A.frame i) u p := by
+      change dir (A.frame i) (-u) p = _
+      simp [dir,mvfderiv_neg]
+    rw [show r = fun q => Real.exp (-u q) by rfl,dir_exp (A.frame i) _ hne p,hneg]
+    simp [θ,conformalGradientComponents]
   have hcomp (i : Fin 3) : A.component p (A.frame i p) = Pi.single i 1 := by
     funext j
-    simp [component,frame,A.gram,Pi.single_apply]
+    simp [component,frame,A.gram,Pi.single_apply,eq_comm]
   have hd (i : Fin 3) :
       B.spinAlong (B.frame i) (fun q => r q • ψ q) p =
         (r p * r p) •
@@ -161,6 +180,7 @@ theorem conformal_dirac (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     rw [hdot,← cliff]
     simp only [smul_sub,smul_add,smul_smul,neg_mul,neg_smul]
     module
+  change B.dirac (fun q => r q • ψ q) p = _
   unfold dirac
   simp only [hd,mul_smul_comm,← Finset.smul_sum]
   have hs : r p*r p = Real.exp (-2*u p) := by
