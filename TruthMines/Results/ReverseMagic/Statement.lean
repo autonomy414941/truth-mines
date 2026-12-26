@@ -395,4 +395,49 @@ def Claim.uniformCSS : Prop :=
         D ≤ j → Shallow D V → Clifford C → Shallow d W →
         (b : ℝ) ≤ outputMean H (W *ᵥ prepared V C [])
 
+/-- A common cut and vanishing spectral probability. On the j-th selected
+size both the initial depth and transported binary rank may reach j. -/
+def Claim.uniformTail : Prop :=
+  ∀ d : ℕ, ∃ (k Δ M : ℕ) (ε : ℝ), 0 < M ∧ 0 < ε ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ GridFamily H k Δ M ∧
+      ∀ (a : ℕ) (V C W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
+        Shallow j V → Clifford C → axisRank g ≤ j → Shallow d W →
+        probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤ (1/2 : ℝ)^j
+
+/-- One graph family and one rational pair strictly inside the triangle,
+with the same spectral and depth quantifiers as in uniformTail. -/
+def Claim.uniformGraphTail : Prop :=
+  ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ), 0 < a ∧ a < b ∧ b < 1 / 2 ∧
+    b < (3/2) * a ∧ b < 1/4 + a/2 ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ SimpleCSS H Δ ∧
+      (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
+      ∀ (r : ℕ) (V C W : Op (Full n r)) (g : List (Label (Full n r) × ℝ)),
+        Shallow j V → Clifford C → axisRank g ≤ j → Shallow d W →
+        probability (band H (b : ℝ)) (W *ᵥ prepared V C g) ≤ (1/2 : ℝ)^j
+
+/-- Sufficient finite size to exclude a given probability, independently
+of the discarded width. See FiniteTail.md. -/
+def largeSize (n D : ℕ) (C u : ℝ) : Prop :=
+  Real.exp (Real.exp (C * ((2 : ℝ)^D + Real.log (1 + Real.log (1/u))))) ≤ n
+
+/-- A quantitative uniform-cut target for arbitrary depth at either end.
+The choice of terminal depth d precedes that of the family. -/
+def Claim.finiteTail : Prop :=
+  ∀ d : ℕ, ∃ (k Δ M : ℕ) (ε C : ℝ), 0 < M ∧ 0 < ε ∧ 1 ≤ C ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ GridFamily H k Δ M ∧
+      ∀ (D a : ℕ) (V A W : Op (Full n a)) (g : List (Label (Full n a) × ℝ)) (u : ℝ),
+        Shallow D V → Clifford A → Shallow d W → 0 < u → u ≤ 1/4 → largeSize n D C u →
+        probability (band H (ε * n)) (W *ᵥ prepared V A g) < 2 * u * 2^(axisRank g)
+
+/-- Quantitative spectral target on simple signed graphs for a fixed pair
+in the strict interior of the difficult triangle. -/
+def Claim.finiteGraphTail : Prop :=
+  ∀ d : ℕ, ∃ (Δ : ℕ) (a b : ℚ) (C : ℝ), 0 < a ∧ a < b ∧ b < 1 / 2 ∧
+    b < (3/2) * a ∧ b < 1/4 + a/2 ∧ 1 ≤ C ∧
+    ∀ j : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), j < n ∧ SimpleCSS H Δ ∧
+      (∃ v : Data n → ℂ, sq v = 1 ∧ cost H v ≤ (a : ℝ)) ∧
+      ∀ (D r : ℕ) (V A W : Op (Full n r)) (g : List (Label (Full n r) × ℝ)) (u : ℝ),
+        Shallow D V → Clifford A → Shallow d W → 0 < u → u ≤ 1/4 → largeSize n D C u →
+        probability (band H (b : ℝ)) (W *ᵥ prepared V A g) < 2 * u * 2^(axisRank g)
+
 end TruthMines.Results.ReverseMagic
