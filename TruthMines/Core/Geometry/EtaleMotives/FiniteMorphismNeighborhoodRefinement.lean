@@ -175,9 +175,8 @@ def localStagePullback :
       (stageScheme v.left P).hom (localF (V:=V) f) := by
   let hA : IsAffine ((Etale.forget X).obj V).left := (show IsAffine V.left from inferInstance)
   let hC : IsAffine (pullback V.hom f) := localSourceAffine (V:=V) f
-  let hF : IsFinite (localF (V:=V) f) := localFinite (V:=V) f
   exact @stageIsPullback V.left Ω inferInstance inferInstance v.left (pullback V.hom f)
-      (localF (V:=V) f) hA hC hF P
+      (localF (V:=V) f) hA hC P
 
 def refinedPullbackIso : Spec (stageRing v.left (localF (V:=V) f) P) ≅
     ((etaleBase f).obj (refinedBase s v P)).left :=
