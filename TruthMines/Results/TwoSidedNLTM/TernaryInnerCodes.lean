@@ -4,7 +4,6 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Rat.Cast.Order
-public import Mathlib.Data.Real.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Dimension.Finrank
