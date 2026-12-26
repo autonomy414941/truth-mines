@@ -25,7 +25,7 @@ For a three-metric let $G(g,r)$ mean the following two elementary properties.
 
 Choose any $r_0>0$ with $G(g(t_0),r_0)$. Such a radius exists by smoothness on the compact part and ordinary uniform local geometry at infinity.
 
-**Theorem.** At an actual finite breakdown time $t_*$ of the smooth maximal evolution, for **every** $t<t_*$ in the interval,
+**Theorem.** At an actual finite breakdown time $t_*$ of the smooth normalized maximal evolution in the sense of Parlongue, for **every** $t<t_*$ in the interval,
 $$
  (t_*-t)\left[
   \frac{e^{J(t_0,t)}}{r_0}+
@@ -90,7 +90,7 @@ $$
  l=\left[\max\left\{r_0^{-1}e^{J(t_0,t)},
         a^{-1}\sup_{u\in[t_0,t]} e^{J(u,t)}\mathcal E(u)\right\}\right]^{-1}. \tag{4}
 $$
-One can take the supremum over the continuous interval since that only decreases the radius. At this scale both the reciprocal volume ratio and the scaled squared curvature energy are bounded numerically. Apply the fixed-scale KRS restart of QuantitativeMaximal.md on the actual unsmoothed data. Specifically $l\mathcal E(t)\le a$, the maximal estimate bounds the scaled spatial Ricci and derivative of $k$ in $L^2$, and $v(l^{-2}g,1)\ge1/2$. KRS Theorem 2.2 supplies a fixed positive time in these units. Equivalently if breakdown were earlier, the common-interval higher estimate (2.8) and fixed noncollapse give finite $W,\nabla W$ in slice $L^2$ and uniform local Sobolev constants through the supposed endpoint. The lapse and spatial argument in the restart section of QuantitativeMaximal.md then gives the hypotheses of Parlongue Theorem 1.1.4. Hence $t_*-t\ge c_1 l$, proving (1).
+One can take the supremum over the continuous interval since that only decreases the radius. At this scale both the reciprocal volume ratio and the scaled squared curvature energy are bounded numerically. Apply the restart lemma of MaximalGraphRestart.md on the original unsmoothed data. Indeed $l\mathcal E(t)\le a\le1$ and $v(l^{-2}g,1)\ge1/2$. The lemma uses only the small-data evolution of KRS on auxiliary extensions, locates the original maximal graphs without identifying the clocks, and invokes Parlongue from the original initial slice. Hence $t_*-t\ge c_1 l$, proving (1).
 
 Finally, the diagonal block of the critical matrix implies $-2nk\le P g$, so by trace zero $C\le P$. BGL Theorem 2.4 gives $\mathcal E(u)\le\mathcal E(t_0)e^{3I(u)}$. Therefore
 $$
