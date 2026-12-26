@@ -66,13 +66,15 @@ p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 202
    under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic the
    component-confined Cauchy-horizon future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι`
    below `H_q = {u = u_f}` is empty.
-3. **Non-Vacuum Satisfiability and Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check:**
-   There exist an explicit globally hyperbolic 4D smooth **non-vacuum** Lorentzian spacetime
-   `(M, g, T)` over a unit round 2-sphere `(S2, h_S2)`, an explicit inhabitant
-   `H : SphericalSpin2CauchyHorizon4 g T h_S2` (constructed via a Raychaudhuri-balanced lapse
-   solving the null-trace condition `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`, while tangential `S²` Ricci
-   components are nonzero, with active `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up), and an
-   explicit proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` with nonempty
+3. **Satisfiability and Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check:**
+   There exist an explicit globally hyperbolic 4D smooth Lorentzian spacetime `(M, g, T)`
+   over a unit round 2-sphere `(S2, h_S2)` (constructed without imposing the full Einstein
+   vacuum equations `Ric(g) = 0`), an explicit inhabitant `H : SphericalSpin2CauchyHorizon4 g T h_S2`
+   (with domain `(-1, 1) × (-δ0Wit, 0) × S²`, exponent `q_exp = 2`, trivial shift `b_v ≡ 0`, an
+   angularly varying Raychaudhuri-balanced exponential lapse solving the null-trace cancellation
+   `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`, and active `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up),
+   and an explicit proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` onto
+   `(-1, 1) × (-δ0Wit, δ0Wit) × S²` with nonempty
    `sphericalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
    every hypothesis field of `SphericalSpin2CauchyHorizon4` and sharpness of `s > 1` for the
    abstract collar criterion (pure-vacuum `S²` developments with exact extension spectrum `{1}` were
@@ -663,7 +665,7 @@ def sphericalComponentFutureBoundary4
 /-! ### 3. Main Theorem Specification -/
 
 /-- **Main Claim — Component-Confined Conditional Five-Mode Extraction Criterion for Spherical
-Spin-`2` Cauchy Horizons in `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) and Non-Vacuum `W^{1,1}_loc`
+Spin-`2` Cauchy Horizons in `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) and `W^{1,1}_loc`
 Satisfiability Witness**:
 1. (*Five-Mode Spin-`2` Fixed-Label Extraction & All-`s > 1` Component-Confined Sobolev
    Obstruction*): For any 4D time-oriented Lorentzian manifold `(M, g, T)` and any spherical `S²`
@@ -680,10 +682,12 @@ Satisfiability Witness**:
      Lipschitz under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic,
      the component-confined future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι` is
      empty (`= ∅`).
-2. (*Non-Vacuum Satisfiability & Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check*): There exist a
-   globally hyperbolic 4D smooth (non-vacuum, `R₁₁ + R₂₂ ≡ 0`) Lorentzian spacetime `(M, g, T)` over
-   a unit round 2-sphere `(S2, h_S2)`, an explicit collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`,
-   and a proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` (`s = 1`) for which
+2. (*Satisfiability & Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check*): There exist a
+   globally hyperbolic 4D smooth Lorentzian spacetime `(M, g, T)` over a unit round 2-sphere
+   `(S2, h_S2)` (constructed without imposing the full Einstein vacuum equations `Ric(g) = 0`,
+   verifying `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`), an explicit collar
+   `H : SphericalSpin2CauchyHorizon4 g T h_S2`, and a proper `C⁰ ∩ W^{1,1}_loc` Lorentzian
+   extension `(M_ext, g_ext, ι)` (`s = 1`) for which
    `(sphericalComponentFutureBoundary4 g T H g_ext ι).Nonempty`. -/
 def Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility : Prop :=
   (∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]

@@ -22,7 +22,9 @@ import Mathlib.Topology.Order.IntermediateValue
 Proves Part 1a of `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`:
 from the five-mode `ℓ = 2` complex spin-`2` spherical-harmonic lower bound
 `∫⁻_{s ≥ v1_plus} s^{q_exp} ∑_{m=0}^4 ‖f_mode m s‖² ds = ⊤`, unweighted `L²` finiteness,
-asymptotically bi-Lipschitz projection `Π(u̲, ϑ) = (v_+(u̲, ϑ), ϑ_=(u̲, ϑ))`, and Bianchi transfer
+measure-dominating null projection `Π(u̲, ϑ) = (v_+(u̲, ϑ), ϑ_=(u̲, ϑ))` converging at rate
+`u̲^{-δ_ang}` to a null-preserving measurable sphere map `Φ_inf` (satisfying longitudinal
+monotonicity and linear growth `hproj_bounds`), and Bianchi transfer
 `hf_CH_bianchi`, there exists an intermediate exponent `q_tilde ∈ (0, q_exp]` such that for every
 `u ∈ (u_min, u_f)` and `metricVolumeMeasure h_S2`-a.e. `ϑ ∈ S2`,
 `∫⁻_{u̲ ≥ u_bar0} u̲^{q_tilde} ‖f_CH i u u̲ ϑ‖² du̲ = ⊤` on every chart `i` containing `ϑ`.

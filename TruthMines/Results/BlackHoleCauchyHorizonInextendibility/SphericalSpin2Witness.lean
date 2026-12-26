@@ -15,10 +15,12 @@ Packages `(MWit, gWit, TWit, S2Wit, hS2Wit)` with its Raychaudhuri-balanced doub
 3. `(sphericalComponentFutureBoundary4 gWit TWit HWit gExtWit ιWit).Nonempty`, witnessed at
    `horizonPointExtWit = (0, 2, 0, 0) ∉ Set.range ιWit`.
 
-Note that `(MWit, gWit)` is a **non-vacuum** Lorentzian witness satisfying the null Ricci-trace
-cancellation `R₁₁ + R₂₂ = 0` (`R_sub = 0`) and spin-`2` tidal lower bound of
-`SphericalSpin2CauchyHorizon4`, establishing non-vacuity and sharpness of the `s > 1` Sobolev
-exponent threshold `W^{1,1}_loc` (`s = 1`) in `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`.
+Note that `(MWit, gWit)` is constructed without imposing the full Einstein vacuum equations
+`Ric(g) = 0`, verifying instead the null Ricci-trace cancellation `R₁₁ + R₂₂ = 0` (`R_sub = 0`)
+and spin-`2` (`q_exp = 2`) tidal lower bound required by `SphericalSpin2CauchyHorizon4` on
+`(-1, 1) × (-δ0Wit, 0) × S²` extending to `(-1, 1) × (-δ0Wit, δ0Wit) × S²`, establishing
+non-vacuity and sharpness of the `s > 1` Sobolev exponent threshold `W^{1,1}_loc` (`s = 1`) in
+`Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`.
 -/
 
 @[expose] public noncomputable section
