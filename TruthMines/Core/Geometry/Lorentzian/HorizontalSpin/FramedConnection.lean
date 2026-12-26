@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.CliffordThree
-public import TruthMines.Core.Geometry.Lorentzian.LoweredRiemann
+public import TruthMines.Core.Geometry.Lorentzian.MetricCurvatureSymmetry
+public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -41,7 +42,6 @@ structure FramedGeometry (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E
     [IsManifold 𝓘(ℝ,E) ∞ M] where
   g : PseudoRiemannianMetric 𝓘(ℝ,E) M
   cov : CovariantDerivative 𝓘(ℝ,E) E (TangentSpace 𝓘(ℝ,E) : M → Type _)
-  smooth : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ cov.toFun U
   compatible : g.Compatible cov
   torsionFree : cov.torsion = 0
   basis : (p : M) → Module.Basis (Fin 3) ℝ (TangentSpace 𝓘(ℝ,E) p)
@@ -49,7 +49,34 @@ structure FramedGeometry (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E
   gram : ∀ p i j, g.form p (basis p i) (basis p j) = if i = j then 1 else 0
 
 namespace FramedGeometry
+
+/-- Construct the framed geometry from its metric and smooth orthonormal
+frame: the existing Levi-Civita existence theorem supplies the connection. -/
+def ofMetricFrame (g : PseudoRiemannianMetric I₀ M)
+    (b : (p : M) → Module.Basis (Fin 3) ℝ (TangentSpace I₀ p))
+    (hb : ∀ i, CMDiff ∞ (T% (fun p => b p i)))
+    (hgram : ∀ p i j, g.form p (b p i) (b p j) = if i=j then 1 else 0) :
+    FramedGeometry E M :=
+  let h := AtlasConnection.existsCompatibleTorsionFree g
+  ⟨g,h.choose,h.choose_spec.1,h.choose_spec.2,b,hb,hgram⟩
+
 variable (A : FramedGeometry E M)
+
+/-- Smoothness of the Levi-Civita connection is a consequence of its
+metric compatibility and vanishing torsion, not extra supplied data. -/
+theorem smooth (U : Set M) (hU : IsOpen U) :
+    ContMDiffCovariantDerivativeOn E ∞ A.cov.toFun U :=
+  A.g.compatible_torsionFree_smooth A.cov A.compatible A.torsionFree U hU
+
+/-- Different bundled Levi-Civita connections for the same metric have
+identical actions on differentiable fields; no equality on pathological
+nondifferentiable fields is required. -/
+theorem cov_eq_at (B : FramedGeometry E M) (hg : A.g = B.g) (p : M)
+    (Y : Field) (hY : MDiffAt (T% Y) p) (v : TangentSpace I₀ p) :
+    A.cov Y p v = B.cov Y p v := by
+  have hB : A.g.Compatible B.cov := by rw [hg]; exact B.compatible
+  exact A.g.compatible_torsionFree_unique A.cov B.cov A.compatible hB
+    A.torsionFree B.torsionFree p Y hY v
 
 def frame (i : Fin 3) : Field := fun p => A.basis p i
 
@@ -106,6 +133,43 @@ private theorem along_mdifferentiable (X : Field) (hX : CMDiff ∞ (T% X))
   (covAction_mdifferentiable A.cov isOpen_univ (A.smooth _ isOpen_univ)
     (Set.mem_univ p) (A.frame j) ((A.frame_smooth j).contMDiffOn)).clm_bundle_apply
       ((hX p).mdifferentiableAt (by simp))
+
+/-- Genuine curvature is independent of the choice of bundled
+metric-compatible torsion-free derivative for the same metric. -/
+theorem curvatureTensor_metric (B : FramedGeometry E M) (hg : A.g = B.g) (p : M) :
+    curvatureTensor A.cov A.smooth A.torsionFree p =
+      curvatureTensor B.cov B.smooth B.torsionFree p := by
+  have hAlong (i j : Fin 3) :
+      along A.cov (A.frame i) (A.frame j) =
+        along B.cov (A.frame i) (A.frame j) :=
+    funext fun q => A.cov_eq_at B hg q _ ((A.frame_smooth j q).mdifferentiableAt (by simp)) _
+  have hF (i j k : Fin 3) :
+      curvatureTensor A.cov A.smooth A.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) =
+        curvatureTensor B.cov B.smooth B.torsionFree p (A.frame i p) (A.frame j p) (A.frame k p) := by
+    rw [curvatureTensor_apply A.cov A.smooth A.torsionFree isOpen_univ (Set.mem_univ p)
+          _ _ _ (A.frame_smooth i).contMDiffOn (A.frame_smooth j).contMDiffOn
+          (A.frame_smooth k).contMDiffOn,
+        curvatureTensor_apply B.cov B.smooth B.torsionFree isOpen_univ (Set.mem_univ p)
+          _ _ _ (A.frame_smooth i).contMDiffOn (A.frame_smooth j).contMDiffOn
+          (A.frame_smooth k).contMDiffOn]
+    change A.cov (along A.cov (A.frame j) (A.frame k)) p (A.frame i p) -
+      A.cov (along A.cov (A.frame i) (A.frame k)) p (A.frame j p) -
+      A.cov (A.frame k) p (VectorField.mlieBracket I₀ (A.frame i) (A.frame j) p) =
+      B.cov (along B.cov (A.frame j) (A.frame k)) p (A.frame i p) -
+      B.cov (along B.cov (A.frame i) (A.frame k)) p (A.frame j p) -
+      B.cov (A.frame k) p (VectorField.mlieBracket I₀ (A.frame i) (A.frame j) p)
+    rw [← hAlong j k,← hAlong i k]
+    rw [A.cov_eq_at B hg p _ (A.along_mdifferentiable _ (A.frame_smooth j) k p) _,
+      A.cov_eq_at B hg p _ (A.along_mdifferentiable _ (A.frame_smooth i) k p) _,
+      A.cov_eq_at B hg p _ ((A.frame_smooth k p).mdifferentiableAt (by simp)) _]
+  apply ContinuousLinearMap.ext
+  intro u
+  apply ContinuousLinearMap.ext
+  intro v
+  apply ContinuousLinearMap.ext
+  intro w
+  rw [← A.sum_component p u,← A.sum_component p v,← A.sum_component p w]
+  simp only [map_sum,map_smul,sum_apply,smul_apply,Finset.smul_sum,hF]
 
 /-- Scalar coefficient of the true curvature endomorphism. -/
 def curvatureCoeff (p : M) (v w : TangentSpace I₀ p) (i j : Fin 3) : ℝ :=
@@ -208,18 +272,69 @@ def curvatureMatrix (p : M) (i : Fin 3) : Triple :=
 
 theorem curvatureMatrix_symm (p : M) (i j : Fin 3) :
     A.curvatureMatrix p i j = A.curvatureMatrix p j i := by
-  have swap (a b c d : Fin 3) :
-      A.curvatureCoeff p (A.frame a p) (A.frame b p) d c =
-      A.curvatureCoeff p (A.frame c p) (A.frame d p) b a :=
-    loweredRiemann_exchange_pairs A.g A.cov A.smooth A.torsionFree A.compatible p
-      (A.frame a p) (A.frame b p) (A.frame c p) (A.frame d p)
+  -- In the three-dimensional oriented bivector basis, any two
+  -- distinct bivectors share one frame axis. Pair the genuine first
+  -- Bianchi identity with this shared axis, and use metric skewness.
+  have adjacent (a b c : Fin 3) :
+      A.curvatureCoeff p (A.frame a p) (A.frame b p) c b =
+        A.curvatureCoeff p (A.frame b p) (A.frame c p) b a := by
+    have h := congrArg (fun z => A.g.form p z (A.frame b p))
+      (curvatureTensor_bianchi A.cov A.smooth A.torsionFree p
+        (A.frame a p) (A.frame b p) (A.frame c p))
+    simp only [map_add,add_apply,map_zero,zero_apply] at h
+    change A.curvatureCoeff p (A.frame a p) (A.frame b p) b c +
+      A.curvatureCoeff p (A.frame b p) (A.frame c p) b a +
+      A.curvatureCoeff p (A.frame c p) (A.frame a p) b b = 0 at h
+    have hs := A.curvatureCoeff_skew p (A.frame a p) (A.frame b p) b c
+    have hz := A.curvatureCoeff_skew p (A.frame c p) (A.frame a p) b b
+    linarith only [h,hs,hz]
   fin_cases i <;> fin_cases j <;>
-    simp [curvatureMatrix, axialCurvature] <;> first | rfl | apply swap
+    simp [curvatureMatrix,axialCurvature] <;>
+    first | rfl | apply adjacent | symm; apply adjacent
 
 /-- Ordinary scalar curvature, the trace of the genuine Ricci form
 in an orthonormal basis. -/
 def scalarCurvature (p : M) : ℝ :=
   ∑ i, ricciTensor A.cov A.smooth A.torsionFree p (A.frame i p) (A.frame i p)
+
+/-- The scalar curvature does not depend on the chosen orthonormal
+frame or the representation of the same Levi-Civita connection. -/
+theorem scalarCurvature_metric (B : FramedGeometry E M) (hg : A.g = B.g) (p : M) :
+    B.scalarCurvature p = A.scalarCurvature p := by
+  let F := ricciTensor A.cov A.smooth A.torsionFree p
+  have hr (v w : TangentSpace I₀ p) :
+      ricciTensor B.cov B.smooth B.torsionFree p v w = F v w := by
+    change LinearMap.trace ℝ _ (((curvatureTensor B.cov B.smooth B.torsionFree p).flip w).flip v).toLinearMap =
+      LinearMap.trace ℝ _ (((curvatureTensor A.cov A.smooth A.torsionFree p).flip w).flip v).toLinearMap
+    rw [← A.curvatureTensor_metric B hg p]
+  let u (i j : Fin 3) := A.component p (B.frame i p) j
+  have ho (j k : Fin 3) : (∑ i, u i j*u i k) = if j=k then 1 else 0 := by
+    have h := B.metric_components p (A.frame j p) (A.frame k p)
+    have hcomp (i a : Fin 3) : B.component p (A.frame a p) i = u i a := by
+      change B.g.form p (A.frame a p) (B.frame i p) = A.g.form p (B.frame i p) (A.frame a p)
+      rw [←hg,A.g.symmetric]
+    have hgram : A.g.form p (A.frame j p) (A.frame k p) = if j=k then 1 else 0 :=
+      A.gram p j k
+    rw [←hg,hgram] at h
+    simpa only [hcomp] using h.symm
+  have hu (i : Fin 3) : B.frame i p = ∑ j, u i j • A.frame j p :=
+    (A.sum_component p (B.frame i p)).symm
+  unfold scalarCurvature
+  simp_rw [hr]
+  change (∑ i, F (B.frame i p) (B.frame i p)) = ∑ i, F (A.frame i p) (A.frame i p)
+  calc
+    _ = ∑ i, ∑ j, ∑ k, (u i j*u i k) * F (A.frame j p) (A.frame k p) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [hu i]
+      simp only [map_sum,map_smul,sum_apply,smul_apply,smul_eq_mul,Finset.mul_sum,mul_assoc]
+    _ = ∑ j, ∑ k, (∑ i, u i j*u i k) * F (A.frame j p) (A.frame k p) := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [Finset.sum_comm]
+      simp only [Finset.sum_mul]
+    _ = _ := by simp [ho,ite_mul]
 
 theorem ricci_diag (p : M) (i : Fin 3) :
     ricciTensor A.cov A.smooth A.torsionFree p (A.frame i p) (A.frame i p) =

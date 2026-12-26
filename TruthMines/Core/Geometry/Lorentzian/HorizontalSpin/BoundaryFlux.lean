@@ -76,7 +76,7 @@ transition functions. The choice of local spin trivialization therefore
 does not affect flux on an overlap. -/
 theorem weightedCurrent_gauge (B : FramedGeometry E M) (q ψ : M → Spinor)
     (hq : SmoothSpin q) (hψ : SmoothSpin ψ) (hunit : ∀ p, ‖q p‖ = 1)
-    (hc : A.cov = B.cov) (hg : A.g = B.g)
+    (hg : A.g = B.g)
     (hrot : ∀ p v, symbol (B.component p v) * q p = q p * symbol (A.component p v))
     (τ : M → ℝ) :
     B.weightedCurrent (fun x => q x * ψ x) τ = A.weightedCurrent ψ τ := by
@@ -89,7 +89,7 @@ theorem weightedCurrent_gauge (B : FramedGeometry E M) (q ψ : M → Spinor)
   apply A.g.eq_of_form_eq
   intro v
   have hB := B.weightedCurrent_pair (fun x => q x*ψ x) τ p v
-  rw [ha,hu,A.dirac_gauge B q hq hunit hc hrot hg ψ hψ p,← mul_assoc,hrot p v,mul_assoc,
+  rw [ha,hu,A.dirac_gauge B q hq hunit hg hrot ψ hψ p,← mul_assoc,hrot p v,mul_assoc,
     unitQuaternion_inner _ _ _ (hunit p)] at hB
   rw [← hg] at hB
   exact hB.trans (A.weightedCurrent_pair ψ τ p v).symm
@@ -191,28 +191,42 @@ theorem compare_scalar_flux (ψ : M → Spinor) (τ Λ : M → ℝ)
   exact (abs_add_le _ _).trans (add_le_add (A.growing_flux_error ψ τ Λ p n hn hΛ hL hU)
     (by simpa only [abs_neg] using hscalar))
 
-/-- Actual flux integrals over a finite-area rim, with a single uniform
-error bound. The measure may be the induced boundary measure on the rim.
-This is the quantitative form used when exhausting a cylindrical end. -/
+/-- At a zero of a smooth spinor the actual weighted Dirac current is
+zero, regardless of the regularizer. In particular no growing-spinor
+germ is required on truncation sections where the spinor vanishes. -/
+theorem weightedCurrent_zero_of_spinor_zero (ψ : M → Spinor) (hψ : SmoothSpin ψ)
+    (τ : M → ℝ) (p : M) (hzero : ψ p = 0) :
+    A.weightedCurrent ψ τ p = 0 := by
+  have h (i : Fin 3) : A.currentComponent ψ i p = 0 := by
+    rw [A.currentComponent_eq ψ hψ,hzero,inner_zero_right,mul_zero]
+  simp [weightedCurrent,fieldOf,h]
+
+/-- Actual flux integrals over finite-area mixed rims, with a single
+uniform error bound. At each point use either the growing-spinor germ or
+a zero of the spinor with bounded scalar flux. This covers a compact
+truncation with growing sections and sections on which the test vanishes. -/
 theorem integrated_flux_comparison {α : Type*} [MeasurableSpace α] (μ : Measure α)
     [IsFiniteMeasure μ] (r : α → M) (n : ∀ x, TangentSpace I₀ (r x))
-    (ψ : M → Spinor) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
     (scalar err : α → ℝ) (δ : ℝ)
     (hspin : Integrable (fun x => A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x)) μ)
     (hscalar : Integrable scalar μ)
-    (hdata : ∀ᵐ x ∂μ, A.g.form (r x) (n x) (n x) = 1 ∧
+    (hdata : ∀ᵐ x ∂μ, (A.g.form (r x) (n x) (n x) = 1 ∧
       0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
       |scalar x - 2*mvfderiv I₀ Λ (r x) (n x)| ≤ err x ∧
       (τ (r x))^2 / (Λ (r x))^2 * |mvfderiv I₀ Λ (r x) (n x)| +
-        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) :
+        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) ∨ (ψ (r x) = 0 ∧ |scalar x| ≤ δ)) :
     |(∫ x, A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x) ∂μ) -
         ∫ x, scalar x ∂μ| ≤ δ * μ.real Set.univ := by
   rw [← integral_sub hspin hscalar,← Real.norm_eq_abs]
   apply norm_integral_le_of_norm_le_const
   filter_upwards [hdata] with x hx
   rw [Real.norm_eq_abs]
-  exact (A.compare_scalar_flux ψ τ Λ (r x) (n x) hx.1 hΛ hx.2.1 hx.2.2.1
-    (scalar x) (err x) hx.2.2.2.1).trans hx.2.2.2.2
+  rcases hx with hg | hz
+  · exact (A.compare_scalar_flux ψ τ Λ (r x) (n x) hg.1 hΛ hg.2.1 hg.2.2.1
+      (scalar x) (err x) hg.2.2.2.1).trans hg.2.2.2.2
+  · rw [A.weightedCurrent_zero_of_spinor_zero ψ hψ τ (r x) hz.1]
+    simpa using hz.2
 
 section CompactTruncation
 open ManifoldDivergence
@@ -221,12 +235,56 @@ variable {P : Type*} [TopologicalSpace P] [ChartedSpace (EuclideanHalfSpace 3) P
 local notation "I∂" => 𝓡∂ 3
 local notation "E∂" => EuclideanSpace ℝ (Fin 3)
 
+/-- Preservation of the genuine volume divergence when the actual
+isometric tangent map intertwines the covariant derivatives of the
+transported fields. The proof is the dimension-three linear equivalence
+and invariance of the trace under its conjugation; no equality of scalar
+divergences is assumed. -/
+theorem truncation_divergence_eq_of_connection_map
+    (g : PseudoRiemannianMetric I∂ P)
+    (cov : CovariantDerivative I∂ E∂ (TangentSpace I∂ : P → Type _))
+    (r : P → M)
+    (hr : ∀ x v w, g.form x v w =
+      A.g.form (r x) (mfderiv I∂ I₀ r x v) (mfderiv I∂ I₀ r x w))
+    (X : PseudoRiemannianMetric.TangentField I∂ P)
+    (W : PseudoRiemannianMetric.TangentField I₀ M)
+    (x : P)
+    (hconn : ∀ v, mfderiv I∂ I₀ r x (cov X x v) =
+      A.cov W (r x) (mfderiv I∂ I₀ r x v)) :
+    NullOptics.expansion cov X x = NullOptics.expansion A.cov W (r x) := by
+  let T := (mfderiv I∂ I₀ r x).toLinearMap
+  have hinj : Function.Injective T := by
+    intro u v h
+    apply g.eq_of_form_eq
+    intro z
+    rw [hr x u z,hr x v z]
+    change A.g.form (r x) (T u) (T z) = A.g.form (r x) (T v) (T z)
+    rw [h]
+  have hdim : Module.finrank ℝ (TangentSpace I∂ x) =
+      Module.finrank ℝ (TangentSpace I₀ (r x)) := by
+    rw [Module.finrank_eq_card_basis (A.basis (r x))]
+    change Module.finrank ℝ E∂ = Fintype.card (Fin 3)
+    simp
+  let e := LinearEquiv.ofBijective T ⟨hinj,
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp hinj⟩
+  have he : e.conj (cov X x).toLinearMap = (A.cov W (r x)).toLinearMap := by
+    apply LinearMap.ext
+    intro v
+    obtain ⟨w,rfl⟩ := e.surjective v
+    rw [LinearEquiv.conj_apply]
+    change e (cov X x (e.symm (e w))) = A.cov W (r x) (e w)
+    rw [e.symm_apply_apply]
+    exact hconn w
+  rw [NullOptics.expansion,NullOptics.expansion,← he,LinearMap.trace_conj']
+
 /-- Transfer the actual ambient weighted current to a compact isometric
 truncation, and apply the existing geometric divergence theorem before
 comparing its boundary integral with the scalar flux. The tangent map
 carries the outward unit normal and the current to the ambient spatial
 metric; neither the boundary pairing nor the divergence is introduced
-as a new independent scalar datum. -/
+as a new independent scalar datum. This compares the truncation's
+boundary flux to its own volume divergence. A transport theorem for
+volume energy to the ambient manifold is not implicit in this statement. -/
 theorem compact_truncation_flux_comparison
     (g : PseudoRiemannianMetric I∂ P) (hR : IsRiemannian g)
     [IsFiniteMeasure (boundaryMeasure g)]
@@ -237,18 +295,18 @@ theorem compact_truncation_flux_comparison
       A.g.form (r x) (mfderiv I∂ I₀ r x v) (mfderiv I∂ I₀ r x w))
     (X : PseudoRiemannianMetric.TangentField I∂ P)
     (hX : ContMDiff I∂ I∂.tangent 1 (T% X))
-    (ψ : M → Spinor) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
     (hpush : ∀ x, mfderiv I∂ I₀ r x (X x) = A.weightedCurrent ψ τ (r x))
     (scalar err : P → ℝ) (δ : ℝ)
     (hspin : Integrable (fun x => A.g.form (r x) (A.weightedCurrent ψ τ (r x))
       (mfderiv I∂ I₀ r x (outwardUnitNormal g x))) (boundaryMeasure g))
     (hscalar : Integrable scalar (boundaryMeasure g))
     (hdata : ∀ᵐ x ∂(boundaryMeasure g),
-      0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
+      (0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
       |scalar x - 2*mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| ≤ err x ∧
       (τ (r x))^2 / (Λ (r x))^2 *
         |mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| +
-        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) :
+        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) ∨ (ψ (r x) = 0 ∧ |scalar x| ≤ δ)) :
     |(∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g)) -
         ∫ x, scalar x ∂(boundaryMeasure g)| ≤ δ * (boundaryMeasure g).real Set.univ := by
   let n (x : P) := mfderiv I∂ I₀ r x (outwardUnitNormal g x)
@@ -261,8 +319,10 @@ theorem compact_truncation_flux_comparison
       (mfderiv I∂ I₀ r x (outwardUnitNormal g x)) = 1
     rw [← hr]
     exact boundarySign_eq_one_of_isRiemannian g hR hx
-  have h := A.integrated_flux_comparison (boundaryMeasure g) r n ψ τ Λ hΛ scalar err δ hspin hscalar
-    (by filter_upwards [hbd,hdata] with x hx hd; exact ⟨hsign x hx,hd⟩)
+  have h := A.integrated_flux_comparison (boundaryMeasure g) r n ψ hψ τ Λ hΛ scalar err δ hspin hscalar
+    (by
+      filter_upwards [hbd,hdata] with x hx hd
+      exact hd.imp (fun hg => ⟨hsign x hx,hg⟩) id)
   rw [global_divergence_theorem_of_leviCivita g (hasNonNullBoundary_of_isRiemannian g hR) cov hc ht hX]
   have he : (∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g)) =
       ∫ x, A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x) ∂(boundaryMeasure g) := by
@@ -271,6 +331,54 @@ theorem compact_truncation_flux_comparison
     rw [boundarySign_eq_one_of_isRiemannian g hR hx,one_mul,hr,hpush]
   rw [he]
   exact h
+/-- Integrated regularized energy on a compact mixed-boundary truncation.
+For a connection-preserving isometric tangent transport of the weighted
+current, the genuine volume divergence agrees with the orbit expression.
+Combining trace naturality, the pointwise spin identity and the
+geometric divergence theorem gives the integral estimate. The
+intertwining hypothesis is stated at the covariant-derivative level,
+not as a prescribed equality of energy densities or divergences. -/
+theorem compact_truncation_energy_flux_comparison
+    (g : PseudoRiemannianMetric I∂ P) (hR : IsRiemannian g)
+    [IsFiniteMeasure (boundaryMeasure g)]
+    (cov : CovariantDerivative I∂ E∂ (TangentSpace I∂ : P → Type _))
+    (hc : g.Compatible cov) (ht : cov.torsion = 0)
+    (r : P → M)
+    (hr : ∀ x v w, g.form x v w =
+      A.g.form (r x) (mfderiv I∂ I₀ r x v) (mfderiv I∂ I₀ r x w))
+    (X : PseudoRiemannianMetric.TangentField I∂ P)
+    (hX : ContMDiff I∂ I∂.tangent 1 (T% X))
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) (τ Λ : M → ℝ)
+    (hτ : SmoothReal τ) (hpos : ∀ p, 0 < τ p) (hΛ : SmoothReal Λ)
+    (hpush : ∀ x, mfderiv I∂ I₀ r x (X x) = A.weightedCurrent ψ τ (r x))
+    (hconn : ∀ᵐ x ∂(metricVolumeMeasure g), ∀ v,
+      mfderiv I∂ I₀ r x (cov X x v) =
+        A.cov (A.weightedCurrent ψ τ) (r x) (mfderiv I∂ I₀ r x v))
+    (scalar err : P → ℝ) (δ : ℝ)
+    (hspin : Integrable (fun x => A.g.form (r x) (A.weightedCurrent ψ τ (r x))
+      (mfderiv I∂ I₀ r x (outwardUnitNormal g x))) (boundaryMeasure g))
+    (hscalar : Integrable scalar (boundaryMeasure g))
+    (hdata : ∀ᵐ x ∂(boundaryMeasure g),
+      (0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
+      |scalar x - 2*mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| ≤ err x ∧
+      (τ (r x))^2 / (Λ (r x))^2 *
+        |mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| +
+        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) ∨ (ψ (r x) = 0 ∧ |scalar x| ≤ δ)) :
+    |(∫ x, A.regularizedEnergyDensity ψ τ (r x) -
+      A.regularizedSourceDensity ψ τ (r x) ∂(metricVolumeMeasure g)) -
+      ∫ x, scalar x ∂(boundaryMeasure g)| ≤ δ * (boundaryMeasure g).real Set.univ := by
+  have h := A.compact_truncation_flux_comparison g hR cov hc ht r hr X hX
+    ψ hψ τ Λ hΛ hpush scalar err δ hspin hscalar hdata
+  have he : (∫ x, A.regularizedEnergyDensity ψ τ (r x) - A.regularizedSourceDensity ψ τ (r x)
+      ∂(metricVolumeMeasure g)) =
+        ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) := by
+    apply integral_congr_ae
+    filter_upwards [hconn] with x hx
+    rw [A.regularized_energy_balance ψ hψ τ hτ hpos]
+    exact (A.truncation_divergence_eq_of_connection_map g cov r hr X
+      (A.weightedCurrent ψ τ) x hx).symm
+  rwa [he]
+
 end CompactTruncation
 
 end FramedGeometry

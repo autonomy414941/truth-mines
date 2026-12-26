@@ -87,18 +87,6 @@ private theorem cyclic_lower (g : PseudoRiemannianMetric I₀ M)
   have h := congrArg (fun z => g.form p z d) (curvatureTensor_bianchi D hs ht p a b c)
   simpa only [map_add,add_apply,map_zero,zero_apply,loweredRiemann_eval] using h
 
-/-- The genuine metric curvature has pair symmetry, without a Ricci-flatness
-assumption. This is the pair exchange used by the spin curvature contraction. -/
-theorem loweredRiemann_exchange_pairs (g : PseudoRiemannianMetric I₀ M)
-    (D : CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _))
-    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
-    (ht : D.torsion = 0) (hc : g.Compatible D) (p : M)
-    (a b c d : TangentSpace I₀ p) :
-    g.form p (curvatureTensor D hs ht p a b c) d =
-      g.form p (curvatureTensor D hs ht p c d a) b :=
-  exchange_of_cyclic _ (first_skew g D hs ht p)
-    (curvatureTensor_metric_skew g D hc hs ht p) (cyclic_lower g D hs ht p) a b c d
-
 /-- With the repository's exact slot convention, tracing the lowered Riemann
 tensor by the inverse metric is the negative of the Ricci form with transposed inputs. -/
 theorem trace_loweredRiemann (g : PseudoRiemannianMetric I₀ M)

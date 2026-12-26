@@ -2,6 +2,7 @@
 module
 public import Mathlib.Analysis.Quaternion
 public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Fin.VecNotation
@@ -40,6 +41,33 @@ theorem symbol_square (u : Triple) :
     symbol u * symbol u = ((-dotProduct u u : ℝ) : Spinor) := by
   ext <;> simp [symbol, dotProduct, Fin.sum_univ_three, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
+
+/-- The negative Euclidean quadratic form, with the standard Riemannian
+Clifford convention v² = −|v|². -/
+def spatialQuadratic : QuadraticForm ℝ Triple :=
+  QuadraticMap.weightedSumSquares ℝ (fun _ : Fin 3 => (-1 : ℝ))
+
+/-- The ordinary pure-quaternion symbol is a real linear map. -/
+def symbolLinear : Triple →ₗ[ℝ] Spinor where
+  toFun := symbol
+  map_add' u v := by ext <;> simp [symbol]
+  map_smul' r u := by ext <;> simp [symbol]
+
+/-- The symbol extends to the native Mathlib Clifford algebra by its
+universal property. This identifies the actual representation rather
+than merely assigning matrices to the three preferred generators. -/
+def cliffordRepresentation : CliffordAlgebra spatialQuadratic →ₐ[ℝ] Spinor :=
+  CliffordAlgebra.lift spatialQuadratic ⟨symbolLinear, by
+    intro v
+    change symbol v * symbol v = ((spatialQuadratic v : ℝ) : Spinor)
+    rw [symbol_square]
+    congr 1
+    simp [spatialQuadratic,QuadraticMap.weightedSumSquares_apply,
+      dotProduct,Fin.sum_univ_three,smul_eq_mul] <;> ring⟩
+
+@[simp] theorem cliffordRepresentation_ι (v : Triple) :
+    cliffordRepresentation (CliffordAlgebra.ι spatialQuadratic v) = symbol v :=
+  by simp [cliffordRepresentation,symbolLinear]
 
 /-- The lift intertwines the vector and spin representations of so(3);
 in particular its coefficient is fixed by the Clifford connection law. -/

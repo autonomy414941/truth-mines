@@ -85,10 +85,10 @@ theorem cliffordField_frame (i : Fin 3) (p : M) :
   rw [cliffordField,h,cliff]
 
 variable (q : M → Spinor) (hq : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,Spinor) ∞ q) (hunit : ∀ p, ‖q p‖ = 1)
-    (hc : A.cov = B.cov)
+    (hg : A.g = B.g)
     (hrot : ∀ p v, symbol (B.component p v) * q p = q p * symbol (A.component p v))
 
-include hq hunit hc hrot
+include hq hunit hg hrot
 
 private theorem gauge_defect_zero (X : Field) (p : M) :
     dir X q p + B.spinRate X p * q p - q p * A.spinRate X p = 0 := by
@@ -112,7 +112,7 @@ private theorem gauge_defect_zero (X : Field) (p : M) :
     have hb := B.cliffordField_rate X Y hY p
     have ha := A.cliffordField_rate X Y hY p
     have hh := hrot p (B.cov Y p (X p))
-    rw [hc] at ha
+    rw [A.cov_eq_at B hg p Y ((hY p).mdifferentiableAt (by simp)) (X p)] at ha
     change G p * T = T * F p
     apply sub_eq_zero.mp
     calc
@@ -177,7 +177,7 @@ an orthonormal-frame rotation. Clifford compatibility and the real
 metric rule force the transition law. -/
 theorem spinAlong_gauge (X : Field) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     B.spinAlong X (fun x => q x * ψ x) p = q p * A.spinAlong X ψ p := by
-  have h := A.gauge_defect_zero B q hq hunit hc hrot X p
+  have h := A.gauge_defect_zero B q hq hunit hg hrot X p
   change dir X (fun x => q x*ψ x) p + B.spinRate X p*(q p*ψ p) =
     q p*(dir X ψ p + A.spinRate X p*ψ p)
   rw [dir_mul X q ψ hq hψ]
@@ -188,7 +188,7 @@ theorem spinAlong_gauge (X : Field) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p
 
 /-- The Dirac operator transforms by the same unitary gauge law; the
 basis contraction is invariant under the actual orthonormal change. -/
-theorem dirac_gauge (hg : A.g = B.g) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
+theorem dirac_gauge (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     B.dirac (fun x => q x * ψ x) p = q p * A.dirac ψ p := by
   let u (i : Fin 3) := A.component p (B.frame i p)
   let S (j : Fin 3) := A.spinAlong (A.frame j) ψ p
@@ -209,9 +209,23 @@ theorem dirac_gauge (hg : A.g = B.g) (ψ : M → Spinor) (hψ : SmoothSpin ψ) (
   have hS (i : Fin 3) : A.spinAlong (B.frame i) ψ p = ∑ j, u i j • S j :=
     A.spinAt_frame_components p (B.frame i p) ψ
   unfold dirac
-  simp_rw [A.spinAlong_gauge B q hq hunit hc hrot _ ψ hψ,← mul_assoc,hi,hS]
+  simp_rw [A.spinAlong_gauge B q hq hunit hg hrot _ ψ hψ,← mul_assoc,hi,hS]
   simp only [mul_assoc]
   rw [← Finset.mul_sum,orthogonal_clifford_trace u S ho]
+
+/-- The negative metric trace of the corrected spin Hessian is gauge
+covariant as well. This follows from the two genuine Lichnerowicz
+identities, the intrinsic scalar curvature and the Dirac transition law. -/
+theorem roughLaplacian_gauge (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
+    B.roughLaplacian (fun x => q x*ψ x) p = q p*A.roughLaplacian ψ p := by
+  have hψ' : SmoothSpin (fun x => q x*ψ x) := hq.mul hψ
+  have hD : B.dirac (fun x => q x*ψ x) = fun x => q x*A.dirac ψ x :=
+    funext fun x => A.dirac_gauge B q hq hunit hg hrot ψ hψ x
+  have ha := A.lichnerowicz ψ hψ p
+  have hb := B.lichnerowicz (fun x => q x*ψ x) hψ' p
+  rw [hD,A.dirac_gauge B q hq hunit hg hrot (A.dirac ψ) (A.dirac_smooth ψ hψ),
+    A.scalarCurvature_metric B hg p,ha,mul_add,mul_smul_comm] at hb
+  exact (add_right_cancel hb).symm
 
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin

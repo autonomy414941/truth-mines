@@ -52,8 +52,9 @@ def spinHessian (ψ : M → Spinor) (p : M) (i j : Fin 3) : Spinor :=
   A.spinAlong (A.frame i) (A.spinAlong (A.frame j) ψ) p -
     A.spinAt p (A.cov (A.frame j) p (A.frame i p)) ψ
 
-/-- The positive-sign rough Laplacian `∇*∇`, namely the negative metric
-trace of the corrected Hessian. -/
+/-- The positive-sign rough Laplacian, the negative metric trace of the
+corrected Hessian. This is the differential expression conventionally
+denoted `∇*∇`; no global unbounded Hilbert-space adjoint is claimed. -/
 def roughLaplacian (ψ : M → Spinor) (p : M) : Spinor :=
   - ∑ i, A.spinHessian ψ p i i
 

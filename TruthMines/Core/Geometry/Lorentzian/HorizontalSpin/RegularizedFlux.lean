@@ -281,6 +281,30 @@ theorem regularized_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ)
     a*(A.scalarCurvature p/2-12*(θ 0^2+θ 1^2+θ 2^2))*h4 -
     f^2*(4*(θ 0^2+θ 1^2+θ 2^2)+A.scalarCurvature p/2)*ha
 
+/-- The full regularized energy density from the pointwise spin identity. -/
+def regularizedEnergyDensity (ψ : M → Spinor) (τ : M → ℝ) (p : M) : ℝ :=
+  4 * (∑ i, (dir (A.frame i) (regularizer ψ τ) p)^2) +
+    A.scalarCurvature p / 2 * regularizer ψ τ p^2 +
+    multiplier ψ τ p *
+      (2 * (∑ i, Quaternion.normSq (A.correctedDerivative ψ τ p i)) +
+        (4/3) * ∑ i, (dir (A.frame i) τ p - 3 * τ p * A.theta ψ τ p i)^2)
+
+/-- The source and Dirac-error density from the same identity. -/
+def regularizedSourceDensity (ψ : M → Spinor) (τ : M → ℝ) (p : M) : ℝ :=
+  multiplier ψ τ p *
+    (2 * spinNormSq (A.dirac ψ) p + (4/3) * ∑ i, (dir (A.frame i) τ p)^2 +
+      A.scalarCurvature p / 2 * τ p^2)
+
+theorem regularized_energy_balance (ψ : M → Spinor) (hψ : SmoothSpin ψ)
+    (τ : M → ℝ) (hτ : SmoothReal τ) (ht : ∀ p, 0 < τ p) (p : M) :
+    A.regularizedEnergyDensity ψ τ p - A.regularizedSourceDensity ψ τ p =
+      NullOptics.expansion A.cov (A.weightedCurrent ψ τ) p :=
+  by
+    have h : A.regularizedEnergyDensity ψ τ p =
+        A.regularizedSourceDensity ψ τ p + NullOptics.expansion A.cov (A.weightedCurrent ψ τ) p :=
+      A.regularized_dirac_energy ψ hψ τ hτ ht p
+    exact sub_eq_iff_eq_add.mpr (h.trans (add_comm _ _))
+
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 end
