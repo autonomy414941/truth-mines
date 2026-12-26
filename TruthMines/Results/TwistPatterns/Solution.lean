@@ -26,12 +26,13 @@ public theorem twistPatterns : Claim.twistPatterns := by
     fun _ hi => pair_order R R' hi⟩
   exact {
     tempered := fun p _ => tempered (R.small p) (R'.small p)
+    diagonal := LocalTheory.diagonal R R'
     euler := LocalTheory.euler R R'
     entire := pair_entire R R'
     order := Growth.order R R'
     strips := Growth.strips R R'
     conjugate := pair_conjugate R R'
-    unit := fun i => by rw [norm_pow, gauss_unit, one_pow]
+    unit := gauss_unit
     equation := pair_equation R R' }
 
 end TruthMines.Results.TwistPatterns

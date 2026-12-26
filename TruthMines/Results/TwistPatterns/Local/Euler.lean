@@ -92,4 +92,19 @@ lemma euler (i : Twist) (s : ℂ) (hs : 2 / 3 < s.re) :
     simpa only [localPoly, mul_inv] using h
   · rw [pair, Pi.mul_apply, he, he', mul_mul_mul_comm, G_product]
 
+lemma diagonal :
+    Summable (fun p : Nat.Primes => (R.t p + R'.t p) ^ 2 / (p : ℝ)) := by
+  refine Summable.of_nonneg_of_le (fun p => by positivity) (fun p => ?_)
+    (summable_log_rpow (by norm_num : (1 : ℝ) < 4 / 3))
+  have h₁ : |R.t p + R'.t p| ≤ 2 * τ p :=
+    (abs_add_le _ _).trans (by linarith [R.decay p, R'.decay p])
+  have h₂ : |R.t p + R'.t p| ≤ 1 / 2 :=
+    (abs_add_le _ _).trans (by linarith [R.small p, R'.small p])
+  have h : (R.t p + R'.t p) ^ 2 ≤ τ p := by
+    rw [← sq_abs, sq]
+    exact (mul_le_mul h₁ h₂ (abs_nonneg _) (by have := τ_nonneg p; positivity)).trans_eq (by ring)
+  refine (div_le_div_of_nonneg_right h (Data.prime_pos p).le).trans_eq ?_
+  rw [τ, div_eq_mul_inv, mul_assoc, ← Real.rpow_neg_one, ← Real.rpow_add (Data.prime_pos p)]
+  norm_num
+
 end TruthMines.Results.TwistPatterns.LocalTheory

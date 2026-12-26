@@ -9,7 +9,8 @@ a single system of degree-40 Euler factors with the following properties.
 
 * At every prime the forty parameters are distinct, of modulus one,
   with product one. Twisting uses the usual values $\chi(p)$ at all
-  primes, including zeros at ramified primes.
+  primes, including zeros at ramified primes. The diagonal sum
+  $\sum_p |t_p+v_p|^2/p$ converges.
 * For **every** primitive character, real or complex, the completion
   is entire of order at most one, bounded in vertical strips and
   satisfies conjugation and the functional equation. The conductor is
@@ -27,6 +28,11 @@ already holds for $\Re s>2/3$.
 
 ## What this rules out
 
+The [Selberg-class GRH formulation, p. 2](https://arxiv.org/abs/1511.04603)
+has already been disproved. The examples here also satisfy the tempered
+balanced analytic axioms of [Farmer–Pitale–Ryan–Schmidt, §2.1](https://arxiv.org/abs/1711.10375)
+and the joint constraints across all primitive twists.
+
 The analytic hypotheses on the character twists in the converse
 problem of Piatetski-Shapiro
 ([Cogdell–Piatetski-Shapiro, p. 166](https://www.numdam.org/item/PMIHES_1994__79__157_0/))
@@ -42,15 +48,18 @@ cuspidal automorphic representations remains open in general.
 
 ## The joint prescription
 
-[Gu–Iskander, Proposition 10.1 and Corollary 13.2](https://hexagonmath.org/abs/2612.02573v5)
+[Gu–Iskander, Theorems 1.4 and 11.1, Corollary 13.2](https://hexagonmath.org/abs/2612.02573v5)
 construct systems with nice character twists whose completed functions
-all satisfy RH. Their other constructions violating RH in the Selberg
-class do not give the simultaneous twist identities used here.
+all satisfy RH. Theorem 11.1 even gives bounded diagonal sums. The
+other constructions violating RH in Theorems 1.3 and 6.8 do not give
+the simultaneous twist identities used here.
 [Henriksson, Theorem 1](https://doi.org/10.5281/zenodo.25388183)
 prescribes orders at finitely many points in the Selberg class, leaving
 other zeros unrestricted.
 
-Here the linear term of the Euler logarithm has poles after
+Moving just the trivial character by $d>0$ requires a term
+$p^{-1/2}(1-p^d)$, outside the $O(1/p)$ input bound of their
+Proposition 10.1. The linear term of the Euler logarithm has poles after
 differentiation. The diagonal residue of the character kernel singles
 out each twist independently. Subtract its contribution before running
 the contraction. On exponentiating, it supplies a factor

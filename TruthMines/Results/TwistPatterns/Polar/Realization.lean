@@ -74,6 +74,7 @@ structure Realized (hn : 8 ≤ n) (hL : Large L) (A : Step c) (S : Local (parame
   t : Nat.Primes → ℝ
   F : Sol (data B hn hL)
   small : ∀ p, |t p| ≤ 1 / 1000
+  decay : ∀ p, |t p| ≤ τ p
   product : ∀ i : Twist, ∀ s : ℂ, 2 / 3 < s.re → ∃ w : ℂ,
     HasProd (fun p : Nat.Primes => Lfac S p (t p) (i.χ p * (p : ℂ) ^ (-s))) w ∧
     G n L i s * w = F.Lam i s * ratio (A.a i) s
@@ -85,7 +86,7 @@ theorem realize : Nonempty (Realized hn hL.toLarge A S) := by
   obtain ⟨Dp, Dm, hb, h₁, h₂⟩ := D.fixed hs
   let F : D.Fix := ⟨Dp, Dm, hb, h₁, h₂⟩
   have had := D.trace_admissible hs hb
-  refine ⟨⟨D.trace Dp Dm, F.toSol hs, fun p => (had p).2, ?_⟩⟩
+  refine ⟨⟨D.trace Dp Dm, F.toSol hs, fun p => (had p).2, fun p => (had p).1, ?_⟩⟩
   intro i s h
   have hr : 1 / 2 + D.P.θ < s.re := by
     change 1 / 2 + 1 / 6 < s.re

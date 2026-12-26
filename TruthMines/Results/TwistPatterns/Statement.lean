@@ -32,7 +32,9 @@ def gauss (i : Twist) : ℂ :=
   letI : NeZero i.q := ⟨i.pos.ne'⟩
   gaussSum i.χ (ZMod.stdAddChar (N := i.q)) / (Real.sqrt i.q : ℂ)
 
-/-- The reciprocal Euler polynomial for one block. -/
+/-- Each even block used below is real, monic and reciprocal with constant
+term one. Thus the two blocks together encode forty parameters, stable
+under inversion, with product one. -/
 def block (m : ℕ) (t : ℝ) (z : ℂ) : ℂ :=
   1 - t * z - t * z ^ (m - 1) + z ^ m
 
@@ -40,7 +42,8 @@ def localPoly (t v : Nat.Primes → ℝ) (p : Nat.Primes) (z : ℂ) : ℂ :=
   block 16 (t p) z * block 24 (v p) z
 
 /-- Twenty complex gamma factors of consecutive half-integral shifts,
-with conductor the fortieth power of the conductor of the twist. -/
+as for discrete series of weights 2(L+j), 1 ≤ j ≤ 20. The conductor
+is the fortieth power of the conductor of the twist. -/
 def arch (L : ℕ) (i : Twist) (s : ℂ) : ℂ :=
   (i.q : ℂ) ^ (20 * s) *
     ∏ j ∈ Finset.range 20, Gammaℂ (s + (L : ℂ) + (j : ℂ) + 1 / 2)
@@ -48,8 +51,11 @@ def arch (L : ℕ) (i : Twist) (s : ℂ) : ℂ :=
 /-- The analytic conditions hold for all primitive characters with
 one set of local factors. The order bound is individual. -/
 structure FullTwists (L : ℕ) (t v : Nat.Primes → ℝ) (Λ : Twist → ℂ → ℂ) : Prop where
+  /-- All forty local parameters are distinct and unimodular. -/
   tempered : ∀ p z, localPoly t v p z = 0 →
     ‖z‖ = 1 ∧ deriv (localPoly t v p) z ≠ 0
+  /-- Bounded diagonal prime sum for the first coefficients. -/
+  diagonal : Summable (fun p : Nat.Primes => (t p + v p) ^ 2 / (p : ℝ))
   euler : ∀ i : Twist, ∀ s : ℂ, 2 / 3 < s.re →
     ∃ w : ℂ, HasProd (fun p : Nat.Primes =>
       (localPoly t v p (i.χ p * (p : ℂ) ^ (-s)))⁻¹) w ∧ Λ i s = arch L i s * w
@@ -58,7 +64,8 @@ structure FullTwists (L : ℕ) (t v : Nat.Primes → ℝ) (Λ : Twist → ℂ �
     ‖Λ i s‖ ≤ Real.exp (C * (1 + ‖s‖) * Real.log (2 + ‖s‖))
   strips : ∀ i, ∀ a b : ℝ, ∃ C : ℝ, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖Λ i s‖ ≤ C
   conjugate : ∀ i s, Λ (dual i) (conj s) = conj (Λ i s)
-  unit : ∀ i, ‖gauss i ^ 40‖ = 1
+  /-- The classical Gauss sum normalization, verified in the proof. -/
+  unit : ∀ i, ‖gauss i‖ = 1
   equation : ∀ i s, Λ i s = gauss i ^ 40 * Λ (dual i) (1 - s)
 
 /-- Independently move a pair of central zeros in each real twist.
