@@ -4,19 +4,23 @@ public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.TimeSeparat
 public import TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension.QuasiHorizonExclusion
 
 /-!
-# Invariant Quasi-Horizon Exclusion and Uniform Periodic Circular Killing Bounds Without `NT`
+# Invariant Quasi-Horizon Exclusion and Periodic Ergoregion Orbit-Exit Bounds Without `NT`
 
-Formalizes Sections 2–4 of the non-trapping-free degenerate ergoregion Killing extension:
-1. **Chruściel–Galloway Invariant Quasi-Horizon Exclusion** (`arXiv:1004.0513v1`, Theorem 2.5):
-   rules out nonempty compact `T`-invariant null quasi-horizons `K₀ ⊆ S.Q` in the globally
-   hyperbolic `O₂(r⁻¹)` asymptotically flat domain of outer communications `(E = ℝ × S.Q, S.g)`
-   by compact flight-time minimization across `S²_R × S²_R × K₀`, local normal-chart junction
-   gluing across `ℝ × {ψ = 0}`, and contradiction with
+Formalizes:
+1. **Chruściel–Galloway Invariant Quasi-Horizon Exclusion** (`no_compact_invariant_quasi_horizon`,
+   cf. `arXiv:1004.0513v1`, Theorem 2.5):
+   rules out nonempty compact `T`-invariant null quasi-horizons `K₀ ⊆ S.Q` (`IsCompactInvariantQuasiHorizon3`)
+   in the globally hyperbolic `O₂(r⁻¹)` asymptotically flat domain of outer communications
+   `(E = ℝ × S.Q, S.g)` by compact flight-time minimization across `S²_R × S²_R × K₀`, local
+   transverse null-geodesic junction contradiction across `ℝ × {ψ = 0}`, and contradiction with
    `no_sphere_flight_time_minimizing_null_geodesic`.
-2. **Alexakis Lemma 3.12 (`periodic_circular_killing_norm_lower_bound`)**:
-   proves `liminf_{W ∋ q → p} ‖Z(0, q)‖ > 0` for any `2π`-periodic circular Killing flow whose
-   generator is bounded near `p ∈ frontier W ∩ S.openErgoregion3`, via the parallel-transported
-   Lorentz-orthonormal frame ODE `u'' = λ² u` (`λ² ≥ 0`).
+2. **Periodic Ergoregion Orbit-Exit & Spatial-Velocity Supremum Lower Bound**
+   (`periodic_ergoregion_orbit_exit_and_sup_lower_bound`):
+   proves that around every open-ergoregion point `p ∈ S.Q` (`0 < X(0, p)`), there exists a
+   `(W, Z, Φ)`-independent radius `r_p > 0` such that every `2π`-periodic stationary Killing orbit
+   with `W[T, Z] > 0` exits `ball p (2 r_p)` and—when starting in `ball p r_p`—attains spatial
+   speed `‖spatialProj4 (Z(0, q))‖ > r_p / (2π)` along `[0, 2π]`, together with invariance of
+   `X` and `W[T, Z]` along `Φ` (`orbitArea_and_killingNorm_along_stationaryPeriodicFlow`).
 -/
 
 @[expose] public section

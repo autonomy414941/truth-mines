@@ -28,8 +28,8 @@ black hole domain of outer communications (`REVIEW.md` Item 3):
    derivatives.
 4. **Global hyperbolicity on `E = {x ∈ ℝ⁴ | a < r_KS(x)}`** with temporal function `ϑ(x) = x 0`
    (`gradNormSq4 g_KS ϑ = -1 - 2 H < 0`), confining every `causalDiamond4` to a compact shell via
-   the Minkowski light-cone bound and the outgoing tortoise temporal barrier
-   `f_out(x) = x 0 + 2 a² / (r_KS - a) - 2 a log((r_KS - a) / a)`, upgraded to `IsCompact` via
+   the Minkowski light-cone bound and the outgoing radial temporal barrier
+   `ekOutgoingBarrier4 a x = x 0 + 2 a² / (r_KS - a)`, upgraded to `IsCompact` via
    `isCompact_causalDiamond4_of_precompact`.
 5. **Domain-of-outer-communications visibility (`exterior_in_doc`)** via exact Kerr–Schild
    straight-line principal ingoing null rays and ZAMO-corotating outgoing timelike rays.

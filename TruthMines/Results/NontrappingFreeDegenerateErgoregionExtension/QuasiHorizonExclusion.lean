@@ -12,25 +12,22 @@ public import TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension.Co
 public import TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension.LegacyTransport4
 
 /-!
-# Spatially Bounded `T`-Invariant Null Quasi-Horizon Exclusion and Orbit-Area Positivity
+# Coordinate Null-Screen Vacuum Trace and Asymptotic-Sphere Flight-Time Second-Variation Exclusion
 
 Formalizes:
-1. **Coordinate Geodesic & Null-Screen Vacuum Ricci-Trace Bridge**: translates
+1. **Quasi-Horizon Definitions, Coordinate Geodesic Bridge, and Vacuum Null-Screen Trace**:
+   defines `IsMaximalNullGeneratorIn4` and `IsCompactInvariantQuasiHorizon3`, translates
    `TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.IsGeodesicOn` on
-   `OpenSpacetime4 E hE` to the coordinate `christoffel4` geodesic ODE via `AtlasChart.koszul`,
+   `OpenSpacetime4 E hE` to the coordinate `christoffel4` geodesic ODE (`coreGeodesicOn_christoffel_ode4`),
    constructs parallel-transported 2D transverse orthonormal screens along null geodesics, and
    proves exact 2-screen Riemann trace cancellation `∑_{a=1}^2 R(e_a, γ', e_a, γ') = 0` from
-   `Ric(g) = 0`.
-2. **Chruściel–Galloway Invariant Quasi-Horizon Exclusion** (`arXiv:1004.0513v1`, Theorem 2.5):
-   rules out nonempty compact `T`-invariant null quasi-horizons `K₀ ⊆ S.Q` in the globally
-   hyperbolic `O₂(r⁻¹)` asymptotically flat domain of outer communications `(E = ℝ × S.Q, S.g)`.
-3. **Cartan–Frobenius Prehorizon Exclusion & Orbit-Area Positivity Without `NT`**:
-   proves `W[T, Z] > 0` everywhere off the symmetry axis `{Z = 0}` and `Z ≠ 0` everywhere on
-   `S.openErgoregion` for any connected `2π`-periodic Killing extension of the Hawking collar.
-4. **Alexakis Lemma 3.12 & Uniform Sweep-Out Orbit-Area Lower Bound**:
-   proves `liminf |Z|_G > 0` along `2π`-periodic circular Killing flows via the parallel-frame
-   ODE `u'' = λ² u` (`λ² ≥ 0`) and deduces uniform `W[T, Z] ≥ μ_*² > 0` across globally
-   `p`-convex extensions on `{X ≥ δ_*}`.
+   `Ric(g) = 0` (`vacuum_null_screen_riemann_trace_zero4`).
+2. **Asymptotic End Null-Ray Bounds and Sphere Flight-Time Second-Variation Contradiction**:
+   analyzes the `O₂(r⁻¹)` outer end metric `g_end`, parallel transport and two-parameter energy
+   second variation along null geodesics (`two_param_energy_derivs_at_zero4`), and proves that no
+   null geodesic in `S.exteriorDomain` between two points on a large asymptotic coordinate sphere
+   `S²_R` (`R ≥ S.asympRadius`) passing through an interior compact region can minimize stationary
+   coordinate flight time (`no_sphere_flight_time_minimizing_null_geodesic`).
 -/
 
 @[expose] public section

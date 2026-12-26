@@ -3374,8 +3374,7 @@ theorem nontrappingFreeErgoregionExtension_of_threshold_sweeps
     periodic_flow := hEff_tot
     degenerate_killing_horizon := hDeg_tot
     circularity := hCirc
-    spacelike_and_orbit_area_pos_on_open_ergoregion :=
-      fun x hx => hPos_closed x ⟨hx.1, hx.2.le⟩
+    spacelike_and_orbit_area_pos_on_closed_ergoregion := hPos_closed
     everywhere_locally_timelike_killing :=
       S.locally_timelike_killing_of_closed_ergoregion_pos
         hW_tot_open hW_tot_sub_Ω hcl_sub_WQ

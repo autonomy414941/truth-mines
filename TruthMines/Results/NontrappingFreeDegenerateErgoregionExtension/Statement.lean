@@ -17,7 +17,8 @@ Formalizes global smooth (`C^∞`, without real analyticity) extension of local 
 axisymmetry across the entire closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`—together with
 connectedness / island-freeness of the ergoregion (derived from Condition `(E)`, pure vacuum, and
 simple connectivity of `Q`), Papapetrou–Carter circularity,
-nonvanishing two-Killing orbit-area invariant `W[T, Z] > 0` on `{g_x(T, T) > 0}`, and local
+nonvanishing two-Killing orbit-area invariant `W[T, Z] > 0` across the entire closed ergoregion
+`{x ∈ E | g_x(T, T) ≥ 0}`, and local
 timelike Killing coverage throughout the exterior domain `E = ℝ × Q`—for smooth four-dimensional
 globally hyperbolic asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) black hole
 domains of outer communications adjoined to a **geometric rotating mean-degenerate (`⟨κ⟩ = 0`) `S²`
@@ -27,47 +28,59 @@ hypothesis, a pre-existing collar rotational Killing field, a bifurcation `2`-sp
 analyticity.
 
 ## External Literature Context and Exact Mathematical Delta
-* **S. Alexakis** (`arXiv:2612.32747v1`, Dec 20, 2026, Theorem 1.1, pp. 5–6, Theorem 1.2, p. 7, &
-  Observation 1, pp. 10–11) proves rotational Killing extension across the ergoregion (Theorem 1.1)
-  and exterior (Theorem 1.2) without `NT` only for **non-degenerate bifurcate** (`κ_i ≠ 0`) event
-  horizons under both Condition `(E)` (`g⁻¹(dX, dX) ≠ 0` on `{X = 0} ∩ E` for `X = g(T, T)`,
-  pp. 6–7) and an explicit `"no islands of ergoregion"` hypothesis (p. 6; in Observation 1, p. 11,
-  `κ = 0` at a pole of an *assumed bifurcation `2`-sphere* is ruled out because a time-`2π/|ω|`
-  isometry would fix the spacetime and contradict stationarity at infinity, whereas bifurcation-free
-  degenerate black hole horizons are not treated).
-* **I. M. Radu** (`arXiv:2609.23872v3`, Oct–Dec 2026, Assumption `NT`, p. 5, Theorem 1.2, pp. 5–6,
+* **S. Alexakis** (`arXiv:2612.32747v1`, Dec 20, 2026, Theorem 1.1, pp. 5–6, Theorem 1.2, p. 7,
+  Observation 1, pp. 10–11, Lemma 2.7, p. 19, & Remark 3.8) proves rotational Killing extension
+  across the ergoregion (Theorem 1.1) and exterior (Theorem 1.2) without `NT` only for
+  **non-degenerate bifurcate** (`κ_i ≠ 0`) event horizons under both Condition `(E)`
+  (`g⁻¹(dX, dX) ≠ 0` on `{X = 0} ∩ E` for `X = g(T, T)`, pp. 6–7) and an explicit `"no islands of
+  ergoregion"` hypothesis (p. 6; in Observation 1, p. 11, `κ = 0` at a pole of an *assumed
+  bifurcation `2`-sphere* is ruled out because a time-`2π/|ω|` isometry would fix the spacetime
+  and contradict stationarity at infinity, whereas bifurcation-free degenerate black hole horizons
+  are not treated).
+* **A. F. Radu** (`arXiv:2609.23872v3`, Oct–Dec 2026, Assumption `NT`, p. 5, Theorem 1.2, pp. 5–6,
   & first step of Proposition 5.2, p. 53) proves ergoregion and ergosurface rotational Killing
   extension for non-degenerate bifurcate (`κ > 0`) horizons under global **orthogonal non-trapping
   (`NT`)**, and `TruthMines.DegenerateErgoregionKillingExtension` treats the degenerate (`κ = 0`)
   closed-ergoregion extension only under global `NT` and a pre-assumed `2π`-periodic collar
   rotational Killing field.
 * **Y. Huang, J. Li, J. Li, and X.-P. Zhu** (`arXiv:2611.16853v1`, Nov 12, 2026, Theorem 1.1 &
-  §1.3, p. 5) bypass `NT` for single non-degenerate (`κ > 0`) bifurcate horizons via I. M. Radu's
-  Harrison transformation (`arXiv:2610.09729`, Oct 2026) and a MOTS area-charge barrier whose
-  maximal-slice collar gap `2 κ M` and Ionescu–Klainerman recovery factor
-  `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` collapse identically at `κ = 0`, explicitly noting (§1.3,
-  p. 5) that smooth non-analytic uniqueness in the degenerate (`κ = 0`) rotating regime remains
-  open.
+  §1.3, p. 5) bypass `NT` for single non-degenerate (`κ > 0`) bifurcate horizons by combining the
+  classical Harrison transformation with **A. F. Radu**'s small-ADM-angular-momentum black hole
+  rigidity (`arXiv:2610.09729`, *"Rigidity of stationary black holes with small ADM angular
+  momentum"*, Oct 2026) and a MOTS / receding-sphere area-charge barrier whose maximal-slice collar
+  gap `2 κ M` vanishes at `κ = 0` and whose Ionescu–Klainerman recovery factor
+  `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` (`arXiv:2611.16853v1`, p. 28, derived at a bifurcation
+  fixed point unavailable on bifurcation-free degenerate horizons) likewise collapses at `κ = 0`,
+  explicitly noting (§1.3, p. 5) that smooth non-analytic uniqueness in the degenerate (`κ = 0`)
+  rotating regime remains open.
 * **P. T. Chruściel and G. J. Galloway** (*Commun. Math. Phys.* **299** (2010), 797–809 /
   `arXiv:1004.0513v1`, Definition 2.3 & Theorem 2.5, p. 3; cf. Alexakis Lemma 3.14, p. 55) rule out
   spatially bounded `T`-invariant null quasi-horizons in globally hyperbolic asymptotically flat
   domains of outer communications.
 
+## Model Scope and Three-Stage Role in Smooth Degenerate Kerr Uniqueness
 Here `NontrappingFreeRotatingDegenerateVacuumExterior4` advances **Alexakis Theorem 1.1**
-(`arXiv:2612.32747v1`, pp. 5–6) and **Radu Theorem 1.2** (`arXiv:2609.23872v3`, pp. 5–6, together
-with ergosurface crossing) to the **bifurcation-free rotating mean-degenerate (`⟨κ⟩ = 0`)**
-pure-vacuum regime: starting directly from coordinate-free single-Killing geometric horizon data
-`RotatingMeanDegenerateHorizonData4` (nonzero horizon rotation and zero mean surface gravity
-`∫_{Σ₀} α dμ_γ = 0`, with **no** second Killing field assumed at entry), standard `O₂(r⁻¹)`
-stationary asymptotic flatness on a single outer end, global hyperbolicity of `(E = ℝ × Q, g)` via
-a stationary-equivariant temporal function `ϑ` (`T(ϑ) = 1`, `g⁻¹(dϑ, dϑ) < 0`) with compact causal
-diamonds, explicit domain-of-outer-communications two-way causal visibility (`exterior_in_doc`)
-between every `p ∈ E` and the asymptotic end `ℝ × Q_end`, and pointwise exterior ergosurface
-gradient non-degeneracy (`Condition (E)`), it derives absence of detached ergoregion islands from
-Condition `(E)`, pure vacuum, asymptotic flatness, and simple connectivity of `Q`, and proves
-global `2π`-periodic rotational Killing synthesis and extension across a connected open
-neighborhood of the inner horizon and entire closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}` without
-`NT`.
+(`arXiv:2612.32747v1`, pp. 5–6) and **A. F. Radu Theorem 1.2** (`arXiv:2609.23872v3`, pp. 5–6,
+together with ergosurface crossing) to the **bifurcation-free rotating mean-degenerate (`⟨κ⟩ = 0`)**
+pure-vacuum regime under the following explicit entry scope:
+* **Single `S²` horizon & simply connected exterior `Q`**: `Q = Ψ₃ '' exteriorBall3 1 ≅ ℝ³ \ B̄₁`
+  has a single connected `S²` inner boundary `∂Q = Ψ₃ '' unitSphere2` (essential to constructing
+  the global single-valued twist potential `Y₃` and deriving island-freeness from Condition `(E)`,
+  whereas Alexakis `arXiv:2612.32747v1` allows disconnected horizon components and therefore
+  assumes `"no islands"` at entry).
+* **Two-sided smooth stationary vacuum collar `Ω₃` & stationary product exterior `E = ℝ × Q`**:
+  `0 < r_in < 1` provides a two-sided ambient collar `ℝ × Ω₃` carrying the `ΦT`-invariant horizon
+  defining function `f_H` of `RotatingMeanDegenerateHorizonData4`, and `E = ℝ × Q` carries an
+  entry stationary-equivariant temporal function `ϑ` (`T(ϑ) = 1`, `g⁻¹(dϑ, dϑ) < 0`) with compact
+  causal diamonds and two-way end visibility `exterior_in_doc`.
+* **Three-stage decomposition**: (i) **this package** resolves rotational Killing synthesis and
+  continuation across a connected open neighborhood `W_tot` of the horizon and entire closed
+  ergoregion `{x ∈ E | g_x(T, T) ≥ 0}` without `NT` or analyticity (providing local timelike
+  Killing fields `everywhere_locally_timelike_killing`, which do not by themselves assert global
+  axial continuation across `{g(T, T) < 0}`); (ii) global outer continuation across the strictly
+  timelike region `{g(T, T) < 0}` (`S.Q ⊆ W_tot`, which does not itself require `g_{0i} = O₂(r⁻²)`
+  ADM rest-frame decay); and (iii) global degenerate-puncture Weyl–Ernst–Mazur Extremal Kerr
+  identification in the ADM rest frame (`TruthMines.Results.SmoothExtremalKerrUniqueness`).
 -/
 
 @[expose] public section
@@ -319,7 +332,8 @@ continuation across the inner horizon `H = ℝ × ∂Q` and the entire closed ex
    on `U_tot = ℝ × W_tot` commuting with `(T, ΦT)` such that `K = T - Ω_rot • Z` makes `H` a
    degenerate (`κ = 0`) Killing horizon with affinely geodesic null generators.
 3. `(T, Z)` satisfies Papapetrou–Carter circularity across `U_tot`, `Z` is strictly spacelike with
-   nonvanishing orbit-area invariant `W[T, Z] > 0` everywhere on `S.openErgoregion`, and every
+   nonvanishing orbit-area invariant `W[T, Z] > 0` everywhere on `S.closedErgoregion` (including
+   both `S.openErgoregion` and the exterior ergosurface `{x ∈ E | g_x(T, T) = 0}`), and every
    exterior point `p ∈ E` admits a stationary open neighborhood carrying a smooth strictly timelike
    Killing vector field `K_p`. -/
 structure NontrappingFreeErgoregionKillingExtension4
@@ -351,8 +365,8 @@ structure NontrappingFreeErgoregionKillingExtension4
   circularity :
     SatisfiesPapapetrouCircularity4
       stationaryVec4 Z S.g (stationaryCylinder4 W_tot)
-  spacelike_and_orbit_area_pos_on_open_ergoregion :
-    ∀ x ∈ S.openErgoregion,
+  spacelike_and_orbit_area_pos_on_closed_ergoregion :
+    ∀ x ∈ S.closedErgoregion,
       0 < killingNorm4 Z S.g x ∧
       0 < orbitAreaInvariant4 stationaryVec4 Z S.g x
   everywhere_locally_timelike_killing :
@@ -373,9 +387,9 @@ mean-degenerate `S²` horizon under pointwise exterior ergosurface gradient non-
 ergoregion"`, **no** pre-existing collar rotational Killing field, and **no** bifurcation
 `2`-sphere—has a connected island-free ergoregion and admits a smooth effective `2π`-periodic
 rotational Killing flow `(Z, ΦZ)` with `Ω_rot ≠ 0`, `κ = 0`, Papapetrou–Carter circularity,
-`W[T, Z] > 0` on `{g(T, T) > 0}`, and local timelike Killing coverage across `E`, extending across
-a connected stationary open neighborhood of both the inner horizon and the entire closed
-ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`. -/
+`W[T, Z] > 0` across `{x ∈ E | g_x(T, T) ≥ 0}`, and local timelike Killing coverage across `E`,
+extending across a connected stationary open neighborhood of both the inner horizon and the entire
+closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`. -/
 def Claim.nontrapping_free_rotating_degenerate_ergoregion_killing_extension : Prop :=
   ∀ S : NontrappingFreeRotatingDegenerateVacuumExterior4,
     Nonempty (NontrappingFreeErgoregionKillingExtension4 S)

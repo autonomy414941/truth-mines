@@ -9713,5 +9713,2720 @@ theorem union_convex_slice_periodic_extension_with_orbit_area_pos
       · linarith only [hX_nn, hlt]
       · exact hpos
 
-end TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension
 
+/-! ### 3. Synchronized Subshells, Deep-to-Threshold Sweep, and Polygonal Ergoregion Extension -/
+
+/-- Two-sided subshell `{q ∈ G.W_shell | |G.ρ_ext(0, q)| < r_a}` for `r_a ∈ (0, G.r_shell)`:
+open, contains `S.horizonSection3`, has compact closure inside `{|G.ρ_ext(0, q)| ≤ r_a}`, and is
+`C.ΦZ_col`-invariant. -/
+lemma synchronized_two_sided_subshell_props_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {r_a : ℝ} (hr_a : r_a ∈ Ioo (0 : ℝ) G.r_shell) :
+    let W_two : Set Vec3 :=
+      {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_a}
+    IsOpen W_two ∧
+    S.horizonSection3 ⊆ W_two ∧
+    W_two ⊆ G.W_shell ∧
+    closure W_two ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} ∧
+    (∀ θ : ℝ, MapsTo (C.ΦZ_col θ) (stationaryCylinder4 W_two) (stationaryCylinder4 W_two)) := by
+  intro W_two
+  obtain ⟨hW2_open, hH_W2⟩ := G.subshell_open r_a ⟨hr_a.1, hr_a.2.le⟩
+  have hK_cpt : IsCompact {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} :=
+    G.subshell_compact r_a hr_a
+  have hcl_sub : closure W_two ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} :=
+    closure_minimal (fun _ hq => ⟨hq.1, hq.2.le⟩) hK_cpt.isClosed
+  have hρ_proj_eq : ∀ z : Vec4, z ∈ stationaryCylinder4 G.W_shell →
+      G.ρ_ext z = G.ρ_ext (spacetimePoint4 0 (spatialProj4 z)) := by
+    intro z hz
+    conv_lhs => rw [← spacetimePoint4_spatialProj4_e4 z]
+    have hfl : spacetimePoint4 (z 0) (spatialProj4 z) =
+        stationaryFlow4 (z 0) (spacetimePoint4 0 (spatialProj4 z)) := by
+      rw [stationaryFlow4_spacetimePoint4_e4, zero_add]
+    rw [hfl]
+    exact G.ρ_stationary (z 0) _ (by
+      change spatialProj4 (spacetimePoint4 0 (spatialProj4 z)) ∈ G.W_shell
+      rw [spatialProj4_spacetimePoint4_e4]; exact hz)
+  refine ⟨hW2_open, hH_W2, fun _ hq => hq.1, hcl_sub, ?_⟩
+  intro θ x hx
+  have hq_W2 : spatialProj4 x ∈ W_two := hx
+  have hx_sh : x ∈ stationaryCylinder4 G.W_shell := hq_W2.1
+  have hx_col : x ∈ stationaryCylinder4 C.W_col := G.W_shell_sub hx_sh
+  let γ_c : ℝ → Vec4 := fun τ => C.ΦZ_col τ x
+  have hγ_cont : Continuous γ_c :=
+    C.stationary_periodic_flow.smooth_flow.continuousOn.comp_continuous
+      (continuous_id.prodMk continuous_const) fun τ => ⟨trivial, hx_col⟩
+  have hK_cyl_cl : IsClosed (stationaryCylinder4
+      {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a}) :=
+    hK_cpt.isClosed.preimage continuous_spatialProj4_e4
+  let U_in : Set ℝ := γ_c ⁻¹' (stationaryCylinder4 G.W_shell)
+  have hU_in_open : IsOpen U_in :=
+    (isOpen_stationaryCylinder4_e4 G.W_shell_open).preimage hγ_cont
+  let V_in : Set ℝ :=
+    γ_c ⁻¹' (stationaryCylinder4 {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a})
+  have hV_cl : IsClosed V_in := hK_cyl_cl.preimage hγ_cont
+  have hUV_eq : U_in ∩ Set.uIcc 0 θ = V_in ∩ Set.uIcc 0 θ := by
+    ext τ; constructor
+    · rintro ⟨hτ_U, hτ_I⟩
+      have hsh_τ : γ_c τ ∈ stationaryCylinder4 G.W_shell := hτ_U
+      refine ⟨⟨hsh_τ, ?_⟩, hτ_I⟩
+      rw [← hρ_proj_eq (γ_c τ) hsh_τ, G.ρ_rot_invariant τ x hx_sh, hρ_proj_eq x hx_sh]
+      exact hq_W2.2.le
+    · rintro ⟨hτ_V, hτ_I⟩; exact ⟨hτ_V.1, hτ_I⟩
+  have h0_mem : (0 : ℝ) ∈ U_in ∩ Set.uIcc 0 θ := by
+    refine ⟨?_, Set.left_mem_uIcc⟩
+    change C.ΦZ_col 0 x ∈ stationaryCylinder4 G.W_shell
+    rw [C.stationary_periodic_flow.flow_zero x hx_col]; exact hx_sh
+  have hy_in_sh : γ_c θ ∈ stationaryCylinder4 G.W_shell := by
+    by_contra hnot_sh
+    have hcov : Set.uIcc 0 θ ⊆ U_in ∪ V_inᶜ := fun τ hI => by
+      by_cases hU : τ ∈ U_in
+      · exact Or.inl hU
+      · right; intro hV
+        have hmem : τ ∈ U_in ∩ Set.uIcc 0 θ := by rw [hUV_eq]; exact ⟨hV, hI⟩
+        exact hU hmem.1
+    have hdisj : Disjoint (Set.uIcc 0 θ) (U_in ∩ V_inᶜ) := by
+      rw [Set.disjoint_left]
+      intro τ hI ⟨hU, hnotV⟩
+      have hV : τ ∈ V_in ∩ Set.uIcc 0 θ := by rw [← hUV_eq]; exact ⟨hU, hI⟩
+      exact hnotV hV.1
+    rcases isPreconnected_iff_subset_of_disjoint.mp isPreconnected_uIcc
+      U_in V_inᶜ hU_in_open hV_cl.isOpen_compl hcov
+      (Set.disjoint_iff_inter_eq_empty.mp hdisj) with hsubU | hsubVc
+    · exact hnot_sh (hsubU Set.right_mem_uIcc)
+    · have h0V : (0 : ℝ) ∈ V_in ∩ Set.uIcc 0 θ := by rw [← hUV_eq]; exact h0_mem
+      exact (hsubVc Set.left_mem_uIcc) h0V.1
+  refine ⟨hy_in_sh, ?_⟩
+  rw [← hρ_proj_eq (γ_c θ) hy_in_sh, G.ρ_rot_invariant θ x hx_sh, hρ_proj_eq x hx_sh]
+  exact hq_W2.2
+
+/-- Connectedness of the exterior subshell `{q ∈ G.W_shell | 0 < G.ρ_ext(0, q) < r_a}` for
+`r_a ∈ (0, G.r_shell)`: every component meets `S.horizonSection3` at its `G.ρ_ext`-minimum because
+`∇G.ρ_ext ≠ 0` on `{0 < G.ρ_ext}`. -/
+lemma synchronized_subshell_exterior_connected_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {r_a : ℝ} (hr_a : r_a ∈ Ioo (0 : ℝ) G.r_shell) :
+    IsConnected
+      {q ∈ G.W_shell |
+        0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_a} := by
+  let W_ext : Set Vec3 :=
+    {q ∈ G.W_shell |
+      0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_a}
+  have hpt0_cont : Continuous (fun q : Vec3 => spacetimePoint4 0 q) :=
+    continuous_spacetimePoint4_e4.comp (continuous_const.prodMk continuous_id)
+  have hρ3_cont : ContinuousOn (fun q : Vec3 => G.ρ_ext (spacetimePoint4 0 q)) G.W_shell :=
+    G.ρ_ext_smooth.continuousOn.comp hpt0_cont.continuousOn fun q hq => by
+      change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+      rwa [spatialProj4_spacetimePoint4_e4]
+  have hW_open : IsOpen W_ext :=
+    hρ3_cont.isOpen_inter_preimage G.W_shell_open isOpen_Ioo
+  have hW_sub_Q : W_ext ⊆ S.Q := fun q hq => by
+    have hx_E : spacetimePoint4 0 q ∈ S.exteriorDomain :=
+      (G.exterior_iff_pos _ (by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+        rw [spatialProj4_spacetimePoint4_e4]; exact hq.1)).mpr hq.2.1
+    change spatialProj4 (spacetimePoint4 0 q) ∈ S.Q at hx_E
+    rwa [spatialProj4_spacetimePoint4_e4] at hx_E
+  have hK_a_cpt : IsCompact {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} :=
+    G.subshell_compact r_a hr_a
+  have hcl_sub : closure W_ext ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} :=
+    closure_minimal
+      (fun q hq => ⟨hq.1, abs_le.mpr ⟨by linarith [hq.2.1, hr_a.1], hq.2.2.le⟩⟩)
+      hK_a_cpt.isClosed
+  obtain ⟨hW2_open, hH_W2, hW2_sh, _, hW2_inv⟩ :=
+    synchronized_two_sided_subshell_props_pes S C G hr_a
+  obtain ⟨W_hor, hW_hor_open, _, hW_hor_Q_conn, hH_Whor, hW_hor_sub, _⟩ :=
+    S.exists_invariant_connected_horizon_collar C hW2_open
+      (hW2_sh.trans G.W_shell_sub) hH_W2 hW2_inv
+  have hW_hor_Q_sub : W_hor ∩ S.Q ⊆ W_ext := by
+    rintro q ⟨hq_hor, hq_Q⟩
+    have hq_2 := hW_hor_sub hq_hor
+    have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := by
+      change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+      rw [spatialProj4_spacetimePoint4_e4]; exact hq_2.1
+    have hpos : 0 < G.ρ_ext (spacetimePoint4 0 q) :=
+      (G.exterior_iff_pos _ hx_sh).mp (by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ S.Q
+        rwa [spatialProj4_spacetimePoint4_e4])
+    exact ⟨hq_2.1, hpos, lt_of_le_of_lt (le_abs_self _) hq_2.2⟩
+  obtain ⟨q₀, hq₀_horQ⟩ := hW_hor_Q_conn.nonempty
+  have hq₀_W : q₀ ∈ W_ext := hW_hor_Q_sub hq₀_horQ
+  let C₀ : Set Vec3 := connectedComponentIn W_ext q₀
+  have hhorQ_sub_C₀ : W_hor ∩ S.Q ⊆ C₀ :=
+    hW_hor_Q_conn.isPreconnected.subset_connectedComponentIn hq₀_horQ hW_hor_Q_sub
+  refine ⟨⟨q₀, hq₀_W⟩, ?_⟩
+  have hall_C₀ : W_ext ⊆ C₀ := by
+    intro q₁ hq₁
+    let C₁ := connectedComponentIn W_ext q₁
+    have hC₁_open : IsOpen C₁ := isOpen_connectedComponentIn_vec3 hW_open q₁
+    have hq₁_C₁ : q₁ ∈ C₁ := mem_connectedComponentIn hq₁
+    have hC₁_sub : C₁ ⊆ W_ext := connectedComponentIn_subset W_ext q₁
+    have hcl_C₁_sub : closure C₁ ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} :=
+      (closure_mono hC₁_sub).trans hcl_sub
+    have hcl_C₁_cpt : IsCompact (closure C₁) :=
+      hK_a_cpt.of_isClosed_subset isClosed_closure hcl_C₁_sub
+    obtain ⟨q_min, hq_min_cl, hmin_on⟩ := hcl_C₁_cpt.exists_isMinOn ⟨q₁, subset_closure hq₁_C₁⟩
+      (hρ3_cont.mono fun _ hz => (hcl_C₁_sub hz).1)
+    have hq_min_sh : q_min ∈ G.W_shell := (hcl_C₁_sub hq_min_cl).1
+    have hρ_min_nn : 0 ≤ G.ρ_ext (spacetimePoint4 0 q_min) := by
+      by_contra hneg; push Not at hneg
+      have hU_neg : IsOpen {q ∈ G.W_shell | G.ρ_ext (spacetimePoint4 0 q) < 0} :=
+        hρ3_cont.isOpen_inter_preimage G.W_shell_open isOpen_Iio
+      obtain ⟨y, hy_neg, hy_C₁⟩ := mem_closure_iff.mp hq_min_cl _ hU_neg ⟨hq_min_sh, hneg⟩
+      linarith [hy_neg.2, (hC₁_sub hy_C₁).2.1]
+    have hρ_min_lt : G.ρ_ext (spacetimePoint4 0 q_min) < r_a :=
+      lt_of_le_of_lt (hmin_on (subset_closure hq₁_C₁)) hq₁.2.2
+    have hρ_min_zero : G.ρ_ext (spacetimePoint4 0 q_min) = 0 := by
+      rcases eq_or_lt_of_le hρ_min_nn with h0 | hpos
+      · exact h0.symm
+      · exfalso
+        have hqm_W : q_min ∈ W_ext := ⟨hq_min_sh, hpos, hρ_min_lt⟩
+        obtain ⟨y, hy_qm, hy_C₁⟩ := mem_closure_iff.mp hq_min_cl
+          (connectedComponentIn W_ext q_min)
+          (isOpen_connectedComponentIn_vec3 hW_open q_min) (mem_connectedComponentIn hqm_W)
+        have hqm_C₁ : q_min ∈ C₁ := by
+          dsimp only [C₁]
+          rw [← (connectedComponentIn_eq hy_qm).trans (connectedComponentIn_eq hy_C₁).symm]
+          exact mem_connectedComponentIn hqm_W
+        obtain ⟨i₀, hi₀_ne⟩ := G.grad_ρ_spatial_ne_zero q_min hq_min_sh hpos
+        let x_m := spacetimePoint4 0 q_min
+        have hxm_sh : x_m ∈ stationaryCylinder4 G.W_shell := by
+          change spatialProj4 x_m ∈ G.W_shell; dsimp only [x_m]
+          rwa [spatialProj4_spacetimePoint4_e4]
+        have hρ_d : DifferentiableAt ℝ G.ρ_ext x_m :=
+          ((G.ρ_ext_smooth.contDiffAt
+            ((isOpen_stationaryCylinder4_e4 G.W_shell_open).mem_nhds hxm_sh)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        let γ_i : ℝ → Vec3 := fun t => q_min + t • (EuclideanSpace.single i₀ (1 : ℝ))
+        let γ4_i : ℝ → Vec4 := fun t => x_m + t • basisVec4 i₀.succ
+        have hγ_eq : ∀ t : ℝ, spacetimePoint4 0 (γ_i t) = γ4_i t := by
+          intro t; ext μ; cases μ using Fin.cases with
+          | zero =>
+            change (0 : ℝ) = 0 + t * (basisVec4 i₀.succ : Vec4) 0
+            rw [basisVec4_coord_ite]; simp only [eq_comm, Fin.succ_ne_zero, ↓reduceIte, mul_zero, add_zero]
+          | succ j =>
+            change q_min j + t * (EuclideanSpace.single i₀ (1 : ℝ) : Vec3) j =
+              q_min j + t * (basisVec4 i₀.succ : Vec4) j.succ
+            rw [basisVec4_coord_ite]
+            have hs3 : (EuclideanSpace.single i₀ (1 : ℝ) : Vec3) j = if j = i₀ then 1 else 0 := by
+              change (Pi.single i₀ (1 : ℝ) : Fin 3 → ℝ) j = _; simp only [Pi.single_apply]
+            rw [hs3]; simp only [Fin.succ_inj]
+        have hhd : HasDerivAt (fun t : ℝ => G.ρ_ext (spacetimePoint4 0 (γ_i t)))
+            (pderiv4 i₀.succ G.ρ_ext x_m) 0 := by
+          simp_rw [hγ_eq]
+          have hline : HasDerivAt γ4_i (basisVec4 i₀.succ) 0 := by
+            have h1 := ((hasDerivAt_id (0 : ℝ)).smul_const (basisVec4 i₀.succ)).const_add x_m
+            simpa only [id_eq, one_smul] using h1
+          have hat : HasFDerivAt G.ρ_ext (fderiv ℝ G.ρ_ext x_m) (γ4_i 0) := by
+            have h0 : γ4_i 0 = x_m := by dsimp only [γ4_i]; simp only [zero_smul, add_zero]
+            rw [h0]; exact hρ_d.hasFDerivAt
+          exact hat.comp_hasDerivAt 0 hline
+        have hloc_min : IsLocalMin (fun t : ℝ => G.ρ_ext (spacetimePoint4 0 (γ_i t))) 0 := by
+          have hγ_cont0 : ContinuousAt γ_i 0 :=
+            (continuous_const.add (continuous_id.smul continuous_const)).continuousAt
+          have hγ0 : γ_i 0 = q_min := by dsimp only [γ_i]; simp only [zero_smul, add_zero]
+          filter_upwards [hγ_cont0.eventually (hC₁_open.mem_nhds (by rw [hγ0]; exact hqm_C₁))]
+            with t ht
+          change G.ρ_ext (spacetimePoint4 0 (γ_i 0)) ≤ G.ρ_ext (spacetimePoint4 0 (γ_i t))
+          rw [hγ0]; exact hmin_on (subset_closure ht)
+        exact hi₀_ne (hloc_min.deriv_eq_zero ▸ hhd.deriv).symm
+    have hx_m_sh : spacetimePoint4 0 q_min ∈ stationaryCylinder4 G.W_shell := by
+      change spatialProj4 (spacetimePoint4 0 q_min) ∈ G.W_shell
+      rwa [spatialProj4_spacetimePoint4_e4]
+    have hx_m_H : spacetimePoint4 0 q_min ∈ S.horizonCylinder :=
+      (G.horizon_iff_zero _ hx_m_sh).mpr hρ_min_zero
+    change spatialProj4 (spacetimePoint4 0 q_min) ∈ S.horizonSection3 at hx_m_H
+    rw [spatialProj4_spacetimePoint4_e4] at hx_m_H
+    obtain ⟨y, hy_Whor, hy_C₁⟩ :=
+      mem_closure_iff.mp hq_min_cl W_hor hW_hor_open (hH_Whor hx_m_H)
+    have hy_C₀ : y ∈ C₀ := hhorQ_sub_C₀ ⟨hy_Whor, hW_sub_Q (hC₁_sub hy_C₁)⟩
+    dsimp only [C₀]
+    rw [← (connectedComponentIn_eq hy_C₁).trans (connectedComponentIn_eq hy_C₀).symm]
+    exact hq₁_C₁
+  have hW_eq_C₀ : W_ext = C₀ :=
+    Set.Subset.antisymm hall_C₀ (connectedComponentIn_subset _ _)
+  change IsPreconnected W_ext
+  rw [hW_eq_C₀]
+  exact isPreconnected_connectedComponentIn
+
+/-- Combined properties of the exterior subshell `{q ∈ G.W_shell | 0 < G.ρ_ext(0, q) < r_a}` for
+`r_a ∈ (0, G.r_shell)`. -/
+lemma synchronized_subshell_exterior_props_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {r_a : ℝ} (hr_a : r_a ∈ Ioo (0 : ℝ) G.r_shell) :
+    let W_ext : Set Vec3 :=
+      {q ∈ G.W_shell |
+        0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_a}
+    IsOpen W_ext ∧
+    W_ext ⊆ S.Q ∧
+    W_ext ⊆ G.W_shell ∧
+    IsConnected W_ext ∧
+    closure W_ext ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} ∧
+    (∀ θ : ℝ, MapsTo (C.ΦZ_col θ) (stationaryCylinder4 W_ext) (stationaryCylinder4 W_ext)) ∧
+    (∀ q ∈ W_ext,
+      0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q) →
+      0 < orbitAreaInvariant4 stationaryVec4 C.Z_col S.g (spacetimePoint4 0 q)) := by
+  intro W_ext
+  obtain ⟨hW2_open, _, _, hW2_cl, hW2_inv⟩ :=
+    synchronized_two_sided_subshell_props_pes S C G hr_a
+  have hW_eq : W_ext = {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_a} ∩ S.Q := by
+    ext q; constructor
+    · rintro ⟨hq_sh, hpos, hlt⟩
+      have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+        rwa [spatialProj4_spacetimePoint4_e4]
+      have hx_E := (G.exterior_iff_pos _ hx_sh).mpr hpos
+      change spatialProj4 (spacetimePoint4 0 q) ∈ S.Q at hx_E
+      rw [spatialProj4_spacetimePoint4_e4] at hx_E
+      exact ⟨⟨hq_sh, by rw [abs_of_pos hpos]; exact hlt⟩, hx_E⟩
+    · rintro ⟨⟨hq_sh, habs⟩, hq_Q⟩
+      have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+        rwa [spatialProj4_spacetimePoint4_e4]
+      have hpos := (G.exterior_iff_pos _ hx_sh).mp (by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ S.Q
+        rwa [spatialProj4_spacetimePoint4_e4])
+      exact ⟨hq_sh, hpos, lt_of_le_of_lt (le_abs_self _) habs⟩
+  have hW_open : IsOpen W_ext := by rw [hW_eq]; exact hW2_open.inter S.isOpen_Q
+  have hW_sub_Q : W_ext ⊆ S.Q := by rw [hW_eq]; exact Set.inter_subset_right
+  have hW_sub_sh : W_ext ⊆ G.W_shell := fun _ hq => hq.1
+  have hcl_sub : closure W_ext ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_a} := by
+    have hsub2 : W_ext ⊆ {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_a} := by
+      rw [hW_eq]; exact Set.inter_subset_left
+    exact (closure_mono hsub2).trans hW2_cl
+  have hW_inv : ∀ θ : ℝ,
+      MapsTo (C.ΦZ_col θ) (stationaryCylinder4 W_ext) (stationaryCylinder4 W_ext) := by
+    intro θ x hx
+    have hq_mem : spatialProj4 x ∈ W_ext := hx
+    rw [hW_eq] at hq_mem
+    have hx_col : x ∈ stationaryCylinder4 C.W_col := G.W_shell_sub hq_mem.1.1
+    have hy_W2 := hW2_inv θ hq_mem.1
+    have hy_Q := (S.periodic_flow_preserves_exterior C.W_col_sub C.effective_periodic_flow
+      ⟨hx_col, hq_mem.2⟩ θ).2
+    change spatialProj4 (C.ΦZ_col θ x) ∈ W_ext
+    rw [hW_eq]; exact ⟨hy_W2, hy_Q⟩
+  refine ⟨hW_open, hW_sub_Q, hW_sub_sh, synchronized_subshell_exterior_connected_pes S C G hr_a,
+    hcl_sub, hW_inv, fun q hq hX_nn => ?_⟩
+  let x := spacetimePoint4 0 q
+  have hx_col : x ∈ stationaryCylinder4 C.W_col := by
+    change spatialProj4 x ∈ C.W_col; dsimp only [x]
+    rw [spatialProj4_spacetimePoint4_e4]; exact G.W_shell_sub hq.1
+  have hx_Q : x ∈ S.exteriorDomain := by
+    change spatialProj4 x ∈ S.Q; dsimp only [x]
+    rw [spatialProj4_spacetimePoint4_e4]; exact hW_sub_Q hq
+  rcases lt_or_eq_of_le hX_nn with hpos | hzero
+  · exact (C.collar_open_ergoregion_orbit_area_pos x ⟨hx_col, hx_Q, hpos⟩).2
+  · obtain ⟨x_ax, hx_ax_H, hZ_ax⟩ := G.axis_horizon_point
+    exact (S.ergosurface_orbit_area_pos_of_periodic_flow
+      C.W_col_open C.W_col_connected C.W_col_sub C.effective_periodic_flow
+      (C.horizon_sub_W_col hx_ax_H) hZ_ax ⟨hx_col, hx_Q⟩ hzero.symm).2.2.2
+
+/-- Local straightening half-ball around a regular zero `f q₀ = 0` (`fderiv ℝ f q₀ (basisVec3 i₀) ≠ 0`)
+on an open domain `U ⊆ Vec3`: produces an open neighborhood `B ⊆ U` of `q₀` whose positive half
+`{q ∈ B | 0 < f q}` is preconnected and accumulates on `{q ∈ B | f q = 0}`. -/
+lemma exists_straightened_halfball3_pes
+    {U : Set Vec3} (hU : IsOpen U) {f : Vec3 → ℝ} (hf_cd : ContDiffOn ℝ (⊤ : ℕ∞) f U)
+    {q₀ : Vec3} (hq₀ : q₀ ∈ U) (hf0 : f q₀ = 0)
+    {i₀ : Fin 3} (hi₀ : fderiv ℝ f q₀ (basisVec3 i₀) ≠ 0) :
+    ∃ B : Set Vec3,
+      IsOpen B ∧ q₀ ∈ B ∧ B ⊆ U ∧
+      IsPreconnected {q ∈ B | 0 < f q} ∧
+      ∀ q ∈ B, f q = 0 → q ∈ closure {q' ∈ B | 0 < f q'} := by
+  let df : Vec3 →L[ℝ] ℝ := fderiv ℝ f q₀
+  let Φ_str : Vec3 → Vec3 := fun q => (q - q₀) + (f q - (q - q₀) i₀) • basisVec3 i₀
+  have hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ_str U :=
+    (contDiffOn_id.sub contDiffOn_const).add
+      ((hf_cd.sub
+        ((EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ).contDiff.comp_contDiffOn
+          (contDiffOn_id.sub contDiffOn_const))).smul contDiffOn_const)
+  have hΦ_at : ContDiffAt ℝ (⊤ : ℕ∞) Φ_str q₀ := hΦ_cd.contDiffAt (hU.mem_nhds hq₀)
+  have hf_diff : DifferentiableAt ℝ f q₀ :=
+    ((hf_cd.contDiffAt (hU.mem_nhds hq₀)).of_le (by norm_num)).differentiableAt one_ne_zero
+  have hbi3 : ∀ j : Fin 3, (basisVec3 i₀ : Vec3) j = if j = i₀ then 1 else 0 := by
+    intro j; change (Pi.single i₀ (1 : ℝ) : Fin 3 → ℝ) j = _; simp only [Pi.single_apply]
+  let L_str : Vec3 →L[ℝ] Vec3 :=
+    ContinuousLinearMap.id ℝ Vec3 +
+      (df - (EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ)).smulRight (basisVec3 i₀)
+  let L_inv : Vec3 →L[ℝ] Vec3 :=
+    ContinuousLinearMap.id ℝ Vec3 +
+      ((1 / df (basisVec3 i₀)) •
+        ((EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ) - df)).smulRight (basisVec3 i₀)
+  have hpr : ∀ u : Vec3, (EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ) u = u i₀ := fun _ => rfl
+  have hdf_ne : df (basisVec3 i₀) ≠ 0 := hi₀
+  have hL_right : L_str.comp L_inv = ContinuousLinearMap.id ℝ Vec3 := by
+    ext v j
+    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+    dsimp only [L_str, L_inv]
+    simp only [_root_.add_apply, ContinuousLinearMap.id_apply,
+      ContinuousLinearMap.smulRight_apply, _root_.sub_apply,
+      _root_.smul_apply, smul_eq_mul, map_add, map_smul, PiLp.add_apply, PiLp.smul_apply,
+      hpr, hbi3, ↓reduceIte]
+    by_cases hj : j = i₀
+    · subst hj; simp only [↓reduceIte]; field_simp [hdf_ne]; ring
+    · simp only [hj, ↓reduceIte, mul_zero, add_zero]
+  have hL_left : L_inv.comp L_str = ContinuousLinearMap.id ℝ Vec3 := by
+    ext v j
+    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+    dsimp only [L_str, L_inv]
+    simp only [_root_.add_apply, ContinuousLinearMap.id_apply,
+      ContinuousLinearMap.smulRight_apply, _root_.sub_apply,
+      _root_.smul_apply, smul_eq_mul, map_add, map_smul, PiLp.add_apply, PiLp.smul_apply,
+      hpr, hbi3, ↓reduceIte]
+    by_cases hj : j = i₀
+    · subst hj; simp only [↓reduceIte]; field_simp [hdf_ne]; ring
+    · simp only [hj, ↓reduceIte, mul_zero, add_zero]
+  let L_cle : Vec3 ≃L[ℝ] Vec3 :=
+    ContinuousLinearEquiv.equivOfInverse L_str L_inv
+      (fun v => congr_arg (fun T : Vec3 →L[ℝ] Vec3 => T v) hL_left)
+      (fun v => congr_arg (fun T : Vec3 →L[ℝ] Vec3 => T v) hL_right)
+  have hΦ_fd : HasFDerivAt Φ_str (L_cle : Vec3 →L[ℝ] Vec3) q₀ := by
+    change HasFDerivAt Φ_str L_str q₀
+    have hsub_hd : HasFDerivAt (fun q : Vec3 => q - q₀) (ContinuousLinearMap.id ℝ Vec3) q₀ :=
+      (hasFDerivAt_id q₀).sub_const q₀
+    have hproj_hd : HasFDerivAt (fun q : Vec3 => (q - q₀) i₀)
+        (EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ) q₀ := by
+      have h1 := (EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ).hasFDerivAt.comp q₀ hsub_hd
+      rwa [ContinuousLinearMap.comp_id] at h1
+    exact hsub_hd.add ((hf_diff.hasFDerivAt.sub hproj_hd).smul_const (basisVec3 i₀))
+  let e := (hΦ_at.toOpenPartialHomeomorph Φ_str hΦ_fd (by norm_num)).restrOpen U hU
+  have hq₀_src : q₀ ∈ e.source :=
+    ⟨hΦ_at.mem_toOpenPartialHomeomorph_source hΦ_fd (by norm_num), hq₀⟩
+  have he_q0 : e q₀ = 0 := by
+    change Φ_str q₀ = 0; dsimp only [Φ_str]; simp only [sub_self, hf0, PiLp.zero_apply, zero_smul, add_zero]
+  have h0_tgt : (0 : Vec3) ∈ e.target := by rw [← he_q0]; exact e.map_source hq₀_src
+  obtain ⟨δ_b, hδb_pos, hball_tgt⟩ := Metric.isOpen_iff.mp e.open_target 0 h0_tgt
+  let B : Set Vec3 := e.source ∩ e ⁻¹' Metric.ball (0 : Vec3) δ_b
+  have hB_open : IsOpen B := e.continuousOn.isOpen_inter_preimage e.open_source Metric.isOpen_ball
+  have hq₀_B : q₀ ∈ B := ⟨hq₀_src, by change dist (e q₀) 0 < δ_b; rw [he_q0, dist_self]; exact hδb_pos⟩
+  have he_i0 : ∀ q : Vec3, (e q) i₀ = f q := fun q => by
+    change (Φ_str q) i₀ = f q; dsimp only [Φ_str]
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hbi3 i₀, ↓reduceIte, mul_one, add_sub_cancel]
+  let H_plus : Set Vec3 := {w ∈ Metric.ball (0 : Vec3) δ_b | 0 < w i₀}
+  have hHp_conv : Convex ℝ H_plus :=
+    (convex_ball (0 : Vec3) δ_b).inter
+      (convex_halfSpace_gt (EuclideanSpace.proj i₀ : Vec3 →L[ℝ] ℝ).isLinear 0)
+  have hHp_tgt : H_plus ⊆ e.target := fun _ hw => hball_tgt hw.1
+  have hBp_eq : e.symm '' H_plus = {q ∈ B | 0 < f q} := by
+    ext q; constructor
+    · rintro ⟨w, ⟨hw_b, hw_p⟩, rfl⟩
+      have hw_t : w ∈ e.target := hball_tgt hw_b
+      have hrinv : e (e.symm w) = w := e.right_inv hw_t
+      exact ⟨⟨e.map_target hw_t, Set.mem_preimage.mpr (by rw [hrinv]; exact hw_b)⟩,
+        by rw [← he_i0 (e.symm w), hrinv]; exact hw_p⟩
+    · rintro ⟨⟨hq_s, hq_b⟩, hpos⟩
+      exact ⟨e q, ⟨hq_b, by rw [he_i0 q]; exact hpos⟩, e.left_inv hq_s⟩
+  refine ⟨B, hB_open, hq₀_B, fun _ hq => hq.1.2, ?_, fun q hq_B hfq0 => ?_⟩
+  · rw [← hBp_eq]
+    exact hHp_conv.isPreconnected.image e.symm (e.continuousOn_symm.mono hHp_tgt)
+  · rw [Metric.mem_closure_iff]; intro ε hε
+    let w : Vec3 := e q
+    have hw_b : w ∈ Metric.ball (0 : Vec3) δ_b := hq_B.2
+    have hsymm_ca : ContinuousAt e.symm w :=
+      e.continuousOn_symm.continuousAt (e.open_target.mem_nhds (hball_tgt hw_b))
+    obtain ⟨η, hη_pos, hη_dist⟩ := Metric.continuousAt_iff.mp hsymm_ca ε hε
+    have hw_lt : ‖w‖ < δ_b := by simpa only [Metric.mem_ball, dist_zero_right] using hw_b
+    let t : ℝ := min (η / 2) ((δ_b - ‖w‖) / 2)
+    have ht_pos : 0 < t := lt_min (half_pos hη_pos) (by linarith)
+    let w_t : Vec3 := w + t • basisVec3 i₀
+    have hbi0_norm : ‖basisVec3 i₀‖ = 1 := by
+      rw [EuclideanSpace.norm_eq]
+      simp only [hbi3, Real.norm_eq_abs, sq_abs, ite_pow, one_pow, zero_pow (by norm_num : 2 ≠ 0),
+        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Real.sqrt_one]
+    have hwt_Hp : w_t ∈ H_plus := by
+      refine ⟨?_, ?_⟩
+      · rw [Metric.mem_ball, dist_zero_right]
+        calc ‖w_t‖ ≤ ‖w‖ + ‖t • basisVec3 i₀‖ := norm_add_le _ _
+          _ = ‖w‖ + t := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht_pos, hbi0_norm, mul_one]
+          _ ≤ ‖w‖ + (δ_b - ‖w‖) / 2 := add_le_add_right (min_le_right _ _) _
+          _ < δ_b := by linarith
+      · dsimp only [w_t]
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hbi3 i₀, ↓reduceIte, mul_one]
+        have hwi0 : w i₀ = 0 := by dsimp only [w]; rw [he_i0 q, hfq0]
+        linarith
+    have hqt_mem : e.symm w_t ∈ {q' ∈ B | 0 < f q'} := by
+      rw [← hBp_eq]; exact ⟨w_t, hwt_Hp, rfl⟩
+    refine ⟨e.symm w_t, hqt_mem, ?_⟩
+    rw [dist_comm, ← e.left_inv hq_B.1]
+    apply hη_dist
+    dsimp only [w_t]
+    rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_pos ht_pos, hbi0_norm, mul_one]
+    exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hη_pos)
+
+/-- Connectedness of `W_ext ∪ {q ∈ S.Q | c < X₃ q}` for every `c ∈ [0, δ_gram]` whenever
+`W₁ ∩ S.Q ⊆ W_ext`, `(W_ext ∩ {q ∈ S.Q | c < X₃ q}).Nonempty` (or `W_ext.Nonempty`), and `(dX₃, dY₃)`
+are linearly independent across `(S.Q \ W₁) ∩ {|X₃| ≤ δ_gram}`: any detached superlevel component
+`C₁` would maximize `Y₃` on `closure C₁ \ C₁ ⊆ {q ∈ S.Q \ W₁ | X₃ q = c}`, contradicting
+`exists_level_zero_gt_of_linIndep_fderiv3_e3`. -/
+lemma superlevel_ergoregion_connected_with_subshell_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {Y₃ : Vec3 → ℝ} (hY₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) Y₃ S.Ω₃)
+    {W₁ W_ext : Set Vec3} {δ_gram c : ℝ}
+    (hW₁_open : IsOpen W₁) (hH_W₁ : S.horizonSection3 ⊆ W₁)
+    (hW_ext_open : IsOpen W_ext) (hW_ext_conn : IsConnected W_ext)
+    (hW₁_sub_Wext : W₁ ∩ S.Q ⊆ W_ext)
+    (hc_nn : 0 ≤ c) (hc_le : c ≤ δ_gram)
+    (hlin_indep : ∀ q ∈ S.Q \ W₁,
+      |killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)| ≤ δ_gram →
+      ∀ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) →
+        ∃ i : Fin 3,
+          a * pderiv4 i.succ (killingNorm4 stationaryVec4 S.g) (spacetimePoint4 0 q) +
+            b * pderiv4 i.succ (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q) ≠ 0) :
+    IsConnected
+      (W_ext ∪ {q ∈ S.Q | c < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)}) := by
+  let X : Vec4 → ℝ := killingNorm4 stationaryVec4 S.g
+  let X₃ : Vec3 → ℝ := fun q => X (spacetimePoint4 0 q)
+  let U_c : Set Vec3 := W_ext ∪ {q ∈ S.Q | c < X₃ q}
+  have hX₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) X₃ S.Ω₃ := by
+    have hfn : X₃ = fun q => S.g (spacetimePoint4 0 q) 0 0 :=
+      funext fun q => S.killingNorm_stationary_eq_g00 _
+    rw [hfn]
+    exact (S.horizon_data.vacuum.smooth 0 0).comp
+      (contDiff_spacetimePoint4_e4.comp (contDiff_const.prodMk contDiff_id)).contDiffOn
+      fun q hq => hq
+  have hUc_open : IsOpen U_c :=
+    hW_ext_open.union ((hX₃_cd.continuousOn.mono S.Q_sub_Ω₃).isOpen_inter_preimage S.isOpen_Q isOpen_Ioi)
+  obtain ⟨q₀, hq₀_W⟩ := hW_ext_conn.nonempty
+  let C₀ : Set Vec3 := connectedComponentIn U_c q₀
+  have hW_sub_C₀ : W_ext ⊆ C₀ :=
+    hW_ext_conn.isPreconnected.subset_connectedComponentIn hq₀_W Set.subset_union_left
+  refine ⟨⟨q₀, Set.mem_union_left _ hq₀_W⟩, ?_⟩
+  have hall_C₀ : U_c ⊆ C₀ := by
+    intro q₁ hq₁_U
+    by_contra hq₁_not
+    let C₁ : Set Vec3 := connectedComponentIn U_c q₁
+    have hq₁_C₁ : q₁ ∈ C₁ := mem_connectedComponentIn hq₁_U
+    have hC₁_sub_U : C₁ ⊆ U_c := connectedComponentIn_subset U_c q₁
+    have hC₁_open : IsOpen C₁ := isOpen_connectedComponentIn_vec3 hUc_open q₁
+    have hC₁_disj_W : ∀ z ∈ C₁, z ∉ W_ext := fun z hz_C₁ hz_W => by
+      apply hq₁_not
+      dsimp only [C₀]
+      rw [← (connectedComponentIn_eq hz_C₁).trans
+        (connectedComponentIn_eq (hW_sub_C₀ hz_W)).symm]
+      exact hq₁_C₁
+    have hC₁_gt : ∀ z ∈ C₁, z ∈ S.Q ∧ c < X₃ z := fun z hz_C₁ =>
+      (hC₁_sub_U hz_C₁).resolve_left (hC₁_disj_W z hz_C₁)
+    let K_band : Set Vec3 := {q ∈ S.Q \ W₁ | -(1 / 4 : ℝ) ≤ X₃ q}
+    have hK_cpt : IsCompact K_band :=
+      S.isCompact_ergoregionBand3_diff_open hW₁_open hH_W₁ le_rfl
+    have hC₁_sub_K : C₁ ⊆ K_band := fun z hz_C₁ => by
+      obtain ⟨hz_Q, hz_gt⟩ := hC₁_gt z hz_C₁
+      exact ⟨⟨hz_Q, fun hz_W₁ => hC₁_disj_W z hz_C₁ (hW₁_sub_Wext ⟨hz_W₁, hz_Q⟩)⟩,
+        by linarith [hc_nn, hz_gt]⟩
+    have hcl_sub_K : closure C₁ ⊆ K_band := closure_minimal hC₁_sub_K hK_cpt.isClosed
+    have hcl_cpt : IsCompact (closure C₁) := hK_cpt.of_isClosed_subset isClosed_closure hcl_sub_K
+    let F₁ : Set Vec3 := closure C₁ \ C₁
+    have hF₁_cpt : IsCompact F₁ := hcl_cpt.inter_right hC₁_open.isClosed_compl
+    have hF₁_ne : F₁.Nonempty := by
+      by_contra hF_emp
+      rw [Set.not_nonempty_iff_eq_empty, Set.sdiff_eq_empty] at hF_emp
+      have hC₁_univ : C₁ = Set.univ :=
+        IsClopen.eq_univ ⟨isClosed_of_closure_subset hF_emp, hC₁_open⟩ ⟨q₁, hq₁_C₁⟩
+      exact hC₁_disj_W q₀ (by rw [hC₁_univ]; trivial) hq₀_W
+    have hF₁_Xc : ∀ z ∈ F₁, z ∈ S.Q \ W₁ ∧ X₃ z = c := by
+      rintro z ⟨hz_cl, hz_notC₁⟩
+      have hz_QW₁ : z ∈ S.Q \ W₁ := (hcl_sub_K hz_cl).1
+      have hX_ge : c ≤ X₃ z := by
+        by_contra hlt; push Not at hlt
+        have hlt_open : IsOpen {q ∈ S.Ω₃ | X₃ q < c} :=
+          hX₃_cd.continuousOn.isOpen_inter_preimage S.isOpen_Ω₃ isOpen_Iio
+        obtain ⟨y, hy_lt, hy_C₁⟩ :=
+          mem_closure_iff.mp hz_cl _ hlt_open ⟨S.Q_sub_Ω₃ hz_QW₁.1, hlt⟩
+        linarith [hy_lt.2, (hC₁_gt y hy_C₁).2]
+      have hX_le : X₃ z ≤ c := by
+        by_contra hgt; push Not at hgt
+        have hz_U : z ∈ U_c := Or.inr ⟨hz_QW₁.1, hgt⟩
+        obtain ⟨y, hy_z, hy_C₁⟩ := mem_closure_iff.mp hz_cl
+          (connectedComponentIn U_c z) (isOpen_connectedComponentIn_vec3 hUc_open z)
+          (mem_connectedComponentIn hz_U)
+        apply hz_notC₁
+        dsimp only [C₁]
+        rw [← (connectedComponentIn_eq hy_z).trans (connectedComponentIn_eq hy_C₁).symm]
+        exact mem_connectedComponentIn hz_U
+      exact ⟨hz_QW₁, le_antisymm hX_le hX_ge⟩
+    obtain ⟨q_max, hq_max_F₁, hY_max⟩ := hF₁_cpt.exists_isMaxOn hF₁_ne
+      (hY₃_cd.continuousOn.mono fun z hz => S.Q_sub_Ω₃ (hF₁_Xc z hz).1.1)
+    obtain ⟨hq_max_QW₁, hXc_max⟩ := hF₁_Xc q_max hq_max_F₁
+    have hq_max_Ω : q_max ∈ S.Ω₃ := S.Q_sub_Ω₃ hq_max_QW₁.1
+    have hx_max_Ω : spacetimePoint4 0 q_max ∈ stationaryCylinder4 S.Ω₃ := by
+      change spatialProj4 (spacetimePoint4 0 q_max) ∈ S.Ω₃
+      rwa [spatialProj4_spacetimePoint4_e4]
+    have hX_abs_max : |X (spacetimePoint4 0 q_max)| ≤ δ_gram := by
+      change |X₃ q_max| ≤ δ_gram; rw [hXc_max, abs_of_nonneg hc_nn]; exact hc_le
+    -- Relate `fderiv ℝ (fun q => X₃ q - c) q_max (basisVec3 i)` and `fderiv ℝ Y₃ q_max (basisVec3 i)` to `pderiv4 i.succ`
+    have hX_d4 : DifferentiableAt ℝ X (spacetimePoint4 0 q_max) := by
+      have hfn : X = fun z => S.g z 0 0 := funext S.killingNorm_stationary_eq_g00
+      rw [hfn]
+      exact (((S.horizon_data.vacuum.smooth 0 0).contDiffAt
+        (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx_max_Ω)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hY_d4 : DifferentiableAt ℝ (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q_max) :=
+      (((hY₃_cd.comp contDiff_spatialProj4_e4.contDiffOn fun _ hz => hz).contDiffAt
+        (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx_max_Ω)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hX₃_d : DifferentiableAt ℝ X₃ q_max :=
+      ((hX₃_cd.contDiffAt (S.isOpen_Ω₃.mem_nhds hq_max_Ω)).of_le (by norm_num)).differentiableAt one_ne_zero
+    have hY₃_d : DifferentiableAt ℝ Y₃ q_max :=
+      ((hY₃_cd.contDiffAt (S.isOpen_Ω₃.mem_nhds hq_max_Ω)).of_le (by norm_num)).differentiableAt one_ne_zero
+    have hfderiv_basis : ∀ (F : Vec4 → ℝ), DifferentiableAt ℝ F (spacetimePoint4 0 q_max) →
+        DifferentiableAt ℝ (fun q => F (spacetimePoint4 0 q)) q_max →
+        ∀ i : Fin 3,
+          fderiv ℝ (fun q => F (spacetimePoint4 0 q)) q_max (basisVec3 i) =
+            pderiv4 i.succ F (spacetimePoint4 0 q_max) := by
+      intro F hFd4 hFd3 i
+      have hline3 : HasDerivAt (fun t : ℝ => q_max + t • basisVec3 i) (basisVec3 i) 0 := by
+        simpa only [id_eq, one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const (basisVec3 i)).const_add q_max
+      have hline4 : HasDerivAt (fun t : ℝ => spacetimePoint4 0 q_max + t • basisVec4 i.succ)
+          (basisVec4 i.succ) 0 := by
+        simpa only [id_eq, one_smul] using
+          ((hasDerivAt_id (0 : ℝ)).smul_const (basisVec4 i.succ)).const_add (spacetimePoint4 0 q_max)
+      have hc3 := (show HasFDerivAt (fun q => F (spacetimePoint4 0 q))
+          (fderiv ℝ (fun q => F (spacetimePoint4 0 q)) q_max) (q_max + (0 : ℝ) • basisVec3 i) by
+        simp only [zero_smul, add_zero]; exact hFd3.hasFDerivAt).comp_hasDerivAt 0 hline3
+      have hc4 := (show HasFDerivAt F (fderiv ℝ F (spacetimePoint4 0 q_max))
+          (spacetimePoint4 0 q_max + (0 : ℝ) • basisVec4 i.succ) by
+        simp only [zero_smul, add_zero]; exact hFd4.hasFDerivAt).comp_hasDerivAt 0 hline4
+      have hfn_eq : ((fun q => F (spacetimePoint4 0 q)) ∘ fun t : ℝ => q_max + t • basisVec3 i) =
+          (F ∘ fun t : ℝ => spacetimePoint4 0 q_max + t • basisVec4 i.succ) := by
+        funext t; dsimp only [Function.comp]; congr 1; ext μ; cases μ using Fin.cases with
+        | zero =>
+          change (0 : ℝ) = 0 + t * (basisVec4 i.succ : Vec4) 0
+          rw [basisVec4_coord_ite]; simp only [eq_comm, Fin.succ_ne_zero, ↓reduceIte, mul_zero, add_zero]
+        | succ j =>
+          change q_max j + t * (basisVec3 i : Vec3) j =
+            q_max j + t * (basisVec4 i.succ : Vec4) j.succ
+          rw [basisVec4_coord_ite]
+          have hb3 : (basisVec3 i : Vec3) j = if j = i then 1 else 0 := by
+            change (Pi.single i (1 : ℝ) : Fin 3 → ℝ) j = _; simp only [Pi.single_apply]
+          rw [hb3]; simp only [Fin.succ_inj]
+      rw [hfn_eq] at hc3
+      exact hc3.unique hc4
+    have hdX_eq : ∀ i : Fin 3,
+        fderiv ℝ (fun q => X₃ q - c) q_max (basisVec3 i) =
+          pderiv4 i.succ X (spacetimePoint4 0 q_max) := by
+      intro i
+      rw [(hX₃_d.hasFDerivAt.sub_const c).fderiv]
+      exact hfderiv_basis X hX_d4 hX₃_d i
+    have hdY_eq : ∀ i : Fin 3,
+        fderiv ℝ Y₃ q_max (basisVec3 i) =
+          pderiv4 i.succ (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q_max) := by
+      intro i
+      have hfnY : Y₃ = fun q => (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q) := by
+        funext q; dsimp only; rw [spatialProj4_spacetimePoint4_e4]
+      conv_lhs => rw [hfnY]
+      exact hfderiv_basis (fun z => Y₃ (spatialProj4 z)) hY_d4 (by rwa [← hfnY]) i
+    obtain ⟨i₀, hi₀_ne0⟩ := hlin_indep q_max hq_max_QW₁ hX_abs_max 1 0 (Or.inl one_ne_zero)
+    rw [one_mul, zero_mul, add_zero, ← hdX_eq i₀] at hi₀_ne0
+    obtain ⟨B, hB_open, hq_max_B, hB_sub_Q, hBp_pre, hB_zero_cl⟩ :=
+      exists_straightened_halfball3_pes S.isOpen_Q
+        ((hX₃_cd.sub contDiffOn_const).mono S.Q_sub_Ω₃)
+        hq_max_QW₁.1 (sub_eq_zero.mpr hXc_max) hi₀_ne0
+    obtain ⟨q_hit, hq_hit_B, hq_hit_C₁⟩ := mem_closure_iff.mp hq_max_F₁.1 B hB_open hq_max_B
+    have hq_hit_Bp : q_hit ∈ {q ∈ B | 0 < X₃ q - c} :=
+      ⟨hq_hit_B, sub_pos.mpr (hC₁_gt q_hit hq_hit_C₁).2⟩
+    have hBp_sub_U : {q ∈ B | 0 < X₃ q - c} ⊆ U_c :=
+      fun q hq => Or.inr ⟨hB_sub_Q hq.1, sub_pos.mp hq.2⟩
+    have hBp_sub_C₁ : {q ∈ B | 0 < X₃ q - c} ⊆ C₁ := by
+      have hsub := hBp_pre.subset_connectedComponentIn hq_hit_Bp hBp_sub_U
+      rwa [← connectedComponentIn_eq hq_hit_C₁] at hsub
+    have hB_zero_F₁ : ∀ q ∈ B, X₃ q - c = 0 → q ∈ F₁ := fun q hq_B h0 =>
+      ⟨closure_mono hBp_sub_C₁ (hB_zero_cl q hq_B h0),
+       fun hq_C₁ => by linarith [(hC₁_gt q hq_C₁).2, sub_eq_zero.mp h0]⟩
+    have hindep_clm : ∀ c₁ c₂ : ℝ,
+        c₁ • fderiv ℝ (fun q => X₃ q - c) q_max + c₂ • fderiv ℝ Y₃ q_max = 0 →
+        c₁ = 0 ∧ c₂ = 0 := by
+      intro c₁ c₂ h0
+      by_contra hne
+      have hor : c₁ ≠ 0 ∨ c₂ ≠ 0 := by
+        by_cases hc1 : c₁ = 0
+        · right; intro hc2; exact hne ⟨hc1, hc2⟩
+        · exact Or.inl hc1
+      obtain ⟨i, hi_ne⟩ := hlin_indep q_max hq_max_QW₁ hX_abs_max c₁ c₂ hor
+      have happ := congr_arg (fun L : Vec3 →L[ℝ] ℝ => L (basisVec3 i)) h0
+      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, _root_.zero_apply,
+        hdX_eq i, hdY_eq i] at happ
+      exact hi_ne happ
+    rw [(hX₃_d.hasFDerivAt.sub_const c).fderiv] at hindep_clm
+    obtain ⟨q', hq'_B, hq'_zero, hY_lt⟩ :=
+      exists_level_zero_gt_of_linIndep_fderiv3_e3 hB_open hq_max_B (sub_eq_zero.mpr hXc_max)
+        (((hX₃_cd.sub contDiffOn_const).continuousOn).mono (hB_sub_Q.trans S.Q_sub_Ω₃))
+        (hX₃_d.hasFDerivAt.sub_const c) hY₃_d.hasFDerivAt hindep_clm
+    have hY_le : Y₃ q' ≤ Y₃ q_max := hY_max (hB_zero_F₁ q' hq'_B hq'_zero)
+    linarith
+  have hUc_eq : U_c = C₀ :=
+    Set.Subset.antisymm hall_C₀ (connectedComponentIn_subset _ _)
+  change IsPreconnected U_c
+  rw [hUc_eq]
+  exact isPreconnected_connectedComponentIn
+
+
+/-- Every open neighborhood `W_s` of `S.horizonSection3` contains a compact two-sided `G.ρ_ext`
+subshell `{q ∈ G.W_shell | |G.ρ_ext(0, q)| ≤ r_top}` for some `r_top ∈ (0, G.r_shell)`. -/
+lemma exists_subshell_inside_open_collar_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {W_s : Set Vec3} (hW_s_open : IsOpen W_s) (hH_Ws : S.horizonSection3 ⊆ W_s) :
+    ∃ r_top ∈ Ioo (0 : ℝ) G.r_shell,
+      {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_top} ⊆ W_s := by
+  let r_half : ℝ := G.r_shell / 2
+  have hr_half : r_half ∈ Ioo (0 : ℝ) G.r_shell :=
+    ⟨half_pos G.r_shell_pos, half_lt_self G.r_shell_pos⟩
+  let K_bad : Set Vec3 :=
+    {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| ≤ r_half} \ W_s
+  have hK_cpt : IsCompact K_bad := (G.subshell_compact r_half hr_half).inter_right hW_s_open.isClosed_compl
+  rcases Set.eq_empty_or_nonempty K_bad with hemp | hne
+  · refine ⟨r_half, hr_half, fun q hq => ?_⟩
+    by_contra hnot
+    have hmem : q ∈ K_bad := ⟨hq, hnot⟩
+    rw [hemp] at hmem; exact hmem
+  · have hpt0_cont : Continuous (fun q : Vec3 => spacetimePoint4 0 q) :=
+      continuous_spacetimePoint4_e4.comp (continuous_const.prodMk continuous_id)
+    have habs_cont : ContinuousOn (fun q : Vec3 => |G.ρ_ext (spacetimePoint4 0 q)|) K_bad :=
+      continuous_abs.comp_continuousOn
+        (G.ρ_ext_smooth.continuousOn.comp hpt0_cont.continuousOn fun q hq => by
+          change spatialProj4 (spacetimePoint4 0 q) ∈ G.W_shell
+          rw [spatialProj4_spacetimePoint4_e4]; exact hq.1.1)
+    obtain ⟨q_min, hq_min, hmin⟩ := hK_cpt.exists_isMinOn hne habs_cont
+    have hρ_ne : G.ρ_ext (spacetimePoint4 0 q_min) ≠ 0 := by
+      intro h0
+      have hx_sh : spacetimePoint4 0 q_min ∈ stationaryCylinder4 G.W_shell := by
+        change spatialProj4 (spacetimePoint4 0 q_min) ∈ G.W_shell
+        rw [spatialProj4_spacetimePoint4_e4]; exact hq_min.1.1
+      have hx_H : spacetimePoint4 0 q_min ∈ S.horizonCylinder :=
+        (G.horizon_iff_zero _ hx_sh).mpr h0
+      change spatialProj4 (spacetimePoint4 0 q_min) ∈ S.horizonSection3 at hx_H
+      rw [spatialProj4_spacetimePoint4_e4] at hx_H
+      exact hq_min.2 (hH_Ws hx_H)
+    have habs_pos : 0 < |G.ρ_ext (spacetimePoint4 0 q_min)| := abs_pos.mpr hρ_ne
+    let r_top : ℝ := min r_half (|G.ρ_ext (spacetimePoint4 0 q_min)| / 2)
+    have hr_top : r_top ∈ Ioo (0 : ℝ) G.r_shell :=
+      ⟨lt_min hr_half.1 (half_pos habs_pos), lt_of_le_of_lt (min_le_left _ _) hr_half.2⟩
+    refine ⟨r_top, hr_top, fun q hq => ?_⟩
+    by_contra hnot
+    have hq_bad : q ∈ K_bad := ⟨⟨hq.1, hq.2.trans (min_le_left _ _)⟩, hnot⟩
+    have hle1 : |G.ρ_ext (spacetimePoint4 0 q_min)| ≤ |G.ρ_ext (spacetimePoint4 0 q)| := hmin hq_bad
+    have hle2 : |G.ρ_ext (spacetimePoint4 0 q)| ≤ |G.ρ_ext (spacetimePoint4 0 q_min)| / 2 :=
+      hq.2.trans (min_le_right _ _)
+    linarith
+
+
+/-- Elementary 1D calculus lemma: if `g : ℝ → ℝ` vanishes at `0`, is differentiable on `[0, δ]`
+with derivative `g'` satisfying `g' 0 = 0` and `HasDerivAt g' c₂ 0` with `c₂ < 0`, then `g t < 0`
+for all sufficiently small `t > 0`. -/
+lemma neg_near_zero_of_hasDerivAt_zero_and_neg_second_pes
+    {g g' : ℝ → ℝ} {δ c₂ : ℝ} (hδ : 0 < δ)
+    (hg0 : g 0 = 0) (hg'0 : g' 0 = 0) (hc₂ : c₂ < 0)
+    (hderiv : ∀ t ∈ Icc (0 : ℝ) δ, HasDerivAt g (g' t) t)
+    (hderiv2 : HasDerivAt g' c₂ 0) :
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), g t < 0 := by
+  have htend : Tendsto (fun t : ℝ => t⁻¹ * (g' t - g' 0)) (𝓝[≠] 0) (𝓝 c₂) := by
+    have h1 := hasDerivAt_iff_tendsto_slope.mp hderiv2
+    convert h1 using 1
+    ext t; rw [slope_def_field, sub_zero, inv_mul_eq_div]
+  have hev_slope : ∀ᶠ t in 𝓝[>] (0 : ℝ), t⁻¹ * (g' t - g' 0) < c₂ / 2 :=
+    (htend.mono_left (nhdsWithin_mono 0 fun _ ht => ne_of_gt ht)).eventually
+      (gt_mem_nhds (by linarith))
+  obtain ⟨r₁, hr₁_pos, hr₁_ball⟩ := Metric.mem_nhdsWithin_iff.mp hev_slope
+  let r₀ : ℝ := min δ (r₁ / 2)
+  have hr₀_pos : 0 < r₀ := lt_min hδ (half_pos hr₁_pos)
+  have hg'_neg : ∀ t ∈ Ioo (0 : ℝ) r₀, g' t < 0 := by
+    intro t ht
+    have ht_mem : t ∈ Metric.ball (0 : ℝ) r₁ ∩ Ioi 0 := by
+      refine ⟨?_, ht.1⟩
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht.1]
+      exact lt_of_lt_of_le ht.2 ((min_le_right _ _).trans (half_lt_self hr₁_pos).le)
+    have hsl : t⁻¹ * (g' t - g' 0) < c₂ / 2 := hr₁_ball ht_mem
+    rw [hg'0, sub_zero, inv_mul_lt_iff₀ ht.1] at hsl
+    have h1 : t * (c₂ / 2) < 0 := mul_neg_of_pos_of_neg ht.1 (by linarith)
+    linarith
+  filter_upwards [Ioo_mem_nhdsGT hr₀_pos] with t ht
+  have ht_le_δ : t ≤ δ := ht.2.le.trans (min_le_left _ _)
+  have hcont : ContinuousOn g (Icc 0 t) :=
+    fun s hs => (hderiv s ⟨hs.1, hs.2.trans ht_le_δ⟩).continuousAt.continuousWithinAt
+  have hdiff : DifferentiableOn ℝ g (Ioo 0 t) :=
+    fun s hs => (hderiv s ⟨hs.1.le, hs.2.le.trans ht_le_δ⟩).differentiableAt.differentiableWithinAt
+  obtain ⟨ξ, hξ, hmvt⟩ := exists_deriv_eq_slope g ht.1 hcont hdiff
+  have hξ_deriv : deriv g ξ = g' ξ := (hderiv ξ ⟨hξ.1.le, hξ.2.le.trans ht_le_δ⟩).deriv
+  rw [hξ_deriv, hg0, sub_zero, sub_zero, eq_div_iff (ne_of_gt ht.1)] at hmvt
+  rw [← hmvt]
+  exact mul_neg_of_neg_of_pos (hg'_neg ξ ⟨hξ.1, lt_trans hξ.2 ht.2⟩) ht.1
+
+/-- Second-derivative evaluation of a stationary `C^∞` function `f : Vec4 → ℝ` along a spatial
+parabola `q(t) = q₀ + t • spatialProj4 u + (t² / 2) • v₂` when `f (0, q₀) = 0` and
+`dirDeriv4 f (0, q₀) u = 0`. -/
+lemma stationary_parabola_neg_of_second_deriv_neg_pes
+    {V : Set Vec3} (hV_open : IsOpen V) {q₀ : Vec3} (hq₀ : q₀ ∈ V)
+    {f : Vec4 → ℝ} (hf_cd : ContDiffOn ℝ (⊤ : ℕ∞) f (stationaryCylinder4 V))
+    (hf_stat : ∀ x ∈ stationaryCylinder4 V, dirDeriv4 f x (stationaryVec4 x) = 0)
+    (hf0 : f (spacetimePoint4 0 q₀) = 0)
+    {u : Vec4} (hdu : dirDeriv4 f (spacetimePoint4 0 q₀) u = 0)
+    {v₂ : Vec3}
+    (hsec_neg :
+      (∑ μ : Fin 4, ∑ ν : Fin 4,
+        pderiv4 μ (pderiv4 ν f) (spacetimePoint4 0 q₀) * u μ * u ν) +
+      dirDeriv4 f (spacetimePoint4 0 q₀) (spacetimePoint4 0 v₂) < 0) :
+    ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      q₀ + t • spatialProj4 u + (t ^ 2 / 2) • v₂ ∈ V ∧
+      f (spacetimePoint4 0 (q₀ + t • spatialProj4 u + (t ^ 2 / 2) • v₂)) < 0 := by
+  let x₀ : Vec4 := spacetimePoint4 0 q₀
+  let a₄ : Vec4 := spacetimePoint4 0 v₂
+  let q_c : ℝ → Vec3 := fun t => q₀ + t • spatialProj4 u + (t ^ 2 / 2) • v₂
+  let γ₄ : ℝ → Vec4 := fun t => x₀ + t • u + (t ^ 2 / 2) • a₄
+  have hqc_cont : Continuous q_c :=
+    (continuous_const.add (continuous_id.smul continuous_const)).add
+      (((continuous_id.pow 2).div_const 2).smul continuous_const)
+  have hqc0 : q_c 0 = q₀ := by
+    dsimp only [q_c]; simp only [zero_smul, add_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, zero_div]
+  obtain ⟨δ, hδ_pos, hδ_V⟩ :=
+    Metric.isOpen_iff.mp (hV_open.preimage hqc_cont) 0 (by change q_c 0 ∈ V; rw [hqc0]; exact hq₀)
+  have hγ_proj : ∀ t : ℝ, spatialProj4 (γ₄ t) = q_c t := by
+    intro t; ext i
+    change q₀ i + t * u i.succ + (t ^ 2 / 2) * v₂ i = q₀ i + t * u i.succ + (t ^ 2 / 2) * v₂ i
+    rfl
+  have hf_time_indep : ∀ y ∈ V, ∀ s : ℝ, f (spacetimePoint4 s y) = f (spacetimePoint4 0 y) := by
+    intro y hy s
+    have hhd : ∀ r : ℝ, HasDerivAt (fun τ => f (spacetimePoint4 τ y)) 0 r := by
+      intro r
+      let xr := spacetimePoint4 r y
+      have hxr : xr ∈ stationaryCylinder4 V := by
+        change spatialProj4 xr ∈ V; dsimp only [xr]; rwa [spatialProj4_spacetimePoint4_e4]
+      have hfd : DifferentiableAt ℝ f xr :=
+        ((hf_cd.contDiffAt ((isOpen_stationaryCylinder4_e4 hV_open).mem_nhds hxr)).of_le
+          (by norm_num)).differentiableAt one_ne_zero
+      have hline : HasDerivAt (fun τ => spacetimePoint4 τ y) (stationaryVec4 xr) r := by
+        rw [vec4_hasDerivAt_iff_coords]
+        intro μ; cases μ using Fin.cases with
+        | zero =>
+          have hfn : (fun τ : ℝ => spacetimePoint4 τ y 0) = id := funext fun _ => rfl
+          rw [hfn]; exact hasDerivAt_id r
+        | succ i =>
+          have hfn : (fun τ : ℝ => spacetimePoint4 τ y i.succ) = fun _ => y i := funext fun _ => rfl
+          rw [hfn]; exact hasDerivAt_const r (y i)
+      have hc := hfd.hasFDerivAt.comp_hasDerivAt r hline
+      have h0 : fderiv ℝ f xr (stationaryVec4 xr) = 0 := by
+        have hs0 := hf_stat xr hxr
+        unfold dirDeriv4 stationaryVec4 at hs0
+        simp only [basisVec4_coord_ite, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte] at hs0
+        exact hs0
+      rwa [h0] at hc
+    let a_s := min 0 s
+    let b_s := max 0 s
+    have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le
+      (f := fun τ => f (spacetimePoint4 τ y)) (s := Icc a_s b_s) (C := 0)
+      (fun r _ => (hhd r).differentiableAt)
+      (fun r _ => by rw [(hhd r).deriv, norm_zero])
+      (convex_Icc a_s b_s) ⟨min_le_left 0 s, le_max_left 0 s⟩ ⟨min_le_right 0 s, le_max_right 0 s⟩
+    rw [zero_mul] at hmvt
+    exact sub_eq_zero.mp (norm_le_zero_iff.mp hmvt)
+  have hf_eq_γ : ∀ t : ℝ, q_c t ∈ V → f (spacetimePoint4 0 (q_c t)) = f (γ₄ t) := by
+    intro t htV
+    conv_rhs => rw [← spacetimePoint4_spatialProj4_e4 (γ₄ t), hγ_proj t]
+    exact (hf_time_indep (q_c t) htV (γ₄ t 0)).symm
+  let g_fn : ℝ → ℝ := fun t => f (γ₄ t)
+  let g'_fn : ℝ → ℝ := fun t => ∑ ν : Fin 4, pderiv4 ν f (γ₄ t) * (u ν + t * a₄ ν)
+  have hγ_hd : ∀ t : ℝ, HasDerivAt γ₄ (u + t • a₄) t := by
+    intro t
+    have h1 : HasDerivAt (fun r : ℝ => x₀ + r • u) u t := by
+      simpa only [id_eq, one_smul] using ((hasDerivAt_id t).smul_const u).const_add x₀
+    have hsq : HasDerivAt (fun r : ℝ => r ^ 2 / 2) t t := by
+      have hp := ((hasDerivAt_id t).mul (hasDerivAt_id t)).div_const (2 : ℝ)
+      convert hp using 1
+      · ext r; change r ^ 2 / 2 = (r * r) / 2; ring
+      · change t = (1 * t + t * 1) / 2; ring
+    exact h1.add (hsq.smul_const a₄)
+  have hγ_in : ∀ t ∈ Icc (0 : ℝ) (δ / 2), γ₄ t ∈ stationaryCylinder4 V := by
+    intro t ht
+    change spatialProj4 (γ₄ t) ∈ V
+    rw [hγ_proj t]
+    apply hδ_V
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg ht.1]
+    linarith [ht.2, hδ_pos]
+  have hfderiv_sum : ∀ z ∈ stationaryCylinder4 V, ∀ w : Vec4,
+      fderiv ℝ f z w = ∑ ν : Fin 4, pderiv4 ν f z * w ν := by
+    intro z _ w
+    have hw : w = ∑ ν : Fin 4, (w ν) • basisVec4 ν := by
+      ext μ
+      rw [WithLp.ofLp_sum]
+      change w μ = ∑ ν : Fin 4, w ν * (basisVec4 ν : Vec4) μ
+      simp only [basisVec4_coord_ite, mul_ite, mul_one, mul_zero,
+        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    conv_lhs => rw [hw]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun ν _ => ?_
+    rw [map_smul, smul_eq_mul, mul_comm]; rfl
+  have hg_hd : ∀ t ∈ Icc (0 : ℝ) (δ / 2), HasDerivAt g_fn (g'_fn t) t := by
+    intro t ht
+    have hzV := hγ_in t ht
+    have hfd : DifferentiableAt ℝ f (γ₄ t) :=
+      ((hf_cd.contDiffAt ((isOpen_stationaryCylinder4_e4 hV_open).mem_nhds hzV)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hc := hfd.hasFDerivAt.comp_hasDerivAt t (hγ_hd t)
+    rw [hfderiv_sum (γ₄ t) hzV (u + t • a₄)] at hc
+    exact hc
+  have hγ0 : γ₄ 0 = x₀ := by
+    dsimp only [γ₄]; simp only [zero_smul, add_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, zero_div]
+  have hg'0 : g'_fn 0 = 0 := by
+    dsimp only [g'_fn]; rw [hγ0]
+    simp only [zero_mul, add_zero]
+    unfold dirDeriv4 at hdu
+    rw [← hdu]
+    exact Finset.sum_congr rfl fun ν _ => mul_comm _ _
+  have hg'_hd0 : HasDerivAt g'_fn
+      ((∑ μ : Fin 4, ∑ ν : Fin 4, pderiv4 μ (pderiv4 ν f) x₀ * u μ * u ν) +
+        dirDeriv4 f x₀ a₄) 0 := by
+    have hx₀V : x₀ ∈ stationaryCylinder4 V := by
+      change spatialProj4 x₀ ∈ V; dsimp only [x₀]; rwa [spatialProj4_spacetimePoint4_e4]
+    have hpd_cd : ∀ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 ν f) (stationaryCylinder4 V) := by
+      intro ν z hz
+      have hfat := hf_cd.contDiffAt ((isOpen_stationaryCylinder4_e4 hV_open).mem_nhds hz)
+      exact ((ContinuousLinearMap.apply ℝ ℝ (basisVec4 ν)).contDiff.contDiffAt.comp z
+        (hfat.fderiv_right (by norm_num))).contDiffWithinAt
+    have hterm : ∀ ν : Fin 4, HasDerivAt (fun t : ℝ => pderiv4 ν f (γ₄ t) * (u ν + t * a₄ ν))
+        ((∑ μ : Fin 4, pderiv4 μ (pderiv4 ν f) x₀ * u μ) * u ν + pderiv4 ν f x₀ * a₄ ν) 0 := by
+      intro ν
+      have hp_d : DifferentiableAt ℝ (pderiv4 ν f) x₀ :=
+        (((hpd_cd ν).contDiffAt ((isOpen_stationaryCylinder4_e4 hV_open).mem_nhds hx₀V)).of_le
+          (by norm_num)).differentiableAt one_ne_zero
+      have hγ0_hd : HasDerivAt γ₄ u 0 := by simpa only [zero_smul, add_zero] using hγ_hd 0
+      have hp_comp : HasDerivAt (fun t : ℝ => pderiv4 ν f (γ₄ t))
+          (fderiv ℝ (pderiv4 ν f) x₀ u) 0 := by
+        have hat : HasFDerivAt (pderiv4 ν f) (fderiv ℝ (pderiv4 ν f) x₀) (γ₄ 0) := by
+          rw [hγ0]; exact hp_d.hasFDerivAt
+        exact hat.comp_hasDerivAt 0 hγ0_hd
+      have hfsum_p : fderiv ℝ (pderiv4 ν f) x₀ u = ∑ μ : Fin 4, pderiv4 μ (pderiv4 ν f) x₀ * u μ := by
+        have hu_sum : u = ∑ μ : Fin 4, (u μ) • basisVec4 μ := by
+          ext σ
+          rw [WithLp.ofLp_sum]
+          change u σ = ∑ μ : Fin 4, u μ * (basisVec4 μ : Vec4) σ
+          simp only [basisVec4_coord_ite, mul_ite, mul_one, mul_zero,
+            Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        conv_lhs => rw [hu_sum]
+        rw [map_sum]; refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [map_smul, smul_eq_mul, mul_comm]; rfl
+      rw [hfsum_p] at hp_comp
+      have hlin : HasDerivAt (fun t : ℝ => u ν + t * a₄ ν) (a₄ ν) 0 := by
+        simpa only [id_eq, one_mul, zero_add] using ((hasDerivAt_id (0 : ℝ)).mul_const (a₄ ν)).const_add (u ν)
+      have hmul := hp_comp.mul hlin
+      rw [hγ0, zero_mul, add_zero] at hmul
+      exact hmul
+    have hsum := HasDerivAt.sum fun ν (_ : ν ∈ Finset.univ) => hterm ν
+    convert hsum using 1
+    · funext t; simp only [g'_fn, Finset.sum_apply]
+    · rw [Finset.sum_add_distrib, Finset.sum_comm]
+      congr 1
+      · refine Finset.sum_congr rfl fun ν _ => ?_
+        rw [Finset.sum_mul]
+      · unfold dirDeriv4
+        refine Finset.sum_congr rfl fun ν _ => mul_comm _ _
+  have hev_neg := neg_near_zero_of_hasDerivAt_zero_and_neg_second_pes (half_pos hδ_pos)
+    (by dsimp only [g_fn]; rw [hγ0]; exact hf0) hg'0 hsec_neg hg_hd hg'_hd0
+  filter_upwards [hev_neg, Ioo_mem_nhdsGT (half_pos hδ_pos)] with t ht_neg ht_ioo
+  have hqV : q_c t ∈ V := by
+    apply hδ_V
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht_ioo.1]
+    linarith [ht_ioo.2, hδ_pos]
+  refine ⟨hqV, ?_⟩
+  rw [hf_eq_γ t hqV]
+  exact ht_neg
+
+
+/-- On `{0 < g(T, T)}`, if `f` is stationary (`dirDeriv4 f x₀ (T x₀) = 0`) with nonzero spatial
+gradient and `Z_pt` satisfies `dirDeriv4 f x₀ Z_pt = 0` and
+`0 < (g(T, Z_pt))² - g(T, T) g(Z_pt, Z_pt)`, then `ker(df(x₀)) ∩ (T x₀)^⊥` contains a nonzero
+`g x₀`-null vector `u`. -/
+lemma exists_T_orth_null_in_ker_of_orbitArea_pos_pes
+    {M : Matrix (Fin 4) (Fin 4) ℝ} (hlor : IsLorentzianMatrix4 M)
+    {f : Vec4 → ℝ} {x₀ Z_pt : Vec4}
+    (hX_pos : 0 < quadForm4 M (basisVec4 0))
+    (hf_T : dirDeriv4 f x₀ (basisVec4 0) = 0)
+    (hf_grad : ∃ i : Fin 3, pderiv4 i.succ f x₀ ≠ 0)
+    (hZ_f : dirDeriv4 f x₀ Z_pt = 0)
+    (horb_pos : 0 < bilinForm4 M (basisVec4 0) Z_pt ^ 2 -
+      quadForm4 M (basisVec4 0) * quadForm4 M Z_pt) :
+    ∃ u : Vec4,
+      u ≠ 0 ∧
+      dirDeriv4 f x₀ u = 0 ∧
+      quadForm4 M u = 0 ∧
+      bilinForm4 M (basisVec4 0) u = 0 := by
+  let T₀ : Vec4 := basisVec4 0
+  let X₀ : ℝ := quadForm4 M T₀
+  have hX₀_ne : X₀ ≠ 0 := ne_of_gt hX_pos
+  have hM_sym : ∀ v w : Vec4, bilinForm4 M v w = bilinForm4 M w v := fun v w => by
+    unfold bilinForm4
+    have h1 : ∀ a b : Fin 4, M b a = M a b := fun a b => by
+      have := congr_fun (congr_fun hlor.isSymm a) b
+      simpa only [Matrix.transpose_apply] using this
+    simp only [Fin.sum_univ_four, h1]; ring
+  have hbilin_lin_r : ∀ (z v w : Vec4) (a b : ℝ),
+      bilinForm4 M z (a • v + b • w) = a * bilinForm4 M z v + b * bilinForm4 M z w := by
+    intro z v w a b; unfold bilinForm4
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_four]; ring
+  have hquad_add : ∀ (v w : Vec4) (a b : ℝ),
+      quadForm4 M (a • v + b • w) =
+        a ^ 2 * quadForm4 M v + 2 * a * b * bilinForm4 M v w + b ^ 2 * quadForm4 M w := by
+    intro v w a b
+    have h1 : ∀ i j : Fin 4, M j i = M i j := fun i j => by
+      have := congr_fun (congr_fun hlor.isSymm i) j
+      simpa only [Matrix.transpose_apply] using this
+    unfold quadForm4 bilinForm4
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_four]
+    rw [h1 1 0, h1 2 0, h1 2 1, h1 3 0, h1 3 1, h1 3 2]; ring
+  have hdd_lin : ∀ (v w : Vec4) (a b : ℝ),
+      dirDeriv4 f x₀ (a • v + b • w) = a * dirDeriv4 f x₀ v + b * dirDeriv4 f x₀ w := by
+    intro v w a b; unfold dirDeriv4
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_four]; ring
+  let Z_p : Vec4 := (1 : ℝ) • Z_pt + (-(bilinForm4 M T₀ Z_pt / X₀)) • T₀
+  have hZp_orthT : bilinForm4 M T₀ Z_p = 0 := by
+    dsimp only [Z_p]
+    rw [hbilin_lin_r, one_mul]; change bilinForm4 M T₀ Z_pt + -(bilinForm4 M T₀ Z_pt / X₀) * X₀ = 0
+    field_simp [hX₀_ne]; ring
+  have hZp_f : dirDeriv4 f x₀ Z_p = 0 := by
+    dsimp only [Z_p]; rw [hdd_lin, hZ_f, hf_T]; ring
+  have hZp_neg : quadForm4 M Z_p < 0 := by
+    dsimp only [Z_p]
+    rw [hquad_add, hM_sym Z_pt T₀]
+    change 1 ^ 2 * quadForm4 M Z_pt +
+      2 * 1 * -(bilinForm4 M T₀ Z_pt / X₀) * bilinForm4 M T₀ Z_pt +
+      (-(bilinForm4 M T₀ Z_pt / X₀)) ^ 2 * X₀ < 0
+    have hq_eq : 1 ^ 2 * quadForm4 M Z_pt +
+        2 * 1 * -(bilinForm4 M T₀ Z_pt / X₀) * bilinForm4 M T₀ Z_pt +
+        (-(bilinForm4 M T₀ Z_pt / X₀)) ^ 2 * X₀ =
+        -(bilinForm4 M T₀ Z_pt ^ 2 - X₀ * quadForm4 M Z_pt) / X₀ := by
+      field_simp [hX₀_ne]; ring
+    rw [hq_eq]
+    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr horb_pos) hX_pos
+  -- Build two linearly independent spatial vectors `a_sp, b_sp` orthogonal to `∇₃ f(x₀)`
+  let g0 : ℝ := pderiv4 1 f x₀
+  let g1 : ℝ := pderiv4 2 f x₀
+  let g2 : ℝ := pderiv4 3 f x₀
+  have hex_pair : ∃ a_sp b_sp : Vec3,
+      (∀ c₁ c₂ : ℝ, c₁ • a_sp + c₂ • b_sp = 0 → c₁ = 0 ∧ c₂ = 0) ∧
+      dirDeriv4 f x₀ (spacetimePoint4 0 a_sp) = 0 ∧
+      dirDeriv4 f x₀ (spacetimePoint4 0 b_sp) = 0 := by
+    have hdd_sp : ∀ w : Vec3,
+        dirDeriv4 f x₀ (spacetimePoint4 0 w) = g0 * w 0 + g1 * w 1 + g2 * w 2 := by
+      intro w; unfold dirDeriv4
+      rw [Fin.sum_univ_four]
+      change 0 * pderiv4 0 f x₀ + w 0 * g0 + w 1 * g1 + w 2 * g2 =
+        g0 * w 0 + g1 * w 1 + g2 * w 2
+      ring
+    by_cases h01 : g0 ≠ 0 ∨ g1 ≠ 0
+    · have hsq_pos : 0 < g0 ^ 2 + g1 ^ 2 := by
+        rcases h01 with h0 | h1
+        · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h0) (sq_nonneg _)
+        · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero h1)
+      let a_sp : Vec3 := mkVec3 (-g1) g0 0
+      let b_sp : Vec3 := mkVec3 (-g0 * g2) (-g1 * g2) (g0 ^ 2 + g1 ^ 2)
+      refine ⟨a_sp, b_sp, ?_, ?_, ?_⟩
+      · intro c₁ c₂ h0
+        have h_two := congr_arg (fun v : Vec3 => v 2) h0
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, a_sp, b_sp,
+          mkVec3_two, mul_zero, zero_add] at h_two
+        have hc₂ : c₂ = 0 := (mul_eq_zero.mp h_two).resolve_right (ne_of_gt hsq_pos)
+        subst hc₂
+        have h_zero := congr_arg (fun v : Vec3 => v 0) h0
+        have h_one := congr_arg (fun v : Vec3 => v 1) h0
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, a_sp,
+          mkVec3_zero, mkVec3_one, zero_mul, add_zero] at h_zero h_one
+        have hcomb : c₁ * (g0 ^ 2 + g1 ^ 2) = (c₁ * g0) * g0 - (c₁ * -g1) * g1 := by ring
+        rw [h_one, h_zero] at hcomb
+        have hc₁_sq : c₁ * (g0 ^ 2 + g1 ^ 2) = 0 := by linarith
+        exact ⟨(mul_eq_zero.mp hc₁_sq).resolve_right (ne_of_gt hsq_pos), rfl⟩
+      · rw [hdd_sp]; simp only [a_sp, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
+      · rw [hdd_sp]; simp only [b_sp, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
+    · push Not at h01
+      obtain ⟨i₀, hi₀⟩ := hf_grad
+      have hg2_ne : g2 ≠ 0 := by
+        fin_cases i₀
+        · exact False.elim (hi₀ h01.1)
+        · exact False.elim (hi₀ h01.2)
+        · exact hi₀
+      let a_sp : Vec3 := mkVec3 1 0 0
+      let b_sp : Vec3 := mkVec3 0 1 0
+      refine ⟨a_sp, b_sp, ?_, ?_, ?_⟩
+      · intro c₁ c₂ h0
+        have h_zero := congr_arg (fun v : Vec3 => v 0) h0
+        have h_one := congr_arg (fun v : Vec3 => v 1) h0
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, a_sp, b_sp,
+          mkVec3_zero, mkVec3_one, mul_one, mul_zero, add_zero, zero_add] at h_zero h_one
+        exact ⟨h_zero, h_one⟩
+      · rw [hdd_sp, h01.1, h01.2]; simp only [a_sp, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
+      · rw [hdd_sp, h01.1, h01.2]; simp only [b_sp, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
+  obtain ⟨a_sp, b_sp, hindep_ab, ha_f, hb_f⟩ := hex_pair
+  let liftT : Vec3 → Vec4 := fun w =>
+    (1 : ℝ) • spacetimePoint4 0 w + (-(bilinForm4 M T₀ (spacetimePoint4 0 w) / X₀)) • T₀
+  let a₁ : Vec4 := liftT a_sp
+  let b₁ : Vec4 := liftT b_sp
+  have hlift_proj : ∀ w : Vec3, spatialProj4 (liftT w) = w := by
+    intro w; ext i
+    change 1 * w i + -(bilinForm4 M T₀ (spacetimePoint4 0 w) / X₀) * (T₀ i.succ) = w i
+    dsimp only [T₀]; rw [basisVec4_coord_ite]
+    simp only [Fin.succ_ne_zero, ↓reduceIte, mul_zero, add_zero, one_mul]
+  have hlift_T : ∀ w : Vec3, bilinForm4 M T₀ (liftT w) = 0 := by
+    intro w; dsimp only [liftT]
+    rw [hbilin_lin_r, one_mul]
+    change bilinForm4 M T₀ (spacetimePoint4 0 w) +
+      -(bilinForm4 M T₀ (spacetimePoint4 0 w) / X₀) * X₀ = 0
+    field_simp [hX₀_ne]; ring
+  have hlift_f : ∀ w : Vec3, dirDeriv4 f x₀ (spacetimePoint4 0 w) = 0 →
+      dirDeriv4 f x₀ (liftT w) = 0 := by
+    intro w hw; dsimp only [liftT]; rw [hdd_lin, hw, hf_T]; ring
+  let α_a : ℝ := bilinForm4 M Z_p a₁
+  let α_b : ℝ := bilinForm4 M Z_p b₁
+  let e : Vec4 := if α_a = 0 then (1 : ℝ) • a₁ + (0 : ℝ) • b₁ else α_b • a₁ + (-α_a) • b₁
+  have he_ne : e ≠ 0 := by
+    intro he0
+    have hsp0 : spatialProj4 e = 0 := by rw [he0]; ext i; rfl
+    have hsp_lin : ∀ (c₁ c₂ : ℝ),
+        spatialProj4 (c₁ • a₁ + c₂ • b₁) = c₁ • a_sp + c₂ • b_sp := by
+      intro c₁ c₂
+      have h1 : ∀ j : Fin 3, spatialProj4 (c₁ • a₁ + c₂ • b₁) j =
+          c₁ * spatialProj4 a₁ j + c₂ * spatialProj4 b₁ j := fun _ => rfl
+      ext j; rw [h1 j, hlift_proj a_sp, hlift_proj b_sp]
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    dsimp only [e] at hsp0
+    split_ifs at hsp0 with hα0
+    · rw [hsp_lin] at hsp0
+      exact one_ne_zero (hindep_ab 1 0 hsp0).1
+    · rw [hsp_lin] at hsp0
+      exact hα0 (neg_eq_zero.mp (hindep_ab α_b (-α_a) hsp0).2)
+  have he_orthT : bilinForm4 M T₀ e = 0 := by
+    dsimp only [e]; split_ifs <;>
+      rw [hbilin_lin_r, hlift_T a_sp, hlift_T b_sp] <;> ring
+  have he_f : dirDeriv4 f x₀ e = 0 := by
+    dsimp only [e]; split_ifs <;>
+      rw [hdd_lin, hlift_f a_sp ha_f, hlift_f b_sp hb_f] <;> ring
+  have he_orthZ : bilinForm4 M Z_p e = 0 := by
+    dsimp only [e]; split_ifs with hα0
+    · rw [hbilin_lin_r]; change 1 * α_a + 0 * α_b = 0; rw [hα0]; ring
+    · rw [hbilin_lin_r]; change α_b * α_a + (-α_a) * α_b = 0; ring
+  have he_pos : 0 < quadForm4 M e :=
+    spacelike_of_lorentzian_orth_timelike_ci hlor hZp_neg he_orthZ he_ne
+  let sZ : ℝ := 1 / Real.sqrt (-quadForm4 M Z_p)
+  let se : ℝ := 1 / Real.sqrt (quadForm4 M e)
+  have hsZ_pos : 0 < sZ := one_div_pos.mpr (Real.sqrt_pos.mpr (neg_pos.mpr hZp_neg))
+  have hse_pos : 0 < se := one_div_pos.mpr (Real.sqrt_pos.mpr he_pos)
+  let u : Vec4 := sZ • Z_p + se • e
+  have hu_ne : u ≠ 0 := by
+    intro hu0
+    have hpair : bilinForm4 M Z_p u = 0 := by
+      rw [hu0]; unfold bilinForm4; simp only [PiLp.zero_apply, mul_zero, Finset.sum_const_zero]
+    dsimp only [u] at hpair
+    rw [hbilin_lin_r, he_orthZ, mul_zero, add_zero] at hpair
+    have hZp_q : bilinForm4 M Z_p Z_p = quadForm4 M Z_p := rfl
+    rw [hZp_q] at hpair
+    exact (mul_ne_zero (ne_of_gt hsZ_pos) (ne_of_lt hZp_neg)) hpair
+  refine ⟨u, hu_ne, ?_, ?_, ?_⟩
+  · dsimp only [u]; rw [hdd_lin, hZp_f, he_f]; ring
+  · dsimp only [u]
+    rw [hquad_add, he_orthZ, mul_zero, add_zero]
+    have h1 : sZ ^ 2 * quadForm4 M Z_p = -1 := by
+      dsimp only [sZ]; rw [one_div, inv_pow, Real.sq_sqrt (neg_pos.mpr hZp_neg).le]
+      field_simp [ne_of_lt hZp_neg]
+    have h2 : se ^ 2 * quadForm4 M e = 1 := by
+      dsimp only [se]; rw [one_div, inv_pow, Real.sq_sqrt he_pos.le]
+      field_simp [ne_of_gt he_pos]
+    linarith
+  · dsimp only [u]; rw [hbilin_lin_r, hZp_orthT, he_orthT]; ring
+
+
+/-- Universal 2-face local Killing extension across `{f₀ < 0} ∪ {f₁ < 0}` at `q₀` (`0 ≤ X(0, q₀)`),
+handling both non-opposite spatial gradients (`v = -(∇₃f₀/‖∇₃f₀‖ + ∇₃f₁/‖∇₃f₁‖) ≠ 0`) and antipodal
+spatial gradients (`∇₃f₀ = -λ ∇₃f₁`, `λ > 0`) without any angle restriction. -/
+lemma local_killing_extension_of_two_strict_T_null_convex_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {V W_orig : Set Vec3}
+    (hV : IsOpen V) (hW_orig : IsOpen W_orig)
+    (hV_sub : V ⊆ S.Ω₃) (hWorig_sub : W_orig ⊆ S.Ω₃)
+    {q₀ : Vec3} (hq₀ : q₀ ∈ V)
+    (hX_nn : 0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q₀))
+    {f₀ f₁ : Vec4 → ℝ}
+    (hf₀_cd : ContDiffOn ℝ (⊤ : ℕ∞) f₀ (stationaryCylinder4 V))
+    (hf₁_cd : ContDiffOn ℝ (⊤ : ℕ∞) f₁ (stationaryCylinder4 V))
+    (hf₀_stat : ∀ x ∈ stationaryCylinder4 V, dirDeriv4 f₀ x (stationaryVec4 x) = 0)
+    (hf₁_stat : ∀ x ∈ stationaryCylinder4 V, dirDeriv4 f₁ x (stationaryVec4 x) = 0)
+    (hf₀_zero : f₀ (spacetimePoint4 0 q₀) = 0)
+    (hf₁_zero : f₁ (spacetimePoint4 0 q₀) = 0)
+    (hf₀_conv : IsStrictlyTNullConvexAt4 S.g stationaryVec4 f₀ (spacetimePoint4 0 q₀))
+    (hf₁_conv : IsStrictlyTNullConvexAt4 S.g stationaryVec4 f₁ (spacetimePoint4 0 q₀))
+    (hunion_iff : ∀ q ∈ V,
+      q ∈ W_orig ↔ f₀ (spacetimePoint4 0 q) < 0 ∨ f₁ (spacetimePoint4 0 q) < 0)
+    (h_null : 0 < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q₀) →
+      ∃ u : Vec4,
+        u ≠ 0 ∧
+        dirDeriv4 f₁ (spacetimePoint4 0 q₀) u = 0 ∧
+        quadForm4 (S.g (spacetimePoint4 0 q₀)) u = 0 ∧
+        bilinForm4 (S.g (spacetimePoint4 0 q₀)) (stationaryVec4 (spacetimePoint4 0 q₀)) u = 0)
+    {Z_orig : VecField4}
+    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z_orig (stationaryCylinder4 W_orig))
+    (hZ_kill : IsKillingField4 Z_orig S.g (stationaryCylinder4 W_orig))
+    (hZ_comm : ∀ x ∈ stationaryCylinder4 W_orig, lieBracket4 stationaryVec4 Z_orig x = 0) :
+    ∃ (W_q : Set Vec3) (Z_q : VecField4),
+      IsOpen W_q ∧ q₀ ∈ W_q ∧ W_q ⊆ V ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) Z_q (stationaryCylinder4 W_q) ∧
+      IsKillingField4 Z_q S.g (stationaryCylinder4 W_q) ∧
+      (∀ q ∈ W_q, ∀ t : ℝ, Z_q (spacetimePoint4 t q) = Z_q (spacetimePoint4 0 q)) ∧
+      (∀ x ∈ stationaryCylinder4 W_q, lieBracket4 stationaryVec4 Z_q x = 0) ∧
+      (∀ x ∈ stationaryCylinder4 (W_q ∩ W_orig), Z_q x = Z_orig x) := by
+  let x₀ : Vec4 := spacetimePoint4 0 q₀
+  have hx₀V : x₀ ∈ stationaryCylinder4 V := by
+    change spatialProj4 x₀ ∈ V; dsimp only [x₀]; rwa [spatialProj4_spacetimePoint4_e4]
+  have hp0_zero : ∀ {f : Vec4 → ℝ},
+      (∀ x ∈ stationaryCylinder4 V, dirDeriv4 f x (stationaryVec4 x) = 0) →
+      ∀ x ∈ stationaryCylinder4 V, pderiv4 0 f x = 0 := by
+    intro f hst x hx
+    have hs := hst x hx
+    unfold dirDeriv4 stationaryVec4 at hs
+    simpa only [basisVec4_coord_ite, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, ↓reduceIte] using hs
+  let g₀ : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm fun i => pderiv4 i.succ f₀ x₀
+  let g₁ : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm fun i => pderiv4 i.succ f₁ x₀
+  have hdd_sp : ∀ (f : Vec4 → ℝ) (w : Vec3),
+      dirDeriv4 f x₀ (spacetimePoint4 0 w) = ∑ i : Fin 3, pderiv4 i.succ f x₀ * w i := by
+    intro f w; unfold dirDeriv4
+    rw [Fin.sum_univ_succ]
+    change 0 * pderiv4 0 f x₀ + ∑ i : Fin 3, w i * pderiv4 i.succ f x₀ =
+      ∑ i : Fin 3, pderiv4 i.succ f x₀ * w i
+    rw [zero_mul, zero_add]
+    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+  have hg₀_ne : g₀ ≠ 0 := by
+    intro h0
+    obtain ⟨μ, hμ⟩ := hf₀_conv.2.1
+    cases μ using Fin.cases with
+    | zero => exact hμ (hp0_zero hf₀_stat x₀ hx₀V)
+    | succ i => exact hμ (congr_arg (fun v : Vec3 => v i) h0)
+  have hg₁_ne : g₁ ≠ 0 := by
+    intro h0
+    obtain ⟨μ, hμ⟩ := hf₁_conv.2.1
+    cases μ using Fin.cases with
+    | zero => exact hμ (hp0_zero hf₁_stat x₀ hx₀V)
+    | succ i => exact hμ (congr_arg (fun v : Vec3 => v i) h0)
+  have hn₀_pos : 0 < ‖g₀‖ := norm_pos_iff.mpr hg₀_ne
+  have hn₁_pos : 0 < ‖g₁‖ := norm_pos_iff.mpr hg₁_ne
+  let u₀ : Vec3 := (1 / ‖g₀‖) • g₀
+  let u₁ : Vec3 := (1 / ‖g₁‖) • g₁
+  have hu₀_norm : ‖u₀‖ = 1 := by
+    dsimp only [u₀]; rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hn₀_pos)]
+    exact one_div_mul_cancel (ne_of_gt hn₀_pos)
+  have hu₁_norm : ‖u₁‖ = 1 := by
+    dsimp only [u₁]; rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hn₁_pos)]
+    exact one_div_mul_cancel (ne_of_gt hn₁_pos)
+  by_cases hsum_ne : u₀ + u₁ ≠ 0
+  · -- Case 1: Non-opposite spatial gradients — `v = -(u₀ + u₁)` lies in both open negative half-spaces
+    let v : Vec3 := -(u₀ + u₁)
+    have hpos_sq : 0 < ‖u₀ + u₁‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hsum_ne)
+    have hsq_exp : ‖u₀ + u₁‖ ^ 2 = 2 * (1 + @inner ℝ Vec3 _ u₀ u₁) := by
+      rw [norm_add_sq_real, hu₀_norm, hu₁_norm]; ring
+    have h1_plus : 0 < 1 + @inner ℝ Vec3 _ u₀ u₁ := by linarith
+    have hinner_eq : ∀ (f : Vec4 → ℝ) (g_v : Vec3),
+        (∀ i : Fin 3, g_v i = pderiv4 i.succ f x₀) →
+        ∀ w : Vec3, dirDeriv4 f x₀ (spacetimePoint4 0 w) = @inner ℝ Vec3 _ g_v w := by
+      intro f g_v hg_eq w
+      rw [hdd_sp, PiLp.inner_apply]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [RCLike.inner_apply, conj_trivial, hg_eq i, mul_comm]
+    have hv₀_neg : dirDeriv4 f₀ x₀ (spacetimePoint4 0 v) < 0 := by
+      rw [hinner_eq f₀ g₀ (fun _ => rfl) v]
+      have hg₀_u : g₀ = ‖g₀‖ • u₀ := by
+        dsimp only [u₀]; rw [smul_smul, mul_one_div_cancel (ne_of_gt hn₀_pos), one_smul]
+      conv_lhs => rw [hg₀_u]
+      dsimp only [v]
+      rw [inner_neg_right, inner_smul_left, inner_add_right, real_inner_self_eq_norm_sq,
+        hu₀_norm]
+      simp only [conj_trivial, one_pow]
+      exact neg_lt_zero.mpr (mul_pos hn₀_pos h1_plus)
+    have hv₁_neg : dirDeriv4 f₁ x₀ (spacetimePoint4 0 v) < 0 := by
+      rw [hinner_eq f₁ g₁ (fun _ => rfl) v]
+      have hg₁_u : g₁ = ‖g₁‖ • u₁ := by
+        dsimp only [u₁]; rw [smul_smul, mul_one_div_cancel (ne_of_gt hn₁_pos), one_smul]
+      conv_lhs => rw [hg₁_u]
+      dsimp only [v]
+      rw [inner_neg_right, inner_smul_left, inner_add_right, real_inner_comm u₀ u₁,
+        real_inner_self_eq_norm_sq, hu₁_norm]
+      simp only [conj_trivial, one_pow]
+      rw [add_comm]
+      exact neg_lt_zero.mpr (mul_pos hn₁_pos h1_plus)
+    let f_pair : Fin 2 → Vec4 → ℝ := fun k => if k = 0 then f₀ else f₁
+    exact local_killing_extension_of_union_strict_T_null_convex (f := f_pair)
+      S.isOpen_Ω₃ hV hW_orig hV_sub hWorig_sub S.horizon_data.vacuum S.horizon_data.killing_T
+      hq₀ (Finset.univ : Finset (Fin 2)) ⟨0, Finset.mem_univ 0⟩
+      (fun k _ => by dsimp only [f_pair]; split_ifs; exacts [hf₀_cd, hf₁_cd])
+      (fun k _ => by dsimp only [f_pair]; split_ifs; exacts [hf₀_stat, hf₁_stat])
+      (fun k _ => by dsimp only [f_pair]; split_ifs; exacts [hf₀_zero, hf₁_zero])
+      (fun k _ => by dsimp only [f_pair]; split_ifs; exacts [hf₀_conv, hf₁_conv])
+      (fun q hq => by
+        rw [hunion_iff q hq]
+        constructor
+        · rintro (h0 | h1)
+          · exact ⟨0, Finset.mem_univ 0, h0⟩
+          · exact ⟨1, Finset.mem_univ 1, h1⟩
+        · rintro ⟨k, _, hk⟩
+          fin_cases k
+          · exact Or.inl hk
+          · exact Or.inr hk)
+      ⟨v, fun k _ => by fin_cases k; exacts [hv₀_neg, hv₁_neg]⟩
+      hZ_sm hZ_kill hZ_comm
+  · -- Case 2: Antipodal spatial gradients `g₀ = -λ • g₁` (`λ = ‖g₀‖ / ‖g₁‖ > 0`)
+    push Not at hsum_ne
+    let lam : ℝ := ‖g₀‖ / ‖g₁‖
+    have hlam_pos : 0 < lam := div_pos hn₀_pos hn₁_pos
+    have hpd_anti : ∀ i : Fin 3, pderiv4 i.succ f₀ x₀ = -lam * pderiv4 i.succ f₁ x₀ := by
+      intro i
+      have hi := congr_arg (fun w : Vec3 => w i) hsum_ne
+      dsimp only [u₀, u₁] at hi
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply] at hi
+      have hi' : (1 / ‖g₀‖) * pderiv4 i.succ f₀ x₀ + (1 / ‖g₁‖) * pderiv4 i.succ f₁ x₀ = 0 := hi
+      dsimp only [lam]
+      have h0_ne := ne_of_gt hn₀_pos
+      have h1_ne := ne_of_gt hn₁_pos
+      field_simp [h0_ne, h1_ne] at hi' ⊢
+      linarith
+    rcases eq_or_lt_of_le hX_nn with hX_zero | hX_pos
+    · -- Subcase 2a (`X(x₀) = 0`): `u = T(x₀)` is `T`-orthogonal and `S.g`-null, giving opposite Hessians
+      exfalso
+      let T₀ : Vec4 := stationaryVec4 x₀
+      have hT₀_ne : T₀ ≠ 0 := by
+        intro h0
+        have := congr_arg (fun w : Vec4 => w 0) h0
+        unfold T₀ stationaryVec4 at this
+        rw [basisVec4_coord_ite] at this
+        norm_num at this
+      have hT₀_null : quadForm4 (S.g x₀) T₀ = 0 := hX_zero.symm
+      have hT₀_orth : bilinForm4 (S.g x₀) T₀ T₀ = 0 := hX_zero.symm
+      have hH₀_neg : covHessian4 S.g f₀ x₀ T₀ T₀ < 0 :=
+        hf₀_conv.2.2 T₀ hT₀_ne (hf₀_stat x₀ hx₀V) hT₀_null hT₀_orth
+      have hH₁_neg : covHessian4 S.g f₁ x₀ T₀ T₀ < 0 :=
+        hf₁_conv.2.2 T₀ hT₀_ne (hf₁_stat x₀ hx₀V) hT₀_null hT₀_orth
+      have hp00_zero : ∀ {f : Vec4 → ℝ},
+          (∀ x ∈ stationaryCylinder4 V, dirDeriv4 f x (stationaryVec4 x) = 0) →
+          pderiv4 0 (pderiv4 0 f) x₀ = 0 := by
+        intro f hst
+        have hev : pderiv4 0 f =ᶠ[𝓝 x₀] fun _ => (0 : ℝ) :=
+          Filter.eventually_of_mem ((isOpen_stationaryCylinder4_e4 hV).mem_nhds hx₀V)
+            fun x hx => hp0_zero hst x hx
+        change fderiv ℝ (pderiv4 0 f) x₀ (basisVec4 0) = 0
+        rw [hev.fderiv_eq, fderiv_const_apply]
+        rfl
+      have hH_eval : ∀ (f : Vec4 → ℝ),
+          (∀ x ∈ stationaryCylinder4 V, dirDeriv4 f x (stationaryVec4 x) = 0) →
+          covHessian4 S.g f x₀ T₀ T₀ =
+            -∑ i : Fin 3, christoffel4 S.g x₀ i.succ 0 0 * pderiv4 i.succ f x₀ := by
+        intro f hst
+        unfold covHessian4 T₀ stationaryVec4
+        simp only [basisVec4_coord_ite, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte]
+        rw [hp00_zero hst, zero_sub, Fin.sum_univ_succ, hp0_zero hst x₀ hx₀V, mul_zero, zero_add]
+      have hH₀_eq : covHessian4 S.g f₀ x₀ T₀ T₀ = -lam * covHessian4 S.g f₁ x₀ T₀ T₀ := by
+        rw [hH_eval f₀ hf₀_stat, hH_eval f₁ hf₁_stat]
+        simp_rw [hpd_anti]
+        rw [mul_neg, neg_mul, neg_neg, Finset.mul_sum, ← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl fun i _ => by ring
+      nlinarith
+    · -- Subcase 2b (`0 < X(x₀)`): extend across `{f₀ < 0}`, then match on straightened `{f₁ < 0}` via parabola nudge
+      have hpt0_cont : Continuous (fun q : Vec3 => spacetimePoint4 0 q) :=
+        continuous_spacetimePoint4_e4.comp (continuous_const.prodMk continuous_id)
+      let W_orig₀ : Set Vec3 := {q ∈ V | f₀ (spacetimePoint4 0 q) < 0}
+      have hWorig₀_open : IsOpen W_orig₀ :=
+        (hf₀_cd.continuousOn.comp hpt0_cont.continuousOn fun q hq => by
+          change spatialProj4 (spacetimePoint4 0 q) ∈ V
+          rwa [spatialProj4_spacetimePoint4_e4]).isOpen_inter_preimage hV isOpen_Iio
+      have hWorig₀_sub : W_orig₀ ⊆ W_orig :=
+        fun q hq => (hunion_iff q hq.1).mpr (Or.inl hq.2)
+      have hv0_cone : dirDeriv4 f₀ x₀ (spacetimePoint4 0 (-g₀)) < 0 := by
+        rw [hdd_sp]
+        have hsum_sq : (∑ i : Fin 3, pderiv4 i.succ f₀ x₀ * (-g₀) i) = -‖g₀‖ ^ 2 := by
+          rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+          rw [← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          change pderiv4 i.succ f₀ x₀ * -(pderiv4 i.succ f₀ x₀) = -‖pderiv4 i.succ f₀ x₀‖ ^ 2
+          rw [Real.norm_eq_abs, sq_abs]; ring
+        rw [hsum_sq]
+        exact neg_lt_zero.mpr (sq_pos_of_pos hn₀_pos)
+      obtain ⟨W_q0, Z_q, hWq0_open, hq₀_Wq0, hWq0_sub_V, hZq_sm, hZq_kill, hZq_time,
+          hZq_comm, hZq_ag0⟩ :=
+        local_killing_extension_of_union_strict_T_null_convex
+          S.isOpen_Ω₃ hV hWorig₀_open hV_sub (hWorig₀_sub.trans hWorig_sub)
+          S.horizon_data.vacuum S.horizon_data.killing_T hq₀
+          ({0} : Finset (Fin 1)) (Finset.singleton_nonempty 0)
+          (fun _ _ => hf₀_cd) (fun _ _ => hf₀_stat) (fun _ _ => hf₀_zero) (fun _ _ => hf₀_conv)
+          (fun q hq => ⟨fun h => ⟨0, Finset.mem_singleton_self 0, h.2⟩,
+            fun ⟨_, _, h⟩ => ⟨hq, h⟩⟩)
+          ⟨-g₀, fun _ _ => hv0_cone⟩
+          (hZ_sm.mono fun _ hx => hWorig₀_sub hx)
+          (fun x hx => hZ_kill x (hWorig₀_sub hx))
+          (fun x hx => hZ_comm x (hWorig₀_sub hx))
+      -- Straighten `-f₁(0, ·)` on `W_q0`
+      obtain ⟨i₁, hi₁_ne⟩ : ∃ i : Fin 3, pderiv4 i.succ f₁ x₀ ≠ 0 := by
+        by_contra hall; push Not at hall
+        exact hg₁_ne (by ext i; exact hall i)
+      let F₁_neg : Vec3 → ℝ := fun q => -f₁ (spacetimePoint4 0 q)
+      have hpt0_cd : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => spacetimePoint4 0 q) :=
+        contDiff_spacetimePoint4_e4.comp (contDiff_const.prodMk contDiff_id)
+      have hF₁_neg_cd : ContDiffOn ℝ (⊤ : ℕ∞) F₁_neg W_q0 :=
+        (hf₁_cd.comp hpt0_cd.contDiffOn fun q hq => hWq0_sub_V hq).neg
+      have hF₁_neg_fd : fderiv ℝ F₁_neg q₀ (basisVec3 i₁) ≠ 0 := by
+        have hf₁_d : DifferentiableAt ℝ f₁ x₀ :=
+          ((hf₁_cd.contDiffAt ((isOpen_stationaryCylinder4_e4 hV).mem_nhds hx₀V)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hF₁_d : DifferentiableAt ℝ F₁_neg q₀ :=
+          ((hF₁_neg_cd.contDiffAt (hWq0_open.mem_nhds hq₀_Wq0)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hline3 : HasDerivAt (fun t : ℝ => q₀ + t • basisVec3 i₁) (basisVec3 i₁) 0 := by
+          simpa only [id_eq, one_smul] using
+            ((hasDerivAt_id (0 : ℝ)).smul_const (basisVec3 i₁)).const_add q₀
+        have hline4 : HasDerivAt (fun t : ℝ => x₀ + t • basisVec4 i₁.succ) (basisVec4 i₁.succ) 0 := by
+          simpa only [id_eq, one_smul] using
+            ((hasDerivAt_id (0 : ℝ)).smul_const (basisVec4 i₁.succ)).const_add x₀
+        have hc3 := (show HasFDerivAt F₁_neg (fderiv ℝ F₁_neg q₀) (q₀ + (0 : ℝ) • basisVec3 i₁) by
+          simp only [zero_smul, add_zero]; exact hF₁_d.hasFDerivAt).comp_hasDerivAt 0 hline3
+        have hc4 := ((show HasFDerivAt f₁ (fderiv ℝ f₁ x₀) (x₀ + (0 : ℝ) • basisVec4 i₁.succ) by
+          simp only [zero_smul, add_zero]; exact hf₁_d.hasFDerivAt).comp_hasDerivAt 0 hline4).neg
+        have hfn_eq : (F₁_neg ∘ fun t : ℝ => q₀ + t • basisVec3 i₁) =
+            (fun t : ℝ => -f₁ (x₀ + t • basisVec4 i₁.succ)) := by
+          funext t; dsimp only [Function.comp, F₁_neg]; congr 2; ext μ; cases μ using Fin.cases with
+          | zero =>
+            change (0 : ℝ) = 0 + t * (basisVec4 i₁.succ : Vec4) 0
+            rw [basisVec4_coord_ite]; simp only [eq_comm, Fin.succ_ne_zero, ↓reduceIte, mul_zero, add_zero]
+          | succ j =>
+            change q₀ j + t * (basisVec3 i₁ : Vec3) j = x₀ j.succ + t * (basisVec4 i₁.succ : Vec4) j.succ
+            rw [basisVec4_coord_ite]
+            have hb3 : (basisVec3 i₁ : Vec3) j = if j = i₁ then 1 else 0 := by
+              change (Pi.single i₁ (1 : ℝ) : Fin 3 → ℝ) j = _; simp only [Pi.single_apply]
+            rw [hb3]; simp only [Fin.succ_inj]; rfl
+        rw [hfn_eq] at hc3
+        rw [hc3.unique hc4]
+        exact neg_ne_zero.mpr hi₁_ne
+      obtain ⟨B, hB_open, hq₀_B, hB_sub_Wq0, hB₁_pre, _⟩ :=
+        exists_straightened_halfball3_pes hWq0_open hF₁_neg_cd hq₀_Wq0
+          (by dsimp only [F₁_neg]; rw [hf₁_zero, neg_zero]) hF₁_neg_fd
+      have hB_sub_V : B ⊆ V := hB_sub_Wq0.trans hWq0_sub_V
+      -- Build the parabola nudge into `{q ∈ B | f₀ (0, q) < 0 ∧ f₁ (0, q) < 0}`
+      obtain ⟨u, hu_ne, hu_f₁, hu_null, hu_orthT⟩ := h_null hX_pos
+      have hu_f₀ : dirDeriv4 f₀ x₀ u = 0 := by
+        unfold dirDeriv4 at hu_f₁ ⊢
+        change ∑ μ : Fin 4, u μ * pderiv4 μ f₁ x₀ = 0 at hu_f₁
+        rw [Fin.sum_univ_succ, hp0_zero hf₁_stat x₀ hx₀V, mul_zero, zero_add] at hu_f₁
+        rw [Fin.sum_univ_succ, hp0_zero hf₀_stat x₀ hx₀V, mul_zero, zero_add]
+        simp_rw [hpd_anti]
+        have hfactor : (∑ i : Fin 3, u i.succ * (-lam * pderiv4 i.succ f₁ x₀)) =
+            -lam * (∑ i : Fin 3, u i.succ * pderiv4 i.succ f₁ x₀) := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
+        rw [hfactor, hu_f₁, mul_zero]
+      have hH₀_u : covHessian4 S.g f₀ x₀ u u < 0 := hf₀_conv.2.2 u hu_ne hu_f₀ hu_null hu_orthT
+      have hH₁_u : covHessian4 S.g f₁ x₀ u u < 0 := hf₁_conv.2.2 u hu_ne hu_f₁ hu_null hu_orthT
+      let S₀ : ℝ := ∑ μ : Fin 4, ∑ ν : Fin 4, pderiv4 μ (pderiv4 ν f₀) x₀ * u μ * u ν
+      let S₁ : ℝ := ∑ μ : Fin 4, ∑ ν : Fin 4, pderiv4 μ (pderiv4 ν f₁) x₀ * u μ * u ν
+      have hS_sum : S₀ + lam * S₁ =
+          covHessian4 S.g f₀ x₀ u u + lam * covHessian4 S.g f₁ x₀ u u := by
+        have hchr_cancel : ∀ μ ν : Fin 4,
+            (∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₀ x₀) +
+              lam * (∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₁ x₀) = 0 := by
+          intro μ ν
+          have hs0 : (∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₀ x₀) =
+              ∑ i : Fin 3, christoffel4 S.g x₀ i.succ μ ν * pderiv4 i.succ f₀ x₀ := by
+            rw [Fin.sum_univ_succ, hp0_zero hf₀_stat x₀ hx₀V, mul_zero, zero_add]
+          have hs1 : (∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₁ x₀) =
+              ∑ i : Fin 3, christoffel4 S.g x₀ i.succ μ ν * pderiv4 i.succ f₁ x₀ := by
+            rw [Fin.sum_univ_succ, hp0_zero hf₁_stat x₀ hx₀V, mul_zero, zero_add]
+          rw [hs0, hs1, Finset.mul_sum, ← Finset.sum_add_distrib]
+          refine Finset.sum_eq_zero fun i _ => ?_
+          rw [hpd_anti i]; ring
+        dsimp only [S₀, S₁]
+        unfold covHessian4
+        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun ν _ => ?_
+        have hc := hchr_cancel μ ν
+        calc pderiv4 μ (pderiv4 ν f₀) x₀ * u μ * u ν +
+              lam * (pderiv4 μ (pderiv4 ν f₁) x₀ * u μ * u ν)
+            = pderiv4 μ (pderiv4 ν f₀) x₀ * u μ * u ν +
+              lam * (pderiv4 μ (pderiv4 ν f₁) x₀ * u μ * u ν) -
+              ((∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₀ x₀) +
+                lam * (∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₁ x₀)) *
+                (u μ * u ν) := by rw [hc, zero_mul, sub_zero]
+          _ = (pderiv4 μ (pderiv4 ν f₀) x₀ -
+                ∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₀ x₀) * u μ * u ν +
+              lam * ((pderiv4 μ (pderiv4 ν f₁) x₀ -
+                ∑ σ : Fin 4, christoffel4 S.g x₀ σ μ ν * pderiv4 σ f₁ x₀) * u μ * u ν) := by ring
+      let c_h : ℝ := -(S₀ + lam * S₁)
+      have hch_pos : 0 < c_h := by
+        dsimp only [c_h]; rw [hS_sum]
+        have : covHessian4 S.g f₀ x₀ u u + lam * covHessian4 S.g f₁ x₀ u u < 0 :=
+          add_neg hH₀_u (mul_neg_of_pos_of_neg hlam_pos hH₁_u)
+        linarith
+      let α_nudge : ℝ := (S₁ + c_h / (2 * lam)) / ‖g₁‖ ^ 2
+      let v₂ : Vec3 := (-α_nudge) • g₁
+      have hg₁_norm_sq : (∑ i : Fin 3, pderiv4 i.succ f₁ x₀ * g₁ i) = ‖g₁‖ ^ 2 := by
+        rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        change pderiv4 i.succ f₁ x₀ * pderiv4 i.succ f₁ x₀ = ‖pderiv4 i.succ f₁ x₀‖ ^ 2
+        rw [Real.norm_eq_abs, sq_abs]; ring
+      have hdd_f₁_v₂ : dirDeriv4 f₁ x₀ (spacetimePoint4 0 v₂) = -(S₁ + c_h / (2 * lam)) := by
+        rw [hdd_sp]
+        have h1 : (∑ i : Fin 3, pderiv4 i.succ f₁ x₀ * v₂ i) =
+            (-α_nudge) * (∑ i : Fin 3, pderiv4 i.succ f₁ x₀ * g₁ i) := by
+          dsimp only [v₂]; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => ?_
+          simp only [PiLp.smul_apply, smul_eq_mul]; ring
+        rw [h1, hg₁_norm_sq]
+        dsimp only [α_nudge]
+        have hne_sq : ‖g₁‖ ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hn₁_pos)
+        field_simp [hne_sq]
+      have hdd_f₀_v₂ : dirDeriv4 f₀ x₀ (spacetimePoint4 0 v₂) = lam * (S₁ + c_h / (2 * lam)) := by
+        rw [hdd_sp]
+        simp_rw [hpd_anti]
+        have h1 : (∑ i : Fin 3, -lam * pderiv4 i.succ f₁ x₀ * v₂ i) =
+            -lam * dirDeriv4 f₁ x₀ (spacetimePoint4 0 v₂) := by
+          rw [hdd_sp, Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
+        rw [h1, hdd_f₁_v₂]; ring
+      have hsec₁ : S₁ + dirDeriv4 f₁ x₀ (spacetimePoint4 0 v₂) < 0 := by
+        rw [hdd_f₁_v₂]
+        have : 0 < c_h / (2 * lam) := div_pos hch_pos (by linarith)
+        linarith
+      have hsec₀ : S₀ + dirDeriv4 f₀ x₀ (spacetimePoint4 0 v₂) < 0 := by
+        rw [hdd_f₀_v₂]
+        have hlam_ne : lam ≠ 0 := ne_of_gt hlam_pos
+        have hcalc : S₀ + lam * (S₁ + c_h / (2 * lam)) = -c_h / 2 := by
+          dsimp only [c_h]; field_simp [hlam_ne]; ring
+        rw [hcalc]; linarith
+      have hev₀ := stationary_parabola_neg_of_second_deriv_neg_pes hB_open hq₀_B
+        (hf₀_cd.mono fun _ hx => hB_sub_V hx) (fun x hx => hf₀_stat x (hB_sub_V hx))
+        hf₀_zero hu_f₀ hsec₀
+      have hev₁ := stationary_parabola_neg_of_second_deriv_neg_pes hB_open hq₀_B
+        (hf₁_cd.mono fun _ hx => hB_sub_V hx) (fun x hx => hf₁_stat x (hB_sub_V hx))
+        hf₁_zero hu_f₁ hsec₁
+      obtain ⟨t_p, ⟨hqp_B, hf₀_p⟩, ⟨_, hf₁_p⟩⟩ := (hev₀.and hev₁).exists
+      let q_ov : Vec3 := q₀ + t_p • spatialProj4 u + (t_p ^ 2 / 2) • v₂
+      let B₁ : Set Vec3 := {q ∈ B | 0 < F₁_neg q}
+      have hB₁_open : IsOpen B₁ :=
+        hF₁_neg_cd.continuousOn.mono hB_sub_Wq0 |>.isOpen_inter_preimage hB_open isOpen_Ioi
+      have hqov_B₁ : q_ov ∈ B₁ := ⟨hqp_B, neg_pos.mpr hf₁_p⟩
+      have hB₁_conn : IsConnected B₁ := ⟨⟨q_ov, hqov_B₁⟩, hB₁_pre⟩
+      have hB₁_sub_Worig : B₁ ⊆ W_orig := fun q hq =>
+        (hunion_iff q (hB_sub_V hq.1)).mpr (Or.inr (neg_pos.mp hq.2))
+      -- `Z_q` and `Z_orig` agree on the open subset `B₁ ∩ W_orig₀` containing `q_ov`
+      let U_ov : Set Vec3 := B₁ ∩ W_orig₀
+      have hUov_open : IsOpen U_ov := hB₁_open.inter hWorig₀_open
+      have hqov_Uov : q_ov ∈ U_ov := ⟨hqov_B₁, hB_sub_V hqp_B, hf₀_p⟩
+      let x_ov : Vec4 := spacetimePoint4 0 q_ov
+      have hxov_Uov : x_ov ∈ stationaryCylinder4 U_ov := by
+        change spatialProj4 x_ov ∈ U_ov; dsimp only [x_ov]
+        rwa [spatialProj4_spacetimePoint4_e4]
+      have hag_nhds : Z_q =ᶠ[𝓝 x_ov] Z_orig :=
+        Filter.eventually_of_mem ((isOpen_stationaryCylinder4_e4 hUov_open).mem_nhds hxov_Uov)
+          fun x hx => hZq_ag0 x ⟨hB_sub_Wq0 hx.1.1, hx.2⟩
+      have hcov_eq : ∀ a b : Fin 4,
+          covDerivCovec4 S.g Z_q x_ov a b = covDerivCovec4 S.g Z_orig x_ov a b := by
+        intro a b
+        have hlow_eq : (fun z => covectorLower4 S.g Z_q z b) =ᶠ[𝓝 x_ov]
+            (fun z => covectorLower4 S.g Z_orig z b) := by
+          filter_upwards [hag_nhds] with z hz
+          unfold covectorLower4; rw [hz]
+        unfold covDerivCovec4
+        change fderiv ℝ (fun z => covectorLower4 S.g Z_q z b) x_ov (basisVec4 a) -
+            ∑ σ : Fin 4, christoffel4 S.g x_ov σ a b * covectorLower4 S.g Z_q x_ov σ =
+          fderiv ℝ (fun z => covectorLower4 S.g Z_orig z b) x_ov (basisVec4 a) -
+            ∑ σ : Fin 4, christoffel4 S.g x_ov σ a b * covectorLower4 S.g Z_orig x_ov σ
+        rw [hlow_eq.fderiv_eq]
+        congr 1; refine Finset.sum_congr rfl fun σ _ => ?_
+        unfold covectorLower4; rw [hag_nhds.self_of_nhds]
+      have hB₁_sub_Ω : B₁ ⊆ S.Ω₃ := fun _ hq => hV_sub (hB_sub_V hq.1)
+      have hag_B₁ : ∀ x ∈ stationaryCylinder4 B₁, Z_q x = Z_orig x :=
+        killing_eq_on_connected_of_jet_eq_e4
+          (isOpen_stationaryCylinder4_e4 hB₁_open)
+          (fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hx => hB₁_sub_Ω hx)
+          (fun x hx => S.horizon_data.vacuum.lorentzian x (hB₁_sub_Ω hx))
+          (isConnected_stationaryCylinder4_e4 hB₁_conn).isPreconnected
+          (hZq_sm.mono fun _ hx => hB_sub_Wq0 hx.1)
+          (fun x hx => hZq_kill x (hB_sub_Wq0 hx.1))
+          (hZ_sm.mono fun _ hx => hB₁_sub_Worig hx)
+          (fun x hx => hZ_kill x (hB₁_sub_Worig hx))
+          hxov_Uov.1 hag_nhds.self_of_nhds hcov_eq
+      refine ⟨B, Z_q, hB_open, hq₀_B, hB_sub_V,
+        hZq_sm.mono fun _ hx => hB_sub_Wq0 hx,
+        fun x hx => hZq_kill x (hB_sub_Wq0 hx),
+        fun q hq => hZq_time q (hB_sub_Wq0 hq),
+        fun x hx => hZq_comm x (hB_sub_Wq0 hx),
+        fun x hx => ?_⟩
+      rcases (hunion_iff (spatialProj4 x) (hB_sub_V hx.1)).mp hx.2 with hf₀_lt | hf₁_lt
+      · exact hZq_ag0 x ⟨hB_sub_Wq0 hx.1, hB_sub_V hx.1, hf₀_lt⟩
+      · exact hag_B₁ x ⟨hx.1, neg_pos.mpr hf₁_lt⟩
+
+
+/-- Single superlevel step-down inside the convex Ernst band `(0, δ_gram]`: if
+`U_big(c_star) = W_ext (r_top / 2) ∪ {q ∈ S.Q | c_star < X₃ q}` (`0 < c_star ≤ δ_gram`) admits a stationary
+effective `2π`-periodic Killing flow agreeing with `C.Z_col` on `W2_s1 = {|G.ρ_ext| < r_top / 8}`
+and having strict orbit-area positivity on `{0 ≤ X₃}`, then the same holds at some `c' ∈ (0, c_star)`. -/
+lemma superlevel_step_down_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {Y₃ : Vec3 → ℝ} (hY₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) Y₃ S.Ω₃)
+    {r_top : ℝ} (hr_top : r_top ∈ Ioo (0 : ℝ) G.r_shell)
+    {δ_gram c_star : ℝ}
+    (hc_pos : 0 < c_star) (hc_le : c_star ≤ δ_gram)
+    (hband : ∀ q ∈ S.Q \
+        {q' ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q')| < r_top / 8},
+      |killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)| ≤ δ_gram →
+      IsStrictlyTNullConvexAt4 S.g stationaryVec4
+        (fun z => -killingNorm4 stationaryVec4 S.g z) (spacetimePoint4 0 q) ∧
+      (∀ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) →
+        ∃ i : Fin 3,
+          a * pderiv4 i.succ (killingNorm4 stationaryVec4 S.g) (spacetimePoint4 0 q) +
+            b * pderiv4 i.succ (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q) ≠ 0))
+    {Z_big : VecField4} {Φ_big : ℝ → Vec4 → Vec4}
+    (hFlow_big : IsStationaryEffectivePeriodicFlow4 Z_big Φ_big S.g
+      (stationaryCylinder4
+        ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+          {q ∈ S.Q | c_star < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})))
+    (hag_s1 : ∀ x ∈ stationaryCylinder4
+        ({q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_top / 8} ∩
+          ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+            {q ∈ S.Q | c_star < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})),
+      Z_big x = C.Z_col x)
+    (hOrb_big : ∀ q ∈
+        ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+          {q ∈ S.Q | c_star < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)}),
+      0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q) →
+      0 < orbitAreaInvariant4 stationaryVec4 Z_big S.g (spacetimePoint4 0 q)) :
+    ∃ (c' : ℝ) (Z' : VecField4) (Φ' : ℝ → Vec4 → Vec4),
+      c' ∈ Ioo (0 : ℝ) c_star ∧
+      IsStationaryEffectivePeriodicFlow4 Z' Φ' S.g
+        (stationaryCylinder4
+          ({q ∈ G.W_shell |
+              0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+            {q ∈ S.Q | c' < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})) ∧
+      (∀ x ∈ stationaryCylinder4
+          ({q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_top / 8} ∩
+            ({q ∈ G.W_shell |
+              0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+              {q ∈ S.Q | c' < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})),
+        Z' x = C.Z_col x) ∧
+      (∀ q ∈
+          ({q ∈ G.W_shell |
+              0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+            {q ∈ S.Q | c' < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)}),
+        0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q) →
+        0 < orbitAreaInvariant4 stationaryVec4 Z' S.g (spacetimePoint4 0 q)) := by
+  let X : Vec4 → ℝ := killingNorm4 stationaryVec4 S.g
+  let X₃ : Vec3 → ℝ := fun q => X (spacetimePoint4 0 q)
+  have hX_cd : ContDiffOn ℝ (⊤ : ℕ∞) X (stationaryCylinder4 S.Ω₃) := by
+    have hfn : X = fun z => S.g z 0 0 := funext S.killingNorm_stationary_eq_g00
+    rw [hfn]; exact S.horizon_data.vacuum.smooth 0 0
+  have hpt0_cd : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => spacetimePoint4 0 q) :=
+    contDiff_spacetimePoint4_e4.comp (contDiff_const.prodMk contDiff_id)
+  have hX₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) X₃ S.Ω₃ := hX_cd.comp hpt0_cd.contDiffOn fun q hq => hq
+  let r_s1 : ℝ := r_top / 8
+  let r_big : ℝ := r_top / 2
+  let r_34 : ℝ := 3 * r_top / 4
+  have hr_s1 : r_s1 ∈ Ioo (0 : ℝ) G.r_shell := ⟨by dsimp only [r_s1]; linarith [hr_top.1], by dsimp only [r_s1]; linarith [hr_top.1, hr_top.2]⟩
+  have hr_big : r_big ∈ Ioo (0 : ℝ) G.r_shell := ⟨by dsimp only [r_big]; linarith [hr_top.1], by dsimp only [r_big]; linarith [hr_top.1, hr_top.2]⟩
+  have hr_34 : r_34 ∈ Ioo (0 : ℝ) G.r_shell := ⟨by dsimp only [r_34]; linarith [hr_top.1], by dsimp only [r_34]; linarith [hr_top.1, hr_top.2]⟩
+  let W2_s1 : Set Vec3 := {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_s1}
+  obtain ⟨hW2_s1_open, hH_W2_s1, hW2_s1_sh, hW2_s1_cl, hW2_s1_inv⟩ :=
+    synchronized_two_sided_subshell_props_pes S C G hr_s1
+  obtain ⟨W_hor1, hW_hor1_open, hW_hor1_conn, hW_hor1_Q_conn, hH_Whor1, hW_hor1_sub, hW_hor1_inv⟩ :=
+    S.exists_invariant_connected_horizon_collar C hW2_s1_open
+      (hW2_s1_sh.trans G.W_shell_sub) hH_W2_s1 hW2_s1_inv
+  let W_s1 : Set Vec3 := {q ∈ G.W_shell | 0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_s1}
+  let W_big : Set Vec3 := {q ∈ G.W_shell | 0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_big}
+  let W_34 : Set Vec3 := {q ∈ G.W_shell | 0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_34}
+  obtain ⟨hW_s1_open, _, _, hW_s1_conn, _, _, _⟩ := synchronized_subshell_exterior_props_pes S C G hr_s1
+  obtain ⟨hW_big_open, hW_big_Q, hW_big_sh, hW_big_conn, hW_big_cl, hW_big_inv, _⟩ :=
+    synchronized_subshell_exterior_props_pes S C G hr_big
+  obtain ⟨hW_34_open, hW_34_Q, hW_34_sh, _, _, _, hW_34_orb⟩ :=
+    synchronized_subshell_exterior_props_pes S C G hr_34
+  let S_c : Set Vec3 := {q ∈ S.Q | c_star < X₃ q}
+  have hSc_open : IsOpen S_c :=
+    (hX₃_cd.continuousOn.mono S.Q_sub_Ω₃).isOpen_inter_preimage S.isOpen_Q isOpen_Ioi
+  let U_big : Set Vec3 := W_big ∪ S_c
+  have hU_big_open : IsOpen U_big := hW_big_open.union hSc_open
+  have hU_big_Q : U_big ⊆ S.Q := Set.union_subset hW_big_Q fun _ hq => hq.1
+  have hW_s1_sub_big : W_s1 ⊆ W_big := fun q hq =>
+    ⟨hq.1, hq.2.1, lt_trans hq.2.2 (by dsimp only [r_s1, r_big]; linarith [hr_top.1])⟩
+  have hW2_s1_Q_sub_big : W2_s1 ∩ S.Q ⊆ W_big := fun q ⟨hq2, hqQ⟩ => by
+    have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := hq2.1
+    have hx_Q : spacetimePoint4 0 q ∈ S.exteriorDomain := hqQ
+    have hpos := (G.exterior_iff_pos _ hx_sh).mp hx_Q
+    exact hW_s1_sub_big ⟨hq2.1, hpos, lt_of_le_of_lt (le_abs_self _) hq2.2⟩
+  have hU_big_conn : IsConnected U_big :=
+    superlevel_ergoregion_connected_with_subshell_pes S hY₃_cd hW2_s1_open hH_W2_s1
+      hW_big_open hW_big_conn hW2_s1_Q_sub_big hc_pos.le hc_le fun q hq hXle => (hband q hq hXle).2
+  -- Unique continuation from `W_s1 ⊆ W2_s1 ∩ U_big` gives `Z_big = C.Z_col` across connected `W_big`
+  have hag_Wbig_all : ∀ x ∈ stationaryCylinder4 W_big, Z_big x = C.Z_col x := by
+    obtain ⟨q₀_s1, hq₀_s1⟩ := hW_s1_conn.nonempty
+    let x₀_s1 := spacetimePoint4 0 q₀_s1
+    have hx₀_s1 : x₀_s1 ∈ stationaryCylinder4 W_s1 := hq₀_s1
+    have hag_nhds : Z_big =ᶠ[𝓝 x₀_s1] C.Z_col :=
+      Filter.eventually_of_mem ((isOpen_stationaryCylinder4_e4 hW_s1_open).mem_nhds hx₀_s1)
+        fun z hz => hag_s1 z ⟨⟨hz.1, by rw [abs_of_pos hz.2.1]; exact hz.2.2⟩,
+          Or.inl (hW_s1_sub_big hz)⟩
+    have hcov_eq : ∀ a b : Fin 4,
+        covDerivCovec4 S.g Z_big x₀_s1 a b = covDerivCovec4 S.g C.Z_col x₀_s1 a b := by
+      intro a b
+      have hlow : (fun z => covectorLower4 S.g Z_big z b) =ᶠ[𝓝 x₀_s1]
+          (fun z => covectorLower4 S.g C.Z_col z b) := by
+        filter_upwards [hag_nhds] with z hz; unfold covectorLower4; rw [hz]
+      unfold covDerivCovec4
+      change fderiv ℝ (fun z => covectorLower4 S.g Z_big z b) x₀_s1 (basisVec4 a) - _ =
+        fderiv ℝ (fun z => covectorLower4 S.g C.Z_col z b) x₀_s1 (basisVec4 a) - _
+      rw [hlow.fderiv_eq]; congr 1; refine Finset.sum_congr rfl fun σ _ => ?_
+      unfold covectorLower4; rw [hag_nhds.self_of_nhds]
+    exact killing_eq_on_connected_of_jet_eq_e4
+      (isOpen_stationaryCylinder4_e4 hW_big_open)
+      (fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hz => S.Q_sub_Ω₃ (hW_big_Q hz))
+      (fun z hz => S.horizon_data.vacuum.lorentzian z (S.Q_sub_Ω₃ (hW_big_Q hz)))
+      (isConnected_stationaryCylinder4_e4 hW_big_conn).isPreconnected
+      (hFlow_big.smooth_Z.mono fun _ hz => Or.inl hz)
+      (fun z hz => hFlow_big.killing_Z z (Or.inl hz))
+      (C.stationary_periodic_flow.smooth_Z.mono fun _ hz => G.W_shell_sub (hW_big_sh hz))
+      (fun z hz => C.stationary_periodic_flow.killing_Z z (G.W_shell_sub (hW_big_sh hz)))
+      (hW_s1_sub_big hx₀_s1) hag_nhds.self_of_nhds hcov_eq
+  -- Slice `C_slice := {q ∈ frontier U_big ∩ S.Q | X₃ q = c_star}` inside `U_target := S.Q \ closure W2_s1`
+  let U_target : Set Vec3 := S.Q \ closure W2_s1
+  have hU_target_open : IsOpen U_target := S.isOpen_Q.sdiff isClosed_closure
+  let C_slice : Set Vec3 := {q ∈ frontier U_big ∩ S.Q | X₃ q = c_star}
+  have hC_target : C_slice ⊆ U_target := by
+    rintro q ⟨⟨hfr, hqQ⟩, _⟩
+    refine ⟨hqQ, fun hcl => hfr.2 ?_⟩
+    rw [hU_big_open.interior_eq]
+    have hq_sh := hW2_s1_cl hcl
+    have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := hq_sh.1
+    have hx_Q : spacetimePoint4 0 q ∈ S.exteriorDomain := hqQ
+    have hpos := (G.exterior_iff_pos _ hx_sh).mp hx_Q
+    exact Or.inl ⟨hq_sh.1, hpos, lt_of_le_of_lt ((le_abs_self _).trans hq_sh.2)
+      (by dsimp only [r_s1, r_big]; linarith [hr_top.1])⟩
+  have hC_cpt : IsCompact C_slice := by
+    let K_band : Set Vec3 := {q ∈ S.Q \ W2_s1 | -(1 / 4 : ℝ) ≤ X₃ q}
+    have hK_cpt : IsCompact K_band :=
+      S.isCompact_ergoregionBand3_diff_open hW2_s1_open hH_W2_s1 le_rfl
+    have hC_sub_K : C_slice ⊆ K_band := fun q hq =>
+      ⟨⟨hq.1.2, fun hs1 => (hC_target hq).2 (subset_closure hs1)⟩, by linarith [hc_pos, hq.2]⟩
+    have hC_cl : IsClosed C_slice := by
+      have h1 : C_slice = (frontier U_big ∩ K_band) ∩ X₃ ⁻¹' {c_star} := by
+        ext q; constructor
+        · intro hq; exact ⟨⟨hq.1.1, hC_sub_K hq⟩, hq.2⟩
+        · rintro ⟨⟨hfr, hK⟩, hXc⟩; exact ⟨⟨hfr, hK.1.1⟩, hXc⟩
+      rw [h1]
+      have hcl1 : IsClosed (frontier U_big ∩ K_band) := isClosed_frontier.inter hK_cpt.isClosed
+      exact (hX₃_cd.continuousOn.mono fun _ hq => S.Q_sub_Ω₃ hq.2.1.1).preimage_isClosed_of_isClosed
+        hcl1 isClosed_singleton
+    exact hK_cpt.of_isClosed_subset hC_cl hC_sub_K
+  -- Local 1-or-2-face representation of `U_big` around every `q₀ ∈ C_slice`
+  let f_X : Vec4 → ℝ := fun z => -X z - (-c_star)
+  have hfX_cd : ContDiffOn ℝ (⊤ : ℕ∞) f_X (stationaryCylinder4 S.Ω₃) :=
+    hX_cd.neg.sub contDiffOn_const
+  have hfX_stat : ∀ x ∈ stationaryCylinder4 S.Ω₃, dirDeriv4 f_X x (stationaryVec4 x) = 0 := by
+    intro x hx
+    have hX_d : DifferentiableAt ℝ X x :=
+      ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hfd : HasFDerivAt f_X (-fderiv ℝ X x) x := hX_d.hasFDerivAt.neg.sub_const (-c_star)
+    unfold dirDeriv4 stationaryVec4
+    simp only [basisVec4_coord_ite, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, ↓reduceIte]
+    unfold pderiv4; rw [hfd.fderiv, _root_.neg_apply]
+    exact neg_eq_zero.mpr (S.pderiv4_zero_killingNorm_stationary hx)
+  let f_ρ : Vec4 → ℝ := fun z => G.ρ_ext z - r_big
+  have hfρ_cd : ContDiffOn ℝ (⊤ : ℕ∞) f_ρ (stationaryCylinder4 G.W_shell) :=
+    G.ρ_ext_smooth.sub contDiffOn_const
+  have hfρ_stat : ∀ x ∈ stationaryCylinder4 G.W_shell, dirDeriv4 f_ρ x (stationaryVec4 x) = 0 := by
+    intro x hx
+    have hρ_d : DifferentiableAt ℝ G.ρ_ext x :=
+      ((G.ρ_ext_smooth.contDiffAt ((isOpen_stationaryCylinder4_e4 G.W_shell_open).mem_nhds hx)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hγT : HasDerivAt (fun s : ℝ => stationaryFlow4 s x) (basisVec4 0) 0 := by
+      rw [vec4_hasDerivAt_iff_coords]
+      exact S.horizon_data.flow_generator x (C.W_col_sub (G.W_shell_sub hx))
+    have hatT : HasFDerivAt G.ρ_ext (fderiv ℝ G.ρ_ext x) (stationaryFlow4 0 x) := by
+      rw [S.horizon_data.flow_zero x (C.W_col_sub (G.W_shell_sub hx))]; exact hρ_d.hasFDerivAt
+    have hcT := hatT.comp_hasDerivAt 0 hγT
+    rw [show (G.ρ_ext ∘ fun s : ℝ => stationaryFlow4 s x) = fun _ => G.ρ_ext x from
+      funext fun s => G.ρ_stationary s x hx] at hcT
+    have hp0 : pderiv4 0 G.ρ_ext x = 0 := hcT.unique (hasDerivAt_const (0 : ℝ) (G.ρ_ext x))
+    have hfd : HasFDerivAt f_ρ (fderiv ℝ G.ρ_ext x) x := hρ_d.hasFDerivAt.sub_const r_big
+    unfold dirDeriv4 stationaryVec4
+    simp only [basisVec4_coord_ite, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, ↓reduceIte]
+    unfold pderiv4; rw [hfd.fderiv]; exact hp0
+  have h_loc : ∀ q₀ ∈ C_slice, ∃ (W_q : Set Vec3) (Z_q : VecField4),
+      IsOpen W_q ∧ q₀ ∈ W_q ∧ W_q ⊆ S.Ω₃ ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) Z_q (stationaryCylinder4 W_q) ∧
+      IsKillingField4 Z_q S.g (stationaryCylinder4 W_q) ∧
+      (∀ y ∈ W_q, ∀ t : ℝ, Z_q (spacetimePoint4 t y) = Z_q (spacetimePoint4 0 y)) ∧
+      (∀ x ∈ stationaryCylinder4 (W_q ∩ U_big), Z_q x = Z_big x) := by
+    intro q₀ hq₀
+    have hq₀_t := hC_target hq₀
+    have hq₀_not_s1 : q₀ ∈ S.Q \ W2_s1 := ⟨hq₀_t.1, fun hs1 => hq₀_t.2 (subset_closure hs1)⟩
+    have hX_abs : |X (spacetimePoint4 0 q₀)| ≤ δ_gram := by
+      change |X₃ q₀| ≤ δ_gram; rw [hq₀.2, abs_of_pos hc_pos]; exact hc_le
+    have hx₀_Ω_all : spacetimePoint4 0 q₀ ∈ stationaryCylinder4 S.Ω₃ := S.Q_sub_Ω₃ hq₀.1.2
+    have hfX_conv : IsStrictlyTNullConvexAt4 S.g stationaryVec4 f_X (spacetimePoint4 0 q₀) :=
+      isStrictlyTNullConvexAt4_sub_const_pes
+        ((hX_cd.neg.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx₀_Ω_all)).of_le
+          (by norm_num))
+        (-c_star) ((hband q₀ hq₀_not_s1 hX_abs).1)
+    have hfX_zero : f_X (spacetimePoint4 0 q₀) = 0 := by
+      dsimp only [f_X]; change -X₃ q₀ - (-c_star) = 0; rw [hq₀.2]; ring
+    by_cases hq₀_cl : q₀ ∈ closure W_big
+    · -- 2-face case: `q₀ ∈ closure W_big \ W_big`, so `G.ρ_ext(0, q₀) = r_big` and `q₀ ∈ W_34`
+      have hq₀_not_big : q₀ ∉ W_big := fun hb => by
+        have hnot := hq₀.1.1.2; rw [hU_big_open.interior_eq] at hnot; exact hnot (Or.inl hb)
+      have hq₀_sh_le := hW_big_cl hq₀_cl
+      have hx₀_sh : spacetimePoint4 0 q₀ ∈ stationaryCylinder4 G.W_shell := hq₀_sh_le.1
+      have hx₀_ext : spacetimePoint4 0 q₀ ∈ S.exteriorDomain := hq₀.1.2
+      have hρ_pos : 0 < G.ρ_ext (spacetimePoint4 0 q₀) :=
+        (G.exterior_iff_pos _ hx₀_sh).mp hx₀_ext
+      have hρ_le : G.ρ_ext (spacetimePoint4 0 q₀) ≤ r_big :=
+        (le_abs_self _).trans hq₀_sh_le.2
+      have hρ_eq : G.ρ_ext (spacetimePoint4 0 q₀) = r_big :=
+        le_antisymm hρ_le (by
+          by_contra hlt; push Not at hlt
+          exact hq₀_not_big ⟨hq₀_sh_le.1, hρ_pos, hlt⟩)
+      have hq₀_34 : q₀ ∈ W_34 :=
+        ⟨hq₀_sh_le.1, hρ_pos, by rw [hρ_eq]; dsimp only [r_big, r_34]; linarith [hr_top.1]⟩
+      let V_f : Set Vec3 := U_target ∩ W_34
+      have hVf_open : IsOpen V_f := hU_target_open.inter hW_34_open
+      have hq₀_Vf : q₀ ∈ V_f := ⟨hq₀_t, hq₀_34⟩
+      have hVf_Ω : V_f ⊆ S.Ω₃ := fun _ hq => S.Q_sub_Ω₃ hq.1.1
+      have hfρ_conv : IsStrictlyTNullConvexAt4 S.g stationaryVec4 f_ρ (spacetimePoint4 0 q₀) :=
+        isStrictlyTNullConvexAt4_sub_const_pes
+          ((G.ρ_ext_smooth.contDiffAt
+            ((isOpen_stationaryCylinder4_e4 G.W_shell_open).mem_nhds hx₀_sh)).of_le (by norm_num))
+          r_big (G.strict_T_null_convex_exterior _ hx₀_sh hρ_pos)
+      have hZcol_fX : dirDeriv4 f_X (spacetimePoint4 0 q₀) (C.Z_col (spacetimePoint4 0 q₀)) = 0 := by
+        let x₀ := spacetimePoint4 0 q₀
+        have hx₀_col : x₀ ∈ stationaryCylinder4 C.W_col := G.W_shell_sub hq₀_sh_le.1
+        have hx₀_Ω : x₀ ∈ stationaryCylinder4 S.Ω₃ := C.W_col_sub hx₀_col
+        have hZ_time := stationaryEffectivePeriodicFlow4_time_indep C.W_col_open C.stationary_periodic_flow
+        have hp0_Z : ∀ σ : Fin 4, pderiv4 0 (fun z => C.Z_col z σ) x₀ = 0 := by
+          intro σ
+          have hZd : DifferentiableAt ℝ (fun z => C.Z_col z σ) x₀ :=
+            ((((EuclideanSpace.proj σ : Vec4 →L[ℝ] ℝ).contDiff.comp_contDiffOn
+              C.stationary_periodic_flow.smooth_Z).contDiffAt
+              ((isOpen_stationaryCylinder4_e4 C.W_col_open).mem_nhds hx₀_col)).of_le
+              (by norm_num)).differentiableAt one_ne_zero
+          have hcurve : HasDerivAt (fun t : ℝ => stationaryFlow4 t x₀) (basisVec4 0) 0 := by
+            rw [vec4_hasDerivAt_iff_coords]; exact S.horizon_data.flow_generator x₀ hx₀_Ω
+          have hat : HasFDerivAt (fun z => C.Z_col z σ) (fderiv ℝ (fun z => C.Z_col z σ) x₀)
+              (stationaryFlow4 0 x₀) := by
+            rw [S.horizon_data.flow_zero x₀ hx₀_Ω]; exact hZd.hasFDerivAt
+          have hc := hat.comp_hasDerivAt 0 hcurve
+          have hfn : ((fun z => C.Z_col z σ) ∘ fun t : ℝ => stationaryFlow4 t x₀) =
+              fun _ => C.Z_col x₀ σ := by
+            funext t
+            change C.Z_col (stationaryFlow4 t (spacetimePoint4 0 q₀)) σ = C.Z_col x₀ σ
+            rw [stationaryFlow4_spacetimePoint4_e4, zero_add, hZ_time q₀ hx₀_col t]
+          rw [hfn] at hc
+          exact hc.unique (hasDerivAt_const (0 : ℝ) (C.Z_col x₀ σ))
+        have hkill00 := C.stationary_periodic_flow.killing_Z x₀ hx₀_col 0 0
+        unfold lieDerivMetric4 at hkill00
+        simp_rw [hp0_Z, mul_zero, Finset.sum_const_zero, add_zero] at hkill00
+        have hX_g00 : X = fun z => S.g z 0 0 := funext S.killingNorm_stationary_eq_g00
+        rw [← hX_g00] at hkill00
+        have hX_d : DifferentiableAt ℝ X x₀ :=
+          ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx₀_Ω)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hfd : HasFDerivAt f_X (-fderiv ℝ X x₀) x₀ := hX_d.hasFDerivAt.neg.sub_const (-c_star)
+        have hpd_fX : ∀ μ : Fin 4, pderiv4 μ f_X x₀ = -pderiv4 μ X x₀ := by
+          intro μ; unfold pderiv4; rw [hfd.fderiv, _root_.neg_apply]
+        have hsum_neg : (∑ μ : Fin 4, C.Z_col x₀ μ * pderiv4 μ f_X x₀) =
+            -(∑ μ : Fin 4, C.Z_col x₀ μ * pderiv4 μ X x₀) := by
+          rw [← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun μ _ => ?_
+          rw [hpd_fX]; ring
+        unfold dirDeriv4; rw [hsum_neg, hkill00, neg_zero]
+      obtain ⟨iX, hiX⟩ := (hband q₀ hq₀_not_s1 hX_abs).2 (-1) 0 (Or.inl (by norm_num))
+      rw [zero_mul, add_zero, neg_one_mul] at hiX
+      have hiX_fX : pderiv4 iX.succ f_X (spacetimePoint4 0 q₀) ≠ 0 := by
+        have hx₀_Ω : spacetimePoint4 0 q₀ ∈ stationaryCylinder4 S.Ω₃ := S.Q_sub_Ω₃ hq₀.1.2
+        have hX_d : DifferentiableAt ℝ X (spacetimePoint4 0 q₀) :=
+          ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx₀_Ω)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hfd : HasFDerivAt f_X (-fderiv ℝ X (spacetimePoint4 0 q₀)) (spacetimePoint4 0 q₀) :=
+          hX_d.hasFDerivAt.neg.sub_const (-c_star)
+        unfold pderiv4 at hiX ⊢; rw [hfd.fderiv, _root_.neg_apply]; exact hiX
+      obtain ⟨W_q, Z_q, hWq_open, hq₀_Wq, hWq_sub, hZq_sm, hZq_kill, hZq_time, _, hZq_ag⟩ :=
+        local_killing_extension_of_two_strict_T_null_convex_pes S hVf_open hU_big_open
+          hVf_Ω (hU_big_Q.trans S.Q_sub_Ω₃) hq₀_Vf (by change 0 ≤ X₃ q₀; rw [hq₀.2]; exact hc_pos.le)
+          (hfρ_cd.mono fun _ hx => hW_34_sh hx.2)
+          (hfX_cd.mono fun _ hx => hVf_Ω hx)
+          (fun x hx => hfρ_stat x (hW_34_sh hx.2))
+          (fun x hx => hfX_stat x (hVf_Ω hx))
+          (by dsimp only [f_ρ]; rw [hρ_eq, sub_self])
+          hfX_zero hfρ_conv hfX_conv
+          (fun q hq => by
+            dsimp only [U_big, W_big, S_c, f_ρ, f_X, X₃]
+            constructor
+            · rintro (hb | hs)
+              · exact Or.inl (sub_neg.mpr hb.2.2)
+              · exact Or.inr (by linarith [hs.2])
+            · rintro (hρ_lt | hX_lt)
+              · exact Or.inl ⟨hq.2.1, hq.2.2.1, sub_neg.mp hρ_lt⟩
+              · exact Or.inr ⟨hq.1.1, by linarith⟩)
+          (fun hXp => exists_T_orth_null_in_ker_of_orbitArea_pos_pes
+            (S.horizon_data.vacuum.lorentzian _ hx₀_Ω_all)
+            hXp (hfX_stat _ hx₀_Ω_all) ⟨iX, hiX_fX⟩ hZcol_fX
+            (hW_34_orb q₀ hq₀_34 (by change 0 ≤ X₃ q₀; rw [hq₀.2]; exact hc_pos.le)))
+          hFlow_big.smooth_Z hFlow_big.killing_Z hFlow_big.commutes_stationary
+      exact ⟨W_q, Z_q, hWq_open, hq₀_Wq, hWq_sub.trans hVf_Ω, hZq_sm, hZq_kill, hZq_time, hZq_ag⟩
+    · -- 1-face case: `q₀ ∉ closure W_big`, so `U_big = {f_X < 0}` on `U_target \ closure W_big`
+      let V_f : Set Vec3 := U_target \ closure W_big
+      have hVf_open : IsOpen V_f := hU_target_open.sdiff isClosed_closure
+      have hq₀_Vf : q₀ ∈ V_f := ⟨hq₀_t, hq₀_cl⟩
+      have hVf_Ω : V_f ⊆ S.Ω₃ := fun _ hq => S.Q_sub_Ω₃ hq.1.1
+      obtain ⟨iX, hiX⟩ := (hband q₀ hq₀_not_s1 hX_abs).2 1 0 (Or.inl one_ne_zero)
+      rw [one_mul, zero_mul, add_zero] at hiX
+      let v_cone : Vec3 := if 0 < pderiv4 iX.succ X (spacetimePoint4 0 q₀) then
+          basisVec3 iX else -basisVec3 iX
+      have hv_neg : dirDeriv4 f_X (spacetimePoint4 0 q₀) (spacetimePoint4 0 v_cone) < 0 := by
+        have hx₀_Ω : spacetimePoint4 0 q₀ ∈ stationaryCylinder4 S.Ω₃ := S.Q_sub_Ω₃ hq₀.1.2
+        have hX_d : DifferentiableAt ℝ X (spacetimePoint4 0 q₀) :=
+          ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx₀_Ω)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hfd : HasFDerivAt f_X (-fderiv ℝ X (spacetimePoint4 0 q₀)) (spacetimePoint4 0 q₀) :=
+          hX_d.hasFDerivAt.neg.sub_const (-c_star)
+        unfold dirDeriv4
+        rw [Fin.sum_univ_succ]
+        change 0 * pderiv4 0 f_X (spacetimePoint4 0 q₀) +
+          ∑ i : Fin 3, v_cone i * pderiv4 i.succ f_X (spacetimePoint4 0 q₀) < 0
+        rw [zero_mul, zero_add]
+        have hpd_fX : ∀ i : Fin 3, pderiv4 i.succ f_X (spacetimePoint4 0 q₀) =
+            -pderiv4 i.succ X (spacetimePoint4 0 q₀) := by
+          intro i; unfold pderiv4; rw [hfd.fderiv, _root_.neg_apply]
+        simp_rw [hpd_fX]
+        have hb3 : ∀ i : Fin 3, (basisVec3 iX : Vec3) i = if i = iX then 1 else 0 := by
+          intro i; change (Pi.single iX (1 : ℝ) : Fin 3 → ℝ) i = _
+          simp only [Pi.single_apply]
+        dsimp only [v_cone]
+        split_ifs with hpos_p
+        · simp only [hb3, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          exact neg_lt_zero.mpr hpos_p
+        · have hneg_p : pderiv4 iX.succ X (spacetimePoint4 0 q₀) < 0 :=
+            lt_of_le_of_ne (not_lt.mp hpos_p) hiX
+          simp only [PiLp.neg_apply, hb3, neg_ite, neg_one_mul, neg_zero, ite_mul, zero_mul,
+            Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, neg_neg]
+          exact hneg_p
+      obtain ⟨W_q, Z_q, hWq_open, hq₀_Wq, hWq_sub, hZq_sm, hZq_kill, hZq_time, _, hZq_ag⟩ :=
+        local_killing_extension_of_union_strict_T_null_convex (f := fun _ : Fin 1 => f_X)
+          S.isOpen_Ω₃ hVf_open hU_big_open hVf_Ω (hU_big_Q.trans S.Q_sub_Ω₃)
+          S.horizon_data.vacuum S.horizon_data.killing_T hq₀_Vf
+          ({0} : Finset (Fin 1)) (Finset.singleton_nonempty 0)
+          (fun _ _ => hfX_cd.mono fun _ hx => hVf_Ω hx)
+          (fun _ _ x hx => hfX_stat x (hVf_Ω hx))
+          (fun _ _ => hfX_zero) (fun _ _ => hfX_conv)
+          (fun q hq => by
+            dsimp only [U_big, S_c, f_X, X₃]
+            constructor
+            · rintro (hb | hs)
+              · exact False.elim (hq.2 (subset_closure hb))
+              · exact ⟨0, Finset.mem_singleton_self 0, by linarith [hs.2]⟩
+            · rintro ⟨_, _, hlt⟩
+              exact Or.inr ⟨hq.1.1, by linarith⟩)
+          ⟨v_cone, fun _ _ => hv_neg⟩
+          hFlow_big.smooth_Z hFlow_big.killing_Z hFlow_big.commutes_stationary
+      exact ⟨W_q, Z_q, hWq_open, hq₀_Wq, hWq_sub.trans hVf_Ω, hZq_sm, hZq_kill, hZq_time, hZq_ag⟩
+
+  -- Slice invariance `h_inv` of `C_slice = {q ∈ frontier U_big ∩ S.Q | X₃ q = c_star}`
+  have hC_cl : C_slice ⊆ closure U_big := fun _ hq => hq.1.1.1
+  let pt0_clm : Vec3 →L[ℝ] Vec4 :=
+    ContinuousLinearMap.mk
+      { toFun := spacetimePoint4 0
+        map_add' := fun a b => by
+          ext μ; cases μ using Fin.cases with
+          | zero => change (0 : ℝ) = 0 + 0; ring
+          | succ i => rfl
+        map_smul' := fun c a => by
+          ext μ; cases μ using Fin.cases with
+          | zero => change (0 : ℝ) = c * 0; ring
+          | succ i => rfl }
+      hpt0_cd.continuous
+  have h_inv : ∀ (V : Set Vec3) (Z_loc : VecField4),
+      IsOpen V → V ⊆ U_target → C_slice ⊆ V →
+      ContDiffOn ℝ (⊤ : ℕ∞) Z_loc (stationaryCylinder4 V) →
+      IsKillingField4 Z_loc S.g (stationaryCylinder4 V) →
+      (∀ q ∈ V, ∀ t : ℝ, Z_loc (spacetimePoint4 t q) = Z_loc (spacetimePoint4 0 q)) →
+      (∀ x ∈ stationaryCylinder4 (V ∩ U_big), Z_loc x = Z_big x) →
+      ∀ (η : ℝ → Vec3) (T : ℝ), 0 ≤ T →
+        η 0 ∈ C_slice →
+        (∀ s ∈ Icc 0 T, η s ∈ V) →
+        (∀ s ∈ Icc 0 T, ∀ i : Fin 3,
+          HasDerivAt (fun u => η u i) (spatialProj4 (Z_loc (spacetimePoint4 0 (η s))) i) s) →
+        ∀ s ∈ Icc 0 T, η s ∈ C_slice := by
+    intro V Z_loc hV_open hV_sub _hC_V hZl_sm hZl_kill hZl_time hZl_ag η T hT hη0 hηV hη_hd
+    have hη_vec_hd : ∀ s ∈ Icc 0 T,
+        HasDerivAt η (spatialProj4 (Z_loc (spacetimePoint4 0 (η s)))) s := by
+      intro s hs
+      have hsum : HasDerivAt (fun u : ℝ => ∑ i : Fin 3, (η u i) • basisVec3 i)
+          (∑ i : Fin 3, (spatialProj4 (Z_loc (spacetimePoint4 0 (η s))) i) • basisVec3 i) s :=
+        HasDerivAt.fun_sum fun i _ => (hη_hd s hs i).smul_const (basisVec3 i)
+      have hb : ∀ v : Vec3, (∑ i : Fin 3, (v i) • basisVec3 i) = v := by
+        intro v; ext j
+        have hbi : ∀ i : Fin 3, (basisVec3 i : Vec3) j = if i = j then 1 else 0 := by
+          intro i; change (Pi.single i (1 : ℝ) : Fin 3 → ℝ) j = _
+          simp only [Pi.single_apply, eq_comm]
+        change (∑ i : Fin 3, v i * (basisVec3 i : Vec3) j) = v j
+        simp only [hbi, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      simpa only [hb] using hsum
+    have hη_fr : ∀ s ∈ Icc 0 T, η s ∈ frontier U_big :=
+      frontier_invariant_of_complete_flow_pes hU_big_open hV_open hFlow_big hZl_sm hZl_ag
+        hT hη0.1.1 hηV hη_vec_hd
+    have hX_hd : ∀ s ∈ Icc 0 T, HasDerivAt (fun u => X₃ (η u)) 0 s := by
+      intro s hs
+      let q := η s
+      have hq_V : q ∈ V := hηV s hs
+      have hq_Ω : q ∈ S.Ω₃ := S.Q_sub_Ω₃ (hV_sub hq_V).1
+      let x₀ : Vec4 := spacetimePoint4 0 q
+      have hx₀_V : x₀ ∈ stationaryCylinder4 V := hq_V
+      have hx₀_Ω : x₀ ∈ stationaryCylinder4 S.Ω₃ := hq_Ω
+      have hp0_Zl : ∀ σ : Fin 4, pderiv4 0 (fun z => Z_loc z σ) x₀ = 0 := by
+        intro σ
+        have hZd : DifferentiableAt ℝ (fun z => Z_loc z σ) x₀ :=
+          ((((EuclideanSpace.proj σ : Vec4 →L[ℝ] ℝ).contDiff.comp_contDiffOn hZl_sm).contDiffAt
+            ((isOpen_stationaryCylinder4_e4 hV_open).mem_nhds hx₀_V)).of_le
+            (by norm_num)).differentiableAt one_ne_zero
+        have hcurve : HasDerivAt (fun t : ℝ => stationaryFlow4 t x₀) (basisVec4 0) 0 := by
+          rw [vec4_hasDerivAt_iff_coords]; exact S.horizon_data.flow_generator x₀ hx₀_Ω
+        have hat : HasFDerivAt (fun z => Z_loc z σ) (fderiv ℝ (fun z => Z_loc z σ) x₀)
+            (stationaryFlow4 0 x₀) := by
+          rw [S.horizon_data.flow_zero x₀ hx₀_Ω]; exact hZd.hasFDerivAt
+        have hc := hat.comp_hasDerivAt 0 hcurve
+        have hfn : ((fun z => Z_loc z σ) ∘ fun t : ℝ => stationaryFlow4 t x₀) =
+            fun _ => Z_loc x₀ σ := by
+          funext t
+          change Z_loc (stationaryFlow4 t (spacetimePoint4 0 q)) σ = Z_loc x₀ σ
+          rw [stationaryFlow4_spacetimePoint4_e4, zero_add, hZl_time q hq_V t]
+        rw [hfn] at hc
+        exact hc.unique (hasDerivAt_const (0 : ℝ) (Z_loc x₀ σ))
+      have hZX0 : (∑ i : Fin 3, spatialProj4 (Z_loc x₀) i * pderiv4 i.succ X x₀) = 0 := by
+        have hk00 := hZl_kill x₀ hx₀_V 0 0
+        unfold lieDerivMetric4 at hk00
+        simp_rw [hp0_Zl, mul_zero, Finset.sum_const_zero, add_zero] at hk00
+        have hfn : X = fun z => S.g z 0 0 := funext S.killingNorm_stationary_eq_g00
+        rw [← hfn, Fin.sum_univ_succ, S.pderiv4_zero_killingNorm_stationary hx₀_Ω,
+            mul_zero, zero_add] at hk00
+        exact hk00
+      have hv_decomp : pt0_clm (spatialProj4 (Z_loc x₀)) =
+          ∑ i : Fin 3, (spatialProj4 (Z_loc x₀) i) • basisVec4 i.succ := by
+        ext μ; cases μ using Fin.cases with
+        | zero =>
+          change (0 : ℝ) = ∑ i : Fin 3, spatialProj4 (Z_loc x₀) i * (basisVec4 i.succ) 0
+          simp only [basisVec4_coord_ite, eq_comm, Fin.succ_ne_zero, ↓reduceIte, mul_zero,
+            Finset.sum_const_zero]
+        | succ j =>
+          change spatialProj4 (Z_loc x₀) j =
+            ∑ i : Fin 3, spatialProj4 (Z_loc x₀) i * (basisVec4 i.succ) j.succ
+          simp only [basisVec4_coord_ite, Fin.succ_inj, mul_ite, mul_one, mul_zero,
+            Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      have hX_d : DifferentiableAt ℝ X x₀ :=
+        ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx₀_Ω)).of_le
+          (by norm_num)).differentiableAt one_ne_zero
+      have hcX := hX_d.hasFDerivAt.comp_hasDerivAt s
+        (pt0_clm.hasFDerivAt.comp_hasDerivAt s (hη_vec_hd s hs))
+      have hfX0 : fderiv ℝ X x₀ (pt0_clm (spatialProj4 (Z_loc x₀))) = 0 := by
+        rw [hv_decomp, map_sum]; simp_rw [map_smul, smul_eq_mul]; exact hZX0
+      rwa [hfX0] at hcX
+    intro s hs
+    have hmvtX := Convex.norm_image_sub_le_of_norm_deriv_le (f := fun u => X₃ (η u))
+      (s := Icc 0 T) (C := 0) (fun u hu => (hX_hd u hu).differentiableAt)
+      (fun u hu => by rw [(hX_hd u hu).deriv, norm_zero])
+      (convex_Icc 0 T) ⟨le_rfl, hT⟩ hs
+    rw [zero_mul] at hmvtX
+    have hX_eq : X₃ (η s) = X₃ (η 0) := sub_eq_zero.mp (norm_le_zero_iff.mp hmvtX)
+    exact ⟨⟨hη_fr s hs, (hV_sub (hηV s hs)).1⟩, hX_eq.trans hη0.2⟩
+  -- Compact-slice periodic Killing extension across `C_slice`
+  obtain ⟨W_tube0, Z_ext, Φ_ext, hWt0_open, hC_Wt0, hWt0_target, hFlow_ext0,
+      hWt0_inv, hOrig_ag, hExt0_conn_fn, _⟩ :=
+    compact_slice_periodic_killing_extension_e4
+      S.isOpen_Ω₃ hU_big_open (hU_big_Q.trans S.Q_sub_Ω₃)
+      hU_target_open (fun _ hq => S.Q_sub_Ω₃ hq.1)
+      hC_cpt hC_target hC_cl
+      S.horizon_data.vacuum.smooth S.horizon_data.vacuum.lorentzian
+      hFlow_big h_loc h_inv
+  have hExt0_conn : IsConnected (U_big ∪ W_tube0) := hExt0_conn_fn hU_big_conn
+  let W_ext0 : Set Vec3 := U_big ∪ W_tube0
+  have hWext0_open : IsOpen W_ext0 := hU_big_open.union hWt0_open
+  have hWext0_sub_Q : W_ext0 ⊆ S.Q :=
+    Set.union_subset hU_big_Q (hWt0_target.trans fun _ hq => hq.1)
+  -- Glue `W_hor1` with `W_ext0` to obtain `SatisfiesPapapetrouCircularity4` on `W_ext0`
+  obtain ⟨x_ax, hx_ax_H, hZ_ax_col⟩ := G.axis_horizon_point
+  have hW_hor1_col : W_hor1 ⊆ C.W_col := hW_hor1_sub.trans (hW2_s1_sh.trans G.W_shell_sub)
+  have hDisj_hor1 : Disjoint W_hor1 U_target :=
+    Set.disjoint_left.mpr fun _ h1 h2 => h2.2 (subset_closure (hW_hor1_sub h1))
+  have hFlow_hor1 : IsStationaryEffectivePeriodicFlow4 C.Z_col C.ΦZ_col S.g
+      (stationaryCylinder4 W_hor1) :=
+    stationaryPeriodicFlow_restrict hW_hor1_col C.stationary_periodic_flow hW_hor1_inv
+      fun θ hθ => by
+        obtain ⟨x, hxH, hne⟩ := C.effective_periodic_flow.flow_effective_on_horizon θ hθ
+        exact ⟨x, hH_Whor1 hxH, hne⟩
+  have hag_hor1_ext0 : ∀ x ∈ stationaryCylinder4 (W_hor1 ∩ W_ext0), C.Z_col x = Z_ext x := by
+    intro x hx
+    rcases hx.2 with hxo | hxt
+    · exact ((hOrig_ag x hxo).1.trans (hag_s1 x ⟨hW_hor1_sub hx.1, hxo⟩)).symm
+    · exact False.elim (Set.disjoint_left.mp hDisj_hor1 hx.1 (hWt0_target hxt))
+  obtain ⟨Z_tot0, _, hFlow_tot0, hag_tot_hor1, hag_tot_ext0⟩ :=
+    periodic_killing_flow_union_e4 hW_hor1_open hWext0_open hFlow_hor1 hFlow_ext0 hag_hor1_ext0
+  let W_tot0 : Set Vec3 := W_hor1 ∪ W_ext0
+  have hWtot0_open : IsOpen W_tot0 := hW_hor1_open.union hWext0_open
+  have hWtot0_conn : IsConnected W_tot0 := by
+    obtain ⟨q_b0, hqb_1, hqb_Q⟩ := hW_hor1_Q_conn.nonempty
+    have hqb_big : q_b0 ∈ U_big := Or.inl (hW2_s1_Q_sub_big ⟨hW_hor1_sub hqb_1, hqb_Q⟩)
+    exact ⟨⟨q_b0, Or.inl hqb_1⟩,
+      hW_hor1_conn.isPreconnected.union' ⟨q_b0, hqb_1, Or.inl hqb_big⟩ hExt0_conn.isPreconnected⟩
+  have hWtot0_sub_Ω : W_tot0 ⊆ S.Ω₃ :=
+    Set.union_subset (hW_hor1_col.trans C.W_col_sub) (hWext0_sub_Q.trans S.Q_sub_Ω₃)
+  have hCirc_tot0 : SatisfiesPapapetrouCircularity4 stationaryVec4 Z_tot0 S.g
+      (stationaryCylinder4 W_tot0) :=
+    (S.circularity_of_connected_axis_zero hWtot0_open hWtot0_conn hWtot0_sub_Ω
+      hFlow_tot0.smooth_Z hFlow_tot0.killing_Z hFlow_tot0.commutes_stationary
+      (Or.inl (hH_Whor1 hx_ax_H))
+      ((hag_tot_hor1 x_ax (hH_Whor1 hx_ax_H)).1.trans hZ_ax_col)).1
+  have hCirc_ext0 : SatisfiesPapapetrouCircularity4 stationaryVec4 Z_ext S.g
+      (stationaryCylinder4 W_ext0) := by
+    intro x hx
+    have h1 := hCirc_tot0 x (Or.inr hx)
+    have hev : Z_tot0 =ᶠ[𝓝 x] Z_ext :=
+      Filter.eventually_of_mem ((isOpen_stationaryCylinder4_e4 hWext0_open).mem_nhds hx)
+        fun y hy => (hag_tot_ext0 y hy).1
+    have hlow_eq : ∀ α : Fin 4,
+        covectorLower4 S.g Z_tot0 x α = covectorLower4 S.g Z_ext x α := by
+      intro α; unfold covectorLower4; rw [(hag_tot_ext0 x hx).1]
+    have hcov_eq : ∀ γ δ : Fin 4,
+        covDerivCovec4 S.g Z_tot0 x γ δ = covDerivCovec4 S.g Z_ext x γ δ := by
+      intro γ δ
+      have hev_low : (fun y => covectorLower4 S.g Z_tot0 y δ) =ᶠ[𝓝 x]
+          fun y => covectorLower4 S.g Z_ext y δ := by
+        filter_upwards [hev] with y hy; unfold covectorLower4; rw [hy]
+      unfold covDerivCovec4
+      have hpd : pderiv4 γ (fun y => covectorLower4 S.g Z_tot0 y δ) x =
+          pderiv4 γ (fun y => covectorLower4 S.g Z_ext y δ) x := by
+        unfold pderiv4; rw [hev_low.fderiv_eq]
+      rw [hpd]; simp_rw [hlow_eq]
+    unfold papapetrouFourForm4 at h1 ⊢
+    simp_rw [hlow_eq, hcov_eq] at h1; exact h1
+  -- Orbit-area positivity on `C_slice` (`X₃ = c_star > 0`) and invariant open tube `W_good`
+  let W_good : Set Vec3 :=
+    {q' ∈ W_tube0 | 0 < orbitAreaInvariant4 stationaryVec4 Z_ext S.g (spacetimePoint4 0 q')}
+  have hOrb_cont : ContinuousOn
+      (fun q : Vec3 => orbitAreaInvariant4 stationaryVec4 Z_ext S.g (spacetimePoint4 0 q))
+      W_ext0 := by
+    have horb4_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+        (orbitAreaInvariant4 stationaryVec4 Z_ext S.g) (stationaryCylinder4 W_ext0) := by
+      unfold orbitAreaInvariant4 killingNorm4 quadForm4 bilinForm4
+      have hg_cd : ∀ μ ν : Fin 4,
+          ContDiffOn ℝ (⊤ : ℕ∞) (fun z => S.g z μ ν) (stationaryCylinder4 W_ext0) :=
+        fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hz => S.Q_sub_Ω₃ (hWext0_sub_Q hz)
+      have hZ_c : ∀ μ : Fin 4,
+          ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Z_ext z μ) (stationaryCylinder4 W_ext0) :=
+        fun μ => (EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp_contDiffOn hFlow_ext0.smooth_Z
+      refine (ContDiffOn.pow ?_ 2).sub (ContDiffOn.mul ?_ ?_)
+      · exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
+          ((hg_cd μ ν).mul contDiffOn_const).mul (hZ_c ν)
+      · exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
+          ((hg_cd μ ν).mul contDiffOn_const).mul contDiffOn_const
+      · exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
+          ((hg_cd μ ν).mul (hZ_c μ)).mul (hZ_c ν)
+    exact horb4_cd.continuousOn.comp hpt0_cd.continuous.continuousOn fun q hq => hq
+  have hWgood_open : IsOpen W_good :=
+    (hOrb_cont.mono Set.subset_union_right).isOpen_inter_preimage hWt0_open isOpen_Ioi
+  have hU_big_inv_ext : ∀ θ : ℝ,
+      MapsTo (Φ_ext θ) (stationaryCylinder4 U_big) (stationaryCylinder4 U_big) := by
+    intro θ x hx
+    rw [(hOrig_ag x hx).2 θ]; exact hFlow_big.flow_maps θ hx
+  have hOrb_big_ext : ∀ q ∈ U_big,
+      0 ≤ X₃ q → 0 < orbitAreaInvariant4 stationaryVec4 Z_ext S.g (spacetimePoint4 0 q) := by
+    intro q hq hX_nn
+    have hx : spacetimePoint4 0 q ∈ stationaryCylinder4 U_big := hq
+    unfold orbitAreaInvariant4 killingNorm4
+    rw [(hOrig_ag _ hx).1]; exact hOrb_big q hq hX_nn
+  have hC_sub_good : C_slice ⊆ W_good := by
+    intro q_star hq_star
+    refine ⟨hC_Wt0 hq_star, ?_⟩
+    have hq_t := hC_target hq_star
+    have hq_not_s1 : q_star ∈ S.Q \ W2_s1 := ⟨hq_t.1, fun hs1 => hq_t.2 (subset_closure hs1)⟩
+    have hX_abs : |X (spacetimePoint4 0 q_star)| ≤ δ_gram := by
+      change |X₃ q_star| ≤ δ_gram; rw [hq_star.2, abs_of_pos hc_pos]; exact hc_le
+    have hx_star_Ω : spacetimePoint4 0 q_star ∈ stationaryCylinder4 S.Ω₃ := S.Q_sub_Ω₃ hq_star.1.2
+    have hfX_conv : IsStrictlyTNullConvexAt4 S.g stationaryVec4 f_X (spacetimePoint4 0 q_star) :=
+      isStrictlyTNullConvexAt4_sub_const_pes
+        ((hX_cd.neg.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx_star_Ω)).of_le
+          (by norm_num))
+        (-c_star) ((hband q_star hq_not_s1 hX_abs).1)
+    have hfX_zero : f_X (spacetimePoint4 0 q_star) = 0 := by
+      dsimp only [f_X]; change -X₃ q_star - (-c_star) = 0; rw [hq_star.2]; ring
+    have hXp : 0 < X (spacetimePoint4 0 q_star) := by
+      change 0 < X₃ q_star; rw [hq_star.2]; exact hc_pos
+    by_cases hq_cl : q_star ∈ closure W_big
+    · have hq_not_big : q_star ∉ W_big := fun hb => by
+        have hnot := hq_star.1.1.2; rw [hU_big_open.interior_eq] at hnot; exact hnot (Or.inl hb)
+      have hq_sh_le := hW_big_cl hq_cl
+      have hx_star_sh : spacetimePoint4 0 q_star ∈ stationaryCylinder4 G.W_shell := hq_sh_le.1
+      have hx_star_ext : spacetimePoint4 0 q_star ∈ S.exteriorDomain := hq_star.1.2
+      have hρ_pos : 0 < G.ρ_ext (spacetimePoint4 0 q_star) :=
+        (G.exterior_iff_pos _ hx_star_sh).mp hx_star_ext
+      have hρ_eq : G.ρ_ext (spacetimePoint4 0 q_star) = r_big :=
+        le_antisymm ((le_abs_self _).trans hq_sh_le.2) (by
+          by_contra hlt; push Not at hlt; exact hq_not_big ⟨hq_sh_le.1, hρ_pos, hlt⟩)
+      have hq_34 : q_star ∈ W_34 :=
+        ⟨hq_sh_le.1, hρ_pos, by rw [hρ_eq]; dsimp only [r_big, r_34]; linarith [hr_top.1]⟩
+      let V_f' : Set Vec3 := (U_target ∩ W_34) ∩ W_ext0
+      have hVf'_open : IsOpen V_f' := (hU_target_open.inter hW_34_open).inter hWext0_open
+      have hq_Vf' : q_star ∈ V_f' := ⟨⟨hq_t, hq_34⟩, Or.inr (hC_Wt0 hq_star)⟩
+      let f2 : Fin 2 → Vec4 → ℝ := ![f_ρ, f_X]
+      exact frontier_orbit_area_pos_of_union_strict_T_null_convex (f := f2) S
+        hU_big_open hWext0_open hVf'_open Set.subset_union_left hWext0_sub_Q Set.inter_subset_right
+        hFlow_ext0 hU_big_inv_ext hCirc_ext0
+        (fun q hq hXp' => hOrb_big_ext q hq hXp'.le)
+        hq_Vf' hq_star.1.1 hXp
+        (Finset.univ : Finset (Fin 2)) ⟨0, Finset.mem_univ 0⟩
+        (fun k _ => by
+          fin_cases k
+          · exact hfρ_cd.mono fun _ hx => hW_34_sh hx.1.2
+          · exact hfX_cd.mono fun _ hx => S.Q_sub_Ω₃ hx.1.1.1)
+        (fun k _ x hx => by
+          fin_cases k
+          · exact hfρ_stat x (hW_34_sh hx.1.2)
+          · exact hfX_stat x (S.Q_sub_Ω₃ hx.1.1.1))
+        (fun k _ => by
+          fin_cases k
+          · dsimp only [f2, f_ρ]; change G.ρ_ext _ - r_big = 0; rw [hρ_eq, sub_self]
+          · exact hfX_zero)
+        (fun k _ => by
+          fin_cases k
+          · exact isStrictlyTNullConvexAt4_sub_const_pes
+              ((G.ρ_ext_smooth.contDiffAt
+                ((isOpen_stationaryCylinder4_e4 G.W_shell_open).mem_nhds hx_star_sh)).of_le
+                (by norm_num))
+              r_big (G.strict_T_null_convex_exterior _ hx_star_sh hρ_pos)
+          · exact hfX_conv)
+        (fun q hq => by
+          dsimp only [U_big, W_big, S_c, f2, f_ρ, f_X, X₃]
+          constructor
+          · rintro (hb | hs)
+            · exact ⟨0, Finset.mem_univ 0, sub_neg.mpr hb.2.2⟩
+            · exact ⟨1, Finset.mem_univ 1, by change -X _ - (-c_star) < 0; linarith [hs.2]⟩
+          · rintro ⟨k, _, hk⟩
+            fin_cases k
+            · exact Or.inl ⟨hq.1.2.1, hq.1.2.2.1, sub_neg.mp hk⟩
+            · exact Or.inr ⟨hq.1.1.1, by change -X _ - (-c_star) < 0 at hk; linarith⟩)
+    · let V_f' : Set Vec3 := (U_target \ closure W_big) ∩ W_ext0
+      have hVf'_open : IsOpen V_f' := (hU_target_open.sdiff isClosed_closure).inter hWext0_open
+      have hq_Vf' : q_star ∈ V_f' := ⟨⟨hq_t, hq_cl⟩, Or.inr (hC_Wt0 hq_star)⟩
+      exact frontier_orbit_area_pos_of_union_strict_T_null_convex (f := fun _ : Fin 1 => f_X) S
+        hU_big_open hWext0_open hVf'_open Set.subset_union_left hWext0_sub_Q Set.inter_subset_right
+        hFlow_ext0 hU_big_inv_ext hCirc_ext0
+        (fun q hq hXp' => hOrb_big_ext q hq hXp'.le)
+        hq_Vf' hq_star.1.1 hXp
+        ({0} : Finset (Fin 1)) (Finset.singleton_nonempty 0)
+        (fun _ _ => hfX_cd.mono fun _ hx => S.Q_sub_Ω₃ hx.1.1.1)
+        (fun _ _ x hx => hfX_stat x (S.Q_sub_Ω₃ hx.1.1.1))
+        (fun _ _ => hfX_zero) (fun _ _ => hfX_conv)
+        (fun q hq => by
+          dsimp only [U_big, S_c, f_X, X₃]
+          constructor
+          · rintro (hb | hs)
+            · exact False.elim (hq.1.2 (subset_closure hb))
+            · exact ⟨0, Finset.mem_singleton_self 0, by linarith [hs.2]⟩
+          · rintro ⟨_, _, hlt⟩
+            exact Or.inr ⟨hq.1.1.1, by linarith⟩)
+  -- Compactness extraction of `c' ∈ (0, c_star)` such that `{q ∈ S.Q | c' < X₃ q} ⊆ U_big ∪ W_good`
+  let K_band : Set Vec3 := {q ∈ S.Q \ W2_s1 | -(1 / 4 : ℝ) ≤ X₃ q}
+  have hK_cpt : IsCompact K_band :=
+    S.isCompact_ergoregionBand3_diff_open hW2_s1_open hH_W2_s1 le_rfl
+  let K_rem : Set Vec3 :=
+    ((K_band ∩ X₃ ⁻¹' Ici (c_star / 2)) \ U_big) \ W_good
+  have hK_rem_cpt : IsCompact K_rem := by
+    have hcl_half : IsClosed (K_band ∩ X₃ ⁻¹' Ici (c_star / 2)) :=
+      (hX₃_cd.continuousOn.mono fun _ hq => S.Q_sub_Ω₃ hq.1.1).preimage_isClosed_of_isClosed
+        hK_cpt.isClosed isClosed_Ici
+    have hcpt1 : IsCompact (K_band ∩ X₃ ⁻¹' Ici (c_star / 2)) :=
+      hK_cpt.of_isClosed_subset hcl_half Set.inter_subset_left
+    exact (hcpt1.inter_right hU_big_open.isClosed_compl).inter_right hWgood_open.isClosed_compl
+  have hK_rem_lt : ∀ q ∈ K_rem, X₃ q < c_star := by
+    intro q hq
+    have hq_Q : q ∈ S.Q := hq.1.1.1.1.1
+    have hq_not_s1 : q ∈ S.Q \ W2_s1 := hq.1.1.1.1
+    have hq_not_U : q ∉ U_big := hq.1.2
+    have hX_le : X₃ q ≤ c_star := by
+      by_contra hgt; push Not at hgt; exact hq_not_U (Or.inr ⟨hq_Q, hgt⟩)
+    refine lt_of_le_of_ne hX_le fun hX_eq => hq.2 (hC_sub_good ⟨⟨⟨?_, ?_⟩, hq_Q⟩, hX_eq⟩)
+    · -- `q ∈ closure U_big` because `∇₃ X₃ q ≠ 0` gives nearby points in `S_c ⊆ U_big`
+      rw [Metric.mem_closure_iff]
+      intro ε hε
+      have hX_abs : |X (spacetimePoint4 0 q)| ≤ δ_gram := by
+        change |X₃ q| ≤ δ_gram; rw [hX_eq, abs_of_pos hc_pos]; exact hc_le
+      obtain ⟨iX, hiX⟩ := (hband q hq_not_s1 hX_abs).2 1 0 (Or.inl one_ne_zero)
+      rw [one_mul, zero_mul, add_zero] at hiX
+      let e_dir : Vec3 := if 0 < pderiv4 iX.succ X (spacetimePoint4 0 q) then
+          basisVec3 iX else -basisVec3 iX
+      have he_norm : ‖e_dir‖ = 1 := by
+        have hb_n : ‖(basisVec3 iX : Vec3)‖ = 1 := by
+          rw [EuclideanSpace.norm_eq]
+          have hb3 : ∀ j : Fin 3, (basisVec3 iX : Vec3) j = if j = iX then 1 else 0 := by
+            intro j; change (Pi.single iX (1 : ℝ) : Fin 3 → ℝ) j = _; simp only [Pi.single_apply]
+          simp only [hb3, Real.norm_eq_abs, abs_ite, abs_one, abs_zero, ite_pow, one_pow,
+            ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, Finset.sum_ite_eq',
+            Finset.mem_univ, ↓reduceIte, Real.sqrt_one]
+        dsimp only [e_dir]; split_ifs <;> simp only [norm_neg, hb_n]
+      have hx_q_Ω : spacetimePoint4 0 q ∈ stationaryCylinder4 S.Ω₃ := S.Q_sub_Ω₃ hq_Q
+      have hX_d : DifferentiableAt ℝ X (spacetimePoint4 0 q) :=
+        ((hX_cd.contDiffAt (S.horizon_data.vacuum.isOpen_domain.mem_nhds hx_q_Ω)).of_le
+          (by norm_num)).differentiableAt one_ne_zero
+      have hd_pos : 0 < fderiv ℝ X (spacetimePoint4 0 q) (pt0_clm e_dir) := by
+        have hv_dec : pt0_clm e_dir = ∑ i : Fin 3, (e_dir i) • basisVec4 i.succ := by
+          ext μ; cases μ using Fin.cases with
+          | zero =>
+            change (0 : ℝ) = ∑ i : Fin 3, e_dir i * (basisVec4 i.succ) 0
+            simp only [basisVec4_coord_ite, eq_comm, Fin.succ_ne_zero, ↓reduceIte, mul_zero,
+              Finset.sum_const_zero]
+          | succ j =>
+            change e_dir j = ∑ i : Fin 3, e_dir i * (basisVec4 i.succ) j.succ
+            simp only [basisVec4_coord_ite, Fin.succ_inj, mul_ite, mul_one, mul_zero,
+              Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        rw [hv_dec, map_sum]; simp_rw [map_smul, smul_eq_mul]
+        change 0 < ∑ i : Fin 3, e_dir i * pderiv4 i.succ X (spacetimePoint4 0 q)
+        have hb3 : ∀ i : Fin 3, (basisVec3 iX : Vec3) i = if i = iX then 1 else 0 := by
+          intro i; change (Pi.single iX (1 : ℝ) : Fin 3 → ℝ) i = _; simp only [Pi.single_apply]
+        dsimp only [e_dir]
+        split_ifs with hp
+        · simp only [hb3, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          exact hp
+        · have hneg : pderiv4 iX.succ X (spacetimePoint4 0 q) < 0 :=
+            lt_of_le_of_ne (not_lt.mp hp) hiX
+          simp only [PiLp.neg_apply, hb3, neg_ite, neg_one_mul, neg_zero, ite_mul, zero_mul,
+            Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          linarith
+      have h_ray_hd : HasDerivAt (fun t : ℝ => X₃ (q + t • e_dir))
+          (fderiv ℝ X (spacetimePoint4 0 q) (pt0_clm e_dir)) 0 := by
+        let γ_r : ℝ → Vec4 := fun t => spacetimePoint4 0 (q + t • e_dir)
+        have hγ_hd : HasDerivAt γ_r (pt0_clm e_dir) 0 := by
+          rw [vec4_hasDerivAt_iff_coords]
+          intro μ; cases μ using Fin.cases with
+          | zero =>
+            have hfn : (fun t : ℝ => γ_r t 0) = fun _ => (0 : ℝ) := funext fun _ => rfl
+            rw [hfn]; exact hasDerivAt_const 0 0
+          | succ i =>
+            have hfn : (fun t : ℝ => γ_r t i.succ) = fun t : ℝ => q i + t * e_dir i :=
+              funext fun _ => rfl
+            rw [hfn]
+            have h1 := ((hasDerivAt_id (0 : ℝ)).mul_const (e_dir i)).const_add (q i)
+            rw [one_mul] at h1; exact h1
+        have hat : HasFDerivAt X (fderiv ℝ X (spacetimePoint4 0 q)) (γ_r 0) := by
+          have h0 : γ_r 0 = spacetimePoint4 0 q := by
+            dsimp only [γ_r]; rw [zero_smul, add_zero]
+          rw [h0]; exact hX_d.hasFDerivAt
+        exact hat.comp_hasDerivAt 0 hγ_hd
+      obtain ⟨r_Q, hr_Q_pos, hball_Q⟩ := Metric.isOpen_iff.mp S.isOpen_Q q hq_Q
+      have hlim := h_ray_hd.tendsto_slope_zero_right
+      have hev_pos : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+          0 < t⁻¹ • (X₃ (q + (0 + t) • e_dir) - X₃ (q + (0 : ℝ) • e_dir)) :=
+        hlim.eventually (isOpen_Ioi.mem_nhds hd_pos)
+      rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev_pos
+      obtain ⟨δ_t, hδ_t_pos, hδ_t⟩ := hev_pos
+      let t₀ : ℝ := min (min (ε / 2) (r_Q / 2)) (δ_t / 2)
+      have ht₀_pos : 0 < t₀ :=
+        lt_min (lt_min (half_pos hε) (half_pos hr_Q_pos)) (half_pos hδ_t_pos)
+      have ht₀_lt_δ : dist t₀ 0 < δ_t := by
+        rw [Real.dist_eq, sub_zero, abs_of_pos ht₀_pos]
+        exact lt_of_le_of_lt (min_le_right _ _) (half_lt_self hδ_t_pos)
+      have hslope_pos := hδ_t ht₀_lt_δ ht₀_pos
+      rw [zero_add, zero_smul, add_zero, smul_eq_mul] at hslope_pos
+      have hdiff_pos : 0 < X₃ (q + t₀ • e_dir) - X₃ q := by
+        have h1 := mul_pos ht₀_pos hslope_pos
+        rwa [← mul_assoc, mul_inv_cancel₀ ht₀_pos.ne', one_mul] at h1
+      have hdist_lt : ∀ {r : ℝ}, t₀ ≤ r / 2 → 0 < r → dist (q + t₀ • e_dir) q < r := by
+        intro r hle hrp
+        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+          abs_of_pos ht₀_pos, he_norm, mul_one]
+        exact lt_of_le_of_lt hle (half_lt_self hrp)
+      refine ⟨q + t₀ • e_dir, Or.inr ⟨hball_Q (hdist_lt
+        ((min_le_left _ _).trans (min_le_right _ _)) hr_Q_pos), ?_⟩, ?_⟩
+      · linarith [hX_eq, hdiff_pos]
+      · rw [dist_comm]; exact hdist_lt ((min_le_left _ _).trans (min_le_left _ _)) hε
+    · rw [hU_big_open.interior_eq]; exact hq_not_U
+  have hc'_ex : ∃ c' ∈ Ioo (0 : ℝ) c_star, c_star / 2 ≤ c' ∧
+      {q ∈ S.Q | c' < X₃ q} ⊆ U_big ∪ W_good := by
+    rcases Set.eq_empty_or_nonempty K_rem with hemp | hne
+    · refine ⟨c_star / 2, ⟨half_pos hc_pos, half_lt_self hc_pos⟩, le_rfl, fun q hq => ?_⟩
+      by_cases hU : q ∈ U_big
+      · exact Or.inl hU
+      · refine Or.inr ?_
+        by_contra hng
+        have hmem : q ∈ K_rem := by
+          refine ⟨⟨⟨⟨⟨hq.1, fun hs1 => hU (Or.inl (hW2_s1_Q_sub_big ⟨hs1, hq.1⟩))⟩, ?_⟩,
+            hq.2.le⟩, hU⟩, hng⟩
+          linarith [hc_pos, hq.2]
+        rw [hemp] at hmem; exact hmem
+    · obtain ⟨q_m, hq_m, hmax⟩ := hK_rem_cpt.exists_isMaxOn hne
+        (hX₃_cd.continuousOn.mono fun _ hq => S.Q_sub_Ω₃ hq.1.1.1.1.1)
+      have hqm_lt : X₃ q_m < c_star := hK_rem_lt q_m hq_m
+      have hqm_ge : c_star / 2 ≤ X₃ q_m := hq_m.1.1.2
+      let c' : ℝ := (X₃ q_m + c_star) / 2
+      refine ⟨c', ⟨by dsimp only [c']; linarith, by dsimp only [c']; linarith⟩,
+        by dsimp only [c']; linarith, fun q hq => ?_⟩
+      by_cases hU : q ∈ U_big
+      · exact Or.inl hU
+      · refine Or.inr ?_
+        by_contra hng
+        have hmem : q ∈ K_rem := by
+          refine ⟨⟨⟨⟨⟨hq.1, fun hs1 => hU (Or.inl (hW2_s1_Q_sub_big ⟨hs1, hq.1⟩))⟩, ?_⟩,
+            by change c_star / 2 ≤ X₃ q; dsimp only [c'] at hq; linarith [hqm_ge, hc_pos, hq.2]⟩,
+            hU⟩, hng⟩
+          dsimp only [c'] at hq; linarith [hqm_ge, hc_pos, hq.2]
+        have hle_m : X₃ q ≤ X₃ q_m := hmax hmem
+        dsimp only [c'] at hq; linarith [hq.2, hle_m]
+  obtain ⟨c', hc'_mem, _, hSc'_sub⟩ := hc'_ex
+  let U_new : Set Vec3 := W_big ∪ {q ∈ S.Q | c' < X₃ q}
+  have hU_new_open : IsOpen U_new :=
+    hW_big_open.union ((hX₃_cd.continuousOn.mono S.Q_sub_Ω₃).isOpen_inter_preimage S.isOpen_Q isOpen_Ioi)
+  have hU_new_sub_good : U_new ⊆ U_big ∪ W_good :=
+    Set.union_subset (fun _ hq => Or.inl (Or.inl hq)) hSc'_sub
+  have hU_new_sub_ext0 : U_new ⊆ W_ext0 :=
+    hU_new_sub_good.trans (Set.union_subset_union_right U_big fun _ hq => hq.1)
+  have hΦ_big_eq_col : ∀ θ : ℝ, ∀ x ∈ stationaryCylinder4 W_big, Φ_ext θ x = C.ΦZ_col θ x := by
+    intro θ x hx
+    let a : ℝ := min 0 θ
+    let b : ℝ := max 0 θ
+    have h0_ab : (0 : ℝ) ∈ Icc a b := ⟨min_le_left 0 θ, le_max_left 0 θ⟩
+    have hθ_ab : θ ∈ Icc a b := ⟨min_le_right 0 θ, le_max_right 0 θ⟩
+    exact ode_unique_on_Icc_normed
+      (isOpen_stationaryCylinder4_e4 hWext0_open)
+      (hFlow_ext0.smooth_Z.of_le (by simp))
+      h0_ab
+      (fun u _ => hFlow_ext0.flow_maps u (Or.inl (Or.inl hx)))
+      (fun u _ => Or.inl (Or.inl (hW_big_inv u hx)))
+      (fun u _ => hasDerivAt_statPeriodicFlow4 hFlow_ext0 (Or.inl (Or.inl hx)) u)
+      (fun u _ => by
+        have hu_big : C.ΦZ_col u x ∈ stationaryCylinder4 W_big := hW_big_inv u hx
+        rw [(hOrig_ag _ (Or.inl hu_big)).1, hag_Wbig_all _ hu_big]
+        exact hasDerivAt_statPeriodicFlow4 C.stationary_periodic_flow
+          (G.W_shell_sub (hW_big_sh hx)) u)
+      (by
+        rw [hFlow_ext0.flow_zero x (Or.inl (Or.inl hx)),
+          C.stationary_periodic_flow.flow_zero x (G.W_shell_sub (hW_big_sh hx))])
+      θ hθ_ab
+  have hU_new_maps : ∀ θ : ℝ,
+      MapsTo (Φ_ext θ) (stationaryCylinder4 U_new) (stationaryCylinder4 U_new) := by
+    intro θ x hx
+    rcases hx with hxb | hxs
+    · left
+      rw [hΦ_big_eq_col θ x hxb]
+      exact hW_big_inv θ hxb
+    · right
+      have hx_ext0 : x ∈ stationaryCylinder4 W_ext0 := hU_new_sub_ext0 (Or.inr hxs)
+      have hΦ_ext0 : Φ_ext θ x ∈ stationaryCylinder4 W_ext0 := hFlow_ext0.flow_maps θ hx_ext0
+      refine ⟨hWext0_sub_Q hΦ_ext0, ?_⟩
+      obtain ⟨_, _, hX_eq, _⟩ :=
+        S.orbitArea_and_killingNorm_along_stationaryPeriodicFlow hWext0_open hWext0_sub_Q
+          hFlow_ext0 hx_ext0 θ
+      have hx_sp : x = spacetimePoint4 (x 0) (spatialProj4 x) :=
+        (spacetimePoint4_spatialProj4_e4 x).symm
+      have hX_x : X x = X₃ (spatialProj4 x) := by
+        conv_lhs => rw [hx_sp]
+        exact S.killingNorm_stationary_spacetimePoint4_eq (S.Q_sub_Ω₃ hxs.1) (x 0)
+      dsimp only [X₃, X] at hX_x ⊢; rw [hX_eq, hX_x]; exact hxs.2
+  have hFlow_new : IsStationaryEffectivePeriodicFlow4 Z_ext Φ_ext S.g
+      (stationaryCylinder4 U_new) :=
+    stationaryPeriodicFlow_restrict hU_new_sub_ext0 hFlow_ext0 hU_new_maps
+      (fun θ hθ => effective_on_nonempty_open_subset_of_connected
+        hWext0_open hExt0_conn hU_new_open
+        (hW_big_conn.nonempty.mono Set.subset_union_left) hU_new_sub_ext0
+        (fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hz => S.Q_sub_Ω₃ (hWext0_sub_Q hz))
+        (fun z hz => S.horizon_data.vacuum.lorentzian z (S.Q_sub_Ω₃ (hWext0_sub_Q hz)))
+        hFlow_ext0 hθ)
+  refine ⟨c', Z_ext, Φ_ext, hc'_mem, hFlow_new, fun x hx => ?_, fun q hq hX_nn => ?_⟩
+  · have hx_Q : spatialProj4 x ∈ S.Q :=
+      (Set.union_subset hW_big_Q (fun _ h => h.1)) hx.2
+    have hx_big : x ∈ stationaryCylinder4 W_big := hW2_s1_Q_sub_big ⟨hx.1, hx_Q⟩
+    exact (hOrig_ag x (Or.inl hx_big)).1.trans (hag_Wbig_all x hx_big)
+  · rcases hU_new_sub_good hq with hqu | hqg
+    · exact hOrb_big_ext q hqu hX_nn
+    · exact hqg.2
+
+
+/-- **Reduction of Full Closed-Ergoregion Extension to a Single Fixed Deep Sweep `{δ_gram / 2 < X₃}`**:
+given ONE connected periodic extension covering `W_ext (r_top / 2) ∪ {q ∈ S.Q | δ_gram / 2 < X₃ q}`
+inside the convex Ernst band `(0, δ_gram]`, gluing along `sInf S_reach` via
+`stationary_periodic_flow_iUnion` and stepping down via `superlevel_step_down_pes` forces
+`sInf S_reach = 0`, discharging all threshold sweeps `∀ ε > 0` for
+`S.nontrappingFreeErgoregionExtension_of_threshold_sweeps`. -/
+theorem threshold_sweeps_of_single_deep_sweep_pes
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4)
+    (G : SynchronizedConvexGncCollar4 S C)
+    {Y₃ : Vec3 → ℝ} (hY₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) Y₃ S.Ω₃)
+    {r_top : ℝ} (hr_top : r_top ∈ Ioo (0 : ℝ) G.r_shell)
+    {δ_gram : ℝ} (hδ_pos : 0 < δ_gram)
+    (hband : ∀ q ∈ S.Q \
+        {q' ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q')| < r_top / 8},
+      |killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)| ≤ δ_gram →
+      IsStrictlyTNullConvexAt4 S.g stationaryVec4
+        (fun z => -killingNorm4 stationaryVec4 S.g z) (spacetimePoint4 0 q) ∧
+      (∀ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) →
+        ∃ i : Fin 3,
+          a * pderiv4 i.succ (killingNorm4 stationaryVec4 S.g) (spacetimePoint4 0 q) +
+            b * pderiv4 i.succ (fun z => Y₃ (spatialProj4 z)) (spacetimePoint4 0 q) ≠ 0))
+    {Z_deep : VecField4} {Φ_deep : ℝ → Vec4 → Vec4}
+    (hFlow_deep : IsStationaryEffectivePeriodicFlow4 Z_deep Φ_deep S.g
+      (stationaryCylinder4
+        ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+          {q ∈ S.Q | δ_gram / 2 < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})))
+    (hag_deep : ∀ x ∈ stationaryCylinder4
+        ({q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_top / 8} ∩
+          ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+            {q ∈ S.Q | δ_gram / 2 < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)})),
+      Z_deep x = C.Z_col x)
+    (hOrb_deep : ∀ q ∈
+        ({q ∈ G.W_shell |
+            0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_top / 2} ∪
+          {q ∈ S.Q | δ_gram / 2 < killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)}),
+      0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q) →
+      0 < orbitAreaInvariant4 stationaryVec4 Z_deep S.g (spacetimePoint4 0 q)) :
+    Nonempty (NontrappingFreeErgoregionKillingExtension4 S) := by
+  classical
+  let X : Vec4 → ℝ := killingNorm4 stationaryVec4 S.g
+  let X₃ : Vec3 → ℝ := fun q => X (spacetimePoint4 0 q)
+  have hX_cd : ContDiffOn ℝ (⊤ : ℕ∞) X (stationaryCylinder4 S.Ω₃) := by
+    have hfn : X = fun z => S.g z 0 0 := funext S.killingNorm_stationary_eq_g00
+    rw [hfn]; exact S.horizon_data.vacuum.smooth 0 0
+  have hpt0_cd : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => spacetimePoint4 0 q) :=
+    contDiff_spacetimePoint4_e4.comp (contDiff_const.prodMk contDiff_id)
+  have hX₃_cd : ContDiffOn ℝ (⊤ : ℕ∞) X₃ S.Ω₃ := hX_cd.comp hpt0_cd.contDiffOn fun q hq => hq
+  let r_s1 : ℝ := r_top / 8
+  let r_big : ℝ := r_top / 2
+  have hr_s1 : r_s1 ∈ Ioo (0 : ℝ) G.r_shell :=
+    ⟨by dsimp only [r_s1]; linarith [hr_top.1], by dsimp only [r_s1]; linarith [hr_top.1, hr_top.2]⟩
+  have hr_big : r_big ∈ Ioo (0 : ℝ) G.r_shell :=
+    ⟨by dsimp only [r_big]; linarith [hr_top.1], by dsimp only [r_big]; linarith [hr_top.1, hr_top.2]⟩
+  let W2_s1 : Set Vec3 := {q ∈ G.W_shell | |G.ρ_ext (spacetimePoint4 0 q)| < r_s1}
+  let W_s1 : Set Vec3 :=
+    {q ∈ G.W_shell | 0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_s1}
+  let W_big : Set Vec3 :=
+    {q ∈ G.W_shell | 0 < G.ρ_ext (spacetimePoint4 0 q) ∧ G.ρ_ext (spacetimePoint4 0 q) < r_big}
+  obtain ⟨hW2_s1_open, hH_W2_s1, hW2_s1_sh, _, _⟩ :=
+    synchronized_two_sided_subshell_props_pes S C G hr_s1
+  obtain ⟨hW_s1_open, _, _, hW_s1_conn, _, _, _⟩ :=
+    synchronized_subshell_exterior_props_pes S C G hr_s1
+  obtain ⟨hW_big_open, hW_big_Q, _, hW_big_conn, _, _, _⟩ :=
+    synchronized_subshell_exterior_props_pes S C G hr_big
+  have hW_s1_sub_big : W_s1 ⊆ W_big := fun q hq =>
+    ⟨hq.1, hq.2.1, lt_trans hq.2.2 (by dsimp only [r_s1, r_big]; linarith [hr_top.1])⟩
+  have hW2_s1_Q_sub_big : W2_s1 ∩ S.Q ⊆ W_big := fun q ⟨hq2, hqQ⟩ => by
+    have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 G.W_shell := hq2.1
+    have hx_Q : spacetimePoint4 0 q ∈ S.exteriorDomain := hqQ
+    have hpos := (G.exterior_iff_pos _ hx_sh).mp hx_Q
+    exact hW_s1_sub_big ⟨hq2.1, hpos, lt_of_le_of_lt (le_abs_self _) hq2.2⟩
+  let U_c : ℝ → Set Vec3 := fun c => W_big ∪ {q ∈ S.Q | c < X₃ q}
+  have hUc_open : ∀ c : ℝ, IsOpen (U_c c) := fun c =>
+    hW_big_open.union
+      ((hX₃_cd.continuousOn.mono S.Q_sub_Ω₃).isOpen_inter_preimage S.isOpen_Q isOpen_Ioi)
+  have hUc_sub_Q : ∀ c : ℝ, U_c c ⊆ S.Q := fun _ =>
+    Set.union_subset hW_big_Q fun _ hq => hq.1
+  have hUc_conn : ∀ {c : ℝ}, 0 ≤ c → c ≤ δ_gram → IsConnected (U_c c) := fun hc_nn hc_le =>
+    superlevel_ergoregion_connected_with_subshell_pes S hY₃_cd hW2_s1_open hH_W2_s1
+      hW_big_open hW_big_conn hW2_s1_Q_sub_big hc_nn hc_le
+      fun q hq hXle => (hband q hq hXle).2
+  let S_reach : Set ℝ :=
+    {c ∈ Ioc (0 : ℝ) (δ_gram / 2) |
+      ∃ (Z_c : VecField4) (Φ_c : ℝ → Vec4 → Vec4),
+        IsStationaryEffectivePeriodicFlow4 Z_c Φ_c S.g (stationaryCylinder4 (U_c c)) ∧
+        (∀ x ∈ stationaryCylinder4 (W2_s1 ∩ U_c c), Z_c x = C.Z_col x) ∧
+        (∀ q ∈ U_c c, 0 ≤ X₃ q →
+          0 < orbitAreaInvariant4 stationaryVec4 Z_c S.g (spacetimePoint4 0 q))}
+  have h_half_mem : δ_gram / 2 ∈ S_reach :=
+    ⟨⟨half_pos hδ_pos, le_rfl⟩, Z_deep, Φ_deep, hFlow_deep, hag_deep, hOrb_deep⟩
+  have hS_ne : S_reach.Nonempty := ⟨δ_gram / 2, h_half_mem⟩
+  have hBdd : BddBelow S_reach := ⟨0, fun _ hc => hc.1.1.le⟩
+  let c_star : ℝ := sInf S_reach
+  have hc_nn : 0 ≤ c_star := Real.sInf_nonneg fun _ hc => hc.1.1.le
+  have hc_le_half : c_star ≤ δ_gram / 2 := csInf_le hBdd h_half_mem
+  have hc_eq_zero : c_star = 0 := by
+    by_contra hc_ne
+    have hc_pos : 0 < c_star := lt_of_le_of_ne hc_nn (Ne.symm hc_ne)
+    have hc_le_gram : c_star ≤ δ_gram := hc_le_half.trans (half_le_self hδ_pos.le)
+    let ι := {c : ℝ // c ∈ S_reach}
+    have : Nonempty ι := ⟨⟨δ_gram / 2, h_half_mem⟩⟩
+    let Z_i : ι → VecField4 := fun i => Classical.choose i.2.2
+    let Φ_i : ι → ℝ → Vec4 → Vec4 := fun i => Classical.choose (Classical.choose_spec i.2.2)
+    have hZΦ_spec : ∀ i : ι,
+        IsStationaryEffectivePeriodicFlow4 (Z_i i) (Φ_i i) S.g
+          (stationaryCylinder4 (U_c (i : ℝ))) ∧
+        (∀ x ∈ stationaryCylinder4 (W2_s1 ∩ U_c (i : ℝ)), Z_i i x = C.Z_col x) ∧
+        (∀ q ∈ U_c (i : ℝ), 0 ≤ X₃ q →
+          0 < orbitAreaInvariant4 stationaryVec4 (Z_i i) S.g (spacetimePoint4 0 q)) :=
+      fun i => Classical.choose_spec (Classical.choose_spec i.2.2)
+    have hiUnion_eq : (⋃ i : ι, U_c (i : ℝ)) = U_c c_star := by
+      ext q; constructor
+      · intro hq
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hq
+        rcases hi with hqb | hqs
+        · exact Or.inl hqb
+        · exact Or.inr ⟨hqs.1, lt_of_le_of_lt (csInf_le hBdd i.2) hqs.2⟩
+      · rintro (hqb | hqs)
+        · exact Set.mem_iUnion.mpr ⟨⟨δ_gram / 2, h_half_mem⟩, Or.inl hqb⟩
+        · obtain ⟨c, hc_mem, hc_lt⟩ := (csInf_lt_iff hBdd hS_ne).mp hqs.2
+          exact Set.mem_iUnion.mpr ⟨⟨c, hc_mem⟩, Or.inr ⟨hqs.1, hc_lt⟩⟩
+    obtain ⟨q₀_s1, hq₀_s1⟩ := hW_s1_conn.nonempty
+    let x₀_s1 : Vec4 := spacetimePoint4 0 q₀_s1
+    have hx₀_s1 : x₀_s1 ∈ stationaryCylinder4 W_s1 := hq₀_s1
+    have h_mono : ∀ (i j : ι), (i : ℝ) ≤ (j : ℝ) →
+        ∀ x ∈ stationaryCylinder4 (U_c (j : ℝ)),
+          Z_i i x = Z_i j x ∧ ∀ θ : ℝ, Φ_i i θ x = Φ_i j θ x := by
+      intro i j hij
+      have hsub_ji : U_c (j : ℝ) ⊆ U_c (i : ℝ) := fun q hq =>
+        hq.elim Or.inl fun hs => Or.inr ⟨hs.1, lt_of_le_of_lt hij hs.2⟩
+      have hUj_conn : IsConnected (U_c (j : ℝ)) :=
+        hUc_conn j.2.1.1.le (j.2.1.2.trans (half_le_self hδ_pos.le))
+      have hev : Z_i i =ᶠ[𝓝 x₀_s1] Z_i j := by
+        filter_upwards [(isOpen_stationaryCylinder4_e4 hW_s1_open).mem_nhds hx₀_s1] with z hz
+        have hz_2 : z ∈ stationaryCylinder4 W2_s1 :=
+          ⟨hz.1, by rw [abs_of_pos hz.2.1]; exact hz.2.2⟩
+        have hz_big : z ∈ stationaryCylinder4 W_big := hW_s1_sub_big hz
+        rw [(hZΦ_spec i).2.1 z ⟨hz_2, Or.inl hz_big⟩, (hZΦ_spec j).2.1 z ⟨hz_2, Or.inl hz_big⟩]
+      have hcov_eq : ∀ a b : Fin 4,
+          covDerivCovec4 S.g (Z_i i) x₀_s1 a b = covDerivCovec4 S.g (Z_i j) x₀_s1 a b := by
+        intro a b
+        have hlow : (fun z => covectorLower4 S.g (Z_i i) z b) =ᶠ[𝓝 x₀_s1]
+            (fun z => covectorLower4 S.g (Z_i j) z b) := by
+          filter_upwards [hev] with z hz; unfold covectorLower4; rw [hz]
+        unfold covDerivCovec4
+        change fderiv ℝ (fun z => covectorLower4 S.g (Z_i i) z b) x₀_s1 (basisVec4 a) - _ =
+          fderiv ℝ (fun z => covectorLower4 S.g (Z_i j) z b) x₀_s1 (basisVec4 a) - _
+        rw [hlow.fderiv_eq]; congr 1; refine Finset.sum_congr rfl fun σ _ => ?_
+        unfold covectorLower4; rw [hev.self_of_nhds]
+      have hZ_eq_Uj : ∀ x ∈ stationaryCylinder4 (U_c (j : ℝ)), Z_i i x = Z_i j x :=
+        killing_eq_on_connected_of_jet_eq_e4
+          (isOpen_stationaryCylinder4_e4 (hUc_open (j : ℝ)))
+          (fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hz =>
+            S.Q_sub_Ω₃ (hUc_sub_Q (j : ℝ) hz))
+          (fun z hz => S.horizon_data.vacuum.lorentzian z (S.Q_sub_Ω₃ (hUc_sub_Q (j : ℝ) hz)))
+          (isConnected_stationaryCylinder4_e4 hUj_conn).isPreconnected
+          ((hZΦ_spec i).1.smooth_Z.mono fun _ hz => hsub_ji hz)
+          (fun z hz => (hZΦ_spec i).1.killing_Z z (hsub_ji hz))
+          (hZΦ_spec j).1.smooth_Z (hZΦ_spec j).1.killing_Z
+          (Or.inl (hW_s1_sub_big hx₀_s1)) hev.self_of_nhds hcov_eq
+      intro x hx
+      refine ⟨hZ_eq_Uj x hx, fun θ => ?_⟩
+      let a : ℝ := min 0 θ
+      let b : ℝ := max 0 θ
+      have h0_ab : (0 : ℝ) ∈ Icc a b := ⟨min_le_left 0 θ, le_max_left 0 θ⟩
+      have hθ_ab : θ ∈ Icc a b := ⟨min_le_right 0 θ, le_max_right 0 θ⟩
+      exact ode_unique_on_Icc_normed
+        (isOpen_stationaryCylinder4_e4 (hUc_open (i : ℝ)))
+        ((hZΦ_spec i).1.smooth_Z.of_le (by simp))
+        h0_ab
+        (fun u _ => (hZΦ_spec i).1.flow_maps u (hsub_ji hx))
+        (fun u _ => hsub_ji ((hZΦ_spec j).1.flow_maps u hx))
+        (fun u _ => hasDerivAt_statPeriodicFlow4 (hZΦ_spec i).1 (hsub_ji hx) u)
+        (fun u _ => by
+          have hu_j : Φ_i j u x ∈ stationaryCylinder4 (U_c (j : ℝ)) :=
+            (hZΦ_spec j).1.flow_maps u hx
+          rw [hZ_eq_Uj _ hu_j]
+          exact hasDerivAt_statPeriodicFlow4 (hZΦ_spec j).1 hx u)
+        (by rw [(hZΦ_spec i).1.flow_zero x (hsub_ji hx), (hZΦ_spec j).1.flow_zero x hx])
+        θ hθ_ab
+    obtain ⟨Z_u, Φ_u, hFlow_u_raw, hag_u⟩ :=
+      stationary_periodic_flow_iUnion
+        (fun i : ι => hUc_open (i : ℝ))
+        (fun i : ι => (hZΦ_spec i).1)
+        (fun i j x hx => by
+          rcases le_total (i : ℝ) (j : ℝ) with hij | hji
+          · exact (h_mono i j hij x hx.2).1
+          · exact (h_mono j i hji x hx.1).1.symm)
+        (fun i j x hx θ => by
+          rcases le_total (i : ℝ) (j : ℝ) with hij | hji
+          · exact (h_mono i j hij x hx.2).2 θ
+          · exact ((h_mono j i hji x hx.1).2 θ).symm)
+    rw [hiUnion_eq] at hFlow_u_raw
+    have hag_u_s1 : ∀ x ∈ stationaryCylinder4 (W2_s1 ∩ U_c c_star), Z_u x = C.Z_col x := by
+      intro x hx
+      have hx_union : spatialProj4 x ∈ ⋃ i : ι, U_c (i : ℝ) := by
+        rw [hiUnion_eq]; exact hx.2
+      obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx_union
+      exact (hag_u i x hxi).1.trans ((hZΦ_spec i).2.1 x ⟨hx.1, hxi⟩)
+    have hOrb_u : ∀ q ∈ U_c c_star, 0 ≤ X₃ q →
+        0 < orbitAreaInvariant4 stationaryVec4 Z_u S.g (spacetimePoint4 0 q) := by
+      intro q hq hX_nn
+      have hq_union : q ∈ ⋃ i : ι, U_c (i : ℝ) := by rw [hiUnion_eq]; exact hq
+      obtain ⟨i, hqi⟩ := Set.mem_iUnion.mp hq_union
+      have hx : spacetimePoint4 0 q ∈ stationaryCylinder4 (U_c (i : ℝ)) := hqi
+      unfold orbitAreaInvariant4 killingNorm4
+      rw [(hag_u i _ hx).1]
+      exact (hZΦ_spec i).2.2 q hqi hX_nn
+    obtain ⟨c', Z', Φ', hc'_mem, hFlow', hag', hOrb'⟩ :=
+      superlevel_step_down_pes S C G hY₃_cd hr_top hc_pos hc_le_gram hband
+        hFlow_u_raw hag_u_s1 hOrb_u
+    have hc'_reach : c' ∈ S_reach :=
+      ⟨⟨hc'_mem.1, hc'_mem.2.le.trans hc_le_half⟩, Z', Φ', hFlow', hag', hOrb'⟩
+    exact not_lt_of_ge (csInf_le hBdd hc'_reach) hc'_mem.2
+  -- Extract a witness `q_pos ∈ S.Q` with `0 < X₃ q_pos` from `S.isConnected_openErgoregion`
+  obtain ⟨x_pos, hx_pos_Q, hx_pos_X⟩ := S.isConnected_openErgoregion.nonempty
+  let q_pos : Vec3 := spatialProj4 x_pos
+  have hq_pos_Q : q_pos ∈ S.Q := hx_pos_Q
+  have hq_pos_X : 0 < X₃ q_pos := by
+    have hsp : x_pos = spacetimePoint4 (x_pos 0) q_pos :=
+      (spacetimePoint4_spatialProj4_e4 x_pos).symm
+    have hX_eq : X x_pos = X₃ q_pos := by
+      conv_lhs => rw [hsp]
+      exact S.killingNorm_stationary_spacetimePoint4_eq (S.Q_sub_Ω₃ hq_pos_Q) (x_pos 0)
+    rwa [← hX_eq]
+  refine S.nontrappingFreeErgoregionExtension_of_threshold_sweeps C G.axis_horizon_point ?_
+  intro ε hε
+  have hε_eff : 0 < min ε (X₃ q_pos) := lt_min hε hq_pos_X
+  have hInf_lt : c_star < min ε (X₃ q_pos) := by rw [hc_eq_zero]; exact hε_eff
+  obtain ⟨δ, hδ_mem, hδ_lt⟩ := (csInf_lt_iff hBdd hS_ne).mp hInf_lt
+  obtain ⟨Z_δ, Φ_δ, hFlow_Uδ, hag_Uδ, hOrb_Uδ⟩ := hδ_mem.2
+  let W_δ : Set Vec3 := {q ∈ S.Q | δ < X₃ q}
+  have hWδ_open : IsOpen W_δ :=
+    (hX₃_cd.continuousOn.mono S.Q_sub_Ω₃).isOpen_inter_preimage S.isOpen_Q isOpen_Ioi
+  have hWδ_sub_Q : W_δ ⊆ S.Q := fun _ hq => hq.1
+  have hWδ_sub_U : W_δ ⊆ U_c δ := Set.subset_union_right
+  have hq_pos_Wδ : q_pos ∈ W_δ := ⟨hq_pos_Q, lt_of_lt_of_le hδ_lt (min_le_right _ _)⟩
+  have hWδ_maps : ∀ θ : ℝ, MapsTo (Φ_δ θ) (stationaryCylinder4 W_δ) (stationaryCylinder4 W_δ) := by
+    intro θ x hx
+    have hx_U : x ∈ stationaryCylinder4 (U_c δ) := hWδ_sub_U hx
+    have hΦ_U : Φ_δ θ x ∈ stationaryCylinder4 (U_c δ) := hFlow_Uδ.flow_maps θ hx_U
+    refine ⟨hUc_sub_Q δ hΦ_U, ?_⟩
+    obtain ⟨_, _, hX_eq, _⟩ :=
+      S.orbitArea_and_killingNorm_along_stationaryPeriodicFlow (hUc_open δ) (hUc_sub_Q δ)
+        hFlow_Uδ hx_U θ
+    have hx_sp : x = spacetimePoint4 (x 0) (spatialProj4 x) :=
+      (spacetimePoint4_spatialProj4_e4 x).symm
+    have hX_x : X x = X₃ (spatialProj4 x) := by
+      conv_lhs => rw [hx_sp]
+      exact S.killingNorm_stationary_spacetimePoint4_eq (S.Q_sub_Ω₃ hx.1) (x 0)
+    dsimp only [X₃, X] at hX_x ⊢; rw [hX_eq, hX_x]; exact hx.2
+  have hUδ_conn : IsConnected (U_c δ) :=
+    hUc_conn hδ_mem.1.1.le (hδ_mem.1.2.trans (half_le_self hδ_pos.le))
+  have hFlow_Wδ : IsStationaryEffectivePeriodicFlow4 Z_δ Φ_δ S.g (stationaryCylinder4 W_δ) :=
+    stationaryPeriodicFlow_restrict hWδ_sub_U hFlow_Uδ hWδ_maps
+      (fun θ hθ => effective_on_nonempty_open_subset_of_connected
+        (hUc_open δ) hUδ_conn hWδ_open ⟨q_pos, hq_pos_Wδ⟩ hWδ_sub_U
+        (fun μ ν => (S.horizon_data.vacuum.smooth μ ν).mono fun _ hz =>
+          S.Q_sub_Ω₃ (hUc_sub_Q δ hz))
+        (fun z hz => S.horizon_data.vacuum.lorentzian z (S.Q_sub_Ω₃ (hUc_sub_Q δ hz)))
+        hFlow_Uδ hθ)
+  refine ⟨δ, W_δ, W2_s1, Z_δ, Φ_δ,
+    ⟨hδ_mem.1.1, lt_of_lt_of_le hδ_lt (min_le_left _ _)⟩,
+    hWδ_open, hWδ_sub_Q, hW2_s1_open, hH_W2_s1, hW2_s1_sh.trans G.W_shell_sub,
+    hFlow_Wδ,
+    fun q hq => ⟨lt_trans hδ_mem.1.1 hq.2,
+      hOrb_Uδ q (hWδ_sub_U hq) (lt_trans hδ_mem.1.1 hq.2).le⟩,
+    Subset.rfl,
+    fun x hx => hag_Uδ x ⟨hx.1, Or.inr hx.2⟩⟩
+
+end TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension
