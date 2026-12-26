@@ -2646,7 +2646,7 @@ theorem forward_direction {n : ℕ} (A : GradedPoincareDualityAlgebra n) (KA : S
       exact ⟨hConeB, hKPB⟩
     | tensor C' KC' _ _ hTen ihX ihY =>
       exact kahlerPackage_of_isTensorProduct ihX.1 ihX.2 ihY.1 ihY.2 hTen
-    | cut L C' KC' _ hL _ hCut ihX =>
+    | cut L C' KC' _ hL hCut ihX =>
       exact kahlerPackage_of_isHyperplaneCut ihX.1 ihX.2 hL hCut
   intro m C KC hTC
   exact (hall m C KC hTC).2.1

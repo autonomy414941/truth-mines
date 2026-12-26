@@ -16,9 +16,8 @@ public import Mathlib.Topology.Order.Compact
 
 This module proves graded isomorphism invariance of `IsOpenConvexCone` and `SatisfiesKahlerPackage`
 and establishes an elementary, differential-equation-free proof of Cattani's hyperplane-section
-Kähler descent theorem (resolving Open Problem 5.3 of P. Macias Marques, C. McDaniel, and
-A. Seceleanu, *Int. Math. Res. Not.* 2025(13), `rnaf183`, communicated by J. Huh, for arbitrary
-graded Poincaré duality `ℝ`-algebras): if `(X, KX)` satisfies the single-polarization Kähler
+Kähler descent theorem (the descent step for Problem 5.1 in Macias Marques,
+McDaniel, Seceleanu and Watanabe, arXiv:2208.05653v4): if `(X, KX)` satisfies the single-polarization Kähler
 package (`HL` and `HR`) on an open convex cone `KX` and `L₀ ∈ KX`, then every hyperplane section
 `(C, KC)` satisfying `IsHyperplaneCutGPDA X KX L₀ C KC` also satisfies `IsOpenConvexCone KC` and
 `SatisfiesKahlerPackage C KC`.
@@ -1193,30 +1192,21 @@ theorem hr_along_hl_segment {m : ℕ} (C : GradedPoincareDualityAlgebra m)
     have hsub_ne : (⟨z, hz⟩ : C.piece k) ≠ 0 := fun h0 => hzne (congrArg Subtype.val h0)
     exact hs₀_S.2 ⟨z, hz⟩ hsub_ne hprim
 
-/-- **Elementary Proof of Cattani's Hyperplane-Section Kähler Descent Theorem**:
-For every graded Poincaré duality `ℝ`-algebra `X` of formal dimension `m + 1`, every open convex
-cone `KX ⊆ X.piece 1` on which `X` satisfies the single-polarization Kähler package (`HL` and `HR`),
-every `L₀ ∈ KX`, and every `(C, KC)` satisfying `IsHyperplaneCutGPDA X KX L₀ C KC`, `KC` is an open
-convex cone and `(C, KC)` satisfies the full Kähler package (`HL` and `HR`). -/
-theorem kahlerPackage_of_isHyperplaneCut {m : ℕ}
+/-- The hyperplane descent uses only convexity. At a boundary point of the parameter set,
+one may extend the segment a little in the open Hard Lefschetz locus on the quotient. -/
+theorem kahlerPackage_of_convex_hyperplaneCut {m : ℕ}
     {X : GradedPoincareDualityAlgebra (m + 1)} {KX : Set (X.piece 1)}
     {L₀ : X.piece 1} {C : GradedPoincareDualityAlgebra m} {KC : Set (C.piece 1)}
-    (hCone : IsOpenConvexCone KX) (hKP : SatisfiesKahlerPackage X KX)
+    (hCone : Convex ℝ KX) (hKP : SatisfiesKahlerPackage X KX)
     (hL₀ : L₀ ∈ KX)
     (hCut : IsHyperplaneCutGPDA X KX L₀ C KC) :
-    IsOpenConvexCone KC ∧ SatisfiesKahlerPackage C KC := by
+    SatisfiesKahlerPackage C KC := by
   classical
   rcases hCut with ⟨q, _, hker, hpiece, hdeg, hKC⟩
   let q1 : X.piece 1 →ₗ[ℝ] C.piece 1 :=
     { toFun := fun x => ⟨q x.1, by rw [hpiece 1]; exact ⟨x.1, x.2, rfl⟩⟩
       map_add' := fun x y => by ext; exact map_add q x.1 y.1
       map_smul' := fun c x => by ext; exact map_smul q c x.1 }
-  have hq1_surj : Function.Surjective q1 := by
-    intro y
-    have hy : (y : C.Carrier) ∈ (X.piece 1).map q.toLinearMap := by
-      rw [← hpiece 1]; exact y.2
-    rcases hy with ⟨x, hx, hxy⟩
-    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   have hKC_img : KC = q1 '' KX := by
     ext y
     rw [hKC]
@@ -1225,10 +1215,6 @@ theorem kahlerPackage_of_isHyperplaneCut {m : ℕ}
       exact ⟨x, hx, Subtype.ext hyx.symm⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨x, hx, rfl⟩
-  have hCone_KC : IsOpenConvexCone KC := by
-    rw [hKC_img]
-    exact isOpenConvexCone_map_surjective q1 hq1_surj hCone
-  refine ⟨hCone_KC, ?_⟩
   let M₀ : C.piece 1 := q1 L₀
   have hBase_HL : SatisfiesHardLefschetz C {M₀} := by
     intro k hk M hM
@@ -1335,7 +1321,7 @@ theorem kahlerPackage_of_isHyperplaneCut {m : ℕ}
       hr_along_hl_segment C M₀ (q1 L₁) ht₀_pos hHL_before hBase_HR
     let L_crit : X.piece 1 := (1 - t₀) • L₀ + t₀ • L₁
     have hL_crit_mem : L_crit ∈ KX :=
-      hCone.2.1 hL₀ hL₁ (sub_nonneg.mpr ht₀_mem.1.2) ht₀_mem.1.1 (sub_add_cancel 1 t₀)
+      hCone hL₀ hL₁ (sub_nonneg.mpr ht₀_mem.1.2) ht₀_mem.1.1 (sub_add_cancel 1 t₀)
     let M_crit : C.piece 1 := γ t₀
     have hM_crit_eq : (M_crit : C.Carrier) = q (L_crit : X.Carrier) := by
       change (1 - t₀) • q (L₀ : X.Carrier) + t₀ • q (L₁ : X.Carrier) =
@@ -1677,49 +1663,88 @@ theorem kahlerPackage_of_isHyperplaneCut {m : ℕ}
         rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hhalf_pos]
         linarith
       exact not_lt_of_ge (hH1_nonneg (ε / 2) hhalf_pos) (hball hhalf_mem)
-  -- Step 2: Propagate Hodge–Riemann across KC using openness of KX and hr_along_hl_segment
+  -- Step 2: Propagate Hodge–Riemann to the closed endpoint using openness of the determinant locus
   refine ⟨hHL_KC, ?_⟩
   intro k hk M₁ hM₁
   rw [hKC_img] at hM₁
   rcases hM₁ with ⟨L₁, hL₁, rfl⟩
-  let _ : TopologicalSpace (X.piece 1) := moduleTopology ℝ (X.piece 1)
-  have _ : IsModuleTopology ℝ (X.piece 1) := ⟨rfl⟩
-  have _ : ContinuousAdd (X.piece 1) := ModuleTopology.continuousAdd ℝ (X.piece 1)
-  have _ : ContinuousSMul ℝ (X.piece 1) := ModuleTopology.continuousSMul ℝ (X.piece 1)
-  let segX : ℝ → X.piece 1 := fun s => (1 - s) • L₀ + s • L₁
-  have hsegX_cont : Continuous segX :=
-    ((continuous_const.sub continuous_id).smul continuous_const).add
-      (continuous_id.smul continuous_const)
-  have h1_mem : (1 : ℝ) ∈ segX ⁻¹' KX := by simpa [segX] using hL₁
-  have hpre_open : IsOpen (segX ⁻¹' KX) := hCone.1.preimage hsegX_cont
-  rcases Metric.mem_nhds_iff.mp (hpre_open.mem_nhds h1_mem) with ⟨δ, hδ, hball⟩
+  let γ : ℝ → C.piece 1 := fun s => (1 - s) • M₀ + s • q1 L₁
+  let f : ℝ → ℝ := fun s => ∏ j ∈ Finset.range (m + 1), lefschetzDet C j (γ s)
+  have hfc : Continuous f :=
+    continuous_finsetProd _ fun j _ =>
+      continuous_lefschetzDet_line C j M₀ (q1 L₁)
+        (fun t => 1 - t) id (continuous_const.sub continuous_id) continuous_id
+  have hline : ∀ s ∈ Set.Icc (0 : ℝ) 1, SatisfiesHardLefschetz C {γ s} := by
+    intro s hs j hj M hM
+    rw [Set.mem_singleton_iff] at hM
+    subst M
+    apply hHL_KC j hj
+    rw [hKC_img]
+    refine ⟨(1 - s) • L₀ + s • L₁, hCone hL₀ hL₁
+      (sub_nonneg.mpr hs.2) hs.1 (sub_add_cancel 1 s), ?_⟩
+    simp only [map_add, map_smul, γ, M₀]
+  have h1 : f 1 ≠ 0 :=
+    (satisfiesHardLefschetz_singleton_iff_prod_lefschetzDet_ne_zero C (γ 1)).mp
+      (hline 1 ⟨zero_le_one, le_rfl⟩)
+  have hpre_open : IsOpen {s | f s ≠ 0} := isOpen_ne_fun hfc continuous_const
+  rcases Metric.mem_nhds_iff.mp (hpre_open.mem_nhds h1) with ⟨δ, hδ, hball⟩
   let T : ℝ := 1 + δ / 2
   have hT_pos : 0 < T := by dsimp [T]; linarith
   have hHL_seg : ∀ s ∈ Set.Ico (0 : ℝ) T,
       SatisfiesHardLefschetz C {(1 - s) • M₀ + s • q1 L₁} := by
     intro s hs
-    have hs_KX : segX s ∈ KX := by
-      by_cases hs1 : s ≤ 1
-      · exact hCone.2.1 hL₀ hL₁ (sub_nonneg.mpr hs1) hs.1 (sub_add_cancel 1 s)
-      · push Not at hs1
-        apply hball
+    by_cases hs1 : s ≤ 1
+    · exact hline s ⟨hs.1, hs1⟩
+    · push Not at hs1
+      apply (satisfiesHardLefschetz_singleton_iff_prod_lefschetzDet_ne_zero C (γ s)).mpr
+      have hmem : s ∈ Metric.ball (1 : ℝ) δ := by
         rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith : 0 < s - 1)]
         dsimp [T] at hs
         linarith [hs.2]
-    have hmap_mem : (1 - s) • M₀ + s • q1 L₁ ∈ KC := by
-      rw [hKC_img]
-      refine ⟨segX s, hs_KX, ?_⟩
-      change q1 ((1 - s) • L₀ + s • L₁) = (1 - s) • q1 L₀ + s • q1 L₁
-      rw [map_add, map_smul, map_smul]
-    intro j hj M' hM'
-    rw [Set.mem_singleton_iff] at hM'
-    subst hM'
-    exact hHL_KC j hj _ hmap_mem
+      exact hball hmem
   have hHR_1 := hr_along_hl_segment C M₀ (q1 L₁) hT_pos hHL_seg hBase_HR
     1 ⟨zero_le_one, by dsimp [T]; linarith⟩
   have h1_eq : (1 - (1 : ℝ)) • M₀ + (1 : ℝ) • q1 L₁ = q1 L₁ := by simp
   rw [h1_eq] at hHR_1
   exact hHR_1 k hk (q1 L₁) (Set.mem_singleton _)
+
+/-- **Elementary Proof of Cattani's Hyperplane-Section Kähler Descent Theorem**:
+For every graded Poincaré duality `ℝ`-algebra `X` of formal dimension `m + 1`, every open convex
+cone `KX ⊆ X.piece 1` on which `X` satisfies the single-polarization Kähler package (`HL` and `HR`),
+every `L₀ ∈ KX`, and every `(C, KC)` satisfying `IsHyperplaneCutGPDA X KX L₀ C KC`, `KC` is an open
+convex cone and `(C, KC)` satisfies the full Kähler package (`HL` and `HR`). -/
+theorem kahlerPackage_of_isHyperplaneCut {m : ℕ}
+    {X : GradedPoincareDualityAlgebra (m + 1)} {KX : Set (X.piece 1)}
+    {L₀ : X.piece 1} {C : GradedPoincareDualityAlgebra m} {KC : Set (C.piece 1)}
+    (hCone : IsOpenConvexCone KX) (hKP : SatisfiesKahlerPackage X KX)
+    (hL₀ : L₀ ∈ KX)
+    (hCut : IsHyperplaneCutGPDA X KX L₀ C KC) :
+    IsOpenConvexCone KC ∧ SatisfiesKahlerPackage C KC := by
+  classical
+  have hgen := kahlerPackage_of_convex_hyperplaneCut hCone.2.1 hKP hL₀ hCut
+  rcases hCut with ⟨q, _, _, hpiece, _, hKC⟩
+  let q1 : X.piece 1 →ₗ[ℝ] C.piece 1 :=
+    { toFun := fun x => ⟨q x.1, by rw [hpiece 1]; exact ⟨x.1, x.2, rfl⟩⟩
+      map_add' := fun x y => by ext; exact map_add q x.1 y.1
+      map_smul' := fun c x => by ext; exact map_smul q c x.1 }
+  have hq1_surj : Function.Surjective q1 := by
+    intro y
+    have hy : (y : C.Carrier) ∈ (X.piece 1).map q.toLinearMap := by
+      rw [← hpiece 1]; exact y.2
+    rcases hy with ⟨x, hx, hxy⟩
+    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
+  have hKC_img : KC = q1 '' KX := by
+    ext y
+    rw [hKC]
+    constructor
+    · rintro ⟨x, hx, hyx⟩
+      exact ⟨x, hx, Subtype.ext hyx.symm⟩
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨x, hx, rfl⟩
+  have hCone_KC : IsOpenConvexCone KC := by
+    rw [hKC_img]
+    exact isOpenConvexCone_map_surjective q1 hq1_surj hCone
+  exact ⟨hCone_KC, hgen⟩
 
 end CattaniHyperplaneDescent
 

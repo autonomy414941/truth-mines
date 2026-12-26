@@ -23,25 +23,6 @@ namespace TruthMines.Results.TensorialHodgeRiemannCharacterization
 
 open scoped BigOperators DirectSum
 
-/-- Mixed Hard Lefschetz property (`MHL`) for `(A, K)`: for `0 ≤ 2k ≤ n` and every
-`(n - 2k)`-tuple `L : Fin (n - 2k) → A.piece 1` in `K`, multiplication by `∏ i, L i` is a
-bijection `A.piece k → A.piece (n - k)`. -/
-def SatisfiesMixedHardLefschetz {n : ℕ} (A : GradedPoincareDualityAlgebra n)
-    (K : Set (A.piece 1)) : Prop :=
-  ∀ k : ℕ, 2 * k ≤ n → ∀ L : Fin (n - 2 * k) → A.piece 1,
-    (∀ i, L i ∈ K) →
-      IsLefschetzMultiplier A k (∏ i : Fin (n - 2 * k), (L i : A.Carrier))
-
-/-- Mixed Hodge–Riemann bilinear relations (`MHR`) for `(A, K)`. -/
-def SatisfiesMixedHodgeRiemann {n : ℕ} (A : GradedPoincareDualityAlgebra n)
-    (K : Set (A.piece 1)) : Prop :=
-  ∀ k : ℕ, 2 * k ≤ n → ∀ (L₀ : A.piece 1) (L : Fin (n - 2 * k) → A.piece 1),
-    L₀ ∈ K → (∀ i, L i ∈ K) → ∀ z ∈ A.piece k,
-      z ≠ 0 →
-      (L₀ : A.Carrier) * (∏ i : Fin (n - 2 * k), (L i : A.Carrier)) * z = 0 →
-        0 < (-1 : ℝ) ^ k *
-          A.deg ((∏ i : Fin (n - 2 * k), (L i : A.Carrier)) * z * z)
-
 section HyperplaneCut
 
 variable {n : ℕ} (A : GradedPoincareDualityAlgebra (n + 1)) (L : A.piece 1)
@@ -450,7 +431,7 @@ theorem satisfiesMixedHardLefschetz_of_tensorCutHardLefschetz
     let X' := cutGPDA X Lfirst hLfirst_pos
     let KX' := cutCone X Lfirst KX hLfirst_pos
     have hTC' : TensorCutClosure A₀ KA₀ m' X' KX' :=
-      TensorCutClosure.cut Lfirst X' KX' hTC hLfirst_mem hLfirst_pos
+      TensorCutClosure.cut Lfirst X' KX' hTC hLfirst_mem
         (isHyperplaneCutGPDA_cutGPDA X Lfirst KX hLfirst_pos)
     have hCone' : IsOpenConvexCone KX' := isOpenConvexCone_cutCone X Lfirst hCone hLfirst_pos
     have hOrient' : ∃ M₀ ∈ KX', 0 < X'.deg ((M₀ : X'.Carrier) ^ m') := by
