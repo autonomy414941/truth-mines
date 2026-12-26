@@ -58,7 +58,7 @@ theorem verticalCurveCycle_self (t : Γ(X,⊤)) (a : X.functionFieldˣ) (x : X) 
   change verticalCurveCycle s t a a x z = 0
   omega
 
-private theorem ord_regular_of_mem_basicOpen (b : Γ(X,⊤)) (hb : b ≠ 0)
+theorem ord_regular_of_mem_basicOpen (b : Γ(X,⊤)) (hb : b ≠ 0)
     (x : X) (hx : x ∈ X.basicOpen b) : X.ord (regularFunctionUnit b hb).val x = 0 := by
   obtain hunit := (X.mem_basicOpen b x trivial).mp hx
   let R := X.presheaf.stalk x
