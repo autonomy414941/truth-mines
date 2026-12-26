@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PositiveTwists.GammaLog
+public import TruthMines.Core.NumberTheory.Automorphic.HeckeConverse.Gamma
 
 /-! # Uniform horizontal majorants and the gain of arbitrary powers in a vertical strip -/
 
@@ -18,13 +19,6 @@ namespace Growth
 open scoped Classical
 
 variable {q : ℕ} {s z : ℂ} {ℓ : Nat.Primes}
-
-theorem gamma_le (hz : 0 < z.re) : ‖Gamma z‖ ≤ Real.Gamma z.re := by
-  rw [Gamma_eq_integral hz, GammaIntegral, Real.Gamma_eq_integral hz]
-  refine (norm_integral_le_integral_norm _).trans_eq ?_
-  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-  rw [norm_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, norm_cpow_eq_rpow_re_of_pos ht,
-    sub_re, one_re]
 
 theorem gamma_bounded : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, ∀ y : ℝ, 1/4 ≤ y →
     y ≤ 5/4 + n → Real.Gamma y ≤ C * (1+y)^n := by
@@ -58,7 +52,7 @@ theorem gamma_bounded : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, ∀ y : ℝ, 1/4 �
 theorem gamma_decay (n : ℕ) (hz : 0 < z.re) :
     ‖z‖^n * ‖Gamma z‖ ≤ Real.Gamma (z.re+n) := by
   induction n generalizing z with
-  | zero => simpa using gamma_le hz
+  | zero => simpa using TruthMines.Core.NumberTheory.Automorphic.HeckeConverse.norm_Gamma_le_real hz
   | succ n ih =>
     have hn : z ≠ 0 := by rintro rfl; simp at hz
     have hh := ih (z := z+1) (by rw [add_re, one_re]; linarith)

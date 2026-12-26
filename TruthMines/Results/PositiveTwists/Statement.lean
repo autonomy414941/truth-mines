@@ -105,8 +105,9 @@ def Passes (b : ℕ) (U a : ℝ) (move : Bool) (V : Nat.Primes → Multiset ℂ)
     (∀ s : ℂ, s.re ≠ 1/2 → F t w s = 0 → deriv (F t w) s ≠ 0)
 
 /-- All finite parameters are simple, self-dual, unitary and of determinant
-one. The final equality is positivity of the logarithmic numerators of the
-untwisted self Rankin–Selberg product, the product of the two square rows. -/
+one. The final equality records the standard trace identity for the
+self Rankin–Selberg product. Nonnegativity follows from self-duality
+and gives no independent constraint. -/
 def Parameters (b : ℕ) (Z : Nat.Primes → Set ℂ) (V : Nat.Primes → Multiset ℂ) : Prop :=
   ∀ p, (V p).card = 2*b ∧ (V p).Nodup ∧
     (∀ u ∈ V p, ‖u‖ = 1 ∧ u ∉ Z p) ∧ (V p).map conj = V p ∧ (V p).prod = 1 ∧

@@ -5,7 +5,7 @@
 \definecolor{pine}{HTML}{104F5C}
 \definecolor{blue}{HTML}{176A89}
 \definecolor{gray}{HTML}{536370}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={A real zero pair with the Rankin--Selberg pole, both squares and character twists}}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={A real zero pair with both square equations and the Rankin--Selberg pole}}
 \newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
 \setlength{\parskip}{2pt}
 \setlength{\parindent}{0pt}
@@ -33,349 +33,48 @@
 \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt}
 \setlength{\belowdisplayshortskip}{5pt}
-{\color{pine}\LARGE\bfseries A real zero pair with the Rankin--Selberg pole, both squares and character twists\par}
+{\color{pine}\LARGE\bfseries A real zero pair with both square equations and the Rankin--Selberg pole\par}
 \vspace{5pt}
-\textbf{Abstract.} We test a possible route to the generalized Riemann hypothesis for standard automorphic \(L\)-functions. Fix a bound on the tensor degree and a bound on the degrees of the base fields. We construct self-dual, everywhere tempered admissible representations of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\), spherical at every place, which pass the functional equation, continuation and growth tests for all these operations and for every finite-order Hecke twist over all the indicated fields. The self Rankin--Selberg product has its simple pole, nonnegative logarithmic coefficients and only critical-line zeros. The symmetric and exterior squares have only critical-line zeros. Every nontrivial finite-order twist of the standard function over each field has only critical-line zeros. The untwisted standard completion has exactly two zeros off the line, simple and real, at \(2/5\) and \(3/5\). There is no cuspidal representation agreeing at almost all primes. A second construction works in each sufficiently large even rank, before specifying any range of twist conductors, using only Dirichlet characters. At every prime its eigenvalues can be required to be distinct and to avoid any prescribed countable set. The construction gives an obstruction to proving GRH from these analytic and positivity inputs alone.
+\textbf{Abstract.} We strengthen the existence theorem of Rubinstein and collaborators {[}Ru, Corollary 1.6{]} in a different range of degrees. Even with the correct simple self Rankin--Selberg pole, global functional equations for \textbf{both} squares and critical-line zeros of all auxiliary functions, a tempered balanced analytic \(L\)-function can have exactly two zeros off the line. We prescribe their positions. The rank can be fixed before prescribing any finite bound on twist conductors. Each example passes the simultaneous tests for every primitive conductor coprime to a chosen odd prime \(\ell\). The construction uses the quadratic character modulo \(\ell\) and the missing twist by that character detects it. The result concerns a proposed analytic route to automorphic GRH. It says nothing adverse about the zero distribution of genuine cusp forms.
 
-\section{1. Result and scope}\label{result-and-scope}
+\section{1. Statement}\label{statement}
 
-The question here is whether a class of analytic tests is strong enough to force the critical line. The negative answer concerns a proposed method of proof. GRH for genuine cuspidal representations remains open.
-
-Fix integers \(r\ge2\) and \(m\ge1\). A unitary unramified parameter at \(p\) is a multiset of eigenvalues of a unitary matrix \(V_p\). A spherical parameter at infinity is a sum of characters \(|\cdot|^{it_j}\) of \(\mathbb R^\times\). These specify irreducible tempered spherical generic local representations by normalized induction. We use arithmetic Frobenius and the convention that the exponent \(it\) translates an \(L\)-function to \(L(s+it)\). The local parameters we use take values in an orthogonal group. At finite places one may take real orthogonal matrices representing the conjugacy classes.
-
-For a finite extension \(K/\mathbb Q\) let \(\Pi_K\) denote \textbf{restriction of these local parameters}. At a place above \(p\) of residue degree \(f\) the matrix is \(V_p^f\), including at ramified places of \(K\). At infinity restrict the Weil parameters. No assertion of global automorphic base change is part of this notation.
-
-Let \(R\) be any complex representation obtained as a subrepresentation of a finite sum of tensor powers of the defining representation of \(\mathrm O_d\) of degrees from \(0\) to \(r\). This includes all Schur functors of degree at most \(r\) and all the constituents after restriction to \(\mathrm O_d\). The test over \(K\) is \[
- \Lambda_K(s,R(\Pi_K)\otimes\eta)
-\] with \textbf{every} finite-order Hecke character \(\eta\) of \(K\), including the trivial character. We use the primitive local factors, the archimedean factors, and the absolute conductor to the power \(s/2\). Twisting further by a power of the absolute norm just translates the assertions. The root number is always the product of the usual local root numbers, with the standard global additive character.
-
-\textbf{Theorem 1.} For each \(m,r\) as above, in arbitrarily large prime dimensions \(d\) there exists an irreducible admissible representation \(\Pi\) of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\) with the following properties.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  It is everywhere spherical, tempered, generic locally and self-dual, of trivial central character. At infinity its parameters are the distinct numbers \(ijL\) with \(|j|\le (d-1)/2\) for a sufficiently large real \(L\). At each prime the eigenvalues can all be taken distinct.
-\item
-  For \textbf{every} \([K:\mathbb Q]\le m\), \(R\) and \(\eta\) above, the completion has the expected functional equation with its contragredient. After removal of poles at \(0,1\) it is entire of order at most one and bounded in fixed vertical strips. The finite part is polynomially bounded there away from its poles. The orders of the possible poles at \(0,1\) are equal and given in (1) below.
-\item
-  In the open strip the only zeros off \(\Re s=1/2\) are at \(s=2/5,3/5\), each with multiplicity \[
-   [R:\mathrm{Std}]\,1_{\eta=1}.
-  \] Here a multiplicity of zero means absence. There are no further zeros or poles of the completion outside the critical line, apart from the specified poles at \(0,1\).
-\item
-  For \(R=\mathrm{Std}\) and \(\wedge^2\) the functions are entire. For \(\operatorname{Sym}^2\) and \(\mathrm{Std}\otimes\mathrm{Std}^\vee\) the only poles are simple poles at \(0,1\) for the trivial twist. In particular the untwisted self Rankin--Selberg product has nonnegative logarithmic coefficients. The product and all its finite-order twists satisfy the critical-line assertion. Nonnegativity is asserted for the untwisted self-product only.
-\item
-  No cuspidal representation of \(\mathrm{GL}_d(\mathbb A_\mathbb Q)\) has these local parameters at almost all primes.
-\end{enumerate}
-
-There is a second choice, with the \textbf{same} \(d\), archimedean parameters, conductors, root numbers and pole orders, for which every zero in all the tests lies on the line. This also holds with any fixed \(0<a<1/6\) in place of \(1/10\) in the first construction, giving the two off-line positions \(1/2\pm a\).
-
-Here is the general pole formula. In the stable range label orthogonal irreducibles by partitions \(\lambda\) of size \(\le r\). Write \(R_h\) for the representation with the same multiplicities in dimension \(h\) in that range. We construct a fixed orthogonal finite-image Galois representation \(\rho\) of dimension \(h\) independently of \(d\). With \(\tau_\eta\) denoting induction of \(\eta\) from \(K\) to \(\mathbb Q\) by class field theory, the common pole order is \[
- \dim\big(R_h(\rho)\otimes\tau_\eta\big)^{G_\mathbb Q}. \tag{1}
-\] Thus the pole formula is coherent under direct sums, duals and tensor products within the tested degrees. It does not assert absence of extra invariants in arbitrarily high powers.
-
-For example, take any finite list over one allowed field of finite-order characters and twists of \(\Pi_K\) by such characters. All the pair products with the duals have the expected simple diagonal pole and no other poles for distinct rows, identifying equal rows. For any direct sum of rows the logarithm of its self Rankin--Selberg product has nonnegative coefficients at \textbf{all} finite places. Indeed on restriction to inertia the summands at a place split according to their scalar inertial characters. The trace of a Frobenius power on the inertia invariants of the tensor product with the dual is the sum over these blocks of the squared absolute values of the corresponding traces. This proves positivity including at the ramified primes. The same argument applies to higher tensor rows when the degrees fit, with the invariant multiplicities (1).
-
-The theorem rules out deductions using just this package of local and analytic facts for unrestricted rank. The tensor depth and the base-field degree bound are arbitrary \textbf{before} the rank is chosen. We make no such assertion about tests whose rank or tensor depth grows with \(d\), about all cuspidal twisting representations, or about trace identities on a global automorphic quotient.
-
-\subsection{1.1. Comparison with existing constructions}\label{comparison-with-existing-constructions}
-
-\textbf{External problem.} We address the analytic approach to automorphic GRH from local Euler data and functional equations. Two published formulations delimit the question. Farmer, Pitale, Ryan and Schmidt {[}FPRS, §2.1, Axioms 1--5, Theorem 3.1{]} specify tempered balanced analytic \(L\)-functions including the conditions on bad factors, the central character and its parity. Piatetski-Shapiro's converse conjecture {[}GI, Conjecture 13.1, citing Cogdell--Piatetski-Shapiro, p.~166{]} asks for quasi-automorphy from niceness of every character twist. The latter conjecture has already been refuted in {[}GI, Corollary 13.2{]}. The Selberg-class critical-line assertion has also been refuted. What remains to be tested is whether the simultaneous evidence normally supplied by the self Rankin--Selberg product and the two squares, in addition to the entire twist package of the converse conjecture, is sufficient even just for \textbf{zero location}. Our examples show that it is insufficient, even after imposing the critical-line assertion on those auxiliary functions themselves.
-
-For clarity, the standard row over \(\mathbb Q\) in Theorem 1 satisfies all five {[}FPRS{]} axioms. Axiom 1 follows by absolute convergence of the Euler logarithm and its geometric factors, and by continuation. Axiom 2 follows with conductor one from assertion 2 and the gamma computation in §4. At every finite prime the reciprocal polynomial has constant term one, degree \(d\), unit roots and leading coefficient \((-1)^d\). The real shifts have real part zero and sum zero. This verifies Axioms 3--5. For a primitive Dirichlet twist of conductor \(q\), the conductor is \(q^d\), the polynomial becomes one at divisors of \(q\), and the central character on units is \(\eta^d\), of parity \((-1)^{de_\eta}\) with \(e_\eta\) the parity exponent. The archimedean translates acquire \(e_\eta\), as required. All character twists in {[}GI, Conjecture 13.1{]} are covered by adding complex translations of \(s\). The off-line zeros therefore occur within the axioms even with these extra tests. We do not assume or infer primitivity in the analytic class.
-
-The nonnegativity by itself is automatic for unitary parameters in the indicated self-products. The additional conditions are the \textbf{simple pole}, the two individual square functional equations, the shared local data, and the simultaneous zero assertions. Already for \(m=1\) the identity of residues for the three rows fails at a fixed point of linearization. Inverting the conditioned averages supplies that identity, while the extra logarithms in (14) are required to violate the critical line. Theorem 3 below keeps the rank fixed before choosing any range of twist conductors at the price of an explicit excluded prime. It gives a separate obstruction using only Dirichlet \(L\)-functions.
-
-Our starting point is the reflection construction of Gu and Iskander {[}GI, Proposition 10.1{]}. Their Theorem 1.4 and Corollary 13.2 give counterexamples to converse or orthogonality statements with full Dirichlet twisting. The functions in those all-twist theorems have all their zeros on the line. Corollary 13.2 chooses one of the symmetric and alternating powers in each degree, and its small standard prime coefficients give a bounded diagonal sum. Their examples violating RH for the Selberg class have different conclusions. The work directed by Henriksson {[}He, Main Theorem{]} obtains a degree-25 Selberg-class example with a nonreal pair in the right half of the strip and unit-circle Euler roots. Rubinstein and collaborators {[}Ru, Theorem 1.5(ii)--(iv) and Corollary 1.6{]} already establish a real zero to the right of the line under all five {[}FPRS{]} axioms in degree four, with \(\sum_p |a(p)|^2/p<\infty\) in the construction of Theorem 1.5. Neither result gives the simultaneous twist and square equations here. Andiles {[}An{]} proves simultaneous interpolation for coefficient powers and controls prime correlations. None of these results supplies the real pair together with the simple Rankin pole, both squares and the full set of bounded-degree field tests here. We make no claim of Selberg-class primitivity.
-
-More precisely, Theorem 3 strengthens the existence conclusion of {[}Ru, Corollary 1.6{]} in a different degree range. It specifies the \textbf{entire} off-axis divisor of an entire tempered balanced standard completion, simultaneously imposing the true square laws, analytic continuation and the simple diagonal pole, all tests of conductor coprime to any one preassigned odd prime, and arbitrary countable exclusions at the finite places. It gives the same {[}FPRS{]} verification as above in even degree. In {[}GI, Theorem 4.3{]} the diagonal prime sum is \(\log\log x+O(1)\) but the formal self convolution has \(\Re s=1\) as a natural boundary. Our self convolution continues and has the pole required in the cuspidal case. The separate analytic laws for both square rows do not follow just from that continuation. Compare {[}An, §15{]}. This is a simultaneous strengthening of the analytic counterexamples under additional Rankin--Selberg tests. We make no improvement in the minimum degree, and Theorem 3 alone would not give all the twists in {[}GI, Conjecture 13.1{]}.
-
-The difficulty with imposing both square equations can be seen at one prime. If the trace is \(x\) and the second power sum is \(y\), the three traces are \(x,(x^2+y)/2,(x^2-y)/2\). Their differential has rank at most two. Near \(x=0\) the sum of the last two rows vanishes to first order, and the summable diagonal cannot give the Rankin pole. We vary the point of linearization with Frobenius. We invert a matrix \textbf{after averaging}, separately on every coset visible to products of the testing representations. This creates independent residues for all the required Cauchy integrals. To displace the zeros we change just one boundary datum by the logarithm of a rational function. Its two poles are chosen using the unknown solution itself. Controlling this dependence and the unsuppressed boundary datum requires a separate estimate.
-
-\section{2. Separating the residues}\label{separating-the-residues}
-
-Put \(\mathcal I=\{\lambda:1\le|\lambda|\le r\}\), the set of nonempty partitions through size \(r\). For \(n>2r\) let \(R_{\lambda,n}\) be the irreducible orthogonal representation with label \(\lambda\) in tensor degree \(|\lambda|\). We regard this as a representation of \(\mathrm O_n\) on a complex space. Write \(D_\lambda(n)\) for its dimension. For \(g\in\mathrm O_n\) put \(s_j(g)=\operatorname{tr}g^j\) and \(s(g)=(s_1,\ldots,s_r)\). In the stable range there are fixed real polynomials \[
- \operatorname{tr}R_{\lambda,n}(g)=P_\lambda(s(g)).
-\] Their top terms, giving \(s_j\) weight \(j\), are the Schur functions for \(\lambda\). Indeed the stable restriction rule {[}HTW, Theorem 1.1{]} decomposes the Schur functor into the harmonic representation with this label and terms of smaller tensor degree with dimension-independent multiplicities. Apply this by induction and use the power-sum formula for the Schur function. In particular the \(P_\lambda\) together with \(1\) form a basis of weighted degree at most \(r\). The coefficient of \(s_1^b\) for \(b=|\lambda|\) is the positive number \(\dim[\lambda]/b!\) from the symmetric group. Thus \(D_\lambda(n)\asymp_r n^b\). The representations have real characters and are self-dual. We use \[
- J(x)_{\lambda j}=\frac{\partial P_\lambda}{\partial s_j}(x).
-\]
-
-\subsection{2.1. A solvable group}\label{a-solvable-group}
-
-We construct a finite solvable group \(G\) acting on \(\mathbb R^h\) by signed permutation matrices \(\rho(g)\) and a quotient \(C\). We will need the following facts.
-
-\begin{itemize}
-\tightlist
-\item
-  Every irreducible complex representation of \(G\) is monomial, that is, induced from a linear character. Each of dimension \(\le m^2\) factors through \(C\).
-\item
-  The representation \(\rho\) is irreducible of degree \(h>\max(m^2,2r)\). In \(\rho^{\otimes2}\) the entire sum of constituents of dimension \(\le m^2\) is the invariant line in the symmetric square.
-\item
-  For \textbf{each} fiber \(c\) of \(G\to C\), the uniform average \[
-   T_c=\mathbb E_{g\mapsto c} J(s(\rho(g))) J(s(\rho(g)))^{\mathsf t} \tag{2}
-  \] is positive definite.
-\end{itemize}
-
-Choose primes \(\ell>\max(m^2,r,2)\) and \(q\equiv1\bmod \ell\) with \(q>r^2+2\). Write \(H=\mathbb F_\ell^2\) additively. On the additive group \(\Omega=\mathbb F_q^{\ell+1}\) let \(u\in H\) act diagonally, with entries \(\zeta^{a_i(u)}\), where \(\zeta\) has order \(\ell\) in \(\mathbb F_q^\times\). Use one nonzero linear form \(a_i\) from each projective line of the dual. The action has no trivial coordinate and every element fixes at least \(q\) points of \(\Omega\).
-
-Choose a multiple \(N>r(r+1)\) of \(1,\ldots,r\). Write \(B=(\mathbb Z/N)^\Omega\), \(\Xi=\Omega\times\mathbb Z/N\) and \(D=\{\pm1\}^\Xi\). Use the permutation actions in \[
- A=\Omega\rtimes H,\quad P=B\rtimes A,\quad G=D\rtimes P .
-\] Here \(A\) acts by affine transformations on the blocks \(\Omega\), \(B\) by separate cyclic translations in the blocks of \(\Xi\), and \(D\) by signs on the coordinate lines of \(\mathbb R^\Xi\). Use this signed representation \(\rho\), of dimension \(h=|\Xi|\). Map \(G\) to \[
- C=\{\pm1\}\times\mathbb Z/N\times H
-\] by the total product of signs, the sum of the translations and projection to \(H\). This map is a surjective homomorphism.
-
-We justify the assertions. The group \(A\) is supersolvable by the invariant coordinate flag and an ordinary flag in \(H\). All subgroups of \(P\) are abelian-by-supersolvable. In any such group every irreducible is monomial. In fact decompose under the abelian normal subgroup. The weights are a single orbit. If the orbit is nontrivial the representation is induced from an irreducible on a proper stabilizer, so induction on group order applies. With just one weight the image of the normal subgroup is central cyclic and the whole image is supersolvable. For completeness, a faithful nonlinear irreducible of a supersolvable group has a nonscalar abelian normal subgroup. In the nonabelian case lift a nontrivial cyclic normal subgroup of the quotient by the center, obtaining an abelian normal subgroup larger than the center. It cannot act by scalars. This gives the same induction. For \(G\) a weight of \(D\) extends trivially on its stabilizer in \(P\). Its weight space, after division by this extension, is an irreducible of that stabilizer. Inducing back proves monomiality for \(G\) as well.
-
-In dimension \(\le m^2\) the orbit of any \(D\)-weight under the translations \(\Omega\) is a singleton since \(q>m^2\). Its sign pattern is identical in all blocks. A nonconstant pattern within a block would have orbit at least \(2^{|\Omega|}\) under \(B\). Thus the only possibilities are the trivial character and the total product of the signs. Divide by that extended character. An identical orbit argument for \(B\) under \(\Omega\) gives just characters of the sum of translations. After division by this character the weights of \(\Omega\) must be fixed by \(H\) because \(\ell>m^2\). Only the trivial weight is fixed, by the choice of the \(a_i\). This proves factorization through \(C\).
-
-The coordinate weights of \(D\) in \(\rho\) are distinct and permuted transitively. In the square only the diagonal can have a \(D\)-weight from \(C\), since \(h>2\). On the diagonal every \(B\)-weight is supported on at most one block. Only the trivial weight can therefore factor through the sum. Taking invariants under \(B\) and then \(\Omega\) leaves just the invariant line.
-
-For (2) fix \(c\). Take its prescribed \(H\)-component with zero affine translation. Of the fixed blocks use \(n_j\) for rotations by \(N/j\) with all signs positive, for each \(1\le j\le r\), where the \(n_j\) vary independently over \(0,\ldots,r\). Reserve two more fixed blocks. All unused fixed blocks are rotated by one. The other blocks lie on cycles of length \(\ell>r\) if there are any. In the two reserved blocks pick rotations of order \(>r\) with any required sum modulo \(N\). Indeed at most \(\sum_{j=1}^r j<N/2\) residues have order at most \(r\). The total sign can be prescribed on a single coordinate of a reserved block. Consequently this fiber realizes the full grid \[
- s_k=N\sum_{j\mid k} n_j,\qquad 1\le k\le r. \tag{3}
-\] If a real row annihilates the form (2), the gradient of the corresponding linear combination of \(P_\lambda\) vanishes on (3). After the invertible linear substitution its entries have degree at most \(r\) in each variable. Interpolating in turn along the grid forces them to vanish identically. Only the zero combination can be constant. This proves (2).
-
-By the solvable inverse Galois theorem {[}SW{]}, realize \(G\) over \(\mathbb Q\) and inflate its representations to \(G_\mathbb Q\). Write \(E\) for the realizing extension. Use the abbreviations \[
- J_g=J(s(\rho(g))),\qquad A_g=J_g^{\mathsf t}T_{c(g)}^{-1},\qquad M_g=J_g A_g.
-\] These matrices of class functions are real and bounded. For any irreducible finite-image Galois representations \(\tau,\nu\) of dimensions at most \(m\) we have \[
- \int_{G_\mathbb Q} M_{g,\lambda\mu}
- \operatorname{tr}\tau(g)\overline{\operatorname{tr}\nu(g)}\,dg
- =1_{\lambda=\mu}1_{\tau\simeq\nu}. \tag{4}
-\] Here the measure is Haar probability and \(g\) is projected to \(G\) in \(M_g\). To see this, average the character of \(\tau\otimes\bar\nu\) over the kernel of \(G_\mathbb Q\to G\). The result is the character on the subspace of kernel invariants. Its dimension is at most \(m^2\), so it factors through \(C\). The conditional mean of \(M_g\) on every fiber is the identity, giving (4) by character orthogonality.
-
-\subsection{2.2. Realizing the local variables}\label{realizing-the-local-variables}
-
-Let \(d\) be a sufficiently large odd prime. For every class \(g\) and \(u\) in a small fixed ball in \(\mathbb R^r\) choose \(V_g(u)\in\mathrm{SO}_d\) with simple spectrum depending smoothly on \(u\), so that \[
- s_j(V_g(u))=s_j(\rho(g))+
- \begin{cases}u_j&j\le r,\\0&r<j\le3r.\end{cases} \tag{5}
-\] To do so adjoin to the original eigenvalues the \(d-h\) roots of \(X^{d-h}=\pm1\), with product making the full determinant one. The added power sums vanish through \(3r\). Reserve \(3r\) distinct nonreal conjugate pairs disjoint from the original eigenvalues. In the coordinate \(x=2\cos\phi\) the paired contribution to \(s_j\) is the monic polynomial \(2\cos(j\phi)\) of degree \(j\). Thus the derivative matrix on the reserved pairs is a Vandermonde matrix after an invertible triangular row operation. Split all other repetitions by small changes in conjugate pairs. This is possible at real eigenvalues too, since the multiplicity of \(-1\) is even and the multiplicity of \(1\) is odd. Restore the first \(3r\) power sums using the reserved pairs and then use the same inverse function theorem for (5). The separated pairs stay disjoint for sufficiently small changes. There are only finitely many classes.
-
-Put \[
- b_{\lambda,g,k}(u)=\operatorname{tr}R_{\lambda,d}(V_g(u)^k)
-                   -\operatorname{tr}R_{\lambda,h}(\rho(g)^k).
-\] For a uniform constant depending on the fixed choices, \[
-\begin{split}
- b_{\lambda,g,1}(u)&=(J_gu)_\lambda+O(|u|^2),\\
- b_{\lambda,g,k}(0)&=0\quad (k=2,3),\\
- |b_{\lambda,g,k}(u)|&\ll_d1,\qquad
- |b_{\lambda,g,k}(u)-b_{\lambda,g,k}(u')|\ll_d k |u-u'|.
-\end{split} \tag{6}
-\] The first error is Lipschitz with factor \(O_d(|u|+|u'|)\). The vanishing for \(k=2,3\) follows from (5) at all indices \(jk\) with \(1\le j\le r\). The final estimate follows by differentiating the eigenvalues or the power sums. We have kept the dependence on \(d\) out of (4).
-
-\section{3. A countable family of prime kernels}\label{a-countable-family-of-prime-kernels}
-
-We will solve equations indexed by \textbf{all} irreducible finite-image complex Galois representations \(\tau\) of dimension at most \(m\), up to equivalence. Denote this set by \(\mathcal T\), write \(Q_\tau\) for the (finite) Artin conductor and use \[
- a_{\tau,k}(p)=\operatorname{tr}\!\left(\tau(\mathrm{Fr}_p)^k\mid \tau^{I_p}\right),
- \qquad a_\tau(p)=a_{\tau,1}(p).
-\] The full set of irreducibles is needed to obtain an identity residue matrix. Holomorphy on the line for nonmonomial Artin factors is never assumed.
-
-We recall and verify two uniform bounds. For each fixed \(n\), there is a constant \(B_n\) such that \[
- \#\{\tau:\dim\tau\le n,\ Q_\tau\le Y\}\ll_n Y^{B_n}\quad(Y\ge2). \tag{7}
-\] Here and in this count \(\tau\) is irreducible. For any finite-image representation \(U\) of dimension at most \(n\), let \(e(U)\) be its invariant dimension. Then \[
- H_U(w)=-\frac{L'}{L}(w,U)-\frac{e(U)}{w-1}
-\] is holomorphic for \(\Re w>1/2\) and for any fixed \(\delta>0\) satisfies \[
- |H_U(w)|+|H_U'(w)|\ll_{n,\delta}\log\big(2Q_U(2+|\Im w|)\big)
- \qquad(\Re w\ge1/2+\delta). \tag{8}
-\] The input on zeros here is the proved finite-order Hecke theorem {[}ERH, Corollary 1.2{]}.
-
-To check (7), apply Jordan's theorem to the finite image of \(\tau\). There is a normal abelian subgroup of index at most \(J_n\), a constant depending only on \(n\). On restricting to it choose a weight. By Frobenius reciprocity \(\tau\) occurs in its induction. The field \(F\) fixed by the subgroup has degree \(\le J_n\). Every representation of this same image of dimension \(b\) has conductor at most \(Q_\tau^b\). Indeed in the local conductor sum on each ramification subgroup the codimension of the invariants is at most \(b\) and is zero whenever the codimension for the faithful representation is zero. The conductor of the induction is \(|D_F|\,N\mathfrak f\) by conductor-discriminant, where \(\mathfrak f\) is the conductor of the weight. Thus both factors are at most \(Y^{J_n}\).
-
-For clarity there are only polynomially many choices here. By successive minima in the Minkowski embedding, \(\mathcal O_F\) has \([F:\mathbb Q]\) independent elements with conjugates \(O_n(|D_F|^{1/2})\). The first minimum is bounded below since a nonzero algebraic integer has some absolute conjugate at least one. A linear combination with coefficients bounded in terms of \(n\) separates the embeddings, by avoiding the finitely many pairwise equality hyperplanes on an integer grid. The resulting primitive element has integral minimal polynomial of polynomially bounded height. There are polynomially many such polynomials. For each field the number of ideals of norm up to \(Z\) is at most \(Z^2\zeta(2)^{[F:\mathbb Q]}\). The class number is polynomially bounded by the same estimate and Minkowski's ideal bound. Finally the ray group has order at most \(2^{[F:\mathbb Q]}h_F N\mathfrak f\). Counting all the constituents of the inductions proves (7).
-
-For (8) first take a finite-order Hecke character \(\xi\) over a field of bounded degree, with \(Q=|D_F|N\mathfrak f\). Use its primitive series. Write \(e=1\) for the trivial character, \(0\) otherwise. The entire function \([w(w-1)]^e\Lambda_F(w,\xi)\) has order at most one, nonvanishing endpoints, and all its zeros on the critical line. The Hadamard logarithmic derivative at \(2+it\) gives \[
- \sum_\rho(1+|t-\Im\rho|^2)^{-1}\ll_n\log(2Q(2+|t|)).
-\] Indeed the real constant in the real part of the partial fraction expansion, after combining the convergence factors, vanishes by reflection on the line, where each real part is zero away from the zeros. At \(2+it\) the finite Euler logarithmic derivative is bounded absolutely and the gamma derivatives have the stated size. Subtract the partial fractions at \(2+it\) to estimate the regularized logarithmic derivative at \(\sigma+it\) for \(1/2+\delta\le\sigma\le2\). Each zero contributes \(O_\delta((1+|t-\Im\rho|^2)^{-1})\) to the difference and to the derivative. This proves the bound after removing the gamma and elementary terms. The Euler series suffices to the right.
-
-For general \(U\) choose a normal abelian subgroup as before in its image. The trivial character of the bounded quotient is a rational combination of permutation characters induced from cyclic subgroups by Artin induction. The number of terms and coefficients can be bounded solely in terms of \(n\), since there are only finitely many such quotients up to isomorphism. Inflating and tensoring by \(U\) expresses its character in terms of inductions of restrictions to abelian-by-cyclic subgroups. Those restrictions are sums of monomial representations by the argument in §2. Each resulting induction from a linear character has bounded dimension and conductor \(\le Q_U^{O_n(1)}\), using the same ramification argument. Apply the Hecke bound and logarithmic differentiation of Artin formalism, clearing rational denominators. The pole term is exactly the invariant dimension by Frobenius reciprocity. This proves (8), independently of possible zeros or poles of Artin functions on the line.
-
-Use the indices \(i=(\lambda,\tau),\,j=(\mu,\nu)\) and \(\bar i=(\lambda,\bar\tau)\). Let \(\mathcal S\) include all ramified primes of \(E\) and a finite initial segment, to be chosen later. Set \(g_p=\rho(\mathrm{Fr}_p)\) in matrix notation, retaining its class in \(G\). For \(p\notin\mathcal S\) put \(M_p=M_{g_p}\). The kernel \[
- H_{ij}(w)=
- \sum_{p\notin\mathcal S}
-  M_{p,\lambda\mu}\,a_\tau(p)\overline{a_\nu(p)}
-  \frac{\log p}{p^w}
- -\frac{1_{i=j}}{w-1} \tag{9}
-\] initially on \(\Re w>1\), extends holomorphically to \(\Re w>1/2\). Fix \(0<\theta<1/6\). Uniformly for \(\Re w\ge 1-2\theta\) we have \[
- |H_{ij}(w)|+|H'_{ij}(w)|
- \le C_0 \log\big(2Q_\tau Q_\nu(2+|\Im w|)\big)+ C_{\mathcal S}. \tag{10}
-\] Crucially \(C_0\) is independent of \(d\) and of the initial segment removed. Here \(G,r,m,\theta\) are fixed. To see this, expand the fixed class function \(M_{\lambda\mu}\) in irreducible characters of \(G\) and apply (8) to their tensor products with \(\tau\otimes\bar\nu\). The conductors are bounded by a fixed power of \(2Q_\tau Q_\nu\). This follows from the local bound on invariant codimension for \(U\otimes W\) by \(\dim W\) times the codimension for \(U\) plus \(\dim U\) times that for \(W\). The residue is (4). Prime powers of order \(\ge2\) and their derivatives converge absolutely in the asserted open half-plane. The discrepancy in the first coefficients at primes dividing \(Q_\tau Q_\nu\) costs \(O(\log(2Q_\tau Q_\nu))\), since \((\log p)p^{-(1-2\theta)}\) is bounded. Removing \(\mathcal S\) adds a bounded quantity depending on that set. This proves (10).
-
-\section{4. Reflection data and the location of the moving pair}\label{reflection-data-and-the-location-of-the-moving-pair}
-
-Let \(a\) be fixed with \(0<a<\theta<1/6\) and choose \(a<c<\theta\). One can use \(a=1/10\), \(c=9/80\) and \(\theta=1/8\). The variable centered on the critical line is \(z=s-1/2\). The archimedean parameter of \(\Pi\) is as in Theorem 1. Use \(\Gamma_\mathbb R(s)=\pi^{-s/2}\Gamma(s/2)\). We spell out the normalization before constructing the \(V_p\).
-
-For \(i=(\lambda,\tau)\) let \(G_i(s)\) be the \textbf{ratio} of the conductor and gamma factors of \(R_{\lambda,d}(\Pi)\otimes\tau\) to those of \(R_{\lambda,h}(\rho)\otimes\tau\). In the numerator the conductor is \(Q_\tau^{D_\lambda(d)}\) by unramified twisting. If the weights of \(R_{\lambda,d}\) on the chosen archimedean parameter are \(iuL\) and the parity exponents of \(\tau\) are \(e\in\{0,1\}\), take the product of \(\Gamma_\mathbb R(s+iuL+e)\) over all pairs with multiplicities. The denominator is the ordinary Artin factor, whose conductor is \(\le(2Q_\tau)^{O_h(1)}\) with an implicit exponent depending also on the fixed data. All \(G_i\) are nonvanishing and holomorphic on \(\Re s>0\).
-
-Let \(\omega_i\) be the ratio of the corresponding root numbers. The numerator is the root number of \(\tau\) to the power \(D_\lambda(d)\). Indeed, at a finite place unramified tensoring adds the determinant of the unramified factor to the appropriate conductor power in the local root number formula. This determinant is one since \(R_{\lambda,d}\) is evaluated on \(\mathrm{SO}_d\). At the real place the parameters of \(\Pi\) are even and the imaginary twists preserve the parity root numbers. These are the usual unramified-twist and archimedean local constant formulas {[}Ta{]}. We have \[
- G_{\bar i}(\bar s)=\overline{G_i(s)},\quad |\omega_i|=1,\quad
- \omega_{\bar i}=\overline{\omega_i}.
-\] At the special index \(*=((1),1)\) we have \(\omega_*=1\). In fact \(\rho\) is induced from the real sign on a coordinate stabilizer. Its completed Artin function is the completed function of a real quadratic Hecke character over the field of that stabilizer, a quotient of completed Dedekind zeta functions.
-
-\subsection{4.1. The gamma estimates}\label{the-gamma-estimates}
-
-Write \(l_i(t)=\log(Q_\tau(L+|t|))\) and \(w_i(t)=\log(2Q_\tau(2+|t|))\). Given any fixed constants \(A>1\) and \(D>1\), take \(d\) sufficiently large and then \(L\) sufficiently large. Uniformly in \(i\) and \(|x|\le\theta\), \[
- \Re\frac{G_i'}{G_i}(1/2+x+it)\ge (A+D)l_i(t). \tag{11}
-\] Indeed for \(b=|\lambda|\) the multiplicity of any one integer \(u\) among the weights is at most \(d^{b-1}\). The representation sits in the \(b\)th tensor power and fixing the first \(b-1\) weights fixes the last. Put \(U=r(d-1)/2\), so \(|u|\le U\). Except for at most one value of \(u\), \(|t+uL|\ge (L+|t|)/(2+4U)\). Indeed for \(|t|\le 2UL\), spacing leaves at most one value within \(L/2\) of zero. For \(|t|>2UL\) use \(|t+uL|\ge|t|/2\). The loss \(\log(2+4U)\) per weight goes into the additive constant after \(d\) is fixed. The real logarithmic derivative of \(\Gamma_\mathbb R\) is \(\tfrac12\log(2+|\Im s|)+O_\theta(1)\) in the relevant strips. Inserting these estimates gives a lower bound \[
- \left(\tfrac12(D_\lambda(d)-d^{b-1})-C\right)l_i(t)-O_d(1)
-\] with \(C\) independent of \(d\). This proves (11) by §2. We may increase \(d\) further and impose primality and \(d>|G|\).
-
-\subsection{4.2. The boundary values}\label{the-boundary-values}
-
-Consider the real Banach space of families \(F=(F_i)\) on \(|\Re z|\le\theta\), holomorphic in the interior, continuous with continuous first derivative up to both boundaries, with \(F_{\bar i}(\bar z)=\overline{F_i(z)}\) and finite norm \[
- \|F\|=\sup_{i,z}\frac{|F_i(z)|+|F_i'(z)|}{l_i(\Im z)} .
-\] Completeness follows from uniform convergence on compacts of functions and derivatives. Work on the closed ball \(\|F\|\le A\). Put \[
- B_i(z)=G_i(1/2+z)e^{F_i(z)},\qquad
- W_i(z)=\omega_i B_{\bar i}(-z)/B_i(z).
-\] From (11), integrating the real logarithmic derivative from \(-x\) to \(x\), \[
- |W_i(x+it)|\le e^{-2Dx l_i(t)}
- \qquad(0\le x\le\theta). \tag{12}
-\] The function \(B_i(z)+\omega_i B_{\bar i}(-z)\) thus has no zeros off the imaginary axis in the strip. On the axis its zeros are simple. Indeed, at each zero its derivative is \(2 B_i(it)\Re(B_i'/B_i)(it)\) by conjugation, and the derivative of the argument of \(B_i(it)\) is at least \(Dl_i(t)\). This includes \(i\ne\bar i\). At \(*\) start this argument at zero, since \(B_*(0)>0\). Let \(b(F)\) be the ordinate where it first equals \(\pi/2\). The first pair is at \(\pm ib(F)\), and \[
- 0<b(F)\le\frac{\pi}{2D\log L},\qquad
- |b(F)-b(\widetilde F)|\ll_D\frac{\|F-\widetilde F\|}{\log L}. \tag{13}
-\] For the second inequality the change of the argument at the first ordinate is bounded by \(b(F)l_*(b(F))\|F-\widetilde F\|\). Divide by the lower derivative bound. This uses that the change at zero is real.
-
-Define the even rational function \(P_F(z)=(z^2-a^2)/(z^2+b(F)^2)\). For \(c\le\Re z\le\theta\) put \[
- f_i(z)=\log(1+W_i(z))
-       +1_{i=*}\left(\log(1-a^2/z^2)-\log(1+b(F)^2/z^2)\right). \tag{14}
-\] All logarithms here are their Taylor branches at one, well defined for large \(L\). The second term exponentiates to \(P_F\) at \(*\). In the construction without a displaced pair simply omit this term.
-
-Give boundary data the norm \[
- \|f\|_1=\sum_{i}\int_{\mathbb R}w_i(t)|f_i(\theta+it)|\,dt.
-\] For \(D\) sufficiently large in terms of \(m,\theta,c\), there is a constant \(K_0\) independent of \(d,A,L\) with \[
- \|f\|_1\le K_0,\qquad
- \|f(F)-f(\widetilde F)\|_1\le \kappa(L)\|F-\widetilde F\|,\qquad
- \kappa(L)=o(1). \tag{15}
-\] To prove this, the first logarithm is bounded by \(2e^{-2Dx l_i(t)}\) and has Lipschitz coefficient at most \(4l_i(t)e^{-2Dx l_i(t)}\) by differentiation along the joining segment. Take \(2Dc>B_m+4\) in (7). The weighted integrals of both bounds tend to zero by summation over dyadic conductors and integration in \(t\). The additional logarithms are \(O_{a,c}((1+t^2)^{-1})\), with Lipschitz coefficient \(O_{a,c,D}((1+t^2)^{-1}(\log L)^{-2})\) by (13). They occur only at \(*\), where the weight \(w_*\) is independent of \(L\). This proves (15) and also gives integrable decay on the horizontal ends of the narrower strip. It is important here that the norm of the added boundary datum need only stay bounded. Its dependence on \(F\) tends to zero in Lipschitz norm.
-
-\section{5. Simultaneous Euler products}\label{simultaneous-euler-products}
-
-For a function of \(w\) use \(\int_{(v)}\) to denote integration upward on \(\Re w=v\) with measure \(dw/(2\pi i)\). For \(p\notin\mathcal S\) set \[
- \begin{split}
- X_{\mu,p}&=\frac{\log p}{\sqrt p}\sum_{\nu\in\mathcal T}
- \overline{a_\nu(p)}\int_{(\theta)}
- \left(f_{\mu,\nu}(w)p^w-f_{\mu,\bar\nu}(w)p^{-w}\right),\\
- u_p&=A_{g_p} X_p,\qquad V_p=V_{g_p}(u_p).
- \end{split} \tag{16}
-\] These are real variables by simultaneous conjugation of indices and the integration variable. Put \(t_p=(\log p)p^{\theta-1/2}\). Equations (15), (16) give \[
- |u_p|\ll K_0 t_p,\qquad
- |u_p-\tilde u_p|\ll \kappa(L)t_p\|F-\widetilde F\|. \tag{17}
-\] For fixed \(d\) choose the initial segment in \(\mathcal S\) so large that all these variables are in the ball from (5). Use any fixed simple spectrum in \(\mathrm{SO}_d\) at each \(p\in\mathcal S\), the same in both constructions. Even where \(\rho\) ramifies the new parameter is unramified.
-
-For each \(i\) form the Euler product quotient \(Z_i(s)\) of the desired finite part by the finite Artin part \(L(s,R_{\lambda,h}(\rho)\otimes\tau)\). For \(\Re s>1\) its logarithm away from \(\mathcal S\) is \[
- \sum_{p\notin\mathcal S}\sum_{k\ge1}
- \frac{a_{\tau,k}(p)b_{\lambda,g_p,k}(u_p)}{k p^{ks}} .
-\] The factor of \(a_{\tau,k}(p)\) is valid also when \(\tau\) ramifies, as both other parameters are then unramified outside \(\mathcal S\). On \(\mathcal S\) take the true local quotients on inertia invariants in this logarithm, using the absolutely convergent expansions there for \(\Re s>0\). The logarithm of the quotient converges absolutely for \(\Re s>1/2+\theta\) by (6) and (17).
-
-Write \(U_i(z)\) for the part of \(\log Z_i(1/2+z)\) left after removing the terms \[
- \sum_{p\notin\mathcal S}a_\tau(p)(J_{g_p}u_p)_\lambda p^{-1/2-z}.
-\] For \(\Re z\ge-\theta\) it and its first derivative are absolutely convergent with \[
- |U_i|+|U'_i|\ll_{d,\mathcal S}1,\qquad
- |\Delta U_i|+|\Delta U'_i|\ll_{d,\mathcal S}\kappa(L)\|\Delta F\|. \tag{18}
-\] Here \(\Delta\) denotes a difference of inputs or their outputs. The \(k=1\) remainder uses \(t_p^2p^{-1/2+\theta}\) and \(k=2,3\) use \(t_p p^{-1+2\theta}\). These are at most \((1+\log p)^2p^{-3/2+3\theta}\). For \(k\ge4\) the whole tail is \(O_d(p^{-2+4\theta})\) by geometric summation, also for the Lipschitz estimate after inserting (17). A derivative costs another logarithm, and the finite exceptional part has zero variation. This proves (18) and explains the choice \(\theta<1/6\).
-
-\subsection{5.1. Regular and polar parts}\label{regular-and-polar-parts}
-
-On \(\Re z\ge-\theta\) define \[
- (\mathcal L F)_i(z)=U_i(z)+
- \sum_j\int_{(\theta)}
- \left[f_j(w) H_{ij}(1+z-w)
-       -f_{\bar j}(w) H_{ij}(1+z+w)\right]. \tag{19}
-\] For \(v=c,\theta\) define the Cauchy expression off its two verticals by \[
- C_{i,v}(z)=\int_{(v)}
- \left(\frac{f_i(w)}{z-w}-\frac{f_{\bar i}(w)}{z+w}\right). \tag{20}
-\] The kernels in (19) are evaluated only at real parts at least \(1-2\theta\). From (9), (16) and \(J_g A_g=M_g\) we obtain \[
- \log Z_i(1/2+z)=(\mathcal L F)_i(z)+C_{i,\theta}(z)
- \qquad(\Re z>\theta). \tag{21}
-\] Indeed the pole for the first term has index \(j=i\) and denominator \(z-w\), and the second has index \(j=i\) with \(f_{\bar i}\) and denominator \(z+w\). Absolute convergence in this initial half-plane permits all exchanges. The expression (19) preserves conjugation. Bounds (10) and (15) give locally uniform convergence with derivative.
-
-\subsection{5.2. The order of choices}\label{the-order-of-choices}
-
-For \(L\ge4\), (10) gives \[
- |H_{ij}(1+z\pm w)|+|H_{ij}'(1+z\pm w)|
- \le C_1\big(l_i(\Im z)+w_j(\Im w)\big)+C_\mathcal S
-\] on these domains, with \(C_1\) independent of \(d,\mathcal S,L\). Since \(l_i\ge\log L\) and \(w_j\ge1\), (18) and (19) imply, with norm taken even on the enlarged half-plane, \[
- \begin{split}
- \|\mathcal L F\|&\le C_2 K_0+C_{d,\mathcal S}'/\log L,\\
- \|\mathcal L F-\mathcal L\widetilde F\|
-    &\le\big(C_2+C_{d,\mathcal S}'/\log L\big)\kappa(L)\|F-\widetilde F\|.
- \end{split} \tag{22}
-\] The constant \(C_2\) depends just on the fixed kernel data. First fix \(m,r,a,\theta,c\), the group and field. Choose \(D\) as in (15), then \(K_0\) there and \(A>C_2 K_0+2\). Take a prime \(d\) large enough for §2, (11) and \(d>|G|\). Next choose \(\mathcal S\) by (17). Finally increase \(L\) so that (11)--(17) apply and (22) is a self-map with Lipschitz constant less than \(1/2\) on the closed strip ball. None of the data being summed in (10) depend on \(L\). Thus there is a fixed point on the strip. Define its extension to \(\Re z\ge-\theta\) by (19). The bounds in (22) hold there as well. This step does not iterate an extension assumption on an unknown \(L\)-function.
-
-\section{6. Continuation, exact divisor and nonautomorphy}\label{continuation-exact-divisor-and-nonautomorphy}
-
-For the fixed point consider \(G_i(s) Z_i(s)\) with \(s=1/2+z\). In \(\Re z>\theta\) it equals \(B_i(z)\exp C_{i,\theta}(z)\) by (21). Moving the contour to \(c\) gives the continuation \[
- B_i(z)\exp C_{i,c}(z)\qquad(\Re z>c).
-\] This is nonvanishing in that half-plane. For \(c<\Re z<\theta\) the residue theorem gives \(C_{i,c}(z)=C_{i,\theta}(z)+f_i(z)\). The sign follows from the residue \(-f_i(z)\) of the first integrand as a function of \(w\). The horizontal integrals vanish by §4.2. The resulting continuation into \(|\Re z|<\theta\) is \[
- \big(B_i(z)+\omega_i B_{\bar i}(-z)\big)
- P_F(z)^{1_{i=*}}\exp C_{i,\theta}(z). \tag{23}
-\] At \(*\) the two poles in the rational factor cancel exactly against the two simple zeros constructed in (13). At \(\pm a\) the first factor does not vanish by (12). These two zeros are simple. All other zeros in (23) are on the imaginary axis. Use \(P_F=1\) for the second construction.
-
-We have \(C_{i,\theta}(z)=C_{\bar i,\theta}(-z)\) directly from (20), and \(P_F\) is even. Hence (23) satisfies reflection with constant \(\omega_i\). It glues to the reflected right half-plane, giving an entire function \(\mathcal A_i(s)\) with no further zeros. It is nonzero at \(s=0,1\).
-
-Here are growth details. On \(\Re z\ge(c+\theta)/2\) use (20) at \(c\) and the gap \((\theta-c)/2\) to bound \(C_{i,c}\). In the central closed strip of that half-width use (20) at \(\theta\), giving the same bound. The rational function in (23) is bounded off a compact set there, and its two removable singularities after multiplication are harmless. Throughout the right half-plane in use, the regular term and its derivative are \(O(l_i(\Im z))\) by (22). Thus the exponentials of the regular terms have polynomial growth for each fixed index. In a fixed vertical strip Stirling gives exponential decay for \(G_i\) because the degree difference is positive. On the unbounded right half-plane its log modulus is bounded above by \(O_i((2+|s|)\log(2+|s|))\), for fixed \(L\). Reflection supplies the remaining bounds. This proves order at most one and vertical strip boundedness. With the gamma factors divided out, polynomial bounds follow by absolute convergence on the right, the functional equation and Stirling on the left and Phragmén--Lindelöf in the intervening strip, clearing possible poles. One can apply this last argument directly to the final products below.
-
-For any finite-image monomial \(\tau\) of dimension at most \(m\) decompose it into irreducibles \(\nu\) of multiplicities \(n_\nu\). Artin formalism and the definitions of the local factors give the exact completed identity \[
- \Lambda(s,R_{\lambda,d}(\Pi)\otimes\tau)=
- \Lambda(s,R_{\lambda,h}(\rho)\otimes\tau)
- \prod_{\nu}\mathcal A_{\lambda,\nu}(s)^{n_\nu}. \tag{24}
-\] This is an equality in the absolute convergence domain followed by continuation. The representation \(R_{\lambda,h}(\rho)\) is a sum of monomial representations by §2. A tensor product of two induced linear characters is a sum of such characters by the double-coset formula. Thus the first factor on the right is a product of \emph{completed finite-order Hecke functions}. This step avoids inferring holomorphy on the critical line by division of Artin factors. The classical pole and functional equation statements and {[}ERH{]} apply. The root number in (24) is the required one by construction. For the empty label take the original finite-order function without an auxiliary factor.
-
-Now take \(\tau=\tau_\eta\). Induction identifies the left side with the desired completed function over \(K\). At finite primes this can also be seen by decomposing the local induction by places and using the inertia-invariant Euler determinant. The unramified parameter restricts by the residue degree. The induced conductor of the character is \(|D_K|N\mathfrak f_\eta\) and is raised to \(D_\lambda(d)\). The real and complex gamma factors agree by \(\Gamma_\mathbb R(s)\Gamma_\mathbb R(s+1)=\Gamma_\mathbb C(s)\). For epsilon factors the induction constants at the places cancel in the global product {[}Ta{]}. Equivalently the unramified spherical tensor adds only determinant one at finite places and pairs of opposite imaginary weights at infinity, giving the character root number to the power \(D_\lambda(d)\) on either side. Frobenius reciprocity gives \(n_1=1_{\eta=1}\). Formula (24) proves the general assertions on poles and zeros after multiplication over the labels. In particular the only low-dimensional constituent of \(\rho^{\otimes2}\) is the single trivial summand of the symmetric square, and \(\rho\) itself has no such constituent. This proves the assertions for the two squares, the diagonal and the standard function.
-
-Finally suppose a cuspidal representation matched \(\Pi\) outside finitely many primes. Take its base change to the solvable splitting field \(E\) along a chain of cyclic extensions of prime degree. It stays cuspidal by cyclic base change {[}AC{]}. Indeed failure at any step would require a self-twist by a nontrivial character of order the step degree, impossible by the central character since \(d\) is prime and larger than \(|G|\). At a prime \(\mathfrak p\) of \(E\) of residue degree one away from the exceptional set, \(p\) splits completely since \(E\) is Galois. Its trace is therefore \[
- h+O_d((\log p)p^{\theta-1/2})
-\] by (5) and (17). In the logarithm, all prime powers of exponent \(\ge2\) and the primes of residue degree \(\ge2\) give absolutely convergent sums in a neighborhood of \(1\) by temperedness there. The incomplete standard function of the base change is therefore \(\zeta_E(s)^h\) times a holomorphic nonzero factor near \(1\). It has a pole. The incomplete standard function of a cusp of rank \(d>1\) is entire, since deleting finitely many Euler factors multiplies the entire finite part by entire polynomials in inverse prime powers. This contradiction proves the last assertion. \(\square\)
-
-\subsection{6.1. The simultaneous interpolation theorem}\label{the-simultaneous-interpolation-theorem}
-
-For precision, we record the analytic theorem used in the proof. It also applies when no finite group is specified. Its input is a list of local Taylor coefficients and correlations of their \textbf{linearizations}. It assumes no continued Euler product for the coefficients to be found, no fixed point, and no zeros of any of the output functions.
-
-\textbf{Theorem 2.} Fix \(0<a<c<\theta<1/6\). Use a countable index set with conjugation \(i\mapsto\bar i\), a distinguished fixed index \(*\) and heights \(Q_i\ge1\) constant under conjugation with \(Q_*=1\) and polynomial counting as in (7). Use the weights \(l_i,w_i\) of §4. For all primes outside a fixed finite set take local logarithm coefficients \(b_{i,p,k}(u)\) on a fixed real ball about zero in \(\mathbb R^r\), obeying conjugation. Impose (6), including the Lipschitz bound on the first error, with complex row \(\alpha_{i,p}\) in place of \((J_g)_\lambda\). Take uniformly bounded complex columns \(v_{j,p}\) with \(v_{\bar j,p}=\overline{v_{j,p}}\). The rows are uniformly bounded. Suppose \[
- \sum_p (\alpha_{i,p}v_{j,p})\frac{\log p}{p^w}
- -\frac{1_{i=j}}{w-1}
-\] extends holomorphically to a neighborhood of the half-plane \(\Re w\ge1-2\theta\) with (10). The sum is over the available primes.
-
-There is a sufficient lower slope \(S\) depending only on the counting bound, \(a,c,\theta\) and the coefficient of the logarithm in (10). Omit an additional sufficiently long finite initial segment, fix the remaining set \(\mathcal P\), and allow arbitrary holomorphic terms \(E_i(z)\) with conjugation, uniformly bounded with their first derivatives for \(\Re z\ge-\theta\). For sufficiently large \(L\) let \(G_i(1/2+z)\) be holomorphic, nonvanishing on that half-plane, respecting conjugation and positive at \(z=0\) for \(*\). Require the real logarithmic derivative on \(|\Re z|\le\theta\) to be at least \(S l_i(\Im z)\). Let \(|\omega_i|=1\), \(\omega_{\bar i}=\overline{\omega_i}\), \(\omega_*=1\).
-
-There are \textbf{common} real choices \(|u_p|\ll(\log p)p^{\theta-1/2}\) such that the functions \[
- G_i(1/2+z)\exp\left(E_i(z)+
- \sum_{p\in\mathcal P}\sum_{k\ge1}\frac{b_{i,p,k}(u_p)}{k p^{k(1/2+z)}}\right),
- \qquad \Re z>\theta ,
-\] continue to entire functions \(Y_i(z)=\omega_iY_{\bar i}(-z)\). All their zeros are simple and on the imaginary axis, with exactly two exceptions for \(Y_*\) at \(z=\pm a\). There are also common choices with no exceptions. More precisely, for each \(i\) and sufficiently large \(|z|\), the modulus on \(\Re z\ge0\) is at most \((2+|z|)^{O_i(1)} |G_i(1/2+z)|\), and on the left use \(G_{\bar i}(1/2-z)\). This follows from (12), (22), (23) and the separated contours in §6. The abstract theorem alone asserts no order bound on \(G_i\). No requirement is made that the first partial derivatives at a single prime span the space of rows.
-
-\textbf{Proof.} Take \(S=A+D\) with the choices in §§4--5. In (16) take \[
- u_p=t_p p^{-\theta}
- \sum_j v_{j,p}\int_{(\theta)}
- \big(f_j(w)p^w-f_{\bar j}(w)p^{-w}\big).
-\] The value is real by conjugation. Replace the exceptional summands of \(U_i\) by \(E_i\). The residue hypothesis gives (21), since \(\alpha_{i,p}v_{j,p}\) is exactly the coefficient in (9) in this generality. All majorants (12)--(22) still hold, and (23) proves the conclusion. The extra initial segment increases only the additive constant in (10), which is divided by \(\log L\) in (22). In Theorem 1 the rows are \(a_\tau(p)(J_{g_p})_\lambda\), the columns are \(\overline{a_\nu(p)}(A_{g_p})_{\bullet\mu}\), and the higher coefficients contain \(a_{\tau,k}(p)\) as in §5. Thus the verification of the hypotheses in §§2--4 precedes the choice of the unknowns. \(\square\)
-
-For a direct scalar example take one index, \(Q=1\), \(v=1\), \(E=0\), \(b_{p,k}(u)=u^k\) on \(|u|\le1/2\) and \(G(s)=\Gamma_\mathbb R(s+L)^d\) with \(d\) large enough. The kernel is the trivial-character case of (8) with the prime powers of exponent at least two removed. Stirling gives the slope. The theorem produces a genuine Euler product on the rational primes with one factor \((1-u_pp^{-s})^{-1}\) at each retained prime. The more substantial simultaneous application to the two squares has a singular differential at \textbf{every} single prime. It is (4) that permits the individual reflection laws nevertheless.
-
-\section{7. A fixed rank with a variable exceptional prime}\label{a-fixed-rank-with-a-variable-exceptional-prime}
-
-Here is a second obstruction, with no inverse Galois construction. It keeps the \textbf{rank fixed before specifying any finite range of conductors}. Only a quadratic character and the Dirichlet case of the critical-line theorem are needed. We give the Euler products explicitly.
-
-\textbf{Theorem 3.} For every sufficiently large even integer \(d\), for \textbf{every} odd prime \(\ell\), and for every \(U\ge U_0(d,\ell)\) the following holds. For any \(0<a\le 1/10\) and any choice of a countable set \(Z_p\subset\mathbb C\) at each prime \(p\), there are two systems of local parameters as follows. At infinity take \(d/2\) copies of each of the even parameters \(iU,-iU\). At every \(p\) take a multiset of \(d\) \textbf{distinct} numbers on the unit circle outside \(Z_p\), invariant under inversion and with product one. The two systems have the same archimedean parameters.
+\textbf{Theorem.} For every sufficiently large even integer \(d\), for \textbf{every} odd prime \(\ell\), and for every \(U\ge U_0(d,\ell)\) the following holds. For any \(0<a\le 1/10\) and any choice of a countable set \(Z_p\subset\mathbb C\) at each prime \(p\), there are two systems with the following properties. At infinity take \(d/2\) copies of each of the even parameters \(iU,-iU\). At every \(p\) take a multiset of \(d\) \textbf{distinct} numbers on the unit circle outside \(Z_p\), invariant under inversion and with product one. The two systems have the same archimedean parameters.
 
 Take the standard representation, symmetric square and exterior square, of respective degrees \(d,d(d+1)/2,d(d-1)/2\). For each of these three rows take \textbf{every primitive character} \(\eta\) of conductor \(q\) prime to \(\ell\), including \(q=1\). For a row of degree \(N\) let \(z_{p,j}\) denote the row eigenvalues, and \(i u_j\) the archimedean translates. These are respectively the original eigenvalues or their pair products, and the original translates or their pair sums. Take pairs with repetitions in the symmetric square, and without repetitions in the exterior square. Write \(e_\eta=0,1\) for parity and \(\epsilon_\eta\) for the normalized Dirichlet root number. The functions are \[
   q^{Ns/2} \prod_{j=1}^N\Gamma_\mathbb R(s+e_\eta+i u_j)
   \exp\left(\sum_p\sum_{k\ge1}
     \frac{\eta(p)^k\sum_j z_{p,j}^k}{k p^{ks}}\right),\qquad \Re s>1.
-  \tag{25}
-\] At a prime dividing \(q\) this means no Euler factor. Thus (25) is the completed, primitive local product. Its finite part at the other primes is the reciprocal determinant, by the Taylor series for \(-\log(1-w)\). No additional factors at \(\ell\) are allowed.
+  \tag{1}
+\] At a prime dividing \(q\) this means no Euler factor. Thus (1) is the completed, primitive local product. Its finite part at the other primes is the reciprocal determinant, by the Taylor series for \(-\log(1-w)\). No additional factors at \(\ell\) are allowed.
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
+\textbf{(i)} The functions continue, with the reflection \(s\mapsto1-s\), dual twist \(\bar\eta\) and sign \(\epsilon_\eta^N\). Only the symmetric square with \(q=1\) has poles, both simple, at \(0,1\). On multiplying that function by \(s(1-s)\), all completions are entire. In fact each cleared completion \(F\) satisfies the stronger horizontal bound \[
+ |F(s)|\le\exp\big(K(1+|\Re s|)(1+\log(1+|\Re s|))\big)
+\] for a constant \(K\) depending on the system and row. This entails order at most one and boundedness in fixed vertical strips.
+
+\textbf{(ii)} In one system the untwisted standard function has a simple pair at \(1/2-a,1/2+a\). There are no other zeros off the critical line in any of the tests. In the second system \textbf{every} zero in the tests is on the line.
+
+\textbf{(iii)} In particular the self Rankin--Selberg product, with all the same twists, satisfies the critical-line assertion and has precisely the stated poles of the symmetric square. Its untwisted logarithmic coefficients are nonnegative at every prime power. The two systems are unramified at \textbf{all} primes. The restriction on \(q\) concerns the twists alone.
+
+In particular a test of the three functional equations even with all character twists up to an arbitrary bound depending only on \(d\), augmented with the critical-line assertion for both squares and for each nontrivial tested twist of the standard function, cannot force the standard critical line. Choose \(\ell\) larger than the prescribed bound. One also gets the infinite family of all twists of conductor coprime to this \(\ell\). There is no assertion for conductors divisible by \(\ell\).
+
+\subsection{What the theorem adds}\label{what-the-theorem-adds}
+
+The underlying class is that of Farmer, Pitale, Ryan and Schmidt {[}FPRS, §2.1{]}. For the standard row the unramified polynomials at every prime have degree \(d\), constant term one, unitary reciprocal roots and top coefficient \((-1)^d\). The real shifts have sum zero and even parity, and the central character is trivial. The Dirichlet series converges absolutely to the product for \(\Re s>1\). The completed continuation and the reciprocal gamma factors give the required continuation of its finite part. This puts the untwisted standard example in the tempered balanced analytic class. We make no claim of primitivity. Our two systems share the infinity type. Within \textbf{each} system all rows and twists must use the very same finite parameters.
+
+\begin{itemize}
 \tightlist
 \item
-  The functions continue, with the reflection \(s\mapsto1-s\), dual twist \(\bar\eta\) and sign \(\epsilon_\eta^N\). Only the symmetric square with \(q=1\) has poles, both simple, at \(0,1\). On multiplying that function by \(s(1-s)\), all completions are entire of order at most one and bounded in fixed vertical strips.
+  {[}Ru, Theorem 1.5 and Corollary 1.6{]} gives an off-line zero in this class. In its degree-four construction, \(\sum_p |a(p)|^2/p<\infty\), excluding a simple pole of the unramified self convolution. {[}He{]} also constructs off-line zeros in the Selberg class. We do not improve the smallest known degree.
 \item
-  In one system the untwisted standard function has a simple pair at \(1/2-a,1/2+a\). There are no other zeros off the critical line in any of the tests. In the second system \textbf{every} zero in the tests is on the line.
+  {[}GI, Theorem 4.3{]} achieves the diagonal asymptotic \(\log\log x+O(1)\) yet has a natural boundary at \(\Re s=1\) even for the formal \textbf{self} convolution. {[}An, §13.5, Proposition 13.4{]} goes further. For the tensor square the invariant polynomial there is identically one. The quotient by \(\zeta\) is holomorphic and nonzero across one, so a simple pole is already possible. The exterior and symmetric squares separately have natural boundaries there. Our construction supplies global continuation and reflection of each square, with their zeros controlled simultaneously with those of the standard product. The self product and its nonnegative logarithmic numerators then follow from the two square identities and self-duality.
 \item
-  In particular the self Rankin--Selberg product, with all the same twists, satisfies the critical-line assertion and has precisely the stated poles of the symmetric square. Its untwisted logarithmic coefficients are nonnegative at every prime power. The two systems are unramified at \textbf{all} primes. The restriction on \(q\) concerns the tests, not the parameters.
-\end{enumerate}
+  {[}GI, Theorem 1.4 and Corollary 13.2{]} obtains all-character examples with the standard zeros on the line. The corollary chooses one of the two powers at each degree, in particular one square. Those results already disprove the relevant converse conjecture. Our result allows either exact off-line divisor, has both squares with the cuspidal pole pattern, and excludes multiples of \(\ell\). We have found no published formulation asserting that precisely this combined test implies GRH. Our comparison is with the external \textbf{existence theorems} just listed.
+\end{itemize}
 
-In particular a test of the three functional equations even with all character twists up to an arbitrary bound depending only on \(d\), augmented with the critical-line assertion for both squares and for each nontrivial tested twist of the standard function, cannot force the standard critical line. Choose \(\ell\) larger than the prescribed bound. One also gets the infinite family of all twists of conductor coprime to this \(\ell\). There is no assertion for conductors divisible by \(\ell\). This is a separate statement from Theorem 1, which has no exceptional prime.
+The correlation with the quadratic character \(\chi\) is essential. In the construction \(a(p)=\chi(p)(1+O_b(p^{-3/8}\log p))\) for \(p\ne\ell\). Thus the omitted quadratic twist has a simple pole at one. Indeed its Euler logarithm differs from that of \(\zeta\) by an absolutely convergent holomorphic correction near one, including the single omitted prime. Avoidance of fixed eigenvalues does not remove this correlation. The obstruction applies to every rank-only bound on the twist conductors. It leaves open methods using the full arithmetic of a cusp form.
 
-\subsection{7.1. Simple parameters and a spare coefficient}\label{simple-parameters-and-a-spare-coefficient}
+\section{2. A common local system}\label{a-common-local-system}
 
 Write \(b=d/2\ge7\) and set \[
  h=\frac{1-\cos(\pi/b)}{32},\quad 10h\le t\le 11h,\quad
@@ -383,21 +82,21 @@ Write \(b=d/2\ge7\) and set \[
 \] Use the roots of the real reciprocal polynomial \[
  P_{x,y,t}(X)=X^{2b}+1-(1+x)(X^{2b-1}+X)
              +(x-y/2)(X^{2b-2}+X^2)+tX^b.
- \tag{26a}
+ \tag{2}
 \] At \(X=e^{i\phi}\) divide by \(X^b\). The result is the real function \[
  2\cos b\phi-2(1+x)\cos((b-1)\phi)
      +2(x-y/2)\cos((b-2)\phi)+t.
-\] At the nodes \(j\pi/b\) for \(0\le j\le 2b\), its part at \(x=y=t=0\) equals \(2(-1)^j(1-\cos(j\pi/b))\). The part due to \(x,y\) has absolute value at most \(5h\). At an odd node the first part is at most \(-64h\). At an even node it is nonnegative. Thus the signs alternate strictly, and there is exactly one root on each open arc between consecutive nodes. This gives \(d\) distinct unit roots, closed under conjugation and of product one. No root is fixed as the middle coefficient varies. The strict margin also gives a positive lower bound depending on \(b\) for the distance between two roots on distinct arcs, even at different parameter triples. Indeed the possible angles on each arc form a compact set in its interior by projection from the closed zero set in the compact box times the closed arc. Evaluating (26a) at a root from another triple and factoring out the other \(d-1\) distances now gives a uniform Lipschitz bound on the root in each arc.
+\] At the nodes \(j\pi/b\) for \(0\le j\le 2b\), its part at \(x=y=t=0\) equals \(2(-1)^j(1-\cos(j\pi/b))\). The part due to \(x,y\) has absolute value at most \(5h\). At an odd node the first part is at most \(-64h\). At an even node it is nonnegative. Thus the signs alternate strictly, and there is exactly one root on each open arc between consecutive nodes. This gives \(d\) distinct roots on the unit circle, closed under conjugation and of product one. No root is fixed as the middle coefficient varies. The strict margin also gives a positive lower bound depending on \(b\) for the distance between two roots on distinct arcs, even at different parameter triples. Indeed the possible angles on each arc form a compact set in its interior by projection from the closed zero set in the compact box times the closed arc. Evaluating (2) at a root from another triple and factoring out the other \(d-1\) distances now gives a uniform Lipschitz bound on the root in each arc.
 
 Denote this multiset by \(W(x,y,t)\). At \(p\ne\ell\) use \(\chi(p) W(x_p,y_p,t)\) with \(\chi\) the quadratic character modulo \(\ell\). At \(p=\ell\) use \(W(0,0,t)\), retaining all \(d\) parameters. At the other primes of an omitted initial segment use \(x_p=y_p=0\). Evenness of \(d\) preserves determinant one. The first two power sums of \(W\) are \[
    1+x,\qquad 1+x^2+y.
 \] The first six are independent of \(t\), and at \(x=y=0\) they all equal one. These assertions follow from Newton's identities since \(b>6\). In particular the three traces before twisting at a good prime are \[
  \chi(p)(1+x),\qquad 1+x+x^2+y/2,\qquad x-y/2.
-\] In (25) subtract the logarithmic Euler coefficients of the primitive Dirichlet function of \(\chi\eta\) for the standard row and of \(\eta\) for the symmetric row. Subtract zero for the exterior row. The reference factors have conductors \(\ell q,q,1\) by coprimality. At \(x=y=0\) the difference vanishes for \(k\le3\) outside the exceptional set, since the square traces at \(k\) are half the sum or difference of the square of the \(k\)th power sum and the \(2k\)th power sum. Even when \(x,y\) vary, these first three differences have no direct dependence on \(t\). For general \(k\) the differences are bounded and Lipschitz in all three variables with constant \(O_b(k)\) by telescoping on the unit circle. At \(k=1\) the only nonlinear remainder is \(x^2\) times the twist in the symmetric row. This gives (6) uniformly in \(t\).
+\] In (1) subtract the logarithmic Euler coefficients of the primitive Dirichlet function of \(\chi\eta\) for the standard row and of \(\eta\) for the symmetric row. Subtract zero for the exterior row. The reference factors have conductors \(\ell q,q,1\) by coprimality. At \(x=y=0\) the difference vanishes for \(k\le3\) outside the exceptional set, since the square traces at \(k\) are half the sum or difference of the square of the \(k\)th power sum and the \(2k\)th power sum. Even when \(x,y\) vary, these first three differences have no direct dependence on \(t\). For general \(k\) the differences are bounded and Lipschitz in all three variables with constant \(O_b(k)\) by telescoping on the unit circle. At \(k=1\) the only nonlinear remainder is \(x^2\) times the twist in the symmetric row.
 
-\subsection{7.2. The kernel computation}\label{the-kernel-computation}
+\section{3. A full residue from two coordinates}\label{a-full-residue-from-two-coordinates}
 
-Let \(i\) consist of one of the three rows and a primitive character \(\eta\) as above. Its dual uses \(\bar\eta\). The key row is standard with \(q=1\). For \(j\) use \(\nu\). The row derivatives and the columns in Theorem 2, ordered as in (25), are \[
+Let \(i\) consist of one of the three rows and a primitive character \(\eta\) as above. Its dual uses \(\bar\eta\). The key row is standard with \(q=1\). For \(j\) use \(\nu\). The row derivatives \(\alpha_i(p)\) and the dual columns \(v_j(p)\), ordered as in (1), are \[
  \eta(p)
  \begin{pmatrix}\chi(p)&0\\1&1/2\\1&-1/2\end{pmatrix},
  \qquad
@@ -408,61 +107,117 @@ Let \(i\) consist of one of the three rows and a primitive character \(\eta\) as
  1&\chi(p)/2&\chi(p)/2\\
  \chi(p)&1&0\\
  \chi(p)&0&1
- \end{pmatrix}. \tag{26}
-\] Thus the diagonal kernels use \(\eta\bar\nu\), principal exactly when \(\eta=\nu\) by uniqueness of the primitive inducing character. Every mixed kernel present uses \(\chi\eta\bar\nu\), always nonprincipal. This is where coprimality is used. In particular the off-diagonal entries of (26) cannot be discarded prime by prime. The residue is the full identity despite the pointwise rank two.
+ \end{pmatrix}. \tag{3}
+\] Thus the diagonal kernels use \(\eta\bar\nu\), principal exactly when \(\eta=\nu\) by uniqueness of the primitive inducing character. Every mixed kernel present uses \(\chi\eta\bar\nu\), always nonprincipal. This is where coprimality is used. In particular the off-diagonal entries of (3) cannot be discarded prime by prime. The residue is the full identity despite the pointwise rank two.
 
-These are ordinary Dirichlet characters, possibly imprimitive, at moduli dividing \(\ell q_\eta q_\nu\). The negative logarithmic derivative, with the pole at one subtracted, obeys (8) with \(\log(2\ell q_\eta q_\nu(2+|\Im w|))\) on the right. This follows directly from the disc estimate for the pole-cleared Dirichlet function and its zero-free right half-plane, or by (8) and the omitted factors. The estimate does not require an Artin hypothesis. For the primes removed on passing to the primitive conductor, the logarithmic derivative costs \(O(\sum_{p\mid\ell q_\eta q_\nu}\log p)\) uniformly in a fixed half-plane strictly to the right of \(1/2\). Prime powers beyond the first give an absolutely convergent error there. Further deleting an initial segment affects only a bounded additive term. In (10) we therefore have a coefficient \(C_0\) independent of \textbf{both} \(d\) and \(\ell\), with \(\log\ell\) charged to the additive constant. Counting uses at most \(q\) characters for each \(q\).
+Set \(\theta=1/8\), \(c=1/9\) and \(z=s-1/2\). Take a finite set \(S\) containing \(\ell\) and all sufficiently small primes, to be fixed below. Put \(\alpha_i=v_i=0\) there. Initially on \(\Re w>0\), write \[
+ \sum_p \alpha_i(p)v_j(p)\,(\log p)p^{-1-w}=\frac{\delta_{ij}}w+H_{ij}(w).
+ \tag{4}
+\] On \(\Re w>-11/40\) the remainder is holomorphic and \[
+ |H_{ij}(w)|\le 3000(1+\log q_i+\log q_j+\log(1+|\Im w|))+M.
+ \tag{5}
+\] Indeed for a character \(\rho\) from (3) start with \(-L'/L(1+w,\rho)\), regularize the possible simple pole and subtract the higher prime powers and the deleted primes. The evaluation at \(1+w\) stays in \(\Re(1+w)>29/40\). The prime powers of order at least two are summable uniformly there. We use the pole-free Dirichlet estimate, including imprimitive moduli, proved in \texttt{Core.NumberTheory.Analytic.PrimeProgressions.LogDerivBound} from the Dirichlet critical-line theorem {[}ERH{]}. On \(\Re w\ge1\) absolute convergence suffices. Crucially \(M\) absorbs the entire \(\log\ell\) cost and the finite deletions. Only the coefficient of the logarithms involving \(i,j\) and height enters the rank requirement.
 
-\subsection{7.3. Completion and exact poles}\label{completion-and-exact-poles}
+\subsection{Boundary data and the Euler logarithm}\label{boundary-data-and-the-euler-logarithm}
 
-Take the archimedean and conductor factors in (25) divided by those of the indicated reference functions. Take the corresponding ratios of root numbers. The ratio for the key row is \(1\) by the quadratic Gauss sum formula. Even this sign calculation can be dispensed with. If the sign is \(-1\), take the first phase \(\pi\) in place of \(\pi/2\) in (13), leaving the center zero untouched. For general \(\omega\) on the axis the derivative at a zero of \(B_i+\omega_i B_{\bar i}(-z)\) is \(2B_i\Re(B_i'/B_i)\) there, by conjugation. This also proves simplicity in a row distinct from its conjugate.
+Use the dual index \(i^*\), and put \(\Delta_i(v)=q_i^{-4}(1+|v|)^{-2}\). Work with continuous functions \(f_i(v)\) satisfying \(f_{i^*}(-v)=\overline{f_i(v)}\) in the closed ball of radius 40 for \(\|f\|=\sup_{i,v}|f_i(v)|/\Delta_i(v)\). This space is complete by uniform convergence after division by \(\Delta_i\). There are at most \(3q\) indices at conductor \(q\), so \[
+ m=1+\sum_i\int_{\mathbb R}\Delta_i(v)(1+\log q_i+\log(1+|v|))\,dv
+\] is bounded above by an absolute \(m_0\), independently of \(\ell\). For scalar or vector kernels put \[
+ T_f(K)=\frac1{2\pi}\sum_j\int_\mathbb R
+ \big(f_j(v) K_j(\theta+iv)-f_{j^*}(v)K_j(-\theta-iv)\big)\,dv .
+ \tag{6}
+\] Here \(i\) in \(iv\) denotes the imaginary unit. Write \(\tau_p=(\log p)p^{-3/8}\) and choose the controls \[
+ u_p=T_f\big(v_j(p)p^{w-\theta}\big),\qquad (x_p,y_p)=\tau_p u_p
+\] with \(w\) the argument of \(K_j\). The two coordinates are real by conjugation and reindexing. In the maximum norm the size and operator norm of the first expression are at most \(R=80m\). Choose \(S\) so that \(\tau_p R\le\min(h,1/10)\) elsewhere. The omitted controls are zero. In particular we retain the full factor at \(\ell\).
 
-Use \(L=U\) in (11). Write \(b=d/2\). In the standard row the weights \(\pm U\) have multiplicity \(b\) each. In the square rows the weights \(0,2U,-2U\) have multiplicities \(b^2,b(b\pm1)/2,b(b\pm1)/2\) with the sign for the square in question. At most one of these distinct weights has \(|t+u_j|<(U+|t|)/6\). There remain at least \(b\) translates of size at least that threshold for \(b\ge 2\). The denominator has at most one gamma factor. The conductor ratio in the logarithmic derivative contributes at least \(\tfrac12((N-1)\log q-\log\ell)\). Consequently we have the lower bound \[
-   (b-1)\log\big(q(U+|t|)\big)/2-O_d(1)-(\log\ell)/2.
-\] The order of choices in §5.2 is valid with \(d\) independent of \(\ell\). The cutoff for the deformation depends only on \(d\) and the fixed analytic constants. One can then take \(U\) as large as needed depending on \(d,\ell\). For the equivalent weight \(\log U+\log q+\log(1+|t|)\) use \(\log(U+|t|)\ge(\log U+\log(1+|t|))/2\) for \(U\ge1\).
+In the logarithm of the quotient by the reference Euler product, subtract the first-order term \(\alpha_i(p)u_p(\log p)p^{-7/8-z}\) at each \(p\). Write \(r_{ip}(z,t,u_p)\) for the local remainder. It is holomorphic on \(\Re z>-3/20\). Its size and Lipschitz constant for the sum of distances in \((t,u_p)\) are bounded by a summable \(d_p\) uniformly over all the rows. In fact use \(\tau_p\le40p^{-7/20}\). The first-power residual gains two such powers, the second gains one by comparing with \(u=0\), and the terms for \(k\ge3\) need none. After division by \(k\) the bound is a constant depending on \(b,R\) times \[
+ \big(p^{-21/20}+\mathbf1_{p=\ell}\big)\big(2^{-7/20}\big)^{\max(k-3,0)}.
+\] This also bounds the Lipschitz constants, since the first two powers at \(p\ne\ell\) are independent of \(t\). At \(\ell\) all terms are estimated directly.
 
-Apply Theorem 2. Multiply back the completed functions of \(\chi\eta\) and \(\eta\) in their respective rows. The first character is primitive and nontrivial, including at \(q=1\). The only pole is from \(\eta\) at \(q=1\), with no cancellation at the endpoints since the interpolated factors are nonzero there. The completed Dirichlet factors obey their native functional equations and have all zeros on the critical line. Thus the product has exactly the specified off-line divisor. The growth argument of §6 applies unchanged. Finally, multiplying the two squares gives the self Rankin--Selberg product by equality of the local parameters. Its untwisted logarithmic numerator at \(p^k\) is \(|\sum_j z_{p,j}^k|^2\) for the standard row. It remains to impose the countable exclusions.
+Set \[
+ F_i(z)=T_f(H_{ij}(z-w))+\sum_p r_{ip}(z,t,u_p).
+ \tag{7}
+\] For \(\Re z>\theta\) the logarithm of the Euler quotient equals \[
+ F_i(z)+T_f\left(\frac{\delta_{ij}}{z-w}\right)
+ \tag{8}
+\] where the quotient is first read by its local logarithms. To see this, multiply (4) by the boundary data as in (6). The exponents \(7/8\) and \(\theta\) add to one. Absolute convergence of \(\sum_p(\log p)p^{-7/8-\Re z}\) justifies the exchange. In particular this recovers the initial product for \(\Re s>1\). On the entire larger open half-plane \(\Re z>-3/20\), the first term of (7) is holomorphic by (5), since \(\Re(z-w)>-11/40\).
 
-\subsection{7.4. Exclusion of arbitrary countable sets}\label{exclusion-of-arbitrary-countable-sets}
+Write \(L=\log U\), \(H_i(v)=L+\log q_i+\log(1+|v|)\) and \(A=10000\cdot3000\,m\). Take \(L\ge\max(1,M,(1+R)\sum_p d_p)\). Then \(|F_i(z)|\le A H_i(\Im z)\) there. The same bound multiplied by \(\delta\) holds for differences when \(\|f-g\|,|t-t'|\le\delta\). Indeed \(1+|v\pm u|\le(1+|v|)(1+|u|)\) bounds (5) after translation by \(3\cdot3000 H_i(v)(1+\log q_j+\log(1+|u|))\). Integrating gives the asserted bounds with room to spare. Conjugation gives \(F_{i^*}(\bar z)=\overline{F_i(z)}\). Cauchy's estimate with radius \(1/64\) bounds the derivative by \(128 A H_i(\Im z)\) on \(|\Re z|\le\theta\).
 
-Here are details of the uniformity needed to pass from (26a) to the asserted avoidance. They also specify the domains for the version of the argument with boundary values as the fixed point variables. Take \(\theta=1/8\) and \(c=1/9\). The estimate for the two extra logarithms in (15) is uniform even as \(a\) tends to zero because \((a/c)^2\le81/100\). The denominator involving the first ordinate satisfies \(b(F)\le1/1000\) after increasing the height. In the notation of (13), \(b(F)\) denotes an ordinate, unrelated to the integer \(b\) in this section. Use \(\log U+\log q_i+\log(1+|v|)\) as the size weight, with \(v\) the vertical coordinate. The bounds for regular logarithms extend to \(\Re z>-3/20\). The kernel has real part of its uncentered argument greater than \(29/40\). At a good prime put \(t_p=(\log p)p^{-3/8}\), reserving plain \(t\) for the common middle coefficient. The first two error exponents at this boundary are \(2(3/8)+7/20=11/10\) and \(3/8+2(7/20)=43/40\), apart from powers of \(\log p\). The tail from \(k=4\) has exponent \(7/5\). Cauchy estimates on fixed circles bound first derivatives on \(|\Re z|\le1/8\).
+\section{4. The reflection and the moving pair}\label{the-reflection-and-the-moving-pair}
 
-For further detail, iterate on continuous conjugate boundary values \(f_i\) on the outer line, bounded by \(40\Delta_i(v)\) where \[
-  \Delta_i(v)=q_i^{-4}(1+|v|)^{-2}.
-\] Use the supremum norm after division by \(\Delta_i\). The weighted integral of the majorant against \(1+\log q_i+\log(1+|v|)\) is bounded independently of \(\ell\) by summing over all characters. The two controls \((x_p,y_p)\) of (16) at a good prime are \(t_p\) times bounded linear functions of this input with norms and absolute values at most a common \(R\ge1\) independent of \(b,\ell\). First choose \(b\) sufficiently large by the slope estimate. Take a cutoff so that \(R t_p\le\min(h,1/10)\) above it. For a fixed \(t\), compute the regular logarithms by (19) and return the boundary values (14). With \(E\) the larger of the norm of the input difference and \(|t-t'|\), the difference of the regular parts divided by the size weight is \(O(E)\) with absolute coefficient once \(U\) is sufficiently large depending on \(b,\ell\). Indeed the kernel term uses (10) and the weighted integral just given. The absolutely convergent remainder contributes \(O_{b,\ell}(E/\log U)\), including variation in \(t\) starting only at \(k=4\) and the finite set of omitted primes. The same argument bounds the values without taking differences. Choose \(A\) larger than these absolute bounds before choosing \(b\). Equivalently one may take \(A=10^4 C\) times one plus the weighted integral of \(\Delta\) summed over the rows, where \(C\ge1\) is the uniform logarithmic coefficient in the kernel estimate, and reserve a slope \(10^7(A+5)\).
+Let \(A_i(s)\) be the prefactor in (1) before the exponential. Write \(D_i\) for the completed reference from §2, including its conductor power, and \(A_i^0\) for its prefactor. The exterior reference and its prefactor equal one. In \(\Re z>-1/2\) use \[
+ G_i(z)=\log\big(A_i(1/2+z)/A_i^0(1/2+z)\big).
+\] The logarithms of gamma on the right half-plane are normalized at one. The shifts occur in opposite pairs, hence \(G_{i^*}(\bar z)=\overline{G_i(z)}\). Let \(\omega_i\) be \(\epsilon_\eta^N\) divided by the native root number of \(D_i\). These numbers have modulus one and \(\omega_{i^*}=\overline{\omega_i}\).
 
-The pointwise estimates proving (15) now give boundary differences at most \(E\Delta_i(v)/2\) and absolute values at most \(40\Delta_i(v)\). For the first logarithm one uses \(2Dc>6\) and enlarges \(U\) to dominate the linear size weight as well. At the key row the other two logarithms have absolute sum bounded by \(20/(1+|v|)^2\) on \(c\le\Re w\le\theta\), using \(|\log(1-u)|\le |u|/(1-|u|)\) and \(|w|^2\ge c^2+v^2\). Only the ordinate varies between inputs. Its difference is \(O(E/\log U)\) by (13), so the Lipschitz coefficient of these terms is \(o(1)/(1+|v|)^2\). This proves contraction for each \(t\), uniformly in \(a\). At the fixed points the norm difference is at most \(|t-t'|\). Consequently the changes in each of \(x_p,y_p\) are at most \(|t-t'|/10\) at every prime, also true at the frozen primes. The boundary value of (14) at a fixed point extends analytically to the contour window as required for (20).
+On \(|\Re z|\le1/8\) the real logarithmic derivative of a gamma factor with shift \(iu\) is \(\frac12\log(1+|\Im z+u|)+O(1)\), with the same error bound for both parities. This follows from the positive-strip digamma estimate in \texttt{Core.NumberTheory.Analytic.DirichletAFE.GammaRatio}. The standard row has \(b\) copies of each shift \(\pm U\). In the two squares, there are \(b^2\) zero shifts and \(b(b\pm1)/2\) copies of each of \(\pm2U\). For \(T=U,2U\) and \(v=\Im z\), \[
+  2\log\big((1+|v+T|)(1+|v-T|)\big)\ge\log U+\log(1+|v|).
+\] Indeed the product dominates both \(U\) and \(1+|v|\). In every row there are at least \(b\) such pairs. With \(P>0\) an absolute bound for the parity-factor errors, the logarithmic derivative of \(A_i\) has real part at least \(b H_i(v)/4-NP\). That of \(A_i^0\) has real part at most \(\frac12(\log q_i+\log(1+|v|)+\log\ell)+P\). Choose \(b\) so large that \[
+ b/4\ge 10^7(10000\cdot3000\,m_0+5)+2.
+\] After \(b,\ell\) and the cutoff have been chosen, take \(L\) as large as required after (8) and at least \((N+1)P+\frac12\log\ell\) for each degree. With \(B_i=G_i+F_i\) we have \[
+ \Re B_i'(z)\ge(10^6 A+40) H_i(\Im z),\qquad |\Re z|\le\theta .
+ \tag{9}
+\] This proves the crucial order of quantifiers.
 
-If a specified number is an eigenvalue at the same prime for two distinct values \(t,t'\), remove the fixed sign at that prime and denote the resulting unit root by \(z\). Subtracting the equations (26a) gives \[
- |t-t'|\le 2|\Delta x_p|+2|\Delta x_p-\Delta y_p/2|
-          \le |t-t'|/2,
-\] which is impossible. Thus every forbidden pair \((p,z)\) removes at most one \(t\). A countable union of such sets misses a point of the interval. Apply this separately to the two systems. This proves Theorem 3. \(\square\)
+\subsection{The displaced divisor}\label{the-displaced-divisor}
 
-For example the forbidden sets can include every algebraic number. Thus a fixed Dirichlet eigenvalue need never occur at even one prime. There is still a Dirichlet \textbf{comparison} in the analytic continuation. The symmetric pole comes from its net unit trace at the center of the deformation. The excluded twist by \(\chi\) sees the standard prime coefficient \(1+O_b((\log p)p^{-3/8})\) at good primes, giving a pole of the incomplete twisted standard function at \(1\) by the Euler comparison of §6. The simple pole in the untwisted self product and the independent functional equations and critical-line assertions of both square rows hold despite this failure at the excluded twist. This explains the different role of the larger construction of Theorem 1.
+Form \(O_i(z)=e^{B_i(z)}+\omega_i e^{B_{i^*}(-z)}\). It obeys reflection with sign \(\omega_i\). By (9) and conjugation, the first term dominates for \(0<\Re z\le\theta\) and the second dominates on the opposite side. At an axis zero the derivative is \(2 e^{B_i(z)}\Re B_i'(z)\ne0\). For the distinguished row \(o\), standard with \(q=1\), the phase \(\Im B_o(iv)\) starts at zero and has derivative at least \(10^6 A L\). Set \(\lambda\) to be the unique positive ordinate where the phase first reaches \(\pi/2\) for \(\omega_o=1\), or \(\pi\) for \(\omega_o=-1\). Then \(\lambda\le1/1000\) and \(\pm i\lambda\) are simple zeros. If the input data change by at most \(\delta\) as in §3, the phase change there is at most \(2A L\delta\). The mean value theorem gives \(|\lambda-\lambda'|\le\delta/1000\).
 
-\section{8. Checks and limitations}\label{checks-and-limitations}
+For the system prescribing the pair, replace \(O_o\) by \[
+ \widetilde O_o(z)=O_o(z)\,\frac{z^2-a^2}{z^2+\lambda^2}
+\] with the two removable values filled in. They are nonzero by simplicity. This inserts exactly the two required simple zeros and preserves reflection. Leave every other row unchanged and omit the replacement altogether in the critical-line system.
 
-The script \texttt{check.py} is an independent stress test. Its finite calculations are not inputs to the proof.
+\subsection{Closing the equations}\label{closing-the-equations}
 
-\begin{itemize}
-\item
-  Over three blocks of length two and the affine action on \(\mathbb F_3\) it enumerates all \(3072\) signed permutations. The Gram matrix for the standard and two square rows on each of eight fibers has determinant one. Deleting the trace variation gives determinant zero. This small model tests the square calculation only.
-\item
-  In the larger family it checks the block construction on \(4400\) traces, including the prescribed sum of translations and both choices of total sign. It constructs the signed spare cycle and checks its return at its true period, beyond the grid range. For \(m=2\) it checks the Clifford orbit bounds on every binary slice of the two cyclic sizes 11 and 12, and every nonzero coordinate of the dual translation action. Using the orthogonal Jacobi--Trudi determinant, it checks \(176\) dimensions against the independent Weyl dimension formula in odd and even dimensions. The coefficient matrix of the gradients after the grid substitution has exact rank \(44\) through degree seven. The reserve-pair determinants through size \(18\) agree with their Vandermonde products. Duplicating a pair makes them singular.
-\item
-  The script tests the nonlinear error, nonreal character conjugation, the sign of the contour jump by independent quadrature, and the moving first pair with a nonconstant phase derivative. Freezing the first ordinate while changing the input leaves uncanceled poles. At \(\theta=1/6\) the majorant used in (18) reaches exponent one and the summability check fails as it should.
-\item
-  For §7 it finds roots by bisection and forms all three multisets for 24 signed systems in dimensions 14, 16 and 34. It checks separation, the characteristic polynomial, determinants, power sums and the tensor identity. It checks stability at the extremal rates of change of \(x,y\). Setting \(t=0\) creates a double root at one. In dimension 12 the middle term affects the sixth power sum. Exact arithmetic in cyclotomic rings verifies (26) after orthogonality for all pairs of twists modulo 5, 7 and 13 with a coprime auxiliary prime. Admitting the excluded quadratic character creates a mixed residue, as predicted. An independent contour test uses two different nonreal conjugate rows.
-\end{itemize}
+On \(c\le\Re z\le\theta\) take the following logarithm of \(\widetilde O_i(z)e^{-B_i(z)}\), \[
+ J_i(z)=\log(1+\omega_i e^{B_{i^*}(-z)-B_i(z)})
+   + \mathbf1_{\mathrm{move},\,i=o}
+     \big(\log(1-a^2/z^2)-\log(1+\lambda^2/z^2)\big).
+ \tag{10}
+\] All branches are taken in the disk of radius \(9/10\) about one. For the first term the inner perturbation has modulus at most \(\exp(-2c(10^6 A+40)H_i(v))\) by horizontal integration. Its change is bounded by this number times \(2A H_i(v)\delta\), by integrating the exponential on the segment between the two exponents. For the other terms \(|z|^{-2}\le 164/(1+|v|)^2\) and \(a^2/c^2\le81/100\). The logarithm is 10-Lipschitz on the disk. These inequalities give \(|J_i(z)|\le40\Delta_i(v)\) and a change at most \(\delta\Delta_i(v)/2\). For example \(|\lambda^2-(\lambda')^2|\le 2\delta/10^6\), and the term involving \(a\) is fixed. This is uniform down to arbitrarily small positive \(a\).
 
-The construction does not produce a global cusp form. A rule using an actual automorphic realization, arithmetic intersection geometry, base changes in fields selected \textbf{after} the candidate is fixed, or an unbounded tower of functorial tests is outside the obstruction proved here. The last paragraph of §6 explicitly exhibits a base change that detects the failure of cuspidality.
+Thus \(f\mapsto (J_i(\theta+iv))_{i,v}\) is a contraction of the stated ball into itself. It preserves conjugation. Use its fixed point for each \(t\). Two fixed points for \(t,t'\) differ in norm by at most \(|t-t'|\), by applying the change estimate with \(\delta\) the maximum of that distance and their norm difference. In particular \(u_p(t)\) is Lipschitz with constant at most \(R\).
+
+\section{5. Global continuation and the original Euler product}\label{global-continuation-and-the-original-euler-product}
+
+For \(c\le r\le\theta\) put \[
+ C_{i,r}(z)=\frac1{2\pi i}\int_{\Re w=r}
+  \left(\frac{J_i(w)}{z-w}+\frac{J_{i^*}(w)}{-z-w}\right)dw,
+\] oriented upwards. The decay in (10) justifies shifting this contour. For \(c<\Re z<\theta\) the difference \(C_{i,c}-C_{i,\theta}\) equals \(J_i(z)\) by the residue theorem. For \(\Re z>\theta\) the two integrals coincide. At the fixed point \(C_{i,\theta}\) is precisely the last term in (8), including its sign.
+
+Consequently \(\widetilde O_i e^{C_{i,\theta}}\) in \(|\Re z|<\theta\) and \(e^{B_i+C_{i,c}}\) in \(\Re z>c\) agree on the overlap. Extend to \(\Re z<-c\) by reflection, which holds in the middle since \(C_{i,r}(z)=C_{i^*,r}(-z)\). Call the resulting entire function \(Y_i\). It has the prescribed off-axis divisor. For \(\Re s>1\), (8) gives \[
+ Y_i(s-1/2)D_i(s)=\text{the product in (1)}.
+\] The completed primitive Dirichlet factors have their native functional equations and no off-line zeros by {[}ERH{]}, reflection and the endpoint formulas. For the trivial conductor-one symmetric reference use the entire version \(s(1-s)D_i(s)\), whose values at both endpoints are \(-1\). The other references are entire and nonzero there. Multiplication restores exactly the target signs and both simple poles. No simplicity claim on the line survives multiplication in general.
+
+\subsection{Horizontal growth}\label{horizontal-growth}
+
+For \(\Re z\ge0\) and \(|\Im z|\ge1\), use the central formula to the left of \((c+\theta)/2\) and the outer formula to its right. Both contours stay a fixed distance from the evaluation points. The integrals and the displacement multiplier are bounded, and (9) bounds the reflected term by the first. The estimate on (7) gives \[
+ |Y_i(z)|\le K_i|e^{G_i(z)}|(1+|\Im z|)^A .
+\] After restoring the reference, its archimedean factor cancels exactly. Its pole-cleared finite factor grows at most polynomially for \(\Re s\ge1/2\) by \texttt{Core.NumberTheory.Analytic.DirichletZeros.Growth}. For \(\Re s\ge2\) one can instead use (1) and bound the Euler logarithm absolutely by the sum of term norms at two. The remaining rectangle is compact.
+
+For completeness, in \(\Re w\ge1/4\) and for every nonnegative integer \(n\), \[
+ |w|^n |\Gamma(w)|\le\Gamma(\Re w+n).
+\] This follows from the recurrence and Euler's integral. Each argument \(w\) of ordinary gamma here satisfies \(1+|s|\ll_{U}|w|\) on the right half of the critical plane. Assign enough recurrences to one factor to absorb the entire polynomial. On \(x\ge1/4\) the real gamma function is bounded by \(C(1+x)^{\lceil x\rceil}\) by reducing to \([1/4,5/4]\). Applying this to \(\Re w+n\) and bounding the conductor powers proves the stated horizontal estimate. The functional equation and the same estimates for the dual row handle the left half-plane.
+
+\subsection{Simultaneous exclusions}\label{simultaneous-exclusions}
+
+If a fixed prime has an eigenvalue in common at \(t\) and \(t'\), remove its fixed sign and substitute the same unit-modulus root in the two polynomials (2). Subtracting gives \[
+ |t-t'|\le4|x_p(t)-x_p(t')|+|y_p(t)-y_p(t')|
+     \le\tfrac12|t-t'|.
+\] The last inequality uses the choice of \(S\) and the fixed-point dependence. It also holds at deleted primes where both coordinates vanish. Thus each forbidden pair \((p,\xi)\) costs at most one value of \(t\). A countable union of singletons cannot exhaust \([10h,11h]\). Make the selection separately for the two systems. Finally, the product of the two square rows has precisely the local eigenvalues of the tensor square. Its untwisted prime-power numerator is the square of a real power sum, equal to its absolute square. This proves the theorem. \(\square\)
+
+\section{6. Verification}\label{verification}
+
+The single formal result is \texttt{TruthMines.Results.PositiveTwists.positiveTwists}. Its closed statement uses power sums \(p_k\) of the finite multiset and \((p_k^2\pm p_{2k})/2\) for the square rows. The latter formula counts unordered pairs with and without repetition by expanding the square. The two choices of the Boolean parameter give the two systems. The forbidden sets may include all algebraic numbers.
+
+\texttt{BlockKernel} proves (4) and (5). \texttt{Nonlinear} and \texttt{Reassemble} implement the nonlinear errors and the identification at \(\Re s>1\). \texttt{Interpolate} proves the fixed-point and continuation step. \texttt{System} combines this with the actual Euler parameters. \texttt{Arch}, \texttt{Normalize}, \texttt{Divisor} and \texttt{Order} supply the archimedean factors, reflections, divisor and growth. All of them feed the proof in \texttt{Solution}.
+
+The independent script \texttt{check.py} uses Python 3, SymPy and mpmath. It tests root separation, both square spectra, the residue calculation with nonreal characters, contour orientation, moving poles and several deliberately incorrect variants. These finite stress tests are separate from the proof.
 
 \section{References}\label{references}
 
 \begin{itemize}
 \tightlist
-\item
-  {[}AC{]} J. Arthur and L. Clozel, \emph{Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula}, Annals of Mathematics Studies 120, Princeton University Press (1989), Chapter 3, cyclic base change.
 \item
   {[}An{]} A. Andiles, \href{https://hexagonmath.org/pdf/2612.04686v1}{Helson zeta functions and prime correlations in degree four}, Hexagon 2612.04686v1 (2026).
 \item
@@ -474,12 +229,6 @@ The construction does not produce a global cusp form. A rule using an actual aut
 \item
   {[}GI{]} Q. Gu and J. Iskander, \href{https://hexagonmath.org/pdf/2612.02573v5}{The Riemann hypothesis, the orthogonality conjectures and the degree conjecture fail in the Selberg class}, Hexagon 2612.02573v5 (2026), §§1, 4 and 10--13. See also \href{https://github.com/FireflySentinel/selberg-class-counterexamples}{the authors' repository}.
 \item
-  {[}HTW{]} R. Howe, E.-C. Tan and J. F. Willenbring, \href{https://arxiv.org/abs/math/0311159}{Stable branching rules for classical symmetric pairs}, Theorem 1.1.
-\item
   {[}Ru{]} Claude, Codex and Gemini under the direction of M. O. Rubinstein, \href{https://www.math.uwaterloo.ca/~mrubinst/selberg_d4/selberg-d4.pdf}{A function of degree 4 in the Selberg class with zeros off the critical line}, revision of 22 December 2026.
-\item
-  {[}SW{]} A. Schmidt and K. Wingberg, \href{https://arxiv.org/abs/math/9809211}{Šafarevič's theorem on solvable groups as Galois groups}.
-\item
-  {[}Ta{]} J. Tate, \href{https://ncatlab.org/nlab/files/TateNumberTheory.pdf}{Number theoretic background}, in \emph{Automorphic Forms, Representations and L-Functions}, Proc. Sympos. Pure Math. 33, Part 2 (1979), 3--26.
 \end{itemize}
 \end{document}
