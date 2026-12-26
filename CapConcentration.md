@@ -4,6 +4,8 @@
 
 The spinor identity used below is the boundary argument in IncomingTrapping.md §§3 and 6, based on [X. Zhang, gr-qc/0603004, (2.3)–(2.9)](https://arxiv.org/abs/gr-qc/0603004). We include the quantitative steps and the issue of short normal cut distances. For the application to actual self-similar exterior data see §5. No formation of a singularity from a smooth Cauchy slice, or assertion that a general terminal past has the indicated asymptotics, is presumed.
 
+**Scope and precedents.** The equality mechanism has close precedents in [Reall, Theorem 2.6, (21) and Appendix A](https://arxiv.org/abs/2410.11956). On a round sphere with $y=1$ there is also the vanishing Liu–Yau mass and, directly, [Chow, Theorem 1.1](https://arxiv.org/abs/2611.19617). We make no novelty claim for round equality. The estimates of interest are quantitative, one-sided and localized. They use neither $K_h>0$ nor $y>0$. Compare the weak joins of [Rodnianski–Shlapentokh-Rothman, §1.3](https://arxiv.org/abs/1705.09674) and the characteristic regularizations of [Luk–Rodnianski, §3.1](https://arxiv.org/abs/1209.1130). The latter are not assumed to provide the complete spacelike fillings here. SharpCap.md constructs complete smooth vacuum Cauchy data attaining the powers below directly. ImpulseTrace.md treats the signed curvature in such limits.
+
 ## 1. Data and bounds
 
 Let $B$ be a smooth spacelike vacuum three-ball with boundary $S$, with induced metric $g$, second form $k=-\mathbf g(\nabla T,\cdot)$, future normal $T$ and outward spatial unit normal $\nu$ on $S$. A sphere in a smooth Cauchy slice diffeomorphic to $\mathbb R^3$ gives such a ball on its bounded side. The curvature norm $|W|_T$ below is that of spacetime curvature in the $T$-orthonormal frame, with time reflected for the norm. Vacuum determines these components from the data, and in particular the curvature of the spacetime connection restricted to the ball is controlled by this quantity.
@@ -47,20 +49,20 @@ $$
                  \sup_{\operatorname{dist}_g(\cdot,S)\le A\delta}
                      (|W|_T+|k|^2)\ge c/(A\delta) .                  \tag{4}
 $$
-There is a second assertion when the spatial inward normal collar through depth $A\delta$ is embedded, its metric uniformly comparable to $dt^2+\sigma$ in these coordinates, and $\int_0^{A\delta}|k|\,dt$ uniformly bounded along the normals. For prescribed comparison and integral bounds one may enlarge $A$ and decrease $c,\delta_0$, requiring the collar to that resulting depth. Then
+There is a second assertion when the spatial inward normal collar through depth $A\delta$ is embedded, its metric uniformly comparable to $dt^2+\sigma$ in these coordinates, and $\int_0^{A\delta}|k|\,dt$ uniformly bounded along the normals. More precisely, fix $M\ge1$ and require $M^{-1}(dt^2+\sigma)\le g\le M(dt^2+\sigma)$ and $\sup_x\int_0^{A\delta}|k|(t,x)\,dt\le M$. For these prescribed bounds one may enlarge $A$ and decrease $c,\delta_0$, requiring the collar to that resulting depth. Then
 $$
             \int_{\{0\le t\le A\delta\}} |W|_T^2\,d\mu_g
                                                        \ge c/\delta. \tag{5}
 $$
-Thus a collapse of interior injectivity radius is not a loophole in (3). In (5) there is no $k$ term on the left, but its hypotheses include collar control.
+Thus a collapse of interior injectivity radius is not a loophole in (3). In (5) there is no $k$ term on the left, but its hypotheses include collar control. This part does not require the lower bound on $H$. The sphere differentiability bounds in (1) are convenient, without any claim of optimal order.
 
 ## 2. Small boundary defect gives four almost parallel sections
 
-Identify the tangent and normal bundles at the sphere with those of the reference by $dF$ and the prescribed normal pair. Use their spin lift, which exists by simple connectivity. Use the spacetime Dirac bundle on the cap, complex rank four. In the boundary notation of IncomingTrapping.md write $p=-k$, $P=\operatorname{tr}_S p$, $\Gamma=T\cdot\nu\cdot$, $P_\pm=(1\pm\Gamma)/2$ and
+Identify the tangent and normal bundles at the sphere with those of the reference by $dF$ and the prescribed normal pair. The ball is spin and the boundary has a unique spin structure. Use the spin lift of the identification, which exists by simple connectivity. Use the spacetime Dirac bundle on the cap, complex rank four. In the boundary notation of IncomingTrapping.md write $p=-k$, $P=\operatorname{tr}_S p$, $\Gamma=T\cdot\nu\cdot$, $P_\pm=(1\pm\Gamma)/2$ and
 $$
              \mathscr A=\mathscr D-\tfrac12p_{\nu A}T\cdot e_A\cdot .
 $$
-Here $\mathscr D$ is the intrinsic surface Dirac operator with the product normal connection, and the positive spinor norms use $T$. We have $H-P=2/a$ and $(H+P)/2=ay$. Further $\omega=d\log a-p_{\nu A}d\theta^A$ in angular covector notation. Thus the actual and reference boundary operators differ only by a bounded Clifford multiple of $\omega$, and $(H-P)$ is exactly the same.
+Here $\mathscr D$ is the intrinsic surface Dirac operator with the product normal connection, and the positive spinor norms use $T$. We have $H-P=2/a$ and $(H+P)/2=ay$. Further $\omega=d\log a-p_{\nu A}e^A$ in the orthonormal dual coframe. Thus the actual and reference boundary operators differ only by a bounded Clifford multiple of $\omega$, and $(H-P)$ is exactly the same.
 
 Let $\psi_0$ be the trace of any of a fixed orthonormal basis of constant Minkowski spinors. The reference $T_0$ is uniformly bounded in an inertial frame by (1) and the explicit reference embedding. Hence the boundary norms of these spinors and of the inverse frame are uniformly bounded. Solve the actual homogeneous Dirac–Witten equation with prescribed $\varphi=P_-\psi_0$. As in IncomingTrapping.md §3 the chiral boundary condition is elliptic self-adjoint for the homogeneous problem, and the boundary formula with $H-P>0$ excludes a kernel. Thus there is a smooth solution $\psi$. The completed-square identity is
 $$
@@ -134,9 +136,17 @@ $$
 $$
 Hence it stays uniformly comparable to the identity for small fixed bounds, excluding focal points up to and including a putative first cut. Also $\int|k|\le\sqrt{b\eta}$.
 
-For clarity, if the global normal radius first ends at depth $\lambda\le b/2$, two distinct normal segments must meet there, both minimizing from the boundary. Indeed below the first cut the normal coordinates realize distance. Compactness and the local inverse function theorem at the first limiting segments exclude loss of uniqueness with converging footpoints in the absence of a focal point. A first failure of minimization has the same alternatives by taking shortest segments to points just beyond it. All these arguments take place on the compact ball. An earlier return to the boundary itself would already have lost minimization. The two terminal velocities at the meeting point are opposite. Otherwise one can move the point in a direction of strictly negative pairing with both velocities, reducing both smooth local normal parameters below $\lambda$, contrary to injectivity before the first cut.
+To specify the first cut, extend the metric smoothly across the boundary locally and set
+$$
+ \tau(x)=\sup\{t:\gamma_x([0,t])\subset B,\
+                      \operatorname{dist}_g(\gamma_x(t),S)=t\},
+ \qquad \lambda=\inf_{x\in S}\tau(x)>0 .
+$$
+The positive lower bound follows from an ordinary compact tubular neighborhood, with no uniform size presumed. All the normal segments through $\lambda$ are minimizing by continuity. At that depth the endpoints lie strictly in the interior, so each segment can continue slightly. A normal minimizing to a greater depth cannot share a prior endpoint with a second minimizer, by rounding the resulting corner or uniqueness of the terminal geodesic.
 
-Concatenate the first segment with the reversed second one. This is a smooth geodesic chord, orthogonal at both ends, of length $2\lambda$. It is locally minimizing for variations with endpoints free on $S$. Here is the needed local argument, since the endpoints are on the same boundary component. Along either half to just beyond the middle there is a separate smooth inverse normal chart, by nonfocality and embeddedness of that half. Its depth function has unit gradient by Gauss' lemma. A sufficiently close shorter variation, split at half its own length, has both halves in the respective charts. The two local depths of its midpoint would each be less than $\lambda$ by integration of the gradient from the corresponding endpoint. The footpoints remain distinct, again contradicting injectivity.
+For clarity, if the global normal radius first ends at depth $\lambda\le b/2$, two distinct normal segments must meet there, both minimizing from the boundary. Indeed below the first cut the normal coordinates realize distance. Compactness and the local inverse function theorem at the first limiting segments exclude loss of uniqueness with converging footpoints in the absence of a focal point. A first failure of minimization has the same alternatives by taking shortest segments to points just beyond it. All these arguments take place on the compact ball. Indeed if all endpoints at $\lambda$ had unique minimizing normals and no focal point, take normals of cut times decreasing to $\lambda$ and points just beyond the cuts with strictly shorter minimizers. A subsequence of the points, their footpoints and the minimizing segments converges to the same endpoint and the unique limiting normal. This is impossible by the local inverse theorem. An earlier return to the boundary itself would already have lost minimization. The two terminal velocities at the meeting point are opposite. Otherwise one can move the point in a direction of strictly negative pairing with both velocities, reducing both smooth local normal parameters below $\lambda$, contrary to injectivity before the first cut.
+
+Concatenate the first segment with the reversed second one. This is a smooth geodesic chord, orthogonal at both ends, of length $2\lambda$. It is locally minimizing for variations with endpoints free on $S$. Here is the needed local argument, since the endpoints are on the same boundary component. Along either half to just beyond the middle there is a separate smooth inverse normal chart, by nonfocality and embeddedness of that half. More explicitly a minimizing half has no self-intersection, so the local diffeomorphism is one-to-one on a product with a sufficiently small angular neighborhood and a slightly longer closed interval. Otherwise two coincident images on shrinking products would give distinct parameters on the half or violate local injectivity at one parameter. The two footpoint neighborhoods may be chosen disjoint. Its depth function has unit gradient by Gauss' lemma. A sufficiently close shorter variation, split at half its own length, has both halves in the respective charts. The two local depths of its midpoint would each be less than $\lambda$ by integration of the gradient from the corresponding endpoint. The footpoints remain distinct, again contradicting injectivity.
 
 Sum the free-boundary index form over two orthonormal parallel fields perpendicular to the chord velocity. They are tangent to the boundary at both ends. These variations can be realized inside the ball since the chord meets the boundary transversely. Writing $x_1,x_2$ for the endpoints, nonnegativity gives
 $$
@@ -150,7 +160,7 @@ Choose $A$ so large that the first term in (11) at $h_1=A\delta/2$ contributes a
 
 ## 5. Application to self-similar vacuum exteriors
 
-Use the incoming normalization (1) of FiniteTwist.md. On the section $(-1,0)$ denote the actual trace-free transverse derivative by $N$. From the entrance calculation there,
+Use the incoming normalization (1) of FiniteTwist.md. On the section $(-1,0)$ denote the actual trace-free transverse derivative by $N$. Here is the entrance calculation. In OutgoingTwist.md (4)–(9) the smooth trace $b=f=\psi=0$ and $C=-I$ give $\eta=0$ by the second equation of (7), hence $b'=0$, $\bar\eta=0$ and $C'=A$. Substitution in (9) gives $\mathcal K=0$. In (5) this gives $\operatorname{tr}A=2K_h$. Since $A=\frac12 h^{-1}\partial_v\gamma$ and $\eta$ is the connection of the incoming normal, we have
 $$
     h=\gamma_0,\quad B_-=-I,\quad \omega=0,\quad
          y=K_h,\qquad B_+=K_h I+\tfrac12 h^{-1}N .                  \tag{13}
