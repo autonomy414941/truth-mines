@@ -1,0 +1,145 @@
+# Littlewood's Conjecture, the Uniform Littlewood Constant, and the Multiplicative Dirichlet Spectrum (`TruthMines.Results.LittlewoodConjecture`)
+
+The Results entry points in `TruthMines.Results.LittlewoodConjecture` are [Statement.lean](Statement.lean) and [Solution.lean](Solution.lean).
+
+Pure-kernel Lean 4 formalization advancing the upper-bound and spectral theory of the **uniform
+Littlewood constant** and **multiplicative Dirichlet spectrum** (Bandi–Fregoli–Kleinbock,
+`arXiv:2504.02258`; Schleischitz, `arXiv:2603.12611v1`; Moshchevitin, `arXiv:2605.26188v1`;
+Mirzadeh, `arXiv:2611.17189v1`).
+
+## Mathematical Context
+
+For `(x, y) ∈ ℝ²` and real scale `Q ≥ 1`, let `‖t‖ = min_{k ∈ ℤ} |t - k| = |t - round t|` denote
+the distance to the nearest integer, and define the finite-scale uniform Littlewood functional,
+uniform Littlewood constant, and **multiplicative Dirichlet spectrum** (`arXiv:2603.12611v1`,
+Section 10.1, Problem 4) by
+
+$$F_Q(x, y) := Q \min_{1 \le q \le \lfloor Q \rfloor} \|q x\| \cdot \|q y\|, \qquad L(x, y) := \limsup_{Q \to \infty} F_Q(x, y), \qquad \mathbb{S}_{\mathrm{UL}} := \{ L(x, y) : (x, y) \in \mathbb{R}^2 \}$$
+
+(following Mirzadeh `arXiv:2611.17189v1`, eq. (1.2); Moshchevitin `arXiv:2605.26188v1` writes
+`1 ≤ q < Q`, which agrees at every non-integer `Q` and defines the same asymptotic `limsup`).
+
+While Bandi, Fregoli, and Kleinbock (`arXiv:2504.02258`, 2025) proved `L(x, y) = 0` for
+Lebesgue-almost every `(x, y)`, Schleischitz (`arXiv:2603.12611v1`, March 2026) disproved the
+uniform Littlewood conjecture (`sup L > 0.005326`) and posed **Problem 4** (Section 10.1):
+determine `\mathbb{S}_{\mathrm{UL}}`, noting that only `|\mathbb{S}_{\mathrm{UL}}| ≥ 2`
+(`{0} ⊊ \mathbb{S}_{\mathrm{UL}} ⊆ [0, 1 / 2]`) was rigorously known, suggesting that
+`\mathbb{S}_{\mathrm{UL}}` contains some interval `[0, c]` (`0 < c ≤ 1 / 2`), and remarking that
+his Theorem 2.1 indicated `\mathbb{S}_{\mathrm{UL}}` might be `[0, 1 / 2]`. Moshchevitin
+(`arXiv:2605.26188v1`, May 2026, Theorem 1) used Fibonacci denominators to construct pairs with
+
+$$L(x, y) \ge \frac{2}{3 + \sqrt{5}} = \frac{3 - \sqrt{5}}{2} \approx 0.38196601,$$
+
+without proving exact attainment `L(x, y) = 2 / (3 + √5)` or interval containment in
+`\mathbb{S}_{\mathrm{UL}}`. In the opposite direction, the only universal upper bound recorded in
+the literature (Mirzadeh, `arXiv:2611.17189v1`, November 2026, eq. (1.9)) was the one-dimensional
+Dirichlet estimate `L(x, y) ≤ 1 / 2`.
+
+## Main Machine-Checked Results
+
+1. **Exact `2 / 5` Global Finite-Scale Supremum (`Q ≥ 2`) and Universal Bound `L(x, y) ≤ 2 / 5`**
+   (`SternBrocotAndExactTwoFifthsSupremum.lean`):
+   * Constructs the scale-`N` Stern–Brocot Farey bracket `1 ≤ q₁ < q₂ ≤ N` (`N + 1 ≤ q₁ + q₂`,
+     `q₂ α₁ + q₁ α₂ = 1`) and proves the determinantal harmonic and arithmetic-mean
+     ray-elimination inequalities together with the torus triple sum inequality
+     `‖u‖ + ‖v‖ + ‖u + v‖ ≤ 1` (`Definitions.lean`).
+   * Combines two-pair (`2 q₁ ≤ N`) and three-pair (`2 q₁ ≥ N + 1`) lattice eliminations to prove
+     that for **every** `Q ≥ 2` and **every** `(x, y) ∈ ℝ²`,
+     $$F_Q(x, y) \le \frac{2}{5} \cdot \frac{Q}{\lfloor Q \rfloor + 1} < \frac{2}{5}$$
+     (`uniformLittlewoodScale_le_two_fifths`, `uniformLittlewoodScale_lt_two_fifths`), with exact
+     supremum `2 / 5` approached as `Q → 5⁻` at `(1 / 5, 2 / 5)`, yielding `L(x, y) ≤ 2 / 5` for
+     all `(x, y) ∈ ℝ²` (`uniformLittlewoodConstant_le_two_fifths`).
+
+2. **Conditional `2 / (3 + √5)` Upper Bound Under Divergent Convergent Ratios**
+   (`OddFibonacciMinimaxAndGoldenRatioBound.lean`):
+   * Establishes the odd-Fibonacci simultaneous minimax law (`oddFibMinimax_le`,
+     `oddFibMinimax_attained`, `oddFib_ratio_bounds`) and Farey-bracket denominator localization,
+     proving that whenever either `x` or `y` satisfies `HasDivergentConvergentRatios` (including
+     every irrational whose continued-fraction partial quotients satisfy `a_n → ∞`),
+     $$L(x, y) \le \frac{2}{3 + \sqrt{5}} = \frac{3 - \sqrt{5}}{2}$$
+     (`uniformLittlewoodConstant_le_golden_of_divergent`).
+
+3. **Golden-Ratio Continuum Interval in the Multiplicative Dirichlet Spectrum and Dense Continuum
+   Exact Level Sets** (`FibonacciLatticeAndCoprimeSieve.lean`,
+   `MultiplicativeDirichletSpectrum.lean`):
+   * Proves via Cassini decomposition and d'Ocagne's identity that for every `n ≥ 2`,
+     `1 ≤ k < F_{n + 1}`, and `m ∈ ℤ`, `min(k, F_{n + 1} - k) · |k F_n - m F_{n + 1}| ≥ F_{n - 1}`
+     (`fib_linear_form_mul_ge`, `fib_symm_mul_ge`), yielding the exact finite-scale rational torus
+     product identity
+     $$\min_{1 \le q \le F_{2r + 1} - 1} \left\|q \frac{a}{F_{2r + 1}}\right\| \cdot \left\|q \frac{b}{F_{2r + 1}}\right\| = \frac{F_{2r - 1}}{F_{2r + 1}^2}$$
+     whenever `\gcd(a, F_{2r + 1}) = 1` and `F_{2r} a ≡ b (mod F_{2r + 1})`
+     (`uniformLittlewoodMinNat_fib_rational_eq`).
+   * Combines the orthogonal rotated square Fibonacci lattice `F_{2r + 1} = F_r² + F_{r + 1}²`
+     (`e₁ = (F_r, (-1)^{r + 1} F_{r + 1})`, `e₂ = (F_{r + 1}, (-1)^r F_r)`) with an
+     inclusion-exclusion sublinear coprime shift (`16^{|S|} R³ ≤ 27⁴ Φ⁴`,
+     `exists_coprime_shift_int`) to construct coprime Fibonacci lattice points inside any open
+     rectangle `(u₁, u₂) × (v₁, v₂) ⊆ ℝ²` (`exists_coprime_fib_lattice_in_box`).
+   * Uses Lipschitz window-maximum intermediate-value interpolation between coprime Fibonacci
+     lattice rationals and high-denominator bridge rationals across a primitive-recursive binary
+     Cantor tree to prove:
+     $$\left[0,\; \frac{2}{3 + \sqrt{5}}\right] = \left[0,\; \frac{3 - \sqrt{5}}{2}\right] \subseteq \mathbb{S}_{\mathrm{UL}} \subseteq \left[0,\; \frac{2}{5}\right]$$
+     (`Icc_golden_subset_multiplicativeDirichletSpectrum`,
+     `multiplicativeDirichletSpectrum_golden_sandwich`), proving exact attainment
+     `2 / (3 + √5) ∈ \mathbb{S}_{\mathrm{UL}}`
+     (`goldenLittlewoodConstant_mem_multiplicativeDirichletSpectrum`), refuting Schleischitz's
+     Problem 4 suggestion `\mathbb{S}_{\mathrm{UL}} = [0, 1 / 2]`
+     (`half_notMem_multiplicativeDirichletSpectrum`), and embedding an injective Cantor set
+     `f : (ℕ → Bool) → ℝ × ℝ` in every open rectangle `(a₁, b₁) × (a₂, b₂) ⊆ ℝ²` on which
+     `L((f ω).1, (f ω).2) = c` and `LittlewoodPair (f ω).1 (f ω).2` hold simultaneously
+     (`exists_cantor_embedding_exact_level_and_littlewood`,
+     `schleischitz_problem4_continuum_interval_mathlib_primitives`).
+
+4. **Exact `5 / 13` Step-3 Global Finite-Scale Supremum (`Q ≥ 5`), Universal Bound
+   `L(x, y) ≤ 5 / 13`, and `85.31%` Reduction of Schleischitz's Problem 4 Gap**
+   (`Step3CertificateChecker.lean`, `Step3CertificateData.lean`,
+   `OddFibonacciStep3AndSpectrumBound.lean`):
+   * Combines closed-form algebraic reductions with pure-kernel `ChunkTree` determinantal harmonic
+     and arithmetic-mean ray-elimination certificates across finite scales `5 ≤ N ≤ 27` (`207`
+     active coprime Stern–Brocot pairs) and 3D normalized boxes `(θ, u₀, ε)` for all `N ≥ 28`
+     (`1 ≤ a + b ≤ 27`, where `a, b` are the mediant numerators/denominators `aM + bM`, `aP + bP`
+     in `check3DLeaf`, partitioned into four sub-regimes by `2 q₁ ≤ N` vs. `2 q₁ ≥ N + 1` and
+     `10 N < 9 (q₁ + q₂)` vs. `9 (q₁ + q₂) ≤ 10 N`) to prove that for **every** `Q ≥ 5` and
+     **every** `(x, y) ∈ ℝ²`,
+     $$F_Q(x, y) \le \frac{5}{13} \cdot \frac{Q}{\lfloor Q \rfloor + 1} < \frac{5}{13}$$
+     (`uniformLittlewoodMinNat_le_5_div_13`, `uniformLittlewoodScale_le_5_div_13`,
+     `uniformLittlewoodScale_lt_5_div_13`), with exact attainment
+     `F_Q(1 / 13, 5 / 13) = (5 / 169) Q → 5 / 13` as `Q → 13⁻` on `12 ≤ Q < 13`
+     (`uniformLittlewoodScale_at_1_div_13_5_div_13`,
+     `exists_uniformLittlewoodScale_gt_5_div_13_sub`), settling the odd-Fibonacci staircase
+     conjecture for all `1 ≤ r ≤ 3` (`uniformLittlewoodFibonacciStaircase_le_3`).
+   * Deduces the universal asymptotic upper bound `L(x, y) ≤ 5 / 13 ≈ 0.38461538 < 2 / 5` for all
+     `(x, y) ∈ ℝ²` (`uniformLittlewoodConstant_le_5_div_13`), vanishing of superlevel sets
+     `E_c = ∅` for `c > 5 / 13` and `A_Q(c) = ∅` for `Q ≥ 5`, `c ≥ 5 / 13`, and the sharpened
+     multiplicative Dirichlet spectrum sandwich:
+     $$\left[0,\; \frac{2}{3 + \sqrt{5}}\right] = \left[0,\; \frac{3 - \sqrt{5}}{2}\right] \subseteq \mathbb{S}_{\mathrm{UL}} \subseteq \left[0,\; \frac{5}{13}\right], \qquad \frac{2}{5} \notin \mathbb{S}_{\mathrm{UL}}$$
+     (`multiplicativeDirichletSpectrum_subset_Icc_5_div_13`,
+     `two_fifths_notMem_multiplicativeDirichletSpectrum`,
+     `multiplicativeDirichletSpectrum_5_div_13_sandwich`,
+     `schleischitz_problem4_step3_mathlib_primitives`), eliminating `(5 / 13, 2 / 5]` (length
+     `1 / 65 ≈ 0.01538462` out of `2 / 5 - 2 / (3 + √5) ≈ 0.01803399`, i.e., `85.31%` of the
+     remaining undetermined gap in Schleischitz's Problem 4).
+
+## Module Layout
+
+* `Definitions.lean` — nearest-integer metric `nearestIntDist`, torus triple sum inequality,
+  classical `LittlewoodStatement`, and 2D uniform Littlewood functional and constant.
+* `SternBrocotAndExactTwoFifthsSupremum.lean` — scale-`N` Stern–Brocot bracket, determinantal
+  harmonic and AM ray-elimination, `2 / 5` finite-scale supremum (`Q ≥ 2`), and universal
+  `L(x, y) ≤ 2 / 5` bound.
+* `OddFibonacciMinimaxAndGoldenRatioBound.lean` — odd-Fibonacci minimax and small-bracket lemmas,
+  and conditional `L(x, y) ≤ 2 / (3 + √5)` upper bound under divergent convergent ratios.
+* `FibonacciLatticeAndCoprimeSieve.lean` — Cassini/d'Ocagne 1-step Fibonacci torus product law,
+  inclusion-exclusion sublinear coprime shift, and rotated square Fibonacci lattice density.
+* `MultiplicativeDirichletSpectrum.lean` — `multiplicativeDirichletSpectrum`, Lipschitz
+  window-maximum IVT interpolation, Cantor level-set embedding with simultaneous `LittlewoodPair`,
+  `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]`, and Mathlib-primitive parity theorem.
+* `Step3CertificateChecker.lean` — Mathlib-free `Init`-only `ChunkTree` structural verifier for the
+  `5 ≤ N ≤ 27` 1D and `N ≥ 28` 3D step-3 (`5 / 13`) certificates.
+* `Step3CertificateData.lean` — packed 512-bit `ChunkTree` witnesses verified in the pure Lean
+  kernel (`by decide`, zero `native_decide`).
+* `OddFibonacciStep3AndSpectrumBound.lean` — soundness of the step-3 verifiers, exact `5 / 13`
+  supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
+  universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
+  and Mathlib-primitive parity theorem.
+* [Statement.lean](Statement.lean) — public definitions and the four `Claim.*` statements.
+* [Solution.lean](Solution.lean) — public theorem proofs discharging `TruthMines.Results.LittlewoodConjecture.Claim`.
