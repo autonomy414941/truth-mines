@@ -1,6 +1,7 @@
 module
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import TruthMines.Core.InformationTheory.Quantum.Separability.TwoQubit
 
 /-!
@@ -29,6 +30,9 @@ Proves unconditionally from first principles:
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -704,93 +708,6 @@ private theorem exists_root_deg_two_one_complex (p₁ p₀ q₂ q₁ q₀ : ℂ)
 
 /-! ### Section 2: Segre cubic (`dim ker ≥ 3`), Gram–Schmidt kernel trichotomy, and biranks `≠ (4, 4)` -/
 
-private theorem dotProduct_self_ne_zero_of_ne_zero {α : Type*} [Fintype α]
-    {v : α → ℂ} (hv : v ≠ 0) : star v ⬝ᵥ v ≠ 0 := by
-  obtain ⟨a₀, ha₀⟩ : ∃ a : α, v a ≠ 0 := by
-    by_contra h; apply hv; ext a; by_contra ha; exact h ⟨a, ha⟩
-  intro h0
-  have hre := congrArg Complex.re h0
-  simp only [dotProduct, Pi.star_apply, Complex.zero_re, Complex.re_sum] at hre
-  have hsum : (∑ a : α, (star (v a) * v a).re) = ∑ a : α, Complex.normSq (v a) := by
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re]
-  rw [hsum] at hre
-  have ha_zero := (Finset.sum_eq_zero_iff_of_nonneg fun a _ => Complex.normSq_nonneg _).mp hre
-    a₀ (Finset.mem_univ a₀)
-  exact ha₀ (Complex.normSq_eq_zero.mp ha_zero)
-
-/-- Any `3 × 3` complex matrix `A` with `A.det = 0` has a nonzero kernel vector `c ≠ 0` with
-`A.mulVec c = 0`. -/
-private theorem exists_ker_fin3_of_det_zero {A : Matrix (Fin 3) (Fin 3) ℂ}
-    (hdet : A.det = 0) :
-    ∃ c : Fin 3 → ℂ, c ≠ 0 ∧ A.mulVec c = 0 := by
-  have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := fun x => by fin_cases x <;> simp
-  let v₀₁ : Fin 3 → ℂ :=
-    ![A 0 1 * A 1 2 - A 0 2 * A 1 1,
-      A 0 2 * A 1 0 - A 0 0 * A 1 2,
-      A 0 0 * A 1 1 - A 0 1 * A 1 0]
-  by_cases hv : v₀₁ ≠ 0
-  · refine ⟨v₀₁, hv, ?_⟩
-    have hdet3 : A 0 0 * (A 1 1 * A 2 2 - A 1 2 * A 2 1) -
-        A 0 1 * (A 1 0 * A 2 2 - A 1 2 * A 2 0) +
-        A 0 2 * (A 1 0 * A 2 1 - A 1 1 * A 2 0) = 0 := by
-      rw [Matrix.det_fin_three] at hdet
-      linear_combination hdet
-    ext i
-    rw [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Pi.zero_apply]
-    rcases hfin3 i with rfl | rfl | rfl
-    · dsimp [v₀₁]; ring
-    · dsimp [v₀₁]; ring
-    · dsimp [v₀₁]; linear_combination hdet3
-  · have hv0 : v₀₁ = 0 := not_not.mp hv
-    have hm0 : A 0 1 * A 1 2 - A 0 2 * A 1 1 = 0 := congrFun hv0 0
-    have hm1 : A 0 2 * A 1 0 - A 0 0 * A 1 2 = 0 := congrFun hv0 1
-    have hm2 : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 0 := congrFun hv0 2
-    by_cases hr0 : ∀ j : Fin 3, A 0 j = 0
-    · obtain ⟨c, hc_ne, hc1, hc2⟩ :=
-        exists_orthog_fin3_of_two (fun j => star (A 1 j)) (fun j => star (A 2 j))
-      refine ⟨c, hc_ne, ?_⟩
-      ext i
-      rw [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Pi.zero_apply]
-      rcases hfin3 i with rfl | rfl | rfl
-      · simp [hr0 0, hr0 1, hr0 2]
-      · have h := congrArg star hc1
-        simp only [dotProduct, Fin.sum_univ_three, Pi.star_apply, star_add, star_mul',
-          star_star, star_zero] at h
-        linear_combination h
-      · have h := congrArg star hc2
-        simp only [dotProduct, Fin.sum_univ_three, Pi.star_apply, star_add, star_mul',
-          star_star, star_zero] at h
-        linear_combination h
-    · push Not at hr0
-      rcases hr0 with ⟨k, hk⟩
-      obtain ⟨c, hc_ne, hc0, hc2⟩ :=
-        exists_orthog_fin3_of_two (fun j => star (A 0 j)) (fun j => star (A 2 j))
-      have heq0 : A 0 0 * c 0 + A 0 1 * c 1 + A 0 2 * c 2 = 0 := by
-        have h := congrArg star hc0
-        simp only [dotProduct, Fin.sum_univ_three, Pi.star_apply, star_add, star_mul',
-          star_star, star_zero] at h
-        linear_combination h
-      have heq2 : A 2 0 * c 0 + A 2 1 * c 1 + A 2 2 * c 2 = 0 := by
-        have h := congrArg star hc2
-        simp only [dotProduct, Fin.sum_univ_three, Pi.star_apply, star_add, star_mul',
-          star_star, star_zero] at h
-        linear_combination h
-      have hmul1 : A 0 k * (A 1 0 * c 0 + A 1 1 * c 1 + A 1 2 * c 2) = 0 := by
-        rcases hfin3 k with rfl | rfl | rfl
-        · linear_combination A 1 0 * heq0 + c 1 * hm2 - c 2 * hm1
-        · linear_combination A 1 1 * heq0 - c 0 * hm2 + c 2 * hm0
-        · linear_combination A 1 2 * heq0 + c 0 * hm1 - c 1 * hm0
-      have heq1 : A 1 0 * c 0 + A 1 1 * c 1 + A 1 2 * c 2 = 0 :=
-        (mul_eq_zero.mp hmul1).resolve_left hk
-      refine ⟨c, hc_ne, ?_⟩
-      ext i
-      rw [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Pi.zero_apply]
-      rcases hfin3 i with rfl | rfl | rfl
-      · exact heq0
-      · exact heq1
-      · exact heq2
-
 /-- **Segre Product Vector in Any `3`-Dimensional Subspace of `ℂ² ⊗ ℂ³`**:
 given three pairwise-orthogonal nonzero vectors `φ₀, φ₁, φ₂ : Fin 2 × Fin 3 → ℂ`, their complex
 span contains a nonzero product vector `vecTensor u w` (`u ≠ 0`, `w ≠ 0`). -/
@@ -823,21 +740,21 @@ private theorem exists_product_of_three_orthog_twoByThree
       have hd : star φ₀ ⬝ᵥ (c 0 • φ₀ + c 1 • φ₁ + c 2 • φ₂) = 0 := by
         rw [hzero, dotProduct_zero]
       simp only [dotProduct_add, dotProduct_smul, h01, h02, smul_eq_mul, mul_zero, add_zero] at hd
-      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_self_ne_zero_of_ne_zero hφ₀)
+      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_star_self_eq_zero.not.mpr hφ₀)
     have hc1 : c 1 = 0 := by
       have hd : star φ₁ ⬝ᵥ (c 0 • φ₀ + c 1 • φ₁ + c 2 • φ₂) = 0 := by
         rw [hzero, dotProduct_zero]
       simp only [dotProduct_add, dotProduct_smul, h10, h12, smul_eq_mul, mul_zero, zero_add,
         add_zero] at hd
-      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_self_ne_zero_of_ne_zero hφ₁)
+      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_star_self_eq_zero.not.mpr hφ₁)
     have hc2 : c 2 = 0 := by
       have hd : star φ₂ ⬝ᵥ (c 0 • φ₀ + c 1 • φ₁ + c 2 • φ₂) = 0 := by
         rw [hzero, dotProduct_zero]
       simp only [dotProduct_add, dotProduct_smul, h20, h21, smul_eq_mul, mul_zero, zero_add] at hd
-      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_self_ne_zero_of_ne_zero hφ₂)
+      exact (mul_eq_zero.mp hd).resolve_right (dotProduct_star_self_eq_zero.not.mpr hφ₂)
     apply hc; ext k; rcases hfin3 k with rfl | rfl | rfl <;> assumption
   by_cases hd3 : (M 0 1).det = 0
-  · obtain ⟨c, hc_ne, hMc⟩ := exists_ker_fin3_of_det_zero hd3
+  · obtain ⟨c, hc_ne, hMc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hd3
     let φ : Fin 2 × Fin 3 → ℂ := c 0 • φ₀ + c 1 • φ₁ + c 2 • φ₂
     have hφ_ne : φ ≠ 0 := hcomb_ne c hc_ne
     have hrow0 : ∀ j : Fin 3, φ (0, j) = 0 := by
@@ -898,7 +815,7 @@ private theorem exists_product_of_three_orthog_twoByThree
                   (d₃ * d₃⁻¹) * b₁ * z + (d₃ * d₃⁻¹) * b₀ := by ring
           _ = _ := by rw [mul_inv_cancel₀ hd3]; ring
       rw [← hmul, hz, mul_zero]
-    obtain ⟨c, hc_ne, hMc⟩ := exists_ker_fin3_of_det_zero hdet_z
+    obtain ⟨c, hc_ne, hMc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet_z
     let φ : Fin 2 × Fin 3 → ℂ := c 0 • φ₀ + c 1 • φ₁ + c 2 • φ₂
     have hφ_ne : φ ≠ 0 := hcomb_ne c hc_ne
     have hrow1 : ∀ j : Fin 3, φ (1, j) = z * φ (0, j) := by
@@ -962,7 +879,7 @@ private theorem ker_gram_schmidt_trichotomy {α : Type*} [Fintype α] [Decidable
   · exact Or.inl ⟨0, fun z hz => ⟨0, by rw [h0 z hz, zero_smul]⟩⟩
   · push Not at h0
     rcases h0 with ⟨φ₀, hk₀, hφ₀_ne⟩
-    have hn₀ : star φ₀ ⬝ᵥ φ₀ ≠ 0 := dotProduct_self_ne_zero_of_ne_zero hφ₀_ne
+    have hn₀ : star φ₀ ⬝ᵥ φ₀ ≠ 0 := dotProduct_star_self_eq_zero.not.mpr hφ₀_ne
     let c₀ : (α → ℂ) → ℂ := fun z => (star φ₀ ⬝ᵥ z) * (star φ₀ ⬝ᵥ φ₀)⁻¹
     let proj₁ : (α → ℂ) → (α → ℂ) := fun z => z - c₀ z • φ₀
     have hproj₁_ker : ∀ z : α → ℂ, A.mulVec z = 0 → A.mulVec (proj₁ z) = 0 := by
@@ -985,7 +902,7 @@ private theorem ker_gram_schmidt_trichotomy {α : Type*} [Fintype α] [Decidable
         have h := congrArg star h01
         simpa only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star, star_zero,
           mul_comm] using h
-      have hn₁ : star φ₁ ⬝ᵥ φ₁ ≠ 0 := dotProduct_self_ne_zero_of_ne_zero hφ₁_ne
+      have hn₁ : star φ₁ ⬝ᵥ φ₁ ≠ 0 := dotProduct_star_self_eq_zero.not.mpr hφ₁_ne
       let c₁ : (α → ℂ) → ℂ := fun z => (star φ₁ ⬝ᵥ z) * (star φ₁ ⬝ᵥ φ₁)⁻¹
       let proj₂ : (α → ℂ) → (α → ℂ) := fun z => z - c₀ z • φ₀ - c₁ z • φ₁
       have hproj₂_ker : ∀ z : α → ℂ, A.mulVec z = 0 → A.mulVec (proj₂ z) = 0 := by
@@ -1439,7 +1356,7 @@ private theorem psd_fin3_eq_pureProj_of_two_indep_ker
     intro h0
     have h : (1 : ℂ) • x₁ + (0 : ℂ) • x₂ = 0 := by simp [h0]
     exact one_ne_zero (hindep 1 0 h).1
-  have hn₁ : star x₁ ⬝ᵥ x₁ ≠ 0 := dotProduct_self_ne_zero_of_ne_zero hx₁_ne
+  have hn₁ : star x₁ ⬝ᵥ x₁ ≠ 0 := dotProduct_star_self_eq_zero.not.mpr hx₁_ne
   let μ₁₂ : ℂ := (star x₁ ⬝ᵥ x₂) * (star x₁ ⬝ᵥ x₁)⁻¹
   let y₂ : Fin 3 → ℂ := x₂ - μ₁₂ • x₁
   have hy₂_ne : y₂ ≠ 0 := by
@@ -1450,7 +1367,7 @@ private theorem psd_fin3_eq_pureProj_of_two_indep_ker
       simp only [Pi.add_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul] at hj ⊢
       linear_combination hj
     exact one_ne_zero (hindep (-μ₁₂) 1 h).2
-  have hn₂ : star y₂ ⬝ᵥ y₂ ≠ 0 := dotProduct_self_ne_zero_of_ne_zero hy₂_ne
+  have hn₂ : star y₂ ⬝ᵥ y₂ ≠ 0 := dotProduct_star_self_eq_zero.not.mpr hy₂_ne
   have hky₂ : S.mulVec y₂ = 0 := by
     dsimp [y₂]; simp [Matrix.mulVec_sub, Matrix.mulVec_smul, hk₁, hk₂]
   have h12 : star x₁ ⬝ᵥ y₂ = 0 := by
@@ -1461,7 +1378,7 @@ private theorem psd_fin3_eq_pureProj_of_two_indep_ker
     simpa only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star, star_zero,
       mul_comm] using h
   obtain ⟨q, hq_ne, hqx₁, hqy₂⟩ := exists_orthog_fin3_of_two x₁ y₂
-  have hnq : star q ⬝ᵥ q ≠ 0 := dotProduct_self_ne_zero_of_ne_zero hq_ne
+  have hnq : star q ⬝ᵥ q ≠ 0 := dotProduct_star_self_eq_zero.not.mpr hq_ne
   have hx₁q : star x₁ ⬝ᵥ q = 0 := by
     have h := congrArg star hqx₁
     simpa only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star, star_zero,
@@ -2684,7 +2601,7 @@ private theorem indep_of_orthog_nonzero {α : Type*} [Fintype α]
   have hc₁ : c₁ = 0 := by
     have hd : star φ₁ ⬝ᵥ (c₁ • φ₁ + c₂ • φ₂) = 0 := by rw [hzero, dotProduct_zero]
     simp only [dotProduct_add, dotProduct_smul, horth, smul_eq_mul, mul_zero, add_zero] at hd
-    exact (mul_eq_zero.mp hd).resolve_right (dotProduct_self_ne_zero_of_ne_zero hφ₁)
+    exact (mul_eq_zero.mp hd).resolve_right (dotProduct_star_self_eq_zero.not.mpr hφ₁)
   subst hc₁
   rw [zero_smul, zero_add] at hzero
   exact ⟨rfl, (smul_eq_zero.mp hzero).resolve_right hφ₂⟩

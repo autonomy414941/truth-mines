@@ -23,6 +23,9 @@ Provides:
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -42,7 +45,7 @@ theorem partialTransposeB_mulVec_conj_product_zero {m n : Type*} [Fintype m] [Fi
   have hquad :
       star (vecTensor u (star w)) ⬝ᵥ (partialTransposeB ρ).mulVec (vecTensor u (star w)) =
         star (vecTensor u w) ⬝ᵥ ρ.mulVec (vecTensor u w) := by
-    simp only [dotProduct, Matrix.mulVec, partialTransposeB, vecTensor, Pi.star_apply, star_mul',
+    simp only [dotProduct, Matrix.mulVec, partialTransposeB, vecTensor_apply, Pi.star_apply, star_mul',
       star_star]
     rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i₁ _ => ?_
@@ -89,7 +92,7 @@ theorem offDiagBlock_common_kernel_of_product_kernel {m n : Type*} [Fintype m] [
   · ext j₁
     have h1 : ((offDiagBlock ρ v u).mulVec w) j₁ =
         ∑ i₁ : m, star (v i₁) * (ρ.mulVec (vecTensor u w)) (i₁, j₁) := by
-      simp only [Matrix.mulVec, dotProduct, offDiagBlock, vecTensor]
+      simp only [Matrix.mulVec, dotProduct, offDiagBlock, vecTensor_apply]
       calc
         (∑ j₂ : n, (∑ i₁ : m, ∑ i₂ : m, star (v i₁) * u i₂ * ρ (i₁, j₁) (i₂, j₂)) * w j₂)
             = ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m, star (v i₁) * (ρ (i₁, j₁) (i₂, j₂) * (u i₂ * w j₂)) := by
@@ -110,8 +113,8 @@ theorem offDiagBlock_common_kernel_of_product_kernel {m n : Type*} [Fintype m] [
       ext ⟨i₁, j₁⟩
       have hconj := congrArg star (congrFun hB (i₁, j₁))
       simp only [Pi.zero_apply, star_zero, Matrix.mulVec, dotProduct, partialTransposeB,
-        vecTensor, star_sum, star_mul'] at hconj
-      simp only [Pi.zero_apply, Matrix.mulVec, dotProduct, partialTransposeA, vecTensor,
+        vecTensor_apply, star_sum, star_mul'] at hconj
+      simp only [Pi.zero_apply, Matrix.mulVec, dotProduct, partialTransposeA, vecTensor_apply,
         Pi.star_apply]
       rw [← hconj]
       refine Finset.sum_congr rfl fun q _ => ?_
@@ -122,7 +125,7 @@ theorem offDiagBlock_common_kernel_of_product_kernel {m n : Type*} [Fintype m] [
     ext j₁
     have h2 : ((offDiagBlock ρ u v).mulVec w) j₁ =
         ∑ i₂ : m, v i₂ * ((partialTransposeA ρ).mulVec (vecTensor (star u) w)) (i₂, j₁) := by
-      simp only [Matrix.mulVec, dotProduct, offDiagBlock, partialTransposeA, vecTensor,
+      simp only [Matrix.mulVec, dotProduct, offDiagBlock, partialTransposeA, vecTensor_apply,
         Pi.star_apply]
       calc
         (∑ j₂ : n, (∑ i₁ : m, ∑ i₂ : m, star (u i₁) * v i₂ * ρ (i₁, j₁) (i₂, j₂)) * w j₂)
@@ -167,8 +170,8 @@ theorem posSemidef_sub_schurTerm {α : Type*} [Fintype α]
 let `H` be a `Fin 2 × n` PPT operator whose off-diagonal block `R_{0,1}` and its adjoint `R_{1,0}`
 both annihilate `w : n → ℂ`. Then subtracting the two separable rank-at-most-one product operators
 `schurTerm H (|0⟩ ⊗ w)` and `schurTerm H (|1⟩ ⊗ w)` yields a PPT operator `K` annihilating both
-`|0⟩ ⊗ w` and `|1⟩ ⊗ w` (hence supported on `ℂ² ⊗ wᗮ`, reducing `2 ⊗ 4` separability directly to
-`2 ⊗ 3` PPT separability). -/
+`|0⟩ ⊗ w` and `|1⟩ ⊗ w` (hence supported on `ℂ² ⊗ wᗮ`; when `w ≠ 0`, this strictly reduces
+`2 ⊗ (d + 1)` PPT separability to `2 ⊗ d`). -/
 theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
     {H : Matrix (Fin 2 × n) (Fin 2 × n) ℂ} (hH : IsPPT H) (w : n → ℂ)
     (h01 : (offDiagBlock H (Pi.single 0 1) (Pi.single 1 1)).mulVec w = 0)
@@ -185,11 +188,11 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
     ext ⟨b, j⟩
     fin_cases b
     · change (H.mulVec e₀) (0, j) = vecTensor (Pi.single 0 1) d₀ (0, j)
-      simp [vecTensor, d₀]
+      simp [vecTensor_apply, d₀]
     · change (H.mulVec e₀) (1, j) = vecTensor (Pi.single 0 1) d₀ (1, j)
       have hrow : (H.mulVec e₀) (1, j) =
           ((offDiagBlock H (Pi.single 1 1) (Pi.single 0 1)).mulVec w) j := by
-        simp only [Matrix.mulVec, dotProduct, offDiagBlock, e₀, vecTensor]
+        simp only [Matrix.mulVec, dotProduct, offDiagBlock, e₀, vecTensor_apply]
         rw [Fintype.sum_prod_type, Finset.sum_eq_single (0 : Fin 2)]
         · refine Finset.sum_congr rfl fun j₂ _ => ?_
           dsimp only
@@ -207,14 +210,14 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
           simp [Pi.single_eq_of_ne ha]
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hrow, h10]
-      simp [vecTensor]
+      simp [vecTensor_apply]
   have hHe₁ : H.mulVec e₁ = vecTensor (Pi.single 1 1) d₁ := by
     ext ⟨b, j⟩
     fin_cases b
     · change (H.mulVec e₁) (0, j) = vecTensor (Pi.single 1 1) d₁ (0, j)
       have hrow : (H.mulVec e₁) (0, j) =
           ((offDiagBlock H (Pi.single 0 1) (Pi.single 1 1)).mulVec w) j := by
-        simp only [Matrix.mulVec, dotProduct, offDiagBlock, e₁, vecTensor]
+        simp only [Matrix.mulVec, dotProduct, offDiagBlock, e₁, vecTensor_apply]
         rw [Fintype.sum_prod_type, Finset.sum_eq_single (1 : Fin 2)]
         · refine Finset.sum_congr rfl fun j₂ _ => ?_
           dsimp only
@@ -232,22 +235,22 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
           simp [Pi.single_eq_of_ne ha]
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hrow, h01]
-      simp [vecTensor]
+      simp [vecTensor_apply]
     · change (H.mulVec e₁) (1, j) = vecTensor (Pi.single 1 1) d₁ (1, j)
-      simp [vecTensor, d₁]
+      simp [vecTensor_apply, d₁]
   have hPA : (partialTransposeA H).PosSemidef := ((isPPT_iff_partialTransposeA H).mp hH).2
   have hPAe₀ : (partialTransposeA H).mulVec e₀ = H.mulVec e₀ := by
     ext ⟨b, j⟩
     fin_cases b
     · change ((partialTransposeA H).mulVec e₀) (0, j) = (H.mulVec e₀) (0, j)
-      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₀, vecTensor]
+      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₀, vecTensor_apply]
       refine Finset.sum_congr rfl fun ⟨a, y⟩ _ => by fin_cases a <;> simp
     · change ((partialTransposeA H).mulVec e₀) (1, j) = (H.mulVec e₀) (1, j)
       rw [hHe₀]
       have hRHS : vecTensor (Pi.single (0 : Fin 2) (1 : ℂ)) d₀ (1, j) = 0 := by
-        simp [vecTensor]
+        simp [vecTensor_apply]
       rw [hRHS]
-      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₀, vecTensor]
+      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₀, vecTensor_apply]
       rw [Fintype.sum_prod_type, Finset.sum_eq_single (0 : Fin 2)]
       · dsimp only
         simp only [Pi.single_eq_same]
@@ -271,9 +274,9 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
     · change ((partialTransposeA H).mulVec e₁) (0, j) = (H.mulVec e₁) (0, j)
       rw [hHe₁]
       have hRHS : vecTensor (Pi.single (1 : Fin 2) (1 : ℂ)) d₁ (0, j) = 0 := by
-        simp [vecTensor]
+        simp [vecTensor_apply]
       rw [hRHS]
-      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₁, vecTensor]
+      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₁, vecTensor_apply]
       rw [Fintype.sum_prod_type, Finset.sum_eq_single (1 : Fin 2)]
       · dsimp only
         simp only [Pi.single_eq_same]
@@ -292,7 +295,7 @@ theorem twoByN_ppt_schur_reduction {n : Type*} [Fintype n]
       · intro a _ ha; exact Finset.sum_eq_zero fun _ _ => by simp [Pi.single_eq_of_ne ha]
       · intro h; exact absurd (Finset.mem_univ _) h
     · change ((partialTransposeA H).mulVec e₁) (1, j) = (H.mulVec e₁) (1, j)
-      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₁, vecTensor]
+      simp only [Matrix.mulVec, dotProduct, partialTransposeA, e₁, vecTensor_apply]
       refine Finset.sum_congr rfl fun ⟨a, y⟩ _ => by fin_cases a <;> simp
   -- Orthogonality between `H e₀` and `e₁`:
   have horth : star (H.mulVec e₀) ⬝ᵥ e₁ = 0 := by
@@ -495,10 +498,9 @@ theorem choiMatrix_compressMap {m n : Type*} [Fintype m] [Fintype n]
       localCongruence Vᵀ (1 : Matrix n n ℂ) (choiMatrix Φ) :=
   choiMatrix_congruenceMap V Φ
 
-/-- **Choi / Yang–Leung–Tang Compression Characterization of `k`-Positive Maps**
-(Yang–Leung–Tang 2016, Proposition 2.1): a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` is `k`-positive if
-and only if every `k × k` compression `compressMap V Φ : M_k(ℂ) →ₗ[ℂ] M_n(ℂ)` is completely
-positive. -/
+/-- **Compression Characterization of `k`-Positive Maps** (following Choi 1975 /
+Yang–Leung–Tang 2016): a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_n(ℂ)` is `k`-positive if and only if
+every `k × k` compression `compressMap V Φ : M_k(ℂ) →ₗ[ℂ] M_n(ℂ)` is completely positive. -/
 theorem isKPositive_iff_forall_compressMap_isCompletelyPositive {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] (k : ℕ)
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
@@ -739,7 +741,7 @@ theorem isSeparable_twoByTwo_of_product_kernel
     intro x
     have hKw0 : K.mulVec (vecTensor x (Vᴴ.mulVec (Pi.single 0 1))) = 0 := by
       have hx := hKker x
-      rw [hw_eq, vecTensor_smul_right, Matrix.mulVec_smul] at hx
+      rw [hw_eq, map_smul, Matrix.mulVec_smul] at hx
       exact (smul_eq_zero.mp hx).resolve_left hr_ne
     dsimp [L, localCongruence]
     simp only [Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
@@ -784,8 +786,8 @@ theorem isSeparable_twoByTwo_of_product_kernel
     refine ⟨fun i => φ a (i, 1), Pi.single 1 1, ?_⟩
     ext ⟨i, j⟩
     fin_cases j
-    · simp [vecTensor, hφ_zero0 a i]
-    · simp [vecTensor]
+    · simp [vecTensor_apply, hφ_zero0 a i]
+    · simp [vecTensor_apply]
   have hKSep : IsSeparable K := by
     have hback : localCongruence I₂ Vᴴ L = K := by
       dsimp [L, localCongruence]

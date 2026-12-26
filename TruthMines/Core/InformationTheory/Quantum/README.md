@@ -112,8 +112,9 @@ Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace
 `isCompletelyPositive_iff_choiMatrix_posSemidef`) and `DensityAndPartialTrace.lean`:
 
 - **`Separability/Basic.lean`**: Rank-one outer products `pureProj` (via Mathlib's
-  `Matrix.vecMulVec`), product vectors `vecTensor`, local congruences `localCongruence` (via
-  Mathlib's Kronecker product `⊗ₖ`), partial transposition (`partialTransposeB`, `partialTransposeA`),
+  `Matrix.vecMulVec`), local congruences `localCongruence` (via Mathlib's Kronecker product `⊗ₖ`
+  and `TruthMines.Core.NumberTheory.Transcendence.Groups.vecTensor`), partial transposition
+  (`partialTransposeB`, `partialTransposeA`),
   the positive-partial-transpose predicate `IsPPT` (`isPPT_iff_partialTransposeA`,
   `isPPT_localCongruence`), Schmidt rank `HasSchmidtRankAtMost`, unnormalized Terhal–Horodecki
   Schmidt-number cones `InSchmidtCone k`, separability `IsSeparable` (`InSchmidtCone 1`),
@@ -138,8 +139,8 @@ Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace
   (`compressMap`, `isKPositive_iff_forall_compressMap_isCompletelyPositive`) and `2 ⊗ n`
   product-kernel PPT Schur reduction (`twoByN_ppt_schur_reduction`,
   `twoByN_ppt_product_kernel_peel`, `isSeparable_twoByTwo_of_product_kernel`).
-- **`Separability/ChoiPeelOff.lean`**: Positive-semidefinite Moore–Penrose pseudoinverse
-  `psdPseudoInv`, general block-PSD Schur complement (`posSemidef_fromBlocks_iff_schur`),
+- **`Separability/ChoiPeelOff.lean`**: Spectral Moore–Penrose pseudoinverse `psdPseudoInv` for
+  Hermitian matrices, general block-PSD Schur complement (`posSemidef_fromBlocks_iff_schur`),
   **Choi / Yang–Leung–Tang `(r + 1)`-positive peel-off** (`choi_peelOff_kPositive`), and the
   dimension-drop theorem (`twoPositive_decomposable_of_onePositive_decomposable`).
 - **`Separability/TwoQubit.lean`**: **Peres–Horodecki `2 ⊗ 2` PPT separability**

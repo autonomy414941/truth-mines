@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Topology.MetricSpace.ProperSpace
+import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.InformationTheory.Quantum.Separability.Duality
 
 /-!
@@ -31,6 +32,9 @@ the complete two-way Horodecki–Terhal–Størmer–Eom–Kye equivalences:
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -129,20 +133,12 @@ private theorem trace_mul_re_eq_frobInner_of_isHermitian {α : Type*} [Fintype �
     have := congr_fun (congr_fun hB.eq j) i
     simpa [Matrix.conjTranspose_apply] using this.symm
   rw [hji]
-theorem trace_mul_im_eq_zero_of_isHermitian {α : Type*} [Fintype α]
+private theorem trace_mul_im_eq_zero_of_isHermitian {α : Type*} [Fintype α]
     {A B : Matrix α α ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     (A * B).trace.im = 0 := by
-  have hconj : star (A * B).trace = (A * B).trace := by
-    calc
-      star (A * B).trace = (A * B)ᴴ.trace := (Matrix.trace_conjTranspose (A * B)).symm
-      _ = (Bᴴ * Aᴴ).trace := by rw [Matrix.conjTranspose_mul]
-      _ = (B * A).trace := by rw [hA.eq, hB.eq]
-      _ = (A * B).trace := Matrix.trace_mul_comm B A
-  have him : (star (A * B).trace).im = -(A * B).trace.im := Complex.conj_im _
-  rw [hconj] at him
-  linarith
+  simpa [hsInner, hA.eq] using hsInner_hermitian_im_eq_zero hA hB
 
-theorem trace_mul_nonneg_iff_re_nonneg_of_isHermitian {α : Type*} [Fintype α]
+private theorem trace_mul_nonneg_iff_re_nonneg_of_isHermitian {α : Type*} [Fintype α]
     {A B : Matrix α α ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     0 ≤ (A * B).trace ↔ 0 ≤ (A * B).trace.re := by
   rw [Complex.nonneg_iff]
@@ -150,7 +146,7 @@ theorem trace_mul_nonneg_iff_re_nonneg_of_isHermitian {α : Type*} [Fintype α]
 
 /-- In a metric space with `0`, a set `S` is closed as soon as `S ∩ Metric.closedBall 0 R` is
 closed for every `R ≥ 0`. -/
-theorem isClosed_of_isClosed_inter_closedBall {E : Type*} [SeminormedAddCommGroup E]
+private theorem isClosed_of_isClosed_inter_closedBall {E : Type*} [SeminormedAddCommGroup E]
     {S : Set E} (h : ∀ R : ℝ, 0 ≤ R → IsClosed (S ∩ Metric.closedBall 0 R)) :
     IsClosed S := by
   rw [← closure_subset_iff_isClosed]
@@ -555,7 +551,7 @@ private theorem exists_orthonormal_left_of_hasSchmidtRankAtMost {m n : Type*}
               have hi : i₁ ≠ i₂ := fun h => hne (by rw [h])
               simpa using horth₀ i₁ i₂ hi
         · rw [Fin.sum_univ_castSucc]
-          simp [hdecomp, hzero, vecTensor_zero_left]
+          simp [hdecomp, hzero]
       · let S : ℝ := ∑ i : m, Complex.normSq (uPerp i)
         have hS_pos : 0 < S := by
           by_contra hle
@@ -616,7 +612,7 @@ private theorem exists_orthonormal_left_of_hasSchmidtRankAtMost {m n : Type*}
           congr 1
           symm
           change vecTensor (((nrm⁻¹ : ℝ) : ℂ) • uPerp) (((nrm : ℝ) : ℂ) • vL) = vecTensor uPerp vL
-          rw [vecTensor_smul_left, vecTensor_smul_right, smul_smul]
+          rw [vecTensor_smul_left, map_smul, smul_smul]
           have hmul : ((nrm⁻¹ : ℝ) : ℂ) * ((nrm : ℝ) : ℂ) = 1 := by
             exact_mod_cast inv_mul_cancel₀ (ne_of_gt hnrm_pos)
           rw [hmul, one_smul]

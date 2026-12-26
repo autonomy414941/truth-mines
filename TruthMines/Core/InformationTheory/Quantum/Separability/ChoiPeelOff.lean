@@ -11,7 +11,8 @@ block Schur-complement characterization, and the Choi / Yang–Leung–Tang `(r 
 peel-off theorem:
 
 ## Main definitions
-* `psdPseudoInv A`: Moore–Penrose pseudoinverse of a positive semidefinite matrix `A`.
+* `psdPseudoInv A`: spectral Moore–Penrose pseudoinverse of a Hermitian (in particular,
+  positive semidefinite) complex matrix `A`.
 * `trivialLift ι κ` and `choiPeelMap Φ p`: coordinate zero-padded liftings (via
   `congruenceMap`) and the rank-peeled Choi map around a pivot basis vector `p`.
 
@@ -35,6 +36,9 @@ peel-off theorem:
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 

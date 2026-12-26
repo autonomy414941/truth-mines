@@ -20,6 +20,9 @@ Proves unconditionally from first principles:
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -1667,7 +1670,7 @@ private theorem twoBySucc_ppt_product_kernel_compress {d : ℕ}
     dsimp [L, localCongruence]
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.conjTranspose_kronecker,
       Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose,
-      kronecker_mulVec_vecTensor, Matrix.one_mulVec, hU_last, vecTensor_smul_right,
+      kronecker_mulVec_vecTensor, Matrix.one_mulVec, hU_last, map_smul,
       Matrix.mulVec_smul, hKker x, smul_zero, Matrix.mulVec_zero]
   obtain ⟨t, φ, hL_sum⟩ := (posSemidef_iff_exists_sum_pureProj L).mp hLPPT.1
   have hφ_last : ∀ (a : Fin t) (i : Fin 2), φ a (i, Fin.last d) = 0 := by

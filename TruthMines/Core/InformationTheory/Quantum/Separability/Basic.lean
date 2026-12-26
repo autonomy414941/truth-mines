@@ -3,18 +3,19 @@ module
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import TruthMines.Core.InformationTheory.Quantum.ChoiKraus
+public import TruthMines.Core.NumberTheory.Transcendence.Groups.RSys.Matrix
 
 /-!
 # Bipartite Quantum States, Partial Transposition, and Schmidt-Number Cones
 
 Foundational finite-dimensional operator-algebra definitions and theorems for bipartite quantum
 separability and entanglement dimensionality over `ℂ`, extending
-`TruthMines.Core.InformationTheory.Quantum.ChoiKraus` and Mathlib's `Matrix.PosSemidef`,
-`Matrix.vecMulVec`, and Kronecker product `⊗ₖ`:
+`TruthMines.Core.InformationTheory.Quantum.ChoiKraus`,
+`TruthMines.Core.NumberTheory.Transcendence.Groups.vecTensor`, and Mathlib's
+`Matrix.PosSemidef`, `Matrix.vecMulVec`, and Kronecker product `⊗ₖ`:
 
 ## Main definitions
 * `pureProj ψ`: rank-at-most-one outer product `|ψ⟩⟨ψ|` (`Matrix.vecMulVec ψ (star ψ)`).
-* `vecTensor u v`: tensor product `u ⊗ v : m × n → ℂ` of local vectors.
 * `localCongruence A B ρ`: local filtering / congruence `(A ⊗ₖ B) * ρ * (A ⊗ₖ B)ᴴ`.
 * `partialTransposeB ρ`, `partialTransposeA ρ`, and `IsPPT ρ`: bipartite partial transposition and
   the Peres–Horodecki positive-partial-transpose (PPT) condition.
@@ -40,6 +41,9 @@ separability and entanglement dimensionality over `ℂ`, extending
 set_option autoImplicit false
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
+open TruthMines.Core.NumberTheory.Transcendence.Groups
+  (vecTensor vecTensor_apply vecTensor_add_left vecTensor_smul_left
+    dotProduct_vecTensor_vecTensor kronecker_mulVec_vecTensor)
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -218,53 +222,12 @@ theorem sub_schur_rankOne_mulVec_self {α : Type*} [Fintype α]
 
 /-! ### Bipartite tensor products, local congruences, and partial transposition -/
 
-/-- Tensor product `u ⊗ v : m × n → ℂ` of local vectors `u : m → ℂ` and `v : n → ℂ`. -/
-def vecTensor {m n : Type*} (u : m → ℂ) (v : n → ℂ) : m × n → ℂ :=
-  fun p => u p.1 * v p.2
-
-@[simp]
-theorem vecTensor_apply {m n : Type*} (u : m → ℂ) (v : n → ℂ) (p : m × n) :
-    vecTensor u v p = u p.1 * v p.2 := rfl
-
-@[simp]
-theorem vecTensor_zero_left {m n : Type*} (v : n → ℂ) :
-    vecTensor (0 : m → ℂ) v = 0 := by
-  ext p; simp [vecTensor]
-
-theorem vecTensor_add_left {m n : Type*} (u₁ u₂ : m → ℂ) (v : n → ℂ) :
-    vecTensor (u₁ + u₂) v = vecTensor u₁ v + vecTensor u₂ v := by
-  ext p; simp [vecTensor, add_mul]
-
-theorem vecTensor_smul_left {m n : Type*} (c : ℂ) (u : m → ℂ) (v : n → ℂ) :
-    vecTensor (c • u) v = c • vecTensor u v := by
-  ext p; simp [vecTensor, mul_assoc]
-
-theorem vecTensor_smul_right {m n : Type*} (c : ℂ) (u : m → ℂ) (v : n → ℂ) :
-    vecTensor u (c • v) = c • vecTensor u v := by
-  ext p; simp [vecTensor, mul_left_comm]
-
 theorem star_vecTensor_dotProduct_vecTensor {m n : Type*} [Fintype m] [Fintype n]
     (u₁ u₂ : m → ℂ) (v₁ v₂ : n → ℂ) :
     star (vecTensor u₁ v₁) ⬝ᵥ vecTensor u₂ v₂ = (star u₁ ⬝ᵥ u₂) * (star v₁ ⬝ᵥ v₂) := by
-  unfold dotProduct
-  rw [Fintype.sum_prod_type, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [vecTensor, Pi.star_apply, star_mul']
-  ring
-
-theorem kronecker_mulVec_vecTensor {m₁ m₂ n₁ n₂ : Type*} [Fintype m₂] [Fintype n₂]
-    (A : Matrix m₁ m₂ ℂ) (B : Matrix n₁ n₂ ℂ) (u : m₂ → ℂ) (v : n₂ → ℂ) :
-    (A ⊗ₖ B).mulVec (vecTensor u v) = vecTensor (A.mulVec u) (B.mulVec v) := by
-  ext ⟨i₁, j₁⟩
-  simp only [Matrix.mulVec, dotProduct, vecTensor]
-  rw [Fintype.sum_prod_type, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [Matrix.kronecker_apply]
-  ring
+  have hstar : star (vecTensor u₁ v₁) = vecTensor (star u₁) (star v₁) := by
+    ext p; simp [vecTensor_apply, star_mul']
+  rw [hstar, dotProduct_vecTensor_vecTensor]
 
 /-- Local filtering / congruence `(A ⊗ₖ B) * ρ * (A ⊗ₖ B)ᴴ`. -/
 def localCongruence {m₁ m₂ n₁ n₂ : Type*} [Fintype m₁] [Fintype n₁]
@@ -318,7 +281,7 @@ theorem partialTransposeB_isHermitian {m n : Type*}
 theorem partialTransposeB_pureProj_vecTensor {m n : Type*} (u : m → ℂ) (v : n → ℂ) :
     partialTransposeB (pureProj (vecTensor u v)) = pureProj (vecTensor u (star v)) := by
   ext p q
-  simp only [partialTransposeB, pureProj, Matrix.vecMulVec_apply, vecTensor, Pi.star_apply,
+  simp only [partialTransposeB, pureProj, Matrix.vecMulVec_apply, vecTensor_apply, Pi.star_apply,
     star_mul', star_star]
   ring
 
