@@ -304,4 +304,30 @@ theorem hermitianVolume_sigmaFinite (N : ℕ) : SigmaFinite (hermitianVolume N) 
   exact SigmaFinite.withDensity_of_ne_top' (fun H=>ENNReal.inv_ne_top.mpr
     (ENNReal.ofReal_ne_zero_iff.mpr (hermitianGaussianDensity_pos N H)))
 
+/-- Determinant of diagonal congruence in independent real Hermitian coordinates.
+The strict-upper complex coordinate contributes its squared real scale. -/
+theorem hermitianDiagonalScalingProduct {N : ℕ} (d : Fin N → ℝ) :
+    (∏ i, d i^2) * (∏ q : HermitianUpper N, (d q.val.1*d q.val.2)^2) =
+      (∏ i, d i)^(2*N) := by
+  let e := pairTriangleEquiv N
+  have h' : (∏ i : Fin N,∏ j : Fin N,d i*d j)=
+      (∏ i,d i^2) * (∏ q : HermitianUpper N,(d q.val.1*d q.val.2)^2) := by
+    calc
+      _ = ∏ p : Fin N×Fin N,d p.1*d p.2 := (Fintype.prod_prod_type _).symm
+      _ = ∏ q : Fin N ⊕ (HermitianUpper N×Bool),d (e.symm q).1*d (e.symm q).2 :=
+        Fintype.prod_equiv e _ _ (fun p=>by simp)
+      _ = _ := by
+        rw [Fintype.prod_sum_type,Fintype.prod_prod_type]
+        congr 1
+        · simp [e,pairTriangleEquiv,pow_two]
+        · apply Finset.prod_congr rfl
+          intro q _
+          simp [e,pairTriangleEquiv,pow_two,mul_comm,mul_left_comm,mul_assoc]
+  have hf : (∏ i : Fin N,∏ j : Fin N,d i*d j)=(∏ i,d i)^(2*N) := by
+    simp only [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+    rw [Finset.prod_pow,← pow_add]
+    congr 1
+    omega
+  exact h'.symm.trans hf
+
 end TruthMines.Core.Probability.GaussianSpectral
