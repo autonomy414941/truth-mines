@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.CategoryTheory.DerivedAcyclicComposition
+public import TruthMines.Core.CategoryTheory.DerivedPlusHigherNaturality
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 
 /-! Detection of right acyclicity by all ordinary positive right derived functors. -/
@@ -51,6 +52,7 @@ section Total
 
 variable [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
 
+omit [PreservesFiniteLimits F] in
 private theorem singlePlusComputes_iff (X : C) :
     ComputesRightDerived F ((HomotopyCategory.Plus.quotient C).obj
       (⟨(CochainComplex.singleFunctor C 0).obj X, 0, inferInstance⟩ : CochainComplex.Plus C)) ↔
@@ -62,6 +64,7 @@ private theorem singlePlusComputes_iff (X : C) :
   let e' := (HomotopyCategory.Plus.ι C).preimageIso e
   exact ⟨computesRightDerived_of_iso F e', computesRightDerived_of_iso F e'.symm⟩
 
+omit [PreservesFiniteLimits F] in
 /-- Ordinary positive higher right derived functors vanish on objects
 computing the genuine total right derived comparison. -/
 theorem higher_isZero_of_rightDerivedAcyclic {X : C}
@@ -82,6 +85,7 @@ theorem higher_isZero_of_rightDerivedAcyclic {X : C}
     IsZero.of_iso hz ((H.mapIso (asIso (F.rightDerivedFunctorPlusUnit.app S))).symm ≪≫ e)
   exact IsZero.of_iso hs (derivedPlusHigherIso F (n+1) X).symm
 
+omit [PreservesFiniteLimits F] in
 private theorem rightDerivedAcyclic_of_mapped_resolution_quasiIso {X : C}
     (I : InjectiveResolution X)
     (h : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map I.ι')) :
@@ -105,6 +109,37 @@ private theorem rightDerivedAcyclic_of_mapped_resolution_quasiIso {X : C}
     F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map f)) at hu
   have hS : IsIso (F.rightDerivedFunctorPlusUnit.app S) := (isIso_comp_right_iff _ _).1 hu
   exact (singlePlusComputes_iff F X).1 ((rightDerivedPlusUnit_isIso_iff_computes F S).1 hS)
+
+/-- Detection of acyclicity for the genuine bounded-below derived
+functor by vanishing of every positive ordinary higher right derived
+functor. Left exactness is essential at degree zero. -/
+theorem rightDerivedAcyclic_of_higher_isZero {X : C}
+    (h : ∀ n : ℕ, IsZero ((F.rightDerived (n+1)).obj X)) :
+    RightDerivedAcyclic F X := by
+  let I := injectiveResolution X
+  let e := ComplexShape.embeddingUpNat
+  let _ : QuasiIso ((F.mapHomologicalComplex (.up ℕ)).map I.ι) :=
+    mapInjectiveResolution_quasiIso_of_vanishing F I h
+  let _ : QuasiIso (extendMap ((F.mapHomologicalComplex (.up ℕ)).map I.ι) e) := by
+    rw [quasiIso_extendMap_iff]
+    infer_instance
+  have he : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (extendMap I.ι e) ≫
+      (mapExtendNatIso F I.cocomplex).hom) := by
+    rw [mapExtendNatIso_hom_naturality]
+    infer_instance
+  let _ : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (extendMap I.ι e)) :=
+    (quasiIso_iff_comp_right _ _).1 he
+  apply rightDerivedAcyclic_of_mapped_resolution_quasiIso F I
+  dsimp [InjectiveResolution.ι', e]
+  rw [Functor.map_comp]
+  change QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map
+    (extendSingleIso e X 0 0 (by rfl)).inv ≫
+    (F.mapHomologicalComplex (.up ℤ)).map (extendMap I.ι e))
+  infer_instance
+
+theorem rightDerivedAcyclic_iff_higher_isZero (X : C) :
+    RightDerivedAcyclic F X ↔ ∀ n : ℕ, IsZero ((F.rightDerived (n+1)).obj X) :=
+  ⟨higher_isZero_of_rightDerivedAcyclic F, rightDerivedAcyclic_of_higher_isZero F⟩
 
 end Total
 
