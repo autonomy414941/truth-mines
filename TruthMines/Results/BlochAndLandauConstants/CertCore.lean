@@ -750,7 +750,6 @@ def fromWords (digits : Nat) (boxes : List Nat) : PPrimalTree :=
 
 end PPrimalTree
 
-
 def pBandRoot (rootHiNum rootHiDen : Int) : PVal × PVal × PVal :=
   let hiP := divCeil (fastMulInt rootHiNum primalScale) rootHiDen
   (⟨0, primalScale⟩, ⟨0, hiP⟩, ⟨0, hiP⟩)
