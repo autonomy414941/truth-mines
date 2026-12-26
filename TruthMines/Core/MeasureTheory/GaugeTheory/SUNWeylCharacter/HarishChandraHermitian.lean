@@ -177,4 +177,17 @@ theorem hcizUN_hermitian_div [NeZero N] (t : ℂ) (ht : t≠0)
   rw [mul_comm]
   exact hcizUN_hermitian t hA hB
 
+/-- The left spectral reduction of the full HCIZ integral, including
+repeated eigenvalues and an arbitrary right matrix. -/
+theorem hcizUN_left_spectral [NeZero N] (t : ℂ)
+    {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian) (B : Matrix (Fin N) (Fin N) ℂ) :
+    hcizUN t A B=hcizUN t (diagonal (fun i=>(hA.eigenvalues i:ℂ))) B := by
+  rw [hcizUN_eq_hcizSUN,hcizUN_eq_hcizSUN]
+  obtain ⟨v,ha⟩ := hermitian_sun_diagonal (NeZero.pos N) hA
+  have h := hcizSUN_conj_invariance t v (1:SUN N) (diagonal (fun i=>(hA.eigenvalues i:ℂ))) B
+  change hcizSUN t (v.val*diagonal (fun i=>(hA.eigenvalues i:ℂ))*v.valᴴ)
+    ((1:Matrix (Fin N) (Fin N) ℂ)*B*(1:Matrix (Fin N) (Fin N) ℂ)ᴴ)=_ at h
+  rw [one_mul,Matrix.conjTranspose_one,mul_one,← ha] at h
+  exact h
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
