@@ -61,6 +61,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GameTheory
 
+* [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-8 non-degenerate perturbation, seeded 2-agent Plaut–Roughgarden splitting, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
 ### Geometry
