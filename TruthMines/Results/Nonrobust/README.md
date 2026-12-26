@@ -55,7 +55,7 @@ withholding calls are all allowed. The tables are computable by finite
 set operations. The large process set comes from including every possible
 bit vector in the name space.
 
-[System](../../SubConsensus/System.lean) allows arbitrary local state and
+[System](../SubConsensus/Statement.lean) allows arbitrary local state and
 chooses the next instruction from that state and process identity.
 A local step can ignore a read. Wait-freedom quantifies over infinite
 schedules and requires a decision for each process scheduled infinitely
@@ -160,7 +160,7 @@ between steps is assumed.
 
 ## What a single-type critical state would require
 
-[Depth](../../SubConsensus/Depth.lean) and [Prune](../../SubConsensus/Prune.lean)
+[Depth](../SubConsensus/Depth.lean) and [Prune](../SubConsensus/Prune.lean)
 derive finite decision trees from wait-freedom by finite branching on the
 scheduler's choices. There are finitely many input vectors. Take a last
 bivalent configuration, so the next process to run determines the
