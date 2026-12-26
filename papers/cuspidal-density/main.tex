@@ -52,9 +52,9 @@ Fix a number field \(F\) of degree \(d\) and ranks \(n,m\ge1\). Use the unitary 
 
 \subsubsection*{\color{pine}Comparison after selecting the contributing rows}\label{comparison-after-selecting-the-contributing-rows}
 
-Pascadi and Thorner \cite[Theorem 1.3]{PT} give the bound \[
- \left(\exp(2P+E) H^4 |S|^4\right)^{\Delta/(1+2\Delta)+o(1)}
-\] at fixed field for the sum over any subset \(S\). We compare even after selecting only representations with at least one counted zero. Then \(|S|\le R\), where \(R\) is the sum in (1). When \(R>0\), raising to \(1+2\Delta\) and dividing out \(R^{4\Delta}\) gives \[
+For a fixed field, the second display of Pascadi and Thorner \cite[Theorem 1.3]{PT} with auxiliary rank \(m\) and \(C_{\pi_0}\le U\) bounds the sum over any subset \(S\) by \[
+ \left(\exp(2P+E) H^4 |S|^4\right)^{\Delta/(1+2\Delta)+o(1)}.
+\] We compare even after selecting only representations with at least one counted zero. Then \(|S|\le R\), where \(R\) is the sum in (1). When \(R>0\), raising to \(1+2\Delta\) and dividing out \(R^{4\Delta}\) gives \[
  R\ll \exp\left(\frac{\Delta}{2\sigma-1}
    (2P+E+4\log H)\right) T^{o(1)}.
  \tag{3}
@@ -73,6 +73,8 @@ Parameter range & (3) & (2) \\
 \(H\) bounded & \(5/8\) & \(3/5\) \\
 \(H=Q\) & \(15/8\) & \(13/10\) \\
 \end{longtable}
+
+For \(H\) bounded and \(H=Q\) both exponents in (2) also beat the elementary count from \cite[Corollary 1.9]{PT} and the standard zero count. This comparison is for a varying family. For example, for bounded \(Q\) over the rationals in this degree at \(\sigma=9/10\), one can instead sum \cite[Theorem 1.1]{Co} over the fixed finite set to obtain the better height exponent \(1/4\).
 
 Both the large sieve of \cite{HT} and the subset estimates of \cite{PT} are relevant here. In \S 7 of \cite{PT} the short inverse and the long tail are estimated in height integrals, and \cite[Theorem 1.6]{PT} also uses integer moments on subsets. We take a first moment of the product coefficients over the zeros themselves, at individual ordinates and with repetitions. We shift the detection integral to the central line. The inverse multiplied by \textbf{each} of the two polynomials from the functional equation is a polynomial in the same Hilbert space. It has a row-independent column even though the gamma factors vary over the whole family. The Gram error from the joint length can then be absorbed at the same time as the original detection error.
 
@@ -114,12 +116,15 @@ Here is the family model of the Lean theorem. Let \(i\) range over an arbitrary 
  \tag{7}
 \]
 
-\textbf{Application.} Choose \(p=P/\log T,\ e=E/\log T\). Use \(D_{ij}=L(s,\pi_i\times\widetilde{\pi_j})\), \(f_i=L(s,\pi_i\times\pi_0)\) and take the extra row to be \(\widetilde{\pi_0}\). For any finite list, \cite[Lemma 4.6]{PT} gives a positive semidefinite matrix at each prime power for the Dirichlet coefficients of the logarithms. Factor this matrix as a Gram matrix and take one coordinate for each component of the factorization, of size the norm of the prime power. Repeated sizes are kept. Exponentiation gives (4), including at ramified primes. Absolute convergence follows on the diagonal from positivity and the usual right half-plane theory, and elsewhere by Cauchy--Schwarz. Pad a finite list of coordinates by zero vectors of increasing sizes if necessary.
+\textbf{Application.} Put \(p=P/\log T,\ e=E/\log T\) and choose \(A=\max(1,n,m,dn^2,dnm)\). Use \(D_{ij}=L(s,\pi_i\times\widetilde{\pi_j})\), \(f_i=L(s,\pi_i\times\pi_0)\) and the extra row \(\widetilde{\pi_0}\). The set of rows is finite by \cite[Corollary 1.9]{PT}. Apply \cite[Definition 4.4 and Lemma 4.6]{PT} on this mixed-rank set. The matrix of logarithm coefficients is positive semidefinite at each individual prime power, including at ramified primes. Factor this matrix as a Gram matrix and take one coordinate per component, of size the norm of the prime power. Only finitely many prime powers have bounded norm and each matrix has finite rank. Keep repeated sizes. Exponentiation gives (4), absolutely on the diagonal by positivity and the usual right half-plane theory and elsewhere by Cauchy--Schwarz. Zero vectors with increasing sizes can pad a finite coordinate list.
 
-The first quantity in (5) equals \(D_{ii}(1+\delta)^4\), including when the auxiliary row is used. The conductors of targets and pairs at height \(t+v\) in the respective ranges in (6) are \[
- \ll e^E(3+|v|)^{dnm},\qquad
- \ll e^{2P}(3+|v|)^{dn^2}
-\] by \cite[(3.9)--(3.10)]{PT}. Here and in exponentials \(e\) as a base denotes the natural exponential base. Thus \cite[Lemma 3.1]{PT} gives (5)--(6), using a sufficiently small loss there. Indeed its regularizing factor for a diagonal pole is \((s-1)/(s+1)\), so \(|s+1|\le2(1+|s-1|)\) suffices, and evaluating at one bounds the residue. Constants are absorbed by first reserving half the available loss. The central character normalization rules out displaced poles, and all targets in (1) are entire. The inverse gamma factors are entire, so a zero of the completion is counted by the ordinary function with at least the same order. The completed zeros lie in the closed critical strip. It remains to verify (6a).
+By \cite[(3.8)]{PT} the character normalization rules out displaced poles, and all targets in (1) are entire. For a diagonal pair the potential pole of the ordinary function at zero cancels. Indeed the local Weil parameter tensor its dual contains the trivial summand at each infinite place, given by the scalar endomorphisms with the trace projection. Its gamma factor has a pole at zero. Thus the reciprocal infinite factor cancels the possible \(1/s\) in passing from (3.8) to \(g_{ii}\), also for non-tempered parameters. This regularity follows as well from \cite[Lemma 3.1]{PT}. All \(g_{ij}\) are entire and \(g_{ij}(1)=0\) off the diagonal. The reciprocal gamma factors are entire, so each zero of a completed target is counted by the ordinary function with at least the same order. The completed zeros lie in the closed critical strip.
+
+The conductors of the targets and pairs at height \(t+v\) in the respective ranges in (6) and of the auxiliary self-pair at height zero satisfy \[
+ \mathcal C_{i,*}(t+v)\ll e^E(3+|v|)^{dnm},\quad
+ \mathcal C_{i,j}(t+v)\ll e^{2P}(3+|v|)^{dn^2},\quad
+ \mathcal C_{*,*}(0)\ll U^{2m}
+\] by \cite[(3.9)--(3.10)]{PT}. We use \(e\) as the natural base in \(e^E\) and \(e^{2P}\). Use \cite[Lemma 3.1, (3.12)]{PT} with loss \(\delta/(16A)\) on the entire real-part range \(\Re w\ge0\) occurring here. For \(\Re w\ge1\) the convexity exponent there is zero before this loss. In particular the first quantity in (5) is \(D_{ii}(1+\delta)^4\ll_\delta T^{\delta/2}\), also for the extra row. The pole regularization \((w-1)/(w+1)\) costs only a constant depending on \(\delta\) there. At one the regularized value is half the residue. In (6), \(|w+1|\le2(1+|w-1|)\) suffices for the diagonal. These estimates imply (5)--(6) for large \(T\), with room to absorb constants. After \(D,\delta\) have been fixed one may use \(M=\lceil (D+2)A\rceil\) for both (6) and (6a).
 
 Let \(\mathcal Q\) be the arithmetic conductor including the discriminant factor and write the archimedean factors as \(\Gamma_{\mathbb R}(s+\mu_j)\), \(1\le j\le dnm\). Put \(a_j=s+\mu_j\). By \cite[(3.7)--(3.10)]{PT} we have \(\Re a_j>-1/2\) and \[
  \mathcal C=\mathcal Q\prod_j(3+|a_j|)\ll T^e(3+|t|)^{dnm}.
