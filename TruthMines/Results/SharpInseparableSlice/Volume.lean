@@ -120,15 +120,15 @@ theorem inner_subset {d r M : ℕ} (hd : 0<d) :
     ((M:ℝ)/(M+1:ℝ)) • tail d r ⊆ grid d r M := by
   classical
   rintro _ ⟨x,hx,rfl⟩
-  let λ := (M:ℝ)/(M+1:ℝ)
-  let y : Fin r→ℝ := λ • x
+  let lam := (M:ℝ)/(M+1:ℝ)
+  let y : Fin r→ℝ := lam • x
   have hq : (0:ℝ)<M+1 := by positivity
-  have hλ : 0≤λ := by positivity
-  have hλ' : λ<1 := (div_lt_iff₀ hq).mpr (by linarith)
+  have hlam : 0≤lam := by positivity
+  have hlam' : lam<1 := (div_lt_iff₀ hq).mpr (by linarith)
   have hy (j : Fin r) : 0≤y j ∧ y j<1 := by
-    change 0≤λ*x j ∧ λ*x j<1
-    exact ⟨mul_nonneg hλ (hx.1 j).1,
-      (mul_le_of_le_one_right hλ (hx.1 j).2).trans_lt hλ'⟩
+    change 0≤lam*x j ∧ lam*x j<1
+    exact ⟨mul_nonneg hlam (hx.1 j).1,
+      (mul_le_of_le_one_right hlam (hx.1 j).2).trans_lt hlam'⟩
   let a (j : Fin r) := ⌊(M+1:ℝ)*y j⌋₊
   have ha (j : Fin r) : a j<M+1 := by
     apply (Nat.floor_lt (mul_nonneg hq.le (hy j).1)).2
@@ -137,9 +137,9 @@ theorem inner_subset {d r M : ℕ} (hd : 0<d) :
     have he : (∑ j,(a j:ℝ))≤(M+1:ℝ)*(∑ j,y j) := by
       rw [mul_sum]
       exact sum_le_sum fun j _ => Nat.floor_le (mul_nonneg hq.le (hy j).1)
-    have hySum : (∑ j,y j)=λ*(∑ j,x j) := by simp [y,Pi.smul_apply,smul_eq_mul,mul_sum]
-    have hλq : (M+1:ℝ)*λ=M := by dsimp [λ]; field_simp
-    rw [hySum,← mul_assoc,hλq] at he
+    have hySum : (∑ j,y j)=lam*(∑ j,x j) := by simp [y,Pi.smul_apply,smul_eq_mul,mul_sum]
+    have hlamq : (M+1:ℝ)*lam=M := by dsimp [lam]; field_simp
+    rw [hySum,← mul_assoc,hlamq] at he
     have hd' : 0<(d:ℝ) := by exact_mod_cast hd
     have hsum := (le_div_iff₀ hd').mp hx.2
     have hm : (d:ℝ)*(∑ j,(a j:ℝ))≤(r:ℝ)*(M:ℝ) := by

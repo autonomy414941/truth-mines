@@ -60,10 +60,7 @@ theorem exists_monomial_basis (p r : ℕ) [Fact p.Prime] [CharP K p]
       have hp : 1<p := (Fact.out : p.Prime).one_lt
       rw [hr] at h1
       exact (Nat.one_lt_pow (Nat.succ_ne_zero _) hp).ne' h1
-    obtain ⟨x,hx⟩ : ∃ x : K, ¬∃ y : F, algebraMap F K y=x := by
-      unfold Function.Surjective at hns
-      push_neg at hns
-      exact ⟨hns.choose,fun he => by obtain ⟨y,hy⟩ := he; exact hns.choose_spec y hy⟩
+    obtain ⟨x,hx⟩ : ∃ x : K, ¬∃ y : F, algebraMap F K y=x := not_forall.mp hns
     obtain ⟨c,hc⟩ := hpow x
     have hn (y : F) : y^p≠c := by
       intro hy

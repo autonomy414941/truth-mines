@@ -81,7 +81,7 @@ theorem exists_simplex_weights (hm : 2 ≤ Fintype.card I) (hw : Widths D h) :
     simp_rw [div_mul_eq_mul_div]
     rw [← sum_div,uniform hP]
     change C * (prefixSum f (h i) / (h i + 1 : ℝ)) / C = _
-    field_simp [hC.ne']
+    exact mul_div_cancel_left₀ _ hC.ne'
 
 def Covers (D : ℕ) (w : I → ℕ → ℝ) : Prop :=
   ∀ a : I → ℕ, ∑ i, a i = D → 1 ≤ ∑ i, w i (a i)

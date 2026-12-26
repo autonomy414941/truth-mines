@@ -35,17 +35,17 @@ theorem total_le (x : Low d r M) : d*total x ≤ r*M := x.prop
 
 def asRow (x : Low d r M) : Row r M (total x) := ⟨x.val,rfl⟩
 
-def include (x : Low d r M) (y : Row r M (total x)) : Low d r M :=
+def includeLayer (x : Low d r M) (y : Row r M (total x)) : Low d r M :=
   ⟨y.val,by have h := val_sum y; exact h.symm ▸ total_le x⟩
 
 @[simp] theorem include_total (x : Low d r M) (y : Row r M (total x)) :
-    total (include x y)=total x := val_sum y
+    total (includeLayer x y)=total x := val_sum y
 
-theorem include_injective (x : Low d r M) : Function.Injective (include x) :=
+theorem include_injective (x : Low d r M) : Function.Injective (includeLayer x) :=
   fun y z h => Subtype.ext (congrArg Subtype.val h)
 
 theorem include_range (x y : Low d r M) :
-    (∃ z, include x z=y) ↔ total x=total y := by
+    (∃ z, includeLayer x z=y) ↔ total x=total y := by
   constructor
   · rintro ⟨z,rfl⟩
     exact (include_total x z).symm
@@ -54,7 +54,7 @@ theorem include_range (x y : Low d r M) :
 
 /-- Conditional uniform distribution on the layer of the sampled word. -/
 def conditional (x : Low d r M) : Low d r M → ℝ :=
-  push (include x) (uniform (Row r M (total x)))
+  push (includeLayer x) (uniform (Row r M (total x)))
 
 theorem conditional_mass (x : Low d r M) : IsMass (conditional x) := by
   letI : Nonempty (Row r M (total x)) := ⟨asRow x⟩
@@ -70,7 +70,7 @@ theorem conditional_formula (x y : Low d r M) :
     rw [sum_eq_single z]
     · simp [hz,uniform]
     · intro w _ hne
-      have hn : include x w ≠ y := by
+      have hn : includeLayer x w ≠ y := by
         rw [← hz]
         exact (include_injective x).ne hne
       simp [hn]
@@ -78,7 +78,7 @@ theorem conditional_formula (x y : Low d r M) :
   · rw [if_neg h]
     apply sum_eq_zero
     intro z _
-    have hn : include x z ≠ y := fun he => h ((include_range x y).1 ⟨z,he⟩)
+    have hn : includeLayer x z ≠ y := fun he => h ((include_range x y).1 ⟨z,he⟩)
     simp [hn]
 
 theorem conditional_symm (x y : Low d r M) : conditional x y=conditional y x := by
@@ -116,7 +116,7 @@ private theorem totals_sum (x : Low d r M) : ∑ i, totals x i = r*M := by
   exact Nat.sub_add_cancel (total_le x)
 
 private def forgetSlack (x : Low d r M) (Y : Mat r M (totals x)) : Good d r M :=
-  ⟨fun i => include x (row Y (some i)),fun j => by
+  ⟨fun i => includeLayer x (row Y (some i)),fun j => by
     have h := col_sum Y j
     rw [Fintype.sum_option] at h
     change (∑ i : Fin d, val (row Y (some i)) j) ≤ M
@@ -152,7 +152,7 @@ theorem exists_good (hd : 3 ≤ d) :
     unfold P conditional
     rw [push_comp]
     have he : (fun X => project X i) ∘ forgetSlack x =
-        include x ∘ (fun Y : Mat r M (totals x) => row Y (some i)) := rfl
+        includeLayer x ∘ (fun Y : Mat r M (totals x) => row Y (some i)) := rfl
     rw [he,← push_comp,hMarg x (some i)]
   refine ⟨act P (uniform (Low d r M)),act_mass P hP uniform_mass,?_⟩
   intro i
