@@ -26,18 +26,29 @@ instance (i : ℤ) : AddCommGroup (codimensionGroup s d i) :=
   inferInstanceAs (AddCommGroup (ChowGroup (.ofField s) ((d:ℤ)-i)))
 
 variable [SmoothOfRelativeDimension d s] [IsSeparated s] [QuasiCompact s]
-local instance ringSquareNoeth : AlgebraicGeometry.IsNoetherian (pullback s s) :=
-  noetherianOverField (pullback.fst s s ≫ s)
+attribute [local instance] squareNoetherian
 
 /-- Multiplication with a displayed output codimension. -/
 def codimensionMul (i j l : ℤ) (e : l=i+j) (x : codimensionGroup s d i) (y : codimensionGroup s d j) :
     codimensionGroup s d l :=
   intersectionAt s d (d-i) (d-j) (d-l) ((d-l)+d) (by omega) rfl x y
 
+/-- The fundamental class transported to an equal dimension index. -/
+def fundamentalAt (j : ℤ) (e : j=d) : ChowGroup (.ofField s) j :=
+  e.symm ▸ smoothFundamentalClass s d
+
 /-- The fundamental class in codimension zero. -/
-def codimensionOne : codimensionGroup s d 0 := by
-  change ChowGroup _ ((d:ℤ)-0)
-  simpa only [sub_zero] using smoothFundamentalClass s d
+def codimensionOne : codimensionGroup s d 0 := fundamentalAt s d (d-0) (sub_zero _)
+
+private theorem unitAt_right (p j : ℤ) (e : j=d) (hp : p+d=p+j) (x : ChowGroup (.ofField s) p) :
+    intersectionAt s d p j p (p+d) hp rfl x (fundamentalAt s d j e) = x := by
+  subst j
+  exact intersection_right_unit s d p x
+
+private theorem unitAt_left (p j : ℤ) (e : j=d) (hp : p+d=j+p) (x : ChowGroup (.ofField s) p) :
+    intersectionAt s d j p p (p+d) hp rfl (fundamentalAt s d j e) x = x := by
+  subst j
+  exact intersection_left_unit s d p x
 
 private theorem codimension_mul_homogeneous (i j l : ℤ) (e : l=i+j)
     (x : codimensionGroup s d i) (y : codimensionGroup s d j) :
@@ -55,10 +66,10 @@ instance : GradedMonoid.GMul (codimensionGroup s d) := ⟨fun {i j} ↦ codimens
 
 private theorem homogeneous_one_right {i : ℤ} (x : codimensionGroup s d i) :
     codimensionMul s d i 0 i (add_zero i).symm x (codimensionOne s d) = x := by
-  simpa only [codimensionMul,codimensionOne,sub_zero] using intersection_right_unit s d (d-i) x
+  exact unitAt_right s d (d-i) (d-0) (sub_zero _) (by omega) x
 private theorem homogeneous_one_left {i : ℤ} (x : codimensionGroup s d i) :
     codimensionMul s d 0 i i (zero_add i).symm (codimensionOne s d) x = x := by
-  simpa only [codimensionMul,codimensionOne,sub_zero] using intersection_left_unit s d (d-i) x
+  exact unitAt_left s d (d-i) (d-0) (sub_zero _) (by omega) x
 
 /-- The ordinary integral intersection with its canonical commutative ring
 structure on the direct sum of all codimensions. -/
@@ -74,7 +85,7 @@ instance intersectionGradedRing : DirectSum.GCommRing (codimensionGroup s d) whe
   mul_comm := by
     rintro ⟨i,x⟩ ⟨j,y⟩
     refine (congrArg (GradedMonoid.mk (i+j)) ?_).trans ((codimension_mul_homogeneous s d j i (i+j) (add_comm _ _) y x).symm)
-    exact intersection_comm s d _ _ _ _ (by omega) (by omega) rfl x y
+    exact intersection_comm s d (d-i) (d-j) (d-(i+j)) ((d-(i+j))+d) (by omega) (by omega) rfl x y
   mul_assoc := by
     rintro ⟨i,x⟩ ⟨j,y⟩ ⟨l,z⟩
     refine (codimension_mul_homogeneous s d (i+j) l (i+(j+l)) (add_assoc ..).symm _ z).trans ?_
@@ -107,6 +118,15 @@ instance intersectionGradedRing : DirectSum.GCommRing (codimensionGroup s d) whe
 /-- The integral Chow ring, with no properness assumption on the smooth scheme. -/
 abbrev chowRing := ⨁ i : ℤ, codimensionGroup s d i
 
-example : CommRing (chowRing s d) := inferInstance
+/-- Multiplication on individual graded summands is the geometric diagonal product. -/
+theorem chowRing_of_mul (i j : ℤ) (x : codimensionGroup s d i) (y : codimensionGroup s d j) :
+    DirectSum.of (codimensionGroup s d) i x * DirectSum.of (codimensionGroup s d) j y =
+      DirectSum.of (codimensionGroup s d) (i+j) (codimensionMul s d i j (i+j) rfl x y) :=
+  DirectSum.of_mul_of x y
+
+/-- The unit is the integral fundamental class of the whole smooth scheme. -/
+theorem chowRing_of_fundamental :
+    DirectSum.of (codimensionGroup s d) 0 (codimensionOne s d) = (1 : chowRing s d) :=
+  DirectSum.of_zero_one (codimensionGroup s d)
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
