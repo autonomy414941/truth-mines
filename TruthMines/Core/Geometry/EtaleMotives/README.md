@@ -699,3 +699,29 @@ bijection `extendFiberPoint_bijective`: arbitrary étale residue
 extensions at points are separable, so extending the separably
 closed field changes no actual pointed étale colimit. There is
 no noetherian hypothesis.
+
+### Finite algebras over henselian local rings
+
+[HenselianFiniteAlgebra.lean](HenselianFiniteAlgebra.lean) proves
+[Stacks, Lemma 59.32.5 (03QJ)](https://stacks.math.columbia.edu/tag/03QJ),
+using the finite-algebra characterization in
+[Algebra, Lemma 10.153.3 (04GG)](https://stacks.math.columbia.edu/tag/04GG).
+Every module-finite algebra over an arbitrary henselian local ring
+is a finite product of module-finite henselian local algebras
+(`exists_finite_henselian_product`). The factors are actual
+quotients by the complements of a complete orthogonal idempotent
+family, and `finiteComponentEquiv` gives their actual algebra
+product isomorphism. There is no étale, flatness, or noetherian
+hypothesis on the finite algebra.
+
+The proof uses Mathlib's étale neighborhood splitting of finite
+fibers and the actual henselian-local residue-point lifting
+(`exists_etale_retraction_at`) to descend the complete idempotent
+family. It then proves `finiteLocal_henselian`: for a monic
+polynomial over a finite local algebra, the idempotent factor of
+the actual monic root algebra containing a simple residual root
+has bijective scalar map. Injectivity uses its unit coefficient
+in the true power basis; surjectivity uses the residual simple
+factor and Nakayama's lemma. The residue field also remains
+separably closed when the base is strictly henselian
+(`finiteLocal_residue_isSepClosed`).
