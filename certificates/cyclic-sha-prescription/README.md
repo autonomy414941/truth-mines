@@ -1,5 +1,7 @@
 # Prescribing the whole primary Sha group in rank two and rank three
 
+> See also the [Fourier recovery theorem](recovery.md) for the full primary Selmer modules of arbitrary 7-power twists of the rank-three curve.
+
 Take either row of the following table.
 
 | $E/\mathbf Q$ | Equation | $p$ | $r$ | $d=\lceil r/2\rceil$ |

@@ -61,6 +61,7 @@ def arithmetic():
           "discriminant or c4")
     check(pow(216*b6, (N-1)//2, N) == N-1, "multiplicative type")
     check([ap(q) for q in [2, 7, 43]] == [-2, -4, -8], "traces")
+    check(all(n % 7 for n in (N+1, 8-ap(7), 44-ap(43))), "local condition")
     check(all((x*x+2*x+2) % 7 for x in range(7)), "residual Frobenius at two")
     points = [(-1, 3), (-3, 0), (11, 35)]
     check(all(y*y+y == rhs(x) for x, y in points), "rational points")
