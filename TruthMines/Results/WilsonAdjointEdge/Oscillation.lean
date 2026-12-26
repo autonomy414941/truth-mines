@@ -22,10 +22,6 @@ theorem corner_diff {y z : Grid} :
     y ∈ corners z ↔ y - z ∈ corners 0 := by
   simp only [mem_corners, Pi.sub_apply, Pi.zero_apply, sub_eq_iff_eq_add, zero_add, add_zero, add_comm]
 
-theorem corner_add {z y : Grid} (hy : y ∈ corners 0) : z + y ∈ corners z := by
-  rw [corner_diff, add_sub_cancel_left]
-  exact hy
-
 theorem sum_shift_le {s : Finset Grid} {e : Grid → ℝ} (hn : ∀ z, 0 ≤ e z)
     (he : Outside s e) (t : Finset Grid) (w : Grid) :
     (∑ z ∈ t, e (z+w)) ≤ ∑ z ∈ s, e z := by

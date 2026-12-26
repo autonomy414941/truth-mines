@@ -3,7 +3,7 @@ public import TruthMines.Results.WilsonAdjointEdge.Level
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
-/-! Energy control on almost all active cells; selection of an amplitude threshold. -/
+/-! Energy control on almost all active cells and selection of an amplitude threshold. -/
 
 open MeasureTheory Metric Filter Set
 open scoped ENNReal ContDiff Topology RealInnerProductSpace
@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 noncomputable section
 
 namespace Lattice
-
 
 abbrev Errors := Grid → Fin 4 → ℝ
 

@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 variable {L : ℕ+} {U : Config L} {E : ℝ} {n : ℕ}
 
 abbrev HilbertField (L : ℕ+) := EuclideanSpace ℝ (Vertex L × Fin 3)

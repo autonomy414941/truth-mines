@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 def Spread (r : ℝ) (s : Finset Spin) : Prop :=
   (∀ u ∈ s, ‖u‖ = 1) ∧ ∀ u ∈ s, ∀ v ∈ s, u ≠ v → r ≤ dist u v
 

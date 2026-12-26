@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid}
 
 theorem ims_edge {ι : Type} [Fintype ι] (a b : ι → ℝ) (u v : Spin)

@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 def unitVolume := volume.real (ball (0 : X) 1)
 
 theorem unitVolume_pos : 0 < unitVolume :=

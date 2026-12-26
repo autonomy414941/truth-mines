@@ -17,7 +17,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {o : Vertex L} {U : Config L}
 
 theorem cost_test {u : Wave L} {k : Finset (Vertex L)} {b : Vertex L → ℝ}

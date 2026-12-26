@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 def cap (u v : Spin) (r : ℝ) := {U : SUN 2 | dist u (rot U v) < r}
 
 theorem cap_meas (u v : Spin) (r : ℝ) : MeasurableSet (cap u v r) :=

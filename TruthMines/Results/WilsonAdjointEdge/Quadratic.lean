@@ -14,7 +14,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 variable {L : ℕ+}
 
 def spin (v : Field L) (x : Vertex L) : Spin := WithLp.toLp 2 (v x)
@@ -49,10 +48,6 @@ theorem mass_pos {v : Field L} (h : v ≠ 0) : 0 < mass v := by
   exact Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨x,Finset.mem_univ _,
     pow_pos (norm_pos_iff.mpr hs) _⟩
 
-theorem energy_nn (U : Config L) (v : Field L) : 0 ≤ energy U v := by
-  rw [spin_energy]
-  exact Finset.sum_nonneg fun _ _ => sq_nonneg _
-
 @[simp] theorem spin_zero (x : Vertex L) : spin (0 : Field L) x = 0 := rfl
 
 theorem spin_smul (c : ℝ) (v : Field L) (x : Vertex L) :
@@ -72,10 +67,6 @@ theorem energy_smul (U : Config L) (c : ℝ) (v : Field L) :
 
 theorem continuous_spin (x : Vertex L) : Continuous fun v : Field L => spin v x :=
   (PiLp.continuous_toLp _ _).comp (continuous_apply x)
-
-theorem continuous_mass (L : ℕ+) : Continuous (mass (L := L)) := by
-  simp only [funext spin_mass]
-  exact continuous_finsetSum _ fun x _ => (continuous_spin x).norm.pow 2
 
 theorem continuous_bond (e : Bond L) :
     Continuous fun p : Config L × Field L => bondCost p.1 p.2 e := by

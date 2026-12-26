@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 open Real
 
 theorem choose_delta {a : ℝ} (ha : -3*ballConstant < a) :

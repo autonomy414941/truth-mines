@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid}
 
 theorem window_sub (x o : Vertex L) : x ∈ window o s ↔ x-o ∈ window (0 : Vertex L) s := by

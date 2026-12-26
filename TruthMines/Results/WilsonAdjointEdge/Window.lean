@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid}
 
 def window (o : Vertex L) (s : Finset Grid) := s.image (chart o)

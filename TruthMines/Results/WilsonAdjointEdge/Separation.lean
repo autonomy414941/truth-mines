@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {A : Finset (Vertex L)} {o x : Vertex L}
 
 def Separate (s : Finset Grid) (A : Finset (Vertex L)) : Prop :=

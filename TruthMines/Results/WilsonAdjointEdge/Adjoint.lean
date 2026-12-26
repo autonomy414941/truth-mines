@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.WilsonAdjointEdge.Diamagnetic
+public import TruthMines.Results.WilsonAdjointEdge.Statement
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -13,6 +13,26 @@ open scoped ENNReal ContDiff Topology RealInnerProductSpace
 namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
+
+theorem color_sq (v : Fin 3 → ℝ) :
+    hsNormSq (color v) = 2 * ∑ a, v a ^ 2 := by
+  apply Complex.ofReal_injective
+  rw [← hsInner_self_eq_hsNormSq, color, hsInner_sum_left]
+  simp only [hsInner_smul_left, hsInner_sum_right, hsInner_smul_right,
+    Complex.star_def, Complex.conj_ofReal, Complex.ofReal_mul,
+    Complex.ofReal_ofNat, Complex.ofReal_sum, Complex.ofReal_pow]
+  have h (a b : Fin 3) :
+      hsInner (pauliMatrix a.succ) (pauliMatrix b.succ) =
+        if a = b then 2 else 0 := by
+    simp [hsInner, pauliMatrix_conjTranspose, pauliMatrix_trace_mul]
+  simp [h, Finset.mul_sum, sq, mul_assoc, mul_comm, mul_left_comm]
+
+theorem rotate_sq (U : SUN 2) (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    hsNormSq (U.1 * A * U.1ᴴ) = hsNormSq A := by
+  have hU := (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
+  rw [← hsNormSq_conjTranspose, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_conjTranspose, hsNormSq_mul_left_unitary hU,
+    hsNormSq_conjTranspose, hsNormSq_mul_left_unitary hU]
 
 abbrev Spin := EuclideanSpace ℝ (Fin 3)
 abbrev ColorMat := Matrix (Fin 2) (Fin 2) ℂ
@@ -90,12 +110,6 @@ theorem rot_mul (U V : SUN 2) (v : Spin) : rot (U * V) v = rot U (rot V v) := by
   rw [rot_encode, rot_encode, rot_encode]
   change U.1 * V.1 * encode v * (U.1 * V.1)ᴴ = _
   simp [Matrix.mul_assoc]
-
-@[simp] theorem rot_one (v : Spin) : rot 1 v = v := by
-  apply encode_inj
-  rw [rot_encode]
-  change (1 : ColorMat) * encode v * (1 : ColorMat)ᴴ = _
-  simp
 
 @[simp] theorem rot_zero (U : SUN 2) : rot U 0 = 0 := by
   apply encode_inj

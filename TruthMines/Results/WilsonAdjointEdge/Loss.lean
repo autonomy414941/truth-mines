@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 open Gibbs Real
 
 def retained (q δ z E : ℝ) :=

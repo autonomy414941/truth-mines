@@ -17,7 +17,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ → ℕ+} {E : ℕ → ℝ} {ρ lam M : ℝ}
 
 def Admits (L : ℕ+) (E μ M : ℝ) : Prop :=

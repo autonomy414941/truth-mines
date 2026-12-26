@@ -14,7 +14,6 @@ noncomputable section
 
 namespace Lattice
 
-
 theorem cell_union_vol (s : Finset Grid) :
     volume (⋃ z ∈ s, cell z) ≤ s.card := by
   apply le_trans (measure_biUnion_finset_le _ _)

@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 open Gibbs Real
 
 variable {B K E D M Z : ℝ} {m : ℕ}

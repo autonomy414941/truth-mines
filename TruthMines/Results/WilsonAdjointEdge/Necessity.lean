@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {o : Vertex L} {U : Config L} {v : Field L}
 
 def startsBound (Q t δ r : ℝ) :=

@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 def trunc (t : ℝ) (g : Grid → ℝ) (z : Grid) := max (g z - t) 0
 
 def lower (t : ℝ) (g : Grid → ℝ) (z : Grid) :=
@@ -81,7 +80,7 @@ theorem lower_size (hn : ∀ z, 0 ≤ g z) (hs : Outside s g)
     Finset.sum_const, nsmul_eq_mul] at h
   unfold sizeSq at hg ⊢
   rw [hg] at h
-  rw [sub_le_iff_le_add, ← sub_le_iff_le_add'] 
+  rw [sub_le_iff_le_add, ← sub_le_iff_le_add']
   have hs' := (localSq_le hs s).trans (mul_le_mul_of_nonneg_left he (by norm_num : (0:ℝ) ≤ 16))
   field_simp
   nlinarith

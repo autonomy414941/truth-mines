@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Gibbs
 
-
 variable {L : ℕ+} {s : Finset (Vertex L)} {a : Finset Spin}
 
 theorem same_labelling (ho : Ordered s) {r : ℝ} (ha : Spread (2*r) a)

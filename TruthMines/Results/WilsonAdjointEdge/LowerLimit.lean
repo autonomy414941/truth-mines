@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 open Gibbs Real
 
 variable {L : ℕ → ℕ+} {E β : ℕ → ℝ} {B M a : ℝ}

@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 variable {L : ℕ+}
 
 theorem level_closed (L : ℕ+) (E : ℝ) (n : ℕ) :

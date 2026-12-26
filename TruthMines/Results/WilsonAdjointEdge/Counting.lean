@@ -19,7 +19,6 @@ noncomputable section
 
 namespace Lattice
 
-
 open Gibbs
 
 variable {L : ℕ+} {s : Finset Grid} {b : Grid → ℝ} {E Q β B t δ r : ℝ} {n : ℕ}

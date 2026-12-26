@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
-/-! Sampling by an averaged grid shift; unit cells and their translates. -/
+/-! Sampling by an averaged grid shift, unit cells and their translates. -/
 
 open MeasureTheory Metric Filter Set
 open scoped ENNReal ContDiff Topology RealInnerProductSpace
@@ -40,8 +40,6 @@ theorem point_diff (x : X) : dist x (point (base x)) ≤ 2 := by
 theorem cell_zero_norm {x : X} (h : x ∈ cell 0) : ‖x‖ ≤ 2 := by
   have hh := point_diff x
   rwa [show base x = 0 from h, point_zero, dist_zero_right] at hh
-
-theorem cell_zero_pos : 0 < volume (cell 0) := by rw [cell_vol]; exact zero_lt_one
 
 theorem cell_distinct {z w : Grid} (h : z ≠ w) : Disjoint (cell z) (cell w) :=
   Set.disjoint_left.mpr fun x hx hy =>

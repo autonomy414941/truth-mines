@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 variable {L : ℕ+} {U : Config L} {E : ℝ}
 
 def Low (U : Config L) (E : ℝ) (W : Submodule ℝ (Field L)) : Prop :=

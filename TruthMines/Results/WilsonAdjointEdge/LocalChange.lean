@@ -17,7 +17,6 @@ noncomputable section
 
 namespace Gibbs
 
-
 open WilsonGradient
 
 variable {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]

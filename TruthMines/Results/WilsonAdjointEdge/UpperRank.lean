@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {U : Config L} {E Q : ℝ}
 
 theorem Fits.some_low (h : Fits L s) {b : Grid → ℝ} (hb : Outside s b) (hm : sizeSq s b = 1)

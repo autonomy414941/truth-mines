@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+}
 
 theorem sum_shift (i : Fin 4) (f : Vertex L → ℝ) :

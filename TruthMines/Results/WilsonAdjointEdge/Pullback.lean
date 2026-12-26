@@ -17,7 +17,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {o : Vertex L} {U : Config L} {v : Field L}
 
 def amplitude (o : Vertex L) (s : Finset Grid) (v : Field L) (z : Grid) : ℝ :=

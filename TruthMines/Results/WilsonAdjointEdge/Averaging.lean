@@ -13,7 +13,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 variable {L : ℕ+} {β E : ℝ}
 
 theorem card_vertex (L : ℕ+) : Fintype.card (Vertex L) = L.val^4 := by

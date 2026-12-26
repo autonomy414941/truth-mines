@@ -15,7 +15,6 @@ noncomputable section
 
 namespace Lattice
 
-
 theorem some_drop (a : ℕ → ℝ) (n : ℕ) (hn : 0 < n) {K : ℝ} (h : a 0 - a n ≤ K) :
     ∃ j < n, a j ≤ a (j+1) + K / n := by
   by_contra! h'

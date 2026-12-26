@@ -15,7 +15,6 @@ namespace TruthMines.Results.WilsonAdjointEdge
 @[expose] public section
 noncomputable section
 
-
 theorem unit_jensen {g : ℝ → ℝ} (hg : Continuous g) :
     ENNReal.ofReal ((∫ t in Ioc (0:ℝ) 1, g t)^2) ≤
       ∫⁻ t in Ioc (0:ℝ) 1, ENNReal.ofReal (g t^2) := by

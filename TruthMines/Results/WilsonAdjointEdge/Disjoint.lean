@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {A : Finset (Vertex L)} {v : ↥A → Field L}
 
 namespace Separate

@@ -16,7 +16,6 @@ noncomputable section
 
 namespace Lattice
 
-
 variable {L : ℕ+} {s : Finset Grid} {A : Finset (Vertex L)} {U : Config L} {E : ℝ}
 
 theorem Separate.lower_rank (h : Separate (halo s) A)
