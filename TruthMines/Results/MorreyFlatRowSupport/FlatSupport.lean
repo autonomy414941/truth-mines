@@ -22,7 +22,15 @@ private theorem normalize_rank_one {S : Set Mat₂} {F : Mat₂ → ℝ}
   rw [e]
   linarith only [h]
 
-theorem support_from_completion : Claim.flatRowPolyaffineSupport := by
+/-- One polyaffine minorant simultaneously touches the entire affine slice;
+the row domains may be arbitrary nonempty open convex sets. -/
+theorem flatRowPolyaffineSupport :
+  ∀ (P K : Set Row) (F : Mat₂ → ℝ) (p₀ : Row) (c : ℝ) (b : Row →ₗ[ℝ] ℝ),
+    IsOpen P → Convex ℝ P → p₀ ∈ P → IsOpen K → Convex ℝ K → K.Nonempty →
+    RankOneConvexOn (rowCylinder P K) F →
+    (∀ q ∈ K, F (rows p₀ q) = c + b q) →
+    ∃ (a : Row →ₗ[ℝ] ℝ) (d : ℝ), ∀ p ∈ P, ∀ q ∈ K,
+      c + b q + a (p - p₀) + d * (rows (p - p₀) q).det ≤ F (rows p q) := by
   intro P K F p₀ c b hPo hP hp hKo hK hne hF hrow
   let G := fun A : Mat₂ => F A - c - b (A 1)
   have zero (A : Mat₂) (hA : A ∈ rowCylinder P K) (hf : A 0 = p₀) : G A = 0 := by

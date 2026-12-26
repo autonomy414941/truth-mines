@@ -1,11 +1,11 @@
 # Localized finite-laminate completion of determinant-preserving atomic measures
 
-Let a finite positive measure on real 2×2 matrices have barycentre `A₀=(p₀,q₀)`. Restrict all matrices, **including intermediate splitting nodes**, to a product of open convex sets of rows `P × K`. Does determinant preservation alone permit an exact finite laminate, if one may add mass only on the row plane `{p₀} × K`?
+Let a finite positive measure on real 2×2 matrices have barycentre `A₀=(p₀,q₀)`. Restrict all matrices, **including intermediate splitting nodes**, to a row cylinder `P × K`, with `P` convex and `K` open and convex. Does determinant preservation alone permit an exact finite laminate, if one may add mass only on the row plane `{p₀} × K`?
 
-The answer is **yes, if and only if the determinant moment agrees**. All original masses stay unchanged, with exactly one original leaf per support point. The extra mass has barycentre `A₀` and uses at most `2n−1` additional leaves for `n` original support points, counted with multiplicity. Neither a mass bound nor a splitting of the original measure alone is asserted.
+**Yes. Determinant preservation is necessary and sufficient.** All original masses stay unchanged, with exactly one original leaf per support point. The extra mass has barycentre `A₀` and uses at most `2n−1` additional leaves for `n` original support points, counted with multiplicity. Neither a mass bound nor a splitting of the original measure alone is asserted.
 
 - **Main statement:** `Claim.finiteLaminateCompletion` in `Statement.lean`. Its witness is a positive binary splitting tree, not a limit, a determinant moment condition restated, or a claim that a particular convex hull contains the root. `CompletedTree` records the two colours of leaves independently, even if an original and a correcting atom coincide.
-- **Variational consequence:** `Claim.flatRowPolyaffineSupport`. If a finite rank-one convex integrand is affine on `{p₀} × K`, a single affine function of the entries and the determinant supports it from below on the whole cylinder and agrees with it on that entire slice. No smoothness, isotropy or homogeneity is required. This does **not** settle the unrestricted planar Morrey conjecture.
+- **Variational consequence:** `FlatSupport.lean: flatRowPolyaffineSupport`, a corollary, not a second novelty claim. For open `P`, if a finite rank-one convex integrand is affine on `{p₀} × K`, a single affine function of the entries and the determinant supports it from below on the whole cylinder and agrees with it on that entire slice. No smoothness, isotropy or homogeneity is required. This does **not** settle the unrestricted planar Morrey conjecture.
 - **Nontrivial example:** With at most two atoms, determinant balance already forces a trivial or rank-one split (the defect for two normalized weights is their product times the determinant of the difference). Three is therefore the smallest possible nontrivial support size. `ThreeWell.lean` gives three determinant-balanced atoms with no rank-one-connected pair and exhibits the entire compensated six-leaf tree explicitly. The common zero of the three determinant lines lies outside the allowed half-plane, so the construction cannot simply use their intersection. Adding any amount of mass at the barycentre alone still leaves pairwise rank-two differences. Thus at least two distinct correction sites are necessary; the exhibited tree uses three. No optimality claim is made for the general leaf bound.
 
 ## Why the completion exists
@@ -18,4 +18,4 @@ In the variational consequence, subtract the affine restriction from the integra
 
 [Geometric construction](LaminationCompletion.md) · [Scope and prior results](Scope.md)
 
-The proofs of both claims are in `Solution.lean`. The concrete example and the single-site obstruction in `ThreeWell.lean` are independent of those proofs.
+The headline proof is in `Solution.lean`. The concrete example and the single-site obstruction in `ThreeWell.lean` are independent of those proofs.
