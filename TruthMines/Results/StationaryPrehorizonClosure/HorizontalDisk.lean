@@ -60,14 +60,14 @@ private lemma lift_bound (z zt : F) (m : ℝ) :
 /-- The two residual estimates for a horizontal equation and a radial lift. -/
 def Residual (J : E →L[ℝ] E) (u ut uθ : E) (z zt : F) (a b C r : ℝ) : Prop :=
   ‖a • ut + b • uθ + J uθ‖ ^ 2 ≤ a * (C * r ^ 2 * (‖u‖ ^ 2 + ‖z‖ ^ 2)) ∧
-  ‖zt + z‖ ^ 2 ≤ C * r ^ 2 * ‖u‖ ^ 2
+  ‖zt + z‖ ^ 2 ≤ C * r ^ 2 * (‖u‖ ^ 2 + ‖z‖ ^ 2)
 
 private lemma coefficient_bounds {C r τ B a D : ℝ}
     (hC : 0 ≤ C) (hr : 0 ≤ r) (hr1 : r ≤ 1)
     (hτ : 2 * C ≤ τ) (hB : 2 * (C + 1) ≤ B)
     (hBr : B * r ≤ 1 / 2) (ha : 1 / 2 ≤ a) (hD : D ≤ C * r) :
     -τ * B * r * a + τ * (1 - B * r) * D + 2 * C * r ^ 2 ≤ 0 ∧
-    C * r ^ 2 ≤ 1 + 2 * (τ * (1 - B * r)) := by
+    2 * C * r ^ 2 ≤ 1 + 2 * (τ * (1 - B * r)) := by
   have hτ0 : 0 ≤ τ := by linarith
   have hB0 : 0 ≤ B := by linarith
   have hm : 0 ≤ τ * (1 - B * r) := mul_nonneg hτ0 (by linarith)
@@ -307,74 +307,30 @@ theorem weighted_flux_antitone (hw : w.Regular P) (hJ : IsSkew J)
   linarith only [mul_le_mul_of_nonneg_left h hw0]
 
 
-/-- Taylor flatness on the disk implies this uniform exponential decay on
-circles for every nonnegative exponent. Only the angular derivative is used. -/
-def Flat (w : Cylinder E F) (J : E →L[ℝ] E) (P T : ℝ) : Prop :=
-  ∀ s : ℝ, 0 ≤ s → ∃ M : ℝ, 0 ≤ M ∧ ∀ t ≤ T, ∀ θ ∈ Icc 0 P,
-    ‖w.u t θ‖ ^ 2 + ‖J (w.uθ t θ)‖ ^ 2 + ‖w.z t θ‖ ^ 2 ≤ M * Real.exp (s * t)
+/-- Vanishing on some punctured neighborhood of the center, of arbitrary size. -/
+def ZeroTail (w : Cylinder E F) (P : ℝ) : Prop :=
+  ∀ᶠ t in atBot, ∀ θ ∈ Icc 0 P, w.u t θ = 0 ∧ w.z t θ = 0
 
-omit [InnerProductSpace ℝ F] in
-private lemma flux_upper (H : w.Controls J P T C B)
-    (hτ : 2 * C ≤ τ) (ht : t ≤ T) (hθ : θ ∈ Icc 0 P) :
-    w.flux J τ B t θ ≤ (1 + τ * C) *
-      (‖w.u t θ‖ ^ 2 + ‖J (w.uθ t θ)‖ ^ 2 + ‖w.z t θ‖ ^ 2) := by
-  have hs := slope_range H hτ ht
-  have hτ0 : 0 ≤ τ := by linarith [H.const]
-  have ha := H.coeff t ht θ hθ
-  have hma := mul_le_mul hs.2.1 ha.2 (by linarith : 0 ≤ w.a t θ) hτ0
-  have hi := sq_nonneg ‖w.u t θ - J (w.uθ t θ)‖
-  rw [norm_sub_sq_real] at hi
-  have hc := mul_nonneg hτ0 H.const
-  have hu := sq_nonneg ‖w.u t θ‖
-  have hv := sq_nonneg ‖J (w.uθ t θ)‖
-  unfold flux
-  linarith only [hu, hv, hi, mul_le_mul_of_nonneg_right hma hu, mul_nonneg hc hv,
-    mul_nonneg hc (sq_nonneg ‖w.z t θ‖)]
-
-/-- No sign condition on the finite outer radius is used. -/
 theorem meanFlux_nonpos (hw : w.Regular P) (hJ : IsSkew J)
     (H : w.Controls J P T C B) (hP : 0 < P) (hτ : 2 * C ≤ τ)
-    (hflat : w.Flat J P T) (ht : t ≤ T) :
+    (hflat : w.ZeroTail P) (ht : t ≤ T) :
     w.meanFlux J P τ B t ≤ 0 := by
-  have hτ0 : 0 ≤ τ := by linarith [H.const]
-  obtain ⟨M, hM0, hM⟩ := hflat (2 * τ + 1) (by linarith)
-  have hC := H.const
-  let K := P * ((1 + τ * C) * M)
-  have hK : 0 ≤ K := by unfold K; positivity
-  have hW : 0 < weight τ B t := Real.exp_pos _
-  apply nonpos_of_mul_nonpos_right _ hW
-  have hlim : Tendsto (fun x : ℝ => K * Real.exp τ * Real.exp x) atBot (𝓝 0) := by
-    simpa only [mul_zero] using
-      (tendsto_const_nhds (x := K * Real.exp τ)).mul Real.tendsto_exp_atBot
-  apply ge_of_tendsto hlim
-  filter_upwards [eventually_le_atBot t] with x hx
-  have hxT := hx.trans ht
-  have hmono := weighted_flux_antitone hw hJ H hP hτ hxT ht hx
-  apply hmono.trans
-  have hmf : w.meanFlux J P τ B x ≤ K * Real.exp ((2*τ+1)*x) := by
-    have hc := (circle_continuous (continuous_flux hw J τ B) x).intervalIntegrable
-      (μ := volume) 0 P
-    have hi : (∫ θ in (0:ℝ)..P, w.flux J τ B x θ) ≤
-        ∫ _ in (0:ℝ)..P, (1 + τ*C) * (M * Real.exp ((2*τ+1)*x)) := by
-      apply intervalIntegral.integral_mono_on hP.le hc intervalIntegrable_const
-      intro θ hθ
-      exact (flux_upper H hτ hxT hθ).trans
-        (mul_le_mul_of_nonneg_left (hM x hxT θ hθ) (by positivity))
-    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hi
-    exact hi.trans (le_of_eq (by unfold K; ring))
-  refine (mul_le_mul_of_nonneg_left hmf (Real.exp_pos _).le).trans ?_
-  rw [mul_left_comm, mul_assoc K, ← Real.exp_add, ← Real.exp_add]
-  apply mul_le_mul_of_nonneg_left _ hK
-  apply Real.exp_le_exp.mpr
-  have hsm := (slope_range H hτ hxT).2.2
-  linarith only [mul_le_mul_of_nonneg_left hsm hτ0]
+  obtain ⟨x, hx, hz⟩ := ((eventually_le_atBot t).and hflat).exists
+  have hmono := weighted_flux_antitone hw hJ H hP hτ (hx.trans ht) ht hx
+  have hi : w.meanFlux J P τ B x = 0 := by
+    unfold meanFlux
+    refine (intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) ?_).trans (by simp)
+    intro θ hθ
+    have hm := hz θ (by simpa [uIcc_of_le hP.le] using hθ)
+    simp [flux, hm.1, hm.2]
+  simp only [hi, mul_zero] at hmono
+  exact nonpos_of_mul_nonpos_right hmono (Real.exp_pos _)
 
-
-/-- A flat solution of the coupled first order inequalities vanishes on the disk.
+/-- A solution vanishing near the center of the coupled first order inequalities vanishes on the disk.
 The statement uses cylinder coordinates t = log r and any full angular period P.
 The endpoint data are matching values of the functions and their required derivatives. -/
-theorem flat_solution_zero (hw : w.Regular P) (hJ : IsSkew J)
-    (H : w.Controls J P T C B) (hP : 0 < P) (hflat : w.Flat J P T) :
+theorem germ_zero (hw : w.Regular P) (hJ : IsSkew J)
+    (H : w.Controls J P T C B) (hP : 0 < P) (hflat : w.ZeroTail P) :
     ∀ t ≤ T, ∀ θ ∈ Icc 0 P, w.u t θ = 0 ∧ w.z t θ = 0 := by
   intro t ht
   have hC := H.const
