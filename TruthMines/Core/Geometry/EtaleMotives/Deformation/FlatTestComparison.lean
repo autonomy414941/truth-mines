@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlatSpecialization
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperRefinedGysin
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.TestConeBundle
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalConeBaseChange
+public import TruthMines.Core.Geometry.EtaleMotives.FieldExtensionSchemeDimension
 
 /-! # Cartesian base change of the tested normal cone and its bundle embedding -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -14,7 +15,6 @@ universe u
 variable {X Y Z : Scheme.{u}} (g : Z ⟶ Y) [Flat g] (f : Y ⟶ X) (I : X.IdealSheafData)
 local notation "J" => I.comap f
 local notation "L" => I.comap (g ≫ f)
-local notation "K" => Scheme.IdealSheafData.comap (I.comap f) g
 
 private theorem coneCartesian_untransported (P : Y.IdealSheafData) :
     IsPullback (normalConeToCenter (P.comap g)) (coneMap g P) (centerMap g P) (normalConeToCenter P) := by

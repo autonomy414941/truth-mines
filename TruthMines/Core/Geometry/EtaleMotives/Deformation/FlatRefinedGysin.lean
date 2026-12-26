@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlatTestComparison
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlatSpecialization
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperTestComparison
+public import TruthMines.Core.Geometry.EtaleMotives.ProperFlatChowSquare
 
 /-! # Flat covariance of the integral refined Gysin operation -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -32,7 +35,7 @@ private theorem flatSquareProjection {A B C D : Scheme.{u}}
   apply congrArg (QuotientAddGroup.mk' _)
   apply Subtype.ext
   change fiberPullCycle π' (fiberPullCycle c a.val) = fiberPullCycle b (fiberPullCycle π a.val)
-  exact (cycle_comp_square b π π' c sq a.val).symm
+  exact (fiberPullCycle_comp_of_square b π π' c sq a.val).symm
 
 private theorem flatSquareEmbedded {A B C D : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B] [AlgebraicGeometry.IsNoetherian C] [AlgebraicGeometry.IsNoetherian D]
@@ -46,12 +49,8 @@ private theorem flatSquareEmbedded {A B C D : Scheme.{u}}
     (p q : ℤ) (e : q=p+d) :
     (fieldFlatChowPull b sd sb hb hbd p q e).comp (properChowPushOver i sd sc hi p) =
     (properChowPushOver i' sb sa hi' q).comp (fieldFlatChowPull c sc sa hc hcd p q e) := by
-  subst sb; subst sc; subst sa
-  apply ChowGroup.hom_ext
-  intro a
-  apply congrArg (QuotientAddGroup.mk' _)
-  apply Subtype.ext
-  exact (properFlat_cycle_square sq sd a.val).symm
+  subst sb; subst sc; subst sa; subst q
+  exact (properFlat_chow_square sq sd hbd p).symm
 
 variable {X Y Z : Scheme.{u}} (g : Z ⟶ Y) [Flat g] [LocallyOfFiniteType g] [QuasiCompact g]
 variable (f : Y ⟶ X) (I : X.IdealSheafData) (r : ℕ) (h : LocallyRegularSequence I r)

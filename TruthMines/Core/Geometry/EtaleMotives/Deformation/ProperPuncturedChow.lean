@@ -49,7 +49,10 @@ private theorem properPushPresentation_mk {A B : Scheme.{u}}
 theorem productOpenGrading : (εX) = .ofField ((πX) ≫ s) :=
   (ofField_onOpen (jX) (sX)).trans (ofField_congr (productInclusion_toOriginal_assoc s I s))
 
-theorem productSourceGrading [LocallyOfFiniteType f] [LocallyOfFiniteType (productMap f s I)] : (εY) = .ofField ((μG) ≫ (πX) ≫ s) :=
+instance productMap_lft [LocallyOfFiniteType f] : LocallyOfFiniteType (productMap f s I) :=
+  MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : LocallyOfFiniteType f)
+
+theorem productSourceGrading [LocallyOfFiniteType f] : (εY) = .ofField ((μG) ≫ (πX) ≫ s) :=
   (productOpenGrading (f ≫ s) (J)).trans (ofField_congr (productMap_fst_assoc f s I s).symm)
 
 variable [IsProper f]

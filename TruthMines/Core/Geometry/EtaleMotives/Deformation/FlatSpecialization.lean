@@ -35,8 +35,6 @@ local notation "εY" => CycleDimensionFunction.onOpen (ΔY) (jY)
 
 local instance prodFlat : Flat (μG) :=
   MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : Flat f)
-local instance prodLft : LocallyOfFiniteType (μG) :=
-  MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : LocallyOfFiniteType f)
 local instance prodQc : QuasiCompact (μG) :=
   MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : QuasiCompact f)
 private theorem prodPure {r : ℕ} (hr : FibersOfPureDimension f r) : FibersOfPureDimension (μG) r :=
@@ -67,18 +65,6 @@ private theorem productFlatPull_mk {r : ℕ} (hr : FibersOfPureDimension f r) (p
       QuotientAddGroup.mk (⟨fiberPullCycle (μG) a.val,hv⟩ : degreeCycles (εY) q) :=
   flatPresentation_mk (μG) ((πX) ≫ s) _ _ _ _ _ _ a
 
-theorem cycle_comp_square {A B U D : Scheme.{u}}
-    [CompactSpace A] [CompactSpace B] [CompactSpace U] [CompactSpace D]
-    (i : A ⟶ B) (h : B ⟶ D) (j : A ⟶ U) (g : U ⟶ D)
-    [LocallyOfFiniteType i] [QuasiCompact i] [Flat i] [LocallyOfFiniteType h] [QuasiCompact h]
-    [LocallyOfFiniteType j] [QuasiCompact j] [Flat j] [LocallyOfFiniteType g] [QuasiCompact g]
-    (w : i ≫ h = j ≫ g) (a : AlgebraicCycle D ℤ) :
-    fiberPullCycle i (fiberPullCycle h a) = fiberPullCycle j (fiberPullCycle g a) := by
-  rw [←fiberPullCycle_comp,←fiberPullCycle_comp]
-  have congr {m n : A ⟶ D} [LocallyOfFiniteType m] [QuasiCompact m] [LocallyOfFiniteType n] [QuasiCompact n]
-      (e : m=n) : fiberPullCycle m a = fiberPullCycle n a := by subst n; rfl
-  exact congr w
-
 private theorem productFlat_pullToPunctured {r : ℕ} (hr : FibersOfPureDimension f r) (p : ℤ) :
     (productFlatPull f s I hr (p+1) ((p+r)+1) (by omega)).comp (pullToPunctured s I p) =
     (pullToPunctured (f ≫ s) (J) (p+r)).comp (fieldFlatChowPull f s _ rfl hr p (p+r) rfl) := by
@@ -93,7 +79,7 @@ private theorem productFlat_pullToPunctured {r : ℕ} (hr : FibersOfPureDimensio
   rw [ha,hb,hd]
   apply congrArg (QuotientAddGroup.mk' _)
   apply Subtype.ext
-  exact cycle_comp_square (μG) (πX) (πY) f (productMap_fst f s I) a.val
+  exact fiberPullCycle_comp_of_square (μG) (πX) (πY) f (productMap_fst f s I) a.val
 
 private theorem restrict_is_fiber_open {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
     (i : A ⟶ B) [IsOpenImmersion i] (a : AlgebraicCycle B ℤ) :
@@ -115,7 +101,7 @@ private theorem productFlat_openRestrict {r : ℕ} (hr : FibersOfPureDimension f
   apply Subtype.ext
   change fiberPullCycle (μG) (cycleRestrict _ a.val) = cycleRestrict _ (fiberPullCycle (M) a.val)
   rw [restrict_is_fiber_open,restrict_is_fiber_open]
-  exact cycle_comp_square (μG) (jX) (jY) (M) (productMap_inclusion f s I) a.val
+  exact fiberPullCycle_comp_of_square (μG) (jX) (jY) (M) (productMap_inclusion f s I) a.val
 
 /-- Fulton §5.2: specialization to the intrinsic normal cone commutes with flat
 pullback of pure relative dimension, for all integral Chow classes. -/

@@ -39,15 +39,8 @@ private theorem fiberPull_restrict {T S A B : Scheme.{u}} {l : A ⟶ T} {g : A �
     [LocallyOfFiniteType g] [LocallyOfFiniteType h] [QuasiCompact g] [QuasiCompact h]
     [CompactSpace T] [CompactSpace S] [CompactSpace A] [CompactSpace B] (a : AlgebraicCycle S ℤ) :
     fiberPullCycle g (cycleRestrict ⟨i,i.isClosedEmbedding.injective⟩ a) =
-      cycleRestrict ⟨l,l.isClosedEmbedding.injective⟩ (fiberPullCycle h a) := by
-  ext u
-  have e : h (l u) = i (g u) := congrArg (fun m : A ⟶ S ↦ m u) sq.w
-  have he := fiberPointCycle_square sq (g u) (g.asFiber u)
-  have hv : fiberPointCycle g (g u) u = fiberPointCycle h (i (g u)) (l u) :=
-    (congrArg (fun v ↦ fiberPointCycle g (g u) v = fiberPointCycle h (i (g u)) (l v)) (g.fiberι_asFiber u)).mp he
-  rw [cycleRestrict_apply,fiberPullCycle_at,fiberPullCycle_at,cycleRestrict_apply]
-  change a (i (g u)) * fiberPointCycle g (g u) u = a (h (l u)) * fiberPointCycle h (h (l u)) (l u)
-  rw [e,hv]
+      cycleRestrict ⟨l,l.isClosedEmbedding.injective⟩ (fiberPullCycle h a) :=
+  (fiberPullCycle_restrict_injective_square sq l.isClosedEmbedding.injective i.isClosedEmbedding.injective a).symm
 
 variable {k : Type u} [Field k]
 variable [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] [LocallyOfFiniteType f] [QuasiCompact f]
