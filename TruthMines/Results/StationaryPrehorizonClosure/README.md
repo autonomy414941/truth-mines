@@ -1,0 +1,13 @@
+# Relative closedness of Killing prehorizons in smooth stationary vacuum
+
+The target is `Claim.local_prehorizon_closed`. On any open stationary coordinate domain in four spacetime dimensions, for a smooth Lorentzian vacuum metric with stationary vector ∂t, every limit of points on local smooth Killing prehorizons is again on such a patch. The statement is local. The field is nonvanishing, as required in the definition of a Killing prehorizon. No axisymmetry, analyticity, constant preassigned surface gravity or assumption on the order of vanishing of the Killing norm occurs.
+
+## Scope
+
+The reference is Chruściel–Galloway, [arXiv:1004.0513](https://arxiv.org/abs/1004.0513), Definition 2.1, Theorem 1.1, Proposition 2.4 and Theorem 2.5. Their time-of-flight proof excludes a **closed union** in a globally hyperbolic asymptotically flat domain of outer communications. They supply closedness in static and stationary axisymmetric situations. The step addressed here is closedness itself in general smooth four-dimensional vacuum. It is local and does not require asymptotic or global causal data. In particular no coordinate boundary of the domain is included. For the relevance to the uniqueness problem see Chruściel–Costa–Heusler [arXiv:1205.6112](https://arxiv.org/abs/1205.6112), Conjecture 3.4. The result would not imply nonvanishing gradient at every ergosurface point. Compare Radu [arXiv:2609.23872](https://arxiv.org/abs/2609.23872), Lemma 2.2 and Alexakis [arXiv:2612.32747](https://arxiv.org/abs/2612.32747), condition (E).
+
+A nonzero Killing vector can be straightened into ∂t. At a point with g₀₀=0 the one-form g(∂t,·) is nonzero, so some spatial coordinate is transverse. Designate that coordinate z and order its sign so g₀₃>0. At any such point a prehorizon patch is locally the time saturation of z=h(x,y). Its tangent vectors are ∂t and the two graph derivatives. The three pairings of ∂t with those tangent vectors are exactly the equations defining `PrehorizonAt`. Their vanishing makes the graph's saturation a null hypersurface since the metric is Lorentzian. The graph describes a germ and need not be part of a globally embedded hypersurface. In particular the claim does not require the limiting point to be a regular point of the norm level.
+
+## Verification scope
+
+The claim definition and the polar integral estimate are present. This is a work in progress. The full paper argument, including the separate causal application beyond the local theorem, is in the companion research note. The polar estimate is an internal part of the proof and is not a separate result.
