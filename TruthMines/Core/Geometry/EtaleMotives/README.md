@@ -655,8 +655,8 @@ strict case of [Étale Cohomology, Theorem 59.32.8 (03QL)](https://stacks.math.c
 Here `strictHenselization R` is the actual étale structure stalk at the
 canonical geometric closed point of the local spectrum. Theorems
 `strictResidueEquiv`, `strictResidueEquiv_base`,
-`baseMap_faithfullyFlat` and `baseMap_maximalIdeal` establish its
-strictly henselian residue field, compatible residue extension,
+`baseMap_faithfullyFlat` and `baseMap_maximalIdeal` establish that the ring is strictly henselian, with separably closed
+residue field and compatible residue extension,
 faithfully flat local base map, and extended maximal ideal. The
 equational flatness criterion is applied after refining a finite
 relation to an affine étale neighborhood. The maximal-ideal formula
@@ -673,3 +673,29 @@ Mathlib schemes, ring homomorphisms, the small étale site, and the
 native geometric point functor. No axiomatic strict henselization
 ring, abstract replacement site, or arbitrary-scheme stalk-comparison
 hypothesis is introduced.
+
+[EtaleGeometricGerm.lean](EtaleGeometricGerm.lean) constructs the
+canonical map `ordinaryGermMap` from the Zariski local ring to the
+actual geometric étale structure germ and proves compatibility
+with evaluation. Its `extendOverScheme` is the general lifting
+construction for any scheme and any henselian local target with a
+compatible residue point. The preceding local-spectrum strict
+henselization uses this same construction.
+
+[GeometricStrictHenselization.lean](GeometricStrictHenselization.lean)
+proves [Stacks, Lemma 59.33.1 (04HX)](https://stacks.math.columbia.edu/tag/04HX).
+For any scheme and any separably closed geometric point,
+`geometricStrictHenselizationIso` identifies the actual geometric
+structure stalk with the strict henselization of the ordinary local
+ring, and `geometricStrictHenselizationIso_base` verifies the
+ordinary local-ring map. The comparison preserves evaluation into
+the original geometric point field
+(`geometricStrictHenselizationIso_evaluation`).
+`geometricEvaluation_range_iff` identifies the image of evaluation
+as exactly the separable algebraic elements over the ordinary
+residue field. The proof first gives inverse maps at the canonical
+separable-closure point and then invokes the genuine point-fiber
+bijection `extendFiberPoint_bijective`: arbitrary étale residue
+extensions at points are separable, so extending the separably
+closed field changes no actual pointed étale colimit. There is
+no noetherian hypothesis.
