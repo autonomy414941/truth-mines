@@ -1,6 +1,6 @@
 # Localized finite-laminate completion of determinant-preserving atomic measures
 
-Let a finite positive measure on real 2×2 matrices have barycentre `A₀=(p₀,q₀)`. Restrict all matrices, **including intermediate splitting nodes**, to a row cylinder `P × K`, with `P` convex and `K` open and convex. Does determinant preservation alone permit an exact finite laminate, if one may add mass only on the row plane `{p₀} × K`?
+Let a nonzero, finitely supported positive measure on real 2×2 matrices have barycentre `A₀=(p₀,q₀)`. Restrict all matrices, **including intermediate splitting nodes**, to a row cylinder `P × K`, with `P` convex and `K` open and convex. Does determinant preservation alone permit an exact finite laminate, if one may add mass only on the row plane `{p₀} × K`?
 
 **Yes. Determinant preservation is necessary and sufficient.** All original masses stay unchanged, with exactly one original leaf per support point. The extra mass has barycentre `A₀` and uses at most `2n−1` additional leaves for `n` original support points, counted with multiplicity. Neither a mass bound nor a splitting of the original measure alone is asserted.
 
