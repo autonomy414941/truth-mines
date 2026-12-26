@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.CategoryTheory.InjectiveResolutionTransport
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedSupport
 
 /-! An exact, injective-preserving precomposition commutes with
 ordinary right derived functors, by transporting actual injective
