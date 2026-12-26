@@ -45,13 +45,21 @@ The y_i are pairwise orthogonal and orthogonal to the final x_f. Each z_i is pos
 
     ||x_0-x_f||_2^2 = 2 <x_0,Y-Z> <= 2 <x_0-x_f,Y> <= 2 ||x_0-x_f||_2 ||Y||_2.
 
-The squared norm of Y is the sum of the squared norms of y_i. Each such squared norm is 1-<x_i,E_(i+1) x_i>, precisely the average of d_j(g|S_i) over S_(i+1). The final square root is invariant under T_g for g in S. The squared distance between x_0 and its T_g conjugate is therefore at most four times the squared distance to x_f. It bounds mu_j(g) since H_j is a projection annihilating x_0. Summing over patches and steps proves the claim.
+The length-independent estimate from the orthogonal decomposition is also proved in Increments.lean. The squared norm of Y is the sum of the squared norms of y_i. Each such squared norm is 1-<x_i,E_(i+1) x_i>, precisely the average of d_j(g|S_i) over S_(i+1). The final square root is invariant under T_g for g in S. The squared distance between x_0 and its T_g conjugate is therefore at most four times the squared distance to x_f. It bounds mu_j(g) since H_j is a projection annihilating x_0. Summing over patches and steps proves the claim.
 
 Second, for any y>=0 and q=dim(G/S),
 
     sum over cosets g+S of exp(-y d(g|S)) <= (1+exp(-2u y))^q.
 
-Here is a proof including the fractional basis argument. Write w_f for the weights of the nonzero linear forms f on G/S. Every subspace W of the dual satisfies sum_{f outside W} w_f >= 2u codim(W) by the stopping condition on the annihilator of W, since a nonzero linear test has mean 1/2. Consequently w dominates 2u times a convex combination of basis incidence vectors. Otherwise separate w from the convex hull scaled by 2u plus the nonnegative orthant. The separating cost vector must be nonnegative. At each cost level t, the rank deficit of all forms of cost <=t is the number of more expensive elements in a greedy minimum-cost basis. Integrating the preceding inequality for their span over t contradicts strict separation. Now apply convexity of the exponential pointwise and sum. Every basis evaluates bijectively onto all q-bit strings, giving the displayed estimate, including q=0.
+A direct proof uses just greedy elimination and the tangent line to exp. Write w_i for the weights of binary forms f_i on G/S. Put D(x)=sum_i w_i [f_i(x)=1]=d(x|S). By the stopping condition, on every k-dimensional subspace the total weight of the forms nonzero there is at least 2u k, since each nonzero form has mean 1/2. Take costs
+
+    c_i = sum_x exp(-y D(x)) [f_i(x)=1].
+
+There is a basis B of the dual selected among these forms with 2u sum_{i in B} c_i <= sum_i w_i c_i. For a direct induction at dimension q, choose a minimum-cost nonzero form at cost c, subtract c from the costs of all nonzero forms, and pass to its kernel. Coverage persists on the kernel, and the subtracted cost on the weighted side is at least 2u q c, enough to pay for adding c back on q selected forms. The kernel basis together with the first form is a basis. For H(x)=sum_{i in B} [f_i(x)=1], apply
+
+    exp(-2u y H(x)) >= exp(-y D(x)) (1+y (D(x)-2u H(x))).
+
+The correction term sums to a nonnegative quantity by the cost inequality. Since B evaluates bijectively onto the q-bit strings the displayed partition bound follows. The proof includes dimension zero. BinaryLaplace.lean proves this bound directly, including the greedy comparison on every translated domain.
 
 ## 2. Suppression of a whole Fourier coset
 
