@@ -3,12 +3,13 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
+public import TruthMines.Core.NumberTheory.SingleFold.DescentMap
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.GroupTheory.Index
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -33,23 +34,31 @@ module formalizes:
   `{0, (0, 0)}` (`mem_ker_twoIsogenyHom_iff`), and the dual `2`-isogeny
   `dualTwoIsogenyHom : E'_{a, b}(K) →+ E_{a, b}(K)` satisfying
   `φ̂ ∘ φ = [2]` (`dualTwoIsogenyHom_comp_twoIsogenyHom`) and
-  `φ ∘ φ̂ = [2]` (`twoIsogenyHom_comp_dualTwoIsogenyHom`).
+  `φ ∘ φ̂ = [2]` (`twoIsogenyHom_comp_dualTwoIsogenyHom`). Note that `twoIsogenyY`
+  uses `Y(x, y) = y (1 - b / x²)`, which differs from Silverman's formula
+  `y (b - x²) / x²` by `[-1]`; the dual `2`-isogeny carries the corresponding
+  sign flip, so both compositions equal `[2]` and all kernels and images agree.
 * **Exact Kummer descent sequence by `2`-isogeny** (Silverman, GTM 106, Ch. X §4,
   Prop. 4.9): the connecting homomorphisms
-  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (Kˣ / (Kˣ)²)` and
-  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (Kˣ / (Kˣ)²)` into Mathlib's
-  square-class quotient `Kˣ ⧸ (powMonoidHom 2).range`, together with exactness
+  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  and
+  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  into the existing Core square-class quotient `SingleFold.Descent.Classes K`
+  (`Kˣ ⧸ (powMonoidHom 2).range`), together with exactness in both directions:
   `ker(δ_φ) = range(φ)` (`ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom`) and
   `ker(δ_{φ̂}) = range(φ̂)` (`ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom`).
 * **Finite-field point-count equality and Kummer surjectivity** (Silverman,
-  GTM 106, Ch. V §2): over every finite field `F` of characteristic `≠ 2`,
-  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`) and
-  `twoIsogenyKummerHom` is surjective onto `Additive (Fˣ / (Fˣ)²)`
-  (`twoIsogenyKummerHom_surjective_of_finite`).
-* **Local Hasse–Weil Euler polynomial invariance at good odd primes**: over any
-  discrete valuation ring `R` with finite residue field of characteristic `≠ 2`,
-  if `b` and `a² - 4 b` are units in `R`, then `E'_{a, b}` and `E_{a, b}` have
-  identical Mathlib local polynomials `localPolynomial R`
+  GTM 106, Ch. V Exercise 5.4): over every finite field `F` of characteristic
+  `≠ 2`, `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`),
+  and both `twoIsogenyKummerHom` and `dualTwoIsogenyKummerHom` are surjective
+  onto `Additive (SingleFold.Descent.Classes F)`
+  (`twoIsogenyKummerHom_surjective_of_finite`,
+  `dualTwoIsogenyKummerHom_surjective_of_finite`).
+* **Local Hasse–Weil Euler polynomial invariance at good odd primes**
+  (Silverman, GTM 106, Ch. V §2 and Exercise 5.4): over any discrete valuation
+  ring `R` with finite residue field of characteristic `≠ 2`, if `b` and
+  `a² - 4 b` are units in `R`, then `E'_{a, b}` and `E_{a, b}` have identical
+  Mathlib local polynomials `localPolynomial R`
   (`localPolynomial_twoIsogeny_eq_of_good_odd`).
 -/
 
@@ -181,7 +190,9 @@ theorem twoIsogenyOrigin_add_self {K : Type*} [Field K] [DecidableEq K] {a b : K
 def twoIsogenyX {K : Type*} [Field K] (a b x : K) : K :=
   x + a + b / x
 
-/-- Vélu `2`-isogeny `Y`-coordinate `Y(x, y) = y * (1 - b / x ^ 2)`. -/
+/-- Vélu `2`-isogeny `Y`-coordinate `Y(x, y) = y * (1 - b / x ^ 2)`.
+This is the negative of Silverman's formula `y * (b - x ^ 2) / x ^ 2` (so `twoIsogenyHom`
+differs from Silverman's map by `[-1]`, with the dual flipped correspondingly). -/
 def twoIsogenyY {K : Type*} [Field K] (b x y : K) : K :=
   y * (1 - b / x ^ 2)
 
@@ -672,7 +683,9 @@ theorem twoIsogenyFun_add {K : Type*} [Field K] [DecidableEq K] {a b : K}
   exact ⟨hX₃_eq, hY₃_eq⟩
 
 /-- **Vélu `2`-isogeny additive group homomorphism** over any field of characteristic `≠ 2`:
-`φ : E_{a, b}(K) →+ E'_{a, b}(K)` (Silverman, GTM 106, Ch. III §4.5 and Ch. X §4, Prop. 4.9). -/
+`φ : E_{a, b}(K) →+ E'_{a, b}(K)` (Silverman, GTM 106, Ch. III §4.5 and Ch. X §4, Prop. 4.9;
+differs from Silverman's formula by `[-1]`, with `dualTwoIsogenyHom` flipped correspondingly so
+`φ̂ ∘ φ = [2]`, `φ ∘ φ̂ = [2]`, kernels, and images are unchanged). -/
 def twoIsogenyHom {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
     (twoIsogenyCurve K a b).toAffine.Point →+ (twoIsogenyCodomain K a b).toAffine.Point where
@@ -993,95 +1006,42 @@ theorem twoIsogenyHom_comp_dualTwoIsogenyHom {K : Type*} [Field K] [DecidableEq 
 
 /-! ## Section 3: Exact Kummer descent sequence by `2`-isogeny -/
 
-/-- Multiplicative square-class group `Kˣ / (Kˣ)²`, using Mathlib's `(powMonoidHom 2).range`
-so it is definitionally equal to the ambient group of `IsDedekindDomain.selmerGroup K S 2`. -/
-abbrev SquareClass (K : Type*) [Field K] : Type _ :=
-  Kˣ ⧸ (powMonoidHom (α := Kˣ) 2).range
+section KummerDescent
 
-/-- Square class `[x] ∈ Kˣ / (Kˣ)²` of `x ≠ 0`. -/
-def squareClassOf {K : Type*} [Field K] (x : K) (hx : x ≠ 0) : SquareClass K :=
-  QuotientGroup.mk (Units.mk0 x hx)
+open SingleFold.Descent (Classes classOf classOf_one classOf_mul classOf_eq_one_iff
+  classOf_square squareClass_self_mul)
 
-theorem squareClass_mul_self {K : Type*} [Field K] (c : SquareClass K) :
-    c * c = 1 := by
-  induction c using QuotientGroup.induction_on with
-  | H u =>
-    rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-    exact ⟨u, sq u⟩
-
-theorem squareClassOf_mul {K : Type*} [Field K] {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    squareClassOf (x * y) (mul_ne_zero hx hy) =
-      squareClassOf x hx * squareClassOf y hy := by
-  dsimp [squareClassOf]
-  rw [← QuotientGroup.mk_mul]
-  congr 1
-  ext
-  rfl
-
-theorem squareClassOf_sq {K : Type*} [Field K] {x : K} (hx : x ≠ 0) :
-    squareClassOf (x ^ 2) (pow_ne_zero 2 hx) = 1 := by
-  dsimp [squareClassOf]
-  rw [QuotientGroup.eq_one_iff]
-  exact ⟨Units.mk0 x hx, by ext; simp [sq]⟩
-
-theorem squareClassOf_eq_one_iff {K : Type*} [Field K] {x : K} (hx : x ≠ 0) :
-    squareClassOf x hx = 1 ↔ ∃ u : K, u ^ 2 = x := by
-  dsimp [squareClassOf]
-  rw [QuotientGroup.eq_one_iff]
-  constructor
-  · rintro ⟨v, hv⟩
-    exact ⟨(v : K), by simpa using congrArg Units.val hv⟩
-  · rintro ⟨u, hu⟩
-    have hu_ne : u ≠ 0 := fun h0 ↦ hx (by rw [← hu, h0, zero_pow (by decide : 2 ≠ 0)])
-    exact ⟨Units.mk0 u hu_ne, Units.ext (by simpa using hu)⟩
-
-theorem squareClass_mul_comm {K : Type*} [Field K] (c₁ c₂ : SquareClass K) :
-    c₁ * c₂ = c₂ * c₁ := by
-  induction c₁ using QuotientGroup.induction_on with
-  | H u₁ =>
-    induction c₂ using QuotientGroup.induction_on with
-    | H u₂ =>
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mul_comm]
-
-private theorem squareClassOf_eq_mul_of_triple_sq {K : Type*} [Field K]
+private theorem classOf_eq_mul_of_triple_sq {K : Type*} [Field K] [DecidableEq K]
     {x₁ x₂ x₃ w : K} (h₁ : x₁ ≠ 0) (h₂ : x₂ ≠ 0) (h₃ : x₃ ≠ 0)
     (hsq : x₁ * x₂ * x₃ = w ^ 2) :
-    squareClassOf x₃ h₃ = squareClassOf x₁ h₁ * squareClassOf x₂ h₂ := by
-  have hw : w ≠ 0 := fun hw0 ↦
-    mul_ne_zero (mul_ne_zero h₁ h₂) h₃ (by rw [hsq, hw0, zero_pow (by decide : 2 ≠ 0)])
-  have hprod : squareClassOf x₁ h₁ * squareClassOf x₂ h₂ *
-      squareClassOf x₃ h₃ = 1 := by
-    rw [← squareClassOf_mul h₁ h₂, ← squareClassOf_mul (mul_ne_zero h₁ h₂) h₃]
-    have heq : squareClassOf (x₁ * x₂ * x₃) (mul_ne_zero (mul_ne_zero h₁ h₂) h₃) =
-        squareClassOf (w ^ 2) (pow_ne_zero 2 hw) :=
-      congrArg QuotientGroup.mk (Units.ext hsq)
-    rw [heq, squareClassOf_sq hw]
-  set c₁₂ := squareClassOf x₁ h₁ * squareClassOf x₂ h₂
-  set c₃ := squareClassOf x₃ h₃
-  calc c₃ = (c₁₂ * c₁₂) * c₃ := by rw [squareClass_mul_self, one_mul (M := SquareClass K)]
-    _ = c₁₂ * (c₁₂ * c₃) := mul_assoc (G := SquareClass K) c₁₂ c₁₂ c₃
-    _ = c₁₂ * 1 := by rw [hprod]
-    _ = c₁₂ := mul_one (M := SquareClass K) c₁₂
+    classOf x₃ = classOf x₁ * classOf x₂ := by
+  have hprod : classOf x₁ * classOf x₂ * classOf x₃ = 1 := by
+    rw [← classOf_mul h₁ h₂, ← classOf_mul (mul_ne_zero h₁ h₂) h₃, hsq, sq, classOf_square]
+  calc classOf x₃
+      = (classOf x₁ * classOf x₂ * (classOf x₁ * classOf x₂)) * classOf x₃ := by
+          rw [squareClass_self_mul, one_mul (M := Classes K)]
+    _ = (classOf x₁ * classOf x₂) * (classOf x₁ * classOf x₂ * classOf x₃) :=
+          mul_assoc (G := Classes K) _ _ _
+    _ = (classOf x₁ * classOf x₂) * 1 := by rw [hprod]
+    _ = classOf x₁ * classOf x₂ := mul_one (M := Classes K) _
 
 /-- Underlying Kummer map `δ_{a, b} : E_{a, b}(K) → Kˣ / (Kˣ)²` (`0 ↦ 1`, `(0, 0) ↦ [b]`,
-`(x, y) ↦ [x]` for `x ≠ 0`). -/
-def twoIsogenySelfKummerFun {K : Type*} [Field K] {a b : K} (hb : b ≠ 0) :
-    (twoIsogenyCurve K a b).toAffine.Point → SquareClass K
+`(x, y) ↦ [x]` for `x ≠ 0`), valued in `SingleFold.Descent.Classes K`. -/
+def twoIsogenySelfKummerFun {K : Type*} [Field K] [DecidableEq K] {a b : K} :
+    (twoIsogenyCurve K a b).toAffine.Point → Classes K
   | 0 => 1
-  | Point.some x _ _ =>
-      if hx : x = 0 then squareClassOf b hb
-      else squareClassOf x hx
+  | Point.some x _ _ => if x = 0 then classOf b else classOf x
 
 @[simp]
-theorem twoIsogenySelfKummerFun_zero {K : Type*} [Field K] {a b : K} (hb : b ≠ 0) :
-    twoIsogenySelfKummerFun (a := a) hb 0 = 1 := rfl
+theorem twoIsogenySelfKummerFun_zero {K : Type*} [Field K] [DecidableEq K] {a b : K} :
+    twoIsogenySelfKummerFun (a := a) (b := b) 0 = 1 := rfl
 
 private theorem twoIsogenySelfKummerFun_neg {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
     (P : (twoIsogenyCurve K a b).toAffine.Point) :
-    twoIsogenySelfKummerFun hb (-P) = twoIsogenySelfKummerFun hb P := by
+    twoIsogenySelfKummerFun (-P) = twoIsogenySelfKummerFun P := by
   rcases P with _ | ⟨x, y, hns⟩
-  · change twoIsogenySelfKummerFun hb (-0) = twoIsogenySelfKummerFun hb 0; simp
+  · change twoIsogenySelfKummerFun (-0) = twoIsogenySelfKummerFun (a := a) (b := b) 0; simp
   · by_cases hx : x = 0
     · rw [twoIsogenyPoint_eq_origin_of_x_eq_zero h2 hb hdisc hns hx]
       have hnegT : -twoIsogenyOrigin h2 hb hdisc = twoIsogenyOrigin h2 hb hdisc :=
@@ -1093,51 +1053,50 @@ private theorem twoIsogenySelfKummerFun_neg {K : Type*} [Field K] [DecidableEq K
 private theorem twoIsogenySelfKummerFun_add_origin {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
     (P : (twoIsogenyCurve K a b).toAffine.Point) :
-    twoIsogenySelfKummerFun hb (P + twoIsogenyOrigin h2 hb hdisc) =
-      twoIsogenySelfKummerFun hb P * twoIsogenySelfKummerFun hb (twoIsogenyOrigin h2 hb hdisc) := by
-  have hT : twoIsogenySelfKummerFun hb (twoIsogenyOrigin h2 hb hdisc) =
-      squareClassOf b hb := by
+    twoIsogenySelfKummerFun (P + twoIsogenyOrigin h2 hb hdisc) =
+      twoIsogenySelfKummerFun P * twoIsogenySelfKummerFun (twoIsogenyOrigin h2 hb hdisc) := by
+  have hT : twoIsogenySelfKummerFun (twoIsogenyOrigin h2 hb hdisc) = classOf b := by
     simp [twoIsogenyOrigin, twoIsogenySelfKummerFun]
   rcases P with _ | ⟨x, y, hns⟩
-  · change twoIsogenySelfKummerFun hb (0 + _) = twoIsogenySelfKummerFun hb 0 * _
-    rw [zero_add, twoIsogenySelfKummerFun_zero, one_mul (M := SquareClass K)]
+  · change twoIsogenySelfKummerFun (0 + _) = twoIsogenySelfKummerFun (a := a) (b := b) 0 * _
+    rw [zero_add, twoIsogenySelfKummerFun_zero, one_mul (M := Classes K)]
   · by_cases hx : x = 0
     · rw [twoIsogenyPoint_eq_origin_of_x_eq_zero h2 hb hdisc hns hx,
-        twoIsogenyOrigin_add_self, squareClass_mul_self]
+        twoIsogenyOrigin_add_self, squareClass_self_mul]
       rfl
     · obtain ⟨hns', hsum⟩ := add_origin_coords h2 hb hdisc hns hx
       have hbx : b / x ≠ 0 := div_ne_zero hb hx
       rw [hsum, hT]
-      simp only [twoIsogenySelfKummerFun, hx, hbx, ↓reduceDIte]
-      refine squareClassOf_eq_mul_of_triple_sq hx hb hbx (w := b) ?_
+      simp only [twoIsogenySelfKummerFun, hx, hbx, ↓reduceIte]
+      refine classOf_eq_mul_of_triple_sq hx hb hbx (w := b) ?_
       field_simp [hx]
 
 private theorem twoIsogenySelfKummerFun_add {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
     (P Q : (twoIsogenyCurve K a b).toAffine.Point) :
-    twoIsogenySelfKummerFun hb (P + Q) =
-      twoIsogenySelfKummerFun hb P * twoIsogenySelfKummerFun hb Q := by
+    twoIsogenySelfKummerFun (P + Q) =
+      twoIsogenySelfKummerFun P * twoIsogenySelfKummerFun Q := by
   by_cases hP0 : P = 0
-  · subst hP0; rw [zero_add, twoIsogenySelfKummerFun_zero, one_mul (M := SquareClass K)]
+  · subst hP0; rw [zero_add, twoIsogenySelfKummerFun_zero, one_mul (M := Classes K)]
   by_cases hQ0 : Q = 0
-  · subst hQ0; rw [add_zero, twoIsogenySelfKummerFun_zero, mul_one (M := SquareClass K)]
+  · subst hQ0; rw [add_zero, twoIsogenySelfKummerFun_zero, mul_one (M := Classes K)]
   by_cases hPT : P = twoIsogenyOrigin h2 hb hdisc
   · subst hPT
-    rw [add_comm, twoIsogenySelfKummerFun_add_origin, squareClass_mul_comm]
+    rw [add_comm, twoIsogenySelfKummerFun_add_origin, mul_comm (G := Classes K)]
   by_cases hQT : Q = twoIsogenyOrigin h2 hb hdisc
   · subst hQT
     exact twoIsogenySelfKummerFun_add_origin h2 hb hdisc P
   by_cases hPQ0 : P + Q = 0
   · have hQneg : Q = -P := eq_neg_of_add_eq_zero_right hPQ0
-    rw [hPQ0, hQneg, twoIsogenySelfKummerFun_neg h2 hb hdisc, squareClass_mul_self]
+    rw [hPQ0, hQneg, twoIsogenySelfKummerFun_neg h2 hb hdisc, squareClass_self_mul]
     rfl
   by_cases hPQT : P + Q = twoIsogenyOrigin h2 hb hdisc
   · have hQeq : Q = -P + twoIsogenyOrigin h2 hb hdisc := by
       calc Q = -P + (P + Q) := by abel
         _ = -P + twoIsogenyOrigin h2 hb hdisc := by rw [hPQT]
     rw [hPQT, hQeq, twoIsogenySelfKummerFun_add_origin,
-      twoIsogenySelfKummerFun_neg h2 hb hdisc, ← mul_assoc (G := SquareClass K),
-      squareClass_mul_self, one_mul (M := SquareClass K)]
+      twoIsogenySelfKummerFun_neg h2 hb hdisc, ← mul_assoc (G := Classes K),
+      squareClass_self_mul, one_mul (M := Classes K)]
   rcases P with _ | ⟨x₁, y₁, hns₁⟩
   · exact (hP0 rfl).elim
   rcases Q with _ | ⟨x₂, y₂, hns₂⟩
@@ -1164,28 +1123,28 @@ private theorem twoIsogenySelfKummerFun_add {K : Type*} [Field K] [DecidableEq K
     exact twoIsogenyPoint_eq_origin_of_x_eq_zero h2 hb hdisc _ hx₃0
   obtain ⟨_, _, hv_prod⟩ := vieta_twoIsogenyCurve hns₁.1 hns₂.1 hxy
   rw [hPQ_some]
-  simp only [twoIsogenySelfKummerFun, hx₁, hx₂, hx₃, ↓reduceDIte]
-  exact squareClassOf_eq_mul_of_triple_sq hx₁ hx₂ hx₃ hv_prod
+  simp only [twoIsogenySelfKummerFun, hx₁, hx₂, hx₃, ↓reduceIte]
+  exact classOf_eq_mul_of_triple_sq hx₁ hx₂ hx₃ hv_prod
 
 /-- **Kummer connecting homomorphism for the dual `2`-isogeny**
-`δ_{φ̂} : E_{a, b}(K) →+ Additive (Kˣ / (Kˣ)²)` (`0 ↦ 1`, `(0, 0) ↦ [b]`, `(x, y) ↦ [x]`),
-corresponding to `α` in Silverman, GTM 106, Ch. X §4, Prop. 4.9. -/
+`δ_{φ̂} : E_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+(`0 ↦ 1`, `(0, 0) ↦ [b]`, `(x, y) ↦ [x]`), Silverman, GTM 106, Ch. X §4, Prop. 4.9. -/
 def dualTwoIsogenyKummerHom {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
-    (twoIsogenyCurve K a b).toAffine.Point →+ Additive (SquareClass K) where
-  toFun P := Additive.ofMul (twoIsogenySelfKummerFun hb P)
+    (twoIsogenyCurve K a b).toAffine.Point →+ Additive (Classes K) where
+  toFun P := Additive.ofMul (twoIsogenySelfKummerFun P)
   map_zero' := rfl
   map_add' P Q := by
-    change Additive.ofMul (twoIsogenySelfKummerFun hb (P + Q)) =
-      Additive.ofMul (twoIsogenySelfKummerFun hb P * twoIsogenySelfKummerFun hb Q)
+    change Additive.ofMul (twoIsogenySelfKummerFun (P + Q)) =
+      Additive.ofMul (twoIsogenySelfKummerFun P * twoIsogenySelfKummerFun Q)
     rw [twoIsogenySelfKummerFun_add h2 hb hdisc]
 
 /-- **Kummer connecting homomorphism for the `2`-isogeny**
-`δ_φ : E'_{a, b}(K) →+ Additive (Kˣ / (Kˣ)²)` (`0 ↦ 1`, `(0, 0) ↦ [a² - 4 b]`, `(X, Y) ↦ [X]`),
-corresponding to `α'` in Silverman, GTM 106, Ch. X §4, Prop. 4.9. -/
+`δ_φ : E'_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+(`0 ↦ 1`, `(0, 0) ↦ [a² - 4 b]`, `(X, Y) ↦ [X]`), Silverman, GTM 106, Ch. X §4, Prop. 4.9. -/
 def twoIsogenyKummerHom {K : Type*} [Field K] [DecidableEq K] {a b : K}
     (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
-    (twoIsogenyCodomain K a b).toAffine.Point →+ Additive (SquareClass K) :=
+    (twoIsogenyCodomain K a b).toAffine.Point →+ Additive (Classes K) :=
   have hdisc' : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) ≠ 0 := by
     have hid : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (2 : K) ^ 4 * b := by ring
     rw [hid]; exact mul_ne_zero (pow_ne_zero 4 h2) hb
@@ -1204,17 +1163,18 @@ theorem ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom {K : Type*} [Field K] [De
   simp only [AddMonoidHom.mem_ker, AddMonoidHom.mem_range]
   constructor
   · intro hker
-    change twoIsogenySelfKummerFun hdisc Q = 1 at hker
+    change twoIsogenySelfKummerFun Q = 1 at hker
     rcases Q with _ | ⟨X, Y, hnsQ⟩
     · exact ⟨0, map_zero _⟩
     · have heqQ := (twoIsogenyCurve_nonsingular_iff h2 hdisc hdisc' X Y).mp hnsQ
       by_cases hX : X = 0
       · rw [twoIsogenyPoint_eq_origin_of_x_eq_zero h2 hdisc hdisc' hnsQ hX] at hker ⊢
-        simp only [twoIsogenyOrigin, twoIsogenySelfKummerFun, ↓reduceDIte] at hker
-        obtain ⟨w, hw⟩ := (squareClassOf_eq_one_iff hdisc).mp hker
+        simp only [twoIsogenyOrigin, twoIsogenySelfKummerFun, ↓reduceIte] at hker
+        obtain ⟨w, hw⟩ := (classOf_eq_one_iff hdisc).mp hker
+        have hw2 : w ^ 2 = a ^ 2 - 4 * b := by rw [sq, ← hw]
         let x : K := (-a + w) / 2
         have hx_quad : x ^ 2 + a * x + b = 0 := by
-          dsimp [x]; field_simp [h2]; linear_combination hw
+          dsimp [x]; field_simp [h2]; linear_combination hw2
         have hx_ne : x ≠ 0 := fun hx0 ↦ hb (by rw [hx0] at hx_quad; simpa using hx_quad)
         have hnsP : (twoIsogenyCurve K a b).toAffine.Nonsingular x 0 :=
           (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x 0).mpr (by
@@ -1228,14 +1188,15 @@ theorem ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom {K : Type*} [Field K] [De
         simp only [Point.some.injEq, twoIsogenyX, twoIsogenyY, zero_mul, and_true]
         field_simp [hx_ne]
         linear_combination hx_quad
-      · simp only [twoIsogenySelfKummerFun, hX, ↓reduceDIte] at hker
-        obtain ⟨u, hu⟩ := (squareClassOf_eq_one_iff hX).mp hker
-        have hu_ne : u ≠ 0 := fun hu0 ↦ hX (by rw [← hu, hu0, zero_pow (by decide : 2 ≠ 0)])
+      · simp only [twoIsogenySelfKummerFun, hX, ↓reduceIte] at hker
+        obtain ⟨u, hu⟩ := (classOf_eq_one_iff hX).mp hker
+        have hu2 : u ^ 2 = X := by rw [sq, ← hu]
+        have hu_ne : u ≠ 0 := fun hu0 ↦ hX (by rw [← hu2, hu0, zero_pow (by decide : 2 ≠ 0)])
         let x : K := (u ^ 2 - a + Y / u) / 2
         let y : K := u * x
         have hX_sub : Y ^ 2 = u ^ 2 * ((u ^ 2 - a) ^ 2 - 4 * b) := by
           calc Y ^ 2 = X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X := heqQ
-            _ = u ^ 2 * ((u ^ 2 - a) ^ 2 - 4 * b) := by rw [← hu]; ring
+            _ = u ^ 2 * ((u ^ 2 - a) ^ 2 - 4 * b) := by rw [← hu2]; ring
         have hx_prod : x * ((u ^ 2 - a - Y / u) / 2) = b := by
           dsimp [x]
           field_simp [h2, hu_ne]
@@ -1245,14 +1206,14 @@ theorem ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom {K : Type*} [Field K] [De
           rw [div_eq_iff hx_ne]
           linear_combination -hx_prod
         have hX_recover : x + a + b / x = X := by
-          rw [hbx, ← hu]
+          rw [hbx, ← hu2]
           dsimp [x]
           field_simp [h2]; ring
         have hy_eq : y ^ 2 = x ^ 3 + a * x ^ 2 + b * x := by
-          have hu2 : u ^ 2 = x + a + b / x := hX_recover.symm ▸ hu
+          have hu2' : u ^ 2 = x + a + b / x := hX_recover.symm ▸ hu2
           dsimp [y]
           calc (u * x) ^ 2 = u ^ 2 * x ^ 2 := by ring
-            _ = (x + a + b / x) * x ^ 2 := by rw [hu2]
+            _ = (x + a + b / x) * x ^ 2 := by rw [hu2']
             _ = x ^ 3 + a * x ^ 2 + b * x := by field_simp [hx_ne]
         have hnsP : (twoIsogenyCurve K a b).toAffine.Nonsingular x y :=
           (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mpr hy_eq
@@ -1268,7 +1229,7 @@ theorem ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom {K : Type*} [Field K] [De
         field_simp [h2, hu_ne]
         ring
   · rintro ⟨P, rfl⟩
-    change twoIsogenySelfKummerFun hdisc (twoIsogenyFun h2 hb hdisc P) = 1
+    change twoIsogenySelfKummerFun (twoIsogenyFun h2 hb hdisc P) = 1
     rcases P with _ | ⟨x, y, hns⟩
     · rfl
     · by_cases hx : x = 0
@@ -1277,19 +1238,63 @@ theorem ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom {K : Type*} [Field K] [De
       · have heq := (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mp hns
         rw [twoIsogenyFun_some_of_ne_zero h2 hb hdisc hns hx]
         by_cases hX0 : twoIsogenyX a b x = 0
-        · simp only [twoIsogenySelfKummerFun, hX0, ↓reduceDIte, squareClassOf_eq_one_iff]
+        · simp only [twoIsogenySelfKummerFun, hX0, ↓reduceIte, classOf_eq_one_iff hdisc]
           refine ⟨2 * x + a, ?_⟩
           have hquad : x ^ 2 + a * x + b = 0 := by
             dsimp [twoIsogenyX] at hX0
             have hmul := congrArg (fun z ↦ x * z) hX0
             field_simp [hx] at hmul
             linear_combination hmul
-          linear_combination 4 * hquad
-        · simp only [twoIsogenySelfKummerFun, hX0, ↓reduceDIte, squareClassOf_eq_one_iff]
+          linear_combination -4 * hquad
+        · simp only [twoIsogenySelfKummerFun, hX0, ↓reduceIte, classOf_eq_one_iff hX0]
           refine ⟨y / x, ?_⟩
           dsimp [twoIsogenyX]
           field_simp [hx]
-          linear_combination heq
+          linear_combination -heq
+
+private theorem twoIsogenyKummerHom_eq_dualTwoIsogenyKummerHom_halfChange
+    {K : Type*} [Field K] [DecidableEq K] {a b : K}
+    (h2 : (2 : K) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
+    (R : (twoIsogenyCodomain K (-2 * a) (a ^ 2 - 4 * b)).toAffine.Point) :
+    twoIsogenyKummerHom h2 hdisc (by
+        have hid : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (2 : K) ^ 4 * b := by ring
+        rw [hid]; exact mul_ne_zero (pow_ne_zero 4 h2) hb) R =
+      dualTwoIsogenyKummerHom h2 hb hdisc
+        ((variableChangePointEquiv (twoIsogenyHalfChange h2) (twoIsogenyCurve K a b))
+          (affineCurveEqPointEquiv
+            (congrArg WeierstrassCurve.toAffine (twoIsogenyHalfChange_smul h2).symm) R)) := by
+  change Additive.ofMul (twoIsogenySelfKummerFun R) =
+    Additive.ofMul (twoIsogenySelfKummerFun _)
+  congr 1
+  rcases R with _ | ⟨X', Y', hns'⟩
+  · change twoIsogenySelfKummerFun (a := -2 * (-2 * a))
+      (b := (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b)) 0 =
+      twoIsogenySelfKummerFun
+        (variableChangePointEquiv (twoIsogenyHalfChange h2) (twoIsogenyCurve K a b)
+          (affineCurveEqPointEquiv _ 0))
+    rw [map_zero, map_zero]; rfl
+  · change twoIsogenySelfKummerFun (Point.some X' Y' hns') =
+      twoIsogenySelfKummerFun
+        (Point.some (variableChangeX (twoIsogenyHalfChange h2) X')
+          (variableChangeY (twoIsogenyHalfChange h2) X' Y') _)
+    have hX_eq : variableChangeX (twoIsogenyHalfChange h2) X' = (2 : K)⁻¹ ^ 2 * X' := by
+      simp [variableChangeX, twoIsogenyHalfChange]
+    by_cases hX' : X' = 0
+    · subst hX'
+      have hXs0 : variableChangeX (twoIsogenyHalfChange h2) 0 = 0 := by
+        rw [hX_eq, mul_zero]
+      simp only [twoIsogenySelfKummerFun, hXs0, ↓reduceIte]
+      have h4 : (4 : K) ≠ 0 := by
+        have : (4 : K) = (2 : K) ^ 2 := by norm_num
+        rw [this]; exact pow_ne_zero 2 h2
+      have h16b : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (4 * 4) * b := by ring
+      rw [h16b, classOf_mul (mul_ne_zero h4 h4) hb, classOf_square, one_mul (M := Classes K)]
+    · have hXs_ne : variableChangeX (twoIsogenyHalfChange h2) X' ≠ 0 := by
+        rw [hX_eq]
+        exact mul_ne_zero (pow_ne_zero 2 (inv_ne_zero h2)) hX'
+      simp only [twoIsogenySelfKummerFun, hX', hXs_ne, ↓reduceIte]
+      rw [hX_eq, sq, classOf_mul (mul_ne_zero (inv_ne_zero h2) (inv_ne_zero h2)) hX',
+        classOf_square, one_mul (M := Classes K)]
 
 /-- **Exactness of the dual `2`-isogeny Kummer sequence** over every field of characteristic `≠ 2`:
 `ker(δ_{φ̂}) = range(φ̂)` (Silverman, GTM 106, Ch. X §4, Prop. 4.9). -/
@@ -1307,51 +1312,15 @@ theorem ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom {K : Type*} [Fiel
       (variableChangePointEquiv (twoIsogenyHalfChange h2) (twoIsogenyCurve K a b))
   have hdual_eq : ∀ Q, dualTwoIsogenyHom h2 hb hdisc Q = e (twoIsogenyHom h2 hdisc hdisc' Q) :=
     fun _ ↦ rfl
-  have hkummer_e : ∀ R,
-      twoIsogenyKummerHom h2 hdisc hdisc' R = dualTwoIsogenyKummerHom h2 hb hdisc (e R) := by
-    intro R
-    change Additive.ofMul (twoIsogenySelfKummerFun hdisc' R) =
-      Additive.ofMul (twoIsogenySelfKummerFun hb (e R))
-    congr 1
-    rcases R with _ | ⟨X', Y', hns'⟩
-    · change twoIsogenySelfKummerFun hdisc' 0 = twoIsogenySelfKummerFun hb (e 0)
-      rw [map_zero]; rfl
-    · change twoIsogenySelfKummerFun hdisc' (Point.some X' Y' hns') =
-        twoIsogenySelfKummerFun hb
-          (Point.some (variableChangeX (twoIsogenyHalfChange h2) X')
-            (variableChangeY (twoIsogenyHalfChange h2) X' Y') _)
-      have hX_eq : variableChangeX (twoIsogenyHalfChange h2) X' = (2 : K)⁻¹ ^ 2 * X' := by
-        simp [variableChangeX, twoIsogenyHalfChange]
-      by_cases hX' : X' = 0
-      · subst hX'
-        have hXs0 : variableChangeX (twoIsogenyHalfChange h2) 0 = 0 := by
-          rw [hX_eq, mul_zero]
-        simp only [twoIsogenySelfKummerFun, hXs0, ↓reduceDIte]
-        have h4 : (4 : K) ≠ 0 := by
-          have : (4 : K) = (2 : K) ^ 2 := by norm_num
-          rw [this]; exact pow_ne_zero 2 h2
-        have h16b : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = 4 ^ 2 * b := by ring
-        have hsc : squareClassOf ((-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b)) hdisc' =
-            squareClassOf (4 ^ 2 * b) (mul_ne_zero (pow_ne_zero 2 h4) hb) :=
-          congrArg QuotientGroup.mk (Units.ext h16b)
-        rw [hsc, squareClassOf_mul (pow_ne_zero 2 h4) hb, squareClassOf_sq h4,
-          one_mul (M := SquareClass K)]
-      · have hXs_ne : variableChangeX (twoIsogenyHalfChange h2) X' ≠ 0 := by
-          rw [hX_eq]
-          exact mul_ne_zero (pow_ne_zero 2 (inv_ne_zero h2)) hX'
-        simp only [twoIsogenySelfKummerFun, hX', hXs_ne, ↓reduceDIte]
-        have hsc : squareClassOf (variableChangeX (twoIsogenyHalfChange h2) X') hXs_ne =
-            squareClassOf ((2 : K)⁻¹ ^ 2 * X')
-              (mul_ne_zero (pow_ne_zero 2 (inv_ne_zero h2)) hX') :=
-          congrArg QuotientGroup.mk (Units.ext hX_eq)
-        rw [hsc, squareClassOf_mul (pow_ne_zero 2 (inv_ne_zero h2)) hX',
-          squareClassOf_sq (inv_ne_zero h2), one_mul (M := SquareClass K)]
   ext P
   simp only [AddMonoidHom.mem_ker, AddMonoidHom.mem_range]
   have he_symm : e (e.symm P) = P := e.apply_symm_apply P
   calc dualTwoIsogenyKummerHom h2 hb hdisc P = 0
       ↔ twoIsogenyKummerHom h2 hdisc hdisc' (e.symm P) = 0 := by
-          rw [hkummer_e (e.symm P), he_symm]
+          rw [twoIsogenyKummerHom_eq_dualTwoIsogenyKummerHom_halfChange h2 hb hdisc (e.symm P)]
+          change dualTwoIsogenyKummerHom h2 hb hdisc P = 0 ↔
+            dualTwoIsogenyKummerHom h2 hb hdisc (e (e.symm P)) = 0
+          rw [he_symm]
     _ ↔ e.symm P ∈ (twoIsogenyKummerHom h2 hdisc hdisc').ker := Iff.rfl
     _ ↔ e.symm P ∈ (twoIsogenyHom h2 hdisc hdisc').range := by
           rw [ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom h2 hdisc hdisc']
@@ -1361,55 +1330,158 @@ theorem ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom {K : Type*} [Fiel
           · rintro ⟨Q, hQ⟩; exact ⟨Q, by rw [hQ, he_symm]⟩
           · rintro ⟨Q, hQ⟩; exact ⟨Q, by rw [← hQ, e.symm_apply_apply]⟩
 
+end KummerDescent
+
 /-! ## Section 4: Finite-field point-count equality and Kummer surjectivity -/
 
 section FiniteFieldTwoIsogeny
 
-private def sqRootCount {F : Type*} [Field F] [Fintype F] (z : F) : ℕ :=
-  Fintype.card {u : F // u ^ 2 = z}
+open SingleFold.Descent (Classes)
 
-private def quadCharInt {F : Type*} [Field F] [Fintype F] (z : F) : ℤ :=
-  (sqRootCount z : ℤ) - 1
+private theorem ringChar_ne_two_of_two_ne_zero {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
+    ringChar F ≠ 2 := by
+  intro h
+  apply h2
+  have h0 : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).mpr (by rw [h])
+  simpa using h0
 
-private theorem sqRootCount_zero {F : Type*} [Field F] [Fintype F] :
-    sqRootCount (0 : F) = 1 := by
-  dsimp [sqRootCount]
-  have heq : {u : F // u ^ 2 = 0} ≃ ({0} : Set F) :=
-    { toFun := fun ⟨u, hu⟩ ↦ ⟨u, sq_eq_zero_iff.mp hu⟩
-      invFun := fun ⟨u, hu⟩ ↦ ⟨u, by rw [Set.mem_singleton_iff.mp hu]; ring⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-  rw [Fintype.card_congr heq]
-  exact Fintype.card_unique
-
-private theorem sqRootCount_of_sq_ne_zero {F : Type*} [Field F] [Fintype F]
-    (h2 : (2 : F) ≠ 0) {s : F} (hs : s ≠ 0) :
-    sqRootCount (s ^ 2) = 2 := by
+private theorem card_sqrts_int {F : Type*} [Field F] [Fintype F]
+    (hF : ringChar F ≠ 2) (z : F) :
+    (Fintype.card {u : F // u ^ 2 = z} : ℤ) = quadraticChar F z + 1 := by
   classical
-  dsimp [sqRootCount]
-  have hne : s ≠ -s := by
-    intro h
-    have : (2 : F) * s = 0 := by linear_combination h
-    exact mul_ne_zero h2 hs this
-  have hset : ∀ u : F, u ∈ ({s, -s} : Finset F) ↔ u ^ 2 = s ^ 2 := by
-    intro u
-    simp only [Finset.mem_insert, Finset.mem_singleton, sq_eq_sq_iff_eq_or_eq_neg]
-  rw [Fintype.card_of_subtype ({s, -s} : Finset F) hset, Finset.card_pair hne]
+  have hcard : Fintype.card {u : F // u ^ 2 = z} = ({u : F | u ^ 2 = z}.toFinset).card := by
+    rw [Fintype.card_of_subtype {u : F | u ^ 2 = z}.toFinset (fun u ↦ by simp)]
+  rw [hcard]
+  exact quadraticChar_card_sqrts hF z
 
-private theorem sqRootCount_mul_sq {F : Type*} [Field F] [Fintype F]
-    {s : F} (hs : s ≠ 0) (z : F) :
-    sqRootCount (s ^ 2 * z) = sqRootCount z := by
-  dsimp [sqRootCount]
-  refine Fintype.card_congr
-    { toFun := fun ⟨u, hu⟩ ↦ ⟨u / s, by field_simp [hs]; linear_combination hu⟩
-      invFun := fun ⟨v, hv⟩ ↦ ⟨s * v, by linear_combination s ^ 2 * hv⟩
-      left_inv := fun ⟨u, _⟩ ↦ Subtype.ext (div_mul_cancel₀ u hs |> fun h ↦ by
-        calc s * (u / s) = (u / s) * s := mul_comm _ _
-          _ = u := h)
-      right_inv := fun ⟨v, _⟩ ↦ Subtype.ext (mul_div_cancel_left₀ v hs) }
+private theorem card_twoIsogenyCurve_point_eq_sum {F : Type*} [Field F] [Fintype F]
+    {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
+    (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
+      1 + (Fintype.card F : ℤ) + ∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) := by
+  classical
+  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  let E := (twoIsogenyCurve F a b).toAffine
+  let Carrier := Unit ⊕ (Σ x : F, {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x})
+  have hequiv : E.Point ≃ Carrier :=
+    { toFun := fun P ↦ match P with
+        | 0 => Sum.inl ()
+        | Point.some x y hns =>
+            Sum.inr ⟨x, y, (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mp hns⟩
+      invFun := fun c ↦ match c with
+        | Sum.inl () => 0
+        | Sum.inr ⟨x, y, hy⟩ =>
+            Point.some x y ((twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mpr hy)
+      left_inv := fun P ↦ by rcases P with _ | ⟨x, y, hns⟩ <;> rfl
+      right_inv := fun c ↦ by rcases c with ⟨⟨⟩⟩ | ⟨x, y, hy⟩ <;> rfl }
+  have hnat : Nat.card E.Point =
+      1 + ∑ x : F, Fintype.card {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x} := by
+    rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_sum,
+      Fintype.card_unique, Fintype.card_sigma]
+  have hZ := congrArg (Nat.cast (R := ℤ)) hnat
+  push_cast at hZ
+  rw [hZ]
+  simp_rw [card_sqrts_int hF, Finset.sum_add_distrib]
+  simp
+  ring
 
-private theorem natCard_squareClass_of_finite {F : Type*} [Field F] [Finite F]
-    (h2 : (2 : F) ≠ 0) : Nat.card (SquareClass F) = 2 := by
+/-- **Finite-field point-count equality across Vélu `2`-isogenies** (Silverman, GTM 106,
+Ch. V Exercise 5.4): over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and
+`a² - 4 b ≠ 0`, `#E'_{a, b}(F) = #E_{a, b}(F)`. -/
+theorem card_twoIsogenyCodomain_point_eq {F : Type*} [Field F] [Finite F]
+    {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
+    Nat.card (twoIsogenyCodomain F a b).toAffine.Point =
+      Nat.card (twoIsogenyCurve F a b).toAffine.Point := by
+  classical
+  let _ : Fintype F := Fintype.ofFinite F
+  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have hdisc' : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) ≠ 0 := by
+    have hid : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (2 : F) ^ 4 * b := by ring
+    rw [hid]; exact mul_ne_zero (pow_ne_zero 4 h2) hb
+  have hc₁ := card_twoIsogenyCurve_point_eq_sum h2 hb hdisc
+  have hc₂ := card_twoIsogenyCurve_point_eq_sum h2 hdisc hdisc'
+  let f : {x : F // x ≠ 0} → F := fun x ↦ twoIsogenyX a b x.1
+  let Q₂ : F → F := fun X ↦ X ^ 2 + (-2 * a) * X + (a ^ 2 - 4 * b)
+  have hfiber_card : ∀ X : F,
+      (Fintype.card {x : {x : F // x ≠ 0} // f x = X} : ℤ) = quadraticChar F (Q₂ X) + 1 := by
+    intro X
+    rw [← card_sqrts_int hF (Q₂ X)]
+    congr 1
+    refine Fintype.card_congr
+      { toFun := fun ⟨⟨x, hx⟩, hfx⟩ ↦
+          ⟨2 * x + (a - X), by
+            have hquad : x ^ 2 + (a - X) * x + b = 0 := by
+              dsimp [f, twoIsogenyX] at hfx
+              have hm := congrArg (fun z ↦ x * z) (sub_eq_zero.mpr hfx)
+              field_simp [hx] at hm
+              linear_combination hm
+            dsimp [Q₂]
+            linear_combination 4 * hquad⟩
+        invFun := fun ⟨w, hw⟩ ↦
+          let x : F := (w - (a - X)) / 2
+          have hquad : x ^ 2 + (a - X) * x + b = 0 := by
+            dsimp [x]; field_simp [h2]; dsimp [Q₂] at hw; linear_combination hw
+          have hx_ne : x ≠ 0 := fun hx0 ↦ hb (by rw [hx0] at hquad; simpa using hquad)
+          ⟨⟨x, hx_ne⟩, by
+            dsimp [f, twoIsogenyX]
+            rw [← sub_eq_zero]
+            field_simp [hx_ne]
+            linear_combination hquad⟩
+        left_inv := fun ⟨⟨x, _⟩, _⟩ ↦ by
+          apply Subtype.ext; apply Subtype.ext
+          dsimp
+          field_simp [h2]; ring
+        right_inv := fun ⟨w, _⟩ ↦ by
+          apply Subtype.ext
+          dsimp
+          field_simp [h2]; ring }
+  have hsum_eq : ∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) =
+      ∑ X : F, quadraticChar F (X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X) := by
+    have hE₁_nz : ∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) =
+        ∑ x : {x : F // x ≠ 0}, quadraticChar F (f x) := by
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : F))]
+      have h0 : quadraticChar F ((0 : F) ^ 3 + a * 0 ^ 2 + b * 0) = 0 := by
+        simp
+      rw [h0, zero_add]
+      symm
+      refine Finset.sum_bij (fun (x : {x : F // x ≠ 0}) _ ↦ x.1)
+        (fun x _ ↦ Finset.mem_erase.mpr ⟨x.2, Finset.mem_univ _⟩)
+        (fun _ _ _ _ h ↦ Subtype.ext h)
+        (fun y hy ↦ ⟨⟨y, (Finset.mem_erase.mp hy).1⟩, Finset.mem_univ _, rfl⟩)
+        (fun ⟨x, hx⟩ _ ↦ ?_)
+      have hfac : x ^ 3 + a * x ^ 2 + b * x = x ^ 2 * twoIsogenyX a b x := by
+        dsimp [twoIsogenyX]; field_simp [hx]
+      dsimp [f]
+      rw [hfac, map_mul, quadraticChar_sq_one' hx, one_mul]
+    have hfiber : ∑ x : {x : F // x ≠ 0}, quadraticChar F (f x) =
+        ∑ X : F, (quadraticChar F (Q₂ X) + 1) * quadraticChar F X := by
+      rw [← Finset.sum_fiberwise_of_maps_to (g := f) (t := Finset.univ)
+        (fun _ _ ↦ Finset.mem_univ _)]
+      refine Finset.sum_congr rfl fun X _ ↦ ?_
+      have hconst : ∑ x ∈ Finset.univ.filter (fun x : {x : F // x ≠ 0} ↦ f x = X),
+          quadraticChar F (f x) =
+          ∑ x ∈ Finset.univ.filter (fun x : {x : F // x ≠ 0} ↦ f x = X),
+            quadraticChar F X :=
+        Finset.sum_congr rfl fun x hx ↦ by rw [(Finset.mem_filter.mp hx).2]
+      rw [hconst, Finset.sum_const, nsmul_eq_mul]
+      congr 1
+      rw [← hfiber_card X, Fintype.card_of_subtype (Finset.univ.filter fun x ↦ f x = X)
+        (fun x ↦ by simp)]
+    rw [hE₁_nz, hfiber]
+    have hexpand : ∀ X : F, (quadraticChar F (Q₂ X) + 1) * quadraticChar F X =
+        quadraticChar F (X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X) + quadraticChar F X := by
+      intro X
+      have hfac : X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X = Q₂ X * X := by
+        dsimp [Q₂]; ring
+      rw [add_mul, one_mul, hfac, map_mul]
+    simp_rw [hexpand, Finset.sum_add_distrib]
+    rw [quadraticChar_sum_zero hF, add_zero]
+  have hZ_eq : (Nat.card (twoIsogenyCodomain F a b).toAffine.Point : ℤ) =
+      (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) := by
+    rw [hc₁, hc₂, hsum_eq]
+  exact Int.ofNat.inj hZ_eq
+
+private theorem natCard_classes_of_finite {F : Type*} [Field F] [Finite F]
+    (h2 : (2 : F) ≠ 0) : Nat.card (Classes F) = 2 := by
   classical
   let _ := Fintype.ofFinite Fˣ
   let sqHom : Fˣ →* Fˣ := powMonoidHom (α := Fˣ) 2
@@ -1444,245 +1516,9 @@ private theorem natCard_squareClass_of_finite {F : Type*} [Field F] [Finite F]
   rw [hker_card] at h2_iso
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2_iso.symm)
 
-private theorem quadCharInt_mul {F : Type*} [Field F] [Fintype F]
-    (h2 : (2 : F) ≠ 0) (u v : F) :
-    quadCharInt (u * v) = quadCharInt u * quadCharInt v := by
-  by_cases hu0 : u = 0
-  · subst hu0; simp [quadCharInt, sqRootCount_zero]
-  by_cases hv0 : v = 0
-  · subst hv0; simp [quadCharInt, sqRootCount_zero]
-  by_cases husq : ∃ s : F, s ^ 2 = u
-  · obtain ⟨s, rfl⟩ := husq
-    have hs : s ≠ 0 := fun h0 ↦ hu0 (by rw [h0]; ring)
-    rw [quadCharInt, sqRootCount_mul_sq hs v, quadCharInt, sqRootCount_of_sq_ne_zero h2 hs]
-    norm_num
-    rfl
-  by_cases hvsq : ∃ t : F, t ^ 2 = v
-  · obtain ⟨t, rfl⟩ := hvsq
-    have ht : t ≠ 0 := fun h0 ↦ hv0 (by rw [h0]; ring)
-    rw [mul_comm u (t ^ 2)]
-    unfold quadCharInt
-    rw [sqRootCount_mul_sq ht u, sqRootCount_of_sq_ne_zero h2 ht]
-    norm_num
-  have hnu : sqRootCount u = 0 :=
-    Fintype.card_eq_zero_iff.mpr ⟨fun ⟨s, hs⟩ ↦ husq ⟨s, hs⟩⟩
-  have hnv : sqRootCount v = 0 :=
-    Fintype.card_eq_zero_iff.mpr ⟨fun ⟨t, ht⟩ ↦ hvsq ⟨t, ht⟩⟩
-  have huv_sq : ∃ r : F, r ^ 2 = u * v := by
-    have hcard2 : Nat.card (SquareClass F) = 2 := natCard_squareClass_of_finite h2
-    let _ : Fintype (SquareClass F) := Fintype.ofFinite _
-    have hfcard2 : Fintype.card (SquareClass F) = 2 := by
-      rwa [← Nat.card_eq_fintype_card]
-    let cu := squareClassOf u hu0
-    let cv := squareClassOf v hv0
-    have hcu_ne1 : cu ≠ 1 := fun h1 ↦ husq ((squareClassOf_eq_one_iff hu0).mp h1)
-    have hcv_ne1 : cv ≠ 1 := fun h1 ↦ hvsq ((squareClassOf_eq_one_iff hv0).mp h1)
-    have hcu_eq_cv : cu = cv := by
-      by_contra hne
-      have hcard3 : ({1, cu, cv} : Finset (SquareClass F)).card = 3 := by
-        rw [Finset.card_insert_of_notMem, Finset.card_pair hne]
-        simp [hcu_ne1.symm, hcv_ne1.symm]
-      have hle2 : ({1, cu, cv} : Finset (SquareClass F)).card ≤ 2 :=
-        (Finset.card_le_univ _).trans hfcard2.le
-      omega
-    have hprod1 : squareClassOf (u * v) (mul_ne_zero hu0 hv0) = 1 := by
-      rw [squareClassOf_mul]
-      change cu * cv = 1
-      rw [← hcu_eq_cv, squareClass_mul_self]
-    exact (squareClassOf_eq_one_iff (mul_ne_zero hu0 hv0)).mp hprod1
-  obtain ⟨r, hr⟩ := huv_sq
-  have hr_ne : r ≠ 0 := fun h0 ↦ mul_ne_zero hu0 hv0 (by rw [← hr, h0]; ring)
-  rw [← hr, quadCharInt, sqRootCount_of_sq_ne_zero h2 hr_ne, quadCharInt, hnu, quadCharInt, hnv]
-  norm_num
-
-private theorem sum_sqRootCount_eq_card {F : Type*} [Field F] [Fintype F] :
-    ∑ z : F, sqRootCount z = Fintype.card F := by
-  classical
-  have hbij : (Σ z : F, {u : F // u ^ 2 = z}) ≃ F :=
-    { toFun := fun ⟨_, u, _⟩ ↦ u
-      invFun := fun u ↦ ⟨u ^ 2, u, rfl⟩
-      left_inv := fun ⟨_, _, h⟩ ↦ by subst h; rfl
-      right_inv := fun _ ↦ rfl }
-  simpa [sqRootCount, Fintype.card_sigma] using Fintype.card_congr hbij
-
-private theorem sum_quadCharInt_eq_zero {F : Type*} [Field F] [Fintype F] :
-    ∑ z : F, quadCharInt z = 0 := by
-  dsimp [quadCharInt]
-  rw [Finset.sum_sub_distrib, ← Nat.cast_sum, sum_sqRootCount_eq_card]
-  simp
-
-private theorem card_twoIsogenyCurve_point_eq_sum {F : Type*} [Field F] [Fintype F]
-    {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
-    Nat.card (twoIsogenyCurve F a b).toAffine.Point =
-      1 + ∑ x : F, sqRootCount (x ^ 3 + a * x ^ 2 + b * x) := by
-  classical
-  let E := (twoIsogenyCurve F a b).toAffine
-  let Carrier := Unit ⊕ (Σ x : F, {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x})
-  have hequiv : E.Point ≃ Carrier :=
-    { toFun := fun P ↦ match P with
-        | 0 => Sum.inl ()
-        | Point.some x y hns =>
-            Sum.inr ⟨x, y, (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mp hns⟩
-      invFun := fun c ↦ match c with
-        | Sum.inl () => 0
-        | Sum.inr ⟨x, y, hy⟩ =>
-            Point.some x y ((twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mpr hy)
-      left_inv := fun P ↦ by rcases P with _ | ⟨x, y, hns⟩ <;> rfl
-      right_inv := fun c ↦ by rcases c with ⟨⟨⟩⟩ | ⟨x, y, hy⟩ <;> rfl }
-  rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_sum,
-    Fintype.card_unique, Fintype.card_sigma]
-  rfl
-
-/-- **Finite-field point-count equality across Vélu `2`-isogenies** (Silverman, GTM 106,
-Ch. V §2): over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and `a² - 4 b ≠ 0`,
-`#E'_{a, b}(F) = #E_{a, b}(F)`. -/
-theorem card_twoIsogenyCodomain_point_eq {F : Type*} [Field F] [Finite F]
-    {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
-    Nat.card (twoIsogenyCodomain F a b).toAffine.Point =
-      Nat.card (twoIsogenyCurve F a b).toAffine.Point := by
-  classical
-  let _ : Fintype F := Fintype.ofFinite F
-  have hdisc' : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) ≠ 0 := by
-    have hid : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (2 : F) ^ 4 * b := by ring
-    rw [hid]; exact mul_ne_zero (pow_ne_zero 4 h2) hb
-  have hc₁ := card_twoIsogenyCurve_point_eq_sum h2 hb hdisc
-  have hc₂ := card_twoIsogenyCurve_point_eq_sum h2 hdisc hdisc'
-  let f : {x : F // x ≠ 0} → F := fun x ↦ twoIsogenyX a b x.1
-  let Q₂ : F → F := fun X ↦ X ^ 2 + (-2 * a) * X + (a ^ 2 - 4 * b)
-  have hfiber_card : ∀ X : F,
-      Fintype.card {x : {x : F // x ≠ 0} // f x = X} = sqRootCount (Q₂ X) := by
-    intro X
-    dsimp [sqRootCount]
-    refine Fintype.card_congr
-      { toFun := fun ⟨⟨x, hx⟩, hfx⟩ ↦
-          ⟨2 * x + (a - X), by
-            have hquad : x ^ 2 + (a - X) * x + b = 0 := by
-              dsimp [f, twoIsogenyX] at hfx
-              have hm := congrArg (fun z ↦ x * z) (sub_eq_zero.mpr hfx)
-              field_simp [hx] at hm
-              linear_combination hm
-            dsimp [Q₂]
-            linear_combination 4 * hquad⟩
-        invFun := fun ⟨w, hw⟩ ↦
-          let x : F := (w - (a - X)) / 2
-          have hquad : x ^ 2 + (a - X) * x + b = 0 := by
-            dsimp [x]; field_simp [h2]; dsimp [Q₂] at hw; linear_combination hw
-          have hx_ne : x ≠ 0 := fun hx0 ↦ hb (by rw [hx0] at hquad; simpa using hquad)
-          ⟨⟨x, hx_ne⟩, by
-            dsimp [f, twoIsogenyX]
-            rw [← sub_eq_zero]
-            field_simp [hx_ne]
-            linear_combination hquad⟩
-        left_inv := fun ⟨⟨x, _⟩, _⟩ ↦ by
-          apply Subtype.ext; apply Subtype.ext
-          dsimp
-          field_simp [h2]; ring
-        right_inv := fun ⟨w, _⟩ ↦ by
-          apply Subtype.ext
-          dsimp
-          field_simp [h2]; ring }
-  have hsum_Q₂ : ∑ X : F, (sqRootCount (Q₂ X) : ℤ) = (Fintype.card F : ℤ) - 1 := by
-    have hpart : ∑ X : F, Fintype.card {x : {x : F // x ≠ 0} // f x = X} =
-        Fintype.card {x : F // x ≠ 0} := by
-      have hbij : (Σ X : F, {x : {x : F // x ≠ 0} // f x = X}) ≃ {x : F // x ≠ 0} :=
-        { toFun := fun ⟨_, x, _⟩ ↦ x
-          invFun := fun x ↦ ⟨f x, x, rfl⟩
-          left_inv := fun ⟨_, _, h⟩ ↦ by subst h; rfl
-          right_inv := fun _ ↦ rfl }
-      simpa [Fintype.card_sigma] using Fintype.card_congr hbij
-    have hcard_nz : Fintype.card {x : F // x ≠ 0} + 1 = Fintype.card F := by
-      have hopt : Option {x : F // x ≠ 0} ≃ F :=
-        { toFun := fun o ↦ match o with | none => 0 | some x => x.1
-          invFun := fun x ↦ if hx : x = 0 then none else some ⟨x, hx⟩
-          left_inv := fun o ↦ by cases o with | none => simp | some x => simp [x.2]
-          right_inv := fun x ↦ by by_cases hx : x = 0 <;> simp [hx] }
-      simpa [Fintype.card_option] using Fintype.card_congr hopt
-    have hnat : ∑ X : F, sqRootCount (Q₂ X) = Fintype.card {x : F // x ≠ 0} := by
-      rw [← hpart]
-      exact Finset.sum_congr rfl fun X _ ↦ (hfiber_card X).symm
-    have hZ := congrArg (Nat.cast (R := ℤ)) hnat
-    rw [Nat.cast_sum] at hZ
-    have hcardZ := congrArg (Nat.cast (R := ℤ)) hcard_nz
-    push_cast at hcardZ
-    linarith
-  have hsum_chi_Q₂ : ∑ X : F, quadCharInt (Q₂ X) = -1 := by
-    dsimp [quadCharInt]
-    rw [Finset.sum_sub_distrib, hsum_Q₂]
-    simp
-  have hE₁_Z : (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
-      2 + ∑ x : {x : F // x ≠ 0}, (sqRootCount (f x) : ℤ) := by
-    rw [hc₁]
-    push_cast
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : F))]
-    have h0_term : (sqRootCount ((0 : F) ^ 3 + a * 0 ^ 2 + b * 0) : ℤ) = 1 := by
-      simp [sqRootCount_zero]
-    have hnz_sum : ∑ x ∈ Finset.univ.erase (0 : F),
-        (sqRootCount (x ^ 3 + a * x ^ 2 + b * x) : ℤ) =
-        ∑ x : {x : F // x ≠ 0}, (sqRootCount (f x) : ℤ) := by
-      symm
-      refine Finset.sum_bij (fun (x : {x : F // x ≠ 0}) _ ↦ x.1)
-        (fun x _ ↦ Finset.mem_erase.mpr ⟨x.2, Finset.mem_univ _⟩)
-        (fun _ _ _ _ h ↦ Subtype.ext h)
-        (fun y hy ↦ ⟨⟨y, (Finset.mem_erase.mp hy).1⟩, Finset.mem_univ _, rfl⟩)
-        (fun ⟨x, hx⟩ _ ↦ ?_)
-      have hfac : x ^ 3 + a * x ^ 2 + b * x = x ^ 2 * twoIsogenyX a b x := by
-        dsimp [twoIsogenyX]; field_simp [hx]
-      dsimp [f]
-      rw [hfac, sqRootCount_mul_sq hx]
-    rw [h0_term, hnz_sum]
-    ring
-  have hfiber_sum : ∑ x : {x : F // x ≠ 0}, (sqRootCount (f x) : ℤ) =
-      ∑ X : F, (sqRootCount X : ℤ) * (sqRootCount (Q₂ X) : ℤ) := by
-    rw [← Finset.sum_fiberwise_of_maps_to (g := f) (t := Finset.univ)
-      (fun _ _ ↦ Finset.mem_univ _)]
-    refine Finset.sum_congr rfl fun X _ ↦ ?_
-    have hconst : ∑ x ∈ Finset.univ.filter (fun x : {x : F // x ≠ 0} ↦ f x = X),
-        (sqRootCount (f x) : ℤ) =
-        ∑ x ∈ Finset.univ.filter (fun x : {x : F // x ≠ 0} ↦ f x = X),
-          (sqRootCount X : ℤ) :=
-      Finset.sum_congr rfl fun x hx ↦ by rw [(Finset.mem_filter.mp hx).2]
-    rw [hconst, Finset.sum_const, nsmul_eq_mul, mul_comm]
-    congr 1
-    rw [← hfiber_card X, Fintype.card_of_subtype (Finset.univ.filter fun x ↦ f x = X)
-      (fun x ↦ by simp)]
-  have hprod_expand : ∑ X : F, (sqRootCount X : ℤ) * (sqRootCount (Q₂ X) : ℤ) =
-      (Fintype.card F : ℤ) - 1 + ∑ X : F, quadCharInt (X * Q₂ X) := by
-    have hterm : ∀ X : F, (sqRootCount X : ℤ) * (sqRootCount (Q₂ X) : ℤ) =
-        1 + quadCharInt X + quadCharInt (Q₂ X) + quadCharInt (X * Q₂ X) := by
-      intro X
-      have hm := quadCharInt_mul h2 X (Q₂ X)
-      have h1 : (sqRootCount X : ℤ) = 1 + quadCharInt X := by dsimp [quadCharInt]; ring
-      have h2' : (sqRootCount (Q₂ X) : ℤ) = 1 + quadCharInt (Q₂ X) := by dsimp [quadCharInt]; ring
-      rw [h1, h2', hm]
-      ring
-    simp_rw [hterm, Finset.sum_add_distrib]
-    rw [sum_quadCharInt_eq_zero, hsum_chi_Q₂]
-    simp
-    ring
-  have hE₂_Z : (Nat.card (twoIsogenyCodomain F a b).toAffine.Point : ℤ) =
-      1 + (Fintype.card F : ℤ) + ∑ X : F, quadCharInt (X * Q₂ X) := by
-    rw [hc₂]
-    push_cast
-    have hterm2 : ∀ X : F,
-        (sqRootCount (X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X) : ℤ) =
-          1 + quadCharInt (X * Q₂ X) := by
-      intro X
-      have hfac : X ^ 3 + (-2 * a) * X ^ 2 + (a ^ 2 - 4 * b) * X = X * Q₂ X := by
-        dsimp [Q₂]; ring
-      rw [hfac]
-      dsimp [quadCharInt]; ring
-    simp_rw [hterm2, Finset.sum_add_distrib]
-    simp
-    ring
-  have hZ_eq : (Nat.card (twoIsogenyCodomain F a b).toAffine.Point : ℤ) =
-      (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) := by
-    rw [hE₁_Z, hfiber_sum, hprod_expand, hE₂_Z]
-    ring
-  exact Int.ofNat.inj hZ_eq
-
 /-- Over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and `a² - 4 b ≠ 0`, the `2`-isogeny
 Kummer connecting homomorphism `twoIsogenyKummerHom h2 hb hdisc` is surjective onto
-`Additive (Fˣ / (Fˣ)²)`. -/
+`Additive (SingleFold.Descent.Classes F)`. -/
 theorem twoIsogenyKummerHom_surjective_of_finite {F : Type*} [Field F] [Finite F] [DecidableEq F]
     {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
     Function.Surjective (twoIsogenyKummerHom h2 hb hdisc) := by
@@ -1727,14 +1563,30 @@ theorem twoIsogenyKummerHom_surjective_of_finite {F : Type*} [Field F] [Finite F
     have hpos : 0 < Nat.card φ.range := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_left hpos
     linarith
-  have hcod_card : Nat.card (Additive (SquareClass F)) = 2 := by
+  have hcod_card : Nat.card (Additive (Classes F)) = 2 := by
     rw [Nat.card_congr Additive.toMul]
-    exact natCard_squareClass_of_finite h2
+    exact natCard_classes_of_finite h2
   have htop : δ.range = ⊤ :=
     AddSubgroup.eq_top_of_card_eq _ (hrange_card.trans hcod_card.symm)
   intro c
   have hmem : c ∈ δ.range := by rw [htop]; trivial
   exact hmem
+
+/-- Over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and `a² - 4 b ≠ 0`, the dual
+`2`-isogeny Kummer connecting homomorphism `dualTwoIsogenyKummerHom h2 hb hdisc` is surjective
+onto `Additive (SingleFold.Descent.Classes F)`. -/
+theorem dualTwoIsogenyKummerHom_surjective_of_finite {F : Type*} [Field F] [Finite F]
+    [DecidableEq F] {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
+    Function.Surjective (dualTwoIsogenyKummerHom h2 hb hdisc) := by
+  have hdisc' : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) ≠ 0 := by
+    have hid : (-2 * a) ^ 2 - 4 * (a ^ 2 - 4 * b) = (2 : F) ^ 4 * b := by ring
+    rw [hid]; exact mul_ne_zero (pow_ne_zero 4 h2) hb
+  intro c
+  obtain ⟨R, hR⟩ := twoIsogenyKummerHom_surjective_of_finite h2 hdisc hdisc' c
+  refine ⟨(variableChangePointEquiv (twoIsogenyHalfChange h2) (twoIsogenyCurve F a b))
+    (affineCurveEqPointEquiv
+      (congrArg WeierstrassCurve.toAffine (twoIsogenyHalfChange_smul h2).symm) R), ?_⟩
+  rw [← twoIsogenyKummerHom_eq_dualTwoIsogenyKummerHom_halfChange h2 hb hdisc R, hR]
 
 end FiniteFieldTwoIsogeny
 

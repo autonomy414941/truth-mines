@@ -1333,7 +1333,7 @@ with a rational `2`-torsion point written in Silverman's normal form
 `E_{a, b} : y² = x³ + a x² + b x` over any field of characteristic `≠ 2`
 (`b ≠ 0`, `a² - 4 b ≠ 0`), following J. H. Silverman, *The Arithmetic of
 Elliptic Curves*, 2nd ed., GTM 106, Ch. III §4.5, Ch. X §4 Proposition 4.9,
-and Ch. V §2:
+Ch. V Exercise 5.4, and Ch. V §2:
 
 - **Explicit Vélu `2`-isogeny and dual `2`-isogeny**: defines
   `twoIsogenyCurve K a b`, the codomain
@@ -1344,20 +1344,28 @@ and Ch. V §2:
   [AffinePointChange.lean](AffinePointChange.lean)) with kernel `{0, (0, 0)}`
   (`mem_ker_dualTwoIsogenyHom_iff`) and composition identities
   `φ̂(φ(P)) = 2 • P` (`dualTwoIsogenyHom_comp_twoIsogenyHom`) and
-  `φ(φ̂(Q)) = 2 • Q` (`twoIsogenyHom_comp_dualTwoIsogenyHom`).
+  `φ(φ̂(Q)) = 2 • Q` (`twoIsogenyHom_comp_dualTwoIsogenyHom`). `twoIsogenyY`
+  uses `y (1 - b / x²)` (`[-1]` composed with Silverman's formula
+  `y (b - x²) / x²`), with the dual flipped correspondingly so compositions,
+  kernels, and images are unchanged.
 - **Exact Kummer descent sequence**: constructs the connecting homomorphisms
-  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SquareClass K)` and
-  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SquareClass K)` into
-  Mathlib's square-class quotient `SquareClass K = Kˣ ⧸ (powMonoidHom 2).range`,
-  and proves exactness in both directions over every field of characteristic
-  `≠ 2`: `(twoIsogenyKummerHom h2 hb hdisc).ker = (twoIsogenyHom h2 hb hdisc).range`
+  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_φ`) and
+  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_{φ̂}`) into the existing Core square-class quotient
+  `SingleFold.Descent.Classes K` (`Kˣ ⧸ (powMonoidHom 2).range`, shared with
+  [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean)), and proves
+  exactness in both directions over every field of characteristic `≠ 2`:
+  `(twoIsogenyKummerHom h2 hb hdisc).ker = (twoIsogenyHom h2 hb hdisc).range`
   (`ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom`) and
   `(dualTwoIsogenyKummerHom h2 hb hdisc).ker = (dualTwoIsogenyHom h2 hb hdisc).range`
   (`ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom`).
 - **Finite-field point count and Kummer surjectivity**: proves
-  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`) and
-  surjectivity of `twoIsogenyKummerHom` onto `Additive (SquareClass F)`
-  (`twoIsogenyKummerHom_surjective_of_finite`, reusing
+  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`, via
+  Mathlib's `quadraticChar`) and surjectivity of both `twoIsogenyKummerHom` and
+  `dualTwoIsogenyKummerHom` onto `Additive (SingleFold.Descent.Classes F)`
+  (`twoIsogenyKummerHom_surjective_of_finite`,
+  `dualTwoIsogenyKummerHom_surjective_of_finite`, reusing
   [LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean))
   over every finite field `F` of characteristic `≠ 2`.
 - **Good-odd local Euler polynomial invariance**: over any discrete valuation
