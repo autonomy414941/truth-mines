@@ -9,6 +9,7 @@ import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.GroupWithZero.Action.End
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import TruthMines.Core.NumberTheory.Arith.Adelic.Often
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteInflation
 
 /-!
@@ -71,6 +72,7 @@ open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 /-! ### Continuous cohomology conjugation and transgression across an open normal subgroup -/
@@ -78,154 +80,6 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 section ContinuousCohomologyControl
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-
-private def conjGroupHom (N : Subgroup G) [N.Normal] (g₀ : G) : N →ₜ* N where
-  toMonoidHom := (MulAut.conjNormal (H := N) g₀⁻¹).toMonoidHom
-  continuous_toFun :=
-    ((continuous_const.mul continuous_subtype_val).mul continuous_const).subtype_mk _
-
-private theorem conjGroupHom_coe (N : Subgroup G) [N.Normal] (g₀ : G) (n : N) :
-    (conjGroupHom N g₀ n : G) = g₀⁻¹ * n.val * g₀ := by
-  change (MulAut.conjNormal g₀⁻¹ n : G) = _
-  rw [MulAut.conjNormal_apply, inv_inv]
-
-@[simp] private theorem conjGroupHom_one (N : Subgroup G) [N.Normal] (n : N) :
-    conjGroupHom N (1 : G) n = n := by
-  ext; simp [conjGroupHom_coe]
-
-private theorem conjGroupHom_mul (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (n : N) :
-    conjGroupHom N g₂ (conjGroupHom N g₁ n) = conjGroupHom N (g₁ * g₂) n := by
-  ext; simp [conjGroupHom_coe, mul_assoc]
-
-private def conjCoeffHom (A : Rep ℤ G) (N : Subgroup G) [N.Normal] (g₀ : G) :
-    Rep.res (conjGroupHom N g₀ : N →* N) (Rep.res N.subtype A) ⟶ Rep.res N.subtype A :=
-  Rep.ofHom ⟨A.ρ g₀, fun n => LinearMap.ext fun a => by
-    change A.ρ g₀ (A.ρ (conjGroupHom N g₀ n).val a) = A.ρ n.val (A.ρ g₀ a)
-    rw [conjGroupHom_coe, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
-      ← mul_assoc, mul_inv_cancel_left]⟩
-
-private def nativeConjMap (A : Rep ℤ G) (N : Subgroup G) [N.Normal] (g₀ : G) :
-    nativeH1 (Rep.res N.subtype A) ⟶ nativeH1 (Rep.res N.subtype A) :=
-  _root_.ContinuousCohomology.map (conjGroupHom N g₀) (discreteTopHom (conjCoeffHom A N g₀)) 1
-
-private theorem nativeConjMap_mul (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (x : nativeH1 (Rep.res N.subtype A)) :
-    nativeConjMap A N g₁ (nativeConjMap A N g₂ x) = nativeConjMap A N (g₁ * g₂) x := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
-  apply Subtype.ext
-  obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
-    (discreteH1Comparison (Rep.res N.subtype A) hAN x).prop
-  have hm₂ : discreteH1Comparison _ hAN (nativeConjMap A N g₂ x) =
-      mapContinuous (conjGroupHom N g₂ : N →* N) (conjGroupHom N g₂).continuous_toFun
-        (conjCoeffHom A N g₂) (discreteH1Comparison _ hAN x) :=
-    discreteH1Comparison_map (conjGroupHom N g₂) (conjCoeffHom A N g₂) hAN hAN x
-  have hm₁ : discreteH1Comparison _ hAN (nativeConjMap A N g₁ (nativeConjMap A N g₂ x)) =
-      mapContinuous (conjGroupHom N g₁ : N →* N) (conjGroupHom N g₁).continuous_toFun
-        (conjCoeffHom A N g₁) (discreteH1Comparison _ hAN (nativeConjMap A N g₂ x)) :=
-    discreteH1Comparison_map (conjGroupHom N g₁) (conjCoeffHom A N g₁) hAN hAN
-      (nativeConjMap A N g₂ x)
-  have hm₁₂ : discreteH1Comparison _ hAN (nativeConjMap A N (g₁ * g₂) x) =
-      mapContinuous (conjGroupHom N (g₁ * g₂) : N →* N)
-        (conjGroupHom N (g₁ * g₂)).continuous_toFun (conjCoeffHom A N (g₁ * g₂))
-        (discreteH1Comparison _ hAN x) :=
-    discreteH1Comparison_map (conjGroupHom N (g₁ * g₂))
-      (conjCoeffHom A N (g₁ * g₂)) hAN hAN x
-  rw [hm₁, hm₂, hm₁₂]
-  change (groupCohomology.map (conjGroupHom N g₁ : N →* N) (conjCoeffHom A N g₁) 1)
-      ((groupCohomology.map (conjGroupHom N g₂ : N →* N) (conjCoeffHom A N g₂) 1)
-        (discreteH1Comparison _ hAN x).val) =
-    (groupCohomology.map (conjGroupHom N (g₁ * g₂) : N →* N) (conjCoeffHom A N (g₁ * g₂)) 1)
-      (discreteH1Comparison _ hAN x).val
-  rw [← hz, H1π_comp_map_apply, H1π_comp_map_apply, H1π_comp_map_apply]
-  congr 1
-  ext n
-  change A.ρ g₁ (A.ρ g₂ (z (conjGroupHom N g₂ (conjGroupHom N g₁ n)))) =
-    A.ρ (g₁ * g₂) (z (conjGroupHom N (g₁ * g₂) n))
-  rw [conjGroupHom_mul, map_mul, Module.End.mul_apply]
-
-private theorem nativeConjMap_mem_eq_self (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] {n₀ : G} (hn₀ : n₀ ∈ N)
-    (x : nativeH1 (Rep.res N.subtype A)) :
-    nativeConjMap A N n₀ x = x := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
-  apply Subtype.ext
-  obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
-    (discreteH1Comparison (Rep.res N.subtype A) hAN x).prop
-  have hm : discreteH1Comparison _ hAN (nativeConjMap A N n₀ x) =
-      mapContinuous (conjGroupHom N n₀ : N →* N) (conjGroupHom N n₀).continuous_toFun
-        (conjCoeffHom A N n₀) (discreteH1Comparison _ hAN x) :=
-    discreteH1Comparison_map (conjGroupHom N n₀) (conjCoeffHom A N n₀) hAN hAN x
-  rw [hm]
-  change (groupCohomology.map (conjGroupHom N n₀ : N →* N) (conjCoeffHom A N n₀) 1)
-    (discreteH1Comparison _ hAN x).val = (discreteH1Comparison _ hAN x).val
-  rw [← hz, H1π_comp_map_apply, H1π_eq_iff]
-  let m : N := ⟨n₀, hn₀⟩
-  refine ⟨z m, funext fun n => ?_⟩
-  let n' : N := conjGroupHom N n₀ n
-  have hcomm : m * n' = n * m := by
-    ext
-    change n₀ * (conjGroupHom N n₀ n).val = n.val * n₀
-    rw [conjGroupHom_coe, ← mul_assoc, mul_inv_cancel_left]
-  have e₁ := (mem_cocycles₁_iff z).mp z.prop m n'
-  have e₂ := (mem_cocycles₁_iff z).mp z.prop n m
-  rw [hcomm] at e₁
-  have heq : (Rep.res N.subtype A).ρ m (z n') + z m =
-      (Rep.res N.subtype A).ρ n (z m) + z n := e₁.symm.trans e₂
-  change (Rep.res N.subtype A).ρ n (z m) - z m = A.ρ n₀ (z n') - z n
-  have hρm : (Rep.res N.subtype A).ρ m (z n') = A.ρ n₀ (z n') := rfl
-  rw [hρm] at heq
-  calc (Rep.res N.subtype A).ρ n (z m) - z m
-      = ((Rep.res N.subtype A).ρ n (z m) + z n) - z n - z m := by abel
-    _ = (A.ρ n₀ (z n') + z m) - z n - z m := by rw [← heq]
-    _ = A.ρ n₀ (z n') - z n := by abel
-
-private theorem nativeConjMap_restriction (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] (g₀ : G) (y : nativeH1 A) :
-    nativeConjMap A N g₀ (nativeRestriction A N y) = nativeRestriction A N y := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
-  apply Subtype.ext
-  obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp (discreteH1Comparison A hA y).prop
-  have hres : discreteH1Comparison _ hAN (nativeRestriction A N y) =
-      mapContinuous N.subtype continuous_subtype_val (𝟙 (Rep.res N.subtype A))
-        (discreteH1Comparison A hA y) :=
-    discreteH1Comparison_map ⟨N.subtype, continuous_subtype_val⟩
-      (𝟙 (Rep.res N.subtype A)) hA hAN y
-  have hm : discreteH1Comparison _ hAN (nativeConjMap A N g₀ (nativeRestriction A N y)) =
-      mapContinuous (conjGroupHom N g₀ : N →* N) (conjGroupHom N g₀).continuous_toFun
-        (conjCoeffHom A N g₀) (discreteH1Comparison _ hAN (nativeRestriction A N y)) :=
-    discreteH1Comparison_map (conjGroupHom N g₀) (conjCoeffHom A N g₀) hAN hAN
-      (nativeRestriction A N y)
-  rw [hm]
-  change (groupCohomology.map (conjGroupHom N g₀ : N →* N) (conjCoeffHom A N g₀) 1)
-    (discreteH1Comparison _ hAN (nativeRestriction A N y)).val =
-    (discreteH1Comparison _ hAN (nativeRestriction A N y)).val
-  rw [congrArg Subtype.val hres]
-  change (groupCohomology.map (conjGroupHom N g₀ : N →* N) (conjCoeffHom A N g₀) 1)
-      ((groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1)
-        (discreteH1Comparison A hA y).val) =
-    (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1) (discreteH1Comparison A hA y).val
-  rw [← hz, H1π_comp_map_apply, H1π_comp_map_apply, H1π_eq_iff]
-  refine ⟨z g₀, funext fun n => ?_⟩
-  let ng : G := (conjGroupHom N g₀ n).val
-  have hcomm : g₀ * ng = n.val * g₀ := by
-    dsimp [ng]
-    rw [conjGroupHom_coe, ← mul_assoc, mul_inv_cancel_left]
-  have e₁ := (mem_cocycles₁_iff z).mp z.prop g₀ ng
-  have e₂ := (mem_cocycles₁_iff z).mp z.prop n.val g₀
-  rw [hcomm] at e₁
-  have heq : A.ρ g₀ (z ng) + z g₀ = A.ρ n.val (z g₀) + z n.val :=
-    e₁.symm.trans e₂
-  change A.ρ n.val (z g₀) - z g₀ = A.ρ g₀ (z ng) - z n.val
-  calc A.ρ n.val (z g₀) - z g₀
-      = (A.ρ n.val (z g₀) + z n.val) - z n.val - z g₀ := by abel
-    _ = (A.ρ g₀ (z ng) + z g₀) - z n.val - z g₀ := by rw [← heq]
-    _ = A.ρ g₀ (z ng) - z n.val := by abel
 
 private theorem subsingleton_nativeH1_of_subsingleton {H : Type} [Group H] [TopologicalSpace H]
     [IsTopologicalGroup H] (B : Rep ℤ H)
@@ -253,21 +107,6 @@ private theorem injective_nativeRestriction_of_subsingleton (A : Rep ℤ G)
   obtain ⟨z, hz⟩ := (hexact (y₁ - y₂)).mp hsub
   rw [Subsingleton.elim z 0, map_zero] at hz
   exact sub_eq_zero.mp hz.symm
-
-private def nativeRestrictionInvariants (A : Rep ℤ G) (N : Subgroup G) [N.Normal] :
-    AddSubgroup (nativeH1 (Rep.res N.subtype A)) where
-  carrier := {x | ∀ g : G, nativeConjMap A N g x = x}
-  zero_mem' g := map_zero _
-  add_mem' {a b} ha hb g := by rw [map_add, ha g, hb g]
-  neg_mem' {a} ha g := by rw [map_neg, ha g]
-
-private def nativeRestrictionToInvariants (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] :
-    nativeH1 A →+ nativeRestrictionInvariants A N :=
-  ((nativeRestriction A N).hom.toLinearMap.toAddMonoidHom).codRestrict
-    (nativeRestrictionInvariants A N)
-    (fun y g => nativeConjMap_restriction A hA N g y)
 
 /-- Transgression 2-cocycle injection from
 `nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range`
