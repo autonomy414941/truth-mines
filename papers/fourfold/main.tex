@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={A zero-free region without an exception for fourfold tensor products on GL(2)}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2.7pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Zero-free regions\enspace / \enspace Fourfold tensor products}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries A zero-free region without an exception for fourfold tensor products on GL(2)\par}
+\vspace{2mm}
+\textbf{Abstract.} We exclude Landau--Siegel zeros for the Rankin--Selberg product of two tensor transfers from four pairwise twist-inequivalent cuspidal representations of \(\mathrm{GL}_2\) outside the solvable polyhedral types. All four conductors, archimedean parameters, the Hecke twist and the height may vary simultaneously. We combine the three ways of grouping the four traces in pairs. An explicit polynomial has nonnegative values at every good prime power and gives a strict excess of the coefficient of the fourfold product over the entire pole contribution. Only symmetric powers through the fourth are needed as automorphic inputs. An additional identity handles coincidences between normalized fourth powers.
+
+\subsection*{\color{pine}1. The theorem}\label{the-theorem}
+
+Fix a number field \(F\) of degree \(d\). Write \(C\) for analytic conductor as in \cite[§3]{PT}. All representations are unitary, and the central character of \(\pi_i\) is \(\omega_i\). Use \(\boxtimes\) for the tensor transfer and \(\times\) for a Rankin--Selberg product. Write \[
+ A_i=\mathrm{Sym}^2\pi_i\otimes\omega_i^{-1},\qquad
+ B_i=\mathrm{Sym}^4\pi_i\otimes\omega_i^{-2},\qquad
+ P_{ij}=\pi_i\boxtimes\pi_j .
+\]
+
+\textbf{Theorem 1.} Let \(\pi_1,\ldots,\pi_4\) be cuspidal on \(\mathrm{GL}_2(\mathbb A_F)\). Assume that no two are related by an idele class twist and that each is outside the dihedral, tetrahedral and octahedral types. Let \(\chi\) be any unitary idele class character. Set \[
+ \mathcal L(t)=\log\left(e\, C_\chi (3+|t|)^d\prod_{i=1}^4 C_{\pi_i}\right).
+\] There is an effectively computable \(c_F>0\) such that, for every pairing \(ij\mid kl\) and every real \(t\), \[
+ \boxed{\displaystyle
+ \Lambda(\sigma+it,P_{ij}\times(P_{kl}\otimes\chi))\ne0
+ \quad\text{if}\quad \sigma\ge 1-c_F/\mathcal L(t).}
+ \tag{1}
+\] Here \(\Lambda\) denotes the completed degree-sixteen function. There is no exceptional character, ordinate, representation or real zero in this region. The assumptions allow nonalgebraic Maaß forms. In particular all four central characters and the twist can be trivial. There is no extra distinctness hypothesis on the \(B_i\).
+
+\textbf{Comparison.} Even for trivial central characters and \(\chi=1\), the usual logarithmic region for a self-dual pair permits one simple real zero \cite[(1.4)--(1.5)]{S}. The effective general individual bound \cite[(1.6)]{S} has a power of the inverse conductor as width. Theorem 1.2 of \cite{S} has arbitrary small power loss with one representation fixed and ineffective constants. Theorem 1.3 of \cite{TZ} excludes exceptions for a number of products, including three \(\mathrm{GL}_2\) factors, two \(\mathrm{GL}_2\) factors with one \(\mathrm{GL}_3\), and one \(\mathrm{GL}_2\) with two symmetric squares. See also \cite{Z} for the triple product and \cite{T} for products of two symmetric squares. These lists do not give (1) for four independent factors. The missing case concerns two varying cuspidal \(\mathrm{GL}_4\) transfers. Automorphy of their degree-sixteen product is not required here.
+
+The new point is the strict inequality in the pole count. A single pairing gives a nonnegative sum of two squared norms and twice the real part of the target trace. Its pole contribution is exactly two. Adding all three pairings preserves this equality. We use the \emph{simultaneous} smallness forced on three different differences, and a fourth-degree polynomial that changes the pole count strictly. The proof remains pointwise for arbitrarily large Satake traces.
+
+\subsection*{\color{pine}2. A local analytic criterion}\label{a-local-analytic-criterion}
+
+We give the analytic argument separately so that the positivity proof has an exact statement independent of automorphic terminology. Use the coordinate \(w=200(s-1)\) and the disk \(|w-1|\le12\). Put \(L\ge1\). On an index set let \(m_j(u)\ge0\) for \(0<u\le1\). Say a real trace \(Y=(Y_j)\) is represented with pole allowance \(r\) by \(f\) if \(f\) is holomorphic on a neighborhood of this closed disk, has no zeros there for \(\Re w>0\), and satisfies \[
+ |f(w)|\le e^L |f(1)|,\qquad
+ \sum_j m_j(u)Y_j=\frac{r}{u}-\Re\frac{f'(u)}{f(u)}
+ \quad(0<u\le1).
+ \tag{2}
+\] The sum is absolutely convergent. In the application \(f\) includes multiplication by \(w^r\) to remove poles and may have zeros at \(w=0\). All traces use the same weights. Equivalently one can impose the bound and holomorphy on the open disk with continuity to the boundary.
+
+\textbf{Lemma 2.} The sum in (2) is at most \(r/u+10L\). If \(f(-h)=0\) for \(0\le h\le1\), it is at most \[
+ r/u+10L-1/(u+h).
+ \tag{3}
+\]
+
+\textbf{Proof.} Remove the specified zero first if present, then remove all remaining zeros \(\rho\) with \(|\rho-1|<4\) with multiplicities. Divide by \((w-\rho)/4\) each time. This preserves the right-hand nonvanishing, decreases the outer boundary bound by at least a factor two and does not decrease the absolute value at the center. The maximum modulus principle gives the same bounds inside. Consequently the process stops, even without a separate zero count. The removed factors contribute \(\Re(1/(u-\rho))\ge0\) to the original real logarithmic derivative, with \(1/(u+h)\) from the specified zero. For the remaining function \(g\), take the holomorphic logarithm of \(g(w)/g(1)\) on \(|w-1|<4\), zero at \(1\). Its real part is at most \(L\). Borel--Carathéodory bounds its modulus by \(2L\) on \(|w-1|\le2\). The Cauchy estimate on the unit circle about \(u\) gives \(|g'(u)/g(u)|\le2L\). This proves the stated bounds. \(\square\)
+
+\textbf{Theorem 3 (four traces).} At each index take four numbers \(x_i\ge0\) and a real number \(z\) with \(z^2\le x_1x_2x_3x_4\). Use the traces \[
+ a_i=x_i-1,\qquad b_i=x_i^2-3x_i+1 .
+\] Require representations in (2) of the constant \(1\) with \(r=1\), and of \(z\), \(a_i\) and \(a_i a_j\) for \(i<j\) with \(r=0\). In addition assume either of these lists.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Separate fourth powers.} Represent \(b_i\), all \(a_i b_j\) including \(i=j\), and \(b_i b_j\) for \(i<j\) with \(r=0\). Represent each \(b_i^2\) with \(r=1\).
+\item
+  \textbf{Coincident fourth powers.} After a fixed relabeling, \(b_1=b_2\) at every index and this equality also holds with each \(x_i\) replaced by \((x_i-2)^2\). For \(i=1,2\), represent \(b_i^2\) with \(r=1\) and \((a_i-1)b_i\) with \(r=0\).
+\end{itemize}
+
+Then the function representing \(z\) is nonzero at every real \(w\) with \(-10^{-14}/L\le w\le0\).
+
+\subsection*{\color{pine}3. Three pairings and a positive polynomial}\label{three-pairings-and-a-positive-polynomial}
+
+All calculations up to the summation are at a single index. Use \(S=\sum_i x_i\), \(U=\sum_{i<j}x_ix_j\), \(H=\sum_{i<j}x_i^2x_j^2\) and \(V=\sum_i x_i^4\). Put \[
+ R=U+6z=6+3\sum_i a_i+\sum_{i<j}a_i a_j+6z .
+ \tag{4}
+\] For each of the three unordered pairings \(ij\mid kl\) put \[
+ p=x_ix_j,\quad q=x_kx_l,\quad r_*=p+q+2z,\quad
+ D=p-q,\qquad s_*=x_i+x_j-x_k-x_l .
+\] Then \(r_*\ge0\), \(\sum r_*=R\) and \[
+ 2(p+q)r_*-D^2=r_*^2+4(pq-z^2)\ge0 .
+\] Let \(J=\sum s_*D\) over the three pairings. With \(P=\sum_i x_i^2\), we have \(s_*^2\le4P\), \(2(p+q)\le P\), \(P^2\le4V\). Thus \((s_*D)^2\le16Vr_*\) and \[
+ J^2\le48VR .
+ \tag{5}
+\]
+
+\textbf{Separate fourth powers.} The polynomial \[
+\begin{aligned}
+ K={}&-178+174\sum_i a_i+288\sum_i b_i\\
+ &+\sum_{i<j}\big(297a_i a_j+189(a_i b_j+b_i a_j)+243 b_i b_j\big)
+\end{aligned}
+\tag{6}
+\] has the following identity with \(c=3/5\). \[
+ K=1250\left(1-cS+\frac{c^2}2 U\right)^2
+ +\frac{1250c^4}{4}(6H-U^2)-270J .
+ \tag{7}
+\] To verify it, write \(T=\sum_{i\ne j}x_i^2 x_j\). Then \(J=2T-SU\). Dividing (7) by \(1250\) and expanding gives \(1-2cS+c^2(S^2+U)-2c^3 T+3c^4 H/2\). Inserting \(x_i=1+a_i\) and \(x_i^2=2+3a_i+b_i\) gives (6).
+
+This construction starts from the square in (7). Its expansion has terms involving three or four distinct indices. Subtracting \(c^4U^2/4\) and replacing it by \(6c^4H/4\) costs nothing on the equal diagonal. The correction by \(-c^3J\) then removes the three-index terms. It vanishes whenever the three pair products agree with their complements. The remaining terms involve only one or two adjoint or fourth-power traces, apart from the target in (4).
+
+By \(U^2\le6H\) and (5), \((270J)^2\le4\cdot10^6VR\). It follows that \[
+ \boxed{\displaystyle K+V+10^6 R\ \ge\ 0.}
+ \tag{8}
+\] We have the expansion \[
+ V=\sum_i(13+21a_i+13b_i+6a_ib_i+b_i^2).
+ \tag{9}
+\] Consequently (8) has nonnegative coefficients on every represented trace, including the constant. Its pole allowance is \[
+ -178+4(13+1)+6\cdot10^6=5\,999\,878 ,
+\] whereas the target coefficient is \(6\,000\,000\). In particular no lower bound on a mixed moment is needed.
+
+\textbf{Coincident fourth powers.} Write \(x=x_1,y=x_2\). If \(x\ne y\), equality of the fourth traces gives \(x+y=3\). The doubled values \((x-2)^2,(y-2)^2\) are then distinct since their difference is \((x-y)(x+y-4)\). Their sum must again be three, so \(xy=1\). Therefore \((x-y)^2=5\). Writing \(v=\sqrt{x_3x_4}\) gives \[
+ R\ge 1+v^2+3(x_3+x_4)-6v\ge1.
+\] This proves \(5R\ge(x-y)^2\) in both cases. We obtain \[
+\begin{aligned}
+0&\le 5R-(x-y)^2+\frac1{12}\sum_{i=1,2}(2+2a_i+b_i)^2\\
+ &=5R-\frac23+2a_1a_2+\frac1{12}\sum_{i=1,2}
+ \big(b_i^2+4(a_i-1)b_i\big).
+\end{aligned}
+\tag{10}
+\] Indeed \(a_i^2=1+a_i+b_i\). The coefficients are again nonnegative after expanding (4). The pole allowance is \(30-2/3+2/12=29.5\) and the target coefficient is \(30\).
+
+\textbf{Conclusion of Theorem 3.} Suppose a zero at \(-h\) in the stated interval exists. Sum (8) or (10) with the weights of (2) and multiply by \(u=10^{-8}/L\). Let \(M\) be the target coefficient, \(r_0\) the total pole allowance and \(N\) the sum of coefficients after expansion. Lemma 2 gives \[
+ 0\le r_0+10NuL-M\,u/(u+h)
+ \le r_0-M+10^{-7}N+10^{-6}M .
+\] For (8), \(N<4\cdot10^7\), while \(M-r_0=122\). For (10), \(N<200\) and \(M-r_0=1/2\). Both right sides are strictly negative. This proves Theorem 3. \(\square\)
+
+\subsection*{\color{pine}4. Passage to automorphic L-functions}\label{passage-to-automorphic-l-functions}
+
+Absorb \(t\) into \(\xi=\chi|\cdot|^{it}\). We work at real \(s\) with this twist. All estimates below are uniform with logarithmic cost \(O_F(\mathcal L(t))\).
+
+\textbf{Cuspidality and possible poles.} By the symmetric-power and tensor transfer theorems \cite[Lemma 3.2 and Theorem 3.7]{TZ}, \(A_i,B_i,P_{ij}\) are cuspidal of degrees \(3,5,4\), respectively. The \(A_i\) and \(B_i\) are self-dual, and the \(A_i\) are pairwise twist-inequivalent. Nor can \(P_{ij}\) and \(P_{kl}\) for disjoint pairs be twists. Indeed, at the common unramified places the exterior square of the tensor of two two-dimensional parameters is the parameter of \[
+ (A_i\boxplus A_j)\otimes\omega_i\omega_j .
+\] This follows by taking the six two-element products of the four eigenvalues. A twist relation on the two transfers gives one on these isobaric sums, since exterior square squares the twisting character. Strong multiplicity one and uniqueness of the cuspidal support contradict the assertion for the \(A_i\). The dual of \(P_{ij}\) is itself a twist, by \((\omega_i\omega_j)^{-1}\), again by the unramified identity and strong multiplicity one. Hence the target Rankin--Selberg function is entire.
+
+The standard functions of \(A_i\) and \(B_i\), the products \(A_i\times A_j\) for distinct indices and all \(A_i\times B_j\) are entire. Each \(B_i\times B_i\) has just a simple pole at one. For \(i\ne j\), \(B_i\times B_j\) is entire when \(B_i\ne B_j\). In fact their central characters are trivial, so any pure norm twist relating two of them is trivial. These assertions use the Rankin--Selberg pole criterion \cite[§3]{PT}. The \emph{central characters} of the original \(\pi_i\) need not be trivial.
+
+\textbf{Local identities.} Omit a common finite set \(\mathcal S\) containing all ramified places of the data and transfers in use and the places above two. We take just this union. For a remaining place \(v\), put \(q=Nv\). For every integer \(k\ge1\), with \(\alpha_i,\beta_i\) the local eigenvalues of \(\pi_i\), set \[
+ t_i=\alpha_i^k+\beta_i^k,\qquad x_i=|t_i|^2,\qquad
+ z=\Re\left(\xi_v(\varpi_v)^k\prod_i t_i\right).
+\] Unitarity gives \(\overline{t_i}=t_i/(\alpha_i\beta_i)^k\) by the dual multiset identity, without requiring either eigenvalue to have modulus one. Thus \(x_i=2+(\alpha_i/\beta_i)^k+(\beta_i/\alpha_i)^k\). The traces for \(A_i,B_i\) at the \(k\)-th powers are precisely \(a_i,b_i\) of Theorem 3. At \(2k\) the input is \((x_i-2)^2\). The real part of the trace of the target is \(z\), and \(z^2\le\prod_i x_i\). The mixed traces are products by the unramified tensor rule.
+
+If the \(B_i\) are pairwise distinct we use the first case of Theorem 3. Otherwise relabel a coincident pair \(B_1=B_2\). The equality of fourth traces holds at both \(k\) and \(2k\), even if the equal pair crosses the chosen grouping of the target. The required additional trace is that of \[
+ \frac{L^{\mathcal S}(s,A_i\times B_i)}
+ {L^{\mathcal S}(s,B_i)} .
+ \tag{11}
+\] The full quotient is holomorphic in \(\Re s>56/65\) by \cite[Corollary 3.6]{TZ}, a consequence of the twisted symmetric-square theorem applied to the symmetric cube. Removing the finite factors preserves holomorphy here. Indeed the reciprocal of a local Rankin--Selberg factor is an entire polynomial in \(q^{-s}\), and the standard factor of \(B_i\) has no pole for \(\Re s>1/2\) by \cite[(3.3)]{PT}. We use this holomorphy only in the coincidence case.
+
+\textbf{Growth and the bad primes.} For each trace take the indicated incomplete ordinary function, with \(s=1+w/200\), multiplied by \(w^r\) as in (2). Use \(\zeta_F^{\mathcal S}\) for the constant and the incomplete twisted Rankin--Selberg function for the target. Absolute convergence and nonvanishing on the right give (2) with the common weights \[
+ m_{v,k}(u)=\frac{\log q}{200}\,q^{-k(1+u/200)} .
+\] In particular the logarithmic derivative has no factor \(1/k\) \cite[(2.5)--(2.6)]{TZ}. Absolute convergence also follows on taking absolute values by Cauchy--Schwarz on the two diagonal series.
+
+Here are details of the uniform bound in (2).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  All analytic conductors have logarithm \(O_F(\mathcal L(t))\) by \cite[(2.8), Lemma 3.4 and Theorem 3.7]{TZ} and \cite[(3.10)]{PT}. In particular \(C_\xi\ll_F C_\chi(3+|t|)^d\). The transfer of two degree-two representations has the local factors of their Rankin--Selberg product. The sum of \(\log Nv\) over \(\mathcal S\) is \(O_F(\mathcal L(t))\) by divisibility of the conductor by all ramified primes.
+\item
+  With the normalization of \cite{PT} a continuous norm twist is moved to the imaginary part of the argument. The conductor at the shifted height is exactly the conductor with this twist included, by the archimedean parameter formula. On \(|w-1|\le24\) the real part of \(s\) is at least \(177/200>56/65\). For each standard or Rankin--Selberg factor after pole removal we have the upper bound \(\exp(O_F(\mathcal L(t)))\) by \cite[Lemma 3.1]{PT}. Removing the bad Euler factors costs at most this again. Indeed the reciprocal polynomial at each prime has bounded degree and each root parameter is bounded by \(q\) by \cite[(3.3), (3.7)]{PT}. The ratio between the pole-removing factors here and in \cite{PT} is bounded on this disk.
+\item
+  At \(w=1\) the same bound holds for the reciprocal. For an incomplete product of \(\tau,\tau'\) use the good-prime inequality \[
+   |\log L^{\mathcal S}(s,\tau\times\tau')|
+   \le \tfrac12\log L(s,\tau\times\widetilde\tau)
+  +\tfrac12\log L(s,\tau'\times\widetilde{\tau'})
+  \] at \(s=1+1/200\). Use the Euler logarithm, \(2|ab|\le |a|^2+|b|^2\), and nonnegativity on the omitted diagonal prime powers \cite[Lemma 2.2]{TZ}. The last two functions have the upper bound in step 2 at this fixed point. The same argument applies with a trivial one-dimensional factor.
+\item
+  For (11) the numerator and denominator separately have these estimates. To bound their holomorphic quotient on \(|w-1|\le12\), take a circle of radius between \(20\) and \(24\) centered at one avoiding zeros of both. Jensen's formula gives a lower bound \(-O_F(\mathcal L(t))\) for the mean log modulus of the denominator. The positive part is already bounded above by \(O_F(\mathcal L(t))\), so the mean negative part is also \(O_F(\mathcal L(t))\). The positive log modulus of the quotient has the same mean bound. The Poisson majorant on the inner disk has kernel at most \((20+12)/(20-12)=4\). This gives the required upper bound. The lower bound at one follows by division.
+\end{enumerate}
+
+We can therefore take \(L=C_F^*\mathcal L(t)\) with an effective \(C_F^*\ge1\). All factors used at the right of one are nonzero by absolute convergence. Theorem 3 gives (1) for the incomplete ordinary function after decreasing the constant by the fixed scale \(200\). A zero of the complete function here would persist on multiplying by the reciprocal archimedean and removed local factors, which are entire. The target has no pole and its archimedean factors are regular near one by \cite[(3.7)]{PT}. This proves Theorem 1. \(\square\)
+\small\setlength{\parskip}{1pt}
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
