@@ -7,8 +7,8 @@ id = "bounded-cubic-resolvent-exterior-and-rational"
 summary = "Certifies the exterior half of BoundedCubicResolventCoverHolds (d_c >= 14 across DeepInterior, T3, T1, and T2 over all 45 exterior_k_bands [7,7]..[681,-1] and 58 u_bands) via C++20 IEEE-754 FE_UPWARD branch-and-bound, together with exact Python Fraction verification of grid.json partition invariants, all 2,610 DeepInterior cells, and 42 Q(i) benchmark resolvent envelopes matching Defs.lean. Must be combined with bounded-cubic-resolvent-compact-core to discharge BoundedCubicResolventCoverHolds."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach",
-  "TruthMines.ArbitraryNormCubicKreiss.Main",
+  "TruthMines.Results.ArbitraryNormCubicKreiss.CubicSharpBanach",
+  "TruthMines.Results.ArbitraryNormCubicKreiss.Main",
 ]
 
 [[claims.inputs]]
@@ -130,8 +130,8 @@ id = "bounded-cubic-resolvent-compact-core"
 summary = "Certifies the 4D compact-core half of BoundedCubicResolventCoverHolds (0 <= d_b <= d_c <= 14 across all 49 compact_k_bands [3,3]..[681,-1] and 58 u_bands spanning 0 < u < 28) via C++20 IEEE-754 FE_UPWARD first-order complex Taylor-model branch-and-bound (compact-a through compact-e). Together with bounded-cubic-resolvent-exterior-and-rational, this completes BoundedCubicResolventCoverHolds <= 27/4."
 tier = "heavy"
 lean_reduction = [
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach",
-  "TruthMines.ArbitraryNormCubicKreiss.Main",
+  "TruthMines.Results.ArbitraryNormCubicKreiss.CubicSharpBanach",
+  "TruthMines.Results.ArbitraryNormCubicKreiss.Main",
 ]
 
 [[claims.inputs]]

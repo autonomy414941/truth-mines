@@ -1,6 +1,6 @@
 # Mathematical Derivation of the `three-dim-kreiss-constant` Certificate
 
-This document gives a self-contained derivation linking the Lean 4 reduction target `TruthMines.ArbitraryNormCubicKreiss.BoundedCubicResolventCoverHolds` (`TruthMines/ArbitraryNormCubicKreiss/CubicSharpBanach.lean`, `Defs.lean`) to every coordinate change, domain partition, analytical inequality, Hermite-Genocchi midpoint expansion, uniform $k$-band perturbation bound, and IEEE-754 interval / Taylor-model enclosure in `verify.cpp` and `verify_rational.py`.
+This document gives a self-contained derivation linking the Lean 4 reduction target `TruthMines.Results.ArbitraryNormCubicKreiss.BoundedCubicResolventCoverHolds` (`TruthMines/Results/ArbitraryNormCubicKreiss/CubicSharpBanach.lean`, `Defs.lean`) to every coordinate change, domain partition, analytical inequality, Hermite-Genocchi midpoint expansion, uniform $k$-band perturbation bound, and IEEE-754 interval / Taylor-model enclosure in `verify.cpp` and `verify_rational.py`.
 
 ---
 
