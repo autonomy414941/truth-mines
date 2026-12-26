@@ -113,7 +113,7 @@ private theorem exterior_flat_model {D E W : Scheme.{u}}
 local notation "dY" => genericFieldDimension t
 local notation "Yc" => ChowPush.integralFundamentalClass (.ofField t) (dY : ℤ) rfl
 set_option backward.isDefEq.respectTransparency.types false in
-private theorem integralExterior_fieldFlat [IsIntegral Y] (p n : ℤ) (hn : n=p+dY)
+theorem integralExterior_fieldFlat [IsIntegral Y] (p n : ℤ) (hn : n=p+dY)
     (x : ChowGroup (.ofField s) p) :
     exteriorAtField s t p dY n hn x Yc =
     fieldFlatChowPull j s _ rfl (integral_projection_pure s t) p n hn x := by

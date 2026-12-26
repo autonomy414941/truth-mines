@@ -14,15 +14,15 @@ set_option backward.isDefEq.respectTransparency.types false
 universe u
 variable {k : Type u} [Field k] {X Y B Z : Scheme.{u}}
  (s : X ⟶ Spec (.of k)) (t : Y ⟶ Spec (.of k)) (l : B ⟶ Y) (f : X ⟶ Z) (I : Z.IdealSheafData)
-private abbrev exteriorRightMap {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :=
+abbrev exteriorRightMap {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :=
   pullback.map v (l≫t) v t (𝟙 T) l (𝟙 _) ((Category.comp_id _).trans (Category.id_comp _).symm)
     (Category.comp_id _)
-@[reassoc] private theorem rightMap_fst {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
+@[reassoc] theorem rightMap_fst {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
     exteriorRightMap t l v ≫ pullback.fst v t = pullback.fst v (l≫t) :=
   (pullback.lift_fst ..).trans (Category.comp_id _)
 @[reassoc] private theorem rightMap_snd {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
     exteriorRightMap t l v ≫ pullback.snd v t = pullback.snd v (l≫t) ≫ l := pullback.lift_snd ..
-private theorem rightMap_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) [IsProper l] :
+theorem rightMap_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) [IsProper l] :
     IsProper (exteriorRightMap t l v) :=
   MorphismProperty.pullbackMap (P:=(@IsProper : MorphismProperty Scheme.{u}))
     (inferInstanceAs (IsProper (𝟙 T))) (inferInstanceAs (IsProper l)) (Category.id_comp _).symm rfl
@@ -73,7 +73,7 @@ variable [IsProper l]
 variable [AlgebraicGeometry.IsNoetherian B]
 local instance exteriorGysinCovarianceNoeth3 : AlgebraicGeometry.IsNoetherian (pullback s (l≫t)) := noetherianOverField (j' ≫ s)
 local instance exteriorGysinCovarianceNoeth4 : AlgebraicGeometry.IsNoetherian (pullback sA (l≫t)) := noetherianOverField (pullback.fst sA (l≫t) ≫ sA)
-private theorem rightMap_field {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
+theorem rightMap_field {T : Scheme.{u}} (v : T ⟶ Spec (.of k)) :
     exteriorRightMap t l v ≫ pullback.fst v t ≫ v = pullback.fst v (l≫t) ≫ v :=
   rightMap_fst_assoc t l v _
 
@@ -91,7 +91,7 @@ private theorem exteriorTestGysin_right_proper (r : ℕ) (hr : LocallyRegularSeq
     (exteriorCenter_field s t f I) (m) (rightMap_field t l sA) (i)
     (exterior_compare_ambient s t l f I) hw p n hn x
 
-private theorem exteriorAt_right_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k))
+theorem exteriorAt_right_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k))
     [LocallyOfFiniteType v] [QuasiCompact v] [AlgebraicGeometry.IsNoetherian T]
     (p q n : ℤ) (hn : n=p+q) (x : ChowGroup (.ofField v) p)
     (y : ChowGroup (.ofField (l≫t)) q) :
