@@ -108,7 +108,7 @@ theorem tidal_exit_null [T2Space M] (H : SphericalOpticalCollar4 g T h_S2)
     (he : IsProperC0W1pLocExtension4 2 g g_ext ι)
     (B : UnderGraphBoundaryChart4 g T g_ext ι) :
     volume (opticalHorizonExitSet4 B H) = 0 := by
-  apply volume_opticalHorizonExitSet4_eq_zero_of_divergence one_lt_two he B H
+  apply volume_opticalHorizonExitSet4_eq_zero_of_divergence (by norm_num) he B H
   rw [min_self, ENNReal.toReal_ofNat]
   exact all_slices H h
 
