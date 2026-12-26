@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..66.1) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G121 & THM-21.1..67.1) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–66 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G121 (plus Turn 21–67 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity counterexample construction in one command.
 
@@ -29850,6 +29850,413 @@ def test_thm_66_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "LT-G121",
+    "4-gate multiplicative-depth-2 single-Layer-2-gate idempotence-contraction circuit C_121 : F_2^6 -> F_2 (n=6, s=4=3+1 < m+VC(K_3)=5) synthesizing triangle 3-tensor F_{K_3} = x_1 x_2 y_{12} ^ x_2 x_3 y_{23} ^ x_1 x_3 y_{13} (srk_{Lambda^3}=2) via {e_2^{(3)}(x), Omega_2(g_1^g_2)}_3 while attaining exact equality in Theorem 3AP.2 Grassmannian Minimax bound 3 + ceil(1/2) = 4",
+)
+def test_lt_g121() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G121_Depth2_SingleL2_IdempotenceContraction_TriangleCubic_N6_s4", 6)
+    x1, x2, x3, y12, y23, y13 = [cb.inp(i) for i in range(6)]
+    g1 = cb.mul(cb.xor(x1, x3, y12, y23), cb.xor(x1, x2))
+    g2 = cb.mul(cb.xor(y23, y13), cb.xor(x1, x3, y23, y13))
+    g3 = cb.mul(cb.xor(y12, y23), cb.xor(x1, x2))
+    h1 = cb.mul(cb.xor(x1, g1, g3), cb.xor(cb.const(1), x1, y12, g1, g2))
+    circ = cb.build([h1])
+    assert circ.n == 6 and circ.s == 4
+    assert not np.any(circ.P[:3, :3]) and not np.any(circ.Q[:3, :3])
+    assert np.any(circ.P[3, :3]) and np.any(circ.Q[3, :3])
+
+    X6 = np.array([[(xi >> b) & 1 for b in range(6)] for xi in range(64)], dtype=np.uint8)
+    tt = circ.eval_batch(X6)[:, 0]
+    expected = (X6[:, 0] & X6[:, 1] & X6[:, 3]) ^ (X6[:, 1] & X6[:, 2] & X6[:, 4]) ^ (X6[:, 0] & X6[:, 2] & X6[:, 5])
+    assert np.array_equal(tt, expected)
+    return circ
+
+
+@register_litmus(
+    "THM-67.1",
+    "Theorem 3AP: Bilinear Multiplexer Exact Additivity (C_and(Mux_k)=C_and(Idx_k)=2^k-1), Grassmannian Minimax Subspace Lower Bound, and Full 1.0000L Odd-k Dyadic Mux Two-Way NP-Magnification",
+)
+def test_thm_67_1() -> Optional[XorAndCircuit]:
+    import random
+
+    rng = random.Random(20261226)
+
+    def _fast_mc_upto(n: int, max_s: int) -> Dict[int, int]:
+        num_pts = 1 << n
+        all_ones = (1 << num_pts) - 1
+        x_vecs = [sum((1 << x) for x in range(num_pts) if (x >> bit) & 1) for bit in range(n)]
+
+        def _canon_basis(vecs: List[int]) -> Tuple[int, ...]:
+            basis: List[int] = []
+            for v in vecs:
+                cur = v
+                for b in basis:
+                    msb_b = b.bit_length() - 1
+                    if (cur >> msb_b) & 1:
+                        cur ^= b
+                if cur:
+                    msb_c = cur.bit_length() - 1
+                    for idx in range(len(basis)):
+                        if (basis[idx] >> msb_c) & 1:
+                            basis[idx] ^= cur
+                    basis.append(cur)
+                    basis.sort(reverse=True)
+            return tuple(basis)
+
+        def _span_elems(basis: Tuple[int, ...]) -> List[int]:
+            res = [0]
+            for b in basis:
+                res = res + [u ^ b for u in res]
+            return res
+
+        b0 = _canon_basis([all_ones] + x_vecs)
+        mc: Dict[int, int] = {f: 0 for f in _span_elems(b0)}
+        layer = {b0}
+        seen = {b0}
+        for s_step in range(1, max_s + 1):
+            next_layer = set()
+            for b in layer:
+                elems = _span_elems(b)
+                b_set = set(elems)
+                ln = len(elems)
+                for i in range(ln):
+                    ui = elems[i]
+                    if ui == 0 or ui == all_ones:
+                        continue
+                    for j in range(i + 1, ln):
+                        prod = ui & elems[j]
+                        if prod in b_set:
+                            continue
+                        nb = _canon_basis(list(b) + [prod])
+                        if nb not in seen:
+                            seen.add(nb)
+                            for f in _span_elems(nb):
+                                if f not in mc:
+                                    mc[f] = s_step
+                            if s_step < max_s:
+                                next_layer.add(nb)
+            layer = next_layer
+        return mc
+
+    mc3 = _fast_mc_upto(3, 2)
+    mc4_2 = _fast_mc_upto(4, 2)
+    mc4 = {f: mc4_2.get(f, 3) for f in range(65536)}
+    mc5_2 = _fast_mc_upto(5, 2)
+
+    # 1. Lemma 3AP.0 & Corollary 3AP.0': exhaustive verification on all 256 * 254 pairs (g0, P) on n = 4
+    for a_b in (0, 1):
+        for b_b in (0, 1):
+            for t_b in (0, 1):
+                assert ((a_b ^ t_b) & (b_b ^ t_b)) == ((a_b ^ b_b ^ 1) & (b_b ^ t_b))
+    for P_tt in range(1, 255):
+        req_s = 1 + ((mc3[P_tt] + 1) // 2)
+        for g0_tt in range(256):
+            F_tt = g0_tt | ((g0_tt ^ P_tt) << 8)
+            assert mc4[F_tt] >= req_s
+
+    # 2. Theorem 3AP.1(b,c): Exact C_and(Mux_2) = C_and(Idx_2) = 3, Zero-AND Mobius Idx_k == w_0 ^ Mux_k(x, M_k w), and shared-x subadditivity
+    mux2_tt = 0
+    for pt in range(32):
+        x0, x1, y1, y2, y12 = [(pt >> b) & 1 for b in range(5)]
+        if (y1 & x0) ^ (y2 & x1) ^ (y12 & x0 & x1):
+            mux2_tt |= 1 << pt
+    assert mux2_tt not in mc5_2
+    ip4_tt = sum((1 << pt) for pt in range(16) if ((pt & 1) & ((pt >> 2) & 1)) ^ (((pt >> 1) & 1) & ((pt >> 3) & 1)))
+    cub3_tt = sum((1 << pt) for pt in range(8) if (pt & 1) & ((pt >> 1) & 1) & ((pt >> 2) & 1))
+    assert mc4[ip4_tt] == 2 and mc3[cub3_tt] == 2
+
+    for k_chk in (2, 3):
+        L_k = 1 << k_chk
+        for _ in range(40):
+            w_bits = [rng.getrandbits(1) for _ in range(L_k)]
+            w_hat = [sum(w_bits[X] for X in range(L_k) if (X & (~S)) == 0) & 1 for S in range(L_k)]
+            for x_mask in range(L_k):
+                mux_val = 0
+                for S in range(1, L_k):
+                    if (x_mask & S) == S:
+                        mux_val ^= w_hat[S]
+                assert w_bits[x_mask] == (w_hat[0] ^ mux_val)
+
+    # 3. Constructive Bilinear Wire-Elimination & Grassmannian Minimax Prefix-Sharing Dual-Wire Reducer
+    def _eval_zxy(Dz: int, nx: int, my: int, gates_in: list, out_w: tuple, zb: List[int], xb: List[int], yb: List[int]) -> int:
+        gv: List[int] = []
+        for Lw, Rw in gates_in:
+            vals = []
+            for cw, zw, xw, yw, gw in (Lw, Rw):
+                v = cw
+                for a in range(Dz):
+                    v ^= zw[a] & zb[a]
+                for a in range(nx):
+                    v ^= xw[a] & xb[a]
+                for a in range(my):
+                    v ^= yw[a] & yb[a]
+                for r, bit in enumerate(gw):
+                    v ^= bit & gv[r]
+                vals.append(v)
+            gv.append(vals[0] & vals[1])
+        cw, zw, xw, yw, gw = out_w
+        res = cw
+        for a in range(Dz):
+            res ^= zw[a] & zb[a]
+        for a in range(nx):
+            res ^= xw[a] & xb[a]
+        for a in range(my):
+            res ^= yw[a] & yb[a]
+        for r, bit in enumerate(gw):
+            res ^= bit & gv[r]
+        return res
+
+    def _elim_one_y(Dz: int, nx: int, my: int, gates_in: list, out_w: tuple, P_tts: List[int]) -> Tuple[list, tuple, List[int]]:
+        i_star, swap_lr = None, False
+        for idx, (Lw, Rw) in enumerate(gates_in):
+            if any(Lw[3]):
+                i_star, swap_lr = idx, False
+                break
+            if any(Rw[3]):
+                i_star, swap_lr = idx, True
+                break
+        assert i_star is not None
+        gw = list(gates_in)
+        if swap_lr:
+            gw[i_star] = (gw[i_star][1], gw[i_star][0])
+        cA, zA, xA, alpha, gA = gw[i_star][0]
+        p = next(j for j, b in enumerate(alpha) if b == 1)
+        rem_alpha = [alpha[j] for j in range(my) if j != p]
+
+        def _xf(w: tuple, lim: int) -> tuple:
+            cw, zw, xw, yw, g_vec = w
+            yp = yw[p]
+            nc, nz, nx_v = cw, zw[:], xw[:]
+            ny = [yw[j] for j in range(my) if j != p]
+            if yp:
+                nc ^= cA
+                nz = [a ^ b for a, b in zip(nz, zA)]
+                nx_v = [a ^ b for a, b in zip(nx_v, xA)]
+                ny = [a ^ b for a, b in zip(ny, rem_alpha)]
+            ng = []
+            for r in range(lim):
+                if r == i_star:
+                    continue
+                bit = g_vec[r]
+                if r < i_star and yp:
+                    bit ^= gA[r]
+                ng.append(bit)
+            return (nc, nz, nx_v, ny, ng)
+
+        ngates = [(_xf(Lw, idx), _xf(Rw, idx)) for idx, (Lw, Rw) in enumerate(gw) if idx != i_star]
+        nout = _xf(out_w, len(gw))
+        new_P = [P_tts[j] ^ (P_tts[p] if alpha[j] else 0) for j in range(my) if j != p]
+        return ngates, nout, new_P
+
+    def _build_horner_mux(Dz: int, nx: int) -> Tuple[list, tuple, List[int]]:
+        subs = [S for S in range(1, 1 << nx)]
+        sub_idx = {S: idx for idx, S in enumerate(subs)}
+        my = len(subs)
+        gates: list = []
+
+        def _rec(k_dim: int, y_map: Dict[int, int]) -> tuple:
+            if k_dim == 1:
+                yi = y_map[1]
+                Lw = (0, [0] * Dz, [1 if b == 0 else 0 for b in range(nx)], [0] * my, [0] * len(gates))
+                Rw = (0, [0] * Dz, [0] * nx, [1 if j == yi else 0 for j in range(my)], [0] * len(gates))
+                gates.append((Lw, Rw))
+                gid = len(gates) - 1
+                return (0, [0] * Dz, [0] * nx, [0] * my, [1 if r == gid else 0 for r in range(len(gates))])
+            map_lo = {m_k: y_map[m_k] for m_k in range(1, 1 << (k_dim - 1))}
+            map_hi = {m_k: y_map[m_k | (1 << (k_dim - 1))] for m_k in range(1, 1 << (k_dim - 1))}
+            w_lo = _rec(k_dim - 1, map_lo)
+            w_hi = _rec(k_dim - 1, map_hi)
+            w_lo_g = w_lo[4] + [0] * (len(gates) - len(w_lo[4]))
+            yi_top = y_map[1 << (k_dim - 1)]
+            Rw_y = w_hi[3][:]
+            Rw_y[yi_top] ^= 1
+            Lw = (0, [0] * Dz, [1 if b == (k_dim - 1) else 0 for b in range(nx)], [0] * my, [0] * len(gates))
+            Rw = (w_hi[0], w_hi[1][:], w_hi[2][:], Rw_y, w_hi[4][:])
+            gates.append((Lw, Rw))
+            gid = len(gates) - 1
+            out_g = w_lo_g + [0]
+            out_g[gid] ^= 1
+            return (w_lo[0], w_lo[1][:], w_lo[2][:], w_lo[3][:], out_g)
+
+        top_w = _rec(nx, sub_idx)
+        assert len(gates) == (1 << nx) - 1
+        return gates, top_w, subs
+
+    for mode_s in ("xor", "or"):
+        for _ in range(15):
+            Dz, nx = 4, 3
+            mux_g, mux_o, subs = _build_horner_mux(Dz, nx)
+            my = len(subs)
+            while True:
+                g0_g = []
+                for idx in range(3):
+                    Lw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(Dz)], [0] * nx, [0] * my, [rng.getrandbits(1) for _ in range(idx)])
+                    Rw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(Dz)], [0] * nx, [0] * my, [rng.getrandbits(1) for _ in range(idx)])
+                    g0_g.append((Lw, Rw))
+                g0_o = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(Dz)], [0] * nx, [0] * my, [rng.getrandbits(1) for _ in range(3)])
+                tt_g0 = [_eval_zxy(Dz, nx, my, g0_g, g0_o, [(z >> a) & 1 for a in range(Dz)], [0] * nx, [0] * my) for z in range(1 << Dz)]
+                if mode_s == "xor" or not all(tt_g0):
+                    break
+            comb_g = list(g0_g) + [((Lw[0], Lw[1], Lw[2], Lw[3], [0] * 3 + Lw[4]), (Rw[0], Rw[1], Rw[2], Rw[3], [0] * 3 + Rw[4])) for Lw, Rw in mux_g]
+            g0_gp = g0_o[4] + [0] * len(mux_g)
+            mux_gp = [0] * 3 + mux_o[4]
+            if mode_s == "xor":
+                comb_o = (g0_o[0] ^ mux_o[0], g0_o[1], mux_o[2], mux_o[3], [a ^ b for a, b in zip(g0_gp, mux_gp)])
+            else:
+                comb_g.append(((g0_o[0] ^ 1, g0_o[1], [0] * nx, [0] * my, g0_gp), (mux_o[0] ^ 1, [0] * Dz, mux_o[2], mux_o[3], mux_gp)))
+                comb_o = (1, [0] * Dz, [0] * nx, [0] * my, [0] * (len(comb_g) - 1) + [1])
+            P_tts = [sum((1 << xp) for xp in range(1 << nx) if (xp & S) == S) for S in subs]
+            cg, co, cP = comb_g, comb_o, P_tts
+            for rm in range(my, 0, -1):
+                cg, co, cP = _elim_one_y(Dz, nx, rm, cg, co, cP)
+            assert len(cg) == len(comb_g) - my
+            for zp in range(1 << Dz):
+                assert _eval_zxy(Dz, nx, 0, cg, co, [(zp >> a) & 1 for a in range(Dz)], [0] * nx, []) == tt_g0[zp]
+
+    # Constructive Grassmannian Minimax Prefix-Sharing Dual-Wire Reducer on LT-G121 (F_{K_3}: n=3, m=3, S=4 -> <=2(4-3)=2 gates for Q_3):
+    k3_gates = [
+        ((0, [], [1, 0, 1], [1, 1, 0], []), (0, [], [1, 1, 0], [0, 0, 0], [])),
+        ((0, [], [0, 0, 0], [0, 1, 1], [0]), (0, [], [1, 0, 1], [0, 1, 1], [0])),
+        ((0, [], [0, 0, 0], [1, 1, 0], [0, 0]), (0, [], [1, 1, 0], [0, 0, 0], [0, 0])),
+        ((0, [], [1, 0, 0], [0, 0, 0], [1, 0, 1]), (1, [], [1, 0, 0], [1, 0, 0], [1, 1, 0])),
+    ]
+    k3_out = (0, [], [0, 0, 0], [0, 0, 0], [0, 0, 0, 1])
+    k3_P = [
+        sum((1 << xp) for xp in range(8) if (xp & 3) == 3),
+        sum((1 << xp) for xp in range(8) if (xp & 6) == 6),
+        sum((1 << xp) for xp in range(8) if (xp & 5) == 5),
+    ]
+    cg_k3, co_k3, cP_k3 = k3_gates, k3_out, k3_P
+    for rm in (3, 2):
+        cg_k3, co_k3, cP_k3 = _elim_one_y(0, 3, rm, cg_k3, co_k3, cP_k3)
+    assert len(cg_k3) == 2 and len(cP_k3) == 1 and cP_k3[0] not in (0, 0xFF)
+    j_star = next(idx for idx, (Lw, Rw) in enumerate(cg_k3) if Lw[3][0] or Rw[3][0])
+    gw_1 = list(cg_k3)
+    Lw_j, Rw_j = gw_1[j_star]
+    if Lw_j[3][0] and Rw_j[3][0]:
+        nA = (Lw_j[0] ^ Rw_j[0] ^ 1, [], [a ^ b for a, b in zip(Lw_j[2], Rw_j[2])], [0], [a ^ b for a, b in zip(Lw_j[4], Rw_j[4])])
+        gw_1[j_star] = (Rw_j, nA)
+    elif Rw_j[3][0]:
+        gw_1[j_star] = (Rw_j, Lw_j)
+    A_w, B_w = gw_1[j_star]
+    assert A_w[3][0] == 1 and B_w[3][0] == 0
+    synth_gates = [(
+        (Lw[0], [], Lw[2][:], [], Lw[4][:]),
+        (Rw[0], [], Rw[2][:], [], Rw[4][:]),
+    ) for Lw, Rw in gw_1[:j_star]]
+
+    def _sub_branch(c_bit: int) -> Tuple[List[int], tuple]:
+        wire_map: Dict[int, tuple] = {}
+        for r in range(j_star):
+            wire_map[r] = (0, [], [0] * 3, [], [1 if k == r else 0 for k in range(len(synth_gates))])
+        if c_bit == 0:
+            wire_map[j_star] = (0, [], [0] * 3, [], [0] * len(synth_gates))
+        else:
+            wire_map[j_star] = (B_w[0], [], B_w[2][:], [], B_w[4][:] + [0] * (len(synth_gates) - j_star))
+
+        def _eval_w_sym(w_in: tuple, lim: int) -> tuple:
+            cw, _, xw, yw, gw_v = w_in
+            nc = cw ^ (yw[0] & (A_w[0] ^ c_bit))
+            nx_v = [xw[b] ^ (yw[0] & A_w[2][b]) for b in range(3)]
+            ng_v = [0] * len(synth_gates)
+            if yw[0]:
+                for r in range(j_star):
+                    ng_v[r] ^= A_w[4][r]
+            for r in range(lim):
+                if gw_v[r]:
+                    rc, _, rx, _, rg = wire_map[r]
+                    nc ^= rc
+                    nx_v = [a ^ b for a, b in zip(nx_v, rx)]
+                    for k in range(len(rg)):
+                        ng_v[k] ^= rg[k]
+            return (nc, [], nx_v, [], ng_v)
+
+        for idx_g in range(j_star + 1, len(gw_1)):
+            sL = _eval_w_sym(gw_1[idx_g][0], idx_g)
+            sR = _eval_w_sym(gw_1[idx_g][1], idx_g)
+            cur_len = len(synth_gates)
+            sL = (sL[0], [], sL[2], [], sL[4] + [0] * (cur_len - len(sL[4])))
+            sR = (sR[0], [], sR[2], [], sR[4] + [0] * (cur_len - len(sR[4])))
+            synth_gates.append((sL, sR))
+            ngid = len(synth_gates) - 1
+            wire_map[idx_g] = (0, [], [0] * 3, [], [1 if k == ngid else 0 for k in range(len(synth_gates))])
+        out_sym = _eval_w_sym(co_k3, len(gw_1))
+        return [], (out_sym[0], [], out_sym[2], [], out_sym[4] + [0] * (len(synth_gates) - len(out_sym[4])))
+
+    _, out_b0 = _sub_branch(0)
+    _, out_b1 = _sub_branch(1)
+    tot_synth = len(synth_gates)
+    out_b0_g = out_b0[4] + [0] * (tot_synth - len(out_b0[4]))
+    out_b1_g = out_b1[4] + [0] * (tot_synth - len(out_b1[4]))
+    q3_out = (out_b0[0] ^ out_b1[0], [], [a ^ b for a, b in zip(out_b0[2], out_b1[2])], [], [a ^ b for a, b in zip(out_b0_g, out_b1_g)])
+    assert tot_synth <= 2 * (4 - 3)
+    for xp in range(8):
+        assert _eval_zxy(0, 3, 0, synth_gates, q3_out, [], [(xp >> b) & 1 for b in range(3)], []) == ((cP_k3[0] >> xp) & 1)
+
+    # 4. Theorem 3AP.2(b): F_{Inv-bil, n} orbit uniformity & degree n - 1 across all 2^n - 1 nonzero fibers (n = 3, 4, 5)
+    for n_f, poly in ((3, 0b1011), (4, 0b10011), (5, 0b100101)):
+        sz = 1 << n_f
+
+        def _gf_mul(a: int, b: int, p_mod: int = poly, s_mod: int = sz) -> int:
+            res = 0
+            aa, bb = a, b
+            while bb:
+                if bb & 1:
+                    res ^= aa
+                aa <<= 1
+                if aa & s_mod:
+                    aa ^= p_mod
+                bb >>= 1
+            return res
+
+        def _gf_pow(a: int, e: int) -> int:
+            res, base = 1, a
+            while e:
+                if e & 1:
+                    res = _gf_mul(res, base)
+                base = _gf_mul(base, base)
+                e >>= 1
+            return res
+
+        def _gf_tr(a: int, nf: int = n_f) -> int:
+            acc, cur = 0, a
+            for _ in range(nf):
+                acc ^= cur
+                cur = _gf_mul(cur, cur)
+            return acc & 1
+
+        invs = [_gf_pow(x, sz - 2) for x in range(sz)]
+        for c_el in range(1, sz):
+            anf = [_gf_tr(_gf_mul(c_el, invs[x])) for x in range(sz)]
+            for b in range(n_f):
+                st = 1 << b
+                for msk in range(sz):
+                    if msk & st:
+                        anf[msk] ^= anf[msk ^ st]
+            assert max(bin(msk).count("1") for msk, val in enumerate(anf) if val == 1) == n_f - 1
+
+    # 5. Theorem 3AP.3: Odd-k Greedy Dyadic Mux Mobius Packing for n = 2..20
+    for n_t in range(2, 21):
+        L_t = 1 << n_t
+        D0_t = 2 * n_t if L_t > 2 * n_t else 2
+        R_t = L_t - D0_t
+        rem = R_t
+        blks: List[int] = []
+        while rem > 0:
+            kb = 1
+            kc = 1
+            while (1 << kc) + kc - 1 <= rem:
+                kb = kc
+                kc += 2
+            blks.append(kb)
+            rem -= (1 << kb) + kb - 1
+        M_odd = sum((1 << k) - 1 for k in blks)
+        assert rem == 0 and R_t - M_odd == sum(blks) <= len(blks) * n_t
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -29901,7 +30308,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..66.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G121 & THM-21.1..67.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
