@@ -11,7 +11,9 @@ second chart has coordinates `(t,z)` centered at an exit. We ask for a
 single smooth timelike crossing, straightened to the t-axis.
 
 Compare the endpoint problem of Sbierski (arXiv:2409.18838, §3),
-Li (hexagon:2612.01346v1), and Iarochkin–Mamleev–Solganik–Yurov
+Li (hexagon:2612.01346v1, Corollary 4.4 and hexagon:2612.02652v1,
+Theorem 9.2 and Corollary 9.3), Cameron–Sbierski (arXiv:2511.13422,
+p. 2) and Iarochkin–Mamleev–Solganik–Yurov
 (doi:10.5281/zenodo.25620798, Theorem 3.1). There is no global
 hypothesis on the collar or the development, no requirement on the
 rest of the overlap near the endpoint, and no estimate of the boost.
@@ -105,7 +107,8 @@ def Claim.null_face_attachment : Prop :=
   ∀ (g : Optical) (Y : Chart) (m : Event → Chart.Form) (C : ℝ), 1 ≤ C →
     OpticalBounds g C → longitudinal g → Target m C → Overlap g Y m →
     attaches Y ∧
-      (g.admissible → IntegrableOn (fun y => ‖fderiv ℝ m y‖ ^ 2) Y.target →
+      (g.admissible → (∃ ε : ℝ, 0 < ε ∧
+        IntegrableOn (fun y => ‖fderiv ℝ m y‖ ^ 2) (Y.target ∩ ball 0 ε)) →
         g.finitePatch)
 
 end TruthMines.Results.NullFaceAttachment
