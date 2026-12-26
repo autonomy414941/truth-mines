@@ -186,3 +186,15 @@ For clarity we use nested intersections. Choose z_j increasing with limiting com
 Indeed for fixed j_0 these sets decrease with k. Their zero-frequency matrices are dominated in positive semidefinite order by the one for Omega_{z_k}. Each fixed test has vanishing limiting mass by domination by that same last condition. If (8) failed we could take k and Q going to infinity with a single weak profile after subselection, and majorize by any earlier fixed intersection. Section 4 applies verbatim. This avoids any exchange of the two limits or assumption of uniformity in a moving test vector.
 
 For each finite intersection the complementary limiting target mass is at most sum_{j>=j_0} 2^{-j} times the total mass. On the intersection apply Cauchy and (8). Off it apply Cauchy and the unsifted bound. Take Q to infinity first, then k, then j_0. This proves (6).
+
+## 7. Prime and almost-prime columns
+
+For every fixed nonnegative integer r the same o(X) norm bound (2) holds with the set of n replaced by
+
+    #{p prime : v_p(n)=1} <= r.
+
+In particular the operator with n restricted to primes obeys it. To see this take all primes outside the fixed exceptions. Condition (1) now follows by diagonal Rankin theory and the higher-power estimate for GL(2), and for unitary Eisenstein by the two character factors and Hecke nonvanishing (or apply diagonal Rankin theory to the character sum). Use the nested periodic conditions sum_{p in R} I_p(n)<=r. In each spectral component the Bernoulli count has mean tending to infinity and variance at most its mean. Hence each fixed test has vanishing mass, even after discarding its finitely many level primes. For the complete means majorize by
+
+    2^r prod_{p in R} (1-I_p(n)/2).
+
+The exponent-zero diagonal contributes 1-1/(2p)+1/(2p^2), other diagonal bounds are <=1-1/p, and the only possible unequal exponent row contribution is <=1/(2p^{3/2}) as in section 1. Thus the zero-frequency norm tends to zero and section 4 finishes. This application has no Artin hypothesis.
