@@ -122,7 +122,7 @@ theorem jacobiCircle_charge_mass (δ : ℂ) (hδ : -(1/2:ℝ)<δ.re) :
     (Filter.Eventually.of_forall hnon),complexCauchyPower_integral (δ+1) hA,← ENNReal.ofReal_mul (by positivity)]
   congr 1
   unfold jacobiChargeNormalizer
-  simp only [zero_add,Complex.add_re,Complex.one_re,Real.Gamma_one,one_mul]
+  simp only [zero_add,Complex.add_re,Complex.one_re,Complex.ofReal_one,Real.Gamma_one,one_mul]
   have hΓ : ‖Complex.Gamma (δ+1)‖≠0 := norm_ne_zero_iff.mpr
     (Complex.Gamma_ne_zero_of_re_pos (by linarith : 0<(δ+1).re))
   have hp : (2:ℝ)^(2*δ.re)*2^(-(2*(δ.re+1)-1))=2⁻¹ := by
@@ -294,8 +294,10 @@ private theorem diskPolar_radial_integral (k : ℝ) (δ : ℂ) (hk : 0<k)
     mul_nonneg (div_nonneg hk.le Real.pi_pos.le) (Real.exp_pos _).le
   have hcoefβ : 0≤k/π*ProbabilityTheory.beta (k+2*δ.re+1) k :=
     mul_nonneg (div_nonneg hk.le Real.pi_pos.le) hβ.le
-  rw [show k+2*δ.re=(k+2*δ.re+1)-1 by ring,hB,
-    halfAngleNode_shift θ,charge_polar_shift (δ+(k:ℂ)) R θ hR hθ,
+  have hB' : (∫⁻ r in Set.Ioo (0:ℝ) R,ENNReal.ofReal (r^(k+2*δ.re)*(R-r)^(k-1)))=
+      ENNReal.ofReal (R^(k+2*δ.re+1+k-1)*ProbabilityTheory.beta (k+2*δ.re+1) k) := by
+    simpa only [add_sub_cancel] using hB
+  rw [hB',halfAngleNode_shift θ,charge_polar_shift (δ+(k:ℂ)) R θ hR hθ,
     ← ENNReal.ofReal_mul hcoef,← ENNReal.ofReal_mul hcoefβ]
   congr 1
   simp only [Complex.add_re,Complex.ofReal_re,Complex.add_im,Complex.ofReal_im,add_zero]
@@ -360,7 +362,7 @@ theorem jacobiDisk_charge_mass (k : ℝ) (δ : ℂ) (hk : 0<k) (hδ : -(1/2:ℝ)
   rw [← mul_assoc,← ENNReal.ofReal_mul hc,← ENNReal.ofReal_mul (mul_nonneg hc Real.pi_pos.le)]
   congr 1
   unfold jacobiChargeNormalizer ProbabilityTheory.beta
-  simp only [zero_add,Complex.add_re,Complex.ofReal_re,Real.Gamma_one,one_mul]
+  simp only [zero_add,Complex.add_re,Complex.ofReal_re,Complex.ofReal_one,Real.Gamma_one,one_mul]
   rw [show ((1:ℂ)+ (δ+(k:ℂ)))=((k+1:ℝ):ℂ)+δ by push_cast;ring,
     show 1+2*(δ.re+k)=k+2*δ.re+1+k by ring,
     show k+2*δ.re+1=k+1+2*δ.re by ring,
