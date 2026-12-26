@@ -32,14 +32,14 @@ theorem timeSection_germ_regular (x : T) :
   let a := j.appTop t
   let e := Scheme.ΓSpecIso (CommRingCat.of (extendedRees (I.ideal U)))
   have ha : a ∈ nonZeroDivisors Γ(((gluing I).cover.X U : Scheme.{u}),⊤) :=
-    regular_of_injective e.hom.hom e.commRingCatIsoToRingEquiv.injective a
+    mem_nonZeroDivisors_of_injective (f := e.hom.hom) e.commRingCatIsoToRingEquiv.injective
       (by rw [show e.hom a = parameter (I.ideal U) from timeSection_chart I U]
           exact isRegular_iff_mem_nonZeroDivisors.mp (parameter_regular _))
   have hh := affine_germ_regular a ha y
   have H : (j.stalkMap y) ((T).presheaf.germ ⊤ (j y) trivial t) ∈ nonZeroDivisors (((gluing I).cover.X U).presheaf.stalk y) := by
     rw [Scheme.Hom.germ_stalkMap_apply]
     exact hh
-  have hr := regular_of_injective (j.stalkMap y).hom (asIso (j.stalkMap y)).commRingCatIsoToRingEquiv.injective _ H
+  have hr := mem_nonZeroDivisors_of_injective (f := (j.stalkMap y).hom) (asIso (j.stalkMap y)).commRingCatIsoToRingEquiv.injective H
   exact h ▸ hr
 
 end
