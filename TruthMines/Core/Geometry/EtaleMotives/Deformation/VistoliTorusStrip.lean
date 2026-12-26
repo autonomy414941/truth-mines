@@ -41,9 +41,9 @@ local notation "zP" => pullback.snd (p) (qB)
 local notation "Δ" => CycleDimensionFunction.ofField (w)
 local notation "δ" => (Δ).onOpen (jS)
 local notation "ε" => (δ).onClosed (d)
-local instance : AlgebraicGeometry.IsNoetherian F := noetherian_of_immersion (m)
-local instance : AlgebraicGeometry.IsNoetherian S := noetherian_of_immersion (jS)
-local instance : AlgebraicGeometry.IsNoetherian P := noetherian_of_immersion (d)
+local instance vistoliTorusStripInst44 : AlgebraicGeometry.IsNoetherian F := noetherian_of_immersion (m)
+local instance vistoliTorusStripInst45 : AlgebraicGeometry.IsNoetherian S := noetherian_of_immersion (jS)
+local instance vistoliTorusStripInst46 : AlgebraicGeometry.IsNoetherian P := noetherian_of_immersion (d)
 
 theorem vistoliStrip_flat {T : Scheme.{u}} (h : T ⟶ Z) : Flat (pullback.snd (p) h) := by
   have : Flat (p) := by rw [productInclusion_toOriginal]; infer_instance

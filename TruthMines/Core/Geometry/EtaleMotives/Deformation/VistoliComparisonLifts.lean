@@ -36,8 +36,8 @@ local notation "f" => vistoliFaceComparison A B
 local notation "v" => vistoliIteratedConeInclusion A B
 local notation "δ" => (CycleDimensionFunction.ofField (w)).onClosed (m)
 local notation "j" => fromLeft (pA) (qB) (productInclusion A s)
-local instance : AlgebraicGeometry.IsNoetherian F := noetherian_of_immersion (m)
-local instance : AlgebraicGeometry.IsNoetherian (pullback (productInclusion A s ≫ (pA)) (qB)) :=
+local instance vistoliComparisonLiftsInst39 : AlgebraicGeometry.IsNoetherian F := noetherian_of_immersion (m)
+local instance vistoliComparisonLiftsInst40 : AlgebraicGeometry.IsNoetherian (pullback (productInclusion A s ≫ (pA)) (qB)) :=
   noetherian_of_immersion (j)
 
 theorem vistoliFace_base : (m) ≫ (w) = pullback.snd (pA) (qB) ≫ (qB) ≫ s := by

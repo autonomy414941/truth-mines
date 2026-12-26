@@ -37,10 +37,10 @@ local notation "δ" => (Δ).onOpen (jS)
 local notation "ε" => (Δ).onOpen (jU)
 local notation "δB" => CycleDimensionFunction.ofField ((pB) ≫ s)
 local notation "εB" => (δB).onOpen (jB)
-local instance : AlgebraicGeometry.IsNoetherian S := noetherian_of_immersion (jS)
-local instance : AlgebraicGeometry.IsNoetherian U := noetherian_of_immersion (jU)
+local instance vistoliStripLiftsInst40 : AlgebraicGeometry.IsNoetherian S := noetherian_of_immersion (jS)
+local instance vistoliStripLiftsInst41 : AlgebraicGeometry.IsNoetherian U := noetherian_of_immersion (jU)
 attribute [local instance] vistoliStrip_flat
-local instance : Flat (uA) := by
+local instance vistoliStripLiftsInst43 : Flat (uA) := by
   have : Flat (q) := by rw [productInclusion_toOriginal]; infer_instance
   infer_instance
 
@@ -98,7 +98,7 @@ theorem vistoliStripOpenPull_restrict (n : ℤ) (x : ChowGroup δB n) :
     apply Subtype.ext
     exact fiberPullCycle_restrict_square (rightSquare (p) (pB) (jB)) a.val
 
-private theorem twoTori_mk (n : ℤ) (a : degreeCycles (.ofField s) n) :
+theorem vistoliTwoTori_mk (n : ℤ) (a : degreeCycles (.ofField s) n) :
     ∃ h, vistoliPullToTwoTori s A B n (QuotientAddGroup.mk a) =
       QuotientAddGroup.mk (⟨fiberPullCycle (uA) (fiberPullCycle (π) a.val),h⟩ : degreeCycles ε (n+1+1)) := by
   unfold vistoliPullToTwoTori
@@ -117,7 +117,7 @@ theorem vistoliTwoTori_viaRight (n : ℤ) (x : ChowGroup (.ofField s) n) :
     obtain ⟨h,v⟩ := pullToPunctured_mk_fiberCycle s B n a
     obtain ⟨_,v'⟩ := ChangeAmbient.flatPresentation_mk (uB) ((jB) ≫ (pB) ≫ s)
       (ofField_onOpen (jB) _) (vistoliTorusRightDim s A B) (vistoliStrip_pure s A (q)) (n+1) (n+1+1) rfl ⟨_,h⟩
-    obtain ⟨_,hx⟩ := twoTori_mk s A B n a
+    obtain ⟨_,hx⟩ := vistoliTwoTori_mk s A B n a
     unfold vistoliStripOpenPull
     rw [v,v',hx]
     apply congrArg (QuotientAddGroup.mk (s := rationalEquivalences ε (n+1+1)))
