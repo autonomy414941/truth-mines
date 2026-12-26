@@ -52,6 +52,21 @@ theorem supportPrime_divisor_restrict (x : X) (hx : x ∈ Set.range i)
   change cycleExtend j (principalCycle f) = cycleRestrict e (cycleExtend l (principalCycle f))
   rw [← h,← cycleExtend_comp,cycleRestrict_extend]
 
+/-- A rational function on an ambient prime divisor whose generic point belongs to
+the closed support gives a principal relation already on that support. -/
+theorem primeFunction_restriction_isRelation (δ : CycleDimensionFunction X) (x : X)
+    (hc : coheight x = 1) (hx : x ∈ Set.range i) (u : (pointClosure X x).carrier.functionFieldˣ) :
+    ∃ c ∈ rationalEquivalences (δ.onClosed i) (δ.dim (genericPoint X)-2), c.val =
+      cycleRestrict ⟨i,i.isClosedEmbedding.injective⟩ ((pointClosure X x).divisor u.val) := by
+  let W := supportPrime i x hx
+  have hg : (δ.onClosed i).dim (W.inclusion (genericPoint W.carrier)) = δ.dim (genericPoint X)-2+1 := by
+    change δ.dim (i (W.inclusion _)) = _
+    rw [show i (W.inclusion (genericPoint W.carrier)) = x from
+      (congrArg (fun m : W.carrier ⟶ X ↦ m (genericPoint W.carrier)) (supportPrime_fac i x hx)).trans (pointClosure_generic x)]
+    have h := δ.step (codimensionOne_covBy_generic hc); omega
+  exact ⟨W.divisorInDegree _ _ hg u.val, AddSubgroup.subset_closure ⟨W,hg,u.val,u.ne_zero,rfl⟩,
+    supportPrime_divisor_restrict i x hx u.val⟩
+
 /-- Every vertical term is a principal divisor *on the support* in the required degree. -/
 theorem verticalCurve_restriction_isRelation (t : Γ(X,⊤)) (ht : t ≠ 0) (f : X.functionFieldˣ)
     (hi : Set.range i = (X.basicOpen t : Set X)ᶜ) (δ : CycleDimensionFunction X) (x : X)
@@ -60,17 +75,9 @@ theorem verticalCurve_restriction_isRelation (t : Γ(X,⊤)) (ht : t ≠ 0) (f :
       cycleRestrict ⟨i,i.isClosedEmbedding.injective⟩ (verticalCurveCycle s t (regularFunctionUnit t ht) f x) := by
   obtain ⟨hn,hc⟩ := (mem_verticalPoints t ht x).mp hx
   have hx' : x ∈ Set.range i := hi ▸ hn
-  let W := supportPrime i x hx'
   let u := primeCurveTameFunction s (pointClosure X x) (by rw [pointClosure_generic]; exact hc) (regularFunctionUnit t ht) f
-  have hg : (δ.onClosed i).dim (W.inclusion (genericPoint W.carrier)) = δ.dim (genericPoint X)-2+1 := by
-    change δ.dim (i (W.inclusion _)) = _
-    rw [show i (W.inclusion (genericPoint W.carrier)) = x from
-      (congrArg (fun m : W.carrier ⟶ X ↦ m (genericPoint W.carrier)) (supportPrime_fac i x hx')).trans (pointClosure_generic x)]
-    have h := δ.step (codimensionOne_covBy_generic hc); omega
-  refine ⟨W.divisorInDegree _ _ hg u.val, AddSubgroup.subset_closure ⟨W,hg,u.val,u.ne_zero,rfl⟩,?_⟩
-  unfold verticalCurveCycle
-  rw [dif_pos ⟨hc,hn⟩]
-  exact supportPrime_divisor_restrict i x hx' u.val
+  simpa only [verticalCurveCycle,dif_pos (show coheight x = 1 ∧ x ∉ X.basicOpen t from ⟨hc,hn⟩)]
+    using primeFunction_restriction_isRelation i δ x hc hx' u
 
 include s in
 /-- The horizontal intersection cycle, restricted back to the closed support, is
