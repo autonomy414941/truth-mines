@@ -191,6 +191,12 @@ private lemma norm_a3_sq_eq {a : ℂ} {u₃ v₃ : ℝ}
   refine ⟨hsq, ?_⟩
   rw [← hsq, Real.sqrt_sq (norm_nonneg a)]
 
+private lemma coordinate_bounds {u v r R : ℝ} (hsq : r ^ 2 = u ^ 2 + v ^ 2)
+    (hr : 0 ≤ r) (h : r ≤ R) : u ≤ R ∧ v ≤ R := by
+  constructor
+  · exact le_trans (show u ≤ r by nlinarith [sq_nonneg v]) h
+  · exact le_trans (show v ≤ r by nlinarith [sq_nonneg u]) h
+
 /-! ## Four-Band Certified Lower Bound for Bloch's Constant -/
 
 /-- **Main Certified Rational Lower Bound for Bloch's Constant**:
@@ -265,18 +271,8 @@ theorem blochConstant_ge_rational :
         have hband_hi : u₃ ^ 2 + v₃ ^ 2 ≤ (((39 : ℤ) : ℝ) / ((50 : ℤ) : ℝ)) ^ 2 := by
           rw [← ha3_sq]
           simpa using (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mpr h3
-        have hu₃_hi : u₃ ≤ ((1 : ℤ) : ℝ) / ((1 : ℤ) : ℝ) := by
-          have hu2 : u₃ ^ 2 ≤ 1 ^ 2 := by
-            have hb : u₃ ^ 2 + v₃ ^ 2 ≤ ((39 : ℝ) / 50) ^ 2 := by simpa using hband_hi
-            nlinarith [sq_nonneg v₃]
-          have : u₃ ≤ 1 := (sq_le_sq₀ hu₃0 (by norm_num)).mp hu2
-          norm_num; exact this
-        have hv₃_hi : v₃ ≤ ((1 : ℤ) : ℝ) / ((1 : ℤ) : ℝ) := by
-          have hv2 : v₃ ^ 2 ≤ 1 ^ 2 := by
-            have hb : u₃ ^ 2 + v₃ ^ 2 ≤ ((39 : ℝ) / 50) ^ 2 := by simpa using hband_hi
-            nlinarith [sq_nonneg u₃]
-          have : v₃ ≤ 1 := (sq_le_sq₀ hv₃0 (by norm_num)).mp hv2
-          norm_num; exact this
+        obtain ⟨hu₃_hi, hv₃_hi⟩ := coordinate_bounds ha3_sq (norm_nonneg _)
+          (R := ((1 : ℤ) : ℝ) / ((1 : ℤ) : ℝ)) (h3.trans (by norm_num))
         simpa [rhoTargetNum, rhoTargetDen] using
           schlicht_disk_of_tree_strip_cert certSden_eq certBTable_eq
             (by norm_num) (by norm_num) minorants_cert_highMidStrip
@@ -302,16 +298,8 @@ theorem blochConstant_ge_rational :
         have hband_hi : u₃ ^ 2 + v₃ ^ 2 ≤ (((33 : ℤ) : ℝ) / ((10 : ℤ) : ℝ)) ^ 2 := by
           rw [← ha3_sq]
           simpa using (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mpr ha3_all
-        have hu₃_hi : u₃ ≤ ((7 : ℤ) : ℝ) / ((2 : ℤ) : ℝ) := by
-          have hu2 : u₃ ^ 2 ≤ ((7 : ℝ) / 2) ^ 2 := by
-            have hb : u₃ ^ 2 + v₃ ^ 2 ≤ ((33 : ℝ) / 10) ^ 2 := by simpa using hband_hi
-            nlinarith [sq_nonneg v₃]
-          simpa using (sq_le_sq₀ hu₃0 (by norm_num)).mp hu2
-        have hv₃_hi : v₃ ≤ ((7 : ℤ) : ℝ) / ((2 : ℤ) : ℝ) := by
-          have hv2 : v₃ ^ 2 ≤ ((7 : ℝ) / 2) ^ 2 := by
-            have hb : u₃ ^ 2 + v₃ ^ 2 ≤ ((33 : ℝ) / 10) ^ 2 := by simpa using hband_hi
-            nlinarith [sq_nonneg u₃]
-          simpa using (sq_le_sq₀ hv₃0 (by norm_num)).mp hv2
+        obtain ⟨hu₃_hi, hv₃_hi⟩ := coordinate_bounds ha3_sq (norm_nonneg _)
+          (R := ((7 : ℤ) : ℝ) / ((2 : ℤ) : ℝ)) (ha3_all.trans (by norm_num))
         simpa [rhoTargetNum, rhoTargetDen] using
           schlicht_disk_of_tree_strip_cert certSden_eq certBTable_eq
             (by norm_num) (by norm_num) minorants_cert_outerStrip

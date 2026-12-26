@@ -1,7 +1,5 @@
 module
 
-
-
 /-!
 # Zero-Mathlib Biased-`Nat` Dual-LP and Primal Branch-and-Bound Core
 
@@ -121,10 +119,14 @@ def sigTailDenLo (K : Nat) : Nat :=
     (Nat.mul (Nat.mul certScaleNat 9975) (Nat.pow 995 (K + 1)))
     (Nat.pow 1000 (K + 3))
 
+/-- Integer denominator shared by radius selection and the Cauchy check. -/
+def cauchyDen (rc_num k : Nat) : Nat :=
+  Nat.mul (Nat.pow rc_num k) (Nat.sub 1000000 (Nat.mul rc_num rc_num))
+
 /-- Closed-form ceiling `⌈S / ((rc / 1000)^k · (1 - (rc / 1000)^2))⌉`. -/
 def cauchyBoundHi (rc_num : Nat) (k : Nat) : Option Nat :=
   if Nat.blt 0 rc_num && Nat.blt rc_num 1000 then
-    let den := Nat.mul (Nat.pow rc_num k) (Nat.sub 1000000 (Nat.mul rc_num rc_num))
+    let den := cauchyDen rc_num k
     if Nat.blt 0 den then
       let num := Nat.mul certScaleNat (Nat.pow 1000 (k + 2))
       some (natDivCeil num den)
@@ -152,10 +154,10 @@ def wMaxNat : Nat := 0x1000000000000000000000000000000000000000000 -- 256 * S
 def scaleMinus1Nat : Nat := 0xffffffffffffffffffffffffffffffffffffffff -- S - 1
 
 def smulBiasedLo (sgn : Bool) (mag uLo uHi : Nat) : Nat :=
-  if sgn then Nat.mul mag uLo else Nat.mul mag (Nat.sub bias2Nat uHi)
+  bif sgn then Nat.mul mag uLo else Nat.mul mag (Nat.sub bias2Nat uHi)
 
 def smulBiasedHi (sgn : Bool) (mag uLo uHi : Nat) : Nat :=
-  if sgn then Nat.mul mag uHi else Nat.mul mag (Nat.sub bias2Nat uLo)
+  bif sgn then Nat.mul mag uHi else Nat.mul mag (Nat.sub bias2Nat uLo)
 
 def linCombDivLo (s1 : Bool) (m1 : Nat) (s2 : Bool) (m2 den denB m12B u1Lo u1Hi u2Lo u2Hi : Nat) :
     Nat :=
@@ -176,14 +178,14 @@ def linCombDivHi (s1 : Bool) (m1 : Nat) (s2 : Bool)
     den
 
 def scaleSignedLo (wLo wHi reLo : Nat) : Nat :=
-  if Nat.ble biasNat reLo then
+  bif Nat.ble biasNat reLo then
     Nat.add biasNat (Nat.div (Nat.mul wLo (Nat.sub reLo biasNat)) certScaleNat)
   else
     Nat.sub biasNat
       (Nat.div (Nat.add (Nat.mul wHi (Nat.sub biasNat reLo)) scaleMinus1Nat) certScaleNat)
 
 def scaleSignedHi (wLo wHi reHi : Nat) : Nat :=
-  if Nat.ble biasNat reHi then
+  bif Nat.ble biasNat reHi then
     Nat.add biasNat
       (Nat.div (Nat.add (Nat.mul wHi (Nat.sub reHi biasNat)) scaleMinus1Nat) certScaleNat)
   else
@@ -211,7 +213,7 @@ def addRowInPlace
     let npyHi := linCombDivHi szy mzy szx mzx denZ denZm1 denZB mzzB pxLo pxHi pyLo pyHi
     let nwLo := Nat.div (Nat.mul wLo rhoNum) 1000
     let nwHi := Nat.div (Nat.add (Nat.mul wHi rhoNum) 999) 1000
-    if Nat.ble aBoundLoNat aLo && Nat.ble aLo aHi && Nat.ble aHi aBoundHiNat &&
+    bif Nat.ble aBoundLoNat aLo && Nat.ble aLo aHi && Nat.ble aHi aBoundHiNat &&
         Nat.ble pBoundLoNat pxLo && Nat.ble pxLo pxHi && Nat.ble pxHi pBoundHiNat &&
         Nat.ble pBoundLoNat pyLo && Nat.ble pyLo pyHi && Nat.ble pyHi pBoundHiNat &&
         Nat.ble nLo nHi && Nat.ble npxLo npxHi && Nat.ble npyLo npyHi then
@@ -303,23 +305,30 @@ def checkThirdCoeffUpperCached (K : Nat) (sden : Nat) (bTable : List Nat) (rows 
     | none => false
   else false
 
-/-- Incremental lockstep `w_k + q_k` for `w_k = r^(k + 1) / (k + 1)` (`k = 0..K`),
-also returning `rHi^(K + 2)`. -/
-def buildIntegralDList (r_num r_den : Nat) :
+/-- Add successive enclosed powers divided by `D k` to the dual coefficients,
+and return the upper endpoint of the next power. The initial interval and
+divisor distinguish the point and integral evaluations. -/
+def buildPowerDList (r_num r_den : Nat) (D : Nat → Nat) :
     Nat → Nat → Nat → List (Nat × Nat) → Option (List (Nat × Nat) × Nat)
   | _, _, rHi, [] => some ([], rHi)
   | k, rLo, rHi, (qLo, qHi) :: qs =>
-    let wLo := Nat.div rLo (k + 1)
-    let wHi := natDivCeil rHi (k + 1)
+    let wLo := Nat.div rLo (D k)
+    let wHi := natDivCeil rHi (D k)
     let dLo := Nat.add qLo wLo
     let dHi := Nat.add qHi wHi
     if Nat.ble dLo dHi && Nat.ble dHi bias2Nat then
       let nrLo := Nat.div (Nat.mul rLo r_num) r_den
       let nrHi := natDivCeil (Nat.mul rHi r_num) r_den
-      match buildIntegralDList r_num r_den (k + 1) nrLo nrHi qs with
+      match buildPowerDList r_num r_den D (k + 1) nrLo nrHi qs with
       | none => none
       | some (rest, rEndHi) => some ((dLo, dHi) :: rest, rEndHi)
     else none
+
+/-- Incremental lockstep `w_k + q_k` for `w_k = r^(k + 1) / (k + 1)` (`k = 0..K`),
+also returning `rHi^(K + 2)`. -/
+def buildIntegralDList (r_num r_den : Nat) :
+    Nat → Nat → Nat → List (Nat × Nat) → Option (List (Nat × Nat) × Nat) :=
+  buildPowerDList r_num r_den (fun k => k + 1)
 
 def evalIntegralMinorantCached (K : Nat) (sden : Nat) (bTable : List Nat)
     (r_num r_den : Nat) (rows : List RowSpec) : Option (Int × Int × Int) :=
@@ -356,18 +365,8 @@ def evalIntegralMinorantCached (K : Nat) (sden : Nat) (bTable : List Nat)
 
 /-- Incremental lockstep `x^k + q_k` (`k = 0..K`), also returning `xHi^(K + 1)`. -/
 def buildPointDList (x_num x_den : Nat) :
-    Nat → Nat → List (Nat × Nat) → Option (List (Nat × Nat) × Nat)
-  | _, xHi, [] => some ([], xHi)
-  | xLo, xHi, (qLo, qHi) :: qs =>
-    let dLo := Nat.add qLo xLo
-    let dHi := Nat.add qHi xHi
-    if Nat.ble dLo dHi && Nat.ble dHi bias2Nat then
-      let nxLo := Nat.div (Nat.mul xLo x_num) x_den
-      let nxHi := natDivCeil (Nat.mul xHi x_num) x_den
-      match buildPointDList x_num x_den nxLo nxHi qs with
-      | none => none
-      | some (rest, xEndHi) => some ((dLo, dHi) :: rest, xEndHi)
-    else none
+    Nat → Nat → List (Nat × Nat) → Option (List (Nat × Nat) × Nat) :=
+  buildPowerDList x_num x_den (fun _ => 1) 0
 
 def evalPointLowerCached (K : Nat) (sden : Nat) (bTable : List Nat)
     (b3_num b3_den x_num x_den : Nat) (rows : List RowSpec) : Option Int :=
@@ -664,24 +663,56 @@ def transverse (s : Int) : Nat :=
   let step := fun x => Nat.div (Nat.add x (Nat.div q x)) 2
   step (step (step (step (step primalScaleNat))))
 
-/-- Decode a terminal arc and advance past its tag and index. The upper endpoint
-at the origin is exact. Round other upper endpoints up by one unit. -/
-def unpackLeaf (s : PVal) (code : Nat) : PArcTree × Nat :=
-  let i := Nat.div (Nat.mod code 128) 2
+/-- The upper endpoint at the origin is exact. Round all other upper
+endpoints up by one unit. -/
+def leafAt (s : PVal) (i : Nat) : PArcTree :=
   let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
-  (.leaf i i (.ofNat (transverse s.hi)) (.ofNat hi), Nat.div code 128)
+  .leaf i i (.ofNat (transverse s.hi)) (.ofNat hi)
 
-/-- Read a preorder code, low bit first. A zero denotes a split, a one is followed
-by six bits of minorant index. The second projection is the unread suffix. At the
-depth bound the node is always a leaf. -/
-def unpack : Nat → PVal → Nat → PArcTree × Nat
-  | 0, s, code => unpackLeaf s code
-  | d + 1, s, code =>
-    if Nat.beq (Nat.mod code 2) 1 then unpackLeaf s code
+/-- Decode a terminal arc and advance past its tag and index. -/
+def unpackLeaf (s : PVal) (code : Nat) : PArcTree × Nat :=
+  (leafAt s (Nat.div (Nat.mod code 128) 2), Nat.div code 128)
+
+/-- Read a dyadic tree and return both the unread suffix and the last index.
+Only leaf coding varies between single arcs and a stream of eight octants. -/
+def readArc (finish : PVal → Nat → Nat → PArcTree × Nat × Nat) :
+    Nat → PVal → Nat → Nat → PArcTree × Nat × Nat
+  | 0, s, code, prev => finish s code prev
+  | d + 1, s, code, prev =>
+    bif Nat.beq (Nat.mod code 2) 1 then finish s code prev
     else
-      let l := unpack d s.leftHalf (Nat.div code 2)
-      let r := unpack d s.rightHalf l.2
+      let l := readArc finish d s.leftHalf (Nat.div code 2) prev
+      let r := readArc finish d s.rightHalf l.2.1 l.2.2
       (.split l.1 r.1, r.2)
+
+/-- Read an individual preorder code, low bit first. A zero denotes a split,
+a one is followed by six bits of minorant index. -/
+def unpack : Nat → PVal → Nat → PArcTree × Nat := fun d s code =>
+  let t := readArc (fun v w i => let a := unpackLeaf v w; (a.1, a.2, i)) d s code 0
+  (t.1, t.2.1)
+
+/-- A terminal in the stream uses low bits `01` to repeat the index and
+`11` followed by six bits to set it. Use the same transverse witnesses as
+for an individual arc. -/
+def readRun (s : PVal) (code prev : Nat) : PArcTree × Nat × Nat :=
+  let change := Nat.beq (Nat.mod code 4) 3
+  let i := bif change then Nat.div (Nat.mod code 256) 4 else prev
+  let tail := Nat.div code (bif change then 256 else 4)
+  (leafAt s i, tail, i)
+
+/-- Read the octants in checker order, carrying the last index across boundaries. -/
+def octants (bits : Nat) : POctantTrees :=
+  let arc := fun w : Nat × Nat => readArc readRun 9 pArcRoot w.1 w.2
+  let a := arc (bits, 0)
+  let b := arc a.2
+  let c := arc b.2
+  let d := arc c.2
+  let e := arc d.2
+  let f := arc e.2
+  let g := arc f.2
+  let h := arc g.2
+  ⟨a.1, b.1, c.1, d.1, e.1, f.1, g.1, h.1⟩
+
 
 end PArcTree
 
@@ -689,6 +720,54 @@ end PArcTree
 def PPrimalTree.box (cx cy radius : Int) (a b c d e f g h : Nat) : PPrimalTree :=
   let arc := fun code => (PArcTree.unpack 9 pArcRoot code).1
   .leaf (.certified cx cy radius ⟨arc a, arc b, arc c, arc d, arc e, arc f, arc g, arc h⟩)
+
+namespace PPrimalTree
+
+/-- Three ten-hex-digit fields (low to high) give the first coordinate,
+the magnitude of the nonpositive second coordinate and the radius, all
+at primal scale. The remaining bits describe the eight octants. -/
+def readBox (w : Nat) : PPrimalTree :=
+  let coord := fun n => Int.ofNat (Nat.mod n primalScaleNat)
+  let y := Nat.div w primalScaleNat
+  let r := Nat.div y primalScaleNat
+  .leaf (.certified (coord w) (Int.neg (coord y)) (coord r)
+    (PArcTree.octants (Nat.div r primalScaleNat)))
+
+/-- One digit for each kind of terminal other than a box. The linear cuts
+share the denominator and first direction parameter. -/
+def cut (tag : Nat) : PPrimalLeaf :=
+  match tag with
+  | 4 => .bandLoOut
+  | 5 => .bandHiOut
+  | 6 => .linearCut 8 1000 64 64
+  | 7 => .linearCut 15 1000 64 64
+  | 8 => .linearCut 30 1000 64 64
+  | 9 => .linearCut 60 1000 64 64
+  | 10 => .linearCut 110 1000 64 64
+  | 11 => .linearCut 110 1000 64 71
+  | _ => .linearCut 110 1000 64 58
+
+/-- Read preorder digits from the low end. A split reads its two children,
+a box consumes one word and all other terminals are self-contained. -/
+def readNode : Nat → Nat → List Nat → PPrimalTree × Nat × List Nat
+  | 0, code, ws => (.leaf .bandLoOut, code, ws)
+  | d + 1, code, ws =>
+    let tag := Nat.mod code 16
+    let tail := Nat.div code 16
+    bif Nat.blt tag 3 then
+      let l := readNode d tail ws
+      let r := readNode d l.2.1 l.2.2
+      (.split tag l.1 r.1, r.2)
+    else bif Nat.beq tag 3 then (readBox (ws.headD 0), tail, ws.tail)
+    else (.leaf (cut tag), tail, ws)
+
+/-- This only supplies a candidate. Even malformed data or exhausted fuel
+must produce a tree accepted by `checkPPrimalTree` in the kernel. -/
+def fromWords (digits : Nat) (boxes : List Nat) : PPrimalTree :=
+  (readNode 32 digits boxes).1
+
+end PPrimalTree
+
 
 def pBandRoot (rootHiNum rootHiDen : Int) : PVal × PVal × PVal :=
   let hiP := divCeil (fastMulInt rootHiNum primalScale) rootHiDen
@@ -743,6 +822,10 @@ structure PrimalShard (ms : List (Int × Int × Int)) (a b c d p q : Int) (x y z
   ok : checkPPrimalTree ms a b c d p q tree x y z = true
 
 namespace PrimalShard
+
+/-- Subtree domains have endpoints at integer multiples of one dyadic step. -/
+abbrev gridInterval (step i j : Nat) : PVal :=
+  ⟨.ofNat (Nat.mul i step), .ofNat (Nat.mul j step)⟩
 
 variable {ms : List (Int × Int × Int)} {a b c d p q : Int} {x y z : PVal}
 
