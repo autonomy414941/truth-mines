@@ -265,7 +265,7 @@ theorem regularized_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ)
     congrArg (fun x : ℝ => a * x * (θ 0^2+θ 1^2+θ 2^2)) h4,
     congrArg (fun x : ℝ => f^2 * x * (θ 0^2+θ 1^2+θ 2^2)) ha,
     congrArg (fun x : ℝ => a * x * (A.scalarCurvature p)/2) h4,
-    congrArg (fun x : ℝ => x * (A.scalarCurvature p)/2) ha]
+    congrArg (fun x : ℝ => f^2 * x * (A.scalarCurvature p)/2) ha]
 
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin

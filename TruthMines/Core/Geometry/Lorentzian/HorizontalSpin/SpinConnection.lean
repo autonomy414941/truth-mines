@@ -36,6 +36,10 @@ theorem cliff_eq (i : Fin 3) : cliff i =
     ![(⟨0,1,0,0⟩ : Spinor), (⟨0,0,1,0⟩ : Spinor), (⟨0,0,0,1⟩ : Spinor)] i := by
   fin_cases i <;> ext <;> simp [cliff,symbol,Pi.single_apply]
 
+/-- Linear Clifford symbol in the three orthonormal generators. -/
+theorem symbol_component_sum (v : Triple) : symbol v = ∑ i, v i • cliff i := by
+  ext <;> simp [Fin.sum_univ_three,cliff_eq,symbol]
+
 theorem spinLift_expand (v : Triple) :
     spinLift v = (v 0 / 2) • cliff 0 + (v 1 / 2) • cliff 1 + (v 2 / 2) • cliff 2 := by
   ext <;> simp [spinLift, symbol, cliff_eq] <;> ring
@@ -59,14 +63,21 @@ theorem along_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (j : Fin 3) :
     (A.frame_smooth j).contMDiffOn
   exact (contMDiffOn_univ.mp h).clm_bundle_apply hX
 
-theorem gamma_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (i j : Fin 3) :
-    SmoothReal (fun p => A.gamma p (X p) i j) := by
+theorem pairField_smooth (X Y : Field) (hX : CMDiff ∞ (T% X))
+    (hY : CMDiff ∞ (T% Y)) : SmoothReal (A.g.pairField X Y) := by
   intro p
   have h : ContMDiffAt I₀ (I₀.prod 𝓘(ℝ,ℝ)) ∞
-      (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q
-        (A.g.form q (CurvatureOperator.along A.cov X (A.frame j) q) (A.frame i q))) p :=
-    (A.g.smooth_form p).clm_bundle_apply₂ (A.along_smooth X hX j p) (A.frame_smooth i p)
+      (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q (A.g.form q (X q) (Y q))) p :=
+    (A.g.smooth_form p).clm_bundle_apply₂ (hX p) (hY p)
   exact (Bundle.contMDiffAt_section p).mp h
+
+theorem component_smooth (Y : Field) (hY : CMDiff ∞ (T% Y)) (i : Fin 3) :
+    SmoothReal (fun p => A.component p (Y p) i) :=
+  A.pairField_smooth Y (A.frame i) hY (A.frame_smooth i)
+
+theorem gamma_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (i j : Fin 3) :
+    SmoothReal (fun p => A.gamma p (X p) i j) :=
+  A.component_smooth (CurvatureOperator.along A.cov X (A.frame j)) (A.along_smooth X hX j) i
 
 def spinRate (X : Field) (p : M) : Spinor := spinLift (A.omega p (X p))
 
@@ -156,6 +167,76 @@ theorem spinAlong_cliff (X : Field) (j : Fin 3) (ψ : M → Spinor)
       (∑ i, A.gamma p (X p) i j • cliff i) * ψ p := by
   rw [spinAlong,dir_mul X (fun _ => cliff j) ψ contMDiff_const hψ,dir_const]
   simp only [zero_mul,add_zero,spinAlong,← A.spinRate_cliff]
+  noncomm_ring
+
+/-- Clifford multiplication by a genuine vector field, using the spatial
+metric frame to identify its components. -/
+def cliffordField (Y : Field) (p : M) : Spinor := symbol (A.component p (Y p))
+
+theorem cliffordField_smooth (Y : Field) (hY : CMDiff ∞ (T% Y)) :
+    SmoothSpin (A.cliffordField Y) := by
+  have h (i : Fin 3) : SmoothSpin (fun p => A.component p (Y p) i • cliff i) :=
+    (A.component_smooth Y hY i).smul contMDiff_const
+  have he : A.cliffordField Y = fun p => ∑ i, A.component p (Y p) i • cliff i :=
+    funext fun p => symbol_component_sum _
+  rw [he]
+  simpa only [Fin.sum_univ_three] using ((h 0).add (h 1)).add (h 2)
+
+/-- Differentiate real frame coordinates by the actual metric product rule. -/
+theorem dir_component (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) (i : Fin 3) :
+    dir X (fun q => A.component q (Y q) i) p =
+      A.component p (A.cov Y p (X p)) i +
+        ∑ j, A.gamma p (X p) j i * A.component p (Y p) j := by
+  have hi : MDiffAt (T% (A.frame i)) p := (A.frame_smooth i p).mdifferentiableAt (by simp)
+  have h := A.compatible p Y (A.frame i) ((hY p).mdifferentiableAt (by simp)) hi (X p)
+  change dir X (A.g.pairField Y (A.frame i)) p = _
+  refine h.trans ?_
+  change _ + A.g.form p (A.cov (A.frame i) p (X p)) (Y p) = _
+  rw [A.metric_components]
+  rfl
+
+private theorem dir_cliffordField (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) :
+    dir X (A.cliffordField Y) p =
+      ∑ i, dir X (fun q => A.component q (Y q) i) p • cliff i := by
+  have sm (i : Fin 3) : SmoothSpin (fun q => A.component q (Y q) i • cliff i) :=
+    (A.component_smooth Y hY i).smul contMDiff_const
+  have he : A.cliffordField Y =
+      fun q => A.component q (Y q) 0 • cliff 0 + A.component q (Y q) 1 • cliff 1 +
+        A.component q (Y q) 2 • cliff 2 := by
+    funext q
+    rw [cliffordField,symbol_component_sum,Fin.sum_univ_three]
+  rw [he,dir_add X _ _ ((sm 0).add (sm 1)) (sm 2),dir_add X _ _ (sm 0) (sm 1)]
+  simp only [dir_smul _ _ _ (A.component_smooth Y hY _) contMDiff_const,dir_const,
+    smul_zero,zero_add,Fin.sum_univ_three]
+
+/-- Differential of the genuine Clifford symbol, with the connection
+commutator. This is the Clifford-module compatibility identity. -/
+theorem cliffordField_rate (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) :
+    dir X (A.cliffordField Y) p +
+      (A.spinRate X p * A.cliffordField Y p - A.cliffordField Y p * A.spinRate X p) =
+      symbol (A.component p (A.cov Y p (X p))) := by
+  have sk (i j : Fin 3) := A.gamma_skew p (X p) i j
+  have g00 : A.gamma p (X p) 0 0 = 0 := by linarith [sk 0 0]
+  have g11 : A.gamma p (X p) 1 1 = 0 := by linarith [sk 1 1]
+  have g22 : A.gamma p (X p) 2 2 = 0 := by linarith [sk 2 2]
+  have g01 := sk 0 1
+  have g12 := sk 1 2
+  have g20 := sk 2 0
+  rw [A.dir_cliffordField X Y hY]
+  simp only [A.dir_component X Y hY]
+  ext <;> simp [cliffordField,spinRate,spinLift,omega,symbol,cliff_eq,Fin.sum_univ_three,
+    g00,g11,g22,g01,g12,g20] <;> ring
+
+/-- The actual Levi-Civita spin connection satisfies the Clifford Leibniz
+rule for every smooth tangent field, not only for constant frame
+generators. -/
+theorem spinAlong_cliffordField (X Y : Field) (hY : CMDiff ∞ (T% Y))
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
+    A.spinAlong X (fun q => A.cliffordField Y q * ψ q) p =
+      symbol (A.component p (A.cov Y p (X p))) * ψ p +
+        A.cliffordField Y p * A.spinAlong X ψ p := by
+  rw [spinAlong,dir_mul _ _ _ (A.cliffordField_smooth Y hY) hψ,spinAlong,
+    ← A.cliffordField_rate X Y hY p]
   noncomm_ring
 
 /-- The derivative of the lifted connection is the lift of the component

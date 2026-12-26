@@ -73,8 +73,7 @@ theorem component_eq_coord (p : M) (v : TangentSpace I₀ p) (i : Fin 3) :
 
 theorem sum_component (p : M) (v : TangentSpace I₀ p) :
     (∑ i, A.component p v i • A.frame i p) = v := by
-  simp only [component_eq_coord,frame]
-  exact (A.basis p).sum_repr v
+  simpa only [component_eq_coord,frame,Module.Basis.coord_apply] using (A.basis p).sum_repr v
 
 theorem metric_components (p : M) (v w : TangentSpace I₀ p) :
     A.g.form p v w = ∑ i, A.component p v i * A.component p w i := by
@@ -122,7 +121,7 @@ private theorem dir_gamma (X Y : Field) (hY : CMDiff ∞ (T% Y))
     (A.frame_smooth i p).mdifferentiableAt (by simp)
   have hh := A.compatible p (along A.cov Y (A.frame j)) (A.frame i)
     (A.along_mdifferentiable Y hY j p) hf (X p)
-  rw [hh]
+  refine hh.trans ?_
   change _ + A.g.form p (A.cov (A.frame i) p (X p)) (along A.cov Y (A.frame j) p) = _
   rw [A.metric_components]
   simp only [along, ← gamma, component]

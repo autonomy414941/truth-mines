@@ -27,9 +27,6 @@ theorem symbol_norm_square (v : Triple) : ‖symbol v‖^2 = ∑ i, (v i)^2 := b
   have h := Quaternion.normSq_eq_norm_mul_self (symbol v)
   simpa [Quaternion.normSq_def',symbol,Fin.sum_univ_three,pow_two] using h.symm
 
-theorem symbol_component_sum (v : Triple) : symbol v = ∑ i, v i • cliff i := by
-  ext <;> simp [Fin.sum_univ_three,cliff_eq,symbol]
-
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)
@@ -140,8 +137,11 @@ theorem growing_flux_error (ψ : M → Spinor) (τ Λ : M → ℝ)
   calc
     _ ≤ |-(2*(1-a*L)*d)| + |2*a*b| := abs_add_le _ _
     _ = 2*(1-a*L)*|d| + 2*a*|b| := by
-      rw [abs_neg,abs_mul,abs_mul,abs_of_nonneg (show 0 ≤ 2*(1-a*L) by linarith),
-        abs_of_nonneg (show 0 ≤ 2*a by positivity)]
+      have h₁ : |-(2*(1-a*L)*d)| = 2*(1-a*L)*|d| := by
+        rw [abs_neg,abs_mul,abs_of_nonneg (show 0 ≤ 2*(1-a*L) by linarith)]
+      have h₂ : |2*a*b| = 2*a*|b| := by
+        rw [abs_mul,abs_of_nonneg (show 0 ≤ 2*a by positivity)]
+      rw [h₁,h₂]
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right hscalar (abs_nonneg d)) hb'
 
 /-- Comparison with the scalar flux, when the latter has already been

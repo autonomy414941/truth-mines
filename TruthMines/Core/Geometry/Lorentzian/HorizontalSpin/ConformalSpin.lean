@@ -32,15 +32,6 @@ local notation "SmoothReal" f => ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ f
 namespace FramedGeometry
 variable (A B : FramedGeometry E M) (u : M → ℝ) (hu : SmoothReal u)
 
-private theorem pairField_smooth (X Y : Field)
-    (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (T% Y)) :
-    SmoothReal (A.g.pairField X Y) := by
-  intro p
-  have h : ContMDiffAt I₀ (I₀.prod 𝓘(ℝ,ℝ)) ∞
-      (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q (A.g.form q (X q) (Y q))) p :=
-    (A.g.smooth_form p).clm_bundle_apply₂ (hX p) (hY p)
-  exact (Bundle.contMDiffAt_section p).mp h
-
 variable (hm : ∀ p v w, B.g.form p v w = Real.exp (2*u p) * A.g.form p v w)
 include hu hm
 

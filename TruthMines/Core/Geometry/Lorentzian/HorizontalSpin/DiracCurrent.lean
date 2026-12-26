@@ -32,7 +32,7 @@ theorem inner_smooth (ψ φ : M → Spinor) (hp : SmoothSpin ψ) (hf : SmoothSpi
     SmoothReal (fun q => ⟪ψ q,φ q⟫) := by
   have h : ContDiff ℝ ∞ (fun x : Spinor × Spinor => ⟪x.1,x.2⟫) :=
     contDiff_fst.inner ℝ contDiff_snd
-  exact h.contMDiff.comp (hp.prodMk hf)
+  exact h.contMDiff.comp (hp.prodMk_space hf)
 
 namespace FramedGeometry
 variable (A : FramedGeometry E M)
@@ -171,7 +171,8 @@ theorem currentComponent_smooth (ψ : M → Spinor) (hψ : SmoothSpin ψ) (i : F
     SmoothReal (A.currentComponent ψ i) := by
   have h := (A.spinAlong_smooth _ (A.frame_smooth i) ψ hψ).add
       (contMDiff_const.mul (A.dirac_smooth ψ hψ))
-  have h2 := contMDiff_const.mul (inner_smooth _ _ h hψ)
+  have h2 : SmoothReal (fun p => 2 * ⟪A.spinAlong (A.frame i) ψ p + cliff i * A.dirac ψ p,ψ p⟫) :=
+    contMDiff_const.mul (inner_smooth _ _ h hψ)
   have he : A.currentComponent ψ i =
       fun p => 2 * ⟪A.spinAlong (A.frame i) ψ p + cliff i * A.dirac ψ p,ψ p⟫ :=
     funext fun p => A.currentComponent_eq ψ hψ i p

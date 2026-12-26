@@ -1,5 +1,7 @@
 # Horizontal geometry and ordinary spatial spinors
 
+Downstream import: `TruthMines.Core.Geometry.Lorentzian.HorizontalSpin`.
+
 This package develops the local spin geometry in a stationary quotient
 chart and on a genuine Riemannian orthonormal spin trivialization.
 It distinguishes the nonintegrability of the horizontal lifts from
@@ -17,8 +19,9 @@ Mathematical references:
 The ambient curvature convention is R(X,Y)Z = ∇ₓ∇ᵧZ−∇ᵧ∇ₓZ−∇_[X,Y]Z,
 Ric(z,y) = tr(x ↦ R(x,y)z), and C(v)² = −|v|².
 The local spin trivialization is an ordered positive orthonormal tangent
-frame; a separate global spin structure and transition functions are
-needed to glue such local spinor representations. The metric itself is
+frame; a separate global spin structure supplies transition functions.
+The local Spin(3) gauge law permits the spin connection and Dirac operator
+to glue under those transitions. The metric itself is
 the existing `PseudoRiemannianMetric`, and the connection is the existing
 Mathlib covariant derivative with genuine compatibility, torsion and
 smoothness conditions.
@@ -31,6 +34,7 @@ smoothness conditions.
 | DirectionalCalculus | Actual manifold directional product rules and Lie-bracket commutator |
 | SpinConnection | Ordinary untwisted spin connection and its actual curvature |
 | DiracLichnerowicz | Corrected covariant Hessian, Dirac square and Lichnerowicz identity |
+| SpinGauge | Actual Clifford compatibility under spin gauge transitions and basis-invariant Dirac contraction |
 | ConformalSpin | Koszul conformal difference, lift of the connection change, 3D Dirac covariance |
 | DiracCurrent | True connection-trace divergence and real unweighted Dirac energy |
 | RegularizedFlux | Positive fourth-root regularization, variable-regularizer square completion and genuine weighted current |

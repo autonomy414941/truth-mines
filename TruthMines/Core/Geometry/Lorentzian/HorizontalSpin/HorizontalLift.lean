@@ -149,8 +149,7 @@ theorem twist_primitive_difference (a : ℝ) (ha : a ≠ 0)
   unfold twist
   rw [h]
   simp only [smul_apply,sub_apply,smul_eq_mul]
-  field_simp
-  <;> ring
+  field_simp [ha] <;> ring
 
 /-- The change of a stationary time coordinate by a basic function. -/
 def timeShift (ζ : E → ℝ) (p : ℝ × E) : ℝ × E := (p.1 + ζ p.2,p.2)
