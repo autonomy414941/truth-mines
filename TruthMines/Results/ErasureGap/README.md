@@ -36,7 +36,7 @@ The general combinatorial bound in equation (19) gives
 $(2/3)\ln q$, which exceeds the entropy bound for every $q\ge3$.
 For $q=2$ this channel is equivalent to the binary adder, with
 stronger known [two-codebook](../AdderRate/README.md) and
-[one-codebook](../../BinarySidon/README.md) bounds. The new point is a
+[one-codebook](../BinarySidon/README.md) bounds. The new point is a
 strict separation over arbitrary larger alphabets. The exact zero-error
 rate remains open.
 
