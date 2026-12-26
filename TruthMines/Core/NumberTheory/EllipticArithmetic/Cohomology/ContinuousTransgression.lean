@@ -42,8 +42,13 @@ private theorem normalized_nativeTwoClass
       (hc : ∀ g h k, A.ρ g (r h k) - r (g*h) k + r g (h*k) - r g h = 0),
       (∀ g, r 1 g = 0 ∧ r g 1 = 0) ∧
       nativeTwoClass (discreteTopRep A) r hr ho hc = x := by
-  obtain ⟨r,hr,hc,hx⟩ := nativeTwoClass_surjective (discreteTopRep A) ho x
-  let c := r 1 1
+  obtain ⟨r₀,hr₀,hc₀,hx₀⟩ := nativeTwoClass_surjective (discreteTopRep A) ho x
+  let r : G → G → A := r₀
+  have hr : IsLocallyConstant (fun p : G × G => r p.1 p.2) := hr₀
+  have hc (g h k : G) : A.ρ g (r h k) - r (g*h) k + r g (h*k) - r g h = 0 :=
+    hc₀ g h k
+  have hx : nativeTwoClass (discreteTopRep A) r hr ho hc = x := hx₀
+  let c : A := r 1 1
   have hL (g : G) : r 1 g = c := by
     have e := hc 1 1 g
     dsimp [c]
@@ -62,7 +67,9 @@ private theorem normalized_nativeTwoClass
   have hd0 := nativeTwoClass_eq_zero_of_primitive (discreteTopRep A) d hd ho hdδ
     (fun _ => c) (IsLocallyConstant.const c) (fun g h => by dsimp [d]; abel)
   let s : G → G → A := fun g h => r g h-d g h
-  have hsc : IsLocallyConstant (fun p : G × G => s p.1 p.2) := hr.sub hd
+  have hsc : IsLocallyConstant (fun p : G × G => s p.1 p.2) := by
+    change IsLocallyConstant ((fun p : G × G => r p.1 p.2) - fun p => d p.1 p.2)
+    exact hr.sub hd
   have hsδ (g h k : G) : A.ρ g (s h k) - s (g*h) k + s g (h*k) - s g h = 0 := by
     dsimp [s]
     rw [map_sub]
@@ -71,7 +78,9 @@ private theorem normalized_nativeTwoClass
         (A.ρ g (d h k) - d (g*h) k + d g (h*k) - d g h) := by abel
       _ = 0 := by rw [hc,hdδ,sub_zero]
   have hadd := nativeTwoClass_of_add (discreteTopRep A) s d r
-    hsc hd hr ho hsδ hdδ hc (fun g h => by dsimp [s]; abel)
+    hsc hd hr ho hsδ hdδ hc (fun g h => by
+      change r g h = r g h - d g h + d g h
+      exact (sub_add_cancel _ _).symm)
   refine ⟨s,hsc,hsδ,fun g => ⟨?_,?_⟩,?_⟩
   · dsimp [s,d]; rw [hL,map_one,Module.End.one_apply,sub_self]
   · dsimp [s,d]; rw [hR,sub_self]
@@ -90,7 +99,9 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 include hA hN
 
-private abbrev representsNativeH1 (x : nativeRestrictionInvariants A N)
+namespace NativeTransgressionConstruction
+
+abbrev representsNativeH1 (x : nativeRestrictionInvariants A N)
     (z : cocycles₁ (Rep.res N.subtype A)) :=
   H1π _ z =
     (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) x.val).val
@@ -101,10 +112,12 @@ private theorem representative_has_defect (x : nativeRestrictionInvariants A N)
     ∃ a : A, ∀ n : N,
       conjugationDefect N A z g n = A.ρ n.val a - a := by
   let hAN := restricted_orbit_locallyConstant A N hA
-  have hm := discreteH1Comparison_map (conjGroupHom N g)
-    (conjCoeffHom A N g) hAN hAN x.val
+  have hm : discreteH1Comparison _ hAN (nativeConjMap A N g x.val) =
+      mapContinuous (conjGroupHom N g : N →* N) (conjGroupHom N g).continuous_toFun
+        (conjCoeffHom A N g) (discreteH1Comparison _ hAN x.val) :=
+    discreteH1Comparison_map (conjGroupHom N g) (conjCoeffHom A N g) hAN hAN x.val
+  rw [x.prop g] at hm
   have hm' := congrArg Subtype.val hm
-  rw [x.prop g] at hm'
   have heq : (groupCohomology.map (conjGroupHom N g : N →* N)
       (conjCoeffHom A N g) 1) (H1π _ z) = H1π _ z := by
     unfold representsNativeH1 at hc
@@ -252,9 +265,10 @@ private theorem residual_difference_primitive
 
 
 
--- Private witness packaging for choice-independence, not a new public
--- cohomology type or a weakened theorem.
-private structure TransgressionWitness (x : nativeRestrictionInvariants A N) where
+/-- Exact cochain data for the classical transgression construction.
+This carries representatives in the existing native cohomology groups,
+not a new cohomology type. -/
+structure TransgressionWitness (x : nativeRestrictionInvariants A N) where
   z : cocycles₁ (Rep.res N.subtype A)
   y : G → A
   d : (G ⧸ N) × (G ⧸ N) → A.quotientToInvariants N
@@ -270,7 +284,7 @@ private structure TransgressionWitness (x : nativeRestrictionInvariants A N) whe
   cocycle : ∀ g h k, (A.quotientToInvariants N).ρ g (d (h,k)) -
     d (g*h,k) + d (g,h*k) - d (g,h) = 0
 
-private theorem witness_nonempty (x : nativeRestrictionInvariants A N) :
+theorem witness_nonempty (x : nativeRestrictionInvariants A N) :
     Nonempty (TransgressionWitness N A hA x) := by
   obtain ⟨z,y,d,hz,hc,hy,hN,hL,hR,hd,hfact,hcoc⟩ :=
     exists_transgression_data N A hA x
@@ -279,7 +293,7 @@ private theorem witness_nonempty (x : nativeRestrictionInvariants A N) :
 open ContinuousCocycles ContinuousBoundaries ContinuousClassAdd
 open ContinuousCoboundaryConverse ContinuousRepresentability
 
-private def witnessClass {x : nativeRestrictionInvariants A N}
+def witnessClass {x : nativeRestrictionInvariants A N}
     (w : TransgressionWitness N A hA x) :
     continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) :=
   nativeTwoClass _ (fun g h => w.d (g,h)) w.hd
@@ -315,18 +329,18 @@ private theorem witnessClass_eq {x : nativeRestrictionInvariants A N}
   rw [hz,add_zero] at e
   exact e
 
-private def transgressionValue (x : nativeRestrictionInvariants A N) :
+def transgressionValue (x : nativeRestrictionInvariants A N) :
     continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) :=
   witnessClass N A hA (Classical.choice (witness_nonempty N A hA x))
 
-private theorem transgressionValue_eq {x : nativeRestrictionInvariants A N}
+theorem transgressionValue_eq {x : nativeRestrictionInvariants A N}
     (w : TransgressionWitness N A hA x) :
     transgressionValue N A hA x = witnessClass N A hA w :=
   witnessClass_eq N A hA _ _
 
 
 
-private def witnessZero : TransgressionWitness N A hA 0 where
+def witnessZero : TransgressionWitness N A hA 0 where
   z := 0
   y := 0
   d := 0
@@ -334,13 +348,19 @@ private def witnessZero : TransgressionWitness N A hA 0 where
   hclass := by simp [representsNativeH1]
   hy := IsLocallyConstant.const 0
   hyN := by intro n; rfl
-  hyL := by intros; simp
-  hyR := by intros; simp
+  hyL := by
+    intro n g
+    change (0 : A) = A.ρ n.val 0 + 0
+    rw [map_zero,add_zero]
+  hyR := by
+    intro g n
+    change (0 : A) = A.ρ g 0 + 0
+    rw [map_zero,add_zero]
   hd := IsLocallyConstant.const 0
   factor := by intros; simp
   cocycle := by intros; simp
 
-private def witnessAdd {x x' : nativeRestrictionInvariants A N}
+def witnessAdd {x x' : nativeRestrictionInvariants A N}
     (a : TransgressionWitness N A hA x) (b : TransgressionWitness N A hA x') :
     TransgressionWitness N A hA (x+x') where
   z := a.z+b.z
@@ -382,14 +402,14 @@ private def witnessAdd {x x' : nativeRestrictionInvariants A N}
         b.d (g*h,k)+b.d (g,h*k)-b.d (g,h)) := by abel
       _ = 0 := by rw [a.cocycle,b.cocycle,add_zero]
 
-private theorem witnessClass_zero :
+theorem witnessClass_zero :
     witnessClass N A hA (witnessZero N A hA) = 0 := by
   unfold witnessClass
   apply nativeTwoClass_eq_zero_of_primitive _ _ _ _ _ (fun _ => 0)
     (IsLocallyConstant.const _)
   intro g h; simp [witnessZero]
 
-private theorem witnessClass_add {x x' : nativeRestrictionInvariants A N}
+theorem witnessClass_add {x x' : nativeRestrictionInvariants A N}
     (a : TransgressionWitness N A hA x) (b : TransgressionWitness N A hA x') :
     witnessClass N A hA (witnessAdd N A hA a b) =
       witnessClass N A hA a + witnessClass N A hA b := by
@@ -398,6 +418,11 @@ private theorem witnessClass_add {x x' : nativeRestrictionInvariants A N}
   intro g h
   rfl
 
+end NativeTransgressionConstruction
+
+open NativeTransgressionConstruction
+
+/-- The canonical positive-coboundary transgression on native continuous cohomology. -/
 def nativeTransgression :
     nativeRestrictionInvariants A N →+
       continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) where
@@ -514,15 +539,20 @@ private theorem transgression_zero_extends
   have hres (n : N) : z n.val = w.z n := by
     change w.y n.val-(u (π n.val)).val = w.z n
     rw [show π n.val = 1 from (QuotientGroup.eq_one_iff _).mpr n.prop,
-      hu1,w.hyN,sub_zero]
+      hu1,w.hyN]
+    change w.z n - (0 : A) = w.z n
+    exact sub_zero _
   refine ⟨v,?_⟩
   let hAN := restricted_orbit_locallyConstant A N hA
   apply (discreteH1Comparison _ hAN).injective
   apply Subtype.ext
-  have hm := discreteH1Comparison_map
-    (⟨N.subtype,continuous_subtype_val⟩ : N →ₜ* G)
-    (𝟙 (Rep.res N.subtype A)) hA hAN v
-  rw [congrArg Subtype.val hm]
+  have hm : discreteH1Comparison _ hAN (nativeRestriction A N v) =
+      mapContinuous N.subtype continuous_subtype_val
+        (𝟙 (Rep.res N.subtype A)) (discreteH1Comparison A hA v) :=
+    discreteH1Comparison_map
+      (⟨N.subtype,continuous_subtype_val⟩ : N →ₜ* G)
+      (𝟙 (Rep.res N.subtype A)) hA hAN v
+  rw [hm]
   have hv : (discreteH1Comparison A hA v).val = H1π A z := by
     dsimp [v]
     rw [LinearEquiv.apply_symm_apply]
@@ -560,14 +590,17 @@ private theorem nativeInflationTwo_representation
             (fun g h => (r (QuotientGroup.mk g) (QuotientGroup.mk h)).val)
             hr' hA hc' := by
   let φ : G →ₜ* G ⧸ N := ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
-  let f := Rep.ofHom (A.ρ.quotientToInvariants_lift N)
+  let f : Rep.res (φ : G →* G ⧸ N) (A.quotientToInvariants N) ⟶ A :=
+    Rep.ofHom (A.ρ.quotientToInvariants_lift N)
   have hr' : IsLocallyConstant (fun p : G × G => (r (φ p.1) (φ p.2)).val) :=
     (hr.comp_continuous ((φ.continuous_toFun.comp continuous_fst).prodMk
       (φ.continuous_toFun.comp continuous_snd))).comp Subtype.val
   have hc' (g h k : G) :
       A.ρ g (r (φ h) (φ k)).val - (r (φ (g*h)) (φ k)).val +
         (r (φ g) (φ (h*k))).val - (r (φ g) (φ h)).val = 0 := by
-    rw [φ.map_mul,φ.map_mul]
+    have e₁ : φ (g*h) = φ g * φ h := map_mul φ.toMonoidHom _ _
+    have e₂ : φ (h*k) = φ h * φ k := map_mul φ.toMonoidHom _ _
+    rw [e₁,e₂]
     exact congrArg Subtype.val (hc (φ g) (φ h) (φ k))
   refine ⟨hr',hc',?_⟩
   exact nativeTwoClass_map φ f r
@@ -598,8 +631,12 @@ private theorem nativeInflationTwo_kernel_transgression
   have hz : nativeTwoClass (discreteTopRep A)
       (fun g h => (d (QuotientGroup.mk g) (QuotientGroup.mk h)).val)
       hr hA hc' = 0 := by rw [← he,hclass,hx]
-  obtain ⟨y,hy,hyδ⟩ := exists_primitive_of_nativeTwoClass_eq_zero
+  obtain ⟨y₀,hy₀,hyδ₀⟩ := exists_primitive_of_nativeTwoClass_eq_zero
     (discreteTopRep A) _ hr hA hc' hz
+  let y : G → A := y₀
+  have hy : IsLocallyConstant y := hy₀
+  have hyδ (g h : G) : A.ρ g (y h)-y (g*h)+y g =
+      (d (QuotientGroup.mk g) (QuotientGroup.mk h)).val := hyδ₀ g h
   have hπ (n : N) : (QuotientGroup.mk n.val : G ⧸ N) = 1 :=
     (QuotientGroup.eq_one_iff _).mpr n.prop
   have hyL (n : N) (g : G) : y (n.val*g) = A.ρ n.val (y g) + y n.val := by
@@ -632,18 +669,22 @@ private theorem nativeInflationTwo_kernel_transgression
   have hfix (g : G) : nativeConjMap A N g a = a := by
     apply (discreteH1Comparison _ hAN).injective
     apply Subtype.ext
-    have hm := discreteH1Comparison_map (conjGroupHom N g)
-      (conjCoeffHom A N g) hAN hAN a
-    rw [congrArg Subtype.val hm]
+    have hm : discreteH1Comparison _ hAN (nativeConjMap A N g a) =
+        mapContinuous (conjGroupHom N g : N →* N) (conjGroupHom N g).continuous_toFun
+          (conjCoeffHom A N g) (discreteH1Comparison _ hAN a) :=
+      discreteH1Comparison_map (conjGroupHom N g) (conjCoeffHom A N g) hAN hAN a
+    rw [hm]
     change (groupCohomology.map (conjGroupHom N g : N →* N)
       (conjCoeffHom A N g) 1) ((discreteH1Comparison _ hAN a).val) =
       (discreteH1Comparison _ hAN a).val
     rw [ha,H1π_comp_map_apply,H1π_eq_iff]
     refine ⟨y g,funext fun n => ?_⟩
     let t : N := conjGroupHom N g n
-    have e : g*t.val = n.val*g := by rw [show t.val = g⁻¹*n.val*g from
-      conjGroupHom_coe N g n]; group
-    have e' := (hyR g t).symm.trans (congrArg y e |>.trans (hyL n g))
+    have e : g*t.val = n.val*g := by
+      change g*(conjGroupHom N g n).val = n.val*g
+      rw [conjGroupHom_coe]
+      group
+    have e' := (hyR g t).symm.trans ((congrArg y e).trans (hyL n g))
     change A.ρ n.val (y g)-y g = A.ρ g (y t.val)-y n.val
     apply sub_eq_zero.mp
     calc
@@ -671,12 +712,15 @@ private theorem restriction_transgression_zero (v : nativeH1 A) :
   let zN := mapCocycles₁ N.subtype (𝟙 (Rep.res N.subtype A)) z
   have hzn : ∀ n : N, zN n = z n.val := fun _ => rfl
   have hclassN : representsNativeH1 N A hA (nativeRestrictionToInvariants A hA N v) zN := by
-    have e := discreteH1Comparison_map
-      (⟨N.subtype,continuous_subtype_val⟩ : N →ₜ* G)
-      (𝟙 (Rep.res N.subtype A)) hA hAN v
+    have e : discreteH1Comparison _ hAN (nativeRestriction A N v) =
+        mapContinuous N.subtype continuous_subtype_val
+          (𝟙 (Rep.res N.subtype A)) (discreteH1Comparison A hA v) :=
+      discreteH1Comparison_map
+        (⟨N.subtype,continuous_subtype_val⟩ : N →ₜ* G)
+        (𝟙 (Rep.res N.subtype A)) hA hAN v
     unfold representsNativeH1
     change H1π _ zN = (discreteH1Comparison _ hAN (nativeRestriction A N v)).val
-    rw [congrArg Subtype.val e]
+    rw [e]
     change H1π _ zN =
       (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1)
         (discreteH1Comparison A hA v).val
