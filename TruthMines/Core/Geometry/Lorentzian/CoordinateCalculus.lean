@@ -60,6 +60,21 @@ theorem smooth_christoffel (ho : IsOpen U)
   exact contDiffOn_const.mul (ContDiffOn.sum fun k _ =>
     (smooth_inv hg hdet a k).mul (((hp i j k).add (hp j i k)).sub (hp k i j)))
 
+omit [Fintype ι] [DecidableEq ι] in
+theorem partial_comm (ho : IsOpen U) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f U)
+    {x : E} (hx : x ∈ U) (a b : ι) :
+    partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x := by
+  have h := hf.contDiffAt (ho.mem_nhds hx)
+  have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (h.fderiv_right (m := 1) (by simp)).differentiableAt (by simp)
+  have hp (i j : ι) : partialAlong e i (partialAlong e j f) x =
+      fderiv ℝ (fderiv ℝ f) x (e i) (e j) := by
+    have hcomp := (ContinuousLinearMap.apply ℝ ℝ (e j)).hasFDerivAt.comp x hd.hasFDerivAt
+    exact congr_arg (fun L => L (e i)) hcomp.fderiv
+  rw [hp, hp]
+  exact h.isSymmSndFDerivAt (by simp) (e a) (e b)
+
+omit [Fintype ι] [DecidableEq ι] in
 theorem partial_symm (ho : IsOpen U) (hs : ∀ x ∈ U, (g x).IsSymm)
     {x : E} (hx : x ∈ U) (k i j : ι) :
     partialAlong e k (fun z => g z i j) x = partialAlong e k (fun z => g z j i) x := by
