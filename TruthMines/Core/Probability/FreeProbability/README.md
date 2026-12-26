@@ -921,3 +921,40 @@ The matrix is the actual Gram matrix B Bᵀ.
   the original chi convention exactly: multiply the factor by
   √2, its Gram matrix and eigenvalues by 2, and retain
   the endpoint weights unchanged.
+
+### General real beta-Jacobi canonical-moment matrix model
+
+**Primary reference:** R. Killip and I. Nenciu, *Matrix models for circular
+ensembles*, Int. Math. Res. Not. (2004), Theorem 2
+([arXiv:math/0410034](https://arxiv.org/abs/math/0410034)).
+
+For rank m = n+1, β = 2α > 0 and arbitrary A,B > 0, let independent
+odd canonical moments o_i have Beta(A+(n−i)α, B+(n−i)α), and independent
+even moments e_i have Beta((n−i)α, A+B+(n−i−1)α).
+The native Jacobi matrix on (0,1) is the Gram matrix of a positive
+bidiagonal with squared entries t_i = (1−e_previous) o_i and
+s_i = (1−o_i) e_i. The complementary factor uses 1−o_i, with the
+native alternating sign conjugation recovering I−J.
+
+* `BetaJacobiMatrix.lean` proves the full positive interval chart
+  0 < J < I, its exact inverse and uniqueness.
+* `BetaJacobiDensity.lean` proves the actual canonical-coordinate
+  Jacobian and `betaJacobiMatrixLaw_tilt`, the spectral
+  Radon–Nikodym tilt of the genuine beta-Hermite law.
+* `BetaJacobiSpectral.lean` proves `betaJacobiSpectral_law`,
+  `betaJacobiFullSpectral_law` and `betaJacobiSpectral_ae_actual`:
+  the actual strictly ordered eigenvalues in (0,1), their
+  independent actual squared endpoint eigenvector weights with
+  Dirichlet(α) law, and the classical normalized Selberg density.
+  `canonicalSpectralNormalizer_eq_selberg` identifies the
+  canonical-moment normalizer with the existing complete
+  Selberg Gamma product. `betaJacobi_unordered_symmetric`
+  gives the full-space normalized law for all measurable
+  nonnegative symmetric observables.
+* `geronimus_native_matrix`, `killipNenciuMatrixLaw_entries`,
+  `originalJacobiAffine_spectral` and `killipNenciuSpectral_law`
+  recover the original real Verblunsky/Geronimus tridiagonal in
+  (−2,2) by the actual affine matrix map 4J−2I. The eigenvalues
+  undergo the same affine map, with the eigenbasis and endpoint
+  weights unchanged. The original endpoint exponents a,b > −1
+  correspond to A=b+1 and B=a+1.
