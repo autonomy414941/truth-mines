@@ -44,7 +44,7 @@ private theorem lift_row {P K : Set Row} (ho : IsOpen P) {b : Row} (hb : b ∈ P
   · intro y
     by_cases hxy : x = y
     · subst y; simpa using (inv_nonneg.mpr ht.le)
-    · simp [Finsupp.single_eq_of_ne hxy]
+    · simp [Finsupp.single_eq_of_ne' hxy]
   · rw [evalAtoms_single]
     apply Prod.ext
     · change t⁻¹ • ((b+t • v)-b) = v

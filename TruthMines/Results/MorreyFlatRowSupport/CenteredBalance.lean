@@ -13,7 +13,7 @@ namespace TruthMines.Results.MorreyFlatRowSupport
 private def polar (Z : Mat₂) : Mat₂ →ₗ[ℝ] ℝ where
   toFun A := A 0 0*Z 1 1 + Z 0 0*A 1 1 - A 0 1*Z 1 0 - Z 0 1*A 1 0
   map_add' := by intro A B; simp only [Matrix.add_apply]; ring
-  map_smul' := by intro x A; simp only [Matrix.smul_apply,smul_eq_mul]; ring
+  map_smul' := by intro x A; simp only [Matrix.smul_apply,smul_eq_mul,RingHom.id_apply]; ring
 
 private theorem shifted_minor (A Z : Mat₂) :
     (A-Z).det = A.det + Z.det - polar Z A := by

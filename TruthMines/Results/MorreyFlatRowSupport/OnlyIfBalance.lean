@@ -14,7 +14,7 @@ On its prescribed plane this is the actual determinant. -/
 def rowDetLinear (b : Row) : Mat₂ →ₗ[ℝ] ℝ where
   toFun A := b 0 * A 1 1 - b 1 * A 1 0
   map_add' := by intro A B; simp only [Matrix.add_apply]; ring
-  map_smul' := by intro t A; simp only [Matrix.smul_apply,smul_eq_mul]; ring
+  map_smul' := by intro t A; simp only [Matrix.smul_apply,smul_eq_mul,RingHom.id_apply]; ring
 
 theorem rowDetLinear_agrees (b : Row) (A : Mat₂) (h : A 0 = b) :
     rowDetLinear b A = A.det := by

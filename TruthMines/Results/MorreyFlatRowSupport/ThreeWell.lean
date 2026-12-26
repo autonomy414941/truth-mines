@@ -65,16 +65,16 @@ theorem no_central_correction (t m : ℝ) :
     push_neg at he
     have hx := Finsupp.mem_support_iff.mp hX
     apply hx
-    simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne (Ne.symm he.1),
-      Finsupp.single_eq_of_ne (Ne.symm he.2.1),
-      Finsupp.single_eq_of_ne (Ne.symm he.2.2.1),Finsupp.single_eq_of_ne (Ne.symm he.2.2.2)]
+    simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne' (Ne.symm he.1),
+      Finsupp.single_eq_of_ne' (Ne.symm he.2.1),
+      Finsupp.single_eq_of_ne' (Ne.symm he.2.2.1),Finsupp.single_eq_of_ne' (Ne.symm he.2.2.2)]
   obtain ⟨_,h⟩ := T.single_of_rigid_support separatedWells separatedWells_rigid hs
   have ev := congrArg (fun μ : AtomicMass => μ a) h
   have ab : b ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a,b] at e
   have ac : c ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a,c] at e
   have az : (0:Mat₂) ≠ a := by intro H; have e := congrFun (congrFun H 0) 0; norm_num [a] at e
-  simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne ab,Finsupp.single_eq_of_ne ac,
-    Finsupp.single_eq_of_ne az] at ev
+  simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne' ab,Finsupp.single_eq_of_ne' ac,
+    Finsupp.single_eq_of_ne' az] at ev
 
 private macro "well_simp" : tactic =>
   `(tactic| norm_num [a,b,c,u,v,z,b',c',bc,abc,domain,Matrix.det_fin_two])

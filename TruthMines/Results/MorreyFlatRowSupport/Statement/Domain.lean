@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 

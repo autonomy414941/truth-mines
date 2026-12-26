@@ -21,7 +21,7 @@ def evalAtoms (v : I → V) (a : I →₀ ℝ) : V := a.sum (fun i r => r • v 
 
 @[simp] theorem evalAtoms_add (v : I → V) (a b : I →₀ ℝ) :
     evalAtoms v (a+b) = evalAtoms v a + evalAtoms v b :=
-  Finsupp.sum_add_index' (fun i => zero_smul _ _) (fun i _ _ => add_smul _ _ _)
+  Finsupp.sum_add_index' (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)
 
 @[simp] theorem evalAtoms_zero (v : I → V) : evalAtoms v 0 = 0 := by simp [evalAtoms]
 
@@ -76,7 +76,7 @@ theorem weighted_support (v : I → V) (c : I → ℝ)
     simpa [f] using hg ⟨(0,r),⟨Submodule.zero_mem _,trivial⟩⟩
   refine ⟨-g.comp (LinearMap.inl ℝ V ℝ), fun i => ?_⟩
   have he : (v i,c i) ∈ E := ⟨Finsupp.single i 1,
-    fun j => by by_cases hj : i = j <;> simp [hj,Finsupp.single_eq_of_ne],
+    fun j => by by_cases hj : i = j <;> simp [hj],
     by simp,by simp⟩
   have hh := hgpos (v i,c i) he
   have eq : (v i,c i) = (v i,0) + (0,c i) := by simp

@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.MorreyFlatRowSupport.Statement.TaggedTree
+public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.Order.Real
 
 @[expose] public noncomputable section
 namespace TruthMines.Results.MorreyFlatRowSupport

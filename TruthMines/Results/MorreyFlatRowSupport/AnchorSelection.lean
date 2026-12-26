@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Algebra.Order.Ring.Defs
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-! The planar selection step only needs the values at the current atoms.
 There is no infinitary generic-position or chamber-density hypothesis. -/

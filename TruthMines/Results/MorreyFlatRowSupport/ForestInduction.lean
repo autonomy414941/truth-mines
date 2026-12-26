@@ -28,7 +28,9 @@ theorem reduce_balanced_forest {X V D : Type*} [AddCommMonoid V] [AddCommMonoid 
     intro hne hbal
     by_cases htwo : 2 ≤ l.card
     · obtain ⟨x,y,m,r,rfl,hmv,hmd,hmc⟩ := pair l htwo hbal
-      have small : (m ::ₘ r).card < n := by simp_all
+      have hn' : r.card + 1 + 1 = n := by simpa only [Multiset.card_cons] using hn
+      have small : (m ::ₘ r).card < n := by
+        rw [Multiset.card_cons]; omega
       have balanced : ((m ::ₘ r).map value).sum = 0 := by
         simpa [hmv,add_assoc] using hbal
       obtain ⟨z,zflat,zd,zc⟩ := ih _ small (m ::ₘ r) rfl (by simp) balanced

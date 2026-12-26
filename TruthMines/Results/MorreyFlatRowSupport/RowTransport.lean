@@ -21,8 +21,8 @@ def area (p q : Row) : ℝ := p 0 * q 1 - p 1 * q 0
 theorem area_eq_det (p q : Row) : area p q = (rows p q).det := by
   simp [area, rows, Matrix.det_fin_two]
 
-@[simp] theorem first_rows (p q : Row) : rows p q 0 = p := by simp [rows]
-@[simp] theorem second_rows (p q : Row) : rows p q 1 = q := by simp [rows]
+@[simp] theorem first_rows (p q : Row) : rows p q 0 = p := rfl
+@[simp] theorem second_rows (p q : Row) : rows p q 1 = q := rfl
 
 /-- Correcting second row of the added flat atom. -/
 def correctionRow (w m : ℝ) (q z : Row) : Row := z + (w/(m-w)) • (z-q)
@@ -36,7 +36,7 @@ theorem eventually_correctionRow {K : Set Row} (hK : IsOpen K) {z : Row}
     (hz : z ∈ K) (w : ℝ) (q : Row) :
     ∀ᶠ m : ℝ in atTop, correctionRow w m q z ∈ K := by
   have ht : Tendsto (fun m : ℝ => m-w) atTop atTop :=
-    by simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-w) tendsto_id
+    by simpa only [id_eq,sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-w) tendsto_id
   have hr : Tendsto (fun m : ℝ => w/(m-w)) atTop (𝓝 0) := by
     simpa [div_eq_mul_inv] using
       (tendsto_const_nhds (x := w)).mul (tendsto_inv_atTop_zero.comp ht)

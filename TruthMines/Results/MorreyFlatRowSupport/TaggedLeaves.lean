@@ -21,7 +21,7 @@ theorem correcting_nonneg (T : CompletedTree S b w A μ ν n k) : ∀ a, 0 ≤ �
     intro a
     by_cases h : A = a
     · subst a; simpa using hw.le
-    · simp [Finsupp.single_eq_of_ne h]
+    · simp [Finsupp.single_eq_of_ne' h]
   | join _ _ _ _ _ ih jh =>
     intro a
     exact add_nonneg (ih a) (jh a)

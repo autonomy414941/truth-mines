@@ -18,7 +18,7 @@ private theorem leaf_nonneg (T : FiniteLaminate S m A μ) : ∀ X, 0 ≤ μ X :=
     intro X
     by_cases e : A = X
     · subst X; simpa using hw.le
-    · simp [Finsupp.single_eq_of_ne e]
+    · simp [Finsupp.single_eq_of_ne' e]
   | join _ _ _ _ _ ih jh => exact fun X => add_nonneg (ih X) (jh X)
 
 /-- Even if the presentation uses repetitions, a positive finite splitting

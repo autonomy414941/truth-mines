@@ -13,7 +13,7 @@ namespace TruthMines.Results.MorreyFlatRowSupport
 private def evalAtRow (z : Row) : (Row × ℝ) →ₗ[ℝ] ℝ where
   toFun x := x.2 - area x.1 z
   map_add' := by rintro ⟨p,t⟩ ⟨q,s⟩; simp [area]; ring
-  map_smul' := by rintro a ⟨p,t⟩; simp [area,smul_eq_mul]; ring
+  map_smul' := by rintro a ⟨p,t⟩; simp [area,smul_eq_mul,RingHom.id_apply]; ring
 
 private theorem eval_line {P K : Set Row} (b z : Row) (i : RowIndex P K) :
     evalAtRow z (minorVector b i) = lineValue b 1 (i.val 0) (i.val 1) z := by
