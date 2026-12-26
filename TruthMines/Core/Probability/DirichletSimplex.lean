@@ -104,14 +104,14 @@ def dirichletWeight {n : ℕ} (s : Fin (n+1)→ℝ) (u : Fin n→ℝ) : ℝ :=
 theorem measurable_dirichletWeight {n : ℕ} (s : Fin (n+1)→ℝ) :
     Measurable (dirichletWeight s) := by unfold dirichletWeight; fun_prop
 
-private def simplexSplit (n : ℕ) : (Fin (n+1)→ℝ) ≃ᵐ ((Fin n→ℝ)×ℝ) :=
+def simplexSplit (n : ℕ) : (Fin (n+1)→ℝ) ≃ᵐ ((Fin n→ℝ)×ℝ) :=
   (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n+1)=>ℝ) (Fin.last n)).trans MeasurableEquiv.prodComm
 
-private theorem simplexSplit_preserving (n : ℕ) :
+theorem simplexSplit_preserving (n : ℕ) :
     MeasurePreserving (simplexSplit n) volume volume :=
   measurePreserving_swap.comp (volume_preserving_piFinSuccAbove _ _)
 
-private theorem simplexSplit_symm (n : ℕ) (p : (Fin n→ℝ)×ℝ) :
+theorem simplexSplit_symm (n : ℕ) (p : (Fin n→ℝ)×ℝ) :
     (simplexSplit n).symm p=Fin.snoc p.1 p.2 := by
   ext i
   induction i using Fin.lastCases
