@@ -12,8 +12,8 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 Use an orthonormal joint eigenbasis of the commuting effects. The qubit
 Pauli frame is in that same basis. Thus a change of basis, in particular
 an arbitrary terminal unitary, acts on the frame as well as the seed.
-Blocks are binary label subspaces. Only their dimension and the number
-of effects changed by an individual word enter the bound.
+Blocks are binary label subspaces. The quantitative criteria use their
+dimension and the number of effects changed by an individual word.
 
 The target is a finite sharpening of the protected-sector step in Wei,
 Han, Li and Liu, arXiv:2609.40220v1, Proposition 23 and Theorem 15.
@@ -101,17 +101,23 @@ def Protected (M : Model (Sector ρ ν) l m) (b : ℝ) : Prop :=
     ⟪copy a v, M.frame.W p (copy c w)⟫_ℂ =
       if a = c then ⟪copy 0 v, M.frame.W p (copy 0 w)⟫_ℂ else 0
 
-/-- The first condition uses a tilt, the second uses a moment of arbitrary
-order and is independent of the block dimension. For qubit circuits of
-depth D on a bounded-degree commuting projector family one may take
-k of order 2^D and g of order 4^D. The width is unrestricted. -/
+/-- The first two criteria use concentration in the selected sign space.
+The last transfers first failures across a protected energy boundary. It
+has a double exponential and costs only a triple logarithmic correction
+to half the base-two logarithm of the output size when converted to
+depth. For bounded-degree commuting qubit families with bounded locality
+one may take k of order 2^D and g of order 4^D at depth D, independently
+of the total finite width. -/
 def Claim.obstruction : Prop :=
   ∀ (ρ ν : Type) [Fintype ρ] [Fintype ν] (n l m k g : ℕ)
     (M : Model (Sector ρ ν) l m) (b δ : ℝ),
     Fintype.card (Sector ρ ν) = 2^n → 0 < m → 0 < k → 0 < g →
     0 < δ → δ ≤ 1 → M.Local k g → Protected M b →
     ((1 + 2 * (m : ℝ)) * Real.exp (-(δ^2 * m / (128 * g * Real.sqrt (2 * k)))) < 1 ∨
-      ∃ t : ℕ, 6 * t * Real.sqrt (g * (m : ℝ)) ≤ δ * m ∧ 1 + 2 * (m : ℝ) < 4^t) →
+      (∃ t : ℕ, 6 * t * Real.sqrt (g * (m : ℝ)) ≤ δ * m ∧ 1 + 2 * (m : ℝ) < 4^t) ∨
+      (64 * Real.sqrt (g * (m : ℝ)) ≤ δ * m ∧
+        (m : ℝ) * k * Real.exp (-Real.exp
+          ((δ * m - g) / (64 * Real.sqrt (g * (m : ℝ))) - 8)) ≤ 1/32)) →
     ∀ v, Seed M.frame v → (b - δ) * m < energy (diag M.total) v
 
 end TruthMines.Results.StabilizerBarrier

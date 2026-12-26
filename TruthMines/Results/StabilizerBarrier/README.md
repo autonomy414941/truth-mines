@@ -4,9 +4,9 @@
 
 [Wei, Han, Li and Liu, arXiv:2609.40220v1, Theorem 15, Corollary 18 and Proposition 23](https://arxiv.org/pdf/2609.40220v1#page=34) obtain a logarithmic lower bound on the two-qubit depth following any stabilizer seed for a fixed positive energy-density target on a qubit family derived from ternary Tanner codes. They allow unrestricted ancillary qubits and discard. Equations (187)-(191) give the coefficient 1/5 on log₂ N. The underlying no low-energy trivial magic question is [Conjecture 1 of arXiv:2503.04566](https://arxiv.org/pdf/2503.04566#page=6).
 
-This package gives a different quantitative obstruction in the same setting. The finite theorem in Statement.lean replaces a degree proportional to the square root of the number of completing stabilizers by **exponential concentration on a whole stabilizer subspace**. There are two bounds on leakage. The first uses small sets of witnesses for each term. The second uses a moment estimate independent of the number of tests and their block dimensions. The dimension comparison uses just one joint failure projection per local term. For the qubit family of the cited theorem the consequence is
+This package gives a different quantitative obstruction in the same setting. The finite theorem in Statement.lean replaces a degree proportional to the square root of the number of completing stabilizers by **exponential concentration on a whole stabilizer subspace**. There are two bounds on leakage and a separate analytic argument at the energy boundary. The first uses small sets of witnesses for each term. The second uses a moment estimate independent of the number of tests and their block dimensions. The dimension comparison uses just one joint failure projection per local term. For the qubit family of the cited theorem the consequence is
 
-    D >= (1/2) log₂ N - log₂ log(N+1) - O(1).
+    D >= (1/2) log₂ N - log₂ log log N - O(1).
 
 Solution.lean proves the finite obstruction in Lean. The cited code-family theorem and the translation to circuit parameters below are mathematical applications outside the claim. This is a stabilizer-seed result. No general quantum PCP, NLSS or non-Clifford initial layer conclusion follows.
 
@@ -16,13 +16,17 @@ Use an orthonormal common eigenbasis of m commuting effects on a Hilbert space o
 
 The i-th effect lies in the linear span of frame words from a binary subspace B_i of dimension at most k. Each individual word of any B_i fails to commute with at most g effects in the Hamiltonian. Assume an orthogonal direct sum of three copies of a space contains every eigenvector of energy strictly below b m. In these coordinates every word of each B_i has equal diagonal compressions on the copies and zero off-diagonal blocks between them. The three copies can be larger than the band.
 
-For m,k,g positive integers and 0<δ<=1, if either
+For m,k,g positive integers and 0<δ<=1, if any of the following criteria hold
 
     (1+2m) exp(-δ² m / (128 g sqrt(2k))) < 1,                              (1)
 
-or there is a positive integer t with
+there is a positive integer t with
 
     6t sqrt(gm) <= δm       and       1+2m < 4^t,                            (2)
+
+or, writing R=sqrt(g m),
+
+    64 R <= δ m,     m k exp(-exp((δ m-g)/(64 R) - 8)) <= 1/32,             (3)
 
 then every stabilizer seed has mean energy strictly above (b-δ)m. The dimension of unused ancillary space never enters (1).
 
@@ -93,6 +97,30 @@ The last sum is the expectation of G on x. This argument does not require an ind
 
 For w in P, ||Q w||² >= (1-η)||w||², and the G expectation on Q w equals that on (I-Q)w, at most m η ||w||². By the applicable criterion this is strictly below half the squared norm on every nonzero vector of QP. Thus the spectral subspace below 1/2 of the compression has dimension at least dim P. Conversely the orthogonal projection from this spectral subspace onto P is injective because G>=I on the orthogonal complement. Equivalently the high coordinates of the three blocks together with the exterior coordinates separate points on the orthogonal complement of P. This is the injection used in Cut.lean. The dimensions are equal. Three identical blocks force divisibility by three, contradicting the power-of-two dimension.
 
+## Reaching the boundary with an analytic filter
+
+Criterion (3) uses the action of the matrix units on the protected factor. Write V_ac for the operator which extracts the c-th component and returns it in the a-th component, killing the exterior. Each term, and therefore every H-D_j, commutes with every V_ac. Indeed the terms are diagonal in these coordinates, and identical compression follows by linearity from protection of the block words.
+
+Keep only a generating set of at most k selected tests from each block, so the total count l is at most m k and the common sign space is still P. Use the associated first-failure projections L_j in the following argument. Put R=sqrt(g m), K=64 R, z=(b-δ)m+8K and
+
+    f(x) = exp(-exp((x-z)/K)).
+
+The modulus of f on the complex strip |Im x|<=K is at most one. With A_j=H-D_j, the following estimate is uniform in the number of rows.
+
+    (sum_j ||L_j(f(A_j)-f(H)) x||²)^(1/2) <= ||x||/63.                    (3a)
+
+Expand f(H-D_j) at H, using commutativity. At every order r>=1 the coefficient operator f^(r)(H)/r! is the same on the right across all j. By the Cauchy estimate its norm is at most K^(-r). Apply (J2) to its product with x and then sum the geometric series of ratio 1/64. This proves (3a). The scalar estimate |1-f(t)|<=1/64+|t-E|/K, valid when E<=(b-δ)m, and ||(H-E)P||<=R give ||(I-f(H))P||<=1/32.
+
+For a unit vector x in P and w=V_ac x, the j-th signed test fixes the deep component
+
+    1[A_j < b m-g] f(A_j) w.
+
+Indeed 1[A_j < b m-g] lies inside the protected sector since H<=A_j+gI. The corresponding component of x with this cutoff and filter is still fixed by test j, because the test commutes with A_j. A signed word fixing an interior vector fixes each of its transfers V_ac. Its compression is identical on the three copies, and equality of its expectation to the squared norm of the transferred vector suffices by unitarity. Therefore L_j kills the displayed component. The remaining component has norm at most f(b m-g). The sum over at most m k rows thus costs at most 1/32 by (3). Together with (3a) and the estimate on x this proves
+
+    ||(I-P) V_ac P|| <= 1/8.                                                (3b)
+
+By duality ||P V_ac (I-P)||<=1/8 also. Use the eigenvalues of the compression of I-P to copy zero, repeated three times. For x in P the sum of the three corresponding quadratic forms is at most 3||x||²/64 by (3b). The squared norm inside is at least ||x||²/2 by the first moment and the first inequality of (3). For x orthogonal to P and wholly inside, the sum is at least (1-3/64)||x||² by duality. The same two injections at the cut 1/2 as before force divisibility by three. Thus the boundary argument needs only a fixed tolerance in (3b). A fixed tolerance on ordinary leakage would be insufficient for the earlier proof with the sum of failures.
+
 ## Proof files
 
 * Frame.lean, Labels.lean, Generators.lean and Coordinate.lean set up the Pauli action, the two binary dimension arguments and real diagonal expectations.
@@ -100,10 +128,11 @@ For w in P, ||Q w||² >= (1-η)||w||², and the G expectation on Q w equals that
 * Failure.lean gives the commuting union estimate. Transport.lean and Rank.lean show that the nonzero joint sign space has dimension indivisible by three.
 * Functional.lean, Tilt.lean, Moment.lean and Leakage.lean prove the exponential estimate, including the differentiations.
 * First.lean, RowBound.lean, Centered.lean and Binomial.lean prove the first-failure decomposition and the row estimates. MomentScale.lean, HighMoment.lean and MomentLeak.lean prove the upper tail at arbitrary moment order.
-* LocalAlgebra.lean, Penalty.lean, Copies.lean and ProtectedPenalty.lean control the sum of joint failures. Cut.lean and SpectralCut.lean compare both dimensions using the spectral theorem. Solution.lean combines the estimates.
+* LocalAlgebra.lean, Penalty.lean, Copies.lean and ProtectedPenalty.lean control the sum of joint failures. Cut.lean and SpectralCut.lean compare both dimensions using the spectral theorem.
+* DoubleExponential.lean and AnalyticRows.lean give the Taylor coefficients and (3a). GateEstimate.lean, CopyTransfer.lean and ShiftedFailure.lean handle the two sides of the energy boundary. TransferRank.lean proves divisibility from (3b). Boundary.lean gives criterion (3). Solution.lean combines the estimates.
 
 ## Circuit specialization
 
 For the Hamiltonian in Eqs. (134) and (149)-(152) of Wei et al., use the unpadded subsequence, N=2n₃ physical qubits and m=Θ(N) commuting projectors of locality l and incidence Δ bounded independently of size. Theorem 19, with the linear barrier of Corollary 18, gives a protected factor of dimension 3^q for q>=1 on the entire spectral projection up to b m with some b>0. It is protected on at most αN sites for some α>0. Use one logical trit as the three copies. The individual Hamiltonian terms preserve this band and are supported on fewer than αN sites for large N, so they also have identical diagonal blocks and admit a common eigenbasis on the other factor. They commute on the outside space too.
 
-Let U have depth D on arbitrary finite width, L=2^D. In the output spectral basis the frame consists of the qubit Paulis conjugated by U and the same coordinate change. With the output Hamiltonian extended by identity on discarded wires, take B_i to be the labels of all Paulis on the backward cone of term i through U. The pulled-back term is in their span by the Pauli basis identity. The cone contains at most l L wires, so k<=2 l L suffices. Each such word spreads forward to at most l L² wires, hence changes at most g=l Δ L² effects. Matrix elements on the discarded wires preserve the protection condition. Take δ=b/2. For L<=c sqrt(N)/log(N+1), the support fits αN. With t=floor(δ sqrt(m/g)/6), the first inequality in (2) holds, while t is at least a constant times log(N+1)/c minus one. Choose c sufficiently small for the second inequality in (2). This works at every sufficiently large size. The separate criterion (1) already suffices for L<=c'(N/log(N+1))^(2/5) because g sqrt(2k)=O(L^(5/2)). Its exponential estimate can be much stronger at small block dimensions. This proves the stated depth consequence including mixtures. No efficiency assumption on preparing the stabilizer or on the discarded width is used.
+Let U have depth D on arbitrary finite width, L=2^D. In the output spectral basis the frame consists of the qubit Paulis conjugated by U and the same coordinate change. With the output Hamiltonian extended by identity on discarded wires, take B_i to be the labels of all Paulis on the backward cone of term i through U. The pulled-back term is in their span by the Pauli basis identity. The cone contains at most l L wires, so k<=2 l L suffices. Each such word spreads forward to at most l L² wires, hence changes at most g=l Δ L² effects. Matrix elements on the discarded wires preserve the protection condition. Take δ=b/2. For L<=c sqrt(N)/log(N+1), the support fits αN. With t=floor(δ sqrt(m/g)/6), the first inequality in (2) holds, while t is at least a constant times log(N+1)/c minus one. Choose c sufficiently small for the second inequality in (2). This works at every sufficiently large size. The separate criterion (1) already suffices for L<=c'(N/log(N+1))^(2/5) because g sqrt(2k)=O(L^(5/2)). Its exponential estimate can be much stronger at small block dimensions. For (3) take L<=c'' sqrt(N)/(1+log log(N+2)). Then g=o(N) and (δ m-g)/(64 R) is at least a positive family constant times (1+log log(N+2))/c''. Meanwhile m k=O(N^(3/2)). A sufficiently small fixed c'' makes (3) hold for all large sizes. The inner logarithms in the depth consequence are natural. This proves the stated consequence including mixtures. No efficiency assumption on preparing the stabilizer or on the discarded width is used.
