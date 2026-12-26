@@ -145,7 +145,6 @@ theorem system_im (hp : p ∈ U) (k : ℝ) (i : Jx) :
   rw [map_add, imagAt_rot, projection_action hd, projection_action hd]
   rfl
 
-
 theorem system_X (hp : p ∈ U) (k : ℝ) :
     realAt 0 (system g k p) = u g 1 p + shift g p * u g 2 p ∧
     imagAt 0 (system g k p) = scale g p * u g 2 p := by

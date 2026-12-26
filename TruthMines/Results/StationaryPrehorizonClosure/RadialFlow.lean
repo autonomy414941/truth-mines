@@ -121,7 +121,6 @@ theorem Z_smooth (hV : IsOpen V) (ha : ContDiffOn ℝ ∞ a V) (hb : ContDiffOn 
   exact (hflow.contDiffAt ((isOpen_Ioo.prod (isOpen_Ioo.prod
     (isOpen_ball.prod isOpen_ball))).mem_nhds hm)).comp s hY.contDiffAt
 
-
 /-- Evaluate the solution at a varying time by changing just its velocity.
 The parameter interval includes zero and an open neighborhood of one. -/
 theorem rescale (hV : IsOpen V) (ha : ContDiffOn ℝ ∞ a V)
@@ -223,7 +222,6 @@ theorem radial (hV : IsOpen V) (ha : ContDiffOn ℝ ∞ a V)
   simp only [direction, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   have := step_pos Φ
   field_simp
-
 
 theorem agrees (hV : IsOpen V) (ha : ContDiffOn ℝ ∞ a V)
     (hb : ContDiffOn ℝ ∞ b V) {q : Vec4} (hq : q ∈ V) (hq' : ok Φ (q,0))

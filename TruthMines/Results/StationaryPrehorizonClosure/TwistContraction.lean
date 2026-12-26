@@ -93,7 +93,6 @@ theorem dual3 (hr : Regular g U p) :
   change -X g p * _ + _ - _ = _
   linear_combination -(Xd g 2 p) * A_mul hr.trans 1 + (Xd g 1 p) * A_mul hr.trans 2
 
-
 theorem tw_lower (hr : Regular g U p) (i : Ix) :
     density g p * tw g i p =
     -α g i p * c g p * twistScreen g p -
@@ -138,4 +137,3 @@ theorem density_sq (hr : Regular g U p) :
 
 end Stationary
 end TruthMines.Results.StationaryPrehorizonClosure
-

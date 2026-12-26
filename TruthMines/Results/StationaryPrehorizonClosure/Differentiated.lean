@@ -143,7 +143,6 @@ theorem part_dot_W (hp : p ∈ U) {L : Rows}
   unfold act dot
   simp_rw [he]
 
-
 omit h in
 theorem horizontal_P (hr : Regular g U p) (k : ℝ) (i : Jx) :
     P g k i p + A g i.succ p * P g k 2 p = u g i.succ p := by
@@ -223,4 +222,3 @@ theorem diff_imag (hr : Regular g U p) (k : ℝ) (j : Jx) :
 
 end Stationary
 end TruthMines.Results.StationaryPrehorizonClosure
-

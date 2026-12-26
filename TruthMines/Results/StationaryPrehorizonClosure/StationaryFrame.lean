@@ -281,4 +281,3 @@ theorem smoothSpatial (hp : p ∈ U) : ContDiffAt ℝ ∞ (spatialDet g) p := by
 end Stationary
 
 end TruthMines.Results.StationaryPrehorizonClosure
-

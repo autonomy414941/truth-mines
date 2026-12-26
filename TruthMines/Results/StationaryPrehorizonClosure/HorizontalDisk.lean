@@ -85,7 +85,6 @@ private lemma coefficient_bounds {C r τ B a D : ℝ}
     linarith only [h₁,h₂,h₃,h₄,h₅,h₆]
   · nlinarith only [hτ, hr3, hC, mul_le_mul_of_nonneg_left hBr hτ0]
 
-
 /-- The data are functions of log radius and angle, in this order. -/
 structure Cylinder (E F : Type*) where
   u : ℝ → ℝ → E
@@ -206,7 +205,6 @@ theorem divergence_le (hJ : IsSkew J) (H : w.Controls J P T C B)
   unfold slope at *
   linarith only [h2, h3, h4, h5, h.2]
 
-
 private lemma continuous_flux (hw : w.Regular P) (J : E →L[ℝ] E) (τ B : ℝ) :
     Continuous (Function.uncurry (w.flux J τ B)) := by
   have hu := hw.cu
@@ -305,7 +303,6 @@ theorem weighted_flux_antitone (hw : w.Regular P) (hJ : IsSkew J)
   have h := meanFlux_bound hw hJ H hP hτ (show x ≤ T from mem_Iic.mp (interior_subset hx))
   have hw0 : 0 ≤ weight τ B x := (Real.exp_pos _).le
   linarith only [mul_le_mul_of_nonneg_left h hw0]
-
 
 /-- Vanishing on some punctured neighborhood of the center, of arbitrary size. -/
 def ZeroTail (w : Cylinder E F) (P : ℝ) : Prop :=

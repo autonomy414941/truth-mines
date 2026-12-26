@@ -130,7 +130,6 @@ lemma boundCurvature (hr : Regular g U p) (k : ℝ) :
   refine (div_coeff (h.boundScreen hr k) (at_snd hc) hr.trans.ne').neg_left.congr' ?_ .rfl
   filter_upwards [h.base_nhds hr k] with y hy using (h.curvature_eq hy).symm
 
-
 lemma boundEr3 (hr : Regular g U p) (k : ℝ) :
     Bound g k p (fun y => Er g 2 y.2) := by
   have hc : ContinuousAt (c g) p := (h.smoothα hr.mem 3).continuousAt

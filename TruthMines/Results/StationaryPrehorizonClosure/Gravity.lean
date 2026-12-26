@@ -115,7 +115,6 @@ theorem last_deriv (hl : ∀ᶠ y in 𝓝 w, OnLeaf g U q f y) :
   change along v (P g k 2 ∘ liftPt q f) w = 0
   rw [decomp, hy, ← hb, smul_zero, smul_zero, zero_add]
 
-
 theorem zero_dgravity (hl : ∀ᶠ y in 𝓝 w, OnLeaf g U q f y) :
     DifferentiableAt ℝ (gravity g ∘ liftPt q f) w ∧
     fderiv ℝ (gravity g ∘ liftPt q f) w = 0 := by

@@ -111,7 +111,6 @@ theorem chain_y {F : Vec4 → ℝ}
   rw [chain_lift hF hf]
   simp [ey, part, pderiv4]
 
-
 /-- The components of the difference between the tangent plane to
 the graph and the horizontal plane, in its preferred trivialization. -/
 def defectX (g : Sym2Field4) (q : Vec4) (f : Plane → ℝ) (w : Plane) :=
