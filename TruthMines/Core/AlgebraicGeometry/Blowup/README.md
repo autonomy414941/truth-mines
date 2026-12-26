@@ -34,7 +34,18 @@ positive hyperplane line. The kernel calculation lifts rational relations
 along the proper envelope; injectivity of pushforward from the centre on
 Chow groups is neither assumed nor true in general. The construction does
 not identify the normalized ambient splitting with an independently defined
-lci pullback.
+lci pullback. The inverse of an exceptional coordinate is the divisor
+push of the indicated hyperplane power of the actual projective flat
+pullback (`Chow.regularBlowupChowEquiv_symm_exceptional`).
+
+The actual conormal comparison on the exceptional divisor has kernel of
+rank `n`, dual to the normal excess bundle. Compare Jiang, Theorem 2.8(1).
+Its signed top Chern class acting on a pullback integrates to the original
+center class (`Chow.regularBlowup_push_topExcess`). Pushing this class
+along the divisor gives the normalized ambient lift of the center push:
+the exceptional coordinates vanish, and the blowdown is the center push
+(`Chow.regularBlowup_excess_coordinates`). Both identities apply to
+integral Chow classes, not merely to degrees of fundamental classes.
 
 ## Exceptional divisor and the conormal algebra
 

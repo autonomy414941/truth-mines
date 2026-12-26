@@ -80,5 +80,26 @@ theorem exceptionalFamily_recover (a : Fin n → Graded.Family s) :
   funext i
   exact Fin.snoc_castSucc a 0 i
 
+/-- If the positive hyperplane cap of an exceptional class is pulled
+back from the center, the divisor push has no exceptional coordinates.
+In particular, this applies to the excess top Chern column by Whitney. -/
+theorem exceptionalRetraction_of_cap_pull (x : Graded.Family (g ≫ s)) (y : Graded.Family s)
+    (hy : Graded.cap (g ≫ s) (immersionConormal_rankOne j h) x =
+      Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H) y) :
+    exceptionalFamilyRetraction j h t n g s e H (Graded.push j t (g ≫ s) e x) = 0 := by
+  classical
+  let C := Graded.cap (g ≫ s) (immersionConormal_rankOne j h)
+  let F := Graded.pull g s (g ≫ s) rfl (polarized_pureDimension n k g s (M) H)
+  let z : Fin n → Graded.Family s := 0
+  have terminal : (S) (Fin.snoc z y) = F y := by
+    change (∑ i : Fin (n+1), C^[n-i.val] (F ((Fin.snoc z y) i))) = _
+    rw [Fin.sum_univ_castSucc]
+    simp [z,Fin.snoc_castSucc,Fin.snoc_last,Function.iterate_fixed (map_zero C)]
+  change -(discardLast n _ ((S).symm (restrictFamily j h t (g ≫ s) e
+    (Graded.push j t (g ≫ s) e x)))) = 0
+  rw [restrictFamily_push,hy,←terminal,map_neg,map_neg,neg_neg,AddEquiv.symm_apply_apply]
+  funext i
+  exact Fin.snoc_castSucc z y i
+
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end

@@ -28,6 +28,30 @@ variable {k : Type u} [Field k] {Y X : Scheme.{u}}
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+private theorem pulled_whitney_step (hr : FibersOfPureDimension g n) (a : Graded.Family s) (i : ℕ) :
+    let F := Graded.pull g s (g ≫ s) rfl hr
+    let K := chowChernFamily S.X₁ (g ≫ s) n hk
+    F (chowChernFamily E s (1+n) hE (i+1) a) =
+      K (i+1) (F a) + Graded.cap (g ≫ s) ((hasLocalFrames_one S.X₃).mp hl) (K i (F a)) := by
+  have w := totalChern_shortExact_quotient_first (g ≫ s) S hs n 1 hk he hl
+  rw [totalChern_line (g ≫ s) hl] at w
+  have hw := congrArg (PowerSeries.coeff (i+1)) w
+  rw [lineSeries_mul_succ,totalChern_coeff,totalChern_coeff,totalChern_coeff] at hw
+  have hf := chowChernFamily_flat g E (g ≫ s) s rfl (1+n) hE hr (i+1) a
+  rw [←chowChernFamily_iso (g ≫ s) (1+n) he (hE.pullback g) eE (i+1)] at hf
+  exact hf.trans (DFunLike.congr_fun hw _)
+
+/-- The restriction of the top excess operation lies in the terminal
+projective column: c₁ of the quotient times cₙ of the kernel is the
+pullback of cₙ₊₁ of the ambient bundle. -/
+theorem cap_excess_top (hr : FibersOfPureDimension g n) (a : Graded.Family s) :
+    let F := Graded.pull g s (g ≫ s) rfl hr
+    Graded.cap (g ≫ s) ((hasLocalFrames_one S.X₃).mp hl) (chowChernFamily S.X₁ (g ≫ s) n hk n (F a)) =
+      F (chowChernFamily E s (1+n) hE (n+1) a) := by
+  have q := pulled_whitney_step g s n S hs hk hl he E hE eE hr a n
+  simpa only [chowChernFamily_above_rank S.X₁ (g ≫ s) n hk (Nat.lt_succ_self n),
+    AddMonoidHom.zero_apply,zero_add] using q.symm
+
 /-- The leading excess-Chern coefficient integrates with the conormal sign
 on every class, not just on the fundamental class of an irreducible base. -/
 theorem push_excess_top (a : Graded.Family s) :
@@ -43,17 +67,11 @@ theorem push_excess_top (a : Graded.Family s) :
   let K := chowChernFamily S.X₁ (g ≫ s) n hk
   have m (j : ℕ) (hj : j ≤ n) (x) : P (C^[j] (F x)) = if j=n then x else 0 :=
     projective_moment_normalization n k g s hL hr H j hj x
-  have w := totalChern_shortExact_quotient_first (g ≫ s) S hs n 1 hk he hl
-  rw [totalChern_line (g ≫ s) hl] at w
   let v := fun i ↦ F (A i a)
   let u := fun i ↦ K i (F a)
   have hz : v 0 = u 0 := by simp [v,u,A,K]
-  have wh (i : ℕ) : v (i+1) = u (i+1) + C (u i) := by
-    have hw := congrArg (PowerSeries.coeff (i+1)) w
-    rw [lineSeries_mul_succ,totalChern_coeff,totalChern_coeff,totalChern_coeff] at hw
-    have hf := chowChernFamily_flat g E (g ≫ s) s rfl (1+n) hE hr (i+1) a
-    rw [←chowChernFamily_iso (g ≫ s) (1+n) he (hE.pullback g) eE (i+1)] at hf
-    exact hf.trans (DFunLike.congr_fun hw (F a))
+  have wh (i : ℕ) : v (i+1) = u (i+1) + C (u i) :=
+    pulled_whitney_step g s n S hs hk hl he E hE eE hr a i
   change P (((-1:ℤ)^n) • u n) = a
   rw [←AtInfinity.signed_last_coefficient C v u hz wh n]
   simp only [ChernPolynomial.evaluate,map_sum,map_zsmul,AddMonoidHom.id_apply,Columns.rep_apply]
