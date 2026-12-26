@@ -85,15 +85,6 @@ theorem paddedWilsonSlabObservables_gauge {k : ℕ} (Q : Fin k → Obs)
       (fun j => by simp only [R, Fin.addCases_right, ContinuousMap.one_apply]) i
   exact h ((ZMod.finEquiv _).symm t)
 
-private theorem finEquiv_last_eq_neg_one (n : ℕ) :
-    ZMod.finEquiv (n + 1) (Fin.last n) = -1 := by
-  have hlast : Fin.last n + 1 = 0 := by
-    apply Fin.ext
-    rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, Fin.val_last, Nat.mod_self, Fin.val_zero]
-  have hz : ZMod.finEquiv (n + 1) (Fin.last n) + 1 = 0 := by
-    simpa only [map_add, map_one, map_zero] using congrArg (ZMod.finEquiv (n + 1)) hlast
-  exact add_right_cancel (hz.trans (neg_add_cancel (1 : ZMod (n + 1))).symm)
-
 omit [∀ j, NeZero (S j)] in
 theorem paddedWilsonSlabObservables_last {k : ℕ} (Q : Fin k → Obs) (n : ℕ) :
     paddedWilsonSlabObservables Q n (-1) = 1 := by
