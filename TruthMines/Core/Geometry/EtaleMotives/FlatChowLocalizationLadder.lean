@@ -13,16 +13,29 @@ may be nonreduced and the flat horizontal maps need not have integral fibres.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
+/-- Two successive flat cycle pullbacks with equal composite morphisms agree on integral cycles. -/
+theorem fiberPullCycle_comp_of_square {A B U D : Scheme.{u}}
+    [CompactSpace A] [CompactSpace B] [CompactSpace U] [CompactSpace D]
+    (i : A ⟶ B) (h : B ⟶ D) (j : A ⟶ U) (g : U ⟶ D)
+    [LocallyOfFiniteType i] [QuasiCompact i] [Flat i] [LocallyOfFiniteType h] [QuasiCompact h]
+    [LocallyOfFiniteType j] [QuasiCompact j] [Flat j] [LocallyOfFiniteType g] [QuasiCompact g]
+    (w : i ≫ h = j ≫ g) (a : AlgebraicCycle D ℤ) :
+    fiberPullCycle i (fiberPullCycle h a) = fiberPullCycle j (fiberPullCycle g a) := by
+  rw [←fiberPullCycle_comp,←fiberPullCycle_comp]
+  have congr {m n : A ⟶ D} [LocallyOfFiniteType m] [QuasiCompact m] [LocallyOfFiniteType n] [QuasiCompact n]
+      (e : m=n) : fiberPullCycle m a = fiberPullCycle n a := by subst n; rfl
+  exact congr w
+
 variable {k : Type u} [Field k] {T Y P Z : Scheme.{u}}
-variable [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian Y]
-  [AlgebraicGeometry.IsNoetherian P] [AlgebraicGeometry.IsNoetherian Z]
 variable {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ Y} {i : Z ⟶ Y} (sq : IsPullback l s j i)
 variable [LocallyOfFiniteType j] [QuasiCompact j] [LocallyOfFiniteType s] [QuasiCompact s]
 
 include sq in
-theorem fiberPullCycle_restrict_square [IsOpenImmersion l] [IsOpenImmersion i] (a : AlgebraicCycle Y ℤ) :
-    cycleRestrict (X := P) (Y := T) ⟨l,l.isOpenEmbedding.injective⟩ (fiberPullCycle j a) =
-      fiberPullCycle s (cycleRestrict (X := Z) (Y := Y) ⟨i,i.isOpenEmbedding.injective⟩ a) := by
+theorem fiberPullCycle_restrict_injective_square [CompactSpace T] [CompactSpace Y]
+    [CompactSpace P] [CompactSpace Z] [SurjectiveOnStalks i]
+    (il : Function.Injective l) (ii : Function.Injective i) (a : AlgebraicCycle Y ℤ) :
+    cycleRestrict (X := P) (Y := T) ⟨l,il⟩ (fiberPullCycle j a) =
+      fiberPullCycle s (cycleRestrict (X := Z) (Y := Y) ⟨i,ii⟩ a) := by
   ext x
   have he : j (l x) = i (s x) := congrArg (fun b : P ⟶ Y ↦ b x) sq.w
   have h := fiberPointCycle_square sq (s x) (s.asFiber x)
@@ -32,6 +45,15 @@ theorem fiberPullCycle_restrict_square [IsOpenImmersion l] [IsOpenImmersion i] (
   rw [cycleRestrict_apply,fiberPullCycle_at,fiberPullCycle_at,cycleRestrict_apply]
   change a (j (l x)) * fiberPointCycle j (j (l x)) (l x) = a (i (s x)) * fiberPointCycle s (s x) x
   rw [he,h']
+
+variable [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian Y]
+  [AlgebraicGeometry.IsNoetherian P] [AlgebraicGeometry.IsNoetherian Z]
+
+include sq in
+theorem fiberPullCycle_restrict_square [IsOpenImmersion l] [IsOpenImmersion i] (a : AlgebraicCycle Y ℤ) :
+    cycleRestrict (X := P) (Y := T) ⟨l,l.isOpenEmbedding.injective⟩ (fiberPullCycle j a) =
+      fiberPullCycle s (cycleRestrict (X := Z) (Y := Y) ⟨i,i.isOpenEmbedding.injective⟩ a) :=
+  fiberPullCycle_restrict_injective_square sq l.isOpenEmbedding.injective i.isOpenEmbedding.injective a
 
 include sq in
 theorem flatSquare_over (f : Y ⟶ Spec (.of k)) : s ≫ i ≫ f = l ≫ j ≫ f := by
