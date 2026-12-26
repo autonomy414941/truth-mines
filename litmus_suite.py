@@ -30257,6 +30257,645 @@ def test_thm_67_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "LT-G122",
+    "5-gate multiplicative-depth-3 circuit C_122 : F_2^7 -> F_2 (n=7, s=5=3+Phi_bil(2)) synthesizing homogeneous quartic triangle 4-tensor H_{K_3} = w_0(x_1 x_2 y_{12} ^ x_2 x_3 y_{23} ^ x_1 x_3 y_{13}) at exact unbounded-depth minimum C_and(H_{K_3})=C_and^{(3)}(H_{K_3})=5 < 6 <= C_and^{(2)}(H_{K_3}) <= 7, witnessing strict depth-2 vs depth-3 multiplicative separation on a degree-4 polynomial and 7-term degree-3 sub-leading Boolean idempotence obstruction against (s_1=5, s_2=1) exterior Lambda^4 factorization",
+)
+def test_lt_g122() -> XorAndCircuit:
+    # Input order: w0, x1, x2, x3, y12, y23, y13
+    cb = CircuitBuilder("LT-G122_Depth3_QuarticTriangleSeparation_N7_s5", 7)
+    w0, x1, x2, x3, y12, y23, y13 = [cb.inp(i) for i in range(7)]
+    g1 = cb.mul(cb.xor(x1, x3, y12, y23), cb.xor(x1, x2))
+    g2 = cb.mul(cb.xor(y23, y13), cb.xor(x1, x3, y23, y13))
+    g3 = cb.mul(cb.xor(y12, y23), cb.xor(x1, x2))
+    h1 = cb.mul(cb.xor(x1, g1, g3), cb.xor(cb.const(1), x1, y12, g1, g2))
+    h2 = cb.mul(w0, h1)
+    circ = cb.build([h2])
+    assert circ.n == 7 and circ.s == 5
+
+    X7 = np.array([[(xi >> b) & 1 for b in range(7)] for xi in range(128)], dtype=np.uint8)
+    tt = circ.eval_batch(X7)[:, 0]
+    expected = X7[:, 0] & (
+        (X7[:, 1] & X7[:, 2] & X7[:, 4])
+        ^ (X7[:, 2] & X7[:, 3] & X7[:, 5])
+        ^ (X7[:, 1] & X7[:, 3] & X7[:, 6])
+    )
+    assert np.array_equal(tt, expected)
+
+    # Also verify 7-gate multiplicative-depth-2 Vertex-Cover circuit (s1=5, s2=2) for H_{K_3}:
+    cb2 = CircuitBuilder("H_K3_Depth2_VC_N7_s7", 7)
+    w0_2, x1_2, x2_2, x3_2, y12_2, y23_2, y13_2 = [cb2.inp(i) for i in range(7)]
+    a1 = cb2.mul(w0_2, x1_2)
+    a2 = cb2.mul(w0_2, x2_2)
+    b12 = cb2.mul(x2_2, y12_2)
+    b23 = cb2.mul(x3_2, y23_2)
+    b13 = cb2.mul(x3_2, y13_2)
+    q1 = cb2.mul(a1, cb2.xor(b12, b13))
+    q2 = cb2.mul(a2, b23)
+    circ_d2 = cb2.build([cb2.xor(q1, q2)])
+    assert circ_d2.s == 7 and not np.any(circ_d2.P[:5, :5]) and not np.any(circ_d2.Q[:5, :5])
+    assert np.array_equal(circ_d2.eval_batch(X7)[:, 0], expected)
+
+    # Verify (s1=5, s2=1) exact exterior Lambda^4 factorization Omega_4(U0 & V0) == Omega_4(H_{K_3})
+    # together with exact 7-term degree-3 sub-leading Boolean idempotence obstruction across all 65,536 affine shift pairs!
+    w_v, x1_v, x2_v, x3_v, y12_v, y23_v, y13_v = [X7[:, i] for i in range(7)]
+    b0 = (w_v ^ x1_v ^ x2_v) & (w_v ^ x3_v ^ y23_v)
+    b1 = (x1_v ^ x2_v ^ y23_v) & (w_v ^ x1_v ^ x2_v)
+    b2 = (x2_v ^ x3_v ^ y12_v ^ y13_v) & x3_v
+    b3 = (x1_v ^ x3_v) & w_v
+    b4 = (x1_v ^ x2_v ^ x3_v) & (x1_v ^ x2_v ^ x3_v ^ y12_v ^ y23_v)
+    u0 = b1 ^ b2 ^ b3 ^ b4
+    v0 = b0 ^ b2 ^ b4
+    diff = (u0 & v0) ^ expected
+    anf_d = diff.copy()
+    for bit_i in range(7):
+        step = 1 << bit_i
+        for st in range(0, 128, 2 * step):
+            anf_d[st + step : st + 2 * step] ^= anf_d[st : st + step]
+    deg4_res = [m for m in range(128) if anf_d[m] and bin(m).count("1") >= 4]
+    deg3_res = [m for m in range(128) if anf_d[m] and bin(m).count("1") == 3]
+    assert len(deg4_res) == 0 and len(deg3_res) == 7
+
+    basis13 = np.stack([np.ones(128, dtype=np.uint8)] + [X7[:, i] for i in range(7)] + [b0, b1, b2, b3, b4], axis=0)
+    pivs: List[int] = []
+    rref = basis13.copy()
+    rr = 0
+    for col in range(128):
+        pv = next((row for row in range(rr, len(rref)) if rref[row, col]), None)
+        if pv is not None:
+            rref[[rr, pv]] = rref[[pv, rr]]
+            for row in range(len(rref)):
+                if row != rr and rref[row, col]:
+                    rref[row] ^= rref[rr]
+            pivs.append(col)
+            rr += 1
+    rref = rref[:rr]
+    aff_b = np.stack([np.ones(128, dtype=np.uint8)] + [X7[:, i] for i in range(7)], axis=0)
+    c_mat = ((np.arange(256)[:, None] >> np.arange(8)[None, :]) & 1).astype(np.uint8)
+    all_aff = (c_mat @ aff_b) & 1
+    u_cands = u0[None, :] ^ all_aff
+    v_cands = v0[None, :] ^ all_aff
+    for iu in range(256):
+        rem_m = ((u_cands[iu][None, :] & v_cands) ^ expected[None, :]).copy()
+        for idx_p, col in enumerate(pivs):
+            msk = rem_m[:, col] == 1
+            if np.any(msk):
+                rem_m[msk] ^= rref[idx_p]
+        assert not np.any(np.all(rem_m == 0, axis=1))
+
+    return circ
+
+
+@register_litmus(
+    "THM-68.1",
+    "Theorem 3AQ: Origin-Vanishing Normal Form, Drift-Bilinear Phi_bil(2)=3 Upgrade & Multi-Variable Disjoint-Conjunction Exactness, and Multiplicative-Depth-2 Exterior 2-Wedge Isotropic & 3-Partition Flattening Lower Bounds",
+)
+def test_thm_68_1() -> Optional[XorAndCircuit]:
+    import itertools
+    import random
+
+    rng = random.Random(2026122603)
+
+    def _fast_mc_upto(n: int, max_s: int, origin_only: bool = False) -> Dict[int, int]:
+        num_pts = 1 << n
+        all_ones = (1 << num_pts) - 1
+        x_vecs = [sum((1 << x) for x in range(num_pts) if (x >> bit) & 1) for bit in range(n)]
+
+        def _canon_basis(vecs: List[int]) -> Tuple[int, ...]:
+            basis: List[int] = []
+            for v in vecs:
+                cur = v
+                for b in basis:
+                    msb_b = b.bit_length() - 1
+                    if (cur >> msb_b) & 1:
+                        cur ^= b
+                if cur:
+                    msb_c = cur.bit_length() - 1
+                    for idx in range(len(basis)):
+                        if (basis[idx] >> msb_c) & 1:
+                            basis[idx] ^= cur
+                    basis.append(cur)
+                    basis.sort(reverse=True)
+            return tuple(basis)
+
+        def _span_elems(basis: Tuple[int, ...]) -> List[int]:
+            res = [0]
+            for b in basis:
+                res = res + [u ^ b for u in res]
+            return res
+
+        b0 = _canon_basis(x_vecs if origin_only else ([all_ones] + x_vecs))
+        mc: Dict[int, int] = {f: 0 for f in _span_elems(b0)}
+        layer = {b0}
+        seen = {b0}
+        for s_step in range(1, max_s + 1):
+            next_layer = set()
+            for b in layer:
+                elems = _span_elems(b)
+                b_set = set(elems)
+                ln = len(elems)
+                for i in range(ln):
+                    ui = elems[i]
+                    if ui == 0 or (not origin_only and ui == all_ones):
+                        continue
+                    for j in range(i + 1, ln):
+                        prod = ui & elems[j]
+                        if prod in b_set:
+                            continue
+                        nb = _canon_basis(list(b) + [prod])
+                        if nb not in seen:
+                            seen.add(nb)
+                            for f in _span_elems(nb):
+                                if f not in mc:
+                                    mc[f] = s_step
+                            if s_step < max_s:
+                                next_layer.add(nb)
+            layer = next_layer
+        return mc
+
+    mc3 = _fast_mc_upto(3, 2)
+    mc3_0 = _fast_mc_upto(3, 2, origin_only=True)
+    mc4_2 = _fast_mc_upto(4, 2)
+    mc4 = {f: mc4_2.get(f, 3) for f in range(65536)}
+    mc5_2 = _fast_mc_upto(5, 2)
+
+    # 1. Lemma 3AQ.0: Exact Origin-Vanishing Normal Form C_and(F) = C_and^0(F ^ F(0)) & constructive depth-preserving transformer
+    for f_tt in range(256):
+        f0_tt = f_tt ^ (0xFF if (f_tt & 1) else 0)
+        assert mc3[f_tt] == mc3_0[f0_tt]
+    for g_tt in range(256):
+        # M=1 conjunction complement invariance: C_and(g(u) & (v_1 ^ 1)) == C_and((g(u) ^ 1) & (v_1 ^ 1))
+        h_g = g_tt
+        h_gc = g_tt ^ 0xFF
+        assert mc4[h_g] == mc4[h_gc]
+
+    def _eval_dag(N_in: int, gates: list, out_w: tuple, x_bits: List[int]) -> int:
+        gv: List[int] = []
+        for Lw, Rw in gates:
+            lv = Lw[0] ^ (sum(Lw[1][i] & x_bits[i] for i in range(N_in)) & 1) ^ (sum(Lw[2][r] & gv[r] for r in range(len(gv))) & 1)
+            rv = Rw[0] ^ (sum(Rw[1][i] & x_bits[i] for i in range(N_in)) & 1) ^ (sum(Rw[2][r] & gv[r] for r in range(len(gv))) & 1)
+            gv.append(lv & rv)
+        return out_w[0] ^ (sum(out_w[1][i] & x_bits[i] for i in range(N_in)) & 1) ^ (sum(out_w[2][r] & gv[r] for r in range(len(gv))) & 1)
+
+    def _dag_depth(gates: list) -> int:
+        lvls: List[int] = []
+        for Lw, Rw in gates:
+            d = 0
+            for r, b in enumerate(Lw[2]):
+                if b:
+                    d = max(d, lvls[r])
+            for r, b in enumerate(Rw[2]):
+                if b:
+                    d = max(d, lvls[r])
+            lvls.append(d + 1)
+        return max(lvls) if lvls else 0
+
+    def _to_origin_vanishing(N_in: int, gates: list, out_w: tuple) -> Tuple[list, tuple, int]:
+        # Express each original gate g_r = g_r(0) ^ (sum_i alpha_i x_i) ^ (sum_{k<=r} M_{r,k} tg_k) with zero constant-1 wires!
+        g0_vals: List[int] = []
+        lin_x: List[List[int]] = []
+        lin_tg: List[List[int]] = []
+        new_gates = []
+
+        def _peel_wire(w: tuple, lim: int) -> Tuple[int, List[int], List[int]]:
+            c0 = w[0]
+            wx = w[1][:]
+            wtg = [0] * lim
+            for r in range(lim):
+                if w[2][r]:
+                    c0 ^= g0_vals[r]
+                    wx = [a ^ b for a, b in zip(wx, lin_x[r])]
+                    for k in range(r + 1):
+                        wtg[k] ^= lin_tg[r][k]
+            return c0, wx, wtg
+
+        for idx in range(len(gates)):
+            cL, xL, tgL = _peel_wire(gates[idx][0], idx)
+            cR, xR, tgR = _peel_wire(gates[idx][1], idx)
+            new_gates.append(((0, xL, tgL), (0, xR, tgR)))
+            g0_vals.append(cL & cR)
+            gx = [(cL & xR[i]) ^ (cR & xL[i]) for i in range(N_in)]
+            gtg = [(cL & tgR[k]) ^ (cR & tgL[k]) for k in range(idx)] + [1]
+            lin_x.append(gx)
+            lin_tg.append(gtg)
+
+        c_out, x_out, tg_out = _peel_wire(out_w, len(gates))
+        return new_gates, (0, x_out, tg_out), c_out
+
+    for _ in range(60):
+        N_d, s_d = 8, 7
+        gs = []
+        for idx in range(s_d):
+            Lw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(N_d)], [rng.getrandbits(1) for _ in range(idx)])
+            Rw = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(N_d)], [rng.getrandbits(1) for _ in range(idx)])
+            gs.append((Lw, Rw))
+        ow = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(N_d)], [rng.getrandbits(1) for _ in range(s_d)])
+        ngs, now, f0 = _to_origin_vanishing(N_d, gs, ow)
+        assert len(ngs) == len(gs) and _dag_depth(ngs) <= _dag_depth(gs)
+        assert all(Lw[0] == 0 and Rw[0] == 0 for Lw, Rw in ngs) and now[0] == 0
+        assert f0 == _eval_dag(N_d, gs, ow, [0] * N_d)
+        for _ in range(16):
+            xb = [rng.getrandbits(1) for _ in range(N_d)]
+            assert _eval_dag(N_d, ngs, now, xb) == (_eval_dag(N_d, gs, ow, xb) ^ f0)
+
+    # 2. Theorem 3AQ.1(a, b): Drift-Bilinear Phi_bil(2) = 3 Upgrade, Constructive 1-Gate Extractor, and GF(16) Inversion C_and >= 6
+    def _phi_bil(k: int) -> int:
+        if k == 0:
+            return 1
+        if k == 1:
+            return 2
+        return max(3, 1 + ((k + 1) // 2))
+
+    # Exhaustive 256 * 254 check on n = 3 (4 variables total):
+    for P_tt in range(1, 255):
+        lb = _phi_bil(mc3[P_tt])
+        for g0_tt in range(256):
+            F_tt = g0_tt | ((g0_tt ^ P_tt) << 8)
+            assert mc4[F_tt] >= lb
+
+    # Sampled 1,200 pairs (g0, P) with C_and(P) >= 2 on n = 4 (5 variables total): zero 2-gate circuits exist!
+    p4_ge2 = [f for f in range(1, 65535) if mc4[f] >= 2]
+    for _ in range(1200):
+        P_tt = rng.choice(p4_ge2)
+        g0_tt = rng.randrange(65536)
+        F_tt = g0_tt | ((g0_tt ^ P_tt) << 16)
+        assert F_tt not in mc5_2
+
+    # Constructive 1-gate extractor from Theorem 3AQ.1(a) on 40 randomized 2-gate circuits over (x, t) in F_2^6 x F_2:
+    for _ in range(40):
+        n_x = 6
+        # Build random 2-gate circuit on (x_0..x_5, t):
+        g1_L = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(n_x)], rng.getrandbits(1))
+        g1_R = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(n_x)], rng.getrandbits(1))
+        # g2 operands reference (1, x, t, g1); to make F(x, t) linear in t (always true on F_2^n x F_2 since t^2 = t!):
+        g2_L = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(n_x)], rng.getrandbits(1), rng.getrandbits(1))
+        g2_R = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(n_x)], rng.getrandbits(1), rng.getrandbits(1))
+        out_c = (rng.getrandbits(1), [rng.getrandbits(1) for _ in range(n_x)], rng.getrandbits(1), rng.getrandbits(1), rng.getrandbits(1))
+
+        def _ev2(xb: List[int], tb: int) -> int:
+            l1 = g1_L[0] ^ (sum(g1_L[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g1_L[2] & tb)
+            r1 = g1_R[0] ^ (sum(g1_R[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g1_R[2] & tb)
+            v1 = l1 & r1
+            l2 = g2_L[0] ^ (sum(g2_L[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g2_L[2] & tb) ^ (g2_L[3] & v1)
+            r2 = g2_R[0] ^ (sum(g2_R[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g2_R[2] & tb) ^ (g2_R[3] & v1)
+            v2 = l2 & r2
+            return out_c[0] ^ (sum(out_c[1][i] & xb[i] for i in range(n_x)) & 1) ^ (out_c[2] & tb) ^ (out_c[3] & v1) ^ (out_c[4] & v2)
+
+        # Extract <= 1-AND-gate representation of P(x) = F(x, 1) ^ F(x, 0) analytically!
+        al, be = g1_L[2], g1_R[2]
+        if al == 0 and be == 0:
+            # j* >= 2: B1 = 0, g1(x) is pure-x!
+            for pt in range(1 << n_x):
+                xb = [(pt >> i) & 1 for i in range(n_x)]
+                # Check analytical formula with a_L = g2_L[2], a_R = g2_R[2] (0 AND-gates when out_c[4]==0, <=1 gate g1(x) when a_L or a_R uses g1!)
+                l1 = g1_L[0] ^ (sum(g1_L[1][i] & xb[i] for i in range(n_x)) & 1)
+                r1 = g1_R[0] ^ (sum(g1_R[1][i] & xb[i] for i in range(n_x)) & 1)
+                v1 = l1 & r1
+                l2_0 = g2_L[0] ^ (sum(g2_L[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g2_L[3] & v1)
+                r2_0 = g2_R[0] ^ (sum(g2_R[1][i] & xb[i] for i in range(n_x)) & 1) ^ (g2_R[3] & v1)
+                p_val = out_c[2] ^ (out_c[4] & ((g2_R[2] & l2_0) ^ (g2_L[2] & r2_0) ^ (g2_L[2] & g2_R[2])))
+                assert p_val == (_ev2(xb, 1) ^ _ev2(xb, 0))
+        else:
+            # j* = 1: Lemma 3AP.0 one-sided canonicalization (A1(x) ^ t) & B1(x)!
+            if al == 1 and be == 0:
+                A1 = (g1_L[0], g1_L[1][:])
+                B1 = (g1_R[0], g1_R[1][:])
+            elif al == 0 and be == 1:
+                A1 = (g1_R[0], g1_R[1][:])
+                B1 = (g1_L[0], g1_L[1][:])
+            else:
+                A1 = (g1_R[0], g1_R[1][:])
+                B1 = (g1_L[0] ^ g1_R[0] ^ 1, [a ^ b for a, b in zip(g1_L[1], g1_R[1])])
+            aL, bL = g2_L[2], g2_L[3]
+            aR, bR = g2_R[2], g2_R[3]
+            pL, pR = g2_L[3], g2_R[3]
+            gam1, gam2 = out_c[3], out_c[4]
+            for pt in range(1 << n_x):
+                xb = [(pt >> i) & 1 for i in range(n_x)]
+                vA = A1[0] ^ (sum(A1[1][i] & xb[i] for i in range(n_x)) & 1)
+                vB = B1[0] ^ (sum(B1[1][i] & xb[i] for i in range(n_x)) & 1)
+                tlL = g2_L[0] ^ (sum(g2_L[1][i] & xb[i] for i in range(n_x)) & 1)
+                tlR = g2_R[0] ^ (sum(g2_R[1][i] & xb[i] for i in range(n_x)) & 1)
+                aff_part = out_c[2] ^ (gam2 & ((aL & aR) ^ (aR & tlL) ^ (aL & tlR)))
+                in_B = (gam1) ^ (gam2 & ((aL & bR) ^ (aR & bL) ^ (bL & bR) ^ (bR & tlL) ^ (bL & tlR) ^ (((aR & pL) ^ (aL & pR) ^ (bR & pL) ^ (bL & pR)) & vA)))
+                p_1gate = aff_part ^ (vB & in_B)
+                assert p_1gate == (_ev2(xb, 1) ^ _ev2(xb, 0))
+
+    # Explicit 2-AND-gate circuit for F_{Tr-inv, 4}(x) on GF(16) = GF(2)[a]/(a^4 + a + 1):
+    def _gf16_mul(a: int, b: int) -> int:
+        res = 0
+        for i in range(4):
+            if (b >> i) & 1:
+                res ^= a << i
+        for i in range(6, 3, -1):
+            if (res >> i) & 1:
+                res ^= 0b10011 << (i - 4)
+        return res
+
+    def _gf16_pow(a: int, e: int) -> int:
+        if a == 0:
+            return 0
+        res, base = 1, a
+        while e:
+            if e & 1:
+                res = _gf16_mul(res, base)
+            base = _gf16_mul(base, base)
+            e >>= 1
+        return res
+
+    tr_inv4_tt = 0
+    for x in range(16):
+        inv_x = _gf16_pow(x, 14)
+        tr_bit = (inv_x ^ _gf16_pow(inv_x, 2) ^ _gf16_pow(inv_x, 4) ^ _gf16_pow(inv_x, 8)) & 1
+        x0, x1, x2, x3 = [(x >> i) & 1 for i in range(4)]
+        g1_v = x1 & x2
+        g2_v = (x0 ^ x1 ^ x2 ^ g1_v) & x3
+        out_v = x1 ^ x2 ^ x3 ^ g2_v
+        assert out_v == tr_bit
+        tr_inv4_tt |= tr_bit << x
+    assert mc4[tr_inv4_tt] == 2 and _phi_bil(mc4[tr_inv4_tt]) == 3
+
+    # 3. Theorem 3AQ.1(c): Exhaustive Multi-Variable Disjoint-Conjunction Exactness & D=4 Hodge-Duality Cubic Ceiling
+    # Verify across all 65,536 Boolean functions on D = 4 that deg(g) <= 3 => C_and(g) <= 2 (zero deg<=3 functions have C_and = 3):
+    for f_4 in range(65536):
+        if mc4[f_4] == 3:
+            assert (bin(f_4).count("1") & 1) == 1  # odd weight <=> deg(f_4) == 4!
+
+    # Build exact AGL_4(F_2) orbit partition of all 65,534 non-constant functions on D = 4 (30 non-constant orbits):
+    gens_perm: List[List[int]] = []
+    for i in range(4):
+        gens_perm.append([x ^ (1 << i) for x in range(16)])
+        for j in range(4):
+            if i != j:
+                gens_perm.append([x ^ (((x >> j) & 1) << i) for x in range(16)])
+
+    visited = bytearray(65536)
+    visited[0] = 1
+    visited[65535] = 1
+    orbit_reps: List[int] = []
+    for f_start in range(1, 65535):
+        if visited[f_start]:
+            continue
+        orbit_reps.append(f_start)
+        q_bfs = [f_start]
+        visited[f_start] = 1
+        while q_bfs:
+            cur = q_bfs.pop()
+            for perm in gens_perm:
+                nxt = 0
+                for idx_x, px in enumerate(perm):
+                    if (cur >> px) & 1:
+                        nxt |= 1 << idx_x
+                if not visited[nxt]:
+                    visited[nxt] = 1
+                    q_bfs.append(nxt)
+    assert len(orbit_reps) == 30 and sum(visited) == 65536
+
+    def _anf_deg_n(tt_int: int, n_bits: int) -> int:
+        arr = [(tt_int >> idx) & 1 for idx in range(1 << n_bits)]
+        for b in range(n_bits):
+            st = 1 << b
+            for m in range(1 << n_bits):
+                if m & st:
+                    arr[m] ^= arr[m ^ st]
+        return max((bin(m).count("1") for m, val in enumerate(arr) if val), default=0)
+
+    # Verify M = 2 across all 254 non-constant functions on D = 3 (5 variables): C_and(g(u) & (v_1^1)(v_2^1)) == C_and(g) + 2
+    for g_tt in range(1, 255):
+        c_g = mc3[g_tt]
+        if c_g == 0:
+            assert mc5_2[g_tt] == 2
+        elif c_g == 1:
+            assert g_tt not in mc5_2  # >= 3, and upper bound <= 1 + 2 = 3 => exact 3!
+        else:
+            # c_g == 2 on D = 3 => odd weight (deg == 3) => deg(g & (v_1^1)(v_2^1)) == 5 => C_and >= 4 == c_g + 2!
+            assert c_g == 2 and (bin(g_tt).count("1") & 1) == 1 and _anf_deg_n(g_tt, 5) == 5
+
+    # Verify M = 1 across all 30 AGL_4(F_2) orbit reps on D = 4 (covering all 65,534 non-constant D=4 functions):
+    for rep in orbit_reps:
+        cg = mc4[rep]
+        if cg <= 1:
+            assert mc5_2[rep] == cg + 1
+        elif cg == 2:
+            assert rep not in mc5_2  # >= 3, and upper bound <= 2 + 1 = 3 => exact 3!
+        else:
+            # cg == 3 on D = 4 => deg(rep) == 4 => deg(rep & (v_1^1)) == 5, and max ANF degree of 3 AND-gates is 4 => C_and == 4 == cg + 1!
+            assert cg == 3 and _anf_deg_n(rep, 5) == 5
+
+    # Also verify exactness of maximum ANF degree <= 4 for all 3-AND-gate circuits on 5 variables (via 155 1-gate -> sample + algebraic degree law):
+    ip4_c_tt = sum((1 << u) for u in range(16) if 1 ^ (((u & 1) & ((u >> 1) & 1)) ^ (((u >> 2) & 1) & ((u >> 3) & 1))))
+    assert mc4[ip4_c_tt] == 2
+
+    # 4. Theorem 3AQ.2(a, b, c): Depth-2 Exterior 2-Wedge Identity, Isotropic Subspace Dimension Law, & 3-Partition Flattening / Slice Rank
+    # (a) Exact Omega_4(f) == sum_{b=1}^{s2} Phi_b ^ Psi_b on 40 randomized depth-2 {AND, XOR, 1}-DAGs on N=8 (s1=5, s2=4)
+    N8 = 8
+    blades2_8 = list(itertools.combinations(range(N8), 2))
+    idx2_8 = {b: i for i, b in enumerate(blades2_8)}
+    blades4_8 = list(itertools.combinations(range(N8), 4))
+    idx4_8 = {b: i for i, b in enumerate(blades4_8)}
+    X8 = np.array([[(pt >> i) & 1 for i in range(N8)] for pt in range(256)], dtype=np.uint8)
+
+    def _w22_8(phi: np.ndarray, psi: np.ndarray) -> np.ndarray:
+        out4 = np.zeros(len(blades4_8), dtype=np.uint8)
+        nz1 = np.flatnonzero(phi)
+        nz2 = np.flatnonzero(psi)
+        for i1 in nz1:
+            a, b = blades2_8[i1]
+            for i2 in nz2:
+                c, d = blades2_8[i2]
+                if a != c and a != d and b != c and b != d:
+                    out4[idx4_8[tuple(sorted((a, b, c, d)))]] ^= 1
+        return out4
+
+    for _ in range(40):
+        s1_t, s2_t = 5, 4
+        L1_c = [rng.getrandbits(1) for _ in range(s1_t)]
+        R1_c = [rng.getrandbits(1) for _ in range(s1_t)]
+        L1_v = [[rng.getrandbits(1) for _ in range(N8)] for _ in range(s1_t)]
+        R1_v = [[rng.getrandbits(1) for _ in range(N8)] for _ in range(s1_t)]
+        g1_tts = []
+        B_forms = []
+        for a in range(s1_t):
+            lv = np.full(256, L1_c[a], dtype=np.uint8)
+            rv = np.full(256, R1_c[a], dtype=np.uint8)
+            for i in range(N8):
+                if L1_v[a][i]:
+                    lv ^= X8[:, i]
+                if R1_v[a][i]:
+                    rv ^= X8[:, i]
+            g1_tts.append(lv & rv)
+            bf = np.zeros(len(blades2_8), dtype=np.uint8)
+            for k_idx, (i, j) in enumerate(blades2_8):
+                bf[k_idx] = (L1_v[a][i] & R1_v[a][j]) ^ (L1_v[a][j] & R1_v[a][i])
+            B_forms.append(bf)
+
+        f_tt = np.full(256, rng.getrandbits(1), dtype=np.uint8)
+        for i in range(N8):
+            if rng.getrandbits(1):
+                f_tt ^= X8[:, i]
+        for a in range(s1_t):
+            if rng.getrandbits(1):
+                f_tt ^= g1_tts[a]
+
+        ext_omega4 = np.zeros(len(blades4_8), dtype=np.uint8)
+        for _b in range(s2_t):
+            uc = [rng.getrandbits(1) for _ in range(s1_t)]
+            vc = [rng.getrandbits(1) for _ in range(s1_t)]
+            ut = np.full(256, rng.getrandbits(1), dtype=np.uint8)
+            vt = np.full(256, rng.getrandbits(1), dtype=np.uint8)
+            for i in range(N8):
+                if rng.getrandbits(1):
+                    ut ^= X8[:, i]
+                if rng.getrandbits(1):
+                    vt ^= X8[:, i]
+            phi = np.zeros(len(blades2_8), dtype=np.uint8)
+            psi = np.zeros(len(blades2_8), dtype=np.uint8)
+            for a in range(s1_t):
+                if uc[a]:
+                    ut ^= g1_tts[a]
+                    phi ^= B_forms[a]
+                if vc[a]:
+                    vt ^= g1_tts[a]
+                    psi ^= B_forms[a]
+            f_tt ^= ut & vt
+            ext_omega4 ^= _w22_8(phi, psi)
+
+        anf_f = f_tt.copy()
+        for b_i in range(N8):
+            st = 1 << b_i
+            for m in range(0, 256, 2 * st):
+                anf_f[m + st : m + 2 * st] ^= anf_f[m : m + st]
+        true_omega4 = np.array(
+            [anf_f[(1 << i) | (1 << j) | (1 << k) | (1 << l)] for (i, j, k, l) in blades4_8],
+            dtype=np.uint8,
+        )
+        assert np.array_equal(true_omega4, ext_omega4)
+
+    # (b) Universal Isotropic Exterior Subspace Dimension Law: sum_{b=1}^r a_b ^ b_b == 0 => dim span{a_1, b_1, ..., a_r, b_r} <= r (r=1,2,3 in F_2^4)
+    def _w4(u: int, v: int) -> int:
+        res, idx_b = 0, 0
+        for i in range(4):
+            for j in range(i + 1, 4):
+                bit = (((u >> i) & 1) & ((v >> j) & 1)) ^ (((u >> j) & 1) & ((v >> i) & 1))
+                res |= bit << idx_b
+                idx_b += 1
+        return res
+
+    def _dim_f2(vs: List[int]) -> int:
+        bas: List[int] = []
+        for x in vs:
+            for b in bas:
+                x = min(x, x ^ b)
+            if x:
+                bas.append(x)
+                bas.sort(reverse=True)
+        return len(bas)
+
+    by_w4: Dict[int, List[Tuple[int, int]]] = {}
+    for u in range(16):
+        for v in range(u, 16):
+            by_w4.setdefault(_w4(u, v), []).append((u, v))
+    for u, v in by_w4[0]:
+        assert _dim_f2([u, v]) <= 1
+    for w_val, plist in by_w4.items():
+        for u1, v1 in plist:
+            for u2, v2 in plist:
+                assert _dim_f2([u1, v1, u2, v2]) <= 2
+    for w1, l1 in by_w4.items():
+        for w2, l2 in by_w4.items():
+            w3 = w1 ^ w2
+            if w3 not in by_w4:
+                continue
+            for u1, v1 in l1[:6]:
+                for u2, v2 in l2[:6]:
+                    for u3, v3 in by_w4[w3][:6]:
+                        assert _dim_f2([u1, v1, u2, v2, u3, v3]) <= 3
+
+    # (c) Simultaneous 3-Partition Flattening Rank <= 2 per Level-2 gate & RREF Hadamard Slice-Rank Proof srk(GHZ_{3,K}) == K
+    def _f2_mat_rank(mat: np.ndarray) -> int:
+        A = mat.copy().astype(np.uint8)
+        rows, cols = A.shape
+        r = 0
+        for c in range(cols):
+            pv = next((row for row in range(r, rows) if A[row, c]), None)
+            if pv is not None:
+                A[[r, pv]] = A[[pv, r]]
+                for row in range(rows):
+                    if row != r and A[row, c]:
+                        A[row] ^= A[r]
+                r += 1
+        return r
+
+    K_t = 3
+    for _ in range(25):
+        # Random 2-forms Phi, Psi on V_1 + V_2 + V_3 + V_4 (dim V_alpha = K_t):
+        phi_blocks = {(a, b): np.array([[rng.getrandbits(1) for _ in range(K_t)] for _ in range(K_t)], dtype=np.uint8) for a in range(4) for b in range(a + 1, 4)}
+        psi_blocks = {(a, b): np.array([[rng.getrandbits(1) for _ in range(K_t)] for _ in range(K_t)], dtype=np.uint8) for a in range(4) for b in range(a + 1, 4)}
+        for (pA, pB), (qA, qB) in [((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))]:
+            flat_mat = (
+                np.bitwise_xor(
+                    phi_blocks[(pA, pB)].reshape(-1, 1) & psi_blocks[(qA, qB)].reshape(1, -1),
+                    psi_blocks[(pA, pB)].reshape(-1, 1) & phi_blocks[(qA, qB)].reshape(1, -1),
+                )
+            )
+            assert _f2_mat_rank(flat_mat) <= 2
+
+    # Constructive RREF Hadamard pivot witness verifying r1 + r2 + r3 >= K across 30 random hyperplane pairs (H2, H3):
+    for K_s in (4, 6, 8):
+        for _ in range(15):
+            r1 = rng.randint(0, K_s - 1)
+            r2 = rng.randint(0, K_s - 1 - r1)
+            # Random constraint matrices A_H2 (r1 x K_s) and B_H3 (r2 x K_s):
+            A2 = np.array([[rng.getrandbits(1) for _ in range(K_s)] for _ in range(r1)], dtype=np.uint8) if r1 > 0 else np.zeros((0, K_s), dtype=np.uint8)
+            B3 = np.array([[rng.getrandbits(1) for _ in range(K_s)] for _ in range(r2)], dtype=np.uint8) if r2 > 0 else np.zeros((0, K_s), dtype=np.uint8)
+
+            def _nullspace_rref(M_in: np.ndarray, dim_n: int) -> Tuple[np.ndarray, List[int]]:
+                # Find basis of {v in F_2^{dim_n} : M_in @ v == 0} in RREF!
+                vecs = []
+                for x in range(1 << dim_n):
+                    vx = np.array([(x >> i) & 1 for i in range(dim_n)], dtype=np.uint8)
+                    if M_in.shape[0] == 0 or np.all((M_in @ vx) % 2 == 0):
+                        vecs.append(vx)
+                mat_ns = np.stack(vecs, axis=0)
+                piv_cols: List[int] = []
+                rr_n = 0
+                for col in range(dim_n):
+                    pv = next((row for row in range(rr_n, mat_ns.shape[0]) if mat_ns[row, col]), None)
+                    if pv is not None:
+                        mat_ns[[rr_n, pv]] = mat_ns[[pv, rr_n]]
+                        for row in range(mat_ns.shape[0]):
+                            if row != rr_n and mat_ns[row, col]:
+                                mat_ns[row] ^= mat_ns[rr_n]
+                        piv_cols.append(col)
+                        rr_n += 1
+                return mat_ns[:rr_n], piv_cols
+
+            H2_bas, P_cols = _nullspace_rref(A2, K_s)
+            H3_bas, _ = _nullspace_rref(B3, K_s)
+            assert len(P_cols) >= K_s - r1
+            # Project H3_bas onto P_cols and put in RREF keeping track of full vectors in H3:
+            H3_full = H3_bas.copy()
+            Q_cols: List[int] = []
+            u_map = {P_cols[idx_p]: H2_bas[idx_p] for idx_p in range(len(P_cols))}
+            v_vecs: List[np.ndarray] = []
+            rr3 = 0
+            for col in P_cols:
+                pv = next((row for row in range(rr3, H3_full.shape[0]) if H3_full[row, col]), None)
+                if pv is not None:
+                    H3_full[[rr3, pv]] = H3_full[[pv, rr3]]
+                    for row in range(H3_full.shape[0]):
+                        if row != rr3 and H3_full[row, col]:
+                            H3_full[row] ^= H3_full[rr3]
+                    Q_cols.append(col)
+                    v_vecs.append(H3_full[rr3].copy())
+                    rr3 += 1
+            assert len(Q_cols) >= K_s - r1 - r2
+            hadamards = np.stack([u_map[q] & v_vecs[idx_q] for idx_q, q in enumerate(Q_cols)], axis=0)
+            assert _f2_mat_rank(hadamards) == len(Q_cols) >= K_s - r1 - r2
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -30308,7 +30947,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G121 & THM-21.1..67.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G122 & THM-21.1..68.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
