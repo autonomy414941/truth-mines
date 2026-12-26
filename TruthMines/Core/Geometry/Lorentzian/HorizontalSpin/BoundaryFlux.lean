@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.RegularizedFlux
+public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.SpinGauge
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.GlobalTheorem
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -69,6 +70,29 @@ theorem weightedCurrent_pair (ψ : M → Spinor) (τ : M → ℝ) (p : M) (n : T
   rw [← hd,← hb]
   simp only [Fin.sum_univ_three]
   ring
+
+/-- The geometric weighted current descends through genuine spin
+transition functions. The choice of local spin trivialization therefore
+does not affect flux on an overlap. -/
+theorem weightedCurrent_gauge (B : FramedGeometry E M) (q ψ : M → Spinor)
+    (hq : SmoothSpin q) (hψ : SmoothSpin ψ) (hunit : ∀ p, ‖q p‖ = 1)
+    (hc : A.cov = B.cov) (hg : A.g = B.g)
+    (hrot : ∀ p v, symbol (B.component p v) * q p = q p * symbol (A.component p v))
+    (τ : M → ℝ) :
+    B.weightedCurrent (fun x => q x * ψ x) τ = A.weightedCurrent ψ τ := by
+  have hu : spinNormSq (fun x => q x*ψ x) = spinNormSq ψ :=
+    funext fun p => unitQuaternion_inner (q p) (ψ p) (ψ p) (hunit p)
+  have ha : multiplier (fun x => q x*ψ x) τ = multiplier ψ τ := by
+    funext p
+    simp only [multiplier,regularizer,hu]
+  funext p
+  apply A.g.eq_of_form_eq
+  intro v
+  have hB := B.weightedCurrent_pair (fun x => q x*ψ x) τ p v
+  rw [ha,hu,A.dirac_gauge B q hq hunit hc hrot hg ψ hψ,← mul_assoc,hrot p v,mul_assoc,
+    unitQuaternion_inner _ _ _ (hunit p)] at hB
+  rw [← hg] at hB
+  exact hB.trans (A.weightedCurrent_pair ψ τ p v).symm
 
 /-- Quantitative flux comparison on an end where the growing test has
 squared norm Λ². The hypothesis is a germ equality, so that its

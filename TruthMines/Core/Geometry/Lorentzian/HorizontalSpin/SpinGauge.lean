@@ -37,6 +37,16 @@ private theorem inner_right_mul (q z : Spinor) :
   simp [Quaternion.inner_def,Quaternion.normSq_def']
   ring
 
+/-- The unit quaternion transition is an isometry of the real spinor
+inner product (in particular also of the real Dirac current). -/
+theorem unitQuaternion_inner (q z w : Spinor) (hq : ‖q‖ = 1) :
+    ⟪q*z,q*w⟫ = ⟪z,w⟫ := by
+  have h : ⟪q*z,q*w⟫ = Quaternion.normSq q * ⟪z,w⟫ := by
+    simp [Quaternion.inner_def,Quaternion.normSq_def']
+    ring
+  rw [h,Quaternion.normSq_eq_norm_mul_self,hq]
+  simp
+
 /-- Invariance of the complete spatial Clifford trace under an
 orthogonal basis change. -/
 theorem orthogonal_clifford_trace (u : Fin 3 → Triple) (S : Fin 3 → Spinor)
