@@ -99,9 +99,9 @@ theorem sum_change (A : Angle) (hb : L.Size (volume B) m) (hf : Tame L f) (hg : 
   unfold volume
   ring
 
-theorem long_zero (A : Angle) (hb : L.Size (volume B) m) (hm : m < 0)
-    (hf : Tame L f) (hg : Tame L g) (hz : ∀ᶠ n in L.F, f n 0 * g n 0 = 0) (a : ℝ) :
-    L.Upper (fun n => ‖total A B f g n‖) a := by
+theorem empty_box (A : Angle) (hb : L.Size (volume B) m) (hm : m < 0)
+    (hf : Tame L f) (hg : Tame L g) :
+    ∀ᶠ i in L.F, ∀ z : Points, z ≠ 0 → weight A (B i) (f i) (g i) z = 0 := by
   obtain ⟨r,hr,hfr⟩ := hf
   obtain ⟨s,hs,hgs⟩ := hg
   have hp := hfr.mono fun n e => zero_le_one.trans e.1
@@ -109,17 +109,23 @@ theorem long_zero (A : Angle) (hb : L.Size (volume B) m) (hm : m < 0)
   have he := (hr.product hs hp hq).mul hb.upper
     (by filter_upwards [hp,hq] with n en un using mul_nonneg en un) (hb.pos.mono fun n e => e.le)
   rw [zero_add] at he
+  filter_upwards [hb.pos,hfr,hgs,he.lt hm] with i hn fn gn en z hz
+  by_contra hu
+  obtain ⟨h₁,h₂⟩ := weight_box fn gn hu
+  rw [Scale.X_zero] at en
+  exact en.not_ge ((Frame.sep A hn hz).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul h₁ h₂ (abs_nonneg _) (zero_le_one.trans fn.1)) hn.le))
+
+theorem long_zero (A : Angle) (hb : L.Size (volume B) m) (hm : m < 0)
+    (hf : Tame L f) (hg : Tame L g) (hz : ∀ᶠ n in L.F, f n 0 * g n 0 = 0) (a : ℝ) :
+    L.Upper (fun n => ‖total A B f g n‖) a := by
   apply (L.upper_zero a).mono
-  filter_upwards [hb.pos,hfr,hgs,hz,he.lt hm] with n hn fn gn zn en
+  filter_upwards [empty_box A hb hm hf hg,hz] with n he zn
   have hw : ∀ z, weight A (B n) (f n) (g n) z = 0 := by
     intro z
     by_cases h : z = 0
     · simpa [weight,h] using zn
-    by_contra hu
-    obtain ⟨h₁,h₂⟩ := weight_box fn gn hu
-    rw [Scale.X_zero] at en
-    exact en.not_ge ((Frame.sep A hn h).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul h₁ h₂ (abs_nonneg _) (zero_le_one.trans fn.1)) hn.le))
+    · exact he z h
   simp [total,hw]
 
 end TruthMines.Results.SubWeyl
