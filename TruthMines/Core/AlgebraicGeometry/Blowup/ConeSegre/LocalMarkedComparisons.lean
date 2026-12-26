@@ -12,6 +12,7 @@ variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j] {M N : X.Modules}
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+omit [IsOpenImmersion j] in
 private theorem restrictPullMark (A : X.Modules) (s : Γ(A,⊤)) (V : X.Opens) :
     pullModuleSection j A V (VectorSection.sectionValue s V) =
       VectorSection.sectionValue (pullModuleSection j A ⊤ s) (j ⁻¹ᵁ V) :=
@@ -36,7 +37,6 @@ def markedComparisonOnChart (s : Γ(M,⊤)) (a : Γ(N,⊤))
     apply (ConcreteCategory.bijective_of_isIso (η.app V)).injective
     change pullModuleSection j N V (chartSectionsIso j z V hv (VectorSection.sectionValue s V)) = pullModuleSection j N V (VectorSection.sectionValue a V)
     rw [chartSections_characterization]
-    change z.hom.app _ (pullModuleSection j M V _) = pullModuleSection j N V _
     rw [restrictPullMark,restrictPullMark]
     exact restrictChartMark z _ _ hz _
 
