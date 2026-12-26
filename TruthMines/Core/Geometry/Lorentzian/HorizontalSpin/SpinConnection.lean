@@ -54,6 +54,16 @@ local notation "I₀" => 𝓘(ℝ,E)
 local notation "Field" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "SmoothSpin" f => ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ f
 local notation "SmoothReal" f => ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ f
+theorem spinor_smooth_add (f g : M → Spinor) (hf : SmoothSpin f) (hg : SmoothSpin g) :
+    SmoothSpin (fun q => f q + g q) := by
+  change SmoothSpin (f+g)
+  exact hf.add hg
+
+theorem spinor_smooth_mul (f g : M → Spinor) (hf : SmoothSpin f) (hg : SmoothSpin g) :
+    SmoothSpin (fun q => f q * g q) := by
+  change SmoothSpin (f*g)
+  exact hf.mul hg
+
 namespace FramedGeometry
 variable (A : FramedGeometry E M)
 
@@ -66,7 +76,7 @@ theorem along_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (j : Fin 3) :
 theorem pairField_smooth (X Y : Field) (hX : CMDiff ∞ (T% X))
     (hY : CMDiff ∞ (T% Y)) : SmoothReal (A.g.pairField X Y) := by
   intro p
-  have h : ContMDiffAt I₀ (I₀.prod 𝓘(ℝ,ℝ)) ∞
+  have h : ContMDiffAt I₀ (ModelWithCorners.prod I₀ 𝓘(ℝ,ℝ)) ∞
       (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q (A.g.form q (X q) (Y q))) p :=
     (A.g.smooth_form p).clm_bundle_apply₂ (hX p) (hY p)
   exact (Bundle.contMDiffAt_section p).mp h
@@ -85,7 +95,12 @@ theorem spinRate_smooth (X : Field) (hX : CMDiff ∞ (T% X)) : SmoothSpin (A.spi
   have sm (i j : Fin 3) (c : Spinor) :
       SmoothSpin (fun p => (A.gamma p (X p) i j / 2) • c) :=
     ((A.gamma_smooth X hX i j).div_const 2).smul contMDiff_const
-  simpa [spinRate,spinLift_expand,omega] using ((sm 2 1 (cliff 0)).add (sm 0 2 (cliff 1))).add (sm 1 0 (cliff 2))
+  have he : A.spinRate X = fun q => (A.gamma q (X q) 2 1 / 2) • cliff 0 +
+       (A.gamma q (X q) 0 2 / 2) • cliff 1 + (A.gamma q (X q) 1 0 / 2) • cliff 2 := by
+    funext q
+    simp [spinRate,spinLift_expand,omega]
+  rw [he]
+  exact spinor_smooth_add _ _ (spinor_smooth_add _ _ (sm 2 1 (cliff 0)) (sm 0 2 (cliff 1))) (sm 1 0 (cliff 2))
 
 /-- The connection is the lift of the actual axial Levi-Civita rotation
 form, plus ordinary differentiation in this spin trivialization. -/
@@ -180,7 +195,8 @@ theorem cliffordField_smooth (Y : Field) (hY : CMDiff ∞ (T% Y)) :
   have he : A.cliffordField Y = fun p => ∑ i, A.component p (Y p) i • cliff i :=
     funext fun p => symbol_component_sum _
   rw [he]
-  simpa only [Fin.sum_univ_three] using ((h 0).add (h 1)).add (h 2)
+  simp only [Fin.sum_univ_three]
+  exact spinor_smooth_add _ _ (spinor_smooth_add _ _ (h 0) (h 1)) (h 2)
 
 /-- Differentiate real frame coordinates by the actual metric product rule. -/
 theorem dir_component (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) (i : Fin 3) :
@@ -192,7 +208,7 @@ theorem dir_component (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) (i : Fin 3)
   change dir X (A.g.pairField Y (A.frame i)) p = _
   refine h.trans ?_
   change _ + A.g.form p (A.cov (A.frame i) p (X p)) (Y p) = _
-  rw [A.metric_components]
+  rw [A.metric_components p (A.cov (A.frame i) p (X p)) (Y p)]
   rfl
 
 private theorem dir_cliffordField (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) :
@@ -205,7 +221,7 @@ private theorem dir_cliffordField (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M)
         A.component q (Y q) 2 • cliff 2 := by
     funext q
     rw [cliffordField,symbol_component_sum,Fin.sum_univ_three]
-  rw [he,dir_add X _ _ ((sm 0).add (sm 1)) (sm 2),dir_add X _ _ (sm 0) (sm 1)]
+  rw [he,dir_add X _ _ (spinor_smooth_add _ _ (sm 0) (sm 1)) (sm 2),dir_add X _ _ (sm 0) (sm 1)]
   simp only [dir_smul _ _ _ (A.component_smooth Y hY _) contMDiff_const,dir_const,
     smul_zero,zero_add,Fin.sum_univ_three]
 
@@ -261,7 +277,7 @@ private theorem dir_spinRate (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) :
         (A.gamma q (Y q) 0 2 / 2) • cliff 1 + (A.gamma q (Y q) 1 0 / 2) • cliff 2 := by
     funext q
     simp [spinRate,spinLift_expand,omega]
-  rw [he, dir_add X _ _ ((sm 2 1 _).add (sm 0 2 _)) (sm 1 0 _),
+  rw [he, dir_add X _ _ (spinor_smooth_add _ _ (sm 2 1 (cliff 0)) (sm 0 2 (cliff 1))) (sm 1 0 (cliff 2)),
     dir_add X _ _ (sm 2 1 _) (sm 0 2 _),hd,hd,hd]
   simp [spinLift_expand,omega]
 
@@ -277,8 +293,9 @@ theorem spin_curvature (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (
       A.spinAlong V (A.spinAlong W ψ) p =
         dir V (dir W ψ) p + A.spinRate W p * dir V ψ p + dir V (A.spinRate W) p * ψ p +
           A.spinRate V p * (dir W ψ p + A.spinRate W p * ψ p) := by
-    rw [spinAlong,spinAlong,dir_add V _ _ (dir_smooth W hW ψ hψ)
-      ((A.spinRate_smooth W hW).mul hψ),
+    have he : A.spinAlong W ψ = fun q => dir W ψ q + A.spinRate W q * ψ q := rfl
+    rw [spinAlong,he,dir_add V _ _ (dir_smooth W hW ψ hψ)
+      (spinor_smooth_mul _ _ (A.spinRate_smooth W hW) hψ),
       dir_mul V _ _ (A.spinRate_smooth W hW) hψ]
     abel
   rw [exp X Y hY,exp Y X hX]

@@ -123,15 +123,17 @@ private theorem dir_gamma (X Y : Field) (hY : CMDiff ∞ (T% Y))
     (A.along_mdifferentiable Y hY j p) hf (X p)
   refine hh.trans ?_
   change _ + A.g.form p (A.cov (A.frame i) p (X p)) (along A.cov Y (A.frame j) p) = _
-  rw [A.metric_components]
-  simp only [along, ← gamma, component]
+  have hpair : A.g.form p (A.cov (A.frame i) p (X p)) (along A.cov Y (A.frame j) p) =
+      ∑ k, A.gamma p (X p) k i * A.gamma p (Y p) k j :=
+    A.metric_components p _ _
   have hs : (∑ k, A.gamma p (X p) k i * A.gamma p (Y p) k j) =
       - ∑ k, A.gamma p (X p) i k * A.gamma p (Y p) k j := by
     rw [← Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl
     intro k _
     rw [A.gamma_skew p (X p) k i, neg_mul]
-  rw [hs]
+  rw [hpair,hs]
+  simp only [component]
   ring
 
 /-- Cartan's curvature equation in a moving frame, derived from the

@@ -115,7 +115,10 @@ theorem growing_flux_error (ψ : M → Spinor) (τ Λ : M → ℝ)
     unfold s f
     rw [← pow_mul, show 2*2=4 by decide,regularizer_fourth,hU0]
   have hs0 : 0 ≤ s := sq_nonneg _
-  have hLs : L ≤ s := by nlinarith [sq_nonneg (τ p)]
+  have hLs : L ≤ s := by
+    by_contra! h
+    have hp := mul_pos (sub_pos.mpr h) (add_pos_of_pos_of_nonneg hL hs0)
+    nlinarith [sq_nonneg (τ p)]
   have hs : 0 < s := lt_of_lt_of_le hL hLs
   have ha : a = s⁻¹ := rfl
   have ham : a * s = 1 := by rw [ha,inv_mul_cancel₀ hs.ne']
@@ -135,7 +138,8 @@ theorem growing_flux_error (ψ : M → Spinor) (τ Λ : M → ℝ)
       have h := real_inner_self_eq_norm_mul_norm (ψ p)
       change spinNormSq ψ p = _ at h
       rw [hU0] at h
-      nlinarith [norm_nonneg (ψ p)]
+      have hfac : (‖ψ p‖-L)*(‖ψ p‖+L) = 0 := by nlinarith
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_right (add_pos_of_nonneg_of_pos (norm_nonneg _) hL).ne')
     simpa [b,norm_mul,A.symbol_component_norm p n hn,hnorm] using
       abs_real_inner_le_norm (symbol (A.component p n) * χ) (ψ p)
   have hscalar : 2*(1-a*L) ≤ (τ p)^2/L^2 := by

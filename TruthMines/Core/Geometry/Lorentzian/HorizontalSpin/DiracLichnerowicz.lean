@@ -39,7 +39,12 @@ def dirac (ψ : M → Spinor) (p : M) : Spinor :=
 theorem dirac_smooth (ψ : M → Spinor) (hψ : SmoothSpin ψ) : SmoothSpin (A.dirac ψ) := by
   have h (i : Fin 3) : SmoothSpin (fun q => cliff i * A.spinAlong (A.frame i) ψ q) :=
     contMDiff_const.mul (A.spinAlong_smooth _ (A.frame_smooth i) ψ hψ)
-  simpa [dirac,Fin.sum_univ_three] using ((h 0).add (h 1)).add (h 2)
+  have he : A.dirac ψ = fun q => cliff 0*A.spinAlong (A.frame 0) ψ q +
+      cliff 1*A.spinAlong (A.frame 1) ψ q + cliff 2*A.spinAlong (A.frame 2) ψ q := by
+    funext q
+    simp [dirac,Fin.sum_univ_three]
+  rw [he]
+  exact spinor_smooth_add _ _ (spinor_smooth_add _ _ (h 0) (h 1)) (h 2)
 
 /-- Covariant Hessian in the moving frame. The correction differentiates
 the genuine spatial tangent frame, not a set of commuting coordinates. -/
@@ -62,7 +67,7 @@ private theorem spinAlong_dirac (X : Field) (ψ : M → Spinor) (hψ : SmoothSpi
   have he : A.dirac ψ = fun q => cliff 0 * S 0 q + cliff 1 * S 1 q + cliff 2 * S 2 q := by
     funext q
     simp [dirac,Fin.sum_univ_three,S]
-  rw [he,A.spinAlong_add X _ _ ((sm 0).add (sm 1)) (sm 2),
+  rw [he,A.spinAlong_add X _ _ (spinor_smooth_add _ _ (sm 0) (sm 1)) (sm 2),
     A.spinAlong_add X _ _ (sm 0) (sm 1)]
   rw [A.spinAlong_cliff X 0 (S 0) (hs 0),A.spinAlong_cliff X 1 (S 1) (hs 1),
     A.spinAlong_cliff X 2 (S 2) (hs 2)]
@@ -107,7 +112,7 @@ theorem dirac_square_hessian (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
   simp only [Finset.mul_sum,← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j _
-  noncomm_ring
+  noncomm_ring <;> simp only [Finset.mul_sum,mul_smul_comm]
 
 /-- Torsion-freeness of the spatial Levi-Civita derivative is what relates
 the corrected Hessian's alternating part to spin curvature. The vertical
@@ -115,9 +120,9 @@ bracket defect of a lifted stationary frame is not used as torsion here. -/
 theorem spinHessian_alternating (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) (i j : Fin 3) :
     A.spinHessian ψ p i j - A.spinHessian ψ p j i =
       spinLift (A.axialCurvature p (A.frame i p) (A.frame j p)) * ψ p := by
-  have tor := A.cov.torsion_eq_zero_iff.mp A.torsionFree
-    ((A.frame_smooth i p).mdifferentiableAt (by simp))
-    ((A.frame_smooth j p).mdifferentiableAt (by simp))
+  have hi : MDiffAt (T% (A.frame i)) p := (A.frame_smooth i p).mdifferentiableAt (by simp)
+  have hj : MDiffAt (T% (A.frame j)) p := (A.frame_smooth j p).mdifferentiableAt (by simp)
+  have tor := A.cov.torsion_eq_zero_iff.mp A.torsionFree hi hj
   have hc := A.spin_curvature (A.frame i) (A.frame j) (A.frame_smooth i) (A.frame_smooth j) ψ hψ p
   have hb : A.spinAt p (A.cov (A.frame j) p (A.frame i p)) ψ -
       A.spinAt p (A.cov (A.frame i) p (A.frame j p)) ψ =

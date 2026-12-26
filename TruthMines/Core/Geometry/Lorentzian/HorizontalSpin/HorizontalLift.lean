@@ -78,8 +78,10 @@ theorem normal_horizontal_orthogonal (A : E →L[ℝ] ℝ) (h : E →L[ℝ] E �
 theorem normal_timelike_unit (A : E →L[ℝ] ℝ) (h : E →L[ℝ] E →L[ℝ] ℝ)
     (N : ℝ) (X : E) (hN : N ≠ 0) :
     stationaryPair A h N X (horizontalNormal A N X) (horizontalNormal A N X) = -1 := by
-  simp [stationaryPair,normal_spatial,normal_defect]
-  field_simp
+  unfold stationaryPair
+  rw [normal_spatial,normal_defect]
+  simp only [map_zero,zero_apply,zero_sub]
+  field_simp [hN]
 
 private theorem fderiv_lift (A : E → E →L[ℝ] ℝ) (X : E → E) (p u : ℝ × E)
     (hA : DifferentiableAt ℝ A p.2) (hX : DifferentiableAt ℝ X p.2) :
@@ -146,6 +148,7 @@ theorem twist_primitive_difference (a : ℝ) (ha : a ≠ 0)
     a * twist (fun q => a⁻¹ • (wsp q - wreq q)) p u v =
       twist wsp p u v - twist wreq p u v := by
   have h := ((hs.hasFDerivAt.sub hr.hasFDerivAt).const_smul a⁻¹).fderiv
+  change fderiv ℝ (fun q => a⁻¹ • (wsp q-wreq q)) p = _ at h
   unfold twist
   rw [h]
   simp only [smul_apply,sub_apply,smul_eq_mul]
@@ -166,8 +169,9 @@ theorem timeShift_lift (A : E → E →L[ℝ] ℝ) (ζ : E → ℝ) (X : E → E
   have h₁ : HasFDerivAt (@Prod.fst ℝ E) (ContinuousLinearMap.fst ℝ ℝ E) p :=
     hasFDerivAt_fst
   have H := (h₁.add (hζ.hasFDerivAt.comp p hπ)).prodMk hπ
-  unfold timeShift
-  rw [H.fderiv]
+  have he := H.fderiv
+  change fderiv ℝ (timeShift ζ) p = _ at he
+  rw [he]
   rfl
 
 /-- The curvature of the spatial connection form is invariant under

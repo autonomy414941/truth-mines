@@ -83,12 +83,12 @@ def regularizer (ψ : M → Spinor) (τ : M → ℝ) (p : M) : ℝ :=
 theorem regularizer_pos (ψ : M → Spinor) (τ : M → ℝ) (p : M) (ht : 0 < τ p) :
     0 < regularizer ψ τ p := by
   have hn : 0 ≤ spinNormSq ψ p := real_inner_self_nonneg
-  exact Real.sqrt_pos_of_pos (Real.sqrt_pos_of_pos (by nlinarith))
+  exact Real.sqrt_pos_of_pos (Real.sqrt_pos_of_pos (add_pos_of_nonneg_of_pos hn (sq_pos_of_pos ht)))
 
 theorem regularizer_fourth (ψ : M → Spinor) (τ : M → ℝ) (p : M) :
     regularizer ψ τ p ^ 4 = spinNormSq ψ p + τ p ^ 2 := by
   have hn : 0 ≤ spinNormSq ψ p := real_inner_self_nonneg
-  have h := Real.sq_sqrt (show 0 ≤ spinNormSq ψ p + τ p ^ 2 by positivity)
+  have h := Real.sq_sqrt (add_nonneg hn (sq_nonneg (τ p)))
   have h' := Real.sq_sqrt (Real.sqrt_nonneg (spinNormSq ψ p + τ p ^ 2))
   unfold regularizer
   rw [show (4:ℕ) = 2*2 by decide,pow_mul,h',h]
@@ -100,7 +100,7 @@ theorem regularizer_smooth (ψ : M → Spinor) (hψ : SmoothSpin ψ)
   have hu : SmoothReal u := (inner_smooth _ _ hψ hψ).add (hτ.pow 2)
   intro p
   have hn : 0 ≤ spinNormSq ψ p := real_inner_self_nonneg
-  have hp : 0 < u p := by dsimp [u]; nlinarith [ht p]
+  have hp : 0 < u p := add_pos_of_nonneg_of_pos hn (sq_pos_of_pos (ht p))
   have hs : ContMDiffAt I₀ 𝓘(ℝ,ℝ) ∞ (fun q => Real.sqrt (u q)) p :=
     (Real.contDiffAt_sqrt hp.ne').contMDiffAt.comp p (hu p)
   exact (Real.contDiffAt_sqrt (Real.sqrt_pos_of_pos hp).ne').contMDiffAt.comp p hs

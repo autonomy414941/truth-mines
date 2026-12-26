@@ -49,7 +49,10 @@ theorem fieldOf_smooth (v : Fin 3 → M → ℝ) (hv : ∀ i, SmoothReal (v i)) 
     CMDiff ∞ (T% (A.fieldOf v)) := by
   have h (i : Fin 3) : CMDiff ∞ (T% (fun p => v i p • A.frame i p)) :=
     (hv i).smul_section (A.frame_smooth i)
-  simpa only [fieldOf,Fin.sum_univ_three] using ((h 0).add_section (h 1)).add_section (h 2)
+  have hh := ((h 0).add_section (h 1)).add_section (h 2)
+  change CMDiff ∞ (T% (fun p => v 0 p • A.frame 0 p + v 1 p • A.frame 1 p +
+      v 2 p • A.frame 2 p)) at hh
+  simpa only [fieldOf,Fin.sum_univ_three] using hh
 
 /-- Divergence of the genuine tangent field in a moving orthonormal
 frame. The second term is exactly the real Levi-Civita correction. -/
@@ -62,14 +65,17 @@ theorem divergence_components (V : Field) (hV : CMDiff ∞ (T% V)) (p : M) :
   change (∑ i, LinearMap.toMatrix (A.basis p) (A.basis p) (A.cov V p).toLinearMap i i) = _
   apply Finset.sum_congr rfl
   intro i _
-  rw [LinearMap.toMatrix_apply,← A.component_eq_coord]
+  rw [LinearMap.toMatrix_apply]
+  change (A.basis p).coord i (A.cov V p (A.frame i p)) = _
+  rw [← A.component_eq_coord]
   change _ = mfderiv I₀ 𝓘(ℝ,ℝ) (A.g.pairField V (A.frame i)) p (A.frame i p) + _
-  rw [A.compatible p V (A.frame i) ((hV p).mdifferentiableAt (by simp))
-    ((A.frame_smooth i p).mdifferentiableAt (by simp))]
+  have hf : MDiffAt (T% (A.frame i)) p := (A.frame_smooth i p).mdifferentiableAt (by simp)
+  have ha := A.compatible p V (A.frame i) ((hV p).mdifferentiableAt (by simp)) hf (A.frame i p)
+  rw [ha]
   change A.component p (A.cov V p (A.frame i p)) i =
     A.component p (A.cov V p (A.frame i p)) i +
       A.g.form p (A.cov (A.frame i) p (A.frame i p)) (V p) + _
-  rw [A.metric_components]
+  rw [A.metric_components p (A.cov (A.frame i) p (A.frame i p)) (V p)]
   have hc : (∑ j, A.gamma p (A.frame i p) j i * A.component p (V p) j) =
       - ∑ j, A.gamma p (A.frame i p) i j * A.component p (V p) j := by
     rw [← Finset.sum_neg_distrib]
@@ -169,7 +175,9 @@ theorem currentComponent_eq (ψ : M → Spinor) (hψ : SmoothSpin ψ) (i : Fin 3
 
 theorem currentComponent_smooth (ψ : M → Spinor) (hψ : SmoothSpin ψ) (i : Fin 3) :
     SmoothReal (A.currentComponent ψ i) := by
-  have h := (A.spinAlong_smooth _ (A.frame_smooth i) ψ hψ).add
+  have h : SmoothSpin (fun p => A.spinAlong (A.frame i) ψ p + cliff i * A.dirac ψ p) := by
+    change SmoothSpin (A.spinAlong (A.frame i) ψ + (fun _ => cliff i) * A.dirac ψ)
+    exact (A.spinAlong_smooth _ (A.frame_smooth i) ψ hψ).add
       (contMDiff_const.mul (A.dirac_smooth ψ hψ))
   have h2 : SmoothReal (fun p => 2 * ⟪A.spinAlong (A.frame i) ψ p + cliff i * A.dirac ψ p,ψ p⟫) :=
     contMDiff_const.mul (inner_smooth _ _ h hψ)

@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.FramedConnection
+public import TruthMines.Core.Geometry.Lorentzian.AtlasReference
 import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.NormalMetricChart
 import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -81,7 +82,7 @@ theorem dir_const (X : Field) (z : Z) (p : M) : dir X (fun _ => z) p = 0 := by
 theorem dir_exp (X : Field) (u : M → ℝ) (hu : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ u) (p : M) :
     dir X (fun q => Real.exp (u q)) p = Real.exp (u p) * dir X u p := by
   let c := chartAt E p
-  have hc := IsManifold.chart_mem_maximalAtlas (I := I₀) p
+  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp := mem_chart_source E p
   rw [dir_chart c hc hp,dir_chart c hc hp]
   rw [((smooth_comp_chart c hc hp u hu).differentiableAt (by simp)).hasFDerivAt.exp.fderiv]
@@ -92,7 +93,7 @@ theorem dir_mul (X : Field) (f h : M → Spinor)
     (hf : ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ f) (hh : ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ h) (p : M) :
     dir X (fun q => f q * h q) p = f p * dir X h p + dir X f p * h p := by
   let c := chartAt E p
-  have hc := IsManifold.chart_mem_maximalAtlas (I := I₀) p
+  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp := mem_chart_source E p
   rw [dir_chart c hc hp, dir_chart c hc hp, dir_chart c hc hp]
   rw [fderiv_fun_mul' ((smooth_comp_chart c hc hp f hf).differentiableAt (by simp))
@@ -104,7 +105,7 @@ theorem dir_inner (X : Field) (f h : M → Spinor)
     dir X (fun q => ⟪f q,h q⟫) p =
       ⟪dir X f p,h p⟫ + ⟪f p,dir X h p⟫ := by
   let c := chartAt E p
-  have hc := IsManifold.chart_mem_maximalAtlas (I := I₀) p
+  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp := mem_chart_source E p
   rw [dir_chart c hc hp, dir_chart c hc hp, dir_chart c hc hp]
   rw [fderiv_inner_apply ℝ ((smooth_comp_chart c hc hp f hf).differentiableAt (by simp))
@@ -127,7 +128,7 @@ theorem dir_commutator (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (
     (f : M → Z) (hf : ContMDiff I₀ 𝓘(ℝ,Z) ∞ f) (p : M) :
     dir X (dir Y f) p - dir Y (dir X f) p = dir (VectorField.mlieBracket I₀ X Y) f p := by
   let c := chartAt E p
-  have hc := IsManifold.chart_mem_maximalAtlas (I := I₀) p
+  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp := mem_chart_source E p
   have hy := c.map_source hp
   let F : E → Z := fun y => f (c.symm y)
@@ -146,7 +147,10 @@ theorem dir_commutator (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (
     have hvel := AtlasConnection.coordinateVelocity_smooth c hc (c.map_target hy) V (hV _)
     have hv := (hvel.comp (c p) (contMDiffAt_symm_of_mem_maximalAtlas hc hy)).contDiffAt
     exact (hv.differentiableAt (by simp)).congr_of_eventuallyEq eq
-  have br := VectorField.mpullback_mlieBracket (f := (c.symm : E → M))
+  let : IsManifold I₀ (minSmoothness ℝ 2) M := by
+    simpa only [minSmoothness_of_isRCLikeNormedField] using (inferInstance : IsManifold I₀ 2 M)
+  have br := VectorField.mpullback_mlieBracket (I := I₀) (I' := I₀) (f := (c.symm : E → M))
+    (V := X) (W := Y)
     ((hX (c.symm (c p))).mdifferentiableAt (by simp))
     ((hY (c.symm (c p))).mdifferentiableAt (by simp))
     (contMDiffAt_symm_of_mem_maximalAtlas hc hy) (by simp [minSmoothness_of_isRCLikeNormedField])
