@@ -59,6 +59,12 @@ instance [Fintype ι] : IsProper (projection ι R) := by
   unfold projection
   infer_instance
 
+/-- The projective-space bundle of the free module over a scheme over the coefficient ring. -/
+abbrev over {X : Scheme.{u}} (s : X ⟶ Spec (.of R)) := Limits.pullback (projection ι R) s
+
+abbrev overProjection {X : Scheme.{u}} (s : X ⟶ Spec (.of R)) : over ι R s ⟶ X :=
+  Limits.pullback.snd _ s
+
 variable {ι}
 abbrev openChart (i : ι) := Proj.basicOpen (homogeneous R ι) (MvPolynomial.X i)
 

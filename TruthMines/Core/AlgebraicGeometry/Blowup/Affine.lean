@@ -331,6 +331,16 @@ def blowupChartEquiv : standardChart I a ≃+* affineAlgebra I a :=
       obtain ⟨w,hw⟩ := hz
       exact ⟨w,Subtype.ext hw⟩⟩
 
+/-- Evaluation of an actual homogeneous fraction through the canonical affine
+chart isomorphism. This remains valid when the denominator is a zero divisor
+in the original ring: the formula lives in its localization. -/
+theorem blowupChartEquiv_monomial_val (n : ℕ) (c : R) (hc : c ∈ I^n)
+    (hg : reesMonomial I n c hc ∈ reesPiece I (n • 1)) :
+    (blowupChartEquiv I a
+      (HomogeneousLocalization.Away.mk _ (parameter_mem I a) n (reesMonomial I n c hc) hg)).val =
+      algebraMap R (Localization.Away (a:R)) c * (IsLocalization.Away.invSelf (a:R))^n :=
+  eval_mono_fraction I a n c hc
+
 end TruthMines.Core.AlgebraicGeometry.Blowup
 
 open AlgebraicGeometry CategoryTheory AlgebraicGeometry.ProjectiveSpectrum
