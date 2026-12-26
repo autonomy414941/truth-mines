@@ -32,6 +32,12 @@ def originalNode {P K : Set Row} (b : Row) (A : Mat₂)
   k := 0
   T := by rw [rows_self]; exact .original A hA w hw
 
+theorem sum_indexedNodes {I X M : Type*} [Fintype I] [AddCommMonoid M]
+    (f : I → X) (g : X → M) :
+    (((Finset.univ : Finset I).val.map f).map g).sum = ∑ i, g (f i) := by
+  rw [Multiset.map_map]
+  rfl
+
 theorem complete_tagged (P K : Set Row) (A : Mat₂) (μ : AtomicMass)
     (hP : Convex ℝ P) (ho : IsOpen K) (hK : Convex ℝ K) (hA : A ∈ rowCylinder P K)
     (hpos : ∀ a, 0 ≤ μ a) (hw : 0 < μ.mass) (hs : ∀ a ∈ μ.support, a ∈ rowCylinder P K)
@@ -45,27 +51,42 @@ theorem complete_tagged (P K : Set Row) (A : Mat₂) (μ : AtomicMass)
     originalNode (A 0) i.val (hs i.val i.property) (μ i.val)
       (lt_of_le_of_ne (hpos _) (Ne.symm (Finsupp.mem_support_iff.mp i.property)))
   let l := (Finset.univ : Finset μ.support).val.map f
-  have size : l.card = μ.support.card := by simp [l]
+  have size : l.card = μ.support.card := by
+    rw [show l.card = (Finset.univ : Finset μ.support).card from Multiset.card_map _ _,
+      Finset.card_univ,Fintype.card_coe]
   have nonempty : l ≠ 0 := by
     intro h
     have hz : μ.support.card = 0 := by simpa [h] using size.symm
     have hz' : μ = 0 := Finsupp.support_eq_empty.mp (Finset.card_eq_zero.mp hz)
-    simpa [hz',AtomicMass.mass] using hw
+    simp [hz',AtomicMass.mass] at hw
   have bal : (l.map value).sum = 0 := by
     funext z
     have h := balanced_lineValues μ A hm hd z
-    simpa [l,f,originalNode,value,Multiset.map_map,Function.comp_def,
-      ← Finset.sum, Finsupp.sum,Finset.sum_attach] using h
+    rw [show (l.map value).sum = ∑ i, (f i).value from sum_indexedNodes f _, Finset.sum_apply]
+    change ∑ i : μ.support, lineValue (A 0) (μ i.val) (i.val 0) (i.val 1) z = 0
+    rw [Finset.sum_coe_sort μ.support (fun B => lineValue (A 0) (μ B) (B 0) (B 1) z)]
+    exact h
   obtain ⟨x,hb,dat,cost⟩ := collapse hP hK ho hA.1 l nonempty bal
   have original : x.μ = μ := by
     have d := congrArg Prod.fst dat
-    simpa [l,f,originalNode,Multiset.map_map,Function.comp_def,
-      ← Finset.sum,Finset.sum_attach,Finsupp.sum_single] using d
+    change x.μ = (l.map (fun y => (y.μ,y.n))).sum.1 at d
+    rw [Multiset.fst_sum,Multiset.map_map] at d
+    calc
+      x.μ = ∑ i : μ.support, Finsupp.single i.val (μ i.val) :=
+        d.trans (sum_indexedNodes f _)
+      _ = μ := (Finset.sum_coe_sort μ.support (fun B => Finsupp.single B (μ B))).trans
+        (Finsupp.sum_single μ)
   have count : x.n = μ.support.card := by
     have d := congrArg Prod.snd dat
-    simpa [l,f,originalNode,Multiset.map_map,Function.comp_def,← Finset.sum] using d
+    change x.n = (l.map (fun y => (y.μ,y.n))).sum.2 at d
+    rw [Multiset.snd_sum,Multiset.map_map] at d
+    calc
+      x.n = ∑ _i : μ.support, 1 := d.trans (sum_indexedNodes f _)
+      _ = μ.support.card := by simp only [Finset.sum_const,Finset.card_univ,
+          Fintype.card_coe,nsmul_eq_mul,mul_one,Nat.cast_id]
   have ck : x.k ≤ 2*(μ.support.card-1) := by
-    simpa [l,f,originalNode,Multiset.map_map,Function.comp_def,← Finset.sum] using cost
+    have kz : (l.map k).sum = 0 := (sum_indexedNodes f k).trans (Finset.sum_const_zero)
+    simpa only [kz,zero_add,size] using cost
   obtain ⟨m,hmx,hy⟩ := ((eventually_gt_atTop x.w).and
     (eventually_correctionRow ho hA.2 x.w x.q)).exists
   have zero : area (x.p-A 0) (x.q-A 1) = 0 := by simp [hb,area]

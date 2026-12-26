@@ -65,10 +65,14 @@ theorem mergeable_crossing (hP : Convex ℝ P) (hK : Convex ℝ K) (ho : IsOpen 
     exact sub_pos.mpr (hyt.trans hys)
   have tu : Tendsto (fun M : ℝ => M*u) atTop atTop := tendsto_id.atTop_mul_const hu
   have tv : Tendsto (fun M : ℝ => M*v) atTop atTop := tendsto_id.atTop_mul_const hv
+  have e₁ : ∀ᶠ M : ℝ in atTop, x.w < M*u := tu (eventually_gt_atTop x.w)
+  have e₂ : ∀ᶠ M : ℝ in atTop, y.w < M*v := tv (eventually_gt_atTop y.w)
+  have e₃ : ∀ᶠ M : ℝ in atTop, correctionRow x.w (M*u) x.q a ∈ K :=
+    tu (eventually_correctionRow ho ha x.w x.q)
+  have e₄ : ∀ᶠ M : ℝ in atTop, correctionRow y.w (M*v) y.q c ∈ K :=
+    tv (eventually_correctionRow ho hc y.w y.q)
   obtain ⟨M,hM,hm,hm',ha',hc'⟩ := ((eventually_gt_atTop (0:ℝ)).and
-    ((tu (eventually_gt_atTop x.w)).and ((tv (eventually_gt_atTop y.w)).and
-    ((tu (eventually_correctionRow ho ha x.w x.q)).and
-      (tv (eventually_correctionRow ho hc y.w y.q)))))).exists
+    (e₁.and (e₂.and (e₃.and e₄)))).exists
   let X := dilute hP hK hb x a (M*u) hm hx₀ ha'
   let Y := dilute hP hK hb y c (M*v) hm' hy₀ hc'
   obtain ⟨Xμ,Xn,Xk,_,Xq,Xp,Xval⟩ := dilute_data hP hK hb x a (M*u) hm hx₀ ha'

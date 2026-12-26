@@ -39,16 +39,16 @@ theorem FiniteLaminate.jensen {S : Set Mat₂} {m : ℝ} {A : Mat₂} {μ : Atom
     have ht : v/(u+v) ∈ Set.Icc (0:ℝ) 1 :=
       ⟨div_nonneg hv.le hm.le,(div_le_one hm).mpr (by linarith)⟩
     have coeff : 1-v/(u+v)=u/(u+v) := by field_simp; ring
-    have hb : (1-v/(u+v)) • A + (v/(u+v)) • B = C := by
-      apply (smul_right_injective (M := Mat₂) (ne_of_gt hm))
-      rw [hbar,smul_add,smul_smul,smul_smul,coeff]
-      congr 2 <;> field_simp
-    have h := hF A l.root_mem B r.root_mem hdet _ ht
-    rw [hb,coeff] at h
-    have hh := mul_le_mul_of_nonneg_left h hm.le
     have ca : (u+v)*(u/(u+v))=u := by field_simp
     have cb : (u+v)*(v/(u+v))=v := by field_simp
-    rw [mul_add,← mul_assoc,← mul_assoc,ca,cb] at hh
+    have hb : (1-v/(u+v)) • A + (v/(u+v)) • B = C := by
+      apply (smul_right_injective (M := Mat₂) (ne_of_gt hm))
+      change (u+v) • ((1-v/(u+v)) • A + (v/(u+v)) • B) = (u+v) • C
+      rw [hbar,smul_add,smul_smul,smul_smul,coeff,ca,cb]
+    have h := hF A l.root_mem B r.root_mem hdet _ ht
+    rw [hb,coeff] at h
+    have hh : (u+v)*F C ≤ u*F A + v*F B := by
+      simpa only [mul_add,← mul_assoc,ca,cb] using mul_le_mul_of_nonneg_left h hm.le
     simpa using hh.trans (add_le_add ih jh)
 
 /-- The plane correction vanishes identically against an integrand normalized

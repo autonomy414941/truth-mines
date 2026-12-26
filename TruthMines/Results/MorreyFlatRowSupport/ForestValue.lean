@@ -38,10 +38,8 @@ theorem value_add_of_rankOne {P K : Set Row} {p₀ : Row} (hP : Convex ℝ P) (h
   let A := rows x.p x.q
   let B := rows y.p y.q
   let C := rows (avg x.w y.w x.p y.p) (avg x.w y.w x.q y.q)
-  have hC : (x.w+y.w) • C = x.w • A + y.w • B := by
-    ext i j
-    fin_cases i <;> simp [A,B,C,rows,avg,Matrix.smul_apply,Matrix.add_apply,smul_eq_mul] <;>
-      field_simp <;> ring
+  have hC : (x.w+y.w) • C = x.w • A + y.w • B :=
+    rows_avg x.w y.w (add_pos x.hw y.hw) x.p x.q y.p y.q
   have hs := det_barycentre_translate (add_pos x.hw y.hw) h hC (rows p₀ z)
   simpa only [value,merge,lineValue_as_shifted_det] using hs
 

@@ -65,19 +65,20 @@ theorem collapse (hP : Convex ℝ P) (hK : Convex ℝ K) (ho : IsOpen K) (hb : b
   intro s hs bal
   let I := Fin s.toList.length
   have hlen : 2 ≤ s.toList.length := by simpa using hs
-  letI : Nontrivial I := ⟨⟨⟨0,by omega⟩,⟨1,by omega⟩,by decide⟩⟩
+  let _ : Nontrivial I := ⟨⟨⟨0,by omega⟩,⟨1,by omega⟩,fun he =>
+    Nat.zero_ne_one (congrArg Fin.val he)⟩⟩
   let f : I → ForestNode P K b := s.toList.get
   have e : (Finset.univ.val.map f) = s := by
     rw [Fin.univ_val_map, List.ofFn_get, Multiset.coe_toList]
   have hb' (z : Row) (_ : z ∈ K) : ∑ i, (f i).value z = 0 := by
-    rw [← e,Multiset.map_map] at bal
-    have bz := congrFun bal z
-    simpa [Finset.sum,Function.comp_def] using bz
+    have all : ∑ i, (f i).value = 0 := by
+      change (Finset.univ.val.map (value ∘ f)).sum = 0
+      rw [← Multiset.map_map,e,bal]
+    simpa only [Finset.sum_apply,Pi.zero_apply] using congrFun all z
   obtain ⟨i,j,hij,m,hv,hd,hn,hk⟩ := choose_nodes (⟨0,by omega⟩ : I) hP hK ho hb f hb'
   obtain ⟨r,hr⟩ := univ_two hij
   refine ⟨f i,f j,m,r.map f,?_,hv,Prod.ext hd hn,hk⟩
-  rw [← e,hr]
-  rfl
+  rw [← e,hr,Multiset.map_cons,Multiset.map_cons]
 
 end ForestNode
 end TruthMines.Results.MorreyFlatRowSupport

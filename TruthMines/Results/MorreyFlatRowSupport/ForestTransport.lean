@@ -48,7 +48,11 @@ theorem dilute_data (hP : Convex ℝ P) (hK : Convex ℝ K) (hb : b ∈ P)
     field_simp
     ring
   · funext s
-    simp [dilute,value_add_of_rankOne]
+    let f := flat hb (m-x.w) (sub_pos.mpr hm) (correctionRow x.w m x.q z) hy
+    have hd' : (rows x.p x.q - rows f.p f.q).det = 0 := singular_correction hz
+    calc
+      _ = x.value s + f.value s := value_add_of_rankOne hP hK x f hd' s
+      _ = x.value s := by simp [f]
 
 end ForestNode
 end TruthMines.Results.MorreyFlatRowSupport
