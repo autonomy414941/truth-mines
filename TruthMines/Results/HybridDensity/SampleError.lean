@@ -21,10 +21,6 @@ variable {d k : ℕ} {F : Family d} {S : Finset Mark} {T σ α R B A X Y : ℝ}
 def bandSum (S : Finset Mark) (b : Mark → ℝ) (v : ℝ) (a : ℕ → ℂ) (k : ℕ) (X Y : ℝ) : ℝ :=
   ∑ p ∈ S, ‖poly (twist p.1 a) ⌈Y⌉₊ (band k X Y) (line (b p) (ordinate p + v))‖
 
-theorem bandSum_nonneg (S : Finset Mark) (b : Mark → ℝ) (v : ℝ) (a : ℕ → ℂ)
-    (k : ℕ) (X Y : ℝ) : 0 ≤ bandSum S b v a k X Y :=
-  sum_nonneg (fun _ _ => norm_nonneg _)
-
 theorem Sample.ordinary (h : Sample F S T σ) (hf : F.Admissible) (hg : hasGrowth F A)
     (hA : 1 ≤ A) (hr : reflects F R) (hR : 1 ≤ R) (hm : momentBound F S α B)
     (hα : 3 / 4 ≤ α) (hα' : α ≤ 7 / 8) (hk : 3 * d + 5 ≤ k)
