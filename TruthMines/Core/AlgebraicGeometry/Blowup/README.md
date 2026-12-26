@@ -32,9 +32,11 @@ bundle basis, and take the negative of the nonterminal coefficients. The
 sign is required because the conormal, rather than the normal line, is the
 positive hyperplane line. The kernel calculation lifts rational relations
 along the proper envelope; injectivity of pushforward from the centre on
-Chow groups is neither assumed nor true in general. The construction does
-not identify the normalized ambient splitting with an independently defined
-lci pullback. The inverse of an exceptional coordinate is the divisor
+Chow groups is neither assumed nor true in general. More intrinsically,
+`Chow.regularBlowupChowEquiv_symm_ambient_iff` characterizes the normalized
+lift of `a` in `CH_p(B)` by two tests: its proper image is `a`, and its
+Cartier restriction to the divisor is pulled back from `CH_(p-n-1)(Z)`.
+This does not identify the lift with an independently defined lci pullback. The inverse of an exceptional coordinate is the divisor
 push of the indicated hyperplane power of the actual projective flat
 pullback (`Chow.regularBlowupChowEquiv_symm_exceptional`).
 

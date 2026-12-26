@@ -99,7 +99,7 @@ theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q)
     rw [projection]
     apply congrArg (separatedChowCap s (p-1) hM)
     dsimp only [w]
-    rw [push_degree_cast, Z]
+    rw [push_degree_cast v s p ((p-1)+1) (sub_add_cancel p 1).symm z, Z]
     exact eq_of_heq ((cast_heq ..).trans ((cast_heq ..).trans (cast_heq ..).symm))
   exact E q (by simpa using e) a
 

@@ -111,7 +111,9 @@ def inverseChartLine {B C D : Scheme.{u}} (e : B ≅ C) (j : B ⟶ D)
     _ ≅ (Scheme.Modules.pullback (e.inv ≫ e.hom)).obj T := (Scheme.Modules.pullbackComp _ _).app _
     _ ≅ T := by rw [e.inv_hom_id]; exact (Scheme.Modules.pullbackId _).app T
 
-private def inverseSymmetricChartLine
+/-- For a chart isomorphism represented by a quotient of the genuine symmetric
+algebra, transport the pulled-back degree-one twist along its inverse. -/
+def inverseSymmetricChartLine
     (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M]
     {B τ : Type u} [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
     {ℬ : ℕ → τ} [GradedRing ℬ]

@@ -190,6 +190,62 @@ theorem regularBlowupChowEquiv_symm_exceptional (I : X.IdealSheafData) (n : ℕ)
     (divisorOverCenter I) (IsPullback.of_hasPullback _ _) U.ι v w (IsPullback.of_hasPullback _ _)
     cover (regularBlowup_completelyDecomposed I n h s) n s H (exceptional_regular I) p a
 
+omit [_root_.AlgebraicGeometry.IsNoetherian X] in
+/-- The normalized lift is uniquely specified by two geometric tests:
+its ordinary blowdown and whether its restriction to the exceptional
+divisor is pulled back from the centre. This is a criterion on a single
+integral Chow group, without comparing any independent lci formalism. -/
+theorem regularBlowupChowEquiv_symm_ambient_iff (I : X.IdealSheafData) (n : ℕ)
+    (h : LocallyRegularSequence I (n+1)) (s : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := AtInfinity.noetherianProjectionProper I
+    let b := projection I
+    let j := divisorInBlowup I
+    let g := divisorOverCenter I
+    let z := I.subschemeι ≫ s
+    let H := exceptional_isPolarizedBundle I n h z
+    letI : Flat g := (H.proper_flat n k g z _).2
+    letI := noetherianOverField z
+    letI := noetherianOverField (b ≫ s)
+    letI := noetherianOverField (g ≫ z)
+    let e := (IsPullback.of_hasPullback b I.subschemeι).w_assoc s
+    let hr := polarized_pureDimension n k g z (exceptionalConormalLine I) H
+    ∀ (x : ChowGroup (.ofField (b ≫ s)) p) (a : ChowGroup (.ofField s) p),
+      (regularBlowupChowEquiv I n h s p).symm (0,a) = x ↔
+        properChowPush b s p x = a ∧
+        ∃ y : ChowGroup (.ofField z) (p-1-(n:ℤ)),
+          restrictFamily j (exceptional_regular I) (b ≫ s) (g ≫ z) e
+              (Graded.single (b ≫ s) p x) (p-1) =
+            Graded.pull g z (g ≫ z) rfl hr (Graded.single z (p-1-(n:ℤ)) y) (p-1) := by
+  letI := noetherianOverField s
+  letI := AtInfinity.noetherianProjectionProper I
+  let b := projection I
+  let j := divisorInBlowup I
+  let g := divisorOverCenter I
+  let z := I.subschemeι ≫ s
+  let H := exceptional_isPolarizedBundle I n h z
+  letI : Flat g := (H.proper_flat n k g z _).2
+  letI := noetherianOverField z
+  letI := noetherianOverField (b ≫ s)
+  letI := noetherianOverField (g ≫ z)
+  let e := (IsPullback.of_hasPullback b I.subschemeι).w_assoc s
+  let D := regularBlowupChowEquiv I n h s p
+  intro x a
+  have hx := exceptionalDegreeRetraction_zero_iff j (exceptional_regular I)
+    (b ≫ s) n g z e H p x
+  rw [←regularBlowupChowEquiv_fst I n h s p x] at hx
+  rw [←regularBlowupChowEquiv_snd I n h s p x,←hx]
+  change D.symm (0,a) = x ↔ (D x).2 = a ∧ (D x).1 = 0
+  constructor
+  · rintro rfl
+    rw [D.apply_symm_apply]
+    exact ⟨rfl,rfl⟩
+  · rintro ⟨ha,hz⟩
+    apply D.injective
+    rw [D.apply_symm_apply]
+    exact Prod.ext hz.symm ha.symm
+
 end Actual
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end
