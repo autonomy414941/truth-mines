@@ -31,10 +31,11 @@ theorem timeSection_germ_regular (x : T) :
   let : IsAffine ((gluing I).cover.X U) := by change IsAffine (Spec _); infer_instance
   let a := j.appTop t
   let e := Scheme.ΓSpecIso (CommRingCat.of (extendedRees (I.ideal U)))
+  have hre : e.hom a ∈ nonZeroDivisors (extendedRees (I.ideal U)) := by
+    rw [show e.hom a = parameter (I.ideal U) from timeSection_chart I U]
+    exact isRegular_iff_mem_nonZeroDivisors.mp (parameter_regular _)
   have ha : a ∈ nonZeroDivisors Γ(((gluing I).cover.X U : Scheme.{u}),⊤) :=
-    mem_nonZeroDivisors_of_injective (f := e.hom.hom) e.commRingCatIsoToRingEquiv.injective
-      (by rw [show e.hom a = parameter (I.ideal U) from timeSection_chart I U]
-          exact isRegular_iff_mem_nonZeroDivisors.mp (parameter_regular _))
+    mem_nonZeroDivisors_of_injective (f := e.hom.hom) e.commRingCatIsoToRingEquiv.injective hre
   have hh := affine_germ_regular a ha y
   have H : (j.stalkMap y) ((T).presheaf.germ ⊤ (j y) trivial t) ∈ nonZeroDivisors (((gluing I).cover.X U).presheaf.stalk y) := by
     rw [Scheme.Hom.germ_stalkMap_apply]
