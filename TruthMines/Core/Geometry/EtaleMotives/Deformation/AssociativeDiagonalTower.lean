@@ -40,14 +40,19 @@ local instance towerOtherCommonNoeth : AlgebraicGeometry.IsNoetherian (pullback 
 local notation "R" => locallyRegularSequence_diagonal s d
 local notation "sAB" => pullback.fst (iA) (iB)≫(iA)≫(w)
 local notation "sBA" => pullback.fst (iB) (iA)≫(iB)≫(w)
+def cutFirstFace (p n : ℤ) (hn : n=p+d) : ChowGroup (.ofField (w)) n →+ ChowGroup (.ofField (t)) p :=
+  (properChowPushOver ((iA)≫(b)) (t) _ (by simp) p).comp (gysinOnAt (a) (I) _ rfl d (R) (w) p n hn)
+def cutOtherFace (p n : ℤ) (hn : n=p+d) : ChowGroup (.ofField (w)) n →+ ChowGroup (.ofField (t)) p :=
+  (properChowPushOver ((iB)≫(a)) (t) _ (Category.assoc ..) p).comp (gysinOnAt (b) (I) _ rfl d (R) (w) p n hn)
+
 /-- Interchange after identifying the common support with X, not after a
 possibly nonproper ambient projection. -/
 @[no_expose] def diagonalTower_interchange (p n : ℤ) (hn : n=p+d+d) (c : ChowGroup (.ofField (w)) n) :=
   commonEvaluations_agree (a) (I) (b) (I) (w) s d (R) d (R) p n hn hn
     (commonDiagIso s (a) (b)).hom (commonDiagIso_over s (a) (b) (w) rfl)
     (commonDiagIso s (b) (a)).hom (commonDiagIso_over s (b) (a) (w) (tripleFirstThird_overField s))
-    (common_flip s) c (orderedDiag_eval s (a) (b) (w) rfl d p n hn c)
-    (orderedDiag_eval s (b) (a) (w) (tripleFirstThird_overField s) d p n hn c)
+    (common_flip s) c (orderedDiag_eval s (a) (b) (w) rfl d p n hn (cutOtherFace s d (p+d) n hn) rfl c)
+    (orderedDiag_eval s (b) (a) (w) (tripleFirstThird_overField s) d p n hn (cutFirstFace s d (p+d) n hn) rfl c)
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

@@ -77,12 +77,15 @@ private theorem lastCentreIso_over : (lastCentreIso s f g).hom ≫ s = (iK) ≫ 
   exact bothCentre_over s f g w hw
 /-- The ordered common-support pull evaluated on the original smooth scheme
 agrees with applying the second genuine diagonal to the image of the first. -/
-@[no_expose] def orderedDiag_eval (p n : ℤ) (hn : n=p+d+d) (a : ChowGroup (.ofField w) n) :=
+@[no_expose] def orderedDiag_eval (p n : ℤ) (hn : n=p+d+d)
+    (G : ChowGroup (.ofField w) n →+ ChowGroup (.ofField (sP)) (p+d))
+    (hG : G=(properChowPushOver (q) (sP) ((iB)≫w) (by rw [Category.assoc,hw]) (p+d)).comp
+      (gysinOnAt g (I) _ rfl d (R) w (p+d) n hn)) (a : ChowGroup (.ofField w) n) :=
   orderedGysin_commonModel f (I) g (I) w d (R) d (R) p n hn (sP) s
     (by rw [Category.assoc,hw]) (commonDiagIso s f g).hom (commonDiagIso_over s f g w hw)
     (lastCentreIso s f g).hom (lastCentreIso_over s f g w hw) (inv (δ).toImage) (image_over s)
     (by rw [commonDiagIso_eval,lastCentreIso_hom]) (lastCentreIso_hom s f g).symm
-    (diagonalPull s d p (p+d) rfl) (centerEvaluationHom s d p) a
+    (diagonalPull s d p (p+d) rfl) (centerEvaluationHom s d p) G hG a
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

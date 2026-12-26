@@ -52,9 +52,13 @@ theorem orderedGysin_commonModel {D : Scheme.{u}} [AlgebraicGeometry.IsNoetheria
     (F : ChowGroup (.ofField t) (p+r) →+ ChowGroup (.ofField v) p)
     (hF : F = (properChowPushOver z v _ hz p).comp
       (gysinOnAt (𝟙 X) I I I.comap_id.symm r hr t p (p+r) rfl))
+    (G : ChowGroup (.ofField s) n →+ ChowGroup (.ofField t) (p+r))
+    (hG : G = (properChowPushOver ((iB)≫f) t ((iB)≫s) ht (p+r)).comp
+      (gysinOnAt g J _ rfl d hd s (p+r) n hn))
     (a : ChowGroup (.ofField s) n) :
     properChowPushOver c v (sT) hc p (orderedRefinedIntersection f I g J s r hr d hd p n hn a) =
-      F (properChowPushOver ((iB)≫f) t ((iB)≫s) ht (p+r) (gysinOnAt g J _ rfl d hd s (p+r) n hn a)) := by
+      F (G a) := by
+  subst G
   refine evaluateOrderedGysin f I g J s r hr d hd p n hn
     (properChowPushOver c v (sT) hc p) (properChowPushOver l v (sO) hl p)
     (fun b ↦ F (properChowPushOver ((iB)≫f) t ((iB)≫s) ht (p+r) b)) ?_ ?_ a

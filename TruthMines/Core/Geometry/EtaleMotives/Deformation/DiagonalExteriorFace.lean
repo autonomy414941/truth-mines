@@ -31,11 +31,6 @@ local notation "iB" => (B).subschemeι
 local notation "R" => locallyRegularSequence_diagonal s d
 local instance diagExtPairNoeth : AlgebraicGeometry.IsNoetherian (XX) := noetherianOverField (t)
 local instance diagExtTripleNoeth : AlgebraicGeometry.IsNoetherian (pullback (t) s) := noetherianOverField (w)
-def cutFirstFace (p n : ℤ) (hn : n=p+d) : ChowGroup (.ofField (w)) n →+ ChowGroup (.ofField (t)) p :=
-  (properChowPushOver ((iA)≫(b)) (t) _ (by simp) p).comp (gysinOnAt (a) (I) _ rfl d (R) (w) p n hn)
-def cutOtherFace (p n : ℤ) (hn : n=p+d) : ChowGroup (.ofField (w)) n →+ ChowGroup (.ofField (t)) p :=
-  (properChowPushOver ((iB)≫(a)) (t) _ (Category.assoc ..) p).comp (gysinOnAt (b) (I) _ rfl d (R) (w) p n hn)
-
 /-- On the first face of the triple product, the last factor is carried along. -/
 @[no_expose] def cutFirstFace_exterior (p q i n : ℤ) (hi : i=p+q) (hn : n=i+d) (x : ChowGroup (.ofField (t)) (p+d)) (y : ChowGroup (.ofField s) q) :=
   exteriorGysin_evaluation (t) s (𝟙 (XX)) (I) (I) (I).comap_id.symm d (R) s (F) (inv (δ).toImage)
