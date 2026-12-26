@@ -30896,6 +30896,475 @@ def test_thm_68_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "LT-G123",
+    "6-gate optimal bilinear & unrestricted F_8-multiplication circuit C_123 : F_2^6 -> F_2^3 (n=6, m=3, s=6=m+3=g_2(3,3)) attaining exact two-defect persistence C_and(Mul_{F_8})=C_and^{(1)}(Mul_{F_8})=6 with zero rational places (every nonzero output form has alternating rank 6), plus 10-gate Winograd 4-vector pairwise dot-product circuit (n=8, m=6, s=10 < 12) and 5-gate optimal triangle-free path F_{P_4} circuit (n=7, s=5=|E(P_4)|+VC(P_4))",
+)
+def test_lt_g123() -> XorAndCircuit:
+    # 1. Build 6-gate optimal circuit C_123 for Mul_{F_8}(a, b) = A(z)*B(z) mod (z^3 + z + 1)
+    cb = CircuitBuilder("LT-G123_Optimal_MulF8_ZeroRationalPlace_N6_m3_s6", 6)
+    a0, a1, a2, b0, b1, b2 = [cb.inp(i) for i in range(6)]
+    p0 = cb.mul(a0, b0)
+    p1 = cb.mul(a1, b1)
+    p2 = cb.mul(a2, b2)
+    p3 = cb.mul(cb.xor(a0, a1), cb.xor(b0, b1))
+    p4 = cb.mul(cb.xor(a0, a2), cb.xor(b0, b2))
+    p5 = cb.mul(cb.xor(a1, a2), cb.xor(b1, b2))
+    # e0 = p0, e1 = p0^p1^p3, e2 = p0^p1^p2^p4, e3 = p1^p2^p5, e4 = p2
+    # mod (z^3 + z + 1): z0 = e0 ^ e3, z1 = e1 ^ e3 ^ e4, z2 = e2 ^ e4
+    z0 = cb.xor(p0, p1, p2, p5)
+    z1 = cb.xor(p0, p3, p5)
+    z2 = cb.xor(p0, p1, p4)
+    circ = cb.build([z0, z1, z2])
+    assert circ.n == 6 and circ.s == 6 and not np.any(circ.P) and not np.any(circ.Q)
+
+    X6 = np.array([[(xi >> b) & 1 for b in range(6)] for xi in range(64)], dtype=np.uint8)
+    out = circ.eval_batch(X6)
+    # Direct F_8 = F_2[z]/(z^3 + z + 1) polynomial product check on all 64 inputs:
+    for xi in range(64):
+        av = [(xi >> i) & 1 for i in range(3)]
+        bv = [(xi >> (3 + i)) & 1 for i in range(3)]
+        ev = [0] * 5
+        for i in range(3):
+            for j in range(3):
+                ev[i + j] ^= av[i] & bv[j]
+        exp0 = ev[0] ^ ev[3]
+        exp1 = ev[1] ^ ev[3] ^ ev[4]
+        exp2 = ev[2] ^ ev[4]
+        assert int(out[xi, 0]) == exp0 and int(out[xi, 1]) == exp1 and int(out[xi, 2]) == exp2
+
+    def _gf2_rank_local(mat_in: np.ndarray) -> int:
+        m = mat_in.copy()
+        r = 0
+        for col in range(m.shape[1]):
+            pv = next((row for row in range(r, m.shape[0]) if m[row, col]), None)
+            if pv is not None:
+                m[[r, pv]] = m[[pv, r]]
+                for row in range(m.shape[0]):
+                    if row != r and m[row, col]:
+                        m[row] ^= m[r]
+                r += 1
+        return r
+
+    # Verify every nonzero linear combination of (z0, z1, z2) has alternating symplectic rank 6:
+    for mask in range(1, 8):
+        comb = np.zeros(64, dtype=np.uint8)
+        for j in range(3):
+            if (mask >> j) & 1:
+                comb ^= out[:, j]
+        # Extract alternating 6x6 bilinear matrix B_{u,v} = f(e_u ^ e_v) ^ f(e_u) ^ f(e_v) ^ f(0)
+        B = np.zeros((6, 6), dtype=np.uint8)
+        for u in range(6):
+            for v in range(u + 1, 6):
+                val = int(comb[(1 << u) | (1 << v)] ^ comb[1 << u] ^ comb[1 << v] ^ comb[0])
+                B[u, v] = val
+                B[v, u] = val
+        assert _gf2_rank_local(B) == 6
+
+    # 2. Companion 10-gate depth-1 Winograd 4-vector pairwise dot-product circuit (n=8, m=6, s=10 < 12):
+    cb_w = CircuitBuilder("Winograd_4Vec_PairwiseDot_N8_m6_s10", 8)
+    vs = [(cb_w.inp(2 * i), cb_w.inp(2 * i + 1)) for i in range(4)]
+    alphas = [cb_w.mul(v0, v1) for v0, v1 in vs]
+    outs_w = []
+    pairs_w = []
+    for i in range(4):
+        for j in range(i + 1, 4):
+            g_ij = cb_w.mul(cb_w.xor(vs[i][0], vs[j][1]), cb_w.xor(vs[i][1], vs[j][0]))
+            outs_w.append(cb_w.xor(g_ij, alphas[i], alphas[j]))
+            pairs_w.append((i, j))
+    circ_w = cb_w.build(outs_w)
+    assert circ_w.n == 8 and circ_w.s == 10 and not np.any(circ_w.P) and not np.any(circ_w.Q)
+    X8 = np.array([[(xi >> b) & 1 for b in range(8)] for xi in range(256)], dtype=np.uint8)
+    out_w = circ_w.eval_batch(X8)
+    for k_idx, (i, j) in enumerate(pairs_w):
+        exp_ij = (X8[:, 2 * i] & X8[:, 2 * j]) ^ (X8[:, 2 * i + 1] & X8[:, 2 * j + 1])
+        assert np.array_equal(out_w[:, k_idx], exp_ij)
+
+    # 3. Companion 5-gate depth-2 Vertex-Cover circuit for triangle-free F_{P_4} (n=7, s=5=|E(P_4)|+VC(P_4)):
+    cb_p4 = CircuitBuilder("F_P4_Depth2_VertexCover_N7_s5", 7)
+    x1, x2, x3, x4, y12, y23, y34 = [cb_p4.inp(i) for i in range(7)]
+    e12 = cb_p4.mul(x1, y12)
+    e23 = cb_p4.mul(x3, y23)
+    e34 = cb_p4.mul(x4, y34)
+    c_v2 = cb_p4.mul(x2, cb_p4.xor(e12, e23))
+    c_v3 = cb_p4.mul(x3, e34)
+    circ_p4 = cb_p4.build([cb_p4.xor(c_v2, c_v3)])
+    assert circ_p4.n == 7 and circ_p4.s == 5
+    X7 = np.array([[(xi >> b) & 1 for b in range(7)] for xi in range(128)], dtype=np.uint8)
+    exp_p4 = (X7[:, 0] & X7[:, 1] & X7[:, 4]) ^ (X7[:, 1] & X7[:, 2] & X7[:, 5]) ^ (X7[:, 2] & X7[:, 3] & X7[:, 6])
+    assert np.array_equal(circ_p4.eval_batch(X7)[:, 0], exp_p4)
+
+    return circ
+
+
+@register_litmus(
+    "THM-69.1",
+    "Theorem 3AR: 2-Adic Reed-Muller Disjoint-Support Diophantine Law, Universal Degree-2 & Rank-6 Two-Defect Persistence (Exact Unrestricted C_and(Mul_{F_8})=6), and Topologically-First-Gate {0,1}-Bifurcation Arbitrary-Degree Monomial Direct-Sum Exactness",
+)
+def test_thm_69_1() -> Optional[XorAndCircuit]:
+    def _f2_mat_rank(mat_in: np.ndarray) -> int:
+        m = mat_in.copy()
+        r = 0
+        for col in range(m.shape[1]):
+            pv = next((row for row in range(r, m.shape[0]) if m[row, col]), None)
+            if pv is not None:
+                m[[r, pv]] = m[[pv, r]]
+                for row in range(m.shape[0]):
+                    if row != r and m[row, col]:
+                        m[row] ^= m[r]
+                r += 1
+        return r
+
+    # -------------------------------------------------------------------------
+    # Part 1: 2-Adic Reed-Muller Disjoint-Support Diophantine Law (Lemma 3AR.1a)
+    # Exhaustive check across Dickson canonical representatives k_bar in RM(2, 5) \ {0}
+    # against ALL 65,535 nonzero F in RM(2, 5) \ {0}!
+    # -------------------------------------------------------------------------
+    N5 = 5
+    pts5 = np.arange(32, dtype=np.uint32)
+    xs5 = [int(sum((1 << p) for p in range(32) if (p >> i) & 1)) for i in range(N5)]
+    full5 = (1 << 32) - 1
+    rm2_gens5 = [full5] + xs5 + [xs5[i] & xs5[j] for i in range(N5) for j in range(i + 1, N5)]
+    assert len(rm2_gens5) == 16  # 1 + 5 + 10 = 16
+
+    # Vectorized generation of all 65,536 codewords of RM(2, 5) and their symplectic half-ranks r in {0,1,2}
+    # Notice r depends ONLY on the 10-bit quadratic mask (bits 6..15)!
+    half_rank_10 = np.zeros(1024, dtype=np.uint8)
+    pair_idx = [(i, j) for i in range(N5) for j in range(i + 1, N5)]
+    for qmask in range(1, 1024):
+        B = np.zeros((N5, N5), dtype=np.uint8)
+        for bit_k, (i, j) in enumerate(pair_idx):
+            if (qmask >> bit_k) & 1:
+                B[i, j] = 1
+                B[j, i] = 1
+        rk = _f2_mat_rank(B)
+        assert rk % 2 == 0
+        half_rank_10[qmask] = rk // 2
+
+    all_rm2_5 = np.zeros(65536, dtype=np.uint32)
+    for b_idx, gen_val in enumerate(rm2_gens5):
+        step = 1 << b_idx
+        mask_idx = (np.arange(65536, dtype=np.uint32) & step) != 0
+        all_rm2_5[mask_idx] ^= np.uint32(gen_val)
+
+    # Dickson canonical representatives for k_bar in RM(2, 5) \ {0}:
+    dickson_reps = [
+        ("D0_const1", full5, 0),
+        ("D1_x0", xs5[0], 0),
+        ("D2_r1_bal", (xs5[0] & xs5[1]) ^ xs5[2], 1),
+        ("D2_r2_bal", (xs5[0] & xs5[1]) ^ (xs5[2] & xs5[3]) ^ xs5[4], 2),
+        ("D3a_r1_wt8", xs5[0] & xs5[1], 1),
+        ("D3b_r1_wt24", full5 ^ (xs5[0] & xs5[1]), 1),
+        ("D3a_r2_wt12", (xs5[0] & xs5[1]) ^ (xs5[2] & xs5[3]), 2),
+        ("D3b_r2_wt20", full5 ^ (xs5[0] & xs5[1]) ^ (xs5[2] & xs5[3]), 2),
+    ]
+    nz_indices = np.arange(1, 65536, dtype=np.uint32)
+    nz_F = all_rm2_5[1:]
+    for rep_name, kbar_val, r1 in dickson_reps:
+        # Find kbar index in all_rm2_5 to get its qmask1
+        kbar_u32 = np.uint32(kbar_val)
+        qmask1 = int(np.where(all_rm2_5 == kbar_u32)[0][0]) >> 6
+        assert int(half_rank_10[qmask1]) == r1
+        wt1 = bin(kbar_val).count("1")
+        hits = nz_indices[(nz_F & kbar_u32) == 0]
+        for f_idx in hits:
+            f_val = int(all_rm2_5[f_idx])
+            qmask2 = int(f_idx) >> 6
+            r2 = int(half_rank_10[qmask2])
+            r3 = int(half_rank_10[qmask1 ^ qmask2])
+            wt2 = bin(f_val).count("1")
+            wt3 = bin(kbar_val ^ f_val).count("1")
+            assert wt1 + wt2 == wt3
+            # Verify Theorem 3AR.1a dichotomy: either r2 <= 1, or r3 <= 1, or uniquely (r1,r2,r3) == (1,2,2) with wt1 == 8 = 2^{5-2}!
+            if r2 >= 2 and r3 >= 2:
+                assert (r1, r2, r3) == (1, 2, 2) and wt1 == 8 and wt2 == 12 and wt3 == 20
+
+    # -------------------------------------------------------------------------
+    # Part 2: Universal Degree-2 Extraction & Rank-6 Two-Defect Persistence (Theorem 3AR.1)
+    # -------------------------------------------------------------------------
+    xs6 = [np.uint64(sum((1 << p) for p in range(64) if (p >> i) & 1)) for i in range(6)]
+    full6 = np.uint64(0xFFFFFFFFFFFFFFFF)
+    V0_6 = np.array(
+        [np.bitwise_xor.reduce([xs6[i] for i in range(6) if (m >> i) & 1]) if m else np.uint64(0) for m in range(64)],
+        dtype=np.uint64,
+    )
+    nz_V0_6 = V0_6[1:]
+
+    def _red_arr(arr: np.ndarray, pivs: List[Tuple[int, np.uint64]]) -> np.ndarray:
+        out = arr.copy()
+        for pb, bv in pivs:
+            msk = ((out >> np.uint64(pb)) & np.uint64(1)) != 0
+            out[msk] ^= bv
+        return out
+
+    def _red_one(v: np.uint64, pivs: List[Tuple[int, np.uint64]]) -> np.uint64:
+        vi = int(v)
+        for pb, bv in pivs:
+            if (vi >> pb) & 1:
+                vi ^= int(bv)
+        return np.uint64(vi)
+
+    def _add_piv(v: np.uint64, pivs: List[Tuple[int, np.uint64]]) -> List[Tuple[int, np.uint64]]:
+        r = int(_red_one(v, pivs))
+        if r == 0:
+            return pivs
+        pb = (r & -r).bit_length() - 1
+        return pivs + [(pb, np.uint64(r))]
+
+    piv0_6: List[Tuple[int, np.uint64]] = []
+    for x in xs6:
+        piv0_6 = _add_piv(x, piv0_6)
+
+    qmon6 = [(_red_one(xs6[i] & xs6[j], piv0_6), (i, j)) for i in range(6) for j in range(i + 1, 6)]
+    pivQ_6 = list(piv0_6)
+    qm_pivs6: List[Tuple[int, int, int]] = []
+    for idx_q, (qm, _) in enumerate(qmon6):
+        pivQ_6 = _add_piv(qm, pivQ_6)
+        v = int(qm)
+        msk = 1 << idx_q
+        for pb, bv, bm in qm_pivs6:
+            if (v >> pb) & 1:
+                v ^= bv
+                msk ^= bm
+        qm_pivs6.append(((v & -v).bit_length() - 1, v, msk))
+
+    def _to_15bit(v_u64: np.uint64) -> int:
+        v = int(_red_one(v_u64, piv0_6))
+        coord = 0
+        for pb, bv, bm in qm_pivs6:
+            if (v >> pb) & 1:
+                v ^= bv
+                coord ^= bm
+        assert v == 0
+        return coord
+
+    def _alt_rank_15bit(c15: int) -> int:
+        B = np.zeros((6, 6), dtype=np.uint8)
+        for idx_q, (_, (i, j)) in enumerate(qmon6):
+            if (c15 >> idx_q) & 1:
+                B[i, j] = 1
+                B[j, i] = 1
+        return _f2_mat_rank(B)
+
+    wedges6_u64 = np.unique(_red_arr((nz_V0_6[:, None] & nz_V0_6[None, :]).ravel(), piv0_6))
+    wedges6_u64 = wedges6_u64[wedges6_u64 != 0]
+    assert len(wedges6_u64) == 651
+    wedge6_15_set = {_to_15bit(w) for w in wedges6_u64}
+
+    # Check Lemma 3AR.1b (Degree-2 Product Extraction) directly on wedge-free rank-6 space T_{F_8}:
+    a0, a1, a2, b0, b1, b2 = xs6
+    z0_f8 = _red_one((a0 & b0) ^ (a1 & b2) ^ (a2 & b1), piv0_6)
+    z1_f8 = _red_one((a0 & b1) ^ (a1 & b0) ^ (a1 & b2) ^ (a2 & b1) ^ (a2 & b2), piv0_6)
+    z2_f8 = _red_one((a0 & b2) ^ (a1 & b1) ^ (a2 & b0) ^ (a2 & b2), piv0_6)
+    piv_Tf8 = list(piv0_6)
+    VS_Tf8 = V0_6.copy()
+    Tf8_15 = [0]
+    for zf in (z0_f8, z1_f8, z2_f8):
+        piv_Tf8 = _add_piv(zf, piv_Tf8)
+        VS_Tf8 = np.concatenate([VS_Tf8, VS_Tf8 ^ zf])
+        z15 = _to_15bit(zf)
+        Tf8_15 += [x ^ z15 for x in Tf8_15]
+    for t15 in Tf8_15[1:]:
+        assert _alt_rank_15bit(t15) == 6
+    prods_Tf8 = (VS_Tf8[1:, None] & VS_Tf8[None, 1:]).ravel()
+    low_Tf8 = np.unique(_red_arr(prods_Tf8[_red_arr(prods_Tf8, pivQ_6) == 0], piv_Tf8))
+    for lp in low_Tf8:
+        if lp != 0:
+            c15 = _to_15bit(lp)
+            assert any((c15 ^ s) in wedge6_15_set for s in Tf8_15)
+
+    # Check Theorem 3AR.1 Subcases B1/B2/B3 directly on S_0 = <x_0 & x_1>:
+    # Every degree-<=2 post-seed child from V(S_0) + <g_2> (for ANY cubic seed g_2 from V(S_0))
+    # has alternating rank <= 4 across BOTH elements of its S_0-coset, blocking EVERY min-rank->=6 target space T!
+    w1_0 = _red_one(xs6[0] & xs6[1], piv0_6)
+    w1_15 = _to_15bit(w1_0)
+    piv_S0 = _add_piv(w1_0, piv0_6)
+    VS0 = np.concatenate([V0_6, V0_6 ^ w1_0])
+    V_full_S0 = np.concatenate([VS0, VS0 ^ full6])
+    r2_all = np.unique(_red_arr((VS0[1:, None] & VS0[None, 1:]).ravel(), piv_S0))
+    r2_all = r2_all[r2_all != 0]
+    r2_hp = _red_arr(r2_all, pivQ_6)
+    cubic_seeds = r2_all[r2_hp != 0]
+    cubic_hp = r2_hp[r2_hp != 0]
+
+    # Type L1 collisions of cubic seeds:
+    ord_c = np.argsort(cubic_hp)
+    s_hp = cubic_hp[ord_c]
+    s_cs = cubic_seeds[ord_c]
+    idx_i = 0
+    while idx_i < len(s_hp):
+        idx_j = idx_i + 1
+        while idx_j < len(s_hp) and s_hp[idx_j] == s_hp[idx_i]:
+            idx_j += 1
+        if idx_j - idx_i >= 2:
+            blk = s_cs[idx_i:idx_j]
+            diffs = np.unique((blk[:, None] ^ blk[None, :]).ravel())
+            for d in diffs:
+                if d != 0 and _red_one(d, piv_S0) != 0:
+                    c15 = _to_15bit(d)
+                    assert _alt_rank_15bit(c15) <= 4 and _alt_rank_15bit(c15 ^ w1_15) <= 4
+        idx_i = idx_j
+
+    # Type F seed-feedback products F = k & (g_2 ^ C) in RM(2, 6) across ALL k, C in V_full(S_0):
+    p_kc0 = V_full_S0[:, None] & V_full_S0[None, :]
+    for ik, kv in enumerate(V_full_S0):
+        if kv == 0 or kv == full6:
+            continue
+        rkc = p_kc0[ik]
+        rkc0 = np.where((rkc & np.uint64(1)) != 0, rkc ^ full6, rkc)
+        rq_kc = _red_arr(rkc0, pivQ_6)
+        kg = kv & cubic_seeds
+        kg0 = np.where((kg & np.uint64(1)) != 0, kg ^ full6, kg)
+        rq_kg = _red_arr(kg0, pivQ_6)
+        hp_map: Dict[int, set] = {}
+        for ic in range(len(V_full_S0)):
+            hp_map.setdefault(int(rq_kc[ic]), set()).add(int(_red_one(rkc0[ic], piv_S0)))
+        for ig in range(len(cubic_seeds)):
+            hp = int(rq_kg[ig])
+            if hp in hp_map:
+                blp = int(_red_one(kg0[ig], piv_S0))
+                for lpc in hp_map[hp]:
+                    flp = blp ^ lpc
+                    if flp != 0:
+                        c15 = _to_15bit(np.uint64(flp))
+                        assert c15 in wedge6_15_set or (c15 ^ w1_15) in wedge6_15_set
+
+    # Also verify second irreducible F_8 representation z^3 + z^2 + 1 also has min alternating rank 6:
+    z0_alt = _red_one((a0 & b0) ^ (a1 & b2) ^ (a2 & b1) ^ (a2 & b2), piv0_6)
+    z1_alt = _red_one((a0 & b1) ^ (a1 & b0) ^ (a2 & b2), piv0_6)
+    z2_alt = _red_one((a0 & b2) ^ (a1 & b1) ^ (a2 & b0) ^ (a1 & b2) ^ (a2 & b1) ^ (a2 & b2), piv0_6)
+    alt_gens = [_to_15bit(z0_alt), _to_15bit(z1_alt), _to_15bit(z2_alt)]
+    for m3 in range(1, 8):
+        c15 = 0
+        for b_i in range(3):
+            if (m3 >> b_i) & 1:
+                c15 ^= alt_gens[b_i]
+        assert _alt_rank_15bit(c15) == 6
+
+    # -------------------------------------------------------------------------
+    # Part 3: GL_6(F_2)-Dual Exact MC Oracle Verification of Theorem 3AR.2
+    # (Universal Arbitrary-Degree Gated-Monomial & Polymonomial Direct-Sum Exactness)
+    # -------------------------------------------------------------------------
+    wedge_factors: Dict[int, Tuple[int, int]] = {}
+    for m1 in range(1, 64):
+        u1 = V0_6[m1]
+        for m2 in range(m1 + 1, 64):
+            r = int(_red_one(u1 & V0_6[m2], piv0_6))
+            if r != 0 and r not in wedge_factors:
+                wedge_factors[r] = (m1, m2)
+    sorted_wedges = np.array(sorted(wedge_factors.keys()), dtype=np.uint64)
+    perm_tables = np.zeros((651, 64), dtype=np.uint8)
+    for idx_w, w_val in enumerate(sorted_wedges):
+        m1, m2 = wedge_factors[int(w_val)]
+        rows = [m1, m2]
+        pivs_m: List[Tuple[int, int]] = []
+        for rv in rows:
+            vv = rv
+            for pb, bv in pivs_m:
+                if (vv >> pb) & 1:
+                    vv ^= bv
+            pivs_m.append(((vv & -vv).bit_length() - 1, vv))
+        for e_bit in range(6):
+            cand = 1 << e_bit
+            vv = cand
+            for pb, bv in pivs_m:
+                if (vv >> pb) & 1:
+                    vv ^= bv
+            if vv != 0:
+                rows.append(cand)
+                pivs_m.append(((vv & -vv).bit_length() - 1, vv))
+        for x_pt in range(64):
+            y_pt = 0
+            for j_row in range(6):
+                if bin(rows[j_row] & x_pt).count("1") & 1:
+                    y_pt |= 1 << j_row
+            perm_tables[idx_w, y_pt] = x_pt
+
+    r_low1 = _red_arr(sorted_wedges, piv_S0)
+    fb1 = ((w1_0 ^ V0_6)[:, None] & nz_V0_6[None, :]).ravel()
+    r_fb1 = _red_arr(fb1, piv_S0)
+    g2_arr = np.unique(np.concatenate([r_low1, r_fb1]))
+    g2_arr = g2_arr[g2_arr != 0]
+    g2_set = {int(v) for v in g2_arr}
+
+    k_tables = []
+    basis_V1 = list(xs6) + [w1_0]
+    for kv in VS0[1:]:
+        pk = list(piv_S0)
+        for bv in basis_V1:
+            pk = _add_piv(kv & bv, pk)
+        rk0 = _red_arr(kv & g2_arr, pk)
+        rg0 = _red_arr(g2_arr, pk)
+        s0 = {int(v) for v in rk0} | {0}
+        s1 = {int(v) for v in (rk0 ^ rg0)} | {0}
+        k_tables.append((pk, s0, s1))
+
+    wedge_u64_set = {int(w) for w in sorted_wedges}
+    shifts64 = np.arange(64, dtype=np.uint64)[None, :]
+
+    def _exact_mc6_upto3(f_u64: np.uint64) -> int:
+        fv = np.uint64(f_u64)
+        if int(fv) & 1:
+            fv ^= full6
+        t0 = _red_one(fv, piv0_6)
+        if t0 == 0:
+            return 0
+        if int(t0) in wedge_u64_set:
+            return 1
+        fi = int(fv)
+        bits = np.array([(fi >> i) & 1 for i in range(64)], dtype=np.uint64)
+        imgs = np.bitwise_or.reduce(bits[perm_tables] << shifts64, axis=1)
+        t1_arr = _red_arr(imgs, piv_S0)
+        for t1 in t1_arr:
+            if int(t1) == 0 or int(t1) in g2_set:
+                return 2
+        t1_uniq = np.unique(t1_arr)
+        for t1 in t1_uniq:
+            if np.any(np.isin(g2_arr ^ t1, g2_arr, assume_unique=True)):
+                return 3
+        for pk, s0, s1 in k_tables:
+            tk_arr = _red_arr(t1_uniq, pk)
+            for tk in tk_arr:
+                iv = int(tk)
+                if iv in s0 or iv in s1:
+                    return 3
+        return 4
+
+    # 3A: Verify ALL 128 origin-vanishing g(u0, u1, u2) satisfy C_and(g(u) ^ x3*x4*x5) == C_and(g) + 2!
+    monoms_u3 = [xs6[0], xs6[1], xs6[2], xs6[0] & xs6[1], xs6[0] & xs6[2], xs6[1] & xs6[2], xs6[0] & xs6[1] & xs6[2]]
+    xyz6 = xs6[3] & xs6[4] & xs6[5]
+    for m_g in range(128):
+        g_val = np.uint64(0)
+        for b_i in range(7):
+            if (m_g >> b_i) & 1:
+                g_val ^= monoms_u3[b_i]
+        mc_g = _exact_mc6_upto3(g_val)
+        assert mc_g <= 2
+        mc_sum = _exact_mc6_upto3(g_val ^ xyz6)
+        assert mc_sum == min(4, mc_g + 2)
+
+    # 3B: Verify gated-monomial bound C_and(g(u) ^ a_tilde(u)*(x_1 & ... & x_d)) >= C_and(g) + d - 1
+    # across d = 2 (D = 4), d = 3 (D = 3), d = 4 (D = 2):
+    gated_cases = [
+        # (g(u), a_tilde(u), monomial, expected_min_mc)
+        (xs6[0] & xs6[1] & xs6[2], xs6[0], xs6[4] & xs6[5], 3),  # d=2: 2 + 1 = 3
+        ((xs6[0] & xs6[1]) ^ (xs6[2] & xs6[3]), xs6[0] ^ xs6[2], xs6[4] & xs6[5], 3),  # d=2: 2 + 1 = 3
+        (xs6[0] & xs6[1] & xs6[2] & xs6[3], xs6[0] | xs6[1], xs6[4] & xs6[5], 4),  # d=2: 3 + 1 = 4
+        (xs6[0] & xs6[1], xs6[0] ^ xs6[2], xs6[3] & xs6[4] & xs6[5], 3),  # d=3: 1 + 2 = 3
+        (xs6[0] & xs6[1] & xs6[2], xs6[0] ^ full6, xs6[3] & xs6[4] & xs6[5], 4),  # d=3: 2 + 2 = 4
+        (xs6[0] & xs6[1], xs6[0], xs6[2] & xs6[3] & xs6[4] & xs6[5], 4),  # d=4: 1 + 3 = 4
+    ]
+    for g_u, a_u, mon_x, min_mc in gated_cases:
+        assert a_u != 0
+        assert _exact_mc6_upto3(g_u ^ (a_u & mon_x)) >= min_mc
+
+    # 3C: Verify P4-core and star-forest graph 3-tensors:
+    assert _exact_mc6_upto3((xs6[0] & xs6[1] & xs6[3]) ^ (xs6[1] & xs6[2] & xs6[4])) == 3  # F_{P_3} = F_{K_{1,2}}: 2 + 1 = 3
+    assert _exact_mc6_upto3((xs6[0] & xs6[1] & xs6[3]) ^ (xs6[1] & xs6[2] & xs6[4]) ^ (xs6[0] & xs6[5])) == 4  # F_{P_3} ^ x2*y12 >= 4
+
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -30947,7 +31416,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G122 & THM-21.1..68.1) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G123 & THM-21.1..69.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
