@@ -9,7 +9,7 @@ construct its morphism into the honest relative spectrum. On each pair of
 compatible affine opens it is induced by the symmetric-algebra extension
 of the linear form on sections. -/
 
-open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction specMap_affineRestriction)
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
 open Projectivization Projectivization.Relative Projectivization.ChangeBase
@@ -95,9 +95,7 @@ theorem affineLift_refine {A B : Pair f E d} (h : A ≤ B) :
       affineLift α A ≫ (VectorTotalSpace.chartFunctor E d he).map (homOfLE (show A.target ≤ B.target from h.2)) := by
   have ee : Y.homOfLE (show A.source.val ≤ B.source.val from h.1) ≫ B.source.property.isoSpec.hom =
       A.source.property.isoSpec.hom ≫ Spec.map (affineRestriction (show A.source ≤ B.source from h.1)) := by
-    apply (cancel_mono B.source.property.isoSpec.inv).mp
-    rw [Category.assoc,Iso.hom_inv_id,Category.comp_id,Category.assoc,specMap_affineRestriction,
-      Iso.hom_inv_id_assoc]
+    exact (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map A.source.val B.source.val h.1).symm
   rw [affineLift,← Category.assoc,ee,Category.assoc,affineLift,Category.assoc]
   apply congrArg (A.source.property.isoSpec.hom ≫ ·)
   change _ ≫ _ = _ ≫ Spec.map (CommRingCat.ofHom (chartGraded E d _).toRingHom)

@@ -133,9 +133,7 @@ private abbrev testCover : Y.OpenCover := X.directedAffineCover.pullback₁ f
 private theorem testMap_naturality {U V : X.affineOpens} (a : U ≤ V) :
     (testCover f).trans (show U ⟶ V from homOfLE a) ≫ testMap f V = testMap f U ≫ Spec.map (affineRestriction a) := by
   have er : X.homOfLE a ≫ V.property.isoSpec.hom = U.property.isoSpec.hom ≫ Spec.map (affineRestriction a) := by
-    apply (cancel_mono V.property.isoSpec.inv).mp
-    rw [Category.assoc, Iso.hom_inv_id,Category.comp_id,Category.assoc,specMap_affineRestriction,
-      Iso.hom_inv_id_assoc]
+    exact (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map U.val V.val a).symm
   change pullback.map f U.val.ι f V.val.ι (𝟙 _) (X.homOfLE a) (𝟙 _) (by simp) (by simp) ≫
     pullback.snd _ _ ≫ V.property.isoSpec.hom = (pullback.snd f U.val.ι ≫ U.property.isoSpec.hom) ≫ _
   simp only [pullback.map,pullback.lift_snd_assoc,Category.assoc,er]

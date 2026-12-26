@@ -20,6 +20,9 @@ variable {X : Scheme.{u}}
 def affineRestriction {U V : X.affineOpens} (h : U ≤ V) : Γ(X,V.1) ⟶ Γ(X,U.1) :=
   X.presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
 /-- Under the canonical affine charts, the spectrum of restriction is the inclusion. -/
 theorem specMap_affineRestriction {U V : X.affineOpens} (h : U ≤ V) :
     Spec.map (affineRestriction h) ≫ V.2.isoSpec.inv =
@@ -33,6 +36,6 @@ theorem specMap_affineRestriction {U V : X.affineOpens} (h : U ≤ V) :
 theorem flat_affineRestriction {U V : X.affineOpens} (h : U ≤ V) :
     (affineRestriction h).hom.Flat := by
   have hh := Scheme.Hom.flat_appLE (𝟙 X) V.property U.property (show U.val ≤ (𝟙 X) ⁻¹ᵁ V.val from h)
-  simpa [Scheme.Hom.appLE,affineRestriction] using hh
+  simpa [Scheme.Hom.appLE,affineRestriction,Category.id_comp] using hh
 
 end TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction
