@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.InformationTheory.FiniteEntropy
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Group.Subgroup.Lattice
@@ -130,6 +131,56 @@ def Claim.transfer : Prop :=
       (∀ u, Stabilizer u → (a + 16 * s) * m ≤ energy S.hamiltonian u) →
       (g : ℝ) * Real.log ((labels v).card * growth m r t : ℕ) ≤ s ^ 3 * m →
       4 * s * S.low h (a * m) v ≤ (1 - 4 * s) ^ (2 * t))
+
+/-- A quantum state, including singular densities. -/
+structure Density (n : ℕ) where
+  op : Op n
+  symm : op.IsSymmetric
+  nonneg : ∀ u, 0 ≤ energy op u
+  mass : (LinearMap.trace ℂ (Vec n) op).re = 1
+
+namespace Density
+
+variable (ρ : Density n)
+
+/-- Expectation of an observable on the given state. -/
+def avg (A : Op n) : ℝ := (LinearMap.trace ℂ (Vec n) (A * ρ.op)).re
+
+/-- Von Neumann entropy with the usual zero convention. -/
+def entropy : ℝ :=
+  ∑ i, -(ρ.symm.eigenvalues rfl i * Real.log (ρ.symm.eigenvalues rfl i))
+
+def standard (x : Bits n) : Vec n := EuclideanSpace.basisFun (Bits n) ℂ x
+
+/-- Entropy increase on forgetting all off-diagonal entries. -/
+def coherence : ℝ :=
+  (∑ x, -(energy ρ.op (standard x) * Real.log (energy ρ.op (standard x)))) - ρ.entropy
+
+def diagonal : Prop :=
+  ∀ x, ρ.op (standard x) = (energy ρ.op (standard x) : ℂ) • standard x
+
+/-- One-sided operator domination. -/
+def below (ω : Density n) (R : ℝ) : Prop :=
+  ∀ u, energy ρ.op u ≤ R * energy ω.op u
+
+def band {S : Model n m} (h : S.Effects) (b : ℝ) : ℝ :=
+  ∑ i with h.total.eigenvalues rfl i ≤ b, energy ρ.op (h.total.eigenvectorBasis rfl i)
+
+end Density
+
+/-- Mixed-state stabilizer rounding and dimension-independent lower tails.
+The exponential rate and the allowed log domination both have scale m/g.
+The bound is independent of the shift counts even for noncommuting terms. -/
+def Claim.concentration : Prop :=
+  ∀ (n m g : ℕ) (S : Model n m) (h : S.Effects), S.Degree g →
+  ∀ (ρ : Density n) (s : ℝ), 0 < s →
+    (∃ u : Vec n, Stabilizer u ∧ energy S.hamiltonian u ≤
+        ρ.avg S.hamiltonian + 4 * m * s + 2 * g * ρ.coherence / s ^ 2) ∧
+    (∀ (a R : ℝ) (ω : Density n) (t : ℕ), 0 < m → 0 ≤ a → a + 16 * s ≤ 1 →
+      1 ≤ R → ω.diagonal → ρ.below ω R →
+      (∀ u, Stabilizer u → (a + 16 * s) * m ≤ energy S.hamiltonian u) →
+      g * Real.log R ≤ s ^ 3 * m → 4 * (g : ℝ) * t ≤ s ^ 2 * m →
+      ρ.band h (a * m) ≤ (1 - 4 * s ^ 2) ^ t)
 
 end
 end TruthMines.Results.StabilizerEnergy

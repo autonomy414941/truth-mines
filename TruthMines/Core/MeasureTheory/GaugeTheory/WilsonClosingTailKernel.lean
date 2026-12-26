@@ -195,41 +195,21 @@ by the full ground eigenvalue of those steps. -/
 def normalizedVacuumTailKernel (β : ℝ) (n : ℕ) : C(Cfg × Cfg, ℂ) :=
   (((‖A β‖ : ℂ) ^ 2)⁻¹) • vacuumOperatorKernel β ((((‖A β‖ : ℂ)⁻¹) • A β) ^ n)
 
-private theorem smul_powers {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (T : E →L[ℂ] E) (a : ℂ) (n : ℕ) :
-    (a • T) ^ n = a ^ n • T ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      apply ContinuousLinearMap.ext
-      intro x
-      calc
-        ((a • T) ^ (n + 1)) x = (a • T) (a ^ n • ((T ^ n) x)) := by
-          rw [pow_succ' (a • T), mul_apply_eq_comp, ih]
-          rfl
-        _ = (a ^ (n+1)) • T ((T ^ n) x) := by
-          change a • T (a ^ n • ((T ^ n) x)) = _
-          rw [map_smul, smul_smul, pow_succ' a]
-        _ = _ := by
-          rw [pow_succ' T]
-          rfl
+private theorem scale_kernel_pow {E F : Type*} [NormedRing E] [NormedAlgebra ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] (K : E →L[ℂ] F) (T : E) (t : ℂ) (n : ℕ) :
+    (t ^ 2)⁻¹ • K ((t⁻¹ • T) ^ n) = (t ^ (n+2))⁻¹ • K (T ^ n) := by
+  rw [smul_pow, map_smul, smul_smul, inv_pow, pow_add t n 2, mul_inv_rev]
 
-private theorem inverse_power_scale (t : ℂ) (n : ℕ) :
-    (t ^ 2)⁻¹ * t⁻¹ ^ n = (t ^ (n+2))⁻¹ := by
-  rw [inv_pow, pow_add t n 2]
-  by_cases ht : t = 0
-  · simp [ht]
-  · field_simp
+/-- The two end rows add two powers of the same normalization. -/
+theorem normalizedVacuumTailKernel_eq_smul (β : ℝ) (n : ℕ) :
+    normalizedVacuumTailKernel (S := S) (N := N) β n =
+      (((‖A β‖ : ℂ) ^ (n + 2))⁻¹) • vacuumOperatorKernel β (A β ^ n) :=
+  scale_kernel_pow (vacuumOperatorKernel β) (A β) ‖A β‖ n
 
-set_option maxHeartbeats 550000 in
 theorem normalizedVacuumTailKernel_apply (β : ℝ) (n : ℕ) (U V : Cfg) :
     normalizedVacuumTailKernel β n (U,V) =
       (((‖A β‖ : ℂ) ^ (n + 2))⁻¹) * vacuumOperatorKernel β (A β ^ n) (U,V) := by
-  unfold normalizedVacuumTailKernel
-  rw [smul_powers, map_smul, smul_smul, ContinuousMap.smul_apply]
-  let t : ℂ := ‖A β‖
-  change (t ^ 2)⁻¹ * t⁻¹ ^ n * _ = (t ^ (n+2))⁻¹ * _
-  rw [inverse_power_scale]
+  rw [normalizedVacuumTailKernel_eq_smul, ContinuousMap.smul_apply, smul_eq_mul]
 
 /-- The rank-one limiting kernel in the spatial endpoint sup norm. -/
 def groundDensityKernel (r : C(Cfg, ℝ)) : C(Cfg × Cfg, ℂ) :=

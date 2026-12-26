@@ -7,7 +7,7 @@ Kanazawa 2005*, Adv. Stud. Pure Math. **49**, Math. Soc. Japan, Tokyo, 2007, pp.
 every **infinite** base field `k` of arbitrary characteristic (`0` or `p > 0`). (The finite-field
 case of Question 2 remains open; for the real-number Question 2 from Adamczewski and Bugeaud's
 separate paper *J. London Math. Soc.* (2) **73** (2006), 355–366, see
-`TruthMines/QuadraticLittlewood/`.)
+`TruthMines/Results/QuadraticLittlewood/`.)
 
 ## External Problem and Closest Prior Art
 

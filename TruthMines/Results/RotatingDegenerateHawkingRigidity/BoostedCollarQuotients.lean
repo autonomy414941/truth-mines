@@ -1129,6 +1129,90 @@ theorem exists_open_meridian_q0Quot
     -- Show local smoothness at each point of Ioo (-r_reg) r_reg ×ˢ O_merid
     apply contDiffOn_of_locally_contDiffOn
     rintro ⟨r₀, q₀⟩ ⟨hr₀, hq₀⟩
+    -- The same Hadamard integral works at both poles.
+    have pole (σ : ℝ) (hsub : Metric.ball (mkVec3 0 0 σ) ε ⊆ O_proj)
+        (hq : q₀ ∈ O_proj ∩ Metric.ball (mkVec3 0 0 σ) (ε / 3)) :
+        ∃ W, IsOpen W ∧ (r₀, q₀) ∈ W ∧
+          ContDiffOn ℝ (⊤ : ℕ∞) (q0Quot F) ((Ioo (-r_reg) r_reg ×ˢ O_merid) ∩ W) := by
+      let W : Set (ℝ × Vec3) := Ioo (-r_reg) r_reg ×ˢ (O_proj ∩ Metric.ball (mkVec3 0 0 σ) (ε / 3))
+      have hOpen_W : IsOpen W := isOpen_Ioo.prod (hOpen_P.inter Metric.isOpen_ball)
+      refine ⟨W, hOpen_W, ⟨hr₀, hq⟩, ?_⟩
+      refine ContDiffOn.mono ?_ inter_subset_right
+      let ev0 : ((ℝ × Vec3) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (0, basisVec3 0)
+      have hdF0_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p => fderiv ℝ F p (0, basisVec3 0))
+          (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
+        ev0.contDiff.comp_contDiffOn (hF_sm.fderiv_of_isOpen hOpenS (by simp))
+      let Ψ : (ℝ × Vec3) × ℝ → ℝ × Vec3 :=
+        fun ps => (ps.1.1, mkVec3 (ps.2 * ps.1.2 0) 0 (ps.1.2 2))
+      have hΨ_sm : ContDiff ℝ (⊤ : ℕ∞) Ψ := by
+        have hrew : Ψ = fun ps : (ℝ × Vec3) × ℝ =>
+            (ps.1.1, (ps.2 * ps.1.2 0) • basisVec3 0 + (ps.1.2 2) • basisVec3 2) := by
+          ext ps
+          · rfl
+          · rename_i i
+            fin_cases i <;> simp [Ψ, mkVec3, basisVec3, EuclideanSpace.single]
+        rw [hrew]
+        have cr : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.1) :=
+          contDiff_fst.comp contDiff_fst
+        have cs : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.2) := contDiff_snd
+        have cq0 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 0) :=
+          (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
+        have cq2 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 2) :=
+          (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
+        exact cr.prodMk (((cs.mul cq0).smul contDiff_const).add (cq2.smul contDiff_const))
+      have hΨ_maps : MapsTo Ψ (W ×ˢ Ioo ((0 : ℝ) - 1) (1 + 1)) (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
+        fun ps hps => ⟨hps.1.1, hpole_star hsub ps.1.2 hps.1.2.2 ps.2
+          ⟨by linarith [hps.2.1], by linarith [hps.2.2]⟩⟩
+      have hint_sm := contDiffOn_intervalIntegral_r_vec3 hOpen_W zero_le_one
+        (hdF0_sm.comp hΨ_sm.contDiffOn hΨ_maps)
+      refine hint_sm.congr fun p hp => ?_
+      rcases p with ⟨r, q⟩
+      by_cases hq0 : q 0 = 0
+      · simp [q0Quot, hq0, Ψ, intervalIntegral.integral_const]
+      · simp only [q0Quot, hq0, ↓reduceIte, Function.comp_apply, Ψ]
+        have hmem_s : ∀ s ∈ Icc (0 : ℝ) 1, (r, mkVec3 (s * q 0) 0 (q 2)) ∈
+            Ioo (-r_reg) r_reg ×ˢ O_reg := fun s hs =>
+          ⟨hp.1, hpole_star hsub q hp.2.2 s ⟨by linarith [hs.1], by linarith [hs.2]⟩⟩
+        have h0_axis : F (r, mkVec3 0 0 (q 2)) = 0 :=
+          hF_axis r hp.1 (q 2) (by simpa using (hmem_s 0 ⟨le_rfl, zero_le_one⟩).2)
+        have hderiv : ∀ s ∈ uIcc (0 : ℝ) 1,
+            HasDerivAt (fun u => F (r, mkVec3 (u * q 0) 0 (q 2)))
+              (q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0)) s := by
+          rw [Set.uIcc_of_le zero_le_one]
+          intro s hs
+          have hps_mem := hmem_s s hs
+          have hd : DifferentiableAt ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) :=
+            (hF_sm.contDiffAt (hOpenS.mem_nhds hps_mem)).differentiableAt (by simp)
+          have hq_d : HasDerivAt (fun u : ℝ => mkVec3 (u * q 0) 0 (q 2))
+              ((q 0) • basisVec3 0) s := by
+            refine hasDerivAt_vec3_of_coords fun i => ?_
+            fin_cases i
+            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
+                (hasDerivAt_id' s).mul_const (q 0)
+            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
+                hasDerivAt_const s (0 : ℝ)
+            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
+                hasDerivAt_const s (q 2)
+          have hγ_pair : HasDerivAt (fun u : ℝ => (r, mkVec3 (u * q 0) 0 (q 2)))
+              ((0 : ℝ), (q 0) • basisVec3 0) s := by
+            simpa using ((hasDerivAt_const s r).hasFDerivAt.prodMk hq_d.hasFDerivAt).hasDerivAt
+          have hc := hd.hasFDerivAt.comp_hasDerivAt s hγ_pair
+          have hv : ((0 : ℝ), (q 0) • basisVec3 0) = (q 0) • ((0 : ℝ), basisVec3 0) := by
+            ext <;> simp
+          rwa [hv, map_smul, smul_eq_mul] at hc
+        have hcont_s : ContinuousOn
+            (fun s => q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0))
+            (uIcc (0 : ℝ) 1) := by
+          rw [Set.uIcc_of_le zero_le_one]
+          have hmap_s : Continuous (fun s : ℝ => (r, mkVec3 (s * q 0) 0 (q 2))) :=
+            continuous_const.prodMk (continuous_mkVec3_of_coords
+              (continuous_id.mul continuous_const) continuous_const continuous_const)
+          exact continuousOn_const.mul (hdF0_sm.continuousOn.comp hmap_s.continuousOn hmem_s)
+        have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont_s.intervalIntegrable
+        simp only [one_mul, zero_mul, h0_axis, sub_zero] at hftc
+        rw [intervalIntegral.integral_const_mul] at hftc
+        rw [div_eq_iff hq0]
+        linarith
     rcases hq₀ with ((hq_nz | hq_b1) | hq_b2)
     · -- Branch 1: q₀ ∈ U_nz (q₀ 0 ≠ 0)
       refine ⟨Ioo (-r_reg) r_reg ×ˢ U_nz, isOpen_Ioo.prod hOpen_nz, ⟨hr₀, hq_nz⟩, ?_⟩
@@ -1157,170 +1241,8 @@ theorem exists_open_meridian_q0Quot
       have hdiv_sm := hnum_sm.div hden_sm fun p hp => hp.2.2
       refine hdiv_sm.congr fun p hp => ?_
       simp [q0Quot, hp.2.2, Φ_pos, projPos]
-    · -- Branch 2: q₀ ∈ O_proj ∩ B₁ (North pole Hadamard integral)
-      have hB1_sub : Metric.ball (mkVec3 0 0 1) ε ⊆ O_proj :=
-        Subset.trans (Metric.ball_subset_ball (min_le_left _ _)) hb₁
-      let W₁ : Set (ℝ × Vec3) := Ioo (-r_reg) r_reg ×ˢ (O_proj ∩ B₁)
-      have hOpen_W1 : IsOpen W₁ := isOpen_Ioo.prod (hOpen_P.inter Metric.isOpen_ball)
-      refine ⟨W₁, hOpen_W1, ⟨hr₀, hq_b1⟩, ?_⟩
-      refine ContDiffOn.mono ?_ inter_subset_right
-      let ev0 : ((ℝ × Vec3) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (0, basisVec3 0)
-      have hdF0_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p => fderiv ℝ F p (0, basisVec3 0))
-          (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
-        ev0.contDiff.comp_contDiffOn (hF_sm.fderiv_of_isOpen hOpenS (by simp))
-      let Ψ : (ℝ × Vec3) × ℝ → ℝ × Vec3 :=
-        fun ps => (ps.1.1, mkVec3 (ps.2 * ps.1.2 0) 0 (ps.1.2 2))
-      have hΨ_sm : ContDiff ℝ (⊤ : ℕ∞) Ψ := by
-        have hrew : Ψ = fun ps : (ℝ × Vec3) × ℝ =>
-            (ps.1.1, (ps.2 * ps.1.2 0) • basisVec3 0 + (ps.1.2 2) • basisVec3 2) := by
-          ext ps
-          · rfl
-          · rename_i i
-            fin_cases i <;> simp [Ψ, mkVec3, basisVec3, EuclideanSpace.single]
-        rw [hrew]
-        have cr : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.1) :=
-          contDiff_fst.comp contDiff_fst
-        have cs : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.2) := contDiff_snd
-        have cq0 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 0) :=
-          (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
-        have cq2 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 2) :=
-          (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
-        exact cr.prodMk (((cs.mul cq0).smul contDiff_const).add (cq2.smul contDiff_const))
-      have hΨ_maps : MapsTo Ψ (W₁ ×ˢ Ioo ((0 : ℝ) - 1) (1 + 1)) (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
-        fun ps hps => ⟨hps.1.1, hpole_star hB1_sub ps.1.2 hps.1.2.2 ps.2
-          ⟨by linarith [hps.2.1], by linarith [hps.2.2]⟩⟩
-      have hint_sm := contDiffOn_intervalIntegral_r_vec3 hOpen_W1 zero_le_one
-        (hdF0_sm.comp hΨ_sm.contDiffOn hΨ_maps)
-      refine hint_sm.congr fun p hp => ?_
-      rcases p with ⟨r, q⟩
-      by_cases hq0 : q 0 = 0
-      · simp [q0Quot, hq0, Ψ, intervalIntegral.integral_const]
-      · simp only [q0Quot, hq0, ↓reduceIte, Function.comp_apply, Ψ]
-        have hmem_s : ∀ s ∈ Icc (0 : ℝ) 1, (r, mkVec3 (s * q 0) 0 (q 2)) ∈
-            Ioo (-r_reg) r_reg ×ˢ O_reg := fun s hs =>
-          ⟨hp.1, hpole_star hB1_sub q hp.2.2 s ⟨by linarith [hs.1], by linarith [hs.2]⟩⟩
-        have h0_axis : F (r, mkVec3 0 0 (q 2)) = 0 :=
-          hF_axis r hp.1 (q 2) (by simpa using (hmem_s 0 ⟨le_rfl, zero_le_one⟩).2)
-        have hderiv : ∀ s ∈ uIcc (0 : ℝ) 1,
-            HasDerivAt (fun u => F (r, mkVec3 (u * q 0) 0 (q 2)))
-              (q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0)) s := by
-          rw [Set.uIcc_of_le zero_le_one]
-          intro s hs
-          have hps_mem := hmem_s s hs
-          have hd : DifferentiableAt ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) :=
-            (hF_sm.contDiffAt (hOpenS.mem_nhds hps_mem)).differentiableAt (by simp)
-          have hq_d : HasDerivAt (fun u : ℝ => mkVec3 (u * q 0) 0 (q 2))
-              ((q 0) • basisVec3 0) s := by
-            refine hasDerivAt_vec3_of_coords fun i => ?_
-            fin_cases i
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                (hasDerivAt_id' s).mul_const (q 0)
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                hasDerivAt_const s (0 : ℝ)
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                hasDerivAt_const s (q 2)
-          have hγ_pair : HasDerivAt (fun u : ℝ => (r, mkVec3 (u * q 0) 0 (q 2)))
-              ((0 : ℝ), (q 0) • basisVec3 0) s := by
-            simpa using ((hasDerivAt_const s r).hasFDerivAt.prodMk hq_d.hasFDerivAt).hasDerivAt
-          have hc := hd.hasFDerivAt.comp_hasDerivAt s hγ_pair
-          have hv : ((0 : ℝ), (q 0) • basisVec3 0) = (q 0) • ((0 : ℝ), basisVec3 0) := by
-            ext <;> simp
-          rwa [hv, map_smul, smul_eq_mul] at hc
-        have hcont_s : ContinuousOn
-            (fun s => q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0))
-            (uIcc (0 : ℝ) 1) := by
-          rw [Set.uIcc_of_le zero_le_one]
-          have hmap_s : Continuous (fun s : ℝ => (r, mkVec3 (s * q 0) 0 (q 2))) :=
-            continuous_const.prodMk (continuous_mkVec3_of_coords
-              (continuous_id.mul continuous_const) continuous_const continuous_const)
-          exact continuousOn_const.mul (hdF0_sm.continuousOn.comp hmap_s.continuousOn hmem_s)
-        have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont_s.intervalIntegrable
-        simp only [one_mul, zero_mul, h0_axis, sub_zero] at hftc
-        rw [intervalIntegral.integral_const_mul] at hftc
-        rw [div_eq_iff hq0]
-        linarith
-    · -- Branch 3: q₀ ∈ O_proj ∩ B₂ (South pole Hadamard integral, identical to Branch 2)
-      have hB2_sub : Metric.ball (mkVec3 0 0 (-1)) ε ⊆ O_proj :=
-        Subset.trans (Metric.ball_subset_ball (min_le_right _ _)) hb₂
-      let W₂ : Set (ℝ × Vec3) := Ioo (-r_reg) r_reg ×ˢ (O_proj ∩ B₂)
-      have hOpen_W2 : IsOpen W₂ := isOpen_Ioo.prod (hOpen_P.inter Metric.isOpen_ball)
-      refine ⟨W₂, hOpen_W2, ⟨hr₀, hq_b2⟩, ?_⟩
-      refine ContDiffOn.mono ?_ inter_subset_right
-      let ev0 : ((ℝ × Vec3) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (0, basisVec3 0)
-      have hdF0_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p => fderiv ℝ F p (0, basisVec3 0))
-          (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
-        ev0.contDiff.comp_contDiffOn (hF_sm.fderiv_of_isOpen hOpenS (by simp))
-      let Ψ : (ℝ × Vec3) × ℝ → ℝ × Vec3 :=
-        fun ps => (ps.1.1, mkVec3 (ps.2 * ps.1.2 0) 0 (ps.1.2 2))
-      have hΨ_sm : ContDiff ℝ (⊤ : ℕ∞) Ψ := by
-        have hrew : Ψ = fun ps : (ℝ × Vec3) × ℝ =>
-            (ps.1.1, (ps.2 * ps.1.2 0) • basisVec3 0 + (ps.1.2 2) • basisVec3 2) := by
-          ext ps
-          · rfl
-          · rename_i i
-            fin_cases i <;> simp [Ψ, mkVec3, basisVec3, EuclideanSpace.single]
-        rw [hrew]
-        have cr : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.1) :=
-          contDiff_fst.comp contDiff_fst
-        have cs : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.2) := contDiff_snd
-        have cq0 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 0) :=
-          (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
-        have cq2 : ContDiff ℝ (⊤ : ℕ∞) (fun ps : (ℝ × Vec3) × ℝ => ps.1.2 2) :=
-          (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp (contDiff_snd.comp contDiff_fst)
-        exact cr.prodMk (((cs.mul cq0).smul contDiff_const).add (cq2.smul contDiff_const))
-      have hΨ_maps : MapsTo Ψ (W₂ ×ˢ Ioo ((0 : ℝ) - 1) (1 + 1)) (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
-        fun ps hps => ⟨hps.1.1, hpole_star hB2_sub ps.1.2 hps.1.2.2 ps.2
-          ⟨by linarith [hps.2.1], by linarith [hps.2.2]⟩⟩
-      have hint_sm := contDiffOn_intervalIntegral_r_vec3 hOpen_W2 zero_le_one
-        (hdF0_sm.comp hΨ_sm.contDiffOn hΨ_maps)
-      refine hint_sm.congr fun p hp => ?_
-      rcases p with ⟨r, q⟩
-      by_cases hq0 : q 0 = 0
-      · simp [q0Quot, hq0, Ψ, intervalIntegral.integral_const]
-      · simp only [q0Quot, hq0, ↓reduceIte, Function.comp_apply, Ψ]
-        have hmem_s : ∀ s ∈ Icc (0 : ℝ) 1, (r, mkVec3 (s * q 0) 0 (q 2)) ∈
-            Ioo (-r_reg) r_reg ×ˢ O_reg := fun s hs =>
-          ⟨hp.1, hpole_star hB2_sub q hp.2.2 s ⟨by linarith [hs.1], by linarith [hs.2]⟩⟩
-        have h0_axis : F (r, mkVec3 0 0 (q 2)) = 0 :=
-          hF_axis r hp.1 (q 2) (by simpa using (hmem_s 0 ⟨le_rfl, zero_le_one⟩).2)
-        have hderiv : ∀ s ∈ uIcc (0 : ℝ) 1,
-            HasDerivAt (fun u => F (r, mkVec3 (u * q 0) 0 (q 2)))
-              (q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0)) s := by
-          rw [Set.uIcc_of_le zero_le_one]
-          intro s hs
-          have hps_mem := hmem_s s hs
-          have hd : DifferentiableAt ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) :=
-            (hF_sm.contDiffAt (hOpenS.mem_nhds hps_mem)).differentiableAt (by simp)
-          have hq_d : HasDerivAt (fun u : ℝ => mkVec3 (u * q 0) 0 (q 2))
-              ((q 0) • basisVec3 0) s := by
-            refine hasDerivAt_vec3_of_coords fun i => ?_
-            fin_cases i
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                (hasDerivAt_id' s).mul_const (q 0)
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                hasDerivAt_const s (0 : ℝ)
-            · simpa [mkVec3, basisVec3, EuclideanSpace.single] using
-                hasDerivAt_const s (q 2)
-          have hγ_pair : HasDerivAt (fun u : ℝ => (r, mkVec3 (u * q 0) 0 (q 2)))
-              ((0 : ℝ), (q 0) • basisVec3 0) s := by
-            simpa using ((hasDerivAt_const s r).hasFDerivAt.prodMk hq_d.hasFDerivAt).hasDerivAt
-          have hc := hd.hasFDerivAt.comp_hasDerivAt s hγ_pair
-          have hv : ((0 : ℝ), (q 0) • basisVec3 0) = (q 0) • ((0 : ℝ), basisVec3 0) := by
-            ext <;> simp
-          rwa [hv, map_smul, smul_eq_mul] at hc
-        have hcont_s : ContinuousOn
-            (fun s => q 0 * fderiv ℝ F (r, mkVec3 (s * q 0) 0 (q 2)) (0, basisVec3 0))
-            (uIcc (0 : ℝ) 1) := by
-          rw [Set.uIcc_of_le zero_le_one]
-          have hmap_s : Continuous (fun s : ℝ => (r, mkVec3 (s * q 0) 0 (q 2))) :=
-            continuous_const.prodMk (continuous_mkVec3_of_coords
-              (continuous_id.mul continuous_const) continuous_const continuous_const)
-          exact continuousOn_const.mul (hdF0_sm.continuousOn.comp hmap_s.continuousOn hmem_s)
-        have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont_s.intervalIntegrable
-        simp only [one_mul, zero_mul, h0_axis, sub_zero] at hftc
-        rw [intervalIntegral.integral_const_mul] at hftc
-        rw [div_eq_iff hq0]
-        linarith
+    · exact pole 1 (Subset.trans (Metric.ball_subset_ball (min_le_left _ _)) hb₁) hq_b1
+    · exact pole (-1) (Subset.trans (Metric.ball_subset_ball (min_le_right _ _)) hb₂) hq_b2
   · intro F r q hq0
     simp [q0Quot, hq0]
   · intro F hF_odd r hr u y huM hnuM

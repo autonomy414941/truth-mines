@@ -38,6 +38,20 @@ All definitions in [`Statement.lean`](Statement.lean) match the standard Mathlib
    * **High-mid strip** (`HighMidStripCert.lean`, $\|a_3\| \in (9/20, 39/50]$, radius $r = \frac{2904}{5000} = 0.5808$): $2^{40}$-scaled fixed-point 3D `(r₂, u₃, v₃)` primal branch-and-bound tree (`PPrimalTree`) with 8-octant Chebyshev unit-circle arc trees (`schlicht_disk_of_tree_strip_cert`), two radial positivity shards, and four integral-minorant shards.
    * **Outer strip** (`OuterStripCert.lean`, $\|a_3\| \in (39/50, 33/10]$, radius $r = \frac{28867513}{50000000} < \frac{1}{\sqrt{3}}$): positivity $\operatorname{Re} G'(z) > 0$ directly from Bonk's distortion theorem (`bonk_re_pos`), combined with a 3D `PPrimalTree` certificate over twelve integral-minorant shards.
 
+## Primal certificate encoding
+
+Each certified box gives its center and radius followed by eight hexadecimal
+natural numbers in octant order. Read each number from the low end in preorder.
+A zero bit splits the current interval into its left and right halves. A one bit
+followed by six bits gives the index used for both minorants at a leaf. The
+initial interval is $[0, 3/4]$ and the maximum depth is nine.
+
+`PArcTree.unpack` reconstructs the transverse bounds from the dyadic endpoints
+using five integer Newton steps. These bounds are candidate witnesses. The
+original checker verifies their squared inequalities and both minorant tests on
+every arc. Each small subtree is checked by `decide +kernel`. The three
+`PrimalShard` combinators then assemble the proofs along the specified axes.
+
 ## Architecture (39 Modules)
 
 | Module | Contents |
@@ -47,7 +61,7 @@ All definitions in [`Statement.lean`](Statement.lean) match the standard Mathlib
 | [`HyperbolicReduction.lean`](HyperbolicReduction.lean) | Disk automorphisms `diskAut`, Bloch derivative normalization `IsNormalizedBlochDeriv`, univalence criterion `schlicht_disk_of_pos_re_deriv`, and Ahlfors's $\frac{\sqrt{3}}{4}$ lower bounds (`ahlfors_bloch_lower_bound`, `ahlfors_landau_lower_bound`) |
 | [`BonkDistortion.lean`](BonkDistortion.lean) | First-principles proof of Bonk's 1990 real-part distortion theorem (`bonk_re_lower_bound`, `bonk_re_pos`) on $\mathrm{ball}(0, 1/\sqrt{3})$ |
 | [`TaylorBounds.lean`](TaylorBounds.lean) | Cauchy Taylor-coefficient estimates (`norm_taylorCoeff_le`, `norm_taylorCoeff_two_le_one`), directional real-part series, and 3D rotational/conjugation reduction (`le_blochConstant_of_symm_normalized`) |
-| [`CertCore.lean`](CertCore.lean) | Proof-free kernel-reducible `Nat`/`Int` evaluators: $2^{160}$ biased dual-LP row accumulators, Cauchy tail tables, slice-chain positivity checkers, and $2^{40}$ fixed-point `PVal` / `PPrimalTree` / `POctantTrees` checkers |
+| [`CertCore.lean`](CertCore.lean) | Kernel-reducible `Nat`/`Int` evaluators: $2^{160}$ biased dual-LP row accumulators, Cauchy tail tables, slice-chain positivity checkers, and $2^{40}$ fixed-point `PVal` / `PPrimalTree` / `POctantTrees` checkers, compact arc decoding and checked subtree composition |
 | [`DualCertificate.lean`](DualCertificate.lean) | Soundness of biased-`Nat` dual-LP evaluation (`evalRowsBiasedCached_sound`), `norm_taylorCoeff_three_le_of_cert`, `radial_integral_ge_affine_of_cert`, `schlicht_disk_of_analytic_strip_cert`, and `checkSliceChainCached_sound` |
 | [`PrimalTree.lean`](PrimalTree.lean) | Soundness of `PVal` interval arithmetic, 8-octant unit-circle arc covers (`checkPOctantTrees_sound`), 3D primal branch-and-bound (`checkPPrimalTree_sound`), and `schlicht_disk_of_tree_strip_cert` |
 | [`SharedCertData.lean`](SharedCertData.lean) | Target rational radius $44841271 / 100000000$, degree-$220$ Cauchy tail table (`certSden_eq`, `certBTable_eq`), and universal $\|a_3\| \le 33/10$ dual certificate (`thirdCoeffUpper_cert`) |
