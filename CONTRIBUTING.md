@@ -50,14 +50,14 @@ end TruthMines.Results.MyResult
 
 ## External prior-art check
 
-Before investing heavily in an external problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and the relevant live registries for your topic:
+Before investing heavily in an external problem, before starting another PR toward the same parent problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and relevant live sources for **both your exact claim and the parent open problem it advances** (including natural generalizations):
 
 - **Literature & preprints:** [arXiv](https://arxiv.org/), [OpenAlex](https://openalex.org/), [Hexagon Math](https://hexagonmath.org/), [Zenodo](https://zenodo.org/), [AIRR](https://airr.science/)
 - **Problem & formalization registries:** [Palomar Registry](https://palomar-registry.org/), [LeftToSolve](https://lefttosolve.com/), [Erdős Problems](https://www.erdosproblems.com/) ([`teorth/erdosproblems`](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml)), [QIQCOP Zoo](https://qiqc-op.com/), [IsItSolved](https://isitsolved.com/), and [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures).
 
-Check only sources relevant to your problem using web search or direct page fetches; do not loop `gh search` or bulk-query the GitHub Search API.
+Complete proofs and formalizations often appear first in personal GitHub repositories or on author pages before reaching registries or major indices; include them via topic-scoped web search or direct page fetches, and do not loop `gh search` or bulk-query the GitHub Search API. Inspect external Lean repositories only for mathematical status and statements—never copy non-MIT or unlicensed Lean code or docstrings into Truth Mines.
 
-- **New-result PRs:** state in the PR body the closest known primary source, the exact mathematical delta, the scope checked, and any unchecked gaps. Unreachable external sites do not block Ready submission.
+- **New-result PRs:** state in the PR body the parent open problem (if incremental), the closest known primary source, the exact mathematical delta, the date and scope checked, and any unchecked gaps. Unreachable external sites do not block Ready submission.
 - **Foundation and Consolidation PRs:** checking Mathlib, `TruthMines/Core/`, and active PRs is sufficient.
 
 ## Checking a Lean file

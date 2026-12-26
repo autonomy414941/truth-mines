@@ -1,0 +1,1300 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={The Group-Theoretical Gauss Function Below Three: p-Groups, Z-Groups, Cyclic-Maximal Sylow 2-Subgroups, and Supersolvable Groups},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Inj}{\operatorname{Inj}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Group-Theoretical Gauss Function Below Three:\\
+$p$-Groups, $Z$-Groups, Cyclic-Maximal Sylow $2$-Subgroups,\\
+and Supersolvable Groups}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository under \lean{TruthMines/Results/GaussGroupFunction/} (13 Lean~4 modules, 32,650 lines, with no imports from elsewhere in the repository outside this package; package Git tree hash \lean{244b93c18cf3c8da02937c1a1afb03e545b39683}) at pinned commit \lean{1db91fbed0a140df1f072338c0122b0679328a7a} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+All seven exported headline claims in \lean{Solution.lean}---covering Theorems~\ref{thm:pgroups}(1)--(2), \ref{thm:nilpotent}, \ref{thm:zgroups}, \ref{thm:semidirect}(2), \ref{thm:cyclic-maximal}, \ref{thm:simple}(2), and~\ref{thm:supersolvable}---together with the companion compiled theorems in \lean{MainTheorems.lean} and the underlying modules covering Theorems~\ref{thm:pgroups}(3)--(5), \ref{thm:semidirect}(1), \ref{thm:simple}(1), and Proposition~\ref{prop:witnesses} are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, exact Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+For a finite group $G$, the group-theoretical Gauss function introduced by Fasol{\u{a}} and T{\u{a}}rn{\u{a}}uceanu is defined by
+\[
+  f(G) = \frac{1}{|G|} \sum_{H \le G} |\Aut(H)| \in \Q \cap [1, \infty).
+\]
+Motivated by Conjecture~7.1 and Problem~7.2 of Rey Sanchez (\texttt{arXiv:2611.36760v1}), which ask for the classification of all finite groups with $f(G) < 3$ and for the description of $\im(f) \cap [1, 7/2)$, we prove a series of elementary classification theorems, structural lower bounds, and boundary witness families---all without using the Feit--Thompson odd-order theorem, the classification of finite simple groups, or the automorphism-order conjecture:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Finite $p$-groups and nilpotent groups:} a finite $p$-group $P$ satisfies $f(P) < 3$ if and only if $P$ is cyclic, $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$), or the modular $2$-group $M_{2^n}$ ($n \ge 4$), and no finite $p$-group attains $f(P) = 3$. Every noncyclic odd $p$-group satisfies $f(P) \ge 2p - 2 + p^{-2} \ge 37/9$, every $2$-group with a normal $C_2^3$ satisfies $f(P) \ge 137/32$, and every noncyclic $p$-group satisfies $f(P) \ge 5/2$ with equality if and only if $P \cong V_4$. Consequently, finite nilpotent groups with $f(G) < 3$ are completely classified, with exact value set $\{1\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+  \item \emph{All-Sylow-cyclic ($Z$-) groups below~$4$:} using Burnside's normal $p$-complement theorem, the H{\"o}lder--Burnside--Zassenhaus structure theorem, and an exact closed-form evaluation of $f(\Z/u\Z \rtimes_r \Z/v\Z)$, we prove $\im(f) \cap [1, 4) = \{1, 2, 3\}$ on $Z$-groups and classify all $Z$-groups at $f(G) = 2$ and $f(G) = 3$.
+  \item \emph{Coprime semidirect products, cyclic-maximal Sylow $2$-subgroups, and simple subgroups:} we prove exact monotonicity $f(P) \le f(K \rtimes P)$ for coprime semidirect products and strict $f(K \rtimes P) > 3$ whenever a noncyclic $p$-group $P$ acts nontrivially on $K$. Using Frobenius's normal $p$-complement theorem and a local normalizer-tower method, we prove $f(G) \ge 3$ whenever $G$ has a cyclic-maximal noncyclic Sylow $2$-subgroup and no normal $2$-complement, and unconditionally for dihedral ($D_{2^n}$, $n \ge 3$), generalized quaternion ($Q_{2^n}$, $n \ge 3$), and semidihedral ($SD_{2^n}$, $n \ge 4$) Sylow $2$-subgroups. Via a universal centerless-spectrum bound $f(G) \ge 1 + k$ and an elementary Baer--Suzuki involution theorem, we show $f(G) \ge 3$ for every finite group containing an even-order non-abelian simple subgroup.
+  \item \emph{Supersolvable groups with abelian odd Sylow subgroups:} combining Zappa's normal Sylow theorem, a quotient-projected central $C_p \times C_p$ embedding bound, and the preceding results, we prove that for every finite supersolvable group $G$ with abelian odd Sylow subgroups (in particular, for every finite supersolvable group $G$ with $p^3 \nmid |G|$ for every odd prime $p$), $f(G) < 3$ holds if and only if $G$ belongs to the four candidate families of Rey Sanchez's Problem~7.2, with exact value set $\{1, 2\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+\end{enumerate}
+All definitions, main theorems, explicit witness families at $2$, $3 - 2^{-k}$, $3$, and $7/2$, and formal proofs are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}\label{sec:intro}
+
+The classical Gauss identity $\sum_{d \mid n} \varphi(d) = n$ expresses the order of a finite cyclic group $G$ as the sum of $|\Aut(H)|$ over all subgroups $H \le G$.
+Generalizing this identity to arbitrary finite groups, Fasol{\u{a}} and T{\u{a}}rn{\u{a}}uceanu~\cite{FasolaTarnauceanu2023} introduced the subgroup-automorphism sum
+\[
+  S(G) = \sum_{H \le G} |\Aut(H)|
+\]
+and the associated rational invariant
+\begin{equation}\label{eq:def-f}
+  f(G) = \frac{S(G)}{|G|} = 1 + \frac{S_{\mathrm{nc}}(G)}{|G|} \in \Q \cap [1, \infty),
+  \qquad
+  S_{\mathrm{nc}}(G) = \sum_{\substack{H \le G \\ H \text{ noncyclic}}} |\Aut(H)|.
+\end{equation}
+Because every element $g \in G$ generates a unique cyclic subgroup $\langle g \rangle$ of order $d = \ord(g)$ having exactly $\varphi(d) = |\Aut(\langle g \rangle)|$ generators, the cyclic subgroups of $G$ contribute exactly $|G|$ to $S(G)$.
+Thus $f(G) \ge 1$ for every finite group $G$, with $f(G) = 1$ if and only if $G$ is cyclic, and $f$ is multiplicative on coprime direct products: $f(G_1 \times G_2) = f(G_1) f(G_2)$ whenever $\gcd(|G_1|, |G_2|) = 1$~\cite{FasolaTarnauceanu2023}.
+
+Addressing three open problems posed in~\cite{FasolaTarnauceanu2023}, T{\u{a}}rn{\u{a}}uceanu~\cite{Tarnauceanu2026} recently studied minimum values of $f$ on noncyclic groups, stating in particular the minimum $5/2$ on noncyclic $p$-groups (attained uniquely by $V_4$) and the characterization of $f(G) = 2$ by $(\Z/3\Z \rtimes_{-1} \Z/2^k\Z) \times \Z/m\Z$ ($\gcd(m, 6) = 1$).
+Independently, Rey Sanchez~\cite{ReySanchez2026} investigated the global topology and small values of $\im(f) = \{f(G) : G \text{ finite group}\}$ (also noting numerical corrections to earlier evaluations), re-proving and formalizing in Lean~4 coprime direct-product multiplicativity, establishing the fundamental embedding identity $\sum_{K \le G,\, K \cong H} |\Aut(K)| = |\Inj(H, G)|$, evaluating $f$ on $\Z/p^k\Z \times \Z/p\Z$ and the modular $p$-groups $M_{p^n}$, and completely classifying finite \emph{abelian} groups with $f(G) < 3$, proving that $3$ is the smallest accumulation point of $f$ on abelian groups, constructing infinitely many accumulation points ($2p - 1$ and $p^2 - p + 1$ for every prime $p$), and showing that $\im(f)$ has Cantor--Bendixson rank at least $\omega$.
+Among the open problems posed in Section~7.4 of~\cite{ReySanchez2026}, two directly motivate the present work:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Problem~7.2 (\cite{ReySanchez2026}):} classify all finite groups $G$ with $f(G) < 3$.
+  The candidate complete list consists of four isomorphism families: cyclic groups $\Z/m\Z$; abelian products $(\Z/2^k\Z \times \Z/2\Z) \times \Z/m\Z$ ($k \ge 1$, $m$ odd); modular $2$-group products $M_{2^n} \times \Z/m\Z$ ($n \ge 4$, $m$ odd); and metacyclic products $(\Z/3\Z \rtimes_{-1} \Z/2^k\Z) \times \Z/m\Z$ ($k \ge 1$, $\gcd(m, 6) = 1$) where $\Z/2^k\Z$ acts on $\Z/3\Z$ by inversion.
+  \item \textbf{Conjecture~7.1 (\cite{ReySanchez2026}):} $\im(f) \cap [1, 7/2) = \{1, 2, 3\} \cup \{3 - 2^{-k} : k \ge 1\}$; in particular, $3$ is the smallest accumulation point of $\im(f)$ over all finite groups.
+\end{itemize}
+
+\paragraph{Relation to prior art and scope of our results.}
+Coprime direct-product multiplicativity is due to Fasol{\u{a}} and T{\u{a}}rn{\u{a}}uceanu~\cite{FasolaTarnauceanu2023}; the embedding identity, abelian classification below~$3$, and modular $p$-group evaluation were established and formalized in Lean~4 by Rey Sanchez~\cite{ReySanchez2026}; and the $5/2$ minimum on noncyclic $p$-groups and the $f(G) = 2$ classification were stated by T{\u{a}}rn{\u{a}}uceanu~\cite{Tarnauceanu2026}.
+We include self-contained proofs of the base tools in Section~\ref{sec:pgroups} so that our formalization is self-contained without external package dependencies, and we give independent, machine-checked proofs of the $p$-group minimum~$5/2$ and the $Z$-group $f(G) = 2$ characterization within our broader classifications below~$3$ and~$4$.
+Our new contributions resolve Problem~7.2 completely across the principal solvable and structural classes below~$3$ and exclude several major non-abelian obstruction classes, using exclusively elementary finite group theory (no Feit--Thompson odd-order theorem, no classification of finite simple groups, and no reliance on the automorphism-order conjecture $|\Aut(P)| \ge |P|$):
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Finite $p$-groups and nilpotent groups (Theorems~\ref{thm:pgroups} and~\ref{thm:nilpotent}):} we classify all finite $p$-groups and nilpotent groups with $f(G) < 3$, prove that no finite $p$-group attains $f(P) = 3$, establish the explicit lower bound $f(P) \ge 2p - 2 + p^{-2} \ge 37/9$ for noncyclic odd $p$-groups and the normal $C_2^3$ bound $137/32$, and recover machine-checked the minimum $5/2$ bound for noncyclic $p$-groups (attained uniquely by $V_4$, cf.~\cite{Tarnauceanu2026}).
+  \item \emph{All-Sylow-cyclic ($Z$-) groups (Theorem~\ref{thm:zgroups}):} we derive an exact closed-form formula for $f(\Z/u\Z \rtimes_r \Z/v\Z)$ with $\gcd(u, v) = 1$ and classify all $Z$-groups with $f(G) < 4$, proving $\im(f) \cap [1, 4) = \{1, 2, 3\}$ on $Z$-groups (settling both Problem~7.2 and Conjecture~7.1 on this class) and characterizing the exact $f(G) = 2$ (cf.~\cite{Tarnauceanu2026}) and $f(G) = 3$ families.
+  \item \emph{Coprime semidirect products, cyclic-maximal Sylow $2$-subgroups, and simple subgroups (Theorems~\ref{thm:semidirect}--\ref{thm:simple}):} we prove exact monotonicity $f(P) \le f(K \rtimes P)$ and strict $f(K \rtimes P) > 3$ when a noncyclic $p$-group $P$ acts nontrivially on coprime $K \trianglelefteq G$; prove automatic normal $2$-complements for Sylow $2$-subgroups $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$) and $M_{2^n}$ ($n \ge 4$) and $f(G) \ge 3$ whenever a cyclic-maximal noncyclic Sylow $2$-subgroup lacks a normal $2$-complement (and unconditionally for $D_{2^n}$, $Q_{2^n}$, $SD_{2^n}$); and prove $f(G) \ge 1 + k$ from $k$ pairwise non-isomorphic nontrivial centerless subgroups, yielding $f(G) \ge 3$ whenever $G$ contains an even-order non-abelian simple subgroup.
+  \item \emph{Finite supersolvable groups with abelian odd Sylow subgroups (Theorem~\ref{thm:supersolvable}):} we settle Problem~7.2 completely---and Conjecture~7.1 below~$3$---for all finite supersolvable groups whose odd-prime Sylow subgroups are abelian (in particular, for all finite supersolvable groups with $p^3 \nmid |G|$ for all odd primes $p$, with $2$-power factors unrestricted). This class contains all four candidate families of Problem~7.2 and yields an unconditional structural characterization of those four families among all finite groups.
+  \item \emph{Explicit boundary witness families (Proposition~\ref{prop:witnesses}):} we establish infinite families attaining $2$, $3 - 2^{-k}$, $3$ (both $Z$-groups and non-$Z$-groups $Q_8 \rtimes C_{3^k}$), and $7/2$ ($V_4 \rtimes C_{3^k}$), proving the reverse inclusion $\{1, 2, 3\} \cup \{3 - 2^{-k} : k \ge 1\} \subseteq \im(f) \cap [1, 7/2)$ of Conjecture~7.1.
+\end{itemize}
+Two open problems remain for future work: extending Problem~7.2 to arbitrary non-supersolvable finite groups and supersolvable groups with non-abelian odd Sylow subgroups, and establishing the inclusion $\im(f) \cap [3, 7/2) \subseteq \{3\}$ of Conjecture~7.1.
+
+\subsection{Explicit group models and statements of main theorems}\label{subsec:statements}
+
+Throughout, every group is finite unless noted otherwise, $\Z/m\Z$ denotes the cyclic group of order $m \ge 1$ (written additively or multiplicatively according to context), $C_p^r = (\Z/p\Z)^r$ denotes the elementary abelian $p$-group of rank~$r$, $V_4 \cong C_2^2$ is the Klein four-group, $D_{2m}$ ($m \ge 2$) is the dihedral group of order $2m$ (so $D_{2^n}$ for $n \ge 3$ has order $2^n$), $Q_{2^n}$ ($n \ge 3$) is the generalized quaternion group of order $2^n$, and for a $p$-group $P$ we write $\Omega_1(P) = \langle x \in P : x^p = 1 \rangle$.
+We fix three explicit semidirect-product models matching standard group-theoretic presentations:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Modular $p$-group $M_{p^n}$:} for a prime $p$ and $n \ge 3$ (with $n \ge 4$ when $p = 2$), $M_{p^n}$ is the group of order $p^n$ on $\Z/p^{n-1}\Z \times \Z/p\Z$ with multiplication
+  \[
+    (a_1, b_1) \cdot (a_2, b_2) = \bigl(a_1 + a_2 (1 + \bar{b}_1 p^{n-2}),\; b_1 + b_2\bigr),
+  \]
+  where $\bar{b}_1 \in \{0, \dots, p - 1\}$ is the canonical representative of $b_1 \in \Z/p\Z$, realizing $\langle x, y \mid x^{p^{n-1}} = y^p = 1,\; y x y^{-1} = x^{1 + p^{n-2}} \rangle$.
+  \item \emph{Semidihedral $2$-group $SD_{2^n}$:} for $n \ge 4$, $SD_{2^n}$ is the group of order $2^n$ on $\Z/2^{n-1}\Z \times \Z/2\Z$ with multiplication
+  \[
+    (a_1, b_1) \cdot (a_2, b_2) = \bigl(a_1 + a_2 \cdot \sigma(b_1),\; b_1 + b_2\bigr),
+    \qquad
+    \sigma(0) = 1,\quad \sigma(1) = 2^{n-2} - 1,
+  \]
+  realizing $\langle x, y \mid x^{2^{n-1}} = y^2 = 1,\; y x y^{-1} = x^{2^{n-2} - 1} \rangle$.
+  \item \emph{Split metacyclic group $\Z/u\Z \rtimes_r \Z/v\Z$:} for integers $u, v \ge 1$ and $r \in (\Z/u\Z)^\times$ satisfying $r^v = 1$, $\Z/u\Z \rtimes_r \Z/v\Z$ is the group of order $uv$ on $\Z/u\Z \times \Z/v\Z$ with multiplication
+  \[
+    (a_1, b_1) \cdot (a_2, b_2) = \bigl(a_1 + r^{\bar{b}_1} a_2,\; b_1 + b_2\bigr),
+  \]
+  where $\bar{b}_1 \in \{0, \dots, v - 1\}$ is the canonical representative of $b_1 \in \Z/v\Z$ (called a \emph{split coprime metacyclic group} when $\gcd(u, v) = 1$).
+  We write $r_5 \in (\Z/5\Z)^\times$ for the canonical unit $2 \bmod 5$ of multiplicative order~$4$.
+\end{itemize}
+
+\begin{definition}[Candidate below-$3$ class and supersolvability]\label{def:below-three}
+A finite group $G$ belongs to the class $\cB_3$ (the four candidate families of Rey Sanchez's Problem~7.2~\cite{ReySanchez2026}) if at least one of the following holds:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $G$ is cyclic;
+  \item $G \cong (\Z/2^k\Z \times \Z/2\Z) \times \Z/m\Z$ for some integers $k \ge 1$ and odd $m \ge 1$;
+  \item $G \cong M_{2^n} \times \Z/m\Z$ for some integers $n \ge 4$ and odd $m \ge 1$;
+  \item $G \cong (\Z/3\Z \rtimes_{-1} \Z/2^k\Z) \times \Z/m\Z$ for some integers $k \ge 1$ and $m \ge 1$ with $\gcd(m, 6) = 1$.
+\end{enumerate}
+A group $G$ is \emph{supersolvable} if it possesses a finite normal series $1 = G_0 \le G_1 \le \cdots \le G_r = G$ with each $G_i \trianglelefteq G$ and each quotient $G_{i+1}/G_i$ cyclic.
+\end{definition}
+
+We now state our seven main theorems and the sharp boundary witness proposition.
+
+\begin{theorem}[Finite $p$-groups below and at~$3$]\label{thm:pgroups}
+Let $p$ be a prime and $P$ a finite $p$-group.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $f(P) < 3$ if and only if $P$ is cyclic, or $p = 2$ and $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$), or $p = 2$ and $P \cong M_{2^n}$ ($n \ge 4$).
+  \item $f(P) \neq 3$; hence every $p$-group outside the three families in~(1) satisfies $f(P) > 3$.
+  \item If $p$ is odd and $P$ is noncyclic, then $f(P) \ge 2p - 2 + p^{-2} \ge 37/9$.
+  \item If $p = 2$ and $P$ has a normal subgroup isomorphic to $C_2^3$, then $f(P) \ge 137/32$.
+  \item If $P$ is noncyclic, then $f(P) \ge 5/2$, with equality if and only if $p = 2$ and $P \cong V_4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Finite nilpotent groups below~$3$]\label{thm:nilpotent}
+Let $G$ be a finite nilpotent group.
+Then $f(G) < 3$ if and only if $G$ is cyclic, or $G \cong (\Z/2^k\Z \times \Z/2\Z) \times \Z/m\Z$ ($k \ge 1$, $m \ge 1$ odd), or $G \cong M_{2^n} \times \Z/m\Z$ ($n \ge 4$, $m \ge 1$ odd).
+Moreover, every finite nilpotent group with $f(G) < 3$ satisfies $f(G) \in \{1\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+\end{theorem}
+
+\begin{theorem}[All-Sylow-cyclic ($Z$-) groups below~$4$]\label{thm:zgroups}
+Let $G$ be a finite group all of whose Sylow subgroups are cyclic.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $f(G) \in \{1, 2, 3\}$ or $f(G) \ge 4$; in particular, no $Z$-group takes a value in $(2, 3) \cup (3, 4)$.
+  \item $f(G) < 3$ if and only if $G$ is cyclic or $G \cong (\Z/3\Z \rtimes_{-1} \Z/2^k\Z) \times \Z/m\Z$ with $k \ge 1$, $m \ge 1$, and $\gcd(m, 6) = 1$; the latter family characterizes $f(G) = 2$ among $Z$-groups.
+  \item $f(G) = 3$ if and only if either
+  \begin{enumerate}[label=(\alph*),leftmargin=2em]
+    \item $G \cong (\Z/p\Z \rtimes_r \Z/q^k\Z) \times \Z/m\Z$ for primes $p, q$ with $p = 2q + 1$, $k \ge 1$, $m \ge 1$, $\gcd(m, pq) = 1$, and $r \in (\Z/p\Z)^\times$ of order $q$; or
+    \item $G \cong (\Z/5\Z \rtimes_{r_5} \Z/2^k\Z) \times \Z/m\Z$ with $k \ge 2$, $m \ge 1$, and $\gcd(m, 10) = 1$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Coprime semidirect products with nontrivial $p$-group action]\label{thm:semidirect}
+Let $G = K \rtimes P$ be a finite group with $K \trianglelefteq G$, $K \cap P = 1$, $K P = G$, and $\gcd(|K|, |P|) = 1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $f(P) \le f(G)$.
+  \item If $P$ is a noncyclic $p$-group (for some prime $p$) acting nontrivially by conjugation on $K$, then strictly $f(G) > 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cyclic-maximal Sylow $2$-subgroups]\label{thm:cyclic-maximal}
+Let $G$ be a finite group and let $P \in \mathrm{Syl}_2(G)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item If $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$) or $P \cong M_{2^n}$ ($n \ge 4$), then $G$ admits a normal $2$-complement.
+  \item If $G$ has no normal $2$-complement and $P$ is isomorphic to $V_4$, $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$), $M_{2^n}$ ($n \ge 4$), $D_{2^n}$ ($n \ge 3$), $Q_{2^n}$ ($n \ge 3$), or $SD_{2^n}$ ($n \ge 4$), then $f(G) \ge 3$.
+  \item If $P$ is isomorphic to $D_{2^n}$ ($n \ge 3$), $Q_{2^n}$ ($n \ge 3$), or $SD_{2^n}$ ($n \ge 4$), then $f(G) \ge 3$ unconditionally (whether or not $G$ has a normal $2$-complement).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Centerless spectrum and even-order non-abelian simple subgroups]\label{thm:simple}
+Let $G$ be a finite group.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item If $G$ contains $k$ pairwise non-isomorphic nontrivial centerless subgroups, then $f(G) \ge 1 + k$.
+  \item If $G$ contains an even-order non-abelian simple subgroup $T \le G$ (in particular, if $G$ itself is an even-order finite non-abelian simple group), then $f(G) \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Supersolvable groups with abelian odd Sylow subgroups]\label{thm:supersolvable}
+Let $G$ be a finite group.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item If $G$ is supersolvable and every odd-prime Sylow subgroup of $G$ is abelian, then $f(G) < 3$ if and only if $G \in \cB_3$, and every such group with $f(G) < 3$ satisfies $f(G) \in \{1, 2\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+  \item In particular, if $G$ is supersolvable and $p^3 \nmid |G|$ for every odd prime $p$ (cube-free odd part of $|G|$, with $2$-power factors unrestricted), then $f(G) < 3$ if and only if $G \in \cB_3$.
+  \item Unconditionally across all finite groups, $G \in \cB_3$ holds if and only if $G$ is supersolvable, every odd-prime Sylow subgroup of $G$ is abelian, and $f(G) < 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Sharp boundary witness families]\label{prop:witnesses}
+The following explicit infinite families attain the boundary values $2$, $3 - 2^{-k}$, $3$, and $7/2$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $f(\Z/3\Z \rtimes_{-1} \Z/2^k\Z) = 2$ for every $k \ge 1$;
+  \item $f(\Z/2^k\Z \times \Z/2\Z) = 3 - 2^{-k}$ for every $k \ge 1$, and $f(M_{2^n}) = 3 - 2^{-(n-1)}$ for every $n \ge 4$;
+  \item $f(\Z/5\Z \rtimes_{r_5} \Z/2^k\Z) = 3$ for every $k \ge 2$, and $f(Q_8 \rtimes \Z/3^k\Z) = 3$ for every $k \ge 1$ (where $\Z/3^k\Z$ acts on $Q_8$ via an order-$3$ automorphism cycling $i \mapsto j \mapsto k \mapsto i$);
+  \item $f(V_4 \rtimes \Z/3^k\Z) = 7/2$ for every $k \ge 1$ (where $\Z/3^k\Z$ acts on $V_4$ via an order-$3$ automorphism cycling its three involutions).
+\end{enumerate}
+\end{proposition}
+
+\section{Preliminaries, Embedding Identity, and Finite \texorpdfstring{$p$}{p}-Groups}\label{sec:pgroups}
+
+We first record the elementary properties of $f$ and the fundamental embedding identity, and then establish Theorems~\ref{thm:pgroups} and~\ref{thm:nilpotent}.
+
+\subsection{Basic identities and the fundamental embedding formula}\label{subsec:embedding}
+
+For every finite group $G$, partitioning the elements of $G$ by the cyclic subgroup they generate gives $\sum_{H \le G,\, H \text{ cyclic}} \varphi(|H|) = |G|$, and since $|\Aut(H)| = \varphi(|H|)$ for cyclic $H$, equation~\eqref{eq:def-f} holds immediately.
+In particular, $f(G) = 1$ if and only if $G$ is cyclic, and $f(G) < 3$ is equivalent to $S_{\mathrm{nc}}(G) < 2|G|$.
+If $\gcd(|G|, |H|) = 1$, then every subgroup of $G \times H$ is uniquely of the form $A \times B$ ($A \le G$, $B \le H$) and $\Aut(A \times B) \cong \Aut(A) \times \Aut(B)$, giving coprime multiplicativity $f(G \times H) = f(G) f(H)$~\cite{FasolaTarnauceanu2023,ReySanchez2026}.
+Moreover, every noncyclic finite group $G$ satisfies $|\Aut(G)| \ge 4$: if $G$ is non-abelian then $G/Z(G)$ is noncyclic of order at least~$4$ so $|\Aut(G)| \ge |\Inn(G)| \ge 4$; if $G$ is noncyclic abelian then by the structure theorem for finite abelian groups we may write $G \cong (\Z/a\Z \times \Z/b\Z) \times R$ with $d = \gcd(a, b) \ge 2$ (otherwise pairwise coprime cyclic factors would force $G$ to be cyclic).
+Setting $a' = a/d$ and $b' = b/d$, the shears $\phi_1(x, y) = (x, y + b'x)$ and $\phi_2(x, y) = (x + a'y, y)$ are well-defined automorphisms of $\Z/a\Z \times \Z/b\Z$ (with inverses $(x, y) \mapsto (x, y - b'x)$ and $(x, y) \mapsto (x - a'y, y)$); evaluating at $(1, 0)$ and $(0, 1)$ shows that $\mathrm{id}$, $\phi_1$, $\phi_2$, and $\phi_1 \circ \phi_2$ are four distinct automorphisms of $\Z/a\Z \times \Z/b\Z$ (since $0 < a' < a$ and $0 < b' < b$), and extending by $\mathrm{id}_R$ yields $|\Aut(G)| \ge 4$.
+
+\begin{lemma}[Fundamental embedding identity~{\cite{ReySanchez2026}}]\label{lem:embedding}
+For any finite groups $H$ and $G$,
+\[
+  \sum_{\substack{K \le G \\ K \cong H}} |\Aut(K)| = |\Inj(H, G)|,
+\]
+where $\Inj(H, G)$ is the set of injective group homomorphisms $H \hookrightarrow G$.
+Consequently, for any family $\{H_i\}_{i \in I}$ of pairwise non-isomorphic noncyclic finite groups (of which only finitely many can embed into the finite group $G$, so the sum has finite support),
+\[
+  S_{\mathrm{nc}}(G) \ge \sum_{i \in I} |\Inj(H_i, G)|.
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the image map $\mathrm{im} \colon \Inj(H, G) \to \{K \le G : K \cong H\}$.
+For each $K \le G$ with $K \cong H$, fixing an isomorphism $\phi_0 \colon H \xrightarrow{\sim} K$ identifies the fiber $\mathrm{im}^{-1}(K)$ bijectively with $\Aut(K)$ via $\alpha \mapsto \alpha \circ \phi_0$.
+Summing fiber cardinalities over all $K \le G$ with $K \cong H$ yields the identity, and summing over pairwise non-isomorphic noncyclic $H_i$ yields the lower bound because the corresponding isomorphism classes of subgroups are pairwise disjoint.
+\end{proof}
+
+Lemma~\ref{lem:embedding} yields an immediate lower bound whenever a finite $p$-group has a central elementary abelian subgroup of rank $r \ge 2$.
+
+\begin{lemma}[Central elementary abelian embedding bound]\label{lem:central-elem}
+Let $p$ be a prime and $P$ a finite $p$-group containing a central subgroup $E \le Z(P)$ with $E \cong C_p^r$ ($r \ge 2$).
+Then the noncyclic \emph{abelian} subgroups of $P$ satisfy
+\begin{equation}\label{eq:central-elem-r}
+  \sum_{\substack{H \le P \\ H \text{ noncyclic abelian}}} |\Aut(H)|
+  \ge \left(\sum_{s=1}^{r-1} \prod_{j=1}^{s} (p^r - p^j)\right) \bigl(|P| - 1\bigr).
+\end{equation}
+In particular, for $r = 2$ (a central $C_p \times C_p$),
+\begin{equation}\label{eq:central-rank2}
+  \sum_{\substack{H \le P \\ H \text{ noncyclic abelian}}} |\Aut(H)|
+  \ge (p^2 - p)\bigl(|P| - 1\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each integer $s \in \{1, \dots, r - 1\}$ and $k \ge 1$, consider the noncyclic abelian group $H_{s, k} = \Z/p^k\Z \times C_p^s$.
+The groups $\{H_{s, k}\}_{1 \le s \le r-1,\, k \ge 1}$ are pairwise non-isomorphic (distinguished by their rank $s + 1$ and exponent $p^k$).
+For every element $x \in P \setminus \{1\}$ of order $p^k$ ($k \ge 1$), the subgroup $\langle x \rangle \cap E$ has order at most~$p$ (since $E$ has exponent~$p$).
+Viewing $E \cong \F_p^r$, there are at least $\prod_{j=1}^s (p^r - p^j)$ ordered $s$-tuples $(e_1, \dots, e_s) \in E^s$ whose span meets $\langle x \rangle \cap E$ trivially and has dimension~$s$.
+Because $E \le Z(P)$, each such tuple determines an injective homomorphism $H_{s, k} \hookrightarrow P$ sending the generator of $\Z/p^k\Z$ to $x$ and the basis of $C_p^s$ to $(e_1, \dots, e_s)$.
+Summing over all $x \in P \setminus \{1\}$ (partitioned by $\ord(x) = p^k$) and all $1 \le s \le r - 1$, Lemma~\ref{lem:embedding} yields~\eqref{eq:central-elem-r}, and setting $r = 2$ gives~\eqref{eq:central-rank2}.
+\end{proof}
+
+\subsection{Exact formulas and cyclic-index-\texorpdfstring{$2$}{2} \texorpdfstring{$2$}{2}-group bounds}\label{subsec:modular}
+
+We recall and assemble the exact formulas and lower bounds for the six cyclic-index-$2$ $2$-group families.
+For $G = \Z/p^k\Z \times \Z/p\Z$ ($p$ prime, $k \ge 1$), every noncyclic subgroup is isomorphic to $\Z/p^j\Z \times \Z/p\Z$ for a unique $1 \le j \le k$, and counting injective homomorphisms yields $S_{\mathrm{nc}}(\Z/p^k\Z \times \Z/p\Z) = (p^{k+1} - 1)(p^2 - p)$ and hence~\cite{ReySanchez2026}
+\begin{equation}\label{eq:abelian-rank2}
+  f(\Z/p^k\Z \times \Z/p\Z) = p^2 - p + 1 - \frac{p - 1}{p^k},
+  \qquad
+  f(\Z/2^k\Z \times \Z/2\Z) = 3 - \frac{1}{2^k}.
+\end{equation}
+For the modular $p$-group $M_{p^n}$ ($n \ge 3$, with $n \ge 4$ if $p = 2$), direct automorphism counting shows $|\Aut(M_{p^n})| = p^n(p - 1)$, while every proper noncyclic subgroup of $M_{p^n}$ is contained in the distinguished abelian maximal subgroup $A = \{(a, b) : p \mid a\} \cong \Z/p^{n-2}\Z \times \Z/p\Z$ (since any element outside $A$ has order $p^{n-1}$ and therefore generates a cyclic subgroup of index~$p$).
+Hence $S_{\mathrm{nc}}(M_{p^n}) = S_{\mathrm{nc}}(A) + |\Aut(M_{p^n})| = (p^{n-1} - 1)(p^2 - p) + p^n(p - 1)$, yielding~\cite{ReySanchez2026}
+\begin{equation}\label{eq:modular-exact}
+  f(M_{p^n}) = 2p - 1 - \frac{p - 1}{p^{n-1}},
+  \qquad
+  f(M_{2^n}) = 3 - \frac{1}{2^{n-1}}.
+\end{equation}
+
+For the remaining three non-abelian $2$-groups having a cyclic subgroup of index~$2$, we establish explicit automorphism orders and lower bounds on~$f$:
+
+\begin{proposition}[Dihedral, generalized quaternion, and semidihedral $2$-groups]\label{prop:dqsd}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item For $n \ge 3$, $|\Aut(D_{2^n})| = 2^{2n-3}$ and $f(D_{2^n}) \ge 7/2$.
+  \item For $n \ge 3$, $|\Aut(Q_8)| = 24$, $|\Aut(Q_{2^n})| = 2^{2n-3}$ for $n \ge 4$, and $f(Q_{2^n}) \ge 4$.
+  \item For $n \ge 4$, $|\Aut(SD_{2^n})| = 2^{2n-4}$ and $f(SD_{2^n}) \ge 17/4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $m = 2^{n-1}$ so $|G| = 2m = 2^n$.
+The automorphism orders follow by classifying images of the standard generators $(x, y)$ with $\ord(x) = m$: in $D_{2^n}$, $x \mapsto x^u$ ($u \in (\Z/m\Z)^\times$, $2^{n-2}$ choices) and $y \mapsto y x^v$ ($v \in \Z/m\Z$, $2^{n-1}$ choices), giving $2^{2n-3}$; in $Q_{2^n}$ ($n \ge 4$), $\langle x \rangle$ is the unique cyclic subgroup of index~$2$, giving the same count $2^{2n-3}$, while $|\Aut(Q_8)| = |S_4| = 24$; in $SD_{2^n}$ ($n \ge 4$), $x \mapsto x^u$ ($2^{n-2}$ choices) and $y$ must map to an involution outside $\langle x \rangle$, namely $(2w, 1)$ ($2^{n-2}$ choices), giving $2^{2n-4}$.
+
+For the lower bounds, apply Lemma~\ref{lem:embedding}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item In $D_{2^n}$ ($n \ge 3$), the central involution $z = x^{m/2}$ commutes with each of the $m$ reflections $s_j = y x^j$, and each pair $\{s_j, s_j z\}$ generates a Klein four-subgroup, yielding $3m$ injective homomorphisms $V_4 \hookrightarrow D_{2^n}$.
+  Moreover, $D_{2^n}$ itself is non-isomorphic to $V_4$ and contributes $|\Aut(D_{2^n})| = 2^{2n-3} \ge m$ for $n = 3$, and for $n \ge 4$ we additionally count $D_8 \hookrightarrow D_{2^n}$ (or use $|\Aut(D_{2^n})| = 2^{n-3}|D_{2^n}| \ge 2|D_{2^n}|$).
+  Specifically, for $n = 3$, $S_{\mathrm{nc}}(D_8) \ge |\Inj(V_4, D_8)| + |\Aut(D_8)| = 12 + 8 = 20$, giving $f(D_8) \ge 1 + 20/8 = 7/2$; for $n \ge 4$, $S_{\mathrm{nc}}(D_{2^n}) \ge 3m + 2^{2n-3} \ge 3m + 2m = 5m$, giving $f(D_{2^n}) \ge 1 + 5m/(2m) = 7/2$.
+  \item In $Q_{2^n}$ ($n \ge 3$), write $k = 2^{n-2}$ so $|Q_{2^n}| = 4k$, and let $q = x^{k/2}$ (so $q^2 = x^k$ is the unique involution).
+  Mapping the generators $(i, j)$ of $Q_8$ to any of the six families $(q^{\pm 1}, y x^j)$, $(y x^j, q^{\pm 1})$, or $(y x^j, y x^{j \pm k/2})$ ($j \in \Z/2k\Z$) produces $6 \cdot 2k = 12k$ distinct injective homomorphisms $Q_8 \hookrightarrow Q_{2^n}$.
+  Thus $S_{\mathrm{nc}}(Q_{2^n}) \ge 12k = 3|Q_{2^n}|$, whence $f(Q_{2^n}) \ge 1 + 3 = 4$.
+  \item In $SD_{2^n}$ ($n \ge 4$), the $2^{n-2}$ involutions $(2w, 1)$ together with the central involution $z = (2^{n-2}, 0)$ yield $3 \cdot 2^{n-2}$ injections $V_4 \hookrightarrow SD_{2^n}$, while the $2^{n-2}$ order-$4$ elements $(2w + 1, 1)$ together with $(2^{n-3}, 0)$ yield $6 \cdot 2^{n-2}$ injections $Q_8 \hookrightarrow SD_{2^n}$.
+  Together with $|\Aut(SD_{2^n})| = 2^{2n-4} \ge 4 \cdot 2^{n-2}$ (for $n \ge 4$, $SD_{2^n}$ has order $\ge 16$ so it is non-isomorphic to $V_4$ and $Q_8$), Lemma~\ref{lem:embedding} gives
+  \[
+    S_{\mathrm{nc}}(SD_{2^n}) \ge (3 + 6 + 4) \cdot 2^{n-2} = 13 \cdot 2^{n-2} = \frac{13}{4}\, |SD_{2^n}|,
+  \]
+  and therefore $f(SD_{2^n}) \ge 1 + 13/4 = 17/4$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Classification of finite \texorpdfstring{$p$}{p}-groups and nilpotent groups below~\texorpdfstring{$3$}{3}}\label{subsec:pgroups-proof}
+
+We next assemble the structural $p$-group bounds needed for Theorem~\ref{thm:pgroups}.
+
+\begin{lemma}[Normal $C_2^3$ lower bound]\label{lem:normal-c23}
+Let $P$ be a finite $2$-group containing a normal subgroup $E \trianglelefteq P$ with $E \cong C_2^3$.
+Then $f(P) \ge 137/32$.
+\end{lemma}
+
+\begin{proof}
+Let $C = C_P(E)$.
+Then $E \le Z(C)$ (so $|C| \ge |E| = 8$) and $[P : C]$ is a power of~$2$ dividing $|\Aut(E)| = |\GL_3(\F_2)| = 168 = 8 \cdot 21$, forcing $[P : C] \le 8$ and hence $|P| \le 8|C|$.
+Applying~\eqref{eq:central-elem-r} to $C$ with $p = 2$ and $r = 3$ gives the coefficient $(2^3 - 2) + (2^3 - 2)(2^3 - 4) = 6 + 24 = 30$, so
+\[
+  S_{\mathrm{nc}}(P) \ge S_{\mathrm{nc}}(C) \ge 30(|C| - 1).
+\]
+Since $|P| \le 8|C|$ and $|C| \ge 8$,
+\[
+  \frac{S_{\mathrm{nc}}(P)}{|P|}
+  \ge \frac{30(|C| - 1)}{8|C|}
+  = \frac{15}{4} - \frac{15}{4|C|}
+  \ge \frac{15}{4} - \frac{15}{32}
+  = \frac{105}{32},
+\]
+and therefore $f(P) = 1 + S_{\mathrm{nc}}(P)/|P| \ge 1 + 105/32 = 137/32$.
+\end{proof}
+
+Next, recall the classical Burnside--Roquette classification~\cite{Burnside1911,Roquette1958,Isaacs2008}: every noncyclic finite $p$-group $P$ having \emph{no} normal subgroup isomorphic to $C_p \times C_p$ satisfies $p = 2$ and is isomorphic to $D_{2^n}$ ($n \ge 3$), $Q_{2^n}$ ($n \ge 3$), or $SD_{2^n}$ ($n \ge 4$).
+In particular, every noncyclic finite odd $p$-group $P$ contains a normal subgroup $E \cong C_p \times C_p$.
+
+\begin{proposition}[Explicit odd $p$-group lower bound]\label{prop:odd-pgroup}
+Let $p$ be an odd prime and $P$ a noncyclic finite $p$-group.
+Then
+\[
+  f(P) \ge 2p - 2 + \frac{1}{p^2} \ge \frac{37}{9}.
+\]
+\end{proposition}
+
+\begin{proof}
+By the Burnside--Roquette dichotomy, $P$ contains a normal subgroup $E \trianglelefteq P$ with $E \cong C_p \times C_p$.
+Let $C = C_P(E) \trianglelefteq P$.
+Then $E \le Z(C)$ and $[P : C]$ is a power of~$p$ dividing $|\Aut(E)| = |\GL_2(\F_p)| = (p^2 - 1)(p^2 - p)$, whose $p$-part is $p$; hence $[P : C] \in \{1, p\}$.
+
+\emph{Case 1: $[P : C] = 1$ (so $E \le Z(P)$).}
+By~\eqref{eq:central-rank2} in Lemma~\ref{lem:central-elem}, $S_{\mathrm{nc}}(P) \ge (p^2 - p)(|P| - 1)$.
+Since $|P| \ge |E| = p^2$, dividing by $|P|$ gives
+\[
+  f(P) \ge 1 + (p^2 - p)\left(1 - \frac{1}{|P|}\right)
+       \ge 1 + (p^2 - p)\left(1 - \frac{1}{p^2}\right)
+       = p^2 - p + \frac{1}{p}
+       \ge 2p - 2 + \frac{1}{p^2}
+\]
+for every odd prime $p \ge 3$ (as $p^2 - 3p + 2 = (p - 1)(p - 2) \ge 2 > 0$).
+
+\emph{Case 2: $[P : C] = p$.}
+Here $|P| = p|C|$ with $|C| \ge p^2$.
+Applying~\eqref{eq:central-rank2} to $C$ gives
+\[
+  S_{\mathrm{nc}}(C) \ge (p^2 - p)(|C| - 1).
+\]
+Since $E \trianglelefteq P$ is nontrivial and $E \not\le Z(P)$, $E \cap Z(P) = \langle z \rangle$ is a central subgroup of order~$p$; fix $e \in E \setminus \langle z \rangle$.
+Every $u \in P \setminus C$ acts on $E \cong \F_p^2$ as a nontrivial unipotent transformation of order~$p$ fixing $\langle z \rangle$, so $u e u^{-1} = e z^r$ for some $r \in (\Z/p\Z)^\times$ (depending on~$u$), and since $z \in Z(P)$, this is equivalent to $e u e^{-1} = u z^{-r}$.
+Partition the $|P \setminus C| = (p - 1)|C|$ elements $u \in P \setminus C$ by their order $\ord(u) = p^c$ ($c \ge 1$) into two disjoint subsets:
+\begin{align*}
+  U_1(c) &= \{u \in P \setminus C : \ord(u) = p^c,\; u^{p^{c-1}} \notin \langle z \rangle\} \quad (c \ge 1), \\
+  U_2(c) &= \{u \in P \setminus C : \ord(u) = p^c,\; u^{p^{c-1}} \in \langle z \rangle\} \quad (c \ge 2)
+\end{align*}
+(note that $U_2(1) = \varnothing$ because $z \in C$).
+\begin{itemize}[leftmargin=1.5em]
+  \item For $u \in U_1(c)$ ($c \ge 1$) and each $k \in (\Z/p\Z)^\times$: because $z \in Z(P)$ has order~$p$ and $u^{p^{c-1}} \notin \langle z \rangle$, we have $\langle u \rangle \cap \langle z^k \rangle = 1$, so $(1, 0) \mapsto u$, $(0, 1) \mapsto z^k$ defines an injective homomorphism $\Z/p^c\Z \times \Z/p\Z \hookrightarrow P$ whose image is not contained in $C$.
+  Since $u$ and $z^k$ are recovered as the images of $(1, 0)$ and $(0, 1)$, this produces at least $(p - 1)|U_1(c)|$ distinct outside-$C$ injections of $\Z/p^c\Z \times \Z/p\Z$ into~$P$.
+  \item For $u \in U_2(c)$ ($c \ge 2$): write $u e u^{-1} = e z^r$ and $u^{p^{c-1}} = z^s$ with $r, s \in (\Z/p\Z)^\times$.
+  Set $k = -s r^{-1} \in (\Z/p\Z)^\times$, and for each $j \in \Z/p\Z$ put $e' = e^k z^j \in E$.
+  Then $(e')^p = 1$, $e' \notin \langle u \rangle$ (as $u^{p^{c-1}} \in \langle z \rangle$ and $k \neq 0$, whereas $\langle u \rangle \cap E$ is centralized by $u$ and therefore lies in $\langle z \rangle$), and
+  \[
+    e' u (e')^{-1} = e^k u e^{-k} = u z^{-kr} = u z^s = u \cdot u^{p^{c-1}}.
+  \]
+  Hence $(1, 0) \mapsto u$, $(0, 1) \mapsto e'$ defines an injective homomorphism $M_{p^{c+1}} \hookrightarrow P$ whose image is not contained in $C$.
+  Varying $(u, j) \in U_2(c) \times \Z/p\Z$ gives $p|U_2(c)| \ge (p - 1)|U_2(c)|$ distinct outside-$C$ injections of $M_{p^{c+1}}$ into~$P$.
+\end{itemize}
+All models $\{\Z/p^c\Z \times \Z/p\Z\}_{c \ge 1}$ (abelian, order $p^{c+1}$) and $\{M_{p^{c+1}}\}_{c \ge 2}$ (non-abelian, order $p^{c+1}$) are pairwise non-isomorphic across all parameters (separated by commutativity between families and by order within each family).
+Applying Lemma~\ref{lem:embedding} restricted to subgroups $K \not\le C$ yields
+\[
+  \sum_{\substack{K \le P \\ K \text{ noncyclic},\; K \not\le C}} |\Aut(K)|
+  \ge (p - 1)\sum_{c \ge 1}\bigl(|U_1(c)| + |U_2(c)|\bigr)
+  = (p - 1)\,|P \setminus C|
+  = (p - 1)^2 |C|.
+\]
+Adding the disjoint contributions from $K \le C$ and $K \not\le C$ gives
+\[
+  S_{\mathrm{nc}}(P) \ge (p^2 - p)(|C| - 1) + (p - 1)^2 |C|.
+\]
+Using the exact algebraic identity
+\[
+  (p^2 - p)(|C| - 1) + (p - 1)^2 |C| - \left(2p - 3 + \frac{1}{p^2}\right) p|C|
+  = \frac{(p - 1)(|C| - p^2)}{p} \ge 0
+\]
+(as $|C| \ge p^2$) and dividing by $|P| = p|C|$ yields $f(P) = 1 + S_{\mathrm{nc}}(P)/|P| \ge 2p - 2 + p^{-2}$.
+Since $p \ge 3$ and $2p - 2 + p^{-2}$ is strictly increasing for $p \ge 1$, its minimum over odd primes is attained at $p = 3$, giving $2(3) - 2 + 1/9 = 37/9$.
+\end{proof}
+
+Before proving Theorem~\ref{thm:pgroups}, we isolate the master inequality for the hardest $2$-group configuration: a non-abelian $2$-group with cyclic center and a normal Klein four-subgroup.
+
+\begin{lemma}[Normal-$V_4$ master inequality]\label{lem:normal-v4-master}
+Let $P$ be a finite non-abelian $2$-group with cyclic center $Z(P)$ containing a normal subgroup $E \trianglelefteq P$ with $E \cong V_4$.
+Set $C = C_P(E)$.
+Then $[P : C] = 2$, $E \cap Z(P) = \langle z \rangle$ has order~$2$, and for $y \in E \setminus \langle z \rangle$ every $u \in P \setminus C$ satisfies $u y u^{-1} = y z$.
+Define
+\[
+  U_1 = \bigl\{u \in P \setminus C : u^{2^{c-1}} \neq z \text{ where } \ord(u) = 2^c\bigr\}
+\]
+and $S_{\mathrm{nonab}}(C) = \sum_{K \le C,\, K \text{ non-abelian}} |\Aut(K)|$.
+Then
+\begin{equation}\label{eq:normal-v4-master}
+  S_{\mathrm{nc}}(P) \ge S_{\mathrm{nc}}(C) + |P|
+  \qquad\text{and}\qquad
+  S_{\mathrm{nc}}(P) \ge 2|P| - 2 + S_{\mathrm{nonab}}(C) + |U_1|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $Z(P)$ is cyclic, $E \not\le Z(P)$, so $[P : C] > 1$; because $[P : C]$ is a power of~$2$ dividing $|\Aut(E)| = 6$, we have $[P : C] = 2$ and $|P| = 2|C|$.
+As $E \trianglelefteq P$ is nontrivial, $E \cap Z(P) = \langle z \rangle$ has order~$2$.
+Any $u \in P \setminus C$ acts nontrivially on $E = \{1, z, y, yz\}$ fixing $z$, so $u y u^{-1} = y z$.
+Setting $y' = y z^\varepsilon$ ($\varepsilon \in \{0, 1\}$), both involutions $y' \in \{y, yz\}$ satisfy $u y' u^{-1} = y' z$ and hence $y' u (y')^{-1} = u z$ for every $u \in P \setminus C$.
+
+Partition $P \setminus C$ by $\ord(u) = 2^c$ ($c \ge 1$) into $U_1(c) = \{u \in U_1 : \ord(u) = 2^c\}$ and $U_2(c) = \{u \in P \setminus C : \ord(u) = 2^c,\; u^{2^{c-1}} = z\}$ (so $U_2(1) = \varnothing$ since $z \in C$).
+We count outside-$C$ embeddings into two disjoint classes of subgroups $K \not\le C$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Abelian noncyclic subgroups $K \not\le C$:} for each $c \ge 1$ and $u \in U_1(c)$, since $z \in Z(P)$ has order~$2$ and $u^{2^{c-1}} \neq z$, we have $\langle u \rangle \cap \langle z \rangle = 1$, so $(1, 0) \mapsto u$, $(0, 1) \mapsto z$ embeds $\Z/2^c\Z \times \Z/2\Z$ outside~$C$.
+  Summing over $c \ge 1$ yields at least $\sum_{c \ge 1} |U_1(c)| = |U_1|$ from noncyclic abelian subgroups not contained in~$C$.
+  \item \emph{Non-abelian subgroups $K \not\le C$:} for each $\varepsilon \in \{0, 1\}$ let $y' = y z^\varepsilon \in C$.
+  \begin{itemize}[leftmargin=1.4em]
+    \item For $u \in U_1(1)$ (involutions outside $C$), $(u y')^2 = (u y' u^{-1}) y' = y' z y' = z \neq 1$, so $\ord(u y') = 4$, $u (u y') u^{-1} = (u y')^{-1}$, and $u \notin \langle u y' \rangle$, giving $2|U_1(1)|$ injections $D_8 \hookrightarrow P$ sending the rotation $r \mapsto u y'$ and the reflection $s \mapsto u \notin C$.
+    \item For $u \in U_2(2)$ ($\ord(u) = 4$, $u^2 = z$), $y' u (y')^{-1} = u z = u^{-1}$ and $y' \notin \langle u \rangle$ (since $y' \notin \{1, z\}$ and $u \notin C$), giving $2|U_2(2)|$ injections $D_8 \hookrightarrow P$ sending $r \mapsto u$ and $s \mapsto y' \in C$.
+    Because $s$ maps outside $C$ in the first family and inside $C$ in the second, these $2|U_1(1)| + 2|U_2(2)|$ injections $D_8 \hookrightarrow P$ are all distinct.
+    \item For $u \in U_1(c)$ ($c \ge 2$), the relations $u^{2^c} = z^2 = (y')^2 = 1$, $[u, z] = [y', z] = 1$, $y' u (y')^{-1} = u z$, and $\langle u \rangle \cap \langle z \rangle = 1$ define $2|U_1(c)|$ distinct outside-$C$ injections of the non-abelian group $T_{2^{c+2}} = (\Z/2^c\Z \times \Z/2\Z) \rtimes \Z/2\Z$ of order $2^{c+2}$ into~$P$ (sending the generators to $(u, z, y')$).
+    \item For $u \in U_2(c)$ ($c \ge 3$), $y' u (y')^{-1} = u z = u^{1 + 2^{c-1}}$ yields $2|U_2(c)|$ distinct outside-$C$ injections $M_{2^{c+1}} \hookrightarrow P$ sending $(1, 0) \mapsto u$ and $(0, 1) \mapsto y'$.
+  \end{itemize}
+  All non-abelian models $D_8$ (order~$8$), $\{T_{2^{c+2}}\}_{c \ge 2}$ (order $2^{c+2} \ge 16$, exponent $2^c$ since $(u^i z^j y')^2 = u^{2i} z^i$ and $2 \mid 2^{c-1}$ for $c \ge 2$), and $\{M_{2^{d+1}}\}_{d \ge 3}$ (order $2^{d+1} \ge 16$, exponent $2^d$) are pairwise non-isomorphic (the ratio of group order to exponent is $4$ for $T_{2^{c+2}}$ and $2$ for $M_{2^{d+1}}$).
+  By Lemma~\ref{lem:embedding}, non-abelian subgroups $K \not\le C$ contribute at least
+  \[
+    2|U_1(1)| + 2|U_2(2)| + \sum_{c \ge 2} 2|U_1(c)| + \sum_{c \ge 3} 2|U_2(c)|
+    = 2|P \setminus C| = |P|.
+  \]
+\end{enumerate}
+Adding $S_{\mathrm{nc}}(C)$ to~(b) gives the first inequality in~\eqref{eq:normal-v4-master}.
+Splitting $S_{\mathrm{nc}}(C)$ into abelian and non-abelian subgroups of $C$, and applying~\eqref{eq:central-rank2} to $E \le Z(C)$ (which yields at least $2(|C| - 1) = |P| - 2$ from noncyclic abelian subgroups of $C$), then adding~(a) and~(b) gives
+\[
+  S_{\mathrm{nc}}(P) \ge (|P| - 2) + S_{\mathrm{nonab}}(C) + |U_1| + |P| = 2|P| - 2 + S_{\mathrm{nonab}}(C) + |U_1|. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pgroups}]
+Parts~(3) and~(4) are Proposition~\ref{prop:odd-pgroup} and Lemma~\ref{lem:normal-c23}.
+For~(1) and~(2), it suffices to show that every finite $p$-group $P$ outside the three families (cyclic, $\Z/2^k\Z \times \Z/2\Z$ for $k \ge 1$, and $M_{2^n}$ for $n \ge 4$) satisfies strictly $f(P) > 3$, because every cyclic group has $f(P) = 1 < 3$, every $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$) has $f(P) = 3 - 2^{-k} < 3$ by~\eqref{eq:abelian-rank2}, and every $M_{2^n}$ ($n \ge 4$) has $f(P) = 3 - 2^{-(n-1)} < 3$ by~\eqref{eq:modular-exact}.
+
+Let $P$ be a noncyclic finite $p$-group outside those three families.
+If $p$ is odd, Proposition~\ref{prop:odd-pgroup} gives $f(P) \ge 37/9 > 3$.
+Suppose $p = 2$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Abelian case (classifying abelian $2$-groups below~$7/2$, following the rank-$2$ bound of~\cite{ReySanchez2026}):}
+  If $P$ has rank at least~$3$, then $C_2^3 \le Z(P)$ and Lemma~\ref{lem:normal-c23} gives $f(P) \ge 137/32 > 7/2$.
+  Otherwise $P \cong \Z/2^a\Z \times \Z/2^b\Z$ with $a \ge b \ge 2$ (so $|P| = 2^{a+b} \ge 16$).
+  Here $\Omega_1(P) \cong V_4$ has $3$ involutions and $\{x \in P : x^4 = 1\} \cong \Z/4\Z \times \Z/4\Z$ has $12$ elements of order~$4$ (squaring $4$-to-$1$ onto $\Omega_1(P)$).
+  For each $1 \le c \le a$ and each $u \in P$ of order $2^c$, pairing $u$ with the $2$ involutions outside $\langle u^{2^{c-1}} \rangle$ yields $2(|P| - 1)$ injections of $\{\Z/2^c\Z \times \Z/2\Z\}_{1 \le c \le a}$ into $P$.
+  For each $2 \le c \le a$ and each $u \in P$ of order $2^c$ (of which there are $|P| - 4$ elements in total), pairing $u$ with the $12 - 4 = 8$ elements $v \in P$ of order~$4$ satisfying $v^2 \neq u^{2^{c-1}}$ yields $8(|P| - 4)$ injections of $\{\Z/2^c\Z \times \Z/4\Z\}_{2 \le c \le a}$ into $P$.
+  Since these two families are pairwise non-isomorphic, Lemma~\ref{lem:embedding} gives $S_{\mathrm{nc}}(P) \ge 2(|P| - 1) + 8(|P| - 4) = 10|P| - 34$, and since $|P| \ge 16$, $f(P) \ge 1 + 10 - 34/16 = 71/8 > 7/2$.
+  Thus every noncyclic abelian $2$-group not isomorphic to $\Z/2^k\Z \times \Z/2\Z$ satisfies $f(P) \ge 7/2 > 3$.
+  \item \emph{Non-abelian with noncyclic center:} Then $Z(P)$ contains a subgroup $E \cong V_4$.
+  By~\eqref{eq:central-rank2} with $p = 2$, the noncyclic abelian subgroups of $P$ contribute at least $2(|P| - 1)$ to $S_{\mathrm{nc}}(P)$, while $P$ itself is non-abelian and therefore contributes $|\Aut(P)| \ge 4$ disjointly.
+  Hence $S_{\mathrm{nc}}(P) \ge 2(|P| - 1) + 4 = 2|P| + 2 > 2|P|$, so $f(P) > 3$.
+  \item \emph{Non-abelian with cyclic center and no normal $V_4$:} By the Burnside--Roquette dichotomy, $P$ is isomorphic to $D_{2^n}$ ($n \ge 3$), $Q_{2^n}$ ($n \ge 3$), or $SD_{2^n}$ ($n \ge 4$), and Proposition~\ref{prop:dqsd} yields $f(P) \ge 7/2 > 3$.
+  \item \emph{Non-abelian with cyclic center and a normal $E \cong V_4$:}
+  Apply Lemma~\ref{lem:normal-v4-master} to $C = C_P(E)$ (so $|P| = 2|C|$ and $E \cap Z(P) = \langle z \rangle$).
+  If $C$ is non-abelian, then $S_{\mathrm{nonab}}(C) \ge |\Aut(C)| \ge 4$, so the second bound in~\eqref{eq:normal-v4-master} gives $S_{\mathrm{nc}}(P) \ge 2|P| + 2 > 2|P|$, hence $f(P) > 3$.
+  Assume $C$ is abelian.
+  If $f(C) \ge 7/2$, then $S_{\mathrm{nc}}(C) \ge \frac{5}{2}|C|$, so the first bound in~\eqref{eq:normal-v4-master} gives $S_{\mathrm{nc}}(P) \ge \frac{5}{2}|C| + 2|C| = \frac{9}{4}|P| > 2|P|$, hence $f(P) > 3$.
+  Otherwise $C$ is a noncyclic abelian $2$-group with $f(C) < 7/2$, so by the abelian case above, $C \cong \Z/2^a\Z \times \Z/2\Z$ for some $a \ge 1$.
+  \begin{itemize}[leftmargin=1.4em]
+    \item If $a = 1$, then $C = E$ and $|P| = 8$.
+    Pick $g \in P \setminus E$; then $g^2 \in E$ commutes with $g$, so $g^2 \in \{1, z\}$.
+    If $g^2 = 1$, then $(gy)^2 = (gyg^{-1})y = yzy = z$ gives $\ord(gy) = 4$ and $g(gy)g^{-1} = (gy)^{-1}$, so $P = \langle gy, g \rangle \cong D_8$; if $g^2 = z$, then $\ord(g) = 4$ and $y g y^{-1} = g z = g^{-1}$, so $P = \langle g, y \rangle \cong D_8$.
+    In either case $f(P) \ge 7/2 > 3$.
+    \item Assume $a \ge 2$ (so $|P| = 2^{a+2}$).
+    The subgroup $C^{2^{a-1}} = \{c^{2^{a-1}} : c \in C\}$ is characteristic of order~$2$ in $C \trianglelefteq P$, hence central in $P$; since $Z(P)$ is cyclic, $C^{2^{a-1}} = \langle z \rangle$.
+    Pick $x_0 \in C$ with $x_0^{2^{a-1}} = z$ (so $\ord(x_0) = 2^a$) and $y_0 \in E \setminus \langle z \rangle$; then $C = \langle x_0 \rangle \times \langle y_0 \rangle$.
+    Fix $g \in P \setminus C$ and write $g x_0 g^{-1} = x_0^r y_0^\delta$ and $g^2 = x_0^s y_0^t$ with $r, s \in \Z/2^a\Z$ and $\delta, t \in \Z/2\Z$.
+    Since $g x_0 g^{-1}$ has order $2^a$, $r$ is odd; since $g y_0 g^{-1} = z y_0 = x_0^{2^{a-1}} y_0$, the identities $g^2 x_0 g^{-2} = x_0$ and $g (g^2) g^{-1} = g^2$ yield in $\Z/2^a\Z$ and $\Z/2\Z$:
+    \begin{equation}\label{eq:v4-ext-rels}
+      r^2 + \delta \cdot 2^{a-1} \equiv 1 \pmod{2^a},
+      \quad
+      s(r - 1) + t \cdot 2^{a-1} \equiv 0 \pmod{2^a},
+      \quad
+      s \delta \equiv 0 \pmod{2}.
+    \end{equation}
+    For any $(i, j) \in \Z/2^a\Z \times \Z/2\Z$, a direct calculation gives
+    \begin{equation}\label{eq:v4-ext-sq}
+      (x_0^i y_0^j g)^2 = x_0^{i(1 + r) + j \cdot 2^{a-1} + s}\, y_0^{i \delta + t}.
+    \end{equation}
+    Whenever $(i, j)$ solves the congruence
+    \begin{equation}\label{eq:v4-ext-cong}
+      i(1 + r) + j \cdot 2^{a-1} + s \equiv 0 \pmod{2^a},
+    \end{equation}
+    the element $u = x_0^i y_0^j g \notin C$ satisfies $u^2 \in \{1, y_0\}$, hence has order~$2$ (with $u \neq z$) or order~$4$ (with $u^2 = y_0 \neq z$), so $u \in U_1$.
+    Thus if~\eqref{eq:v4-ext-cong} has at least $4$ distinct solutions $(i, j) \in \Z/2^a\Z \times \Z/2\Z$, then $|U_1| \ge 4$ and~\eqref{eq:normal-v4-master} gives $S_{\mathrm{nc}}(P) \ge 2|P| + 2$, whence $f(P) > 3$.
+    On the other hand, if $s$ is odd, then $g^{2^a} = (x_0^s y_0^t)^{2^{a-1}} = x_0^{s \cdot 2^{a-1}} = z \neq 1$, so $\ord(g) = 2^{a+1}$ and $y_0 g y_0^{-1} = g z = g^{1 + 2^a}$; hence $P = \langle g, y_0 \rangle \cong M_{2^{a+2}}$ (excluded by hypothesis).
+
+    We now exhaust all possibilities for $(\delta, r, s, t)$ subject to~\eqref{eq:v4-ext-rels}:
+    \begin{enumerate}[label=(\roman*),leftmargin=2em]
+      \item \emph{Case $1 + r = 2v$ with $v$ odd and $s$ even:} writing $s = 2s'$ and $i_0 = -s' v^{-1} \bmod 2^a$, the four pairs $(i_0, 0)$, $(i_0 + 2^{a-1}, 0)$, $(i_0 + 2^{a-2}, 1)$, and $(i_0 + 3 \cdot 2^{a-2}, 1)$ are distinct solutions of~\eqref{eq:v4-ext-cong} (as $2^{a-2} \cdot (1 + r) = 2^{a-1} v \equiv 2^{a-1} \pmod{2^a}$), giving $f(P) > 3$.
+      \item \emph{Case $\delta = 0$:} by~\eqref{eq:v4-ext-rels}, $r^2 \equiv 1 \pmod{2^a}$.
+      When $a = 2$ this yields $r \equiv 1 \pmod 4$ or $r \equiv -1 \pmod 4$; when $a \ge 3$ it yields $r \equiv 1 \pmod{2^{a-1}}$ or $r \equiv -1 \pmod{2^{a-1}}$.
+      Thus we split into two exhaustive subcases:
+      \begin{itemize}[leftmargin=1.2em]
+        \item \emph{Subcase $r \equiv 1 \pmod{2^a}$, or $a \ge 3$ and $r \equiv 1 + 2^{a-1} \pmod{2^a}$:} then $1 + r = 2$ (respectively $1 + r = 2(1 + 2^{a-2})$ with $a \ge 3$), so $1 + r = 2v$ with $v$ odd.
+        Hence either $s$ is even (covered by~(i)) or $s$ is odd (giving $P \cong M_{2^{a+2}}$, excluded).
+        \item \emph{Subcase $r \equiv -1 \pmod{2^a}$, or $a \ge 3$ and $r \equiv -1 + 2^{a-1} \pmod{2^a}$:} then $2(1 + r) \equiv 0 \pmod{2^a}$ (and $1 + r \equiv 0 \pmod 4$ when $a = 2$), while $r - 1 = -2$ (respectively $r - 1 = 2(-1 + 2^{a-2})$ with $a \ge 3$), so $r - 1 = 2w$ with $w$ odd.
+        Multiplying the second relation of~\eqref{eq:v4-ext-rels} by $w^{-1}$ yields $2s + t \cdot 2^{a-1} \equiv 0 \pmod{2^a}$.
+        If $t = 0$, then $s \in \{0, 2^{a-1}\} \bmod 2^a$; choosing $j_0 \in \{0, 1\}$ with $j_0 \cdot 2^{a-1} + s \equiv 0 \pmod{2^a}$, the pair $(i, j_0)$ solves~\eqref{eq:v4-ext-cong} for all $i \in \{0, 1, 2, 3\}$ when $a = 2$ and for all $i \in \{0, 2, 4, 6\}$ when $a \ge 3$, giving $4$ solutions and hence $f(P) > 3$.
+        If $t = 1$ and $a = 2$, then $2s \equiv 2 \pmod 4$ forces $s$ odd, giving $P \cong M_{16}$ (excluded).
+        If $t = 1$ and $a \ge 3$, then $|P| = 2^{a+2} \ge 32$ and $2s \equiv 2^{a-1} \pmod{2^a}$.
+        By~\eqref{eq:v4-ext-sq}, every $u = x_0^i y_0^j g \notin C$ has $u^2 = x_0^e y_0$ with $2e = 2i(1 + r) + j \cdot 2^a + 2s \equiv 2^{a-1} \pmod{2^a}$, whence $u^4 = x_0^{2e} = z \neq 1$ and $\ord(u) = 8$.
+        Therefore the $2|P \setminus C| = |P|$ outside-$C$ embeddings of $M_{16}$ from Lemma~\ref{lem:normal-v4-master}(b) all have \emph{proper} image ($16 < 32 \le |P|$), so $P$ itself contributes $|\Aut(P)| \ge 4$ disjointly from both $C$ and those $M_{16}$-subgroups, giving $S_{\mathrm{nc}}(P) \ge (|P| - 2) + |P| + 4 = 2|P| + 2$ and hence $f(P) > 3$.
+      \end{itemize}
+      \item \emph{Case $\delta = 1$:} by~\eqref{eq:v4-ext-rels}, $s$ is even and $r^2 \equiv 1 + 2^{a-1} \pmod{2^a}$.
+      Because every odd square satisfies $r^2 \equiv 1 \pmod 8$, this forces $a \ge 4$.
+      Writing $r = 2k + 1$, we have $4k(k + 1) = r^2 - 1 \equiv 2^{a-1} \pmod{2^a}$, so $v_2(k(k + 1)) = a - 3 \ge 1$.
+      If $2^{a-3} \mid k$, then $k$ is even and $1 + r = 2(k + 1)$ with $k + 1$ odd, which is covered by~(i).
+      If $2^{a-3} \mid (k + 1)$, write $k + 1 = 2^{a-3} m$ with $m$ odd; then $k$ is odd, $1 + r = m \cdot 2^{a-2}$, and $r - 1 = 2k$, so the second relation of~\eqref{eq:v4-ext-rels} gives $2s + t \cdot 2^{a-1} \equiv 0 \pmod{2^a}$ and hence $s = c \cdot 2^{a-2}$ for some $c \in \Z$.
+      For $j = 0$,~\eqref{eq:v4-ext-cong} becomes $(i m + c) 2^{a-2} \equiv 0 \pmod{2^a}$, i.e., $i m \equiv -c \pmod 4$.
+      Since $m$ is odd, this determines a unique residue class $i_0 \bmod 4$, whose lifts $(i_0 + 4\ell, 0)$ ($\ell = 0, 1, 2, 3$) give $4$ distinct solutions in $\Z/2^a\Z \times \Z/2\Z$ (as $2^a \ge 16$), yielding $f(P) > 3$.
+    \end{enumerate}
+  \end{itemize}
+\end{itemize}
+This completes the proof of~(1) and~(2).
+
+For~(5), let $P$ be any noncyclic finite $p$-group.
+If $f(P) \ge 3$, then $f(P) > 5/2$ trivially.
+If $f(P) < 3$, then by~(1) and~\eqref{eq:abelian-rank2}--\eqref{eq:modular-exact}, either $p = 2$ and $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$) with $f(P) = 3 - 2^{-k} \ge 5/2$ (attaining $5/2$ if and only if $k = 1$, i.e., $P \cong V_4$), or $p = 2$ and $P \cong M_{2^n}$ ($n \ge 4$) with $f(P) = 3 - 2^{-(n-1)} \ge 23/8 > 5/2$.
+Hence $f(P) \ge 5/2$ always, with equality if and only if $p = 2$ and $P \cong V_4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nilpotent}]
+A finite nilpotent group $G$ is the internal direct product of its Sylow subgroups $G \cong \prod_{p \mid |G|} P_p$, which have pairwise coprime orders.
+By coprime multiplicativity, $f(G) = \prod_{p \mid |G|} f(P_p)$.
+By Theorem~\ref{thm:pgroups}(3), every noncyclic odd Sylow subgroup $P_p$ has $f(P_p) \ge 37/9 > 3$, so $f(G) < 3$ forces every odd Sylow subgroup $P_p$ ($p \ge 3$) to be cyclic.
+The product of all odd Sylow subgroups is therefore a cyclic group $\Z/m\Z$ of odd order $m \ge 1$ with $f(\Z/m\Z) = 1$, whence $G \cong P_2 \times \Z/m\Z$ and $f(G) = f(P_2)$.
+Applying Theorem~\ref{thm:pgroups}(1) and~\eqref{eq:abelian-rank2}--\eqref{eq:modular-exact} to $P_2$ yields both the exact classification and the value set $\{1\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+\end{proof}
+
+\section{All-Sylow-Cyclic (\texorpdfstring{$Z$}{Z}-) Groups Below Four}\label{sec:zgroups}
+
+A finite group $G$ is a \emph{$Z$-group} (all-Sylow-cyclic group) if every Sylow subgroup of $G$ is cyclic.
+By Burnside's normal $p$-complement theorem~\cite{Burnside1911} (if $P \in \mathrm{Syl}_p(G)$ lies in $Z(N_G(P))$, then $G$ has a normal $p$-complement) applied inductively to the smallest prime $p$ dividing $|G|$ (for which $N_G(P)/C_G(P) \hookrightarrow \Aut(P)$ has order dividing $p^{a-1}(p - 1)$ and coprime to $p$, hence trivial by minimality of~$p$), every finite $Z$-group $G$ satisfies the H{\"o}lder--Burnside--Zassenhaus structure theorem~\cite{Holder1895,Burnside1911,Robinson1996} (see~\cite[Theorem~10.1.10]{Robinson1996}):
+\[
+  G \cong \Z/u\Z \rtimes_r \Z/v\Z
+\]
+for positive integers $u, v$ with $\gcd(u, v) = 1$ and a unit $r \in (\Z/u\Z)^\times$ satisfying $r^v = 1$.
+
+To evaluate $f(\Z/u\Z \rtimes_r \Z/v\Z)$ exactly, introduce the following arithmetic parameters for fixed $(u, v, r)$ with $\gcd(u, v) = 1$ and $r^v = 1$:
+\begin{itemize}[leftmargin=1.5em]
+  \item for each prime $p \mid u$, let $m_p = \ord_p(r)$ be the multiplicative order of $r \bmod p$.
+  Because $\ker\bigl((\Z/p^{v_p(u)}\Z)^\times \to (\Z/p\Z)^\times\bigr)$ has $p$-power order $p^{v_p(u)-1}$ while $r^v = 1$ with $\gcd(p, v) = 1$, this kernel meets $\langle r \rangle$ trivially, so $m_p$ equals the multiplicative order of $r$ in $(\Z/p^{v_p(u)}\Z)^\times$;
+  \item for each divisor $e \mid v$, let
+  \[
+    P(e) = \{p \mid u : p \text{ prime},\; m_p \nmid (v/e)\}
+  \]
+  be the set of primes on which the unique order-$e$ subgroup of $\Z/v\Z$ acts nontrivially, and for $p \in P(e)$ let
+  \[
+    m_p(e) = \frac{m_p}{\gcd(m_p, v/e)} > 1
+  \]
+  be the order of $r^{v/e}$ modulo $p$ (and hence also modulo $p^{v_p(u)}$).
+\end{itemize}
+
+\begin{proposition}[Exact closed-form formula for $Z$-groups]\label{prop:zgroup-formula}
+Let $u, v \ge 1$ be coprime integers and $r \in (\Z/u\Z)^\times$ satisfy $r^v = 1$.
+Then
+\begin{equation}\label{eq:zgroup-exact}
+  f(\Z/u\Z \rtimes_r \Z/v\Z)
+  = 1 + \frac{1}{v} \sum_{e \mid v} \varphi(e)
+    \sum_{\varnothing \neq T \subseteq P(e)}
+      \frac{\prod_{p \in T} \bigl(p^{v_p(u)} - 1\bigr)}{\varphi\!\left(\lcm_{p \in T} m_p(e)\right)}.
+\end{equation}
+In particular, when $u = p^a$ ($p$ prime, $a \ge 1$) is a prime power,~\eqref{eq:zgroup-exact} collapses to
+\begin{equation}\label{eq:zgroup-primepow}
+  f(\Z/p^a\Z \rtimes_r \Z/v\Z)
+  = 1 + \bigl(\tau(m_p) - 1\bigr) \frac{p^a - 1}{m_p},
+\end{equation}
+where $\tau(m_p)$ denotes the number of positive divisors of $m_p$.
+\end{proposition}
+
+\begin{proof}
+Let $G = \Z/u\Z \rtimes_r \Z/v\Z$, with normal cyclic Hall subgroup $U = \Z/u\Z \times \{0\}$.
+Since $\gcd(u, v) = 1$, every subgroup $H \le G$ intersects $U$ in the unique subgroup $U_d$ of order $d \mid u$ and projects onto the unique subgroup of $G/U \cong \Z/v\Z$ of order $e \mid v$, so $H$ lies inside $G_{u, e} = U \rtimes \langle (0, v/e) \rangle$.
+Write $r_e = r^{v/e}$ and let $u_{\mathrm{act}}(e) = \prod_{p \in P(e)} p^{v_p(u)}$ be the active part of $u$ for~$e$.
+
+Subgroups $H \le G$ with parameters $(d, e)$ correspond bijectively to complements of $U/U_d$ in $G_{u, e}/U_d \cong \Z/(u/d)\Z \rtimes_{r_e} \Z/e\Z$.
+By Schur--Zassenhaus, all complements are conjugate by $U/U_d$, so their number equals the index $[U/U_d : C_{U/U_d}((0, v/e))]$.
+Decomposing $\Z/(u/d)\Z$ via the Chinese remainder theorem into its active part of order $u_{\mathrm{act}}(e)/\gcd(d, u_{\mathrm{act}}(e))$ (on every prime $p \in P(e)$, $r_e \not\equiv 1 \pmod p$, so $r_e - 1$ is a unit modulo $u_{\mathrm{act}}(e)/\gcd(d, u_{\mathrm{act}}(e))$ and only $0$ is fixed) and its central part (on which $r_e \equiv 1$), we obtain that the number of subgroups $H \le G$ with parameters $(d, e)$ is exactly $u_{\mathrm{act}}(e) / d_{\mathrm{act}}$, where $d_{\mathrm{act}} = \gcd(d, u_{\mathrm{act}}(e))$, and every such subgroup is isomorphic to $H_{d, e} = \Z/d\Z \rtimes_{r_e} \Z/e\Z$.
+
+Such a subgroup $H_{d, e}$ is noncyclic if and only if $T(d, e) := \{p \in P(e) : p \mid d\}$ is nonempty.
+By the prime-power order observation above and the Chinese remainder theorem, the multiplicative order of $r_e$ in $(\Z/d\Z)^\times$ is $M = \lcm_{p \in T(d, e)} m_p(e)$ (which divides $e$).
+Because $\gcd(d, e) = 1$, the normal Hall subgroup $\Z/d\Z \times \{0\}$ is characteristic in $H_{d, e}$.
+Hence an automorphism of $H_{d, e}$ is determined by sending $(1, 0) \mapsto (a, 0)$ with $a \in (\Z/d\Z)^\times$ ($\varphi(d)$ choices) and $(0, 1) \mapsto (c, s)$ with $s \in (\Z/e\Z)^\times$ and $c \in \Z/d\Z$, subject to two conditions:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item conjugation compatibility: $r_e^s \equiv r_e \pmod{d}$, i.e., $s \equiv 1 \pmod{M}$; because the reduction $(\Z/e\Z)^\times \to (\Z/M\Z)^\times$ is surjective (as $M \mid e$), this leaves exactly $\varphi(e)/\varphi(M)$ choices for~$s$;
+  \item order preservation: $(c, s)^e = \bigl(c \sum_{j=0}^{e-1} r_e^{js},\; 0\bigr) = (0, 0)$.
+  On every prime $p \mid d_{\mathrm{act}}$, $r_e^s - 1$ is a unit while $(r_e^s)^e - 1 = 0$, so the geometric sum vanishes for all $c$; on every prime $p \mid (d/d_{\mathrm{act}})$, $r_e \equiv 1 \pmod{p^{v_p(d)}}$ so the sum equals $e c \bmod p^{v_p(d)}$, which vanishes if and only if $c \equiv 0 \pmod{p^{v_p(d)}}$ (as $\gcd(e, d) = 1$).
+  Thus $c$ ranges freely over the active factor of order $d_{\mathrm{act}}$, giving $d_{\mathrm{act}}$ choices.
+\end{enumerate}
+Therefore
+\[
+  |\Aut(\Z/d\Z \rtimes_{r_e} \Z/e\Z)|
+  = d_{\mathrm{act}} \cdot \varphi(d) \cdot \frac{\varphi(e)}{\varphi(M)}.
+\]
+Multiplying by the subgroup multiplicity $u_{\mathrm{act}}(e) / d_{\mathrm{act}}$ cancels $d_{\mathrm{act}}$, yielding
+\[
+  S_{\mathrm{nc}}(G)
+  = \sum_{e \mid v} u_{\mathrm{act}}(e)\, \varphi(e)
+    \sum_{\substack{d \mid u \\ T(d, e) \neq \varnothing}}
+      \frac{\varphi(d)}{\varphi\!\left(\lcm_{p \in T(d,e)} m_p(e)\right)}.
+\]
+Grouping divisors $d \mid u$ according to their active prime support $T = T(d, e) \subseteq P(e)$ and summing $\varphi$ over each prime-power component gives:
+\begin{itemize}[leftmargin=1.5em]
+  \item for each $p \in T$, $\sum_{j=1}^{v_p(u)} \varphi(p^j) = p^{v_p(u)} - 1$;
+  \item for each $p \in P(e) \setminus T$, $p \nmid d$, contributing $1$;
+  \item for each $p \mid u$ outside $P(e)$, $\sum_{j=0}^{v_p(u)} \varphi(p^j) = p^{v_p(u)}$.
+\end{itemize}
+Multiplying the product over $p \notin P(e)$ with $u_{\mathrm{act}}(e)$ recovers $u$, which cancels the factor $u$ in $|G| = uv$ and yields~\eqref{eq:zgroup-exact}.
+
+When $u = p^a$, $P(e)$ is either $\{p\}$ (if $m_p \nmid v/e$) or $\varnothing$ (if $m_p \mid v/e$), so only the singleton $T = \{p\}$ contributes.
+Consider the surjective homomorphism $\psi \colon \Z/v\Z \to \Z/m_p\Z$ (since $m_p \mid v$).
+Every element $x \in \Z/v\Z$ of exact order $e \mid v$ maps to an element $\psi(x)$ of exact order $m_p / \gcd(m_p, v/e) = m_p(e)$.
+Because every element of $\Z/m_p\Z$ has fiber size $v/m_p$ under $\psi$ and $\Z/m_p\Z$ contains $\varphi(d)$ elements of each order $d \mid m_p$, counting elements of $\Z/v\Z$ with image order $d$ yields $\sum_{e \mid v,\, m_p(e) = d} \varphi(e) = \frac{v}{m_p}\varphi(d)$.
+Hence $\frac{1}{v}\sum_{e \mid v,\, m_p(e) > 1} \frac{\varphi(e)}{\varphi(m_p(e))} = \frac{1}{m_p}\sum_{d \mid m_p,\, d > 1} 1 = \frac{\tau(m_p) - 1}{m_p}$, giving~\eqref{eq:zgroup-primepow}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zgroups}]
+By the H{\"o}lder--Burnside--Zassenhaus theorem, $G \cong \Z/u\Z \rtimes_r \Z/v\Z$ with $\gcd(u, v) = 1$ and $r^v = 1$.
+Factoring out the primes $p \mid u$ on which $r$ acts trivially ($m_p = 1$) and the prime powers of $v$ coprime to $\lcm_{p \mid u} m_p$ splits off a cyclic direct factor $\Z/m\Z$ of coprime order, leaving a reduced coprime metacyclic factor $G_0 = \Z/u_0\Z \rtimes_{r_0} \Z/v_0\Z$ with $f(G) = f(G_0)$ and every prime $p \mid u_0$ having $m_p > 1$.
+If $u_0 = 1$, then $G$ is cyclic and $f(G) = 1$.
+
+Assume now that $u_0 > 1$.
+Retaining only the singleton subsets $T = \{p\}$ in~\eqref{eq:zgroup-exact} and applying the fiber-counting identity from the proof of~\eqref{eq:zgroup-primepow} gives the singleton lower bound
+\begin{equation}\label{eq:zgroup-singleton}
+  f(G_0) \ge 1 + \sum_{p \mid u_0} \bigl(\tau(m_p) - 1\bigr) \frac{p^{v_p(u_0)} - 1}{m_p},
+\end{equation}
+with strict inequality whenever $u_0$ has at least two distinct prime factors $p_1 \neq p_2$ (at $e = v_0$, we have $v_0/e = 1$ and $m_p \nmid 1$ for every $p \mid u_0$, so $P(v_0)$ contains all prime divisors of $u_0$, and the pair subset $T = \{p_1, p_2\} \subseteq P(v_0)$ contributes strictly positively).
+For each prime $p \mid u_0$, let $a_p = v_p(u_0) \ge 1$ and recall that $m_p > 1$ divides $p - 1$.
+Hence $(p^{a_p} - 1)/m_p$ is a positive integer, and $\tau(m_p) - 1 \ge 1$ is a positive integer; in particular, every summand in~\eqref{eq:zgroup-singleton} is a positive integer.
+Let $c_p = (\tau(m_p) - 1)(p^{a_p} - 1)/m_p \in \Z_{\ge 1}$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $u_0$ has at least two distinct prime factors $p_1 \neq p_2$, then:
+  \begin{itemize}[leftmargin=1.3em]
+    \item if $c_{p_1} + c_{p_2} \ge 3$, then~\eqref{eq:zgroup-singleton} gives $f(G_0) \ge 1 + 3 = 4$;
+    \item if $c_{p_1} = c_{p_2} = 1$, then for each $i \in \{1, 2\}$ we must have $\tau(m_{p_i}) = 2$ (so $m_{p_i}$ is prime) and $p_i^{a_{p_i}} - 1 = m_{p_i} \mid (p_i - 1)$, forcing $a_{p_i} = 1$ and $p_i - 1 = m_{p_i}$ prime; the only prime $p_i$ with $p_i - 1$ prime is $p_i = 3$, contradicting $p_1 \neq p_2$.
+  \end{itemize}
+  Therefore $f(G_0) \ge 4$ whenever $u_0$ has at least two distinct prime factors.
+  \item If $u_0 = p^a$ is a single prime power, then~\eqref{eq:zgroup-primepow} gives the exact integer value
+  \[
+    f(G_0) = 1 + c_p \in \Z_{\ge 2},
+    \qquad
+    c_p = \bigl(\tau(m_p) - 1\bigr) \frac{p^a - 1}{m_p} \in \Z_{\ge 1}.
+  \]
+  Hence $f(G) \in \{1, 2, 3\}$ or $f(G) \ge 4$, proving~(1).
+\end{itemize}
+Now solve $c_p = 1$ and $c_p = 2$:
+\begin{itemize}[leftmargin=1.5em]
+  \item $c_p = 1 \iff \tau(m_p) = 2$ and $p^a - 1 = m_p$.
+  Since $m_p \mid (p - 1)$ and $p^a - 1 \ge p - 1$, this forces $a = 1$ and $m_p = p - 1$ prime, hence $p = 3$ and $m_3 = 2$.
+  Thus $v_0 = 2^k$ ($k \ge 1$), $r_0 \equiv -1 \pmod{3}$, and $G \cong (\Z/3\Z \rtimes_{-1} \Z/2^k\Z) \times \Z/m\Z$ with $\gcd(m, 6) = 1$. This proves~(2).
+  \item $c_p = 2$ occurs in exactly two factorizations:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+    \item $\tau(m_p) - 1 = 1$ and $(p^a - 1)/m_p = 2$: then $m_p = q$ is prime and $p^a - 1 = 2q$.
+    Because $q \mid (p - 1)$, we have $p^a - 1 = 2q \le 2(p - 1)$.
+    Since $p^a - 1 \ge p^2 - 1 = (p + 1)(p - 1) > 2(p - 1)$ for every $a \ge 2$ and $p \ge 2$, this forces $a = 1$ and hence $p = 2q + 1$ (giving $G_0 \cong \Z/p\Z \rtimes_r \Z/q^k\Z$ with $k \ge 1$ and $\ord(r) = q$).
+    \item $\tau(m_p) - 1 = 2$ and $(p^a - 1)/m_p = 1$: then $m_p = p^a - 1 \mid (p - 1)$ forces $a = 1$ and $m_p = p - 1$ with $\tau(p - 1) = 3$.
+    A positive integer has exactly $3$ divisors if and only if it is the square of a prime, so $p - 1 = \ell^2$ for a prime $\ell$.
+    Since $p$ is odd (as $m_p > 1$), $\ell^2$ is even, so $\ell = 2$, $p = 5$, $m_5 = 4$, and $v_0 = 2^k$ ($k \ge 2$).
+    Moreover, both order-$4$ units $2, 3 \in (\Z/5\Z)^\times$ yield isomorphic groups (via $b \mapsto -b$ on $\Z/2^k\Z$), so $G \cong (\Z/5\Z \rtimes_{r_5} \Z/2^k\Z) \times \Z/m\Z$ with $k \ge 2$ and $\gcd(m, 10) = 1$.
+  \end{enumerate}
+  This proves~(3). \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Coprime Semidirect Products, Sylow \texorpdfstring{$2$}{2}-Subgroups, and Centerless Subgroups}\label{sec:semidirect-sylow-simple}
+
+In this section we prove Theorems~\ref{thm:semidirect}, \ref{thm:cyclic-maximal}, and~\ref{thm:simple}, together with the boundary witness evaluations in Proposition~\ref{prop:witnesses}.
+
+\subsection{Coprime semidirect monotonicity and nontrivial \texorpdfstring{$p$}{p}-group action}\label{subsec:semidirect}
+
+Given an internal coprime semidirect product $G = K \rtimes P$ ($K \trianglelefteq G$, $K \cap P = 1$, $KP = G$, $\gcd(|K|, |P|) = 1$), define the \emph{coprime-direct subgroup family}
+\[
+  \cS_{\mathrm{dir}}(K, P) = \bigl\{(L \vee J)^t : L \le P \text{ noncyclic},\; J \le C_K(L),\; t \in K\bigr\}.
+\]
+
+\begin{proposition}[Coprime-direct subgroup lower bound and monotonicity]\label{prop:coprime-direct}
+Let $G = K \rtimes P$ with $K \trianglelefteq G$, $K \cap P = 1$, $KP = G$, and $\gcd(|K|, |P|) = 1$.
+Then every $M \in \cS_{\mathrm{dir}}(K, P)$ is noncyclic with noncyclic image in $G/K$, and
+\begin{equation}\label{eq:coprime-direct-sum}
+  |K| \cdot S_{\mathrm{nc}}(P) \le \sum_{M \in \cS_{\mathrm{dir}}(K, P)} |\Aut(M)|.
+\end{equation}
+In particular, $f(P) \le f(G)$.
+\end{proposition}
+
+\begin{proof}
+For $M = (L \vee J)^t$ with $L \le P$ noncyclic, $J \le C_K(L)$, and $t \in K$, the projection $G \to G/K$ sends $M$ onto the image of $L$, which is isomorphic to $L$ and hence noncyclic; therefore $M$ itself is noncyclic.
+For a fixed noncyclic $L \le P$, observe that $N_K(L) = C_K(L)$: for any $n \in N_K(L)$ and $\ell \in L$, the commutator $[n, \ell] = n \ell n^{-1} \ell^{-1}$ lies in $K$ (since $K \trianglelefteq G$) and in $L$ (since $n \in N_K(L)$), hence $[n, \ell] \in K \cap L = 1$.
+Because $M \cap K = J^t$ and the elements of $M$ of order dividing $|P|$ form precisely $L^t$ (as $\gcd(|K|, |P|) = 1$ and $L$ centralizes $J$), $M$ uniquely determines $L$ (as the image of $M$ in $G/K \cong P$), the coset $t C_K(L) \in K/C_K(L)$ (since $L^{t_1} = L^{t_2} \iff t_2^{-1} t_1 \in N_K(L) = C_K(L)$), and $J \le C_K(L)$ (once a fixed representative $t$ of each coset is chosen).
+Thus the map $(L, t C_K(L), J) \mapsto (L \vee J)^t$ is injective on triples with $L \le P$ noncyclic, $t C_K(L) \in K/C_K(L)$, and $J \le C_K(L)$.
+Since $(L \vee J)^t \cong L \times J$ with coprime orders, $|\Aut((L \vee J)^t)| = |\Aut(L)| \cdot |\Aut(J)|$.
+Summing over all noncyclic $L \le P$, all $|K|/|C_K(L)|$ cosets $t C_K(L)$, and all $J \le C_K(L)$ gives
+\begin{align*}
+  \sum_{M \in \cS_{\mathrm{dir}}(K, P)} |\Aut(M)|
+  &= \sum_{\substack{L \le P \\ L \text{ noncyclic}}} \frac{|K|}{|C_K(L)|} \cdot |\Aut(L)| \cdot S(C_K(L)) \\
+  &\ge \sum_{\substack{L \le P \\ L \text{ noncyclic}}} |K| \cdot |\Aut(L)|
+  = |K| \cdot S_{\mathrm{nc}}(P),
+\end{align*}
+using $S(C_K(L)) \ge |C_K(L)|$.
+Dividing by $|G| = |K||P|$ yields $f(P) = 1 + S_{\mathrm{nc}}(P)/|P| \le 1 + S_{\mathrm{nc}}(G)/|G| = f(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:semidirect}]
+Part~(1) is Proposition~\ref{prop:coprime-direct}.
+For~(2), suppose $P$ is a noncyclic $p$-group acting nontrivially on $K$.
+If $f(P) \ge 3$, then Theorem~\ref{thm:pgroups}(2) gives $f(P) > 3$, and part~(1) yields $f(G) \ge f(P) > 3$.
+Suppose now that $f(P) < 3$.
+By Theorem~\ref{thm:pgroups}(1), $p = 2$ and $P$ is either $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$) or $M_{2^n}$ ($n \ge 4$); in both cases~\eqref{eq:abelian-rank2}--\eqref{eq:modular-exact} give $S_{\mathrm{nc}}(P) = 2|P| - 2$, and $|K|$ is odd.
+Thus Proposition~\ref{prop:coprime-direct} already yields
+\begin{equation}\label{eq:sdir-deficit}
+  \sum_{M \in \cS_{\mathrm{dir}}(K, P)} |\Aut(M)| \ge |K|(2|P| - 2) = 2|G| - 2|K|.
+\end{equation}
+
+Choose $x \in P$ of minimal order $2^c$ ($c \ge 1$) not centralizing $K$, and choose $k_0 \in K$ with $x k_0 \neq k_0 x$.
+By minimality of $\ord(x)$, $x^2$ centralizes $K$.
+Therefore $w = k_0^{-1} x k_0 x^{-1} \in K \setminus \{1\}$ satisfies $x w x^{-1} = w^{-1}$.
+Pick an odd prime $q \mid \ord(w)$ and set $y = w^{\ord(w)/q} \in K$; then $\ord(y) = q$ and $x y x^{-1} = y^{-1}$.
+Let $H_0 = \langle y, x \rangle \cong \Z/q\Z \rtimes_{-1} \Z/2^c\Z$, $C_0 = C_K(H_0)$, and $N_0 = N_K(H_0)$.
+We verify three elementary facts:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $|\Aut(H_0)| \ge q(q - 1) 2^{c-1}$ (sending $y \mapsto y^a$ for $a \in (\Z/q\Z)^\times$ and $x \mapsto y^b x^d$ for $b \in \Z/q\Z$ and odd $d \in (\Z/2^c\Z)^\times$ preserves all defining relations).
+  \item $2|N_0| \le q(q - 1)|C_0|$: conjugation by $N_0$ preserves $Y = H_0 \cap K = \langle y \rangle$, defining a homomorphism $\alpha \colon N_0 \to \Aut(Y) \cong (\Z/q\Z)^\times$.
+  Since $|N_0|$ divides $|K|$ (which is odd) while $q - 1$ is even, $|\im(\alpha)| \mid (q - 1)/2$, so $2|\im(\alpha)| \le q - 1$.
+  On $\ker(\alpha) = C_{N_0}(Y)$, the commutator map $\psi(k) = k x k^{-1} x^{-1}$ takes values in $Y$ (since $k \in N_0$ normalizes $H_0$ and $H_0 \cap K = Y$) and is a group homomorphism because $\ker(\alpha)$ centralizes $Y$; its kernel centralizes both $y$ and $x$, hence lies in $C_0$.
+  Thus $|\ker(\alpha)| \le |Y|\cdot |C_0| = q|C_0|$, and multiplying gives $2|N_0| = |\ker(\alpha)| \cdot 2|\im(\alpha)| \le q(q - 1)|C_0|$.
+  \item Fix a transversal $T$ of left coset representatives for $N_0 = N_K(H_0)$ in $K$, and define the extra subgroup family
+  \[
+    \cS_{\mathrm{ext}} = \bigl\{(H_0 \vee J)^t : t \in T,\; J \le C_0\bigr\}.
+  \]
+  Because $x$ and $y x$ both have $2$-power order dividing $|P|$ and generate $H_0$, while $J \le C_0$ has odd order commuting with $H_0$ and $H_0 \cap C_0 = 1$ (any $u \in \langle y \rangle$ commuting with $x$ satisfies $u = u^{-1}$, hence $u = 1$ as $q$ is odd), the subgroup generated by elements of order dividing $|P|$ inside $(H_0 \vee J)^t$ is exactly $H_0^t$.
+  Thus $(H_0 \vee J)^t$ uniquely determines $H_0^t$, hence the coset $t N_0$ and therefore the chosen representative $t \in T$; conjugating back by $t^{-1}$ yields $H_0 \vee J$, and intersecting with $C_0$ recovers $J = (H_0 \vee J) \cap C_0$ (as $H_0 \cap C_0 = 1$).
+  Therefore $(t, J) \mapsto (H_0 \vee J)^t$ is injective on $T \times \{J \le C_0\}$, every $M \in \cS_{\mathrm{ext}}$ is noncyclic (since $H_0$ is non-abelian), $|\Aut((H_0 \vee J)^t)| = |\Aut(H_0 \times J)| \ge |\Aut(H_0)| \cdot |\Aut(J)|$ (via componentwise automorphisms $(\alpha, \beta)$), and every $M \in \cS_{\mathrm{ext}}$ projects onto the cyclic subgroup $\langle x \rangle \le P$ in $G/K$.
+\end{enumerate}
+Summing over all $(t, J) \in T \times \{J \le C_0\}$ and using $S(C_0) \ge |C_0|$, (a), and (b) yields
+\begin{equation}\label{eq:sext-bound}
+  \sum_{M \in \cS_{\mathrm{ext}}} |\Aut(M)|
+  \ge \frac{|K|}{|N_0|} \cdot |\Aut(H_0)| \cdot |C_0|
+  \ge \frac{|K|}{|N_0|} \cdot q(q - 1) 2^{c-1} \cdot |C_0|
+  \ge 2^{c} |K| \ge 2|K|.
+\end{equation}
+Finally, the three sets $\cS_{\mathrm{dir}}(K, P)$, $\cS_{\mathrm{ext}}$, and $\{G\}$ are pairwise disjoint subsets of the noncyclic subgroups of $G$: every $M \in \cS_{\mathrm{dir}}(K, P)$ projects to a noncyclic subgroup of $G/K$ whereas every $M \in \cS_{\mathrm{ext}}$ projects to a cyclic subgroup of $G/K$; $G \notin \cS_{\mathrm{ext}}$ because $G/K \cong P$ is noncyclic; and $G \notin \cS_{\mathrm{dir}}(K, P)$ because $G = (L \vee J)^t$ with $[L, J] = 1$ would force $P$ to centralize $K$.
+Combining~\eqref{eq:sdir-deficit}, \eqref{eq:sext-bound}, and $|\Aut(G)| \ge 4$ gives
+\[
+  S_{\mathrm{nc}}(G) \ge (2|G| - 2|K|) + 2|K| + 4 = 2|G| + 4 > 2|G|,
+\]
+so $f(G) > 3$.
+\end{proof}
+
+\subsection{Local normalizer towers, Frobenius complements, and cyclic-maximal Sylow \texorpdfstring{$2$}{2}-subgroups}\label{subsec:cyclic-maximal}
+
+To analyze finite groups $G$ that do \emph{not} admit a normal $2$-complement, we introduce a local normalizer-tower lower bound that lifts local subgroup counts inside $N_G(Q)$ to $G$.
+
+\begin{definition}[Local normalizer tower]\label{def:local-tower}
+For any $2$-subgroup $Q \le G$, define its \emph{local normalizer tower} and \emph{conjugate tower} by
+\[
+  \cL(Q) = \{M \le G : Q \le M \le N_G(Q),\; [M : Q] \text{ odd}\},
+  \qquad
+  \cT(Q) = \bigcup_{g \in G} \cL(Q^g),
+\]
+and set
+\[
+  \Phi_2(Q) = \frac{1}{|N_G(Q)|} \sum_{M \in \cL(Q)} |\Aut(M)|.
+\]
+\end{definition}
+
+\begin{lemma}[Single and double local normalizer-tower bounds]\label{lem:local-tower}
+Let $G$ be a finite group.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item For every noncyclic $2$-subgroup $Q \le G$, $f(G) \ge 1 + \Phi_2(Q)$.
+  \item If $Q_1, Q_2 \le G$ are noncyclic $2$-subgroups with $|Q_1| \neq |Q_2|$, then $\cT(Q_1) \cap \cT(Q_2) = \varnothing$ and hence $f(G) \ge 1 + \Phi_2(Q_1) + \Phi_2(Q_2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $M \in \cL(Q)$, then $Q \trianglelefteq M$ is a $2$-group of odd index in $M$, so $Q$ is the \emph{unique} Sylow $2$-subgroup of $M$.
+Therefore $M \in \cL(Q_1) \cap \cL(Q_2)$ for $2$-subgroups $Q_1, Q_2$ forces $Q_1 = Q_2$.
+In particular, the sets $\cL(Q^g)$ ($g \in G / N_G(Q)$) are pairwise disjoint, have identical automorphism sums by conjugation invariance, and consist solely of noncyclic subgroups whenever $Q$ is noncyclic.
+Summing over the $[G : N_G(Q)] = |G| / |N_G(Q)|$ distinct conjugates of $Q$ gives
+\[
+  \sum_{M \in \cT(Q)} |\Aut(M)| = \frac{|G|}{|N_G(Q)|} \sum_{M \in \cL(Q)} |\Aut(M)| = |G| \cdot \Phi_2(Q).
+\]
+This yields~(1).
+If $|Q_1| \neq |Q_2|$, then no conjugate of $Q_1$ can equal a conjugate of $Q_2$, so $\cT(Q_1)$ and $\cT(Q_2)$ are disjoint by uniqueness of the normal Sylow $2$-subgroup of~$M$, giving~(2).
+\end{proof}
+
+Next we compute the exact automorphism orders of the cyclic-odd extensions of $V_4$ and $Q_8$ and deduce the local tower bounds needed for Theorem~\ref{thm:cyclic-maximal}.
+
+\begin{lemma}[Automorphisms of $V_4 \rtimes \Z/m\Z$ and $Q_8 \rtimes \Z/m\Z$]\label{lem:v4-q8-aut}
+Let $m \ge 3$ be an odd integer divisible by~$3$, and let $Q \rtimes \Z/m\Z$ ($Q \in \{V_4, Q_8\}$) be the semidirect product in which a generator $b$ of $\Z/m\Z$ acts on $Q$ by an automorphism $\sigma \in \Aut(Q)$ of order~$3$ (cycling the three involutions of $V_4$, or cycling $i \mapsto j \mapsto k \mapsto i$ in $Q_8$).
+Then
+\[
+  |\Aut(V_4 \rtimes \Z/m\Z)| = 12\,\varphi(m)
+  \qquad\text{and}\qquad
+  |\Aut(Q_8 \rtimes \Z/m\Z)| = 12\,\varphi(m).
+\]
+\end{lemma}
+
+\begin{proof}
+In both cases $Q$ is the unique (hence characteristic) Sylow $2$-subgroup of $E = Q \rtimes \langle b \rangle$, so any automorphism $\phi \in \Aut(E)$ restricts to $\alpha \in \Aut(Q)$ and sends $b \mapsto q b^d$ for some $q \in Q$ and $d \in (\Z/m\Z)^\times$.
+Write $\epsilon \in \{1, -1\} \bmod 3$ for the residue class of $d \bmod 3$.
+The defining relations $b x b^{-1} = \sigma(x)$ ($x \in Q$) and $b^m = 1$ are preserved if and only if
+\begin{equation}\label{eq:q-aut-cond}
+  \alpha \sigma \alpha^{-1} = \Inn(q)\,\sigma^\epsilon
+  \qquad\text{and}\qquad
+  (q b^d)^m = 1.
+\end{equation}
+Since $b^d q b^{-d} = \sigma^\epsilon(q)$ and $\sigma^{3\epsilon} = \mathrm{id}$, we have $(q b^d)^3 = \bigl(q\,\sigma^\epsilon(q)\,\sigma^{2\epsilon}(q)\bigr) b^{3d}$ with $b^{3d}$ centralizing $Q$.
+Raising to the odd power $m/3$ yields $(q b^d)^m = \bigl(q\,\sigma^\epsilon(q)\,\sigma^{2\epsilon}(q)\bigr)^{m/3}$; because $Q$ is a $2$-group and $m/3$ is odd, $(q b^d)^m = 1$ holds if and only if the norm condition
+\begin{equation}\label{eq:q-norm-cond}
+  q\,\sigma^\epsilon(q)\,\sigma^{2\epsilon}(q) = 1
+\end{equation}
+holds in $Q$.
+Because the reduction $(\Z/m\Z)^\times \to (\Z/3\Z)^\times$ is surjective (as $3 \mid m$), each fixed $\epsilon \in \{1, -1\} \bmod 3$ admits exactly $\varphi(m)/2$ lifts $d \in (\Z/m\Z)^\times$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case $Q = V_4$:} here $\Inn(q) = \mathrm{id}$, so the first relation of~\eqref{eq:q-aut-cond} becomes $\alpha \sigma \alpha^{-1} = \sigma^\epsilon$, which uniquely determines $\epsilon$ for each of the $6$ choices of $\alpha \in \Aut(V_4) \cong S_3$.
+  Moreover, $q\,\sigma^\epsilon(q)\,\sigma^{2\epsilon}(q) = 1$ holds for every $q \in V_4$ (trivially for $q = 1$, and as the product of all three involutions for $q \neq 1$).
+  Thus all $6$ choices of $\alpha$, all $4$ choices of $q \in V_4$, and all $\varphi(m)/2$ lifts of $d$ yield automorphisms, giving $|\Aut(V_4 \rtimes \Z/m\Z)| = 6 \cdot 4 \cdot \varphi(m)/2 = 12\,\varphi(m)$.
+  \item \emph{Case $Q = Q_8$:} here $\Aut(Q_8) \cong S_4$ has normal subgroup $\Inn(Q_8) \cong V_4$ with quotient $S_4 / V_4 \cong S_3$, and $\sigma$ projects to a $3$-cycle in $S_3$.
+  For each of the $24$ choices of $\alpha \in \Aut(Q_8)$, reducing $\alpha \sigma \alpha^{-1} = \Inn(q)\,\sigma^\epsilon$ modulo $\Inn(Q_8)$ uniquely determines $\epsilon \in \{1, -1\} \bmod 3$ (namely $\epsilon = 1$ if $\alpha \in A_4$ and $\epsilon = -1$ if $\alpha \notin A_4$) and uniquely determines $\Inn(q) = \alpha \sigma \alpha^{-1} \sigma^{-\epsilon} \in \Inn(Q_8)$, which fixes $q$ up to sign $\{q, -q\} \subset Q_8$.
+  For every $q \in Q_8$, the norm product $N_\epsilon(q) := q\,\sigma^\epsilon(q)\,\sigma^{2\epsilon}(q)$ lies in $\{\pm 1\}$ (for $q = \pm 1$, $N_\epsilon(\pm 1) = \pm 1$; for $q \in \{\pm i, \pm j, \pm k\}$, the three factors form a cyclic permutation of $\{i, j, k\}$ up to a common sign, and $ijk = -1$, $ikj = +1$), and satisfies $N_\epsilon(-q) = -N_\epsilon(q)$.
+  Therefore exactly one element of the coset $\{q, -q\}$ satisfies~\eqref{eq:q-norm-cond}.
+  Hence each of the $24$ choices of $\alpha$ uniquely determines $(q, \epsilon)$, leaving $\varphi(m)/2$ choices for $d$, giving $|\Aut(Q_8 \rtimes \Z/m\Z)| = 24 \cdot \varphi(m)/2 = 12\,\varphi(m)$. \qedhere
+\end{itemize}
+\end{proof}
+
+We now record the local tower estimates used inside Theorem~\ref{thm:cyclic-maximal}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Central-complement bound:} if $Q \le G$ is a $2$-subgroup and $N_G(Q) = Q \times H$ for an odd-order complement $H \le C_G(Q)$, then every subgroup $Q \times L$ ($L \le H$ cyclic) belongs to $\cL(Q)$ with $|\Aut(Q \times L)| = |\Aut(Q)| \cdot \varphi(|L|)$ (since $\gcd(|Q|, |L|) = 1$), and $L = (Q \times L) \cap H$ recovers $L$ injectively.
+  Summing over all cyclic $L \le H$ gives
+  \begin{equation}\label{eq:tower-central}
+    \Phi_2(Q)
+    \ge \frac{|\Aut(Q)| \sum_{L \le H \text{ cyclic}} \varphi(|L|)}{|Q|\cdot |H|}
+    = \frac{|\Aut(Q)|}{|Q|}.
+  \end{equation}
+  In particular, if $P \in \mathrm{Syl}_2(G)$ and $\Aut(P)$ is a $2$-group, then $P \trianglelefteq N_G(P)$ has odd index, so by Schur--Zassenhaus $N_G(P) = P \rtimes H$ with $|H|$ odd; because $\Aut(P)$ is a $2$-group, the conjugation map $H \to \Aut(P)$ is trivial, whence $N_G(P) = P \times H$ and~\eqref{eq:tower-central} yields $\Phi_2(P) \ge |\Aut(P)|/|P|$.
+  \item \emph{$V_4$ local tower bound:} suppose $Q \le G$ has $Q \cong V_4$, $N_G(Q)/C_G(Q)$ is not a $2$-group, and $8 \nmid |C_G(Q)|$.
+  Since $N_G(Q)/C_G(Q) \hookrightarrow \Aut(V_4) \cong S_3$ is not a $2$-group, $|N_G(Q)/C_G(Q)| \in \{3, 6\}$, and $N_G(Q)/C_G(Q)$ contains the unique order-$3$ subgroup $A_3 \le S_3$.
+  Let $N_0 \le N_G(Q)$ be the preimage of $A_3$; then $|N_0| = 3|C_G(Q)|$, $[N_G(Q) : N_0] \in \{1, 2\}$ (with $N_0 = N_G(Q)$ whenever $2 \nmid |N_G(Q)/C_G(Q)|$), and $Q \le C_G(Q) \le N_0$.
+  Because $8 \nmid |C_G(Q)|$ and $|Q| = 4$, the index $[N_0 : Q] = 3|C_G(Q)|/4$ is odd, so by Schur--Zassenhaus $N_0 = Q \rtimes H_0$ with $|H_0|$ odd and $H_0 \not\le C_G(Q)$ (since $|N_0| = 3|C_G(Q)|$).
+  Put $K_0 = H_0 \cap C_G(Q)$; because $H_0/K_0 \hookrightarrow \Aut(V_4) \cong S_3$ is nontrivial of odd order, $[H_0 : K_0] = 3$, i.e., $|H_0| = 3|K_0|$.
+  For every cyclic $L \le H_0$, $M_L := Q \rtimes L \in \cL(Q)$ uniquely determines $L = M_L \cap H_0$: if $L \le K_0$ then $M_L \cong V_4 \times L$ has $|\Aut(M_L)| = 6\,\varphi(|L|)$, while if $L \not\le K_0$ then $3 \mid |L|$ and $L$ acts via an order-$3$ automorphism of $V_4$, so Lemma~\ref{lem:v4-q8-aut} gives $|\Aut(M_L)| = 12\,\varphi(|L|)$.
+  Summing over all cyclic $L \le H_0$ via $\sum_{L \le H_0 \text{ cyclic}} \varphi(|L|) = |H_0|$ and $\sum_{L \le K_0 \text{ cyclic}} \varphi(|L|) = |K_0|$ yields
+  \[
+    \sum_{M \in \cL(Q)} |\Aut(M)|
+    \ge 6|K_0| + 12(|H_0| - |K_0|)
+    = 30|K_0| = 10|H_0| = \frac{5}{2}\,|N_0|.
+  \]
+  Hence $\Phi_2(Q) \ge 5/2$ when $2 \nmid |N_G(Q)/C_G(Q)|$, and $\Phi_2(Q) \ge 5/4$ in general.
+  \item \emph{$Q_8$ local tower bound:} suppose $Q \le G$ has $Q \cong Q_8$, $N_G(Q)/C_G(Q)$ is not a $2$-group, and $4 \nmid |C_G(Q)|$.
+  Let $A_4 \trianglelefteq \Aut(Q_8) \cong S_4$ be the unique index-$2$ subgroup (preimage of $A_3 \le \Aut(Q_8/Z(Q_8)) \cong S_3$, containing $\Inn(Q_8) \cong V_4$), and let $N_0 \le N_G(Q)$ be the preimage of $A_4$ in $N_G(Q)$.
+  Then $[N_G(Q) : N_0] \mid 2$, $Q \le N_0$ (as $Q$ acts on itself by inner automorphisms), and $|N_0|$ divides $12|C_G(Q)|$.
+  Since $4 \nmid |C_G(Q)|$, we have $16 \nmid 12|C_G(Q)|$, so $16 \nmid |N_0|$ and hence $[N_0 : Q]$ is odd.
+  By Schur--Zassenhaus, $N_0 = Q \rtimes H_0$ with $|H_0|$ odd.
+  Since $N_G(Q)/C_G(Q)$ is not a $2$-group, $3 \mid |N_G(Q)/C_G(Q)|$; because $[N_G(Q) : N_0] \mid 2$, we have $3 \mid |N_0/C_G(Q)|$, whereas $Q$ acts on itself as a $2$-group, forcing $H_0 \not\le C_G(Q)$.
+  Putting $K_0 = H_0 \cap C_G(Q)$, the odd-order quotient $H_0/K_0 \hookrightarrow S_4$ has order~$3$, so $|H_0| = 3|K_0|$.
+  For every cyclic $L \le H_0$, $M_L := Q \rtimes L \in \cL(Q)$ has $|\Aut(M_L)| = 24\,\varphi(|L|)$ if $L \le K_0$ and $|\Aut(M_L)| = 12\,\varphi(|L|)$ if $L \not\le K_0$ by Lemma~\ref{lem:v4-q8-aut}.
+  Summing over all cyclic $L \le H_0$ yields
+  \[
+    \sum_{M \in \cL(Q)} |\Aut(M)|
+    \ge 24|K_0| + 12(|H_0| - |K_0|)
+    = 48|K_0| = 16|H_0| = 2|N_0|.
+  \]
+  Hence $\Phi_2(Q) \ge 2$ when $N_0 = N_G(Q)$, and $\Phi_2(Q) \ge 1$ in general (as $[N_G(Q) : N_0] \le 2$).
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cyclic-maximal}]
+\textbf{(1)} We invoke Frobenius's normal $p$-complement theorem~\cite{Frobenius1901,Robinson1996,Isaacs2008} (see~\cite[Theorem~10.3.2]{Robinson1996}, \cite[Theorem~5.26]{Isaacs2008}): a finite group $G$ with $P \in \mathrm{Syl}_p(G)$ fails to have a normal $p$-complement if and only if there exists a nontrivial subgroup $Q \le P$ such that $N_G(Q)/C_G(Q)$ is not a $p$-group (which, since $N_G(Q)/C_G(Q) \hookrightarrow \Aut(Q)$, can occur only when $\Aut(Q)$ is not a $p$-group).
+Suppose $p = 2$ and $P$ is either $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$) or $M_{2^n}$ ($n \ge 4$).
+Every subgroup $Q \le P$ is either cyclic, $\Z/2^j\Z \times \Z/2\Z$ ($j \ge 1$), or $M_{2^m}$ ($m \ge 4$).
+For cyclic $2$-groups, $|\Aut(Q)|$ is a power of~$2$; for $M_{2^m}$ ($m \ge 4$), $|\Aut(M_{2^m})| = 2^m$; and for $\Z/2^j\Z \times \Z/2\Z$ ($j \ge 2$), the generator $(1, 0)$ can map to any of the $2^j$ elements of order $2^j$ while $(0, 1)$ can map to either of the $2$ involutions outside $\langle (2^{j-1}, 0) \rangle$, giving $|\Aut(\Z/2^j\Z \times \Z/2\Z)| = 2^{j+1}$.
+Hence the only subgroup $Q \le P$ whose automorphism group is not a $2$-group is $Q = \Omega_1(P) \cong V_4$.
+
+Suppose for contradiction that $N_G(Q)/C_G(Q)$ is not a $2$-group; since $|\Aut(Q)| = 6$, we have $3 \mid |N_G(Q)/C_G(Q)|$.
+Set $S = P \cap C_G(Q) = C_P(Q)$.
+If $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$), then $S = P \cong \Z/2^k\Z \times \Z/2\Z$; if $P \cong M_{2^n}$ ($n \ge 4$), then $Q = \langle x^{2^{n-2}}, y \rangle$ and $y x y^{-1} = x^{1 + 2^{n-2}} \neq x$, so $S = C_P(Q) = \langle x^2, y \rangle \cong \Z/2^{n-2}\Z \times \Z/2\Z$ with $n - 2 \ge 2$ and $[P : S] = 2$.
+We claim that $S \in \mathrm{Syl}_2(C_G(Q))$ in both cases: when $S = P$ this is immediate since $P \in \mathrm{Syl}_2(G)$, and when $P \cong M_{2^n}$, if $S$ were not a Sylow $2$-subgroup of $C_G(Q)$ then $C_G(Q)$ would contain a $2$-subgroup $T$ of order $|P| = 2^n$, whence $T \in \mathrm{Syl}_2(G)$ satisfies $T \cong M_{2^n}$ and $Q \le Z(T)$, contradicting the fact that $Z(M_{2^n}) = \langle x^2 \rangle$ is cyclic.
+Because $C_G(Q) \trianglelefteq N_G(Q)$ and $S \in \mathrm{Syl}_2(C_G(Q))$, the Frattini argument gives $N_G(Q) = C_G(Q) \cdot N_{N_G(Q)}(S)$.
+Choose $\alpha \in N_G(Q)/C_G(Q)$ of order~$3$; by Frattini, $\alpha$ is induced by conjugation by an element $w \in N_{N_G(Q)}(S)$.
+Then conjugation by $w$ defines an automorphism $\beta \in \Aut(S)$ whose restriction to $Q \le S$ is $\alpha$ of order~$3$, so $3 \mid \ord(\beta) \mid |\Aut(S)|$.
+Yet $S \cong \Z/2^m\Z \times \Z/2\Z$ with $m \ge 2$ has $|\Aut(S)| = 2^{m+1}$, a contradiction.
+Therefore $N_G(Q)/C_G(Q)$ is a $2$-group for every $Q \le P$, and Frobenius's theorem yields a normal $2$-complement.
+
+\textbf{(2)} Suppose $G$ has no normal $2$-complement.
+By~(1), the cases $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 2$) and $P \cong M_{2^n}$ ($n \ge 4$) are vacuous.
+Notice that for any $2$-subgroup $Q' \le G$ and any $2$-subgroup $S \le C_G(Q')$, the product $S Q'$ is a $2$-subgroup of $G$ (since $S$ centralizes $Q'$), hence $(S Q')^g \le P$ for some $g \in G$, giving $|S| \le |C_P((Q')^g)|$; thus a uniform upper bound on $|C_P(R)|$ over all $R \le P$ isomorphic to $Q'$ bounds the $2$-part of $|C_G(Q')|$.
+We treat the remaining four families via Lemma~\ref{lem:local-tower}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{$P \cong V_4$:} Since $P \in \mathrm{Syl}_2(G)$ is abelian of order~$4$, we have $8 \nmid |C_G(P)|$ and $[N_G(P) : C_G(P)]$ is odd.
+  By Burnside's normal $2$-complement theorem, since $G$ has no normal $2$-complement, $N_G(P)/C_G(P)$ is nontrivial (hence of order~$3$, not a $2$-group).
+  The $V_4$ local tower bound gives $\Phi_2(P) \ge 5/2$, so $f(G) \ge 1 + 5/2 = 7/2 \ge 3$.
+  \item \emph{$P \cong D_{2^n}$ ($n \ge 3$):} By Proposition~\ref{prop:dqsd}(1), $|\Aut(P)| = 2^{2n-3}$ is a power of~$2$, so~\eqref{eq:tower-central} gives $\Phi_2(P) \ge 2^{n-3}$.
+  For $n \ge 4$, $\Phi_2(P) \ge 2$, yielding $f(G) \ge 3$.
+  For $n = 3$ ($P \cong D_8$), $\Phi_2(P) \ge 1$; since $G$ has no normal $2$-complement, Frobenius's theorem produces $Q' \le P$ with $N_G(Q')/C_G(Q')$ not a $2$-group.
+  Every subgroup of $D_8$ is cyclic, $V_4$, or $D_8$, so $Q' \cong V_4$ (order~$4$).
+  Every $V_4$-subgroup $R \le D_8$ is self-centralizing ($C_{D_8}(R) = R$ of order~$4$), so the Sylow-embedding observation above forces $8 \nmid |C_G(Q')|$.
+  Thus $\Phi_2(Q') \ge 5/4$, and Lemma~\ref{lem:local-tower}(2) (with $|P| = 8 \neq 4 = |Q'|$) gives $f(G) \ge 1 + 1 + 5/4 = 13/4 \ge 3$.
+  \item \emph{$P \cong Q_{2^n}$ ($n \ge 3$):} For $n \ge 4$, $|\Aut(P)| = 2^{2n-3}$ is a power of~$2$, so~\eqref{eq:tower-central} gives $\Phi_2(P) \ge 2^{n-3} \ge 2$, hence $f(G) \ge 3$.
+  For $n = 3$ ($P \cong Q_8$), since $P \in \mathrm{Syl}_2(G)$, Schur--Zassenhaus gives $N_G(P) = P \rtimes H$ with $|H|$ odd.
+  If $H$ centralizes $P$, then $N_G(P) = P \times H$ and~\eqref{eq:tower-central} directly gives $\Phi_2(P) \ge |\Aut(Q_8)|/8 = 3$; if $H$ acts nontrivially on $P$, then $N_G(P)/C_G(P) \cong A_4$ (so $N_0 = N_G(P)$ in the $Q_8$ local tower bound, or directly $16|H| = 2|N_G(P)|$), giving $\Phi_2(P) \ge 2$.
+  In either case, $f(G) \ge 1 + 2 = 3$.
+  \item \emph{$P \cong SD_{2^n}$ ($n \ge 4$):} By Proposition~\ref{prop:dqsd}(3), $|\Aut(P)| = 2^{2n-4}$ is a power of~$2$, so~\eqref{eq:tower-central} gives $\Phi_2(P) \ge 2^{n-4}$.
+  For $n \ge 5$, $\Phi_2(P) \ge 2$, yielding $f(G) \ge 3$.
+  For $n = 4$ ($P \cong SD_{16} = \langle x, y \mid x^8 = y^2 = 1,\; y x y^{-1} = x^3 \rangle$), $\Phi_2(P) \ge 1$, and Frobenius's theorem yields $Q' \le P$ with $\Aut(Q')$ not a $2$-group.
+  In $SD_{16}$, the elements outside $\langle x \rangle$ are the $4$ involutions $y x^{2w}$ and the $4$ order-$4$ elements $y x^{2w+1}$ (each squaring to $x^4$), so the three maximal subgroups of $SD_{16}$ are $\langle x \rangle \cong \Z/8\Z$, $\langle x^2, y \rangle \cong D_8$, and $\langle x^2, y x \rangle \cong Q_8$.
+  Every proper subgroup of $SD_{16}$ is therefore cyclic, $V_4$, $D_8$, or $Q_8$; among these, only $V_4$ and $Q_8$ have non-$2$-group automorphism groups.
+  Every $V_4$-subgroup $R \le SD_{16}$ is generated by $x^4$ and one involution $y x^{2w}$ and satisfies $C_{SD_{16}}(R) = R$ (order~$4$), forcing $8 \nmid |C_G(Q')|$ and $\Phi_2(Q') \ge 5/4$; the unique $Q_8$-subgroup $R = \langle x^2, y x \rangle$ satisfies $C_{SD_{16}}(R) = \langle x^4 \rangle$ (order~$2$), forcing $4 \nmid |C_G(Q')|$ and $\Phi_2(Q') \ge 1$.
+  In both cases $|Q'| < 16 = |P|$, so Lemma~\ref{lem:local-tower}(2) yields $f(G) \ge 1 + 1 + 1 = 3$.
+\end{itemize}
+
+\textbf{(3)} If $G$ has a normal $2$-complement $K$, then Theorem~\ref{thm:semidirect}(1) and Proposition~\ref{prop:dqsd} yield $f(G) \ge f(P) \ge 7/2 > 3$; if $G$ has no normal $2$-complement, part~(2) gives $f(G) \ge 3$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:witnesses}]
+Parts~(1), (2), and the first half of~(3) follow directly from~\eqref{eq:abelian-rank2}, \eqref{eq:modular-exact}, and~\eqref{eq:zgroup-primepow}.
+
+For $G = V_4 \rtimes \Z/3^k\Z$ ($k \ge 1$, order-$3$ action $\sigma \in \Aut(V_4)$), every subgroup of $G$ whose intersection with $V_4$ has order $1$ or $2$ is cyclic (any $3$-element normalizing an order-$2$ subgroup of $V_4$ must centralize $V_4$, since $\sigma$ has no fixed involution).
+Hence the noncyclic subgroups of $G$ are precisely $V_4 \rtimes L$ for the $k + 1$ subgroups $L \le \Z/3^k\Z$ of order $3^j$ ($0 \le j \le k$).
+For $0 \le j \le k - 1$, $L$ lies in the kernel of the action, so $V_4 \rtimes L \cong V_4 \times \Z/3^j\Z$ has $|\Aut(V_4 \times \Z/3^j\Z)| = 6 \cdot \varphi(3^j)$.
+For $j = k$, Lemma~\ref{lem:v4-q8-aut} gives $|\Aut(G)| = 12\,\varphi(3^k) = 8 \cdot 3^k$.
+Summing over $0 \le j \le k$ gives
+\[
+  S_{\mathrm{nc}}(V_4 \rtimes \Z/3^k\Z)
+  = 6 \sum_{j=0}^{k-1} \varphi(3^j) + 8 \cdot 3^k
+  = 6 \cdot 3^{k-1} + 8 \cdot 3^k
+  = 10 \cdot 3^k
+  = \frac{5}{2}\, |G|,
+\]
+so $f(V_4 \rtimes \Z/3^k\Z) = 1 + 5/2 = 7/2$.
+
+Similarly, for $G = Q_8 \rtimes \Z/3^k\Z$ ($k \ge 1$, order-$3$ action $\sigma \in \Aut(Q_8)$), every proper subgroup of $Q_8$ is cyclic and $\sigma$ normalizes no subgroup of order~$4$ in $Q_8$, so every noncyclic subgroup of $G$ is uniquely $Q_8 \rtimes L$ for $L \le \Z/3^k\Z$ of order $3^j$ ($0 \le j \le k$).
+For $0 \le j \le k - 1$, $Q_8 \rtimes L \cong Q_8 \times \Z/3^j\Z$ has $|\Aut| = 24 \cdot \varphi(3^j)$, summing to $24 \cdot 3^{k-1} = 8 \cdot 3^k$.
+For $j = k$, Lemma~\ref{lem:v4-q8-aut} gives $|\Aut(G)| = 12\,\varphi(3^k) = 8 \cdot 3^k$.
+Therefore
+\[
+  S_{\mathrm{nc}}(Q_8 \rtimes \Z/3^k\Z)
+  = 8 \cdot 3^k + 8 \cdot 3^k
+  = 16 \cdot 3^k
+  = 2\, |G|,
+\]
+and hence $f(Q_8 \rtimes \Z/3^k\Z) = 1 + 2 = 3$.
+\end{proof}
+
+\subsection{Universal centerless-spectrum bound and even-order simple subgroups}\label{subsec:simple}
+
+\begin{lemma}[Automorphisms of $H \times L$ and single centerless class bound]\label{lem:centerless-class}
+Let $G$ be a finite group and $H \le G$ be a nontrivial centerless subgroup ($Z(H) = 1$).
+Define the centerless-product class
+\[
+  \cC(G, H) = \bigl\{H^g \vee L : g \in G,\; L \le C_G(H^g) \text{ cyclic}\bigr\}.
+\]
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item Every $M \in \cC(G, H)$ is noncyclic and satisfies $M / Z(M) \cong H$.
+  \item If $H_1, H_2 \le G$ are nontrivial centerless subgroups with $H_1 \not\cong H_2$, then $\cC(G, H_1) \cap \cC(G, H_2) = \varnothing$.
+  \item $\sum_{M \in \cC(G, H)} |\Aut(M)| \ge |G| \cdot \frac{|\Aut(H)|}{|\im(N_G(H) \to \Aut(H))|} \ge |G|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $M = H^g \vee L \in \cC(G, H)$, since $Z(H^g) = 1$ and $L \le C_G(H^g)$, we have $H^g \cap L = 1$, so $M \cong H^g \times L$, $Z(M) = L$, and $M / Z(M) \cong H^g \cong H$.
+Since $H \neq 1$ and $Z(H) = 1$, $H$ is non-abelian, so $M$ is noncyclic.
+This proves~(1), and~(2) follows immediately since $M / Z(M)$ recovers the isomorphism type of $H$.
+
+For~(3), first note that for any finite groups $H, L$ with $L$ abelian, the map $(\alpha, \beta, \chi) \mapsto \bigl((h, \ell) \mapsto (\alpha(h), \chi(h)\beta(\ell))\bigr)$ injects $\Aut(H) \times \Aut(L) \times \Hom(H, L)$ into $\Aut(H \times L)$, giving
+\[
+  |\Aut(H \times L)| \ge |\Aut(H)| \cdot |\Aut(L)| \cdot |\Hom(H, L)|.
+\]
+Now consider the surjection $\Psi \colon \{(H', L) : H' \text{ conjugate to } H,\; L \le C_G(H') \text{ cyclic}\} \to \cC(G, H)$ sending $(H', L) \mapsto H' \vee L$.
+Fix $M = H_0 \vee L_0 \in \cC(G, H)$.
+For any $(H', L)$ in the fiber $\Psi^{-1}(M)$, we have $L = Z(M) = L_0$, and $H' \le M \cong H_0 \times L_0$ is a complement of $L_0 = Z(M)$ in $M$, so $H'$ is the graph $\{(h, \chi(h)) : h \in H_0\}$ of a unique homomorphism $\chi \in \Hom(H_0, L_0)$.
+Therefore $|\Psi^{-1}(M)| \le |\Hom(H_0, L_0)|$, and summing over the fiber yields
+\[
+  \sum_{(H', L) \in \Psi^{-1}(M)} |\Aut(H')| \cdot |\Aut(L)|
+  \le |\Hom(H_0, L_0)| \cdot |\Aut(H_0)| \cdot |\Aut(L_0)|
+  \le |\Aut(M)|.
+\]
+Summing over all $M \in \cC(G, H)$ and using $\sum_{L \le C_G(H') \text{ cyclic}} |\Aut(L)| = |C_G(H')|$ gives
+\[
+  \sum_{M \in \cC(G, H)} |\Aut(M)|
+  \ge [G : N_G(H)] \cdot |\Aut(H)| \cdot |C_G(H)|
+  = |G| \cdot \frac{|\Aut(H)|}{[N_G(H) : C_G(H)]}
+  \ge |G|,
+\]
+because $N_G(H)/C_G(H)$ embeds into $\Aut(H)$.
+\end{proof}
+
+To apply Lemma~\ref{lem:centerless-class} to even-order non-abelian simple groups without appealing to Feit--Thompson or the classification of finite simple groups, we use an elementary, purely group-theoretic version of the Baer--Suzuki theorem~\cite{Baer1957,Suzuki1965} for involutions.
+
+\begin{lemma}[Elementary Baer--Suzuki theorem for involutions]\label{lem:baer-suzuki}
+Let $G$ be a finite group and $t \in G$ an involution ($\ord(t) = 2$) such that for all $g_1, g_2 \in G$, the product $(g_1 t g_1^{-1})(g_2 t g_2^{-1})$ has $2$-power order.
+Then the normal closure $\langle t^G \rangle$ is a $2$-group.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $|G|$ via an elementary $2$-Zipper argument~\cite{Isaacs2008}.
+Let $G$ be a counterexample of minimal order, so $\langle t^G \rangle$ is not a $2$-group.
+First, $O_2(G) = 1$: if $N = O_2(G) > 1$, then either $t \in N$ (so $\langle t^G \rangle \le N$ is a $2$-group) or the image $\bar{t} \in G/N$ is an involution satisfying the hypothesis in $G/N$, so by minimality $\langle \bar{t}^{G/N} \rangle = \langle t^G \rangle N / N$ is a $2$-group and hence $\langle t^G \rangle \le \langle t^G \rangle N$ is a $2$-group, contradiction.
+Second, $G = \langle t^G \rangle$: if $K = \langle t^G \rangle < G$, then minimality applied to $K$ shows $\langle t^K \rangle$ is a normal $2$-subgroup of $K$; as $K \trianglelefteq G$, every conjugate $t^g$ lies in $K$, so $\langle (t^g)^K \rangle \le O_2(K)$ for all $g \in G$, forcing $K = O_2(K)$ to be a $2$-group, contradiction.
+In particular, $G$ is not a $2$-group, and for every proper subgroup $H < G$ containing a conjugate $t^g$, minimality applied to $H$ shows that $\langle (t^g)^H \rangle$ is a normal $2$-subgroup of $H$, whence $t^g \in O_2(H)$.
+
+Call a subgroup $S \le G$ a \emph{$2$-Zipper subgroup} if $S \neq 1$, $S$ is a $2$-group, and $S \le O_2(H)$ for every proper subgroup $H < G$ containing $S$.
+Observe two immediate properties: (i)~every conjugate $S^g$ of a $2$-Zipper subgroup is a $2$-Zipper subgroup; (ii)~if $S_1, S_2$ are $2$-Zipper subgroups with $\langle S_1, S_2 \rangle < G$, then $T = \langle S_1, S_2 \rangle$ is a $2$-Zipper subgroup (for any $H < G$ containing $T$, both $S_1, S_2 \le O_2(H)$ so $T \le O_2(H)$, and taking $H = T$ shows $T = O_2(T)$ is a $2$-group).
+
+\emph{Claim ($2$-Zipper uniqueness):} every $2$-Zipper subgroup $S \le G$ lies in a unique maximal subgroup of $G$.
+We prove the claim by induction on $|G| - |S|$.
+Suppose for contradiction that $S$ lies in two distinct maximal subgroups $M_1, M_2$ of $G$.
+Since $S \neq 1$ is a $2$-group and $O_2(G) = 1$, $S$ is not normal in $G$, so $N_G(S) < G$; choose a maximal subgroup $M$ of $G$ containing $N_G(S)$.
+At least one $M_0 \in \{M_1, M_2\}$ satisfies $M_0 \neq M$.
+Put $O = O_2(M_0)$ (so $S \le O$ by the Zipper property) and $N = O \cap N_G(S) \le M_0 \cap M$.
+We construct $x \in G$ such that $S^x \neq S$ and $S^x \le N$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If $N = O$, then $M_0 \not\le N_G(S)$ (otherwise $M_0 \le M$, forcing $M_0 = M$ by maximality).
+  Pick $x \in M_0 \setminus N_G(S)$; then $S^x \neq S$, and $S \le O \trianglelefteq M_0$ implies $S^x \le O^x = O = N$.
+  \item If $N < O$, since $O$ is a finite $2$-group, proper subgroups grow under normalizers: $N < N_O(N)$.
+  Pick $x \in N_O(N) \setminus N$; since $x \in O \setminus N$, we have $x \notin N_G(S)$ (so $S^x \neq S$), while $S \le N$ implies $S^x \le N^x = N$.
+\end{itemize}
+In either case, $T = \langle S, S^x \rangle \le N \le M_0 \cap M < G$, and $S^x \neq S$ with $|S^x| = |S|$ forces $|T| > |S|$.
+By~(i) and~(ii), $T$ is a $2$-Zipper subgroup with $|G| - |T| < |G| - |S|$ contained in both $M_0$ and $M$; the induction hypothesis yields $M_0 = M$, contradicting $M_0 \neq M$.
+This proves the claim.
+
+Finally, $S = \langle t \rangle$ is a $2$-Zipper subgroup (since $t \in O_2(H)$ for every $H < G$ containing $t$) and $S < G$ (as $G$ is not a $2$-group), so $S$ lies in a unique maximal subgroup $M$ of $G$.
+For every $g \in G$, the subgroup $W = \langle t, t^g \rangle$ is generated by two involutions whose product $t t^g$ has $2$-power order, so $W$ is a dihedral $2$-group (hence $W < G$) and lies in some maximal subgroup $M'$ of $G$.
+Since $S \le W \le M'$, uniqueness gives $M' = M$, so $t^g \in M$ for every $g \in G$.
+Therefore $G = \langle t^G \rangle \le M < G$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:simple}]
+\textbf{(1)} Let $H_1, \dots, H_k \le G$ be pairwise non-isomorphic nontrivial centerless subgroups.
+By Lemma~\ref{lem:centerless-class}(1)--(2), the classes $\cC(G, H_1), \dots, \cC(G, H_k)$ are pairwise disjoint families of noncyclic subgroups of $G$, and by Lemma~\ref{lem:centerless-class}(3) each contributes at least $|G|$ to $S_{\mathrm{nc}}(G)$.
+Hence $S_{\mathrm{nc}}(G) \ge k |G|$, giving $f(G) = 1 + S_{\mathrm{nc}}(G)/|G| \ge 1 + k$.
+
+\textbf{(2)} Let $T \le G$ be an even-order non-abelian simple subgroup.
+Because $T$ is non-abelian simple, $Z(T) = 1$.
+Because $|T|$ is even, Cauchy's theorem gives an involution $t \in T$.
+Since $T$ is simple and not a $2$-group (every nontrivial $2$-group has nontrivial center), $\langle t^T \rangle = T$ is not a $2$-group.
+By Lemma~\ref{lem:baer-suzuki}, there exist two conjugates $t_1, t_2 \in T$ of $t$ such that $m = \ord(t_1 t_2)$ is not a power of~$2$.
+Pick an odd prime $p \mid m$, and set $r = (t_1 t_2)^{m/p}$.
+Then $\ord(r) = p$ and $t_1 r t_1^{-1} = r^{-1}$, so $D = \langle r, t_1 \rangle \le T$ is isomorphic to the dihedral group $D_{2p}$ of order $2p$.
+Because $p$ is an odd prime, $D_{2p}$ is centerless, nontrivial, and solvable (hence $D_{2p} \not\cong T$, as $T$ is non-abelian simple).
+Thus $\{T, D\}$ is a pair of $2$ non-isomorphic nontrivial centerless subgroups of $G$, and part~(1) yields $f(G) \ge 1 + 2 = 3$.
+\end{proof}
+
+\section{Supersolvable Groups with Abelian Odd Sylow Subgroups}\label{sec:supersolvable}
+
+We now assemble the tools from Sections~\ref{sec:pgroups}--\ref{sec:semidirect-sylow-simple} with Zappa's normal Sylow theorem and a quotient-projected embedding bound to prove Theorem~\ref{thm:supersolvable}.
+
+\subsection{Odd-Sylow-cyclic reduction and quotient-projected embedding bound}\label{subsec:reduction-quotient}
+
+Recall the classical classification of finite $2$-groups possessing a cyclic subgroup of index at most~$2$~\cite{Burnside1911,Roquette1958,Gorenstein1980}: every such $2$-group $P$ is isomorphic to one of
+\[
+  \Z/2^n\Z,\quad
+  \Z/2^k\Z \times \Z/2\Z \;(k \ge 1),\quad
+  M_{2^n} \;(n \ge 4),\quad
+  D_{2^n} \;(n \ge 3),\quad
+  Q_{2^n} \;(n \ge 3),\quad
+  SD_{2^n} \;(n \ge 4).
+\]
+
+\begin{proposition}[Odd-Sylow-cyclic with cyclic-index-$\le 2$ Sylow $2$-subgroup]\label{prop:odd-cyclic-red}
+Let $G$ be a finite group such that every odd-prime Sylow subgroup of $G$ is cyclic and a Sylow $2$-subgroup $P \in \mathrm{Syl}_2(G)$ has a cyclic subgroup of index at most~$2$.
+Then $f(G) < 3$ if and only if $G \in \cB_3$.
+\end{proposition}
+
+\begin{proof}
+The reverse implication ($G \in \cB_3 \implies f(G) < 3$) follows from coprime multiplicativity together with~\eqref{eq:abelian-rank2}, \eqref{eq:modular-exact}, and Proposition~\ref{prop:witnesses}(1).
+Conversely, assume $f(G) < 3$.
+If $P$ is cyclic, then $G$ is a $Z$-group, and Theorem~\ref{thm:zgroups}(2) places $G$ in family~(i) or~(iv) of $\cB_3$.
+Assume $P$ is noncyclic.
+By the Burnside--Roquette index-$2$ classification, $P$ belongs to one of the five noncyclic families listed above.
+If $G$ had no normal $2$-complement, Theorem~\ref{thm:cyclic-maximal}(2) would force $f(G) \ge 3$, a contradiction.
+Hence $G$ admits a normal $2$-complement $K \trianglelefteq G$ of odd order, so $G = K \rtimes P$ with $\gcd(|K|, |P|) = 1$.
+By Theorem~\ref{thm:semidirect}(2), $P$ must centralize $K$ (otherwise $f(G) > 3$), whence $G \cong P \times K$ and $f(G) = f(P) f(K)$.
+Since $P$ is a noncyclic $2$-group, Theorem~\ref{thm:pgroups}(5) gives $f(P) \ge 5/2$.
+Because $K$ is an odd-order subgroup of $G$, every Sylow subgroup of $K$ is cyclic, so $K$ is a $Z$-group.
+By Theorem~\ref{thm:zgroups}(1), $f(K) \in \{1, 2, 3\}$ or $f(K) \ge 4$; since $f(P) f(K) = f(G) < 3$ and $f(P) \ge 5/2$, we must have $f(K) = 1$, so $K \cong \Z/m\Z$ is cyclic of odd order $m \ge 1$.
+Finally $f(P) = f(G) < 3$, so Theorem~\ref{thm:pgroups}(1) gives $P \cong \Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$) or $P \cong M_{2^n}$ ($n \ge 4$), placing $G \cong P \times \Z/m\Z$ in family~(ii) or~(iii) of $\cB_3$.
+\end{proof}
+
+The second key ingredient handles a normal noncyclic abelian odd Sylow subgroup $P \trianglelefteq G$ by counting noncyclic subgroups whose image modulo $P$ is cyclic, ensuring disjointness from the coprime-direct family $\cS_{\mathrm{dir}}(P, H)$.
+
+\begin{proposition}[Quotient-projected central $C_p \times C_p$ embedding bound]\label{prop:quotient-embed}
+Let $G$ be a finite group, $p$ a prime, $P \trianglelefteq G$ a normal subgroup, $C \le G$ a subgroup, and $E \le Z(C)$ a central subgroup of $C$ with $E \cong C_p \times C_p$ and $E \le P$.
+Let $\pi \colon G \to G/P$ be the quotient homomorphism, and set
+\[
+  \cS_{\mathrm{cent}} = \bigl\{K \le G : K \text{ is noncyclic and } \pi(K) \text{ is cyclic}\bigr\}.
+\]
+Then
+\begin{equation}\label{eq:quotient-embed}
+  (p - 1)^2 (p + 1)\, |C| \le p \sum_{K \in \cS_{\mathrm{cent}}} |\Aut(K)|.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each divisor $d \mid |C|$ with $p \mid d$, set $H_d = \Z/d\Z \times \Z/p\Z$.
+Because $p \mid d$, each $H_d$ is noncyclic (containing a subgroup isomorphic to $C_p \times C_p$), and the groups $\{H_d\}_{d \mid |C|,\, p \mid d}$ are pairwise non-isomorphic (distinguished by their orders $pd$).
+For every element $y \in C$ with $p \mid \ord(y)$ (write $d = \ord(y)$), the subgroup $\langle y \rangle \cap E$ has order at most~$p$ (as $E$ has exponent~$p$), so there are at least $p^2 - p$ elements $e \in E \setminus \langle y \rangle$; each such $e$ has order~$p$ and satisfies $\langle y \rangle \cap \langle e \rangle = 1$.
+Since $E \le Z(C)$, each such $(y, e)$ defines an injective homomorphism $\phi \colon H_d \hookrightarrow C \le G$ sending $(1, 0) \mapsto y$ and $(0, 1) \mapsto e$, whose image $K = \langle y, e \rangle$ satisfies $\pi(K) = \langle \pi(y) \rangle$ (cyclic, because $e \in E \le P = \ker(\pi)$).
+
+Partition $C$ into cosets $x E$ of $E$ (each of size $p^2$), and write $C_{\mathrm{div}} = \{y \in C : p \mid \ord(y)\}$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If a coset $x E$ contains an element $x_0$ with $p \nmid \ord(x_0)$, then for every $e \in E \setminus \{1\}$ we have $\ord(x_0 e) = p \cdot \ord(x_0)$ (since $e \in Z(C)$ has order~$p$ coprime to $\ord(x_0)$), so all $p^2 - 1$ elements of $x_0 E \setminus \{x_0\}$ lie in $C_{\mathrm{div}}$, contributing at least $(p^2 - 1)(p^2 - p)$ distinct injections across the coset $x_0 E$.
+  \item Otherwise every element of $x E$ lies in $C_{\mathrm{div}}$, contributing at least $p^2(p^2 - p) > (p^2 - 1)(p^2 - p)$ distinct injections across the coset $x E$.
+\end{itemize}
+Summing over all $|C|/p^2$ cosets of $E$ in $C$ yields
+\[
+  \sum_{\substack{d \mid |C| \\ p \mid d}} \bigl|\{\phi \in \Inj(H_d, G) : \pi(\phi(H_d)) \text{ cyclic}\}\bigr|
+  \ge \frac{|C|}{p^2} \cdot (p^2 - 1)(p^2 - p)
+  = \frac{(p - 1)^2(p + 1)}{p}\, |C|.
+\]
+Applying the proof of Lemma~\ref{lem:embedding} restricted to images $K \in \cS_{\mathrm{cent}}$ (since $\pi(K)$ depends only on the subgroup $K = \phi(H_d)$) and multiplying by~$p$ yields~\eqref{eq:quotient-embed}.
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:supersolvable}}{1.8}}\label{subsec:supersolvable-proof}
+
+We recall Zappa's theorem~\cite{Zappa1938,Robinson1996}: in any finite supersolvable group $G$, the Sylow $p$-subgroup for the largest prime $p$ dividing $|G|$ is normal in~$G$.
+(Proof by induction on $|G|$ for any prime $p$ with $q \le p$ for all prime divisors $q \mid |G|$: if $p \nmid |G|$ the claim is trivial; otherwise choose a minimal normal subgroup $1 < N \trianglelefteq G$, which has prime order $q \le p$ by supersolvability.
+If $q = p$ and $p \nmid |G/N|$, then $N$ itself is the normal Sylow $p$-subgroup of $G$; otherwise $G/N$ has a normal Sylow $p$-subgroup $L/N$ by induction, so if $q = p$ then $L$ is a normal Sylow $p$-subgroup of $G$, while if $q < p$ then any Sylow $p$-subgroup $P \le L$ has index $q < p$ in $L$, forcing $P \trianglelefteq L$ by Sylow's theorem and hence $P \operatorname{char} L \trianglelefteq G$.)
+
+\begin{proof}[Proof of Theorem~\ref{thm:supersolvable}]
+First verify the converse direction of~(1) and~(3): every group $G \in \cB_3$ is supersolvable (cyclic groups, abelian groups, $p$-groups, cyclic-by-cyclic extensions $\Z/3\Z \rtimes_{-1} \Z/2^k\Z$, and direct products with cyclic groups are all supersolvable), has cyclic (hence abelian) odd Sylow subgroups, and satisfies $f(G) < 3$ with $f(G) \in \{1, 2\} \cup \{3 - 2^{-k} : k \ge 1\}$.
+
+For the forward direction of~(1), we prove by strong induction on $n = |G|$ that every finite supersolvable group $G$ of order $n$ with abelian odd Sylow subgroups and $f(G) < 3$ belongs to $\cB_3$.
+
+\emph{Base case:} If no odd prime divides $|G|$, then $G$ is a finite $2$-group.
+By Theorem~\ref{thm:pgroups}(1), $G$ is cyclic, $\Z/2^k\Z \times \Z/2\Z$ ($k \ge 1$), or $M_{2^n}$ ($n \ge 4$), so $G \in \cB_3$ (taking $m = 1$).
+
+\emph{Inductive step:} Suppose some odd prime divides $|G|$, and let $p \ge 3$ be the largest prime dividing $|G|$.
+By Zappa's theorem, the Sylow $p$-subgroup $P \in \mathrm{Syl}_p(G)$ is normal in $G$, and by hypothesis $P$ is abelian.
+Since $\gcd(|P|, [G : P]) = 1$, Schur--Zassenhaus yields a complement $H \le G$ with $G = P \rtimes H$, $\gcd(|P|, |H|) = 1$, and $|H| < |G|$.
+Because supersolvability and having abelian odd Sylow subgroups pass to subgroups, and Theorem~\ref{thm:semidirect}(1) gives $f(H) \le f(G) < 3$, the induction hypothesis yields $H \in \cB_3$.
+In particular, every odd Sylow subgroup of $H$ is cyclic, and a Sylow $2$-subgroup of $H$ has a cyclic subgroup of index at most~$2$.
+
+\emph{Case 1: $P$ is cyclic.}
+For every prime $q \neq p$, a Sylow $q$-subgroup of $H$ has full $q$-power order in $G$ (since $q \nmid |P|$) and is therefore a Sylow $q$-subgroup of $G$.
+Consequently, every odd Sylow subgroup of $G$ is cyclic ($P$ itself at $q = p$, and the lifted odd Sylow subgroups of $H$ at odd $q \neq p$), and a Sylow $2$-subgroup of $G$ (lifted from $H$) possesses a cyclic subgroup of index at most~$2$.
+By Proposition~\ref{prop:odd-cyclic-red}, $G \in \cB_3$.
+
+\emph{Case 2: $P$ is noncyclic.}
+We derive a contradiction to $f(G) < 3$.
+Because $G$ is supersolvable and $P \trianglelefteq G$ is a noncyclic abelian $p$-group, consider $\Omega_1(P) = \{x \in P : x^p = 1\} \operatorname{char} P \trianglelefteq G$, which is an elementary abelian $p$-group of order at least $p^2$ (since $P$ is noncyclic abelian).
+Intersecting a chief series of $G$ (whose factors all have prime order by supersolvability) with $\Omega_1(P)$ produces a normal flag $1 < N_1 < E \le \Omega_1(P) \le P$ with $N_1, E \trianglelefteq G$, $|N_1| = p$, $|E| = p^2$, and $E \cong C_p \times C_p$.
+
+Let $C = C_G(E)$.
+Since $P$ is abelian, $P \le C$, so $C = P \rtimes (C \cap H)$ and $[G : C] = [H : C \cap H]$.
+The conjugation action of $H$ on $E \cong \F_p^2$ stabilizes the $1$-dimensional subspace $N_1$, hence maps $H$ into the Borel subgroup $B_2(\F_p) \le \GL_2(\F_p)$ of upper-triangular matrices, which has order $p(p - 1)^2$.
+Because $p \nmid |H|$, the image of $H$ in $B_2(\F_p)$ has order coprime to $p$ and therefore embeds into the diagonal quotient $B_2(\F_p)/U_2(\F_p) \cong \F_p^\times \times \F_p^\times$ of order $(p - 1)^2$ and exponent $p - 1$.
+Thus:
+\[
+  [G : C] \le (p - 1)^2,
+  \qquad\text{and if $H$ is cyclic,}\qquad
+  [G : C] \le p - 1.
+\]
+Apply Proposition~\ref{prop:quotient-embed} to $E \le Z(C)$ with normal subgroup $P \trianglelefteq G$: for $\cS_{\mathrm{cent}} = \{K \le G : K \text{ noncyclic},\; \pi(K) \text{ cyclic}\}$,
+\begin{equation}\label{eq:ss-cent}
+  (p - 1)^2(p + 1)|C| \le p \sum_{K \in \cS_{\mathrm{cent}}} |\Aut(K)|.
+\end{equation}
+We split into two subcases according to whether $H$ is cyclic:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Subcase 2a: $H$ is cyclic.}
+  Then $|G| = [G : C]|C| \le (p - 1)|C|$, so~\eqref{eq:ss-cent} implies
+  \[
+    (p - 1)(p + 1)|G| \le (p - 1)^2(p + 1)|C| \le p \cdot S_{\mathrm{nc}}(G).
+  \]
+  Since $p \ge 3$, we have $(p - 1)(p + 1) = p^2 - 1 \ge 2p + 2 > 2p$, forcing $S_{\mathrm{nc}}(G) > 2|G|$, i.e., $f(G) > 3$, contradiction.
+  \item \emph{Subcase 2b: $H$ is noncyclic.}
+  Because $H \in \cB_3$ and $H$ is noncyclic, $f(H) \in \{2\} \cup \{3 - 2^{-k} : k \ge 1\}$, so $f(H) \ge 2$ and therefore $S_{\mathrm{nc}}(H) \ge |H|$.
+  By Proposition~\ref{prop:coprime-direct} applied to $G = P \rtimes H$, the coprime-direct family $\cS_{\mathrm{dir}}(P, H)$ consists of noncyclic subgroups whose images in $G/P$ are \emph{noncyclic}, and satisfies
+  \[
+    \sum_{M \in \cS_{\mathrm{dir}}(P, H)} |\Aut(M)| \ge |P| \cdot S_{\mathrm{nc}}(H) \ge |P| \cdot |H| = |G|.
+  \]
+  By definition, $\cS_{\mathrm{dir}}(P, H)$ and $\cS_{\mathrm{cent}}$ are disjoint.
+  Meanwhile, $|G| = [G : C]|C| \le (p - 1)^2|C|$ combined with~\eqref{eq:ss-cent} gives
+  \[
+    (p + 1)|G| \le (p - 1)^2(p + 1)|C| \le p \sum_{K \in \cS_{\mathrm{cent}}} |\Aut(K)|.
+  \]
+  Summing the two disjoint contributions yields
+  \begin{align*}
+    p \cdot S_{\mathrm{nc}}(G)
+    &\ge p \sum_{M \in \cS_{\mathrm{dir}}(P, H)} |\Aut(M)| + p \sum_{K \in \cS_{\mathrm{cent}}} |\Aut(K)| \\
+    &\ge p|G| + (p + 1)|G|
+    = (2p + 1)|G|
+    > 2p|G|,
+  \end{align*}
+  whence $f(G) \ge 3 + 1/p > 3$, contradicting $f(G) < 3$.
+\end{itemize}
+This completes the induction and proves~(1) and~(3).
+Finally,~(2) follows immediately from~(1) because every finite group of order $p$ or $p^2$ is abelian, so $p^3 \nmid |G|$ for every odd prime $p$ implies that every odd Sylow subgroup of $G$ is abelian.
+\end{proof}
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization consists of 13 Lean~4 modules totaling 32,650 lines under \lean{TruthMines/Results/GaussGroupFunction/} at pinned commit \lean{1db91fbed0a140df1f072338c0122b0679328a7a} (package Git tree hash \lean{244b93c18cf3c8da02937c1a1afb03e545b39683}) on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The package has zero direct external imports from elsewhere in the repository; all 13 modules depend exclusively on Lean~4, Mathlib, and one another.
+
+\paragraph{Verification summary.}
+Clean verification in an isolated detached worktree at commit \lean{1db91fbed0a140df1f072338c0122b0679328a7a} built \lean{TruthMines.Results.GaussGroupFunction.Solution} (2,370 Lake jobs, zero errors, and zero warnings).
+The compiled-environment checker \lean{tools/verify_lean.py} run with \lean{--compiled} and \lean{--require-compiled} across all 13 package modules passed with \texttt{mode: lake-compiled} on every file, auditing 195 non-private compiled theorem declarations (counting Lean-generated structure extensionality and injectivity lemmas alongside user-declared theorems) with zero errors, zero missing axiom reports, and zero disallowed axioms; module-private helper lemmas are kernel-checked during \texttt{lake build}, and every internal lemma used in an audited exported theorem is covered transitively by its axiom check.
+Running \texttt{\#print axioms} on all seven exported public theorems in \lean{Solution.lean} (\lean{pGroupGaussFunLtThreeClassification} for Theorem~\ref{thm:pgroups}(1)--(2), \lean{nilpotentGaussFunLtThreeClassification} for Theorem~\ref{thm:nilpotent}, \lean{allSylowCyclicGaussFunBelowFourClassification} for Theorem~\ref{thm:zgroups}, \lean{coprimeSemidirectNontrivialActionGtThree} for Theorem~\ref{thm:semidirect}(2), \lean{cyclicMaximalSylowTwoGaussFunGeThree} for Theorem~\ref{thm:cyclic-maximal}, \lean{evenNonabelianSimpleGaussFunGeThree} for Theorem~\ref{thm:simple}(2), and \lean{supersolvableAbelianOddSylowGaussFunLtThreeClassification} for Theorem~\ref{thm:supersolvable}) confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+The companion claims---Theorems~\ref{thm:pgroups}(3)--(5), the explicit $f(G) = 2$ equivalence in Theorem~\ref{thm:zgroups}(2), Theorem~\ref{thm:semidirect}(1), Theorem~\ref{thm:simple}(1), and Proposition~\ref{prop:witnesses}---are likewise kernel-checked as non-private compiled theorems in \lean{MainTheorems.lean} and the corresponding modules, included among the 195 audited compiled declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and public Lean~4 declarations in \lean{TruthMines/Results/GaussGroupFunction/}, together with per-module line counts and compiled theorem counts audited by \lean{verify_lean.py}.}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\lean}[1]{{\scriptsize\upshape\nolinkurl{#1}}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedleft\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module (Lines)} & \textbf{Thms} & \textbf{Lean Declaration} \\
+\midrule
+Explicit group models & \lean{Statement/Groups.lean} (270) & 15 & \lean{ModularPGroup}, \lean{SemidihedralGroup}, \lean{CoprimeMetacyclic}, \lean{zmodFiveUnitTwo} \\
+Def.~\ref{def:below-three}, Claims & \lean{Statement.lean} (174) & 0 & \lean{gaussSum}, \lean{gaussFun}, \lean{IsBelowThreeGroup}, \lean{IsSupersolvable}, \lean{Claim.*} \\
+Eq.~\eqref{eq:def-f}, multiplicativity & \lean{Defs.lean} (724) & 18 & \lean{cyclic_gaussSum_eq_card}, \lean{gaussFun_eq_one_iff_isCyclic}, \lean{gaussFun_prod_of_coprime}, \lean{card_mulAut_noncyclic_ge_four} \\
+Lemmas~\ref{lem:embedding}--\ref{lem:central-elem}, Eq.~\eqref{eq:abelian-rank2} & \lean{Embedding.lean} (2,182) & 17 & \lean{sum_card_mulAut_iso_eq_card_inj}, \lean{noncyclic_abelian_sum_ge_of_central_elemAb}, \lean{gaussFun_zmod_pow_mul_zmod}, \lean{abelian_pgroup_gaussFun_lt_three} \\
+Eq.~\eqref{eq:modular-exact}, Prop.~\ref{prop:dqsd} & \lean{ModularGroup.lean} (2,601) & 17 & \lean{gaussFun_modularPGroup}, \lean{gaussFun_dihedral_two_pow_ge}, \lean{gaussFun_quaternion_two_pow_ge}, \lean{gaussFun_semidihedral_ge} \\
+Lemma~\ref{lem:normal-c23}, Prop.~\ref{prop:odd-pgroup}, Thms.~\ref{thm:pgroups}--\ref{thm:nilpotent} & \lean{PGroupClassification.lean} (6,842) & 17 & \lean{pgroup_normal_elemAb_three_gaussFun_ge}, \lean{odd_pgroup_noncyclic_gaussFun_ge_sharp}, \lean{pgroup_gaussFun_lt_three_iff}, \lean{pgroup_gaussFun_ne_three}, \lean{pgroup_noncyclic_gaussFun_ge_five_halves}, \lean{pgroup_gaussFun_eq_five_halves_iff}, \lean{nilpotent_gaussFun_lt_three_iff} \\
+Prop.~\ref{prop:zgroup-formula}, Thm.~\ref{thm:zgroups} & \lean{ZGroupFormula.lean} (4,143) & 16 & \lean{allSylowCyclic_equiv_coprimeMetacyclic}, \lean{gaussFun_coprimeMetacyclic_eq}, \lean{allSylowCyclic_gaussFun_no_gap_below_four}, \lean{allSylowCyclic_gaussFun_eq_three_iff} \\
+Prop.~\ref{prop:coprime-direct} & \lean{SemidirectMonotonicity.lean} (607) & 7 & \lean{IsCoprimeDirectSubgroup}, \lean{card_mul_noncyclicGaussSum_le_sum_coprimeDirect}, \lean{gaussFun_le_of_coprime_complement} \\
+Lemmas~\ref{lem:centerless-class}--\ref{lem:baer-suzuki}, Thm.~\ref{thm:simple} & \lean{CenterlessSpectrum.lean} (1,910) & 13 & \lean{centerless_class_sum_ge}, \lean{centerless_spectrum_gaussFun_ge}, \lean{baer_suzuki_involution}, \lean{even_simple_subgroup_gaussFun_ge_three} \\
+Thms.~\ref{thm:semidirect}--\ref{thm:cyclic-maximal}, Prop.~\ref{prop:witnesses} & \lean{CyclicMaximalSylowTwo.lean} (9,097) & 18 & \lean{coprime_semidirect_nontrivial_action_gaussFun_gt_three}, \lean{gaussFun_vfour_semidirect_three_pow}, \lean{gaussFun_qeight_semidirect_three_pow}, \lean{exists_normal_two_complement_of_sylowTwo_twoPowMulTwo_or_modular}, \lean{no_normal_two_complement_cyclicMaximal_sylowTwo_gaussFun_ge_three} \\
+Props.~\ref{prop:odd-cyclic-red}--\ref{prop:quotient-embed}, Thm.~\ref{thm:supersolvable} & \lean{CyclicMaximalAndSupersolvable.lean} (3,727) & 21 & \lean{twoGroup_exists_cyclic_index_le_two_iff}, \lean{oddSylowCyclic_cyclicIndexLeTwoSylowTwo_gaussFun_lt_three_iff}, \lean{noncyclic_central_elemAb_two_quot_cyclic_sum_ge}, \lean{normal_sylow_of_max_prime_of_isSupersolvable}, \lean{supersolvable_abelianOddSylow_gaussFun_lt_three_iff} \\
+Headline re-exports & \lean{MainTheorems.lean} (303) & 29 & 29 headline theorems and witness families \\
+Exported claims & \lean{Solution.lean} (70) & 7 & \lean{pGroupGaussFunLtThreeClassification}, \lean{nilpotentGaussFunLtThreeClassification}, \lean{allSylowCyclicGaussFunBelowFourClassification}, \lean{coprimeSemidirectNontrivialActionGtThree}, \lean{cyclicMaximalSylowTwoGaussFunGeThree}, \lean{evenNonabelianSimpleGaussFunGeThree}, \lean{supersolvableAbelianOddSylowGaussFunLtThreeClassification} \\
+\midrule
+\textbf{Total} & \textbf{13 modules (32,650)} & \textbf{195} & \textbf{7 exported public theorems; standard axioms only} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies all seven universe-polymorphic propositions in \lean{Statement.lean} unconditionally over arbitrary finite groups (\texttt{[Group G] [Fintype G]}).
+Two boundaries merit explicit distinction:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions.} The correspondence between the formal definitions in \lean{Statement.lean} (174 lines) and \lean{Statement/Groups.lean} (270 lines)---\lean{gaussSum}, \lean{gaussFun}, \lean{IsBelowThreeGroup}, \lean{IsSupersolvable}, \lean{ModularPGroup}, \lean{SemidihedralGroup}, \lean{CoprimeMetacyclic}, \lean{zmodFiveUnitTwo}, and Mathlib's \lean{IsCyclic}, \lean{IsPGroup}, \lean{Group.IsNilpotent}, \lean{Sylow}, \lean{DihedralGroup}, \lean{QuaternionGroup}, and \lean{IsSimpleGroup}---and standard group-theoretic terminology must be verified by direct inspection of those two files.
+  \item \textbf{Classical choice.} The formalization uses \lean{Classical.choice} (for example, classical decidability on subgroup filters, Schur--Zassenhaus complement selection, and minimal-order witnesses), which is standard in Mathlib; the proofs establish structural classifications and rational bounds rather than constructive group-enumeration algorithms.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
