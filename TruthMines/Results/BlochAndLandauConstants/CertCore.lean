@@ -274,9 +274,6 @@ def evalRowsBiasedCached (K : Nat) (sden : Nat) (rows : List RowSpec) :
     evalRowsLoop sden rows (List.replicate (K + 1) (biasNat, biasNat)) 0
   else none
 
-def evalRowsBiased (K : Nat) (rows : List RowSpec) : Option (List (Nat × Nat) × Nat) :=
-  evalRowsBiasedCached K (sigTailDenLo K) rows
-
 /-- Lockstep `O(K)` tail penalty `∑_{k = 4}^K ⌈bTable[k] · |d_k| / S⌉`. -/
 def tailPenaltyBiasedAux : Nat → List Nat → List (Nat × Nat) → Nat → Nat
   | _, [], _, acc => acc
@@ -669,40 +666,30 @@ def leafAt (s : PVal) (i : Nat) : PArcTree :=
   let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
   .leaf i i (.ofNat (transverse s.hi)) (.ofNat hi)
 
-/-- Decode a terminal arc and advance past its tag and index. -/
-def unpackLeaf (s : PVal) (code : Nat) : PArcTree × Nat :=
-  (leafAt s (Nat.div (Nat.mod code 128) 2), Nat.div code 128)
-
-/-- Read a dyadic tree and return both the unread suffix and the last index.
-Only leaf coding varies between single arcs and a stream of eight octants. -/
-def readArc (finish : PVal → Nat → Nat → PArcTree × Nat × Nat) :
-    Nat → PVal → Nat → Nat → PArcTree × Nat × Nat
-  | 0, s, code, prev => finish s code prev
-  | d + 1, s, code, prev =>
-    bif Nat.beq (Nat.mod code 2) 1 then finish s code prev
-    else
-      let l := readArc finish d s.leftHalf (Nat.div code 2) prev
-      let r := readArc finish d s.rightHalf l.2.1 l.2.2
-      (.split l.1 r.1, r.2)
-
-/-- Read an individual preorder code, low bit first. A zero denotes a split,
-a one is followed by six bits of minorant index. -/
-def unpack : Nat → PVal → Nat → PArcTree × Nat := fun d s code =>
-  let t := readArc (fun v w i => let a := unpackLeaf v w; (a.1, a.2, i)) d s code 0
-  (t.1, t.2.1)
-
-/-- A terminal in the stream uses low bits `01` to repeat the index and
-`11` followed by six bits to set it. Use the same transverse witnesses as
-for an individual arc. -/
+/-- Decode a terminal of the octant stream. The tag `01` repeats the last
+minorant index; `11` reads a new six-bit index. Return the leaf, the unread
+suffix, and the index to carry forward. -/
 def readRun (s : PVal) (code prev : Nat) : PArcTree × Nat × Nat :=
   let change := Nat.beq (Nat.mod code 4) 3
   let i := bif change then Nat.div (Nat.mod code 256) 4 else prev
   let tail := Nat.div code (bif change then 256 else 4)
   (leafAt s i, tail, i)
 
+/-- Read one dyadic tree from the octant stream, low bit first. A zero
+splits the current interval; terminal tags are decoded by `readRun`.
+Thread the unread suffix and last index through the left and right children. -/
+def readArc : Nat → PVal → Nat → Nat → PArcTree × Nat × Nat
+  | 0, s, code, prev => readRun s code prev
+  | d + 1, s, code, prev =>
+    bif Nat.beq (Nat.mod code 2) 1 then readRun s code prev
+    else
+      let l := readArc d s.leftHalf (Nat.div code 2) prev
+      let r := readArc d s.rightHalf l.2.1 l.2.2
+      (.split l.1 r.1, r.2)
+
 /-- Read the octants in checker order, carrying the last index across boundaries. -/
 def octants (bits : Nat) : POctantTrees :=
-  let arc := fun w : Nat × Nat => readArc readRun 9 pArcRoot w.1 w.2
+  let arc := fun w : Nat × Nat => readArc 9 pArcRoot w.1 w.2
   let a := arc (bits, 0)
   let b := arc a.2
   let c := arc b.2
@@ -713,13 +700,7 @@ def octants (bits : Nat) : POctantTrees :=
   let h := arc g.2
   ⟨a.1, b.1, c.1, d.1, e.1, f.1, g.1, h.1⟩
 
-
 end PArcTree
-
-/-- A certified primal leaf with one compact arc code per octant, in checker order. -/
-def PPrimalTree.box (cx cy radius : Int) (a b c d e f g h : Nat) : PPrimalTree :=
-  let arc := fun code => (PArcTree.unpack 9 pArcRoot code).1
-  .leaf (.certified cx cy radius ⟨arc a, arc b, arc c, arc d, arc e, arc f, arc g, arc h⟩)
 
 namespace PPrimalTree
 
@@ -734,7 +715,8 @@ def readBox (w : Nat) : PPrimalTree :=
     (PArcTree.octants (Nat.div r primalScaleNat)))
 
 /-- One digit for each kind of terminal other than a box. The linear cuts
-share the denominator and first direction parameter. -/
+share the denominator and first direction parameter. Tags D–F are unassigned; they
+decode to the same fallback as tag C. The ordinary checker validates the leaf. -/
 def cut (tag : Nat) : PPrimalLeaf :=
   match tag with
   | 4 => .bandLoOut

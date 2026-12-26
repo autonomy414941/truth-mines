@@ -42,7 +42,9 @@ def certSden : Nat := sigTailDenLo 220
 
 /-- Generate entries at their degree directly. The equality below checks
 the result against the exported radius list without an indexed list traversal
-in every later certificate reduction. -/
+in every later certificate reduction. The checker does not trust the extraction
+fallback: `certBTable_eq` certifies that the exported radius list yields
+`some certBTable`. -/
 def certBTable : List Nat := (buildCauchyTableAux 220 radiusAt 221).getD []
 
 theorem certSden_eq : sigTailDenLo 220 = certSden := rfl
@@ -113,6 +115,5 @@ theorem checkMinorantTriple {n d : Nat} {x y z : List RowSpec} {u v w : Int × I
     (hz : evalIntegralMinorantCached 220 certSden certBTable n d z = some w) :
     checkMinorantListCached 220 certSden certBTable n d [x, y, z] [u, v, w] = true := by
   simp [checkMinorantListCached, hx, hy, hz]
-
 
 end TruthMines.Results.BlochAndLandauConstants
