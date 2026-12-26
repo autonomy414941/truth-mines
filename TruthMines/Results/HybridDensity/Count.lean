@@ -13,34 +13,6 @@ open scoped Classical
 
 variable {d : ℕ} {F : Family d}
 
-private def copies (F : Family d) (p : Twist × ℂ) : Finset Mark :=
-  (range (analyticOrderNatAt (F.Λ p.1) p.2)).image (fun i => (p.1, p.2, i))
-
-private theorem mem_copies (F : Family d) (p : Twist × ℂ) (m : Mark) :
-    m ∈ copies F p ↔ (m.1, m.2.1) = p ∧ m.2.2 < analyticOrderNatAt (F.Λ p.1) p.2 := by
-  rcases m with ⟨x,z,i⟩
-  rcases p with ⟨y,w⟩
-  simp only [copies, mem_image, mem_range, Prod.mk.injEq]
-  constructor
-  · rintro ⟨n, hn, rfl, rfl, rfl⟩
-    exact ⟨⟨rfl, rfl⟩, hn⟩
-  · rintro ⟨⟨rfl, rfl⟩, hi⟩
-    exact ⟨i, hi, rfl, rfl, rfl⟩
-
-private theorem count_copies (F : Family d) (Z : Finset (Twist × ℂ)) :
-    (∑ p ∈ Z, (analyticOrderNatAt (F.Λ p.1) p.2 : ℝ)) =
-      ((Z.biUnion (copies F)).card : ℝ) := by
-  have hdis : (Z : Set (Twist × ℂ)).PairwiseDisjoint (copies F) := by
-    intro p _ q _ hpq
-    refine disjoint_left.mpr (fun m hp hq => hpq ?_)
-    exact ((mem_copies F p m).mp hp).1.symm.trans ((mem_copies F q m).mp hq).1
-  rw [card_biUnion hdis, Nat.cast_sum]
-  refine sum_congr rfl fun p _ => ?_
-  have hi : Function.Injective (fun i : ℕ => (p.1, p.2, i)) := by
-    intro i j h
-    exact congrArg (fun m : Mark => m.2.2) h
-  rw [copies, card_image_of_injective _ hi, card_range]
-
 /-- Transfer an eventual sample estimate with bounded nonnegative exponents
 to analytic orders of the completions at all heights. -/
 theorem count_by_samples (hf : F.Admissible) {σ₀ K D : ℝ} (h₀ : 3 / 4 < σ₀)
