@@ -26,7 +26,7 @@ pdftitle={Replica order in a Wilson slab at weak coupling}]{hyperref}
 \raggedbottom
 \begin{document}
 \begin{center}
-{\sffamily\small\color{teal} MATHEMATICAL DRAFT \quad / \quad DECEMBER 2026}\\[10pt]
+{\sffamily\small\color{teal} MATHEMATICAL NOTE \quad / \quad DECEMBER 2026}\\[10pt]
 {\LARGE\bfseries\color{ink}Replica order in a Wilson slab at weak coupling}\\[5pt]
 {\large Four-dimensional $\SU(2)$ lattice gauge theory}
 \end{center}
@@ -535,6 +535,67 @@ the effect of omitting the parallel transports in the score, verify
 finite projection and commutator estimates, and enumerate all pairs of
 majority choices. The large-volume and weak-coupling estimates above
 are analytic. Their constants have not been optimized.
+
+\section{Guide to the formal proof}
+The theorem is \texttt{replicaOrder} in the
+\texttt{WilsonSlabOverlap} package. The specification averages over a
+full auxiliary Haar field but refreshes only the selected links.
+The two marginals and the Hilbert--Schmidt identity are proved by
+swapping the two copies on these links. For strong coupling the
+formal proof uses the Dobrushin comparison with one coordinate
+distance at a time. Here are the main differences between the two
+proofs of the weak-coupling assertion.
+
+\paragraph{Two positive paths.}
+The formal proof uses the difference of two paths of length two,
+both positively oriented, from the lower left corner of a square to
+the opposite corner. Denote the corresponding products of the two
+transported temporal errors at the top by $F_1,F_2$. They satisfy
+\[
+ F_1 B=s_{i_j}^{-1}A s_{i_j}F_2 .
+\]
+When all six faces have defect at most $\rho$ in chord distance,
+the linearization of each side in its three factors has error at
+most $3\rho^2$. Indeed for two unit factors $F,G$ the error in
+replacing $\im(FG)$ by $\im F+\im G$ is at most
+$|1-F|\,|1-G|$. The new comparison has constant $12+24N$.
+This convention only uses scores of positive links.
+
+\paragraph{Probability estimates.}
+Write $t=\sqrt b$. The score is tested on the subspace of arrays
+$(T X_j)_j$ where $T$ ranges over real linear maps on quaternions.
+This has dimension at most 16. If a projection exceeds $16K/t$ in
+norm, some signed basis direction gives scalar product above $K/t$.
+Rotate the tested links by elements whose imaginary parts are the
+corresponding transported imaginary components divided by $t$,
+with nonnegative real part. Each face involves at most one such
+link. The linear gain in log weight exceeds $K$ and the quadratic
+loss is at most 6 by unit normalization. Haar invariance gives the
+bound $32e^{6-K}$, without differentiating. The basis is chosen only
+after freezing the complementary links.
+
+The direction test bounds the probability of too many pairs for
+which some unit imaginary $w$ has
+$|[w,U]|^2+|[w,V]|^2<(256Mt)^{-2}$, with $M$ a positive integer.
+For each ordering, freeze the partner before imposing the length
+comparison. A single-link strip argument and a first
+moment bound suffice. The chessboard bound is used with cap
+$1/t$ and $\rho^2=\eta/t$, for fixed sufficiently small $\eta>0$
+chosen after $N$. Before taking the sixth root its cost is at most
+$C t^{12}\exp(-\eta t/2)$. Only the one-copy marginals are used for
+these bounds.
+
+\paragraph{Sign recovery.}
+The proof takes rows 0 and 32 in the two-path construction and
+counts all separated pairs of marks in the enclosing rectangle.
+The joint probability bound squares at each step before paying
+this constant cost. For sufficiently small $p$ the resulting error
+bound is at most $p\,2^{-k}$ at level $k$. Traveling a displacement
+of at least 512 steps, handle the remainder modulo 64 first,
+then pass to the next level for the quotient. A level change costs
+at most 32 steps since agreement of the first two samples fixes
+the majority. The sum is bounded by $512p$ per spatial axis,
+independently of the length.
 
 \bibliographystyle{plain}
 \bibliography{references}

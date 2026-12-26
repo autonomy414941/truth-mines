@@ -198,10 +198,17 @@ def geometry():
     # Exhaust every pair of supporting majorities and both plane directions.
     S=list(combinations([0,16,32],2));d=100
     for (i,I),(j,J) in product(S,repeat=2):
-        A=path(-16,i,j)
-        B=path(48,I,J)
-        assert max(len(A),len(B))<=161
-        d=min(d,min(max(abs(x-u),abs(y-v)) for (x,y),(u,v) in product(A,B)))
+        for low,high in [(-16,48),(0,32)]:
+            A=path(low,i,j)
+            B=path(high,I,J)
+            assert max(len(A),len(B))<=161
+            for x,y in A:
+                for u,v in B:
+                    sep=max(abs(x-u),abs(y-v))
+                    assert sep>=16
+                    d=min(d,sep)
+                    assert sep<512-16
+    assert 5*64 - 2*96 >= 5 and 63+32+32+512//2<=512
     assert d==16 and 96+2<=2*64 and 16-4>=5
     assert len(S)**2*160**2<10**7
     # Disjoint score and anti-concentration columns on periodic boxes.
