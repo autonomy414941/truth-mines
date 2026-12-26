@@ -1,5 +1,7 @@
 module
 
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonFoundation
 
@@ -36,6 +38,8 @@ noncomputable section
 
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff NNReal Pointwise Real Topology
+
+open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
@@ -412,22 +416,6 @@ lemma stationary_flow_contDiffOn
   hData.smooth_flow_T.comp (contDiff_const.contDiffOn.prodMk contDiffOn_id)
     (fun _ hx => ⟨trivial, hx⟩)
 
-lemma fderiv_apply_eq_jacobianMat4_mulVec
-    {Φ : Vec4 → Vec4} {x : Vec4} (hdiff : DifferentiableAt ℝ Φ x) (v : Vec4) (μ : Fin 4) :
-    fderiv ℝ Φ x v μ = ∑ ν : Fin 4, jacobianMat4 Φ x μ ν * v ν := by
-  have hv := vec4_eq_sum_basis v
-  have hcoord : fderiv ℝ (fun z => Φ z μ) x v = fderiv ℝ Φ x v μ := by
-    let proj : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) μ
-    have hc : HasFDerivAt (proj ∘ Φ) (proj.comp (fderiv ℝ Φ x)) x :=
-      proj.hasFDerivAt.comp x hdiff.hasFDerivAt
-    exact congr_arg (fun L => L v) hc.fderiv
-  rw [← hcoord]
-  conv_lhs => rw [hv]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun ν _ => ?_
-  rw [map_smul, smul_eq_mul, mul_comm]
-  rfl
-
 lemma bilinForm4_pullbackSym2_4_eq
     {Φ : Vec4 → Vec4} {M : Sym2Field4} {x : Vec4}
     (hdiff : DifferentiableAt ℝ Φ x) (u v : Vec4) :
@@ -521,6 +509,14 @@ theorem stationary_flow_preserves_lorentzGrad_fH
     ext ν; exact congr_fun hinv_mul ν
   exact sub_eq_zero.mp hΔ0
 
+private lemma fderiv_real_apply_eq_sum_pderiv4 {φ : Vec4 → ℝ} {x : Vec4} (v : Vec4) :
+    fderiv ℝ φ x v = ∑ μ : Fin 4, v μ * pderiv4 μ φ x := by
+  have hv := vec4_eq_sum_basis v
+  conv_lhs => rw [hv]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [map_smul, smul_eq_mul]; rfl
+
 /-- **Horizon Tangent Directional-Derivative Principle**:
 If a function `φ : Vec4 → ℝ` is differentiable at `p ∈ H` and vanishes on `H ∩ W` for a neighborhood
 `W ∈ 𝓝 p`, then `fderiv ℝ φ p v = 0` for every vector `v : Vec4` orthogonal to `df_H(p)`
@@ -535,425 +531,57 @@ theorem fderiv_eq_zero_of_zero_on_horizon_and_orthog
     (hφ_zero : ∀ x ∈ H ∩ W, φ x = 0)
     {v : Vec4} (hv_orth : ∑ μ : Fin 4, pderiv4 μ f_H p * v μ = 0) :
     fderiv ℝ φ p v = 0 := by
-  have hp_slice : p ∈ {z : Vec4 | ∃ s : ℝ, ∃ q ∈ unitSphere2, ΦT s (ι q) = z} := by
-    rwa [← hData.horizon_slicing]
-  rcases hp_slice with ⟨s₀, q₀, hq₀, hΦ_eq⟩
-  have hOpen := hData.vacuum.isOpen_domain
-  have hq₀_Ω : ι q₀ ∈ Ω := hData.section_mapsTo_domain hq₀
-  have hp_Ω : p ∈ Ω := hData.horizon_subset_domain hp_H
-  -- 1. Directional derivative along T p = d(ΦT s₀)_{ι q₀} (T (ι q₀)) vanishes
-  have hφ_Tp : fderiv ℝ φ p (T p) = 0 := by
-    have hγ_deriv : HasDerivAt (fun t => ΦT t p) (T p) 0 :=
-      hasDerivAt_vec4_of_coords (hData.flow_generator p hp_Ω)
-    have hγ0 : ΦT 0 p = p := hData.flow_zero p hp_Ω
-    have hγ_H : ∀ t : ℝ, ΦT t p ∈ H := by
-      intro t
-      rw [hData.horizon_slicing]
-      refine ⟨t + s₀, q₀, hq₀, ?_⟩
-      rw [hData.flow_add t s₀ (ι q₀) hq₀_Ω, hΦ_eq]
-    have hcomp : HasDerivAt (fun t => φ (ΦT t p)) (fderiv ℝ φ p (T p)) 0 := by
-      have hf : HasFDerivAt φ (fderiv ℝ φ p) (ΦT 0 p) := by
-        rw [hγ0]; exact hφ_diff.hasFDerivAt
-      exact hf.comp_hasDerivAt 0 hγ_deriv
-    have hev0 : (fun t => φ (ΦT t p)) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
-      have hW_nhds : W ∈ 𝓝 (ΦT 0 p) := by rwa [hγ0]
-      filter_upwards [hγ_deriv.continuousAt.preimage_mem_nhds hW_nhds] with t ht
-      exact hφ_zero (ΦT t p) ⟨hγ_H t, ht⟩
-    exact hcomp.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev0)
-  -- Check T p = fderiv ℝ (ΦT s₀) (ι q₀) (T (ι q₀))
-  have hΦs_diff : DifferentiableAt ℝ (ΦT s₀) (ι q₀) :=
-    ((stationary_flow_contDiffOn hData s₀).contDiffAt (hOpen.mem_nhds hq₀_Ω)).differentiableAt
-      (by simp)
-  have hTp_push : fderiv ℝ (ΦT s₀) (ι q₀) (T (ι q₀)) = T p := by
-    have hγ1 : HasDerivAt (fun t => ΦT t (ι q₀)) (T (ι q₀)) 0 :=
-      hasDerivAt_vec4_of_coords (hData.flow_generator (ι q₀) hq₀_Ω)
-    have hcomp1 : HasDerivAt (fun t => ΦT s₀ (ΦT t (ι q₀)))
-        (fderiv ℝ (ΦT s₀) (ι q₀) (T (ι q₀))) 0 := by
-      have hf1 : HasFDerivAt (ΦT s₀) (fderiv ℝ (ΦT s₀) (ι q₀)) (ΦT 0 (ι q₀)) := by
-        rw [hData.flow_zero (ι q₀) hq₀_Ω]; exact hΦs_diff.hasFDerivAt
-      exact hf1.comp_hasDerivAt 0 hγ1
-    have hγ2 : HasDerivAt (fun t => ΦT t p) (T p) 0 :=
-      hasDerivAt_vec4_of_coords (hData.flow_generator p hp_Ω)
-    have heq_fn : (fun t => ΦT s₀ (ΦT t (ι q₀))) = fun t => ΦT t p := by
-      ext t
-      rw [← hData.flow_add s₀ t (ι q₀) hq₀_Ω, add_comm,
-          hData.flow_add t s₀ (ι q₀) hq₀_Ω, hΦ_eq]
-    rw [heq_fn] at hcomp1
-    exact hcomp1.unique hγ2
-  -- 2. Directional derivative along d(ΦT s₀)_{ι q₀} (dι_{q₀} u) vanishes for all u ∈ T_{q₀} S²
-  have hφ_sec : ∀ u : Vec3, @inner ℝ Vec3 _ q₀ u = 0 →
-      fderiv ℝ φ p (fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ u)) = 0 := by
-    intro u hqu
-    by_cases hu0 : u = 0
-    · rw [hu0, map_zero, map_zero, map_zero]
-    · have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu0
-      let u_hat : Vec3 := (1 / ‖u‖) • u
-      have hq_uhat : @inner ℝ Vec3 _ q₀ u_hat = 0 := by
-        dsimp [u_hat]; rw [real_inner_smul_right, hqu, mul_zero]
-      have huhat_sq : @inner ℝ Vec3 _ u_hat u_hat = 1 := by
-        dsimp [u_hat]
-        rw [real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq]
-        field_simp [hu_pos.ne']
-      let c_sph : ℝ → Vec3 := fun t => Real.cos t • q₀ + Real.sin t • u_hat
-      have hc_mem : ∀ t : ℝ, c_sph t ∈ unitSphere2 := by
-        intro t
-        change ‖c_sph t‖ = 1
-        have hqq : ∑ i : Fin 3, q₀ i * q₀ i = 1 := by
-          have h := unitSphere2_inner_self hq₀; rwa [vec3_inner_eq_sum] at h
-        have hqu' : ∑ i : Fin 3, q₀ i * u_hat i = 0 := by
-          have h := hq_uhat; rwa [vec3_inner_eq_sum] at h
-        have huu : ∑ i : Fin 3, u_hat i * u_hat i = 1 := by
-          have h := huhat_sq; rwa [vec3_inner_eq_sum] at h
-        have hsq : ‖c_sph t‖ ^ 2 = 1 := by
-          rw [← real_inner_self_eq_norm_sq, vec3_inner_eq_sum]
-          dsimp [c_sph]
-          simp only [Fin.sum_univ_three] at hqq hqu' huu ⊢
-          calc (Real.cos t * q₀ 0 + Real.sin t * u_hat 0) *
-                 (Real.cos t * q₀ 0 + Real.sin t * u_hat 0) +
-               (Real.cos t * q₀ 1 + Real.sin t * u_hat 1) *
-                 (Real.cos t * q₀ 1 + Real.sin t * u_hat 1) +
-               (Real.cos t * q₀ 2 + Real.sin t * u_hat 2) *
-                 (Real.cos t * q₀ 2 + Real.sin t * u_hat 2)
-              = Real.cos t ^ 2 * (q₀ 0 * q₀ 0 + q₀ 1 * q₀ 1 + q₀ 2 * q₀ 2) +
-                2 * Real.cos t * Real.sin t *
-                  (q₀ 0 * u_hat 0 + q₀ 1 * u_hat 1 + q₀ 2 * u_hat 2) +
-                Real.sin t ^ 2 *
-                  (u_hat 0 * u_hat 0 + u_hat 1 * u_hat 1 + u_hat 2 * u_hat 2) := by ring
-            _ = Real.cos t ^ 2 * 1 + 2 * Real.cos t * Real.sin t * 0 + Real.sin t ^ 2 * 1 := by
-                rw [hqq, hqu', huu]
-            _ = 1 := by linarith [Real.cos_sq_add_sin_sq t]
-        nlinarith [norm_nonneg (c_sph t), hsq]
-      have hc0 : c_sph 0 = q₀ := by dsimp [c_sph]; simp
-      have hc_deriv : HasDerivAt c_sph u_hat 0 := by
-        apply hasDerivAt_vec3_of_coords
-        intro i
-        have hcos : HasDerivAt (fun z : ℝ => Real.cos z * q₀ i) (-Real.sin 0 * q₀ i) 0 :=
-          (Real.hasDerivAt_cos 0).mul_const (q₀ i)
-        have hsin : HasDerivAt (fun z : ℝ => Real.sin z * u_hat i) (Real.cos 0 * u_hat i) 0 :=
-          (Real.hasDerivAt_sin 0).mul_const (u_hat i)
-        have h1 := hcos.fun_add hsin
-        have hval : -Real.sin 0 * q₀ i + Real.cos 0 * u_hat i = u_hat i := by simp
-        rwa [hval] at h1
-      let γ : ℝ → Vec4 := fun t => ΦT s₀ (ι (c_sph t))
-      have hγ0 : γ 0 = p := by dsimp [γ]; rw [hc0, hΦ_eq]
-      have hι_diff : DifferentiableAt ℝ ι q₀ :=
-        hData.smooth_section.contDiffAt.differentiableAt (by simp)
-      have hγ_deriv : HasDerivAt γ (fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ u_hat)) 0 := by
-        have h1 : HasFDerivAt ι (fderiv ℝ ι q₀) (c_sph 0) := by
-          rw [hc0]; exact hι_diff.hasFDerivAt
-        have h2 : HasFDerivAt (ΦT s₀) (fderiv ℝ (ΦT s₀) (ι q₀)) (ι (c_sph 0)) := by
-          rw [hc0]; exact hΦs_diff.hasFDerivAt
-        exact h2.comp_hasDerivAt 0 (h1.comp_hasDerivAt 0 hc_deriv)
-      have hcomp : HasDerivAt (fun t => φ (γ t))
-          (fderiv ℝ φ p (fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ u_hat))) 0 := by
-        have hf : HasFDerivAt φ (fderiv ℝ φ p) (γ 0) := by
-          rw [hγ0]; exact hφ_diff.hasFDerivAt
-        exact hf.comp_hasDerivAt 0 hγ_deriv
-      have hev0 : (fun t => φ (γ t)) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
-        have hW_nhds : W ∈ 𝓝 (γ 0) := by rwa [hγ0]
-        filter_upwards [hγ_deriv.continuousAt.preimage_mem_nhds hW_nhds] with t ht
-        refine hφ_zero (γ t) ⟨?_, ht⟩
-        rw [hData.horizon_slicing]
-        exact ⟨s₀, c_sph t, hc_mem t, rfl⟩
-      have hd_uhat : fderiv ℝ φ p (fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ u_hat)) = 0 :=
-        hcomp.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev0)
-      have hu_eq : u = ‖u‖ • u_hat := by
-        dsimp [u_hat]; rw [smul_smul]; field_simp [hu_pos.ne']; simp
-      rw [hu_eq, map_smul, map_smul, map_smul, hd_uhat, smul_zero]
-  -- 3. Decompose v in the 4D basis (F₁, F₂, n_p, L_trans) at p
-  have hLor_q := hData.vacuum.lorentzian (ι q₀) hq₀_Ω
-  have hLor_p := hData.vacuum.lorentzian p hp_Ω
-  -- Pick g(ι q₀)-orthogonal nonzero vectors V₁ = dι u₁, V₂ = dι w₂ in T_{ι q₀} Σ₀
-  have hframe : ∃ u₁ w₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ w₂ = 0 ∧
-      0 < quadForm4 (g (ι q₀)) (fderiv ℝ ι q₀ u₁) ∧
-      0 < quadForm4 (g (ι q₀)) (fderiv ℝ ι q₀ w₂) ∧
-      bilinForm4 (g (ι q₀)) (fderiv ℝ ι q₀ u₁) (fderiv ℝ ι q₀ w₂) = 0 := by
-    have h1 : ∃ u₁ u₂ : Vec3,
-        @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-        u₁ ≠ 0 ∧ @inner ℝ Vec3 _ u₁ u₂ = 0 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 := by
-      by_cases h01 : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 = 0
-      · have hq0 : q₀ 0 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-        have hq1 : q₀ 1 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-        refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩
-        · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-        · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-        · intro h0; have hc := congr_arg (fun w : Vec3 => w 0) h0; simp at hc
-        · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-        · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-      · have h01_pos : 0 < (q₀ 0) ^ 2 + (q₀ 1) ^ 2 :=
-          lt_of_le_of_ne (by positivity) (Ne.symm h01)
-        let r := Real.sqrt ((q₀ 0) ^ 2 + (q₀ 1) ^ 2)
-        have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
-        have hr_sq : r ^ 2 = (q₀ 0) ^ 2 + (q₀ 1) ^ 2 := Real.sq_sqrt h01_pos.le
-        refine ⟨mkVec3 (-q₀ 2 * q₀ 0 / r) (-q₀ 2 * q₀ 1 / r) r,
-                mkVec3 (-q₀ 1 / r) (q₀ 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
-        · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-          field_simp [hr_pos.ne']; linear_combination q₀ 2 * hr_sq
-        · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-          field_simp [hr_pos.ne']; ring
-        · intro h0; have hc := congr_arg (fun w : Vec3 => w 2) h0; simp at hc; linarith
-        · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-          field_simp [hr_pos.ne']; ring
-        · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-          field_simp [hr_pos.ne']; nlinarith [hr_sq]
-    rcases h1 with ⟨u₁, u₂, hqu₁, hqu₂, hu₁_ne, hu₁₂, hu₂_norm⟩
-    let V₁ := fderiv ℝ ι q₀ u₁
-    have hg11 : 0 < quadForm4 (g (ι q₀)) V₁ := hData.section_spacelike q₀ hq₀ u₁ hqu₁ hu₁_ne
-    let g11 := quadForm4 (g (ι q₀)) V₁
-    let g12 := bilinForm4 (g (ι q₀)) V₁ (fderiv ℝ ι q₀ u₂)
-    let w₂ : Vec3 := u₂ - (g12 / g11) • u₁
-    have hqw₂ : @inner ℝ Vec3 _ q₀ w₂ = 0 := by
-      dsimp [w₂]; rw [inner_sub_right, real_inner_smul_right, hqu₂, hqu₁]; ring
-    have hw₂_ne : w₂ ≠ 0 := by
-      intro h0
-      have hdot : @inner ℝ Vec3 _ u₂ w₂ = 0 := by rw [h0, inner_zero_right]
-      dsimp [w₂] at hdot
-      rw [inner_sub_right, real_inner_smul_right, hu₂_norm,
-          show @inner ℝ Vec3 _ u₂ u₁ = 0 by rw [real_inner_comm, hu₁₂]] at hdot
-      linarith
-    have hg22 : 0 < quadForm4 (g (ι q₀)) (fderiv ℝ ι q₀ w₂) :=
-      hData.section_spacelike q₀ hq₀ w₂ hqw₂ hw₂_ne
-    have horth : bilinForm4 (g (ι q₀)) V₁ (fderiv ℝ ι q₀ w₂) = 0 := by
-      dsimp [w₂]
-      rw [map_sub, map_smul, bilinForm4_symm hLor_q.isSymm, bilinForm4_sub_left,
-          bilinForm4_smul_left, bilinForm4_symm hLor_q.isSymm (fderiv ℝ ι q₀ u₂) V₁]
-      change g12 - (g12 / g11) * g11 = 0
-      rw [div_mul_cancel₀ _ hg11.ne', sub_self]
-    exact ⟨u₁, w₂, hqu₁, hqw₂, hg11, hg22, horth⟩
-  rcases hframe with ⟨u₁, w₂, hqu₁, hqw₂, hg11, hg22, horth12⟩
-  let F₁ : Vec4 := fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ u₁)
-  let F₂ : Vec4 := fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ w₂)
-  let ℓ_p : Vec4 := lorentzGrad4 g f_H p
-  -- n_p := d(ΦT s₀) (n₀ q₀) = c • ℓ_p lies in span {T p, d(ΦT s₀)(dι(T S²))}
-  rcases (sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null hData hq₀).1 with
-    ⟨c₀, hc₀_ne, hn₀_eq⟩
-  have hℓ_push := stationary_flow_preserves_lorentzGrad_fH hData s₀ hq₀_Ω
-  rw [hΦ_eq] at hℓ_push
-  have hφ_ℓp : fderiv ℝ φ p ℓ_p = 0 := by
-    have hn_push : fderiv ℝ (ΦT s₀) (ι q₀) (sectionGeneratorVec4 g T ι q₀) = c₀ • ℓ_p := by
-      rw [hn₀_eq, map_smul, hℓ_push]
-    have hn_def : fderiv ℝ (ΦT s₀) (ι q₀) (sectionGeneratorVec4 g T ι q₀) =
-        T p - fderiv ℝ (ΦT s₀) (ι q₀) (fderiv ℝ ι q₀ (sectionShiftParam3 g T ι q₀)) := by
-      unfold sectionGeneratorVec4 sectionShiftVec4
-      rw [map_sub, hTp_push]
-    have hshift_orth : @inner ℝ Vec3 _ q₀ (sectionShiftParam3 g T ι q₀) = 0 :=
-      (sectionGeneratorVec4_orthog_and_ne_zero hq₀ hLor_q.isSymm
-        (hData.section_spacelike q₀ hq₀) (hData.slicing_transverse q₀ hq₀)).1
-    have hφ_np : fderiv ℝ φ p (c₀ • ℓ_p) = 0 := by
-      rw [← hn_push, hn_def, map_sub, hφ_Tp,
-        hφ_sec (sectionShiftParam3 g T ι q₀) hshift_orth, sub_self]
-    rw [map_smul, smul_eq_mul] at hφ_np
-    exact (mul_eq_zero.mp hφ_np).resolve_left hc₀_ne
-  -- Pushforward isometry properties at p
-  have hF1_pos : 0 < quadForm4 (g p) F₁ := by
-    dsimp [F₁]; rw [← hΦ_eq]
-    unfold quadForm4
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact hg11
-  have hF2_pos : 0 < quadForm4 (g p) F₂ := by
-    dsimp [F₂]; rw [← hΦ_eq]
-    unfold quadForm4
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact hg22
-  have hF12_orth : bilinForm4 (g p) F₁ F₂ = 0 := by
-    dsimp [F₁, F₂]; rw [← hΦ_eq]
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact horth12
-  have hℓ_F1 : bilinForm4 (g p) ℓ_p F₁ = 0 := by
-    dsimp [ℓ_p, F₁]; rw [← hℓ_push, ← hΦ_eq]
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact (horizon_null_normal_properties_on_section hData hq₀).2.2 u₁ hqu₁
-  have hℓ_F2 : bilinForm4 (g p) ℓ_p F₂ = 0 := by
-    dsimp [ℓ_p, F₂]; rw [← hℓ_push, ← hΦ_eq]
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact (horizon_null_normal_properties_on_section hData hq₀).2.2 w₂ hqw₂
-  have hℓ_null : quadForm4 (g p) ℓ_p = 0 := by
-    dsimp [ℓ_p]; rw [← hℓ_push, ← hΦ_eq]
-    unfold quadForm4
-    rw [bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s₀ (ι q₀) hq₀_Ω]
-    exact (horizon_null_normal_properties_on_section hData hq₀).2.1
-  -- Transverse vector L_p with g_p(ℓ_p, L_p) = 1
-  rcases hData.fH_regular p hp_H with ⟨μ₀, hμ₀⟩
-  let L_raw : Vec4 := (pderiv4 μ₀ f_H p)⁻¹ • basisVec4 μ₀
-  have hℓ_Lraw : bilinForm4 (g p) ℓ_p L_raw = 1 := by
-    rw [bilinForm4_lorentzGrad4_left_gnj hLor_p.isSymm hLor_p.det_neg.ne L_raw]
-    dsimp [L_raw]
-    have hsum : (∑ ν : Fin 4, pderiv4 ν f_H p * ((pderiv4 μ₀ f_H p)⁻¹ * basisVec4 μ₀ ν)) =
-        pderiv4 μ₀ f_H p * (pderiv4 μ₀ f_H p)⁻¹ := by
-      fin_cases μ₀ <;> simp [basisVec4, EuclideanSpace.single]
-    rw [hsum, mul_inv_cancel₀ hμ₀]
-  let a₁ : ℝ := bilinForm4 (g p) v F₁ / quadForm4 (g p) F₁
-  let a₂ : ℝ := bilinForm4 (g p) v F₂ / quadForm4 (g p) F₂
-  let w_rem : Vec4 := v - a₁ • F₁ - a₂ • F₂
-  have hw_ℓ : bilinForm4 (g p) ℓ_p w_rem = 0 := by
-    dsimp only [w_rem]
-    rw [bilinForm4_symm hLor_p.isSymm, bilinForm4_sub_left, bilinForm4_sub_left,
-        bilinForm4_smul_left, bilinForm4_smul_left,
-        bilinForm4_symm hLor_p.isSymm v ℓ_p,
-        bilinForm4_lorentzGrad4_left_gnj hLor_p.isSymm hLor_p.det_neg.ne v,
-        hv_orth,
-        bilinForm4_symm hLor_p.isSymm F₁ ℓ_p, hℓ_F1,
-        bilinForm4_symm hLor_p.isSymm F₂ ℓ_p, hℓ_F2]
+  -- Straighten the defining function with a chart whose derivative at p is the identity.
+  -- Only f_H needs strict differentiability; φ is differentiated just at p.
+  have hp := hData.horizon_subset_domain hp_H
+  have hΩ := hData.vacuum.isOpen_domain.mem_nhds hp
+  have hp0 : f_H p = 0 := (show p ∈ {x ∈ Ω | f_H x = 0} by rwa [← hData.horizon_def]).2
+  let L := fderiv ℝ f_H p
+  have hLv : L v = 0 := by
+    rw [show L v = _ from fderiv_real_apply_eq_sum_pderiv4 (φ := f_H) (x := p) v]
+    simpa only [mul_comm] using hv_orth
+  obtain ⟨i, hi⟩ := hData.fH_regular p hp_H
+  let u := (pderiv4 i f_H p)⁻¹ • basisVec4 i
+  have hLu : L u = 1 := by
+    dsimp only [u]
+    rw [map_smul, smul_eq_mul]
+    exact inv_mul_cancel₀ hi
+  let F : Vec4 → Vec4 := fun y => y + (f_H y - L y) • u
+  have hLF (y : Vec4) : L (F y) = f_H y := by
+    simp only [F, map_add, map_smul, smul_eq_mul, hLu, mul_one]
     ring
-  have hw_F1 : bilinForm4 (g p) w_rem F₁ = 0 := by
-    dsimp only [w_rem, a₁]
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_smul_left, bilinForm4_smul_left,
-        show bilinForm4 (g p) F₂ F₁ = 0 by rw [bilinForm4_symm hLor_p.isSymm, hF12_orth]]
-    change bilinForm4 (g p) v F₁ -
-      (bilinForm4 (g p) v F₁ / quadForm4 (g p) F₁) * quadForm4 (g p) F₁ - a₂ * 0 = 0
-    rw [div_mul_cancel₀ _ hF1_pos.ne']; ring
-  have hw_F2 : bilinForm4 (g p) w_rem F₂ = 0 := by
-    dsimp only [w_rem, a₂]
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_smul_left, bilinForm4_smul_left,
-        hF12_orth]
-    change bilinForm4 (g p) v F₂ - a₁ * 0 -
-      (bilinForm4 (g p) v F₂ / quadForm4 (g p) F₂) * quadForm4 (g p) F₂ = 0
-    rw [div_mul_cancel₀ _ hF2_pos.ne']; ring
-  -- Now w_rem is orthogonal to ℓ_p, F₁, F₂; check w_rem = c_rem • ℓ_p by pairing with basis (F₁, F₂, ℓ_p, L_raw)
-  let c₁_L : ℝ := bilinForm4 (g p) L_raw F₁ / quadForm4 (g p) F₁
-  let c₂_L : ℝ := bilinForm4 (g p) L_raw F₂ / quadForm4 (g p) F₂
-  let c₃_L : ℝ := (1 / 2 : ℝ) * quadForm4 (g p) (L_raw - c₁_L • F₁ - c₂_L • F₂)
-  let L_orth : Vec4 := L_raw - c₁_L • F₁ - c₂_L • F₂ - c₃_L • ℓ_p
-  have hℓ_Lorth : bilinForm4 (g p) ℓ_p L_orth = 1 := by
-    change bilinForm4 (g p) ℓ_p (L_raw - c₁_L • F₁ - c₂_L • F₂ - c₃_L • ℓ_p) = 1
-    rw [bilinForm4_symm hLor_p.isSymm, bilinForm4_sub_left, bilinForm4_sub_left,
-        bilinForm4_sub_left,
-        bilinForm4_smul_left _ c₁_L, bilinForm4_smul_left _ c₂_L, bilinForm4_smul_left _ c₃_L,
-        bilinForm4_symm hLor_p.isSymm L_raw ℓ_p, hℓ_Lraw,
-        bilinForm4_symm hLor_p.isSymm F₁ ℓ_p, hℓ_F1,
-        bilinForm4_symm hLor_p.isSymm F₂ ℓ_p, hℓ_F2]
-    change 1 - c₁_L * 0 - c₂_L * 0 - c₃_L * quadForm4 (g p) ℓ_p = 1
-    rw [hℓ_null]; ring
-  have hLorth_F1 : bilinForm4 (g p) L_orth F₁ = 0 := by
-    change bilinForm4 (g p) (L_raw - c₁_L • F₁ - c₂_L • F₂ - c₃_L • ℓ_p) F₁ = 0
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_sub_left,
-        bilinForm4_smul_left _ c₁_L, bilinForm4_smul_left _ c₂_L, bilinForm4_smul_left _ c₃_L,
-        show bilinForm4 (g p) F₂ F₁ = 0 by rw [bilinForm4_symm hLor_p.isSymm, hF12_orth],
-        hℓ_F1]
-    change bilinForm4 (g p) L_raw F₁ -
-      (bilinForm4 (g p) L_raw F₁ / quadForm4 (g p) F₁) * quadForm4 (g p) F₁ -
-      c₂_L * 0 - c₃_L * 0 = 0
-    rw [div_mul_cancel₀ _ hF1_pos.ne']; ring
-  have hLorth_F2 : bilinForm4 (g p) L_orth F₂ = 0 := by
-    change bilinForm4 (g p) (L_raw - c₁_L • F₁ - c₂_L • F₂ - c₃_L • ℓ_p) F₂ = 0
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_sub_left,
-        bilinForm4_smul_left _ c₁_L, bilinForm4_smul_left _ c₂_L, bilinForm4_smul_left _ c₃_L,
-        hF12_orth, hℓ_F2]
-    change bilinForm4 (g p) L_raw F₂ - c₁_L * 0 -
-      (bilinForm4 (g p) L_raw F₂ / quadForm4 (g p) F₂) * quadForm4 (g p) F₂ -
-      c₃_L * 0 = 0
-    rw [div_mul_cancel₀ _ hF2_pos.ne']; ring
-  let c_rem : ℝ := bilinForm4 (g p) w_rem L_orth
-  have hw_eq : w_rem = c_rem • ℓ_p := by
-    let Δw : Vec4 := w_rem - c_rem • ℓ_p
-    -- Δw is g_p-orthogonal to all 4 linearly independent vectors F₁, F₂, ℓ_p, L_orth
-    have hΔ_F1 : bilinForm4 (g p) Δw F₁ = 0 := by
-      dsimp only [Δw]; rw [bilinForm4_sub_left, bilinForm4_smul_left, hw_F1, hℓ_F1]; ring
-    have hΔ_F2 : bilinForm4 (g p) Δw F₂ = 0 := by
-      dsimp only [Δw]; rw [bilinForm4_sub_left, bilinForm4_smul_left, hw_F2, hℓ_F2]; ring
-    have hΔ_ℓ : bilinForm4 (g p) Δw ℓ_p = 0 := by
-      dsimp only [Δw]
-      rw [bilinForm4_sub_left, bilinForm4_smul_left,
-          show bilinForm4 (g p) w_rem ℓ_p = 0 by rw [bilinForm4_symm hLor_p.isSymm, hw_ℓ]]
-      change 0 - c_rem * quadForm4 (g p) ℓ_p = 0
-      rw [hℓ_null]; ring
-    have hΔ_L : bilinForm4 (g p) Δw L_orth = 0 := by
-      dsimp only [Δw, c_rem]
-      rw [bilinForm4_sub_left, bilinForm4_smul_left, hℓ_Lorth]; ring
-    -- The 4×4 frame B = [F₁, F₂, ℓ_p, L_orth] satisfies det(Bᵀ (g p) B) = -g11 * g22 ≠ 0
-    let cols : Fin 4 → Vec4 := ![F₁, F₂, ℓ_p, L_orth]
-    let B : Matrix (Fin 4) (Fin 4) ℝ := fun μ j => cols j μ
-    have hB_gram : (B.transpose * g p * B).det = -(quadForm4 (g p) F₁ * quadForm4 (g p) F₂) := by
-      let M4 : Matrix (Fin 4) (Fin 4) ℝ := B.transpose * g p * B
-      have hentry : ∀ i j : Fin 4, M4 i j = bilinForm4 (g p) (cols i) (cols j) := by
-        intro i j
-        change ∑ a : Fin 4, (∑ b : Fin 4, B.transpose i b * g p b a) * B a j =
-          bilinForm4 (g p) (cols i) (cols j)
-        simp only [Matrix.transpose_apply]
-        unfold bilinForm4
-        dsimp only [B]
-        simp only [Fin.sum_univ_four]; ring
-      have h01 : M4 0 1 = 0 := by rw [hentry 0 1]; exact hF12_orth
-      have h02 : M4 0 2 = 0 := by
-        rw [hentry 0 2]; dsimp only [cols]; rw [bilinForm4_symm hLor_p.isSymm]; exact hℓ_F1
-      have h03 : M4 0 3 = 0 := by
-        rw [hentry 0 3]; dsimp only [cols]; rw [bilinForm4_symm hLor_p.isSymm]; exact hLorth_F1
-      have h12 : M4 1 2 = 0 := by
-        rw [hentry 1 2]; dsimp only [cols]; rw [bilinForm4_symm hLor_p.isSymm]; exact hℓ_F2
-      have h21 : M4 2 1 = 0 := by rw [hentry 2 1]; exact hℓ_F2
-      have h13 : M4 1 3 = 0 := by
-        rw [hentry 1 3]; dsimp only [cols]; rw [bilinForm4_symm hLor_p.isSymm]; exact hLorth_F2
-      have h31 : M4 3 1 = 0 := by rw [hentry 3 1]; exact hLorth_F2
-      have h22 : M4 2 2 = 0 := by rw [hentry 2 2]; exact hℓ_null
-      have h23 : M4 2 3 = 1 := by rw [hentry 2 3]; exact hℓ_Lorth
-      have h32 : M4 3 2 = 1 := by
-        rw [hentry 3 2]; dsimp only [cols]; rw [bilinForm4_symm hLor_p.isSymm]; exact hℓ_Lorth
-      have h00 : M4 0 0 = quadForm4 (g p) F₁ := hentry 0 0
-      have h11 : M4 1 1 = quadForm4 (g p) F₂ := hentry 1 1
-      change M4.det = _
-      rw [Matrix.det_succ_row_zero]
-      simp only [Fin.sum_univ_four, Fin.succAbove_zero]
-      rw [h00, h01, h02, h03, mul_zero, zero_mul, mul_zero, zero_mul, mul_zero, zero_mul,
-          add_zero, add_zero, add_zero, Matrix.det_fin_three]
-      simp only [Matrix.submatrix_apply, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
-      change (-1 : ℝ) ^ ((0 : Fin 4) : ℕ) * quadForm4 (g p) F₁ *
-          (M4 1 1 * M4 2 2 * M4 3 3 - M4 1 1 * M4 2 3 * M4 3 2 -
-           M4 1 2 * M4 2 1 * M4 3 3 + M4 1 2 * M4 2 3 * M4 3 1 +
-           M4 1 3 * M4 2 1 * M4 3 2 - M4 1 3 * M4 2 2 * M4 3 1) = _
-      rw [h11, h12, h13, h21, h22, h23, h31, h32]
-      simp only [Fin.val_zero, pow_zero, one_mul]
-      ring
-    have hB_det_ne : B.det ≠ 0 := by
-      intro hB0
-      rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, hB0, zero_mul, zero_mul] at hB_gram
-      have hpos : 0 < quadForm4 (g p) F₁ * quadForm4 (g p) F₂ := mul_pos hF1_pos hF2_pos
-      linarith
-    have hBt_det_ne : B.transpose.det ≠ 0 := by rwa [Matrix.det_transpose]
-    have hmul_gB : (B.transpose * g p).mulVec (fun μ => Δw μ) = 0 := by
-      ext j
-      have hj : bilinForm4 (g p) (cols j) Δw = 0 := by
-        rw [bilinForm4_symm hLor_p.isSymm]
-        fin_cases j
-        · exact hΔ_F1
-        · exact hΔ_F2
-        · exact hΔ_ℓ
-        · exact hΔ_L
-      change ∑ ν : Fin 4, (∑ μ : Fin 4, B.transpose j μ * g p μ ν) * Δw ν = 0
-      unfold bilinForm4 at hj
-      simp only [Matrix.transpose_apply, Fin.sum_univ_four] at hj ⊢
-      dsimp only [B]
-      linarith
-    have hgB_det_ne : (B.transpose * g p).det ≠ 0 := by
-      rw [Matrix.det_mul]
-      exact mul_ne_zero hBt_det_ne hLor_p.det_neg.ne
-    have hinv := congr_arg (fun w => ((B.transpose * g p)⁻¹).mulVec w) hmul_gB
-    rw [Matrix.mulVec_mulVec,
-      Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hgB_det_ne),
-      Matrix.one_mulVec, Matrix.mulVec_zero] at hinv
-    have hΔ0 : Δw = 0 := by ext μ; exact congr_fun hinv μ
-    exact sub_eq_zero.mp hΔ0
-  have hv_decomp : v = a₁ • F₁ + a₂ • F₂ + c_rem • ℓ_p := by
-    dsimp only [w_rem] at hw_eq
-    calc v = (v - a₁ • F₁ - a₂ • F₂) + a₁ • F₁ + a₂ • F₂ := by abel
-      _ = a₁ • F₁ + a₂ • F₂ + c_rem • ℓ_p := by rw [hw_eq]; abel
-  rw [hv_decomp, map_add, map_add, map_smul, map_smul, map_smul,
-    hφ_sec u₁ hqu₁, hφ_sec w₂ hqw₂, hφ_ℓp, smul_zero, smul_zero, smul_zero, add_zero, add_zero]
-
-private lemma pderiv4_add_hsi {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 4) :
-    pderiv4 α (fun z => f₁ z + f₂ z) x = pderiv4 α f₁ x + pderiv4 α f₂ x := by
-  unfold pderiv4
-  rw [(hf₁.hasFDerivAt.fun_add hf₂.hasFDerivAt).fderiv]
-  simp
-
-private lemma fderiv_real_apply_eq_sum_pderiv4 {φ : Vec4 → ℝ} {x : Vec4} (v : Vec4) :
-    fderiv ℝ φ x v = ∑ μ : Fin 4, v μ * pderiv4 μ φ x := by
-  have hv := vec4_eq_sum_basis v
-  conv_lhs => rw [hv]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [map_smul, smul_eq_mul]; rfl
+  let I := ContinuousLinearEquiv.refl ℝ Vec4
+  have hF : HasStrictFDerivAt F (I : Vec4 →L[ℝ] Vec4) p := by
+    have hf : HasStrictFDerivAt f_H L p :=
+      (hData.smooth_fH.contDiffAt hΩ).hasStrictFDerivAt (by simp)
+    refine ((hasStrictFDerivAt_id p).add ((hf.sub L.hasStrictFDerivAt).smul_const u)).congr_fderiv ?_
+    ext w
+    simp [I]
+  -- Pull the tangent line back to the original horizon.
+  let G := hF.localInverse F I p
+  let line : ℝ → Vec4 := fun t => F p + t • v
+  have hl : HasDerivAt line v 0 := by
+    simpa [line] using (hasDerivAt_const (0 : ℝ) (F p)).fun_add ((hasDerivAt_id (0 : ℝ)).smul_const v)
+  have hl0 : line 0 = F p := by simp [line]
+  have hg0 : G (line 0) = p := by
+    rw [hl0]; exact hF.localInverse_apply_image
+  have hg : HasDerivAt (G ∘ line) v 0 :=
+    hF.to_localInverse.hasFDerivAt.comp_hasDerivAt_of_eq 0 hl hl0.symm
+  have hφ : HasDerivAt (φ ∘ (G ∘ line)) (fderiv ℝ φ p v) 0 :=
+    hφ_diff.hasFDerivAt.comp_hasDerivAt_of_eq 0 hg hg0.symm
+  have ht : Tendsto line (𝓝 0) (𝓝 (F p)) := by
+    rw [← hl0]; exact hl.continuousAt
+  have hz : φ ∘ (G ∘ line) =ᶠ[𝓝 0] fun _ => 0 := by
+    filter_upwards [ht.eventually hF.eventually_right_inverse,
+      (hF.localInverse_tendsto.comp ht).eventually (inter_mem hΩ hW)] with t ht' hmem
+    apply hφ_zero
+    refine ⟨?_, hmem.2⟩
+    rw [hData.horizon_def]
+    refine ⟨hmem.1, ?_⟩
+    change f_H (G (line t)) = 0
+    rw [← hLF, show F (G (line t)) = line t from ht']
+    simp [line, hLF, hp0, hLv]
+  exact hφ.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hz)
 
 /-- Explicit Hessian coordinate formula for `g_x(∇_u (∇^♯ f)(x), v)`. -/
 lemma bilinForm4_covDerivAlongVec4_lorentzGrad4_eq_hessian
@@ -966,9 +594,7 @@ lemma bilinForm4_covDerivAlongVec4_lorentzGrad4_eq_hessian
     bilinForm4 (g x) (covDerivAlongVec4 g u (lorentzGrad4 g f) x) v =
       ∑ μ : Fin 4, ∑ ν : Fin 4, u μ * v ν *
         (pderiv4 μ (pderiv4 ν f) x - ∑ σ : Fin 4, christoffel4 g x σ μ ν * pderiv4 σ f x) := by
-  have hgid : ∀ σ ρ : Fin 4, DifferentiableAt ℝ (fun z => (g z)⁻¹ σ ρ) x := fun σ ρ =>
-    ((contDiffOn_matrix4_inv hg hdet σ ρ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hgid (σ ρ : Fin 4) := differentiableComponent4 hOpen hx (contDiffOn_matrix4_inv hg hdet σ ρ)
   have hpfd : ∀ ρ : Fin 4, DifferentiableAt ℝ (pderiv4 ρ f) x := fun ρ =>
     (((contDiffOn_iterPderiv4 hOpen hf [ρ]).contDiffAt (hOpen.mem_nhds hx)).differentiableAt
       (by simp))
@@ -991,7 +617,7 @@ lemma bilinForm4_covDerivAlongVec4_lorentzGrad4_eq_hessian
         ∑ μ : Fin 4, u μ * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
           (pderiv4 μ (pderiv4 ρ f) x - ∑ lam : Fin 4, christoffel4 g x lam μ ρ * pderiv4 lam f x) := by
     intro σ
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [WithLp.equiv_symm_apply]
     refine Finset.sum_congr rfl fun μ _ => ?_
     rw [hp_ell μ σ]
@@ -1060,44 +686,12 @@ theorem stationary_flow_preserves_hessian_lorentzGrad_fH
   have hOpen := hData.vacuum.isOpen_domain
   have hy : ΦT s x ∈ Ω := hData.flow_mapsTo s hx
   have hΦs_sm := stationary_flow_contDiffOn hData s
-  have hΦms_sm := stationary_flow_contDiffOn hData (-s)
   have hΦs_diff : DifferentiableAt ℝ (ΦT s) x :=
     (hΦs_sm.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
   -- Jacobian invertibility of ΦT s on Ω
-  have hJ_mul_id : ∀ z ∈ Ω, jacobianMat4 (ΦT (-s)) (ΦT s z) * jacobianMat4 (ΦT s) z = 1 := by
-    intro z hz
-    have hzs : ΦT s z ∈ Ω := hData.flow_mapsTo s hz
-    have hd_z : DifferentiableAt ℝ (ΦT s) z :=
-      (hΦs_sm.contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
-    have hd_ms : DifferentiableAt ℝ (ΦT (-s)) (ΦT s z) :=
-      (hΦms_sm.contDiffAt (hOpen.mem_nhds hzs)).differentiableAt (by simp)
-    have hev : (ΦT (-s) ∘ ΦT s) =ᶠ[𝓝 z] id := by
-      filter_upwards [hOpen.mem_nhds hz] with w hw
-      dsimp only [Function.comp_apply, id_eq]
-      rw [← hData.flow_add (-s) s w hw, neg_add_cancel, hData.flow_zero w hw]
-    have hcomp : (fderiv ℝ (ΦT (-s)) (ΦT s z)).comp (fderiv ℝ (ΦT s) z) =
-        ContinuousLinearMap.id ℝ Vec4 := by
-      rw [← fderiv_comp z hd_ms hd_z, hev.fderiv_eq, fderiv_id]
-    ext a b
-    have happ := congr_arg (fun w : Vec4 => w a)
-      (ContinuousLinearMap.ext_iff.mp hcomp (basisVec4 b))
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at happ
-    rw [fderiv_apply_eq_jacobianMat4_mulVec hd_ms _ a] at happ
-    have hsum_eq : (∑ ν : Fin 4, jacobianMat4 (ΦT (-s)) (ΦT s z) a ν *
-        fderiv ℝ (ΦT s) z (basisVec4 b) ν) =
-        (jacobianMat4 (ΦT (-s)) (ΦT s z) * jacobianMat4 (ΦT s) z) a b := by
-      rw [Matrix.mul_apply]
-      refine Finset.sum_congr rfl fun ν _ => ?_
-      rw [fderiv_apply_eq_jacobianMat4_mulVec hd_z (basisVec4 b) ν]
-      congr 1
-      simp [basisVec4, EuclideanSpace.single]
-    rw [← hsum_eq, happ]
-    simp [Matrix.one_apply, basisVec4, EuclideanSpace.single]
-  have hdet_J : ∀ z ∈ Ω, (jacobianMat4 (ΦT s) z).det ≠ 0 := by
-    intro z hz h0
-    have hm := congr_arg Matrix.det (hJ_mul_id z hz)
-    rw [Matrix.det_mul, h0, mul_zero, Matrix.det_one] at hm
-    exact zero_ne_one hm
+  have hdet_J : ∀ z ∈ Ω, (jacobianMat4 (ΦT s) z).det ≠ 0 := fun z hz =>
+    Matrix.det_ne_zero_of_right_inverse (flow_jacobianMat4_mul_inv_on hOpen
+      hData.smooth_flow_T hData.flow_mapsTo hData.flow_zero hData.flow_add hz s)
   -- Smoothness of ℓ_H on Ω
   let ℓ_H : VecField4 := lorentzGrad4 g f_H
   have hSymm : ∀ z ∈ Ω, (g z).IsSymm := fun z hz => (hData.vacuum.lorentzian z hz).isSymm
@@ -1138,7 +732,7 @@ theorem stationary_flow_preserves_hessian_lorentzGrad_fH
       covDerivVec10_4 (pullbackSym2_4 (ΦT s) g) (pullbackVec4 (ΦT s) ℓ_H) x c e =
         covDerivVec10_4 g ℓ_H x c e := by
     intro c e
-    unfold covDerivVec10_4
+    simp only [covDerivVec10_4, Coordinate.covariant]
     have hev_ℓ : (fun z => pullbackVec4 (ΦT s) ℓ_H z e) =ᶠ[𝓝 x] (fun z => ℓ_H z e) := by
       filter_upwards [hOpen.mem_nhds hx] with z hz using congr_arg (fun w => w e) (hpb_ℓ z hz)
     have hp_eq : pderiv4 c (fun z => pullbackVec4 (ΦT s) ℓ_H z e) x =
@@ -1147,7 +741,7 @@ theorem stationary_flow_preserves_hessian_lorentzGrad_fH
     have hΓ_eq : ∀ lam : Fin 4,
         christoffel4 (pullbackSym2_4 (ΦT s) g) x e c lam = christoffel4 g x e c lam := by
       intro lam
-      unfold christoffel4
+      unfold christoffel4 Coordinate.christoffel
       rw [stationary_flow_isometry hData s x hx]
       congr 1
       refine Finset.sum_congr rfl fun ρ _ => ?_
@@ -1176,14 +770,12 @@ theorem stationary_flow_preserves_hessian_lorentzGrad_fH
     unfold covDerivAlongVec4
     simp only [WithLp.equiv_symm_apply]
     have h1 : ∀ e : Fin 4,
-        ∑ c : Fin 4, u c * (pderiv4 c (fun z => ℓ_H z e) x +
-          ∑ ν : Fin 4, christoffel4 g x e c ν * ℓ_H x ν) =
+        ∑ c : Fin 4, u c * covDerivVec10_4 g ℓ_H x c e =
         ∑ c : Fin 4, u c *
           (∑ α : Fin 4, ∑ σ : Fin 4, J α c * J⁻¹ e σ * covDerivVec10_4 g ℓ_H (ΦT s x) α σ) := by
       intro e
       refine Finset.sum_congr rfl fun c _ => ?_
       congr 1
-      change covDerivVec10_4 g ℓ_H x c e = _
       rw [← hcov_pb c e]
       exact covDerivVec10_pullbackSym2_4_eq hOpen hOpen hΦs_sm (hData.flow_mapsTo s)
         hData.vacuum.smooth hSymm hdet_g hℓ_sm hx (hdet_J x hx) c e
@@ -1194,12 +786,11 @@ theorem stationary_flow_preserves_hessian_lorentzGrad_fH
             ∑ σ : Fin 4, (J * J⁻¹) τ σ * covDerivVec10_4 g ℓ_H (ΦT s x) α σ := by
           simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
       _ = ∑ α : Fin 4, (∑ c : Fin 4, J α c * u c) *
-            (pderiv4 α (fun z => ℓ_H z τ) (ΦT s x) +
-             ∑ ν : Fin 4, christoffel4 g (ΦT s x) τ α ν * ℓ_H (ΦT s x) ν) := by
+            covDerivVec10_4 g ℓ_H (ΦT s x) α τ := by
           rw [hmul_J]
           refine Finset.sum_congr rfl fun α _ => ?_
           congr 1
-          simp [Matrix.one_apply, covDerivVec10_4]
+          simp [Matrix.one_apply]
   rw [← hpush_cov, bilinForm4_pullbackSym2_4_eq hΦs_diff, stationary_flow_isometry hData s x hx]
 
 /-- Metric compatibility for vector fields along any tangent vector `u`. -/
@@ -1213,8 +804,7 @@ lemma fderiv_bilinForm4_eq_covDerivAlongVec4
     fderiv ℝ (fun z => bilinForm4 (g z) (V z) (W z)) x u =
       bilinForm4 (g x) (covDerivAlongVec4 g u V x) (W x) +
       bilinForm4 (g x) (V x) (covDerivAlongVec4 g u W x) := by
-  have hgd : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun z => g z μ ν) x := fun μ ν =>
-    ((hg μ ν).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hgd (μ ν : Fin 4) := differentiableComponent4 hOpen hx (hg μ ν)
   have hVd : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => V z μ) x := fun μ =>
     (EuclideanSpace.proj (𝕜 := ℝ) μ).differentiableAt.comp x hV
   have hWd : ∀ ν : Fin 4, DifferentiableAt ℝ (fun z => W z ν) x := fun ν =>
@@ -1245,7 +835,7 @@ lemma fderiv_bilinForm4_eq_covDerivAlongVec4
         (∑ lam : Fin 4, christoffel4 g x lam α ν * g x μ lam) := by linarith
     rw [hpg]; ring
   simp_rw [hp_bilin]
-  unfold bilinForm4 covDerivAlongVec4
+  unfold bilinForm4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
   simp only [WithLp.equiv_symm_apply, Fin.sum_univ_four]
   ring
 
@@ -1259,7 +849,7 @@ lemma covDerivVec4_sub_eq_lieBracket4
   have hcs : ∀ σ μ ν : Fin 4, christoffel4 g x σ μ ν = christoffel4 g x σ ν μ :=
     fun σ μ ν => christoffel4_symm hOpen hSymm hx σ μ ν
   ext σ
-  unfold covDerivVec4 covDerivAlongVec4 lieBracket4
+  unfold covDerivVec4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant lieBracket4
   simp only [PiLp.sub_apply, WithLp.equiv_symm_apply, Fin.sum_univ_four]
   simp only [hcs σ 1 0, hcs σ 2 0, hcs σ 3 0, hcs σ 2 1, hcs σ 3 1, hcs σ 3 2]
   ring
@@ -1279,25 +869,17 @@ theorem covDerivVec4_comm_eq_riemann4
      covDerivVec4 g (lieBracket4 X Y) W x) σ =
       ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
         riemann4 g x σ ρ μ ν * W x ρ * X x μ * Y x ν := by
-  have hΓ_sm : ∀ s a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a b) U :=
-    fun s a b => contDiffOn_christoffel4 hOpen hg hdet s a b
-  have hXc : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => X z μ) U := fun μ =>
-    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hX
-  have hYc : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Y z μ) U := fun μ =>
-    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hY
-  have hWc : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => W z μ) U := fun μ =>
-    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hW
-  have hXd : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => X z μ) x := fun μ =>
-    ((hXc μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
-  have hYd : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => Y z μ) x := fun μ =>
-    ((hYc μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
-  have hWd : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => W z μ) x := fun μ =>
-    ((hWc μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hΓ_sm := contDiffOn_christoffel4 hOpen hg hdet
+  have hXc := smoothComponent4 hX
+  have hYc := smoothComponent4 hY
+  have hWc := smoothComponent4 hW
+  have hXd (μ : Fin 4) := differentiableComponent4 hOpen hx (hXc μ)
+  have hYd (μ : Fin 4) := differentiableComponent4 hOpen hx (hYc μ)
+  have hWd (μ : Fin 4) := differentiableComponent4 hOpen hx (hWc μ)
   have hpWd : ∀ ν lam : Fin 4, DifferentiableAt ℝ (pderiv4 ν (fun z => W z lam)) x := fun ν lam =>
     ((contDiffOn_iterPderiv4 hOpen (hWc lam) [ν]).contDiffAt (hOpen.mem_nhds hx)).differentiableAt
       (by simp)
-  have hΓd : ∀ s a b : Fin 4, DifferentiableAt ℝ (fun z => christoffel4 g z s a b) x :=
-    fun s a b => ((hΓ_sm s a b).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hΓd (s a b : Fin 4) := differentiableComponent4 hOpen hx (hΓ_sm s a b)
   have hp_cov : ∀ (A : VecField4),
       (∀ ν : Fin 4, DifferentiableAt ℝ (fun z => A z ν) x) →
       ∀ μ : Fin 4,
@@ -1323,7 +905,7 @@ theorem covDerivVec4_comm_eq_riemann4
     have hsum_d : DifferentiableAt ℝ (fun z => ∑ ρ : Fin 4, christoffel4 g z σ ν ρ * W z ρ) x :=
       DifferentiableAt.fun_sum fun ρ _ => (hΓd σ ν ρ).fun_mul (hWd ρ)
     rw [pderiv4_mul (hAd ν) ((hpWd ν σ).fun_add hsum_d) μ,
-        pderiv4_add_hsi (hpWd ν σ) hsum_d μ,
+        pderiv4_add (hpWd ν σ) hsum_d μ,
         pderiv4_sum univ (f := fun ρ z => christoffel4 g z σ ν ρ * W z ρ)
           (fun ρ _ => (hΓd σ ν ρ).fun_mul (hWd ρ)) μ]
     congr 1; congr 1; congr 1
@@ -1335,10 +917,10 @@ theorem covDerivVec4_comm_eq_riemann4
   change covDerivAlongVec4 g (X x) (covDerivVec4 g Y W) x σ -
       covDerivAlongVec4 g (Y x) (covDerivVec4 g X W) x σ -
       covDerivAlongVec4 g (lieBracket4 X Y x) W x σ = _
-  unfold covDerivAlongVec4
+  unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
   simp only [WithLp.equiv_symm_apply]
   simp_rw [hp_cov Y hYd, hp_cov X hXd]
-  unfold covDerivVec4 covDerivAlongVec4 lieBracket4 riemann4
+  unfold covDerivVec4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant lieBracket4 riemann4 Coordinate.riemann
   simp only [WithLp.equiv_symm_apply, Fin.sum_univ_four]
   rw [hpW_comm 1 0, hpW_comm 2 0, hpW_comm 3 0, hpW_comm 2 1, hpW_comm 3 1, hpW_comm 3 2]
   ring
@@ -1826,7 +1408,7 @@ lemma null_orthonormal_frame_inv_metric_and_ricci_null
     convert Finset.sum_const_zero with ρ _
     convert Finset.sum_const_zero with ν _
     rw [hVac.ricci_zero p₀ hp₀ ρ ν, zero_mul, zero_mul]
-  unfold ricci4 at hric0
+  unfold ricci4 Coordinate.ricci at hric0
   simp_rw [hR_inv, hinv_entry] at hric0
   -- Null contractions vanish by skew-symmetry of R_{τρσν}
   have hnull_last :
@@ -2029,7 +1611,7 @@ lemma horizon_expansion_numerator_zero_on_horizon
           a₁ • covDerivAlongVec4 g E₁ ℓ_H x + a₂ • covDerivAlongVec4 g E₂ ℓ_H x +
           a₀ • covDerivAlongVec4 g (ℓ_H x) ℓ_H x := by
       ext σ
-      unfold covDerivAlongVec4
+      unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
       simp only [WithLp.equiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         Fin.sum_univ_four]
       ring
@@ -2116,112 +1698,37 @@ lemma tangent_vec3_mem_span_of_lin_indep
   have hq_sq : @inner ℝ Vec3 _ q₀ q₀ = 1 := by
     have hn : ‖q₀‖ = 1 := hq₀
     rw [real_inner_self_eq_norm_sq, hn]; norm_num
-  have hq_norm : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 + (q₀ 2) ^ 2 = 1 := by
-    have h1 := hq_sq; rw [vec3_inner_eq_sum] at h1; simp only [Fin.sum_univ_three] at h1; linarith
-  have he₁_ne : e₁ ≠ 0 := by
-    intro h0; have h := (hindep 1 0 (by rw [h0]; simp)).1; norm_num at h
-  let S : ℝ := @inner ℝ Vec3 _ e₁ e₁
-  have hS_pos : 0 < S := real_inner_self_pos.mpr he₁_ne
-  let w : Vec3 := crossVec3 q₀ e₁
-  have hw_sq : @inner ℝ Vec3 _ w w = S := by
-    dsimp only [S]
-    have hqe1' := hqe₁
-    rw [vec3_inner_eq_sum] at hqe1' ⊢
-    rw [vec3_inner_eq_sum e₁ e₁]
-    simp only [Fin.sum_univ_three, w, crossVec3, mkVec3_zero, mkVec3_one, mkVec3_two] at hqe1' ⊢
-    linear_combination ((e₁ 0) ^ 2 + (e₁ 1) ^ 2 + (e₁ 2) ^ 2) * hq_norm -
-      (q₀ 0 * e₁ 0 + q₀ 1 * e₁ 1 + q₀ 2 * e₁ 2) * hqe1'
-  have hqw : @inner ℝ Vec3 _ q₀ w = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, w, crossVec3, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
-  have he₁w : @inner ℝ Vec3 _ e₁ w = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, w, crossVec3, mkVec3_zero, mkVec3_one, mkVec3_two]; ring
-  let cols3 : Fin 3 → Vec3 := ![q₀, e₁, w]
-  let M₃ : Matrix (Fin 3) (Fin 3) ℝ := fun i j => cols3 j i
-  let D_inv : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, S⁻¹, 0; 0, 0, S⁻¹]
-  have hGram3 : M₃.transpose * M₃ = !![1, 0, 0; 0, S, 0; 0, 0, S] := by
-    ext i j
-    have hent : (M₃.transpose * M₃) i j = @inner ℝ Vec3 _ (cols3 i) (cols3 j) := by
-      rw [vec3_inner_eq_sum]
-      change ∑ k : Fin 3, cols3 i k * cols3 j k = ∑ k : Fin 3, cols3 i k * cols3 j k
-      rfl
-    rw [hent]
-    fin_cases i <;> fin_cases j
-    · exact hq_sq
-    · exact hqe₁
-    · exact hqw
-    · rw [real_inner_comm]; exact hqe₁
-    · rfl
-    · exact he₁w
-    · rw [real_inner_comm]; exact hqw
-    · rw [real_inner_comm]; exact he₁w
-    · exact hw_sq
-  have hD_mul : (!![1, 0, 0; 0, S, 0; 0, 0, S] : Matrix (Fin 3) (Fin 3) ℝ) * D_inv = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [D_inv, Matrix.mul_apply, Fin.sum_univ_three, mul_inv_cancel₀ hS_pos.ne']
-  have hMt_det_ne : M₃.transpose.det ≠ 0 := by
-    intro h0
-    have hd := congr_arg Matrix.det hGram3
-    rw [Matrix.det_mul, h0, zero_mul, Matrix.det_fin_three] at hd
-    norm_num at hd
-    nlinarith [hS_pos]
-  have hM_right_inv : M₃ * (D_inv * M₃.transpose) = 1 := by
-    have h1 : M₃.transpose * (M₃ * (D_inv * M₃.transpose)) = M₃.transpose := by
-      calc M₃.transpose * (M₃ * (D_inv * M₃.transpose))
-          = ((M₃.transpose * M₃) * D_inv) * M₃.transpose := by simp only [Matrix.mul_assoc]
-        _ = (1 : Matrix (Fin 3) (Fin 3) ℝ) * M₃.transpose := by rw [hGram3, hD_mul]
-        _ = M₃.transpose := Matrix.one_mul _
-    calc M₃ * (D_inv * M₃.transpose)
-        = ((M₃.transpose)⁻¹ * M₃.transpose) * (M₃ * (D_inv * M₃.transpose)) := by
-          rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hMt_det_ne), Matrix.one_mul]
-      _ = (M₃.transpose)⁻¹ * (M₃.transpose * (M₃ * (D_inv * M₃.transpose))) := by
-          rw [Matrix.mul_assoc]
-      _ = 1 := by
-          rw [h1, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hMt_det_ne)]
-  have hMDM : ∀ i k : Fin 3,
-      (M₃ * (D_inv * M₃.transpose)) i k =
-        q₀ i * q₀ k + S⁻¹ * e₁ i * e₁ k + S⁻¹ * w i * w k := by
-    intro i k
-    change ∑ a : Fin 3, cols3 a i * (∑ b : Fin 3, D_inv a b * cols3 b k) = _
-    simp only [Fin.sum_univ_three, D_inv, cols3]
-    norm_num
-    ring
-  have horth_decomp : ∀ z : Vec3, @inner ℝ Vec3 _ q₀ z = 0 →
-      z = (@inner ℝ Vec3 _ e₁ z / S) • e₁ + (@inner ℝ Vec3 _ w z / S) • w := by
-    intro z hqz
+  -- Adjoin the unit normal to the two independent tangent vectors.
+  let A : Vec3 →ₗ[ℝ] Vec3 :=
+    { toFun := fun x => x 0 • q₀ + (x 1 • e₁ + x 2 • e₂)
+      map_add' := by
+        intro x y
+        simp only [PiLp.add_apply, add_smul]
+        abel
+      map_smul' := by
+        intro c x
+        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, smul_add, smul_smul] }
+  have normal (x : Vec3) : @inner ℝ Vec3 _ q₀ (A x) = x 0 := by
+    change @inner ℝ Vec3 _ q₀ (x 0 • q₀ + (x 1 • e₁ + x 2 • e₂)) = _
+    simp only [inner_add_right, real_inner_smul_right, hq_sq, hqe₁, hqe₂, mul_zero, mul_one, add_zero]
+  have inj : Function.Injective A := by
+    refine (injective_iff_map_eq_zero A).2 ?_
+    intro x hx
+    have hx0 : x 0 = 0 := by rw [← normal, hx, inner_zero_right]
+    change x 0 • q₀ + (x 1 • e₁ + x 2 • e₂) = 0 at hx
+    rw [hx0, zero_smul, zero_add] at hx
+    obtain ⟨hx1, hx2⟩ := hindep _ _ hx
     ext i
-    have hz_id : z i = ∑ k : Fin 3, (M₃ * (D_inv * M₃.transpose)) i k * z k := by
-      rw [hM_right_inv]; simp [Matrix.one_apply]
-    conv_lhs => rw [hz_id]
-    simp_rw [hMDM]
-    rw [vec3_inner_eq_sum] at hqz
-    rw [vec3_inner_eq_sum e₁ z, vec3_inner_eq_sum w z]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, div_eq_inv_mul,
-      Fin.sum_univ_three] at hqz ⊢
-    linear_combination q₀ i * hqz
-  have he₂_eq := horth_decomp e₂ hqe₂
-  let α₂ := @inner ℝ Vec3 _ e₁ e₂ / S
-  let β₂ := @inner ℝ Vec3 _ w e₂ / S
-  change e₂ = α₂ • e₁ + β₂ • w at he₂_eq
-  have hβ₂_ne : β₂ ≠ 0 := by
-    intro h0
-    rw [h0, zero_smul, add_zero] at he₂_eq
-    have hi := hindep (-α₂) 1 (by rw [he₂_eq]; module)
-    norm_num at hi
-  have hw_eq : w = β₂⁻¹ • e₂ - (β₂⁻¹ * α₂) • e₁ := by
-    calc w = β₂⁻¹ • (β₂ • w) := by rw [smul_smul, inv_mul_cancel₀ hβ₂_ne, one_smul]
-      _ = β₂⁻¹ • (e₂ - α₂ • e₁) := by
-          congr 1; rw [he₂_eq]; abel
-      _ = β₂⁻¹ • e₂ - (β₂⁻¹ * α₂) • e₁ := by rw [smul_sub, smul_smul]
-  have hu_eq := horth_decomp u hqu
-  let α_u := @inner ℝ Vec3 _ e₁ u / S
-  let β_u := @inner ℝ Vec3 _ w u / S
-  change u = α_u • e₁ + β_u • w at hu_eq
-  refine ⟨α_u - β_u * (β₂⁻¹ * α₂), β_u * β₂⁻¹, ?_⟩
-  rw [hu_eq, hw_eq]
-  module
+    fin_cases i
+    · exact hx0
+    · exact hx1
+    · exact hx2
+  obtain ⟨x, hx⟩ := LinearMap.surjective_of_injective inj u
+  have hx0 : x 0 = 0 := by rw [← normal, hx, hqu]
+  refine ⟨x 1, x 2, ?_⟩
+  rw [← hx]
+  change x 0 • q₀ + (x 1 • e₁ + x 2 • e₂) = _
+  rw [hx0, zero_smul, zero_add]
 
 private lemma raychaudhuri_trace_algebra
     {b11 b22 b12 κ w11 w12 w21 w22 r1 r2 : ℝ}
@@ -2520,7 +2027,7 @@ theorem horizon_second_fundamental_form_zero
     have hY_p0 : Y_diff p₀ = 0 := hY_zero_H p₀ ⟨hp₀_H, hp₀_W₀⟩
     have hcov_Y0 : covDerivAlongVec4 g E Y_diff p₀ = 0 := by
       ext σ
-      unfold covDerivAlongVec4
+      unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
       simp only [WithLp.equiv_symm_apply, PiLp.zero_apply]
       have hfderiv_σ : fderiv ℝ (fun z => Y_diff z σ) p₀ E = 0 := by
         have hd_σ : DifferentiableAt ℝ (fun z => Y_diff z σ) p₀ :=
@@ -2552,7 +2059,7 @@ theorem horizon_second_fundamental_form_zero
             (hOpen_W₀.mem_nhds hp₀_W₀)).differentiableAt (by simp)
         have hd_ℓσ : DifferentiableAt ℝ (fun z => ℓ_H z σ) p₀ :=
           (EuclideanSpace.proj (𝕜 := ℝ) σ).differentiableAt.comp p₀ hℓ_d
-        unfold covDerivAlongVec4
+        unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
         simp only [PiLp.sub_apply, WithLp.equiv_symm_apply]
         have hp_sub : ∀ μ : Fin 4,
             pderiv4 μ (fun z => Y_diff z σ) p₀ =
@@ -2567,7 +2074,7 @@ theorem horizon_second_fundamental_form_zero
       ext σ
       have hd_ℓσ : DifferentiableAt ℝ (fun z => ℓ_H z σ) p₀ :=
         (EuclideanSpace.proj (𝕜 := ℝ) σ).differentiableAt.comp p₀ hℓ_d
-      unfold covDerivAlongVec4
+      unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
       simp only [WithLp.equiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       rw [fderiv_real_apply_eq_sum_pderiv4]
       have hp_mul : ∀ μ : Fin 4,
@@ -2647,7 +2154,7 @@ theorem horizon_second_fundamental_form_zero
           covDerivAlongVec4 g (covDerivAlongVec4 g E ℓ_H p₀) ℓ_H p₀ σ := by
         change covDerivAlongVec4 g (lieBracket4 ℓ_H X p₀) ℓ_H p₀ σ = _
         rw [← htors]
-        unfold covDerivVec4 covDerivAlongVec4
+        unfold covDerivVec4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
         rw [hX0]
         simp only [WithLp.equiv_symm_apply, PiLp.sub_apply, Fin.sum_univ_four]; ring
       have hYX : covDerivVec4 g X (covDerivVec4 g ℓ_H ℓ_H) p₀ σ =
@@ -2764,7 +2271,7 @@ theorem horizon_second_fundamental_form_zero
       covDerivAlongVec4 g (u₁ • E₁ + u₂ • E₂) ℓ_H p₀ =
         u₁ • covDerivAlongVec4 g E₁ ℓ_H p₀ + u₂ • covDerivAlongVec4 g E₂ ℓ_H p₀ := by
     ext σ
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [WithLp.equiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
       Fin.sum_univ_four]; ring
   rw [hcov_lin, bilinForm4_add_left, bilinForm4_smul_left, bilinForm4_smul_left]

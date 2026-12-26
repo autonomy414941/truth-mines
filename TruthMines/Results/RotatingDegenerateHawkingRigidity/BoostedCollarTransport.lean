@@ -33,27 +33,16 @@ lemma frame_insert_one_tr {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
     (hEmul : E * Ei = 1) (f g : Fin 4 → ℝ) :
     (∑ μ : Fin 4, f μ * g μ) =
       ∑ M : Fin 4, (∑ μ : Fin 4, f μ * E μ M) * (∑ ν : Fin 4, Ei M ν * g ν) := by
-  have h1 : ∀ μ ν : Fin 4, ∑ M : Fin 4, E μ M * Ei M ν = (1 : Matrix (Fin 4) (Fin 4) ℝ) μ ν :=
-    fun μ ν => by rw [← Matrix.mul_apply, hEmul]
-  trans (∑ μ : Fin 4, ∑ ν : Fin 4, (∑ M : Fin 4, E μ M * Ei M ν) * (f μ * g ν))
-  · refine Finset.sum_congr rfl fun μ _ => ?_
-    simp_rw [h1, Matrix.one_apply]
-    simp
-  · simp only [Fin.sum_univ_four]
-    ring
+  change dotProduct f g = dotProduct (Matrix.vecMul f E) (Ei.mulVec g)
+  rw [← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hEmul, Matrix.one_mulVec]
 
 lemma vec_contract_frame_tr {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
     (hEmul : E * Ei = 1) (V f : Fin 4 → ℝ) :
     (∑ μ : Fin 4, V μ * f μ) =
       ∑ M : Fin 4, (∑ τ : Fin 4, Ei M τ * V τ) * (∑ μ : Fin 4, E μ M * f μ) := by
-  have h1 : ∀ μ τ : Fin 4, ∑ M : Fin 4, E μ M * Ei M τ = (1 : Matrix (Fin 4) (Fin 4) ℝ) μ τ :=
-    fun μ τ => by rw [← Matrix.mul_apply, hEmul]
-  trans (∑ τ : Fin 4, ∑ μ : Fin 4, (∑ M : Fin 4, E μ M * Ei M τ) * (V τ * f μ))
-  · refine Finset.sum_congr rfl fun τ _ => ?_
-    simp_rw [h1, Matrix.one_apply]
-    simp
-  · simp only [Fin.sum_univ_four]
-    ring
+  change dotProduct V f = dotProduct (Ei.mulVec V) (E.transpose.mulVec f)
+  rw [Matrix.mulVec_transpose, dotProduct_comm V f, dotProduct_comm (Ei.mulVec V)]
+  exact frame_insert_one_tr hEmul f V
 
 lemma abs_padVec3_4_le_one_of_mem_unitSphere2 {q : Vec3} (hq : q ∈ unitSphere2) (M : Fin 4) :
     |padVec3_4 q M| ≤ 1 := by
@@ -82,10 +71,8 @@ lemma tensorFrame11_smul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (c : ℝ) (M : Fin 4 → Fin 4 → ℝ) (A B : Fin 4) :
     tensorFrame11 E Ei (fun σ ν => c * M σ ν) A B = c * tensorFrame11 E Ei M A B := by
   unfold tensorFrame11
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ν _ => by ring
+  simp only [Finset.mul_sum]
+  exact contractCongr2 fun i j => by ring
 
 lemma tensorFrame12_add_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (S₁ S₂ : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
@@ -105,12 +92,8 @@ lemma tensorFrame12_smul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (c : ℝ) (S : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
     tensorFrame12 E Ei (fun σ ρ ν => c * S σ ρ ν) A B C = c * tensorFrame12 E Ei S A B C := by
   unfold tensorFrame12
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ρ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ν _ => by ring
+  simp only [Finset.mul_sum]
+  exact contractCongr3 fun i j k => by ring
 
 lemma tensorFrame13_add_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (R₁ R₂ : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C D : Fin 4) :
@@ -131,14 +114,8 @@ lemma tensorFrame13_smul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     tensorFrame13 E Ei (fun σ ρ μ ν => c * R σ ρ μ ν) A B C D =
       c * tensorFrame13 E Ei R A B C D := by
   unfold tensorFrame13
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ρ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ν _ => by ring
+  simp only [Finset.mul_sum]
+  exact contractCongr4 fun i j k l => by ring
 
 /-! ### Section 2: Reusable `Fin 4` Frame Contraction Identities & Bounds -/
 
@@ -227,7 +204,7 @@ lemma d1_vec_coframe_le_tr
       ∑ α : Fin 4, ∑ σ : Fin 4, E α A * Ei M σ * D1 α σ := by
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun σ _ => by ring
+    exact contractCongr2 fun α σ => by ring
   rw [heq]; exact hD1 A M
 
 lemma d2_vec_coframe_le_tr
@@ -356,8 +333,7 @@ lemma tr_bound_D2_slots
           (E c Q * E α T' * D2 c α μ) * (Ei P σ * S σ b μ * E b R'))
       · refine Finset.sum_congr rfl fun σ _ => ?_
         rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ =>
-          Finset.sum_congr rfl fun α _ => by
+        refine contractCongr3 fun b c α => by
             simp only [Finset.mul_sum, Finset.sum_mul]
             exact Finset.sum_congr rfl fun μ _ => by ring
       · simp only [Fin.sum_univ_four]; ring
@@ -407,8 +383,7 @@ lemma tr_bound_D1_slots_13
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun α _ =>
-        Finset.sum_congr rfl fun μ _ => by ring
+      rw [Finset.sum_comm]; exact contractCongr2 fun α μ => by ring
     rw [hrew]
     refine (abs_vec_contract_le_tr hEmul (d1_vec_coframe_le_tr hD1 T') _).trans ?_
     refine mul_le_mul_of_nonneg_left ?_ hCg
@@ -448,8 +423,7 @@ lemma tr_bound_D1_slots_13
       · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun α _ =>
-          Finset.sum_congr rfl fun μ _ => by ring
+        rw [Finset.sum_comm]; exact contractCongr2 fun α μ => by ring
       · rw [Finset.sum_comm]
     rw [hrew]
     refine (abs_vec_contract_le_tr hEmul (d1_vec_coframe_le_tr hD1 Q) _).trans ?_
@@ -461,8 +435,7 @@ lemma tr_bound_D1_slots_13
       unfold tensorFrame13
       simp only [Finset.mul_sum]
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-      exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun b _ =>
-        Finset.sum_congr rfl fun α _ => by ring
+      exact contractCongr3 fun μ b α => by ring
     simp_rw [hM]; rw [hSK]
     have h1 : (∑ M' : Fin 4, |tensorFrame13 E Ei K P M' R' T'|) ≤
         ∑ Q' : Fin 4, ∑ R'' : Fin 4, ∑ T'' : Fin 4, |tensorFrame13 E Ei K P Q' R'' T''| :=
@@ -522,7 +495,7 @@ lemma tensorFrame13_sum_slot (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun c _ => by ring
+  rw [Finset.sum_comm]; exact contractCongr2 fun ν c => by ring
 
 lemma tensorFrame11_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (W : Fin 4 → ℝ) (F : Fin 4 → Fin 4 → Fin 4 → ℝ) (P Q : Fin 4) :
@@ -532,7 +505,7 @@ lemma tensorFrame11_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
   unfold tensorFrame11
   simp only [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun μ _ => by ring
+  rw [Finset.sum_comm]; exact contractCongr2 fun ν μ => by ring
 
 lemma tensorFrame12_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (W : Fin 4 → ℝ) (F : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (P Q R' : Fin 4) :
@@ -543,7 +516,7 @@ lemma tensorFrame12_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
   simp only [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
-  rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun μ _ => by ring
+  rw [Finset.sum_comm]; exact contractCongr2 fun b μ => by ring
 
 lemma tensorFrame12_sum_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (F : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (P Q R' : Fin 4) :
@@ -585,8 +558,7 @@ lemma tr_bound_ricci_slot2_11
         (R0 lam b μ c * E b R' * E μ M₁ * E c Q) * (Ei P σ * M σ lam))
     · refine Finset.sum_congr rfl fun μ _ => ?_
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
-      rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ =>
-        Finset.sum_congr rfl fun σ _ => by ring
+      rw [Finset.sum_comm]; exact contractCongr2 fun b σ => by ring
     · rw [Finset.sum_comm]
       trans (∑ c : Fin 4, ∑ b : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
           (R0 lam b μ c * E b R' * E μ M₁ * E c Q) * (Ei P σ * M σ lam))
@@ -604,14 +576,13 @@ lemma tr_bound_ricci_slot2_11
         have hM_eq : (∑ τ : Fin 4, E τ A' * ∑ σ : Fin 4, Ei P σ * M σ τ) =
             tensorFrame11 E Ei M P A' := by
           unfold tensorFrame11; simp only [Finset.mul_sum]; rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => by ring
+          exact contractCongr2 fun σ τ => by ring
         have hR_eq : (∑ τ : Fin 4, Ei A' τ *
             ∑ b : Fin 4, ∑ c : Fin 4, ∑ μ : Fin 4, R0 τ b μ c * E b R' * E μ M₁ * E c Q) =
             tensorFrame13 E Ei R0 A' R' M₁ Q := by
           unfold tensorFrame13; simp only [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun b _ => ?_
-          rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun μ _ =>
-            Finset.sum_congr rfl fun c _ => by ring
+          refine contractCongr2 fun τ b => ?_
+          rw [Finset.sum_comm]; exact contractCongr2 fun μ c => by ring
         rw [hM_eq, hR_eq]
         exact mul_le_mul_of_nonneg_right (hR0 A' R' M₁ Q) (abs_nonneg _)
     _ ≤ C_geom * SM := by
@@ -645,8 +616,7 @@ lemma tr_bound_ricci_comm_11
         (fun σ c b => ∑ μ : Fin 4, V μ * (∑ lam : Fin 4, R0 lam b μ c * M σ lam)) P Q R' := by
     rw [← tensorFrame12_sub_tr]
     unfold tensorFrame12
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun c _ =>
-      Finset.sum_congr rfl fun b _ => ?_
+    refine contractCongr3 fun σ c b => ?_
     dsimp only
     simp_rw [mul_sub, Finset.sum_sub_distrib]
     ring
@@ -674,8 +644,7 @@ lemma tr_bound_ricci_comm_11
           E μ M₁ * (Ei P σ * (R0 σ lam μ c * M lam b) * E c Q * E b R'))
       · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
-        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun μ _ =>
-          Finset.sum_congr rfl fun b _ => by ring
+        rw [Finset.sum_comm]; exact contractCongr2 fun μ b => by ring
       · symm; rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun σ _ => Finset.sum_comm
     rw [h1, vec_contract_frame_tr hEmul]
@@ -691,10 +660,8 @@ lemma tr_bound_ricci_comm_11
               ∑ σ : Fin 4, ∑ c : Fin 4, ∑ μ : Fin 4, Ei P σ * R0 σ τ μ c * E μ M₁ * E c Q) =
               tensorFrame13 E Ei R0 P A' M₁ Q := by
             unfold tensorFrame13; simp only [Finset.mul_sum]
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ =>
-              Finset.sum_congr rfl fun τ _ => ?_
-            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun μ _ =>
-              Finset.sum_congr rfl fun c _ => by ring
+            rw [Finset.sum_comm]; refine contractCongr2 fun σ τ => ?_
+            rw [Finset.sum_comm]; exact contractCongr2 fun μ c => by ring
           have hM_eq : (∑ τ : Fin 4, Ei A' τ * ∑ b : Fin 4, M τ b * E b R') =
               tensorFrame11 E Ei M A' R' := by
             unfold tensorFrame11; simp only [Finset.mul_sum, mul_assoc]
@@ -745,8 +712,7 @@ lemma tr_bound_ricci_comm_12
           (∑ lam : Fin 4, R0 lam α μ c * S σ b lam)) P Q R' T' := by
     rw [← tensorFrame13_sub_tr]
     unfold tensorFrame13
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun c _ =>
-      Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun α _ => ?_
+    refine contractCongr4 fun σ c b α => ?_
     dsimp only
     simp_rw [mul_sub, Finset.sum_sub_distrib]
     ring
@@ -759,15 +725,14 @@ lemma tr_bound_ricci_comm_12
           ((∑ lam : Fin 4, R0 σ lam μ c * M_T lam b) -
            (∑ lam : Fin 4, R0 lam b μ c * M_T σ lam))) P Q R' := by
     unfold tensorFrame13 tensorFrame12
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun c _ =>
-      Finset.sum_congr rfl fun b _ => ?_
+    refine contractCongr3 fun σ c b => ?_
     dsimp only [M_T]
     simp only [Finset.sum_mul, Finset.mul_sum, sub_mul, mul_sub, Finset.sum_sub_distrib]
     congr 1 <;> (
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun μ _ => ?_
       rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun lam _ => Finset.sum_congr rfl fun α _ => by ring)
+      exact contractCongr2 fun lam α => by ring)
   have hred2 : tensorFrame13 E Ei
       (fun σ c b α => ∑ μ : Fin 4, V μ *
         (∑ lam : Fin 4, R0 lam α μ c * S σ b lam)) P Q R' T' =
@@ -775,7 +740,7 @@ lemma tr_bound_ricci_comm_12
         (fun σ c α => ∑ μ : Fin 4, V μ *
           (∑ lam : Fin 4, R0 lam α μ c * M_R σ lam)) P Q T' := by
     unfold tensorFrame13 tensorFrame12
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun c _ => ?_
+    refine contractCongr2 fun σ c => ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun α _ => ?_
     dsimp only [M_R]
@@ -783,12 +748,12 @@ lemma tr_bound_ricci_comm_12
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun μ _ => ?_
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun lam _ => Finset.sum_congr rfl fun b _ => by ring
+    exact contractCongr2 fun lam b => by ring
   have hMT : ∑ P' : Fin 4, ∑ Q' : Fin 4, |tensorFrame11 E Ei M_T P' Q'| ≤ SS := by
     have heq : ∀ P' Q' : Fin 4, tensorFrame11 E Ei M_T P' Q' = tensorFrame12 E Ei S P' Q' T' :=
       fun P' Q' => by
         unfold tensorFrame11 tensorFrame12; dsimp only [M_T]
-        refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun b _ => ?_
+        refine contractCongr2 fun σ b => ?_
         simp only [Finset.mul_sum, Finset.sum_mul]
         exact Finset.sum_congr rfl fun α _ => by ring
     simp_rw [heq]; rw [hSS]
@@ -832,7 +797,7 @@ lemma tr_bound_W1W2_13
         tensorFrame11 E Ei (fun σ ν => ∑ ρ : Fin 4, W' ρ * R σ ρ μ ν) P Q := by
     rw [← tensorFrame11_sum_mul_tr]
     unfold tensorFrame11
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
+    refine contractCongr2 fun σ ν => ?_
     dsimp only
     congr 2; refine Finset.sum_congr rfl fun μ _ => ?_
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun ρ _ => by ring
@@ -851,7 +816,7 @@ lemma tr_bound_W1W2_13
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
     unfold tensorFrame11; simp only [Finset.mul_sum]
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-    exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
+    exact contractCongr2 fun μ ν => by ring
   rw [hr1]
   refine (abs_vec_contract_le_tr hEmul hW' _).trans ?_
   have hR_eq : ∀ R' : Fin 4,
@@ -860,8 +825,7 @@ lemma tr_bound_W1W2_13
       tensorFrame13 E Ei R P R' M₁ Q := fun R' => by
     unfold tensorFrame13; simp only [Finset.mul_sum]
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-    exact Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun μ _ =>
-      Finset.sum_congr rfl fun ν _ => by ring
+    exact contractCongr3 fun ρ μ ν => by ring
   simp_rw [hR_eq]; exact le_rfl
 
 /-- Bounds `W μ * R σ b μ α` in `(1, 2)` frame (Blocks 5 and 6). -/
@@ -880,7 +844,7 @@ lemma tr_bound_curl_W_12
     unfold tensorFrame12 tensorFrame13; simp only [Finset.mul_sum]
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-    exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun α _ => by ring
+    exact contractCongr2 fun μ α => by ring
   simp_rw [hR_eq]; exact le_rfl
 
 /-- Bounds `W μ * (M lam μ * R σ b lam α + M lam α * R σ b μ lam)` in `(1, 2)` frame (Blocks 5 and 6). -/
@@ -907,8 +871,7 @@ lemma tr_bound_curl_BR_12
         (fun σ b α => ∑ μ : Fin 4, W μ * ∑ lam : Fin 4, M lam α * R σ b μ lam) P Q R' := by
     rw [← tensorFrame12_add_tr]
     unfold tensorFrame12
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun b _ =>
-      Finset.sum_congr rfl fun α _ => ?_
+    refine contractCongr3 fun σ b α => ?_
     dsimp only
     congr 3; rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun μ _ => ?_
@@ -933,8 +896,7 @@ lemma tr_bound_curl_BR_12
       unfold tensorFrame12
       conv_rhs => rw [Finset.sum_mul]
       simp only [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun σ _ =>
-        Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun α _ => by ring
+      exact contractCongr4 fun μ σ b α => by ring
     rw [h1, vec_contract_frame_tr hEmul]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     calc ∑ A' : Fin 4,
@@ -950,7 +912,7 @@ lemma tr_bound_curl_BR_12
             unfold tensorFrame13; simp only [Finset.mul_sum]
             rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
             rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-            exact Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun α _ => by ring
+            exact contractCongr2 fun τ α => by ring
           have hM_eq : (∑ τ : Fin 4, Ei A' τ * ∑ μ : Fin 4, M τ μ * E μ M₁) =
               tensorFrame11 E Ei M A' M₁ := by
             unfold tensorFrame11; simp only [Finset.mul_sum, mul_assoc]
@@ -985,8 +947,7 @@ lemma tr_bound_curl_BR_12
           E μ M₁ * (Ei P σ * (M lam α * R σ b μ lam) * E b Q * E α R'))
       · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun μ _ =>
-          Finset.sum_congr rfl fun α _ => by ring
+        rw [Finset.sum_comm]; exact contractCongr2 fun μ α => by ring
       · symm; rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun σ _ => Finset.sum_comm
     rw [h1, vec_contract_frame_tr hEmul]
@@ -1004,8 +965,7 @@ lemma tr_bound_curl_BR_12
             unfold tensorFrame13; simp only [Finset.mul_sum]
             rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
             rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun μ _ =>
-              Finset.sum_congr rfl fun τ _ => by ring
+            rw [Finset.sum_comm]; exact contractCongr2 fun μ τ => by ring
           have hM_eq : (∑ τ : Fin 4, Ei A' τ * ∑ α : Fin 4, M τ α * E α R') =
               tensorFrame11 E Ei M A' R' := by
             unfold tensorFrame11; simp only [Finset.mul_sum, mul_assoc]
@@ -1063,7 +1023,7 @@ lemma endomorphAct13_sum_left_tr
   all_goals
     simp only [Finset.sum_mul]
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    exact contractCongr2 fun _ _ => by ring
 
 lemma endomorphAct13_sum_right_tr
     (E : Matrix (Fin 4) (Fin 4) ℝ) (Q : Fin 4)
@@ -1077,7 +1037,7 @@ lemma endomorphAct13_sum_right_tr
   refine congr_arg₂ _ (congr_arg₂ _ (congr_arg₂ _ ?_ ?_) ?_) ?_
   all_goals
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    exact contractCongr2 fun _ _ => by ring
 
 def collarTransportSumAbs4 (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
     (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (r : ℝ) (q : Vec3) (ψ : ℝ) : ℝ :=
@@ -1444,8 +1404,7 @@ lemma collarTransport_ode_S1_pointwise_bound
     hL₀_geod hL₀_gauge hA_ode hxU with ⟨hode_dB, hode_dBdot, hode_dP⟩
   rcases contDiffOn_ikSystem_on_open hOpenU hg hdet_g hZ hL₀_sm hA with
     ⟨_, _, hBdot_sm, hcovBdot_sm, _, _, _⟩
-  have hBdot_d : ∀ s d : Fin 4, DifferentiableAt ℝ (fun z => Bdot_IK z s d) x :=
-    fun s d => ((hBdot_sm s d).contDiffAt (hOpenU.mem_nhds hxU)).differentiableAt (by simp)
+  have hBdot_d (s d : Fin 4) := differentiableComponent4 hOpenU hxU (hBdot_sm s d)
   have hcovBdot_d : ∀ a s l : Fin 4,
       DifferentiableAt ℝ (fun z => covDeriv11_4 g Bdot_IK z a s l) x :=
     fun a s l => ((hcovBdot_sm a s l).contDiffAt (hOpenU.mem_nhds hxU)).differentiableAt (by simp)
@@ -1653,7 +1612,7 @@ lemma collarTransport_ode_S1_pointwise_bound
               (W_IK x σ ρ μ ν - endomorphAct13_4 B_IK (riemann4 g) x σ ρ μ ν)) -
             2 * (∑ μ : Fin 4, D1 ν μ * (r_star * Bdot_IK x σ μ)) := by
         ext σ ν
-        simp_rw [covDeriv11_const_mul_tr g r_star hBdot_d _ σ ν]
+        simp_rw [covDeriv11_const_mul_tr g r_star (M := Bdot_IK) (x := x) hBdot_d _ σ ν]
         have h3 := hode_Bdot x hxU σ ν
         have hmul : r_star * (∑ α : Fin 4, L₀ x α * (r_star * covDeriv11_4 g Bdot_IK x α σ ν)) =
             r_star ^ 2 * (∑ α : Fin 4, L₀ x α * covDeriv11_4 g Bdot_IK x α σ ν) := by
@@ -1667,7 +1626,7 @@ lemma collarTransport_ode_S1_pointwise_bound
         rw [h3']; dsimp only [V, D1]
         simp only [Finset.mul_sum]
         congr 1
-        · exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ρ _ => by ring
+        · exact contractCongr2 fun μ ρ => by ring
         · exact Finset.sum_congr rfl fun μ _ => by ring
       rw [heq, tensorFrame11_sub_tr, tensorFrame11_smul_tr]
       have t1 : |tensorFrame11 E Ei
@@ -1748,7 +1707,7 @@ lemma collarTransport_ode_S1_pointwise_bound
             F_A c σ ν := by
           dsimp only [F_A, V, D1]
           simp only [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ρ _ => by ring
+          exact contractCongr2 fun μ ρ => by ring
         have p2 : r_star ^ 2 * (2 * ∑ μ : Fin 4,
             (covDeriv2Vec10_4 g L₀ x c ν μ * Bdot_IK x σ μ +
              covDerivVec10_4 g L₀ x ν μ * covDeriv11_4 g Bdot_IK x c σ μ)) =
@@ -1818,7 +1777,7 @@ lemma collarTransport_ode_S1_pointwise_bound
             rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ => ?_
             rw [Finset.sum_comm]
           · simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-            refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ρ _ => ?_
+            refine contractCongr2 fun μ ρ => ?_
             simp only [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib,
               ← Finset.sum_sub_distrib]
             exact Finset.sum_congr rfl fun c _ => by ring
@@ -2174,7 +2133,7 @@ lemma collarTransport_ode_S1_pointwise_bound
             · simp_rw [Finset.mul_sum]
               rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ => Finset.sum_comm
             · simp only [← Finset.sum_add_distrib]
-              refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun lam _ => ?_
+              refine contractCongr2 fun μ lam => ?_
               simp only [mul_add, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
               exact Finset.sum_congr rfl fun c _ => by ring
           simp_rw [mul_add (E _ Q)]
@@ -3043,7 +3002,6 @@ theorem collarTransportProfiles_l2_radial_deriv_bound
       ∀ (j : Fin 480), ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1,
         intPhiPsi4D (fun t y φ ψ => ((U_tr j).ut t y φ ψ) ^ 2) t y ≤
           C_UW * intPhiPsi4D (uncutoffVarSystemJetDensity4D W U_tr) t y := by
-  have hS2_S2 : unitSphere2 ⊆ O_S2 := Subset.trans hS2_O hO_sub
   have hCc_nn : 0 ≤ C_chart := by linarith
   have hCg_nn : 0 ≤ C_geom := by linarith
   rcases phaseFrame_covDeriv_weyl_l2_bound hOpenU hOpen_S2 hO_sub hS2_O hrot_S2 hrot_O
@@ -3094,8 +3052,6 @@ theorem collarTransportProfiles_l2_radial_deriv_bound
     let q : Vec3 := sphereChart2 y φ
     have hq_S2 : q ∈ unitSphere2 := sphereChart2_mem_unitSphere2 hy_c φ
     have hq_shell : q ∈ openSphereShell3 := unitSphere2_subset_openSphereShell3 hq_S2
-    have hq_nsq : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≠ 0 := by
-      rw [unitSphere2_sq_sum hq_S2]; exact one_ne_zero
     -- 1. Pointwise radial derivative bound `|(U_tr j).ut t y φ ψ| ≤ K_pt * (SU ψ + SW ψ + SdW ψ)`
     let SU : ℝ → ℝ := collarTransportSumAbs4 g T Z L₀ A_aux Ω_rot Ψ₀ r_star q
     let SW : ℝ → ℝ := collarWeylSumAbs4 g T Z L₀ A_aux Ω_rot Ψ₀ r_star q
@@ -3192,102 +3148,35 @@ theorem collarTransportProfiles_l2_radial_deriv_bound
           ∑ idx' : WaveIdx4, |collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q ψ|) :=
         continuous_finsetSum Finset.univ fun idx' _ => continuous_abs.comp (hWraw_cont idx')
       exact hc.congr fun ψ => (collarWeylSumAbs4_eq_sum_idx _ _ _ _ _ _ _ _ _ _).symm
-    have hW_idx_int_le : ∀ idx' : WaveIdx4,
-        (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-          (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q ψ) ^ 2) ≤
-        (2 + 8192 * C_geom ^ 2) * J_int := by
-      intro idx'
-      have hpyth := (phaseFrame_weyl_circleAvg_eq_and_l2_bound hOpenU hOpen_S2
-        ha₀ hr₀ hCg_nn hg hdet_g hZ hA
-        hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ
-        hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_S2 hΦZ_per hr_r0_mem hr_ne (hS2_S2 hq_S2) hq_nsq
-        (fun α => hdet_M r_star hr_reg_mem _ (hrot_O α (hS2_O hq_S2)))
-        hE0_c hEi0_c (fun ψ E_i A' B' C' => (hBg hr_mem_rg hr_ne hq_S2 ψ).2.1 E_i A' B' C')
-        idx'.1 idx'.2.1 idx'.2.2.1 idx'.2.2.2).2.2
-      have hW_fn0 : (fun ψ : ℝ =>
-          tensorFrame13 (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-            (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-            (ikModifiedCurvature4 g Z A_aux (ΦZ ψ (Ψ₀ r_star q)))
-            idx'.1 idx'.2.1 idx'.2.2.1 idx'.2.2.2) =
-          collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q := by
-        ext ψ; unfold collarWeylRaw4
-        rw [hΨ₀_eq ψ r_star hr_r0_mem q (hS2_S2 hq_S2)]
-      rw [hW_fn0] at hpyth
-      have hfl_int_le : (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-          (circleFluct (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q) ψ) ^ 2) ≤
-          J_int := by
-        refine intervalIntegral.integral_mono_on Real.two_pi_pos.le
-          (((hWraw_cont idx').sub continuous_const).pow 2 |>.intervalIntegrable 0 (2 * Real.pi))
-          (hD_cont_ψ.intervalIntegrable 0 (2 * Real.pi)) fun ψ _ => ?_
-        have hw_eq : (W (waveIdxEquiv idx')).w t y φ ψ =
-            circleFluct (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q) ψ := by
-          have h1 := ((mkUncutoffVarWaveProfile4D_of_C2Vec3Phase_on_collar C
-            (collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side (waveIdxEquiv idx'))
-            hb_ext isOpen_openSphereShell3 unitSphere2_subset_openSphereShell3
-            hwp_decomp hqdiff_cont (hFW_C2 (waveIdxEquiv idx'))
-            (hFW_per (waveIdxEquiv idx')) (hFW_mean (waveIdxEquiv idx')) ht).1 hy_c φ ψ).1
-          rw [hW_def (waveIdxEquiv idx'), h1]; dsimp only [collarWaveProfile4, r_star, q]
-          rw [Equiv.symm_apply_apply, unitSphereProj3_eq_self hq_S2]
-        rw [← hw_eq]
-        have h1 : ((W (waveIdxEquiv idx')).w t y φ ψ) ^ 2 ≤
-            uncutoffVarWaveModeJet4D (W (waveIdxEquiv idx')) t y φ ψ := by
-          unfold uncutoffVarWaveModeJet4D
-          have hws_nn : 0 ≤ C.Ω_rot ^ 2 * Real.exp (-2 * t) *
-              ((W (waveIdxEquiv idx')).ws t y φ ψ) ^ 2 := by positivity
-          linarith [sq_nonneg (uncutoffVarWaveDt4D (W (waveIdxEquiv idx')) t y φ ψ),
-            sq_nonneg ((W (waveIdxEquiv idx')).wy_norm t y φ ψ),
-            sq_nonneg ((W (waveIdxEquiv idx')).wp_norm t y φ ψ)]
-        have h2 : uncutoffVarWaveModeJet4D (W (waveIdxEquiv idx')) t y φ ψ ≤
-            ∑ i : Fin 256, uncutoffVarWaveModeJet4D (W i) t y φ ψ :=
-          Finset.single_le_sum (f := fun i : Fin 256 => uncutoffVarWaveModeJet4D (W i) t y φ ψ)
-            (fun i _ => uncutoffVarWaveModeJet4D_nonneg (W i) t y φ ψ) (Finset.mem_univ _)
-        have h3 : (∑ i : Fin 256, uncutoffVarWaveModeJet4D (W i) t y φ ψ) ≤
-            uncutoffVarSystemJetDensity4D W U_tr t y φ ψ := by
-          unfold uncutoffVarSystemJetDensity4D
-          linarith [Finset.sum_nonneg fun l (_ : l ∈ Finset.univ) => sq_nonneg ((U_tr l).u t y φ ψ)]
-        exact h1.trans (h2.trans h3)
-      have hB_int_le : ∀ P Q : Fin 4,
-          (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-            (tensorFrame11 (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (ikDeformB4 g Z A_aux (ΦZ ψ (Ψ₀ r_star q))) P Q) ^ 2) ≤ J_int := by
-        intro P Q
-        have hB_fn : ∀ ψ : ℝ,
-            tensorFrame11 (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (ikDeformB4 g Z A_aux (ΦZ ψ (Ψ₀ r_star q))) P Q =
-            (U_tr (transportIdxEquiv (Sum.inl (P, Q)))).u t y φ ψ := by
-          intro ψ
-          rw [hu_eq_raw (Sum.inl (P, Q)) ψ]
-          unfold collarTransportRaw4
-          rw [hΨ₀_eq ψ r_star hr_r0_mem q (hS2_S2 hq_S2)]
-        simp_rw [hB_fn]
-        refine intervalIntegral.integral_mono_on Real.two_pi_pos.le
-          ((((U_tr (transportIdxEquiv (Sum.inl (P, Q)))).cont_u.comp
-            (f := fun ψ : ℝ => (t, y, φ, ψ)) hmap_ψ).pow 2).intervalIntegrable 0 (2 * Real.pi))
-          (hD_cont_ψ.intervalIntegrable 0 (2 * Real.pi)) fun ψ _ => ?_
-        have h1 : ((U_tr (transportIdxEquiv (Sum.inl (P, Q)))).u t y φ ψ) ^ 2 ≤
-            ∑ l : Fin 480, ((U_tr l).u t y φ ψ) ^ 2 :=
-          Finset.single_le_sum (f := fun l : Fin 480 => ((U_tr l).u t y φ ψ) ^ 2)
-            (fun _ _ => sq_nonneg _) (Finset.mem_univ _)
-        refine h1.trans ?_
-        unfold uncutoffVarSystemJetDensity4D
-        linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) =>
-          uncutoffVarWaveModeJet4D_nonneg (W i) t y φ ψ]
-      have hsum_B : (∑ P : Fin 4, ∑ Q : Fin 4,
-          (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-            (tensorFrame11 (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ)
-              (ikDeformB4 g Z A_aux (ΦZ ψ (Ψ₀ r_star q))) P Q) ^ 2)) ≤ 16 * J_int := by
-        refine (Finset.sum_le_sum fun P _ => Finset.sum_le_sum fun Q _ => hB_int_le P Q).trans ?_
-        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          Nat.cast_ofNat]; linarith
-      calc (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-            (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q ψ) ^ 2)
-          ≤ 2 * J_int + 512 * C_geom ^ 2 * (16 * J_int) := by
-            have hm := mul_le_mul_of_nonneg_left hsum_B (by positivity : (0 : ℝ) ≤ 512 * C_geom ^ 2)
-            linarith
-        _ = (2 + 8192 * C_geom ^ 2) * J_int := by ring
+    have hraw_tr_cont : ∀ tidx : TransportIdx4,
+        Continuous (fun θ : ℝ => collarTransportRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ tidx r_star q θ) := by
+      intro tidx
+      simp_rw [← hu_eq_raw tidx]
+      exact (U_tr (transportIdxEquiv tidx)).cont_u.comp (f := fun ψ : ℝ => (t, y, φ, ψ)) hmap_ψ
+    have hU_pt_le_J : ∀ (tidx : TransportIdx4) (θ : ℝ),
+        (collarTransportRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ tidx r_star q θ) ^ 2 ≤
+          ∑ l : Fin 480, ((U_tr l).u t y φ θ) ^ 2 := by
+      intro tidx θ
+      rw [← hu_eq_raw tidx θ]
+      exact Finset.single_le_sum (f := fun l : Fin 480 => ((U_tr l).u t y φ θ) ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ _)
+    have hw_fluct_eq : ∀ (idx' : WaveIdx4) (ψ : ℝ),
+        (W (waveIdxEquiv idx')).w t y φ ψ =
+          circleFluct (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q) ψ := by
+      intro idx' ψ
+      have h1 := ((mkUncutoffVarWaveProfile4D_of_C2Vec3Phase_on_collar C
+        (collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side (waveIdxEquiv idx'))
+        hb_ext isOpen_openSphereShell3 unitSphere2_subset_openSphereShell3
+        hwp_decomp hqdiff_cont (hFW_C2 (waveIdxEquiv idx'))
+        (hFW_per (waveIdxEquiv idx')) (hFW_mean (waveIdxEquiv idx')) ht).1 hy_c φ ψ).1
+      rw [hW_def (waveIdxEquiv idx'), h1]; dsimp only [collarWaveProfile4, r_star, q]
+      rw [Equiv.symm_apply_apply, unitSphereProj3_eq_self hq_S2]
+    have hI1_le := collarWeylRaw_l2_le hOpenU hOpen_S2 hO_sub hS2_O hrot_S2 hrot_O
+      ha₀ hr₀ hCg_nn hr_r0_mem hr_reg_mem hr_ne hq_S2 C W U_tr
+      hg hdet_g hZ hA hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hΦZ_per
+      hFlows hΓ_bds hΓ_ΦZ hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hdet_M hE0_c hEi0_c
+      (fun ψ E_i A' B' C' => (hBg hr_mem_rg hr_ne hq_S2 ψ).2.1 E_i A' B' C')
+      hWraw_cont hraw_tr_cont hD_cont_ψ hU_pt_le_J hw_fluct_eq
     have hSW_int : (∫ ψ in (0 : ℝ)..(2 * Real.pi), (SW ψ) ^ 2) ≤
         65536 * (2 + 8192 * C_geom ^ 2) * J_int := by
       have hpt_SW : ∀ ψ : ℝ, (SW ψ) ^ 2 ≤
@@ -3310,18 +3199,7 @@ theorem collarTransportProfiles_l2_radial_deriv_bound
           ((continuous_const.mul (continuous_finsetSum Finset.univ fun idx' _ =>
             (hWraw_cont idx').pow 2)).intervalIntegrable 0 (2 * Real.pi))
           fun ψ _ => hpt_SW ψ
-      have hint2 : (∫ ψ in (0 : ℝ)..(2 * Real.pi),
-          ∑ idx' : WaveIdx4,
-            (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q ψ) ^ 2) ≤
-          256 * ((2 + 8192 * C_geom ^ 2) * J_int) := by
-        rw [intervalIntegral.integral_finsetSum
-          (f := fun idx' ψ => (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx' r_star q ψ) ^ 2)
-          fun idx' _ => ((hWraw_cont idx').pow 2).intervalIntegrable 0 (2 * Real.pi)]
-        refine (Finset.sum_le_sum fun idx' _ => hW_idx_int_le idx').trans ?_
-        have hc : (Fintype.card WaveIdx4 : ℝ) = 256 := by
-          simp only [WaveIdx4, Fintype.card_prod, Fintype.card_fin]; norm_num
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hc]; linarith
-      linarith
+      linarith only [hint1, hI1_le]
     -- Continuity and L²(S¹_ψ) bound for `SdW`
     have hdW_c5 : ∀ fidx : Fin 4 × WaveIdx4,
         Continuous (fun ψ : ℝ =>
