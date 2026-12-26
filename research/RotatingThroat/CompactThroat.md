@@ -18,6 +18,19 @@ To specify the choices, first take s₀ small in the common circular region, the
 
 Use a common product for the metrics. If t_q is the assigned end coordinate with Tt_q=1, extend t_q−t₁ off the ends by stationary spatial cutoff, taking it to be zero in the middle away from the transitions. Thus the full stationary times in the compactness argument and their derivatives depend smoothly on q on all compact sets. The middle time need not be temporal for the moving family.
 
+### Order of the constants
+
+| Step | Fixed first | Then chosen | Uniformity |
+| --- | --- | --- | --- |
+| Starting prescribed curvature | original metric and gauges | energy and fixed middle bound, large R and small ε | inner smallness independent of large R |
+| Positive-parameter path | δ, a regular compact collar at each end | fixed s₀,r₀ and finite access families | independent of ε and q∈[δ,1] |
+| Moving heights | R beyond the spatial images of the access families | common middle bound B(δ,R) | independent of ε and q |
+| Inner barriers | s₀ and B | small ε, also satisfying the starting restrictions | fixed throughout the compact path |
+| Moving lapse | fixed cuts with the outer sphere strictly mean convex in the spacetime sense | constants in the normal-plane boost bound | independent of the graph on the path |
+| Closing a sequence | both cuts and limiting parameter | temporal slab, graph boxes and elliptic estimates | only needed on a late tail, no uniformity as δ↓0 |
+
+For the one-cone comparison the distant radius of a **comparison** cut is independent of the outer cut of this existence problem. The latter can move arbitrarily far out as δ decreases.
+
 ## Graph equation and estimates independent of the inner cut
 
 Write P(p)=√(−g⁻¹(dt−p,dt−p)) on the sheet of temporal covectors positive on future vectors. The graph volume integrand is D P(du). Its Hessian in p is strictly negative definite by the reverse Cauchy inequality, with equality in a direction only if a purely spatial covector is proportional to dt−p. Let A(p)=−D P_p(p). The equation div A(du)=0 is maximality. Prescribing div A(du)/D prescribes signed mean curvature since the normal speed times graph area of a stationary height variation v equals Dv. Divergence here uses the same fixed coordinate density as D. These equations have no height term. At a solution on a compact annulus the Dirichlet linearization is invertible by ellipticity, the maximum principle and linear Dirichlet theory.
@@ -66,12 +79,12 @@ Suppose q_j→q_* along solutions. For each fixed compact set C₀ in the full o
 
 ### Angle bound for both equations
 
-Here and below constants may depend on the fixed cuts. Let V=−grad τ/√(−g⁻¹(dτ,dτ)), v=−g(ν,V) and η=arcosh v where v>2. Take k(X,Y)=−g(∇_Xν,Y). The trace of k is an ambient function H with bounded first derivatives, namely zero or the prescribed source with the corresponding sign. The computation [R, (B.8)–(B.10)] yields, for every small b>0,
+Here and below constants may depend on the fixed cuts. Let V=−grad τ/√(−g⁻¹(dτ,dτ)), v=−g(ν,V) and η=arcosh v where v>2. Take k(X,Y)=−g(∇_Xν,Y). The trace of k is an ambient function H with bounded first derivatives, namely zero or the prescribed source with the corresponding sign. In this paragraph all ambient coefficient bounds, including the C¹ norm of the prescribed curvature, are on the fixed slab, not on domains with varying cutoffs. The computation [R, (B.8)–(B.10)] yields, for every small b>0,
 
     Δv ≥ (1−b)|k|²v−C_b v³,
     |∇η| ≤ max_i |k_i|+Cv,     |Δτ|≤Cv².
 
-To check the changes, in a frame with time axis V the components of ν and an adapted orthonormal tangent frame are O(v). Codazzi introduces the extra term ∇_Σ H paired with the tangential part of V, of size O(v²). The ambient trace term from ∑∇_{e_a}e_a introduces H times a derivative in the ν direction, costing O(v²) in Δv. In Δτ it costs O(v). All other terms have exactly the bounds of (B.8), in particular the mixed term C|k|v² is absorbed by b|k|²v+C_b v³. If |k₁| is largest then
+To check the changes, in a frame with time axis V the components of ν and an adapted orthonormal tangent frame are O(v). Codazzi introduces the extra term ∇_Σ H paired with the tangential part of V, of size O(v²). More explicitly each unit tangent in an orthonormal frame costs O(v) in a fixed ambient norm. Its action on the prescribed curvature costs O(v), and the tangential projection of V has intrinsic norm √(v²−1). Thus the full contraction introduced by Codazzi costs O(v²), not a term with a derivative of k. The ambient trace term from ∑∇_{e_a}e_a introduces H times a derivative in the ν direction, costing O(v²) in Δv. In Δτ it costs O(v). All other terms have exactly the bounds of (B.8), in particular the mixed term C|k|v² is absorbed by b|k|²v+C_b v³. If |k₁| is largest then
 
     |k|² ≥ k₁²+(H−k₁)²/2 ≥ (3/2−b)k₁²−C_b.
 
