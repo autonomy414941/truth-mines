@@ -27,7 +27,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 variable {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 
-private abbrev constantGenerator (T : Scheme.{u}) :=
+/-- The native constant integral sheaf, specialized to this small site. -/
+abbrev constantGenerator (T : Scheme.{u}) :=
   (constantSheaf T.smallEtaleTopology Ab.{u}).obj (AddCommGrpCat.of (ULift.{u} ℤ))
 
 abbrev closedSupportGenerator := (etaleDirectImage (C := Ab.{u}) i).obj (constantGenerator Z)
