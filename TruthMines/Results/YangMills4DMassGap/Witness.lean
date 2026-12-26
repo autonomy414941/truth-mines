@@ -41,10 +41,10 @@ accompanying `TruthMines.Results.YangMills4DMassGap.Statement`:
   electric time-shift vanishing for raw corner-anchored stencils).
 * `electricTimeDiffSU2`, `gaugeInvariant_electricTimeDiffSU2`,
   `dependsOn_electricTimeDiffSU2`, `electricTimeDiffSU2_reflection`,
-  `exists_electricTimeDiffSU2_eq_two`, `not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd`, and
-  `not_hasReflectedDoubleOffDiagLimit_sun2_electricTimeDiff`: concrete `SUN 2` gauge-invariant
-  7-link odd observable `P_{01}(0) - P_{01}(-e₀)` and machine-checked rejection of growing-`Z_k`
-  opposite-parity mixtures `Φ_even + Z_k · Φ_odd` whose reflected 2-point pairings diverge.
+  `exists_electricTimeDiffSU2_eq_two`: a nonzero local gauge-invariant odd observation.
+* `tendsto_odd_product_of_reflectedDouble`, `not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd`:
+  the renormalized odd pairing must converge. The unscaled electric pairing always vanishes
+  along a continuum trajectory, as proved in `ElectricTimeDifference`.
 * `isCompactSimpleGaugeGroup_sun2`, conditional implication `witness_claim_sun2_of_su2`,
   `not_isCompactSimpleGaugeGroup_of_comm`, `not_isCompactSimpleGaugeGroup_prod`, and
   `elementaryGaussianWick_not_NotWickGaussianOffDiagonal`: `SUN 2` group witness and exclusions of
@@ -1177,7 +1177,7 @@ theorem exists_electricTimeDiffSU2_eq_two :
     htr_neg, htr_one]
   norm_num
 
-private lemma integrable_mul_latticeCorrelation {G Label : Type} [TopologicalSpace G]
+lemma integrable_mul_latticeCorrelation {G Label : Type} [TopologicalSpace G]
     [CompactSpace G] [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
     (O : Label → C(LinkField G, ℂ)) (a : ℝ) {n : ℕ} (w : Fin n → Label) (f : Schwinger.Test n) :
     Integrable (fun x => f x * latticeCorrelation μ O a w x) volume := by
@@ -1191,13 +1191,9 @@ private lemma integrable_mul_latticeCorrelation {G Label : Type} [TopologicalSpa
     (norm_prod _ _).le.trans <| Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
       fun _ _ => ContinuousMap.norm_coe_le_norm _ _)
 
-/-- Growing-`Z_k` opposite-parity exclusion for `HasReflectedDoubleOffDiagLimit`: any mixture
-`O'_bad k () = Φeven k + Z k · Φodd` of a real reflection-even sequence `Φeven` and a real
-reflection-odd observable `Φodd` with `|Z (φ k)| → +∞` whose non-coincident 2-point `Φodd`
-pairing stays bounded away from zero (`0 < c ≤ ‖S_{φ k}(Φodd, Φodd)(f)‖`) cannot admit a
-reflected-double off-diagonal limit (its `Label' ⊕ Label'` alternating 2-point combination equals
-`4 Z_{φ k}² S_{φ k}(Φodd, Φodd)(f)` and diverges). -/
-theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
+/-- The alternating sum over the doubled labels isolates the actual renormalized
+odd two-point pairing. No lower bound on the bare observable is imposed. -/
+theorem tendsto_odd_product_of_reflectedDouble {G : Type} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
     [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
     (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
@@ -1205,18 +1201,18 @@ theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
     (Φeven : ℕ → C(LinkField G, ℝ)) (Φodd : C(LinkField G, ℝ))
     (heven : ∀ k u, Φeven k (reflection u) = Φeven k u)
     (hodd : ∀ u, Φodd (reflection u) = -Φodd u)
-    (Z : ℕ → ℝ) (φ : ℕ → ℕ) (hZ : Tendsto (fun k => |Z (φ k)|) atTop atTop)
+    (Z : ℕ → ℝ) (φ : ℕ → ℕ)
     (f : Schwinger.Test 2) (hf : UniformlyNonCoincident f)
-    {c : ℝ} (hc : 0 < c)
-    (hodd_lb : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ᶠ k in atTop, c ≤ ‖latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
-        (fun _ : Unit => ⟨fun u => (Φodd u : ℂ), Complex.continuous_ofReal.comp Φodd.continuous⟩)
-        (a (φ k)) 2 (fun _ => ()) f‖)
-    (F' : Schwinger.Family Unit) :
-    ¬ HasReflectedDoubleOffDiagLimit ρ hρ hTr
+    {F' : Schwinger.Family Unit} (hd : HasReflectedDoubleOffDiagLimit ρ hρ hTr
       (fun k (_ : Unit) => ⟨fun u => ((Φeven k u + Z k * Φodd u : ℝ) : ℂ),
         Complex.continuous_ofReal.comp ((Φeven k).continuous.add (continuous_const.mul Φodd.continuous))⟩)
-      φ F' := by
+      φ F') :
+    let _ := hTr.neZero
+    let _ : Fact (Continuous ρ) := ⟨hρ⟩
+    ∃ z : ℂ, Tendsto (fun k => (Z (φ k) : ℂ) ^ 2 *
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (fun _ : Unit => ⟨fun u => (Φodd u : ℂ), Complex.continuous_ofReal.comp Φodd.continuous⟩)
+          (a (φ k)) 2 (fun _ => ()) f) atTop (𝓝 z) := by
   let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
   let Obad (k : ℕ) (_ : Unit) : C(LinkField G, ℂ) :=
     ⟨fun u => ((Φeven k u + Z k * Φodd u : ℝ) : ℂ),
@@ -1226,7 +1222,7 @@ theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
   let w2 (s₀ s₁ : Unit ⊕ Unit) : Fin 2 → Unit ⊕ Unit := fun i => if i = 0 then s₀ else s₁
   let p : Unit ⊕ Unit := Sum.inl ()
   let m : Unit ⊕ Unit := Sum.inr ()
-  rintro ⟨F₂, _, hlim₂⟩
+  obtain ⟨F₂, _, hlim₂⟩ := hd
   have hcomb_lim : Tendsto (fun k =>
       let μk := periodicWilsonLaw ρ (L (φ k)) (β (φ k))
       let Dk := reflectedDoubleObs Obad (φ k)
@@ -1298,73 +1294,38 @@ theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
     refine integral_congr_ae (ae_of_all _ fun x => ?_)
     have hx := congrArg (fun z => f x * z) (hcorr x)
     linear_combination hx
-  let Llim := F₂ 2 (w2 p p) f - F₂ 2 (w2 p m) f - F₂ 2 (w2 m p) f + F₂ 2 (w2 m m) f
-  have hnorm_lim : Tendsto (fun k =>
-      ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
-        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖)
-      atTop (𝓝 ‖Llim‖) := by
-    refine (continuous_norm.tendsto Llim).comp (hcomb_lim.congr fun k => ?_)
-    exact hcomb_eq k
-  have hub : ∀ᶠ k in atTop,
-      ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
-        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖ <
-      ‖Llim‖ + 1 :=
-    hnorm_lim.eventually (Iio_mem_nhds (lt_add_one ‖Llim‖))
-  let B : ℝ := Real.sqrt ((‖Llim‖ + 1) / (4 * c)) + 1
-  have hB_pos : 0 < B := by unfold B; positivity
-  have hZ_large : ∀ᶠ k in atTop, B ≤ |Z (φ k)| := (tendsto_atTop.mp hZ) B
-  obtain ⟨k, ⟨hk_ub, hk_odd⟩, hk_Z⟩ := ((hub.and hodd_lb).and hZ_large).exists
-  have hnorm_prod :
-      4 * c * |Z (φ k)| ^ 2 ≤
-        ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
-          latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖ := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [sq_nonneg (Z (φ k)), hk_odd]
-  have hsq_ge : B ^ 2 ≤ |Z (φ k)| ^ 2 :=
-    pow_le_pow_left₀ hB_pos.le hk_Z 2
-  have hB2_gt : (‖Llim‖ + 1) / (4 * c) < B ^ 2 := by
-    have hnn : 0 ≤ (‖Llim‖ + 1) / (4 * c) := by positivity
-    have hsq_rt : (Real.sqrt ((‖Llim‖ + 1) / (4 * c))) ^ 2 = (‖Llim‖ + 1) / (4 * c) :=
-      Real.sq_sqrt hnn
-    unfold B
-    nlinarith [Real.sqrt_nonneg ((‖Llim‖ + 1) / (4 * c)), hsq_rt]
-  have hmul_gt : ‖Llim‖ + 1 < 4 * c * |Z (φ k)| ^ 2 := by
-    have h1 : ‖Llim‖ + 1 < 4 * c * B ^ 2 := by
-      have := (div_lt_iff₀ (by positivity : (0 : ℝ) < 4 * c)).mp hB2_gt
-      linarith
-    nlinarith [hc, hsq_ge]
-  linarith [hnorm_prod, hk_ub, hmul_gt]
+  refine ⟨_, (hcomb_lim.div_const (4 : ℂ)).congr fun k => ?_⟩
+  change _ / (4 : ℂ) = (Z (φ k) : ℂ) ^ 2 *
+    latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f
+  rw [hcomb_eq k]
+  push_cast
+  ring
 
-/-- Concrete `SUN 2` specialization rejecting growing-`Z_k` opposite-parity mixtures of any real
-site-centered even observable (such as `siteCenteredScalarRaw`) with `k · electricTimeDiffSU2`
-whenever `electricTimeDiffSU2` has a non-vanishing 2-point off-diagonal pairing. -/
-theorem not_hasReflectedDoubleOffDiagLimit_sun2_electricTimeDiff
+/-- Divergence of the product excludes the doubled limit, even if the bare pairing decays. -/
+theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
     {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
-    (Φeven : ℕ → C(LinkField (SUN 2), ℝ)) (heven : ∀ k u, Φeven k (reflection u) = Φeven k u)
-    {φ : ℕ → ℕ} (hφ : StrictMono φ) (f : Schwinger.Test 2) (hf : UniformlyNonCoincident f)
-    {c : ℝ} (hc : 0 < c)
-    (hodd_lb : let _ := hTr.neZero
-      let _ : Fact (Continuous (CompactGraph.sunUnitaryInclusion 2)) :=
-        ⟨CompactGraph.continuous_sunUnitaryInclusion 2⟩
-      ∀ᶠ k in atTop, c ≤ ‖latticeSchwinger
-        (periodicWilsonLaw (CompactGraph.sunUnitaryInclusion 2) (L (φ k)) (β (φ k)))
-        (fun _ : Unit => ⟨fun u => (electricTimeDiffSU2 u : ℂ),
-          Complex.continuous_ofReal.comp electricTimeDiffSU2.continuous⟩)
-        (a (φ k)) 2 (fun _ => ()) f‖)
+    (Φeven : ℕ → C(LinkField G, ℝ)) (Φodd : C(LinkField G, ℝ))
+    (heven : ∀ k u, Φeven k (reflection u) = Φeven k u)
+    (hodd : ∀ u, Φodd (reflection u) = -Φodd u)
+    (Z : ℕ → ℝ) (φ : ℕ → ℕ)
+    (f : Schwinger.Test 2) (hf : UniformlyNonCoincident f)
+    (hprod : let _ := hTr.neZero
+      let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => (Z (φ k)) ^ 2 *
+        ‖latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (fun _ : Unit => ⟨fun u => (Φodd u : ℂ), Complex.continuous_ofReal.comp Φodd.continuous⟩)
+          (a (φ k)) 2 (fun _ => ()) f‖) atTop atTop)
     (F' : Schwinger.Family Unit) :
-    ¬ HasReflectedDoubleOffDiagLimit (CompactGraph.sunUnitaryInclusion 2)
-      (CompactGraph.continuous_sunUnitaryInclusion 2) hTr
-      (fun k (_ : Unit) => ⟨fun u => ((Φeven k u + (k : ℝ) * electricTimeDiffSU2 u : ℝ) : ℂ),
-        Complex.continuous_ofReal.comp ((Φeven k).continuous.add
-          (continuous_const.mul electricTimeDiffSU2.continuous))⟩)
+    ¬ HasReflectedDoubleOffDiagLimit ρ hρ hTr
+      (fun k (_ : Unit) => ⟨fun u => ((Φeven k u + Z k * Φodd u : ℝ) : ℂ),
+        Complex.continuous_ofReal.comp ((Φeven k).continuous.add (continuous_const.mul Φodd.continuous))⟩)
       φ F' := by
-  refine not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd
-    (CompactGraph.sunUnitaryInclusion 2) (CompactGraph.continuous_sunUnitaryInclusion 2)
-    hTr Φeven electricTimeDiffSU2 heven electricTimeDiffSU2_reflection
-    (fun k => (k : ℝ)) φ ?_ f hf hc hodd_lb F'
-  have hcast : (fun k : ℕ => |(φ k : ℝ)|) = fun k : ℕ => (φ k : ℝ) :=
-    funext fun k => abs_of_nonneg (Nat.cast_nonneg _)
-  rw [hcast]
-  exact tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop
+  intro hd
+  obtain ⟨z, hz⟩ := tendsto_odd_product_of_reflectedDouble ρ hρ hTr Φeven Φodd heven hodd Z φ f hf hd
+  apply not_tendsto_atTop_of_tendsto_nhds hz.norm
+  simpa only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs] using hprod
 
 end TruthMines.Results.YangMills4DMassGap

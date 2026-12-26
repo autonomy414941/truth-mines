@@ -40,14 +40,12 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
    fixed-stencil gauge-invariant local observable family `(Label', supp', O')` admitting a
    continuum `ScalarOSTimeData` limit `F'` together with joint off-diagonal scaling-limit
    convergence of its site-reflected double `reflectedDoubleObs O'` (`HasReflectedDoubleOffDiagLimit`).
-   Requiring joint off-diagonal convergence of `Label' ⊕ Label'` (`O'` paired with
-   `u ↦ star (O' k l (reflection u))`) directly controls the physical reflection-positive lattice
-   OS norms without requiring `k`-independent closure coefficients or extra labels in `Label'`
-   (admitting single-label `plaquetteScalarRaw` on `Unit`, all 6 curvature planes with running
-   `Z₂(k)/Z₁(k)` and independent centerings, and individual Wilson loops, while rejecting
-   unbounded opposite-parity mixtures whose reflected norms diverge; see `Witness.lean`).
-
-## Scope & Prior-Art Note
+   Joint convergence controls fixed separated tests for both labels and their mixtures.
+   The specified continuum pairing uses all original labels. A mixed pairing need not have
+   the same limit. Site reflection with floor sampling needs a one-cell translation of the
+   temporal test, and convergence for running linear combinations requires justification.
+   The odd exclusion concerns the renormalized pairing, not coefficient growth alone.
+   The plane clause fixes the available stencils but does not require six nonzero OS states.
 * **Relation to Jaffe–Witten §4**: Compared to Jaffe–Witten §4, this specification is stronger in
   requiring the continuum theory to arise as a scaling limit of 4D periodic-torus Wilson lattice
   gauge theory (for some faithful continuous unitary representation `ρ` with unconstrained positive
@@ -56,16 +54,12 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
   narrower in omitting coincident-diagonal contact renormalization beyond `UniformlyNonCoincident`
   lattice convergence, short-distance operator-product-expansion / stress-tensor Ward-identity
   matching, and covariant higher-spin Lorentz Wightman multiplets beyond the scalar sector.
-* **2026 Public Lean Prior Art**: Informed by `OpenAI-YM-20261028` (`ChallengeSpec.lean`), the
-  27 October and 4 November 2026 OpenAI submissions and the Alpöge–Sussman entry documented in
-  `yang-mills-group/YM` and the 30 November 2026 status assessment (which report Lean-verified 4D
-  continuum existence where each phase satisfies the Wightman axioms with a unique vacuum, local
-  fields, stress-tensor Ward identity, and asymptotic freedom, while explicitly not claiming a
-  positive mass gap `Δ > 0`), as well as December 2026 conditional mass-gap reductions
-  (conditional gap-persistence `arXiv:2612.30552` and the finite-volume seed reduction in
-  `JoseClaudioSJr/yang-mills-mass-gap-lean`). By contrast, `Claim.yangMills4DMassGap` and
-  `Claim.yangMills4DMassGapSU2` require an unconditional positive uniform mass gap `Δ > 0` (while
-  omitting the stress-tensor Ward identity and OPE matching).
+* **Related work**. The Yang–Mills group's November 2026 assessment index
+  (`yang-mills-group/submissions`) concerns specific existence submissions. Its assessment
+  does not apply to other projects or supply a mass gap. See also the separate finite-mass
+  analysis in arXiv:2612.40437 and the conditional gap criteria in arXiv:2612.30552.
+  A finite nonvacuum mass and a positive lower bound on every nonvacuum energy
+  are different requirements. The exact claims here are the definitions below.
 * **Anchor Branch Note**: Both general-`G` and `SU(2)` claims are recorded on this specification
   anchor branch (`0 sorry`, not submitted as a definition-only PR); a proof package targeting
   `SU(2)` alone should expose only the solved claim under `TruthMines/Results/` to satisfy 1-to-1
