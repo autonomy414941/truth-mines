@@ -13,10 +13,10 @@ open scoped Classical
 
 variable {d : ℕ} {F : Family d}
 
-private def copies (F : Family d) (p : Twist × ℂ) : Finset Mark :=
+def copies (F : Family d) (p : Twist × ℂ) : Finset Mark :=
   (range (analyticOrderNatAt (F.Λ p.1) p.2)).image (fun i => (p.1, p.2, i))
 
-private theorem mem_copies (F : Family d) (p : Twist × ℂ) (m : Mark) :
+theorem mem_copies (F : Family d) (p : Twist × ℂ) (m : Mark) :
     m ∈ copies F p ↔ (m.1, m.2.1) = p ∧ m.2.2 < analyticOrderNatAt (F.Λ p.1) p.2 := by
   rcases m with ⟨x,z,i⟩
   rcases p with ⟨y,w⟩
@@ -27,7 +27,7 @@ private theorem mem_copies (F : Family d) (p : Twist × ℂ) (m : Mark) :
   · rintro ⟨⟨rfl, rfl⟩, hi⟩
     exact ⟨i, hi, rfl, rfl, rfl⟩
 
-private theorem count_copies (F : Family d) (Z : Finset (Twist × ℂ)) :
+theorem count_copies (F : Family d) (Z : Finset (Twist × ℂ)) :
     (∑ p ∈ Z, (analyticOrderNatAt (F.Λ p.1) p.2 : ℝ)) =
       ((Z.biUnion (copies F)).card : ℝ) := by
   have hdis : (Z : Set (Twist × ℂ)).PairwiseDisjoint (copies F) := by

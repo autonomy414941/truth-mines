@@ -32,7 +32,7 @@ theorem zero_mark {F : Twist → ℂ → ℂ} {p : Mark}
   · simp [analyticOrderNatAt, ha.analyticOrderAt_eq_zero.mpr h] at hm
   · simp [analyticOrderNatAt_of_not_analyticAt ha] at hm
 
-private theorem card_marks_le (S : Finset Mark) (x : Twist) (f : ℂ → ℂ)
+theorem card_marks_le (S : Finset Mark) (x : Twist) (f : ℂ → ℂ)
     (hx : ∀ p ∈ S, p.1 = x) (hm : ∀ p ∈ S, p.2.2 < analyticOrderNatAt f p.2.1) :
     S.card ≤ ∑ z ∈ S.image (fun p => p.2.1), analyticOrderNatAt f z := by
   let g (p : Mark) := p.2.1

@@ -104,22 +104,31 @@ def rieszBound (k : ℕ) : ℝ := (k ! : ℝ) * 16 ^ k
 
 theorem rieszBound_pos (k : ℕ) : 0 < rieszBound k := by unfold rieszBound; positivity
 
+/-- Riesz decay with an adjustable margin to the first negative pole. -/
+theorem norm_riesz_margin (k : ℕ) {K : ℝ} (hK : 2 ≤ K) {z : ℂ}
+    (hz : 2 / K ≤ 1 + z.re) :
+    ‖rieszNumerator k z‖ ≤ (k ! : ℝ) * K ^ k / (1 + |z.im|) ^ k := by
+  have hk : 0 < K := by linarith
+  have hl (j : ℕ) : (1 + |z.im|) / K ≤ ‖z + (j : ℂ) + 1‖ := by
+    have h1 := Complex.re_le_norm (z + (j : ℂ) + 1)
+    have h2 := Complex.abs_im_le_norm (z + (j : ℂ) + 1)
+    simp only [add_re, natCast_re, one_re, add_im, natCast_im, add_zero, one_im] at h1 h2
+    have hn : 2 / K ≤ ‖z + (j:ℂ) + 1‖ := by linarith [Nat.cast_nonneg (α := ℝ) j]
+    rw [div_le_iff₀ hk] at hn ⊢
+    linarith [mul_le_mul_of_nonneg_left hK (norm_nonneg (z+(j:ℂ)+1))]
+  have hprod : ((1 + |z.im|) / K) ^ k ≤ ∏ j ∈ range k, ‖z + (j : ℂ) + 1‖ :=
+    (by simp only [prod_const, card_range] : ((1 + |z.im|) / K) ^ k =
+      ∏ _j ∈ range k, ((1 + |z.im|) / K)).trans_le
+      (prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hl j))
+  rw [rieszNumerator, norm_div, Complex.norm_natCast, norm_prod,
+    ← div_div_eq_mul_div, ← div_pow]
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
+
 /-- The zero detector needs a slightly larger strip than the bound in Core
 because the real part of the detected zero can approach one. -/
 theorem norm_riesz_wide (k : ℕ) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
     ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ k := by
-  have hl (j : ℕ) : (1 + |z.im|) / 16 ≤ ‖z + (j : ℂ) + 1‖ := by
-    have h1 := Complex.re_le_norm (z + (j : ℂ) + 1)
-    have h2 := Complex.abs_im_le_norm (z + (j : ℂ) + 1)
-    simp only [add_re, natCast_re, one_re, add_im, natCast_im, add_zero, one_im] at h1 h2
-    linarith [abs_nonneg z.im, Nat.cast_nonneg (α := ℝ) j]
-  have hprod : ((1 + |z.im|) / 16) ^ k ≤ ∏ j ∈ range k, ‖z + (j : ℂ) + 1‖ :=
-    (by simp only [prod_const, card_range] : ((1 + |z.im|) / 16) ^ k =
-      ∏ _j ∈ range k, ((1 + |z.im|) / 16)).trans_le
-      (prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hl j))
-  rw [rieszNumerator, norm_div, Complex.norm_natCast, norm_prod, rieszBound,
-    ← div_div_eq_mul_div, ← div_pow]
-  exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
+  exact norm_riesz_margin k (K := 16) (by norm_num) (by linarith)
 
 theorem riesz_decay {k l : ℕ} (h : l ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
     ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ l := by
