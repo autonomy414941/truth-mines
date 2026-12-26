@@ -254,7 +254,6 @@ private lemma false_of_kasner_vertical_ray_exit4
 
 end MultiSectorHelpers
 
-set_option maxHeartbeats 600000 in
 /-- **Part 3b — Conditional Multi-Sector Black-Hole Interior `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`)
 Inextendibility**:
 For every globally hyperbolic 4D spacetime `(M, g, T)` and open future set `B_int ⊆ M` satisfying
@@ -293,7 +292,7 @@ public theorem futureBoundary4_eq_empty_of_multiSectorBlackHoleInterior
   have hK_comp : IsCompact K_box :=
     isCompact_Icc.prod (isCompact_closedBall (0 : Vec3) B.r)
   have hK_ne : K_box.Nonempty :=
-    ⟨(0, 0), ⟨by linarith [B.hε₀_pos], by linarith [B.hε₀_pos]⟩,
+    ⟨(0, 0), ⟨neg_nonpos.mpr B.hε₀_pos.le, B.hε₀_pos.le⟩,
       Metric.mem_closedBall_self B.hr_pos.le⟩
   let spd : ℝ × Vec3 → ℝ := fun p =>
     -cMetricInChart4 g_ext B.c (joinTimeSpatial4 p.1 p.2) 0 0
@@ -329,17 +328,17 @@ public theorem futureBoundary4_eq_empty_of_multiSectorBlackHoleInterior
     have hx_cl : x ∈ Metric.closedBall (0 : Vec3) B.r := Metric.ball_subset_closedBall hx
     have hf_bds := B.hf_bounds x hx_cl
     have hε₀ := B.hε₀_pos
-    have hta_lt_tf : -B.ε₀ < B.f x := by linarith [hf_bds.1, hε₀]
+    have hta_lt_tf : -B.ε₀ < B.f x := by linarith only [hf_bds.1, hε₀]
     let t₀ : ℝ := -(3 / 4 : ℝ) * B.ε₀
-    have ht₀_lo : -B.ε₀ < t₀ := by dsimp [t₀]; linarith [hε₀]
-    have ht₀_hi : t₀ < B.f x := by dsimp [t₀]; linarith [hf_bds.1, hε₀]
+    have ht₀_lo : -B.ε₀ < t₀ := by dsimp [t₀]; linarith only [hε₀]
+    have ht₀_hi : t₀ < B.f x := by dsimp [t₀]; linarith only [hf_bds.1, hε₀]
     obtain ⟨x_base, _⟩ := B.hunder_range x hx t₀ ⟨ht₀_lo, ht₀_hi⟩
     let cp := pullbackChart4 hc0 B.c B.hc_atlas x_base
     have hcp_atl := pullbackChart4_mem_maximalAtlas hc0 B.c B.hc_atlas x_base
     let γ_ray : ℝ → M := fun t => cp.symm (joinTimeSpatial4 t x)
     have hwt_cpu : ∀ t ∈ Set.Ioo (-B.ε₀) (B.f x), joinTimeSpatial4 t x ∈ cp.target := by
       intro t ht
-      refine ⟨B.hbox_target t ⟨ht.1.le, by linarith [ht.2, hf_bds.2]⟩ x hx_cl, ?_⟩
+      refine ⟨B.hbox_target t ⟨ht.1.le, by linarith only [ht.2, hf_bds.2, hε₀]⟩ x hx_cl, ?_⟩
       exact B.hunder_range x hx t ht
     have hγ_ι : ∀ t ∈ Set.Ioo (-B.ε₀) (B.f x),
         ι (γ_ray t) = B.c.symm (joinTimeSpatial4 t x) :=
@@ -421,7 +420,7 @@ public theorem futureBoundary4_eq_empty_of_multiSectorBlackHoleInterior
         rw [cMetricInChart4_form_field4 g_ext B.c hwt_tgt (basisVec4 0) (basisVec4 0)]
         simp [spd, basisVec4_apply]
       have htx_K : (t, x) ∈ K_box :=
-        ⟨⟨ht.1.le, by linarith [ht.2, hf_bds.2]⟩, hx_cl⟩
+        ⟨⟨ht.1.le, by linarith only [ht.2, hf_bds.2, hε₀]⟩, hx_cl⟩
       refine ⟨hγ_Bint t ht, ?_, ?_, ?_⟩
       · rw [hspd_eq]; exact isMinOn_iff.mp hp_min (t, x) htx_K
       · rw [hspd_eq]; exact isMaxOn_iff.mp hp_max (t, x) htx_K
@@ -438,7 +437,7 @@ public theorem futureBoundary4_eq_empty_of_multiSectorBlackHoleInterior
         hc0.smooth_emb.continuous.continuousAt.tendsto.comp hq_tend
       let w_f : Vec4 := joinTimeSpatial4 (B.f x) x
       have hwf_tgt : w_f ∈ B.c.target :=
-        B.hbox_target (B.f x) ⟨by linarith [hf_bds.1, hε₀], by linarith [hf_bds.2, hε₀]⟩ x hx_cl
+        B.hbox_target (B.f x) ⟨by linarith only [hf_bds.1, hε₀], by linarith only [hf_bds.2, hε₀]⟩ x hx_cl
       have hw_tend : Tendsto (fun t => joinTimeSpatial4 t x)
           (nhdsWithin (B.f x) (Set.Iio (B.f x))) (nhds w_f) :=
         (hlin_cd.continuous.tendsto (B.f x)).mono_left nhdsWithin_le_nhds

@@ -354,7 +354,6 @@ lemma contractRateConst4_pos {A_max c_N C_N c_h C_h c_g00 C_g00 c_obs : ℝ}
   unfold contractRateConst4
   positivity
 
-set_option maxHeartbeats 800000 in
 /-- Pointwise spatial-momentum Grönwall and velocity bound at any point `w` in the overlap between
 `underGraphOpen4 B` and `C.chart` lying in `(0, T_loc) × B(x_star, r_loc)`. -/
 lemma contract_momentum_sum_pderiv4_le
@@ -476,7 +475,7 @@ lemma contract_momentum_sum_pderiv4_le
     dsimp [S_sp, contractMomentumSum4]
     refine add_le_add le_rfl (Finset.sum_le_sum fun k _ => ?_)
     rw [← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg (J_fn k w)])
+    exact Real.sqrt_le_sqrt (le_add_of_nonneg_right zero_le_one)
   have hS_ge_one : 1 ≤ S_sp w := by
     have hnn : 0 ≤ ∑ k : Fin 3, |J_fn k w| := Finset.sum_nonneg fun _ _ => abs_nonneg _
     linarith only [hS_ge_J, hnn]
@@ -682,7 +681,7 @@ lemma contract_momentum_sum_pderiv4_le
           ((1 + M_sp (z 0)) / C.a_min (z 0)) * (-τ') * S_sp w := by
         have hS_nn : 0 ≤ S_sp w := le_trans zero_le_one hS_ge_one
         refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ hneg_τ'_pos.le) hS_nn
-        exact div_le_div_of_nonneg_right (by linarith) ha_pos_pt.le
+        exact div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one) ha_pos_pt.le
       have hCsrc_nn : 0 ≤ C_src := by dsimp [C_src, K_τ]; positivity
       have hcomb : (2 * C_N * K_τ) * ((M_sp (z 0) / C.a_min (z 0)) * (-τ') * S_sp w) +
           (C_N / Real.sqrt c_h) * ((M_sp (z 0) / C.a_min (z 0)) * (-τ') * S_sp w) =
@@ -727,7 +726,7 @@ lemma contract_momentum_sum_pderiv4_le
     have hcoeff_le1 : |J_fn k w / Real.sqrt ((J_fn k w) ^ 2 + 1)| ≤ 1 := by
       rw [abs_div, abs_of_pos (Real.sqrt_pos.mpr (by positivity)),
         div_le_one (Real.sqrt_pos.mpr (by positivity)), ← Real.sqrt_sq_eq_abs]
-      exact Real.sqrt_le_sqrt (by linarith [sq_nonneg (J_fn k w)])
+      exact Real.sqrt_le_sqrt (le_add_of_nonneg_right zero_le_one)
     simpa only [one_mul] using mul_le_mul_of_nonneg_right hcoeff_le1 (abs_nonneg _)
   have hsum3 : (∑ k : Fin 3, |pderiv4 0 (J_fn k) w|) ≤
       ((3 / 2) * C_src) * (((1 + M_sp (z 0)) / C.a_min (z 0)) * (-τ') * S_sp w) +
@@ -744,7 +743,7 @@ lemma contract_momentum_sum_pderiv4_le
       (3 / 2) * C_src + (9 / 2) * K_obs + 1 := rfl
   have hS_nn : 0 ≤ S_sp w := le_trans zero_le_one hS_ge_one
   have hA_term_nn : 0 ≤ ((1 + M_sp (z 0)) / C.a_min (z 0)) * (-τ') * S_sp w :=
-    mul_nonneg (mul_nonneg (div_nonneg (by linarith) ha_pos_pt.le) hneg_τ'_pos.le) hS_nn
+    mul_nonneg (mul_nonneg (div_nonneg (add_nonneg zero_le_one hM_nn_pt) ha_pos_pt.le) hneg_τ'_pos.le) hS_nn
   have hB_term_nn : 0 ≤ extMetricDerivSum4 g_ext B.c w * S_sp w :=
     mul_nonneg (extMetricDerivSum4_nonneg g_ext B.c w) hS_nn
   have hCsrc_nn : 0 ≤ C_src := by positivity
@@ -957,7 +956,6 @@ def contractPiece4
     Tendsto (fun s => (Φ (joinTimeSpatial4 s y)) 0)
       (nhdsWithin (B.f y) (Set.Iio (B.f y))) (nhds 0)}
 
-set_option maxHeartbeats 800000 in
 lemma volume_contractPiece_eq_zero4
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
@@ -985,7 +983,7 @@ lemma volume_contractPiece_eq_zero4
   let M_k : ℝ := (k : ℝ) + 1
   let K_sp : Set Vec3 := Metric.closedBall x₀ (2 * r_a)
   let E := contractPiece4 hc0 B C t₁ T₁ x₀ r_a k
-  have hM_k_ge1 : 1 ≤ M_k := by dsimp [M_k]; linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hM_k_ge1 : 1 ≤ M_k := le_add_of_nonneg_left (Nat.cast_nonneg k)
   have hM_k_pos : 0 < M_k := lt_of_lt_of_le zero_lt_one hM_k_ge1
   let K_τ : ℝ := Real.sqrt (C_g00 * A_max ^ 2 + c_h⁻¹) / c_N
   let C_rate : ℝ := contractRateConst4 A_max c_N C_N c_h C_h c_g00 C_g00 c_obs
@@ -997,7 +995,7 @@ lemma volume_contractPiece_eq_zero4
       (C.ha_cont.mono (Set.Ioo_subset_Ioo_right hT₁_le))
       (fun τ hτ => (C.ha_pos τ ⟨hτ.1, lt_of_lt_of_le hτ.2 hT₁_le⟩).ne')
   have hhrate_nn : ∀ τ ∈ Set.Ioo 0 T₁, 0 ≤ h_rate τ := fun τ hτ =>
-    div_nonneg (by linarith [hM_nn τ hτ]) (C.ha_pos τ ⟨hτ.1, lt_of_lt_of_le hτ.2 hT₁_le⟩).le
+    div_nonneg (add_nonneg zero_le_one (hM_nn τ hτ)) (C.ha_pos τ ⟨hτ.1, lt_of_lt_of_le hτ.2 hT₁_le⟩).le
   let I_sp : ℝ := ∫ ξ in Set.Ioo 0 T₁, h_rate ξ
   let S_max : ℝ := M_k * Real.exp (C_rate * (I_sp + M_k))
   let K_vel : ℝ := K_τ * S_max + 1
@@ -1496,7 +1494,7 @@ lemma volume_contractPiece_eq_zero4
     have hδ_pick_pos : 0 < δ_pick := div_pos hlhs_pos (by positivity)
     have hbd := hvol_delta δ_pick hδ_pick_pos
     have hbd2 : (8 * C_N * C_h * r_a ^ 3 * K_vel) * δ_pick < M_coeff * δ_pick :=
-      mul_lt_mul_of_pos_right (by dsimp [M_coeff]; linarith) hδ_pick_pos
+      mul_lt_mul_of_pos_right (lt_add_one (8 * C_N * C_h * r_a ^ 3 * K_vel)) hδ_pick_pos
     have hbd3 : M_coeff * δ_pick = (Real.sqrt c_gdet * (volume E).toReal) / 2 := by
       dsimp [δ_pick]; field_simp
     linarith only [hbd, hbd2, hbd3, hlhs_pos]
@@ -2097,7 +2095,6 @@ lemma pderiv4_zero_chartOverlapPhi0_lt_zero
   have hN2_pos : 0 < (C.N_lapse (z 0) (spatialProj4 z)) ^ 2 := sq_pos_of_pos hN_pos
   nlinarith only [hvC_vB_neg, hN2_pos]
 
-set_option maxHeartbeats 800000 in
 /-- On a global `(0, T₀) × ℝ³` sub-ballistic contracting spacetime
 `IsGlobalSubBallisticContractingSpacetime4 C`, **every** vertical ray `y ∈ Metric.ball 0 B.r` of
 any adapted `UnderGraphBoundaryChart4` converges to a finite spatial point `x_lim ∈ ℝ³` and
@@ -2223,8 +2220,8 @@ lemma ball_subset_subBallisticContractingExitSet4_of_global
       ring
     rw [h00_expand] at h00_pull
     have hdt_neg : cMetricInChart4 g_ext B.c w 0 0 < 0 := by
-      have hdt := B.hdt_timelike t ⟨ht.1.le, ht.2.le.trans hfy_bds.2 |>.trans (by linarith [B.hε₀_pos])⟩ y hy_cb
-      exact hdt
+      have hε2 : B.ε₀ / 2 ≤ B.ε₀ := by have h := B.hε₀_pos; linarith only [h]
+      exact B.hdt_timelike t ⟨ht.1.le, ht.2.le.trans (hfy_bds.2.trans hε2)⟩ y hy_cb
     obtain ⟨hN_ub, hQ_lb⟩ := hdrift (τ_ray t) hτ_mem (x_ray t) (x'_ray t)
     have hN_pos : 0 < C.N_lapse (τ_ray t) (x_ray t) :=
       C.hN_pos _ hτ_mem _ (by rw [hglob.hU_univ]; exact Set.mem_univ _)
@@ -2327,10 +2324,20 @@ lemma ball_subset_subBallisticContractingExitSet4_of_global
           change (x_ray s 0 * vel_μ 1 s + x_ray s 1 * vel_μ 2 s + x_ray s 2 * vel_μ 3 s) ^ 2 ≤
             (1 + (x_ray s 0 ^ 2 + x_ray s 1 ^ 2 + x_ray s 2 ^ 2)) *
               (vel_μ 1 s ^ 2 + vel_μ 2 s ^ 2 + vel_μ 3 s ^ 2)
-          nlinarith [sq_nonneg (x_ray s 0 * vel_μ 2 s - x_ray s 1 * vel_μ 1 s),
-            sq_nonneg (x_ray s 0 * vel_μ 3 s - x_ray s 2 * vel_μ 1 s),
-            sq_nonneg (x_ray s 1 * vel_μ 3 s - x_ray s 2 * vel_μ 2 s),
-            sq_nonneg (vel_μ 1 s), sq_nonneg (vel_μ 2 s), sq_nonneg (vel_μ 3 s)]
+          have hid :
+              (1 + (x_ray s 0 ^ 2 + x_ray s 1 ^ 2 + x_ray s 2 ^ 2)) *
+                  (vel_μ 1 s ^ 2 + vel_μ 2 s ^ 2 + vel_μ 3 s ^ 2) -
+                (x_ray s 0 * vel_μ 1 s + x_ray s 1 * vel_μ 2 s + x_ray s 2 * vel_μ 3 s) ^ 2 =
+              (x_ray s 0 * vel_μ 2 s - x_ray s 1 * vel_μ 1 s) ^ 2 +
+                (x_ray s 0 * vel_μ 3 s - x_ray s 2 * vel_μ 1 s) ^ 2 +
+                (x_ray s 1 * vel_μ 3 s - x_ray s 2 * vel_μ 2 s) ^ 2 +
+                vel_μ 1 s ^ 2 + vel_μ 2 s ^ 2 + vel_μ 3 s ^ 2 := by ring
+          have hnn : 0 ≤
+              (x_ray s 0 * vel_μ 2 s - x_ray s 1 * vel_μ 1 s) ^ 2 +
+                (x_ray s 0 * vel_μ 3 s - x_ray s 2 * vel_μ 1 s) ^ 2 +
+                (x_ray s 1 * vel_μ 3 s - x_ray s 2 * vel_μ 2 s) ^ 2 +
+                vel_μ 1 s ^ 2 + vel_μ 2 s ^ 2 + vel_μ 3 s ^ 2 := by positivity
+          linarith only [hid, hnn]
         have hrhs_nn : 0 ≤ Real.sqrt (1 + ‖x_ray s‖ ^ 2) * ‖x'_ray s‖ := by positivity
         have habs_le : |∑ i : Fin 3, x_ray s i * vel_μ i.succ s| ≤
             Real.sqrt (1 + ‖x_ray s‖ ^ 2) * ‖x'_ray s‖ := by

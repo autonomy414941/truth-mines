@@ -983,7 +983,6 @@ def cornerRateConst4 (c_0 c_γ C_H c_g00 c_obs : ℝ) : ℝ :=
     (8 * C_H * (1 + 2 * C_H ^ 2) / (c_0 * c_γ)) + 1
   C_u + C_v + 3 * K_obs + 1
 
-set_option maxHeartbeats 800000 in
 /-- Pointwise vertical-ray momentum sum inequality at any point `w` in the overlap between
 `underGraphOpen4 B` and `cornerCollarChart4 P i` lying in the two-sided `L¹`-singular regularity
 region `(u₁, u_f) × (v₁, 0) × K_ang`. -/
@@ -1940,7 +1939,6 @@ def cornerPiece4
     Tendsto (fun s => (Φ (joinTimeSpatial4 s x)) 1)
       (nhdsWithin (B.f x) (Set.Iio (B.f x))) (nhds 0)}
 
-set_option maxHeartbeats 800000 in
 lemma volume_cornerPiece_eq_zero4
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
@@ -1962,12 +1960,14 @@ lemma volume_cornerPiece_eq_zero4
   let M_k : ℝ := (k : ℝ) + 1
   let K_ang : Set Vec2 := Metric.closedBall y₀ (2 * r_a)
   let E := cornerPiece4 hc0 B P i t₁ y₀ r_a k
-  have hM_k_ge1 : 1 ≤ M_k := by dsimp [M_k]; linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hM_k_ge1 : 1 ≤ M_k := by
+    have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+    dsimp [M_k]; linarith only [hk0]
   have hM_k_pos : 0 < M_k := lt_of_lt_of_le zero_lt_one hM_k_ge1
-  have hu₁_lo : P.u_min < u₁ := by dsimp [u₁]; linarith [P.hu_lt]
-  have hu₁_hi : u₁ < P.u_f := by dsimp [u₁]; linarith [P.hu_lt]
-  have hv₁_lo : -P.δ₀ < v₁ := by dsimp [v₁]; linarith [P.hδ₀_pos]
-  have hv₁_hi : v₁ < 0 := by dsimp [v₁]; linarith [P.hδ₀_pos]
+  have hu₁_lo : P.u_min < u₁ := by have h := P.hu_lt; dsimp [u₁]; linarith only [h]
+  have hu₁_hi : u₁ < P.u_f := by have h := P.hu_lt; dsimp [u₁]; linarith only [h]
+  have hv₁_lo : -P.δ₀ < v₁ := by have h := P.hδ₀_pos; dsimp [v₁]; linarith only [h]
+  have hv₁_hi : v₁ < 0 := by have h := P.hδ₀_pos; dsimp [v₁]; linarith only [h]
   have hK_comp : IsCompact K_ang := isCompact_closedBall y₀ (2 * r_a)
   have hK_ne : K_ang.Nonempty := ⟨y₀, Metric.mem_closedBall_self (by positivity)⟩
   obtain ⟨hU_open, _, _, _, _, hΦ_smooth, _, _⟩ := chartOverlapPhi4_properties hc0 B hc_atl
@@ -2430,7 +2430,7 @@ lemma volume_cornerPiece_eq_zero4
     have hbd := hvol_eps ε_pick hε_pick_pos hε_pick_lt
     have hbd2 : (8 * C_H ^ 2 * K_vel ^ 2 * r_a ^ 2) * ε_pick <
         M_coeff * ε_pick :=
-      mul_lt_mul_of_pos_right (by dsimp [M_coeff]; linarith) hε_pick_pos
+      mul_lt_mul_of_pos_right (lt_add_one (8 * C_H ^ 2 * K_vel ^ 2 * r_a ^ 2)) hε_pick_pos
     have hbd3 : M_coeff * ε_pick ≤ (Real.sqrt c_gdet * (volume E).toReal) / 2 := by
       have hle : ε_pick ≤ (Real.sqrt c_gdet * (volume E).toReal) / (2 * M_coeff) :=
         min_le_right _ _

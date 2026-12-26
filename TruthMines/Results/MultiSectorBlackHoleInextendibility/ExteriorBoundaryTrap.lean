@@ -3393,7 +3393,6 @@ private lemma continuous_joinTimeSpatial4_prod :
   exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) i).comp continuous_snd).smul
     continuous_const
 
-set_option maxHeartbeats 800000 in
 /-- **Part 3a — Exterior Timelike-Completeness Boundary Trapping (`C⁰` Under-Graph Localization
 into `B_int`)**:
 For every globally hyperbolic 4D spacetime `(M, g, T)`, every open future set `B_int ⊆ M`
@@ -3675,7 +3674,8 @@ public theorem exists_trappedUnderGraphBoundaryChart4_of_exteriorTimelikeComplet
     have hapx_ico : ∀ m : ℕ, t_apx m ∈ Set.Ico (-δ) t_star := by
       intro m
       have hpos : 0 < t_star + δ := by linarith only [ht_0_lt_star]
-      have hden : (1 : ℝ) < (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
+      have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      have hden : (1 : ℝ) < (m : ℝ) + 2 := by linarith only [hm_nn]
       have hdiv_pos : 0 < (t_star + δ) / ((m : ℝ) + 2) := div_pos hpos (by positivity)
       have hdiv_lt : (t_star + δ) / ((m : ℝ) + 2) < t_star + δ :=
         div_lt_self hpos hden

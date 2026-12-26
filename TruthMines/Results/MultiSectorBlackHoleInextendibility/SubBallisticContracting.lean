@@ -727,7 +727,6 @@ lemma chartOverlapPhi4_properties
     ring
   exact ⟨hU_open, hV_open, hV_sub, hleft, hright, hΦ_smooth, hΦ_inv_smooth, hpull⟩
 
-set_option maxHeartbeats 800000 in
 /-- Universal coordinate Euler–Lagrange / Koszul vertical-ray momentum derivative bound:
 for any maximal-atlas chart `e₂` on `M` with symmetric `C¹` metric matrix `G` on `e₂.target`
 agreeing with `chartGram g e₂`, and any vector field `W_field : Vec4 → Fin 4 → ℝ` that is `C¹` on
@@ -830,8 +829,22 @@ lemma koszul_vertical_ray_momentum_bound4
       _ = ∑ α : Fin 4, ∑ γ : Fin 4, G z α γ *
             (∑ a : Fin 4, pderiv4 a (fun r => Φ r α) w * x_vec a) *
             (∑ b : Fin 4, pderiv4 b (fun r => Φ r γ) w * x_vec b) := by
-          simp_rw [Finset.mul_sum, Finset.sum_mul, Fin.sum_univ_four]
-          ring
+          trans (∑ a : Fin 4, ∑ α : Fin 4, ∑ γ : Fin 4,
+            G z α γ * (pderiv4 a (fun r => Φ r α) w * x_vec a) *
+              (∑ b : Fin 4, pderiv4 b (fun r => Φ r γ) w * x_vec b))
+          · refine Finset.sum_congr rfl fun a _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun α _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun γ _ => (Finset.mul_sum _ _ _).symm
+          · rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun α _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun γ _ => ?_
+            have h1 : G z α γ * (∑ a : Fin 4, pderiv4 a (fun r => Φ r α) w * x_vec a) =
+                ∑ a : Fin 4, G z α γ * (pderiv4 a (fun r => Φ r α) w * x_vec a) :=
+              Finset.mul_sum _ _ _
+            rw [h1, Finset.sum_mul]
       _ = ∑ α : Fin 4, ∑ γ : Fin 4, G z α γ * W_field z α * W_field z γ := by
           refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun γ _ => ?_
           rw [hw_ch_eq α, hw_ch_eq γ]
@@ -1019,7 +1032,7 @@ lemma koszul_vertical_ray_momentum_bound4
       rw [hdPW]
       simp_rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul]
       rw [hcomm1, hcomm2]
-    linarith [hdPW_split, hsplit]
+    linarith only [hdPW_split, hsplit]
   refine ⟨hpair_eq, hquad_eq, hPW_d, ?_⟩
   rw [halg_lhs, hkos_eq]
   -- Bound RHS of `hkos` for `u = basisVec4 0`
@@ -1084,8 +1097,8 @@ lemma koszul_vertical_ray_momentum_bound4
           have h2 : |2 * pderiv4 0 (fun q => cMetricInChart4 g_ext B.c q 0 ν) w| =
               2 * |pderiv4 0 (fun q => cMetricInChart4 g_ext B.c q 0 ν) w| := by
             rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-          linarith
-        linarith [htri, hsingle_le 0 0 ν, hsingle_le ν 0 0]
+          linarith only [h, h2]
+        linarith only [htri, hsingle_le 0 0 ν, hsingle_le ν 0 0]
     _ = 3 * (∑ ν : Fin 4, |x_vec ν|) * extMetricDerivSum4 g_ext B.c w := by
         rw [← Finset.sum_mul]; ring
 

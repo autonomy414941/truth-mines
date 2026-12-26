@@ -15,19 +15,26 @@ public import TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.Statement
 
 /-!
-# Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility, Exterior-Complete Boundary Trapping, and Conditional Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly
+# Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility, with Supporting Two-Sided `L¹` Corner and Conditional Multi-Sector Black-Hole Globalization
 
-This module specifies `Claim.multisector_black_hole_w1s_inextendibility`, centered on symmetry-free
-`C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) inextendibility for four-dimensional particle-horizon /
-sub-ballistic contracting singularities together with supporting two-sided `L¹`-singular corner and
-exterior-completeness boundary-trapping tools toward the four-dimensional Strong Cosmic Censorship
-Conjecture in `C⁰ ∩ W^{1,2}_loc` (**Christodoulou**, *The Formation of Black Holes in General
-Relativity*, EMS Monographs, 2009, Prologue pp. 7–11; **Dafermos & Luk**, `arXiv:1710.01722`,
-Conjecture 3, p. 21):
+This module specifies `Claim.multisector_black_hole_w1s_inextendibility`. Its **primary standalone
+mathematical contribution** is **Part 1** (paired with Witnesses 4a and 4c): lowering symmetry-free
+inextendibility for four-dimensional particle-horizon / sub-ballistic contracting singularities from
+locally Lipschitz regularity `C^{0,1}_loc` down to `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`, without
+monotonicity of `a_min`), together with its sharp critical `p = 1` four-dimensional pure Einstein
+vacuum (`Ric(g) = 0`) Milne-cone `C^∞` extendibility threshold. **Parts 2 and 3** (paired with
+Witnesses 4b-i and 4b-ii) provide **supporting globalization components and a conditional
+multi-sector synthesis** toward the four-dimensional Strong Cosmic Censorship Conjecture in
+`C⁰ ∩ W^{1,2}_loc` (**Christodoulou**, *The Formation of Black Holes in General Relativity*, EMS
+Monographs, 2009, Prologue pp. 7–11; **Dafermos & Luk**, `arXiv:1710.01722`, Conjecture 3, p. 21),
+building directly on **Y. Li** (`hexagon:2612.01346v1`, `hexagon:2612.01235v1`,
+`hexagon:2612.02652v1`, Dec 2026) and **Galloway, Ling & Sbierski** (`arXiv:1704.00353`) while
+explicitly excluding zero-area transition corners (`γ_screen → 0`, **Van de Moortel**,
+`arXiv:2510.07431v2`, p. 8):
 
-1. **Primary Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Obstruction for Sub-Ballistic
-   Contracting / Particle-Horizon Singularities (Advancing Sbierski `arXiv:2007.12049` Theorem 3.7
-   and Graf & van den Beld-Serrano `arXiv:2409.13799` Table 1 from `C^{0,1}_loc` down to
+1. **Primary Standalone Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Obstruction for
+   Sub-Ballistic Contracting / Particle-Horizon Singularities (Advancing Sbierski `arXiv:2007.12049`
+   Theorem 3.7 and Graf & van den Beld-Serrano `arXiv:2409.13799` Table 1 from `C^{0,1}_loc` down to
    `C⁰ ∩ W^{1,1}_loc`):**
    For four-dimensional contracting singularities with a finite-time Big Crunch or Big Bang and a
    particle horizon (`∫_0^{T₀} a_min(τ)⁻¹ dτ < ∞`, transverse two-area `ω_area(τ) → 0` as `τ ↓ 0⁺`),
@@ -36,10 +43,11 @@ Conjecture 3, p. 21):
    Oppenheimer–Snyder dust `p = 2/3`) as well as inhomogeneous anisotropic contracting collars with
    uniformly integrable `(1 + M_sp(τ)) / a_min(τ)` envelopes, prior symmetry-free inextendibility
    results in the literature reached only locally Lipschitz regularity `C^{0,1}_loc = W^{1,∞}_loc`
-   (**Sbierski**, *Duke Math. J.* **171** (2022), Theorem 3.7 / `arXiv:2007.12049`; see **Graf &
-   van den Beld-Serrano**, `arXiv:2409.13799`, Table 1 p. 8, where lower-regularity `C⁰` results
-   require strongly spherically symmetric or strongly axisymmetric candidate extensions; pure
-   symmetry-free `C⁰` inextendibility without `W^{1,1}_loc` remains open).
+   (**Sbierski**, *Duke Math. J.* **171** (2022), Theorem 3.7, p. 13 / `arXiv:2007.12049`; see
+   **Graf & van den Beld-Serrano**, `arXiv:2409.13799`, Table 1 p. 8, where lower-regularity `C⁰`
+   results require strongly spherically symmetric or strongly axisymmetric candidate extensions;
+   pure symmetry-free `C⁰` inextendibility without `W^{1,1}_loc` remains open, and decelerating
+   `0 < p ≤ 1` particle-horizon models are `C⁰`-extendible across `τ = 0`).
    Combining an Euler–Lagrange / Koszul Grönwall bound on the spatial covariant observer momenta
    `J_i = g(∂_{x^i}, ∂_t)` along vertical boundary-chart rays with four-dimensional terminal-band
    volume collapse (`A(τ) = ∫_0^τ a_min(ξ) dξ ≤ K_vel ε` forcing `o(ε)` metric four-volume against
@@ -52,36 +60,44 @@ Conjecture 3, p. 21):
    `g(T, -∂_τ) < 0` and `pastBoundary4 g T_past g_ext ι = ∅` under Big Bang orientation
    `g(T_past, ∂_τ) < 0`.
 
-2. **Two-Sided `L¹`-Singular Symmetry-Free Positive-Area Double-Null Corner Obstruction
-   (`PositiveAreaDoubleNullCorner4`):**
-   Extends symmetry-free one-shift double-null corner exit-measure vanishing (**Y. Li**,
-   `hexagon:2612.01346v1`, §2, Lemmas 2.1–2.2, which assumed `L^∞`-bounded opposite-strip
-   longitudinal derivatives, and `hexagon:2612.01235v1`, Lemma 2.11 in spherical symmetry) to
+2. **Supporting Globalization Component — Two-Sided `L¹`-Singular Symmetry-Free Positive-Area
+   Double-Null Corner Obstruction (`PositiveAreaDoubleNullCorner4`):**
+   Adapts the symmetry-free `W^{1,1}_loc` vertical-ray momentum method and one-shift double-null
+   corner ray-exclusion mechanism of **Y. Li** (`hexagon:2612.01346v1`, §2, Lemmas 2.1–2.2, p. 4,
+   which assumed `L^∞`-bounded opposite-strip longitudinal derivatives with controlled `∂_v b_v` or
+   `SO(3)` Killing angular momenta, and `hexagon:2612.01235v1`, Lemma 2.11 in spherical symmetry) to
    **two-sided `L¹`-singular** curved incoming-shift positive-area corners over any compact smooth
    2-manifold `S2` (`g = -2 Ω² (du ⊗ dv + dv ⊗ du) + γ_{AB} (dϑ^A - b_v^A dv) ⊗ (dϑ^B - b_v^B dv)`
    approaching `(u, v) → (u_f⁻, 0⁻)` with singular integrable envelopes `h_u ∈ L¹(u₁, u_f)` on
-   `|∂_u Ω²|, |∂_u γ_{AB}|` and `h_corner ∈ L¹(v₁, 0)` on `|∂_v Ω²|, |∂_v γ_{AB}|`), proving
-   `volume (positiveAreaCornerExitSet4 B P) = 0` under `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`).
+   `|∂_u Ω²|, |∂_u γ_{AB}|` and `h_corner ∈ L¹(v₁, 0)` on `|∂_v Ω²|, |∂_v γ_{AB}|`, without upper
+   bounds on `∂_v b_v`), proving `volume (positiveAreaCornerExitSet4 B P) = 0` under
+   `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`).
 
-3. **Exterior Timelike-Completeness Boundary Trapping and Conditional Multi-Sector Black-Hole
-   `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly:**
-   - Adapting the `C⁰` boundary-geodesic trapping strategy of **Galloway, Ling & Sbierski**
-     (*Commun. Math. Phys.* **359** (2018), 937–949 / `arXiv:1704.00353`, Theorems 1 & 3.3),
-     **Sbierski** (`arXiv:2007.12049`, Proposition 2.11), and **Y. Li** (`hexagon:2612.01235v1`,
-     Proposition 5.3 & §6) to any globally hyperbolic 4D spacetime `(M, g, T)` carrying an open
-     future interior `B_int ⊆ M` whose complement `M \ B_int` is future timelike geodesically
-     complete for trajectories not entering `B_int` (`IsExteriorTimelikeCompleteOutside4 g T B_int`),
-     every nonempty `futureBoundary4 g T g_ext ι` produces an adapted Lipschitz
-     `UnderGraphBoundaryChart4 g T g_ext ι` whose entire open under-graph maps into `ι '' B_int`
-     (recovering Galloway–Ling–Sbierski's global `C⁰`-inextendibility theorem when `B_int = ∅`).
-   - Conditionally on a countable interior collar exhaustion (`MultiSectorBlackHoleInterior4`) of
-     finite-speed future-inextendible timelike rays in `B_int` across `AsymptoticallyKasnerCollar4`,
+3. **Supporting Globalization Component & Conditional Multi-Sector Synthesis — Exterior
+   Timelike-Completeness Boundary Trapping and Conditional Black-Hole `C⁰ ∩ W^{1,s}_loc`
+   (`1 < s ≤ ∞`) Assembly:**
+   - Adapting the `C⁰` boundary-geodesic trapping and exterior-completeness localization strategy of
+     **Galloway, Ling & Sbierski** (*Commun. Math. Phys.* **359** (2018), 937–949 /
+     `arXiv:1704.00353`, Theorems 1, 3.3 & 3.6, pp. 9–14), **Sbierski** (`arXiv:2007.12049`,
+     Proposition 2.11, p. 10), and **Y. Li** (`hexagon:2612.01235v1`, Proposition 5.3 & §6, p. 19;
+     `hexagon:2612.02652v1`, Theorem 9.2) to any globally hyperbolic 4D spacetime `(M, g, T)`
+     carrying an open future interior `B_int ⊆ M` whose complement `M \ B_int` is future timelike
+     geodesically complete for trajectories not entering `B_int`
+     (`IsExteriorTimelikeCompleteOutside4 g T B_int`), every nonempty `futureBoundary4 g T g_ext ι`
+     produces an adapted Lipschitz `UnderGraphBoundaryChart4 g T g_ext ι` whose entire open
+     under-graph maps into `ι '' B_int` (recovering Galloway–Ling–Sbierski's global
+     `C⁰`-inextendibility theorem when `B_int = ∅`).
+   - **Conditional synthesis (excluding zero-area transition corners):** Conditionally on an
+     assumed countable interior collar exhaustion (`MultiSectorBlackHoleInterior4`) of finite-speed
+     future-inextendible timelike rays in `B_int` across `AsymptoticallyKasnerCollar4`,
      `SubBallisticContractingCollar4`, `PositiveAreaDoubleNullCorner4`, and
-     `SphericalSpin2CauchyHorizon4` (**Luk & Sbierski**, `arXiv:2604.04877v1`)—note that zero-area
-     transition corners (`γ_screen → 0` or Kasner exponents degenerating toward `(1, 0, 0)`, as in
-     **Van de Moortel**, `arXiv:2510.07431v2`) are outside `PositiveAreaDoubleNullCorner4` and are
-     not claimed unconditionally here—countable measure-zero union yields `futureBoundary4 g T g_ext ι = ∅`
-     for all `1 < s ≤ ∞` without connected-component confinement.
+     `SphericalSpin2CauchyHorizon4` (**Luk & Sbierski**, `arXiv:2604.04877v1`), countable
+     measure-zero union yields `futureBoundary4 g T g_ext ι = ∅` for all `1 < s ≤ ∞` without
+     connected-component confinement. Zero-area transition corners (`γ_screen → 0` or Kasner
+     exponents degenerating toward `(1, 0, 0)` where spacelike and null boundary sectors meet, as
+     highlighted in **Van de Moortel**, `arXiv:2510.07431v2`, p. 8 and `arXiv:2501.13180v2`, §7.1)
+     and symmetry-free rotating vacuum Cauchy horizons lie outside `PositiveAreaDoubleNullCorner4`
+     / `SphericalSpin2CauchyHorizon4` and remain open.
 
 4. **Concrete Satisfiability and Exact `p = 1` 4D Pure-Vacuum (`Ric(g) = 0`) Milne Sharpness Witnesses:**
    - Explicit power-law spatially flat FLRW metrics `-dτ² + τ^{2p} (dx₁² + dx₂² + dx₃²)` on
@@ -464,12 +480,12 @@ structure MultiSectorBlackHoleInterior4
 
 /-! ### 4. Main Theorem Specification -/
 
-/-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility,
-Two-Sided `L¹`-Singular Corner Obstruction, Exterior-Complete Boundary Trapping, Conditional
-Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly, and Pure-Vacuum `p = 1`
-Sharpness**:
-1. (*Primary Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Particle-Horizon Contracting
-   Obstruction, Both Future Big Crunch and Time-Dual Past Big Bang*):
+/-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility
+(Primary Standalone Result), with Supporting Two-Sided `L¹` Corner Obstruction, Exterior-Complete
+Boundary Trapping, Conditional Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly,
+and Pure-Vacuum `p = 1` Milne Sharpness**:
+1. (*Primary Standalone Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Particle-Horizon
+   Contracting Obstruction, Both Future Big Crunch and Time-Dual Past Big Bang*):
    For every `s ≥ 1`, every 4D smooth time-oriented Lorentzian spacetime `(M, g, T)`, every
    sub-ballistic contracting collar `C : SubBallisticContractingCollar4 g T`, and every proper
    `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`, `volume (subBallisticContractingExitSet4 B C) = 0`
@@ -478,14 +494,17 @@ Sharpness**:
    both `futureBoundary4 g T g_ext ι = ∅` (Big Crunch orientation `g(T, -∂_τ) < 0`) and
    `pastBoundary4 g T_past g_ext ι = ∅` for every Big Bang orientation `T_past`
    (`g(T_past, ∂_τ) < 0`).
-2. (*Two-Sided `L¹`-Singular Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Positive-Area
-   Double-Null Corner Obstruction*):
+2. (*Supporting Globalization Component — Two-Sided `L¹`-Singular Symmetry-Free `C⁰ ∩ W^{1,1}_loc`
+   (`1 ≤ s ≤ ∞`) Positive-Area Double-Null Corner Obstruction, adapting Y. Li `hexagon:2612.01346v1`
+   §2 and `hexagon:2612.01235v1` Lemma 2.11*):
    For every `s ≥ 1`, every compact connected smooth 2-manifold `S2`, every positive-area
    double-null corner `P : PositiveAreaDoubleNullCorner4 g T S2`, and every proper
    `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`, `volume (positiveAreaCornerExitSet4 B P) = 0`
    on every `B : UnderGraphBoundaryChart4 g T g_ext ι`.
-3. (*Exterior-Complete Boundary Trapping & Conditional Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc`
-   (`1 < s ≤ ∞`) Assembly*):
+3. (*Supporting Globalization Component & Conditional Multi-Sector Synthesis — Exterior-Complete
+   Boundary Trapping & Conditional Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly, adapting
+   Galloway–Ling–Sbierski `arXiv:1704.00353` Theorems 1 & 3.3 and Y. Li `hexagon:2612.01235v1`
+   Prop. 5.3 / §6 & `hexagon:2612.02652v1` Theorem 9.2, excluding zero-area transition corners*):
    - For every globally hyperbolic 4D spacetime `(M, g, T)`, every open future set `B_int ⊆ M`
      satisfying `IsExteriorTimelikeCompleteOutside4 g T B_int`, and every proper `C⁰` extension
      `(M_ext, g_ext, ι)` with `(futureBoundary4 g T g_ext ι).Nonempty`, there exists
