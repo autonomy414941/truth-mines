@@ -91,5 +91,106 @@ private theorem exteriorTestGysin_right_proper (r : ℕ) (hr : LocallyRegularSeq
     (exteriorCenter_field s t f I) (m) (rightMap_field t l sA) (i)
     (exterior_compare_ambient s t l f I) hw p n hn x
 
+private theorem exteriorAt_right_proper {T : Scheme.{u}} (v : T ⟶ Spec (.of k))
+    [LocallyOfFiniteType v] [QuasiCompact v] [AlgebraicGeometry.IsNoetherian T]
+    (p q n : ℤ) (hn : n=p+q) (x : ChowGroup (.ofField v) p)
+    (y : ChowGroup (.ofField (l≫t)) q) :
+    let := noetherianOverField (pullback.fst v t ≫ v)
+    let := noetherianOverField (pullback.fst v (l≫t) ≫ v)
+    properChowPushOver (exteriorRightMap t l v) (pullback.fst v t ≫ v)
+      (pullback.fst v (l≫t) ≫ v) (rightMap_field t l v) n
+      (exteriorAtField v (l≫t) p q n hn x y) =
+    exteriorAtField v t p q n hn x (properChowPush l t q y) := by
+  subst n
+  let := noetherianOverField (pullback.fst v t ≫ v)
+  let := noetherianOverField (pullback.fst v (l≫t) ≫ v)
+  have h := chowExterior_proper_push v (l≫t) v t (𝟙 _) l (Category.id_comp _).symm rfl p q x y
+  simpa only [exteriorAtField,properChowPush_id,AddMonoidHom.id_apply] using h
+
+omit [QuasiCompact t] [IsSeparated t] in
+private theorem pushPointClosure (y : Y) (q : ℤ) (hy : (CycleDimensionFunction.ofField t).dim y = q) :
+    let W := pointClosure Y y
+    let g := W.inclusion ≫ t
+    have hg : (CycleDimensionFunction.ofField g).dim (genericPoint W.carrier) = q := by
+      change (CycleDimensionFunction.ofField (W.inclusion ≫ t)).dim _ = _
+      rw [← ofField_onClosed W.inclusion t]
+      change (CycleDimensionFunction.ofField t).dim ((pointClosure Y y).inclusion (genericPoint _)) = _
+      rwa [pointClosure_generic]
+    properChowPush W.inclusion t q (integralFundamentalClass (.ofField g) q hg) =
+      (QuotientAddGroup.mk' _) ⟨pointBasisOne Y y,pointBasisOne_mem_degree _ _ _ hy⟩ := by
+  dsimp only
+  unfold integralFundamentalClass
+  rw [properChowPush_mk]
+  apply congrArg (QuotientAddGroup.mk' _)
+  apply Subtype.ext
+  change nativePushHom (pointClosure Y y).inclusion _ _ (fundamentalCycle _) = pointBasisOne Y y
+  rw [fundamentalCycle_eq_pointBasisOne,push_pointBasisOne,field_mapCoeff_eq_residueDegree,
+    residueDegree_of_surjective_stalk,one_smul,pointClosure_generic]
+
+private theorem exteriorGysin_proper_fundamental [IsIntegral B]
+    (r : ℕ) (hr : LocallyRegularSequence I r) (p : ℤ)
+    (x : ChowGroup (.ofField s) (p+r)) :
+    let q := (genericFieldDimension (l≫t) : ℤ)
+    let y := integralFundamentalClass (.ofField (l≫t)) q rfl
+    exteriorTestGysin s t f I r hr (p+q) ((p+q)+r) rfl
+      (exteriorAtField s t (p+r) q ((p+q)+r) (by omega) x (properChowPush l t q y)) =
+    chowExterior sA t p q (refinedGysin f I r hr s p x) (properChowPush l t q y) := by
+  let q : ℤ := genericFieldDimension (l≫t)
+  let y := integralFundamentalClass (.ofField (l≫t)) q rfl
+  let xn := exteriorAtField s (l≫t) (p+r) q ((p+q)+r) (by omega) x y
+  have h1 := exteriorAt_right_proper t l s (p+r) q ((p+q)+r) (by omega) x y
+  have h2 := exteriorTestGysin_right_proper s t l f I r hr (p+q) ((p+q)+r) rfl xn
+  have h3 := refinedGysin_integralExterior s (l≫t) f I r hr p x
+  have h4 := exteriorAt_right_proper t l sA p q (p+q) rfl (refinedGysin f I r hr s p x) y
+  change exteriorTestGysin s (l≫t) f I r hr (p+q) ((p+q)+r) rfl xn =
+    chowExterior sA (l≫t) p q (refinedGysin f I r hr s p x) y at h3
+  change _ = chowExterior sA t p q (refinedGysin f I r hr s p x) (properChowPush l t q y)
+  rw [←h1,←h2,h3]
+  exact h4
+
+omit [IsSeparated s] [IsSeparated t] in
+private def gradedExteriorAtRight (p q n : ℤ) (hn : n=p+q)
+    (x : ChowGroup (.ofField s) p) : ChowGroup (.ofField t) q →+ ChowGroup (.ofField (j≫s)) n := by
+  subst n
+  exact chowExterior s t p q x
+
+omit [IsSeparated s] [IsSeparated t] in
+private theorem gradedExteriorAtRight_apply (p q n : ℤ) (hn : n=p+q)
+    (x : ChowGroup (.ofField s) p) (y : ChowGroup (.ofField t) q) :
+    gradedExteriorAtRight s t p q n hn x y = exteriorAtField s t p q n hn x y := by subst n; rfl
+
+/-- Exterior product with any integral-coefficient Chow class, not only a
+fundamental class, commutes with the left-factor refined Gysin homomorphism. -/
+theorem refinedGysin_exterior (r : ℕ) (hr : LocallyRegularSequence I r) (p q : ℤ)
+    (x : ChowGroup (.ofField s) (p+r)) (y : ChowGroup (.ofField t) q) :
+    exteriorTestGysin s t f I r hr (p+q) ((p+q)+r) rfl
+      (exteriorAtField s t (p+r) q ((p+q)+r) (by omega) x y) =
+    chowExterior sA t p q (refinedGysin f I r hr s p x) y := by
+  let F := (exteriorTestGysin s t f I r hr (p+q) ((p+q)+r) rfl).comp
+    (gradedExteriorAtRight s t (p+r) q ((p+q)+r) (by omega) x)
+  let G := chowExterior sA t p q (refinedGysin f I r hr s p x)
+  have H : F = G := by
+    apply ChowGroup.hom_ext
+    intro c
+    refine DFunLike.congr_fun (degreeHom_ext_on_points (.ofField t) q
+      (F.comp (QuotientAddGroup.mk' _)) (G.comp (QuotientAddGroup.mk' _)) ?_) c
+    intro v hv
+    let W := pointClosure Y v
+    let inclW := W.inclusion
+    have heqDim : (genericFieldDimension (inclW≫t) : ℤ) = q := by
+      change (CycleDimensionFunction.ofField (W.inclusion ≫ t)).dim (genericPoint W.carrier) = q
+      rw [← ofField_onClosed W.inclusion t]
+      change (CycleDimensionFunction.ofField t).dim ((pointClosure Y v).inclusion (genericPoint _)) = _
+      rwa [pointClosure_generic]
+    have hpoint := pushPointClosure t v q hv
+    subst heqDim
+    simp only [F,G,AddMonoidHom.comp_apply,gradedExteriorAtRight_apply]
+    exact (by
+      change exteriorTestGysin s t f I r hr _ _ rfl
+        (exteriorAtField s t (p+r) _ _ (by omega) x _) = chowExterior sA t p _ _ _
+      rw [←hpoint]
+      exact exteriorGysin_proper_fundamental s t inclW f I r hr p x)
+  simpa only [F,G,AddMonoidHom.comp_apply,gradedExteriorAtRight_apply] using DFunLike.congr_fun H y
+
 end
 end TruthMines.Core.Geometry.EtaleMotives
