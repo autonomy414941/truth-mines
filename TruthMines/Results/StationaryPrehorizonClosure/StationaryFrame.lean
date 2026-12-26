@@ -191,7 +191,6 @@ namespace Stationary
 variable (h : Stationary g U)
 include h
 
-set_option maxHeartbeats 800000 in
 theorem det_eq (hp : p ∈ U) (hc : 0 < c g p) :
     (g p).det = X g p * spatialDet g p - c g p ^ 2 * discr g p := by
   rw [Matrix.det_succ_row_zero]

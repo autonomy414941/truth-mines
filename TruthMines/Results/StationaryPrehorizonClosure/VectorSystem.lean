@@ -94,10 +94,6 @@ lemma projection_action {F : Vec4 → DataSpace} {p : Vec4}
   rw [map_smul, (φ.hasFDerivAt.comp p hf.hasFDerivAt).fderiv]
   rfl
 
-lemma real_action {F : Vec4 → DataSpace} {p : Vec4} (hf : DifferentiableAt ℝ F p)
-    (L : Rows) (i : Ix) : realAt i (action L F p) = act L (fun q => realAt i (F q)) p :=
-  projection_action hf L _
-
 def complexify (a b : ℝ) : ℂ := ⟨a,b⟩
 
 lemma smoothComplex {M : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M] {p : M} {a b : M → ℝ}

@@ -62,11 +62,6 @@ lemma div_coeff (hf : f =O[𝓝 x] v) (hg : ContinuousAt g x) (hne : g x ≠ 0) 
     (fun y => f y / g y) =O[𝓝 x] v := by
   exact (coeff_mul (hg.inv₀ hne) hf).congr_left fun _ => by rw [div_eq_mul_inv, mul_comm]; rfl
 
-lemma coeff_zero (hf : f =O[𝓝 x] v) (hv : v x = 0) : f x = 0 := by
-  obtain ⟨a, _, he⟩ := hf.exists_pos
-  have hz := he.bound.self_of_nhds
-  simpa [hv] using hz
-
 end Estimates
 
 variable {g : Sym2Field4} {U : Set Vec4} {p : Vec4} {k : ℝ}

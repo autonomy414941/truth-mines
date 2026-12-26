@@ -30,7 +30,6 @@ theorem curl0 (hp : p ∈ U) (j : Ix) : curl g 0 j p = -Xd g j p := by
   rw [h.tconst hp, zero_sub]
   rfl
 
-set_option maxHeartbeats 500000 in
 theorem dual0_raw (hp : p ∈ U) :
     dual g p 0 =
       α g 1 p * curl g 2 3 p - α g 2 p * curl g 1 3 p + α g 3 p * curl g 1 2 p := by
@@ -39,7 +38,6 @@ theorem dual0_raw (hp : p ∈ U) :
   norm_num [Fin.sum_univ_four, leviCivita4]
   ring
 
-set_option maxHeartbeats 500000 in
 theorem dual1_raw (hp : p ∈ U) :
     dual g p 1 =
       -α g 0 p * curl g 2 3 p + α g 2 p * curl g 0 3 p - α g 3 p * curl g 0 2 p := by
@@ -48,7 +46,6 @@ theorem dual1_raw (hp : p ∈ U) :
   norm_num [Fin.sum_univ_four, leviCivita4]
   ring
 
-set_option maxHeartbeats 500000 in
 theorem dual2_raw (hp : p ∈ U) :
     dual g p 2 =
       α g 0 p * curl g 1 3 p - α g 1 p * curl g 0 3 p + α g 3 p * curl g 0 1 p := by
@@ -57,7 +54,6 @@ theorem dual2_raw (hp : p ∈ U) :
   norm_num [Fin.sum_univ_four, leviCivita4]
   ring
 
-set_option maxHeartbeats 500000 in
 theorem dual3_raw (hp : p ∈ U) :
     dual g p 3 =
       -α g 0 p * curl g 1 2 p + α g 1 p * curl g 0 2 p - α g 2 p * curl g 0 1 p := by
