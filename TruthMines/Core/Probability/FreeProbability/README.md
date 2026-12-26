@@ -588,3 +588,45 @@ common construction with its original Haar monomial features.
   of the Hermite Gram matrix integrated over its complement.
   This follows from the same finite-product Andréief formula,
   not from a formal kernel determinant or a limiting process.
+
+### Finite complex rectangular Wishart (Laguerre) spectral law
+
+Reference: P. J. Forrester, *Log-Gases and Random Matrices*,
+Princeton University Press (2010), Proposition 3.2.2, complex
+case (β=2). Here X has independent standard complex Gaussian entries
+with density π⁻¹ exp(−|z|²). The unscaled covariance XX* therefore
+has, for N rows and M≥N columns, joint unordered eigenvalue density
+proportional to exp(−∑xᵢ) ∏xᵢ^(M−N) ∏ᵢ<ⱼ(xⱼ−xᵢ)² on the
+positive orthant. Its exact denominator is
+N! ∏ⱼ₌₀^(N−1) j! (M−N+j)!.
+
+* `GammaTiltedMoment` evaluates the actual complex integer Laplace
+  integrals on the right half-plane and the tilted moments of the
+  native Mathlib gamma probability. `GaussianQuadraticCharacter`
+  computes the actual Gaussian Hermitian quadratic characteristic,
+  using the native unitary-invariant Gaussian probability.
+* `standardWishart_character` gives the full trace characteristic
+  ∏ᵢ(1−i aᵢ)^(−M) for every Hermitian test matrix, including repeated
+  eigenvalues. `wishartOrbitalIntegral_eq` computes exactly the same
+  transform of the Haar-conjugated Laguerre diagonal, multiplied by
+  its normalizing mass. It reuses the HCIZ formula and the common
+  Andréief moment determinant and extends through colliding test
+  eigenvalues by continuity.
+* `laguerreEigenvalueLaw_lebesgue` proves the literal density and
+  normalizer stated above; `laguerreEigenvalueLaw_ae_pos` and
+  `laguerreEigenvalueLaw_ae_injective` give positivity and simplicity.
+  `standardWishart_orbital_law` identifies the complete native matrix
+  probability with the independent Haar-unitary orbit of this
+  spectral probability. `standardWishartLaw_spectral_law` proves the
+  exact joint unordered spectrum in the same faithful continuous
+  characteristic-polynomial encoding used by the GUE theorem.
+* `standardWishartLaw_spectral_law_short` covers M<N without
+  regularization or ignoring the deterministic zeros: it passes
+  to the genuinely smaller X*X by a measure-preserving adjoint
+  coordinate map and uses the characteristic polynomial identity
+  with the factor t^(N−M). `standardWishartLaw_zero_columns` gives
+  the exact zero-column Dirac law.
+* `wishartMatrixLaw_scale` and `wishartMatrixLaw_orbital_law` connect
+  the result to the existing native 1/N-normalized Wishart model.
+
+No asymptotic universality, scaling limit or mass gap is asserted.

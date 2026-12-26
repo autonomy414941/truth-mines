@@ -49,18 +49,24 @@ theorem detEvaluation_powers (x : Fin N→ℝ) :
   rw [← Matrix.det_transpose]
   congr 1
 
-theorem integrable_vandermondeWeight (N : ℕ) :
-    Integrable (@vandermondeWeight N) (standardSpectralBase N) := by
+theorem integrable_vandermondeWeight_of_moments (N : ℕ) (μ : Measure ℝ) [SigmaFinite μ]
+    (hm : ∀ n : ℕ, Integrable (fun x : ℝ=>(x:ℂ)^n) μ) :
+    Integrable (@vandermondeWeight N) (Measure.pi (fun _ : Fin N=>μ)) := by
   let f : Fin N→ℝ→ℂ := fun i x=>(x:ℂ)^i.val
-  have hf (i j : Fin N) : Integrable (fun x=>f i x*f j x) standardNormal := by
-    simpa [f,pow_add] using integrable_gaussianTiltedMonomial (i.val+j.val) 0
-  have h := (integrable_detEvaluation_product standardNormal f f hf).re
+  have hf (i j : Fin N) : Integrable (fun x=>f i x*f j x) μ := by
+    simpa [f,pow_add] using hm (i.val+j.val)
+  have h := (integrable_detEvaluation_product μ f f hf).re
   apply h.congr
   filter_upwards [] with x
   change (detEvaluation f x*detEvaluation f x).re = vandermondeWeight x
   rw [show detEvaluation f x=(Matrix.vandermonde (fun i=>(x i:ℂ))).det from detEvaluation_powers x,
     ← pow_two,← vandermondeWeight_complex]
   simp
+
+theorem integrable_vandermondeWeight (N : ℕ) :
+    Integrable (@vandermondeWeight N) (standardSpectralBase N) :=
+  integrable_vandermondeWeight_of_moments N standardNormal
+    (fun n=>by simpa using integrable_gaussianTiltedMonomial n 0)
 
 theorem continuous_vandermondeWeight (N : ℕ) : Continuous (@vandermondeWeight N) := by
   unfold vandermondeWeight Matrix.vandermonde
@@ -109,26 +115,39 @@ theorem hcizUN_I_realDiagonal_norm_le (a x : Fin N→ℝ) [NeZero N] :
 theorem sum_fin_val (N : ℕ) : (∑ i : Fin N,i.val)=N*(N-1)/2 := by
   rw [Fin.sum_univ_eq_sum_range (fun j : ℕ=>j),Finset.sum_range_id]
 
-theorem integral_vandermonde_expDet (a : Fin N→ℝ) :
+/-- The exact finite determinant integral over any sigma-finite
+one-coordinate measure with integrable tilted monomials. -/
+theorem integral_vandermonde_expDet_of_moments (μ : Measure ℝ) [SigmaFinite μ] (a : Fin N→ℝ)
+    (hμ : ∀ i : Fin N, ∀ j : Fin N,
+      Integrable (fun x : ℝ=>(x:ℂ)^j.val*Complex.exp (Complex.I*(a i:ℂ)*x)) μ) :
     (∫ x : Fin N→ℝ,(Matrix.vandermonde (fun i=>(x i:ℂ))).det *
-      (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det ∂standardSpectralBase N) =
-      (N.factorial:ℂ)*(Complex.I^(N*(N-1)/2)*(Matrix.vandermonde (fun i=>(a i:ℂ))).det *
-        Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2)) := by
+      (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det ∂Measure.pi (fun _ : Fin N=>μ)) =
+      (N.factorial:ℂ)*
+      (Matrix.of fun i j=>∫ x : ℝ,(x:ℂ)^j.val*Complex.exp (Complex.I*(a i:ℂ)*x) ∂μ).det := by
   let f : Fin N→ℝ→ℂ := fun i x=>Complex.exp (Complex.I*(a i:ℂ)*x)
   let g : Fin N→ℝ→ℂ := fun j x=>(x:ℂ)^j.val
-  have hf (i j : Fin N) : Integrable (fun x=>f i x*g j x) standardNormal := by
-    simpa [f,g,mul_comm] using integrable_gaussianTiltedMonomial j.val (Complex.I*(a i:ℂ))
+  have hf (i j : Fin N) : Integrable (fun x=>f i x*g j x) μ := by
+    simpa [f,g,mul_comm] using hμ i j
   have h (x : Fin N→ℝ) : (Matrix.vandermonde (fun i=>(x i:ℂ))).det *
       (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det =
       detEvaluation f x*detEvaluation g x := by
     rw [detEvaluation_powers,detEvaluation,mul_comm]
   simp_rw [h]
-  rw [andreief_integral standardNormal f g hf]
-  have hm : (Matrix.of fun i j=>∫ x,f i x*g j x ∂standardNormal)=
-    Matrix.of (fun i j=>∫ x : ℝ,(x:ℂ)^j.val*Complex.exp ((Complex.I*(a i:ℂ))*x) ∂standardNormal) := by
+  rw [andreief_integral μ f g hf]
+  have hm : (Matrix.of fun i j=>∫ x,f i x*g j x ∂μ)=
+    Matrix.of (fun i j=>∫ x : ℝ,(x:ℂ)^j.val*Complex.exp ((Complex.I*(a i:ℂ))*x) ∂μ) := by
     ext i j
     simp [f,g,mul_comm]
-  rw [hm,det_gaussianTiltedMoment,det_vandermonde_scale,prod_pow_eq_pow_sum,sum_fin_val]
+  rw [hm]
+
+theorem integral_vandermonde_expDet (a : Fin N→ℝ) :
+    (∫ x : Fin N→ℝ,(Matrix.vandermonde (fun i=>(x i:ℂ))).det *
+      (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det ∂standardSpectralBase N) =
+      (N.factorial:ℂ)*(Complex.I^(N*(N-1)/2)*(Matrix.vandermonde (fun i=>(a i:ℂ))).det *
+        Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2)) := by
+  rw [integral_vandermonde_expDet_of_moments standardNormal a
+    (fun i j=>integrable_gaussianTiltedMonomial j.val (Complex.I*(a i:ℂ))),
+    det_gaussianTiltedMoment,det_vandermonde_scale,prod_pow_eq_pow_sum,sum_fin_val]
   congr 1
   rw [← Complex.exp_sum]
   have hsum : (∑ i : Fin N,(Complex.I*(a i:ℂ))^2/2)=-(∑ i : Fin N,(a i:ℂ)^2)/2 := by
@@ -146,17 +165,22 @@ def orbitalSpectralIntegral (N : ℕ) [NeZero N] (a : Fin N→ℝ) : ℂ :=
   ∫ x : Fin N→ℝ,(vandermondeWeight x:ℂ)*hcizUN Complex.I (realDiagonal a) (realDiagonal x)
     ∂standardSpectralBase N
 
-/-- The exact unnormalized Fourier transform for a simple test spectrum.
-No division by the integration variable's Vandermonde is needed. -/
-theorem orbitalSpectralIntegral_simple (N : ℕ) [NeZero N] (a : Fin N→ℝ) (ha : Function.Injective a) :
-    orbitalSpectralIntegral N a=(spectralNormalizer N:ℂ)*Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2) := by
+/-- Convert an evaluated determinant integral to the native orbital
+Fourier integral, using denominator-free HCIZ and a simple test tuple.
+Only the test Vandermonde is cancelled. -/
+theorem vandermondeOrbitalIntegral_of_detIntegral (ν : Measure (Fin N→ℝ)) [NeZero N]
+    (a : Fin N→ℝ) (ha : Function.Injective a) (z : ℂ)
+    (hdet : (∫ x : Fin N→ℝ,(Matrix.vandermonde (fun i=>(x i:ℂ))).det *
+      (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det ∂ν)=
+      Complex.I^(N*(N-1)/2)*(Matrix.vandermonde (fun i=>(a i:ℂ))).det*z) :
+    (∫ x : Fin N→ℝ,(vandermondeWeight x:ℂ)*hcizUN Complex.I (realDiagonal a) (realDiagonal x) ∂ν)=
+      (∏ i : Fin N,(i.val.factorial:ℂ))*z := by
   let V := (Matrix.vandermonde (fun i=>(a i:ℂ))).det
   let d := N*(N-1)/2
   let c := ∏ i : Fin N,(i.val.factorial:ℂ)
   have hV : V≠0 := Matrix.det_vandermonde_ne_zero_iff.mpr (Complex.ofReal_injective.comp ha)
   have hI : Complex.I^d*V≠0 := mul_ne_zero (pow_ne_zero _ Complex.I_ne_zero) hV
   apply mul_left_cancel₀ hI
-  unfold orbitalSpectralIntegral spectralNormalizer
   rw [← integral_const_mul]
   have he (x : Fin N→ℝ) : Complex.I^d*V*((vandermondeWeight x:ℂ)*hcizUN Complex.I (realDiagonal a) (realDiagonal x))=
       c*((Matrix.vandermonde (fun i=>(x i:ℂ))).det *
@@ -174,9 +198,21 @@ theorem orbitalSpectralIntegral_simple (N : ℕ) [NeZero N] (a : Fin N→ℝ) (h
               hcizUN Complex.I (realDiagonal a) (realDiagonal x)) := by ring
       _ = _ := by rw [h]; ring
   simp_rw [he,integral_const_mul]
-  rw [integral_vandermonde_expDet]
+  rw [hdet]
+  ring
+
+/-- The exact unnormalized Fourier transform for a simple test spectrum.
+No division by the integration variable's Vandermonde is needed. -/
+theorem orbitalSpectralIntegral_simple (N : ℕ) [NeZero N] (a : Fin N→ℝ) (ha : Function.Injective a) :
+    orbitalSpectralIntegral N a=(spectralNormalizer N:ℂ)*Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2) := by
+  unfold orbitalSpectralIntegral
+  have hdet := integral_vandermonde_expDet a
+  have hz : (∫ x : Fin N→ℝ,(Matrix.vandermonde (fun i=>(x i:ℂ))).det *
+      (Matrix.of fun i j=>Complex.exp (Complex.I*(a i:ℂ)*(x j:ℂ))).det ∂standardSpectralBase N)=
+      Complex.I^(N*(N-1)/2)*(Matrix.vandermonde (fun i=>(a i:ℂ))).det*
+        ((N.factorial:ℂ)*Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2)) := by rw [hdet]; ring
+  rw [vandermondeOrbitalIntegral_of_detIntegral _ a ha _ hz,spectralNormalizer]
   push_cast
-  change _=Complex.I^d*V*((N.factorial:ℂ)*c*Complex.exp (-(∑ i : Fin N,(a i:ℂ)^2)/2))
   ring
 
 end TruthMines.Core.Probability.GaussianSpectral

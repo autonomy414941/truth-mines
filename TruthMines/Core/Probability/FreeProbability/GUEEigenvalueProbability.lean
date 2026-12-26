@@ -57,8 +57,10 @@ theorem continuous_hciz_diagCharacter (N : ℕ) [NeZero N] :
     simpa only [Function.comp_def] using (continuous_orbitalDiagCharacter N).comp hmap
 
 set_option maxHeartbeats 800000 in
-theorem continuous_orbitalSpectralIntegral (N : ℕ) [NeZero N] : Continuous (orbitalSpectralIntegral N) := by
-  unfold orbitalSpectralIntegral
+theorem continuous_vandermondeOrbitalIntegral (N : ℕ) [NeZero N] (ν : Measure (Fin N→ℝ))
+    (hν : Integrable (@vandermondeWeight N) ν) :
+    Continuous (fun a : Fin N→ℝ=>∫ x : Fin N→ℝ,(vandermondeWeight x:ℂ)*
+      hcizUN Complex.I (realDiagonal a) (realDiagonal x) ∂ν) := by
   apply continuous_of_dominated (bound:=vandermondeWeight)
   · intro a
     exact ((Complex.continuous_ofReal.comp (continuous_vandermondeWeight N)).mul
@@ -67,13 +69,16 @@ theorem continuous_orbitalSpectralIntegral (N : ℕ) [NeZero N] : Continuous (or
     filter_upwards [] with x
     rw [norm_mul,Complex.norm_real,Real.norm_of_nonneg (vandermondeWeight_nonneg x)]
     exact mul_le_of_le_one_right (vandermondeWeight_nonneg x) (hcizUN_I_realDiagonal_norm_le a x)
-  · exact integrable_vandermondeWeight N
+  · exact hν
   · filter_upwards [] with x
     have hmap : Continuous (fun a : Fin N→ℝ=>(a,x)) := continuous_id.prodMk continuous_const
     have hc : Continuous (fun a : Fin N→ℝ=>hcizUN Complex.I (realDiagonal a) (realDiagonal x)) := by
       simpa only [Function.comp_def] using (continuous_hciz_diagCharacter N).comp hmap
     have hw : Continuous (fun _ : Fin N→ℝ=>(vandermondeWeight x:ℂ)) := continuous_const
     exact hw.mul hc
+
+theorem continuous_orbitalSpectralIntegral (N : ℕ) [NeZero N] : Continuous (orbitalSpectralIntegral N) :=
+  continuous_vandermondeOrbitalIntegral N (standardSpectralBase N) (integrable_vandermondeWeight N)
 
 /-- Approximate arbitrary real spectral tuples by simple ones along the
 linear perturbation indexed by the actual finite coordinates. -/
@@ -189,5 +194,27 @@ theorem gueEigenvalueLaw_lebesgue (N : ℕ) [NeZero N] :
   simp only [gaussianPDFReal_def,NNReal.coe_one,mul_one,sub_zero,prod_mul_distrib,prod_const,
     card_univ,Fintype.card_fin,← Real.exp_sum]
   rw [← sum_div,sum_neg_distrib]
+
+/-- A Vandermonde-square density has no coincident coordinates, independently
+of its underlying reference measure. -/
+theorem vandermondeLaw_ae_injective (N : ℕ) (ν : Measure (Fin N→ℝ)) (Z : ℝ) :
+    ∀ᵐ x ∂ν.withDensity (fun x=>ENNReal.ofReal (vandermondeWeight x/Z)),Function.Injective x := by
+  have hS : MeasurableSet {x : Fin N→ℝ | ¬Function.Injective x} := by
+    have he : {x : Fin N→ℝ | ¬Function.Injective x}={x | vandermondeWeight x=0} := by
+      ext x
+      change (¬Function.Injective x) ↔ (Matrix.vandermonde x).det^2=0
+      rw [← Matrix.det_vandermonde_ne_zero_iff,not_not,pow_eq_zero_iff two_ne_zero]
+    rw [he]
+    exact (continuous_vandermondeWeight N).measurable (measurableSet_singleton 0)
+  rw [ae_iff,withDensity_apply _ hS]
+  calc
+    _=∫⁻ _ in {x : Fin N→ℝ | ¬Function.Injective x},(0:ℝ≥0∞) ∂ν := by
+      apply lintegral_congr_ae
+      filter_upwards [ae_restrict_mem hS] with x hx
+      have hz : (Matrix.vandermonde x).det=0 := by
+        by_contra hn
+        exact hx (Matrix.det_vandermonde_ne_zero_iff.mp hn)
+      simp [vandermondeWeight,hz]
+    _=0 := lintegral_zero
 
 end TruthMines.Core.Probability.GaussianSpectral
