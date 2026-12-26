@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereDifferentiation
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereSubstitution
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SeparatedDerivative
 
 /-!
 # Differentiability of pointwise nonlinearities in Sobolev spaces
@@ -47,16 +48,29 @@ lemma eval_derivative (u : I → SphereH s) (b : Bool) (p : Pt2) :
 
 theorem strict_lift (u : I → SphereH s) :
     HasStrictFDerivAt (lift hs hF) (derivative hs hF u) u := by
-  apply strict_of_eval (by omega) (continuous_derivative hs hF)
-  intro x b p
+  let e : Bool × Pt2 → SphereH s →L[ℝ] ℝ := fun i => eval (by omega) i.1 i.2
+  apply Parametric.strict_of_eval e
+    (fun h => eval_ext (by omega) fun b p => h (b,p)) (continuous_derivative hs hF)
+  rintro x ⟨b,p⟩
+  dsimp only [e]
   let A := evalTuple (I := I) (s := s) (by omega) b p
   simp only [eval_lift, eval_derivative]
   exact ((hF.differentiable (by simp [smoothOrder]) (A x)).hasFDerivAt).comp x A.hasFDerivAt
 
-/-- Pointwise evaluation of a smooth finite-dimensional function is a C¹ map
-on spherical Sobolev sections of any fixed order at least five. -/
-theorem contDiff_lift : ContDiff ℝ 1 (lift hs hF) :=
-  contDiff_one_iff_hasFDerivAt.mpr
-    ⟨derivative hs hF, continuous_derivative hs hF, fun u => (strict_lift hs hF u).hasFDerivAt⟩
+/-- Pointwise evaluation of a smooth finite-dimensional function is smooth on
+spherical Sobolev sections of any fixed order at least five. -/
+theorem smooth_lift : ContDiff ℝ smoothOrder (lift hs hF) := by
+  rw [contDiff_infty]
+  intro n
+  induction n generalizing F with
+  | zero => exact contDiff_zero.mpr (continuous_lift hs hF)
+  | succ n ih =>
+    rw [Nat.cast_succ, contDiff_succ_iff_hasFDerivAt]
+    refine ⟨derivative hs hF, ?_, fun u => (strict_lift hs hF u).hasFDerivAt⟩
+    apply ContDiff.sum
+    intro i _
+    have hf := ih (coordinate_smooth hF i)
+    exact ((sphereMulCLM s (by omega)).contDiff.comp hf).clm_comp
+      (contDiff_const (c := (ContinuousLinearMap.proj i : (I → SphereH s) →L[ℝ] SphereH s)))
 
 end TruthMines.SubextremalKerrHorizonGluing.Superposition
