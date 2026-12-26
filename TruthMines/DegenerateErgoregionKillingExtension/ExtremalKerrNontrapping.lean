@@ -387,8 +387,6 @@ private def ksRadialQuotP114_7 (_M a r x1 x2 x3 p1 p2 p3 : ℝ) : ℝ :=
 private def ksRadialQuotP114 (M a r x1 x2 x3 p1 p2 p3 : ℝ) : ℝ :=
   ksRadialQuotP114_0 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_1 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_2 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_3 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_4 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_5 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_6 M a r x1 x2 x3 p1 p2 p3 + ksRadialQuotP114_7 M a r x1 x2 x3 p1 p2 p3
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 1600000 in
 private lemma ks_poly_identities (M a r x1 x2 x3 p1 p2 p3 : ℝ) :
     let F := r ^ 2 * (x1 ^ 2 + x2 ^ 2) + (r ^ 2 + a ^ 2) * x3 ^ 2 - r ^ 2 * (r ^ 2 + a ^ 2)
     let D := r ^ 4 + a ^ 2 * x3 ^ 2
@@ -432,9 +430,35 @@ private lemma ks_poly_identities (M a r x1 x2 x3 p1 p2 p3 : ℝ) :
   dsimp only [ksCarterQuotP48, ksCarterQuotP48_0, ksCarterQuotP48_1, ksCarterQuotP48_2, ksCarterQuotP48_3, ksRadialQuotP114, ksRadialQuotP114_0, ksRadialQuotP114_1, ksRadialQuotP114_2, ksRadialQuotP114_3, ksRadialQuotP114_4, ksRadialQuotP114_5, ksRadialQuotP114_6, ksRadialQuotP114_7]
   refine ⟨by ring, by ring, by ring⟩
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 800000 in
-private lemma t_orthogonal_geodesic_odes_kerrSchild
+private lemma ks_velocity_eq {v p l : Vec4} {H lp : ℝ} (h₀ : v 0 = H * lp)
+    (h₁ : v 1 = p 1 - H * l 1 * lp) (h₂ : v 2 = p 2 - H * l 2 * lp)
+    (h₃ : v 3 = p 3 - H * l 3 * lp) :
+    v = mkVec4 (H * lp) (p 1 - H * l 1 * lp) (p 2 - H * l 2 * lp) (p 3 - H * l 3 * lp) := by
+  ext μ
+  fin_cases μ <;> simp [h₀, h₁, h₂, h₃]
+
+private def KSOrthogonalData (M a : ℝ) (I : Set ℝ) (γ v p : ℝ → Vec4) (s : ℝ) : Prop :=
+  let H := kerrSchildProfile4 M a (γ s)
+  let lp := ksNullPair4 a (γ s) (p s)
+  (∀ t ∈ I, p t 0 = 0) ∧
+  (∀ t ∈ I,
+    let Ht := kerrSchildProfile4 M a (γ t)
+    let lt := kerrSchildNullCov4 a (γ t)
+    let lpt := ksNullPair4 a (γ t) (p t)
+    v t 0 = Ht * lpt ∧
+    v t 1 = p t 1 - Ht * lt 1 * lpt ∧
+    v t 2 = p t 2 - Ht * lt 2 * lpt ∧
+    v t 3 = p t 3 - Ht * lt 3 * lpt ∧
+    (p t 1) ^ 2 + (p t 2) ^ 2 + (p t 3) ^ 2 = Ht * lpt ^ 2) ∧
+  (∀ μ : Fin 4, HasDerivAt (fun u => γ u μ) (v s μ) s) ∧
+  ∀ α : Fin 4,
+    HasDerivAt (fun u => p u α)
+      ((1 / 2 : ℝ) * pderiv4 α (kerrSchildProfile4 M a) (γ s) * lp ^ 2 +
+       H * lp * pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s)) s
+
+/-- Hamilton equations in the stationary-orthogonal sector, before using the separated
+polynomial identities for the axial, Carter and radial momenta. -/
+private lemma ks_orthogonal_hamilton_equations
     {M a : ℝ} {U : Set Vec4} {I : Set ℝ} {γ : ℝ → Vec4}
     (hU_open : IsOpen U) (hU_reg : U ⊆ kerrSchildRegDomain4 a)
     (hγ : IsAffineGeodesicOn4 (kerrSchildKerrMetric4 M a) U I γ)
@@ -445,21 +469,11 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
     {s : ℝ} (hs : s ∈ I) :
     let v : ℝ → Vec4 := fun t μ => deriv (fun u => γ u μ) t
     let p : ℝ → Vec4 := fun t α => ∑ μ : Fin 4, kerrSchildKerrMetric4 M a (γ t) α μ * v t μ
-    let r := kerrSchildRadius4 a (γ s)
-    let H := kerrSchildProfile4 M a (γ s)
-    let l := kerrSchildNullCov4 a (γ s)
-    let lp := ksNullPair4 a (γ s) (p s)
-    p s 0 = 0 ∧
-    v s 0 = H * lp ∧
-    v s 1 = p s 1 - H * l 1 * lp ∧
-    v s 2 = p s 2 - H * l 2 * lp ∧
-    v s 3 = p s 3 - H * l 3 * lp ∧
-    (p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2 = H * lp ^ 2 ∧
-    HasDerivAt (fun t => kerrSchildAxialMom4 (γ t) (p t)) 0 s ∧
-    HasDerivAt (fun t => kerrSchildCarterConst4 a (γ t) (p t)) 0 s ∧
-    HasDerivAt (fun t => kerrSchildRadialMom4 a (γ t) (v t))
-      (-(r - M) * kerrSchildCarterConst4 a (γ s) (p s) / kerrSchildSigma4 a (γ s)) s := by
-  intro v p r H l lp
+    KSOrthogonalData M a I γ v p s := by
+  intro v p
+  let H := kerrSchildProfile4 M a (γ s)
+  let l := kerrSchildNullCov4 a (γ s)
+  let lp := ksNullPair4 a (γ s) (p s)
   have hg : IsSmoothLorentzianMetric4 (kerrSchildKerrMetric4 M a) U :=
     (satisfiesEinsteinVacuum4_kerrSchild_on_open M a hU_open hU_reg).toIsSmoothLorentzianMetric4
   have hham : ∀ t ∈ I,
@@ -529,8 +543,143 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
       dsimp only [Ht, lt, lpt, ksNullPair4] at h0 ⊢
       linarith
     exact ⟨hv0, hv1, hv2, hv3, hnt⟩
-  rcases hv_all s hs with ⟨hv0, hv1, hv2, hv3, hN0⟩
   rcases hham s hs with ⟨hγ_hd, _, _, hp_hd_raw⟩
+  have hxs : γ s ∈ kerrSchildRegDomain4 a := hU_reg (hγ.in_domain s hs)
+  refine ⟨hp0_all, hv_all, hγ_hd, ?_⟩
+  intro α
+  have hraw := hp_hd_raw α
+  have hev_inv : ∀ μ ν : Fin 4,
+      (fun x => (kerrSchildKerrMetric4 M a x)⁻¹ μ ν) =ᶠ[nhds (γ s)]
+      (fun x => kerrSchildInvMat4 M a x μ ν) := by
+    intro μ ν
+    filter_upwards [(isOpen_kerrSchildRegDomain4 a).mem_nhds hxs] with x hx
+    rw [inv_kerrSchildKerrMetric4 hx]
+  have hH_diff : DifferentiableAt ℝ (kerrSchildProfile4 M a) (γ s) :=
+    (((contDiffOn_kerrSchildProfile4 M a).contDiffAt
+      ((isOpen_kerrSchildRegDomain4 a).mem_nhds hxs)).of_le (by simp)).differentiableAt one_ne_zero
+  have hl_diff : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z μ) (γ s) :=
+    fun μ => (((contDiffOn_kerrSchildNullCov4 a μ).contDiffAt
+      ((isOpen_kerrSchildRegDomain4 a).mem_nhds hxs)).of_le (by simp)).differentiableAt one_ne_zero
+  have hp0s := hp0_all s hs
+  have hsum_eq :
+      -(1 / 2 : ℝ) * (∑ μ : Fin 4, ∑ ν : Fin 4,
+        pderiv4 α (fun x => (kerrSchildKerrMetric4 M a x)⁻¹ μ ν) (γ s) * p s μ * p s ν) =
+      (1 / 2 : ℝ) * pderiv4 α (kerrSchildProfile4 M a) (γ s) * lp ^ 2 +
+       H * lp * pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s) := by
+    simp_rw [fun μ ν => pderiv4_eq_of_eventuallyEq (hev_inv μ ν) α]
+    have hentry : ∀ (i j : Fin 4), i ≠ 0 → j ≠ 0 →
+        pderiv4 α (fun x => kerrSchildInvMat4 M a x i j) (γ s) =
+          -(pderiv4 α (kerrSchildProfile4 M a) (γ s) * l i * l j +
+            H * (pderiv4 α (fun z => kerrSchildNullCov4 a z i) (γ s) * l j +
+                 l i * pderiv4 α (fun z => kerrSchildNullCov4 a z j) (γ s))) := by
+      intro i j hi hj
+      have heq_fn : (fun x => kerrSchildInvMat4 M a x i j) =
+          fun x => minkowskiMat4 i j -
+            kerrSchildProfile4 M a x *
+              (kerrSchildNullCov4 a x i * kerrSchildNullCov4 a x j) := by
+        ext x
+        fin_cases i <;> fin_cases j <;>
+          first | contradiction | simp [kerrSchildInvMat4, kerrSchildNullVec4, mul_assoc]
+      rw [heq_fn,
+          pderiv4_sub (differentiableAt_const _)
+            (hH_diff.fun_mul ((hl_diff i).fun_mul (hl_diff j))) α,
+          pderiv4_const, zero_sub,
+          pderiv4_mul hH_diff ((hl_diff i).fun_mul (hl_diff j)) α,
+          pderiv4_mul (hl_diff i) (hl_diff j) α]
+      dsimp only [H, l]; ring
+    have hpair_d :
+        pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s) =
+          pderiv4 α (fun z => kerrSchildNullCov4 a z 1) (γ s) * p s 1 +
+          pderiv4 α (fun z => kerrSchildNullCov4 a z 2) (γ s) * p s 2 +
+          pderiv4 α (fun z => kerrSchildNullCov4 a z 3) (γ s) * p s 3 := by
+      unfold ksNullPair4
+      have ht1 := (hl_diff 1).fun_mul (differentiableAt_const (p s 1))
+      have ht2 := (hl_diff 2).fun_mul (differentiableAt_const (p s 2))
+      have ht3 := (hl_diff 3).fun_mul (differentiableAt_const (p s 3))
+      rw [pderiv4_add (ht1.fun_add ht2) ht3 α, pderiv4_add ht1 ht2 α,
+          pderiv4_mul (hl_diff 1) (differentiableAt_const _) α,
+          pderiv4_mul (hl_diff 2) (differentiableAt_const _) α,
+          pderiv4_mul (hl_diff 3) (differentiableAt_const _) α]
+      simp only [pderiv4_const, mul_zero, add_zero]
+    rw [hpair_d]
+    simp only [Fin.sum_univ_four, hp0s, mul_zero, zero_mul, zero_add]
+    rw [hentry 1 1 (by decide) (by decide), hentry 1 2 (by decide) (by decide),
+        hentry 1 3 (by decide) (by decide), hentry 2 1 (by decide) (by decide),
+        hentry 2 2 (by decide) (by decide), hentry 2 3 (by decide) (by decide),
+        hentry 3 1 (by decide) (by decide), hentry 3 2 (by decide) (by decide),
+        hentry 3 3 (by decide) (by decide)]
+    dsimp only [lp, ksNullPair4, l]
+    ring
+  rwa [hsum_eq] at hraw
+
+-- Clear the common denominators with independent scalar variables, before
+-- substituting the metric coordinates and the momentum polynomials.
+private lemma ks_fraction_carter (a r ra D rdot_num xdot1 xdot2 xdot3 pdot1 pdot2 pdot3 : ℝ)
+    (x p : Vec4) (hra_ne : ra ≠ 0) (hD_ne : D ≠ 0) :
+    ((2 * r * (rdot_num / (ra ^ 2 * D ^ 2)) * ((p 1) ^ 2 + (p 2) ^ 2 + (p 3) ^ 2) +
+      r ^ 2 * (2 * p 1 * (pdot1 / (ra ^ 3 * D ^ 3)) + 2 * p 2 * (pdot2 / (ra ^ 3 * D ^ 3)) +
+        2 * p 3 * (pdot3 / (ra ^ 3 * D ^ 3)))) +
+     a ^ 2 * (2 * p 1 * (pdot1 / (ra ^ 3 * D ^ 3)) + 2 * p 2 * (pdot2 / (ra ^ 3 * D ^ 3))) -
+     2 * (x 1 * p 1 + x 2 * p 2 + x 3 * p 3) *
+       ((xdot1 / (ra ^ 2 * D) * p 1 + x 1 * (pdot1 / (ra ^ 3 * D ^ 3))) +
+        (xdot2 / (ra ^ 2 * D) * p 2 + x 2 * (pdot2 / (ra ^ 3 * D ^ 3))) +
+        (xdot3 / (ra ^ 2 * D) * p 3 + x 3 * (pdot3 / (ra ^ 3 * D ^ 3))))) =
+    (2 * r * ra * D * rdot_num * ((p 1) ^ 2 + (p 2) ^ 2 + (p 3) ^ 2) +
+     r ^ 2 * (2 * p 1 * pdot1 + 2 * p 2 * pdot2 + 2 * p 3 * pdot3) +
+     a ^ 2 * (2 * p 1 * pdot1 + 2 * p 2 * pdot2) -
+     2 * (x 1 * p 1 + x 2 * p 2 + x 3 * p 3) *
+       (ra * D ^ 2 * (xdot1 * p 1 + xdot2 * p 2 + xdot3 * p 3) +
+        x 1 * pdot1 + x 2 * pdot2 + x 3 * pdot3)) / (ra ^ 3 * D ^ 3) := by
+  field_simp [hra_ne, hD_ne]; ring
+
+private lemma ks_fraction_radial (M a r ra D Δ Kcart rdot_num lp_num
+    dlp1 dlp2 dlp3 xdot1 xdot2 xdot3 pdot1 pdot2 pdot3 : ℝ)
+    (x : Vec4) (hr_ne : r ≠ 0) (hra_ne : ra ≠ 0) (hD_ne : D ≠ 0) :
+    (((2 * r - 2 * M) * (rdot_num / (ra ^ 2 * D ^ 2))) * (lp_num / (r * ra)) +
+     Δ * (xdot1 / (ra ^ 2 * D) * (dlp1 / (ra ^ 2 * D)) +
+          xdot2 / (ra ^ 2 * D) * (dlp2 / (ra ^ 2 * D)) +
+          xdot3 / (ra ^ 2 * D) * (dlp3 / (r * ra * D)) +
+          ((r * x 1 - a * x 2) / ra * (pdot1 / (ra ^ 3 * D ^ 3)) +
+           (r * x 2 + a * x 1) / ra * (pdot2 / (ra ^ 3 * D ^ 3)) +
+           (x 3 / r) * (pdot3 / (ra ^ 3 * D ^ 3))))) -
+     (-(r - M) * Kcart / (D / r ^ 2)) =
+    ((2 * r - 2 * M) * ra * D * rdot_num * lp_num +
+     Δ * D * (r * dlp1 * xdot1 + r * dlp2 * xdot2 + ra * dlp3 * xdot3) +
+     Δ * (r * (r * x 1 - a * x 2) * pdot1 + r * (r * x 2 + a * x 1) * pdot2 +
+       ra * x 3 * pdot3) +
+     (r - M) * r ^ 3 * ra ^ 4 * D ^ 2 * Kcart) / (r * ra ^ 4 * D ^ 3) := by
+  field_simp [hr_ne, hra_ne, hD_ne]; ring
+
+private lemma t_orthogonal_geodesic_odes_kerrSchild
+    {M a : ℝ} {U : Set Vec4} {I : Set ℝ} {γ : ℝ → Vec4}
+    (hU_open : IsOpen U) (hU_reg : U ⊆ kerrSchildRegDomain4 a)
+    (hγ : IsAffineGeodesicOn4 (kerrSchildKerrMetric4 M a) U I γ)
+    (hnull : ∀ s ∈ I, quadForm4 (kerrSchildKerrMetric4 M a (γ s))
+      (fun μ => deriv (fun u => γ u μ) s) = 0)
+    (horth : ∀ s ∈ I, bilinForm4 (kerrSchildKerrMetric4 M a (γ s))
+      (stationaryVec4 (γ s)) (fun μ => deriv (fun u => γ u μ) s) = 0)
+    {s : ℝ} (hs : s ∈ I) :
+    let v : ℝ → Vec4 := fun t μ => deriv (fun u => γ u μ) t
+    let p : ℝ → Vec4 := fun t α => ∑ μ : Fin 4, kerrSchildKerrMetric4 M a (γ t) α μ * v t μ
+    let r := kerrSchildRadius4 a (γ s)
+    let H := kerrSchildProfile4 M a (γ s)
+    let l := kerrSchildNullCov4 a (γ s)
+    let lp := ksNullPair4 a (γ s) (p s)
+    p s 0 = 0 ∧
+    v s 0 = H * lp ∧
+    v s 1 = p s 1 - H * l 1 * lp ∧
+    v s 2 = p s 2 - H * l 2 * lp ∧
+    v s 3 = p s 3 - H * l 3 * lp ∧
+    (p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2 = H * lp ^ 2 ∧
+    HasDerivAt (fun t => kerrSchildAxialMom4 (γ t) (p t)) 0 s ∧
+    HasDerivAt (fun t => kerrSchildCarterConst4 a (γ t) (p t)) 0 s ∧
+    HasDerivAt (fun t => kerrSchildRadialMom4 a (γ t) (v t))
+      (-(r - M) * kerrSchildCarterConst4 a (γ s) (p s) / kerrSchildSigma4 a (γ s)) s := by
+  intro v p r H l lp
+  have hdata : KSOrthogonalData M a I γ v p s :=
+    ks_orthogonal_hamilton_equations hU_open hU_reg hγ hnull horth hs
+  obtain ⟨hp0_all, hv_all, hγ_hd, hp_hd⟩ := hdata
+  rcases hv_all s hs with ⟨hv0, hv1, hv2, hv3, hN0⟩
   have hxs : γ s ∈ kerrSchildRegDomain4 a := hU_reg (hγ.in_domain s hs)
   have hr_pos : 0 < r := kerrSchildRadius4_pos hxs
   have hr_ne : r ≠ 0 := ne_of_gt hr_pos
@@ -539,76 +688,6 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
   have hra_ne : ra ≠ 0 := ne_of_gt (by dsimp [ra]; positivity)
   have hD_ne : D ≠ 0 := ne_of_gt (kerrSchildDenom_pos hxs)
   have hF_s := kerrSchildRadius4_ellipsoid_eq a (γ s) (le_of_lt hxs.2)
-  -- Simplify ṗ_α(s) for α = 1, 2, 3 via kerrSchildInvMat4:
-  have hp_hd : ∀ α : Fin 4,
-      HasDerivAt (fun u => p u α)
-        ((1 / 2 : ℝ) * pderiv4 α (kerrSchildProfile4 M a) (γ s) * lp ^ 2 +
-         H * lp * pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s)) s := by
-    intro α
-    have hraw := hp_hd_raw α
-    have hev_inv : ∀ μ ν : Fin 4,
-        (fun x => (kerrSchildKerrMetric4 M a x)⁻¹ μ ν) =ᶠ[nhds (γ s)]
-        (fun x => kerrSchildInvMat4 M a x μ ν) := by
-      intro μ ν
-      filter_upwards [(isOpen_kerrSchildRegDomain4 a).mem_nhds hxs] with x hx
-      rw [inv_kerrSchildKerrMetric4 hx]
-    have hH_diff : DifferentiableAt ℝ (kerrSchildProfile4 M a) (γ s) :=
-      (((contDiffOn_kerrSchildProfile4 M a).contDiffAt
-        ((isOpen_kerrSchildRegDomain4 a).mem_nhds hxs)).of_le (by simp)).differentiableAt one_ne_zero
-    have hl_diff : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z μ) (γ s) :=
-      fun μ => (((contDiffOn_kerrSchildNullCov4 a μ).contDiffAt
-        ((isOpen_kerrSchildRegDomain4 a).mem_nhds hxs)).of_le (by simp)).differentiableAt one_ne_zero
-    have hp0s := hp0_all s hs
-    have hsum_eq :
-        -(1 / 2 : ℝ) * (∑ μ : Fin 4, ∑ ν : Fin 4,
-          pderiv4 α (fun x => (kerrSchildKerrMetric4 M a x)⁻¹ μ ν) (γ s) * p s μ * p s ν) =
-        (1 / 2 : ℝ) * pderiv4 α (kerrSchildProfile4 M a) (γ s) * lp ^ 2 +
-         H * lp * pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s) := by
-      simp_rw [fun μ ν => pderiv4_eq_of_eventuallyEq (hev_inv μ ν) α]
-      have hentry : ∀ (i j : Fin 4), i ≠ 0 → j ≠ 0 →
-          pderiv4 α (fun x => kerrSchildInvMat4 M a x i j) (γ s) =
-            -(pderiv4 α (kerrSchildProfile4 M a) (γ s) * l i * l j +
-              H * (pderiv4 α (fun z => kerrSchildNullCov4 a z i) (γ s) * l j +
-                   l i * pderiv4 α (fun z => kerrSchildNullCov4 a z j) (γ s))) := by
-        intro i j hi hj
-        have heq_fn : (fun x => kerrSchildInvMat4 M a x i j) =
-            fun x => minkowskiMat4 i j -
-              kerrSchildProfile4 M a x *
-                (kerrSchildNullCov4 a x i * kerrSchildNullCov4 a x j) := by
-          ext x
-          fin_cases i <;> fin_cases j <;>
-            first | contradiction | simp [kerrSchildInvMat4, kerrSchildNullVec4, mul_assoc]
-        rw [heq_fn,
-            pderiv4_sub (differentiableAt_const _)
-              (hH_diff.fun_mul ((hl_diff i).fun_mul (hl_diff j))) α,
-            pderiv4_const, zero_sub,
-            pderiv4_mul hH_diff ((hl_diff i).fun_mul (hl_diff j)) α,
-            pderiv4_mul (hl_diff i) (hl_diff j) α]
-        dsimp only [H, l]; ring
-      have hpair_d :
-          pderiv4 α (fun z => ksNullPair4 a z (p s)) (γ s) =
-            pderiv4 α (fun z => kerrSchildNullCov4 a z 1) (γ s) * p s 1 +
-            pderiv4 α (fun z => kerrSchildNullCov4 a z 2) (γ s) * p s 2 +
-            pderiv4 α (fun z => kerrSchildNullCov4 a z 3) (γ s) * p s 3 := by
-        unfold ksNullPair4
-        have ht1 := (hl_diff 1).fun_mul (differentiableAt_const (p s 1))
-        have ht2 := (hl_diff 2).fun_mul (differentiableAt_const (p s 2))
-        have ht3 := (hl_diff 3).fun_mul (differentiableAt_const (p s 3))
-        rw [pderiv4_add (ht1.fun_add ht2) ht3 α, pderiv4_add ht1 ht2 α,
-            pderiv4_mul (hl_diff 1) (differentiableAt_const _) α,
-            pderiv4_mul (hl_diff 2) (differentiableAt_const _) α,
-            pderiv4_mul (hl_diff 3) (differentiableAt_const _) α]
-        simp only [pderiv4_const, mul_zero, add_zero]
-      rw [hpair_d]
-      simp only [Fin.sum_univ_four, hp0s, mul_zero, zero_mul, zero_add]
-      rw [hentry 1 1 (by decide) (by decide), hentry 1 2 (by decide) (by decide),
-          hentry 1 3 (by decide) (by decide), hentry 2 1 (by decide) (by decide),
-          hentry 2 2 (by decide) (by decide), hentry 2 3 (by decide) (by decide),
-          hentry 3 1 (by decide) (by decide), hentry 3 2 (by decide) (by decide),
-          hentry 3 3 (by decide) (by decide)]
-      dsimp only [lp, ksNullPair4, l]
-      ring
-    rwa [hsum_eq] at hraw
   rcases pderiv4_kerrSchildProfile4_spatial (M := M) hxs with ⟨hdH1, hdH2, hdH3⟩
   rcases pderiv4_ksNullPair4_spatial hxs (p s) with ⟨hdlp1, hdlp2, hdlp3⟩
   rcases pderiv4_kerrSchildRadius4 hxs with ⟨hdr0, hdr1, hdr2, hdr3⟩
@@ -795,23 +874,8 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
       simp only [mul_zero, sub_zero] at hpK
       exact hpK
     rw [hrdot_num, hv1_num, hv2_num, hv3_num, hpd1_num, hpd2_num, hpd3_num]
-    have hfrac :
-        ((2 * r * (rdot_num / (ra ^ 2 * D ^ 2)) * ((p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2) +
-          r ^ 2 * (2 * p s 1 * (pdot1 / (ra ^ 3 * D ^ 3)) + 2 * p s 2 * (pdot2 / (ra ^ 3 * D ^ 3)) +
-            2 * p s 3 * (pdot3 / (ra ^ 3 * D ^ 3)))) +
-         a ^ 2 * (2 * p s 1 * (pdot1 / (ra ^ 3 * D ^ 3)) + 2 * p s 2 * (pdot2 / (ra ^ 3 * D ^ 3))) -
-         2 * (γ s 1 * p s 1 + γ s 2 * p s 2 + γ s 3 * p s 3) *
-           ((xdot1 / (ra ^ 2 * D) * p s 1 + γ s 1 * (pdot1 / (ra ^ 3 * D ^ 3))) +
-            (xdot2 / (ra ^ 2 * D) * p s 2 + γ s 2 * (pdot2 / (ra ^ 3 * D ^ 3))) +
-            (xdot3 / (ra ^ 2 * D) * p s 3 + γ s 3 * (pdot3 / (ra ^ 3 * D ^ 3))))) =
-        (2 * r * ra * D * rdot_num * ((p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2) +
-         r ^ 2 * (2 * p s 1 * pdot1 + 2 * p s 2 * pdot2 + 2 * p s 3 * pdot3) +
-         a ^ 2 * (2 * p s 1 * pdot1 + 2 * p s 2 * pdot2) -
-         2 * (γ s 1 * p s 1 + γ s 2 * p s 2 + γ s 3 * p s 3) *
-           (ra * D ^ 2 * (xdot1 * p s 1 + xdot2 * p s 2 + xdot3 * p s 3) +
-            γ s 1 * pdot1 + γ s 2 * pdot2 + γ s 3 * pdot3)) / (ra ^ 3 * D ^ 3) := by
-      field_simp [hra_ne, hD_ne]; ring
-    rw [hfrac, hpoly_K0, zero_div]
+    rw [ks_fraction_carter a r ra D rdot_num xdot1 xdot2 xdot3 pdot1 pdot2 pdot3
+      (γ s) (p s) hra_ne hD_ne, hpoly_K0, zero_div]
   rw [hK_zero] at hK_hd
   -- Derivative of R_mom(t) = Δ(r(t)) * lp(t) - a * L_z(t):
   have hl_curve_hd : ∀ (i : Fin 4), i ≠ 0 →
@@ -912,22 +976,8 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
       (-(r - M) * Kcart / (D / r ^ 2)) = 0
     rw [hrdot_num, hlp_num, hv1_num, hv2_num, hv3_num, hdlp1', hdlp2', hdlp3',
         hl1', hl2', hl3', hpd1_num, hpd2_num, hpd3_num]
-    have hfrac :
-        (((2 * r - 2 * M) * (rdot_num / (ra ^ 2 * D ^ 2))) * (lp_num / (r * ra)) +
-         Δ * (xdot1 / (ra ^ 2 * D) * (dlp1 / (ra ^ 2 * D)) +
-              xdot2 / (ra ^ 2 * D) * (dlp2 / (ra ^ 2 * D)) +
-              xdot3 / (ra ^ 2 * D) * (dlp3 / (r * ra * D)) +
-              ((r * γ s 1 - a * γ s 2) / ra * (pdot1 / (ra ^ 3 * D ^ 3)) +
-               (r * γ s 2 + a * γ s 1) / ra * (pdot2 / (ra ^ 3 * D ^ 3)) +
-               (γ s 3 / r) * (pdot3 / (ra ^ 3 * D ^ 3))))) -
-         (-(r - M) * Kcart / (D / r ^ 2)) =
-        ((2 * r - 2 * M) * ra * D * rdot_num * lp_num +
-         Δ * D * (r * dlp1 * xdot1 + r * dlp2 * xdot2 + ra * dlp3 * xdot3) +
-         Δ * (r * (r * γ s 1 - a * γ s 2) * pdot1 + r * (r * γ s 2 + a * γ s 1) * pdot2 +
-           ra * γ s 3 * pdot3) +
-         (r - M) * r ^ 3 * ra ^ 4 * D ^ 2 * Kcart) / (r * ra ^ 4 * D ^ 3) := by
-      field_simp [hr_ne, hra_ne, hD_ne]; ring
-    rw [hfrac, hpoly_R0, zero_div]
+    rw [ks_fraction_radial M a r ra D Δ Kcart rdot_num lp_num dlp1 dlp2 dlp3
+      xdot1 xdot2 xdot3 pdot1 pdot2 pdot3 (γ s) hr_ne hra_ne hD_ne, hpoly_R0, zero_div]
   rw [hR_val_eq] at hR_alt_hd
   have hev_R :
       (fun t => ((kerrSchildRadius4 a (γ t)) ^ 2 - 2 * M * kerrSchildRadius4 a (γ t) + a ^ 2) *
@@ -936,11 +986,7 @@ private lemma t_orthogonal_geodesic_odes_kerrSchild
     filter_upwards [hγ.open_interval.mem_nhds hs] with t ht
     have hxt : γ t ∈ kerrSchildRegDomain4 a := hU_reg (hγ.in_domain t ht)
     rcases hv_all t ht with ⟨hvt0, hvt1, hvt2, hvt3, _⟩
-    have hveq : v t = mkVec4 (kerrSchildProfile4 M a (γ t) * ksNullPair4 a (γ t) (p t))
-        (p t 1 - kerrSchildProfile4 M a (γ t) * kerrSchildNullCov4 a (γ t) 1 * ksNullPair4 a (γ t) (p t))
-        (p t 2 - kerrSchildProfile4 M a (γ t) * kerrSchildNullCov4 a (γ t) 2 * ksNullPair4 a (γ t) (p t))
-        (p t 3 - kerrSchildProfile4 M a (γ t) * kerrSchildNullCov4 a (γ t) 3 * ksNullPair4 a (γ t) (p t)) := by
-      ext μ; fin_cases μ <;> simp [hvt0, hvt1, hvt2, hvt3]
+    have hveq := ks_velocity_eq hvt0 hvt1 hvt2 hvt3
     rw [hveq, (kerrSchild_radialMom_and_carter_sep (M := M) hxt).1]
   exact ⟨hp0_all s hs, hv0, hv1, hv2, hv3, hN0, hLz_hd, hK_hd,
     hR_alt_hd.congr_of_eventuallyEq hev_R.symm⟩
@@ -1009,7 +1055,43 @@ private lemma radius_gt_M_of_extremalKerrExterior {M a : ℝ}
 private lemma continuous_spatialProj4 : Continuous spatialProj4 :=
   continuous_pi fun i : Fin 3 => (coordCLM4 i.succ).continuous
 
-set_option maxHeartbeats 800000 in
+/-- One component estimate handles the three spatial directions of the null velocity. -/
+private lemma ks_velocity_bound {v p l : Vec4} {H lp C : ℝ}
+    (hH : 0 < H) (hH₂ : H ≤ 2) (hC : 0 < C) (hlp : |lp| ≤ C)
+    (hl : l 1 ^ 2 + l 2 ^ 2 + l 3 ^ 2 = 1)
+    (hp : p 1 ^ 2 + p 2 ^ 2 + p 3 ^ 2 = H * lp ^ 2)
+    (h₀ : v 0 = H * lp) (h₁ : v 1 = p 1 - H * l 1 * lp)
+    (h₂ : v 2 = p 2 - H * l 2 * lp) (h₃ : v 3 = p 3 - H * l 3 * lp)
+    (μ : Fin 4) : |v μ| ≤ 4 * C := by
+  have hprod : |H * lp| ≤ 2 * C := by
+    rw [abs_mul, abs_of_pos hH]
+    exact mul_le_mul hH₂ hlp (abs_nonneg _) (by norm_num)
+  have hpsq : p 1 ^ 2 + p 2 ^ 2 + p 3 ^ 2 ≤ (2 * C) ^ 2 := by
+    rw [hp, ← sq_abs lp]
+    calc
+      _ ≤ 2 * C ^ 2 := mul_le_mul hH₂ (pow_le_pow_left₀ (abs_nonneg _) hlp 2)
+        (sq_nonneg _) (by norm_num)
+      _ ≤ _ := by nlinarith [sq_nonneg C]
+  have step (i : Fin 4) (hi : v i = p i - H * l i * lp)
+      (hp' : p i ^ 2 ≤ (2 * C) ^ 2) (hl' : l i ^ 2 ≤ 1 ^ 2) : |v i| ≤ 4 * C := by
+    have hpabs := abs_le.mpr (abs_le_of_sq_le_sq' hp' (by positivity))
+    have hlabs := abs_le.mpr (abs_le_of_sq_le_sq' hl' zero_le_one)
+    rw [hi, mul_comm H, mul_assoc]
+    refine (abs_sub _ _).trans ?_
+    rw [abs_mul]
+    exact (add_le_add hpabs (mul_le_mul hlabs hprod (abs_nonneg _) zero_le_one)).trans
+      (le_of_eq (by ring))
+  fin_cases μ
+  · change |v 0| ≤ _
+    rw [h₀]
+    linarith only [hprod, hC]
+  · exact step 1 h₁ (by linarith only [hpsq, sq_nonneg (p 2), sq_nonneg (p 3)])
+      (by linarith only [hl, sq_nonneg (l 2), sq_nonneg (l 3)])
+  · exact step 2 h₂ (by linarith only [hpsq, sq_nonneg (p 1), sq_nonneg (p 3)])
+      (by linarith only [hl, sq_nonneg (l 1), sq_nonneg (l 3)])
+  · exact step 3 h₃ (by linarith only [hpsq, sq_nonneg (p 1), sq_nonneg (p 2)])
+      (by linarith only [hl, sq_nonneg (l 1), sq_nonneg (l 2)])
+
 /-- Every 4D extremal Kerr exterior (`M > 0`, `|a| = M`) unconditionally satisfies Radu's
 orthogonal nontrapping property (`NT`, `arXiv:2609.23872v3`, Assumption `NT`, p. 5). -/
 theorem extremal_kerr_orthogonal_nontrapping
@@ -1060,11 +1142,7 @@ theorem extremal_kerr_orthogonal_nontrapping
   have hL₀_ne : L₀ ≠ 0 := by
     intro hL0
     rcases hodes s₀ hs₀ with ⟨hp0_0, hv0_0, hv1_0, hv2_0, hv3_0, hN_0, _, _, _⟩
-    have hveq0 : v s₀ = mkVec4 (kerrSchildProfile4 M a (γ s₀) * ksNullPair4 a (γ s₀) (p s₀))
-        (p s₀ 1 - kerrSchildProfile4 M a (γ s₀) * kerrSchildNullCov4 a (γ s₀) 1 * ksNullPair4 a (γ s₀) (p s₀))
-        (p s₀ 2 - kerrSchildProfile4 M a (γ s₀) * kerrSchildNullCov4 a (γ s₀) 2 * ksNullPair4 a (γ s₀) (p s₀))
-        (p s₀ 3 - kerrSchildProfile4 M a (γ s₀) * kerrSchildNullCov4 a (γ s₀) 3 * ksNullPair4 a (γ s₀) (p s₀)) := by
-      ext μ; fin_cases μ <;> simp [hv0_0, hv1_0, hv2_0, hv3_0]
+    have hveq0 := ks_velocity_eq hv0_0 hv1_0 hv2_0 hv3_0
     rcases kerrSchild_radialMom_and_carter_sep (M := M) (p := p s₀) hxs₀ with ⟨_, hsep2, hsep3⟩
     rw [← hveq0] at hsep3
     have hN_sub : (p s₀ 1) ^ 2 + (p s₀ 2) ^ 2 + (p s₀ 3) ^ 2 -
@@ -1141,11 +1219,7 @@ theorem extremal_kerr_orthogonal_nontrapping
     intro s hs
     have hxs : γ s ∈ kerrSchildRegDomain4 a := hE_reg (hγ.maximal_geodesic.1.in_domain s hs)
     rcases hodes s hs with ⟨_, hv0_s, hv1_s, hv2_s, hv3_s, hN_s, _, _, _⟩
-    have hveq : v s = mkVec4 (kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s))
-        (p s 1 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 1 * ksNullPair4 a (γ s) (p s))
-        (p s 2 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 2 * ksNullPair4 a (γ s) (p s))
-        (p s 3 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 3 * ksNullPair4 a (γ s) (p s)) := by
-      ext μ; fin_cases μ <;> simp [hv0_s, hv1_s, hv2_s, hv3_s]
+    have hveq := ks_velocity_eq hv0_s hv1_s hv2_s hv3_s
     have hsep3 := (kerrSchild_radialMom_and_carter_sep (M := M) (p := p s) hxs).2.2
     rw [← hveq, show (p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2 -
           kerrSchildProfile4 M a (γ s) * (ksNullPair4 a (γ s) (p s)) ^ 2 = 0 by linarith [hN_s],
@@ -1165,11 +1239,7 @@ theorem extremal_kerr_orthogonal_nontrapping
     rcases hr_bounds s hs with ⟨hr_ge, _⟩
     have hrs_gt_M : M < kerrSchildRadius4 a (γ s) := lt_of_lt_of_le hr_min_gt_M hr_ge
     rcases hodes s hs with ⟨_, hv0_s, hv1_s, hv2_s, hv3_s, hN_s, _, _, _⟩
-    have hveq : v s = mkVec4 (kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s))
-        (p s 1 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 1 * ksNullPair4 a (γ s) (p s))
-        (p s 2 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 2 * ksNullPair4 a (γ s) (p s))
-        (p s 3 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 3 * ksNullPair4 a (γ s) (p s)) := by
-      ext ν; fin_cases ν <;> simp [hv0_s, hv1_s, hv2_s, hv3_s]
+    have hveq := ks_velocity_eq hv0_s hv1_s hv2_s hv3_s
     have hsep1 := (kerrSchild_radialMom_and_carter_sep (M := M) (p := p s) hxs).1
     rw [← hveq, hLz_const s hs,
         show (kerrSchildRadius4 a (γ s)) ^ 2 - 2 * M * kerrSchildRadius4 a (γ s) + a ^ 2 =
@@ -1204,58 +1274,10 @@ theorem extremal_kerr_orthogonal_nontrapping
       dsimp only
       rw [div_le_iff₀ (kerrSchildDenom_pos hxs)]
       have hrp : 0 < kerrSchildRadius4 a (γ s) := kerrSchildRadius4_pos hxs
-      nlinarith [sq_nonneg (a * γ s 3), mul_pos (sq_pos_of_pos hrp) hrp]
-    have hp_sq_le : (p s 1) ^ 2 + (p s 2) ^ 2 + (p s 3) ^ 2 ≤ (2 * C_lp) ^ 2 := by
-      rw [hN_s]
-      have h1 : (ksNullPair4 a (γ s) (p s)) ^ 2 ≤ C_lp ^ 2 := by
-        rw [← sq_abs]; nlinarith [abs_nonneg (ksNullPair4 a (γ s) (p s))]
-      nlinarith
-    have hp1_le : |p s 1| ≤ 2 * C_lp :=
-      abs_le.mpr (abs_le_of_sq_le_sq' (by linarith [sq_nonneg (p s 2), sq_nonneg (p s 3)]) (by positivity))
-    have hp2_le : |p s 2| ≤ 2 * C_lp :=
-      abs_le.mpr (abs_le_of_sq_le_sq' (by linarith [sq_nonneg (p s 1), sq_nonneg (p s 3)]) (by positivity))
-    have hp3_le : |p s 3| ≤ 2 * C_lp :=
-      abs_le.mpr (abs_le_of_sq_le_sq' (by linarith [sq_nonneg (p s 1), sq_nonneg (p s 2)]) (by positivity))
-    have hl_norm := kerrSchildNullCov4_spatial_normSq hxs
-    have hl1_sq : (kerrSchildNullCov4 a (γ s) 1) ^ 2 ≤ 1 ^ 2 := by
-      linarith [sq_nonneg (kerrSchildNullCov4 a (γ s) 2), sq_nonneg (kerrSchildNullCov4 a (γ s) 3)]
-    have hl2_sq : (kerrSchildNullCov4 a (γ s) 2) ^ 2 ≤ 1 ^ 2 := by
-      linarith [sq_nonneg (kerrSchildNullCov4 a (γ s) 1), sq_nonneg (kerrSchildNullCov4 a (γ s) 3)]
-    have hl3_sq : (kerrSchildNullCov4 a (γ s) 3) ^ 2 ≤ 1 ^ 2 := by
-      linarith [sq_nonneg (kerrSchildNullCov4 a (γ s) 1), sq_nonneg (kerrSchildNullCov4 a (γ s) 2)]
-    have hl1_le : |kerrSchildNullCov4 a (γ s) 1| ≤ 1 := abs_le.mpr (abs_le_of_sq_le_sq' hl1_sq zero_le_one)
-    have hl2_le : |kerrSchildNullCov4 a (γ s) 2| ≤ 1 := abs_le.mpr (abs_le_of_sq_le_sq' hl2_sq zero_le_one)
-    have hl3_le : |kerrSchildNullCov4 a (γ s) 3| ≤ 1 := abs_le.mpr (abs_le_of_sq_le_sq' hl3_sq zero_le_one)
-    have hHlp_le : |kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s)| ≤ 2 * C_lp := by
-      rw [abs_mul, abs_of_pos hH_pos]
-      nlinarith [abs_nonneg (ksNullPair4 a (γ s) (p s))]
-    fin_cases μ
-    all_goals dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
-    · rw [hv0_s]; linarith
-    · rw [hv1_s]
-      calc |p s 1 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 1 *
-              ksNullPair4 a (γ s) (p s)|
-          ≤ |p s 1| + |kerrSchildNullCov4 a (γ s) 1| *
-              |kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s)| := by
-            convert abs_sub (p s 1) _ using 2; simp only [abs_mul]; ring
-        _ ≤ 2 * C_lp + 1 * (2 * C_lp) := by nlinarith [abs_nonneg (kerrSchildNullCov4 a (γ s) 1)]
-        _ = 4 * C_lp := by ring
-    · rw [hv2_s]
-      calc |p s 2 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 2 *
-              ksNullPair4 a (γ s) (p s)|
-          ≤ |p s 2| + |kerrSchildNullCov4 a (γ s) 2| *
-              |kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s)| := by
-            convert abs_sub (p s 2) _ using 2; simp only [abs_mul]; ring
-        _ ≤ 2 * C_lp + 1 * (2 * C_lp) := by nlinarith [abs_nonneg (kerrSchildNullCov4 a (γ s) 2)]
-        _ = 4 * C_lp := by ring
-    · rw [hv3_s]
-      calc |p s 3 - kerrSchildProfile4 M a (γ s) * kerrSchildNullCov4 a (γ s) 3 *
-              ksNullPair4 a (γ s) (p s)|
-          ≤ |p s 3| + |kerrSchildNullCov4 a (γ s) 3| *
-              |kerrSchildProfile4 M a (γ s) * ksNullPair4 a (γ s) (p s)| := by
-            convert abs_sub (p s 3) _ using 2; simp only [abs_mul]; ring
-        _ ≤ 2 * C_lp + 1 * (2 * C_lp) := by nlinarith [abs_nonneg (kerrSchildNullCov4 a (γ s) 3)]
-        _ = 4 * C_lp := by ring
+      have hmr := mul_le_mul_of_nonneg_right hrs_gt_M.le (pow_nonneg hrp.le 3)
+      nlinarith only [hmr, sq_nonneg (a * γ s 3)]
+    exact ks_velocity_bound hH_pos hH_le_two hClp_pos hlp_le
+      (kerrSchildNullCov4_spatial_normSq hxs) hN_s hv0_s hv1_s hv2_s hv3_s μ
   have hI_univ : I = Set.univ :=
     maximal_geodesic_eq_univ_of_compact_spatial_and_vel_bound hg_E hγ.maximal_geodesic
       hK_compact hKQ hγK (by positivity) hvel_bound
@@ -1348,55 +1370,13 @@ lemma lieDerivMetric4_eq_zero_of_pullback_flow_eq
   have hg_diff : ∀ α β : Fin 4, DifferentiableAt ℝ (fun y => g y α β) (Φ 0 x) := by
     rw [hΦ_zero x hx]
     exact fun α β => ((hg α β).contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
-  have hterm : ∀ α β : Fin 4,
-      HasDerivAt
-        (fun θ => jacobianMat4 (Φ θ) x α μ * g (Φ θ x) α β * jacobianMat4 (Φ θ) x β ν)
-        ((pderiv4 μ (fun y => Z y α) x * g x α β +
-          (if α = μ then 1 else 0) * (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x)) *
-            (if β = ν then 1 else 0) +
-         ((if α = μ then 1 else 0) * g x α β) * pderiv4 ν (fun y => Z y β) x) 0 := by
-    intro α β
-    have hg_θ : HasDerivAt (fun θ => g (Φ θ x) α β)
-        (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x) 0 := by
-      have h1 := hasDerivAt_comp_vec4_curve (hg_diff α β) (hΦ_gen x hx)
-      rwa [hΦ_zero x hx] at h1
-    have hJ0_α : jacobianMat4 (Φ 0) x α μ = if α = μ then 1 else 0 := by
-      rw [hJ_zero x hx]; simp [Matrix.one_apply]
-    have hJ0_β : jacobianMat4 (Φ 0) x β ν = if β = ν then 1 else 0 := by
-      rw [hJ_zero x hx]; simp [Matrix.one_apply]
-    have hprod := ((hJ_gen x hx α μ).fun_mul hg_θ).fun_mul (hJ_gen x hx β ν)
-    simpa only [hΦ_zero x hx, hJ0_α, hJ0_β] using hprod
-  have hsum_hd :
-      HasDerivAt (fun θ => pullbackSym2_4 (Φ θ) g x μ ν)
-        (∑ α : Fin 4, ∑ β : Fin 4,
-          ((pderiv4 μ (fun y => Z y α) x * g x α β +
-            (if α = μ then 1 else 0) * (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x)) *
-              (if β = ν then 1 else 0) +
-           ((if α = μ then 1 else 0) * g x α β) * pderiv4 ν (fun y => Z y β) x)) 0 := by
-    have heq_pb : (fun θ => pullbackSym2_4 (Φ θ) g x μ ν) =
-        fun θ => ∑ α : Fin 4, ∑ β : Fin 4,
-          jacobianMat4 (Φ θ) x α μ * g (Φ θ x) α β * jacobianMat4 (Φ θ) x β ν := by
-      ext θ; exact pullbackSym2_4_apply (Φ θ) g x μ ν
-    rw [heq_pb]
-    exact HasDerivAt.fun_sum fun α _ => HasDerivAt.fun_sum fun β _ => hterm α β
   have hconst_hd : HasDerivAt (fun θ => pullbackSym2_4 (Φ θ) g x μ ν) 0 0 := by
     have heq : (fun θ => pullbackSym2_4 (Φ θ) g x μ ν) = fun _ => g x μ ν := by
       ext θ; exact congr_fun (congr_fun (hpb θ x hx) μ) ν
     rw [heq]; exact hasDerivAt_const (0 : ℝ) (g x μ ν)
-  have h0 := hsum_hd.unique hconst_hd
-  have hcollapse :
-      (∑ α : Fin 4, ∑ β : Fin 4,
-        ((pderiv4 μ (fun y => Z y α) x * g x α β +
-          (if α = μ then 1 else 0) * (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x)) *
-            (if β = ν then 1 else 0) +
-         ((if α = μ then 1 else 0) * g x α β) * pderiv4 ν (fun y => Z y β) x)) =
-      lieDerivMetric4 Z g x μ ν := by
-    unfold lieDerivMetric4
-    simp only [Fin.sum_univ_four]
-    fin_cases μ <;> fin_cases ν <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
-      ring
-  linarith [h0, hcollapse]
+  exact (hasDerivAt_pullbackSym2_4_identity (g := g) (Z := Z) (Φ := Φ) hg_diff
+    (hΦ_zero x hx) (hΦ_gen x hx) (fun i j => by rw [hJ_zero x hx, Matrix.one_apply])
+    (hJ_gen x hx) μ ν).unique hconst_hd
 
 private lemma isPathConnected_exteriorBall3 {c : ℝ} (hc : 0 ≤ c) :
     IsPathConnected (exteriorBall3 c) := by
@@ -1699,7 +1679,6 @@ private lemma pullback_axialFlow4_kerrSchild (M a θ : ℝ) (x : Vec4) :
     (try ring_nf) <;>
     (try simp only [hcs, show Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 by linarith [hcs]])
 
-set_option maxHeartbeats 800000 in
 /-- Joint verification of all `RotatingDegenerateVacuumExterior4` proof fields on 4D Kerr–Schild
 extremal Kerr (`M > 0`, `|a| = M`). -/
 theorem extremalKerrRotatingDegenerateExterior4_props
