@@ -18,7 +18,7 @@ namespace TruthMines.Core.AlgebraicGeometry.Blowup.TimeChart
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
-private theorem affineIdeal_injective (R : CommRingCat.{u}) :
+theorem affineIdeal_injective (R : CommRingCat.{u}) :
     Function.Injective (affineIdeal (R:=R)) := by
   intro A B h
   apply Scheme.IdealSheafData.ext_of_isAffine
