@@ -728,3 +728,24 @@ in the true power basis; surjectivity uses the residual simple
 factor and Nakayama's lemma. The residue field also remains
 separably closed when the base is strictly henselian
 (`finiteLocal_residue_isSepClosed`).
+
+### Finite morphisms: direct-image stalk formula
+
+`FiniteDirectImage.lean` proves the abelian-sheaf case of the Stacks Project,
+[Lemma 59.55.2 (03QP)](https://stacks.math.columbia.edu/tag/03QP).
+For an arbitrary finite scheme morphism, `finiteGeometricLifts` proves that
+the actual lifts of an algebraically closed geometric point form a finite
+type; `finiteDirectImageStalkFormula` identifies the genuine small étale
+direct-image stalk with the product of the upstairs stalks over those lifts.
+The map is explicitly restriction on germs, and `finiteStalkMap_natural`
+proves its naturality in the sheaf. The same package proves
+`finiteDirectImage_shortExact` and `higherFiniteDirectImageZero` (every
+positive right-derived small étale direct image vanishes). It assumes no
+étaleness, no splitting of the finite morphism before strict localization,
+and no proper-base-change axiom.
+
+The affine-neighborhood colimit, Henselian finite-component lifting and
+simultaneous pointed refinements in the supporting modules supply the
+geometric proof. The earlier finite-étale vanishing result now refers to
+this stronger theorem; finite-étale trace still uses its separate
+finite-étale-specific construction.
