@@ -42,11 +42,19 @@ pure-vacuum (`Ric(g) = 0`, `Λ = 0`) horizon collar covering both `S³` (Myers�
   (`C^ω`), **no** Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (allowing arbitrary
   transcendental Liouville ratios as well as rational resonances), **no** cosmological `Λ > 0`
   spacelike-graph condition, and **no** off-horizon Killing assumption on `K`, `Z₁`, or `Z₂`.
-* Headline specification `Claim.smooth_five_dim_degenerate_hawking_rigidity`: establishes both
-  (1) universal off-horizon extension of an effective `2π`-periodic `U(1)` Killing symmetry `(Z, ΦZ)`
-  and degenerate Killing horizon generator `K = T - ω₀ • Z` for every `(Ω₁, Ω₂) ≠ (0, 0)`, and
-  (2) full `T²` commuting `2π`-periodic Killing enhancement (`ℒ_{Z₁} g = ℒ_{Z₂} g = 0`) whenever
-  `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` without any Diophantine hypothesis.
+* Headline specification `Claim.smooth_five_dim_degenerate_hawking_rigidity`: establishes for every
+  `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (without real analyticity or any Diophantine condition):
+  (1) off-horizon extension of the horizon null generator `K = horizonNullGen5` as a smooth Killing
+      field making `(U, S.horizonSet5)` a degenerate (`κ = 0`) Killing horizon,
+  (2) universal off-horizon existence of at least one smooth effective `2π`-periodic `U(1)` Killing
+      flow `(Z, ΦZ)` on `U` commuting with `(T, ΦT)` and `K`,
+  (3) in the rank-1 rational-resonance regime `¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁))` (`Ω₁ = 0` or
+      `Ω₂ / Ω₁ ∈ ℚ`), exact single-`U(1)` decomposition `K = T - ω₀ • Z` (`ω₀ ≠ 0`) with `(Z, ΦZ)`
+      an effective `2π`-periodic `U(1)` Killing flow, and
+  (4) in the rank-2 irrational regime `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (including arbitrary
+      transcendental Liouville ratios), full `T²` enhancement where **both** `(Z₁, rotT2_5 · 0)` and
+      `(Z₂, rotT2_5 0 ·)` are smooth effective `2π`-periodic `U(1)` Killing flows on `U` commuting
+      with `(T, ΦT)` and `K = T - Ω₁ • Z₁ - Ω₂ • Z₂`.
 -/
 
 @[expose] public section
@@ -533,20 +541,25 @@ structure FiveDimDegenerateHorizonCollarData
     S.totalSurfaceGravityIntegral5 g = 0
 
 /-- **Headline Claim — Smooth (`C^∞`) Diophantine-Free 5D Hawking Local Rigidity at a Rotating
-Mean-Degenerate Pure-Vacuum Horizon**:
+Mean-Degenerate Pure-Vacuum Horizon** (solving the smooth Diophantine-free open problem of
+S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`,
+Theorem 1 and §4 p. 19):
 Without assuming real analyticity (`C^ω`), a Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}`,
 a cosmological `Λ > 0` spacelike-graph condition, or any off-horizon symmetry beyond `T`, every
 smooth 5D stationary pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) rotating horizon collar
 `FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂` (covering both `S³` Myers–Perry and `S¹ × S²` black
 ring cross-section topologies) admits a `(stationaryFlow5 Ω₁ Ω₂)`-invariant and `rotT2_5`-invariant
 open collar `U ⊆ S.collarDomain5` containing `S.horizonSet5` such that:
-1. `horizonNullGen5` makes `(U, S.horizonSet5)` a smooth degenerate (`κ = 0`) Killing horizon, and
-   `U` carries an effective `2π`-periodic `U(1)` Killing flow `(Z, ΦZ)` commuting with `(T, ΦT)`
-   and a nonzero frequency `ω₀ ≠ 0` with `K = T - ω₀ • Z` on `U`;
-2. Whenever `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` (including arbitrary transcendental Liouville
+1. `horizonNullGen5` makes `(U, S.horizonSet5)` a smooth degenerate (`κ = 0`) Killing horizon;
+2. `U` always carries at least one smooth effective `2π`-periodic `U(1)` Killing flow `(Z, ΦZ)`
+   commuting with `(T, ΦT)` and `[K, Z] = 0`;
+3. Whenever `(Ω₁, Ω₂)` is rationally dependent (`¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁))`), there exist a
+   smooth effective `2π`-periodic `U(1)` Killing flow `(Z, ΦZ)` on `U` commuting with `(T, ΦT)` and
+   a nonzero frequency `ω₀ ≠ 0` such that `K = T - ω₀ • Z` on `U`;
+4. Whenever `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` (including arbitrary transcendental Liouville
    ratios), **both** `(torusGen1_5, fun θ => rotT2_5 θ 0)` and
    `(torusGen2_5, fun θ => rotT2_5 0 θ)` are smooth effective `2π`-periodic `U(1)` Killing flows
-   on `U` commuting with `(T, ΦT)`. -/
+   on `U` commuting with `(T, ΦT)`, with `K = T - Ω₁ • Z₁ - Ω₂ • Z₂` on `U`. -/
 def Claim.smooth_five_dim_degenerate_hawking_rigidity : Prop :=
   ∀ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
     FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂ →
@@ -555,17 +568,25 @@ def Claim.smooth_five_dim_degenerate_hawking_rigidity : Prop :=
       S.horizonSet5 ⊆ U ∧
       (∀ ψ₁ ψ₂ : ℝ, MapsTo (rotT2_5 ψ₁ ψ₂) U U) ∧
       IsDegenerateKillingHorizon5 g horizonNullGen5 U S.horizonSet5 ∧
-      (∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5) (ω₀ : ℝ),
-        ω₀ ≠ 0 ∧
+      (∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5),
         IsEffectivePeriodicKillingFlow5 g
           (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U S.horizonSet5 ∧
-        ∀ x ∈ U, horizonNullGen5 x = stationaryGen5 Ω₁ Ω₂ x - ω₀ • Z x) ∧
+        ∀ x ∈ U, lieBracket5 horizonNullGen5 Z x = 0) ∧
+      (¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)) →
+        ∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5) (ω₀ : ℝ),
+          ω₀ ≠ 0 ∧
+          IsEffectivePeriodicKillingFlow5 g
+            (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U S.horizonSet5 ∧
+          ∀ x ∈ U, horizonNullGen5 x = stationaryGen5 Ω₁ Ω₂ x - ω₀ • Z x) ∧
       (Ω₁ ≠ 0 → Irrational (Ω₂ / Ω₁) →
         IsEffectivePeriodicKillingFlow5 g
           (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
           torusGen1_5 (fun θ => rotT2_5 θ 0) U S.horizonSet5 ∧
         IsEffectivePeriodicKillingFlow5 g
           (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
-          torusGen2_5 (fun θ => rotT2_5 0 θ) U S.horizonSet5)
+          torusGen2_5 (fun θ => rotT2_5 0 θ) U S.horizonSet5 ∧
+        ∀ x ∈ U,
+          horizonNullGen5 x =
+            stationaryGen5 Ω₁ Ω₂ x - Ω₁ • torusGen1_5 x - Ω₂ • torusGen2_5 x)
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
