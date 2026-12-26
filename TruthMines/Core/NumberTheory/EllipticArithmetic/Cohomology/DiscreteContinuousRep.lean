@@ -21,13 +21,15 @@ open CategoryTheory Limits Filter Representation
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
-variable (G : Type) [Group G] [TopologicalSpace G]
+universe u
+
+variable (G : Type u) [Group G] [TopologicalSpace G]
 
 set_option backward.isDefEq.respectTransparency false
 
 /-- The actual discrete-continuous object property: continuity is
 locally constant orbit maps into the underlying discrete modules. -/
-abbrev discreteContinuousRepProperty : ObjectProperty (Rep.{0} ℤ G) :=
+abbrev discreteContinuousRepProperty : ObjectProperty (Rep.{u} ℤ G) :=
   fun A => ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)
 
 /-- The full category of discrete continuous integral G-modules. -/
@@ -35,7 +37,7 @@ abbrev DiscreteContinuousRep := (discreteContinuousRepProperty G).FullSubcategor
 
 instance discreteContinuousContainsZero : (discreteContinuousRepProperty G).ContainsZero where
   exists_zero := by
-    let Z : Rep.{0} ℤ G := Rep.of (Representation.trivial ℤ G PUnit)
+    let Z : Rep.{u} ℤ G := Rep.of (Representation.trivial ℤ G (PUnit.{u+1}))
     have hz : IsZero Z := (Rep.isZero_iff Z).2 inferInstance
     letI : Subsingleton Z.V := (Rep.isZero_iff Z).1 hz
     refine ⟨Z,hz,fun a => ?_⟩
@@ -81,7 +83,7 @@ instance discreteContinuousClosedFiniteLimits : (discreteContinuousRepProperty G
           (ht.trans (Rep.hom_comm_apply (p.π.app j) g a).symm)
       have h' := (Filter.eventually_all.2 h)
       filter_upwards [h'] with t ht
-      let U := forget₂ (Rep.{0} ℤ G) (ModuleCat.{0} ℤ) ⋙ forget (ModuleCat.{0} ℤ)
+      let U := forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ) ⋙ forget (ModuleCat.{u} ℤ)
       let e := Types.isLimitEquivSections (isLimitOfPreserves U p.isLimit)
       apply e.injective
       apply Subtype.ext
@@ -91,7 +93,7 @@ instance discreteContinuousClosedFiniteLimits : (discreteContinuousRepProperty G
 instance discreteContinuousAbelian : Abelian (DiscreteContinuousRep G) := inferInstance
 
 /-- The actual fully faithful inclusion of the continuous modules. -/
-abbrev discreteContinuousInclusion : DiscreteContinuousRep G ⥤ Rep.{0} ℤ G :=
+abbrev discreteContinuousInclusion : DiscreteContinuousRep G ⥤ Rep.{u} ℤ G :=
   (discreteContinuousRepProperty G).ι
 
 instance discreteContinuousInclusionPreservesMonos :
@@ -111,8 +113,8 @@ instance discreteContinuousInclusionPreservesFiniteColimits :
   Functor.preservesFiniteColimits_of_preservesHomology _
 
 /-- Forget the action, retaining the actual underlying integral module. -/
-abbrev discreteContinuousForget : DiscreteContinuousRep G ⥤ ModuleCat.{0} ℤ :=
-  discreteContinuousInclusion G ⋙ forget₂ (Rep.{0} ℤ G) (ModuleCat.{0} ℤ)
+abbrev discreteContinuousForget : DiscreteContinuousRep G ⥤ ModuleCat.{u} ℤ :=
+  discreteContinuousInclusion G ⋙ forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ)
 
 instance discreteContinuousForgetPreservesEpis :
     (discreteContinuousForget G).PreservesEpimorphisms := inferInstance

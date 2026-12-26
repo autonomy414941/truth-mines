@@ -32,9 +32,9 @@ variable (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 set_option backward.isDefEq.respectTransparency false
 
-local instance continuousRepStandardDerived : HasDerivedCategory (DiscreteContinuousRep G) :=
+local instance continuousRepDerivedForComparison : HasDerivedCategory (DiscreteContinuousRep G) :=
   HasDerivedCategory.standard _
-local instance continuousCoeffStandardDerived : HasDerivedCategory (ModuleCat.{0} ℤ) :=
+local instance continuousCoeffDerivedForComparison : HasDerivedCategory (ModuleCat.{0} ℤ) :=
   HasDerivedCategory.standard _
 
 local notation "e" => ComplexShape.embeddingUpNat
@@ -49,11 +49,14 @@ abbrev discreteContinuousResolutionPlus (A : DiscreteContinuousRep G) :
 def discreteContinuousResolutionPlusι (A : DiscreteContinuousRep G) :
     boundedSingleZero A ⟶ discreteContinuousResolutionPlus G A :=
   ObjectProperty.homMk ((extendSingleIso e A 0 0 (by simp)).inv ≫
-    (e.extendFunctor (DiscreteContinuousRep G)).map (discreteContinuousResolutionι G A))
+    extendMap (discreteContinuousResolutionι G A) e)
 
 instance discreteContinuousResolutionPlusι_quasiIso (A : DiscreteContinuousRep G) :
     QuasiIso (discreteContinuousResolutionPlusι G A).hom := by
   dsimp [discreteContinuousResolutionPlusι]
+  letI : QuasiIso (extendMap (discreteContinuousResolutionι G A) e) := by
+    rw [quasiIso_extendMap_iff]
+    infer_instance
   infer_instance
 
 /-- Every integer degree of this actual complex is derived-invariant
@@ -80,9 +83,15 @@ def discreteContinuousResolutionInvariantsIso (A : DiscreteContinuousRep G) :
   refine HomologicalComplex.Hom.isoOfComponents (fun n => Iso.refl _) ?_
   intro i j hij
   obtain rfl : j = i + 1 := hij.symm
-  simp only [Iso.refl_hom, Category.id_comp, Category.comp_id,
-    Functor.mapHomologicalComplex_obj_d, discreteContinuousResolution_d,
-    nativeDiscreteCochains, algebraicContinuousCochains, homogeneousCochains.d_eq]
+  simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+  change (nativeDiscreteCochains A.obj).d i (i+1) = _
+  have h : (nativeDiscreteCochains A.obj).d i (i+1) =
+      (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+        ((TopRep.invariantsFunctor ℤ G).map (TopRep.d (discreteTopRep A.obj) (i+1))) := by
+    change (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+      ((homogeneousCochains (discreteTopRep A.obj)).d i (i+1)) = _
+    rw [homogeneousCochains.d_eq]
+  rw [h, Functor.mapHomologicalComplex_obj_d, discreteContinuousResolution_d]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -99,9 +108,8 @@ def discreteContinuousDerivedInvariantsPlusIso (A : DiscreteContinuousRep G) :
           CochainComplex.Plus (ModuleCat.{0} ℤ)) := by
   let F := discreteContinuousInvariants G
   let K := discreteContinuousResolution G A
-  let M := F.mapCochainComplexPlus.obj (discreteContinuousResolutionPlus G A)
   let x := mapExtendNatIso F K ≪≫
-    (e.extendFunctor (ModuleCat.{0} ℤ)).mapIso (discreteContinuousResolutionInvariantsIso G A)
+    (ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{0} ℤ)).mapIso (discreteContinuousResolutionInvariantsIso G A)
   exact acyclicResolutionPlusIso F (discreteContinuousResolutionPlus G A)
       (discreteContinuousResolutionPlusι G A) (discreteContinuousResolutionPlusAcyclic G A) ≪≫
     DerivedCategory.Plus.Q.mapIso (ObjectProperty.isoMk _ x)
@@ -111,7 +119,8 @@ derived invariants group is the genuine native continuous cohomology
 group, with its topology forgotten. -/
 def discreteContinuousRightDerivedIso (A : DiscreteContinuousRep G) (n : ℕ) :
     ((discreteContinuousInvariants G).rightDerived n).obj A ≅
-      ModuleCat.of ℤ (continuousCohomology n (discreteTopRep A.obj)) := by
+      (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).obj
+        (continuousCohomology n (discreteTopRep A.obj)) := by
   let F := discreteContinuousInvariants G
   let K := (nativeDiscreteCochains A.obj).extend e
   exact (derivedPlusHigherIso F n A).symm ≪≫
@@ -119,7 +128,7 @@ def discreteContinuousRightDerivedIso (A : DiscreteContinuousRep G) (n : ℕ) :
       (discreteContinuousDerivedInvariantsPlusIso G A) ≪≫
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) (n : ℤ)).app K ≪≫
     (nativeDiscreteCochains A.obj).extendHomologyIso e
-      (rfl : e.f n = (n : ℤ)) ≪≫
+      (rfl : ComplexShape.embeddingUpNat.f n = (n : ℤ)) ≪≫
     (nativeDiscreteHomologyEquiv A.obj n).symm.toModuleIso
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
