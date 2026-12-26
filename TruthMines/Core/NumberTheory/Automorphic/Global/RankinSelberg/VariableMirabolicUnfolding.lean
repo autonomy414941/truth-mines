@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Vari
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableMirabolicFold
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariablePairingContinuation
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Mirabolic unfolding of the variable integral -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false

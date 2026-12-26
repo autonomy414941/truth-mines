@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableTestDomination
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.WhittakerUnfolding
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Absolute convergence of the variable global mirabolic sum -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false

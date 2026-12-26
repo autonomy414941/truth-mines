@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableTestMeasurability
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Fixed compact tensors dominating the variable vector test -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false

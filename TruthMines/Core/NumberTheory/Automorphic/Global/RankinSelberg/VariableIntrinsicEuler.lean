@@ -7,12 +7,17 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Intr
 
 /-! # Eulerian identity of the genuine compact row-dependent integral
 
-Jacquet--Shalika, *On Euler products and the classification of
-automorphic representations II*, Proposition 3.6, pp. 802--804.
-The actual Eulerian integral with compact mirabolic tests is assembled
-from the proven full quotient integral and a convergent local product.
-The intrinsic global parameters in the application are supplied by the
-existing spherical Whittaker theorem.
+The standard fixed-vector integral is Jacquet--Shalika I, (4.7),
+and II, proof of Proposition 3.6, (1), pp. 802--803. The present
+joint-test formulation uses their mirabolic disintegration (I,
+proof of Proposition 3.17, pp. 543--544) with compact row sections.
+It is an extension, not the literal fixed-vector statement.
+The finite separated comparison is `fullWhittakerKernel_separatedRowTests`;
+the exact fiberwise comparison is `CompactCuspRowFamily.fullWhittakerKernel_fixed_on_archRow`.
+See also Jacquet, *Archimedean Rankin-Selberg Integrals*, Theorem
+2.3(ii) and §12.3, for the continuous tensor formulation.
+The proof here uses the direct quotient estimates, not a stipulated
+completed-tensor identity.
 -/
 
 @[expose] public noncomputable section

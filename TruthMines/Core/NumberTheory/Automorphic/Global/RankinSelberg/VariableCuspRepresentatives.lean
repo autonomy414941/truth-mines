@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.VariableCuspTestFamily
 
-/-! # Joint continuity of genuine variable vector tests and quotient invariance -/
+/-! # Compact row families of actual cuspidal representatives -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
