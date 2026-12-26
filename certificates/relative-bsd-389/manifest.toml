@@ -1,0 +1,44 @@
+schema_version = 1
+family = "relative-bsd-389"
+description = "All new twists and the relative 5-primary BSD formula in the C25 x C25 x C5 x Z5 tower of 389a1."
+
+[[claims]]
+id = "all-layers"
+summary = "Finite certificate for the all-layer theorem in README.md. Check the 389a1 plus eigensymbol, rank and determinant witnesses, 4031 nontrivial orbits, stable-range moments, and the order formula with eventual step 311248."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.inputs]]
+path = "orbits.tsv"
+sha256 = "10d4d5a4f142865dc2c48a5d7d67318b895b8aa9fc4a35bc4e4998b3125e2c7a"
+
+[[claims.build]]
+name = "compile-exact-distributions"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-fopenmp", "{family_dir}/distributions.cpp", "-o", "{build_dir}/distributions"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-orbits-and-moments"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions"]
+timeout_seconds = 540
+expect_stdout_contains = ["Verified 2730 relations of rank 389", "Verified 4031 character orbits with nonzero central twists.", "Orbit sums: 880 3530 17498 55250 181250 311250", "Relative lengths: 870 4398 21894 77142 258390 569638 eventual step 311248"]
+
+[[claims.checks]]
+name = "reject-wrong-manin-coordinate"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions", "--bad-symbol"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: violated Manin or Hecke relation"]
+
+[[claims.checks]]
+name = "reject-wrong-full-support-level-two-valuation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions", "--bad-orbit"]
+timeout_seconds = 540
+expect_exit = 1
+expect_stderr_contains = ["Rejected: incorrect orbit in row 4031"]
