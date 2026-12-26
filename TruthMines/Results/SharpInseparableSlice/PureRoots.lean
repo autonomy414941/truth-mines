@@ -39,10 +39,10 @@ theorem rootField_mono {e f : ℕ} (h : e ≤ f) :
 
 /-- Test a linear combination of the root monomials by Frobenius,
 obtaining precisely the coefficient expansion over the ground field. -/
-theorem root_monomial_eval {r e : ℕ} (a : Fin r→K)
-    (u : Fin r→rootField K E p e)
+theorem root_monomial_eval {r e : ℕ} (a : Fin r→ K)
+    (u : Fin r→ rootField K E p e)
     (hu : ∀ i, ((u i : rootField K E p e) : E)^(p^e)=algebraMap K E (a i))
-    (c : (Fin r→Fin (p^e))→K) :
+    (c : (Fin r→ Fin (p^e))→ K) :
     (iterateFrobenius E p e) ((∑ m, c m • monomial u m : rootField K E p e) : E) =
       algebraMap K E (expansion a c) := by
   let f : rootField K E p e →+* E :=
@@ -68,9 +68,9 @@ theorem root_monomial_eval {r e : ℕ} (a : Fin r→K)
 
 /-- In the actual q-root field the q-restricted monomials in roots of
 the p-basis are a basis, not merely a spanning family. -/
-theorem root_basis [IsAlgClosed E] {r : ℕ} (a : Fin r→K)
+theorem root_basis [IsAlgClosed E] {r : ℕ} (a : Fin r→ K)
     (ha : Function.Bijective (expansion (q:=p) a)) (e : ℕ) :
-    ∃ (u : Fin r→rootField K E p e) (b : Basis (Fin r→Fin (p^e)) K (rootField K E p e)),
+    ∃ (u : Fin r→ rootField K E p e) (b : Basis (Fin r→ Fin (p^e)) K (rootField K E p e)),
       (∀ i, ((u i : rootField K E p e) : E)^(p^e)=algebraMap K E (a i)) ∧
       ∀ m, b m=monomial u m := by
   let q := p^e
@@ -80,7 +80,7 @@ theorem root_basis [IsAlgClosed E] {r : ℕ} (a : Fin r→K)
   let u (i : Fin r) : R := ⟨v i,mem_rootField.mpr ⟨a i,hv i⟩⟩
   have hu (i : Fin r) : ((u i : R) : E)^q=algebraMap K E (a i) := hv i
   have hb := expansion_pow a ha e
-  let g : (Fin r→Fin q)→R := monomial u
+  let g : (Fin r→ Fin q)→ R := monomial u
   have hli : LinearIndependent K g := by
     rw [Fintype.linearIndependent_iff]
     intro c hz m
@@ -88,7 +88,7 @@ theorem root_basis [IsAlgClosed E] {r : ℕ} (a : Fin r→K)
       rw [← root_monomial_eval a u hu c,show (∑ m, c m • monomial u m : R)=0 from hz]
       simp
     have he' : expansion a c=0 := (map_eq_zero_iff _ (algebraMap K E).injective).mp he
-    have hzero : expansion a (fun _ : Fin r→Fin q => (0:K))=0 := by
+    have hzero : expansion a (fun _ : Fin r→ Fin q => (0:K))=0 := by
       simp [expansion,zero_pow hq.ne']
     exact congrFun (hb.1 (he'.trans hzero.symm)) m
   have hsp : ⊤ ≤ Submodule.span K (Set.range g) := by

@@ -42,7 +42,7 @@ def includeLayer (x : Low d r M) (y : Row r M (total x)) : Low d r M :=
     total (includeLayer x y)=total x := val_sum y
 
 theorem include_injective (x : Low d r M) : Function.Injective (includeLayer x) :=
-  fun y z h => Subtype.ext (congrArg Subtype.val h)
+  fun y z h => Subtype.ext (congrArg (fun X : Low d r M => X.val) h)
 
 theorem include_range (x y : Low d r M) :
     (∃ z, includeLayer x z=y) ↔ total x=total y := by
@@ -106,13 +106,13 @@ instance {d r M : ℕ} : Fintype (Good d r M) := by
 
 def project (X : Good d r M) (i : Fin d) := X.val i
 
-private def totals (x : Low d r M) : Option (Fin d) → ℕ
+private abbrev totals (x : Low d r M) : Option (Fin d) → ℕ
   | none => r*M-d*total x
   | some _ => total x
 
 private theorem totals_sum (x : Low d r M) : ∑ i, totals x i = r*M := by
   rw [Fintype.sum_option]
-  simp only [totals,Finset.sum_const,Fintype.card_fin,nsmul_eq_mul]
+  simp only [totals,Finset.sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
   exact Nat.sub_add_cancel (total_le x)
 
 private def forgetSlack (x : Low d r M) (Y : Mat r M (totals x)) : Good d r M :=
@@ -153,7 +153,10 @@ theorem exists_good (hd : 3 ≤ d) :
     rw [push_comp]
     have he : (fun X => project X i) ∘ forgetSlack x =
         includeLayer x ∘ (fun Y : Mat r M (totals x) => row Y (some i)) := rfl
-    rw [he,← push_comp,hMarg x (some i)]
+    rw [he]
+    exact (push_comp (includeLayer x)
+      (fun Y : Mat r M (totals x) => row Y (some i)) (μ x)).symm.trans
+      (congrArg (push (includeLayer x)) (hMarg x (some i)))
   refine ⟨act P (uniform (Low d r M)),act_mass P hP uniform_mass,?_⟩
   intro i
   rw [push_act]

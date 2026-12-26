@@ -18,9 +18,9 @@ open scoped Classical
 noncomputable section
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {d : ℕ} [NeZero d]
-  {I : Fin d→Type} [∀ i,Fintype (I i)]
+  {I : Fin d→ Type} [∀ i,Fintype (I i)]
 
-private def padIndex (a : ∀ i,I i) : Fin d→Σ i,I i :=
+def padIndex (a : ∀ i,I i) : Fin d→Σ i,I i :=
   fun i => ⟨i,a i⟩
 
 private theorem padIndex_injective : Function.Injective (padIndex (I:=I)) := by
@@ -29,34 +29,38 @@ private theorem padIndex_injective : Function.Injective (padIndex (I:=I)) := by
   have he := congrFun h i
   exact heq_iff_eq.mp (Sigma.mk.inj_iff.mp he).2
 
-private def unpadIndex (a : Fin d→Σ i,I i) (h : ∀ i,(a i).1=i) : ∀ i,I i :=
+def unpadIndex (a : Fin d→Σ i,I i) (h : ∀ i,(a i).1=i) : ∀ i,I i :=
   fun i => cast (congrArg I (h i)) (a i).2
 
 private theorem pad_unpad (a : Fin d→Σ i,I i) (h : ∀ i,(a i).1=i) :
     padIndex (unpadIndex a h)=a := by
   funext i
   unfold padIndex unpadIndex
-  cases hi : a i with
-  | mk j x =>
-    have he : j=i := by simpa [hi] using h i
-    subst j
-    simp [hi]
+  exact Sigma.ext (h i).symm (cast_heq _ _)
 
-def pad (T : (∀ i,I i)→K) : (Fin d→Σ i,I i)→K :=
+def pad (T : (∀ i,I i)→ K) : (Fin d→Σ i,I i)→ K :=
   fun a => if h : ∀ i,(a i).1=i then T (unpadIndex a h) else 0
 
-@[simp] theorem pad_apply (T : (∀ i,I i)→K) (a : ∀ i,I i) :
+@[simp] theorem pad_apply (T : (∀ i,I i)→ K) (a : ∀ i,I i) :
     pad T (padIndex a)=T a := by simp [pad,padIndex,unpadIndex]
 
-def padLinear : ((∀ i,I i)→K)→ₗ[K]((Fin d→Σ i,I i)→K) where
+def padLinear : ((∀ i,I i)→ K)→ₗ[K]((Fin d→Σ i,I i)→ K) where
   toFun := pad
-  map_add' T U := by funext a; unfold pad; split <;> simp
-  map_smul' c T := by funext a; unfold pad; split <;> simp
+  map_add' T U := by
+    funext a
+    by_cases h : ∀ i,(a i).1=i
+    · simp only [pad,dif_pos h,Pi.add_apply]
+    · simp only [pad,dif_neg h,add_zero]
+  map_smul' c T := by
+    funext a
+    by_cases h : ∀ i,(a i).1=i
+    · simp only [pad,dif_pos h,Pi.smul_apply]
+    · simp only [pad,dif_neg h,smul_zero]
 
-def padSpace (W : Submodule K ((∀ i,I i)→K)) :
-    Submodule K ((Fin d→Σ i,I i)→K) := W.map padLinear
+def padSpace (W : Submodule K ((∀ i,I i)→ K)) :
+    Submodule K ((Fin d→Σ i,I i)→ K) := W.map padLinear
 
-def restrict (i : Fin d) : ((Σ j,I j)→K)→ₗ[K](I i→K) where
+def restrict (i : Fin d) : ((Σ j,I j)→ K)→ₗ[K](I i→ K) where
   toFun x a := x ⟨i,a⟩
   map_add' x y := rfl
   map_smul' c x := rfl
@@ -67,7 +71,7 @@ theorem restrict_surjective (i : Fin d) : Function.Surjective (restrict (K:=K) (
   funext a
   simp [restrict]
 
-theorem padded_form (T : (∀ i,I i)→K) (x : Fin d→(Σ i,I i)→K) :
+theorem padded_form (T : (∀ i,I i)→ K) (x : Fin d→(Σ i,I i)→ K) :
     Core.Algebra.SliceRank.form (pad T) x=form T (fun i => restrict i (x i)) := by
   unfold Core.Algebra.SliceRank.form form
   symm
@@ -101,7 +105,7 @@ private theorem codim_map {A B : Type} [AddCommGroup A] [Module K A]
   exact Nat.sub_le_sub_left (Submodule.finrank_mono h) _
 
 /-- Exact preservation of the common-box minimum under zero padding. -/
-theorem padding_rank (W : Submodule K ((∀ i,I i)→K)) :
+theorem padding_rank (W : Submodule K ((∀ i,I i)→ K)) :
     rank W=commonRank (padSpace W) := by
   classical
   apply le_antisymm
@@ -128,17 +132,18 @@ theorem padding_rank (W : Submodule K ((∀ i,I i)→K)) :
       exact hV T₀ hT₀ _ hx
     · have he (i : Fin d) : Fintype.card (Σ j,I j)-finrank K (U i)=
         Fintype.card (I i)-finrank K (V i) := by
-      simpa [finrank_pi,U] using codim_comap (restrict (K:=K) (I:=I) i)
-        (restrict_surjective i) (V i)
+        simpa [finrank_pi,U] using codim_comap (restrict (K:=K) (I:=I) i)
+          (restrict_surjective i) (V i)
       simpa [Core.Algebra.SliceRank.cost,cost,he] using hcost
 
-theorem change_pad (T : (∀ i,I i)→K) :
+theorem change_pad (T : (∀ i,I i)→ K) :
     Core.Algebra.SliceRank.change L (pad T)=pad (change L T) := by
   funext a
-  unfold Core.Algebra.SliceRank.change change pad
-  split <;> simp
+  by_cases h : ∀ i,(a i).1=i
+  · simp only [Core.Algebra.SliceRank.change,change,pad,dif_pos h]
+  · simp only [Core.Algebra.SliceRank.change,change,pad,dif_neg h,map_zero]
 
-theorem change_padSpace (W : Submodule K ((∀ i,I i)→K)) :
+theorem change_padSpace (W : Submodule K ((∀ i,I i)→ K)) :
     (changeSpace L W).map padLinear =
       TruthMines.Results.SharpInseparableSlice.changeSpace L (padSpace W) := by
   unfold changeSpace TruthMines.Results.SharpInseparableSlice.changeSpace padSpace

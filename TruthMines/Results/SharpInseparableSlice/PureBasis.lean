@@ -89,7 +89,7 @@ theorem exists_monomial_basis (p r : ℕ) [Fact p.Prime] [CharP K p]
       obtain ⟨t,ht⟩ := hpow z
       exact ⟨algebraMap F L t,ht.trans (IsScalarTower.algebraMap_apply F L K t)⟩
     obtain ⟨a,b,hb⟩ := ih L hLpow hL
-    let A : Fin (r+1)→K := Fin.cons x a
+    let A : Fin (r+1)→ K := Fin.cons x a
     let B := (b₀.smulTower b).reindex (headTail r p)
     refine ⟨A,B,fun m => ?_⟩
     change (b₀.smulTower b).reindex (headTail r p) m=monomial A m
@@ -155,12 +155,12 @@ theorem imperfection_degree_extension (L : Type) [Field L] [Algebra K L]
 
 /-- The coefficient expansion of a restricted monomial family, with
 the ground coefficients written as actual q-th powers. -/
-def expansion {r q : ℕ} (a : Fin r→K) (c : (Fin r→Fin q) → K) : K :=
+def expansion {r q : ℕ} (a : Fin r→ K) (c : (Fin r→ Fin q) → K) : K :=
   ∑ m, c m ^ q * monomial a m
 
 theorem exists_p_expansion (p r : ℕ) [Fact p.Prime] [CharP K p]
     (h : finrank (powerSubfield K p) K=p^r) :
-    ∃ a : Fin r→K, Function.Bijective (expansion (q:=p) a) := by
+    ∃ a : Fin r→ K, Function.Bijective (expansion (q:=p) a) := by
   obtain ⟨a,b,hb⟩ := exists_monomial_basis p r (powerSubfield K p)
     (fun x => ⟨frobEquiv K p x,rfl⟩) h
   let e := frobEquiv K p
@@ -181,7 +181,7 @@ theorem exists_p_expansion (p r : ℕ) [Fact p.Prime] [CharP K p]
 /-- Split a digit of size `q*p` into a low base-`p` digit and a
 high base-`q` digit, simultaneously in every coordinate. -/
 def digitEquiv (r p q : ℕ) :
-    (Fin r→Fin p) × (Fin r→Fin q) ≃ (Fin r→Fin (q*p)) where
+    (Fin r→ Fin p) × (Fin r→ Fin q) ≃ (Fin r→ Fin (q*p)) where
   toFun z i := finProdFinEquiv (z.2 i,z.1 i)
   invFun m := (fun i => (finProdFinEquiv.symm (m i)).2,
     fun i => (finProdFinEquiv.symm (m i)).1)
@@ -190,20 +190,20 @@ def digitEquiv (r p q : ℕ) :
     funext i
     exact finProdFinEquiv.apply_symm_apply (m i)
 
-theorem digitEquiv_val {r p q : ℕ} (m : Fin r→Fin p) (n : Fin r→Fin q) (i : Fin r) :
+theorem digitEquiv_val {r p q : ℕ} (m : Fin r→ Fin p) (n : Fin r→ Fin q) (i : Fin r) :
     ((digitEquiv r p q (m,n)) i).val = (n i).val*p+(m i).val := by
   change (m i).val+p*(n i).val=(n i).val*p+(m i).val
   ac_rfl
 
-private theorem monomial_digits {r p q : ℕ} (a : Fin r→K)
-    (m : Fin r→Fin p) (n : Fin r→Fin q) :
+private theorem monomial_digits {r p q : ℕ} (a : Fin r→ K)
+    (m : Fin r→ Fin p) (n : Fin r→ Fin q) :
     monomial a (digitEquiv r p q (m,n)) =
       monomial a m * monomial a n ^p := by
   simp only [monomial,digitEquiv_val,pow_add,pow_mul,prod_mul_distrib,← Finset.prod_pow]
   ring
 
 private theorem expansion_iterate {r p q : ℕ} [Fact p.Prime] [CharP K p]
-    (a : Fin r→K) (c : (Fin r→Fin (q*p))→K) :
+    (a : Fin r→ K) (c : (Fin r→ Fin (q*p))→ K) :
     expansion a c =
       expansion (q:=p) a (fun m => expansion (q:=q) a (fun n => c (digitEquiv r p q (m,n)))) := by
   unfold expansion
@@ -219,13 +219,13 @@ private theorem expansion_iterate {r p q : ℕ} [Fact p.Prime] [CharP K p]
 /-- Iterating the p-basis expansion gives unique expansions for every
 power q=p^e, with exactly the same generators. -/
 theorem expansion_pow {r p : ℕ} [Fact p.Prime] [CharP K p]
-    (a : Fin r→K) (h : Function.Bijective (expansion (q:=p) a)) (e : ℕ) :
+    (a : Fin r→ K) (h : Function.Bijective (expansion (q:=p) a)) (e : ℕ) :
     Function.Bijective (expansion (q:=p^e) a) := by
   induction e with
   | zero =>
     change Function.Bijective (expansion (q:=1) a)
-    letI : Unique (Fin r→Fin 1) := inferInstance
-    have he (c : (Fin r→Fin 1)→K) : expansion a c=c default := by
+    letI : Unique (Fin r→ Fin 1) := inferInstance
+    have he (c : (Fin r→ Fin 1)→ K) : expansion a c=c default := by
       simp [expansion,monomial,Fin.eq_zero]
     refine ⟨fun c c' hh => funext fun m => ?_,fun y => ⟨fun _ => y,he _⟩⟩
     rw [he c,he c'] at hh
@@ -243,7 +243,7 @@ theorem expansion_pow {r p : ℕ} [Fact p.Prime] [CharP K p]
     · intro y
       obtain ⟨b,hb⟩ := h.2 y
       choose c hc using fun m => ih.2 (b m)
-      let f (z : Fin r→Fin (p^e*p)) := c (E.symm z).1 (E.symm z).2
+      let f (z : Fin r→ Fin (p^e*p)) := c (E.symm z).1 (E.symm z).2
       refine ⟨f,?_⟩
       rw [expansion_iterate]
       simpa [f,E,hc] using hb

@@ -21,7 +21,7 @@ noncomputable section
 
 variable {K L I : Type} [Field K] [Field L] [Algebra K L] [Fintype I] {N : ℕ}
 
-abbrev Blocks (K I : Type) (N : ℕ) := Fin N→I→K
+abbrev Blocks (K I : Type) (N : ℕ) := Fin N→ I→ K
 
 def blockLayer (H : Submodule K (Blocks K I N)) (j : ℕ) :
     Submodule K (Blocks K I N) where
@@ -35,13 +35,13 @@ def blockLayer (H : Submodule K (Blocks K I N)) (j : ℕ) :
     exact ⟨H.smul_mem c ha,fun i hi => by simp [ha' i hi]⟩
 
 def topMap (H : Submodule K (Blocks K I N)) (j : Fin N) :
-    blockLayer H (j.val+1) →ₗ[K] (I→K) :=
+    blockLayer H (j.val+1) →ₗ[K] (I→ K) :=
   (LinearMap.proj j).comp (blockLayer H (j.val+1)).subtype
 
-def lead (H : Submodule K (Blocks K I N)) (j : Fin N) : Submodule K (I→K) :=
+def lead (H : Submodule K (Blocks K I N)) (j : Fin N) : Submodule K (I→ K) :=
   LinearMap.range (topMap H j)
 
-theorem lead_lift (H : Submodule K (Blocks K I N)) (j : Fin N) {x : I→K}
+theorem lead_lift (H : Submodule K (Blocks K I N)) (j : Fin N) {x : I→ K}
     (hx : x∈lead H j) :
     ∃ p∈H, p j=x ∧ ∀ t : Fin N, j<t → p t=0 := by
   obtain ⟨p,hp⟩ := hx
@@ -101,7 +101,7 @@ theorem lead_rank_sum (H : Submodule K (Blocks K I N)) :
     _ = finrank K (blockLayer H N) := ht N le_rfl
     _ = finrank K H := by rw [htop]
 
-def blocksEquiv (b : Basis (Fin N) K L) : (I→L) ≃ₗ[K] Blocks K I N where
+def blocksEquiv (b : Basis (Fin N) K L) : (I→ L) ≃ₗ[K] Blocks K I N where
   toFun x j i := b.equivFun (x i) j
   invFun x i := b.equivFun.symm (fun j => x j i)
   left_inv x := by funext i; simp
@@ -111,18 +111,18 @@ def blocksEquiv (b : Basis (Fin N) K L) : (I→L) ≃ₗ[K] Blocks K I N where
   map_add' x y := by funext j i; simp
   map_smul' a x := by funext j i; simp
 
-def allBlocks (b : Basis (Fin N) K L) (U : Submodule L (I→L)) :
+def allBlocks (b : Basis (Fin N) K L) (U : Submodule L (I→ L)) :
     Submodule K (Blocks K I N) :=
   (U.restrictScalars K).map (blocksEquiv b).toLinearMap
 
-def leading (b : Basis (Fin N) K L) (U : Submodule L (I→L)) (j : Fin N) :
-    Submodule K (I→K) :=
+def leading (b : Basis (Fin N) K L) (U : Submodule L (I→ L)) (j : Fin N) :
+    Submodule K (I→ K) :=
   lead (allBlocks b U) j
 
-def codim {F : Type} [Field F] (U : Submodule F (I→F)) : ℕ :=
+def codim {F : Type} [Field F] (U : Submodule F (I→ F)) : ℕ :=
   Fintype.card I-finrank F U
 
-theorem codim_sum (b : Basis (Fin N) K L) (U : Submodule L (I→L)) :
+theorem codim_sum (b : Basis (Fin N) K L) (U : Submodule L (I→ L)) :
     (∑ j, codim (leading b U j))=N*codim U := by
   letI : FiniteDimensional K L := b.finiteDimensional_of_finite
   have hdim : finrank K L=N := by rw [finrank_eq_card_basis b,Fintype.card_fin]
@@ -141,8 +141,8 @@ theorem codim_sum (b : Basis (Fin N) K L) (U : Submodule L (I→L)) :
 
 /-- A ground-field leading vector has an actual lift, with zero
 coefficients in strictly higher positions. -/
-theorem leading_lift (b : Basis (Fin N) K L) (U : Submodule L (I→L)) (j : Fin N)
-    {x : I→K} (hx : x∈leading b U j) :
+theorem leading_lift (b : Basis (Fin N) K L) (U : Submodule L (I→ L)) (j : Fin N)
+    {x : I→ K} (hx : x∈leading b U j) :
     ∃ v∈U, (∀ i,b.equivFun (v i) j=x i) ∧
       ∀ t : Fin N, j<t → ∀ i,b.equivFun (v i) t=0 := by
   obtain ⟨a,ha,haj,hat⟩ := lead_lift (allBlocks b U) j hx
@@ -157,9 +157,9 @@ variable {d : ℕ} [NeZero d]
 selection whenever the top basis product has the asserted coefficient
 and all strictly lower products have zero coefficient there. -/
 theorem leading_vanishing (b : Basis (Fin N) K L)
-    (T : (Fin d→I)→K) (U : Box (Fin d) I L)
-    (hU : Vanishes (change L T) U) (k : Fin d→Fin N) (top : Fin N)
-    (hprod : ∀ t : Fin d→Fin N, (∀ i,t i≤ k i) →
+    (T : (Fin d→ I)→ K) (U : Box (Fin d) I L)
+    (hU : Vanishes (change L T) U) (k : Fin d→ Fin N) (top : Fin N)
+    (hprod : ∀ t : Fin d→ Fin N, (∀ i,t i≤ k i) →
       b.equivFun (∏ i,b (t i)) top=(if t=k then 1 else 0)) :
     Vanishes T (fun i => leading b (U i) (k i)) := by
   classical
@@ -178,7 +178,7 @@ theorem leading_vanishing (b : Basis (Fin N) K L)
     simp only [change,hexpand,Fintype.prod_sum,mul_sum,map_sum]
     apply sum_congr rfl
     intro j _
-    have hterm (t : Fin d→Fin N) :
+    have hterm (t : Fin d→ Fin N) :
         f (algebraMap K L (T j) * ∏ i, c i (j i) (t i) • b (t i)) =
           (T j * ∏ i,c i (j i) (t i)) * f (∏ i,b (t i)) := by
       simp only [Algebra.smul_def,prod_mul_distrib,← map_prod,← map_mul]

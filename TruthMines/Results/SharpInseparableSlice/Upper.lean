@@ -36,7 +36,7 @@ theorem mesh_limit (hd : 0<d) :
 
 theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
     (hd : 3≤ d) (hr : finrank (powerSubfield K p) K=p^r)
-    (I : Type) [Fintype I] (W : Submodule K ((Fin d→I)→K)) :
+    (I : Type) [Fintype I] (W : Submodule K ((Fin d→ I)→ K)) :
     (commonRank W : ℝ)≤((d:ℝ)/tailVolume d r)*(commonRank (changeSpace E W):ℝ) := by
   classical
   obtain ⟨U,hU,hcost⟩ := Common.optimal (changeSpace E W)
@@ -65,9 +65,9 @@ theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
       exact ⟨⟨x,hr⟩,rfl⟩
     choose V hV hVembed using fun i => descend (K:=R) (U i) (hentries i)
     have hcostV : cost V=cost U := sum_congr rfl (fun i _ => hV i)
-    have hVan (T : (Fin d→I)→L) (hT : T∈changeSpace L W) :
+    have hVan (T : (Fin d→ I)→ L) (hT : T∈changeSpace L W) :
         Vanishes (change R T) V := by
-      let f : ((Fin d→I)→L) →ₗ[L] ((Fin d→I)→R) :=
+      let f : ((Fin d→ I)→ L) →ₗ[L] ((Fin d→ I)→ R) :=
         { toFun := change R
           map_add' := by intro x y; funext j; simp [change]
           map_smul' := by intro c x; funext j; simp [change,Algebra.smul_def] }

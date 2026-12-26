@@ -21,7 +21,7 @@ noncomputable section
 variable {K L I : Type} [Field K] [Field L] [Algebra K L] [Fintype I]
   {d r q : ℕ} [NeZero d]
 
-private def asDigit (hq : 0<q) (x : Low d r (q-1)) : Fin r→Fin q :=
+private def asDigit (hq : 0<q) (x : Low d r (q-1)) : Fin r→ Fin q :=
   fun j => ⟨(x.val j).val,by have h := (x.val j).isLt; omega⟩
 
 private def lowIndex (hq : 0<q) : Low d r (q-1) ↪ Fin (q^r) where
@@ -45,9 +45,9 @@ private theorem lowIndex_exponents (hq : 0<q) (X : Good d r (q-1)) (j : Fin r) :
 /-- The finite loss inequality with the exact lower-tail cardinality.
 It holds for every coefficient space in every order at least three. -/
 theorem finite_bound (hd : 3≤ d) (hq : 0<q)
-    (a : Fin r→K) (u : Fin r→L) (hu : ∀ j,u j^q=algebraMap K L (a j))
-    (B : Basis (Fin r→Fin q) K L) (hB : ∀ z,B z=PureBasis.monomial u z)
-    (W : Submodule K ((Fin d→I)→K)) :
+    (a : Fin r→ K) (u : Fin r→ L) (hu : ∀ j,u j^q=algebraMap K L (a j))
+    (B : Basis (Fin r→ Fin q) K L) (hB : ∀ z,B z=PureBasis.monomial u z)
+    (W : Submodule K ((Fin d→ I)→ K)) :
     (commonRank W : ℝ)*fraction d r (q-1) ≤
       (commonRank (changeSpace L W) : ℝ) := by
   classical
@@ -62,7 +62,7 @@ theorem finite_bound (hd : 3≤ d) (hq : 0<q)
       (commonRank W : ℝ)≤∑ i,f i (project X i) := by
     let k (i : Fin d) := lowIndex hq (project X i)
     obtain ⟨top,htop⟩ := product_leading hq a u hu B hB k (lowIndex_exponents hq X)
-    have hV (T : (Fin d→I)→K) (hT : T∈W) :
+    have hV (T : (Fin d→ I)→ K) (hT : T∈W) :
         Vanishes T (fun i => leading b (U i) (k i)) :=
       leading_vanishing b T U
         (hU _ (Submodule.subset_span ⟨T,hT,rfl⟩)) k top htop

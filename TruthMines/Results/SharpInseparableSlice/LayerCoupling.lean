@@ -54,6 +54,10 @@ theorem mat_nonempty (hs : ∑ i, s i = r*M) : Nonempty (Mat r M s) := by
     rw [e.sum_comp (fun z : Fin r × Fin M => if z.1=j then (1:ℕ) else 0)]
     rw [Fintype.sum_prod_type]
     simp
+    have he (x : Fin r) : (if x=j then (univ : Finset (Fin M)) else ∅).card =
+        if x=j then M else 0 := by split_ifs <;> simp
+    simp_rw [he]
+    simp
   let x (i : I) : Row r M (s i) :=
     ⟨fun j => ⟨A i j,Nat.lt_succ_of_le
       ((single_le_sum (f := fun i => A i j) (fun _ _ => Nat.zero_le _) (mem_univ i)).trans_eq (hcol j))⟩,
@@ -87,17 +91,18 @@ private theorem widths_of_pair (b : I → ℕ) (hb : ∑ i, b i = 2*M) :
       have hca := hcap a
       by_cases hia : i=a
       · subst i
-        unfold width lower
+        change b a-2*(b a-M)≤ M-(b a-M)
         omega
       · have hi := hothers i hia
-        unfold width lower
+        change b i-2*(b i-M)≤ M-(b a-M)
         omega
     · have hg (j : I) : b j ≤ M := by
         by_contra! h'
         exact h ⟨j,h'⟩
       have hl (j : I) : lower M (b j)=0 := Nat.sub_eq_zero_of_le (hg j)
       simpa [width,hl] using hg i
-  · omega
+  · change (∑ i,width M (b i))=2*(M-∑ i,lower M (b i))
+    omega
 
 private theorem mass_ext {A : Type*} [Fintype A] {μ ν : A → ℝ}
     (h : ∀ g : A → ℝ, (∑ a, μ a*g a) = ∑ a, ν a*g a) : μ=ν := by
@@ -135,7 +140,7 @@ theorem pair_update (hm : 2 ≤ Fintype.card I) (X : Mat r M s) (j k : Fin r) :
     let y (i : I) := redistribute (row X i) hjk (a e i)
     have hj : ∑ i, val (y i) j = M := by
       simp only [y,redistribute_first]
-      change (∑ i, l i+(a e i).val)=M
+      change (∑ i, (l i+(a e i).val))=M
       rw [sum_add_distrib]
       have he : (∑ i,(a e i).val)=D := (hw2 e.val e.prop).1
       rw [he]
@@ -152,7 +157,7 @@ theorem pair_update (hm : 2 ≤ Fintype.card I) (X : Mat r M s) (j k : Fin r) :
         change 2*l i+h i=b i at hh
         have ha := Nat.lt_succ_iff.mp (a e i).isLt
         omega
-      change (∑ i, b i-(l i+(a e i).val))=M
+      change (∑ i, (b i-(l i+(a e i).val)))=M
       rw [sum_tsub_distrib _ (fun i _ => hle i),hb,sum_add_distrib]
       have hs : (∑ i, (a e i).val)=D := (hw2 e.val e.prop).1
       omega
@@ -180,17 +185,19 @@ theorem pair_update (hm : 2 ≤ Fintype.card I) (X : Mat r M s) (j k : Fin r) :
     (∑ e : ↑F, μ e * g (row (f e) i)) =
         ∑ e ∈ F, w e * g₀ (e i) := by
       simp only [Function.comp_apply,he,μ]
-      rw [← F.attach_eq_univ,F.sum_attach]
+      rw [← F.attach_eq_univ]
+      exact F.sum_attach (fun e => w e*g₀ (e i))
     _ = prefixSum g₀ (h i) / (h i+1 : ℝ) := hw3 i g₀
     _ = ∑ a : Fin (h i+1), uniform (Fin (h i+1)) a *
           g (redistribute (row X i) hjk a) := by
       unfold prefixSum
       rw [← Fin.sum_univ_eq_sum_range]
-      simp only [uniform,Fintype.card_fin,← div_eq_inv_mul,← sum_div]
+      simp only [uniform,Fintype.card_fin,Nat.cast_add,Nat.cast_one,← div_eq_inv_mul,← sum_div]
       congr 1
       apply sum_congr rfl
       intro a _
-      simp [g₀,a.isLt]
+      unfold g₀
+      rw [dif_pos a.isLt]
 
 /-- Uniform marginals on prescribed row-sum layers, with every column
 sum equal to its capacity. -/
@@ -214,8 +221,12 @@ theorem exists_uniform_layers (hr : 0 < r) (hm : 2 ≤ Fintype.card I)
   have hcompat (i : I) (X : Mat r M s) :
       push (fun Y => row Y i) (K X) = rowKernel (row X i) := by
     funext y
-    unfold push K rowKernel
-    simp_rw [ite_div,zero_div,ite_sum_zero]
+    unfold push rowKernel
+    have he (Y : Mat r M s) : (if row Y i=y then K X Y else 0) =
+        (∑ a : Fin r × Fin r, if row Y i=y then P X a.1 a.2 Y else 0) /
+          (Fintype.card (Fin r × Fin r) : ℝ) := by
+      by_cases h : row Y i=y <;> simp [h,K]
+    simp_rw [he]
     rw [← sum_div,sum_comm]
     congr 1
     apply sum_congr rfl

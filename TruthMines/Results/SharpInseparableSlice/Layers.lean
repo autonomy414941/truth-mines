@@ -91,7 +91,7 @@ def redistribute (x : Row r M s) {j k : Fin r} (hjk : j ≠ k)
     have hij := (mem_erase.mp (mem_erase.mp hi).2).1
     simp only [y,if_neg hik,if_neg hij,val]
   have hyj : (y j).val=v := by simp only [y,if_pos rfl]
-  have hyk : (y k).val=w := by simp only [y,if_neg (Ne.symm hjk),if_pos rfl]
+  have hyk : (y k).val=w := by simp only [y,if_neg (Ne.symm hjk),if_pos rfl,if_true]
   rw [hother,hyj,hyk]
   have hbw : v+w=b := by dsimp [v,w]; omega
   dsimp [b,pairTotal] at hbw

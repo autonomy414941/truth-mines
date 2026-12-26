@@ -24,10 +24,10 @@ noncomputable section
 variable {K L E I : Type} [Field K] [Field L] [Field E] [Algebra K L]
   [Algebra K E] [Fintype I] {d : ℕ} [NeZero d]
 
-abbrev mult (D : L→ₗ[K]K) (b : Basis I K L) : (Fin d→I)→K :=
+abbrev mult (D : L→ₗ[K]K) (b : Basis I K L) : (Fin d→ I)→ K :=
   TruthMines.Results.SliceProduct.mult (Fin d) D b
 
-theorem eval_mult (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→I→K) :
+theorem eval_mult (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→ I→ K) :
     form (mult D b) x = D (∏ i,b.equivFun.symm (x i)) := by
   simp only [Basis.equivFun_symm_apply,Fintype.prod_sum,map_sum,form,
     TruthMines.Results.SliceProduct.mult]
@@ -138,8 +138,8 @@ theorem ground_full (hd : 2≤ d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K 
   rw [finrank_pi] at hjle hkle
   omega
 
-theorem rank_pos_of_eval {F : Type} [Field F] (T : (Fin d→I)→F)
-    (x : Fin d→I→F) (hx : form T x≠0) : 0<sliceRank T := by
+theorem rank_pos_of_eval {F : Type} [Field F] (T : (Fin d→ I)→ F)
+    (x : Fin d→ I→ F) (hx : form T x≠0) : 0<sliceRank T := by
   by_contra! h
   obtain ⟨U,hU,hc⟩ := Core.Algebra.SliceRank.optimal T
   have he (i : Fin d) : U i=⊤ := by
@@ -157,15 +157,15 @@ variable {A : Type} [CommRing A] [Algebra E A] {r q : ℕ}
 
 /-- High total-degree layers kill every product of d members. The
 quotient is spanned by the genuine bounded low-tail monomials. -/
-theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→A) (hs : ∀ i,s i^q=0)
-    (f : (I→E)→ₗ[E]A) (hf : ∀ x,f x∈Algebra.adjoin E (Set.range s)) :
-    ∃ U : Submodule E (I→E), Leading.codim U≤ Fintype.card (Low d r (q-1)) ∧
-      ∀ x : Fin d→I→E, (∀ i,x i∈U) → ∏ i,f (x i)=0 := by
+theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→ A) (hs : ∀ i,s i^q=0)
+    (f : (I→ E)→ₗ[E]A) (hf : ∀ x,f x∈Algebra.adjoin E (Set.range s)) :
+    ∃ U : Submodule E (I→ E), Leading.codim U≤ Fintype.card (Low d r (q-1)) ∧
+      ∀ x : Fin d→ I→ E, (∀ i,x i∈U) → ∏ i,f (x i)=0 := by
   classical
   let t := r*(q-1)/d+1
   let H := layer E s t
   let g := H.mkQ.comp f
-  let b : Low d r (q-1)→A ⧸ H := fun a => H.mkQ (word s fun i => (a.val i).val)
+  let b : Low d r (q-1)→ A ⧸ H := fun a => H.mkQ (word s fun i => (a.val i).val)
   let B := Submodule.span E (Set.range b)
   have hr : LinearMap.range g≤ B := by
     rintro _ ⟨x,rfl⟩
@@ -234,7 +234,7 @@ private theorem extended_eval (D : L→ₗ[K]K) (x : E) (y : L) :
     extended (E:=E) D (x ⊗ₜ[K] y)=algebraMap K E (D y)*x := by
   simp [extended,Algebra.smul_def]
 
-private theorem extended_form (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→I→E) :
+private theorem extended_form (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→ I→ E) :
     form (change E (mult D b)) x =
       extended D (∏ i,assemble E ((Algebra.TensorProduct.includeRight : L→ₐ[K]E⊗[K]L) ∘ b) (x i)) := by
   simp only [form,change,TruthMines.Results.SliceProduct.mult,assemble,
@@ -256,7 +256,7 @@ variable {p r : ℕ} [Fact p.Prime] [CharP K p] [CharP E p]
 vectors, and retain positive rank after extension. -/
 theorem witness [IsAlgClosed E] (hd : 3≤ d)
     (hr : finrank (powerSubfield K p) K=p^r) (e : ℕ) :
-    ∃ T : (Fin d→Fin ((p^e)^r))→K,
+    ∃ T : (Fin d→ Fin ((p^e)^r))→ K,
       (p^e)^r≤ sliceRank T ∧ 0<sliceRank (change E T) ∧
       sliceRank (change E T)≤ d*Fintype.card (Low d r (p^e-1)) := by
   classical
@@ -296,7 +296,7 @@ theorem witness [IsAlgClosed E] (hd : 3≤ d)
   have hBmem (j : Fin (q^r)) : right (b j)∈S := by
     rw [b,orderedBasis_apply,hB,monomial,map_prod]
     exact S.prod_mem fun i _ => by rw [map_pow]; exact S.pow_mem (huS i) _
-  have hf (x : Fin (q^r)→E) : f x∈S :=
+  have hf (x : Fin (q^r)→ E) : f x∈S :=
     S.sum_mem fun j _ => S.smul_mem (hBmem j) (x j)
   obtain ⟨U,hU,hzero⟩ := high_space (d:=d) (NeZero.pos d) hq shift hShift f hf
   refine ⟨T,hground,hpos,sliceRank_le ⟨fun _ => U,?_ ,?_⟩⟩
@@ -311,7 +311,7 @@ matching-volume lower constant. -/
 theorem lower [IsAlgClosed E] (hd : 3≤ d)
     (hr : finrank (powerSubfield K p) K=p^r)
     (c : ℝ) (hc : c<1/((d:ℝ)*tailVolume d r)) :
-    ∃ (N : ℕ) (T : (Fin d→Fin N)→K), 0<N ∧
+    ∃ (N : ℕ) (T : (Fin d→ Fin N)→ K), 0<N ∧
       0<sliceRank (change E T) ∧ c*(sliceRank (change E T):ℝ)<(sliceRank T:ℝ) := by
   have hd' : 0<(d:ℝ) := by exact_mod_cast NeZero.pos d
   have hV := tail_pos (r:=r) (NeZero.pos d)
