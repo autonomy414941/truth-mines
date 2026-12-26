@@ -25,25 +25,11 @@ local notation "j" => productInclusion I s
 local notation "sT" => (p) ≫ s
 local notation "Δ" => CycleDimensionFunction.ofField (sT)
 
-theorem time_generic_in_basicOpen (η : genericPoints (T)) : η.val ∈ (T).basicOpen (t) := by
-  have hz := coheight_eq_zero_of_component_generic η.prop
-  letI : Ring.KrullDimLE 0 ((T).presheaf.stalk η.val) :=
-    krullDimLE_of_coheight_le (by simpa using hz.le)
-  letI : IsArtinianRing ((T).presheaf.stalk η.val) := isArtinianRing_iff_krullDimLE_zero.mpr ‹_›
-  exact ((T).mem_basicOpen (t) η.val trivial).2
-    (IsArtinianRing.isUnit_of_mem_nonZeroDivisors (timeSection_germ_regular I η.val))
+theorem time_generic_in_basicOpen (η : genericPoints (T)) : η.val ∈ (T).basicOpen (t) :=
+  regular_mem_basicOpen_generic (t) η (timeSection_germ_regular I η.val)
 
-theorem time_generic_component_ne (η : genericPoints (T)) : (pointClosure (T) η.val).inclusion.appTop (t) ≠ 0 := by
-  let W := pointClosure (T) η.val
-  have hy : W.inclusion (genericPoint W.carrier) ∈ (T).basicOpen (t) := by
-    rw [pointClosure_generic]
-    exact time_generic_in_basicOpen I η
-  have hy' : genericPoint W.carrier ∈ W.carrier.basicOpen (W.inclusion.appTop (t)) := by
-    rw [←Scheme.preimage_basicOpen_top]
-    exact hy
-  intro h
-  rw [h,Scheme.basicOpen_zero] at hy'
-  exact hy'
+theorem time_generic_component_ne (η : genericPoints (T)) : (pointClosure (T) η.val).inclusion.appTop (t) ≠ 0 :=
+  regular_component_ne (t) η (timeSection_germ_regular I η.val)
 
 theorem deformation_generic_degree (n : ℤ) (hx : fundamentalCycle X ∈ degreeCycles (.ofField s) n)
     (η : genericPoints (T)) : (Δ).dim η.val = n+1 := by
