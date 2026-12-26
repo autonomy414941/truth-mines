@@ -1,0 +1,296 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,lmodern,microtype,array,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Log-free density from a prime-power second moment}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2.7pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Log-free density\enspace / \enspace Proof note}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+{\color{pine}\LARGE\bfseries Log-free density from a prime-power\\[2pt] second moment\par}
+
+\medskip
+\textit{For a fixed degree-\(d\) Euler product with a family of entire twists,
+we obtain a zero-density estimate with slope \(d+\varepsilon\) in the joint
+conductor and height budget. A multiplicative weight depending on a Fourier
+frequency and a common dilation of two Riesz cutoffs remove the losses at
+real part one.}
+
+\subsection*{\color{pine}Analytic class}\label{analytic-class}
+
+Fix an integer \(d\ge1\) and two multiplicative sequences \(a,b\) with Dirichlet convolution \(a*b=\delta_1\), \(b(p^k)=0\) for \(k>d\) and \(\sum_{n\ge1}|a(n)|^2 n^{-1-u}<\infty\) for each \(u>0\). Take a set \(\mathcal X\) of primitive Dirichlet characters, each at its own conductor \(q_\chi\). For every \(\chi\in\mathcal X\) assume an entire function \(\Lambda_\chi\) with
+
+\[
+ \Lambda_\chi(s)=\omega_\chi\overline{\Lambda_\chi(1-\bar s)},\qquad
+ |\omega_\chi|=1,\qquad
+ L_\chi(s)=\Lambda_\chi(s)Q_\chi^{-s/2}
+   \prod_{j=1}^d\Gamma_{\mathbb R}(s+\kappa_{\chi,j})^{-1}.
+\]
+
+Here \(0<Q_\chi\ll_{\mathcal F}q_\chi^d\), \(\Gamma_{\mathbb R}(s)=\pi^{-s/2}\Gamma(s/2)\), and the shifts belong to a fixed finite set with real parts greater than \(-1/2\). Each \(L_\chi\) has finite order individually and equals \(\sum_{n\ge1}a(n)\chi(n)n^{-s}\) on \(\Re s>1\). Denote this fixed family by \(\mathcal F\).
+
+Write \(\mathcal N(\sigma,T)\) for the sum of the analytic orders of \(\Lambda_\chi\) over pairs \((\chi,\rho)\) with
+
+\[
+ \chi\in\mathcal X,\qquad \sigma\le\Re\rho\le1,\qquad
+ q_\chi(1+|\Im\rho|)\le T.
+\]
+
+Equivalently, take the supremum over finite sets of such pairs. There are only finitely many characters at bounded conductor. Each ordinary series starts with \(1\), and a nonzero entire function has finitely many zeros in each compact set.
+
+Assume in addition that, for some \(A\ge1\) and every \(R>0\),
+
+\[
+ \sum_{\substack{p\ \mathrm{prime},\ k\ge1\\ k\log p\le R}}
+ \frac{(|a(p^k)|^2+|b(p^k)|^2)\,k\log p}{p^k}\le AR .
+ \tag{1}
+\]
+
+\textbf{Theorem.} For every fixed \(\sigma_0>3/4\) and \(\varepsilon>0\), uniformly on \(T\ge2\), \(\sigma_0\le\sigma\le1\),
+
+\[
+ \mathcal N(\sigma,T)\ll_{\mathcal F,\sigma_0,\varepsilon}
+          T^{(d+\varepsilon)(1-\sigma)} .
+ \tag{2}
+\]
+
+In particular all twists in the conductor-height budget together have \(O(\exp((d+\varepsilon)H))\) zeros with \(1-\beta\le H/\log T\) in this range. There is no loss growing with \(T\) at bounded \(H\). The conclusion allows isolated zeros.
+
+\subsection*{\color{pine}Cuspidal specialization and context}\label{cuspidal-specialization-and-context}
+
+For example take the weight-twelve discriminant form, \(a(n)=\tau_\Delta(n)n^{-11/2}\) and the reciprocal Euler factor \(1-a(p)X+X^2\). The classical twist theorem gives all primitive Dirichlet twists with \(Q_\chi=q_\chi^2\) and shifts \(11/2,13/2\). Deligne's bound and the elementary Chebyshev upper estimate suffice for (1). This already gives an infinite family.
+
+More generally let \(\pi\) be a fixed unitary cuspidal representation of \(\mathrm{GL}_d/\mathbb Q\), \(d\ge2\). For the standard analytic theory and local bounds see Humphries and Thorner \cite[\S 3]{HT}. The shifts vary only by archimedean parity. To handle all primitive twists, at each prime of the level consider the inertia action on \(\ker N\) in the local Weil--Deligne parameter. Only finitely many ramified characters on the units have inverse in this finite-image representation, so only finitely many can leave a nontrivial Euler factor. Split \(\chi=\theta\chi'\) by putting exactly the exceptional local components into \(\theta\). This is a finite partition with coprime conductors. For each fixed \(\theta\) use the coefficients of \(\pi\otimes\theta\). Every further ramified component of \(\chi'\) gives local factor one. The unramified components multiply the coefficients in the usual way. Thus the primitive coefficients are exactly \(a(n)\chi'(n)\), the level is \(\ll_{\pi,\theta}q_{\chi'}^d\) and \(q_{\chi'}\le q_\chi\). Within the partition the remaining characters are distinct.
+
+For each fixed base let \(D(s)=L^S(s,\pi\times\tilde\pi)\), suppressing the fixed twist and omitting the finitely many ramified primes. At an unramified prime the Cauchy identity expresses the coefficient \(D(p^k)\) as the sum of squared absolute values of Schur polynomials. The row and column partitions give \(|a(p^k)|^2\) and \(|b(p^k)|^2\) respectively. The two partitions coincide at \(k=1\), so we use their sum bounded by \(2D(p^k)\). This proves the ordinary second moment on the right of one by multiplicativity. For \(s=1+1/R\), \(D_p(s)\) is bounded above uniformly by the local bound \(|\alpha_j(p)|\le p^{\vartheta_d}\) with \(\vartheta_d<1/2\). Since \(p^{k/R}\le e\) in (1), its unramified part is bounded by
+\[
+ 2e\sum_{p\notin S}-D_p'(s)\ll -D'(s)/D(s)\ll R\qquad (R\ge1).
+\]
+The logarithmic coefficients are nonnegative and the last estimate uses the simple pole at one. For \(\log 2\le R<1\) use \(R=1\), and for smaller \(R\) the sum is empty. At ramified primes the same local parameter bound makes the full local sums converge. This proves (1) without a Ramanujan assumption. Applying (2) and summing the finitely many partitions treats all twists. These identifications are classical arguments outside the formal theorem.
+
+\subsection*{\color{pine}A moving norm}\label{a-moving-norm}
+
+Let \(L=\log T\), \(\Delta=1-\sigma\), \(K=L\Delta\). We may take \(T\) sufficiently large in terms of the family and the fixed margins. For \(t\in\mathbb R\) set
+\[
+ h=\frac{1+|t|}{L},\qquad
+ w_h(n)=\prod_{p\mid n}(1-p^{-h}),\qquad
+ B_t(n)=\sum_{rs=n} b(r)r^{it/L}a(s).
+\]
+For each fixed \(D_1>0\) we claim the bounds
+\[
+ \sum_{n\le T^{D_1}}\frac{|B_t(n)|^2}{n w_h(n)}
+       \ll (1+|t|)^{C},\qquad
+ \sum_{n\le T^{D_1}}\frac{w_h(n)}n\ll 1+|t|.
+ \tag{3}
+\]
+Constants and fixed polynomial exponents may depend on \(D_1\) and the family.
+
+For \(k\ge1\) subtract the inverse convolution at \(p^k\). Only \(1\le r\le\min(k,d)\) contribute. The oscillating difference has absolute value at most \(\min(2,rh\log p)\le 4d\,w_h(p)\). Also \(|b(p^r)|^2/p^r\le A\) by (1). With \(u(p^j)=(|a(p^j)|^2+|b(p^j)|^2)/p^j\), Cauchy--Schwarz gives
+\[
+ \frac{|B_t(p^k)|^2}{p^k w_h(p^k)}
+ \ll_{d,A} w_h(p)
+ \left(u(p^k)+\sum_{1\le r\le\min(d,k-1)}u(p^{k-r})\right).
+\]
+When present the term \(r=k\) uses \(a(1)=1\) and is bounded separately. After summation the bracket costs at most \(d+1\) copies of the original sum. For \(k\log p\le1/h\) use \(w_h(p)\le hk\log p\) in (1). Above this, split \(k\log p\) into intervals \((2^j/h,2^{j+1}/h]\), each costing at most \(2A\). Hence the sum of the displayed left side over \(p^k\le T^{D_1}\) is \(O(1+\log(1+|t|))\). Multiplicativity and \(1+x\le e^x\) prove the first estimate. For the second, \(w_h*(n\mapsto n^{-h})=1\) pointwise on positive integers, where the right hand side denotes the constant sequence. Rankin's trick gives
+\[
+ \sum_{n\le T^{D_1}}\frac{w_h(n)}n
+ \le e^{D_1}\frac{\zeta(1+1/L)}{\zeta(1+1/L+h)}
+ \ll (1+L)(1/L+h)\ll1+|t|.
+\]
+
+Take a fixed smooth compactly supported real function \(P\) on \(\mathbb R\), valued in \([0,1]\), equal to one on \([-1,1]\) and zero off \([-2,2]\). For a small \(a_0>0\) let
+\[
+ M_\chi(s)=\sum_n b(n)P(\log n/(a_0 L))\chi(n)n^{-s},\qquad
+ c(n)=\sum_{rs=n} b(r)P(\log r/(a_0L))a(s).
+\]
+We have \(c(1)=1\), \(c(n)=0\) if \(1<n\le T^{a_0}\). Fourier inversion of \(P(v/a_0)\) writes \(c(n)=\int f(t)B_t(n)\,dt\) with \(f\) rapidly decreasing. Applying both estimates in (3) by Cauchy--Schwarz and integrating gives the uniform bound
+\[
+ \sum_{n\le T^{D_1}} |c(n)|/n\ll1 .
+ \tag{4}
+\]
+This is also the input for the small-disc argument below.
+
+\subsection*{\color{pine}Detection and local counting by the same product}\label{detection-and-local-counting-by-the-same-product}
+
+Choose \(0<\eta\le1/64\) with \(20\eta\le\varepsilon\). Put
+\[
+ D=d/2+8\eta,\quad a_0=\eta/8,\quad
+ \xi=\frac{\eta}{100(d+1)},\quad D_1=D+a_0,\quad k=3d+5 .
+\]
+For now suppose \(0\le\Delta\le \xi/20\). Write \(V_Z(n)=(1-n/Z)_+^k\) and \(G_\chi=L_\chi M_\chi\). Uniformly for \(T^D\le Z\le T^{D_1}\),
+\(1-\xi/2\le\Re s\le1+\xi/2\) and \(q_\chi(1+|\Im s|)\le 4T\), we have
+\[
+ \sum_n c(n)\chi(n)n^{-s}V_Z(n)=G_\chi(s)+O(T^{-\eta}).
+ \tag{5}
+\]
+
+In fact, on \(-\xi\le\Re w\le 4\) one has
+\(|L_\chi(w)|\ll (q_\chi(1+|\Im w|))^{d(1/2+\xi)}\).
+Use reflection at \(-\xi\), with absolute convergence at \(1+\xi\) uniform by the second moment. For an ordinate \(u\) apply the strip principle on \(-1\le\Re z\le4\) to \(L_\chi(z+1-\xi+iu)/(z+2)^{2d}\). On the left the extra growth with \(\Im z\) is absorbed by the denominator. The right boundary is in the region of absolute convergence. The finite-order bound suffices for the strip principle. Evaluation at real \(z\) gives the claimed bound. Also \(|M_\chi(w)|\ll T^{4a_0}\) for \(\Re w\ge0\) by absolute convergence of the inverse at two. Indeed the reciprocal recurrence expands each \(b(p^k)\) for \(1\le k\le d\) over ordered compositions of \(k\). Padding with trailing zeros bounds \(|b|\) by the \(d\)-fold convolution of \(|a|\). Shift the Mellin integral with kernel \(K_k(z)=k!/[z(z+1)\cdots(z+k)]\) to \(\Re z=\xi-\Re s\). This is a compact subinterval of \((-1,0)\), and the poles crossed consist just of zero. The kernel decay is sufficient by the stated bounds. The error exponent is at most
+\[
+ d(1/2+\xi)+4a_0+D(3\xi/2-1)<-\eta .
+\]
+
+We derive a local count without an estimate for \(L_\chi'/L_\chi\). Consider an interval \(|\gamma-v|\le1/L\) containing an occurrence from the count. For \(B\ge1\) fixed, center a disc at \(s_*=1+B/L+iv\). By (4), (5) and the gap in \(c\),
+\[
+ |G_\chi(s_*)-V_{T^D}(1)|\ll e^{-a_0 B}+T^{-\eta}.
+\]
+Take \(B\) large first. For sufficiently large \(T\), \(|G_\chi(s_*)|\ge1/2\). Put \(r=\Delta+B/L\). Every occurrence in this interval lies in the disc of radius \(2r\), and the larger closed disc of radius \(4r\) lies in the range of (5). Indeed \(B/L\le\xi/20\) for large \(T\), and nonemptiness gives the height bound there. Throughout this larger disc (4) and (5) show
+\[
+ |G_\chi(s)|\ll \exp(4D(K+B)).
+\]
+Each zero of \(\Lambda_\chi\) in the count is a zero of this product of at least the same order. Jensen gives \(O(1+K)\) occurrences. Consequently for any finite list of these zeros with multiplicities respected,
+\[
+ \sup_j\sum_{\ell:\chi_\ell=\chi_j}(1+L|\gamma_j-\gamma_\ell|)^{-2}
+       \ll 1+K.
+ \tag{6}
+\]
+
+\subsection*{\color{pine}The averaged band}\label{the-averaged-band}
+
+For \(0\le v\le1\) define
+\[
+ X_v=T^{a_0(1+v)/2},\qquad Y_v=T^{D+a_0v/2},\qquad
+ H(n)=\int_0^1(V_{Y_v}(n)-V_{X_v}(n))\,dv .
+\]
+Then \(0\le H\le1\), supported on \(n\le T^{D_1}\). At each counted zero \(\rho_j\), (5) has vanishing main term. For the nonconstant coefficients the lower cutoff vanishes by the gap, so
+\[
+ \Re\sum_{n>1}c(n)\chi_j(n)n^{-\rho_j}H(n)
+ \le -1/2
+ \tag{7}
+\]
+for large \(T\) by the uniform convergence \(V_{Y_v}(1)\to1\). The restriction \(n>1\) is applied to the coefficient vector only.
+
+For fixed Fourier frequency \(t\), use the rows
+\[
+ v_j(n)=\sqrt{w_h(n)H(n)}\,\chi_j(n)
+               n^{(1+1/L)/2-\rho_j}
+\]
+including \(n=1\). The extra \(1/L\) places the pole a positive distance from zero even if \(\beta_j=\beta_\ell=1\). Write
+\(w=\rho_j+\bar\rho_\ell-1-1/L\), \(\tau=\Im w\) and take the possibly imprimitive character \(\psi=\chi_j\bar\chi_\ell\) modulo \(q_jq_\ell\). Then \(7/8\le\Re w\le 1-1/L\) for large \(T\). Put
+\[
+ R_h(s)=\sum_n w_h(n)\psi(n)n^{-s}
+       = L(s,\psi)/L(s+h,\psi)\qquad(\Re s>1).
+\]
+This follows from the convolution identity. The finite-order theorem and the disc argument below continue the ratio to \(\Re s>1/2\) with only a possible pole at one for principal \(\psi\). In particular, on \(\Re z=-1/8\),
+\[
+ |R_h(w+z)|\ll T^{a_0/32}(1+|\Im z|)^2.
+\]
+Here use a sufficiently small fixed power for both factors, \(|\tau|\le2T\), and uniformity for all \(h>0\). For clarity, at the ordinate under consideration take the open disc of radius \(3/2\) centered at \(2+iu\) and remove the potential principal pole by multiplying by \(s-1\). Divide the resulting function by its value at the center. It is holomorphic and zero-free there by the finite-order result for Dirichlet characters \cite[Corollary 1.2]{ERH}. On the large disc its modulus is bounded by a polynomial in \(q(2+|u|)\) by the elementary continuation bound and absolute convergence at the center. On a disc of radius \(1/2\) the logarithm vanishing at the center is bounded absolutely by the Euler product. Borel--Carathéodory on an intermediate disc of radius strictly between \(5/4\) and \(3/2\), followed by three circles for that logarithm, gives \(O((1+\log(q(2+|u|)))^\theta)\) on radius \(5/4\) for some fixed \(\theta<1\). This bounds both directions of the ratio of the regularized values by every positive power. For the numerator on the shifted line the distance from one is at least \(1/8\), so removing the pole factor costs a bounded multiple. For the inverse at \(s+h\) multiply by \((s+h-1)/(1+iu)\) in the principal case, a bounded factor when \(\Re(s+h)\le3/2\). Beyond that range use absolute convergence. Here the ordinate \(u\) is that of the shifted argument \(w+z\). Thus the inverse estimate is uniform even through its zero at the principal pole. A principal residue is nonnegative and at most \(1/\zeta(1+h)\le h\), since the omitted local factors contribute \(\prod_{p\mid q}(1-p^{-1})/(1-p^{-1-h})\le1\) and \(\sum_{n\ge1}n^{-1-h}\ge\int_1^\infty u^{-1-h}\,du\).
+
+The row pairing at a fixed \(v\) before averaging is the integral of
+\((Y_v^z-X_v^z)K_k(z)R_h(w+z)\) on \(\Re z=2\) with measure \(dz/(2\pi i)\). Shift to \(-1/8\). The difference removes the singularity at zero. The growth bound for the regularized ratio throughout the intervening strip justifies the shift, and the integral on the new line is \(O(T^{-a_0/32})\) since \(X_v\ge T^{a_0/2}\). The only residue is for equal characters at \(z_*=1-w\). Write \(x=\Re z_*\), so
+\[
+ 1/L\le x\le 2\Delta+1/L,\qquad
+ |K_k(z_*)|\ll |z_*|^{-1}.
+\]
+The complex residue is averaged \textbf{before} taking its absolute value. The two terms share the scale factor
+\[
+ \int_0^1 \exp(a_0 L z_* v/2)\,dv
+ =\frac{\exp(a_0 L z_*/2)-1}{a_0 L z_*/2}.
+\]
+Thus the averaged residue in absolute value is
+\[
+ \ll\frac{h T^{D_1 x}}{L|z_*|^2}
+ \ll (1+|t|)\frac{T^{2D_1\Delta}}{(1+L|\tau|)^2}.
+\]
+Indeed \(L|z_*|\ge\max(1,L|\tau|)\). This calculation also controls repeated zeros with identical ordinates.
+
+Let \(J\) be the length of the list. Sum all pairings with (6) to obtain
+\[
+ \left\|\sum_j v_j\right\|_2^2
+ \ll J\left(J T^{-a_0/32}+(1+|t|)(1+K)T^{2D_1\Delta}\right).
+\]
+The dual column, restricted to \(1<n\le T^{D_1}\), has entries
+\(B_t(n)\sqrt{H(n)/w_h(n)}\,n^{-(1+1/L)/2}\) and norm at most a fixed power of \(1+|t|\) by (3). Sum (7), insert the Fourier representation, apply Cauchy--Schwarz and integrate against \(|f(t)|\). Squaring gives
+\[
+ J^2\ll J\left(J T^{-a_0/32}+(1+K)T^{2D_1\Delta}\right).
+\]
+Absorb the first term. Since \(2D_1+ \eta\le d+\varepsilon\) and \(1+K\ll_\eta e^{\eta K}\), this proves (2) for \(\Delta\le\xi/20\). For larger \(\Delta\) apply the fixed-margin estimate \cite{HD} with additive loss \(\varepsilon\xi/20\). For bounded \(T\) enlarge to the fixed threshold. This completes the proof.
+
+\subsection*{\color{pine}Comparison and scope}\label{comparison-and-scope}
+
+The fixed-margin input is the proved theorem of \emph{Hybrid zero density for entire Euler products by reflection}. It gives \(T^{d(1-\sigma)+\varepsilon}\) throughout \(\sigma\ge\sigma_0>3/4\) without (1). At \(\sigma=1-H/\log T\) that bound still pays \(T^\varepsilon\). The new estimate (2) stays bounded for fixed \(H\). It excludes no member of the specified family and counts all multiplicities.
+
+\begin{itemize}
+\tightlist
+\item
+  Soundararajan and Thorner \cite[Theorem 1.2]{ST} give an individual log-free bound with slope \(10^7 d^3\) in the product of analytic conductor and height. Thorner and Zaman \cite[Theorem 1.2]{TZ} give slope \(10^7 d^4\) over all cuspidal representations up to an analytic conductor cutoff. Both have broader conductor uniformity. Estimate (2) fixes the base coefficients and archimedean data in the sense stated above.
+\item
+  Lemke Oliver and Thorner \cite[Corollary 1.4]{LOT} give a log-free hybrid estimate with an absolute constant times \(d^4\) in a \textbf{rectangular} range \(q_\chi\le H\), \(|\Im\rho|\le H\). For that whole rectangle one may take \(T=H(1+H)\) in (2), giving slope \(2(d+\varepsilon)\) in \(H\). For height or conductor alone the slope is \(d+\varepsilon\). No assertion of effective uniformity in the base is intended.
+\item
+  An \cite[Theorem 1.1]{An} assumes Ramanujan and uniform archimedean bounds. Over the rationals the height slope there is \(d/2+3+\varepsilon\). In particular it is \(4+\varepsilon\) in degree two and can be smaller than \(d+\varepsilon\) in degrees above six. The ranges and assumptions matter.
+\item
+  For a fixed degree-two standard function Cossaboom \cite[Theorems 1.1 and 4.2]{C} gives exponent \(11/20+o(1)\) at \(\sigma=39/50\). On the common cuspidal class the new exponent is \(11/25+11\varepsilon/50\) even after summing the twists in the budget. For holomorphic forms at bounded height, de Faveri \cite[Proposition A.1]{dF} gives conductor power \(66/67\) there before losses. The quotient idea for finite twists of one infinite-order Hecke character with additive exponent loss is in Liu \cite[Lemma 4.3]{L}.
+\end{itemize}
+
+Pintz \cite[Theorem 1 and Corollary 1]{Pintz} already gives the individual power \(2(1-\sigma)+\varepsilon\) for fixed \(\sigma>3/4\) under classical Lindel\"of for zeta, with subpower coefficient and inverse bounds and a critical-line mean square hypothesis. This covers the fixed holomorphic comparison since the input on zeta follows from RH. His result does not remove the additive loss or sum the twists with conductor varying.
+
+For the full rational twist family the power beats the elementary \(O(T^2\log T)\) count for fixed \(\sigma>\max(3/4,1-2/d)\), taking a sufficiently small loss. For a single function the corresponding comparison with \(O(T\log T)\) needs \(\sigma>\max(3/4,1-1/d)\). Thus the full hybrid range is nontrivial by this criterion through degree eight, and the individual range through degree four. The degree-one Dirichlet case is already zero-free here by the finite-order theorem.
+
+There is further overlap for single Selberg-class functions. Pintz \cite[(1.8)]{P24} gives \(\max(2,d)(1-\sigma)+\varepsilon\) for \(\sigma\ge9/10\). Gu and Iskander \cite[Theorem 15.1]{GI} give \(\min(1,\max(3,d)(1-\sigma))+\varepsilon\) for fixed \(\sigma\ge1/2\) up to one. Chen \cite[Theorem 1.1]{Ch} claims GRH for all Dirichlet twists of weight-two newforms among other cases. We make no priority claim on that subclass. The weight-twelve and general Maass examples lie outside its stated scope.
+
+For \(q_\chi\le Q,\ |\Im\rho|\le H,\ H\ge2\), specialize Pascadi and Thorner \cite[Theorems 1.3 and 1.5]{PT} to \(n=1,\ n_0=d\) over \(\mathbb Q\), with \(O(Q^2)\) characters and fixed base \(\pi\). Their bounds are
+\[
+ (Q^{d+10}H^{d+5})^{(1-\sigma)/(3-2\sigma)+o(1)}
+ \quad\text{and}\quad
+ (\max(C_\pi,Q)H)^{585d^3(1-\sigma)}
+\]
+up to constants. Their general results control variation of the base. Here \(T=Q(1+H)\) suffices for the same rectangle. The improvement in degree two applies in both aspects. The preprints cited for comparison are not inputs.
+
+The correlation argument uses GRH for Dirichlet characters, proved via the extended Riemann hypothesis for Dedekind zeta functions. The modules in the repository are
+\begin{center}\small\ttfamily
+TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main\\
+TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.ZeroFree
+\end{center}
+The latter supplies {\small\ttfamily poleFreeLFunction\_ne\_zero}. The target family has no zero-location hypothesis.
+
+The proof of (2) is formalized as \texttt{TruthMines.Results.LogFreeDensity.logFreeDensity}. No extension of the formal result to arbitrary number fields, zero-free half-plane, or central nonvanishing is asserted.
+
+\subsection*{\color{pine}Guide to the formal proof}
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.62\linewidth}@{}}
+\hline
+\textbf{Step} & \textbf{Selected modules in \texttt{LogFreeDensity}}\\
+\hline
+Prime powers and (3) & \texttt{FiniteEuler}, \texttt{LogMass}, \texttt{Local}, \texttt{Box}, \texttt{WeightSeries}, \texttt{WeightSum}\\
+Fourier inversion and (4) & \texttt{Window}, \texttt{Transfer}, \texttt{Linear}\\
+Product estimate (5) & \texttt{Growth}, \texttt{Product}, \texttt{EdgeShift}, \texttt{Approximation}\\
+Local count (6) & \texttt{PolynomialBound}, \texttt{Disc}, \texttt{LocalJensen}, \texttt{Spacing}\\
+Detection (7) & \texttt{Average}, \texttt{Scale}, \texttt{Detect}\\
+Averaged correlations & \texttt{Inverse}, \texttt{ZetaScale}, \texttt{RatioShift}, \texttt{RatioBound}, \texttt{Residue}, \texttt{AveragedRatio}, \texttt{Scaled}\\
+Summation and conclusion & \texttt{Pairs}, \texttt{MovingGram}, \texttt{Aggregate}, \texttt{Parameters}, \texttt{Edge}, \texttt{Combined}, \texttt{Solution}\\
+\hline
+\end{tabular}
+\end{center}
+
+The proof in the library uses \(1/4\) in place of \(1/2\) at the center and in the lower bound for the aggregate, and \(a_0\) in place of \(\eta\) for the power saving in (5). The weaker constants suffice. It uses the common upper index \(\lceil T^{D_1}\rceil\) and can therefore use \(D_1+1\) in (3)--(4). The weight itself vanishes beyond \(T^{D_1}\). The aggregate bound uses the absolute value of a sum and hence the common direction in (7).
+
+\begingroup
+\small
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+
+\end{document}
