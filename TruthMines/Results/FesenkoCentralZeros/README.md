@@ -1,61 +1,56 @@
-# Central zeros in the proposed adelic pole comparison for BSD
+# Failure of the adelic boundary pole criterion for rank BSD
 
-For a regular elliptic surface over the integers of a number field, let $r$ be the Mordell–Weil rank, $h=r+1$ and $J$ the number of extra components of the split singular fibres. Use the zero section and a basis modulo torsion as the horizontal curves. The expected pole of order $2(h+J)$ in [Fesenko, *Adelic approach to the zeta function of arithmetic schemes in dimension two*, §9(b), pp. 36–37](https://ivanfesenko.org/wp-content/uploads/2021/10/ada.pdf#page=36) can instead be a **zero of unbounded order**, even after removing the entire unit-rank correction. The corresponding principal part of the boundary term is zero.
+For the curve 11a1 over Serre's real quaternion field the analytic rank, Mordell–Weil rank and every $p^\infty$-Selmer corank equal **two**. The unit-corrected boundary criterion calls for an **eighth-order pole** at $s=1$. The boundary is holomorphic and nonzero there. The whole integral has a **zero of order at least four**. See the [interval certificate and arithmetic proof](../../../certificates/fesenko-central-zeros/README.md).
 
-This concerns the explicit pole comparison in a proposed approach to rank BSD. It is consistent with rank BSD. It leaves open a method that first divides out the central horizontal zeros. [*Analysis on arithmetic schemes II*, §58](https://ivanfesenko.org/wp-content/uploads/2021/10/a2.pdf#page=89) discusses a comparison accounting for units, without specifying a final formula. See also [problem P32](https://ivanfesenko.org/wp-content/uploads/prad-1.html). No assertion about an unpublished refinement of either proposal is needed.
+## Which rank criterion fails?
 
-## The obstruction
+Use the zero section and the sections of a basis modulo torsion on the minimal regular model, with split multiplicative bad fibres. Write $h=r+1$ for the number of sections, $r$ for the arithmetic rank, $J$ for the total number of extra components and $u=r_1+r_2-1$ for the unit rank of the number field $K$.
 
-Let $K$ have degree $d$ and write $A=|\Delta_K|\sqrt{N\mathfrak f_{E/K}}$. Suppose the completed Hasse–Weil function $F$ is entire, has its usual absolute-value functional equation, and is bounded on the strip $-3\le\Re s\le5$. Put $Z(t)=(t-1)\zeta_K(t)$. Suppose near $1/2$ we have
+* [Fesenko (2008), §9(b), pp. 36–37](https://ivanfesenko.org/wp-content/uploads/2021/10/ada.pdf#page=36) proposes to obtain a pole of order $2(h+J)$ from a restricted boundary calculation. [Fesenko (2010), §58, pp. 88–90](https://ivanfesenko.org/wp-content/uploads/2021/10/a2.pdf#page=88) accounts for units in the proposed comparison and leaves details open. See also [*Problems in higher adelic theory*, slides 17, 21–22](https://ivanfesenko.org/wp-content/uploads/hatprob.pdf#page=46) and [problem P32](https://ivanfesenko.org/wp-content/uploads/prad-1.html).
+* [Czerniawska, *Higher adelic programme, adelic Riemann-Roch theorems and the BSD conjecture* (2018), §§8.1–8.2, especially Theorem 8.2.5 and Corollary 8.2.6, p. 173](https://eprints.nottingham.ac.uk/56069/1/Thesis.pdf#page=176) makes the numerical criterion explicit. The two equivalences together imply that rank equality is equivalent to pole order $2(h+J-u)$ of the integrated boundary $\omega$. The example disproves **that combined implication** as written. It requires no interpretation of the auxiliary condition on the weak closure in Definition 8.2.4. We do not decide which step involving that condition fails, or attribute any statement to the unpublished work cited there.
 
+There is a general incompatibility. Whenever $\zeta_K(1/2)=0$ and $h+J>u$, **rank equality excludes the predicted pole**. This holds for any holomorphic change of multiplier on the whole integral and any holomorphic subtraction at 1. We also give cofinally many solvable Galois examples for every fixed curve over $\mathbf Q$ in which the whole integral vanishes to unbounded order, independently of any equality of ranks. Division by the horizontal factor has different consequences before and after the boundary calculation, quantified below.
+
+## The missing order
+
+Write $\rho=\operatorname{ord}_1 L(E/K,s)$ and $z=\operatorname{ord}_{1/2}\zeta_K$. Use positive order for a zero. The first calculation with the centrally normalized test, [2008, §§5.3–5.5 and 7.3](https://ivanfesenko.org/wp-content/uploads/2021/10/ada.pdf#page=23) or [2010, §§40 and 48](https://ivanfesenko.org/wp-content/uploads/2021/10/a2.pdf#page=53), gives up to a positive constant
 $$
- Z(t)=G(t)\prod_{i=1}^D\phi_i(t)^2,\qquad \phi_i(1-t)=-\phi_i(t)
+ I=H V,\qquad H(s)=\Lambda_K(s/2)^{2h},\qquad
+ V(s)=C^{1-s}\left(\frac{\zeta_K(s)\zeta_K(s-1)}
+ {L(E/K,s)\prod_{j=1}^J (1-q_j^{1-s})}\right)^2 .
 $$
+Here $\Lambda_K$ is the completed Dedekind zeta function, $C=\prod_{v\ {\rm bad}} q_v^{f_v+m_v-1}$, $f_v$ is the conductor exponent, and a fibre of split type $I_{m_v}$ contributes $m_v-1$ copies of its norm. In §40 each rational section has finite factors $(1-q_v^{-s/2})^{-2}$ up to exponentials, with real gamma term $\Gamma(s/4)^2$ and complex gamma term $\Gamma(s/2)^2$. Its field is $K$. In particular the horizontal argument is $s/2$.
 
-with all factors holomorphic there. Take any $h$ rational sections and any $J\ge0$. For every holomorphic multiplier $U$ at 1 consider the germ
-
+Thus, with $l=\operatorname{ord}_1 H=2hz$ and $p=2(J+\rho+1)$,
 $$
- I_U(s)=U(s)\left(\frac{Z(s)Z(s/2)^h}{(s-1)^{J+1} F(s)}\right)^2 .
+ \operatorname{ord}_1 I=l+2u-p,\qquad
+ \operatorname{ord}_1 I_0=l-p,\qquad I_0=I/\zeta_K(s-1)^2 .
 $$
+The second calculation subtracts entire functions from $I$. At a predicted pole of positive order, agreement would imply $\rho=r+hz$. Under rank equality the missing $2hz$ orders make this impossible. There is no need to assume the arithmetic sections are independent for an auxiliary height pairing. The ordinary functional equation hypotheses of the comparison hold in the examples. Indeed after the duplication formula, the archimedean quotient for $\zeta_K(s)\zeta_K(s-1)$ relative to $L(E/K,s)$ is proportional to $(s-1)^{-(r_1+r_2)}$. Each complex place contributes just one inverse power. The square is reflection invariant and $C^{1-s}$ balances the conductors and the extra components.
 
-**Theorem.** For integers $b\ge0$ with $A\le2^b$, if
-$$
- 2b+4d+J<Dh,
-$$
-then $I_U$ extends through 1 with a zero of order at least $2Dh$ (allowing the zero germ).
+The same obstruction persists with any finitely many changes to the horizontal Tate tests retaining the standard unramified factors elsewhere. The local integrals of Schwartz–Bruhat functions are holomorphic at argument $1/2$ and the standard individual factors are nonzero there. Further horizontal curves can only add zeros at the center.
 
-**Arithmetic application.** Fix *any* elliptic curve over $\mathbf Q$ and *any* finite solvable Galois extension of $\mathbf Q$. There is a fixed finite solvable Galois field $M$ containing that extension such that for
-$$
- K_Y=M(\sqrt p:p\le Y,\ p\text{ prime}),\qquad D=2^{\pi(Y)-2},
-$$
-the theorem applies for all sufficiently large $Y$ with $h=r+1$. Here $\pi(Y)$ counts rational primes and $r\gg_E (Y/\log Y)^2$. In fact the inequality holds uniformly as soon as $h/Y$ tends to infinity. It need not use all the generators. Thus the examples are cofinal among finite solvable Galois extensions, including fields outside the totally real and CM cases. The [field construction](fields.md) gives an elementary supply of points and a simultaneous supply of symplectic zeros. No rank conjecture, zero-location hypothesis or theorem equating ranks over number fields enters this argument.
+## Uniform version and inputs
 
-For example the fixed curve can be $y^2+y=x^3+x^2-2x$ (389a1), already of rank two over $\mathbf Q$. In this case $M$ can be just the compositum of Serre's real quaternion field with $\mathbf Q(i)$, or with $\mathbf Q(i)$ and any prescribed finite solvable Galois field. If one wants an example outside the CM and totally real cases, include the splitting field of $x^4-x-1$.
+[Statement.lean](Statement.lean) and [Solution.lean](Solution.lean) use the actual Mordell–Weil rank, Hasse–Weil Euler series and the Core continuation of the Dedekind series. The proof has the following inputs and conclusions.
 
-## Why this is the pole in question
+* [Completion](Statement/Completion.lean) specifies an entire completion $F$ with conductor weight $A^s$, usual absolute-value reflection and boundedness on $-3\le\Re s\le5$. Here $A=|\Delta_K|\sqrt{N\mathfrak f_{E/K}}\le2^t$ and $d=[K:\mathbf Q]$. Hasse's bounds give $|P_v(q_v^{-s})-1|\le7/(4p_v^2)$ on $\Re s\ge3$, with $p_v$ the residue characteristic. Both the local polynomial and its inverse have modulus at most $(1-p_v^{-2})^{-2}$. There are at most $d$ places above each rational prime. Telescoping over the integers from 2 bounds $|L|$ and $1/|L|$ by $2^{2d}$. The gamma integral then gives $|F(5+iy)|\le|F(3)|A^2 2^{4d}$. Reflect, apply Phragmén–Lindelöf and use Schwarz in the disk of radius 4 centered at 1, evaluated at 3. Hence $\rho\le2t+4d$.
+* [Artin inputs](Statement/Artin.lean) give the half-plane Euler factorization, entire continuations and functional equations of the quaternionic twists, with the epsilon constants expressed by finite Gauss sums. Fourier inversion, the signs, the center zeros and $l\ge4Dh$ follow in Lean. Here $D>0$ counts twists with multiplicity two. The exact order for $I_0$ and the lower bound of $u$ for the order of the shifted zeta follow from the split component calculation and Core Tate zeta theory. The exact order $u$ in the prose also follows classically from the Dedekind functional equation.
+* [The section bound](Statement/Sections.lean) applies to two disjoint prime sets $P,Q$ with suitable simple roots and small radicals in $K$. From the arithmetic construction through independence of actual points the proof gives $r\ge R$, where $R$ is the bound in [fields.md](fields.md#points-with-two-prescribed-prime-divisors). If $2t+4d+J<D(R+1)$ then even $I_0$ has a zero of order at least $2Dh$.
 
-Use the standard centrally normalized test. By [§§5.3–5.5, 7.3 of the 2008 paper](https://ivanfesenko.org/wp-content/uploads/2021/10/ada.pdf#page=23) or [§§40,48 of the 2010 paper](https://ivanfesenko.org/wp-content/uploads/2021/10/a2.pdf#page=53), the actual first calculation, up to an analytic unit at 1, gives
-$$
- \left(\frac{\zeta_K(s)\zeta_K(s-1)}{L(E/K,s)}
-       \prod_{v\ {\rm bad}}(1-q_v^{1-s})^{-(m_v-1)}\right)^2
-       \Lambda_K(s/2)^{2h}.
-$$
-Here the model is minimal regular and split semistable, $m_v$ is the index in type $I_{m_v}$, $J=\sum_v(m_v-1)$ and $\Lambda_K$ is the completed Dedekind zeta function. For instance the finite horizontal factor at $v$ in the proof of §40 is $(1-q_v^{-s/2})^{-2}$ up to an exponential. The real archimedean gamma term is $\Gamma(s/4)^2$. Each field of a rational section is $K$. The $s/2$ matters. The comparison proposed at the end of §9 uses separate horizontal integrals with pole at $s=1$.
+For any fixed elliptic curve over $\mathbf Q$ and any prescribed finite solvable Galois extension, [fields.md](fields.md) constructs a fixed solvable Galois $M$ containing that extension. In $K_Y=M(\sqrt p:p\le Y,\ p\ {\rm prime})$, $D=2^{\pi(Y)-2}$, $R\gg_{E,M}(Y/\log Y)^2$ and $2t+4d+J=O_{E,M}(DY)$. Thus the last criterion applies for all large $Y$. This includes, for example, the rank-two curve 389a1 and fields that are neither totally real nor CM.
 
-The factors $(s-1)/(1-q_v^{1-s})$ extend to units, as do the archimedean and exponential factors at the arguments used here. This gives $I_U$ with $U$ equal to a unit times $\zeta_K(s-1)^2$. If $u$ is the unit rank, $z=\operatorname{ord}_{1/2}\zeta_K$ and $\rho=\operatorname{ord}_1 L(E/K,s)$, the exact order (positive for a zero) is
-$$
- 2(hz+u-1-J-\rho).
-$$
-Division by $(s-1)^{2u}$ or by $\zeta_K(s-1)^2$ still gives $I_U$ with holomorphic multiplier. All these germs vanish to order at least $2Dh$ in the examples. To produce the proposed pole by multiplying the unit-corrected germ, a multiplier must itself have a pole of order **at least** $2Dh+2(h+J)$. Any finite sum of terms with holomorphic multipliers still vanishes to the indicated order. This includes changing the horizontal Tate tests at finitely many places with the standard unramified factors elsewhere. Indeed the local zeta integrals of Schwartz–Bruhat functions at argument $s/2$ are holomorphic for $\Re s>0$, and the factors they replace are nonzero there near 1.
+## Removing the horizontal factor
 
-The second calculation (§6, or §45) changes the original integral to the integrated boundary term by subtraction of entire functions. It gives continuation of the latter and the same principal part, without requiring continuation of each inner integral separately. Only the original integral is asserted to have the high-order zero. The functional equation for the original follows here also from the displayed product. The extra gamma powers from $\zeta_K(s)\zeta_K(s-1)$ relative to $L(E/K,s)$ give, up to constants and the conductor, $(s-1)^{-d}$ in the completed quotient by duplication. Its square is invariant under $s\mapsto 2-s$. The exponential in §5.5 compensates the conductor and the extra component factors.
+[Boundary calculations](boundary.md) documents the two obstructions.
 
-## Proof of the theorem and verification boundary
+1. Before radial splitting, $I/H=V$ has no absolutely integrable log-modulus density on $\Re s=4$.
+2. After splitting, put $N=l+2u-p$. When $N>0$, $\omega$ is holomorphic with $\omega(1)<0$. Thus $\omega/H$ has a pole of order exactly $l$, whereas $V$ has pole order at most $l-N$ if it has a pole. To achieve even the latter order bound by adding a holomorphic correction $B$ to the boundary before division requires full rank for the central derivative Hankel matrix of $B$ of size $\lceil N/2\rceil$. Matching the principal part requires size $\lceil l/2\rceil$. The same conclusions apply to the integrated inner-boundary contribution in §58.
 
-The proof in [Solution.lean](Solution.lean) starts with the actual number-field Weierstrass $L$-series and the pole-cleared continuation of Mathlib's Dedekind series. The analytic hypotheses and signed factorization are explicit in [Statement.lean](Statement.lean) and [Statement/Completion.lean](Statement/Completion.lean).
+The results concern the proposed pole mechanism for this integral. They allow a new normalization with a different radial theory, or restoration of sufficiently many Taylor coefficients. They do not contradict BSD.
 
-* On $\Re s\ge3$, the Hasse bounds give $|P_v(q^{-s})-1|\le 7/(4p^2)$ for a local inverse Euler polynomial at $v\mid p$ with norm $q$. Indeed $2\sqrt q\le3q/2$ and $|q^{-s}|\le1/4$. Both the factor and its inverse have modulus at most $(1-p^{-2})^{-2}$. There are at most $d$ places above $p$, and $\prod_{k=2}^{n+1}(1-k^{-2})^{-1}=2(n+1)/(n+2)$. The Core Euler product now bounds both $|L|$ and $1/|L|$ by $2^{2d}$.
-* For $F(s)=A^s(\Gamma(s)/(2\pi)^s)^d L(E/K,s)$ on the Euler half-plane, $F(3)\ne0$. The gamma integral and $24/(2\pi)^5\le2/(2\pi)^3$ give $|F(5+it)|\le |F(3)| A^2 2^{4d}$. Reflect and apply Phragmén–Lindelöf. At $3$ in the disk of radius 4 centered at 1, Schwarz's lemma costs a factor $2^{-\rho}$, so $\rho\le2b+4d$.
-* Each $\phi_i(s/2)$ is divisible analytically by $s-1$. Extract $2Dh$ factors from the numerator before squaring. At most $J+1+\rho\le Dh$ are lost in the denominator. The conclusion supplies a holomorphic quotient on an actual punctured neighborhood, including when $U$ vanishes.
+## Verification and prior work
 
-The kernel verifies this theorem. The identification with the literature, base change, the Artin and Hecke input and the arithmetic construction in [fields.md](fields.md) are written arguments for review. The Lean theorem does not assert modularity or construct the fields.
+The kernel proves the uniform theorem with the hypotheses in the [claim](Statement.lean). The arithmetic instantiations, the identification with the cited first and second calculations and the reduction of five analytic decisions to the [verified finite computation](../../../certificates/fesenko-central-zeros/) are written arguments. The kernel does not construct the towers or prove cyclic base change, Artin formalism, modularity, or Gross–Zagier–Kolyvagin theory. No general rank theorem in higher rank over number fields is used.
+
+The factorization itself is classical. [Suzuki, 0805.4547, pp. 3–4](https://arxiv.org/pdf/0805.4547#page=3) explicitly gives the same product and radial split. [Suzuki, math/0703052, Theorems 3–4](https://arxiv.org/abs/math/0703052) studies boundary signs and poles over $\mathbf Q$. [Suzuki–Ricotta–Fesenko, 0803.2821, Remark 5.11 and §6.3](https://arxiv.org/abs/0803.2821) studies mean-periodicity and also discusses a vanishing central Dedekind value in a different quotient. [Oliver, 1311.6964, Corollary 7.13](https://arxiv.org/pdf/1311.6964#page=27) treats the two parts of the boundary. Fesenko's 2008 §8.5 already uses the product with $\zeta_K(s/2)$ for a different pole question. The advance here is the failure of the proposed rank criterion including its unit adjustment, demonstrated at common rank two, its persistence for cofinal fields independently of rank equality, and the quantification of why division fails to preserve the boundary comparison.

@@ -32,9 +32,17 @@ $$
 $$
 Indeed $\chi$ is even and unramified at $5,41$. At either of those primes $\xi\chi$ and $\xi^{-1}\chi$ are still mutually inverse with the same value at $-1$ as before. At a prime ramified in $\chi$, $\psi$ is an unramified pair of mutually inverse characters. The new pair again consists of inverses, contributing $\chi_p(-1)$. Their product over those primes is one, by triviality of the idele class character on $-1$, including when 2 ramifies. This uses the ordinary one-dimensional local epsilon formula of Tate's thesis.
 
-Each $\psi\otimes\chi$ is induced from a finite-order character over a quadratic subfield (restrict to a cyclic subgroup of order four times the elementary abelian factor and use a faithful quartic character on the former). Hence its completed Artin function is an entire Hecke function. The representation is self-dual. Its functional equation is precisely the minus equation in the statement. In the regular representation it occurs twice. The other constituents are one-dimensional and have no pole at $1/2$. Thus the $D$ squares supply the required factors of $\zeta_{LT}$, including the completion factors in the holomorphic remainder.
+Each $\psi\otimes\chi$ is induced from a finite-order character over a quadratic subfield (restrict to a cyclic subgroup of order four times the elementary abelian factor and use a faithful quartic character on the former). Hence its completed Artin function is an entire Hecke function. The representation is self-dual. If $n$ is the primitive conductor of $\chi$, the conductor of the tensor is $(205n)^2$. The exponents at 5 and 41 are two, and at primes ramified in $\chi$ they are twice the conductor exponent of $\chi$. The archimedean representation is twice the trivial one. Thus the completion weight is $(205n/\pi)^s\Gamma(s/2)^2$. In terms of finite Gauss sums the sign above is
+$
+ \frac{\tau(\xi)\tau(\xi^{-1})}5
+ \frac{\tau(\eta)\tau(\eta^{-1})}{41}
+ \chi(205)^2\frac{\tau(\chi)^2}{n},
+$
+where $\xi,\eta$ are the quartic inertia characters viewed as primitive characters modulo 5 and 41. This is also obtained directly from the inverse-pair formula, since the Gauss quotients give the respective characters at $-1$ and $\chi(205)^2=1$. The [Lean calculation](Epsilon.lean) uses Fourier inversion for possibly composite conductor, including $n=1$. It evaluates the two quartic contributions using the square classes of units modulo 5 and $3^4=-1\bmod41$.
 
-Take $M/\mathbf Q$ finite solvable Galois containing $L$, $i$ and any prescribed finite solvable Galois extension, subject to the reduction condition below. Since $K_Y=MT$ is solvable Galois over $LT$, use a tower of cyclic extensions of prime degree from $LT$ to $K_Y$. At each step the zeta quotient is a product of nontrivial Hecke functions and is entire. This proves the required local factorization for $Z(t)=(t-1)\zeta_{K_Y}(t)$. It does not require an assumption on any of the remaining central values.
+At unramified primes the trace is zero off the center and $2,-2$ on its two elements. The former case occurs if one of 5 and 41 is nonsquare at an odd prime, and also at 2 by the unramified quadratic field of discriminant 5. At 3 the test for 5 already fails. If both are squares, the remaining test is whether $(5+a)(41+ab)$ is a square modulo $p$, with $a^2=5,b^2=41$. This is a unit there by the norms above, and the sign-change formulas show that any choices give the same answer. This proves the local formula in [Statement/Artin.lean](Statement/Artin.lean), including the trivial local factors for the ramified primes. For the regular representation over $LT$, each such tensor occurs twice and the remaining part comes from the maximal abelian subfield $\mathbf Q(a,b)T$.
+
+Take $M/\mathbf Q$ finite solvable Galois containing $L$, $i$ and any prescribed finite solvable Galois extension, subject to the reduction condition below. Since $K_Y=MT$ is solvable Galois over $LT$, use a tower of cyclic extensions of prime degree from $LT$ to $K_Y$. At each step the zeta quotient is a product of nontrivial Hecke functions and is entire. Consequently the entire remainder in the statement is $(t-1)\zeta_{\mathbf Q(a,b)T}(t)\,\zeta_{K_Y}(t)/\zeta_{LT}(t)$. The product identity required there is on $\Re t>1$. It does not require an assumption on any of the remaining central values.
 
 ## Reduction, continuation and size
 
@@ -53,38 +61,31 @@ Thus $b=\lceil\log_2 A\rceil=O_{E,M}(DY)$. The remaining task is to supply many 
 
 ## Points with two prescribed prime divisors
 
-Write a fixed integral model $y^2=f(x)$ with $f$ a monic separable cubic, and let $F(a,b)=b^3 f(a/b)$. We will produce $\gg_E(X/\log X)^2$ different signed square classes of
+Take an integral model $y^2=f(x)=x^3+A x^2+B x+C$ over $\mathbf Q$. Completing the square, scaling and translating the abscissa permits us to assume that every rational root is integral and has absolute value greater than two. Write
 $$
-                  bF(a,b)
+ F(a,b)=b^3 f(a/b),\quad H=8(1+|A|+|B|+|C|),\quad X=\lfloor Y/H\rfloor.
 $$
-supported on primes $\le C_E X$ for a constant $C_E$. Each will contain two distinct primes $p,q\in(X,2X]$ to odd valuation. Below $X$ is a sufficiently large integer.
+The letters in this construction are local notation. Assume $X>2H$. Use primes in $(X,2X]$ that split completely in the splitting field of $f$, discarding the finitely many bad primes. By Chebotarev there are $\gg_E X/\log X$ such primes. Split them as evenly as possible into disjoint sets $P,Q$.
 
-First suppose $f$ has an irreducible factor $g$ of degree at least two over $\mathbf Q$. Use the $\gg_E X/\log X$ primes of $(X,2X]$ splitting completely in the splitting field of $f$ (Chebotarev). Fix **one** root $r_p$ of $g$ modulo each $p$. For each unordered pair of distinct such primes take a nonzero solution
+At each prime choose one simple root $r_p$. If there is an irreducible factor of degree at least two, use roots of this factor only. Otherwise fix two distinct integral roots and use the first on $P$, the second on $Q$. Then no rational root reduces to the chosen directions on both sides. Nor is there a solution to $a\equiv r_pb\bmod p$ with $b\ne0$ and $|a|,|b|\le2$, since $F$ is nonzero on that fixed finite set with $|F|\le H$. This gives the conditions in [Statement/Sections.lean](Statement/Sections.lean).
+
+For each pair $(p,q)\in P\times Q$ find a nonzero vector
 $$
-        a\equiv r_p b\pmod p,\quad a\equiv r_q b\pmod q,\qquad
+        a\equiv r_p b\bmod p,\quad a\equiv r_q b\bmod q,\qquad
         \max(|a|,|b|)\le 2X .
 $$
-Indeed the $(2X+1)^2$ pairs of coordinates from $0$ to $2X$ have only $pq$ possible pairs of residues of the two linear forms. Take a difference. We cannot have $p$ dividing both entries. Otherwise after division the entries would have absolute values at most two and the homogenization of $g$ there would be divisible by $q$. Its value is nonzero by irreducibility, and bounded independently of $X$. The same holds at $q$. Divide out the common divisor. The resulting vector is primitive, $b$ is a unit at both primes and $pq$ divides $F(a,b)$. It cannot be zero since any rational root of $f$ is distinct modulo these primes from the chosen roots.
+Take a difference of two of the $(2X+1)^2$ vectors with coordinates in $[0,2X]$ having the same pair of linear residues, since $pq<(2X+1)^2$. If $p\mid b$, then $p\mid a$ as well. Dividing by $p$ gives a nonzero vector in the box of radius two satisfying the other congruence. Its second coordinate must vanish by the short-vector condition, hence so must its first by size. This proves $p\nmid b$ and symmetrically $q\nmid b$. Thus $F\ne0$ and $pq\mid F$. No primitivity is required.
 
-Discard pairs at which $p^2$ or $q^2$ divides $F(a,b)$. This discards only $O_E(X)$ pairs. For fixed $p$, all primitive vectors in question with $p^2\mid F$ have the same slope modulo $p^2$ by simple-root lifting. Their pairwise determinants are divisible by $p^2$ and bounded by $8X^2$ in absolute value. Within any one class of the two entries modulo 9, the determinant is also divisible by 9, forcing it to vanish. Thus there are at most 81 slopes. Each primitive slope determines $F$ up to sign, and $|F|/p^2\ll_E X$ has room for at most one distinct additional prime above $X$ once $X$ is large. This proves the discard estimate.
+Discard a pair if $p^2\mid F$ or $q^2\mid F$. For fixed $p$, the slopes with $p^2\mid F$ coincide modulo $p^2$ by simple-root lifting. Within one class of both entries modulo 9 the determinant of any two vectors is divisible by $9p^2$, hence zero by the bound $8X^2$. Two different partners $q,q'$ would force $p^2qq'$ to divide the same nonzero $F$. Indeed
+$F(a,b)b'^3=F(a',b')b^3$ and $q'\nmid b'$. This is impossible by $|F|\le HX^3<X^4$. Accounting for both sides discards at most $81(|P|+|Q|)$ pairs.
 
-If instead $f=\prod_{i=1}^3(x-e_i)$ with distinct integers $e_i$, use any primes in the interval, ordered $p<q$. Take
-$$
-         b=p+q,\qquad a=e_1p+e_2q .
-$$
-Then $a-e_1 b$ and $a-e_2 b$ are fixed nonzero multiples of $q$ and $p$, respectively. Neither prime divides $b$ or the third factor for large $X$. The same conclusions hold with $\max(|a|,|b|)\ll_E X$ and no discards.
+Now $0<|bF|\le2HX^4<X^5$, so there are at most four distinct prime divisors above $X$. Each of $p,q$ has exact valuation one and must divide every radicand in the same signed square class. The number of possible pairs in such a class is at most four since the sets are disjoint. Each of $b,p,q,F/(pq)$ has absolute value at most $HX$. They are squares over $K_Y$ as that field contains $i$ and the square roots of all primes at most $Y$. Hence so is $bF$.
 
-In both cases $|F|/(pq)\ll_E X$, $|b|\ll_E X$. All prime factors are therefore at most $C_E X$. Also $0<|bF|\ll_E X^4$, so there are at most four distinct primes above $X$ for large $X$. Each signed square class occurs for at most six of the remaining pairs. This establishes the count.
-
-Set $X=\lfloor Y/C_E\rfloor$, increasing $C_E$ if necessary. For every such class the point
+For each class the point $(a/b,\sqrt{bF}/b^2)$ belongs to $E(K_Y)$. Distinct classes give distinct quadratic characters over $\mathbf Q$ acting on these points. In $E(K_Y)\otimes\mathbf Q$ all the nontorsion points chosen this way are independent by character separation. The Lean bound, with $\tau=|E(K_Y)_{\rm tors}|$, is
 $$
-            (a/b,\ \sqrt{bF(a,b)}/b^2)
+ r\ \ge\ \max\left(0,\left\lfloor\frac{|P||Q|-81(|P|+|Q|)}{4}\right\rfloor-\tau\right).
 $$
-is defined over $K_Y$, including when the radicand is negative. Its field is quadratic and different classes give different quadratic characters over $\mathbf Q$. Only finitely many points of degree at most two on a fixed elliptic curve are torsion, by Northcott and the bounded difference of the canonical and naive heights. For large $X$ the two large prime divisors exclude all these finitely many fields. In $E(K_Y)\otimes\mathbf Q$ the points lie in distinct character eigenspaces under $\operatorname{Gal}(K_Y/\mathbf Q)$, so they are independent. This proves
-$$
-                 r\gg_E (Y/\log Y)^2 .
-$$
-In particular $2b+4d+J=o(D(r+1))$. The [central zero theorem](README.md) applies.
+The torsion is uniformly bounded. Fix two good places of $M$ of different residue characteristics. In each $K_Y/M$ the residue degrees are at most two, since the Galois group has exponent at most two. Reduction injects the prime-to-residue-characteristic torsion into groups of uniformly bounded size by Hasse. The two bounds together bound the whole torsion group. This gives $r\gg_{E,M}(Y/\log Y)^2$ and $2b+4d+J=o(D(r+1))$ in the notation of the [main theorem](README.md).
 
 ## Scope of the comparison
 
