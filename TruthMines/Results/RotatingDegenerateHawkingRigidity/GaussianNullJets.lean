@@ -50,6 +50,8 @@ noncomputable section
 open Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-- Iterated directional derivative `(D_L)^m f (x)` of a scalar field `f : Vec4 → ℝ` along a vector
@@ -238,7 +240,7 @@ theorem killing_covDerivAlongVec4_eq_lieDerivMetric4
         (1 / 2 : ℝ) * (pderiv4 a (fun z => g z b τ) x +
           pderiv4 b (fun z => g z a τ) x - pderiv4 τ (fun z => g z a b) x) := by
     intro τ a b
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     have hinv : g x * (g x)⁻¹ = 1 :=
       Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr (hdet x hx))
     calc ∑ σ : Fin 4, g x τ σ * ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
@@ -258,7 +260,7 @@ theorem killing_covDerivAlongVec4_eq_lieDerivMetric4
         (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ ν : Fin 4,
           (∑ σ : Fin 4, g x τ σ * christoffel4 g x σ μ ν) * K x ν * w₁ μ * w₂ τ) := by
     intro w₁ w₂
-    unfold bilinForm4 covDerivAlongVec4
+    unfold bilinForm4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     have hs : ∀ σ τ : Fin 4, g x σ τ = g x τ σ := fun σ τ => hgs σ τ
     simp only [WithLp.equiv_symm_apply]
     have h1 :
@@ -648,7 +650,7 @@ theorem sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null
   change c * (c * quadForm4 (g p) ℓ) = 0
   rw [hnorm.2.1, mul_zero, mul_zero]
 
-private lemma pderiv4_comm_of_contDiffOn_gnj {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
+lemma pderiv4_comm_of_contDiffOn {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {x : Vec4} (hx : x ∈ U) (α β : Fin 4) :
     pderiv4 α (pderiv4 β f) x = pderiv4 β (pderiv4 α f) x := by
   have h2 : ContDiffAt ℝ 2 f x :=
@@ -666,13 +668,6 @@ private lemma pderiv4_comm_of_contDiffOn_gnj {U : Set Vec4} (hOpen : IsOpen U) {
     rfl
   rw [hp α β, hp β α]
   exact h2.isSymmSndFDerivAt (by norm_num) (basisVec4 α) (basisVec4 β)
-
-private lemma contDiffOn_pderiv4_gnj {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
-    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U := by
-  have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ f) U :=
-    hf.fderiv_of_isOpen hOpen (by simp)
-  exact (ContinuousLinearMap.apply ℝ ℝ (basisVec4 μ)).contDiff.comp_contDiffOn hdf
 
 /-- **Stationary Collinearity Propagation Along Complete Killing Orbits**:
 Under `RotatingMeanDegenerateHorizonData4`, if `T(p) = c • lorentzGrad4 g f_H p` at `p ∈ Ω`, then
@@ -731,7 +726,7 @@ theorem stationary_collinear_with_lorentzGrad4_along_flow
       simp [Matrix.one_apply]
   have hω_smooth : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ω_c z μ) Ω := fun μ =>
     (ContDiffOn.sum fun τ _ => (hData.vacuum.smooth μ τ).mul (hT_coord τ)).sub
-      (contDiffOn_const.mul (contDiffOn_pderiv4_gnj hOpen hData.smooth_fH μ))
+      (contDiffOn_const.mul (contDiffOn_pderiv4_of_isOpen hOpen hData.smooth_fH μ))
   -- Exact Lie-derivative cancellation (ℒ_T ω_c)_μ = 0 on Ω
   have hω_lie : ∀ z ∈ Ω, ∀ μ : Fin 4,
       (∑ σ : Fin 4, T z σ * pderiv4 σ (fun w => ω_c w μ) z) =
@@ -742,7 +737,7 @@ theorem stationary_collinear_with_lorentzGrad4_along_flow
     have hTd : ∀ a : Fin 4, DifferentiableAt ℝ (fun w => T w a) z := fun a =>
       ((hT_coord a).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
     have hpfd : ∀ a : Fin 4, DifferentiableAt ℝ (pderiv4 a f_H) z := fun a =>
-      ((contDiffOn_pderiv4_gnj hOpen hData.smooth_fH a).contDiffAt (hOpen.mem_nhds hz)).differentiableAt
+      ((contDiffOn_pderiv4_of_isOpen hOpen hData.smooth_fH a).contDiffAt (hOpen.mem_nhds hz)).differentiableAt
         (by simp)
     have hp_α : ∀ σ : Fin 4,
         pderiv4 σ (fun w => ∑ τ : Fin 4, g w μ τ * T w τ) z =
@@ -776,7 +771,7 @@ theorem stationary_collinear_with_lorentzGrad4_along_flow
           (T z σ * pderiv4 μ (pderiv4 σ f_H) z +
            pderiv4 σ f_H z * pderiv4 μ (fun w => T w σ) z) = 0 := hd0
       have hcomm : ∀ σ : Fin 4, pderiv4 μ (pderiv4 σ f_H) z = pderiv4 σ (pderiv4 μ f_H) z :=
-        fun σ => pderiv4_comm_of_contDiffOn_gnj hOpen hData.smooth_fH hz μ σ
+        fun σ => pderiv4_comm_of_contDiffOn hOpen hData.smooth_fH hz μ σ
       simp_rw [hcomm] at hsum0
       have hre : ∑ σ : Fin 4, (pderiv4 μ (fun w => T w σ) z * pderiv4 σ f_H z +
           T z σ * pderiv4 σ (pderiv4 μ f_H) z) =
@@ -890,7 +885,7 @@ theorem stationary_collinear_with_lorentzGrad4_along_flow
     refine continuous_const.add (continuous_const.mul (continuous_finsetSum univ fun μ _ =>
       continuous_finsetSum univ fun σ _ => Continuous.abs ?_))
     have hp_cd : ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ (fun w => T w σ)) Ω :=
-      contDiffOn_pderiv4_gnj hOpen (hT_coord σ) μ
+      contDiffOn_pderiv4_of_isOpen hOpen (hT_coord σ) μ
     exact hp_cd.continuousOn.comp_continuous hγ_cont hγ_mem
   obtain ⟨r_max, _, hK_max⟩ :=
     isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr (min_le_max (a := (0 : ℝ)) (b := s)))
