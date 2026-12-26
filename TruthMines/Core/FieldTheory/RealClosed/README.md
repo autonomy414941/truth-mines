@@ -1,10 +1,15 @@
-# Artin–Schreier's real closed field theorem
+# Real closed fields: Artin–Schreier theory, Brauer group, algebraic calculus, and quantifier elimination
 
-These modules prove the classical Artin–Schreier classification of
-fields with finite algebraic closure and the characterization of real
-closed fields. They use Mathlib's actual `IsRealClosed`, `IsSepClosure`,
-`IsAlgClosure`, `RingPreordering`, and actual field automorphisms and
-Brauer quotient, not substitute versions of those concepts.
+These modules formalize core Artin–Schreier and Tarski–Seidenberg theory
+for real closed fields: the Artin–Schreier classification of fields with
+finite algebraic closure, the Brauer group computation
+$\operatorname{Br}(K) \cong \mathbb{Z}/2\mathbb{Z}$, Artin–Schreier
+real-closure existence for arbitrary ordered fields, purely algebraic
+calculus (IVT, Rolle, MVT), and division-free Cohen–Hörmander quantifier
+elimination and Tarski transfer. They use Mathlib's actual
+`IsRealClosed`, `IsSepClosure`, `IsAlgClosure`, `RingPreordering`,
+`RingPreordering.IsOrdering`, and actual field automorphisms and Brauer
+quotient, not substitute versions of those concepts.
 
 ## Main theorems
 
@@ -34,6 +39,47 @@ Brauer quotient, not substitute versions of those concepts.
   isomorphism to the cyclic group of order two for every real closed
   field. `real_isRealClosed` and `realBrauerEquivTwo` specialize directly
   to Mathlib's real numbers and complex algebraic closure.
+* `ArtinSchreierAndRolle`:
+  - `exists_isOrdering_ge`: every `RingPreordering` on a field extends to
+    a total `RingPreordering.IsOrdering`.
+  - `not_odd_natDegree_dvd_one_add_sumSq`: over any ordered field, no
+    odd-degree polynomial divides `1 + s` for a sum of squares `s`.
+  - `exists_realClosed_ordered_extension`: every ordered field
+    `K : Type u` embeds via a strictly monotone ring homomorphism
+    `K →+* R` into a real closed ordered field `R : Type u` in the same
+    universe.
+  - `IsRealClosed.irreducible_natDegree_le_two` (deduced directly from
+    `isRealClosed_iff_algClosure_finrank_eq_two`) and
+    `IsRealClosed.exists_linear_pos_factorization`: every irreducible
+    polynomial over a real closed field has degree at most `2`, and every
+    nonzero polynomial factors into a nonzero constant, linear root
+    factors, and an everywhere-positive factor.
+  - Algebraic calculus over arbitrary real closed ordered fields:
+    Intermediate Value Theorem (`IsRealClosed.exists_root_Ioo`),
+    constant sign on root-free intervals
+    (`IsRealClosed.sign_eq_on_rootFree_Ioo`,
+    `IsRealClosed.mul_pos_of_rootFree_Icc`), Rolle's theorem
+    (`IsRealClosed.exists_derivative_root_Ioo`), Mean Value Theorem
+    (`IsRealClosed.exists_derivative_eq_slope_Ioo`), strict
+    monotonicity/antitonicity on derivative-sign-definite intervals
+    (`IsRealClosed.strictMonoOn_Icc_of_derivative_pos`,
+    `IsRealClosed.strictAntiOn_Icc_of_derivative_neg`), and asymptotic
+    sign bounds (`exists_asymptotic_sign_bound`).
+* `QuantifierElimination`:
+  - `compilePolyList` / `compilePolyList_spec`: division-free parametric
+    Cohen–Hörmander sign-table compiler over an arbitrary commutative
+    ring `A`, specializing uniformly to `ExactSignTable` / `SemiSignTable`
+    over any real closed ordered field.
+  - `OrderedRingFormula.holds_iff_eliminateQuantifiers`: full first-order
+    quantifier elimination for `{0, 1, +, -, *, =, <}` with
+    `ℤ`-coefficients across all real closed ordered fields
+    (Tarski–Seidenberg).
+  - `OrderedRingFormula.holds_zero_iff`: completeness of the theory of
+    real closed ordered fields across arbitrary universes `R₁ : Type u₁`
+    and `R₂ : Type u₂`.
+  - `OrderedRingFormula.holds_zero_iff_real`: Tarski's transfer principle
+    between an arbitrary real closed ordered field `R` and `ℝ` (reusing
+    `Brauer.real_isRealClosed`).
 
 The Lean declaration names above share the namespace
 `TruthMines.Core.FieldTheory.RealClosed` (file names are not additional
@@ -68,13 +114,45 @@ namespace components).
   the algebraically closed extension has trivial Brauer group.
   This is the genuine Brauer group computation, not a definition of
   similarity or an algebra classification proxy.
+* `ArtinSchreierAndRolle.lean` extends native `RingPreordering`s to
+  `RingPreordering.IsOrdering`s via Zorn's lemma, proves real-closure
+  existence inside `AlgebraicClosure K` via quadratic and odd-degree
+  extensions, derives `IsRealClosed.irreducible_natDegree_le_two` from
+  `FiniteAlgebraicClosure.isRealClosed_iff_algClosure_finrank_eq_two`,
+  and proves linear-plus-positive factorization, algebraic IVT, Rolle's
+  theorem, and the Mean Value Theorem over arbitrary real closed ordered
+  fields.
+* `QuantifierElimination.lean` develops finite root-grid sign tables,
+  division-free fixed-degree pseudo-remainders over arbitrary commutative
+  rings, a uniform recursive Cohen–Hörmander sign-table compiler, and
+  first-order quantifier elimination, completeness, and Tarski transfer
+  to `ℝ` (reusing `Brauer.real_isRealClosed`).
 
 ## Classical references
 
+* E. Artin and O. Schreier, *Algebraische Konstruktion reeller Körper*,
+  Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 5
+  (1927), 85–99,
+  [DOI 10.1007/BF02952512](https://doi.org/10.1007/BF02952512).
 * E. Artin and O. Schreier, *Eine Kennzeichnung der reell abgeschlossenen
   Körper*, Abhandlungen aus dem Mathematischen Seminar der Universität
   Hamburg 5 (1927), 225–231,
   [DOI 10.1007/BF02952522](https://doi.org/10.1007/BF02952522).
+* A. Tarski, *A Decision Method for Elementary Algebra and Geometry*,
+  RAND Report R-109 (1948), 2nd ed., University of California Press
+  (1951).
+* P. J. Cohen, *Decision procedures for real and $p$-adic fields*,
+  Communications on Pure and Applied Mathematics 22 (1969), 131–151,
+  [DOI 10.1002/cpa.3160220202](https://doi.org/10.1002/cpa.3160220202).
+* L. Hörmander, *The Analysis of Linear Partial Differential Operators II:
+  Differential Operators with Constant Coefficients*, Grundlehren der
+  mathematischen Wissenschaften 257, Springer (1983), Appendix A.
+* J. Bochnak, M. Coste, and M.-F. Roy, *Real Algebraic Geometry*,
+  Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 36, Springer
+  (1998), Chapters 1–2.
+* S. Basu, R. Pollack, and M.-F. Roy, *Algorithms in Real Algebraic
+  Geometry*, 2nd ed., Algorithms and Computation in Mathematics 10,
+  Springer (2006), Chapter 2.
 * N. Jacobson, *Lectures in Abstract Algebra III: Theory of Fields and
   Galois Theory*, Chapter VI, Theorem 17 (1964); see also J. S. Milne,
   *Fields and Galois Theory*, v4.61, Aside 7.10
@@ -85,8 +163,9 @@ namespace components).
   absolute Galois group),
   [p. 113](https://www.math.ens.psl.eu/~benoist/refs/Gille-Szamuely.pdf#page=127).
 
-The proof is independent of Archimedeanness, real completeness,
-or an already-chosen field ordering. It does not assert real-closure
-existence/uniqueness for arbitrary ordered fields or the full
-classification of all division algebras as explicit quaternion
-models.
+The Artin–Schreier classification and Brauer group proofs are independent
+of Archimedeanness, real completeness, or an already-chosen field
+ordering. Uniqueness of the real closure up to unique order-preserving
+isomorphism and the full classification of all division algebras as
+explicit quaternion models remain outside the current scope of this
+subtree.
