@@ -13,8 +13,14 @@ private theorem normalize_rank_one {S : Set Mat₂} {F : Mat₂ → ℝ}
     RankOneConvexOn S (fun A => F A-c-b (A 1)) := by
   intro A hA B hB hdet t ht
   have he : ((1-t) • A + t • B) 1 = (1-t) • A 1 + t • B 1 := rfl
-  rw [he,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul]
-  linarith [hF A hA B hB hdet t ht]
+  let C : Mat₂ := (1-t) • A + t • B
+  change F C - c - b (C 1) ≤ (1-t)*(F A-c-b (A 1)) + t*(F B-c-b (B 1))
+  have e : b (C 1) = (1-t)*b (A 1) + t*b (B 1) := by
+    change b (((1-t) • A+t • B : Mat₂) 1) = _
+    rw [he,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul]
+  have h : F C ≤ (1-t)*F A+t*F B := hF A hA B hB hdet t ht
+  rw [e]
+  linarith only [h]
 
 theorem support_from_completion : Claim.flatRowPolyaffineSupport := by
   intro P K F p₀ c b hPo hP hp hKo hK hne hF hrow

@@ -97,7 +97,8 @@ theorem completed : FiniteLaminate domain 38 0 (original + flatCorrection) := by
     (.leaf a (by well_simp) (1:ℝ) (by norm_num)) BC (by well_simp) (by well_simp) (by well_matrix)
   have T := FiniteLaminate.join (C := (0:Mat₂)) ABC
     (.leaf z (by well_simp) (19:ℝ) (by norm_num)) (by well_simp) (by well_simp) (by well_matrix)
-  convert T using 1 <;> norm_num [original,flatCorrection] <;> abel
+  convert T using 1 <;> norm_num [original,flatCorrection]
+  abel
 
 end TruthMines.Results.MorreyFlatRowSupport.ThreeWell
 end

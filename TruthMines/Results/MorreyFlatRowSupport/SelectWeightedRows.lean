@@ -10,7 +10,7 @@ namespace TruthMines.Results.MorreyFlatRowSupport
 
 /-- Balanced nonzero coordinates, apart from a single zero, have both signs. -/
 private theorem mixed_at_index {I : Type*} [Fintype I] [Nontrivial I]
-    (f : I → ℝ) (i : I) (diag : f i = 0) (hf : ∑ j, f j = 0)
+    (f : I → ℝ) (i : I) (hf : ∑ j, f j = 0)
     (off : ∀ j, j ≠ i → f j ≠ 0) : ∃ a b, 0 < f a ∧ f b < 0 := by
   classical
   obtain ⟨j,hji⟩ := exists_ne i
@@ -20,13 +20,13 @@ private theorem mixed_at_index {I : Type*} [Fintype I] [Nontrivial I]
     have neg : f j < 0 := lt_of_le_of_ne (nonpos j) hz
     have hsum := Finset.sum_neg' (s := Finset.univ) (fun k _ => nonpos k)
       ⟨j,Finset.mem_univ _,neg⟩
-    simpa [hf] using hsum
+    simp [hf] at hsum
   have neg : ∃ b, f b < 0 := by
     by_contra! nonneg
     have pos' : 0 < f j := lt_of_le_of_ne (nonneg j) (Ne.symm hz)
     have hsum := Finset.sum_pos' (s := Finset.univ) (fun k _ => nonneg k)
       ⟨j,Finset.mem_univ _,pos'⟩
-    simpa [hf] using hsum
+    simp [hf] at hsum
   obtain ⟨a,ha⟩ := pos
   obtain ⟨b,hb⟩ := neg
   exact ⟨a,b,ha,hb⟩
@@ -45,7 +45,7 @@ theorem select_nonflat_rows {I : Type*} [Fintype I] [Nontrivial I] (i₀ : I)
   let anchor (i : I) : K := ⟨q i,hq i⟩
   have diag (i : I) : L i (anchor i) = 0 := by simp [L,anchor,lineValue,area]
   apply Or.imp_right _ (select_at_anchors anchor L i₀ diag (fun i off =>
-    mixed_at_index _ i (diag i) (hbalance _ (hq i)) off) ?_ ?_)
+    mixed_at_index _ i (hbalance _ (hq i)) off) ?_ ?_)
   · rintro ⟨i,j,hn,⟨⟨a,ha⟩,h₁,h₂⟩,⟨⟨c,hc⟩,h₃,h₄⟩⟩
     exact ⟨i,j,hn,⟨a,ha,h₁,h₂⟩,c,hc,h₃,h₄⟩
   · intro i j h

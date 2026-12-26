@@ -18,4 +18,4 @@ In the variational consequence, subtract the affine restriction from the integra
 
 [Geometric construction](LaminationCompletion.md) · [Scope and prior results](Scope.md)
 
-**Verification status:** research branch. The proof has been reviewed on paper; the entire Lean implementation, downstream checks and formal repository review are not yet confirmed.
+The proofs of both claims are in `Solution.lean`. The concrete example and the single-site obstruction in `ThreeWell.lean` are independent of those proofs.

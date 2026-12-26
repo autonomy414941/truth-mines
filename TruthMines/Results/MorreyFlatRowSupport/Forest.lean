@@ -47,7 +47,7 @@ theorem rows_avg (u v : ℝ) (h : 0 < u+v) (a b c d : Row) :
     (u+v) • rows (avg u v a c) (avg u v b d) = u • rows a b + v • rows c d := by
   ext i j
   fin_cases i <;> simp [rows,avg,Matrix.smul_apply,Matrix.add_apply,
-    smul_eq_mul] <;> field_simp <;> ring
+    smul_eq_mul] <;> field_simp
 
 /-- Merge two roots with singular difference into a single node of an
 admissible forest. -/
