@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothGeometricDiagonal
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RegularTestChange
 public import TruthMines.Core.Geometry.EtaleMotives.ExteriorProperPush
+public import TruthMines.Core.Geometry.EtaleMotives.ChowExteriorTransport
 
 /-! # Integral intersection on a smooth scheme by its actual diagonal
 The inputs are the ordinary Chow groups over the given field. We take
@@ -50,17 +51,13 @@ private theorem swap_over : swap s ≫ (t) = (t) := by
 
 def exteriorAt (p q n : ℤ) (hn : n=p+q)
     (a : ChowGroup (.ofField s) p) (b : ChowGroup (.ofField s) q) :
-    ChowGroup (.ofField (t)) n := by
-  subst n
-  exact chowExterior s s p q a b
+    ChowGroup (.ofField (t)) n := exteriorAtField s s p q n hn a b
 
 private theorem exteriorAt_mk (p q n : ℤ) (hn : n=p+q)
     (a : degreeCycles (.ofField s) p) (b : degreeCycles (.ofField s) q) :
     exteriorAt s p q n hn (QuotientAddGroup.mk a) (QuotientAddGroup.mk b) =
       QuotientAddGroup.mk (⟨exteriorCycle s s a.val b.val,hn.symm ▸ (gradedExteriorCycle s s p q a b).property⟩ :
-        degreeCycles (.ofField (t)) n) := by
-  subst n
-  rfl
+        degreeCycles (.ofField (t)) n) := exteriorAtField_mk s s p q n hn a b
 
 private theorem exteriorAt_swap (p q n : ℤ) (hn : n=p+q) (hn' : n=q+p)
     (a : ChowGroup (.ofField s) p) (b : ChowGroup (.ofField s) q) :
