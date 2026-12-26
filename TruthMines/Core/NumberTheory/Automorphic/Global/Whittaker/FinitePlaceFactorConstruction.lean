@@ -56,12 +56,16 @@ local notation "G" => AdelicGL (n+1) K
 
 set_option maxHeartbeats 1000000 in
 /-- Realize any normalized compact local test while preserving closed conditions elsewhere. -/
-theorem exists_boundedConstituent_finitePlaceFactor
+theorem exists_boundedConstituent_finitePlaceFactor_with_submodule
     (C : ClosedSubmodule ℂ B)
     (hC : ∀ a : FinitePlaceGL (n+1) v,∀ x : B,x∈C→ρ (placeGLEmbed (n+1) (.fin v) a) x∈C)
-    (x : B) (hx : x∈C) (hx₁ : boundedWhittakerAt μ χ S 1 x=1)
+    (Q : Submodule ℂ B)
+    (hQ : ∀ a : FinitePlaceGL (n+1) v,∀ x : B,x∈Q→ρ (placeGLEmbed (n+1) (.fin v) a) x∈Q)
+    (hQavg : ∀ L : Subgroup (FinitePlaceGL (n+1) v),∀ hLc : IsCompact (L:Set (FinitePlaceGL (n+1) v)),
+      ∀ x∈Q,compactSubgroupOrbitAverage ((ρ).comp (placeGLEmbed (n+1) (.fin v))) L hLc x∈Q)
+    (x : B) (hx : x∈C) (hxQ : x∈Q) (hx₁ : boundedWhittakerAt μ χ S 1 x=1)
     (f : Gn n Fv→ℂ) (hf : IsMirabolicCompactTest v f) (hf₁ : f 1=1) :
-    ∃ y : B,y∈C ∧ boundedWhittakerAt μ χ S 1 y=1 ∧
+    ∃ y : B,y∈C ∧ y∈Q ∧ boundedWhittakerAt μ χ S 1 y=1 ∧
       y∈whittakerPlaceFactorClosed μ χ S (.fin v) (finiteWhittakerTestMultiplier v f) := by
   let L := boundedWhittakerAt μ χ S 1
   have hnn : {z : B|L z≠0}∈𝓝 x :=
@@ -72,13 +76,15 @@ theorem exists_boundedConstituent_finitePlaceFactor
   have hτ (z : B) : Continuous fun g=>τ g z :=
     (boundedConstituentAction_strongContinuous χ μ (Nat.succ_pos n) S hS z).comp
       (continuous_placeGLEmbed (n+1) (.fin v))
-  obtain ⟨x',hx's,hxx',hspan⟩ := exists_compactOpen_average_near τ hτ
+  obtain ⟨x',hx's,hxx',hspan,L₀,hL₀,he₀⟩ := exists_compactOpen_average_near_with_average τ hτ
     (finitePlaceIntegralSubgroup (n+1) v) (finitePlaceIntegralSubgroup_isCompact (n+1) v)
     (finitePlaceIntegralSubgroup_isOpen (n+1) v) x hε
   have hx' : x'∈C := hspan C (fun g=>hC g x hx)
+  have hx'Q : x'∈Q := he₀.symm ▸ hQavg L₀ hL₀ x hxQ
   have hx'₀ : L x'≠0 := hεsub (by rwa [Metric.mem_ball,dist_eq_norm])
   let z := (L x')⁻¹ • x'
   have hz : z∈C := C.smul_mem _ hx'
+  have hzQ : z∈Q := Q.smul_mem _ hx'Q
   have hz₁ : L z=1 := by
     change L ((L x')⁻¹ • x')=1
     rw [map_smul,smul_eq_mul,inv_mul_cancel₀ hx'₀]
@@ -92,6 +98,8 @@ theorem exists_boundedConstituent_finitePlaceFactor
   obtain ⟨y,hys,hy⟩ := exists_finiteWhittakerMultiplier_in_orbitSpan v σ I hI z hzs f hf
   have hyC : y∈C := by
     apply (Submodule.span_le.mpr (by rintro _ ⟨g,rfl⟩; exact hC g z hz) : _≤C.toSubmodule) hys
+  have hyQ : y∈Q := (Submodule.span_le.mpr
+    (by rintro _ ⟨g,rfl⟩; exact hQ g z hzQ) : _≤Q) hys
   have hyOut (g : G) (hg : adelicGLEval (n+1) (.fin v) g=1) :
       boundedWhittakerAt μ χ S g y=boundedWhittakerAt μ χ S g z := by
     have h := hy (1:P) g hg
@@ -107,7 +115,21 @@ theorem exists_boundedConstituent_finitePlaceFactor
     change boundedWhittakerAt μ χ S (placeGLEmbed (n+1) (.fin v) q.val*g) y =
       finiteWhittakerTestMultiplier v f q * boundedWhittakerAt μ χ S g z at h
     rwa [←hyOut g hg] at h
-  exact ⟨y,hyC,(hyOut 1 (map_one _)).trans hz₁,hyF⟩
+  exact ⟨y,hyC,hyQ,(hyOut 1 (map_one _)).trans hz₁,hyF⟩
+
+/-- The ordinary bounded case has no additional algebraic regularity condition. -/
+theorem exists_boundedConstituent_finitePlaceFactor
+    (C : ClosedSubmodule ℂ B)
+    (hC : ∀ a : FinitePlaceGL (n+1) v,∀ x : B,x∈C→ρ (placeGLEmbed (n+1) (.fin v) a) x∈C)
+    (x : B) (hx : x∈C) (hx₁ : boundedWhittakerAt μ χ S 1 x=1)
+    (f : Gn n Fv→ℂ) (hf : IsMirabolicCompactTest v f) (hf₁ : f 1=1) :
+    ∃ y : B,y∈C ∧ boundedWhittakerAt μ χ S 1 y=1 ∧
+      y∈whittakerPlaceFactorClosed μ χ S (.fin v) (finiteWhittakerTestMultiplier v f) := by
+  obtain ⟨y,hy,_,hy₁,hyf⟩ :=
+    exists_boundedConstituent_finitePlaceFactor_with_submodule v μ χ S hS C hC
+      ⊤ (fun _ _ _=>Submodule.mem_top) (fun _ _ _ _=>Submodule.mem_top)
+      x hx Submodule.mem_top hx₁ f hf hf₁
+  exact ⟨y,hy,hy₁,hyf⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
