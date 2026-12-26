@@ -1,6 +1,6 @@
 # Three-Dimensional Arbitrary-Norm Kreiss Matrix Constant (`C(3) = 27/4`)
 
-Computational proof certificate family discharging the bounded-regime cubic resolvent cover hypothesis `TruthMines.ArbitraryNormCubicKreiss.BoundedCubicResolventCoverHolds` for the exact three-dimensional arbitrary-norm Kreiss matrix constant
+Computational proof certificate family discharging the bounded-regime cubic resolvent cover hypothesis `TruthMines.Results.ArbitraryNormCubicKreiss.BoundedCubicResolventCoverHolds` for the exact three-dimensional arbitrary-norm Kreiss matrix constant
 
 $$C(3) = \frac{27}{4} = 6.75 < 3e \approx 8.154845.$$
 
@@ -8,7 +8,7 @@ For the full self-contained mathematical derivation linking `Defs.lean` and `Cub
 
 ## Connection to the Lean 4 Formalization
 
-In [`TruthMines/ArbitraryNormCubicKreiss/`](../../TruthMines/ArbitraryNormCubicKreiss/):
+In [`TruthMines/Results/ArbitraryNormCubicKreiss/`](../../TruthMines/Results/ArbitraryNormCubicKreiss/):
 
 - **`SecondPower.lean`** proves unconditionally in Lean 4 that $\|A^2\| \le \frac{27}{4} K(A)$ on every complex Banach space (with $k = 0$ and $k = 1$ via $\|A\| \le 4 K(A) \le \frac{27}{4} K(A)$ from `QuadraticKreissPowerBounds.FirstPower` assembled in **`CubicSharpBanach.lean`:375–385**), and **`NilpotentLowerBounds.lean`** proves the matching supremum lower bound $\frac{27}{4} \le \sup \|A^k\| / K(A)$ on every finite-dimensional complex normed space with $\dim_{\mathbb{C}} E \ge 3$ by constructing a 3-step nilpotent operator $N$ with $N^3 = 0$, $N^2 \ne 0$ and rescaling $A_b = b N$ as $b \to \infty$ via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ at $r = \frac{3}{2}$.
 - **`LargeU.lean`** proves unconditionally in Lean 4 that $\|A^k\| \le \frac{27}{4} K(A)$ for all $k \ge 3$ for any cubic-annihilated operator $(A - aI)(A - bI)(A - cI) = 0$ whenever the normalized spectral gap $u = \frac{k(1 - \rho)}{\rho} \ge 28$.

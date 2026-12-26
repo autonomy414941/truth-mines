@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MerikoskiVirtanenProductCoefficients.SpectatorExposure
-public import TruthMines.MerikoskiVirtanenFourthCoefficient.AllOrdersCounterexample
+public import TruthMines.Results.MerikoskiVirtanenFourthCoefficient.AllOrdersCounterexample
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.LocallyConvex.Separation
@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 
 Combines:
 1. Hahn–Banach extraction of a strict complex linear separator `η ∈ ℂ` from the merged additive
-   counterexample (`MerikoskiVirtanenFourthCoefficient.allHigherFixedOrdersFail`) in order `m + 1`.
+   counterexample (`TruthMines.Results.MerikoskiVirtanenFourthCoefficient.allHigherFixedOrdersFail`) in order `m + 1`.
 2. Stage 1 (`exists_common_delta`) fixing a single `δ > 0` that strictly excludes all
    class-breaking permutations at `t = 0`.
 3. Stage 2 (`exists_lifted_strict_counterexample`) choosing `h ∈ ℂ` with `h^m = η` and a single
@@ -169,14 +169,14 @@ theorem exists_strict_additive_separator (k : ℕ) :
         (Matrix.diagonal a₀ +
           (U₀ : Matrix (AddCore k) (AddCore k) ℂ) * Matrix.diagonal b₀ *
             star (U₀ : Matrix (AddCore k) (AddCore k) ℂ))).re := by
-  have hfail := MerikoskiVirtanenFourthCoefficient.allHigherFixedOrdersFail k
-  unfold MerikoskiVirtanenFourthCoefficient.NearLastConjecture at hfail
+  have hfail := TruthMines.Results.MerikoskiVirtanenFourthCoefficient.allHigherFixedOrdersFail k
+  unfold TruthMines.Results.MerikoskiVirtanenFourthCoefficient.NearLastConjecture at hfail
   push Not at hfail
   rcases hfail with ⟨a₀, b₀, U₀, hnot_mem⟩
   have hnear_eq : ∀ M : Matrix (AddCore k) (AddCore k) ℂ,
-      MerikoskiVirtanenFourthCoefficient.nearLast M = elemCoeff (k + 4) M := by
+      TruthMines.Results.MerikoskiVirtanenFourthCoefficient.nearLast M = elemCoeff (k + 4) M := by
     intro M
-    unfold MerikoskiVirtanenFourthCoefficient.nearLast elemCoeff
+    unfold TruthMines.Results.MerikoskiVirtanenFourthCoefficient.nearLast elemCoeff
     rw [card_addCore]
     congr 1
     omega
