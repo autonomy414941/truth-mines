@@ -61,10 +61,12 @@ local instance : CompactSpace N := isCompact_iff_compactSpace.mp hN.isCompact
 def conjugationDefect (z : N → A) (g : G) (n : N) : A :=
   A.ρ g (z (conjGroupHom N g n)) - z n
 
+include hA hN
+
 private theorem defect_locallyConstant (z : N → A)
     (hz : IsLocallyConstant z) :
     IsLocallyConstant (fun g => conjugationDefect N A z g) := by
-  apply locallyConstant_curry_compact
+  refine locallyConstant_curry_compact (fun p : G × N => conjugationDefect N A z p.1 p.2) ?_
   let t : G × N → N := fun p => conjGroupHom N p.1 p.2
   have ht : Continuous t := by
     apply continuous_induced_rng.2
@@ -93,8 +95,9 @@ private theorem defect_witness_locallyConstant (z : N → A)
   have hf := defect_locallyConstant N A hA z hz
   let D := Set.range f
   have hex (v : D) : ∃ a : A, ∀ n, v.val n = A.ρ n.val a - a := by
-    obtain ⟨g,rfl⟩ := v.prop
-    exact hfix g
+    obtain ⟨g,hg⟩ := v.prop
+    obtain ⟨a,ha⟩ := hfix g
+    exact ⟨a,fun n => (congrFun hg n).symm.trans (ha n)⟩
   let b₀ : D → A := fun v =>
     if ∀ n, v.val n = 0 then 0 else (hex v).choose
   have hb₀ (v : D) (n : N) : v.val n = A.ρ n.val (b₀ v) - b₀ v := by
@@ -118,6 +121,7 @@ variable (z : groupCohomology.cocycles₁ (Rep.res N.subtype A))
 
 /-- Shape of the extending cochain; the elliptic-control mixed
 identities are generalized to the actual continuous quotient section. -/
+include hz in
 theorem exists_mixed_extension
     (hfix : ∀ g : G, ∃ a : A, ∀ n : N,
       conjugationDefect N A z g n = A.ρ n.val a - a) :

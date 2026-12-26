@@ -88,6 +88,8 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (A : Rep.{0,0,0} ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
 
+include hA hN
+
 private def representsNativeH1 (x : nativeRestrictionInvariants A N)
     (z : cocycles₁ (Rep.res N.subtype A)) :=
   H1π _ z =
@@ -285,7 +287,7 @@ private theorem witnessClass_eq {x : nativeRestrictionInvariants A N}
   obtain ⟨u,hu,huδ⟩ := residual_difference_primitive N A hA
     v.z w.z v.y w.y v.hy w.hy v.hyN w.hyN v.hyL w.hyL v.hyR w.hyR
     (v.hclass.trans w.hclass.symm) v.d w.d v.factor w.factor
-  let r : G ⧸ N → G ⧸ N → A.quotientToInvariants N := fun q t => v.d(q,t)-w.d(q,t)
+  let r : G ⧸ N → G ⧸ N → A.quotientToInvariants N := fun q t => v.d (q,t)-w.d (q,t)
   have hr : IsLocallyConstant (fun p : (G ⧸ N) × (G ⧸ N) => r p.1 p.2) :=
     v.hd.sub w.hd
   have hcoc (g h k : G ⧸ N) :
@@ -294,16 +296,16 @@ private theorem witnessClass_eq {x : nativeRestrictionInvariants A N}
     dsimp [r]
     rw [map_sub]
     calc
-      _ = ((A.quotientToInvariants N).ρ g (v.d(h,k)) -
-        v.d(g*h,k) + v.d(g,h*k) - v.d(g,h)) -
-        ((A.quotientToInvariants N).ρ g (w.d(h,k)) -
-        w.d(g*h,k) + w.d(g,h*k) - w.d(g,h)) := by abel
+      _ = ((A.quotientToInvariants N).ρ g (v.d (h,k)) -
+        v.d (g*h,k) + v.d (g,h*k) - v.d (g,h)) -
+        ((A.quotientToInvariants N).ρ g (w.d (h,k)) -
+        w.d (g*h,k) + w.d (g,h*k) - w.d (g,h)) := by abel
       _ = 0 := by rw [v.cocycle,w.cocycle,sub_self]
   have hz := nativeTwoClass_eq_zero_of_primitive
     (discreteTopRep (A.quotientToInvariants N)) r hr
     (quotient_orbit_locallyConstant A N hA) hcoc u hu huδ
   have e := nativeTwoClass_of_add (discreteTopRep (A.quotientToInvariants N))
-    (fun g h => w.d(g,h)) r (fun g h => v.d(g,h))
+    (fun g h => w.d (g,h)) r (fun g h => v.d (g,h))
     w.hd hr v.hd (quotient_orbit_locallyConstant A N hA)
     w.cocycle hcoc v.cocycle (fun g h => by dsimp [r]; abel)
   rw [hz,add_zero] at e
@@ -365,15 +367,15 @@ private def witnessAdd {x x' : nativeRestrictionInvariants A N}
       A.ρ g (a.y h+b.y h) - (a.y (g*h)+b.y (g*h)) + (a.y g+b.y g)
     rw [a.factor,b.factor,map_add]; abel
   cocycle g h k := by
-    change (A.quotientToInvariants N).ρ g (a.d(h,k)+b.d(h,k)) -
-      (a.d(g*h,k)+b.d(g*h,k)) + (a.d(g,h*k)+b.d(g,h*k)) -
-      (a.d(g,h)+b.d(g,h)) = 0
+    change (A.quotientToInvariants N).ρ g (a.d (h,k)+b.d (h,k)) -
+      (a.d (g*h,k)+b.d (g*h,k)) + (a.d (g,h*k)+b.d (g,h*k)) -
+      (a.d (g,h)+b.d (g,h)) = 0
     rw [map_add]
     calc
-      _ = ((A.quotientToInvariants N).ρ g (a.d(h,k)) -
-        a.d(g*h,k)+a.d(g,h*k)-a.d(g,h)) +
-        ((A.quotientToInvariants N).ρ g (b.d(h,k)) -
-        b.d(g*h,k)+b.d(g,h*k)-b.d(g,h)) := by abel
+      _ = ((A.quotientToInvariants N).ρ g (a.d (h,k)) -
+        a.d (g*h,k)+a.d (g,h*k)-a.d (g,h)) +
+        ((A.quotientToInvariants N).ρ g (b.d (h,k)) -
+        b.d (g*h,k)+b.d (g,h*k)-b.d (g,h)) := by abel
       _ = 0 := by rw [a.cocycle,b.cocycle,add_zero]
 
 private theorem witnessClass_zero :
@@ -434,7 +436,7 @@ theorem nativeTransgression_eq_residual
   have hdR (g : G) : (d (QuotientGroup.mk g,1)).val = 0 := by
     simpa [hy1] using hfactor g 1
   have hπ (n : N) : (QuotientGroup.mk n.val : G ⧸ N) = 1 :=
-    (QuotientGroup.eq_one_iff N).mpr n.prop
+    (QuotientGroup.eq_one_iff n.val).mpr n.prop
   have hyL (n : N) (g : G) : y (n.val*g) = A.ρ n.val (y g) + z n := by
     have e := hfactor n.val g
     rw [hπ,hdL,hyN] at e
@@ -529,6 +531,7 @@ private theorem transgression_zero_extends
 
 
 
+omit hA hN in
 def nativeInflationTwo :
     continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) ⟶
       continuousCohomology 2 (discreteTopRep A) :=

@@ -27,8 +27,8 @@ theorem nativeTwoClass_map
     (hs : IsLocallyConstant (fun p : H × H => s p.1 p.2))
     (hoA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (hoB : ∀ b : B, IsLocallyConstant (fun h : H => B.ρ h b))
-    (hc : ∀ g h k, A.ρ g (r h k)-r(g*h) k+r g (h*k)-r g h = 0)
-    (hd : ∀ g h k, B.ρ g (s h k)-s(g*h) k+s g (h*k)-s g h = 0)
+    (hc : ∀ g h k, A.ρ g (r h k)-r (g*h) k+r g (h*k)-r g h = 0)
+    (hd : ∀ g h k, B.ρ g (s h k)-s (g*h) k+s g (h*k)-s g h = 0)
     (he : ∀ a b, s a b = f.hom (r (φ a) (φ b))) :
     _root_.ContinuousCohomology.map φ (discreteTopHom f) 2
         (nativeTwoClass (discreteTopRep A) r hr hoA hc) =
