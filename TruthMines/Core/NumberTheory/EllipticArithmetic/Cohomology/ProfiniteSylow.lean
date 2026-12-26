@@ -23,20 +23,28 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ProfiniteSy
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G]
 
-/-- The intrinsic finite quotient characterization of a pro-p group. -/
+/-- An intrinsic pro-p group is a compact Hausdorff zero-dimensional
+topological group all of whose open-normal quotients are p-groups.
+The profiniteness conditions are part of the predicate itself, so
+finite-quotient tests on non-profinite groups do not suffice. -/
 def IsProPGroup (p : ℕ) (J : Type*) [Group J] [TopologicalSpace J] : Prop :=
-  ∀ U : OpenNormalSubgroup J, IsPGroup p (J ⧸ U.toSubgroup)
+  IsTopologicalGroup J ∧ CompactSpace J ∧ T2Space J ∧ ZeroDimensionalSpace J ∧
+    ∀ U : OpenNormalSubgroup J, IsPGroup p (J ⧸ U.toSubgroup)
 
 /-- A closed subgroup is pro-p if all its images in the finite continuous
 quotients are finite p-groups. -/
-def IsProPSubgroup (p : ℕ) (H : Subgroup G) : Prop :=
+def IsProPSubgroup {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G]
+    (p : ℕ) (H : Subgroup G) : Prop :=
   IsClosed (H : Set G) ∧
     ∀ U : OpenNormalSubgroup G,
       IsPGroup p (H.map (openNormalProjection U).toMonoidHom)
 
 /-- A profinite Sylow subgroup realizes an ordinary Sylow subgroup in
 each of the ambient finite continuous quotients. -/
-def IsProfiniteSylow (p : ℕ) (H : Subgroup G) : Prop :=
+def IsProfiniteSylow {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G]
+    (p : ℕ) (H : Subgroup G) : Prop :=
   IsClosed (H : Set G) ∧
     ∀ U : OpenNormalSubgroup G, ∃ S : Sylow p (G ⧸ U.toSubgroup),
       S.toSubgroup = H.map (openNormalProjection U).toMonoidHom
@@ -118,7 +126,14 @@ theorem isProPSubgroup_iff_intrinsic (p : ℕ) (H : Subgroup G) :
     IsProPSubgroup p H ↔ IsClosed (H : Set G) ∧ IsProPGroup p H := by
   constructor
   · intro hH
-    refine ⟨hH.1, ?_⟩
+    have hZ : ZeroDimensionalSpace H := by
+      refine ZeroDimensionalSpace.of_isTopologicalBasis
+        (u := (Set.preimage (Subtype.val : H → G)) '' {s : Set G | IsClopen s}) ?_
+        (Topology.IsInducing.subtypeVal.isTopologicalBasis (isTopologicalBasis_isClopen (X := G)))
+      rintro _ ⟨s,hs,rfl⟩
+      exact hs.preimage continuous_subtype_val
+    refine ⟨hH.1, inferInstance, isCompact_iff_compactSpace.mp hH.1.isCompact,
+      inferInstance, hZ, ?_⟩
     intro V
     obtain ⟨O,hO,hVO⟩ := isOpen_induced_iff.mp V.toOpenSubgroup.isOpen
     have h1 : (1:G) ∈ O := by
@@ -151,7 +166,7 @@ theorem isProPSubgroup_iff_intrinsic (p : ℕ) (H : Subgroup G) :
     have hf : Continuous f := (openNormalProjection U).continuous.comp continuous_subtype_val
     let V : OpenNormalSubgroup H := ⟨⟨f.ker,
       (isOpen_discrete ({1}:Set (G ⧸ U.toSubgroup))).preimage hf⟩,inferInstance⟩
-    have hp : IsPGroup p f.range := (hH V).of_equiv
+    have hp : IsPGroup p f.range := (hH.2.2.2.2 V).of_equiv
       (QuotientGroup.quotientKerEquivRange f)
     change IsPGroup p (((openNormalProjection U).toMonoidHom.comp H.subtype).range) at hp
     rw [MonoidHom.range_comp,Subgroup.range_subtype] at hp

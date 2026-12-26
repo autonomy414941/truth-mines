@@ -86,3 +86,15 @@ does not give existence and conjugacy of maximal closed pro-p
 subgroups in arbitrary profinite groups. This module proves that
 classical gap; it does not yet claim any cohomological-dimension
 comparison.
+
+## Intrinsic and ambient profiniteness
+
+The intrinsic `IsProPGroup` predicate contains the four actual Mathlib
+topological-group, compactness, Hausdorff and zero-dimensionality
+properties, as well as the open-normal quotient test. In particular
+merely having only p-group continuous quotients on a non-profinite
+group is insufficient. Those quotients are finite by compactness and
+openness. The two ambient subgroup predicates explicitly require the
+same profiniteness classes as parameters. The intrinsic/ambient
+equivalence constructs the inherited topology properties of a closed
+subgroup rather than assuming that an arbitrary subgroup is profinite.
