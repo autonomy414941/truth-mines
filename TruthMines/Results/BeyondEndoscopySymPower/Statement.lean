@@ -38,38 +38,47 @@ local spherical Hecke algebra `LocalHecke 2 v` (`TruthMines.Core.NumberTheory.Au
 together with the full-modulus (including $2$-adic) theta-smoothed $\xi = 0$ dominant elliptic
 series and the hyperbolic, unipotent, and central/identity geometric trace Dirichlet series, and
 establish for all $k \ge 1$ (both even and odd) and all half-weights $\kappa \ge 2$:
-1. Unconditional meromorphic continuation of $T_{\mathrm{ell}, \kappa}^{k, \xi = 0}(s_B)$ to all
-   of $\mathbb{C}$, analytic continuation of $T_{\mathrm{id}, \kappa}^k(s_B)$ to
-   $\{\operatorname{Re}(s_B) > 1/2\}$, meromorphic continuation of $T_{\mathrm{unip}}^k(s_B)$ to
-   $\{\operatorname{Re}(s_B) > 1/2\}$ (analytic for odd $k$, simple pole at $s_B = 1$ for even
-   $k$), and meromorphic continuation of $T_{\mathrm{hyp}, \kappa}^k(s_B)$ across
+1. Unconditional meromorphic continuation of $T_{\mathrm{ell}, \kappa}^{k, \xi = 0}(s_B)$ to the
+   open half-plane $\{\operatorname{Re}(s_B) > -1\}$ (strictly containing Warade's closed
+   half-plane $\{\operatorname{Re}(s_B) \ge 0\}$), analytic continuation of
+   $T_{\mathrm{id}, \kappa}^k(s_B)$ to $\{\operatorname{Re}(s_B) > 1/2\}$, meromorphic
+   continuation of $T_{\mathrm{unip}}^k(s_B)$ to $\{\operatorname{Re}(s_B) > 1/2\}$ (analytic for
+   odd $k$, simple pole at $s_B = 1$ with strictly negative real residue for even $k$), and
+   meromorphic continuation of $T_{\mathrm{hyp}, \kappa}^k(s_B)$ across
    $\operatorname{Re}(s_B) = 1$ to $\{\operatorname{Re}(s_B) > \sigma_0\}$ with $\sigma_0 < 1$.
 2. Exact opposite order-$k$ poles at $s_B = 1$ for $T_{\mathrm{ell}, \kappa}^{k, \xi = 0}(s_B)$
    and $T_{\mathrm{hyp}, \kappa}^k(s_B) + T_{\mathrm{unip}}^k(s_B)$.
-3. A sharp pole-cancellation dichotomy at $s_B = 1$ for the combined geometric zero-mode trace
-   $T_{\mathrm{geom}, \kappa}^{k, \xi = 0} = T_{\mathrm{ell}, \kappa}^{k, \xi = 0} +
-   T_{\mathrm{hyp}, \kappa}^k + T_{\mathrm{unip}}^k + T_{\mathrm{id}, \kappa}^k$: complete
-   pole cancellation holds if and only if $k = 1$; for every $k \ge 2$, the order-$k$ pole (and,
-   for all $k \ge 3$, also the subleading order-$(k - 1)$ pole) cancels, leaving an uncanceled
-   pole of exact order $\max(1, k - 2) \ge 1$ at $s_B = 1$ with strictly negative real leading
-   singular coefficient.
-4. **Universal Structural No-Go and Variational Minimality across All Pre-Poisson Theta Splits**:
-   Replacing the unit split $A = 1$ in Zagier's theta representation of $L(1, t^2 - 4n)$ prior to
-   Poisson summation by any positive split $A(y)^2 > 0$ ($y = t / (2\sqrt{n}) \in (-1, 1)$)
-   preserves the un-split elliptic orbital sum term-by-term at every determinant $n$:
+3. A sharp pole-cancellation dichotomy at $s_B = 1$ for Warade's unit-split ($A = 1$) zero-mode
+   geometric partial sum $T_{\mathrm{geom}, \kappa}^{k, \xi = 0} =
+   T_{\mathrm{ell}, \kappa}^{k, \xi = 0} + T_{\mathrm{hyp}, \kappa}^k +
+   T_{\mathrm{unip}}^k + T_{\mathrm{id}, \kappa}^k$: complete pole cancellation holds if and
+   only if $k = 1$; at $k = 2$ (for $A = 1$) a simple pole with strictly negative real residue
+   remains; and for every $k \ge 3$, both the order-$k$ and subleading order-$(k - 1)$ poles
+   cancel, leaving an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$ with strictly
+   negative real leading singular coefficient. (In the full level-$1$ weight-$2\kappa \ge 4$
+   trace formula, the spectral side $\sum_f L(s_B, \mathrm{Sym}^k f)$ is entire by Newton-Thorne,
+   so this zero-mode dichotomy shows externally that the nonzero dual Poisson frequencies
+   $T_{\mathrm{ell}, \kappa}^{k, \xi \neq 0}$ cannot be regular at $s_B = 1$ for $k \ge 2$ and
+   must carry a compensating pole of order $\max(1, k - 2)$, requiring a second Voronoi/Poisson
+   summation as in Cheng `arXiv:2607.25383` at $k = 2$.)
+4. **Persistence across Constant and Compactly Supported Orbital-Angle Theta-Split Families**:
+   Varying the split point $A(y)^2 > 0$ ($y = t / (2\sqrt{n}) \in (-1, 1)$) in Zagier's pre-Poisson
+   theta integral (`arXiv:2609.01990v1`, eq. (42); compare Altuğ `arXiv:1512.09249`, §2.2):
    - Across **all constant positive splits $A > 0$**, order-$k$ cancellation ($A$-independent
      leading constant $L_{k, \kappa} > 0$) and $k = 1$ regularity hold for every $A > 0$, while
      for every $k \ge 3$ and every $A > 0$ an uncanceled pole of exact order $k - 2 \ge 1$ with
-     strictly negative real leading coefficient $R_{k, \kappa}(A) < 0$ persists at $s_B = 1$, and
-     Warade's unit split $A = 1$ strictly maximizes $R_{k, \kappa}(A)$ (uniquely minimizing
-     $|R_{k, \kappa}(A)|$: $R_{k, \kappa}(A) < R_{k, \kappa}(1) < 0$ for all $A > 0$, $A \neq 1$).
-   - Across **all admissible orbital-angle-dependent splits $A(y) = e^{x(y)}$** ($x \in C^2(\mathbb{R})$
-     even and compactly supported in $(-1, 1)$), no split can eliminate the $s_B = 1$ pole across
-     all symmetric-power degrees at any fixed weight $\kappa \ge 2$ (there exists $j \ge 1$ such
-     that an uncanceled pole of exact order $k - 2j \ge 1$ survives for every $k \ge 2j + 1$),
-     nor across all weights for any fixed degree $k \ge 3$ (there exists $\kappa_0 \ge 2$ such
-     that an uncanceled pole of exact order $k - 2 \ge 1$ with strictly negative real leading
-     coefficient survives for every $\kappa \ge \kappa_0$).
+     strictly negative real leading coefficient $R_{\mathrm{const}}(A) < 0$ persists at $s_B = 1$,
+     and Warade's unit split $A = 1$ strictly maximizes $R_{\mathrm{const}}(A)$ (uniquely
+     minimizing $|R_{\mathrm{const}}(A)|$: $R_{\mathrm{const}}(A) < R_{\mathrm{const}}(1) < 0$
+     for all $A > 0$, $A \neq 1$).
+   - Across **all smooth even compactly supported orbital-angle splits $A(y) = e^{x(y)}$**
+     ($x \in C^\infty(\mathbb{R})$ even and supported in $[-c, c] \subset (-1, 1)$, preserving
+     endpoint incomplete-Gamma Schwartz decay), no fixed profile $x$ can eliminate the $s_B = 1$
+     pole across all symmetric-power degrees at any fixed weight $\kappa \ge 2$ (there exists
+     $j \ge 1$ such that an uncanceled pole of exact order $k - 2j \ge 1$ survives for every
+     $k \ge 2j + 1$), nor across all weights for any fixed degree $k \ge 3$ (there exists
+     $\kappa_0 \ge 2$ such that an uncanceled pole of exact order $k - 2 \ge 1$ with strictly
+     negative real leading coefficient survives for every $\kappa \ge \kappa_0$).
    (Note on archimedean sign convention: `thetaArch` matches Altuğ `arXiv:1512.09249`, Lemma 4.1,
    and Warade `arXiv:2609.01990v1`, Proposition 5.1 eqs. (25)–(26), giving $(-1)^\kappa / \pi$ at
    $y = 0$; Warade Remark 5.2(3) contains an isolated $(-1)^{\kappa - 1}$ misprint.)
@@ -400,11 +409,11 @@ def splitEllipticDominantSeries (A : ℝ → ℝ) (k κ : ℕ) (s_B : ℂ) : ℂ
   ∑' m : ℕ, splitEllipticDominantDirichletCoeff A k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))
 
 /-- Admissible orbital-angle log-split profiles $x : \mathbb{R} \to \mathbb{R}$ defining positive
-pre-Poisson theta splits $A(y) = e^{x(y)}$: $C^2$-smooth, even ($x(-y) = x(y)$, preserving trace
+pre-Poisson theta splits $A(y) = e^{x(y)}$: $C^\infty$-smooth, even ($x(-y) = x(y)$, preserving trace
 symmetry $t \leftrightarrow -t$), and compactly supported strictly inside $(-1, 1)$ (so endpoint
 incomplete-Gamma Schwartz smoothing for Poisson summation in $t$ is preserved identically). -/
 def IsAdmissibleAngleSplit (x : ℝ → ℝ) : Prop :=
-  ContDiff ℝ (2 : ℕ) x ∧
+  ContDiff ℝ (⊤ : ℕ∞) x ∧
     (∀ y : ℝ, x (-y) = x y) ∧
     ∃ c : ℝ, 0 < c ∧ c < 1 ∧ ∀ y : ℝ, c ≤ |y| → x y = 0
 
@@ -427,7 +436,7 @@ Altuğ `arXiv:1512.09249`, §1.1 & §§3–4):
      (analytic for odd $k$, simple pole at $s_B = 1$ with strictly negative real residue for even
      $k$); $T_{\mathrm{hyp}, \kappa}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > \sigma_0\}$
      for some $\sigma_0 < 1$; and $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ extends
-     meromorphically to all of $\mathbb{C}$ for every $A > 0$.
+     meromorphically to $\{\operatorname{Re}(s_B) > -1\}$ (strictly containing $\{\operatorname{Re}(s_B) \ge 0\}$) for every $A > 0$.
    - Both $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ (for every $A > 0$) and
      $T_{\mathrm{hyp}, \kappa}^k + T_{\mathrm{unip}}^k$ have poles of exact order $k$ at
      $s_B = 1$ with opposite $A$-independent leading singular coefficients $+L_{k, \kappa} > 0$
@@ -490,7 +499,7 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
               splitEllipticDominantDirichletCoeff (fun _ => A) k κ (m + 1) *
                 (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
             F_ell_const A s_B = splitEllipticDominantSeries (fun _ => A) k κ s_B) ∧
-          MeromorphicOn (F_ell_const A) Set.univ ∧
+          MeromorphicOn (F_ell_const A) {s : ℂ | -1 < s.re} ∧
           meromorphicOrderAt (F_ell_const A) 1 = -(k : ℤ) ∧
           Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * F_ell_const A s_B)
             (nhdsWithin 1 ({1}ᶜ)) (nhds (L : ℂ)) ∧
@@ -534,7 +543,7 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
             F_hyp s_B = hyperbolicSeries k κ s_B ∧
             F_unip s_B = unipotentSeries k s_B ∧
             F_id s_B = identitySeries k κ s_B) ∧
-          MeromorphicOn F_ell_x Set.univ ∧
+          MeromorphicOn F_ell_x {s : ℂ | -1 < s.re} ∧
           MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
           MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
           AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
@@ -559,7 +568,7 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
             F_hyp s_B = hyperbolicSeries k κ s_B ∧
             F_unip s_B = unipotentSeries k s_B ∧
             F_id s_B = identitySeries k κ s_B) ∧
-          MeromorphicOn F_ell_x Set.univ ∧
+          MeromorphicOn F_ell_x {s : ℂ | -1 < s.re} ∧
           MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
           MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
           AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
