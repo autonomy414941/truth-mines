@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.VistoliFaces
+public import TruthMines.Core.Geometry.EtaleMotives.NormalizedDoubleCut
 
 /-! # The common specialization on the fibre product of both normal cones
 For two possibly non-transverse closed centres no smoothness or Tor-independence
@@ -80,13 +81,16 @@ def transportClosedPresentation {Y T S : Scheme.{u}} [AlgebraicGeometry.IsNoethe
   closedChowPushCompatible e.hom (δ.onClosed i) (δ.onClosed j) n
     (fun z ↦ congrArg (fun m : Y ⟶ S ↦ δ.dim (m z)) he)
 
+theorem vistoliCornerDimension (z : vistoliCorner A B) :
+    (Δ).dim ((c) z) = (CycleDimensionFunction.ofField ((c) ≫ (vW))).dim z :=
+  congrArg (fun η : CycleDimensionFunction (vistoliCorner A B) ↦ η.dim z) (ofField_onClosed (c) (vW))
+
 /-- Transport from the simultaneous-zero presentation onto the actual product
 of normal cones. -/
 def vistoliCornerTransport (n : ℤ) :
     ChowGroup ((Δ).onClosed (J)) n →+ ChowGroup (.ofField ((c) ≫ (vW))) n :=
-  (specializationChowRegrade (ofField_onClosed (c) (vW)) n).comp
-    (transportClosedPresentation (J) (c) (vistoliCornerIso A B).symm
-      (by rw [←vistoliCornerIso_over A B]; exact Iso.inv_hom_id_assoc ..) (Δ) n)
+  normalizedClosedTransport (c) (Δ) _ (vistoliCornerDimension s A B) (J) (vistoliCornerIso A B).symm
+    (by rw [←vistoliCornerIso_over A B]; exact Iso.inv_hom_id_assoc ..) n
 
 /-- Chow specialization on the product of the actual normal cones over Z. -/
 def vistoliCommonSpecialization (n : ℤ) :
