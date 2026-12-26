@@ -40,14 +40,15 @@ local instance prodQc : QuasiCompact (μG) :=
 private theorem prodPure {r : ℕ} (hr : FibersOfPureDimension f r) : FibersOfPureDimension (μG) r :=
   pureDimension_of_cartesian (productMap_projectionCartesian f s I).flip hr
 
-private def flatPresentation {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
+/-- Flat pullback with a changed presentation of each intrinsic field grading. -/
+def flatPresentation {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
     (h : A ⟶ B) [LocallyOfFiniteType h] [QuasiCompact h] [Flat h] (b : B ⟶ Spec (.of k)) [LocallyOfFiniteType b]
     {δ ε} (eδ : δ=CycleDimensionFunction.ofField b) (eε : ε=CycleDimensionFunction.ofField (h ≫ b))
     {r : ℕ} (hr : FibersOfPureDimension h r) (p q : ℤ) (hq : q=p+r) : ChowGroup δ p →+ ChowGroup ε q := by
   subst δ; subst ε
   exact fieldFlatChowPull h b _ rfl hr p q hq
 
-private theorem flatPresentation_mk {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
+theorem flatPresentation_mk {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
     (h : A ⟶ B) [LocallyOfFiniteType h] [QuasiCompact h] [Flat h] (b : B ⟶ Spec (.of k)) [LocallyOfFiniteType b]
     {δ ε} (eδ : δ=CycleDimensionFunction.ofField b) (eε : ε=CycleDimensionFunction.ofField (h ≫ b))
     {r : ℕ} (hr : FibersOfPureDimension h r) (p q : ℤ) (hq : q=p+r) (a : degreeCycles δ p) :
