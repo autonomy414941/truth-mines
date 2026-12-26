@@ -8,7 +8,7 @@ This package gives a different quantitative obstruction in the same setting. The
 
     D >= (2/5) log₂ N - (2/5) log₂ log(N+1) - O(1).
 
-The finite obstruction is the target of the Lean proof. The cited code-family theorem and the translation to circuit parameters below are mathematical applications outside the claim. This is a stabilizer-seed result. No general quantum PCP, NLSS or non-Clifford initial layer conclusion follows.
+Solution.lean proves the finite obstruction in Lean. The cited code-family theorem and the translation to circuit parameters below are mathematical applications outside the claim. This is a stabilizer-seed result. No general quantum PCP, NLSS or non-Clifford initial layer conclusion follows.
 
 ## Finite statement
 
@@ -42,17 +42,25 @@ The union bound for commuting binary tests shows that z(t) is within tg sqrt(2k)
 
     <z(t),H z(t)> <= E + 2m g sqrt(2k) t.
 
-This controls the derivative of the log moment log <w,exp(sH)w> at t=s/2. If E<=(b-δ)m, integrate up to s=δ/(16 g sqrt(2k)) and apply the spectral Markov bound. The squared norm outside the three copies is at most
+This controls the derivative of the log moment log <w,exp(sH)w> at t=s/2. If E<=(b-δ)m, integrate up to s=δ/(64 g sqrt(2k)) and apply the spectral Markov bound. The squared norm outside the three copies is at most
 
     η = exp(-δ² m / (128 g sqrt(2k))).
 
-There is slack in the constants. The estimate holds for every unit vector w in the whole subspace P.
+Indeed the derivative throughout the interval is at most (b-δ/2)m. There is slack in the constants. The estimate holds for every unit vector w in the whole subspace P.
 
 ## Counting dimensions at the cut
 
 Take G to be the sum of the signed failure projections for the first sets of witnesses at all sites. It has at most k m summands and vanishes on P. Its common zero space is exactly P and on the orthogonal complement G>=I by commutativity. Let Q project onto the three copies. On Q the compression of G is three identical blocks.
 
-For w in P, ||Q w||² >= (1-η)||w||², and the G expectation on Q w equals that on (I-Q)w, at most k m η ||w||². By (1) this is strictly below half the squared norm on every nonzero vector of QP. Thus the spectral subspace below 1/2 of the compression has dimension at least dim P. Conversely the orthogonal projection from this spectral subspace onto P is injective because G>=I on the orthogonal complement. The dimensions are equal. Three identical blocks force divisibility by three, contradicting the power-of-two dimension.
+For w in P, ||Q w||² >= (1-η)||w||², and the G expectation on Q w equals that on (I-Q)w, at most k m η ||w||². By (1) this is strictly below half the squared norm on every nonzero vector of QP. Thus the spectral subspace below 1/2 of the compression has dimension at least dim P. Conversely the orthogonal projection from this spectral subspace onto P is injective because G>=I on the orthogonal complement. Equivalently the high coordinates of the three blocks together with the exterior coordinates separate points on the orthogonal complement of P. This is the injection used in Cut.lean. The dimensions are equal. Three identical blocks force divisibility by three, contradicting the power-of-two dimension.
+
+## Proof files
+
+* Frame.lean, Labels.lean, Generators.lean and Coordinate.lean set up the Pauli action, the two binary dimension arguments and real diagonal expectations.
+* Measurement.lean and Completion.lean construct a common outcome of no greater energy. Witness.lean proves the scalar expectations and the global generator count.
+* Failure.lean gives the commuting union estimate. Transport.lean and Rank.lean show that the nonzero joint sign space has dimension indivisible by three.
+* Functional.lean, Tilt.lean, Moment.lean and Leakage.lean prove the exponential estimate, including the differentiations.
+* Penalty.lean, Copies.lean and ProtectedPenalty.lean control the sum of failures. Cut.lean and SpectralCut.lean compare both dimensions using the spectral theorem. Solution.lean combines the estimates.
 
 ## Circuit specialization
 
