@@ -823,14 +823,18 @@ product torus `ComplexTorus (prodLattice L L)`:
    Kodaira–Spencer kernel of `ˇϕ_R(γ(v₁), γ(v₂))` intersects `T_{[M]} Ω_{Weil}` strictly in the
    `6`-dimensional split product subspace `T_{[M]} ℋ_F`, whereas `T_{[M]} Ω_{Weil}` is contained in
    the Kodaira–Spencer kernel of the Azumaya-normalized character `κ_R(γ(v₁), γ(v₂))`.
-4. *(Galois-coupled `{8, 10}` rational Weil Kodaira–Spencer dichotomy vs. real `9` witness)*:
+4. *(Galois-coupled `{8, 10}` rational Weil Kodaira–Spencer dichotomy, real `9` witness, and codimension-`2` vs. higher-Chern semiregularity separation)*:
    For every rational secant pair `w₁, w₂ : Fin 4 → ℚ` of nonzero rank and nonzero Weil projection,
-   the commutative-gerby kernel of `ˇϕ_R`, the normalized Kodaira–Spencer kernel of `κ_R`, and the
-   codimension-`2` normalized Kodaira–Spencer kernel of `κ_{R, 2}` have equal complex dimension:
+   `kodairaSpencerKernel kapE ≤ kodairaSpencerKernel kap2E`, and the commutative-gerby kernel of
+   `ˇϕ_R` and the normalized Kodaira–Spencer kernel of `κ_R` have equal complex dimension:
    `10` if `w₁` lies on `IsOnSegreNormBalanceQuadric` and `AreRatProportional w₁ w₂` (realized by
    rational witnesses), and `8`—with `kodairaSpencerKernel kapE = weilPeriodTangentSubspace`—in
    every other rational case (also realized by rational witnesses), skipping `9` over `ℚ` whereas
-   dimension `9` is realized by real Weil-projecting secant pairs `(v₁, v₂)`. -/
+   dimension `9` is realized by real Weil-projecting secant pairs `(v₁, v₂)`. Moreover, at `q = 1`,
+   off-Segre Pythagorean rational secant pairs realize strict inclusion
+   `kodairaSpencerKernel kapE = weilPeriodTangentSubspace` (`dim_ℂ = 8`) inside
+   `kodairaSpencerKernel kap2E` (`dim_ℂ = 10`), showing that codimension-`2` semiregularity (`κ_{R, 2}`)
+   leaves `2` spurious non-Weil deformations killed only by higher normalized components of `κ_R`. -/
 def markmanOrlovWeilEightfoldDeformationDichotomy : Prop :=
   ∀ (t : ℕ) (q : ℚ), 2 ≤ t → ¬ IsSquare t → 0 < q →
     ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
@@ -874,10 +878,10 @@ def markmanOrlovWeilEightfoldDeformationDichotomy : Prop :=
           let kap2E := markmanNormalizedCodimTwo L M g₁ g₂
           dolbeaultDegreeZero (prodLattice L L) chE ≠ 0 →
           weilClassProjection L M t Φ q (fun i => (w₁ i : ℝ)) (fun i => (w₂ i : ℝ)) ≠ 0 →
+            kodairaSpencerKernel (prodLattice L L) kapE ≤
+              kodairaSpencerKernel (prodLattice L L) kap2E ∧
             Module.finrank ℂ (commutativeGerbyKernel (prodLattice L L) chE) =
               Module.finrank ℂ (kodairaSpencerKernel (prodLattice L L) kapE) ∧
-            Module.finrank ℂ (kodairaSpencerKernel (prodLattice L L) kapE) =
-              Module.finrank ℂ (kodairaSpencerKernel (prodLattice L L) kap2E) ∧
             ((IsOnSegreNormBalanceQuadric t q (fun i => (w₁ i : ℝ)) ∧ AreRatProportional w₁ w₂) →
               Module.finrank ℂ (kodairaSpencerKernel (prodLattice L L) kapE) = 10) ∧
             (¬ (IsOnSegreNormBalanceQuadric t q (fun i => (w₁ i : ℝ)) ∧ AreRatProportional w₁ w₂) →
@@ -901,6 +905,20 @@ def markmanOrlovWeilEightfoldDeformationDichotomy : Prop :=
               (markmanNormalizedCharacter L M (markmanRatSecantClass L R t Φ q w₁)
                 (markmanRatSecantClass L R t Φ q w₂)) =
               weilPeriodTangentSubspace L R Φ q) ∧
+         (q = 1 →
+            ∃ w₁ w₂ : Fin 4 → ℚ,
+              dolbeaultDegreeZero (prodLattice L L)
+                (markmanCheckPhi L M (markmanRatSecantClass L R t Φ q w₁)
+                  (markmanRatSecantClass L R t Φ q w₂)) ≠ 0 ∧
+              weilClassProjection L M t Φ q (fun i => (w₁ i : ℝ)) (fun i => (w₂ i : ℝ)) ≠ 0 ∧
+              kodairaSpencerKernel (prodLattice L L)
+                (markmanNormalizedCharacter L M (markmanRatSecantClass L R t Φ q w₁)
+                  (markmanRatSecantClass L R t Φ q w₂)) =
+                weilPeriodTangentSubspace L R Φ q ∧
+              Module.finrank ℂ
+                (kodairaSpencerKernel (prodLattice L L)
+                  (markmanNormalizedCodimTwo L M (markmanRatSecantClass L R t Φ q w₁)
+                    (markmanRatSecantClass L R t Φ q w₂))) = 10) ∧
          (∃ v₁ v₂ : Fin 4 → ℝ,
             dolbeaultDegreeZero (prodLattice L L)
               (markmanCheckPhi L M (markmanSecantClass L R t Φ q v₁)
