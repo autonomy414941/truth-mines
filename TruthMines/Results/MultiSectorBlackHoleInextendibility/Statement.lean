@@ -15,79 +15,90 @@ public import TruthMines.Results.AsymptoticallyKasnerInextendibility.Statement
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.Statement
 
 /-!
-# Symmetry-Free Particle-Horizon Contracting Singularities, Exterior-Complete Boundary Trapping, and Global Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Inextendibility
+# Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility, Exterior-Complete Boundary Trapping, and Conditional Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly
 
-This module specifies `Claim.multisector_black_hole_w1s_inextendibility`, unifying four geometric
-and analytic advances toward the four-dimensional Strong Cosmic Censorship Conjecture in
-`C⁰ ∩ W^{1,2}_loc` (**Christodoulou**, *The Formation of Black Holes in General Relativity*, EMS
-Monographs, 2009, Prologue pp. 7–11; **Dafermos & Luk**, `arXiv:1710.01722`, Conjecture 3, p. 21)
-and low-regularity cosmological / gravitational-collapse singularity inextendibility:
+This module specifies `Claim.multisector_black_hole_w1s_inextendibility`, centered on symmetry-free
+`C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) inextendibility for four-dimensional particle-horizon /
+sub-ballistic contracting singularities together with supporting two-sided `L¹`-singular corner and
+exterior-completeness boundary-trapping tools toward the four-dimensional Strong Cosmic Censorship
+Conjecture in `C⁰ ∩ W^{1,2}_loc` (**Christodoulou**, *The Formation of Black Holes in General
+Relativity*, EMS Monographs, 2009, Prologue pp. 7–11; **Dafermos & Luk**, `arXiv:1710.01722`,
+Conjecture 3, p. 21):
 
-1. **Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Obstruction for Sub-Ballistic Contracting /
-   Particle-Horizon Singularities (Advancing Graf & van den Beld-Serrano `arXiv:2409.13799` Table 1
-   and Sbierski `arXiv:2007.12049` Theorem 3.7 from `C^{0,1}_loc` down to `C⁰ ∩ W^{1,1}_loc`):**
-   For four-dimensional contracting singularities with a finite-time Big Bang / Big Crunch and a
+1. **Primary Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Obstruction for Sub-Ballistic
+   Contracting / Particle-Horizon Singularities (Advancing Sbierski `arXiv:2007.12049` Theorem 3.7
+   and Graf & van den Beld-Serrano `arXiv:2409.13799` Table 1 from `C^{0,1}_loc` down to
+   `C⁰ ∩ W^{1,1}_loc`):**
+   For four-dimensional contracting singularities with a finite-time Big Crunch or Big Bang and a
    particle horizon (`∫_0^{T₀} a_min(τ)⁻¹ dτ < ∞`, transverse two-area `ω_area(τ) → 0` as `τ ↓ 0⁺`),
    including spatially flat (`K = 0`) and hyperbolic (`K = -1`) FLRW spacetimes with scale factor
    `a(τ) = τ^p` (`0 < p < 1`, covering scalar-field `p = 1/3`, radiation `p = 1/2`, and
-   Oppenheimer–Snyder dust `p = 2/3`) as well as inhomogeneous anisotropic tidally-contracting
-   black-hole interior collars (**Van de Moortel**, `arXiv:2510.07431v2`, Theorem I & Conjectures
-   1.1, 1.3), prior symmetry-free inextendibility results in the external literature reached only
-   locally Lipschitz regularity `C^{0,1}_loc = W^{1,∞}_loc` (**Sbierski**, *Duke Math. J.* **171**
-   (2022), Theorem 3.7; see **Graf & van den Beld-Serrano**, `arXiv:2409.13799`, Table 1 p. 8, where
-   lower-regularity results required strongly spherically symmetric or strongly axisymmetric
-   candidate extensions).
+   Oppenheimer–Snyder dust `p = 2/3`) as well as inhomogeneous anisotropic contracting collars with
+   uniformly integrable `(1 + M_sp(τ)) / a_min(τ)` envelopes, prior symmetry-free inextendibility
+   results in the literature reached only locally Lipschitz regularity `C^{0,1}_loc = W^{1,∞}_loc`
+   (**Sbierski**, *Duke Math. J.* **171** (2022), Theorem 3.7 / `arXiv:2007.12049`; see **Graf &
+   van den Beld-Serrano**, `arXiv:2409.13799`, Table 1 p. 8, where lower-regularity `C⁰` results
+   require strongly spherically symmetric or strongly axisymmetric candidate extensions; pure
+   symmetry-free `C⁰` inextendibility without `W^{1,1}_loc` remains open).
    Combining an Euler–Lagrange / Koszul Grönwall bound on the spatial covariant observer momenta
-   `J_i = g(∂_{x^i}, ∂_t)` along vertical boundary-chart rays with four-dimensional metric volume
-   collapse (`∫_0^{τ_max(ε)} a_min(s) ω_area(s) ds = o(ε)` against `Ω(ε)` in four dimensions, where
-   `d - 1 = 2 > 0` provides transverse area collapse unavailable in `1 + 1` dimensions), we prove
-   that for **every** `1 ≤ s ≤ ∞` (already at the `s = 1` endpoint `C⁰ ∩ W^{1,1}_loc`, and hence in
-   Christodoulou's `C⁰ ∩ W^{1,2}_loc`) and **every** proper `C⁰ ∩ W^{1,s}_loc` extension (imposing
-   no symmetry, time-orientability, or field equation on `(M_ext, g_ext)` and no spatial
-   compactness), `volume (subBallisticContractingExitSet4 B C) = 0`, and global `(0, T₀) × ℝ³`
-   spacetimes satisfy `futureBoundary4 g T g_ext ι = ∅` (and time-dually `pastBoundary4 = ∅`).
+   `J_i = g(∂_{x^i}, ∂_t)` along vertical boundary-chart rays with four-dimensional terminal-band
+   volume collapse (`A(τ) = ∫_0^τ a_min(ξ) dξ ≤ K_vel ε` forcing `o(ε)` metric four-volume against
+   `Ω(ε)` chart four-volume in `1 + 3` dimensions, without assuming monotonicity of `a_min`), we
+   prove that for **every** `1 ≤ s ≤ ∞` (already at `s = 1`, hence in Christodoulou's
+   `C⁰ ∩ W^{1,2}_loc`) and **every** proper `C⁰ ∩ W^{1,s}_loc` extension (imposing no symmetry,
+   time-orientability, or field equation on `(M_ext, g_ext)` and no spatial compactness),
+   `volume (subBallisticContractingExitSet4 B C) = 0`, and globally hyperbolic `(0, T₀) × ℝ³`
+   spacetimes satisfy both `futureBoundary4 g T g_ext ι = ∅` under Big Crunch orientation
+   `g(T, -∂_τ) < 0` and `pastBoundary4 g T_past g_ext ι = ∅` under Big Bang orientation
+   `g(T_past, ∂_τ) < 0`.
 
-2. **Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Exit-Measure Vanishing at Positive-Area
-   Double-Null Corners (`PositiveAreaDoubleNullCorner4`):**
-   Generalizes the positive-radius double-null corner exclusion of **Y. Li** (`hexagon:2612.01235v1`,
-   Lemma 2.11, proved there for spherically symmetric warped products using three `SO(3)` rotational
-   Killing fields) to arbitrary four-dimensional symmetry-free curved incoming-shift metrics
-   `g = -2 Ω² (du ⊗ dv + dv ⊗ du) + γ_{AB} (dϑ^A - b_v^A dv) ⊗ (dϑ^B - b_v^B dv)` approaching
-   `(u, v) → (u_f⁻, 0⁻)`, bounding both observer null momenta `b_L = -g(∂_t, L)` and
-   `b_u = -g(∂_t, ∂_u)` linewise without Killing fields via AM–GM control `√q ≤ C (u̇ + v̇)` and
-   comparing `O(ε²)` corner four-volume against `Ω(ε)` chart four-volume.
+2. **Two-Sided `L¹`-Singular Symmetry-Free Positive-Area Double-Null Corner Obstruction
+   (`PositiveAreaDoubleNullCorner4`):**
+   Extends symmetry-free one-shift double-null corner exit-measure vanishing (**Y. Li**,
+   `hexagon:2612.01346v1`, §2, Lemmas 2.1–2.2, which assumed `L^∞`-bounded opposite-strip
+   longitudinal derivatives, and `hexagon:2612.01235v1`, Lemma 2.11 in spherical symmetry) to
+   **two-sided `L¹`-singular** curved incoming-shift positive-area corners over any compact smooth
+   2-manifold `S2` (`g = -2 Ω² (du ⊗ dv + dv ⊗ du) + γ_{AB} (dϑ^A - b_v^A dv) ⊗ (dϑ^B - b_v^B dv)`
+   approaching `(u, v) → (u_f⁻, 0⁻)` with singular integrable envelopes `h_u ∈ L¹(u₁, u_f)` on
+   `|∂_u Ω²|, |∂_u γ_{AB}|` and `h_corner ∈ L¹(v₁, 0)` on `|∂_v Ω²|, |∂_v γ_{AB}|`), proving
+   `volume (positiveAreaCornerExitSet4 B P) = 0` under `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`).
 
-3. **Exterior Timelike-Completeness Black-Hole Boundary Trapping and Global Unconfined Multi-Sector
-   Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Inextendibility:**
-   - Generalizing **Galloway, Ling & Sbierski** (*Commun. Math. Phys.* **359** (2018), 937–949 /
-     `arXiv:1704.00353`, Theorems 1, 3.3 & 3.6) from globally timelike-complete spacetimes to
-     black-hole spacetimes with an open future interior `B_int ⊆ M` whose exterior `M \ B_int` is
-     future timelike geodesically complete for trajectories not entering `B_int`
-     (`IsExteriorTimelikeCompleteOutside4 g T B_int`), every nonempty `futureBoundary4 g T g_ext ι`
-     produces an adapted Lipschitz `UnderGraphBoundaryChart4 g T g_ext ι` whose **entire**
-     under-graph open region maps into `ι '' B_int` (recovering Galloway–Ling–Sbierski's global
-     `C⁰`-inextendibility theorem when `B_int = ∅`).
-   - Combining exterior boundary trapping with countable interior sector exhaustion across
-     anisotropic/vacuum Kasner crushing collars (`AsymptoticallyKasnerCollar4`), sub-ballistic
-     contracting collars (`SubBallisticContractingCollar4`), positive-area double-null corners
-     (`PositiveAreaDoubleNullCorner4`), and total-`ℓ = 2` spherical spin-`2` Cauchy-horizon collars
-     (`SphericalSpin2CauchyHorizon4`, **Luk & Sbierski**, `arXiv:2604.04877v1`), we obtain
-     **unconfined** global future inextendibility `futureBoundary4 g T g_ext ι = ∅` across all
-     `1 < s ≤ ∞` (in particular `s = 2`, eliminating the connected-component confinement hypothesis
-     of `TruthMines.Results.BlackHoleCauchyHorizonInextendibility`).
+3. **Exterior Timelike-Completeness Boundary Trapping and Conditional Multi-Sector Black-Hole
+   `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly:**
+   - Adapting the `C⁰` boundary-geodesic trapping strategy of **Galloway, Ling & Sbierski**
+     (*Commun. Math. Phys.* **359** (2018), 937–949 / `arXiv:1704.00353`, Theorems 1 & 3.3),
+     **Sbierski** (`arXiv:2007.12049`, Proposition 2.11), and **Y. Li** (`hexagon:2612.01235v1`,
+     Proposition 5.3 & §6) to any globally hyperbolic 4D spacetime `(M, g, T)` carrying an open
+     future interior `B_int ⊆ M` whose complement `M \ B_int` is future timelike geodesically
+     complete for trajectories not entering `B_int` (`IsExteriorTimelikeCompleteOutside4 g T B_int`),
+     every nonempty `futureBoundary4 g T g_ext ι` produces an adapted Lipschitz
+     `UnderGraphBoundaryChart4 g T g_ext ι` whose entire open under-graph maps into `ι '' B_int`
+     (recovering Galloway–Ling–Sbierski's global `C⁰`-inextendibility theorem when `B_int = ∅`).
+   - Conditionally on a countable interior collar exhaustion (`MultiSectorBlackHoleInterior4`) of
+     finite-speed future-inextendible timelike rays in `B_int` across `AsymptoticallyKasnerCollar4`,
+     `SubBallisticContractingCollar4`, `PositiveAreaDoubleNullCorner4`, and
+     `SphericalSpin2CauchyHorizon4` (**Luk & Sbierski**, `arXiv:2604.04877v1`)—note that zero-area
+     transition corners (`γ_screen → 0` or Kasner exponents degenerating toward `(1, 0, 0)`, as in
+     **Van de Moortel**, `arXiv:2510.07431v2`) are outside `PositiveAreaDoubleNullCorner4` and are
+     not claimed unconditionally here—countable measure-zero union yields `futureBoundary4 g T g_ext ι = ∅`
+     for all `1 < s ≤ ∞` without connected-component confinement.
 
-4. **Satisfiability and Sharpness Witnesses (Flat/Hyperbolic FLRW for `0 < p < 1` vs. 4D Pure
-   Einstein Vacuum `Ric(g) = 0` Milne Cone at `p = 1`):**
-   - Certifies global satisfiability of `SubBallisticContractingCollar4` and
-     `IsGlobalSubBallisticContractingSpacetime4` on `(0, 1) × ℝ³` for every power-law FLRW exponent
-     `p ∈ (0, 1)` (yielding symmetry-free `C⁰ ∩ W^{1,1}_loc` inextendibility).
-   - Certifies exact sharpness of the particle-horizon threshold `∫_0^1 a_min(τ)⁻¹ dτ < ∞` at the
-     critical exponent `p = 1`: on `(0, 1) × ℝ³`, the algebraic four-dimensional pure Einstein
-     vacuum (`g.IsVacuum`, `Ric(g) = 0`) Milne spacetime
-     `g = -dτ² + τ² (δ_{ij} - y_i y_j / (1 + ‖y‖²)) dy^i dy^j` is globally hyperbolic with all
-     three spatial directions contracting to zero (`a_min(τ) = τ → 0`, `ω_area(τ) = τ² → 0`) yet
-     admits a proper smooth (`s = ⊤`, hence `C⁰ ∩ W^{1,∞}_loc`) isometric extension into 4D
-     Minkowski space `(ℝ⁴, η)` with `(futureBoundary4 g T η_ext Ψ).Nonempty`.
+4. **Concrete Satisfiability and Exact `p = 1` 4D Pure-Vacuum (`Ric(g) = 0`) Milne Sharpness Witnesses:**
+   - Explicit power-law spatially flat FLRW metrics `-dτ² + τ^{2p} (dx₁² + dx₂² + dx₃²)` on
+     `(0, 1) × ℝ³` inhabiting `SubBallisticContractingCollar4` and
+     `IsGlobalSubBallisticContractingSpacetime4` for every `p ∈ (0, 1)`.
+   - Both (i) a genuinely two-sided `L¹`-singular (`∂_u Ω² → -∞`, `∂_v Ω² → -∞`) nonzero-shift
+     (`b_v ≠ 0`) `PositiveAreaDoubleNullCorner4` witness admitting a proper `C⁰ ∩ W^{1,1}_loc`
+     extension whose corner boundary point `(u_f, 0, ϑ_0)` lies in `futureBoundary4` (while every
+     corner exit set has measure zero), and (ii) a nontrivial exterior-complete open-future-split
+     globally hyperbolic spacetime (`∅ ≠ B_int ≠ Set.univ`) simultaneously inhabiting
+     `IsExteriorTimelikeCompleteOutside4` and `MultiSectorBlackHoleInterior4`.
+   - Exact critical-exponent (`p = 1`, where `a_min(τ)⁻¹ = τ⁻¹ ∉ L¹(0, 1)` fails the particle-horizon
+     integrability threshold even with bounded spatial derivative ratio `M_sp`) sharpness: on
+     `(0, 1) × ℝ³`, the closed-form 4D pure Einstein vacuum (`g.IsVacuum`, `Ric(g) = 0`) Milne cone
+     `g = -dτ² + τ² (δ_{ij} - x_i x_j / (1 + ‖x‖²)) dx^i dx^j` is globally hyperbolic with
+     `a_min(τ) = τ → 0` and `det h(τ, x) ≤ τ⁶ → 0`, yet embeds smoothly and isometrically (`s = ⊤`)
+     into 4D Minkowski space `(Vec4, η)` with `(0 : Vec4) ∈ futureBoundary4 g T η_ext Ψ`.
 -/
 
 @[expose] public noncomputable section
@@ -207,22 +218,21 @@ structure IsGlobalSubBallisticContractingSpacetime4
         c_glob * (C.a_min τ) ^ 2 / (1 + ‖x‖ ^ 2) * ‖ξ‖ ^ 2 ≤
           ∑ i : Fin 3, ∑ j : Fin 3, C.h_sp τ x i j * ξ i * ξ j
 
-/-! ### 2. Symmetry-Free Positive-Area Double-Null Corners -/
+/-! ### 2. Two-Sided `L¹`-Singular Symmetry-Free Positive-Area Double-Null Corners -/
 
 /-- Symmetry-free four-dimensional incoming-shift double-null corner collar
 `g = -2 Ω² (du ⊗ dv + dv ⊗ du) + γ_{AB} (dϑ^A - b_v^A dv) ⊗ (dϑ^B - b_v^B dv)` on
-`(u_min, u_f) × (-δ₀, 0) × S²` whose metric nondegeneracy, tangential derivatives, and integrable
-transverse incoming lapse/screen-derivative envelope `h_corner ∈ L¹(-v₁, 0)` hold uniformly up to
-the upper corner `(u, v) → (u_f⁻, 0⁻)` (requiring no `SO(3)` symmetries and no curvature blow-up). -/
+`(u_min, u_f) × (-δ₀, 0) × S2` over any compact connected smooth 2-manifold `S2`, whose metric
+nondegeneracy, angular/shift regularity, and **two-sided** integrable lapse/screen-derivative
+envelopes `h_u ∈ L¹(u₁, u_f)` and `h_corner ∈ L¹(v₁, 0)` hold up to the corner
+`(u, v) → (u_f⁻, 0⁻)` (requiring no `SO(3)` symmetries and allowing two-sided weak-null
+singularities at both `{u = u_f}` and `{v = 0}`). -/
 structure PositiveAreaDoubleNullCorner4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
-    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    (S2 : Type*) [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
-    [MeasurableSpace S2] [BorelSpace S2]
-    (h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2) where
-  ι_S2 : S2 → Vec3
-  hS2_round : IsUnitRoundTwoSphereEmbedding2 h_S2 ι_S2
+    [MeasurableSpace S2] [BorelSpace S2] where
   u_min : ℝ
   u_f : ℝ
   δ₀ : ℝ
@@ -297,8 +307,11 @@ structure PositiveAreaDoubleNullCorner4
   hcorner_regularity : ∀ (i : Fin k_charts) (v₁ u₁ : ℝ) (K_ang : Set Vec2),
     -δ₀ < v₁ → v₁ < 0 → u_min < u₁ → u₁ < u_f →
     IsCompact K_ang → K_ang.Nonempty → K_ang ⊆ (e_chart i).target →
-    ∃ (c_0 c_γ C_H : ℝ) (h_corner : ℝ → ℝ),
+    ∃ (c_0 c_γ C_H : ℝ) (h_u h_corner : ℝ → ℝ),
       0 < c_0 ∧ c_0 ≤ C_H ∧ 0 < c_γ ∧ c_γ ≤ C_H ∧
+      ContinuousOn h_u (Set.Ioo u₁ u_f) ∧
+      IntegrableOn h_u (Set.Ioo u₁ u_f) volume ∧
+      (∀ u ∈ Set.Ioo u₁ u_f, 1 ≤ h_u u) ∧
       ContinuousOn h_corner (Set.Ioo v₁ 0) ∧
       IntegrableOn h_corner (Set.Ioo v₁ 0) volume ∧
       (∀ v ∈ Set.Ioo v₁ 0, 1 ≤ h_corner v) ∧
@@ -321,10 +334,10 @@ structure PositiveAreaDoubleNullCorner4
         ‖bv_c u v y‖ ≤ C_H ∧
         ‖deriv (fun s => bv_c s v y) u‖ ≤ C_H ∧
         ‖fderiv ℝ (fun y' => bv_c u v y') y‖ ≤ C_H ∧
-        |deriv (fun s => Ω_c s v y) u| ≤ C_H ∧
+        |deriv (fun s => Ω_c s v y) u| ≤ h_u u ∧
         ‖fderiv ℝ (fun y' => Ω_c u v y') y‖ ≤ C_H ∧
         (∀ A B : Fin 2,
-          |deriv (fun s => γ_c A B s v y) u| ≤ C_H ∧
+          |deriv (fun s => γ_c A B s v y) u| ≤ h_u u ∧
           ‖fderiv ℝ (fun y' => γ_c A B u v y') y‖ ≤ C_H) ∧
         |deriv (fun s => Ω_c u s y) v| ≤ h_corner v ∧
         (∀ A B : Fin 2, |deriv (fun s => γ_c A B u s y) v| ≤ h_corner v))
@@ -340,9 +353,8 @@ def positiveAreaCornerExitSet4
     {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
-    {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) : Set Vec3 :=
+    (P : PositiveAreaDoubleNullCorner4 g T S2) : Set Vec3 :=
   {x ∈ Metric.ball (0 : Vec3) B.r |
     ∃ (t₀ : ℝ) (ϑ_lim : S2) (γ_exit : ℝ → M),
       -B.ε₀ < t₀ ∧ t₀ < B.f x ∧
@@ -383,14 +395,16 @@ def IsExteriorTimelikeCompleteOutside4
         GeodesicFlow.maximalGeodesic D hreg u t ∉ B_int) →
       ∀ t : ℝ, 0 ≤ t → t ∈ GeodesicFlow.geodesicTimeDomain D hreg u
 
-/-- Countable multi-sector exhaustion of future-inextendible finite-speed timelike trajectories
-inside an open future black-hole interior `B_int ⊆ M` by:
+/-- Conditional countable multi-sector exhaustion of future-inextendible finite-speed timelike
+trajectories inside an open future black-hole interior `B_int ⊆ M` by:
 1. anisotropic / vacuum Kasner crushing collars (`AsymptoticallyKasnerCollar4`),
 2. sub-ballistic contracting / particle-horizon collars (`SubBallisticContractingCollar4`),
-3. symmetry-free positive-area double-null corners (`PositiveAreaDoubleNullCorner4`), and
+3. two-sided `L¹`-singular symmetry-free positive-area double-null corners
+   (`PositiveAreaDoubleNullCorner4`), and
 4. total-`ℓ = 2` spherical spin-`2` Cauchy-horizon collars (`SphericalSpin2CauchyHorizon4`).
-This specification is purely intrinsic to `(M, g, T)` and makes no reference to any candidate
-extension `(M_ext, g_ext, ι)`. -/
+This conditional exhaustion hypothesis is purely intrinsic to `(M, g, T)` (making no reference to
+any candidate extension `(M_ext, g_ext, ι)`), while excluding zero-area transition corners where
+`γ_screen → 0`. -/
 structure MultiSectorBlackHoleInterior4
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -402,7 +416,7 @@ structure MultiSectorBlackHoleInterior4
   hB_future : IsOpenFutureSet4 T B_int
   kasner_sector : ℕ → Option (AsymptoticallyKasnerCollar4 g T)
   contract_sector : ℕ → Option (SubBallisticContractingCollar4 g T)
-  corner_sector : ℕ → Option (PositiveAreaDoubleNullCorner4 g T h_S2)
+  corner_sector : ℕ → Option (PositiveAreaDoubleNullCorner4 g T S2)
   ch_sector : ℕ → Option (SphericalSpin2CauchyHorizon4 g T h_S2)
   hexhaust :
     ∀ (t_a t_f c_speed C_speed : ℝ) (γ_ray : ℝ → M),
@@ -429,7 +443,7 @@ structure MultiSectorBlackHoleInterior4
           (nhdsWithin t_f (Set.Iio t_f)) (nhds 0) ∧
         Tendsto (fun t => spatialProj4 (C.chart (γ_ray t)))
           (nhdsWithin t_f (Set.Iio t_f)) (nhds x_lim)) ∨
-      (∃ (k : ℕ) (P : PositiveAreaDoubleNullCorner4 g T h_S2) (ϑ_lim : S2) (t₁ : ℝ),
+      (∃ (k : ℕ) (P : PositiveAreaDoubleNullCorner4 g T S2) (ϑ_lim : S2) (t₁ : ℝ),
         corner_sector k = some P ∧ t₁ ∈ Set.Ioo t_a t_f ∧
         (∀ t ∈ Set.Ico t₁ t_f, γ_ray t ∈ P.collarSet) ∧
         Tendsto (fun t => P.v_coord (γ_ray t))
@@ -450,44 +464,58 @@ structure MultiSectorBlackHoleInterior4
 
 /-! ### 4. Main Theorem Specification -/
 
-/-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting & Corner
-Obstructions, Exterior-Complete Boundary Trapping, Global Unconfined Multi-Sector Black-Hole
-`C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Inextendibility, and Pure-Vacuum `p = 1` Sharpness**:
-1. (*Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Particle-Horizon Contracting Obstruction*):
+/-- **Main Claim — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` Particle-Horizon Contracting Inextendibility,
+Two-Sided `L¹`-Singular Corner Obstruction, Exterior-Complete Boundary Trapping, Conditional
+Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Assembly, and Pure-Vacuum `p = 1`
+Sharpness**:
+1. (*Primary Result — Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Particle-Horizon Contracting
+   Obstruction, Both Future Big Crunch and Time-Dual Past Big Bang*):
    For every `s ≥ 1`, every 4D smooth time-oriented Lorentzian spacetime `(M, g, T)`, every
    sub-ballistic contracting collar `C : SubBallisticContractingCollar4 g T`, and every proper
    `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`, `volume (subBallisticContractingExitSet4 B C) = 0`
    on every adapted Lipschitz under-graph future boundary chart `B`; and when `(M, g, T)` is
    globally hyperbolic and `IsGlobalSubBallisticContractingSpacetime4 C` holds on `(0, T₀) × ℝ³`,
-   `futureBoundary4 g T g_ext ι = ∅`.
-2. (*Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Positive-Area Double-Null Corner Obstruction*):
-   For every `s ≥ 1`, every positive-area double-null corner `P : PositiveAreaDoubleNullCorner4 g T h_S2`,
-   and every proper `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`,
-   `volume (positiveAreaCornerExitSet4 B P) = 0` on every `B : UnderGraphBoundaryChart4 g T g_ext ι`.
-3. (*Exterior-Complete Boundary Trapping & Unconfined Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc`
-   (`1 < s ≤ ∞`) Inextendibility*):
+   both `futureBoundary4 g T g_ext ι = ∅` (Big Crunch orientation `g(T, -∂_τ) < 0`) and
+   `pastBoundary4 g T_past g_ext ι = ∅` for every Big Bang orientation `T_past`
+   (`g(T_past, ∂_τ) < 0`).
+2. (*Two-Sided `L¹`-Singular Symmetry-Free `C⁰ ∩ W^{1,1}_loc` (`1 ≤ s ≤ ∞`) Positive-Area
+   Double-Null Corner Obstruction*):
+   For every `s ≥ 1`, every compact connected smooth 2-manifold `S2`, every positive-area
+   double-null corner `P : PositiveAreaDoubleNullCorner4 g T S2`, and every proper
+   `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`, `volume (positiveAreaCornerExitSet4 B P) = 0`
+   on every `B : UnderGraphBoundaryChart4 g T g_ext ι`.
+3. (*Exterior-Complete Boundary Trapping & Conditional Multi-Sector Black-Hole `C⁰ ∩ W^{1,s}_loc`
+   (`1 < s ≤ ∞`) Assembly*):
    - For every globally hyperbolic 4D spacetime `(M, g, T)`, every open future set `B_int ⊆ M`
      satisfying `IsExteriorTimelikeCompleteOutside4 g T B_int`, and every proper `C⁰` extension
      `(M_ext, g_ext, ι)` with `(futureBoundary4 g T g_ext ι).Nonempty`, there exists
      `B_ug : UnderGraphBoundaryChart4 g T g_ext ι` whose entire open under-graph region maps into
      `ι '' B_int` (in particular, `B_int = ∅` implies `futureBoundary4 g T g_ext ι = ∅`).
-   - Whenever `B_int` additionally carries a countable multi-sector interior exhaustion
+   - Whenever `B_int` additionally carries a conditional countable multi-sector interior exhaustion
      `MultiSectorBlackHoleInterior4 g T h_S2 B_int`, for every `s > 1` (including Christodoulou's
      `s = 2`) and every proper `C⁰ ∩ W^{1,s}_loc` extension `(M_ext, g_ext, ι)`,
      `futureBoundary4 g T g_ext ι = ∅`.
-4. (*Satisfiability & Exact `p = 1` Pure-Vacuum Particle-Horizon Sharpness*):
-   - For every power-law FLRW exponent `p ∈ (0, 1)`, there exists a globally hyperbolic 4D
-     spacetime `(M, g, T)` on `(0, 1) × ℝ³` carrying `C : SubBallisticContractingCollar4 g T` with
-     `C.a_min τ = τ^p` and `IsGlobalSubBallisticContractingSpacetime4 C`.
-   - There exist a globally hyperbolic 4D spacetime `(M, g, T)` over `(S2, h_S2)`, a positive-area
-     corner `P : PositiveAreaDoubleNullCorner4 g T h_S2`, and a proper `C⁰ ∩ W^{1,1}_loc` extension
-     `(M_ext, g_ext, ι)` with `(futureBoundary4 g T g_ext ι).Nonempty` (while every corner exit set
-     has measure zero).
-   - At the critical horizon-divergent exponent `p = 1`, there exists a globally hyperbolic **4D
-     pure Einstein vacuum (`g.IsVacuum`, `Ric(g) = 0`)** contracting spacetime `(M, g, T)` on
-     `(0, 1) × ℝ³` (the algebraic Milne cone `N ≡ 1`, `c_h τ² / (1 + ‖x‖²) ‖ξ‖² ≤ h(τ, x)(ξ, ξ) ≤ τ² ‖ξ‖²`,
-     `det h(τ, x) ≤ τ⁶ → 0`, violating only `∫_0^1 τ⁻¹ dτ < ∞`) that admits a proper `C⁰ ∩ W^{1,∞}_loc`
-     (`s = ⊤`) Lorentzian extension `(M_ext, g_ext, ι)` with `(futureBoundary4 g T g_ext ι).Nonempty`. -/
+4. (*Concrete Satisfiability & Exact `p = 1` Pure-Vacuum Milne-Cone Sharpness Witnesses*):
+   - (*Power-Law Spatially Flat FLRW for every `p ∈ (0, 1)`*): Explicit globally hyperbolic 4D
+     spacetime on `(0, 1) × ℝ³` with `C.T₀ = 1`, `C.N_lapse τ x = 1`,
+     `C.h_sp τ x = Matrix.diagonal (fun _ => (Real.rpow τ p) ^ 2)`, `C.a_min τ = Real.rpow τ p`,
+     `C.ω_area τ = (Real.rpow τ p) ^ 2`, and `IsGlobalSubBallisticContractingSpacetime4 C`.
+   - (*Singular Nonzero-Shift Two-Sided Corner Witness & Nontrivial Exterior-Complete Open-Future
+     Multi-Sector Witness*):
+     (i) A globally hyperbolic 4D spacetime `(M, g, T)` carrying `P : PositiveAreaDoubleNullCorner4 g T S2`
+     with `P.collarSet = Set.univ`, genuinely nonzero incoming shift `P.b_v u v ϑ ≠ 0`, two-sided
+     unbounded corner lapse derivatives `∂_u Ω² → -∞` (`u ↑ u_f⁻`) and `∂_v Ω² → -∞` (`v ↑ 0⁻`),
+     and a proper `C⁰ ∩ W^{1,1}_loc` extension `(M_ext, g_ext, ι)` admitting a genuine corner
+     boundary point `p_corner ∈ futureBoundary4 g T g_ext ι` approached along `(u, v) → (P.u_f, 0)`;
+     and (ii) a globally hyperbolic 4D spacetime with a nontrivial open future set
+     `∅ ≠ B_int ≠ Set.univ` satisfying both `IsExteriorTimelikeCompleteOutside4 g T B_int` and
+     `Nonempty (MultiSectorBlackHoleInterior4 g T h_S2 B_int)`.
+   - (*Critical `p = 1` Closed-Form 4D Pure Einstein Vacuum `Ric(g) = 0` Milne Cone into 4D
+     Minkowski Space*): Globally hyperbolic 4D pure-vacuum (`g.IsVacuum`) spacetime on
+     `(0, 1) × ℝ³` with exact spatial metric
+     `h_sp τ x i j = τ ^ 2 * ((if i = j then (1 : ℝ) else 0) - x i * x j / (1 + ‖x‖ ^ 2))`
+     admitting a proper smooth (`s = ⊤`) isometric embedding into 4D Minkowski space `(Vec4, η)`
+     with `(0 : Vec4) ∈ futureBoundary4 g T η_ext ι`. -/
 def Claim.multisector_black_hole_w1s_inextendibility : Prop :=
   (∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
@@ -501,14 +529,18 @@ def Claim.multisector_black_hole_w1s_inextendibility : Prop :=
         volume (subBallisticContractingExitSet4 B C) = 0) ∧
       (IsGloballyHyperbolicSpacetime4 g T →
         IsGlobalSubBallisticContractingSpacetime4 C →
-        futureBoundary4 g T g_ext ι = ∅)) ∧
+        futureBoundary4 g T g_ext ι = ∅ ∧
+        ∀ T_past : TimeOrientation g,
+          (∀ y ∈ C.chart.target,
+            let q := C.chart.symm y
+            g.form q (T_past.field q) (AtlasChart.field C.chart (basisVec4 0) q) < 0) →
+          pastBoundary4 g T_past g_ext ι = ∅)) ∧
   (∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
     (S2 : Type) [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
-    (h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2)
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2)
+    (P : PositiveAreaDoubleNullCorner4 g T S2)
     (s : ℝ≥0∞), (1 : ℝ≥0∞) ≤ s →
     ∀ (M_ext : Type) [TopologicalSpace M_ext] [T2Space M_ext]
       [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext] [ConnectedSpace M_ext]
@@ -551,34 +583,73 @@ def Claim.multisector_black_hole_w1s_inextendibility : Prop :=
             (C : SubBallisticContractingCollar4 g T),
             IsGloballyHyperbolicSpacetime4 g T ∧
             IsGlobalSubBallisticContractingSpacetime4 C ∧
-            (∀ τ ∈ Set.Ioo (0 : ℝ) C.T₀, C.a_min τ = Real.rpow τ p)) ∧
-    (∃ (M : Type) (tsM : TopologicalSpace M),
-      letI : TopologicalSpace M := tsM
-      ∃ (_ : T2Space M) (csM : ChartedSpace Vec4 M),
-        letI : ChartedSpace Vec4 M := csM
-        ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
-          (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
-          (S2 : Type) (tsS : TopologicalSpace S2),
-          letI : TopologicalSpace S2 := tsS
-          ∃ (_ : T2Space S2) (_ : SecondCountableTopology S2)
-            (_ : ConnectedSpace S2) (_ : CompactSpace S2)
-            (csS : ChartedSpace Vec2 S2),
-            letI : ChartedSpace Vec2 S2 := csS
-            ∃ (_ : IsManifold 𝓘(ℝ, Vec2) ∞ S2) (msS : MeasurableSpace S2),
-              letI : MeasurableSpace S2 := msS
-              ∃ (_ : BorelSpace S2)
-                (h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2)
-                (P : PositiveAreaDoubleNullCorner4 g T h_S2)
-                (M_ext : Type) (tsE : TopologicalSpace M_ext),
-                letI : TopologicalSpace M_ext := tsE
-                ∃ (_ : T2Space M_ext) (csE : ChartedSpace Vec4 M_ext),
-                  letI : ChartedSpace Vec4 M_ext := csE
-                  ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_ext) (_ : ConnectedSpace M_ext)
-                    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext),
-                    P.collarSet = Set.univ ∧
-                    IsGloballyHyperbolicSpacetime4 g T ∧
-                    IsProperC0W1pLocExtension4 (1 : ℝ≥0∞) g g_ext ι ∧
-                    (futureBoundary4 g T g_ext ι).Nonempty) ∧
+            C.T₀ = 1 ∧
+            (∀ τ ∈ Set.Ioo (0 : ℝ) 1, ∀ x : Vec3,
+              C.N_lapse τ x = 1 ∧
+              C.h_sp τ x = Matrix.diagonal (fun _ : Fin 3 => (Real.rpow τ p) ^ 2) ∧
+              C.a_min τ = Real.rpow τ p ∧
+              C.ω_area τ = (Real.rpow τ p) ^ 2)) ∧
+    ((∃ (M : Type) (tsM : TopologicalSpace M),
+        letI : TopologicalSpace M := tsM
+        ∃ (_ : T2Space M) (csM : ChartedSpace Vec4 M),
+          letI : ChartedSpace Vec4 M := csM
+          ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
+            (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+            (S2 : Type) (tsS : TopologicalSpace S2),
+            letI : TopologicalSpace S2 := tsS
+            ∃ (_ : T2Space S2) (_ : SecondCountableTopology S2)
+              (_ : ConnectedSpace S2) (_ : CompactSpace S2)
+              (csS : ChartedSpace Vec2 S2),
+              letI : ChartedSpace Vec2 S2 := csS
+              ∃ (_ : IsManifold 𝓘(ℝ, Vec2) ∞ S2) (msS : MeasurableSpace S2),
+                letI : MeasurableSpace S2 := msS
+                ∃ (_ : BorelSpace S2)
+                  (P : PositiveAreaDoubleNullCorner4 g T S2)
+                  (ϑ₀ : S2)
+                  (M_ext : Type) (tsE : TopologicalSpace M_ext),
+                  letI : TopologicalSpace M_ext := tsE
+                  ∃ (_ : T2Space M_ext) (csE : ChartedSpace Vec4 M_ext),
+                    letI : ChartedSpace Vec4 M_ext := csE
+                    ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_ext) (_ : ConnectedSpace M_ext)
+                      (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext)
+                      (p_corner : M_ext) (γ_c : ℝ → M),
+                      P.collarSet = Set.univ ∧
+                      IsGloballyHyperbolicSpacetime4 g T ∧
+                      (∃ u ∈ Set.Ioo P.u_min P.u_f, ∃ v ∈ Set.Ioo (-P.δ₀) 0, ∃ ϑ : S2,
+                        P.b_v u v ϑ ≠ 0) ∧
+                      Tendsto (fun u => deriv (fun s => P.Ω_sq s (-P.δ₀ / 2) ϑ₀) u)
+                        (nhdsWithin P.u_f (Set.Iio P.u_f)) atBot ∧
+                      Tendsto (fun v => deriv (fun s => P.Ω_sq ((P.u_min + P.u_f) / 2) s ϑ₀) v)
+                        (nhdsWithin 0 (Set.Iio 0)) atBot ∧
+                      IsProperC0W1pLocExtension4 (1 : ℝ≥0∞) g g_ext ι ∧
+                      p_corner ∈ futureBoundary4 g T g_ext ι ∧
+                      (∀ s ∈ Set.Ico (0 : ℝ) 1, γ_c s ∈ P.collarSet) ∧
+                      Tendsto (ι ∘ γ_c) (nhdsWithin 1 (Set.Iio 1)) (nhds p_corner) ∧
+                      Tendsto (P.u_coord ∘ γ_c) (nhdsWithin 1 (Set.Iio 1)) (nhds P.u_f) ∧
+                      Tendsto (P.v_coord ∘ γ_c) (nhdsWithin 1 (Set.Iio 1)) (nhds 0)) ∧
+      (∃ (M : Type) (tsM : TopologicalSpace M),
+        letI : TopologicalSpace M := tsM
+        ∃ (_ : T2Space M) (csM : ChartedSpace Vec4 M),
+          letI : ChartedSpace Vec4 M := csM
+          ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
+            (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+            (B_int : Set M)
+            (S2 : Type) (tsS : TopologicalSpace S2),
+            letI : TopologicalSpace S2 := tsS
+            ∃ (_ : T2Space S2) (_ : SecondCountableTopology S2)
+              (_ : ConnectedSpace S2) (_ : CompactSpace S2)
+              (csS : ChartedSpace Vec2 S2),
+              letI : ChartedSpace Vec2 S2 := csS
+              ∃ (_ : IsManifold 𝓘(ℝ, Vec2) ∞ S2) (msS : MeasurableSpace S2),
+                letI : MeasurableSpace S2 := msS
+                ∃ (_ : BorelSpace S2)
+                  (h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2),
+                  B_int.Nonempty ∧
+                  B_int ≠ Set.univ ∧
+                  IsGloballyHyperbolicSpacetime4 g T ∧
+                  IsOpenFutureSet4 T B_int ∧
+                  IsExteriorTimelikeCompleteOutside4 g T B_int ∧
+                  Nonempty (MultiSectorBlackHoleInterior4 g T h_S2 B_int))) ∧
     (∃ (M : Type) (tsM : TopologicalSpace M),
       letI : TopologicalSpace M := tsM
       ∃ (_ : T2Space M) (csM : ChartedSpace Vec4 M),
@@ -587,32 +658,33 @@ def Claim.multisector_black_hole_w1s_inextendibility : Prop :=
           (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
           (c : OpenPartialHomeomorph M Vec4)
           (h_sp : ℝ → Vec3 → Matrix (Fin 3) (Fin 3) ℝ)
-          (M_ext : Type) (tsE : TopologicalSpace M_ext),
-          letI : TopologicalSpace M_ext := tsE
-          ∃ (_ : T2Space M_ext) (csE : ChartedSpace Vec4 M_ext),
-            letI : ChartedSpace Vec4 M_ext := csE
-            ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_ext) (_ : ConnectedSpace M_ext)
-              (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext),
-              g.IsVacuum ∧
-              IsGloballyHyperbolicSpacetime4 g T ∧
-              c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M ∧
-              c.source = Set.univ ∧
-              c.target = {y : Vec4 | y 0 ∈ Set.Ioo (0 : ℝ) 1} ∧
-              (∀ y ∈ c.target,
-                let τ := y 0
-                let x := spatialProj4 y
-                let q := c.symm y
-                let e := fun μ : Fin 4 => AtlasChart.field c (basisVec4 μ) q
-                g.form q (e 0) (e 0) = -1 ∧
-                (∀ i : Fin 3, g.form q (e 0) (e i.succ) = 0) ∧
-                (∀ i j : Fin 3, g.form q (e i.succ) (e j.succ) = h_sp τ x i j) ∧
-                g.form q (T.field q) (-e 0) < 0 ∧
-                (h_sp τ x).det ≤ τ ^ 6 ∧
-                (∀ ξ : Vec3,
-                  τ ^ 2 / (1 + ‖x‖ ^ 2) * ‖ξ‖ ^ 2 ≤
-                    ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j ∧
-                  ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j ≤ τ ^ 2 * ‖ξ‖ ^ 2)) ∧
-              IsProperC0W1pLocExtension4 (⊤ : ℝ≥0∞) g g_ext ι ∧
-              (futureBoundary4 g T g_ext ι).Nonempty))
+          (g_ext : ContinuousLorentzianMetric4 Vec4) (ι : M → Vec4),
+          g.IsVacuum ∧
+          IsGloballyHyperbolicSpacetime4 g T ∧
+          c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M ∧
+          c.source = Set.univ ∧
+          c.target = {y : Vec4 | y 0 ∈ Set.Ioo (0 : ℝ) 1} ∧
+          (∀ τ : ℝ, ∀ x : Vec3, ∀ i j : Fin 3,
+            h_sp τ x i j =
+              τ ^ 2 * ((if i = j then (1 : ℝ) else 0) - x i * x j / (1 + ‖x‖ ^ 2))) ∧
+          (∀ y ∈ c.target,
+            let τ := y 0
+            let x := spatialProj4 y
+            let q := c.symm y
+            let e := fun μ : Fin 4 => AtlasChart.field c (basisVec4 μ) q
+            g.form q (e 0) (e 0) = -1 ∧
+            (∀ i : Fin 3, g.form q (e 0) (e i.succ) = 0) ∧
+            (∀ i j : Fin 3, g.form q (e i.succ) (e j.succ) = h_sp τ x i j) ∧
+            g.form q (T.field q) (-e 0) < 0 ∧
+            (h_sp τ x).det ≤ τ ^ 6 ∧
+            (∀ ξ : Vec3,
+              τ ^ 2 / (1 + ‖x‖ ^ 2) * ‖ξ‖ ^ 2 ≤
+                ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j ∧
+              ∑ i : Fin 3, ∑ j : Fin 3, h_sp τ x i j * ξ i * ξ j ≤ τ ^ 2 * ‖ξ‖ ^ 2)) ∧
+          (∀ y : Vec4, ∀ μ ν : Fin 4,
+            cMetricInChart4 g_ext (OpenPartialHomeomorph.refl Vec4) y μ ν =
+              if μ = 0 ∧ ν = 0 then (-1 : ℝ) else if μ = ν then 1 else 0) ∧
+          IsProperC0W1pLocExtension4 (⊤ : ℝ≥0∞) g g_ext ι ∧
+          (0 : Vec4) ∈ futureBoundary4 g T g_ext ι))
 
 end TruthMines.Results.MultiSectorBlackHoleInextendibility

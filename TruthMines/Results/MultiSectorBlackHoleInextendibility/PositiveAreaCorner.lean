@@ -12,7 +12,7 @@ import Mathlib.Topology.Compactness.Lindelof
 
 Proves Part 2 of `Claim.multisector_black_hole_w1s_inextendibility`:
 - `volume_positiveAreaCornerExitSet4_eq_zero`: For every `(1 : ℝ≥0∞) ≤ s` (including `s = 1`),
-  every `P : PositiveAreaDoubleNullCorner4 g T h_S2`, every proper `C⁰ ∩ W^{1,s}_loc` extension
+  every `P : PositiveAreaDoubleNullCorner4 g T S2`, every proper `C⁰ ∩ W^{1,s}_loc` extension
   `(M_ext, g_ext, ι)`, and every adapted Lipschitz under-graph future boundary chart
   `B : UnderGraphBoundaryChart4 g T g_ext ι`,
   `volume (positiveAreaCornerExitSet4 B P) = 0`.
@@ -50,11 +50,10 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄
   {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
   [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
   [MeasurableSpace S2] [BorelSpace S2]
-  {h_S2 : PseudoRiemannianMetric I₂ S2}
 
 /-- Local 4D coordinate chart `(u, v, y⁰, y¹)` on `P.collarSet ∩ P.ϑ_coord ⁻¹' (P.e_chart i).source`
 induced by the `i`-th sphere chart `P.e_chart i` on `S2`. -/
-def cornerCollarChart4 (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts) :
+def cornerCollarChart4 (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts) :
     OpenPartialHomeomorph M Vec4 where
   toFun q := mkCollarVec4 (P.u_coord q) (P.v_coord q) (P.e_chart i (P.ϑ_coord q))
   invFun z := P.Φ (z 0) (z 1) ((P.e_chart i).symm (angProj4 z))
@@ -126,7 +125,7 @@ def cornerCollarChart4 (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k
     exact (hcomp.congr (Eventually.of_forall fun z' => by simp [uvProj4])).continuousWithinAt
 
 lemma cornerCollarChart4_mem_maximalAtlas
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts) :
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts) :
     cornerCollarChart4 P i ∈ IsManifold.maximalAtlas I₄ ∞ M := by
   let c := cornerCollarChart4 P i
   refine OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn c ?_ ?_
@@ -179,21 +178,21 @@ lemma cornerCollarChart4_mem_maximalAtlas
       P.hΦ_smooth.contMDiffAt ((hU_uv_open.prod isOpen_univ).mem_nhds ⟨huv_mem, trivial⟩)
     exact (hΦ_cm.comp z hpair_cm).contMDiffWithinAt
 
-def Ω_corner (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts) (z : Vec4) : ℝ :=
+def Ω_corner (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts) (z : Vec4) : ℝ :=
   P.Ω_sq (z 0) (z 1) ((P.e_chart i).symm (angProj4 z))
 
-def bv_corner (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts) (z : Vec4) : Vec2 :=
+def bv_corner (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts) (z : Vec4) : Vec2 :=
   mfderiv I₂ I₂ (P.e_chart i) ((P.e_chart i).symm (angProj4 z))
     (P.b_v (z 0) (z 1) ((P.e_chart i).symm (angProj4 z)))
 
-def γ_corner (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+def γ_corner (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     (z : Vec4) (A B : Fin 2) : ℝ :=
   let dsymm := mfderiv I₂ I₂ (P.e_chart i).symm (angProj4 z)
   P.γ_screen (z 0) (z 1) ((P.e_chart i).symm (angProj4 z))
     (dsymm (EuclideanSpace.single A (1 : ℝ)))
     (dsymm (EuclideanSpace.single B (1 : ℝ)))
 
-def G_corner (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+def G_corner (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     (z : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
   sphericalDoubleNullMat4 (Ω_corner P i z) (γ_corner P i z) (bv_corner P i z)
 
@@ -206,7 +205,6 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄
   {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
   [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
   [MeasurableSpace S2] [BorelSpace S2]
-  {h_S2 : PseudoRiemannianMetric I₂ S2}
 
 private lemma curveVelocity_eq_atlasField_of_corner_ray
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
@@ -237,7 +235,7 @@ private lemma curveVelocity_eq_atlasField_of_corner_ray
   exact (AtlasChart.deriv_invertible c hc hσ_mem).injective (hpush_vel.trans hpush_fld.symm)
 
 lemma cornerCollarChart4_mem_source_of_Φ
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo P.u_min P.u_f) (hv : v ∈ Set.Ioo (-P.δ₀) 0)
     (hϑ : ϑ ∈ (P.e_chart i).source) :
@@ -245,7 +243,7 @@ lemma cornerCollarChart4_mem_source_of_Φ
   ⟨P.hΦ_mem u hu v hv ϑ, by rw [(P.hΦ_left_inv u hu v hv ϑ).2.2]; exact hϑ⟩
 
 lemma cornerCollarChart4_apply_Φ
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo P.u_min P.u_f) (hv : v ∈ Set.Ioo (-P.δ₀) 0) :
     cornerCollarChart4 P i (P.Φ u v ϑ) = mkCollarVec4 u v (P.e_chart i ϑ) := by
@@ -253,7 +251,7 @@ lemma cornerCollarChart4_apply_Φ
   simp [cornerCollarChart4, h1, h2, h3]
 
 lemma corner_e_chart_mdifferentiable
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts) :
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts) :
     (P.e_chart i).MDifferentiable I₂ I₂ :=
   ⟨fun q hq => (contMDiffAt_of_mem_maximalAtlas (P.he_atlas i) hq).mdifferentiableAt
       (by simp) |>.mdifferentiableWithinAt,
@@ -261,7 +259,7 @@ lemma corner_e_chart_mdifferentiable
       (by simp) |>.mdifferentiableWithinAt⟩
 
 lemma cornerCollarChart4_field_zero
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo P.u_min P.u_f) (hv : v ∈ Set.Ioo (-P.δ₀) 0)
     (hϑ : ϑ ∈ (P.e_chart i).source) :
@@ -292,7 +290,7 @@ lemma cornerCollarChart4_field_zero
   ext μ; fin_cases μ <;> simp [mkCollarVec4, mkVec4, basisVec4_apply]
 
 lemma cornerCollarChart4_field_one
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo P.u_min P.u_f) (hv : v ∈ Set.Ioo (-P.δ₀) 0)
     (hϑ : ϑ ∈ (P.e_chart i).source) :
@@ -323,7 +321,7 @@ lemma cornerCollarChart4_field_one
   ext μ; fin_cases μ <;> simp [mkCollarVec4, mkVec4, basisVec4_apply]
 
 lemma cornerCollarChart4_field_ang
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo P.u_min P.u_f) (hv : v ∈ Set.Ioo (-P.δ₀) 0)
     (hϑ : ϑ ∈ (P.e_chart i).source) (A : Fin 2) :
@@ -415,7 +413,7 @@ lemma cornerCollarChart4_field_ang
 /-- Exact coordinate Gram matrix formula `chartGram g (cornerCollarChart4 P i) z = G_corner P i z`
 on `(cornerCollarChart4 P i).target`. -/
 lemma chartGram_cornerCollarChart4
-    (P : PositiveAreaDoubleNullCorner4 g T h_S2) (i : Fin P.k_charts)
+    (P : PositiveAreaDoubleNullCorner4 g T S2) (i : Fin P.k_charts)
     {z : Vec4} (hz : z ∈ (cornerCollarChart4 P i).target) :
     G_corner P i z = chartGram g.toPseudoRiemannianMetric (cornerCollarChart4 P i) z := by
   ext μ ν
