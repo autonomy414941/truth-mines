@@ -5,6 +5,8 @@ public import TruthMines.Results.TripleProductFiberObstruction.Statement
 import TruthMines.Results.TripleProductFiberObstruction.Specialization
 import TruthMines.Results.TripleProductFiberObstruction.Recovery
 import TruthMines.Results.TripleProductFiberObstruction.Existence
+import TruthMines.Results.TripleProductFiberObstruction.Hankel
+import TruthMines.Results.TripleProductFiberObstruction.Attainment
 
 /-!
 # Finite recovery on circles and nullity in the Plancherel class
@@ -24,7 +26,10 @@ open MeasureTheory
 
 public theorem fiberRecovery : Claim.fiberRecovery := by
   refine ⟨inducing_exists, ?_⟩
-  intro D Y ι _ μ ν hμ h ho k w β rule S
+  intro D
+  have hH := hankel_exists D
+  refine ⟨hH,attainment D hH,?_⟩
+  intro Y ι _ μ ν hμ h ho k w β rule S
   have bound (x : Circle) (s : Side) (hx : (x,s) ∈ S) :
       {y | (y,s) ∈ S} ⊆ (candidates x s.1 (w s) (β s) : Set Circle) := by
     intro y hy

@@ -33,7 +33,7 @@ public theorem ramified (D : InducingData) (dual : Bool) (χ : BaseChar) :
   | false => exact hn
   | true => exact inv_ne_one.mpr hn
 
-private lemma gamma_prod (D : InducingData) (dual : Bool) (χ : BaseChar) (s : ℂ) :
+public lemma gamma_prod (D : InducingData) (dual : Bool) (χ : BaseChar) (s : ℂ) :
     ∃ (n : ℕ) (C : ℂ), ∀ z : Twists, gamma D z dual χ s =
       C * (↑((if dual then (z 0 * z 1)⁻¹ else z 0 * z 1)^2) : ℂ)^n := by
   let h : ground ≤ D.E := bot_le

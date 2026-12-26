@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductFiberObstruction.Statement.Operators
+public import TruthMines.Results.TripleProductFiberObstruction.Statement.Hankel
 
 /-!
 # A spectral obstruction to triple product reciprocity
@@ -23,6 +23,11 @@ how often can the readout realize the triple-product ratio, even up to
 unrelated exceptional corrections? At most eight times the third rank on
 each circle. In particular the success set contains no measurable set
 of positive Plancherel measure. Rank three gives the (4,4,3) case.
+
+The constant is optimal with the allowed readout. The proof realizes
+the generator unitarily on all angular channels. On its unramified
+channel a single nonzero input and a single observation suffice for
+the example witnessing sharpness.
 
 The statement is about the spectral construction. It does not assume a
 Poisson formula or exclude a transform reading more representation data.
@@ -47,12 +52,28 @@ def successes {ι : Type} {k : ℕ} (D : InducingData) (w : Side → Twists)
     (rule : Information → (ι → ℂ) → ℕ → ℂ) : Set Label :=
   {p | Realizes (triple D.root (twists p) (w p.2) (β p.2)) (rule (info D p) (fun j => h j p))}
 
+/-- Optimality for unrestricted readout of one normalized observation.
+The input is nonzero and the output is an actual contracted Hankel
+transform on the unramified Mellin channel. This makes no assertion
+that a Poisson transform realizes a particular choice of readout. -/
+def Attains (D : InducingData) : Prop :=
+  let ν := spectralMeasure Unit
+  ∃ (v b : Sections reference ν) (h : C(Label, ℂ)),
+    v ≠ 0 ∧ Matched v ∧ b ∈ closedOrbit D v ∧
+    (∀ᵐ p ∂reference, ∀ᵐ y ∂ν, b p y = symbol D (fun _ => 1) p y * v p⁻¹ y⁻¹) ∧
+    Observation b h ∧ (∀ p, h p = 1) ∧
+    ∀ k : ℕ, ∃ (s : Side) (w : Twists) (β : Fin (k+1) → Circle)
+      (f : ℕ → ℂ) (x : Fin (8*(k+1)) → Circle),
+      Function.Injective x ∧ ∀ i, (x i,s) ∈ successes D (fun _ => w) (fun _ => β)
+        (fun _ : Unit => h) (fun _ a n => a () * f n)
+
 /-- A nonempty inducing family and a pointwise recovery obstruction on
 its ordered torus. The measure conclusion uses inner measure since even
 nonmeasurable readouts are allowed. -/
 def Claim.fiberRecovery : Prop :=
   Nonempty InducingData ∧
-    ∀ (D : InducingData) (Y ι : Type) [MeasurableSpace Y] (μ : Measure Label) (ν : Measure Y),
+    ∀ D : InducingData, HasHankel D ∧ Attains D ∧
+    ∀ (Y ι : Type) [MeasurableSpace Y] (μ : Measure Label) (ν : Measure Y),
       ae μ = ae reference → ∀ h : ι → C(Label, ℂ), (∀ j, Observable D μ ν (h j)) →
       ∀ (k : ℕ) (w : Side → Twists) (β : Side → Fin (k+1) → Circle)
         (rule : Information → (ι → ℂ) → ℕ → ℂ),
