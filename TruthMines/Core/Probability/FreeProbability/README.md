@@ -958,3 +958,51 @@ native alternating sign conjugation recovering I−J.
   undergo the same affine map, with the eigenbasis and endpoint
   weights unchanged. The original endpoint exponents a,b > −1
   correspond to A=b+1 and B=a+1.
+
+### Finite complex Szegő–Verblunsky correspondence and CMV matrices
+
+**Primary references:** R. Killip and I. Nenciu, *Matrix models for
+circular ensembles*, Int. Math. Res. Not. (2004), §2 (2.1)–(2.3) and
+Lemma 4.1 (4.2)
+([arXiv:math/0410034](https://arxiv.org/abs/math/0410034)); M. J. Cantero,
+L. Moral and L. Velázquez, *Five-diagonal matrices and zeros of
+orthogonal polynomials on the unit circle*, Linear Algebra Appl.
+**362** (2003), 29–56.
+
+For every positive support size, with distinct points on the complex
+unit circle and positive probability masses, the actual finite
+spectral measure has a unique set of monic orthogonal polynomials
+through its support degree. The coefficients of the Szegő recurrence
+are the complex Verblunsky parameters in the open disk except for
+the terminal circle parameter.
+
+* `FiniteOPUC.lean` works with the actual finite atomic measure and
+  its polynomial inner products. `circleOP_szego'`,
+  `circleOP_norm_recurrence`, `verblunsky_normSq_inner` and
+  `verblunsky_normSq_last` prove the Szegő recurrence, norm identity
+  and the exact parameter domain. The normalized recurrences use
+  the genuine reversed polynomial.
+* `FiniteCMV.lean` proves `cmv_diagonalization`: the standard
+  CMV product of even/odd adjacent symmetric unitary blocks in the
+  alternating Laurent basis is unitarily conjugate to the actual
+  diagonal support operator.
+* `FiniteCMVInverse.lean` proves the native CMV products are
+  unitary and five-diagonal for every admissible parameter sequence.
+  `cmvMatrix_parameters_injective` and
+  `cyclicVector_triangular_positive` establish exact parameter
+  recovery and cyclicity of the distinguished first vector.
+* `FiniteCMVSpectral.lean` proves simple spectrum and strictly
+  positive squared first-coordinate spectral weights, and
+  `finite_verblunsky_inverse` recovers the original parameters
+  from this spectral measure by the unique positive-diagonal
+  triangular unitary change of basis.
+* `FiniteCMVBijection.lean` proves `finite_verblunsky_bijection`
+  and `verblunsky_eq_iff_atomicMeasure_eq`: existence and uniqueness
+  of the actual measure, independently of its atom ordering.
+  `cmv_endpoint_moment` gives the exact analytic moments, and
+  `verblunsky_gram_determinant` gives the full weighted
+  Vandermonde determinant identity in the recurrence parameters.
+
+The construction concerns deterministic finite complex spectral
+data. It does not assert a random circular beta ensemble law or
+an infinite-support Verblunsky theorem.
