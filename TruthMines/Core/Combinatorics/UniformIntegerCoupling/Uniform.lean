@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TruncatedRank.Balance
+public import TruthMines.Core.Combinatorics.UniformIntegerCoupling.Balance
 import Mathlib.Tactic.FieldSimp
 
 /-! Fractional matchings on the integer simplex with uniform marginals. -/
@@ -10,7 +10,7 @@ import Mathlib.Tactic.FieldSimp
 
 open Finset Module MvPolynomial
 
-namespace TruthMines.Results.TruncatedRank
+namespace TruthMines.Core.Combinatorics.UniformIntegerCoupling
 noncomputable section
 
 variable {I : Type} [Fintype I]
@@ -58,6 +58,31 @@ private theorem uniform (hp : Balanced D h P) (i : I) (w : ℕ → ℝ) :
   have hn : (h i : ℝ)+1 ≠ 0 := by positivity
   field_simp
 
+/-- A probability measure on the bounded integer simplex with every coordinate
+uniform on its full integer interval. The support consists entirely of
+vectors of total degree `D`. This is the normalized factorial pairing of
+the balanced polynomial constructed above. -/
+theorem exists_simplex_weights (hm : 2 ≤ Fintype.card I) (hw : Widths D h) :
+    ∃ (s : Finset (I →₀ ℕ)) (w : (I →₀ ℕ) → ℝ),
+      (∀ e ∈ s, 0 ≤ w e) ∧ (∑ e ∈ s, w e = 1) ∧
+      (∀ e ∈ s, (∑ i, e i = D) ∧ ∀ i, e i ≤ h i) ∧
+      ∀ i (f : ℕ → ℝ),
+        (∑ e ∈ s, w e * f (e i)) = prefixSum f (h i) / (h i + 1 : ℝ) := by
+  obtain ⟨P,hP⟩ := balanced_exists hm hw
+  let C := ∑ e ∈ P.support, mass h P e
+  have hC : 0 < C := total_pos hP
+  refine ⟨P.support,fun e => mass h P e / C,?_,?_,?_,?_⟩
+  · intro e he
+    exact div_nonneg (mass_pos hP e he).le hC.le
+  · rw [← sum_div]
+    exact div_self hC.ne'
+  · exact fun e he => ⟨hP.total e he,hP.inside e he⟩
+  · intro i f
+    simp_rw [div_mul_eq_mul_div]
+    rw [← sum_div,uniform hP]
+    change C * (prefixSum f (h i) / (h i + 1 : ℝ)) / C = _
+    field_simp [hC.ne']
+
 def Covers (D : ℕ) (w : I → ℕ → ℝ) : Prop :=
   ∀ a : I → ℕ, ∑ i, a i = D → 1 ≤ ∑ i, w i (a i)
 
@@ -84,4 +109,4 @@ theorem objective_bound (hm : 2 ≤ Fintype.card I) (hw : Widths D h)
     fun j _ _ => hn i j
 
 end
-end TruthMines.Results.TruncatedRank
+end TruthMines.Core.Combinatorics.UniformIntegerCoupling

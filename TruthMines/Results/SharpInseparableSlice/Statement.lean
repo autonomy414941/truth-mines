@@ -7,7 +7,7 @@ public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Sharp imperfection-degree dependence of slice-rank descent
+# Exponential imperfection-degree dependence of slice-rank descent
 
 We use the native vanishing-box definition of ordinary slice rank and
 its common-box extension to a linear space of multilinear forms.
@@ -21,6 +21,7 @@ unit cube, not a finite-dimensional formal substitute for that volume.
 namespace TruthMines.Results.SharpInseparableSlice
 
 open Finset Module MeasureTheory Core.Algebra.SliceRank
+open scoped Classical
 
 noncomputable section
 
