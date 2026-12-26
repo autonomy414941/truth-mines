@@ -55,6 +55,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### FieldTheory
 
+* [RealClosed/](FieldTheory/RealClosed/README.md) — Artin–Schreier finite algebraic closure characterization, Brauer group $\operatorname{Br}(K) \cong \mathbb{Z}/2\mathbb{Z}$, real closure existence for arbitrary ordered fields, algebraic IVT/Rolle/MVT, and Cohen–Hörmander / Tarski–Seidenberg quantifier elimination
 * **Extensions**: [InseparableGeneration](FieldTheory/InseparableGeneration.lean) (Kummer $p$-th root towers), [LinearDisjointOver](FieldTheory/LinearDisjointOver.lean) *(Apache-2.0)*
 
 ### GameTheory
