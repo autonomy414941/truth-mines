@@ -14,24 +14,33 @@ affine-subspace partitions of `𝔽₂ⁿ` (`AffineSubspaceTile`, `IsDisjointAff
 
 ## External Prior Art and Mathematical Delta
 
-* **Chen and Kabanets** (*COCOON 2015*, LNCS 9198, pp. 508–520) and **Golovnev, Kulikov, Smal, and
-  Tamaki** (*MFCS 2016*, LIPIcs 58, 46:1–46:14; `ECCC TR16-022` rev. 2, Lemma 9 and Corollary 10;
+* **Chen and Kabanets** (`ECCC TR14-184`; *COCOON 2015*, LNCS 9198, pp. 508–520, Theorem 5;
+  *Theoret. Comput. Sci.* 2016) and **Golovnev, Kulikov, Smal, and Tamaki** (*MFCS 2016*,
+  LIPIcs 58, 46:1–46:14 / `ECCC TR16-022` rev. 1 (`2.59n`) and rev. 2, Lemma 9 and Corollary 10;
   *Theoret. Comput. Sci.* **719** (2018), pp. 46–63, Lemma 11 and Corollary 12) established that
   pure-affine gate elimination (`{xᵢ ← ⊕_{j ∈ J} xⱼ ⊕ c}`) under `μ(C) = s(C) + α · i(C)` yields
   average-case correlation bounds against general `B₂`-circuits of size up to **`2.5n - o(n)`** for
-  affine extractors.
+  every `(d, ε)`-affine extractor.
 * To reach **`2.6n - o(n)`**, Golovnev, Kulikov, Smal, and Tamaki (`ECCC TR16-022` rev. 2,
-  Lemma 11 and Corollary 12(3); *Theoret. Comput. Sci.* **719** (2018), Lemma 13 and
-  Corollary 14(3)) introduced the `1`-variable potential `μ(C) = s(C) + α · i(C) - (1/5) i₁(C)`
-  together with **degree-`2` quadratic substitutions** `{xᵢ ← p(x₋ᵢ) : deg(p) ≤ 2}`, obtaining a
-  `2.6n - o(n)` correlation bound only conditionally on extractors for sequential quadratic
-  varieties.
+  Lemma 11 and Corollary 12(3), §5.2 Case 4.2.2.2; *Theoret. Comput. Sci.* **719** (2018),
+  Lemma 13 and Corollary 14(3)) introduced the `1`-variable potential
+  `μ(C) = s(C) + α · i(C) - (1/5) i₁(C)` together with **degree-`2` quadratic substitutions**
+  `{xᵢ ← p(x₋ᵢ) : deg(p) ≤ 2}`, obtaining a `2.6n - o(n)` correlation bound only conditionally on
+  extractors for sequential quadratic varieties (note that flat-quadratic-source extractors such as
+  Chandrasekaran, Goodman, and Zuckerman, `arXiv:2611.07266`, do not directly cover sequential
+  degree-`2` substitution trees).
 * The two claims below show that **purely affine substitutions** suffice to reach **`(13/5)n =
   2.6n`**: mixed-depth (`t ∈ {1, 2, 3}`) pure-affine lookahead splittings partition `𝔽₂ⁿ` into
   pairwise-disjoint affine subspaces on which any general `B₂`-circuit `C` of size
-  `s(C) ≤ (13/5)n + 6 u₀ - Δ` is constant on all good tiles of dimension `≥ k - 3` outside total
-  mass `exp(-(Δ - (43/5)k)² / ((1089/50)(n - k)))`, yielding the `2.6n - o(n)` correlation bound
-  directly for every `(d, ε)`-affine extractor.
+  `s(C) ≤ (13/5)n + 6 u₀ - Δ` (where `u₀ = |C.syntacticUnusedInputs|`, so the standard hypothesis
+  `s(C) ≤ (13/5)n - Δ` is an immediate specialization via `0 ≤ 6 u₀`) is constant on all good tiles
+  of dimension `≥ k - 3` outside total mass `exp(-(Δ - (43/5)k)² / ((1089/50)(n - k)))`. This
+  establishes a universal `2.6n - o(n)` average-case correlation bound directly for **every**
+  `(d, ε)`-affine extractor (instantiable with Bourgain, *GAFA* **17** (2007), 695–706; Xin Li,
+  *FOCS 2016* / `ECCC TR15-121` and *FOCS 2023*, Theorem 1.7; Li and Zhong, `arXiv:2610.02407v1`),
+  complementing stronger-hypothesis sumset-extractor lower bounds via sumset coverings (`5.23n`
+  gates for sumset extractors) and worst-case affine-disperser / gate-elimination bounds
+  (`TruthMines.Results.PvsNPCircuitReductions`; Mishra and Santhanam, `ECCC TR26-260`).
 -/
 
 @[expose] public section
