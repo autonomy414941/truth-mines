@@ -44,6 +44,11 @@ theorem gaussianTiltedMoment (n : ℕ) (z : ℂ) :
     rw [Complex.I_sq]
     ring
 
+theorem integrable_gaussianTiltedMonomial (n : ℕ) (z : ℂ) :
+    Integrable (fun x : ℝ=>(x:ℂ)^n*Complex.exp (z*x)) standardNormal := by
+  exact integrable_pow_mul_cexp_of_re_mem_interior_integrableExpSet
+    (X:=id) (μ:=standardNormal) (z:=z) (by simp [standardNormal,integrableExpSet_id_gaussianReal]) n
+
 theorem det_hermite_evaluation {N : ℕ} (a : Fin N→ℂ) :
     (Matrix.of fun i j=>aeval (a i) (hermite j.val)).det=(Matrix.vandermonde a).det := by
   let C : Matrix (Fin N) (Fin N) ℂ := fun i j=>((hermite j.val).coeff i.val:ℂ)
