@@ -147,9 +147,11 @@ theorem smoothUnitVector_compactUnitOrbitAverage (τ : A→ℝ)
 include hρ μ in
 set_option maxHeartbeats 900000 in
 /-- Smooth vectors are dense by compact averaging, preserving closed orbit conditions. -/
-theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
+theorem exists_smoothUnitVector_near_with_average (x : E) {ε : ℝ} (hε : 0<ε) :
     ∃ y : E,SmoothUnitVector ρ y ∧ ‖y-x‖<ε ∧
-      ∀ S : ClosedSubmodule ℂ E,(∀ g,ρ g x∈S)→y∈S := by
+      (∀ S : ClosedSubmodule ℂ E,(∀ g,ρ g x∈S)→y∈S) ∧
+      ∃ (τ : A→ℝ) (c : ℂ),ContDiff ℝ ∞ τ ∧ HasCompactSupport τ ∧ tsupport τ⊆Ω ∧
+        y=c•compactUnitOrbitAverage ρ μ τ x := by
   letI : SecondCountableTopology Aˣ := Units.isOpenEmbedding_val.isEmbedding.secondCountableTopology
   let U : Set Aˣ := {g|‖ρ g x-x‖<ε/2}
   have hU : U∈𝓝 (1:Aˣ) := by
@@ -219,10 +221,19 @@ theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
       _≤c⁻¹*(c*(ε/2)) := mul_le_mul_of_nonneg_left hnormI (inv_nonneg.mpr hc.le)
       _=ε/2 := by rw [←mul_assoc,inv_mul_cancel₀ hc.ne',one_mul]
       _<ε := by linarith
-  refine ⟨y,hy,hclose,fun S hS=>S.smul_mem _ ?_⟩
+  refine ⟨y,hy,hclose,(fun S hS=>S.smul_mem _ ?_),τ,(c⁻¹:ℝ),hτd,hτc,hτΩ,rfl⟩
   change (∫ g,τ g.val • ρ g x ∂μ)∈S
   exact continuous_integral_mem_closedSubmodule S
     (ht.smul (hρ x)) hi (fun g=>S.smul_mem (τ g.val:ℂ) (hS g))
+
+include hρ μ in
+/-- Smooth vectors are dense by compact averaging. -/
+theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
+    ∃ y : E,SmoothUnitVector ρ y ∧ ‖y-x‖<ε ∧
+      ∀ S : ClosedSubmodule ℂ E,(∀ g,ρ g x∈S)→y∈S := by
+  obtain ⟨y,hy,hclose,hclosed,_,_,_,_,_,_⟩ :=
+    exists_smoothUnitVector_near_with_average ρ hρ μ x hε
+  exact ⟨y,hy,hclose,hclosed⟩
 
 /-- Density of smooth vectors is independent of a chosen Haar normalization. -/
 theorem exists_smoothUnitVector_near_canonical

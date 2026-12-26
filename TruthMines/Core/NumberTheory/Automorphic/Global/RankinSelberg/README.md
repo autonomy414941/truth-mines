@@ -215,6 +215,46 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     half-plane, retaining a joint finite exceptional factor, not the
     subsequent meromorphic pole theorem.
 
+* [CuspidalCompactMirabolicTests](CuspidalCompactMirabolicTests.lean)
+  constructs a simultaneous compact mirabolic realization of two genuine
+  nonzero irreducible Petersson cuspidal constituents over any number field
+  and at any positive rank. The principal declaration
+  `cuspidalConstituents_exists_compact_mirabolic_tests` derives the cofinite
+  intrinsic Satake and spherical Whittaker data, allowing any prespecified
+  finite exclusions. For the same two normalized actual global cusp vectors,
+  it constructs common compactly supported multipliers modulo the upper
+  unipotent subgroup on the genuine mirabolic groups at **every** excluded
+  place, not just one local model at a time.
+  - [WeightedQuotientHeight](WeightedQuotientHeight.lean) and
+    [WeightedHeightComparison](WeightedHeightComparison.lean) give a
+    submultiplicative symmetric adelic matrix height and its rational
+    quotient infimum, with polynomial comparisons to the existing
+    quotient height.
+  - [WeightedCuspidalGraph](WeightedCuspidalGraph.lean),
+    [WeightedCuspidalAction](WeightedCuspidalAction.lean), and
+    [WeightedCuspidalContinuity](WeightedCuspidalContinuity.lean) equip
+    the actual bounded representatives with closed Banach graphs of
+    their weighted pointwise values. Compact averaging preserves rapid
+    decay at every power of the quotient height.
+  - [WeightedArchimedeanSynthesis](WeightedArchimedeanSynthesis.lean) and
+    [RapidMirabolicPlaceFactors](RapidMirabolicPlaceFactors.lean) show
+    that the same full Archimedean compact averaging and row Fourier
+    synthesis retain smoothness in every graph norm. The local compact
+    tests retain both constituents and all previously imposed closed
+    factor conditions. [RapidMirabolicSystem](RapidMirabolicSystem.lean)
+    imposes the conditions at the entire finite exceptional block and
+    at all infinite places, preserving the smooth finite-place vectors.
+  - `IsRapidBoundedCusp.hasQuotientHeightMoments` returns all the existing
+    weighted square-integrability moments of the same representatives.
+  - **Literature:** Jacquet–Shalika, *On Euler Products and the
+    Classification of Automorphic Forms II* (1981), §1(1.2), p. 780
+    (non-Archimedean compact mirabolic realization), §2, pp. 787–788
+    (Archimedean row Fourier construction), and the choice of global and
+    local tests in the proof of Proposition 3.6, pp. 802–804
+    ([paper](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf)).
+    This is the simultaneous actual realization with rapid and smooth
+    representatives, not a meromorphic continuation or pole theorem.
+
 **Scope boundaries.** These modules do not construct meromorphic continuations
 of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
 One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).

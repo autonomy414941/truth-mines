@@ -162,31 +162,41 @@ theorem smoothUnitVector_translate (x : E) (hx : SmoothUnitVector ρ x) (b : Aˣ
     change IsUnit (((((1*b)⁻¹):Aˣ):A)*a*(b:A))
     exact (((1*b)⁻¹).isUnit.mul ha).mul b.isUnit
 
-/-- A polynomial bound for translated orbit jets from the genuine matrix sandwich. -/
+/-- A bound for translated orbit jets from the actual matrix sandwich
+and a specified operator norm bound. -/
+theorem norm_iteratedFDeriv_unitOrbit_translate_le_of_bound
+    (x : E) (a b : Aˣ) (m : ℕ) (P : ℝ) (hP : 0≤P)
+    (hnorm : ∀ y,‖ρ (a*b) y‖≤P*‖y‖) :
+    ‖iteratedFDeriv ℝ m (unitOrbit ρ (ρ b x)) (a:A)‖≤
+      P*(‖iteratedFDeriv ℝ m (unitOrbit ρ x) 1‖*
+        (‖(((a*b)⁻¹:Aˣ):A)‖*‖(b:A)‖)^m) := by
+  let C := (unitSandwich (a*b)⁻¹ b : A→L[ℝ]A)
+  let L := (unitActionEquiv ρ (a*b) : E→L[ℝ]E)
+  let D := iteratedFDeriv ℝ m (unitOrbit ρ x) 1
+  have hL : ‖L‖≤P := ContinuousLinearMap.opNorm_le_bound L hP hnorm
+  rw [iteratedFDeriv_unitOrbit_translate]
+  change ‖L.compContinuousMultilinearMap (D.compContinuousLinearMap fun _=>C)‖≤_
+  calc
+    _ ≤ ‖L‖*‖D.compContinuousLinearMap fun _=>C‖ :=
+      ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _
+    _ ≤ P*(‖D‖*∏ _ : Fin m,‖C‖) := by
+      gcongr
+      exact D.norm_compContinuousLinearMap_le _
+    _ = P*(‖D‖*‖C‖^m) := by simp
+    _ ≤ _ := by
+      gcongr
+      exact norm_unitSandwich_le _ _
+
+/-- The isometric case of the translated orbit jet estimate. -/
 theorem norm_iteratedFDeriv_unitOrbit_translate_le
     (hnorm : ∀ a x,‖ρ a x‖=‖x‖)
     (x : E) (a b : Aˣ) (m : ℕ) :
     ‖iteratedFDeriv ℝ m (unitOrbit ρ (ρ b x)) (a:A)‖≤
       ‖iteratedFDeriv ℝ m (unitOrbit ρ x) 1‖*
         (‖(((a*b)⁻¹:Aˣ):A)‖*‖(b:A)‖)^m := by
-  let C := (unitSandwich (a*b)⁻¹ b : A→L[ℝ]A)
-  let L := (unitActionEquiv ρ (a*b) : E→L[ℝ]E)
-  let D := iteratedFDeriv ℝ m (unitOrbit ρ x) 1
-  have hL : ‖L‖≤1 := ContinuousLinearMap.opNorm_le_bound L (by norm_num) fun y=>by
-    change ‖ρ (a*b) y‖≤1*‖y‖
-    rw [hnorm,one_mul]
-  rw [iteratedFDeriv_unitOrbit_translate]
-  change ‖L.compContinuousMultilinearMap (D.compContinuousLinearMap fun _=>C)‖≤_
-  calc
-    _ ≤ ‖L‖*‖D.compContinuousLinearMap fun _=>C‖ :=
-      ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _
-    _ ≤ 1*(‖D‖*∏ _ : Fin m,‖C‖) := by
-      gcongr
-      exact D.norm_compContinuousLinearMap_le _
-    _ = ‖D‖*‖C‖^m := by simp
-    _ ≤ _ := by
-      gcongr
-      exact norm_unitSandwich_le _ _
+  simpa only [one_mul] using
+    norm_iteratedFDeriv_unitOrbit_translate_le_of_bound ρ x a b m 1 zero_le_one
+      (fun y=>by rw [hnorm,one_mul])
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
