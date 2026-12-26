@@ -1,13 +1,17 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousCoinduction
-public import TruthMines.Core.CategoryTheory.DerivedAcyclicResolutionComparison
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousRep
+public import TruthMines.Core.Geometry.EtaleMotives.NativeDiscreteResolution
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.QuasiIso
 
 /-! The genuine homogeneous resolution of a discrete continuous
 module lies in the continuous representation category, is exact
-after augmentation, and consists of acyclic coinduced objects for
-the actual invariants functor. -/
+after augmentation. The previously field-specific degreewise
+constructions are reused through the general discrete coefficient category. -/
 
 @[expose] public noncomputable section
 
@@ -16,35 +20,36 @@ open _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.PadicHodge
 open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.CategoryTheory
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
-variable (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+universe u
+
+variable (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [LocallyCompactSpace G]
 
 set_option backward.isDefEq.respectTransparency false
 
 /-- A genuine discrete topological representation with jointly
 continuous action as a continuous algebraic representation. -/
-abbrev discreteContinuousOfTop (T : TopRep.{0} ℤ G) [DiscreteTopology (T : Type)]
+abbrev discreteContinuousOfTop (T : TopRep.{u} ℤ G) [DiscreteTopology (T : Type u)]
     (hT : Continuous (fun z : G × T => T.ρ z.1 z.2)) : DiscreteContinuousRep G :=
   ⟨underlyingRep T, fun a =>
     (IsLocallyConstant.iff_continuous _).2 (hT.comp (continuous_id.prodMk continuous_const))⟩
 
 /-- Forget only the topology of an equivariant map. -/
-def discreteContinuousOfTopMap {T U : TopRep.{0} ℤ G}
-    [DiscreteTopology (T : Type)] [DiscreteTopology (U : Type)]
+def discreteContinuousOfTopMap {T U : TopRep.{u} ℤ G}
+    [DiscreteTopology (T : Type u)] [DiscreteTopology (U : Type u)]
     {hT : Continuous (fun z : G × T => T.ρ z.1 z.2)}
     {hU : Continuous (fun z : G × U => U.ρ z.1 z.2)} (f : T ⟶ U) :
     discreteContinuousOfTop G T hT ⟶ discreteContinuousOfTop G U hU := by
-  letI : Module ℤ (T : Type) := T.hV2
-  letI : Module ℤ (U : Type) := U.hV2
+  letI : Module ℤ (T : Type u) := T.hV2
+  letI : Module ℤ (U : Type u) := U.hV2
   exact ObjectProperty.homMk (Rep.ofHom f.hom.toIntertwiningMap)
 
 /-- The native coefficient representation with its actual discrete
 topology. -/
-abbrev discreteContinuousTop (A : DiscreteContinuousRep G) : TopRep.{0} ℤ G :=
+abbrev discreteContinuousTop (A : DiscreteContinuousRep G) : TopRep.{u} ℤ G :=
   discreteTopRep A.obj
 
 /-- The actual homogeneous term of the native continuous resolution,
@@ -69,9 +74,9 @@ def discreteContinuousResolutionD (A : DiscreteContinuousRep G) (n : ℕ) :
 
 theorem discreteContinuousResolutionD_comp (A : DiscreteContinuousRep G) (n : ℕ) :
     discreteContinuousResolutionD G A n ≫ discreteContinuousResolutionD G A (n+1) = 0 := by
-  letI : Module ℤ ((discreteContinuousResolutionTerm G A n).obj : Type) :=
+  letI : Module ℤ ((discreteContinuousResolutionTerm G A n).obj : Type u) :=
     (discreteContinuousResolutionTerm G A n).obj.hV2
-  letI : Module ℤ ((discreteContinuousResolutionTerm G A (n+2)).obj : Type) :=
+  letI : Module ℤ ((discreteContinuousResolutionTerm G A (n+2)).obj : Type u) :=
     (discreteContinuousResolutionTerm G A (n+2)).obj.hV2
   apply ObjectProperty.hom_ext
   apply Rep.hom_ext
@@ -97,9 +102,9 @@ def discreteContinuousResolutionMap {A B : DiscreteContinuousRep G} (f : A ⟶ B
 theorem discreteContinuousResolutionMap_comm {A B : DiscreteContinuousRep G} (f : A ⟶ B) (n : ℕ) :
     discreteContinuousResolutionMap G f n ≫ discreteContinuousResolutionD G B n =
       discreteContinuousResolutionD G A n ≫ discreteContinuousResolutionMap G f (n+1) := by
-  letI : Module ℤ ((discreteContinuousResolutionTerm G A n).obj : Type) :=
+  letI : Module ℤ ((discreteContinuousResolutionTerm G A n).obj : Type u) :=
     (discreteContinuousResolutionTerm G A n).obj.hV2
-  letI : Module ℤ ((discreteContinuousResolutionTerm G B (n+1)).obj : Type) :=
+  letI : Module ℤ ((discreteContinuousResolutionTerm G B (n+1)).obj : Type u) :=
     (discreteContinuousResolutionTerm G B (n+1)).obj.hV2
   apply ObjectProperty.hom_ext
   apply Rep.hom_ext

@@ -1,3 +1,4 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.ContinuousCochainSurjectivity

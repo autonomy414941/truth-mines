@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousResolution
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousCoinduction
+public import TruthMines.Core.CategoryTheory.DerivedAcyclicResolutionComparison
 
 /-! Untwisting the diagonal action on the genuine continuous
 homogeneous resolution identifies every positive term with
