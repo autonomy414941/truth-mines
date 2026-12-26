@@ -58,7 +58,7 @@ private theorem spectralDiagonal_zpow {n : ℕ} (z : Fin n→ℂ) (hz : ∀ i,�
 def endpointVector {n : ℕ} (W : Matrix.unitaryGroup (Fin (n+1)) ℂ) : Fin (n+1)→ℂ :=
   W.valᴴ*ᵥPi.single 0 1
 
-private theorem endpointVector_entry {n : ℕ} (W : Matrix.unitaryGroup (Fin (n+1)) ℂ)
+theorem endpointVector_entry {n : ℕ} (W : Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (i : Fin (n+1)) : endpointVector W i=star (W.val 0 i) := by
   simp [endpointVector,Matrix.mulVec_single_one,Matrix.col_apply,Matrix.conjTranspose_apply]
 
@@ -252,7 +252,7 @@ equal to the positive square root of its mass. -/
 def endpointPhase {n : ℕ} (d : CircleData (n+1)) (W : Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (i : Fin (n+1)) : ℂ := endpointVector W i/(Real.sqrt (d.w i):ℂ)
 
-private theorem endpointPhase_mul_sqrt {n : ℕ} (d : CircleData (n+1))
+theorem endpointPhase_mul_sqrt {n : ℕ} (d : CircleData (n+1))
     (W : Matrix.unitaryGroup (Fin (n+1)) ℂ) (i : Fin (n+1)) :
     endpointPhase d W i*(Real.sqrt (d.w i):ℂ)=endpointVector W i := by
   unfold endpointPhase
@@ -274,7 +274,7 @@ def recoveredTransform {n : ℕ} (d : CircleData (n+1)) (W : Matrix.unitaryGroup
     Matrix (Fin (n+1)) (Fin (n+1)) ℂ :=
   W.val*Matrix.diagonal (endpointPhase d W)*chiMatrix d
 
-private theorem recoveredTransform_apply {n : ℕ} (d : CircleData (n+1))
+theorem recoveredTransform_apply {n : ℕ} (d : CircleData (n+1))
     (W : Matrix.unitaryGroup (Fin (n+1)) ℂ) (i j : Fin (n+1)) :
     recoveredTransform d W i j=∑ k,W.val i k*endpointVector W k*chi d j k := by
   unfold recoveredTransform
@@ -327,7 +327,7 @@ theorem recoveredTransform_positive_diagonal {n : ℕ} (α : Fin (n+1)→ℂ)
     rw [(cyclicVector_triangular_positive α ha (rankIndex j m)).1 j (rankIndex_not_leading j m hm),mul_zero]
   · simp
 
-private theorem recoveredTransform_unitary {n : ℕ} (d : CircleData (n+1))
+theorem recoveredTransform_unitary {n : ℕ} (d : CircleData (n+1))
     (W : Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (hw : ∀ i,d.w i=Complex.normSq (endpointVector W i)) :
     recoveredTransform d W∈Matrix.unitaryGroup (Fin (n+1)) ℂ := by
@@ -382,15 +382,12 @@ theorem recoveredTransform_eq_one {n : ℕ} (α : Fin (n+1)→ℂ) (ha : Admissi
   unitary_upper_positive_eq_one _ (recoveredTransform_unitary d W hw)
     (recoveredTransform_upper α ha d W hC) (recoveredTransform_positive_diagonal α ha d W hC)
 
-/-- The inverse finite Verblunsky theorem: every admissible complex
-coefficient sequence is recovered exactly from its genuine CMV
-spectral measure with strictly positive endpoint masses. -/
-theorem finite_verblunsky_inverse {n : ℕ} (α : Fin (n+1)→ℂ) (ha : AdmissibleCMV α) :
-    ∃ (d : CircleData (n+1)) (W : Matrix.unitaryGroup (Fin (n+1)) ℂ),
-      cmvMatrix α=W.val*Matrix.diagonal d.z*W.valᴴ ∧
-      (∀ i,d.w i=Complex.normSq (endpointVector W i)) ∧ verblunsky d=α := by
-  obtain ⟨d,W,hC,hw⟩ := cmv_spectral_data α ha
-  refine ⟨d,W,hC,hw,?_⟩
+/-- The actual spectral basis with positive endpoint phase intertwines
+the original diagonalized unitary with the native CMV matrix. -/
+theorem recoveredTransform_intertwines {n : ℕ} (d : CircleData (n+1))
+    (W : Matrix.unitaryGroup (Fin (n+1)) ℂ) :
+    (W.val*Matrix.diagonal d.z*W.valᴴ)*recoveredTransform d W=
+      recoveredTransform d W*cmvMatrix (verblunsky d) := by
   let D := Matrix.diagonal d.z
   let P := Matrix.diagonal (endpointPhase d W)
   let B := chiMatrix d
@@ -407,19 +404,26 @@ theorem finite_verblunsky_inverse {n : ℕ} (α : Fin (n+1)→ℂ) (ha : Admissi
     unfold D P
     rw [Matrix.diagonal_mul_diagonal,Matrix.diagonal_mul_diagonal]
     congr 1;funext i;exact mul_comm _ _
-  have hT : W.val*P*B=1 := recoveredTransform_eq_one α ha d W hC hw
-  have he : cmvMatrix α*(W.val*P*B)=(W.val*P*B)*cmvMatrix (verblunsky d) := by
-    change cmvMatrix α*(W.val*P*B)=_
-    rw [hC]
-    change (W.val*D*W.valᴴ)*(W.val*P*B)=_
-    calc
-      _=W.val*D*(W.valᴴ*(W.val*(P*B))) := by simp [Matrix.mul_assoc]
-      _=W.val*D*(P*B) := by rw [← Matrix.mul_assoc W.valᴴ W.val (P*B),hWW,one_mul]
-      _=W.val*(D*P)*B := by simp [Matrix.mul_assoc]
-      _=W.val*(P*D)*B := by rw [hDP]
-      _=W.val*P*(D*B) := by simp [Matrix.mul_assoc]
-      _=_ := by rw [hDB];simp [Matrix.mul_assoc]
-  rw [hT,mul_one,one_mul] at he
+  change (W.val*D*W.valᴴ)*(W.val*P*B)=(W.val*P*B)*cmvMatrix (verblunsky d)
+  calc
+    _=W.val*D*(W.valᴴ*(W.val*(P*B))) := by simp [Matrix.mul_assoc]
+    _=W.val*D*(P*B) := by rw [← Matrix.mul_assoc W.valᴴ W.val (P*B),hWW,one_mul]
+    _=W.val*(D*P)*B := by simp [Matrix.mul_assoc]
+    _=W.val*(P*D)*B := by rw [hDP]
+    _=W.val*P*(D*B) := by simp [Matrix.mul_assoc]
+    _=_ := by rw [hDB];simp [Matrix.mul_assoc]
+
+/-- The inverse finite Verblunsky theorem: every admissible complex
+coefficient sequence is recovered exactly from its genuine CMV
+spectral measure with strictly positive endpoint masses. -/
+theorem finite_verblunsky_inverse {n : ℕ} (α : Fin (n+1)→ℂ) (ha : AdmissibleCMV α) :
+    ∃ (d : CircleData (n+1)) (W : Matrix.unitaryGroup (Fin (n+1)) ℂ),
+      cmvMatrix α=W.val*Matrix.diagonal d.z*W.valᴴ ∧
+      (∀ i,d.w i=Complex.normSq (endpointVector W i)) ∧ verblunsky d=α := by
+  obtain ⟨d,W,hC,hw⟩ := cmv_spectral_data α ha
+  refine ⟨d,W,hC,hw,?_⟩
+  have he := recoveredTransform_intertwines d W
+  rw [← hC,recoveredTransform_eq_one α ha d W hC hw,mul_one,one_mul] at he
   exact (cmvMatrix_parameters_injective ha (verblunsky_admissible d) he).symm
 
 
