@@ -496,10 +496,10 @@ private theorem familyPair_average_split (h : r+1<n) (g : G) :
         pair (r+2) (u.val*g) ∂radicalNormOneHaar (afterColumns n (r+1))) =
       ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
         pair (r+1) (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g) := by
+  have hψg : Continuous (ψ (j g)) := hψc.comp (continuous_const.prodMk continuous_id)
   simpa only [hjI _ (mem_mirabolic_radicalNormOne (r+1) _) _,
     hjI _ (rationalLeadingNormOne_mem_mirabolic h _) _] using
-    whittakerPairStage_average_split h (hφ (j g))
-      (hψc.comp (continuous_const.prodMk continuous_id)) (hψI (j g)) hwc hw g
+    whittakerPairStage_average_split h (hφ (j g)) hψg (hψI (j g)) hwc hw g
 
 include hjI hφ hwc hw in
 private theorem familyDiag_average_split (h : r+1<n) (g : G) :
@@ -548,10 +548,10 @@ private theorem familyDiag_average_bessel (h : r+1<n) (g : G) :
       diag φ (r+1) (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)) ≤
       ∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
         diag φ (r+2) (u.val*g) ∂radicalNormOneHaar (afterColumns n (r+1)) := by
+  have hφg : Continuous (φ (j g)) := hφc.comp (continuous_const.prodMk continuous_id)
   simpa only [hjI _ (mem_mirabolic_radicalNormOne (r+1) _) _,
     hjI _ (rationalLeadingNormOne_mem_mirabolic h _) _] using
-    whittakerPairStageDiagonal_average_bessel h
-      (hφc.comp (continuous_const.prodMk continuous_id)) (hφI (j g)) hwc hw g
+    whittakerPairStageDiagonal_average_bessel h hφg (hφI (j g)) hwc hw g
 
 include hj hjI hφc hφI hwc hw in
 private theorem familyDiag_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure] :
@@ -635,7 +635,7 @@ private theorem familyPair_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
         ∫ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
           ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ :=
       integral_congr_ae (.of_forall fun g=>
-        (familyPair_average_split j φ ψ w hjI hφ hψc hψI hwc hw h g).symm)
+        (familyPair_average_split j φ ψ w hjI hψc hφ hψI hwc hw h g).symm)
     _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
       stageNormalizedAverage_integral h₁ μ F₂ hF₂ hInv₂ hI₂
     _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
