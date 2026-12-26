@@ -1,9 +1,0 @@
-import TruthMines.CyclicAbelianPowers.Defs
-import TruthMines.CyclicAbelianPowers.PeriodReflection
-import TruthMines.CyclicAbelianPowers.Morphism
-import TruthMines.CyclicAbelianPowers.Construction
-import TruthMines.CyclicAbelianPowers.RegimeSmallMed
-import TruthMines.CyclicAbelianPowers.StructuralReduction
-import TruthMines.CyclicAbelianPowers.CertEngine
-import TruthMines.CyclicAbelianPowers.UniversalCertificates
-import TruthMines.CyclicAbelianPowers.MainBound
