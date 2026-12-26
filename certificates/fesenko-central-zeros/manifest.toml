@@ -1,0 +1,36 @@
+schema_version = 1
+family = "fesenko-central-zeros"
+description = "Witness for the failure of the unit-corrected boundary pole criterion at common rank two."
+
+[[claims]]
+id = "quaternion-rank-two"
+summary = "Verify central nonvanishing or simple vanishing of all five factors for 11a1 over Serre's real quaternion field as used in README.md."
+tier = "standard"
+lean_reduction = ["TruthMines.Results.FesenkoCentralZeros.Solution"]
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "099c7770f81777545d58ac49c572de893e396d4953762b3350751d0a38bae525"
+
+[[claims.checks]]
+name = "check-central-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["d=41 order=1", "d=205 order=1", "All four linear factors and the degree-four tensor certified."]
+
+[[claims.checks]]
+name = "reject-excessive-tensor-lower-bound"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--tensor-lower", "3"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: invalid tensor lower bound"]
+
+[[claims.checks]]
+name = "reject-wrong-central-order"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--order41", "0"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: wrong parity"]
