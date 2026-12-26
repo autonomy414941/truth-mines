@@ -1,6 +1,6 @@
 schema_version = 1
 family = "relative-bsd-389"
-description = "Relative 5-primary BSD and elementary divisors in two mixed abelian towers of 389a1."
+description = "Relative BSD and elementary divisors at 5, Greenberg semisimplicity and the first-derivative formula at 11 for 389a1."
 
 [[claims]]
 id = "all-layers"
@@ -87,3 +87,35 @@ argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv",
 timeout_seconds = 30
 expect_exit = 1
 expect_stderr_contains = ["Rejected: incorrect elementary divisors"]
+
+[[claims]]
+id = "semisimplicity"
+summary = "Verify the arithmetic, Fourier quadratic at 186461, and exhaustive tangent and anisotropy tests for Greenberg semisimplicity and the first-derivative Selmer formula at 11 in semisimple.md."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.checks]]
+name = "check-ordinary-quadratic-and-duality"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Verified 2730 relations of rank 389", "Verified conductor 186461, quadratic 5 4 10 0 9 6", "Verified 1320 compatible pairs and 55 anisotropic forms."]
+
+[[claims.checks]]
+name = "reject-incorrect-mixed-coefficient"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py", "--bad-mixed"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Rejected: wrong quadratic"]
+
+[[claims.checks]]
+name = "reject-nonsingular-but-split"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py", "--isotropic"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Rejected: isotropic residual form"]
