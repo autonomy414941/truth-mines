@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.6) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.7) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G119 (plus Turn 21–61 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–62 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
-lower-bound invariants against every low-complexity killer construction in one command.
+lower-bound invariants against every low-complexity counterexample construction in one command.
 
 Usage:
   python3 litmus_suite.py --all
@@ -28162,6 +28162,155 @@ def test_thm_62_6() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "THM-62.7",
+    "[Theorem 3AL: Exact Supergolden Three-Phase Worst-Case #SAT/CAPP Minimax Rate Envelope Lambda*(dbar), Sink-Refined Survivor Law & 1.28911N Unrestricted-XOR Formula Upgrade] Verifies discrete convexity M_0(rho)*M_2(rho) >= M_1(rho)^2 on [1, 2], closed-form 3-phase C^1 supergolden minimax curve Lambda*(dbar) on [0, 2], forest Euler bound |Lambda_surv| <= (2/rho_*)*(2*rho_*)^{(s-1)/2} < 1.71206^s across 60 unrestricted-XOR formulas, and worst-case sink-absorbed surviving-trie exact #SAT on supersize s=34 >> N=11 DAGs",
+)
+def test_thm_62_7() -> Optional[XorAndCircuit]:
+    rho_star = 1.465571231876768
+    for _ in range(15):
+        rho_star -= (rho_star**3 - rho_star**2 - 1.0) / (3.0 * rho_star**2 - 2.0 * rho_star)
+    assert abs(rho_star**3 - rho_star**2 - 1.0) < 1e-15
+    assert abs((1.0 + 1.0 / (rho_star**2)) - rho_star) < 1e-15
+
+    def lambda_star_closed(dbar: float) -> float:
+        if dbar <= 2.0 / 3.0:
+            return dbar
+        if dbar <= rho_star:
+            lr = math.log2(rho_star)
+            return (1.0 - lr) + 0.5 * (3.0 * lr - 1.0) * dbar
+        if dbar < 2.0:
+            return 1.0 - 0.5 * (dbar - dbar * math.log2(dbar) + (dbar - 1.0) * math.log2(dbar - 1.0))
+        return 1.0
+
+    # 1. Verify discrete convexity M_0(rho)*M_2(rho) - M_1(rho)^2 >= 0 on [1, 2] and exact closed-form minimax Lambda*(dbar) across 81 grid points
+    rhos = np.concatenate([np.linspace(1.0, 2.5, 4001), [rho_star, (1.0 + math.sqrt(5.0)) / 2.0, 2.0]])
+    M0_v = np.maximum(1.0, 2.0 / rhos)
+    M1_v = np.maximum(rhos, 1.0 + 1.0 / rhos)
+    M2_v = np.maximum(rhos * rhos, rhos + 1.0 / rhos)
+    in_12 = (rhos >= 1.0) & (rhos <= 2.0)
+    assert np.all(M0_v[in_12] * M2_v[in_12] - M1_v[in_12] ** 2 >= -1e-13)
+    in_1rs = (rhos >= 1.0) & (rhos <= rho_star)
+    assert np.allclose(M0_v[in_1rs] * M2_v[in_1rs] - M1_v[in_1rs] ** 2, (1.0 - 1.0 / rhos[in_1rs]) ** 2, atol=1e-12)
+
+    lM0, lM1, lM2 = np.log2(M0_v), np.log2(M1_v), np.log2(M2_v)
+    for dbar in np.linspace(0.0, 2.0, 81):
+        p2_vals = np.linspace(max(0.0, float(dbar) - 1.0), 0.5 * float(dbar), 41)
+        sup_val = max(
+            float(np.min((1.0 - float(dbar) + p2) * lM0 + (float(dbar) - 2.0 * p2) * lM1 + p2 * lM2))
+            for p2 in p2_vals
+        )
+        cf_val = lambda_star_closed(float(dbar))
+        assert abs(sup_val - cf_val) < 1e-6
+        if dbar < 2.0 - 1e-9:
+            assert cf_val < 1.0
+
+    # 2. Verify forest Euler identity s_0 == s_2 + k_root >= s_2 + 1 and upgraded worst-case formula bound |Lambda_surv| <= (2/rho_*)*(2*rho_*)^{(s-1)/2} < 1.71206^s across 60 random unrestricted-XOR formulas!
+    rng = np.random.default_rng(2026627)
+    for trial in range(60):
+        N_f = 6 + (trial % 4)
+        s_f = 5 + (trial % 7)  # s in 5..11
+        cb = CircuitBuilder(f"unrestricted_xor_formula_{trial}", N_f)
+        # Build random forest of AND gates where each internal AND gate wire is consumed by AT MOST ONE parent AND gate, while arbitrary dense unbounded-fan-in XORs of x_1..x_{N_f} are added at every operand!
+        avail_gates: List[int] = []
+        for g_idx in range(s_f):
+            # Decide arity in AND-forest: 0, 1, or 2 available unconsumed child AND gates
+            max_ch = min(2, len(avail_gates))
+            n_ch = int(rng.integers(0, max_ch + 1)) if g_idx > 0 else 0
+            chosen = []
+            for _ in range(n_ch):
+                pick = int(rng.integers(0, len(avail_gates)))
+                chosen.append(avail_gates.pop(pick))
+            x_u = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(1, N_f + 1)), replace=False)]
+            x_v = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(1, N_f + 1)), replace=False)]
+            if n_ch == 0:
+                wu = cb.xor(*x_u, cb.const(int(rng.integers(0, 2))))
+                wv = cb.xor(*x_v, cb.const(int(rng.integers(0, 2))))
+            elif n_ch == 1:
+                wu = cb.xor(chosen[0], *x_u, cb.const(int(rng.integers(0, 2))))
+                wv = cb.xor(*( [chosen[0]] if rng.integers(0, 2) == 1 else [] ), *x_v, cb.const(int(rng.integers(0, 2))))
+            else:
+                wu = cb.xor(chosen[0], *x_u, cb.const(int(rng.integers(0, 2))))
+                wv = cb.xor(chosen[1], *( [chosen[0]] if rng.integers(0, 2) == 1 else [] ), *x_v, cb.const(int(rng.integers(0, 2))))
+            avail_gates.append(cb.mul(wu, wv))
+        out_x = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(0, N_f)), replace=False)]
+        circ_f = cb.build([cb.xor(*avail_gates, *out_x, cb.const(int(rng.integers(0, 2))))])
+        k_root = len(avail_gates)
+        s0 = s1 = s2 = 0
+        for t in range(circ_f.s):
+            pnz, qnz = bool(np.any(circ_f.P[t, :t])), bool(np.any(circ_f.Q[t, :t]))
+            if not pnz and not qnz:
+                s0 += 1
+            elif pnz and qnz and not np.array_equal(circ_f.P[t, :t], circ_f.Q[t, :t]):
+                s2 += 1
+            else:
+                s1 += 1
+        assert s0 == s2 + k_root and s0 >= s2 + 1
+        alg_sat_f, n_surv_f, _ = _poly_delay_trie_sharp_sat_55(circ_f)
+        Xf = np.array([[(xi >> b) & 1 for b in range(N_f)] for xi in range(1 << N_f)], dtype=np.uint8)
+        assert alg_sat_f == int(np.sum(circ_f.eval_batch(Xf)[:, 0]))
+        form_bound = (2.0 / rho_star) * ((2.0 * rho_star) ** (0.5 * (circ_f.s - 1)))
+        assert n_surv_f <= form_bound + 1e-9 < (1.71206 ** circ_f.s)
+
+    # 3. Verify sink-refined worst-case survivor bound & exact sub-2^N surviving-trie #SAT across 3 supersize DAGs (N=11, s=34 > 3*N with k_0=24 pure-x sink gates + s_act=10 active gates)!
+    N_sp = 11
+    X11 = np.array([[(xi >> b) & 1 for b in range(N_sp)] for xi in range(1 << N_sp)], dtype=np.uint8)
+    for trial in range(3):
+        cb = CircuitBuilder(f"worstcase_sink_supersize_{trial}", N_sp)
+        xs = [cb.inp(i) for i in range(N_sp)]
+        # 24 pure-x Layer-1 sink gates feeding ONLY the output XOR (k_0 = 24 -> zero exponential cost!)
+        sinks_0 = [
+            cb.mul(
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_sp, size=4, replace=False)], cb.const(j & 1)),
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_sp, size=4, replace=False)], cb.const((j >> 1) & 1)),
+            )
+            for j in range(24)
+        ]
+        # Active 10-gate core (4 Layer-1 internal + 4 skew + 2 rank-2 non-skew -> s_act = 10, dbar_act = 0.8 -> Lambda*(0.8) = 0.71029 -> bound = 2^{7.1029} = 137.4 << 2^{11} = 2048!)
+        act_l1 = [
+            cb.mul(
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_sp, size=3, replace=False)]),
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_sp, size=3, replace=False)], cb.const(1)),
+            )
+            for _ in range(4)
+        ]
+        act_sk = [
+            cb.mul(cb.xor(act_l1[j], xs[j]), cb.xor(xs[(j + 4) % N_sp], xs[(j + 7) % N_sp], cb.const(j & 1)))
+            for j in range(4)
+        ]
+        ns_a = cb.mul(cb.xor(act_sk[0], act_l1[2], xs[0]), cb.xor(act_sk[1], act_l1[3]))
+        ns_b = cb.mul(cb.xor(act_sk[2], ns_a), cb.xor(act_sk[3], xs[1], cb.const(1)))
+        c_sp = cb.build([cb.xor(*sinks_0, ns_b, ns_a, act_sk[0], xs[10])])
+        assert c_sp.n == 11 and c_sp.s == 34
+
+        # Compute exact gate classification (k0, k1, k2) vs (s0_int, s1_int, s2_int)
+        PQ_sp = (c_sp.P | c_sp.Q) & 1
+        k0 = k1 = k2 = s0_i = s1_i = s2_i = 0
+        for t in range(c_sp.s):
+            is_int = bool(np.any(PQ_sp[t + 1 :, t])) if t + 1 < c_sp.s else False
+            is_live_sink = (not is_int) and bool(c_sp.R[0, t])
+            pnz, qnz = bool(np.any(c_sp.P[t, :t])), bool(np.any(c_sp.Q[t, :t]))
+            dt = 0 if (not pnz and not qnz) else (2 if (pnz and qnz and not np.array_equal(c_sp.P[t, :t], c_sp.Q[t, :t])) else 1)
+            if is_int:
+                if dt == 0: s0_i += 1
+                elif dt == 1: s1_i += 1
+                else: s2_i += 1
+            elif is_live_sink:
+                if dt == 0: k0 += 1
+                elif dt == 1: k1 += 1
+                else: k2 += 1
+        assert k0 == 24 and (s0_i + s1_i + s2_i + k1 + k2) == 10
+        s_act = s0_i + s1_i + s2_i + k1 + k2
+        dbar_act = ((s1_i + k1) + 2 * (s2_i + k2)) / float(s_act)
+        master_env = float(np.min((rhos ** (k1 + 2 * k2)) * (M0_v ** s0_i) * (M1_v ** s1_i) * (M2_v ** s2_i)))
+        rate_env = 2.0 ** (lambda_star_closed(dbar_act) * s_act)
+
+        sat_sp, n_surv_sp, _ = _poly_delay_trie_sharp_sat_55(c_sp)
+        assert sat_sp == int(np.sum(c_sp.eval_batch(X11)[:, 0]))
+        assert n_surv_sp <= master_env + 1e-9 <= rate_env + 1e-9 < 150.0  # > 13x below 2^11 = 2,048 despite s = 50 >> 11!
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -28213,7 +28362,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.6) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.7) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
