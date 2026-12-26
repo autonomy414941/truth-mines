@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.FreeProbability.MorrisCoordinates
+public import TruthMines.Core.Probability.FreeProbability.BetaLaguerreSpectral
 
 /-! # The multiple Cauchy integral
 
@@ -27,13 +28,9 @@ theorem measurable_radialProduct {n : ℕ} : Measurable (radialProduct (n:=n)) :
   unfold radialProduct
   fun_prop
 
-private theorem measurableSet_positiveOrthant (n : ℕ) : MeasurableSet (positiveOrthant n) := by
-  rw [show positiveOrthant n=⋂ i:Fin n,{v | 0<v i} by ext v;simp [positiveOrthant]]
-  exact MeasurableSet.iInter fun i=>measurableSet_lt measurable_const (measurable_pi_apply i)
-
 private theorem powerPi_density (n : ℕ) (a : ℝ) :
     powerPi n a=(volume : Measure (Fin n→ℝ)).withDensity
-      ((positiveOrthant n).indicator (fun v=>ENNReal.ofReal (∏ i,v i^(a-1)))) := by
+      ((Laguerre.positiveSpectrum n).indicator (fun v=>ENNReal.ofReal (∏ i,v i^(a-1)))) := by
   let f : Fin n→ℝ→ℝ≥0∞ := fun _=>positivePowerPDF a
   have hσ (i : Fin n) : SigmaFinite ((volume : Measure ℝ).withDensity (f i)) :=
     positivePowerSigmaFinite a
@@ -43,28 +40,28 @@ private theorem powerPi_density (n : ℕ) (a : ℝ) :
     h,← volume_pi]
   congr 1
   funext v
-  by_cases hv : v∈positiveOrthant n
+  by_cases hv : v∈Laguerre.positiveSpectrum n
   · simp only [Set.indicator_of_mem hv,f,positivePowerPDF]
     have hvi (i : Fin n) : v i∈Ioi (0:ℝ) := hv i
     simp_rw [Set.indicator_of_mem (hvi _)]
     rw [ENNReal.ofReal_prod_of_nonneg (fun i _=>Real.rpow_nonneg (hv i).le _)]
-  · obtain ⟨i,hi⟩ : ∃ i : Fin n,¬0<v i := by simpa [positiveOrthant,not_forall] using hv
+  · obtain ⟨i,hi⟩ : ∃ i : Fin n,¬0<v i := by simpa [Laguerre.positiveSpectrum,not_forall] using hv
     rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [f,positivePowerPDF,hi]),
       Set.indicator_of_notMem hv]
 
 private theorem orthant_radial_lintegral {n : ℕ} (a q : ℝ) (b : Fin n→ℝ)
     (ha : 0<a) (hq : (n:ℝ)*a<q) (hb : ∀ i,0<b i) :
-    (∫⁻ v in positiveOrthant n,
+    (∫⁻ v in Laguerre.positiveSpectrum n,
       ENNReal.ofReal (∏ i,v i^(a-1))*ENNReal.ofReal ((1+∑ i,v i/b i)^(-q)))=
       ENNReal.ofReal ((∏ i,(b i)^a*Real.Gamma a)*Real.Gamma (q-(n:ℝ)*a)/Real.Gamma q) := by
   rw [← powerPi_radial a q b ha hq hb,powerPi_density]
   have hm : Measurable (fun v : Fin n→ℝ=>ENNReal.ofReal (∏ i,v i^(a-1))) := by fun_prop
   have hs : Measurable (fun v=>ENNReal.ofReal ((1+scaledSum b v)^(-q))) := by unfold scaledSum; fun_prop
-  rw [lintegral_withDensity_eq_lintegral_mul _ (hm.indicator (measurableSet_positiveOrthant _)) hs,
-    ← lintegral_indicator (measurableSet_positiveOrthant _)]
+  rw [lintegral_withDensity_eq_lintegral_mul _ (hm.indicator (Laguerre.measurableSet_positiveSpectrum _)) hs,
+    ← lintegral_indicator (Laguerre.measurableSet_positiveSpectrum _)]
   apply lintegral_congr
   intro v
-  by_cases hv : v∈positiveOrthant n
+  by_cases hv : v∈Laguerre.positiveSpectrum n
   · simp only [Set.indicator_of_mem hv,Pi.mul_apply,scaledSum]
     have he (i : Fin n) : max (v i) 0=v i := max_eq_left (hv i).le
     change ENNReal.ofReal (∏ i,v i^(a-1))*ENNReal.ofReal ((1+∑ i,v i/b i)^(-q))=
@@ -89,8 +86,8 @@ private theorem arrowCauchy_factor {n : ℕ} (a q : ℝ) (x : Fin (n+1)→ℝ)
       ENNReal.ofReal (radialProduct x^(a-q)* (Real.Gamma a)^(n+1)*
         scalarCauchyPowerConstant q*Real.Gamma (2*q-1-((n+1:ℕ):ℝ)*a)/Real.Gamma (2*q-1)) := by
   let F := arrowCauchyIntegrand a q x
-  let T := (positiveOrthant (n+1)) ×ˢ (univ : Set ℝ)
-  have hT : MeasurableSet T := (measurableSet_positiveOrthant _).prod MeasurableSet.univ
+  let T := (Laguerre.positiveSpectrum (n+1)) ×ˢ (univ : Set ℝ)
+  have hT : MeasurableSet T := (Laguerre.measurableSet_positiveSpectrum _).prod MeasurableSet.univ
   have hF : Measurable F := measurable_arrowCauchyIntegrand _ _ _
   have he : (positiveArrowEntries n).indicator (fun z=>F (simplexSplit (n+1) z))=
       fun z=>(T.indicator F) (simplexSplit (n+1) z) := by
@@ -101,7 +98,7 @@ private theorem arrowCauchy_factor {n : ℕ} (a q : ℝ) (x : Fin (n+1)→ℝ)
       · simp [simplexSplit,MeasurableEquiv.piFinSuccAbove,MeasurableEquiv.prodComm]
     have hz : z∈positiveArrowEntries n ↔ simplexSplit (n+1) z∈T := by
       rw [hs]
-      simp [T,positiveOrthant,positiveArrowEntries]
+      simp [T,Laguerre.positiveSpectrum,positiveArrowEntries]
     by_cases h : z∈positiveArrowEntries n
     · rw [Set.indicator_of_mem h,Set.indicator_of_mem (hz.mp h)]
     · rw [Set.indicator_of_notMem h,Set.indicator_of_notMem (fun hT=>h (hz.mpr hT))]
@@ -111,10 +108,10 @@ private theorem arrowCauchy_factor {n : ℕ} (a q : ℝ) (x : Fin (n+1)→ℝ)
   change (∫⁻ p,T.indicator F p ∂((volume : Measure (Fin (n+1)→ℝ)).prod (volume : Measure ℝ)))=_
   rw [lintegral_prod _ (hF.indicator hT).aemeasurable]
   have hi (v : Fin (n+1)→ℝ) : (∫⁻ c : ℝ,T.indicator F (v,c))=
-      (positiveOrthant (n+1)).indicator (fun v=>ENNReal.ofReal (∏ i,v i^(a-1))*
+      (Laguerre.positiveSpectrum (n+1)).indicator (fun v=>ENNReal.ofReal (∏ i,v i^(a-1))*
         ENNReal.ofReal (radialProduct x^(-q)* (1+arrowRadialSum x v)^(1-2*q)*
           scalarCauchyPowerConstant q)) v := by
-    by_cases hv : v∈positiveOrthant (n+1)
+    by_cases hv : v∈Laguerre.positiveSpectrum (n+1)
     · have hr : 0<1+arrowRadialSum x v := by
         unfold arrowRadialSum
         have hs : 0≤∑ i,v i/(1+(x i)^2) := Finset.sum_nonneg fun i _=>div_nonneg (hv i).le (by positivity)
@@ -128,7 +125,7 @@ private theorem arrowCauchy_factor {n : ℕ} (a q : ℝ) (x : Fin (n+1)→ℝ)
     · have hz (c : ℝ) : T.indicator F (v,c)=0 := by simp [T,hv]
       simp_rw [hz,lintegral_zero,Set.indicator_of_notMem hv]
   simp_rw [hi]
-  rw [lintegral_indicator (measurableSet_positiveOrthant _)]
+  rw [lintegral_indicator (Laguerre.measurableSet_positiveSpectrum _)]
   let C := radialProduct x^(-q)*scalarCauchyPowerConstant q
   have hC : 0<C := mul_pos (Real.rpow_pos_of_pos (radialProduct_pos x) _) (by
     unfold scalarCauchyPowerConstant
@@ -371,11 +368,12 @@ private def morrisOrderedFactor (α s : ℝ) (j : ℕ) : ℝ :=
   Real.Gamma (((j:ℝ)+1)*α)*Real.Gamma (1+2*s+(j:ℝ)*α)/
     (Real.Gamma α*Real.Gamma (1+s+(j:ℝ)*α)^2)
 
-/-- Full normalization of the multiple Cauchy integral. -/
+/-- Full Gamma normalization of the circular Morris integral. -/
 def morrisGammaProduct (α s : ℝ) (n : ℕ) : ℝ :=
   ∏ j : Fin n,Real.Gamma (1+2*s+(j.val:ℝ)*α)*Real.Gamma (1+((j.val:ℝ)+1)*α)/
     (Real.Gamma (1+s+(j.val:ℝ)*α)^2*Real.Gamma (1+α))
 
+/-- Full normalization of the multiple Cauchy integral. -/
 def cauchyBetaNormalizer (α s : ℝ) (n : ℕ) : ℝ :=
   Real.pi^n*(2:ℝ)^(-2*s*(n:ℝ)-α*(n:ℝ)*((n:ℝ)-1))*morrisGammaProduct α s n
 

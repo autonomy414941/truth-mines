@@ -149,7 +149,6 @@ private theorem product_lintegral_via_density {I X : Type*} [Fintype I] [Measura
   simp_rw [Measure.pi_univ,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ] at h
   exact h.symm
 
-def positiveOrthant (n : ℕ) : Set (Fin n→ℝ) := {v | ∀ i,0<v i}
 def powerPi (n : ℕ) (a : ℝ) : Measure (Fin n→ℝ) := Measure.pi fun _=>positivePowerMeasure a
 
 def scaledSum {n : ℕ} (b : Fin n→ℝ) (v : Fin n→ℝ) : ℝ := ∑ i,max (v i) 0/b i
