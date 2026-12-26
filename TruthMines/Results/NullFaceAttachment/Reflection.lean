@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.NullFaceAttachment.Gram
-public import TruthMines.Results.NullFaceAttachment.Cone
+public import TruthMines.Results.NullFaceAttachment.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -101,5 +100,37 @@ lemma lower (hc : 0 < C) (hy : y ∈ ball (0:Event) 1) (V : Event) :
   linarith only [h.reflect hy V,mul_le_mul_of_nonneg_left he hc.le]
 
 end Target
+
+namespace Overlap
+
+variable {g : Optical} {Y : Chart} {m : Event → Form} {C : ℝ}
+  (d : Overlap g Y m) {p : Event}
+include d
+
+lemma reflected (htgt : Target m C) (hp : p ∈ Y.source) (Z : Event) (h : g.metric p Z Z = 0) :
+    ‖J Y p Z‖^2 ≤ -2*C*dt Y p Z*g.metric p (vertical Y p) Z := by
+  have ht := htgt.reflect (d.target (Y.map_source hp)) (J Y p Z)
+  rw [reflect_eq,map_sub,map_smul,smul_eq_mul,
+    htgt.symm _ _ (axis 1),← d.J_vertical hp,← d.isometry _ hp,
+    ← d.isometry _ hp,h] at ht
+  unfold dt
+  linarith only [ht]
+
+lemma sign (hc : 0 < C) (ho : OpticalBounds g C) (htgt : Target m C)
+    (hp : p ∈ Y.source) : 0 < dt Y p U * (vertical Y p).1 := by
+  have ha := (one_div_pos.mpr hc).trans_le (ho.lapse _ (d.source hp)).1
+  have hn : J Y p U ≠ 0 := by
+    intro hz
+    have h := d.isometry _ hp (g.L p) U
+    rw [metric_U,hz,map_zero] at h
+    change -2*g.a p*1 = 0 at h
+    linarith
+  have hh := d.reflected htgt hp U (metric_UU _ _)
+  rw [metric_U] at hh
+  have he := (sq_pos_of_pos (norm_pos_iff.mpr hn)).trans_le hh
+  exact pos_of_mul_pos_right (show 0 < (4*C*g.a p)*(dt Y p U * (vertical Y p).1)
+    by linarith only [he]) (by positivity)
+
+end Overlap
 
 end TruthMines.Results.NullFaceAttachment

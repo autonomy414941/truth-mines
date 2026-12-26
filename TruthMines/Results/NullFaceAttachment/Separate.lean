@@ -74,7 +74,7 @@ lemma compare_below {u : ℝ} (hb : b ∈ closedSide (S.r/2)) (hv : b.1 = 0)
     unfold Sheet.u at hj
     rw [show S.q (mixed Y (w s)) = w s from hs.2] at hj
     exact sub_pos.mpr hj
-  have hw : HasDerivAt w (vertical Y (w s)) s := d.ray_deriv (S.earlier h0 hs')
+  have hw : HasDerivAt w (vertical Y (w s)) s := d.hit.ray_deriv (S.earlier h0 hs')
   have ht : ContinuousAt (level u ∘ w) s := (level_cont u).continuousAt.comp hw.continuousAt
   have hq : ContinuousAt q s := (S.smooth hl.1 hl.2).continuousAt.comp (f := level u ∘ w) ht
   have hi : ∀ᶠ x in 𝓝 s, mixed Y (q x) = ((w x).1,(w x).2.1,(Y (q s)).1) := by

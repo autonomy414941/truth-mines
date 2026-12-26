@@ -89,7 +89,7 @@ lemma u_mono {v : ℝ} {x : Plane} (hs : (v,x,s) ∈ side S.r)
     (hasDerivAt_const _ v).prodMk ((hasDerivAt_const _ x).prodMk (hasDerivAt_id' _))
   have hm : StrictMonoOn (time Y ∘ l) (Icc ((S.u ∘ l) t) ((S.u ∘ l) s)) :=
     strict_on (fun w hw => fstD (((d.smooth (hi hw)).differentiableAt
-      (by simp)).hasFDerivAt.comp_hasDerivAt _ (hd w))) (fun _ hw => d.hit.future _ (hi hw))
+      (by simp)).hasFDerivAt.comp_hasDerivAt _ (hd w))) (fun _ hw => d.future _ (hi hw))
   by_contra! hn
   have hh := hm.monotoneOn (left_mem_Icc.mpr hn) (right_mem_Icc.mpr hn) hn
   have hl (w : ℝ) (hw : w ∈ Icc s t) : (time Y ∘ l) ((S.u ∘ l) w) = w := by

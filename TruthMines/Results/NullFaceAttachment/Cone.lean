@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.NullFaceAttachment.Basic
+public import TruthMines.Results.NullFaceAttachment.Reflection
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -43,32 +43,14 @@ lemma timelike (hy : y ∈ Y.target) : d.C * m y (axis 1) (axis 1) ≤ -1 := by
 
 lemma vertical_metric (hp : p ∈ Y.source) :
     d.C * g.metric p (vertical Y p) (vertical Y p) ≤ -1 := by
-  rw [d.hit.isometry _ hp, d.J_vertical hp]
+  rw [d.hit.isometry _ hp, d.hit.J_vertical hp]
   exact d.timelike (Y.map_source hp)
 
 lemma vertical_neg (hp : p ∈ Y.source) : g.metric p (vertical Y p) (vertical Y p) < 0 :=
   neg_of_mul_neg_right ((d.vertical_metric hp).trans_lt (by norm_num)) d.pos.le
 
-lemma null_pair {Z : Event} (hy : y ∈ Y.target) (hc : m y Z Z = 0)
-    (ht : 0 < Z.1) : m y (axis 1) Z < 0 := by
-  have hA : m y (axis 1) (axis 1) < 0 :=
-    neg_of_mul_neg_right ((d.timelike hy).trans_lt (by norm_num)) d.pos.le
-  let W := Z - Z.1 • axis 1
-  have hz : W.1 = 0 := by simp [W,axis]
-  have hs := d.tgt.spatial _ (d.hit.target hy) W
-  rw [hz, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] at hs
-  have h0 : 0 ≤ m y W W := nonneg_of_mul_nonneg_right ((sq_nonneg _).trans hs) d.pos
-  simp only [W,map_sub,map_smul,sub_apply,smul_apply,
-    smul_eq_mul,hc,d.tgt.symm y Z (axis 1)] at h0
-  by_contra! hn
-  nlinarith only [h0, mul_nonneg ht.le hn, mul_neg_of_pos_of_neg (sq_pos_of_pos ht) hA]
-
-lemma vpos (hp : p ∈ Y.source) : 0 < (vertical Y p).1 := by
-  have hz : m (Y p) (J Y p U) (J Y p U) = 0 := by
-    rw [← d.hit.isometry _ hp, metric_UU]
-  have h := d.null_pair (Y.map_source hp) hz (d.hit.future p hp)
-  rw [← d.J_vertical hp, ← d.hit.isometry _ hp, metric_U] at h
-  exact pos_of_mul_neg_right h (by linarith [d.apos (d.hit.source hp)])
+lemma vpos (hp : p ∈ Y.source) : 0 < (vertical Y p).1 :=
+  pos_of_mul_pos_right (d.hit.sign d.pos d.opt d.tgt hp) (d.future _ hp).le
 
 lemma upos (hp : p ∈ Y.source) : 0 < (vertical Y p).2.2 := by
   have hv := d.vpos hp

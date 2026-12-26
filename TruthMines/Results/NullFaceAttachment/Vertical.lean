@@ -60,24 +60,31 @@ lemma ray_image (h : (t,z) ∈ Y.target) : Y (ray Y z t) = (t,z) := Y.right_inv 
 lemma line.src (h : line Y z a b) (ht : t ∈ Icc a b) : ray Y z t ∈ Y.source :=
   ray_src (h t ht)
 
-namespace Crossing
+namespace Overlap
 
-variable (d : Crossing g Y m)
+variable (d : Overlap g Y m)
 include d
 
 lemma ray_deriv (h : (t,z) ∈ Y.target) :
     HasDerivAt (ray Y z) (vertical Y (ray Y z t)) t := by
   rw [vertical,ray_image h]
-  exact ((d.hit.inverse _ h).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt
+  exact ((d.inverse _ h).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt
     (f := fun t => (t,z)) t ((hasDerivAt_id' t).prodMk (hasDerivAt_const t z))
+
+end Overlap
+
+namespace Crossing
+
+variable (d : Crossing g Y m)
+include d
 
 lemma v_increasing (h : line Y z a b) :
     StrictMonoOn (fun t => (ray Y z t).1) (Icc a b) :=
-  strict_on (fun t ht => fstD (d.ray_deriv (h t ht))) fun _ ht => d.vpos (h.src ht)
+  strict_on (fun t ht => fstD (d.hit.ray_deriv (h t ht))) fun _ ht => d.vpos (h.src ht)
 
 lemma u_increasing (h : line Y z a b) :
     StrictMonoOn (fun t => (ray Y z t).2.2) (Icc a b) :=
-  strict_on (fun t ht => sndD (sndD (d.ray_deriv (h t ht)))) fun _ ht => d.upos (h.src ht)
+  strict_on (fun t ht => sndD (sndD (d.hit.ray_deriv (h t ht)))) fun _ ht => d.upos (h.src ht)
 
 lemma rates (h : line Y z a b) (hab : a ≤ b) :
     Rates d.K (ray Y z a) (ray Y z b) (b-a) := by
@@ -87,7 +94,7 @@ lemma rates (h : line Y z a b) (hab : a ≤ b) :
   have he := right_mem_Icc.mpr hab.le
   have hv := d.v_increasing h hs he hab
   have hu := d.u_increasing h hs he hab
-  have hD (s : ℝ) (hs : s ∈ Icc a b) := d.ray_deriv (h s hs)
+  have hD (s : ℝ) (hs : s ∈ Icc a b) := d.hit.ray_deriv (h s hs)
   have hv' (s : ℝ) (hs : s ∈ Icc a b) := (fstD (hD s hs)).hasDerivWithinAt (s := Icc a b)
   have hu' (s : ℝ) (hs : s ∈ Icc a b) :=
     (sndD (sndD (hD s hs))).hasDerivWithinAt (s := Icc a b)

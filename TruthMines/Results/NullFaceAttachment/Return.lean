@@ -62,7 +62,7 @@ lemma band_return (ha : a ∈ side S.r) (hs : s ∈ Icc F.b a.2.2)
   have hi := (S.line_bottom ha).mono hs.1 le_rfl
   have hw : MapsTo w I Y.source := fun _ hh => hi.src hh
   have hc : ContinuousOn w I := fun _ hu =>
-    (d.ray_deriv (hi _ hu)).continuousAt.continuousWithinAt
+    (d.hit.ray_deriv (hi _ hu)).continuousAt.continuousWithinAt
   have hj := S.band_path ha hs ht hx
   have hl := d.mixed_local.continuousOn.comp hc hw
   have he : EqOn (S.q ∘ mixed Y ∘ w) w I := by

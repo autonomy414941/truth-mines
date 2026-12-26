@@ -41,7 +41,7 @@ lemma comparisons :
   intro p hp
   have hy := d.guard hp
   refine ⟨(one_div_le_one_div_of_le (zero_lt_one.trans_le hL) h1).trans (hd _ hp).1,
-    (hd _ hp).2.trans h1,?_,d.vertical_neg hp,d.upos hp,d.vpos hp,d.hit.future _ hp,
+    (hd _ hp).2.trans h1,?_,d.vertical_neg hp,d.upos hp,d.vpos hp,d.future _ hp,
     d.timeL hp,?_,?_,fun Z h => (d.observer hp Z h).trans
       (mul_le_mul_of_nonneg_right h4 (abs_nonneg _))⟩
   · intro Z W

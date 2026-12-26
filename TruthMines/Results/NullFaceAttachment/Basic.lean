@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.NullFaceAttachment.Statement
+public import TruthMines.Results.NullFaceAttachment.Statement.Geometry
 public import TruthMines.Results.WeakNullPatchEnergy.Basic
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Tactic.Linarith
@@ -63,6 +63,27 @@ structure Crossing (g : Optical) (Y : Chart) (m : Event → Form) where
   osc : longitudinal g
   tgt : Target m C
   hit : Overlap g Y m
+  future : ∀ p ∈ Y.source, 0 < Chart.dt Y p U
+
+namespace Overlap
+
+variable {g : Optical} {Y : Chart} {m : Event → Form} (d : Overlap g Y m)
+  {p y : Event}
+include d
+
+lemma J_inverse (hy : y ∈ Y.target) (Z : Event) :
+    J Y (Y.symm y) (J Y.symm y Z) = Z := by
+  have h := ((d.smooth _ (Y.map_target hy)).differentiableAt (by simp)).hasFDerivAt.comp y
+    ((d.inverse _ hy).differentiableAt (by simp)).hasFDerivAt
+  have he : (Y ∘ Y.symm) =ᶠ[𝓝 y] id := Y.eventually_right_inverse hy
+  exact DFunLike.congr_fun (h.unique ((hasFDerivAt_id y).congr_of_eventuallyEq he)) Z
+
+lemma J_vertical (hp : p ∈ Y.source) : J Y p (vertical Y p) = axis 1 := by
+  have h := d.J_inverse (Y.map_source hp) (axis 1)
+  rw [Y.left_inv hp] at h
+  exact h
+
+end Overlap
 
 namespace Crossing
 
@@ -78,18 +99,6 @@ lemma guard (hp : p ∈ Y.source) : Y p ∈ ball (0 : Event) 1 :=
   d.hit.target (Y.map_source hp)
 
 lemma smooth (hp : p ∈ Y.source) : ContDiffAt ℝ ∞ Y p := d.hit.smooth p hp
-
-lemma J_inverse (hy : y ∈ Y.target) (Z : Event) :
-    J Y (Y.symm y) (J Y.symm y Z) = Z := by
-  have h := ((d.smooth (Y.map_target hy)).differentiableAt (by simp)).hasFDerivAt.comp y
-    ((d.hit.inverse _ hy).differentiableAt (by simp)).hasFDerivAt
-  have he : (Y ∘ Y.symm) =ᶠ[𝓝 y] id := Y.eventually_right_inverse hy
-  exact DFunLike.congr_fun (h.unique ((hasFDerivAt_id y).congr_of_eventuallyEq he)) Z
-
-lemma J_vertical (hp : p ∈ Y.source) : J Y p (vertical Y p) = axis 1 := by
-  have h := d.J_inverse (Y.map_source hp) (axis 1)
-  rw [Y.left_inv hp] at h
-  exact h
 
 lemma mixed_diff (hp : p ∈ Y.source) : ContDiffAt ℝ ∞ (mixed Y) p :=
   contDiffAt_fst.prodMk ((contDiffAt_snd.fst).prodMk (d.smooth hp).fst)
@@ -111,7 +120,7 @@ lemma mixed_inj (hp : p ∈ Y.source) : Injective (fderiv ℝ (mixed Y) p) := by
   have ha : Z.2.2 * dt Y p U = 0 := by
     change (Z.2.2 • J Y p U).1 = 0
     rw [← map_smul, ← he]; exact ht
-  exact he.trans (by rw [(mul_eq_zero.mp ha).resolve_right (d.hit.future _ hp).ne', zero_smul])
+  exact he.trans (by rw [(mul_eq_zero.mp ha).resolve_right (d.future _ hp).ne', zero_smul])
 
 end Crossing
 

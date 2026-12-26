@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.NullFaceAttachment.OpticalForm
+public import TruthMines.Results.NullFaceAttachment.Gram
+public import TruthMines.Results.NullFaceAttachment.Cone
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -47,20 +49,11 @@ lemma det_control :
     exact ⟨hj.trans h2,fun V => (d.opt.inverse d.one hi he V).trans
       (mul_le_mul_of_nonneg_right h3 (norm_nonneg _))⟩
 
-lemma reflected (hp : p ∈ Y.source) (Z : Event) (h : g.metric p Z Z = 0) :
-    ‖J Y p Z‖^2 ≤ -2*d.C*dt Y p Z*g.metric p (vertical Y p) Z := by
-  have ht := d.tgt.reflect (d.guard hp) (J Y p Z)
-  rw [reflect_eq,map_sub,map_smul,smul_eq_mul,
-    d.tgt.symm _ _ (axis 1),← d.J_vertical hp,← d.hit.isometry _ hp,
-    ← d.hit.isometry _ hp,h] at ht
-  unfold dt
-  linarith only [ht]
-
 lemma observer (hp : p ∈ Y.source) (Z : Event) (h : g.metric p Z Z = 0) :
     ‖J Y p Z‖ ≤ 2*d.C * |g.metric p (vertical Y p) Z| := by
   have hc := d.pos
   let T := g.metric p (vertical Y p) Z
-  have hb := (d.reflected hp Z h).trans (le_abs_self _)
+  have hb := (d.hit.reflected d.tgt hp Z h).trans (le_abs_self _)
   rw [abs_mul,abs_mul,abs_mul,abs_neg,abs_two,abs_of_pos hc] at hb
   rcases (norm_nonneg (J Y p Z)).eq_or_lt with he|he
   · rw [← he];positivity
@@ -70,7 +63,7 @@ lemma observer (hp : p ∈ Y.source) (Z : Event) (h : g.metric p Z Z = 0) :
     (show 0 ≤ 2*d.C * |g.metric p (vertical Y p) Z| by positivity)]
 
 lemma timeL (hp : p ∈ Y.source) : 0 < dt Y p (g.L p) := by
-  have ht := d.reflected hp (g.L p) (metric_LL _ _)
+  have ht := d.hit.reflected d.tgt hp (g.L p) (metric_LL _ _)
   rw [metric_L] at ht
   have hu := d.upos hp
   have hc := d.pos

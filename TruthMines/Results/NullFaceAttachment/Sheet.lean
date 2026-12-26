@@ -47,7 +47,7 @@ lemma Start.has_sheet (S : Start F) : Nonempty (Sheet F) := by
       exact fun t ht => (hw.eqn t ht).trans (path_const _ _)
     exact hw'.trans (hh (right_mem_Icc.mpr zero_le_one))
   have hc : ContinuousOn (ray Y 0) (Ico S.a 0) := fun _ ht =>
-    (d.ray_deriv (S.centered ht)).continuousAt.continuousWithinAt
+    (d.hit.ray_deriv (S.centered ht)).continuousAt.continuousWithinAt
   have hb : MapsTo (ray Y 0) (Ico S.a 0) Y.source := fun _ ht => ray_src (S.centered ht)
   have hv : ContinuousOn (mixed Y ∘ ray Y 0) (Ico S.a 0) :=
     d.mixed_local.continuousOn.comp hc hb
