@@ -32,7 +32,7 @@ at most $Q$ and central character trivial on the diagonal positive reals.
 Set $T=QH$, $T^p=Q^n H^{dn^2/2}$, $T^e=Q H^{dn}$. The resulting bound
 for the completed standard functions includes nonholomorphic Maass forms,
 changing archimedean parameters, changing levels and ramified primes.
-The [paper](../../../papers/cuspidal-sieve/main.tex) explains the
+The [paper](../../../papers/cuspidal-density/main.tex) explains the
 classical automorphic input and the extension to an auxiliary
 representation when the target is entire. The Lean theorem proves
 the analytic estimate. The realization by automorphic representations
