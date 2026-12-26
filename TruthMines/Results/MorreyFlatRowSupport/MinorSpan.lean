@@ -31,8 +31,8 @@ private theorem small_step {U : Set Row} (ho : IsOpen U) {x : Row} (hx : x ∈ U
   have hc : Continuous (fun t : ℝ => x + t • v) := by fun_prop
   have he : ∀ᶠ t : ℝ in 𝓝 0, x + t • v ∈ U :=
     hc.continuousAt (ho.mem_nhds (by simpa using hx))
-  exact ((self_mem_nhdsWithin : Set.Ioi (0:ℝ) ∈ 𝓝[>] 0).and
-    (he.filter_mono nhdsWithin_le_nhds)).exists
+  obtain ⟨t,ht,hp,_⟩ := signed_near_zero he
+  exact ⟨t,ht,hp⟩
 
 private theorem lift_row {P K : Set Row} (ho : IsOpen P) {b : Row} (hb : b ∈ P)
     {q : Row} (hq : q ∈ K) (v : Row) :
@@ -50,9 +50,7 @@ private theorem lift_row {P K : Set Row} (ho : IsOpen P) {b : Row} (hb : b ∈ P
     · change t⁻¹ • ((b+t • v)-b) = v
       rw [add_sub_cancel_left,smul_smul,inv_mul_cancel₀ (ne_of_gt ht),one_smul]
     · change t⁻¹ * area ((b+t • v)-b) q = area v q
-      simp [area,smul_eq_mul]
-      field_simp
-      ring
+      simp [area,smul_eq_mul]; field_simp
 
 theorem minorVector_covers {P K : Set Row} (hP : IsOpen P) {b : Row} (hb : b ∈ P)
     (hK : IsOpen K) (hne : K.Nonempty) (y : Row × ℝ) :

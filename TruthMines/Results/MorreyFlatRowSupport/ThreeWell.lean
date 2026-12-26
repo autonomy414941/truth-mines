@@ -62,7 +62,7 @@ theorem no_central_correction (t m : ℝ) :
     intro X hX
     by_contra he
     change ¬ (X=a ∨ X=b ∨ X=c ∨ X=0) at he
-    push_neg at he
+    push Not at he
     have hx := Finsupp.mem_support_iff.mp hX
     apply hx
     simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne' (Ne.symm he.1),
@@ -76,10 +76,10 @@ theorem no_central_correction (t m : ℝ) :
   simp [original,Finsupp.add_apply,Finsupp.single_eq_of_ne' ab,Finsupp.single_eq_of_ne' ac,
     Finsupp.single_eq_of_ne' az] at ev
 
-private macro "well_simp" : tactic =>
+macro "well_simp" : tactic =>
   `(tactic| norm_num [a,b,c,u,v,z,b',c',bc,abc,domain,Matrix.det_fin_two])
 
-private macro "well_matrix" : tactic =>
+macro "well_matrix" : tactic =>
   `(tactic| (ext i j; fin_cases i <;> fin_cases j <;> well_simp))
 
 /-- Explicit kernel-checkable finite tree with original mass three,
@@ -97,7 +97,7 @@ theorem completed : FiniteLaminate domain 38 0 (original + flatCorrection) := by
     (.leaf a (by well_simp) (1:ℝ) (by norm_num)) BC (by well_simp) (by well_simp) (by well_matrix)
   have T := FiniteLaminate.join (C := (0:Mat₂)) ABC
     (.leaf z (by well_simp) (19:ℝ) (by norm_num)) (by well_simp) (by well_simp) (by well_matrix)
-  convert T using 1 <;> first | norm_num | (unfold original flatCorrection; abel)
+  convert T using 1 <;> norm_num [original,flatCorrection] <;> abel
 
 end TruthMines.Results.MorreyFlatRowSupport.ThreeWell
 end

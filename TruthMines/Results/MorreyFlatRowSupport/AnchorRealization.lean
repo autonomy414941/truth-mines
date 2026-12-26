@@ -47,16 +47,13 @@ theorem anchor_both_signs {K : Set Row} (hK : IsOpen K) {b p q : Row}
     have hq' : q + (0:ℝ) • turn (p-b) ∈ K ∩ U := by simpa using And.intro hq hu
     exact h.continuousAt ((hK.inter hU).mem_nhds hq')
   have pos := turn_pos (sub_ne_zero.mpr hp)
+  obtain ⟨t,ht,hp,hn⟩ := signed_near_zero good
   constructor
-  · obtain ⟨t,ht,hg⟩ := ((self_mem_nhdsWithin : Set.Iio (0:ℝ) ∈ 𝓝[<] 0).and
-      (good.filter_mono nhdsWithin_le_nhds)).exists
-    refine ⟨_,hg,?_⟩
+  · refine ⟨_,hn,?_⟩
     rw [lineValue_center_shift]
-    have htn : t < 0 := ht
+    have htn : -t < 0 := neg_neg_of_pos ht
     exact mul_pos (neg_pos.mpr (mul_neg_of_pos_of_neg hw htn)) pos
-  · obtain ⟨t,ht,hg⟩ := ((self_mem_nhdsWithin : Set.Ioi (0:ℝ) ∈ 𝓝[>] 0).and
-      (good.filter_mono nhdsWithin_le_nhds)).exists
-    refine ⟨_,hg,?_⟩
+  · refine ⟨_,hp,?_⟩
     rw [lineValue_center_shift]
     have htp : 0 < t := ht
     exact mul_neg_of_neg_of_pos (neg_neg_of_pos (mul_pos hw htp)) pos

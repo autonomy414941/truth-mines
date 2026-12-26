@@ -43,7 +43,7 @@ theorem crossingParameter {b p q x y : Row} {w : ℝ}
 
 /-- Transport to crossings with masses proportional to the two chord slopes:
 the resulting matrices are rank-one connected, including coincident crossings. -/
-theorem singular_transported_crossings (b p p' q q' x y : Row) (w w' t t' M : ℝ)
+theorem singular_transported_crossings (b p p' x y : Row) (w w' t t' M : ℝ)
     (hM : M ≠ 0) (h : w*area (p-b) (y-x) ≠ 0) (h' : w'*area (p'-b) (y-x) ≠ 0) :
     (rows (transportedFirst w (M*(w*area (p-b) (y-x))) b p) (chordPoint x y t) -
       rows (transportedFirst w' (M*(w'*area (p'-b) (y-x))) b p') (chordPoint x y t')).det = 0 := by
@@ -54,7 +54,7 @@ theorem singular_transported_crossings (b p p' q q' x y : Row) (w w' t t' M : �
       simp only [area, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       ring
     rw [transportedFirst, hs]
-    field_simp
+    field_simp; exact div_self hp
   let A := transportedFirst w (M*(w*area (p-b) (y-x))) b p
   let A' := transportedFirst w' (M*(w'*area (p'-b) (y-x))) b p'
   have eqA : area (A-b) (y-x) = area (A'-b) (y-x) := (e p w h).trans (e p' w' h').symm

@@ -45,5 +45,15 @@ theorem eventually_correctionRow {K : Set Row} (hK : IsOpen K) {z : Row}
       (tendsto_const_nhds (x := z)).add (hr.smul (tendsto_const_nhds (x := z-q)))
   exact hm (hK.mem_nhds hz)
 
+/-- Opposite small positive and negative steps satisfy any given condition valid near zero. -/
+theorem signed_near_zero {P : ℝ → Prop} (h : ∀ᶠ t in 𝓝 (0:ℝ), P t) :
+    ∃ t : ℝ, 0 < t ∧ P t ∧ P (-t) := by
+  obtain ⟨e,he,hb⟩ := Metric.mem_nhds_iff.mp (show {t : ℝ | P t} ∈ 𝓝 0 from h)
+  have hp := half_pos he
+  have hl := half_lt_self he
+  refine ⟨e/2,hp,hb ?_,hb ?_⟩
+  · simpa [Metric.mem_ball,Real.dist_eq,abs_of_pos hp] using hl
+  · simpa [Metric.mem_ball,Real.dist_eq,abs_of_pos hp] using hl
+
 end TruthMines.Results.MorreyFlatRowSupport
 end

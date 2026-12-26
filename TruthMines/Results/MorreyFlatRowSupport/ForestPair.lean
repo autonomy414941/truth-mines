@@ -79,7 +79,7 @@ theorem mergeable_crossing (hP : Convex ℝ P) (hK : Convex ℝ K) (ho : IsOpen 
     change Y.p = _ at Yp
     change Y.q = _ at Yq
     rw [Xp,Xq,Yp,Yq]
-    exact singular_transported_crossings b x.p y.p x.q y.q s t x.w y.w i j M
+    exact singular_transported_crossings b x.p y.p s t x.w y.w i j M
       (ne_of_gt hM) (ne_of_gt hu) (ne_of_gt hv)
   refine ⟨merge hP hK X Y sing,?_,?_,?_,?_⟩
   · funext z

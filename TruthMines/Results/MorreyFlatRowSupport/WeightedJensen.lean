@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MorreyFlatRowSupport.TaggedLeaves
+public import TruthMines.Results.MorreyFlatRowSupport.TreeMoments
 public import TruthMines.Results.MorreyFlatRowSupport.Statement
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp

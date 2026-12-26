@@ -36,14 +36,14 @@ def value (x : ForestNode P K p₀) (z : Row) : ℝ := lineValue p₀ x.w x.p x.
 in actual use). -/
 def avg (u v : ℝ) (x y : Row) : Row := (u/(u+v)) • x + (v/(u+v)) • y
 
-private theorem avg_mem {U : Set Row} (hU : Convex ℝ U) {u v : ℝ}
+theorem avg_mem {U : Set Row} (hU : Convex ℝ U) {u v : ℝ}
     (hu : 0 < u) (hv : 0 < v) {a b : Row} (ha : a ∈ U) (hb : b ∈ U) :
     avg u v a b ∈ U := by
   have h := add_pos hu hv
   exact hU ha hb (div_nonneg hu.le h.le) (div_nonneg hv.le h.le)
     (by rw [← add_div, div_self (ne_of_gt h)])
 
-private theorem rows_avg (u v : ℝ) (h : 0 < u+v) (a b c d : Row) :
+theorem rows_avg (u v : ℝ) (h : 0 < u+v) (a b c d : Row) :
     (u+v) • rows (avg u v a c) (avg u v b d) = u • rows a b + v • rows c d := by
   ext i j
   fin_cases i <;> simp [rows,avg,Matrix.smul_apply,Matrix.add_apply,
@@ -79,7 +79,8 @@ def flat (hp₀ : p₀ ∈ P) (w : ℝ) (hw : 0 < w) (q : Row) (hq : q ∈ K) : 
   ν := Finsupp.single (rows p₀ q) w
   n := 0
   k := 1
-  T := .correcting _ (by exact ⟨hp₀,hq⟩) rfl _ hw
+  T := CompletedTree.correcting (S := rowCylinder P K) (p₀ := p₀) (rows p₀ q)
+    (by simpa [rowCylinder] using And.intro hp₀ hq) (first_rows p₀ q) w hw
 
 @[simp] theorem value_flat (hp₀ : p₀ ∈ P) (w : ℝ) (hw : 0 < w) (q : Row) (hq : q ∈ K)
     (z : Row) : (flat hp₀ w hw q hq).value z = 0 := by simp [value, flat,lineValue, area]
