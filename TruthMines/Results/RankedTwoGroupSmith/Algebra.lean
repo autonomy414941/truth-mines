@@ -163,12 +163,6 @@ theorem card_cokernel_eq_kernel (f : (ι → R) →+ (ι → R)) :
   have hp : 0 < Nat.card f.range := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hp (h'.symm.trans h.symm)
 
-theorem cokernelCard_eq_kernelCard {n : ℕ} [Finite G]
-    (A : Matrix ι ι (RingAt n G)) : cokernelCard A = kernelCard A := by
-  unfold cokernelCard matrixCokernelCard kernelCard
-  rw [card_cokernel_eq_kernel]
-  rfl
-
 theorem kernelCard_mul_unit_right (A U : Matrix ι ι R) (hU : IsUnit U) :
     kernelCard (A * U) = kernelCard A := by
   obtain ⟨u, rfl⟩ := hU

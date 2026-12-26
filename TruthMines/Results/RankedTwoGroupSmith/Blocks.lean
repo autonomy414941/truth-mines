@@ -38,34 +38,6 @@ private theorem isUnit_inv_mul_self {P : Matrix ι ι R} (hP : IsUnit P) :
 private theorem isUnit_mul_inv_self {P : Matrix ι ι R} (hP : IsUnit P) :
     P * P⁻¹ = 1 := Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hP)
 
-/-- Split off a diagonal block even when it is not invertible. Both
-factorizations of the upper left block are required. -/
-theorem kernelCard_split_top (D P P' : Matrix ι ι R)
-    (Q : Matrix ι κ R) (S : Matrix κ ι R) (W : Matrix κ κ R)
-    (hP : IsUnit P) (hP' : IsUnit P') (hD : D * P = P' * D) :
-    kernelCard (Matrix.fromBlocks (D * P) (D * Q) (S * D) W) =
-      kernelCard D * kernelCard (W - S * D * P⁻¹ * Q) := by
-  let A := Matrix.fromBlocks (D * P) (D * Q) (S * D) W
-  let H := W - S * D * P⁻¹ * Q
-  let E := upper (-(P⁻¹ * Q))
-  let F := lower (-(S * P'⁻¹))
-  have hE : IsUnit E := upper_unit _
-  have hF : IsUnit F := lower_unit _
-  have hAE : A * E = Matrix.fromBlocks (D * P) 0 (S * D) H := by
-    have hcancel : D * P * (P⁻¹ * Q) = D * Q := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc P P⁻¹ Q, isUnit_mul_inv_self hP, Matrix.one_mul]
-    simp [A, E, upper, H, Matrix.fromBlocks_multiply, hcancel,
-      sub_eq_add_neg, Matrix.mul_assoc, add_comm, isUnit_mul_inv_self hP]
-  have hFAE : F * (A * E) = Matrix.fromBlocks (D * P) 0 0 H := by
-    rw [hAE]
-    have hcancel : S * P'⁻¹ * (D * P) = S * D := by
-      rw [hD, ← Matrix.mul_assoc (S * P'⁻¹) P' D, Matrix.mul_assoc S P'⁻¹ P',
-        isUnit_inv_mul_self hP', Matrix.mul_one]
-    simp [F, lower, Matrix.fromBlocks_multiply, hcancel]
-  change kernelCard A = _
-  rw [← kernelCard_mul_unit_right A E hE, ← kernelCard_unit_mul_left F (A * E) hF,
-    hFAE, kernelCard_fromBlocks, kernelCard_mul_unit_right D P hP] <;> rfl
-
 /-- Ordinary Schur elimination at a genuinely invertible block, with
 an arbitrary external scalar retained throughout. -/
 theorem kernelCard_scaled_schur (c : R)

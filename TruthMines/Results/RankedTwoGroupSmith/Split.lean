@@ -20,42 +20,6 @@ open AddMonoidAlgebra Matrix
 
 variable {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
 
-/-- Coordinates obtained from a binary linear functional taking a
-specified nonzero vector to one. -/
-def splitLinear (v : G) (f : G →ₗ[ZMod 2] ZMod 2) (hf : f v = 1) :
-    G ≃ₗ[ZMod 2] ZMod 2 × LinearMap.ker f where
-  toFun x := (f x, ⟨x - f x • v, by simp [LinearMap.mem_ker, hf]⟩)
-  invFun x := x.1 • v + x.2.val
-  left_inv x := by simp
-  right_inv x := by
-    rcases x with ⟨a, b⟩
-    have hb : f b.val = 0 := b.property
-    apply Prod.ext
-    · simp [hf, hb]
-    · apply Subtype.ext
-      simp [hf, hb]
-  map_add' x y := by
-    apply Prod.ext
-    · simp
-    · apply Subtype.ext
-      change x + y - f (x+y) • v = (x-f x • v)+(y-f y • v)
-      rw [map_add, add_smul]
-      abel
-  map_smul' a x := by
-    apply Prod.ext
-    · simp
-    · apply Subtype.ext
-      change a • x - f (a • x) • v = a • (x - f x • v)
-      rw [map_smul, smul_sub, smul_smul]
-      rfl
-
-@[simp] theorem splitLinear_apply_head (v : G) (f : G →ₗ[ZMod 2] ZMod 2)
-    (hf : f v = 1) : splitLinear v f hf v = (1,0) := by
-  apply Prod.ext
-  · exact hf
-  · apply Subtype.ext
-    simp [splitLinear, hf]
-
 section Outer
 
 variable {S : Type*} [CommRing S]
@@ -212,29 +176,6 @@ def projectedRing {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W) :
     (e : G ≃ₗ[ZMod 2] ZMod 2 × W) (v : G) (c : Coeff n) :
     projectedRing e (single v c) = single (e v).2 c := by
   simp [projectedRing, outerAug]
-
-@[simp] theorem projectedRing_difference {n : ℕ}
-    (e : G ≃ₗ[ZMod 2] ZMod 2 × W) (v : G) :
-    projectedRing e (difference n v) = difference n (e v).2 := by
-  simp [difference]
-
-theorem residualAug_projectedRing {n : ℕ} [Fintype G]
-    (e : G ≃ₗ[ZMod 2] ZMod 2 × W) (x : RingAt n G) :
-    residualAugmentation n W (projectedRing e x) = residualAugmentation n G x := by
-  rw [ring_sum_coeff_single n x]
-  simp only [map_sum, projectedRing_single, residualAug_single]
-
-theorem first_pivot_outerCoordinates {n : ℕ} (e : G ≃ₗ[ZMod 2] ZMod 2 × W)
-    (v : G) (hv : e v = (1,0)) (a : RingAt n G) :
-    (outerCoordinates (groupRingSplit e (difference n v * a))).2 =
-      projectedRing e a - (2 : RingAt n W) *
-        (outerCoordinates (groupRingSplit e a)).2 := by
-  have hx : groupRingSplit e (difference n v) = single (1 : ZMod 2) 1 - 1 := by
-    simp [difference, hv, AddMonoidAlgebra.one_def]
-  have hy : outerCoordinates (single (1 : ZMod 2) (1 : RingAt n W) - 1) = (0,1) := by
-    apply Prod.ext <;> simp [outerCoordinates, AddMonoidAlgebra.one_def]
-  rw [map_mul, outerCoordinates_mul, hx, hy]
-  simp [projectedRing, outerAug_eq, sub_eq_add_neg]
 
 end Transport
 
