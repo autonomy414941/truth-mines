@@ -494,3 +494,97 @@ the classical colored Wishart family in the joint cumulant sense.
 The deterministic centering correction under the extra condition
 in Corollary 9.4 is not asserted, nor is a compound Wishart or
 non-Gaussian universality extension.
+
+### Exact finite-dimensional GUE eigenvalue probability
+
+Reference: T. Tao, [*Topics in Random Matrix Theory*](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf),
+§2.6.1, (2.127); see also R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Theorem 6.6. For every positive matrix size, this is the exact
+finite-dimensional Gaussian unitary ensemble law, not an asymptotic
+moment model. With the unscaled convention whose diagonal variances are
+one, the Gaussian spectral probability has density
+$\Delta(x)^2/(N!\prod_{j=0}^{N-1}j!)$ relative to the product of
+standard real Gaussian probabilities. Equivalently its Lebesgue density
+has the additional Gaussian factor
+$(2\pi)^{-N/2}\exp(-\sum_i x_i^2/2)$.
+
+The proof uses the adopted denominator-free HCIZ identity, the
+finite-product Andréief determinant integration identity
+(`TruthMines.Core.MeasureTheory.Andreief.andreief_integral`), and
+native probabilists' Hermite polynomials and complex moment-generating
+derivatives (`GaussianSpectral.gaussianTiltedMoment`,
+`det_gaussianTiltedMoment`). The two Vandermonde factors in the
+spectral integral reduce to a Gaussian tilted-moment determinant.
+The transform identity is first proved for distinct test eigenvalues,
+then extends by dominated continuity to all real test tuples.
+
+* `GaussianSpectral.vandermondeWeight_integral` and
+  `gueEigenvalueLaw_probability` give the exact normalizing mass
+  and actual probability measure, including the one-dimensional case.
+  `gueEigenvalueLaw_lebesgue` proves the identical density relative to native
+  product Lebesgue measure, reusing the canonical finite product-density theorem.
+* `standardGUE_character` computes every Hermitian trace character
+  of the actual symmetrized independent complex Gaussian matrix.
+* `standardGUE_orbital_law` proves equality of the full native matrix
+  probability with that of an independent Haar unitary conjugating the
+  Gaussian spectral diagonal. This proves more than an eigenvalue
+  moment identity.
+* `orbitalDiagonal_charpoly`, `spectralValues_charpoly_iff`, and
+  `standardGUELaw_spectral_law` identify the literal joint unordered
+  eigenvalue probability in a continuous faithful encoding of the
+  characteristic polynomial by its values at N+1 distinct scalars.
+  Repeated eigenvalues and multiplicity are retained.
+* `gueMatrix_orbital_law` converts the exact orbital probability to
+  the existing native variance-1/N GUE model.
+
+No limiting sine kernel, universality, or physical mass gap is asserted.
+
+### Finite GUE Hermite determinantal point process
+
+Reference: R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Definition 6.12, Corollary 6.18, Theorem 6.20, and the
+Christoffel–Darboux identity on p. 101. For the finite *actual*
+unnormalized GUE law of the preceding section, this proves the
+orthogonal-projection determinantal process exactly. It does not
+assert a sine/Airy scaling limit, Tracy–Widom fluctuations, or a
+physical mass gap.
+
+The reusable modules in `Probability/PointProcess` implement the
+finite-rank projection construction. The exact determinant
+integration step is the permutation-cycle deletion argument already
+used in the circular unitary ensemble, now stated for a general
+integrable reproducing kernel. Joint integrability follows by
+expanding the determinant into finite feature terms and pairing
+the two features at every integrated coordinate. The existing
+CUE marginal, reproduction and relabeling API now calls this
+common construction with its original Haar monomial features.
+
+* `GaussianSpectral.complexHermite_orthogonal` and
+  `normalizedHermite_orthonormal` prove Gaussian integration by
+  parts and the exact all-degree Hermite orthogonality. The
+  polynomials are the native probabilists' Hermite polynomials.
+* `ProjectionKernel.featureDet_marginal`,
+  `law_probability` and `law_marginal` give all determinant
+  marginals of the actual finite-feature probability, including
+  the empty marginal. `law_factorialMeasure` identifies the
+  sum over all injective coordinate selections with the
+  falling-factorial-scaled marginal.
+* `GaussianSpectral.gueEigenvalueLaw_eq_projection` identifies
+  the preceding native GUE spectral probability with the
+  orthogonal projection ensemble. `gueEigenvalueLaw_ae_injective`
+  proves simplicity almost surely, and `gue_factorialMeasure_lebesgue`
+  is the literal factorial moment measure for every order up to
+  the number of eigenvalues, with its exact Lebesgue Hermite-kernel
+  determinant density. Above this rank the factorial measure
+  and determinant are zero.
+* `gueKernel_christoffelDarboux` and
+  `gueKernel_christoffelDarboux_div` prove the denominator-free
+  polynomial identity and the usual adjacent-Hermite quotient
+  for distinct points. The full kernel is well defined also at
+  coincident points. The weighted kernel attaches one square-root
+  standard Gaussian density factor to each argument.
+* `gueEigenvalueLaw_gap` gives the actual probability of no
+  eigenvalue lying in any Borel set as the finite determinant
+  of the Hermite Gram matrix integrated over its complement.
+  This follows from the same finite-product Andréief formula,
+  not from a formal kernel determinant or a limiting process.
