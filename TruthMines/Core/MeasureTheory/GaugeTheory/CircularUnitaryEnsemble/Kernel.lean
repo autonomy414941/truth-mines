@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration.Unitary
 public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.GroupTheory.Perm.Fin
+public import TruthMines.Core.Probability.PointProcess.ProjectionLaw
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
@@ -47,43 +47,28 @@ theorem kernel_self (z : UN 1) : kernel N z z = N := by
   simp_rw [complex_mul_star_eq_norm_sq,norm_pow,un1Entry_norm,one_pow]
   simp
 
+def cueFeature (N : ℕ) (i : Fin N) (x : UN 1) : ℂ :=
+  un1Entry x ^ i.val
+
+theorem cueFeature_measurable (i : Fin N) : Measurable (cueFeature N i) := by
+  apply Continuous.measurable
+  unfold cueFeature
+  fun_prop
+
+private theorem cueFeature_integrable (i j : Fin N) :
+    Integrable (fun x=>cueFeature N i x*star (cueFeature N j x)) (unHaar 1) := by
+  apply Continuous.integrable_of_hasCompactSupport _ (HasCompactSupport.of_compactSpace _)
+  unfold cueFeature
+  fun_prop
+
+private theorem cueFeature_orthonormal (i j : Fin N) :
+    (∫ x,cueFeature N i x*star (cueFeature N j x) ∂unHaar 1)=if i=j then 1 else 0 := by
+  simpa only [cueFeature,star_pow,Fin.ext_iff] using integral_un1Entry_mixed i.val j.val
+
 theorem kernel_reproduce (z w : UN 1) :
-    (∫ x, kernel N z x * kernel N x w ∂unHaar 1) = kernel N z w := by
-  unfold kernel
-  have he (x : UN 1) :
-      (∑ m : Fin N, un1Entry z ^ (m:ℕ) * star (un1Entry x ^ (m:ℕ))) *
-       (∑ m : Fin N, un1Entry x ^ (m:ℕ) * star (un1Entry w ^ (m:ℕ))) =
-      ∑ a : Fin N, ∑ b : Fin N, un1Entry z ^ (a:ℕ) * star (un1Entry x ^ (a:ℕ)) *
-            (un1Entry x ^ (b:ℕ) * star (un1Entry w ^ (b:ℕ))) := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl (fun _ _ => Finset.mul_sum _ _ _)
-  simp_rw [he]
-  rw [integral_finsetSum]
-  · apply Finset.sum_congr rfl
-    intro a ha
-    rw [integral_finsetSum]
-    · have he (b : Fin N) :
-          (∫ x, un1Entry z ^ (a:ℕ) * star (un1Entry x ^ (a:ℕ)) *
-            (un1Entry x ^ (b:ℕ) * star (un1Entry w ^ (b:ℕ))) ∂unHaar 1) =
-          if a=b then un1Entry z ^ (a:ℕ) * star (un1Entry w ^ (b:ℕ)) else 0 := by
-        calc
-          _ = (∫ x, (un1Entry z ^ (a:ℕ) * star (un1Entry w ^ (b:ℕ))) *
-              (un1Entry x ^ (b:ℕ) * (star (un1Entry x)) ^ (a:ℕ)) ∂unHaar 1) := by
-            apply integral_congr_ae
-            filter_upwards [] with x
-            rw [star_pow]
-            ring
-          _ = _ := by
-            rw [integral_const_mul,integral_un1Entry_mixed]
-            simp [Fin.ext_iff,eq_comm]
-      simp_rw [he]
-      simp
-    · intro b hb
-      apply Continuous.integrable_of_hasCompactSupport _ (HasCompactSupport.of_compactSpace _)
-      fun_prop
-  · intro a ha
-    apply Continuous.integrable_of_hasCompactSupport _ (HasCompactSupport.of_compactSpace _)
-    fun_prop
+    (∫ x, kernel N z x * kernel N x w ∂unHaar 1) = kernel N z w :=
+  TruthMines.Core.Probability.ProjectionKernel.featureKernel_reproduce (cueFeature N)
+    cueFeature_integrable cueFeature_orthonormal z w
 
 def correlationDeterminant (N : ℕ) (z : FullTorus k) : ℂ := (Matrix.of fun i j => kernel N (z i) (z j)).det
 
@@ -121,82 +106,13 @@ theorem correlationDeterminant_zero_of_rank_lt (h : N < k) (z : FullTorus k) : c
 
 attribute [local fun_prop] continuous_kernel
 
-private def term (N : ℕ) (z : FullTorus k) (σ : Equiv.Perm (Fin k)) : ℂ :=
-  ((Equiv.Perm.sign σ : ℤ):ℂ) * ∏ i, kernel N (z (σ i)) (z i)
-
-private theorem correlationDeterminant_terms (z : FullTorus k) : correlationDeterminant N z = ∑ σ, term N z σ := by
-  rw [correlationDeterminant,Matrix.det_apply']
-  rfl
-
-private theorem term_fixed (z : FullTorus k) (x : UN 1) (σ : Equiv.Perm (Fin k)) :
-    term N (Fin.cons (α := fun _ => UN 1) x z) (Equiv.Perm.decomposeFin.symm (0,σ)) = (N:ℂ)*term N z σ := by
-  unfold term
-  rw [Equiv.Perm.decomposeFin.symm_sign,Fin.prod_univ_succ]
-  simp only [ite_true,one_mul,Equiv.Perm.decomposeFin_symm_apply_zero,Fin.cons_zero,
-    kernel_self,Equiv.Perm.decomposeFin_symm_apply_succ,Equiv.swap_self,Equiv.refl_apply,Fin.cons_succ]
-  ring
-
-private theorem term_insert_integral (z : FullTorus k) (σ : Equiv.Perm (Fin k)) (s : Fin k) :
-    (∫ x, term N (Fin.cons (α := fun _ => UN 1) x z) (Equiv.Perm.decomposeFin.symm (s.succ,σ)) ∂unHaar 1)
-      = -term N z σ := by
-  let i := σ.symm s
-  have hi : σ i = s := σ.apply_symm_apply _
-  let c := -((Equiv.Perm.sign σ : ℤ):ℂ) * ∏ j ∈ (Finset.univ.erase i), kernel N (z (σ j)) (z j)
-  have he (x : UN 1) :
-      term N (Fin.cons (α := fun _ => UN 1) x z) (Equiv.Perm.decomposeFin.symm (s.succ,σ)) =
-        c * (kernel N (z s) x * kernel N x (z i)) := by
-    unfold term
-    rw [Equiv.Perm.decomposeFin.symm_sign,Fin.prod_univ_succ]
-    simp only [Fin.succ_ne_zero,ite_false,Units.val_neg,
-      Int.cast_neg,neg_one_mul,Equiv.Perm.decomposeFin_symm_apply_zero,
-      Fin.cons_succ,Fin.cons_zero,Equiv.Perm.decomposeFin_symm_apply_succ]
-    rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i)]
-    have he' : (∏ j ∈ (Finset.univ.erase i),
-        kernel N (Fin.cons (α := fun _ => UN 1) x z (Equiv.swap 0 s.succ (σ j).succ)) (z j)) =
-        ∏ j ∈ (Finset.univ.erase i), kernel N (z (σ j)) (z j) := by
-      apply Finset.prod_congr rfl
-      intro j hj
-      rw [Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _) (by
-        intro h
-        have hji : j=i := σ.injective (Fin.succ_injective _ h |>.trans hi.symm)
-        exact (Finset.mem_erase.mp hj).1 hji),Fin.cons_succ]
-    rw [he',hi,Equiv.swap_apply_right,Fin.cons_zero]
-    dsimp [c]
-    ring
-  simp_rw [he]
-  rw [integral_const_mul,kernel_reproduce]
-  unfold term
-  rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i),hi]
-  dsimp [c]
-  ring
-
-private theorem continuous_term_cons (z : FullTorus k) (σ : Equiv.Perm (Fin (k+1))) :
-    Continuous (fun x : UN 1 => term N (Fin.cons (α := fun _ => UN 1) x z) σ) := by
-  have h (j : Fin (k+1)) : Continuous (fun x : UN 1 => Fin.cons (α := fun _ => UN 1) x z j) := by
-    refine Fin.cases ?_ (fun i => ?_) j
-    · change Continuous (fun x : UN 1 => x)
-      exact continuous_id
-    · change Continuous (fun _ : UN 1 => z i)
-      exact continuous_const
-  unfold term
-  apply continuous_const.mul
-  apply continuous_finsetProd
-  intro j hj
-  exact continuous_kernel.comp ((h (σ j)).prodMk (h j))
-
+open TruthMines.Core.Probability.ProjectionKernel in
 theorem correlationDeterminant_integral_step (z : FullTorus k) :
     (∫ x, correlationDeterminant N (Fin.cons (α := fun _ => UN 1) x z) ∂unHaar 1) = ((N:ℂ)-(k:ℂ)) * correlationDeterminant N z := by
-  simp_rw [correlationDeterminant_terms]
-  rw [integral_finsetSum]
-  · rw [← Equiv.sum_comp Equiv.Perm.decomposeFin.symm, Fintype.sum_prod_type, Fin.sum_univ_succ]
-    simp_rw [term_fixed,integral_const,probReal_univ,one_smul,term_insert_integral]
-    simp [Finset.mul_sum,Finset.sum_neg_distrib]
-    conv_lhs => rw [← Finset.sum_neg_distrib,← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    ring
-  · intro σ hσ
-    exact (continuous_term_cons z σ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  exact integral_step (N:ℂ) (featureKernel_diag_integrable (cueFeature N) cueFeature_integrable)
+    (featureKernel_trace (cueFeature N) cueFeature_integrable cueFeature_orthonormal)
+    (featureKernel_pair_integrable (cueFeature N) cueFeature_integrable)
+    (featureKernel_reproduce (cueFeature N) cueFeature_integrable cueFeature_orthonormal) z
 
 theorem continuous_correlationDeterminant : Continuous (correlationDeterminant N (k:=k)) := by
   unfold correlationDeterminant
@@ -214,59 +130,10 @@ theorem correlationDeterminant_reindex {l : ℕ} (e : Fin k ≃ Fin l) (z : Full
     (Matrix.of fun i j => kernel N (z i) (z j)).det
   exact Matrix.det_submatrix_equiv_self e _
 
-private theorem continuous_consProd : Continuous
-    (fun p : UN 1 × FullTorus k => Fin.cons (α := fun _ => UN 1) p.1 p.2) := by
-  apply continuous_pi
-  intro i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · exact continuous_fst
-  · exact (continuous_apply j).comp continuous_snd
-
-private theorem integral_cons (f : FullTorus (k+1) → ℂ) (hf : Continuous f) :
-    (∫ z, f z ∂fullHaar (k+1)) =
-      ∫ z : FullTorus k, ∫ x : UN 1, f (Fin.cons (α := fun _ => UN 1) x z) ∂unHaar 1 ∂fullHaar k := by
-  have h : Continuous (fun p : UN 1 × FullTorus k => f (Fin.cons (α := fun _ => UN 1) p.1 p.2)) :=
-    hf.comp continuous_consProd
-  calc
-    _ = ∫ p : UN 1 × FullTorus k, f (Fin.cons (α := fun _ => UN 1) p.1 p.2)
-        ∂(unHaar 1).prod (fullHaar k) := by
-      rw [← ((measurePreserving_piFinSuccAbove (fun _ : Fin (k+1) => unHaar 1) 0).symm).integral_comp']
-      simp only [MeasurableEquiv.piFinSuccAbove_symm_apply,Fin.insertNthEquiv,
-        Equiv.coe_fn_mk,Fin.insertNth_zero']
-    _ = _ := integral_prod_symm _ (h.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-
-private theorem continuous_append_left {m : ℕ} (z : FullTorus k) :
-    Continuous (fun x : FullTorus m => Fin.append x z) := by
-  apply continuous_pi
-  intro j
-  refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-  · simpa only [Fin.append_left] using (continuous_apply i : Continuous (fun x : FullTorus m => x i))
-  · simpa only [Fin.append_right] using (continuous_const : Continuous (fun _ : FullTorus m => z i))
-
 theorem correlationDeterminant_marginal (m : ℕ) (h : m+k ≤ N) (z : FullTorus k) :
     (∫ x : FullTorus m, correlationDeterminant N (Fin.append x z) ∂fullHaar m) =
-      ((N-k).descFactorial m:ℂ) * correlationDeterminant N z := by
-  induction m with
-  | zero =>
-    have he (x : FullTorus 0) : correlationDeterminant N (Fin.append x z) = correlationDeterminant N z := by
-      rw [Fin.append_left_nil _ _ rfl]
-      exact correlationDeterminant_reindex (Fin.castOrderIso (Nat.zero_add k)).toEquiv z
-    simp_rw [he]
-    simp
-  | succ m hm =>
-    rw [integral_cons (fun x : FullTorus (m+1) => correlationDeterminant N (Fin.append x z))
-      ((continuous_correlationDeterminant (N:=N)).comp (continuous_append_left z))]
-    have he (x : UN 1) (y : FullTorus m) :
-        correlationDeterminant N (Fin.append (Fin.cons (α := fun _ => UN 1) x y) z) =
-          correlationDeterminant N (Fin.cons (α := fun _ => UN 1) x (Fin.append y z)) := by
-      rw [Fin.append_cons]
-      exact correlationDeterminant_reindex (Fin.castOrderIso (Nat.add_right_comm m 1 k)).toEquiv _
-    simp_rw [he,correlationDeterminant_integral_step]
-    rw [integral_const_mul,hm (by omega),Nat.descFactorial_succ,Nat.cast_mul]
-    have hn : ((N-k-m:ℕ):ℂ) = (N:ℂ) - (m+k:ℕ) := by
-      rw [Nat.cast_sub (by omega),Nat.cast_sub (by omega),Nat.cast_add]
-      ring
-    rw [hn]
-    ring
+      ((N-k).descFactorial m:ℂ) * correlationDeterminant N z :=
+  TruthMines.Core.Probability.ProjectionKernel.featureDet_marginal (cueFeature N)
+    cueFeature_integrable cueFeature_orthonormal m h z
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble

@@ -33,7 +33,7 @@ local notation "Root[" n "]" => PatternUnipotent.Index (Pattern.full n)
 
 /-- On the actual upper unitriangular group, integrality of the root entries
 suffices for integrality of the element and its inverse. -/
-private theorem unipotent_mem_hyperspecial_iff (v : FinPlace F) (u : N[v]) :
+theorem unipotent_mem_hyperspecial_iff (v : FinPlace F) (u : N[v]) :
     u.val ∈ K[v] ↔ ∀ j : Root[n], u.val j.val.1 j.val.2 ∈ I[v] := by
   have hd : u.val.det = 1 := Units.ext (Pattern.Fits.det u.property)
   constructor

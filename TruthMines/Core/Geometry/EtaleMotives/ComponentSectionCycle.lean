@@ -39,7 +39,7 @@ def fundamentalSectionIntersection (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤)
     (h : ∀ η, sectionOnComponent s η ≠ 0) : AlgebraicCycle T ℤ :=
   ∑ η : genericPoints T, (genericMultiplicity T η.val : ℤ) • componentSectionCycle hM s η (h η)
 
-private theorem componentSectionCycle_outside (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤))
+theorem componentSectionCycle_outside (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤))
     (η : genericPoints T) (h : sectionOnComponent s η ≠ 0) (z : T) (hz : ¬η.val ⤳ z) :
     componentSectionCycle hM s η h z = 0 := by
   apply cycleExtend_apply_outside (X := (pointClosure T η.val).carrier) (Y := T)
@@ -92,7 +92,7 @@ private theorem sectionLocalEquation_avoids_components (hM : IsRankOneSchemeModu
   let η := stalkMinimalComponents z ⟨p,hp⟩
   exact sectionLocalEquation_not_in_component hM s η.1 (h η.1) z (componentPrime ⟨p,hp⟩) rfl η.2 e he
 
-private theorem componentSectionCycle_order_at (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤))
+theorem componentSectionCycle_order_at (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤))
     (η : genericPoints T) (h : sectionOnComponent s η ≠ 0) (z : T) (hz : coheight z = 1)
     (p : PrimeSpectrum (T.presheaf.stalk z)) (hp : T.fromSpecStalk z p = η.val)
     (hηz : η.val ⤳ z) (e : RationalFrame M) (he : z ∈ e.U) :

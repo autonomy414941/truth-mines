@@ -9,7 +9,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.DerivedCoefficientCharacter
 The point kernel collapses to the ordinary coefficient complex. Its canonical augmentation gives the actual two-legged Hochschild characteristic in the derived category of the scheme. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory MonoidalCategory HomologicalComplex AlgebraicGeometry GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory MonoidalCategory HomologicalComplex _root_.AlgebraicGeometry GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

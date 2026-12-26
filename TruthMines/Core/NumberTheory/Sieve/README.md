@@ -18,7 +18,7 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
    `marginalFiberIntegral`, `standardMarginalEnergy`, `totalStandardMarginalEnergy`,
    `IsAdmissibleSimplexTest`, `standardMaynardConstant`, `bddAbove_standardMaynardSet`,
    `standardMaynardConstant_ge_of_coordSymmetric`) previously spread across
-   `TruthMines/TwinPrimeActiveTubeBounds/` and `TruthMines/MaynardMultiBodySieve/`.
+   `TruthMines/Results/TwinPrimeActiveTubeBounds/` and `TruthMines/Results/MaynardMultiBodySieve/`.
    Proves `standardMaynardConstant k > log(k + 1) - 2 log log(k + 1) - 2` explicitly for all
    `k + 1 ≥ 105` (distinguished from Maynard's Proposition 4.3(3) for sufficiently large `k` and
    Proposition 4.3(2)'s separate `M_105 > 4`; note that the RHS is negative for
@@ -79,8 +79,8 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 
 ### Maynard Variational Problem (`MaynardVariational.lean`)
 
-- Canonical definitions shared with `TruthMines/TwinPrimeActiveTubeBounds/` and
-  `TruthMines/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
+- Canonical definitions shared with `TruthMines/Results/TwinPrimeActiveTubeBounds/` and
+  `TruthMines/Results/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
   `deletedSum`, `activeTubeSet`, `activeTubeUnion`, `measurableSet_activeTubeUnion`,
   `continuous_insertNth_left`, `simplexEnergy`, `standardSimplexEnergy`, `marginalFiberIntegral`,
   `truncatedMarginalEnergy`, `totalTruncatedMarginalEnergy`, `standardMarginalEnergy`,

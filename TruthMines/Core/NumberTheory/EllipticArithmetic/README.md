@@ -1324,3 +1324,99 @@ variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19).
   `hasProd_numberFieldEulerFactor_LSeries`,
   `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
   `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.
+
+## Explicit Vélu `2`-isogeny, Kummer descent, and good-odd local Euler invariance
+
+[TwoIsogeny.lean](TwoIsogeny.lean) formalizes explicit descent by `2`-isogeny
+and finite-field / good-odd local Euler polynomial invariance for elliptic curves
+with a rational `2`-torsion point written in Silverman's normal form
+`E_{a, b} : y² = x³ + a x² + b x` over any field of characteristic `≠ 2`
+(`b ≠ 0`, `a² - 4 b ≠ 0`), following J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. III §4.5, Ch. X §4 Proposition 4.9,
+Ch. V Exercise 5.4, and Ch. V §2:
+
+- **Explicit Vélu `2`-isogeny and dual `2`-isogeny**: defines
+  `twoIsogenyCurve K a b`, the codomain
+  `twoIsogenyCodomain K a b` (`Y² = X³ - 2 a X² + (a² - 4 b) X`), the additive
+  group homomorphism `twoIsogenyHom : E_{a, b}(K) →+ E'_{a, b}(K)` with kernel
+  `{0, (0, 0)}` (`mem_ker_twoIsogenyHom_iff`), and the dual `2`-isogeny
+  `dualTwoIsogenyHom : E'_{a, b}(K) →+ E_{a, b}(K)` (constructed via
+  [AffinePointChange.lean](AffinePointChange.lean)) with kernel `{0, (0, 0)}`
+  (`mem_ker_dualTwoIsogenyHom_iff`) and composition identities
+  `φ̂(φ(P)) = 2 • P` (`dualTwoIsogenyHom_comp_twoIsogenyHom`) and
+  `φ(φ̂(Q)) = 2 • Q` (`twoIsogenyHom_comp_dualTwoIsogenyHom`). `twoIsogenyY`
+  uses `y (1 - b / x²)` (`[-1]` composed with Silverman's formula
+  `y (b - x²) / x²`), with the dual flipped correspondingly so compositions,
+  kernels, and images are unchanged.
+- **Exact Kummer descent sequence**: constructs the connecting homomorphisms
+  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_φ`) and
+  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_{φ̂}`) into the existing Core square-class quotient
+  `SingleFold.Descent.Classes K` (`Kˣ ⧸ (powMonoidHom 2).range`, shared with
+  [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean)), and proves
+  exactness in both directions over every field of characteristic `≠ 2`:
+  `(twoIsogenyKummerHom h2 hb hdisc).ker = (twoIsogenyHom h2 hb hdisc).range`
+  (`ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom`) and
+  `(dualTwoIsogenyKummerHom h2 hb hdisc).ker = (dualTwoIsogenyHom h2 hb hdisc).range`
+  (`ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom`).
+- **Finite-field point count and Kummer surjectivity**: proves
+  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`, via
+  Mathlib's `quadraticChar`) and surjectivity of both `twoIsogenyKummerHom` and
+  `dualTwoIsogenyKummerHom` onto `Additive (SingleFold.Descent.Classes F)`
+  (`twoIsogenyKummerHom_surjective_of_finite`,
+  `dualTwoIsogenyKummerHom_surjective_of_finite`, reusing
+  [LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean))
+  over every finite field `F` of characteristic `≠ 2`.
+- **Good-odd local Euler polynomial invariance**: over any discrete valuation
+  ring `R` with finite residue field of characteristic `≠ 2` and fraction field
+  `K`, if `b₀` and `a₀² - 4 b₀` are units in `R`, then
+  `localPolynomial_twoIsogeny_eq_of_good_odd` proves
+  `(twoIsogenyCodomain K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R = (twoIsogenyCurve K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R`
+  via [LFunction/LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean).
+
+This module does not cover characteristic `2`, arbitrary-degree Vélu isogenies,
+local Euler invariance at bad or dyadic places, or global `2`-isogeny Selmer
+groups.
+
+## Formal-group Banach divisibility and local completion Kummer/Sha fidelity
+
+[LocalReduction/FormalGroupBanachDivisibility.lean](LocalReduction/FormalGroupBanachDivisibility.lean)
+proves uniform `[m]`-divisibility on a formal neighborhood of the identity
+for every short Weierstrass curve `y² = x³ + A x + B` over any complete
+normed field `K` of characteristic `0` (archimedean or non-archimedean,
+without assuming integral coefficients or good reduction; Silverman,
+*The Arithmetic of Elliptic Curves*, Ch. IV §2–§6). Working in the
+invariant formal parameter `z = -x/y`, it proves a quantitative Lipschitz
+bound for the formal-group addition law and `[m]`-multiplication series and
+applies Banach's contraction principle to obtain
+`exists_formalNsmul_neighborhood` (together with `exists_banach_sqrt_near`
+for Hensel/Newton square roots near nonzero elements).
+
+[Selmer/CompletionFidelity.lean](Selmer/CompletionFidelity.lean) applies
+this openness of `m • W(L)` in `W(L)` together with the finiteness of
+geometric torsion ([Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean))
+and positive-degree profinite cohomology torsion
+([Cohomology/StrictCohomologicalDimension.lean](Cohomology/StrictCohomologicalDimension.lean))
+to prove the completion-closure comparison (Silverman, Ch. X §4; extending
+[Milne, *Arithmetic Duality Theorems*, Remark I.3.10](https://www.jmilne.org/math/Books/ADTnot.pdf#page=55),
+which treats excellent Henselian DVRs with finite residue field, to elliptic
+curves over any characteristic-zero field `K` and any complete nontrivially
+normed extension `L / K` with dense `K`-image, including archimedean completions):
+
+- `localKummerQuotientCompletionEquiv`:
+  `(W(K̄)^{G_L} ⧸ m • W(K̄)^{G_L}) ≃+ (W(L) ⧸ m • W(L))` for `m > 0`;
+- `localCohomologyCompletionEquiv`:
+  `H¹_cont(G_L, W(K̄)) ≃+ H¹_cont(G_L, W(AlgebraicClosure L))`;
+- `ellipticSelmer_eq_classicalCompletionSelmer` and
+  `ellipticTateShafarevich_eq_classicalCompletionTateShafarevich`: exact
+  equality of the global-closure `m`-Selmer group and Mathlib's
+  `ContinuousCohomology.tateShafarevich` with the classical
+  completion-closure `Sel_m` and `Ш` across any family of dense complete
+  normed completions, instantiated both for all places `v : Place K` of any
+  number field (`numberField_*`) and for `ℚ` across `ℝ` and all `ℚ_[p]`
+  (`rat_*`).
+
+This work covers elliptic curves in characteristic `0` and degree-one
+continuous cohomology; positive-characteristic fields, general abelian
+varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.

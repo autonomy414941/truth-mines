@@ -18,7 +18,7 @@ $$
 | Della Fiore | 0.55792 | 0.55611 | 0.55457 | 0.55323 | 0.55206 |
 | Additive noise | 0.54977 | 0.54577 | 0.54248 | 0.53971 | 0.53735 |
 
-In nats the correction to $\tfrac12\ln q$ is $0.45/\sqrt q+O(1/q)$. For comparison, uniform noise in a box of side $k=\lceil\sqrt q+1\rceil$ with the trivial output count gives $\tfrac12\ln(q+k-1)$ by the argument below, with leading correction $0.5/\sqrt q$. For small alphabets other methods can be stronger, in particular [the binary bound](../../BinarySidon/README.md).
+In nats the correction to $\tfrac12\ln q$ is $0.45/\sqrt q+O(1/q)$. For comparison, uniform noise in a box of side $k=\lceil\sqrt q+1\rceil$ with the trivial output count gives $\tfrac12\ln(q+k-1)$ by the argument below, with leading correction $0.5/\sqrt q$. For small alphabets other methods can be stronger, in particular [the binary bound](../BinarySidon/README.md).
 
 ## Collision inequality
 

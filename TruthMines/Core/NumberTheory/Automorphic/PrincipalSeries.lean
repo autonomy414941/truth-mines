@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.RepresentationTheory.Coinduced
+public import TruthMines.Core.NumberTheory.Automorphic.LocallyConstantCoinduction
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import Mathlib.Topology.LocallyConstant.Basic
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
@@ -104,26 +105,6 @@ def normalizedUnramifiedCharacter (v : FinPlace K) (α : Fin n → ℂˣ) :
     upperBorel (F := (Place.fin v).Completion) n →* ℂˣ :=
   unramifiedBorelCharacter v α * borelHalfModulus v n
 
-section Coinduction
-
-variable {G V : Type*} [Group G] [TopologicalSpace G] [ContinuousMul G]
-  [AddCommGroup V] [Module ℂ V]
-
-/-- The locally constant vectors in Mathlib coinduction. -/
-def locallyConstantCoindV (B : Subgroup G) (σ : Representation ℂ B V) :
-    Submodule ℂ (Representation.coindV B.subtype σ) where
-  carrier := {f | IsLocallyConstant f.val}
-  zero_mem' := IsLocallyConstant.const 0
-  add_mem' hf hg := hf.comp₂ hg (· + ·)
-  smul_mem' a _ hf := hf.comp (a • ·)
-
-/-- Right translation on the locally constant vectors in Mathlib coinduction. -/
-def locallyConstantCoind (B : Subgroup G) (σ : Representation ℂ B V) :
-    Representation ℂ G (locallyConstantCoindV B σ) :=
-  (Representation.coind B.subtype σ).subrepresentation _ fun g _f hf =>
-    hf.comp_continuous (continuous_id.mul_const g)
-
-end Coinduction
 
 /-- The one-dimensional representation afforded by a complex character. -/
 def characterRepresentation {G : Type*} [Group G] (χ : G →* ℂˣ) :

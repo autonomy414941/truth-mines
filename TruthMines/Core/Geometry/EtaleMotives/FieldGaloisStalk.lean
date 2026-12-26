@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FieldGaloisPoint
 public import Mathlib.RepresentationTheory.Rep.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousRep
 import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Algebra.Category.Grp.FilteredColimits
 
@@ -35,8 +36,7 @@ local notation "Φ" => finiteGaloisPoint K Ω
 This is the full subcategory of native representations with locally
 constant orbit maps, not merely representations on finite sets. -/
 abbrev DiscreteGaloisModule :=
-  ObjectProperty.FullSubcategory
-    (fun A : Rep.{u} ℤ G ↦ ∀ a : A, IsLocallyConstant (fun g : G ↦ A.ρ g a))
+  TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousRep G
 
 local notation "D" => DiscreteGaloisModule K Ω
 /-- Abelian sheaves on the finite Galois site, in the field universe. -/

@@ -39,6 +39,8 @@ open scoped ContDiff Interval NNReal
 
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
+open TruthMines.Core.Geometry.Lorentzian
+
 /-! ### 1. Four-dimensional Levi-Civita symbol and determinant contractions -/
 
 /-- Four-dimensional Levi-Civita symbol `[α β γ δ] ∈ {-1, 0, 1}` on `Fin 4`, defined by the
@@ -588,31 +590,22 @@ lemma pderiv4_sqrt_neg_det4 {g : Sym2Field4} {U : Set Vec4}
 
 /-! ### 2. Kostant Killing second-derivative identity and Gronwall Killing jet uniqueness -/
 
-/-- For any smooth Lorentzian metric `g` and Killing field `X` on `U`, `(D_γ X♭)_δ + (D_δ X♭)_γ = 0`
-and `(D_γ X♭)_δ = ½ (∂_γ X♭_δ - ∂_δ X♭_γ)`. -/
-lemma covDerivCovec4_killing_add_swap {g : Sym2Field4} {X : VecField4} {U : Set Vec4}
-    (hg : IsSmoothLorentzianMetric4 g U) (hX : IsKillingField4 X g U)
+/-- General deformation-tensor / symmetrized covariant-derivative identity
+`(D_γ X♭)_δ + (D_δ X♭)_γ = (ℒ_X g)_{γδ}` for any `C¹` vector field `X` on `(U, g)`. -/
+lemma covDerivCovec4_add_swap_eq_lieDerivMetric4
+    {g : Sym2Field4} {X : VecField4} {U : Set Vec4}
+    (hg : IsSmoothLorentzianMetric4 g U)
+    (hX : ∀ μ : Fin 4, ContDiffOn ℝ 1 (fun x => X x μ) U)
     {x : Vec4} (hx : x ∈ U) (γ δ : Fin 4) :
-    covDerivCovec4 g X x γ δ + covDerivCovec4 g X x δ γ = 0 := by
+    covDerivCovec4 g X x γ δ + covDerivCovec4 g X x δ γ = lieDerivMetric4 X g x γ δ := by
   have hg_diff : ∀ a b : Fin 4, DifferentiableAt ℝ (fun z => g z a b) x := fun a b =>
     (((hg.smooth a b).contDiffAt (hg.open_domain.mem_nhds hx)).of_le (by simp)).differentiableAt
       one_ne_zero
   have hX_diff : ∀ a : Fin 4, DifferentiableAt ℝ (fun z => X z a) x := fun a =>
-    (((hX.smooth a).contDiffAt (hg.open_domain.mem_nhds hx)).of_le (by simp)).differentiableAt
-      one_ne_zero
-  have hu : IsUnit (g x).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hg.lorentzian x hx).det_neg)
+    ((hX a).contDiffAt (hg.open_domain.mem_nhds hx)).differentiableAt one_ne_zero
   have hgs : ∀ a b : Fin 4, g x a b = g x b a := fun a b => by
     have := congr_fun (congr_fun (hg.lorentzian x hx).symm b) a
     simpa [Matrix.transpose_apply] using this
-  have hGinv : ∀ ρ τ : Fin 4,
-      (∑ σ : Fin 4, (g x)⁻¹ σ τ * g x σ ρ) = if τ = ρ then 1 else 0 := fun ρ τ => by
-    have hinv_symm : ∀ a b : Fin 4, (g x)⁻¹ a b = (g x)⁻¹ b a := fun a b => by
-      have := congr_fun (congr_fun (isSymm_inv_of_isSymm4 (hg.lorentzian x hx).symm) b) a
-      simpa [Matrix.transpose_apply] using this
-    have hmul := congr_fun (congr_fun (Matrix.nonsing_inv_mul (g x) hu) τ) ρ
-    rw [Matrix.mul_apply, Matrix.one_apply] at hmul
-    rw [← hmul]
-    exact Finset.sum_congr rfl fun σ _ => by rw [hinv_symm σ τ]
   have hd_low : ∀ a b : Fin 4,
       pderiv4 a (fun y => covectorLower4 g X y b) x =
         ∑ μ : Fin 4, (pderiv4 a (fun y => g y b μ) x * X x μ +
@@ -627,58 +620,32 @@ lemma covDerivCovec4_killing_add_swap {g : Sym2Field4} {X : VecField4} {U : Set 
           (pderiv4 γ (fun y => g y δ ρ) x +
            pderiv4 δ (fun y => g y γ ρ) x -
            pderiv4 ρ (fun y => g y γ δ) x) * X x ρ := by
-    unfold christoffel4 covectorLower4
-    have hrew :
-        (∑ σ : Fin 4,
-          ((1 / 2 : ℝ) * ∑ τ : Fin 4, (g x)⁻¹ σ τ *
-            (pderiv4 γ (fun y => g y δ τ) x +
-             pderiv4 δ (fun y => g y γ τ) x -
-             pderiv4 τ (fun y => g y γ δ) x)) *
-          (∑ ρ : Fin 4, g x σ ρ * X x ρ)) =
-        (1 / 2 : ℝ) * ∑ ρ : Fin 4, ∑ τ : Fin 4,
-          (∑ σ : Fin 4, (g x)⁻¹ σ τ * g x σ ρ) *
-            (pderiv4 γ (fun y => g y δ τ) x +
-             pderiv4 δ (fun y => g y γ τ) x -
-             pderiv4 τ (fun y => g y γ δ) x) * X x ρ := by
-      simp only [Fin.sum_univ_four]; ring
-    rw [hrew]
-    simp_rw [hGinv]
-    simp
-  have hcs : christoffel4 g x = fun σ a b => christoffel4 g x σ a b := rfl
+    unfold covectorLower4
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    simp only [← mul_assoc, ← Finset.sum_mul]
+    have h := Coordinate.lower_christoffel pderiv4 (g := g) (x := x)
+      (hg.lorentzian x hx).det_neg.ne ρ γ δ
+    change (∑ σ, g x ρ σ * christoffel4 g x σ γ δ) = _ at h
+    rw [← h]
+    exact congrArg (· * X x ρ) (Finset.sum_congr rfl fun σ _ => by rw [hgs σ ρ, mul_comm])
   have hsymm_c : ∀ σ : Fin 4, christoffel4 g x σ δ γ = christoffel4 g x σ γ δ :=
     fun σ => christoffel4_symm_on hg.open_domain (fun z hz => (hg.lorentzian z hz).symm) hx σ δ γ
-  unfold covDerivCovec4
+  unfold covDerivCovec4 lieDerivMetric4
   simp_rw [hsymm_c, hd_low γ δ, hd_low δ γ, hchris_X]
-  have hlie := hX.killing x hx γ δ
-  unfold lieDerivMetric4 at hlie
-  have hdg_symm : ∀ r a b : Fin 4,
-      pderiv4 r (fun y => g y a b) x = pderiv4 r (fun y => g y b a) x := by
-    intro r a b
-    have hev : (fun y => g y a b) =ᶠ[nhds x] (fun y => g y b a) := by
-      filter_upwards [hg.open_domain.mem_nhds hx] with z hz
-      have := congr_fun (congr_fun (hg.lorentzian z hz).symm b) a
-      simpa [Matrix.transpose_apply] using this
-    exact pderiv4_eq_of_eventuallyEq hev r
-  have halg :
-      (∑ μ : Fin 4, (pderiv4 γ (fun y => g y δ μ) x * X x μ +
-        g x δ μ * pderiv4 γ (fun y => X y μ) x) -
-       (1 / 2 : ℝ) * ∑ ρ : Fin 4,
-        (pderiv4 γ (fun y => g y δ ρ) x +
-         pderiv4 δ (fun y => g y γ ρ) x -
-         pderiv4 ρ (fun y => g y γ δ) x) * X x ρ) +
-      (∑ μ : Fin 4, (pderiv4 δ (fun y => g y γ μ) x * X x μ +
-        g x γ μ * pderiv4 δ (fun y => X y μ) x) -
-       (1 / 2 : ℝ) * ∑ ρ : Fin 4,
-        (pderiv4 γ (fun y => g y δ ρ) x +
-         pderiv4 δ (fun y => g y γ ρ) x -
-         pderiv4 ρ (fun y => g y γ δ) x) * X x ρ) =
-      (∑ ρ : Fin 4, X x ρ * pderiv4 ρ (fun y => g y γ δ) x) +
-      (∑ ρ : Fin 4, g x ρ δ * pderiv4 γ (fun y => X y ρ) x) +
-      (∑ ρ : Fin 4, g x γ ρ * pderiv4 δ (fun y => X y ρ) x) := by
-    simp only [Fin.sum_univ_four]
-    simp_rw [hgs δ 0, hgs δ 1, hgs δ 2, hgs δ 3]
-    ring
-  rw [halg, hlie]
+  simp only [Fin.sum_univ_four]
+  simp_rw [hgs δ 0, hgs δ 1, hgs δ 2, hgs δ 3]
+  ring
+
+/-- For any smooth Lorentzian metric `g` and Killing field `X` on `U`, `(D_γ X♭)_δ + (D_δ X♭)_γ = 0`
+and `(D_γ X♭)_δ = ½ (∂_γ X♭_δ - ∂_δ X♭_γ)`. -/
+lemma covDerivCovec4_killing_add_swap {g : Sym2Field4} {X : VecField4} {U : Set Vec4}
+    (hg : IsSmoothLorentzianMetric4 g U) (hX : IsKillingField4 X g U)
+    {x : Vec4} (hx : x ∈ U) (γ δ : Fin 4) :
+    covDerivCovec4 g X x γ δ + covDerivCovec4 g X x δ γ = 0 := by
+  exact (covDerivCovec4_add_swap_eq_lieDerivMetric4 hg
+    (fun i => (hX.smooth i).of_le (by simp)) hx γ δ).trans (hX.killing x hx γ δ)
 
 lemma covDerivCovec4_killing_skew {g : Sym2Field4} {X : VecField4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) (hX : IsKillingField4 X g U)
@@ -710,52 +677,16 @@ lemma pderiv4_metric_eq_christoffel_sum {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) {x : Vec4} (hx : x ∈ U) (u a b : Fin 4) :
     pderiv4 u (fun z => g z a b) x =
       ∑ τ : Fin 4, (christoffel4 g x τ u a * g x τ b + christoffel4 g x τ u b * g x a τ) := by
-  have hu : IsUnit (g x).det := isUnit_iff_ne_zero.mpr (ne_of_lt (hg.lorentzian x hx).det_neg)
-  have hgs : ∀ p q : Fin 4, g x p q = g x q p := fun p q => by
-    have := congr_fun (congr_fun (hg.lorentzian x hx).symm q) p
-    simpa [Matrix.transpose_apply] using this
-  have hdg_symm : ∀ r p q : Fin 4,
-      pderiv4 r (fun z => g z p q) x = pderiv4 r (fun z => g z q p) x := by
-    intro r p q
-    have hev : (fun z => g z p q) =ᶠ[nhds x] (fun z => g z q p) := by
-      filter_upwards [hg.open_domain.mem_nhds hx] with z hz
-      have := congr_fun (congr_fun (hg.lorentzian z hz).symm q) p
-      simpa [Matrix.transpose_apply] using this
-    exact pderiv4_eq_of_eventuallyEq hev r
-  have hGinv : ∀ m ρ : Fin 4,
-      (∑ τ : Fin 4, g x m τ * (g x)⁻¹ τ ρ) = if m = ρ then 1 else 0 := fun m ρ => by
-    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (g x) hu) m) ρ
-    simpa [Matrix.mul_apply, Matrix.one_apply] using this
-  have hlow : ∀ m n : Fin 4,
-      (∑ τ : Fin 4, christoffel4 g x τ u m * g x τ n) =
-        (1 / 2 : ℝ) * (pderiv4 u (fun z => g z m n) x +
-                       pderiv4 m (fun z => g z u n) x -
-                       pderiv4 n (fun z => g z u m) x) := by
-    intro m n
-    unfold christoffel4
-    have hrew :
-        (∑ τ : Fin 4,
-          ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ τ ρ *
-            (pderiv4 u (fun z => g z m ρ) x +
-             pderiv4 m (fun z => g z u ρ) x -
-             pderiv4 ρ (fun z => g z u m) x)) * g x τ n) =
-        (1 / 2 : ℝ) * ∑ ρ : Fin 4,
-          (∑ τ : Fin 4, g x n τ * (g x)⁻¹ τ ρ) *
-            (pderiv4 u (fun z => g z m ρ) x +
-             pderiv4 m (fun z => g z u ρ) x -
-             pderiv4 ρ (fun z => g z u m) x) := by
-      simp only [Fin.sum_univ_four]
-      simp_rw [hgs 0 n, hgs 1 n, hgs 2 n, hgs 3 n]
-      ring
-    rw [hrew]
-    simp_rw [hGinv]
-    simp
+  have hs := fun z hz => (hg.lorentzian z hz).symm
+  have h := Coordinate.metric_compatible basisVec4 hg.open_domain hs hx
+    (hg.lorentzian x hx).det_neg.ne u a b
   rw [Finset.sum_add_distrib]
-  have h2 : (∑ τ : Fin 4, christoffel4 g x τ u b * g x a τ) =
-      ∑ τ : Fin 4, christoffel4 g x τ u b * g x τ a :=
-    Finset.sum_congr rfl fun τ _ => by rw [hgs a τ]
-  rw [h2, hlow a b, hlow b a, hdg_symm u b a]
-  ring
+  refine h.trans (congrArg₂ (· + ·) ?_ ?_)
+  · refine Finset.sum_congr rfl fun τ _ => ?_
+    have hb : g x b τ = g x τ b := congr_fun (congr_fun (hs x hx) τ) b
+    exact (congrArg (· * _) hb).trans (mul_comm _ _)
+  · exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
 
 /-- Ricci commutator `[D_u, D_a] ξ_b = -∑_r R^r_{bua} ξ_r` for any `C²` covector field `ξ` on `U`. -/
 lemma covDeriv_comm_covec4 {g : Sym2Field4} {U : Set Vec4}
@@ -1990,216 +1921,6 @@ private lemma twist_curl_FF_cancel4
 (`W(b, r, u, s) = -W(r, b, u, s)` and `W(r, b, s, u) = -W(r, b, u, s)`):
 `∑_{q,r,b,s} ([vqrb] W(r,b,u,s) - [uqrb] W(r,b,v,s)) X^q X^s =
  2 ∑_{q,b,k,s} [uvqb] W(k,b,k,s) X^q X^s`. -/
-private lemma twist_curl_W_symm_01
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 1 q 0 1 * W 0 1 0 s + leviCivita4 1 q 0 2 * W 0 2 0 s +
-         leviCivita4 1 q 0 3 * W 0 3 0 s + leviCivita4 1 q 1 2 * W 1 2 0 s +
-         leviCivita4 1 q 1 3 * W 1 3 0 s + leviCivita4 1 q 2 3 * W 2 3 0 s) -
-    2 * (leviCivita4 0 q 0 1 * W 0 1 1 s + leviCivita4 0 q 0 2 * W 0 2 1 s +
-         leviCivita4 0 q 0 3 * W 0 3 1 s + leviCivita4 0 q 1 2 * W 1 2 1 s +
-         leviCivita4 0 q 1 3 * W 1 3 1 s + leviCivita4 0 q 2 3 * W 2 3 1 s) +
-    (2 * (leviCivita4 1 s 0 1 * W 0 1 0 q + leviCivita4 1 s 0 2 * W 0 2 0 q +
-          leviCivita4 1 s 0 3 * W 0 3 0 q + leviCivita4 1 s 1 2 * W 1 2 0 q +
-          leviCivita4 1 s 1 3 * W 1 3 0 q + leviCivita4 1 s 2 3 * W 2 3 0 q) -
-     2 * (leviCivita4 0 s 0 1 * W 0 1 1 q + leviCivita4 0 s 0 2 * W 0 2 1 q +
-          leviCivita4 0 s 0 3 * W 0 3 1 q + leviCivita4 0 s 1 2 * W 1 2 1 q +
-          leviCivita4 0 s 1 3 * W 1 3 1 q + leviCivita4 0 s 2 3 * W 2 3 1 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 1 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 1 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
-private lemma twist_curl_W_symm_02
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 2 q 0 1 * W 0 1 0 s + leviCivita4 2 q 0 2 * W 0 2 0 s +
-         leviCivita4 2 q 0 3 * W 0 3 0 s + leviCivita4 2 q 1 2 * W 1 2 0 s +
-         leviCivita4 2 q 1 3 * W 1 3 0 s + leviCivita4 2 q 2 3 * W 2 3 0 s) -
-    2 * (leviCivita4 0 q 0 1 * W 0 1 2 s + leviCivita4 0 q 0 2 * W 0 2 2 s +
-         leviCivita4 0 q 0 3 * W 0 3 2 s + leviCivita4 0 q 1 2 * W 1 2 2 s +
-         leviCivita4 0 q 1 3 * W 1 3 2 s + leviCivita4 0 q 2 3 * W 2 3 2 s) +
-    (2 * (leviCivita4 2 s 0 1 * W 0 1 0 q + leviCivita4 2 s 0 2 * W 0 2 0 q +
-          leviCivita4 2 s 0 3 * W 0 3 0 q + leviCivita4 2 s 1 2 * W 1 2 0 q +
-          leviCivita4 2 s 1 3 * W 1 3 0 q + leviCivita4 2 s 2 3 * W 2 3 0 q) -
-     2 * (leviCivita4 0 s 0 1 * W 0 1 2 q + leviCivita4 0 s 0 2 * W 0 2 2 q +
-          leviCivita4 0 s 0 3 * W 0 3 2 q + leviCivita4 0 s 1 2 * W 1 2 2 q +
-          leviCivita4 0 s 1 3 * W 1 3 2 q + leviCivita4 0 s 2 3 * W 2 3 2 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 2 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 2 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
-private lemma twist_curl_W_symm_03
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 3 q 0 1 * W 0 1 0 s + leviCivita4 3 q 0 2 * W 0 2 0 s +
-         leviCivita4 3 q 0 3 * W 0 3 0 s + leviCivita4 3 q 1 2 * W 1 2 0 s +
-         leviCivita4 3 q 1 3 * W 1 3 0 s + leviCivita4 3 q 2 3 * W 2 3 0 s) -
-    2 * (leviCivita4 0 q 0 1 * W 0 1 3 s + leviCivita4 0 q 0 2 * W 0 2 3 s +
-         leviCivita4 0 q 0 3 * W 0 3 3 s + leviCivita4 0 q 1 2 * W 1 2 3 s +
-         leviCivita4 0 q 1 3 * W 1 3 3 s + leviCivita4 0 q 2 3 * W 2 3 3 s) +
-    (2 * (leviCivita4 3 s 0 1 * W 0 1 0 q + leviCivita4 3 s 0 2 * W 0 2 0 q +
-          leviCivita4 3 s 0 3 * W 0 3 0 q + leviCivita4 3 s 1 2 * W 1 2 0 q +
-          leviCivita4 3 s 1 3 * W 1 3 0 q + leviCivita4 3 s 2 3 * W 2 3 0 q) -
-     2 * (leviCivita4 0 s 0 1 * W 0 1 3 q + leviCivita4 0 s 0 2 * W 0 2 3 q +
-          leviCivita4 0 s 0 3 * W 0 3 3 q + leviCivita4 0 s 1 2 * W 1 2 3 q +
-          leviCivita4 0 s 1 3 * W 1 3 3 q + leviCivita4 0 s 2 3 * W 2 3 3 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 3 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 0 3 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
-private lemma twist_curl_W_symm_12
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 2 q 0 1 * W 0 1 1 s + leviCivita4 2 q 0 2 * W 0 2 1 s +
-         leviCivita4 2 q 0 3 * W 0 3 1 s + leviCivita4 2 q 1 2 * W 1 2 1 s +
-         leviCivita4 2 q 1 3 * W 1 3 1 s + leviCivita4 2 q 2 3 * W 2 3 1 s) -
-    2 * (leviCivita4 1 q 0 1 * W 0 1 2 s + leviCivita4 1 q 0 2 * W 0 2 2 s +
-         leviCivita4 1 q 0 3 * W 0 3 2 s + leviCivita4 1 q 1 2 * W 1 2 2 s +
-         leviCivita4 1 q 1 3 * W 1 3 2 s + leviCivita4 1 q 2 3 * W 2 3 2 s) +
-    (2 * (leviCivita4 2 s 0 1 * W 0 1 1 q + leviCivita4 2 s 0 2 * W 0 2 1 q +
-          leviCivita4 2 s 0 3 * W 0 3 1 q + leviCivita4 2 s 1 2 * W 1 2 1 q +
-          leviCivita4 2 s 1 3 * W 1 3 1 q + leviCivita4 2 s 2 3 * W 2 3 1 q) -
-     2 * (leviCivita4 1 s 0 1 * W 0 1 2 q + leviCivita4 1 s 0 2 * W 0 2 2 q +
-          leviCivita4 1 s 0 3 * W 0 3 2 q + leviCivita4 1 s 1 2 * W 1 2 2 q +
-          leviCivita4 1 s 1 3 * W 1 3 2 q + leviCivita4 1 s 2 3 * W 2 3 2 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 1 2 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 1 2 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
-private lemma twist_curl_W_symm_13
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 3 q 0 1 * W 0 1 1 s + leviCivita4 3 q 0 2 * W 0 2 1 s +
-         leviCivita4 3 q 0 3 * W 0 3 1 s + leviCivita4 3 q 1 2 * W 1 2 1 s +
-         leviCivita4 3 q 1 3 * W 1 3 1 s + leviCivita4 3 q 2 3 * W 2 3 1 s) -
-    2 * (leviCivita4 1 q 0 1 * W 0 1 3 s + leviCivita4 1 q 0 2 * W 0 2 3 s +
-         leviCivita4 1 q 0 3 * W 0 3 3 s + leviCivita4 1 q 1 2 * W 1 2 3 s +
-         leviCivita4 1 q 1 3 * W 1 3 3 s + leviCivita4 1 q 2 3 * W 2 3 3 s) +
-    (2 * (leviCivita4 3 s 0 1 * W 0 1 1 q + leviCivita4 3 s 0 2 * W 0 2 1 q +
-          leviCivita4 3 s 0 3 * W 0 3 1 q + leviCivita4 3 s 1 2 * W 1 2 1 q +
-          leviCivita4 3 s 1 3 * W 1 3 1 q + leviCivita4 3 s 2 3 * W 2 3 1 q) -
-     2 * (leviCivita4 1 s 0 1 * W 0 1 3 q + leviCivita4 1 s 0 2 * W 0 2 3 q +
-          leviCivita4 1 s 0 3 * W 0 3 3 q + leviCivita4 1 s 1 2 * W 1 2 3 q +
-          leviCivita4 1 s 1 3 * W 1 3 3 q + leviCivita4 1 s 2 3 * W 2 3 3 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 1 3 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 1 3 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
-private lemma twist_curl_W_symm_23
-    (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hW11 : ∀ r u' s, W r r u' s = 0)
-    (hW33 : ∀ r b u', W r b u' u' = 0)
-    (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
-    (hW34 : ∀ r b u' s, W r b s u' = -W r b u' s)
-    (q s : Fin 4) :
-    2 * (leviCivita4 3 q 0 1 * W 0 1 2 s + leviCivita4 3 q 0 2 * W 0 2 2 s +
-         leviCivita4 3 q 0 3 * W 0 3 2 s + leviCivita4 3 q 1 2 * W 1 2 2 s +
-         leviCivita4 3 q 1 3 * W 1 3 2 s + leviCivita4 3 q 2 3 * W 2 3 2 s) -
-    2 * (leviCivita4 2 q 0 1 * W 0 1 3 s + leviCivita4 2 q 0 2 * W 0 2 3 s +
-         leviCivita4 2 q 0 3 * W 0 3 3 s + leviCivita4 2 q 1 2 * W 1 2 3 s +
-         leviCivita4 2 q 1 3 * W 1 3 3 s + leviCivita4 2 q 2 3 * W 2 3 3 s) +
-    (2 * (leviCivita4 3 s 0 1 * W 0 1 2 q + leviCivita4 3 s 0 2 * W 0 2 2 q +
-          leviCivita4 3 s 0 3 * W 0 3 2 q + leviCivita4 3 s 1 2 * W 1 2 2 q +
-          leviCivita4 3 s 1 3 * W 1 3 2 q + leviCivita4 3 s 2 3 * W 2 3 2 q) -
-     2 * (leviCivita4 2 s 0 1 * W 0 1 3 q + leviCivita4 2 s 0 2 * W 0 2 3 q +
-          leviCivita4 2 s 0 3 * W 0 3 3 q + leviCivita4 2 s 1 2 * W 1 2 3 q +
-          leviCivita4 2 s 1 3 * W 1 3 3 q + leviCivita4 2 s 2 3 * W 2 3 3 q)) =
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 2 3 q b * W k b k s) +
-    2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 2 3 s b * W k b k q) := by
-  have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-  have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-  have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-  have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-  have hv3 : ((3 : Fin 4).1 : ℝ) = 3 := rfl
-  fin_cases q <;> fin_cases s <;>
-  · simp only [hf0, hf1, hf2, hf3]
-    simp only [Fin.sum_univ_four, leviCivita4, Fin.val_zero, Fin.val_one, Fin.val_two, hv3,
-               hW11, hW33,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3,
-               hW34 _ _ 0 1, hW34 _ _ 0 2, hW34 _ _ 0 3,
-               hW34 _ _ 1 2, hW34 _ _ 1 3, hW34 _ _ 2 3]
-    ring
-
 private lemma twist_curl_W_trace_id4
     (W : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     (hW12 : ∀ r b u' s, W b r u' s = -W r b u' s)
@@ -2209,124 +1930,40 @@ private lemma twist_curl_W_trace_id4
       (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s) * X q * X s) =
     2 * ∑ q : Fin 4, ∑ b : Fin 4, ∑ k : Fin 4, ∑ s : Fin 4,
       leviCivita4 u v q b * W k b k s * X q * X s := by
-  have hW11 : ∀ r u' s, W r r u' s = 0 := fun r u' s => by have := hW12 r r u' s; linarith
-  have hW33 : ∀ r b u', W r b u' u' = 0 := fun r b u' => by have := hW34 r b u' u'; linarith
-  let L_qs : Fin 4 → Fin 4 → ℝ := fun q s =>
-    ∑ r : Fin 4, ∑ b : Fin 4,
-      (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s)
-  let R_qs : Fin 4 → Fin 4 → ℝ := fun q s =>
-    2 * ∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 u v q b * W k b k s
-  have hrb_red : ∀ w p u' t' : Fin 4,
-      (∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 w p r b * W r b u' t') =
-      2 * (leviCivita4 w p 0 1 * W 0 1 u' t' + leviCivita4 w p 0 2 * W 0 2 u' t' +
-           leviCivita4 w p 0 3 * W 0 3 u' t' + leviCivita4 w p 1 2 * W 1 2 u' t' +
-           leviCivita4 w p 1 3 * W 1 3 u' t' + leviCivita4 w p 2 3 * W 2 3 u' t') := by
-    intro w p u' t'
-    simp only [Fin.sum_univ_four, hW11,
-               hW12 0 1, hW12 0 2, hW12 0 3, hW12 1 2, hW12 1 3, hW12 2 3]
-    have h10 := leviCivita4_swap34 w p 0 1
-    have h20 := leviCivita4_swap34 w p 0 2
-    have h30 := leviCivita4_swap34 w p 0 3
-    have h21 := leviCivita4_swap34 w p 1 2
-    have h31 := leviCivita4_swap34 w p 1 3
-    have h32 := leviCivita4_swap34 w p 2 3
-    rw [h10, h20, h30, h21, h31, h32]
-    ring
-  have hL_red : ∀ p t' : Fin 4,
-      L_qs p t' =
-        (∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 v p r b * W r b u t') -
-        (∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 u p r b * W r b v t') := by
-    intro p t'; dsimp only [L_qs]; simp_rw [Finset.sum_sub_distrib]
-  have hqs_lt : ∀ u' v' : Fin 4, u' < v' → ∀ q s : Fin 4,
-      ((∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 v' q r b * W r b u' s) -
-       (∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 u' q r b * W r b v' s)) +
-      ((∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 v' s r b * W r b u' q) -
-       (∑ r : Fin 4, ∑ b : Fin 4, leviCivita4 u' s r b * W r b v' q)) =
-      2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 u' v' q b * W k b k s) +
-      2 * (∑ b : Fin 4, ∑ k : Fin 4, leviCivita4 u' v' s b * W k b k q) := by
-    intro u' v' huv q s
-    simp_rw [hrb_red]
-    have hf0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
-    have hf1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
-    have hf2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
-    have hf3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
-    fin_cases u' <;> fin_cases v' <;> simp only [hf0, hf1, hf2, hf3] at huv ⊢ <;>
-      first
-      | exact absurd huv (by decide)
-      | exact twist_curl_W_symm_01 W hW11 hW33 hW12 hW34 q s
-      | exact twist_curl_W_symm_02 W hW11 hW33 hW12 hW34 q s
-      | exact twist_curl_W_symm_03 W hW11 hW33 hW12 hW34 q s
-      | exact twist_curl_W_symm_12 W hW11 hW33 hW12 hW34 q s
-      | exact twist_curl_W_symm_13 W hW11 hW33 hW12 hW34 q s
-      | exact twist_curl_W_symm_23 W hW11 hW33 hW12 hW34 q s
-  have hqs_symm : ∀ q s : Fin 4, L_qs q s + L_qs s q = R_qs q s + R_qs s q := by
-    intro q s
-    rw [hL_red q s, hL_red s q]
-    dsimp only [R_qs]
-    rcases lt_trichotomy u v with huv | rfl | hvu
-    · exact hqs_lt u v huv q s
-    · have h0 : ∀ p : Fin 4, leviCivita4 u u p = fun _ => 0 := by
-        intro p; ext b; unfold leviCivita4; ring
-      simp [h0]
-    · have hrev := hqs_lt v u hvu q s
-      have hswap_uv : ∀ p b : Fin 4, leviCivita4 u v p b = -leviCivita4 v u p b :=
-        fun p b => leviCivita4_swap12 v u p b
-      simp_rw [hswap_uv, neg_mul, Finset.sum_neg_distrib, mul_neg]
-      linarith
-  have hL :
-      (∑ q : Fin 4, ∑ r : Fin 4, ∑ b : Fin 4, ∑ s : Fin 4,
-        (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s) * X q * X s) =
-      ∑ q : Fin 4, ∑ s : Fin 4, L_qs q s * X q * X s := by
-    refine Finset.sum_congr rfl fun q _ => ?_
-    have hc1 : ∀ r : Fin 4,
-        (∑ b : Fin 4, ∑ s : Fin 4,
-          (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s) * X q * X s) =
-        ∑ s : Fin 4, ∑ b : Fin 4,
-          (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s) * X q * X s :=
-      fun _ => Finset.sum_comm
-    simp_rw [hc1]
+  -- Insert a single row of W into the volume form. This gives the five-term
+  -- alternating identity for arbitrary indices, including coincident ones.
+  let A (q r b s : Fin 4) := leviCivita4 u v q b * W r b r s * X q * X s
+  let B (q r b s : Fin 4) := leviCivita4 u v r b * W r b q s * X q * X s
+  have split (q r b s : Fin 4) :
+      (leviCivita4 v q r b * W r b u s - leviCivita4 u q r b * W r b v s) * X q * X s =
+        A q r b s + A q b r s - B q r b s := by
+    have h := leviCivita4_trace_contraction4
+      (fun τ k => if τ = v then W r b k s else 0) u q r b
+    simp [Finset.sum_add_distrib, ite_mul] at h
+    rw [leviCivita4_swap34 u q v r, leviCivita4_swap23 u v q r,
+      leviCivita4_swap23 u v q b, hW12 b r b s] at h
+    dsimp only [A, B]
+    linear_combination X q * X s * h
+  -- The skew part in the last two slots pairs to zero against X ⊗ X.
+  have cancel : (∑ q, ∑ r, ∑ b, ∑ s, B q r b s) = 0 := by
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    dsimp only [L_qs]
-    simp_rw [Finset.sum_mul]
-  have hR :
-      2 * (∑ q : Fin 4, ∑ b : Fin 4, ∑ k : Fin 4, ∑ s : Fin 4,
-        leviCivita4 u v q b * W k b k s * X q * X s) =
-      ∑ q : Fin 4, ∑ s : Fin 4, R_qs q s * X q * X s := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    have hc1 : ∀ b : Fin 4,
-        (∑ k : Fin 4, ∑ s : Fin 4, leviCivita4 u v q b * W k b k s * X q * X s) =
-        ∑ s : Fin 4, ∑ k : Fin 4, leviCivita4 u v q b * W k b k s * X q * X s :=
-      fun _ => Finset.sum_comm
-    simp_rw [hc1]
-    rw [Finset.sum_comm, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    dsimp only [R_qs]
-    simp_rw [Finset.mul_sum, Finset.sum_mul, mul_assoc]
-  rw [hL, hR]
-  have hsymm_quad : ∀ M : Fin 4 → Fin 4 → ℝ,
-      2 * (∑ q : Fin 4, ∑ s : Fin 4, M q s * X q * X s) =
-      ∑ q : Fin 4, ∑ s : Fin 4, (M q s + M s q) * X q * X s := by
-    intro M
-    have hswap :
-        (∑ q : Fin 4, ∑ s : Fin 4, M q s * X q * X s) =
-        ∑ q : Fin 4, ∑ s : Fin 4, M s q * X q * X s := by
+    refine Finset.sum_eq_zero fun r _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun b _ => ?_
+    have h : (∑ q, ∑ s, B q r b s) = -∑ q, ∑ s, B q r b s := by
       conv_lhs => rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun s _ => by ring
-    have h2 : 2 * (∑ q : Fin 4, ∑ s : Fin 4, M q s * X q * X s) =
-        (∑ q : Fin 4, ∑ s : Fin 4, M q s * X q * X s) +
-        (∑ q : Fin 4, ∑ s : Fin 4, M q s * X q * X s) := two_mul _
-    rw [h2]
-    conv_lhs => arg 2; rw [hswap]
-    simp_rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun s _ => by ring
-  have h2eq :
-      2 * (∑ q : Fin 4, ∑ s : Fin 4, L_qs q s * X q * X s) =
-      2 * (∑ q : Fin 4, ∑ s : Fin 4, R_qs q s * X q * X s) := by
-    rw [hsymm_quad L_qs, hsymm_quad R_qs]
-    exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun s _ => by rw [hqs_symm q s]
-  linarith
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      dsimp only [B]
+      rw [hW34 r b q s]
+      ring
+    linarith only [h]
+  have swap : (∑ q, ∑ r, ∑ b, ∑ s, A q r b s) = ∑ q, ∑ r, ∑ b, ∑ s, A q b r s :=
+    Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+  simp only [split, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  rw [cancel, sub_zero, swap, ← two_mul]
 
 /-- **Ernst Twist Curl–Ricci Identity**:
 for any smooth Lorentzian metric `g` and Killing vector field `X` on `U`,

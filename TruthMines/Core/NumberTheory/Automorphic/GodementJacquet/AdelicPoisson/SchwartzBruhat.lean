@@ -66,7 +66,7 @@ private lemma basicVec_integrals (w : FinPlace K)
   · simp only [basicVec, norm_indicator_eq_indicator_norm, norm_one, integral_indicator hs,
       setIntegral_const, measureReal_def, hw, ENNReal.toReal_one, smul_eq_mul, mul_one]
 
-private lemma eventually_fourier_basicVec :
+lemma eventually_fourier_basicVec :
     ∀ᶠ w : FinPlace K in cofinite, localVecFourier (Place.fin w) (basicVec I w) = basicVec I w := by
   filter_upwards [Place.eventually_iff_fin.mp (Place.fourier_basic (K := K))] with w hw
   funext y

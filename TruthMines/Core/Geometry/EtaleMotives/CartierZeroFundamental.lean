@@ -24,6 +24,7 @@ def closedSubschemeCycle (I : X.IdealSheafData) : AlgebraicCycle X ℤ := by
   exact cycleExtend (X := I.subscheme) (Y := X) ⟨I.subschemeι,I.subschemeι.isClosedEmbedding.injective⟩
     (fundamentalCycle I.subscheme)
 
+omit [IsIntegral X] in
 theorem closedSubschemeCycle_local_eq (I : X.IdealSheafData) (x : X) (U : X.affineOpens)
     (hu : x ∈ U.val) (a : Γ(X,U.val)) (h : I.ideal U = Ideal.span {a}) :
     closedSubschemeCycle I x = ((length (X.presheaf.stalk x)

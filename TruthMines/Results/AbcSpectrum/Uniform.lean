@@ -1,0 +1,106 @@
+module
+
+public import TruthMines.Core.NumberTheory.AbcCounting.OddPrimeSupply
+public import TruthMines.Results.AbcSpectrum.Window
+
+/-!
+# A uniform count with a free logarithmic budget
+
+Here `X` bounds the prime support in the multiplicative relation. It
+can be chosen independently at each sufficiently large real value.
+-/
+
+open Filter Real TruthMines.Results.CrossPolytopePacking TruthMines.Core.NumberTheory.AbcCounting
+open scoped Topology Classical
+
+@[expose] public noncomputable section
+
+namespace TruthMines.Results.AbcSpectrum
+
+lemma coefficient_pos : 0 < coefficient := by unfold coefficient; positivity
+
+private lemma overhead :
+    ∀ᶠ X in atTop, 16 * (oddPrimeCount X * (exp (-0.89510)*X)^2 + 1) <
+      exp (0.00002 * oddPrimeCount X) := by
+  have hL : Tendsto (fun X => log X ^ 2 / X) atTop (𝓝 0) :=
+    (isLittleO_pow_log_id_atTop (n := 2)).tendsto_div_nhds_zero
+  filter_upwards [eventually_ge_atTop (32 : ℝ), tendsto_log_atTop.eventually
+    (eventually_ge_atTop 2), hL.eventually (eventually_lt_nhds
+      (show (0:ℝ) < 0.000002 by norm_num)),
+    oddPrimeCount_ratio.eventually (eventually_gt_nhds (show (0.5:ℝ) < 1 by norm_num)),
+    oddPrimeCount_ratio.eventually (eventually_lt_nhds one_lt_two)] with X hx hℓ hL' hn hn'
+  have hx' : 0 < X := by linarith
+  have hl : 0 < log X := by linarith
+  have h₀ : 0 ≤ oddPrimeCount X := Nat.cast_nonneg _
+  have hs : exp (-0.89510)*X ≤ X :=
+    mul_le_of_le_one_left hx'.le (exp_le_one_iff.mpr (by norm_num))
+  have hl' : 4 * log X < 0.00002 * oddPrimeCount X := by
+    have h₁ := (div_lt_iff₀ hx').mp hL'
+    have h₂ := (lt_div_iff₀ (div_pos hx' hl)).mp hn
+    rw [← mul_div_assoc, div_lt_iff₀ hl] at h₂
+    exact lt_of_mul_lt_mul_right (by linarith only [h₁,h₂,hx] :
+      4 * log X * log X < 0.00002 * oddPrimeCount X * log X) hl.le
+  have hnX : oddPrimeCount X ≤ X := by
+    have h := (div_lt_iff₀ (div_pos hx' hl)).mp hn'
+    rw [← mul_div_assoc] at h
+    exact h.le.trans ((div_le_iff₀ hl).mpr (by nlinarith))
+  calc
+    _ ≤ 16 * (X*X^2 + 1) := by gcongr
+    _ ≤ 16 * (X^3 + X^3) := by rw [← pow_succ']; gcongr; exact one_le_pow₀ (by linarith)
+    _ = 32 * X^3 := by ring
+    _ ≤ X * X^3 := by gcongr
+    _ = exp (4 * log X) := by
+      conv_rhs => rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, exp_nat_mul, exp_log hx']
+      ring
+    _ < _ := exp_lt_exp.mpr hl'
+
+private lemma finite_count :
+    ∀ᶠ X in atTop, ∀ {H L U : ℝ}, 0 ≤ L → 0 ≤ U →
+      coefficient * X * oddPrimeCount X * log X ≤ H →
+      oddPrimeLogSum X + L + U ≤ oddPrimeCount X * log X + oddPrimeCount X →
+      exp U < ((window (oddPrimeLogSum X) H L).ncard : ℝ) := by
+  obtain ⟨D,N,_,_,hcodes⟩ := codes
+  filter_upwards [overhead, oddPrimeCount_atTop.eventually (eventually_ge_atTop (N:ℝ)),
+    (tendsto_id.const_mul_atTop (exp_pos (-0.89510))).eventually (eventually_ge_atTop D),
+    eventually_gt_atTop 1] with X ho hn hD hX H L U hl hu hh hb
+  let ι := ↥(oddPrimes X)
+  have he : (Fintype.card ι : ℝ) = oddPrimeCount X := by simp [ι, oddPrimeCount]
+  have hc : ∑ i : ι, log (i.val : ℝ) = oddPrimeLogSum X :=
+    Finset.sum_attach (oddPrimes X) (fun p => log p)
+  rw [← he] at hn ho hh hb
+  obtain ⟨W,inst,F,h⟩ := hcodes (ι := ι) (Nat.cast_le.mp hn) (exp (-0.89510)*X) hD
+  rw [← hc] at hb ⊢
+  apply count_window (p := fun i : ι => i.val) h (fun i => (mem_oddPrimes i.property).1)
+    Subtype.val_injective (fun i => (mem_oddPrimes i.property).2.1)
+    (fun i => (mem_oddPrimes i.property).2.2) hX.le _ ho _ hl hu hb
+  · rw [log_mul (exp_pos _).ne' (zero_lt_one.trans hX).ne', log_exp]
+    ring
+  · rwa [← mul_assoc, ← coefficient]
+
+/-- At every large enough scale there are exponentially many distinct primitive
+triples even after imposing a prescribed exponential gain over the radical. -/
+theorem scale_count_proof {a d k : ℝ} (ha : coefficient < a) (hd : 0 < d) (hd' : d < 2)
+    (hk : k < 1) :
+    ∀ᶠ X in atTop, ∀ {H L U : ℝ}, 0 ≤ L → 0 ≤ U → a * X^2 ≤ H →
+      L + U ≤ d * (X/log X) → exp U < ((window (k*X) H L).ncard : ℝ) := by
+  have hd₂ : d/2 < 1 := by linarith
+  have hc := coefficient_pos
+  filter_upwards [finite_count, oddPrime_saving (half_pos hd) hd₂,
+    oddPrimeCount_ratio.eventually (eventually_gt_nhds hd₂),
+    oddPrimeCount_ratio.eventually (eventually_lt_nhds ((one_lt_div hc).mpr ha)),
+    oddPrimeLogSum_ratio.eventually (eventually_gt_nhds hk), eventually_gt_atTop 1]
+    with X h hs hn hn' hcost hX H L U hl hu hh hb
+  have h₀ := zero_lt_one.trans hX
+  have hℓ := log_pos hX
+  have hp : k * X ≤ oddPrimeLogSum X := ((lt_div_iff₀ h₀).mp hcost).le
+  refine lt_of_lt_of_le (h (H := H) (L := L) (U := U) hl hu ?_ ?_)
+    (Nat.cast_le.mpr (Set.ncard_le_ncard ?_ (window_finite _ _ _)))
+  · apply le_trans _ hh
+    have hv := (div_lt_iff₀ (div_pos h₀ hℓ)).mp hn'
+    rw [← mul_div_assoc, lt_div_iff₀ hℓ, div_mul_eq_mul_div, lt_div_iff₀ hc] at hv
+    linarith only [mul_le_mul_of_nonneg_right hv.le h₀.le]
+  · linarith [(lt_div_iff₀ (div_pos h₀ hℓ)).mp hn]
+  · rintro t ⟨h₁,h₂,h₃,h₄,h₅,h₆⟩
+    exact ⟨h₁,h₂,h₃,h₄,hp.trans_lt h₅,h₆⟩
+
+end TruthMines.Results.AbcSpectrum

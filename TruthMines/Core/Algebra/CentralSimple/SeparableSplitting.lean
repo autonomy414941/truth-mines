@@ -25,7 +25,7 @@ universe u v
 
 /-- Matrix splitting survives a further field extension, using the
 adopted matrix scalar-extension equivalence. -/
-private def extendSplitting {K E N : Type u} {A : Type v}
+def extendSplitting {K E N : Type u} {A : Type v}
     [Field K] [Field E] [Field N] [Ring A] [Algebra K A]
     [Algebra K E] [Algebra K N] [Algebra E N] [IsScalarTower K E N]
     {n : ℕ} (e : E ⊗[K] A ≃ₐ[E] Matrix (Fin n) (Fin n) E) :

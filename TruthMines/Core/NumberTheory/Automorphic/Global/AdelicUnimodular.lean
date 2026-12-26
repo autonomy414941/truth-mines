@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.Mask
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.NormOne
 public import TruthMines.Core.NumberTheory.Automorphic.Global.ModularKernel
@@ -56,27 +57,21 @@ instance locallyCompact_normOneGL (n : ℕ) : LocallyCompactSpace (normOneGL n K
 instance secondCountable_normOneGL (n : ℕ) : SecondCountableTopology (normOneGL n K) :=
   Topology.IsInducing.subtypeVal.secondCountableTopology
 
-open Classical in
 private def cutPlaces (x : RestrictedAdelicGL n K) (s : Finset (Place K)) : RestrictedAdelicGL n K :=
-  ⟨fun v => if v ∈ s then x v else 1, by
-    filter_upwards [x.property] with v hv
-    split <;> first | exact hv | exact (placeGLSubgroup n v).one_mem⟩
+  maskPlaces x s
 
 private theorem tendsto_cutPlaces (x : RestrictedAdelicGL n K) :
     Tendsto (cutPlaces x) atTop (𝓝 x) := by
   classical
-  apply (RProd.tendsto_iff (fun v => by
-    cases v with
-    | inf w => rw [placeGLSubgroup_inf,Subgroup.coe_top]; exact isOpen_univ
-    | fin w => exact finitePlaceIntegralSubgroup_isOpen _ _)).mpr
-  refine ⟨fun v => ?_, {v | x v ∈ placeGLSubgroup n v}, x.property, ?_⟩
-  · apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop ({v} : Finset (Place K))] with s hs
-    change x v = if v ∈ s then x v else 1
-    rw [ite_eq_left (hs (show v ∈ ({v} : Finset (Place K)) by simp))]
-  · exact .of_forall fun s v hv => by
-      change (if v ∈ s then x v else 1) ∈ placeGLSubgroup n v
-      split <;> first | exact hv | exact (placeGLSubgroup n v).one_mem
+  have ht := tendsto_maskPlaces x (fun s : Finset (Place K)=>(s:Set (Place K))) Set.univ
+    (fun v=> by
+      filter_upwards [eventually_ge_atTop ({v} : Finset (Place K))] with s hs
+      simp only [Finset.mem_coe,Set.mem_univ,iff_true]
+      exact hs (by simp))
+  have he : maskPlaces x Set.univ=x := by
+    ext v; simp
+  rw [he] at ht
+  exact ht
 
 private theorem adelic_character_trivial
     (φ : AdelicGL n K →* Multiplicative ℝ) (hc : Continuous fun x => (φ x).toAdd)
@@ -99,8 +94,9 @@ private theorem adelic_character_trivial
       have hcut : cutPlaces x (insert v s) = k * cutPlaces x s := by
         apply Subtype.ext
         funext w
-        change (if w ∈ insert v s then x w else 1) =
-          RestrictedProduct.mulSingle (placeGLSubgroup n) v (x v) w * (if w ∈ s then x w else 1)
+        change maskPlaces x (↑(insert v s) : Set (Place K)) w =
+          RestrictedProduct.mulSingle (placeGLSubgroup n) v (x v) w * maskPlaces x (s : Set (Place K)) w
+        simp only [maskPlaces_apply,Finset.mem_coe]
         by_cases hw : w = v
         · subst w
           simp [hs']

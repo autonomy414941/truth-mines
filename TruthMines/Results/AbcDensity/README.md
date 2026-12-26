@@ -35,7 +35,7 @@ In particular $N_t(X)/X^{t-1}$ grows faster than any power of $\log X$ for $1<t<
 
 ## Comparison
 
-[Mazur, pp. 197–198](https://wstein.org/people/mazur/papers/questions_about_numbers.pdf#page=3) uses comparison up to arbitrary small powers, with reciprocal exponents. [Kane, Conjecture 2 and Theorems 1–2](https://cseweb.ucsd.edu/~dakane/ABC2.pdf) gives a lower bound of order $X^D/\log^2 X$ and an upper bound $O_\epsilon(X^{D+\epsilon}+X^{1+\epsilon})$. [Bernert, Browning, Lichtman and Teräväinen](https://arxiv.org/abs/2410.12234) study the strict product count $N_t$. The [primary exponent results](../../AbcCounting/README.md) leave a factor $X^{o(1)}$ undetermined.
+[Mazur, pp. 197–198](https://wstein.org/people/mazur/papers/questions_about_numbers.pdf#page=3) uses comparison up to arbitrary small powers, with reciprocal exponents. [Kane, Conjecture 2 and Theorems 1–2](https://cseweb.ucsd.edu/~dakane/ABC2.pdf) gives a lower bound of order $X^D/\log^2 X$ and an upper bound $O_\epsilon(X^{D+\epsilon}+X^{1+\epsilon})$. [Bernert, Browning, Lichtman and Teräväinen](https://arxiv.org/abs/2410.12234) study the strict product count $N_t$. The [primary exponent results](../AbcCounting/README.md) leave a factor $X^{o(1)}$ undetermined.
 
 The coefficient $2\sqrt2$ occurs in the one-variable radical sum of [Robert, Stewart and Tenenbaum, (2.3)](https://uwaterloo.ca/pure-mathematics/sites/default/files/uploads/documents/refinement-abc-conjecture.pdf#page=3). Here all three variables must satisfy an additive relation and primitivity. As $t$ decreases to 1, our lower coefficient tends to $4\sqrt3$. The dependence on $t$ is essential. The results give no estimate of this strength at $t=1$ and do not resolve the refined abc conjecture.
 

@@ -85,7 +85,7 @@ instance normOneRationalTwistedCentralizer_countable (a : B) : Countable (H a) :
 
 local instance : Countable B :=
   (show Function.Injective (fun a : B => (⟨ι a,⟨a,rfl⟩⟩ : Γ))
-    from fun _a _b h => rationalNormOneGL_injective (E:=E) n (congrArg Subtype.val h)).countable
+    from fun _a _b h => Global.rationalNormOneGL_injective (E:=E) n (congrArg Subtype.val h)).countable
 
 /-- The actual twisted orbital point in the same norm-one group. -/
 def rationalTwistedOrbitalPoint (a : B) (g : G) : G := g⁻¹*ι a*α g
@@ -195,7 +195,7 @@ theorem lintegral_regularEllipticKernel (μ : Measure G) [μ.IsHaarMeasure]
     rw [regularEllipticKernel,descend_inverseCoset,regularEllipticKernel_class_sum]
     apply tsum_congr
     intro c
-    exact (nested_leftAverage_projection ι (rationalNormOneGL_injective (E:=E) n) (J c.out) _
+    exact (nested_leftAverage_projection ι (Global.rationalNormOneGL_injective (E:=E) n) (J c.out) _
       (measurable_term σ n hσ hf c.out) (regularEllipticTerm_centralizer_invariant σ n hσ f c.out) g).symm
   rw [he,lintegral_tsum (fun c => (hm c).aemeasurable)]
   apply tsum_congr

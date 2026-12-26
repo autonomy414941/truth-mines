@@ -233,6 +233,30 @@ private theorem both_cross_cycles {A B C D : Scheme.{u}}
     apply pullback.hom_ext <;> simp [m,n,productCycleMap,pullback.map]
   rw [push_congr he,← push_comp,proper_cross_left f' g i f e,proper_cross_right f' g' j g h]
 
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The cycle-level form for arbitrary closed morphisms, whose sources need
+not be integral: this matters for rebracketing three products over an
+imperfect field. No passage to rational equivalence is involved. -/
+theorem exteriorCycle_closedMorphisms {A B C D : Scheme.{u}}
+    (f : A ⟶ Spec (.of k)) (g : B ⟶ Spec (.of k)) (f' : C ⟶ Spec (.of k)) (g' : D ⟶ Spec (.of k))
+    [LocallyOfFiniteType f] [LocallyOfFiniteType g] [LocallyOfFiniteType f'] [LocallyOfFiniteType g']
+    [QuasiCompact f] [QuasiCompact g] [QuasiCompact f'] [QuasiCompact g']
+    [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B]
+    [AlgebraicGeometry.IsNoetherian C] [AlgebraicGeometry.IsNoetherian D]
+    [AlgebraicGeometry.IsNoetherian (pullback f g)] [AlgebraicGeometry.IsNoetherian (pullback f' g')]
+    (i : A ⟶ C) (j : B ⟶ D) [IsClosedImmersion i] [IsClosedImmersion j]
+    (e : f = i ≫ f') (h : g = j ≫ g') (a : AlgebraicCycle A ℤ) (b : AlgebraicCycle B ℤ) :
+    let m := pullback.map f g f' g' i j (𝟙 _) ((Category.comp_id _).trans e) ((Category.comp_id _).trans h)
+    have : IsClosedImmersion m := MorphismProperty.pullbackMap (P:=(@IsClosedImmersion : MorphismProperty Scheme.{u}))
+      (inferInstanceAs (IsClosedImmersion i)) (inferInstanceAs (IsClosedImmersion j)) e h
+    cycleExtend ⟨m,m.isClosedEmbedding.injective⟩ (exteriorCycle f g a b) =
+      exteriorCycle f' g' (cycleExtend ⟨i,i.isClosedEmbedding.injective⟩ a)
+        (cycleExtend ⟨j,j.isClosedEmbedding.injective⟩ b) := by
+  have : IsClosedImmersion (productCycleMap i j e h) :=
+    MorphismProperty.pullbackMap (P:=(@IsClosedImmersion : MorphismProperty Scheme.{u}))
+      (inferInstanceAs (IsClosedImmersion i)) (inferInstanceAs (IsClosedImmersion j)) e h
+  simpa only [push_closed] using both_cross_cycles f g f' g' i j e h a b
+
 private theorem push_field_over [CompactSpace X] (i : X ⟶ Y) [LocallyOfFiniteType i] [QuasiCompact i]
     (s : X ⟶ Spec (.of k)) (t : Y ⟶ Spec (.of k)) [LocallyOfFiniteType s] [LocallyOfFiniteType t]
     (e : s = i ≫ t) :

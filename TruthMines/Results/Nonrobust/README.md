@@ -43,19 +43,19 @@ problem matters here.
   returns the old state on every operation.
   [Nguyen and Sutra, PODC 2025, pp. 477–478, 486](https://hal.science/hal-05472541/document#page=2)
   explicitly identify the general deterministic question as open.
-  Their two-shot setting and the repository's [two-shot results](../../TwoShot/README.md)
+  Their two-shot setting and the repository's [two-shot results](../TwoShot/README.md)
   bound accesses per process per instance. There is no such hypothesis here.
 
 ## The model
 
-[Object](../../TwoShot/Machine.lean) has a total transition function of
+[Object](../TwoShot/Machine.lean) has a total transition function of
 state and operation, with **no caller parameter**. A name or role is
 an ordinary argument. Impersonation, repeated calls, guessing and
 withholding calls are all allowed. The tables are computable by finite
 set operations. The large process set comes from including every possible
 bit vector in the name space.
 
-[System](../../SubConsensus/System.lean) allows arbitrary local state and
+[System](../SubConsensus/Statement.lean) allows arbitrary local state and
 chooses the next instruction from that state and process identity.
 A local step can ignore a read. Wait-freedom quantifies over infinite
 schedules and requires a decision for each process scheduled infinitely
@@ -160,7 +160,7 @@ between steps is assumed.
 
 ## What a single-type critical state would require
 
-[Depth](../../SubConsensus/Depth.lean) and [Prune](../../SubConsensus/Prune.lean)
+[Depth](../SubConsensus/Depth.lean) and [Prune](../SubConsensus/Prune.lean)
 derive finite decision trees from wait-freedom by finite branching on the
 scheduler's choices. There are finitely many input vectors. Take a last
 bivalent configuration, so the next process to run determines the

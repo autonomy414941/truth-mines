@@ -1,0 +1,472 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,lmodern,microtype,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{203F68}
+\definecolor{blue}{HTML}{10707A}
+\definecolor{slate}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,
+ pdftitle={Exponential tails for clusters of zeros of twists}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{slate}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{slate}\small\sffamily Exponential tails for clusters of zeros of twists}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\linespread{1.08}\selectfont
+\newcommand{\head}[1]{\subsection*{\color{pine}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\dd}{\mathrm d}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ord}{\operatorname{ord}}
+{\color{pine}\LARGE\bfseries Exponential tails for clusters of zeros of twists\par}
+\medskip
+\emph{How often does a short interval contain many zeros of a twisted
+$L$-function? We prove an exponential bound in degrees two and three.
+The same estimate saves a power of the conductor bound as the abscissa
+moves right. Both savings hold together, down to the critical line and
+on the scale of the mean spacing.}
+
+\head{1. Main result}
+Let $\chi$ run over primitive Dirichlet characters, counted once at their
+conductors $q_\chi$. Write $\Lambda_\chi$ for the entire completed twists
+of a fixed function of degree $d$. Section 2 specifies the analytic
+hypotheses. In particular the result applies, by the standard theory
+described there, to twists of any fixed unitary cuspidal representation
+of $\GL_2$ or $\GL_3$ over $\mathbb Q$.
+
+For $h\ge0$, put
+\[
+ N_\chi(\sigma,t,h)=
+ \sum_{\substack{\rho=\beta+\ii\gamma,\ \Lambda_\chi(\rho)=0\\
+       \sigma\le\beta\le1,\ |\gamma-t|\le h}}
+ \ord_\rho\Lambda_\chi .
+\]
+\textbf{Theorem.} Fix $d\ge2$, $\tau\ge0$ and
+$0<\kappa<2-\tfrac d2(1+\tau)$. There are constants $c,C>0$ and
+$Q_0\ge2$ such that for $Q\ge Q_0$, $L=\log Q$, $|t|\le Q^\tau$,
+$1/2\le\sigma\le1$ and every integer $k\ge1$,
+\[
+ \boxed{\quad
+ \#\{\chi:q_\chi\le Q,\ N_\chi(\sigma,t,\min(1,ck/L))\ge k\}
+ \ \le\ C Q^2 e^{-2\kappa(\sigma-1/2)L-ck}.
+ \quad} \tag{1}
+\]
+The constants depend only on the analytic family, $\tau$ and $\kappa$.
+The interval grows with $k$. Both endpoints count. No bound on the
+location of the zeros is assumed.
+
+\textbf{Examples.} At bounded height the coefficient $2\kappa$ can
+approach $2$ in degree two and $1$ in degree three. At height $Q^{1/6}$
+in degree three, take any $2\kappa<1/2$. Thus even at
+$\sigma=1/2+\lambda/L$ the saving is exponential in $\lambda$ and $k$,
+without an extra factor growing with $Q$.
+
+In particular, with $r_\chi=\ord_{1/2}\Lambda_\chi$,
+\[
+ \sum_{q_\chi\le Q} (e^{c r_\chi/2}-1)\ll Q^2. \tag{2}
+\]
+Indeed $r_\chi=j\ge1$ gives a cluster with $k=j$, $\sigma=1/2$, $t=0$.
+Summing the resulting geometric series proves (2). High multiplicity is
+rare on the family scale. A bounded order, or an isolated zero off the
+line, is compatible with (1).
+
+\textbf{Idea of proof.} We average the square of a mollified product
+at one height, allowing an independent shift in its reciprocal factor.
+This shift lets us reflect the ordinary function while controlling the
+reciprocal polynomial by its length. Averaging a second parameter, the
+length in a Riesz formula, keeps the contour error integrable uniformly
+as it nears the pole. The reflected term can then be absorbed.
+A disk test converts the resulting mean estimate into both savings
+in (1).
+
+\newpage
+\head{2. The analytic class and cuspidal examples}
+Let $a,b$ be multiplicative with $a(1)=b(1)=1$ and Dirichlet
+convolution $a*b=\delta_1$. Suppose $b(p^j)=0$ for primes $p$ and
+$j>d$, and $\sum_n |a(n)|^2 n^{-1-u}<\infty$ for every $u>0$. For
+some fixed $A\ge1$ require, for all $R>0$,
+\[
+ \sum_{j\log p\le R,\ j\ge1}
+ (|a(p^j)|^2+|b(p^j)|^2)\frac{j\log p}{p^j}\le AR. \tag{3}
+\]
+Here and below $p$ runs over primes. We may restrict to any set of
+primitive characters. Use
+\[
+ F_\chi(s)=\sum_{n\ge1}a(n)\chi(n)n^{-s}\quad(\Re s>1),\qquad
+ \Lambda_\chi(s)=\mathfrak q_\chi^{s/2}
+   \prod_{j=1}^d\Gamma_{\R}(s+\mu_{\chi,j}) F_\chi(s)
+\]
+where $\mathfrak q_\chi$ is the positive arithmetic conductor
+parameter, $\mathfrak q_\chi\ll q_\chi^d$, and
+$\Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2)$. The shifts belong to a fixed
+finite set and have real parts greater than $-1/2$. The completion is
+entire and satisfies
+$\Lambda_\chi(s)=\omega_\chi\overline{\Lambda_\chi(1-\bar s)}$
+with $|\omega_\chi|=1$. Require finite order of each $F_\chi$, individually.
+Recover it everywhere by the entire reciprocal gamma factors.
+
+\textbf{Cuspidal twists.} Take a fixed unitary cuspidal $\pi$ on
+$\GL_d/\mathbb Q$, $d\ge2$. The standard functional equation, finite
+order and conductor bound are as in \cite[\S3, especially (3.10)]{HT}.
+The archimedean character varies only by parity. For characters prime
+to the level, twisting kills the good local factors at ramified
+characters and multiplies the remaining coefficients by $\chi(n)$.
+
+For general conductors apply the same argument in finitely many parts
+as in \cite{HD}. At each bad prime the action of inertia on $\ker N$
+of the Weil--Deligne parameter factors through a finite group.
+Only finitely many nontrivial unit characters can give invariants upon
+twisting \cite[Theorem 1.2.2 and \S3.2]{W}. Split off exactly those
+local Dirichlet components into a fixed $\theta$. For each $\theta$
+use base $\pi\otimes\theta$ and distinct remaining primitive characters
+of conductor at most $Q$. A remaining ramified component always kills
+the local factor, including at a bad prime. This recovers (1) by
+addition.
+
+To check (3), omit the finitely many bad primes from the Rankin--Selberg
+function $D(s)$ of the base with its contragredient. At a good prime
+the Cauchy identity bounds $|a(p^j)|^2+|b(p^j)|^2$ by twice its local
+coefficient, using the row and column partitions. This gives the ordinary
+second moment by absolute convergence. At $s=1+1/R$, $R\ge1$, the local
+bounds $|\alpha_i(p)|\le p^{\vartheta_d}$, $\vartheta_d<1/2$, give
+$D_p(s)\ll1$. Thus the good part of (3) is
+$\le 2e\sum_{p\ \mathrm{good}} -D_p'(s)\ll-D'(s)/D(s)\ll R$
+by positivity and the simple pole at one. The removed pair factors are
+nonzero and finite at one by \cite[(3.7)]{HT}. At the bad primes the
+strict bound $|\alpha_i(p)|<p^{1/2}$ gives convergence even with the
+polynomial losses in $j$. The range $R<1$ is immediate. These classical
+identifications are on paper.
+
+\newpage
+\head{3. Density, analytic rank and the literature}
+
+For $0<\eta<c$, (1) gives a more general form of (2),
+\[
+ \sum_{q_\chi\le Q}
+ \bigl(\exp(\eta N_\chi(\sigma,t,c/L))-1\bigr)
+ \ll_\eta Q^2 e^{-2\kappa(\sigma-1/2)L}. \tag{4}
+\]
+Here and below enlarge $Q_0$ as necessary. On the level set where the
+count is $j\ge1$ the interval fits inside the one in (1) with $k=j$.
+Summing $e^{-(c-\eta)j}$ proves (4). In particular, covering an interval
+$J\subset[-Q^\tau,Q^\tau]$ by $O(1+|J|L)$ such windows gives
+\[
+ \sum_{q_\chi\le Q}
+ \sum_{\substack{\Lambda_\chi(\beta+\ii\gamma)=0\\
+      \sigma\le\beta\le1,\ \gamma\in J}}^{\rm mult}1
+ \ll (1+|J|L)\,Q^{2-2\kappa(\sigma-1/2)}. \tag{5}
+\]
+At $|J|=1/L$ there is no extra logarithmic loss. The same argument
+bounds every fixed positive integer moment in one window.
+
+\textbf{Central orders.} Heath-Brown and Michel \cite{HBM} established
+exponential decay for analytic ranks in automorphic families. For twists of
+a holomorphic or Maass newform with trivial nebentypus,
+Blomer, Fouvry, Kowalski, Michel, Mili\'cevi\'c and Sawin
+\cite[Theorem 1.13]{BF} prove a bound of this kind separately for each
+prime modulus away from the level. Their Theorem 8.5 controls a mollified
+second moment with a polynomial dependence on height. Our average includes
+composite conductors, general central characters and degree three. It
+does not isolate a prime modulus.
+
+\textbf{Near the line.} Sun, Wang and Yu \cite[Theorem 1.1]{SWY}
+give a Selberg estimate separately for primes for even holomorphic forms
+of trivial nebentypus. Their exponent is a positive constant depending on
+the mollifier, and the bound includes a polynomial in the endpoint heights.
+In (1) and (5) the admissible coefficients $2\kappa$ approach $2-2\tau$
+and $1-3\tau$ respectively in degrees two and three. Blomer and Thorner
+\cite[Theorems 1.1 and 1.4]{BT} treat different spectral and level
+families. For fixed abscissae other bounds can be stronger. Examples
+include \cite[Proposition A.1]{dF} in the holomorphic case, and
+\cite{HD,TD} in the joint conductor and height aspect. Those estimates
+give no such uniform exponential tail on the axis.
+
+\textbf{Critical zeros.} Conrey, Kwan, Lin and Turnage-Butterbaugh
+\cite[Corollary 1.13]{CK} obtain a positive proportion of zeros
+\emph{on} the line in height averages for twisted $\mathrm{PGL}_2$ and
+self-dual $\mathrm{PGL}_3$, and for general $\mathrm{PGL}_3$ under
+their fourth-moment hypothesis. We give an upper bound at each center.
+The argument uses only (3) for the extra arithmetic input, even in
+non-self-dual degree three. It gives neither a positive proportion on
+the line nor an individual zero-free region.
+
+\newpage
+\head{4. A polynomial estimate with two shifts}
+Fix an arbitrary finite selection $S$ of allowed twists with $q_\chi\le Q$.
+Norms $\|\cdot\|_2$ below are Euclidean over $\chi\in S$ with counting
+measure. The multiplicative large sieve \cite[Theorem 7.13]{IK} gives
+\[
+ \Big\|\sum_{n\le N}z_n\chi(n)\Big\|_2^2
+ \le (N-1+Q^2)\sum_{n\le N}|z_n|^2 .
+\]
+In particular $\#S\le Q^2$. Choose real numbers
+\[
+ \tau<\nu,\qquad
+ \kappa<a_0<b_0,\qquad b_0+\tfrac d2(1+\nu)<D<2.
+\]
+Take $P$ smooth, $0\le P\le1$, identically one for $|v|\le a_0$ and
+zero for $|v|\ge b_0$. Define
+\[
+ M_{\chi,u}(s)=\sum_n b(n)P(\log n/L)n^{\ii u/L}\chi(n)n^{-s},
+ \qquad G_{\chi,u}=F_\chi M_{\chi,u}.
+\]
+Write $g_u$ for the convolution of the untwisted coefficients,
+so $G_{\chi,u}(s)=\sum_n g_u(n)\chi(n)n^{-s}$ on the right.
+For $N=\lceil Q^2\rceil$, $|w_n|\le1$, $\Re s\ge1/2$ we need
+\[
+ \Big\|\sum_{n\le N}g_u(n)w_n\chi(n)n^{-s}\Big\|_2
+ \le C_0 Q(1+|u|)^m. \tag{6}
+\]
+
+\textbf{Frequency estimate.} For real $v$ put
+$f_v=a*(b(n)n^{\ii v/L})$. By the inverse identity, for $j\ge1$,
+\[
+ f_v(p^j)=\sum_{1\le l\le\min(j,d)}
+    b(p^l)a(p^{j-l})(p^{\ii lv/L}-1).
+\]
+Put $U=1+|v|$. Each of $|a(p^i)|^2/p^i$, $|b(p^i)|^2/p^i$ is
+bounded by $A$ for $i\ge1$ by (3) at $R=i\log p$. For $i=0$ both
+equal one. By Cauchy--Schwarz and $|e^{\ii x}-1|^2\ll\min(1,|x|)$,
+the sum of $|f_v(p^j)|^2/p^j$ over $p^j\le N$ is
+\[
+ \ll_{d,A} \sum_{i\log p\le3L,\ i\ge1}
+ \frac{|a(p^i)|^2+|b(p^i)|^2}{p^i}
+ \min(1,U i\log p/L) \ll_{d,A} 1+\log U.
+\]
+Indeed use $i=l$ for $j=l$, and $i=j-l$ otherwise, when
+$l\le di$. Split at $L/U$ and then double the logarithmic range,
+applying (3) once per piece. Multiplicativity and the Euler product
+give $\sum_{n\le N}|f_v(n)|^2/n\ll U^{O(1)}$. This is also an immediate
+consequence of the weighted estimate of \cite{HD} since its weight
+in the denominator is at most one.
+
+Use Fourier inversion with $P(x)=\int\widehat P(t)e^{\ii tx}\,\dd t$.
+Then $g_u(n)=\int\widehat P(t)f_{u+t}(n)\,\dd t$. The sieve at each
+frequency, the triangle inequality and the rapid decay of
+$\widehat P$ prove (6) for some integer $m$.
+
+\newpage
+\head{5. The mean on a line close to the axis}
+
+Write $H>0$ for a large constant to be chosen, $\alpha=H/L$,
+$x=1/2+\alpha/2$. Take $Q$ so large that $\alpha\le1/2$. We prove
+\[
+ \|G_{\chi,u}(x+\ii(t+v))\|_2
+ \ll Q(1+|v|)^r(1+|u|)^m,\qquad u,v\in\R, \quad |t|\le Q^\tau .
+ \tag{7}
+\]
+All constants in the argument choosing $H$ are independent of $H$.
+
+\textbf{Preliminary bounds.} Absolute convergence of the $a,b$ series
+on $\Re s>1$ follows from (3), or from the ordinary second moment
+and $|b|\le |a|^{*d}$ as in \cite{TD}. Indeed expand the local
+inverse by compositions, padding with zeros up to length $d$.
+Fixed convolutions preserve the ordinary second moment since the
+divisor function is $O_u(n^u)$ for each $u>0$.
+Uniformly for $-1\le y\le1/2$ the functional equation gives
+\[
+ |F_\chi(y+\ii w)|\ll
+   (q_\chi(1+|w|))^{d(1/2-y)} |F_\chi(1-y+\ii w)| . \tag{8}
+\]
+The real parts of the numerator gamma arguments are bounded below by
+a positive constant from the finite shift set. Stirling's ratio formula
+applies at large heights, and reciprocal gamma is entire on bounded sets.
+The ratio is thus uniform even for $y$ tending to $1/2$. Apply
+Phragm\'en--Lindel\"of between $-1$ and $4$, dividing by $(s+2)^{2d}$,
+and absolute convergence farther right. We obtain
+$|F_\chi(s)|\ll (q_\chi(1+|\Im s|))^{2d}$ for $\Re s\ge1/8$.
+
+Since the inverse polynomial has length $Q^{b_0}$, absolute values at
+real part two give $|M_{\chi,u}(s)|\ll Q^{2b_0}$ on $\Re s\ge0$.
+Consequently for $J=2d(1+\tau)+2b_0$ and $y\ge1/8$,
+\[
+ \|G_{\chi,u}(y+\ii(t+v))\|_2\ll Q^{1+J}(1+|v|)^{2d}.
+\]
+Choose $r$ with $\nu(r-2d)\ge J$. This proves (7) when $|v|>Q^\nu$.
+For fixed $S,Q,t,H$, let $B$ be the least admissible constant in
+(7) for all $u,v$. It is finite by the same estimate.
+
+\textbf{Moving the reciprocal factor.} Put $z=x+\ii(t+v)$ and consider
+the entire vector
+\[
+ Z\longmapsto \big(F_\chi(z)M_{\chi,0}(z-Z/L)\big)_{\chi\in S}.
+\]
+Its norm on $\Re Z\ge0$ is at most a finite constant times
+$e^{b_0\Re Z}$ by the length bound. At $Z=\ii u$ use the definition of
+$B$. Divide by $e^{b_0 Z}(1+Z)^m$, apply the bounded half-plane
+maximum principle and evaluate at $Z=H+\ii u$. This gives
+\[
+ \|F_\chi(z)M_{\chi,u}(z-\alpha)\|_2
+ \le 2^m(1+H)^m e^{b_0 H} B Q(1+|v|)^r(1+|u|)^m. \tag{9}
+\]
+The scalar principle applied to unit linear functionals suffices.
+
+\newpage
+\head{6. An averaged contour and absorption}
+
+Assume now $|v|\le Q^\nu$, and take $s=x+\ii(t+v)$.
+Choose an integer $j\ge\max(2d+2,d+r)$. Write
+$K_j(z)=j!/[z(z+1)\cdots(z+j)]$. For $w\in[0,1]$ let
+\[
+ Y(w)=\exp(DL+w/\alpha),\qquad 1/H\le 2-D,
+\]
+so $1\le Y(w)\le Q^2$. Riesz inversion and a shift from $\Re z=2$ to
+$\Re z=-\alpha$ give
+\begin{align*}
+ &\sum_{n\le\lceil Q^2\rceil}g_u(n)\chi(n)n^{-s}(1-n/Y(w))_+^j-G_{\chi,u}(s)\\
+ &\hspace{19mm}=\frac{1}{2\pi}\int_{\R}
+    Y(w)^z G_{\chi,u}(s+z) K_j(z)\,\dd y,\qquad z=-\alpha+\ii y.
+\end{align*}
+The pole at zero has residue $G_{\chi,u}(s)$.
+The polynomial growth in Section 5 and $K_j(z)\ll_j |z|^{-j-1}$ at
+infinity justify the shift. The left contour at $Y=1$ gives an
+integrable majorant for every $w$, since $|Y(w)^z|\le1$ there.
+
+Average over $w$. By (6) the polynomial still has norm at most
+$C_0 Q(1+|u|)^m$. On the contour we have
+\[
+ \left|\int_0^1 Y(w)^z\,\dd w\right|
+ =\left|e^{DLz}\frac{\alpha(e^{z/\alpha}-1)}{z}\right|
+ \le 2e^{-DH}\frac{\alpha}{|z|},\qquad
+ |K_j(z)|\ll_j\frac{1}{|z|(1+|y|)^{d+r}}.
+ \tag{10}
+\]
+The resulting kernel against growth $(1+|y|)^{d+r}$ has integral
+$O_j(e^{-DH})$, since $\int_\R\alpha/(\alpha^2+y^2)\,\dd y=\pi$.
+A bound on $Y(w)^z$ before averaging would leave only one factor
+$1/|z|$. Even for $|y|\le1$ that majorant costs a logarithm as
+$\alpha\to0$.
+
+Now $\Re(s+z)=1/2-\alpha/2$. The reflection cost in (8) is at most
+\[
+ C_1\,3^d \exp\bigl(\tfrac d2(1+\nu)H\bigr)(1+|y|)^d,
+\]
+because $q_\chi(1+|t+v+y|)\le3Q^{1+\nu}(1+|y|)$.
+Apply (9) at $v+y$ and use $1+|v+y|\le(1+|v|)(1+|y|)$.
+After division by $Q(1+|v|)^r(1+|u|)^m$, (10) bounds the error by
+\[
+ C_2(1+H)^m \exp\bigl(-[D-b_0-\tfrac d2(1+\nu)]H\bigr)B.
+\]
+All parameters determining $C_2$ were fixed before $H$. The bracket
+is positive, so choose $H$ large enough that the displayed expression
+is at most $B/2$. Together with the estimate for large $v$ this gives
+$B\le C_3+B/2$, proving (7). The independent variable $u$ was essential
+for (9). It no longer enters the argument.
+
+\newpage
+\head{7. Interpolation and the counting test}
+Put $G_\chi=G_{\chi,0}$ and $\Delta_\chi=G_\chi-1$. We claim that for
+$|w-t|\le1$ and some $E\ge\kappa$,
+\[
+ \|\Delta_\chi(y+\ii w)\|_2\ll Q
+ \begin{cases}
+   e^{-\kappa(y-1/2)L},&1/2\le y\le2,\\
+   e^{-E(y-1/2)L},&1/8\le y\le1/2.
+ \end{cases} \tag{11}
+\]
+At $x$ use (7) and $\#S\le Q^2$. On $\Re s=R\ge2$ compare $M_{\chi,0}$
+to the absolutely convergent reciprocal series. Their coefficients
+agree up to $Q^{a_0}$, so $|\Delta_\chi(s)|\ll Q^{-a_0(R-2)}$.
+Choose $R>2$ with $a_0(R-2)\ge\kappa(R-1/2)$, and $E$ with
+$3E/8\ge J$. On $[x,R]$ use the three-lines bound for
+\[
+ \frac{e^{\kappa L(z-1/2)}}{(1+z)^r}
+       (\Delta_\chi(z+\ii t))_{\chi\in S}.
+\]
+On $[1/8,x]$ use $E$ in place of $\kappa$ and the crude bound on the
+left edge. Both weighted norms at $x$ are $O(Q)$ since $(x-1/2)L=H/2$
+is fixed. On $[1/2,x]$ the second estimate implies the first. This proves
+(11). In particular if $y\ge\sigma-h$ in the rectangle and $h\ge0$,
+the norm is $\ll Q\exp(-\kappa(\sigma-1/2)L+EhL)$.
+
+\textbf{Simultaneous disk test.} If $\|\Delta_\chi(z)\|_2\le M$ for
+$|z-z_0|=2r_0$, and $|z_\chi-z_0|\le r_0$ coordinate by coordinate, then
+$\|(\Delta_\chi(z_\chi))\|_2\le 2M$. Indeed Cauchy's integral uses a
+diagonal operator with entries $(z-z_\chi)^{-1}$ of norm at most
+$1/r_0$. Thus at most $(2M/A_0)^2$ coordinates can each have a point
+of modulus $|\Delta_\chi|\ge A_0$ in the inner disk.
+
+\textbf{Scale.} Every count $N_\chi(\sigma,t,1)$ is at most $K L$
+for some fixed $K$. Apply Jensen at $2+\ii t$ to $F_\chi$ with
+radii $29/16$ and $15/8$. The smaller disk contains the rectangle,
+the larger one lies in $\Re s\ge1/8$, and $|F_\chi(2+\ii t)|\gg1$
+by the reciprocal series. The outer maximum is polynomial in $Q$
+by Section 5. Orders of zeros of the completion are preserved or
+increased in $F_\chi$ and in $G_\chi$.
+
+Choose $a_*>0$ so that $Ka_*\le1/64$ and
+$(29E+\kappa)a_*\le\log 2$. There is nothing to count if $k>KL$.
+Otherwise put $r_0=a_* k/L$. Count clusters in the window of radius
+$r_0\le1/64$. We will bound their number by a constant times
+\[
+ W=Q^2\exp\bigl(-2\kappa(\sigma-1/2+r_0)L\bigr). \tag{12}
+\]
+
+\newpage
+\head{8. Three cases for a cluster}
+
+\textbf{A zero farther right.} Suppose some zero in the window has
+$\beta\ge\sigma+10r_0$. Use slabs $b\le\beta\le b+r_0$ with
+$b=\sigma+(10+j)r_0\le1$, $j=0,1,\ldots$. Each lies in the disk
+of radius $2r_0$ around $b+\ii t$. On the circle of radius $4r_0$
+the right half of (11) applies. At a zero $|\Delta_\chi|=1$, so the
+disk test bounds the number in this slab by
+\[
+ \ll Q^2 e^{-2\kappa(b-4r_0-1/2)L}
+ \le W e^{-2\kappa j r_0 L}.
+\]
+The sum is $O(W)$ because $r_0 L\ge a_*$, even for $k=1$.
+
+\textbf{A small value at the center.} For every remaining twist, all
+the counted zeros lie within $6r_0$ of $z_0=\sigma+5r_0+\ii t$.
+When $|G_\chi(z_0)|<1/2$, the deviation there exceeds $1/2$.
+Equation (11) at that one point already gives $O(W)$ such twists.
+
+\textbf{A large value in the disk.} Otherwise Jensen at $z_0$ with
+radii $6r_0$ and $12r_0$ implies
+\[
+ \max_{|z-z_0|\le12r_0}|G_\chi(z)|\ge 2^{k-1}.
+\]
+Thus the maximum of $|\Delta_\chi|$ there is at least $2^k/4$,
+using the presence of a zero also when $k=1$. On the circle of radius
+$24r_0$ we still have $1/8\le\Re z\le2$, $|\Im z-t|\le1$ and
+$\Re z\ge \sigma-29r_0$. The disk test and (11) bound the count by
+\[
+ \ll Q^2 \exp\bigl(-2\kappa(\sigma-1/2)L+58E r_0 L-2k\log 2\bigr)
+ \le W
+\]
+up to a fixed constant. The last inequality is the choice of $a_*$.
+These cases prove (12). Set $c=\min(a_*,2\kappa a_*)$. Narrowing the
+window and decreasing the rate if necessary gives (1).
+
+\head{Formal statement}
+The Lean theorem \texttt{TruthMines.Results.TwistClusters.exponentialTail}
+is (1) under the analytic hypotheses of Section 2. It quantifies over
+finite selections of twists and finite sets of points, summing the
+analytic orders of the completed functions. These are nonzero entire
+functions by their series on the right, so taking all zeros in a compact
+rectangle is legitimate. The central specialization (2) is checked in
+\texttt{Witness.lean}. Standard automorphic identifications and the
+comparisons with the literature are separate from the formal theorem.
+
+\newpage
+\begingroup
+\renewcommand{\refname}{\color{pine}References}
+\small
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+\end{document}

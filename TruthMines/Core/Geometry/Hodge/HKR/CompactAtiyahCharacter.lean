@@ -9,7 +9,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.IntrinsicHochschildCharacter
 The signed row projections and ordinary inclusions form a finite partition of the identity for a quasi-compact smooth scheme. This proves the full exponential globally for arbitrary unbounded coefficients. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive HomologicalComplex AlgebraicGeometry DerivedCategory GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive HomologicalComplex _root_.AlgebraicGeometry DerivedCategory GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

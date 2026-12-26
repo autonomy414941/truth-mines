@@ -115,7 +115,7 @@ section Quotient
 
 variable {G : Type*} [AddCommGroup G] [TopologicalSpace G] {H : AddSubgroup G}
 
-private lemma lift_periodic (f : G → ℂ) (hf : Continuous f)
+lemma lift_periodic (f : G → ℂ) (hf : Continuous f)
     (h : ∀ (g : H) x, f (g +ᵥ x) = f x) :
     ∃ F : C(G ⧸ H, ℂ), ∀ x : G, F x = f x := by
   let F : G ⧸ H → ℂ := Quotient.lift f (by
@@ -148,6 +148,55 @@ private lemma quotient_pos [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
 
 variable [CompactSpace (G ⧸ H)] {Γ : Type*} [AddCommGroup Γ]
 
+omit [CompactSpace (G ⧸ H)] in
+/-- Lift a separating character system to the compact quotient, retaining its
+product, norm and orthogonality laws. This is the common input of the
+uniform and Hilbert-space Fourier expansions. -/
+lemma quotient_characterSystem [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
+    (hs : IsAddFundamentalDomain H s μ)
+    (χ : Γ → AddChar G ℂ) (hc : ∀ i, Continuous (χ i))
+    (h0 : ∀ x, χ 0 x = 1)
+    (hadd : ∀ i j x, χ (i+j) x = χ i x * χ j x)
+    (hn : ∀ i x, ‖χ i x‖ = 1)
+    (hper : ∀ i (g : H), χ i g = 1)
+    (hsep : ∀ x, (∀ i, χ i x = 1) → x ∈ H)
+    (hne : ∀ i, i ≠ 0 → ∃ x, χ i x ≠ 1) :
+    ∃ P : Γ → C(G ⧸ H, ℂ),
+      (∀ i (x : G), P i ↑x = χ i x) ∧ P 0 = 1 ∧
+      (∀ i j, P (i+j) = P i * P j) ∧ (∀ i z, ‖P i z‖ = 1) ∧
+      (∀ z w, (∀ i, P i z = P i w) → z = w) ∧
+      (∀ i, i ≠ 0 → ∫ z, P i z ∂((μ.restrict s).map (QuotientAddGroup.mk' H)) = 0) := by
+  let q := QuotientAddGroup.mk' H
+  have hq : Topology.IsQuotientMap q := QuotientAddGroup.isQuotientMap_mk H
+  let ν := (μ.restrict s).map q
+  have hi {u : G ⧸ H → ℂ} (hu : Continuous u) :
+      ∫ x, u x ∂ν = ∫ x in s, u (x : G ⧸ H) ∂μ :=
+    integral_map hq.continuous.measurable.aemeasurable hu.aestronglyMeasurable
+  have hp' (i) (g : H) (x) : χ i (g +ᵥ x) = χ i x := by
+    change χ i (g.val + x) = _
+    rw [AddChar.map_add_eq_mul, hper, one_mul]
+  choose P hP using fun i => lift_periodic _ (hc i) (hp' i)
+  refine ⟨P, hP, ?_, ?_, ?_, ?_, ?_⟩
+  · ext ⟨x⟩; exact (hP 0 x).trans (h0 x)
+  · intro i j; ext ⟨x⟩
+    change P (i + j) (x : G ⧸ H) = P i (x : G ⧸ H) * P j (x : G ⧸ H)
+    rw [hP, hP, hP, hadd]
+  · rintro i ⟨x⟩
+    exact (congrArg norm (hP i x)).trans (hn i x)
+  · rintro ⟨x⟩ ⟨y⟩ hxy
+    refine QuotientAddGroup.eq.mpr (hsep _ fun i => ?_)
+    have eq := (hP i x).symm.trans ((hxy i).trans (hP i y))
+    rw [AddChar.map_add_eq_mul, ← eq, ← AddChar.map_add_eq_mul, neg_add_cancel,
+      AddChar.map_zero_eq_one]
+  · intro i hi0
+    rw [hi (P i).continuous]
+    simp_rw [hP]
+    obtain ⟨x, hx⟩ := hne i hi0
+    have he := (shift_add hs (χ i) (hp' i) x).2
+    simp_rw [AddChar.map_add_eq_mul, integral_const_mul] at he
+    by_contra h
+    exact hx (mul_right_cancel₀ h (he.trans (one_mul _).symm))
+
 lemma quotient_series (hs : IsAddFundamentalDomain H s μ) (hvol : μ s ≠ ⊤)
     (χ : Γ → AddChar G ℂ) (hc : ∀ i, Continuous (χ i))
     (h0 : ∀ x, χ 0 x = 1)
@@ -173,34 +222,13 @@ lemma quotient_series (hs : IsAddFundamentalDomain H s μ) (hvol : μ s ≠ ⊤)
       ∫ x, u x ∂ν = ∫ x in s, u (x : G ⧸ H) ∂μ :=
     integral_map hq.continuous.measurable.aemeasurable hu.aestronglyMeasurable
   obtain ⟨F, hF⟩ := lift_periodic f hf hp
-  have hp' (i) (g : H) (x) : χ i (g +ᵥ x) = χ i x := by
-    change χ i (g.val + x) = _
-    rw [AddChar.map_add_eq_mul, hper, one_mul]
-  choose P hP using fun i => lift_periodic _ (hc i) (hp' i)
+  obtain ⟨P, hP, hP0, hPa, hPn, hPs, hPint⟩ :=
+    quotient_characterSystem hs χ hc h0 hadd hn hper hsep hne
   have main : HasSum (fun i => c i • P i) ((ν.real univ : ℂ) • F) := by
-    refine series ν P ?_ ?_ ?_ ?_ ?_ F c hsum ?_
-    · ext ⟨x⟩; exact (hP 0 x).trans (h0 x)
-    · intro i j; ext ⟨x⟩
-      change P (i + j) (x : G ⧸ H) = P i (x : G ⧸ H) * P j (x : G ⧸ H)
-      rw [hP, hP, hP, hadd]
-    · rintro i ⟨x⟩
-      exact (congrArg norm (hP i x)).trans (hn i x)
-    · rintro ⟨x⟩ ⟨y⟩ hxy
-      refine QuotientAddGroup.eq.mpr (hsep _ fun i => ?_)
-      have eq := (hP i x).symm.trans ((hxy i).trans (hP i y))
-      rw [AddChar.map_add_eq_mul, ← eq, ← AddChar.map_add_eq_mul, neg_add_cancel,
-        AddChar.map_zero_eq_one]
-    · intro i hi0
-      rw [hi (P i).continuous]
-      simp_rw [hP]
-      obtain ⟨x, hx⟩ := hne i hi0
-      have he := (shift_add hs (χ i) (hp' i) x).2
-      simp_rw [AddChar.map_add_eq_mul, integral_const_mul] at he
-      by_contra h
-      exact hx (mul_right_cancel₀ h (he.trans (one_mul _).symm))
-    · intro i
-      rw [hi (u := fun x => F x * P (-i) x) (F.continuous.mul (P _).continuous)]
-      simp_rw [hF, hP]; apply coeff
+    refine series ν P hP0 hPa hPn hPs hPint F c hsum ?_
+    intro i
+    rw [hi (u := fun x => F x * P (-i) x) (F.continuous.mul (P _).continuous)]
+    simp_rw [hF, hP]; apply coeff
   have eval := main.mapL (ContinuousMap.evalCLM ℂ ((0 : G) : G ⧸ H))
   change HasSum (fun i => c i * P i ↑(0 : G)) (↑(ν.real univ) * F ↑(0 : G)) at eval
   simpa only [hP, AddChar.map_zero_eq_one, mul_one, hF, Measure.real, hv] using eval.tsum_eq

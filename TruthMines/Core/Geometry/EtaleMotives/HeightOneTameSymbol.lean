@@ -80,6 +80,7 @@ theorem residueOrder_div (x y : κˣ) :
   unfold residueOrder; dsimp only
   rw [Units.val_div_eq_div_val,map_div₀,WithZero.log_div ((map_ne_zero _).mpr x.ne_zero) ((map_ne_zero _).mpr y.ne_zero)]
 
+omit [IsIntegrallyClosed A] in
 theorem residueOrder_zpow (x : κˣ) (n : ℤ) :
     residueOrder p hp hd (x^n) = n*residueOrder p hp hd x := by
   have := surfacePrimeQuotient_krullDimLE hd p hp
@@ -96,6 +97,7 @@ theorem residueOrder_neg_one : residueOrder p hp hd (-1) = 0 := by
   rw [show ((-1 : κˣ) : κ) = algebraMap (A ⧸ p.asIdeal) κ (-1) by simp,
     Ring.ordFrac_of_isUnit (isUnit_one.neg),WithZero.log_one]
 
+omit [IsIntegrallyClosed A] in
 theorem residueOrder_of_ring {x : A} (hx : x ∉ p.asIdeal) :
     residueOrder p hp hd (Units.mk0 (algebraMap A κ x) (fun h ↦ hx (Ideal.algebraMap_residueField_eq_zero.mp h))) =
       ((Ring.ord (A ⧸ p.asIdeal) (Ideal.Quotient.mk p.asIdeal x)).toNat : ℤ) := by

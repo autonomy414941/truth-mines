@@ -34,13 +34,13 @@ def cycleCount (σ : Equiv.Perm (Fin k)) : ℕ :=
   Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ))
 
 /-- Colorings fixed by a place permutation are functions on its actual cycle quotient. -/
-def fixedColorEquiv (σ : Equiv.Perm (Fin k)) :
-    {i : MultiIndex N k // i ∘ σ = i} ≃ (Quotient (Equiv.Perm.SameCycle.setoid σ) → Fin N) where
+def fixedColorEquiv {α : Type*} [Finite α] (σ : Equiv.Perm α) :
+    {i : α → Fin N // i ∘ σ = i} ≃ (Quotient (Equiv.Perm.SameCycle.setoid σ) → Fin N) where
   toFun i := Quotient.lift i.val (fun a b hab => by
     change σ.SameCycle a b at hab
     obtain ⟨n,rfl⟩ := hab.exists_nat_pow_eq
     clear hab
-    have h (t : Fin k) : i.val (σ t) = i.val t := congrFun i.property t
+    have h (t : α) : i.val (σ t) = i.val t := congrFun i.property t
     induction n with
     | zero => rfl
     | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, h, ih])

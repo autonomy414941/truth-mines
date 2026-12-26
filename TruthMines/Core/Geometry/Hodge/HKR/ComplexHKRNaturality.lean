@@ -8,7 +8,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.ComplexSchemeHKRSplitting
 The two-ended characteristic and the independently constructed HKR map are natural in chain maps of unbounded coefficient complexes. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory HomologicalComplex MonoidalCategory AlgebraicGeometry GlobalHKR ZariskiHKR
+open CategoryTheory HomologicalComplex MonoidalCategory _root_.AlgebraicGeometry GlobalHKR ZariskiHKR
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

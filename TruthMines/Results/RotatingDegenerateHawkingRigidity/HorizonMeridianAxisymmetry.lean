@@ -36,6 +36,8 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff NNReal Pointwise Real Topology
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Open Spherical Shell `shellO_S2`, Radial Projection `radProjS2`, and 3D Cylindrical Metric `cylMetricMat3` -/
@@ -180,10 +182,7 @@ def bilin3 (M : Matrix (Fin 3) (Fin 3) ℝ) (u w : Vec3) : ℝ :=
 
 /-- 3D Levi-Civita Christoffel symbols `Γ^k_{ij}(q)` of a `3 × 3` metric matrix `G(q)` on `Vec3`. -/
 def christoffel3 (G : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (q : Vec3) (k i j : Fin 3) : ℝ :=
-  (1 / 2 : ℝ) * ∑ r : Fin 3, (G q)⁻¹ k r *
-    (pderiv3 i (fun z => G z j r) q +
-     pderiv3 j (fun z => G z i r) q -
-     pderiv3 r (fun z => G z i j) q)
+  Coordinate.christoffel pderiv3 G q k i j
 
 /-- 3D cylindrical product metric `G_cyl(q)` on `shellO_S2`:
 `G_cyl(q)_{ij} = q_i q_j / ‖q‖⁴ + g(ι(π_S q))(d(ι ∘ π_S)_q e_i, d(ι ∘ π_S)_q e_j)`. -/
@@ -435,58 +434,8 @@ lemma contDiffOn_christoffel3_cylMetricMat3
   have hnz : ∀ q ∈ shellO_S2, q ≠ 0 := by
     intro q hq h0; have h1 : (1 / 2 : ℝ) < ‖q‖ := hq.1; rw [h0, norm_zero] at h1; norm_num at h1
   have he := contDiffOn_cylMetricMat3_entry hData
-  have hdet_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (cylMetricMat3 g ι q).det) shellO_S2 := by
-    have hfn : (fun q : Vec3 => (cylMetricMat3 g ι q).det) = fun q =>
-        cylMetricMat3 g ι q 0 0 * cylMetricMat3 g ι q 1 1 * cylMetricMat3 g ι q 2 2 -
-        cylMetricMat3 g ι q 0 0 * cylMetricMat3 g ι q 1 2 * cylMetricMat3 g ι q 2 1 -
-        cylMetricMat3 g ι q 0 1 * cylMetricMat3 g ι q 1 0 * cylMetricMat3 g ι q 2 2 +
-        cylMetricMat3 g ι q 0 1 * cylMetricMat3 g ι q 1 2 * cylMetricMat3 g ι q 2 0 +
-        cylMetricMat3 g ι q 0 2 * cylMetricMat3 g ι q 1 0 * cylMetricMat3 g ι q 2 1 -
-        cylMetricMat3 g ι q 0 2 * cylMetricMat3 g ι q 1 1 * cylMetricMat3 g ι q 2 0 := by
-      ext q; exact Matrix.det_fin_three (cylMetricMat3 g ι q)
-    rw [hfn]
-    exact ((((((he 0 0).mul (he 1 1)).mul (he 2 2)).sub
-      (((he 0 0).mul (he 1 2)).mul (he 2 1))).sub
-      (((he 0 1).mul (he 1 0)).mul (he 2 2)) |>.add
-      (((he 0 1).mul (he 1 2)).mul (he 2 0)) |>.add
-      (((he 0 2).mul (he 1 0)).mul (he 2 1))).sub
-      (((he 0 2).mul (he 1 1)).mul (he 2 0)))
-  have hinv_sm : ∀ a b : Fin 3,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (cylMetricMat3 g ι q)⁻¹ a b) shellO_S2 := by
-    intro a b
-    have hadj : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun q : Vec3 => (cylMetricMat3 g ι q).adjugate a b) shellO_S2 := by
-      fin_cases a <;> fin_cases b
-      · refine (((he 1 1).mul (he 2 2)).sub ((he 1 2).mul (he 2 1))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 1).mul (he 2 2)).neg.add ((he 0 2).mul (he 2 1))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 1).mul (he 1 2)).sub ((he 0 2).mul (he 1 1))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 1 0).mul (he 2 2)).neg.add ((he 1 2).mul (he 2 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 0).mul (he 2 2)).sub ((he 0 2).mul (he 2 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 0).mul (he 1 2)).neg.add ((he 0 2).mul (he 1 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 1 0).mul (he 2 1)).sub ((he 1 1).mul (he 2 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 0).mul (he 2 1)).neg.add ((he 0 1).mul (he 2 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-      · refine (((he 0 0).mul (he 1 1)).sub ((he 0 1).mul (he 1 0))).congr fun q _ => by
-          rw [Matrix.adjugate_fin_three]; rfl
-    refine (hadj.div hdet_sm fun q hq => cylMetricMat3_det_ne_zero hData (hnz q hq)).congr
-      fun q _ => ?_
-    change (cylMetricMat3 g ι q)⁻¹ a b =
-      (cylMetricMat3 g ι q).adjugate a b / (cylMetricMat3 g ι q).det
-    rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul, div_eq_inv_mul]
-  have hp_sm : ∀ m a b : Fin 3,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => pderiv3 m (fun z => cylMetricMat3 g ι z a b) q)
-        shellO_S2 :=
-    fun _ a b => ((he a b).fderiv_of_isOpen isOpen_shellO_S2 (by simp)).clm_apply contDiffOn_const
-  unfold christoffel3
-  exact contDiffOn_const.mul (ContDiffOn.sum fun r _ =>
-    (hinv_sm k r).mul (((hp_sm i j r).add (hp_sm j i r)).sub (hp_sm r i j)))
+  exact Coordinate.smooth_christoffel basisVec3 isOpen_shellO_S2 he
+    (fun q hq => cylMetricMat3_det_ne_zero hData (hnz q hq)) k i j
 
 /-! ### Part 2: Radial Killing Symmetry, Conserved Lyapunov Invariants, and Complete `C^∞` Sphere Geodesic Flow -/
 
@@ -596,23 +545,7 @@ lemma sum_mul_christoffel3_eq
          pderiv3 j (fun z => G z i a) q -
          pderiv3 a (fun z => G z i j) q) := by
   have _ := hSymm
-  have hGGinv : ∀ r : Fin 3, ∑ k : Fin 3, G q a k * (G q)⁻¹ k r = if a = r then 1 else 0 := by
-    intro r
-    have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (G q) (isUnit_iff_ne_zero.mpr hdet)) a) r
-    simpa [Matrix.mul_apply, Matrix.one_apply] using hm
-  calc ∑ k : Fin 3, G q a k * christoffel3 G q k i j
-      = (1 / 2 : ℝ) * ∑ r : Fin 3, (∑ k : Fin 3, G q a k * (G q)⁻¹ k r) *
-          (pderiv3 i (fun z => G z j r) q + pderiv3 j (fun z => G z i r) q -
-            pderiv3 r (fun z => G z i j) q) := by
-        unfold christoffel3
-        simp only [Fin.sum_univ_three]
-        ring
-    _ = (1 / 2 : ℝ) *
-          (pderiv3 i (fun z => G z j a) q +
-           pderiv3 j (fun z => G z i a) q -
-           pderiv3 a (fun z => G z i j) q) := by
-        simp_rw [hGGinv]
-        fin_cases a <;> simp
+  exact Coordinate.lower_christoffel pderiv3 hdet a i j
 
 /-- Restored 3D geodesic acceleration `-Γ^k_{ij}(q) v^i v^j - (log ‖q‖) q^k`, agreeing identically
 with `-Γ^k_{ij}(q) v^i v^j` on `unitSphere2` (`‖q‖ = 1`). -/
@@ -1400,207 +1333,21 @@ lemma koszul_3d_pullback_pde
       (∑ c : Fin 3, ∑ d : Fin 3,
         christoffel3 G (F x) k c d *
           pderiv3 a (fun w => F w c) x * pderiv3 b (fun w => F w d) x) := by
-  have hy : F x ∈ U₃ := hMaps hx
-  let J : Vec3 → Matrix (Fin 3) (Fin 3) ℝ := fun z c m => pderiv3 m (fun w => F w c) z
-  have hFc_sm : ∀ c : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => F w c) D₃ := fun c =>
-    (EuclideanSpace.proj (𝕜 := ℝ) c).contDiff.comp_contDiffOn hF_sm
-  have hJ_sm : ∀ c m : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => J z c m) D₃ := by
-    intro c m
-    have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ (fun w => F w c)) D₃ :=
-      (hFc_sm c).fderiv_of_isOpen hOpenD (by simp)
-    exact hdf.clm_apply contDiffOn_const
-  have hdfF_coord : ∀ {z : Vec3}, z ∈ D₃ → ∀ m c : Fin 3,
-      (fderiv ℝ F z (basisVec3 m)) c = J z c m := by
-    intro z hz m c
-    have hFz_d : DifferentiableAt ℝ F z :=
-      (hF_sm.contDiffAt (hOpenD.mem_nhds hz)).differentiableAt (by simp)
-    have hc := (EuclideanSpace.proj (𝕜 := ℝ) c).hasFDerivAt.comp z hFz_d.hasFDerivAt
-    exact (congr_arg (fun L => L (basisVec3 m)) hc.fderiv).symm
-  have hIso_mat : ∀ z ∈ D₃, ∀ p q : Fin 3,
-      G z p q = ∑ c : Fin 3, ∑ d : Fin 3, G (F z) c d * J z c p * J z d q := by
-    intro z hz p q
-    have h1 := hIso z hz (basisVec3 p) (basisVec3 q)
-    have hr : bilin3 (G z) (basisVec3 p) (basisVec3 q) = G z p q := by
-      unfold bilin3
-      fin_cases p <;> fin_cases q <;> simp [basisVec3]
-    have hl : bilin3 (G (F z)) (fderiv ℝ F z (basisVec3 p)) (fderiv ℝ F z (basisVec3 q)) =
-        ∑ c : Fin 3, ∑ d : Fin 3, G (F z) c d * J z c p * J z d q := by
-      unfold bilin3
-      refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-      rw [hdfF_coord hz p c, hdfF_coord hz q d]
-    rw [← hr, ← h1, hl]
-  have hJ_comm : ∀ c m n : Fin 3, pderiv3 m (fun z => J z c n) x = pderiv3 n (fun z => J z c m) x := by
-    intro c m n
-    have hc2 : ContDiffAt ℝ 2 (fun w => F w c) x :=
-      ((hFc_sm c).contDiffAt (hOpenD.mem_nhds hx)).of_le (by simp)
-    have hp : ∀ p q : Fin 3, pderiv3 p (fun z => J z c q) x =
-        fderiv ℝ (fderiv ℝ (fun w => F w c)) x (basisVec3 p) (basisVec3 q) := by
-      intro p q
-      unfold pderiv3
-      dsimp only [J, pderiv3]
-      have hd : DifferentiableAt ℝ (fderiv ℝ (fun w => F w c)) x :=
-        (hc2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-      have hc := (ContinuousLinearMap.apply ℝ ℝ (basisVec3 q)).hasFDerivAt.comp x hd.hasFDerivAt
-      change fderiv ℝ ((ContinuousLinearMap.apply ℝ ℝ (basisVec3 q)) ∘
-        fderiv ℝ (fun w => F w c)) x (basisVec3 p) = _
-      rw [hc.fderiv]; rfl
-    rw [hp m n, hp n m]
-    exact hc2.isSymmSndFDerivAt (by norm_num) (basisVec3 m) (basisVec3 n)
-  have hF_d : DifferentiableAt ℝ F x :=
-    (hF_sm.contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hpG_comp : ∀ m c d : Fin 3,
-      pderiv3 m (fun z => G (F z) c d) x =
-        ∑ e : Fin 3, J x e m * pderiv3 e (fun y => G y c d) (F x) := by
-    intro m c d
-    have hG_d : DifferentiableAt ℝ (fun y => G y c d) (F x) :=
-      ((hG_sm c d).contDiffAt (hOpenU.mem_nhds hy)).differentiableAt (by simp)
-    unfold pderiv3
-    have hc := hG_d.hasFDerivAt.comp x hF_d.hasFDerivAt
-    change fderiv ℝ ((fun y => G y c d) ∘ F) x (basisVec3 m) = _
-    rw [hc.fderiv, ContinuousLinearMap.comp_apply, fderiv_real_apply_eq_sum_pderiv3 hG_d]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [hdfF_coord hx m e]; rfl
-  have hJd : ∀ c m : Fin 3, DifferentiableAt ℝ (fun z => J z c m) x := fun c m =>
-    ((hJ_sm c m).contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hGFd : ∀ c d : Fin 3, DifferentiableAt ℝ (fun z => G (F z) c d) x := fun c d =>
-    (((hG_sm c d).comp hF_sm hMaps).contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hpG_D : ∀ m p q : Fin 3,
-      pderiv3 m (fun z => G z p q) x =
-        ∑ c : Fin 3, ∑ d : Fin 3,
-          ((∑ e : Fin 3, J x e m * pderiv3 e (fun y => G y c d) (F x)) * J x c p * J x d q +
-           G (F x) c d * pderiv3 m (fun z => J z c p) x * J x d q +
-           G (F x) c d * J x c p * pderiv3 m (fun z => J z d q) x) := by
-    intro m p q
-    have hev : (fun z => G z p q) =ᶠ[𝓝 x]
-        fun z => ∑ c : Fin 3, ∑ d : Fin 3, G (F z) c d * J z c p * J z d q := by
-      filter_upwards [hOpenD.mem_nhds hx] with z hz
-      exact hIso_mat z hz p q
-    have hcongr : pderiv3 m (fun z => G z p q) x =
-        pderiv3 m (fun z => ∑ c : Fin 3, ∑ d : Fin 3, G (F z) c d * J z c p * J z d q) x := by
-      unfold pderiv3
-      exact congr_arg (fun L => L (basisVec3 m)) (hev.fderiv_eq (𝕜 := ℝ))
-    have hsum_fderiv :
-        HasFDerivAt (fun z => ∑ c : Fin 3, ∑ d : Fin 3, G (F z) c d * J z c p * J z d q)
-          (∑ c : Fin 3, ∑ d : Fin 3,
-            ((G (F x) c d * J x c p) • fderiv ℝ (fun z => J z d q) x +
-             J x d q • (G (F x) c d • fderiv ℝ (fun z => J z c p) x +
-               J x c p • fderiv ℝ (fun z => G (F z) c d) x))) x := by
-      have h1 : ∀ c d : Fin 3,
-          HasFDerivAt (fun z => G (F z) c d * J z c p * J z d q)
-            ((G (F x) c d * J x c p) • fderiv ℝ (fun z => J z d q) x +
-             J x d q • (G (F x) c d • fderiv ℝ (fun z => J z c p) x +
-               J x c p • fderiv ℝ (fun z => G (F z) c d) x)) x := fun c d =>
-        ((hGFd c d).hasFDerivAt.fun_mul (hJd c p).hasFDerivAt).fun_mul (hJd d q).hasFDerivAt
-      have hs := HasFDerivAt.sum (u := (univ : Finset (Fin 3))) fun c _ =>
-        HasFDerivAt.sum (u := (univ : Finset (Fin 3))) fun d _ => h1 c d
-      convert hs with z
-      simp [Finset.sum_apply]
-    have hcomp_eq := fun c d => hpG_comp m c d
-    rw [hcongr]
-    unfold pderiv3 at hcomp_eq ⊢
-    rw [hsum_fderiv.fderiv]
-    simp only [_root_.sum_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-    rw [hcomp_eq c d]
-    ring
-  have hG_low_D : ∀ m : Fin 3,
-      ∑ r : Fin 3, G x m r * christoffel3 G x r a b =
-        (1 / 2 : ℝ) * (pderiv3 a (fun z => G z b m) x +
-          pderiv3 b (fun z => G z a m) x - pderiv3 m (fun z => G z a b) x) :=
-    fun m => sum_mul_christoffel3_eq (hD_symm x hx) (hD_det x hx) m a b
-  have hG_low_U : ∀ e c d : Fin 3,
-      ∑ l : Fin 3, G (F x) e l * christoffel3 G (F x) l c d =
-        (1 / 2 : ℝ) * (pderiv3 c (fun y => G y d e) (F x) +
-          pderiv3 d (fun y => G y c e) (F x) - pderiv3 e (fun y => G y c d) (F x)) :=
-    fun e c d => sum_mul_christoffel3_eq (hG_symm (F x) hy) (hG_det (F x) hy) e c d
-  have hGs_U : ∀ c d : Fin 3, G (F x) d c = G (F x) c d := fun c d => by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hG_symm (F x) hy) c) d
-  have hpGs_U : ∀ e c d : Fin 3,
-      pderiv3 e (fun y => G y d c) (F x) = pderiv3 e (fun y => G y c d) (F x) := by
-    intro e c d
-    have hev : (fun y => G y d c) =ᶠ[𝓝 (F x)] fun y => G y c d := by
-      filter_upwards [hOpenU.mem_nhds hy] with y hy'
-      simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hG_symm y hy') c) d
-    unfold pderiv3
-    exact congr_arg (fun L => L (basisVec3 e)) (hev.fderiv_eq (𝕜 := ℝ))
-  have hmat_eq : G x = (J x).transpose * G (F x) * J x := by
-    ext p q
-    rw [hIso_mat x hx p q]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring
-  have hJtG_det : ((J x).transpose * G (F x)).det ≠ 0 := by
-    intro h0
-    have hd := congr_arg Matrix.det hmat_eq
-    rw [Matrix.det_mul, h0, zero_mul] at hd
-    exact hD_det x hx hd
-  let Δ_vec : Fin 3 → ℝ := fun l =>
-    pderiv3 a (fun z => J z l b) x -
-      ((∑ r : Fin 3, J x l r * christoffel3 G x r a b) -
-       (∑ c : Fin 3, ∑ d : Fin 3, christoffel3 G (F x) l c d * J x c a * J x d b))
-  have hmul_zero : ((J x).transpose * G (F x)).mulVec Δ_vec = 0 := by
-    ext m
-    change ∑ l : Fin 3, ((J x).transpose * G (F x)) m l * Δ_vec l = 0
-    have hkos : ∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) * Δ_vec l = 0 := by
-      dsimp only [Δ_vec]
-      have h1 :
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-            (∑ r : Fin 3, J x l r * christoffel3 G x r a b)) =
-          ∑ r : Fin 3, G x m r * christoffel3 G x r a b := by
-        calc ∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-                (∑ r : Fin 3, J x l r * christoffel3 G x r a b)
-            = ∑ r : Fin 3, (∑ e : Fin 3, ∑ l : Fin 3, G (F x) e l * J x e m * J x l r) *
-                christoffel3 G x r a b := by
-              simp only [Fin.sum_univ_three]; ring
-          _ = ∑ r : Fin 3, G x m r * christoffel3 G x r a b := by
-              refine Finset.sum_congr rfl fun r _ => ?_
-              rw [hIso_mat x hx m r]
-      have h2 :
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-            (∑ c : Fin 3, ∑ d : Fin 3, christoffel3 G (F x) l c d * J x c a * J x d b)) =
-          ∑ e : Fin 3, ∑ c : Fin 3, ∑ d : Fin 3,
-            J x e m * J x c a * J x d b *
-              (∑ l : Fin 3, G (F x) e l * christoffel3 G (F x) l c d) := by
-        simp only [Fin.sum_univ_three]; ring
-      have hmain :
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) * pderiv3 a (fun z => J z l b) x) -
-          (∑ r : Fin 3, G x m r * christoffel3 G x r a b) +
-          (∑ e : Fin 3, ∑ c : Fin 3, ∑ d : Fin 3,
-            J x e m * J x c a * J x d b *
-              (∑ l : Fin 3, G (F x) e l * christoffel3 G (F x) l c d)) = 0 := by
-        rw [hG_low_D m]
-        simp_rw [hG_low_U]
-        rw [hpG_D a b m, hpG_D b a m, hpG_D m a b]
-        simp only [Fin.sum_univ_three,
-          hGs_U 1 0, hGs_U 2 0, hGs_U 2 1,
-          hpGs_U 0 1 0, hpGs_U 0 2 0, hpGs_U 0 2 1,
-          hpGs_U 1 1 0, hpGs_U 1 2 0, hpGs_U 1 2 1,
-          hpGs_U 2 1 0, hpGs_U 2 2 0, hpGs_U 2 2 1]
-        rw [hJ_comm 0 a b, hJ_comm 1 a b, hJ_comm 2 a b,
-            hJ_comm 0 m a, hJ_comm 1 m a, hJ_comm 2 m a,
-            hJ_comm 0 m b, hJ_comm 1 m b, hJ_comm 2 m b]
-        ring
-      have hcomb :
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-            (pderiv3 a (fun z => J z l b) x -
-              ((∑ r : Fin 3, J x l r * christoffel3 G x r a b) -
-               (∑ c : Fin 3, ∑ d : Fin 3, christoffel3 G (F x) l c d * J x c a * J x d b)))) =
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) * pderiv3 a (fun z => J z l b) x) -
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-            (∑ r : Fin 3, J x l r * christoffel3 G x r a b)) +
-          (∑ l : Fin 3, (∑ e : Fin 3, J x e m * G (F x) e l) *
-            (∑ c : Fin 3, ∑ d : Fin 3, christoffel3 G (F x) l c d * J x c a * J x d b)) := by
-        simp only [Fin.sum_univ_three]; ring
-      rw [hcomb, h1, h2]
-      exact hmain
-    simpa only [Matrix.mul_apply, Matrix.transpose_apply] using hkos
-  have hΔ_zero : Δ_vec = 0 := by
-    have hinv := Matrix.nonsing_inv_mul ((J x).transpose * G (F x))
-      (isUnit_iff_ne_zero.mpr hJtG_det)
-    have hm := congr_arg (((J x).transpose * G (F x))⁻¹.mulVec) hmul_zero
-    rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec, Matrix.mulVec_zero] at hm
-    exact hm
-  have hΔk : Δ_vec k = 0 := congr_fun hΔ_zero k
-  dsimp only [Δ_vec, J] at hΔk
-  linarith
+  have _ := hD_symm
+  let proj : Fin 3 → Vec3 →L[ℝ] ℝ := fun i => EuclideanSpace.proj i
+  refine Coordinate.christoffel_pullback basisVec3 proj vec3_eq_sum_basis hOpenD hOpenU hF_sm
+    hMaps hG_sm hG_symm (g := G) ?_ hx (hD_det _ hx) (hG_det _ (hMaps hx)) k a b
+  intro z hz
+  have hFz := (hF_sm.contDiffAt (hOpenD.mem_nhds hz)).differentiableAt (by simp)
+  have hJ (m i : Fin 3) : (fderiv ℝ F z (basisVec3 m)) i =
+      Coordinate.jacobian basisVec3 proj F z i m :=
+    (congr_arg (fun L => L (basisVec3 m)) ((proj i).hasFDerivAt.comp z hFz.hasFDerivAt).fderiv).symm
+  ext i j
+  have he : bilin3 (G z) (basisVec3 i) (basisVec3 j) = G z i j := by
+    simp [bilin3, basisVec3]
+  rw [← he, ← hIso z hz, Coordinate.pullback_entry]
+  unfold bilin3
+  exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by rw [hJ, hJ]
 
 /-- **Geodesic Flow Velocity-Rescaling Homogeneity on `(unitSphere2, γ_ι)`**:
 For any sphere geodesic flow `Φ6` satisfying the conclusions of `exists_complete_sphere_geodesic_flow`,

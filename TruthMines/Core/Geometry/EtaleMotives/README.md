@@ -542,3 +542,274 @@ The arbitrary scheme base-change map gives a Cartesian square and identifies the
 [SimultaneousChowSplitting](SimultaneousChowSplitting.lean) proves the geometric and homological clauses of [Stacks, Lemma 42.43.1](https://stacks.math.columbia.edu/tag/02UL) over a field. On any separated finite-type base, `Projectivization.simultaneous_chow_splitting` constructs **one** tower of projective bundles for any finite collection of finite locally free sheaves of specified ranks. Each pullback has a filtration by line quotients, and after **each** change of base to a separated finite-type scheme over the field, the ordinary integral Chow pullback in **every** integer dimension has an additive left inverse. The test morphism need not be flat. The allowed isomorphism and composition stages in `ProjectiveSheafTower` do not add arbitrary proper-flat morphisms.
 
 The universal quotient on the genuine Grothendieck projectivization has a locally free kernel of rank one less. The local splittings preserve the actual short exact sequences under arbitrary pullback. Rank zero is the zero sheaf, rank one is already a line, and in rank two the universal sequence gives the two line factors on a single projectivization. At each projective stage the Chow retraction integrates the top power of the positive hyperplane class along the proper projection. No global direct-sum splitting, Whitney formula, general bivariant Chow ring, or additional projective-morphism predicate is asserted.
+
+## Whitney sum on integral Chow groups
+
+For a short exact sequence of finite locally free sheaves `0 → K → E → F → 0` of specified constant ranks on a separated finite-type scheme over any field, [ChowWhitneySum](ChowWhitneySum.lean) proves `totalChern_shortExact`: the total class of E acts as the product of the total classes of K and F. Its coefficient of order i is the genuine Grothendieck operator on ordinary integral Chow homology; all coefficients above the rank are zero. [WhitneyChowCoefficients](WhitneyChowCoefficients.lean) gives the formula on a single class in every integer dimension (`chowChern_shortExact`), commutation of the two total operators, and the formula for the inverse-image sequence on every separated finite-type test scheme. No flatness of the change of test scheme or global splitting of the sequence is required. This is the Chow-homological form over a field of [Stacks, Lemma 42.40.3](https://stacks.math.columbia.edu/tag/02UI), not a construction of the general bivariant Chow ring over arbitrary bases.
+
+The closed immersion `P(F) → P(E)` is formed from the actual epimorphism. For a kernel line its equation is the zero of the tautological section; arbitrary change of base preserves the scheme-theoretic equation, including multiplicities. The resulting Cartier cap and the monic projective relation recover the line-kernel formula. Pullback to the actual projectivization of a higher-rank kernel is injective on Chow groups. Pushing out the inverse-image sequence along the tautological quotient line gives two extensions by the same smaller kernel, completing the induction.
+
+## Chern character on rational Chow groups
+
+For finite locally free sheaves of specified constant ranks on a separated finite-type scheme over any field, [HomogeneousChowCharacter](HomogeneousChowCharacter.lean) proves exact-sequence additivity (`chowCharacterAt_shortExact`) and tensor multiplicativity (`chowCharacterAt_tensor`) on ordinary rational Chow homology in every integer dimension. These are the Chow-homological statements of [Stacks, §42.45, Lemmas 2–3](https://stacks.math.columbia.edu/tag/02UM). The tensor is the actual sheaf tensor product; neither a global decomposition nor smoothness or reducedness is assumed. A simultaneous flag tower detects equality after pullback. [NewtonTensorDescent](NewtonTensorDescent.lean) first proves the binomial tensor formula integrally, before division by factorials; [RationalChowCharacter](RationalChowCharacter.lean) packages the normalized components as a series. [ChowCharacterNormalization](ChowCharacterNormalization.lean) gives the signed Newton recurrence, identifies the first two integral numerators with c₁ and c₁²−2c₂, and gives `chowNewtonAt_tensor` directly on the integral groups including torsion, and [ChowCharacterFunctoriality](ChowCharacterFunctoriality.lean) gives proper pushforward and flat pullback of pure relative dimension on the individual rational groups. This does not assert a comparison with Hochschild homology, a general bivariant Chow theory, or Riemann–Roch.
+
+## Top Chern class of the zero scheme of a section
+
+[TopChernExpectedZeros](TopChernExpectedZeros.lean) proves the integral Chow
+homology form over a field of [Stacks, Lemma 42.44.1 (0FA9)](https://stacks.math.columbia.edu/tag/0FA9).
+On a separated finite-type test scheme of dimension at most n, a section
+of a rank-r bundle with zeros of dimension at most n−r computes the top
+Chern operation on the n-dimensional fundamental cycle. The regular-sequence
+condition is imposed only at generic points of the zero scheme of dimension
+n−r. Lower-dimensional components, nilpotents, and characteristic are not
+excluded. The result in the individual Chow group is
+`chowChern_of_section_zeros`; the test morphism need not be flat. The zero
+ideal is the image of evaluation by the dual, and its scheme-theoretic
+formation commutes with arbitrary base change between Noetherian schemes.
+Constant rank is needed only on the test scheme, including for the
+individual-group proper-push formulation.
+
+[VectorZeroSelfIntersection](VectorZeroSelfIntersection.lean) also gives
+`VectorTotalSpace.zeroSection_selfIntersection` on every integral Chow
+class and in every rank, including zero. Because the convention is
+V(E) = Spec Sym(E), the normal fiber is dual to E, and the inverse
+homotopy applied to the zero-section pushforward acts by (−1)ʳ cᵣ(E).
+No general excess-intersection theorem or arbitrary-base bivariant
+theory is asserted.
+
+[VectorSubbundlePush](VectorSubbundlePush.lean) proves the nonzero subbundle
+case as well: [Stacks, Lemma 42.44.2 (0FAA)](https://stacks.math.columbia.edu/tag/0FAA)
+over every field on separated finite-type bases, with constant ranks but
+without a splitting assumption. Given an exact sequence of locally free
+sheaves K → E → F, the closed immersion i : V(F) → V(E) sends the flat
+pullback of any integral Chow class to the flat pullback of its product
+with (−1)ʳ cᵣ(K), where r is the kernel rank. In the total space convention
+Spec Sym(E), the normal quotient is dual to K; see
+[Stacks, Lemma 42.43.3 (0FA5)](https://stacks.math.columbia.edu/tag/0FA5).
+The individual-group formula is `VectorTotalSpace.affineQuotient_push_chow`;
+`affineQuotient_on_chart` identifies the immersion with Spec of the actual
+induced map of symmetric algebras, not a chosen coordinate embedding.
+
+[ProjectiveSegreMoments](ProjectiveSegreMoments.lean) implements the geometric
+Segre operations of Fulton, *Intersection Theory*, §§3.1–3.2. In quotient
+projectivization the unsigned moments compute the Segre classes of the dual.
+Multiplication by (−1)ⁱ recovers the coefficients of Fulton’s s(E) = c(E)⁻¹. The completion formula
+`totalSegre_coeff_completion` includes bundles of rank zero. For positive
+quotient rank, `projectiveQuotientPush_of_exact` calculates the entire
+projective direct image on every hyperplane column (Fulton, Example 3.2.17). Neither construction
+assumes the general excess-intersection formula or a bivariant theory over
+arbitrary bases.
+
+### Finite étale direct image and the trace method
+
+[FiniteEtaleLocalSplitting.lean](FiniteEtaleLocalSplitting.lean) realizes
+[Stacks, Lemma 41.18.3](https://stacks.math.columbia.edu/tag/04HN) on actual
+Mathlib schemes: every point has an étale neighborhood over which a finite
+étale map is a coproduct of finitely many identities. The construction uses
+Mathlib's finite-split algebra theorem after restricting to a neighborhood
+of constant rank.
+
+[EtaleSeparatedShriekDirect.lean](EtaleSeparatedShriekDirect.lean) builds
+the canonical graph-extension comparison of Stacks, Lemma 59.70.6 using
+the genuine slice presheaf, sheafification, and direct image. In
+[FiniteEtaleTrace.lean](FiniteEtaleTrace.lean),
+`extensionToDirectIso` proves [Stacks, Lemma 59.70.7 (03S7)](https://stacks.math.columbia.edu/tag/03S7)
+for arbitrary finite étale morphisms and abelian étale sheaves. Its
+`directImageGeometricStalkFormula` identifies the ordinary direct-image
+stalk with the finite product of actual upstairs stalks. The direct-image
+functor is exact. The natural trace `traceNatTrans` is the fold of the
+extension presheaf; `trace_split` computes its value on any split
+neighborhood, and `restrictionTrace_degree` gives the composition with the
+actual restriction unit as multiplication by the common geometric degree.
+
+[FiniteEtaleCohomologicalTrace.lean](FiniteEtaleCohomologicalTrace.lean) proves
+the all-degree direct-image cohomology comparison `finiteCohomologyIso`,
+the finite-étale case of [Stacks, Proposition 59.55.2 (03QP)](https://stacks.math.columbia.edu/tag/03QP)
+(`higherFiniteDirectImageZero`), and the trace method
+`cohomTrace_restriction` and `cohomRestriction_injective` from
+[SGA 4, Exposé IX, §5; Stacks, Section 59.66 (03SH)](https://stacks.math.columbia.edu/tag/03SH).
+The degree is the number of actual geometric lifts of each point, with
+`splitLiftCard` relating it to the local splitting. The construction uses
+native `Sheaf.H` and the existing Ext adjunction, not an auxiliary
+cohomology theory. No connectedness, algebraic closure of the base, or
+constant-coefficient assumption is imposed.
+
+### The étale structure sheaf and strict henselization
+
+[EtaleStructureSheaf.lean](EtaleStructureSheaf.lean) constructs the genuine
+ring-valued structure sheaf on the small étale site (Stacks, Section 35.8):
+its section ring is the actual global ring of the étale scheme, and its
+underlying presheaf is represented on the big site by the affine line.
+[EtaleStructureGerm.lean](EtaleStructureGerm.lean) defines the geometric
+stalk as the native point colimit, proves that evaluation has kernel the
+maximal ideal, and makes it a henselian local ring. A simple root on a
+pointed neighborhood is lifted by the actual derivative-localized
+standard étale pair. The finite polynomial coefficients in a germ lift
+on a single pointed neighborhood.
+
+[StrictHenselization.lean](StrictHenselization.lean) constructs the strict
+henselization of every local ring (R) with respect to Mathlib's canonical
+separable closure of its residue field, as in [Stacks, Algebra,
+Lemma 10.155.2 (04GP)](https://stacks.math.columbia.edu/tag/04GP) and the
+strict case of [Étale Cohomology, Theorem 59.32.8 (03QL)](https://stacks.math.columbia.edu/tag/03QL).
+Here `strictHenselization R` is the actual étale structure stalk at the
+canonical geometric closed point of the local spectrum. Theorems
+`strictResidueEquiv`, `strictResidueEquiv_base`,
+`baseMap_faithfullyFlat` and `baseMap_maximalIdeal` establish that the ring is strictly henselian, with separably closed
+residue field and compatible residue extension,
+faithfully flat local base map, and extended maximal ideal. The
+equational flatness criterion is applied after refining a finite
+relation to an affine étale neighborhood. The maximal-ideal formula
+uses the reduced Artinian algebra in the residual étale fiber.
+The `strictHenselization_universal` theorem gives the unique extension to
+a henselian local target with a specified compatible residue map.
+
+[StrictHenselizationColimit.lean](StrictHenselizationColimit.lean) shows
+that affine pointed étale neighborhoods are cofinal in the true
+point category, that each stage is an étale algebra over (R), and
+that `affineAlgebraCoconeIsColimit` is an actual filtered colimit in
+the category of commutative rings under (R). All definitions use
+Mathlib schemes, ring homomorphisms, the small étale site, and the
+native geometric point functor. No axiomatic strict henselization
+ring, abstract replacement site, or arbitrary-scheme stalk-comparison
+hypothesis is introduced.
+
+[EtaleGeometricGerm.lean](EtaleGeometricGerm.lean) constructs the
+canonical map `ordinaryGermMap` from the Zariski local ring to the
+actual geometric étale structure germ and proves compatibility
+with evaluation. Its `extendOverScheme` is the general lifting
+construction for any scheme and any henselian local target with a
+compatible residue point. The preceding local-spectrum strict
+henselization uses this same construction.
+
+[GeometricStrictHenselization.lean](GeometricStrictHenselization.lean)
+proves [Stacks, Lemma 59.33.1 (04HX)](https://stacks.math.columbia.edu/tag/04HX).
+For any scheme and any separably closed geometric point,
+`geometricStrictHenselizationIso` identifies the actual geometric
+structure stalk with the strict henselization of the ordinary local
+ring, and `geometricStrictHenselizationIso_base` verifies the
+ordinary local-ring map. The comparison preserves evaluation into
+the original geometric point field
+(`geometricStrictHenselizationIso_evaluation`).
+`geometricEvaluation_range_iff` identifies the image of evaluation
+as exactly the separable algebraic elements over the ordinary
+residue field. The proof first gives inverse maps at the canonical
+separable-closure point and then invokes the genuine point-fiber
+bijection `extendFiberPoint_bijective`: arbitrary étale residue
+extensions at points are separable, so extending the separably
+closed field changes no actual pointed étale colimit. There is
+no noetherian hypothesis.
+
+### Finite algebras over henselian local rings
+
+[HenselianFiniteAlgebra.lean](HenselianFiniteAlgebra.lean) proves
+[Stacks, Lemma 59.32.5 (03QJ)](https://stacks.math.columbia.edu/tag/03QJ),
+using the finite-algebra characterization in
+[Algebra, Lemma 10.153.3 (04GG)](https://stacks.math.columbia.edu/tag/04GG) and
+[Lemma 10.153.4 (04GH)](https://stacks.math.columbia.edu/tag/04GH).
+Every module-finite algebra over an arbitrary henselian local ring
+is a finite product of module-finite henselian local algebras
+(`exists_finite_henselian_product`). The factors are actual
+quotients by the complements of a complete orthogonal idempotent
+family, and `finiteComponentEquiv` gives their actual algebra
+product isomorphism. There is no étale, flatness, or noetherian
+hypothesis on the finite algebra.
+
+The proof uses Mathlib's étale neighborhood splitting of finite
+fibers and the actual henselian-local residue-point lifting
+(`exists_etale_retraction_at`, via the existing smooth lifting theorem)
+to descend the complete idempotent family. The existing
+`SingularTame.closedResidueModel` is shared with the prime-curve
+module through `LocalResidueField.lean`. It then proves `finiteLocal_henselian`: for a monic
+polynomial over a finite local algebra, the idempotent factor of
+the actual monic root algebra containing a simple residual root
+has bijective scalar map. Injectivity uses its unit coefficient
+in the true power basis; surjectivity uses the residual simple
+factor and Nakayama's lemma. The residue field also remains
+separably closed when the base is strictly henselian
+(`finiteLocal_residue_isSepClosed`).
+
+### Finite morphisms: direct-image stalk formula
+
+`FiniteDirectImage.lean` proves the abelian-sheaf case of the Stacks Project,
+[Lemma 59.55.2 (03QP)](https://stacks.math.columbia.edu/tag/03QP).
+For an arbitrary finite scheme morphism, `finiteGeometricLifts` proves that
+the actual lifts of an algebraically closed geometric point form a finite
+type; `finiteDirectImageStalkFormula` identifies the genuine small étale
+direct-image stalk with the product of the upstairs stalks over those lifts.
+The map is explicitly restriction on germs, and `finiteStalkMap_natural`
+proves its naturality in the sheaf. The same package proves
+`finiteDirectImage_shortExact` and `higherFiniteDirectImageZero` (every
+positive right-derived small étale direct image vanishes). It assumes no
+étaleness, no splitting of the finite morphism before strict localization,
+and no proper-base-change axiom.
+
+The affine-neighborhood colimit, Henselian finite-component lifting and
+simultaneous pointed refinements in the supporting modules supply the
+geometric proof. The earlier finite-étale vanishing result now refers to
+this stronger theorem; finite-étale trace still uses its separate
+finite-étale-specific construction.
+
+### Higher multiplicative-group cohomology over C1 fields
+
+`FieldGmCohomology.lean` identifies the actual small étale multiplicative
+group under the finite Galois-site equivalence with the native discrete
+representation on separable-closure units. Its all-degree comparison
+`gmEtaleContinuousEquiv` uses the genuine Galois action, not just an
+abstract group identification. The C1-field result
+`gmEtaleH_subsingleton_of_C1` and the transcendence-degree-one result
+`gmEtaleH_subsingleton_of_trdeg_one` prove vanishing in every positive
+degree. The latter is Stacks Project
+[Lemma 59.67.12 (03RG)](https://stacks.math.columbia.edu/tag/03RG),
+with no finite-generation or characteristic restriction.
+The proof uses the strict cohomological dimension bound and C1 unit
+cohomology in the corresponding shared group-cohomology and field-theory
+modules.
+
+### Fundamental divisor sequence on the small étale site of a curve
+
+`FundamentalDivisorSequence.lean` proves the Stacks Project
+[Theorem 59.68.1 (03RI)](https://stacks.math.columbia.edu/tag/03RI).
+For every regular integral Noetherian scheme of dimension one,
+`fundamentalDivisorSequence_shortExact` gives the actual short exact
+sequence of abelian sheaves
+`Gm_X → j_* Gm_η → ⊕_(x closed) i_x* ℤ`.
+Here `j` is the generic-point scheme morphism, each `i_x` is the actual
+residue-field scheme morphism, and the coproduct is formed in sheaves
+(the constants are universe-lifted integers).
+The theorem `divisorMap_stalk_normalized` identifies the divisor morphism
+at each closed geometric point with normalized order of vanishing on
+units of the genuine generic stalk, with the constant section 1 fixing
+the sign. The quotient's generic stalk is zero.
+
+The supporting modules establish the DVR property for geometric germs
+(`RegularCurveGerms.lean`), the fraction-ring identification for the
+generic direct-image stalk even on nonaffine curves
+(`EtaleGenericRingStalk.lean`), the order map's kernel and surjectivity
+(`EtaleCurveDivisorStalk.lean`), and the global supported generators
+obtained by gluing local prime equations
+(`EtaleCurveDivisorSupport.lean`). The divisor map and its exactness are
+constructed rather than assumed, using the existing small étale
+topology and enough geometric points.
+
+### Higher multiplicative-group cohomology of smooth curves
+
+`EtaleCurveGmHigherVanishing.lean` proves Stacks Project
+[Theorem 59.68.5](https://stacks.math.columbia.edu/tag/03RH).
+For an integral smooth algebraic curve over an algebraically closed field,
+`EtaleAlgebraicCurveGmVanishing.smoothFiniteTypeCurveHigherVanishing` establishes
+vanishing of the actual small étale cohomology of Gm in every degree at least
+two. The regular integral Noetherian curve variant takes the explicit C1
+function-field and separably closed residue-field hypotheses; these are
+proved from smoothness and the actual algebraic curve structure in the
+algebraically closed field case.
+
+`EtaleFieldGmDirectVanishing.lean` proves all positive higher direct images
+and global higher cohomology of the direct image of Gm for a morphism from
+the spectrum of a C1 field. `EtaleCompactCoproduct.lean`,
+`EtaleCechResolution.lean` and `EtaleCompactCechAcyclicity.lean` establish
+the finite-support description of sections on compact étale objects, actual
+augmented Čech resolution and cochain exactness, and the vanishing of
+positive cohomology of a coproduct of cohomologically acyclic sheaves on a
+Noetherian scheme. The fundamental divisor sequence then proves the
+curve theorem by the native cohomology long exact sequence.

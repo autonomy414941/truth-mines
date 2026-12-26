@@ -149,7 +149,7 @@ This package builds directly on existing Mathlib and repository APIs without red
 - **`TruthMines/Core/OperatorTheory/Resolvent.lean`**: covers resolvent and `resolventSet`
   bounds on `E →L[ℂ] E` and Banach algebras (isometric conjugation, finite-dimensional invariant
   subspaces, scalar rescaling, derivative of `(1 - w • A)⁻¹ʳ`).
-- **`TruthMines/ComplexityRankCorners/Projections.lean`**: `exists_conj` conjugates close
+- **`TruthMines/Results/ComplexityRankCorners/Projections.lean`**: `exists_conj` conjugates close
   projections by a unitary near `1` under the stronger bound `‖e - g‖ ≤ 1 / 16` with quantitative
   estimate `‖u - 1‖ ≤ 32 * ‖e - g‖`, whereas `Projections.lean` proves the sharp `‖p - q‖ < 1`
   K-theory lemma producing a unitary in `pathComponent 1` and a projection homotopy.

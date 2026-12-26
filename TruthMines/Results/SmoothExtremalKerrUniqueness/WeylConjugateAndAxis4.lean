@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylAxialTwist4
+import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 
 /-!
 # Global Weyl Conjugate Coordinate `z_Weyl`, Pole-Corner Extension, & Axis Decomposition
@@ -990,14 +991,14 @@ theorem smooth_quotient_cross_on_rot23_ball4
 def openBox4 (δ : ℝ) : Set Vec4 :=
   {z : Vec4 | ∀ μ : Fin 4, |z μ| < δ}
 
-private lemma isOpen_openBox4 (δ : ℝ) : IsOpen (openBox4 δ) := by
+lemma isOpen_openBox4_chart (δ : ℝ) : IsOpen (openBox4 δ) := by
   have heq : openBox4 δ = ⋂ μ : Fin 4, {z : Vec4 | |z μ| < δ} := by
     ext z; simp [openBox4]
   rw [heq]
   exact isOpen_iInter_of_finite fun μ =>
     isOpen_Iio.preimage (continuous_abs.comp (continuous_apply μ))
 
-private lemma zero_mem_openBox4 {δ : ℝ} (hδ : 0 < δ) : (0 : Vec4) ∈ openBox4 δ := by
+lemma zero_mem_openBox4_chart {δ : ℝ} (hδ : 0 < δ) : (0 : Vec4) ∈ openBox4 δ := by
   intro μ; simpa using hδ
 
 /-- Helper: partial derivative of `z ↦ Real.sqrt (f z)` at `z₀` where `0 < f z₀`. -/
@@ -1102,7 +1103,7 @@ private lemma pderiv4_matrix_det4_eq_trace {M : Vec4 → Matrix (Fin 4) (Fin 4) 
 /-- If `F : Vec4 → ℝ` depends only on coordinates `(1, 2)` on `openBox4 δ`, its partial derivatives
 along coordinates `0` and `3` vanish, and `pderiv4 1 F`, `pderiv4 2 F` also depend only on `(1, 2)`
 when `F` is differentiable on `openBox4 δ`. -/
-private lemma pderiv4_03_zero_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
+lemma pderiv4_03_zero_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
     (hind : ∀ z₁ ∈ openBox4 δ, ∀ z₂ ∈ openBox4 δ, z₁ 1 = z₂ 1 → z₁ 2 = z₂ 2 → F z₁ = F z₂)
     {z : Vec4} (hz : z ∈ openBox4 δ) (hF : DifferentiableAt ℝ F z) :
     pderiv4 0 F z = 0 ∧ pderiv4 3 F z = 0 := by
@@ -1112,7 +1113,7 @@ private lemma pderiv4_03_zero_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
     have hcont : Continuous (fun t : ℝ => z + t • basisVec4 μ) :=
       continuous_const.add (continuous_id.smul continuous_const)
     have hpre : (fun t : ℝ => z + t • basisVec4 μ) ⁻¹' openBox4 δ ∈ nhds (0 : ℝ) := by
-      refine hcont.continuousAt.preimage_mem_nhds ((isOpen_openBox4 δ).mem_nhds ?_)
+      refine hcont.continuousAt.preimage_mem_nhds ((isOpen_openBox4_chart δ).mem_nhds ?_)
       simpa using hz
     have hev : (fun t : ℝ => F (z + t • basisVec4 μ)) =ᶠ[nhds 0] fun _ : ℝ => F z := by
       filter_upwards [hpre] with t ht
@@ -1122,7 +1123,7 @@ private lemma pderiv4_03_zero_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
     exact (hasDerivAt_const (0 : ℝ) (F z)).congr_of_eventuallyEq hev
   exact ⟨haux 0 (by decide) (by decide), haux 3 (by decide) (by decide)⟩
 
-private lemma pderiv4_indep12_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
+lemma pderiv4_indep12_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
     (hind : ∀ z₁ ∈ openBox4 δ, ∀ z₂ ∈ openBox4 δ, z₁ 1 = z₂ 1 → z₁ 2 = z₂ 2 → F z₁ = F z₂)
     (hdiff : ∀ z ∈ openBox4 δ, DifferentiableAt ℝ F z) (A : Fin 4)
     {z₁ z₂ : Vec4} (hz₁ : z₁ ∈ openBox4 δ) (hz₂ : z₂ ∈ openBox4 δ)
@@ -1133,9 +1134,9 @@ private lemma pderiv4_indep12_of_indep12 {δ : ℝ} {F : Vec4 → ℝ}
   have hcont₂ : Continuous (fun t : ℝ => z₂ + t • basisVec4 A) :=
     continuous_const.add (continuous_id.smul continuous_const)
   have hpre₁ : (fun t : ℝ => z₁ + t • basisVec4 A) ⁻¹' openBox4 δ ∈ nhds (0 : ℝ) :=
-    hcont₁.continuousAt.preimage_mem_nhds ((isOpen_openBox4 δ).mem_nhds (by simpa using hz₁))
+    hcont₁.continuousAt.preimage_mem_nhds ((isOpen_openBox4_chart δ).mem_nhds (by simpa using hz₁))
   have hpre₂ : (fun t : ℝ => z₂ + t • basisVec4 A) ⁻¹' openBox4 δ ∈ nhds (0 : ℝ) :=
-    hcont₂.continuousAt.preimage_mem_nhds ((isOpen_openBox4 δ).mem_nhds (by simpa using hz₂))
+    hcont₂.continuousAt.preimage_mem_nhds ((isOpen_openBox4_chart δ).mem_nhds (by simpa using hz₂))
   have hev : (fun t : ℝ => F (z₁ + t • basisVec4 A)) =ᶠ[nhds 0]
       fun t : ℝ => F (z₂ + t • basisVec4 A) := by
     filter_upwards [hpre₁, hpre₂] with t ht₁ ht₂
@@ -1168,8 +1169,8 @@ private lemma blockDiag2x2_weyl_closed_of_ricci_zero4
       pderiv4 d (fun z =>
         weylConjugateOneForm4 h (fun _ => basisVec4 0) (fun _ => basisVec4 3) z c) 0 := by
   let B := openBox4 δ
-  have hB_open : IsOpen B := isOpen_openBox4 δ
-  have h0_B : (0 : Vec4) ∈ B := zero_mem_openBox4 hδ
+  have hB_open : IsOpen B := isOpen_openBox4_chart δ
+  have h0_B : (0 : Vec4) ∈ B := zero_mem_openBox4_chart hδ
   let e₀ : VecField4 := fun _ => basisVec4 0
   let e₃ : VecField4 := fun _ => basisVec4 3
   let W : Vec4 → ℝ := orbitAreaInvariant4 e₀ e₃ h
@@ -1275,7 +1276,7 @@ private lemma blockDiag2x2_weyl_closed_of_ricci_zero4
   -- 3. `(1, 2)`-only dependence of `β_h` and `christoffel4 h`, vanishing `0, 3` components/partials:
   have hβ0 : ∀ z : Vec4, β_h z 0 = 0 := fun z => weylConjugateOneForm4_zero_comp h e₃ z
   have hβ3 : ∀ z : Vec4, β_h z 3 = 0 := by
-    intro z; unfold β_h weylConjugateOneForm4 e₀ e₃
+    intro z; unfold β_h weylConjugateOneForm4 crossQuotientForm4 e₀ e₃
     suffices h0 : (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ lam : Fin 4,
         leviCivita4 μ ν α 3 * basisVec4 0 μ * basisVec4 3 ν *
           (h z)⁻¹ α lam * pderiv4 lam W z) = 0 by rw [h0, mul_zero]
@@ -1297,7 +1298,7 @@ private lemma blockDiag2x2_weyl_closed_of_ricci_zero4
     have hhz : h z₁ = h z₂ := hh_indep z₁ hz₁ z₂ hz₂ h1 h2
     have hpW : ∀ lam : Fin 4, pderiv4 lam W z₁ = pderiv4 lam W z₂ :=
       fun lam => pderiv4_indep12_of_indep12 hW_indep hW_diff lam hz₁ hz₂ h1 h2
-    unfold β_h weylConjugateOneForm4 e₀ e₃
+    unfold β_h weylConjugateOneForm4 crossQuotientForm4 e₀ e₃
     change -(Real.sqrt (-(h z₁).det) / (2 * W z₁)) *
         (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ lam : Fin 4,
           leviCivita4 μ ν α c * basisVec4 0 μ * basisVec4 3 ν *
@@ -1315,7 +1316,7 @@ private lemma blockDiag2x2_weyl_closed_of_ricci_zero4
   have h0_UW : (0 : Vec4) ∈ U_W := ⟨h0_B, hW0_pos⟩
   have hβ_cd_UW : ∀ c : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => β_h z c) U_W := by
     intro c
-    unfold β_h weylConjugateOneForm4 e₀ e₃
+    unfold β_h weylConjugateOneForm4 crossQuotientForm4 e₀ e₃
     refine (((contDiffOn_sqrt_neg_det4 hh).mono Set.inter_subset_left).div
       (contDiffOn_const.mul (hW_cd.mono Set.inter_subset_left))
       (fun z hz => by
@@ -1647,9 +1648,99 @@ private lemma blockDiag2x2_weyl_closed_of_ricci_zero4
   · linarith [hcurl12]
   · linarith [hcurl12]
 
-/-- Smooth 2D Poincaré integration on `openBox4 δ` (`δ > 0`) for any `C^∞` `(z 1, z 2)`-only
-closed 1-form `ω₁ dz₁ + ω₂ dz₂` (`pderiv4 1 ω₂ = pderiv4 2 ω₁`), parameterized via
-`s(θ) = sin² θ` on `[0, π / 2]` so the integrand is globally `C^∞` on `ℝ × openBox4 δ`. -/
+private lemma convex_openBox4 {δ : ℝ} (hδ : 0 < δ) : Convex ℝ (openBox4 δ) := by
+  have hbox : openBox4 δ = Metric.ball (0 : Vec4) δ := by
+    ext z
+    simp only [openBox4, mem_ofPred_eq, Metric.mem_ball, dist_pi_lt_iff hδ,
+      Real.dist_eq, Pi.zero_apply, sub_zero]
+  rw [hbox]
+  exact convex_ball _ _
+
+/-- On `openBox4 δ`, vanishing of `pderiv4 0 F` and `pderiv4 3 F` implies that a `C^1` function `F`
+depends only on `(z 1, z 2)`. -/
+lemma indep12_of_pderiv4_03_zero_on_openBox4 {δ : ℝ} {F : Vec4 → ℝ}
+    (hF_cd : ContDiffOn ℝ 1 F (openBox4 δ))
+    (hp0 : ∀ z ∈ openBox4 δ, pderiv4 0 F z = 0)
+    (hp3 : ∀ z ∈ openBox4 δ, pderiv4 3 F z = 0)
+    {z₁ z₂ : Vec4} (hz₁ : z₁ ∈ openBox4 δ) (hz₂ : z₂ ∈ openBox4 δ)
+    (h1 : z₁ 1 = z₂ 1) (h2 : z₁ 2 = z₂ 2) :
+    F z₁ = F z₂ := by
+  have hδ : 0 < δ := lt_of_le_of_lt (abs_nonneg _) (hz₁ 0)
+  let γ (t : ℝ) := (1 - t) • z₁ + t • z₂
+  have hd : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (F ∘ γ) 0 t := by
+    intro t ht
+    have hmem : γ t ∈ openBox4 δ :=
+      convex_openBox4 hδ hz₁ hz₂ (sub_nonneg.mpr ht.2) ht.1 (by ring)
+    have hγ : HasDerivAt γ (z₂ - z₁) t := by
+      simpa [γ, sub_eq_add_neg, add_comm] using
+        ((((hasDerivAt_id' t).const_sub 1).smul_const z₁).fun_add ((hasDerivAt_id' t).smul_const z₂))
+    have hF := (hF_cd.contDiffAt ((isOpen_openBox4_chart δ).mem_nhds hmem)).differentiableAt
+      one_ne_zero
+    refine (hF.hasFDerivAt.comp_hasDerivAt t hγ).congr_deriv ?_
+    simp [fderiv_apply_eq_sum_pderiv4, Fin.sum_univ_four, hp0 _ hmem, hp3 _ hmem, h1, h2]
+  obtain ⟨t, ht, he⟩ := exists_hasDerivAt_eq_slope (F ∘ γ) (fun _ => (0 : ℝ)) zero_lt_one
+    (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
+    (fun t ht => hd t ⟨ht.1.le, ht.2.le⟩)
+  simpa [γ, eq_comm, sub_eq_zero] using he
+
+/-- A smooth closed coordinate covector on a convex chart has a smooth
+primitive. This applies both to the circular shifts and to the angle correction. -/
+lemma exists_smooth_potential_on_convex4 {B : Set Vec4}
+    (hB_open : IsOpen B) (hB_conv : Convex ℝ B) {η : Vec4 → Vec4}
+    (hη_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => η z μ) B)
+    (hclosed : ∀ z ∈ B, ∀ a b : Fin 4,
+      pderiv4 a (fun w => η w b) z = pderiv4 b (fun w => η w a) z) :
+    ∃ Θ : Vec4 → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) Θ B ∧
+      ∀ z ∈ B, ∀ a : Fin 4, pderiv4 a Θ z = η z a := by
+  have h1_le_top : (1 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := WithTop.coe_le_coe.mpr le_top
+  let om4 : Vec4 → Vec4 →L[ℝ] ℝ := fun z => ∑ μ : Fin 4, (η z μ) • coordCLM4 μ
+  have hom4_cd : ContDiffOn ℝ (⊤ : ℕ∞) om4 B :=
+    ContDiffOn.sum fun μ _ => (hη_cd μ).smul contDiffOn_const
+  have hom4_diff : DifferentiableOn ℝ om4 B :=
+    (hom4_cd.of_le h1_le_top).differentiableOn one_ne_zero
+  have hom4_symm : ∀ z ∈ B, ∀ u v : Vec4, fderiv ℝ om4 z u v = fderiv ℝ om4 z v u := by
+    intro z hz u v
+    have hη_d : ∀ μ : Fin 4, DifferentiableAt ℝ (fun w => η w μ) z := fun μ =>
+      (((hη_cd μ).contDiffAt (hB_open.mem_nhds hz)).of_le h1_le_top).differentiableAt one_ne_zero
+    have hhd : HasFDerivAt om4
+        (∑ μ : Fin 4, (fderiv ℝ (fun w => η w μ) z).smulRight (coordCLM4 μ)) z :=
+      HasFDerivAt.fun_sum fun μ _ => (hη_d μ).hasFDerivAt.smul_const (coordCLM4 μ)
+    have heval : ∀ p q : Vec4,
+        (fderiv ℝ om4 z p) q =
+          ∑ a : Fin 4, ∑ μ : Fin 4, p a * q μ * pderiv4 a (fun w => η w μ) z := by
+      intro p q
+      rw [hhd.fderiv]
+      simp only [_root_.sum_apply, ContinuousLinearMap.smulRight_apply,
+        _root_.smul_apply, coordCLM4, ContinuousLinearMap.proj_apply, smul_eq_mul]
+      calc ∑ μ : Fin 4, (fderiv ℝ (fun w => η w μ) z p) * q μ
+          = ∑ μ : Fin 4, (∑ a : Fin 4, p a * pderiv4 a (fun w => η w μ) z) * q μ := by
+            refine Finset.sum_congr rfl fun μ _ => ?_
+            rw [fderiv_apply_eq_sum_pderiv4 (fun w => η w μ) z p]
+        _ = ∑ a : Fin 4, ∑ μ : Fin 4, p a * q μ * pderiv4 a (fun w => η w μ) z := by
+            simp_rw [Finset.sum_mul]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun μ _ => by ring
+    rw [heval u v, heval v u, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => ?_
+    rw [hclosed z hz a b]; ring
+  obtain ⟨Θ, hΘ_hd⟩ :=
+    hB_conv.exists_forall_hasFDerivAt_of_fderiv_symmetric hB_open hom4_diff hom4_symm
+  have hΘ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Θ B :=
+    contDiffOn_top_of_hasFDerivAt_on_open hB_open hΘ_hd hom4_cd
+  refine ⟨Θ, hΘ_cd, fun z hz a => ?_⟩
+  unfold pderiv4
+  rw [(hΘ_hd z hz).fderiv]
+  dsimp only [om4]
+  simp only [_root_.sum_apply, _root_.smul_apply,
+    coordCLM4, ContinuousLinearMap.proj_apply, basisVec4_apply, smul_eq_mul]
+  fin_cases a <;>
+    simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_one, mul_zero, add_zero, zero_add]
+
+
+/-- Apply the Poincaré lemma on the convex four-box to the closed form with
+only components 1 and 2. Its primitive is constant on the transverse fibres. -/
 private lemma poincare12_on_openBox4 {δ : ℝ} (hδ : 0 < δ) {ω₁ ω₂ : Vec4 → ℝ}
     (hω₁_cd : ContDiffOn ℝ (⊤ : ℕ∞) ω₁ (openBox4 δ))
     (hω₂_cd : ContDiffOn ℝ (⊤ : ℕ∞) ω₂ (openBox4 δ))
@@ -1664,357 +1755,43 @@ private lemma poincare12_on_openBox4 {δ : ℝ} (hδ : 0 < δ) {ω₁ ω₂ : Ve
       (∀ z₁ ∈ openBox4 δ, ∀ z₂ ∈ openBox4 δ, z₁ 1 = z₂ 1 → z₁ 2 = z₂ 2 → Φ z₁ = Φ z₂) ∧
       (∀ z ∈ openBox4 δ, pderiv4 1 Φ z = ω₁ z ∧ pderiv4 2 Φ z = ω₂ z) := by
   let B := openBox4 δ
-  have hB_open : IsOpen B := isOpen_openBox4 δ
-  let proj12 : ℝ → Vec4 → Vec4 := fun s z => ![0, s * z 1, s * z 2, 0]
-  have hproj_mem : ∀ {s : ℝ}, |s| ≤ 1 → ∀ {z : Vec4}, z ∈ B → proj12 s z ∈ B := by
-    intro s hs z hz μ
-    fin_cases μ
-    · simpa [proj12] using hδ
-    · dsimp [proj12]; rw [abs_mul]
-      exact lt_of_le_of_lt (mul_le_of_le_one_left (abs_nonneg _) hs) (hz 1)
-    · dsimp [proj12]; rw [abs_mul]
-      exact lt_of_le_of_lt (mul_le_of_le_one_left (abs_nonneg _) hs) (hz 2)
-    · simpa [proj12] using hδ
-  have hsin2_abs : ∀ θ : ℝ, |Real.sin θ ^ 2| ≤ 1 := fun θ => by
-    rw [abs_of_nonneg (sq_nonneg _)]; exact Real.sin_sq_le_one θ
-  let P_map : ℝ × Vec4 → Vec4 := fun p => proj12 (Real.sin p.1 ^ 2) p.2
-  have hP_cd : ContDiff ℝ (⊤ : ℕ∞) P_map := by
-    rw [contDiff_pi]; intro μ; fin_cases μ
-    · exact contDiff_const
-    · exact ((Real.contDiff_sin.comp contDiff_fst).pow 2).mul ((coordCLM4 1).contDiff.comp contDiff_snd)
-    · exact ((Real.contDiff_sin.comp contDiff_fst).pow 2).mul ((coordCLM4 2).contDiff.comp contDiff_snd)
-    · exact contDiff_const
-  have hP_maps : MapsTo P_map ((Set.univ : Set ℝ) ×ˢ B) B :=
-    fun p hp => hproj_mem (hsin2_abs p.1) hp.2
-  let F_int : ℝ × Vec4 → ℝ := fun p =>
-    2 * Real.sin p.1 * Real.cos p.1 *
-      (p.2 1 * ω₁ (P_map p) + p.2 2 * ω₂ (P_map p))
-  have hF_cd : ContDiffOn ℝ (⊤ : ℕ∞) F_int ((Set.univ : Set ℝ) ×ˢ B) := by
-    have htrig : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × Vec4 => 2 * Real.sin p.1 * Real.cos p.1) ((Set.univ : Set ℝ) ×ˢ B) :=
-      ((contDiff_const.mul (Real.contDiff_sin.comp contDiff_fst)).mul
-        (Real.contDiff_cos.comp contDiff_fst)).contDiffOn
-    have h1 : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × Vec4 => p.2 1 * ω₁ (P_map p)) ((Set.univ : Set ℝ) ×ˢ B) :=
-      ((coordCLM4 1).contDiff.comp contDiff_snd).contDiffOn.mul
-        (hω₁_cd.comp hP_cd.contDiffOn hP_maps)
-    have h2 : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × Vec4 => p.2 2 * ω₂ (P_map p)) ((Set.univ : Set ℝ) ×ˢ B) :=
-      ((coordCLM4 2).contDiff.comp contDiff_snd).contDiffOn.mul
-        (hω₂_cd.comp hP_cd.contDiffOn hP_maps)
-    exact htrig.mul (h1.add h2)
-  let Φ : Vec4 → ℝ := fun z => ∫ θ in (0 : ℝ)..(Real.pi / 2), F_int (θ, z)
-  have hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ B :=
-    contDiffOn_top_intervalIntegral_fin hB_open hF_cd 0 (Real.pi / 2)
-  have hΦ_0 : Φ 0 = 0 := by
-    dsimp [Φ, F_int]
-    simp
-  have hΦ_indep : ∀ z₁ ∈ B, ∀ z₂ ∈ B, z₁ 1 = z₂ 1 → z₁ 2 = z₂ 2 → Φ z₁ = Φ z₂ := by
-    intro z₁ _ z₂ _ h1 h2
-    have hP_eq : ∀ θ : ℝ, P_map (θ, z₁) = P_map (θ, z₂) := by
-      intro θ; ext μ; fin_cases μ <;> simp [P_map, proj12, h1, h2]
-    dsimp [Φ, F_int]
-    congr 1; ext θ
-    rw [h1, h2, hP_eq θ]
-  have hω₁_diff : ∀ w ∈ B, DifferentiableAt ℝ ω₁ w := fun w hw =>
-    ((hω₁_cd.contDiffAt (hB_open.mem_nhds hw)).of_le (by simp)).differentiableAt one_ne_zero
-  have hω₂_diff : ∀ w ∈ B, DifferentiableAt ℝ ω₂ w := fun w hw =>
-    ((hω₂_cd.contDiffAt (hB_open.mem_nhds hw)).of_le (by simp)).differentiableAt one_ne_zero
-  have hsin_sq_hd : ∀ θ : ℝ, HasDerivAt (fun r => Real.sin r ^ 2) (2 * Real.sin θ * Real.cos θ) θ := by
-    intro θ
-    have h := (Real.hasDerivAt_sin θ).mul (Real.hasDerivAt_sin θ)
-    convert h using 1
-    · ext r; simp [sq]
-    · ring
-  have hp_Φ : ∀ z ∈ B, pderiv4 1 Φ z = ω₁ z ∧ pderiv4 2 Φ z = ω₂ z := by
-    intro z hz
-    have h1_le : (1 : ℕ∞ω) ≤ ((⊤ : ℕ∞) : ℕ∞ω) := by simp
-    have hΦ_hd := hasFDerivAt_intervalIntegral_fin hB_open (hF_cd.of_le h1_le) 0 (Real.pi / 2) hz
-    have hU_prod : IsOpen ((Set.univ : Set ℝ) ×ˢ B) := isOpen_univ.prod hB_open
-    have hF_d : ∀ θ : ℝ, DifferentiableAt ℝ F_int (θ, z) := fun θ =>
-      ((hF_cd.contDiffAt (hU_prod.mem_nhds ⟨trivial, hz⟩)).of_le (by simp)).differentiableAt
-        one_ne_zero
-    have hP1_mem : proj12 1 z ∈ B := hproj_mem (by norm_num) hz
-    constructor
-    · unfold pderiv4
-      rw [hΦ_hd.fderiv]
-      have hf_app :
-          (∑ i : Fin 4,
-            (∫ t in (0 : ℝ)..(Real.pi / 2), fderiv ℝ F_int (t, z) ((0 : ℝ), basisVecFin 4 i)) •
-              coordCLMFin 4 i) (basisVec4 1) =
-            ∫ θ in (0 : ℝ)..(Real.pi / 2), fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 1) := by
-        simp [Fin.sum_univ_four, coordCLMFin, basisVec4_apply]
-      rw [hf_app]
-      have hint_eq : ∀ θ : ℝ,
-          fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 1) =
-            2 * Real.sin θ * Real.cos θ *
-              (ω₁ (P_map (θ, z)) +
-               (Real.sin θ ^ 2) *
-                 (z 1 * pderiv4 1 ω₁ (P_map (θ, z)) + z 2 * pderiv4 2 ω₁ (P_map (θ, z)))) := by
-        intro θ
-        let s := Real.sin θ ^ 2
-        let w_θ := P_map (θ, z)
-        have hw_θ : w_θ ∈ B := hP_maps ⟨trivial, hz⟩
-        have hin1 : HasDerivAt (fun t : ℝ => (θ, z + t • basisVec4 1))
-            ((0 : ℝ), basisVecFin 4 1) 0 :=
-          (hasDerivAt_const (0 : ℝ) θ).prodMk (hasDerivAt_shift_basisVec4 z 1 0)
-        have hlhs : HasDerivAt (fun t : ℝ => F_int (θ, z + t • basisVec4 1))
-            (fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 1)) 0 := by
-          have hat : HasFDerivAt F_int (fderiv ℝ F_int (θ, z)) (θ, z + (0 : ℝ) • basisVec4 1) := by
-            simp only [zero_smul, add_zero]; exact (hF_d θ).hasFDerivAt
-          exact hat.comp_hasDerivAt 0 hin1
-        have hP_shift : ∀ t : ℝ, P_map (θ, z + t • basisVec4 1) = w_θ + (s * t) • basisVec4 1 := by
-          intro t; ext μ; fin_cases μ <;> simp [P_map, proj12, w_θ, s, basisVec4_apply, mul_add]
-        have hd_ω1 : HasDerivAt (fun t : ℝ => ω₁ (P_map (θ, z + t • basisVec4 1)))
-            (s * pderiv4 1 ω₁ w_θ) 0 := by
-          have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 1) = w_θ := by simp [w_θ]
-          have hcurve : ∀ μ : Fin 4,
-              HasDerivAt (fun t : ℝ => P_map (θ, z + t • basisVec4 1) μ)
-                (s * basisVec4 1 μ) 0 := by
-            intro μ
-            have hfn : (fun t : ℝ => P_map (θ, z + t • basisVec4 1) μ) =
-                fun t : ℝ => w_θ μ + (s * t) * basisVec4 1 μ := by
-              ext t; simpa using congr_fun (hP_shift t) μ
-            rw [hfn]
-            simpa using
-              (((hasDerivAt_id' (0 : ℝ)).const_mul s).mul_const (basisVec4 1 μ)).const_add (w_θ μ)
-          have hc := hasDerivAt_comp_vec4_curve (by rw [hP0]; exact hω₁_diff w_θ hw_θ) hcurve
-          rw [hP0] at hc
-          convert hc using 1
-          simp [basisVec4_apply]
-        have hd_ω2 : HasDerivAt (fun t : ℝ => ω₂ (P_map (θ, z + t • basisVec4 1)))
-            (s * pderiv4 1 ω₂ w_θ) 0 := by
-          have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 1) = w_θ := by simp [w_θ]
-          have hcurve : ∀ μ : Fin 4,
-              HasDerivAt (fun t : ℝ => P_map (θ, z + t • basisVec4 1) μ)
-                (s * basisVec4 1 μ) 0 := by
-            intro μ
-            have hfn : (fun t : ℝ => P_map (θ, z + t • basisVec4 1) μ) =
-                fun t : ℝ => w_θ μ + (s * t) * basisVec4 1 μ := by
-              ext t; simpa using congr_fun (hP_shift t) μ
-            rw [hfn]
-            simpa using
-              (((hasDerivAt_id' (0 : ℝ)).const_mul s).mul_const (basisVec4 1 μ)).const_add (w_θ μ)
-          have hc := hasDerivAt_comp_vec4_curve (by rw [hP0]; exact hω₂_diff w_θ hw_θ) hcurve
-          rw [hP0] at hc
-          convert hc using 1
-          simp [basisVec4_apply]
-        have hd_z1 : HasDerivAt (fun t : ℝ => (z + t • basisVec4 1) 1) 1 0 := by
-          have : (fun t : ℝ => (z + t • basisVec4 1) 1) = fun t : ℝ => z 1 + t := by
-            ext t; simp [basisVec4]
-          rw [this]; simpa using (hasDerivAt_id' (0 : ℝ)).const_add (z 1)
-        have hd_z2 : HasDerivAt (fun t : ℝ => (z + t • basisVec4 1) 2) 0 0 := by
-          have : (fun t : ℝ => (z + t • basisVec4 1) 2) = fun _ : ℝ => z 2 := by
-            ext t; simp [basisVec4]
-          rw [this]; exact hasDerivAt_const 0 (z 2)
-        have hrhs0 := ((hd_z1.mul hd_ω1).add (hd_z2.mul hd_ω2)).const_mul
-          (2 * Real.sin θ * Real.cos θ)
-        have hrhs : HasDerivAt (fun t : ℝ => F_int (θ, z + t • basisVec4 1))
-            (2 * Real.sin θ * Real.cos θ *
-              (1 * ω₁ (P_map (θ, z + (0 : ℝ) • basisVec4 1)) +
-               (z + (0 : ℝ) • basisVec4 1) 1 * (s * pderiv4 1 ω₁ w_θ) +
-               (0 * ω₂ (P_map (θ, z + (0 : ℝ) • basisVec4 1)) +
-                (z + (0 : ℝ) • basisVec4 1) 2 * (s * pderiv4 1 ω₂ w_θ)))) 0 :=
-          hrhs0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
-            dsimp [F_int, Pi.add_apply, Pi.mul_apply])
-        have heq := hlhs.unique hrhs
-        have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 1) = w_θ := by simp [w_θ]
-        have hz10 : (z + (0 : ℝ) • basisVec4 1) 1 = z 1 := by simp
-        have hz20 : (z + (0 : ℝ) • basisVec4 1) 2 = z 2 := by simp
-        rw [hP0, hz10, hz20] at heq
-        rw [heq, hclosed w_θ hw_θ]
-        dsimp only [w_θ, s]; ring
-      simp_rw [hint_eq]
-      let g₁ : ℝ → ℝ := fun θ => Real.sin θ ^ 2 * ω₁ (P_map (θ, z))
-      have hg₁_hd : ∀ θ : ℝ,
-          HasDerivAt g₁
-            (2 * Real.sin θ * Real.cos θ *
-              (ω₁ (P_map (θ, z)) +
-               (Real.sin θ ^ 2) *
-                 (z 1 * pderiv4 1 ω₁ (P_map (θ, z)) + z 2 * pderiv4 2 ω₁ (P_map (θ, z))))) θ := by
-        intro θ
-        have hw_θ : P_map (θ, z) ∈ B := hP_maps ⟨trivial, hz⟩
-        have hcurve : ∀ μ : Fin 4,
-            HasDerivAt (fun r : ℝ => P_map (r, z) μ)
-              (![0, 2 * Real.sin θ * Real.cos θ * z 1,
-                    2 * Real.sin θ * Real.cos θ * z 2, 0] μ) θ := by
-          intro μ; fin_cases μ
-          · exact hasDerivAt_const θ 0
-          · simpa [P_map, proj12, mul_comm] using (hsin_sq_hd θ).mul_const (z 1)
-          · simpa [P_map, proj12, mul_comm] using (hsin_sq_hd θ).mul_const (z 2)
-          · exact hasDerivAt_const θ 0
-        have hc := hasDerivAt_comp_vec4_curve (hω₁_diff _ hw_θ) hcurve
-        have hm := (hsin_sq_hd θ).mul hc
-        convert hm using 1
-        simp [Fin.sum_univ_four]
-        ring
-      have hint_cont : Continuous (fun θ : ℝ =>
-          2 * Real.sin θ * Real.cos θ *
-            (ω₁ (P_map (θ, z)) +
-             (Real.sin θ ^ 2) *
-               (z 1 * pderiv4 1 ω₁ (P_map (θ, z)) + z 2 * pderiv4 2 ω₁ (P_map (θ, z))))) := by
-        have hc_P : Continuous (fun θ : ℝ => P_map (θ, z)) :=
-          hP_cd.continuous.comp (continuous_id.prodMk continuous_const)
-        have hc_w1 : Continuous (fun θ : ℝ => ω₁ (P_map (θ, z))) :=
-          hω₁_cd.continuousOn.comp_continuous hc_P fun θ => hP_maps ⟨trivial, hz⟩
-        have hc_p1 : Continuous (fun θ : ℝ => pderiv4 1 ω₁ (P_map (θ, z))) :=
-          (contDiffOn_pderiv4_top 1 hB_open hω₁_cd).continuousOn.comp_continuous hc_P
-            fun θ => hP_maps ⟨trivial, hz⟩
-        have hc_p2 : Continuous (fun θ : ℝ => pderiv4 2 ω₁ (P_map (θ, z))) :=
-          (contDiffOn_pderiv4_top 2 hB_open hω₁_cd).continuousOn.comp_continuous hc_P
-            fun θ => hP_maps ⟨trivial, hz⟩
-        exact ((continuous_const.mul Real.continuous_sin).mul Real.continuous_cos).mul
-          (hc_w1.add ((Real.continuous_sin.pow 2).mul
-            ((continuous_const.mul hc_p1).add (continuous_const.mul hc_p2))))
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hg₁_hd θ)
-            (hint_cont.intervalIntegrable _ _)]
-      dsimp only [g₁, P_map]
-      rw [Real.sin_pi_div_two, Real.sin_zero, one_pow, one_mul, zero_pow two_ne_zero, zero_mul,
-          sub_zero]
-      exact hω₁_indep (proj12 1 z) hP1_mem z hz (by simp [proj12]) (by simp [proj12])
-    · unfold pderiv4
-      rw [hΦ_hd.fderiv]
-      have hf_app :
-          (∑ i : Fin 4,
-            (∫ t in (0 : ℝ)..(Real.pi / 2), fderiv ℝ F_int (t, z) ((0 : ℝ), basisVecFin 4 i)) •
-              coordCLMFin 4 i) (basisVec4 2) =
-            ∫ θ in (0 : ℝ)..(Real.pi / 2), fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 2) := by
-        simp [Fin.sum_univ_four, coordCLMFin, basisVec4_apply]
-      rw [hf_app]
-      have hint_eq : ∀ θ : ℝ,
-          fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 2) =
-            2 * Real.sin θ * Real.cos θ *
-              (ω₂ (P_map (θ, z)) +
-               (Real.sin θ ^ 2) *
-                 (z 1 * pderiv4 1 ω₂ (P_map (θ, z)) + z 2 * pderiv4 2 ω₂ (P_map (θ, z)))) := by
-        intro θ
-        let s := Real.sin θ ^ 2
-        let w_θ := P_map (θ, z)
-        have hw_θ : w_θ ∈ B := hP_maps ⟨trivial, hz⟩
-        have hin2 : HasDerivAt (fun t : ℝ => (θ, z + t • basisVec4 2))
-            ((0 : ℝ), basisVecFin 4 2) 0 :=
-          (hasDerivAt_const (0 : ℝ) θ).prodMk (hasDerivAt_shift_basisVec4 z 2 0)
-        have hlhs : HasDerivAt (fun t : ℝ => F_int (θ, z + t • basisVec4 2))
-            (fderiv ℝ F_int (θ, z) ((0 : ℝ), basisVecFin 4 2)) 0 := by
-          have hat : HasFDerivAt F_int (fderiv ℝ F_int (θ, z)) (θ, z + (0 : ℝ) • basisVec4 2) := by
-            simp only [zero_smul, add_zero]; exact (hF_d θ).hasFDerivAt
-          exact hat.comp_hasDerivAt 0 hin2
-        have hP_shift : ∀ t : ℝ, P_map (θ, z + t • basisVec4 2) = w_θ + (s * t) • basisVec4 2 := by
-          intro t; ext μ; fin_cases μ <;> simp [P_map, proj12, w_θ, s, basisVec4_apply, mul_add]
-        have hd_ω1 : HasDerivAt (fun t : ℝ => ω₁ (P_map (θ, z + t • basisVec4 2)))
-            (s * pderiv4 2 ω₁ w_θ) 0 := by
-          have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 2) = w_θ := by simp [w_θ]
-          have hcurve : ∀ μ : Fin 4,
-              HasDerivAt (fun t : ℝ => P_map (θ, z + t • basisVec4 2) μ)
-                (s * basisVec4 2 μ) 0 := by
-            intro μ
-            have hfn : (fun t : ℝ => P_map (θ, z + t • basisVec4 2) μ) =
-                fun t : ℝ => w_θ μ + (s * t) * basisVec4 2 μ := by
-              ext t; simpa using congr_fun (hP_shift t) μ
-            rw [hfn]
-            simpa using
-              (((hasDerivAt_id' (0 : ℝ)).const_mul s).mul_const (basisVec4 2 μ)).const_add (w_θ μ)
-          have hc := hasDerivAt_comp_vec4_curve (by rw [hP0]; exact hω₁_diff w_θ hw_θ) hcurve
-          rw [hP0] at hc
-          convert hc using 1
-          simp [basisVec4_apply]
-        have hd_ω2 : HasDerivAt (fun t : ℝ => ω₂ (P_map (θ, z + t • basisVec4 2)))
-            (s * pderiv4 2 ω₂ w_θ) 0 := by
-          have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 2) = w_θ := by simp [w_θ]
-          have hcurve : ∀ μ : Fin 4,
-              HasDerivAt (fun t : ℝ => P_map (θ, z + t • basisVec4 2) μ)
-                (s * basisVec4 2 μ) 0 := by
-            intro μ
-            have hfn : (fun t : ℝ => P_map (θ, z + t • basisVec4 2) μ) =
-                fun t : ℝ => w_θ μ + (s * t) * basisVec4 2 μ := by
-              ext t; simpa using congr_fun (hP_shift t) μ
-            rw [hfn]
-            simpa using
-              (((hasDerivAt_id' (0 : ℝ)).const_mul s).mul_const (basisVec4 2 μ)).const_add (w_θ μ)
-          have hc := hasDerivAt_comp_vec4_curve (by rw [hP0]; exact hω₂_diff w_θ hw_θ) hcurve
-          rw [hP0] at hc
-          convert hc using 1
-          simp [basisVec4_apply]
-        have hd_z1 : HasDerivAt (fun t : ℝ => (z + t • basisVec4 2) 1) 0 0 := by
-          have : (fun t : ℝ => (z + t • basisVec4 2) 1) = fun _ : ℝ => z 1 := by
-            ext t; simp [basisVec4]
-          rw [this]; exact hasDerivAt_const 0 (z 1)
-        have hd_z2 : HasDerivAt (fun t : ℝ => (z + t • basisVec4 2) 2) 1 0 := by
-          have : (fun t : ℝ => (z + t • basisVec4 2) 2) = fun t : ℝ => z 2 + t := by
-            ext t; simp [basisVec4]
-          rw [this]; simpa using (hasDerivAt_id' (0 : ℝ)).const_add (z 2)
-        have hrhs0 := ((hd_z1.mul hd_ω1).add (hd_z2.mul hd_ω2)).const_mul
-          (2 * Real.sin θ * Real.cos θ)
-        have hrhs : HasDerivAt (fun t : ℝ => F_int (θ, z + t • basisVec4 2))
-            (2 * Real.sin θ * Real.cos θ *
-              (0 * ω₁ (P_map (θ, z + (0 : ℝ) • basisVec4 2)) +
-               (z + (0 : ℝ) • basisVec4 2) 1 * (s * pderiv4 2 ω₁ w_θ) +
-               (1 * ω₂ (P_map (θ, z + (0 : ℝ) • basisVec4 2)) +
-                (z + (0 : ℝ) • basisVec4 2) 2 * (s * pderiv4 2 ω₂ w_θ)))) 0 :=
-          hrhs0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
-            dsimp [F_int, Pi.add_apply, Pi.mul_apply])
-        have heq := hlhs.unique hrhs
-        have hP0 : P_map (θ, z + (0 : ℝ) • basisVec4 2) = w_θ := by simp [w_θ]
-        have hz10 : (z + (0 : ℝ) • basisVec4 2) 1 = z 1 := by simp
-        have hz20 : (z + (0 : ℝ) • basisVec4 2) 2 = z 2 := by simp
-        rw [hP0, hz10, hz20] at heq
-        rw [heq, ← hclosed w_θ hw_θ]
-        dsimp only [w_θ, s]; ring
-      simp_rw [hint_eq]
-      let g₂ : ℝ → ℝ := fun θ => Real.sin θ ^ 2 * ω₂ (P_map (θ, z))
-      have hg₂_hd : ∀ θ : ℝ,
-          HasDerivAt g₂
-            (2 * Real.sin θ * Real.cos θ *
-              (ω₂ (P_map (θ, z)) +
-               (Real.sin θ ^ 2) *
-                 (z 1 * pderiv4 1 ω₂ (P_map (θ, z)) + z 2 * pderiv4 2 ω₂ (P_map (θ, z))))) θ := by
-        intro θ
-        have hw_θ : P_map (θ, z) ∈ B := hP_maps ⟨trivial, hz⟩
-        have hcurve : ∀ μ : Fin 4,
-            HasDerivAt (fun r : ℝ => P_map (r, z) μ)
-              (![0, 2 * Real.sin θ * Real.cos θ * z 1,
-                    2 * Real.sin θ * Real.cos θ * z 2, 0] μ) θ := by
-          intro μ; fin_cases μ
-          · exact hasDerivAt_const θ 0
-          · simpa [P_map, proj12, mul_comm] using (hsin_sq_hd θ).mul_const (z 1)
-          · simpa [P_map, proj12, mul_comm] using (hsin_sq_hd θ).mul_const (z 2)
-          · exact hasDerivAt_const θ 0
-        have hc := hasDerivAt_comp_vec4_curve (hω₂_diff _ hw_θ) hcurve
-        have hm := (hsin_sq_hd θ).mul hc
-        convert hm using 1
-        simp [Fin.sum_univ_four]
-        ring
-      have hint_cont : Continuous (fun θ : ℝ =>
-          2 * Real.sin θ * Real.cos θ *
-            (ω₂ (P_map (θ, z)) +
-             (Real.sin θ ^ 2) *
-               (z 1 * pderiv4 1 ω₂ (P_map (θ, z)) + z 2 * pderiv4 2 ω₂ (P_map (θ, z))))) := by
-        have hc_P : Continuous (fun θ : ℝ => P_map (θ, z)) :=
-          hP_cd.continuous.comp (continuous_id.prodMk continuous_const)
-        have hc_w2 : Continuous (fun θ : ℝ => ω₂ (P_map (θ, z))) :=
-          hω₂_cd.continuousOn.comp_continuous hc_P fun θ => hP_maps ⟨trivial, hz⟩
-        have hc_p1 : Continuous (fun θ : ℝ => pderiv4 1 ω₂ (P_map (θ, z))) :=
-          (contDiffOn_pderiv4_top 1 hB_open hω₂_cd).continuousOn.comp_continuous hc_P
-            fun θ => hP_maps ⟨trivial, hz⟩
-        have hc_p2 : Continuous (fun θ : ℝ => pderiv4 2 ω₂ (P_map (θ, z))) :=
-          (contDiffOn_pderiv4_top 2 hB_open hω₂_cd).continuousOn.comp_continuous hc_P
-            fun θ => hP_maps ⟨trivial, hz⟩
-        exact ((continuous_const.mul Real.continuous_sin).mul Real.continuous_cos).mul
-          (hc_w2.add ((Real.continuous_sin.pow 2).mul
-            ((continuous_const.mul hc_p1).add (continuous_const.mul hc_p2))))
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hg₂_hd θ)
-            (hint_cont.intervalIntegrable _ _)]
-      dsimp only [g₂, P_map]
-      rw [Real.sin_pi_div_two, Real.sin_zero, one_pow, one_mul, zero_pow two_ne_zero, zero_mul,
-          sub_zero]
-      exact hω₂_indep (proj12 1 z) hP1_mem z hz (by simp [proj12]) (by simp [proj12])
-  exact ⟨Φ, hΦ_cd, hΦ_0, hΦ_indep, hp_Φ⟩
+  have ho : IsOpen B := isOpen_openBox4_chart δ
+  let η : Vec4 → Vec4 := fun z => ![0, ω₁ z, ω₂ z, 0]
+  have hs : ∀ i, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => η z i) B := by
+    intro i
+    fin_cases i
+    · exact contDiffOn_const
+    · exact hω₁_cd
+    · exact hω₂_cd
+    · exact contDiffOn_const
+  have he : ∀ z ∈ B, ∀ i j, pderiv4 i (fun w => η w j) z =
+      pderiv4 j (fun w => η w i) z := by
+    intro z hz i j
+    have h₁ := (hω₁_cd.differentiableOn (by simp)).differentiableAt (ho.mem_nhds hz)
+    have h₂ := (hω₂_cd.differentiableOn (by simp)).differentiableAt (ho.mem_nhds hz)
+    obtain ⟨h₁₀, h₁₃⟩ := pderiv4_03_zero_of_indep12 hω₁_indep hz h₁
+    obtain ⟨h₂₀, h₂₃⟩ := pderiv4_03_zero_of_indep12 hω₂_indep hz h₂
+    fin_cases i <;> fin_cases j <;>
+      simp [η, pderiv4_const, h₁₀, h₁₃, h₂₀, h₂₃, hclosed z hz]
+  obtain ⟨F, hF, hd⟩ := exists_smooth_potential_on_convex4 ho (convex_openBox4 hδ) hs he
+  let Φ := fun z => F z - F 0
+  have hΦ : ContDiffOn ℝ (⊤ : ℕ∞) Φ B := hF.sub contDiffOn_const
+  have hp (z : Vec4) (hz : z ∈ B) (i : Fin 4) : pderiv4 i Φ z = η z i := by
+    rw [← hd z hz i]
+    unfold Φ pderiv4
+    rw [fderiv_sub_const]
+  refine ⟨Φ, hΦ, sub_self _, ?_, ?_⟩
+  · intro x hx y hy h1 h2
+    exact indep12_of_pderiv4_03_zero_on_openBox4 (hΦ.of_le (by simp))
+      (fun z hz => hp z hz 0) (fun z hz => hp z hz 3) hx hy h1 h2
+  · exact fun z hz => ⟨hp z hz 1, hp z hz 2⟩
+
 /-- Papapetrou–Carter circularity of `(∂_0, ∂_3)` on a `(z 1, z 2)`-only metric `h₀` on `openBox4 δ`
 (`W[∂_0, ∂_3] > 0`) closes and integrates the orthogonal shift 1-forms `(α, γ)` into `C^∞`
 `(z 1, z 2)`-only functions `(τ, χ)` solving
 `h₀_{00} ∂_A τ + h₀_{03} ∂_A χ = h₀_{0A}` and `h₀_{03} ∂_A τ + h₀_{33} ∂_A χ = h₀_{3A}`
 for `A ∈ {1, 2}`. -/
-private lemma papapetrou_circularity_closes_shift_forms4
+lemma papapetrou_circularity_closes_shift_forms4
     {δ : ℝ} (hδ : 0 < δ) {h₀ : Sym2Field4}
     (hh₀ : IsSmoothLorentzianMetric4 h₀ (openBox4 δ))
     (hh₀_indep : ∀ z₁ ∈ openBox4 δ, ∀ z₂ ∈ openBox4 δ,
@@ -2037,7 +1814,7 @@ private lemma papapetrou_circularity_closes_shift_forms4
         h₀ z 0 0 * pderiv4 A τ z + h₀ z 0 3 * pderiv4 A χ z = h₀ z 0 A ∧
         h₀ z 0 3 * pderiv4 A τ z + h₀ z 3 3 * pderiv4 A χ z = h₀ z 3 A) := by
   let B := openBox4 δ
-  have hB_open : IsOpen B := isOpen_openBox4 δ
+  have hB_open : IsOpen B := isOpen_openBox4_chart δ
   let e₀ : VecField4 := fun _ => basisVec4 0
   let e₃ : VecField4 := fun _ => basisVec4 3
   let W : Vec4 → ℝ := orbitAreaInvariant4 e₀ e₃ h₀
@@ -2274,85 +2051,7 @@ private lemma papapetrou_circularity_closes_shift_forms4
   rcases hA with rfl | rfl
   · rw [(hp_τ z hz).1, (hp_χ z hz).1]; exact hlin1 z hz
   · rw [(hp_τ z hz).2, (hp_χ z hz).2]; exact hlin2 z hz
-/-- On `openBox4 δ`, vanishing of `pderiv4 0 F` and `pderiv4 3 F` implies that a `C^1` function `F`
-depends only on `(z 1, z 2)`. -/
-private lemma indep12_of_pderiv4_03_zero_on_openBox4 {δ : ℝ} {F : Vec4 → ℝ}
-    (hF_cd : ContDiffOn ℝ 1 F (openBox4 δ))
-    (hp0 : ∀ z ∈ openBox4 δ, pderiv4 0 F z = 0)
-    (hp3 : ∀ z ∈ openBox4 δ, pderiv4 3 F z = 0)
-    {z₁ z₂ : Vec4} (hz₁ : z₁ ∈ openBox4 δ) (hz₂ : z₂ ∈ openBox4 δ)
-    (h1 : z₁ 1 = z₂ 1) (h2 : z₁ 2 = z₂ 2) :
-    F z₁ = F z₂ := by
-  let B := openBox4 δ
-  have hB_open : IsOpen B := isOpen_openBox4 δ
-  have hF_d : ∀ z ∈ B, DifferentiableAt ℝ F z := fun z hz =>
-    (hF_cd.contDiffAt (hB_open.mem_nhds hz)).differentiableAt one_ne_zero
-  -- Move along coordinate `0`:
-  let γ₀ : ℝ → Vec4 := fun t => ![t, z₁ 1, z₁ 2, z₁ 3]
-  have hγ₀_mem : ∀ t ∈ Set.uIcc (z₁ 0) (z₂ 0), γ₀ t ∈ B := by
-    intro t ht μ
-    fin_cases μ
-    · dsimp [γ₀]
-      rw [Set.mem_uIcc] at ht
-      have h10 := hz₁ 0; have h20 := hz₂ 0
-      rw [abs_lt] at h10 h20 ⊢
-      rcases ht with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> constructor <;> linarith
-    · simpa [γ₀] using hz₁ 1
-    · simpa [γ₀] using hz₁ 2
-    · simpa [γ₀] using hz₁ 3
-  have hγ₀_hd : ∀ t ∈ Set.uIcc (z₁ 0) (z₂ 0), HasDerivAt (fun r => F (γ₀ r)) 0 t := by
-    intro t ht
-    have hm := hγ₀_mem t ht
-    have hcurve : ∀ μ : Fin 4, HasDerivAt (fun r => γ₀ r μ) (basisVec4 0 μ) t := by
-      intro μ; fin_cases μ
-      · simpa [γ₀, basisVec4] using hasDerivAt_id' t
-      · simpa [γ₀, basisVec4] using hasDerivAt_const t (z₁ 1)
-      · simpa [γ₀, basisVec4] using hasDerivAt_const t (z₁ 2)
-      · simpa [γ₀, basisVec4] using hasDerivAt_const t (z₁ 3)
-    have hc := hasDerivAt_comp_vec4_curve (hF_d _ hm) hcurve
-    have hsum : (∑ μ : Fin 4, basisVec4 0 μ * pderiv4 μ F (γ₀ t)) = 0 := by
-      simp [basisVec4_apply, hp0 _ hm]
-    rwa [hsum] at hc
-  have hstep0 : F (γ₀ (z₂ 0)) = F (γ₀ (z₁ 0)) := by
-    have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hγ₀_hd
-      (continuous_const.intervalIntegrable _ _)
-    simp only [intervalIntegral.integral_const, smul_zero] at hint
-    linarith
-  -- Move along coordinate `3`:
-  let γ₃ : ℝ → Vec4 := fun s => ![z₂ 0, z₁ 1, z₁ 2, s]
-  have hγ₃_mem : ∀ s ∈ Set.uIcc (z₁ 3) (z₂ 3), γ₃ s ∈ B := by
-    intro s hs μ
-    fin_cases μ
-    · simpa [γ₃] using hz₂ 0
-    · simpa [γ₃] using hz₁ 1
-    · simpa [γ₃] using hz₁ 2
-    · dsimp [γ₃]
-      rw [Set.mem_uIcc] at hs
-      have h13 := hz₁ 3; have h23 := hz₂ 3
-      rw [abs_lt] at h13 h23 ⊢
-      rcases hs with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> constructor <;> linarith
-  have hγ₃_hd : ∀ s ∈ Set.uIcc (z₁ 3) (z₂ 3), HasDerivAt (fun r => F (γ₃ r)) 0 s := by
-    intro s hs
-    have hm := hγ₃_mem s hs
-    have hcurve : ∀ μ : Fin 4, HasDerivAt (fun r => γ₃ r μ) (basisVec4 3 μ) s := by
-      intro μ; fin_cases μ
-      · simpa [γ₃, basisVec4] using hasDerivAt_const s (z₂ 0)
-      · simpa [γ₃, basisVec4] using hasDerivAt_const s (z₁ 1)
-      · simpa [γ₃, basisVec4] using hasDerivAt_const s (z₁ 2)
-      · simpa [γ₃, basisVec4] using hasDerivAt_id' s
-    have hc := hasDerivAt_comp_vec4_curve (hF_d _ hm) hcurve
-    have hsum : (∑ μ : Fin 4, basisVec4 3 μ * pderiv4 μ F (γ₃ s)) = 0 := by
-      simp [basisVec4_apply, hp3 _ hm]
-    rwa [hsum] at hc
-  have hstep3 : F (γ₃ (z₂ 3)) = F (γ₃ (z₁ 3)) := by
-    have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hγ₃_hd
-      (continuous_const.intervalIntegrable _ _)
-    simp only [intervalIntegral.integral_const, smul_zero] at hint
-    linarith
-  have heq_z1 : γ₀ (z₁ 0) = z₁ := by ext μ; fin_cases μ <;> rfl
-  have heq_mid : γ₀ (z₂ 0) = γ₃ (z₁ 3) := by ext μ; fin_cases μ <;> rfl
-  have heq_z2 : γ₃ (z₂ 3) = z₂ := by ext μ; fin_cases μ <;> simp [γ₃, h1, h2]
-  rw [← heq_z1, ← hstep0, heq_mid, ← hstep3, heq_z2]
+
 /-- **Off-Axis Vacuum Closedness of `weylConjugateOneForm4`**:
 on any open vacuum domain `U ⊆ ℝ⁴` (`Ric(g) = 0`) carrying `stationaryVec4 = ∂_0` and a commuting
 effective `2π`-periodic Killing flow `(Z, Φ_Z)` satisfying Papapetrou–Carter circularity, at every
@@ -2417,8 +2116,8 @@ theorem pderiv4_weylConjugateOneForm4_comm_of_vacuum
   let δ₀ : ℝ := r₀ / 2
   have hδ₀_pos : 0 < δ₀ := half_pos hr₀_pos
   let B₀ := openBox4 δ₀
-  have hB₀_open : IsOpen B₀ := isOpen_openBox4 δ₀
-  have h0_B₀ : (0 : Vec4) ∈ B₀ := zero_mem_openBox4 hδ₀_pos
+  have hB₀_open : IsOpen B₀ := isOpen_openBox4_chart δ₀
+  have h0_B₀ : (0 : Vec4) ∈ B₀ := zero_mem_openBox4_chart hδ₀_pos
   have hp_maps_B₀ : MapsTo p_plane B₀ U := by
     intro y hy
     apply hr₀_sub
@@ -2632,8 +2331,8 @@ theorem pderiv4_weylConjugateOneForm4_comm_of_vacuum
   let δ₁ : ℝ := min δ₀ (r₁ / 2)
   have hδ₁_pos : 0 < δ₁ := lt_min hδ₀_pos (half_pos hr₁_pos)
   let B₁ := openBox4 δ₁
-  have hB₁_open : IsOpen B₁ := isOpen_openBox4 δ₁
-  have h0_B₁ : (0 : Vec4) ∈ B₁ := zero_mem_openBox4 hδ₁_pos
+  have hB₁_open : IsOpen B₁ := isOpen_openBox4_chart δ₁
+  have h0_B₁ : (0 : Vec4) ∈ B₁ := zero_mem_openBox4_chart hδ₁_pos
   have hB₁_sub_good1 : B₁ ⊆ U_good1 := by
     intro y hy
     apply hr₁_sub
@@ -2753,8 +2452,8 @@ theorem pderiv4_weylConjugateOneForm4_comm_of_vacuum
   let δ₂ : ℝ := min δ₁ (r₂ / 2)
   have hδ₂_pos : 0 < δ₂ := lt_min hδ₁_pos (half_pos hr₂_pos)
   let B₂ := openBox4 δ₂
-  have hB₂_open : IsOpen B₂ := isOpen_openBox4 δ₂
-  have h0_B₂ : (0 : Vec4) ∈ B₂ := zero_mem_openBox4 hδ₂_pos
+  have hB₂_open : IsOpen B₂ := isOpen_openBox4_chart δ₂
+  have h0_B₂ : (0 : Vec4) ∈ B₂ := zero_mem_openBox4_chart hδ₂_pos
   have hB₂_sub_pre2 : B₂ ⊆ U_pre2 := by
     intro z hz
     apply hr₂_sub
@@ -2968,7 +2667,7 @@ theorem pderiv4_weylConjugateOneForm4_comm_of_vacuum
   have hx₀_UWg : x₀ ∈ U_Wg := ⟨hx₀, hW0⟩
   have hβg_cd : ∀ σ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => β_g x σ) U_Wg := by
     intro σ
-    unfold β_g weylConjugateOneForm4
+    unfold β_g weylConjugateOneForm4 crossQuotientForm4
     refine (((contDiffOn_sqrt_neg_det4 hvac.toIsSmoothLorentzianMetric4).mono
       Set.inter_subset_left).div
       (contDiffOn_const.mul (hWg_cd.mono Set.inter_subset_left))

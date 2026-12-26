@@ -28,11 +28,17 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 
 variable (S : OpenSubgroup G) (A : Rep.{u,u,u} k G)
 
+/-- The native restriction to any subgroup, with its subtype topology. -/
+abbrev nativeSubgroupRestriction (K : Subgroup G) (n : ℕ) :
+    continuousCohomology.{u,u,u} n (discreteTopRep A) ⟶
+      continuousCohomology.{u,u,u} n (discreteTopRep (Rep.res K.subtype A)) :=
+  ContinuousCohomology.map.{u,u,u} (continuousSubgroupInclusion K)
+    (discreteTopHom (𝟙 (Rep.res K.subtype A))) n
+
 abbrev nativeOpenSubgroupRestriction (n : ℕ) :
     continuousCohomology.{u,u,u} n (discreteTopRep A) ⟶
       continuousCohomology.{u,u,u} n (discreteTopRep (openSubgroupRestricted S A)) :=
-  ContinuousCohomology.map.{u,u,u} (openSubgroupInclusion S)
-    (discreteTopHom (𝟙 (openSubgroupRestricted S A))) n
+  nativeSubgroupRestriction A S.toSubgroup n
 
 abbrev continuousCoinducedUnitMap (n : ℕ) :
     continuousCohomology.{u,u,u} n (discreteTopRep A) ⟶

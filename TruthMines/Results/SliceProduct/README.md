@@ -57,7 +57,7 @@ for a basis $b$ of the extension. These are
 
 * Slice rank is the minimum sum of codimensions of a product of subspaces on
   which the form vanishes ([SliceRank.lean](../../Core/Algebra/SliceRank.lean), shared with
-  [SharpSlice](../../SharpSlice/README.md)).
+  [SharpSlice](../SharpSlice/README.md)).
   The formal arrays use one index type per tensor, common to its slots.
   For clarity, the following padding observation is outside Lean.
   Arbitrary formats follow by zero padding. Adjoin the unused directions
@@ -102,7 +102,7 @@ For a list of length $r$, $C=d^{r+1}$ works. For (1) to (2), specialize
 a cover to an algebraic closure using the Nullstellensatz on its basis
 and dual coordinates ([Specialize](Specialize.lean)). A finite set of
 entries fits into a tower of at most $r+1$ simple steps by
-[SliceBoundary](../../SliceBoundary/README.md). Over the infinite ground
+[SliceBoundary](../SliceBoundary/README.md). Over the infinite ground
 field, the [interpolation construction](../PartitionStability/README.md)
 gives weights in a finite extension of degree $D$ which separately detect
 $h$ copies of the form, with $D\le d^{r+1}h$. Pull back the extension

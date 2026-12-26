@@ -139,7 +139,7 @@ The [digit bound](../../Core/Algebra/TensorStrength.lean) gives the result.
   [Bik, Draisma, Lampert and Ziegler, Theorem 1.14](https://arxiv.org/pdf/2502.10007v2#page=5)
   give a polynomial bound even in terms of border partition rank. Here the
   comparison is to ordinary rank over the closure.
-* [Earlier slice results](../../SliceBoundary/README.md) addressed three
+* [Earlier slice results](../SliceBoundary/README.md) addressed three
   slots with a converse in characteristic two. The all-field trilinear
   claim in [AKZ Theorem 1.9](https://arxiv.org/pdf/2102.03659#page=3)
   invokes a [comparison assuming perfection](https://arxiv.org/pdf/2002.08435#page=2).

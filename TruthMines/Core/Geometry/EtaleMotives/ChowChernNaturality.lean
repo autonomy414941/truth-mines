@@ -29,7 +29,7 @@ local notation "G" => Graded.pull ρ t (ρ ≫ t) rfl (polarized_pureDimension n
 /-- A commuting square on Chow families with its actual hyperplane action
 transports the signed Chern operators. This intermediate statement treats
 the push and pull directions uniformly. -/
-private theorem positive_transport
+theorem positive_transport
     (i : Graded.Family s →+ Graded.Family t) (l : Graded.Family (π ≫ s) →+ Graded.Family (ρ ≫ t))
     (hF : ∀ a, l (F a) = G (i a)) (hC : Semiconj l C D)
     (j : Fin (n+1)) (a : Graded.Family s) :

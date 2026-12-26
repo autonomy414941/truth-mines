@@ -950,8 +950,11 @@ Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
 conditions, topological continuity of the right-translation action, automatic
 rapid decay of cusp forms, global $L$-function functional-equation converse
 theorems (`[JL70, Theorem 11.3]`, `[CPS94, Theorem 1]`), higher-rank
-Shalika–Piatetski-Shapiro expansions for `n ≥ 3`, and Strong Multiplicity One
-remain separate.
+Shalika–Piatetski-Shapiro pointwise expansions for `n ≥ 3` remain separate.
+[Global/Whittaker/StrongMultiplicityOne.lean](Global/Whittaker/StrongMultiplicityOne.lean)
+proves `strongMultiplicityOne_cuspidalConstituents` at every positive rank and
+over every number field (cofinite native Satake equality identifies the two
+actual cuspidal constituents and their split central characters).
 
 ## Minimal-parabolic Whittaker uniqueness
 

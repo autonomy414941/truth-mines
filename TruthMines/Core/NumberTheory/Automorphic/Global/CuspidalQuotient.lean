@@ -23,6 +23,12 @@ open TruthMines.Core.MeasureTheory.InverseCoset
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K]
 
+/-- The rational matrix group embeds faithfully in the actual norm-one
+adelic group. Shared by the discrete automorphic quotient constructions. -/
+theorem rationalNormOneGL_injective {E : Type*} [Field E] [NumberField E] (n : ℕ) :
+    Function.Injective (rationalNormOneGL n E) :=
+  fun _ _ h => rationalGL_injective n E (congrArg Subtype.val h)
+
 instance normOneRationalDiscrete (n : ℕ) : DiscreteTopology (rationalNormOneGL n K).range := by
   let f : (rationalNormOneGL n K).range → (rationalGL n K).range := fun x =>
     ⟨x.val.val, by obtain ⟨g, hg⟩ := x.property; exact ⟨g, congrArg Subtype.val hg⟩⟩

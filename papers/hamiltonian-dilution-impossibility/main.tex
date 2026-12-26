@@ -1,0 +1,774 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Information-Theoretic Impossibility of Constant-Unfaithfulness Quantum Hamiltonian Dilution},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vac}{\mathrm{vac}}
+\newcommand{\anc}{\mathrm{anc}}
+\newcommand{\simu}{\mathrm{sim}}
+\newcommand{\act}{\mathrm{act}}
+\newcommand{\free}{\mathrm{free}}
+\newcommand{\net}{\mathrm{net}}
+\newcommand{\blk}{\mathrm{blk}}
+\newcommand{\ov}{\mathrm{ov}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Information-Theoretic Impossibility of Constant-Unfaithfulness Quantum Hamiltonian Dilution}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository under \lean{TruthMines/Results/HamiltonianDilutionImpossibility/} (6 Lean~4 modules, 9,287 lines; package Git tree hash \lean{80b908a97ffc0f1c201f476636f3b7ecf08bbf39}) at pinned commit \lean{f1b5101d7e0d236504751bd94e6ba7dd5c6cbef2} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The headline theorem (Theorem~\ref{thm:main}, in the existential form $\gamma_{\inf} > 0$ and $M_0(n)/n \to +\infty$ stated in \lean{Statement.lean}) is verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only; the concrete gap witness $\gamma_{\inf} = 1/5$ is instantiated inside the formalized proof, while the sharp asymptotic $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$ follows directly from the explicit term-count formula in Section~\ref{sec:packing}. See Section~\ref{sec:verification} for the verification summary, Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+We resolve the information-theoretic constant-unfaithfulness and constant-incoherence quantum Hamiltonian dilution problem of Aharonov and Zhou (ITCS~2019; extended version \mbox{\texttt{arXiv:1804.11084v2}}).
+We prove the existence of a spectrally gapped family of $2$-local $n$-qubit quantum Hamiltonians $H(n)$ whose instances for every $n \ge 4$ have superlinearly many genuine two-site bounded-norm interaction terms $M_0(n)$ ($M_0(n)/n \to +\infty$, $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$), unique ground state, exact zero ground-state energy spread, uniform spectral gap $\gamma(H(n)) \ge 1/5$, and exact $M_0(n)$-term self-simulation, such that for every fixed simulator locality $k_{\simu} \ge 1$, qudit dimension $d_{\simu} \ge 2$, $\eta$-localized isometric encoding $V$ of arbitrary simulator size $m$ and arbitrary ancilla dimension $d_{\anc} \ge 1$ (with no bit-length assumption on $V$), constant unfaithfulness $\delta \ge 0$ with $\delta + 2\eta < 1$, constant incoherence $\varepsilon \ge 0$ with $\varepsilon + 2\eta < 1$, simulator energy spread $w_{\simu} \in [0, 1)$, polynomial interaction-strength bound $J(n) = C_J n^{p_J}$ (including $J = O(1)$), and diluted term budget $M(n) = o(M_0(n))$, no $k_{\simu}$-local $[r, M(n), J(n)]$-diluter can incoherently or coherently gap-simulate $H(n)$ for sufficiently large~$n$.
+The proof combines two unconditional ingredients: (i)~a concatenated large-alphabet Hamming packing of two-site pair-flip block Hamiltonians yielding $2^{\lfloor M_0(n)\lfloor \log_2 n\rfloor / 2048\rfloor}$ gapped $2$-local Hamiltonians whose unique ground states have pairwise overlap at most $(1 - c_{\ov})^{\lfloor \lfloor \log_2 n\rfloor / 2\rfloor}$ with $c_{\ov} = 1/2{,}000{,}000$; and (ii)~an active-register lightcone quantization net that eliminates idle simulator wires and the arbitrary free-ancilla isometry $V_{\free}$ via $\|V_{\free}^\dagger\| \le 1$, coupled with a Bessel--Selberg Gram collision bound and a finite geometric union bound across diagonalization levels.
+The main dilution-impossibility theorem (Theorem~\ref{thm:main}, with positive uniform spectral gap $\gamma_{\inf} > 0$ and superlinear term count $M_0(n)/n \to +\infty$) is formally verified in Lean~4; the concrete gap witness $\gamma_{\inf} = 1/5$ is supplied inside the formalized proof, while the sharp asymptotic $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$ follows directly from the explicit term-count formula in Section~\ref{sec:packing}.
+\end{abstract}
+
+\section{Introduction, Formal Definitions, and Main Theorem}\label{sec:intro}
+
+In classical graph theory and combinatorial optimization, dense interaction graphs admit dramatic sparsification: spectral sparsifiers preserve every quadratic form of an $n$-vertex graph to multiplicative accuracy $(1 \pm \varepsilon)$ using only $O(n \log n \cdot \varepsilon^{-2})$ weighted edges~\cite{SpielmanSrivastava2011}.
+In analog quantum simulation, where one seeks to reproduce the low-energy physics of a target local Hamiltonian $H$ by a simpler or sparser simulator Hamiltonian $H_{\simu}$ (often via perturbation gadgets~\cite{KempeKitaevRegev2006,BravyiHastings2017,CubittMontanaroPiddock2018}), Aharonov and Zhou~\cite{AharonovZhou2019ITCS,AharonovZhou2018ArXiv} introduced the framework of \emph{gap-simulation}---requiring only preservation of the groundspace (up to a localized isometric encoding and ancilla register) and the spectral gap---and formulated two fundamental Hamiltonian sparsification tasks: \emph{degree-reduction} (bounding the maximum interaction-graph degree $r = O(1)$) and \emph{dilution} (reducing the total number of distinct local terms to $M(n) = o(M_0(n))$).
+
+For degree-reduction at bounded interaction strength $J = O(1)$, Aharonov and Zhou proved an unconditional information-theoretic impossibility theorem~\cite[Theorem~11]{AharonovZhou2019ITCS} (extended version~\cite[Theorem~1]{AharonovZhou2018ArXiv}): combining a generalized Hastings--Koma exponential decay of correlations bound~\cite{HastingsKoma2006} with long-range ground-state correlations rules out degree-reduction at sufficiently small constant error and energy-window width, for coherent simulation on a complete-graph ($K_n$) Hamiltonian $H_A$ and for incoherent simulation on a unique-ground-state Dicke Hamiltonian $H_B$.
+However, as Aharonov and Zhou emphasized~\cite[\S3.2, pp.~8--9]{AharonovZhou2018ArXiv}, Hastings--Koma clustering does not obstruct \emph{dilution}, because a diluter with $o(M_0(n))$ terms may still have unbounded vertex degree and constant interaction-graph diameter.
+For dilution,~\cite{AharonovZhou2019ITCS,AharonovZhou2018ArXiv} established two partial barriers:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Zero- or norm-coupled inverse-polynomial-incoherence dilution.} On $H_A$ ($M_0(n) = \Theta(n^2)$),~\cite[Theorem~15]{AharonovZhou2019ITCS} (extended version~\cite[Theorem~4]{AharonovZhou2018ArXiv}) rules out exact $0$-incoherence dilution ($\varepsilon = 0$, $w_{\simu} < 1/2$), while~\cite[Appendix~C.1, Lemma~7]{AharonovZhou2018ArXiv} yields a norm--incoherence tradeoff $\|\widetilde{H}_A\| \ge \frac{1 - 2 w_{\simu}(1 + 2\varepsilon)}{4\varepsilon + 6\varepsilon^2}$ that obstructs inverse-polynomially small incoherence only when the simulator norm is polynomially bounded. By contrast, $H_A$ admits an explicit $3$-local incoherent $[2, n - 1, 1]$-diluter at $0$-unfaithfulness~\cite[Proposition~17]{AharonovZhou2019ITCS} and an explicit $6$-local coherent $[6, O(n/\varepsilon^2), \operatorname{poly}(n, \varepsilon^{-1})]$-diluter~\cite[Proposition~18]{AharonovZhou2019ITCS}.
+  \item \textbf{Conditional computational dilution lower bound.} Assuming $\mathrm{coNP} \not\subseteq \mathrm{NP}/\mathrm{poly}$ and an $O(n^{k-\xi})$-bit description bound on the encoding~$V$,~\cite[Theorem~16]{AharonovZhou2019ITCS} (proved in~\cite[Appendix~E, pp.~31--32]{AharonovZhou2018ArXiv} via $O(\log(M/\kappa))$-bit term rounding and Green's-function quasi-groundspace projector perturbation~\cite[Lemma~6]{AharonovZhou2018ArXiv}) rules out polynomial-time classical algorithms producing $[r, O(n^{k-\xi}), J]$-diluters for classical $k$-local Hamiltonians at $\delta < 1/\sqrt{2}$ and $w_{\simu} \le 1/2$. Information-theoretically, whenever $n = o(M_0(n))$, every classical diagonal $n$-qudit Hamiltonian with $M_0(n)$ terms trivially admits a $1$-local $[1, n, \gamma]$-diluter at $\delta = 0$ pinning a single computational-basis ground state.
+\end{itemize}
+Accordingly, Aharonov and Zhou asked~\cite[\S5, p.~2:17]{AharonovZhou2019ITCS} (extended version~\cite[\S1.2, p.~3; \S3.2, pp.~8--9; \S5, p.~13]{AharonovZhou2018ArXiv}) whether there exists a quantum Hamiltonian for which dilution is \emph{information-theoretically} impossible even at constant incoherence or constant unfaithfulness.
+
+In this paper we answer that question in the affirmative across all polynomial interaction-strength regimes $J(n) = C_J n^{p_J}$ (including $J = O(1)$), without any bit-length assumption on the encoding~$V$ and without restricting the simulator size $m$ or ancilla dimension $d_{\anc}$.
+We note that recent positive Hamiltonian sparsification results~\cite{BasuBrakensiekPutterman2026,BasuBrakensiekKothariPutterman2026} establish full-spectrum multiplicative energy approximation $(1 - \epsilon) H \preceq H' \preceq (1 + \epsilon) H$ on the original $n$-qubit space without ancilla registers or encoded groundspaces; that model and Aharonov--Zhou gap-simulation impose incomparable guarantees (full-spectrum relative energy approximation can invert near-degenerate low-energy eigenstates without preserving ground-space fidelity, whereas gap-simulation allows arbitrary ancillas, localized encodings, and arbitrary high-energy modifications while preserving only the groundspace and gap).
+
+\subsection{Formal definitions}\label{subsec:defs}
+
+Throughout, for $d, n \in \N$, we write $[d] = \{0, \dots, d - 1\}$ and equip $\C^{[d]^n} \cong (\C^d)^{\otimes n}$ with the standard Euclidean inner product $\langle u, v\rangle = \sum_{x \in [d]^n} \overline{u(x)} v(x)$ and Hilbert-space ($\ell^2$) operator norm $\|A\| = \sup_{\|v\|_2 = 1} \|A v\|_2$.
+For any subset $X \subseteq [n]$ and operator $A$ on $(\C^d)^{\otimes |X|}$, we write $A \otimes I_{X^c}$ for its canonical tensor lift to $(\C^d)^{\otimes n}$.
+
+\begin{definition}[Local Hamiltonian and genuine multi-site coupling]\label{def:local-ham}
+A \emph{$k$-local Hamiltonian} $H$ on $n$ qudits of uniform local dimension $d$ consists of a finite set $\mathcal{S}(H)$ of subsets $X \subseteq [n]$ with $|X| \le k$ together with Hermitian matrices $H_X$ on $(\C^d)^{\otimes |X|}$ for each $X \in \mathcal{S}(H)$.
+Its total operator matrix is $H_{\mathrm{mat}} = \sum_{X \in \mathcal{S}(H)} H_X \otimes I_{X^c}$ (which we denote simply by $H$ when no confusion arises), its number of distinct interaction terms is $M(H) = |\mathcal{S}(H)|$, and it has \emph{interaction-strength bound} $J \in \R$ if $\|H_X\| \le J$ for all $X \in \mathcal{S}(H)$.
+A local term $H_X$ has a \emph{simultaneous site flip} on $X$ if there exist local computational basis words $u, v \in [d]^X$ such that $u(i) \neq v(i)$ for every $i \in X$ and $(H_X)_{u,v} \neq 0$ (for nonempty $X \neq \varnothing$, this rules out scalar multiples of the identity and lower-locality terms padded by identities).
+\end{definition}
+
+\begin{definition}[Spectral gap and quasi-groundspace]\label{def:quasi-gs}
+Let $H$ be a Hermitian matrix on a finite nonempty basis $B$.
+Its \emph{ground energy} is $E_g(H) = \min \spec(H)$, and its \emph{spectral gap} is
+\[
+  \gamma(H) = \min\{\lambda - E_g(H) : \lambda \in \spec(H),\; \lambda > E_g(H)\}
+\]
+(set to $0$ if $H$ is a scalar multiple of $I$).
+A Hermitian orthogonal projection $P$ ($P^\dagger = P = P^2$) is a \emph{rank-one projector} if $P = |\psi\rangle\langle\psi|$ for a unit vector $\psi \in \C^B$.
+Following~\cite[Definition~1]{AharonovZhou2018ArXiv}, $P$ is a \emph{quasi-groundspace projector} of $H$ with \emph{quasi-spectral gap} $\gamma > 0$ and \emph{energy spread} $w \in [0, 1)$ if $H P = P H$,
+\[
+  \bigl\|P\bigl(H - E_g(H) I\bigr)P\bigr\| \le w \gamma,
+  \qquad\text{and}\qquad
+  (I - P)\bigl(H - E_g(H) I\bigr)(I - P) + \gamma P \succeq \gamma I.
+\]
+\end{definition}
+
+\begin{definition}[Coherent and incoherent gap-simulation]\label{def:gap-sim}
+Let $H$ be Hermitian on $\C^B$ with a quasi-groundspace projector $P$ of quasi-spectral gap $\gamma > 0$ (for some $w \in [0, 1)$), let $H_{\simu}$ be Hermitian on $\C^{B_{\simu}}$, and let $V \colon \C^B \otimes \C^{B_{\anc}} \to \C^{B_{\simu}}$ be an isometry ($V^\dagger V = I$).
+Following~\cite[Definitions~2--3]{AharonovZhou2018ArXiv}:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $(H_{\simu}, V)$ \emph{coherently gap-simulates} $(H, P, \gamma)$ with \emph{incoherence} $\varepsilon \ge 0$ and simulator energy spread $w_{\simu} \in [0, 1)$ if there exist a quasi-groundspace projector $P_{\simu}$ of $H_{\simu}$ with parameters $(\gamma, w_{\simu})$ and a Hermitian projector $P_{\anc}$ on $\C^{B_{\anc}}$ such that
+  \[
+    \bigl\|P_{\simu} - V(P \otimes P_{\anc})V^\dagger\bigr\| \le \varepsilon.
+  \]
+  \item $(H_{\simu}, V)$ \emph{incoherently gap-simulates} $(H, P, \gamma)$ with \emph{unfaithfulness} $\delta \ge 0$ and simulator energy spread $w_{\simu} \in [0, 1)$ if there exists a quasi-groundspace projector $P_{\simu}$ of $H_{\simu}$ with parameters $(\gamma, w_{\simu})$ such that
+  \[
+    \bigl\|P_{\simu} - V(P \otimes I_{\anc})V^\dagger P_{\simu}\bigr\| \le \delta.
+  \]
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Localized and $\eta$-localized isometric encodings]\label{def:localized}
+Fix $n, d_{\simu}, m, d_{\anc}, a, D, g \in \N$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item A \emph{disjoint $g$-local unitary layer} on $m$ simulator qudits is a product $L = \prod_{j=1}^r (U_j \otimes I_{T_j^c})$ of unitaries $U_j$ on pairwise disjoint subsets $T_1, \dots, T_r \subseteq [m]$ with $|T_j| \le g$. A \emph{depth-$D$ $g$-local circuit} is a product $U = L_1 \cdots L_\ell$ of $\ell \le D$ such layers.
+  \item An \emph{$a$-block isometric encoding} $V_{\mathrm{block}} \colon (\C^2)^{\otimes n} \otimes \C^{d_{\anc}} \to (\C^{d_{\simu}})^{\otimes m}$ is an isometry of the form
+  \[
+    V_{\mathrm{block}} = \Bigl(\bigotimes_{i=0}^{n-1} V_i\Bigr) \otimes V_{\free}
+  \]
+  (up to a fixed bijection $[d_{\anc}] \simeq (\prod_{i=0}^{n-1} [d_{A,i}]) \times [d_{\free}]$), where $S_0, \dots, S_{n-1} \subseteq [m]$ are pairwise disjoint blocks of size $|S_i| \le a$, each $V_i \colon \C^2 \otimes \C^{d_{A,i}} \to (\C^{d_{\simu}})^{\otimes |S_i|}$ is an isometry, and $V_{\free} \colon \C^{d_{\free}} \to (\C^{d_{\simu}})^{\otimes |S_{\free}|}$ is an arbitrary isometry on the remaining simulator qudits $S_{\free} = [m] \setminus \bigcup_{i=0}^{n-1} S_i$.
+  \item An \emph{$(a, D, g)$-localized encoding} is an isometry $V_L = U V_{\mathrm{block}}$, where $V_{\mathrm{block}}$ is an $a$-block isometric encoding and $U$ is a depth-$D$ $g$-local circuit on $m$ qudits.
+  \item For $\eta \ge 0$, an isometry $V \colon (\C^2)^{\otimes n} \otimes \C^{d_{\anc}} \to (\C^{d_{\simu}})^{\otimes m}$ is \emph{$\eta$-localized} (with parameters $(a, D, g)$) if there exists an $(a, D, g)$-localized encoding $V_L$ such that $\|V - V_L\| \le \eta$.
+\end{enumerate}
+\end{definition}
+
+Note that Definition~\ref{def:localized} strictly generalizes both clauses of~\cite[Definition~4]{AharonovZhou2018ArXiv} (thereby strengthening the impossibility result): $D = 0$ recovers disjoint-block encodings (including trivial encodings $V = I$ with arbitrarily many additional ancilla qudits absorbed into the arbitrary free-register isometry $V_{\free}$), and $D \ge 1$ permits composing an arbitrary constant-depth local quantum circuit on top of a block encoding and free register.
+
+\subsection{Main theorem}\label{subsec:main-thm}
+
+\begin{theorem}[Information-theoretic impossibility of constant-unfaithfulness dilution]\label{thm:main}
+There exist a uniform constant $\gamma_{\inf} > 0$ (instantiated as $\gamma_{\inf} = 1/5$ in the construction below), a family of $2$-local $n$-qubit quantum Hamiltonians $\{H(n)\}_{n \in \N}$, and rank-one projectors $\{P(n)\}_{n \in \N}$ on $(\C^2)^{\otimes n}$ such that:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{(Structure, gap, and exact self-simulation.)} For every $n \ge 4$:
+  \begin{enumerate}[leftmargin=1.5em]
+    \item every $X \in \mathcal{S}(H(n))$ satisfies $|X| = 2$ and $H(n)_X$ has a simultaneous site flip on~$X$;
+    \item $H(n)$ has interaction-strength bound $1$;
+    \item $P(n)$ is a rank-one projector, $\gamma(H(n)) \ge \gamma_{\inf}$, and $P(n)$ is a quasi-groundspace projector of $H(n)$ with spectral gap $\gamma(H(n))$ and exact energy spread $w = 0$;
+    \item $H(n)$ admits a $(1, 0, 1)$-localized ($0$-localized) isometry $V_{\mathrm{self}} \colon (\C^2)^{\otimes n} \otimes \C^1 \to (\C^2)^{\otimes n}$ that both incoherently and coherently gap-simulates $(H(n), P(n), \gamma(H(n)))$ with $\delta = \varepsilon = w_{\simu} = 0$.
+  \end{enumerate}
+  \item \emph{(Superlinear term density.)} Writing $M_0(n) = M(H(n))$, we have $M_0(n)/n \to +\infty$ as $n \to \infty$ (with explicit asymptotic $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$ from the formula in Section~\ref{sec:packing}).
+  \item \emph{(Universal dilution impossibility across polynomial strengths.)} For every choice of fixed integers $k_{\simu} \ge 1$, $d_{\simu} \ge 2$, $a \ge 1$, $D \ge 0$, $g \ge 1$, $p_J \ge 0$, real constants $\eta \ge 0$, $\delta \ge 0$, $\varepsilon \ge 0$, $w_{\simu} \in [0, 1)$, $C_J > 0$ satisfying
+  \[
+    \delta + 2\eta < 1 \qquad\text{and}\qquad \varepsilon + 2\eta < 1,
+  \]
+  and every term budget $M \colon \N \to \N$ with $M(n)/M_0(n) \to 0$, there exists $n_0 \in \N$ such that for every $n \ge n_0$, every simulator size $m \in \N$, every ancilla dimension $d_{\anc} \ge 1$, every $k_{\simu}$-local Hamiltonian $H_{\simu}$ on $m$ qudits of dimension $d_{\simu}$ with $M(H_{\simu}) \le M(n)$ and interaction-strength bound $C_J n^{p_J}$, and every $\eta$-localized encoding $V$ with parameters $(a, D, g)$, $(H_{\simu}, V)$ neither incoherently gap-simulates $(H(n), P(n), \gamma(H(n)))$ at unfaithfulness~$\delta$ and spread~$w_{\simu}$, nor coherently gap-simulates it at incoherence~$\varepsilon$ and spread~$w_{\simu}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope, sharpness at $\eta = 0$, and open regimes]\label{rem:scope}
+Three aspects of Theorem~\ref{thm:main} merit explicit note:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Existential construction.} The family $H(n)$ is selected existentially from a large packing code via a finite geometric union bound $\sum_{b=2}^n 2^{-b} \le 1/2 < 1$ across diagonalization levels~$b$. Constructing an explicit polynomial-time family of $2$-local Hamiltonians resisting constant-unfaithfulness dilution across bounded and polynomial interaction strengths remains open (for comparison, Aharonov--Zhou's Dicke family $H_B$ has $M_0(n) = \Theta(n^2)$ terms but admits a polynomial-strength history-state simulator built from linear-size Dicke-state preparation circuits together with initial-state checks, output idling, and gap rescaling).
+  \item \emph{Superpolynomial interaction strengths.} Theorem~\ref{thm:main} rules out all polynomial interaction strengths $J(n) = C_J n^{p_J}$ (including $J = O(1)$ at $p_J = 0$). Superpolynomial strengths $J(n) = n^{\omega(1)}$, where $\log J(n)$ outgrows the $\Theta(\log n)$ per-term bit capacity of our packing code, remain open.
+  \item \emph{Error threshold.} At $\eta = 0$, the threshold $\delta < 1$ (and $\varepsilon < 1$) is sharp: a $1$-term simulator projecting onto an ancilla subspace orthogonal to $\operatorname{Range}(V)$ trivially satisfies $\|P_{\simu} - V(P \otimes I_{\anc})V^\dagger P_{\simu}\| = \|P_{\simu}\| = 1$ (and likewise $\|P_{\simu} - V(P \otimes 0)V^\dagger\| = 1$). For $\eta > 0$, $\delta + 2\eta < 1$ and $\varepsilon + 2\eta < 1$ are sufficient conditions arising from passing to the underlying $(a, D, g)$-localized isometry $V_L$; exact sharpness of the factor~$2$ in $2\eta$ is not claimed.
+\end{enumerate}
+\end{remark}
+
+\section{Two-Site Pair-Flip Block Hamiltonian and Ground-State Sensitivity}\label{sec:block}
+
+Fix constants
+\[
+  \theta = \frac{1}{200}, \qquad
+  \gamma_0 = \frac{1}{5}, \qquad
+  c_{\ov} = \frac{1}{2{,}000{,}000}.
+\]
+Let $K \ge 2$ and let $E$ be a \emph{valid $2$-uniform edge set} on $[K]$, meaning $E \neq \emptyset$, $|e| = 2$ for every $e \in E$, and every vertex $v \in [K]$ belongs to at least one edge in~$E$.
+Write $m_0 = |E| \ge 1$, and fix for each vertex $v \in [K]$ a chosen incident edge $\mathrm{owner}(v) \in E$ with $v \in \mathrm{owner}(v)$.
+
+\begin{definition}[Graph block Hamiltonian $H_E$]\label{def:block-ham}
+For each edge $e \in E$, define the $2$-qubit Hermitian term $H_{E,e} = D_{E,e} + O_{E,e}$ on $(\C^2)^{\otimes e}$ by
+\begin{align*}
+  D_{E,e} &= \frac{1}{4}\sum_{\substack{v \in e \\ \mathrm{owner}(v) = e}} |1\rangle\langle 1|_v
+             + \frac{1}{4}\, |11\rangle\langle 11|_e, \\
+  O_{E,e} &= -\frac{\theta}{\sqrt{m_0}}\bigl(|00\rangle\langle 11|_e + |11\rangle\langle 00|_e\bigr),
+\end{align*}
+and set $H_E = \sum_{e \in E} H_{E,e} \otimes I_{e^c}$ on $(\C^2)^{\otimes K}$.
+\end{definition}
+
+Because every vertex $v \in [K]$ has a unique owner edge $\mathrm{owner}(v) \in E$, the diagonal part of $H_E$ on any computational basis word $x \in \{0, 1\}^K$ sums cleanly to
+\begin{equation}\label{eq:block-diag}
+  d_E(x) = \frac{1}{4}\,\mathrm{wt}(x) + \frac{1}{4}\,\mathrm{ones}_E(x),
+\end{equation}
+where $\mathrm{wt}(x) = |\{i \in [K] : x_i = 1\}|$ is the Hamming weight of $x$ and $\mathrm{ones}_E(x) = |\{e \in E : \forall i \in e,\, x_i = 1\}|$ counts edges fully occupied by~$1$s.
+For every $e \in E$, $H_{E,e}$ clearly has a simultaneous site flip between $00$ and $11$ (amplitude $-\theta/\sqrt{m_0} \neq 0$), and satisfies the strength bound $\|H_{E,e}\| \le \|D_{E,e}\| + \|O_{E,e}\| \le \frac{3}{4} + \frac{\theta}{\sqrt{m_0}} \le \frac{3}{4} + \frac{1}{200} < 1$.
+
+Write $|\vac\rangle = |0^K\rangle$ for the all-zero basis state, $|1_S\rangle$ for the indicator computational basis state of a subset $S \subseteq [K]$, and
+\[
+  |b_E\rangle = \frac{1}{\sqrt{m_0}} \sum_{e \in E} |1_e\rangle
+\]
+for the uniform superposition over the $2$-excitation edge states of~$E$.
+Note that $\|b_E\|_2 = 1$ and $\langle b_E, b_{E'}\rangle = |E \cap E'| / \sqrt{|E|\,|E'|}$ for any two valid edge sets $E, E'$.
+
+\begin{lemma}[Uniform Rayleigh lower bound on $\{|\vac\rangle\}^\perp$]\label{lem:perp-energy}
+For every vector $v \in (\C^2)^{\otimes K}$ with $v(0^K) = 0$,
+\[
+  \langle v, H_E v\rangle \ge \gamma_0 \|v\|_2^2 = \frac{1}{5} \|v\|_2^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $c = \theta / \sqrt{m_0}$.
+For each $e \in E$ and $x \in \{0, 1\}^K$, say $e$ is \emph{active} at $x$ if $x|_e \equiv 0$ or $x|_e \equiv 1$, and denote by $\mathrm{flip}_e(x)$ the word obtained by flipping both bits on $e$.
+Expanding $\langle v, H_E v\rangle$ gives
+\[
+  \langle v, H_E v\rangle
+  = \sum_{x \in \{0,1\}^K} d_E(x) |v(x)|^2
+    + \sum_{e \in E} \sum_{\substack{x \in \{0,1\}^K \\ e \text{ active at } x}} \operatorname{Re}\bigl(-c\,\overline{v(x)} v(\mathrm{flip}_e(x))\bigr).
+\]
+For every $e \in E$ and $x \in \{0, 1\}^K$, define the nonnegative weight
+\[
+  W_e(x) = \mathbf{1}_{x \neq 0^K}\,\frac{\theta}{2 m_0}\,|v(x)|^2
+           + \mathbf{1}_{\forall i \in e,\, x_i = 1}\,\frac{\theta}{2}\,|v(x)|^2.
+\]
+By the weighted AM--GM identity $c\, ab = \frac{\theta}{2 m_0} a^2 + \frac{\theta}{2} b^2 - \frac{(c a - \theta b)^2}{2\theta} \le \frac{\theta}{2 m_0} a^2 + \frac{\theta}{2} b^2$, whenever $e$ is active at $x$ and both $x$ and $y = \mathrm{flip}_e(x)$ are nonzero (if either equals $0^K$, the product vanishes since $v(0^K) = 0$), one of $x, y$ has $11$ on $e$ and the other is nonzero, whence
+\[
+  \operatorname{Re}\bigl(-c\,\overline{v(x)} v(y)\bigr)
+  \ge -c\,|v(x)|\,|v(y)|
+  \ge -\bigl(W_e(x) + W_e(y)\bigr).
+\]
+Since $\mathrm{flip}_e$ is an involution on $\{0, 1\}^K$, summing over $x$ and $e \in E$ yields
+\[
+  \sum_{e \in E} \sum_{x} \bigl(W_e(x) + W_e(\mathrm{flip}_e(x))\bigr)
+  = 2 \sum_{x} \sum_{e \in E} W_e(x)
+  = \sum_{x \neq 0^K} \bigl(\theta + \theta\,\mathrm{ones}_E(x)\bigr)|v(x)|^2.
+\]
+For every $x \neq 0^K$, we have $\mathrm{wt}(x) \ge 1$, so by~\eqref{eq:block-diag},
+\[
+  d_E(x) - \theta - \theta\,\mathrm{ones}_E(x)
+  = \frac{1}{4}\mathrm{wt}(x) - \theta + \Bigl(\frac{1}{4} - \theta\Bigr)\mathrm{ones}_E(x)
+  \ge \frac{1}{4} - \frac{1}{200} = \frac{49}{200} > \frac{1}{5}.
+\]
+Summing over $x \neq 0^K$ (and noting $v(0^K) = 0$) gives $\langle v, H_E v\rangle \ge \frac{1}{5}\|v\|_2^2$.
+\end{proof}
+
+\begin{proposition}[Unique real ground state and uniform spectral gap]\label{prop:block-spec}
+Let $\Lambda_0 = E_g(H_E)$. Then:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $-2\theta \le \Lambda_0 < 0$.
+  \item $H_E$ has a unique (up to phase) ground state; choosing the phase so $g_E(0^K) > 0$ yields a real unit eigenvector $g_E \in \R^{\{0,1\}^K}$ with $H_E g_E = \Lambda_0 g_E$ and operator gap
+  \[
+    H_E - \Lambda_0 I \succeq \gamma_0\bigl(I - |g_E\rangle\langle g_E|\bigr).
+  \]
+  In particular, $\gamma(H_E) \ge \gamma_0 = 1/5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For the upper bound $\Lambda_0 < 0$, the real variational test vector $|\psi_t\rangle = \cos t\,|\vac\rangle + \sin t\,|b_E\rangle$ satisfies $\langle \vac, H_E \vac\rangle = 0$ and $H_E |\vac\rangle = -\theta |b_E\rangle$, so $\langle \psi_t, H_E \psi_t\rangle = -2\theta \cos t \sin t + \frac{3}{4}\sin^2 t < 0$ for small $t > 0$.
+For the lower bound $\Lambda_0 \ge -2\theta$, decompose any unit vector $u = c_{\vac}|\vac\rangle + v$ with $v(0^K) = 0$; then
+\[
+  \langle u, H_E u\rangle
+  = \langle v, H_E v\rangle + 2\operatorname{Re}\bigl(\overline{c_{\vac}}(-\theta)\langle b_E, v\rangle\bigr)
+  \ge \gamma_0 \|v\|_2^2 - 2\theta |c_{\vac}|\,\|v\|_2 \ge -2\theta.
+\]
+If $u_0$ is a unit ground eigenvector ($H_E u_0 = \Lambda_0 u_0$), then $u_0(0^K) \neq 0$ because Lemma~\ref{lem:perp-energy} gives $\langle u, H_E u\rangle \ge \gamma_0 > 0 > \Lambda_0$ whenever $u(0^K) = 0$.
+Rotating $u_0$ by $\overline{u_0(0^K)} / |u_0(0^K)|$ makes $g_{\mathrm{ph}}(0^K) > 0$; since $H_E$ is real symmetric, $\operatorname{Im}(g_{\mathrm{ph}})$ is also a $\Lambda_0$-eigenvector vanishing at $0^K$, forcing $\operatorname{Im}(g_{\mathrm{ph}}) = 0$ by Lemma~\ref{lem:perp-energy}.
+For the operator gap and uniqueness, let $g_E = g_{\mathrm{ph}}$ and take any vector $u \perp g_E$.
+Set $\beta = u(0^K)/g_E(0^K)$ and $w = u - \beta g_E$; then $w(0^K) = 0$.
+Because $(H_E - \Lambda_0 I)g_E = 0$ and $H_E$ is Hermitian, Lemma~\ref{lem:perp-energy} together with $\Lambda_0 < 0$ and orthogonality $u \perp g_E$ yields
+\begin{align*}
+  \langle u, (H_E - \Lambda_0 I)u\rangle
+  &= \langle w, (H_E - \Lambda_0 I)w\rangle
+   = \langle w, H_E w\rangle - \Lambda_0 \|w\|_2^2 \\
+  &\ge \gamma_0 \|w\|_2^2
+   = \gamma_0\bigl(\|u\|_2^2 + |\beta|^2\bigr)
+   \ge \gamma_0 \|u\|_2^2.
+\end{align*}
+Applying this to $u = (I - |g_E\rangle\langle g_E|)v$ for an arbitrary $v \in \C^{\{0,1\}^K}$ gives $H_E - \Lambda_0 I \succeq \gamma_0(I - |g_E\rangle\langle g_E|)$, which immediately implies uniqueness of the ground state and $\gamma(H_E) \ge \gamma_0$.
+\end{proof}
+
+\begin{proposition}[Resolvent expansion and pairwise overlap separation]\label{prop:block-overlap}
+Decompose $g_E = c_{\vac}|\vac\rangle + v_E$ with $c_{\vac} = g_E(0^K) > 0$ and $v_E(0^K) = 0$.
+Then:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $7/8 \le c_{\vac} \le 1$, $\|v_E\|_2^2 \le 1/1600$, and setting $\alpha_E = \theta c_{\vac} / (3/4 - \Lambda_0)$ gives $\alpha_E \in [\theta, \frac{4}{3}\theta]$ and
+  \[
+    \bigl\|v_E - \alpha_E |b_E\rangle\bigr\|_2 \le 17\theta^2.
+  \]
+  \item If $E, E'$ are valid $2$-uniform edge sets on $[K]$ with $|E| = |E'|$ and $2|E \cap E'| \le |E|$, then
+  \[
+    \bigl|\langle g_E, g_{E'}\rangle\bigr| \le 1 - c_{\ov} = 1 - \frac{1}{2{,}000{,}000}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\Lambda_0 < 0$ and Lemma~\ref{lem:perp-energy} yields $\langle w, (H_E - \Lambda_0 I)w\rangle \ge \gamma_0 \|w\|_2^2 = \frac{1}{5}\|w\|_2^2$ on $\{|\vac\rangle\}^\perp$, Cauchy--Schwarz gives the resolvent coercivity bound
+\begin{equation}\label{eq:coerce}
+  \|w\|_2^2 \le 25 \|u\|_2^2
+\end{equation}
+whenever $w(0^K) = u(0^K) = 0$ and $((H_E - \Lambda_0 I)w)(x) = u(x)$ for all $x \neq 0^K$.
+Direct computation of the action of $H_E$ on $|\vac\rangle$ and $|b_E\rangle$ gives
+\[
+  H_E |\vac\rangle = -\theta |b_E\rangle, \qquad
+  H_E |b_E\rangle = -\theta |\vac\rangle + \frac{3}{4}|b_E\rangle - |w_4(E)\rangle,
+\]
+where the $4$-excitation vector
+\[
+  |w_4(E)\rangle(x) = \frac{\theta}{m_0} \cdot \bigl|\{(e_1, e_2) \in E \times E : e_1 \cap e_2 = \emptyset,\; 1_{e_1 \cup e_2} = x\}\bigr|
+\]
+satisfies $w_4(E)(0^K) = 0$ and $\|w_4(E)\|_2^2 \le 6\theta^2$ (since each $4$-element subset $T \subseteq [K]$ partitions into two ordered disjoint $2$-sets in at most $\binom{4}{2} = 6$ ways, so $\sum_x (\text{count}(x))^2 \le 6 \sum_x \text{count}(x) \le 6 m_0^2$).
+
+Since $(H_E - \Lambda_0 I)g_E = 0$ and $g_E = c_{\vac}|\vac\rangle + v_E$, on $\{x \neq 0^K\}$ we have $((H_E - \Lambda_0 I)v_E)(x) = (\theta c_{\vac}) b_E(x)$.
+Applying~\eqref{eq:coerce} gives $\|v_E\|_2^2 \le 25 \theta^2 c_{\vac}^2 \le 25 \theta^2 = 1/1600$, whence $c_{\vac}^2 = 1 - \|v_E\|_2^2 \ge 1599/1600 > (7/8)^2$ and $7/8 \le c_{\vac} \le 1$.
+Next, $-2\theta \le \Lambda_0 < 0$ implies $3/4 < 3/4 - \Lambda_0 \le 4/5$, so $\alpha_E = \theta c_{\vac} / (3/4 - \Lambda_0)$ satisfies
+\[
+  \theta < \frac{7/8}{4/5}\theta \le \alpha_E \le \frac{1}{3/4}\theta = \frac{4}{3}\theta.
+\]
+Setting $r_E = v_E - \alpha_E |b_E\rangle$, we have $r_E(0^K) = 0$ and on $\{x \neq 0^K\}$ the leading $|b_E\rangle$ term cancels identically:
+\[
+  \bigl((H_E - \Lambda_0 I)r_E\bigr)(x) = \alpha_E\, w_4(E)(x).
+\]
+Applying~\eqref{eq:coerce} again yields $\|r_E\|_2^2 \le 25 \cdot 6\alpha_E^2 \theta^2 \le 150 \cdot \frac{16}{9}\theta^4 < (17\theta^2)^2$, proving~(1).
+
+For~(2), let $E, E'$ satisfy $|E| = |E'|$ and $2|E \cap E'| \le |E|$, so $\langle b_E, b_{E'}\rangle = |E \cap E'|/|E| \le 1/2$.
+Then
+\[
+  \|\alpha_E b_E - \alpha_{E'} b_{E'}\|_2^2
+  = \alpha_E^2 + \alpha_{E'}^2 - 2\alpha_E \alpha_{E'} \frac{|E \cap E'|}{|E|}
+  \ge \alpha_E^2 + \alpha_{E'}^2 - \alpha_E \alpha_{E'}
+  \ge \frac{3}{4}\alpha_{E'}^2
+  \ge \frac{3}{4}\theta^2
+  > (0.86\,\theta)^2.
+\]
+By the triangle inequality and~(1),
+\[
+  \|v_E - v_{E'}\|_2
+  \ge 0.86\,\theta - 2 \cdot 17\theta^2
+  = \frac{0.86}{200} - \frac{34}{40000}
+  = \frac{138}{40000} > \frac{1}{300}.
+\]
+Because $v_E(0^K) = v_{E'}(0^K) = 0$, we obtain $\|g_E - g_{E'}\|_2^2 \ge \|v_E - v_{E'}\|_2^2 \ge 1/90{,}000$.
+Finally, $g_E, g_{E'}$ are real unit vectors with
+\[
+  \langle g_E, g_{E'}\rangle
+  = c_{\vac} c_{\vac}' + \langle v_E, v_{E'}\rangle
+  \ge \Bigl(\frac{7}{8}\Bigr)^2 - \frac{1}{1600} > 0,
+\]
+and polarization $2\langle g_E, g_{E'}\rangle = 2 - \|g_E - g_{E'}\|_2^2$ gives
+\[
+  \bigl|\langle g_E, g_{E'}\rangle\bigr|
+  = 1 - \frac{1}{2}\|g_E - g_{E'}\|_2^2
+  \le 1 - \frac{1}{180{,}000}
+  \le 1 - \frac{1}{2{,}000{,}000} = 1 - c_{\ov}.\qedhere
+\]
+\end{proof}
+
+\section{Disjoint-Block Tensor Packing and Super-Exponential Ground-State Code}\label{sec:packing}
+
+Partitioning $[n]$ into pairwise disjoint blocks $B_0, \dots, B_{r-1}$ of lengths $K_b = |B_b| \ge 2$ and placing a block Hamiltonian $H_{E_b}$ on each $B_b$ yields a commuting sum $H = \sum_{b=0}^{r-1} H_{E_b}^{(b)}$.
+Because the block Hamiltonians act on disjoint qubit subsets, $H$ is a $2$-local $n$-qubit Hamiltonian with $M(H) = \sum_{b=0}^{r-1} |E_b|$ genuine two-site flip terms of strength $\le 1$, exact ground energy $\sum_b E_g(H_{E_b})$, unique tensor-product ground state $g = \bigotimes_{b=0}^{r-1} g_{E_b}$, uniform spectral gap $\gamma(H) \ge \gamma_0 = 1/5$ (from summing the positive-semidefinite block gap inequalities $H_{E_b} - \Lambda_{0,b} I \succeq \gamma_0 (I - P_b)$ and noting $\sum_b (I - P_b) \succeq I - \bigotimes_b P_b$), and trivial exact self-simulation via $V_{\mathrm{self}} = I$ ($d_{\anc} = 1$, $a = 1$, $D = 0$, $g = 1$, $\eta = \delta = \varepsilon = w_{\simu} = 0$).
+Moreover, the inner product of two multi-block ground states factors across blocks:
+\[
+  \Bigl|\Bigl\langle \bigotimes_{b} g_{E_b},\; \bigotimes_{b} g_{E_b'}\Bigr\rangle\Bigr|
+  = \prod_{b} \bigl|\langle g_{E_b}, g_{E_b'}\rangle\bigr|.
+\]
+
+To achieve metric entropy $\Theta(M_0(n)\log n)$ bits with superlinear term count $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$ and pairwise ground-state overlap decaying faster than any inverse polynomial in $\log n$, we concatenate two greedy large-alphabet Hamming codes.
+
+\begin{lemma}[Greedy Hamming sphere-packing]\label{lem:hamming}
+Let $L, R, t, q \in \N$ satisfy $1 \le L$, $1 \le R$, $1 \le t \le L$, and
+\[
+  q \cdot 2^L R^{L - t} \le R^L.
+\]
+Then there exists an injection $f \colon [q] \hookrightarrow [R]^L$ such that any two distinct codewords $c_1 \neq c_2$ agree in strictly fewer than $t$ coordinates: $|\{i \in [L] : f(c_1)_i = f(c_2)_i\}| < t$.
+\end{lemma}
+
+\begin{proof}
+For any word $w \in [R]^L$, every word agreeing with $w$ on at least $t$ coordinates agrees with $w$ on some $t$-element subset $T \subseteq [L]$ and is arbitrary on the remaining $L - t$ coordinates.
+The number of such bad words around $w$ is at most $\binom{L}{t} R^{L-t} \le 2^L R^{L-t}$.
+Greedily adding one word at a time for $q$ steps leaves at least $R^L - (q - 1) 2^L R^{L-t} > 0$ available words at each step.
+\end{proof}
+
+\begin{lemma}[Bipartite slot-edge encoding]\label{lem:slot-edge}
+Let $s \ge 2$ and $R \ge 1$ satisfy $R^2 \le s - 1$.
+On the $2s$-vertex set $[2s]$, define the fixed base matching $M_{\mathrm{base}}(s) = \{\{j, s + j\} : j \in [s]\}$, and for each pair $(j, b) \in [s] \times [R]$ and symbol $r \in [R]$, define the off-diagonal bipartite edge
+\[
+  e_{\mathrm{slot}}(j, b; r) = \bigl\{j,\; s + ((j + 1 + b R + r) \bmod s)\bigr\}.
+\]
+For any word $w \in [R]^{sR}$ (indexed by $[s] \times [R]$), set $E(w) = M_{\mathrm{base}}(s) \cup \{e_{\mathrm{slot}}(j, b; w(j, b)) : (j, b) \in [s] \times [R]\}$.
+Then:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $E(w)$ is a valid $2$-uniform edge set on $[2s]$ of exact cardinality $|E(w)| = s + sR$;
+  \item for all $w_1, w_2 \in [R]^{sR}$, $|E(w_1) \cap E(w_2)| = s + |\{p \in [s] \times [R] : w_1(p) = w_2(p)\}|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+As $(b, r)$ ranges over $[R] \times [R]$, the shift $\Delta(b, r) = 1 + b R + r$ ranges injectively over $\{1, 2, \dots, R^2\} \subseteq \{1, \dots, s - 1\}$.
+Thus $(j + \Delta(b, r)) \bmod s \neq j$, so every slot edge is absent from $M_{\mathrm{base}}(s)$, and $(j, b, r) \mapsto e_{\mathrm{slot}}(j, b; r)$ is injective.
+Since $M_{\mathrm{base}}(s)$ covers all $2s$ vertices, $E(w)$ is valid with $|E(w)| = s + sR$, and two slot images intersect precisely at the coordinates where $w_1(p) = w_2(p)$.
+\end{proof}
+
+Now set the packing threshold $N_{\mathrm{pack}} = 2^{64}$, and for every $n \ge N_{\mathrm{pack}}$ define
+\begin{align*}
+  k &= \lfloor \log_2 n\rfloor \ge 64, &
+  s &= \Bigl\lfloor \frac{n - 2}{2k}\Bigr\rfloor, &
+  r_{\mathrm{rem}} &= n - 2 s k, \\
+  R &= \lfloor \sqrt{s - 1}\rfloor, &
+  m_1 &= s R, &
+  M_0(n) &= k(s + m_1) + (r_{\mathrm{rem}} - 1).
+\end{align*}
+(For $n < 4$, we adopt the formal convention $M_0(n) = 0$, code size~$1$, empty Hamiltonian $\mathcal{S}(H_{n,c}) = \varnothing$, and vacuum projector $|\vac\rangle\langle\vac|$; for $4 \le n < N_{\mathrm{pack}}$, we set $M_0(n) = n - 1$ and place a single star graph on $[n]$ with code size~$1$.)
+We partition $[n]$ into $k$ main blocks of size $2s$ and one remainder block of size $r_{\mathrm{rem}} \in [2, 2k + 1]$ equipped with a fixed star graph of $r_{\mathrm{rem}} - 1$ edges.
+Notice that as $n \to \infty$, $s \sim n/(2\log_2 n)$ and $R \sim \sqrt{n/(2\log_2 n)}$, so the explicit formula gives $M_0(n) \sim \frac{n^{3/2}}{2\sqrt{2\log_2 n}} = \Theta\bigl(n^{3/2}/(\log n)^{1/2}\bigr)$.
+
+\begin{proposition}[Super-exponential ground-state packing code]\label{prop:packing}
+For every $n \ge N_{\mathrm{pack}} = 2^{64}$, set $|\mathcal{C}_n| = 2^{\lfloor M_0(n)\lfloor \log_2 n\rfloor / 2048\rfloor}$.
+There exists a family of $2$-local $n$-qubit block Hamiltonians $\{H_{n,c}\}_{c \in \mathcal{C}_n}$ with unique unit ground states $\{g_{n,c}\}_{c \in \mathcal{C}_n}$ such that:
+\begin{enumerate}[leftmargin=1.8em]
+  \item Every $H_{n,c}$ satisfies all structural, gap ($\gamma(H_{n,c}) \ge 1/5$), and exact self-simulation properties of Theorem~\ref{thm:main}(1) with exact term count $M(H_{n,c}) = M_0(n)$.
+  \item $n \le M_0(n) \le n^2$ and $n \cdot 2^{\lfloor k/4\rfloor} \le 8 M_0(n)$; in particular $M_0(n)/n \to +\infty$ as $n \to \infty$.
+  \item For all distinct $c_1 \neq c_2 \in \mathcal{C}_n$,
+  \[
+    \bigl|\langle g_{n, c_1}, g_{n, c_2}\rangle\bigr|
+    \le (1 - c_{\ov})^{\lfloor \lfloor \log_2 n\rfloor / 2\rfloor}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For $n \ge 2^{64}$ we have $k = \lfloor \log_2 n\rfloor \ge 64$, $2k \le 2^{\lfloor k/2\rfloor - 1}$, hence $s \ge 2^{\lfloor k/2\rfloor} + 1$, $R \ge 2^{\lfloor k/4\rfloor} \ge 65536$, $m_1 = sR \ge 65536$, $R^2 \le s - 1$, $n \cdot 2^{\lfloor k/4\rfloor} \le 8 M_0(n)$, and $M_0(n) \le 3 k m_1 \le n^2$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Inner code.} Apply Lemma~\ref{lem:hamming} with length $L = m_1$, alphabet size $R \ge 2^{\lfloor k/4\rfloor}$, agreement bound $t_1 = \lfloor m_1/4\rfloor + 1$, and size $Q_1 = 2^{\lfloor k/8\rfloor \lfloor m_1/4\rfloor}$: since $2^{m_1} Q_1 \le R^{t_1}$, we obtain $Q_1$ words $f_1(a) \in [R]^{m_1}$ with pairwise agreement $< t_1$.
+  By Lemma~\ref{lem:slot-edge}, the corresponding edge sets $E(f_1(a))$ on $[2s]$ have size $s + m_1$ and pairwise intersection at most $s + \lfloor m_1/4\rfloor \le (s + m_1)/2$ (since $2s \le m_1$), so by Proposition~\ref{prop:block-overlap}(2) distinct inner codewords have block ground-state overlap at most $1 - c_{\ov}$.
+  \item \emph{Outer code.} Apply Lemma~\ref{lem:hamming} with length $L = k$, alphabet size $Q_1$, agreement bound $t_2 = k - \lfloor k/2\rfloor$, and size $|\mathcal{C}_n| = 2^{\lfloor M_0(n) k / 2048\rfloor}$: since $M_0(n) \le 3 k m_1$ implies $2^k |\mathcal{C}_n| \le Q_1^{t_2}$, we obtain $|\mathcal{C}_n|$ outer codewords $f_2(c) \in [Q_1]^k$ that differ in at least $\lfloor k/2\rfloor$ of the $k$ main blocks.
+\end{itemize}
+Multiplying the block overlaps across the $k + 1$ blocks (at least $\lfloor k/2\rfloor$ factors bounded by $1 - c_{\ov}$ and the remaining factors bounded by~$1$) yields $|\langle g_{n,c_1}, g_{n,c_2}\rangle| \le (1 - c_{\ov})^{\lfloor k/2\rfloor}$.
+\end{proof}
+
+\section{Lightcones, Active-Register Quantization, and \texorpdfstring{$V_{\free}^\dagger$}{V\_free\^{}dagger} Contraction}\label{sec:net}
+
+We next show that any $\eta$-localized $k_{\simu}$-local diluter with at most $M_{\max}$ terms and interaction-strength bound $J_{\max}$---regardless of its total simulator qudit count $m$ and ancilla dimension $d_{\anc}$---maps any simulated pure ground state $g$ into a finite discrete quantization net whose cardinality depends only on $(n, k_{\simu}, d_{\simu}, a, D, g, M_{\max})$ and the grid resolutions $(G_V, G_H)$.
+
+\begin{lemma}[Coherent-to-incoherent and $\eta$-localization reductions]\label{lem:sim-red}
+Let $P$ be a Hermitian projector on $(\C^2)^{\otimes n}$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item If $(H_{\simu}, V)$ coherently gap-simulates $(H, P, \gamma)$ with incoherence $\varepsilon$ and spread $w_{\simu}$, then $(H_{\simu}, V)$ incoherently gap-simulates $(H, P, \gamma)$ with unfaithfulness at most $\varepsilon$ and spread $w_{\simu}$.
+  \item If $V$ is $\eta$-localized with $(a, D, g)$-localized reference $V_L$ ($\|V - V_L\| \le \eta$) and $(H_{\simu}, V)$ incoherently gap-simulates $(H, P, \gamma)$ with unfaithfulness $\delta$ and spread $w_{\simu}$, then $(H_{\simu}, V_L)$ incoherently gap-simulates $(H, P, \gamma)$ with unfaithfulness $\delta + 2\eta$ and spread $w_{\simu}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), write $Q_{\mathrm{full}} = V(P \otimes I_{\anc})V^\dagger$ and $Q_{\anc} = V(P \otimes P_{\anc})V^\dagger$.
+Since $V^\dagger V = I$ and $P^2 = P$, we have $Q_{\mathrm{full}} Q_{\anc} = Q_{\anc}$, so
+\[
+  P_{\simu} - Q_{\mathrm{full}} P_{\simu} = (I - Q_{\mathrm{full}})(P_{\simu} - Q_{\anc}),
+\]
+whence $\|P_{\simu} - Q_{\mathrm{full}} P_{\simu}\| \le \|I - Q_{\mathrm{full}}\|\,\|P_{\simu} - Q_{\anc}\| \le \varepsilon$ (sharpening the general-isometry bound $\delta \le 2\varepsilon$ of~\cite[Appendix~A.1, eq.~(A.1)]{AharonovZhou2018ArXiv} to the unitary-case constant~1 of~\cite[eq.~(A.2)]{AharonovZhou2018ArXiv}).
+For~(2), writing $P_K = P \otimes I_{\anc}$, the identity
+\[
+  P_{\simu} - V_L P_K V_L^\dagger P_{\simu}
+  = (P_{\simu} - V P_K V^\dagger P_{\simu})
+    + (V - V_L) P_K V^\dagger P_{\simu}
+    + V_L P_K (V - V_L)^\dagger P_{\simu}
+\]
+and $\|P_K\|, \|P_{\simu}\|, \|V^\dagger\|, \|V_L\| \le 1$ give $\|P_{\simu} - V_L P_K V_L^\dagger P_{\simu}\| \le \delta + 2\eta$.
+\end{proof}
+
+\begin{lemma}[Circuit lightcones and local ancilla dimension bound]\label{lem:lightcone-anc}
+Fix $d_{\simu} \ge 2$ and $g \ge 1$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item If $U$ is a depth-$D$ $g$-local unitary circuit on $m$ qudits and $A$ is supported on $X \subseteq [m]$, then $U^\dagger A U$ is supported on a subset $Y \subseteq [m]$ with $|Y| \le |X|\, g^D$.
+  \item For any isometry $V \colon \C^C \to \C^R$ between finite-dimensional spaces, $|C| \le |R|$. In particular, every block isometry $V_i \colon \C^2 \otimes \C^{d_{A,i}} \to (\C^{d_{\simu}})^{\otimes |S_i|}$ with $|S_i| \le a$ satisfies $2 d_{A,i} \le d_{\simu}^{|S_i|} \le d_{\simu}^a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), in a single disjoint $g$-local unitary layer $L = \prod_j U_j$, every gate $U_j$ whose support $T_j$ is disjoint from $X$ commutes with $A$ and cancels against $U_j^\dagger$.
+At most $|X|$ disjoint gates touch $X$, each adding at most $g - 1$ new wires outside $X$, so the support grows to size at most $|X| + |X|(g - 1) = |X| g$; induction over $D$ layers yields $|Y| \le |X| g^D$.
+For~(2), $V^\dagger V = I_C$ and $\|V V^\dagger\| \le 1$ give $|C| = \Tr(V^\dagger V) = \Tr(V V^\dagger) \le |R|$.
+\end{proof}
+
+\begin{lemma}[Rayleigh ground-state perturbation bound]\label{lem:rayleigh}
+Let $P_{\simu}$ be a quasi-groundspace projector of $H_{\simu}$ with quasi-spectral gap $\gamma > 0$ and energy spread $w_{\simu} \in [0, 1)$, let $Q$ be a Hermitian projector satisfying $\|P_{\simu} - Q P_{\simu}\| \le \delta'$, and let $\phi$ be a unit vector with $\langle \phi, (H_{\simu} - E_g(H_{\simu})I)\phi\rangle \le 2\kappa$ ($\kappa \ge 0$).
+Then
+\[
+  \|Q\phi\|_2 \ge 1 - \delta' - 2\sqrt{\frac{2\kappa}{\gamma}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\Delta H = H_{\simu} - E_g(H_{\simu}) I \succeq 0$ and decompose $\phi = u + v$ with $u = P_{\simu}\phi$ and $v = (I - P_{\simu})\phi$.
+Since $[H_{\simu}, P_{\simu}] = 0$ and $P_{\simu}\Delta H P_{\simu} \succeq 0$, the quasi-groundspace gap condition yields
+\[
+  \gamma \|v\|_2^2 \le \langle v, \Delta H v\rangle \le \langle \phi, \Delta H \phi\rangle \le 2\kappa,
+\]
+so $\|v\|_2 \le \sqrt{2\kappa/\gamma}$ and $\|u\|_2 \ge 1 - \|v\|_2$.
+Since $u = P_{\simu} u$,
+\[
+  \|Q u\|_2 \ge \|u\|_2 - \|(P_{\simu} - Q P_{\simu})u\|_2 \ge (1 - \delta')\|u\|_2 \ge 1 - \delta' - \|v\|_2,
+\]
+and $\|Q\phi\|_2 \ge \|Q u\|_2 - \|Q v\|_2 \ge \|Q u\|_2 - \|v\|_2 \ge 1 - \delta' - 2\sqrt{2\kappa/\gamma}$.
+\end{proof}
+
+Now fix integers $n, k_{\simu} \ge 1$, $d_{\simu} \ge 2$, $a \ge 1$, $D \ge 0$, $g \ge 1$, $M_{\max} \ge 0$, and grid resolutions $G_V, G_H \ge 1$.
+Set $\hat{k} = k_{\simu} g^D$ and $N_{\mathrm{wire}} = a n + \hat{k} M_{\max}$.
+Define the finite discrete \emph{active-register quantization net}
+\[
+  \mathcal{N} = \bigsqcup_{N_{\act} = 0}^{N_{\mathrm{wire}}} \mathcal{N}_{N_{\act}},
+\]
+where a point $\mathrm{pt} \in \mathcal{N}_{N_{\act}}$ specifies:
+\begin{itemize}[leftmargin=1.5em]
+  \item for each $i \in [n]$, a decoded block support $S'_i \subseteq [N_{\act}]$ of size $\le a$ (via $a$ optional wire indices in $[N_{\act}]$), a local ancilla dimension $d_{A,i} \in \{0, \dots, d_{\simu}^a\}$, and a $(d_{\simu}^a \times d_{\simu}^a)$ complex grid table with entries in $\{-G_V, \dots, G_V\}^2$; whenever $2 d_{A,i} \le d_{\simu}^{|S'_i|}$, the top-left submatrix of this table decodes to a matrix $M_i \colon \C^2 \otimes \C^{d_{A,i}} \to (\C^{d_{\simu}})^{\otimes |S'_i|}$ with entries in $[-1, 1] + i[-1, 1]$, which we radially clamp to $B_i = (\max(1, \|M_i\|))^{-1} M_i$ so $\|B_i\| \le 1$;
+  \item for each $t \in [M_{\max}]$, a decoded lightcone support $Y'_t \subseteq [N_{\act}]$ of size $\le \hat{k}$ and a $(d_{\simu}^{\hat{k}} \times d_{\simu}^{\hat{k}})$ complex grid table with entries in $\{-G_H, \dots, G_H\}^2$ encoding a Hermitian-symmetrized matrix $\tilde{A}_t = \frac{1}{2}(M_t + M_t^\dagger)$ at scale $J_{\max}$.
+\end{itemize}
+Counting each factor directly gives the net cardinality bound
+\begin{equation}\label{eq:net-card}
+  |\mathcal{N}|
+  \le (N_{\mathrm{wire}} + 1)^{1 + a n + \hat{k} M_{\max}}\,
+      (d_{\simu}^a + 1)^n\,
+      (2 G_V + 1)^{2 d_{\simu}^{2a} n}\,
+      (2 G_H + 1)^{2 d_{\simu}^{2\hat{k}} M_{\max}}.
+\end{equation}
+
+For any net point $\mathrm{pt} \in \mathcal{N}_{N_{\act}}$ and scale $J_{\max} > 0$, define the active-register net Hamiltonian $H_{\act}^{\net}(\mathrm{pt}) = \sum_{t=0}^{M_{\max}-1} \tilde{A}_t \otimes I_{(Y'_t)^c}$ on $(\C^{d_{\simu}})^{\otimes N_{\act}}$ and choose a canonical unit ground eigenvector $\phi_{\act}(\mathrm{pt})$ of $H_{\act}^{\net}(\mathrm{pt})$.
+Whenever $\mathrm{pt}$ is \emph{well-formed} (the supports $S'_0, \dots, S'_{n-1}$ are pairwise disjoint and $2 d_{A,i} \le d_{\simu}^{|S'_i|}$ for all~$i$), define the block-tensor contraction
+\[
+  W_{\net}(\mathrm{pt})
+  = \Bigl(\bigotimes_{i=0}^{n-1} B_i\Bigr) \otimes I_{S_{\mathrm{sys}}^{\prime c}}
+  \colon (\C^2)^{\otimes n} \otimes \Bigl(\bigotimes_{i=0}^{n-1} \C^{d_{A,i}}\Bigr) \otimes (\C^{d_{\simu}})^{\otimes |S_{\mathrm{sys}}^{\prime c}|}
+  \longrightarrow (\C^{d_{\simu}})^{\otimes N_{\act}},
+\]
+where $S'_{\mathrm{sys}} = \bigcup_{i=0}^{n-1} S'_i$.
+Since $\|B_i\| \le 1$ for every $i$, $\|W_{\net}(\mathrm{pt})\| \le 1$.
+Indexing the ancilla-and-off-block sample basis by $p = (\alpha_{\mathrm{sys}}, r_{\mathrm{off}}) \in \mathcal{I}(\mathrm{pt}) = (\prod_{i=0}^{n-1} [d_{A,i}]) \times [d_{\simu}]^{[N_{\act}] \setminus S'_{\mathrm{sys}}}$, define the decoded $n$-qubit vector family $\{\psi_{\mathrm{pt}, p}\}_{p \in \mathcal{I}(\mathrm{pt})}$ by
+\[
+  \psi_{\mathrm{pt}, p}(x) = \bigl(W_{\net}(\mathrm{pt})^\dagger \phi_{\act}(\mathrm{pt})\bigr)(x, \alpha_{\mathrm{sys}}, r_{\mathrm{off}})
+\]
+when $\mathrm{pt}$ is well-formed, and $\psi_{\mathrm{pt}, p} = 0$ otherwise.
+Because $\|\phi_{\act}(\mathrm{pt})\|_2 = 1$ and $\|W_{\net}(\mathrm{pt})^\dagger\| \le 1$ whenever $\mathrm{pt}$ is well-formed (while the sum is $0$ for ill-formed points), every net point $\mathrm{pt} \in \mathcal{N}$ satisfies the universal energy-normalization bound
+\begin{equation}\label{eq:net-decoded-norm}
+  \sum_{p \in \mathcal{I}(\mathrm{pt})} \|\psi_{\mathrm{pt}, p}\|_2^2 \le 1
+\end{equation}
+(with equality to $\|W_{\net}(\mathrm{pt})^\dagger \phi_{\act}(\mathrm{pt})\|_2^2$ on well-formed points).
+
+\begin{proposition}[Active-register quantization and $V_{\free}^\dagger$ elimination]\label{prop:net-decode}
+Under the hypotheses above, let $g \in (\C^2)^{\otimes n}$ be a unit vector ($\|g\|_2 = 1$), suppose $H_{\simu}$ is a $k_{\simu}$-local Hamiltonian on $m$ qudits of dimension $d_{\simu}$ with $M(H_{\simu}) \le M_{\max}$ and strength bound $J_{\max} > 0$, and let $V_L = U V_{\mathrm{block}}$ be an $(a, D, g)$-localized encoding ($d_{\anc} \ge 1$) such that $(H_{\simu}, V_L)$ incoherently gap-simulates $(H, |g\rangle\langle g|, \gamma)$ with unfaithfulness $\delta'$ and spread $w_{\simu}$.
+Set
+\[
+  \kappa = M_{\max} \cdot \frac{2 d_{\simu}^{\hat{k}} J_{\max}}{G_H}, \qquad
+  \varepsilon_V = \frac{4 d_{\simu}^a}{G_V}.
+\]
+Then there exists a net point $\mathrm{pt} \in \mathcal{N}$ such that
+\[
+  \Bigl(\sum_{p \in \mathcal{I}(\mathrm{pt})} \bigl|\langle g, \psi_{\mathrm{pt}, p}\rangle\bigr|^2\Bigr)^{1/2}
+  \ge 1 - \delta' - 2\sqrt{\frac{2\kappa}{\gamma}} - n\varepsilon_V.
+\]
+\end{proposition}
+
+\begin{proof}
+Conjugate $H_{\simu}$ by the depth-$D$ $g$-local unitary $U^\dagger$: by Lemma~\ref{lem:lightcone-anc}(1), $U^\dagger H_{\simu} U = \sum_{t=0}^{M_{\max}-1} A_t \otimes I_{Y_t^c}$ (padding unused slots with $0$), where each $Y_t \subseteq [m]$ has $|Y_t| \le \hat{k}$ and each $A_t$ is Hermitian with $\|A_t\| \le J_{\max}$.
+Let $\mathrm{Active} = \bigl(\bigcup_{i=0}^{n-1} S_i\bigr) \cup \bigl(\bigcup_{t=0}^{M_{\max}-1} Y_t\bigr) \subseteq [m]$, so $N_{\act} = |\mathrm{Active}| \le a n + \hat{k} M_{\max} = N_{\mathrm{wire}}$, and relabel $\mathrm{Active} \simeq [N_{\act}]$, yielding supports $S'_i, Y'_t \subseteq [N_{\act}]$ and $2 d_{A,i} \le d_{\simu}^{|S'_i|} \le d_{\simu}^a$ by Lemma~\ref{lem:lightcone-anc}(2).
+
+Quantizing each matrix entry on a uniform grid of step $R_{\max}/G$ approximates any complex entry of norm $\le R_{\max}$ to error $2 R_{\max}/G$, hence approximates any $(D_{\max} \times D_{\max})$ matrix in operator norm (via Frobenius norm) to error $2 D_{\max} R_{\max} / G$.
+Thus there is a well-formed net point $\mathrm{pt} \in \mathcal{N}_{N_{\act}}$ whose symmetrized terms satisfy $\|A_t - \tilde{A}_t\| \le 2 d_{\simu}^{\hat{k}} J_{\max} / G_H$ (giving $\|H_{\act} - H_{\act}^{\net}(\mathrm{pt})\| \le \kappa$, where $H_{\act}$ is the restriction of $U^\dagger H_{\simu} U$ to $\mathrm{Active}$) and whose radially clamped block contractions $B_i$ satisfy $\|V'_i - B_i\| \le 2 \cdot (2 d_{\simu}^a / G_V) = \varepsilon_V$ (since radial clamping doubles the approximation error at most once: $\|V'_i - B_i\| \le \|V'_i - M_i\| + \|M_i - B_i\| \le 2\|V'_i - M_i\|$).
+
+Lift the canonical ground eigenvector $\phi_{\act} = \phi_{\act}(\mathrm{pt})$ to the full $m$-qudit space by tensoring with a fixed computational basis word $z_0$ on $[m] \setminus \mathrm{Active}$: $\phi_{\mathrm{full}} = \phi_{\act} \otimes |z_0\rangle$.
+Because $U^\dagger H_{\simu} U = H_{\act} \otimes I_{\mathrm{Active}^c}$, we have $E_g(H_{\simu}) = E_g(H_{\act})$ and
+\[
+  \bigl\langle U\phi_{\mathrm{full}}, (H_{\simu} - E_g(H_{\simu}) I) U\phi_{\mathrm{full}}\bigr\rangle
+  = \bigl\langle \phi_{\act}, (H_{\act} - E_g(H_{\act}) I) \phi_{\act}\bigr\rangle
+  \le 2\bigl\|H_{\act} - H_{\act}^{\net}(\mathrm{pt})\bigr\|
+  \le 2\kappa.
+\]
+Applying Lemma~\ref{lem:rayleigh} to $Q_L = V_L(|g\rangle\langle g| \otimes I_{\anc})V_L^\dagger = U Q_{\mathrm{block}} U^\dagger$ at the unit vector $U\phi_{\mathrm{full}}$ yields
+\begin{equation}\label{eq:qblock-low}
+  \|Q_{\mathrm{block}} \phi_{\mathrm{full}}\|_2
+  = \|Q_L U\phi_{\mathrm{full}}\|_2
+  \ge 1 - \delta' - 2\sqrt{\frac{2\kappa}{\gamma}}.
+\end{equation}
+Now comes the key step eliminating the arbitrary free-ancilla isometry $V_{\free}$ without quantizing it.
+Expanding $\|Q_{\mathrm{block}} \phi_{\mathrm{full}}\|_2^2 = \sum_{\alpha_{\mathrm{sys}}} \sum_{\beta_{\free} \in [d_{\free}]} \bigl|\sum_x \overline{g(x)}\,(V_{\mathrm{block}}^\dagger \phi_{\mathrm{full}})(x, \alpha_{\mathrm{sys}}, \beta_{\free})\bigr|^2$ and using the support structure $\phi_{\mathrm{full}} = \phi_{\act} \otimes |z_0\rangle$, each word $r_{\mathrm{off}} \in [d_{\simu}]^{[N_{\act}] \setminus S'_{\mathrm{sys}}}$ embeds injectively into a free-register word $w_{\free}(r_{\mathrm{off}}) \in [d_{\simu}]^{S_{\free}}$ (filling sites outside $\mathrm{Active}$ by~$z_0$).
+Writing $W_{\mathrm{true}} = \bigl(\bigotimes_i V'_i\bigr) \otimes I_{S_{\mathrm{sys}}^{\prime c}}$ and $\psi_{\mathrm{true}, p}(x) = (W_{\mathrm{true}}^\dagger \phi_{\act})(x, p)$, we obtain for every $\alpha_{\mathrm{sys}}$ and $\beta_{\free}$:
+\begin{align*}
+  \sum_{x} \overline{g(x)}\,(V_{\mathrm{block}}^\dagger \phi_{\mathrm{full}})(x, \alpha_{\mathrm{sys}}, \beta_{\free})
+  &= \sum_{r_{\mathrm{off}}} \overline{V_{\free}(w_{\free}(r_{\mathrm{off}}), \beta_{\free})}\, \langle g, \psi_{\mathrm{true}, (\alpha_{\mathrm{sys}}, r_{\mathrm{off}})}\rangle \\
+  &= \bigl(V_{\free}^\dagger c_{\alpha_{\mathrm{sys}}}\bigr)(\beta_{\free}),
+\end{align*}
+where $c_{\alpha_{\mathrm{sys}}}$ is supported on the injective image $\{w_{\free}(r_{\mathrm{off}})\}$ with entries $\langle g, \psi_{\mathrm{true}, (\alpha_{\mathrm{sys}}, r_{\mathrm{off}})}\rangle$.
+Since $\|V_{\free}^\dagger\| \le 1$, summing over $\beta_{\free}$ and then over $\alpha_{\mathrm{sys}}$ gives
+\[
+  \|Q_{\mathrm{block}} \phi_{\mathrm{full}}\|_2^2
+  \le \sum_{\alpha_{\mathrm{sys}}} \|c_{\alpha_{\mathrm{sys}}}\|_2^2
+  = \sum_{p \in \mathcal{I}(\mathrm{pt})} \bigl|\langle g, \psi_{\mathrm{true}, p}\rangle\bigr|^2.
+\]
+Finally, telescoping across the $n$ disjoint blocks gives $\|W_{\mathrm{true}} - W_{\net}(\mathrm{pt})\| \le \sum_{i=0}^{n-1} \|V'_i - B_i\| \le n\varepsilon_V$, whence the $\ell^2(\mathcal{I}(\mathrm{pt}))$ distance between the vectors $p \mapsto \langle g, \psi_{\mathrm{true}, p}\rangle$ and $p \mapsto \langle g, \psi_{\mathrm{pt}, p}\rangle$ is at most $\|(W_{\mathrm{true}} - W_{\net}(\mathrm{pt}))^\dagger \phi_{\act}\|_2 \le n\varepsilon_V$.
+Combining this with~\eqref{eq:qblock-low} by the triangle inequality completes the proof.
+\end{proof}
+
+\section{Bessel--Selberg Collision Bound and Multi-Scale Diagonalization}\label{sec:diag}
+
+To turn Proposition~\ref{prop:net-decode} into a counting contradiction against the packing code of Proposition~\ref{prop:packing}, we bound how many nearly orthogonal ground states can simultaneously have large squared overlap with a single net point's decoded family $\{\psi_{\mathrm{pt}, p}\}$.
+
+\begin{lemma}[Bessel--Selberg Gram collision bound]\label{lem:gram}
+Let $\{\psi_j\}_{j \in \mathcal{I}}$ be a finite family of vectors in $\C^B$ satisfying $\sum_{j \in \mathcal{I}} \|\psi_j\|_2^2 \le 1$, and let $g_1, \dots, g_K \in \C^B$ be unit vectors with pairwise overlap $|\langle g_u, g_v\rangle| \le \eta_{\ov}$ for all $u \neq v$ ($\eta_{\ov} \ge 0$).
+If $\sum_{j \in \mathcal{I}} |\langle g_u, \psi_j\rangle|^2 \ge \tau_0$ for every $u \in \{1, \dots, K\}$, then
+\[
+  K \tau_0 \le 1 + K \eta_{\ov}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $j \in \mathcal{I}$, set $\alpha_u = \langle g_u, \psi_j\rangle$, $S_j = \sum_{u=1}^K |\alpha_u|^2$, and $\Phi_j = \sum_{u=1}^K \alpha_u g_u$.
+Then $\langle \Phi_j, \psi_j\rangle = S_j$, so Cauchy--Schwarz gives $S_j^2 \le \|\Phi_j\|_2^2 \|\psi_j\|_2^2$.
+Expanding $\|\Phi_j\|_2^2$ and using Cauchy--Schwarz $(\sum_u |\alpha_u|)^2 \le K S_j$,
+\[
+  \|\Phi_j\|_2^2
+  = \sum_{u,v=1}^K \overline{\alpha_u}\alpha_v \langle g_u, g_v\rangle
+  \le S_j + \eta_{\ov} \Bigl(\sum_{u=1}^K |\alpha_u|\Bigr)^2
+  \le (1 + K\eta_{\ov}) S_j.
+\]
+If $S_j = 0$, then $S_j \le (1 + K\eta_{\ov})\|\psi_j\|_2^2$ holds trivially; if $S_j > 0$, dividing $S_j^2 \le (1 + K\eta_{\ov}) S_j \|\psi_j\|_2^2$ by $S_j$ yields $S_j \le (1 + K\eta_{\ov}) \|\psi_j\|_2^2$ for every $j \in \mathcal{I}$.
+Summing over $j \in \mathcal{I}$ and using $\sum_j \|\psi_j\|_2^2 \le 1$ yields $K\tau_0 \le \sum_{u=1}^K \sum_j |\langle g_u, \psi_j\rangle|^2 = \sum_j S_j \le 1 + K\eta_{\ov}$.
+\end{proof}
+
+We now assemble a countable family of diagonalization levels indexed by integers $b \ge 2$.
+For each $b \ge 2$ and $n \in \N$, define
+\begin{align*}
+  \hat{k}_{\max}(b) &= b \cdot b^b, &
+  e_H(b) &= \hat{k}_{\max}(b) + 2 b^{2\hat{k}_{\max}(b)} + 1, \\
+  r_{\mathrm{dil}}(b) &= 16384(b + 3) e_H(b), &
+  M_{\max}(b, n) &= \Bigl\lfloor \frac{M_0(n)}{r_{\mathrm{dil}}(b)}\Bigr\rfloor, \\
+  J_{\max}(b, n) &= b\, n^b, &
+  G_V(b, n) &= 16 b \cdot b^b n + 1, \\
+  G_H(b, n) &= 1280 b^3 b^{\hat{k}_{\max}(b)} n^{b+2} + 1.
+\end{align*}
+Let $\mathrm{Box}_b = \{0, \dots, b\}^5$, and call a tuple $\mathrm{tup} = (k_{\simu}, d_{\simu}, a, D, g) \in \mathrm{Box}_b$ \emph{valid} if $k_{\simu} \ge 1$, $d_{\simu} \ge 2$, $a \ge 1$, $g \ge 1$.
+For each valid $\mathrm{tup} \in \mathrm{Box}_b$, let $\mathrm{Bad}_{b,\mathrm{tup}}(n) \subseteq \mathcal{C}_n$ be the set of codewords $c \in \mathcal{C}_n$ for which there exist $m \in \N$, $d_{\anc} \ge 1$, $w_{\simu} \in \R$, a $k_{\simu}$-local $d_{\simu}$-qudit Hamiltonian $H_{\simu}$ with $M(H_{\simu}) \le M_{\max}(b, n)$ and strength bound $J_{\max}(b, n)$, and an $(a, D, g)$-localized encoding $V_L$ incoherently gap-simulating $(H_{n,c}, |g_{n,c}\rangle\langle g_{n,c}|, \gamma(H_{n,c}))$ at unfaithfulness $1 - 1/b$ and spread $w_{\simu}$; for invalid tuples $\mathrm{tup} \in \mathrm{Box}_b$, set $\mathrm{Bad}_{b,\mathrm{tup}}(n) = \varnothing$.
+Set $\mathrm{Bad}_b(n) = \bigcup_{\mathrm{tup} \in \mathrm{Box}_b} \mathrm{Bad}_{b,\mathrm{tup}}(n)$.
+
+\begin{proposition}[Level-$b$ bad-codeword bound]\label{prop:level-bound}
+For every integer $b \ge 2$, there exists a threshold $N_{\mathrm{level}}(b) \ge N_{\mathrm{pack}}$ such that for all $n \ge N_{\mathrm{level}}(b)$,
+\[
+  |\mathrm{Bad}_b(n)| \cdot 2^b \le |\mathcal{C}_n|.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $b \ge 2$ and $n \ge N_{\mathrm{pack}}$, and consider any valid tuple $\mathrm{tup} = (k_{\simu}, d_{\simu}, a, D, g) \in \mathrm{Box}_b$.
+Then $\hat{k} = k_{\simu} g^D \le \hat{k}_{\max}(b)$ and $d_{\simu}^a \le b^b$.
+By the definitions of $G_V(b, n)$ and $G_H(b, n)$ and the bounds $M_{\max}(b, n) \le M_0(n) \le n^2$ and $\gamma(H_{n,c}) \ge \gamma_0 = 1/5$:
+\[
+  n\varepsilon_V = n \cdot \frac{4 d_{\simu}^a}{G_V(b, n)} \le \frac{1}{4b}, \qquad
+  2\sqrt{\frac{2\kappa}{\gamma(H_{n,c})}}
+  \le 2\sqrt{10\kappa}
+  \le 2\sqrt{\frac{1}{64 b^2}} = \frac{1}{4b}.
+\]
+Hence by Proposition~\ref{prop:net-decode}, every codeword $c \in \mathrm{Bad}_{b,\mathrm{tup}}(n)$ lands in the heavy fiber
+\[
+  F_b(\mathrm{pt})
+  = \Bigl\{c \in \mathcal{C}_n : \sum_{p \in \mathcal{I}(\mathrm{pt})} \bigl|\langle g_{n,c}, \psi_{\mathrm{pt}, p}\rangle\bigr|^2 \ge \frac{1}{4 b^2}\Bigr\}
+\]
+of some net point $\mathrm{pt} \in \mathcal{N}$ (since $1 - (1 - 1/b) - 1/(4b) - 1/(4b) = 1/(2b)$).
+
+Choose $N_{\ov}(b) = 2^{2 L_{\ov}(b)}$ large enough that $(1 - c_{\ov})^{\lfloor \lfloor \log_2 n\rfloor / 2\rfloor} \le 1/(8 b^2)$ for all $n \ge N_{\ov}(b)$.
+For $n \ge \max(N_{\mathrm{pack}}, N_{\ov}(b))$, applying Lemma~\ref{lem:gram} with~\eqref{eq:net-decoded-norm}, $\tau_0 = 1/(4 b^2)$, and $\eta_{\ov} = (1 - c_{\ov})^{\lfloor \lfloor \log_2 n\rfloor / 2\rfloor} \le 1/(8 b^2)$ gives
+\[
+  |F_b(\mathrm{pt})| \cdot \frac{1}{8 b^2}
+  \le |F_b(\mathrm{pt})| \cdot (\tau_0 - \eta_{\ov}) \le 1,
+  \qquad\text{so}\qquad |F_b(\mathrm{pt})| \le 8 b^2.
+\]
+Next, for $n \ge N_{\mathrm{base}}(b) = 2560 b^3 b^{\hat{k}_{\max}(b)} + 32 b \cdot b^b + b + \hat{k}_{\max}(b) + 10$, each base in~\eqref{eq:net-card} ($N_{\mathrm{wire}} + 1$, $d_{\simu}^a + 1$, $2 G_V(b,n) + 1$, and $2 G_H(b,n) + 1$) is at most $n^{b+3} \le 2^{2(b+3)\lfloor \log_2 n\rfloor}$, yielding
+\[
+  |\mathcal{N}| \le 2^{2(b+3)\lfloor \log_2 n\rfloor \cdot E_{\max}},
+  \qquad
+  E_{\max} = \bigl(2 + b + 2 b^{2b}\bigr) n + e_H(b) M_{\max}(b, n).
+\]
+Summing over all $(b + 1)^5$ tuples in $\mathrm{Box}_b$ and multiplying by $2^b$, with $C_{\mathrm{outer}} = (b + 1)^5 (8 b^2) 2^b$ and $C_n = 2(b + 3)(2 + b + 2 b^{2b})$, we obtain
+\[
+  |\mathrm{Bad}_b(n)| \cdot 2^b
+  \le C_{\mathrm{outer}}\, 2^{2(b+3)\lfloor \log_2 n\rfloor E_{\max}}
+  \le 2^{C_{\mathrm{outer}} + C_n n \lfloor \log_2 n\rfloor + 2(b+3) e_H(b) M_{\max}(b, n) \lfloor \log_2 n\rfloor}.
+\]
+Because $r_{\mathrm{dil}}(b) = 16384(b + 3) e_H(b)$, the $M_{\max}$ term in the exponent satisfies
+\[
+  2(b + 3) e_H(b) M_{\max}(b, n) \lfloor \log_2 n\rfloor
+  \le \frac{M_0(n) \lfloor \log_2 n\rfloor}{8192}.
+\]
+Because $M_0(n)/n \to +\infty$ (Proposition~\ref{prop:packing}(2)), there exists $N_{\mathrm{lin}}(b)$ such that $8192(C_{\mathrm{outer}} + C_n + 1) n \le M_0(n)$ for all $n \ge N_{\mathrm{lin}}(b)$, making $C_{\mathrm{outer}} + C_n n \lfloor \log_2 n\rfloor \le M_0(n)\lfloor \log_2 n\rfloor / 8192$ as well.
+Thus for all $n \ge N_{\mathrm{level}}(b) = \max\{N_{\mathrm{pack}}, N_{\ov}(b), N_{\mathrm{lin}}(b), N_{\mathrm{base}}(b)\}$, the total exponent is at most $\lfloor M_0(n)\lfloor \log_2 n\rfloor / 2048\rfloor$, so $|\mathrm{Bad}_b(n)| \cdot 2^b \le |\mathcal{C}_n|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each $n \in \N$, define the finite set of active levels $\mathrm{Active}(n) = \{b \in \{2, \dots, n\} : N_{\mathrm{level}}(b) \le n\}$.
+By Proposition~\ref{prop:level-bound}, noting that $\sum_{b=2}^{n} 2^{-b} = \frac{1}{2} - 2^{-n}$ for $n \ge 2$ (and $0$ for $n < 2$),
+\[
+  \Bigl|\bigcup_{b \in \mathrm{Active}(n)} \mathrm{Bad}_b(n)\Bigr|
+  \le \sum_{b \in \mathrm{Active}(n)} |\mathrm{Bad}_b(n)|
+  \le |\mathcal{C}_n| \sum_{b=2}^{n} 2^{-b}
+  \le \frac{1}{2}|\mathcal{C}_n|
+  < |\mathcal{C}_n|.
+\]
+Hence for every $n \in \N$ there exists a codeword $c^*(n) \in \mathcal{C}_n \setminus \bigcup_{b \in \mathrm{Active}(n)} \mathrm{Bad}_b(n)$.
+Set $H(n) = H_{n, c^*(n)}$ and $P(n) = |g_{n, c^*(n)}\rangle\langle g_{n, c^*(n)}|$.
+Parts~(1) and~(2) of Theorem~\ref{thm:main} follow immediately from Proposition~\ref{prop:packing} (together with the single-block star construction for $4 \le n < N_{\mathrm{pack}}$ and the $n < 4$ convention).
+
+For part~(3), fix $k_{\simu} \ge 1$, $d_{\simu} \ge 2$, $a \ge 1$, $D \ge 0$, $g \ge 1$, $p_J \ge 0$, $C_J > 0$, $w_{\simu} \in [0, 1)$, $\eta, \delta, \varepsilon \ge 0$ with $\mu = \max(\delta + 2\eta, \varepsilon + 2\eta) < 1$, and $M(n)/M_0(n) \to 0$.
+Choose integers $b_{\mathrm{err}} > 1/(1 - \mu)$ and $b_J \ge C_J$, and set
+\[
+  b = \max\{2, k_{\simu}, d_{\simu}, a, D, g, p_J, b_{\mathrm{err}}, b_J\}.
+\]
+Then $\mathrm{tup} = (k_{\simu}, d_{\simu}, a, D, g)$ is a valid tuple in $\mathrm{Box}_b$, $\delta + 2\eta \le 1 - 1/b$, $\varepsilon + 2\eta \le 1 - 1/b$, and $C_J n^{p_J} \le b n^b = J_{\max}(b, n)$ for all $n \ge 1$.
+Since $M(n)/M_0(n) \to 0$, there exists $N_M$ such that $M(n)/M_0(n) < 1/r_{\mathrm{dil}}(b)$, hence $M(n) \le M_{\max}(b, n)$, for all $n \ge N_M$.
+Put $n_0 = \max\{N_{\mathrm{pack}}, b, N_{\mathrm{level}}(b), N_M\}$.
+For any $n \ge n_0$, we have $b \in \mathrm{Active}(n)$, so $c^*(n) \notin \mathrm{Bad}_b(n)$.
+If any $k_{\simu}$-local $d_{\simu}$-qudit Hamiltonian $H_{\simu}$ with $M(H_{\simu}) \le M(n)$ and strength bound $C_J n^{p_J}$ together with an $\eta$-localized encoding $V$ incoherently gap-simulated $(H(n), P(n), \gamma(H(n)))$ at unfaithfulness $\delta$ (or coherently at incoherence $\varepsilon$), then Lemma~\ref{lem:sim-red} would produce an $(a, D, g)$-localized encoding $V_L$ incoherently gap-simulating $(H(n), P(n), \gamma(H(n)))$ at unfaithfulness $1 - 1/b$, forcing $c^*(n) \in \mathrm{Bad}_{b, \mathrm{tup}}(n) \subseteq \mathrm{Bad}_b(n)$, a contradiction.
+\end{proof}
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization consists of 6 Lean~4 modules totaling 9,287 lines under \lean{TruthMines/Results/HamiltonianDilutionImpossibility/} at pinned commit \lean{f1b5101d7e0d236504751bd94e6ba7dd5c6cbef2} (package Git tree hash \lean{80b908a97ffc0f1c201f476636f3b7ecf08bbf39}) on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+
+\paragraph{Verification summary.}
+Clean verification in an isolated detached worktree at commit \lean{f1b5101d7e0d236504751bd94e6ba7dd5c6cbef2} built \lean{TruthMines.Results.HamiltonianDilutionImpossibility.Solution} (3,166 Lake jobs, zero errors, and zero warnings).
+The compiled-environment checker \lean{tools/verify_lean.py} run with \lean{--compiled} and \lean{--require-compiled} over all 9 modules at the same pinned commit (the 6 package modules plus \lean{Stinespring.lean} in the primary run, and the remaining 2 direct external \lean{TruthMines.Core.*} imports \lean{InterpolationVariational.lean} and \lean{SupportCalculus.lean} in a companion run at the same commit) passed with \texttt{mode: lake-compiled} on every file, auditing 174 non-private compiled theorem declarations (151 in the 6 package modules and 23 in the 3 direct external imports, counting Lean-generated structure projections and injectivity lemmas alongside user-declared theorems) with zero errors, zero missing axiom reports, and zero disallowed axioms; module-private helper lemmas are kernel-checked during \texttt{lake build}, and every internal lemma used in the proof of an audited exported theorem is covered transitively by its axiom check.
+Running \texttt{\#print axioms} on \lean{impossibility_of_constant_unfaithfulness_quantum_dilution} in \lean{Solution.lean} confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations in \lean{TruthMines/Results/HamiltonianDilutionImpossibility/}.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.41\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module} & \textbf{Lean Declaration} \\
+\midrule
+Defs.~\ref{def:local-ham}--\ref{def:localized} & \lean{Statement.lean} (321 lines) & \lean{LocalHamiltonian}, \lean{HasSimultaneousSiteFlip}, \lean{groundEnergy}, \lean{spectralGap}, \lean{IsQuasiGroundspace}, \lean{CoherentGapSimulates}, \lean{IncoherentGapSimulates}, \lean{IsBlockIsometricEncoding}, \lean{IsLocalizedEncoding}, \lean{IsEtaLocalizedEncoding} \\
+Theorem~\ref{thm:main} & \lean{Statement.lean}, \lean{Solution.lean} (17 lines) & \lean{Claim.impossibility_of_constant_unfaithfulness_quantum_dilution}, \lean{impossibility_of_constant_unfaithfulness_quantum_dilution} \\
+Def.~\ref{def:block-ham}, Lemma~\ref{lem:perp-energy} & \lean{GraphBlock.lean} (2,749 lines) & \lean{graphBlockHam}, \lean{graphBlockHam_supports_flip}, \lean{graphBlockHam_strengthBound}, \lean{graphBlock_perp_energy_lower} \\
+Props.~\ref{prop:block-spec}--\ref{prop:block-overlap} & \lean{GraphBlock.lean} & \lean{graphBlock_groundEnergy_bounds}, \lean{graphBlockGroundVec_spec}, \lean{graphBlockGroundVec_resolvent}, \lean{graphBlockGroundVec_overlap_le} \\
+Lemmas~\ref{lem:hamming}--\ref{lem:slot-edge}, Prop.~\ref{prop:packing} & \lean{MultiBlockPacking.lean} (2,109 lines) & \lean{hamming_code_exists}, \lean{edgeSetOfWord_spec}, \lean{disjointBlocksHam_spec}, \lean{codeHam_spec}, \lean{tendsto_M0_div_n_atTop}, \lean{codeGroundVec_packing_and_overlap} \\
+Lemmas~\ref{lem:sim-red}--\ref{lem:rayleigh} & \lean{DiluterEncodingAndGram.lean} (3,291 lines) & \lean{incoherent_of_coherent}, \lean{incoherent_localized_of_etaLocalized}, \lean{circuit_lightcone}, \lean{card_le_of_isIsometryMatrix}, \lean{quasiGroundspace_perturbed_projector_lower} \\
+Prop.~\ref{prop:net-decode}, Lemma~\ref{lem:gram} & \lean{DiluterEncodingAndGram.lean} & \lean{DiluterNetType}, \lean{card_diluterNetType_le}, \lean{netDecodedSum_le_one}, \lean{exists_net_point_of_simulates}, \lean{gram_collision_bound} \\
+Prop.~\ref{prop:level-bound}, Proof of Thm.~\ref{thm:main} & \lean{MultiScaleSelection.lean} (800 lines) & \lean{subset_biUnion_heavyNetFiber}${}^\dagger$, \lean{card_heavyNetFiber_le}${}^\dagger$, \lean{card_diluterNetType_pow2_le}${}^\dagger$, \lean{exists_level_threshold}${}^\dagger$, \lean{exists_good_code}${}^\dagger$, \lean{main_dilution_impossibility} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize\raggedright
+${}^\dagger$Module-private helper lemmas in \lean{MultiScaleSelection.lean} (which uses Lean~4's \lean{module} visibility without a \texttt{public section}); among the declarations listed here, only \lean{main_dilution_impossibility} is exported publicly, and source names are given for navigation.\par}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies Theorem~\ref{thm:main} unconditionally under the exact definitions in \lean{Statement.lean} (321 lines) and the package's three direct Core imports (\lean{Stinespring.lean} and \lean{SupportCalculus.lean} imported directly by \lean{Statement.lean}, and \lean{InterpolationVariational.lean} imported directly by \lean{GraphBlock.lean}).
+Three boundaries merit explicit distinction:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions and literature correspondence.} The correspondence between the formal definitions in \lean{Statement.lean} (local Hamiltonians, simultaneous site flips, spectral gaps, quasi-groundspaces, coherent and incoherent gap-simulation, and $(a, D, g)$- and $\eta$-localized isometric encodings) and the classical definitions of Aharonov and Zhou~\cite{AharonovZhou2019ITCS,AharonovZhou2018ArXiv} is outside the Lean kernel's scope and must be verified by direct inspection of \lean{Statement.lean} and its Core imports.
+  \item \textbf{Exact scope of the exported Lean claim.} The exported proposition \lean{Claim.impossibility_of_constant_unfaithfulness_quantum_dilution} asserts an existential uniform spectral gap $\gamma_{\inf} > 0$, rank-one ground-state projectors, and superlinear term count $M_0(n)/n \to +\infty$; inside the formalized proof \lean{main_dilution_impossibility} supplies the concrete gap witness $\gamma_{\inf} = 1/5$, while the sharp asymptotic $M_0(n) = \Theta(n^{3/2}/(\log n)^{1/2})$ is an analytic consequence of the explicit $M_0(n)$ formula in Section~\ref{sec:packing} and is not stated as a standalone Lean theorem.
+  \item \textbf{Existential choice and computational scope.} The use of \lean{Classical.choice} to select $c^*(n)$ from the nonempty complement of $\bigcup_{b \in \mathrm{Active}(n)} \mathrm{Bad}_b(n)$ in $\mathcal{C}_n$ (as well as vertex-owner edge assignments and greedy Hamming codes) is part of the kernel-checked proof; the complexity-theoretic limitation is that the formalization does not provide a polynomial-time algorithm outputting $H(n)$, matching the existential scope noted in Remark~\ref{rem:scope}.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

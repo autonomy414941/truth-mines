@@ -27,15 +27,24 @@ variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
 local notation "Fv" => Place.Completion (Place.fin v)
 
+variable {W : Type*} [AddCommGroup W] [Module ℂ W]
+
+private def MirabolicScaledTestRealization (n : ℕ) (V W : Type*)
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W] : Prop :=
+  ∀ (ρ : Representation ℂ (mirabolicSubgroup (n + 1) Fv) V), IsSmooth ρ →
+    ∀ l : V →ₗ[ℂ] W, IsMirabolicWhittakerFunctional v ρ l →
+      ∀ (w₀ : V) (f : Gn n Fv → ℂ), IsMirabolicCompactTest v f →
+        ∃ w, mirabolicWhittakerEvaluation v ρ l w = fun A => f A • l w₀
+
 private theorem exists_mirabolic_matching_fiber
-    (ih : MirabolicCompactTestRealization v n V)
+    (ih : MirabolicScaledTestRealization v n V W)
     (ρ : Representation ℂ (mirabolicSubgroup (n + 2) Fv) V)
-    (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ) (hn : l ≠ 0)
+    (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] W) (w₀ : V)
     (hl : IsMirabolicWhittakerFunctional v ρ l)
     (f : Gn (n + 1) Fv → ℂ) (hf : IsMirabolicCompactTest v f)
     (S : Gn (n + 1) Fv) :
     ∃ w : V, ∀ q : mirabolicSubgroup (n + 1) Fv,
-      mirabolicWhittakerEvaluation v ρ l w (q.val * S) = f (q.val * S) := by
+      mirabolicWhittakerEvaluation v ρ l w (q.val * S) = f (q.val * S) • l w₀ := by
   let j : mirabolicSubgroup (n + 1) Fv →* mirabolicSubgroup (n + 2) Fv :=
     (mirabolicLevi (n + 1) Fv).comp (mirabolicSubgroup (n + 1) Fv).subtype
   let τ := ρ.comp j
@@ -45,19 +54,19 @@ private theorem exists_mirabolic_matching_fiber
     intro u w
     change l (ρ (mirabolicLevi (n + 1) Fv u.val) w) = _
     rw [← mirabolicUnipotentInclusion_levi u, hl, upperUnipotentWhittakerCharacter_levi]
-  obtain ⟨w, hw⟩ := ih τ hτ l hn hl' _ (hf.fiber v S)
+  obtain ⟨w, hw⟩ := ih τ hτ l hl' w₀ _ (hf.fiber v S)
   have hlf (u : Gn.N (n + 1) Fv) (q : mirabolicSubgroup (n + 1) Fv) :
       l (τ (mirabolicUnipotentInclusion n Fv u * q) w) =
-        (upperUnipotentWhittakerCharacter v (n + 1) u).val * l (τ q w) := by
+        (upperUnipotentWhittakerCharacter v (n + 1) u).val • l (τ q w) := by
     rw [map_mul, Module.End.mul_apply, hl']
   have hrf (u : Gn.N (n + 1) Fv) (q : mirabolicSubgroup (n + 1) Fv) :
-      f ((mirabolicUnipotentInclusion n Fv u * q).val * S) =
-        (upperUnipotentWhittakerCharacter v (n + 1) u).val * f (q.val * S) := by
-    change f ((u.val * q.val) * S) = _
-    rw [mul_assoc, hf.2.1]
-  have hall (q : mirabolicSubgroup (n + 1) Fv) : l (τ q w) = f (q.val * S) :=
+      f ((mirabolicUnipotentInclusion n Fv u * q).val * S) • l w₀ =
+        (upperUnipotentWhittakerCharacter v (n + 1) u).val • (f (q.val * S) • l w₀) := by
+    change f ((u.val * q.val) * S) • l w₀ = _
+    rw [mul_assoc, hf.2.1, mul_smul]
+  have hall (q : mirabolicSubgroup (n + 1) Fv) : l (τ q w) = f (q.val * S) • l w₀ :=
     congrFun (eq_of_mirabolic_covariant_eq_levi (upperUnipotentWhittakerCharacter v (n + 1))
-      (f := fun p => l (τ p w)) (g := fun p => f (p.val * S))
+      (f := fun p => l (τ p w)) (g := fun p => f (p.val * S) • l w₀)
       hlf hrf (fun A => congrFun hw A)) q
   refine ⟨ρ (mirabolicLevi (n + 1) Fv S⁻¹) w, fun q => ?_⟩
   change l (ρ (mirabolicLevi (n + 1) Fv (q.val * S))
@@ -66,17 +75,18 @@ private theorem exists_mirabolic_matching_fiber
   exact hall q
 
 private theorem mirabolicCompactTestRealization_step
-    (ih : MirabolicCompactTestRealization v n V) :
-    MirabolicCompactTestRealization v (n + 1) V := by
-  intro ρ hρ l hn hl f hf
+    (ih : MirabolicScaledTestRealization v n V W) :
+    MirabolicScaledTestRealization v (n + 1) V W := by
+  intro ρ hρ l hl w₀ f hf
   have hfcopy := hf
   obtain ⟨_, _, C, hC, hcov⟩ := hfcopy
   obtain ⟨U, hU, hU1, hright⟩ := hf.exists_right_neighborhood v
   let D : Set (Fin (n + 1) → Fv) := lastMatrixRow '' C
   have hD : IsCompact D := hC.image continuous_lastMatrixRow
   let e := mirabolicWhittakerEvaluation v ρ l
-  refine exists_from_compact_row_cuts e lastMatrixRow f D hD ?_ ?_
+  refine exists_from_compact_row_cuts e lastMatrixRow (fun A => f A • l w₀) D hD ?_ ?_
   · intro A hA
+    suffices f A = 0 by simp only [this, zero_smul]
     by_contra h
     obtain ⟨u, c, hc, hu⟩ := hcov A h
     exact hA ⟨c, hc, by rw [hu]; exact
@@ -89,7 +99,7 @@ private theorem mirabolicCompactTestRealization_step
     let Y : Set (Fin (n + 1) → Fv) := {r | r j ≠ 0}
     let x : Y := ⟨lastMatrixRow A, hj⟩
     let S := lastRowSection j x
-    obtain ⟨w, hw⟩ := exists_mirabolic_matching_fiber v ih ρ hρ l hn hl f hf S
+    obtain ⟨w, hw⟩ := exists_mirabolic_matching_fiber v ih ρ hρ l w₀ hl f hf S
     let W : Set (Gn (n + 1) Fv) := {B | ρ (mirabolicLevi (n + 1) Fv B) w = w}
     have hW : IsOpen W := (hρ w).preimage continuous_mirabolicLevi
     let T : Y → Gn (n + 1) Fv := fun y => S⁻¹ * lastRowSection j y
@@ -126,29 +136,52 @@ private theorem mirabolicCompactTestRealization_step
           rw [map_mul, map_mul, Module.End.mul_apply, show
             ρ (mirabolicLevi (n + 1) Fv (T y)) w = w from hy.2]
           rfl
-        _ = f (q.val * S) := hw q
-        _ = f B := by rw [heq, hright _ _ hy.1]
+        _ = f (q.val * S) • l w₀ := hw q
+        _ = f B • l w₀ := by rw [heq, hright _ _ hy.1]
     · exact exists_mirabolicWhittaker_row_cut v ρ hρ l hl c (lastMatrixRow A)
 
-/-- The local compact-test theorem at every finite place and every rank,
-for the actual standard character and every smooth representation with a
-nonzero Whittaker functional. -/
-theorem mirabolicCompactTestRealization_all (n : ℕ) :
-    MirabolicCompactTestRealization v n V := by
+private theorem mirabolicScaledTestRealization_all (n : ℕ) :
+    MirabolicScaledTestRealization v n V W := by
   induction n with
   | zero =>
-    intro ρ hρ l hn hl f hf
-    obtain ⟨w, hw⟩ := DFunLike.ne_iff.mp hn
-    change l w ≠ 0 at hw
-    refine ⟨(f 1 / l w) • w, funext fun A => ?_⟩
+    intro ρ hρ l hl w₀ f hf
+    refine ⟨f 1 • w₀, funext fun A => ?_⟩
     have hA : A = 1 := by
       apply Units.ext
       ext i j
       exact Fin.elim0 i
     subst A
-    simp [mirabolicWhittakerEvaluation_apply, smul_eq_mul, div_mul_cancel₀ _ hw]
+    simp [mirabolicWhittakerEvaluation_apply]
   | succ n ih => exact mirabolicCompactTestRealization_step v ih
 
+/-- The scalar compact-test theorem is recovered by normalizing a vector
+where the Whittaker functional is nonzero. -/
+theorem mirabolicCompactTestRealization_all (n : ℕ) :
+    MirabolicCompactTestRealization v n V := by
+  intro ρ hρ l hn hl f hf
+  obtain ⟨w, hw⟩ := DFunLike.ne_iff.mp hn
+  change l w ≠ 0 at hw
+  let w₀ := (l w)⁻¹ • w
+  have h1 : l w₀ = 1 := by
+    simp only [w₀, map_smul, smul_eq_mul, inv_mul_cancel₀ hw]
+  obtain ⟨z, hz⟩ := mirabolicScaledTestRealization_all v n ρ hρ l hl w₀ f hf
+  exact ⟨z, by simpa only [h1, smul_eq_mul, mul_one] using hz⟩
+
+/-- Compact-test realization with an arbitrary linear target and prescribed
+value in the image of the covariant map. Unlike normalization by a scalar
+functional, this transports every component of that value together. -/
+theorem exists_compact_whittaker_test_smul
+    (ρ : Representation ℂ (FinitePlaceGL (n + 1) v) V)
+    (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] W)
+    (hl : ∀ (u : Gn.N (n + 1) Fv) w, l (ρ u.val w) =
+      (upperUnipotentWhittakerCharacter v (n + 1) u).val • l w)
+    (w₀ : V) (f : Gn n Fv → ℂ) (hf : IsMirabolicCompactTest v f) :
+    ∃ w, ∀ A : Gn n Fv, l (ρ (mirabolicLevi n Fv A).val w) = f A • l w₀ := by
+  let σ := ρ.comp (mirabolicSubgroup (n + 1) Fv).subtype
+  have hs : IsSmooth σ := fun w => (hρ w).preimage continuous_subtype_val
+  have hls : IsMirabolicWhittakerFunctional v σ l := hl
+  obtain ⟨w, hw⟩ := mirabolicScaledTestRealization_all v n σ hs l hls w₀ f hf
+  exact ⟨w, fun A => congrFun hw A⟩
 
 /-- Every genuine compact Whittaker test is the Levi restriction of an
 actual Whittaker function of the given smooth local GL representation.

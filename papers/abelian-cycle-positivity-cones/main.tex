@@ -1,0 +1,800 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Canonical Cycle Positivity Cones and Extremal Rays on Powers of Abelian Varieties},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Psef}{\operatorname{Psef}}
+\newcommand{\Strong}{\operatorname{Strong}}
+\newcommand{\Semi}{\operatorname{Semi}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\extr}{\operatorname{extr}}
+\newcommand{\can}{\mathrm{can}}
+\newcommand{\dR}{\mathrm{dR}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Canonical Cycle Positivity Cones and Extremal Rays on Powers of Abelian Varieties}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository under \lean{TruthMines/Results/AbelianCyclePositivityCones/} (12 Lean~4 modules, 22,446 lines; package Git tree hash \lean{cf814ce9e6d0c3d1bb5beeb5dfec5dc256044735}) at pinned commit \lean{27e78f16c5277a06b1b77629aacafbcd5d08ebd8} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+All three headline theorems (Theorems~\ref{thm:higher-codim}, \ref{thm:codim2-three}, and~\ref{thm:q47}) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only; see Section~\ref{sec:verification} for the verification summary, Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+We establish three theorems addressing open questions of Max Rempel~\cite{Rempel2011,Rempel2012Thesis} concerning the Debarre--Ein--Lazarsfeld--Voisin hierarchy~\cite{DELV2011} of canonical positivity cones
+\[
+  \Sym^k \Psef^1_{\can}(A^e)
+  \subseteq \Strong^k_{\can}(A^e)
+  \subseteq \Semi^k_{\can}(A^e)
+  \subset N^k_{\can}(A^e)
+\]
+on powers $A^e$ of an arbitrary $g$-dimensional principally polarized complex abelian torus $(A, R)$.
+First, for every $g \ge 3$, $e \ge 2$, and $3 \le k \le g$, we establish the double strict separation
+$\Sym^k \Psef^1_{\can}(A^e) \subsetneq \Strong^k_{\can}(A^e) \subsetneq \Semi^k_{\can}(A^e)$,
+settling whether $\Strong^k_{\can}(A^e)$ coincides with either endpoint in Rempel's outer separation.
+The first inclusion is witnessed by summing an eight-template family of decomposable $(3,3)$-forms over $\Z_4^2 \times S_g$ at $t = 1/(4g)$ and applying a cubic Vieta discriminant obstruction to the shifted Hermite block; the second is witnessed by an explicit rational canonical $(k,k)$-class with a global two-family sum-of-squares certificate and a range obstruction on $\Lambda^k(V \oplus V)$.
+Second, for every $g \ge 2$ (including abelian surfaces $g = 2$) and every $e \ge 3$, we construct an explicit rational Choi-type canonical $(2,2)$-class on $A^3$ proving
+$\Sym^2 \Psef^1_{\can}(A^e) \subseteq \Strong^2_{\can}(A^e) \subsetneq \Semi^2_{\can}(A^e)$,
+answering Rempel's Question~1.5 negatively in codimension~$2$ for $e \ge 3$ and contrasting with the equality of all three cones at $k = 2$, $e = 2$~\cite{DELV2011}.
+Third, we give a complete solution to both halves of Rempel's Question~4.7 on $A \times A$ for all $g \ge 1$: in codimension $1 \le k \le g$, a canonical class generates an extremal ray of $\Sym^k \Psef^1_{\can}(A \times A)$ if and only if it lies in $\Semi^k_{\can}(A \times A)$ and its $(k+1) \times (k+1)$ Hermite block has rank~$1$ (proved via a Bezoutian differential identity forcing real-rootedness); in the dual codimension $2g - k$ ($1 \le k \le g$), the analogous rank-$1$ characterization holds if and only if $k \in \{1, 2, g\}$, failing for every $g \ge 4$ and $3 \le k \le g - 1$ via a four-monomial signed-complement counterexample and a $\{0, 1, -1\}$ double-site swap obstruction.
+All theorems are formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In their foundational study of higher-codimension positivity on abelian varieties, Debarre, Ein, Lazarsfeld, and Voisin~\cite{DELV2011} (see also Fulger--Lehmann~\cite{FulgerLehmann2017}) compared algebraic cycle positivity cones with the classical analytic cones of strongly positive and semipositive real $(k,k)$-forms introduced by Harvey and Knapp~\cite{HarveyKnapp1974}.
+For a complex abelian variety $A$ of dimension $g$ with principal polarization $\theta_A$, the $e$-fold self-product $A^e$ carries a canonical $\mathbb{R}$-subalgebra $N^\bullet_{\can}(A^e) \subset H^{2\bullet}_{\dR}(A^e,\C)$ generated in degree~$2$ by the factor polarizations $\theta_r = p_r^*\theta_A$ ($0 \le r < e$) and the Poincar\'e cross-classes $\lambda_{r,s} = m_{r,s}^*\theta_A - \theta_r - \theta_s$ ($r \neq s$), where $m_{r,s} \colon A^e \to A$ is addition of factors $r$ and~$s$.
+Within $N^k_{\can}(A^e)$, the canonical slices of the divisor-product, strongly positive, and semipositive cones satisfy the chain of inclusions
+\begin{equation}\label{eq:chain}
+  \Sym^k \Psef^1_{\can}(A^e)
+  \subseteq \Strong^k_{\can}(A^e)
+  \subseteq \Semi^k_{\can}(A^e)
+  \subset N^k_{\can}(A^e).
+\end{equation}
+On a very general algebraic principally polarized abelian variety $A$, the full numerical cycle ring $N^\bullet(A^e)$ coincides with $N^\bullet_{\can}(A^e)$ (see~\cite{DELV2011} and~\cite[Th\'eor\`eme~2.3]{Rempel2011}), and the algebraic pseudoeffective cone satisfies
+\[
+  \Sym^k \Psef^1(A^e)
+  \subseteq \Psef^k(A^e)
+  \subseteq \Strong^k(A^e)
+  \subseteq \Semi^k(A^e).
+\]
+
+On the full space of real $(k,k)$-forms of a $d$-dimensional complex manifold, Harvey and Knapp~\cite{HarveyKnapp1974} showed that $\Strong^k \subsetneq \Semi^k$ for $2 \le k \le d - 2$.
+Restricting to the invariant canonical subalgebra $N^k_{\can}(A^e)$ changes the picture substantially: Debarre--Ein--Lazarsfeld--Voisin~\cite[Proposition~5.2]{DELV2011} proved that in codimension $k = 2$ on a square $A \times A$ ($e = 2$), all three cones in~\eqref{eq:chain} collapse to a single cone for every $g \ge 2$:
+\[
+  \Sym^2 \Psef^1_{\can}(A \times A)
+  = \Strong^2_{\can}(A \times A)
+  = \Semi^2_{\can}(A \times A).
+\]
+Max Rempel~\cite{Rempel2011,Rempel2012Thesis} analyzed the general chain~\eqref{eq:chain} via $O(g)$-invariant representation theory and Hermite reciprocity on $A \times A$, establishing the outer separation $\Sym^k \Psef^1_{\can}(A^e) \subsetneq \Semi^k_{\can}(A^e)$ for $3 \le k \le g$ and $e \ge 2$~\cite[Th\'eor\`eme~1.6(1), Th\'eor\`eme~4.4, Remarque~4.12]{Rempel2011}.
+Three basic questions remained open in~\cite{Rempel2011,Rempel2012Thesis}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Intermediate strongly positive cone for $3 \le k \le g$, $e \ge 2$.}
+    Does $\Strong^k_{\can}(A^e)$ coincide with $\Sym^k \Psef^1_{\can}(A^e)$, with $\Semi^k_{\can}(A^e)$, or strictly with neither (\cite[\S1, p.~3; Question~1.5; Th\'eor\`eme~4.4; Remarque~4.12]{Rempel2011}; \cite[p.~15]{Rempel2012Thesis})?
+  \item \textbf{Codimension $k = 2$ on $e \ge 3$ factors.}
+    In contrast to $e = 2$, does equality in~\eqref{eq:chain} persist for $k = 2$ and $e \ge 3$, or do the cones separate (\cite[\S1, p.~3; Question~1.5; Remarque~4.12]{Rempel2011}; \cite[p.~15]{Rempel2012Thesis})?
+  \item \textbf{Rank-$1$ characterization of extremal rays on $A \times A$ (Question~4.7).}
+    For $1 \le k \le g$, does semipositivity together with rank~$1$ of the $(k+1) \times (k+1)$ symmetric Hermite block characterize the extremal rays of $\Sym^k \Psef^1_{\can}(A \times A)$ in codimension~$k$, and does the corresponding top-double Hermite block characterize the extremal rays of $\Sym^{2g-k}\Psef^1_{\can}(A \times A)$ in the dual codimension $2g - k$ (\cite[Proposition~3.13, Lemme~3.14, Th\'eor\`eme~4.4 Eq.~(25), Question~4.7, p.~26]{Rempel2011}; \cite[Question~2.3.4.6, p.~46]{Rempel2012Thesis})?
+\end{itemize}
+
+In this paper we resolve these canonical-cone separation questions in the stated ranges ($3 \le k \le g, e \ge 2$ and $k = 2, e \ge 3, g \ge 2$) and give a complete solution to both halves of Question~4.7 for every principally polarized complex torus $(V/L, R)$, with every theorem machine-checked in Lean~4 (while the algebraic-cycle questions Conjecture~1.4 and $\Psef^k = \Sym^k \Psef^1$ remain open; see Remark~\ref{rem:open}).
+
+\subsection{Formal definitions}\label{subsec:defs}
+
+We work directly in the smooth de Rham cohomology of compact complex tori, matching the Lean~4 formulation in \lean{Statement.lean} and~\cite{BirkenhakeLange2004}.
+
+\begin{definition}[Principally polarized complex torus and canonical cycle spaces]\label{def:ppav}
+Let $V$ be a finite-dimensional complex vector space and $L \subset V$ a discrete full $\Z$-lattice.
+An \emph{integral Riemann form} on $L$ (\lean{RiemannForm}) is an alternating $\R$-bilinear form $R \colon V \times V \to \R$ satisfying $R(iu, iv) = R(u,v)$ for all $u,v \in V$, $R(v, iv) > 0$ for all $v \in V \setminus \{0\}$, and $R(L, L) \subseteq \Z$.
+A \emph{principal marking} of $(L, R)$ indexed by $\mathrm{Fin}\,g$ (\lean{PrincipalMarking}) is a $\Z$-basis $\{a_r, b_r\}_{r=0}^{g-1}$ of $L$ satisfying $R(a_r, a_s) = R(b_r, b_s) = 0$ and $R(a_r, b_s) = \delta_{r,s}$; its existence forces $\dim_{\C} V = g$.
+
+For $e \in \N$, let $A^e = V^e / L^e$ with $L^e = \mathrm{powerLattice}(L, e) \subset V^e$.
+Via translation-invariant averaging (\lean{torusDeRhamEquiv}), smooth de Rham cohomology $H^n_{\dR}(A^e, \C)$ is identified with complex-valued alternating $\R$-multilinear covectors $\Lambda^n_{\R}(V^e)^* \otimes_{\R} \C$, with cup product $\smile$ (\lean{torusCupProduct}) induced by the shuffle exterior product.
+Let $\omega_R \in \Lambda^2_{\R} V^* \otimes_{\R} \C$ denote the constant $2$-covector $\omega_R(x,y) = R(x,y)$ (\lean{riemannCovector}).
+For $r, s \in \mathrm{Fin}\,e$, define
+\[
+  \theta_r = p_r^*[\omega_R], \qquad
+  \lambda_{r,s} = m_{r,s}^*[\omega_R] - \theta_r - \theta_s
+  \in H^2_{\dR}(A^e, \C),
+\]
+where $p_r \colon V^e \to V$ is the $r$-th projection and $m_{r,s}(v) = v_r + v_s$.
+The \emph{canonical divisor space} $N^1_{\can}(A^e) \subset H^2_{\dR}(A^e, \C)$ (\lean{CanonicalDivisorSpace}) is the $\R$-linear span of $\{\theta_r : r \in \mathrm{Fin}\,e\} \cup \{\lambda_{r,s} : r \neq s\}$, and the \emph{canonical codimension-$k$ cycle space} $N^k_{\can}(A^e) \subset H^{2k}_{\dR}(A^e, \C)$ (\lean{CanonicalCycleSpace}) is the $\R$-linear span of $k$-fold cup products of elements of $N^1_{\can}(A^e)$.
+\end{definition}
+
+\begin{definition}[Analytic and canonical positivity cones]\label{def:cones}
+Let $X = W / \Lambda$ be a compact complex torus and $k \in \N$.
+\begin{itemize}[leftmargin=1.5em]
+  \item For a $\C$-linear functional $\varphi \colon W \to \C$, let $\omega_\varphi = \frac{i}{2}\varphi \wedge \bar{\varphi} \in \Lambda^2_{\R} W^* \otimes_{\R} \C$ (\lean{elementaryPositive11Covector}), which satisfies $\omega_\varphi(v, iv) = |\varphi(v)|^2 \ge 0$.
+    A \emph{decomposable strongly positive $(k,k)$-class} (\lean{decomposableStrongClass}) has the form $[\omega_{\ell_0}] \smile \cdots \smile [\omega_{\ell_{k-1}}]$ for $\ell_0, \dots, \ell_{k-1} \in W^*_{\C}$.
+    The \emph{strongly positive cone} $\Strong^k(X)$ (\lean{StrongPositiveCone}) consists of finite nonnegative real linear combinations of decomposable strongly positive $(k,k)$-classes.
+  \item Define the holomorphic and antiholomorphic interior contractions $\iota^{(1,0)}_y a = \frac{1}{2}(\iota_y a - i\,\iota_{iy} a)$ (\lean{holoInterior}) and $\iota^{(0,1)}_x a = \frac{1}{2}(\iota_x a + i\,\iota_{ix} a)$ (\lean{antiInterior}), and the degree-$(-2)$ sesquilinear contraction
+    \[
+      \mathcal{P}_{x,y}(a) = (-2i)\,\iota^{(0,1)}_x(\iota^{(1,0)}_y a)
+    \]
+    (\lean{pairContraction}), which sends $\omega_\varphi$ to $\overline{\varphi(x)}\varphi(y)$.
+    Iterating $k$ times yields the pairing $H_a(x, y) = \mathcal{P}_{x_{k-1},y_{k-1}} \circ \cdots \circ \mathcal{P}_{x_0,y_0}(a)$ (\lean{iterPairContraction}) on $k$-tuples $x, y \colon \mathrm{Fin}\,k \to W$, conjugate-linear in each $x_j$ and $\C$-linear in each $y_j$.
+    The \emph{semipositive cone} $\Semi^k(X)$ (\lean{SemiPositiveCone}) consists of real pure $(k,k)$-classes $\alpha \in H^{k,k}(X) \cap H^{2k}(X,\R)$ (\lean{IsRealHodgeTypeClass}) whose representative $a$ satisfies
+    \[
+      \operatorname{Re}\!\left(\sum_{r,s=0}^{m-1} \overline{c_r} c_s H_a(u_r, u_s)\right) \ge 0
+    \]
+    for all finite families $c_r \in \C$ and $u_r \colon \mathrm{Fin}\,k \to W$.
+  \item On $A^e$, set $\Psef^1_{\can}(A^e) = \Strong^1(A^e) \cap N^1_{\can}(A^e)$ (\lean{CanonicalPsef1Cone}). Define the divisor-product cone $\Sym^k \Psef^1_{\can}(A^e)$ (\lean{SymPsef1CanonicalCone}) as the cone of finite nonnegative real combinations of $k$-fold cup products of elements of $\Psef^1_{\can}(A^e)$, and set
+    \[
+      \Strong^k_{\can}(A^e) = \Strong^k(A^e) \cap N^k_{\can}(A^e), \qquad
+      \Semi^k_{\can}(A^e) = \Semi^k(A^e) \cap N^k_{\can}(A^e).
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Extremal rays and Hermite-reciprocity blocks on $A \times A$]\label{def:hermite}
+An element $\alpha$ generates an \emph{extremal ray} of a real cone $C$ (\lean{IsExtremalConeElement}) if $\alpha \in C$, $\alpha \neq 0$, and whenever $\alpha = \beta + \gamma$ with $\beta, \gamma \in C$, there exists $c \ge 0$ such that $\beta = c\alpha$.
+
+A $\C$-basis $u = (u_0, \dots, u_{g-1})$ of $V$ is \emph{Riemann-orthonormal} for $R$ (\lean{IsRiemannOrthonormalBasis}) if $R(u_i, i u_j) = \delta_{i,j}$ and $R(u_i, u_j) = 0$ for all $i, j \in \mathrm{Fin}\,g$.
+In any such basis, $\omega_R = \sum_{s=0}^{g-1} \omega_{u_s^*}$ (\lean{riemannCovector_eq_sum_elementary}).
+
+Fix $1 \le k \le g$ and a Riemann-orthonormal basis $u$ of $(V, R)$.
+For $S \subseteq \mathrm{Fin}\,k$, let $\tau_S \colon \mathrm{Fin}\,k \to V^2$ (\lean{symTupleForSubset}) place $u_r$ in factor~$0$ if $r \in S$ and in factor~$1$ if $r \notin S$.
+Similarly, let $\tilde{\tau}_S \colon \mathrm{Fin}(2g - k) \to V^2$ (\lean{topSymTupleForSubset}) coincide with $\tau_S$ on the first $k$ entries and place both $(u_s, 0)$ and $(0, u_s)$ consecutively for each remaining site $s = k, \dots, g-1$.
+For $\alpha \in H^{2k}_{\dR}(A \times A, \C)$ and $\tilde{\alpha} \in H^{2(2g-k)}_{\dR}(A \times A, \C)$ with translation-invariant representatives $\omega, \tilde{\omega}$, define the $(k+1) \times (k+1)$ real matrices $B_k(\alpha)$ (\lean{hermiteSymBlock}) and $B^{\mathrm{top}}_k(\tilde{\alpha})$ (\lean{hermiteTopSymBlock}) by
+\begin{align*}
+  B_k(\alpha)_{i,j}
+  &= \operatorname{Re} \sum_{|S|=i} \sum_{|T|=j} H_\omega(\tau_S, \tau_T), &
+  B^{\mathrm{top}}_k(\tilde{\alpha})_{i,j}
+  &= \operatorname{Re} \sum_{|S|=i} \sum_{|T|=j} H_{\tilde{\omega}}(\tilde{\tau}_S, \tilde{\tau}_T)
+\end{align*}
+for $i, j \in \{0, \dots, k\}$.
+Up to positive scalar normalization and a fixed congruence transformation (made explicit in Remark~\ref{rem:hermite-correspondence}), these coincide with Rempel's symmetric matrix projections $(p_0 \circ B)(\alpha)$ and $(p_{g-k} \circ B)(\tilde{\alpha})$ onto $\Sym^k \R^2$ and $\det(\R^2)^{\otimes(g-k)} \otimes \Sym^k \R^2$~\cite[Proposition~3.13, Lemme~3.14, Question~4.7]{Rempel2011}.
+\end{definition}
+
+\subsection{Main theorems}\label{subsec:theorems}
+
+\begin{theorem}[Double strict separation in higher codimension]\label{thm:higher-codim}
+Formalized as \lean{rempelSection1_higherCodimensionStrictSeparation}.
+For every $g \ge 3$, $e \ge 2$, and $3 \le k \le g$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item There exists a $g$-dimensional principally polarized complex torus $(L, R)$ on $\C^g$.
+  \item Every $g$-dimensional principally polarized complex torus $(V, L, R)$ with a principal marking satisfies both strict inclusions
+  \[
+    \Sym^k \Psef^1_{\can}(A^e)
+    \subsetneq \Strong^k_{\can}(A^e)
+    \subsetneq \Semi^k_{\can}(A^e).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Codimension-two strict separation on $e \ge 3$ factors]\label{thm:codim2-three}
+Formalized as \lean{rempelQuestion1_5_codimTwoThreeFactorsSeparation}.
+For every $g \ge 2$ (including abelian surfaces $g = 2$) and every $e \ge 3$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item There exists a $g$-dimensional principally polarized complex torus $(L, R)$ on $\C^g$.
+  \item Every $g$-dimensional principally polarized complex torus $(V, L, R)$ with a principal marking satisfies
+  \[
+    \Sym^2 \Psef^1_{\can}(A^e)
+    \subseteq \Strong^2_{\can}(A^e)
+    \subsetneq \Semi^2_{\can}(A^e),
+  \]
+  and in particular $\Sym^2 \Psef^1_{\can}(A^e) \subsetneq \Semi^2_{\can}(A^e)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete dichotomy for both halves of Rempel Question~4.7]\label{thm:q47}
+Formalized as \lean{rempelQuestion4_7_rankOneExtremalDichotomy}.
+For every $g \ge 1$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item There exists a $g$-dimensional principally polarized complex torus $(L, R)$ on $\C^g$.
+  \item Every $g$-dimensional principally polarized complex torus $(V, L, R)$ with a principal marking admits a Riemann-orthonormal basis $u$ of $(V, R)$, and for every such basis $u$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+    \item \emph{(First half, codimension $1 \le k \le g$.)} For every $1 \le k \le g$ and every $\alpha \in N^k_{\can}(A \times A)$, the class $\alpha$ generates an extremal ray of $\Sym^k \Psef^1_{\can}(A \times A)$ if and only if
+    \[
+      \alpha \in \Semi^k_{\can}(A \times A)
+      \quad\text{and}\quad
+      \rk\bigl(B_k(\alpha)\bigr) = 1.
+    \]
+    \item \emph{(Second half, dual codimension $2g - k$, $1 \le k \le g$.)} For every $1 \le k \le g$, the equivalence
+    \begin{align*}
+      \forall \alpha \in N^{2g-k}_{\can}(A \times A),\quad
+      &\alpha \in \extr\bigl(\Sym^{2g-k}\Psef^1_{\can}(A \times A)\bigr) \\
+      &\iff
+      \bigl(\alpha \in \Semi^{2g-k}_{\can}(A \times A)
+      \;\wedge\; \rk(B^{\mathrm{top}}_k(\alpha)) = 1\bigr)
+    \end{align*}
+    holds if and only if $k \in \{1, 2, g\}$.
+    In particular, the second half fails for every $g \ge 4$ and every $3 \le k \le g - 1$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Algebraic-geometric consequences and remaining open problems]\label{rem:open}
+For a very general algebraic principally polarized abelian variety $A$ of dimension $g$, where $N^\bullet(A^e) = N^\bullet_{\can}(A^e)$~\cite[Th\'eor\`eme~2.3]{Rempel2011}, Theorems~\ref{thm:higher-codim} and~\ref{thm:codim2-three} immediately rule out $\Psef^k(A^e) = \Semi^k(A^e)$ for all $3 \le k \le g$, $e \ge 2$ as well as for $k = 2$, $e \ge 3$, $g \ge 2$, because $\Psef^k(A^e) \subseteq \Strong^k(A^e) \subsetneq \Semi^k(A^e)$.
+By contrast, Rempel's Conjecture~1.4 ($\Psef^k = \Strong^k$) and the question whether $\Psef^k(A^e) = \Sym^k \Psef^1(A^e)$ remain open in both regimes, as does whether $\Sym^2 \Psef^1_{\can}(A^e) \subseteq \Strong^2_{\can}(A^e)$ is strict for $e \ge 3$.
+In Theorem~\ref{thm:q47}(a), the necessity direction was established in~\cite[Th\'eor\`eme~4.4, Eq.~(25)]{Rempel2011} and the sufficiency converse for $k = 3$ was asserted without proof on~\cite[p.~26]{Rempel2011}; Theorem~\ref{thm:q47}(a) proves the equivalence unconditionally for all $1 \le k \le g$, while Theorem~\ref{thm:q47}(b) shows that the dual codimension $2g - k$ characterization breaks down precisely at $3 \le k \le g - 1$.
+\end{remark}
+
+\section{Functorial Transport, Canonical Monomials, and Hermite Calculus}\label{sec:prelim}
+
+We collect the structural lemmas formalized in \lean{Basic.lean}, \lean{Transport.lean}, \lean{HermiteBlocks.lean}, and \lean{Question4_7Half2.lean} that underpin the proofs of Theorems~\ref{thm:higher-codim}--\ref{thm:q47}.
+
+\subsection{Standard tori, bases, and factor transport}\label{subsec:transport}
+
+For every $g \in \N$, the standard Gaussian lattice $\Z^g \oplus i\Z^g \subset \C^g$ with $R(x, y) = \sum_{r=0}^{g-1} \operatorname{Im}(\overline{x_r} y_r)$ provides a $g$-dimensional principally polarized complex torus (\lean{exists_standard_ppav}).
+Conversely, given any principally marked $(V, L, R)$, Gram--Schmidt orthogonalization of the complex basis $\{a_r\}_{r=0}^{g-1}$ with respect to the positive definite Hermitian form $H_R(x, y) = R(x, iy) + i R(x, y)$ produces a Riemann-orthonormal basis $u = (u_0, \dots, u_{g-1})$ (\lean{exists_riemannOrthonormalBasis}).
+
+Every linear projection $A^e \to A^{e'}$ ($e' \le e$) onto the first $e'$ factors and every section $A^{e'} \hookrightarrow A^e$ (inserting $0$ in the remaining $e - e'$ factors) induce pullback maps on $H^{2k}_{\dR}$ that preserve $N^k_{\can}$, $\Sym^k \Psef^1_{\can}$, $\Strong^k_{\can}$, and $\Semi^k_{\can}$ (\lean{Transport.lean}).
+Because the composition of projection pullback followed by section pullback is the identity on $H^{2k}_{\dR}(A^{e'}, \C)$, any strict separation $\Strong^k_{\can}(A^{e'}) \subsetneq \Semi^k_{\can}(A^{e'})$ or $\Sym^k \Psef^1_{\can}(A^{e'}) \subsetneq \Strong^k_{\can}(A^{e'})$ lifts directly to all $e \ge e'$ (\lean{liftSemiNotStrong} and \lean{liftStrongNotSymPsef1}).
+Hence it suffices to construct the separating witnesses on $A^3$ for Theorem~\ref{thm:codim2-three} and on $A \times A$ for Theorem~\ref{thm:higher-codim}.
+
+\subsection{Canonical monomials, rank-one divisors, and Hermite blocks on \texorpdfstring{$A \times A$}{A x A}}\label{subsec:hermite}
+
+On $A \times A$ ($e = 2$), write $\theta_0, \theta_1, \lambda = \lambda_{0,1}$ for the generators of $N^1_{\can}(A \times A)$.
+For $a + b \le m$, define the \emph{canonical monomial}
+\[
+  M_{m; a, b} = \theta_0^a \smile \theta_1^b \smile \lambda^{m - a - b} \in N^m_{\can}(A \times A)
+\]
+(\lean{canMonomial}).
+These monomials span $N^m_{\can}(A \times A)$.
+For a vector $v = (v_0, v_1) \in \R^2$, the associated \emph{rank-at-most-one canonical nef divisor} (of rank~$1$ for $v \neq 0$ and zero for $v = 0$) is
+\[
+  D_v = v_0^2 \theta_0 + v_1^2 \theta_1 + v_0 v_1 \lambda \in \Psef^1_{\can}(A \times A)
+\]
+(\lean{rankOneDivisor}).
+By spectral decomposition of positive semidefinite $2 \times 2$ real symmetric matrices, $\Psef^1_{\can}(A \times A)$ is generated by $\{D_v : v \in \R^2\}$, and therefore $\Sym^k \Psef^1_{\can}(A \times A)$ coincides with the cone of finite nonnegative combinations of $k$-fold cup products $\prod_{m=0}^{k-1} D_{v_m}$ (\lean{symPsef1Canonical_two_eq_rankOneProductCone}).
+
+For $v \colon \mathrm{Fin}\,k \to \R^2$, define the \emph{elementary symmetric coefficient vector} $p_k(v) \in \R^{k+1}$ (\lean{polySymCoeff}) by
+\begin{equation}\label{eq:polySymCoeff}
+  \sum_{i=0}^{k} p_k(v)_i\, x^i y^{k-i}
+  = \prod_{m=0}^{k-1} (v_{m,0}\, x + v_{m,1}\, y),
+\end{equation}
+so that $p_k(v)_i = \sum_{|S|=i} \prod_{m \in S} v_{m,0} \prod_{m \notin S} v_{m,1}$.
+
+\begin{proposition}[Hermite block formulas and injectivity]\label{prop:hermite-basic}
+Formalized across \lean{HermiteBlocks.lean}, \lean{Question4_7Half2.lean}, and \lean{Question4_7CosetAndPositive.lean}.
+Let $1 \le k \le g$ and let $u$ be a Riemann-orthonormal basis of $(V, R)$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item For every $v \colon \mathrm{Fin}\,k \to \R^2$ and $i, j \in \{0, \dots, k\}$ (\lean{hermiteSymBlock_iterCup_rankOneDivisor}),
+  \begin{equation}\label{eq:Bk-rank1}
+    B_k\!\left(\prod_{m=0}^{k-1} D_{v_m}\right)_{i,j}
+    = k!\, p_k(v)_i\, p_k(v)_j.
+  \end{equation}
+  \item For every $a + b \le k$ with $c = k - a - b$ (\lean{hermiteSymBlock_canMonomial}),
+  \begin{equation}\label{eq:Bk-mon}
+    B_k(M_{k;a,b})_{i,j} =
+    \begin{cases}
+      k!\,\binom{c}{i - a}, & a \le i \le a + c \text{ and } i + j = 2a + c,\\
+      0, & \text{otherwise.}
+    \end{cases}
+  \end{equation}
+  \item For every $v \colon \mathrm{Fin}(2g - k) \to \R^2$ and $i, j \in \{0, \dots, k\}$ (\lean{hermiteTopSymBlock_iterCup_rankOneDivisor}),
+  \begin{equation}\label{eq:Btop-rank1}
+    \begin{aligned}
+      B^{\mathrm{top}}_k\!\left(\prod_{m=0}^{2g-k-1} D_{v_m}\right)_{i,j}
+      = \frac{1}{2^{g-k}} \sum_{\sigma \in S_{2g-k}}
+        &\left(\prod_{s=0}^{g-k-1} \det\bigl(v_{\sigma(\mathrm{dbl}_0(s))}, v_{\sigma(\mathrm{dbl}_1(s))}\bigr)^2\right) \\
+        &\times p_k(v \circ \sigma \circ \mathrm{sng})_i\, p_k(v \circ \sigma \circ \mathrm{sng})_j,
+    \end{aligned}
+  \end{equation}
+  where $\mathrm{sng} \colon \mathrm{Fin}\,k \to \mathrm{Fin}(2g-k)$ indexes the first $k$ single-site slots and $(\mathrm{dbl}_0(s), \mathrm{dbl}_1(s))$ indexes the $s$-th double-site pair ($0 \le s < g - k$).
+  \item The linear maps $B_k \colon N^k_{\can}(A \times A) \to \Sym_{k+1}(\R)$ (\lean{hermiteSymBlock_injective_on_canonical}) and $B^{\mathrm{top}}_k \colon N^{2g-k}_{\can}(A \times A) \to \Sym_{k+1}(\R)$ (\lean{hermiteTopSymBlock_injective_on_canonical}) are injective.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Correspondence with Rempel's matrix projections]\label{rem:hermite-correspondence}
+In~\cite[Proposition~3.13, Lemme~3.14]{Rempel2011}, Rempel defines $(p_0 \circ B)(\alpha)$ and $(p_{g-k} \circ B)(\tilde{\alpha})$ by restricting $H_\alpha$ to irreducible $\mathrm{GL}(\R^2)$-subrepresentations of $\Lambda^\bullet(V \oplus V)$ isomorphic to $\Sym^k \R^2$ and $\det(\R^2)^{\otimes(g-k)} \otimes \Sym^k \R^2$ in a chosen ordered basis.
+Our matrices $B_k(\alpha)$ and $B^{\mathrm{top}}_k(\tilde{\alpha})$ implement the exact same restrictions using the unnormalized subset sums $\sum_{|S|=i} \tau_S$ and $\sum_{|S|=i} \tilde{\tau}_S$, where $i$ counts factor-$0$ occupancy and each double site $s \ge k$ is ordered $(u_s, 0) \wedge (0, u_s)$.
+Consequently, $B_k(\alpha)$ and $B^{\mathrm{top}}_k(\tilde{\alpha})$ differ from Rempel's concrete matrix realizations only by positive scalar normalization (e.g., the factorial factor $k!$ in~\eqref{eq:Bk-rank1}, which rescales embedded blocks by $k + 1$ when cupping with $\theta_0$ rather than preserving coefficients verbatim as in~\cite[Lemme~3.14]{Rempel2011}), index reversal $i \mapsto k - i$ (swapping factor-$0$ and factor-$1$ occupancy counts, so cupping with $\theta_0$ embeds into the bottom-right corner rather than the top-left), and diagonal binomial rescaling of the basis of $\Sym^k \R^2$.
+Because a positive scalar multiple and a fixed real congruence $M \mapsto P^\top M P$ ($P \in \mathrm{GL}_{k+1}(\R)$) preserve symmetry, positive semidefiniteness, and exact matrix rank identically, the rank-$1$ condition $\rk(B_k(\alpha)) = 1$ (resp.\ $\rk(B^{\mathrm{top}}_k(\tilde{\alpha})) = 1$) in Theorem~\ref{thm:q47} is strictly equivalent to Rempel's Question~4.7.
+\end{remark}
+
+\subsection{The combinatorial pairing kernel \texorpdfstring{$f_{\mathrm{mon}}$}{f\_mon} and Pascal recurrence}\label{subsec:fmon}
+
+To evaluate $H_\alpha$ on arbitrary coordinate $m$-blades in $\Lambda^m_{\C}(V \oplus V)$, we encode each pair $(p, s) \in \mathrm{Fin}\,2 \times \mathrm{Fin}\,g$ by the site-major integer $2s + p$ (site first, factor~$0$ before factor~$1$ within each site) and order every $m$-element subset $E \subseteq \mathrm{Fin}\,2 \times \mathrm{Fin}\,g$ in strictly ascending order of $2s + p$; permuting the factors of two blades multiplies $H_\alpha$ by $\operatorname{sgn}(\pi_A)\operatorname{sgn}(\pi_B)$.
+By invariance under independent coordinate-site phase rotations $u_s \mapsto e^{i\phi_s} u_s$ (equivalently, direct coordinate expansion of $\theta_0, \theta_1, \lambda_{0,1}$), two coordinate $m$-blades $E_1, E_2$ have nonzero pairing under any canonical monomial $M_{m;a,b}$ only when they occupy the same set of sites $s \in \mathrm{Fin}\,g$ with the same site multiplicities (single or double).
+If $E_1$ and $E_2$ share $d$ double-occupied sites, $n_{00}$ single sites in factor~$0$ on both sides, and $n_{11}$ single sites in factor~$1$ on both sides, then $H_{M_{m;a,b}}(E_1, E_2)$ equals the combinatorial kernel (\lean{fMon} in \lean{Question4_7Half2.lean})
+\begin{equation}\label{eq:fmon}
+  f_{\mathrm{mon}}(m, a, b; d, n_{00}, n_{11})
+  = (-1)^{d - (a - n_{00})} \binom{d}{a - n_{00}}\, a!\, b!\, (m - a - b)!
+\end{equation}
+whenever $n_{00} \le a$, $n_{11} \le b$, $a - n_{00} = b - n_{11} \le d$, and $a + b + 2(d - (a - n_{00})) \le m$, and $0$ otherwise.
+Whenever $2(d+1) + n_{00} + n_{11} \le m$, Pascal's identity for $\binom{d+1}{\cdot}$ gives the exact recurrence (\lean{fMon_pascal_diff})
+\begin{equation}\label{eq:fmon-pascal}
+  f_{\mathrm{mon}}(m, a, b; d + 1, n_{00}, n_{11})
+  = f_{\mathrm{mon}}(m, a, b; d, n_{00} + 1, n_{11} + 1)
+    - f_{\mathrm{mon}}(m, a, b; d, n_{00}, n_{11}).
+\end{equation}
+
+\section{Codimension Two on Three or More Factors (Theorem~\texorpdfstring{\ref{thm:codim2-three}}{1.5})}\label{sec:codim2}
+
+We prove Theorem~\ref{thm:codim2-three} by constructing an explicit rational canonical $(2,2)$-class on $A^3$ and lifting it to $A^e$ ($e \ge 3$) via Section~\ref{subsec:transport}.
+On $A^3$, define (\lean{codimTwoThreeWitness} in \lean{CodimTwoThreeFactors.lean})
+\begin{equation}\label{eq:codim2-witness}
+  \alpha_{2,3}
+  = \frac{3}{2}\theta_0^2 + 9\theta_0\theta_1 + \theta_0\theta_2
+    + \frac{1}{2}\theta_1^2 + 3\theta_1\theta_2 + \frac{9}{2}\theta_2^2
+    + 3\lambda_{0,1}\lambda_{0,2} + \frac{3}{2}\lambda_{1,2}^2
+  \in N^2_{\can}(A^3).
+\end{equation}
+Motivation comes from Choi's indecomposable positive map~\cite{Choi1975} and Horodecki's $3 \times 3$ positive-partial-transpose entangled states~\cite{Horodecki1997}: on the swap-invariant subspace of $\C^3 \otimes \C^3$ the associated Hermitian kernel is positive semidefinite yet fails to admit a separable decomposition.
+Here we must prove the stronger statement that $\alpha_{2,3}$ is excluded from the entire analytic strongly positive cone $\Strong^2(A^3)$ over the full exterior square $\Lambda^2_{\C}(V^3)$ for every $g \ge 2$.
+
+\begin{proposition}[Semipositivity of $\alpha_{2,3}$; \lean{codimTwoThreeWitness_mem_semiCanonical}]\label{prop:codim2-semi}
+For every $g \ge 1$ and every $g$-dimensional principally polarized complex torus $(V, L, R)$, $\alpha_{2,3} \in \Semi^2_{\can}(A^3)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Fix a Riemann-orthonormal basis $u = (u_0, \dots, u_{g-1})$ of $(V, R)$.
+For any finite linear combination of decomposable $2$-vectors $\xi = \sum_{r=0}^{m-1} c_r\, x_{r,0} \wedge x_{r,1} \in \Lambda^2_{\C}(V^3)$, let $X^{(s,t)} \in \C^{3 \times 3}$ be its coordinate matrix in the $(s,t) \in (\mathrm{Fin}\,g)^2$ site sector, so $X^{(s,t)}_{p,q} = \sum_r c_r (u_s^*(x_{r,0}^{(p)}) u_t^*(x_{r,1}^{(q)}) - u_s^*(x_{r,1}^{(p)}) u_t^*(x_{r,0}^{(q)}))$, satisfying the skew-symmetry $X^{(t,s)}_{q,p} = -X^{(s,t)}_{p,q}$.
+Expanding $H_{\alpha_{2,3}}(\xi, \xi)$ in coordinates decomposes it as a sum over $(s,t)$ of a $9$-variable quadratic form $K(X^{(s,t)}, X^{(s,t)})$; pairing $(s,t)$ with $(t,s)$ yields the exact sum-of-four-squares identity (\lean{codimTwoThreeWitness_quadForm}; internal module lemma \lean{rawKernel_symmetrized})
+\begin{align}\label{eq:codim2-sos}
+  H_{\alpha_{2,3}}(\xi, \xi)
+  = \frac{1}{2} \sum_{s,t \in \mathrm{Fin}\,g} \Bigl(
+    & 3\bigl|X^{(s,t)}_{0,0} + X^{(s,t)}_{1,2} + X^{(s,t)}_{2,1}\bigr|^2
+    + \bigl|X^{(s,t)}_{1,1} + 3 X^{(s,t)}_{2,2}\bigr|^2 \nonumber\\
+    & + \bigl|3 X^{(s,t)}_{0,1} + X^{(s,t)}_{2,0}\bigr|^2
+    + \bigl|3 X^{(s,t)}_{1,0} + X^{(s,t)}_{0,2}\bigr|^2
+  \Bigr) \ge 0.
+\end{align}
+Since $\alpha_{2,3} \in N^2_{\can}(A^3)$ is a real pure $(2,2)$-class, $\alpha_{2,3} \in \Semi^2_{\can}(A^3)$.
+\end{proof}
+
+\begin{proposition}[Range obstruction; \lean{codimTwoThreeWitness_not_strongPositive}]\label{prop:codim2-not-strong}
+For every $g \ge 2$ and every $g$-dimensional principally polarized complex torus $(V, L, R)$, $\alpha_{2,3} \notin \Strong^2(A^3)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Assume for contradiction that $\alpha_{2,3} = \sum_{r=0}^{M-1} w_r\, [\omega_{\ell_{r,0}}] \smile [\omega_{\ell_{r,1}}]$ with $w_r \ge 0$ and $\ell_{r,0}, \ell_{r,1} \in (V^3)^*_{\C}$.
+Choose two distinct Riemann-orthonormal basis vectors $u_{s_0}, u_{s_1}$ (available since $g \ge 2$), and write $e_{p,a} \in V^3$ for $u_{s_a}$ placed in factor $p \in \{0,1,2\}$.
+For any bivector $\xi \in \Lambda^2_{\C}(V^3)$ on which all four linear forms in~\eqref{eq:codim2-sos} vanish simultaneously across all $(s,t)$, nonnegativity forces every active term ($w_r > 0$) to satisfy $(\ell_{r,0} \wedge \ell_{r,1})(\xi) = 0$.
+In terms of the $2 \times 3$ matrices $a_j(p) = \ell_{r,0}(e_{p,j})$ and $b_j(p) = \ell_{r,1}(e_{p,j})$ ($j \in \{0,1\}$), testing $H_{\alpha_{2,3}}$-null bivectors supported on $\operatorname{span}_{\C}\{e_{p,0}, e_{p,1}\}$ yields an algebraic system of bilinear constraints on $(a_0, a_1, b_0, b_1)$ whose only solution forces the $2 \times 2$ determinant $a_0(0) b_1(0) - a_1(0) b_0(0) = (\ell_{r,0} \wedge \ell_{r,1})(e_{0,0} \wedge e_{0,1})$ to vanish for every active index $r$ (\lean{codimTwoThreeWitness_not_strongPositive}).
+Consequently $H_{\alpha_{2,3}}(e_{0,0} \wedge e_{0,1}, e_{0,0} \wedge e_{0,1}) = 0$.
+Yet evaluating~\eqref{eq:codim2-sos} on $\xi = e_{0,0} \wedge e_{0,1}$ gives $X^{(s_0,s_1)}_{0,0} = 1$, $X^{(s_1,s_0)}_{0,0} = -1$, and all other entries zero, so $H_{\alpha_{2,3}}(e_{0,0} \wedge e_{0,1}, e_{0,0} \wedge e_{0,1}) = 3 > 0$, a contradiction.
+\end{proof}
+
+Combining Propositions~\ref{prop:codim2-semi} and~\ref{prop:codim2-not-strong} with the factor-lift lemma (\lean{liftSemiNotStrong} at $k = 2$) and the basic inclusion $\Sym^2 \Psef^1_{\can}(A^e) \subseteq \Strong^2_{\can}(A^e)$ completes the proof of Theorem~\ref{thm:codim2-three}.
+
+\section{Double Separation in Higher Codimension (Theorem~\texorpdfstring{\ref{thm:higher-codim}}{1.4})}\label{sec:higher-codim}
+
+Fix $g \ge 3$ and $3 \le k \le g$.
+By factor transport (Section~\ref{subsec:transport}), it suffices to construct witnesses on $A \times A$ separating $\Strong^k_{\can}(A \times A)$ from $\Semi^k_{\can}(A \times A)$ and $\Sym^k \Psef^1_{\can}(A \times A)$ from $\Strong^k_{\can}(A \times A)$.
+
+\subsection{Strict separation \texorpdfstring{$\Strong^k_{\can}(A \times A) \subsetneq \Semi^k_{\can}(A \times A)$}{Strong\textasciicircum k\_can < Semi\textasciicircum k\_can}}\label{subsec:semi-not-strong}
+
+Define the rational canonical class (\lean{higherCodimSemiWitness} in \lean{HigherCodimSemiNotStrong.lean})
+\begin{equation}\label{eq:semi-witness}
+  \alpha_k
+  = \left(\theta_0^2 + \frac{2}{k-1}\theta_0\theta_1 + \theta_1^2 + \lambda_{0,1}^2\right) \smile \theta_0^{k-2}
+  \in N^k_{\can}(A \times A).
+\end{equation}
+
+\begin{proposition}[Higher-codimension $\Semi^k_{\can} \setminus \Strong^k$ witness]\label{prop:semi-not-strong}
+Formalized as \lean{higherCodimSemiWitness_mem_semiCanonical} and \lean{higherCodimSemiWitness_not_strongPositive}.
+For every $3 \le k \le g$, $\alpha_k \in \Semi^k_{\can}(A \times A) \setminus \Strong^k(A \times A)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For a finite combination of decomposable $k$-vectors $\xi = \sum_{r} c_r\, x_{r,0} \wedge \cdots \wedge x_{r,k-1} \in \Lambda^k_{\C}(V \oplus V)$, denote by $C(p; s)$ the coordinate of $\xi$ at factor pattern $p \colon \mathrm{Fin}\,k \to \mathrm{Fin}\,2$ and site tuple $s \colon \mathrm{Fin}\,k \to \mathrm{Fin}\,g$ in a Riemann-orthonormal basis $u$.
+Let $p^{(0)} = (0, \dots, 0)$, $p^{(11)} = (1, 1, 0, \dots, 0)$, and let $p^{(1;a)}$ be the pattern with a single~$1$ at slot $a \in \mathrm{Fin}\,k$ and~$0$ elsewhere.
+Expanding $H_{\alpha_k}(\xi, \xi)$ yields the global two-family sum-of-squares identity (\lean{higherCodimSemiWitness_quadForm})
+\begin{equation}\label{eq:higher-sos}
+  H_{\alpha_k}(\xi, \xi)
+  = \sum_{s \colon \mathrm{Fin}\,k \to \mathrm{Fin}\,g}
+      \bigl|C(p^{(0)}; s) + C(p^{(11)}; s)\bigr|^2
+    + \frac{2}{k(k-1)} \sum_{s \colon \mathrm{Fin}\,k \to \mathrm{Fin}\,g}
+      \left|\sum_{a=0}^{k-1} C(p^{(1;a)}; s)\right|^2 \ge 0,
+\end{equation}
+which proves $\alpha_k \in \Semi^k_{\can}(A \times A)$ (in fact for all $k \ge 2$).
+
+Now suppose $3 \le k \le g$ and $\alpha_k = \sum_{r=0}^{m-1} c_r\, [\omega_{\ell_{r,0}}] \smile \cdots \smile [\omega_{\ell_{r,k-1}}]$ with $c_r \ge 0$.
+Because $k \le g$, the first $k$ basis vectors $u_0, \dots, u_{k-1}$ are distinct.
+Let $e_0 = (u_0, 0) \wedge \cdots \wedge (u_{k-1}, 0)$.
+Evaluating~\eqref{eq:higher-sos} on $e_0$ gives $H_{\alpha_k}(e_0, e_0) \ge 1 > 0$ (in fact $H_{\alpha_k}(e_0, e_0) = k!$), so there exists an active index $r_0$ with $c_{r_0} > 0$ whose $k \times k$ matrix $U_{i,j} = \ell_{r_0,i}((u_j, 0))$ satisfies $\det(U) \neq 0$.
+Set $W_{i,j} = \ell_{r_0,i}((0, u_j))$ and $T = U^{-1} W \in \C^{k \times k}$.
+Any linear combination $\xi$ of $k$-blades on $\{u_0, \dots, u_{k-1}\}$ whose coordinates satisfy $C(p^{(0)}; s) + C(p^{(11)}; s) = 0$ and $\sum_a C(p^{(1;a)}; s) = 0$ for all $s$ lies in the null space of~\eqref{eq:higher-sos}, and therefore is annihilated by $\det(\ell_{r_0,i}(\cdot))$.
+Testing four explicit $H_{\alpha_k}$-null families yields a contradiction (\lean{higherCodimSemiWitness_not_strongPositive}):
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Off-diagonal vanishing ($T_{a,b} = 0$ for $a \neq b$).}
+    Replacing slot $a$ of $e_0$ by $(0, u_b)$ duplicates site~$b$: its $p^{(0)}$ and $p^{(11)}$ coordinates vanish identically, and the summed single-$1$ term $\sum_{r=0}^{k-1} C(p^{(1;r)}; s)$ vanishes for every $s$ (by antisymmetry on non-injective $s$ and site mismatch on injective $s$), so the blade is $H_{\alpha_k}$-null; its determinant evaluates to $\det(U)\, T_{a,b} = 0$, forcing $T_{a,b} = 0$.
+  \item \emph{Equal diagonals ($W = \mu U$).}
+    For each $a \in \mathrm{Fin}\,k$, the difference of single-$1$ blades moving slot~$a$ versus slot~$0$ into factor~$1$ lies in the null space of~\eqref{eq:higher-sos}; its determinant difference evaluates to $\det(U)(T_{a,a} - T_{0,0}) = 0$, so $T = \mu I_k$ and $W = \mu U$ with $\mu = T_{0,0}$.
+  \item \emph{Weight-$3$ blade ($\mu = 0$, using $k \ge 3$).}
+    Let $w_3$ place $(0, u_j)$ in slots $j \in \{0, 1, 2\}$ and $(u_j, 0)$ in slots $j \ge 3$.
+    Because every pattern in~\eqref{eq:higher-sos} has at most two $1$-slots, $w_3$ is $H_{\alpha_k}$-null; yet $\det(\ell_{r_0,i}(w_3(j))) = \mu^3 \det(U) = 0$, forcing $\mu = 0$ and hence $W = 0$.
+  \item \emph{Balanced double-$1$ blade ($\det(U) = 0$).}
+    Let $w_{\mathrm{two}}(a,b)$ ($a < b$) move slots $a, b$ into factor~$1$.
+    The balanced combination $e_0 - \sum_{a < b} w_{\mathrm{two}}(a,b)$ is $H_{\alpha_k}$-null, yet $W = 0$ makes $\det(\ell_{r_0,i}(w_{\mathrm{two}}(a,b)(j))) = 0$ for every pair $a < b$, leaving $\det(U) = 0$, a contradiction.
+\end{enumerate}
+\end{proof}
+
+\subsection{Strict separation \texorpdfstring{$\Sym^k \Psef^1_{\can}(A \times A) \subsetneq \Strong^k_{\can}(A \times A)$}{Sym\textasciicircum k Psef\textasciicircum 1\_can < Strong\textasciicircum k\_can}}\label{subsec:strong-not-sym}
+
+Set the dimension-dependent rational parameter $t = t_g = \frac{1}{4g} > 0$ (\lean{witnessParamT} in \lean{HigherCodimStrongNotSym.lean}), and consider the explicit canonical codimension-$3$ class (\lean{canonicalWitness3})
+\begin{align}\label{eq:gamma3}
+  \gamma_3(g)
+  &= 32\,\theta_0^3
+   + 16(9 - 4t^2)\,\theta_0^2\theta_1
+   + 2(16t^4 - 120t^2 + 33)\,\theta_0\theta_1^2 \nonumber\\
+  &\quad + 8(4t^2 + 1)^2\,\theta_1^3
+   + 8(4t^2 - 7)\,\theta_0\lambda_{0,1}^2
+   + 16(4t^2 + 1)\,\theta_1\lambda_{0,1}^2
+  \in N^3_{\can}(A \times A).
+\end{align}
+
+\begin{proposition}[Strongly positive realization; \lean{canonicalWitness3_mem_strongCanonical}]\label{prop:gamma3-strong}
+For every $g \ge 3$, $\gamma_3(g) \in \Strong^3_{\can}(A \times A)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Introduce the $3 \times 3$ matrices
+\[
+  T_t = \begin{pmatrix} -2 & 0 & 0 \\ 0 & 1/2 & t \\ 0 & -t & 1/2 \end{pmatrix},
+  \qquad
+  M_0 = \begin{pmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \\ 2 & -2 & 1 \end{pmatrix},
+\]
+where $M_0^\top M_0 = 9 I_3$.
+Form eight real $3 \times 6$ templates $M^{(0)}, \dots, M^{(7)}$ (\lean{witnessTemplate}):
+\begin{itemize}[leftmargin=1.5em]
+  \item $M^{(0)} = [I_3 \mid T_t]$, $M^{(1)} = [I_3 \mid -T_t]$, $M^{(2)} = [M_0 \mid T_t M_0]$, $M^{(3)} = [M_0 \mid -T_t M_0]$;
+  \item two pure-hook $(2,1)$ templates $M^{(4)}, M^{(5)}$ corresponding to linear triples $(z_0+z_1, w_0+w_1, z_2)$ and $(z_0+z_1, w_0+w_1, w_2)$ (\lean{tmplHz}, \lean{tmplHw});
+  \item two repeated-site templates $M^{(6)}, M^{(7)}$ corresponding to $(z_0, w_0, z_1)$ and $(z_0, w_0, w_1)$ (\lean{tmplDz}, \lean{tmplDw}).
+\end{itemize}
+Assign the eight rational weights (\lean{witnessWeight}):
+\begin{align*}
+  w_0 = w_1 &= 1 - 12t^2, &
+  w_2 = w_3 &= \frac{12t^2}{729}, \\
+  w_4 &= \frac{382 t^2}{9}, &
+  w_5 &= \frac{4t^2(16t^4 + 40t^2 + 7)}{9},
+\end{align*}
+\begin{align*}
+  w_6 &= \frac{225 + 3092 t^2 - 1600 g t^2}{9(g - 2)}, \\
+  w_7 &= \frac{225 + 1832 t^2 + 5264 t^4 + 2048 t^6 - g(1600 t^2 + 2560 t^4 + 1024 t^6)}{36(g - 2)}.
+\end{align*}
+Since $g \ge 3$ and $t = 1/(4g)$ satisfy $t^2 \le 1/144$ and $g t^2 = 1/(16g) \le 1/48$, all eight weights satisfy $w_{\mathrm{idx}} \ge 0$ (\lean{witnessWeight_nonneg}).
+For each phase pair $p = (p_1, p_2) \in \mathrm{Fin}\,4 \times \mathrm{Fin}\,4$, define the local site-phase vector $\epsilon(p) = (1, \zeta(p_1), \zeta(p_2))$ with $\zeta = (1, -1, i, -i)$ (\lean{z4Phase}, \lean{phaseVec}).
+For each template $M^{(\mathrm{idx})}$, each injective $3$-site embedding $\varphi \colon \mathrm{Fin}\,3 \hookrightarrow \mathrm{Fin}\,g$, and each $p \in \mathrm{Fin}\,4 \times \mathrm{Fin}\,4$, define the triple of $\C$-linear forms (\lean{templateLinearForms})
+\[
+  \ell^{(\mathrm{idx})}_{\varphi,p,r}(x)
+  = \sum_{q=0}^{1} \sum_{c=0}^{2}
+    \epsilon_c(p)\, M^{(\mathrm{idx})}_{q,r,c}\, u^*_{\varphi(c)}\bigl(x^{(q)}\bigr)
+  \qquad (r \in \{0, 1, 2\})
+\]
+and form the unnormalized nonnegative sum over all $16$ phase pairs and all injective $3$-site embeddings (\lean{strongWitness3})
+\[
+  \Sigma_3(g)
+  = \sum_{\mathrm{idx}=0}^{7} w_{\mathrm{idx}}
+    \sum_{\varphi \colon \mathrm{Fin}\,3 \hookrightarrow \mathrm{Fin}\,g}
+    \sum_{p \in \mathrm{Fin}\,4 \times \mathrm{Fin}\,4}
+    \bigl[\omega_{\ell^{(\mathrm{idx})}_{\varphi,p,0}}\bigr]
+    \smile \bigl[\omega_{\ell^{(\mathrm{idx})}_{\varphi,p,1}}\bigr]
+    \smile \bigl[\omega_{\ell^{(\mathrm{idx})}_{\varphi,p,2}}\bigr]
+  \in \Strong^3(A \times A).
+\]
+Summing over $\mathrm{Fin}\,4 \times \mathrm{Fin}\,4$ kills all cross-site terms with mismatched site multiplicities, summing over injective $\varphi \colon \mathrm{Fin}\,3 \hookrightarrow \mathrm{Fin}\,g$ restores full $S_g$-symmetry, and the skew-orthogonal cancellation between $M^{(0)}, M^{(1)}$ and $M^{(2)}, M^{(3)}$ together with the hook and repeated-site balancing terms $M^{(4)}, \dots, M^{(7)}$ matches every single-site, double-site, and triple-site pairing of $\gamma_3(g)$ identically (\lean{strongWitness3_eq_canonicalWitness3}).
+By faithfulness of $H_\alpha$ on the bi-wedge span (\lean{HermiteBlocks.lean}), $\Sigma_3(g) = \gamma_3(g)$, so $\gamma_3(g) \in \Strong^3_{\can}(A \times A)$.
+\end{proof}
+
+\begin{proposition}[Rank-$2$ Hermite block and Vieta cubic obstruction]\label{prop:gamma3-not-sym}
+Formalized as \lean{hermiteSymBlock_canonicalWitness3} and \lean{cupFactorTheta0To_canonicalWitness3_not_symPsef1}.
+For every $3 \le k \le g$, the class $\gamma_k(g) = \theta_0^{k-3} \smile \gamma_3(g)$ lies in $\Strong^k_{\can}(A \times A) \setminus \Sym^k \Psef^1_{\can}(A \times A)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Since $\theta_0 \in \Strong^1_{\can}(A \times A)$ and $\gamma_3(g) \in \Strong^3_{\can}(A \times A)$, we have $\gamma_k(g) \in \Strong^k_{\can}(A \times A)$.
+By~\eqref{eq:Bk-mon}, direct evaluation of $B_3(\gamma_3(g))$ yields the exact rank-$2$ factorization (\lean{hermiteSymBlock_canonicalWitness3})
+\begin{equation}\label{eq:B3-rank2}
+  B_3\bigl(\gamma_3(g)\bigr)
+  = 192\bigl(u_1(t)\,u_1(t)^\top + u_2(t)\,u_2(t)^\top\bigr),
+\end{equation}
+where $u_1(t) = (0, -(7/4 - t^2), 0, 1)^\top$ and $u_2(t) = (1/2 + 2t^2, 0, 1, 0)^\top$.
+Cupping with $\theta_0^{k-3}$ shifts the Hermite block into the bottom-right $4 \times 4$ corner (indices $i, j \in \{k-3, k-2, k-1, k\}$) scaled by $S = k!/6 > 0$, leaving all rows and columns of index $< k - 3$ identically zero.
+In particular, $B_k(\gamma_k(g))_{k-1,k-1} = B_k(\gamma_k(g))_{k,k} = 192 S > 0$.
+
+Assume for contradiction that $\gamma_k(g) = \sum_{r=0}^{m-1} \mu_r \prod_{q=0}^{k-1} D_{v_{r,q}}$ with $\mu_r \ge 0$.
+By~\eqref{eq:Bk-rank1}, $B_k(\gamma_k(g)) = \sum_r \mu_r\, k!\, p_k(v_r) p_k(v_r)^\top$.
+Vanishing of the first $k - 3$ diagonal entries forces $p_k(v_r)_i = 0$ for $0 \le i < k - 3$ whenever $\mu_r > 0$, which factors out $k - 3$ copies of $(1, 0)$ (so $p_k(v_r)_{k-3+d} = \lambda_r\, p_3(w_r)_d$ for $d \in \{0,1,2,3\}$ with $\lambda_r \in \R$ and $w_r \colon \mathrm{Fin}\,3 \to \R^2$).
+Testing the two kernel vectors $h_1 = (1, 0, -(1/2 + 2t^2), 0)^\top$ and $h_2 = (0, 1, 0, 7/4 - t^2)^\top$ orthogonal to $u_1(t)$ and $u_2(t)$ forces each active triple $w_r$ (with $\lambda_r \neq 0$) to satisfy
+\[
+  c_0 = \Bigl(\frac{1}{2} + 2t^2\Bigr) c_2, \qquad
+  c_1 = -\Bigl(\frac{7}{4} - t^2\Bigr) c_3,
+\]
+where $c_d = p_3(w_r)_d$.
+We claim that every triple $w_r \colon \mathrm{Fin}\,3 \to \R^2$ satisfying these two linear relations obeys $c_2^2 \le c_3^2$, with strict inequality $c_2^2 < c_3^2$ whenever $c_3 \neq 0$ (internal lemma \lean{polySymCoeff_three_vieta_bound}).
+Indeed, if $c_3 = 0$ then $c_1 = 0$ and the explicit cubic relation forces $c_2 = 0$.
+If $c_3 \neq 0$, then $w_{r,q,0} \neq 0$ for $q = 0, 1, 2$; setting $r_q = -w_{r,q,1}/w_{r,q,0} \in \R$ and $\mu = c_2/c_3 = -(r_0 + r_1 + r_2)$, Vieta's formulas give $r_0 r_1 + r_1 r_2 + r_2 r_0 = -(7/4 - t^2)$ and $-r_0 r_1 r_2 = (1/2 + 2t^2)\mu$.
+The real-rootedness discriminant $\Delta = (r_0 - r_1)^2 (r_1 - r_2)^2 (r_2 - r_0)^2 \ge 0$ simplifies identically to
+\begin{equation}\label{eq:vieta-disc}
+  0 \le \Delta
+  = -\frac{t^2(4t^2 + 25)^2}{4}
+    - \frac{1136 t^4 + 2040 t^2 + 375}{16}\,(\mu^2 - 1)
+    - 2(4t^2 + 1)(\mu^2 - 1)^2.
+\end{equation}
+Because $t = 1/(4g) \neq 0$, the right-hand side of~\eqref{eq:vieta-disc} is strictly negative whenever $\mu^2 \ge 1$; hence $\mu^2 < 1$, i.e., $c_2^2 < c_3^2$.
+Since $B_k(\gamma_k(g))_{k,k} = 192 S > 0$, at least one active index $r_0$ has $p_k(v_{r_0})_k \neq 0$ (hence $\lambda_{r_0} \neq 0$ and $c_3 \neq 0$).
+Summing over $r$ yields
+\[
+  192 S = B_k(\gamma_k(g))_{k-1,k-1}
+  = \sum_{r} \mu_r\, k!\, p_k(v_r)_{k-1}^2
+  < \sum_{r} \mu_r\, k!\, p_k(v_r)_k^2
+  = B_k(\gamma_k(g))_{k,k} = 192 S,
+\]
+a contradiction.
+\end{proof}
+
+Lifting Propositions~\ref{prop:semi-not-strong} and~\ref{prop:gamma3-not-sym} from $A \times A$ to $A^e$ ($e \ge 2$) establishes Theorem~\ref{thm:higher-codim}.
+
+\section{First Half of Rempel Question~4.7 (Theorem~\texorpdfstring{\ref{thm:q47}}{1.6}(a))}\label{sec:q47-half1}
+
+Fix $g \ge 1$, $1 \le k \le g$, a Riemann-orthonormal basis $u$, and $\alpha \in N^k_{\can}(A \times A)$.
+We outline the proof of the equivalence in Theorem~\ref{thm:q47}(a) (\lean{question4_7_firstHalf_iff} in \lean{Question4_7Half1.lean}).
+
+\paragraph{Necessity ($\Rightarrow$).}
+Suppose $\alpha \in \extr(\Sym^k \Psef^1_{\can}(A \times A))$.
+Because $\Sym^k \Psef^1_{\can}(A \times A)$ is generated by $k$-fold products $\prod_{r=0}^{k-1} D_{v_r}$ (\lean{symPsef1Canonical_two_eq_rankOneProductCone}), an extremal element must be a positive multiple of a single such product: $\alpha = c \prod_{r=0}^{k-1} D_{v_r}$ with $c > 0$.
+Since $\Sym^k \Psef^1_{\can}(A \times A) \subseteq \Semi^k_{\can}(A \times A)$, we have $\alpha \in \Semi^k_{\can}(A \times A)$.
+By~\eqref{eq:Bk-rank1}, $B_k(\alpha) = c\,k!\,p_k(v) p_k(v)^\top$, which has rank at most~$1$; since $\alpha \neq 0$ and $B_k$ is injective on $N^k_{\can}(A \times A)$ (Proposition~\ref{prop:hermite-basic}(4)), $B_k(\alpha) \neq 0$ and therefore $\rk(B_k(\alpha)) = 1$.
+
+\paragraph{Sufficiency ($\Leftarrow$) via the Bezoutian differential identity.}
+Conversely, suppose $\alpha \in \Semi^k_{\can}(A \times A)$ and $\rk(B_k(\alpha)) = 1$.
+Because $B_k(\alpha)$ is real symmetric and positive semidefinite of rank~$1$, there exist $\lambda > 0$ and $w \in \R^{k+1} \setminus \{0\}$ such that $B_k(\alpha) = \lambda\, w w^\top$.
+Consider the real polynomial $P_w(x) = \sum_{i=0}^{k} w_i x^i \in \C[x]$.
+For $k = 1$, $P_w$ has degree at most~$1$ and is trivially real-rooted (handled directly inside \lean{question4_7_firstHalf_iff}); for $k = m + 2 \le g$, real-rootedness follows from the next lemma.
+
+\begin{lemma}[Bezoutian differential identity and real-rootedness]\label{lem:bezoutian}
+Formalized as \lean{bezoutian_gen_identity_on_canonical} and internal lemma \lean{realVecPoly_roots_real_of_bezoutian}.
+Let $k = m + 2 \le g$.
+Let $B_1(\alpha) \in \R^{(m+1) \times (m+1)}$ (\lean{hermiteB1Block}) be the real matrix obtained by restricting $H_\alpha$ to the one-double-site sector $\det(\R^2) \otimes \Sym^m \R^2$, and define the generating polynomials
+\[
+  F_\alpha(x, y) = \frac{1}{k!} \sum_{i,j=0}^{k} B_k(\alpha)_{i,j}\, x^i y^j, \qquad
+  G_\alpha(x, y) = \frac{1}{m!} \sum_{i,j=0}^{m} B_1(\alpha)_{i,j}\, x^i y^j.
+\]
+Then for every $\alpha \in N^{m+2}_{\can}(A \times A)$ and all $x, y \in \C$,
+\begin{equation}\label{eq:bezoutian}
+  (x - y)^2\, G_\alpha(x, y)
+  = -(m + 2)(x - y)\bigl(\partial_x F_\alpha(x, y) - \partial_y F_\alpha(x, y)\bigr)
+    - (x - y)^2\, \partial_x \partial_y F_\alpha(x, y).
+\end{equation}
+Moreover, if $\alpha \in \Semi^k_{\can}(A \times A)$ and $B_k(\alpha) = \lambda\, w w^\top$ with $\lambda > 0$ and $w \in \R^{k+1} \setminus \{0\}$, then every complex root $\xi$ of $P_w$ is real.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+By linearity,~\eqref{eq:bezoutian} is verified on each canonical monomial $M_{m+2; a, b}$ ($a + b \le m + 2$, $c = m + 2 - a - b$), where $B_1(M_{m+2;a,b})$ decomposes via double-site determinant evaluation (\lean{hermiteB1Block_canMonomial}) into $\mathbf{1}_{a \ge 1,\, b \ge 1}\, ab\, B_m(M_{m; a-1, b-1}) - \mathbf{1}_{c \ge 2}\, c(c-1)\, B_m(M_{m; a, b})$ (with out-of-range terms vanishing), matching the right-hand side of~\eqref{eq:bezoutian} term by term.
+
+Now assume $B_k(\alpha) = \lambda\, w w^\top$ with $\lambda > 0$ and $w \neq 0$, so $F_\alpha(x, y) = c_\lambda\, P_w(x) P_w(y)$ with $c_\lambda = \lambda / k! > 0$.
+Since $\alpha \in \Semi^k_{\can}(A \times A)$, the matrix $B_1(\alpha)$ is positive semidefinite (\lean{hermiteB1Block_psd_of_semiPositive}), so $G_\alpha(\bar{z}, z) \ge 0$ for every $z \in \C$.
+Suppose for contradiction that $P_w$ has a non-real root $\xi \in \C \setminus \R$ of multiplicity $\mu \ge 1$, so $P_w(x) = (x - \xi)^\mu R(x)$ with $R(\xi) \neq 0$.
+Since $w \in \R^{k+1}$, $\bar{\xi}$ is also a root of $P_w$ of multiplicity~$\mu$ with $P_w(\bar{z}) = \overline{P_w(z)}$.
+Substituting $(x, y) = (\bar{z}, z)$ into~\eqref{eq:bezoutian} for $z$ in a small punctured neighborhood $0 < |z - \xi| < \varepsilon$ (where $\bar{z} - z \neq 0$) and dividing by $(\bar{z} - z)^2 = -4(\operatorname{Im} z)^2 \neq 0$, the first term on the right-hand side is $O(|z - \xi|^{2\mu - 1})$, whereas the second term satisfies
+\[
+  -\partial_x \partial_y F_\alpha(\bar{z}, z)
+  = -c_\lambda\, |P_w'(z)|^2
+  = -c_\lambda\, \mu^2 |R(\xi)|^2\, |z - \xi|^{2(\mu - 1)} + O(|z - \xi|^{2\mu - 1}).
+\]
+Thus $G_\alpha(\bar{z}, z) < 0$ for all $z$ with $0 < |z - \xi| < \varepsilon$ sufficiently small, contradicting $G_\alpha(\bar{z}, z) \ge 0$.
+\end{proof}
+
+By Lemma~\ref{lem:bezoutian} (and the degree-at-most-$1$ case at $k = 1$), all roots of $P_w$ are real; factoring $P_w(x) = \prod_{r=0}^{k-1} (v_{r,0} x + v_{r,1})$ (accounting for degree drop via factors with $v_{r,0} = 0$, internal lemma \lean{exists_polySymCoeff_of_all_roots_real}) gives $v \colon \mathrm{Fin}\,k \to \R^2$ with $p_k(v) = w$.
+Setting $\alpha' = (\lambda / k!) \prod_{r=0}^{k-1} D_{v_r} \in \Sym^k \Psef^1_{\can}(A \times A)$,~\eqref{eq:Bk-rank1} gives $B_k(\alpha') = \lambda\, w w^\top = B_k(\alpha)$, so injectivity (Proposition~\ref{prop:hermite-basic}(4)) implies $\alpha = \alpha' \in \Sym^k \Psef^1_{\can}(A \times A)$.
+Finally, if $\alpha = \beta + \gamma$ with $\beta, \gamma \in \Sym^k \Psef^1_{\can}(A \times A) \subseteq \Semi^k_{\can}(A \times A)$, then $B_k(\beta)$ and $B_k(\gamma)$ are symmetric positive semidefinite matrices summing to the rank-$1$ matrix $B_k(\alpha) = \lambda\, w w^\top$; rank-$1$ PSD domination (\lean{symm_psd_le_rankOne_eq_smul}) forces $B_k(\beta) = c\, B_k(\alpha)$ for some $c \ge 0$, and injectivity of $B_k$ gives $\beta = c\alpha$.
+This completes the proof of Theorem~\ref{thm:q47}(a).
+
+\section{Second Half of Question~4.7 (Theorem~\texorpdfstring{\ref{thm:q47}}{1.6}(b))}\label{sec:q47-half2}
+
+We now turn to the dual codimension $2g - k$ ($1 \le k \le g$) on $A \times A$ with respect to the top-double Hermite block $B^{\mathrm{top}}_k(\alpha)$.
+
+\subsection{Affirmative cases: \texorpdfstring{$k \in \{1, 2, g\}$}{k in \{1, 2, g\}}}\label{subsec:q47-pos}
+
+\begin{proposition}[Affirmative range $k \in \{1, 2, g\}$]\label{prop:q47-pos}
+Formalized as \lean{question4_7_secondHalf_at_top}, \lean{question4_7_secondHalf_at_one}, and \lean{question4_7_secondHalf_at_two}.
+For every $g \ge 1$ and $k \in \{1, 2, g\}$ with $k \le g$, the rank-$1$ extremal-ray equivalence via $B^{\mathrm{top}}_k$ holds on $N^{2g-k}_{\can}(A \times A)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+We treat the three affirmative values of $k$ in turn.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Case $k = g$.} Here $2g - k = g$ and there are $g - k = 0$ double sites, so $B^{\mathrm{top}}_g$ coincides directly with $B_g$ (\lean{question4_7_secondHalf_at_top}), reducing immediately to Theorem~\ref{thm:q47}(a).
+  \item \textbf{Unified realizability mechanism for $k \in \{1, 2\}$ (\lean{question4_7_secondHalf_of_realizable}).}
+    Suppose that for a fixed $k \le g$: (i) every nonzero vector $w = p_k(v_0)$ ($v_0 \colon \mathrm{Fin}\,k \to \R^2$) is \emph{realizable} by a class $Q \in \Sym^{2g-k}\Psef^1_{\can}(A \times A)$ satisfying $B^{\mathrm{top}}_k(Q) = C\, w w^\top$ with $C > 0$; and (ii) whenever $\alpha \in \Semi^{2g-k}_{\can}(A \times A)$ has $B^{\mathrm{top}}_k(\alpha) = \lambda\, w w^\top$ ($\lambda > 0$), $w$ factors as $w = p_k(v_0)$.
+    Then both directions follow immediately from Proposition~\ref{prop:hermite-basic}(3)--(4):
+    for necessity ($\Rightarrow$), any extremal $\alpha$ is a positive multiple of a product $\prod_{m=0}^{2g-k-1} D_{v_m}$, and realizing each active permutation summand $\sigma$ in~\eqref{eq:Btop-rank1} via~(i) decomposes $B^{\mathrm{top}}_k(\alpha)$---hence, by injectivity of $B^{\mathrm{top}}_k$, decomposes $\alpha$ itself---as a sum of rank-$1$ classes in $\Sym^{2g-k}\Psef^1_{\can}(A \times A)$, so extremality forces $\rk(B^{\mathrm{top}}_k(\alpha)) = 1$;
+    for sufficiency ($\Leftarrow$), (ii) and~(i) yield $Q \in \Sym^{2g-k}\Psef^1_{\can}(A \times A)$ with $B^{\mathrm{top}}_k(\alpha) = (\lambda/C)\, B^{\mathrm{top}}_k(Q)$, whence $\alpha = (\lambda/C) Q$ by injectivity of $B^{\mathrm{top}}_k$, and rank-$1$ PSD domination (\lean{symm_psd_le_rankOne_eq_smul}) yields extremality.
+  \item \textbf{Case $k = 1$ (codimension $2g - 1$).}
+    Condition~(ii) is trivial since $p_1(v_0) = (v_{0,1}, v_{0,0})^\top$.
+    For~(i), given $a = v_0 \in \R^2 \setminus \{0\}$, set $a^\perp = (-a_1, a_0)$ and form the $(2g - 1)$-fold product $Q$ of $g$ copies of $D_a$ and $g - 1$ copies of $D_{a^\perp}$.
+    In~\eqref{eq:Btop-rank1}, every permutation with nonzero determinant product must pair each of the $g - 1$ copies of $a^\perp$ with a copy of $a$, leaving the single remaining slot equal to $a$; hence $B^{\mathrm{top}}_1(Q)$ is a strictly positive multiple of $p_1(a) p_1(a)^\top$ (\lean{question4_7_secondHalf_at_one}).
+  \item \textbf{Case $k = 2$ (codimension $2g - 2$, $g \ge 2$).}
+    For~(ii), evaluating the semipositivity quadratic form $H_\alpha$ on the antisymmetric combination $\tilde{\tau}_{\{0\}} - \tilde{\tau}_{\{1\}}$ yields the exact discriminant inequality (\lean{hermiteTopSymBlock_two_discriminant_nonneg})
+    \[
+      0 \le B^{\mathrm{top}}_2(\alpha)_{1,1} - 4\, B^{\mathrm{top}}_2(\alpha)_{0,2}.
+    \]
+    When $B^{\mathrm{top}}_2(\alpha) = \lambda\, w w^\top$ ($\lambda > 0$, $w = (w_0, w_1, w_2)^\top \neq 0$), this immediately forces $w_1^2 - 4 w_0 w_2 \ge 0$, so $w = p_2(v_1, v_2)$ factors into two real vectors $v_1, v_2 \in \R^2$.
+    For~(i), if $v_1, v_2$ are non-collinear, placing $g - 1$ copies of $v_1$ and $g - 1$ copies of $v_2$ (a total of $2g - 2$ factors) forces every active permutation in~\eqref{eq:Btop-rank1} to pair one $v_1$ with one $v_2$ at each of the $g - 2$ double sites, leaving one $v_1$ and one $v_2$ at the two single sites; if $v_1, v_2$ are collinear ($v_2 = \mu v_1$), placing $g$ copies of $v_1$ and $g - 2$ copies of $v_1^\perp$ forces every active permutation to pair each $v_1^\perp$ with a $v_1$, leaving two copies of $v_1$ at the single sites.
+    In both subcases $B^{\mathrm{top}}_2(Q)$ is a strictly positive multiple of $p_2(v_1, v_2) p_2(v_1, v_2)^\top$ (\lean{question4_7_secondHalf_at_two}).
+\end{itemize}
+\end{proof}
+
+\subsection{Negative range: \texorpdfstring{$3 \le k \le g - 1$ ($g \ge 4$)}{3 <= k <= g - 1 (g >= 4)}}\label{subsec:q47-neg}
+
+Fix $g \ge 4$ and $3 \le k < g$.
+We construct an explicit four-monomial class $\alpha^*_{g,k} \in \Semi^{2g-k}_{\can}(A \times A)$ whose top-double Hermite block has rank~$1$ yet which does not belong to $\Sym^{2g-k}\Psef^1_{\can}(A \times A)$ (\lean{Question4_7NegativeAndDichotomy.lean}).
+
+First, consider the dual codimension-$k$ rank-$1$ divisor product (\lean{betaStar4})
+\begin{equation}\label{eq:betaStar4}
+  \begin{aligned}
+    \beta^*_k
+    &= D_{(0,1)} \smile D_{(1,-1)} \smile D_{(1,1)} \smile D_{(1,0)}^{k-3} \\
+    &= M_{k; k-1, 1} + 2 M_{k; k-2, 2} + M_{k; k-3, 3} - M_{k; k-3, 1}
+    \in \Sym^k \Psef^1_{\can}(A \times A),
+  \end{aligned}
+\end{equation}
+whose symmetric polynomial is $y(x-y)(x+y)x^{k-3} = x^{k-1}y - x^{k-3}y^3$, corresponding to $w_\beta = e_{k-1} - e_{k-3} \in \R^{k+1}$.
+In codimension $2g - k$, define the four-monomial canonical class (\lean{alphaStar})
+\begin{equation}\label{eq:alphaStar}
+  \alpha^*_{g,k}
+  = c_1\, M_{2g-k;\, g-k+1,\, g-1}
+  + c_2\, M_{2g-k;\, g-k+2,\, g-2}
+  + c_3\, M_{2g-k;\, g-k+3,\, g-3}
+  + c_4\, M_{2g-k;\, g-k+1,\, g-3},
+\end{equation}
+with exact rational coefficients (\lean{alphaCoeff1}--\lean{alphaCoeff4})
+\begin{align*}
+  c_1 &= \frac{(k-1)(k-2)}{(g-k+1)!\,(g-1)!}, &
+  c_2 &= \frac{4(k-2) - 2(g-k)}{(g-k+2)!\,(g-2)!}, \\
+  c_3 &= \frac{6}{(g-k+3)!\,(g-3)!}, &
+  c_4 &= \frac{-1}{(g-k+1)!\,(g-3)!}.
+\end{align*}
+
+\begin{proposition}[Signed-complement duality, semipositivity, and rank~$1$]\label{prop:alphaStar-semi-rank1}
+Formalized as \lean{fAlphaStar_eq_signed_fBeta4}, \lean{alphaStar_mem_semiCanonical}, and \lean{hermiteTopSymBlock_alphaStar_rank_one}.
+Let $3 \le k < g$, and write $f_{\alpha^*}(d, n_{00}, n_{11})$ and $f_{\beta^*_k}(t, n_{00}, n_{11})$ for the linear combinations of $f_{\mathrm{mon}}$ corresponding to~\eqref{eq:alphaStar} and~\eqref{eq:betaStar4}.
+\begin{enumerate}[leftmargin=1.8em]
+  \item For all $t, n_{00}, n_{11} \in \N$ with $2t + n_{00} + n_{11} \le k$,
+  \begin{equation}\label{eq:signed-duality}
+    f_{\alpha^*}(g - k + t, n_{00}, n_{11})
+    = (-1)^{k - 2t - n_{00} - n_{11}}
+      \frac{f_{\beta^*_k}(t, n_{11}, n_{00})}{(k - 3)!}.
+  \end{equation}
+  \item Consequently $\alpha^*_{g,k} \in \Semi^{2g-k}_{\can}(A \times A)$, and its top-double Hermite block equals
+  \[
+    B^{\mathrm{top}}_k(\alpha^*_{g,k})
+    = \frac{k!}{(k - 3)!}\, w^*\, (w^*)^\top, \qquad
+    w^* = e_1 - e_3 \in \R^{k+1},
+  \]
+  which has exact rank~$1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For the base case $t = 0$,~\eqref{eq:fmon} evaluates each of the four monomials in $\alpha^*_{g,k}$ explicitly at $d = g - k$, giving the unsigned identity $f_{\alpha^*}(g-k, n_{00}, n_{11}) = f_{\beta^*_k}(0, n_{11}, n_{00}) / (k-3)!$ (\lean{fAlphaStar_base_nosign}); because every nonzero entry in the support of $f_{\beta^*_k}(0, n_{11}, n_{00})$ has $k - n_{00} - n_{11}$ even, the signed base case $t = 0$ of~\eqref{eq:signed-duality} follows directly inside \lean{fAlphaStar_eq_signed_fBeta4}.
+For $t \ge 1$, both sides of~\eqref{eq:signed-duality} satisfy the exact same Pascal recurrence~\eqref{eq:fmon-pascal}, so~\eqref{eq:signed-duality} follows by induction on~$t$ (\lean{fAlphaStar_eq_signed_fBeta4}).
+
+Now pair coordinate $(2g-k)$-blades $E_1, E_2 \subseteq \mathrm{Fin}\,2 \times \mathrm{Fin}\,g$ via their complements $E_1^c, E_2^c$ of cardinality~$k$: every double site of $E_1, E_2$ becomes an empty site of $E_1^c, E_2^c$, every empty site becomes a double site, and single-site labels $(0,0)$ and $(1,1)$ swap.
+The sign $(-1)^{k - 2t - n_{00} - n_{11}}$ is absorbed into a diagonal sign unitary on the blade basis (\lean{alphaStar_mem_semiCanonical}), transferring positive semidefiniteness directly from $\beta^*_k \in \Semi^k_{\can}(A \times A)$ to $\alpha^*_{g,k} \in \Semi^{2g-k}_{\can}(A \times A)$.
+Evaluating at $t = 0$ sums $f_{\beta^*_k}(0, \cdot, \cdot)$ with swapped indices $i \mapsto k - i$, sending $w_\beta = e_{k-1} - e_{k-3}$ to $w^* = e_1 - e_3$ and giving $B^{\mathrm{top}}_k(\alpha^*_{g,k}) = \frac{k!}{(k-3)!} w^* (w^*)^\top$ of rank~$1$ (\lean{hermiteTopSymBlock_alphaStar}, \lean{hermiteTopSymBlock_alphaStar_rank_one}).
+\end{proof}
+
+\begin{proposition}[The $\{0, 1, -1\}$ double-site swap obstruction]\label{prop:alphaStar-not-sym}
+Formalized as \lean{alphaStar_not_mem_symPsef1Canonical}.
+For every $g \ge 4$ and $3 \le k \le g - 1$, $\alpha^*_{g,k} \notin \Sym^{2g-k}\Psef^1_{\can}(A \times A)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Assume for contradiction that $\alpha^*_{g,k} = \sum_{r=0}^{M-1} \mu_r \prod_{m=0}^{2g-k-1} D_{v_{r,m}}$ with $\mu_r \ge 0$.
+By~\eqref{eq:Btop-rank1} and Proposition~\ref{prop:alphaStar-semi-rank1}(2),
+\begin{align*}
+  \frac{k!}{(k - 3)!}\, w^* (w^*)^\top
+  = \sum_{r=0}^{M-1} \frac{\mu_r}{2^{g-k}} \sum_{\sigma \in S_{2g-k}}
+    &\left(\prod_{s=0}^{g-k-1} \det\bigl(v_{r,\sigma(\mathrm{dbl}_0(s))}, v_{r,\sigma(\mathrm{dbl}_1(s))}\bigr)^2\right) \\
+    &\times p_k(v_r \circ \sigma \circ \mathrm{sng})\, p_k(v_r \circ \sigma \circ \mathrm{sng})^\top.
+\end{align*}
+Since the left-hand side is nonzero and every summand is positive semidefinite of rank at most~$1$, there exist an active index $r_0$ ($\mu_{r_0} > 0$) and a permutation $\sigma_0 \in S_{2g-k}$ whose double-site determinant product is nonzero and whose single-site vector tuple $u_0 = v_{r_0} \circ \sigma_0 \circ \mathrm{sng}$ satisfies $p_k(u_0) = \lambda_0 w^*$ for some $\lambda_0 \neq 0$; moreover, \emph{every} permutation $\sigma \in S_{2g-k}$ with nonzero double-site determinant product must satisfy $p_k(v_{r_0} \circ \sigma \circ \mathrm{sng}) \in \R w^*$.
+
+Setting $y = 1$ in~\eqref{eq:polySymCoeff} for $u_0$ gives
+\[
+  \prod_{t=0}^{k-1} (u_{0,t,0}\, \rho + u_{0,t,1})
+  = \lambda_0\, (\rho - \rho^3)
+  = \lambda_0\, \rho (1 - \rho)(1 + \rho).
+\]
+Consequently, each of the three distinct real numbers $\rho \in \{0, 1, -1\}$ is a \emph{simple} root of the product, so for each $\rho_0 \in \{0, 1, -1\}$ there exists a \emph{unique} single-site index $t(\rho_0) \in \mathrm{Fin}\,k$ satisfying $u_{0,t(\rho_0),0}\,\rho_0 + u_{0,t(\rho_0),1} = 0$, while $u_{0,t,0}\,\rho_0 + u_{0,t,1} \neq 0$ for all $t \neq t(\rho_0)$ (internal lemma \lean{unique_root_of_polySymCoeff_wStar}).
+
+Now use the hypothesis $k < g$, which guarantees $g - k \ge 1$ and hence the existence of at least one double-site pair $(v_p, v_q) = (v_{r_0, \sigma_0(\mathrm{dbl}_0(0))}, v_{r_0, \sigma_0(\mathrm{dbl}_1(0))})$ with $\det(v_p, v_q) \neq 0$.
+In particular, $v_q \neq (0, 0)$ and $v_p \neq (0, 0)$, so the linear forms $\rho \mapsto v_{p,0}\rho + v_{p,1}$ and $\rho \mapsto v_{q,0}\rho + v_{q,1}$ can each vanish at \emph{at most one} point of $\{0, 1, -1\}$.
+By the pigeonhole principle on the three-element set $\{0, 1, -1\}$, choose $\rho_* \in \{0, 1, -1\}$ such that
+\[
+  v_{p,0}\,\rho_* + v_{p,1} \neq 0
+  \qquad\text{and}\qquad
+  v_{q,0}\,\rho_* + v_{q,1} \neq 0.
+\]
+Let $t_* = t(\rho_*)$ be the unique single-site index annihilated at $\rho_*$.
+Define the swapped permutation $\sigma_1 = \sigma_0 \circ \mathrm{swap}(\mathrm{dbl}_0(0), \mathrm{sng}(t_*))$ and set $u_1 = v_{r_0} \circ \sigma_1 \circ \mathrm{sng}$.
+Check both factors for $\sigma_1$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Non-collinearity at double site~$0$:} since $u_{0,t_*}$ is annihilated at $\rho_*$ (with $u_{0,t_*,0} \neq 0$) while $v_{q,0}\rho_* + v_{q,1} \neq 0$, the vectors $u_{0,t_*}$ and $v_q$ are linearly independent, so $\det(u_{0,t_*}, v_q) \neq 0$; all other double sites $s \ge 1$ are untouched.
+    Hence $\sigma_1$ has a strictly positive double-site determinant product, forcing $p_k(u_1) = \lambda_1 w^*$ for some $\lambda_1 \in \R$.
+  \item \emph{Non-vanishing at $\rho_*$:} the new single-site polynomial evaluated at $\rho_*$ replaces the unique vanishing factor $u_{0,t_*,0}\rho_* + u_{0,t_*,1} = 0$ by $v_{p,0}\rho_* + v_{p,1} \neq 0$, while every other single-site factor $t \neq t_*$ was already nonzero at $\rho_*$.
+    Thus $\prod_{t=0}^{k-1} (u_{1,t,0}\rho_* + u_{1,t,1}) \neq 0$, contradicting $\lambda_1(\rho_* - \rho_*^3) = 0$.
+\end{enumerate}
+Hence $\alpha^*_{g,k} \notin \Sym^{2g-k}\Psef^1_{\can}(A \times A)$.
+\end{proof}
+
+Since every extremal element of $\Sym^{2g-k}\Psef^1_{\can}(A \times A)$ lies in that cone, Propositions~\ref{prop:q47-pos}, \ref{prop:alphaStar-semi-rank1}, and~\ref{prop:alphaStar-not-sym} together establish Theorem~\ref{thm:q47}(b).
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization consists of 12 Lean~4 modules totaling 22,446 lines under \lean{TruthMines/Results/AbelianCyclePositivityCones/} at pinned commit \lean{27e78f16c5277a06b1b77629aacafbcd5d08ebd8} (package Git tree hash \lean{cf814ce9e6d0c3d1bb5beeb5dfec5dc256044735}) on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+
+\paragraph{Verification summary.}
+Clean verification in an isolated worktree at commit \lean{27e78f16c5277a06b1b77629aacafbcd5d08ebd8} built \lean{TruthMines.Results.AbelianCyclePositivityCones.Solution} (3,320 Lake jobs, zero errors, and zero warnings across all 12 package modules; three non-fatal \lean{linter.unusedSectionVars} notices occurred in two upstream transitive Core modules, \lean{FourierAnalysis.lean} and \lean{FourierSynthesis.lean}).
+The compiled-environment checker \lean{tools/verify_lean.py} run with \lean{--compiled} and \lean{--require-compiled} over all 22 modules (the 12 package modules plus all 10 direct external \lean{TruthMines.Core.Geometry.Hodge.*} imports) passed with \texttt{mode: lake-compiled} on every file, auditing 563 non-private compiled theorem declarations (389 in the 12 package modules and 174 in the 10 direct external imports) with zero errors, zero missing axiom reports, and zero disallowed axioms; internal \lean{private} module lemmas are kernel-checked during \texttt{lake build}, and every private lemma used in the proof of an audited exported theorem is covered transitively by its axiom check.
+Running \texttt{\#print axioms} on all three headline theorems in \lean{Solution.lean} confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations in \lean{TruthMines/Results/AbelianCyclePositivityCones/} (internal \lean{private} module lemmas marked with~$^*$).}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module} & \textbf{Lean Declaration} \\
+\midrule
+Defs.~\ref{def:ppav}--\ref{def:hermite} & \lean{Statement.lean} & \lean{CanonicalCycleSpace}, \lean{SymPsef1CanonicalCone}, \lean{StrongCanonicalCone}, \lean{SemiCanonicalCone}, \lean{hermiteSymBlock}, \lean{hermiteTopSymBlock} \\
+Theorem~\ref{thm:higher-codim} & \lean{Solution.lean} & \lean{rempelSection1_higherCodimensionStrictSeparation} \\
+Theorem~\ref{thm:codim2-three} & \lean{Solution.lean} & \lean{rempelQuestion1_5_codimTwoThreeFactorsSeparation} \\
+Theorem~\ref{thm:q47} & \lean{Solution.lean} & \lean{rempelQuestion4_7_rankOneExtremalDichotomy} \\
+Prop.~\ref{prop:hermite-basic} & \lean{HermiteBlocks.lean}, \lean{Question4_7Half2.lean}, \lean{Question4_7CosetAndPositive.lean} & \lean{hermiteSymBlock_iterCup_rankOneDivisor}, \lean{hermiteSymBlock_canMonomial}, \lean{hermiteTopSymBlock_iterCup_rankOneDivisor}, \lean{hermiteSymBlock_injective_on_canonical}, \lean{hermiteTopSymBlock_injective_on_canonical} \\
+Props.~\ref{prop:codim2-semi}--\ref{prop:codim2-not-strong} & \lean{CodimTwoThreeFactors.lean} & \lean{codimTwoThreeWitness}, \lean{codimTwoThreeWitness_quadForm}, \lean{rawKernel_symmetrized}$^*$, \lean{codimTwoThreeWitness_mem_semiCanonical}, \lean{codimTwoThreeWitness_not_strongPositive} \\
+Prop.~\ref{prop:semi-not-strong} & \lean{HigherCodimSemiNotStrong.lean} & \lean{higherCodimSemiWitness}, \lean{higherCodimSemiWitness_quadForm}, \lean{higherCodimSemiWitness_mem_semiCanonical}, \lean{higherCodimSemiWitness_not_strongPositive} \\
+Props.~\ref{prop:gamma3-strong}--\ref{prop:gamma3-not-sym} & \lean{HigherCodimStrongNotSym.lean} & \lean{canonicalWitness3}, \lean{strongWitness3_eq_canonicalWitness3}, \lean{canonicalWitness3_mem_strongCanonical}, \lean{hermiteSymBlock_canonicalWitness3}, \lean{polySymCoeff_three_vieta_bound}$^*$, \lean{cupFactorTheta0To_canonicalWitness3_not_symPsef1}, \lean{higherCodim_symPsef1Canonical_ssubset_strongCanonical} \\
+Lemma~\ref{lem:bezoutian}, Thm.~\ref{thm:q47}(a) & \lean{Question4_7Half1.lean} & \lean{bezoutian_gen_identity_on_canonical}, \lean{realVecPoly_roots_real_of_bezoutian}$^*$, \lean{exists_polySymCoeff_of_all_roots_real}$^*$, \lean{question4_7_firstHalf_iff} \\
+Prop.~\ref{prop:q47-pos} & \lean{Question4_7Half2.lean}, \lean{Question4_7CosetAndPositive.lean} & \lean{question4_7_secondHalf_at_top}, \lean{question4_7_secondHalf_of_realizable}, \lean{question4_7_secondHalf_at_one}, \lean{hermiteTopSymBlock_two_discriminant_nonneg}, \lean{question4_7_secondHalf_at_two} \\
+Props.~\ref{prop:alphaStar-semi-rank1}--\ref{prop:alphaStar-not-sym}, Thm.~\ref{thm:q47}(b) & \lean{Question4_7NegativeAndDichotomy.lean} & \lean{betaStar4}, \lean{alphaStar}, \lean{fAlphaStar_eq_signed_fBeta4}, \lean{alphaStar_mem_semiCanonical}, \lean{hermiteTopSymBlock_alphaStar_rank_one}, \lean{unique_root_of_polySymCoeff_wStar}$^*$, \lean{alphaStar_not_mem_symPsef1Canonical}, \lean{question4_7_secondHalf_iff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies Theorems~\ref{thm:higher-codim}, \ref{thm:codim2-three}, and~\ref{thm:q47} unconditionally for every principally polarized complex torus $(V/L, R)$ as stated in Definitions~\ref{def:ppav}--\ref{def:hermite} (using translation-invariant smooth de Rham representatives on $A^e = V^e / L^e$, relying on the upstream \lean{TruthMines.Core.Geometry.Hodge.*} library for complex torus de Rham cohomology, Hodge decomposition, and Dolbeault symbols).
+Two items remain outside the Lean kernel's formal scope:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions.} The correspondence between the Lean definitions in \lean{Statement.lean} (495 lines: \lean{CanonicalCycleSpace}, \lean{SymPsef1CanonicalCone}, \lean{StrongCanonicalCone}, \lean{SemiCanonicalCone}, \lean{hermiteSymBlock}, \lean{hermiteTopSymBlock}) and the classical formulations in~\cite{DELV2011,Rempel2011}---including the positive scalar and congruence equivalence between $B_k, B^{\mathrm{top}}_k$ and Rempel's matrix projections explained in Remark~\ref{rem:hermite-correspondence}---is not checked by the Lean kernel and must be assessed by direct inspection of \lean{Statement.lean} and its Core imports.
+  \item \textbf{Algebraic cycle identification on very general $A$.} Remark~\ref{rem:open} cites the external theorem $N^\bullet(A^e) = N^\bullet_{\can}(A^e)$ for very general algebraic principally polarized abelian varieties $A$~\cite[Th\'eor\`eme~2.3]{Rempel2011} to deduce $\Psef^k(A^e) \neq \Semi^k(A^e)$; that external algebraic-cycle identification is not formalized in Lean, and the formal theorems themselves concern the canonical cones on arbitrary principally polarized complex tori.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

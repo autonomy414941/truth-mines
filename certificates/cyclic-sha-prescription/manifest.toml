@@ -1,0 +1,80 @@
+schema_version = 1
+family = "cyclic-sha-prescription"
+description = "Prescribing primary Sha groups in ranks two and three and recovering 5077a1 twist Selmer modules by horizontal Fourier coefficients."
+
+[[claims]]
+id = "all-paired-groups"
+summary = "Check the new rank-three input for the prescription theorem in README.md. Verify three reductions, a Mellin sign certificate, the 5077a1 real eigensymbol and its exact order-three test at 43."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "cae37b689afff3999b636ab8c24c3b5b45ce46153238a5ed0a6cbe5e8893b640"
+
+[[claims.checks]]
+name = "verify-rank-three-input"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["Verified three point reductions and all Mellin interval signs.", "Verified 20312 positive-symbol equations of rank 5077.", "Verified conductor 43 coefficients: 0 0 0 -12 -18 -10 -2"]
+
+[[claims.checks]]
+name = "reject-false-path"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--bad-path"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: false path relation"]
+
+[[claims.checks]]
+name = "reject-false-cubic"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--bad-cubic"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: Fourier coefficient at 43"]
+
+[[claims.checks]]
+name = "reject-insufficient-mellin-cutoff"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--short-tail"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Rejected: insufficient Mellin cutoff"]
+
+[[claims]]
+id = "two-primes"
+summary = "Check the rank-three input and all finite Fourier data for the twist recovery theorem in recovery.md. Verify three pairs of optimal one-prime tests, and the spanning calculation proving a single-prime obstruction."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "cae37b689afff3999b636ab8c24c3b5b45ce46153238a5ed0a6cbe5e8893b640"
+
+[[claims.build]]
+name = "compile-cubic-sums"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-fopenmp", "{family_dir}/cubic.cpp", "-o", "{build_dir}/cubic"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "check-cubic-and-optimal-pairs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/two_primes.py", "{build_dir}/cubic"]
+timeout_seconds = 180
+expect_stdout_contains = ["Verified 20312 positive-symbol equations of rank 5077.", "Verified 101841208 unit paths in 56 distributions.", "Verified six independent tangents and a simultaneous replacement.", "Verified pair 337 43 at order 7, coefficients 1 4.", "Verified pair 16073 491 at order 49, coefficients 4 1.", "Verified pair 63799 30871 at order 343, coefficients 5 3."]
+
+[[claims.checks]]
+name = "reject-wrong-coordinate-at-order-343"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/two_primes.py", "{build_dir}/cubic", "--bad-coordinate"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Rejected: wrong tangent coordinate"]
+
+[[claims.checks]]
+name = "reject-rank-two-split-pair"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/two_primes.py", "{build_dir}/cubic", "--split-plane"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Rejected: split tangent plane"]

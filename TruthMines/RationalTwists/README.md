@@ -12,7 +12,7 @@ $$
 
 Granville's Theorem 2 gives the asymptotic assuming abc for split polynomials of degree at least 25.
 Here `rational_twists` has just the degree and separability hypotheses. The constant is existential.
-The proof uses the repository's [abc counting](../AbcCounting/), [polynomial power-free](../PolynomialPowerFree/),
+The proof uses the repository's [abc counting](../Results/AbcCounting/), [polynomial power-free](../PolynomialPowerFree/),
 [joint radical](../Core/NumberTheory/Vojta/Unbounded/Switch/RationalJacobianBound.lean) and
 [integral twist](../IntegralTwists/) results.
 

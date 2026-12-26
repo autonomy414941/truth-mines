@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousLongExact
-public import TruthMines.Core.Geometry.EtaleMotives.FieldGaloisNativeResolution
+public import TruthMines.Core.Geometry.EtaleMotives.NativeDiscreteResolution
 
 /-!
 # Acyclicity of the first continuous homogeneous resolution term

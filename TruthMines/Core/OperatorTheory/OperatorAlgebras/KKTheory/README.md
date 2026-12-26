@@ -1,0 +1,20 @@
+# Kasparov `KK`-Theory (`KKTheory`)
+
+This directory formalizes the foundations of Kasparov $KK$-theory (Kasparov 1980; Blackadar Ch. VIII; Jensen–Thomsen; Lance Ch. 1–2, 6), connecting directly to `CStarKTheory` in `TruthMines/Core/OperatorTheory/OperatorAlgebras/CStarKTheory/`.
+
+## Modules
+
+- [Adjointable.lean](Adjointable.lean): Right Hilbert $C^*$-modules over a (possibly non-unital) $C^*$-algebra $B$ (built on Mathlib's `CStarModule`), the Hilbert $C^*$-module Cauchy–Schwarz inequality (`innerR_self_mul_self_le`, `norm_innerR_le`), the $C^*$-norm identity, direct sums (`DirectSumMod`, `blockOp`, `diagOp`, `inlOp`, `inrOp`), standard finite and countable Hilbert $B$-modules (`StdFinite`, `StdHilbert`), the $C^*$-algebra of adjointable operators $\mathcal{L}_B(E)$ (`Adjointable`), unitary equivalences (`AdjointableEquiv`), and matrix embeddings (`cstarMatrixToAdjointable`, `gram_cstarMatrix_nonneg`).
+- [Compact.lean](Compact.lean): Closed two-sided $*$-ideals and $C^*$-algebra quotients (`ClosedStarIdeal`, `CStarQuotient`), rank-one operators (`rankOne`), the closed two-sided $*$-ideal of compact operators $\mathcal{K}_B(E)$ (`compactClosedStarIdeal`, `CompactOps`), the Calkin algebra $\mathcal{Q}_B(E) = \mathcal{L}_B(E) / \mathcal{K}_B(E)$ (`Calkin`), density of finite matrix algebras in $\mathcal{K}_B(\mathcal{H}_B)$ (`stdMatEmbed`, `dense_stdMatEmbed`), and the corner inclusion $B \hookrightarrow \mathcal{K}_B(\mathcal{H}_B)$ (`stdCornerCompact`).
+- [Stabilization.lean](Stabilization.lean): Countably generated Hilbert $B$-modules (`CountablyGenerated`), Kasparov's stabilization theorem $E \oplus \mathcal{H}_B \cong \mathcal{H}_B$ (`kasparov_stabilization`), and the $K_0$-stability isomorphism $K_0(\mathcal{K}_B(\mathcal{H}_B)) \cong K_0(B)$ (`K0.compactEquiv`).
+- [Pushforward.lean](Pushforward.lean): $\sigma$-unital $C^*$-algebras (`IsSigmaUnital`, automatic for unital and separable $C^*$-algebras, and for $C([0,1], B)$ when $B$ is $\sigma$-unital), interior tensor product / pushforward Hilbert $C^*$-modules $E \otimes_\psi B'$ (`Pushforward`, `pushforwardOp`, `pushforwardOp_mem_compact`, `pushforwardIdEquiv`, `pushforwardCompEquiv`, `pushforwardDirectSumEquiv`), path modules (`PathMod`, `HalfOpenPathMod`), fiber evaluation maps (`fiberMap`, `fiberMap_surjective`), and gluing of homotopy bimodules (`Glue`, `glueOp`, `countablyGenerated_glue`, `glueOp_mem_compact`).
+- [KKGroup.lean](KKGroup.lean): $\mathbb{Z}/2$-graded Hilbert $C^*$-modules and Kasparov $(A, B)$-bimodules (`KasparovBimodule`), degenerate bimodules, direct sums, grading reversal, unitary equivalence, Kasparov homotopy equivalence via $C([0,1], B)$ (`Homotopic`), proof that homotopy is an equivalence relation, vanishing of degenerate bimodules, additive inverses via rotation homotopy, the abelian group `KK A B` (`AddCommGroup`), covariant and contravariant functoriality (`KK.pushforward`, `KK.pullback`), and homotopy invariance in both variables.
+- [Comparison.lean](Comparison.lean): The difference-element homomorphism on the double $C^*$-algebra via `K0.halfExact` and `K0.map_injective_of_splitExact`, the explicit group homomorphisms `K0.toKK` and `KK.toK0` (via `kasparov_stabilization`, `CStarKTheory.K1.indexMap`, and `K0.compactEquiv`), the classical isomorphism `KK.equivK0 : KK ℂ B ≃+ K0 B` for all $\sigma$-unital $C^*$-algebras $B$, the unital specialization `KK.equivK0Unital : KK ℂ B ≃+ K0Unital B`, and the witness `kkComplexEquiv : KK ℂ ℂ ≃+ ℤ`.
+
+## References
+
+- G. G. Kasparov, *The operator K-functor and extensions of $C^*$-algebras*, Izv. Akad. Nauk SSSR Ser. Mat. **44** (1980), 571–636.
+- B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., MSRI Publ. **5**, Cambridge Univ. Press, 1998 (Ch. VIII, §§17–18).
+- K. K. Jensen and K. Thomsen, *Elements of KK-Theory*, Birkhäuser, 1991.
+- E. C. Lance, *Hilbert $C^*$-Modules: A Toolkit for Operator Algebraists*, LMS Lecture Note Ser. **210**, Cambridge Univ. Press, 1995 (Ch. 1–2, 6).
+- M. Rørdam, F. Larsen, and N. J. Laustsen, *An Introduction to K-Theory for $C^*$-Algebras*, LMS Student Texts **49**, Cambridge Univ. Press, 2000.

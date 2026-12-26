@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,lmodern,microtype,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{slate}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,
+ pdftitle={Local zero density for translated families of twists}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{slate}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{slate}\small\sffamily Local zero density for translated families of twists}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\linespread{1.04}\selectfont
+\newcommand{\head}[1]{\subsection*{\color{pine}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wt}{\widetilde}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries Local zero density for translated families of twists\par}
+\medskip
+\emph{Two scales govern a collection of Dirichlet twists. The full conductors
+and heights enter reflection. Only the variable characters and the width of
+the ordinate interval enter the large sieve. Separating these scales gives
+the degree exponent in a range extending below three quarters, including
+thin families of twists of a fixed Maass form.}
+
+\head{1. The estimate}
+Fix an integer $d\ge2$ and multiplicative complex sequences $a,b$ with
+$a*b=\delta_1$ under Dirichlet convolution, $b(\ell^j)=0$ for primes $\ell$
+and $j>d$, and
+\[
+  E_u(a):=\sum_{n\ge1}|a(n)|^2 n^{-1-u}<\infty\qquad(u>0).
+\]
+In a fixed family $\F$ of primitive characters $\chi$ at their conductors
+$q_\chi$, assume entire completions with
+\[
+ \Lambda_\chi(s)=\omega_\chi\overline{\Lambda_\chi(1-\bar s)},\quad
+ |\omega_\chi|=1,\qquad
+ L_\chi(s)=\Lambda_\chi(s) Q_\chi^{-s/2}
+   \prod_{j=1}^{d}\Gamma_{\R}(s+\kappa_{\chi,j})^{-1}.
+\]
+Here $\Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2)$, $0<Q_\chi\ll_\F q_\chi^d$
+and the shifts run through a fixed finite set with real parts greater
+than $-1/2$. Each $L_\chi$ has finite order and equals
+$\sum a(n)\chi(n)n^{-s}$ for $\Re s>1$. No uniform finite-order constant
+is needed.
+
+Select any subfamily with
+$\chi(n)=w(n)\psi_\chi(n)$ on nonnegative integers, where $|w|\le1$ is
+common to the selection and the $\psi_\chi$ are distinct primitive
+characters. Their conductors lie in a finite set $\D$ of positive
+integers. Assume that the reduced fractions $b/r$ with $r\in\D$,
+$0\le b<r$, $(b,r)=1$ are spaced by at least $1/L$ modulo one.
+One may take $L=\max_{q,r\in\D}\operatorname{lcm}(q,r)$ for nonempty
+$\D$, by subtracting the fractions over a common denominator.
+
+\textbf{Theorem.} Fix $1/2<\sigma\le3/4$, $0\le p\le2$ and $\eps>0$.
+Let $T\ge2$, $H,L\ge1$, $t_0\in\R$ and $LH\le T^p$.
+Sum the orders of zeros $\rho=\beta+i\gamma$ of all selected $\Lambda_\chi$
+satisfying
+\[
+ \sigma\le\beta\le1,\qquad q_\chi(1+|\gamma|)\le T,\qquad
+ |\gamma-t_0|\le H.
+\]
+The resulting count satisfies
+\[
+ \boxed{\displaystyle
+ J\ll_{\F,\sigma,p,\eps} T^{\,\max\{d,\,4p/(3-2\sigma)\}(1-\sigma)+\eps}.}
+ \tag{1}
+\]
+The selection, multiplier, moduli and center can all vary. The count is
+finite by discreteness and the nonzero leading coefficient of each
+series. No hypothesis about zeros of character quotients enters (1).
+The estimate allows individual zeros off the critical line.
+
+The argument combines a large sieve on the selected fractions with a
+first moment on the list of zeros itself. A common vertical displacement
+of that list costs nothing in the sieve. This lets us estimate the
+integral from reflection by the very same first moment, with a small
+factor that can be absorbed.
+
+\newpage
+\head{2. What the two scales give}
+Write $\Delta=1-\sigma$. The degree power $T^{d\Delta+\eps}$ applies
+when $p\le d(3-2\sigma)/4$. For a family of size comparable to $T^p$
+at bounded height this improves on counting every zero as soon as
+$d\Delta<p$, with sufficiently small $\eps$. The second exponent in
+(1) is also strictly below $p$ for $p>0$ and $\sigma>1/2$.
+
+\textbf{A full local coset.} Take a prime $\ell$ and $q=\ell^5$. Fix
+any primitive character $\xi$ modulo $q$ and multiply by all characters
+modulo $\ell^4$, each induced to modulus $q$. Every product remains
+primitive, since its restriction to the kernel of reduction to
+$\ell^4$ equals that of $\xi$. For each multiplier take its primitive
+inducing character as $\psi_\chi$. The equality on integers holds even
+for the trivial multiplier because $w=\xi$ vanishes at multiples of $\ell$.
+All denominators divide $\ell^4$, so $L=\ell^4$ works.
+For $H=1,t_0=0,T=2q$ one can take $p=4/5$.
+In degree two, at $\sigma=7/10$, this gives $O(q^{3/5+\eps})$
+over $\varphi(\ell^4)$ twists, uniformly in $\xi$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Selection at $|\gamma|\le1$ & $d$ & $p$ & Power in (1) & Counting all\\
+\midrule
+Coset above & 2 & $4/5$ & $3/5$ & $4/5$\\
+All primitive modulo $q$ & 2 & $1$ & $3/4$ & $1$\\
+All primitive modulo $q$ & 3 & $1$ & $9/10$ & $1$\\
+All conductors $\le Q$ & 6 & $2$ & $9/5$ & $2$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize\color{slate}Exponents at $\sigma=7/10$, omitting arbitrarily small losses.
+The last row uses $T=2Q$.}
+\end{center}
+For the middle rows take $L=q$ and $T=2q$. The last row uses $L=Q^2$.
+For the full budget $q_\chi(1+|\gamma|)\le T$, divide into
+$U\le q_\chi<2U$. With $H=T/U$ and $L=4U^2$ the cost is at most
+$4T^2$. Apply (1) with budget $2T$ and $p=2$, and absorb the logarithmic
+number of intervals into $\eps$. In degree six this gives the degree
+power throughout $2/3<\sigma\le3/4$.
+
+\textbf{Short intervals.} For the untwisted function use the character
+of conductor one, $L=1$, and $H=T^{4/5}$. The degree-two exponent at
+$7/10$ is again $3/5$, uniformly in the center subject to the budget.
+A constant change of budget covers the interval at height $T$.
+For the self-dual examples in \cite[(5.1)]{Ye}, $b=1$, $v=4/5$
+give $\min(4/5,51/65)=51/65$. Ye's Theorem 1.1 also gives $3/5$
+with $a=\theta=4/5$, $\ell=1$ when global temperedness and the
+short-interval moment bound (1.1) hold. We require neither input.
+
+\textbf{Cuspidal interpretation on paper.} Take the standard function of a
+fixed unitary cuspidal representation $\pi$ of $\GL_d/\mathbb Q$ and use
+twists prime to its finite conductor. At each newly ramified prime the
+local factor becomes one, and elsewhere the unramified character twists
+the local roots. Thus the coefficients are $a(n)\chi(n)$. The analytic
+properties and conductor bound follow from \cite[\S3, especially (3.10)]{HT}.
+Parity gives finitely many archimedean types after splitting complex factors.
+At unramified primes the Cauchy identity bounds $|a(\ell^j)|^2$ by the
+corresponding Rankin--Selberg coefficient for $\pi\times\widetilde\pi$
+by retaining the one-row partition. Absolute convergence to the right of
+one then gives $E_u(a)<\infty$. At the finitely many other primes use the
+strict bound $|\alpha_j(\ell)|<\ell^{1/2}$ on local roots, which gives
+convergence even with the polynomial growth in $j$ from expanding a
+degree-$d$ factor. This includes general Maass forms without Ramanujan.
+
+\newpage
+\head{3. Sampling at the zeros}
+List the $J$ zeros, repeating according to multiplicity, and denote the
+entries by $(\chi_i,\beta_i+\mathrm{i}\gamma_i)$. Since the gamma factors have
+no poles or zeros there, the ordinary functions have the same orders.
+We record a few uniform estimates. Write $|a|^{*j}$ for a convolution
+power. The formal local recurrence gives $|b|\le |a|^{*d}$. Indeed, for
+$1\le k\le d$ expand $b(\ell^k)$ by ordered compositions of $k$,
+padding with zeros to length $d$. The other positive powers vanish.
+Also
+\[
+ |f*g|^2(n)\le \tau(n)(|f|^2*|g|^2)(n).
+\]
+Using $\tau(n)\ll_u n^{u/2}$ proves closure of the condition
+$E_u<\infty$ for all $u>0$ under fixed convolutions. In particular $a,b$
+have absolutely convergent series to the right of one. At real part two,
+$|L_\chi|\asymp1$ by the reciprocal series.
+
+For $-1\le u\le1-\sigma$ reflection gives
+\[
+ |L_\chi(u+it)|\ll
+ [q_\chi(1+|t|)]^{d(1/2-u)} |L_\chi(1-u+it)|. \tag{2}
+\]
+The numerator gamma arguments have real parts bounded away from zero.
+Stirling's ratio estimate gives the stated exponent, and reciprocal
+gamma is continuous at the remaining bounded arguments. Applying
+Phragm\'en--Lindel\"of to $L_\chi(s)/(s+2)^{2d}$ between $-1$ and $4$
+gives the growth bound $\ll [q_\chi(1+|t|)]^{2d}$ for $L_\chi$ there.
+Jensen's inequality in discs about $2+it$ of radii $29/16$ and $15/8$
+therefore shows that each character occurs $O(\log(2T))$ times in any
+unit-radius interval of ordinates. Indeed
+$\sqrt{(3/2)^2+1}<29/16$, and when the interval is occupied,
+$q_\chi(1+|t|)\le2T$.
+
+\textbf{Hybrid large sieve.} For arbitrary finite coefficients $c_n$ and $U\ge1$,
+\[
+ \sum_{r\in\D}\sum_{\psi\bmod r}^{*}
+ \int_{-U}^U\left|\sum_n c_n\psi(n)n^{-it}\right|^2\dd t
+ \ll\sum_n(n+LU)|c_n|^2. \tag{3}
+\]
+The star selects primitive characters. On an integer interval of length $M$,
+the Gauss transform and orthogonality on units bound the character sum
+of squares by the exponential sum of squares at the reduced fractions
+(the factor $r/\varphi(r)$ may even be retained). The additive large
+sieve gives $M-1+L$.
+
+For the passage to heights, use Gallagher's localization \cite{G}.
+Take a smooth window $W$ supported on $[-1,1]$ with Fourier transform
+bounded away from zero on $[-1,1]$, obtained by dilating a nonnegative
+bump. Plancherel in $x$ applied to the sum with coefficients
+$c_nW(U(x-\log n))$ bounds the left side of (3) by $O(U^2)$ times the
+integrated localized sum of squares. At each $x$ the occupied integers
+fit into an interval of length $O(1+n/U)$ for every occupied $n$,
+and each squared window integrates to $O(1/U)$. The interval bound gives (3).
+
+\newpage
+\head{4. Powers of short polynomials}
+Let $1\le X\le Y$, $\delta>0$, and let $c$ be supported in $[X,Y]$,
+dominated by a fixed sequence $u$ with $E_\delta(u)<\infty$.
+For $b_i\in[\sigma,1]$ and any common real $v$ put
+\[
+ P_i(c)=\sum_n c_n\chi_i(n)n^{-b_i-\mathrm{i}(\gamma_i+v)} .
+\]
+If
+\[
+ LH\le X^{2\sigma-1}Y^{2-2\sigma}, \tag{4}
+\]
+then
+\[
+ \sum_i |P_i(c)|^2\ll_{u,\delta} T^\delta Y^{2-2\sigma+5\delta}. \tag{5}
+\]
+To see this, absorb $w(n)n^{-\mathrm{i}(t_0+v)}$ into the coefficients. For a
+holomorphic polynomial $f$ the squared value at the lower left corner
+of a unit square is bounded by a constant times the area integrals of
+$|f|^2,|f'|^2,|f''|^2$. Apply the one-dimensional endpoint inequality
+$|g(0)|^2\le 2\int_0^1 (|g|^2+|g'|^2)$ successively in both directions.
+Use these squares based at $(b_i,\gamma_i-t_0)$. At each variable
+character the overlap is $O(\log(2T))$ by injectivity and the local
+zero bound. They lie in $[\sigma,2]\times[-H-1,H+1]$. Applying (3) on
+each vertical line thus gives an upper bound
+\[
+ \ll \log(2T)\sum_{X\le n\le Y}
+     (n+2LH)|u(n)|^2 n^{-2\sigma}(1+\log n)^4 .
+\]
+By (4), $(n+2LH)n^{1-2\sigma}\le3Y^{2-2\sigma}$.
+Pay $O_\delta(Y^{4\delta})$ for the logarithms in the summand and
+$Y^\delta$ for the weight in $E_\delta$, proving (5).
+
+\textbf{Iteration.} Suppose also $X^2\le Y$, $Z\ge1$ and
+$Z^{2^j}\ge X$ for a fixed integer $j\ge0$. Now allow $c$ supported in
+$[Z,Y]$. For any fixed $\lambda>0$ there is a constant $K$ such that,
+for any $V\ge1$,
+\[
+ K T^\delta Y^{2-2\sigma+5\delta}\le JV
+ \quad\Longrightarrow\quad
+ \sum_i |P_i(c)|\le\lambda JV. \tag{6}
+\]
+Assume the majorant has $E_\nu(u)<\infty$ for every $\nu>0$.
+For $j=0$ this follows from (5) and Cauchy--Schwarz, since $\sqrt V\le V$.
+For $j\ge1$ use this case on $n>X$ with tolerance $\lambda/2$.
+Square the part with $n\le X$. Its coefficients have support in
+$[Z^2,X^2]$ and majorant $|u|*|u|$. Its values are exactly the squares at
+the same sample points. Apply induction with $j-1$, lower cutoff $Z^2$
+and tolerance $(\lambda/2)^2$, then Cauchy--Schwarz. This proves (6).
+In particular the power of $T$ is independent of the number of steps.
+
+\newpage
+\head{5. Reflection and detection}
+Write $m=\max(d,4p/(3-2\sigma))$. Choose positive $\eta,\delta$ so small that
+\[
+ D=m/2+\eta,\quad z=\eta(2\sigma-1)/5,\quad
+ \delta+D(2-2\sigma+5\delta)\le m\Delta+\eps,\quad
+ D(2-2\sigma+5\delta)\le2d.
+\]
+This is possible since $m/2\le\max(d/2,8/3)<2d$.
+Put $X=T^{D/2}$, $Z=T^z$, $Y_v=(T(1+|v|))^D$. Then (4) holds
+with $Y=Y_v$ by $D(3-2\sigma)/2\ge p$. Fix $j$ with $2^jz\ge D/2$.
+Suppose $J>K T^{m\Delta+\eps}$ for sufficiently large $K$.
+Formula (6) holds with $\lambda=1/8$ and $V=(1+|v|)^{2d}$ for the two
+majorants $|a|,|a|^{*(d+1)}$.
+
+Set $k=3d+5$, $W_Y(n)=(1-n/Y)_+^k$ and
+$M_\chi(s)=\sum_{n\le Z}b(n)\chi(n)n^{-s}$.
+For $G=L_\chi$ or $L_\chi M_\chi$ write $P_G(s;Y)$ for the ordinary
+series smoothed by $W_Y$. Mellin inversion and a shift give
+\[
+ P_G(s;Y)=G(s)+\frac{1}{2\pi i}\int_{(1-\sigma-\Re s)}
+  Y^w\frac{k!}{w(w+1)\cdots(w+k)}G(s+w)\,\dd w,
+ \quad \sigma\le\Re s\le1. \tag{7}
+\]
+Indeed begin on real part two. Only the pole at zero is crossed.
+The strip bound after (2), $|M_\chi|\ll Z^2$ on $\Re s\ge0$ and the
+kernel decay justify the shift, including the horizontal limits.
+The new line stays a fixed distance from $0$ and $-1$.
+
+Define the finite quantity
+\[
+ B=\sup_{v\in\R}(1+|v|)^{-2d}\sum_i|L_{\chi_i}(\sigma+\mathrm{i}(\gamma_i+v))|.
+\]
+For (7) at these points and $Y=Y_v$, the sum of the absolute polynomial
+values is $O(JV Z^2)$ by (6) and the trivial bound $O(Z^2)$ per
+short initial sum up to $Z$. On the shifted line, (2) bounds the sum
+of absolute values of $G=L_{\chi_i}$ at imaginary translation $v+t$ by
+\[
+ \ll (T(1+|v|))^{d(\sigma-1/2)} BV(1+|t|)^{3d}.
+\]
+The rational kernel integrates against this last power. After division
+by $V$ the error therefore costs $O(B T^{-5z})$, since
+\[
+ Y_v^{1-2\sigma}(T(1+|v|))^{d(\sigma-1/2)}
+ =(T(1+|v|))^{-(D-d/2)(2\sigma-1)}\le T^{-5z}.
+\]
+Take the supremum and absorb for sufficiently large $T$, obtaining
+$B\ll J Z^2$. In this step every shifted value stays on the same list.
+
+\newpage
+\head{6. Completion of the proof}
+Finally apply (7) to $G=L_{\chi_i}M_{\chi_i}$ at its zero
+$\rho_i=\beta_i+\mathrm{i}\gamma_i$, with $Y=Y_0$. After shifting, the real
+parts of the arguments of $G$ all equal $1-\sigma$. As
+$Y_0^{1-\sigma-\beta_i}\le Y_0^{1-2\sigma}$, the same argument with the
+extra factor $O(Z^2)$ gives
+\[
+ \sum_i |P_{L_{\chi_i}M_{\chi_i}}(\rho_i;Y_0)|
+ \ll T^{-5z}Z^2 B\ll J T^{-z}.
+\]
+The coefficient sequence before twisting is
+$\delta_1+c_Z$, where $c_Z=a*(b\,1_{n\le Z})-\delta_1$ vanishes up to $Z$.
+Its remainder is dominated by $|a|^{*(d+1)}$. By (6) with $v=0$ the
+contribution of that remainder in absolute sum is at most $J/8$.
+As $W_{Y_0}(1)\ge1/2$ for large $T$, this is a contradiction.
+For bounded $T$ increase the budget to the fixed threshold, keeping the
+same selection. The condition $p\ge0$ preserves the box constraint.
+This completes the proof of (1). \hfill$\square$
+
+\head{7. Comparisons}
+The simultaneous reflection method in \cite{HD} uses the character
+quotient on the right of the critical line and needs $\sigma_0>3/4$.
+It gives a log-free conclusion up to one, outside the range considered
+here. The integral-power step is classical in large values arguments.
+Gu and Iskander \cite[Theorem 15.1]{GI} use it for a single Selberg
+function, giving $\min(1,\max(3,d)\Delta)$ before losses. Cossaboom
+\cite[Theorem 4.2]{C} gives $5\Delta/2$ in the middle range for one
+degree-two function with the required coefficient moment. Ye
+\cite[Theorem 1.1]{Ye} uses short-interval moments for a fixed tempered
+representation. The single-function bounds can be stronger.
+The issue in (1) is uniformity over translated collections, including a
+common finite twist of growing conductor.
+
+Sun, Wang and Yu \cite[Theorem 1.1]{SWY} address one prime modulus for a
+fixed even-weight holomorphic form with trivial nebentypus. They give
+$O(q^{1-\eta(\sigma-1/2)}\log q)$ for the sum at bounded height with
+some $\eta>0$, reaching within $1/\log q$ of the critical line. Our
+fixed-abscissa exponent there is $1-(2\sigma-1)/(3-2\sigma)$, with
+arbitrarily small additive loss. Their uniformity as $\sigma\downarrow1/2$
+is a separate feature.
+
+For a fixed holomorphic form, de Faveri \cite[Proposition A.1]{dF}
+bounds all primitive twists of conductor at most $Q$ prime to the level
+at bounded height with exponent
+$\Delta\max(4,2\min(3/(2-\sigma),3/(3\sigma-1)))$ before losses.
+At $7/10$ this is $18/13$, better than the full-moduli degree-two
+specialization $3/2$ of (1), but larger than one for a single modulus.
+Lemke Oliver and Thorner \cite[Corollary 1.4]{LOT} give a log-free
+estimate on the full conductor-height rectangle, with a different
+dependence on degree. We claim no advance on subclasses where GRH is
+already available, including the weight-two scope of \cite[Theorem 1.1]{Ch}.
+
+For the second estimate of Pascadi and Thorner \cite[Theorem 1.3]{PT}
+take $n=1$, $n_0=d$, the fixed base as auxiliary and conductor bound
+$Q$ at bounded height. The power is
+$(Q^{d+2}|S|^4)^{\Delta/(1+2\Delta)}Q^{o(1)}$ over any subset $S$.
+Even selecting just the contributing characters and solving with
+$|S|\le J$ yields $Q^{(d+2)\Delta/(1-2\Delta)+o(1)}$.
+In the coset example one could instead put the common twist into
+the auxiliary. Its conductor costs at most $q^d$ before the variable
+conductor cost $(q^{4/5})^{d+2}$. Even replacing the pair-conductor
+term $q^2$ for the original selection by $q^{4/5}$, in the spirit of
+the refinement following \cite[Corollary 1.2]{PT}, would give
+$(2+4/5)\Delta/(1-2\Delta)=21/10$ at the degree-two example by
+the same subset argument. Thus the numerical saving here requires more
+than that substitution. The broader uniformity in the auxiliary in
+\cite{PT} is important for other applications.
+
+\newpage
+\head{8. Formal statement and proof map}
+The checked claim is
+\[
+ \texttt{TruthMines.Results.TwistDensity.localDensity}.
+\]
+It quantifies over arbitrary finite sets of distinct pairs of primitive
+characters and complex points. Each summand is the analytic order of
+the corresponding completion. The formal family is the analytic class
+in Section 1, shared with \cite{HD}. Section 2 gives classical
+applications on paper. The proof in the new package does not invoke
+the zero-density result of \cite{HD} or its zero-free input.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.35\linewidth}p{.58\linewidth}@{}}
+\toprule
+Modules & Main step\\
+\midrule
+\texttt{Fractions}, \texttt{Window} & Gauss sums, additive separation and Fourier localization\\
+\texttt{Rectangle}, \texttt{Overlap}, \texttt{Rows} & Unit rectangles based at the sample ordinates and common translation\\
+\texttt{Cost}, \texttt{Second} & The two terms in (4) and the derivative weights in (5)\\
+\texttt{Block}, \texttt{Power}, \texttt{Bands} & Dirichlet convolution, iteration (6) and support of the remainder\\
+\texttt{Parameters}, \texttt{Tests} & Choice of $D,z$ and simultaneous application of (6)\\
+\texttt{Closure}, \texttt{Multiplicity}, \texttt{Solution} & Absorption, Jensen counts, transfer to analytic orders and bounded $T$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The shared modules in \texttt{HybridDensity} supply (2) and (7) with
+a variable lower bound for the real part, the local count, and the
+convolution majorants. In particular, the distance of the new contour
+from the pole at zero is bounded below by $2\sigma-1$.
+
+The separate \texttt{TwistDensity.Witness} checks the common-multiple rule
+for the spacing, and derives the exponent $3/4$ at $7/10$ in degree two
+for all primitive conductors dividing one modulus. It uses the same
+analytic family as the main theorem. A nonempty degree-two example,
+the squares of primitive nonprincipal Dirichlet functions, is checked
+in the companion to \cite{HD}.
+
+\begingroup\footnotesize\linespread{0.97}\selectfont
+\setlength{\parskip}{1pt}
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\setlength{\itemsep}{2pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

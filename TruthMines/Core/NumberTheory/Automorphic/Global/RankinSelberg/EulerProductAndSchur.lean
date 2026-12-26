@@ -728,38 +728,15 @@ theorem equalRankZeta_unramified_represented {n : ℕ} (v : FinPlace K)
       ((eigenProducts a.complexEigenvalues b.complexEigenvalues).map
         fun z : ℂ => (1 - z * (spectralUnit v s : ℂ))⁻¹).prod := by
   rw [equalRankZeta_unramified_normalized v α β ψ hψ s hα_ne hβ_ne hs]
-  have htensor := represented_tensor_eigenProducts hu₂ a hb hd
-  rw [← htensor]
-  have hofFn (γ : Fin (n + 1) → ℂˣ) :
-      Multiset.ofList (List.ofFn γ) = (Finset.univ : Finset (Fin (n + 1))).val.map γ := by
-    change Multiset.ofList (List.ofFn γ) = Multiset.map γ (Multiset.ofList (List.finRange (n + 1)))
-    rw [List.ofFn_eq_map]; rfl
-  have hmap_prod_ms : ∀ (m₁ m₂ : Multiset (Fin (n + 1))),
-      (m₁.map α) ×ˢ (m₂.map β) = (m₁ ×ˢ m₂).map (fun ij => (α ij.1, β ij.2)) := by
-    intro m₁ m₂
-    induction m₁ using Multiset.induction_on with
-    | empty => simp
-    | cons a s ih =>
-      rw [Multiset.map_cons, Multiset.cons_product, Multiset.cons_product,
-        Multiset.map_add, Multiset.map_map, Multiset.map_map, ih]; rfl
-  have hprod_eq :
-      (∏ i : Fin (n + 1), ∏ j : Fin (n + 1),
-        (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ))⁻¹) =
-      (((Multiset.ofList (List.ofFn α) ×ˢ Multiset.ofList (List.ofFn β)).map
-          fun p : ℂˣ × ℂˣ => (p.1 * p.2 : ℂˣ)).map
-        fun z : ℂˣ => (1 - (z : ℂ) * (spectralUnit v s : ℂ))⁻¹).prod := by
-    rw [hofFn α, hofFn β, hmap_prod_ms]
-    rw [Multiset.map_map, Multiset.map_map]
-    symm
-    change ∏ ij ∈ (Finset.univ : Finset (Fin (n + 1))) ×ˢ (Finset.univ : Finset (Fin (n + 1))),
-      (1 - ((α ij.1 * β ij.2 : ℂˣ) : ℂ) * (spectralUnit v s : ℂ))⁻¹ = _
-    rw [Finset.prod_product]
-    simp [Units.val_mul]
-  rw [hprod_eq, hα_eq, hβ_eq]
-  congr 1
-  unfold SatakeParameter.complexEigenvalues SatakeParameter.tensor SatakeParameter.eigenvalues
-  rw [Multiset.map_map, Multiset.map_map]
-  simp [Function.comp_def]
+  calc
+    _ = ((a.tensor d).eulerDen v s)⁻¹ := by
+      rw [SatakeParameter.eulerDen,←spectralUnit_val,
+        tensor_eulerPolynomial_eval_of_enumeration a d α β hα_eq hβ_eq]
+      simp only [Finset.prod_inv_distrib]
+    _ = _ := by
+      rw [← represented_tensor_eigenProducts hu₂ a hb hd,
+        eulerDen_tensor_eval_eq_prod,← tensor_complexEigenvalues_eq_bind,
+        multiset_prod_inv,Multiset.map_map] <;> rfl
 
 /-- Local–global compatibility between `globalGenericChar` restricted along
 `placeUnipotentEmbed` and `StandardCharacter.standardGenericCharacter`. -/

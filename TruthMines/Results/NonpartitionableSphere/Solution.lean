@@ -1,0 +1,72 @@
+module
+
+public import TruthMines.Results.NonpartitionableSphere.Statement
+import TruthMines.Results.NonpartitionableSphere.Bound
+import TruthMines.Results.NonpartitionableBall.Solution
+
+/-!
+# Nonpartitionable simplicial spheres
+
+For any prescribed deficit k there is a constructible ball whose
+boundary admits no partition with all interval tops within k of the
+boundary rank. The boundary consists of all subfaces of ridges of
+degree one. See the accompanying README for the topological criterion.
+-/
+
+namespace TruthMines.Results.NonpartitionableSphere
+
+open Finset Core.Combinatorics NonpartitionableBall StanleyIdeal
+
+private theorem impossible {V : Type} {K : Set (Finset V)} {r k : ℕ}
+    (hc : Complex K) (hr : ∀ f, Facet K f → f.card = r)
+    (hs : ∀ P, Partitions K P → ∃ p ∈ P, p.2.card + k < r) : ¬Partitionable K := by
+  rintro ⟨b, hb, h⟩
+  let P := {p : Finset V × Finset V | Facet K p.2 ∧ p.1 = b p.2}
+  have hp : Partitions K P := by
+    constructor
+    · rintro p ⟨hf, he⟩
+      have hl : p.1 ⊆ p.2 := he ▸ hb _ hf
+      exact ⟨hc.2 _ hf.1 _ hl, hf.1, hl⟩
+    intro s hmem
+    obtain ⟨f, ⟨hf, h₁, h₂⟩, uniq⟩ := h s hmem
+    refine ⟨(b f, f), ⟨⟨hf, rfl⟩, h₁, h₂⟩, ?_⟩
+    rintro p ⟨⟨hf', he⟩, hl, hu⟩
+    have e := uniq p.2 ⟨hf', he ▸ hl, hu⟩
+    exact Prod.ext (he.trans (congrArg b e)) e
+  obtain ⟨p, hp', hlt⟩ := hs P hp
+  rw [hr _ hp'.1] at hlt
+  omega
+
+/-- B has the constructible ball certificate. Its boundary is pure
+of positive rank r and has an arbitrarily large partition deficit. -/
+public theorem exists_sphere_obstruction : Claim.exists_sphere_obstruction := by
+  intro k
+  classical
+  obtain ⟨V, _, K, d, hc, hr, hk, hb, hn⟩ := exists_nonpartitionable
+  let _ := Fintype.ofFinite K
+  let _ : Nonempty K := ⟨⟨∅, hc.1⟩⟩
+  have hm : 0 < Fintype.card K := Fintype.card_pos
+  let n := Fintype.card K * (k + 2)
+  let r := sphereRank (Fin n) d
+  let B := power (Option (Fin n)) K
+  obtain ⟨hcon, hf, hi⟩ := join_ball hr hk hb (Fin n)
+  have he : 0 < r := by
+    have hn' : 0 < n := Nat.mul_pos hm (by omega)
+    unfold r sphereRank
+    rw [Fintype.card_fin]
+    exact Nat.add_pos_right _ (Nat.mul_pos hn' (Nat.succ_pos _))
+  have hs : ∀ P, Partitions (boundary B r) P → ∃ p ∈ P, p.2.card + k < r := by
+    intro P hp
+    obtain ⟨p, hp', hlt⟩ := sphere_bound hr hk hb hn hp
+    rw [Fintype.card_fin] at hlt
+    have hl : Fintype.card K * (p.2.card + (k + 2)) ≤ Fintype.card K * (r + 1) := by
+      rw [Nat.mul_add]
+      exact hlt
+    have := Nat.le_of_mul_le_mul_left hl hm
+    exact ⟨p, hp', by omega⟩
+  have hbd := boundary_complex hi
+  exact ⟨Option (Fin n) × V, inferInstance, B, r, he, hcon.isComplex, hcon, hf, hi, hbd,
+    fun _ => boundary_rank, impossible hbd (fun _ => boundary_rank) hs,
+    ⟨_, Partitions.of_singletons _⟩, hs⟩
+
+end TruthMines.Results.NonpartitionableSphere

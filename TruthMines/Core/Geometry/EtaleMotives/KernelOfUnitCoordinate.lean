@@ -19,29 +19,35 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] {I : Type w}
   [HasBiproduct (Subtype.restrict (fun j ↦ j ≠ i) F)] {L : C}
   (q : (⨁ F) ⟶ L) [IsIso (biproduct.ι F i ≫ q)] [HasKernel q]
 
+
+/-- Kernels of two retractions onto the same marked summand are isomorphic.
+The second map need only be invertible on that summand. -/
+def kernelOfUnitSummand {M B L : C} (a : B ⟶ M) (p : M ⟶ B) (h : a ≫ p = 𝟙 B)
+    (q : M ⟶ L) [IsIso (a ≫ q)] [HasKernel p] [HasKernel q] : kernel q ≅ kernel p := by
+  let c : B ≅ L := asIso (a ≫ q)
+  let b := q ≫ c.inv - p
+  have h₁ : a ≫ b = 0 := by
+    dsimp only [b]
+    rw [Preadditive.comp_sub,←Category.assoc,h]
+    simp [c]
+  let n := b ≫ a
+  have h₂ : n ≫ n = 0 := by
+    change (b ≫ a) ≫ b ≫ a = _
+    rw [Category.assoc, ← Category.assoc a,h₁,zero_comp,comp_zero]
+  let e : M ≅ M := {
+    hom := 𝟙 _ + n
+    inv := 𝟙 _ - n
+    hom_inv_id := by simp [Preadditive.add_comp,Preadditive.comp_sub,h₂]
+    inv_hom_id := by simp [Preadditive.sub_comp,Preadditive.comp_add,h₂] }
+  refine kernel.mapIso q p e c.symm ?_
+  change q ≫ c.inv = (𝟙 _ + (b ≫ a)) ≫ p
+  simp [Preadditive.add_comp,b,h]
+
 /-- The kernel of a row with one invertible entry is the direct sum
 of all the other coordinates, including the empty sum in rank one. -/
 def kernelOfUnitCoordinate :
     kernel q ≅ ⨁ Subtype.restrict (fun j ↦ j ≠ i) F := by
-  let a := biproduct.ι F i
-  let p := biproduct.π F i
-  let c : F i ≅ L := asIso (biproduct.ι F i ≫ q)
-  let b : (⨁ F) ⟶ F i := q ≫ c.inv - p
-  have h₁ : a ≫ b = 0 := by
-    dsimp only [b]
-    rw [Preadditive.comp_sub, ← Category.assoc]
-    change c.hom ≫ c.inv - biproduct.ι F i ≫ biproduct.π F i = _
-    simp
-  let n := b ≫ a
-  have h₂ : n ≫ n = 0 := by
-    change (b ≫ a) ≫ b ≫ a = _
-    rw [Category.assoc, ← Category.assoc a, h₁, zero_comp, comp_zero]
-  let e : (⨁ F) ≅ (⨁ F) := {
-    hom := 𝟙 _ + n
-    inv := 𝟙 _ - n
-    hom_inv_id := by simp [Preadditive.add_comp, Preadditive.comp_sub, h₂]
-    inv_hom_id := by simp [Preadditive.sub_comp, Preadditive.comp_add, h₂] }
-  refine kernel.mapIso q (biproduct.π F i) e c.symm ?_ ≪≫ kernelBiproductπIso F i
-  change q ≫ c.inv = (𝟙 _ + (b ≫ a)) ≫ p
-  simp [Preadditive.add_comp, a, p, b]
+  exact kernelOfUnitSummand (biproduct.ι F i) (biproduct.π F i) (by simp) q ≪≫
+    kernelBiproductπIso F i
+
 end TruthMines.Core.Geometry.EtaleMotives.Projectivization

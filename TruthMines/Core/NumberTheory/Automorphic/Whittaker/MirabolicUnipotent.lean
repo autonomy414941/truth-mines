@@ -82,10 +82,11 @@ noncomputable def mirabolicLeviUnipotent (n : ℕ) (F : Type*) [Field F] :
 
 /-- Two covariant functions on the genuine mirabolic with the same
 restriction to the Levi agree on the entire group. -/
-theorem eq_of_mirabolic_covariant_eq_levi (χ : Gn.N (n + 1) F →* ℂˣ)
-    {f g : mirabolicSubgroup (n + 1) F → ℂ}
-    (hf : ∀ u p, f (mirabolicUnipotentInclusion n F u * p) = (χ u).val * f p)
-    (hg : ∀ u p, g (mirabolicUnipotentInclusion n F u * p) = (χ u).val * g p)
+theorem eq_of_mirabolic_covariant_eq_levi {W : Type*} [AddCommGroup W] [Module ℂ W]
+    (χ : Gn.N (n + 1) F →* ℂˣ)
+    {f g : mirabolicSubgroup (n + 1) F → W}
+    (hf : ∀ u p, f (mirabolicUnipotentInclusion n F u * p) = (χ u).val • f p)
+    (hg : ∀ u p, g (mirabolicUnipotentInclusion n F u * p) = (χ u).val • g p)
     (h : ∀ A, f (mirabolicLevi n F A) = g (mirabolicLevi n F A)) : f = g := by
   funext p
   obtain ⟨b, hb⟩ := mirabolic_eq_column_mul_levi p
@@ -112,6 +113,26 @@ theorem globalSimpleRootSum_mirabolicLevi (u : Gn.N n F) :
       have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
       simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.zero_apply, add_zero]
 
+/-- The final column carries exactly its last simple-root coordinate;
+this algebraic identity applies at every local place. -/
+theorem globalSimpleRootSum_mirabolicColumn (b : Fin (n + 1) → F) :
+    globalSimpleRootSum (mirabolicColumnUnipotent (n + 1) F (Multiplicative.ofAdd b)) =
+      b (Fin.last n) := by
+  rw [globalSimpleRootSum_succ, Fin.sum_univ_castSucc]
+  change
+    ((∑ i : Fin n, (mirabolicBlock (1 : Gn (n + 1) F) (Matrix.of fun j _ => b j)).val
+      i.castSucc.castSucc i.castSucc.succ) +
+     (mirabolicBlock (1 : Gn (n + 1) F) (Matrix.of fun j _ => b j)).val
+       (Fin.last n).castSucc (Fin.last n).succ) = _
+  have h (i : Fin n) : i.castSucc.succ = i.succ.castSucc := Fin.ext rfl
+  have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
+  simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.of_apply]
+  have hs (i : Fin n) : i.castSucc ≠ i.succ := by
+    intro he
+    have hv := congrArg Fin.val he
+    simp at hv
+  simp [hs]
+
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -122,20 +143,7 @@ theorem upperUnipotentWhittakerCharacter_column (b : Fin (n + 1) → Fv) :
     (upperUnipotentWhittakerCharacter v (n + 2)
       (mirabolicColumnUnipotent (n + 1) Fv (Multiplicative.ofAdd b))).val =
       (Place.fin v).psi (b (Fin.last n)) := by
-  rw [upperUnipotentWhittakerCharacter_apply, globalSimpleRootSum_succ, Fin.sum_univ_castSucc]
-  change (Place.fin v).psi
-    ((∑ i : Fin n, (mirabolicBlock (1 : Gn (n + 1) Fv) (Matrix.of fun j _ => b j)).val
-      i.castSucc.castSucc i.castSucc.succ) +
-     (mirabolicBlock (1 : Gn (n + 1) Fv) (Matrix.of fun j _ => b j)).val
-       (Fin.last n).castSucc (Fin.last n).succ) = _
-  have h (i : Fin n) : i.castSucc.succ = i.succ.castSucc := Fin.ext rfl
-  have hl : (Fin.last n).succ = Fin.last (n + 1) := Fin.ext rfl
-  simp only [h, hl, mirabolicBlock_entry₁₁, mirabolicBlock_entry₁₂, Matrix.of_apply]
-  have hs (i : Fin n) : i.castSucc ≠ i.succ := by
-    intro he
-    have hv := congrArg Fin.val he
-    simp at hv
-  simp [hs]
+  rw [upperUnipotentWhittakerCharacter_apply, globalSimpleRootSum_mirabolicColumn]
 
 /-- Under the standard Levi embedding the characters at consecutive ranks agree. -/
 theorem upperUnipotentWhittakerCharacter_levi_succ (u : Gn.N (n + 1) Fv) :

@@ -95,6 +95,67 @@ private instance archIndex_fintype (w : InfinitePlace K) : Fintype (archIndex w)
 private abbrev placeCoords (w : InfinitePlace K) : ArchPlaceCoordinates w (archIndex w) :=
   (placeCoordsData w).2.2
 
+/-- A real Euclidean row coordinate system and its additive dual.
+The pairing uses precisely the arithmetic additive character of the
+infinite completion; in the complex case the inverse diagonal weights
+are (1/2) and (-1/2) on the two real coordinates. -/
+structure LocalArchRowCoordinates (w : InfinitePlace K) (I : Type) [Fintype I] where
+  index : Type
+  [finiteIndex : Fintype index]
+  e : (I→(Place.inf w).Completion) ≃L[ℝ] EuclideanSpace ℝ index
+  d : EuclideanSpace ℝ index→L[ℝ](I→(Place.inf w).Completion)
+  pairing : ∀ y u, (Place.inf w).psi (∑ i,y i*d u i) =
+    Complex.exp ((2*Real.pi*inner ℝ u (e y) : ℝ)*Complex.I)
+
+attribute [instance] LocalArchRowCoordinates.finiteIndex
+
+/-- Reuse the actual real coordinate trace computation to identify
+the row characters used by Archimedean mirabolic Fourier synthesis. -/
+@[no_expose] def localArchRowCoordinates (w : InfinitePlace K) (I : Type) [Fintype I] :
+    LocalArchRowCoordinates w I := by
+  let J := Σ _ : I, archIndex w
+  let e₀ := LinearEquiv.piCongrRight (fun _ : I=>(placeCoords w).e.toLinearEquiv)
+  let e₁ := (LinearEquiv.piCurry ℝ (fun (_ : I) (_ : archIndex w)=>ℝ)).symm
+  let e : (I→(Place.inf w).Completion) ≃L[ℝ] EuclideanSpace ℝ J :=
+    ((e₀.trans e₁).toContinuousLinearEquiv).trans (PiLp.continuousLinearEquiv 2 ℝ _).symm
+  have he (y : I→(Place.inf w).Completion) (i : I) (j : archIndex w) :
+      e y ⟨i,j⟩=(placeCoords w).e (y i) j := rfl
+  let scale : EuclideanSpace ℝ J→L[ℝ] EuclideanSpace ℝ J :=
+    ({ toFun:=fun u=>WithLp.toLp 2 (fun p : J=>u p/(placeCoords w).d p.2)
+       map_add':=by intro u u'; ext p; simp [add_div]
+       map_smul':=by intro t u; ext p; simp [smul_eq_mul,mul_div_assoc] } :
+      EuclideanSpace ℝ J→ₗ[ℝ] EuclideanSpace ℝ J).toContinuousLinearMap
+  let d := (e.symm : EuclideanSpace ℝ J→L[ℝ](I→(Place.inf w).Completion)).comp scale
+  refine ⟨J,e,d,?_⟩
+  intro y u
+  have hne (j : archIndex w) : (placeCoords w).d j≠0 := by
+    intro hj
+    have hz : ∏ j,(placeCoords w).d j=0 := Finset.prod_eq_zero (Finset.mem_univ j) hj
+    have h := (placeCoords w).det_abs
+    rw [hz,abs_zero] at h
+    exact (mul_pos (placeCoords w).c_pos (placeCoords w).c_pos).ne' h.symm
+  have hd (i : I) (j : archIndex w) :
+      (placeCoords w).e (d u i) j=u ⟨i,j⟩/(placeCoords w).d j := by
+    rw [←he]
+    change e (e.symm (scale u)) ⟨i,j⟩=_
+    rw [e.apply_symm_apply]
+    rfl
+  rw [Place.psi_inf,Thesis.phase_def]
+  congr 2
+  congr 1
+  rw [_root_.map_sum]
+  congr 1
+  have hd' (i : I) (j : archIndex w) : (placeCoords w).d j * (placeCoords w).e (d u i) j=u ⟨i,j⟩ := by
+    rw [hd,←mul_div_assoc,mul_div_cancel_left₀ _ (hne _)]
+  simp_rw [(placeCoords w).ltrace,hd']
+  simp only [PiLp.inner_apply,Real.inner_apply]
+  change (∑ i,∑ j,(placeCoords w).e (y i) j*u ⟨i,j⟩)=
+    ∑ p : Σ _ : I,archIndex w,u p*e y p
+  rw [Fintype.sum_sigma]
+  simp only [he]
+  exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>mul_comm _ _
+
+
 section Euclidean
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -341,6 +402,26 @@ private theorem archVectorFourier_coord (g : ArchEuclidean I K → ℂ) :
       change (∫ z, _ ∂((archScale I K : ℝ≥0∞) • volume)) = _
       rw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul]
 
+/-- The native arithmetic Fourier transform on the joint archimedean
+Schwartz space as a continuous linear map, with its established trace and
+self-dual Haar normalization. -/
+@[no_expose] def archVectorFourierCLM :
+    𝓢(ArchVector I K,ℂ) →L[ℝ] 𝓢(ArchVector I K,ℂ) :=
+  (archScale I K : ℝ) • ((SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K)).comp
+    ((SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archPair I K)).comp
+      ((SchwartzMap.fourierTransformCLM ℝ).comp
+        (SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K).symm))))
+
+theorem archVectorFourierCLM_apply (f : 𝓢(ArchVector I K,ℂ)) (x : ArchVector I K) :
+    archVectorFourierCLM I K f x = archVectorFourier I K f x := by
+  let g := SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K).symm f
+  have hf : (f : ArchVector I K → ℂ) = fun x => g (archCoord I K x) := by
+    ext x
+    simp [g]
+  rw [hf,archVectorFourier_coord]
+  have h := congrFun (weightedFourier_coe (archPair I K) (archScale I K) g) (archCoord I K x)
+  simpa [archVectorFourierCLM,Complex.real_smul,g] using h
+
 /-- Fourier inversion on all Schwartz functions of the joint archimedean block. -/
 theorem archVectorFourier_inversion (f : 𝓢(ArchVector I K,ℂ)) :
     (∃ F : 𝓢(ArchVector I K,ℂ), (F : ArchVector I K → ℂ) = archVectorFourier I K f) ∧
@@ -351,14 +432,9 @@ theorem archVectorFourier_inversion (f : 𝓢(ArchVector I K,ℂ)) :
     simp [g]
   have hg := archVectorFourier_coord I K (g : ArchEuclidean I K → ℂ)
   rw [hf, hg]
-  let g' := ((archScale I K : ℝ) : ℂ) • SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
-    (archPair I K) (𝓕 g)
-  have h' : (g' : ArchEuclidean I K → ℂ) = weightedFourier (archPair I K) (archScale I K) g :=
-    weightedFourier_coe ..
   constructor
-  · refine ⟨SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K) g', ?_⟩
-    ext x
-    exact congrFun h' _
+  · exact ⟨archVectorFourierCLM I K f,funext fun x=>by
+      rw [archVectorFourierCLM_apply,hf,archVectorFourier_coord]⟩
   · rw [archVectorFourier_coord]
     intro x
     simpa [g] using weightedFourier_inversion (archPair I K) (archScale I K)

@@ -535,6 +535,30 @@ lemma pullbackSym2_4_comp
   unfold pullbackSym2_4
   simp only [Function.comp_apply, jacobianMat4_comp hF hH, Matrix.transpose_mul, Matrix.mul_assoc]
 
+lemma isSmoothLorentzianMetric4_pullback_on
+    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
+    (hU_src : IsOpen U_src)
+    (hg : IsSmoothLorentzianMetric4 g U_dst)
+    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
+    (hΦ_maps : MapsTo Φ U_src U_dst)
+    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det) :
+    IsSmoothLorentzianMetric4 (pullbackSym2_4 Φ g) U_src := by
+  refine
+    { open_domain := hU_src
+      smooth := fun a b => ?_
+      lorentzian := fun z hz => ?_ }
+  · have hfn : (fun z => pullbackSym2_4 Φ g z a b) = fun z =>
+        ∑ m : Fin 4, ∑ n : Fin 4,
+          jacobianMat4 Φ z m a * g (Φ z) m n * jacobianMat4 Φ z n b := by
+      ext z; exact pullbackSym2_4_apply Φ g z a b
+    rw [hfn]
+    have hJ_cd : ∀ m d : Fin 4,
+        ContDiffOn ℝ (⊤ : ℕ∞) (fun z => jacobianMat4 Φ z m d) U_src := fun m d =>
+      contDiffOn_pderiv4_top d hU_src ((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd)
+    exact ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
+      ((hJ_cd m a).mul ((hg.smooth m n).comp hΦ_cd hΦ_maps)).mul (hJ_cd n b)
+  · exact isLorentzianMatrix4_congr (hg.lorentzian _ (hΦ_maps hz)) (hJ_unit z hz)
+
 /-- Local `C^∞` immersion pullback of a smooth 4D Einstein-vacuum metric (`Ric(g) = 0`) is again a
 smooth 4D Einstein-vacuum metric. -/
 lemma satisfiesEinsteinVacuum4_pullback_immersion4
@@ -544,21 +568,8 @@ lemma satisfiesEinsteinVacuum4_pullback_immersion4
     (hJ : ∀ x ∈ U, IsUnit (jacobianMat4 Φ x).det)
     (hg_vac : SatisfiesEinsteinVacuum4 g V) :
     SatisfiesEinsteinVacuum4 (pullbackSym2_4 Φ g) U := by
-  have hJ_cd : ∀ m a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => jacobianMat4 Φ x m a) U :=
-    fun m a => contDiffOn_pderiv4_top a hU ((coordCLM4 m).contDiff.comp_contDiffOn hΦ)
-  have hsmooth : ∀ a b : Fin 4,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => pullbackSym2_4 Φ g x a b) U := by
-    intro a b
-    have hfn : (fun x => pullbackSym2_4 Φ g x a b) =
-        fun x => ∑ m : Fin 4, ∑ n : Fin 4,
-          jacobianMat4 Φ x m a * g (Φ x) m n * jacobianMat4 Φ x n b := by
-      ext x; exact pullbackSym2_4_apply Φ g x a b
-    rw [hfn]
-    exact ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
-      ((hJ_cd m a).mul ((hg_vac.smooth m n).comp hΦ hmaps)).mul (hJ_cd n b)
-  have hlor : ∀ x ∈ U, IsLorentzianMatrix4 (pullbackSym2_4 Φ g x) :=
-    fun x hx => isLorentzianMatrix4_congr (hg_vac.lorentzian (Φ x) (hmaps hx)) (hJ x hx)
-  refine ⟨⟨hU, hsmooth, hlor⟩, fun x hx i j => ?_⟩
+  refine ⟨isSmoothLorentzianMetric4_pullback_on hU hg_vac.toIsSmoothLorentzianMetric4
+    hΦ hmaps hJ, fun x hx i j => ?_⟩
   have hG : IsUnit (g (Φ x)).det :=
     isUnit_iff_ne_zero.mpr (ne_of_lt (hg_vac.lorentzian (Φ x) (hmaps hx)).det_neg)
   rw [ricci4_pullback_on hU hV hmaps (hΦ.of_le (by simp))
@@ -589,17 +600,7 @@ lemma lieDerivMetric4_pullback_immersion4
   have hJ_cd : ∀ m c : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => jacobianMat4 Φ z m c) U :=
     fun m c => contDiffOn_pderiv4_top c hU ((coordCLM4 m).contDiff.comp_contDiffOn hΦ)
   have hg_pb : IsSmoothLorentzianMetric4 g_pb U :=
-    { open_domain := hU
-      smooth := fun u v => by
-        have hfn : (fun z => g_pb z u v) =
-            fun z => ∑ m : Fin 4, ∑ n : Fin 4,
-              jacobianMat4 Φ z m u * g (Φ z) m n * jacobianMat4 Φ z n v := by
-          ext z; exact pullbackSym2_4_apply Φ g z u v
-        rw [hfn]
-        exact ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
-          ((hJ_cd m u).mul ((hg.smooth m n).comp hΦ hmaps)).mul (hJ_cd n v)
-      lorentzian := fun z hz =>
-        isLorentzianMatrix4_congr (hg.lorentzian (Φ z) (hmaps hz)) (hJ z hz) }
+    isSmoothLorentzianMetric4_pullback_on hU hg hΦ hmaps hJ
   have hlow_pb : ∀ z ∈ U, ∀ d : Fin 4,
       covectorLower4 g_pb X_U z d =
         ∑ m : Fin 4, jacobianMat4 Φ z m d * covectorLower4 g X_V (Φ z) m := by
@@ -810,6 +811,23 @@ lemma exists_smooth_local_inverse4
   have hr : F (e.symm y) = y := by have h1 := e.right_inv hy.1; rwa [he_coe] at h1
   change F (e.symm y) ∈ V'; rwa [hr]
 
+lemma isKillingField4_pullback_on
+    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
+    {X_src X_dst : VecField4}
+    (hU_src : IsOpen U_src)
+    (hg : IsSmoothLorentzianMetric4 g U_dst)
+    (hX_dst : IsKillingField4 X_dst g U_dst)
+    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
+    (hΦ_maps : MapsTo Φ U_src U_dst)
+    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det)
+    (hX_src_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => X_src z μ) U_src)
+    (hpush : ∀ z ∈ U_src, (jacobianMat4 Φ z).mulVec (X_src z) = X_dst (Φ z)) :
+    IsKillingField4 X_src (pullbackSym2_4 Φ g) U_src := by
+  refine ⟨hX_src_cd, fun z hz a b => ?_⟩
+  rw [lieDerivMetric4_pullback_immersion4 hU_src hg.open_domain hΦ_maps hΦ_cd hJ_unit hg
+      hX_src_cd hX_dst.smooth (fun w hw => (hpush w hw).symm) hz a b]
+  simp only [hX_dst.killing _ (hΦ_maps hz), mul_zero, Finset.sum_const_zero]
+
 /-- Pullback of a Killing vector field `Z_V` on `(V_sub, g)` along any smooth local immersion
 `Φ : U → V` (`MapsTo Φ U_sub V_sub`, `U_sub ⊆ U` open) via `Z_U z = (DΦ_z)⁻¹ Z_V(Φ z)` is a
 Killing vector field of `pullbackSym2_4 Φ g` on `U_sub`. -/
@@ -846,11 +864,8 @@ lemma isKillingField4_pullback_immersion4
   have hg_sub : IsSmoothLorentzianMetric4 g V_sub :=
     ⟨hV_sub, fun u v => (hg.smooth u v).mono hV_sub_V,
      fun y hy => hg.lorentzian y (hV_sub_V hy)⟩
-  refine ⟨hZU_cd, fun z hz a b => ?_⟩
-  rw [lieDerivMetric4_pullback_immersion4 hU_sub hV_sub hmaps_sub (hΦ.mono hU_sub_U)
-      (fun w hw => hJ w (hU_sub_U hw)) hg_sub hZU_cd hZV.smooth hpush hz a b]
-  refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
-  rw [hZV.killing (Φ z) (hmaps_sub hz) p q, mul_zero]
+  exact isKillingField4_pullback_on hU_sub hg_sub hZV (hΦ.mono hU_sub_U) hmaps_sub
+    (fun w hw => hJ w (hU_sub_U hw)) hZU_cd fun z hz => (hpush z hz).symm
 
 /-- Pushforward of a Killing vector field `X_U` of `pullbackSym2_4 Φ g` across a smooth two-sided
 local diffeomorphism `(Φ, Φ_inv)` between open `U' ⊆ U` and `V' ⊆ V` via

@@ -137,22 +137,24 @@ section Realization
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
-/-- Covariance of a linear functional for the standard upper unipotent
+variable {W : Type*} [AddCommGroup W] [Module ℂ W]
+
+/-- Covariance of a linear map for the standard upper unipotent
 embedding in the actual mirabolic. -/
 def IsMirabolicWhittakerFunctional (ρ : Representation ℂ (mirabolicSubgroup (n + 1) Fv) V)
-    (l : V →ₗ[ℂ] ℂ) : Prop :=
+    (l : V →ₗ[ℂ] W) : Prop :=
   ∀ (u : Gn.N (n + 1) Fv) w,
     l (ρ (mirabolicUnipotentInclusion n Fv u) w) =
-      (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w
+      (upperUnipotentWhittakerCharacter v (n + 1) u).val • l w
 
 /-- Whittaker evaluation in the block diagonal Levi coordinate:
 the smaller GL is embedded into the actual mirabolic group. -/
 noncomputable def mirabolicWhittakerEvaluation (ρ : Representation ℂ (mirabolicSubgroup (n + 1) Fv) V)
-    (l : V →ₗ[ℂ] ℂ) : V →ₗ[ℂ] (Gn n Fv → ℂ) :=
+    (l : V →ₗ[ℂ] W) : V →ₗ[ℂ] (Gn n Fv → W) :=
   LinearMap.pi (fun A => l ∘ₗ ρ (mirabolicLevi n Fv A))
 
 @[simp] theorem mirabolicWhittakerEvaluation_apply (ρ : Representation ℂ (mirabolicSubgroup (n + 1) Fv) V)
-    (l : V →ₗ[ℂ] ℂ) (w : V) (A : Gn n Fv) :
+    (l : V →ₗ[ℂ] W) (w : V) (A : Gn n Fv) :
     mirabolicWhittakerEvaluation v ρ l w A = l (ρ (mirabolicLevi n Fv A) w) :=
   rfl
 

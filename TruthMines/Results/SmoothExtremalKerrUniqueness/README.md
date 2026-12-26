@@ -1,6 +1,6 @@
 # Global Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT` and a Two-Sided Smooth Killing Collar
 
-Lean 4 formalization (`Statement.lean`, `Solution.lean`, and 22 internal proof modules) of global
+Lean 4 formalization (`Statement.lean`, `Solution.lean`, and supporting proof modules) of global
 smooth (`C^∞`, without real analyticity) uniqueness of 4D asymptotically flat stationary
 pure-vacuum (`Ric(g) = 0`, `Λ = 0`) rotating degenerate (`κ = 0`) black hole exteriors under
 orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing collar, building on
@@ -53,8 +53,9 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
    - Continues Killing germs across `{g(T, T) < 0}` by vacuous strict `T`-null convexity on
      concentric Euclidean balls (`local_killing_extension_of_strict_T_null_convex`), and across
      local timelike-Killing charts `(V_p, K_p)` via finite-dimensional companion-matrix reduction on
-     the 20-component Killing 1-jet space (`1 ≤ m ≤ 20`, `ChartKillingExtension4.lean` and
-     `TimelikeKillingCarleman4.lean`, eliminating `∂_0` derivatives from the principal part in
+     the 20-component Killing 1-jet space (`1 ≤ m ≤ 20`, `CoupledWaveCarleman4.lean`,
+     `CoupledFlowbox4.lean`, `TimelikeKillingCarleman4.lean` and
+     `ChartKillingExtension4.lean`, eliminating `∂_0` derivatives from the principal part in
      `K_p`-adapted coordinates so the `3 × 3` Schur-complement inverse block `(g^{ij}) = h⁻¹ ≻ 0`
      yields a 3D elliptic Carleman system without Müller zum Hagen real analyticity). Radial-fiber
      homotopy monodromy on `Q = Ψ₃ '' exteriorBall3 1` (`ExteriorMonodromy4.lean`) produces a unique
@@ -69,7 +70,10 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
      the symmetry axis `{Z = 0}` to `{g(T, T) < 0}` (`AxisAndOrbitPositivity4.lean`).
 2. **Stage II — Critical-Point-Free Covariant Mazur Pullback & Global Extremal Kerr Isometry
    (`GlobalExtremalKerrIsometry4`)**:
-   -Unlike `TruthMines.Core.Geometry.Lorentzian.Ernst.KerrWeylUnique` (which assumes a pre-existing
+   - Applies the chart pullback laws in `WeylOneFormPullbacks4.lean` to the asymptotic end
+     (`OuterAlignedAsymptotics4.lean`) and the rotating horizon collar (`WeylAxialTwist4.lean`).
+     The axial twist and the Weyl coordinate use the same corotating frame on the horizon.
+   - Unlike `TruthMines.Core.Geometry.Lorentzian.Ernst.KerrWeylUnique` (which assumes a pre-existing
      global Weyl chart with `dρ ≠ 0`), constructs `ρ = √(W[T, Z])` and its smooth global Weyl
      conjugate `z_Weyl : Q → ℝ` (`dz_Weyl = -⋆_q dρ`, smooth across the 1D geodesic-normal axis
      `A₃ = {Z = 0}` with `dz_Weyl|_{A₃} ≠ 0` forcing `A₃ = Γ_- ⊔ Γ_+` bijectively onto `(-∞, 0)` and
@@ -77,7 +81,8 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
    - Pulls back the `c = 0` Extremal Kerr Ernst potentials `(ekErnstX M, ekErnstU M a_W)` at
      `(ρ(q), z_Weyl(q))` (`4 M² = U_tot`, `a_W = ±M` calibrated to the NHEK horizon twist difference,
      with physical Kerr–Schild spin `a_KS = ε_z * a_W` accounting for the asymptotic Weyl-axis
-     orientation `ε_z ∈ {-1, 1}`; `WeylGlobalChartAndCorner4.lean`) directly onto `E \ A` without
+     orientation `ε_z ∈ {-1, 1}`; `WeylReferenceErnst4.lean` and
+     `WeylGlobalChartAndCorner4.lean`) directly onto `E \ A` without
      assuming `|∇_q ρ|_q² = Λ(q) > 0`.
    - Applies `TruthMines.Core.Geometry.Lorentzian.Ernst.MazurDivergence` (`□_g σ ≥ 0`) with the
      logarithmic barrier `F_ε = σ + ε(log(ρ²) - log K_R)` across the degenerate `(0, 0)` horizon
@@ -86,7 +91,9 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
    - Recovers frame-dragging `ω = ε_z ω_EK(M, a_W, ρ, z_Weyl)` from `g_{0i} = O(r⁻²)`, fixing
      `Ω_rot = a_KS / (2 M²)` (`M = 1 / (2 |Ω_rot|)`, `a_KS = 1 / (2 Ω_rot)`), and proves
      `Λ = exp(-2 ν_EK(ρ, z_Weyl)) > 0` clopenly across `Q \ A₃`
-     (`ExtremalWeylMetricDetermination4.lean`), making `(ρ, z_Weyl) : (Q \ A₃) / U(1) → (0, ∞) × ℝ`
-     a global diffeomorphism via complete commuting Weyl horizontal flows and extending the lifted
+     (`WeylFrameDragging4.lean`, `WeylRicciDifference4.lean` and
+     `ExtremalWeylMetricDetermination4.lean`), making `(ρ, z_Weyl) : (Q \ A₃) / U(1) → (0, ∞) × ℝ`
+     a global diffeomorphism via complete commuting Weyl horizontal flows
+     (`WeylHorizontalFlow4.lean` and `WeylCylindricalChart4.lean`) and extending the lifted
      4D isometry `Υ` `C^∞`-smoothly across `{Z = 0}` via Bochner stationary normal charts
      (`ExtremalMazurAndIsometry4.lean`).

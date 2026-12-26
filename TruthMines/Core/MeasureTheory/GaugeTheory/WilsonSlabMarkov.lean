@@ -142,37 +142,34 @@ theorem vacuumSlabKernel_apply (β top : ℝ) (r : C(Cfg, ℝ))
   unfold vacuumSlabKernel
   rw [ProbabilityTheory.Kernel.withDensity_apply _ hMeas, ProbabilityTheory.Kernel.const_apply]
 
-private theorem normalized_density_isMarkovKernel {X Y : Type*}
-    [MeasurableSpace X] [MeasurableSpace Y] (ρ : Measure Y) [IsFiniteMeasure ρ]
-    (d : X → Y → ℝ) (hd : Measurable (Function.uncurry d))
-    (hI : ∀ x, Integrable (d x) ρ) (hPos : ∀ x y, 0 ≤ d x y)
-    (hMass : ∀ x, (∫ y, d x y ∂ρ) = 1) :
-    IsMarkovKernel ((Kernel.const X ρ).withDensity fun x y => ENNReal.ofReal (d x y)) := by
-  have hMeas : Measurable (Function.uncurry (fun x y => ENNReal.ofReal (d x y))) :=
-    ENNReal.measurable_ofReal.comp hd
-  refine ⟨fun x => ⟨?_⟩⟩
-  rw [Kernel.withDensity_apply' _ hMeas, Measure.restrict_univ, Kernel.const_apply,
-    ← ofReal_integral_eq_lintegral_ofReal (hI x) (Filter.Eventually.of_forall (hPos x)),
-    hMass x, ENNReal.ofReal_one]
+/-- A nonnegative integrable real density defines a probability law exactly
+when its ordinary integral is one. -/
+theorem isProbabilityMeasure_withDensity_ofReal_iff {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {f : X → ℝ} (hi : Integrable f μ) (hp : ∀ x, 0 ≤ f x) :
+    IsProbabilityMeasure (μ.withDensity fun x => ENNReal.ofReal (f x)) ↔
+      (∫ x, f x ∂μ) = 1 := by
+  rw [isProbabilityMeasure_iff_real, Measure.real, withDensity_apply _ MeasurableSet.univ,
+    Measure.restrict_univ, ← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hp),
+    ENNReal.toReal_ofReal (integral_nonneg hp)]
 
-set_option maxHeartbeats 950000 in
 theorem vacuumSlabKernel_isMarkov {β : ℝ} (hβ : 0 ≤ β)
     (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
     (hRep : ω.1 = sliceToLp (realSlice r)) (hω : A β ω = (‖A β‖ : ℂ) • ω) :
     IsMarkovKernel (vacuumSlabKernel β ‖A β‖ r) := by
   have ht : 0 < ‖A β‖ := (norm_pos_iff (a := (A β : H →L[ℂ] H))).mpr
     (spatialPhysicalWilsonTransfer_ne_zero (S := S) (N := N) hβ)
-  have hC := continuous_vacuumSlabDensity β ‖A β‖ r ht hr
-  have hI (U : Cfg) : Integrable (vacuumSlabDensity β ‖A β‖ r U) (Measure.prod μs νg) :=
-    (hC.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hPos (U : Cfg) (V : Cfg × Gg) : 0 ≤ vacuumSlabDensity β ‖A β‖ r U V :=
-    div_nonneg (mul_nonneg (slabWilsonWeight_pos β U V.1 V.2).le (hr V.1).le) (mul_pos ht (hr U)).le
-  have hMass (U : Cfg) : (∫ z, vacuumSlabDensity β ‖A β‖ r U z ∂(Measure.prod μs νg)) = 1 := by
-    simp only [vacuumSlabDensity, div_eq_mul_inv]
-    rw [integral_mul_const, integral_originalSlab_mul_ground, real_ground_vacuumKernel hβ ω r hRep hω U,
-      mul_inv_cancel₀ (mul_pos ht (hr U)).ne']
-  exact normalized_density_isMarkovKernel (Measure.prod μs νg) _ hC.measurable hI hPos hMass
+  refine ⟨fun U => ?_⟩
+  rw [vacuumSlabKernel_apply β _ r ht hr]
+  have hI : Integrable (vacuumSlabDensity β ‖A β‖ r U) (Measure.prod μs νg) :=
+    ((continuous_vacuumSlabDensity β _ r ht hr).comp
+      (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  refine (isProbabilityMeasure_withDensity_ofReal_iff hI (fun z =>
+    div_nonneg (mul_nonneg (slabWilsonWeight_pos β U z.1 z.2).le (hr _).le)
+      (mul_pos ht (hr U)).le)).mpr ?_
+  unfold vacuumSlabDensity
+  rw [integral_div, integral_originalSlab_mul_ground, real_ground_vacuumKernel hβ ω r hRep hω U,
+    div_self (mul_pos ht (hr U)).ne']
 
 /-- The spatial vacuum law is the square of the real continuous
 vacuum representative against the original spatial Haar probability. -/
@@ -198,11 +195,7 @@ theorem vacuumSpatialMeasure_isProbability (ω : H) (r : C(Cfg, ℝ))
   have hC := r.continuous.pow 2
   have hI : Integrable (fun U => r U ^ 2) μs :=
     hC.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  constructor
-  unfold vacuumSpatialMeasure
-  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal hI (Filter.Eventually.of_forall fun U => sq_nonneg (r U)),
-    hMass, ENNReal.ofReal_one]
+  exact (isProbabilityMeasure_withDensity_ofReal_iff hI fun U => sq_nonneg (r U)).mpr hMass
 
 local notation "Triple" => (Cfg × (Cfg × Gg))
 local notation "ρref" => (Measure.prod μs (Measure.prod μs νg))

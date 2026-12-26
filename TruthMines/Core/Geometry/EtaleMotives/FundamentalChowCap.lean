@@ -47,7 +47,7 @@ theorem fundamentalCycle_eq_sum_pointBasisOne :
     change (genericMultiplicity X η.val : ℤ) • Finsupp.single η.val (1:ℤ) x = 0
     simp [Finsupp.single_apply,hne]
 
-private theorem componentSectionCycle_mem (δ : CycleDimensionFunction X) (k : ℤ)
+theorem componentSectionCycle_mem (δ : CycleDimensionFunction X) (k : ℤ)
     (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤)) (η : genericPoints X) (h : sectionOnComponent s η ≠ 0)
     (hd : δ.dim η.val=k+1) : componentSectionCycle hM s η h ∈ degreeCycles δ k := by
   let W := pointClosure X η.val
@@ -60,7 +60,7 @@ private theorem componentSectionCycle_mem (δ : CycleDimensionFunction X) (k : �
   rw [hdim] at hm
   exact (closedGradedPush W.inclusion δ k ⟨_,hm⟩).2
 
-private theorem capComponent_eq_section (δ : CycleDimensionFunction X) (k : ℤ)
+theorem capComponent_eq_section (δ : CycleDimensionFunction X) (k : ℤ)
     (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤)) (η : genericPoints X) (h : sectionOnComponent s η ≠ 0)
     (hd : δ.dim η.val=k+1) :
     (pointClosure X η.val).capLineBundle δ k (by simpa only [pointClosure_generic] using hd) hM =

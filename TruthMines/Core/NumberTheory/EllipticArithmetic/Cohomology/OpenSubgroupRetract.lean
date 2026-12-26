@@ -20,6 +20,10 @@ instance openSubgroupIsTopologicalGroup (S : OpenSubgroup G) :
 instance openSubgroupLocallyCompactSpace [LocallyCompactSpace G] (S : OpenSubgroup G) :
     LocallyCompactSpace S := S.isOpen.isOpenEmbedding_subtypeVal.locallyCompactSpace
 
+/-- Every open subgroup of a compact topological group is compact. -/
+instance openSubgroupCompactSpace [CompactSpace G] (S : OpenSubgroup G) :
+    CompactSpace S := isCompact_iff_compactSpace.mp S.isClosed.isCompact
+
 /-- Right cosets represented by the native left coset quotient via inversion. -/
 abbrev rightCosetProjection (S : OpenSubgroup G) (x : G) : G ⧸ S.toSubgroup :=
   QuotientGroup.mk x⁻¹

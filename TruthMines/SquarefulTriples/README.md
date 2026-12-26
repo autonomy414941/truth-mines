@@ -60,7 +60,7 @@ Its numerical evaluation is outside the result.
 * **Large labels.** Write $R=\operatorname{rad}(abc)$. Since
   $\operatorname{rad}(d_ix_i^2)\le x_i$, we have $R^2T\le abc\le c^3$.
   Thus $T\ge D$ forces $R/c\le\sqrt{B/D}$. The uniform
-  [ratio estimate](../AbcCounting/README.md) bounds all these triples
+  [ratio estimate](../Results/AbcCounting/README.md) bounds all these triples
   together by $O_\epsilon(B^{1/2+\epsilon}/\sqrt D)$. This is where
   the new estimate for primitive additive triples enters.
 * **Uniformity for a single conic.** Use the form

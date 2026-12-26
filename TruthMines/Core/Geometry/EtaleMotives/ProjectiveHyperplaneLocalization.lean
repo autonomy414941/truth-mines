@@ -29,7 +29,8 @@ private theorem baseMap_cartesian : IsPullback a (baseMap sq i π hi) i (pullbac
   exact sq.flip
 end
 
-variable (ι k : Type u) [Fintype ι] [DecidableEq ι] [Field k]
+section Ring
+variable (ι k : Type u) [Fintype ι] [DecidableEq ι] [CommRing k]
 variable {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 
 /-- The closed projective hyperplane over the arbitrary base scheme. -/
@@ -88,6 +89,11 @@ theorem overHyperplane_complement :
         (chartMap k none)).trans (chartMap_range k none))
   rw [hr,← hyperplane_range_compl]
   ext z; simp
+
+end Ring
+
+variable (ι k : Type u) [Fintype ι] [DecidableEq ι] [Field k]
+variable {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 
 /-- The closed hyperplane–open affine localization sequence, integral in
 every degree, over every finite-type scheme over the given field. -/

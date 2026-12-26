@@ -10,7 +10,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.KernelUnitRow
 The unique surviving coefficient column identifies the unbounded two-ended diagonal bar unit with the existing ordinary-sheaf characteristic, before HKR or trace. Both legs are compared on complexes. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry DerivedCategory MonoidalCategory GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits HomologicalComplex _root_.AlgebraicGeometry DerivedCategory MonoidalCategory GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

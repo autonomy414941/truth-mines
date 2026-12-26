@@ -18,7 +18,7 @@ rates or dependencies between coordinates are needed.
 [Balogh, Nguyen, Östergård, White and Wigal, equation (1) and Table 1](https://arxiv.org/pdf/2312.11723#page=2)
 give the Lindström–Liao entropy upper bound for the $h$-user problem.
 The result here separates the zero-error sum rate from that bound at
-every fixed $h\ge3$. The [two-user problem](../../AdderRate) has a different,
+every fixed $h\ge3$. The [two-user problem](../AdderRate) has a different,
 stronger numerical converse. The gap in this proof can become very small
 as $h$ grows. The exact zero-error rates remain open.
 

@@ -270,8 +270,7 @@ def regularEllipticKernel {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
   descend Γ (regularEllipticKernelAmbient σ n hσ f)
     (regularEllipticKernelAmbient_invariant σ n hσ f)
 
-theorem rationalNormOneGL_injective : Injective ι :=
-  fun _ _ h => rationalGL_injective n E (congrArg Subtype.val h)
+export TruthMines.Core.NumberTheory.Automorphic.Global (rationalNormOneGL_injective)
 
 omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
 private theorem finite_matrix_window {L D : Set G}
@@ -282,7 +281,7 @@ private theorem finite_matrix_window {L D : Set G}
   have hc : IsCompact (P ∩ (Γ : Set G)) := hp.inter_right (rationalNormOneClosed (K:=E) n)
   have hd : IsDiscrete (P ∩ (Γ : Set G)) :=
     (SetLike.isDiscrete_iff_discreteTopology.mpr (inferInstance : DiscreteTopology Γ)).mono inter_subset_right
-  exact ((hc.finite hd).preimage (rationalNormOneGL_injective (E:=E) n).injOn).subset
+  exact ((hc.finite hd).preimage (Global.rationalNormOneGL_injective (E:=E) n).injOn).subset
     (fun b hb => ⟨hb,⟨b,rfl⟩⟩)
 
 omit [NumberField F] in

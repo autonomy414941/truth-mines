@@ -17,7 +17,8 @@ open Scheme.Modules
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-private theorem isIso_restrictUnit_app (M : Y.Modules) (U : Y.Opens) (h : U ≤ j.opensRange) :
+/-- Restriction to an open immersion is unchanged on opens contained in its image. -/
+theorem isIso_restrictUnit_app (M : Y.Modules) (U : Y.Opens) (h : U ≤ j.opensRange) :
     IsIso (((restrictAdjunction j).unit.app M).app U) := by
   rw [restrictAdjunction_unit_app_app]
   have e : j ''ᵁ (j ⁻¹ᵁ U) = U := by rw [Scheme.Hom.image_preimage_eq_opensRange_inf,inf_eq_right.mpr h]
