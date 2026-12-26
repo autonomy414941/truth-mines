@@ -29,6 +29,7 @@ open scoped ContDiff
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
 open RotatingDegenerateVacuumExterior4
+open TruthMines.Core.Geometry.Lorentzian
 
 /-! ### 1. Smooth strictly `T`-null-convex supporting hypersurfaces and `2D`-cone support (Lemma 4.8) -/
 
@@ -835,7 +836,7 @@ lemma optical_geod_convex_supergeod_barrier_contradiction2
         have := congr_fun (congr_fun (hq_symm p hp) 0) 1
         simpa [Matrix.transpose_apply] using this
       unfold pderiv2; rw [hev.fderiv_eq]
-    unfold christoffel2; simp only [hp2_qsym, Fin.sum_univ_two]; ring
+    unfold christoffel2 Coordinate.christoffel; simp only [hp2_qsym, Fin.sum_univ_two]; ring
   have hΦ_at0 : Φ_acc (0, ![1, m₀]) = gap := by
     have h0_vec : (![(0 : ℝ), 0] : Vec2) = 0 := by ext a; fin_cases a <;> rfl
     dsimp [Φ_acc, gap, m₀]
@@ -845,7 +846,7 @@ lemma optical_geod_convex_supergeod_barrier_contradiction2
     ring
   have hΓ_contAt0 : ∀ d a b : Fin 2, ContinuousAt (fun p => christoffel2 q_opt p d a b) 0 := by
     intro d a b
-    unfold christoffel2
+    unfold christoffel2 Coordinate.christoffel
     have hterm : ∀ e : Fin 2,
         ContinuousAt (fun p => (q_opt p)⁻¹ d e *
           (pderiv2 a (fun w => q_opt w b e) p +
@@ -1249,20 +1250,6 @@ lemma optical_geod_convex_supergeod_barrier_contradiction2
       hc_hd hvc_hd hc_geod hvc_le_4r hend0 hend1 u_star hu_star_Icc
   rw [hcu_star0, hv_S_0] at hgeod_ustar
   linarith only [hφ_ustar_neg, hgeod_ustar]
-
-private lemma hasDerivAt_comp_vec2 {f : Vec2 → ℝ} {γ : ℝ → Vec2} {v : Vec2} {t₀ : ℝ}
-    (hf : DifferentiableAt ℝ f (γ t₀))
-    (hγ : ∀ a : Fin 2, HasDerivAt (fun t => γ t a) (v a) t₀) :
-    HasDerivAt (fun t => f (γ t)) (∑ a : Fin 2, v a * pderiv2 a f (γ t₀)) t₀ := by
-  have hcurve : HasDerivAt γ v t₀ := by
-    have hγ_eq : γ = fun t => (γ t 0) • basisVec2 0 + (γ t 1) • basisVec2 1 := by
-      ext t a; fin_cases a <;> simp [basisVec2]
-    have hv_eq : v = (v 0) • basisVec2 0 + (v 1) • basisVec2 1 := by
-      ext a; fin_cases a <;> simp [basisVec2]
-    rw [hγ_eq, hv_eq]
-    exact ((hγ 0).smul_const (basisVec2 0)).add ((hγ 1).smul_const (basisVec2 1))
-  exact (hf.hasFDerivAt.comp_hasDerivAt t₀ hcurve).congr_deriv
-    (fderiv_apply_eq_sum_pderiv2 f (γ t₀) v)
 
 /-- Orient the line-cone double-graph box `(L, a, b)` from `maximal_ext_local_semiconvex_graph_line`
 against a supporting function `f₃` at `q₀`, producing a one-sided semiconvex boundary graph box
