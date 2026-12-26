@@ -141,111 +141,12 @@ theorem CompactCuspRowFamily.fullWhittakerKernel_eulerFactorization
       simp
     rw [hzero g rfl,hzero b hx,smul_zero,smul_zero,zero_mul]
 
-attribute [local instance] placeGL_secondCountable placeGL_locallyCompact
+def CompactCuspRowFamily.exceptionalMellin
+    (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) (s : ℂ) : ℂ :=
+  ∫ z : ((v : eulerExceptionalBlock F)→PlaceGL (n+1) v.val),(adelicGLWeilCutoff (n+1) (eulerBlockMatrix (eulerExceptionalBlock F) z)).toReal •
+    D.fullWhittakerKernel μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ s (eulerBlockMatrix (eulerExceptionalBlock F) z)
+    ∂exceptionalWhittakerMeasure F μC
 
-set_option maxHeartbeats 700000 in
-/-- Exact restricted-product Euler integration with a genuine joint
-exceptional block. The input pointwise factorization can be obtained
-from fixed or row-dependent actual Whittaker representatives. -/
-theorem integral_whittakerEuler_of_factorization
-    (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
-    (S : Finset (FinPlace K))
-    (hdx : ∀ v∉S,(Place.fin v).dx (Place.fin v).subring=1)
-    (W V : (v : {v : FinPlace K // v∉S})→FinitePlaceGL (n+1) v.val→ℂ)
-    (hW : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (W v))
-    (hV : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (V v))
-    (hW1 : ∀ v,W v 1=1) (hV1 : ∀ v,V v 1=1)
-    (s : ℂ) {L : ℂ}
-    (hL : HasProd (fun v : {v : FinPlace K // v∉S} =>
-      ∫ q,intrinsicEqualRankIntegrand v.val (W v) (fun g=>star (V v g)) s q
-        ∂leftUnipotentQuotientMeasure (n+1) v.val) L)
-    (H : G→ℂ) (hHm : Measurable H)
-    (hI₀ : Integrable H (adelicGLProductHaar (n+1) μC))
-    (hpoint₀ : ∀ g,H g=H (clearFinitePlaces (S:Set _)ᶜ g)*
-      ∏ᶠ v : {v : FinPlace K//v∉S},weightedLocalWhittakerKernel v.val (W v) (V v) s
-        (adelicGLEval (n+1) (.fin v.val) g)) :
-    Integrable (fun z : (v : eulerExceptionalBlock S)→PlaceGL (n+1) v.val=>
-      H (eulerBlockMatrix (eulerExceptionalBlock S) z)) (exceptionalWhittakerMeasure S μC) ∧
-    (∫ g,H g ∂adelicGLProductHaar (n+1) μC)=
-      (∫ z,H (eulerBlockMatrix (eulerExceptionalBlock S) z)
-        ∂exceptionalWhittakerMeasure S μC)*L := by
-  letI (v : Place K) : (placeGLHaar (n+1) μC v).IsHaarMeasure := placeGLHaar_isHaar (n+1) μC v
-  let B := eulerExceptionalBlock S
-  let F (z : (v : B)→PlaceGL (n+1) v.val) := H (eulerBlockMatrix B z)
-  let f := goodPlaceWhittakerKernel S W V s
-  let η := restrictedAdelicGLHaar (K:=K) (n+1) μC
-  let ν := placeGLHaar (K:=K) (n+1) μC
-  let e := adelicGLRestrictedProductEquiv (n+1) K
-  have hF : Measurable F := hHm.comp (continuous_eulerBlockMatrix B).measurable
-  have hf (i : {v : Place K // v∉B}) : Measurable (f i) := by
-    obtain ⟨j,rfl⟩ := (eulerGoodPlaceEquiv S).surjective i
-    rw [show f (eulerGoodPlaceEquiv S j)=_ from goodPlaceWhittakerKernel_equiv S W V s j]
-    exact weightedLocalWhittakerKernel_measurable j.val (hW j) (hV j) s
-  have hf1 (i : {v : Place K // v∉B}) (g : PlaceGL (n+1) i.val)
-      (hg : g∈placeGLSubgroup (n+1) i.val) : f i g=1 := by
-    obtain ⟨j,rfl⟩ := (eulerGoodPlaceEquiv S).surjective i
-    rw [show f (eulerGoodPlaceEquiv S j)=_ from goodPlaceWhittakerKernel_equiv S W V s j]
-    exact weightedLocalWhittakerKernel_integralGroup j.val (hW j) (hV j) (hW1 j) (hV1 j)
-      (placeWeilCutoff_reference_of_dx (n+1) j.val (hdx j.val j.property)) s
-      (by
-        change g∈placeGLSubgroup (n+1) (.fin j.val) at hg
-        rw [placeGLSubgroup_fin] at hg
-        exact hg)
-  have hmass (i : {v : Place K // v∉B}) : ν i.val (placeGLSubgroup (n+1) i.val : Set _)=1 := by
-    obtain ⟨j,rfl⟩ := (eulerGoodPlaceEquiv S).surjective i
-    change finitePlaceSphericalHaar (n+1) j.val (placeGLSubgroup (n+1) (.fin j.val) : Set _)=1
-    rw [placeGLSubgroup_fin]
-    exact finitePlaceSphericalHaar_unitMass (n:=n+1) j.val
-  have hlocal (j : {v : FinPlace K // v∉S}) :
-      (∫ z,f (eulerGoodPlaceEquiv S j) z ∂ν (eulerGoodPlaceEquiv S j).val)=
-      ∫ q,intrinsicEqualRankIntegrand j.val (W j) (fun g=>star (V j g)) s q
-        ∂leftUnipotentQuotientMeasure (n+1) j.val := by
-    rw [show f (eulerGoodPlaceEquiv S j)=_ from goodPlaceWhittakerKernel_equiv S W V s j]
-    exact (weightedLocalWhittakerKernel_integral j.val (hW j) (hV j) (hdx j.val j.property) s).2
-  have hL' : HasProd (fun i : {v : Place K // v∉B} => ∫ z,f i z ∂ν i.val) L := by
-    apply ((eulerGoodPlaceEquiv S).hasProd_iff).mp
-    change HasProd (fun j : {v : FinPlace K // v∉S}=> ∫ z,f (eulerGoodPlaceEquiv S j) z
-      ∂ν (eulerGoodPlaceEquiv S j).val) L
-    suffices (fun j : {v : FinPlace K // v∉S}=> ∫ z,f (eulerGoodPlaceEquiv S j) z
-      ∂ν (eulerGoodPlaceEquiv S j).val) =
-      (fun j : {v : FinPlace K // v∉S}=> ∫ q,intrinsicEqualRankIntegrand j.val (W j) (fun g=>star (V j g)) s q
-        ∂leftUnipotentQuotientMeasure (n+1) j.val) by rw [this]; exact hL
-    exact funext hlocal
-  have hpoint (g : G) : RProd.jointBlockTensor B F f (e g)=H g := by
-    have hp : (∏ᶠ i : {v : Place K // v∉B}, f i ((e g) i.val)) =
-        ∏ᶠ j : {v : FinPlace K // v∉S}, weightedLocalWhittakerKernel j.val (W j) (V j) s
-          (adelicGLEval (n+1) (.fin j.val) g) := by
-      rw [←finprod_comp_equiv (eulerGoodPlaceEquiv S)]
-      apply finprod_congr
-      intro j
-      rw [show f (eulerGoodPlaceEquiv S j)=_ from goodPlaceWhittakerKernel_equiv S W V s j]
-      rfl
-    change F (RProd.block B (adelicGLToPlaces g))*_ =H g
-    rw [hp]
-    change H (eulerBlockMatrix B (RProd.block B (adelicGLToPlaces g)))*_ =H g
-    rw [eulerBlockMatrix_clear]
-    exact (hpoint₀ g).symm
-  have hfun : RProd.jointBlockTensor B F f = H ∘ e.symm := by
-    funext x
-    change RProd.jointBlockTensor B F f x=H (e.symm x)
-    have h := hpoint (e.symm x)
-    rw [e.apply_symm_apply] at h
-    exact h
-  have hmPres : MeasurePreserving e.symm η (adelicGLProductHaar (n+1) μC) :=
-    ⟨e.symm.continuous.measurable,rfl⟩
-  have hI : Integrable (RProd.jointBlockTensor B F f) η := by
-    rw [hfun]
-    exact (hmPres.integrable_comp hHm.aestronglyMeasurable).mpr hI₀
-  obtain ⟨hFI,hint⟩ := RProd.Projective.integral_jointBlock ν
-    (restrictedAdelicGLHaar_projective (K:=K) (n+1) μC) B F hF f hf hf1 hmass hI hL'
-  have hEq : (∫ x,RProd.jointBlockTensor B F f x ∂η)=
-      ∫ g,H g ∂adelicGLProductHaar (n+1) μC := by
-    rw [hfun]
-    change (∫ x,H (e.symm x) ∂η)=_
-    rw [←integral_map hmPres.measurable.aemeasurable hHm.aestronglyMeasurable,hmPres.map_eq]
-  refine ⟨hFI,?_⟩
-  rw [←hEq,hint]
-  rfl
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

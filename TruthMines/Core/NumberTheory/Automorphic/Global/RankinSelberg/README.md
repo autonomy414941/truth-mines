@@ -255,6 +255,40 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     This is the simultaneous actual realization with rapid and smooth
     representatives, not a meromorphic continuation or pole theorem.
 
+* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) gives the actual
+  variable compact-row Eulerian integral representation of Jacquet–Shalika.
+  The declaration `cuspidalConstituents_exists_compactRowEulerSystems`
+  constructs a single finite exclusion set for two genuine nonzero
+  irreducible Petersson constituents, their cross-pair, and both self-pairs.
+  Each integral uses the same genuine normalizations at the good places;
+  both self-pairs use an identical cusp vector in their two slots.
+  The global Mellin numerator is entire, and the full Whittaker integral
+  equals a nonzero Haar scalar times the actual exceptional-block integral
+  times the intrinsic partial Euler product throughout its guaranteed
+  absolute-convergence half-plane.
+  - The compact Archimedean row section changes the actual cusp
+    representatives with the test argument. The Banach-valued Schwartz
+    estimates, uniform height control, rational mirabolic tiling and
+    stage-by-stage Fourier Parseval argument establish the necessary
+    absolute integrability and unfolding of this genuine variable test
+    rather than treating it as a fixed Schwartz test.
+  - The exceptional block retains the actual finite-place row factors
+    and the compact Archimedean bump; its integral and the normalized
+    good-place Whittaker integrals use the existing product Haar and
+    quotient measures. `integral_whittakerEuler_of_factorization` is the
+    shared restricted-product integral theorem also used by the existing
+    fixed-test Euler comparison.
+  - **Literature:** Jacquet–Shalika, *On Euler Products and the
+    Classification of Automorphic Forms II* (1981), proof of Proposition
+    3.6, pp. 802–804
+    ([paper](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27)).
+    This is the compact row-dependent Eulerian representation with
+    intrinsic factors, at all positive ranks and all number fields, with
+    a finite-order central-character ratio as in the existing Tate
+    `CFT.Hecke` interface. Analytic continuation through the exceptional
+    factor and the (s=1) pole/zero statements are separate.
+
+
 **Scope boundaries.** These modules do not construct meromorphic continuations
 of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
 One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).
