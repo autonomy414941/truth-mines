@@ -1,5 +1,9 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
+## Adaptive stabilizer processing of entangled resources
+
+Adaptive.md gives a bounded-degree real rational commuting-projector family with exponentially small probability of reaching a fixed positive energy cut and spending at most (1+delta)N. Charges include all qubits in fresh states of any prescribed bounded preparation depth, and the binary support dimension of an interleaved Pauli expansion on any fixed number of generators. Classical feedback, Clifford gates, Pauli measurements and stabilizer workspace are free. The constants depend on the fixed bounds. Section 2a relates the paper proof to the separate AdaptiveOverlap package for a fixed input. The existence of the Hamiltonian family and the result for fresh supplies chosen along a trajectory are paper results.
+
 ## A second-level state separation
 
 Start with PhaseSeparation.md. Its first result is one polynomial-time specified sequence of signed flat states with an exact clean preparation by a single layer of one-qubit phases between two Cliffords and quadratic total width. At all fixed depths, shallow circuits on either side of a single global Clifford have exponentially small squared fidelity even with unrestricted discarded ancillas and a small linear additional rank budget. This is a one-way separation of A_2^CQ from A_2^QC and gives a step from level one to two in Parham, arXiv:2504.19966v2, Open Problem 5. For each prescribed terminal depth a bounded-degree commuting-projector result holds for a whole low-energy band. Claim.phaseSeparation and Claim.phaseHamiltonian are targets with paper proofs. These are compatible with easy classical sampling in the computational basis.
