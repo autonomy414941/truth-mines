@@ -254,9 +254,9 @@ induces the same equality on the genuinely blown-up time families. No
 separability, reducedness or flatness is assumed. -/
 theorem affineTimeBlowupMap_push
     {k : Type u} [Field k] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s]
-    (d : ℕ) (hd : letI := noetherianOverField s
+    (c d : ℕ) (hd : letI := noetherianOverField s
               letI := noetherianOverField (f ≫ s)
-              overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
+              c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
     letI := noetherianOverField s
     letI := noetherianOverField (f ≫ s)
     letI := noetherianOverField (a ≫ s)
@@ -266,7 +266,7 @@ theorem affineTimeBlowupMap_push
     letI := noetherianOverField (projection L ≫ a ≫ s)
     letI := noetherianOverField (projection L' ≫ b ≫ f ≫ s)
     letI := affineTimeBlowupMap_proper I f
-    overPush F (projection L ≫ a ≫ s) (fundamentalCycle _) = d • fundamentalCycle _ := by
+    c • overPush F (projection L ≫ a ≫ s) (fundamentalCycle _) = d • fundamentalCycle _ := by
   let := noetherianOverField s
   let := noetherianOverField (f ≫ s)
   let := noetherianOverField (a ≫ s)
@@ -283,13 +283,14 @@ theorem affineTimeBlowupMap_push
     have eq : F ≫ Q = P ≫ v := affineTimeBlowupMap_projection I f
     have pushCongr {g h : scheme L' ⟶ 𝔸(PUnit.{u+1}; X)} [IsProper g] [IsProper h] (e : g = h) :
         overPush g t (fundamentalCycle _) = overPush h t (fundamentalCycle _) := by subst h; rfl
-    calc
+    have transport : overPush Q t (overPush F (Q ≫ t) (fundamentalCycle _)) =
+        overPush v t (fundamentalCycle _) := calc
       _ = overPush (F ≫ Q) t (fundamentalCycle _) := overPush_comp_actual F Q t _
       _ = overPush (P ≫ v) t (fundamentalCycle _) := pushCongr (g := F ≫ Q) (h := P ≫ v) eq
       _ = overPush v t (overPush P (v ≫ t) (fundamentalCycle _)) := (overPush_comp_actual P v t _).symm
       _ = overPush v t (fundamentalCycle _) := congrArg (overPush v t) (projection_push_all_components L' (v ≫ t) (component_outside_axis_center (I.comap f)))
-      _ = d • fundamentalCycle _ := axis_push_fundamental f s d hd
-      _ = _ := by rw [map_nsmul,projection_push_all_components L t (component_outside_axis_center I)]
+    rw [map_nsmul,transport,axis_push_fundamental f s c d hd,map_nsmul,
+      projection_push_all_components L t (component_outside_axis_center I)]
   · intro x hx
     have h₁ : ∀ y : genericPoints (scheme L'),F y.val ≠ x := by
       intro y he
@@ -302,9 +303,9 @@ theorem affineTimeBlowupMap_push
       exact (show projection L' y.val ∈ (L).support.preimage (v).continuous from
         (show v (projection L' y.val) ∈ (L).support from hp ▸ he.symm ▸ hx)) |> fun h ↦ hsupport ▸ h
     have h₂ : x ∉ genericPoints (scheme L) := fun hh ↦ generic_projection_outside L ⟨x,hh⟩ hx
-    rw [overPush_fundamental_zero_if F _ x h₁]
-    change 0 = d • (fundamentalCycle (scheme L) x)
-    rw [fundamentalCycle_apply,ite_eq_right h₂,smul_zero]
+    change c • (overPush F (projection L ≫ a ≫ s) (fundamentalCycle _) x) =
+      d • (fundamentalCycle (scheme L) x)
+    rw [overPush_fundamental_zero_if F _ x h₁,fundamentalCycle_apply,ite_eq_right h₂,smul_zero,smul_zero]
 end AtInfinity
 
 end TruthMines.Core.AlgebraicGeometry.Blowup

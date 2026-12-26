@@ -18,22 +18,22 @@ theorem closed_cartier_transfer_pure (f : Y ⟶ X) [IsProper f] (j : B ⟶ X) [I
     (i : A ⟶ Y) [IsClosedImmersion i] (g : A ⟶ B) (sq : IsPullback i g f j)
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] {m n : ℕ}
     (hp : PureFieldDimension s m) (hq : PureFieldDimension (f ≫ s) n)
-    (d : ℕ) (hd : overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
+    (c d : ℕ) (hd : c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
     (h : IsEffectiveCartierIdeal j.ker) (hA : IsEffectiveCartierIdeal i.ker) :
     letI := noetherian_of_immersion i
     letI := noetherian_of_immersion j
     letI : IsProper g := MorphismProperty.of_isPullback sq inferInstance
-    overPush g (j ≫ s) (fundamentalCycle A) = d • fundamentalCycle B := by
+    c • overPush g (j ≫ s) (fundamentalCycle A) = d • fundamentalCycle B := by
   let := noetherian_of_immersion i
   let := noetherian_of_immersion j
   let : IsProper g := MorphismProperty.of_isPullback sq inferInstance
   have eq : j.ker.comap f = i.ker := by
     rw [←Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,←sq.isoPullback_hom_fst,Scheme.Hom.ker_comp_of_isIso]
-  have H := proper_effective_pure f s hp hq d hd j.ker h (eq.symm ▸ hA)
+  have H := proper_effective_pure f s hp hq c d hd j.ker h (eq.symm ▸ hA)
   rw [eq,closedSubschemeCycle_kernel i,closedSubschemeCycle_kernel j] at H
   let e : B ↪ X := ⟨j,j.isClosedEmbedding.injective⟩
   have HH := congrArg (cycleRestrict e) H
-  rw [cycleRestrict_overPush_immersion i g f j sq,map_nsmul,cycleRestrict_extend,cycleRestrict_extend] at HH
+  rw [map_nsmul,cycleRestrict_overPush_immersion i g f j sq,map_nsmul,cycleRestrict_extend,cycleRestrict_extend] at HH
   exact HH
 
 end TruthMines.Core.AlgebraicGeometry.Blowup
@@ -56,10 +56,10 @@ local notation "tY" => projection L' ≫ b ≫ f ≫ s
 carried with its actual generic length. In particular this is equality on
 the exceptional scheme, not merely its image in the ambient Chow group. -/
 theorem affine_exceptional_push_pure {m n : ℕ} (hp : PureFieldDimension s m)
-    (hq : PureFieldDimension (f ≫ s) n) (d : ℕ)
+    (hq : PureFieldDimension (f ≫ s) n) (c d : ℕ)
     (hd : letI := noetherianOverField s
           letI := noetherianOverField (f ≫ s)
-          overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
+          c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
     letI := noetherianOverField s
     letI := noetherianOverField (f ≫ s)
     letI := noetherianOverField (a ≫ s)
@@ -72,7 +72,7 @@ theorem affine_exceptional_push_pure {m n : ℕ} (hp : PureFieldDimension s m)
     letI := noetherian_of_immersion (divisorInBlowup L')
     letI := affineTimeBlowupMap_proper I f
     letI : IsProper G := MorphismProperty.of_isPullback (affineSegreMap_cartesianInBlowup I f) inferInstance
-    overPush G (divisorInBlowup L ≫ tX) (fundamentalCycle _) =
+    c • overPush G (divisorInBlowup L ≫ tX) (fundamentalCycle _) =
       d • fundamentalCycle _ := by
   let := noetherianOverField s
   let := noetherianOverField (f ≫ s)
@@ -95,8 +95,8 @@ theorem affine_exceptional_push_pure {m n : ℕ} (hp : PureFieldDimension s m)
     exact (congrArg (fun D : CycleDimensionFunction (scheme L') ↦ D.dim z.val) (ofField_congr hw)).trans
       (pureFieldDimension_blowup L' (b ≫ f ≫ s) hb z)
   exact closed_cartier_transfer_pure F (divisorInBlowup L) (divisorInBlowup L') G
-    (affineSegreMap_cartesianInBlowup I f) tX (pureFieldDimension_blowup L (a ≫ s) ha) hq' d
-    (affineTimeBlowupMap_push I f s d hd)
+    (affineSegreMap_cartesianInBlowup I f) tX (pureFieldDimension_blowup L (a ≫ s) ha) hq' c d
+    (affineTimeBlowupMap_push I f s c d hd)
     (divisorInBlowup_ker L ▸ exceptional_ideal_effective L)
     (divisorInBlowup_ker L' ▸ exceptional_ideal_effective L')
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

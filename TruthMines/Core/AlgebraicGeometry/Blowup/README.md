@@ -131,4 +131,10 @@ is the sum of the generic lengths multiplied by the full residue degrees.
 `segreClass_proper_integral` specializes this to varieties.
 `segreClass_proper` also applies to nonreduced and reducible pure targets
 when direct image on the ambient fundamental cycles has the given integral
-degree. No cancellation after pushing into the ambient Chow group is used.
+degree. More generally, `segreClass_proper_scaled` transfers any integral
+cross-multiplied fundamental-cycle identity. For an irreducible nonreduced
+target, `segreClass_proper_irreducible` derives this identity outright:
+its generic length multiplies the pushed Segre class, and the weighted
+source degree multiplies the target Segre class. In particular the theorem
+does not cancel a possibly noninvertible integer in a group with torsion.
+No cancellation after pushing into the ambient Chow group is used.

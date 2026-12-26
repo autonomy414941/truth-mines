@@ -27,12 +27,12 @@ theorem pushFundamental_conjugate {A B X Y : Scheme.{u}} (x : A ≅ X) (y : B �
     (s : Y ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s]
     (t : X ⟶ Spec (.of k)) [LocallyOfFiniteType t] [QuasiCompact t] (e : f ≫ s = t)
     (b : B ⟶ Spec (.of k)) [LocallyOfFiniteType b] [QuasiCompact b] (eb : y.hom ≫ s = b)
-    (d : ℕ) (hv : letI := noetherianOverField b
+    (c d : ℕ) (hv : letI := noetherianOverField b
               letI := noetherianOverField (v ≫ b)
-              overPush v b (fundamentalCycle A) = d • fundamentalCycle B) :
+              c • overPush v b (fundamentalCycle A) = d • fundamentalCycle B) :
     letI := noetherianOverField s
     letI := noetherianOverField t
-    push f s t e (fieldFundamentalFamily t) = d • fieldFundamentalFamily s := by
+    c • push f s t e (fieldFundamentalFamily t) = d • fieldFundamentalFamily s := by
   let := noetherianOverField s
   let := noetherianOverField t
   let := noetherianOverField b
@@ -40,10 +40,10 @@ theorem pushFundamental_conjugate {A B X Y : Scheme.{u}} (x : A ≅ X) (y : B �
   have ea : x.hom ≫ t = v ≫ b := by rw [←e,←Category.assoc,sf,Category.assoc,eb]
   rw [←isoPushFamily x.hom t (v ≫ b) ea,push_comp]
   have es : (v ≫ y.hom) ≫ s = v ≫ b := by rw [Category.assoc,eb]
-  change push (x.hom ≫ f) s (v ≫ b) _ _ = _
+  change c • push (x.hom ≫ f) s (v ≫ b) _ _ = _
   rw [show push (x.hom ≫ f) s (v ≫ b) (by rw [Category.assoc,e,ea]) =
       push (v ≫ y.hom) s (v ≫ b) es from by congr 1]
   rw [←push_comp v y.hom s b eb (v ≫ b) rfl,
-    push_fundamentalFamily_of_cycle v b (v ≫ b) rfl d hv,map_nsmul,isoPushFamily y.hom s b eb]
+    ←map_nsmul,push_fundamentalFamily_of_cycle v b (v ≫ b) rfl c d hv,map_nsmul,isoPushFamily y.hom s b eb]
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace.Graded
 end

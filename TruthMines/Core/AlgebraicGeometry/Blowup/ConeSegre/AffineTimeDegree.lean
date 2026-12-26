@@ -18,9 +18,9 @@ variable {k : Type u} [Field k]
 The equality retains the generic lengths of both ambient schemes. -/
 theorem axis_push_fundamental (f : Y ⟶ X) [IsProper f]
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s]
-    (d : ℕ) (hd : letI := noetherianOverField s
+    (c d : ℕ) (hd : letI := noetherianOverField s
               letI := noetherianOverField (f ≫ s)
-              overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
+              c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) :
     let v := AffineSpace.map PUnit.{u+1} f
     let bx := 𝔸(PUnit.{u+1}; X) ↘ X
     let by' := 𝔸(PUnit.{u+1}; Y) ↘ Y
@@ -28,7 +28,7 @@ theorem axis_push_fundamental (f : Y ⟶ X) [IsProper f]
     letI : IsProper v := MorphismProperty.of_isPullback sq.flip inferInstance
     letI := noetherianOverField (bx ≫ s)
     letI := noetherianOverField (by' ≫ f ≫ s)
-    overPush v (bx ≫ s) (fundamentalCycle _) = d • fundamentalCycle _ := by
+    c • overPush v (bx ≫ s) (fundamentalCycle _) = d • fundamentalCycle _ := by
   let := noetherianOverField s
   let := noetherianOverField (f ≫ s)
   let v := AffineSpace.map PUnit.{u+1} f
@@ -41,6 +41,8 @@ theorem axis_push_fundamental (f : Y ⟶ X) [IsProper f]
   have H := properFlat_cycle_square sq s (fundamentalCycle Y)
   change overPush v (bx ≫ s) (fiberPullCycle by' (fundamentalCycle Y)) =
     fiberPullCycle bx (overPush f s (fundamentalCycle Y)) at H
-  rwa [fiberPullCycle_fundamental,hd,map_nsmul,fiberPullCycle_fundamental] at H
+  rw [fiberPullCycle_fundamental] at H
+  change c • overPush v (bx ≫ s) (fundamentalCycle _) = d • fundamentalCycle _
+  rw [H,←map_nsmul,hd,map_nsmul,fiberPullCycle_fundamental]
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end

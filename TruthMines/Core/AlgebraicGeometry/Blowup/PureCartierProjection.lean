@@ -53,17 +53,17 @@ cycles, with all generic lengths; dimensions of the two ambients may differ. -/
 theorem proper_scalar_closed_cycle [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
     {k : Type u} [Field k] (f : Y ⟶ X) [IsProper f] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s]
     {m n : ℕ} (hp : PureFieldDimension s m) (hq : PureFieldDimension (f ≫ s) n)
-    (d : ℕ) (hd : overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
+    (c d : ℕ) (hd : c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
     (t : Γ(X,⊤)) (hX : IsEffectiveCartierIdeal (Scheme.IdealSheafData.ofIdealTop (Ideal.span {t})))
     (hY : IsEffectiveCartierIdeal (Scheme.IdealSheafData.ofIdealTop (Ideal.span {f.appTop t}))) :
-    overPush f s (closedSubschemeCycle (Scheme.IdealSheafData.ofIdealTop (Ideal.span {f.appTop t}))) =
+    c • overPush f s (closedSubschemeCycle (Scheme.IdealSheafData.ofIdealTop (Ideal.span {f.appTop t}))) =
       d • closedSubschemeCycle (Scheme.IdealSheafData.ofIdealTop (Ideal.span {t})) := by
   let h := germ_regular_of_effective_principal t hX
   let h' := germ_regular_of_effective_principal (f.appTop t) hY
   have H := scalarCut_fundamental_of_regular s hp t (fun z ↦ regular_component_ne t z (h z.val)) h
   have H' := scalarCut_fundamental_of_regular (f ≫ s) hq _ (fun z ↦ regular_component_ne _ z (h' z.val)) h'
   rw [principalSectionZeroIdeal] at H H'
-  rw [←H,←H',scalarCut_proper,hd,map_nsmul]
+  rw [←H,←H',scalarCut_proper,←map_nsmul,hd,map_nsmul]
 private theorem principal_on_spec {S : CommRingCat.{u}} (I : X.IdealSheafData) (j : Spec S ⟶ X)
     (a : S) (ha : centerOnSpec I j = Ideal.span {a}) :
     I.comap j = Scheme.IdealSheafData.ofIdealTop (Ideal.span {(Scheme.ΓSpecIso S).inv a}) := by
@@ -83,9 +83,9 @@ required on both sides: no unmentioned Tor-independence or smoothness. -/
 theorem proper_effective_pure [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
     {k : Type u} [Field k] (f : Y ⟶ X) [IsProper f] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s]
     {m n : ℕ} (hp : PureFieldDimension s m) (hq : PureFieldDimension (f ≫ s) n)
-    (d : ℕ) (hd : overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
+    (c d : ℕ) (hd : c • overPush f s (fundamentalCycle Y) = d • fundamentalCycle X)
     (J : X.IdealSheafData) (hJ : IsEffectiveCartierIdeal J) (hY : IsEffectiveCartierIdeal (J.comap f)) :
-    overPush f s (closedSubschemeCycle (J.comap f)) = d • closedSubschemeCycle J := by
+    c • overPush f s (closedSubschemeCycle (J.comap f)) = d • closedSubschemeCycle J := by
   obtain ⟨V,hV⟩ := hJ
   ext x
   let i := V.idx x
@@ -112,18 +112,23 @@ theorem proper_effective_pure [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeome
     exact (congrArg (fun D : CycleDimensionFunction (pullback f j) ↦ D.dim z.val) (ofField_congr (sq.w_assoc s).symm)).trans (hl z)
   have hf := properFlat_cycle_square sq.flip s (fundamentalCycle Y)
   change overPush g (j ≫ s) (fiberPullCycle l (fundamentalCycle Y)) = fiberPullCycle j (overPush f s (fundamentalCycle Y)) at hf
-  rw [fiberPullCycle_fundamental,hd,map_nsmul,fiberPullCycle_fundamental] at hf
+  rw [fiberPullCycle_fundamental] at hf
+  have hf' : c • overPush g (j ≫ s) (fundamentalCycle _) = d • fundamentalCycle _ := by
+    rw [hf,←map_nsmul,hd,map_nsmul,fiberPullCycle_fundamental]
   have ha' : IsEffectiveCartierIdeal (Scheme.IdealSheafData.ofIdealTop (Ideal.span {t})) :=
     h₀ ▸ (show IsEffectiveCartierIdeal J from ⟨V,hV⟩).comap_flat j
   have hb' : IsEffectiveCartierIdeal (Scheme.IdealSheafData.ofIdealTop (Ideal.span {g.appTop t})) :=
     h₂ ▸ hY.comap_flat l
-  have H := proper_scalar_closed_cycle g (j ≫ s) hp' hq' d hf t ha' hb'
+  have H := proper_scalar_closed_cycle g (j ≫ s) hp' hq' c d hf' t ha' hb'
   rw [←h₂,←h₀] at H
   have hlocal := properFlat_cycle_square sq.flip s (closedSubschemeCycle (J.comap f))
   change overPush g (j ≫ s) (fiberPullCycle l (closedSubschemeCycle (J.comap f))) =
     fiberPullCycle j (overPush f s (closedSubschemeCycle (J.comap f))) at hlocal
-  rw [flatPull_closedSubschemeCycle,H,←flatPull_closedSubschemeCycle,←map_nsmul] at hlocal
-  have ey := congrArg (fun z : AlgebraicCycle (Spec (V.X i)) ℤ ↦ z y) hlocal.symm
+  rw [flatPull_closedSubschemeCycle] at hlocal
+  have hlocal' : fiberPullCycle j (c • overPush f s (closedSubschemeCycle (J.comap f))) =
+      fiberPullCycle j (d • closedSubschemeCycle J) := by
+    rw [map_nsmul,←hlocal,H,map_nsmul,flatPull_closedSubschemeCycle]
+  have ey := congrArg (fun z : AlgebraicCycle (Spec (V.X i)) ℤ ↦ z y) hlocal'
   simpa only [fiberPullCycle_apply_open,show j y = x from he] using ey
 
 end TruthMines.Core.AlgebraicGeometry.Blowup

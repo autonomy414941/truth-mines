@@ -45,15 +45,15 @@ variable {K : Type u} [Field K]
 theorem push_fundamentalFamily_of_cycle (f : X ⟶ Y) [IsProper f]
     (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s]
     (t : X ⟶ Spec (.of K)) [LocallyOfFiniteType t] [QuasiCompact t] (e : f ≫ s = t)
-    (d : ℕ) (h : overPush f s (fundamentalCycle X) = d • fundamentalCycle Y) :
-    Graded.push f s t e (fieldFundamentalFamily t) = d • fieldFundamentalFamily s := by
+    (c d : ℕ) (h : c • overPush f s (fundamentalCycle X) = d • fundamentalCycle Y) :
+    c • Graded.push f s t e (fieldFundamentalFamily t) = d • fieldFundamentalFamily s := by
   subst t
   funext p
   let H := QuotientAddGroup.mk' (rationalEquivalences (CycleDimensionFunction.ofField s) p)
-  change H (gradedPush f (.ofField (f ≫ s)) (.ofField s) p
+  change c • H (gradedPush f (.ofField (f ≫ s)) (.ofField s) p
     (cycleDimensionPart (.ofField (f ≫ s)) p (fundamentalCycle X))) = d • H (cycleDimensionPart (.ofField s) p (fundamentalCycle Y))
   rw [gradedPush_dimensionPart]
-  change H (cycleDimensionPart (.ofField s) p (overPush f s (fundamentalCycle X))) = _
-  rw [h,map_nsmul,map_nsmul]
+  change c • H (cycleDimensionPart (.ofField s) p (overPush f s (fundamentalCycle X))) = _
+  rw [←map_nsmul,←map_nsmul,h,map_nsmul,map_nsmul]
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
 end
