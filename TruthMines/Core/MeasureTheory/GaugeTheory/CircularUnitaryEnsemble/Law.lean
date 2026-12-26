@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Probability.PointProcess.ProjectionFactorial
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble.Kernel
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -110,24 +111,8 @@ private theorem continuous_append_pair {m : ℕ} : Continuous
 
 private theorem append_measurePreserving (m k : ℕ) :
     MeasurePreserving (fun p : FullTorus m × FullTorus k => Fin.append p.1 p.2)
-      ((fullHaar m).prod (fullHaar k)) (fullHaar (m+k)) := by
-  let e := (MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin m ⊕ Fin k => UN 1)).symm
-  let e' := MeasurableEquiv.piCongrLeft (fun _ : Fin (m+k) => UN 1) finSumFinEquiv
-  have he := measurePreserving_sumPiEquivProdPi_symm (fun _ : Fin m ⊕ Fin k => unHaar 1)
-  have he' := measurePreserving_piCongrLeft (fun _ : Fin (m+k) => unHaar 1) finSumFinEquiv
-  have hh : (fun p : FullTorus m × FullTorus k => Fin.append p.1 p.2) = e' ∘ e := by
-    funext p i
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · rw [Fin.append_left]
-      change p.1 j = e' (e p) (Fin.castAdd k j)
-      rw [← finSumFinEquiv_apply_left,MeasurableEquiv.piCongrLeft_apply_apply]
-      rfl
-    · rw [Fin.append_right]
-      change p.2 j = e' (e p) (Fin.natAdd m j)
-      rw [← finSumFinEquiv_apply_right,MeasurableEquiv.piCongrLeft_apply_apply]
-      rfl
-  rw [hh]
-  exact he'.comp he
+      ((fullHaar m).prod (fullHaar k)) (fullHaar (m+k)) :=
+  TruthMines.Core.Probability.ProjectionKernel.append_measurePreserving (unHaar 1) m k
 
 /-- Actual joint law integrates any continuous test of the last k labeled
 eigenvalues with the exact determinantal marginal density. -/
@@ -174,27 +159,24 @@ theorem cue_correlation (m : ℕ) (g : C(FullTorus k,ℂ)) :
           (∫ z, correlationDeterminant (m+k) z * g z ∂fullHaar k) := by ring
     _ = _ := by rw [h,mul_inv_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero _),one_mul]
 
+private theorem cueLaw_eq_projection (N : ℕ) :
+    cueLaw N=TruthMines.Core.Probability.ProjectionKernel.law (unHaar 1) (cueFeature N) := by
+  rw [cueLaw,TruthMines.Core.Probability.ProjectionKernel.law]
+  congr 1
+  funext z
+  congr 1
+  apply Complex.ofReal_injective
+  rw [cueDensity_coe,Complex.ofReal_div,Complex.ofReal_natCast,
+    TruthMines.Core.Probability.ProjectionKernel.featureDet_coe_re (cueFeature N) z]
+  change (N.factorial:ℂ)⁻¹*fullWeylWeight N z=correlationDeterminant N z/(N.factorial:ℂ)
+  rw [correlationDeterminant_full]
+  ring
+
 /-- The full joint eigenvalue law is invariant under relabeling. -/
 theorem cueLaw_relabel (σ : Equiv.Perm (Fin N)) :
     MeasurePreserving (fun z : FullTorus N => z ∘ σ) (cueLaw N) (cueLaw N) := by
-  let e := MeasurableEquiv.piCongrLeft (fun _ : Fin N => UN 1) σ.symm
-  have he : (fun z : FullTorus N => z ∘ σ) = e := by
-    funext z i
-    change z (σ i) = e z i
-    symm
-    simpa only [Equiv.symm_apply_apply] using
-      (MeasurableEquiv.piCongrLeft_apply_apply (β:=fun _ => UN 1) σ.symm z (σ i))
-  have hp : MeasurePreserving e (fullHaar N) (fullHaar N) :=
-    measurePreserving_piCongrLeft (fun _ : Fin N => unHaar 1) σ.symm
-  have hd (z : FullTorus N) : cueDensity N (e z) = cueDensity N z := by
-    apply Complex.ofReal_injective
-    rw [cueDensity_coe,cueDensity_coe,← correlationDeterminant_full,← correlationDeterminant_full,← he]
-    rw [correlationDeterminant_reindex σ]
-  rw [he]
-  refine ⟨e.measurable,Measure.ext (fun s hs => ?_)⟩
-  rw [Measure.map_apply e.measurable hs, cueLaw,withDensity_apply _ (e.measurable hs),withDensity_apply _ hs]
-  have hL := hp.setLIntegral_comp_preimage hs (ENNReal.measurable_ofReal.comp continuous_cueDensity.measurable)
-  simpa only [Function.comp_apply,hd] using hL
+  rw [cueLaw_eq_projection]
+  exact TruthMines.Core.Probability.ProjectionKernel.law_relabel (cueFeature N) cueFeature_measurable σ
 
 /-- Uniformly average a labeled continuous statistic over every ordering
 of the actual N eigenvalues. -/

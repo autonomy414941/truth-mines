@@ -49,11 +49,6 @@ theorem detEvaluation_powers (x : Fin N→ℝ) :
   rw [← Matrix.det_transpose]
   congr 1
 
-theorem integrable_gaussianTiltedMonomial (n : ℕ) (z : ℂ) :
-    Integrable (fun x : ℝ=>(x:ℂ)^n*Complex.exp (z*x)) standardNormal := by
-  exact integrable_pow_mul_cexp_of_re_mem_interior_integrableExpSet
-    (X:=id) (μ:=standardNormal) (z:=z) (by simp [standardNormal,integrableExpSet_id_gaussianReal]) n
-
 theorem integrable_vandermondeWeight (N : ℕ) :
     Integrable (@vandermondeWeight N) (standardSpectralBase N) := by
   let f : Fin N→ℝ→ℂ := fun i x=>(x:ℂ)^i.val

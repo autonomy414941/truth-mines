@@ -3,7 +3,7 @@
 **Classical source:** J. Neukirch, A. Schmidt and K. Wingberg,
 *Cohomology of Number Fields*, second edition, §1.5, Proposition 1.5.6
 ([p. 51](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=65)).
-For a compact ambient group, an open subgroup H, a closed subgroup K
+For a compact, locally compact ambient group, an open subgroup H, a closed subgroup K
 and arbitrary discrete coefficient module A, in every degree the
 restriction to K of transfer from H equals the sum over K\G/H of
 restriction, conjugation and transfer from K ∩ tHt⁻¹ to K. All maps

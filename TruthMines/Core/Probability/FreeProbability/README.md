@@ -538,3 +538,53 @@ then extends by dominated continuity to all real test tuples.
   the existing native variance-1/N GUE model.
 
 No limiting sine kernel, universality, or physical mass gap is asserted.
+
+### Finite GUE Hermite determinantal point process
+
+Reference: R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Definition 6.12, Corollary 6.18, Theorem 6.20, and the
+Christoffel–Darboux identity on p. 101. For the finite *actual*
+unnormalized GUE law of the preceding section, this proves the
+orthogonal-projection determinantal process exactly. It does not
+assert a sine/Airy scaling limit, Tracy–Widom fluctuations, or a
+physical mass gap.
+
+The reusable modules in `Probability/PointProcess` implement the
+finite-rank projection construction. The exact determinant
+integration step is the permutation-cycle deletion argument already
+used in the circular unitary ensemble, now stated for a general
+integrable reproducing kernel. Joint integrability follows by
+expanding the determinant into finite feature terms and pairing
+the two features at every integrated coordinate. The existing
+CUE marginal, reproduction and relabeling API now calls this
+common construction with its original Haar monomial features.
+
+* `GaussianSpectral.complexHermite_orthogonal` and
+  `normalizedHermite_orthonormal` prove Gaussian integration by
+  parts and the exact all-degree Hermite orthogonality. The
+  polynomials are the native probabilists' Hermite polynomials.
+* `ProjectionKernel.featureDet_marginal`,
+  `law_probability` and `law_marginal` give all determinant
+  marginals of the actual finite-feature probability, including
+  the empty marginal. `law_factorialMeasure` identifies the
+  sum over all injective coordinate selections with the
+  falling-factorial-scaled marginal.
+* `GaussianSpectral.gueEigenvalueLaw_eq_projection` identifies
+  the preceding native GUE spectral probability with the
+  orthogonal projection ensemble. `gueEigenvalueLaw_ae_injective`
+  proves simplicity almost surely, and `gue_factorialMeasure_lebesgue`
+  is the literal factorial moment measure for every order up to
+  the number of eigenvalues, with its exact Lebesgue Hermite-kernel
+  determinant density. Above this rank the factorial measure
+  and determinant are zero.
+* `gueKernel_christoffelDarboux` and
+  `gueKernel_christoffelDarboux_div` prove the denominator-free
+  polynomial identity and the usual adjacent-Hermite quotient
+  for distinct points. The full kernel is well defined also at
+  coincident points. The weighted kernel attaches one square-root
+  standard Gaussian density factor to each argument.
+* `gueEigenvalueLaw_gap` gives the actual probability of no
+  eigenvalue lying in any Borel set as the finite determinant
+  of the Hermite Gram matrix integrated over its complement.
+  This follows from the same finite-product Andréief formula,
+  not from a formal kernel determinant or a limiting process.
