@@ -38,14 +38,13 @@ variable {F : Finset (FinPlace K)}
 variable {f₁ : boundedConstituent χ₁ μ S₁} {f₂ : boundedConstituent χ₂ μ S₂}
 variable (D : CompactCuspRowFamily μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ F f₁ f₂)
 
-set_option maxHeartbeats 600000 in
-/-- A single actual restricted tensor dominates the magnitudes of the
-whole varying family at each chosen arithmetic weight. Its finite
-components are exactly the original compact row indicators, and its
-archimedean bump equals one on the original row support. -/
-theorem CompactCuspRowFamily.exists_dominatingTest :
-    ∃ T : RestrictedTest (Fin (n+1)) K,∀ k : ℕ,∃ C≥0,∀ (g : NormOneG) x,
-      H g.val^(k+k)*‖(D.testAtWeight μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ 0 g).eval x‖≤C*‖T.eval x‖ := by
+/-- The actual fixed restricted tensor with the unchanged finite
+components and an archimedean bump equal to one on the entire
+support of the original compact row cutoff. -/
+theorem CompactCuspRowFamily.exists_cutoffTensor :
+    ∃ T : RestrictedTest (Fin (n+1)) K,
+      (∀ v,T.fin v=D.finiteTensor.fin v) ∧
+      ∀ x∈tsupport D.bump,T.arch x=1 := by
   obtain ⟨r,hr⟩ := D.bump_compact.isBounded.subset_closedBall (0:Rows)
   let R := max 1 r
   let b : ContDiffBump (0:Rows) := ⟨R,R+1,lt_of_lt_of_le zero_lt_one (le_max_left _ _),lt_add_one _⟩
@@ -54,6 +53,20 @@ theorem CompactCuspRowFamily.exists_dominatingTest :
   let hcd : ContDiff ℝ ∞ (fun x : Rows=>(b x:ℂ)) :=
     Complex.ofRealCLM.contDiff.comp b.contDiff
   let T := D.finiteTensor.withArch (hcs.toSchwartzMap hcd)
+  refine ⟨T,fun _=>rfl,fun x hx=>?_⟩
+  change (b x:ℂ)=1
+  rw [b.one_of_mem_closedBall (Metric.closedBall_subset_closedBall
+    (le_max_right 1 r) (hr hx)),Complex.ofReal_one]
+
+set_option maxHeartbeats 600000 in
+/-- A single actual restricted tensor dominates the magnitudes of the
+whole varying family at each chosen arithmetic weight. Its finite
+components are exactly the original compact row indicators, and its
+archimedean bump equals one on the original row support. -/
+theorem CompactCuspRowFamily.exists_dominatingTest :
+    ∃ T : RestrictedTest (Fin (n+1)) K,∀ k : ℕ,∃ C≥0,∀ (g : NormOneG) x,
+      H g.val^(k+k)*‖(D.testAtWeight μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ 0 g).eval x‖≤C*‖T.eval x‖ := by
+  obtain ⟨T,hfin,harch⟩ := D.exists_cutoffTensor μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
   refine ⟨T,fun k=>?_⟩
   let C := SchwartzMap.seminorm ℝ 0 0 (D.weighted k)
   have hC : 0≤C := apply_nonneg _ _
@@ -65,13 +78,13 @@ theorem CompactCuspRowFamily.exists_dominatingTest :
   rw [hweight]
   let y : Rows := fun w=>toLocal (Fin (n+1)) K x (.inf w)
   let Z := ∏ᶠ w : FinPlace K,D.finiteTensor.fin w (toLocal (Fin (n+1)) K x (.fin w))
-  change ‖D.weighted k y g*Z‖≤C*‖(b y:ℂ)*Z‖
+  change ‖D.weighted k y g*Z‖≤C*‖T.arch y*(∏ᶠ w : FinPlace K,T.fin w (toLocal (Fin (n+1)) K x (.fin w)))‖
+  simp_rw [hfin]
+  change ‖D.weighted k y g*Z‖≤C*‖T.arch y*Z‖
   rw [norm_mul,norm_mul,←mul_assoc]
   apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
   by_cases hy : y∈tsupport D.bump
-  · have hb := b.one_of_mem_closedBall (Metric.closedBall_subset_closedBall
-        (le_max_right 1 r) (hr hy))
-    rw [hb,Complex.ofReal_one,norm_one,mul_one]
+  · rw [harch y hy,norm_one,mul_one]
     exact (lp.norm_apply_le_norm ENNReal.top_ne_zero (D.weighted k y) g).trans
       (by simpa [C] using SchwartzMap.le_seminorm ℝ 0 0 (D.weighted k) y)
   · have hz : D.bump y=0 := image_eq_zero_of_notMem_tsupport hy
