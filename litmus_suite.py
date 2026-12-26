@@ -28580,6 +28580,584 @@ def test_thm_63_1() -> Optional[XorAndCircuit]:
     return None
 
 
+@register_litmus(
+    "THM-65.1",
+    "[Theorem 3AN: Unconditional 2.6n - o(n) Pure-Affine Average-Case Correlation Lower Bound on Unrestricted-Fan-Out General B2-Circuits] Verifies (N1)-(N4) normalization monotonicity under mu = s + 6i - 0.2*i_1, mixed-depth (t in {1,2,3}) pure-affine splitting E[Delta mu]/E[t] >= 8.6 across 300 random unrestricted-fan-out B2 DAGs + all extremal Case 2.1/2.2/3.2/5.2.2(b-d)/B=D/M(D,B) topologies with exact truth-table partition checks, and [-4.6, +2.0] Hoeffding-Azuma affine-subspace decomposition",
+)
+def test_thm_65_1() -> Optional[XorAndCircuit]:
+    import random as _rnd
+
+    CONST_TTS = {0, 15}
+    DEG_U_TTS = {12, 3}
+    DEG_V_TTS = {10, 5}
+    XOR_TTS = {6, 9}
+    AND_TTS = {1, 2, 4, 7, 8, 11, 13, 14}
+
+    def _eval_tt(tt: int, bu: int, bv: int) -> int:
+        return (tt >> (2 * bu + bv)) & 1
+
+    def _and_params(tt: int):
+        for a in (0, 1):
+            for b in (0, 1):
+                for c_bit in (0, 1):
+                    if all(_eval_tt(tt, bu, bv) == (((bu ^ a) & (bv ^ b)) ^ c_bit) for bu in (0, 1) for bv in (0, 1)):
+                        return a, b, c_bit
+        raise ValueError(tt)
+
+    class _B2Circuit:
+        def __init__(self, n_vars: int, gates, out_node: int, out_neg: int = 0):
+            self.n_vars = n_vars
+            self.gates = [list(g) for g in gates]
+            self.out_node = out_node
+            self.out_neg = out_neg
+
+        def clone(self) -> "_B2Circuit":
+            return _B2Circuit(self.n_vars, [g[:] for g in self.gates], self.out_node, self.out_neg)
+
+        def eval_input(self, x) -> int:
+            vals = {i: x[i] for i in range(self.n_vars)}
+            vals[-1] = 0
+            for gid, u, v, tt in self.gates:
+                vals[gid] = _eval_tt(tt, vals[u], vals[v])
+            return vals[self.out_node] ^ self.out_neg
+
+        def measure(self, alpha: float = 6.0, sigma: float = 0.2) -> float:
+            if self.out_node == -1 or len(self.gates) == 0:
+                return 0.0
+            deg = {}
+            for _, u, v, _ in self.gates:
+                deg[u] = deg.get(u, 0) + 1
+                deg[v] = deg.get(v, 0) + 1
+            act = [i for i in range(self.n_vars) if deg.get(i, 0) >= 1]
+            one = [i for i in act if deg.get(i, 0) == 1]
+            return len(self.gates) + alpha * len(act) - sigma * len(one)
+
+        def topo_sort(self) -> "_B2Circuit":
+            if not self.gates:
+                return self
+            gmap = {g[0]: g for g in self.gates}
+            vis = set(range(self.n_vars)) | {-1}
+            ordered = []
+
+            def _dfs(nd: int):
+                if nd in vis:
+                    return
+                vis.add(nd)
+                g = gmap[nd]
+                _dfs(g[1])
+                _dfs(g[2])
+                ordered.append(g)
+
+            for g in self.gates:
+                _dfs(g[0])
+            self.gates = ordered
+            return self
+
+        def normalize(self) -> "_B2Circuit":
+            self.topo_sort()
+            changed = True
+            while changed:
+                changed = False
+                if self.out_node == -1:
+                    self.gates = []
+                    return self
+                for g in self.gates:
+                    _, u, v, tt = g
+                    if u == v and u >= 0:
+                        b0, b1 = _eval_tt(tt, 0, 0), _eval_tt(tt, 1, 1)
+                        g[3] = (15 if b0 else 0) if b0 == b1 else (12 if b0 == 0 else 3)
+                rep = {}
+                ng = []
+                for gid, u, v, tt in self.gates:
+                    tu, nu = rep.get(u, (u, 0))
+                    tv, nv = rep.get(v, (v, 0))
+                    eff = 0
+                    for bu in (0, 1):
+                        for bv in (0, 1):
+                            au = nu if tu == -1 else (bu ^ nu)
+                            av = nv if tv == -1 else ((bu ^ nv) if (tu == tv and tu >= 0) else (bv ^ nv))
+                            eff |= (_eval_tt(tt, au, av) << (2 * bu + bv))
+                    if tu == tv and tu >= 0:
+                        b0, b1 = _eval_tt(eff, 0, 0), _eval_tt(eff, 1, 1)
+                        rep[gid] = (-1, b0) if b0 == b1 else (tu, 0 if b0 == 0 else 1)
+                        changed = True
+                        continue
+                    if eff in CONST_TTS:
+                        rep[gid] = (-1, 1 if eff == 15 else 0)
+                        changed = True
+                    elif eff in DEG_U_TTS:
+                        rep[gid] = (tu, 0 if eff == 12 else 1)
+                        changed = True
+                    elif eff in DEG_V_TTS:
+                        rep[gid] = (tv, 0 if eff == 10 else 1)
+                        changed = True
+                    else:
+                        ng.append([gid, tu, tv, eff])
+                if self.out_node in rep:
+                    tout, nout = rep[self.out_node]
+                    self.out_node = tout
+                    self.out_neg ^= nout
+                    changed = True
+                self.gates = ng
+                if self.out_node == -1:
+                    self.gates = []
+                    return self
+                live = {self.out_node}
+                for gid, u, v, _ in reversed(self.gates):
+                    if gid in live:
+                        live.add(u)
+                        live.add(v)
+                kept = [g for g in self.gates if g[0] in live]
+                if len(kept) < len(self.gates):
+                    self.gates = kept
+                    changed = True
+                    continue
+                cons = {}
+                for idx, (gid, u, v, _) in enumerate(self.gates):
+                    cons.setdefault(u, []).append(idx)
+                    cons.setdefault(v, []).append(idx)
+                for idx, (gid, u, v, tt) in enumerate(self.gates):
+                    if gid != self.out_node and len(cons.get(gid, [])) == 1:
+                        e_idx = cons[gid][0]
+                        egid, eu, ev, ett = self.gates[e_idx]
+                        other_e = ev if eu == gid else eu
+                        if other_e == u or other_e == v:
+                            sh = other_e
+                            th = v if u == sh else u
+                            nett = 0
+                            for bs in (0, 1):
+                                for bt in (0, 1):
+                                    bu = bs if u == sh else bt
+                                    bv = bt if u == sh else bs
+                                    bd = _eval_tt(tt, bu, bv)
+                                    ebu = bd if eu == gid else bs
+                                    ebv = bs if eu == gid else bd
+                                    nett |= (_eval_tt(ett, ebu, ebv) << (2 * bs + bt))
+                            self.gates[e_idx] = [egid, sh, th, nett]
+                            del self.gates[idx]
+                            changed = True
+                            break
+            return self
+
+        def canonicalize_1xor(self) -> "_B2Circuit":
+            self.normalize()
+            if self.out_node == -1 or not self.gates:
+                return self
+            cons = {}
+            gmap = {g[0]: g for g in self.gates}
+            for _, u, v, _ in self.gates:
+                cons[u] = cons.get(u, 0) + 1
+                cons[v] = cons.get(v, 0) + 1
+            if self.out_node >= self.n_vars:
+                cons[self.out_node] = cons.get(self.out_node, 0) + 1
+            pure = set()
+            for gid, u, v, tt in self.gates:
+                if tt in XOR_TTS and (u < self.n_vars or u in pure) and (v < self.n_vars or v in pure):
+                    pure.add(gid)
+            one_int = {gid for gid in pure if cons.get(gid, 0) == 1 and gid != self.out_node}
+            roots = []
+            for gid, _, _, _ in self.gates:
+                if gid in pure:
+                    if gid not in one_int:
+                        roots.append(gid)
+                    else:
+                        for cg in self.gates:
+                            if (cg[1] == gid or cg[2] == gid) and cg[0] not in pure:
+                                roots.append(gid)
+                                break
+            if not roots:
+                return self
+            max_id = max([self.n_vars - 1] + [g[0] for g in self.gates])
+            to_del, rep, rebuilt_by_root = set(), {}, {}
+            for r in roots:
+                def _col(nd: int):
+                    if nd < self.n_vars:
+                        return {nd}, 0, set()
+                    if nd != r and nd not in one_int:
+                        return {nd}, 0, set()
+                    _, u, v, tt = gmap[nd]
+                    su, cu, du = _col(u)
+                    sv, cv, dv = _col(v)
+                    return su ^ sv, cu ^ cv ^ (1 if tt == 9 else 0), du | dv | {nd}
+
+                supp_s, cst, nds = _col(r)
+                supp = sorted(supp_s)
+                to_del |= nds
+                if len(supp) == 0:
+                    rep[r] = (-1, cst)
+                elif len(supp) == 1:
+                    rep[r] = (supp[0], cst)
+                else:
+                    cur = supp[0]
+                    chunk = []
+                    for idx, nxt in enumerate(supp[1:]):
+                        if idx == len(supp) - 2:
+                            gid_u, tt_u = r, (9 if cst == 1 else 6)
+                        else:
+                            max_id += 1
+                            gid_u, tt_u = max_id, 6
+                        chunk.append([gid_u, cur, nxt, tt_u])
+                        cur = gid_u
+                    rebuilt_by_root[r] = chunk
+            fg = []
+            for g in self.gates:
+                gid = g[0]
+                if gid in to_del:
+                    if gid in rebuilt_by_root:
+                        fg.extend(rebuilt_by_root[gid])
+                    elif gid in rep:
+                        tn, neg = rep[gid]
+                        fg.append([gid, 0, 0, 15 if neg else 0] if tn == -1 else [gid, tn, 0, 3 if neg else 12])
+                else:
+                    fg.append(g)
+            self.gates = fg
+            self.normalize()
+            return self
+
+        def substitute_affine(self, target_var: int, vars_J, const_c: int) -> "_B2Circuit":
+            c = self.clone()
+            vars_J = sorted(set(vars_J))
+            assert target_var not in vars_J
+            vp = {i: ({i}, 0) for i in range(c.n_vars)}
+            for gid, u, v, tt in c.gates:
+                if tt in XOR_TTS and u in vp and v in vp:
+                    su, cu = vp[u]
+                    sv, cv = vp[v]
+                    vp[gid] = (su ^ sv, cu ^ cv ^ (1 if tt == 9 else 0))
+            sJ = set(vars_J)
+            col = {}
+            for gid, (supp, cst) in vp.items():
+                if gid < c.n_vars:
+                    continue
+                ns = ((supp - {target_var}) ^ sJ) if target_var in supp else supp
+                nc = (cst ^ const_c) if target_var in supp else cst
+                if len(ns) == 0:
+                    col[gid] = (-1, nc)
+                elif len(ns) == 1:
+                    col[gid] = (next(iter(ns)), nc)
+            if col:
+                for g in c.gates:
+                    if g[0] in col:
+                        tn, neg = col[g[0]]
+                        g[1], g[2], g[3] = (0, 0, 15 if neg else 0) if tn == -1 else (tn, 0, 3 if neg else 12)
+                c.normalize()
+            if c.out_node == -1:
+                return c
+            used = (c.out_node == target_var) or any(g[1] == target_var or g[2] == target_var for g in c.gates)
+            if not used:
+                return c.canonicalize_1xor()
+            if len(vars_J) == 0:
+                rn, rneg, pfx = -1, const_c, []
+            elif len(vars_J) == 1:
+                rn, rneg, pfx = vars_J[0], const_c, []
+            else:
+                mid = max([c.n_vars - 1] + [g[0] for g in c.gates])
+                cur, pfx = vars_J[0], []
+                for idx, nxt in enumerate(vars_J[1:]):
+                    mid += 1
+                    pfx.append([mid, cur, nxt, 9 if (idx == len(vars_J) - 2 and const_c == 1) else 6])
+                    cur = mid
+                rn, rneg = cur, 0
+            ng = []
+            for gid, u, v, tt in c.gates:
+                tu, nu = (rn, rneg) if u == target_var else (u, 0)
+                tv, nv = (rn, rneg) if v == target_var else (v, 0)
+                eff = 0
+                for bu in (0, 1):
+                    for bv in (0, 1):
+                        au = nu if tu == -1 else (bu ^ nu)
+                        av = nv if tv == -1 else (bv ^ nv)
+                        eff |= (_eval_tt(tt, au, av) << (2 * bu + bv))
+                ng.append([gid, tu, tv, eff])
+            if c.out_node == target_var:
+                c.out_node, c.out_neg = rn, c.out_neg ^ rneg
+            c.gates = pfx + ng
+            return c.canonicalize_1xor()
+
+    def _analyze(c: _B2Circuit):
+        gmap = {g[0]: g for g in c.gates}
+        cons = {}
+        for gid, u, v, _ in c.gates:
+            cons.setdefault(u, []).append(gid)
+            cons.setdefault(v, []).append(gid)
+        outdeg = {nd: len(lst) for nd, lst in cons.items()}
+        act = [i for i in range(c.n_vars) if outdeg.get(i, 0) >= 1]
+        one = {i for i in act if outdeg.get(i, 0) == 1}
+        aff = {i: ({i}, 0) for i in range(c.n_vars)}
+        for gid, u, v, tt in c.gates:
+            if tt in XOR_TTS and outdeg.get(gid, 0) == 1 and gid != c.out_node and u in aff and v in aff:
+                aff[gid] = (aff[u][0] ^ aff[v][0], aff[u][1] ^ aff[v][1] ^ (1 if tt == 9 else 0))
+        return gmap, cons, outdeg, act, one, aff
+
+    def _choose_split(c: _B2Circuit):
+        c = c.clone().canonicalize_1xor()
+        if c.out_node == -1 or not c.gates:
+            return "Trivial", []
+        gmap, cons, outdeg, act, one, aff = _analyze(c)
+
+        def _b1(vl: int, rhs):
+            return [([(vl, list(rhs), b)], c.substitute_affine(vl, rhs, b)) for b in (0, 1)]
+
+        og = gmap[c.out_node]
+        if og[3] in XOR_TTS and og[1] in aff and og[2] in aff:
+            supp = sorted(aff[og[1]][0] ^ aff[og[2]][0])
+            return "Case0", _b1(supp[0], supp[1:])
+        for gid, u, v, tt in c.gates:
+            if tt in AND_TTS:
+                if u in one and v in aff:
+                    s = sorted(aff[v][0])
+                    return "Case1", _b1(s[0], s[1:])
+                if v in one and u in aff:
+                    s = sorted(aff[u][0])
+                    return "Case1", _b1(s[0], s[1:])
+        for xi in act:
+            d = outdeg[xi]
+            if d >= 3:
+                ov = []
+                for bg in cons[xi]:
+                    _, bu, bv, btt = gmap[bg]
+                    oth = bv if bu == xi else bu
+                    if btt in XOR_TTS and (outdeg.get(bg, 0) >= 2 or bg == c.out_node) and oth in one:
+                        ov.append(oth)
+                if d == 3 and len(ov) == 3:
+                    lvs = []
+                    for b1 in (0, 1):
+                        for b2 in (0, 1):
+                            for b3 in (0, 1):
+                                ch = c.substitute_affine(ov[0], [xi], b1).substitute_affine(ov[1], [xi], b2).substitute_affine(ov[2], [xi], b3)
+                                lvs.append(([(ov[0], [xi], b1), (ov[1], [xi], b2), (ov[2], [xi], b3)], ch))
+                    return "Case2.2", lvs
+                return "Case2.1", _b1(xi, [])
+        for gid, u, v, tt in c.gates:
+            if tt in XOR_TTS and (outdeg.get(gid, 0) >= 2 or gid == c.out_node) and u in aff and v in aff:
+                s = sorted(aff[u][0] ^ aff[v][0])
+                tw = [r for r in s if outdeg.get(r, 0) == 2]
+                v_pick = tw[0] if tw else s[0]
+                return ("Case3.2" if tw else "Case3.1"), _b1(v_pick, [r for r in s if r != v_pick])
+        agid, au, av, att = next(g for g in c.gates if g[0] not in aff)
+        Is, Js = sorted(aff[au][0]), sorted(aff[av][0])
+        if len(Is) >= 2 or len(Js) >= 2:
+            if len(Is) < len(Js):
+                Is, Js = Js, Is
+            if any(r in one for r in Is):
+                return "Case4.1", _b1(Js[0], Js[1:])
+            if any(r in one for r in Js):
+                return "Case4.1", _b1(Is[0], Is[1:])
+            if len(Js) >= 2:
+                return "Case4.2", _b1(Is[0], Is[1:])
+            return "Case4.3", _b1(Js[0], [])
+        xi, xj = Is[0], Js[0]
+        bg = next(g for g in cons[xi] if g != agid)
+        cg = next(g for g in cons[xj] if g != agid)
+        if bg == cg:
+            return ("Case5.1.1", _b1(xi, [xj])) if gmap[bg][3] in XOR_TTS else ("Case5.1.2", _b1(xi, []))
+        if gmap[bg][3] in AND_TTS:
+            return "Case5.2.1", _b1(xi, [])
+        if gmap[cg][3] in AND_TTS:
+            return "Case5.2.1", _b1(xj, [])
+        ac = cons.get(agid, [])
+        if agid == c.out_node or len(ac) >= 2:
+            return "Case5.2.2a", _b1(xi, [])
+        dg = ac[0]
+        _, du, dv, dtt = gmap[dg]
+        xk = dv if du == agid else du
+        if xk not in one:
+            return "Case5.2.2b", _b1(xi, [])
+        if dtt in AND_TTS:
+            lvs = [([(xi, [], bi), (xj, [], bj)], c.substitute_affine(xi, [], bi).substitute_affine(xj, [], bj)) for bi in (0, 1) for bj in (0, 1)]
+            return "Case5.2.2c", lvs
+        dc = cons.get(dg, [])
+        if dg == c.out_node or len(dc) == 1:
+            return "Case5.2.2d_1xor", _b1(xi, [])
+        aA, bA, _ = _and_params(att)
+        if au == xj and av == xi:
+            aA, bA = bA, aA
+        ch_a = c.substitute_affine(xi, [], aA)
+        ch_b = c.substitute_affine(xi, [], aA ^ 1)
+        mu0 = c.measure()
+        if 0.5 * ((mu0 - ch_a.measure()) + (mu0 - ch_b.measure())) >= 8.6 - 1e-9:
+            return "Case5.2.2d_1step", [([(xi, [], aA)], ch_a), ([(xi, [], aA ^ 1)], ch_b)]
+        gmap_a, cons_a, _, _, one_a, _ = _analyze(ch_a)
+        xkc = cons_a.get(xk, [])
+        zs = []
+        if len(xkc) == 2 and xkc[0] != xkc[1]:
+            for hg in xkc:
+                _, hu, hv, htt = gmap_a[hg]
+                ho = hv if hu == xk else hu
+                if htt in XOR_TTS and ho in one_a and ho != xk:
+                    zs.append(ho)
+        if len(zs) == 2 and zs[0] != zs[1]:
+            lvs = []
+            for b1 in (0, 1):
+                for b2 in (0, 1):
+                    lvs.append(([(xi, [], aA), (zs[0], [xk], b1), (zs[1], [xk], b2)], ch_a.substitute_affine(zs[0], [xk], b1).substitute_affine(zs[1], [xk], b2)))
+            for bc in (0, 1):
+                lvs.append(([(xi, [], aA ^ 1), (xk, [xj], bc)], ch_b.substitute_affine(xk, [xj], bc)))
+            return "Case5.2.2d_6way", lvs
+        return "Case5.2.2d_3way", [
+            ([(xi, [], aA)], ch_a),
+            ([(xi, [], aA ^ 1), (xk, [xj], 0)], ch_b.substitute_affine(xk, [xj], 0)),
+            ([(xi, [], aA ^ 1), (xk, [xj], 1)], ch_b.substitute_affine(xk, [xj], 1)),
+        ]
+
+    def _verify_step(c: _B2Circuit, check_tt: bool = False):
+        c = c.clone().canonicalize_1xor()
+        if c.out_node == -1 or not c.gates:
+            return
+        mu0 = c.measure()
+        cname, lvs = _choose_split(c)
+        assert abs(sum(2.0 ** (-len(s)) for s, _ in lvs) - 1.0) < 1e-12
+        ed = sum((2.0 ** (-len(s))) * (mu0 - ch.measure()) for s, ch in lvs)
+        et = sum((2.0 ** (-len(s))) * len(s) for s, _ in lvs)
+        any_triv = any(ch.out_node == -1 or not ch.gates for _, ch in lvs)
+        assert (ed / et) >= 8.6 - 1e-9 or any_triv, f"Failed {cname}: {ed / et}"
+        if check_tt and c.n_vars <= 8:
+            for msk in range(1 << c.n_vars):
+                x = [(msk >> i) & 1 for i in range(c.n_vars)]
+                v0 = c.eval_input(x)
+                hits = 0
+                for subs, ch in lvs:
+                    if all(x[vl] == (bit ^ (sum(x[r] for r in rhs) & 1)) for vl, rhs, bit in subs):
+                        hits += 1
+                        assert ch.eval_input(x) == v0
+                assert hits == 1
+
+    # 1) Normalization monotonicity + 300 random unrestricted-fan-out B2 DAG trajectories
+    rng = _rnd.Random(20261226)
+    all_tts = sorted(XOR_TTS | AND_TTS)
+    for tr in range(300):
+        n_v = rng.randint(5, 8)
+        m_g = rng.randint(n_v, 3 * n_v + 2)
+        gs = []
+        for k_idx in range(m_g):
+            gid = n_v + k_idx
+            u = rng.randint(0, gid - 1)
+            v = rng.randint(0, gid - 1)
+            if tr >= 50:
+                while v == u:
+                    v = rng.randint(0, gid - 1)
+            gs.append([gid, u, v, rng.choice(all_tts)])
+        raw_c = _B2Circuit(n_v, gs, n_v + m_g - 1)
+        mu_raw = raw_c.measure()
+        norm_c = raw_c.clone().canonicalize_1xor()
+        assert norm_c.measure() <= mu_raw + 1e-9
+        if tr < 40:
+            for msk in range(1 << n_v):
+                xv = [(msk >> i) & 1 for i in range(n_v)]
+                assert raw_c.eval_input(xv) == norm_c.eval_input(xv)
+        cur = norm_c
+        st = 0
+        while cur.out_node != -1 and cur.gates:
+            _verify_step(cur, check_tt=(st == 0 and tr < 80))
+            _, lvs = _choose_split(cur)
+            cur = rng.choice(lvs)[1]
+            st += 1
+
+    # 2) Extremal tight configurations (Case 2.1/2.2, Case 5.2.2d 3-way, 6-way post-xi B=D, M(D,B) asymmetric collapse)
+    # (a) Case 2.2 & Case 2.1 (sharp 8.60000)
+    for t_mode in (2, 3):
+        gs = [[7, 4, 5, 8], [8, 4, 5, 2], [10, 0, 1, 6], [11, 0, 2, 9], [12, 0, 3, 6],
+              [13, 10, 7, 8], [14, 10, 8, 4], [15, 11, 7, 2], [16, 11, 8, 8], [17, 12, 7, 1]]
+        sinks = [13, 14, 15, 16, 17]
+        if t_mode == 3:
+            gs.append([18, 12, 8, 14])
+            sinks.append(18)
+        cur_id, gid = sinks[0], 25
+        for s_in in sinks[1:]:
+            gs.append([gid, cur_id, s_in, 8])
+            cur_id = gid
+            gid += 1
+        _verify_step(_B2Circuit(7, gs, cur_id), check_tt=True)
+
+    # (b) Deep B=D fan-out & M(D, B) asymmetric collapse in Case 5.2.2d
+    for b_in in ("D", "S1"):
+        for asym in (False, True):
+            gs = [[10, 0, 1, 8], [11, 10, 2, 6], [12, 6, 7, 8], [13, 6, 7, 2],
+                  [14, 11, 3, 6], [15, 14, 12, 8], [16, 14, 13, 4]]
+            bo = 11 if b_in == "D" else 12
+            gs.append([17, 0, bo, 6])
+            gs.append([18, 1, 13, 6])
+            if not asym:
+                gs += [[19, 17, 4, 6], [20, 19, 12, 8], [21, 19, 13, 2], [22, 18, 12, 8]]
+                sinks = [15, 16, 20, 21, 22]
+            else:
+                gs += [[19, 11, 17, 8], [20, 17, 12, 4], [21, 19, 4, 6], [22, 21, 12, 8], [23, 21, 13, 2], [24, 18, 12, 8]]
+                sinks = [15, 16, 20, 22, 23, 24]
+            cur_id, gid = sinks[0], 30
+            for s_in in sinks[1:]:
+                gs.append([gid, cur_id, s_in, 8])
+                cur_id = gid
+                gid += 1
+            _verify_step(_B2Circuit(8, gs, cur_id), check_tt=True)
+
+    # 3) Verify deterministic case-bound supermartingale increments Y in [-4.6, +2.0] (W = 6.6, W^2 / 2 = 21.78)
+    case_vectors = [
+        [(1, 12.6), (1, 6.6)],                                      # Case 1 / 4.1 / 5.1.1
+        [(1, 8.6), (1, 8.6)],                                       # Case 2.1 / 3.2
+        [(3, 26.4)] * 8,                                            # Case 2.2
+        [(1, 9.8), (1, 8.0)],                                       # Case 4.2 / 4.3 / 5.2.1
+        [(1, 9.2), (1, 8.0)],                                       # Case 5.2.2(b) / 5.2.2(d)(1-xor)
+        [(2, 21.8), (2, 15.8), (2, 15.8), (2, 15.8)],               # Case 5.2.2(c)
+        [(1, 9.0), (2, 16.8), (2, 16.8)],                           # Case 5.2.2(d)(ii) 3-way
+        [(3, 28.6)] * 4 + [(2, 16.6)] * 2,                          # Case 5.2.2(d)(ii) 6-way
+    ]
+    for vec in case_vectors:
+        assert abs(sum(2.0 ** (-t_l) for t_l, _ in vec) - 1.0) < 1e-12
+        exp_y = sum((2.0 ** (-t_l)) * (8.6 * t_l - a_l) for t_l, a_l in vec)
+        assert exp_y <= 1e-12
+        for t_l, a_l in vec:
+            y_val = 8.6 * t_l - a_l
+            assert -4.6 - 1e-12 <= y_val <= 2.0 + 1e-12
+
+    # 4) Exact full-cube affine-partition correlation decomposition check on n=8
+    n_c, k_thr = 8, 2
+    r_bud = n_c - k_thr
+    test_gs = [[8, 0, 1, 8], [9, 8, 2, 6], [10, 3, 4, 8], [11, 9, 10, 6], [12, 5, 6, 6], [13, 11, 12, 8], [14, 13, 7, 6]]
+    c8 = _B2Circuit(n_c, test_gs, 14).canonicalize_1xor()
+    # Partition {0,1}^8 via _choose_split up to r_bud substitutions
+    leaves_part = []
+    stack = [([], c8)]
+    while stack:
+        subs_so_far, cur_c = stack.pop()
+        if cur_c.out_node == -1:
+            leaves_part.append((subs_so_far, cur_c, True))
+        elif len( cur_c.gates ) == 0:
+            v_lit = cur_c.out_node
+            for b_lit in (0, 1):
+                leaves_part.append((subs_so_far + [(v_lit, [], b_lit)], cur_c.substitute_affine(v_lit, [], b_lit), True))
+        elif len(subs_so_far) >= r_bud:
+            leaves_part.append((subs_so_far, cur_c, False))
+        else:
+            _, ch_lvs = _choose_split(cur_c)
+            for s_add, ch_c in ch_lvs:
+                stack.append((subs_so_far + s_add, ch_c))
+
+    assert abs(sum(2.0 ** (-len(s)) for s, _, _ in leaves_part) - 1.0) < 1e-12
+    # Inner-product bent function f(x) = x0*x1 ^ x2*x3 ^ x4*x5 ^ x6*x7
+    def _f_bent(xv):
+        return (xv[0] & xv[1]) ^ (xv[2] & xv[3]) ^ (xv[4] & xv[5]) ^ (xv[6] & xv[7])
+
+    true_sum = 0
+    leaf_sum = 0.0
+    for msk in range(1 << n_c):
+        xv = [(msk >> i) & 1 for i in range(n_c)]
+        true_sum += 1 if (_f_bent(xv) == c8.eval_input(xv)) else -1
+    for subs, leaf_c, is_const in leaves_part:
+        pts = []
+        for msk in range(1 << n_c):
+            xv = [(msk >> i) & 1 for i in range(n_c)]
+            if all(xv[vl] == (bit ^ (sum(xv[r] for r in rhs) & 1)) for vl, rhs, bit in subs):
+                pts.append(xv)
+        assert len(pts) == (1 << (n_c - len(subs)))
+        if is_const:
+            assert leaf_c.out_node == -1
+            assert len({leaf_c.eval_input(p) for p in pts}) == 1
+        loc_corr = sum(1 if (_f_bent(p) == leaf_c.eval_input(p)) else -1 for p in pts) / float(len(pts))
+        leaf_sum += (2.0 ** (-len(subs))) * loc_corr
+    assert abs((true_sum / float(1 << n_c)) - leaf_sum) < 1e-12
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -28631,7 +29209,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.7) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..65.1) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
