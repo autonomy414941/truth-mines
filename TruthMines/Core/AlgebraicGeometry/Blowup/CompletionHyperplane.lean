@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ProjectiveCompletion
+public import TruthMines.Core.AlgebraicGeometry.Blowup.CompletionCoefficients
 
 /-! # The hyperplane at infinity in the completed cone
 
@@ -27,25 +28,15 @@ def cutTime : P →ₐ[R ⧸ I] normalRing I :=
 @[simp] theorem cutTime_C (v : normalRing I) : cutTime I (C v) = v := Polynomial.eval_C ..
 @[simp] theorem cutTime_X : cutTime I X = 0 := Polynomial.eval_X ..
 
-theorem cutTime_linear :
-    (completionLinear I).map (cutTime I).toLinearMap = normalHomogeneous I 1 := by
-  apply le_antisymm
-  · rw [completionLinear,Submodule.map_sup,Submodule.map_span,Set.image_singleton]
-    apply sup_le
-    · rintro v ⟨_,⟨z,hz,rfl⟩,rfl⟩
-      change cutTime I (C z) ∈ normalHomogeneous I 1
-      rw [cutTime_C]; exact hz
-    · apply Submodule.span_le.mpr
-      rintro _ (rfl : _ = _)
-      change cutTime I X ∈ normalHomogeneous I 1
-      rw [cutTime_X]; exact (normalHomogeneous I 1).zero_mem
-  · intro z hz
-    refine ⟨C z,Submodule.mem_sup_left ⟨z,hz,rfl⟩,cutTime_C I z⟩
-
 theorem cutTime_component (n : ℕ) :
     (completionComponent I n).map (cutTime I).toLinearMap = normalHomogeneous I n := by
-  rw [completionComponent,Submodule.map_pow,cutTime_linear,←normalHomogeneous_one_range,
-    normalHomogeneous_pow]
+  apply le_antisymm
+  · rintro _ ⟨p,hp,rfl⟩
+    have h := ((completionComponent_coeff_iff I n p).mp hp).1 0 (Nat.zero_le n)
+    change p.eval 0 ∈ _
+    simpa only [Nat.sub_zero,coeff_zero_eq_eval_zero] using h
+  · intro v hv
+    exact ⟨C v,C_mem_component I hv,cutTime_C I v⟩
 
 def cutGraded : completionComponent I →+*ᵍ normalHomogeneous I where
   __ := (cutTime I).toRingHom
