@@ -8,6 +8,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalFamily
 We construct the actual comparison to the base change and identify its
 restriction on every compatible pair of affine opens. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 namespace ChangeAmbient

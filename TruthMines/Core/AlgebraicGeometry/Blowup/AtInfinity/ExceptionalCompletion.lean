@@ -12,6 +12,7 @@ of degree one. The diagram below uses its coefficient maps on every affine
 open, rather than maps transported from the exceptional divisor. The
 isomorphism identifies the boundary hyperplane and the entire open cone.
 No finiteness or separatedness of the input scheme is needed. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
 open TruthMines.Core.Geometry.EtaleMotives NormalDeformation

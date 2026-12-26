@@ -7,11 +7,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.ODE.PicardLindelof
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 public import TruthMines.DegenerateErgoregionKillingExtension.Defs
 
 /-!
@@ -35,6 +37,8 @@ open Filter Finset Matrix Metric Set Topology
 open scoped ContDiff NNReal
 
 namespace TruthMines.DegenerateErgoregionKillingExtension
+
+open TruthMines.Core.Geometry.Lorentzian
 
 /-! ### 1. Coordinate projections, basis vectors, and `pderiv4` rules -/
 
@@ -230,12 +234,7 @@ lemma hasDerivAt_comp_vec4_curve {f : Vec4 → ℝ} {γ : ℝ → Vec4} {v : Vec
     (hf : DifferentiableAt ℝ f (γ s))
     (hγ : ∀ μ : Fin 4, HasDerivAt (fun t => γ t μ) (v μ) s) :
     HasDerivAt (fun t => f (γ t)) (∑ μ : Fin 4, v μ * pderiv4 μ f (γ s)) s := by
-  have hγ_vec : HasDerivAt γ v s := by
-    have heq : γ = fun t => ∑ μ : Fin 4, (γ t μ) • basisVec4 μ := by
-      ext t ν; exact congr_fun (vec4_eq_sum_basisVec4 (γ t)) ν
-    have hv_eq : v = ∑ μ : Fin 4, (v μ) • basisVec4 μ := vec4_eq_sum_basisVec4 v
-    rw [heq, hv_eq]
-    exact HasDerivAt.fun_sum fun μ _ => (hγ μ).smul_const (basisVec4 μ)
+  have hγ_vec : HasDerivAt γ v s := hasDerivAt_pi.mpr hγ
   have hcomp := hf.hasFDerivAt.comp_hasDerivAt s hγ_vec
   rwa [fderiv_apply_eq_sum_pderiv4] at hcomp
 
@@ -376,16 +375,8 @@ lemma contDiffOn_christoffel4 {g : Sym2Field4} {Ω : Set Vec4}
     (hΩ : IsOpen Ω)
     (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
     (hdet : ∀ x ∈ Ω, (g x).det ≠ 0) (σ μ ν : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => christoffel4 g x σ μ ν) Ω := by
-  intro x hx
-  have hgat : ∀ a b : Fin 4, ContDiffAt ℝ (⊤ : ℕ∞) (fun z => g z a b) x :=
-    fun a b => (hg a b).contDiffAt (hΩ.mem_nhds hx)
-  have hdg : ∀ u a b : Fin 4, ContDiffAt ℝ (⊤ : ℕ∞) (pderiv4 u (fun z => g z a b)) x :=
-    fun u a b => (contDiffOn_pderiv4_top u hΩ (hg a b)).contDiffAt (hΩ.mem_nhds hx)
-  unfold christoffel4
-  refine (contDiffAt_const.mul (ContDiffAt.sum fun ρ _ => ?_)).contDiffWithinAt
-  exact (contDiffAt_matrix_inv_entry4 hgat (hdet x hx) σ ρ).mul
-    (((hdg μ ν ρ).add (hdg ν μ ρ)).sub (hdg ρ μ ν))
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => christoffel4 g x σ μ ν) Ω :=
+  Coordinate.smooth_christoffel basisVec4 hΩ hg hdet σ μ ν
 
 lemma contDiffOn_riemann4 {g : Sym2Field4} {Ω : Set Vec4}
     (hΩ : IsOpen Ω)
@@ -452,6 +443,43 @@ lemma pullbackSym2_4_apply (Φ : Vec4 → Vec4) (T : Sym2Field4) (x : Vec4) (a b
   simp only [pullbackSym2_4, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
 
+/-- Differentiate the pullback at an identity slice. Only the metric
+differential, the generator and the initial Jacobian and its derivative
+enter the formula. No extension of the flow away from zero is needed. -/
+lemma hasDerivAt_pullbackSym2_4_identity {g : Sym2Field4} {Z : VecField4}
+    {Φ : ℝ → Vec4 → Vec4} {x : Vec4}
+    (hg : ∀ α β, DifferentiableAt ℝ (fun y => g y α β) (Φ 0 x))
+    (h0 : Φ 0 x = x)
+    (hgen : ∀ i, HasDerivAt (fun t => Φ t x i) (Z x i) 0)
+    (hJ0 : ∀ i j, jacobianMat4 (Φ 0) x i j = if i = j then 1 else 0)
+    (hJ : ∀ i j, HasDerivAt (fun t => jacobianMat4 (Φ t) x i j)
+      (pderiv4 j (fun y => Z y i) x) 0) (μ ν : Fin 4) :
+    HasDerivAt (fun τ => pullbackSym2_4 (Φ τ) g x μ ν) (lieDerivMetric4 Z g x μ ν) 0 := by
+  have hterm : ∀ α β : Fin 4,
+      HasDerivAt
+        (fun τ => jacobianMat4 (Φ τ) x α μ * g (Φ τ x) α β * jacobianMat4 (Φ τ) x β ν)
+        ((pderiv4 μ (fun y => Z y α) x * g x α β +
+          (if α = μ then 1 else 0) * (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x)) *
+            (if β = ν then 1 else 0) +
+         ((if α = μ then 1 else 0) * g x α β) * pderiv4 ν (fun y => Z y β) x) 0 := by
+    intro α β
+    have hg_τ : HasDerivAt (fun τ => g (Φ τ x) α β)
+        (∑ ρ : Fin 4, Z x ρ * pderiv4 ρ (fun y => g y α β) x) 0 := by
+      have h1 := hasDerivAt_comp_vec4_curve (hg α β) hgen
+      rwa [h0] at h1
+    have hprod := ((hJ α μ).fun_mul hg_τ).fun_mul (hJ β ν)
+    simpa only [h0, hJ0 α μ, hJ0 β ν] using hprod
+  simp_rw [pullbackSym2_4_apply]
+  refine (HasDerivAt.fun_sum fun α _ => HasDerivAt.fun_sum fun β _ => hterm α β).congr_deriv ?_
+  have pick (f : Fin 4 → Fin 4 → ℝ) :
+      (∑ i, ∑ j, if i = μ then f i j else 0) = ∑ j, f μ j := by
+    rw [Finset.sum_comm]; simp
+  simp only [ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
+    Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, pick]
+  unfold lieDerivMetric4
+  rw [add_comm (∑ i : Fin 4, pderiv4 μ (fun y => Z y i) x * g x i ν)]
+  simp only [mul_comm]
+
 lemma jacobianMat4_eq_fderiv_apply {Φ : Vec4 → Vec4} {x : Vec4}
     (hΦ : DifferentiableAt ℝ Φ x) (m a : Fin 4) :
     jacobianMat4 Φ x m a = (fderiv ℝ Φ x (basisVec4 a)) m := by
@@ -481,27 +509,10 @@ lemma inv_pullbackSym2_4 {Φ : Vec4 → Vec4} {g : Sym2Field4} {x : Vec4}
     (hJ : IsUnit (jacobianMat4 Φ x).det) (hG : IsUnit (g (Φ x)).det) :
     (pullbackSym2_4 Φ g x)⁻¹ =
       (jacobianMat4 Φ x)⁻¹ * (g (Φ x))⁻¹ * ((jacobianMat4 Φ x)⁻¹).transpose := by
-  unfold pullbackSym2_4
   apply Matrix.inv_eq_right_inv
-  have h1 : jacobianMat4 Φ x * (jacobianMat4 Φ x)⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv _ hJ
-  have h2 : g (Φ x) * (g (Φ x))⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv _ hG
-  have h3 : (jacobianMat4 Φ x).transpose * ((jacobianMat4 Φ x)⁻¹).transpose = 1 := by
-    rw [← Matrix.transpose_mul, Matrix.nonsing_inv_mul _ hJ, Matrix.transpose_one]
-  calc
-    ((jacobianMat4 Φ x).transpose * g (Φ x) * jacobianMat4 Φ x) *
-        ((jacobianMat4 Φ x)⁻¹ * (g (Φ x))⁻¹ * ((jacobianMat4 Φ x)⁻¹).transpose)
-      = (jacobianMat4 Φ x).transpose * g (Φ x) *
-          (jacobianMat4 Φ x * (jacobianMat4 Φ x)⁻¹) *
-          (g (Φ x))⁻¹ * ((jacobianMat4 Φ x)⁻¹).transpose := by
-            simp only [Matrix.mul_assoc]
-    _ = (jacobianMat4 Φ x).transpose * (g (Φ x) * (g (Φ x))⁻¹) *
-          ((jacobianMat4 Φ x)⁻¹).transpose := by
-            rw [h1, Matrix.mul_one]
-            simp only [Matrix.mul_assoc]
-    _ = 1 := by
-            rw [h2, Matrix.mul_one, h3]
+  simp only [pullbackSym2_4, Matrix.mul_assoc]
+  rw [Matrix.mul_nonsing_inv_cancel_left _ _ hJ, Matrix.mul_nonsing_inv_cancel_left _ _ hG,
+    ← Matrix.transpose_mul, Matrix.nonsing_inv_mul _ hJ, Matrix.transpose_one]
 
 lemma inv_pullbackSym2_4_apply {Φ : Vec4 → Vec4} {g : Sym2Field4} {x : Vec4}
     (hJ : IsUnit (jacobianMat4 Φ x).det) (hG : IsUnit (g (Φ x)).det) (a b : Fin 4) :
@@ -515,16 +526,8 @@ lemma inv_pullbackSym2_4_apply {Φ : Vec4 → Vec4} {g : Sym2Field4} {x : Vec4}
 lemma christoffel4_symm_on {g : Sym2Field4} {V : Set Vec4}
     (hV : IsOpen V) (hg_symm : ∀ z ∈ V, (g z).IsSymm)
     {z : Vec4} (hz : z ∈ V) (c a b : Fin 4) :
-    christoffel4 g z c a b = christoffel4 g z c b a := by
-  have hev : (fun w => g w a b) =ᶠ[nhds z] (fun w => g w b a) := by
-    filter_upwards [hV.mem_nhds hz] with w hw
-    have := congr_fun (congr_fun (hg_symm w hw) b) a
-    simpa [Matrix.transpose_apply] using this
-  unfold christoffel4
-  congr 1
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [pderiv4_eq_of_eventuallyEq hev d]
-  ring
+    christoffel4 g z c a b = christoffel4 g z c b a :=
+  Coordinate.christoffel_symm basisVec4 hV hg_symm hz c a b
 
 lemma christoffel4_pullback_on {Φ : Vec4 → Vec4} {g : Sym2Field4} {U V : Set Vec4} {x : Vec4}
     (hU : IsOpen U) (hV : IsOpen V) (hmaps : MapsTo Φ U V)
@@ -1331,20 +1334,9 @@ lemma covDerivVec4_self_eq_zero_of_pderiv_killingNorm_zero
   have hlow : ∀ ν : Fin 4, (∑ σ : Fin 4, g x ν σ * covDerivVec4 g K K x σ) = 0 := by
     intro ν
     rw [covDerivVec4_self_killing_lower hg hK hx ν, hd0 ν, mul_zero]
-  ext τ
-  have hinv_mul : ((g x)⁻¹ * g x) = 1 := Matrix.nonsing_inv_mul (g x) hu
-  have hτ :
-      covDerivVec4 g K K x τ =
-        ∑ ν : Fin 4, (g x)⁻¹ τ ν * (∑ σ : Fin 4, g x ν σ * covDerivVec4 g K K x σ) := by
-    calc
-      covDerivVec4 g K K x τ
-          = ∑ σ : Fin 4, ((g x)⁻¹ * g x) τ σ * covDerivVec4 g K K x σ := by
-              rw [hinv_mul]; simp [Matrix.one_apply]
-      _ = ∑ ν : Fin 4, (g x)⁻¹ τ ν * (∑ σ : Fin 4, g x ν σ * covDerivVec4 g K K x σ) := by
-              simp only [Matrix.mul_apply, Fin.sum_univ_four]
-              ring
-  rw [hτ]
-  simp [hlow]
+  have h : (g x).mulVec (covDerivVec4 g K K x) = 0 := funext hlow
+  simpa only [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hu, Matrix.one_mulVec,
+    Matrix.mulVec_zero] using congrArg (Matrix.mulVec (g x)⁻¹) h
 
 /-- Covariant-to-Hamiltonian reduction for any `C²` affinely parametrized geodesic `γ : I → E`
 of a smooth Lorentzian metric `g` on `E`: defining `v(t) = γ̇(t)` and `p_α(t) = g_{αμ}(γ(t)) v^μ(t)`,
@@ -1388,14 +1380,8 @@ lemma hamilton_eq_of_isAffineGeodesicOn4
     exact (hcd1.differentiableAt one_ne_zero).hasDerivAt
   have hv_from_p : ∀ μ : Fin 4, v s μ = ∑ ν : Fin 4, (g (γ s))⁻¹ μ ν * p s ν := by
     intro μ
-    have hinv_mul : ((g (γ s))⁻¹ * g (γ s)) = 1 := Matrix.nonsing_inv_mul (g (γ s)) hu
-    calc
-      v s μ = ∑ ρ : Fin 4, ((g (γ s))⁻¹ * g (γ s)) μ ρ * v s ρ := by
-              rw [hinv_mul]; simp [Matrix.one_apply]
-      _ = ∑ ν : Fin 4, (g (γ s))⁻¹ μ ν * p s ν := by
-              dsimp only [p]
-              simp only [Matrix.mul_apply, Fin.sum_univ_four]
-              ring
+    change v s μ = ((g (γ s))⁻¹.mulVec ((g (γ s)).mulVec (v s))) μ
+    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hu, Matrix.one_mulVec]
   have hquad_eq :
       quadForm4 (g (γ s)) (v s) =
         ∑ μ : Fin 4, ∑ ν : Fin 4, (g (γ s))⁻¹ μ ν * p s μ * p s ν := by

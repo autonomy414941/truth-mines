@@ -3,7 +3,8 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.VectorFrameCover
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectivizationTransition
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalFamily
+public import TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction
+public import Mathlib.AlgebraicGeometry.RelativeGluing
 
 /-! # Relative projectivization of a genuine locally free sheaf
 
@@ -11,6 +12,7 @@ Over each affine open subordinate to a frame, the chart is Proj of the symmetric
 algebra of the actual sections. Symmetric generators give the gluing identities;
 arbitrary affine inclusions, not only principal opens, yield Cartesian squares. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction specMap_affineRestriction)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra
@@ -28,7 +30,7 @@ def localBasis {U V : FramedAffine E d} (h : U ≤ V) :
   (sectionBasis V.property.choose_spec.2.some ((show U.val.val ≤ V.val.val from h).trans V.property.choose_spec.1)).reindex Equiv.ulift.symm
 
 abbrev scalarRes {U V : FramedAffine E d} (h : U ≤ V) : sectionRing E d V →+* sectionRing E d U :=
-  (NormalDeformation.affineRestriction (show U.val ≤ V.val from h)).hom
+  (affineRestriction (show U.val ≤ V.val from h)).hom
 
 abbrev res {U V : FramedAffine E d} (h : U ≤ V) :
     sectionModule E d V →ₛₗ[scalarRes E d h] sectionModule E d U :=
@@ -110,7 +112,7 @@ theorem chartCartesian (he : HasLocalFrames E d) {U V : FramedAffine E d} (h : U
   · simp; rfl
   · simp
   · simp
-  · exact NormalDeformation.chart_base_naturality (show U.val ≤ V.val from h)
+  · exact specMap_affineRestriction (show U.val ≤ V.val from h)
 
 def localProjectionHom (he : HasLocalFrames E d) :
     chartFunctor E d he ⟶ (frameCover E d he).functorOfLocallyDirected where

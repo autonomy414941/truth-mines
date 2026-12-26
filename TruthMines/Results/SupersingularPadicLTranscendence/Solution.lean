@@ -1,0 +1,13 @@
+module
+
+public import TruthMines.Results.SupersingularPadicLTranscendence.Statement
+import TruthMines.Results.SupersingularPadicLTranscendence.Main
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.SupersingularPadicLTranscendence
+
+public theorem headline_supersingular_padic_l_transcendence : Claim.headline_supersingular_padic_l_transcendence :=
+  TruthMines.SupersingularPadicLTranscendence.headline_supersingular_padic_l_transcendence
+
+end TruthMines.Results.SupersingularPadicLTranscendence

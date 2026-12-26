@@ -5,6 +5,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.AugmentedRegula
 The two chosen frames need not agree. The ordinary cone comparison and vector
 bundle charts already form actual Cartesian squares; both sides below restrict
 the same global morphism to the same affine open. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Polynomial Opposite
 open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

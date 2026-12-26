@@ -10,9 +10,10 @@ $$
   \sigma\le\Re\rho\le1,\qquad q_\chi(1+|\Im\rho|)\le T,\qquad
   |\Im\rho-t_0|\le H.
 $$
-The twists may share an arbitrary common multiplier on integers. After
-factoring it out, require distinct primitive characters whose conductors
-give reduced fractions spaced by at least $1/L$ modulo one. For
+Take $H,L\ge 1$. The twists may share a multiplier $w$ with $|w(n)|\le 1$
+on every integer $n\ge 0$. After factoring it out, require distinct primitive
+characters whose conductors give reduced fractions spaced by at least
+$1/L$ modulo one. For
 $LH\le T^p$, $0\le p\le 2$, and each fixed
 $1/2<\sigma\le3/4$, the count is
 $$

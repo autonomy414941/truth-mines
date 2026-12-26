@@ -101,6 +101,7 @@ physical measure. -/
 private def envelope (P : FacePolymer L) : ℂ :=
   ((4*strongCouplingRadius)^P.val.card:ℝ)
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem norm_envelope (P : FacePolymer L) :
     ‖envelope P‖=(4*strongCouplingRadius)^P.val.card := by
   rw [envelope,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (pow_nonneg (mul_nonneg (by norm_num) strongCouplingRadius_pos.le) _)]
@@ -114,15 +115,8 @@ private theorem envelope_majorant (A : Finset (Plaquette4D L)) :
     rw [show r=(strongCouplingRadius:ℂ) from rfl,Complex.norm_real,Real.norm_eq_abs,
       abs_of_nonneg strongCouplingRadius_pos.le]
   have h := weighted_kp_condition_of_bound (L:=L) r hr.le envelope (fun P=>by rw [norm_envelope,hr])
-  have hk : KoteckyPreissCondition (incompatGraph (faceGraph L)) envelope (fun P=>(P.val.card:ℝ)) :=
-    fun P F hF => (Finset.sum_le_sum fun Q _=>by
-      change ‖envelope Q‖*Real.exp (Q.val.card:ℝ) ≤
-        ‖‖envelope Q‖*Real.exp (Q.val.card:ℝ)‖*Real.exp (Q.val.card:ℝ)
-      rw [Real.norm_eq_abs,abs_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_right
-        (le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (Nat.cast_nonneg _)))
-        (Real.exp_pos _).le).trans (h P F hF)
-  exact hk.dobrushinCondition.summable_norm_polymerClusterWeight _
+  exact ((h.of_weighted (w := envelope) (d := fun P => (P.val.card : ℝ))
+    (fun _ => Nat.cast_nonneg _)).finite_volume _).2.1
 
 /-- Holomorphy throughout the common open strong-coupling disk, with
 absolute majorant independent of the complex coupling. -/

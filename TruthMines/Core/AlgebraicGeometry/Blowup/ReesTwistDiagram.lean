@@ -9,10 +9,10 @@ The diagram is formed from the entire affine-open category of the base.
 Its transition on twists is induced by the actual coefficient restriction on
 polynomials in the Rees rings, not by a desired exceptional line isomorphism.
 -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (affineRestriction)
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData)

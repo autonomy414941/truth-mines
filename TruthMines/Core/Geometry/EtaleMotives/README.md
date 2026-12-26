@@ -791,3 +791,25 @@ obtained by gluing local prime equations
 (`EtaleCurveDivisorSupport.lean`). The divisor map and its exactness are
 constructed rather than assumed, using the existing small étale
 topology and enough geometric points.
+
+### Higher multiplicative-group cohomology of smooth curves
+
+`EtaleCurveGmHigherVanishing.lean` proves Stacks Project
+[Theorem 59.68.5](https://stacks.math.columbia.edu/tag/03RH).
+For an integral smooth algebraic curve over an algebraically closed field,
+`EtaleAlgebraicCurveGmVanishing.smoothFiniteTypeCurveHigherVanishing` establishes
+vanishing of the actual small étale cohomology of Gm in every degree at least
+two. The regular integral Noetherian curve variant takes the explicit C1
+function-field and separably closed residue-field hypotheses; these are
+proved from smoothness and the actual algebraic curve structure in the
+algebraically closed field case.
+
+`EtaleFieldGmDirectVanishing.lean` proves all positive higher direct images
+and global higher cohomology of the direct image of Gm for a morphism from
+the spectrum of a C1 field. `EtaleCompactCoproduct.lean`,
+`EtaleCechResolution.lean` and `EtaleCompactCechAcyclicity.lean` establish
+the finite-support description of sections on compact étale objects, actual
+augmented Čech resolution and cochain exactness, and the vanishing of
+positive cohomology of a coproduct of cohomologically acyclic sheaves on a
+Noetherian scheme. The fundamental divisor sequence then proves the
+curve theorem by the native cohomology long exact sequence.

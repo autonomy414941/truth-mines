@@ -61,6 +61,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GameTheory
 
+* [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
 ### Geometry
@@ -78,7 +79,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### InformationTheory
 
-* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo
+* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo, and PPT separability / positive-map decomposability (`Separability/`: Peres–Horodecki–Størmer $2 \otimes 2$, Woronowicz $2 \otimes 3$ / $3 \otimes 2$, Yang–Leung–Tang $3 \otimes 3$)
 * **Entropy & channels**: [FiniteEntropy](InformationTheory/FiniteEntropy.lean), [BinaryEntropy](InformationTheory/BinaryEntropy.lean) (Pinsker), [SubsetEntropy](InformationTheory/SubsetEntropy.lean), [BinaryAdder](InformationTheory/BinaryAdder.lean), [BinaryMultiplyingChannel](InformationTheory/BinaryMultiplyingChannel.lean), [DyadicLog](InformationTheory/DyadicLog.lean) (pure-kernel $\exp/\log$)
 * **Packing, subset sums & averages**: [ExponentialPacking](InformationTheory/ExponentialPacking.lean), [SubsetSumFourier](InformationTheory/SubsetSumFourier.lean), [SubsetSumPacking](InformationTheory/SubsetSumPacking.lean), [UniformAverage](InformationTheory/UniformAverage.lean) (Chernoff typicality)
 

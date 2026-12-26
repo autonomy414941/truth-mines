@@ -25,7 +25,7 @@ private theorem flat_test {b R : ℝ} (hb : 0 ≤ b) (he : b < 1) :
   intro g U
   have hc : ∀ x i j k, christoffel4 g x i j k = 0 := by
     intros
-    simp [g, christoffel4, pderiv4]
+    simp [g, christoffel4, Core.Geometry.Lorentzian.Coordinate.christoffel, pderiv4]
   have hs : IsLorentzianMatrix4 (Matrix.of (flat b)) := by
     constructor
     · ext i j
@@ -51,7 +51,8 @@ private theorem flat_test {b R : ℝ} (hb : 0 ≤ b) (he : b < 1) :
     unfold radius
     exact ((continuous_apply _).abs.max ((continuous_apply _).abs.max (continuous_apply _).abs))
   · intros
-    simp [ricci4, riemann4, hc, pderiv4]
+    simp [ricci4, Core.Geometry.Lorentzian.Coordinate.ricci, riemann4,
+      Core.Geometry.Lorentzian.Coordinate.riemann, hc, pderiv4]
   · intros
     simp [lieDerivMetric4, timeField, g, pderiv4]
   · filter_upwards with t p hp i j k l

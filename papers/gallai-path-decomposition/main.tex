@@ -1,0 +1,1034 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Uniform Sub-Two-Thirds Path Decomposition Bounds for Regular and Bounded-Ratio Graphs},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cC}{\mathcal{C}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Uniform Sub-Two-Thirds Path Decomposition Bounds for Regular and Bounded-Ratio Graphs}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository under \lean{TruthMines/Results/GallaiPathDecomposition/} (9 Lean~4 modules, 18,072 lines, with no imports from elsewhere in the repository outside this package; package Git tree hash \lean{cc3d0e2f885f481bdc9446334a124c9c3107d1a1}) at pinned commit \lean{4d6dade46b8c48ee822f05f86506f092bc8bb82e} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+All eight exported headline theorems in \lean{Solution.lean} (Theorems~\ref{thm:dean-kouider}, \ref{thm:regular}, and~\ref{thm:bounded-ratio}, and Corollary~\ref{cor:bounded-maxdeg}) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+Gallai's path decomposition conjecture (1966) asserts that the edge set of every connected $n$-vertex simple graph can be partitioned into at most $\lceil n/2 \rceil$ simple paths.
+For arbitrary finite simple graphs, the best general upper bound remains the Dean--Kouider and Yan bound $p(G) \le \lfloor u(G)/2 \rfloor + \lfloor 2g(G)/3 \rfloor \le \lfloor 2n/3 \rfloor$, where $u(G)$ and $g(G)$ denote the numbers of odd-degree and positive even-degree vertices of~$G$.
+We break the $2n/3$ barrier uniformly across two broad graph families with explicit rational constants and no girth, planarity, or large-degree thresholds:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Uniform regular bound:} every $d$-regular finite simple graph with $d \ge 4$ (even or odd, connected or disconnected) satisfies $p(G) \le \bigl(\frac{2}{3} - \frac{1}{3456}\bigr)n$, equivalently $3456\, p(G) \le 2303\, n$. The same bound holds for every connected $d$-regular graph on $n \ge 4$ vertices across all degrees $d \ge 0$. For $d = 6$ and $d = 8$, explicit packing bounds give $p(G) \le \frac{24}{37}n$ and $p(G) \le \frac{127}{195}n$.
+  \item \emph{Bounded-ratio and bounded-maximum-degree bounds:} for every rational $K \ge 1$ and every connected $n$-vertex simple graph ($n \ge 4$) whose maximum-to-average degree ratio is at most $K$ (i.e., $\Delta(G)\, n \le K \cdot 2|E(G)|$), we prove $p(G) \le \bigl(\frac{2}{3} - \frac{1}{120000 K^2}\bigr)n + 1$. Consequently, every connected $n$-vertex simple graph ($n \ge 4$) with $\Delta(G) \le \Delta_0$ ($\Delta_0 \ge 1$) satisfies $p(G) \le \bigl(\frac{2}{3} - \frac{1}{120000 \Delta_0^2}\bigr)n + 1$.
+\end{enumerate}
+The proof combines a self-contained proof of the Dean--Kouider theorem via cycle-star decomposition and alternating-chain star absorption, exact and general subset-deletion inequalities averaged over exact finite Bernoulli distributions, greedy distance-$3$ packings, and a four-class structural extraction lemma for degree-$2$ vertices.
+All definitions, intermediate lemmas, and main theorems are formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}\label{sec:intro}
+
+A \emph{path decomposition} of a finite simple graph $G = (V, E)$ is a partition of $E(G)$ into edge-disjoint nonempty simple paths, and the \emph{path number} $p(G)$ is the minimum number of paths in a path decomposition of~$G$.
+In~1966, Gallai conjectured that every connected simple graph on $n$ vertices satisfies $p(G) \le \lceil n/2 \rceil$ (recorded by Lov\'{a}sz~\cite{Lovasz1968}).
+For disconnected graphs, every vertex of degree~$2$ can lie in a disjoint triangle, and each triangle requires $2$ paths, so the sharpest possible general bound for all finite simple graphs cannot beat $\lfloor 2n/3 \rfloor$.
+
+The first major landmark was Lov\'{a}sz's theorem~\cite{Lovasz1968}: every finite simple graph on $n$ vertices decomposes into at most $\lfloor n/2 \rfloor$ paths and cycles, and every graph whose non-isolated vertices all have odd degree satisfies $p(G) \le \lfloor n/2 \rfloor$ (more generally, $p(G) \le \lfloor (n+1)/2 \rfloor$ when at most one non-isolated vertex has even degree).
+Donald~\cite{Donald1980} established the first nontrivial general path-number bound $p(G) \le \lfloor 3n/4 \rfloor$, and Pyber~\cite{Pyber1996} proved Gallai's bound for all graphs whose even-degree vertices induce a forest (giving $p(G) \le \lfloor u(G)/2 \rfloor + \lfloor g(G)/2 \rfloor$ when no cycle consists solely of even-degree vertices).
+Building on Lov\'{a}sz's and Donald's methods (and independently), Dean and Kouider~\cite{DeanKouider2000} and Yan~\cite{Yan1998} proved that every finite simple graph~$G$ satisfies
+\begin{equation}\label{eq:dk-intro}
+  p(G) \le \left\lfloor \frac{u(G)}{2} \right\rfloor + \left\lfloor \frac{2 g(G)}{3} \right\rfloor \le \left\lfloor \frac{2n}{3} \right\rfloor,
+\end{equation}
+where $u(G)$ is the number of odd-degree vertices and $g(G)$ is the number of positive even-degree vertices of~$G$.
+For general connected graphs,~\eqref{eq:dk-intro} has remained the universal barrier for arbitrary degree sequences.
+
+Substantial progress has been made for restricted graph classes.
+Favaron and Kouider~\cite{FavaronKouider1988} established Gallai's conjecture for Eulerian graphs of maximum degree at most~$4$, and Bonamy and Perrett~\cite{BonamyPerrett2019} proved it for all connected graphs with $\Delta(G) \le 5$.
+Using edge-switching techniques~\cite{Fan2002}, Fan~\cite{Fan2005} verified Gallai's conjecture whenever every block of the subgraph induced by the even-degree vertices is triangle-free and has maximum degree at most~$3$; Botler and Sambinelli~\cite{BotlerSambinelli2021} generalized Fan's theorem to broader block structures of the even-degree subgraph.
+Botler and Jim\'{e}nez~\cite{BotlerJimenez2017} verified Gallai's conjecture for $2k$-regular graphs ($k \ge 3$) of girth at least $2k - 2$ that admit a pair of edge-disjoint perfect matchings; Botler, Jim\'{e}nez, and Sambinelli~\cite{BotlerJimenezSambinelli2019} proved it for triangle-free planar graphs; and Botler, Sambinelli, Coelho, and Lee~\cite{BotlerSambinelliCoelhoLee2020} established it for all connected graphs of treewidth at most~$3$.
+Most recently, Chu and Wang~\cite{ChuWang2025} proved that every Eulerian graph on $n \ge 4$ vertices whose triangles are pairwise at distance at least~$3$ decomposes into at most $3n/5$ simple paths.
+
+Two ingredients in our framework connect directly to this literature and should be positioned precisely.
+First, our cycle-star bound $s + \lceil s/4 \rceil$ (Lemma~\ref{lem:cycle-star}) is not claimed as new: it follows from Dean--Kouider~\cite[Lemma~2.1]{DeanKouider2000}, and Chu and Wang~\cite[Lemma~2.4]{ChuWang2025} established the stronger bound $s + \lceil s/6 \rceil$.
+Second, for fixed even $d \ge 4$, deleting a distance-$\ge 3$ independent set, applying~\eqref{eq:dk-intro} to the odd-augmented remainder, and restoring stars via cycle-star decomposition (cf.\ the closed-neighborhood deletion step in~\cite[Theorem~1.4]{ChuWang2025}) yields $d$-dependent improvements of the form $\bigl(\frac{2}{3} - c(d)\bigr)n$ with $c(d) = \Theta(1/d) \to 0$ as $d \to \infty$ (and yields our explicit small-degree slopes for $d = 6$ and $d = 8$).
+
+Our main contributions overcome both the $d \to \infty$ degeneracy and the restriction to regular or triangle-separated graphs, with full machine-checked verification in Lean~4:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{General subset deletion and uniform-in-$d$ regular bound.} We prove a general subset-deletion inequality (Proposition~\ref{prop:subset-general}) valid for \emph{arbitrary} vertex subsets $I \subseteq V$, handling residual edges inside $I$ and external odd or multi-hit vertices. Averaging this inequality over exact finite rational Bernoulli weights eliminates the $1/d$ decay and yields the uniform bound $p(G) \le \bigl(\frac{2}{3} - \frac{1}{3456}\bigr)n$ for every $d$-regular finite simple graph with $d \ge 4$ (even or odd, connected or disconnected) with no girth, triangle-distance, planarity, or matching assumptions, as well as for every connected $d$-regular graph on $n \ge 4$ vertices across all degrees $d \ge 0$.
+  \item \emph{Degree-$2$ structural extraction and connected bounded-ratio bound.} For arbitrary connected graphs on $n \ge 4$ vertices whose maximum-to-average degree ratio is at most $K \ge 1$, sparse degree-$2$ vertices obstruct subset deletion. A four-class structural extraction lemma for $V_2(G)$ (Proposition~\ref{prop:deg2}) combines with Bernoulli subset deletion and distance-$3$ packing to give $p(G) \le \bigl(\frac{2}{3} - \frac{1}{120000 K^2}\bigr)n + 1$, lowering the leading linear coefficient strictly below $\frac{2}{3}$ (and beating $\frac{2}{3}n$ strictly for all $n > 120000 K^2$); in particular, every connected graph with $\Delta(G) \le \Delta_0$ satisfies $p(G) \le \bigl(\frac{2}{3} - \frac{1}{120000 \Delta_0^2}\bigr)n + 1$.
+  \item \emph{Self-contained Lean~4 formalization.} Using Fan-style edge-switching~\cite{Fan2002,Fan2005} and a shortest-arc cycle-star proof, we also formalize Theorem~\ref{thm:dean-kouider} from first principles so that the entire proof hierarchy is verified end-to-end in Lean~4.
+\end{itemize}
+
+\subsection{Formal definitions and main theorems}\label{subsec:defs}
+
+Throughout, $G = (V, E)$ denotes a finite simple undirected graph on $n = |V|$ vertices, with edge set $E(G) \subseteq \binom{V}{2}$, neighborhood $N_G(v) = \{w \in V : \{v, w\} \in E(G)\}$, degree $d_G(v) = |N_G(v)|$, and maximum degree $\Delta(G) = \max_{v \in V} d_G(v)$ (taken to be~$0$ if $V = \varnothing$).
+We write
+\[
+  U(G) = \{v \in V : d_G(v) \text{ is odd}\},
+  \qquad
+  W(G) = \{v \in V : d_G(v) \text{ is even and } d_G(v) > 0\},
+\]
+\[
+  V_2(G) = \{v \in V : d_G(v) = 2\},
+\]
+and set $u(G) = |U(G)|$ and $g(G) = |W(G)|$.
+
+\begin{definition}[Simple path, path cover, path decomposition, and path number]\label{def:path-num}
+A \emph{simple path} in $G$ is a nonempty walk of positive length with no repeated vertices; its edge set $E(P) \subseteq E(G)$ is therefore nonempty.
+Given a target edge subset $F \subseteq E(G)$, a finite list $\cP = (P_1, \dots, P_k)$ of simple paths in $G$ is a \emph{path cover} of $F$ if the edge sets $E(P_1), \dots, E(P_k)$ are pairwise disjoint and $\bigcup_{i=1}^k E(P_i) = F$.
+A \emph{path decomposition} of $G$ is a path cover of $E(G)$.
+The \emph{path number} $p(G) \in \N$ is the minimum length $k$ of a path decomposition of $G$ (well-defined since the list of single-edge paths decomposes $E(G)$ into $|E(G)|$ paths, with $p(G) = 0$ when $E(G) = \varnothing$).
+\end{definition}
+
+Our first theorem is a self-contained statement of the Dean--Kouider bound~\cite{DeanKouider2000}, which forms the engine for our subsequent subset-deletion and extraction arguments.
+
+\begin{theorem}[Dean--Kouider bound]\label{thm:dean-kouider}
+Every finite simple graph $G$ satisfies
+\[
+  p(G) \le \left\lfloor \frac{u(G)}{2} \right\rfloor + \left\lfloor \frac{2 g(G)}{3} \right\rfloor.
+\]
+\end{theorem}
+
+Our second main theorem gives a uniform-in-$d$ sub-two-thirds bound for regular graphs together with tighter explicit bounds for $d = 6$ and $d = 8$.
+
+\begin{theorem}[Uniform and small-degree regular bounds]\label{thm:regular}
+Let $G$ be a $d$-regular finite simple graph on $n$ vertices.
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{(Uniform bound for $d \ge 4$.)} If $d \ge 4$, then
+  \[
+    3456\, p(G) \le 2303\, n,
+    \qquad\text{equivalently}\qquad
+    p(G) \le \left(\frac{2}{3} - \frac{1}{3456}\right) n.
+  \]
+  \item \emph{(Connected regular graphs of all degrees.)} If $G$ is connected and $n \ge 4$, then $3456\, p(G) \le 2303\, n$ holds for every $d \ge 0$.
+  \item \emph{(Explicit $6$- and $8$-regular bounds.)} If $d = 6$, then $37\, p(G) \le 24\, n$ (i.e., $p(G) \le \frac{24}{37}n$); if $d = 8$, then $195\, p(G) \le 127\, n$ (i.e., $p(G) \le \frac{127}{195}n$).
+\end{enumerate}
+\end{theorem}
+
+Our third main theorem extends the sub-two-thirds barrier to arbitrary connected graphs of bounded maximum-to-average degree ratio, and hence to all connected graphs of bounded maximum degree.
+
+\begin{theorem}[Connected bounded-ratio bound]\label{thm:bounded-ratio}
+Let $K \in \Q$ with $K \ge 1$, and let $G$ be a connected finite simple graph on $n \ge 4$ vertices satisfying
+\[
+  \Delta(G) \cdot n \le K \cdot 2|E(G)|.
+\]
+Then
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n + 1.
+\]
+\end{theorem}
+
+\begin{corollary}[Connected bounded maximum-degree bound]\label{cor:bounded-maxdeg}
+Let $\Delta_0 \in \N$ with $\Delta_0 \ge 1$, and let $G$ be a connected finite simple graph on $n \ge 4$ vertices with $\Delta(G) \le \Delta_0$.
+Then
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{1}{120000 \Delta_0^2}\right) n + 1.
+\]
+\end{corollary}
+
+\begin{remark}[Boundary cases and the additive term]\label{rem:sharp}
+The boundary conditions in Theorems~\ref{thm:regular} and~\ref{thm:bounded-ratio} behave as follows:
+\begin{itemize}[leftmargin=1.5em]
+  \item For general (possibly disconnected) $d$-regular graphs, $d = 2$ is the sole positive regular degree that fails: a disjoint union of $m$ triangles $K_3$ is $2$-regular on $n = 3m$ vertices with $p(G) = 2m = \frac{2}{3}n$. By contrast, $d = 0$ has $p(G) = 0$ and odd degrees $d \in \{1, 3\}$ already satisfy $p(G) \le \lfloor n/2 \rfloor$ by Lov\'{a}sz's theorem. Thus excluding $d = 2$ is necessary, while $d \ge 4$ is a convenient uniform threshold in Theorem~\ref{thm:regular}(1).
+  \item For the additive-free connected regular bound in Theorem~\ref{thm:regular}(2), the threshold $n \ge 4$ is sharp: the triangle $K_3$ is connected and $2$-regular on $n = 3$ vertices with $p(K_3) = 2 = \frac{2}{3}n$.
+  \item For Theorem~\ref{thm:bounded-ratio} and Corollary~\ref{cor:bounded-maxdeg}, the hypothesis $n \ge 4$ is used in the proof (with the additive $+1$, the bound already holds trivially for connected graphs on $n \le 3$ vertices). The additive $+1$ arises solely from the rounding remainder in the degree-$2$ extraction branch and vanishes in all other branches; consequently, the linear slope improves strictly on $\frac{2}{3}$ for every fixed $K \ge 1$, and the total bound lies strictly below $\frac{2}{3}n$ for all $n > 120000 K^2$.
+\end{itemize}
+\end{remark}
+
+\subsection{Proof overview}\label{subsec:overview}
+
+The argument rests on four modular pillars:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Cycle-star decomposition and star absorption (Section~\ref{sec:dk}).}
+  A star of $s$ edge-disjoint cycles sharing a common vertex decomposes into at most $s + \lfloor(s+3)/4\rfloor$ simple paths (Lemma~\ref{lem:cycle-star}).
+  Coupled with Fan-style alternating swap chains, restoring an $s$-edge star centered at a vertex $a$ whose neighbors all carry at least one path endpoint in $G - E(a, S)$ increases the number of paths by at most $\lfloor(\lfloor s/2\rfloor + 3)/4\rfloor$ (Lemma~\ref{lem:star-absorb}).
+  This drives a self-contained proof of Theorem~\ref{thm:dean-kouider} via the weighted potential $\Psi(G) = \lfloor u(G)/2\rfloor + \lfloor(3 g_0(G) + 4 g_+(G))/6\rfloor$.
+  \item \textbf{Subset deletion and exact finite Bernoulli averaging (Section~\ref{sec:subset}).}
+  Deleting all edges incident to a vertex subset $I \subseteq V$ converts every singly-adjacent even vertex $y \in S_1(I)$ into an odd-degree vertex of $G - E(I)$ and isolates~$I$.
+  Applying Theorem~\ref{thm:dean-kouider} to $G - E(I)$ and absorbing each star back via Lemma~\ref{lem:star-absorb} yields an exact saving inequality when $I$ is clean (Proposition~\ref{prop:subset-exact}) and a general inequality valid for \emph{every} subset $I \subseteq V$ (Proposition~\ref{prop:subset-general}).
+  Averaging the general inequality over exact rational Bernoulli weights $w_p(I) = p^{|I|}(1-p)^{n-|I|}$ eliminates the high-degree bottleneck without asymptotic approximations (Proposition~\ref{prop:bernoulli}), while greedy distance-$3$ packings (Lemma~\ref{lem:packing}) handle bounded degrees.
+  Together these yield Theorem~\ref{thm:regular}.
+  \item \textbf{Four-class extraction of degree-$2$ vertices (Section~\ref{sec:deg2}).}
+  For non-regular graphs, degree-$2$ vertices resist subset deletion because a degree-$2$ star saves no net paths under star absorption.
+  When $G$ is connected and not $2$-regular, each component of $G[V_2(G)]$ is an induced path anchored outside $V_2(G)$, falling into one of four classes: long open chains, long closed chains, pendant triangles, or isolated degree-$2$ vertices.
+  Constructing edge-disjoint paths isolating a linear fraction of the heaviest class yields Proposition~\ref{prop:deg2}: $288|\cP| + |V_2(G)| \le 192|\cI| + 288$.
+  \item \textbf{Five-branch synthesis for bounded-ratio graphs (Section~\ref{sec:bounded-ratio}).}
+  Splitting on whether $G$ is $2$-regular, has at least $n/(20000 K^2)$ odd vertices, has at least $n/10$ degree-$2$ vertices, has $\Delta(G) \ge 72 K$ (Bernoulli averaging at $p = 1/(72 K \Delta)$), or has $\Delta(G) < 72 K$ (distance-$3$ packing on even vertices of degree $\ge 4$ avoiding odd vertices and their neighbors) proves Theorem~\ref{thm:bounded-ratio} and Corollary~\ref{cor:bounded-maxdeg}.
+\end{enumerate}
+
+\section{Cycle-Star Decompositions and the Dean--Kouider Theorem}\label{sec:dk}
+
+In this section we develop the cycle-star decomposition lemma, the star-absorption mechanism, and the self-contained proof of Theorem~\ref{thm:dean-kouider}.
+
+\subsection{Cycle-star decomposition}\label{subsec:cycle-star}
+
+An \emph{edge cycle} $C$ in $G$ is a simple closed walk of length at least~$3$, with vertex set $V(C)$ and edge set $E(C)$.
+Any two distinct vertices $u, v \in V(C)$ split $C$ into two complementary internally vertex-disjoint simple paths (a \emph{cycle arc} and its complement) partitioning $E(C)$ and intersecting precisely in $\{u, v\}$.
+In particular, a single cycle decomposes into $2$ simple paths.
+
+\begin{lemma}[Small cycle configurations and cycle-star bound]\label{lem:cycle-star}
+Let $G$ be a finite simple graph.
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{(Two cycles.)} If $C_1, C_2$ are edge-disjoint cycles with $V(C_1) \cap V(C_2) \neq \varnothing$, then $E(C_1) \cup E(C_2)$ admits a path cover of size at most~$3$; moreover, if $1 \le |V(C_1) \cap V(C_2)| \le 2$, it admits a path cover of size at most~$2$.
+  \item \emph{(Three connected cycles.)} If $C_1, C_2, C_3$ are pairwise edge-disjoint cycles with $V(C_1) \cap V(C_2) \neq \varnothing$ and $V(C_2) \cap V(C_3) \neq \varnothing$, then $E(C_1) \cup E(C_2) \cup E(C_3)$ admits a path cover of size at most~$4$.
+  \item \emph{(Four-cycle star.)} If $C_1, C_2, C_3, C_4$ are pairwise edge-disjoint cycles sharing a common vertex $x \in \bigcap_{i=1}^4 V(C_i)$, then $\bigcup_{i=1}^4 E(C_i)$ admits a path cover of size at most~$5$.
+  \item \emph{(General cycle star.)} If $C_1, \dots, C_s$ ($s \ge 0$) are pairwise edge-disjoint cycles all containing a common vertex~$x$, then $\bigcup_{i=1}^s E(C_i)$ admits a path cover of size at most
+  \[
+    s + \left\lfloor \frac{s + 3}{4} \right\rfloor.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give the constructive arc-gluing arguments for Parts~(1), (2), and~(4) in full, and the minimal-bridge reduction for Part~(3).
+\begin{enumerate}[leftmargin=1.8em]
+  \item Let $x \in V(C_1) \cap V(C_2)$, and choose incident edges $\{x, u_1\} \in E(C_1)$ and $\{x, u_2\} \in E(C_2)$.
+  Since $C_1$ and $C_2$ are edge-disjoint, $u_1 \neq u_2$.
+  Thus $C_1 - \{x, u_1\}$, $C_2 - \{x, u_2\}$, and the $2$-edge simple path $u_1 - x - u_2$ form a path cover of $E(C_1) \cup E(C_2)$ of size~$3$ in full generality.
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $V(C_1) \cap V(C_2) = \{x\}$, then $u_1 \notin V(C_2)$ and $u_2 \notin V(C_1)$.
+    Extending $C_1 - \{x, u_1\}$ at $x$ by $\{x, u_2\}$ and extending $C_2 - \{x, u_2\}$ at $x$ by $\{x, u_1\}$ yields $2$ edge-disjoint simple paths partitioning $E(C_1) \cup E(C_2)$.
+    \item If $V(C_1) \cap V(C_2) = \{x, y\}$ with $x \neq y$, split $C_1$ at $\{x, y\}$ into two complementary $x$--$y$ arcs $A_1, B_1$; because $|E(C_1)| \ge 3$, we may choose the labeling so that $|E(A_1)| \ge 2$, and likewise split $C_2$ at $\{x, y\}$ into complementary $x$--$y$ arcs $A_2, B_2$ with $|E(A_2)| \ge 2$.
+    Pick internal vertices $a \in V(A_1) \setminus \{x, y\}$ (splitting $A_1$ into an $x$--$a$ subpath $A_{1,L}$ and an $a$--$y$ subpath $A_{1,R}$) and $b \in V(A_2) \setminus \{x, y\}$ (splitting $A_2$ into an $x$--$b$ subpath $A_{2,L}$ and a $b$--$y$ subpath $A_{2,R}$).
+    Then $y \notin V(A_{1,L})$, $x \notin V(A_{2,R})$, $x \notin V(A_{1,R})$, and $y \notin V(A_{2,L})$.
+    Since $V(C_1) \cap V(C_2) = \{x, y\}$, the two concatenated walks
+    \begin{align*}
+      P_1 &= A_{1,L}^{\mathrm{rev}}\,(a \to x) \cdot B_1\,(x \to y) \cdot A_{2,R}^{\mathrm{rev}}\,(y \to b), \\
+      P_2 &= A_{1,R}\,(a \to y) \cdot B_2^{\mathrm{rev}}\,(y \to x) \cdot A_{2,L}\,(x \to b)
+    \end{align*}
+    repeat no vertices and partition $E(C_1) \cup E(C_2)$ into $2$ edge-disjoint simple paths.
+  \end{itemize}
+
+  \item Let $C_1, C_2, C_3$ be pairwise edge-disjoint cycles with $V(C_1) \cap V(C_2) \neq \varnothing$ and $V(C_2) \cap V(C_3) \neq \varnothing$.
+  If no distinct pair $x \in V(C_1) \cap V(C_2)$ and $y \in V(C_2) \cap V(C_3)$ exists, then $V(C_1) \cap V(C_2) = V(C_2) \cap V(C_3) = \{v\}$ for a single vertex~$v$; in particular $|V(C_1) \cap V(C_2)| = 1$, so Part~(1) covers $E(C_1) \cup E(C_2)$ with $2$ simple paths and $C_3$ decomposes into $2$ simple paths, giving $4$ paths.
+  Otherwise, choose a shortest cycle arc $A$ of $C_2$ from some $x \in V(C_1) \cap V(C_2)$ to some $y \in V(C_2) \cap V(C_3)$ with $x \neq y$, and let $B$ be the complementary $x$--$y$ arc of $C_2$.
+  By minimality of $|E(A)|$, no internal vertex of $A$ lies in $V(C_1)$ (otherwise trimming the initial segment of $A$ would yield a shorter valid arc) and no internal vertex of $A$ lies in $V(C_3)$ (similarly trimming the final segment).
+  Let $N_{C_1}(x)$ be the two neighbors of $x$ on $C_1$ and $N_{C_3}(y)$ be the two neighbors of $y$ on $C_3$, and set $L = N_{C_1}(x) \setminus \{y\}$ and $R = N_{C_3}(y) \setminus \{x\}$.
+  Clearly $|L| \ge 1$ and $|R| \ge 1$; moreover, since $C_1$ and $C_3$ are edge-disjoint, the edge $\{x, y\}$ cannot lie in both cycles, so at most one of $y \in N_{C_1}(x)$ and $x \in N_{C_3}(y)$ holds, giving $|L| + |R| \ge 3$.
+  Hence there exist distinct vertices $u \in L$ and $v \in R$.
+  Because $u \in V(C_1) \setminus \{x, y\}$ and $v \in V(C_3) \setminus \{x, y\}$, neither $u$ nor $v$ belongs to $V(A)$, so extending $A$ by $\{u, x\}$ and $\{y, v\}$ yields a simple path $Q = u - x - A - y - v$.
+  Together with $B$, $C_1 - \{x, u\}$, and $C_3 - \{y, v\}$, we obtain $4$ pairwise edge-disjoint simple paths covering $E(C_1) \cup E(C_2) \cup E(C_3)$.
+
+  \item Let $C_1, C_2, C_3, C_4$ be pairwise edge-disjoint cycles sharing~$x$.
+  If any pair satisfies $|V(C_i) \cap V(C_j)| \le 2$, then Part~(1) decomposes $C_i \cup C_j$ into at most~$2$ paths and the remaining pair into at most~$3$ paths, giving at most~$5$ paths.
+  Otherwise every pair shares at least~$3$ vertices.
+  Consider all \emph{valid bridges} $(i_1, i_2, i_3, i_4, A_1, A_2)$ where $(i_1, i_2, i_3, i_4)$ is a permutation of $\{1, 2, 3, 4\}$, $A_1$ is a proper arc of $C_{i_1}$ from $u \in V(C_{i_3})$ to $z$, $A_2$ is a proper arc of $C_{i_2}$ from $z$ to $v \in V(C_{i_4})$, and $V(A_1) \cap V(A_2) = \{z\}$.
+  To see that a valid bridge exists, choose a shortest proper arc $A_1$ of $C_2$ from some $u \in V(C_1) \cap V(C_2)$ to some $z \in V(C_2) \cap V(C_3)$ with $u \neq z$ (possible since $|V(C_1) \cap V(C_2)| \ge 3$ and $|V(C_2) \cap V(C_3)| \ge 3$).
+  By minimality of $|E(A_1)|$, no internal vertex of $A_1$ lies in $V(C_3)$.
+  Next, because $|(V(C_3) \cap V(C_4)) \setminus \{z\}| \ge 2$, traversing $C_3$ from $z$ in its two opposite directions until the first hit in $(V(C_3) \cap V(C_4)) \setminus \{z\}$ yields two proper arcs $A_P, A_Q$ of $C_3$ starting at $z$ and ending in $V(C_4)$ with $V(A_P) \cap V(A_Q) = \{z\}$.
+  Since $u \neq z$, at most one of $A_P, A_Q$ contains $u$; choosing the other as $A_2$ ensures $u \notin V(A_2)$, and since no internal vertex of $A_1$ lies in $V(C_3)$, we have $V(A_1) \cap V(A_2) = \{z\}$, giving the valid bridge $(2, 3, 1, 4, A_1, A_2)$.
+  Now choose a valid bridge $(i_1, i_2, i_3, i_4, A_1, A_2)$ minimizing $|E(A_1)| + |E(A_2)|$, with $A_1$ from $u \in V(C_{i_3})$ to $z$ and $A_2$ from $z$ to $v \in V(C_{i_4})$, and let $P_{\mathrm{br}} = A_1 \cdot A_2$ be the resulting simple $u$--$v$ path (note $u \neq v$ since $V(A_1) \cap V(A_2) = \{z\}$ and $u \neq z \neq v$).
+  We claim that every $C_{i_3}$-neighbor $w$ of $u$ with $w \in V(P_{\mathrm{br}})$ equals~$v$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $w = z$, then $\{u, z\} \in E(C_{i_3}) \setminus E(C_{i_1})$ (by edge-disjointness), so $|E(A_1)| \ge 2$; replacing $A_1$ by the single-edge arc $(u, z)$ of $C_{i_3}$ and swapping the roles of $C_{i_1}$ and $C_{i_3}$ gives the valid bridge $(i_3, i_2, i_1, i_4, (u, z), A_2)$ of strictly smaller total length $1 + |E(A_2)|$.
+    \item If $w$ is an internal vertex of $A_1$, trimming $A_1$ to its $w$--$z$ subarc gives a valid bridge $(i_1, i_2, i_3, i_4, A_1[w \to z], A_2)$ of strictly smaller total length.
+    \item If $w$ is an internal vertex of $A_2$, replacing $A_1$ by the single-edge arc $(u, w)$ of $C_{i_3}$, swapping the roles of $C_{i_1}$ and $C_{i_3}$, and trimming $A_2$ to its $w$--$v$ subarc gives a valid bridge $(i_3, i_2, i_1, i_4, (u, w), A_2[w \to v])$ of total length $1 + |E(A_2[w \to v])| < |E(A_1)| + |E(A_2)|$.
+  \end{itemize}
+  By reversing the bridge, every $C_{i_4}$-neighbor $w$ of $v$ with $w \in V(P_{\mathrm{br}})$ equals~$u$.
+  Setting $L = N_{C_{i_3}}(u) \setminus \{v\}$ and $R = N_{C_{i_4}}(v) \setminus \{u\}$, we have $|L| \ge 1$, $|R| \ge 1$, and $|L| + |R| \ge 3$ (since $\{u, v\}$ cannot lie in both edge-disjoint cycles $C_{i_3}$ and $C_{i_4}$), so there exist distinct $u' \in L$ and $v' \in R$.
+  By the exclusion claim, $u', v' \notin V(P_{\mathrm{br}})$, so $u' - P_{\mathrm{br}} - v'$ together with $C_{i_1} - A_1$, $C_{i_2} - A_2$, $C_{i_3} - \{u, u'\}$, and $C_{i_4} - \{v, v'\}$ form $5$ pairwise edge-disjoint simple paths partitioning $\bigcup_{i=1}^4 E(C_i)$.
+
+  \item Partition the $s$ cycles into $\lfloor s/4 \rfloor$ blocks of~$4$ cycles plus a remainder of $r \in \{0, 1, 2, 3\}$ cycles.
+  Each block of~$4$ cycles uses at most~$5$ paths by~(3), and the remainder of size $r$ uses at most $0, 2, 3, 4$ paths for $r = 0, 1, 2, 3$ respectively by~(1)--(2).
+  In all cases the total number of paths is at most $5 \lfloor s/4 \rfloor + (r + \mathbf{1}_{r > 0}) = s + \lfloor (s + 3)/4 \rfloor$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Star absorption via alternating swap chains}\label{subsec:star-absorb}
+
+Given a path list $\cP$ in $G$ and a vertex $v \in V$, let $\mathrm{end}_{\cP}(v)$ denote the number of paths in $\cP$ having $v$ as an endpoint.
+For a vertex $a \in V$ and a subset $S \subseteq N_G(a)$, write $G - \mathrm{Star}(a, S)$ for the graph obtained from $G$ by deleting the star edges $\{\{a, w\} : w \in S\}$.
+
+\begin{lemma}[Star absorption]\label{lem:star-absorb}
+Let $G$ be a finite simple graph, $a \in V$, and $S \subseteq N_G(a)$.
+Suppose $\cP$ is a path decomposition of $G - \mathrm{Star}(a, S)$ such that every $G$-neighbor $v \in N_G(a)$ satisfies $\mathrm{end}_{\cP}(v) \ge 1$.
+Then $G$ admits a path decomposition $\cP'$ with
+\[
+  |\cP'| \le |\cP| + \left\lfloor \frac{\lfloor |S|/2 \rfloor + 3}{4} \right\rfloor.
+\]
+\end{lemma}
+
+\begin{proof}
+We absorb the star edges in two phases via oriented prefix-reversal swaps (following Fan's edge-switching method~\cite{Fan2002,Fan2005}), maintaining a path-and-cycle decomposition and an orbit invariant verified in full in Lean~4 (Table~\ref{tab:lean-map}).
+
+\emph{Prefix-reversal swaps and the orbit invariant.}
+Let $R \subseteq S$ be the currently unabsorbed star neighbors and $\cQ$ be a path decomposition of $G - \mathrm{Star}(a, R)$.
+Given $b \in N_G(a)$ with $\{b, a\} \notin E(\cQ)$ and a path $P \in \cQ$ having $b$ as an endpoint, orient $P$ starting from~$b$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If $a \notin V(P)$, appending $\{b, a\}$ at $b$ replaces $P$ by a longer simple path, absorbing $\{b, a\}$ while decreasing $\mathrm{end}_{\cQ}(b)$ by~$1$, increasing $\mathrm{end}_{\cQ}(a)$ by~$1$, and leaving all other endpoint counts and $|\cQ|$ unchanged.
+  \item If $a \in V(P)$, let $b_{\mathrm{pred}}$ be the immediate predecessor of $a$ along $P$ oriented from $b$ (so $\{b_{\mathrm{pred}}, a\} \in E(P)$ lies on the $b$-side of~$a$).
+  Note that $b_{\mathrm{pred}} \neq b$ since $\{b, a\} \notin E(P)$.
+  Reversing the subpath of $P$ from $b$ to $b_{\mathrm{pred}}$ and replacing $\{b_{\mathrm{pred}}, a\}$ with $\{b, a\}$ turns $P = (b - \cdots - b_{\mathrm{pred}} - a - \cdots - c)$ into the simple path $P_{\mathrm{swap}} = (b_{\mathrm{pred}} - \cdots - b - a - \cdots - c)$ (which remains a simple path even when $c = a$, i.e., when $a$ is the other endpoint of~$P$).
+  This single prefix-reversal swap inserts $\{b, a\}$, frees $\{b_{\mathrm{pred}}, a\}$, decreases $\mathrm{end}_{\cQ}(b)$ by~$1$, increases $\mathrm{end}_{\cQ}(b_{\mathrm{pred}})$ by~$1$, and leaves $|\cQ|$ and all other endpoint counts unchanged.
+  Alternatively, when $c = a$ and cycle closure is permitted, adding $\{b, a\}$ to $P$ closes $P \cup \{\{b, a\}\}$ into a simple cycle through~$a$, removing $P$ from $\cQ$ (decreasing $|\cQ|$ by~$1$ and increasing the cycle count $|\cC|$ by~$1$).
+\end{itemize}
+For any vertex $v \in V$, define the \emph{predecessor-orbit map} $\pi_{\cQ}(v)$ to be the unique endpoint $u$ of the unique path $P \in \cQ$ containing $\{v, a\}$ on the $v$-side of~$a$ if $a$ is an internal vertex of~$P$, and undefined if $\{v, a\} \notin E(\cQ)$ or $a$ is an endpoint of~$P$.
+Note that whenever a path $P \in \cQ$ with endpoint $b$ visits $a$ internally with $b$-side predecessor $b_{\mathrm{pred}}$, we have $\pi_{\cQ}(b_{\mathrm{pred}}) = b$.
+We maintain the \emph{good-orbit invariant} $\mathcal{O}(a, R, \cQ)$: no vertex $v$ with $\mathrm{end}_{\cQ}(v) = 0$ can reach any unabsorbed vertex $u \in R$ by iterating $\pi_{\cQ}$.
+Initially $\mathcal{O}(a, S, \cP)$ holds vacuously for every $G$-neighbor of~$a$ because $\mathrm{end}_{\cP}(v) \ge 1$ for all $v \in N_G(a)$ (and for non-neighbors $\pi_{\cP}(v)$ is undefined).
+
+\emph{Swap chains, deterministic traces, and orbit preservation.}
+Fix a decomposition $\cQ$ of $G - \mathrm{Star}(a, R)$ and a mode (cycles forbidden or cycles allowed).
+A \emph{valid swap chain} from $b_0 \in N_G(a)$ with $\{b_0, a\} \notin E(\cQ)$ consists of a sequence of distinct vertices $L = (b_0, b_1, \dots, b_t)$ and paths $P_0, \dots, P_t \in \cQ$ such that $b_i$ is an endpoint of $P_i$, for each $0 \le i < t$ we have $a \in V(P_i)$ (and $a$ is not an endpoint of $P_i$ when cycles are allowed) with $b_i$-side predecessor $b_{i+1} = (b_i)_{\mathrm{pred}}$, and at the terminal step either $a \notin V(P_t)$ (path extension) or, when cycles are allowed, $a$ is the opposite endpoint of $P_t$ (cycle closure).
+Notice that when cycles are forbidden, if $a$ is the opposite endpoint of $P_i$, the prefix-reversal swap is still valid and the chain continues through $b_{i+1} = (b_i)_{\mathrm{pred}}$.
+
+To find such a chain on the \emph{fixed} decomposition $\cQ$, fix a deterministic selector choosing one path $P_v \in \cQ$ with endpoint $v$ whenever $\mathrm{end}_{\cQ}(v) \ge 1$.
+Starting from any pair $(b_0, P_0)$ with $\{b_0, a\} \notin E(\cQ)$ and $P_0 \in \cQ$ ending at $b_0$, generate the deterministic trace $b_{i+1} = (b_i)_{\mathrm{pred}}$ on $P_i$ and $P_{i+1} = P_{b_{i+1}}$ until either $a \notin V(P_i)$, or cycles are allowed and $a$ is the opposite endpoint of $P_i$, or $\mathrm{end}_{\cQ}(b_{i+1}) = 0$.
+No vertex can ever repeat along this trace ($b_{i+1} \notin \{b_0, \dots, b_i\}$):
+first, $b_{i+1} \neq b_0$ because $\{b_{i+1}, a\} \in E(P_i) \subseteq E(\cQ)$ whereas $\{b_0, a\} \notin E(\cQ)$;
+second, if $b_{i+1} = b_{j+1}$ for some $0 \le j < i$, then $\{b_{i+1}, a\} \in E(P_i) \cap E(P_j)$ forces $P_i = P_j$ by edge-disjointness of $\cQ$, and because $P_i$ is simple its two orientations yield distinct predecessors of~$a$, forcing $b_i = b_j$ and contradicting the distinctness of $b_0, \dots, b_i$.
+Since $V$ is finite, every deterministic trace from $(b_0, P_0)$ either produces a valid swap chain $L = (b_0, \dots, b_t)$ or stalls at a vertex $b_{\mathrm{term}} = (b_t)_{\mathrm{pred}}$ with $\mathrm{end}_{\cQ}(b_{\mathrm{term}}) = 0$ and $\{b_{\mathrm{term}}, a\} \in E(\cQ)$.
+Moreover, because each step $b_i \mapsto b_{i+1}$ is uniquely invertible from $b_{i+1}$ (via edge-disjointness and simplicity) and $P_{b_{i+1}}$ is deterministically chosen for $i \ge 0$, two stalled traces starting from distinct pairs $(b_0, P_0) \neq (b'_0, P'_0)$ with $\{b_0, a\}, \{b'_0, a\} \notin E(\cQ)$ must terminate at distinct vertices $b_{\mathrm{term}} \neq b'_{\mathrm{term}}$.
+
+Executing a valid swap chain $L = (b_0, \dots, b_t)$ sequentially by prefix-reversal swaps from $b_0$ to $b_t$ (finishing with extension or cycle closure at $b_t$) yields a decomposition $\cQ'$ of $G - \mathrm{Star}(a, R \setminus \{b_0\})$ (plus one cycle through~$a$ if closed) with $\mathrm{end}_{\cQ'}(b_0) = \mathrm{end}_{\cQ}(b_0) - 1$, $\mathrm{end}_{\cQ'}(a) = \mathrm{end}_{\cQ}(a) \pm 1$, and $\mathrm{end}_{\cQ'}(v) = \mathrm{end}_{\cQ}(v)$ for all $v \notin \{a, b_0\}$.
+Crucially, for every $v \notin L$ the path in $\cQ$ containing $\{v, a\}$ (if any) and its $v$-side orientation are unchanged, so $\pi_{\cQ'}(v) = \pi_{\cQ}(v)$, whereas for every $v \in L$ either $\pi_{\cQ'}(v)$ is undefined or $\pi_{\cQ'}(v) \in L$.
+Hence $L$ is forward-invariant under $\pi_{\cQ'}$, and $\mathcal{O}(a, R \setminus \{b_0\}, \cQ')$ is preserved:
+every $b_i$ with $i \ge 1$ has $\{b_i, a\} \in E(\cQ)$ and therefore lies outside $R$, so $L \cap (R \setminus \{b_0\}) = \varnothing$; thus any $\pi_{\cQ'}$-orbit from a vertex $z$ with $\mathrm{end}_{\cQ'}(z) = 0$ to some $u \in R \setminus \{b_0\}$ must avoid $L$ completely, so $\pi_{\cQ'} = \pi_{\cQ}$ along the entire orbit and $z \notin \{a, b_0\}$ gives $\mathrm{end}_{\cQ}(z) = \mathrm{end}_{\cQ'}(z) = 0$, contradicting $\mathcal{O}(a, R, \cQ)$.
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Pure path-absorption phase (cycles forbidden).}
+  While $|R| > \lfloor |S|/2 \rfloor$, we claim there exists a cycle-free valid swap chain from some $x \in R$.
+  Suppose not.
+  Then for each $x \in R$, the deterministic trace starting from $(x, P_x)$ stalls at a vertex $b_{\mathrm{term}}(x)$ with $\mathrm{end}_{\cQ}(b_{\mathrm{term}}(x)) = 0$ and $\{b_{\mathrm{term}}(x), a\} \in E(\cQ)$.
+  Since every vertex of $R$ and $N_G(a) \setminus S$ retains $\mathrm{end}_{\cQ} \ge 1$, we have $b_{\mathrm{term}}(x) \in Z = \{v \in S \setminus R : \mathrm{end}_{\cQ}(v) = 0\}$.
+  By the injectivity of stalled deterministic traces established above, $x \mapsto b_{\mathrm{term}}(x)$ injects $R$ into $Z$, giving $|R| \le |Z| \le |S| - |R|$, i.e., $|R| \le \lfloor |S|/2 \rfloor$, a contradiction.
+  Iterating this phase yields a remainder $R_{\mathrm{rem}} \subseteq S$ with $|R_{\mathrm{rem}}| \le \lfloor |S|/2 \rfloor$ and a path decomposition $\cQ_0$ of $G - \mathrm{Star}(a, R_{\mathrm{rem}})$ with $|\cQ_0| \le |\cP|$ satisfying $\mathcal{O}(a, R_{\mathrm{rem}}, \cQ_0)$.
+
+  \item \emph{Cycle-allowed absorption phase.}
+  Starting from $(R_{\mathrm{rem}}, \cQ_0, \cC_0 = \varnothing)$, we absorb the elements of $R_{\mathrm{rem}}$ one by one while maintaining $\mathcal{O}(a, R, \cQ)$.
+  For any $x \in R_{\mathrm{rem}}$, run the deterministic trace from $(x, P_x)$ with cycle closure enabled (closure occurs only when $a$ is the opposite endpoint of the current path).
+  The trace cannot stall at a vertex $b_{\mathrm{term}}$ with $\mathrm{end}_{\cQ}(b_{\mathrm{term}}) = 0$: if it did, then at every step $i$ of the trace, $a$ would be an \emph{internal} vertex of $P_i$, giving $\pi_{\cQ}(b_{i+1}) = b_i$ for all $i$ and hence a $\pi_{\cQ}$-orbit from $b_{\mathrm{term}}$ to $x \in R_{\mathrm{rem}}$, contradicting $\mathcal{O}(a, R, \cQ)$.
+  Thus every $x \in R_{\mathrm{rem}}$ yields a valid swap chain whose execution either absorbs $\{x, a\}$ into a path (keeping $|\cQ|$ and $|\cC|$ unchanged) or converts one path of $\cQ$ together with $\{x, a\}$ into one simple cycle through~$a$ (decreasing $|\cQ|$ by~$1$ and increasing $|\cC|$ by~$1$).
+  Upon exhausting $R_{\mathrm{rem}}$, we obtain edge-disjoint paths $\cP_{\mathrm{fin}}$ and edge-disjoint cycles $\cC$ all containing~$a$ with $|\cP_{\mathrm{fin}}| + |\cC| \le |\cQ_0| \le |\cP|$ and $|\cC| \le |R_{\mathrm{rem}}| \le \lfloor |S|/2 \rfloor$.
+\end{enumerate}
+Finally, applying Lemma~\ref{lem:cycle-star}(4) to $\cC$ decomposes $\bigcup_{C \in \cC} E(C)$ into at most $|\cC| + \lfloor(|\cC| + 3)/4\rfloor$ simple paths, which together with $\cP_{\mathrm{fin}}$ form a path decomposition $\cP'$ of $G$ of size
+\[
+  |\cP'|
+  \le |\cP_{\mathrm{fin}}| + |\cC| + \left\lfloor \frac{|\cC| + 3}{4} \right\rfloor
+  \le |\cP| + \left\lfloor \frac{\lfloor |S|/2 \rfloor + 3}{4} \right\rfloor. \qedhere
+\]
+\end{proof}
+
+\subsection{Self-contained proof of Theorem~\ref{thm:dean-kouider}}\label{subsec:dk-proof}
+
+For any finite simple graph $G$, let $G[W(G)]$ be the subgraph induced by the positive even-degree vertices $W(G)$.
+Partition $W(G)$ into
+\[
+  W_0(G) = \{v \in W(G) : d_{G[W(G)]}(v) = 0\},
+  \qquad
+  W_+(G) = \{v \in W(G) : d_{G[W(G)]}(v) > 0\},
+\]
+with $g_0(G) = |W_0(G)|$, $g_+(G) = |W_+(G)|$, and $g_0(G) + g_+(G) = g(G)$.
+Define the Dean--Kouider potential
+\[
+  \Psi(G) = \left\lfloor \frac{u(G)}{2} \right\rfloor + \left\lfloor \frac{3 g_0(G) + 4 g_+(G)}{6} \right\rfloor.
+\]
+Clearly $3 g_0(G) + 4 g_+(G) \le 4(g_0(G) + g_+(G)) = 4 g(G)$, so $\Psi(G) \le \lfloor u(G)/2 \rfloor + \lfloor 2g(G)/3 \rfloor$.
+Theorem~\ref{thm:dean-kouider} therefore follows from the sharper bound $p(G) \le \Psi(G)$.
+
+\begin{proposition}[Weighted Dean--Kouider bound]\label{prop:dk-psi}
+Every finite simple graph $G$ admits a path decomposition of size at most $\Psi(G)$.
+\end{proposition}
+
+\begin{proof}
+We establish the bound through four stages, matching the hierarchy formalized in Lean~4 (Table~\ref{tab:lean-map}).
+Throughout, we use Fan's \emph{set-absorption criterion}~\cite[Lemma~3.3]{Fan2005}: given $v \in V$, $S \subseteq N_G(v)$, $H = G - \mathrm{Star}(v, S)$, and a path decomposition $\cP$ of~$H$, if
+\[
+  \bigl|\{z \in N_H(v) : \mathrm{end}_{\cP}(z) = 0\}\bigr| < \sum_{w \in S} \mathrm{end}_{\cP}(w),
+\]
+then there exists $w \in S$ such that $\{v, w\}$ can be absorbed toward~$v$ with zero extra paths (yielding a path decomposition $\cP'$ of $H + \{v, w\}$ with $|\cP'| = |\cP|$, $\mathrm{end}_{\cP'}(v) = \mathrm{end}_{\cP}(v) + 1$, $\mathrm{end}_{\cP'}(w) = \mathrm{end}_{\cP}(w) - 1$, and all other endpoint counts unchanged).
+Indeed, if no pair $(w, P)$ with $w \in S$ and $P \in \cP$ ending at $w$ admits a cycle-free valid swap chain toward~$v$, then the stalled deterministic traces of Lemma~\ref{lem:star-absorb} inject all $\sum_{w \in S} \mathrm{end}_{\cP}(w)$ such pairs $(w, P)$ into $\{z \in N_H(v) : \mathrm{end}_{\cP}(z) = 0\}$, contradicting the strict inequality.
+Specializing to $S = \{w\}$ yields \emph{single-edge Fan absorption}~\cite[Lemma~3.4]{Fan2005}: an edge $\{v, w\}$ can be absorbed toward~$v$ with zero extra paths whenever $|\{z \in N_{G - \{v, w\}}(v) : \mathrm{end}_{\cP}(z) = 0\}| < \mathrm{end}_{\cP}(w)$, increasing $\mathrm{end}(v)$ by~$1$ and decreasing $\mathrm{end}(w)$ by~$1$.
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Lov\'{a}sz base cases.}
+  First, if $g(G) \le 1$, then $p(G) \le \lfloor u(G)/2 \rfloor$ by strong induction on the measure $\mu(G) = 3|E(G)| - |V_{\mathrm{noniso}}(G)|$ (where $V_{\mathrm{noniso}}(G) = U(G) \cup W(G)$, so $\mu(G) \ge 0$ with $\mu(G) = 0 \iff E(G) = \varnothing$):
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $W(G) = \{w\}$, pick a neighbor $v \in N_G(w)$ (necessarily odd) and set $H = G - \{v, w\}$. Then $\mu(H) \le \mu(G) - 1$, $W(H) \subseteq \{v\}$ has size at most~$1$, and $u(H) = u(G)$. In $H$, every neighbor of $v$ has odd degree (hence $\mathrm{end} \ge 1$, giving $0$ zero-endpoint neighbors of~$v$) while $w$ has odd degree (hence $\mathrm{end}(w) \ge 1 > 0$), so single-edge Fan absorption restores $\{v, w\}$ toward~$v$ with zero extra paths.
+    \item If $W(G) = \varnothing$ and $E(G) \neq \varnothing$, pick any edge $\{a, b\} \in E(G)$ (both $a, b$ odd) and set $H = G - \{a, b\}$, so $u(H) = u(G) - 2$. If $d_G(a) = 1$ or $d_G(b) = 1$, then $g(H) \le 1$ and $\mu(H) \le \mu(G) - 1$; adding $\{a, b\}$ as a single-edge path to an inductive decomposition of $H$ gives at most $\lfloor (u(G) - 2)/2 \rfloor + 1 = \lfloor u(G)/2 \rfloor$ paths. Otherwise $d_G(a) \ge 3$ and $d_G(b) \ge 3$, so $|V_{\mathrm{noniso}}(H)| = |V_{\mathrm{noniso}}(G)|$ and $\mu(H) = \mu(G) - 3$; attaching a fresh pendant edge at $a$ produces $H'$ with $W(H') = \{b\}$, $u(H') = u(G)$, and $\mu(H') = \mu(H) + 3 - 1 = \mu(G) - 1 < \mu(G)$. Stripping the pendant edge from an inductive decomposition of $H'$ either drops the path count by~$1$ (letting us add $\{a, b\}$ directly) or leaves $\mathrm{end}(a) \ge 1$ while every neighbor of $b$ in $H$ other than $a$ is odd (hence $b$ has $0$ zero-endpoint neighbors in $H$ while $\mathrm{end}(a) \ge 1 > 0$), so single-edge Fan absorption restores $\{b, a\}$ toward~$b$ within $\lfloor u(G)/2 \rfloor$ paths.
+  \end{itemize}
+  Second, if $W(G)$ is an independent set ($g_+(G) = 0$), then $p(G) \le \lfloor u(G)/2 \rfloor + \lfloor g(G)/2 \rfloor = \Psi(G)$ by induction on $|E(G)|$: if $g(G) \le 1$ the preceding bound applies; otherwise pick an odd-degree vertex $v$ adjacent to some $w \in W(G)$, let $S = N_G(v) \cap W(G)$, and set $H = G - \mathrm{Star}(v, S)$. Every $w \in S$ becomes odd in $H$ and $W(H)$ remains independent, while deleting $\mathrm{Star}(v, S)$ does not increase the budget $\lfloor u/2 \rfloor + \lfloor g/2 \rfloor$: for even $|S| = 2k$ we have $u(H) = u(G) + 2k$ and $g(H) \le g(G) - 2k$, and for odd $|S| = 2k + 1$ ($v$ becomes even or isolated) we have $u(H) = u(G) + 2k$ and $g(H) \le g(G) - 2k$ (strictly smaller when $v$ becomes isolated). Applying the induction hypothesis to $H$, every neighbor of $v$ in $H$ and every $w \in S$ is odd (so $\mathrm{end} \ge 1$); iterating the set-absorption criterion toward~$v$ absorbs a subset $B \subseteq S$ with $|B| \ge \lceil |S|/2 \rceil$ (raising $\mathrm{end}(v)$ to at least $|B| \ge |S \setminus B|$), and each remaining edge $\{w, v\}$ ($w \in S \setminus B$) is then absorbed toward~$w$ by single-edge Fan absorption (since $W(G)$ is independent, every neighbor of $w$ outside $v$ is odd and retains $\mathrm{end} \ge 1$, giving $0 < \mathrm{end}(v)$ at every step).
+
+  \item \emph{Pyber's even-cycle-free bound.}
+  If $G[W(G)]$ contains no cycle (i.e., $G[W(G)]$ is a forest), then $p(G) \le \lfloor u(G)/2 \rfloor + \lfloor g(G)/2 \rfloor \le \Psi(G)$ by induction on $|E(G)|$.
+  If $W_+(G) = \varnothing$, Stage~1 applies.
+  Otherwise the forest $G[W(G)]$ has a leaf $v \in W_+(G)$ with a unique neighbor $w \in W(G)$; in $H = G - \{v, w\}$, both $v$ and $w$ become odd (so $u(H) = u(G) + 2$, $g(H) = g(G) - 2$, and $G[W(H)]$ remains acyclic), every neighbor of $v$ in $H$ is odd (giving $0$ zero-endpoint neighbors of~$v$), and $w$ is odd (giving $\mathrm{end}(w) \ge 1 > 0$).
+  Applying the induction hypothesis to $H$ and absorbing $\{v, w\}$ toward~$v$ by single-edge Fan absorption preserves the bound $\lfloor u(G)/2 \rfloor + \lfloor g(G)/2 \rfloor$.
+
+  \item \emph{Feedback sets and $\Delta(G[W(G)]) \le 3$.}
+  If every vertex of $W(G)$ has degree~$0$ or~$2$ in $G[W(G)]$, then $G[W_+(G)]$ is a disjoint union of cycles of length at least~$3$, so choosing one vertex per cycle yields a feedback vertex set $S \subseteq W_+(G)$ with $3|S| \le g_+(G)$ hitting every cycle of $G[W(G)]$.
+  Attaching a fresh pendant vertex to each $x \in S$ turns $S$ into odd-degree vertices and makes the remaining even subgraph acyclic.
+  Applying Stage~2 and stripping the pendant edges produces a path decomposition of $G$ of size at most
+  \[
+    \left\lfloor \frac{u(G) + 2|S|}{2} \right\rfloor + \left\lfloor \frac{g_0(G) + (g_+(G) - |S|)}{2} \right\rfloor
+    \le \left\lfloor \frac{u(G)}{2} \right\rfloor + \left\lfloor \frac{3 g_0(G) + 4 g_+(G)}{6} \right\rfloor
+    = \Psi(G),
+  \]
+  since $2|S| + (g_+(G) - |S|) = g_+(G) + |S| \le \frac{4}{3} g_+(G)$.
+  Extending this by induction on $|E(G)|$ handles every graph with $\Delta(G[W(G)]) \le 3$: a vertex of $W$-degree~$1$ is handled by single-edge deletion and absorption as in Stage~2, while a vertex $x \in W(G)$ of $W$-degree~$3$ (with $S = \{w_1, w_2, w_3\}$) is handled by deleting $\mathrm{Star}(x, S)$ (so $x$ and $w_1, w_2, w_3$ all become odd, dropping $g_+$ by at least~$4$ and raising $u$ by~$4$, which satisfies $\Psi(H) \le \Psi(G)$). In $H$, $x$ and every $z \in N_G(x)$ are odd ($\mathrm{end} \ge 1$). Applying the set-absorption criterion twice toward~$x$ (first $0 < 3 \le \sum_{i=1}^3 \mathrm{end}(w_i)$, then at most $1 < 2 \le \sum_{w \in S \setminus \{w_a\}} \mathrm{end}(w)$) absorbs two edges toward~$x$ and raises $\mathrm{end}(x)$ from $\ge 1$ to $\ge 3$. For the remaining leaf $w_c$, every odd neighbor has $\mathrm{end} \ge 1$, so its zero-endpoint neighbors lie in $N_{G[W]}(w_c) \setminus \{x\}$ (at most $3 - 1 = 2 < 3 \le \mathrm{end}(x)$); single-edge Fan absorption toward~$w_c$ then restores $\{w_c, x\}$ with zero extra paths.
+
+  \item \emph{General induction on $g(G)$.}
+  Proceed by strong induction on $g(G) = |W(G)|$, following a strict priority order:
+  if $\Delta(G[W(G)]) \le 3$, apply Stage~3; otherwise, check first whether there exists $x \in W(G)$ with $s = d_{G[W(G)]}(x) \ge 5$ and $s \neq 10$; next check whether there exists $x \in W(G)$ with $s = 10$; otherwise $\Delta(G[W(G)]) = 4$ and pick $x \in W(G)$ with $s = 4$.
+  In every case, write $S = N_G(x) \cap W(G)$ ($|S| = s$) and $G' = G - \mathrm{Star}(x, S)$.
+  Because every $G$-neighbor of $x$ outside $S$ already has odd degree in $G$, deleting $\mathrm{Star}(x, S)$ makes every $G$-neighbor of $x$ odd in $G'$, guaranteeing $\mathrm{end}_{\cP'}(v) \ge 1$ in any path decomposition $\cP'$ of $G'$, while strictly decreasing $g(G)$.
+  Let $t \ge 0$ denote the number of vertices in $W_+(G) \setminus (\{x\} \cup S)$ whose $W$-degree drops to~$0$ in $G'$.
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Subcase $s \ge 5$ and $s \neq 10$.}
+    If $s = 2k$ is even ($k \ge 3$, $k \neq 5$), let $\delta = \mathbf{1}_{d_{G'}(x) > 0} \in \{0, 1\}$.
+    Then $u(G') = u(G) + 2k$, $g_+(G') = g_+(G) - 2k - 1 - t$, and $g_0(G') = g_0(G) + t + \delta$, so
+    \[
+      3 g_0(G') + 4 g_+(G') = 3 g_0(G) + 4 g_+(G) - 8k - 4 - t + 3\delta \le 3 g_0(G) + 4 g_+(G) - 8k - 1.
+    \]
+    Since $6\bigl(k + \lfloor(k+3)/4\rfloor\bigr) \le 8k + 1$ for all $k \ge 3$ with $k \neq 5$, we obtain $\Psi(G') + \lfloor(\lfloor s/2 \rfloor + 3)/4\rfloor \le \Psi(G)$.
+    If $s = 2k + 1$ is odd ($k \ge 2$), both $x$ and all vertices of $S$ become odd, so $u(G') = u(G) + 2k + 2$, $g_+(G') = g_+(G) - 2k - 2 - t$, and $g_0(G') = g_0(G) + t$, whence
+    \[
+      3 g_0(G') + 4 g_+(G') = 3 g_0(G) + 4 g_+(G) - 8k - 8 - t \le 3 g_0(G) + 4 g_+(G) - 8k - 8.
+    \]
+    Since $6\bigl(k + 1 + \lfloor(k+3)/4\rfloor\bigr) \le 8k + 8$ for all $k \ge 2$, again $\Psi(G') + \lfloor(\lfloor s/2 \rfloor + 3)/4\rfloor \le \Psi(G)$.
+    Applying the induction hypothesis to $G'$ and restoring $\mathrm{Star}(x, S)$ via Lemma~\ref{lem:star-absorb} yields $p(G) \le \Psi(G)$.
+
+    \item \emph{Subcase $s = 10$.}
+    Here $\lfloor(\lfloor 10/2 \rfloor + 3)/4\rfloor = 2$.
+    If $\Psi(G') + 2 \le \Psi(G)$, Lemma~\ref{lem:star-absorb} finishes immediately.
+    Otherwise, the exact count $3 g_0(G') + 4 g_+(G') = 3 g_0(G) + 4 g_+(G) - 44 - t + 3\delta$ forces $\delta = 1$ (so $d_{G'}(x) > 0$), $t = 0$, and $(3 g_0(G) + 4 g_+(G)) \equiv 5 \pmod 6$.
+    Picking any $y \in S$, deleting the $9$-star $\mathrm{Star}(x, S \setminus \{y\})$, and attaching a fresh pendant edge at $y$ yields a graph $G''$ with $g(G'') < g(G)$ and $\Psi(G'') + 1 = \Psi(G)$.
+    By the induction hypothesis $G''$ decomposes into at most $\Psi(G'')$ paths; stripping the pendant edge (and splitting a path through~$y$ if stripping drops the path count by~$1$ and leaves $\mathrm{end}(y) = 0$) produces a path decomposition of $G - \mathrm{Star}(x, S \setminus \{y\})$ of size at most $\Psi(G'')$ with $\mathrm{end}(v) \ge 1$ for every $v \in N_G(x)$.
+    Absorbing the $9$-star by Lemma~\ref{lem:star-absorb} adds at most $\lfloor(\lfloor 9/2 \rfloor + 3)/4\rfloor = 1$ path, giving $p(G) \le \Psi(G'') + 1 = \Psi(G)$.
+
+    \item \emph{Subcase $\Delta(G[W(G)]) = 4$.}
+    Here $s = 4$ and $\lfloor(\lfloor 4/2 \rfloor + 3)/4\rfloor = 1$.
+    If $\Psi(G') + 1 \le \Psi(G)$, Lemma~\ref{lem:star-absorb} finishes immediately.
+    Otherwise, $3 g_0(G') + 4 g_+(G') = 3 g_0(G) + 4 g_+(G) - 20 - t + 3\delta$ forces $\delta = 1$ ($d_{G'}(x) > 0$), $t = 0$, and $(3 g_0(G) + 4 g_+(G)) \equiv 5 \pmod 6$.
+    Write $S = \{w_1, w_2, w_3, w_4\}$.
+    We attach a fresh pendant edge at $x$ (and, if $w_4$ has a neighbor $y \in W_+(G')$, a second fresh pendant edge at~$y$), obtaining a graph $G''$ with $g(G'') < g(G)$ and $\Psi(G'') \le \Psi(G)$.
+    Strip the pendant edge(s) from an inductive decomposition of $G''$:
+    if stripping drops the path count by at least~$1$, then Lemma~\ref{lem:star-absorb} restores $\mathrm{Star}(x, S)$ at cost at most~$1$, staying within $\Psi(G)$.
+    Otherwise, the stripped decomposition $\cP'$ of $G'$ has $|\cP'| \le \Psi(G)$ and satisfies $\mathrm{end}_{\cP'}(x) \ge 1$; since $d_{G'}(x)$ is even, $\mathrm{end}_{\cP'}(x)$ is even and therefore $\mathrm{end}_{\cP'}(x) \ge 2$.
+    Moreover, either $w_4$ has an even neighbor $y \notin \{x\} \cup S$ with $\mathrm{end}_{\cP'}(y) \ge 1$, or $N_{G[W]}(w_4) \subseteq \{x\} \cup S$.
+    We then absorb $\mathrm{Star}(x, S)$ with \emph{zero} extra paths in four sequential Fan absorption steps (see Table~\ref{tab:lean-map}):
+    \begin{enumerate}[label=(\roman*), leftmargin=1.8em]
+      \item Absorb $\{x, w_1\}$ toward~$x$ via single-edge Fan absorption: every neighbor of $x$ in $G'$ is odd (so $x$ has $0$ zero-endpoint neighbors) while $w_1$ is odd, giving $0 < 1 \le \mathrm{end}(w_1)$. This raises $\mathrm{end}(x)$ from $\ge 2$ to $\ge 3$ and leaves at most one zero-endpoint neighbor ($w_1$) of~$x$.
+      \item Apply the set-absorption criterion to $\{w_2, w_3\}$ toward~$x$: $x$ has at most~$1$ zero-endpoint neighbor while $\mathrm{end}(w_2) + \mathrm{end}(w_3) \ge 2 > 1$, so one edge $\{x, w_{\mathrm{pick}}\}$ ($w_{\mathrm{pick}} \in \{w_2, w_3\}$) is absorbed toward~$x$, raising $\mathrm{end}(x)$ to at least~$4$. Let $w_{\mathrm{rem}}$ be the remaining vertex of $\{w_2, w_3\}$.
+      \item Absorb $\{w_{\mathrm{rem}}, x\}$ toward~$w_{\mathrm{rem}}$ via single-edge Fan absorption: every odd neighbor of $w_{\mathrm{rem}}$ retains $\mathrm{end} \ge 1$, so its zero-endpoint neighbors lie in $N_{G[W]}(w_{\mathrm{rem}}) \setminus \{x\}$, which has size at most $4 - 1 = 3 < 4 \le \mathrm{end}(x)$. This raises $\mathrm{end}(w_{\mathrm{rem}})$ to at least~$2$ and lowers $\mathrm{end}(x)$ to at least~$3$.
+      \item Absorb $\{w_4, x\}$ toward~$w_4$ via single-edge Fan absorption: any zero-endpoint neighbor of $w_4$ lies in $N_{G[W]}(w_4) \setminus \{x, w_{\mathrm{rem}}\}$ (since $\mathrm{end}(w_{\mathrm{rem}}) \ge 2$ and all odd neighbors retain $\mathrm{end} \ge 1$). If $w_4$ has an even neighbor $y \notin \{x\} \cup S$ with $\mathrm{end}(y) \ge 1$, then $y$ is also excluded, leaving at most $4 - 2 = 2$ zero-endpoint neighbors; otherwise $N_{G[W]}(w_4) \subseteq \{x\} \cup S$, so the zero-endpoint neighbors of $w_4$ lie inside $\{w_1, w_{\mathrm{pick}}\}$, again of size at most~$2$. In both cases we have $2 < 3 \le \mathrm{end}(x)$.
+    \end{enumerate}
+    This gives $p(G) \le |\cP'| \le \Psi(G)$. \qedhere
+  \end{itemize}
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Linear Dean--Kouider inequality]\label{cor:dk-linear}
+Every finite simple graph $G$ satisfies
+\[
+  6\, p(G) \le 4\bigl(u(G) + g(G)\bigr) - u(G).
+\]
+\end{corollary}
+
+\begin{proof}
+Multiplying Theorem~\ref{thm:dean-kouider} by~$6$ gives $6\, p(G) \le 6\lfloor u(G)/2 \rfloor + 6\lfloor 2 g(G)/3 \rfloor \le 3 u(G) + 4 g(G) = 4(u(G) + g(G)) - u(G)$.
+\end{proof}
+
+\section{Subset Deletion, Bernoulli Averaging, and Uniform Regular Bounds}\label{sec:subset}
+
+We now turn Theorem~\ref{thm:dean-kouider} and Lemma~\ref{lem:star-absorb} into a quantitative saving mechanism over arbitrary vertex subsets $I \subseteq V$.
+
+\subsection{Exact and general subset-deletion inequalities}\label{subsec:subset-del}
+
+For a finite simple graph $G$ and a vertex subset $I \subseteq V$, define:
+\begin{align*}
+  S_1(I) &= \{y \in W(G) \setminus I : |N_G(y) \cap I| = 1\}, \\
+  M_{\ge 2}(I) &= \bigl(U(G) \setminus I\bigr) \cup \{y \in W(G) \setminus I : |N_G(y) \cap I| \ge 2\}, \\
+  b_I(x) &= |N_G(x) \cap S_1(I)| \qquad (x \in I).
+\end{align*}
+Notice that every vertex $y \in S_1(I)$ has a unique neighbor $x \in I$, so $\sum_{x \in I} b_I(x) = |S_1(I)|$.
+
+\begin{proposition}[Exact subset deletion]\label{prop:subset-exact}
+Let $G$ be a finite simple graph on $n$ vertices and let $I \subseteq V$ satisfy the \emph{clean-neighborhood condition}: for every $x \in I$ and every $y \in N_G(x)$, we have $y \in S_1(I)$.
+Then
+\[
+  6\, p(G) + 4|I| + |S_1(I)| \le 4n + 6 \sum_{x \in I} \left\lfloor \frac{\lfloor b_I(x)/2 \rfloor + 3}{4} \right\rfloor.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $G_0 = G - E(I)$ be the graph obtained by deleting all edges incident to~$I$.
+By the clean-neighborhood condition, $I$ is an independent set, every edge incident to $I$ connects some $x \in I$ to a unique $y \in S_1(I)$, and no vertex of $U(G)$ or $W(G) \setminus (I \cup S_1(I))$ is incident to~$I$.
+Therefore:
+\begin{itemize}[leftmargin=1.5em]
+  \item every $x \in I$ is isolated in $G_0$, so $u(G_0) + g(G_0) \le n - |I|$;
+  \item every $y \in S_1(I)$ has $d_{G_0}(y) = d_G(y) - 1$, which is odd, so $S_1(I) \subseteq U(G_0)$ and hence $u(G_0) \ge |S_1(I)|$.
+\end{itemize}
+By Corollary~\ref{cor:dk-linear} applied to $G_0$, there is a path decomposition $\cP_0$ of $G_0$ with
+\[
+  6|\cP_0| \le 4(n - |I|) - |S_1(I)|.
+\]
+Now enumerate $I = \{x_1, \dots, x_r\}$ and restore the star at each $x_j$ sequentially (consisting of the $b_I(x_j)$ edges between $x_j$ and $N_G(x_j) \subseteq S_1(I)$).
+At step~$j$, every $y \in N_G(x_j)$ belongs to $S_1(I)$, so it has had no incident edge restored before step~$j$; thus its degree in the current graph $G_{j-1}$ equals $d_{G_0}(y)$, which is odd, guaranteeing $\mathrm{end}_{\cP_{j-1}}(y) \ge 1$ in the current path decomposition $\cP_{j-1}$ (every odd-degree vertex is an endpoint of an odd number of paths in any path decomposition).
+Applying Lemma~\ref{lem:star-absorb} at each $x_j$ restores all incident edges of $x_j$ at a cost of at most $\lfloor(\lfloor b_I(x_j)/2 \rfloor + 3)/4\rfloor$ additional paths.
+Summing over $j = 1, \dots, r$ gives
+\[
+  p(G) \le |\cP_0| + \sum_{x \in I} \left\lfloor \frac{\lfloor b_I(x)/2 \rfloor + 3}{4} \right\rfloor.
+\]
+Multiplying by~$6$ and combining with $6|\cP_0| \le 4(n - |I|) - |S_1(I)|$ yields the claimed inequality.
+\end{proof}
+
+\begin{proposition}[General subset deletion]\label{prop:subset-general}
+For every finite simple graph $G$ on $n$ vertices and every subset $I \subseteq V$,
+\[
+  24\, p(G) + |S_1(I)| \le 16n + 18|I| + 16|M_{\ge 2}(I)|.
+\]
+\end{proposition}
+
+\begin{proof}
+Partition $E(G)$ into two edge-disjoint spanning subgraphs $G = G_{\mathrm{clean}} \cup G_{\mathrm{bad}}$:
+\begin{itemize}[leftmargin=1.5em]
+  \item $G_{\mathrm{clean}}$ retains all edges of $G - E(I)$ together with all edges between $I$ and $S_1(I)$;
+  \item $G_{\mathrm{bad}}$ retains all remaining edges incident to $I$ (namely edges inside $I$, edges between $I$ and $U(G) \setminus I$, and edges between $I$ and $\{y \in W(G) \setminus I : |N_G(y) \cap I| \ge 2\}$).
+\end{itemize}
+In $G_{\mathrm{clean}}$, every vertex $y \in S_1(I)$ has the same degree as in $G$ (even and positive) and still has a unique neighbor in $I$, while every neighbor of $x \in I$ in $G_{\mathrm{clean}}$ lies in $S_1(I)$.
+Thus $I$ satisfies the clean-neighborhood condition in $G_{\mathrm{clean}}$, with $S_1^{G_{\mathrm{clean}}}(I) = S_1(I)$ and $b_I^{G_{\mathrm{clean}}}(x) = b_I(x)$.
+Applying Proposition~\ref{prop:subset-exact} to $G_{\mathrm{clean}}$ gives
+\[
+  6\, p(G_{\mathrm{clean}}) + 4|I| + |S_1(I)| \le 4n + 6 \sum_{x \in I} \left\lfloor \frac{\lfloor b_I(x)/2 \rfloor + 3}{4} \right\rfloor.
+\]
+For every natural number $b \in \N$, integer division satisfies $8\lfloor(\lfloor b/2 \rfloor + 3)/4\rfloor \le b + 6$ (indeed, $8\lfloor(\lfloor b/2\rfloor + 3)/4\rfloor \le 2(\lfloor b/2\rfloor + 3) \le b + 6$).
+Multiplying the display above by~$4$ and using $\sum_{x \in I} b_I(x) = |S_1(I)|$, we get
+\[
+  24\, p(G_{\mathrm{clean}}) + 16|I| + 4|S_1(I)|
+  \le 16n + 3 \sum_{x \in I} (b_I(x) + 6)
+  = 16n + 3|S_1(I)| + 18|I|,
+\]
+and hence
+\begin{equation}\label{eq:clean-part}
+  24\, p(G_{\mathrm{clean}}) + |S_1(I)| \le 16n + 2|I|.
+\end{equation}
+Meanwhile, every edge of $G_{\mathrm{bad}}$ has both endpoints in $I \cup M_{\ge 2}(I)$ (an edge incident to $I$ not meeting $S_1(I)$ has its other endpoint in $I$, $U(G) \setminus I$, or $\{y \in W(G) \setminus I : |N_G(y) \cap I| \ge 2\}$).
+Hence every non-isolated vertex of $G_{\mathrm{bad}}$ lies in $I \cup M_{\ge 2}(I)$, so $u(G_{\mathrm{bad}}) + g(G_{\mathrm{bad}}) \le |I| + |M_{\ge 2}(I)|$.
+Applying Corollary~\ref{cor:dk-linear} to $G_{\mathrm{bad}}$ yields $6\, p(G_{\mathrm{bad}}) \le 4(|I| + |M_{\ge 2}(I)|)$, so
+\begin{equation}\label{eq:bad-part}
+  24\, p(G_{\mathrm{bad}}) \le 16|I| + 16|M_{\ge 2}(I)|.
+\end{equation}
+By subadditivity $p(G) \le p(G_{\mathrm{clean}}) + p(G_{\mathrm{bad}})$, adding~\eqref{eq:clean-part} and~\eqref{eq:bad-part} gives
+\[
+  24\, p(G) + |S_1(I)| \le 16n + 18|I| + 16|M_{\ge 2}(I)|. \qedhere
+\]
+\end{proof}
+
+\subsection{Exact finite Bernoulli averaging and greedy packing}\label{subsec:bernoulli-packing}
+
+For any rational $p \in [0, 1] \cap \Q$, assign to each subset $I \subseteq V$ the exact rational Bernoulli weight
+\[
+  w_p(I) = p^{|I|} (1 - p)^{n - |I|} \ge 0.
+\]
+Standard binomial identities on the finite power set of~$V$ give
+$\sum_{I \subseteq V} w_p(I) = 1$,
+$\sum_{I \subseteq V} w_p(I)|I| = np$,
+and for each vertex $y \in W(G)$ of degree $d = d_G(y)$,
+\begin{align*}
+  \sum_{I \subseteq V} w_p(I) \mathbf{1}_{y \in S_1(I)}
+  &= d\, p (1 - p)^d, \\
+  \sum_{I \subseteq V} w_p(I) \mathbf{1}_{y \notin I,\; |N_G(y) \cap I| \ge 2}
+  &\le \sum_{I \subseteq V} w_p(I) \binom{|N_G(y) \cap I|}{2}
+   = \binom{d}{2} p^2.
+\end{align*}
+Here the second line uses the elementary inequality $\mathbf{1}_{k \ge 2} \le \binom{k}{2}$ for $k \in \N$ and linearity of expectation over unordered pairs $\{u, v\} \subseteq N_G(y)$, each of which is contained in $I$ with total weight~$p^2$.
+
+\begin{proposition}[Bernoulli subset-deletion bound]\label{prop:bernoulli}
+For every finite simple graph $G$ on $n$ vertices and every $p \in [0, 1] \cap \Q$,
+\[
+  24\, p(G)
+  \le 16n - \sum_{y \in W(G)} d_G(y)\, p(1 - p)^{d_G(y)} + 18np
+      + 16\left(u(G) + \sum_{y \in W(G)} \binom{d_G(y)}{2} p^2\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Multiply Proposition~\ref{prop:subset-general} by $w_p(I) \ge 0$, sum over all $I \subseteq V$, substitute the exact identities for $\sum w_p(I)$, $\sum w_p(I)|I|$, and $\sum w_p(I)|S_1(I)|$, and bound $\sum_{I \subseteq V} w_p(I)|M_{\ge 2}(I)| \le u(G) + \sum_{y \in W(G)} \binom{d_G(y)}{2} p^2$.
+\end{proof}
+
+For graphs of small maximum degree, we pair Proposition~\ref{prop:subset-exact} with a deterministic distance-$3$ packing.
+
+\begin{lemma}[Greedy distance-$3$ packing]\label{lem:packing}
+Let $G$ be a finite simple graph with $\Delta(G) \le D$, and let $S \subseteq V$.
+Then there exists $I \subseteq S$ such that $I$ is an independent set, the neighborhoods $\{N_G(x) : x \in I\}$ are pairwise disjoint, and
+\[
+  |S| \le (1 + D^2)|I|.
+\]
+\end{lemma}
+
+\begin{proof}
+Construct $I$ greedily by induction on $|S|$.
+If $S = \varnothing$, take $I = \varnothing$.
+Otherwise choose $x \in S$ and delete from $S$ its closed $2$-ball $B_2(x) = \{x\} \cup N_G(x) \cup \bigcup_{y \in N_G(x)} N_G(y)$.
+Notice that $x \in N_G(y)$ for every $y \in N_G(x)$, so each $y \in N_G(x)$ contributes at most $D - 1$ vertices outside $\{x\}$ to $\bigcup_{y \in N_G(x)} N_G(y)$; hence
+\[
+  |B_2(x)| \le 1 + D + D(D - 1) = 1 + D^2.
+\]
+Recursing on $S' = S \setminus B_2(x)$ produces $I' \subseteq S'$ with $|S'| \le (1 + D^2)|I'|$.
+Every vertex of $I'$ lies at distance at least~$3$ from $x$, so $I = \{x\} \cup I'$ is independent with pairwise disjoint neighborhoods and satisfies $|S| \le |B_2(x)| + |S'| \le (1 + D^2)(1 + |I'|) = (1 + D^2)|I|$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:regular}}\label{subsec:regular-proof}
+
+We assemble all three parts of Theorem~\ref{thm:regular}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:regular}]
+Let $G$ be a $d$-regular finite simple graph on $n$ vertices.
+
+\emph{Case 1: $d$ is odd.}
+Then $W(G) = \varnothing$ and $u(G) \le n$, so Theorem~\ref{thm:dean-kouider} (Lov\'{a}sz's odd-degree bound) gives $p(G) \le \lfloor n/2 \rfloor$, whence $3456\, p(G) \le 1728\, n \le 2303\, n$.
+
+\emph{Case 2: $d$ is even and $d \ge 36$.}
+Set $p = \frac{1}{36d} \in (0, 1] \cap \Q$, so $dp = \frac{1}{36}$ and $p \le \frac{1}{1296}$.
+Since $G$ is $d$-regular with even $d > 0$, we have $u(G) = 0$ and $W(G) = V$.
+By Bernoulli's inequality $(1 - p)^d \ge 1 - dp = \frac{35}{36}$, so for every $y \in V$,
+\[
+  d\, p(1 - p)^d \ge \frac{1}{36} \cdot \frac{35}{36} = \frac{35}{1296}.
+\]
+Furthermore, $\binom{d}{2} p^2 \le \frac{d^2}{2} p^2 = \frac{1}{2} (dp)^2 = \frac{1}{2592}$ and $18p \le \frac{18}{1296}$.
+Substituting these into Proposition~\ref{prop:bernoulli} gives
+\[
+  24\, p(G)
+  \le \left(16 - \frac{35}{1296} + \frac{18}{1296} + \frac{16}{2592}\right) n
+  = \left(16 - \frac{18}{2592}\right) n
+  = \frac{2303}{144}\, n.
+\]
+Multiplying by~$144$ yields $3456\, p(G) \le 2303\, n$.
+
+\emph{Case 3: $d$ is even and $4 \le d \le 34$ (and explicit bounds for $d = 6, 8$).}
+Apply Lemma~\ref{lem:packing} with $S = V$ and $D = d$ to obtain an independent set $I \subseteq V$ with pairwise disjoint neighborhoods and $n \le (1 + d^2)|I|$.
+Because $G$ is $d$-regular with even $d > 0$, every neighbor of $x \in I$ belongs to $S_1(I)$, so $I$ satisfies the clean-neighborhood condition with $b_I(x) = d$ for all $x \in I$ and $|S_1(I)| = d|I|$.
+Proposition~\ref{prop:subset-exact} therefore yields
+\begin{equation}\label{eq:even-reg-pack}
+  6\, p(G) + (4 + d)|I| \le 4n + 6\left\lfloor \frac{\lfloor d/2 \rfloor + 3}{4} \right\rfloor |I|.
+\end{equation}
+From~\eqref{eq:even-reg-pack} we immediately deduce:
+\begin{itemize}[leftmargin=1.5em]
+  \item For $d = 6$: $\lfloor(3 + 3)/4\rfloor = 1$, so $6\, p(G) + 10|I| \le 4n + 6|I|$, i.e., $3\, p(G) + 2|I| \le 2n$. Using $n \le (1 + 6^2)|I| = 37|I|$ gives $111\, p(G) \le 74n - 2n = 72n$, hence $37\, p(G) \le 24n$.
+  \item For $d = 8$: $\lfloor(4 + 3)/4\rfloor = 1$, so $6\, p(G) + 12|I| \le 4n + 6|I|$, i.e., $3\, p(G) + 3|I| \le 2n$. Using $n \le (1 + 8^2)|I| = 65|I|$ gives $195\, p(G) \le 130n - 3n = 127n$.
+  \item For all even $4 \le d \le 34$: since $24\lfloor(\lfloor d/2 \rfloor + 3)/4\rfloor \le 3d + 18$, multiplying~\eqref{eq:even-reg-pack} by~$4$ yields
+  \[
+    24\, p(G) + (d - 2)|I| \le 16n.
+  \]
+  Because $q(d) = 144(d - 2) - (1 + d^2)$ is a concave quadratic in~$d$, its minimum on $[4, 34]$ is attained at an endpoint ($q(4) = 271 > 0$ and $q(34) = 3451 > 0$), hence $1 + d^2 \le 144(d - 2)$ for all $4 \le d \le 34$.
+  Combining $n \le (1 + d^2)|I| \le 144(d - 2)|I|$ with $144 \cdot 24\, p(G) + 144(d - 2)|I| \le 144 \cdot 16n = 2304n$ gives $3456\, p(G) + n \le 2304n$, i.e., $3456\, p(G) \le 2303n$.
+\end{itemize}
+This proves Parts~(1) and~(3) of Theorem~\ref{thm:regular} (and the rational form $p(G) \le (\frac{2}{3} - \frac{1}{3456})n$ follows immediately upon dividing by~$3456$).
+
+\emph{Part~(2): connected $d$-regular graphs on $n \ge 4$ vertices.}
+If $d \ge 4$, Part~(1) applies.
+If $d \in \{1, 3\}$, Case~1 applies.
+If $d = 0$, pick two distinct vertices $u, v \in V$ (possible since $n \ge 4$); connectivity provides a walk from $u$ to $v$, whose first edge is incident to $u$, forcing $d_G(u) \ge 1$ and contradicting $0$-regularity.
+If $d = 2$, a connected $2$-regular finite simple graph is a single cycle: deleting any single edge $\{a, b\}$ leaves a graph $H$ in which $a, b$ have degree~$1$ and all other vertices have degree~$2$, so a maximal simple path in $H$ starting at $a$ ends at $b$ and exhausts all vertices and edges of $H$; restoring $\{a, b\}$ as a second path shows $p(G) \le 2$.
+Since $n \ge 4$, we have $3456\, p(G) \le 6912 \le 9212 = 2303 \cdot 4 \le 2303\, n$.
+\end{proof}
+
+\section{Structural Extraction of Degree-Two Vertices}\label{sec:deg2}
+
+In Proposition~\ref{prop:subset-exact}, deleting a degree-$2$ vertex $x \in I$ yields $b_I(x) = 2$ and $\lfloor(\lfloor 2/2\rfloor + 3)/4\rfloor = 1$, so $4 + b_I(x) = 6 = 6\cdot 1$ gives zero net saving.
+To push non-regular graphs below $\frac{2}{3}n$, we instead extract a collection of edge-disjoint paths that isolate a linear fraction of $V_2(G)$ at a path-to-isolated-vertex ratio strictly below $\frac{2}{3}$.
+
+\begin{proposition}[Degree-two path extraction]\label{prop:deg2}
+Let $G$ be a connected finite simple graph that is not $2$-regular.
+Then there exist a list $\cP$ of pairwise edge-disjoint simple paths in $G$ and a subset $\cI \subseteq V_2(G)$ whose incident edges in $G$ are all covered by $\cP$ (i.e., for every $v \in \cI$ and $w \in N_G(v)$, $\{v, w\} \in \bigcup_{P \in \cP} E(P)$), such that
+\[
+  288|\cP| + |V_2(G)| \le 192|\cI| + 288.
+\]
+\end{proposition}
+
+Before proving Proposition~\ref{prop:deg2}, we record two elementary tree/connectivity pairing lemmas used inside the extraction classes.
+
+\begin{lemma}[Edge-disjoint terminal pairing in a connected graph]\label{lem:conn-pair}
+Let $H$ be a connected finite simple graph and let $T_0 \subseteq V(H)$ be a set of terminals.
+Then there exist $\lfloor |T_0|/2 \rfloor$ pairwise edge-disjoint simple paths in $H$ whose endpoints are pairwise disjoint pairs of distinct vertices in $T_0$.
+\end{lemma}
+
+\begin{proof}
+Pass to a spanning tree $T$ of $H$ rooted at an arbitrary vertex $r$.
+We prove a stronger statement by strong induction on $|T_0|$: for any subset of available edges $A_{\mathrm{avail}} \subseteq E(T)$ containing the unique root-to-$t$ path in $T$ for every $t \in T_0$, there exist $\lfloor |T_0|/2 \rfloor$ pairwise edge-disjoint simple paths in $T$ using only edges of $A_{\mathrm{avail}}$ whose endpoints are pairwise disjoint pairs of distinct vertices in $T_0$.
+If $|T_0| \le 1$, take the empty list.
+If $|T_0| \ge 2$, choose a deepest vertex $z \in V(T)$ whose subtree $T_z$ satisfies $|T_z \cap T_0| \ge 2$ (such a $z$ exists since $r$ qualifies).
+By maximality of the depth of $z$, every proper child subtree $T_c$ of $z$ contains at most~$1$ terminal from $T_0$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $z \in T_0$, pick a child $c$ of $z$ with $|T_c \cap T_0| = 1$, and let $u \in T_c \cap T_0$.
+  Pair $(z, u)$ via the unique $z$--$u$ path $P$ in $T$.
+  Because $P$ is a subpath of the unique root-to-$u$ path in $T$, we have $E(P) \subseteq A_{\mathrm{avail}}$; moreover $E(P) \subseteq E(T_c) \cup \{\{z, c\}\}$, and every remaining terminal $w \in T_0 \setminus \{z, u\}$ lies outside $T_c$ (since $T_c \cap T_0 = \{u\}$), so its root-to-$w$ path avoids $E(P)$.
+  \item If $z \notin T_0$, there exist two distinct children $c_1, c_2$ of $z$ with unique terminals $u_1 \in T_{c_1} \cap T_0$ and $u_2 \in T_{c_2} \cap T_0$.
+  Pair $(u_1, u_2)$ via the unique $u_1$--$u_2$ path $P$ in $T$.
+  Because $E(P)$ is contained in the union of the root-to-$u_1$ and root-to-$u_2$ paths in $T$, we have $E(P) \subseteq A_{\mathrm{avail}}$; moreover $E(P) \subseteq E(T_{c_1}) \cup E(T_{c_2}) \cup \{\{z, c_1\}, \{z, c_2\}\}$, and every remaining terminal $w \in T_0 \setminus \{u_1, u_2\}$ lies outside $T_{c_1} \cup T_{c_2}$, so its root-to-$w$ path avoids $E(P)$.
+\end{itemize}
+In both cases, applying the induction hypothesis to the remaining terminal set $T_0'$ (obtained by removing the paired terminals, $\{z, u\}$ or $\{u_1, u_2\}$) and $A_{\mathrm{avail}}' = A_{\mathrm{avail}} \setminus E(P)$ completes the induction.
+\end{proof}
+
+\begin{lemma}[Tree internal degree-$2$ pairing]\label{lem:tree-int-pair}
+Let $T$ be a finite tree rooted at $r$, and let $S \subseteq V(T) \setminus \{r\}$ be an independent set in $T$ such that $d_T(v) = 2$ for every $v \in S$.
+Then there exist $\lfloor |S|/2 \rfloor$ pairwise edge-disjoint simple paths in $T$ covering both $T$-incident edges of $2\lfloor |S|/2 \rfloor$ vertices of~$S$.
+\end{lemma}
+
+\begin{proof}
+Since $d_T(v) = 2$ and $v \neq r$, each $v \in S$ has a unique parent $\mathrm{par}(v)$ and a unique child $c(v)$ in $T$, and since $S$ is independent in $T$, both $\mathrm{par}(v) \notin S$ and $c(v) \notin S$.
+We prove by strong induction on $|A|$ for subsets $A \subseteq S$ that if $A_{\mathrm{avail}} \subseteq E(T)$ contains the root-to-$v$ path and the child edge $\{v, c(v)\}$ for every $v \in A$, then there exist $\lfloor |A|/2 \rfloor$ pairwise edge-disjoint simple paths in $T$ using only edges of $A_{\mathrm{avail}}$ that cover both $T$-incident edges of $2\lfloor |A|/2 \rfloor$ vertices of~$A$.
+If $|A| \le 1$, take the empty list.
+If $|A| \ge 2$, choose a deepest vertex $z \in V(T)$ whose subtree $T_z$ satisfies $|T_z \cap A| \ge 2$.
+By maximality of the depth of $z$, every proper child subtree $T_c$ of $z$ satisfies $|T_c \cap A| \le 1$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $z \in A$, then $d_T(z) = 2$, so $z$ has a unique child $c = c(z)$ and a unique vertex $v_1 \in T_c \cap A$ (with $v_1 \neq c$ since $A \subseteq S$ is independent).
+  Let $P$ be the unique tree path from $c(v_1)$ up through $v_1$ and $z$ to $\mathrm{par}(z)$.
+  Then $E(P) \subseteq A_{\mathrm{avail}}$ (it consists of $\{v_1, c(v_1)\}$ together with the segment of the root-to-$v_1$ path from $\mathrm{par}(z)$ to $v_1$), and $P$ covers both $T$-incident edges of $v_1$ and $z$.
+  Every remaining vertex $w \in A \setminus \{z, v_1\}$ lies outside $T_z$, so its root-to-$w$ path avoids $T_z$ and the edge $\{z, \mathrm{par}(z)\}$; moreover, since $\mathrm{par}(z) \notin S$, we have $w \neq \mathrm{par}(z)$, so the child edge $\{w, c(w)\}$ cannot equal $\{z, \mathrm{par}(z)\}$ and avoids $E(P)$ as well.
+  \item If $z \notin A$, there exist two distinct children $c_1, c_2$ of $z$ with unique vertices $v_1 \in T_{c_1} \cap A$ and $v_2 \in T_{c_2} \cap A$.
+  Let $P$ be the unique tree path $c(v_1) - v_1 - \cdots - z - \cdots - v_2 - c(v_2)$.
+  Then $E(P) \subseteq A_{\mathrm{avail}}$ (using $\{v_i, c(v_i)\}$ and the segments below $z$ of the root-to-$v_i$ paths), and $P$ covers both $T$-incident edges of $v_1$ and $v_2$.
+  Every edge of $P$ lies strictly inside $E(T_{c_1}) \cup E(T_{c_2}) \cup \{\{z, c_1\}, \{z, c_2\}\}$; every remaining $w \in A \setminus \{v_1, v_2\}$ lies outside $T_{c_1} \cup T_{c_2}$ and satisfies $w \neq z$ (since $z \notin A$), so both its root-to-$w$ path and its child edge $\{w, c(w)\}$ avoid $E(P)$.
+\end{itemize}
+In both cases, recursing on $A' = A \setminus \{v_1, v_2\}$ (or $A \setminus \{z, v_1\}$) with $A_{\mathrm{avail}}' = A_{\mathrm{avail}} \setminus E(P)$ completes the induction; taking $A = S$ and $A_{\mathrm{avail}} = E(T)$ yields the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:deg2}]
+Consider the induced subgraph $H = G[V_2(G)]$.
+Every vertex of $H$ has degree at most~$2$ in $H$, and because $G$ is connected and not $2$-regular, no connected component of $H$ can be a cycle (otherwise that cycle would be an isolated component of~$G$, forcing $G$ to be $2$-regular).
+Hence every connected component $C$ of $H$ is either a single vertex $v_1$ ($\ell = 1$) or an induced simple path $v_1 - v_2 - \cdots - v_\ell$ ($\ell \ge 2$), with two anchor neighbors $a = a_{\mathrm{head}}(C) \in N_G(v_1) \setminus V_2(G)$ and $b = a_{\mathrm{back}}(C) \in N_G(v_\ell) \setminus V_2(G)$ (for $\ell = 1$, $a \neq b$ are the two neighbors of $v_1$ outside $V_2(G)$).
+
+Partition the connected components of $H$ into four classes:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $\mathcal{C}_{\mathrm{open}}$: components with $\ell \ge 2$ and $a \neq b$ (\emph{long open chains});
+  \item $\mathcal{C}_{\mathrm{closed}}$: components with $\ell \ge 3$ and $a = b$ (\emph{long closed chains});
+  \item $\mathcal{C}_{\mathrm{tri}}$: components with $\ell = 2$ and $a = b$ (\emph{pendant triangles});
+  \item $\mathcal{C}_{\mathrm{iso}}$: components with $\ell = 1$ (\emph{isolated degree-$2$ vertices}).
+\end{enumerate}
+Writing $V_{\star} = \bigcup_{C \in \mathcal{C}_{\star}} V(C)$, we have $|V_2(G)| = |V_{\mathrm{open}}| + |V_{\mathrm{closed}}| + |V_{\mathrm{tri}}| + |V_{\mathrm{iso}}|$, so by pigeonhole at least one of the four classes satisfies $|V_2(G)| \le 4|V_{\star}|$.
+We construct $(\cP, \cI)$ in each class so that the target bound $288|\cP| + |V_2(G)| \le 192|\cI| + 288$ follows whenever that class is heaviest:
+
+\paragraph{Class 1: Long open chains ($|V_2(G)| \le 4|V_{\mathrm{open}}|$).}
+For each chain $C = (v_1, \dots, v_\ell) \in \mathcal{C}_{\mathrm{open}}$ with distinct anchors $a \neq b$, the single simple path $a - v_1 - \cdots - v_\ell - b$ covers all incident edges of $v_1, \dots, v_\ell$.
+Distinct components of $H$ have disjoint vertex sets and every edge of these paths has at least one endpoint in $V(C)$, so the paths are pairwise edge-disjoint.
+Thus $|\cP| = |\mathcal{C}_{\mathrm{open}}|$, $|\cI| = |V_{\mathrm{open}}| = \sum_{C} |V(C)| \ge 2|\cP|$, giving $6|\cP| + |\cI| \le 4|\cI|$.
+Multiplying by~$48$ yields $288|\cP| + 48|\cI| \le 192|\cI|$, and since $|V_2(G)| \le 4|\cI| \le 48|\cI|$, we get $288|\cP| + |V_2(G)| \le 192|\cI|$.
+
+\paragraph{Class 2: Long closed chains ($|V_2(G)| \le 4|V_{\mathrm{closed}}|$).}
+For each chain $C = (v_1, \dots, v_\ell) \in \mathcal{C}_{\mathrm{closed}}$ with $\ell \ge 3$ and common anchor $a = b$, take the simple path $a - v_1 - v_2 - \cdots - v_\ell$ (omitting only the edge $\{v_\ell, a\}$).
+These $|\mathcal{C}_{\mathrm{closed}}|$ paths are pairwise edge-disjoint and cover all incident edges of $\{v_1, \dots, v_{\ell - 1}\}$, isolating $\ell - 1$ vertices per chain.
+Since $\ell \ge 3$ implies $9 + \ell \le 6(\ell - 1)$, summing over all $C \in \mathcal{C}_{\mathrm{closed}}$ yields
+\[
+  9|\cP| + |V_{\mathrm{closed}}| \le 6|\cI|.
+\]
+Multiplying by~$32$ gives $288|\cP| + 32|V_{\mathrm{closed}}| \le 192|\cI|$, which implies $288|\cP| + |V_2(G)| \le 192|\cI|$ since $|V_2(G)| \le 4|V_{\mathrm{closed}}|$.
+
+\paragraph{Class 3: Pendant triangles ($|V_2(G)| \le 4|V_{\mathrm{tri}}|$).}
+Let $m = |\mathcal{C}_{\mathrm{tri}}|$, so $|V_{\mathrm{tri}}| = 2m$, and label each pendant triangle as $\{u_i, w_i\}$ with anchor $a_i \notin V_{\mathrm{tri}}$ ($1 \le i \le m$).
+First group the triangles by their anchor $a_i$ and pair triangles sharing the same anchor: for two triangles $\{u_1, w_1\}$ and $\{u_2, w_2\}$ at the same anchor~$a$, the two edge-disjoint simple paths
+\[
+  u_1 - w_1 - a - u_2
+  \qquad\text{and}\qquad
+  u_2 - w_2 - a - u_1
+\]
+cover all $6$ edges of both triangles and isolate all $4$ degree-$2$ vertices $u_1, w_1, u_2, w_2$.
+Suppose $p_{\mathrm{same}}$ same-anchor pairs are extracted, using $2 p_{\mathrm{same}}$ triangles, $2 p_{\mathrm{same}}$ paths, and isolating $4 p_{\mathrm{same}}$ vertices.
+The remaining $r = m - 2 p_{\mathrm{same}}$ triangles have pairwise distinct anchors.
+Because deleting the degree-$2$ pairs $\{u_i, w_i\}$ of pendant triangles cannot disconnect $G$ (each $\{u_i, w_i\}$ connects only to its single anchor $a_i$), the induced subgraph $H_{\mathrm{base}} = G[V \setminus V_{\mathrm{tri}}]$ is connected.
+Applying Lemma~\ref{lem:conn-pair} in $H_{\mathrm{base}}$ to the $r$ distinct anchors gives $q = \lfloor r/2 \rfloor$ pairwise edge-disjoint simple paths $Q_1, \dots, Q_q$ in $H_{\mathrm{base}}$ pairing distinct anchors $(a_{i_k}, a_{j_k})$.
+Extending each $Q_k$ at its ends to
+\[
+  u_{i_k} - w_{i_k} - a_{i_k} - \cdots - a_{j_k} - u_{j_k} - w_{j_k}
+\]
+produces $q$ pairwise edge-disjoint simple paths (also edge-disjoint from the same-anchor paths) isolating $2q$ vertices $\{w_{i_k}, u_{j_k}\}$.
+In total, $|\cP| = 2 p_{\mathrm{same}} + q$, $|\cI| = 4 p_{\mathrm{same}} + 2q$, and $m = 2 p_{\mathrm{same}} + r \le 2 p_{\mathrm{same}} + 2q + 1$, whence
+\[
+  12|\cP| + 2m \le 24 p_{\mathrm{same}} + 12 q + 4 p_{\mathrm{same}} + 4q + 2
+  = 28 p_{\mathrm{same}} + 16 q + 2
+  \le 32 p_{\mathrm{same}} + 16 q + 2
+  = 8|\cI| + 2.
+\]
+Multiplying by~$24$ gives $288|\cP| + 48m \le 192|\cI| + 48$, and since $|V_2(G)| \le 4|V_{\mathrm{tri}}| = 8m \le 48m$, we obtain $288|\cP| + |V_2(G)| \le 192|\cI| + 288$.
+
+\paragraph{Class 4: Isolated degree-$2$ vertices ($|V_2(G)| \le 4|V_{\mathrm{iso}}|$).}
+Here $V_{\mathrm{iso}} \subseteq V_2(G)$ is an independent set whose neighbors all lie outside $V_2(G)$.
+Partition $V_{\mathrm{iso}}$ into twin classes according to the $2$-element neighborhood $N_G(v) \in \binom{V \setminus V_2(G)}{2}$, and from each twin class greedily extract pairwise disjoint $4$-element blocks (twin quadruples), leaving a remainder of size at most~$3$ per twin class.
+Let $Q$ be the total number of extracted quadruples and $R$ be the union of all remainders, so $4Q + |R| = |V_{\mathrm{iso}}|$.
+
+\emph{Subcase 4a: $|V_{\mathrm{iso}}| \le 8Q$ (heavy twin quadruples).}
+Each quadruple $\{v_1, v_2, v_3, v_4\}$ with common neighbors $\{a, b\}$ (whose eight incident edges form a $K_{2,4}$) decomposes into $2$ edge-disjoint simple paths
+\[
+  v_1 - a - v_2 - b - v_3
+  \qquad\text{and}\qquad
+  v_3 - a - v_4 - b - v_1
+\]
+covering all $8$ incident edges and isolating all $4$ vertices.
+Across all $Q$ disjoint quadruples these paths are pairwise edge-disjoint (every edge touches a vertex of its own quadruple), yielding $|\cP| = 2Q$ and $|\cI| = 4Q$.
+Then $288|\cP| + 4|V_{\mathrm{iso}}| \le 576Q + 32Q = 608Q \le 768Q = 192|\cI|$.
+
+\emph{Subcase 4b: $|V_{\mathrm{iso}}| > 8Q$ (twin-free representatives).}
+Then $|V_{\mathrm{iso}}| \le 2|R|$.
+Pick one representative vertex from each nonempty remainder class to form a twin-free subset $S \subseteq V_{\mathrm{iso}}$ (i.e., $N_G(u) \neq N_G(v)$ for distinct $u, v \in S$).
+Since each remainder class has size at most~$3$, we have $|R| \le 3|S|$ and hence $|V_{\mathrm{iso}}| \le 6|S|$.
+If $S = \varnothing$ then $V_{\mathrm{iso}} = \varnothing$ and the bound is trivial.
+Otherwise, choose a spanning tree $T$ of $G$ and fix a root $r \in V \setminus V_2(G)$ (which exists since $G$ is not $2$-regular).
+Every $v \in S$ has $d_T(v) \in \{1, 2\}$, partitioning $S = S_{\mathrm{leaf}} \sqcup S_{\mathrm{int}}$ where $S_{\mathrm{leaf}} = \{v \in S : d_T(v) = 1\}$ and $S_{\mathrm{int}} = \{v \in S : d_T(v) = 2\}$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Leaf majority ($|S| \le 2|S_{\mathrm{leaf}}|$):}
+  Each $v \in S_{\mathrm{leaf}}$ has two distinct neighbors outside $S_{\mathrm{leaf}}$; designate one as its anchor $\mathrm{anc}(v)$ and the other as $\mathrm{alt}(v)$.
+  First pair vertices of $S_{\mathrm{leaf}}$ sharing the same anchor: for a pair $(u, v)$ with $\mathrm{anc}(u) = \mathrm{anc}(v) = a$, twin-freeness of $S_{\mathrm{leaf}}$ ensures $\mathrm{alt}(u) \neq \mathrm{alt}(v)$, so the $4$-edge simple path $\mathrm{alt}(u) - u - a - v - \mathrm{alt}(v)$ isolates both $u$ and $v$.
+  The remaining vertices $R_{\mathrm{leaf}} \subseteq S_{\mathrm{leaf}}$ have pairwise distinct anchors in $V \setminus S_{\mathrm{leaf}}$.
+  Because every vertex of $S_{\mathrm{leaf}}$ is a leaf of $T$ and $r \notin S_{\mathrm{leaf}}$, the induced subtree $T[V \setminus S_{\mathrm{leaf}}]$ is connected.
+  Apply Lemma~\ref{lem:conn-pair} in $T[V \setminus S_{\mathrm{leaf}}]$ to the anchors of $R_{\mathrm{leaf}}$ to obtain $\lfloor |R_{\mathrm{leaf}}|/2 \rfloor$ pairwise edge-disjoint simple paths $Q_k$ in $T[V \setminus S_{\mathrm{leaf}}]$ whose endpoints are the anchors $\mathrm{anc}(u_k)$ and $\mathrm{anc}(v_k)$ of pairwise disjoint pairs $(u_k, v_k)$ of distinct vertices in $R_{\mathrm{leaf}}$.
+  For each pair $(u_k, v_k)$: if $N_G(u_k) \cap N_G(v_k) \neq \varnothing$, say $z \in N_G(u_k) \cap N_G(v_k)$, then twin-freeness implies the other neighbors $x' \in N_G(u_k) \setminus \{z\}$ and $y' \in N_G(v_k) \setminus \{z\}$ are distinct, so $x' - u_k - z - v_k - y'$ is a $4$-edge simple path isolating $\{u_k, v_k\}$ and using no edges of the pruned tree $T[V \setminus S_{\mathrm{leaf}}]$.
+  Otherwise $N_G(u_k)$ and $N_G(v_k)$ are disjoint; restrict $Q_k$ to a shortest subsegment $Q_k'$ whose first vertex is $x \in N_G(u_k)$ and whose last vertex is $y \in N_G(v_k)$, so no internal vertex of $Q_k'$ lies in $N_G(u_k) \cup N_G(v_k)$.
+  Let $x'$ be the other neighbor of $u_k$ and $y'$ be the other neighbor of $v_k$; then $x' \neq y'$ and $x', y' \notin V(Q_k')$, so $x' - u_k - Q_k' - v_k - y'$ is a simple path using only edges of $Q_k$ and the four incident edges of $\{u_k, v_k\}$, isolating both $u_k$ and $v_k$.
+  Combining same-anchor and cross-anchor pairs produces $|\cP| = \lfloor |S_{\mathrm{leaf}}|/2 \rfloor$ pairwise edge-disjoint paths isolating $|\cI| = 2|\cP|$ vertices.
+
+  \item \emph{Internal majority ($|S| \le 2|S_{\mathrm{int}}|$):}
+  For every $v \in S_{\mathrm{int}}$, $d_T(v) = 2 = d_G(v)$, so both $G$-incident edges of $v$ lie in $T$; moreover $S_{\mathrm{int}}$ is an independent set in $T$ avoiding~$r$.
+  Lemma~\ref{lem:tree-int-pair} immediately yields $|\cP| = \lfloor |S_{\mathrm{int}}|/2 \rfloor$ pairwise edge-disjoint simple paths in $T \subseteq G$ isolating $|\cI| = 2|\cP|$ vertices.
+\end{itemize}
+In both leaf and internal majority cases, $|V_{\mathrm{iso}}| \le 6|S| \le 12(|S_\star|) \le 12(2|\cP| + 1) = 12|\cI| + 12$ and $|\cI| = 2|\cP|$, so
+\[
+  288|\cP| + 4|V_{\mathrm{iso}}|
+  \le 144|\cI| + 4(12|\cI| + 12)
+  = 192|\cI| + 48
+  \le 192|\cI| + 288.
+\]
+Since $|V_2(G)| \le 4|V_{\mathrm{iso}}|$, this yields $288|\cP| + |V_2(G)| \le 192|\cI| + 288$ in all cases.
+\end{proof}
+
+\section{Proof of the Bounded-Ratio and Bounded-Maximum-Degree Bounds}\label{sec:bounded-ratio}
+
+We now combine Theorem~\ref{thm:dean-kouider}, Propositions~\ref{prop:subset-exact}, \ref{prop:bernoulli}, and~\ref{prop:deg2}, and Lemma~\ref{lem:packing} to prove Theorem~\ref{thm:bounded-ratio} and Corollary~\ref{cor:bounded-maxdeg}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded-ratio}]
+Fix $K \in \Q$ with $K \ge 1$, and let $G$ be a connected finite simple graph on $n \ge 4$ vertices satisfying $\Delta(G) \cdot n \le K \cdot 2|E(G)|$.
+We analyze five exhaustive cases.
+
+\paragraph{Branch 1: $G$ is $2$-regular.}
+As shown in the proof of Theorem~\ref{thm:regular}(2), a connected $2$-regular graph satisfies $p(G) \le 2$.
+Since $n \ge 4$ and $K \ge 1$,
+\[
+  \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n + 1
+  \ge \left(\frac{2}{3} - \frac{1}{120000}\right) \cdot 4 + 1
+  > 2 \ge p(G).
+\]
+
+\paragraph{Branch 2: $G$ is not $2$-regular and $n \le 20000 K^2 u(G)$.}
+By Corollary~\ref{cor:dk-linear}, $6\, p(G) + u(G) \le 4(u(G) + g(G)) \le 4n$.
+Since $u(G) \ge \frac{n}{20000 K^2} = 6 \cdot \frac{n}{120000 K^2}$, dividing by~$6$ yields
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n
+       < \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n + 1.
+\]
+
+\paragraph{Branch 3: $G$ is not $2$-regular, $n > 20000 K^2 u(G)$, and $n \le 10 |V_2(G)|$.}
+Apply Proposition~\ref{prop:deg2} to obtain pairwise edge-disjoint simple paths $\cP$ and a subset $\cI \subseteq V_2(G)$ whose $G$-incident edges are covered by $\cP$, satisfying
+\[
+  288|\cP| + |V_2(G)| \le 192|\cI| + 288.
+\]
+Partition $E(G)$ into $G_{\mathrm{ext}}$ (the edges belonging to $\bigcup_{P \in \cP} E(P)$) and $G_{\mathrm{rem}}$ (the remaining edges).
+Then $p(G_{\mathrm{ext}}) \le |\cP|$, and every vertex of $\cI$ is isolated in $G_{\mathrm{rem}}$, so $u(G_{\mathrm{rem}}) + g(G_{\mathrm{rem}}) \le n - |\cI|$.
+Applying Corollary~\ref{cor:dk-linear} to $G_{\mathrm{rem}}$ gives $6\, p(G_{\mathrm{rem}}) \le 4(n - |\cI|)$, i.e., $288\, p(G_{\mathrm{rem}}) \le 192n - 192|\cI|$.
+By subadditivity $p(G) \le p(G_{\mathrm{ext}}) + p(G_{\mathrm{rem}})$,
+\[
+  288\, p(G) \le 288|\cP| + 192n - 192|\cI| \le 192n - |V_2(G)| + 288.
+\]
+Multiplying by~$10$ and substituting $10|V_2(G)| \ge n$ gives
+\[
+  2880\, p(G) \le 1919\, n + 2880,
+\]
+so $p(G) \le \bigl(\frac{2}{3} - \frac{1}{2880}\bigr)n + 1 \le \bigl(\frac{2}{3} - \frac{1}{120000 K^2}\bigr)n + 1$ because $120000 K^2 \ge 2880$.
+
+\paragraph{Branch 4: $u(G) < \frac{n}{20000 K^2}$, $10|V_2(G)| < n$, and $\Delta(G) \ge 72 K$.}
+Because $G$ is connected on $n \ge 4$ vertices, every vertex has positive degree, so $V = U(G) \sqcup W(G)$.
+Let $\Delta = \Delta(G) \ge 72 K$, and set
+\[
+  p = \frac{1}{72 K \Delta} \in (0, 1] \cap \Q,
+  \qquad
+  \alpha = \Delta p = \frac{1}{72 K} \le \frac{1}{72}.
+\]
+Note that $p \le \frac{1}{72 K \cdot 72 K} = \frac{1}{5184 K^2}$.
+By the handshaking lemma and the bounded-ratio hypothesis $\Delta n \le 2 K |E(G)|$,
+\[
+  \sum_{y \in W(G)} d_G(y)
+  = 2|E(G)| - \sum_{v \in U(G)} d_G(v)
+  \ge \frac{\Delta n}{K} - \Delta u(G)
+  \ge \left(\frac{1}{K} - \frac{1}{20000 K^2}\right) \Delta n
+  \ge \frac{\Delta n}{2 K}.
+\]
+For every $y \in W(G)$, we have $d_G(y) p \le \Delta p = \alpha$, so Bernoulli's inequality gives $(1 - p)^{d_G(y)} \ge 1 - d_G(y) p \ge 1 - \alpha$.
+Therefore
+\begin{align*}
+  \sum_{y \in W(G)} d_G(y)\, p(1 - p)^{d_G(y)}
+  &\ge p(1 - \alpha) \sum_{y \in W(G)} d_G(y)
+   \ge p(1 - \alpha) \frac{\Delta n}{2 K} \\
+  &= \frac{\alpha(1 - \alpha)}{2 K}\, n
+   = \left(\frac{1}{144 K^2} - \frac{1}{10368 K^3}\right) n.
+\end{align*}
+Moreover, each $y \in W(G)$ satisfies $\binom{d_G(y)}{2} p^2 \le \frac{\Delta^2 p^2}{2} = \frac{\alpha^2}{2}$, so
+\[
+  16 \sum_{y \in W(G)} \binom{d_G(y)}{2} p^2
+  \le 16 n \cdot \frac{\alpha^2}{2}
+  = \frac{8}{5184 K^2}\, n.
+\]
+We also have $18 np \le \frac{18}{5184 K^2} n = \frac{1}{288 K^2} n$ and $16 u(G) \le \frac{16}{20000 K^2} n$.
+Applying Proposition~\ref{prop:bernoulli} and using $K^3 \ge K^2$ (since $K \ge 1$) yields
+\begin{align*}
+  24\, p(G)
+  &\le 16n + n\left(-\frac{1}{144 K^2} + \frac{1}{10368 K^3} + \frac{1}{288 K^2}
+       + \frac{16}{20000 K^2} + \frac{8}{5184 K^2}\right) \\
+  &\le 16n + \frac{n}{K^2}\left(-\frac{1}{144} + \frac{1}{10368} + \frac{1}{288}
+       + \frac{16}{20000} + \frac{8}{5184}\right).
+\end{align*}
+An exact rational computation gives
+\[
+  -\frac{1}{144} + \frac{1}{10368} + \frac{1}{288} + \frac{16}{20000} + \frac{8}{5184}
+  = \frac{-90000 + 1250 + 45000 + 10368 + 20000}{12960000}
+  = -\frac{13382}{12960000},
+\]
+whereas $-\frac{24}{120000} = -\frac{2592}{12960000}$.
+Since $-13382 \le -2592$, we obtain
+\[
+  24\, p(G) \le \left(16 - \frac{24}{120000 K^2}\right) n,
+\]
+and dividing by~$24$ gives $p(G) \le \bigl(\frac{2}{3} - \frac{1}{120000 K^2}\bigr)n < \bigl(\frac{2}{3} - \frac{1}{120000 K^2}\bigr)n + 1$.
+
+\paragraph{Branch 5: $u(G) < \frac{n}{20000 K^2}$, $10|V_2(G)| < n$, and $\Delta(G) < 72 K$.}
+Define the forbidden neighborhood of odd vertices and the clean high-even candidate set
+\[
+  B = U(G) \cup \bigcup_{v \in U(G)} N_G(v),
+  \qquad
+  S_{\mathrm{good}} = \bigl(W(G) \setminus V_2(G)\bigr) \setminus B.
+\]
+Every vertex in $V = U(G) \cup W(G)$ belongs to $S_{\mathrm{good}} \cup V_2(G) \cup B$, and
+\[
+  |B| \le (1 + \Delta(G))\, u(G)
+      \le 73 K \cdot \frac{n}{20000 K^2}
+      = \frac{73}{20000 K}\, n
+      \le \frac{73}{20000}\, n.
+\]
+Combined with $|V_2(G)| < \frac{1}{10}n$, this yields
+\[
+  |S_{\mathrm{good}}|
+  \ge n - |V_2(G)| - |B|
+  \ge \left(1 - \frac{1}{10} - \frac{73}{20000}\right) n
+  > \frac{89}{100}\, n.
+\]
+Apply Lemma~\ref{lem:packing} to $S_{\mathrm{good}}$ with $D = \Delta(G)$ to obtain an independent set $I \subseteq S_{\mathrm{good}}$ with pairwise disjoint neighborhoods such that $|S_{\mathrm{good}}| \le (1 + \Delta(G)^2)|I|$.
+Because $I \cap B = \varnothing$, no vertex of $I$ is adjacent to $U(G)$, and because $I$ is independent with pairwise disjoint neighborhoods and every vertex of $G$ has positive degree, every neighbor of every $x \in I$ belongs to $S_1(I)$.
+Thus $I$ satisfies the clean-neighborhood condition of Proposition~\ref{prop:subset-exact}, with $b_I(x) = d_G(x)$ for every $x \in I$.
+Moreover, every $x \in I \subseteq S_{\mathrm{good}}$ has even degree $d_G(x) \ge 4$.
+For every even integer $d \ge 4$, one checks directly that
+\[
+  6\left\lfloor \frac{\lfloor d/2 \rfloor + 3}{4} \right\rfloor + 2 \le 4 + d
+\]
+(for $d = 4$: $6 \cdot 1 + 2 = 8 = 4 + 4$; for $d = 6$: $6 \cdot 1 + 2 = 8 \le 10$; for $d = 8$: $6 \cdot 1 + 2 = 8 \le 12$; and for even $d \ge 10$: $6 \cdot \frac{d/2 + 3}{4} + 2 = \frac{3}{4} d + \frac{13}{2} \le d + 4$).
+Summing over $x \in I$ and combining with Proposition~\ref{prop:subset-exact} gives
+\[
+  6\, p(G) + 2|I| \le 4n,
+  \qquad\text{i.e.,}\qquad
+  3\, p(G) + |I| \le 2n.
+\]
+Finally, since $\Delta(G) < 72 K$ and $K \ge 1$, we have $1 + \Delta(G)^2 \le 1 + 5184 K^2 \le 5185 K^2$, so
+\[
+  |I| \ge \frac{|S_{\mathrm{good}}|}{5185 K^2}
+      \ge \frac{89}{100 \cdot 5185 K^2}\, n
+      > \frac{3}{120000 K^2}\, n
+\]
+(because $3 \cdot 5185 / 120000 = 15555 / 120000 < 89/100$).
+Substituting this into $3\, p(G) \le 2n - |I|$ and dividing by~$3$ yields
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n
+       < \left(\frac{2}{3} - \frac{1}{120000 K^2}\right) n + 1. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bounded-maxdeg}]
+Because $G$ is connected on $n \ge 4$ vertices, $G$ contains a spanning tree $T$ with $|E(T)| = n - 1$, so $|E(G)| \ge n - 1$.
+Since $n \ge 4$, we have $2|E(G)| \ge 2(n - 1) \ge n$.
+Multiplying by $\Delta(G) \le \Delta_0$ gives $\Delta(G) \cdot n \le \Delta_0 \cdot 2|E(G)|$.
+Applying Theorem~\ref{thm:bounded-ratio} with $K = \Delta_0 \ge 1$ yields the corollary.
+\end{proof}
+
+\section{Formal Verification Record and Trust Boundary}\label{sec:verification}
+
+The complete formalization consists of 9 Lean~4 modules totaling 18,072 lines under \lean{TruthMines/Results/GallaiPathDecomposition/} at pinned commit \lean{4d6dade46b8c48ee822f05f86506f092bc8bb82e} (package Git tree hash \lean{cc3d0e2f885f481bdc9446334a124c9c3107d1a1}) on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The package has zero direct external imports from elsewhere in the repository; all nine modules depend exclusively on Lean~4, Mathlib, and one another.
+
+\paragraph{Verification summary.}
+Clean verification in an isolated detached worktree at commit \lean{4d6dade46b8c48ee822f05f86506f092bc8bb82e} built \lean{TruthMines.Results.GallaiPathDecomposition.Solution} (1,317 Lake jobs, zero errors, and zero warnings).
+The compiled-environment checker \lean{tools/verify_lean.py} run with \lean{--compiled} and \lean{--require-compiled} across all 9 package modules passed with \texttt{mode: lake-compiled} on every file, auditing 382 non-private compiled theorem declarations (counting Lean-generated structure projections, congruence, and injectivity lemmas alongside user-declared theorems) with zero errors, zero missing axiom reports, and zero disallowed axioms; module-private helper lemmas are kernel-checked during \texttt{lake build}, and every internal lemma used in an audited exported theorem is covered transitively by its axiom check.
+Running \texttt{\#print axioms} on all eight exported public theorems in \lean{Solution.lean} (\lean{gallaiDeanKouiderPathBound}, \lean{gallaiRegularPathBound}, \lean{gallaiRegularPathBoundRat}, \lean{gallaiConnectedRegularPathBound}, \lean{gallaiSixRegularPathBound}, \lean{gallaiEightRegularPathBound}, \lean{gallaiConnectedBoundedRatioPathBound}, and \lean{gallaiConnectedBoundedMaxDegreePathBound}) confirmed zero \lean{sorryAx}, zero custom axioms, and exclusively the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and public Lean~4 declarations in \lean{TruthMines/Results/GallaiPathDecomposition/}, together with per-module line counts and compiled theorem counts audited by \lean{verify_lean.py}.}
+\label{tab:lean-map}
+\footnotesize
+\renewcommand{\lean}[1]{{\scriptsize\upshape\nolinkurl{#1}}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedleft\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.49\linewidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module (Lines)} & \textbf{Thms} & \textbf{Lean Declaration} \\
+\midrule
+Def.~\ref{def:path-num} & \lean{Statement.lean} (182) & 5 & \lean{EdgePath}, \lean{IsPathCoverOf}, \lean{IsPathDecomp}, \lean{oddDegVerts}, \lean{evenPosDegVerts}, \lean{pathNumber} \\
+Path/cycle algebra & \lean{Defs.lean} (1,495) & 78 & \lean{EdgeCycle}, \lean{pathNumber_le_of_decomp}, \lean{pathNumber_mono_union}, \lean{isPathDecomp_of_cover_subgraph} \\
+Lemma~\ref{lem:cycle-star} & \lean{CycleStar.lean} (2,271) & 30 & \lean{two_cycles_sharing_vertex_three_paths}, \lean{two_cycles_small_inter_two_paths}, \lean{three_connected_cycles_four_paths}, \lean{four_cycle_star_five_paths}, \lean{cycle_star_path_bound} \\
+Lemma~\ref{lem:star-absorb}, Prop.~\ref{prop:dk-psi}, Thm.~\ref{thm:dean-kouider}, Cor.~\ref{cor:dk-linear} & \lean{DeanKouider.lean} (6,241) & 131 & \lean{absorb_star_to_paths}, \lean{lovasz_at_most_single_even}, \lean{lovasz_all_odd_path_bound}, \lean{lovasz_indep_even}, \lean{pyber_forest_path_bound}, \lean{feedback_set_max_deg_at_most_pair}, \lean{max_even_deg_at_most_triple_psi_bound}, \lean{fan_absorb_quad_star}, \lean{dean_kouider_psi_bound}, \lean{dean_kouider_path_bound}, \lean{dean_kouider_linear_bound} \\
+Props.~\ref{prop:subset-exact}--\ref{prop:bernoulli}, Lemma~\ref{lem:packing}, Thm.~\ref{thm:regular} & \lean{SubsetDeletion.lean} (1,689) & 44 & \lean{subset_deletion_exact}, \lean{subset_deletion_general}, \lean{exists_dist_packing}, \lean{bernoulli_subset_deletion_bound}, \lean{regular_path_bound_uniform}, \lean{six_regular_path_bound}, \lean{eight_regular_path_bound}, \lean{connected_cycle_regular_path_bound}, \lean{connected_regular_path_bound} \\
+Lemmas~\ref{lem:conn-pair}--\ref{lem:tree-int-pair}, Prop.~\ref{prop:deg2} & \lean{DegreeTwoExtraction.lean} (5,431) & 71 & \lean{connected_edge_disjoint_pairing}, \lean{tree_internal_deg_pair_pairing_aux}, \lean{extract_longOpen_chains}, \lean{extract_longClosed_chains}, \lean{extract_pendantTri_chains}, \lean{extract_twinFree_leaf_indep}, \lean{extract_isoDegPair}, \lean{deg_pair_path_extraction} \\
+Thm.~\ref{thm:bounded-ratio}, Cor.~\ref{cor:bounded-maxdeg} & \lean{BoundedRatio.lean} (596) & 7 & \lean{bernoulli_ratio_margin}, \lean{connected_bounded_ratio_path_bound}, \lean{connected_bounded_maxDegree_path_bound} \\
+Main wrappers & \lean{Main.lean} (113) & 8 & \lean{gallai_dean_kouider_path_bound}, \lean{gallai_regular_path_bound}, \lean{gallai_regular_path_bound_rat}, \lean{gallai_connected_regular_path_bound}, \lean{gallai_six_regular_path_bound}, \lean{gallai_eight_regular_path_bound}, \lean{gallai_connected_bounded_ratio_path_bound}, \lean{gallai_connected_bounded_maxDegree_path_bound} \\
+Exported claims & \lean{Solution.lean} (54) & 8 & \lean{gallaiDeanKouiderPathBound}, \lean{gallaiRegularPathBound}, \lean{gallaiRegularPathBoundRat}, \lean{gallaiConnectedRegularPathBound}, \lean{gallaiSixRegularPathBound}, \lean{gallaiEightRegularPathBound}, \lean{gallaiConnectedBoundedRatioPathBound}, \lean{gallaiConnectedBoundedMaxDegreePathBound} \\
+\midrule
+\textbf{Total} & \textbf{9 modules (18,072)} & \textbf{382} & \textbf{8 exported public theorems; standard axioms only} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies all eight universe-polymorphic propositions in \lean{Statement.lean} unconditionally over arbitrary finite simple graphs (\texttt{SimpleGraph V} with \texttt{[Fintype V] [DecidableEq V] [DecidableRel G.Adj]}).
+Two boundaries merit explicit distinction:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Faithfulness of definitions.} The correspondence between the formal definitions in \lean{Statement.lean} (\lean{EdgePath}, \lean{IsPathDecomp}, \lean{pathNumber}, \lean{oddDegVerts}, \lean{evenPosDegVerts}, and Mathlib's \lean{SimpleGraph.IsRegularOfDegree}, \lean{SimpleGraph.Connected}, and \lean{SimpleGraph.maxDegree}) and standard graph-theoretic terminology must be verified by direct inspection of \lean{Statement.lean} (182 lines).
+  \item \textbf{Classical choice.} The formalization uses \lean{Classical.choice} (for example, inside \lean{Nat.find} in \lean{pathNumber}, classical spanning-tree selection, and choosing representatives in twin classes), which is standard in Mathlib; the proofs establish existential bounds on $p(G)$ rather than a certified polynomial-time decomposition algorithm.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

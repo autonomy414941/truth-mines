@@ -1,11 +1,11 @@
-# Quantum Channels, Stinespring Dilation, and Data Processing
+# Quantum Information, Channels, Entropy, and Separability
 
-## Scope and Track Alignment
+## Scope
 
-This directory covers Target 1 (*Quantum channels & data processing*) and shared results
-toward Target 2 (*Lieb concavity & strong subadditivity of von Neumann entropy*) of the approved
-`quantum-many-body-info` foundation track in [`TruthMines/Core/FOUNDATIONS.md`](../../FOUNDATIONS.md)
-under namespace `TruthMines.Core.InformationTheory.Quantum`:
+This directory provides finite-dimensional quantum information foundations under namespace
+`TruthMines.Core.InformationTheory.Quantum`, covering quantum channels and data processing,
+Lieb concavity and strong subadditivity of von Neumann entropy, and bipartite separability and
+positive-map decomposability:
 
 - **`DensityAndPartialTrace.lean`**: Finite-dimensional density operators `DensityMatrix ι`
   (with pure, basis, uniform, unitary-conjugated, Kronecker product via Mathlib's
@@ -103,6 +103,59 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   (`holevo_bound`): label–outcome mutual information is at most the mean-state
   entropy minus the average entropy of the ensemble members.
 
+
+## Separability and Positive-Map Decomposability (`Separability/`)
+
+Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace
+`TruthMines.Core.InformationTheory.Quantum`), extending `ChoiKraus.lean` (`liftLeft`, `choiMatrix`,
+`IsPositiveMap`, `IsCompletelyPositive`, `apply_eq_sum_choiMatrix`,
+`isCompletelyPositive_iff_choiMatrix_posSemidef`) and `DensityAndPartialTrace.lean`:
+
+- **`Separability/Basic.lean`**: Rank-one outer products `pureProj` (via Mathlib's
+  `Matrix.vecMulVec`), local congruences `localCongruence` (via Mathlib's Kronecker product `⊗ₖ`
+  and `TruthMines.Core.NumberTheory.Transcendence.Groups.vecTensor`), partial transposition
+  (`partialTransposeB`, `partialTransposeA`),
+  the positive-partial-transpose predicate `IsPPT` (`isPPT_iff_partialTransposeA`,
+  `isPPT_localCongruence`), Schmidt rank `HasSchmidtRankAtMost`, unnormalized Terhal–Horodecki
+  Schmidt-number cones `InSchmidtCone k`, separability `IsSeparable` (`InSchmidtCone 1`),
+  **Peres's PPT criterion** (`isSeparable_isPPT`), and isometric bipartite embeddings
+  `embedBipartite`.
+- **`Separability/Duality.lean`**: `k`-positivity `IsKPositive k` defined directly via
+  `liftLeft (Fin k)`, bridged cleanly to `ChoiKraus.IsPositiveMap`
+  (`isKPositive_one_iff_isPositiveMap`) and `ChoiKraus.IsCompletelyPositive`
+  (`forall_isKPositive_iff_isCompletelyPositive`), decomposable maps `IsDecomposableMap`
+  (`isDecomposableMap_iff_exists_posSemidef`), Choi tensor-factor swap duality (`swapChoiMap`,
+  `isKPositive_swapChoiMap_iff`, `isDecomposableMap_swapChoiMap_iff`), and two-way
+  **Terhal–Horodecki duality** (`isKPositive_iff_choiMatrix_dotProduct_nonneg`,
+  `isKPositive_iff_trace_choiMatrix_mul_nonneg`).
+- **`Separability/ConeSeparation.lean`**: Finite-dimensional closedness of `InSchmidtCone k` and
+  the decomposable Choi cone, Frobenius closest-point hyperplane separation, and universal
+  finite-dimensional biconjugate duality
+  (`inSchmidtCone_iff_forall_isKPositive_trace_nonneg`,
+  `isDecomposableMap_iff_forall_isPPT_trace_nonneg`,
+  `forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone`, and its `k = 1`
+  specialization `forall_isPositiveMap_isDecomposableMap_iff_forall_isPPT_isSeparable`).
+- **`Separability/SchurReduction.lean`**: `k × k` compression characterization of `k`-positivity
+  (`compressMap`, `isKPositive_iff_forall_compressMap_isCompletelyPositive`) and `2 ⊗ n`
+  product-kernel PPT Schur reduction (`twoByN_ppt_schur_reduction`,
+  `twoByN_ppt_product_kernel_peel`, `isSeparable_twoByTwo_of_product_kernel`).
+- **`Separability/ChoiPeelOff.lean`**: Spectral Moore–Penrose pseudoinverse `psdPseudoInv` for
+  Hermitian matrices, general block-PSD Schur complement (`posSemidef_fromBlocks_iff_schur`),
+  **Choi / Yang–Leung–Tang `(r + 1)`-positive peel-off** (`choi_peelOff_kPositive`), and the
+  dimension-drop theorem (`twoPositive_decomposable_of_onePositive_decomposable`).
+- **`Separability/TwoQubit.lean`**: **Peres–Horodecki `2 ⊗ 2` PPT separability**
+  (`isSeparable_of_isPPT_twoByTwo`), **Størmer's `M_2(ℂ) → M_2(ℂ)` positive-map decomposability
+  theorem** (`isDecomposableMap_of_isPositive_fin2_fin2` and
+  `isDecomposableMap_of_isOnePositive_fin2_fin2`), and `2 ⊗ (n + 1)` product-kernel compression.
+- **`Separability/WoronowiczAndQutrit.lean`**: **Woronowicz / Horodecki `2 ⊗ 3` and `3 ⊗ 2`
+  positive-map decomposability and PPT separability** (`isSeparable_of_isPPT_twoByThree`,
+  `isSeparable_of_isPPT_threeByTwo`, `isDecomposableMap_of_isPositive_fin2_fin3`,
+  `isDecomposableMap_of_isOnePositive_fin2_fin3`, `isDecomposableMap_of_isPositive_fin3_fin2`,
+  `isDecomposableMap_of_isOnePositive_fin3_fin2`), and **Yang–Leung–Tang (2016, Theorem 3.2
+  and Corollary 3.6 / Remark 3.7, resolving the Sanpera–Bruß–Lewenstein 2001 conjecture)
+  `3 ⊗ 3` `2`-positive decomposability and PPT Schmidt-number-`≤ 2` theorems**
+  (`isDecomposableMap_of_isTwoPositive_fin3_fin3`, `inSchmidtCone_two_of_isPPT_fin3_fin3`).
+
 ## Mathematical References
 
 - Man-Duen Choi, *"Completely positive linear maps on complex matrices"*, Linear Algebra and its
@@ -141,3 +194,20 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
 - Hisaharu Umegaki, *"Conditional expectation in an operator algebra. IV. Entropy and
   information"*, Kodai Mathematical Seminar Reports **14** (1962), 59–85,
   <https://doi.org/10.2996/kmj/1138844604>.
+- Erling Størmer, *"Positive linear maps of operator algebras"*, Acta Mathematica **110**
+  (1963), 233–278, <https://doi.org/10.1007/BF02391860>.
+- Stanisław L. Woronowicz, *"Positive maps of low dimensional matrix algebras"*, Reports on
+  Mathematical Physics **10** (1976), 165–183, <https://doi.org/10.1016/0034-4877(76)90038-0>.
+- Asher Peres, *"Separability Criterion for Density Matrices"*, Physical Review Letters **77**
+  (1996), 1413–1415, <https://doi.org/10.1103/PhysRevLett.77.1413>.
+- Michał Horodecki, Paweł Horodecki, and Ryszard Horodecki, *"Separability of mixed states:
+  necessary and sufficient conditions"*, Physics Letters A **223** (1996), 1–8,
+  <https://doi.org/10.1016/S0375-9601(96)00706-2>.
+- Barbara M. Terhal and Paweł Horodecki, *"Schmidt number for density matrices"*, Physical Review A
+  **61** (2000), 040301(R), <https://doi.org/10.1103/PhysRevA.61.040301>.
+- Anna Sanpera, Dagmar Bruß, and Maciej Lewenstein, *"Schmidt-number witnesses and bound
+  entanglement"*, Physical Review A **63** (2001), 050301,
+  <https://doi.org/10.1103/PhysRevA.63.050301>.
+- Yu Yang, Denny H. Leung, and Wai-Shing Tang, *"All 2-positive linear maps from $M_3(\mathbb{C})$
+  to $M_3(\mathbb{C})$ are decomposable"*, Linear Algebra and its Applications **503** (2016),
+  233–247, <https://doi.org/10.1016/j.laa.2016.03.050>.

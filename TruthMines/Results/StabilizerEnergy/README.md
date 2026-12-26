@@ -1,5 +1,7 @@
 # From stabilizer energy to entropy and exponentially small spectral weight
 
+The package contains two verified theorems. The original pure-state statement `transfer` and its proof are below. The [mixed-state theorem `concentration`](Concentration.md) uses relative entropy of coherence and gives an exponent proportional to m/g with no bound on the number of shifts per block. It improves the N/L³ circuit exponent below to N/L², including arbitrary finite ancillary width. Its applications include a low-temperature bound on the signed stabilizer cost after unrestricted shallow processing.
+
 ## Result and external target
 
 How much magic is necessary before an unrestricted shallow circuit can reach low energy? The no low-energy trivial magic (NLTM) problem asks for a **mean** lower bound starting from a stabilizer. See [Conjecture 1 of *Long-range nonstabilizerness and quantum codes, phases, and complexity*](https://arxiv.org/pdf/2503.04566#page=6) and [Wei, Han, Li and Liu, Theorem 15 and Corollary 18](https://arxiv.org/pdf/2609.40220#page=29) for a solution. [Coble, Coudron, Nelson and Nezhadi, Theorems 1 and 3](https://arxiv.org/pdf/2310.01347#page=3) prove linear Pauli-rotation lower bounds via local pseudo-stabilizer tests on particular Hamiltonians.

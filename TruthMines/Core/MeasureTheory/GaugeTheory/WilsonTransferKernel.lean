@@ -6,9 +6,9 @@ public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Function.L2Space
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionAction
+public import TruthMines.Core.MeasureTheory.GaugeTheory.ContinuousSlabIntegralKernel
 import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -56,7 +56,6 @@ private theorem coord_mem_words {X : Type u} [TopologicalSpace X] {I : Type v}
     (x : I → C(X, ℂ)) (i : I) : x i ∈ coordWords x :=
   ⟨1, fun _ => i, by simp [coordWord]⟩
 
-set_option maxHeartbeats 800000 in
 /-- A continuous, everywhere nonzero multiplier preserves totality of the
 coordinate words. In the Wilson application the letters are the real and
 imaginary parts of the entries and the multiplier is the positive half-action. -/
@@ -160,51 +159,6 @@ private theorem weightedWord_norm_le (x : I → C(X, ℂ)) (M : C(X, ℂ))
   apply (norm_mul_le _ _).trans
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_coordWord_le_one x hx w)
 
-set_option maxHeartbeats 800000 in
-private theorem regularizingTerm_norm_bound (x : I → C(X, ℂ)) (M : C(X, ℂ))
-    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
-    ‖regularizingTerm μ x M a n‖ ≤
-      (‖(ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ)‖ * ‖M‖ ^ 2) *
-        seriesCoeff (a * (Fintype.card I : ℝ)) n := by
-  classical
-  let J : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ := ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ
-  let F := fun w : Fin n → I =>
-    (innerSL ℂ (weightedVector μ x M w)).smulRight (weightedWord x M w)
-  have hcoeff : 0 ≤ seriesCoeff a n := by
-    exact div_nonneg (pow_nonneg ha _) (Nat.cast_nonneg _)
-  have hV (w : Fin n → I) : ‖weightedVector μ x M w‖ ≤ ‖J‖ * ‖M‖ :=
-    (J.le_opNorm _).trans (mul_le_mul_of_nonneg_left (weightedWord_norm_le x M hx w)
-      (norm_nonneg _))
-  have hF (w : Fin n → I) : ‖F w‖ ≤ ‖J‖ * ‖M‖ ^ 2 := by
-    dsimp only [F]
-    rw [ContinuousLinearMap.norm_smulRight_apply, innerSL_apply_norm]
-    calc
-      _ ≤ (‖J‖ * ‖M‖) * ‖M‖ :=
-        mul_le_mul (hV w) (weightedWord_norm_le x M hx w) (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  calc
-    ‖regularizingTerm μ x M a n‖ =
-        seriesCoeff a n * ‖∑ w, F w‖ := by
-      change ‖(seriesCoeff a n : ℂ) • ∑ w, F w‖ = _
-      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hcoeff]
-    _ ≤ seriesCoeff a n * ∑ w, ‖F w‖ :=
-      mul_le_mul_of_nonneg_left (norm_sum_le _ _) hcoeff
-    _ ≤ seriesCoeff a n * ∑ _w : Fin n → I, ‖J‖ * ‖M‖ ^ 2 :=
-      mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun w _ => hF w)) hcoeff
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-        nsmul_eq_mul, Nat.cast_pow, seriesCoeff, mul_pow, J]
-      ring
-
-private theorem summable_regularizingTerm (x : I → C(X, ℂ)) (M : C(X, ℂ))
-    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
-    Summable (regularizingTerm μ x M a) := by
-  apply Summable.of_norm
-  have hsum := (NormedSpace.expSeries_div_summable (a * (Fintype.card I : ℝ))).mul_left
-    (‖(ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ)‖ * ‖M‖ ^ 2)
-  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (regularizingTerm_norm_bound μ x M hx ha) hsum
-
 private def regularizingOperator (x : I → C(X, ℂ)) (M : C(X, ℂ)) (a : ℝ) :
     Lp ℂ 2 μ →L[ℂ] C(X, ℂ) :=
   ∑' n : ℕ, regularizingTerm μ x M a n
@@ -213,43 +167,89 @@ private def tensorOperator (x : I → C(X, ℂ)) (M : C(X, ℂ)) (a : ℝ) :
     Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
   (ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ).comp (regularizingOperator μ x M a)
 
-omit [Nonempty X] in
-set_option maxHeartbeats 800000 in
-private theorem inner_regularizingTerm (x : I → C(X, ℂ)) (M : C(X, ℂ))
-    (a : ℝ) (k : ℕ) (f : Lp ℂ 2 μ) :
-    ⟪f, ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ (regularizingTerm μ x M a k f)⟫_ℂ =
-      ((seriesCoeff a k * ∑ w : Fin k → I, ‖⟪weightedVector μ x M w, f⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-  classical
-  let J : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ := ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ
-  let F := fun w : Fin k → I =>
-    (innerSL ℂ (weightedVector μ x M w)).smulRight (weightedWord x M w)
-  have hw (w : Fin k → I) :
-      ⟪f, J (F w f)⟫_ℂ = (‖⟪weightedVector μ x M w, f⟫_ℂ‖ ^ 2 : ℝ) := by
-    change ⟪f, J (⟪weightedVector μ x M w, f⟫_ℂ • weightedWord x M w)⟫_ℂ = _
-    rw [map_smul, inner_smul_right]
-    change ⟪weightedVector μ x M w, f⟫_ℂ * ⟪f, weightedVector μ x M w⟫_ℂ = _
-    rw [← inner_conj_symm f (weightedVector μ x M w)]
-    rw [Complex.ofReal_pow]
-    exact RCLike.mul_conj (⟪weightedVector μ x M w, f⟫_ℂ)
-  change ⟪f, J (((seriesCoeff a k : ℂ) • ∑ w, F w) f)⟫_ℂ = _
-  rw [smul_apply, sum_apply, map_smul,
-    map_sum, inner_smul_right, inner_sum]
-  simp_rw [hw, ← Complex.ofReal_sum, ← Complex.ofReal_mul]
+open ContinuousSlabIntegralKernel
 
-set_option maxHeartbeats 900000 in
-private theorem hasSum_tensorOperator_quadratic (x : I → C(X, ℂ)) (M : C(X, ℂ))
+private abbrev Words (I : Type v) := Σ n : ℕ, Fin n → I
+
+private theorem seriesCoeff_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
+    0 ≤ seriesCoeff a n :=
+  div_nonneg (pow_nonneg ha _) (Nat.cast_nonneg _)
+
+private theorem summable_wordMass (I : Type v) [Fintype I] {a : ℝ} (ha : 0 ≤ a) (B : ℝ) :
+    Summable (fun w : Words I => seriesCoeff a w.1 * B ^ 2) := by
+  classical
+  refine (summable_sigma_of_nonneg fun w => mul_nonneg (seriesCoeff_nonneg ha w.1)
+    (sq_nonneg B)).2 ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
+  have hRow (n : ℕ) : (∑' _ : Fin n → I, seriesCoeff a n * B ^ 2) =
+      seriesCoeff (a * Fintype.card I) n * B ^ 2 := by
+    rw [tsum_fintype]
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
+      nsmul_eq_mul, Nat.cast_pow, seriesCoeff, mul_pow]
+    ring
+  simp only [hRow]
+  exact (NormedSpace.expSeries_div_summable (a * (Fintype.card I : ℝ))).mul_right _
+
+private def wordKernel (x : I → C(X, ℂ)) (M : C(X, ℂ)) (a : ℝ) (w : Words I) :
+    C(X × X, ℂ) :=
+  (seriesCoeff a w.1 : ℂ) • FiniteKernelTrace.outerKernel (weightedWord x M w.2)
+
+omit [MeasurableSpace X] [BorelSpace X] in
+private theorem summable_wordKernel (x : I → C(X, ℂ)) (M : C(X, ℂ))
+    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
+    Summable (wordKernel x M a) := by
+  apply Summable.of_norm
+  refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) ?_ (summable_wordMass I ha ‖M‖)
+  intro w
+  rw [wordKernel, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (seriesCoeff_nonneg ha _)]
+  refine mul_le_mul_of_nonneg_left ?_ (seriesCoeff_nonneg ha _)
+  let b := weightedWord x M w.2
+  have hb (z : X) : ‖b z‖ ≤ ‖M‖ := (b.norm_coe_le_norm z).trans (weightedWord_norm_le x M hx _)
+  refine (ContinuousMap.norm_le _ (sq_nonneg _)).2 fun z => ?_
+  change ‖b z.1 * star (b z.2)‖ ≤ ‖M‖ ^ 2
+  rw [norm_mul, norm_star, pow_two]
+  exact mul_le_mul (hb _) (hb _) (norm_nonneg _) (norm_nonneg _)
+
+/-- Regroup the continuous kernel series by word length to recover the
+original operator definition on every L² input. -/
+private theorem regularizingOperator_eq (x : I → C(X, ℂ)) (M : C(X, ℂ))
+    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
+    regularizingOperator μ x M a = kernelToContinuous μ (∑' w, wordKernel x M a w) := by
+  classical
+  have h := (kernelToContinuous μ).hasSum (summable_wordKernel x M hx ha).hasSum
+  rw [← h.tsum_eq, h.summable.tsum_sigma, regularizingOperator]
+  congr 1
+  funext n
+  rw [tsum_fintype, regularizingTerm, Finset.smul_sum]
+  simp only [wordKernel, FiniteKernelTrace.outerKernel, map_smul,
+    kernelToContinuous_pairedKernel, weightedVector]
+
+private theorem hasSum_tensorOperator (x : I → C(X, ℂ)) (M : C(X, ℂ))
+    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
+    HasSum (fun w : Words I => (seriesCoeff a w.1 : ℂ) • rankOne ℂ
+      (weightedVector μ x M w.2) (weightedVector μ x M w.2)) (tensorOperator μ x M a) := by
+  rw [tensorOperator, regularizingOperator_eq μ x M hx ha]
+  have h := (kernelToL2 μ).hasSum (summable_wordKernel x M hx ha).hasSum
+  simp only [wordKernel, FiniteKernelTrace.outerKernel, map_smul,
+    kernelToL2_pairedKernel] at h
+  exact h
+
+private theorem hasSum_quadratic (x : I → C(X, ℂ)) (M : C(X, ℂ))
     (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) (f : Lp ℂ 2 μ) :
-    HasSum (fun k => seriesCoeff a k * ∑ w : Fin k → I, ‖⟪weightedVector μ x M w, f⟫_ℂ‖ ^ 2)
-      (⟪f, tensorOperator μ x M a f⟫_ℂ).re := by
-  let J : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ := ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ
-  let P : (Lp ℂ 2 μ →L[ℂ] C(X, ℂ)) →L[ℂ] ℂ :=
-    (innerSL ℂ f).comp (J.comp (ContinuousLinearMap.apply ℂ C(X, ℂ) f))
-  have h := P.hasSum (summable_regularizingTerm μ x M hx ha).hasSum
-  change HasSum (fun k => ⟪f, J (regularizingTerm μ x M a k f)⟫_ℂ)
-    (⟪f, tensorOperator μ x M a f⟫_ℂ) at h
-  simp only [J, inner_regularizingTerm] at h
-  simpa only [Function.comp_apply, Complex.reCLM_apply, Complex.ofReal_re] using
-    Complex.reCLM.hasSum h
+    HasSum (fun w : Words I =>
+      ((seriesCoeff a w.1 * ‖⟪weightedVector μ x M w.2, f⟫_ℂ‖ ^ 2 : ℝ) : ℂ))
+      ⟪f, tensorOperator μ x M a f⟫_ℂ := by
+  let H := Lp ℂ 2 μ
+  let P : (H →L[ℂ] H) →L[ℂ] ℂ := (innerSL ℂ f).comp (ContinuousLinearMap.apply ℂ H f)
+  have h := P.hasSum (hasSum_tensorOperator μ x M hx ha)
+  refine h.congr_fun fun w => ?_
+  symm
+  change ⟪f, (seriesCoeff a w.1 : ℂ) •
+    rankOne ℂ (weightedVector μ x M w.2) (weightedVector μ x M w.2) f⟫_ℂ = _
+  rw [rankOne_apply, inner_smul_right, inner_smul_right,
+    ← inner_conj_symm f (weightedVector μ x M w.2), Complex.ofReal_mul, Complex.ofReal_pow]
+  exact congrArg (fun z : ℂ => (seriesCoeff a w.1 : ℂ) * z)
+    (RCLike.mul_conj ⟪weightedVector μ x M w.2, f⟫_ℂ)
 
 private def coordDot (x : I → C(X, ℂ)) (u v : X) : ℝ :=
   ∑ i, (x i u).re * (x i v).re
@@ -283,155 +283,53 @@ private theorem coordDot_pow (x : I → C(X, ℂ))
     map_prod (starRingEnd ℂ) _ _]
   simp only [star_coord_apply x hreal]
 
-omit [Nonempty X] [Fintype I] in
-private theorem inner_weightedVector_integral (x : I → C(X, ℂ)) (M : C(X, ℂ))
-    {k : ℕ} (w : Fin k → I) (f : Lp ℂ 2 μ) :
-    ⟪weightedVector μ x M w, f⟫_ℂ = ∫ v, star (weightedWord x M w v) * f v ∂μ := by
-  rw [L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ)
-      (weightedWord x M w)] with v hv
-  have h : weightedVector μ x M w v = weightedWord x M w v := hv
-  rw [RCLike.inner_apply', h]
-  rfl
-
-omit [Nonempty X] in
-set_option maxHeartbeats 900000 in
-private theorem regularizingTerm_apply_integral (x : I → C(X, ℂ)) (M : C(X, ℂ))
-    (hreal : ∀ i, star (x i) = x i) (a : ℝ) (k : ℕ) (f : Lp ℂ 2 μ) (u : X) :
-    regularizingTerm μ x M a k f u =
-      ∫ v, (seriesCoeff (a * coordDot x u v) k : ℂ) * (M u * star (M v) * f v) ∂μ := by
+omit [MeasurableSpace X] [BorelSpace X] in
+private theorem wordKernel_apply (x : I → C(X, ℂ)) (M : C(X, ℂ))
+    (hx : ∀ i, ‖x i‖ ≤ 1) (hreal : ∀ i, star (x i) = x i)
+    {a : ℝ} (ha : 0 ≤ a) (u v : X) :
+    (∑' w, wordKernel x M a w) (u, v) =
+      (Real.exp (a * coordDot x u v) : ℂ) * (M u * star (M v)) := by
   classical
-  let g : (Fin k → I) → X → ℂ := fun w v =>
-    weightedWord x M w u * (star (weightedWord x M w v) * f v)
-  have hg (w : Fin k → I) : Integrable (g w) μ := by
-    refine ((L2.integrable_inner (𝕜 := ℂ) (weightedVector μ x M w) f).const_mul (weightedWord x M w u)).congr ?_
-    filter_upwards [ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ)
-        (weightedWord x M w)] with v hv
-    dsimp only [g]
-    have h : weightedVector μ x M w v = weightedWord x M w v := hv
-    simp only [RCLike.inner_apply', h, starRingEnd_apply]
+  have h := (ContinuousMap.evalCLM ℂ (u, v)).hasSum (summable_wordKernel x M hx ha).hasSum
+  have he : HasSum (seriesCoeff (a * coordDot x u v)) (Real.exp (a * coordDot x u v)) := by
+    rw [Real.exp_eq_exp_ℝ]
+    exact NormedSpace.expSeries_div_hasSum_exp _
+  change (ContinuousMap.evalCLM ℂ (u, v)) _ = _
+  have he' := (Complex.ofRealCLM.hasSum he).mul_right (M u * star (M v))
+  simp only [Complex.ofRealCLM_apply] at he'
+  rw [← h.tsum_eq, h.summable.tsum_sigma, ← he'.tsum_eq]
+  congr 1
+  funext k
+  rw [tsum_fintype]
   calc
-    _ = (seriesCoeff a k : ℂ) * ∑ w : Fin k → I, ∫ v, g w v ∂μ := by
-      unfold regularizingTerm
-      simp only [smul_apply, sum_apply, ContinuousMap.smul_apply, ContinuousMap.sum_apply,
-        ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, smul_eq_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun w _ => ?_
-      rw [inner_weightedVector_integral, mul_comm]
-      exact (integral_const_mul _ _).symm
-    _ = ∫ v, (seriesCoeff a k : ℂ) * ∑ w : Fin k → I, g w v ∂μ := by
-      rw [integral_const_mul, integral_finsetSum _ (fun w _ => hg w)]
+    _ = (seriesCoeff a k : ℂ) *
+        ((∑ w : Fin k → I, coordWord x w u * star (coordWord x w v)) * (M u * star (M v))) := by
+      rw [Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro w _
+      simp only [ContinuousMap.evalCLM_apply, wordKernel, weightedWord,
+        FiniteKernelTrace.outerKernel, FiniteKernelTrace.pairedOuterKernel, ContinuousMap.coe_mk,
+        ContinuousMap.smul_apply, smul_eq_mul, ContinuousMap.mul_apply, star_mul]
+      ring
     _ = _ := by
-      apply integral_congr_ae
-      refine Filter.Eventually.of_forall fun v => ?_
-      have heq :
-          (∑ w : Fin k → I, g w v) =
-            (M u * star (M v) * f v) * (coordDot x u v : ℂ)^k := by
-        rw [coordDot_pow x hreal, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun w _ => ?_
-        simp only [g, weightedWord, ContinuousMap.mul_apply, star_mul]
-        ring
-      change (seriesCoeff a k : ℂ) * (∑ w : Fin k → I, g w v) =
-        (seriesCoeff (a * coordDot x u v) k : ℂ) * (M u * star (M v) * f v)
-      rw [heq]
-      simp only [seriesCoeff, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_mul,
-        mul_pow]
+      rw [← coordDot_pow x hreal u v k]
+      simp only [seriesCoeff, Complex.ofReal_div,
+        Complex.ofReal_pow, Complex.ofReal_mul, mul_pow]
       ring
 
-omit [Nonempty X] [MeasurableSpace X] [BorelSpace X] in
-private theorem abs_coordDot_le (x : I → C(X, ℂ)) (hx : ∀ i, ‖x i‖ ≤ 1) (u v : X) :
-    |coordDot x u v| ≤ (Fintype.card I : ℝ) := by
+/-- Compactness follows by taking finite partial sums of the same rank-one series. -/
+private theorem compact_tensorOperator (x : I → C(X, ℂ)) (M : C(X, ℂ))
+    (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
+    IsCompactOperator (tensorOperator μ x M a) := by
   classical
-  have h (i : I) (w : X) : |(x i w).re| ≤ 1 :=
-    (Complex.abs_re_le_norm _).trans ((ContinuousMap.norm_coe_le_norm (x i) w).trans (hx i))
-  calc
-    _ ≤ ∑ i, |(x i u).re * (x i v).re| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i : I, (1 : ℝ) := by
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [abs_mul, ← one_mul (1 : ℝ)]
-      exact mul_le_mul (h i u) (h i v) (abs_nonneg _) zero_le_one
-    _ = _ := by simp
-
-set_option maxHeartbeats 1000000 in
-/-- The norm-convergent operator series is the genuine integral with the
-exponential kernel, for every (L^2) input and not only continuous inputs. -/
-private theorem regularizingOperator_apply_integral
-    (x : I → C(X, ℂ)) (M : C(X, ℂ)) (hx : ∀ i, ‖x i‖ ≤ 1)
-    (hreal : ∀ i, star (x i) = x i) {a : ℝ} (ha : 0 ≤ a) (f : Lp ℂ 2 μ) (u : X) :
-    regularizingOperator μ x M a f u =
-      ∫ v, (Real.exp (a * coordDot x u v) : ℂ) * (M u * star (M v) * f v) ∂μ := by
-  let A := a * (Fintype.card I : ℝ)
-  have hA : 0 ≤ A := mul_nonneg ha (Nat.cast_nonneg _)
-  let t : ℕ → X → ℂ := fun k v =>
-    (seriesCoeff (a * coordDot x u v) k : ℂ) * (M u * star (M v) * f v)
-  let b : ℕ → X → ℝ := fun k v => seriesCoeff A k * (‖M‖ ^ 2 * ‖f v‖)
-  have hX (v : X) : |a * coordDot x u v| ≤ A := by
-    rw [abs_mul, abs_of_nonneg ha]
-    exact mul_le_mul_of_nonneg_left (abs_coordDot_le x hx u v) ha
-  have hbound (k : ℕ) : ∀ᵐ v ∂μ, ‖t k v‖ ≤ b k v := by
-    refine Filter.Eventually.of_forall fun v => ?_
-    have hpow : |seriesCoeff (a * coordDot x u v) k| ≤ seriesCoeff A k := by
-      unfold seriesCoeff
-      have hf : |(k.factorial : ℝ)| = (k.factorial : ℝ) := abs_of_nonneg (Nat.cast_nonneg _)
-      rw [abs_div, abs_pow, hf]
-      exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hX v) _) (Nat.cast_nonneg _)
-    have hmul : ‖M u * star (M v) * f v‖ ≤ ‖M‖ ^ 2 * ‖f v‖ := by
-      rw [norm_mul, norm_mul, norm_star, pow_two]
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul (ContinuousMap.norm_coe_le_norm M u) (ContinuousMap.norm_coe_le_norm M v)
-          (norm_nonneg _) (norm_nonneg _)) (norm_nonneg _)
-    dsimp only [t, b]
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul hpow hmul (norm_nonneg _) (div_nonneg (pow_nonneg hA _) (Nat.cast_nonneg _))
-  have hD : Continuous (coordDot x u) := continuous_finsetSum _ fun i _ =>
-    continuous_const.mul (Complex.continuous_re.comp (x i).continuous)
-  have hmeas (k : ℕ) : AEStronglyMeasurable (t k) μ := by
-    have hC : Continuous (fun v => (seriesCoeff (a * coordDot x u v) k : ℂ)) :=
-      Complex.continuous_ofReal.comp (((continuous_const.mul hD).pow k).div_const _)
-    have hM : Continuous (fun v => M u * star (M v)) :=
-      continuous_const.mul (continuous_star.comp M.continuous)
-    refine ((hC.mul hM).aestronglyMeasurable.mul (Lp.aestronglyMeasurable f)).congr
-      (Filter.Eventually.of_forall fun v => ?_)
-    exact mul_assoc _ _ _
-  have hsB : Summable (seriesCoeff A) := NormedSpace.expSeries_div_summable A
-  have hbS : ∀ᵐ v ∂μ, Summable (fun k => b k v) :=
-    Filter.Eventually.of_forall fun v => hsB.mul_right _
-  have hbI : Integrable (fun v => ∑' k, b k v) μ := by
-    have hf : Integrable (fun v => ‖f v‖) μ := ((Lp.memLp f).integrable (by norm_num)).norm
-    simp_rw [b, tsum_mul_right]
-    exact (hf.const_mul (‖M‖ ^ 2)).const_mul _
-  have hactual : ∀ᵐ v ∂μ, HasSum (fun k => t k v)
-      ((Real.exp (a * coordDot x u v) : ℂ) * (M u * star (M v) * f v)) := by
-    refine Filter.Eventually.of_forall fun v => ?_
-    have hsExp : HasSum (seriesCoeff (a * coordDot x u v)) (Real.exp (a * coordDot x u v)) := by
-      rw [Real.exp_eq_exp_ℝ]
-      exact NormedSpace.expSeries_div_hasSum_exp _
-    exact (Complex.ofRealCLM.hasSum hsExp).mul_right _
-  have hkernel := hasSum_integral_of_dominated_convergence b hmeas hbound hbS hbI hactual
-  let P : (Lp ℂ 2 μ →L[ℂ] C(X, ℂ)) →L[ℂ] ℂ :=
-    (ContinuousMap.evalCLM ℂ u).comp (ContinuousLinearMap.apply ℂ C(X, ℂ) f)
-  have h := P.hasSum (summable_regularizingTerm μ x M hx ha).hasSum
-  change HasSum (fun k => regularizingTerm μ x M a k f u)
-    (regularizingOperator μ x M a f u) at h
-  exact h.unique (by simpa only [t, regularizingTerm_apply_integral μ x M hreal] using hkernel)
-
-private theorem compact_regularizingOperator
-    (x : I → C(X, ℂ)) (M : C(X, ℂ)) (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
-    IsCompactOperator (regularizingOperator μ x M a) := by
-  classical
-  let K := compactOperator (RingHom.id ℂ) (Lp ℂ 2 μ) C(X, ℂ)
-  have hr (k : ℕ) (w : Fin k → I) :
-      (innerSL ℂ (weightedVector μ x M w)).smulRight (weightedWord x M w) ∈ K := by
-    let g : ℂ →L[ℂ] C(X, ℂ) := ContinuousLinearMap.toSpanSingleton ℂ (weightedWord x M w)
-    change IsCompactOperator (g.comp (innerSL ℂ (weightedVector μ x M w)))
+  let K := compactOperator (RingHom.id ℂ) (Lp ℂ 2 μ) (Lp ℂ 2 μ)
+  have hr (v : Lp ℂ 2 μ) : rankOne ℂ v v ∈ K := by
+    let g := ContinuousLinearMap.toSpanSingleton ℂ v
+    change IsCompactOperator (g.comp (innerSL ℂ v))
     exact (isCompactOperator_of_locallyCompactSpace_rng g).comp_clm _
-  have ht (k : ℕ) : regularizingTerm μ x M a k ∈ K := by
-    unfold regularizingTerm
-    exact K.smul_mem _ (K.sum_mem fun w _ => hr k w)
-  refine isCompactOperator_of_tendsto (summable_regularizingTerm μ x M hx ha).hasSum.tendsto_sum_nat
-    (Filter.Eventually.of_forall fun n => ?_)
-  exact K.sum_mem fun k _ => ht k
+  refine isCompactOperator_of_tendsto (hasSum_tensorOperator μ x M hx ha)
+    (Filter.Eventually.of_forall fun s => ?_)
+  exact K.sum_mem fun w _ => K.smul_mem _ (hr _)
 
 private theorem tensorOperator_isPositive (x : I → C(X, ℂ)) (M : C(X, ℂ))
     (hx : ∀ i, ‖x i‖ ≤ 1) {a : ℝ} (ha : 0 ≤ a) :
@@ -440,31 +338,24 @@ private theorem tensorOperator_isPositive (x : I → C(X, ℂ)) (M : C(X, ℂ))
   apply (LinearMap.isPositive_iff_complex _).2
   intro f
   let T := tensorOperator μ x M a
-  let J : C(X, ℂ) →L[ℂ] Lp ℂ 2 μ := ContinuousMap.toLp (2 : ℝ≥0∞) μ ℂ
-  let P : (Lp ℂ 2 μ →L[ℂ] C(X, ℂ)) →L[ℂ] ℂ :=
-    (innerSL ℂ f).comp (J.comp (ContinuousLinearMap.apply ℂ C(X, ℂ) f))
-  have h := P.hasSum (summable_regularizingTerm μ x M hx ha).hasSum
-  change HasSum (fun k => ⟪f, J (regularizingTerm μ x M a k f)⟫_ℂ) (⟪f, T f⟫_ℂ) at h
-  simp only [J, inner_regularizingTerm] at h
-  have hReal := hasSum_tensorOperator_quadratic μ x M hx ha f
-  have hRealEq : (((⟪f, T f⟫_ℂ).re : ℝ) : ℂ) = ⟪f, T f⟫_ℂ :=
-    (Complex.ofRealCLM.hasSum hReal).unique h
+  have h := hasSum_quadratic μ x M hx ha f
+  have hr := Complex.reCLM.hasSum h
+  simp only [Complex.reCLM_apply, Complex.ofReal_re] at hr
+  have hReal : (((⟪f, T f⟫_ℂ).re : ℝ) : ℂ) = ⟪f, T f⟫_ℂ :=
+    (Complex.ofRealCLM.hasSum hr).unique h
   have hswap : ⟪T f, f⟫_ℂ = ⟪f, T f⟫_ℂ := by
     rw [← inner_conj_symm (T f) f]
-    exact RCLike.conj_eq_iff_re.2 hRealEq
+    exact RCLike.conj_eq_iff_re.2 hReal
   change (((⟪T f, f⟫_ℂ).re : ℝ) : ℂ) = ⟪T f, f⟫_ℂ ∧ 0 ≤ (⟪T f, f⟫_ℂ).re
   rw [hswap]
-  refine ⟨hRealEq, ?_⟩
-  rw [← hReal.tsum_eq]
-  exact tsum_nonneg fun k =>
-    mul_nonneg (div_nonneg (pow_nonneg ha _) (Nat.cast_nonneg _))
-      (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  refine ⟨hReal, ?_⟩
+  rw [← hr.tsum_eq]
+  exact tsum_nonneg fun w => mul_nonneg (seriesCoeff_nonneg ha _) (sq_nonneg _)
 
 section Strict
 
 variable [T2Space X] [SecondCountableTopology X] [μ.WeaklyRegular]
 
-set_option maxHeartbeats 900000 in
 /-- The exponential transfer-kernel operator has no null vector when its
 entry coordinates separate points and its continuous action multiplier never vanishes. -/
 private theorem tensorOperator_quadratic_pos (x : I → C(X, ℂ)) (M : C(X, ℂ))
@@ -481,19 +372,14 @@ private theorem tensorOperator_quadratic_pos (x : I → C(X, ℂ)) (M : C(X, ℂ
     apply inner_eq_zero_symm.mp
     by_contra hne
     exact h ⟨n, w, hne⟩
-  let b : (n : ℕ) → ℝ := fun n =>
-    seriesCoeff a n * ∑ w : Fin n → I, ‖⟪weightedVector μ x M w, f⟫_ℂ‖ ^ 2
-  have hsum : HasSum b (⟪f, tensorOperator μ x M a f⟫_ℂ).re :=
-    hasSum_tensorOperator_quadratic μ x M hx ha.le f
-  have hco (k : ℕ) : 0 < seriesCoeff a k :=
+  have hs := Complex.reCLM.hasSum (hasSum_quadratic μ x M hx ha.le f)
+  simp only [Complex.reCLM_apply, Complex.ofReal_re] at hs
+  have hc : 0 < seriesCoeff a n :=
     div_pos (pow_pos ha _) (by exact_mod_cast Nat.factorial_pos _)
-  have hnon (k : ℕ) : 0 ≤ b k :=
-    mul_nonneg (hco k).le (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
-  have hn : 0 < b n :=
-    mul_pos (hco n) (Finset.sum_pos' (fun _ _ => sq_nonneg _)
-      ⟨w, Finset.mem_univ _, pow_pos (norm_pos_iff.mpr hw) _⟩)
-  rw [← hsum.tsum_eq]
-  exact hn.trans_le (hsum.summable.le_tsum n fun k _ => hnon k)
+  rw [← hs.tsum_eq]
+  exact lt_of_lt_of_le (mul_pos hc (pow_pos (norm_pos_iff.mpr hw) 2))
+    (hs.summable.le_tsum (⟨n, w⟩ : Words I)
+      fun _ _ => mul_nonneg (seriesCoeff_nonneg ha.le _) (sq_nonneg _))
 
 end Strict
 end Operator
@@ -579,7 +465,14 @@ def wilsonTransferL2 {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
     (M : C(E → SUN N, ℂ)) : WilsonLinkL2 N E →L[ℂ] WilsonLinkL2 N E :=
   (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ).comp (wilsonTransferContinuous β M)
 
-set_option maxHeartbeats 900000 in
+private theorem wilsonTransferL2_eq {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
+    (M : C(E → SUN N, ℂ)) :
+    wilsonTransferL2 β M = (Real.exp (-β * (Fintype.card E : ℝ)) : ℂ) •
+      tensorOperator (sunProductHaar N E) (@sunEntry E N) M (β / N) := by
+  apply ContinuousLinearMap.ext
+  intro f
+  exact (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ).map_smul _ _
+
 /-- The positive product-Haar transfer is the integral operator of the actual
 normalized Wilson kernel. The external factors are the spatial multipliers. -/
 theorem wilsonTransferContinuous_eq_integral {E : Type v} [Fintype E] {N : ℕ} {β : ℝ}
@@ -589,18 +482,16 @@ theorem wilsonTransferContinuous_eq_integral {E : Type v} [Fintype E] {N : ℕ} 
         ∂(sunProductHaar N E) := by
   let c : ℝ := Real.exp (-β * (Fintype.card E : ℝ))
   change (c : ℂ) * regularizingOperator (sunProductHaar N E) (@sunEntry E N) M (β / N) f U = _
-  rw [regularizingOperator_apply_integral (sunProductHaar N E) (@sunEntry E N) M
-    norm_sunEntry_le_one sunEntry_star (div_nonneg hβ (Nat.cast_nonneg _))]
-  rw [← integral_const_mul]
+  rw [regularizingOperator_eq _ _ _ norm_sunEntry_le_one (div_nonneg hβ (Nat.cast_nonneg _)),
+    ContinuousSlabIntegralKernel.kernelToContinuous_apply, ← integral_const_mul]
   apply integral_congr_ae
   refine Filter.Eventually.of_forall fun V => ?_
-  change (c : ℂ) * ((Real.exp ((β / N) * coordDot (@sunEntry E N) U V) : ℂ) *
-      (M U * star (M V) * f V)) = _
-  rw [← mul_assoc, ← Complex.ofReal_mul]
   dsimp only [c]
-  rw [← Real.exp_add, wilson_exponent]
+  rw [wordKernel_apply (@sunEntry E N) M norm_sunEntry_le_one sunEntry_star
+    (div_nonneg hβ (Nat.cast_nonneg N)) U V]
+  rw [mul_assoc _ (M U * star (M V)), ← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add,
+    wilson_exponent]
 
-set_option maxHeartbeats 900000 in
 /-- Strict positivity of the Wilson transfer quadratic form on the genuine
 finite product of normalized (SU(N)) Haar spaces (without Gauss projection). -/
 theorem wilsonTransferL2_quadratic_pos {E : Type v} [Fintype E] {N : ℕ} [NeZero N] {β : ℝ}
@@ -610,10 +501,7 @@ theorem wilsonTransferL2_quadratic_pos {E : Type v} [Fintype E] {N : ℕ} [NeZer
   have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
   have h := tensorOperator_quadratic_pos (sunProductHaar N E) (@sunEntry E N) M
     norm_sunEntry_le_one sunEntry_star (fun _ _ huv => sunEntry_separates huv) hM (div_pos hβ hN) hf
-  let J : C(E → SUN N, ℂ) →L[ℂ] WilsonLinkL2 N E := ContinuousMap.toLp _ _ _
-  change 0 < (⟪f, J ((Real.exp (-β * (Fintype.card E : ℝ)) : ℂ) •
-    regularizingOperator (sunProductHaar N E) (@sunEntry E N) M (β / N) f)⟫_ℂ).re
-  rw [map_smul, inner_smul_right]
+  rw [wilsonTransferL2_eq, smul_apply, inner_smul_right]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   exact mul_pos (Real.exp_pos _) h
 
@@ -621,16 +509,7 @@ open scoped ComplexOrder in
 theorem wilsonTransferL2_isPositive {E : Type v} [Fintype E] {N : ℕ} {β : ℝ}
     (hβ : 0 ≤ β) (M : C(E → SUN N, ℂ)) :
     (wilsonTransferL2 β M).IsPositive := by
-  let c : ℂ := (Real.exp (-β * (Fintype.card E : ℝ)) : ℂ)
-  let J : C(E → SUN N, ℂ) →L[ℂ] WilsonLinkL2 N E := ContinuousMap.toLp _ _ _
-  have hh : wilsonTransferL2 β M = c • tensorOperator (sunProductHaar N E)
-      (@sunEntry E N) M (β / N) := by
-    apply ContinuousLinearMap.ext
-    intro f
-    change J (c • regularizingOperator (sunProductHaar N E) (@sunEntry E N) M (β / N) f) =
-      c • J (regularizingOperator (sunProductHaar N E) (@sunEntry E N) M (β / N) f)
-    exact J.map_smul _ _
-  rw [hh]
+  rw [wilsonTransferL2_eq]
   exact (tensorOperator_isPositive (sunProductHaar N E) (@sunEntry E N) M norm_sunEntry_le_one
       (div_nonneg hβ (Nat.cast_nonneg _))).smul_of_nonneg
     (by
@@ -640,14 +519,52 @@ theorem wilsonTransferL2_isPositive {E : Type v} [Fintype E] {N : ℕ} {β : ℝ
 theorem wilsonTransferL2_isCompactOperator {E : Type v} [Fintype E] {N : ℕ} {β : ℝ}
     (hβ : 0 ≤ β) (M : C(E → SUN N, ℂ)) :
     IsCompactOperator (wilsonTransferL2 β M) := by
-  have h := compact_regularizingOperator (sunProductHaar N E) (@sunEntry E N) M norm_sunEntry_le_one
-      (div_nonneg hβ (Nat.cast_nonneg N))
-  exact (h.smul (Real.exp (-β * (Fintype.card E : ℝ)) : ℂ)).clm_comp
-    (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ)
+  rw [wilsonTransferL2_eq]
+  exact (compact_tensorOperator (sunProductHaar N E) (@sunEntry E N) M norm_sunEntry_le_one
+    (div_nonneg hβ (Nat.cast_nonneg _))).smul (Real.exp (-β * (Fintype.card E : ℝ)) : ℂ)
 
 end FiniteSUN
 
-set_option maxHeartbeats 1200000 in
+/-- The same words give both the sup-norm series for the continuous Wilson kernel
+and the operator-norm series on product Haar L². -/
+theorem wilsonKernelContinuousExpansion {E : Type v} [Fintype E] {N : ℕ} {β : ℝ}
+    (hβ : 0 ≤ β) (M : C((E → SUN N), ℂ)) :
+    ∃ (W : Type v) (a : W → ℝ) (b : W → C((E → SUN N), ℂ))
+      (K : C((E → SUN N) × (E → SUN N), ℂ)),
+      (∀ w, 0 ≤ a w) ∧ Summable (fun w => a w * ‖b w‖ ^ 2) ∧
+        HasSum (fun w => (a w : ℂ) • rankOne ℂ
+          (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))
+          (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))) (wilsonTransferL2 β M) ∧
+        HasSum (fun w => (a w : ℂ) • FiniteKernelTrace.pairedOuterKernel (b w) (b w)) K ∧
+        ∀ U V, K (U, V) =
+          (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * (M U * star (M V)) := by
+  let I := SunEntryIndex E N
+  let d : ℝ := β / N
+  let c : ℝ := Real.exp (-β * (Fintype.card E : ℝ))
+  let b : Words I → C((E → SUN N), ℂ) := fun w => weightedWord (@sunEntry E N) M w.2
+  have hd : 0 ≤ d := div_nonneg hβ (Nat.cast_nonneg _)
+  have hc : 0 ≤ c := Real.exp_nonneg _
+  have ha (w : Words I) : 0 ≤ c * seriesCoeff d w.1 := mul_nonneg hc (seriesCoeff_nonneg hd _)
+  refine ⟨Words I, fun w => c * seriesCoeff d w.1, b,
+    (c : ℂ) • ∑' w, wordKernel (@sunEntry E N) M d w, ha, ?_, ?_, ?_, ?_⟩
+  · refine Summable.of_nonneg_of_le (fun w => mul_nonneg (ha w) (sq_nonneg _)) ?_
+      ((summable_wordMass I hd ‖M‖).mul_left c)
+    intro w
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _)
+      (weightedWord_norm_le _ _ norm_sunEntry_le_one _) _) (ha w)
+  · rw [wilsonTransferL2_eq]
+    simpa only [Complex.ofReal_mul, smul_smul, weightedVector, b] using
+      (hasSum_tensorOperator (sunProductHaar N E) (@sunEntry E N) M norm_sunEntry_le_one hd).const_smul
+        (c : ℂ)
+  · simpa only [Complex.ofReal_mul, wordKernel, smul_smul, FiniteKernelTrace.outerKernel] using
+      (summable_wordKernel (@sunEntry E N) M norm_sunEntry_le_one hd).hasSum.const_smul (c : ℂ)
+  · intro U V
+    rw [ContinuousMap.smul_apply, smul_eq_mul, wordKernel_apply _ _ norm_sunEntry_le_one sunEntry_star hd,
+      ← mul_assoc, ← Complex.ofReal_mul]
+    dsimp only [c, d]
+    rw [← Real.exp_add, wilson_exponent]
+
 /-- The normalized kinetic Wilson kernel has a uniformly absolutely summable
 positive feature expansion.  Reuse the same matrix-entry words as in the
 operator-norm construction. -/
@@ -660,117 +577,11 @@ theorem wilsonKernelSquareExpansion {E : Type v} [Fintype E] {N : ℕ} {β : ℝ
           (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))) (wilsonTransferL2 β M) ∧
         ∀ U V, HasSum (fun w => (a w : ℂ) * (b w U * star (b w V)))
           ((Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * (M U * star (M V))) := by
-  classical
-  let I := SunEntryIndex E N
-  let W := Σ n : ℕ, Fin n → I
-  let d : ℝ := β / N
-  let c : ℝ := Real.exp (-β * (Fintype.card E : ℝ))
-  let a : W → ℝ := fun w => c * seriesCoeff d w.1
-  let b : W → C((E → SUN N), ℂ) := fun w => weightedWord (@sunEntry E N) M w.2
-  have hd : 0 ≤ d := div_nonneg hβ (Nat.cast_nonneg _)
-  have hc : 0 ≤ c := Real.exp_nonneg _
-  have ha (w : W) : 0 ≤ a w := mul_nonneg hc (div_nonneg (pow_nonneg hd _) (Nat.cast_nonneg _))
-  have hb (w : W) : ‖b w‖ ≤ ‖M‖ := weightedWord_norm_le _ _ norm_sunEntry_le_one _
-  have hDom : Summable (fun w : W => a w * ‖M‖ ^ 2) := by
-    refine (summable_sigma_of_nonneg fun w => mul_nonneg (ha w) (sq_nonneg _)).2
-      ⟨fun n => (hasSum_fintype (fun w : Fin n → I => a ⟨n, w⟩ * ‖M‖ ^ 2)).summable, ?_⟩
-    have hRow (n : ℕ) :
-        (∑' w : Fin n → I, a ⟨n, w⟩ * ‖M‖ ^ 2) =
-          c * ‖M‖ ^ 2 * seriesCoeff (d * Fintype.card I) n := by
-      rw [tsum_fintype]
-      simp only [a, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-        nsmul_eq_mul, Nat.cast_pow, seriesCoeff, mul_pow]
-      ring
-    simpa only [hRow, seriesCoeff] using (NormedSpace.expSeries_div_summable (d * (Fintype.card I : ℝ))).mul_left
-      (c * ‖M‖ ^ 2)
-  have hOperator : HasSum (fun w => (a w : ℂ) • rankOne ℂ
-      (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))
-      (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w)))
-      (wilsonTransferL2 β M) := by
-    let H := WilsonLinkL2 N E
-    let J : C((E → SUN N), ℂ) →L[ℂ] H :=
-      ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ
-    let G : W → H →L[ℂ] H := fun w => (a w : ℂ) • rankOne ℂ (J (b w)) (J (b w))
-    have hn (w : W) : ‖G w‖ ≤ ‖J‖ ^ 2 * (a w * ‖M‖ ^ 2) := by
-      dsimp only [G]
-      rw [norm_smul, norm_rankOne, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (ha w), ← pow_two]
-      have hJb : ‖J (b w)‖ ≤ ‖J‖ * ‖M‖ := (J.le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left (hb w) (norm_nonneg _))
-      calc
-        _ ≤ a w * (‖J‖ * ‖M‖) ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hJb _) (ha w)
-        _ = _ := by ring
-    have hG : Summable G := Summable.of_norm
-      (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hn (hDom.mul_left (‖J‖ ^ 2)))
-    let A : (H →L[ℂ] C((E → SUN N), ℂ)) →L[ℂ] (H →L[ℂ] H) :=
-      ContinuousLinearMap.compL ℂ H C((E → SUN N), ℂ) H J
-    have hOpRow (n : ℕ) : (∑' w : Fin n → I, G ⟨n, w⟩) =
-        A ((c : ℂ) • regularizingTerm (sunProductHaar N E) (@sunEntry E N) M d n) := by
-      rw [tsum_fintype, regularizingTerm, map_smul, map_smul, map_sum, smul_smul, Finset.smul_sum]
-      apply Finset.sum_congr rfl
-      intro w _
-      apply ContinuousLinearMap.ext
-      intro f
-      change (a ⟨n, w⟩ : ℂ) • (⟪J (b ⟨n, w⟩), f⟫_ℂ • J (b ⟨n, w⟩)) =
-        ((c : ℂ) * (seriesCoeff d n : ℂ)) •
-          J (⟪weightedVector (sunProductHaar N E) (@sunEntry E N) M w, f⟫_ℂ •
-            weightedWord (@sunEntry E N) M w)
-      rw [map_smul, ← Complex.ofReal_mul]
-      rfl
-    have htScalar := A.hasSum (((summable_regularizingTerm (sunProductHaar N E) (@sunEntry E N) M
-      norm_sunEntry_le_one hd).hasSum).const_smul (c : ℂ))
-    have hEq : (∑' w, G w) = wilsonTransferL2 β M := by
-      rw [hG.tsum_sigma]
-      simp_rw [hOpRow]
-      exact htScalar.tsum_eq
-    exact hEq ▸ hG.hasSum
-  refine ⟨W, a, b, ha, Summable.of_nonneg_of_le (fun w => mul_nonneg (ha w) (sq_nonneg _))
-    (fun w => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hb w) _) (ha w)) hDom, hOperator, ?_⟩
-  intro U V
-  let F : W → ℂ := fun w => (a w : ℂ) * (b w U * star (b w V))
-  have hF (w : W) : ‖F w‖ ≤ a w * ‖M‖ ^ 2 := by
-    dsimp only [F]
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha w),
-      norm_mul, norm_star, pow_two]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul ((ContinuousMap.norm_coe_le_norm (b w) U).trans (hb w))
-        ((ContinuousMap.norm_coe_le_norm (b w) V).trans (hb w)) (norm_nonneg _) (norm_nonneg _)) (ha w)
-  have hS : Summable F := Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hF hDom)
-  have hGroup (n : ℕ) : (∑' w : Fin n → I, F ⟨n, w⟩) =
-      (c : ℂ) * ((seriesCoeff (d * coordDot (@sunEntry E N) U V) n : ℂ) * (M U * star (M V))) := by
-    rw [tsum_fintype]
-    calc
-      _ = (c : ℂ) * ((seriesCoeff d n : ℂ) *
-          ((∑ w : Fin n → I, coordWord (@sunEntry E N) w U *
-            star (coordWord (@sunEntry E N) w V)) * (M U * star (M V)))) := by
-        rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro w _
-        simp only [F, a, b, Complex.ofReal_mul, weightedWord, ContinuousMap.mul_apply, star_mul]
-        ring
-      _ = _ := by
-        rw [← coordDot_pow (@sunEntry E N) sunEntry_star U V n]
-        simp only [seriesCoeff, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_mul, mul_pow]
-        ring
-  have hsExp : HasSum (seriesCoeff (d * coordDot (@sunEntry E N) U V))
-      (Real.exp (d * coordDot (@sunEntry E N) U V)) := by
-    rw [Real.exp_eq_exp_ℝ]
-    exact NormedSpace.expSeries_div_hasSum_exp _
-  have hScalar := ((Complex.ofRealCLM.hasSum hsExp).mul_right (M U * star (M V))).mul_left (c : ℂ)
-  have he : (∑' w, F w) =
-      (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * (M U * star (M V)) := by
-    rw [hS.tsum_sigma]
-    simp_rw [hGroup]
-    rw [show (∑' n, (c : ℂ) *
-        ((seriesCoeff (d * coordDot (@sunEntry E N) U V) n : ℂ) * (M U * star (M V)))) =
-        (c : ℂ) * ((Real.exp (d * coordDot (@sunEntry E N) U V) : ℂ) * (M U * star (M V)))
-      from hScalar.tsum_eq]
-    rw [← mul_assoc, ← Complex.ofReal_mul]
-    dsimp only [c, d]
-    rw [← Real.exp_add, wilson_exponent]
-  exact he ▸ hS.hasSum
-
+  obtain ⟨W, a, b, K, ha, hb, ht, hk, he⟩ := wilsonKernelContinuousExpansion hβ M
+  refine ⟨W, a, b, ha, hb, ht, fun U V => ?_⟩
+  simpa only [Function.comp_apply, ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply,
+    smul_eq_mul, FiniteKernelTrace.pairedOuterKernel, ContinuousMap.coe_mk, he] using
+    (ContinuousMap.evalCLM ℂ (U, V)).hasSum hk
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer

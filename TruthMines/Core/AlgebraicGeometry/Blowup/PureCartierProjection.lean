@@ -64,7 +64,7 @@ theorem proper_scalar_closed_cycle [AlgebraicGeometry.IsNoetherian X] [Algebraic
   have H' := scalarCut_fundamental_of_regular (f ≫ s) hq _ (fun z ↦ regular_component_ne _ z (h' z.val)) h'
   rw [principalSectionZeroIdeal] at H H'
   rw [←H,←H',scalarCut_proper,←map_nsmul,hd,map_nsmul]
-private theorem principal_on_spec {S : CommRingCat.{u}} (I : X.IdealSheafData) (j : Spec S ⟶ X)
+theorem principal_on_spec {S : CommRingCat.{u}} (I : X.IdealSheafData) (j : Spec S ⟶ X)
     (a : S) (ha : centerOnSpec I j = Ideal.span {a}) :
     I.comap j = Scheme.IdealSheafData.ofIdealTop (Ideal.span {(Scheme.ΓSpecIso S).inv a}) := by
   let E := Scheme.IdealSheafData.equivOfIsAffine (X := Spec S)

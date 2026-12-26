@@ -5,6 +5,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonMarkedTimeSymmetry
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Constructions.Projective
 public import Mathlib.Topology.Metrizable.Urysohn
+import Mathlib.MeasureTheory.Measure.Portmanteau
 
 /-!
 # The stationary marked Wilson cylinder and convergence of every finite time block
@@ -38,17 +39,16 @@ def weightedRealKernelPull (b : C(X, ℝ)) (p : C(X, Z)) (f : C(Z, ℂ)) : C(X, 
 
 theorem continuous_weightedRealKernelPull (b : C(X, ℝ)) (p : C(X, Z)) :
     Continuous (weightedRealKernelPull b p) := by
-  refine (show LipschitzWith ‖b‖₊ (weightedRealKernelPull b p) from ?_).continuous
-  refine LipschitzWith.of_dist_le_mul fun f g => ?_
-  rw [dist_eq_norm, dist_eq_norm]
-  apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg b) (norm_nonneg (f-g)))).2
-  intro x
-  change ‖b x * (f (p x)).re - b x * (g (p x)).re‖ ≤ ‖b‖ * ‖f-g‖
-  rw [← mul_sub, norm_mul, ← Complex.sub_re]
-  have h : ‖(f (p x) - g (p x)).re‖ ≤ ‖f-g‖ :=
-    ((Real.norm_eq_abs _).trans_le (Complex.abs_re_le_norm _)).trans
-      ((f-g).norm_coe_le_norm (p x))
-  exact mul_le_mul (b.norm_coe_le_norm x) h (norm_nonneg _) (norm_nonneg _)
+  let L := (Complex.reCLM.compLeftContinuous ℝ X).comp (ContinuousMap.compCLM ℝ ℂ p)
+  exact (continuous_const (y := b)).mul L.lipschitzWith.continuous
+
+omit [CompactSpace X] [CompactSpace Z] in
+private theorem weightedRealKernelPull_smul (b : C(X, ℝ)) (p : C(X, Z))
+    (t : ℝ) (f : C(Z, ℂ)) :
+    weightedRealKernelPull b p ((t : ℂ) • f) = t • weightedRealKernelPull b p f := by
+  ext x
+  change b x * ((t : ℂ) * f (p x)).re = t * (b x * (f (p x)).re)
+  rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, mul_left_comm]
 
 section Integrate
 variable [MeasurableSpace X] [BorelSpace X]
@@ -65,12 +65,9 @@ theorem continuous_integral_uniformDensity (μ : Measure X) [IsProbabilityMeasur
   refine LipschitzWith.of_dist_le_mul fun f g => ?_
   simp only [NNReal.coe_one, one_mul, dist_eq_norm]
   rw [← integral_sub (continuousMap_integrable μ f) (continuousMap_integrable μ g)]
-  calc
-    _ ≤ ∫ x, ‖f x - g x‖ ∂μ := norm_integral_le_integral_norm _
-    _ ≤ ∫ _x, ‖f-g‖ ∂μ := integral_mono
-      ((continuousMap_integrable μ f).sub (continuousMap_integrable μ g)).norm
-      (integrable_const _) (fun x => (f-g).norm_coe_le_norm x)
-    _ = _ := by simp
+  simpa only [probReal_univ, mul_one] using
+    (norm_integral_le_of_norm_le_const (μ := μ) (f := fun x => f x - g x)
+      (Eventually.of_forall fun x => (f-g).norm_coe_le_norm x))
 
 /-- Package a normalized nonnegative continuous density as the ordinary
 Mathlib probability measure on the same Borel space. -/
@@ -78,55 +75,12 @@ def probabilityMeasure_of_uniformDensity (μ : Measure X) [IsProbabilityMeasure 
     (f : C(X, ℝ)) (hf : ∀ x, 0 ≤ f x) (hm : (∫ x, f x ∂μ) = 1) :
     ProbabilityMeasure X :=
   ⟨μ.withDensity (fun x => ENNReal.ofReal (f x)), by
-    constructor
-    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-      ← ofReal_integral_eq_lintegral_ofReal (continuousMap_integrable μ f) (Eventually.of_forall hf),
-      hm, ENNReal.ofReal_one]⟩
-
-private theorem integral_probabilityMeasure_of_uniformDensity (μ : Measure X)
-    [IsProbabilityMeasure μ] (f g : C(X, ℝ)) (hf : ∀ x, 0 ≤ f x) (hm : (∫ x, f x ∂μ) = 1) :
-    (∫ x, g x ∂((probabilityMeasure_of_uniformDensity μ f hf hm).toMeasure)) =
-      ∫ x, f x * g x ∂μ := by
-  change (∫ x, g x ∂(μ.withDensity fun x => ENNReal.ofReal (f x))) = _
-  have hM : AEMeasurable (fun x : X => ENNReal.ofReal (f x)) μ :=
-    (ENNReal.continuous_ofReal.comp f.continuous).aemeasurable
-  rw [integral_withDensity_eq_integral_toReal_smul₀ hM
-    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  simp_rw [ENNReal.toReal_ofReal (hf _), smul_eq_mul]
-
-/-- The same uniform-density limit determines the weak limit used for
-the compact product path construction. -/
-theorem tendsto_probabilityMeasures_of_uniformDensity (μ : Measure X) [IsProbabilityMeasure μ]
-    (f : ℕ → C(X, ℝ)) (g : C(X, ℝ)) (hf : ∀ n x, 0 ≤ f n x) (hg : ∀ x, 0 ≤ g x)
-    (hmf : ∀ n, (∫ x, f n x ∂μ) = 1) (hmg : (∫ x, g x ∂μ) = 1)
-    (h : Tendsto f atTop (𝓝 g)) :
-    Tendsto (fun n => probabilityMeasure_of_uniformDensity μ (f n) (hf n) (hmf n))
-      atTop (𝓝 (probabilityMeasure_of_uniformDensity μ g hg hmg)) := by
-  apply ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr
-  intro q
-  let B : C(X, ℝ) := ⟨q,q.continuous⟩
-  have hC : Tendsto (fun n => f n * B) atTop (𝓝 (g * B)) := h.mul tendsto_const_nhds
-  have hL : Tendsto (fun n => ∫ x, f n x * B x ∂μ) atTop (𝓝 (∫ x, g x * B x ∂μ)) :=
-    (continuous_integral_uniformDensity μ).continuousAt.tendsto.comp hC
-  change Tendsto
-    (fun n => ∫ x, B x ∂(probabilityMeasure_of_uniformDensity μ (f n) (hf n) (hmf n)).toMeasure)
-    atTop (𝓝 (∫ x, B x ∂(probabilityMeasure_of_uniformDensity μ g hg hmg).toMeasure))
-  simp_rw [integral_probabilityMeasure_of_uniformDensity μ _ B]
-  exact hL
-
-end Integrate
-end UniformActualDensity
-
-section DensityLimit
-
-variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
-  [MeasurableSpace X] [BorelSpace X]
+    exact (isProbabilityMeasure_withDensity_ofReal_iff (continuousMap_integrable μ f) hf).mpr hm⟩
 
 private theorem real_withDensity_apply (μ : Measure X) [IsProbabilityMeasure μ]
     (f : C(X, ℝ)) (hf : ∀ x, 0 ≤ f x) {s : Set X} (hs : MeasurableSet s) :
     ((μ.withDensity fun x => ENNReal.ofReal (f x)) s).toReal = ∫ x in s, f x ∂μ := by
-  have hI : Integrable f μ :=
-    f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
+  have hI := continuousMap_integrable μ f
   rw [withDensity_apply _ hs,
     ← ofReal_integral_eq_lintegral_ofReal hI.restrict (Eventually.of_forall hf),
     ENNReal.toReal_ofReal]
@@ -142,26 +96,42 @@ theorem density_uniform_tendsto_totalVariation (μ : Measure X) [IsProbabilityMe
       |((μ.withDensity fun x => ENNReal.ofReal (f n x)) s).toReal -
         ((μ.withDensity fun x => ENNReal.ofReal (g x)) s).toReal| ≤ ε := by
   filter_upwards [h.eventually (Metric.ball_mem_nhds g hε)] with n hn s hs
-  have hfn : Integrable (f n) μ :=
-    (f n).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hgn : Integrable g μ :=
-    g.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hdiff : ‖f n - g‖ < ε := by simpa only [Metric.mem_ball, dist_eq_norm] using hn
+  have hn' : ‖f n - g‖ < ε := by simpa only [Metric.mem_ball, dist_eq_norm] using hn
   rw [real_withDensity_apply μ _ (hf n) hs, real_withDensity_apply μ _ hg hs,
-    ← integral_sub hfn.restrict hgn.restrict, ← Real.norm_eq_abs]
-  calc
-    _ ≤ ∫ x in s, ‖f n x - g x‖ ∂μ := norm_integral_le_integral_norm _
-    _ ≤ ∫ _x in s, ε ∂μ := by
-      refine integral_mono (hfn.restrict.sub hgn.restrict).norm (integrable_const ε) fun x => ?_
-      exact ((f n - g).norm_coe_le_norm x).trans hdiff.le
-    _ ≤ ε := by
-      rw [integral_const, Measure.real, Measure.restrict_apply_univ, smul_eq_mul]
-      have hμ : (μ s).toReal ≤ 1 := by
-        exact ENNReal.toReal_le_of_le_ofReal zero_le_one
-          (by simpa using (prob_le_one (μ := μ) (s := s)))
-      nlinarith [ENNReal.toReal_nonneg (a := μ s)]
+    ← integral_sub (continuousMap_integrable μ (f n)).restrict
+      (continuousMap_integrable μ g).restrict, ← Real.norm_eq_abs]
+  exact (norm_setIntegral_le_of_norm_le_const (measure_lt_top μ s)
+    (fun x _ => (f n - g).norm_coe_le_norm x)).trans
+      ((mul_le_of_le_one_right (norm_nonneg _) measureReal_le_one).trans hn'.le)
 
-end DensityLimit
+omit [CompactSpace X] in
+private theorem weak_of_uniform_event_bound {P : ℕ → ProbabilityMeasure X}
+    {Q : ProbabilityMeasure X} (h : ∀ ε : ℝ, 0 < ε →
+      ∀ᶠ n in atTop, ∀ B : Set X, MeasurableSet B →
+        |((P n).toMeasure B).toReal - (Q.toMeasure B).toReal| ≤ ε) :
+    Tendsto P atTop (𝓝 Q) := by
+  refine tendsto_of_forall_isClosed_limsup_le' fun F hF => ?_
+  have ht : Tendsto (fun n => (P n).toMeasure F) atTop (𝓝 (Q.toMeasure F)) := by
+    apply (ENNReal.tendsto_toReal_iff (fun _ => measure_ne_top _ _) (measure_ne_top _ _)).mp
+    refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+    filter_upwards [h (ε / 2) (half_pos hε)] with n hn
+    rw [Real.dist_eq]
+    exact (hn F hF.measurableSet).trans_lt (half_lt_self hε)
+  exact ht.limsup_eq.le
+
+/-- The same uniform-density limit determines the weak limit used for
+the compact product path construction. -/
+theorem tendsto_probabilityMeasures_of_uniformDensity (μ : Measure X) [IsProbabilityMeasure μ]
+    (f : ℕ → C(X, ℝ)) (g : C(X, ℝ)) (hf : ∀ n x, 0 ≤ f n x) (hg : ∀ x, 0 ≤ g x)
+    (hmf : ∀ n, (∫ x, f n x ∂μ) = 1) (hmg : (∫ x, g x ∂μ) = 1)
+    (h : Tendsto f atTop (𝓝 g)) :
+    Tendsto (fun n => probabilityMeasure_of_uniformDensity μ (f n) (hf n) (hmf n))
+      atTop (𝓝 (probabilityMeasure_of_uniformDensity μ g hg hmg)) := by
+  exact weak_of_uniform_event_bound (density_uniform_tendsto_totalVariation μ f g hf hg h)
+
+end Integrate
+end UniformActualDensity
+
 section GeneralWindowLimits
 variable {X Y : Type*}
 
@@ -269,7 +239,6 @@ theorem exists_pathLimit_of_timeBlock_limits (μn : ℕ → ProbabilityMeasure (
 end CompactBlocks
 end GeneralWindowLimits
 
-
 section ScaledVisibleDensities
 
 private def visibleWilsonWeightContinuous (β : ℝ) (k : ℕ) : C(VisibleWilsonBlock S N k, ℝ) :=
@@ -292,27 +261,12 @@ private def limitVisibleWilsonDensity (β : ℝ) (r : C(Cfg, ℝ)) (k : ℕ) :
   weightedRealKernelPull (visibleWilsonWeightContinuous β k) (visibleWilsonEndpoints k)
     (groundDensityKernel r)
 
-private theorem realWeighted_complex_re (b t : ℝ) (z : ℂ) :
-    b * ((t : ℂ) * z).re = t * (b * z.re) := by
-  rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  exact mul_left_comm b t z.re
-
-set_option maxHeartbeats 450000 in
 private theorem scaledVisible_eq_smul (β : ℝ) (k n : ℕ) :
     scaledVisibleWilsonDensity (S := S) (N := N) β k n =
       (‖A β‖ ^ (n+2))⁻¹ • unscaledVisibleWilsonDensity β k n := by
-  apply ContinuousMap.ext
-  intro q
-  change visibleWilsonBlockWeight β q *
-      (normalizedVacuumTailKernel β n (q.1 (Fin.last k),q.1 0)).re =
-    (‖A β‖ ^ (n+2))⁻¹ * (visibleWilsonBlockWeight β q *
-      (vacuumOperatorKernel β (A β ^ n) (q.1 (Fin.last k),q.1 0)).re)
-  rw [normalizedVacuumTailKernel_apply]
-  have hcast : (((‖A β‖ : ℂ) ^ (n+2))⁻¹) =
-      ((((‖A β‖ : ℝ) ^ (n+2))⁻¹ : ℝ) : ℂ) := by
-    rw [Complex.ofReal_inv, Complex.ofReal_pow]
-  rw [hcast]
-  exact realWeighted_complex_re _ _ _
+  unfold scaledVisibleWilsonDensity unscaledVisibleWilsonDensity
+  rw [normalizedVacuumTailKernel_eq_smul, ← Complex.ofReal_pow, ← Complex.ofReal_inv,
+    weightedRealKernelPull_smul]
 
 private theorem nonneg_unscaledVisibleWilsonDensity {β : ℝ} (hβ : 0 ≤ β)
     (k n : ℕ) (q : VisibleWilsonBlock S N k) :
@@ -333,22 +287,17 @@ private theorem unscaledVisibleWilsonDensity_integral {β : ℝ} (hβ : 0 ≤ β
   let Z := partitionFunction N L β
   let b := unscaledVisibleWilsonDensity (S := S) (N := N) β k n
   have hpos : 0 < Z := partitionFunction_pos N L β
-  have hμ :
-      ((visibleWilsonBlockHaar S N k).withDensity (fun q => ENNReal.ofReal (b q / Z))) Set.univ = 1 := by
+  have hi := (b.continuous.div_const Z).integrable_of_hasCompactSupport
+    (μ := visibleWilsonBlockHaar S N k) (HasCompactSupport.of_compactSpace _)
+  have hp (q) := div_nonneg (nonneg_unscaledVisibleWilsonDensity (S := S) (N := N) hβ k n q)
+    hpos.le
+  have hm : (∫ q, b q / Z ∂visibleWilsonBlockHaar S N k) = 1 := by
+    apply (isProbabilityMeasure_withDensity_ofReal_iff hi hp).mp
     have hMap := map_periodicVisibleWilsonBlock_eq_withDensity (S := S) (N := N) hβ k n
-    change (wilsonMeasure N L β).map (periodicVisibleWilsonBlock (k := k) (n := n)) =
-      (visibleWilsonBlockHaar S N k).withDensity (fun q => ENNReal.ofReal (b q / Z)) at hMap
-    rw [← hMap, Measure.map_apply (continuous_periodicVisibleWilsonBlock (S := S) (N := N)
-        (k := k) (n := n)).measurable MeasurableSet.univ, Set.preimage_univ, measure_univ]
-  have hI : Integrable (fun q => b q / Z) (visibleWilsonBlockHaar S N k) :=
-    (b.continuous.div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hNonneg (q : VisibleWilsonBlock S N k) : 0 ≤ b q / Z :=
-    div_nonneg (nonneg_unscaledVisibleWilsonDensity hβ k n q) hpos.le
-  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal hI (Eventually.of_forall hNonneg)] at hμ
-  have hh := congrArg ENNReal.toReal hμ
-  rw [ENNReal.toReal_ofReal (integral_nonneg hNonneg), ENNReal.toReal_one, integral_div Z] at hh
-  exact (div_eq_iff hpos.ne').mp hh |>.trans (one_mul Z)
+    exact hMap ▸ (inferInstance : IsProbabilityMeasure
+      ((wilsonMeasure N L β).map (periodicVisibleWilsonBlock (k := k) (n := n))))
+  rw [integral_div Z] at hm
+  exact (div_eq_iff hpos.ne').mp hm |>.trans (one_mul Z)
 
 private theorem limitVisible_eq_smul {β : ℝ} (hβ : 0 ≤ β) (r : C(Cfg, ℝ)) (k : ℕ) :
     limitVisibleWilsonDensity β r k =
@@ -364,7 +313,6 @@ private theorem limitVisible_eq_smul {β : ℝ} (hβ : 0 ≤ β) (r : C(Cfg, ℝ
   field_simp
 
 end ScaledVisibleDensities
-
 
 section FiniteMarginalLimits
 
@@ -389,8 +337,6 @@ private theorem normalizedScaledVisibleDensity_eq {β : ℝ} (hβ : 0 ≤ β) (k
     normalizedScaledVisibleDensity β k n q =
       unscaledVisibleWilsonDensity β k n q /
         partitionFunction N (Fin.cons (blockPeriod k n) S) β := by
-  let _ : ∀ i, NeZero ((Fin.cons (blockPeriod k n) S : Fin 4 → ℕ) i) :=
-    periodicConsLengths_positive S (blockPeriod k n)
   let top := ‖A β‖
   let c := (top ^ (n+2))⁻¹
   let Z := partitionFunction N (Fin.cons (blockPeriod k n) S) β
@@ -425,14 +371,6 @@ private theorem normalizedScaledVisibleDensity_nonneg {β : ℝ} (hβ : 0 ≤ β
   rw [normalizedScaledVisibleDensity_eq hβ k n q]
   exact div_nonneg (nonneg_unscaledVisibleWilsonDensity hβ k n q) (partitionFunction_pos N (Fin.cons (blockPeriod k n) S) β).le
 
-private theorem normalizedScaledVisibleDensity_integral {β : ℝ} (hβ : 0 ≤ β) (k n : ℕ) :
-    (∫ q, normalizedScaledVisibleDensity (S := S) (N := N) β k n q
-        ∂visibleWilsonBlockHaar S N k) = 1 := by
-  let _ : ∀ i, NeZero ((Fin.cons (blockPeriod k n) S : Fin 4 → ℕ) i) :=
-    periodicConsLengths_positive S (blockPeriod k n)
-  simp_rw [normalizedScaledVisibleDensity_eq hβ k n, integral_div, unscaledVisibleWilsonDensity_integral hβ k n]
-  exact div_self (partitionFunction_pos N (Fin.cons (blockPeriod k n) S) β).ne'
-
 private theorem normalizedScaledVisibleDensity_tendsto {β : ℝ} (hβ : 0 ≤ β)
     (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
     (hRep : ω.1 = sliceToLp (realSlice r)) (hNorm : ‖ω‖ = 1)
@@ -466,7 +404,6 @@ private theorem normalizedScaledVisibleDensity_tendsto {β : ℝ} (hβ : 0 ≤ �
 
 end FiniteMarginalLimits
 
-
 local instance (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (N k : ℕ) :
     OpensMeasurableSpace (VisibleWilsonBlock S N k) :=
   @BorelSpace.opensMeasurable (VisibleWilsonBlock S N k) _ _
@@ -489,34 +426,6 @@ private def stationaryMarkedBlockProbability {β : ℝ} (hβ : 0 ≤ β)
   ⟨stationaryMarkedBlockMeasure β ‖A β‖ r k,
     actualStationaryMarkedBlock_isProbability hβ ω r hr hRep hNorm hω k⟩
 
-private theorem visibleBlockProbability_tendsto {β : ℝ} (hβ : 0 ≤ β)
-    (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
-    (hRep : ω.1 = sliceToLp (realSlice r)) (hNorm : ‖ω‖ = 1)
-    (hω : A β ω = (‖A β‖ : ℂ) • ω)
-    (hPowers : Tendsto (fun n : ℕ => ((((‖A β‖ : ℂ)⁻¹) • A β) ^ n)) atTop
-      (𝓝 (ℂ ∙ ω).starProjection)) (k : ℕ) :
-    Tendsto (visibleBlockProbability (S := S) (N := N) β k) atTop
-      (𝓝 (stationaryMarkedBlockProbability hβ ω r hr hRep hNorm hω k)) := by
-  let μ := visibleWilsonBlockHaar S N k
-  let F := normalizedScaledVisibleDensity (S := S) (N := N) β k
-  let B := stationaryMarkedBlockDensityC β ‖A β‖ r k
-  have hF (n x) : 0 ≤ F n x := normalizedScaledVisibleDensity_nonneg hβ k n x
-  have hB (x) : 0 ≤ B x := nonneg_stationaryMarkedBlockDensity β ‖A β‖ (norm_nonneg (A β : H →L[ℂ] H))
-    r (fun U => (hr U).le) k x
-  have hmF (n) : (∫ x, F n x ∂μ) = 1 := normalizedScaledVisibleDensity_integral hβ k n
-  have hmB : (∫ x, B x ∂μ) = 1 := integral_actualStationaryMarkedBlock hβ ω r hr hRep hNorm hω k
-  have h := tendsto_probabilityMeasures_of_uniformDensity μ F B hF hB hmF hmB
-    (normalizedScaledVisibleDensity_tendsto hβ ω r hr hRep hNorm hω hPowers k)
-  have hEq (n : ℕ) : probabilityMeasure_of_uniformDensity μ (F n) (hF n) (hmF n) =
-      visibleBlockProbability β k n := by
-    apply Subtype.ext
-    exact (visibleBlockProbability_toMeasure_eq hβ k n).symm
-  have hEq' : probabilityMeasure_of_uniformDensity μ B hB hmB =
-      stationaryMarkedBlockProbability hβ ω r hr hRep hNorm hω k := by
-    apply Subtype.ext
-    rfl
-  simpa only [hEq,hEq'] using h
-
 private theorem visibleBlockProbability_totalVariation {β : ℝ} (hβ : 0 ≤ β)
     (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
     (hRep : ω.1 = sliceToLp (realSlice r)) (hNorm : ‖ω‖ = 1)
@@ -537,7 +446,6 @@ private theorem visibleBlockProbability_totalVariation {β : ℝ} (hβ : 0 ≤ �
       (normalizedScaledVisibleDensity_tendsto hβ ω r hr hRep hNorm hω hPowers k) ε hε)
 
 end WeakAndTVMarkedBlocks
-
 
 local instance (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (N : ℕ) :
     T2Space (ProbabilityMeasure (ℤ → SliceSpace S N × SliceGaugeGroup (S := S) (N := N))) := by
@@ -610,17 +518,6 @@ private theorem shifted_periodicMarkedWilsonSequence_map_block (β : ℝ) (k n :
   unfold periodicMarkedWilsonSequence
   simpa only [blockPeriod, Nat.add_assoc, Nat.add_comm n k] using hP
 
-private theorem periodicMarkedWilsonSequence_tendsto_block {β : ℝ} (hβ : 0 ≤ β)
-    (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U) (hRep : ω.1 = sliceToLp (realSlice r))
-    (hNorm : ‖ω‖ = 1) (hω : A β ω = (‖A β‖ : ℂ) • ω)
-    (hPowers : Tendsto (fun n : ℕ => ((((‖A β‖ : ℂ)⁻¹) • A β) ^ n)) atTop
-      (𝓝 (ℂ ∙ ω).starProjection)) (a : ℤ) (k : ℕ) :
-    Tendsto (fun n => (periodicMarkedWilsonSequence (S := S) (N := N) β n).map
-      (integerTimeBlock a k)) atTop (𝓝 (stationaryMarkedBlockProbability hβ ω r hr hRep hNorm hω k)) := by
-  apply (tendsto_add_atTop_iff_nat k).mp
-  simpa only [shifted_periodicMarkedWilsonSequence_map_block] using
-    (visibleBlockProbability_tendsto hβ ω r hr hRep hNorm hω hPowers k)
-
 private theorem periodicMarkedWilsonSequence_totalVariation {β : ℝ} (hβ : 0 ≤ β)
     (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U) (hRep : ω.1 = sliceToLp (realSlice r))
     (hNorm : ‖ω‖ = 1) (hω : A β ω = (‖A β‖ : ℂ) • ω)
@@ -665,49 +562,35 @@ theorem exists_fixedSpatialWilson_marked_time_limit {β : ℝ} (hβ : 0 ≤ β) 
   let M := periodicMarkedWilsonSequence (S := S) (N := N) β
   let Q (_ : ℤ) (k : ℕ) := stationaryMarkedBlockProbability hβ ω r hr hRep hNorm hω k
   obtain ⟨η,hη,hBlocks⟩ := exists_pathLimit_of_timeBlock_limits M Q
-    (periodicMarkedWilsonSequence_tendsto_block hβ ω r hr hRep hNorm hω hPowers)
+    (fun a k => weak_of_uniform_event_bound
+      (periodicMarkedWilsonSequence_totalVariation hβ ω r hr hRep hNorm hω hPowers a k))
   have hB (a : ℤ) (k : ℕ) :
       (η.map (integerTimeBlock a k)).toMeasure = stationaryMarkedBlockMeasure β ‖A β‖ r k :=
     congrArg ProbabilityMeasure.toMeasure (hBlocks a k)
+  have preserved {f : (ℤ → Cfg × Gg) → (ℤ → Cfg × Gg)}
+      (hf : Continuous f) (h : ∀ n, (M n).map f = M n) : η.map f = η :=
+    tendsto_nhds_unique ((ProbabilityMeasure.continuous_map hf).continuousAt.tendsto.comp hη)
+      (hη.congr fun n => (h n).symm)
   have hS (a : ℤ) : η.map (markedTimeTranslation a) = η := by
-    have h := (ProbabilityMeasure.continuous_map
-      (continuous_markedTimeTranslation (S := S) (N := N) a)).continuousAt.tendsto.comp hη
-    have h' : Tendsto (fun n => (M n).map (markedTimeTranslation a)) atTop (𝓝 η) := by
-      apply hη.congr
-      intro n
-      let _ : ∀ i, NeZero ((Fin.cons (n+2) S : Fin 4 → ℕ) i) :=
-        periodicConsLengths_positive S (n+2)
-      exact (periodicWilsonTimeLaw_stationary (S := S) (N := N) β (n+2) a).symm
-    exact tendsto_nhds_unique h h'
+    apply preserved (continuous_markedTimeTranslation a)
+    intro n
+    let _ := periodicConsLengths_positive S (n+2)
+    exact periodicWilsonTimeLaw_stationary β (n+2) a
   have hR : η.map markedTimeReversal = η := by
-    have h := (ProbabilityMeasure.continuous_map
-      (continuous_markedTimeReversal (S := S) (N := N))).continuousAt.tendsto.comp hη
-    have h' : Tendsto (fun n => (M n).map markedTimeReversal) atTop (𝓝 η) := by
-      apply hη.congr
-      intro n
-      let _ : ∀ i, NeZero ((Fin.cons (n+2) S : Fin 4 → ℕ) i) :=
-        periodicConsLengths_positive S (n+2)
-      exact (periodicWilsonTimeLaw_reversible (S := S) (N := N) β (n+2)).symm
-    exact tendsto_nhds_unique h h'
-  have hM (a : ℤ) (k : ℕ) :
-      (((η.map (integerTimeBlock a k)).toMeasure).compProd
-        ((vacuumSlabKernel β ‖A β‖ r).comap
-          (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k))
-          ((measurable_pi_apply (Fin.last k)).comp measurable_fst))).map
-        (appendMarkedBlock Cfg Gg k) =
-      (η.map (integerTimeBlock a (k + 1))).toMeasure := by
+    apply preserved continuous_markedTimeReversal
+    intro n
+    let _ := periodicConsLengths_positive S (n+2)
+    exact periodicWilsonTimeLaw_reversible β (n+2)
+  refine ⟨ω,r,η,hNorm,hRep,hr,hω,hη,hB,?_,?_,hS,hR,?_⟩
+  · intro a k
     rw [hB a k, hB a (k + 1)]
     exact stationaryMarkedBlock_compProd_vacuumSlabKernel hβ ω r hr hRep hNorm hω k
-  have hE (a : ℤ) :
-      ((η.map (integerTimeBlock a 1)).toMeasure).map
-        (fun q : VisibleWilsonBlock S N 1 => (q.1 0, (q.1 1, q.2 0))) =
-      vacuumWilsonEdgeLaw β ‖A β‖ r := by
+  · intro a
     rw [hB a 1]
     exact stationaryMarkedBlock_one_map_eq_edgeLaw hβ ω r hr hRep hω
-  refine ⟨ω,r,η,hNorm,hRep,hr,hω,hη,hB,hM,hE,hS,hR,?_⟩
-  intro a k ε hε
-  rw [hB a k]
-  exact periodicMarkedWilsonSequence_totalVariation hβ ω r hr hRep hNorm hω hPowers a k ε hε
+  · intro a k ε hε
+    rw [hB a k]
+    exact periodicMarkedWilsonSequence_totalVariation hβ ω r hr hRep hNorm hω hPowers a k ε hε
 
 end WholeMarkedCylinder
 

@@ -1,0 +1,13 @@
+module
+
+public import TruthMines.Results.SprungChromaticConjectures.Statement
+import TruthMines.Results.SprungChromaticConjectures.Main
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.SprungChromaticConjectures
+
+public theorem headline_elliptic_sprung_6_15 : Claim.headline_elliptic_sprung_6_15 :=
+  TruthMines.SprungChromaticConjectures.headline_elliptic_sprung_6_15
+
+end TruthMines.Results.SprungChromaticConjectures

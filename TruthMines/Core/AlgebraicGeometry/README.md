@@ -55,3 +55,13 @@ The generic constructions in
 are used by this proof. The starting module descent theorem is already
 present in [ModuleDescent](../Algebra/ModuleDescent.lean), corresponding to
 [Stacks, Proposition 35.3.9, Tag 023N](https://stacks.math.columbia.edu/tag/023N).
+
+## Regularity of smooth algebras and schemes
+
+`SmoothRegular.lean` proves that a smooth algebra over a regular ring is
+regular (Stacks Project, [Algebra, Lemma 10.163.10](https://stacks.math.columbia.edu/tag/0336))
+and that a scheme smooth over a field has regular local stalks
+([Varieties, Lemma 33.25.3](https://stacks.math.columbia.edu/tag/056S)).
+The proof uses standard étale polynomial charts and ascent through flat
+unramified local maps; both the ring and scheme conclusions use Mathlib's
+native regularity predicates.

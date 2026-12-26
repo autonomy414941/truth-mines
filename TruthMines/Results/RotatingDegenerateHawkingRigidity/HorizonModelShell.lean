@@ -429,7 +429,7 @@ lemma modelShell_flow_generators_and_effectiveness {r₀ : ℝ} (hr₀ : 0 < r�
       linarith
     nlinarith only [hcos1, hcos_dbl, hs_pos]
 
-private lemma directional_sum_pderiv4_eq_deriv {f : Vec4 → ℝ} {z v : Vec4}
+lemma directional_sum_pderiv4_eq_deriv {f : Vec4 → ℝ} {z v : Vec4}
     (hd : DifferentiableAt ℝ f z) :
     (∑ μ : Fin 4, v μ * pderiv4 μ f z) = fderiv ℝ f z v ∧
     HasDerivAt (fun t : ℝ => f (z + t • v)) (∑ μ : Fin 4, v μ * pderiv4 μ f z) 0 := by
@@ -1077,18 +1077,14 @@ into `affineGncBox4 r_aff0`. -/
 def modelToAffineChart4 (a₀ Ω_rot : ℝ) (w : Vec4) : Vec4 :=
   mkVec4 (w 0) (a₀ ^ 2 * (1 + (w 2) ^ 2) * w 1) (w 2) (w 3 + Ω_rot * w 0)
 
-private lemma forall_fin4 {P : Fin 4 → Prop}
+lemma forall_fin4 {P : Fin 4 → Prop}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) : ∀ i : Fin 4, P i
   | ⟨0, _⟩ => h0
   | ⟨1, _⟩ => h1
   | ⟨2, _⟩ => h2
   | ⟨3, _⟩ => h3
 
-private lemma basisVec4_coord (b c : Fin 4) :
-    (basisVec4 b) c = if c = b then 1 else 0 := by
-  fin_cases b <;> fin_cases c <;> simp [basisVec4, EuclideanSpace.single]
-
-private lemma add_smul_basisVec4_coord (w : Vec4) (b c : Fin 4) (t : ℝ) :
+lemma add_smul_basisVec4_coord (w : Vec4) (b c : Fin 4) (t : ℝ) :
     (w + t • basisVec4 b) c = w c + (if c = b then t else 0) := by
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, basisVec4_coord,
     mul_ite, mul_one, mul_zero]
@@ -2013,82 +2009,21 @@ private lemma jacobianMat4_flowT_det_ne_zero
     have hd : DifferentiableAt ℝ (Function.uncurry ΦT) (t, x) :=
       (hΦT_sm.contDiffAt (hOpenP.mem_nhds ⟨trivial, hx⟩)).differentiableAt (by simp)
     exact hd.comp x (hasFDerivAt_prodMk_right t x).differentiableAt
-  have hd_s : DifferentiableAt ℝ (ΦT s) y := hdiff s hy
-  have hd_ms : DifferentiableAt ℝ (ΦT (-s)) (ΦT s y) := hdiff (-s) (hΦT_maps s hy)
-  have hcomp_id : ((ΦT (-s)) ∘ (ΦT s)) =ᶠ[𝓝 y] id := by
-    filter_upwards [hOpenΩ.mem_nhds hy] with x hx
-    change ΦT (-s) (ΦT s x) = x
-    rw [← hΦT_add (-s) s x hx, neg_add_cancel, hΦT_zero x hx]
-  have hfd_comp : (fderiv ℝ (ΦT (-s)) (ΦT s y)).comp (fderiv ℝ (ΦT s) y) =
-      ContinuousLinearMap.id ℝ Vec4 := by
-    have hc := (hd_ms.hasFDerivAt.comp y hd_s.hasFDerivAt).fderiv
-    rw [← hc, hcomp_id.fderiv_eq, fderiv_id]
-  have hmul : jacobianMat4 (ΦT (-s)) (ΦT s y) * jacobianMat4 (ΦT s) y = 1 := by
-    ext μ ν
-    rw [Matrix.mul_apply]
-    have h1 : ∀ (F : Vec4 → Vec4) (x : Vec4), DifferentiableAt ℝ F x →
-        ∀ a b : Fin 4, jacobianMat4 F x a b = (fderiv ℝ F x (basisVec4 b)) a := by
-      intro F x hdF a b
-      have hc := (EuclideanSpace.proj (𝕜 := ℝ) a).hasFDerivAt.comp x hdF.hasFDerivAt
-      change fderiv ℝ (fun w => F w a) x (basisVec4 b) = _
-      have hc' : HasFDerivAt (fun w => F w a)
-          ((EuclideanSpace.proj (𝕜 := ℝ) a).comp (fderiv ℝ F x)) x := hc
-      rw [hc'.fderiv]; rfl
-    simp_rw [h1 (ΦT (-s)) (ΦT s y) hd_ms, h1 (ΦT s) y hd_s]
-    have hv : fderiv ℝ (ΦT s) y (basisVec4 ν) =
-        ∑ k : Fin 4, ((fderiv ℝ (ΦT s) y (basisVec4 ν)) k) • basisVec4 k := by
-      ext k; fin_cases k <;> simp [Fin.sum_univ_four, basisVec4]
-    have h2 : ((fderiv ℝ (ΦT (-s)) (ΦT s y)).comp (fderiv ℝ (ΦT s) y) (basisVec4 ν)) μ =
-        (1 : Matrix (Fin 4) (Fin 4) ℝ) μ ν := by
-      rw [hfd_comp]
-      fin_cases μ <;> fin_cases ν <;> simp [basisVec4, EuclideanSpace.single]
-    rw [← h2, ContinuousLinearMap.comp_apply]
-    conv_rhs => rw [hv]
-    rw [map_sum]
-    simp only [Fin.sum_univ_four, PiLp.add_apply, map_smul, PiLp.smul_apply, smul_eq_mul]
-    ring
-  have hdet1 : (jacobianMat4 (ΦT (-s)) (ΦT s y)).det * (jacobianMat4 (ΦT s) y).det = 1 := by
-    rw [← Matrix.det_mul, hmul, Matrix.det_one]
-  exact ⟨hd_s, right_ne_zero_of_mul_eq_one hdet1⟩
+  exact ⟨hdiff s hy, Matrix.det_ne_zero_of_right_inverse
+    (flow_jacobianMat4_mul_inv_on hOpenΩ hΦT_sm hΦT_maps hΦT_zero hΦT_add hy s)⟩
 
 private lemma det_jacobianMat4_ne_zero_of_fderiv_injective {F : Vec4 → Vec4} {z : Vec4}
     (hd : DifferentiableAt ℝ F z) (hinj : Function.Injective (fderiv ℝ F z)) :
     (jacobianMat4 F z).det ≠ 0 := by
-  have hcoord : ∀ μ ν : Fin 4, jacobianMat4 F z μ ν = (fderiv ℝ F z (basisVec4 ν)) μ := by
-    intro μ ν
-    have hc := (EuclideanSpace.proj (𝕜 := ℝ) μ).hasFDerivAt.comp z hd.hasFDerivAt
-    change fderiv ℝ (fun w => F w μ) z (basisVec4 ν) = _
-    have hc' : HasFDerivAt (fun w => F w μ)
-        ((EuclideanSpace.proj (𝕜 := ℝ) μ).comp (fderiv ℝ F z)) z := hc
-    rw [hc'.fderiv]; rfl
   by_contra hdet0
-  rcases Matrix.exists_mulVec_eq_zero_iff.mpr hdet0 with ⟨v, hv_ne, hJv0⟩
-  let u : Vec4 := mkVec4 (v 0) (v 1) (v 2) (v 3)
-  have hu_sum : u =
-      v 0 • basisVec4 0 + v 1 • basisVec4 1 + v 2 • basisVec4 2 + v 3 • basisVec4 3 := by
-    ext μ; revert μ
-    refine forall_fin4 ?_ ?_ ?_ ?_ <;>
-      simp [u, mkVec4, PiLp.add_apply, PiLp.smul_apply, basisVec4_coord]
-  have hu_eq : fderiv ℝ F z u = 0 := by
-    rw [hu_sum]
+  obtain ⟨v, hv, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet0
+  let u : Vec4 := (WithLp.equiv 2 (Fin 4 → ℝ)).symm v
+  have hu : fderiv ℝ F z u = 0 := by
     ext μ
-    simp only [map_add, map_smul, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply]
-    have h0 := congr_fun hJv0 μ
-    rw [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Pi.zero_apply,
-        hcoord μ 0, hcoord μ 1, hcoord μ 2, hcoord μ 3] at h0
-    linarith
-  have hu0 : u = 0 := hinj (hu_eq.trans (map_zero _).symm)
-  apply hv_ne
-  ext ν; revert ν
-  refine forall_fin4 ?_ ?_ ?_ ?_
-  · simpa only [u, mkVec4_zero, PiLp.zero_apply, Pi.zero_apply] using
-      congr_arg (fun w : Vec4 => w 0) hu0
-  · simpa only [u, mkVec4_one, PiLp.zero_apply, Pi.zero_apply] using
-      congr_arg (fun w : Vec4 => w 1) hu0
-  · simpa only [u, mkVec4_two, PiLp.zero_apply, Pi.zero_apply] using
-      congr_arg (fun w : Vec4 => w 2) hu0
-  · simpa only [u, mkVec4_three, PiLp.zero_apply, Pi.zero_apply] using
-      congr_arg (fun w : Vec4 => w 3) hu0
+    rw [fderiv_apply_eq_jacobianMat4_mulVec hd]
+    exact congr_fun hv0 μ
+  have hu0 : u = 0 := hinj (hu.trans (map_zero _).symm)
+  exact hv (congr_arg (WithLp.equiv 2 (Fin 4 → ℝ)) hu0)
 
 /-- Constructs a nonsingular model shell collar `modelShellCollar4 r₁` (`0 < r₁ ≤ min (1/2) r_fn0`)
 together with uniform horizon-defining radial bounds `c_f |r| ≤ |f_H (Ψ₀ r q)| ≤ C_f |r|`, exact
@@ -2679,45 +2614,9 @@ theorem exists_nonsingular_modelShellCollar
       exact hΞ0_flowT v w hw
     have hJ_mul : jacobianMat4 Ξ_shell z * jacobianMat4 (modelShellFlowT4 v) z₀ =
         jacobianMat4 (ΦT v) (Ξ_shell z₀) * jacobianMat4 Ξ_shell z₀ := by
-      have hcoord : ∀ (F : Vec4 → Vec4) (x : Vec4), DifferentiableAt ℝ F x →
-          ∀ a b : Fin 4, jacobianMat4 F x a b = (fderiv ℝ F x (basisVec4 b)) a := by
-        intro F x hdF a b
-        have hc := (EuclideanSpace.proj (𝕜 := ℝ) a).hasFDerivAt.comp x hdF.hasFDerivAt
-        change fderiv ℝ (fun u => F u a) x (basisVec4 b) = _
-        have hc' : HasFDerivAt (fun u => F u a)
-            ((EuclideanSpace.proj (𝕜 := ℝ) a).comp (fderiv ℝ F x)) x := hc
-        rw [hc'.fderiv]; rfl
-      have hfd1 : (fderiv ℝ Ξ_shell z).comp (fderiv ℝ (modelShellFlowT4 v) z₀) =
-          fderiv ℝ (Ξ_shell ∘ modelShellFlowT4 v) z₀ := by
-        have hd_z' : DifferentiableAt ℝ Ξ_shell (modelShellFlowT4 v z₀) := by rwa [hv_eq]
-        have hc := (hd_z'.hasFDerivAt.comp z₀ hd_tr.hasFDerivAt).fderiv.symm
-        rwa [hv_eq] at hc
-      have hfd2 : (fderiv ℝ (ΦT v) (Ξ_shell z₀)).comp (fderiv ℝ Ξ_shell z₀) =
-          fderiv ℝ (ΦT v ∘ Ξ_shell) z₀ :=
-        (hΦT_det.1.hasFDerivAt.comp z₀ hd_z₀.hasFDerivAt).fderiv.symm
-      have hfd_eq : (fderiv ℝ Ξ_shell z).comp (fderiv ℝ (modelShellFlowT4 v) z₀) =
-          (fderiv ℝ (ΦT v) (Ξ_shell z₀)).comp (fderiv ℝ Ξ_shell z₀) :=
-        hfd1.trans (hev_eq.fderiv_eq.trans hfd2.symm)
-      have hmat_comp : ∀ (F G : Vec4 → Vec4) (x : Vec4),
-          DifferentiableAt ℝ G x → DifferentiableAt ℝ F (G x) →
-          ∀ a b : Fin 4,
-            (jacobianMat4 F (G x) * jacobianMat4 G x) a b =
-              (((fderiv ℝ F (G x)).comp (fderiv ℝ G x)) (basisVec4 b)) a := by
-        intro F G x hdG hdF a b
-        rw [Matrix.mul_apply, ContinuousLinearMap.comp_apply]
-        simp_rw [hcoord F (G x) hdF, hcoord G x hdG]
-        have hvec : fderiv ℝ G x (basisVec4 b) =
-            ∑ k : Fin 4, ((fderiv ℝ G x (basisVec4 b)) k) • basisVec4 k := by
-          ext k; fin_cases k <;> simp [Fin.sum_univ_four, basisVec4]
-        conv_rhs => rw [hvec]
-        rw [map_sum]
-        simp only [Fin.sum_univ_four, PiLp.add_apply, map_smul, PiLp.smul_apply, smul_eq_mul]
-        ring
-      ext a b
       have hd_z' : DifferentiableAt ℝ Ξ_shell (modelShellFlowT4 v z₀) := by rwa [hv_eq]
-      have hl := hmat_comp Ξ_shell (modelShellFlowT4 v) z₀ hd_tr hd_z' a b
-      rw [hv_eq] at hl
-      rw [hl, hfd_eq, ← hmat_comp (ΦT v) Ξ_shell z₀ hd_z₀ hΦT_det.1 a b]
+      have hc := jacobianMat4_congr_eventuallyEq hev_eq
+      rwa [jacobianMat4_comp hd_z' hd_tr, jacobianMat4_comp hΦT_det.1 hd_z₀, hv_eq] at hc
     have hJ_tr : jacobianMat4 (modelShellFlowT4 v) z₀ = 1 :=
       jacobianMat4_add_const (v • basisVec4 0) z₀
     rw [hJ_tr, Matrix.mul_one] at hJ_mul

@@ -420,6 +420,113 @@ lemma crossQuotientForm4_basisVec0_zero_comp
     crossQuotientForm4 h (fun _ => basisVec4 0) Z W_fn z 0 = 0 :=
   crossQuotientForm4_stationary_zero_comp h Z W_fn z
 
+lemma dist_zero_lt_of_mem_rot23Box4
+    {δ r : ℝ} (hδ_pos : 0 < δ) (hr_pos : 0 < r) (hδ_lt : δ < r)
+    {z : Vec4} (hz : z ∈ rot23Box4 δ) : dist z 0 < r := by
+  rw [dist_pi_lt_iff hr_pos]
+  intro μ; fin_cases μ
+  · change |z 0 - 0| < r; rw [sub_zero]; exact lt_trans hz.1 hδ_lt
+  · change |z 1 - 0| < r; rw [sub_zero]; exact lt_trans hz.2.1 hδ_lt
+  · change |z 2 - 0| < r; rw [sub_zero]
+    have hsq : |z 2| ^ 2 < δ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 3)]
+    exact lt_trans (lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ_pos) hsq) hδ_lt
+  · change |z 3 - 0| < r; rw [sub_zero]
+    have hsq : |z 3| ^ 2 < δ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 2)]
+    exact lt_trans (lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ_pos) hsq) hδ_lt
+
+/-- Shrink a stationary Bochner chart to hit a chosen open neighbourhood.
+The smaller box still contains the whole transverse rotation of each point. -/
+lemma StationaryRot23BochnerChart4.exists_box_mapsTo
+    {S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4}
+    {A : GlobalSmoothExteriorAxisymmetry4 S}
+    {E_col : ExtendedCollarAxisymmetryData4 S A}
+    {q₀ : Vec3} (C : StationaryRot23BochnerChart4 S A E_col q₀)
+    {U : Set Vec4} (hU : IsOpen U) (h₀ : spacetimePoint4 0 q₀ ∈ U) :
+    ∃ δ > 0, δ ≤ C.δ ∧ rot23Box4 δ ⊆ rot23Box4 C.δ ∧ MapsTo C.Φ_chart (rot23Box4 δ) U := by
+  have ho : IsOpen {z ∈ rot23Box4 C.δ | C.Φ_chart z ∈ U} :=
+    C.Φ_chart_smooth.continuousOn.isOpen_inter_preimage (isOpen_rot23Box4 C.δ) hU
+  obtain ⟨r, hr, hs⟩ := Metric.isOpen_iff.mp ho 0
+    ⟨zero_mem_rot23Box4 C.δ_pos, by rw [C.Φ_chart_zero]; exact h₀⟩
+  let δ := min C.δ (r / 2)
+  have hδ : 0 < δ := lt_min C.δ_pos (half_pos hr)
+  have hsub : rot23Box4 δ ⊆ {z ∈ rot23Box4 C.δ | C.Φ_chart z ∈ U} :=
+    fun _ hz => hs (dist_zero_lt_of_mem_rot23Box4 hδ hr
+      ((min_le_right _ _).trans_lt (half_lt_self hr)) hz)
+  exact ⟨δ, hδ, min_le_left _ _, fun _ hz => (hsub hz).1, fun _ hz => (hsub hz).2⟩
+
+/-- On the full chart the pulled-back metric is smooth Lorentzian, and
+chart equivariance turns the Killing flow into a rotational isometry. -/
+lemma StationaryRot23BochnerChart4.pullback_metric
+    {S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4}
+    {A : GlobalSmoothExteriorAxisymmetry4 S}
+    {E_col : ExtendedCollarAxisymmetryData4 S A}
+    {q₀ : Vec3} (C : StationaryRot23BochnerChart4 S A E_col q₀) :
+    let h := pullbackSym2_4 C.Φ_chart S.toExterior.g
+    IsSmoothLorentzianMetric4 h (rot23Box4 C.δ) ∧
+      ∀ θ : ℝ, ∀ z ∈ rot23Box4 C.δ, pullbackSym2_4 (rot23Map4 θ) h z = h z := by
+  let S₀ := S.toExterior
+  let Uext := stationaryCylinder4 E_col.W_ext
+  have hUext_open : IsOpen Uext := isOpen_stationaryCylinder4 E_col.W_ext_open
+  have hUext_sub_Ω : Uext ⊆ stationaryCylinder4 S₀.Ω₃ :=
+    stationaryCylinder4_mono E_col.W_ext_sub_Ω₃
+  have hg_ext : IsSmoothLorentzianMetric4 S₀.g Uext :=
+    ⟨hUext_open, fun a b => (S₀.vacuum.smooth a b).mono hUext_sub_Ω,
+     fun x hx => S₀.vacuum.lorentzian x (hUext_sub_Ω hx)⟩
+  let h : Sym2Field4 := pullbackSym2_4 C.Φ_chart S₀.g
+  have hh_lor : IsSmoothLorentzianMetric4 h (rot23Box4 C.δ) :=
+    isSmoothLorentzianMetric4_pullback_on (isOpen_rot23Box4 C.δ) hg_ext
+      C.Φ_chart_smooth C.Φ_chart_maps C.jac_unit
+  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 C.δ, pullbackSym2_4 (rot23Map4 θ) h z = h z := by
+    intro θ z hz
+    have hrot_C : rot23Map4 θ z ∈ rot23Box4 C.δ := rot23Map4_mem_rot23Box4 θ hz
+    have hpb_Φext : ∀ x ∈ Uext, pullbackSym2_4 (E_col.Φ_ext θ) S₀.g x = S₀.g x :=
+      (spatial_flow_pullbackMetric3_and_jac_bound S₀ E_col.W_ext_open E_col.W_ext_sub_Ω₃
+        E_col.periodic_flow.toIsPeriodicKillingFlow4).2.2.2.2.1 θ
+    have hd_rot : DifferentiableAt ℝ (rot23Map4 θ) z :=
+      ((contDiff_rot23Map4 θ).contDiffAt.of_le (by simp)).differentiableAt one_ne_zero
+    have hd_Φ_rot : DifferentiableAt ℝ C.Φ_chart (rot23Map4 θ z) :=
+      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hrot_C)).of_le
+        (by simp)).differentiableAt one_ne_zero
+    have hd_Φ_z : DifferentiableAt ℝ C.Φ_chart z :=
+      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hz)).of_le
+        (by simp)).differentiableAt one_ne_zero
+    have hd_ext : DifferentiableAt ℝ (E_col.Φ_ext θ) (C.Φ_chart z) := by
+      have hcd : ContDiffOn ℝ (⊤ : ℕ∞) (E_col.Φ_ext θ) Uext :=
+        (contDiffOn_pi.mpr fun μ => E_col.periodic_flow.flow_smooth μ).comp
+          (contDiffOn_const.prodMk contDiffOn_id) fun _ hx => ⟨trivial, hx⟩
+      exact ((hcd.contDiffAt (hUext_open.mem_nhds (C.Φ_chart_maps hz))).of_le
+        (by simp)).differentiableAt one_ne_zero
+    have hev_eq : (C.Φ_chart ∘ rot23Map4 θ) =ᶠ[nhds z] (E_col.Φ_ext θ ∘ C.Φ_chart) := by
+      filter_upwards [((isOpen_rot23Box4 C.δ).mem_nhds hz)] with w hw
+      exact C.equivariant_rot23 θ w hw
+    have hJ_chain : jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z =
+        jacobianMat4 (E_col.Φ_ext θ) (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
+      rw [← jacobianMat4_comp hd_Φ_rot hd_rot, ← jacobianMat4_comp hd_ext hd_Φ_z]
+      ext μ b; unfold jacobianMat4; simp only [Matrix.of_apply]
+      exact pderiv4_eq_of_eventuallyEq (hev_eq.fun_comp (fun x => x μ)) b
+    change (jacobianMat4 (rot23Map4 θ) z).transpose *
+        ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
+          S₀.g (C.Φ_chart (rot23Map4 θ z)) *
+          jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
+        jacobianMat4 (rot23Map4 θ) z =
+      (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z
+    calc (jacobianMat4 (rot23Map4 θ) z).transpose *
+          ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
+            S₀.g (C.Φ_chart (rot23Map4 θ z)) *
+            jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
+          jacobianMat4 (rot23Map4 θ) z
+        = (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z).transpose *
+            S₀.g (E_col.Φ_ext θ (C.Φ_chart z)) *
+            (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z) := by
+          rw [C.equivariant_rot23 θ z hz, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      _ = (jacobianMat4 C.Φ_chart z).transpose *
+            (pullbackSym2_4 (E_col.Φ_ext θ) S₀.g (C.Φ_chart z)) *
+            jacobianMat4 C.Φ_chart z := by
+          rw [hJ_chain, Matrix.transpose_mul]; simp only [pullbackSym2_4, Matrix.mul_assoc]
+      _ = (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
+          rw [hpb_Φext _ (C.Φ_chart_maps hz)]
+  exact ⟨hh_lor, hh_rot⟩
+
 /-- Given a `StationaryRot23BochnerChart4 S A E_col q₀` (`C.V_q ⊆ W₀`, `IsOpen W₀`,
 `W₀ ⊆ E_col.W_ext`) and an `E_col.Φ_ext`-invariant `C^∞` spatial scalar `W₃ : Vec3 → ℝ` on `W₀`
 vanishing at fixed points `{q ∈ W₀ | E_col.Z_ext (0, q) = 0}` whose pullback `W₄ ∘ C.Φ_chart` has
@@ -458,33 +565,9 @@ lemma exists_local_smooth_crossQuotient3_at_axis
     stationaryCylinder4_mono (C.V_q_sub_W_ext.trans E_col.W_ext_sub_Ω₃)
   -- Shrink `δ` to `δ₀ ∈ (0, C.δ]` so `C.Φ_chart` maps `rot23Box4 δ₀` into `U_Vq`:
   have h0_box : (0 : Vec4) ∈ rot23Box4 C.δ := zero_mem_rot23Box4 C.δ_pos
-  have hp₀_Vq : spacetimePoint4 0 q₀ ∈ U_Vq :=
-    (mem_stationaryCylinder4_spacetimePoint4 C.V_q 0 q₀).mpr C.q₀_mem_V_q
-  have hpre_open : IsOpen {z ∈ rot23Box4 C.δ | C.Φ_chart z ∈ U_Vq} :=
-    C.Φ_chart_smooth.continuousOn.isOpen_inter_preimage (isOpen_rot23Box4 C.δ) hUVq_open
-  have h0_pre : (0 : Vec4) ∈ {z ∈ rot23Box4 C.δ | C.Φ_chart z ∈ U_Vq} := by
-    refine ⟨h0_box, ?_⟩; rw [C.Φ_chart_zero]; exact hp₀_Vq
-  obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ := Metric.isOpen_iff.mp hpre_open 0 h0_pre
-  let δ₀ : ℝ := min C.δ (r₀ / 2)
-  have hδ₀_pos : 0 < δ₀ := lt_min C.δ_pos (half_pos hr₀_pos)
-  have hδ₀_le : δ₀ ≤ C.δ := min_le_left _ _
-  have hB₀_sub : rot23Box4 δ₀ ⊆ rot23Box4 C.δ := fun z hz =>
-    ⟨lt_of_lt_of_le hz.1 hδ₀_le, lt_of_lt_of_le hz.2.1 hδ₀_le,
-     lt_of_lt_of_le hz.2.2 (pow_le_pow_left₀ (le_of_lt hδ₀_pos) hδ₀_le 2)⟩
-  have hΦ_maps_Vq : MapsTo C.Φ_chart (rot23Box4 δ₀) U_Vq := by
-    intro z hz
-    have hdist : dist z 0 < r₀ := by
-      rw [dist_pi_lt_iff hr₀_pos]
-      intro μ; fin_cases μ
-      · simpa using lt_of_lt_of_le hz.1 ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · simpa using lt_of_lt_of_le hz.2.1 ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · have hsq : |z 2| ^ 2 < δ₀ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 3)]
-        have hlt : |z 2| < δ₀ := lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ₀_pos) hsq
-        simpa using lt_of_lt_of_le hlt ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · have hsq : |z 3| ^ 2 < δ₀ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 2)]
-        have hlt : |z 3| < δ₀ := lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ₀_pos) hsq
-        simpa using lt_of_lt_of_le hlt ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-    exact (hr₀_sub hdist).2
+  obtain ⟨δ₀, hδ₀_pos, _, hB₀_sub, hΦ_maps_Vq⟩ :=
+    C.exists_box_mapsTo (isOpen_stationaryCylinder4 C.V_q_open)
+      ((mem_stationaryCylinder4_spacetimePoint4 _ 0 _).mpr C.q₀_mem_V_q)
   let h : Sym2Field4 := pullbackSym2_4 C.Φ_chart S₀.g
   have hg_Vq : IsSmoothLorentzianMetric4 S₀.g U_Vq :=
     ⟨hUVq_open, fun a b => (S₀.vacuum.smooth a b).mono hUVq_sub_Ω,
@@ -492,68 +575,8 @@ lemma exists_local_smooth_crossQuotient3_at_axis
   have hh_lor : IsSmoothLorentzianMetric4 h (rot23Box4 δ₀) :=
     isSmoothLorentzianMetric4_pullback_on (isOpen_rot23Box4 δ₀) hg_Vq
       (C.Φ_chart_smooth.mono hB₀_sub) hΦ_maps_Vq (fun z hz => C.jac_unit z (hB₀_sub hz))
-  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 δ₀, pullbackSym2_4 (rot23Map4 θ) h z = h z := by
-    intro θ z hz
-    have hz_C : z ∈ rot23Box4 C.δ := hB₀_sub hz
-    have hrot_B₀ : rot23Map4 θ z ∈ rot23Box4 δ₀ := rot23Map4_mem_rot23Box4 θ hz
-    have hrot_C : rot23Map4 θ z ∈ rot23Box4 C.δ := hB₀_sub hrot_B₀
-    have hUext_open : IsOpen (stationaryCylinder4 E_col.W_ext) :=
-      isOpen_stationaryCylinder4 E_col.W_ext_open
-    have hpb_Φext : ∀ x ∈ stationaryCylinder4 E_col.W_ext,
-        pullbackSym2_4 (E_col.Φ_ext θ) S₀.g x = S₀.g x :=
-      (spatial_flow_pullbackMetric3_and_jac_bound S₀ E_col.W_ext_open E_col.W_ext_sub_Ω₃
-        E_col.periodic_flow.toIsPeriodicKillingFlow4).2.2.2.2.1 θ
-    have hd_rot : DifferentiableAt ℝ (rot23Map4 θ) z :=
-      ((contDiff_rot23Map4 θ).contDiffAt.of_le (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_rot : DifferentiableAt ℝ C.Φ_chart (rot23Map4 θ z) :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hrot_C)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_z : DifferentiableAt ℝ C.Φ_chart z :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hz_C)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_ext : DifferentiableAt ℝ (E_col.Φ_ext θ) (C.Φ_chart z) := by
-      have hcd : ContDiffOn ℝ (⊤ : ℕ∞) (E_col.Φ_ext θ) (stationaryCylinder4 E_col.W_ext) :=
-        (contDiffOn_pi.mpr fun μ => E_col.periodic_flow.flow_smooth μ).comp
-          (contDiffOn_const.prodMk contDiffOn_id) fun _ hx => ⟨trivial, hx⟩
-      exact ((hcd.contDiffAt (hUext_open.mem_nhds (C.Φ_chart_maps hz_C))).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hev_eq : (C.Φ_chart ∘ rot23Map4 θ) =ᶠ[nhds z] (E_col.Φ_ext θ ∘ C.Φ_chart) := by
-      filter_upwards [((isOpen_rot23Box4 C.δ).mem_nhds hz_C)] with w hw
-      exact C.equivariant_rot23 θ w hw
-    have hJ_comp1 : jacobianMat4 (C.Φ_chart ∘ rot23Map4 θ) z =
-        jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z :=
-      jacobianMat4_comp hd_Φ_rot hd_rot
-    have hJ_comp2 : jacobianMat4 (E_col.Φ_ext θ ∘ C.Φ_chart) z =
-        jacobianMat4 (E_col.Φ_ext θ) (C.Φ_chart z) * jacobianMat4 C.Φ_chart z :=
-      jacobianMat4_comp hd_ext hd_Φ_z
-    have hJ_eq : jacobianMat4 (C.Φ_chart ∘ rot23Map4 θ) z =
-        jacobianMat4 (E_col.Φ_ext θ ∘ C.Φ_chart) z := by
-      ext μ b; unfold jacobianMat4; simp only [Matrix.of_apply]
-      exact pderiv4_eq_of_eventuallyEq (hev_eq.fun_comp (fun x => x μ)) b
-    have hJ_chain : jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z =
-        jacobianMat4 (E_col.Φ_ext θ) (C.Φ_chart z) * jacobianMat4 C.Φ_chart z :=
-      hJ_comp1.symm.trans (hJ_eq.trans hJ_comp2)
-    change (jacobianMat4 (rot23Map4 θ) z).transpose *
-        ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-          S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-        jacobianMat4 (rot23Map4 θ) z =
-      (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z
-    calc (jacobianMat4 (rot23Map4 θ) z).transpose *
-          ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-            S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-            jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 (rot23Map4 θ) z
-        = (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z).transpose *
-            S₀.g (E_col.Φ_ext θ (C.Φ_chart z)) *
-            (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z) := by
-          rw [C.equivariant_rot23 θ z hz_C, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose *
-            (pullbackSym2_4 (E_col.Φ_ext θ) S₀.g (C.Φ_chart z)) *
-            jacobianMat4 C.Φ_chart z := by
-          rw [hJ_chain, Matrix.transpose_mul]; simp only [pullbackSym2_4, Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
-          rw [hpb_Φext _ (C.Φ_chart_maps hz_C)]
+  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 δ₀, pullbackSym2_4 (rot23Map4 θ) h z = h z :=
+    fun θ z hz => C.pullback_metric.2 θ z (hB₀_sub hz)
   let W₄ : Vec4 → ℝ := fun x => W₃ (spatialProj4 x)
   have hW₄_cd : ContDiffOn ℝ (⊤ : ℕ∞) W₄ U_Vq :=
     (hW₃_cd.mono hV_sub_W₀).comp contDiff_spatialProj4.contDiffOn fun _ hx => hx
@@ -920,58 +943,7 @@ lemma laplacian_orbitArea_pos_at_interior_axis4
     ⟨hUext_open, fun a b => (S₀.vacuum.smooth a b).mono hUext_sub_Ω,
      fun x hx => S₀.vacuum.lorentzian x (hUext_sub_Ω hx)⟩
   let h : Sym2Field4 := pullbackSym2_4 C.Φ_chart S₀.g
-  have hh_lor : IsSmoothLorentzianMetric4 h (rot23Box4 C.δ) :=
-    isSmoothLorentzianMetric4_pullback_on (isOpen_rot23Box4 C.δ) hg_ext
-      C.Φ_chart_smooth C.Φ_chart_maps C.jac_unit
-  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 C.δ, pullbackSym2_4 (rot23Map4 θ) h z = h z := by
-    intro θ z hz
-    have hrot_C : rot23Map4 θ z ∈ rot23Box4 C.δ := rot23Map4_mem_rot23Box4 θ hz
-    have hpb_Φext : ∀ x ∈ Uext, pullbackSym2_4 (E_col.Φ_ext θ) S₀.g x = S₀.g x :=
-      (spatial_flow_pullbackMetric3_and_jac_bound S₀ E_col.W_ext_open E_col.W_ext_sub_Ω₃
-        E_col.periodic_flow.toIsPeriodicKillingFlow4).2.2.2.2.1 θ
-    have hd_rot : DifferentiableAt ℝ (rot23Map4 θ) z :=
-      ((contDiff_rot23Map4 θ).contDiffAt.of_le (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_rot : DifferentiableAt ℝ C.Φ_chart (rot23Map4 θ z) :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hrot_C)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_z : DifferentiableAt ℝ C.Φ_chart z :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hz)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_ext : DifferentiableAt ℝ (E_col.Φ_ext θ) (C.Φ_chart z) := by
-      have hcd : ContDiffOn ℝ (⊤ : ℕ∞) (E_col.Φ_ext θ) Uext :=
-        (contDiffOn_pi.mpr fun μ => E_col.periodic_flow.flow_smooth μ).comp
-          (contDiffOn_const.prodMk contDiffOn_id) fun _ hx => ⟨trivial, hx⟩
-      exact ((hcd.contDiffAt (hUext_open.mem_nhds (C.Φ_chart_maps hz))).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hev_eq : (C.Φ_chart ∘ rot23Map4 θ) =ᶠ[nhds z] (E_col.Φ_ext θ ∘ C.Φ_chart) := by
-      filter_upwards [((isOpen_rot23Box4 C.δ).mem_nhds hz)] with w hw
-      exact C.equivariant_rot23 θ w hw
-    have hJ_chain : jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z =
-        jacobianMat4 (E_col.Φ_ext θ) (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
-      rw [← jacobianMat4_comp hd_Φ_rot hd_rot, ← jacobianMat4_comp hd_ext hd_Φ_z]
-      ext μ b; unfold jacobianMat4; simp only [Matrix.of_apply]
-      exact pderiv4_eq_of_eventuallyEq (hev_eq.fun_comp (fun x => x μ)) b
-    change (jacobianMat4 (rot23Map4 θ) z).transpose *
-        ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-          S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-        jacobianMat4 (rot23Map4 θ) z =
-      (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z
-    calc (jacobianMat4 (rot23Map4 θ) z).transpose *
-          ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-            S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-            jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 (rot23Map4 θ) z
-        = (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z).transpose *
-            S₀.g (E_col.Φ_ext θ (C.Φ_chart z)) *
-            (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z) := by
-          rw [C.equivariant_rot23 θ z hz, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose *
-            (pullbackSym2_4 (E_col.Φ_ext θ) S₀.g (C.Φ_chart z)) *
-            jacobianMat4 C.Φ_chart z := by
-          rw [hJ_chain, Matrix.transpose_mul]; simp only [pullbackSym2_4, Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
-          rw [hpb_Φext _ (C.Φ_chart_maps hz)]
+  obtain ⟨hh_lor, hh_rot⟩ := C.pullback_metric
   -- `W₃ (spatialProj4 x) = orbitAreaInvariant4 stationaryVec4 E_col.Z_ext S₀.g x` on `Uext`:
   have hZ_stat : ∀ x ∈ Uext, E_col.Z_ext x = E_col.Z_ext (spacetimePoint4 0 (spatialProj4 x)) := by
     intro x hx; ext μ
@@ -1094,7 +1066,7 @@ lemma laplacian_orbitArea_pos_at_interior_axis4
     ring
   rw [second_deriv_sq_mul_zero hg₂_ca hev₂, second_deriv_sq_mul_zero hg₃_ca hev₃]
   obtain ⟨h02, h03, _, _, _, _, _, _, _, _, h33_eq, h22_pos⟩ :=
-    rot23_metric_at_zero_props4 C.δ_pos hh_lor hh_rot
+    rot23_metric_at_zero_props4 C.δ_pos (h := h) hh_lor hh_rot
   have hg₂0 : g₂ 0 = -h 0 0 0 * h 0 2 2 := by
     dsimp [g₂]; rw [zero_smul, h03, h33_eq]; ring
   have hg₃0 : g₃ 0 = -h 0 0 0 * h 0 2 2 := by
@@ -1222,20 +1194,29 @@ private lemma leviCivita4_self_contract_zero (Z : Vec4) (C_α : Fin 4 → ℝ) :
   norm_num
   ring
 
-/-- Horizon-collar `σ_3²` factorization of `orbitAreaInvariant4` and covariant splitting of
-`weylConjugateOneForm4` across `S₀.horizonSection3`. -/
-lemma exists_horizon_weyl_collar_factorization4
+/-- Construct an invariant collar in any prescribed open neighbourhood of the
+horizon. Its defining function simultaneously divides every smooth scalar that
+vanishes on the horizon. The transverse jet fixes the quotient on the sphere. -/
+lemma exists_horizon_division_collar4
     (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
     (A : GlobalSmoothExteriorAxisymmetry4 S)
     (E_col : ExtendedCollarAxisymmetryData4 S A)
-    (G_tw : GlobalAxialTwistData4 S A E_col) :
+    (G_tw : GlobalAxialTwistData4 S A E_col)
+    {V : Set Vec3} (hV : IsOpen V) (hHV : S.toExterior.horizonSection3 ⊆ V) :
     let S₀ := S.toExterior
     let W₃ : Vec3 → ℝ := fun q =>
       orbitAreaInvariant4 stationaryVec4 E_col.Z_ext S₀.g (spacetimePoint4 0 q)
     ∃ (W_hor : Set Vec3) (σ_3 W_til₃ c_hor H_til : Vec3 → ℝ) (N_B : Vec3 → Vec3),
+      (∀ z : Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) z V →
+        (∀ w ∈ unitSphere3, z (S₀.Ψ₃ w) = 0) →
+        ∃ Z : Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Z W_hor ∧
+          (∀ q ∈ W_hor, z q = σ_3 q * Z q) ∧
+          (∀ w ∈ unitSphere3, Z (S₀.Ψ₃ w) =
+            fderiv ℝ z (S₀.Ψ₃ w) (spatialProj4 (S₀.outwardNull4 w)) /
+              (1 / (1 + (G_tw.y_S w) ^ 2)))) ∧
       IsOpen W_hor ∧
       W_hor ⊆ E_col.W_inv ∧
-      W_hor ⊆ E_col.W_ball ∧
+      W_hor ⊆ V ∧
       S₀.horizonSection3 ⊆ W_hor ∧
       (∀ α : ℝ, ∀ q ∈ W_hor, S₀.spatialFlow3 α q ∈ W_hor) ∧
       ContDiffOn ℝ (⊤ : ℕ∞) σ_3 W_hor ∧
@@ -1269,11 +1250,11 @@ lemma exists_horizon_weyl_collar_factorization4
     exists_averaged_collar_function S₀ hrt_pos hrt_le hWtub_open hWtub_sub hH_sub_tub
       hΞinv_cd hΞ_maps hΞinv_maps hΞ_left hΞ_right hQ_iff_tub hH_iff_tub
       G_tw.y_S_smooth G_tw.y_S_invariant
-  -- 1. Shrink `r_tub` to `r_hor ∈ (0, r_tub]` so `Ξ '' tubShell3 r_hor ⊆ W_inv_σ ∩ E_col.W_inv ∩ E_col.W_ball`:
-  let W_target : Set Vec3 := W_inv_σ ∩ (E_col.W_inv ∩ E_col.W_ball)
-  have hWt_open : IsOpen W_target := hWinvσ_open.inter (E_col.W_inv_open.inter E_col.W_ball_open)
+  -- 1. Shrink `r_tub` to `r_hor ∈ (0, r_tub]` so `Ξ '' tubShell3 r_hor ⊆ W_inv_σ ∩ E_col.W_inv ∩ V`:
+  let W_target : Set Vec3 := W_inv_σ ∩ (E_col.W_inv ∩ V)
+  have hWt_open : IsOpen W_target := hWinvσ_open.inter (E_col.W_inv_open.inter hV)
   have hH_sub_Wt : S₀.horizonSection3 ⊆ W_target :=
-    fun q hq => ⟨hH_sub_invσ hq, E_col.horizon_sub_W_inv hq, E_col.horizon_sub_W_ball hq⟩
+    fun q hq => ⟨hH_sub_invσ hq, E_col.horizon_sub_W_inv hq, hHV hq⟩
   have hex_rhor : ∃ r_hor : ℝ, 0 < r_hor ∧ r_hor ≤ r_tub ∧
       MapsTo S₀.collarTubularMap3 (tubShell3 r_hor) W_target := by
     by_contra hno
@@ -1675,7 +1656,7 @@ lemma exists_horizon_weyl_collar_factorization4
   have hWhor_sub_Wt : W_hor ⊆ W_target := hWhor_sub_sh.trans hWsh_sub_Wt
   have hWhor_sub_invσ : W_hor ⊆ W_inv_σ := fun _ hq => (hWhor_sub_Wt hq).1
   have hWhor_sub_Winv : W_hor ⊆ E_col.W_inv := fun _ hq => (hWhor_sub_Wt hq).2.1
-  have hWhor_sub_Wball : W_hor ⊆ E_col.W_ball := fun _ hq => (hWhor_sub_Wt hq).2.2
+  have hWhor_sub_V : W_hor ⊆ V := fun _ hq => (hWhor_sub_Wt hq).2.2
   have hκσ_pos_hor : ∀ q ∈ W_hor, 0 < κ_σ q := fun _ hq => (hWhor_sub_pos hq).2
   have hR_eq_div : ∀ q ∈ W_hor, R_tub q = σ_3 q / κ_σ q := by
     intro q hq
@@ -2417,10 +2398,45 @@ lemma exists_horizon_weyl_collar_factorization4
     dsimp only [S₂] at *
     field_simp [hσ_ne, hW_til_ne]
     ring
-  exact ⟨W_hor2, σ_3, W_til₃, c_hor, H_til, N_B,
+  have hdivide : ∀ z : Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) z V →
+        (∀ w ∈ unitSphere3, z (S₀.Ψ₃ w) = 0) →
+        ∃ Z : Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Z W_hor2 ∧
+          (∀ q ∈ W_hor2, z q = σ_3 q * Z q) ∧
+          (∀ w ∈ unitSphere3, Z (S₀.Ψ₃ w) =
+            fderiv ℝ z (S₀.Ψ₃ w) (spatialProj4 (S₀.outwardNull4 w)) /
+              (1 / (1 + (G_tw.y_S w) ^ 2))) := by
+    intro z hz hz0
+    have hshV : W_sh ⊆ V := fun _ h => (hWsh_sub_Wt h).2.2
+    have hzc : ContDiffOn ℝ (⊤ : ℕ∞) (z ∘ S₀.collarTubularMap3) Sh :=
+      (hz.mono hshV).comp hΞ_cd_Sh hΞ_maps_Wsh
+    have hzs : ∀ w ∈ unitSphere3, (z ∘ S₀.collarTubularMap3) w = 0 := by
+      intro w hw
+      simpa only [Function.comp_apply, S₀.collarTubularMap3_on_unitSphere3 hw] using hz0 w hw
+    obtain ⟨Q, hQc, hQfac, hQjet⟩ := tubular_hadamard_one3 hrhor_pos hrhor_le hzc hzs
+    have hsub := hWhor2_sub_hor.trans hWhor_sub_sh
+    refine ⟨fun q => Q (Ξ_inv q) / κ_σ q, ?_, ?_, ?_⟩
+    · exact (hQc.comp (hΞinv_cd.mono fun _ h => (hsub h).1) fun _ h => (hsub h).2).div
+        (hκσ_cd.mono hsub) (fun q hq => (hκσ_pos_hor q (hWhor2_sub_hor hq)).ne')
+    · intro q hq
+      have h1 := hQfac (Ξ_inv q) (hsub hq).2
+      simp only [Function.comp_apply, hΞ_right q (hsub hq).1] at h1
+      change z q = R_tub q * Q (Ξ_inv q) at h1
+      rw [h1, hR_eq_div q (hWhor2_sub_hor hq)]
+      ring
+    · intro w hw
+      have hw_sh : w ∈ Sh := unitSphere3_sub_tubShell3 hrhor_pos hw
+      have hd_Ξ := (hΞ_cd_Sh.contDiffAt ((isOpen_tubShell3 r_hor).mem_nhds hw_sh)).differentiableAt
+        (by simp)
+      have hd_z := (hz.contDiffAt (hV.mem_nhds (hΞ_maps_Wt hw_sh).2.2)).differentiableAt (by simp)
+      dsimp only
+      rw [hκσ_hor w hw, ← S₀.collarTubularMap3_on_unitSphere3 hw,
+          hΞ_left w (hSh_sub_tub hw_sh), hQjet w hw,
+          (hd_z.hasFDerivAt.comp w hd_Ξ.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply,
+          S₀.fderiv_collarTubularMap3_radial hw]
+  exact ⟨W_hor2, σ_3, W_til₃, c_hor, H_til, N_B, hdivide,
     hWhor2_open,
     hWhor2_sub_hor.trans hWhor_sub_Winv,
-    hWhor2_sub_hor.trans hWhor_sub_Wball,
+    hWhor2_sub_hor.trans hWhor_sub_V,
     hH_sub_Whor2,
     hWhor2_flow,
     hσ3_cd_inv.mono (hWhor2_sub_hor.trans hWhor_sub_invσ),
@@ -2438,6 +2454,49 @@ lemma exists_horizon_weyl_collar_factorization4
     hpole_vals,
     hNB_vec_cd,
     hweyl_split⟩
+
+/-- Horizon-collar `σ_3²` factorization of `orbitAreaInvariant4` and covariant splitting of
+`weylConjugateOneForm4` across `S₀.horizonSection3`. -/
+lemma exists_horizon_weyl_collar_factorization4
+    (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
+    (A : GlobalSmoothExteriorAxisymmetry4 S)
+    (E_col : ExtendedCollarAxisymmetryData4 S A)
+    (G_tw : GlobalAxialTwistData4 S A E_col) :
+    let S₀ := S.toExterior
+    let W₃ : Vec3 → ℝ := fun q =>
+      orbitAreaInvariant4 stationaryVec4 E_col.Z_ext S₀.g (spacetimePoint4 0 q)
+    ∃ (W_hor : Set Vec3) (σ_3 W_til₃ c_hor H_til : Vec3 → ℝ) (N_B : Vec3 → Vec3),
+      IsOpen W_hor ∧
+      W_hor ⊆ E_col.W_inv ∧
+      W_hor ⊆ E_col.W_ball ∧
+      S₀.horizonSection3 ⊆ W_hor ∧
+      (∀ α : ℝ, ∀ q ∈ W_hor, S₀.spatialFlow3 α q ∈ W_hor) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) σ_3 W_hor ∧
+      (∀ α : ℝ, ∀ q ∈ W_hor, σ_3 (S₀.spatialFlow3 α q) = σ_3 q) ∧
+      (∀ q ∈ W_hor, q ∈ S₀.Q ↔ 0 < σ_3 q) ∧
+      (∀ q ∈ W_hor, q ∈ S₀.horizonSection3 ↔ σ_3 q = 0) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) W_til₃ W_hor ∧
+      (∀ q ∈ W_hor, W₃ q = (σ_3 q) ^ 2 * W_til₃ q) ∧
+      (∀ w ∈ unitSphere3, W_til₃ (S₀.Ψ₃ w) = 4 * (1 - (G_tw.y_S w) ^ 2)) ∧
+      (∀ θ : ℝ, ∀ x ∈ stationaryCylinder4 W_hor,
+        W_til₃ (spatialProj4 (E_col.Φ_ext θ x)) = W_til₃ (spatialProj4 x)) ∧
+      (∀ q ∈ W_hor, E_col.Z_ext (spacetimePoint4 0 q) = 0 → W_til₃ q = 0) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) c_hor W_hor ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) H_til W_hor ∧
+      (∀ q ∈ W_hor,
+        W_til₃ q = c_hor q * killingNorm4 S₀.Z_col S₀.g (spacetimePoint4 0 q) + σ_3 q * H_til q) ∧
+      (∀ w_pole ∈ unitSphere3, S₀.sphereGen3 w_pole = 0 →
+        c_hor (S₀.Ψ₃ w_pole) = 2 / G_tw.M ^ 2 ∧ H_til (S₀.Ψ₃ w_pole) = 0) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) N_B W_hor ∧
+      (∀ q ∈ W_hor, 0 < W₃ q → ∀ i : Fin 3,
+        weylConjugateOneForm4 S₀.g stationaryVec4 E_col.Z_ext (spacetimePoint4 0 q) i.succ =
+          N_B q i +
+            crossQuotientForm4 S₀.g stationaryVec4 E_col.Z_ext
+              (fun x => W_til₃ (spatialProj4 x)) (spacetimePoint4 0 q) i.succ) := by
+  intro S₀ W₃
+  obtain ⟨W, σ, Wt, c, H, N, _, h⟩ :=
+    exists_horizon_division_collar4 S A E_col G_tw E_col.W_ball_open E_col.horizon_sub_W_ball
+  exact ⟨W, σ, Wt, c, H, N, h⟩
 
 /-- Transverse `(∂_2² + ∂_3²)` positivity of `W_til₃ ∘ spatialProj4 ∘ C.Φ_chart` at any `κ = 0`
 horizon–axis pole corner `q₀ = S₀.Ψ₃ w_pole` (`w_pole ∈ unitSphere3`, `S₀.sphereGen3 w_pole = 0`). -/
@@ -2469,97 +2528,15 @@ lemma laplacian_tildeW_pos_at_horizon_pole4
   let q₀ := S₀.Ψ₃ w_pole
   have hq₀_hor : q₀ ∈ W_hor := hV_sub_Whor C.q₀_mem_V_q
   let U_Vq := stationaryCylinder4 C.V_q
-  have hUVq_open : IsOpen U_Vq := isOpen_stationaryCylinder4 C.V_q_open
-  have hUVq_sub_Ω : U_Vq ⊆ stationaryCylinder4 S₀.Ω₃ :=
-    stationaryCylinder4_mono (C.V_q_sub_W_ext.trans E_col.W_ext_sub_Ω₃)
-  have hg_Vq : IsSmoothLorentzianMetric4 S₀.g U_Vq :=
-    ⟨hUVq_open, fun a b => (S₀.vacuum.smooth a b).mono hUVq_sub_Ω,
-     fun x hx => S₀.vacuum.lorentzian x (hUVq_sub_Ω hx)⟩
-  -- Shrink `C.δ` to `δ₀ ∈ (0, C.δ]` mapped into `U_Vq`:
-  have h0_box : (0 : Vec4) ∈ rot23Box4 C.δ := zero_mem_rot23Box4 C.δ_pos
-  have hp₀_Vq : spacetimePoint4 0 q₀ ∈ U_Vq :=
-    (mem_stationaryCylinder4_spacetimePoint4 C.V_q 0 q₀).mpr C.q₀_mem_V_q
-  have hpre_open : IsOpen {z ∈ rot23Box4 C.δ | C.Φ_chart z ∈ U_Vq} :=
-    C.Φ_chart_smooth.continuousOn.isOpen_inter_preimage (isOpen_rot23Box4 C.δ) hUVq_open
-  obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ := Metric.isOpen_iff.mp hpre_open 0
-    ⟨h0_box, by rw [C.Φ_chart_zero]; exact hp₀_Vq⟩
-  let δ₀ : ℝ := min C.δ (r₀ / 2)
-  have hδ₀_pos : 0 < δ₀ := lt_min C.δ_pos (half_pos hr₀_pos)
-  have hδ₀_le : δ₀ ≤ C.δ := min_le_left _ _
-  have hB₀_sub : rot23Box4 δ₀ ⊆ rot23Box4 C.δ := fun z hz =>
-    ⟨lt_of_lt_of_le hz.1 hδ₀_le, lt_of_lt_of_le hz.2.1 hδ₀_le,
-     lt_of_lt_of_le hz.2.2 (pow_le_pow_left₀ (le_of_lt hδ₀_pos) hδ₀_le 2)⟩
-  have hΦ_maps_Vq : MapsTo C.Φ_chart (rot23Box4 δ₀) U_Vq := by
-    intro z hz
-    have hdist : dist z 0 < r₀ := by
-      rw [dist_pi_lt_iff hr₀_pos]
-      intro μ; fin_cases μ
-      · simpa using lt_of_lt_of_le hz.1 ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · simpa using lt_of_lt_of_le hz.2.1 ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · have hsq : |z 2| ^ 2 < δ₀ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 3)]
-        have hlt : |z 2| < δ₀ := lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ₀_pos) hsq
-        simpa using lt_of_lt_of_le hlt ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-      · have hsq : |z 3| ^ 2 < δ₀ ^ 2 := by rw [sq_abs]; linarith [hz.2.2, sq_nonneg (z 2)]
-        have hlt : |z 3| < δ₀ := lt_of_pow_lt_pow_left₀ 2 (le_of_lt hδ₀_pos) hsq
-        simpa using lt_of_lt_of_le hlt ((min_le_right _ _).trans (le_of_lt (half_lt_self hr₀_pos)))
-    exact (hr₀_sub hdist).2
+  obtain ⟨δ₀, hδ₀_pos, _, hB₀_sub, hΦ_maps_Vq⟩ :=
+    C.exists_box_mapsTo (isOpen_stationaryCylinder4 C.V_q_open)
+      ((mem_stationaryCylinder4_spacetimePoint4 _ 0 _).mpr C.q₀_mem_V_q)
   let h : Sym2Field4 := pullbackSym2_4 C.Φ_chart S₀.g
   have hh_lor : IsSmoothLorentzianMetric4 h (rot23Box4 δ₀) :=
-    isSmoothLorentzianMetric4_pullback_on (isOpen_rot23Box4 δ₀) hg_Vq
-      (C.Φ_chart_smooth.mono hB₀_sub) hΦ_maps_Vq (fun z hz => C.jac_unit z (hB₀_sub hz))
-  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 δ₀, pullbackSym2_4 (rot23Map4 θ) h z = h z := by
-    intro θ z hz
-    have hz_C : z ∈ rot23Box4 C.δ := hB₀_sub hz
-    have hrot_C : rot23Map4 θ z ∈ rot23Box4 C.δ := rot23Map4_mem_rot23Box4 θ hz_C
-    have hUext_open : IsOpen (stationaryCylinder4 E_col.W_ext) :=
-      isOpen_stationaryCylinder4 E_col.W_ext_open
-    have hpb_Φext : ∀ x ∈ stationaryCylinder4 E_col.W_ext,
-        pullbackSym2_4 (E_col.Φ_ext θ) S₀.g x = S₀.g x :=
-      (spatial_flow_pullbackMetric3_and_jac_bound S₀ E_col.W_ext_open E_col.W_ext_sub_Ω₃
-        E_col.periodic_flow.toIsPeriodicKillingFlow4).2.2.2.2.1 θ
-    have hd_rot : DifferentiableAt ℝ (rot23Map4 θ) z :=
-      ((contDiff_rot23Map4 θ).contDiffAt.of_le (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_rot : DifferentiableAt ℝ C.Φ_chart (rot23Map4 θ z) :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hrot_C)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_Φ_z : DifferentiableAt ℝ C.Φ_chart z :=
-      ((C.Φ_chart_smooth.contDiffAt ((isOpen_rot23Box4 C.δ).mem_nhds hz_C)).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hd_ext : DifferentiableAt ℝ (E_col.Φ_ext θ) (C.Φ_chart z) := by
-      have hcd : ContDiffOn ℝ (⊤ : ℕ∞) (E_col.Φ_ext θ) (stationaryCylinder4 E_col.W_ext) :=
-        (contDiffOn_pi.mpr fun μ => E_col.periodic_flow.flow_smooth μ).comp
-          (contDiffOn_const.prodMk contDiffOn_id) fun _ hx => ⟨trivial, hx⟩
-      exact ((hcd.contDiffAt (hUext_open.mem_nhds (C.Φ_chart_maps hz_C))).of_le
-        (by simp)).differentiableAt one_ne_zero
-    have hev_eq : (C.Φ_chart ∘ rot23Map4 θ) =ᶠ[nhds z] (E_col.Φ_ext θ ∘ C.Φ_chart) := by
-      filter_upwards [((isOpen_rot23Box4 C.δ).mem_nhds hz_C)] with w hw
-      exact C.equivariant_rot23 θ w hw
-    have hJ_chain : jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z =
-        jacobianMat4 (E_col.Φ_ext θ) (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
-      rw [← jacobianMat4_comp hd_Φ_rot hd_rot, ← jacobianMat4_comp hd_ext hd_Φ_z]
-      ext μ b; unfold jacobianMat4; simp only [Matrix.of_apply]
-      exact pderiv4_eq_of_eventuallyEq (hev_eq.fun_comp (fun x => x μ)) b
-    change (jacobianMat4 (rot23Map4 θ) z).transpose *
-        ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-          S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-        jacobianMat4 (rot23Map4 θ) z =
-      (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z
-    calc (jacobianMat4 (rot23Map4 θ) z).transpose *
-          ((jacobianMat4 C.Φ_chart (rot23Map4 θ z)).transpose *
-            S₀.g (C.Φ_chart (rot23Map4 θ z)) *
-            jacobianMat4 C.Φ_chart (rot23Map4 θ z)) *
-          jacobianMat4 (rot23Map4 θ) z
-        = (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z).transpose *
-            S₀.g (E_col.Φ_ext θ (C.Φ_chart z)) *
-            (jacobianMat4 C.Φ_chart (rot23Map4 θ z) * jacobianMat4 (rot23Map4 θ) z) := by
-          rw [C.equivariant_rot23 θ z hz_C, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose *
-            (pullbackSym2_4 (E_col.Φ_ext θ) S₀.g (C.Φ_chart z)) *
-            jacobianMat4 C.Φ_chart z := by
-          rw [hJ_chain, Matrix.transpose_mul]; simp only [pullbackSym2_4, Matrix.mul_assoc]
-      _ = (jacobianMat4 C.Φ_chart z).transpose * S₀.g (C.Φ_chart z) * jacobianMat4 C.Φ_chart z := by
-          rw [hpb_Φext _ (C.Φ_chart_maps hz_C)]
+    ⟨isOpen_rot23Box4 δ₀, fun i j => (C.pullback_metric.1.smooth i j).mono hB₀_sub,
+      fun z hz => C.pullback_metric.1.lorentzian z (hB₀_sub hz)⟩
+  have hh_rot : ∀ θ : ℝ, ∀ z ∈ rot23Box4 δ₀, pullbackSym2_4 (rot23Map4 θ) h z = h z :=
+    fun θ z hz => C.pullback_metric.2 θ z (hB₀_sub hz)
   let W_fn : Vec4 → ℝ := fun z => W_til₃ (spatialProj4 (C.Φ_chart z))
   have hsp_Φ_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun z => spatialProj4 (C.Φ_chart z)) (rot23Box4 δ₀) :=
     contDiff_spatialProj4.comp_contDiffOn (C.Φ_chart_smooth.mono hB₀_sub)
@@ -2667,161 +2644,49 @@ lemma laplacian_tildeW_pos_at_horizon_pole4
     dsimp [c_pb]; rw [C.Φ_chart_zero, spatialProj4_spacetimePoint4]; exact hc_pole
   have hlin_ca : ∀ a : Fin 4, ContDiffAt ℝ (⊤ : ℕ∞) (fun t : ℝ => t • basisVec4 a) 0 :=
     fun _ => (contDiff_id.smul contDiff_const).contDiffAt
-  -- Direction `2`:
-  have hd2_val : deriv (deriv (fun t : ℝ => W_fn (t • basisVec4 2))) 0 =
-      2 * (2 / M ^ 2) * h 0 3 3 := by
-    let f_main : ℝ → ℝ := fun t => t ^ 2 * (c_pb (t • basisVec4 2) * h (t • basisVec4 2) 3 3)
-    let f_rem : ℝ → ℝ := fun t => σ_pb (t • basisVec4 2) * H_pb (t • basisVec4 2)
-    have h0_eq : (0 : ℝ) • basisVec4 2 = 0 := zero_smul ℝ _
-    have hg2_ca : ContDiffAt ℝ 2 (fun t : ℝ => c_pb (t • basisVec4 2) * h (t • basisVec4 2) 3 3) 0 := by
-      have hc1 : ContDiffAt ℝ (⊤ : ℕ∞) c_pb ((0 : ℝ) • basisVec4 2) := by
-        rw [h0_eq]; exact hc_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      have hh1 : ContDiffAt ℝ (⊤ : ℕ∞) (fun z => h z 3 3) ((0 : ℝ) • basisVec4 2) := by
-        rw [h0_eq]; exact (hh_lor.smooth 3 3).contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      have hcc := ContDiffAt.comp (g := c_pb) (f := fun t : ℝ => t • basisVec4 2) 0 hc1 (hlin_ca 2)
-      have hhc := ContDiffAt.comp (g := fun z => h z 3 3) (f := fun t : ℝ => t • basisVec4 2) 0 hh1 (hlin_ca 2)
-      exact (hcc.mul hhc).of_le (by simp)
-    have hσ2_ca : ContDiffAt ℝ 2 (fun t : ℝ => σ_pb (t • basisVec4 2)) 0 := by
-      have h1 : ContDiffAt ℝ (⊤ : ℕ∞) σ_pb ((0 : ℝ) • basisVec4 2) := by
-        rw [h0_eq]; exact hσ_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      exact (ContDiffAt.comp (g := σ_pb) (f := fun t : ℝ => t • basisVec4 2) 0 h1 (hlin_ca 2)).of_le (by simp)
-    have hH2_ca : ContDiffAt ℝ 2 (fun t : ℝ => H_pb (t • basisVec4 2)) 0 := by
-      have h1 : ContDiffAt ℝ (⊤ : ℕ∞) H_pb ((0 : ℝ) • basisVec4 2) := by
-        rw [h0_eq]; exact hH_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      exact (ContDiffAt.comp (g := H_pb) (f := fun t : ℝ => t • basisVec4 2) 0 h1 (hlin_ca 2)).of_le (by simp)
-    have hev_sum : (fun t : ℝ => W_fn (t • basisVec4 2)) =ᶠ[nhds (0 : ℝ)]
-        fun t : ℝ => f_main t + f_rem t := by
-      filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ₀_pos] with t ht
-      have habs : |t| < δ₀ := by simpa [Real.dist_eq] using ht
-      have hmem : t • basisVec4 2 ∈ rot23Box4 δ₀ := by
-        refine ⟨by simp [basisVec4, hδ₀_pos], by simp [basisVec4, hδ₀_pos], ?_⟩
-        simp [basisVec4]
-        have h1 : |t| ^ 2 < δ₀ ^ 2 := pow_lt_pow_left₀ habs (abs_nonneg t) two_ne_zero
-        rwa [sq_abs] at h1
+  have htransverse : ∀ i j : Fin 4, (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) →
+      deriv (fun t : ℝ => σ_pb (t • basisVec4 i)) 0 = 0 →
+      deriv (deriv (fun t : ℝ => W_fn (t • basisVec4 i))) 0 =
+        2 * (2 / M ^ 2) * h 0 j j := by
+    intro i j hij hσ'
+    let f_main : ℝ → ℝ := fun t => t ^ 2 * (c_pb (t • basisVec4 i) * h (t • basisVec4 i) j j)
+    let f_rem : ℝ → ℝ := fun t => σ_pb (t • basisVec4 i) * H_pb (t • basisVec4 i)
+    have hmem : ∀ᶠ t : ℝ in nhds 0, t • basisVec4 i ∈ rot23Box4 δ₀ :=
+      (hlin_ca i).continuousAt.eventually ((isOpen_rot23Box4 δ₀).eventually_mem (by simpa using h0_B₀))
+    have hres {g : Vec4 → ℝ} (hg : ContDiffOn ℝ (⊤ : ℕ∞) g (rot23Box4 δ₀)) :
+        ContDiffAt ℝ 2 (fun t : ℝ => g (t • basisVec4 i)) 0 := by
+      have h0 := hg.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds
+        (show (0 : ℝ) • basisVec4 i ∈ rot23Box4 δ₀ by simpa using h0_B₀))
+      exact (ContDiffAt.comp (g := g) (f := fun t : ℝ => t • basisVec4 i) 0 h0 (hlin_ca i)).of_le (by simp)
+    have hg_ca := (hres hc_pb_cd).mul (hres (hh_lor.smooth j j))
+    have hev_sum : (fun t : ℝ => W_fn (t • basisVec4 i)) =ᶠ[nhds (0 : ℝ)]
+        fun t => f_main t + f_rem t := by
+      filter_upwards [hmem] with t ht
       dsimp only [W_fn, f_main, f_rem, c_pb, σ_pb, H_pb]
-      rw [hW_til₃_decomp _ (hsp_Φ_maps hmem), hgZZ_pb _ hmem]
+      rw [hW_til₃_decomp _ (hsp_Φ_maps ht), hgZZ_pb _ ht]
       unfold quadForm4 bilinForm4
-      simp only [Fin.sum_univ_four, basisVec4, rot23Vec4, Pi.smul_apply, smul_eq_mul,
-        Fin.isValue, Fin.reduceEq, ↓reduceIte,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-        Matrix.head_cons, Matrix.tail_cons]
-      ring
-    have hfm_ca : ContDiffAt ℝ 2 f_main 0 :=
-      (((contDiff_id (n := 2)).pow 2).contDiffAt.mul hg2_ca)
-    have hfr_ca : ContDiffAt ℝ 2 f_rem 0 := hσ2_ca.mul hH2_ca
-    obtain ⟨ra, hra_pos, hfm_on⟩ := exists_ball_contDiffOn_two_zero hfm_ca
-    obtain ⟨rb, hrb_pos, hfr_on⟩ := exists_ball_contDiffOn_two_zero hfr_ca
-    let r_ab := min ra rb
-    have hrab_pos : 0 < r_ab := lt_min hra_pos hrb_pos
-    have hd1_add : deriv (fun t : ℝ => f_main t + f_rem t) =ᶠ[nhds (0 : ℝ)]
-        fun t : ℝ => deriv f_main t + deriv f_rem t := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hrab_pos)] with t ht
-      have hdm : DifferentiableAt ℝ f_main t :=
-        (((hfm_on.contDiffAt (Metric.isOpen_ball.mem_nhds
-          (Metric.mem_ball.mpr (lt_of_lt_of_le (Metric.mem_ball.mp ht) (min_le_left _ _))))).of_le
-          one_le_two).differentiableAt one_ne_zero)
-      have hdr : DifferentiableAt ℝ f_rem t :=
-        (((hfr_on.contDiffAt (Metric.isOpen_ball.mem_nhds
-          (Metric.mem_ball.mpr (lt_of_lt_of_le (Metric.mem_ball.mp ht) (min_le_right _ _))))).of_le
-          one_le_two).differentiableAt one_ne_zero)
-      exact (hdm.hasDerivAt.fun_add hdr.hasDerivAt).deriv
-    have hdm'_diff0 : DifferentiableAt ℝ (deriv f_main) 0 := by
-      have hca := hfm_on.contDiffAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hra_pos))
-      have heq_d : deriv f_main = fun s => fderiv ℝ f_main s 1 := by ext s; rfl
-      rw [heq_d]
+      rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        simp [Fin.sum_univ_four, basisVec4, rot23Vec4] <;> ring
+    have hfm : ContDiffAt ℝ 2 f_main 0 := ((contDiff_id (n := 2)).pow 2).contDiffAt.mul hg_ca
+    have hfr : ContDiffAt ℝ 2 f_rem 0 := (hres hσ_pb_cd).mul (hres hH_pb_cd)
+    have hd1_add : deriv (fun t => f_main t + f_rem t) =ᶠ[nhds (0 : ℝ)]
+        fun t => deriv f_main t + deriv f_rem t := by
+      filter_upwards [hfm.eventually (by simp), hfr.eventually (by simp)] with t hm hr
+      exact ((hm.differentiableAt (by norm_num)).hasDerivAt.fun_add
+        (hr.differentiableAt (by norm_num)).hasDerivAt).deriv
+    have hd {g : ℝ → ℝ} (hg : ContDiffAt ℝ 2 g 0) : DifferentiableAt ℝ (deriv g) 0 := by
+      change DifferentiableAt ℝ (fun t => fderiv ℝ g t 1) 0
       exact ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt.comp 0
-        (hca.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
-    have hdr'_diff0 : DifferentiableAt ℝ (deriv f_rem) 0 := by
-      have hca := hfr_on.contDiffAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hrb_pos))
-      have heq_d : deriv f_rem = fun s => fderiv ℝ f_rem s 1 := by ext s; rfl
-      rw [heq_d]
-      exact ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt.comp 0
-        (hca.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
+        (hg.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
     rw [(hev_sum.deriv.trans hd1_add).deriv_eq,
-        (hdm'_diff0.hasDerivAt.fun_add hdr'_diff0.hasDerivAt).deriv]
-    have h1 := second_deriv_sq_mul_zero hg2_ca (EventuallyEq.rfl : f_main =ᶠ[nhds 0] _)
-    have h2 := second_deriv_mul_vanish_zero hσ2_ca hH2_ca
-      (by simpa [h0_eq] using hσ_pb_0) hd_σ2 (by simpa [h0_eq] using hH_pb_0)
-      (EventuallyEq.rfl : f_rem =ᶠ[nhds 0] _)
-    rw [h1, h2, h0_eq, hc_pb_0, add_zero]; ring
-  -- Direction `3`:
-  have hd3_val : deriv (deriv (fun t : ℝ => W_fn (t • basisVec4 3))) 0 =
-      2 * (2 / M ^ 2) * h 0 2 2 := by
-    let f_main : ℝ → ℝ := fun t => t ^ 2 * (c_pb (t • basisVec4 3) * h (t • basisVec4 3) 2 2)
-    let f_rem : ℝ → ℝ := fun t => σ_pb (t • basisVec4 3) * H_pb (t • basisVec4 3)
-    have h0_eq : (0 : ℝ) • basisVec4 3 = 0 := zero_smul ℝ _
-    have hg3_ca : ContDiffAt ℝ 2 (fun t : ℝ => c_pb (t • basisVec4 3) * h (t • basisVec4 3) 2 2) 0 := by
-      have hc1 : ContDiffAt ℝ (⊤ : ℕ∞) c_pb ((0 : ℝ) • basisVec4 3) := by
-        rw [h0_eq]; exact hc_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      have hh1 : ContDiffAt ℝ (⊤ : ℕ∞) (fun z => h z 2 2) ((0 : ℝ) • basisVec4 3) := by
-        rw [h0_eq]; exact (hh_lor.smooth 2 2).contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      have hcc := ContDiffAt.comp (g := c_pb) (f := fun t : ℝ => t • basisVec4 3) 0 hc1 (hlin_ca 3)
-      have hhc := ContDiffAt.comp (g := fun z => h z 2 2) (f := fun t : ℝ => t • basisVec4 3) 0 hh1 (hlin_ca 3)
-      exact (hcc.mul hhc).of_le (by simp)
-    have hσ3_ca : ContDiffAt ℝ 2 (fun t : ℝ => σ_pb (t • basisVec4 3)) 0 := by
-      have h1 : ContDiffAt ℝ (⊤ : ℕ∞) σ_pb ((0 : ℝ) • basisVec4 3) := by
-        rw [h0_eq]; exact hσ_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      exact (ContDiffAt.comp (g := σ_pb) (f := fun t : ℝ => t • basisVec4 3) 0 h1 (hlin_ca 3)).of_le (by simp)
-    have hH3_ca : ContDiffAt ℝ 2 (fun t : ℝ => H_pb (t • basisVec4 3)) 0 := by
-      have h1 : ContDiffAt ℝ (⊤ : ℕ∞) H_pb ((0 : ℝ) • basisVec4 3) := by
-        rw [h0_eq]; exact hH_pb_cd.contDiffAt ((isOpen_rot23Box4 δ₀).mem_nhds h0_B₀)
-      exact (ContDiffAt.comp (g := H_pb) (f := fun t : ℝ => t • basisVec4 3) 0 h1 (hlin_ca 3)).of_le (by simp)
-    have hev_sum : (fun t : ℝ => W_fn (t • basisVec4 3)) =ᶠ[nhds (0 : ℝ)]
-        fun t : ℝ => f_main t + f_rem t := by
-      filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ₀_pos] with t ht
-      have habs : |t| < δ₀ := by simpa [Real.dist_eq] using ht
-      have hmem : t • basisVec4 3 ∈ rot23Box4 δ₀ := by
-        refine ⟨by simp [basisVec4, hδ₀_pos], by simp [basisVec4, hδ₀_pos], ?_⟩
-        simp [basisVec4]
-        have h1 : |t| ^ 2 < δ₀ ^ 2 := pow_lt_pow_left₀ habs (abs_nonneg t) two_ne_zero
-        rwa [sq_abs] at h1
-      dsimp only [W_fn, f_main, f_rem, c_pb, σ_pb, H_pb]
-      rw [hW_til₃_decomp _ (hsp_Φ_maps hmem), hgZZ_pb _ hmem]
-      unfold quadForm4 bilinForm4
-      simp only [Fin.sum_univ_four, basisVec4, rot23Vec4, Pi.smul_apply, smul_eq_mul,
-        Fin.isValue, Fin.reduceEq, ↓reduceIte,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-        Matrix.head_cons, Matrix.tail_cons]
-      ring
-    have hfm_ca : ContDiffAt ℝ 2 f_main 0 :=
-      (((contDiff_id (n := 2)).pow 2).contDiffAt.mul hg3_ca)
-    have hfr_ca : ContDiffAt ℝ 2 f_rem 0 := hσ3_ca.mul hH3_ca
-    obtain ⟨ra, hra_pos, hfm_on⟩ := exists_ball_contDiffOn_two_zero hfm_ca
-    obtain ⟨rb, hrb_pos, hfr_on⟩ := exists_ball_contDiffOn_two_zero hfr_ca
-    let r_ab := min ra rb
-    have hrab_pos : 0 < r_ab := lt_min hra_pos hrb_pos
-    have hd1_add : deriv (fun t : ℝ => f_main t + f_rem t) =ᶠ[nhds (0 : ℝ)]
-        fun t : ℝ => deriv f_main t + deriv f_rem t := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hrab_pos)] with t ht
-      have hdm : DifferentiableAt ℝ f_main t :=
-        (((hfm_on.contDiffAt (Metric.isOpen_ball.mem_nhds
-          (Metric.mem_ball.mpr (lt_of_lt_of_le (Metric.mem_ball.mp ht) (min_le_left _ _))))).of_le
-          one_le_two).differentiableAt one_ne_zero)
-      have hdr : DifferentiableAt ℝ f_rem t :=
-        (((hfr_on.contDiffAt (Metric.isOpen_ball.mem_nhds
-          (Metric.mem_ball.mpr (lt_of_lt_of_le (Metric.mem_ball.mp ht) (min_le_right _ _))))).of_le
-          one_le_two).differentiableAt one_ne_zero)
-      exact (hdm.hasDerivAt.fun_add hdr.hasDerivAt).deriv
-    have hdm'_diff0 : DifferentiableAt ℝ (deriv f_main) 0 := by
-      have hca := hfm_on.contDiffAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hra_pos))
-      have heq_d : deriv f_main = fun s => fderiv ℝ f_main s 1 := by ext s; rfl
-      rw [heq_d]
-      exact ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt.comp 0
-        (hca.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
-    have hdr'_diff0 : DifferentiableAt ℝ (deriv f_rem) 0 := by
-      have hca := hfr_on.contDiffAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hrb_pos))
-      have heq_d : deriv f_rem = fun s => fderiv ℝ f_rem s 1 := by ext s; rfl
-      rw [heq_d]
-      exact ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt.comp 0
-        (hca.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
-    rw [(hev_sum.deriv.trans hd1_add).deriv_eq,
-        (hdm'_diff0.hasDerivAt.fun_add hdr'_diff0.hasDerivAt).deriv]
-    have h1 := second_deriv_sq_mul_zero hg3_ca (EventuallyEq.rfl : f_main =ᶠ[nhds 0] _)
-    have h2 := second_deriv_mul_vanish_zero hσ3_ca hH3_ca
-      (by simpa [h0_eq] using hσ_pb_0) hd_σ3 (by simpa [h0_eq] using hH_pb_0)
-      (EventuallyEq.rfl : f_rem =ᶠ[nhds 0] _)
-    rw [h1, h2, h0_eq, hc_pb_0, add_zero]; ring
-  rw [hd2_val, hd3_val]
+      ((hd hfm).hasDerivAt.fun_add (hd hfr).hasDerivAt).deriv,
+      second_deriv_sq_mul_zero hg_ca (EventuallyEq.rfl : f_main =ᶠ[nhds 0] _),
+      second_deriv_mul_vanish_zero (hres hσ_pb_cd) (hres hH_pb_cd)
+        (by simpa using hσ_pb_0) hσ' (by simpa using hH_pb_0)
+        (EventuallyEq.rfl : f_rem =ᶠ[nhds 0] _)]
+    simp only [zero_smul, hc_pb_0, add_zero]
+    ring
+  rw [htransverse 2 3 (.inl ⟨rfl, rfl⟩) hd_σ2, htransverse 3 2 (.inr ⟨rfl, rfl⟩) hd_σ3]
   obtain ⟨_, _, _, _, _, _, _, _, _, _, h33_eq, h22_pos⟩ :=
     rot23_metric_at_zero_props4 hδ₀_pos hh_lor hh_rot
   rw [h33_eq]
@@ -3358,7 +3223,7 @@ theorem exists_weyl_conjugate_potential_raw4
             rw [E_col.periodic_flow.flow_stationary α (y 0) _ hy0, stationaryFlow4_eq_add_smul]; rfl
           rw [hfl, deriv_add_const]
         unfold orbitAreaInvariant4 killingNorm4 quadForm4; rw [hgy, hZy]; rfl
-      unfold crossQuotientForm4 weylConjugateOneForm4
+      unfold weylConjugateOneForm4 crossQuotientForm4
       rw [hevW.self_of_nhds]
       simp_rw [fun lam => pderiv4_eq_of_eventuallyEq hevW lam]
       rfl
@@ -3385,7 +3250,7 @@ theorem exists_weyl_conjugate_potential_raw4
       horb4_cd.continuousOn.isOpen_inter_preimage hUext_open isOpen_Ioi
     have hw4_cd : ContDiffOn ℝ (⊤ : ℕ∞)
         (fun x => weylConjugateOneForm4 S₀.g stationaryVec4 E_col.Z_ext x i.succ) U4_pos := by
-      unfold weylConjugateOneForm4
+      unfold weylConjugateOneForm4 crossQuotientForm4
       refine (((contDiffOn_sqrt_neg_det4 hg_ext).mono fun _ h => h.1).div
         (contDiffOn_const.mul (horb4_cd.mono fun _ h => h.1))
         fun x hx => ne_of_gt (by linarith [hx.2])).neg.mul ?_
@@ -3505,7 +3370,7 @@ theorem exists_weyl_conjugate_potential_raw4
         horb4_cd.continuousOn.isOpen_inter_preimage hUext_open isOpen_Ioi
       have hw4_cd : ContDiffOn ℝ (⊤ : ℕ∞)
           (fun x => weylConjugateOneForm4 S₀.g stationaryVec4 E_col.Z_ext x b.succ) U4_pos := by
-        unfold weylConjugateOneForm4
+        unfold weylConjugateOneForm4 crossQuotientForm4
         refine (((contDiffOn_sqrt_neg_det4 hg_ext).mono fun _ h => h.1).div
           (contDiffOn_const.mul (horb4_cd.mono fun _ h => h.1))
           fun x hx => ne_of_gt (by linarith [hx.2])).neg.mul ?_
@@ -3687,7 +3552,7 @@ theorem exists_weyl_conjugate_potential_raw4
               E_col.Z_ext p_β σ *
                 weylConjugateOneForm4 S₀.g stationaryVec4 E_col.Z_ext p_β σ) = 0 by
           rw [hself0, mul_zero]
-        unfold weylConjugateOneForm4
+        unfold weylConjugateOneForm4 crossQuotientForm4
         let pref := -(Real.sqrt (-(S₀.g p_β).det) /
           (2 * orbitAreaInvariant4 stationaryVec4 E_col.Z_ext S₀.g p_β))
         let C_α : Fin 4 → ℝ := fun α =>

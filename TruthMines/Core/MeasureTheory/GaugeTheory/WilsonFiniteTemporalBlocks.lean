@@ -199,7 +199,6 @@ theorem measurePreserving_reorderFour (μa : Measure X₁) (μb : Measure X₂)
   exact (measurePreserving_prodAssoc μa μc (μb.prod μd)).symm.comp <|
     ((MeasurePreserving.id μa).prod hMid).comp (measurePreserving_prodAssoc μa μb (μc.prod μd))
 
-
 end Reorder
 
 section ProductMarginal
@@ -222,6 +221,16 @@ theorem map_fst_withDensity_prod_eq (μ : Measure X) (ν : Measure Y) [SFinite �
   · simp [hx, Set.indicator_of_mem]
   · simp [hx, Set.indicator_of_notMem]
 
+private theorem map_fst_withDensity_equiv {Z : Type*} [MeasurableSpace Z]
+    {μ : Measure X} {ν : Measure Y} [SFinite ν] {ρ : Measure Z} {e : Z ≃ᵐ X × Y}
+    (he : MeasurePreserving e ρ (μ.prod ν)) {f : Z → ℝ≥0∞} (hf : Measurable f)
+    (d : X × Y → ℝ≥0∞) (hd : f = d ∘ e) {g : X → ℝ≥0∞}
+    (hg : ∀ x, (∫⁻ y, d (x,y) ∂ν) = g x) :
+    (ρ.withDensity f).map (Prod.fst ∘ e) = μ.withDensity g := by
+  have hm := e.measurable_comp_iff.mp (hd ▸ hf : Measurable (d ∘ e))
+  rw [hd, ← Measure.map_map measurable_fst e.measurable,
+    (measurePreserving_withDensity_pullback he hm).map_eq, map_fst_withDensity_prod_eq _ _ d hm,
+    funext hg]
 
 end ProductMarginal
 
@@ -350,8 +359,6 @@ private theorem originalWeight_eq_visible_cut {k n : ℕ} (β : ℝ)
     Fin.cons_snoc_eq_snoc_cons] using periodic_cycle_eq_visible_mul_closing
       (k := k) (n := n) z.2 z.1 (slabWilsonWeight (S := S) (N := N) β)
 
-
-
 /-- The unaveraged closing weight is nonnegative. -/
 theorem rawClosingTailWeight_nonneg (β : ℝ) (U V : Cfg) (n : ℕ)
     (z : WilsonClosingBlock S N n) : 0 ≤ rawClosingTailWeight β U V n z := by
@@ -387,7 +394,17 @@ private theorem integrate_rawClosing_density {β : ℝ} (hβ : 0 ≤ β) (U V : 
   rw [lintegral_ofReal_mul_div_of_integrable _ hI (rawClosingTailWeight_nonneg β U V n) b Z hb hZ,
     hRe]
 
-set_option maxHeartbeats 650000 in
+private theorem periodicVisibleWilsonBlock_eq_fst (k n : ℕ) :
+    periodicVisibleWilsonBlock (S := S) (N := N) (k := k) (n := n) =
+      Prod.fst ∘ (originalTemporalSpatialEquiv N (blockPeriod k n) S).trans
+        (wilsonVisibleCut S N k n) := by
+  funext U
+  rw [Function.comp_apply, MeasurableEquiv.trans_apply, wilsonVisibleCut_apply,
+    originalTemporalSpatialEquiv_apply]
+  apply Prod.ext <;> funext i <;>
+    dsimp only [periodicVisibleWilsonBlock, visibleSpatial, visibleTemporal] <;>
+    exact (periodicCut_fst_nat _ _ _ _ _ _).symm
+
 /-- The exact Borel pushforward of the actual finite periodic Wilson
 measure onto its observed spatial fields and oriented temporal links.
 There is no continuity or gauge-invariance restriction on the events
@@ -415,49 +432,19 @@ theorem map_periodicVisibleWilsonBlock_eq_withDensity {β : ℝ} (hβ : 0 ≤ β
       ((visibleWilsonBlockHaar S N k).prod (wilsonClosingBlockHaar S N n)) :=
     (measurePreserving_wilsonVisibleCut (S := S) (N := N) k n).comp
       (measurePreserving_originalTemporalSpatialEquiv (N := N) (S := S) (T := T))
-  have hW (U : GaugeConfig N L) : wilsonDensityENN N L β U = D (e U) := by
-    let q := originalTemporalSpatialEquiv N T S U
-    have hh := originalWeight_eq_visible_cut (k := k) (n := n) β q
-    change ENNReal.ofReal (boltzmannWeight β U / Z) = ENNReal.ofReal
-      (visibleWilsonBlockWeight β (wilsonVisibleCut S N k n q).1 *
-        rawClosingTailWeight β ((wilsonVisibleCut S N k n q).1.1 (Fin.last k))
-          ((wilsonVisibleCut S N k n q).1.1 0) n (wilsonVisibleCut S N k n q).2 / Z)
-    rw [← hh]
-    dsimp only [q]
+  have hd : Measurable (wilsonDensityENN N L β) :=
+    ENNReal.measurable_ofReal.comp ((continuous_boltzmannWeight β).div_const _).measurable
+  rw [periodicVisibleWilsonBlock_eq_fst]
+  refine map_fst_withDensity_equiv he hd D ?_ ?_
+  · funext U
+    apply congrArg (fun w => ENNReal.ofReal (w / Z))
+    refine Eq.trans ?_ (originalWeight_eq_visible_cut (k := k) (n := n) β
+      (originalTemporalSpatialEquiv N T S U))
     rw [originalTemporalSpatialEquiv_apply,
       boltzmannWeight_eq_temporalSpatial_product (N := N) (S := S) (T := T) β U]
-  have hM : Measurable D := by
-    have hEq : D = wilsonDensityENN N L β ∘ e.symm := by
-      funext z
-      exact ((hW (e.symm z)).trans (congrArg D (e.apply_symm_apply z))).symm
-    rw [hEq]
-    have hOrig : Measurable (wilsonDensityENN N L β) :=
-      (ENNReal.continuous_ofReal.comp ((continuous_boltzmannWeight β).div_const _)).measurable
-    exact hOrig.comp e.symm.measurable
-  have hProj : periodicVisibleWilsonBlock (S := S) (N := N) (k := k) (n := n) = Prod.fst ∘ e := by
-    funext U
-    change _ = (wilsonVisibleCut S N k n (originalTemporalSpatialEquiv N T S U)).1
-    rw [wilsonVisibleCut_apply, originalTemporalSpatialEquiv_apply]
-    apply Prod.ext
-    · funext i
-      change spatialSliceAt U (i.val : ZMod T) =
-        (periodicCut Cfg (k+1) (n+1) T (by unfold T blockPeriod; omega)
-          (fun t => spatialSliceAt U t)).1 i
-      exact (periodicCut_fst_nat _ _ _ _ _ _).symm
-    · funext i
-      change temporalVertexFieldAt U (i.val : ZMod T) =
-        (periodicCut Gg k (n+2) T rfl (fun t => temporalVertexFieldAt U t)).1 i
-      exact (periodicCut_fst_nat _ _ _ _ _ _).symm
-  have hDorig : wilsonDensityENN N L β = D ∘ e := funext hW
-  rw [hProj, ← Measure.map_map measurable_fst e.measurable, wilsonMeasure]
-  change Measure.map Prod.fst (Measure.map e
-    ((configHaar N L).withDensity (wilsonDensityENN N L β))) = _
-  rw [hDorig, (measurePreserving_withDensity_pullback he hM).map_eq, map_fst_withDensity_prod_eq _ _ D hM]
-  congr 1
-  funext q
-  exact integrate_rawClosing_density hβ (q.1 (Fin.last k)) (q.1 0) n
-    (visibleWilsonBlockWeight β q) Z (visibleWilsonBlockWeight_nonneg β k q)
-    (partitionFunction_pos N L β).le
+  · exact fun q => integrate_rawClosing_density hβ (q.1 (Fin.last k)) (q.1 0) n
+      (visibleWilsonBlockWeight β q) Z (visibleWilsonBlockWeight_nonneg β k q)
+      (partitionFunction_pos N L β).le
 
 end ActualWilsonBlock
 

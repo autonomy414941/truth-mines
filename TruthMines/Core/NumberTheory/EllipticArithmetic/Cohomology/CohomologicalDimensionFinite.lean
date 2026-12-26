@@ -222,6 +222,45 @@ theorem continuousRestriction_injective_of_coprime (S : OpenSubgroup G)
   exact coprime_smul_zero r S.toSubgroup.index hidx (x-y)
     (continuousCohomology_nsmul_eq_zero_of_coeff A r n ht (x-y)) hkill.symm
 
+/-- The actual finite action image of a finite discrete continuous
+representation has locally constant quotient projection. -/
+theorem finiteRepresentationImage_locallyConstant (A : Rep.{0,0,0} ℤ G) [Finite A]
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    IsLocallyConstant A.ρ.asGroupHom.rangeRestrict := by
+  classical
+  rw [IsLocallyConstant.iff_eventually_eq]
+  intro g
+  have h : ∀ᶠ u in 𝓝 g, ∀ a : A, A.ρ u a = A.ρ g a :=
+    Filter.eventually_all.mpr fun a => (hA a).eventually_eq g
+  filter_upwards [h] with u hu
+  apply Subtype.ext
+  apply Units.ext
+  ext a
+  exact hu a
+
+/-- Vanishing on constant prime-order coefficients detects all finite
+p-torsion modules when the actual finite action image is a p-group. -/
+theorem finitePrimeTorsion_vanish_of_actionPGroup (n : ℕ)
+    (h₀ : Subsingleton (continuousCohomology (n+1)
+      (discreteTopRep (Rep.trivial ℤ G (ZMod p)))))
+    (A : Rep.{0,0,0} ℤ G) [Finite A]
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (ht : ∀ a : A, p • a = 0)
+    (hP : IsPGroup p A.ρ.asGroupHom.range) :
+    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
+  classical
+  let ρ := A.ρ.asGroupHom
+  let Q := ρ.range
+  let π : G →* Q := ρ.rangeRestrict
+  letI : Finite (A →ₗ[ℤ] A) := Finite.of_injective _ DFunLike.coe_injective
+  letI : Finite (Units (A →ₗ[ℤ] A)) := Finite.of_injective _ Units.val_injective
+  letI : Finite Q := inferInstanceAs (Finite ρ.range)
+  let B : Rep.{0,0,0} ℤ Q := Rep.of ((Units.coeHom _).comp ρ.range.subtype)
+  letI : Finite B := inferInstanceAs (Finite A)
+  have hπ : IsLocallyConstant π := finiteRepresentationImage_locallyConstant A hA
+  change Subsingleton (continuousCohomology (n+1) (discreteTopRep (Rep.res π B)))
+  exact finite_pgroup_module_vanishing p hP π hπ n h₀ B ht
+
 set_option maxHeartbeats 800000 in
 /-- Vanishing for constant prime-order coefficients on every open subgroup
 implies vanishing in the same positive degree for every finite discrete
@@ -241,16 +280,7 @@ theorem finitePrimeTorsion_vanish_of_openSubgroups (n : ℕ)
   letI : Finite (A →ₗ[ℤ] A) := Finite.of_injective _ DFunLike.coe_injective
   letI : Finite (Units (A →ₗ[ℤ] A)) := Finite.of_injective _ Units.val_injective
   letI : Finite Q := inferInstanceAs (Finite ρ.range)
-  have hπ : IsLocallyConstant π := by
-    rw [IsLocallyConstant.iff_eventually_eq]
-    intro g
-    have h : ∀ᶠ u in 𝓝 g, ∀ a : A, A.ρ u a = A.ρ g a :=
-      Filter.eventually_all.mpr fun a => (hA a).eventually_eq g
-    filter_upwards [h] with u hu
-    apply Subtype.ext
-    apply Units.ext
-    ext a
-    exact hu a
+  have hπ : IsLocallyConstant π := finiteRepresentationImage_locallyConstant A hA
   let P : Sylow p Q := Classical.choice inferInstance
   let S : OpenSubgroup G := ⟨P.toSubgroup.comap π,hπ (P.toSubgroup : Set Q)⟩
   letI : CompactSpace S := isCompact_iff_compactSpace.mp S.isClosed.isCompact
