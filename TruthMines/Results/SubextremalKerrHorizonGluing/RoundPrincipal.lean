@@ -1229,6 +1229,4 @@ lemma isCompactOperator_extendChartDiffOpCLM_lt (d n : ℕ) (s : ℕ)
   exact isCompactOperator_mulSmooth_killWordLH_lt _ _
     (lt_of_le_of_lt (hspec.2.1 k) (hdirs_lt i))
 
-/-! ### 3. Stereographic Hodge Calculus, `sphereLapMeanZeroEquiv`, `biharmonicSpin2L2Equiv`, and `preNeckTorsionEquiv` -/
-
 end TruthMines.SubextremalKerrHorizonGluing

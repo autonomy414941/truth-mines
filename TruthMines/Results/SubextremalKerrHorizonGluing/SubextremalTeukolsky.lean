@@ -17,7 +17,7 @@ open TruthMines.BlackHoleUniqueness
 set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
-/-! ### 1. `R_π`-Even Subspaces `SphereEvenH`, `SphereEvenMeanZeroH`, `SphereEvenL2H` -/
+/-! ### Uniformizing the Kerr horizon by the round sphere -/
 /-- Spin parameter ratio `c_b = b² / (1 + b²) ∈ [0, 1/2)` for `|b| < 1`. -/
 def thetaSpinCoeff (b : ℝ) : ℝ :=
   b ^ 2 / (1 + b ^ 2)
