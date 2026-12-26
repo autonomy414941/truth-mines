@@ -1,0 +1,901 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage{tikz}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{183A50}
+\definecolor{teal}{HTML}{00756D}
+\definecolor{ochre}{HTML}{AE551D}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Sharp representation cutoffs for Wilson lattice gauge theory}]{hyperref}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\as}{a_{\mathrm s}}
+\newcommand{\at}{a_{\mathrm t}}
+\newcommand{\Is}{I_{\mathrm s}}
+\newcommand{\It}{I_{\mathrm t}}
+\newcommand{\sm}{\mathrm s}
+\newcommand{\tm}{\mathrm t}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\orb}{\operatorname{orb}}
+\newcommand{\err}{n^{5/8}+\log(n+1)}
+\newcommand{\kernelorder}{\succeq_{\mathrm k}}
+\newcommand{\HS}{\mathrm{HS}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{remark}\newtheorem{rem}[thm]{Remark}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\sffamily\small\color{teal} MATHEMATICAL DRAFT \quad / \quad DECEMBER 2026}\\[9pt]
+{\LARGE\bfseries\color{ink}Sharp representation cutoffs for\\[3pt] Wilson lattice gauge theory}\\[8pt]
+{\large Electric measurements, pressure and transfer spectra}
+\end{center}
+\begin{abstract}
+At fixed positive coupling we obtain the first two logarithmic orders of the
+cost of truncating the character expansion of the $\SU(N)$ Wilson action.
+For $\SU(2)$ in four dimensions, discarding highest weights $2j\ge n$ on
+every plaquette decreases the pressure by
+\[
+ \exp\!\left\{-6n\log n+[6+6\log(\beta/2)+5\log 4]n+O(n^{5/8})\right\}.
+\]
+The estimate is uniform in periodic volumes. It gives a sharp scale for
+relative accuracy of the leading transfer eigenvalue and a simultaneous
+bound on the normalized spectrum. Two isospectral transfer conventions
+have distinct electric tails. In the convention with spatial half weights,
+the leading exponent of a link probability is $-2n\log n$.
+We determine both laws, including the dependence on the shape of the
+highest weight, and prove the corresponding laws for the maximum over
+all links. The arguments use local representation constraints and
+reflection positivity. They require neither a mass gap nor positivity
+of individual spin-foam amplitudes.
+\end{abstract}
+
+\section{The observables}
+
+What representation cutoff suffices in a non-Abelian lattice gauge theory?
+The answer depends on what is to be approximated. Character sums are
+used to represent Euclidean partition functions
+\cite{oeckl,meurice,cherrington}. The electric basis is also used to
+approximate states and dynamics. Results on truncating Hamiltonian
+evolution and isolated eigenstates include \cite{tong}, and electric
+truncation uncertainties for the Kogut--Susskind Hamiltonian are
+studied in \cite{ciavarella}. Draper and Gupta \cite[Sec.~3.2,
+Eqs.~(47)--(48)]{draper} express the ground-state probability of a link
+irrep by a doubled-link seam and study the $\SU(3)$ distribution by
+Euclidean sampling and perturbation theory. We give a two-sided,
+large-representation estimate for that Wilson seam at fixed positive
+couplings. We also quantify the effect of cutting all plaquette character
+sums. The two asymptotic rates differ already in their leading term.
+
+The limit here is high representation at fixed lattice spacing, uniformly
+on compact sets of positive, possibly anisotropic, couplings. In particular,
+the estimates do not interchange that limit with the Hamiltonian limit of
+vanishing time spacing or with a continuum limit. The pressure and
+spectral statements below refer to the isotropic action except where
+specified.
+
+\subsection{Lattice and transfer conventions}
+
+Fix $N\ge2$, spacetime dimension $d\ge3$, and a periodic rectangular
+lattice with every period at least five. Write
+\[
+ h=2(d-2),\qquad q=\lfloor N/2\rfloor,\qquad G=\SU(N).
+\]
+Use Haar probability on each positive link and the inverse transporter
+on the reverse link. Put $a=\beta/(2N)$ for a Wilson coupling $\beta>0$, and
+\[
+ k_a(g)=Z_a^{-1}\exp\!\big(a\Tr(g+g^*)\big),\qquad
+ Z_a=\int_G\exp\!\big(a\Tr(g+g^*)\big)\,dg .
+\]
+In the anisotropic case use $\as,\at$ on spatial and temporal faces.
+The partition function $Z$ is the integral of the product over all
+plaquettes of $k_a$ on the oriented boundary holonomies. Normalization
+by $Z_a$ is immaterial to the pressure differences below.
+
+Choose one axis as time, of period $r$. On the Hilbert space of
+gauge-invariant square-integrable functions of the $m$ spatial links,
+let $K$ be product convolution by $k_{\at}$, and $D^2$ multiplication by
+the product of all spatial factors on one slice. Both preserve this
+space. Define
+\[
+ T=DKD,\qquad S=K^{1/2}D^2K^{1/2},\qquad A=K^{1/2}D.
+\]
+Thus $T=A^*A$ and $S=AA^*$ have the same positive spectrum.
+Integration of temporal links inserts the gauge average between slices,
+giving $Z=\Tr T^r=\Tr S^r$ as in the usual Wilson transfer construction
+\cite{luscher}. Explicitly, in a fixed time step the spatial configuration
+on the next slice is gauge transformed by the temporal links before
+applying the product kernel. The independent Haar integrals implement
+the orthogonal projection onto gauge invariants. This projection commutes
+with both $D$ and $K$. The character expansion below shows trace
+class, and the strictly positive kernel of $T$ gives a simple largest
+eigenvalue $\Lambda_0$ by positivity improvement. These assertions
+persist under our sufficiently high cutoffs.
+
+For a dominant weight $\lambda$ let $V_\lambda$ be its irreducible
+unitary representation, $\chi_\lambda$ its ordinary character and
+$d_\lambda$ its dimension. Write
+\[
+ k_a=\sum_\lambda c_a(\lambda)\chi_\lambda,\qquad
+ r_a(\lambda)=c_a(\lambda)/d_\lambda .
+\]
+The letter $r$ without subscripts denotes the time period. The link
+Fourier projection $P_\lambda$ has kernel
+$d_\lambda\chi_\lambda(XY^*)$ and commutes with both endpoint gauge
+actions. Reversing the link uses the contragredient representation.
+Our two observables are
+\[
+ p_T(\lambda)=\frac{\Tr(P_\lambda T^r)}{\Tr T^r},\qquad
+ p_S(\lambda)=\frac{\Tr(P_\lambda S^r)}{\Tr S^r}.
+\]
+We use the same notation for their vacuum versions, obtained by sending
+$r\to\infty$ at fixed spatial lattice. Since $P_\lambda$ commutes with
+$K$, the $S$ observable replaces one temporal plaquette weight in $Z$
+by $c_{\at}(\lambda)\chi_\lambda$. In the $T$ observable the spatial link
+at the measuring slice splits into independent Haar links $X,Y$, one
+on each side. The two spatial half weights now involve $X$ and $Y$
+separately. The projector joins them. This is precisely the doubled-link
+integral of \cite{draper}.
+
+\subsection{Results}
+
+Represent a dominant weight by decreasing integer coordinates modulo
+a common shift, allowing ties. For real decreasing coordinates define
+\[
+ Q=(\underbrace{1,\ldots,1}_{q},0,\ldots,0,
+               \underbrace{-1,\ldots,-1}_{q}),\qquad
+ |\lambda|=\lambda\cdot Q=\min_{z\in\R}\sum_i|\lambda_i+z|.
+\]
+The middle block is empty for even $N$. This size is additive on the
+dominant cone and unchanged by duality. It is $2j$ for $\SU(2)$
+and the sum of the two Dynkin indices for $\SU(3)$. For real diagonal
+traceless $H$, identifying it with its diagonal, put
+\[
+ G_a(H)=a\sum_i(e^{H_i}+e^{-H_i}),\qquad
+ I_a(x)=\sup_{\sum H_i=0}\{x\cdot H-G_a(H)\}.
+\]
+Write $\It=I_{\at}$, $\Is=I_{\as}$. Constants in all asymptotic
+bounds may depend on $N,d$ and the fixed compact coupling intervals
+in $(0,\infty)$, uniformly in all periods, the spatial link and the
+weight of the specified size.
+
+\begin{thm}[Electric tails]\label{th:one}
+For $n=|\lambda|\to\infty$, in both the periodic trace and the vacuum,
+\begin{align}
+ \log p_T(\lambda)&=-2h I_{\as/2}(\lambda/h)
+                         +O(\sqrt n+\log(n+1)), \label{eq:T}\\
+ \log p_S(\lambda)&=-\It(\lambda)-3h\It(\lambda/h)-2h\Is(\lambda/h)
+                         +O(\err). \label{eq:S}
+\end{align}
+In each case the lower bound costs only $O(\log(n+1))$ in the logarithm.
+For size exactly $n$ or size at least $n$, replace the respective main
+terms by
+\begin{align}
+ F(n)&=-2n\log n+[2+2\log(hq\as)]n,\label{eq:F}\\
+ E(n)&=-6n\log n+[6+4\log(2q\at)+2\log(2q\as)+5\log h]n.\label{eq:E}
+\end{align}
+\end{thm}
+
+\begin{thm}[Maximum]\label{th:max}
+Let $H_{\max}$ be the maximum of the sizes in the simultaneous electric
+measurement of all $m$ spatial links. In the trace or the vacuum,
+\begin{align*}
+ \log\!\left(\frac{-\log\Prob_T(H_{\max}<n)}{m}\right)
+     &=F(n)+O(\sqrt n+\log(n+1)),\\
+ \log\!\left(\frac{-\log\Prob_S(H_{\max}<n)}{m}\right)
+     &=E(n)+O(\err).
+\end{align*}
+Consequently $H_{\max}/[\log m/(c\log\log m)]$ converges in probability
+to one as $m\to\infty$, with $c=2$ in $T$ and $c=6$ in $S$.
+\end{thm}
+
+\begin{thm}[Pressure and simultaneous spectral accuracy]\label{th:cut}
+In the isotropic case keep only terms $|\lambda|<n$ in every plaquette
+factor. Write $Z_{<n}$ for the result, $\calP$ for the plaquette set,
+and $M=\#\calP/r$. Let $\Lambda_i,\nu_i$ denote the full and the
+cutoff physical transfer eigenvalues in decreasing order with
+multiplicity, starting at zero and padded by zeros. Then
+\begin{align}
+ \log\!\left(\frac{\log Z-\log Z_{<n}}{\#\calP}\right)
+     &= E(n)+O(\err), \label{eq:p}\\
+ \log\!\left(\frac{\log\Lambda_0-\log\nu_0}{M}\right)
+     &= E(n)+O(\err), \label{eq:lambda}\\
+ \sup_i\frac{|\Lambda_i^5-\nu_i^5|}{\Lambda_0^5}
+     &\le 5M\exp\{E(n)+O(\err)\}. \label{eq:all}
+\end{align}
+The pressure statement also holds in the thermodynamic limit.
+\end{thm}
+
+In particular, for any fixed $\epsilon>0$ and
+$n\ge(1+\epsilon)\log m/(6\log\log m)$,
+\[
+  \sup_i\left|\frac{\nu_i}{\nu_0}-\frac{\Lambda_i}{\Lambda_0}\right|=o(1).
+\]
+This follows by taking fifth roots and using $M=dm/2$. Thus eventual
+uniform separation of the two leading normalized eigenvalues is equivalent
+for these finite matrices and for the Wilson transfer. At a growing
+cutoff below $(1-\epsilon)\log m/(6\log\log m)$, \eqref{eq:lambda} gives
+$\nu_0/\Lambda_0\to0$. This necessity concerns relative accuracy of
+the unnormalized leading eigenvalue. It does not assert that a smaller
+cutoff cannot reproduce a normalized gap. The results hold also in five
+dimensions, with $h=6$. They supply no dimension-specific confinement
+criterion.
+
+\section{A uniform estimate for the character coefficients}\label{sec:coeff}
+
+The representation theory used below is standard
+\cite{fulton,oeckl}. We give details of the estimates because a bound
+on the coefficient of $n$ in the logarithm distinguishes different
+ways to distribute a large representation.
+
+\begin{lem}\label{lem:co}
+Uniformly for $|\lambda|=n$,
+\begin{equation}\label{eq:rr}
+ \log r_a(\lambda)=-I_a(\lambda)+O(\log(n+1)).
+\end{equation}
+For any fixed nonnegative integer $b_0$ and decreasing traceless $H$
+with $\|H\|_\infty\le\log(n+1)+O(1)$,
+\begin{equation}\label{eq:gen}
+ \sum_\mu(1+|\mu|)^{b_0}d_\mu c_a(\mu)e^{\mu\cdot H}
+      \le (n+1)^{O(1)}\exp G_a(H).
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Expand the exponential of $a$ times the sum of the fundamental and dual
+characters into tensor powers. All multiplicities are nonnegative.
+The expansion at the identity gives $\sum_\mu d_\mu c_a(\mu)=k_a(1)$
+and hence absolute uniform convergence on the group. At $\exp H$ in
+the complexified group the same nonnegative expansion sums to
+$Z_a^{-1}\exp G_a(H)$. Each character contains $e^{\mu\cdot H}$.
+For dominant $\mu$ the dimension is polynomially bounded in $1+|\mu|$
+by the Weyl dimension formula. Replacing $H$ by $H+Q/(n+1)$ absorbs
+any fixed polynomial in $1+|\mu|$ at polynomial cost in $n+1$, and
+changes $G_a$ by $O(1)$. This proves \eqref{eq:gen}. Testing one term
+at the optimum for $\lambda$ gives the upper estimate in
+\eqref{eq:rr}.
+
+For the lower estimate use the scalar convex conjugate
+\[
+ f_a(u)=u\operatorname{arsinh}(u/(2a))-\sqrt{u^2+4a^2}.
+\]
+Then $I_a(x)=\min_z\sum_i f_a(x_i+z)$. Indeed the minimizing shift
+satisfies $\sum_i\operatorname{arsinh}((x_i+z)/(2a))=0$, giving
+the maximizing $H_i=\operatorname{arsinh}((x_i+z)/(2a))$. The shift
+lies between the negatives of the extreme entries, so the optimum
+is decreasing and $\|H\|_\infty\le\log(1+|x|)+O(1)$. Here and below
+$|x|=x\cdot Q$ on the dominant cone. In particular bounded changes of
+$x$ within the cone change $I_a(x)$ by at most $O(\log(2+|x|))$,
+by testing both optima.
+
+Round the minimizing shift for $\lambda$ to the nearest integer.
+The cost is $O(1)$ by the bounded second derivative of $f_a$.
+Write the resulting tuple as the positive partition $\alpha$ minus
+the reverse of a partition $\gamma$, padding both with zeros.
+Let $\ell(\tau)=\sum_i\tau_i$. In the exponential take
+$\ell(\alpha)$ fundamental factors and $\ell(\gamma)$ dual factors.
+Schur--Weyl duality and the hook formula give the lower bound
+\[
+ c_a(\lambda)\ge
+ \frac{a^{\ell(\alpha)+\ell(\gamma)}}{Z_a}
+ \prod_{\tau\in(\alpha,\gamma)}
+ \frac{\prod_{i<j}(\tau_i-\tau_j+j-i)}
+      {\prod_i(\tau_i+N-i)!}.
+\]
+Indeed the Cartan component, obtained from the tensor product of
+highest weight vectors, has weight $\lambda$. Stirling's formula and
+$f_a(u)=|u|(\log(|u|/a)-1)+O(1)$, with $0\log0=0$, give the lower
+estimate. Dividing by $d_\lambda$ costs $O(\log(n+1))$.
+\end{proof}
+
+\begin{lem}\label{lem:shape}
+At fixed size $n$,
+\[
+ I_a(\lambda)\ge n\log(n/(2qa))-n-O(1).
+\]
+Equality up to $O(\log(n+1))$ can be achieved with one choice of
+$\lambda$ simultaneously for all the couplings, and for $\lambda/h$
+with size $n/h$.
+\end{lem}
+\begin{proof}
+Test $H=Q\log(n/(2qa))$. For the real vector $nQ/(2q)$ the optimum
+is $Q\operatorname{arsinh}(n/(4qa))$. Round the absolute values of
+the entries down and add the remaining size to the first entry.
+Use the bounded-perturbation observation in Lemma~\ref{lem:co}.
+\end{proof}
+
+There are at most polynomially many weights of each size, since a shift
+can make the last entry zero and the spread is at most the size. Thus
+\eqref{eq:T} and \eqref{eq:S} imply the size statements in
+Theorem~\ref{th:one} by Lemma~\ref{lem:shape}. Tails starting at $n$
+have the same bounds, since each explicit upper majorant of the form
+$\exp(-c x\log x+C_1 x+C_2 x^\alpha+C_3\log(x+1))$ with $c>0$ and
+$\alpha<1$ decreases at least geometrically for large $x$.
+
+\section{Upper bounds from a finite neighborhood}\label{sec:upper}
+
+In a link integral, orient an incident face and orient all other incident
+faces oppositely along that link. If the Haar integral is nonzero,
+their labels must obey
+\begin{equation}\label{eq:polygon}
+ \lambda\cdot H\le \sum_i\mu_i\cdot H
+ \qquad (H\text{ decreasing and traceless}).
+\end{equation}
+Indeed the Haar projection requires that the representation on the first
+face occur in the tensor product of the others. Its highest weight is
+therefore bounded on $H$ by their summed highest weights. Reorienting a
+face dualizes its label, preserving both dimension and coefficient.
+
+We will integrate only certain internal links and expand only their
+incident weights. All other variables can be held fixed. The absolute
+value of an expanded factor is bounded by $d_\mu c_a(\mu)$.
+In estimating a ratio to the original integral, every original weight
+on the finite neighborhood is bounded below by a positive constant.
+All the bounds remain uniform when some factors use the interpolation
+\begin{equation}\label{eq:interp}
+ k_{a,s}=k_{a,<n}+(1-s)(k_a-k_{a,<n}),\qquad 0\le s\le1,
+\end{equation}
+where $k_{a,<n}$ keeps only sizes strictly below $n$. For $n$
+sufficiently large these weights are uniformly positive and bounded,
+by uniform absolute convergence on compact coupling ranges. This
+uniformity also follows by majorizing the unnormalized tensor series
+at the largest coupling.
+
+
+\subsection{Two rings for a plaquette coefficient}\label{sec:rings}
+
+Replace one temporal plaquette $p$ by the full term
+$c_{\at}(\lambda)\chi_\lambda$, even if that term was suppressed in the
+interpolation. Write $R_\lambda$ for the resulting integral divided by
+the interpolated one. We will only need lower bounds when the set of
+modified faces has certain symmetries. The upper estimate is local.
+
+Let $\mathcal F$ consist of the $4(h+1)$ other faces sharing a side
+with $p$. Each has an outer edge opposite its shared side. These edges
+are distinct and each belongs to exactly one member of $\mathcal F$.
+Let $\mathcal G$ consist of the remaining faces on these outer edges.
+The $h$ unit cubes through $p$ have $4h$ side faces in $\mathcal F$
+and $h$ opposite faces in $\mathcal G$. Call all $5h$ such faces
+distinguished. Each opposite face meets four outer edges. Every
+other face in $\mathcal G$ meets only one.
+
+To see the last assertion, take $p=[0,1]^2$ in the first two axes.
+The outer edges off the original plane form the disjoint boundaries
+of $p$ translated by signed normal unit vectors. The four outer edges
+in the plane are at $x=-1,2$ or $y=-1,2$, with the other coordinate in
+$[0,1]$. A pair of meeting outer edges prescribes an opposite face.
+Parallel edges from different translated boundaries have normal
+separation at least two in lattice distance. A translated and a planar
+parallel edge also have an in-plane displacement, while the separated
+planar parallel edges have distance at least two. The period assumption
+suffices even when the period is five. This accounts for all possibilities.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\begin{scope}[shift={(0,0)}]
+\draw[teal!25,fill=teal!6] (0,0) rectangle (2.05,1.65);
+\draw[teal!50,fill=teal!10] (0,1.65)--(.72,2.39)--(2.77,2.39)--(2.05,1.65)--cycle;
+\draw[teal!50,fill=teal!14] (2.05,0)--(2.77,.74)--(2.77,2.39)--(2.05,1.65)--cycle;
+\draw[ink,very thick] (0,0) rectangle (2.05,1.65);
+\draw[teal,very thick,dashed] (.72,.74)--(.72,2.39) (.72,.74)--(2.77,.74);
+\draw[teal,very thick] (.72,2.39)--(2.77,2.39)--(2.77,.74);
+\draw[teal,dashed] (0,0)--(.72,.74);
+\draw[teal] (2.05,0)--(2.77,.74) (2.05,1.65)--(2.77,2.39) (0,1.65)--(.72,2.39);
+\node[ink,fill=white,inner sep=1pt] at (1.12,.94) {$p$};
+\node[ink] at (1.38,-.40) {One of $h$ cubes};
+\end{scope}
+\begin{scope}[shift={(5.65,.1)},scale=.76]
+\draw[ink,fill=ink!5,very thick] (0,0) rectangle (1.45,1.45);
+\draw[ochre] (0,0)--(-1.45,0)--(-1.45,1.45)--(0,1.45)
+(1.45,0)--(2.9,0)--(2.9,1.45)--(1.45,1.45)
+(0,0)--(0,-1.04)--(1.45,-1.04)--(1.45,0)
+(0,1.45)--(0,2.49)--(1.45,2.49)--(1.45,1.45);
+\draw[ochre,very thick] (-1.45,0)--(-1.45,1.45) (2.9,0)--(2.9,1.45)
+(0,-1.04)--(1.45,-1.04) (0,2.49)--(1.45,2.49);
+\node[ink] at (.725,.725) {$p$};
+\node[ink] at (.725,-1.56) {Planar extensions};
+\end{scope}
+\end{tikzpicture}
+\caption{The dark test square has $h$ translated boundaries (teal) and
+four separate planar outer edges (orange). The translated boundaries
+permit one face to serve four inequalities.}
+\label{fig:ring}
+\end{figure}
+
+Let $H_{\tm},H_{\sm}$ be the optimizers at $\lambda/h$ for the two
+couplings. Orient the faces from $p$ to $\mathcal F$ and then to
+$\mathcal G$ by the rule of \eqref{eq:polygon}. The orientations
+induced on each opposite face agree from its four edges, by the
+oriented boundary of a cube. On each of the two time-directed edges
+of $p$ use \eqref{eq:polygon} at $H_{\tm}+H_{\tm}/4$. On each of its
+two spatial edges use $H_{\sm}+H_{\tm}/4$. Write $H_*$ for the first
+summand at that edge. For each $\mathcal F$ face, pass the
+$H_{\tm}/4$ part of its charge to the outer neighbors using
+\eqref{eq:polygon} at its outer edge. Thus all distinguished faces
+receive the optimizer of their own type. On each of the four planar
+extensions pass a further $3H_*/8$ to the outer neighbors. Those
+extensions retain $5H_*/8$. Each nondistinguished outer face has
+received at most one contribution, either $H_{\tm}/4$ or
+$H_{\tm}/4+3H_*/8$.
+
+In sum, with $H_f$ the assigned vectors and $\mu_f$ the oriented
+labels, we have
+\[
+ \lambda\cdot(3H_{\tm}+2H_{\sm})
+ \le\sum_{f\in\mathcal F\cup\mathcal G}\mu_f\cdot H_f .
+\]
+Every nondistinguished $H_f$ has sup norm at most
+$\tfrac58\log(n+1)+O(1)$. Integrate just the edges of $p$ and the outer
+edges. Exponentiate the last inequality and sum the absolute bounds
+using \eqref{eq:gen}. The distinguished faces contribute
+$3hG_{\at}(H_{\tm})+2hG_{\as}(H_{\sm})$ to the logarithm up to
+$O(\log(n+1))$, all other neighbors contribute $O(\err)$.
+Including the test term gives
+\begin{equation}\label{eq:upR}
+ \log|R_\lambda|
+ \le -\It(\lambda)-3h\It(\lambda/h)-2h\Is(\lambda/h)+O(\err),
+\end{equation}
+with $\log0=-\infty$. The argument works for any integer test size,
+using that size in the bound, independently of which high terms were
+suppressed in the other factors. If the test face is spatial and the
+action isotropic, permute axes in this local calculation.
+
+\subsection{The split link}\label{sec:split}
+
+For the doubled link in $T$, integrate $X,Y$ and their parallel spatial
+copies at times $-1$ and $1$. Each split variable meets $h$ spatial
+half weights and one neighboring temporal plaquette. The half weights
+are fixed positive constants times $k_{\as/2}$. The two adjacent
+temporal faces have as opposite edges the links just specified at
+times $-1$ and $1$. Let $H$ optimize $I_{\as/2}(\lambda/h)$.
+Use the test inequality at $H$ at each split variable, relabeling by
+duality on one side. In both applications one can orient the other
+representations so as to test $\lambda$ itself, by dualizing all
+representations at that variable if needed. The two sets of half weights
+are separate even where they use common detours. Transfer half of the
+temporal charge to the neighbors at the opposite edge. The two sets of
+neighbors are disjoint.
+
+The projector costs at most $d_\lambda^2$. The remaining logarithmic
+cost is bounded by
+\[
+ -2\lambda\cdot H+2hG_{\as/2}(H)+O(\sqrt n+\log(n+1)),
+\]
+since each remaining charged face has vector $H/2$ up to duality.
+This proves the upper bound in \eqref{eq:T}. As in
+Section~\ref{sec:rings}, the estimate is for the absolute value
+\emph{after} the stated local integrations with all other links held
+fixed, divided by the original local integral.
+
+
+\section{Matching lower bounds}\label{sec:lower}
+
+We use positivity in two different directions. The first projection
+is on a transfer Hilbert space. The second is an order comparison of
+kernels on two reflected halves of the lattice.
+
+\subsection{Spatial reflection and the detours}\label{sec:rp}
+
+Let $e$ be the spatial link under consideration. Reflect perpendicular
+to $e$ at its midpoint. Split crossing links into two Haar halves
+oriented towards the plane, representing their original transporter
+as $LR^*$. This preserves integrals by Haar invariance. If the period
+along $e$ is even there is a second bond plane. If it is odd, the
+opposite plane is a layer of sites and the variables internal to that
+layer are fixed during the reflection argument and integrated last.
+
+Write $C\kernelorder B$ if $C-B$ is a positive semidefinite kernel of the
+two reflected configurations. A crossing plaquette character is an
+inner product of the matrices of its two reflected half paths, with
+the Hilbert--Schmidt convention $\langle X,Y\rangle=\Tr X^*Y$.
+The conjugate character also gives a positive kernel. A crossing weight
+with nonnegative character coefficients therefore dominates any
+subsum. Products preserve this order when the other factors are
+positive kernels, by tensor products of features. The remaining
+plaquettes occur in reflected pairs or in the fixed layer, whose
+weights are pointwise nonnegative. Integrating the two halves gives a
+squared norm for each feature product. Thus the kernel inequalities
+can be integrated. This elementary form of link reflection positivity
+also permits omissions of any reflection-invariant set of plaquettes.
+It does not compare the values of signed characters pointwise.
+
+The $h$ spatial three-link detours $U_i$ around $e$ join its tail to
+its head. They are edge-disjoint. Split the Dynkin indices of a
+weight $\lambda$ as equally as possible into $h$ parts. We obtain
+dominant $\lambda_i$ with
+\[
+ \sum_i\lambda_i=\lambda,\qquad
+ \lambda_i=\lambda/h+O(1),\qquad |\lambda_i|<n
+\]
+for large $n$, using traceless representatives for the middle relation.
+Let $V=V_\lambda$, $V_i=V_{\lambda_i}$, $b=d_\lambda$,
+$b_i=d_{\lambda_i}$, $B_0=\prod_i b_i$. Choose the isometric
+intertwiner $J:V\to\bigotimes_i V_i$ onto the Cartan component, using
+the same letters for representations and their spaces.
+
+For a central transporter $X=L_xR_x^*$ and detours $U_i=L_iR_i^*$ put
+\begin{align*}
+ W_x(L)&=\bigotimes_i\big[V_i(L_i)^*V_i(L_x)\big],\\
+ F_x(L)&=W_x(L)J=\Big(\bigotimes_i V_i(L_i)^*\Big)J V(L_x),\\
+ B_x&=\Tr\!\left(V(X)^*J^*\Big(\bigotimes_i V_i(U_i)\Big)J\right)
+      =\langle F_x(L),F_x(R)\rangle .
+\end{align*}
+The last identity follows by cyclicity and intertwining. The product
+of the $h$ incident spatial weights with parameter $a'$ dominates
+\begin{equation}\label{eq:feature}
+ \left(\prod_i b_i r_{a'}(\lambda_i)\right)
+       \langle W_x(L),W_x(R)\rangle
+ \ \kernelorder\
+ \left(\prod_i b_i r_{a'}(\lambda_i)\right) B_x .
+\end{equation}
+Indeed, select the indicated character of each crossing plaquette,
+then project the columns of $W_x$ onto the range of $J$. The same
+bound holds with the conjugate feature. These assertions apply also
+to \eqref{eq:interp}, since the selected sizes are below $n$.
+
+\subsection{The doubled-link lower bound}
+
+At the doubled link, the $X$ and $Y$ detours coincide. Write
+$Y=L_y R_y^*$ and
+\[
+ M(L)=V(L_x)^*V(L_y)=F_x(L)^*F_y(L).
+\]
+Then $\chi_\lambda(XY^*)=\langle M(L),M(R)\rangle$. Apply
+\eqref{eq:feature} to the half weights on the two sides with $a'=\as/2$,
+using the conjugate kernel for $Y$. Up to the constant normalizations
+of half weights, the product with the test character has feature
+$F_x\otimes\overline{F_y}\otimes M$. The linear contraction
+\[
+ \sum_{u,i,j} F_x(u,i)\overline{F_y(u,j)}\,M(i,j)=b
+\]
+is constant, since $M$ is unitary. Its contracting tensor has squared
+norm $B_0 b^2$, so orthogonal projection onto that tensor gives the
+constant kernel $1/B_0$.
+
+After this replacement only two neighboring temporal plaquettes use
+the split variables. Bounding those two weights above and below by
+constants, and the original $h$ spatial weights above, compares the
+remaining integral with the ordinary one at constant cost. Including
+the projector normalization yields
+\begin{equation}\label{eq:Tlo}
+ p_T(\lambda)\ \ge\ c\, b B_0 \prod_i r_{\as/2}(\lambda_i)^2
+\end{equation}
+for a constant $c>0$. Lemma~\ref{lem:co} proves the lower bound
+in \eqref{eq:T}.
+
+\subsection{The plaquette lower bound}\label{sec:plower}
+
+Use either the ordinary action, the same interpolation on every
+plaquette, the same interpolation on every temporal plaquette, or
+the same interpolation on the temporal plaquettes of one seam.
+In the last case test that seam. In the fully isotropic case with
+homogeneous modification, either axis of the tested face can serve as
+time.
+
+Let $R$ be the set of $1+3h$ links comprising $e$ and the detours.
+The scalar function $B_x$ above is gauge invariant, has representation
+$\lambda^*$ on $e$ and $\lambda_i$ along each oriented detour. Choose
+the conjugate construction when needed for the tested orientation.
+Its squared $L^2$ norm on $R$ is $b/B_0$. First integrate $X$ by
+matrix coefficient orthogonality to obtain a factor $1/b$. The $h$
+path products are independent Haar variables, and every one of the
+$b^2$ entries of $J^*(\bigotimes_i V_i(U_i))J$ has second moment
+$1/B_0$ by product-group orthogonality.
+
+The tested temporal convolution on $R$ is positive. It dominates as
+an operator
+\[
+ r_{\at}(\lambda)\prod_i r_{\at}(\lambda_i)^3\,
+       \frac{|B_x\rangle\langle B_x|}{b/B_0}.
+\]
+Indeed it acts as the displayed scalar multiplier on this vector.
+Tensor with the complementary positive convolution, compress to gauge
+invariants and multiply on both sides by the spatial half weights.
+The remaining transfer in the trace is a positive power of the common
+transfer, or of the ordinary transfer in the one-seam case. The trace
+comparison therefore holds, and it also proves $R_\mu\ge0$ for
+every tested label $\mu$, without a split of that label.
+
+In the path integral this replacement removes $1+3h$ temporal
+plaquettes and inserts $B_x$ and its conjugate at the two adjacent
+slices. The temporal link averages on the seam can be restored because
+the inserted functions are separately gauge invariant. The removed
+set is invariant under the spatial reflection of Section~\ref{sec:rp}.
+At the first slice combine the insertion with the conjugate version of
+\eqref{eq:feature}, and at the second use the opposite choice. At either
+slice the resulting kernel contains $|B_x|^2$. The vector $F_x$ has
+squared norm $b$ in dimension $b B_0$. Projecting its rank-one outer
+product onto the identity yields
+\[
+ |B_x|^2 \kernelorder b/B_0 .
+\]
+Thus each slice gives a constant $b\prod_i r_{\as}(\lambda_i)$.
+In total $1+5h$ factors have been dropped. If $k_{\max}$ bounds
+both types of weights and their interpolations, the leftover positive
+integral is at least $k_{\max}^{-(1+5h)}$ times the interpolated
+partition function. We obtain
+\begin{equation}\label{eq:Rlo}
+ R_\lambda\ge k_{\max}^{-(1+5h)} b B_0\,r_{\at}(\lambda)
+           \prod_i r_{\at}(\lambda_i)^3 r_{\as}(\lambda_i)^2 .
+\end{equation}
+This proves \eqref{eq:S} by Lemma~\ref{lem:co} and finishes
+Theorem~\ref{th:one}. In particular the factor $5\log h$ in
+\eqref{eq:E} results from sharing the representation among all
+elementary cubes through the tested face.
+
+
+\section{From one coefficient to pressure and spectra}\label{sec:spectra}
+
+For one of the interpolations in Section~\ref{sec:plower}, denote
+the partition function by $Z(s)$ and the set of modified faces by
+$\mathcal J$. Direct differentiation gives
+\[
+ -\frac{d}{ds}\log Z(s)
+   =\sum_{p\in\mathcal J}\sum_{|\lambda|\ge n}R_\lambda(p,s).
+\]
+In the cases when each modified face can be tested with the symmetries
+of Section~\ref{sec:plower}, the inner sum is bounded above and below
+by
+\begin{equation}\label{eq:hu}
+ \exp\{E(n)-O(\log(n+1))\}\ \le\
+ \sum_{|\lambda|\ge n}R_\lambda(p,s)
+ \ \le\ u_n:=\exp\{E(n)+C(\err)\}
+\end{equation}
+uniformly in $s$, using \eqref{eq:upR}, \eqref{eq:Rlo} and
+Lemma~\ref{lem:shape}. A single label suffices for the lower bound
+because the other terms are nonnegative.
+
+For all faces and isotropic coupling, integration proves \eqref{eq:p}.
+For fixed sufficiently large $n$ both weights are bounded above and
+away from zero. Cutting boxes into smaller boxes alters each log
+partition function by at most a constant times the number of cut
+plaquettes. Tiling by boxes of side $l$ therefore leaves an error in
+pressure of order $1/l$ in the large-box limit, proving the usual
+thermodynamic limit and its estimate. Taking $r\to\infty$ at fixed
+spatial lattice in \eqref{eq:p} gives \eqref{eq:lambda}.
+
+For one temporal seam, $Z(1)/Z(0)$ is the probability of $H_{\max}<n$
+in $S$, since the seam convolution is $K^{1/2}P_{<n}K^{1/2}$, with
+$P_{<n}$ the product projection on all spatial links. This proves
+the $S$ part of Theorem~\ref{th:max}. Interpolating all temporal
+plaquettes alone gives the counterpart of \eqref{eq:lambda} for
+the compression $P_{<n} S P_{<n}$ with $M$ replaced by $m$,
+also for anisotropic couplings.
+
+\subsection{Bounds throughout a spectral subspace}
+
+The local upper bounds hold for matrix elements, because their
+conditioning is internal to a fixed number of time steps. For example,
+take the ordinary transfer and $0<\eta\le1$. If $\psi$ is a unit vector
+in the $S$ spectral subspace $[\eta\Lambda_0,\Lambda_0]$, then
+\[
+ \psi=AT^2\xi,\qquad \|\xi\|^2\le(\eta\Lambda_0)^{-5}.
+\]
+This follows from $AT^4A^*=S^5$, or the singular vectors of $A$.
+For the one-link high projection $P^{(e)}_{\ge n}$ the quadratic form
+of $T^2 A^*P^{(e)}_{\ge n}AT^2$ tests precisely the sum of the high
+coefficients in the central step. In the five-step kernel the edges
+of the face and all its outer edges are internal. The estimate in
+Section~\ref{sec:rings} therefore bounds the absolute kernel by
+$u_n$ times the ordinary five-step kernel. Applying that kernel to
+$|\xi|$ yields
+\[
+ \langle\psi,P^{(e)}_{\ge n}\psi\rangle\le \eta^{-5} u_n .
+\]
+For a unit vector in the corresponding $T$ subspace use
+$\psi=T^2\xi$ and Section~\ref{sec:split} in the four-step kernel.
+The bound is $\eta^{-4}\exp\{F(n)+O(\sqrt n+\log(n+1))\}$.
+In these comparisons one may restore the temporal Haar variables by
+the intervening gauge averages. Absolute values of gauge-invariant
+vectors remain gauge invariant. No lower bound on arbitrary spectral
+vectors is asserted.
+
+\subsection{All character sums cut at once}
+
+Let $T_s=D_s K_s D_s$ for homogeneous \eqref{eq:interp} in the
+isotropic case. This is a norm $C^1$ family of compact positive
+operators with nonnegative kernels. In the kernel of
+$T_s^2 T_s' T_s^2$ the derivative hits one temporal plaquette in
+the middle step or one spatial half weight on slice 2 or 3, numbering
+slices from 0 to 5. Combined with the other half, a differentiated
+half weight contributes half of the negative high tail. For a spatial
+face the outer edges are again internal, on slices 1 through 4.
+Applying the absolute conditional bound separately to every term
+gives
+\begin{equation}\label{eq:op}
+ |T_s^2 T_s' T_s^2|_{\rm kernel}\le M u_n (T_s^5)_{\rm kernel},
+ \qquad \|T_s^2 T_s' T_s^2\|_{\op}\le M u_n \Lambda_0(s)^5 .
+\end{equation}
+Here $u_n$ uses a constant large enough for the absolute conditional
+bounds. The second estimate follows by testing the first with the
+absolute values of two vectors.
+
+Each ordered eigenvalue $\Lambda_i(s)$ is Lipschitz by the min--max
+principle. Where positive and differentiable its derivative is a
+Rayleigh quotient of $T_s'$ in its eigenspace, by isolated-eigenvalue
+perturbation theory \cite[Chap.~II, \S5 and Chap.~VII]{kato}.
+One can also see this by taking eigenvectors for $s+\delta$ and
+extracting a convergent subsequence by compactness of $T_s$ and
+positivity of the limiting eigenvalue. Testing against the limiting
+eigenvector and dividing the eigenvalue difference by $\delta$ gives
+the quotient. At a zero the fifth power has derivative zero. Hence
+\[
+ \left|\frac{d}{ds}\Lambda_i(s)^5\right|
+ \le 5M u_n \Lambda_0(s)^5\qquad\text{a.e.}
+\]
+The leading eigenvalue is nonincreasing by the positive coefficient
+comparison for periodic traces, followed by $r\to\infty$.
+Integration proves \eqref{eq:all}. This establishes
+Theorem~\ref{th:cut}. The positive spectrum after the cutoff is that
+of a matrix with a finite representation set at each link. Its
+entries use only Haar integrals of finite sums of representation
+matrix coefficients, by moving the square roots to the kinetic side.
+
+
+\section{The maximum for the doubled-link measurement}\label{sec:Tmax}
+
+Here a projector acts between two half weights. It cannot be treated
+as an ordinary temporal plaquette cutoff. We prove the two sides of the
+probability estimate separately.
+
+\subsection{An upper bound on the probability of no large label}
+
+Choose one spatial direction and a maximal independent set of transverse
+vertices under nearest-neighbor adjacency. Select all links along the
+full lines through these vertices in the chosen direction. This selects
+at least $m/[(d-1)(h+1)]$ links. No two share a spatial plaquette and
+the set is invariant under every reflection perpendicular to that
+direction, for arbitrary periods.
+
+Insert $I-sP^{(e)}_{\ge n}$ on each selected link on the measuring slice.
+Write $W(s)$ for the resulting fraction of the ordinary $T$ trace.
+The factors commute and are positive. The value $W(1)$ bounds the
+desired probability from above, and $W(s)>0$ at least for $s<1$.
+Each summand of $-W'(s)/W(s)$ inserts the high projection on one
+selected link, retaining the other modified factors. It suffices by
+positivity of the trace to keep the single label of size $n$ from
+Lemma~\ref{lem:shape}.
+
+Apply the reflection of Section~\ref{sec:rp} through this link. Every
+other selected link in the open halves belongs to a reflected pair.
+The two half integrations can use identical reflected finite signed
+measures. Indeed each seam insertion is a mixture of identifying the
+two variables and integrating against the finite character kernel of
+$P^{(e)}_{<n}$. For another selected bond on either reflection plane,
+expand this mixture by linearity. The identity term identifies the
+variables before splitting the bond, while the finite projector term
+is a positive kernel by the formula for $M$ in the proof of
+\eqref{eq:Tlo}. No selected link lies within a fixed site plane. The
+same squared-norm argument therefore proves the kernel comparison
+of \eqref{eq:Tlo} in this integral.
+
+For the remaining pointwise comparison, integrate the other selected
+split links first. These integrations factor because no plaquette
+contains two selected links. Each gives a uniformly positive local
+function for all sufficiently large $n$. In fact the identity gives a
+fixed positive lower bound by integration of positive bounded local
+factors. Replacing it by the finite projection changes the value by
+uniformly $o(1)$. Both half integrands belong to compact families in
+$L^2(G)$, being continuously parametrized by finitely many group
+elements and compact coupling ranges. The Fourier projections converge
+strongly to the identity, uniformly on compact sets. The same local
+functions occur after removing the half weights at the tested link.
+Thus the comparison with the denominator goes through with a fixed
+constant, regardless of all other insertions. By \eqref{eq:Tlo},
+\[
+ -W'(s)/W(s)\ \ge\
+ \frac{m}{(d-1)(h+1)}\exp\{F(n)-O(\log(n+1))\}.
+\]
+Integration to $s=1$ gives the upper bound on the probability.
+
+\subsection{A local signed expansion for the reverse inequality}
+
+Make a graph of spatial links by co-membership in a spatial plaquette,
+of maximum degree $\Delta\le3h$. For a connected set $A$ of $k$ links,
+integrate the variables on $A$ at the measuring slice and their
+parallel copies at times $-1,1$. Use split links at time zero and
+the high projector on each in the numerator, and unsplit ordinary
+variables in the denominator. Include just the incident factors in
+these integrations, using the corresponding halves for spatial
+plaquettes on the split slice. Call the ratio, multiplied by $(-1)^k$,
+$w_A$. It is a real function of the exterior since the set of high
+labels is closed under conjugation. The denominator is bounded below
+by $c^k$ for some fixed $c>0$.
+
+Disjoint nonadjacent sets use disjoint integration variables and disjoint
+incident factors. Expanding the commuting product of the low
+projections and conditioning term by term thus gives
+\begin{equation}\label{eq:gas}
+ \Prob_T(H_{\max}<n)
+   =\E_{\rm Wilson}
+       \left[\sum_{\mathcal A}\prod_{A\in\mathcal A} w_A\right],
+\end{equation}
+where $\mathcal A$ runs over families of pairwise disjoint nonadjacent
+connected sets, including the empty family.
+
+For $k=1$, Section~\ref{sec:split} gives
+\[
+ |w_A|\le\exp\{F(n)+O(\sqrt n+\log(n+1))\}.
+\]
+For $2\le k\le4$ choose any two links of $A$. At each of the four split
+variables of these two links the sum of incident sizes must be at
+least $n$, by \eqref{eq:polygon} at $Q$. Charge these inequalities
+by $t/2$ each, where $t=\log(n/(q\as))$. On each side at most one
+half plaquette contains both chosen links, so at most one factor on
+that side receives charge $t$, costing $G_{\as/2}(tQ)=n+O(1)$.
+Every other factor is charged at most $t/2$, costing $O(\sqrt n)$.
+The constraints give $-2nt$. Thus
+\[
+ \log |w_A|\le F(n)-2n\log h+O(\sqrt n+\log(n+1)).
+\]
+For $k\ge5$ use all $2k$ split variables with charge $(\log n)/4$
+each. Every half plaquette receives charge at most $\log n$, so
+\[
+ \log |w_A|\le -(k/2)n\log n+O(kn).
+\]
+The constants here are independent of $k$. In these estimates the
+projectors carry no Wilson coefficient. The allowed size on each
+projector is at most the sum of the incident sizes on one side.
+The sum of squared dimensions up to this size is at most a fixed
+polynomial in one plus that sum, hence bounded by a fixed power of
+the product of one plus each incident size, times a constant. Each
+face meets at most four such links. Equation~\eqref{eq:gen} absorbs
+all these powers at logarithmic cost $O(k\log(n+1))$. One may first
+bound finite projector sums and then take limits by strong convergence
+in the conditional inner products between the two half integrands.
+
+Let $C_n=\exp\{F(n)+C(\sqrt n+\log(n+1))\}$ for a sufficiently large
+fixed $C$. For large $n$ the bounds imply, at any vertex $v$ of the
+link graph,
+\[
+ \sum_{A\ni v} 2^{(\Delta+1)|A|}\|w_A\|_\infty\le C_n .
+\]
+Indeed at most $\Delta^{2k-2}$ connected sets of size $k$ contain
+$v$, by depth-first walks on spanning trees. Since $h\ge2$, the
+costs of sizes 2 through 4 are exponentially smaller than the
+single-link bound, and the remaining sum starts at a coefficient
+$5/2$ of $-n\log n$.
+
+For any subset of available vertices, divide its signed partition sum
+by the same sum with one vertex deleted. The ratio lies in
+$[1-C_n,1+C_n]$, by induction. The terms using the vertex specify
+one $A$ containing it, after which the closed neighborhood of $A$
+is removed. The inverse ratios from earlier deletions cost at most
+2 each, and the displayed sum controls the change. For no available
+vertices the only family is empty and the sum has value one. Therefore the integrand in
+\eqref{eq:gas} is at least $(1-C_n)^m$ pointwise. This proves
+the other probability bound. Passing to infinite time at fixed space
+preserves all inequalities. Substituting
+$n=(1\pm\epsilon)\log m/(c\log\log m)$ with integer rounding gives the
+stated convergence in probability, completing Theorem~\ref{th:max}.
+
+\section{Scope}
+
+At any fixed positive pair of couplings, the two electric tails differ
+because the seam in $T$ can draw the entire weight from two sets of
+spatial half factors. In $S$ the selected temporal coefficient and
+five more units of total size per unit of test size are necessary.
+The latter mechanism determines the cost of cutting the character
+series on every plaquette. The estimates in this paper are insensitive
+to any putative long-distance phase transition at finite coupling.
+In particular, spectral approximation at a growing cutoff leaves
+open the task of bounding the second normalized eigenvalue of the
+finite matrices uniformly away from one.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
