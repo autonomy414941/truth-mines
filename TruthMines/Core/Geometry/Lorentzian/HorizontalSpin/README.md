@@ -1,6 +1,9 @@
 # Horizontal geometry and ordinary spatial spinors
 
 Downstream import: `TruthMines.Core.Geometry.Lorentzian.HorizontalSpin`.
+Its `horizontal_frame_orthonormal` and `horizontal_dirac_basic` are
+the direct bridge from stationary horizontal lifts to the same spatial
+Levi-Civita spin geometry.
 
 This package develops the local spin geometry in a stationary quotient
 chart and on a genuine Riemannian orthonormal spin trivialization.

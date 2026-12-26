@@ -44,6 +44,8 @@ theorem horizontal_dirac_basic (A : FramedGeometry E E)
   intro i _
   rw [HorizontalLift.basic_derivative _ _ _ hψ]
   simp [FramedGeometry.spinAlong,dir,HorizontalLift.lift,mvfderiv_eq_fderiv]
+  left
+  rfl
 
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 end
