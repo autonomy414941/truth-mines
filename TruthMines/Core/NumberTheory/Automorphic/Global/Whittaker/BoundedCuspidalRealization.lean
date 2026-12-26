@@ -7,10 +7,7 @@ public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 
 /-! # Bounded cuspidal functions as a genuine Banach realization
 
-The norm-one quotient has finite measure. The actual continuous bounded
-cuspidal functions form a closed subspace in the supremum norm. Their
-Whittaker transform is uniformly bounded because the genuine rational
-unipotent period has mass one.
+The supremum norm makes the true bounded cusp subspace complete; finite quotient mass and the mass-one Whittaker period give bounded maps.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -42,8 +39,7 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "G" => AdelicGL n K
 local notation "B" => G→ᵇℂ
 
-/-- The actual conjugate parabolic period as a bounded linear functional
-on bounded continuous functions. Its genuine domain has finite mass. -/
+/-- Conjugate parabolic period as a bounded functional, using finite quotient mass. -/
 def boundedParabolicPeriod (p : Fin n→ℕ) (γ : Gn n K) (g : G) : B→L[ℂ]ℂ := by
   let r := Pattern.ofLT p
   let D := PatternUnipotent.fundamentalDomain r K
@@ -107,8 +103,7 @@ def boundedCuspToCusp : boundedCusp n K→ₗ[ℂ] cuspidalFunctionSubmodule n K
   map_add' _ _:=Subtype.ext rfl
   map_smul' _ _:=Subtype.ext rfl
 
-/-- Supremum-bounded functions stay bounded on the genuine quotient,
-so its finite measure gives their square-integrable realization. -/
+/-- Bounded cusp functions are square integrable on the finite-volume quotient. -/
 def boundedCuspToSquareCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
     boundedCusp n K→ₗ[ℂ] squareIntegrableCusp μ where
   toFun f:=⟨boundedCuspToCusp f,by
@@ -117,8 +112,7 @@ def boundedCuspToSquareCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
   map_add' _ _:=Subtype.ext rfl
   map_smul' _ _:=Subtype.ext rfl
 
-/-- The continuous Petersson map: the supremum norm dominates the quotient
-L² norm because the actual norm-one quotient has finite volume. -/
+/-- Continuity of the Petersson map by finite norm-one quotient mass. -/
 def boundedCuspToPetersson (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
     boundedCusp n K→L[ℂ] cuspHilbert μ := by
   let T := (cuspToL2 μ).comp (boundedCuspToSquareCusp μ)
@@ -131,8 +125,7 @@ def boundedCuspToPetersson (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
   rw [show T f q=descentCusp (boundedCuspToSquareCusp μ f).val q from hq]
   exact f.val.norm_coe_le_norm ((q.out⁻¹ : normOneGL n K).val)
 
-/-- The genuine Whittaker coefficient of a bounded continuous cusp function
-is bounded by its supremum norm at every adelic argument. -/
+/-- Whittaker coefficients are bounded by the cusp supremum norm. -/
 theorem boundedCusp_whittaker_norm_le (f : boundedCusp n K) (g : G) :
     ‖globalWhittakerCoeff f.val g‖≤‖f.val‖ := by
   let r := Pattern.full n
@@ -151,8 +144,7 @@ theorem boundedCusp_whittaker_norm_le (f : boundedCusp n K) (g : G) :
   simpa [globalWhittakerCoeff,ν,r,Measure.real,hν] using hbound
 
 
-/-- The genuine bounded Whittaker transform is a contraction for the
-supremum norm. Both the actual period and its global argument are preserved. -/
+/-- The actual Whittaker transform is a supremum-norm contraction. -/
 def boundedWhittakerTransform : boundedCusp n K→L[ℂ] B := by
   let L : boundedCusp n K→ₗ[ℂ] B := {
     toFun f:=BoundedContinuousFunction.ofNormedAddCommGroup
@@ -174,8 +166,7 @@ def boundedWhittakerTransform : boundedCusp n K→L[ℂ] B := by
 @[simp] theorem boundedWhittakerTransform_apply (f : boundedCusp n K) (g : G) :
     boundedWhittakerTransform f g=globalWhittakerCoeff f.val g := rfl
 
-/-- Actual right translation of bounded continuous functions, by
-precomposition with the true group multiplication. -/
+/-- Right translation by precomposition with group multiplication. -/
 def boundedRightRegular (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     AdelicGL n K→*((AdelicGL n K→ᵇℂ)→L[ℂ] (AdelicGL n K→ᵇℂ)) where
   toFun g:=BoundedContinuousFunction.compContinuousCLM ℂ ℂ

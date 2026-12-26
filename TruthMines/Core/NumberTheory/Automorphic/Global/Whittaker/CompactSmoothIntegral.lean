@@ -5,9 +5,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-! # Actual smooth compact parameter integration
-The parameter is a real finite-dimensional matrix chart, and the
-integrated variable can be a genuine locally compact group mapped
-continuously to its matrix coordinates.
+
+Jointly smooth integrands of fixed compact support permit exact partial jets.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -21,8 +20,7 @@ variable {A V E : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [FiniteDimensional ℝ A] in
-/-- The exact partial jet of a smooth function is the full jet
-precomposed with the inclusion of the parameter space. -/
+/-- Partial jets from the full jet and the inclusion of the parameter space. -/
 theorem iteratedFDeriv_section_prod {s : Set A} (hs : IsOpen s) (F : A×V→E)
     (hF : ContDiffOn ℝ ∞ F (s×ˢuniv)) (m : ℕ) (x : A) (hx : x∈s) (z : V) :
     iteratedFDeriv ℝ m (fun a=>F (a,z)) x =
@@ -57,9 +55,7 @@ variable {Z : Type*} [TopologicalSpace Z] [T2Space Z] [SecondCountableTopology Z
 
 set_option maxHeartbeats 900000 in
 omit [SecondCountableTopology Z] in
-/-- A smooth matrix-coordinate integrand with a common compact support
-in the integration variable gives a genuinely smooth Bochner integral,
-and every partial derivative is the integral of the actual derivative. -/
+/-- Jointly smooth integrands of common compact support have exact smooth integral jets. -/
 theorem smooth_integral_compactSupport {s : Set A} (hs : IsOpen s)
     (F : A×V→E) (hF : ContDiffOn ℝ ∞ F (s×ˢuniv))
     (ι : Z→V) (hι : Continuous ι) {C : Set Z} (hC : IsCompact C)

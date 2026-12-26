@@ -23,8 +23,7 @@ section Actual
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 
-/-- A scalar central action on the genuine Petersson vector gives exactly
-the same transformation law of its actual fixed-split-character function. -/
+/-- Scalar action on a Petersson vector gives the actual function transformation law. -/
 theorem fixedCusp_centralLaw_of_scalarAction
     (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
     (χ : Multiplicative ℝ→*Circle) (f : squareCuspWithCharacter χ μ)
@@ -43,8 +42,7 @@ theorem fixedCusp_centralLaw_of_scalarAction
   rw [hcomm.eq,←hh g,hhf]
   rfl
 
-/-- Actual central operators on a nonzero irreducible cuspidal constituent
-are given by a genuine continuous unitary character of the full idele group. -/
+/-- A genuine nonzero irreducible cuspidal constituent has a continuous full central character. -/
 theorem cuspConstituent_hasCentralCharacter
     (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
     (χ : Multiplicative ℝ→*Circle) (hc : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
@@ -117,9 +115,7 @@ theorem globalWhittakerCoeff_central
   rw [←mul_assoc,hcomm.eq.symm,mul_assoc,hω]
   ring
 
-/-- The unordered actual parameter suffices to compare the normalized
-intrinsic factors, since the Hecke equations depend only on Euler
-coefficients and not an enumeration of their roots. -/
+/-- Equal unordered Satake parameters force equal normalized intrinsic factors. -/
 theorem intrinsicWhittaker_factor_eq_of_parameter_eq
     (v : FinPlace K) (α β : Fin (n+1)→ℂˣ)
     (ha : SatakeParameter.ofInducingValues α=SatakeParameter.ofInducingValues β)
@@ -134,9 +130,7 @@ theorem intrinsicWhittaker_factor_eq_of_parameter_eq
     simpa only [minusculeEulerCoefficient,ha] using hv I g
   exact hW.eq_of_one_eq v hV hψ α hw hv' (hw1.trans hv1.symm)
 
-/-- Every actual local normalized factor recovers the restriction of the
-full central character at that place. This uses genuine nonzero global
-Whittaker values and avoids any choice of rational central exponents. -/
+/-- A normalized intrinsic factor recovers the actual full central character at that place. -/
 theorem globalWhittaker_factor_centerValue
     (v : FinPlace K) (W : AdelicGL (n+1) K→ℂ)
     (ω : Idele K→*Circle) (U : FinitePlaceGL (n+1) v→ℂ)
@@ -166,9 +160,7 @@ theorem globalWhittaker_factor_centerValue
   exact mul_left_cancel₀ hne₀ (h.symm.trans (mul_comm _ _))
 
 
-/-- Continuous unitary characters trivial on the principal ideles agree
-globally if they agree on each local factor at almost all finite places.
-Use the existing actual idele subgroup weak approximation theorem. -/
+/-- Principal-trivial continuous characters equal at cofinite finite places agree globally. -/
 theorem fullCentralCharacter_eq_of_eventually_good
     (ω₁ ω₂ : Idele K→*Circle) (h₁ : Continuous ω₁) (h₂ : Continuous ω₂)
     (hp₁ : ∀ a : Kˣ,ω₁ (Idele.diag a)=1) (hp₂ : ∀ a : Kˣ,ω₂ (Idele.diag a)=1)

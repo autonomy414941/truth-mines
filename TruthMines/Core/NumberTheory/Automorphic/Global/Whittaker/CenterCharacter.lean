@@ -15,8 +15,7 @@ section Abstract
 variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [CompleteSpace E] [Nontrivial E]
 
-/-- Schur's lemma on the original Hilbert space, using the existing genuine
-compression theorem on the full subspace. -/
+/-- Schur's lemma by the existing full-space compression theorem. -/
 theorem hilbert_eq_scalar_of_irreducible
     (ρ : G→*(E→L[ℂ] E)) (hu : ∀ g,(ρ g).adjoint=ρ g⁻¹)
     (hirr : ∀ x : E,x≠0→
@@ -56,8 +55,7 @@ def HasCentralAction {C : Type*} [Group C] (ρ : G→*(E→L[ℂ] E))
     (j : C→*G) (ω : C→*Circle) : Prop :=
   ∀ c x,ρ (j c) x=(ω c:ℂ)•x
 
-/-- A central subgroup acting in an irreducible strongly continuous
-unitary representation acts by a genuine continuous circle-valued character. -/
+/-- An irreducible continuous unitary action has a continuous central character. -/
 theorem exists_continuous_centralCharacter
     {C : Type*} [Group C] [TopologicalSpace C] [TopologicalSpace G]
     (ρ : G→*(E→L[ℂ] E)) (hu : ∀ g,(ρ g).adjoint=ρ g⁻¹)

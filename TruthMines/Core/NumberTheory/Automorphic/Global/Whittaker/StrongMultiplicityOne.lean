@@ -5,13 +5,9 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.FullCent
 
 /-! # Strong multiplicity one for global cuspidal GL
 
-The direct Piatetski–Shapiro argument compares the true unramified
-spherical evaluations at almost all finite places. Full central
-characters are forced to agree by weak approximation. The remaining
-local factors are synchronized on actual bounded cusp vectors using
-compact finite-place and Archimedean Fourier synthesis. Genuine
-mirabolic Whittaker injectivity then identifies the forms and therefore
-their closed irreducible Petersson constituents.
+Piatetski–Shapiro's direct proof through intrinsic Satake factors, common local
+mirabolic tests, weak approximation of full central characters, and global
+Whittaker detection. No Rankin–Selberg analytic input is assumed.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -30,6 +26,11 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "G" => AdelicGL (n+1) K
 variable (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
+
+private abbrev IsMinimalCuspidal (χ : Multiplicative ℝ→*Circle)
+    (S : ClosedSubmodule ℂ (cuspHilbert μ)) : Prop :=
+  ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+    IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R→R≤S→R≠⊥→R=S
 
 section Single
 variable (χ : Multiplicative ℝ→*Circle)
@@ -71,8 +72,7 @@ private theorem boundedConstituent_petersson_ne_zero (f : B)
   exact zero_ne_one hf
 
 private theorem unique_cuspConstituent_parameter
-    (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R→R≤S→R≠⊥→R=S)
+    (hmin : IsMinimalCuspidal μ χ S)
     (v : FinPlace K) (a b : SatakeParameter (n+1))
     (ha : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v a) (hb : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v b) : a=b := by
   letI : CompleteSpace S := S.isClosed.completeSpace_coe
@@ -145,10 +145,8 @@ private structure CommonGoodFactorData where
 
 set_option maxHeartbeats 900000 in
 private theorem matched_intrinsic_factors
-    (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) R→R≤S₁→R≠⊥→R=S₁)
-    (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
+    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁)
+    (hmin₂ : IsMinimalCuspidal μ χ₂ S₂)
     (v : FinPlace K) (a : SatakeParameter (n+1))
     (ha₁ : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₁) π₁ v a)
     (ha₂ : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₂) π₂ v a)
@@ -172,10 +170,8 @@ set_option maxHeartbeats 1600000 in
 private theorem exists_commonGoodFactorData
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hc₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
-    (hmin₁ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) R→R≤S₁→R≠⊥→R=S₁)
-    (hmin₂ : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) R→R≤S₂→R≠⊥→R=S₂)
+    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁)
+    (hmin₂ : IsMinimalCuspidal μ χ₂ S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥)
     (hsat : ∀ᶠ v : FinPlace K in cofinite,∃ a : SatakeParameter (n+1),
       IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S₂) π₂ v a) :
@@ -248,13 +244,10 @@ private theorem CommonGoodFactorData.placeFactors
       exact ((mem_whittakerFactorClosed_iff μ χ₂ S₂ D.good D.U _).mp D.hF₂ ⟨v,hv⟩ g hg q.val).trans (mul_comm _ _)
 
 set_option maxHeartbeats 1200000 in
-/-- Piatetski–Shapiro's strong multiplicity one theorem for the
-cuspidal spectrum of GL_n over every number field (positive n).
-Two actual nonzero irreducible closed Petersson constituents with
-equal native Satake parameters at almost all finite places are the
-same constituent, and their split central characters coincide.
-No unproved global Rankin–Selberg continuation, analytic
-multiplicity assertion, or abstract factorization is used. -/
+/-- Strong multiplicity one in the genuine cuspidal Hilbert spectrum of
+`GL_n` for every positive rank and number field: cofinite Satake equality
+identifies both the irreducible constituents and their split characters.
+Cogdell, *Lectures on L-functions*, Lecture 4 §4, Theorem 4.3, pp. 34–35. -/
 theorem strongMultiplicityOne_cuspidalConstituents
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hc₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))

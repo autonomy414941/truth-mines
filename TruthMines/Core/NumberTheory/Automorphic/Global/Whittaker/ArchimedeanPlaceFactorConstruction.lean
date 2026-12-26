@@ -6,11 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Archimed
 
 /-! # A common Archimedean factor for two true bounded automorphic constituents
 
-Work in the product of the genuine closed subspaces that record all
-previous local multiplier relations. Compact Haar regularization and
-the vector-valued mirabolic synthesis operate on that product, hence
-produce the same scalar factor for both cusp forms in every outside
-adelic argument.
+Synchronize local evaluations in the product of the two closed cusp spaces.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -120,9 +116,7 @@ local notation "ρ₁" => boundedConstituentAction χ₁ μ (Nat.succ_pos n) S�
 local notation "ρ₂" => boundedConstituentAction χ₂ μ (Nat.succ_pos n) S₂ hS₂
 
 set_option maxHeartbeats 1600000 in
-/-- At each infinite place two normalized Whittaker vectors can be
-given a single common mirabolic factor, still normalized at the
-identity and still satisfying all previous closed conditions. -/
+/-- A common normalized mirabolic factor at an infinite place, preserving both closed conditions. -/
 theorem exists_shared_archimedeanPlaceFactor
     (C₁ : ClosedSubmodule ℂ B₁) (C₂ : ClosedSubmodule ℂ B₂)
     (hC₁ : ∀ a : J,∀ x : B₁,x∈C₁→ρ₁ (placeGLEmbed (n+1) v a) x∈C₁)

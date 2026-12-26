@@ -8,11 +8,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # Common Archimedean mirabolic Whittaker synthesis
 
-The induction uses the actual last-row chart and the true additive
-character on each real or complex completion. A single compact cutoff
-on that chart, followed by exact Fourier synthesis in the ambient
-Banach representation, produces a test whose scalar factor works for
-all components of a vector-valued evaluation simultaneously.
+Induct on rank using native row coordinates and exact column Fourier inversion.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -35,8 +31,7 @@ variable (ρ : Rˣ→*(B→L[ℂ]B))
 variable (hρ : ∀ z,Continuous fun a=>ρ a z) (hnorm : ∀ a z,‖ρ a z‖=‖z‖)
 variable (L : B→L[ℂ] Y)
 
-/-- At every real or complex place the genuine column acts on a
-mirabolic evaluation via the arithmetic character of its last row. -/
+/-- The arithmetic last-row character is the covariance of column translation. -/
 private theorem eval_levi_column {m : ℕ} (i : AffineGLMap (m+2) Fv R)
     (hL : ∀ u : Gn.N (m+2) Fv,∀ z,L (ρ (i.action u.val) z)=ψ (globalSimpleRootSum u) • L z)
     (A : Gn (m+1) Fv) (d : Fin (m+1)→Fv) (z : B) :
@@ -59,11 +54,7 @@ private theorem eval_levi_column {m : ℕ} (i : AffineGLMap (m+2) Fv R)
 
 include hρ hnorm in
 set_option maxHeartbeats 1500000 in
-/-- Exact simultaneous local synthesis on the genuine Levi of the
-mirabolic. Smoothness is retained in the *whole* original ambient
-matrix unit group, including through every smaller-rank step. The
-scalar factor has value one at the identity and works for a
-vector-valued Whittaker evaluation, not merely for one scalar model. -/
+/-- A common Levi test normalized at one, retaining smoothness in the entire ambient unit group. -/
 theorem exists_archimedean_mirabolic_test (n : ℕ) (i : AffineGLMap (n+1) Fv R)
     (hL : ∀ u : Gn.N (n+1) Fv,∀ z,L (ρ (i.action u.val) z)=ψ (globalSimpleRootSum u) • L z)
     (x : B) (hx : SmoothUnitVector ρ x) :

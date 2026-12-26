@@ -4,10 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Whittake
 
 /-! # Common finite-place factor in the actual bounded cusp constituent
 
-The compact Whittaker test is chosen only in the native local group.
-First average to an algebraically smooth vector while retaining all
-previous closed conditions, then apply the genuine finite-place
-mirabolic realization without restricting other adelic arguments.
+Realize a common normalized compact local test in the actual bounded constituents.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -58,9 +55,7 @@ local notation "ρ" => boundedConstituentAction χ μ (Nat.succ_pos n) S hS
 local notation "G" => AdelicGL (n+1) K
 
 set_option maxHeartbeats 1000000 in
-/-- Put an arbitrary prescribed normalized compact local test into the
-bounded constituent while preserving all invariant closed conditions
-at the other places. -/
+/-- Realize any normalized compact local test while preserving closed conditions elsewhere. -/
 theorem exists_boundedConstituent_finitePlaceFactor
     (C : ClosedSubmodule ℂ B)
     (hC : ∀ a : FinitePlaceGL (n+1) v,∀ x : B,x∈C→ρ (placeGLEmbed (n+1) (.fin v) a) x∈C)

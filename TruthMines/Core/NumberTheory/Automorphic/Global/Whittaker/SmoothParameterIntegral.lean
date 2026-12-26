@@ -6,10 +6,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-! # Smooth parameter integration with actual dominated jets
 
-In smooth compact Whittaker synthesis, differentiation of a vector
-orbit is bounded by polynomially weighted Schwartz seminorms.
-The all-orders parameter integration statement packages the genuine
-Bochner differentiation criterion in a finite-dimensional matrix chart.
+Dominated Bochner differentiation in finite-dimensional charts, with exact evaluated jets.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -22,11 +19,7 @@ variable {Z A E : Type*} [MeasurableSpace Z] {μ : Measure Z}
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 set_option maxHeartbeats 900000 in
-/-- Smoothness under the integral with locally dominated actual jets.
-We apply the Bochner differentiation criterion to evaluations of the
-multilinear jets; the finite-dimensional source makes smoothness of
-all continuous-linear evaluations equivalent to smoothness of the
-operator-valued derivative. -/
+/-- Dominated all-order differentiation, with exact integrals of each evaluated identity jet. -/
 theorem contDiffOn_integral_dominatedJets
     {s : Set A} (hs : IsOpen s)
     (f : A→Z→E) (J : A→Z→FormalMultilinearSeries ℝ A E)

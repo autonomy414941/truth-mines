@@ -5,9 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Intrinsi
 
 /-! # Intrinsic good-place factors in the genuine Banach constituent
 
-The local multiplier relations are closed linear conditions on the
-actual bounded Whittaker model. All operations in the other places
-preserve those relations, including norm-convergent Bochner averages.
+Normalize intrinsic spherical factors in the bounded cuspidal realization.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -45,8 +43,7 @@ theorem boundedWhittakerAt_translate (g a : G) (f : B) :
 variable (good : Set (FinPlace K))
 variable (U : (v : good)→FinitePlaceGL (n+1) v.val→ℂ)
 
-/-- The local Whittaker multiplier relations are the intersection of
-kernels of actual bounded-linear evaluation differences. -/
+/-- Local multipliers are intersections of kernels of bounded evaluation differences. -/
 def whittakerFactorClosed : ClosedSubmodule ℂ B :=
   ⨅ (v : good) (g : G) (_ : adelicGLEval (n+1) (.fin v.val) g=1)
     (x : FinitePlaceGL (n+1) v.val),
@@ -77,10 +74,7 @@ theorem whittakerFactorClosed_translate (a : G)
     (by rw [map_mul,hg,ha,one_mul]) x
 
 set_option maxHeartbeats 1000000 in
-/-- A bounded genuine cofinite fixed vector in each actual irreducible
-constituent admits its normalized intrinsic spherical factors. Its
-Whittaker evaluation at the identity can be normalized to one without
-changing them. -/
+/-- Normalize a genuine cofinite fixed Whittaker vector and its spherical factors at one. -/
 theorem exists_boundedConstituent_normalizedFactors
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),

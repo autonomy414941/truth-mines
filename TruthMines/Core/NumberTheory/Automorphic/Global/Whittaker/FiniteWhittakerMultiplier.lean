@@ -5,14 +5,9 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Intrinsi
 public import TruthMines.Core.NumberTheory.Automorphic.Global.SmoothContragredient
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicStandardTest
 
-/-!
-# A finite-place Whittaker test preserved under all other translations
+/-! # A finite-place Whittaker test preserved under all other translations
 
-Apply the genuine compact-test theorem to the simultaneous linear evaluation
-on the adelic elements with identity in the selected place. The realizing
-vector stays in the span of the local translates of the original vector.
-In particular no choice of a Whittaker functional after another place has
-acted, and no restricted tensor factorization, is required for this step.
+Realize a compact test in the local orbit span, simultaneously at every outside adelic argument.
 -/
 
 @[expose] public noncomputable section
@@ -50,9 +45,7 @@ def finiteWhittakerTestMultiplier (v : FinPlace K) (f : Gn n F[v] → ℂ)
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
-/-- The chosen finite-place factor works simultaneously after translation by
-every adelic element with identity in that place. The construction preserves
-all other-place conditions which are linear and stable under local translation. -/
+/-- Simultaneous realization at all outside arguments, in the local translate span. -/
 theorem exists_finiteWhittakerMultiplier_in_orbitSpan
     (v : FinPlace K) (ρ : Representation ℂ (AdelicGL (n + 1) K) V)
     (i : V →ₗ[ℂ] cuspidalFunctionSubmodule (n + 1) K)

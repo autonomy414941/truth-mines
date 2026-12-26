@@ -6,10 +6,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-! # Smooth final-pivot coordinates for the genuine mirabolic
 
-The standard algebraic row section already used at the finite places
-extends on the final-pivot chart into a real-smooth matrix section.
-Only this single chart is needed to construct one common nonzero
-Archimedean Whittaker test.
+The native final-pivot chart has smooth matrix coordinates and inverse.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -30,9 +27,7 @@ def lastRowLinear (m : ℕ) :
      map_smul':=by intro a b; ext i j; induction i using Fin.lastCases <;> simp } :
     (Fin (m+1)→F)→ₗ[ℝ] Matrix (Fin (m+1)) (Fin (m+1)) F).toContinuousLinearMap
 
-/-- Use the existing row section on the open chart and a harmless unit
-everywhere else. Its exterior values are multiplied by a zero cutoff
-in smooth Fourier synthesis. -/
+/-- Extend the existing final-pivot row section outside its chart by one. -/
 def lastPivotRowSection (m : ℕ) (r : Fin (m+1)→F) : Gn (m+1) F :=
   if h : r (Fin.last m)≠0 then lastRowSection (Fin.last m) ⟨r,h⟩ else 1
 

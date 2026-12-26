@@ -6,10 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Archimed
 
 /-! # Compact smooth orbit families and their Fourier jets
 
-A compactly supported family of smooth vectors in the actual open
-matrix chart has a compactly supported smooth family of each identity
-jet. Its Banach-valued Fourier transform consists of smooth vectors
-whose identity jets are precisely the Fourier transforms of the jets.
+Compact jointly smooth orbit families retain their identity jets under Fourier transformation.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -41,14 +38,12 @@ theorem unitOrbit_integral {Z : Type*} [MeasurableSpace Z] {μ : Measure Z}
     exact ((ρ ha.unit).integral_comp_comm hf).symm
   · simp only [unitOrbit,dite_eq_right ha,integral_zero]
 
-/-- The family of orbit functions is smooth in the genuine real unit
-chart and in the row variables together. -/
+/-- Joint smoothness of compact orbit families in unit and row variables. -/
 def SmoothCompactOrbitFamily (w : 𝓢(V,E)) : Prop :=
   HasCompactSupport (w : V→E) ∧
     ContDiffOn ℝ ∞ (fun p : A×V=>unitOrbit ρ (w p.2) p.1) (Ω×ˢuniv)
 
-/-- A smooth section on a single open row chart can be cut off there
-and transported into a compact smooth family of actual vectors. -/
+/-- Cut off a smooth row section inside its chart to form a compact orbit family. -/
 theorem exists_smoothCompactOrbitFamily
     (x : E) (hx : SmoothUnitVector ρ x)
     (φ : V→ℂ) (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ)
@@ -92,8 +87,7 @@ theorem exists_smoothCompactOrbitFamily
   change unitOrbit ρ (φ p.2 • ρ (b p.2) x) p.1=F p
   rw [unitOrbit_smul,←unitOrbit_mul_right]
 
-/-- The actual identity jets of a compact smooth family are Schwartz
-families with values in the native continuous multilinear spaces. -/
+/-- Identity jets are Schwartz families of continuous multilinear maps. -/
 theorem exists_schwartz_identityJet (w : 𝓢(V,E)) (hw : SmoothCompactOrbitFamily ρ w)
     (m : ℕ) :
     ∃ J : 𝓢(V,A [×m]→L[ℝ] E),
@@ -130,10 +124,7 @@ theorem exists_schwartz_identityJet (w : 𝓢(V,E)) (hw : SmoothCompactOrbitFami
     | succ m => rw [iteratedFDeriv_const_of_ne (by simp)]; rfl
   exact ⟨hJc.toSchwartzMap hJd,fun _=>rfl⟩
 
-/-- In the actual Banach representation, Fourier transforming a compact
-smooth orbit family takes the same Fourier transform of every identity
-jet. This follows from genuine dominated differentiation, not a
-commutation hypothesis on an unbounded infinitesimal operator. -/
+/-- Fourier transformation preserves smooth vectors and transforms every identity jet. -/
 theorem smoothUnitVector_fourier_identityJet
     (w : 𝓢(V,E)) (hw : SmoothCompactOrbitFamily ρ w)
     (u : V) :

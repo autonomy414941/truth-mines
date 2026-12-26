@@ -9,10 +9,7 @@ import Mathlib.Tactic.NoncommRing
 
 /-! # Actual smooth orbit jets on the open unit group of an algebra
 
-The local Archimedean general linear group is the unit group of its
-matrix algebra. Its Banach-valued orbit derivatives at a translated
-point are obtained from the derivatives at the unit. The exact matrix
-sandwich map controls their polynomial growth along column unipotents.
+Actual unit-group matrix sandwiches control translated orbit jets.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -30,8 +27,7 @@ def unitAlgebraDomain (A : Type*) [Monoid A] : Set A := {a | IsUnit a}
 omit [NormedAlgebra ℝ A] in
 @[simp] theorem mem_unitAlgebraDomain (a : A) : a∈unitAlgebraDomain A ↔ IsUnit a := Iff.rfl
 
-/-- Write the actual unit orbit in the ambient real algebra chart. Its
-extension by zero at nonunits is used only to give a total function. -/
+/-- The native unit orbit, extended by zero off the open unit locus. -/
 def unitOrbit (x : E) (a : A) : E :=
   if h : IsUnit a then ρ h.unit x else 0
 
@@ -72,8 +68,7 @@ theorem unitOrbit_mul_right (x : E) (a : A) (b : Aˣ) :
       exact h')
     rw [unitOrbit,dite_eq_right hab,unitOrbit,dite_eq_right ha]
 
-/-- Real continuous-linear equivalence of the native algebra given by
-left and right multiplication by units. -/
+/-- Real linear equivalence given by left and right unit multiplication. -/
 def unitSandwich (a b : Aˣ) : A ≃L[ℝ] A where
   toLinearEquiv := {
     toFun := ContinuousLinearMap.mulLeftRight ℝ A (a:A) (b:A)
@@ -138,8 +133,7 @@ theorem unitOrbit_translate_eq (x : E) (a b : Aˣ) :
   rw [←mul_assoc]
   simp only [←Units.val_mul,mul_inv_cancel,Units.val_one,one_mul]
 
-/-- Every iterated derivative of a translated actual orbit is obtained
-from its identity jet by a real linear matrix sandwich. -/
+/-- Translated orbit derivatives are identity jets precomposed with matrix sandwiches. -/
 theorem iteratedFDeriv_unitOrbit_translate (x : E) (a b : Aˣ) (m : ℕ) :
     iteratedFDeriv ℝ m (unitOrbit ρ (ρ b x)) (a:A) =
       (unitActionEquiv ρ (a*b) : E→L[ℝ]E).compContinuousMultilinearMap
@@ -168,9 +162,7 @@ theorem smoothUnitVector_translate (x : E) (hx : SmoothUnitVector ρ x) (b : Aˣ
     change IsUnit (((((1*b)⁻¹):Aˣ):A)*a*(b:A))
     exact (((1*b)⁻¹).isUnit.mul ha).mul b.isUnit
 
-/-- The translated genuine orbit jet is bounded by a polynomial of
-the unit norms. For a column unipotent the latter are linear in its
-coordinates, which supplies the required Schwartz-weighted estimates. -/
+/-- A polynomial bound for translated orbit jets from the genuine matrix sandwich. -/
 theorem norm_iteratedFDeriv_unitOrbit_translate_le
     (hnorm : ∀ a x,‖ρ a x‖=‖x‖)
     (x : E) (a b : Aˣ) (m : ℕ) :

@@ -7,10 +7,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 
 /-! # Smooth vectors near every vector for the actual finite-place action
 
-Compact-open averaging is performed in a complete normed space with
-a strongly continuous action. It remains in the closed linear span
-of the original local orbit, so all closed conditions at the other
-places are preserved.
+Compact-open averages approximate vectors and retain closed orbit conditions.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -22,9 +19,7 @@ variable {J E : Type*} [Group J] [TopologicalSpace J] [IsTopologicalGroup J]
   [T2Space J] [TotallyDisconnectedSpace J]
   [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- A strongly continuous genuine local representation admits compact-open
-averages arbitrarily near every vector, in the closed span of its own
-orbit. In particular the averaged vector is algebraically smooth. -/
+/-- Compact-open averaging approximates every vector smoothly in its closed local orbit span. -/
 theorem exists_compactOpen_average_near
     (ρ : J→*(E→L[ℂ] E)) (hρ : ∀ x,Continuous fun g=>ρ g x)
     (K : Subgroup J) (hKc : IsCompact (K:Set J)) (hKo : IsOpen (K:Set J))

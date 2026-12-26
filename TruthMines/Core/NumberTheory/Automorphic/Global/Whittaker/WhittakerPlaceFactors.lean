@@ -5,10 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.FiniteOr
 
 /-! # Closed simultaneous mirabolic multiplier relations at all places
 
-Every genuine local multiplier acts on all adelic arguments after the
-selected component is deleted. These relations are exact closed
-linear conditions, so they survive averaging and synthesis in every
-other place.
+Closed linear conditions on true outside-place bounded Whittaker evaluations.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -33,8 +30,7 @@ local notation "ρ" => boundedConstituentAction χ μ (Nat.succ_pos n) S hS
 /-- The true outside-of-v adelic evaluation domain. -/
 abbrev OutsidePlace (v : Place K) := {p : G // adelicGLEval (n+1) v p=1}
 
-/-- The whole vector-valued evaluation, not a choice at one adelic
-point. Its boundedness is inherited from the true Whittaker transform. -/
+/-- Bounded Whittaker evaluation on all outside-of-place arguments. -/
 def boundedWhittakerOutside (v : Place K) : B→L[ℂ](OutsidePlace (n:=n) v→ᵇℂ) :=
   (BoundedContinuousFunction.compContinuousCLM ℂ ℂ
       (⟨Subtype.val,continuous_subtype_val⟩ : C(OutsidePlace (n:=n) v,G))).comp
@@ -62,8 +58,7 @@ theorem boundedWhittakerOutside_unipotent (v : Place K) (u : Gn.N (n+1) v.Comple
   rw [smul_eq_mul]
   exact h
 
-/-- The actual multiplier relation on the local mirabolic is an
-intersection of kernels of continuous linear maps. -/
+/-- The local mirabolic multiplier relation as an intersection of closed kernels. -/
 def whittakerPlaceFactorClosed (v : Place K)
     (φ : mirabolicSubgroup (n+1) v.Completion→ℂ) : ClosedSubmodule ℂ B :=
   ⨅ (g : G) (_ : adelicGLEval (n+1) v g=1) (q : mirabolicSubgroup (n+1) v.Completion),

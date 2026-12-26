@@ -6,10 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.Mask
 
 /-! # Simultaneous all-place Whittaker factors and comparison
 
-The common-factor condition is preserved while the finite exceptional
-set is removed one place at a time. Equality on genuine adelic
-mirabolic points then follows by convergence of the actual
-restricted-product coordinate masks.
+Patch finite exceptional factors, then compare by native restricted-product convergence.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -44,9 +41,7 @@ def CommonPlaceFactors (s : Set (Place K)) (x₁ : B₁) (x₂ : B₂) : Prop :=
 
 include hS₁ hS₂ in
 set_option maxHeartbeats 1200000 in
-/-- Add a genuine local factor, retaining all existing common factors.
-The closed subspaces are formed from the actual previous multiplier
-conditions, not from an abstract restricted tensor product. -/
+/-- Insert a common local factor while preserving all previous closed relations. -/
 theorem exists_commonPlaceFactors_insert (s : Set (Place K)) (v : Place K)
     (x₁ : B₁) (x₂ : B₂) (hx : CommonPlaceFactors μ χ₁ χ₂ S₁ S₂ s x₁ x₂) :
     ∃ y₁ y₂,CommonPlaceFactors μ χ₁ χ₂ S₁ S₂ (insert v s) y₁ y₂ := by
@@ -184,9 +179,7 @@ private theorem adelicGLEval_mem_mirabolic (g : G) (hg : g∈mirabolicSubgroup (
 end TrueMasks
 
 set_option maxHeartbeats 900000 in
-/-- Common local multipliers determine the same restriction to the
-actual adelic mirabolic. The finite coordinate masks converge in its
-native restricted-product topology. -/
+/-- Common local factors determine equal mirabolic restrictions by actual restricted-product convergence. -/
 theorem commonPlaceFactors_eq_mirabolic (x₁ : B₁) (x₂ : B₂)
     (h : CommonPlaceFactors μ χ₁ χ₂ S₁ S₂ univ x₁ x₂)
     (g : G) (hg : g∈mirabolicSubgroup (n+1) (Adele K)) :

@@ -4,10 +4,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.BoundedC
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.WhittakerGenericity
 
 /-! # Genuine nonzero vectors for the bounded cuspidal representation
-Compact convolution first gives a bounded representative from the
-Petersson space. A second convolution makes its supremum-norm orbit
-continuous, retaining a nonzero vector and cofinite hyperspecial
-invariance.
+
+Construct a cofinite fixed nonzero genuine cusp seed by compact convolution.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -29,8 +27,7 @@ variable (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
 variable (hn : 0<n) (χ : Multiplicative ℝ→*Circle)
 
 set_option maxHeartbeats 900000 in
-/-- Actual bounded convolution realizes the same compact integrated action
-in the Petersson space, without altering the continuous function. -/
+/-- Bounded convolution realizes the same integrated Petersson action. -/
 theorem boundedCuspConvolution_toPetersson (T : RestrictedGLTest n K)
     (φ : boundedCusp n K) :
     boundedCuspToPetersson μ (boundedCuspConvolution μ T φ) =
@@ -65,8 +62,7 @@ private theorem compactCuspTest_mem_constituent (S : ClosedSubmodule ℂ (cuspHi
   exact hS g.val x hx
 
 set_option maxHeartbeats 1000000 in
-/-- Every nonzero closed invariant cuspidal summand contains a nonzero
-bounded representative of the fixed central character. -/
+/-- Every nonzero invariant cuspidal summand has a nonzero bounded fixed-character representative. -/
 theorem exists_boundedCusp_seed
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (S : ClosedSubmodule ℂ (cuspHilbert μ))
@@ -92,10 +88,7 @@ theorem exists_boundedCusp_seed
     rfl
   exact ⟨φ,f.property,he.symm ▸ (hvector ▸ hmem),he.symm ▸ (hvector ▸ hne)⟩
 
-/-- Actual nonzero strongly continuous bounded vectors in each constituent.
-The second test is an ordinary compact convolution of a bounded cusp
-function, so its norm-topology continuity does not assume a new axiom
-about the original Hilbert representation. -/
+/-- Nonzero strongly continuous bounded vectors in every nonzero actual constituent. -/
 theorem exists_boundedConstituent_seed
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (S : ClosedSubmodule ℂ (cuspHilbert μ))

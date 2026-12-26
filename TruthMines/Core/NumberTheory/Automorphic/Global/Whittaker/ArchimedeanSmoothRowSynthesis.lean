@@ -5,9 +5,7 @@ public import Mathlib.Topology.Algebra.Group.Units
 
 /-! # Smoothness of actual Archimedean column Fourier synthesis
 
-All derivative bounds come from the genuine unit-group matrix
-sandwich. Linear growth of a column unipotent and its inverse is
-absorbed by the Schwartz decay of every Fourier jet.
+Polynomial jet bounds and Schwartz decay yield smoothness of column synthesis.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -18,8 +16,7 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {X A E : Type*} [TopologicalSpace X] [NormedAddCommGroup A] [NormedSpace ℝ A]
   [FiniteDimensional ℝ A] [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Continuity of a family of multilinear maps on a finite-dimensional
-domain can be checked on its actual evaluations. -/
+/-- Continuity of multilinear families from evaluations on a finite-dimensional domain. -/
 theorem continuous_multilinear_fin_apply {m : ℕ} (f : X→A [×m]→L[ℝ] E)
     (h : ∀ w,Continuous fun x=>f x w) : Continuous f := by
   induction m with
@@ -84,10 +81,7 @@ local notation "Ω" => unitAlgebraDomain R
 
 include hρ hnorm hb in
 set_option maxHeartbeats 1200000 in
-/-- Fourier synthesis of a compact smooth orbit family is again a
-smooth vector when the translating units and their inverses have
-linear growth in the Fourier variable. This covers all actual
-last-column unipotents in the finite matrix algebra. -/
+/-- Column Fourier synthesis retains smoothness when units and inverses have linear growth. -/
 theorem smoothUnitVector_rowFourierSynthesis
     (C : ℝ) (hC : 0≤C)
     (hbound : ∀ u,‖(b u:R)‖≤C*(1+‖u‖))

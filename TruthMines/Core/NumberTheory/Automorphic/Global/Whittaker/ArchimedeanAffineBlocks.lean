@@ -7,10 +7,7 @@ public import Mathlib.Analysis.Normed.Ring.Units
 
 /-! # Actual upper-left block embeddings in an ambient unit algebra
 
-For local mirabolic induction we retain smoothness in the original
-ambient general linear group. The genuine upper-left block inclusions
-are affine-linear in matrix entries. Last-column units and their
-inverses therefore have linear growth in the additive coordinates.
+Native block embeddings are affine; column units and inverses grow linearly.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -23,9 +20,7 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {F R : Type*} [NormedField F] [NormedAlgebra ℝ F] [FiniteDimensional ℝ F]
   [NormedRing R] [NormedAlgebra ℝ R] [CompleteSpace R]
 
-/-- A map of the true matrix unit group into a real Banach algebra's
-unit group whose actual matrix-coordinate formula is affine. The
-identity map and all nested block inclusions have this property. -/
+/-- An affine matrix-coordinate map to an ambient Banach algebra unit group. -/
 structure AffineGLMap (m : ℕ) (F R : Type*) [NormedField F] [NormedAlgebra ℝ F]
     [FiniteDimensional ℝ F] [NormedRing R] [NormedAlgebra ℝ R] where
   action : Gn m F →* Rˣ
@@ -115,8 +110,7 @@ theorem AffineGLMap.column_val_eq {m : ℕ} (i : AffineGLMap (m+1) F R) (b : Fin
   simp only [ContinuousLinearMap.comp_apply]
   abel
 
-/-- Exact ambient continuity and linear norm growth of every last-column
-translate and its inverse, for any continuous-linear row coordinate map. -/
+/-- Continuous last-column units and inverses have linear coordinate growth. -/
 theorem AffineGLMap.column_growth {m : ℕ} {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V]
     (i : AffineGLMap (m+1) F R) (d : V→L[ℝ](Fin m→F)) :

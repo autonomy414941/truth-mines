@@ -3,9 +3,8 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.BoundedCuspidalRealization
 
 /-! # Continuous supremum-norm cuspidal realizations
-The right-continuous vectors in a bounded cusp constituent form an
-isometric Banach representation. Its Petersson image consists of actual
-continuous automorphic forms, not merely equivalence classes.
+
+Continuous supremum-norm vectors in a genuine fixed-character cusp constituent.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -123,8 +122,7 @@ def boundedFixed : ClosedSubmodule ℂ (boundedCusp n K) :=
 variable (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
 variable (hn : 0<n)
 
-/-- Bounded right-continuous cusp functions of one fixed split character
-whose Petersson classes belong to the actual chosen constituent. -/
+/-- The bounded continuous-orbit realization of a fixed-character Petersson constituent. -/
 def boundedConstituent (S : ClosedSubmodule ℂ (cuspHilbert μ)) :
     ClosedSubmodule ℂ (boundedCusp n K) :=
   (boundedFixed χ ⊓ ClosedSubmodule.comap (boundedCuspToPetersson μ) S) ⊓

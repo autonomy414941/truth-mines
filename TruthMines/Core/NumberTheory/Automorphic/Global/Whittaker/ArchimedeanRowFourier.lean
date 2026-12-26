@@ -5,11 +5,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-! # Fourier synthesis in a Banach representation
 
-A Schwartz family of actual vectors can be Fourier-synthesized with
-column translations. At a row whose evaluation transforms by its
-additive character, inversion recovers exactly the family at that row.
-The assertion is vector-valued, so it also preserves simultaneous
-tests in all remaining adelic variables.
+Vector-valued Fourier inversion recovers the correct row-character evaluation.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -46,8 +42,7 @@ theorem continuous_isometric_evaluation
     _ = dist (f u) (f u₀) + dist (ρ u (f u₀)) (ρ u₀ (f u₀)) := by rw [hdist]
     _ < ε := by linarith
 
-/-- Superpose all actual column translates with the Fourier transform
-of a vector-valued Schwartz family. -/
+/-- Fourier synthesis by genuine column translations of a Schwartz family. -/
 def rowFourierSynthesis (w : 𝓢(V,E)) : E :=
   ∫ u, ρ u ((𝓕 w) u)
 
@@ -60,9 +55,7 @@ theorem integrable_rowFourierSynthesis
     (continuous_isometric_evaluation ρ hρ hnorm (𝓕 w).continuous).aestronglyMeasurable
     (Filter.Eventually.of_forall fun u=>(hnorm u _).le)
 
-/-- Exact Fourier synthesis at every row. The character convention is
-that of the inverse transform with Euclidean self-dual Haar measure.
-No condition on injectivity of the bounded linear evaluation is needed. -/
+/-- Inverse Euclidean Fourier transformation recovers every covariant vector-valued row evaluation. -/
 theorem rowFourierSynthesis_evaluate
     (hρ : ∀ x : E, Continuous fun u=>ρ u x)
     (hnorm : ∀ u x, ‖ρ u x‖=‖x‖)

@@ -2,43 +2,21 @@
 module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ArchimedeanCompactOrbitFamily
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
 public import Mathlib.Topology.Algebra.Group.Units
 
 /-! # Smooth compact unit-group averaging of actual Banach vectors
 
-Compactly supported smooth matrix-coordinate functions give smooth
-vectors in every strongly continuous Banach representation of the
-true Archimedean general linear group. The averaged vector can be
-chosen arbitrarily close to the original vector, preserving every
-closed linear condition containing its local orbit.
+Compact smooth tests on units give dense smooth vectors and preserve closed orbit conditions.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 open Set Filter Topology MeasureTheory Function
 open scoped ContDiff Pointwise
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-section ClosedIntegral
-variable {Z E : Type*} [TopologicalSpace Z] [MeasurableSpace Z] [BorelSpace Z]
-  [SecondCountableTopology Z] {μ : Measure Z}
-  [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Integrate a genuinely continuous family in a closed subspace,
-using the complete subspace itself rather than a choice of projection. -/
-theorem continuous_integral_mem_closedSubmodule (S : ClosedSubmodule ℂ E)
-    {f : Z→E} (hf : Continuous f) (hi : Integrable f μ) (hmem : ∀ z,f z∈S) :
-    (∫ z,f z ∂μ)∈S := by
-  letI : CompleteSpace (S.toSubmodule) := S.isClosed.completeSpace_coe
-  let g (z : Z) : S := ⟨f z,hmem z⟩
-  have hc : Continuous g := hf.subtype_mk _
-  have hg : Integrable g μ := ⟨hc.aestronglyMeasurable,hi.hasFiniteIntegral⟩
-  have he : S.toSubmodule.subtypeL (∫ z,g z ∂μ)=(∫ z,f z ∂μ) :=
-    (S.toSubmodule.subtypeL.integral_comp_comm hg).symm
-  rw [←he]
-  exact (∫ z,g z ∂μ).property
-
-end ClosedIntegral
 
 variable {A E : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
   [FiniteDimensional ℝ A]
@@ -78,10 +56,7 @@ theorem integrable_compactUnitOrbitAverage (τ : A→ℝ)
 
 include hρ in
 set_option maxHeartbeats 900000 in
-/-- Smooth convolution is genuinely smooth in the whole native matrix
-unit chart. One moves the unit translation to the compact test by the
-Haar change of variables; no differentiability of the original vector
-is required. -/
+/-- Compact convolution is smooth by moving unit translations onto the test with Haar invariance. -/
 theorem smoothUnitVector_compactUnitOrbitAverage (τ : A→ℝ)
     (hτ : ContDiff ℝ ∞ τ) (hτc : HasCompactSupport τ) (hτΩ : tsupport τ⊆Ω) (x : E) :
     SmoothUnitVector ρ (compactUnitOrbitAverage ρ μ τ x) := by
@@ -152,9 +127,7 @@ theorem smoothUnitVector_compactUnitOrbitAverage (τ : A→ℝ)
 
 include hρ μ in
 set_option maxHeartbeats 900000 in
-/-- Smooth vectors are dense in the actual unit-algebra Banach action,
-and the compact averaging construction retains every closed
-subspace containing the original local orbit. -/
+/-- Smooth vectors are dense by compact averaging, preserving closed orbit conditions. -/
 theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
     ∃ y : E,SmoothUnitVector ρ y ∧ ‖y-x‖<ε ∧
       ∀ S : ClosedSubmodule ℂ E,(∀ g,ρ g x∈S)→y∈S := by
@@ -229,8 +202,8 @@ theorem exists_smoothUnitVector_near (x : E) {ε : ℝ} (hε : 0<ε) :
       _<ε := by linarith
   refine ⟨y,hy,hclose,fun S hS=>S.smul_mem _ ?_⟩
   change (∫ g,τ g.val • ρ g x ∂μ)∈S
-  exact continuous_integral_mem_closedSubmodule S
-    (ht.smul (hρ x)) hi (fun g=>S.smul_mem (τ g.val:ℂ) (hS g))
+  have hconv : Convex ℝ (S : Set E) := (S.toSubmodule.restrictScalars ℝ).convex
+  exact hconv.integral_mem S.isClosed (Eventually.of_forall fun g=>S.smul_mem (τ g.val:ℂ) (hS g)) hi
 
 /-- Density of smooth vectors is independent of a chosen Haar normalization. -/
 theorem exists_smoothUnitVector_near_canonical

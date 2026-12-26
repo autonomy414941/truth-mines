@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.BoundedC
 
 /-! # Smoothing in the supremum-norm cuspidal realization
 
-The genuine compact convolution of a bounded cusp function has a
-continuous orbit for the supremum norm. Double compact convolution
-therefore realizes every nonzero constituent in the Banach space.
+Actual compact convolution moves Hilbert cusp vectors into the bounded realization.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -121,8 +119,7 @@ theorem norm_boundedCuspConvolution_shift_le (T : RestrictedGLTest n K)
     rw [←sub_mul,norm_mul]
     exact mul_le_mul_of_nonneg_left (φ.val.norm_coe_le_norm _) (norm_nonneg _)
 
-/-- The smoothed bounded cusp function has a continuous norm-one orbit
-in the supremum norm, not just the Petersson topology. -/
+/-- The smoothed cusp has a continuous norm-one orbit in supremum norm. -/
 theorem continuous_normOne_orbit_boundedCuspConvolution (T : RestrictedGLTest n K)
     (φ : boundedCusp n K) :
     Continuous fun k : H=>boundedCuspRightAction n K k.val (boundedCuspConvolution μ T φ) := by
@@ -160,8 +157,7 @@ theorem continuous_normOne_orbit_boundedCuspConvolution (T : RestrictedGLTest n 
   rw [he] at hc
   exact hc
 
-/-- The ordinary compact test retains right hyperspecial invariance at
-all but finitely many finite places. -/
+/-- Compact tests preserve hyperspecial invariance at cofinite finite places. -/
 theorem boundedCuspConvolution_cofinite_fixed (T : RestrictedGLTest n K)
     (φ : boundedCusp n K) :
     ∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup n v,
