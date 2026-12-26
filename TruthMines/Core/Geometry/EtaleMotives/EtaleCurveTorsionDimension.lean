@@ -231,7 +231,10 @@ private theorem integralAlgebraicCurveHighCohomology [IsIntegral X]
   by_cases hzero : krullDim X ≤ 0
   · have hx (x : X) : x = genericPoint X := by
       have hle : x ≤ genericPoint X := Scheme.le_iff_specializes.mpr (genericPoint_specializes x)
-      exact le_antisymm hle ((Order.krullDim_nonpos_iff_forall_isMax.mp hzero x) hle)
+      have hge : genericPoint X ≤ x :=
+        (Order.krullDim_nonpos_iff_forall_isMax.mp hzero x) hle
+      exact ((Scheme.le_iff_specializes.mp hge).antisymm
+        (Scheme.le_iff_specializes.mp hle)).eq
     have hclosed : IsClosed ({genericPoint X} : Set X) := by
       have he : ({genericPoint X} : Set X) = Set.univ :=
         Set.eq_univ_iff_forall.mpr (fun x => hx x)
@@ -421,9 +424,14 @@ private theorem noetherianFiniteTypeCurveTorsionCohomologicalDimension
   letI : LocallyOfFiniteType (g ≫ f) := inferInstance
   letI : QuasiCompact (g ≫ f) := inferInstance
   have hdim : krullDim W.carrier ≤ 1 := (Order.krullDim_le_of_strictMono g
-    (fun a b h => lt_of_le_of_ne (Scheme.le_iff_specializes.mpr
-      ((Scheme.le_iff_specializes.mp h.le).map g.continuous))
-      (fun e => h.ne (g.isClosedEmbedding.injective e)))).trans hd
+    (fun a b h => by
+      have hle : g a ≤ g b := Scheme.le_iff_specializes.mpr
+        ((Scheme.le_iff_specializes.mp h.le).map g.continuous)
+      apply lt_of_le_not_ge hle
+      intro hge
+      exact h.ne (g.isClosedEmbedding.injective
+        ((Scheme.le_iff_specializes.mp hge).antisymm
+          (Scheme.le_iff_specializes.mp hle)).eq))).trans hd
   let F' := (etaleInverseImage g Ab.{0}).obj F
   letI := integralAlgebraicCurveHighCohomology (g ≫ f) hdim F' (inverseImage_torsion g hF) n
   exact (closedCohomologyEquiv g F' (n+3)).injective.subsingleton
