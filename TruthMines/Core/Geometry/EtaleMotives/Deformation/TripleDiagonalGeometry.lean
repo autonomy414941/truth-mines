@@ -29,6 +29,11 @@ local notation "iJ" => Scheme.IdealSheafData.subschemeι (J)
 local notation "iI" => Scheme.IdealSheafData.subschemeι (I)
 local notation "m" => ChangeAmbient.centerMap (p12) (I)
 
+/-- Fix one witness for the triple product used in all Chow families.  Shared
+instances keep the coercions of additive maps on quotient groups small. -/
+theorem tripleProductNoetherian [LocallyOfFiniteType s] [QuasiCompact s] :
+    AlgebraicGeometry.IsNoetherian (W) := noetherianOverField ((p12) ≫ (t))
+
 /-- Projection to coordinates one and three. -/
 def tripleFirstThird : (W) ⟶ (P) :=
   pullback.lift ((p12)≫(F)) (p3) (by rw [Category.assoc]; exact pullback.condition)
@@ -44,6 +49,8 @@ def tripleFlip : (W) ⟶ (W) := pullback.lift (tripleFirstThird s) ((p12)≫(G))
   apply pullback.hom_ext <;> simp
 @[reassoc (attr := simp)] theorem tripleFlip_sq : tripleFlip s ≫ tripleFlip s = 𝟙 (W) := by
   apply pullback.hom_ext <;> simp
+theorem tripleFlip_overField : tripleFlip s ≫ ((p12) ≫ (t)) = (p12) ≫ (t) := by simp
+
 def tripleFlipIso : (W) ≅ (W) where
   hom := tripleFlip s
   inv := tripleFlip s

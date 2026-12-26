@@ -33,8 +33,8 @@ private theorem common_flip :
   exact pullback.condition_assoc _
 variable (d : ℕ) [SmoothOfRelativeDimension d s] [LocallyOfFiniteType s] [QuasiCompact s]
   [AlgebraicGeometry.IsNoetherian X]
-local instance towerSqNoeth : AlgebraicGeometry.IsNoetherian (XX) := noetherianOverField (t)
-local instance towerTripleNoeth : AlgebraicGeometry.IsNoetherian (pullback (t) s) := noetherianOverField (w)
+attribute [local instance] squareNoetherian
+attribute [local instance] tripleProductNoetherian
 local instance towerCommonNoeth : AlgebraicGeometry.IsNoetherian (pullback (iA) (iB)) := noetherian_of_immersion (pullback.fst (iA) (iB))
 local instance towerOtherCommonNoeth : AlgebraicGeometry.IsNoetherian (pullback (iB) (iA)) := noetherian_of_immersion (pullback.fst (iB) (iA))
 local notation "R" => locallyRegularSequence_diagonal s d

@@ -65,7 +65,7 @@ theorem commonDiagIso_over : (commonDiagIso s f g).hom ≫ s = pullback.fst (iA)
 variable [AlgebraicGeometry.IsNoetherian W] [LocallyOfFiniteType w] [QuasiCompact w] [IsSeparated w]
 variable (d : ℕ) [SmoothOfRelativeDimension d s] [LocallyOfFiniteType s] [QuasiCompact s]
   [AlgebraicGeometry.IsNoetherian X]
-local instance orderedSquareNoeth : AlgebraicGeometry.IsNoetherian (P) := noetherianOverField (sP)
+attribute [local instance] squareNoetherian
 local instance orderedCommonNoeth : AlgebraicGeometry.IsNoetherian (pullback (iA) (iB)) := noetherian_of_immersion (pullback.fst (iA) (iB))
 local notation "R" => locallyRegularSequence_diagonal s d
 private def lastCentreIso := asIso (m) ≪≫ (asIso (δ).toImage).symm

@@ -50,8 +50,8 @@ private theorem pushCycle_inj {A B : Scheme.{u}} [CompactSpace A] [CompactSpace 
   exact (cycleExtend_apply_image _ _ w).symm.trans ((congrArg (fun z : AlgebraicCycle B ℤ ↦ z (i w)) h).trans
     (cycleExtend_apply_image _ _ w))
 variable [LocallyOfFiniteType s] [QuasiCompact s] [AlgebraicGeometry.IsNoetherian X]
-local instance swapPairNoeth : AlgebraicGeometry.IsNoetherian (XX) := noetherianOverField (t)
-local instance swapTripleNoeth : AlgebraicGeometry.IsNoetherian (W) := noetherianOverField (pullback.fst (t) s ≫ (t))
+attribute [local instance] squareNoetherian
+attribute [local instance] tripleProductNoetherian
 local instance swapRightNoeth : AlgebraicGeometry.IsNoetherian (W') := noetherianOverField (pullback.fst s (t) ≫ s)
 private instance switchRightClosed : IsClosedImmersion (b) := MorphismProperty.pullbackMap
   (P := (@IsClosedImmersion : MorphismProperty Scheme.{u})) (inferInstanceAs (IsClosedImmersion (𝟙 X)))
@@ -77,7 +77,7 @@ theorem chowExterior_last_swap (p q r i j n : ℤ)
     (hi : i=p+q) (hj : j=p+r) (hn : n=i+r) (hn' : n=j+q)
     (x : ChowGroup (.ofField s) p) (y : ChowGroup (.ofField s) q) (z : ChowGroup (.ofField s) r) :
     properChowPushOver (tripleFlip s) (pullback.fst (t) s≫(t)) (pullback.fst (t) s≫(t))
-      (by simp) n (exteriorAtField (t) s i r n hn (exteriorAtField s s p q i hi x y) z) =
+      (tripleFlip_overField s) n (exteriorAtField (t) s i r n hn (exteriorAtField s s p q i hi x y) z) =
     exteriorAtField (t) s j q n hn' (exteriorAtField s s p r j hj x z) y := by
   subst i
   subst j
