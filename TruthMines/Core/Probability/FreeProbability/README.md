@@ -817,3 +817,37 @@ full-rank reference projections.
 
 No large-dimension limit, edge universality or physical mass-gap
 claim is made.
+
+### Finite complex Jacobi determinantal ensemble
+
+[JacobiKernel.lean](JacobiKernel.lean) and
+[JacobiOrthogonality.lean](../JacobiOrthogonality.lean) formalize the finite
+Jacobi orthogonal-polynomial ensemble, in the shifted interval convention.
+References: Szegő, *Orthogonal Polynomials*, 4th ed., formula (4.5.2);
+[NIST DLMF §18.3](https://dlmf.nist.gov/18.3), [§18.5(ii)](https://dlmf.nist.gov/18.5#ii),
+[§18.2(v), formulas 18.2.15–17](https://dlmf.nist.gov/18.2#v);
+Collins, *Product of random projections, Jacobi ensembles and universality
+problems arising from free probability*, §3.3.1 and §3.3.3, especially
+equation (11) ([arXiv:math/0406560](https://arxiv.org/abs/math/0406560)).
+
+* `jacobiPoly_rodrigues`, `jacobiPoly_monic`, `jacobi_orthogonal`, and
+  `jacobiNorm_eq_beta` give the genuine monic shifted Jacobi polynomials
+  at every degree and every positive real shape pair `a,b`, for the actual
+  Mathlib beta probability with density proportional to
+  `x^(a-1)*(1-x)^(b-1)` on `(0,1)`. The normalized Rodrigues identity
+  is valid throughout that open interval, and the norm formula uses the
+  beta-function ratio and the exact leading factor.
+* `jacobiNormalizer_eq_norms` and `jacobiEigenvalueLaw_eq_projection`
+  identify the already-established joint eigenvalue measure of the
+  complex matrix beta ensemble with the finite projection DPP, and
+  agree with its exact Selberg normalizer.
+* `jacobiKernel_CD`, `jacobiKernel_CD_div`, and
+  `jacobiLebesgueKernel_CD` prove Christoffel–Darboux (the multiplied
+  version remains valid at coincident arguments), and
+  `jacobiKernel_reproduce` proves the projection property.
+* `jacobi_factorialMeasure_lebesgue_all` gives the actual factorial
+  correlation measure, at every order including orders above the rank,
+  using the determinant of the beta-density-weighted kernel against
+  Lebesgue measure. `jacobiEigenvalueLaw_gap` gives the finite Gram
+  determinant for avoidance of any Borel set. These are finite-rank
+  identities, not asymptotic universality claims.
