@@ -1,20 +1,20 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[left=24mm,right=24mm,top=22mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
 \definecolor{pine}{HTML}{104F5C}
 \definecolor{blue}{HTML}{176A89}
 \definecolor{gray}{HTML}{536370}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Short hybrid second moments for Hecke characters}}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Sub-Weyl bounds for periodic twists over the field of discriminant eight}}
 \newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
-\setlength{\parskip}{2.1pt}
+\setlength{\parskip}{3.6pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
 \rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
-\lfoot{\color{gray}\small\sffamily Hecke characters\enspace / \enspace Short second moments}
+\lfoot{\color{gray}\small\sffamily Hecke characters\enspace / \enspace Periodic twists}
 \rfoot{\color{pine}\sffamily\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
@@ -26,222 +26,238 @@
 \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt}
 \setlength{\belowdisplayshortskip}{5pt}
-{\color{pine}\LARGE\bfseries Short hybrid second moments for Hecke characters\par}
+{\color{pine}\LARGE\bfseries Sub-Weyl bounds for periodic twists over the field of discriminant eight\par}
 \vspace{2mm}
-\textbf{Abstract.} Over any fixed number field we obtain a second moment over conductors dividing an arbitrary ideal and independently moving archimedean parameters in a box. The two terms are the volume of the family and a power of the largest analytic conductor. The latter exponent can be taken strictly below \(1/3\). In particular, at a fixed archimedean type there is a sub-Weyl bound for the Euclidean norm of a whole vector of ray twists when the norm of the finite modulus is small enough. The first differencing step absorbs the full residue norm and the width of the archimedean box together. We also prove a version for arbitrary periodic coefficients in the field of discriminant eight.
+\textbf{Abstract.} We prove a hybrid sub-Weyl bound for powers of an infinite-order Hecke character over \(\mathbb Q(\sqrt2)\), with arbitrary unit-invariant periodic coefficients. For the norm \(Q\) of the period ideal and joint conductor parameter \(C\) the bound is \((\sqrt Q+C^{335509/2039436})C^\varepsilon\) times the root mean square of the coefficients. At fixed power and height it bounds the Euclidean norm over all ordinary ray twists at once. A difference along a sublattice absorbs the full residue norm at the first step. The integrality of the norm of a difference guarantees enough remaining frequency for all later steps. We construct the entire continuation directly. The theorem, including absolute convergence over all ideals, is proved in Lean.
 
-\subsection*{\color{pine}1. Statements}\label{statements}
+\subsection*{\color{pine}1. The family and the theorem}\label{the-family-and-the-theorem}
 
-Let \(K\) be a fixed number field. For a unitary Hecke character use the archimedean factors \(\operatorname{sgn}(x)^{k_v}|x|^{i\tau_v}\) with \(k_v\in\{0,1\}\) at real places and \((z/|z|)^{k_v}|z|^{2i\tau_v}\) at complex places, with \(k_v\in\mathbb Z\) there. A vertical shift is absorbed into the character. Use ordinary moduli in these formulas. Fix a nonzero integral ideal \(\mathfrak q\), \(Q=N\mathfrak q\). Put \(d_v=[K_v:\mathbb R]\). Use a real coordinate \(\tau_v\) at a real place and the two coordinates \((\tau_v,k_v)\) at a complex place. Real signs are unrestricted. At each place take a box of side \(2W_v\), \(W_v\ge1\), centered at any point \(c_v\) in the corresponding space. Set \[
- H=\prod_{v\mid\infty}(2+\|c_v\|+W_v)^{d_v},\qquad
- W=\prod_{v\mid\infty} W_v^{d_v},\qquad C=QH.
-\] Let \(\mathcal X\) be any finite list of the characters with finite conductor dividing \(\mathfrak q\), archimedean parameters in the box and nontrivial restriction to the norm-one idele classes. Require the following separation. For each fixed finite character on \(\prod_{v<\infty}\mathcal O_v^\times\), each unit box in the archimedean coordinates contains at most \(B\) members, with repetitions counted. For a family taken modulo norm twists with \(1\)-separated vertical ordinates within each class, \(B=O_K(1)\) suffices. Indeed for equal finite character and real signs, the log-unit relations put the differences of the real parameters, with the local degrees as weights, in the dual unit lattice modulo the norm direction when the integral angular parameters agree. The unit theorem bounds the number of these differences projected transversally to the norm direction in a bounded box. There are at most the class number of extensions for given local data.
+Let \(d=\sqrt2\), \(\lambda=1+d\), \(\mathcal O=\mathbb Z[d]\) and \(\kappa_j=\pi j/\log\lambda\). For \(z=m+nd\in\mathcal O\) write \(x(z)=m+nd\) and \(y(z)=m-nd\) for the two real embeddings. We use the unramified unitary character \[
+ \psi((z))=\exp\!\left(i\kappa_1\log |x(z)/y(z)|\right),\qquad z\ne0.
+ \tag{1}
+\] Write \((z)\) for the ideal generated by \(z\), \(N\mathfrak a=\#(\mathcal O/\mathfrak a)\) for a nonzero ideal and \(Q=N\mathfrak q\) for an arbitrary nonzero integral modulus. Take any \(c:\mathcal O/\mathfrak q\to\mathbb C\) satisfying \(c(vz)=c(z)\) for every unit \(v\in\mathcal O^\times\). We use the same symbol for the periodic function on \(\mathcal O\). With each nonzero integral ideal occurring once, put \[
+ L_{c,j}(s)=\sum_{\mathfrak a=(z)\ne0} c(z)\psi(\mathfrak a)^j\,(N\mathfrak a)^{-s},
+ \qquad j\in\mathbb Z\setminus\{0\},\qquad \Re s>1 .
+ \tag{2}
+\] Use the complete residue norm and joint parameter \[
+ \|c\|^2=Q^{-1}\sum_{r\bmod\mathfrak q}|c(r)|^2,\qquad
+ C=Q(2+|\kappa_j-t|)(2+|-\kappa_j-t|).
+\] The parameter \(C\) uses the prescribed period, which can be larger than the conductor for a multiplicative twist.
 
-Use a word \(w\) in the two operations \[
- A(k,l)=\left(\frac{k}{2(1+k)},\frac{1+k+l}{2(1+k)}\right),
- \qquad B(k,l)=(l-1/2,k+1/2)
-\] on \((0,1)\), with final pair \((k_w,l_w)\). Write \(\delta_w=(k_w+l_w)/2-1/4\). In the operation notation the outermost letter acts last. We may take it to be \(A\), since an outer \(B\) leaves \(\delta\) unchanged and \(\delta_{A(0,1)}=1/4\).
-
-\textbf{Theorem 1.} For each such fixed word and every \(\varepsilon>0\), \[
- \boxed{\displaystyle
- \sum_{\chi\in\mathcal X}|L(1/2,\chi)|^2
- \ll_{K,w,B,\varepsilon} (QW+C^{2\delta_w})C^\varepsilon .} \tag{1}
-\] These are primitive functions including their finite Euler factors. The same estimate holds after removing all factors above \(\mathfrak q\), by \(\prod_{\mathfrak p\mid\mathfrak q}(1+(N\mathfrak p)^{-1/2})=Q^{o(1)}\). All signs, conductors, even of large prime factors, and transition ranges are permitted. The constants are independent of the centers.
-
-The Phillips word \(ABAAABAABAAB\) gives \(\delta_w=229/1392=1/6-1/464\). The word \(ABAAABAABABABAABABABAABAAAB\) gives \(\delta_w=335509/2039436\). In particular the following conclusions hold.
-
-\begin{itemize}
-\tightlist
-\item
-  There is a bound of size \(QW C^\varepsilon\) throughout \(QW\ge C^{335509/1019718}\). No smoothing or averaging over moduli is required.
-\item
-  At \(W=1\) we obtain \(\sqrt Q+C^{335509/2039436}\) times \(O(C^\varepsilon)\) for the Euclidean norm of the vector. Thus if \(Q\le C^\eta\) for a fixed \(\eta<1/3\) we save a fixed power over the \textbf{individual} Weyl bound even for this norm.
-\item
-  The modulus may consist of a single large prime. No restriction on the radical is used. For an individual function in a range with much larger \(Q\), (1) alone may be weaker than convexity.
-\end{itemize}
-
-The following version does not require multiplicative weights. Let \(R=\mathbb Z[\sqrt2]\), \(u=1+\sqrt2\), \(\lambda=\pi/\log u\). For nonzero integral ideals let \(\psi((z))=\exp(i\lambda\log|z/z'|)\), where \(z'\) is conjugation. This ring is Euclidean for the absolute norm by rounding the coefficients in the real basis \(1,\sqrt2\) to the nearest integers. The error has absolute norm at most \(1/2\). Its units are \(\pm u^n\) since there is no unit with first embedding in \((1,u)\), as is seen by bounding both coefficients using the conjugate. Thus \(\psi\) is well-defined. Two ideals above seven distinguish all its positive powers. Equality at exponent \(j>0\) would give \(((3+\sqrt2)/(3-\sqrt2))^j=u^n\), impossible by the valuations above seven.
-
-Take any nonzero ideal \(\mathfrak q\) of \(R\), \(Q=[R:\mathfrak q]\). For an arbitrary complex function \(a\) on \(R/\mathfrak q\) invariant under all units, set \[
- \|a\|_{\rm av}^2=Q^{-1}\sum_{x\bmod\mathfrak q}|a(x)|^2,\qquad
- L_{a,j}(s)=\sum_{I=(z)\ne0} a(z)\psi(I)^j [R:I]^{-s}
- \quad(\Re s>1).
-\] Each ideal occurs once. The value at residue zero is arbitrary.
-
-\textbf{Theorem 2.} For every integer \(j\ne0\) this series has an entire continuation. Uniformly for \(j\ne0\), \(t\in\mathbb R\), set \(H=(2+|\lambda j-t|)(2+|-\lambda j-t|)\). Then \[
- \boxed{\displaystyle
- |L_{a,j}(1/2+it)|\ll_{w,\varepsilon}
- \|a\|_{\rm av}\left(\sqrt Q+(QH)^{\delta_w}\right)(QH)^\varepsilon .} \tag{2}
-\] Equivalently the sum of squared absolute values over \textbf{any orthonormal basis} of unit-invariant functions for this normalized inner product is bounded by \(O((Q+(QH)^{2\delta_w})(QH)^\varepsilon)\). This follows by finite-dimensional Hilbert duality and linearity, first on the half-plane of convergence and then everywhere. For example, take all multiplicative ray characters extended by zero on nonunits of the residue ring. Here the real signs are trivial, so these are characters of the residue unit group trivial on global units. They are orthogonal of norm at most one. Conversely the functions supported on single unit orbits, normalized individually, give a different basis including all nonunit classes.
-
-\subsubsection*{\color{blue}Previous work}\label{previous-work}
-
-Compare Söhne \cite[p.~227]{S}, as given by Wu \cite[p.~3]{W}, and Balkanova, Frolenkov and Wu \cite[Theorem 1.1]{BFW}. Their individual bounds have exponent \(1/6\) for fixed finite conductor in this application. For the numerical processes see Milićević \cite[§§4--6]{Mi} in the prime power Dirichlet aspect. We use no special Riemann hypothesis and make no priority claim on characters already covered by one. The nonalgebraic case is essential here.
-
-For real quadratic fields Feng \cite[Theorem 1.1]{F} proves the hybrid mean value bound \(N(N+\sqrt{D}\,Q U T)\) up to subpower factors for general divisor-bounded coefficients in an ideal norm interval of length comparable with \(N\). It allows separated ordinates. Its uniformity in the discriminant \(D\) is not asserted here. For coefficients normalized by \(N^{-1/2}\) and \(N\) near the square root of the analytic conductor the \(N\) term after normalization can exceed \(C^{2\delta_w}\) by a power. The present result uses the specific coefficients of the Hecke series, or the complete residue norm in (2), and estimates translated parameter boxes. For instance even at \(Q=1\) and a single high real quadratic power the two types of bounds differ.
-
-\subsection*{\color{pine}2. An archimedean estimate}\label{an-archimedean-estimate}
-
-Write \(|x|_v\) for the normalized absolute value, in particular the \textbf{square} of ordinary modulus at a complex place. Use the standard trace character \(e_v\) and self-dual measures on \(K_v\), with \(\prod e_v\) trivial on \(K\). Fourier transform uses the negative sign. At infinity one can take \(e_v(z)=\exp(2\pi i\operatorname{Tr}_{K_v/\mathbb R} z)\), reversing the finite sign accordingly. For an idele \(b\) write \(M=\prod_v |b_v|_v\). Consider sums \[
- S=\sum_{x\in K}\prod_v w_v(x/b_v).
+\textbf{Theorem.} The rule (1) defines a multiplicative character of the nonzero ideals of \(\mathcal O\). There are two ideals of norm seven at which its values have distinct \(n\)th powers for every \(n\ge1\). The series (2) converges absolutely on the displayed half-plane and extends to an entire function. Starting from \((0,1)\) apply any fixed finite word in \[
+ A(k,l)=\left(\frac{k}{2(1+k)},\frac{1+k+l}{2(1+k)}\right),\qquad
+ B(k,l)=(l-1/2,k+1/2).
  \tag{3}
-\] The windows at infinity are smooth and compactly supported. At finite places they are locally constant with compact support and at almost every place they equal \(1_{\mathcal O_v}\). With these conventions Poisson summation gives exactly \[
- S=M\sum_{\xi\in K}\prod_v\widehat w_v(b_v\xi).
+\] Let \(\theta=(k+l)/2-1/4\) for the resulting pair. For every \(\varepsilon>0\) there is a constant \(D\) depending only on the word and \(\varepsilon\) such that \[
+ |L_{c,j}(1/2+it)|\le\|c\|\,D(\sqrt Q+C^\theta)C^\varepsilon,\qquad
+ \sum_i|L_{c_i,j}(1/2+it)|^2\le D^2(\sqrt Q+C^\theta)^2 C^{2\varepsilon}
  \tag{4}
-\] The same formula allows translates and linear characters of the local variables.
+\] for every nonzero integer \(j\), every real \(t\) and every modulus. The list \((c_i)\) can be any finite orthogonal list of unit-invariant coefficients for the same modulus, with \(\|c_i\|\le1\).
 
-A product of intervals, disks and finite balls of volume \(V\), with arbitrary centers, contains \(O_K(1+V)\) diagonal points. Indeed the product of the normalized sizes of the factors is comparable to \(V\), uniformly at the variable finite places. If necessary subdivide one archimedean factor into \(O_K(1+V)\) pieces until the product of the normalized diameters is strictly less than one. Two distinct points in one piece would contradict the product formula. Conversely some translate contains at least \(V\) points by integration over the compact quotient of volume one. In the latter assertion only the resulting pairwise differences will be used.
+In particular one can sum over all multiplicative characters of the residue unit group trivial on global units, extended by zero on nonunits. These are the ordinary ray characters. Their orthogonality follows by summing the quotient character. The bound includes imprimitive twists with the Euler factors at all primes dividing \(\mathfrak q\) removed. The first inequality in (4) also includes coefficients supported on nonunit classes. The trivial modulus and the constant one give the original \(L\)-functions without any factors removed.
 
-Take logarithms to base \(X\to\infty\) on any sequence, using upper exponents (limsups of logarithms of absolute values) for bounds. All volume and frequency parameters and their reciprocals have at most polynomial size. Pass freely to subsequences where bounded logarithmic lengths converge, beginning with a subsequence realizing any proposed violation by a fixed power. The cost of selecting a largest one of \(X^{o(1)}\) terms is negligible in exponents. A bound on every such sequence proves the corresponding uniform bound with \(X^\varepsilon\) loss.
+\textbf{Comparison.} The two ideals in the theorem show that the powers are distinct even modulo all norm twists. The infinity type is nonalgebraic and conjugation over \(\mathbb Q\) takes \(\psi\) to its inverse. We allow all heights, including the two transitions \(t=\pm\kappa_j\). For the family with trivial modulus Söhne \cite[p.~227]{S}, in the formulation in \cite[p.~3]{W}, gives exponent \(1/6\). Theorem 1.1 of Balkanova, Frolenkov and Wu \cite{BFW} gives the same exponent for cube-free conductors over totally real fields. We keep the field fixed.
 
-Here first take \(w_v={\bf1}_{\mathcal O_v}\) at every finite place, with arbitrary idele scales, so the primal lattice runs over a fractional ideal. Put \[
- m=\lim\log_X M,\qquad t=\lim\log_X\prod_{v\mid\infty}T_v .
-\] The different only changes local dual scales by fixed factors.
+Words act from right to left. The Phillips word \(ABA^3BA^2BA^2B\) gives \((97/696,480/696)\) and exponent \(229/1392=1/6-1/464\). The word \[
+ \mathtt{ABAAABAABABABAABABABAABAAAB}
+\] gives \(335509/2039436<229/1392\). Both computations use exact rational arithmetic in the companion Lean file. The numerical processes are classical. See Milićević \cite[§6, following (60)]{Mi} for the Phillips computation and the optimization by Rankin, and \cite[Theorems 1 and 2]{Mi} for an application to Dirichlet characters of prime-power conductor. For \(Q\le C^\alpha\) with \textbf{any fixed \(\alpha<1/3\)}, (4) saves a fixed power over \(C^{1/6}\) even for the Euclidean norm of the twists. If \(Q\ge C^{335509/1019718}\) the sum of squares is \(O_\varepsilon(Q C^\varepsilon)\), after adjusting \(\varepsilon\). For large \(Q\) the estimate can be weak as an individual bound.
 
-At infinity the type of a phase is a positive rational \(y=a/b_0\) in lowest terms, initially \(1\). On going inward through \(A\) replace \(y\) by \(y+1\), and through \(B\) replace \(y\) by \(1/y\). These updates specify derivative shapes. At oscillating places the local window is \[
- w(x)=u(x)e_v(\lambda f(x)), \qquad T_v=|\lambda|_v.
-\] A constant in the phase is immaterial. The two normalized operations we need are \[
- f_h(x)=\frac{f(x+h)-f(x)}h,\qquad
- g(z)=f(x(z))-zx(z),\quad f'(x(z))=z .
+For comparison with mean values, Feng \cite[Theorem 1.1]{F} treats general divisor-bounded coefficients in real quadratic fields with discriminant uniformity. In that hybrid large sieve the normalized length term for a dyadic sum of length \(C^{1/2}\) is \(C^{1/2}\), whereas the second term here is \(C^{335509/1019718}\). The structured coefficients in (2) and their complete residue norm are essential.
+
+\subsection*{\color{pine}2. The arithmetic normalization}\label{the-arithmetic-normalization}
+
+For clarity, \(\mathcal O\) is the full ring of integers. An integral element \(a+bd\), \(a,b\in\mathbb Q\), has \(2a,a^2-2b^2\in\mathbb Z\), so \(8b^2\in\mathbb Z\) and \(2b\in\mathbb Z\). Reduction of \((2a)^2-2(2b)^2\) modulo four gives \(a,b\in\mathbb Z\). The determinant of multiplication by \(z\) in the basis \((1,d)\) gives \(N(z)=|x(z)y(z)|\) for \(z\ne0\), where \(N(z)\) denotes the ideal norm. Rounding both rational coefficients of a quotient to nearest integers gives an error of absolute field norm at most \(1/2\). Thus the ring is norm Euclidean. An element of least positive absolute norm in any nonzero ideal generates it.
+
+Every nonzero ideal has a unique generator with \[
+ \lambda^{-1}\le x(z)<1 .
  \tag{5}
-\] The new phase multipliers are \(\lambda h\) and \(\lambda\), respectively. Complex derivatives in this section are holomorphic derivatives, with the trace taken only in the additive character.
+\] Indeed one can adjust the sign and multiply by powers of the unit \(\lambda\). For uniqueness a ratio of such generators is a unit with first embedding \(r\in(\lambda^{-1},\lambda)\). Its other embedding has modulus \(1/r\). Since \(r+1/r<2d\), the coefficient of \(d\) has modulus less than one, so the ratio is one. This also proves that all units are generated by \(-1,\lambda\). These units leave the right side of (1) unchanged, because the second embedding of \(\lambda\) has modulus \(\lambda^{-1}\) and \(2\kappa_1\log\lambda=2\pi\). Multiplicativity follows.
 
-At a place with \(\lim\log_X T_v>0\) use a sufficiently small fixed ball with closure in the nonzero elements. On a neighborhood of this ball the derivatives \(f'\) converge analytically to a branch of \(c x^{-y}\), \(c\ne0\). We mean uniform holomorphic convergence on a slightly larger disk, using complexification at real places. The smooth amplitudes have compact support and subpower bounds on all fixed derivatives. At the other archimedean places use \(T_v=1\) and just such an amplitude, allowed to meet zero. A phase with subpower parameter and bounded derivatives can be absorbed in the amplitude. We allow finite subdivisions of charts. If \(0\ne h\to0\), the derivative of the normalized difference in (5) tends to \(-cyx^{-y-1}\). An inverse in the second operation exists on smaller charts with limiting derivative for the new phase equal to a constant times a branch of \(z^{-1/y}\), by the inverse function theorem. The new types are positive at every step.
+For the two ideals take \((3+d)\) and \((3-d)\). Both have norm seven. Equality of the \(n\)th powers in (1) would imply \[
+ (3+d)^n=(3-d)^n\lambda^a,\qquad a\in\mathbb Z.
+\] Reduce in \(\mathcal O\) modulo the map \(d\mapsto3\) into \(\mathbb F_7\). The left side is \(6^n\) and the right side vanishes for \(n\ge1\). This proves the separation assertion.
 
-Here and below the Fourier transform at a growing place has the following form, with finitely many branches and the initial ball subdivided if needed: \[
- \widehat w(\lambda z)=T_v^{-1/2}\sum_j u_j^*(z)e_v(\lambda g_j(z))
-              +E(z).
+Doubling (2) thus amounts to summing over the two signs in (5), with weight \[
+ c(z)|x(z)|^{\rho}|y(z)|^{\sigma},\qquad
+ \beta=i\kappa_j,\quad \rho=\beta-s,\quad \sigma=-\beta-s.
  \tag{6}
-\] The amplitudes satisfy the same bounds on smaller fixed charts, supported away from zero. The error is \(O_A(X^{-A}(1+|z|_v)^{-A})\) for every fixed \(A\).
+\] We justify convergence together with the analytic continuation in §7.
 
-At infinity use a cutoff supported inside a chart of the gradient containing the gradient image of the amplitude support in its interior. Outside, repeated integration by parts gives the error. Inside, factor out the critical value. The stationary phase expansion with parameters gives the asserted smooth seminorms for the remaining normalized integral. More explicitly, the real Hessian at a complex place has determinant \(-4|(\lambda/|\lambda|)f''(x)|^2\) after division of the phase by ordinary \(|\lambda|\) and removal of the \(2\pi\) factor. At a real place the normalized second derivative is bounded away from zero. The real oscillation parameter is \(T_v^{1/d_v}\). Use the smooth Morse lemma with parameters locally at the critical point, translating that point to zero. For the resulting fixed nondegenerate quadratic form the integral is \(O(T_v^{-1/2})\) times the \(L^1\) norm of the Fourier transform of its amplitude, by the Gaussian formula. The same assertion holds after any fixed number of \(z\)-derivatives, now on the transformed amplitude. A finite number of uniform charts suffices by compactness, passing to a limit of the direction of \(\lambda\). Cutoffs outside the critical neighborhood are dealt with by integration by parts to any required order after differentiation.
+\subsection*{\color{pine}3. A centered lattice estimate}\label{a-centered-lattice-estimate}
 
-At an inactive archimedean place the Fourier transform has all Schwartz seminorms \(X^{o(1)}\). In (4) split it by a smooth dyadic partition including a central ball. Terms at scale exceeding \(X\) are negligible to arbitrary power by rapid decay and the box count in this section. There are now \(O(\log X)\) choices. A scale \(X^{c+o(1)}\) with \(c>0\) along a subsequence is again negligible to every power. Any remaining selected scale can be absorbed into the dual idele at a factor \(X^{o(1)}\), with an inactive normalized amplitude. This selection is used only after taking a largest contribution.
+In §§3--6 take any coefficient \(c\) of norm at most one, without requiring unit invariance. Let \(\mu_c=Q^{-1}\sum c(r)\) be its average. Write \(e(t)=\exp(2\pi i t)\). For \(a,b\ne0\) real, put \(M=|ab|\) and \[
+ S^c_{a,b}(f,g)=\sum_{z\in\mathcal O} c(z)f(x(z)/a)\,g(y(z)/b),\qquad
+ E^c_{a,b}(f,g)=S^c_{a,b}(f,g)-\frac {M\mu_c}{2d}\int_{\mathbb R} f\int_{\mathbb R} g .
+\] For a smooth function \(f\) supported in a compact set away from zero let \(f_p(x)=f(x)e(p\log|x|)\), extended by zero at the origin.
 
-\textbf{Archimedean lemma.} For any finite word with pair \((k,l)\), if \(m\ge0\) and \(t>0\), the sum (3) has upper exponent \[
- kt+(l-k)m . \tag{7}
-\] To verify this, counting gives \(m\) and Poisson gives \(t/2\). For the latter, use (4) and (6), giving a scalar of exponent \(m-t/2\) and a dual sum of volume exponent \(t-m\). For \(m\le t\) count the dual points. When \(m>t\), there are no nonzero points in the retained boxes by the product formula, since the product of their absolute coordinate bounds is at most \(X^{t-m+o(1)}\). At zero a growing factor is negligible to all orders. All tails remain negligible by dyadic summation and the box count.
+\textbf{Proposition.} Put \(T=(2+|p|)(2+|q|)\) and \(\theta=(k+l)/2-1/4\) for a pair from (3). For \(M\ge1\) and every \(\eta>0\), \[
+ |E^c_{a,b}(f_p,g_q)|\ll M^{1/2-\eta/2}\big(\sqrt Q+(QT)^\theta\big)(QT)^\eta.
+ \tag{7}
+\] The constant is uniform for \(f,g\) varying smoothly on a compact parameter set with fixed common compact support away from zero. It may depend on this family, the word and \(\eta\).
 
-Use induction on the word, with \(0\le k\le1/2\le l\le1\). For a nonempty word and \(m>t\) the Poisson estimate suffices. Suppose \(m\le t\). At an outer \(B\) apply the inner pair \((k,l)\) to the dual sum to get \(m-t/2+kt+(l-k)(t-m)=(l-1/2)t+(1+k-l)m\). At an outer \(A\) with inner pair \((k,l)\) put \[
- d=\frac{(l-k)m+kt}{1+k}.
-\] The required exponent is \((m+d)/2\). Count if \(m\le d\), and use Poisson if \((1+l)m\ge t\), since then \(m+d\ge t\). Otherwise \(0<d<m<t\) and \(t-m>0\). Take simultaneous shifts in a translate of a box of size \(X^{m-d+o(1)}\). At each infinite place multiply the diameter in normalized absolute value by \(T_v^{-d/t}\) and by \(\exp(-\sqrt{\log X})\) to make differences small. At finite places use the same lattice. Choose at least \(X^{m-d-o(1)}\) shifts by averaging. Averaging translates of the summand and applying Cauchy--Schwarz on their support union gives an upper exponent for the square of at most \[
- m+\max(d,\ \text{upper exponent of a largest nonzero-shift correlation}).
-\] In fact the support union has at most \(X^{m+o(1)}\) points, the diagonal terms after dividing by the squared number of shifts have exponent at most \(d\), and the rest have the indicated bound. The correlation has parameter exponent \(t'\) with \(t-m\le t'\le t-d\). The lower bound follows by multiplying \(T_v|h_v|_v\) over the infinite places, where \(h_v\) is the difference divided by the local scale. The finite normalized differences are integral, and a nonzero difference has global absolute value product one. Dropping subpower oscillations can only increase this lower bound in exponents. The inner estimate now gives \(k(t-d)+(l-k)m=d\), as required. This proves (7).
+The subtraction is important. For bounded frequencies and large \(M\) the original sum can have size comparable to \(M\). For the centered expression we will be able to take \(\eta\) arbitrarily large.
 
-A joint smooth amplitude of subpower seminorms on a fixed product of compact charts can be used in (7). Expand it in a Fourier series on a larger rectangle with smooth local cutoffs. Coefficients decay to arbitrary order, with constants of size \(X^{o(1)}\). Tails past \(X^\eta\) for any fixed \(\eta>0\) are negligible to arbitrary power. Selecting a largest contribution with a fixed summable majorant leaves only subpower frequencies, whose derivatives still have subpower size. The same argument applies to a finite product of additional compact parameter ranges.
+We record three elementary lattice facts. A rectangle of side lengths \(A,B\) contains \(O(1+AB)\) lattice points. For nonzero differences, the product of the absolute coordinates is at least one. Divide the rectangle into \(\lfloor AB\rfloor+1\) equal parts along its first side to see the bound. Conversely some translate contains at least \(AB/(2d)\) points, by integrating the counting function over a fundamental parallelogram. For a translate of the sublattice \(\mathfrak q\) the corresponding bounds are \(O(1+AB/Q)\) and a lower bound \(AB/(2dQ)\) on some translate, since the basis is scaled by the embeddings of a generator. Finally, omitting the superscript for constant coefficients one, the Fourier transform with kernel \(e(-x\xi)\) gives \[
+ S_{a,b}(f,g)=\frac{M}{2d}\sum_{z\in\mathcal O}
+   \widehat f\!\left(\frac{a x(z)}{2d}\right)
+   \widehat g\!\left(-\frac{b y(z)}{2d}\right).
+ \tag{8}
+\] Indeed the dual lattice has coordinates \((x(z)/(2d),-y(z)/(2d))\), as is seen by testing against \((1,1)\) and \((d,-d)\). Poisson summation applies to smooth compactly supported functions. Absolute convergence follows from the count and rapid decay.
 
-\subsection*{\color{pine}3. The outer difference with a whole family}\label{the-outer-difference-with-a-whole-family}
+For the proof of (7) work along a sequence with \(X\to\infty\). Write \(m,\ell\) for the limiting logarithmic orders of \(M,Q\), and \(u,v\) for the two orders of \(2+|p|,2+|q|\), with \(t_0=u+v\). Here order \(h\) means size \(X^{h+o(1)}\). An upper order \(h\) means a bound \(O_\delta(X^{h+\delta})\) for every \(\delta>0\). We use only finite limiting orders. Pass to subsequences as necessary, always retaining a putative violation. Equivalently take all limits along a fixed nonprincipal ultrafilter, as in the formal proof. Neither \(a\) nor \(b\) needs to have a finite order individually.
 
-Let \(\mathfrak b\) be a lattice ideal prime to a modulus \(\mathfrak f\) of norm \(F\). Use the archimedean scales of (3), and the finite scales cutting out \(\mathfrak b\). On a fixed compact product of nonzero charts in the normalized archimedean variable \(z=(x/b_v)_v\), take local coordinates \(\ell(z)\) given by log absolute values and arguments, with log absolute value multiplied by two at a complex place. Write \(\boldsymbol\nu_i\) for frequency deviations in this chart, bounded by \(O(W_v)\) at each place. Suppose the residue functions \(\eta_i(x)\) are characters of \((\mathcal O_K/\mathfrak f)^\times\) extended by zero, allowing repetitions. Within each equal residue character suppose the \(\boldsymbol\nu_i\) have bounded multiplicity per unit box. We may assume \(W_v\ge1\).
+\subsection*{\color{pine}4. Local phases}\label{local-phases}
 
-For any coefficients \(c_i\) with \(\sum_i |c_i|^2\le1\) put \[
- D(x)=\sum_i c_i\eta_i(x)\exp(i\,\boldsymbol\nu_i\cdot\ell(z)).
-\] Over the points of \(\mathfrak b\) in the charts we have \[
- \sum_x |D(x)|^2\ll M+FW. \tag{8}
-\] To prove this, divide the log and argument coordinates into boxes of sides \(1/W_v\). For a given residue of \(x\) each small box contains \(O(1+M/(FW))\) lattice points by §2 applied to the translated ideal \(\mathfrak f\mathfrak b\). In fact the inverse chart has bounded derivatives on a fixed enlargement, and the finite volume is reduced by \(F\). For each residue bound by the supremum on each small box. By rescaled Sobolev on boxes, the sum of squared suprema over boxes and residues is at most a constant times \[
- W\sum_{\alpha\in\{0,1\}^{[K:\mathbb Q]}}
- \sum_{r\bmod\mathfrak f}
- \int \left|\prod_j(W_{v(j)}^{-1}\partial_{y_j})^{\alpha_j}
-     \sum_i c_i\eta_i(r)e^{i\boldsymbol\nu_i\cdot y}\right|^2 \Omega(y)\,dy ,
-\] where \(\Omega\) is a fixed smooth compactly supported majorant on the enlarged chart, and \(v(j)\) is the place of coordinate \(j\). This Sobolev inequality follows by the one-dimensional inequality on a unit interval in each variable. Orthogonality in \(r\) costs at most \(F\). Within one residue character the frequency pairings have bounded absolute row sums by rapid decay of the Fourier transform of \(\Omega\) and the unit-box condition. Each derivative multiplier has bounded modulus. This proves (8). It also holds for a single arbitrary residue function with complete square sum at most \(F\), without any coprimality restriction on its arguments, when \(W=1\) and the frequency deviation is zero. In this case just count per residue.
+Consider a single real variable. At positive frequency order \(u\) use \[
+ F(x)=b_0(x)e(P f(x)),\qquad |P|=X^{u+o(1)} .
+\] Initially \(P=p\) or \(q\) and \(f=\log |x|\). Localize to small compact intervals away from zero. Allow smooth families of real phases depending on finitely many parameters tending to a fixed point. On the limiting chart the phase \(f_0\) has type \(y_0>0\) in the sense \[
+ f_0'\ne0,\qquad x f_0''(x)=-y_0 f_0'(x).
+ \tag{9}
+\] The initial type is one. Every fixed derivative of the smooth amplitude \(b_0\), including order zero, has upper order zero. An inactive factor, of frequency order zero, is simply a smooth amplitude of this size, with support inside \([-X^{o(1)},X^{o(1)}]\). This includes the initial case of a frequency of subpower size, whose phase can be absorbed in the amplitude.
 
-Use \(t\) for the logarithmic exponent of the archimedean parameter of a base phase as in §2, \(f=\lim\log_X F\), \(w_0=\lim\log_X W\), and \(s=t+f\). Suppose \(0\le m\le s/2\) and \(\lim\log_X W_v^{d_v}\le\lim\log_X T_v\) for every \(v\mid\infty\), so \(w_0\le t\). On the chart consider the sum of the base phase times a smooth amplitude times \(D(x)\). Each row may in fact have its own smooth amplitude, with uniform subpower seminorms. We claim the upper exponent \[
- \frac m2+\frac{d}2,\qquad d=\max(f+w_0,\ 2\delta_w s). \tag{9}
-\] Here \(w\) is a word with outer \(A\) and inner pair \((k,l)\). In particular \[
- 2\delta_w=\frac{k+l}{2(1+k)} .
-\] When \(m\le d\) use (8) and Cauchy--Schwarz, separating a varying smooth amplitude by Fourier expansion. Its rapidly decaying Fourier coefficients are absorbed on each mode into \(c_i\).
+\textbf{A difference.} For the translated product \(F(x+h)\overline{F(x)}\) use \[
+ P'=P h,\qquad f_h(x)=\int_0^1 f'(x+rh)\,dr.
+\] If \(|h|\) has order \(-s<0\), this is a smooth family up to \(h=0\). Its limiting phase is \(f_0'\) and its new type is \(y_0+1\), by differentiation of (9). If \(u-s\le0\), absorb the exponential in the amplitude. An inactive factor stays inactive for any shift of modulus at most one. In all cases the new frequency order is \(\max(0,u-s)\).
 
-Suppose \(d<m\). Allocate a logarithmic decrease of \(d-f\) at infinity, at least \(\lim\log_X W_v^{d_v}\) at each place. The local hypothesis of (9) follows in the application by the subdivision in §4. Use individual allocations between these lower bounds and the local parameters. At finite places take shifts in \(\mathfrak f\mathfrak b\) at cost \(f\). By the translate argument of §2 we obtain \(X^{m-d+o(1)}\) simultaneous shifts. Subtract one of them from the others so they are small at infinity. With subpower shrinkage at each place we can require that the normalized shifts \(h_v\) tend to zero and that \(W_v|h_v|_{\rm ord}\le1\).
+\textbf{Fourier transformation.} For an active variable normalize the transform to \[
+ |P|^{1/2}\widehat F(Pz).
+\] On a slightly larger interval, \(f'\) is a diffeomorphism onto its image with derivative bounded away from zero, uniformly near the limiting parameter. Choose the original support sufficiently small and take a smooth cutoff equal to one on a neighborhood of all its derivative images. Its support lies inside a common interval of inversion disjoint from zero. There \(c=c(z)\) satisfies \(f'(c)=z\) and the new phase is \[
+ g(z)=f(c)-zc,\qquad g'(z)=-c.
+\] At the limit, \(z g_0''(z)=c/y_0=-g_0'(z)/y_0\). Thus the type becomes \(1/y_0\) and the frequency order stays \(u\).
 
-Average the translates by these shifts. The residue factor is unchanged. The factor \[
- \exp\!\left(i\,\boldsymbol\nu_i\cdot(\ell(z+h)-\ell(z))\right)
-\] has uniformly bounded derivatives of all fixed orders in \(z\) and in the ordinary coordinates of \((W_v h_v)_v\). Indeed each derivative in \(z\) of the difference is \(O(|h_v|_{\rm ord})\) locally, and each differentiation in the rescaled shift supplies a \(W_v^{-1}\). Use slightly larger charts and cutoffs equal to one where needed. Expand this expression together with the shifted amplitude in a Fourier series in both sets of coordinates. For a given mode the coefficient depends on \(i\) and is absorbed into \(c_i\), the \(z\) factor has modulus one, and the remaining shift weight has modulus one. A cutoff in \(z\) equal to one on the enlarged support can be imposed independently of \(i\) and of the shift. Insert also fixed local compact cutoffs on the translated base phases that are one wherever the original amplitudes occur. They ensure compact support for the correlations. The expansion converges absolutely with a summable majorant times a subpower loss. Thus it suffices to estimate every mode with the same bound.
-
-For each mode use Cauchy--Schwarz in \(x\). The squared norm in (8) has exponent at most \(m\). The squared norm of the average over shifts has diagonal exponent at most \(d\). Every other term is bounded by the corresponding correlation of the base phase with smooth amplitude. Here the two shift weights may be discarded after expanding the square and fixing the pair. After translating back by one shift there is just one difference on each coordinate. The new archimedean parameter \(t'\) satisfies \[
- 0<s-m\le t'\le s-d .
-\] For the lower bound, the product of the infinite absolute values of the nonzero shift difference before scaling is at least \(N(\mathfrak f\mathfrak b)\), since it belongs to that ideal. Thus the product after scaling is at least \(F/M\). The upper bound is the planned archimedean decrease. By (7) the correlation has upper exponent \[
- kt'+(l-k)m\le k(s-d)+(l-k)s/2\le d ,
-\] by the definition of \(d\). This proves (9), including the case of a single arbitrary function of the residues.
-
-\subsection*{\color{pine}4. Hecke moments}\label{hecke-moments}
-
-Partition the list by the exact conductor \(\mathfrak f\mid\mathfrak q\) and the real signs. At every infinite place subdivide further by the dyadic size \(T_v\) of \((2+|\tau_v|+|k_v|)^{d_v}\). There are \(C^{o(1)}\) parts. Replace each width by its minimum with \(T_v^{1/d_v}\) up to a constant, since each part lies in such a box after recentering. In particular this gives the local allocation hypothesis of (9). Choose one set of actual parameters in the part for the base phase. We use \(X=C\) for the limits. For estimates inside a part temporarily write \(C_0=F\prod_v T_v\ll_K C\).
-
-For completeness we describe the reduction, including all finite places of unbounded ramification. Use the standard completed Hecke equation in the form \[
- \Lambda(s,\chi)=D^{s/2}G_\chi(s)L(s,\chi)
-  =\omega_\chi\Lambda(1-s,\bar\chi),\quad
- D=|d_K|N\mathfrak f,\qquad |\omega_\chi|=1 .
-\] Here the archimedean factors are \(\Gamma_\mathbb R(s+i\tau_v+k_v)\) at real places and \(\Gamma_\mathbb C(s+i\tau_v+|k_v|/2)\) at complex places. The completed functions are entire of finite order with the usual vertical strip bounds since the character is nontrivial on norm-one classes \cite{T}. Integrate \(\Lambda(1/2+z,\chi)e^{z^2}/z\) on \(\Re z=2\) and shift to \(-2\). Reflection and Dirichlet expansion express the central value as the sum of two series, up to unit factors, of the form \[
- \sum_{\mathfrak a\ne0}
-   \frac{\chi(\mathfrak a)}{\sqrt{N\mathfrak a}}V_\chi(N\mathfrak a),
- \qquad
- V_\chi(u)=\frac1{2\pi i}\int_{(2)}
- \frac{G_\chi(1/2+z)}{G_\chi(1/2)}
- \left(\frac{\sqrt D}{u}\right)^z e^{z^2}\frac{dz}{z}.
+Here are estimates verifying the amplitude assertion at every order without an asymptotic expansion. Remove the critical value and write \[
+ \Phi=f(x)-zx-g(z),\qquad
+ R(x,z)=\frac{x-c}{f'(x)-z}.
+\] The reciprocal of \(R\) is a smooth divided difference bounded away from zero. If \(b_1(x,z)\) is supported as above in \(x\), then \(\Phi_z=-(x-c)\) and integration by parts gives \[
+ \partial_z \int e(P\Phi)b_1\,dx
+  =\int e(P\Phi)\big(\partial_z b_1+\partial_x(Rb_1)\big)\,dx.
  \tag{10}
-\] Use the conjugate character for the second sum. Characters on integral ideals are zero on ideals meeting the conductor. For each \(A>0\) and integer \(j\ge0\), \[
- |(u\partial_u)^j V_\chi(u)|\ll_{A,j,K}(1+u/\sqrt{C_0})^{-A}.
-\] Indeed move to \(\Re z=A\) or \(-1/4\) with residue one in the undifferentiated case when crossing zero. For the gamma ratios at fixed real part \(\sigma\) factor out \((C_0/N\mathfrak f)^{\sigma/2}\). The real shifts follow by Stirling in the right half-plane. For the remaining pure imaginary shifts integrate the logarithmic derivative along the segment, using bounded imaginary part of the digamma function for real part bounded below by a positive constant. This costs at most \(\exp(O_K(1+|\Im z|))\), absorbed by the Gaussian.
+\] All supports stay inside the original \(x\)-chart. After any fixed number of differentiations the new amplitude still has all required bounds. For the undifferentiated estimate set \[
+ K=(1+|P|(x-c)^2)^{-1},\qquad J=(x-c)Rb_1K.
+\] Then \(b_1=b_1K+|P|\Phi_x J\). Integrate the second term by parts once. Since \(|\partial_x((x-c)K)|\le K\) and \(\int K\,dx=\pi |P|^{-1/2}\), the integral is \(O(|P|^{-1/2}X^{o(1)})\). This cancels the normalization and proves the assertion for all derivatives using (10).
 
-Take a linear combination over the part, with coefficients of squared sum one, absorbing unit root numbers for the dual term. Separate the two sums and dyadic norms \(N\mathfrak a\asymp U\). By separation and the unit and class number constraints, the list has polynomial size. Tails beyond \(C\) are negligible to every power, as is a selected dyad with limiting logarithmic volume \(m=\lim\log_X U\) greater than \(s/2\) where \(s=\lim\log_X C_0\). Use \(U\ge1\). Only logarithmically many dyads remain.
+Off the cutoff, \(|f'(x)-z|\gg 1+|z|\) on the support. Repeated integration by parts gives a normalized error \(O_A(X^{-A}(1+|z|)^{-4})\) for every fixed \(A>0\). In particular the retained active Fourier factor vanishes at zero. These arguments are local on compact sets. For any prescribed finite tree of differences and transforms we can shrink the initial interval so that each transformed chart stays inside a suitable chart for the remaining operations. Indeed inversion and divided differences depend smoothly on the parameters at their limiting centers. Intersect the finitely many required neighborhoods and work backwards through the tree. A finite smooth partition of unity on the initial compact support suffices. Every difference is taken within a single summand of that partition.
 
-For each ideal class choose an integral ideal \(\mathfrak b\) in the inverse class, prime to \(\mathfrak f\), with norm at most polynomial in \(C\). One explicit choice starts with a fixed integral representative \(\mathfrak b_0\). Choose \(\gamma\in\mathfrak b_0^{-1}\) having the minimal allowed valuation \(-v(\mathfrak b_0)\) at every \(v\mid\mathfrak f\), by the Chinese remainder theorem modulo \(\operatorname{rad}\mathfrak f\,\mathfrak b_0^{-1}\). A nonzero representative with archimedean size \(O_K(1+R)\) exists by reducing modulo the contained lattice \(R\mathfrak b_0^{-1}\), where \(R=N\operatorname{rad}\mathfrak f\). Take \(\mathfrak b=\gamma\mathfrak b_0\). This prevents any overlap between the lattice ideal and the ramification condition.
+For inactive factors set the normalizing frequency to one. The Fourier transform has Schwartz seminorms of upper order zero by differentiation and integration by parts. It can be cut off at radius \(X^{o(1)}\), with the same error to any preassigned fixed power of \(X\). To obtain all powers at once, for each integer \(j\ge1\) use radius \(X^{1/j}\) and sufficiently many integrations by parts to gain \(X^{-j}(1+|z|)^{-4}\). Increase \(j\) sufficiently slowly. Along an ultrafilter choose the largest \(j\) up to the sequence index for which the first \(j\) bounds all hold, using the corresponding radii. This tends to infinity. The retained transform is inactive.
 
-Write \(\mathfrak b\mathfrak a=(x)\), \(0\ne x\in\mathfrak b\). Use a smooth partition of unity on logarithmic absolute values modulo the units. Explicitly project \((\log|x_v|_\mathrm{ord})_{v\mid\infty}\) to the hyperplane of weighted sum zero along the all-ones vector. A compactly supported smooth function whose unit translates sum to one exists by the unit theorem, by normalizing a bump positive on a fundamental parallelepiped. Divide also by the number of roots of unity. Then on the dyad every ordinary archimedean size is comparable to \((U N\mathfrak b)^{1/[K:\mathbb Q]}\). The product formula for the \textbf{character} gives \[
- \chi(\mathfrak a)=\chi(\mathfrak b)^{-1}
-  \prod_{v\mid\infty}\chi_v(x)^{-1}
-  \prod_{v\mid\mathfrak f}\chi_v(x)^{-1}
- \quad ((x,\mathfrak f)=1).
-\] At all other inputs use zero. Choose \(b_v\) in (3) to have the preceding positive archimedean size, and to generate \(\mathfrak b_v\) at finite places, taking \(b_v=1\) at all ramified places of \(\chi\). This gives \(M=U\). Extract \(U^{-1/2}\). On the resulting fixed compact archimedean annuli the joint smooth amplitude has all fixed derivatives bounded by (10). It may depend on the row. It is a sum of separated functions with rapidly decreasing Fourier coefficients. To see this use a fixed larger rectangular box and multiply the individual modes by compact smooth local cutoffs equal to one on the original support. Retain modes of size at most \(C\), at negligible cost by counting. By absolute summation of the Fourier coefficients a putative excess requires one mode of subpower size on a subsequence, since Fourier tails beyond \(C^\alpha\) are negligible for every fixed \(\alpha>0\). The separated amplitudes therefore have subpower seminorms.
+On a lattice scaled to volume \(V\), the sum of the product of two fourth-power tails \((1+|x|)^{-4}(1+|y|)^{-4}\) is \(O(1+V)\). Group by the integer part of the maximum absolute coordinate, and apply the rectangle count at radius \(r+1\). Consequently all errors remain negligible in (8) whenever the orders of the transformed volume and normalizing factor are finite.
 
-On the charts the fixed base character has phase given by a constant times the logarithm, of the type in §2. For instance the complex inverse factor uses \(\lambda_v=(-2\tau_v+ik_v)/(4\pi)\) with \(e_v\) as in §2. All signs are constant on suitable charts. Separate the remaining phases into the local coordinates of §3, absorbing their values on the scales into unit scalars. The fixed finite unit restrictions are exactly the residue characters, and their separation is the one in (8). Formula (9), followed by \(U^{-1/2}\), gives an upper exponent at most \(\max(\log_X(QW)/2,\delta_w)\) in the limit. The same argument works with the conjugate characters. Hilbert duality and summation over the parts prove (1).
+\subsection*{\color{pine}5. The two processes on a single lattice}\label{the-two-processes-on-a-single-lattice}
 
-\subsection*{\color{pine}5. Periodic coefficients on all residue classes}\label{periodic-coefficients-on-all-residue-classes}
+First consider uncentered sums \(S\) with the local data of §4 and positive total order \(t_0=u+v\). We claim that for \(m\ge0\) their upper order is at most \[
+ P_{k,l}(m,t_0)=k t_0+(l-k)m .
+ \tag{11}
+\] For the empty word this is the rectangle count. The bounds \(0\le k\le 1/2\le l\le1\) follow inductively from (3).
 
-We prove (2) directly without a functional equation for the series. Normalize \(\|a\|_{\rm av}=1\), omitting the zero function. Write \(x(z),y(z)\) for the two embeddings of \(z\in R\) and \(D=\sqrt2\). Choose a generator \(\alpha\) of \(\mathfrak q\). Then \(Q=|x(\alpha)y(\alpha)|\) by the determinant. Let \(\{z\}_2=(x(z)-y(z))/(2D)\) be the second coordinate in the basis \(1,D\), also for field elements. Take \(e(t)=\exp(2\pi i t)\).
+\textbf{The \(B\) process.} Apply (8) and take the two normalizing frequencies \(P_1,P_2\) from §4. The new scales are \(2dP_1/a,-2dP_2/b\), with product of absolute values of order \(t_0-m\). The prefactor \(M/(2d\sqrt{|P_1P_2|})\) has order \(m-t_0/2\). If \(m>t_0\) the retained sum has no nonzero point by the product lower bound in §3, and the origin contributes zero since at least one factor is active. Thus the original sum has arbitrarily negative upper order. This argument only needs the local transforms, independent of any assertion about the inner word.
 
-For compact smooth \(F,G\) and nonzero real scales \(A,B\), set \(M=|AB|\), \[
- S_a=\sum_{z\in R}a(z) F(x(z)/A)G(y(z)/B),\qquad
- E_a=S_a-\frac{M}{2D}\,\mu_a\int F\int G .
-\] Here \(\mu_a=Q^{-1}\sum a(r)\) denotes the mean. Define \[
- a^*(w)=Q^{-1/2}\sum_{r\bmod\alpha} a(r)e(\{rw/\alpha\}_2).
-\] The pairing is perfect. If it is trivial on every \(r\), take \(r=1,D\) to see both coordinates of \(w/\alpha\) are integral. Thus \(\|a^*\|_{\rm av}=1\) by finite orthogonality. Poisson summation on the translated lattices \(r+\alpha R\) gives \[
- E_a=\frac{M}{2D\sqrt Q}\sum_{0\ne w\in R} a^*(w)
- \widehat F\!\left(\frac{A x(w)}{2D x(\alpha)}\right)
- \widehat G\!\left(\frac{B y(w)}{-2D y(\alpha)}\right). \tag{11}
-\] Indeed \(\{rw/\alpha\}_2\) is the Euclidean inner product of the embedded \(r\) with the dual point, and the covolume of the sublattice is \(2DQ\). Formula (11) follows with the negative Fourier sign. No primitive or multiplicative condition enters this calculation.
+Otherwise, assuming (11) for \((k,l)\), the upper order for the original sum is at most \[
+ m-t_0/2 + P_{k,l}(t_0-m,t_0)
+   =(l-1/2)t_0+(1+k-l)m.
+\] This is the desired claim for \(B(k,l)\). In particular the empty word after transformation gives the bound \(t_0/2\) for every \(m\ge0\).
 
-Take \(F(x)=F_0(x)e(p\log|x|)\) and \(G(y)=G_0(y)e(q\log|y|)\) with fixed compact smooth amplitudes supported away from zero, or a family of such amplitudes with uniformly bounded seminorms and common supports. Put \(V=(2+|p|)(2+|q|)\) and \(Y=QV\). We claim, uniformly for \(M\ge1\) and every \(\eta>0\), \[
- |E_a|\ll_{w,\eta} M^{1/2-\eta/2}\left(\sqrt Q+Y^{\delta_w}\right)Y^\eta \tag{12}
-\] with the amplitude bounds understood.
+\textbf{The \(A\) process.} Write \[
+ b_*=\frac{k t_0+(l-k)m}{1+k}.
+\] The desired upper order is \((m+b_*)/2\). If \(m\le b_*\) use counting. If \((1+l)m\ge t_0\) then \(m+b_*\ge t_0\) and the preceding \(t_0/2\) bound suffices. In the remaining case \(0<b_*<m<t_0\). In the two normalized coordinates take a rectangle of side lengths \[
+ X^{-p_*},\quad X^{-q_*},\qquad
+ p_*=\frac{b_*u}{t_0},\qquad q_*=\frac{b_*v}{t_0}.
+\] A translate contains a set \(\mathcal D\) of \(\gg M X^{-b_*}\) points of the normalized lattice. This one set is used for both local differences.
 
-To see this work in logarithmic orders as before, \(f,t,m,s\) now the orders of \(Q,V,M,Y\), so \(s=f+t\), and \(d=\max(f,2\delta_w s)\). For \(m\le s/2\), (9) with the single residue function gives upper order \((m+d)/2\). The subtracted term has upper order \(m-t/2\), by (6) and \(|\mu_a|\le1\), hence no larger. For \(s/2<m\le s\) use (11), applying (6) to each growing factor. The scalar has order \(m-s/2\) after Fourier normalization. The dual volume has order \(s-m\), and \(a^*\) is once again periodic for the same ideal with normalized square sum one. The inverse phase has the required derivative shape by §2. Inactive factors give amplitudes as in §2, with no exclusion of zero needed in the argument for (9). The omitted single point in the normalized sum has upper order \(f/2\), since \(|a^*(0)|\le\sqrt Q\). Thus (9) bounds the upper order by \[
- m-s/2+(s-m+d)/2=(m+d)/2 .
-\] If \(m>s\), no nonzero dual point survives the retained boxes by \(|x(w)y(w)|\ge1\). The discarded terms are negligible to every power by rapid decay and \(|a^*(w)|\le\sqrt Q\). To check uniformity, if (12) failed with violation factors \(n+1\) take \(X=(n+1)MY\). For \(m\le s\) a violation would require \(\lim\log_X(n+1)+\eta(s-m/2)\le0\). This is impossible since \(\lim\log_X(n+1)+m+s=1\). The case \(m>s\) was already excluded.
+Write \(W(z)\) for the full weight at \(z\). Average \(S=\sum_z W(z+h)\) over \(h\in\mathcal D\), using unscaled lattice indices. The union of all translated supports lies inside a translate of a box of normalized side lengths \(X^{o(1)}\) and hence has at most \(X^{m+o(1)}\) points. Cauchy--Schwarz and expansion give \[
+ |S|^2\le X^{m+o(1)}
+ \left(\frac{X^{m+o(1)}}{\#\mathcal D}
+   +\max_{0\ne h\in\mathcal D-\mathcal D}
+      \left|\sum_z W(z+h)\overline{W(z)}\right|\right).
+ \tag{12}
+\] Choose a maximizing difference. Write its normalized coordinate orders as \(-s_1,-s_2\). Both coordinates are nonzero. The box and the integral norm give, respectively, \[
+ s_1\ge p_*,\qquad s_2\ge q_*,\qquad s_1+s_2\le m .
+\] In particular both orders are finite and every active coordinate is shifted by a quantity tending to zero. The total frequency order of the correlation lies in the interval \[
+ 0<t_0-m\ \le\ t'_0=\max(0,u-s_1)+\max(0,v-s_2)\ \le\ t_0-b_* .
+ \tag{13}
+\] For the upper bound use \(p_*\le u\), \(q_*\le v\) and \(p_*+q_*=b_*\). The strictly positive lower bound is what lets us apply the entire inner word. In particular if \(m>t'_0\) a transform still eliminates the origin.
 
-\subsubsection*{\color{blue}Entire continuation}\label{entire-continuation}
+By induction the upper order of that correlation is at most \[
+ k(t_0-b_*)+(l-k)m=b_*.
+\] The diagonal term inside parentheses in (12) has the same upper bound. This gives \((m+b_*)/2\) for \(S\), proving (11) for \(A(k,l)\).
 
-Fix \(j\ne0\). Write \(\beta=i\lambda j\), \(\rho=-s+\beta\), \(\sigma=-s-\beta\). Take an even smooth bump \(b\) equal to one on \(|x|\le u^{-1}\) and zero for \(|x|\ge1\). Put \[
- P(x)=b(x)-b(ux),\quad F_\nu(x)=P(x)|x|^\nu,\qquad
- J(\nu)=\int_{\mathbb R} F_\nu(x)\,dx,\quad
- B_0(\nu)=\int_{\mathbb R} x b'(x)|x|^\nu\,dx .
-\] Both integrals are entire since the supports stay away from zero. Set \(Z=u^{1+\sigma}=u^{1+\rho}\). Integration by parts gives \((1+\nu)J(\nu)=-(1-u^{-(1+\nu)})B_0(\nu)\). Multiply the identities at \(\rho,\sigma\) by \(J(\sigma),J(\rho)\) respectively and subtract. We obtain \[
- J(\rho)J(\sigma)=(1-Z)\mathcal H(s),\qquad
- \mathcal H(s)=\frac{Z^{-1}}{2\beta}
- (B_0(\rho)J(\sigma)-J(\rho)B_0(\sigma)).
-\] The correction is entire even on \(Z=1\). With \(M_n=u^n\), define \[
- 2L_{a,j}(s)=\sum_{n\ge0} M_n^\sigma
- E_a(1,M_n;F_\rho,F_\sigma)
- +\frac{\mu_a}{2D}\mathcal H(s), \tag{13}
-\] where the arguments of \(E_a\) are the scales and then the functions. Each summand is entire by finite support. On compact sets of \(s\) use (12) with \(p=q=0\) and \(\eta\) sufficiently large for normal convergence.
+\subsection*{\color{pine}6. The full period at the first difference}\label{the-full-period-at-the-first-difference}
 
-On \(\Re s>1\) the geometric series of ratio \(Z\) restores exactly the removed terms. The resulting double series is absolutely convergent by the rectangle count \(O(M_n)\) and the bound \(O_{s,a}(M_n^{-\Re s})\) per point. At a nonzero \(z\) the uncentered summand is \(a(z)|x(z)|^\rho |y(z)|^\sigma\) times \(P(x(z))P(y(z)/M_n)\). When the first weight is nonzero, \(|y(z)|\ge1\) by the integral norm. Thus the second weights sum to one by telescoping. The first weights likewise sum to one over the powers of \(u\), and the other factors are invariant under units. There are two signs, accounting for the factor two in (13). This proves equality with the ideal series and its absolute convergence.
+Set \(s_0=\ell+t_0\) and \(D_0=\max(\ell,2\theta s_0)\). We first show that the uncentered periodic sum has upper order \[
+ (m+D_0)/2,\qquad 0\le m\le s_0/2 .
+ \tag{14}
+\] We allow the data of §4, with inactive factors permitted to meet zero. Stripping outer \(B\)'s leaves \(\theta\) unchanged. If the word becomes empty use \(A(0,1)=(0,1)\). Thus for some inner pair \((k,l)\) the desired \(2\theta\) is \((k+l)/(2(1+k))\).
 
-On \(s=1/2+it\), use (12) with \(p=(\lambda j-t)/(2\pi)\) and \(q=(-\lambda j-t)/(2\pi)\). Then \(V\le H\) and each summand in (13) is bounded by \(O(M_n^{-\eta/2}(\sqrt Q+(QH)^{\delta_w})(QH)^\eta)\). Also \(|1-Z|\ge\sqrt u-1\) and \(J(\rho),J(\sigma)\) are bounded by absolute integration. Sum the geometric majorant with \(\eta=\varepsilon\). This proves (2). \(\square\)
+On any translate of a normalized rectangle with subpower side lengths we have \[
+ \sum_z|c(z)|^2 \ll (M+Q)X^{o(1)}.
+ \tag{15}
+\] Indeed each residue contributes at most \(O((1+M/Q)X^{o(1)})\) points. If \(m\le D_0\) this proves (14) by Cauchy--Schwarz and counting. Otherwise take \(D_0<D'<m\), so \(0<D'-\ell<t_0\). In the normalized coordinates take the shifts from \(\mathfrak q\) in a translate of a rectangle of side lengths \[
+ X^{-(D'-\ell)u/t_0},\qquad X^{-(D'-\ell)v/t_0}.
+\] There are \(\gg M X^{-(D'-\ell)}/Q\) such shifts. In the translate average, \(c(z+h)=c(z)\) for every shift. Apply Cauchy--Schwarz to this common coefficient and the average of the other factors. This gives (12) with \(S^c\) on the left and the \textbf{unweighted} correlations on the right, because (15) has upper order \(m\). The diagonal inside parentheses has upper order \(D'\).
 
-\subsubsection*{\color{blue}Scope}\label{scope}
+Every nonzero difference now has absolute norm at least \(Q\). Thus the upper bound for \(s_1+s_2\) in §5 improves to \(m-\ell\), and the analogue of (13) is \[
+ 0<s_0-m\le t'_0\le s_0-D'.
+\] By (11) the correlation has upper order at most \[
+ k(s_0-D')+(l-k)m\le (k+l)s_0/2-kD'\le D'.
+\] Let \(D'\) decrease to \(D_0\). This proves (14), also at the transition where the cost of the entire residue ring is the leading term. The mean subtracted in (7) has upper order \(m-t_0/2\) by the local transforms at zero and \(|\mu_c|\le1\). This is at most \((m+D_0)/2\).
 
-The full number-field theorem uses the classical Hecke functional equation. The direct proof for discriminant eight uses lattice Poisson summation and includes the genuine residue coefficients and the equality to a sum over all nonzero integral ideals. No assertion on the location of zeros follows here.
+\textbf{Reflection.} Choose \(\alpha\) generating \(\mathfrak q\) and put \[
+ [z]_2=(x(z)-y(z))/(2d),\qquad
+ c^*(w)=Q^{-1/2}\sum_{r\bmod\mathfrak q}c(r)e([rw/\alpha]_2).
+\] This pairing on the residue ring is perfect. If \([rw/\alpha]_2\) is integral for all \(r\), test \(r=1,d\) to see that both coordinates of \(w/\alpha\) are integral. Finite orthogonality gives \(\|c^*\|=\|c\|\). Applying (8) on the translated sublattices \(r+\alpha\mathcal O\) gives \[
+ E^c_{a,b}(f,g)=\frac M{2d\sqrt Q}\sum_{0\ne w\in\mathcal O}
+ c^*(w)\widehat f\!\left(\frac{a x(w)}{2d x(\alpha)}\right)
+ \widehat g\!\left(-\frac{b y(w)}{2d y(\alpha)}\right).
+ \tag{16}
+\] In fact the translation gives the positive sign in \(e([rw/\alpha]_2)\), and the omitted term uses \(c^*(0)=\sqrt Q\,\mu_c\). This identity applies equally to the twisted windows.
+
+For \(m>s_0/2\) use (16) and §4. After normalizing the local transforms the scalar has order \(m-s_0/2\) and the reflected volume has order \(s_0-m\). All errors remain negligible by the tail bound in §4 and \(|c^*(w)|\le\sqrt Q\). When \(m\le s_0\), (14) applies to the reflected sum. Omitting zero costs at most order \(\ell/2\) in the normalized sum, absorbed by (14). This gives upper order \[
+ m-s_0/2+(s_0-m+D_0)/2=(m+D_0)/2.
+\] When \(m>s_0\) no nonzero point occurs in the retained box, by the norm bound. We have arbitrary power decay in this range, even if \(t_0=0\).
+
+If (7) failed choose violations by factors greater than \(N+1\) and set \(X=(N+1)MQT\). Write \(h\) for the order of \(N+1\). Then \(h,m,s_0\ge0\) and \(h+m+s_0=1\). The case \(m>s_0\) is impossible by the rapid decay. For \(m\le s_0\) the violation requires \(h+\eta(s_0-m/2)\le0\), also impossible. This proves (7) with the asserted uniformity.
+
+\subsection*{\color{pine}7. Entire continuation and the central estimate}\label{entire-continuation-and-the-central-estimate}
+
+Fix \(j\ne0\). Let \(c\) be unit-invariant of norm at most one. Use the notation of (6). Let \(b\) be an even smooth bump equal to one on \(|x|\le\lambda^{-1}\) and zero on \(|x|\ge1\), and set \[
+ w(x)=b(x)-b(\lambda x),\qquad
+ f_\nu(x)=w(x)|x|^\nu,\qquad
+ J(\nu)=\int_{\mathbb R} f_\nu(x)\,dx,\quad
+ B_0(\nu)=\int_{\mathbb R} x b'(x)|x|^\nu\,dx.
+\] Both integrands vanish near zero and outside a fixed compact set. Both integrals are entire by differentiation under the integral sign. Put \[
+ Z=\lambda^{1+\sigma}=\lambda^{1+\rho},
+ \qquad M_n=\lambda^n\quad(n\ge0).
+\] Integrating by parts against \(x|x|^\nu\) and substituting \(\lambda x\) in the scaled term gives \[
+ (1+\nu)J(\nu)=-(1-\lambda^{-(1+\nu)})B_0(\nu).
+\] Multiply the identities for \(\rho,\sigma\) by \(J(\sigma),J(\rho)\) respectively and subtract. Thus \[
+ J(\rho)J(\sigma)=(1-Z)H(s),\qquad
+ H(s)=\frac{Z^{-1}}{2\beta}
+   \left(B_0(\rho)J(\sigma)-J(\rho)B_0(\sigma)\right).
+ \tag{17}
+\] This defines an entire correction even at every point with \(Z=1\). Only the constant \(2\beta\) has been divided out, besides the nowhere vanishing exponential.
+
+Consider \[
+ 2L_{c,j}(s)=\sum_{n\ge0} M_n^\sigma E^c_{1,M_n}(f_\rho,f_\sigma)
+                  +\frac{\mu_c H(s)}{2d}.
+ \tag{18}
+\] Each term is entire by finite support on the lattice and compact support in the integrals. On any fixed compact set of \(s\), apply (7) with \(p=q=0\) to the entire weights as a compact real parameter family. Taking \(\eta\) sufficiently large gives the bound \(O(M_n^{-1})\) for the summands, since \(|M_n^\sigma|=M_n^{-\Re s}\). Hence (18) is normally convergent on the plane.
+
+For \(\Re s>1\), restoring the zero terms in the sum costs exactly \(\mu_c H(s)/(2d)\) by (17) and the geometric series of ratio \(Z\). The resulting double sum is absolutely convergent by the rectangle count \(O(M_n)\) and bound \(O_{s,c}(M_n^{-\Re s})\) per point. The uncentered weight at \(z\) is (6) multiplied by \(w(x(z))w(y(z)/M_n)\), taken as zero at the origin. If \(w(x(z))\ne0\), then \(|y(z)|\ge1\) by the integral norm, and \[
+ \sum_{n=0}^N w(y(z)/M_n)=b(y(z)/M_N)-b(\lambda y(z))\ \longrightarrow\ 1 .
+\] It remains to remove \(w(x(z))\). Split at \(|x(z)|=\lambda^{-1}\) and replace the indices with \(|x(z)|<\lambda^{-1}\) by their products with \(\lambda\). Formula (6) is unchanged. On \(\lambda^{-1}\le |x|<1\) the new and old weights satisfy \(w(x)+w(x/\lambda)=1\), and outside this strip both retained weights vanish. This gives the two signs in (5). Dividing by two recovers (2) including absolute convergence.
+
+Finally for \(s=1/2+it\) take the fixed weights \(w(x)|x|^{-1/2}\) in (7) with \[
+ p=(\kappa_j-t)/(2\pi),\qquad q=(-\kappa_j-t)/(2\pi).
+\] Then \(QT\le C\), and the summands of (18) are bounded by \(O(M_n^{-\eta/2}(\sqrt Q+C^\theta)C^\eta)\). Also \(|1-Z|\ge\sqrt\lambda-1\) and both factors on the left in (17) are uniformly bounded by absolute integration. Sum the geometric majorant with \(\eta=\varepsilon\) to conclude the first bound of (4) in the unit ball. For arbitrary \(c\) rescale by its norm. The zero coefficient gives the identically zero function.
+
+For the second bound write \(V_i=L_{c_i,j}(1/2+it)\) and take \(c=\sum_i\overline{V_i}c_i\). Then \(\|c\|^2\le\sum_i|V_i|^2\) by orthogonality. The value of the series is linear in \(c\) by absolute convergence and then by uniqueness of continuation. Hence \(L_{c,j}(1/2+it)=\sum_i|V_i|^2\). The first bound of (4) gives the second, with the same constant. \(\square\)
+
+\subsection*{\color{pine}8. Formal statement and specialization}\label{formal-statement-and-specialization}
+
+The public Lean theorem \texttt{TruthMines.Results.SubWeyl.raySubWeyl} constructs the ideal character, proves its value on every nonzero principal ideal, and produces two ideals of index seven separating all positive powers. The ambient ring is the quadratic algebra over the integers with basis \(1,d\) and \(d^2=2\). The index is the cardinality of the additive quotient. The theorem proves that this index is positive for every nonzero ideal and that on principal ideals it agrees with the product in §2.
+
+In the same statement a generator is supplied for each nonzero ideal, before choosing the coefficient, exponent pair or loss. The condition on the residue function is exactly invariance under multiplication by every global unit. The predicate \texttt{Continues} gives differentiability on the complex plane and a sum indexed by all nonzero integral ideals on \(\Re s>1\). An unordered convergent sum in \(\mathbb C\) is absolutely convergent. The two inequalities of (4) form the predicate \texttt{Estimates}. The analytic functions are fixed before choosing the word and the constant. Neither a functional equation nor a bound on zeros or sums is an input.
+
+The companion file \texttt{Witness.lean} uses the public theorem and Mathlib. It checks both rational exponents, deduces the specialization to arbitrary lists of distinct multiplicative characters trivial on the global units, and separately gives (2) and (4) for the trivial modulus with exponent \(335509/2039436\). For the latter specialization the factor \(1+C^\theta\) is bounded by \(2C^\theta\). Thus both the unrestricted periodic theorem and the individual bound cover all heights for every nonzero power.
 \small\setlength{\parskip}{1pt}
 \bibliographystyle{alpha}
 \bibliography{references}
