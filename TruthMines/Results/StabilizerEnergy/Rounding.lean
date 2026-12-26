@@ -89,7 +89,7 @@ theorem truncated_commutes (ht : ∀ p, p ∈ T ↔ ∀ q ∈ T, Compatible p q)
   rw [LinearMap.smul_apply, LinearMap.smul_apply, map_smul, spin_move ((ht p).mp hp q
     (mem_filter.mp hq).2)]
 
-variable {S I} {A B : Block n} {g : ℕ} {P : Law (Bits n)} {τ : ℝ}
+variable {S I} {A B : Block n} {g : ℕ} {P : Block n → ℝ} {τ : ℝ}
 
 theorem Admissible.round (ha : S.Admissible P g τ I A B) (w : Vec n) (hw : ‖w‖ = 1)
     (hf : ∀ x y, w x ≠ 0 → w y ≠ 0 → Law.join (fiber A) (fiber B) x =
@@ -113,7 +113,7 @@ theorem Admissible.round (ha : S.Admissible P g τ I A B) (w : Vec n) (hw : ‖w
   exact ⟨u, hu, he⟩
 
 theorem round_available (S : Model n m) (h : S.Effects) (v : Vec n) (hv : ‖v‖ = 1)
-    {s : ℝ} (hs : 0 < s) (ha : S.Admissible (born v hv) g (s ^ 2) I A B)
+    {s : ℝ} (hs : 0 < s) (ha : S.Admissible (fun A => (born v hv).info (fiber A)) g (s ^ 2) I A B)
     (hl : ∀ i ∈ I, (born v hv).info (fiber A) - (born v hv).info (fiber (A ⊔ S.block i)) ≤ s ^ 2)
     (hr : ∀ i ∈ I, (born v hv).info (fiber B) - (born v hv).info (fiber (B ⊔ S.block i)) ≤ s ^ 2) :
     ∃ u : Vec n, Stabilizer u ∧
@@ -131,7 +131,9 @@ theorem mean_bound (S : Model n m) (h : S.Effects) (hd : S.Degree g)
     ∃ u : Vec n, Stabilizer u ∧ energy S.hamiltonian u ≤
       energy S.hamiltonian v + 4 * m * s + 4 * g * (born v hv).entropy / s ^ 2 := by
   have hs' := pow_pos hs 2
-  obtain ⟨I, A, B, ha, hi, hl, hr⟩ := S.select_blocks (born v hv) hd hs'
+  obtain ⟨I, A, B, ha, hi, hl, hr⟩ := S.select_blocks
+    (fun A => (born v hv).info (fiber A)) (fun _ => info_nonneg _ _) hd hs'
+  rw [fiber_bot] at hi
   obtain ⟨u, hu, he⟩ := S.round_available h v hv hs ha hl hr
   have hcard : (I.card : ℝ) ≤ m := by
     exact_mod_cast (card_le_univ I).trans_eq (Fintype.card_fin _)
