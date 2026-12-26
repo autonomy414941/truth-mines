@@ -104,7 +104,7 @@ We record three elementary lattice facts. A rectangle of side lengths \(A,B\) co
  \tag{8}
 \] Indeed the dual lattice has coordinates \((x(z)/(2d),-y(z)/(2d))\), as is seen by testing against \((1,1)\) and \((d,-d)\). Poisson summation applies to smooth compactly supported functions. Absolute convergence follows from the count and rapid decay.
 
-For the proof of (7) work along a sequence with \(X\to\infty\). Write \(m,\ell\) for the limiting logarithmic orders of \(M,Q\), and \(u,v\) for the two orders of \(2+|p|,2+|q|\), with \(t_0=u+v\). Here order \(h\) means size \(X^{h+o(1)}\). An upper order \(h\) means a bound \(O_\delta(X^{h+\delta})\) for every \(\delta>0\). We use only finite limiting orders. Pass to subsequences as necessary, always retaining a putative violation. Equivalently take all limits along a fixed nonprincipal ultrafilter, as in the formal proof. Neither \(a\) nor \(b\) needs to have a finite order individually.
+For the proof of (7) work along a sequence with \(X\to\infty\). Write \(m,\ell\) for the limiting logarithmic orders of \(M,Q\), and \(u,v\) for the two orders of \(2+|p|,2+|q|\), with \(t_0=u+v\). Here order \(h\) means size \(X^{h+o(1)}\). An upper order \(h\) means a bound \(O_\delta(X^{h+\delta})\) for every \(\delta>0\). We use only finite limiting orders. Pass to subsequences as necessary, always retaining a putative violation. Equivalently take all limits along a fixed nonprincipal ultrafilter, as in the formal proof. Neither \(a\) nor \(b\) needs to have a finite order individually. The counts and shifts below use only the product of the two scales. Alternatively substitute a power of the fundamental unit to put \(|a/b|\) in \([1,\lambda^2)\), absorbing signs by reflection. This permutes the residues and preserves their norm. One can balance a generator of the period ideal independently by the same argument.
 
 \subsection*{\color{pine}4. Local phases}\label{local-phases}
 
@@ -210,7 +210,7 @@ Every nonzero difference now has absolute norm at least \(Q\). Thus the upper bo
  \tag{16}
 \] In fact the translation gives the positive sign in \(e([rw/\alpha]_2)\), and the omitted term uses \(c^*(0)=\sqrt Q\,\mu_c\). This identity applies equally to the twisted windows.
 
-For \(m>s_0/2\) use (16) and §4. After normalizing the local transforms the scalar has order \(m-s_0/2\) and the reflected volume has order \(s_0-m\). All errors remain negligible by the tail bound in §4 and \(|c^*(w)|\le\sqrt Q\). When \(m\le s_0\), (14) applies to the reflected sum. Omitting zero costs at most order \(\ell/2\) in the normalized sum, absorbed by (14). This gives upper order \[
+For \(m>s_0/2\) use (16) and §4. After normalizing the local transforms the scalar has order \(m-s_0/2\) and the reflected volume has order \(s_0-m\). All errors remain negligible by the tail bound in §4 and \(|c^*(w)|\le\sqrt Q\). When \(m\le s_0\), (14) applies to the reflected sum. Omitting zero costs at most order \(\ell/2\) in the normalized sum, absorbed by (14). Indeed if \(t_0=0\) this follows from \(|c^*(0)|\le\sqrt Q\) and the subpower bounds for both transforms. If \(t_0>0\) an active factor has rapid decay at zero even after normalization. The subtracted mean in the original sum also decays rapidly in this case. This gives upper order \[
  m-s_0/2+(s_0-m+D_0)/2=(m+D_0)/2.
 \] When \(m>s_0\) no nonzero point occurs in the retained box, by the norm bound. We have arbitrary power decay in this range, even if \(t_0=0\).
 
@@ -256,6 +256,12 @@ For the second bound write \(V_i=L_{c_i,j}(1/2+it)\) and take \(c=\sum_i\overlin
 The public Lean theorem \texttt{TruthMines.Results.SubWeyl.raySubWeyl} constructs the ideal character, proves its value on every nonzero principal ideal, and produces two ideals of index seven separating all positive powers. The ambient ring is the quadratic algebra over the integers with basis \(1,d\) and \(d^2=2\). The index is the cardinality of the additive quotient. The theorem proves that this index is positive for every nonzero ideal and that on principal ideals it agrees with the product in §2.
 
 In the same statement a generator is supplied for each nonzero ideal, before choosing the coefficient, exponent pair or loss. The condition on the residue function is exactly invariance under multiplication by every global unit. The predicate \texttt{Continues} gives differentiability on the complex plane and a sum indexed by all nonzero integral ideals on \(\Re s>1\). An unordered convergent sum in \(\mathbb C\) is absolutely convergent. The two inequalities of (4) form the predicate \texttt{Estimates}. The analytic functions are fixed before choosing the word and the constant. Neither a functional equation nor a bound on zeros or sums is an input.
+
+For a normalization check take \(c=\sqrt Q\,1_{\{0\}}\) on the residue ring. Its norm is one and the ideals contributing to (2) are exactly \(\mathfrak q\mathfrak b\) for integral \(\mathfrak b\ne0\). Hence
+\[
+ L_{c,j}(s)=\sqrt Q\,\psi(\mathfrak q)^j Q^{-s} L_{1,j}(s),
+\]
+first on \(\Re s>1\) and then everywhere. The scalar has absolute value one on the central line. Here \(1\) denotes the constant coefficient at trivial modulus.
 
 The companion file \texttt{Witness.lean} uses the public theorem and Mathlib. It checks both rational exponents, deduces the specialization to arbitrary lists of distinct multiplicative characters trivial on the global units, and separately gives (2) and (4) for the trivial modulus with exponent \(335509/2039436\). For the latter specialization the factor \(1+C^\theta\) is bounded by \(2C^\theta\). Thus both the unrestricted periodic theorem and the individual bound cover all heights for every nonzero power.
 \small\setlength{\parskip}{1pt}
