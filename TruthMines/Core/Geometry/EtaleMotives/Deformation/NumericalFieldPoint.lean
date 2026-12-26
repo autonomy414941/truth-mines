@@ -2,12 +2,9 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalIntersectionRing
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.IntersectionNormalization
-/-! # Geometric normalization of the numerical intersection algebra
-Over the spectrum of any field, the unit is the actual fundamental cycle,
-whose residue-field degree is one. Every rational numerical class is a
-rational multiple of that unit. Consequently geometric degree identifies
-the algebra with the ground coefficients and proves both polarized tests
-in dimension zero, independently of ampleness. -/
+/-! # Normalization at the spectrum of a field
+The actual degree of zero-cycles induces the rational algebra isomorphism;
+this computes the quotient, not just the dimension of its point component. -/
 open AlgebraicGeometry CategoryTheory
 open scoped DirectSum TensorProduct
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
@@ -98,35 +95,5 @@ private theorem pointTraceScalar (a : ℚ) :
   rw [pointTraceScalar]
   exact (numericalFieldPointEquiv K).commutes q
 
-/-- The two numerical assertions hold over any field for the genuine point,
-even for every numerical divisor without an ampleness assumption. -/
-theorem numericalFieldPointConditions (L : NumericalChowGroup (f) 0 (0-1)) :
-    NumericalHardLefschetz (f) 0 L ∧ NumericalIndexForClass (f) 0 L := by
-  constructor
-  · rintro r n h
-    have : r=0 := by omega
-    subst r
-    have : n=0 := by omega
-    subst n
-    simp only [pow_zero, one_mul, Nat.cast_zero, add_zero]
-    exact ⟨fun _ ha ↦ ha, fun _ _ _ _ e ↦ e, fun x hx ↦ ⟨x,hx,rfl⟩⟩
-  · intro r hr z hz _
-    have : r=0 := by omega
-    subst r
-    have hne : numericalIn (f) 0 0 z ≠ 0 := by
-      intro h
-      apply hz
-      simpa only [numericalComponent_in,map_zero] using congrArg (numericalComponent (f) 0 0) h
-    obtain ⟨q,hq⟩ := pointNumSurj K (numericalIn (f) 0 0 z)
-    have hq' : q≠0 := by rintro rfl; exact hne (hq.symm.trans (map_zero _))
-    simp only [Nat.zero_sub,pow_zero,one_mul]
-    change 0 < numericalRingDegree (f) 0 (numericalIn (f) 0 0 z ^ 2)
-    rw [←hq,←map_pow]
-    rw [Algebra.algebraMap_eq_smul_one, map_smul,pointTraceOne]
-    simpa using sq_pos_of_ne_zero hq'
-/-- In particular the polarized statement over every field is inhabited. -/
-theorem numericalStandardConjectures_point : NumericalStandardConjectures (f) 0 := by
-  intro M hM _
-  exact numericalFieldPointConditions K (numericalPolarizingClass (f) 0 hM)
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

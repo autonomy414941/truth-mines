@@ -3,13 +3,12 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothChowRing
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalPairing
 public import TruthMines.Core.Geometry.EtaleMotives.TensorLineChowCharacter
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTautologicalQuotient
 public import TruthMines.Core.Geometry.EtaleMotives.RingedSitePicardTensor
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.LinearAlgebra.Isomorphisms
-/-! # Numerical equivalence, the graded intersection algebra and polarizations
+/-! # Numerical equivalence, the graded intersection algebra and its geometric degree
 
 On a smooth proper scheme of constant dimension over a field, form the
 rational scalar extension of its integral diagonal Chow ring. Quotient by
@@ -18,17 +17,12 @@ pieces are exactly the existing complementary numerical Chow groups, even
 without projectivity, irreducibility, a chosen cohomology, or a finite
 dimensionality hypothesis. The induced total degree pairing is separated.
 
-A line bundle contributes its actual first Chern class on the fundamental
-cycle. Numerical hard Lefschetz and primitive positivity are propositions,
-not hypotheses of the algebra construction and **not** proved in general.
-Their conjunction for all polarizations is equivalent to testing each
-genuine projective hyperplane embedding. The primitive splitting and
-orthogonality statements record exactly where hard Lefschetz is needed.
+The divisor homomorphism from the actual Picard group evaluates the first
+Chow Chern operator of a line bundle on the fundamental cycle. No positivity
+condition or conjectural identification with another equivalence is required.
 
 Reference: S. L. Kleiman, *Algebraic cycles and the Weil conjectures*,
-§1.1 (pp. 361–362), the primitive splitting mechanism of Proposition 1.4.2,
-and the numerical positivity appearing in Theorem 3.16(ii). The geometric test uses
-the finite-type proper case of the Stacks Project, Tag 01VL. -/
+in *Dix exposés sur la cohomologie des schémas* (1968), §1.1, pp. 361–362. -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct DirectSum
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
@@ -428,98 +422,32 @@ theorem numericalIn_component {i : ℤ} {z : numericalIntersectionRing s d}
 
 /-- The actual first Chow Chern class of a scheme line bundle, as a divisor
 class in the numerical ring. We do not assume that the bundle is ample. -/
-def numericalPolarizingClass {M : X.Modules} (hM : IsRankOneSchemeModule M) :
+def numericalDivisorClass {M : X.Modules} (hM : IsRankOneSchemeModule M) :
     NumericalChowGroup s d (d-1) :=
   (complementaryKernel s d 1).mkQ (1 ⊗ₜ[ℤ]
     separatedChowCap s (d-1) hM (fundamentalAt s d ((d-1)+1) (by omega)))
 
-/-- Multiplication by any power of a genuine numerical divisor class, on
-the classical numerical groups in the indicated two codimensions. -/
-def numericalLefschetz (L : NumericalChowGroup s d (d-1)) (i : ℤ) (n : ℕ) :
-    NumericalChowGroup s d (d-i) →ₗ[ℚ] NumericalChowGroup s d (d-(i+n)) :=
-  (numericalComponent s d (i+n)) ∘ₗ
-    (LinearMap.mul ℚ (numericalIntersectionRing s d) ((numericalIn s d 1 L)^n)) ∘ₗ
-      numericalIn s d i
-
-theorem numericalIn_lefschetz (L : NumericalChowGroup s d (d-1)) (i : ℤ) (n : ℕ)
-    (z : NumericalChowGroup s d (d-i)) :
-    numericalIn s d (i+n) (numericalLefschetz s d L i n z) =
-      (numericalIn s d 1 L)^n * numericalIn s d i z := by
-  apply numericalIn_component
-  have hp := numericalPart_pow s d 1 (x := numericalIn s d 1 L) ⟨L,rfl⟩ n
-  simpa [add_comm] using numericalPart_mul s d ((n:ℤ)*1) i hp (show numericalIn s d i z ∈ numericalPart s d i from ⟨z,rfl⟩)
-
-/-- Numerical hard Lefschetz for the specified actual numerical divisor.
-This is a proposition, and not an assumed unconditional theorem. -/
-def NumericalHardLefschetz (L : NumericalChowGroup s d (d-1)) : Prop :=
-  ∀ r n : ℕ, 2*r+n=d →
-    Set.BijOn (((numericalIn s d 1 L)^n) * ·) (numericalPart s d (r:ℤ))
-      (numericalPart s d ((r:ℤ)+n))
-
-/-- The primitive kernel in the group of *actual* codimension-r numerical classes. -/
-def numericalPrimitive (L : NumericalChowGroup s d (d-1)) (r : ℕ) :=
-  LinearMap.ker (numericalLefschetz s d L (r:ℤ) (d-2*r+1))
-
-/-- The index assertion for a specified scheme line bundle via its geometric
-Chow divisor. Applied to polarizations, it is the numerical Hodge-type
-positivity statement; it is not asserted for every line bundle. -/
-def NumericalIndexForClass (L : NumericalChowGroup s d (d-1)) : Prop :=
-  ∀ (r : ℕ) (_ : 2*r ≤ d) (z : NumericalChowGroup s d (d-r)), z ≠ 0 →
-    z ∈ numericalPrimitive s d L r →
-    0 < (-1:ℚ)^r * numericalRingDegree s d ((numericalIn s d 1 L)^(d-2*r) * (numericalIn s d (r:ℤ) z)^2)
-
-/-- Numerical Hodge-type positivity for the given actual line bundle. -/
-abbrev NumericalHodgeIndex {M : X.Modules} (hM : IsRankOneSchemeModule M) : Prop :=
-  NumericalIndexForClass s d (numericalPolarizingClass s d hM)
-
-/-- The primitive splitting step under hard Lefschetz. For each (r+1)-class
-there is exactly one r-class whose Lefschetz multiple can be subtracted to
-make the result primitive. No surjectivity onto an algebraic dual is used. -/
-theorem numericalPrimitive_splitting (L : NumericalChowGroup s d (d-1))
-    (hL : NumericalHardLefschetz s d L) (r k : ℕ) (hd : 2*(r+1)+k=d)
-    (x : numericalIntersectionRing s d) (hx : x ∈ numericalPart s d ((r:ℤ)+1)) :
-    ∃! b : numericalPart s d (r:ℤ),
-      (numericalIn s d 1 L)^(k+1) * (x-numericalIn s d 1 L*(b : numericalIntersectionRing s d)) = 0 := by
-  let l := numericalIn s d 1 L
-  obtain ⟨_,hi,hs⟩ := hL r (k+2) (by omega)
-  have hp := numericalPart_pow s d 1 (x := l) ⟨L,rfl⟩ (k+1)
-  have ht : l^(k+1)*x ∈ numericalPart s d ((r:ℤ)+(k+2:ℕ)) := by
-    convert numericalPart_mul s d (((k+1:ℕ):ℤ)*1) ((r:ℤ)+1) hp hx using 2; push_cast; ring
-  obtain ⟨b,hb,he⟩ := hs ht
-  have poweq (y : numericalIntersectionRing s d) : l^(k+1)*(l*y)=l^(k+2)*y := by
-    rw [← mul_assoc,← pow_succ]
-  refine ⟨⟨b,hb⟩,?_,?_⟩
-  · change l^(k+1)*(x-l*b)=0
-    rw [mul_sub,poweq]
-    exact sub_eq_zero.mpr he.symm
-  · intro c hc
-    apply Subtype.ext
-    apply hi c.property hb
-    change l^(k+1)*(x-l*(c:numericalIntersectionRing s d))=0 at hc
-    rw [mul_sub,poweq] at hc
-    exact (sub_eq_zero.mp hc).symm.trans he.symm
-
-private theorem numericalPolarizingClass_iso {E F : X.Modules} (e : E ≅ F)
+private theorem numericalDivisorClass_iso {E F : X.Modules} (e : E ≅ F)
     (hE : IsRankOneSchemeModule E) (hF : IsRankOneSchemeModule F) :
-    numericalPolarizingClass s d hE = numericalPolarizingClass s d hF := by
-  unfold numericalPolarizingClass
+    numericalDivisorClass s d hE = numericalDivisorClass s d hF := by
+  unfold numericalDivisorClass
   rw [separatedChowCap_iso s (d-1) e hE hF]
 
-private theorem numericalPolarizingClass_tensor {E F : X.Modules}
+private theorem numericalDivisorClass_tensor {E F : X.Modules}
     (h : IsRankOneSchemeModule E) (g : IsRankOneSchemeModule F) :
-    numericalPolarizingClass s d (isRankOneSchemeModule_tensor h g) =
-    numericalPolarizingClass s d h + numericalPolarizingClass s d g := by
+    numericalDivisorClass s d (isRankOneSchemeModule_tensor h g) =
+    numericalDivisorClass s d h + numericalDivisorClass s d g := by
   have H (p : ℤ) : separatedChowCap s p (isRankOneSchemeModule_tensor h g) =
       separatedChowCap s p h + separatedChowCap s p g := by
     apply ChowGroup.hom_ext
     intro a
     exact DFunLike.congr_fun (Projectivization.capCycles_tensor (.ofField s) p h g) a
-  simp only [numericalPolarizingClass,H,AddMonoidHom.add_apply,TensorProduct.tmul_add,map_add]
+  simp only [numericalDivisorClass,H,AddMonoidHom.add_apply,TensorProduct.tmul_add,map_add]
 
 private def picardNumericalFun : SitePicardClasses X.sheaf → NumericalChowGroup s d (d-1) :=
   Quotient.lift
-    (fun M ↦ numericalPolarizingClass s d ((locallyInhabited_frame_iff_scheme M.1).1 M.2))
-    (fun _ _ ⟨e⟩ ↦ numericalPolarizingClass_iso s d e _ _)
+    (fun M ↦ numericalDivisorClass s d ((locallyInhabited_frame_iff_scheme M.1).1 M.2))
+    (fun _ _ ⟨e⟩ ↦ numericalDivisorClass_iso s d e _ _)
 
 private theorem picardNumericalFun_add (a b : sitePicardGroup X.sheaf) :
     picardNumericalFun s d (a+b) = picardNumericalFun s d a + picardNumericalFun s d b := by
@@ -527,7 +455,7 @@ private theorem picardNumericalFun_add (a b : sitePicardGroup X.sheaf) :
   obtain ⟨N,rfl⟩ := sitePicardMk_surjective X.sheaf b
   change picardNumericalFun s d (sitePicardGroupMk X.sheaf M + sitePicardGroupMk X.sheaf N) = _
   exact (congrArg (picardNumericalFun s d) (sitePicard_add_mk X.sheaf M N)).trans
-    (numericalPolarizingClass_tensor s d ((locallyInhabited_frame_iff_scheme M.1).1 M.2)
+    (numericalDivisorClass_tensor s d ((locallyInhabited_frame_iff_scheme M.1).1 M.2)
       ((locallyInhabited_frame_iff_scheme N.1).1 N.2))
 
 /-- The divisor-class map from the genuine Picard group, including for
@@ -540,153 +468,11 @@ reducible smooth schemes. Tensor product of sheaves is addition in N¹. -/
     rw [add_zero] at H
     exact (add_left_cancel ((add_zero _).trans H)).symm
 
-/-- The actual class in Pic(X) of a rank-one scheme module. -/
-def actualPicardClass {M : X.Modules} (hM : IsRankOneSchemeModule M) : sitePicardGroup X.sheaf :=
-  sitePicardGroupMk X.sheaf ⟨M,(locallyInhabited_frame_iff_scheme M).mpr hM⟩
-
-/-- A positive tensor power is a genuine hyperplane line for a closed projective
-embedding over the field. This projective criterion for ampleness does not
-substitute positivity of an intersection pairing for geometric ampleness. -/
-def HasVeryAmplePower {M : X.Modules} (hM : IsRankOneSchemeModule M) : Prop :=
-  ∃ (m : ℕ) (_ : 0<m) (n : ℕ)
-    (j : X ⟶ ProjectiveSpace.scheme (ULift.{u} (Fin (n+1))) k), IsClosedImmersion j ∧
-    j ≫ ProjectiveSpace.projection (ULift.{u} (Fin (n+1))) k = s ∧
-    m • actualPicardClass hM =
-      actualPicardClass (isRankOneSchemeModule_pullback j
-        (ProjectiveSpace.twistOne_rankOne (ULift.{u} (Fin (n+1))) k))
-
-omit [IsProper s] [AlgebraicGeometry.IsNoetherian X] in
-/-- A specified closed embedding gives an actual polarization, already in
-the first tensor power. -/
-theorem hasVeryAmplePower_hyperplane (n : ℕ)
-    (j : X ⟶ ProjectiveSpace.scheme (ULift.{u} (Fin (n+1))) k) [IsClosedImmersion j]
-    (hj : j ≫ ProjectiveSpace.projection (ULift.{u} (Fin (n+1))) k = s) :
-    HasVeryAmplePower s (isRankOneSchemeModule_pullback j
-      (ProjectiveSpace.twistOne_rankOne (ULift.{u} (Fin (n+1))) k)) :=
-  ⟨1,by decide,n,j,inferInstance,hj,one_nsmul _⟩
-
-/-- Both numerical standard assertions, for every geometrically ample line on
-this actual smooth proper scheme. This is the formulation, not an unconditional
-proof of either open assertion. -/
-def NumericalStandardConjectures : Prop :=
-  ∀ {M : X.Modules} (hM : IsRankOneSchemeModule M), HasVeryAmplePower s hM →
-    NumericalHardLefschetz s d (numericalPolarizingClass s d hM) ∧ NumericalHodgeIndex s d hM
-
-/-- The one-step primitive splitting is orthogonal for the actual degree
-pairing. This identity needs only primitivity, not the numerical conjectures. -/
-theorem numericalPrimitive_orthogonal (L : NumericalChowGroup s d (d-1))
-    (r e : ℕ) (h : 2*r+e=d) (z : NumericalChowGroup s d (d-r))
-    (hz : z ∈ numericalPrimitive s d L r) (b : numericalIntersectionRing s d) :
-    numericalRingDegree s d ((numericalIn s d 1 L)^e * numericalIn s d (r:ℤ) z *
-      (numericalIn s d 1 L * b)) = 0 := by
-  let l := numericalIn s d 1 L
-  let x := numericalIn s d (r:ℤ) z
-  have hp := numericalIn_lefschetz s d L (r:ℤ) (d-2*r+1) z
-  have hker : numericalLefschetz s d L (r:ℤ) (d-2*r+1) z = 0 := hz
-  rw [hker,map_zero] at hp
-  have hd : d-2*r=e := by omega
-  rw [hd] at hp
-  change numericalRingDegree s d (l^e*x*(l*b))=0
-  have re : l^e*x*(l*b)=(l^(e+1)*x)*b := by rw [pow_succ]; ac_rfl
-  rw [re,← hp,zero_mul,map_zero]
-
-private theorem picardHom_rep {M : X.Modules} (hM : IsRankOneSchemeModule M) :
-    numericalPicardHom s d (actualPicardClass hM) = numericalPolarizingClass s d hM := rfl
-
-@[simp] theorem numericalPicardHom_actual {M : X.Modules} (hM : IsRankOneSchemeModule M) :
-    numericalPicardHom s d (actualPicardClass hM) = numericalPolarizingClass s d hM :=
-  picardHom_rep s d hM
-
-private theorem num_power_smul (c : ℚ) (L : NumericalChowGroup s d (d-1)) (n : ℕ)
-    (x : numericalIntersectionRing s d) :
-    (numericalIn s d 1 (c • L))^n * x =
-    (c^n) • ((numericalIn s d 1 L)^n * x) := by
-  rw [map_smul,smul_pow,smul_mul_assoc]
-
-private theorem gradedBijOn_smul {A : Type*} [AddCommGroup A] [Module ℚ A]
-    (U W : Submodule ℚ A) (f : A → A) (hf : Set.BijOn f U W) {t : ℚ} (ht : t≠0) :
-    Set.BijOn (fun x ↦ t • f x) U W := by
-  refine ⟨fun _ hx ↦ W.smul_mem t (hf.1 hx), ?_,?_⟩
-  · intro x hx y hy he
-    apply hf.2.1 hx hy
-    have h := congrArg (fun z : A ↦ t⁻¹ • z) he
-    simpa only [smul_smul,inv_mul_cancel₀ ht,one_smul] using h
-  · intro y hy
-    obtain ⟨x,hx,he⟩ := hf.2.2 (W.smul_mem t⁻¹ hy)
-    exact ⟨x,hx,by simp [he,smul_smul,mul_inv_cancel₀ ht]⟩
-
-theorem numericalHardLefschetz_smul (L : NumericalChowGroup s d (d-1))
-    {c : ℚ} (hc : c≠0) (H : NumericalHardLefschetz s d L) :
-    NumericalHardLefschetz s d (c • L) := by
-  intro r n h
-  have eq : (((numericalIn s d 1 (c • L))^n) * ·) =
-      (fun x : numericalIntersectionRing s d ↦ (c^n) • ((numericalIn s d 1 L)^n*x)) :=
-    funext (num_power_smul s d c L n)
-  rw [eq]
-  exact gradedBijOn_smul _ _ _ (H r n h) (pow_ne_zero _ hc)
-
-theorem primitive_iff_power_zero (L : NumericalChowGroup s d (d-1)) (r : ℕ)
-    (z : NumericalChowGroup s d (d-r)) :
-    z ∈ numericalPrimitive s d L r ↔
-      (numericalIn s d 1 L)^(d-2*r+1) * numericalIn s d r z = 0 := by
-  rw [← numericalIn_lefschetz]
-  constructor
-  · intro hz
-    exact (congrArg (numericalIn s d ((r:ℤ)+(d-2*r+1:ℕ))) (show numericalLefschetz s d L r (d-2*r+1) z=0 from hz)).trans (map_zero _)
-  · intro hz
-    have ha := congrArg (numericalComponent s d ((r:ℤ)+(d-2*r+1:ℕ))) hz
-    change numericalLefschetz s d L r (d-2*r+1) z = 0
-    simpa only [numericalComponent_in,map_zero] using ha
-
-theorem numericalPrimitive_smul_iff (L : NumericalChowGroup s d (d-1)) {c : ℚ} (hc : c≠0)
-    (r : ℕ) (z : NumericalChowGroup s d (d-r)) :
-    z ∈ numericalPrimitive s d (c • L) r ↔ z ∈ numericalPrimitive s d L r := by
-  rw [primitive_iff_power_zero,primitive_iff_power_zero,num_power_smul,smul_eq_zero]
-  simp [hc]
-
-theorem numericalIndex_smul (L : NumericalChowGroup s d (d-1)) {c : ℚ} (hc : 0<c)
-    (H : NumericalIndexForClass s d L) : NumericalIndexForClass s d (c • L) := by
-  intro r hr z hne hp
-  have hz := H r hr z hne ((numericalPrimitive_smul_iff s d L hc.ne' r z).mp hp)
-  rw [num_power_smul,map_smul,Rat.smul_def,Rat.cast_id,mul_left_comm]
-  exact mul_pos (pow_pos hc (d-2*r)) hz
-
-theorem numericalConditions_smul_iff (L : NumericalChowGroup s d (d-1)) {c : ℚ} (hc : 0<c) :
-    (NumericalHardLefschetz s d (c • L) ∧ NumericalIndexForClass s d (c • L)) ↔
-    (NumericalHardLefschetz s d L ∧ NumericalIndexForClass s d L) := by
-  constructor
-  · rintro ⟨H,I⟩
-    have h := numericalHardLefschetz_smul s d (c • L) (inv_ne_zero hc.ne') H
-    have h' := numericalIndex_smul s d (c • L) (inv_pos.mpr hc) I
-    simpa [smul_smul,inv_mul_cancel₀ hc.ne'] using And.intro h h'
-  · rintro ⟨H,I⟩
-    exact ⟨numericalHardLefschetz_smul s d L hc.ne' H,numericalIndex_smul s d L hc I⟩
-
-/-- It suffices to test the two numerical assertions on actual projective
-hyperplanes, over the same field. The reduction uses the geometric Picard
-group and is an equivalence of statements, not a proof of their truth. -/
-theorem numericalStandardConjectures_iff_hyperplanes :
-    NumericalStandardConjectures s d ↔
-      ∀ (n : ℕ) (j : X ⟶ ProjectiveSpace.scheme (ULift.{u} (Fin (n+1))) k)
-        (_ : IsClosedImmersion j) (_ : j ≫ ProjectiveSpace.projection (ULift.{u} (Fin (n+1))) k = s),
-        let h := isRankOneSchemeModule_pullback j
-          (ProjectiveSpace.twistOne_rankOne (ULift.{u} (Fin (n+1))) k)
-        NumericalHardLefschetz s d (numericalPolarizingClass s d h) ∧ NumericalHodgeIndex s d h := by
-  constructor
-  · intro H n j hclosed hj
-    let _ := hclosed
-    exact H _ (hasVeryAmplePower_hyperplane s n j hj)
-  · intro H M hM hA
-    obtain ⟨m,hm,n,j,hclosed,hj,hPic⟩ := hA
-    let h := isRankOneSchemeModule_pullback j
-      (ProjectiveSpace.twistOne_rankOne (ULift.{u} (Fin (n+1))) k)
-    have hscale : (m:ℚ) • numericalPolarizingClass s d hM = numericalPolarizingClass s d h := by
-      rw [Nat.cast_smul_eq_nsmul ℚ]
-      exact (map_nsmul (numericalPicardHom s d) m (actualPicardClass hM)).symm.trans (congrArg (numericalPicardHom s d) hPic)
-    obtain ⟨h₁,h₂⟩ := H n j hclosed hj
-    apply (numericalConditions_smul_iff s d (numericalPolarizingClass s d hM) (c := (m:ℚ)) (by exact_mod_cast hm)).mp
-    rw [hscale]
-    exact ⟨h₁,h₂⟩
+/-- On an actual invertible module the homomorphism evaluates to the
+geometric divisor class of that module on the fundamental cycle. -/
+@[simp] theorem numericalPicardHom_line {M : X.Modules} (hM : IsRankOneSchemeModule M) :
+    numericalPicardHom s d (sitePicardGroupMk X.sheaf
+      ⟨M,(locallyInhabited_frame_iff_scheme M).mpr hM⟩) = numericalDivisorClass s d hM := rfl
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
