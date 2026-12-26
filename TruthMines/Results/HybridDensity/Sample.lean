@@ -45,7 +45,7 @@ def momentBound (F : Family d) (S : Finset Mark) (α B : ℝ) : Prop :=
   ∀ v : ℝ, moment F S α v ≤ B * (1 + |v|) ^ (2 * d)
 
 theorem Sample.initial (h : Sample F S T σ) (hg : hasGrowth F B) (hB : 1 ≤ B)
-    (hα : 3 / 4 ≤ α) (hα' : α ≤ 7 / 8) :
+    (hα : 1 / 2 < α) (hα' : α ≤ 7 / 8) :
     ∃ A : ℝ, 0 ≤ A ∧ momentBound F S α A := by
   have ht := h.height
   refine ⟨S.card * (B * T ^ (2 * d)), by positivity, ?_⟩
@@ -60,8 +60,8 @@ theorem Sample.initial (h : Sample F S T σ) (hg : hasGrowth F B) (hB : 1 ≤ B)
 
 def reflectPower (d : ℕ) (α : ℝ) : ℝ := (d : ℝ) * (α - 1 / 2)
 
-theorem Sample.reflected_moment (h : Sample F S T σ) (hr : reflects F R) (hR : 1 ≤ R)
-    (hα : 3 / 4 ≤ α) (hα' : α ≤ 7 / 8) (hm : momentBound F S α B)
+theorem Sample.reflected_moment (h : Sample F S T σ) {a : ℝ} (hr : reflects F R a) (hR : 1 ≤ R)
+    (ha : 1 / 2 < a) (hα : a ≤ α) (hα' : α ≤ 7 / 8) (hm : momentBound F S α B)
     (v t : ℝ) :
     (∑ p ∈ S, ‖F.L p.1 (line (1 - α) (ordinate p + v + t))‖) ≤
       (R * (T * (1 + |v|)) ^ reflectPower d α * (B * (1 + |v|) ^ (2 * d))) *
@@ -110,5 +110,56 @@ theorem Sample.reflected_moment (h : Sample F S T σ) (hr : reflects F R) (hR : 
   rw [mul_pow, show 3 * d = d + 2 * d by omega, pow_add]
   unfold C
   exact le_of_eq (by ring)
+
+variable {L : ℝ}
+
+theorem momentBound.mono (h : momentBound F S α B) (h' : B ≤ L) :
+    momentBound F S α L :=
+  fun v => (h v).trans (mul_le_mul_of_nonneg_right h' (by positivity))
+
+theorem momentBound.halve (hL : 0 ≤ L) (h0 : ∃ B : ℝ, 0 ≤ B ∧ momentBound F S α B)
+    (h : ∀ B : ℝ, 0 ≤ B → momentBound F S α B → momentBound F S α (L + B / 2)) :
+    momentBound F S α (2 * L) := by
+  let U := {B : ℝ | 0 ≤ B ∧ momentBound F S α B}
+  have hne : U.Nonempty := h0
+  have hb : BddBelow U := ⟨0, fun _ h' => h'.1⟩
+  have hl : 0 ≤ sInf U := le_csInf hne (fun _ h' => h'.1)
+  have hm : momentBound F S α (sInf U) := by
+    intro v
+    have hp : 0 < (1 + |v|) ^ (2 * d) := by positivity
+    rw [← div_le_iff₀ hp]
+    exact le_csInf hne fun B hB => (div_le_iff₀ hp).mpr (hB.2 v)
+  have hstep : L + sInf U / 2 ∈ U := ⟨by positivity, h _ hl hm⟩
+  exact hm.mono (by linarith [csInf_le hb hstep])
+
+open scoped Classical
+
+def copies (F : Family d) (p : Twist × ℂ) : Finset Mark :=
+  (range (analyticOrderNatAt (F.Λ p.1) p.2)).image (fun i => (p.1, p.2, i))
+
+theorem mem_copies (F : Family d) (p : Twist × ℂ) (m : Mark) :
+    m ∈ copies F p ↔ (m.1, m.2.1) = p ∧ m.2.2 < analyticOrderNatAt (F.Λ p.1) p.2 := by
+  rcases m with ⟨x,z,i⟩
+  rcases p with ⟨y,w⟩
+  simp only [copies, mem_image, mem_range, Prod.mk.injEq]
+  constructor
+  · rintro ⟨n, hn, rfl, rfl, rfl⟩
+    exact ⟨⟨rfl, rfl⟩, hn⟩
+  · rintro ⟨⟨rfl, rfl⟩, hi⟩
+    exact ⟨i, hi, rfl, rfl, rfl⟩
+
+theorem count_copies (F : Family d) (Z : Finset (Twist × ℂ)) :
+    (∑ p ∈ Z, (analyticOrderNatAt (F.Λ p.1) p.2 : ℝ)) =
+      ((Z.biUnion (copies F)).card : ℝ) := by
+  have hdis : (Z : Set (Twist × ℂ)).PairwiseDisjoint (copies F) := by
+    intro p _ q _ hpq
+    refine disjoint_left.mpr (fun m hp hq => hpq ?_)
+    exact ((mem_copies F p m).mp hp).1.symm.trans ((mem_copies F q m).mp hq).1
+  rw [card_biUnion hdis, Nat.cast_sum]
+  refine sum_congr rfl fun p _ => ?_
+  have hi : Function.Injective (fun i : ℕ => (p.1, p.2, i)) := by
+    intro i j h
+    exact congrArg (fun m : Mark => m.2.2) h
+  rw [copies, card_image_of_injective _ hi, card_range]
 
 end TruthMines.Results.HybridDensity

@@ -23,7 +23,9 @@ variable [EnoughInjectives C]
 
 set_option backward.isDefEq.respectTransparency false
 
-private theorem mapInjectiveResolution_quasiIso_of_vanishing {X : C}
+/-- The augmentation of the mapped injective resolution is a quasi-isomorphism
+when all positive right derived functors vanish on the resolved object. -/
+theorem mapInjectiveResolution_quasiIso_of_vanishing {X : C}
     (I : InjectiveResolution X)
     (h : ∀ n : ℕ, IsZero ((F.rightDerived (n+1)).obj X)) :
     QuasiIso ((F.mapHomologicalComplex (.up ℕ)).map I.ι) := by

@@ -1,0 +1,559 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,lmodern,microtype,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{143C4B}
+\definecolor{blue}{HTML}{92512E}
+\definecolor{slate}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,
+ pdftitle={Zero-free disks for degree-three twists}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{slate}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{slate}\small\sffamily Zero-free disks for degree-three twists}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\linespread{1.08}\selectfont
+\newcommand{\head}[1]{\subsection*{\color{pine}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\dd}{\mathrm d}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\X}{\mathcal X}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\C}{\mathbb C}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Kl}{\operatorname{Kl}}
+\newcommand{\ind}{\mathbf{1}}
+{\color{pine}\LARGE\bfseries Zero-free disks for a positive proportion\\[3pt]
+of degree-three twists\par}
+\medskip
+\emph{A first moment can be carried by very few large values.
+A bounded average order of vanishing still allows a simple zero
+in every twist. We use a first and a second moment of the same
+mollified function and keep control as the point of evaluation
+varies from twist to twist.}
+
+\head{1. A consequence for cusp forms}
+
+Let $F$ be a fixed Hecke--Maass cusp form for $\mathrm{SL}_3(\mathbb Z)$
+with the standard unitary normalization. Write $\X(Q)$ for all primitive
+Dirichlet characters of conductor $q_\chi\le Q$, of both parities, counted
+once each. Put $L=\log Q$ and $s_t=1/2+\ii t$.
+
+\textbf{Theorem A.} There are positive constants $\tau,c,\eta,b_0$,
+depending on $F$, with the following property. For every sufficiently
+large $Q$ and every real $t$ with $|t|\le Q^\tau$, at least $\eta Q^2$
+characters $\chi\in\X(Q)$ satisfy
+\[
+ \boxed{\quad
+    \min_{|s-s_t|\le c/L}|L(s,F\times\chi)|
+          \ \ge\ \frac{b_0}{\sqrt L}\, .
+       \quad} \tag{1}
+\]
+Their completed functions have no zero on this closed disk. In
+particular a positive proportion of the central values are nonzero.
+Self-duality of $F$ is unnecessary.
+
+The selection of characters may depend on $t$. We get no conclusion
+for each separate modulus, and no exclusion of isolated zeros off the
+critical line. The disk has the scale of the local mean spacing for
+the twists with conductor comparable to $Q$.
+
+\textbf{Scope of the proof.} The abstract theorem in \S2 and its
+specialization to a simple-pole majorant are checked in Lean. The
+classical automorphic inputs, including the verification of two finite
+arithmetic estimates using theorems of Blomer--Li and Deligne, enter
+the application on paper in \S\S7--9. No hypothesis on the location of
+zeros is used.
+
+\textbf{Why a disk?} A lower bound at one point need not survive a
+small shift of height. Here a single set of characters works for a
+continuum of shifts on both sides of the line. The main issue is that
+the worst point in the disk can be different for each character.
+We estimate the contribution of these points together from a mean
+square on one larger circle.
+
+\newpage
+\head{2. The precise family theorem}
+
+Let $a,b$ be multiplicative functions with $a(1)=b(1)=1$ and
+$a*b=\delta_1$ under Dirichlet convolution. Require $b(p^j)=0$ for
+$j>3$, $\sum_n |a(n)|^2 n^{-1-u}<\infty$ for all $u>0$, and
+\[
+ \sum_{j\log p\le R,\ j\ge1}
+ (|a(p^j)|^2+|b(p^j)|^2)\frac{j\log p}{p^j}\ll R
+ \qquad(R>0). \tag{2}
+\]
+For every primitive $\chi$ assume that
+$F_\chi(s)=\sum_{n\ge1}a(n)\chi(n)n^{-s}$, initially on $\Re s>1$,
+continues to an entire function of finite order with entire completion
+\[
+ \Lambda_\chi(s)=\mathfrak q_\chi^{s/2}
+  \prod_{j=1}^3\Gamma_\R(s+\mu_{\chi,j})F_\chi(s)
+  =\omega_\chi\overline{\Lambda_\chi(1-\bar s)} .
+\]
+Here $\Gamma_\R(s)=\pi^{-s/2}\Gamma(s/2)$, $|\omega_\chi|=1$,
+$0<\mathfrak q_\chi\ll q_\chi^3$, and the shifts belong to a fixed
+finite subset of $\{z\in\C:\Re z>-1/2\}$. The conductor parameter and
+ordered list of shifts depend only on $q_\chi$ and $\chi(-1)$.
+
+\textbf{Shifted divisor estimate.} For some $0<\delta<1/4$ and all
+positive integers $m,\ell,X,D$, require
+\[
+ \left|\sum_{n\le X}a(n)
+      \sum_{\substack{d\le D\\ \ell d\mid mn-1\\mn\ne 1}}1\right|
+    \ll m^{1/2-\delta}X^{1-\delta}. \tag{3}
+\]
+\textbf{Root number estimate.} For each $\nu>0$, uniformly in
+$q\ge1$, $\xi\in\{\pm1\}$ and nonnegative integers $m,n$, require
+\[
+ \left|\sum_{\substack{q_\chi=q\\\chi(-1)=\xi}}
+    \omega_\chi\chi(m)\overline{\chi(n)}\right|\ll_\nu q^{1/2+\nu}.
+ \tag{4}
+\]
+Both estimates concern finite sums. Neither prescribes a moment of
+$F_\chi$.
+
+\textbf{Theorem B.} Under these assumptions the conclusion of
+Theorem A holds for $F_\chi$ with $\sqrt L$ replaced by $\sqrt{E(Q)}$,
+where
+\[
+ E(Q)=1+\sum_{n\le Q}\frac{|b(n)|^2}{n}.
+\]
+One can take $\tau=\delta/100$. If $\sum_{n\le X}|b(n)|^2/n^{1+u}\ll1/u$
+uniformly for $0<u\le1$, then $E(Q)\ll L$ by setting $u=1/L$.
+
+\newpage
+\head{3. What is needed from the first moment}
+
+Luo \cite{Luo} obtained nonvanishing using a family of factorable
+moduli. Blomer and Li \cite[Theorem 3]{BL} proved a power-saving
+asymptotic for the smooth first moment over all moduli with even
+primitive characters. Li, Li and Lin \cite[introduction]{LLL}
+describe the gap from these results to a positive proportion. Their
+own simultaneous nonvanishing problem for two functions is distinct.
+We use the shifted convolution theorem \cite[Theorem 2]{BL} to
+control a first moment with a short multiplier.
+
+Conrey, Kwan, Lin and Turnage-Butterbaugh \cite[Corollary 1.13]{CK}
+give a positive proportion of \emph{zeros} on the line in a count
+integrated in height. In degree three they use self-duality or a
+fourth moment hypothesis on the coefficients. Wang and Wang \cite[Theorem 1.1]{WW} vary the
+degree-three newform in a harmonic average at prime level. In (1)
+the form and height are fixed within the average and we count twists
+with no zero throughout the disk. Compare the prime-modulus
+degree-two theory of Blomer et al.\ \cite{BF}. The exponential tail
+in \cite{TC} supplies the upper-bound method for the second moment,
+but allows a central zero for every character.
+
+\textbf{Key estimate.} Fix $\eps=\delta/100$. Define
+\[
+ R_m(s)=\sum_{\chi\in\X(Q)}\chi(m)F_\chi(s)
+                  -\ind_{m=1}|\X(Q)|.
+\]
+We prove, uniformly for $1\le m\le Q^\eps$ and $|t|\le Q^\eps$,
+\[
+ |R_m(s_t)|\ll Q^{2-14\eps}. \tag{5}
+\]
+At the line $\Re s=1$ a direct bound of order $Q^{1+o(1)}$
+would meet a reflected bound of order $Q^{3+o(1)}$ at the center
+with no saving. The point of (3) is to move the right boundary to
+$1-\delta/2$. We only need a small positive $\delta$. This allows
+sharp summation in the conductor, and the short multiplier still
+fits after interpolation.
+
+The rest of the proof uses a smooth inverse of length $Q^\eps$.
+Estimate (5) gives a first moment of order $Q^2$. An upper bound
+of the same order for the second moment suffices, without evaluating
+its leading constant.
+
+\newpage
+\head{4. Primitive orthogonality and the long sum}
+
+Write $P(q)$ for the number of primitive characters of conductor $q$.
+Every character at level $q$ comes from its unique primitive character.
+Thus $P*1=\varphi$, and $\varphi*1=\mathrm{id}$.
+It follows that $|\X(Q)|\asymp Q^2$. Indeed, if $A(y)=\sum_{n\le y}u(n)$
+with $0\le u(n)\le n$ and $\sum_{r\le Q} A(Q/r)\gg Q^2$, then
+$A(Q)\gg Q^2$. The tail $r>K$ is at most
+$Q^2\sum_{r>K}r^{-2}$, and the rest is at most $K A(Q)$. Apply
+this twice, first to $\varphi$, then to $P$.
+
+For $u\ge1$ put $H_d(u)=\ind_{d\mid u-1,\,u\ne1}$ and
+$T_N(u)=\sum_{d\le N}\varphi(d)H_d(u)$. Away from the constant term
+the coefficients of $R_m$ are
+\[
+ A_m(n) = a(n)\ind_{mn\ne1}\sum_{\chi\in\X(Q)}\chi(mn)
+       = a(n)\!\!\sum_{\substack{r\le Q\\(r,mn)=1}}\!\!
+          \mu(r) T_{\lfloor Q/r\rfloor}(mn). \tag{6}
+\]
+Indeed, induction to a multiple of the conductor inserts exactly the
+coprimality condition on the cofactor. Invert this Dirichlet convolution
+by M\"obius inversion. Formula (6) includes $n=1$.
+
+Put $w=1/2-\delta$. Expanding $\varphi(d)=\sum_{\ell k=d}\mu(\ell)k$
+and using partial summation to insert the factor $k$ in (3) gives
+\[
+ \left|\sum_{n\le X}a(n)T_N(mn)\right|
+ \ll Nm^w X^{1-\delta}\sum_{\ell\le N}1/\ell.
+\]
+The restriction $(n,r)=1$ is exact after the replacement
+\[
+ a(n)\ind_{(n,r)=1}=\sum_{e\mid (n,r^3)} b(e)a(n/e),
+\]
+by the inverse polynomials at primes dividing $r$. Replacing
+$(m,X)$ by $(me,\lfloor X/e\rfloor)$ costs $e^{-1/2}$.
+To bound $b$, expand the inverse Euler factor through degree three
+as a geometric series. At each prime power the absolute value is
+bounded by $(|a|*|a|*|a|)(p^j)$, since each ordered decomposition
+of $j$ into at most three positive parts occurs there. Multiply over
+the primes. Cauchy--Schwarz introduces at most the ternary divisor
+function on squaring, so $\sum_n|b(n)|^2 n^{-1-u}<\infty$ for $u>0$
+by the second moment hypothesis with $u/2$.
+Thus $|b(e)|\ll_\nu e^{1/2+\nu}$ and
+$\sum_{e\mid r^3}|b(e)|/\sqrt e\ll_\eps r^\eps$ by the divisor bound.
+Charge $Q^\eps$ for each harmonic sum and for $m^w$ to get
+\[
+ \left|\sum_{n\le X} A_m(n)\right|
+    \ll Q^{1+4\eps}X^{1-\delta}\qquad(m\le Q^\eps). \tag{7}
+\]
+
+\newpage
+\head{5. A strip with room to spare}
+
+Integrate the partial sums in (7) against $s x^{-s-1}$ from $1$ to
+infinity. This gives
+\[
+ R_m(s)=s\int_1^\infty x^{-s-1}
+                \left(\sum_{n\le x}A_m(n)\right)\,\dd x
+ \qquad (\Re s>1-\delta).
+\]
+The identity holds first on $\Re s>1$ by absolute convergence.
+Estimate (7) gives locally uniform convergence in the larger
+half-plane, so the identity theorem applies. On the right boundary
+of our strip,
+\[
+ |R_m(1-\delta/2+\ii v)|
+     \ll Q^{1+4\eps}(1+|v|).
+\]
+We use the sixth power of the height factor on both boundaries.
+
+On the left, set $s=-\eps+\ii v$ and $s'=1-\bar s$. At fixed conductor
+$q$ and parity, reflect in the functional equation. The factor apart
+from $\omega_\chi$ is common to the block. Stirling's bound for the
+ratio of gamma factors, with reciprocal gamma entire, bounds its
+modulus by
+\[
+  O\big((q(1+|v|))^{3(1/2+\eps)}\big).
+\]
+Equivalently one can cross multiply two functional equations, using
+the bound for a single reflected function in \cite{TC}. If all the
+values at $s'$ are zero, the whole block is zero.
+
+Open the absolutely convergent series at $s'$. The sum of
+$\omega_\chi\chi(m)\overline{F_\chi(s')}$ over the block is
+$O(q^{1/2+\eps})$ by (4) and $\sum_n|a(n)|n^{-1-\eps}<\infty$.
+Multiplying the bounds and summing $q\le Q$ gives
+\[
+ |R_m(-\eps+\ii v)|\ll Q^{3+4\eps}(1+|v|)^6 .
+\]
+
+Multiply $R_m(s)$ by $Q^{(2+\delta)(s-1/2)}$. The resulting powers of
+$Q$ on the left and right boundaries are respectively
+\[
+ 3+4\eps-(2+\delta)(1/2+\eps),\qquad
+ 1+4\eps+(2+\delta)(1/2-\delta/2).
+\]
+Both are at most $2-20\eps$. A polynomial interior bound follows from
+the strip estimate for the individual twists. Divide by
+$(1+\eps+s)^6$ and use the maximum principle on the strip. At $s_t$
+the weight has modulus one and restoring the denominator costs
+$O(Q^{6\eps})$. This proves (5), including $t=0$.
+
+\newpage
+\head{6. Both moments on the same disk}
+
+We use the product underlying \cite{TC}. Let $P$ be its smooth
+logarithmic cutoff, equal to one on $[0,\eps/2]$, bounded in modulus
+by one and zero beyond $\eps$. Define
+\[
+ M_\chi(s)=\sum_{n\le Q^\eps}b(n)\chi(n)n^{-s}P(\log n/L),
+ \qquad G_\chi=F_\chi M_\chi .
+\]
+The coefficient at $n=1$ is one. Opening $M_\chi$ in the first
+moment and using (5) gives
+\[
+ \sum_{\chi\in\X(Q)}G_\chi(s_t)
+  =|\X(Q)|+O(Q^{2-12\eps}).
+\]
+Indeed $\sum_{n\le Y}|b(n)|\le Y^2\sum_n|b(n)|/n^2\ll Y^2$.
+Consequently the modulus of the sum is at least $A_0 Q^2$ with a
+fixed $A_0>0$, for large $Q$.
+
+\textbf{Second moment.} Let $R=1/L$. For $|s-s_t|=R$,
+\[
+ \left(\sum_{\chi\in\X(Q)}|G_\chi(s)|^2\right)^{1/2}\le B_0 Q. \tag{8}
+\]
+Here we use the two-sided estimate for $G_\chi-1$ in \cite{TC},
+now exposed as \texttt{control\_product}. Its parameters are
+$\kappa=\eps/4$, $\tau=\eps$, $\nu=2\eps$ and $D=7/4$.
+The required strict inequalities are
+\[
+ \kappa<\eps/2,\qquad \tau<\nu,\qquad
+ \eps+3(1+\nu)/2<D<2.
+\]
+On this circle the distance to the line times $L$ is at most one,
+so the exponential factor is bounded. Adding back the vector of
+ones costs at most $Q$.
+
+\textbf{A disk test.} Suppose a twist has some $w_\chi$ in the closed
+disk of radius $cR$ about $s_t$ with $|G_\chi(w_\chi)|<A_0/4$.
+Let $U$ be all such twists. For each one define the entire function
+\[
+ H_\chi(s)=\frac{s_t-w_\chi}{s-w_\chi}
+             (G_\chi(s)-G_\chi(w_\chi))
+\]
+by continuity. On the circle, if $c\le 1/2$, the prefactor has
+modulus at most $2c$.
+
+\newpage
+\head{6.1. From large products to large values}
+
+By (8), $|\X(Q)|\le Q^2$, Cauchy--Schwarz and the maximum principle,
+\[
+ \left|\sum_{\chi\in U}H_\chi(s_t)\right|
+    \le 2c(B_0+A_0/4)Q^2 .
+\]
+At the center $H_\chi(s_t)=G_\chi(s_t)-G_\chi(w_\chi)$, including
+when $w_\chi=s_t$. Choose $0<c\le1/2$ with
+$2c(B_0+A_0/4)\le A_0/4$. Thus the contribution from $U$ has
+modulus at most $A_0 Q^2/2$. The complementary sum has modulus at
+least $A_0 Q^2/2$. Bound its second moment at the center by (8)
+and the maximum principle for the vector. Hence at least
+$\eta_0 Q^2$ characters, $\eta_0=(A_0/(2B_0))^2$, satisfy
+\[
+ |G_\chi(s)|\ge A_0/4 \qquad (|s-s_t|\le cR). \tag{9}
+\]
+
+\textbf{Dividing out the inverse.} For any subset $V$ and
+$|s-s_t|=R$ the primitive large sieve gives
+\[
+ \sum_{\chi\in V}|M_\chi(s)|^2
+ \le (Q^2+Q^\eps)\sum_{n\le Q^\eps}|b(n)|^2 n^{-2\Re s}
+ \le 4e^2 Q^2 E(Q).
+\]
+We need this estimate at a different point for every twist.
+For any choice $|z_\chi-s_t|\le R/2$, use Cauchy's integral
+formula on the circle of radius $R$ in each coordinate. The kernel
+has modulus at most $2/R$. The triangle inequality in Euclidean
+space gives
+\[
+  \left(\sum_{\chi\in V}|M_\chi(z_\chi)|^2\right)^{1/2}
+       \le 4e Q\sqrt{E(Q)}.
+\]
+Thus at most $\eta_0Q^2/2$ twists can violate the uniform bound
+$|M_\chi|\le 4e\sqrt{2E(Q)/\eta_0}$ anywhere in the smaller disk.
+For all remaining twists from (9),
+\[
+ |F_\chi(s)|\ge
+ \frac{A_0\sqrt{\eta_0/2}}{16e\sqrt{E(Q)}}\qquad(|s-s_t|\le cR).
+\]
+The ordinary function is an entire multiple of its completion.
+This proves Theorem B.
+
+\newpage
+\head{7. Checking the cuspidal hypotheses}
+
+We now verify the application to a fixed full-level Hecke--Maass
+cusp form. This section and the next two use classical results
+outside the formalization.
+
+Use $a(n)=A(n,1)$, replacing the form by its contragredient in
+\cite{BL} if the coefficient convention is $A(1,n)$. For primitive
+$\chi$ of conductor $q$ the twist has conductor $q^3$.
+Its archimedean factor depends only on parity, with all shifts of
+real part greater than $-1/2$. Its root number has the form
+\[
+ \omega_\chi=\zeta_{\chi(-1)}\,
+      q^{-3/2}\tau_q(\chi)^3,\qquad
+ \tau_q(\chi)=\sum_{u\bmod q}\chi(u)e^{2\pi\ii u/q},
+ \qquad |\zeta_{\pm1}|=1 . \tag{10}
+\]
+Indeed at a finite place where $\chi$ is ramified each unramified
+parameter contributes the local Gauss factor, with the product of
+the unramified corrections trivial by the central character.
+The archimedean epsilon factor is constant at fixed parity. In
+particular the odd characters can change the unit in (10) without
+changing any of the estimates in \S9.
+See \cite[Proposition 4.1]{BR}, \cite[\S3.3]{CK} for the even
+case and \cite[\S3]{HT} for the analytic properties. At $p\mid q$
+the local twisted factor is one. These facts give the analytic data of
+\S2, including the same coefficient sequence for every character.
+
+Write $D(s)=L(s,F\times\widetilde F)$ with Dirichlet coefficients $d(n)$.
+The Cauchy identity expresses $d(p^j)$ as a sum of squares of Schur
+polynomials in the Satake parameters. The row and the column partitions
+give respectively $|a(p^j)|^2$ and $|b(p^j)|^2$, each bounded by
+$d(p^j)$. The two partitions agree for $j=1$ and the column gives
+zero for $j>3$. Thus each of $|a(n)|^2, |b(n)|^2$ is at most $d(n)$.
+Absolute convergence for $\Re s>1$ and the simple pole at one give
+both the ordinary second moment hypothesis and the majorant in
+Theorem B.
+
+For $R\ge1$ put $\sigma=1+1/R$. The known bound toward Ramanujan
+with exponent strictly below $1/2$ gives $D_p(\sigma)\ll1$
+uniformly. The left side of (2) is at most
+$2e\sum_p -D_p'(\sigma)\ll-D'(\sigma)/D(\sigma)\ll R$.
+For $R<1$ there is at most the term $p=2,j=1$, and it occurs only
+for $R\ge\log2$.
+
+\newpage
+\head{8. From Blomer--Li to sharp shifted sums}
+
+We prove (3) from \cite[Theorem 2 and Remark 2]{BL}.
+Write $Z=mX$. We may assume $D\le Z/\ell$ by truncation and
+ignore an empty sum. The bound by absolute values is
+$O_\nu(XZ^\nu)$ for any $\nu>0$, by the divisor bound and
+$\sum_{n\le Y}|a(n)|^2\ll_\nu Y^{1+\nu}$ for $Y\ge1$.
+It suffices to get $O(Z^{1-\rho})$ for some $\rho>0$.
+Indeed the geometric mean with the absolute bound at $\nu=\rho/2$
+then gives (3) with $\delta=\rho/4$, decreasing $\rho$ if necessary.
+
+\textbf{Smoothing.} Set $\Delta=Z^{-v}$ with $v>0$ small.
+Replace each cutoff $n\le X,d\le D$ by a smooth function of $n/X,d/D$
+respectively, equal to one up to one and zero beyond $1+\Delta$,
+with derivatives of order $j$ bounded by $O_j(\Delta^{-j})$.
+The new $n$-strip has at most $\Delta X$ integers. In the new
+$d$-strip there are at most $\Delta D$ integers, and for each $d$
+at most $2X/(\ell d)+1$ possible $n$. Solvability implies
+$(m,\ell d)=1$. Thus the error involves $O(\Delta Z)$ different
+$n$, each occurring $O_\nu(Z^\nu)$ times. Cauchy--Schwarz bounds
+the error by $O_\nu(Z^{1-v/2+\nu})$, after adjusting $\nu$.
+
+\textbf{Smooth blocks.} Write $\ell dr=mn-1$ with $r\ge1$.
+Treat $n=1$ by the divisor bound. Split each variable $n,d,r$ of
+size at least two by a smooth multiplicative partition of unity
+supported in $(1,2)$, using, for instance, a ratio $4/3$ between
+successive scales. All scales are at least one. If $d=1$ or $r=1$,
+replace that variable by twice itself, selected at the single integer
+two by a fixed bump of scale $4/3$. With $j$ replacements the new
+equation is
+\[
+ \ell d'r'-2^jmn=-2^j .
+\]
+On a nonempty block with scales $A,B,N$ for $d',r',n$, respectively,
+we have $AB\asymp x/\ell$, $x=2^jmN\ll Z$. The $n$-weight is a
+function of $2^jmn/x$. These are precisely the size and shift
+conditions in \cite[Theorem 2]{BL}.
+
+\newpage
+\head{8.1. Uniformity of the saving}
+
+The rescaled weights have derivatives of each order $k$ bounded
+by $O_k(\Delta^{-k})$. Indeed $N/X$ and $A/D$ are bounded on
+the blocks meeting the cutoffs, and fixed bumps suffice in the
+singleton cases. By the cited theorem with fixed loss
+$1/168$, each block is
+\[
+ \ll \Delta^{-J} Z^{41/42+1/168}
+\]
+for some fixed finite $J$. The dependence on finitely many weight
+seminorms is noted in \cite[Remark 2]{BL}. It also follows by uniform
+boundedness for the normalized trilinear sums on the Fr\'echet space
+of smooth functions supported in $[1,2]$. Indeed the closed sets
+where their joint supremum is bounded by an integer cover the
+product space. One has interior by Baire. Taking successive
+differences in the three variables bounds the sums on a product
+of neighborhoods of zero, giving the seminorm bound by rescaling.
+Choose $v>0$ with $vJ<1/168$, and then $\nu<v/4$ in the smoothing
+error. There are $O(\log^3(2Z))$ blocks. This proves the required
+power saving and (3).
+
+\head{9. The root number transform}
+
+When $(mn,q)>1$ all summands in (4) vanish. Otherwise it suffices by
+parity projection to handle both $m$ and $-m$ without the parity
+condition, inserting the constant in (10) only after projection.
+Remove primitivity by M\"obius inversion, writing $q=de$.
+In detail, the primitive character indicator at level $q$ is
+$\sum_{d\mid q,\ q_\chi\mid d}\mu(q/d)$, where $q_\chi$ denotes
+the underlying conductor. For $\psi\bmod d$ induced to level $q$,
+\[
+ \tau_q(\psi^{(q)})=\mu(e)\psi(e)\tau_d(\psi).
+\]
+For $(d,e)=1$ this follows by the Chinese remainder theorem and
+the Ramanujan sum at one. This calculation does not require
+$\psi$ itself to be primitive. If $p\mid(d,e)$, summing over lifts from
+$q/p$ gives zero on both sides. Orthogonality now gives, apart from
+the factor $q^{-3/2}$ and signs, a sum over $d\mid q$ of terms
+\[
+ \mu(e)^4\varphi(d)\,\Kl_3\!\left(n(me^3)^{-1};d\right),
+ \qquad
+ \Kl_3(a;d)=\sum_{x,y\bmod d}^{*}
+          e^{2\pi\ii(x+y+a/(xy))/d},
+\]
+where $(e,d)=1$ is understood and the star requires units.
+All divisions in the argument of the additive character are modular.
+Take the term at $d=1$ with Kloosterman sum one.
+
+\newpage
+\head{9.1. Composite moduli}
+
+For $(a,d)=1$ we have $|\Kl_3(a;d)|\ll_\nu d^{1+\nu}$.
+For prime $p$ the bound $3p$ is Deligne's theorem
+\cite[Th\'eor\`eme 7.8]{De}. Here are details for prime powers.
+
+Write $f(x,y)=x+y+a/(xy)$. For $d=p^{2k}$, $k\ge1$, group
+the variables modulo $p^k$ and sum over their lifts. The linear
+terms force $\nabla f\equiv0\bmod p^k$, that is,
+$x=y$ and $x^3=a$ modulo $p^k$. There are at most three such
+pairs, by the structure of the unit group, also for $p=2,3$.
+Each pair contributes at most $p^{2k}$.
+
+For $d=p^{2k+1}$ with $k\ge1$, group first modulo $p^{k+1}$.
+Summing over the higher lifts gives the same critical point
+conditions modulo $p^k$ and a factor $p^{2k}$. The remaining two
+digits, obtained by adding $p^k u,p^k v$ to a critical pair, give
+an additive sum modulo $p$ with a linear term and quadratic part
+\[
+ x^{-1}(u^2+uv+v^2).
+\]
+This follows by expanding the two inverses through degree two,
+since $3k\ge2k+1$. The quadratic form is nondegenerate for $p>3$,
+so the two-variable Gauss sum has modulus $p$. For $p=2,3$ the
+trivial $p^2$ is at most $3p$. Thus $9d$ suffices at every prime
+power. The Chinese remainder theorem multiplies such bounds, with
+unit changes of the parameter, and $9^{\omega(d)}\ll_\nu d^\nu$.
+
+The transform is therefore
+$\ll_\nu q^{-3/2}\sum_{d\mid q} d^{2+\nu}\ll_\nu q^{1/2+\nu}$.
+This is (4) and completes the proof of Theorem A.
+
+\head{Formal declarations}
+In \texttt{TruthMines.Results.TwistDisks} the theorem
+\texttt{manyClearDisks} proves Theorem B. The specialization
+\texttt{Witness.logarithmic\_floor} gives (1) from the stated
+simple-pole majorant. Both results keep the completed and ordinary
+functions separate. The assertions on classical cusp forms in
+\S\S7--9 use the sources below.
+
+\newpage
+\begingroup
+\small
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+\end{document}
