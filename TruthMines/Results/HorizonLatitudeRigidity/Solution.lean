@@ -81,7 +81,10 @@ private theorem nonvacuous : Stable round := by
     apply intervalIntegral.integral_nonneg hab
     intro x hx
     have h : 0 ≤ 1-x^2 := by nlinarith [ha.trans hx.1, hx.2.trans hb]
-    simpa [round] using (mul_nonneg h (sq_nonneg (deriv u x)))
+    change 0 ≤ (1-x^2) * deriv u x ^ 2 -
+      (deriv (fun z : ℝ => -z) x + (1-x^2) * (0:ℝ)^2 +
+        deriv (fun z : ℝ => z) x ^ 2 + deriv (fun _ : ℝ => (0:ℝ)) x ^ 2) * u x ^ 2
+    simpa using (mul_nonneg h (sq_nonneg (deriv u x)))
   intro c hc u v _ _ _
   exact add_nonneg (pos _ _ hc.1.le le_rfl hc.2.le u) (pos _ _ hc.2.le hc.1.le le_rfl v)
 
