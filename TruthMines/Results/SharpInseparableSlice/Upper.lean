@@ -13,7 +13,7 @@ inequality follows from the genuine Lebesgue mesh comparison. -/
 @[expose] public section
 namespace TruthMines.Results.SharpInseparableSlice.Upper
 
-open Finset Module Core.Algebra.SliceRank
+open Finset Module IntermediateField Core.Algebra.SliceRank
 open Core.Algebra.TensorStrength (entries descend embed)
 open Core.FieldTheory.InseparableGeneration (powered)
 open PureBasis PureRoots Common Averaging Volume Filter Topology

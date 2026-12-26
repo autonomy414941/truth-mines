@@ -25,12 +25,12 @@ def index (r q : ℕ) : (Fin r→ Fin q) ≃ Fin (q^r) :=
   match r with
   | 0 =>
     letI : Unique (Fin 0→ Fin q) := uniqueOfSubsingleton (fun i => Fin.elim0 i)
-    Equiv.ofUnique _ _
+    (Equiv.ofUnique (Fin 0→ Fin q) (Fin 1)).trans (finCongr (pow_zero q).symm)
   | r+1 =>
     let e : (Fin (r+1)→ Fin q) ≃ (Fin q × (Fin r→ Fin q)) :=
       { toFun := fun x => (x 0,Fin.tail x)
         invFun := fun z => Fin.cons z.1 z.2
-        left_inv := by intro x; ext i; exact Fin.cases (by simp) (fun _ => by simp) i
+        left_inv := by intro x; funext i; exact Fin.cases (by simp) (fun j => by simp [Fin.tail]) i
         right_inv := by intro z; cases z; simp }
     e.trans ((Equiv.prodComm _ _).trans
       ((Equiv.prodCongr (index r q) (Equiv.refl _)).trans
@@ -42,12 +42,13 @@ theorem index_val {r q : ℕ} (m : Fin r→ Fin q) :
   | zero => simp [weight,index]
   | succ r ih =>
     change (m 0).val + q*(index r q (Fin.tail m)).val = _
-    rw [ih,weight,Fin.sum_univ_succ]
-    simp only [pow_zero,mul_one,Fin.val_zero,Fin.val_succ,Fin.tail]
-    simp only [pow_succ',mul_sum,weight]
-    rw [add_comm]
+    rw [ih]
+    unfold weight
+    rw [Fin.sum_univ_succ]
+    simp only [pow_zero,mul_one,Fin.val_zero,Fin.val_succ]
     congr 1
-    exact sum_congr rfl (fun i _ => by ring)
+    rw [mul_sum]
+    exact sum_congr rfl (fun i _ => by simp [Fin.tail,pow_succ]; ring)
 
 theorem weight_sum {r d : ℕ} (q : ℕ) (f : Fin d→ Fin r→ℕ) :
     weight q (fun j => ∑ i,f i j) = ∑ i, weight q (f i) := by
@@ -77,11 +78,12 @@ def orderedBasis (B : Basis (Fin r→ Fin q) K L) : Basis (Fin (q^r)) K L :=
   B.reindex (index r q)
 
 theorem orderedBasis_apply (B : Basis (Fin r→ Fin q) K L) (j : Fin (q^r)) :
-    orderedBasis B j=B (digits j) := rfl
+    orderedBasis B j=B (digits j) := Basis.reindex_apply _ _ _
 
 theorem exponentWeight (t : Fin d→ Fin (q^r)) :
     weight q (exponentSum t)=∑ i,(t i).val := by
-  rw [exponentSum,weight_sum]
+  change weight q (fun j => ∑ i,(digits (t i) j).val)=_
+  rw [weight_sum]
   exact sum_congr rfl fun i _ => digits_weight (t i)
 
 theorem product_reduce (hq : 0<q) (a : Fin r→ K) (u : Fin r→ L)
@@ -91,7 +93,7 @@ theorem product_reduce (hq : 0<q) (a : Fin r→ K) (u : Fin r→ L)
     (∏ i,orderedBasis B (t i)) =
       (∏ j,a j^(exponentSum t j/q)) • orderedBasis B
         (index r q (modDigits hq (exponentSum t))) := by
-  simp only [orderedBasis_apply,hB,monomial,Algebra.smul_def,Equiv.symm_apply_apply,map_prod,map_pow]
+  simp only [orderedBasis_apply,hB,monomial,Algebra.smul_def,digits,Equiv.symm_apply_apply,map_prod,map_pow]
   rw [prod_comm]
   simp_rw [prod_pow_eq_pow_sum]
   rw [← prod_mul_distrib]
@@ -141,7 +143,6 @@ theorem product_leading (hq : 0<q) (a : Fin r→ K) (u : Fin r→ L)
         exact weight_mono (fun j => Nat.mod_le _ _)
       have htval : top.val=∑ i,(k i).val := by
         rw [show top=index r q z from rfl,index_val,← exponentWeight k]
-        rfl
       intro he
       rw [he,htval] at hle
       omega

@@ -21,29 +21,32 @@ open scoped Pointwise Classical ENNReal
 noncomputable section
 
 def tail (d r : ℕ) : Set (Fin r→ℝ) :=
-  {x | (∀ i,x i∈Icc 0 1) ∧ (∑ i,x i) ≤ (r:ℝ)/(d:ℝ)}
+  {x | (∀ i,x i∈Set.Icc 0 1) ∧ (∑ i,x i) ≤ (r:ℝ)/(d:ℝ)}
 
 theorem tail_finite (d r : ℕ) : volume (tail d r) ≠ ∞ := by
-  have h : tail d r ⊆ Icc (0 : Fin r→ℝ) 1 := by
+  have h : tail d r ⊆ Set.Icc (0 : Fin r→ℝ) 1 := by
     intro x hx
     exact ⟨fun i => (hx.1 i).1,fun i => (hx.1 i).2⟩
   have hle := measure_mono (μ:=volume) h
-  have hc : volume (Icc (0 : Fin r→ℝ) 1) < ∞ := by simp [volume_Icc_pi]
+  have hc : volume (Set.Icc (0 : Fin r→ℝ) 1) < ∞ := by simp [Real.volume_Icc_pi]
   exact ne_of_lt (hle.trans_lt hc)
 
 theorem tail_pos {d r : ℕ} (hd : 0<d) : 0<tailVolume d r := by
   have hd' : (0:ℝ)<d := by exact_mod_cast hd
-  have h : Icc (0 : Fin r→ℝ) (fun _ => (d:ℝ)⁻¹) ⊆ tail d r := by
+  have hd1 : (1:ℝ)≤ d := by exact_mod_cast (show 1 ≤ d by omega)
+  have h : Set.Icc (0 : Fin r→ℝ) (fun _ => (d:ℝ)⁻¹) ⊆ tail d r := by
     intro x hx
     refine ⟨fun i => ⟨hx.1 i,(hx.2 i).trans ?_⟩,?_⟩
-    · exact inv_le_one_of_one_le₀ (by exact_mod_cast hd)
+    · exact inv_le_one_of_one_le₀ hd1
     · calc
         (∑ i,x i) ≤ ∑ _ : Fin r,(d:ℝ)⁻¹ := sum_le_sum fun i _ => hx.2 i
         _ = (r:ℝ)/(d:ℝ) := by simp [div_eq_mul_inv,nsmul_eq_mul]
   have hle := measure_mono (μ:=volume) h
-  have hpos : 0<volume (Icc (0 : Fin r→ℝ) (fun _ => (d:ℝ)⁻¹)) := by
-    rw [volume_Icc_pi]
-    exact Finset.prod_pos (fun i _ => by simp [hd'])
+  have hpos : 0<volume (Set.Icc (0 : Fin r→ℝ) (fun _ => (d:ℝ)⁻¹)) := by
+    rw [Real.volume_Icc_pi]
+    rw [pos_iff_ne_zero,Finset.prod_ne_zero_iff]
+    intro i _
+    exact ne_of_gt (ENNReal.ofReal_pos.mpr (by simp [hd']))
   change 0 < (volume (tail d r)).toReal
   exact ENNReal.toReal_pos (ne_of_gt (hpos.trans_le hle)) (tail_finite d r)
 
@@ -85,7 +88,7 @@ theorem cell_disjoint {d r M : ℕ} :
 theorem cell_volume {d r M : ℕ} (m : Low d r M) :
     volume (cell m)=ENNReal.ofReal (((M+1:ℝ)⁻¹)^r) := by
   unfold cell
-  rw [volume_pi_Ico]
+  rw [Real.volume_pi_Ico]
   have he (j : Fin r) : (((m.val j).val:ℝ)+1)/(M+1:ℝ) -
       ((m.val j).val:ℝ)/(M+1:ℝ)=(M+1:ℝ)⁻¹ := by field_simp; ring
   simp only [he,prod_const,card_univ,Fintype.card_fin,ENNReal.ofReal_pow (by positivity : 0≤(M+1:ℝ)⁻¹)]
@@ -103,7 +106,8 @@ theorem grid_volume (d r M : ℕ) :
 private theorem grid_finite (d r M : ℕ) : volume (grid d r M) ≠∞ := by
   unfold grid
   rw [measure_iUnion cell_disjoint cell_measurable,tsum_fintype]
-  simp [cell_volume]
+  simp only [cell_volume,sum_const,card_univ,nsmul_eq_mul]
+  exact ENNReal.mul_ne_top (by simp) ENNReal.ofReal_ne_top
 
 private theorem scale_volume {d r : ℕ} {c : ℝ} (hc : 0≤ c) :
     (volume (c • tail d r)).toReal = c^r * tailVolume d r := by
@@ -132,7 +136,7 @@ theorem inner_subset {d r M : ℕ} (hd : 0<d) :
   let a (j : Fin r) := ⌊(M+1:ℝ)*y j⌋₊
   have ha (j : Fin r) : a j<M+1 := by
     apply (Nat.floor_lt (mul_nonneg hq.le (hy j).1)).2
-    exact (mul_lt_of_lt_one_right hq (hy j).2)
+    simpa only [Nat.cast_succ] using (mul_lt_of_lt_one_right hq (hy j).2)
   have hs : d*(∑ j, a j)≤ r*M := by
     have he : (∑ j,(a j:ℝ))≤(M+1:ℝ)*(∑ j,y j) := by
       rw [mul_sum]
@@ -170,7 +174,7 @@ theorem outer_subset {d r M : ℕ} (hd : 0<d) :
   have hd' : 0<(d:ℝ) := by exact_mod_cast hd
   have hγ : 0<γ := div_pos (by positivity) hq
   have hγ' : 1≤γ := (le_div_iff₀ hq).mpr (by
-    have h : (1:ℝ)≤ d := by exact_mod_cast hd
+    have h : (1:ℝ)≤ d := by exact_mod_cast (show 1 ≤ d by omega)
     linarith)
   let y : Fin r→ℝ := γ⁻¹ • x
   have hx' (j : Fin r) : 0≤ x j ∧ x j≤1 := by
@@ -226,13 +230,13 @@ theorem fraction_tendsto {d r : ℕ} (hd : 0<d) :
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   have hInv := tendsto_inv_atTop_zero.comp hN
   have hInner : Tendsto (fun n : ℕ => (n:ℝ)/(n+1:ℝ)) atTop (𝓝 1) := by
-    have he : (fun n : ℕ => (n:ℝ)/(n+1:ℝ)) = fun n => 1-((n:ℝ)+1)⁻¹ := by
+    have he : (fun n : ℕ => (n:ℝ)/(n+1:ℝ)) = fun n : ℕ => 1-((n:ℝ)+1)⁻¹ := by
       funext n; field_simp; ring
     rw [he]
     simpa using tendsto_const_nhds.sub hInv
   have hOuter : Tendsto (fun n : ℕ => ((n:ℝ)+d)/(n+1:ℝ)) atTop (𝓝 1) := by
     have he : (fun n : ℕ => ((n:ℝ)+d)/(n+1:ℝ)) =
-        fun n => 1+((d:ℝ)-1)*((n:ℝ)+1)⁻¹ := by
+        fun n : ℕ => 1+((d:ℝ)-1)*((n:ℝ)+1)⁻¹ := by
       funext n; field_simp; ring
     rw [he]
     simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hInv)

@@ -42,7 +42,9 @@ def pad (T : (∀ i,I i)→ K) : (Fin d→Σ i,I i)→ K :=
   fun a => if h : ∀ i,(a i).1=i then T (unpadIndex a h) else 0
 
 @[simp] theorem pad_apply (T : (∀ i,I i)→ K) (a : ∀ i,I i) :
-    pad T (padIndex a)=T a := by simp [pad,padIndex,unpadIndex]
+    pad T (padIndex a)=T a := by
+  rw [pad,dif_pos (show ∀ i,(padIndex a i).1=i from fun _ => rfl)]
+  rfl
 
 def padLinear : ((∀ i,I i)→ K)→ₗ[K]((Fin d→Σ i,I i)→ K) where
   toFun := pad
@@ -50,12 +52,12 @@ def padLinear : ((∀ i,I i)→ K)→ₗ[K]((Fin d→Σ i,I i)→ K) where
     funext a
     by_cases h : ∀ i,(a i).1=i
     · simp only [pad,dif_pos h,Pi.add_apply]
-    · simp only [pad,dif_neg h,add_zero]
+    · simp only [Pi.add_apply,pad,dif_neg h,add_zero]
   map_smul' c T := by
     funext a
     by_cases h : ∀ i,(a i).1=i
-    · simp only [pad,dif_pos h,Pi.smul_apply]
-    · simp only [pad,dif_neg h,smul_zero]
+    · simp only [pad,dif_pos h,Pi.smul_apply,RingHom.id_apply]
+    · simp only [Pi.smul_apply,pad,dif_neg h,smul_zero]
 
 def padSpace (W : Submodule K ((∀ i,I i)→ K)) :
     Submodule K ((Fin d→Σ i,I i)→ K) := W.map padLinear
@@ -134,7 +136,7 @@ theorem padding_rank (W : Submodule K ((∀ i,I i)→ K)) :
         Fintype.card (I i)-finrank K (V i) := by
         simpa [finrank_pi,U] using codim_comap (restrict (K:=K) (I:=I) i)
           (restrict_surjective i) (V i)
-      simpa [Core.Algebra.SliceRank.cost,cost,he] using hcost
+      simpa only [Core.Algebra.SliceRank.cost,cost,he,rank] using hcost
 
 theorem change_pad (T : (∀ i,I i)→ K) :
     Core.Algebra.SliceRank.change L (pad T)=pad (change L T) := by

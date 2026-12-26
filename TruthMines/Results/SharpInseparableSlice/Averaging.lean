@@ -30,7 +30,7 @@ private def lowIndex (hq : 0<q) : Low d r (q-1) ↪ Fin (q^r) where
     have h := (index r q).injective he
     apply Subtype.ext
     funext j
-    exact Fin.ext (congrArg Fin.val (congrFun h j))
+    exact Fin.ext (congrArg (fun v : Fin q => v.val) (congrFun h j))
 
 private theorem lowIndex_exponents (hq : 0<q) (X : Good d r (q-1)) (j : Fin r) :
     exponentSum (fun i => lowIndex hq (project X i)) j < q := by
@@ -38,7 +38,10 @@ private theorem lowIndex_exponents (hq : 0<q) (X : Good d r (q-1)) (j : Fin r) :
   have h := X.prop j
   have he (i : Fin d) :
       (digits (r:=r) (q:=q) (lowIndex hq (project X i)) j).val =
-        ((X.val i).val j).val := by simp [digits,lowIndex,asDigit,project]
+        ((X.val i).val j).val := by
+    show ((index r q).symm ((index r q) (asDigit hq (project X i))) j).val = _
+    rw [Equiv.symm_apply_apply]
+    rfl
   simp only [he]
   omega
 
@@ -66,7 +69,11 @@ theorem finite_bound (hd : 3≤ d) (hq : 0<q)
         Vanishes T (fun i => leading b (U i) (k i)) :=
       leading_vanishing b T U
         (hU _ (Submodule.subset_span ⟨T,hT,rfl⟩)) k top htop
-    exact_mod_cast Common.rank_le ⟨_,hV,le_rfl⟩
+    have hc : commonRank W ≤ cost (fun i => leading b (U i) (k i)) :=
+      Common.rank_le ⟨_,hV,le_rfl⟩
+    have he : (commonRank W:ℝ)≤ (cost (fun i => leading b (U i) (k i)):ℝ) := by
+      exact_mod_cast hc
+    simpa only [cost,Nat.cast_sum,f,codim,k] using he
   have havg : (commonRank W : ℝ) ≤ ∑ i, (∑ m,f i m)/(n:ℝ) := by
     have hμcost : (∑ X, μ X*(commonRank W : ℝ)) ≤
         ∑ X, μ X * ∑ i,f i (project X i) :=
@@ -80,8 +87,9 @@ theorem finite_bound (hd : 3≤ d) (hq : 0<q)
     rw [← sum_push_mul (fun X => project X i) μ (f i),hmarg i]
     simp only [uniform,n,← div_eq_inv_mul,← sum_div]
   have hfc (i : Fin d) : (∑ m,f i m) ≤ (q^r : ℕ) * (codim (U i) : ℝ) := by
-    have he := sum_embed_le (lowIndex hq) (fun j => codim (leading b (U i) j))
+    have he := sum_embed_le (lowIndex (d:=d) hq) (fun j => codim (leading b (U i) j))
     rw [codim_sum] at he
+    change (∑ m : Low d r (q-1), (codim (leading b (U i) (lowIndex hq m)):ℝ)) ≤ _
     exact_mod_cast he
   have hsum : (commonRank W : ℝ) * n ≤ (q^r:ℕ)*(commonRank (changeSpace L W):ℝ) := by
     apply (le_div_iff₀ (by exact_mod_cast hn : (0:ℝ)<n)).mp
