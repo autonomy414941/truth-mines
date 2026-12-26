@@ -139,7 +139,9 @@ def binarySign (n : ℕ) : Multiplicative (ZMod 2) →* ZMod (2 ^ (n + 1)) where
         (if a + b = 0 then 1 else -1 : ZMod (2 ^ (n + 1))) =
         (if a = 0 then 1 else -1) * (if b = 0 then 1 else -1) := by
       intro a b
-      fin_cases a <;> fin_cases b <;> norm_num
+      have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+      rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;>
+        simp [show (1 + 1 : ZMod 2) = 0 by decide]
     exact h _ _
 
 /-- Evaluation at the actual binary linear character. -/
@@ -148,6 +150,11 @@ def characterEval (n : ℕ) {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     RingAt n G →+* ZMod (2 ^ (n + 1)) :=
   (AddMonoidAlgebra.lift (ZMod (2 ^ (n + 1))) (ZMod (2 ^ (n + 1))) G
     ((binarySign n).comp χ.toAddMonoidHom.toMultiplicative)).toRingHom
+
+instance finiteBinaryLinearMaps {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
+    [Finite G] : Finite (G →ₗ[ZMod 2] ZMod 2) :=
+  Finite.of_injective (fun f : G →ₗ[ZMod 2] ZMod 2 => (f : G → ZMod 2))
+    DFunLike.coe_injective
 
 /-- The product of the specialized cokernel cardinalities at all
 binary linear characters, including the trivial character. -/
