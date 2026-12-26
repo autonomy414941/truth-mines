@@ -15,7 +15,7 @@ The blowup is not in general cartesian under nonflat base change. The Chow formu
 
 ## Integral Chow groups of a regular blowup
 
-Import [Chow.RegularBlowupDecomposition](Chow/RegularBlowupDecomposition.lean).
+Import [Chow.RegularBlowupFormula](Chow/RegularBlowupFormula.lean) for the decomposition and the excess formula.
 Let `b : B → X` blow up a regularly embedded centre `Z` of positive codimension `n+1`
 in a separated finite-type scheme over a field. Neither scheme need be
 smooth or reduced. In each dimension `p`, `Chow.regularBlowupChowEquiv`
@@ -44,8 +44,11 @@ Its signed top Chern class acting on a pullback integrates to the original
 center class (`Chow.regularBlowup_push_topExcess`). Pushing this class
 along the divisor gives the normalized ambient lift of the center push:
 the exceptional coordinates vanish, and the blowdown is the center push
-(`Chow.regularBlowup_excess_coordinates`). Both identities apply to
-integral Chow classes, not merely to degrees of fundamental classes.
+(`Chow.regularBlowup_excess_coordinates`). In any single integral Chow
+group `CH_p(B)`, `Chow.regularBlowupChowEquiv_symm_center` computes the
+inverse on `(0, i_* a)` by this actual divisor image. This is the
+normalized splitting version of Jiang’s equation (2.2), not an
+identification with a separately constructed lci pullback.
 
 ## Exceptional divisor and the conormal algebra
 
