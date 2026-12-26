@@ -19,6 +19,15 @@ namespace TruthMines.Results.SubWeyl
 open Filter Topology Real
 open scoped ContDiff
 
+/-- A summand on the unit strip. At a nonsquare radicand neither
+embedding is zero there. -/
+def stripTerm (d u : ℝ) (j : ℤ) (s : ℂ) (z : ℤ × ℤ) : ℂ :=
+  let x := (z.1 : ℝ) + d*z.2
+  let y := (z.1 : ℝ) - d*z.2
+  if u⁻¹ ≤ |x| ∧ |x| < 1 then
+    absPower (beta u j-s) x * absPower (-beta u j-s) y
+  else 0
+
 variable {x y u : ℝ} {j : ℤ}
 
 theorem split_power (ρ σ : ℂ) (x : ℝ) :
