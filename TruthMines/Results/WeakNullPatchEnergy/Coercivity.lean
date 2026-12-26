@@ -2,7 +2,7 @@ module
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Coercivity of the negative determinant on nearly trace-free forms
@@ -12,7 +12,7 @@ Its skew part and trace are treated as errors. No derivative estimates are
 made on any error. Constants here are chosen for convenience.
 -/
 
-open Set
+public section
 
 namespace TruthMines.Results.WeakNullPatchEnergy
 

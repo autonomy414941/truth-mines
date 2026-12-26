@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.WeakNullPatchEnergy.Statement.Chart
+public import TruthMines.Results.WeakNullPatchEnergy.Statement.Curvature
 
 /-!
 # A patch obstruction to finite connection energy on a weak null face
@@ -27,12 +28,14 @@ def Chart.integrableConnection (g : Optical) (Y : Chart) : Prop :=
     (∀ p ∈ slab, 0 ≤ G p ∧ Chart.ConnectionAt g Y (G p) p) ∧ IntegrableOn G slab
 
 /-- Any attached chart of finite squared connection energy forces finite
-optical energy on an open patch of the central null hypersurface.
+optical energy on an open patch of the central null hypersurface and
+finiteness in the unperturbed spatially averaged tidal test (4.39).
 The second clause certifies the angular concentration phenomenon within
 the same class. The witness has no shift, so constant angles are actual
 generators. No vacuum condition is asserted for the witness. -/
 def Claim.weak_null_patch_energy : Prop :=
-  (∀ (g : Optical) (Y : Chart), g.admissible → Chart.finiteConnection g Y → g.finitePatch) ∧
+  (∀ (g : Optical) (Y : Chart), g.admissible → Chart.finiteConnection g Y →
+    g.finitePatch ∧ g.finiteAverages) ∧
   ∃ (g : Optical) (Y : Chart), g.admissible ∧ Chart.integrableConnection g Y ∧
     (∀ p ∈ slab, g.a p = 1 ∧ g.b p = 0) ∧
     (∀ u ∈ seg 1, ∀ x ∈ disc 1, IntegrableOn
