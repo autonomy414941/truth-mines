@@ -291,17 +291,20 @@ section Reflection
 
 variable [T2Space G] [TotallyDisconnectedSpace G]
 
-private theorem exists_small_openSubgroup (K : Subgroup G) (hKc : IsCompact (K : Set G))
+/-- Every identity neighborhood contains a compact open subgroup
+when one compact open subgroup exists. -/
+theorem exists_small_compactOpenSubgroup (K : Subgroup G) (hKc : IsCompact (K : Set G))
     (hKo : IsOpen (K : Set G)) {U : Set G} (hU : U ∈ 𝓝 (1 : G)) :
-    ∃ L : Subgroup G, IsOpen (L : Set G) ∧ (L : Set G) ⊆ U := by
+    ∃ L : Subgroup G, IsOpen (L : Set G) ∧ IsCompact (L : Set G) ∧ (L : Set G) ⊆ U := by
   let : CompactSpace K := isCompact_iff_compactSpace.1 hKc
   have hUK : Subtype.val ⁻¹' U ∈ 𝓝 (1 : K) :=
     (continuous_subtype_val.tendsto (1 : K)) hU
   obtain ⟨W, ⟨hW, hW1⟩, hWU⟩ := (nhds_basis_isClopen (1 : K)).mem_iff.1 hUK
   obtain ⟨L, hL⟩ :=
     IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one hW hW1
-  refine ⟨L.toSubgroup.map K.subtype, ?_, ?_⟩
+  refine ⟨L.toSubgroup.map K.subtype, ?_, ?_, ?_⟩
   · exact hKo.isOpenEmbedding_subtypeVal.isOpenMap _ L.isOpen
+  · exact L.isClosed.isCompact.image continuous_subtype_val
   · rintro _ ⟨l, hl, rfl⟩
     exact hWU (hL hl)
 
@@ -314,7 +317,7 @@ private theorem exists_smoothInducedVector_at_one (K : Subgroup G) (hKc : IsComp
   have hO1 : (1 : G) ∈ O := by
     have h1 : (1 : P) ∈ {p : P | ρ p v = v} := by simp
     rwa [← he] at h1
-  obtain ⟨L, hL, hLO⟩ := exists_small_openSubgroup K hKc hKo (hO.mem_nhds hO1)
+  obtain ⟨L, hL, _, hLO⟩ := exists_small_compactOpenSubgroup K hKc hKo (hO.mem_nhds hO1)
   let C := DoubleCoset.Quotient (P : Set G) (L : Set G)
   let q₀ : C := DoubleCoset.mk P L 1
   let r (q : C) := if q = q₀ then 1 else q.out

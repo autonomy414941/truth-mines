@@ -185,8 +185,8 @@ The following modules build directly on the package above, `Global/WhittakerPeri
 
 **Scope boundaries.** These modules do not construct meromorphic continuations
 of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
-One. Remaining prerequisites for global `GL_n` Strong Multiplicity One
-(`n ≥ 2`) include automatic rapid decay of `K_∞`-finite cusp forms, the global
+One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).
+Remaining prerequisites for the Rankin–Selberg analytic argument include automatic rapid decay of `K_∞`-finite cusp forms, the global
 pointwise absolutely convergent Fourier–Whittaker expansion when needed,
 local multiplicity one and factorization at the remaining exceptional and
 archimedean places, full-group quotient integration and its factorization

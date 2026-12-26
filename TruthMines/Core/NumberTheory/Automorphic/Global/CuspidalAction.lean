@@ -14,7 +14,7 @@ open scoped InnerProductSpace ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 section ClosedRestriction
-variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+variable {G E : Type*} [Group G] [NormedAddCommGroup E] [NormedSpace ℂ E]
 variable (ρ : G →* (E →L[ℂ] E)) (S : ClosedSubmodule ℂ E)
 variable (hS : ∀ g x, x ∈ S → ρ g x ∈ S)
 
@@ -35,6 +35,13 @@ theorem closedAction_continuous [TopologicalSpace G]
     Continuous fun g => closedAction ρ S hS g x :=
   (hρ x.val).subtype_mk _
 
+end ClosedRestriction
+
+section ClosedUnitaryRestriction
+variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+variable (ρ : G →* (E →L[ℂ] E)) (S : ClosedSubmodule ℂ E)
+variable (hS : ∀ g x, x ∈ S → ρ g x ∈ S)
+
 theorem closedAction_unitary [CompleteSpace E]
     (hu : ∀ g, (ρ g).adjoint = ρ g⁻¹) (g : G) :
     (closedAction ρ S hS g).adjoint = closedAction ρ S hS g⁻¹ := by
@@ -43,7 +50,7 @@ theorem closedAction_unitary [CompleteSpace E]
   intro x y
   change ⟪ρ g⁻¹ x.val, y.val⟫_ℂ = ⟪x.val, ρ g y.val⟫_ℂ
   rw [← hu g, ContinuousLinearMap.adjoint_inner_left]
-end ClosedRestriction
+end ClosedUnitaryRestriction
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 variable (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
