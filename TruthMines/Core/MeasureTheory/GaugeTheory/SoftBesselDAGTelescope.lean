@@ -505,4 +505,193 @@ theorem orthogonal_chain_norm_sq_conservation
 
 end OrthogonalTelescope
 
+/-! ## Section 5: Non-Abelian Blind Fiber Valley & Transverse `2`-Periodic Kernel (`W8-202(a,b)`) -/
+
+section BlindFiberValley
+
+/-- Recursive nested definition of a 16-orthant centered paired walk around a `2`-step core along
+direction `μ : Fin 4`, for access axis list `l : List (Fin 4)` and offset signs `η : Fin 4 → ℤ`
+(`η α > 0` steps `+e_α` then returns `-e_α`; `η α < 0` steps `-e_α` then returns `+e_α`;
+`η α = 0` skips axis `α`). -/
+def pairedWalkZ4 (μ : Fin 4) (η : Fin 4 → ℤ) : List (Fin 4) → List (Fin 4 × Bool)
+  | [] => [(μ, true), (μ, true)]
+  | α :: rest =>
+    if 0 < η α then
+      (α, true) :: (pairedWalkZ4 μ η rest ++ [(α, false)])
+    else if η α < 0 then
+      (α, false) :: (pairedWalkZ4 μ η rest ++ [(α, true)])
+    else
+      pairedWalkZ4 μ η rest
+
+theorem walkEndZ4_append (x : SiteZ4) :
+    ∀ (w₁ w₂ : List (Fin 4 × Bool)),
+      walkEndZ4 x (w₁ ++ w₂) = walkEndZ4 (walkEndZ4 x w₁) w₂
+  | [], _ => rfl
+  | st :: rest, w₂ => walkEndZ4_append (stepSiteZ4 x st) rest w₂
+
+theorem walkTransportZ4_append {G : Type*} [Group G] (U : LinkField G) (x : SiteZ4) :
+    ∀ (w₁ w₂ : List (Fin 4 × Bool)),
+      walkTransportZ4 U x (w₁ ++ w₂) =
+        walkTransportZ4 U x w₁ * walkTransportZ4 U (walkEndZ4 x w₁) w₂
+  | [], _ => by simp [walkTransportZ4, walkEndZ4]
+  | st :: rest, w₂ => by
+    simp only [List.cons_append, walkTransportZ4, walkEndZ4]
+    rw [walkTransportZ4_append U (stepSiteZ4 x st) rest w₂, mul_assoc]
+
+private theorem shiftSiteZ4_comm (x : SiteZ4) (μ ν : Fin 4) :
+    shiftSiteZ4 (shiftSiteZ4 x μ) ν = shiftSiteZ4 (shiftSiteZ4 x ν) μ := by
+  ext ρ
+  by_cases hμ : ρ = μ <;> by_cases hν : ρ = ν
+  · subst hμ; subst hν; rfl
+  · subst hμ; simp [shiftSiteZ4, Function.update_of_ne hν]
+  · subst hν; simp [shiftSiteZ4, Function.update_of_ne hμ]
+  · simp [shiftSiteZ4, Function.update_of_ne hμ, Function.update_of_ne hν]
+
+private theorem shiftAxisZ4_neg_one_shiftSiteZ4_comm (x : SiteZ4) (μ ν : Fin 4) :
+    shiftAxisZ4 (shiftSiteZ4 x μ) ν (-1) = shiftSiteZ4 (shiftAxisZ4 x ν (-1)) μ := by
+  ext ρ
+  by_cases hμ : ρ = μ <;> by_cases hν : ρ = ν
+  · subst hμ; subst hν; simp [shiftSiteZ4, shiftAxisZ4]
+  · subst hμ; simp [shiftSiteZ4, shiftAxisZ4, Function.update_of_ne hν]
+  · subst hν; simp [shiftSiteZ4, shiftAxisZ4, Function.update_of_ne hμ]
+  · simp [shiftSiteZ4, shiftAxisZ4, Function.update_of_ne hμ, Function.update_of_ne hν]
+
+private theorem shiftAxisZ4_neg_one_shiftSiteZ4_cancel (x : SiteZ4) (α : Fin 4) :
+    shiftAxisZ4 (shiftSiteZ4 x α) α (-1) = x := by
+  ext ρ
+  by_cases h : ρ = α
+  · subst h; simp [shiftSiteZ4, shiftAxisZ4]
+  · simp [shiftSiteZ4, shiftAxisZ4, Function.update_of_ne h]
+
+/-- Every centered paired walk `pairedWalkZ4 μ η l` starting at `x` ends at `x + 2 e_μ`. -/
+theorem walkEndZ4_pairedWalkZ4 (x : SiteZ4) (μ : Fin 4) (η : Fin 4 → ℤ) :
+    ∀ (l : List (Fin 4)),
+      walkEndZ4 x (pairedWalkZ4 μ η l) = shiftSiteZ4 (shiftSiteZ4 x μ) μ
+  | [] => rfl
+  | α :: rest => by
+    unfold pairedWalkZ4
+    split_ifs with hpos hneg
+    · simp only [walkEndZ4, walkEndZ4_append, stepSiteZ4, ↓reduceIte, Bool.false_eq_true]
+      rw [walkEndZ4_pairedWalkZ4 (shiftSiteZ4 x α) μ η rest,
+        shiftSiteZ4_comm x α μ, shiftSiteZ4_comm (shiftSiteZ4 x μ) α μ,
+        shiftAxisZ4_neg_one_shiftSiteZ4_cancel]
+    · simp only [walkEndZ4, walkEndZ4_append, stepSiteZ4, Bool.false_eq_true, ↓reduceIte]
+      rw [walkEndZ4_pairedWalkZ4 (shiftAxisZ4 x α (-1)) μ η rest,
+        ← shiftAxisZ4_neg_one_shiftSiteZ4_comm x μ α,
+        ← shiftAxisZ4_neg_one_shiftSiteZ4_comm (shiftSiteZ4 x μ) μ α,
+        shiftSiteZ4_shiftAxisZ4_neg_one]
+    · exact walkEndZ4_pairedWalkZ4 x μ η rest
+
+/-- General conjugation-cancellation criterion for `pairedWalkZ4` (`Theorem W8-202(a,b)`):
+if a link field `U : LinkField G` is `2`-periodic along axis `μ` (`U(x + 2 e_μ, α) = U(x, α)`) and
+has trivial `2`-step core product `U(x, μ) * U(x + e_μ, μ) = 1` at every `x : SiteZ4`, then EVERY
+centered paired walk `pairedWalkZ4 μ η l` has parallel transport identically `1 : G`. -/
+theorem walkTransportZ4_pairedWalkZ4_eq_one_of_twoPeriodic_core
+    {G : Type*} [Group G] (U : LinkField G) (μ : Fin 4)
+    (hper2 : ∀ (x : SiteZ4) (α : Fin 4),
+      U (shiftSiteZ4 (shiftSiteZ4 x μ) μ, α) = U (x, α))
+    (hcore : ∀ x : SiteZ4, U (x, μ) * U (shiftSiteZ4 x μ, μ) = 1)
+    (η : Fin 4 → ℤ) :
+    ∀ (l : List (Fin 4)) (x : SiteZ4),
+      walkTransportZ4 U x (pairedWalkZ4 μ η l) = 1
+  | [], x => by
+    simp [pairedWalkZ4, walkTransportZ4, stepTransport, stepSiteZ4, hcore x]
+  | α :: rest, x => by
+    unfold pairedWalkZ4
+    split_ifs with hpos hneg
+    · simp only [walkTransportZ4, walkTransportZ4_append, walkEndZ4_pairedWalkZ4,
+        stepSiteZ4, ↓reduceIte, stepTransport, Bool.false_eq_true, mul_one]
+      rw [walkTransportZ4_pairedWalkZ4_eq_one_of_twoPeriodic_core U μ hper2 hcore η rest
+        (shiftSiteZ4 x α), one_mul,
+        shiftSiteZ4_comm x α μ, shiftSiteZ4_comm (shiftSiteZ4 x μ) α μ,
+        shiftAxisZ4_neg_one_shiftSiteZ4_cancel, hper2 x α, mul_inv_cancel]
+    · simp only [walkTransportZ4, walkTransportZ4_append, walkEndZ4_pairedWalkZ4,
+        stepSiteZ4, Bool.false_eq_true, ↓reduceIte, stepTransport, mul_one]
+      rw [walkTransportZ4_pairedWalkZ4_eq_one_of_twoPeriodic_core U μ hper2 hcore η rest
+        (shiftAxisZ4 x α (-1)), one_mul,
+        hper2 (shiftAxisZ4 x α (-1)) α, inv_mul_cancel]
+    · exact walkTransportZ4_pairedWalkZ4_eq_one_of_twoPeriodic_core U μ hper2 hcore η rest x
+
+/-- Continuous non-Abelian blind fiber valley `cubicBlindValley g` (`Theorem W8-202(b)`):
+assigns `g` at even `x_0` and `g⁻¹` at odd `x_0` on temporal links `(x, 0)` along the odd spatial
+sublattice `x_1 ≡ x_2 ≡ x_3 ≡ 1 (mod 2)`, and `1 : G` on all other links in `ℤ⁴`. For `G = SUN 2`
+and `g(t) = -exp(j t)` (`t ∈ [0, π]`), this connects the minimal `12/96`-density central saddle
+`g(0) = -I` smoothly to the flat vacuum `g(π) = +I`. -/
+def cubicBlindValley {G : Type*} [Group G] (g : G) : LinkField G :=
+  fun e =>
+    if e.2 = 0 ∧ e.1 1 % 2 = 1 ∧ e.1 2 % 2 = 1 ∧ e.1 3 % 2 = 1 then
+      if e.1 0 % 2 = 0 then g else g⁻¹
+    else
+      1
+
+theorem cubicBlindValley_twoPeriodic {G : Type*} [Group G] (g : G)
+    (x : SiteZ4) (μ α : Fin 4) :
+    cubicBlindValley g (shiftSiteZ4 (shiftSiteZ4 x μ) μ, α) = cubicBlindValley g (x, α) := by
+  have hmod : ∀ ν : Fin 4, shiftSiteZ4 (shiftSiteZ4 x μ) μ ν % 2 = x ν % 2 := by
+    intro ν
+    by_cases h : ν = μ
+    · subst h; simp only [shiftSiteZ4, Function.update_self]; omega
+    · simp [shiftSiteZ4, Function.update_of_ne h]
+  unfold cubicBlindValley
+  simp only [hmod]
+
+theorem cubicBlindValley_core_mul_eq_one {G : Type*} [Group G] (g : G)
+    (μ : Fin 4) (x : SiteZ4) :
+    cubicBlindValley g (x, μ) * cubicBlindValley g (shiftSiteZ4 x μ, μ) = 1 := by
+  by_cases hμ : μ = 0
+  · subst hμ
+    have h0 : shiftSiteZ4 x 0 0 = x 0 + 1 := by simp [shiftSiteZ4]
+    have h1 : shiftSiteZ4 x 0 1 = x 1 := by simp [shiftSiteZ4]
+    have h2 : shiftSiteZ4 x 0 2 = x 2 := by simp [shiftSiteZ4]
+    have h3 : shiftSiteZ4 x 0 3 = x 3 := by simp [shiftSiteZ4]
+    unfold cubicBlindValley
+    simp only [true_and, h0, h1, h2, h3]
+    by_cases hodd : x 1 % 2 = 1 ∧ x 2 % 2 = 1 ∧ x 3 % 2 = 1
+    · simp only [hodd, and_self, ↓reduceIte]
+      by_cases ht : x 0 % 2 = 0
+      · have ht1 : (x 0 + 1) % 2 ≠ 0 := by omega
+        simp [ht, ht1]
+      · have ht1 : (x 0 + 1) % 2 = 0 := by omega
+        simp [ht, ht1]
+    · simp [hodd]
+  · unfold cubicBlindValley
+    simp [hμ]
+
+/-- Exact blindness of `cubicBlindValley g` to EVERY 16-orthant centered paired walk in 4D
+(`Theorem W8-202(b)`): for any group `G` (`including` `SUN 2`), any `g : G`, any direction `μ`,
+any offsets `η`, any axis list `l`, and any starting site `x : SiteZ4`, the walk parallel transport
+equals `1 : G`, while the `(0, 1)` plaquette holonomy at `(0, 1, 1, 1)` equals `g`. -/
+theorem walkTransportZ4_pairedWalkZ4_cubicBlindValley_eq_one
+    {G : Type*} [Group G] (g : G) (μ : Fin 4) (η : Fin 4 → ℤ)
+    (l : List (Fin 4)) (x : SiteZ4) :
+    walkTransportZ4 (cubicBlindValley g) x (pairedWalkZ4 μ η l) = 1 :=
+  walkTransportZ4_pairedWalkZ4_eq_one_of_twoPeriodic_core
+    (cubicBlindValley g) μ (fun y α => cubicBlindValley_twoPeriodic g y μ α)
+    (cubicBlindValley_core_mul_eq_one g μ) η l x
+
+/-- Non-triviality witness for `cubicBlindValley g` (`Theorem W8-202(b)`): on the elementary
+temporal `(0, 1)` plaquette based at `x_* = (0, 1, 1, 1)`, the oriented plaquette holonomy equals
+`g` (hence `≠ 1` whenever `g ≠ 1`, proving `cubicBlindValley g` is not gauge-equivalent to `1`). -/
+theorem plaquette01_cubicBlindValley_eq_self {G : Type*} [Group G] (g : G) :
+    let xStar : SiteZ4 := ![0, 1, 1, 1]
+    let U := cubicBlindValley g
+    U (xStar, 0) * U (shiftSiteZ4 xStar 0, 1) *
+      (U (shiftSiteZ4 xStar 1, 0))⁻¹ * (U (xStar, 1))⁻¹ = g := by
+  dsimp only
+  have h1 : cubicBlindValley g ((![0, 1, 1, 1] : SiteZ4), 0) = g := by
+    unfold cubicBlindValley; simp
+  have h2 : cubicBlindValley g (shiftSiteZ4 (![0, 1, 1, 1] : SiteZ4) 0, 1) = 1 := by
+    unfold cubicBlindValley; simp
+  have h3 : cubicBlindValley g (shiftSiteZ4 (![0, 1, 1, 1] : SiteZ4) 1, 0) = 1 := by
+    have hx1 : shiftSiteZ4 (![0, 1, 1, 1] : SiteZ4) 1 1 % 2 = 0 := by
+      simp [shiftSiteZ4]
+    unfold cubicBlindValley
+    simp [hx1]
+  have h4 : cubicBlindValley g ((![0, 1, 1, 1] : SiteZ4), 1) = 1 := by
+    unfold cubicBlindValley; simp
+  rw [h1, h2, h3, h4]
+  simp
+
+end BlindFiberValley
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
