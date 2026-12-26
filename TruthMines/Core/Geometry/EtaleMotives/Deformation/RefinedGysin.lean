@@ -2,6 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedConeEmbedding
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SubvarietySpecialization
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.PureConeFundamental
 public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleHomotopy
 public import TruthMines.Core.Geometry.EtaleMotives.ProperChowPush
 
@@ -158,7 +159,7 @@ private theorem iso_push_of_pulled_class {A B : Scheme.{u}} [AlgebraicGeometry.I
 normal bundle (in particular for a flat test). Both sides retain scheme-
 theoretic fibre multiplicities. Only purity in the degrees of the two
 displayed fundamental classes is required; the centre need not be reduced. -/
-theorem refinedGysin_fundamental [IsIntegral Y] [IsIso (refinedConeEmbedding f I c h)]
+theorem refinedGysin_fundamental [IsIso (refinedConeEmbedding f I c h)]
     (p : ℤ) (hy : fundamentalCycle Y ∈ degreeCycles (.ofField (sY)) (p+c))
     (hw : fundamentalCycle (J).subscheme ∈ degreeCycles (.ofField (sZ)) p) :
     refinedGysin f I c h s p (QuotientAddGroup.mk (⟨fundamentalCycle Y,hy⟩ : degreeCycles (.ofField (sY)) (p+c))) =
@@ -172,7 +173,7 @@ theorem refinedGysin_fundamental [IsIntegral Y] [IsIso (refinedConeEmbedding f I
   have eb : b.val = fundamentalCycle (globalNormalCone (J)) := by
     change fiberPullCycle (eC) v.val = _
     rw [ev,fiberPullCycle_fundamental]
-  obtain ⟨hc,hs⟩ := specializationToNormalCone_fundamental (sY) (J) (p+c) hy
+  obtain ⟨hc,hs⟩ := specializationToNormalCone_fundamental_pure (sY) (J) (p+c) hy
   have hb : b = ⟨fundamentalCycle (globalNormalCone (J)),hc⟩ := Subtype.ext eb
   symm
   apply (eq_refinedGysin_iff f I c h s p _ _).mpr
