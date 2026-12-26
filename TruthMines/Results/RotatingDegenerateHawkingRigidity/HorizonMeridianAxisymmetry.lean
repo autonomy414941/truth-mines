@@ -1344,7 +1344,7 @@ lemma koszul_3d_pullback_pde
     (congr_arg (fun L => L (basisVec3 m)) ((proj i).hasFDerivAt.comp z hFz.hasFDerivAt).fderiv).symm
   ext i j
   have he : bilin3 (G z) (basisVec3 i) (basisVec3 j) = G z i j := by
-    simp [bilin3, basisVec3, EuclideanSpace.single_apply]
+    simp [bilin3, basisVec3]
   rw [← he, ← hIso z hz, Coordinate.pullback_entry]
   unfold bilin3
   exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by rw [hJ, hJ]

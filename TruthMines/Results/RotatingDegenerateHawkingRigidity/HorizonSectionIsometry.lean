@@ -795,6 +795,34 @@ theorem covDerivVec4_comm_eq_riemann4
   rw [hpW_comm 1 0, hpW_comm 2 0, hpW_comm 3 0, hpW_comm 2 1, hpW_comm 3 1, hpW_comm 3 2]
   ring
 
+/-- Euclidean-orthonormal frame `(q₀, u₁, u₂)` on `Vec3` for any `q₀ ∈ unitSphere2`. -/
+lemma exists_euclidean_orthonormal_frame_at_sphere
+    {q₀ : Vec3} (hq₀ : q₀ ∈ unitSphere2) :
+    ∃ u₁ u₂ : Vec3,
+      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧
+      @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
+      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧
+      @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
+      @inner ℝ Vec3 _ u₁ u₂ = 0 ∧
+      ∀ z : Vec3,
+        z = (@inner ℝ Vec3 _ u₁ z) • u₁ + (@inner ℝ Vec3 _ u₂ z) • u₂ +
+            (@inner ℝ Vec3 _ q₀ z) • q₀ := by
+  have hv : Orthonormal ℝ (({2} : Set (Fin 3)).domRestrict (fun _ => q₀)) := by
+    refine ⟨fun _ => show ‖q₀‖ = 1 from hq₀, ?_⟩
+    intro i j hij
+    have hi : i.val = 2 := i.property
+    have hj : j.val = 2 := j.property
+    exact (hij (Subtype.ext (hi.trans hj.symm))).elim
+  obtain ⟨b, hb⟩ := hv.exists_orthonormalBasis_extension_of_card_eq (by simp [Vec3])
+  have h₂ : b 2 = q₀ := hb 2 (by simp)
+  refine ⟨b 0, b 1, ?_, ?_, ?_, ?_, ?_, fun z => ?_⟩
+  · simp [← h₂, b.inner_eq_ite]
+  · simp [← h₂, b.inner_eq_ite]
+  · simp [b.inner_eq_ite]
+  · simp [b.inner_eq_ite]
+  · simp [b.inner_eq_ite]
+  · simpa [Fin.sum_univ_three, h₂] using (b.sum_repr' z).symm
+
 /-- Every point `q₀ ∈ unitSphere2` admits a `γ_ι`-orthonormal tangent basis `(e₁, e₂)` of
 `T_{q₀} S²` (`⟨q₀, e_a⟩ = 0`, `g(dι e_a, dι e_b) = δ_{ab}`). -/
 lemma exists_section_orthonormal_frame
@@ -809,35 +837,11 @@ lemma exists_section_orthonormal_frame
       quadForm4 (g (ι q₀)) (fderiv ℝ ι q₀ e₂) = 1 ∧
       bilinForm4 (g (ι q₀)) (fderiv ℝ ι q₀ e₁) (fderiv ℝ ι q₀ e₂) = 0 := by
   have hLor_q := hData.vacuum.lorentzian (ι q₀) (hData.section_mapsTo_domain hq₀)
-  have h1 : ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      u₁ ≠ 0 ∧ @inner ℝ Vec3 _ u₁ u₂ = 0 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 := by
-    by_cases h01 : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 = 0
-    · have hq0 : q₀ 0 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      have hq1 : q₀ 1 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-      · intro h0; have hc := congr_arg (fun w : Vec3 => w 0) h0; simp at hc
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-    · have h01_pos : 0 < (q₀ 0) ^ 2 + (q₀ 1) ^ 2 :=
-        lt_of_le_of_ne (by positivity) (Ne.symm h01)
-      let r := Real.sqrt ((q₀ 0) ^ 2 + (q₀ 1) ^ 2)
-      have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
-      have hr_sq : r ^ 2 = (q₀ 0) ^ 2 + (q₀ 1) ^ 2 := Real.sq_sqrt h01_pos.le
-      refine ⟨mkVec3 (-q₀ 2 * q₀ 0 / r) (-q₀ 2 * q₀ 1 / r) r,
-              mkVec3 (-q₀ 1 / r) (q₀ 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linear_combination q₀ 2 * hr_sq
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · intro h0; have hc := congr_arg (fun w : Vec3 => w 2) h0; simp at hc; linarith
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; nlinarith [hr_sq]
-  rcases h1 with ⟨u₁, u₂, hqu₁, hqu₂, hu₁_ne, hu₁₂, hu₂_norm⟩
+  obtain ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂_norm, hu₁₂, _⟩ :=
+    exists_euclidean_orthonormal_frame_at_sphere hq₀
+  have hu₁_ne : u₁ ≠ 0 := by
+    intro h
+    simp [h] at hu₁
   let V₁ := fderiv ℝ ι q₀ u₁
   have hg11 : 0 < quadForm4 (g (ι q₀)) V₁ := hData.section_spacelike q₀ hq₀ u₁ hqu₁ hu₁_ne
   let g11 := quadForm4 (g (ι q₀)) V₁
@@ -2790,85 +2794,6 @@ lemma isOpen_unitDisk2 : IsOpen unitDisk2 := by
   have hc : Continuous (fun x : Fin 2 → ℝ => (x 0) ^ 2 + (x 1) ^ 2) :=
     ((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2)
   exact isOpen_lt hc continuous_const
-
-/-- Euclidean-orthonormal frame `(q₀, u₁, u₂)` on `Vec3` for any `q₀ ∈ unitSphere2`. -/
-lemma exists_euclidean_orthonormal_frame_at_sphere
-    {q₀ : Vec3} (hq₀ : q₀ ∈ unitSphere2) :
-    ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧
-      @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧
-      @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
-      @inner ℝ Vec3 _ u₁ u₂ = 0 ∧
-      ∀ z : Vec3,
-        z = (@inner ℝ Vec3 _ u₁ z) • u₁ + (@inner ℝ Vec3 _ u₂ z) • u₂ +
-            (@inner ℝ Vec3 _ q₀ z) • q₀ := by
-  have hq_sq : @inner ℝ Vec3 _ q₀ q₀ = 1 := by
-    have hn : ‖q₀‖ = 1 := hq₀
-    rw [real_inner_self_eq_norm_sq, hn]; norm_num
-  have hq_norm : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 + (q₀ 2) ^ 2 = 1 := by
-    have h1 := hq_sq; rw [vec3_inner_eq_sum] at h1; simp only [Fin.sum_univ_three] at h1; linarith
-  have hbasis : ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
-      @inner ℝ Vec3 _ u₁ u₂ = 0 := by
-    by_cases h01 : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 = 0
-    · have hq0 : q₀ 0 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      have hq1 : q₀ 1 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩ <;>
-        (rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1])
-    · have h01_pos : 0 < (q₀ 0) ^ 2 + (q₀ 1) ^ 2 :=
-        lt_of_le_of_ne (by positivity) (Ne.symm h01)
-      let r := Real.sqrt ((q₀ 0) ^ 2 + (q₀ 1) ^ 2)
-      have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
-      have hr_sq : r ^ 2 = (q₀ 0) ^ 2 + (q₀ 1) ^ 2 := Real.sq_sqrt h01_pos.le
-      refine ⟨mkVec3 (-q₀ 2 * q₀ 0 / r) (-q₀ 2 * q₀ 1 / r) r,
-              mkVec3 (-q₀ 1 / r) (q₀ 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linear_combination q₀ 2 * hr_sq
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']
-        linear_combination (r ^ 2 - (q₀ 2) ^ 2) * hr_sq + r ^ 2 * hq_norm
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linarith [hr_sq]
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-  rcases hbasis with ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂, hu₁₂⟩
-  refine ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂, hu₁₂, ?_⟩
-  intro z
-  let cols3 : Fin 3 → Vec3 := ![u₁, u₂, q₀]
-  let M₃ : Matrix (Fin 3) (Fin 3) ℝ := fun i j => cols3 j i
-  have hGram3 : M₃.transpose * M₃ = 1 := by
-    ext i j
-    have hent : (M₃.transpose * M₃) i j = @inner ℝ Vec3 _ (cols3 i) (cols3 j) := by
-      rw [vec3_inner_eq_sum]; rfl
-    rw [hent]
-    fin_cases i <;> fin_cases j <;> dsimp only [cols3]
-    · exact hu₁
-    · exact hu₁₂
-    · rw [real_inner_comm]; exact hqu₁
-    · rw [real_inner_comm]; exact hu₁₂
-    · exact hu₂
-    · rw [real_inner_comm]; exact hqu₂
-    · exact hqu₁
-    · exact hqu₂
-    · exact hq_sq
-  have hM_right : M₃ * M₃.transpose = 1 := mul_eq_one_comm.mp hGram3
-  have hMM : ∀ i k : Fin 3,
-      (M₃ * M₃.transpose) i k = u₁ i * u₁ k + u₂ i * u₂ k + q₀ i * q₀ k := by
-    intro i k
-    change ∑ j : Fin 3, cols3 j i * cols3 j k = _
-    simp only [Fin.sum_univ_three, cols3]; rfl
-  ext i
-  have hz_id : z i = ∑ k : Fin 3, (M₃ * M₃.transpose) i k * z k := by
-    rw [hM_right]; simp [Matrix.one_apply]
-  conv_lhs => rw [hz_id]
-  simp_rw [hMM]
-  rw [vec3_inner_eq_sum u₁ z, vec3_inner_eq_sum u₂ z, vec3_inner_eq_sum q₀ z]
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_three]
-  ring
 
 /-- **2D Koszul Pullback Second-Order PDE**:
 If `G : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ` is `C^∞`, symmetric, and invertible on open `U₂`,

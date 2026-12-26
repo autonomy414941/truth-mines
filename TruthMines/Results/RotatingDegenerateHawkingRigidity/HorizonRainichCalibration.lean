@@ -5283,6 +5283,73 @@ lemma modelShell_rainich_collar_calibration
     have hG₃_sm : ContDiffOn ℝ (⊤ : ℕ∞) G₃ U₀ := contDiffOn_pderiv4_of_isOpen hOpenU₀ hQW_sm 3
     have hG₃_d : DifferentiableAt ℝ G₃ p_s :=
       (hG₃_sm.contDiffAt (hOpenU₀.mem_nhds hps_U0)).differentiableAt (by simp)
+    -- The two transverse coordinate directions use the same normalized great circle.
+    have htangent (i : Fin 4) (hi : i = 1 ∨ i = 2) : pderiv4 i G₃ p_s = 0 := by
+      let γ : ℝ → Vec4 := fun t =>
+        (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 i +
+        (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 3
+      have hγ_0 : γ 0 = p_s := by
+        ext α; revert α; refine forall_fin4 ?_ ?_ ?_ ?_ <;>
+          (simp [γ, p_s, basisVec4_coord, mkShell4];
+           try (rw [show Real.sqrt 4 = 2 by
+             rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]; ring))
+      have hγ_H0 : ∀ t : ℝ, γ t ∈ H₀ := by
+        intro t
+        have hpos : 0 < 4 + t ^ 2 := by positivity
+        have hsh : shellRadius4 (γ t) = 2 := by
+          unfold shellRadius4
+          have hsq : ‖spatialVec3 (γ t)‖ ^ 2 = 4 := by
+            have ht : (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2 +
+                (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2 = 4 := by
+              rw [mul_pow, mul_pow (4 * s), inv_pow, Real.sq_sqrt hpos.le]
+              field_simp
+              linear_combination 16 * hs_sq
+            rw [PiLp.norm_sq_eq_of_L2]
+            rcases hi with rfl | rfl <;>
+              simpa [Fin.sum_univ_three, spatialVec3, γ, basisVec4_coord, Real.norm_eq_abs] using ht
+          have h1 : ‖spatialVec3 (γ t)‖ ^ 2 = 2 ^ 2 := by linarith
+          exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp h1
+        exact ⟨by change |shellRadius4 (γ t) - 2| < r_0; rw [hsh]; simpa using hr₀_pos,
+               by unfold modelShellRfn4; linarith [hsh]⟩
+      have hd_inv_rt : HasDerivAt (fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹) (0 : ℝ) (0 : ℝ) := by
+        have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (0 : ℝ) (0 : ℝ) := by
+          simpa using hasDerivAt_pow 2 (0 : ℝ)
+        have ht2 : HasDerivAt (fun t : ℝ => 4 + t ^ 2) (0 : ℝ) (0 : ℝ) := by
+          simpa only [add_zero] using (hasDerivAt_const (0 : ℝ) (4 : ℝ)).fun_add hsq
+        have hrt : HasDerivAt (fun t : ℝ => Real.sqrt (4 + t ^ 2)) (0 : ℝ) (0 : ℝ) := by
+          simpa only [zero_div] using ht2.sqrt (by positivity)
+        have hrt2 : Real.sqrt (4 + (0 : ℝ) ^ 2) ≠ 0 := by norm_num
+        have hc := (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_div hrt hrt2
+        have hfn : (fun t : ℝ => (1 : ℝ) / Real.sqrt (4 + t ^ 2)) =
+            fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹ := by
+          ext t; exact one_div _
+        have hdv : ((0 : ℝ) * Real.sqrt (4 + (0 : ℝ) ^ 2) - 1 * 0) /
+            (Real.sqrt (4 + (0 : ℝ) ^ 2)) ^ 2 = 0 := by ring
+        rwa [hfn, hdv] at hc
+      have hd_γ : HasDerivAt γ (basisVec4 i) (0 : ℝ) := by
+        have h2t : HasDerivAt (fun t : ℝ => 2 * t) (2 : ℝ) (0 : ℝ) := by
+          simpa only [id, mul_one] using (hasDerivAt_id (0 : ℝ)).const_mul (2 : ℝ)
+        have h1 := h2t.fun_mul hd_inv_rt
+        have hrt0 : (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ = 1 / 2 := by
+          rw [show (4 + (0 : ℝ) ^ 2 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+          norm_num
+        have hdv : (2 : ℝ) * (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ + (2 * 0) * 0 = 1 := by
+          rw [hrt0]; ring
+        rw [hdv] at h1
+        have h2 := (hd_inv_rt.const_mul (4 * s)).smul_const (basisVec4 3)
+        rw [mul_zero, zero_smul] at h2
+        have hsum := (h1.smul_const (basisVec4 i)).fun_add h2
+        rw [one_smul, add_zero] at hsum
+        exact hsum
+      have hc1 : HasDerivAt (fun t : ℝ => G₃ (γ t)) (pderiv4 i G₃ p_s) (0 : ℝ) := by
+        have hd0 : HasFDerivAt G₃ (fderiv ℝ G₃ p_s) (γ 0) := by
+          rw [hγ_0]; exact hG₃_d.hasFDerivAt
+        exact hd0.comp_hasDerivAt (0 : ℝ) hd_γ
+      have hc2 : HasDerivAt (fun t : ℝ => G₃ (γ t)) (0 : ℝ) (0 : ℝ) := by
+        have hfn : (fun t : ℝ => G₃ (γ t)) = fun _ => 0 :=
+          funext fun t => hpdQW_H0 3 (γ t) (hγ_H0 t)
+        rw [hfn]; exact hasDerivAt_const (0 : ℝ) (0 : ℝ)
+      exact hc1.unique hc2
     intro μ
     have hDr_eq : D_r (pderiv4 μ Q_W) p_s = s * pderiv4 μ G₃ p_s := by
       dsimp only [D_r, G₃]; simp_rw [her_coord]
@@ -5305,148 +5372,8 @@ lemma modelShell_rainich_collar_calibration
           exact hpdQW_H0 3 _ ht_H0
         exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev
       rw [hp0]; norm_num
-    · -- `μ = 1`
-      let γ₁ : ℝ → Vec4 := fun t =>
-        mkVec4 0 (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) 0 (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹)
-      have hγ₁_0 : γ₁ 0 = p_s := by
-        ext α; revert α; refine forall_fin4 ?_ ?_ ?_ ?_ <;>
-          (simp [γ₁, p_s, mkVec4, mkShell4];
-           try (rw [show Real.sqrt 4 = 2 by
-             rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]; ring))
-      have hγ₁_H0 : ∀ t : ℝ, γ₁ t ∈ H₀ := by
-        intro t
-        have hpos : 0 < 4 + t ^ 2 := by positivity
-        have hsh : shellRadius4 (γ₁ t) = 2 := by
-          unfold shellRadius4
-          have hsq : ‖spatialVec3 (γ₁ t)‖ ^ 2 = 4 := by
-            rw [PiLp.norm_sq_eq_of_L2]
-            simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, spatialVec3, γ₁,
-              mkVec3_zero, mkVec3_one, mkVec3_two, mkVec4_one, mkVec4_two, mkVec4_three]
-            have hrt_ne : Real.sqrt (4 + t ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-            have hrt_sq : Real.sqrt (4 + t ^ 2) ^ 2 = 4 + t ^ 2 := Real.sq_sqrt hpos.le
-            calc (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2 + 0 ^ 2 +
-                  (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2
-                = (4 * t ^ 2 + 16 * s ^ 2) / (Real.sqrt (4 + t ^ 2) ^ 2) := by
-                    field_simp [hrt_ne]; ring
-              _ = 4 := by rw [hs_sq, hrt_sq]; field_simp [hpos.ne']; ring
-          have h1 : ‖spatialVec3 (γ₁ t)‖ ^ 2 = 2 ^ 2 := by linarith
-          exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp h1
-        exact ⟨by change |shellRadius4 (γ₁ t) - 2| < r_0; rw [hsh]; simpa using hr₀_pos,
-               by unfold modelShellRfn4; linarith [hsh]⟩
-      have hd_inv_rt : HasDerivAt (fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹) (0 : ℝ) (0 : ℝ) := by
-        have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (0 : ℝ) (0 : ℝ) := by
-          simpa using hasDerivAt_pow 2 (0 : ℝ)
-        have ht2 : HasDerivAt (fun t : ℝ => 4 + t ^ 2) (0 : ℝ) (0 : ℝ) := by
-          simpa only [add_zero] using (hasDerivAt_const (0 : ℝ) (4 : ℝ)).fun_add hsq
-        have hrt : HasDerivAt (fun t : ℝ => Real.sqrt (4 + t ^ 2)) (0 : ℝ) (0 : ℝ) := by
-          simpa only [zero_div] using ht2.sqrt (by positivity)
-        have hrt2 : Real.sqrt (4 + (0 : ℝ) ^ 2) ≠ 0 := by norm_num
-        have hc := (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_div hrt hrt2
-        have hfn : (fun t : ℝ => (1 : ℝ) / Real.sqrt (4 + t ^ 2)) =
-            fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹ := by
-          ext t; exact one_div _
-        have hdv : ((0 : ℝ) * Real.sqrt (4 + (0 : ℝ) ^ 2) - 1 * 0) /
-            (Real.sqrt (4 + (0 : ℝ) ^ 2)) ^ 2 = 0 := by ring
-        rwa [hfn, hdv] at hc
-      have hd_γ₁ : HasDerivAt γ₁ (basisVec4 1) (0 : ℝ) := by
-        have h2t : HasDerivAt (fun t : ℝ => 2 * t) (2 : ℝ) (0 : ℝ) := by
-          simpa only [id, mul_one] using (hasDerivAt_id (0 : ℝ)).const_mul (2 : ℝ)
-        have h1 := h2t.fun_mul hd_inv_rt
-        have hrt0 : (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ = 1 / 2 := by
-          rw [show (4 + (0 : ℝ) ^ 2 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-          norm_num
-        have hdv : (2 : ℝ) * (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ + (2 * 0) * 0 = 1 := by
-          rw [hrt0]; ring
-        rw [hdv] at h1
-        have h2 := (hd_inv_rt.const_mul (4 * s)).smul_const (basisVec4 3)
-        rw [mul_zero, zero_smul] at h2
-        have hsum := (h1.smul_const (basisVec4 1)).fun_add h2
-        rw [one_smul, add_zero] at hsum
-        have hfn : (fun t : ℝ => (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 1 +
-            (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 3) = γ₁ := by
-          ext t α; revert α; refine forall_fin4 ?_ ?_ ?_ ?_ <;>
-            simp [γ₁, mkVec4, basisVec4_coord]
-        rwa [hfn] at hsum
-      have hc1 : HasDerivAt (fun t : ℝ => G₃ (γ₁ t)) (pderiv4 1 G₃ p_s) (0 : ℝ) := by
-        have hd0 : HasFDerivAt G₃ (fderiv ℝ G₃ p_s) (γ₁ 0) := by
-          rw [hγ₁_0]; exact hG₃_d.hasFDerivAt
-        exact hd0.comp_hasDerivAt (0 : ℝ) hd_γ₁
-      have hc2 : HasDerivAt (fun t : ℝ => G₃ (γ₁ t)) (0 : ℝ) (0 : ℝ) := by
-        have hfn : (fun t : ℝ => G₃ (γ₁ t)) = fun _ => 0 :=
-          funext fun t => hpdQW_H0 3 (γ₁ t) (hγ₁_H0 t)
-        rw [hfn]; exact hasDerivAt_const (0 : ℝ) (0 : ℝ)
-      rw [hc1.unique hc2]; norm_num
-    · -- `μ = 2`
-      let γ₂ : ℝ → Vec4 := fun t =>
-        mkVec4 0 0 (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹)
-      have hγ₂_0 : γ₂ 0 = p_s := by
-        ext α; revert α; refine forall_fin4 ?_ ?_ ?_ ?_ <;>
-          (simp [γ₂, p_s, mkVec4, mkShell4];
-           try (rw [show Real.sqrt 4 = 2 by
-             rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]; ring))
-      have hγ₂_H0 : ∀ t : ℝ, γ₂ t ∈ H₀ := by
-        intro t
-        have hpos : 0 < 4 + t ^ 2 := by positivity
-        have hsh : shellRadius4 (γ₂ t) = 2 := by
-          unfold shellRadius4
-          have hsq : ‖spatialVec3 (γ₂ t)‖ ^ 2 = 4 := by
-            rw [PiLp.norm_sq_eq_of_L2]
-            simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, spatialVec3, γ₂,
-              mkVec3_zero, mkVec3_one, mkVec3_two, mkVec4_one, mkVec4_two, mkVec4_three]
-            have hrt_ne : Real.sqrt (4 + t ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-            have hrt_sq : Real.sqrt (4 + t ^ 2) ^ 2 = 4 + t ^ 2 := Real.sq_sqrt hpos.le
-            calc 0 ^ 2 + (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2 +
-                  (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) ^ 2
-                = (4 * t ^ 2 + 16 * s ^ 2) / (Real.sqrt (4 + t ^ 2) ^ 2) := by
-                    field_simp [hrt_ne]; ring
-              _ = 4 := by rw [hs_sq, hrt_sq]; field_simp [hpos.ne']; ring
-          have h1 : ‖spatialVec3 (γ₂ t)‖ ^ 2 = 2 ^ 2 := by linarith
-          exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp h1
-        exact ⟨by change |shellRadius4 (γ₂ t) - 2| < r_0; rw [hsh]; simpa using hr₀_pos,
-               by unfold modelShellRfn4; linarith [hsh]⟩
-      have hd_inv_rt : HasDerivAt (fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹) (0 : ℝ) (0 : ℝ) := by
-        have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (0 : ℝ) (0 : ℝ) := by
-          simpa using hasDerivAt_pow 2 (0 : ℝ)
-        have ht2 : HasDerivAt (fun t : ℝ => 4 + t ^ 2) (0 : ℝ) (0 : ℝ) := by
-          simpa only [add_zero] using (hasDerivAt_const (0 : ℝ) (4 : ℝ)).fun_add hsq
-        have hrt : HasDerivAt (fun t : ℝ => Real.sqrt (4 + t ^ 2)) (0 : ℝ) (0 : ℝ) := by
-          simpa only [zero_div] using ht2.sqrt (by positivity)
-        have hrt2 : Real.sqrt (4 + (0 : ℝ) ^ 2) ≠ 0 := by norm_num
-        have hc := (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_div hrt hrt2
-        have hfn : (fun t : ℝ => (1 : ℝ) / Real.sqrt (4 + t ^ 2)) =
-            fun t : ℝ => (Real.sqrt (4 + t ^ 2))⁻¹ := by
-          ext t; exact one_div _
-        have hdv : ((0 : ℝ) * Real.sqrt (4 + (0 : ℝ) ^ 2) - 1 * 0) /
-            (Real.sqrt (4 + (0 : ℝ) ^ 2)) ^ 2 = 0 := by ring
-        rwa [hfn, hdv] at hc
-      have hd_γ₂ : HasDerivAt γ₂ (basisVec4 2) (0 : ℝ) := by
-        have h2t : HasDerivAt (fun t : ℝ => 2 * t) (2 : ℝ) (0 : ℝ) := by
-          simpa only [id, mul_one] using (hasDerivAt_id (0 : ℝ)).const_mul (2 : ℝ)
-        have h1 := h2t.fun_mul hd_inv_rt
-        have hrt0 : (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ = 1 / 2 := by
-          rw [show (4 + (0 : ℝ) ^ 2 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-          norm_num
-        have hdv : (2 : ℝ) * (Real.sqrt (4 + (0 : ℝ) ^ 2))⁻¹ + (2 * 0) * 0 = 1 := by
-          rw [hrt0]; ring
-        rw [hdv] at h1
-        have h2 := (hd_inv_rt.const_mul (4 * s)).smul_const (basisVec4 3)
-        rw [mul_zero, zero_smul] at h2
-        have hsum := (h1.smul_const (basisVec4 2)).fun_add h2
-        rw [one_smul, add_zero] at hsum
-        have hfn : (fun t : ℝ => (2 * t * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 2 +
-            (4 * s * (Real.sqrt (4 + t ^ 2))⁻¹) • basisVec4 3) = γ₂ := by
-          ext t α; revert α; refine forall_fin4 ?_ ?_ ?_ ?_ <;>
-            simp [γ₂, mkVec4, basisVec4_coord]
-        rwa [hfn] at hsum
-      have hc1 : HasDerivAt (fun t : ℝ => G₃ (γ₂ t)) (pderiv4 2 G₃ p_s) (0 : ℝ) := by
-        have hd0 : HasFDerivAt G₃ (fderiv ℝ G₃ p_s) (γ₂ 0) := by
-          rw [hγ₂_0]; exact hG₃_d.hasFDerivAt
-        exact hd0.comp_hasDerivAt (0 : ℝ) hd_γ₂
-      have hc2 : HasDerivAt (fun t : ℝ => G₃ (γ₂ t)) (0 : ℝ) (0 : ℝ) := by
-        have hfn : (fun t : ℝ => G₃ (γ₂ t)) = fun _ => 0 :=
-          funext fun t => hpdQW_H0 3 (γ₂ t) (hγ₂_H0 t)
-        rw [hfn]; exact hasDerivAt_const (0 : ℝ) (0 : ℝ)
-      rw [hc1.unique hc2]; norm_num
+    · rw [htangent 1 (Or.inl rfl)]; norm_num
+    · rw [htangent 2 (Or.inr rfl)]; norm_num
     · -- `μ = 3`
       change s * pderiv4 3 (pderiv4 3 Q_W) p_s = _
       rw [hp33_ps]; norm_num; ring

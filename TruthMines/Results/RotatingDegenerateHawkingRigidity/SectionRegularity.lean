@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Analysis.InnerProductSpace.Calculus
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.GaussianNullJets
 
 /-!
