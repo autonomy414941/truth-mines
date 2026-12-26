@@ -38,6 +38,7 @@ variable (b : B ⟶ X) [IsProper b] (i : Z ⟶ X) [IsClosedImmersion i]
     (sq : IsPullback j g b i) (u : U ⟶ X) [IsOpenImmersion u] (v : V ⟶ B) [IsOpenImmersion v]
     (w : V ⟶ U) [IsIso w] (off : IsPullback v w b u) (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
 
+include sq off in
 /-- On integral cycles, a class in the kernel of the proper push comes from
 the closed inverse image and its coefficient restriction pushes to zero
 already as a cycle on the center. -/

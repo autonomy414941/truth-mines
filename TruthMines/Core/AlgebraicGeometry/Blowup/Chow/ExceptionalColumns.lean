@@ -30,10 +30,10 @@ the left hand side. The sign here is positive: it is c₁(O(1)). -/
 theorem cap_exceptional_columns (a : Fin n → Graded.Family s) :
     C (S (Fin.cons 0 a)) = S (Fin.snoc a 0) := by
   classical
-  change C (∑ j : Fin (n+1), C^[n-j.val] (F ((Fin.cons 0 a) j))) =
-    ∑ j : Fin (n+1), C^[n-j.val] (F ((Fin.snoc a 0) j))
+  change C (∑ j : Fin (n+1), C^[n-j.val] (F ((Fin.cons (α := fun _ : Fin (n+1) ↦ Graded.Family s) 0 a) j))) =
+    ∑ j : Fin (n+1), C^[n-j.val] (F ((Fin.snoc (α := fun _ : Fin (n+1) ↦ Graded.Family s) a 0) j))
   rw [Fin.sum_univ_succ,Fin.sum_univ_castSucc (f := fun j : Fin (n+1) ↦
-    C^[n-j.val] (F ((Fin.snoc a 0) j)))]
+    C^[n-j.val] (F ((Fin.snoc (α := fun _ : Fin (n+1) ↦ Graded.Family s) a 0) j)))]
   simp only [Fin.cons_zero,Fin.cons_succ,Fin.snoc_last,Fin.snoc_castSucc,
     map_zero,Function.iterate_fixed (map_zero C),zero_add,add_zero,map_sum]
   apply Finset.sum_congr rfl
@@ -56,7 +56,7 @@ theorem push_exceptional_columns (H : IsPolarizedBundle n k g s M)
     have h : 0 < j.val := Nat.pos_iff_ne_zero.mpr (fun e ↦ hj (Fin.ext e))
     change Graded.integrate g s (g ≫ s) rfl hr hM (n-j.val) (a j) = 0
     rw [projective_moment_normalization n k g s hM hr H _ (Nat.sub_le ..),
-      if_neg (by omega)]
+      ite_eq_right (by omega)]
   · simp
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow

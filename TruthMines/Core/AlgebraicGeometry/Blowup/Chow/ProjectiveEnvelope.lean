@@ -52,8 +52,10 @@ theorem completelyDecomposed_of_polarized {K : Type u} [Field K] {X T : Scheme.{
   obtain ⟨U,hx,hU⟩ := H x
   obtain ⟨l,hl⟩ := local_section π s M n hU
   let u : U := ⟨x,hx⟩
-  have hd := congrArg (fun m : U.toScheme ⟶ X ↦ m.residueDegree u) hl
-  rw [scheme_residueDegree_comp,residueDegree_of_surjective_stalk] at hd
+  have hd : π.residueDegree (l u) * l.residueDegree u = 1 :=
+    (scheme_residueDegree_comp l π u).symm.trans
+      ((congrArg (fun m : U.toScheme ⟶ X ↦ m.residueDegree u) hl).trans
+        (residueDegree_of_surjective_stalk U.ι u))
   exact ⟨l u,congrArg (fun m : U.toScheme ⟶ X ↦ m u) hl,
     (residueDegree_eq_one_iff π (l u)).mp (Nat.eq_one_of_mul_eq_one_right hd)⟩
 

@@ -23,6 +23,7 @@ variable (b : B ⟶ X) [IsProper b] (i : Z ⟶ X) [IsClosedImmersion i]
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+include off in
 theorem exceptional_chow_of_kernel (hb : IsCompletelyDecomposed b)
     (cover : Set.range i = (Set.range u)ᶜ) (p : ℤ)
     (a : ChowGroup (.ofField (b ≫ s)) p) (ha : properChowPush b s p a = 0) :
@@ -41,22 +42,24 @@ theorem exceptional_chow_of_kernel (hb : IsCompletelyDecomposed b)
   obtain ⟨ej,eg⟩ := exceptional_cycle_of_kernel b i j g sq u v w off s cover aa.val hz
   let inj : E ↪ B := ⟨j,j.isClosedEmbedding.injective⟩
   let z : degreeCycles (.ofField (j ≫ b ≫ s)) p :=
-    ⟨cycleRestrict inj aa.val,fun x hx ↦ by rw [← ofField_onClosed]; exact aa.property (j x) hx⟩
+    ⟨cycleRestrict inj aa.val,fun x hx ↦ by rw [← ofField_onClosed]; exact aa.property hx⟩
   refine ⟨QuotientAddGroup.mk' _ z,?_,?_⟩
   · have hj : gradedPush j _ (.ofField (b ≫ s)) p z = aa := by
       apply Subtype.ext
       change AlgebraicCycle.map j (CycleDimensionFunction.ofField (j ≫ b ≫ s)).dim
-        (CycleDimensionFunction.ofField (b ≫ s)).dim _ = _
+        (CycleDimensionFunction.ofField (b ≫ s)).dim (cycleRestrict inj aa.val) = aa.val
       rw [← ofField_onClosed j (b ≫ s)]
-      exact (closedCyclePush_eq_extend j _ _).trans ej
+      exact (closedCyclePush_eq_extend j (CycleDimensionFunction.ofField (b ≫ s)).dim (cycleRestrict inj aa.val)).trans ej
     rw [properChowPush_mk,hj]
     change QuotientAddGroup.mk' _ (cc-rr) = _
-    rw [map_sub,(QuotientAddGroup.eq_zero_iff _).mpr hrr,sub_zero]
+    have hr : (QuotientAddGroup.mk' (rationalEquivalences (.ofField (b ≫ s)) p)) rr = 0 :=
+      (QuotientAddGroup.eq_zero_iff _).mpr hrr
+    rw [map_sub,hr,sub_zero]
   · change QuotientAddGroup.mk' _ (gradedPush g _ (.ofField (i ≫ s)) p z) = 0
     have hg : gradedPush g _ (.ofField (i ≫ s)) p z = 0 := by
       apply Subtype.ext
       change nativePushHom g (CycleDimensionFunction.ofField (j ≫ b ≫ s)).dim
-        (CycleDimensionFunction.ofField (i ≫ s)).dim z.val = 0
+        (CycleDimensionFunction.ofField (i ≫ s)).dim (cycleRestrict inj aa.val) = 0
       rw [← ofField_congr e]
       exact eg
     rw [hg,map_zero]

@@ -29,12 +29,25 @@ local notation "V" => frameU I c U.val b
 local notation "F" => regularChartGraded I c h U.val b
 local notation "G" => inverseGraded I c h U.val b
 
+private theorem chartForwardOnto : Function.Surjective (F) := by
+  intro y
+  obtain ⟨x,hx⟩ := (framedBijective I c h U.val b).2 y
+  exact ⟨x,hx⟩
+
+private theorem chartInverseOnto : Function.Surjective (G) := by
+  intro x
+  exact ⟨F x,(framedEquiv I c h U.val b).symm_apply_apply x⟩
+
+set_option maxHeartbeats 650000 in
 /-- The affine-base isomorphism uses the actual sections of the conormal
 sheaf on the framed open, rather than an independently chosen free module. -/
 def regularExceptionalChartIso : projectivizedNormal K ≅
     affineProjectivization (Relative.sectionRing E c V) (Relative.sectionModule E c V) where
-  hom := Proj.map F (ProjectiveSpace.quotient_irrelevant F (framedBijective I c h U.val b).2)
-  inv := Proj.map G (ProjectiveSpace.quotient_irrelevant G (framedEquiv I c h U.val b).symm.surjective)
+  hom := Proj.map (𝒜 := gradedPiece (Relative.sectionRing E c V) (Relative.sectionModule E c V))
+    (ℬ := normalHomogeneous K) F (ProjectiveSpace.quotient_irrelevant F (chartForwardOnto I c h U))
+  inv := Proj.map (𝒜 := normalHomogeneous K)
+    (ℬ := gradedPiece (Relative.sectionRing E c V) (Relative.sectionModule E c V))
+    G (ProjectiveSpace.quotient_irrelevant G (chartInverseOnto I c h U))
   hom_inv_id := by
     rw [← Proj.map_comp]
     have l : (F).comp G = GradedRingHom.id _ := by
@@ -49,7 +62,7 @@ def regularExceptionalChartIso : projectivizedNormal K ≅
 theorem regularExceptionalChart_overAffine :
     (regularExceptionalChartIso I c h U).hom ≫ affineProjection =
       exceptionalProjection K ≫ Spec.map (baseRead I U.val).hom := by
-  let a := scalarZero (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V)
+  let a := Projectivization.scalarZero (R := Relative.sectionRing E c V) (M := Relative.sectionModule E c V)
   let r := (baseRead I U.val).hom.hom
   let w := (normalScalar K).comp r
   have hs (z) : F (a z).val = (w z).val := comparison_commutes_base I c h U.val b z
@@ -123,7 +136,8 @@ theorem exceptional_isPolarizedBundle {k : Type u} [Field k] (n : ℕ)
   obtain ⟨B,hx,hb,_⟩ := goodChart_at I (n+1) H x
   let Q : FramedAmbient I (n+1) := ⟨B,hb⟩
   let W := frameU I (n+1) B Q.property.some
-  refine ⟨centerOpen I B,hx,Relative.finiteChartOfSymmetric E n s W _ _ _ ?_ ?_⟩
+  refine ⟨centerOpen I B,hx,Relative.finiteChartOfSymmetric E n s W (divisorOverCenter I) (exceptionalConormalLine I)
+    ((regularExceptionalChartIso I (n+1) H Q).inv ≫ exceptionalChartInclusion I B) ?_ ?_⟩
   · exact regularExceptionalChart_cartesian I (n+1) H Q
   · exact exceptionalChartTwist I (n+1) H Q
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow

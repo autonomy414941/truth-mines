@@ -13,6 +13,7 @@ open TruthMines.Core.Geometry.EtaleMotives
 open NormalDeformation ChangeAmbient Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 variable {X D T : Scheme.{u}} (j : D ⟶ X) [IsClosedImmersion j] (g : T ⟶ D)

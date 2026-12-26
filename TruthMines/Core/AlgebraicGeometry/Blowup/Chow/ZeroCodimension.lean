@@ -14,6 +14,7 @@ open TruthMines.Core.Geometry.EtaleMotives
 open NormalDeformation ChangeAmbient ChowPush
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] NormalDeformation.centerNoetherian NormalDeformation.bundleNoetherian
@@ -28,10 +29,10 @@ private theorem bottom_on_fundamental [IsIntegral Y] (p : ℤ)
       (gysinOnAt f ⊥ (J) rfl 0 (locallyRegularSequence_bottom X) s p p (by simp)
         (QuotientAddGroup.mk (⟨fundamentalCycle Y,hy⟩ : degreeCycles (.ofField s) p))) =
     QuotientAddGroup.mk (⟨fundamentalCycle Y,hy⟩ : degreeCycles (.ofField s) p) := by
-  letI : IsIso (refinedConeEmbedding f ⊥ 0 (locallyRegularSequence_bottom X)) :=
+  let : IsIso (refinedConeEmbedding f ⊥ 0 (locallyRegularSequence_bottom X)) :=
     bottom_test_cone_iso f
-  letI : IsIso (J).subschemeι :=
-    (Scheme.IdealSheafData.isIso_subschemeι_iff_eq_bot _).mpr (Scheme.IdealSheafData.comap_bot f)
+  let : IsIso (J).subschemeι :=
+    (Scheme.isIso_subschemeι_iff_eq_bot _).mpr (Scheme.IdealSheafData.comap_bot f)
   have norm (t : ℤ) (et : t=p+((0:ℕ):ℤ))
       (ht : fundamentalCycle Y ∈ degreeCycles (.ofField s) t) :
       ∃ hw : fundamentalCycle (J).subscheme ∈ degreeCycles (.ofField ((J).subschemeι ≫ s)) p,
@@ -55,7 +56,7 @@ private theorem bottom_on_closed (W : IntegralSubscheme Y) (p : ℤ)
   let K := (⊥ : X.IdealSheafData).comap (i ≫ f)
   let w := testCenterMap i f (⊥ : X.IdealSheafData)
   let a : ChowGroup (.ofField (i ≫ s)) p := QuotientAddGroup.mk (⟨_,hw⟩ : degreeCycles _ p)
-  letI : IsProper w := testCenter_proper i f ⊥
+  let : IsProper w := testCenter_proper i f ⊥
   have G (t : ℤ) (et : t=p+((0:ℕ):ℤ)) (a' : ChowGroup (.ofField (i ≫ s)) t) :
       properChowPushOver w ((J).subschemeι ≫ s) (K.subschemeι ≫ i ≫ s)
         (testCenter_field i f ⊥ s) p
@@ -63,6 +64,8 @@ private theorem bottom_on_closed (W : IntegralSubscheme Y) (p : ℤ)
       gysinOnAt f ⊥ (J) rfl 0 (locallyRegularSequence_bottom X) s p t et (properChowPush i s t a') := by
     subst t
     exact refinedGysin_proper i f ⊥ 0 (locallyRegularSequence_bottom X) s p a'
+  change properChowPush (J).subschemeι s p (gysinOnAt f ⊥ (J) rfl 0
+    (locallyRegularSequence_bottom X) s p p (by simp) (properChowPush i s p a)) = properChowPush i s p a
   rw [←G p (by simp) a]
   have H := properSquare w (J).subschemeι K.subschemeι i (testCenter_ambient i f ⊥)
     (K.subschemeι ≫ i ≫ s) ((J).subschemeι ≫ s) (i ≫ s) s (testCenter_field i f ⊥ s)

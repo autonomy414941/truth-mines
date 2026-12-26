@@ -16,6 +16,7 @@ open TruthMines.Core.Geometry.EtaleMotives
 open NormalDeformation ChangeAmbient ProjectiveSpace ChowPush
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 variable {k : Type u} [Field k] {X B Z E U V : Scheme.{u}}

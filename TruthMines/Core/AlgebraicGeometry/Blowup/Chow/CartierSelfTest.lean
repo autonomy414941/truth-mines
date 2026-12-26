@@ -14,6 +14,7 @@ open TruthMines.Core.Geometry.EtaleMotives
 open NormalDeformation ChangeAmbient Projectivization ChowPush
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] NormalDeformation.centerNoetherian NormalDeformation.bundleNoetherian
