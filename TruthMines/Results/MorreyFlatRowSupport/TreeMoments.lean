@@ -14,27 +14,27 @@ namespace AtomicMass
 @[simp] theorem mass_single (A : Mat₂) (u : ℝ) :
     mass (Finsupp.single A u) = u := by
   classical
-  exact Finsupp.sum_single_index rfl
+  exact Finsupp.sum_single_index (h := fun (_ : Mat₂) (x : ℝ) => x) rfl
 
 @[simp] theorem moment_single (A : Mat₂) (u : ℝ) :
     moment (Finsupp.single A u) = u • A := by
   classical
-  exact Finsupp.sum_single_index (zero_smul _ _)
+  exact Finsupp.sum_single_index (h := fun X (x : ℝ) => x • X) (zero_smul _ _)
 
 @[simp] theorem detMoment_single (A : Mat₂) (u : ℝ) :
     detMoment (Finsupp.single A u) = u * A.det := by
   classical
-  exact Finsupp.sum_single_index (zero_mul _)
+  exact Finsupp.sum_single_index (h := fun (X : Mat₂) (x : ℝ) => x * X.det) (zero_mul _)
 
 @[simp] theorem mass_add (μ ν : AtomicMass) : (μ + ν).mass = μ.mass + ν.mass :=
-  Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
+  Finsupp.sum_add_index' (h := fun (_ : Mat₂) (x : ℝ) => x) (fun _ => rfl) (fun _ _ _ => rfl)
 
 @[simp] theorem moment_add (μ ν : AtomicMass) : (μ + ν).moment = μ.moment + ν.moment :=
-  Finsupp.sum_add_index' (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)
+  Finsupp.sum_add_index' (h := fun (X : Mat₂) (x : ℝ) => x • X) (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)
 
 @[simp] theorem detMoment_add (μ ν : AtomicMass) :
     (μ + ν).detMoment = μ.detMoment + ν.detMoment :=
-  Finsupp.sum_add_index' (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
+  Finsupp.sum_add_index' (h := fun (X : Mat₂) (x : ℝ) => x * X.det) (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
 
 end AtomicMass
 

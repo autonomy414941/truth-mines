@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MorreyFlatRowSupport.TreeMoments
-import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
@@ -36,7 +36,7 @@ theorem eventually_correctionRow {K : Set Row} (hK : IsOpen K) {z : Row}
     (hz : z ∈ K) (w : ℝ) (q : Row) :
     ∀ᶠ m : ℝ in atTop, correctionRow w m q z ∈ K := by
   have ht : Tendsto (fun m : ℝ => m-w) atTop atTop :=
-    tendsto_atTop_add_const_right _ (-w) tendsto_id
+    by simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-w) tendsto_id
   have hr : Tendsto (fun m : ℝ => w/(m-w)) atTop (𝓝 0) := by
     simpa [div_eq_mul_inv] using
       (tendsto_const_nhds (x := w)).mul (tendsto_inv_atTop_zero.comp ht)
@@ -44,37 +44,6 @@ theorem eventually_correctionRow {K : Set Row} (hK : IsOpen K) {z : Row}
     simpa [correctionRow] using
       (tendsto_const_nhds (x := z)).add (hr.smul (tendsto_const_nhds (x := z-q)))
   exact hm (hK.mem_nhds hz)
-
-/-- Geometric transport of an existing genuine splitting tree. -/
-theorem transport_tree {P K : Set Row} (hP : Convex ℝ P) {p₀ p q z : Row}
-    (hp₀ : p₀ ∈ P) (hp : p ∈ P) (hz : z ∈ K) {w m : ℝ}
-    (hw : 0 < w) (hm : w < m) (hy : correctionRow w m q z ∈ K)
-    (hzero : area (p-p₀) (q-z) = 0) {μ : AtomicMass}
-    (hμ : FiniteLaminate (rowCylinder P K) w (rows p q) μ) :
-    FiniteLaminate (rowCylinder P K) (w + (m-w)) (rows (transportedFirst w m p₀ p) z)
-      (μ + Finsupp.single (rows p₀ (correctionRow w m q z)) (m-w)) := by
-  have hm₀ : 0 < m := hw.trans hm
-  have hmw : m-w ≠ 0 := ne_of_gt (sub_pos.mpr hm)
-  have hu : 0 ≤ w/m := div_nonneg hw.le hm₀.le
-  have huv : w/m ≤ 1 := (div_le_one hm₀).mpr hm.le
-  have ht : transportedFirst w m p₀ p ∈ P := by
-    have e : transportedFirst w m p₀ p = (1-w/m) • p₀ + (w/m) • p := by
-      unfold transportedFirst
-      module
-    rw [e]
-    exact hP hp₀ hp (sub_nonneg.mpr huv) hu (by ring)
-  apply FiniteLaminate.join hμ
-    (.leaf _ (by simpa [rowCylinder] using And.intro hp₀ hy) _ (sub_pos.mpr hm))
-  · simp only [Matrix.det_fin_two, Matrix.sub_apply, first_rows, second_rows,
-      correctionRow, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    have h := hzero
-    simp only [area, Pi.sub_apply] at h
-    linear_combination (1+w/(m-w)) * h
-  · simpa [rowCylinder] using And.intro ht hz
-  · ext i j
-    fin_cases i <;>
-      simp [rows, transportedFirst, correctionRow, Matrix.smul_apply,
-        Matrix.add_apply, smul_eq_mul] <;> field_simp <;> ring
 
 end TruthMines.Results.MorreyFlatRowSupport
 end
