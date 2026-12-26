@@ -114,9 +114,6 @@ lemma envelope_integrable : IntegrableOn envelope (Ico (-1 : ℝ) 0) := by
   exact (integrableOn_const (C := (1:ℝ)) (by simp)).add
     ((intervalIntegrable_iff_integrableOn_Ico_of_le (by norm_num) (by simp) (by simp)).mp ht)
 
-
-
-
 lemma wv_abs (hp : p ∈ slab) : |wv p| = κ * |p.2.1.1|^5 / denom p ^ 2 := by
   rw [wv,abs_div,abs_mul,abs_neg,abs_of_pos κpos,abs_pow,
     abs_of_pos (sq_pos_of_pos (dpos hp))]
@@ -159,4 +156,3 @@ lemma ray_bound (hp : p ∈ slab) :
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

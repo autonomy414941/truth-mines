@@ -115,5 +115,5 @@ lemma IBP {a b : ℝ} {f f' g g' : ℝ → ℝ} (hab : a ≤ b)
   · rwa [uIcc_of_le hab]
   · exact ContinuousOn.intervalIntegrable (by rwa [uIcc_of_le hab])
   exact ContinuousOn.intervalIntegrable (by rwa [uIcc_of_le hab])
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

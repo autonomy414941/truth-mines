@@ -63,5 +63,5 @@ lemma restrict_nonnegative {E : Type*} [MeasurableSpace E] {μ : Measure E}
     (∫ x in s, f x ∂μ) ≤ ∫ x in t, f x ∂μ := by
   apply setIntegral_mono_set hf _ (Eventually.of_forall (fun _ h => hst h))
   filter_upwards [ae_restrict_mem ht] with x hx using hn x hx
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

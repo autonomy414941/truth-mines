@@ -114,5 +114,5 @@ lemma testField_upper (M : Marker Y) (hY : Attached Y) (hp : p ∈ slab) (hd : 0
       change 0 ≤ _
       positivity
     simp [hz]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

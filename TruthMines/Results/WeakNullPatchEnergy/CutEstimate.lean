@@ -104,7 +104,6 @@ lemma pointwise (ha : 0 < a) (hM : a ≤ W.mass z.1 z.2)
 
 end Window
 
-
 namespace Window
 
 variable (W : Window d)
@@ -184,5 +183,5 @@ lemma band_estimate :
     (by unfold errorFactor; positivity)) le_rfl)
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

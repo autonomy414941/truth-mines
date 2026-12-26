@@ -165,4 +165,3 @@ lemma uniform (hp : p ∈ slab) : Chart.UniformAt pulse chart factor p := by
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

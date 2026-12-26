@@ -81,8 +81,6 @@ lemma angular_side_bound (hr : 0 < r)
       (fun s hs => (h (s,-r) ⟨hs,hr2⟩).2))).trans_eq ?_)
   ring
 
-
-
 lemma side_integrable (hg : g.admissible) (hr : r ∈ Ioo (0:ℝ) 1)
     (hM : 0 < M) (hP : ∀ p ∈ box r, ContDiffAt ℝ ∞ P p)
     (hb : ∀ p ∈ box r, |P p| ≤ M * g.size p) :
@@ -143,4 +141,3 @@ lemma spatial_error {R : Event → ℝ} (hg : g.admissible) (hr : r ∈ Ioo (0:�
   ring
 
 end TruthMines.Results.WeakNullPatchEnergy
-

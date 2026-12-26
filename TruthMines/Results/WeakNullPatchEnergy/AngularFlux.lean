@@ -108,5 +108,5 @@ lemma div_bound {g : Optical} {p : Event} {C H : ℝ} (hg : g.BoundedAt C H p) :
   rw [norm_ex, mul_one, Real.norm_eq_abs] at h1
   rw [norm_ey, mul_one, Real.norm_eq_abs] at h2
   exact (abs_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

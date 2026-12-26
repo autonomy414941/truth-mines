@@ -125,5 +125,5 @@ lemma speed_upper (hY : Attached Y) (hp : p ∈ slab)
   rw [add_mul (K ^ 2 * G)]
   change _ ≤ _ + _ * ((vertical Y p).2.2 + g.a p * (vertical Y p).1)
   linarith only [hl1, hl2, hA, hS]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

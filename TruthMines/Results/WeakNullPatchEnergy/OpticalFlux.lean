@@ -129,5 +129,5 @@ lemma tidal_decomposes (hg : g.admissible) (i : Fin 2) : Decomposes g (g.tidal i
   funext z
   simp [tidal,h,weight₁,entries]
   ring
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

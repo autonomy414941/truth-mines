@@ -21,8 +21,6 @@ open scoped ContDiff Topology
 
 namespace TruthMines.Results.WeakNullPatchEnergy
 
-
-
 lemma smooth_D {f : Plane → ℝ} (hf : ContDiff ℝ ∞ f) (e : Plane) :
     ContDiff ℝ ∞ (D e f) :=
   (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
@@ -59,7 +57,6 @@ lemma D_pair {f g : Plane → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ 
   rw [D_parts (smooth_D hf e) hg (compact_D hs e) b,
       D_parts (smooth_D hf b) hg (compact_D hs b) e]
   simp_rw [D_comm hf b e]
-
 
 variable {U : Set ℝ} {X : Set Plane}
 

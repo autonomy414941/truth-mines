@@ -106,5 +106,5 @@ lemma weight_bounds (C : ℝ) (hc : 1 ≤ C)
     _ ≤ _ := by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (by linarith [abs_nonneg A]) (by positivity)
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

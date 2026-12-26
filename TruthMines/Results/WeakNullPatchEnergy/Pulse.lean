@@ -145,4 +145,3 @@ lemma null_identities : pulse.nullIdentities := by
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

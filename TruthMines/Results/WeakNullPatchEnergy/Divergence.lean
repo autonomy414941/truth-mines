@@ -126,4 +126,3 @@ lemma infinite_patch : ¬ pulse.finitePatch := by
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

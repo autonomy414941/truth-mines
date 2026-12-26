@@ -131,5 +131,5 @@ lemma speed_integrable :
     _ = _ := by rw [show P = fun p => R p - F p from rfl, integral_sub hR hFF.1, hFF.2, sub_zero]
 
 end Data
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

@@ -116,7 +116,6 @@ lemma marker_gradient
 
 end Window
 
-
 private lemma advect_bound {t A H C B m z l s b : ℝ}
     (hc : 0 < C) (hh : 1 ≤ H) (hB : 0 ≤ B)
     (ht : 0 ≤ t) (hu : t ≤ 1)
@@ -160,5 +159,5 @@ lemma trace_transport (hB : 0 ≤ B)
     ((le_abs_self _).trans (div_bound (d.bd _ hp)))
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

@@ -107,5 +107,5 @@ lemma rest_integrable :
   nlinarith only [sq_nonneg (d.G z * A - B * (D * speed g Y z))]
 
 end Data
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

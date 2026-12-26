@@ -98,5 +98,5 @@ lemma matrix_pair (hv : v ∈ Ico (-W.r) 0) :
     (fun j => W.row_cont ey j hv) ex ey
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

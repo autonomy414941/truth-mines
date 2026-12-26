@@ -92,4 +92,3 @@ lemma integrable_connection : Chart.integrableConnection pulse chart := by
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

@@ -138,4 +138,3 @@ lemma admissible : pulse.admissible := by
 end Concentration
 
 end TruthMines.Results.WeakNullPatchEnergy
-

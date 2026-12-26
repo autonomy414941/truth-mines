@@ -115,7 +115,6 @@ lemma mass_growth (hB : 0 ≤ B)
 
 end Window
 
-
 namespace Window
 
 variable (W : Window d)
@@ -207,5 +206,5 @@ lemma attachment_forces_patch (hg : g.admissible) (hy : Chart.finiteConnection g
   obtain ⟨data⟩ := data_of hg hy
   obtain ⟨W⟩ := window_exists data
   exact W.finite_patch
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

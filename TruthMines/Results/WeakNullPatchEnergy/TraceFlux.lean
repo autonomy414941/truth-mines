@@ -124,5 +124,5 @@ lemma traceDv_le (hB : 0 ≤ B)
   exact h
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

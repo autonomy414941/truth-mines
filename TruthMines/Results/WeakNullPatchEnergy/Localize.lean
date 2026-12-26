@@ -107,7 +107,6 @@ lemma marker_exists (hY : Attached Y) : Nonempty (Marker Y) := by
       show fderiv ℝ Y p (vertical Y p) = _ from hY.vertical_id hp]
     exact (le_abs_self _).trans ((hM _ (mem_image_of_mem Y (slab_capped hp))).trans (le_abs_self _))
 
-
 /-- Cut off the face from the past with a favorable sign on every vertical. -/
 def mask (δ v : ℝ) : ℝ := Real.smoothTransition ((-v - δ) / δ)
 
@@ -138,5 +137,5 @@ lemma Marker.cutoff_zero (M : Marker Y) (hd : 0 < δ) (hp : p ∈ slab) (hn : p 
     exact Or.inr (mask_zero hd (le_of_lt hz))
   filter_upwards [M.zero _ hp h] with z hz
   exact Or.inl hz
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

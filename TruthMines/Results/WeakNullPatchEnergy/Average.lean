@@ -146,5 +146,5 @@ lemma matrix_near
     show P * (∫ u in seg W.r, M u) * S / 100 = P * (S/100) * (∫ u in seg W.r, M u) by ring]
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

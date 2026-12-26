@@ -89,8 +89,6 @@ lemma spatial_integrable {F : Event → ℝ} (hf : IntegrableOn F (box r)) :
   rw [← Measure.prod_restrict] at hf
   exact hf.integral_prod_left
 
-
-
 lemma spatial_cont {F : Event → ℝ} (hf : ContinuousOn F (box r)) :
     ContinuousOn (spatial F r) (Ico (-r) 0) := by
   intro v hv
@@ -136,4 +134,3 @@ lemma mean_L2 {P : Event → ℝ} {M : ℝ}
   linarith only [h2,sq_nonneg M]
 
 end TruthMines.Results.WeakNullPatchEnergy
-

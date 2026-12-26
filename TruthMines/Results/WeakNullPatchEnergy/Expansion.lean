@@ -103,5 +103,5 @@ lemma square_mean {E : Type*} [MeasureSpace E] {X : Set E} {f : E → ℝ}
   change 0 ≤ volume.real X * I ^ 2 - 2 * I * B * I + B ^ 2 * _ at h
   unfold B at h ⊢
   nlinarith only [h, mul_nonneg h0 (sq_nonneg I),sq_nonneg I]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

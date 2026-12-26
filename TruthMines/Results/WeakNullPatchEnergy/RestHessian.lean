@@ -94,7 +94,6 @@ lemma rest_error (hY : Attached Y) (hp : p ∈ slab)
     (tangent_bound hu hg hc hk hj) (norm_nonneg _)
     (mul_nonneg hG (mul_nonneg (zero_le_one.trans hk) (zero_le_one.trans hc)))
 
-
 lemma tangent_connection (hr : g.RegularAt p) (hl : g.NullAt p)
     (hu : UniformAt g Y K p) (i j : Plane) :
     dt Y p (g.Γ p (tangent Y p i) (tangent Y p j)) - k Y p * g.Q p i j =
@@ -141,5 +140,5 @@ lemma tangent_connection_bound (hr : g.RegularAt p) (hl : g.NullAt p)
   apply (abs_add_le _ _).trans
   refine add_le_add ((abs_sub _ _).trans ?_) hC
   exact add_le_add ((abs_sub _ _).trans (add_le_add hA (hB i j hi hj))) (hB j i hj hi)
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

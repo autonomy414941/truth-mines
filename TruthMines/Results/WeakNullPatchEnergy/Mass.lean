@@ -122,5 +122,5 @@ lemma mass_lower : ∃ a : ℝ, 0 < a ∧ ∀ z ∈ cut W.r, a ≤ W.mass z.1 z.
       (fun _ hu => mul_nonneg W.ζ.nonneg (k_pos (d.unif _ (W.slab_of hx hu))).le)
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

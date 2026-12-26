@@ -124,5 +124,5 @@ lemma Chart.Attached.vertical_id (h : Attached Y) (hp : p ∈ slab) :
   rw [fderiv_comp _ hy ((h.inverse _ hp).differentiableAt (by simp)), fderiv_id,
     Y.left_inv (h.source hp)] at h1
   exact DFunLike.congr_fun h1 (1, 0, 0)
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

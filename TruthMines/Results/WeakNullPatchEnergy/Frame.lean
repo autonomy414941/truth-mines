@@ -135,5 +135,5 @@ lemma curvature_lower_order (hr : g.regular) (hl : g.nullIdentities)
       (screen_mixed hr hp hg hc hj) (by positivity)))).trans ?_)
   nlinarith only [sq_nonneg C,
     mul_nonneg hc'.le (show 0 ≤ 1 + g.size p ^ 2 - g.size p by nlinarith [sq_nonneg (g.size p - 1)])]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

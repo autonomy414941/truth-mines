@@ -124,7 +124,6 @@ lemma w_limit {R : ℝ} (hu : UniformAt g Y K p) (hg : g.BoundedAt C H p)
         nlinarith [mul_pos hk' hl']
       nlinarith only [mul_le_mul_of_nonneg_left hn (sq_nonneg (C * R))]
 
-
 lemma tilt_bound {R : ℝ} (hu : UniformAt g Y K p) (hg : g.BoundedAt C H p)
     (hc : 1 ≤ C) (hk : 1 ≤ K) {i j : Plane} (hi : ‖i‖ = 1) (hj : ‖j‖ ≤ R) :
     |tilt Y i p * w Y j p| ≤ C ^ 2 * R * ell g Y p := by
@@ -184,5 +183,5 @@ lemma tilt_dt_bound (hu : UniformAt g Y K p) (hg : g.BoundedAt C H p)
       (abs_nonneg _) hc'.le)
     ((tilt_bound hu hg hc hk hi hn).trans
       (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hk'.le) (by positivity)))
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

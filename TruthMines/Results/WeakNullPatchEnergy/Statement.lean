@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.WeakNullPatchEnergy.Statement.Chart
+public import TruthMines.Results.WeakNullPatchEnergy.Statement.Metric
 public import TruthMines.Results.WeakNullPatchEnergy.Statement.Curvature
 
 /-!
@@ -27,16 +27,18 @@ def Chart.integrableConnection (g : Optical) (Y : Chart) : Prop :=
     (∀ p ∈ slab, Chart.UniformAt g Y K p) ∧ ContinuousOn G slab ∧
     (∀ p ∈ slab, 0 ≤ G p ∧ Chart.ConnectionAt g Y (G p) p) ∧ IntegrableOn G slab
 
-/-- Any attached chart of finite squared connection energy forces finite
+/-- Any attached chart of finite metric derivative or connection energy forces finite
 optical energy on an open patch of the central null hypersurface and
 finiteness in the unperturbed spatially averaged tidal test (4.39).
 The second clause certifies the angular concentration phenomenon within
-the same class. The witness has no shift, so constant angles are actual
+the same class, with a continuous nondegenerate metric and finite first-power
+metric derivative integral. With zero shift, constant angles are actual
 generators. No vacuum condition is asserted for the witness. -/
 def Claim.weak_null_patch_energy : Prop :=
-  (∀ (g : Optical) (Y : Chart), g.admissible → Chart.finiteConnection g Y →
+  (∀ (g : Optical) (Y : Chart), g.admissible →
+    (Chart.finiteMetric g Y 2 ∨ Chart.finiteConnection g Y) →
     g.finitePatch ∧ g.finiteAverages) ∧
-  ∃ (g : Optical) (Y : Chart), g.admissible ∧ Chart.integrableConnection g Y ∧
+  ∃ (g : Optical) (Y : Chart), g.admissible ∧ Chart.finiteMetric g Y 1 ∧
     (∀ p ∈ slab, g.a p = 1 ∧ g.b p = 0) ∧
     (∀ u ∈ seg 1, ∀ x ∈ disc 1, IntegrableOn
       (fun v => g.size (v, x, u) ^ 2) (Ico (-1) 0)) ∧ ¬g.finitePatch

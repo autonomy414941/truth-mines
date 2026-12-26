@@ -121,5 +121,5 @@ lemma flux_zero {Y : Chart} (hY : Attached Y)
   refine ⟨hint.congr_fun hF measurableSet_slab, ?_⟩
   rw [integral_image_eq_integral_abs_det_fderiv_smul volume measurableSet_slab hdev hy dT] at he
   exact (setIntegral_congr_fun measurableSet_slab (fun p hp => (hF p hp).symm)).trans he
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

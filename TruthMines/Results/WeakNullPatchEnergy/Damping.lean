@@ -105,5 +105,5 @@ lemma weighted_upper (hY : Attached Y) (hp : p ∈ slab) (hv : -1 < p.1)
   have hd0 : 0 < damping C h p := Real.exp_pos _
   nlinarith only [mul_le_mul_of_nonneg_left hS hd0.le,
     mul_le_mul_of_nonneg_right hP (mul_pos hd0 (speed_pos hu (hg.apos hc))).le]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

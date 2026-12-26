@@ -121,7 +121,6 @@ lemma null_derivative (hr : g.regular) (hl : g.nullIdentities)
   simp [dL h] at hh
   exact eq_neg_of_add_eq_zero_right hh
 
-
 lemma christ_mixed (h : g.RegularAt p) (hl : g.NullAt p) (i j : Plane) :
     (g.Γ p (ang i) (g.Γ p (g.L p) (ang j))).2.2 =
       g.Q p i (g.screen p (g.Γ p (g.L p) (ang j))) := by
@@ -143,5 +142,5 @@ lemma tidal_Riccati (hr : g.regular) (hl : g.nullIdentities)
     rw [h.torsion, hl'.alongL]
   simp only [curvature, Prod.snd_sub, Prod.snd_add, null_derivative hr hl hp,
     q_derivative h, hz, christ_mixed h hl', sub_neg_eq_add, add_zero]
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

@@ -94,5 +94,5 @@ lemma mass_nonneg (hz : z ∈ cut W.r) : 0 ≤ W.mass z.1 z.2 :=
     mul_nonneg W.ζ.nonneg (k_pos (d.unif _ (W.slab_of hz hu))).le
 
 end Window
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy

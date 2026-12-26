@@ -99,4 +99,3 @@ lemma necessary_conditions (g : Optical) (Y : Chart)
   exact ⟨hf, patch_forces_averages hg hf⟩
 
 end TruthMines.Results.WeakNullPatchEnergy
-

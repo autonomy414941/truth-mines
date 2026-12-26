@@ -111,7 +111,6 @@ lemma speed_deriv (hY : Attached Y) (hp : p ∈ slab) (hr : g.RegularAt p) :
   simp [accel]
   ring
 
-
 lemma uu_expansion (hr : g.RegularAt p) (hl : g.NullAt p) (V : Event) :
     (g.Γ p V V).2.2 =
       V.2.2 ^ 2 * (g.Γ p U U).2.2 +
@@ -145,5 +144,5 @@ lemma vv_expansion (hr : g.RegularAt p) (hl : g.NullAt p) (V : Event) :
     smul_eq_mul, hr.torsion U (g.L p), hr.torsion U (ang x),
     hr.torsion (ang x) (g.L p), hl.alongU, ← hl.lapse]
   ring
-end TruthMines.Results.WeakNullPatchEnergy
 
+end TruthMines.Results.WeakNullPatchEnergy
