@@ -76,7 +76,7 @@ private theorem hyi_2_neg163 {K : Type} [Field K] [CharZero K] {a s : K}
     (uyi_2_neg163 a s) * (uy_1_neg163 a s) - ((1 * 1 : ℕ) : K) = 0 := by
   refine cancel_pos_nat (D := 1) ?_
   dsimp only [hInt_neg163, uyi_2_neg163, uy_1_neg163] at ha_int ⊢
-  norm_num only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, Int.cast_neg, Int.cast_ofNat]; try ring
+  norm_num only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, Int.cast_neg, Int.cast_ofNat]
 
 private theorem hl_2_neg163 {K : Type} [Field K] [CharZero K] {a s : K}
     (ha_int : hInt_neg163 a s = 0) (hs0 : s ^ 2 - (-163 : K) = 0) :

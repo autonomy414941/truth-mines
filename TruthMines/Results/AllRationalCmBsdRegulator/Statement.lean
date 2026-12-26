@@ -30,15 +30,20 @@ Table on p. 483) over arbitrary algebraic number fields `K`.
   MathOverflow `#56331` and `#291723`; cf. C. Bertolin with Appendix by M. Waldschmidt,
   *J. Pure Appl. Algebra* 224, 2020, `arXiv:1905.07247`, for `ℚ̄`-linear independence of single-curve
   third-kind elliptic integrals).
-* **Existing `TruthMines` modules**: Over general number fields `K`,
-  `TruthMines/NumberFieldBsdRegulatorAndPeriods` covers rational models with potentially
-  multiplicative reduction (`1 < ‖j‖_p` at some prime `p`, i.e. non-integral `j ∈ ℚ \ ℤ`), while
-  `TruthMines/CmNumberFieldBsdRegulator` covers the two extra-automorphism CM invariants
-  `j ∈ {0, 1728}` (`Aut_{K̄}(E) ≠ {±1}`). All 11 remaining rational CM `j`-invariants
-  (`nonAutRationalCmJFinset`, all integral `j ∈ ℤ` with potentially good reduction everywhere and
-  `Aut_{K̄}(E) = {±1}`, comprising the 8 imaginary quadratic orders `Δ ∈ {-7, -8, -11, -19, -28,
-  -43, -67, -163}` unconnected by isogenies to `j ∈ {0, 1728}` together with the 3 non-fundamental
-  orders `Δ ∈ {-12, -16, -27}`) remained open over general number fields `K`.
+* **Existing `TruthMines` modules**: Over `K = ℚ`, `TruthMines/UniversalBsdRegulatorAndPeriods`
+  established period–`π`–regulator algebraic independence for all rational elliptic curves. Over
+  general number fields `K`, `TruthMines/NumberFieldBsdRegulatorAndPeriods` covers rational models
+  with potentially multiplicative reduction (`1 < ‖j‖_p` at some prime `p`, i.e. non-integral
+  `j ∈ ℚ \ ℤ`), while `TruthMines/CmNumberFieldBsdRegulator` covers the two extra-automorphism CM
+  invariants `j ∈ {0, 1728}` (`Aut_{K̄}(E) ≠ {±1}`). The primary mathematical advance here settles
+  the **7 additional imaginary quadratic CM fields** `ℚ(√Δ)` (`Δ ∈ {-7, -8, -11, -19, -43, -67,
+  -163}`, comprising 8 non-`ℚ`-isogenous `Aut_{K̄}(E) = {±1}` rational CM invariants including the
+  non-fundamental order `Δ = -28` `ℚ`-isogenous to `Δ = -7`) over arbitrary number fields `K`,
+  where every curve has potentially good reduction everywhere (`j ∈ ℤ`) and admits no extra curve
+  automorphism (`Aut_{K̄}(E) = {±1}`). Together with the 3 non-fundamental orders `Δ ∈ {-12, -16,
+  -27}` (`ℚ`-isogenous to `j ∈ {0, 1728}`), this completes all 11 `Aut_{K̄}(E) = {±1}` invariants
+  (`nonAutRationalCmJFinset`) and hence all 13 Baker–Heegner–Stark rational CM `j`-invariants over
+  arbitrary algebraic number fields `K`.
 -/
 
 @[expose] public noncomputable section
@@ -67,10 +72,11 @@ def rationalCmJFinset : Finset ℚ :=
 For every rational elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) with
 `W.j ∈ rationalCmJFinset`, every algebraic number field `K` (`[Field K] [NumberField K]`), every
 `K`-rational coordinate change `C : VariableChange K`, and every nonempty `ℤ`-linearly independent
-`r`-tuple `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`), the real Néron period
-`(realGaugeMeasure (W.map (algebraMap ℚ ℝ)) Set.univ).toReal`, `Real.pi`, and the multi-place
-Néron–Tate BSD regulator `numberFieldBsdRegulator (C • (W.baseChange K)) P` are algebraically
-independent over `ℚ`. -/
+`r`-tuple `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`), the real
+invariant-differential period `(realGaugeMeasure (W.map (algebraMap ℚ ℝ)) Set.univ).toReal`
+(which equals the real Néron period when `W` is a global minimal model over `ℚ`), `Real.pi`, and
+the multi-place subgroup Néron–Tate BSD regulator
+`numberFieldBsdRegulator (C • (W.baseChange K)) P` are algebraically independent over `ℚ`. -/
 def Claim.rationalCmPeriodPiRegulatorAlgebraicIndependence : Prop :=
   ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
     W.j ∈ rationalCmJFinset →
@@ -93,10 +99,10 @@ For every algebraic number field `K` (`[Field K] [NumberField K]`) and every ell
 descend to `ℚ`):
 1. `numberFieldNeronTateHeight E P` is transcendental over `ℚ` for every non-torsion point
    `P : E.toAffine.Point` (`¬ IsOfFinAddOrder P`);
-2. `numberFieldBsdRegulator E P` is transcendental over `ℚ` for every nonempty `ℤ`-linearly
-   independent tuple `P : Fin r → E.toAffine.Point` (`0 < r`);
-3. `mordellWeilRegulator E` is transcendental over `ℚ` whenever
-   `0 < Module.finrank ℤ E.toAffine.Point`. -/
+2. the subgroup Néron–Tate BSD regulator `numberFieldBsdRegulator E P` is transcendental over `ℚ`
+   for every nonempty `ℤ`-linearly independent tuple `P : Fin r → E.toAffine.Point` (`0 < r`);
+3. the full Mordell–Weil BSD regulator `mordellWeilRegulator E` is transcendental over `ℚ`
+   whenever `0 < Module.finrank ℤ E.toAffine.Point`. -/
 def Claim.rationalCmCanonicalHeightAndRegulatorTranscendence : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] [DecidableEq K]
     (E : WeierstrassCurve K) [E.IsElliptic],

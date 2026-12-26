@@ -38,8 +38,9 @@ open scoped BigOperators Polynomial Topology
 /-! ## Section 1: Newton Power Sums, Kohel–Vélu Rational Formula, and Complex Kernel Subgroup -/
 
 section NewtonAndKohelIdentities
+set_option linter.unusedSectionVars false
 
-variable {Ω : Type*} [Field Ω] [CharZero Ω] [DecidableEq Ω]
+variable {Ω : Type} [Field Ω] [CharZero Ω] [DecidableEq Ω]
 
 private lemma veluDenPoly_insert {S : Finset Ω} {a : Ω} (ha : a ∉ S) :
     veluDenPoly (insert a S) = (X - C a) * veluDenPoly S := by
@@ -52,43 +53,44 @@ private lemma veluDenPoly_coeff_top_eq_one (S : Finset Ω) :
   rw [← veluDenPoly_natDegree S]
   exact hm.leadingCoeff
 
-private def topElemSym (S : Finset Ω) (j : ℕ) : Ω :=
-  if j ≤ S.card then (veluDenPoly S).coeff (S.card - j) else 0
+private def topElemSym (S : Finset Ω) (idx : ℕ) : Ω :=
+  if idx ≤ S.card then (veluDenPoly S).coeff (S.card - idx) else 0
 
 private lemma topElemSym_zero (S : Finset Ω) : topElemSym S 0 = 1 := by
   unfold topElemSym
   simp [veluDenPoly_coeff_top_eq_one]
 
-private lemma topElemSym_empty_succ (j : ℕ) : topElemSym (∅ : Finset Ω) (j + 1) = 0 := by
+private lemma topElemSym_empty_succ (idx : ℕ) : topElemSym (∅ : Finset Ω) (idx + 1) = 0 := by
   unfold topElemSym
   simp
 
-private lemma coeff_X_sub_C_mul (a : Ω) (P : Ω[X]) (k : ℕ) :
+private lemma coeff_X_sub_C_mul (a : Ω) (P : Polynomial Ω) (k : ℕ) :
     ((X - C a) * P).coeff (k + 1) = P.coeff k - a * P.coeff (k + 1) := by
   rw [sub_mul, coeff_sub, mul_comm X P, coeff_mul_X, coeff_C_mul]
 
-private lemma coeff_X_sub_C_mul_zero (a : Ω) (P : Ω[X]) :
+private lemma coeff_X_sub_C_mul_zero (a : Ω) (P : Polynomial Ω) :
     ((X - C a) * P).coeff 0 = -a * P.coeff 0 := by
   rw [sub_mul, coeff_sub, mul_comm X P, coeff_mul_X_zero, coeff_C_mul, zero_sub, neg_mul]
 
-private lemma topElemSym_insert_succ {S : Finset Ω} {a : Ω} (ha : a ∉ S) (j : ℕ) :
-    topElemSym (insert a S) (j + 1) = topElemSym S (j + 1) - a * topElemSym S j := by
+private lemma topElemSym_insert_succ {S : Finset Ω} {a : Ω} (ha : a ∉ S) (idx : ℕ) :
+    topElemSym (insert a S) (idx + 1) = topElemSym S (idx + 1) - a * topElemSym S idx := by
   have hcard : (insert a S).card = S.card + 1 := Finset.card_insert_of_notMem ha
   have hpoly := veluDenPoly_insert ha
   unfold topElemSym
   rw [hcard]
-  by_cases hj : j ≤ S.card
-  · have hj1 : j + 1 ≤ S.card + 1 := Nat.add_le_add_right hj 1
+  by_cases hj : idx ≤ S.card
+  · have hj1 : idx + 1 ≤ S.card + 1 := Nat.add_le_add_right hj 1
     simp only [hj1, hj, ↓reduceIte, Nat.add_sub_add_right, hpoly]
     rcases lt_or_eq_of_le hj with hlt | rfl
-    · have hj1_le : j + 1 ≤ S.card := hlt
-      have hk : S.card - j = (S.card - (j + 1)) + 1 := by omega
+    · have hj1_le : idx + 1 ≤ S.card := hlt
+      have hk : S.card - idx = (S.card - (idx + 1)) + 1 := by omega
       rw [hk, coeff_X_sub_C_mul]
       simp [hj1_le, ← hk]
-    · have hnot : ¬ (j + 1 ≤ j) := by omega
-      simp [hnot, coeff_X_sub_C_mul_zero]
-  · have hj1 : ¬ (j + 1 ≤ S.card + 1) := by omega
-    have hj1' : ¬ (j + 1 ≤ S.card) := by omega
+    · have hnot : ¬ (S.card + 1 ≤ S.card) := by omega
+      simp only [Nat.sub_self, hnot, ↓reduceIte, zero_sub, coeff_X_sub_C_mul_zero]
+      ring
+  · have hj1 : ¬ (idx + 1 ≤ S.card + 1) := by omega
+    have hj1' : ¬ (idx + 1 ≤ S.card) := by omega
     simp [hj1, hj1', hj]
 
 private theorem veluDenPoly_newton_power_sums (S : Finset Ω) :
@@ -148,28 +150,29 @@ private theorem veluDenPoly_logDeriv_identities (S : Finset Ω) {x : Ω} (hx : x
       rw [hd2, eval_add, eval_mul, eval_ofNat, eval_mul, eval_sub, eval_X, eval_C]
     rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih1, ← ih2, hev0, hev1, hev2]
     refine ⟨?_, ?_⟩
-    · field_simp [hsub_ne, hPS_ne]; ring
+    · field_simp [hsub_ne, hPS_ne]
     · field_simp [hsub_ne, hPS_ne]; ring
 
 /-- Quadratic CM multiplier `α = (u₀ + v₀ s) / 2` attached to `cert : OddVeluKernelCert`. -/
-def certAlpha (cert : OddVeluKernelCert) {F : Type*} [Field F] (s : F) : F :=
+def certAlpha (cert : OddVeluKernelCert) {F : Type} [Field F] (s : F) : F :=
   ((cert.u₀ : F) + (cert.v₀ : F) * s) / 2
 
-theorem certAlpha_quad_and_ne_zero (cert : OddVeluKernelCert) {F : Type*} [Field F] [CharZero F]
+theorem certAlpha_quad_and_ne_zero (cert : OddVeluKernelCert) {F : Type} [Field F] [CharZero F]
     {s : F} (hs : s ^ 2 = (cert.d_sq : F)) :
     (certAlpha cert s) ^ 2 - (cert.t_tr : F) * certAlpha cert s + (cert.q_norm : F) = 0 ∧
-      certAlpha cert s ≠ 0 :=
-  cert.hα_quad hs
+      certAlpha cert s ≠ 0 := by
+  unfold certAlpha
+  exact cert.hα_quad hs
 
-theorem map_certAlpha (cert : OddVeluKernelCert) {F₁ F₂ : Type*} [Field F₁] [Field F₂]
+theorem map_certAlpha (cert : OddVeluKernelCert) {F₁ F₂ : Type} [Field F₁] [Field F₂]
     (f : F₁ →+* F₂) (s : F₁) :
     f (certAlpha cert s) = certAlpha cert (f s) := by
   unfold certAlpha
-  simp [map_div₀]
+  simp [map_div₀, map_add, map_mul, map_intCast, map_ofNat]
 
 /-- Kohel numerator polynomial `N_X(X)` such that `veluX S A₀ B₀ x = N_X(x) / H(x)²` whenever
 `H = cert.hPoly s = veluDenPoly S`. -/
-def kohelXNum (cert : OddVeluKernelCert) {F : Type*} [Field F] (s : F) : F[X] :=
+def kohelXNum (cert : OddVeluKernelCert) {F : Type} [Field F] (s : F) : Polynomial F :=
   let H := cert.hPoly s
   let c₁ : F := (cert.c₁_u : F) + (cert.c₁_v : F) * s
   (C (cert.q_norm : F) * X + C (2 * c₁)) * H ^ 2 -
@@ -179,12 +182,12 @@ def kohelXNum (cert : OddVeluKernelCert) {F : Type*} [Field F] (s : F) : F[X] :=
 
 /-- Kohel derivative numerator polynomial `N_Y(X) = N_X'(X) H(X) - 2 N_X(X) H'(X)` such that
 `d/dx (N_X(x) / H(x)²) = N_Y(x) / H(x)³`. -/
-def kohelYNum (cert : OddVeluKernelCert) {F : Type*} [Field F] (s : F) : F[X] :=
+def kohelYNum (cert : OddVeluKernelCert) {F : Type} [Field F] (s : F) : Polynomial F :=
   let H := cert.hPoly s
   let NX := kohelXNum cert s
   NX.derivative * H - C 2 * NX * H.derivative
 
-theorem kohelXNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type*} [Field F₁] [Field F₂]
+theorem kohelXNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type} [Field F₁] [Field F₂]
     (f : F₁ →+* F₂) (s : F₁) :
     (kohelXNum cert s).map f = kohelXNum cert (f s) := by
   unfold kohelXNum
@@ -195,11 +198,9 @@ theorem kohelXNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type*} [Field F₁
   have hd2 : (cert.hPoly s).derivative.derivative.map f =
       (cert.hPoly (f s)).derivative.derivative := by
     rw [← Polynomial.derivative_map, hd1]
-  simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
-    Polynomial.map_C, Polynomial.map_X, Polynomial.map_natCast, Polynomial.map_intCast,
-    Polynomial.map_ofNat, map_mul, map_add, map_ratCast, map_intCast, map_ofNat, hH, hd1, hd2]
+  simp [map_ofNat, hH, hd1, hd2]
 
-theorem kohelYNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type*} [Field F₁] [Field F₂]
+theorem kohelYNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type} [Field F₁] [Field F₂]
     (f : F₁ →+* F₂) (s : F₁) :
     (kohelYNum cert s).map f = kohelYNum cert (f s) := by
   unfold kohelYNum
@@ -210,8 +211,7 @@ theorem kohelYNum_map (cert : OddVeluKernelCert) {F₁ F₂ : Type*} [Field F₁
     rw [← Polynomial.derivative_map, hH]
   have hdNX : (kohelXNum cert s).derivative.map f = (kohelXNum cert (f s)).derivative := by
     rw [← Polynomial.derivative_map, hNX]
-  simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_ofNat,
-    map_ofNat, hH, hNX, hdH, hdNX]
+  simp [map_ofNat, hH, hNX, hdH, hdNX]
 
 /-- Whenever `S : Finset Ω` satisfies `S.card = cert.m` and `veluDenPoly S = cert.hPoly s`
 (`s² = cert.d_sq`), `veluA`, `veluB`, and `veluX` match `α⁴ A₀`, `α⁶ B₀`, and
@@ -229,21 +229,20 @@ theorem velu_identities_of_veluDenPoly_eq (cert : OddVeluKernelCert)
   have hm1 : 1 ≤ cert.m := cert.hm_pos
   have he1 : topElemSym S 1 = (cert.c₁_u : Ω) + (cert.c₁_v : Ω) * s := by
     unfold topElemSym
-    rw [hcard, if_pos hm1, hden, ht1]
+    simp only [hcard, hm1, ↓reduceIte, hden, ht1]
   have he2 : topElemSym S 2 = (cert.c₂_u : Ω) + (cert.c₂_v : Ω) * s := by
     unfold topElemSym
     rw [hcard]
     by_cases h2 : 2 ≤ cert.m
-    · rw [if_pos h2, hden]; simpa [h2] using ht2
-    · rw [if_neg h2]; simpa [h2] using ht2.symm
+    · simp only [h2, ↓reduceIte, hden]; simpa [h2] using ht2
+    · simp only [h2, ↓reduceIte]; simpa [h2] using ht2
   have he3 : topElemSym S 3 = (cert.c₃_u : Ω) + (cert.c₃_v : Ω) * s := by
     unfold topElemSym
     rw [hcard]
     by_cases h3 : 3 ≤ cert.m
-    · rw [if_pos h3, hden]; simpa [h3] using ht3
-    · rw [if_neg h3]; simpa [h3] using ht3.symm
+    · simp only [h3, ↓reduceIte, hden]; simpa [h3] using ht3
+    · simp only [h3, ↓reduceIte]; simpa [h3] using ht3
   obtain ⟨hvA, hvB⟩ := cert.hVeluAB hs
-  dsimp only at hvA hvB
   refine ⟨?_, ?_, ?_⟩
   · unfold veluA veluSumV veluVx certAlpha
     have hsum : (∑ a ∈ S, (6 * a ^ 2 + 2 * (cert.A₀ : Ω))) =
@@ -260,9 +259,9 @@ theorem velu_identities_of_veluDenPoly_eq (cert : OddVeluKernelCert)
       have hrew : ∀ a : Ω,
           4 * (a ^ 3 + (cert.A₀ : Ω) * a + (cert.B₀ : Ω)) +
             a * (6 * a ^ 2 + 2 * (cert.A₀ : Ω)) =
-          10 * a ^ 3 + 6 * (cert.A₀ : Ω) * a + 4 * (cert.B₀ : Ω) := fun _ ↦ by ring
-      simp_rw [hrew, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, hcard,
-        nsmul_eq_mul]
+          10 * a ^ 3 + (6 * (cert.A₀ : Ω)) * a + 4 * (cert.B₀ : Ω) := fun _ ↦ by ring
+      rw [Finset.sum_congr rfl fun a _ ↦ hrew a, Finset.sum_add_distrib, Finset.sum_add_distrib,
+        ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_const, hcard, nsmul_eq_mul]
       ring
     rw [hsum, hp3, hp1, he1, he2, he3]
     exact hvB
@@ -270,7 +269,6 @@ theorem velu_identities_of_veluDenPoly_eq (cert : OddVeluKernelCert)
     have hH_ne : (cert.hPoly s).eval x ≠ 0 := by
       rw [← hden]; exact veluDenPoly_eval_ne_zero hx
     obtain ⟨hld1, hld2⟩ := veluDenPoly_logDeriv_identities S hx
-    dsimp only at hld1 hld2
     rw [hden] at hld1 hld2
     unfold veluX veluVx veluUx kohelXNum
     have hterm : ∀ a ∈ S,
@@ -286,8 +284,7 @@ theorem velu_identities_of_veluDenPoly_eq (cert : OddVeluKernelCert)
       Finset.sum_const, hcard, nsmul_eq_mul, hp1, he1, ← hld1, ← hld2]
     have hq_cast : (cert.q_norm : Ω) = 2 * (cert.m : Ω) + 1 := by
       rw [cert.hq_eq]; push_cast; ring
-    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_natCast,
-      eval_intCast, eval_ofNat]
+    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X]
     rw [hq_cast]
     field_simp [hH_ne]
     ring
