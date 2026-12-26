@@ -78,7 +78,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### InformationTheory
 
-* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo
+* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo, and PPT separability / positive-map decomposability (`Separability/`: Peres–Horodecki–Størmer $2 \otimes 2$, Woronowicz $2 \otimes 3$ / $3 \otimes 2$, Yang–Leung–Tang $3 \otimes 3$)
 * **Entropy & channels**: [FiniteEntropy](InformationTheory/FiniteEntropy.lean), [BinaryEntropy](InformationTheory/BinaryEntropy.lean) (Pinsker), [SubsetEntropy](InformationTheory/SubsetEntropy.lean), [BinaryAdder](InformationTheory/BinaryAdder.lean), [BinaryMultiplyingChannel](InformationTheory/BinaryMultiplyingChannel.lean), [DyadicLog](InformationTheory/DyadicLog.lean) (pure-kernel $\exp/\log$)
 * **Packing, subset sums & averages**: [ExponentialPacking](InformationTheory/ExponentialPacking.lean), [SubsetSumFourier](InformationTheory/SubsetSumFourier.lean), [SubsetSumPacking](InformationTheory/SubsetSumPacking.lean), [UniformAverage](InformationTheory/UniformAverage.lean) (Chernoff typicality)
 
