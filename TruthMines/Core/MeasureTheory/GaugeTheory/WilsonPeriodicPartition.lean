@@ -536,7 +536,6 @@ private theorem continuous_wilsonPeriodicSlabObservable {N : ℕ} {L : Fin 4 →
       (continuous_sliceGauge_pair.comp ((continuous_temporalVertexFieldAt t).prodMk
         (continuous_spatialSliceAt (t + 1)))))
 
-set_option maxHeartbeats 1500000 in
 private theorem actualWilsonSlabObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
     [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ)) :
     (∫ U : GaugeConfig N (lay T S),
@@ -545,63 +544,28 @@ private theorem actualWilsonSlabObservable_cyclicProjectedKernel {N T : ℕ} {S 
         (∫ W : SliceGaugeGroup (S := S) (N := N), Q t (V t, sliceGauge W (V (t + 1))) *
           (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
         ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
-  let Wt := ZMod T → Site4D (lay 1 S) → SUN N
-  let Vt := ZMod T → SliceSpace S N
-  let μW : Measure Wt := Measure.pi fun _ : ZMod T => Measure.pi fun _ : Site4D (lay 1 S) => sunHaar N
-  let μV : Measure Vt := Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)
-  let H : Wt × Vt → ℂ := fun z =>
-    ∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) *
-      Q t (z.2 t, sliceGauge (z.1 t) (z.2 (t + 1)))
-  have hPres : MeasurePreserving (blockField N T S) (configHaar N (lay T S)) (μW.prod μV) :=
-    existingProductHaar_reindexes_time_space
-  have hExact : H ∘ blockField N T S =
+  let K (V : ZMod T → SliceSpace S N) (t : ZMod T) (W : SliceGaugeGroup (S := S) (N := N)) :=
+    Q t (V t, sliceGauge W (V (t + 1))) * (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ)
+  let H := fun z : (ZMod T → SliceGaugeGroup (S := S) (N := N)) × (ZMod T → SliceSpace S N) =>
+    ∏ t, K z.2 t (z.1 t)
+  have hPres := measurePreserving_originalTemporalSpatialEquiv (N := N) (T := T) (S := S)
+  have hExact : H ∘ originalTemporalSpatialEquiv N T S =
       fun U => (boltzmannWeight β U : ℂ) * wilsonPeriodicSlabObservable Q U := by
     funext U
-    let z := blockField N T S U
-    change (∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) *
-      Q t (z.2 t, sliceGauge (z.1 t) (z.2 (t + 1)))) =
-      (boltzmannWeight β U : ℂ) *
-        ∏ t : ZMod T, Q t (spatialSliceAt U t, sliceGauge (temporalVertexFieldAt U t)
-          (spatialSliceAt U (t + (1 : ZMod T))))
-    rw [Finset.prod_mul_distrib, ← Complex.ofReal_prod, ← actualWeight_separated β U]
-    simp only [spatialSliceAt_lay, temporalVertexFieldAt_lay, z]
-  have hInt : Integrable H (μW.prod μV) := by
-    apply (hPres.integrable_comp_emb (blockField N T S).measurableEmbedding).mp
+    rw [Function.comp_apply, originalTemporalSpatialEquiv_apply, boltzmannWeight_eq_temporalSpatial_product]
+    simp only [H, K, Finset.prod_mul_distrib, Complex.ofReal_prod, wilsonPeriodicSlabObservable]
+    exact mul_comm _ _
+  have hInt : Integrable H ((Measure.pi fun _ : ZMod T => vertexHaar S N).prod
+      (Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S))) := by
+    apply (hPres.integrable_comp_emb (originalTemporalSpatialEquiv N T S).measurableEmbedding).mp
     rw [hExact]
     exact ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul
       (continuous_wilsonPeriodicSlabObservable (N := N) (L := lay T S) Q)).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
-  calc
-    _ = ∫ U, H (blockField N T S U) ∂(configHaar N (lay T S)) :=
-      integral_congr_ae (Filter.Eventually.of_forall fun U => (congrFun hExact U).symm)
-    _ = ∫ z, H z ∂(μW.prod μV) := hPres.integral_comp' H
-    _ = ∫ V, ∫ W, H (W, V) ∂μW ∂μV := integral_prod_symm H hInt
-    _ = _ := by
-      apply integral_congr_ae
-      refine Filter.Eventually.of_forall fun V => ?_
-      change (∫ W, ∏ t : ZMod T, (slabWilsonWeight β (V t) (V (t + 1)) (W t) : ℂ) *
-        Q t (V t, sliceGauge (W t) (V (t + 1))) ∂μW) = _
-      rw [integral_fintype_prod_eq_prod (fun t W =>
-        (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) * Q t (V t, sliceGauge W (V (t + 1))))]
-      simp only [mul_comm]
-
-private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
-    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (F : ZMod T → C(SliceSpace S N, ℂ)) :
-    (∫ U : GaugeConfig N (lay T S),
-      (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U ∂(configHaar N (lay T S))) =
-      ∫ V : ZMod T → SliceSpace S N, ∏ t : ZMod T, F t (V t) *
-        (∫ W : SliceGaugeGroup (S := S) (N := N),
-          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
-        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
-  let Q (t : ZMod T) : C(SliceSpace S N × SliceSpace S N, ℂ) :=
-    (F t).comp ⟨Prod.fst, continuous_fst⟩
-  have hObs (U : GaugeConfig N (lay T S)) :
-      wilsonPeriodicSlabObservable Q U = spatialWilsonPeriodicObservable F U := by
-    unfold wilsonPeriodicSlabObservable spatialWilsonPeriodicObservable
-    refine Finset.prod_congr rfl fun t _ => ?_
-    rfl
-  simpa only [hObs, Q, ContinuousMap.comp_apply, ContinuousMap.coe_mk, integral_const_mul] using
-    actualWilsonSlabObservable_cyclicProjectedKernel (N := N) (T := T) (S := S) β Q
+  rw [← hExact]
+  refine (hPres.integral_comp' H).trans ?_
+  rw [integral_prod_symm H hInt]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun V => integral_fintype_prod_eq_prod (K V))
 
 /-- The uninserted reduction is the unit-observable case of the same
 product-Haar computation and uses precisely the same slab convention. -/
@@ -612,23 +576,16 @@ private theorem actualWilsonPartition_cyclicProjectedKernel {N T : ℕ} {S : Fin
         ∏ t : ZMod T, (∫ W : SliceGaugeGroup (S := S) (N := N),
           (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
         ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
-  unfold partitionFunction
-  rw [← integral_complex_ofReal]
-  calc
-    _ = ∫ U : GaugeConfig N (lay T S), (boltzmannWeight β U : ℂ) *
-        spatialWilsonPeriodicObservable
-          (N := N) (L := lay T S) (fun _ => 1) U ∂configHaar N (lay T S) := by
-      apply integral_congr_ae
-      filter_upwards with U
-      have hOne : (∏ _ : ZMod T, (1 : ℂ)) = 1 := Finset.prod_const_one
-      change (boltzmannWeight β U : ℂ) = (boltzmannWeight β U : ℂ) * (∏ _ : ZMod T, (1 : ℂ))
-      rw [hOne, mul_one]
-    _ = ∫ V : ZMod T → SliceSpace S N,
-        ∏ t : ZMod T, (1 : ℂ) * (∫ W : SliceGaugeGroup (S := S) (N := N),
-          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
-        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) :=
-      actualWilsonObservable_cyclicProjectedKernel (N := N) (T := T) (S := S) β (fun _ => 1)
-    _ = _ := by simp only [one_mul]
+  let Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ) := fun _ => 1
+  have hOne : (fun U : GaugeConfig N (lay T S) =>
+      (boltzmannWeight β U : ℂ) * wilsonPeriodicSlabObservable Q U) =
+      fun U => (boltzmannWeight β U : ℂ) := by
+    funext U
+    change (boltzmannWeight β U : ℂ) * (∏ _ : ZMod T, (1 : ℂ)) = _
+    rw [Finset.prod_const_one, mul_one]
+  have h := actualWilsonSlabObservable_cyclicProjectedKernel β Q
+  rw [hOne, integral_complex_ofReal] at h
+  simpa only [partitionFunction, Q, ContinuousMap.one_apply, one_mul] using h
 
 private theorem partitionFunction_hasSum_consExtent
     {N T : ℕ} [NeZero T] {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
@@ -647,13 +604,6 @@ theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
   subst L₂
   rfl
 
-private theorem periodicExtents_eta (L : Fin 4 → ℕ) :
-    (Fin.cons (L 0) (fun j : Fin 3 => L j.succ) : Fin 4 → ℕ) = L := by
-  funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · exact Fin.cons_zero _ _
-  · exact Fin.cons_succ _ _ _
-
 /-- The genuine finite periodic Wilson partition function equals the trace
 of the corresponding power of the finite physical transfer. The trace is
 expressed as its summable diagonal for every Hilbert basis; the original
@@ -665,33 +615,53 @@ theorem partitionFunction_hasSum_physicalWilsonTransfer
     HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ L 0) (e j)⟫_ℂ)
       (partitionFunction N L β : ℂ) := by
   let S : Fin 3 → ℕ := fun j => L j.succ
-  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := periodicExtents_eta L
+  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := Fin.cons_self_tail L
   have hZ := partitionFunction_congr (N := N) hL β
   have h := partitionFunction_hasSum_consExtent (T := L 0) (S := S) hβ e
   exact (congrArg Complex.ofReal hZ) ▸ h
 
-private theorem periodicExtents_cases {P : (Fin 4 → ℕ) → Prop} (L : Fin 4 → ℕ)
-    (h : ∀ (T : ℕ) (S : Fin 3 → ℕ), P (Fin.cons T S)) : P L := by
-  exact periodicExtents_eta L ▸ h (L 0) (fun j => L j.succ)
+/-- The last directed step closes a periodic word at time zero. -/
+theorem finEquiv_last_eq_neg_one (n : ℕ) :
+    ZMod.finEquiv (n + 1) (Fin.last n) = -1 := by
+  rw [← neg_eq_iff_eq_neg, ← map_neg, Fin.neg_last, map_one]
 
-set_option maxHeartbeats 900000 in
-private theorem wilsonExpectationC_hasSum_orderedCons
+private theorem wilsonExpectationC_hasSum_slabCons
     {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T] [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
-    (F : ZMod T → C(SliceSpace S N, ℂ)) (hF : ∀ t g U, F t (sliceGauge g U) = F t U)
+    (Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ))
+    (hQ : ∀ t (g : SliceGaugeGroup (S := S) (N := N)) U V,
+      Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
+    (hSep : IsSeparatedSlabObservable (Q (-1)))
     {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := S) (N := N))) :
-    HasSum (fun j => ⟪e j, spatialWilsonOrderedTransfer β F hF (e j)⟫_ℂ /
+    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
       (partitionFunction N (lay T S) β : ℂ))
-      (wilsonExpectationC N (lay T S) β (spatialWilsonPeriodicObservable F)) := by
+      (wilsonExpectationC N (lay T S) β (wilsonPeriodicSlabObservable Q)) := by
   cases T with
   | zero => exact ((NeZero.ne 0) rfl).elim
   | succ n =>
-    have ht := spatialWilsonOrderedTransfer_hasSum_periodicKernel (S := S) (N := N) hβ n F hF e
-    have hC := actualWilsonObservable_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β F
-    unfold wilsonExpectationC
-    rw [hC, div_eq_mul_inv]
-    simpa only [div_eq_mul_inv] using ht.mul_right ((partitionFunction N (lay (n + 1) S) β : ℂ)⁻¹)
+    have ht := orderedWilsonSlabTransfer_hasSum_periodicKernel hβ n Q hQ
+      (by rw [finEquiv_last_eq_neg_one]; exact hSep) e
+    rw [wilsonExpectationC, actualWilsonSlabObservable_cyclicProjectedKernel β Q]
+    exact ht.div_const _
 
-set_option maxHeartbeats 900000 in
+/-- The original finite periodic Wilson Gibbs observable on complete
+time slabs is the normalized trace of the corresponding ordered
+physical transfers. A separated closing slab includes the actual
+time-like plaquette and supports even a time extent of one. -/
+theorem wilsonExpectationC_hasSum_orderedWilsonSlabTransfer
+    {N : ℕ} {L : Fin 4 → ℕ} [hL : ∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    (Q : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N ×
+                           SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ))
+    (hQ : ∀ t g U V, Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
+    (hSep : IsSeparatedSlabObservable (Q (-1)))
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
+      (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (wilsonPeriodicSlabObservable Q)) := by
+  cases L using Fin.consCases with
+  | cons T S =>
+    have hT : NeZero T := hL 0
+    have hS : ∀ j, NeZero (S j) := fun j => hL j.succ
+    exact wilsonExpectationC_hasSum_slabCons (T := T) (S := S) hβ Q hQ hSep e
+
 /-- The genuine periodic Wilson Gibbs correlation of any family of
 continuous gauge-invariant spatial observables is the normalized trace
 of their ordered physical multipliers and one-step transfers. This is the
@@ -703,22 +673,16 @@ theorem wilsonExpectationC_hasSum_spatialWilsonOrderedTransfer
     {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
     HasSum (fun j => ⟪e j, spatialWilsonOrderedTransfer β F hF (e j)⟫_ℂ /
       (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (spatialWilsonPeriodicObservable F)) := by
-  let P (M : Fin 4 → ℕ) : Prop :=
-    ∀ [hM : ∀ i, NeZero (M i)]
-      (F' : ZMod (M 0) → C(SliceSpace (fun j : Fin 3 => M j.succ) N, ℂ))
-      (hF' : ∀ t g U, F' t (sliceGauge g U) = F' t U)
-      (e' : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => M j.succ) (N := N))),
-        HasSum (fun j => ⟪e' j, spatialWilsonOrderedTransfer β F' hF' (e' j)⟫_ℂ /
-          (partitionFunction N M β : ℂ)) (wilsonExpectationC N M β (spatialWilsonPeriodicObservable F'))
-  have h : P L := by
-    refine periodicExtents_cases (P := P) L ?_
-    intro T S
-    dsimp only [P]
-    intro hTS F' hF' e'
-    have hT : NeZero T := hTS 0
-    have hS : ∀ j, NeZero (S j) := fun j => hTS j.succ
-    exact @wilsonExpectationC_hasSum_orderedCons N T S hT hS β hβ F' hF' J e'
-  exact @h hL F hF e
+  have ht := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N := N) (L := L) hβ
+    (fun t => separatedSlabObservable (F t) 1)
+    (fun t g U V => by simp only [separatedSlabObservable_apply, hF, ContinuousMap.one_apply])
+    (.separated _ _) e
+  have hObs : wilsonPeriodicSlabObservable (N := N) (L := L)
+      (fun t => separatedSlabObservable (F t) 1) = spatialWilsonPeriodicObservable F := by
+    funext U
+    unfold wilsonPeriodicSlabObservable spatialWilsonPeriodicObservable
+    exact Finset.prod_congr rfl fun t _ => mul_one (F t (spatialSliceAt U t))
+  simpa only [orderedWilsonSlabTransfer_eq_spatial hβ F hF, hObs] using ht
 
 private theorem star_wilsonReal (x : ℝ) : star (x : ℂ) = (x : ℂ) :=
   Complex.conj_ofReal x
@@ -755,69 +719,6 @@ theorem wilsonExpectationC_hasSum_sourceOrderedTransfer
   rw [spatialWilsonSourceOrderedTransfer_eq_star hβ, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, star_div₀, star_wilsonReal]
   exact congrArg (fun z : ℂ => z / (partitionFunction N L β : ℂ)) (inner_conj_symm _ _).symm
-
-private theorem wilsonExpectationC_hasSum_slabCons
-    {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T] [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
-    (Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ))
-    (hQ : ∀ t (g : SliceGaugeGroup (S := S) (N := N)) U V,
-      Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
-    (hSep : IsSeparatedSlabObservable (Q (-1)))
-    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := S) (N := N))) :
-    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
-      (partitionFunction N (lay T S) β : ℂ))
-      (wilsonExpectationC N (lay T S) β (wilsonPeriodicSlabObservable Q)) := by
-  cases T with
-  | zero => exact ((NeZero.ne 0) rfl).elim
-  | succ n =>
-    let r := ZMod.finEquiv (n + 1)
-    have hlast : Fin.last n + 1 = 0 := by
-      apply Fin.ext
-      rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, Fin.val_last, Nat.mod_self, Fin.val_zero]
-    have hz : r (Fin.last n) + 1 = 0 := by
-      simpa only [map_add, map_one, map_zero] using congrArg r hlast
-    have htlast : r (Fin.last n) = -1 :=
-      add_right_cancel (hz.trans (neg_add_cancel (1 : ZMod (n + 1))).symm)
-    have hSep' : IsSeparatedSlabObservable (Q (r (Fin.last n))) := by
-      rw [htlast]
-      exact hSep
-    have ht := orderedWilsonSlabTransfer_hasSum_periodicKernel (S := S) (N := N) hβ n Q hQ hSep' e
-    have hC := actualWilsonSlabObservable_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β Q
-    unfold wilsonExpectationC
-    rw [hC, div_eq_mul_inv]
-    simpa only [div_eq_mul_inv] using ht.mul_right ((partitionFunction N (lay (n + 1) S) β : ℂ)⁻¹)
-
-set_option maxHeartbeats 1000000 in
-/-- The original finite periodic Wilson Gibbs observable on complete
-time slabs is the normalized trace of the corresponding ordered
-physical transfers. A separated closing slab includes the actual
-time-like plaquette and supports even a time extent of one. -/
-theorem wilsonExpectationC_hasSum_orderedWilsonSlabTransfer
-    {N : ℕ} {L : Fin 4 → ℕ} [hL : ∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
-    (Q : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N ×
-                           SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ))
-    (hQ : ∀ t g U V, Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
-    (hSep : IsSeparatedSlabObservable (Q (-1)))
-    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
-    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
-      (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (wilsonPeriodicSlabObservable Q)) := by
-  let P (M : Fin 4 → ℕ) : Prop :=
-    ∀ [hM : ∀ i, NeZero (M i)]
-      (Q' : ZMod (M 0) → C(SliceSpace (fun j : Fin 3 => M j.succ) N ×
-                             SliceSpace (fun j : Fin 3 => M j.succ) N, ℂ))
-      (hQ' : ∀ t g U V, Q' t (sliceGauge g U, sliceGauge g V) = Q' t (U, V))
-      (hSep' : IsSeparatedSlabObservable (Q' (-1)))
-      (e' : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => M j.succ) (N := N))),
-        HasSum (fun j => ⟪e' j, orderedWilsonSlabTransfer β Q' (e' j)⟫_ℂ /
-          (partitionFunction N M β : ℂ)) (wilsonExpectationC N M β (wilsonPeriodicSlabObservable Q'))
-  have h : P L := by
-    refine periodicExtents_cases (P := P) L ?_
-    intro T S
-    dsimp only [P]
-    intro hTS Q' hQ' hSep' e'
-    have hT : NeZero T := hTS 0
-    have hS : ∀ j, NeZero (S j) := fun j => hTS j.succ
-    exact @wilsonExpectationC_hasSum_slabCons N T S hT hS β hβ Q' hQ' hSep' J e'
-  exact @h hL Q hQ hSep e
 
 /-- Actual time-like plaquette insertions therefore give the normalized
 physical ordered trace, with one whole transfer step per plaquette. -/
