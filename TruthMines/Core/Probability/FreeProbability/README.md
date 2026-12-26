@@ -675,3 +675,50 @@ from the preceding section have the Laguerre determinantal process.
 This is the finite theorem for the actual complex Wishart ensemble,
 not a claim about a limiting Bessel or Airy kernel, asymptotic
 universality, or a physical mass gap.
+
+### Hermitian Weyl integration and the complex matrix-variate gamma law
+
+References: G. Menon, [*Lectures on Random Matrix Theory* (2015)](https://www.dam.brown.edu/people/menon/publications/notes/rmt-notes.pdf),
+Theorem 13 and §2.5 (complex Hermitian Weyl integration); A. M. Mathai,
+S. B. Provost and H. J. Haubold, [*Multivariate Statistical Analysis in the
+Real and Complex Domains* (2022), Chapter 5](https://link.springer.com/chapter/10.1007/978-3-030-95864-0_5),
+§5.1a, equations (5.1a.2)–(5.1a.3) (complex matrix-variate gamma), with
+positive real shape for the probability law.
+
+* `hermitianFromCoords` and `hermitianToCoords` are inverse on the
+  Hermitian cone's ambient real vector space. `hermitianVolume` is
+  precisely product Lebesgue measure in the independent real diagonal
+  and complex strict-upper coordinates, carried to actual Hermitian
+  matrices. It is sigma-finite and supported on Hermitian matrices.
+  This is the independent-entry volume, not ambient complex matrix
+  volume or the trace metric's rescaled Riemannian volume.
+* `standardGUELaw_volume` identifies the already-defined full GUE
+  measure with its usual density relative to these coordinates.
+  Cancelling the strictly positive Gaussian density against the
+  adopted full orbital GUE law proves `hermitianVolume_orbitalVolume`
+  and `hermitianWeyl_lintegral`, for every nonnegative measurable
+  integrand on matrices. With Haar probability on U(N) and unordered
+  eigenvalues in ℝ^N, the exact Weyl constant is
+  π^(N(N−1)/2)/(N! ∏_{j=0}^{N−1} j!).
+* `gammaMomentDet` and `gammaVandermonde_integral` use ordinary
+  positive-real-shape scalar gamma moments, Mathlib's monic rising
+  factorial polynomials and native polynomial Vandermonde evaluation,
+  and the adopted Andréief theorem. There is no integrality
+  restriction on the shape a > 0.
+* `hermitianGamma_integral` and `hermitianGamma_integrable` give exactly
+  the complex matrix-variate gamma integral, with matrix shape
+  s=a+N−1>N−1. The density weight is
+  det(H)^(a−1) exp(−Tr H) on actual positive-definite Hermitian matrices,
+  zero elsewhere. The integral is π^(N(N−1)/2) ∏_{j=0}^{N−1} Γ(a+j).
+  `gammaMatrixLaw_probability`, `gammaMatrixLaw_density` and
+  `gammaMatrixLaw_ae_posDef` give the resulting normalized Borel
+  probability with positive-definite support.
+* `standardWishartLaw_hermitianLebesgue` identifies the existing
+  full complex rectangular Gaussian XX* law (N rows, N+α columns)
+  with this exact independent-entry matrix density at a=α+1,
+  not just the eigenvalue law.
+
+This is the classical finite-dimensional theorem for all positive
+integer ranks and every admissible real matrix-gamma shape. No
+asymptotic result, complex-valued shape density or physical mass gap
+is asserted.
