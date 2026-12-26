@@ -8,6 +8,7 @@ public import TruthMines.Core.MeasureTheory.WeilProductTransport
 @[expose] public noncomputable section
 set_option autoImplicit false
 open _root_.MeasureTheory _root_.MeasureTheory.Measure Set Topology
+open TruthMines.Core.MeasureTheory.InverseCoset
 open scoped Classical ENNReal
 
 namespace TruthMines.Core.MeasureTheory.Weil
@@ -88,6 +89,30 @@ theorem exists_finite_normalizedCutoff_reference
     have hb : g∈B := (hi g).mpr ⟨1,⟨g,hg⟩,by simp⟩
     rw [show c' g=(K : Set G).indicator (fun _=>1) g from if_pos hb,
       Set.indicator_of_mem hg]
+
+/-- The ordinary Bochner version of the quotient cutoff formula, with
+absolute integrability transferred in either direction. -/
+theorem quotientMeasureLCSC_cutoff_integral
+    (μ : Measure G) [SigmaFinite μ] [IsMulLeftInvariant μ]
+    (η : Measure H) [η.IsHaarMeasure] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) {c : G→ℝ≥0∞} (hc : Measurable c)
+    (hfin : ∀ x,c x<∞) (hc1 : ∀ x,(∫⁻ u : H,c (u.val*x) ∂η)=1)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    (F : G⧸H → E) (hF : Measurable F) :
+    (Integrable F (quotientMeasureLCSC H μ η hH) ↔
+      Integrable (fun g=>(c g).toReal • F (inverseCoset H g)) μ) ∧
+    (∫ q,F q ∂quotientMeasureLCSC H μ η hH) =
+      ∫ g,(c g).toReal • F (inverseCoset H g) ∂μ := by
+  have hq := quotientMeasureLCSC_eq_cutoff H μ η hH hc hc1
+  have hfin' : ∀ᵐ x ∂μ,c x<∞ := Filter.Eventually.of_forall hfin
+  constructor
+  · rw [←hq]
+    exact (integrable_map_measure hF.aestronglyMeasurable
+      (measurable_inverseCoset H).aemeasurable).trans
+      (integrable_withDensity_iff_integrable_smul' hc hfin')
+  · rw [←hq,integral_map (measurable_inverseCoset H).aemeasurable hF.aestronglyMeasurable,
+      integral_withDensity_eq_integral_toReal_smul hc hfin']
 
 end TruthMines.Core.MeasureTheory.Weil
 end
