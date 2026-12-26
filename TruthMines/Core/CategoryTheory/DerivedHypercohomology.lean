@@ -29,6 +29,20 @@ def derivedHypercohomologySpectralObject : Abelian.SpectralObject D EInt :=
   ((((DerivedCategory.Plus.TStructure.t (C := C)).spectralObject K).mapTriangulatedFunctor
     F.rightDerivedFunctorPlus).mapHomologicalFunctor (DerivedCategory.Plus.homologyFunctor D 0))
 
+/-- The Postnikov spectral object is functorial in the bounded-below
+derived object. This is a composite of the existing native functors,
+so its interval maps and connecting maps are simultaneously natural. -/
+def derivedHypercohomologySpectralObjectFunctor :
+    DerivedCategory.Plus C ⥤ Abelian.SpectralObject D EInt :=
+  (DerivedCategory.Plus.TStructure.t (C := C)).spectralObjectFunctor ⋙
+    F.rightDerivedFunctorPlus.mapTriangulatedSpectralObject EInt ⋙
+    Triangulated.SpectralObject.mapHomologicalFunctorFunctor
+      (DerivedCategory.Plus.homologyFunctor D 0) EInt
+
+theorem derivedHypercohomologySpectralObjectFunctor_obj :
+    (derivedHypercohomologySpectralObjectFunctor F).obj K =
+      derivedHypercohomologySpectralObject F K := rfl
+
 /-- Definitionally, the interval objects are the cohomologies of the
 derived functor on the actual truncation interval. -/
 theorem derivedHypercohomologyInterval_lower_zero (m n : ℤ) [K.IsGE m]
