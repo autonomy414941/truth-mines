@@ -1,15 +1,17 @@
 # A radial continuation argument for one rotating degenerate horizon
 
-**Proposed theorem, revision 3.** Let a smooth, four-dimensional, asymptotically flat stationary vacuum spacetime be I⁺-regular in the sense of Chruściel and Costa [CC, Definition 1.1]. Assume a single asymptotically flat end of the exterior section and a connected, rotating, mean-degenerate future horizon. Then the domain of outer communications is stationary isometric to the exterior of extremal Kerr.
+**Proposed theorem, revision 4.** Let a smooth, four-dimensional, asymptotically flat stationary vacuum spacetime be I⁺-regular in the sense of Chruściel and Costa [CC, Definition 1.1]. Assume a single asymptotically flat end of the exterior section and a connected, rotating, mean-degenerate future horizon. Then the domain of outer communications is stationary isometric to the exterior of extremal Kerr.
 
 Here the spacetime in that definition is a smooth spacetime containing the future horizon, with a complete Killing field T on the spacetime. We prove that T has a timelike translation limit and normalize it to unit future length. The result is formulated for this standard setting. A one-sided metric given only on a closed exterior with a null boundary would require a separate extension argument. Mean degeneracy means the vanishing of [C, §3, (3.7)] in a stationary slicing, with the generator normalized to have unit derivative of stationary time. We verify the slicing independence for exactly this convention below. No axial symmetry, Killing collar, nontrapping, maximal section, spin bound or analyticity at the horizon is postulated.
 
 This is an argument for independent scrutiny. Only the explicitly indicated auxiliary results have been checked in Lean. A proof in Lean of the theorem would require the external geometric and analytic results used here as well as the new steps.
 
+This revision replaces the maximal-graph argument completely by a free-endpoint proper-time comparison. The only estimates needed from that comparison are (3) for the metric path and the strict timelike deficit from (2) for the original metric. ProperTime.md gives both, with an independent sharp asymptotic formula for the mass.
+
 ## Order of the argument
 
-1. On the original stationary product obtain a normalized end, a regular rotating throat and the strict norm bound by a finite Dirichlet problem. The norm bound is obtained before defining the Harrison family.
-2. Construct one stationary primitive with independent gauges at the two ends. Apply the finite Dirichlet problem again, now to the metrics with positive parameter. This gives smooth stationary Cauchy times. See CompactThroat.md.
+1. On the original stationary product obtain a normalized end, a regular rotating throat and the strict norm bound by direct comparison of timelike curves. No Harrison metric is used at this step.
+2. Construct a stationary primitive with independent gauges at the two ends. For positive parameters a second application of the proper-time estimate gives smooth stationary Cauchy times.
 3. At a fixed end sphere compare the area of a translated past light front with the throat by projection on a single Cauchy slice. Charge saturation in the limit prevents even a local loss of area along any finite ray segment. The limiting Maxwell tensor then supplies a globally defined radial vector field wherever the developed product has positive radial lapse. Its angular projection rules out collapse at the last level. See LastLevel.md.
 
 ## 0. The rest frame comes first
@@ -37,7 +39,7 @@ In γ̂-normal coordinates y at the added point, ρ=|y|, Ω_c=ρ²+O(ρ³), γ̂
 
     f=1−2/r+Oₖ(r⁻²),   ψ=2(S·ω)/r²+Oₖ(r⁻³),   γ=δ+Oₖ(r⁻¹).
 
-The bounds follow by Taylor expansion of the completed data and hold for each fixed k. In radial gauge take ϑ_A=∫ᵣ^∞ f⁻²(*_γ dψ)_{sA} ds with A angular. This has the right curl by closedness and the vanishing limit of the angular curl, and differs from the original connection by an exact form. It is Oₖ(r⁻²) in Cartesian components. This verifies the decay used for the Dirichlet estimates and the optical construction. The stationary gauge can again be joined to the section as above.
+The bounds follow by Taylor expansion of the completed data and hold for each fixed k. In radial gauge take ϑ_A=∫ᵣ^∞ f⁻²(*_γ dψ)_{sA} ds with A angular. This has the right curl by closedness and the vanishing limit of the angular curl, and differs from the original connection by an exact form. It is Oₖ(r⁻²) in Cartesian components. This verifies the decay used for the proper-time estimate and the optical construction. The stationary gauge can again be joined to the section as above.
 
 ## 3. Local rotation and circular geometry
 
@@ -69,9 +71,9 @@ For reference the coefficient orders used in this argument are as follows. At a 
 
 In the first row of the last column we are in the connected normalization with W_q(K)=0 at s=0. For the uφ order, the leading sphere metric is diagonal at s=0 and the mixed rotational tensor carries the factors from u du and u²dφ. The same g^{su} estimate follows in the inverse even though g_{vφ} is only first order in s. Positivity of the leading determinant coefficient follows from the throat model. Since no singular time change enters the invariant inverse coefficients, estimating them separately in this way avoids differentiating singular coordinate changes on the limiting sphere.
 
-Both vacuum circularity scalars are constant by the Killing twist identities and commutation, and vanish on the axis. Hence on the open strip in (s,y) the orthogonal connection to the two Killing fields is flat. Integrate it, after changing to a stationary time and angle with T=∂t, to write the metric in the circular form of CompactThroat.md. For fixed s>0 the time and angle changes extend at the poles. For example, in invariant polar radius u, g_{φv},g_{φs}=O(u²), g_{φu}=O(u³), g_{φφ}/u² is smooth even positive and g_{vu}=O(u). These orders follow by writing a smooth invariant symmetric tensor in Cartesian coordinates. Inversion of the two by two Killing block gives smooth even s-components and smooth odd u-components of both connections. The integrated translations thus extend as smooth invariant functions. Invariant covectors keep their inverse inner products under these coordinate changes.
+Both vacuum circularity scalars are constant by the Killing twist identities and commutation, and vanish on the axis. Hence on the open strip in (s,y) the orthogonal connection to the two Killing fields is flat. Integrate it, after changing to a stationary time and angle with T=∂t, to write the metric in the circular form −L²dt²+Y(dφ+w dt)²+m_AB dx^A dx^B, x=(s,y), with m^{AB}=g^{AB} on these invariant covectors. For fixed s>0 the time and angle changes extend at the poles. For example, in invariant polar radius u, g_{φv},g_{φs}=O(u²), g_{φu}=O(u³), g_{φφ}/u² is smooth even positive and g_{vu}=O(u). These orders follow by writing a smooth invariant symmetric tensor in Cartesian coordinates. Inversion of the two by two Killing block gives smooth even s-components and smooth odd u-components of both connections. The integrated translations thus extend as smooth invariant functions. Invariant covectors keep their inverse inner products under these coordinate changes.
 
-For the original metric apply the starting homotopy of CompactThroat.md, joining the product time to these end times by the clipping argument there. This gives the strict bound f<1 everywhere in E. No transformed metric is needed up to this point.
+Apply ProperTime.md (2) to the original metric using the expansion from §2. Global hyperbolicity and two-way access hold by hypothesis and vacuum gives timelike convergence. Thus f<1 everywhere in E. No transformed metric, maximal section or boundary value problem is needed up to this point.
 
 ## 4. A single primitive
 
@@ -113,7 +115,7 @@ The ratio Y_q/Y_H extends smoothly, positively and uniformly through the axis fo
 
 In the original circular chart F and *F are mixed between the Killing plane and the two orthogonal directions, by direct differentiation of α and the block metric. Thus dW_q has no horizontal-horizontal term. The horizontal part W_{q,h} is closed on the strip. Change time to t_q=t+χ_q with dχ_q=W_{q,h}/d_q, keeping the circular angle unchanged. At fixed t_q a horizontal vector X becomes X−T W_q(X)/d_q in the old coordinates and its A_q image is X. This proves circularity in this gauge. At fixed s>0 the s and polar components of W_{q,h} are smooth even and odd respectively, so χ_q is smooth at the poles. The constants of integration can be fixed at one strip point, smoothly in q. Neither χ_q nor the first time change of §3 is required to have a finite limit at s=0.
 
-The meridional metric m_q scales from m by D_q/4, the determinant of the Killing block by d_q²/16, and the spacetime volume density by d_q D_q/16. Hence the circular lapse satisfies L_q²=−det(Killing block)/Y_q=s² times a positive smooth factor. The meridional inverse coefficients have the orders of CompactThroat.md. To identify the limiting area, restrict the circular slice t_q=0 to constant s. Its density in dy dφ is
+The meridional metric m_q scales from m by D_q/4, the determinant of the Killing block by d_q²/16, and the spacetime volume density by d_q D_q/16. Hence the circular lapse satisfies L_q²=−det(Killing block)/Y_q=s² times a positive smooth factor. The meridional inverse coefficients have the orders in §3. To identify the limiting area, restrict the circular slice t_q=0 to constant s. Its density in dy dφ is
 
     √[Y_q / (m_q^{yy}−(m_q^{sy})²/m_q^{ss})]
        → (d_q/4)√(Y_H h_yy).
@@ -124,18 +126,18 @@ Indeed m_q^{yy}→4/(D_q h_yy) and (m_q^{sy})²/m_q^{ss}=O(s²). This proves equ
 
 This expression uses the inverse metric of the three-dimensional slice, not the inverse restricted to the two-dimensional cut. It too extends through both poles. The estimates are uniform on compact parameter intervals. In particular projection on tangent two-planes has area Jacobian at most 1+o(1) as s↓0.
 
-Finally every original timelike path lifts along the same spatial projection to a timelike path for g_q. Apply A_q⁻¹=I−T⊗W_q/d_q to velocities, adjusting the time by integration and using stationarity. The time adjustments on fixed finite families of compact paths are uniformly bounded. Translations and small timelike endpoint variations give the two access bounds of CompactThroat.md by compactness and the definition of the DOC. This finishes the checks of its hypotheses. Invoke its positive-parameter continuation, then LastLevel.md.
+Finally every original timelike path lifts along the same spatial projection to a timelike path for g_q. Apply A_q⁻¹=I−T⊗W_q/d_q to velocities, adjusting the time by integration and using stationarity. The time adjustments on fixed finite families of compact paths are uniformly bounded. Translations and small timelike endpoint variations give the two access bounds in ProperTime.md by compactness and the definition of the DOC. Apply its §§5–6 separately on each [δ,1], starting at q=1. For the transformed circular gauge t_q one has |ds/dt_q|≤L_q√(m_q^{ss})≤C s², so t_q±c/s are temporal near the horizon for small c>0. The corresponding end condition at infinity holds with t±cr. We may therefore prescribe the circular gauge deep in the throat when clipping. We have proved the Cauchy-time assertion needed for LastLevel.md without taking a limit slice at q=0.
 
 ## Sources and verification boundary
 
 * [CC] P. T. Chruściel and J. Lopes Costa, arXiv:0806.0016.
 * [C] P. T. Chruściel, arXiv:2305.07329.
 * [LLU] D. A. Lee, M. Lesourd and R. Unger, arXiv:2112.12017.
-* [R] A. F. Radu, arXiv:2610.09729. Only the local identities, end calculations, boundary boost calculation and Appendix B estimates specified in these notes are used.
+* [R] A. F. Radu, arXiv:2610.09729. Only the local identities, end calculations, horizon computations and Lemma B.2 specified in these notes are used.
 * [HLLZ] Y. Huang, J. Li, J. Li and X.-P. Zhu, arXiv:2611.16853, particularly the timelike lifting and past-boundary comparison strategy.
 * [CG] P. T. Chruściel and G. J. Galloway, arXiv:1004.0513.
 * Radu arXiv:2609.23872 and Truth Mines #1523, SmoothExtremalKerrUniqueness, for comparison with the orthogonal nontrapping approach. The latter takes a collar and the global nontrapping condition as data. We use neither as data. We do use the actual DOC and its access properties.
 * Zhou arXiv:2611.11495v2, Theorem 1.1, concerns finite determination with a spacelike graph in a limiting orbit geometry. The inequality on p. 2 forces positive cosmological constant there. It does not settle the vacuum AF rotating case here.
 * Truth Mines #999, RotatingDegenerateHawkingRigidity, for the local smooth collar theorem.
 
-Charge.lean checks integral consequences of the horizon trace and flux inputs. LastLevel.lean checks quantitative ODE separation and a contraction implication used at the stopping level. They do not verify the geometric inputs, the full compactness and area comparison or the uniqueness claim. The two companion notes are part of this paper argument. Multiple horizons would require new control of separate periods and split charge.
+Charge.lean checks integral consequences of the horizon trace and flux inputs. LastLevel.lean checks quantitative ODE separation and a contraction implication used at the stopping level. The vacuum-end null translation exclusion, starting from the normalized lapse and shift chart, is also proved in Lean in WeakStationaryEnd. The quoted initial-data asymptotic theorem and coordinate change are separate. These checks do not verify the full geometric inputs, comparison or uniqueness claim. TimelikeEnd.md, ProperTime.md and LastLevel.md are part of this paper argument. Multiple horizons would require control of separate periods and split charge.

@@ -1,6 +1,6 @@
 # Equality on every open ray and the last radial level
 
-This is the final part of the proposed argument in README.md. Use the flux, gauge and metric conclusions there, and the Cauchy times of CompactThroat.md. Write ℋ_q for the area of a regular horizon section for g_q. All q→0 limits in the spacetime below are on fixed compact sets. The constants in the Cauchy construction can depend arbitrarily on q>0.
+This is the final part of the proposed argument in README.md. Use the flux, gauge and metric conclusions there, and the Cauchy times of ProperTime.md. Write ℋ_q for the area of a regular horizon section for g_q. All q→0 limits in the spacetime below are on fixed compact sets. The constants in the Cauchy construction can depend arbitrarily on q>0.
 
 ## 1. The charge lower bound
 
@@ -59,7 +59,7 @@ For all q the end cylinder x=R is timelike, T future timelike, and the prescribe
 
 ## 3. An area estimate retaining each local deficit
 
-Fix q>0. Take one smooth Cauchy slice Σ={G=0} from CompactThroat.md, with TG=1, equal to the circular slice in the deep throat. Write C_h for the translate of C_q by stationary time h. For h sufficiently large C_h lies strictly to the future in G. Fix η>0 in the circular part. In each angular direction the radial segment of Σ with 0<s≤η meets ∂I⁻(C_h) for all sufficiently large h.
+Fix q>0. Take one smooth Cauchy slice Σ={G=0} from ProperTime.md, with TG=1, equal to the circular slice in the deep throat. Write C_h for the translate of C_q by stationary time h. For h sufficiently large C_h lies strictly to the future in G. Fix η>0 in the circular part. In each angular direction the radial segment of Σ with 0<s≤η meets ∂I⁻(C_h) for all sufficiently large h.
 
 To prove this, the compact sphere s=η lies in I⁻(C_h) eventually. From each point timelike access to the distant timelike end holds by stationary lifting. Continue there to the cylinder x=R and wait along its timelike orbit. Openness, compactness and a further common time translation give the assertion for the entire sphere and all later h. On the other hand |ds/dG|≤Cs² until s=η, so reaching that sphere from s sufficiently close to zero would cost more G-time than max_{C_h}G, which is finite for each h. This gives the separation by continuity. No smoothness of the separating front is asserted.
 
