@@ -38,6 +38,7 @@ open scoped ContDiff
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
 open RotatingDegenerateVacuumExterior4
+open TruthMines.Core.Geometry.Lorentzian
 
 /-! ### 1. `2D` optical geodesic chord graphs and Lipschitz control of `optGraphGeodRHS` -/
 
@@ -47,44 +48,8 @@ private lemma contDiffOn_christoffel2
     (hq_cd : ∀ a b : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => q p a b) U₂)
     (hq_det : ∀ p ∈ U₂, IsUnit (q p).det) (c a b : Fin 2) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun p => christoffel2 q p c a b) U₂ := by
-  let U₃ : Set Vec3 := {z : Vec3 | projVec2 z ∈ U₂}
-  have hU₃ : IsOpen U₃ := hU₂.preimage continuous_projVec2
-  have hpr_cd : ContDiff ℝ (⊤ : ℕ∞) projVec2 := by
-    have : projVec2 = ⇑(ContinuousLinearMap.pi fun d : Fin 2 => coordCLM3 d.castSucc) := by
-      ext z d; fin_cases d <;> rfl
-    rw [this]; exact (ContinuousLinearMap.pi fun d : Fin 2 => coordCLM3 d.castSucc).contDiff
-  have hhB_cd : ∀ i j : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => blockMetric2To3 q z i j) U₃ := by
-    intro i j
-    fin_cases i <;> fin_cases j <;> dsimp [blockMetric2To3]
-    · exact (hq_cd 0 0).comp hpr_cd.contDiffOn (fun _ hz => hz)
-    · exact (hq_cd 0 1).comp hpr_cd.contDiffOn (fun _ hz => hz)
-    · exact contDiffOn_const
-    · exact (hq_cd 1 0).comp hpr_cd.contDiffOn (fun _ hz => hz)
-    · exact (hq_cd 1 1).comp hpr_cd.contDiffOn (fun _ hz => hz)
-    · exact contDiffOn_const
-    · exact contDiffOn_const
-    · exact contDiffOn_const
-    · exact contDiffOn_const
-  have hhB_det : ∀ z ∈ U₃, (blockMetric2To3 q z).det ≠ 0 := by
-    intro z hz
-    dsimp [blockMetric2To3]
-    rw [(blockMetric2To3_det_and_inv (hq_det (projVec2 z) hz)).1]
-    exact isUnit_iff_ne_zero.mp (hq_det (projVec2 z) hz)
-  have hchr3 := contDiffOn_christoffel3 hU₃ hhB_cd hhB_det c.castSucc a.castSucc b.castSucc
-  let lift0 : Vec2 → Vec3 := fun p => splitVec3 p 0
-  have hlift0_cd : ContDiff ℝ (⊤ : ℕ∞) lift0 := by
-    refine contDiff_pi.mpr fun i => ?_
-    fin_cases i
-    · exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 0).contDiff
-    · exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1).contDiff
-    · exact contDiff_const
-  have hmaps : MapsTo lift0 U₂ U₃ := by
-    intro p hp; show projVec2 (splitVec3 p 0) ∈ U₂; rwa [projVec2_splitVec3]
-  refine (hchr3.comp hlift0_cd.contDiffOn hmaps).congr fun p hp => ?_
-  have hEq := (christoffel3_blockMetric2To3 hU₂ hq_cd hq_det (z := lift0 p) (hmaps hp)).2 c a b
-  dsimp [lift0] at hEq ⊢
-  rw [projVec2_splitVec3] at hEq
-  exact hEq.symm
+  exact Coordinate.smooth_christoffel basisVec2 hU₂ hq_cd
+    (fun p hp => (hq_det p hp).ne_zero) c a b
 
 /-- Uniform `(s, m)`-Lipschitz bound for `optGraphGeodRHS q_opt y s m` on a compact box
 `[-r, r] × [-r, r] × [-M, M]` inside `U₂ × ℝ`. -/
@@ -392,7 +357,7 @@ private lemma opt_geod_graph_second_deriv_eq
         have := congr_fun (congr_fun (hq_symm p hp) 0) 1
         simpa [Matrix.transpose_apply] using this
       unfold pderiv2; rw [hev.fderiv_eq]
-    unfold christoffel2; simp only [hp2_qsym, Fin.sum_univ_two]; ring
+    unfold christoffel2 Coordinate.christoffel; simp only [hp2_qsym, Fin.sum_univ_two]; ring
   have hg0 := hc_geod u hu 0
   have hg1 := hc_geod u hu 1
   simp only [Fin.sum_univ_two, hΓ_sym 0, hΓ_sym 1] at hg0 hg1
@@ -2853,7 +2818,6 @@ private lemma optical_subbox_4d_lift_and_initiation
     rw [← hsp_t]
     exact ⟨(hγ₃_props t ht').1, (hγ₃_props t ht').2.1⟩
 
-set_option maxHeartbeats 800000 in
 /-- **Line-Cone Slab Collapse & Smooth Local Timelike Photon Surface**:
 if `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`) is Zorn-maximal and `q₀ ∈ frontier H ∩ S.openErgoregion3` has a `1D`
 line exterior normal cone (`IsLineCone3 (extNormalCone3 H q₀)`), then the lower and upper optical
