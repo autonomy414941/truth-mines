@@ -2,16 +2,17 @@
 module
 
 public import TruthMines.Results.YangMills4DStationaryGap.ChiralKato
+public import TruthMines.Results.YangMills4DStationaryGap.WeitzenbockKato
 
 /-!
 # `SU(2)` Rodrigues Adjoint Representation and the Exact 8-Corner 3-Cube Weitzenböck Identity on `ℤ⁴`
 
 Formalizes the exact non-Abelian 3-cube discrete Weitzenböck identity for `SU(2)` lattice gauge
 fields on `ℤ⁴` without small-curvature or nonzero-staple hypotheses:
-1. Explicit `SO(3)` Rodrigues adjoint action `su2Ad : SUN 2 → (Fin 3 → ℝ) → (Fin 3 → ℝ)` satisfying
-   `su2ImVec_conj_eq_su2Ad`, inner-product invariance `su2Ad_dot`, cross-product equivariance
-   `su2Ad_cross`, determinant invariance `su2Ad_det`, and homomorphism laws `su2Ad_mul`,
-   `su2Ad_inv_apply`;
+1. Explicit `SO(3)` Rodrigues adjoint action `su2RodAd : SUN 2 → (Fin 3 → ℝ) → (Fin 3 → ℝ)` satisfying
+   `su2ImVec_conj_eq_su2RodAd`, inner-product invariance `su2RodAd_dot`, cross-product equivariance
+   `su2RodAd_cross`, determinant invariance `su2RodAd_det`, and homomorphism laws `su2RodAd_mul`,
+   `su2RodAd_inv_apply`;
 2. Exact 4-corner 2D lattice square Rodrigues elimination identity
    `cube3_four_corner_square_identity`;
 3. Exact 8-corner elementary 3-cube non-Abelian Weitzenböck identity `cube3_weitzenbock_identity`
@@ -78,7 +79,7 @@ def rodriguesAd (w : ℝ) (C v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun c => (1 - 2 * vecDot C C) * v c + 2 * vecDot C v * C c + 2 * w * vecCross C v c
 
 /-- Adjoint `SO(3)` representation `Ad(M) : ℝ³ → ℝ³` of `M ∈ SU(2)`. -/
-noncomputable def su2Ad (M : SUN 2) (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
+noncomputable def su2RodAd (M : SUN 2) (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   rodriguesAd (su2Re M) (su2ImVec M) v
 
 private theorem su2_sphere_vecDot (M : SUN 2) :
@@ -87,17 +88,30 @@ private theorem su2_sphere_vecDot (M : SUN 2) :
   rw [Fin.sum_univ_three] at h
   linarith
 
+/-- Exact agreement between closed-form `su2RodAd` and trace-defined `su2Ad` from `WeitzenbockKato`. -/
+theorem su2RodAd_eq_su2Ad (P : SUN 2) (w : Fin 3 → ℝ) : su2RodAd P w = su2Ad P w := by
+  rcases su2Ad_eq_rodrigues P w with ⟨h0, h1, h2⟩
+  have hs := su2_sphere_vecDot P
+  funext c
+  fin_cases c
+  · change su2RodAd P w 0 = su2Ad P w 0
+    rw [h0]; unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; linarith [mul_comm (w 0) (su2Re P ^ 2), congrArg (· * w 0) hs]
+  · change su2RodAd P w 1 = su2Ad P w 1
+    rw [h1]; unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; linarith [congrArg (· * w 1) hs]
+  · change su2RodAd P w 2 = su2Ad P w 2
+    rw [h2]; unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; linarith [congrArg (· * w 2) hs]
+
 /-- **Exact `SU(2)` Rodrigues Formula**: `Im(M P M⁻¹) = Ad(M)(Im P)` for all `M, P ∈ SU(2)`. -/
-theorem su2ImVec_conj_eq_su2Ad (M P : SUN 2) :
-    su2ImVec (M * P * M⁻¹) = su2Ad M (su2ImVec P) := by
+theorem su2ImVec_conj_eq_su2RodAd (M P : SUN 2) :
+    su2ImVec (M * P * M⁻¹) = su2RodAd M (su2ImVec P) := by
   funext c
   have hM := su2_normSq_entries M
   have hM_re : (M.1 0 0).re ^ 2 =
       1 - (M.1 0 0).im ^ 2 - (M.1 0 1).re ^ 2 - (M.1 0 1).im ^ 2 := by linarith
   have hMinv : (M⁻¹).1 = (M.1)ᴴ := rfl
   fin_cases c
-  · change su2Im 0 (M * P * M⁻¹) = su2Ad M (su2ImVec P) 0
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross
+  · change su2Im 0 (M * P * M⁻¹) = su2RodAd M (su2ImVec P) 0
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross
     dsimp only
     rw [su2Im_zero_eq_entry (M * P * M⁻¹), su2Re_eq_entry M,
       su2Im_zero_eq_entry M, su2Im_one_eq_entry M, su2Im_two_eq_entry M,
@@ -111,8 +125,8 @@ theorem su2ImVec_conj_eq_su2Ad (M P : SUN 2) :
     ring_nf
     rw [hM_re]
     ring
-  · change su2Im 1 (M * P * M⁻¹) = su2Ad M (su2ImVec P) 1
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross
+  · change su2Im 1 (M * P * M⁻¹) = su2RodAd M (su2ImVec P) 1
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross
     dsimp only
     rw [su2Im_one_eq_entry (M * P * M⁻¹), su2Re_eq_entry M,
       su2Im_zero_eq_entry M, su2Im_one_eq_entry M, su2Im_two_eq_entry M,
@@ -126,8 +140,8 @@ theorem su2ImVec_conj_eq_su2Ad (M P : SUN 2) :
     ring_nf
     rw [hM_re]
     ring
-  · change su2Im 2 (M * P * M⁻¹) = su2Ad M (su2ImVec P) 2
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross
+  · change su2Im 2 (M * P * M⁻¹) = su2RodAd M (su2ImVec P) 2
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross
     dsimp only
     rw [su2Im_two_eq_entry (M * P * M⁻¹), su2Re_eq_entry M,
       su2Im_zero_eq_entry M, su2Im_one_eq_entry M, su2Im_two_eq_entry M,
@@ -145,83 +159,83 @@ theorem su2ImVec_conj_eq_su2Ad (M P : SUN 2) :
 @[simp] theorem su2ImVec_inv (M : SUN 2) : su2ImVec M⁻¹ = vecNeg (su2ImVec M) := by
   funext c; simp [su2ImVec, vecNeg]
 
-@[simp] theorem su2Ad_one (v : Fin 3 → ℝ) : su2Ad (1 : SUN 2) v = v := by
+@[simp] theorem su2RodAd_one (v : Fin 3 → ℝ) : su2RodAd (1 : SUN 2) v = v := by
   have hRe : su2Re (1 : SUN 2) = 1 := by unfold su2Re; simp
   have hIm : ∀ k, su2Im k (1 : SUN 2) = 0 := fun k => by
     fin_cases k <;> simp [su2Im, su2Gen]
   funext c
   fin_cases c <;> {
-    simp only [Fin.isValue, su2Ad, rodriguesAd, su2ImVec, hRe, hIm, vecDot, vecCross]
+    simp only [Fin.isValue, su2RodAd, rodriguesAd, su2ImVec, hRe, hIm, vecDot, vecCross]
     ring
   }
 
-theorem su2Ad_neg (M : SUN 2) (v : Fin 3 → ℝ) : su2Ad M (vecNeg v) = vecNeg (su2Ad M v) := by
+theorem su2RodAd_neg (M : SUN 2) (v : Fin 3 → ℝ) : su2RodAd M (vecNeg v) = vecNeg (su2RodAd M v) := by
   funext c
   fin_cases c <;> {
-    simp only [Fin.isValue, su2Ad, rodriguesAd, vecNeg, vecDot, vecCross]
+    simp only [Fin.isValue, su2RodAd, rodriguesAd, vecNeg, vecDot, vecCross]
     ring
   }
 
-theorem su2Ad_sub (M : SUN 2) (u v : Fin 3 → ℝ) :
-    su2Ad M (vecSub u v) = vecSub (su2Ad M u) (su2Ad M v) := by
+theorem su2RodAd_sub (M : SUN 2) (u v : Fin 3 → ℝ) :
+    su2RodAd M (vecSub u v) = vecSub (su2RodAd M u) (su2RodAd M v) := by
   funext c
   fin_cases c <;> {
-    simp only [Fin.isValue, su2Ad, rodriguesAd, vecSub, vecDot, vecCross]
+    simp only [Fin.isValue, su2RodAd, rodriguesAd, vecSub, vecDot, vecCross]
     ring
   }
 
-theorem su2Ad_dot (M : SUN 2) (u v : Fin 3 → ℝ) :
-    vecDot (su2Ad M u) (su2Ad M v) = vecDot u v := by
+theorem su2RodAd_dot (M : SUN 2) (u v : Fin 3 → ℝ) :
+    vecDot (su2RodAd M u) (su2RodAd M v) = vecDot u v := by
   have hs := su2_sphere_vecDot M
-  unfold su2Ad rodriguesAd su2ImVec vecDot vecCross
+  unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross
   dsimp only
   ring_nf
   rw [hs]
   ring
 
-theorem su2Ad_cross (M : SUN 2) (u v : Fin 3 → ℝ) :
-    su2Ad M (vecCross u v) = vecCross (su2Ad M u) (su2Ad M v) := by
+theorem su2RodAd_cross (M : SUN 2) (u v : Fin 3 → ℝ) :
+    su2RodAd M (vecCross u v) = vecCross (su2RodAd M u) (su2RodAd M v) := by
   have hs := su2_sphere_vecDot M
   funext c
   fin_cases c
-  · change su2Ad M (vecCross u v) 0 = vecCross (su2Ad M u) (su2Ad M v) 0
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
-  · change su2Ad M (vecCross u v) 1 = vecCross (su2Ad M u) (su2Ad M v) 1
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
-  · change su2Ad M (vecCross u v) 2 = vecCross (su2Ad M u) (su2Ad M v) 2
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M (vecCross u v) 0 = vecCross (su2RodAd M u) (su2RodAd M v) 0
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M (vecCross u v) 1 = vecCross (su2RodAd M u) (su2RodAd M v) 1
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M (vecCross u v) 2 = vecCross (su2RodAd M u) (su2RodAd M v) 2
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
 
-theorem su2Ad_det (M : SUN 2) (u v w : Fin 3 → ℝ) :
-    vecDet (su2Ad M u) (su2Ad M v) (su2Ad M w) = vecDet u v w := by
+theorem su2RodAd_det (M : SUN 2) (u v w : Fin 3 → ℝ) :
+    vecDet (su2RodAd M u) (su2RodAd M v) (su2RodAd M w) = vecDet u v w := by
   unfold vecDet
-  rw [← su2Ad_cross, su2Ad_dot]
+  rw [← su2RodAd_cross, su2RodAd_dot]
 
-theorem su2Ad_inv_eq_rodrigues (M : SUN 2) (v : Fin 3 → ℝ) :
-    su2Ad M⁻¹ v = rodriguesAd (su2Re M) (vecNeg (su2ImVec M)) v := by
-  unfold su2Ad
+theorem su2RodAd_inv_eq_rodrigues (M : SUN 2) (v : Fin 3 → ℝ) :
+    su2RodAd M⁻¹ v = rodriguesAd (su2Re M) (vecNeg (su2ImVec M)) v := by
+  unfold su2RodAd
   rw [su2Re_inv, su2ImVec_inv]
 
-theorem su2Ad_inv_apply (M : SUN 2) (v : Fin 3 → ℝ) :
-    su2Ad M⁻¹ (su2Ad M v) = v := by
+theorem su2RodAd_inv_apply (M : SUN 2) (v : Fin 3 → ℝ) :
+    su2RodAd M⁻¹ (su2RodAd M v) = v := by
   have hs := su2_sphere_vecDot M
   funext c
   fin_cases c
-  · change su2Ad M⁻¹ (su2Ad M v) 0 = v 0
-    rw [su2Ad_inv_eq_rodrigues]
-    unfold su2Ad rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
-  · change su2Ad M⁻¹ (su2Ad M v) 1 = v 1
-    rw [su2Ad_inv_eq_rodrigues]
-    unfold su2Ad rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
-  · change su2Ad M⁻¹ (su2Ad M v) 2 = v 2
-    rw [su2Ad_inv_eq_rodrigues]
-    unfold su2Ad rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M⁻¹ (su2RodAd M v) 0 = v 0
+    rw [su2RodAd_inv_eq_rodrigues]
+    unfold su2RodAd rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M⁻¹ (su2RodAd M v) 1 = v 1
+    rw [su2RodAd_inv_eq_rodrigues]
+    unfold su2RodAd rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
+  · change su2RodAd M⁻¹ (su2RodAd M v) 2 = v 2
+    rw [su2RodAd_inv_eq_rodrigues]
+    unfold su2RodAd rodriguesAd su2ImVec vecNeg vecDot vecCross; dsimp only; ring_nf; rw [hs]; ring
 
-theorem su2Ad_apply_inv (M : SUN 2) (v : Fin 3 → ℝ) :
-    su2Ad M (su2Ad M⁻¹ v) = v := by
-  simpa using su2Ad_inv_apply M⁻¹ v
+theorem su2RodAd_apply_inv (M : SUN 2) (v : Fin 3 → ℝ) :
+    su2RodAd M (su2RodAd M⁻¹ v) = v := by
+  simpa using su2RodAd_inv_apply M⁻¹ v
 
-theorem su2Ad_mul (M₁ M₂ : SUN 2) (v : Fin 3 → ℝ) :
-    su2Ad (M₁ * M₂) v = su2Ad M₁ (su2Ad M₂ v) := by
+theorem su2RodAd_mul (M₁ M₂ : SUN 2) (v : Fin 3 → ℝ) :
+    su2RodAd (M₁ * M₂) v = su2RodAd M₁ (su2RodAd M₂ v) := by
   have hbasis : ∀ c : Fin 3, su2ImVec (su2RotSUN c (Real.pi / 2)) =
       fun k => if k = c then 1 else 0 := by
     intro c
@@ -229,37 +243,37 @@ theorem su2Ad_mul (M₁ M₂ : SUN 2) (v : Fin 3 → ℝ) :
     fin_cases c <;> fin_cases k <;>
       simp [su2ImVec, su2Im, su2RotSUN, su2RotMat, su2Gen, Matrix.trace_fin_two]
   have hlin : ∀ (M : SUN 2) (u : Fin 3 → ℝ),
-      su2Ad M u = fun k =>
-        u 0 * su2Ad M (su2ImVec (su2RotSUN 0 (Real.pi / 2))) k +
-        u 1 * su2Ad M (su2ImVec (su2RotSUN 1 (Real.pi / 2))) k +
-        u 2 * su2Ad M (su2ImVec (su2RotSUN 2 (Real.pi / 2))) k := by
+      su2RodAd M u = fun k =>
+        u 0 * su2RodAd M (su2ImVec (su2RotSUN 0 (Real.pi / 2))) k +
+        u 1 * su2RodAd M (su2ImVec (su2RotSUN 1 (Real.pi / 2))) k +
+        u 2 * su2RodAd M (su2ImVec (su2RotSUN 2 (Real.pi / 2))) k := by
     intro M u
     rw [hbasis 0, hbasis 1, hbasis 2]
     funext k
     fin_cases k <;> {
-      simp only [Fin.isValue, su2Ad, rodriguesAd, vecDot, vecCross]
+      simp only [Fin.isValue, su2RodAd, rodriguesAd, vecDot, vecCross]
       simp
       ring
     }
   have hgen : ∀ c : Fin 3,
-      su2Ad (M₁ * M₂) (su2ImVec (su2RotSUN c (Real.pi / 2))) =
-        su2Ad M₁ (su2Ad M₂ (su2ImVec (su2RotSUN c (Real.pi / 2)))) := by
+      su2RodAd (M₁ * M₂) (su2ImVec (su2RotSUN c (Real.pi / 2))) =
+        su2RodAd M₁ (su2RodAd M₂ (su2ImVec (su2RotSUN c (Real.pi / 2)))) := by
     intro c
     let P := su2RotSUN c (Real.pi / 2)
-    change su2Ad (M₁ * M₂) (su2ImVec P) = su2Ad M₁ (su2Ad M₂ (su2ImVec P))
-    rw [← su2ImVec_conj_eq_su2Ad, ← su2ImVec_conj_eq_su2Ad, ← su2ImVec_conj_eq_su2Ad]
+    change su2RodAd (M₁ * M₂) (su2ImVec P) = su2RodAd M₁ (su2RodAd M₂ (su2ImVec P))
+    rw [← su2ImVec_conj_eq_su2RodAd, ← su2ImVec_conj_eq_su2RodAd, ← su2ImVec_conj_eq_su2RodAd]
     congr 1
     group
   rw [hlin (M₁ * M₂) v, hgen 0, hgen 1, hgen 2]
   conv_rhs => rw [hlin M₂ v]
-  let w0 := su2Ad M₂ (su2ImVec (su2RotSUN 0 (Real.pi / 2)))
-  let w1 := su2Ad M₂ (su2ImVec (su2RotSUN 1 (Real.pi / 2)))
-  let w2 := su2Ad M₂ (su2ImVec (su2RotSUN 2 (Real.pi / 2)))
-  change (fun k => v 0 * su2Ad M₁ w0 k + v 1 * su2Ad M₁ w1 k + v 2 * su2Ad M₁ w2 k) =
-    su2Ad M₁ (fun k => v 0 * w0 k + v 1 * w1 k + v 2 * w2 k)
+  let w0 := su2RodAd M₂ (su2ImVec (su2RotSUN 0 (Real.pi / 2)))
+  let w1 := su2RodAd M₂ (su2ImVec (su2RotSUN 1 (Real.pi / 2)))
+  let w2 := su2RodAd M₂ (su2ImVec (su2RotSUN 2 (Real.pi / 2)))
+  change (fun k => v 0 * su2RodAd M₁ w0 k + v 1 * su2RodAd M₁ w1 k + v 2 * su2RodAd M₁ w2 k) =
+    su2RodAd M₁ (fun k => v 0 * w0 k + v 1 * w1 k + v 2 * w2 k)
   funext k
   fin_cases k <;> {
-    simp only [Fin.isValue, su2Ad, rodriguesAd, vecDot, vecCross]
+    simp only [Fin.isValue, su2RodAd, rodriguesAd, vecDot, vecCross]
     ring
   }
 
@@ -273,11 +287,11 @@ private theorem vecDot_neg_neg (u v : Fin 3 → ℝ) :
     vecDot (vecNeg u) (vecNeg v) = vecDot u v := by
   dsimp [vecDot, vecNeg]; ring
 
-private theorem su2Ad_self (P₀ : SUN 2) :
-    su2Ad P₀ (su2ImVec P₀) = su2ImVec P₀ := by
+private theorem su2RodAd_self (P₀ : SUN 2) :
+    su2RodAd P₀ (su2ImVec P₀) = su2ImVec P₀ := by
   funext c
   fin_cases c <;> [change _ 0 = _ 0; change _ 1 = _ 1; change _ 2 = _ 2] <;> {
-    unfold su2Ad rodriguesAd su2ImVec vecDot vecCross
+    unfold su2RodAd rodriguesAd su2ImVec vecDot vecCross
     dsimp only
     ring
   }
@@ -288,13 +302,13 @@ theorem caSquare_reduced_polynomial (P₀ : SUN 2) (A₀ A₁ B₀ B₁ : Fin 3 
     let cC := su2Re P₀
     let C₀ := su2ImVec P₀
     let Av : Fin 4 → Fin 3 → ℝ
-      | 0 => A₀ | 1 => A₁ | 2 => vecNeg A₀ | 3 => vecNeg (su2Ad P₀⁻¹ A₁)
+      | 0 => A₀ | 1 => A₁ | 2 => vecNeg A₀ | 3 => vecNeg (su2RodAd P₀⁻¹ A₁)
     let At : Fin 4 → Fin 3 → ℝ
-      | 0 => A₁ | 1 => A₀ | 2 => vecNeg (su2Ad P₀⁻¹ A₁) | 3 => vecNeg A₀
+      | 0 => A₁ | 1 => A₀ | 2 => vecNeg (su2RodAd P₀⁻¹ A₁) | 3 => vecNeg A₀
     let Bv : Fin 4 → Fin 3 → ℝ
       | 0 => B₀ | 1 => vecNeg B₀ | 2 => B₁ | 3 => vecNeg B₁
     let Bt : Fin 4 → Fin 3 → ℝ
-      | 0 => B₁ | 1 => vecNeg (su2Ad P₀ B₁) | 2 => B₀ | 3 => vecNeg (su2Ad P₀⁻¹ B₀)
+      | 0 => B₁ | 1 => vecNeg (su2RodAd P₀ B₁) | 2 => B₀ | 3 => vecNeg (su2RodAd P₀⁻¹ B₀)
     let Cv : Fin 4 → Fin 3 → ℝ
       | 0 => C₀ | 1 => vecNeg C₀ | 2 => vecNeg C₀ | 3 => C₀
     (1 + cC ^ 2) * (∑ s : Fin 4, vecDot (vecSub (At s) (Av s)) (vecSub (Bt s) (Bv s))) =
@@ -303,32 +317,32 @@ theorem caSquare_reduced_polynomial (P₀ : SUN 2) (A₀ A₁ B₀ B₁ : Fin 3 
         (∑ s : Fin 4, vecDot (vecCross (Cv s) (vecSub (At s) (Av s)))
           (vecCross (Cv s) (vecSub (Bt s) (Bv s)))) := by
   intro cC C₀ Av At Bv Bt Cv
-  -- Apply `su2Ad P₀` at corner 3 (`s = 3`) so `P₀` never appears quadratically in `A₁ · B₀`!
+  -- Apply `su2RodAd P₀` at corner 3 (`s = 3`) so `P₀` never appears quadratically in `A₁ · B₀`!
   have h3_dAdB : vecDot (vecSub (At 3) (Av 3)) (vecSub (Bt 3) (Bv 3)) =
-      vecDot (vecSub (vecNeg (su2Ad P₀ A₀)) (vecNeg A₁))
-        (vecSub (vecNeg B₀) (vecNeg (su2Ad P₀ B₁))) := by
-    rw [← su2Ad_dot P₀ (vecSub (At 3) (Av 3)) (vecSub (Bt 3) (Bv 3))]
+      vecDot (vecSub (vecNeg (su2RodAd P₀ A₀)) (vecNeg A₁))
+        (vecSub (vecNeg B₀) (vecNeg (su2RodAd P₀ B₁))) := by
+    rw [← su2RodAd_dot P₀ (vecSub (At 3) (Av 3)) (vecSub (Bt 3) (Bv 3))]
     dsimp [At, Av, Bt, Bv]
-    rw [su2Ad_sub, su2Ad_sub, su2Ad_neg, su2Ad_neg, su2Ad_neg, su2Ad_neg,
-      su2Ad_apply_inv, su2Ad_apply_inv]
-  have h3_AB : vecDot (Av 3) (Bv 3) = vecDot (vecNeg A₁) (vecNeg (su2Ad P₀ B₁)) := by
-    rw [← su2Ad_dot P₀ (Av 3) (Bv 3)]
+    rw [su2RodAd_sub, su2RodAd_sub, su2RodAd_neg, su2RodAd_neg, su2RodAd_neg, su2RodAd_neg,
+      su2RodAd_apply_inv, su2RodAd_apply_inv]
+  have h3_AB : vecDot (Av 3) (Bv 3) = vecDot (vecNeg A₁) (vecNeg (su2RodAd P₀ B₁)) := by
+    rw [← su2RodAd_dot P₀ (Av 3) (Bv 3)]
     dsimp [Av, Bv]
-    rw [su2Ad_neg, su2Ad_neg, su2Ad_apply_inv]
+    rw [su2RodAd_neg, su2RodAd_neg, su2RodAd_apply_inv]
   have h3_det : vecDet (Av 3) (Bv 3) (Cv 3) =
-      vecDet (vecNeg A₁) (vecNeg (su2Ad P₀ B₁)) C₀ := by
-    rw [← su2Ad_det P₀ (Av 3) (Bv 3) (Cv 3)]
+      vecDet (vecNeg A₁) (vecNeg (su2RodAd P₀ B₁)) C₀ := by
+    rw [← su2RodAd_det P₀ (Av 3) (Bv 3) (Cv 3)]
     dsimp [Av, Bv, Cv, C₀]
-    rw [su2Ad_neg, su2Ad_neg, su2Ad_apply_inv, su2Ad_self]
+    rw [su2RodAd_neg, su2RodAd_neg, su2RodAd_apply_inv, su2RodAd_self]
   have h3_cross : vecDot (vecCross (Cv 3) (vecSub (At 3) (Av 3)))
       (vecCross (Cv 3) (vecSub (Bt 3) (Bv 3))) =
-      vecDot (vecCross C₀ (vecSub (vecNeg (su2Ad P₀ A₀)) (vecNeg A₁)))
-        (vecCross C₀ (vecSub (vecNeg B₀) (vecNeg (su2Ad P₀ B₁)))) := by
-    rw [← su2Ad_dot P₀ (vecCross (Cv 3) _) (vecCross (Cv 3) _),
-      su2Ad_cross, su2Ad_cross]
+      vecDot (vecCross C₀ (vecSub (vecNeg (su2RodAd P₀ A₀)) (vecNeg A₁)))
+        (vecCross C₀ (vecSub (vecNeg B₀) (vecNeg (su2RodAd P₀ B₁)))) := by
+    rw [← su2RodAd_dot P₀ (vecCross (Cv 3) _) (vecCross (Cv 3) _),
+      su2RodAd_cross, su2RodAd_cross]
     dsimp [At, Av, Bt, Bv, Cv, C₀]
-    rw [su2Ad_sub, su2Ad_sub, su2Ad_neg, su2Ad_neg, su2Ad_neg, su2Ad_neg,
-      su2Ad_apply_inv, su2Ad_apply_inv, su2Ad_self]
+    rw [su2RodAd_sub, su2RodAd_sub, su2RodAd_neg, su2RodAd_neg, su2RodAd_neg, su2RodAd_neg,
+      su2RodAd_apply_inv, su2RodAd_apply_inv, su2RodAd_self]
   rw [Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four,
     h3_dAdB, h3_AB, h3_det, h3_cross]
   have hs0 : cC ^ 2 + vecDot C₀ C₀ - 1 = 0 := by
@@ -341,33 +355,33 @@ theorem caSquare_reduced_polynomial (P₀ : SUN 2) (A₀ A₁ B₀ B₁ : Fin 3 
     (2 * (cC ^ 2 + vecDot C₀ C₀) + 1) * vecDot (vecCross C₀ A₀) (vecCross C₀ B₁) -
       cC * vecDet A₀ B₁ C₀)
   dsimp only [Av, At, Bv, Bt, Cv]
-  simp_rw [su2Ad_inv_eq_rodrigues]
+  simp_rw [su2RodAd_inv_eq_rodrigues]
   suffices hdiff :
       ((1 + cC ^ 2) *
         (vecDot (vecSub A₁ A₀) (vecSub B₁ B₀) +
-          vecDot (vecSub A₀ A₁) (vecSub (vecNeg (su2Ad P₀ B₁)) (vecNeg B₀)) +
+          vecDot (vecSub A₀ A₁) (vecSub (vecNeg (su2RodAd P₀ B₁)) (vecNeg B₀)) +
           vecDot (vecSub (vecNeg (rodriguesAd (su2Re P₀) (vecNeg (su2ImVec P₀)) A₁)) (vecNeg A₀))
             (vecSub B₀ B₁) +
-          vecDot (vecSub (vecNeg (su2Ad P₀ A₀)) (vecNeg A₁))
-            (vecSub (vecNeg B₀) (vecNeg (su2Ad P₀ B₁))))) -
+          vecDot (vecSub (vecNeg (su2RodAd P₀ A₀)) (vecNeg A₁))
+            (vecSub (vecNeg B₀) (vecNeg (su2RodAd P₀ B₁))))) -
       (4 * (1 + cC ^ 2) *
         (vecDot A₀ B₀ + vecDot A₁ (vecNeg B₀) + vecDot (vecNeg A₀) B₁ +
-          vecDot (vecNeg A₁) (vecNeg (su2Ad P₀ B₁))) +
+          vecDot (vecNeg A₁) (vecNeg (su2RodAd P₀ B₁))) +
         4 * cC *
           (vecDet A₀ B₀ C₀ + vecDet A₁ (vecNeg B₀) (vecNeg C₀) +
-            vecDet (vecNeg A₀) B₁ (vecNeg C₀) + vecDet (vecNeg A₁) (vecNeg (su2Ad P₀ B₁)) C₀) -
+            vecDet (vecNeg A₀) B₁ (vecNeg C₀) + vecDet (vecNeg A₁) (vecNeg (su2RodAd P₀ B₁)) C₀) -
         (vecDot (vecCross C₀ (vecSub A₁ A₀)) (vecCross C₀ (vecSub B₁ B₀)) +
           vecDot (vecCross (vecNeg C₀) (vecSub A₀ A₁))
-            (vecCross (vecNeg C₀) (vecSub (vecNeg (su2Ad P₀ B₁)) (vecNeg B₀))) +
+            (vecCross (vecNeg C₀) (vecSub (vecNeg (su2RodAd P₀ B₁)) (vecNeg B₀))) +
           vecDot (vecCross (vecNeg C₀)
               (vecSub (vecNeg (rodriguesAd (su2Re P₀) (vecNeg (su2ImVec P₀)) A₁)) (vecNeg A₀)))
             (vecCross (vecNeg C₀) (vecSub B₀ B₁)) +
-          vecDot (vecCross C₀ (vecSub (vecNeg (su2Ad P₀ A₀)) (vecNeg A₁)))
-            (vecCross C₀ (vecSub (vecNeg B₀) (vecNeg (su2Ad P₀ B₁)))))) =
+          vecDot (vecCross C₀ (vecSub (vecNeg (su2RodAd P₀ A₀)) (vecNeg A₁)))
+            (vecCross C₀ (vecSub (vecNeg B₀) (vecNeg (su2RodAd P₀ B₁)))))) =
       (cC ^ 2 + vecDot C₀ C₀ - 1) * Q by
     rw [hs0, zero_mul] at hdiff
     linarith
-  dsimp only [Q, cC, C₀, su2Ad, rodriguesAd, su2ImVec, vecDet, vecDot, vecCross, vecSub, vecNeg]
+  dsimp only [Q, cC, C₀, su2RodAd, rodriguesAd, su2ImVec, vecDet, vecDot, vecCross, vecSub, vecNeg]
   ring
 
 /-- Abstract 4-corner `(d, a)`-square non-Abelian identity parameterized solely by the 4 square
@@ -394,8 +408,8 @@ private theorem abstract_four_corner_square_identity
     let La : Fin 4 → SUN 2 | 0 => ua0 | 1 => ua1 | 2 => ua0⁻¹ | 3 => ua1⁻¹
     let flipD : Fin 4 → Fin 4 | 0 => 1 | 1 => 0 | 2 => 3 | 3 => 2
     let flipA : Fin 4 → Fin 4 | 0 => 2 | 1 => 3 | 2 => 0 | 3 => 1
-    let dA := fun s => vecSub (su2Ad (Ld s) (su2ImVec (Pab (flipD s)))) (su2ImVec (Pab s))
-    let dB := fun s => vecSub (su2Ad (La s) (su2ImVec (Pbd (flipA s)))) (su2ImVec (Pbd s))
+    let dA := fun s => vecSub (su2RodAd (Ld s) (su2ImVec (Pab (flipD s)))) (su2ImVec (Pab s))
+    let dB := fun s => vecSub (su2RodAd (La s) (su2ImVec (Pbd (flipA s)))) (su2ImVec (Pbd s))
     ∑ s : Fin 4, vecDot (su2ImVec (Pab s)) (su2ImVec (Pbd s)) =
       (1 / 4) * (∑ s : Fin 4, vecDot (dA s) (dB s)) -
         (∑ s : Fin 4, su2Re (Pda s) *
@@ -405,9 +419,9 @@ private theorem abstract_four_corner_square_identity
           (vecCross (su2ImVec (Pda s)) (dB s)) / (4 * (1 + (su2Re (Pda s)) ^ 2))) := by
   intro Pab Pbd P₀ Pda Ld La flipD flipA dA dB
   let A₀ := su2ImVec Pab0
-  let A₁ := su2Ad ud0 (su2ImVec Pab1)
+  let A₁ := su2RodAd ud0 (su2ImVec Pab1)
   let B₀ := su2ImVec Pbd0
-  let B₁ := su2Ad ua0 (su2ImVec Pbd2)
+  let B₁ := su2RodAd ua0 (su2ImVec Pbd2)
   let C₀ := su2ImVec P₀
   let cC := su2Re P₀
   have hc_eq : ∀ s : Fin 4, su2Re (Pda s) = cC := by
@@ -425,95 +439,95 @@ private theorem abstract_four_corner_square_identity
       rw [h, su2Re_conj]
   let g : Fin 4 → SUN 2 | 0 => 1 | 1 => ud0 | 2 => ua0 | 3 => ua0 * ud1
   let Av : Fin 4 → Fin 3 → ℝ
-    | 0 => A₀ | 1 => A₁ | 2 => vecNeg A₀ | 3 => vecNeg (su2Ad P₀⁻¹ A₁)
+    | 0 => A₀ | 1 => A₁ | 2 => vecNeg A₀ | 3 => vecNeg (su2RodAd P₀⁻¹ A₁)
   let At : Fin 4 → Fin 3 → ℝ
-    | 0 => A₁ | 1 => A₀ | 2 => vecNeg (su2Ad P₀⁻¹ A₁) | 3 => vecNeg A₀
+    | 0 => A₁ | 1 => A₀ | 2 => vecNeg (su2RodAd P₀⁻¹ A₁) | 3 => vecNeg A₀
   let Bv : Fin 4 → Fin 3 → ℝ
     | 0 => B₀ | 1 => vecNeg B₀ | 2 => B₁ | 3 => vecNeg B₁
   let Bt : Fin 4 → Fin 3 → ℝ
-    | 0 => B₁ | 1 => vecNeg (su2Ad P₀ B₁) | 2 => B₀ | 3 => vecNeg (su2Ad P₀⁻¹ B₀)
+    | 0 => B₁ | 1 => vecNeg (su2RodAd P₀ B₁) | 2 => B₀ | 3 => vecNeg (su2RodAd P₀⁻¹ B₀)
   let Cv : Fin 4 → Fin 3 → ℝ
     | 0 => C₀ | 1 => vecNeg C₀ | 2 => vecNeg C₀ | 3 => C₀
-  have hconj_inv : ∀ (u Q : SUN 2), su2ImVec (u⁻¹ * Q⁻¹ * u) = su2Ad u⁻¹ (vecNeg (su2ImVec Q)) := by
+  have hconj_inv : ∀ (u Q : SUN 2), su2ImVec (u⁻¹ * Q⁻¹ * u) = su2RodAd u⁻¹ (vecNeg (su2ImVec Q)) := by
     intro u Q
     have h : u⁻¹ * Q⁻¹ * u = u⁻¹ * Q⁻¹ * (u⁻¹)⁻¹ := by group
-    rw [h, su2ImVec_conj_eq_su2Ad, su2ImVec_inv]
-  have hAv : ∀ s : Fin 4, su2Ad (g s) (su2ImVec (Pab s)) = Av s := by
+    rw [h, su2ImVec_conj_eq_su2RodAd, su2ImVec_inv]
+  have hAv : ∀ s : Fin 4, su2RodAd (g s) (su2ImVec (Pab s)) = Av s := by
     intro s; fin_cases s
-    · change su2Ad 1 (su2ImVec Pab0) = A₀; exact su2Ad_one _
+    · change su2RodAd 1 (su2ImVec Pab0) = A₀; exact su2RodAd_one _
     · rfl
-    · change su2Ad ua0 (su2ImVec (ua0⁻¹ * Pab0⁻¹ * ua0)) = vecNeg A₀
-      rw [hconj_inv, su2Ad_apply_inv]
-    · change su2Ad (ua0 * ud1) (su2ImVec (ua1⁻¹ * Pab1⁻¹ * ua1)) = vecNeg (su2Ad P₀⁻¹ A₁)
-      rw [hconj_inv, ← su2Ad_mul, su2Ad_neg]
+    · change su2RodAd ua0 (su2ImVec (ua0⁻¹ * Pab0⁻¹ * ua0)) = vecNeg A₀
+      rw [hconj_inv, su2RodAd_apply_inv]
+    · change su2RodAd (ua0 * ud1) (su2ImVec (ua1⁻¹ * Pab1⁻¹ * ua1)) = vecNeg (su2RodAd P₀⁻¹ A₁)
+      rw [hconj_inv, ← su2RodAd_mul, su2RodAd_neg]
       dsimp [A₁]
-      rw [← su2Ad_mul]
+      rw [← su2RodAd_mul]
       have hgrp : (ua0 * ud1) * ua1⁻¹ = P₀⁻¹ * ud0 := by dsimp [P₀]; group
       rw [hgrp]
-  have hAt : ∀ s : Fin 4, su2Ad (g s) (su2Ad (Ld s) (su2ImVec (Pab (flipD s)))) = At s := by
+  have hAt : ∀ s : Fin 4, su2RodAd (g s) (su2RodAd (Ld s) (su2ImVec (Pab (flipD s)))) = At s := by
     intro s; fin_cases s
-    · change su2Ad 1 (su2Ad ud0 (su2ImVec Pab1)) = A₁; exact su2Ad_one _
-    · change su2Ad ud0 (su2Ad ud0⁻¹ (su2ImVec Pab0)) = A₀; exact su2Ad_apply_inv _ _
-    · change su2Ad ua0 (su2Ad ud1 (su2ImVec (Pab 3))) = Av 3
-      rw [← su2Ad_mul]; exact hAv 3
-    · change su2Ad (ua0 * ud1) (su2Ad ud1⁻¹ (su2ImVec (Pab 2))) = Av 2
-      rw [← su2Ad_mul]
+    · change su2RodAd 1 (su2RodAd ud0 (su2ImVec Pab1)) = A₁; exact su2RodAd_one _
+    · change su2RodAd ud0 (su2RodAd ud0⁻¹ (su2ImVec Pab0)) = A₀; exact su2RodAd_apply_inv _ _
+    · change su2RodAd ua0 (su2RodAd ud1 (su2ImVec (Pab 3))) = Av 3
+      rw [← su2RodAd_mul]; exact hAv 3
+    · change su2RodAd (ua0 * ud1) (su2RodAd ud1⁻¹ (su2ImVec (Pab 2))) = Av 2
+      rw [← su2RodAd_mul]
       have hgrp : (ua0 * ud1) * ud1⁻¹ = ua0 := by group
       rw [hgrp]; exact hAv 2
-  have hBv : ∀ s : Fin 4, su2Ad (g s) (su2ImVec (Pbd s)) = Bv s := by
+  have hBv : ∀ s : Fin 4, su2RodAd (g s) (su2ImVec (Pbd s)) = Bv s := by
     intro s; fin_cases s
-    · change su2Ad 1 (su2ImVec Pbd0) = B₀; exact su2Ad_one _
-    · change su2Ad ud0 (su2ImVec (ud0⁻¹ * Pbd0⁻¹ * ud0)) = vecNeg B₀
-      rw [hconj_inv, su2Ad_apply_inv]
+    · change su2RodAd 1 (su2ImVec Pbd0) = B₀; exact su2RodAd_one _
+    · change su2RodAd ud0 (su2ImVec (ud0⁻¹ * Pbd0⁻¹ * ud0)) = vecNeg B₀
+      rw [hconj_inv, su2RodAd_apply_inv]
     · rfl
-    · change su2Ad (ua0 * ud1) (su2ImVec (ud1⁻¹ * Pbd2⁻¹ * ud1)) = vecNeg B₁
-      rw [hconj_inv, ← su2Ad_mul, su2Ad_neg]
+    · change su2RodAd (ua0 * ud1) (su2ImVec (ud1⁻¹ * Pbd2⁻¹ * ud1)) = vecNeg B₁
+      rw [hconj_inv, ← su2RodAd_mul, su2RodAd_neg]
       have hgrp : (ua0 * ud1) * ud1⁻¹ = ua0 := by group
       rw [hgrp]
-  have hBt : ∀ s : Fin 4, su2Ad (g s) (su2Ad (La s) (su2ImVec (Pbd (flipA s)))) = Bt s := by
+  have hBt : ∀ s : Fin 4, su2RodAd (g s) (su2RodAd (La s) (su2ImVec (Pbd (flipA s)))) = Bt s := by
     intro s; fin_cases s
-    · change su2Ad 1 (su2Ad ua0 (su2ImVec Pbd2)) = B₁; exact su2Ad_one _
-    · change su2Ad ud0 (su2Ad ua1 (su2ImVec (ud1⁻¹ * Pbd2⁻¹ * ud1))) = vecNeg (su2Ad P₀ B₁)
-      rw [hconj_inv, ← su2Ad_mul, ← su2Ad_mul, su2Ad_neg]
+    · change su2RodAd 1 (su2RodAd ua0 (su2ImVec Pbd2)) = B₁; exact su2RodAd_one _
+    · change su2RodAd ud0 (su2RodAd ua1 (su2ImVec (ud1⁻¹ * Pbd2⁻¹ * ud1))) = vecNeg (su2RodAd P₀ B₁)
+      rw [hconj_inv, ← su2RodAd_mul, ← su2RodAd_mul, su2RodAd_neg]
       dsimp [B₁]
-      rw [← su2Ad_mul]
+      rw [← su2RodAd_mul]
       have hgrp : ud0 * ua1 * ud1⁻¹ = P₀ * ua0 := by dsimp [P₀]; group
       rw [hgrp]
-    · change su2Ad ua0 (su2Ad ua0⁻¹ (su2ImVec Pbd0)) = B₀; exact su2Ad_apply_inv _ _
-    · change su2Ad (ua0 * ud1) (su2Ad ua1⁻¹ (su2ImVec (ud0⁻¹ * Pbd0⁻¹ * ud0))) =
-        vecNeg (su2Ad P₀⁻¹ B₀)
-      rw [hconj_inv, ← su2Ad_mul, ← su2Ad_mul, su2Ad_neg]
+    · change su2RodAd ua0 (su2RodAd ua0⁻¹ (su2ImVec Pbd0)) = B₀; exact su2RodAd_apply_inv _ _
+    · change su2RodAd (ua0 * ud1) (su2RodAd ua1⁻¹ (su2ImVec (ud0⁻¹ * Pbd0⁻¹ * ud0))) =
+        vecNeg (su2RodAd P₀⁻¹ B₀)
+      rw [hconj_inv, ← su2RodAd_mul, ← su2RodAd_mul, su2RodAd_neg]
       have hgrp : (ua0 * ud1) * ua1⁻¹ * ud0⁻¹ = P₀⁻¹ := by dsimp [P₀]; group
       rw [hgrp]
-  have hCv : ∀ s : Fin 4, su2Ad (g s) (su2ImVec (Pda s)) = Cv s := by
+  have hCv : ∀ s : Fin 4, su2RodAd (g s) (su2ImVec (Pda s)) = Cv s := by
     intro s; fin_cases s
-    · change su2Ad 1 (su2ImVec P₀) = C₀; exact su2Ad_one _
-    · change su2Ad ud0 (su2ImVec (ud0⁻¹ * P₀⁻¹ * ud0)) = vecNeg C₀
-      rw [hconj_inv, su2Ad_apply_inv]
-    · change su2Ad ua0 (su2ImVec (ua0⁻¹ * P₀⁻¹ * ua0)) = vecNeg C₀
-      rw [hconj_inv, su2Ad_apply_inv]
-    · change su2Ad (ua0 * ud1) (su2ImVec ((ua0 * ud1)⁻¹ * P₀ * (ua0 * ud1))) = C₀
+    · change su2RodAd 1 (su2ImVec P₀) = C₀; exact su2RodAd_one _
+    · change su2RodAd ud0 (su2ImVec (ud0⁻¹ * P₀⁻¹ * ud0)) = vecNeg C₀
+      rw [hconj_inv, su2RodAd_apply_inv]
+    · change su2RodAd ua0 (su2ImVec (ua0⁻¹ * P₀⁻¹ * ua0)) = vecNeg C₀
+      rw [hconj_inv, su2RodAd_apply_inv]
+    · change su2RodAd (ua0 * ud1) (su2ImVec ((ua0 * ud1)⁻¹ * P₀ * (ua0 * ud1))) = C₀
       have h : (ua0 * ud1)⁻¹ * P₀ * (ua0 * ud1) =
           (ua0 * ud1)⁻¹ * P₀ * ((ua0 * ud1)⁻¹)⁻¹ := by group
-      rw [h, su2ImVec_conj_eq_su2Ad, su2Ad_apply_inv]
-  have hdA : ∀ s : Fin 4, su2Ad (g s) (dA s) = vecSub (At s) (Av s) := fun s => by
-    dsimp [dA]; rw [su2Ad_sub, hAt s, hAv s]
-  have hdB : ∀ s : Fin 4, su2Ad (g s) (dB s) = vecSub (Bt s) (Bv s) := fun s => by
-    dsimp [dB]; rw [su2Ad_sub, hBt s, hBv s]
+      rw [h, su2ImVec_conj_eq_su2RodAd, su2RodAd_apply_inv]
+  have hdA : ∀ s : Fin 4, su2RodAd (g s) (dA s) = vecSub (At s) (Av s) := fun s => by
+    dsimp [dA]; rw [su2RodAd_sub, hAt s, hAv s]
+  have hdB : ∀ s : Fin 4, su2RodAd (g s) (dB s) = vecSub (Bt s) (Bv s) := fun s => by
+    dsimp [dB]; rw [su2RodAd_sub, hBt s, hBv s]
   have h1 : ∀ s : Fin 4, vecDot (su2ImVec (Pab s)) (su2ImVec (Pbd s)) = vecDot (Av s) (Bv s) :=
-    fun s => by rw [← su2Ad_dot (g s), hAv s, hBv s]
+    fun s => by rw [← su2RodAd_dot (g s), hAv s, hBv s]
   have h2 : ∀ s : Fin 4, vecDot (dA s) (dB s) =
       vecDot (vecSub (At s) (Av s)) (vecSub (Bt s) (Bv s)) :=
-    fun s => by rw [← su2Ad_dot (g s), hdA s, hdB s]
+    fun s => by rw [← su2RodAd_dot (g s), hdA s, hdB s]
   have h3 : ∀ s : Fin 4,
       vecDet (su2ImVec (Pab s)) (su2ImVec (Pbd s)) (su2ImVec (Pda s)) =
         vecDet (Av s) (Bv s) (Cv s) :=
-    fun s => by rw [← su2Ad_det (g s), hAv s, hBv s, hCv s]
+    fun s => by rw [← su2RodAd_det (g s), hAv s, hBv s, hCv s]
   have h4 : ∀ s : Fin 4,
       vecDot (vecCross (su2ImVec (Pda s)) (dA s)) (vecCross (su2ImVec (Pda s)) (dB s)) =
         vecDot (vecCross (Cv s) (vecSub (At s) (Av s)))
           (vecCross (Cv s) (vecSub (Bt s) (Bv s))) := fun s => by
-    rw [← su2Ad_dot (g s), su2Ad_cross, su2Ad_cross, hCv s, hdA s, hdB s]
+    rw [← su2RodAd_dot (g s), su2RodAd_cross, su2RodAd_cross, hCv s, hdA s, hdB s]
   simp_rw [hc_eq, h1, h2, h3, h4, ← Finset.sum_div, ← Finset.mul_sum]
   have hpos : (1 + cC ^ 2 : ℝ) ≠ 0 := by positivity
   have hpoly := caSquare_reduced_polynomial P₀ A₀ A₁ B₀ B₁
@@ -641,7 +655,7 @@ across inward transverse axis `d` on the 3-cube `(x₀, μ, ν, ρ)`. -/
 noncomputable def cube3TransDelta (U : LinkField (SUN 2)) (x₀ : SiteZ4) (μ ν ρ : Fin 4)
     (ε : Fin 2 × Fin 2 × Fin 2) (a b d : Fin 3) : Fin 3 → ℝ :=
   vecSub
-    (su2Ad (cube3InwardLink U x₀ μ ν ρ ε d)
+    (su2RodAd (cube3InwardLink U x₀ μ ν ρ ε d)
       (su2ImVec (cube3InwardPlaq U x₀ μ ν ρ (flipCorner3 d ε) a b)))
     (su2ImVec (cube3InwardPlaq U x₀ μ ν ρ ε a b))
 
