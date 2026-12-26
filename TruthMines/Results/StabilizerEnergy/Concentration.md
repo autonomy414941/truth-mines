@@ -1,6 +1,8 @@
 # A dimension-free spectral transfer at the interaction scale
 
-The theorem `TruthMines.Results.StabilizerEnergy.concentration` removes the shift count from the spectral bound of [the pure-state transfer](README.md). It also allows mixed inputs of extensive classical entropy. No pairwise commutation of the effects is needed. The proofs of (B1) and (B2) for a dominated density are checked in Lean. Sections 5 and 6 give applications on paper.
+The theorem `TruthMines.Results.StabilizerEnergy.concentration` removes the shift count from the spectral bound of [the pure-state transfer](README.md). It also allows mixed inputs of extensive classical entropy. No pairwise commutation of the effects is needed. Inequality (B1) for arbitrary densities and (B2) under operator domination are proved in Lean. Sections 5 and 6 give applications on paper.
+
+The comparison is with mean-energy barriers in [Wei, Han, Li and Liu, Theorem 15 and Corollary 18](https://arxiv.org/pdf/2609.40220v1#page=29), local tests of Pauli-rotation cost in [Coble, Coudron, Nelson and Nezhadi, Theorems 1 and 3](https://arxiv.org/pdf/2310.01347#page=3), and geometric low-band overlap bounds for non-Abelian string nets in [Zhang, Kim, Bao and Vijay, Section 3.4](https://arxiv.org/pdf/2605.15150#page=29). [Anshu, Theorem 5.3](https://arxiv.org/pdf/1508.07873#page=14) proves a two-sided concentration inequality about the mean for product states. Entangled stabilizers can have macroscopic correlations. We use instead a one-sided deviation below the optimum over all stabilizers. The cost is controlled by a neighborhood count even when the expansions in local Pauli words have arbitrarily large support.
 
 ## 1. Finite theorem
 
@@ -14,6 +16,10 @@ Suppose every pure stabilizer has energy >=(a+16s)m with a>=0, a+16s<=1. Take a 
 
     g log R <= s³ m,      4gt <= s² m
       imply     Pr_rho[H<=a m] <= (1-4s²)^t.                                 (B2)
+
+By linearity a uniform pure-stabilizer probability bound also holds on diagonal mixtures. Applying operator domination directly to this statement would cost a factor R. Here there is **no** prefactor R in (B2), and the inequality retains a budget for log R of order s³ m/g even when the final negative exponent is of order s⁴ m/g.
+
+The coherence hypothesis of (B1) alone cannot imply (B2). For example take m one-qubit tests (I-(X+Z)/sqrt(2))/2 on distinct qubits. Every pure stabilizer has average energy at least (1-1/sqrt(2))/2 because at most one of X,Z can have nonzero expectation on a site. Mix the all-zero state with weight d on the product ground state, 0<d<1. The measurement entropy is at most the binary entropy of d plus d m log 2, by including the mixture flag. The coherence is no larger. Its density can be arbitrarily small while the exact ground probability stays at least d.
 
 For a unit vector v supported on R labels, take omega to be uniform on those labels. Then |v><v|<=R omega by Cauchy-Schwarz. The filter does not have to preserve this support. For a superposition with coefficient one-norm L1 in an arbitrary collection of stabilizer states the bound is L1² (1-4s²)^t under the second condition alone. Here the basis can be changed separately for every summand.
 
@@ -29,11 +35,11 @@ For completeness sigma is the finer pinching of tau. Choose a tau eigenbasis e_i
 
     (sqrt(p)-sqrt(q))² <= p log(p/q) - p + q
 
-from log x <= x-1, with the continuous convention at p=0. A zero q_j receives no positive p_i mass. Summation proves (B3), including monotonicity. For any contraction O the difference of its expectations is at most twice the distance in (B3), by two Hilbert-Schmidt Cauchy-Schwarz inequalities. This proves all the pinching estimates used here without a data-processing theorem.
+from log x <= x-1, with the continuous convention at p=0. A zero q_j receives no positive p_i mass. Summation proves (B3), including monotonicity. For any contraction O the difference of its expectations is at most twice the distance in (B3), by two Hilbert-Schmidt Cauchy-Schwarz inequalities. This proves all the pinching estimates used here without a data-processing theorem. The Lean proof also handles degeneracies without requiring the chosen eigenbasis of the pinched state to lie in individual cells. It uses the summed identity Tr(τ f(σ))=Tr(σ f(σ)) for the coarser and finer states τ and σ, since f(σ) is unchanged by the fine pinching. Spectral projections at zero give the required support condition. See TraceFunction.lean and RootDistance.lean.
 
 Select blocks A,B starting at zero. If some available i has F(A)-F(A+B_i)>s², adjoin its block to A and delete its neighborhood. Do likewise for B. The two blocks commute across, and at most 2g C(rho)/s² terms are deleted. Each remaining block commutes across both. For a remaining term h_i, replacing rho by D_A rho costs at most 2s because D_(A+B_i) leaves its expectation unchanged and (B3) compares the latter state to D_A rho. Further applying D_B costs at most 2s by the same argument tested against D_A h_i, a contraction still supported on shifts of B_i. Indeed the pinchings commute, are self-adjoint for trace, and only delete matrix entries.
 
-Only words whose shifts belong to both shift spaces can contribute on the remaining terms. For such p and q take representatives p' in A and q' in B of the same shifts. Then p+p' and q+q' commute as diagonal words, while the three pairings involving a primed word vanish. Hence p and q commute. Extend all contributing words to a maximal commuting system. Delete the coefficients outside that system. A common eigenvector of no greater truncated mean is a pure stabilizer and every deleted coefficient has zero expectation there. A restored effect contributes at most one to the energy difference. This gives (B1).
+Only words whose shifts belong to both shift spaces can contribute on the remaining terms. For such p and q take representatives p' in A and q' in B of the same shifts. Then p+p' and q+q' commute as diagonal words, while the three pairings involving a primed word vanish. Hence p and q commute. Extend all contributing words to a maximal commuting system. Delete the coefficients outside that system. A common eigenvector of no greater truncated mean is a pure stabilizer and every deleted coefficient has zero expectation there. For each of the at most 2g C(rho)/s² omitted effects the final stabilizer expectation is at most one and the original expectation at least zero. The cost per omitted effect is therefore at most one, giving the coefficient 2g in (B1).
 
 ## 3. Coherence after an arbitrary record of weak tests
 
