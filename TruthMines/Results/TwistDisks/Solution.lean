@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Results.TwistDisks.Statement
-import TruthMines.Results.TwistDisks.Circle
-import TruthMines.Results.TwistDisks.Disk
+import TruthMines.Results.TwistDisks.Selection
 
 namespace TruthMines.Results.TwistDisks
 
@@ -22,10 +21,13 @@ public theorem manyClearDisks : Claim.manyClearDisks := by
         unfold conductorExponent; push_cast; linarith, by norm_num⟩
   obtain ⟨a,ha₀,h₁⟩ := lower (P := p.P) hf ha hs hr h hB hδ hδ' le_rfl
   obtain ⟨M,hM,h₂⟩ := upper hf ha ha' hA p hε.le (by positivity)
-  let c := min (1/2) (a/(4*M))
+  let c := min (1/2) (a/(8*(M+a/4)))
   have hc : 0 < c := by unfold c; positivity
+  let η := (a/(2*M))^2
+  have hη : 0 < η := by unfold η; positivity
   obtain ⟨Q₀,hQ₀⟩ := eventually_atTop.1 (h₁.and h₂)
-  refine ⟨ε,c,(a/(2*M))^2,max 2 Q₀,hε,hc,by positivity,le_max_left _ _,?_⟩
+  refine ⟨ε,c,η/2,(a/4)/threshold η,max 2 Q₀,hε,hc,by positivity,
+    div_pos (by positivity) (threshold_pos hη),le_max_left _ _,?_⟩
   intro Q hQ t ht
   obtain ⟨hlarge,hQ'⟩ := max_le_iff.mp hQ
   have hn : 0 < Q := by linarith
@@ -36,10 +38,11 @@ public theorem manyClearDisks : Claim.manyClearDisks := by
   obtain ⟨U,hU,hcard,hg⟩ := many (hb.card hn.le) hn
     (fun i _ => G_diff hf (ha i) p.P Q 0) (by positivity : 0 < 1/Real.log Q)
     hM hv ha₀ hu hc (min_le_left _ _) (min_le_right _ _)
-  refine ⟨U,hcard,fun x hx => ⟨(hb x (hU hx)).1,(hb x (hU hx)).2,fun z hz hz' => ?_⟩⟩
-  apply hg x hx z
-  · rwa [mul_one_div]
-  rw [G,Pi.mul_apply,Family.L,hz']
-  simp
+  have hb' : Budget F U Q := fun i hi => hb i (hU hi)
+  refine selection (P := p.P) (t := t) (by linarith : 1 < Q)
+    (show ε ≤ 1 by linarith) hb' hη (min_le_left _ _) hcard
+    (by positivity : 0 < a/4) ?_
+  intro i hi z hz
+  exact hg i hi z (by rwa [mul_one_div])
 
 end TruthMines.Results.TwistDisks

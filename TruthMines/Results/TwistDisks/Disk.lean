@@ -78,31 +78,63 @@ theorem bad_mass (hU : U ⊆ S) (hS : (S.card:ℝ) ≤ Q^2) (hQ : 0 < Q)
   rw [mul_sum]
   exact norm_sum_le_of_le _ fun i hi => divided _ (hw i hi) hz (hdw i hi) hr hr' hR
 
+private theorem small_mass (hU : U ⊆ S) (hS : (S.card:ℝ) ≤ Q^2) (hQ : 0 < Q)
+    (hd : ∀ i ∈ S, Differentiable ℂ (g i)) (hr : 0 < r) (hr' : r ≤ 1/2)
+    (hR : 0 < R) (hM : 0 < M)
+    (hb : ∀ z ∈ sphere c R, ‖vec S (fun i => g i z)‖ ≤ M * Q)
+    (ha : 0 < a) (hsmall : r ≤ a/(8*(M+a/4)))
+    (hw : ∀ i ∈ U, ∃ w : ℂ, ‖w-c‖ ≤ r*R ∧ ‖g i w‖ < a/4) :
+    ‖∑ i ∈ U, g i c‖ ≤ a/2 * Q^2 := by
+  choose! w hdw hw using hw
+  let f (i : ι) (z : ℂ) := g i z - g i (w i)
+  have hu : (U.card:ℝ) ≤ Q^2 := (Nat.cast_le.mpr (card_le_card hU)).trans hS
+  have h₁ (z : ℂ) (hz : z ∈ sphere c R) :
+      ‖vec U (fun i => f i z)‖ ≤ (M+a/4)*Q := by
+    have hv : ‖vec U (fun i => g i z)‖ ≤ M * Q := by
+      apply le_of_sq_le_sq _ (by positivity)
+      have he := pow_le_pow_left₀ (norm_nonneg _) (hb _ hz) 2
+      rw [vec_sq] at he ⊢
+      exact (sum_le_sum_of_subset_of_nonneg hU (fun _ _ _ => sq_nonneg _)).trans he
+    unfold f
+    rw [vec_sub,add_mul,mul_comm (a/4)]
+    exact (norm_sub_le _ _).trans (add_le_add hv
+      (vec_const_le (by positivity) hQ.le hu (fun i hi => (hw i hi).le)))
+  have h₂ := bad_mass (g := f) (Subset.refl U) hu hQ
+    (fun i hi => (hd i (hU hi)).sub_const _) hr hr' hR (by positivity) h₁
+    (fun i hi => ⟨w i,hdw i hi,sub_self _⟩)
+  have h₃ : ‖∑ i ∈ U, g i (w i)‖ ≤ (a/4)*Q^2 := by
+    refine (norm_sum_le_of_le U (fun i hi => (hw i hi).le)).trans ?_
+    rw [sum_const,nsmul_eq_mul,mul_comm]
+    gcongr
+  have he := (le_div_iff₀ (by positivity : 0 < 8*(M+a/4))).mp hsmall
+  unfold f at h₂
+  rw [sum_sub_distrib] at h₂
+  refine (norm_le_norm_sub_add _ _).trans ((add_le_add h₂ h₃).trans ?_)
+  linarith [mul_le_mul_of_nonneg_right he (sq_nonneg Q)]
+
 theorem many (hS : (S.card:ℝ) ≤ Q^2) (hQ : 0 < Q)
     (hd : ∀ i ∈ S, Differentiable ℂ (g i)) (hR : 0 < R) (hM : 0 < M)
     (hb : ∀ z ∈ sphere c R, ‖vec S (fun i => g i z)‖ ≤ M * Q)
     (ha : 0 < a) (hl : a * Q^2 ≤ ‖∑ i ∈ S, g i c‖)
-    (hr : 0 < r) (hr' : r ≤ 1/2) (hsmall : r ≤ a/(4*M)) :
+    (hr : 0 < r) (hr' : r ≤ 1/2) (hsmall : r ≤ a/(8*(M+a/4))) :
     ∃ U ⊆ S, (a/(2*M))^2 * Q^2 ≤ (U.card:ℝ) ∧
-      ∀ i ∈ U, ∀ z : ℂ, ‖z-c‖ ≤ r*R → g i z ≠ 0 := by
-  let p (i : ι) := ∀ z : ℂ, ‖z-c‖ ≤ r*R → g i z ≠ 0
+      ∀ i ∈ U, ∀ z : ℂ, ‖z-c‖ ≤ r*R → a/4 ≤ ‖g i z‖ := by
+  let p (i : ι) := ∀ z : ℂ, ‖z-c‖ ≤ r*R → a/4 ≤ ‖g i z‖
   let U := S.filter p
   let V := S.filter (fun i => ¬p i)
   have hU : U ⊆ S := filter_subset _ _
   have hV : V ⊆ S := filter_subset _ _
-  have hv (i : ι) (hi : i ∈ V) : ∃ z : ℂ, ‖z-c‖ ≤ r*R ∧ g i z = 0 := by
+  have hv (i : ι) (hi : i ∈ V) : ∃ z : ℂ, ‖z-c‖ ≤ r*R ∧ ‖g i z‖ < a/4 := by
     have := (mem_filter.mp hi).2
     unfold p at this
     push Not at this
     exact this
-  have hv' := bad_mass hV hS hQ hd hr hr' hR hM hb hv
-  have hsmall' := (le_div_iff₀ (by positivity : 0 < 4*M)).mp hsmall
+  have hv' := small_mass hV hS hQ hd hr hr' hR hM hb ha hsmall hv
   have hsum : (∑ i ∈ U, g i c) + (∑ i ∈ V, g i c) = ∑ i ∈ S, g i c :=
     sum_filter_add_sum_filter_not S p _
   have hu : a/2 * Q^2 ≤ ∑ i ∈ U, ‖g i c‖ := by
     rw [← hsum] at hl
     have ht := hl.trans (norm_add_le _ _)
-    have hm := mul_le_mul_of_nonneg_right hsmall' (sq_nonneg Q)
     exact le_trans (by linarith) (norm_sum_le U (fun i => g i c))
   refine ⟨U,hU,?_,fun i hi => (mem_filter.mp hi).2⟩
   have he : ‖vec S (fun i => g i c)‖ ≤ M*Q := by

@@ -48,6 +48,12 @@ def RootCancellation (ω : Twist → ℂ) : Prop :=
     ‖∑ x ∈ (level q).filter (fun x => decide x.χ.Even = b),
       ω x * x.χ m * conj (x.χ n)‖ ≤ C * (q:ℝ)^(1/2+ε)
 
+/-- One plus the squared norm of the Dirichlet inverse up to Q on
+the critical line. For the full-level cuspidal examples this is
+O(log Q) by Rankin–Selberg theory. -/
+def inverseEnergy (F : Family 3) (Q : ℝ) : ℝ :=
+  1 + ∑ n ∈ Icc 1 ⌊Q⌋₊, ‖F.b n‖^2 / (n:ℝ)
+
 /-- A fixed positive proportion, uniformly at all centers up to a small
 power of Q. The selected twists may depend on the center. -/
 def Claim.manyClearDisks : Prop :=
@@ -56,10 +62,11 @@ def Claim.manyClearDisks : Prop :=
     (∀ x y : Twist, x.q = y.q → (x.χ.Even ↔ y.χ.Even) →
       F.conductor x = F.conductor y ∧ F.shift x = F.shift y) →
     ShiftedDivisor F.a → RootCancellation F.root →
-    ∃ τ c η Q₀ : ℝ, 0 < τ ∧ 0 < c ∧ 0 < η ∧ 2 ≤ Q₀ ∧
+    ∃ τ c η b₀ Q₀ : ℝ, 0 < τ ∧ 0 < c ∧ 0 < η ∧ 0 < b₀ ∧ 2 ≤ Q₀ ∧
       ∀ Q : ℝ, Q₀ ≤ Q → ∀ t : ℝ, |t| ≤ Q^τ →
         ∃ S : Finset Twist, η * Q^2 ≤ (S.card:ℝ) ∧
           ∀ x ∈ S, x ∈ F.twists ∧ (x.q:ℝ) ≤ Q ∧
-            ∀ z : ℂ, ‖z - (1/2 + t * Complex.I)‖ ≤ c / Real.log Q → F.Λ x z ≠ 0
+            ∀ z : ℂ, ‖z - (1/2 + t * Complex.I)‖ ≤ c / Real.log Q →
+              F.Λ x z ≠ 0 ∧ b₀ ≤ ‖F.L x z‖ * Real.sqrt (inverseEnergy F Q)
 
 end TruthMines.Results.TwistDisks
