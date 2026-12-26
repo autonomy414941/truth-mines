@@ -29,7 +29,7 @@ public theorem color_sq (v : Fin 3 → ℝ) :
     simp [hsInner, pauliMatrix_conjTranspose, pauliMatrix_trace_mul]
   simp [h, Finset.mul_sum, sq, mul_assoc, mul_comm, mul_left_comm]
 
-private theorem rotate_sq (U : SUN 2) (A : Matrix (Fin 2) (Fin 2) ℂ) :
+public theorem rotate_sq (U : SUN 2) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     hsNormSq (U.1 * A * U.1ᴴ) = hsNormSq A := by
   have hU := (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
   rw [← hsNormSq_conjTranspose, Matrix.conjTranspose_mul,
