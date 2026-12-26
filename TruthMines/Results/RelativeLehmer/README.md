@@ -107,7 +107,7 @@ at least $n(1+\min(i,j))\log p$, giving
 
 At infinity, [radial smoothing](Infinity.lean) on the **whole set**
 gives a lower bound $-N(1+\log(N+1))$. This uses the
-[positive logarithmic kernel](../../SparseLehmer/Energy.lean) and
+[positive logarithmic kernel](../SparseLehmer/Energy.lean) and
 [chordal comparison](../../Core/NumberTheory/MahlerMeasure/LogarithmicKernel.lean) from the sparse
 Mahler argument. Dividing the [comparison](Average.lean) by $N$
 gives the stated inequality. Choosing

@@ -40,7 +40,7 @@ of order $\sqrt{\log D}$ remains between the bounds for that logarithm.
   $\log N_T(D)=o(D)$. It counts approximations to exceptional roots and
   gives no fixed power saving. The proof below needs no net of roots.
   It uses the reflection identity and first-coefficient arithmetic from
-  that work and logarithmic energies from [SparseLehmer](../../SparseLehmer/Energy.lean).
+  that work and logarithmic energies from [SparseLehmer](../SparseLehmer/Energy.lean).
 
 ## Proof
 
