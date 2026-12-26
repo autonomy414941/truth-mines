@@ -40,12 +40,6 @@ theorem pureFieldDimension : PureFieldDimension (projection ι k) (Fintype.card 
 theorem pureDimension : FibersOfPureDimension (projection ι k) (Fintype.card ι - 1) :=
   fibersOfPureDimension_fieldStructure _ (pureFieldDimension ι k)
 
-/-- The projective-space bundle of the free module over a scheme over the field. -/
-abbrev over {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) := pullback (projection ι k) s
-
-abbrev overProjection {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) : over ι k s ⟶ X :=
-  pullback.snd _ s
-
 theorem overPureDimension {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) :
     FibersOfPureDimension (overProjection ι k s) (Fintype.card ι - 1) :=
   ChowPush.pureDimension_of_cartesian (IsPullback.of_hasPullback (projection ι k) s) (pureDimension ι k)

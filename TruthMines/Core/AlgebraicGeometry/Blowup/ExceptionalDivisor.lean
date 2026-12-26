@@ -20,7 +20,8 @@ abbrev exceptional := pullback (projection I) I.subschemeι
 abbrev divisorOverCenter : exceptional I ⟶ I.subscheme := pullback.snd _ _
 abbrev divisorInBlowup : exceptional I ⟶ scheme I := pullback.fst _ _
 
-private theorem chart_over_spec (U : X.affineOpens) :
+/-- The Rees affine chart over the spectrum of the coordinate ring of the open. -/
+theorem affineSquare_overSpec (U : X.affineOpens) :
     IsPullback (blowupProjection (I.ideal U)) ((relativeReesData I).cover.f U)
       U.property.fromSpec (projection I) := by
   apply (affineSquare I U).of_iso (.refl _) U.property.isoSpec (.refl _) (.refl _)
@@ -38,7 +39,7 @@ private theorem full_chart (U : X.affineOpens) :
     IsPullback (exceptionalEmbedding (I.ideal U) ≫ (relativeReesData I).cover.f U)
       (exceptionalProjection (I.ideal U)) (projection I) (I.subschemeCover.f U ≫ I.subschemeι) := by
   rw [←center_square I U]
-  exact (exceptional_cartesian (I.ideal U)).paste_horiz (chart_over_spec I U).flip
+  exact (exceptional_cartesian (I.ideal U)).paste_horiz (affineSquare_overSpec I U).flip
 
 /-- The canonical map from the unmodified projective spectrum of
 the associated graded algebra on an affine open into the exceptional divisor. -/

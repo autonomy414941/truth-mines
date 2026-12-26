@@ -15,7 +15,7 @@ This package does not assert cartesianness for nonflat base change or prove the 
 
 ## Exceptional divisor and the conormal algebra
 
-Import `TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalProjectivization` for the global theorem, or `ExceptionalRegular` in the same namespace for the regular-sequence comparison. For [Stacks, Definition 31.33.1](https://stacks.math.columbia.edu/tag/01OF), the exceptional divisor is the scheme-theoretic inverse image of the closed centre in the blowup; it is not the blowup of the pullback ideal on the centre itself. Combining [Lemma 31.20.2](https://stacks.math.columbia.edu/tag/062Z) (the conormal algebra) and [Lemma 27.11.6](https://stacks.math.columbia.edu/tag/01N2) (base change for Proj) identifies this inverse image with the relative projective spectrum of the conormal algebra. The ordinary exceptional-divisor identity also appears in [§42.53(3),(6)](https://stacks.math.columbia.edu/tag/0FBG) within the blowup-at-infinity construction; we do not construct that larger family here.
+Import `TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalProjectivization` for the global theorem, or `ExceptionalRegular` in the same namespace for the regular-sequence comparison. For [Stacks, Definition 31.33.1](https://stacks.math.columbia.edu/tag/01OF), the exceptional divisor is the scheme-theoretic inverse image of the closed centre in the blowup; it is not the blowup of the pullback ideal on the centre itself. Combining [Lemma 31.20.2](https://stacks.math.columbia.edu/tag/062Z) (the conormal algebra) and [Lemma 27.11.6](https://stacks.math.columbia.edu/tag/01N2) (base change for Proj) identifies this inverse image with the relative projective spectrum of the conormal algebra. The ordinary exceptional-divisor identity also appears in [§42.53(3),(6)](https://stacks.math.columbia.edu/tag/0FBG) within the blowup-at-infinity construction; for that family see the final section below.
 
 - **Global identification:** `exceptionalRelativeProjIso` identifies that inverse image with the gluing of the genuine projective spectra of the associated graded algebras over all affine opens; `exceptionalIsColimit` is its universal property in schemes. The diagram uses the actual coefficient restrictions on every homogeneous component, not maps chosen by transporting along the desired isomorphism. `ι_exceptionalRelativeProjIso` identifies each colimit inclusion with its canonical map over the centre and into the blowup. No separation, Noetherian or finite-generation hypothesis is imposed.
 - **Local computation:** `exceptional_cartesian` proves the affine fibre product. On the standard chart indexed by an ideal element, `exceptionalChartQuotient` identifies the chart ring with the full quotient by the exceptional equation, including nilpotents. `projectivizedNormal_chart` is the pullback onto every corresponding affine open of the centre; `exceptionalProjectiveCover` records joint coverage.
@@ -44,3 +44,49 @@ smaller affine neighbourhoods on overlaps, not a separatedness assumption.
 For every affine base `exceptionalConormalTwist` identifies the geometrically
 defined conormal with the positive twist on the projectivized associated
 graded algebra. No relative ampleness or intersection formula is claimed.
+
+## The projective completion of the normal cone in the blowup at infinity
+
+Import `TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily`.
+The public namespace is `TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity`.
+Open that scope for the canonical grading of the polynomial completion.
+Fix a scheme X, its closed subscheme Z defined by the given quasi-coherent
+ideal, and the closed infinity section of the relative projective line.
+Write W for the blowup at the image of Z under this section, E for the
+scheme-theoretic exceptional divisor, and X′ for the blowup of X along Z.
+The following are [Stacks, §42.53, assertions (3), (5)–(7)](https://stacks.math.columbia.edu/tag/0FBG):
+
+- **Intersection (3).** `strictInInfinity` is the closed transform X′ → W;
+  `strictExceptional_cartesian` identifies X′ ×_W E with the original
+  exceptional divisor of X′. The affine chart ideal is the saturation in
+  `strictSpatial_saturated_kernel`. The closed comparison underlying the
+  transform is `Blowup.closed_base_comparison`, the closed-immersion case of
+  [Stacks 31.34.2(1)](https://stacks.math.columbia.edu/tag/080E).
+- **Completion (5).** `exceptionalCompletionIso` identifies E with the
+  colimit of the actual projective spectra Proj((gr I)[S]) over all affine
+  opens. The transition maps `completionCoeffGraded` restrict coefficients
+  and fix S. In `completionComponent_coeff_iff`, coefficient j lies in
+  the old component of degree n−j and vanishes for j>n.
+  `completedConeChart_overCenter` makes each chart Cartesian over Z;
+  `completedProjection_toSpecZero` identifies its projection with the native
+  map to the spectrum of the degree-zero coefficient ring.
+- **Hyperplane (6).** On those charts, `strictBoundary_cartesian`
+  identifies the closed intersection with the homogeneous quotient S=0.
+  Together with `Blowup.exceptionalRelativeProjIso`, this identifies the
+  boundary with the relative projectivization of the original conormal algebra.
+- **Open cone (7).** `exceptionalComplementIso` identifies the complement
+  with the **whole** normal cone, including its vertex and nilpotents.
+  `coneInExceptional_overCenter` gives the equality over Z and
+  `affineConeIntoCompletion_cartesian` identifies the chart embedding with
+  the standard open D₊(S). `affineDehomogenization` gives its actual coordinate
+  ring; `affineDehomogenize_mk` computes p(S)/Sⁿ ↦ p(1), and
+  `affineConeIntoCompletion_dehomogenize` identifies this normalization
+  with the same global open immersion.
+  See [Stacks, §42.53(7)](https://stacks.math.columbia.edu/tag/0FBH).
+
+The reference assumes an ideal of finite type. These four identifications
+do not require that hypothesis in Lean; there is no assertion of properness
+for a centre not of finite type. The boundary is the exceptional Cartier
+divisor **on X′**. No Cartier-divisor addition formula on W, extension
+of the cone vertex to a projective line, or Chow-theoretic Segre formula
+is claimed here.
