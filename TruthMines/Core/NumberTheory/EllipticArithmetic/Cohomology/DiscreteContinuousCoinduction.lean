@@ -13,7 +13,7 @@ exact, and gives enough injectives in the full continuous category. -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory Limits TopRep ContRepresentation
+open CategoryTheory Limits TopRep ContRepresentation _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.Geometry.EtaleMotives
 
@@ -26,24 +26,26 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- The genuine homogeneous continuous-function module on a trivial
 coefficient module, with its discrete continuous action. -/
-def discreteContinuousCoinduced (V : ModuleCat.{0} ℤ) : DiscreteContinuousRep G :=
+abbrev discreteContinuousCoinduced (V : ModuleCat.{0} ℤ) : DiscreteContinuousRep G :=
   ⟨nativeCoinducedRep (Rep.trivial ℤ G V),
     nativeCoinducedOrbit_locallyConstant _ (fun a => IsLocallyConstant.const a)⟩
 
 /-- The coinduced coefficient map is the actual native continuous
 resolution map, forgetting just its topology. -/
 def discreteContinuousCoinducedMap {V W : ModuleCat.{0} ℤ} (f : V ⟶ W) :
-    discreteContinuousCoinduced G V ⟶ discreteContinuousCoinduced G W :=
-  ObjectProperty.homMk (Rep.ofHom
+    discreteContinuousCoinduced G V ⟶ discreteContinuousCoinduced G W := by
+  letI : Module ℤ ((discreteContinuousCoinduced G V).obj : Type) := (discreteContinuousCoinduced G V).obj.hV2
+  letI : Module ℤ ((discreteContinuousCoinduced G W).obj : Type) := (discreteContinuousCoinduced G W).obj.hV2
+  exact ObjectProperty.homMk (Rep.ofHom
     (resolutionMap (ContinuousMonoidHom.id G)
-      (discreteTopHom ((Rep.trivialFunctor ℤ G).map f)) 1).hom.toIntertwiningMap)
+      (discreteTopHom (f := MonoidHom.id G) ((Rep.trivialFunctor ℤ G).map f)) 1).hom.toIntertwiningMap)
 
 @[simp]
 theorem discreteContinuousCoinducedMap_apply {V W : ModuleCat.{0} ℤ} (f : V ⟶ W)
     (a : (discreteContinuousCoinduced G V).obj) (t : G) :
     (discreteContinuousCoinducedMap G f).hom.hom a t = f (a t) := rfl
 
-def discreteContinuousCoinduction : ModuleCat.{0} ℤ ⥤ DiscreteContinuousRep G where
+abbrev discreteContinuousCoinduction : ModuleCat.{0} ℤ ⥤ DiscreteContinuousRep G where
   obj := discreteContinuousCoinduced G
   map := discreteContinuousCoinducedMap G
   map_id V := by apply ObjectProperty.hom_ext; ext a t; rfl
@@ -56,8 +58,12 @@ instance discreteContinuousCoinductionAdditive :
 /-- The unit of coinduction: the orbit map with inverse argument, in
 the native left-translation convention for homogeneous functions. -/
 def discreteContinuousCoinductionUnit (A : DiscreteContinuousRep G) :
-    A ⟶ (discreteContinuousCoinduction G).obj ((discreteContinuousForget G).obj A) :=
-  ObjectProperty.homMk (Rep.ofHom ⟨{
+    A ⟶ (discreteContinuousCoinduction G).obj ((discreteContinuousForget G).obj A) := by
+  letI : Module ℤ (A.obj : Type) := A.obj.hV2
+  letI : TopologicalSpace (A.obj : Type) := ⊥
+  letI : Module ℤ (((discreteContinuousCoinduction G).obj ((discreteContinuousForget G).obj A)).obj : Type) :=
+    ((discreteContinuousCoinduction G).obj ((discreteContinuousForget G).obj A)).obj.hV2
+  exact ObjectProperty.homMk (Rep.ofHom ⟨{
     toFun := fun a => ⟨fun t => A.obj.ρ t⁻¹ a, (A.property a).continuous.comp continuous_inv⟩
     map_add' := by intro a b; ext t; simp
     map_smul' := by intro c a; ext t; simp },
@@ -77,9 +83,11 @@ theorem discreteContinuousCoinductionUnit_apply (A : DiscreteContinuousRep G)
 /-- The counit is evaluation at the identity, as an actual integral
 linear morphism. -/
 def discreteContinuousCoinductionCounit (V : ModuleCat.{0} ℤ) :
-    (discreteContinuousForget G).obj ((discreteContinuousCoinduction G).obj V) ⟶ V :=
-  ModuleCat.ofHom {
-    toFun := fun a => a 1
+    (discreteContinuousForget G).obj ((discreteContinuousCoinduction G).obj V) ⟶ V := by
+  letI : Module ℤ ((discreteContinuousForget G).obj ((discreteContinuousCoinduction G).obj V) : Type) :=
+    ((discreteContinuousForget G).obj ((discreteContinuousCoinduction G).obj V)).isModule
+  exact ModuleCat.ofHom {
+    toFun := fun a => (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a) 1
     map_add' := by intros; rfl
     map_smul' := by intros; rfl }
 
@@ -92,7 +100,9 @@ def discreteContinuousCoinductionAdjunction :
       naturality := by
         intro A B f
         apply ObjectProperty.hom_ext
-        ext a t
+        ext a
+        apply ContinuousMap.ext
+        intro t
         change B.obj.ρ t⁻¹ (f.hom.hom a) = f.hom.hom (A.obj.ρ t⁻¹ a)
         exact (Rep.hom_comm_apply f.hom t⁻¹ a).symm }
   counit :=
@@ -105,8 +115,17 @@ def discreteContinuousCoinductionAdjunction :
     simp
   right_triangle_components := by
     intro V
+    let B := discreteContinuousCoinduced G V
+    letI : Module ℤ (B.obj : Type) := B.obj.hV2
+    change discreteContinuousCoinductionUnit G B ≫
+      discreteContinuousCoinducedMap G (discreteContinuousCoinductionCounit G V) = 𝟙 B
     apply ObjectProperty.hom_ext
-    ext a t
+    apply Rep.hom_ext
+    apply Representation.IntertwiningMap.ext
+    apply LinearMap.ext
+    intro a
+    apply ContinuousMap.ext
+    intro t
     change a ((t⁻¹)⁻¹*1) = a t
     simp
 
@@ -130,8 +149,10 @@ instance discreteContinuousCoinductionPreservesEpis :
   preserves {V W} f hf := (discreteContinuous_epi_iff G _).2 (by
     intro b
     have hs := (ModuleCat.epi_iff_surjective f).1 hf
-    let s := Function.surjInv hs
-    refine ⟨⟨fun t => s (b t), continuous_of_discreteTopology.comp b.continuous⟩, ?_⟩
+    let s : discreteTopRep (Rep.trivial ℤ G W) → discreteTopRep (Rep.trivial ℤ G V) :=
+      Function.surjInv hs
+    have hc : Continuous s := continuous_of_discreteTopology
+    refine ⟨(show C(G, discreteTopRep (Rep.trivial ℤ G V)) from ⟨s ∘ b, hc.comp b.continuous⟩), ?_⟩
     apply ContinuousMap.ext
     intro t
     exact Function.rightInverse_surjInv hs (b t))
@@ -152,26 +173,42 @@ abbrev discreteContinuousInvariants : DiscreteContinuousRep G ⥤ ModuleCat.{0} 
 evaluation at the identity recovers the genuine coefficient module. -/
 def discreteContinuousCoinductionInvariantsIso :
     discreteContinuousCoinduction G ⋙ discreteContinuousInvariants G ≅ 𝟭 (ModuleCat.{0} ℤ) :=
-  NatIso.ofComponents (fun V => {
-    hom := ModuleCat.ofHom {
-      toFun := fun a => a.val 1
-      map_add' := by intros; rfl
-      map_smul' := by intros; rfl }
-    inv := ModuleCat.ofHom {
-      toFun := fun v => ⟨⟨fun _ => v, continuous_const⟩, fun g => by
-        apply ContinuousMap.ext
-        intro t
-        rfl⟩
-      map_add' := by intros; rfl
-      map_smul' := by intros; rfl }
-    hom_inv_id := by
-      ext a
+  NatIso.ofComponents (fun V => by
+    let B := (discreteContinuousCoinduced G V).obj
+    letI : Module ℤ (B : Type) := B.hV2
+    let I := B.ρ.invariants
+    letI : Module ℤ (I : Type) := I.module
+    let h : I →ₗ[ℤ] V :=
+      { toFun := fun a => (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a.val) 1
+        map_add' := by intros; rfl
+        map_smul' := by intros; rfl }
+    let k : V →ₗ[ℤ] I :=
+      { toFun := fun v => ⟨(show C(G, discreteTopRep (Rep.trivial ℤ G V)) from
+          ⟨fun _ => v, continuous_const⟩), fun g => by
+            apply ContinuousMap.ext
+            intro t
+            rfl⟩
+        map_add' := by intros; rfl
+        map_smul' := by intros; rfl }
+    refine {
+      hom := @ModuleCat.ofHom ℤ _ (I : Type) (V : Type) _ I.module _ V.isModule h
+      inv := @ModuleCat.ofHom ℤ _ (V : Type) (I : Type) _ V.isModule _ I.module k
+      hom_inv_id := ?_
+      inv_hom_id := ?_ }
+    · apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro a
       apply Subtype.ext
       apply ContinuousMap.ext
       intro t
-      have h := congrArg (fun b => b t) (a.property t)
-      change a.val (t⁻¹*t) = a.val t at h
-      simpa using h
-    inv_hom_id := by ext a; rfl }) (by intro V W f; ext a; rfl)
+      have he := congrArg (fun b : B => (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from b) t)
+        (a.property t)
+      change (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a.val) (t⁻¹*t) =
+        (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a.val) t at he
+      change (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a.val) 1 =
+        (show C(G, discreteTopRep (Rep.trivial ℤ G V)) from a.val) t
+      simpa using he
+    · ext a
+      rfl) (by intro V W f; ext a; rfl)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
