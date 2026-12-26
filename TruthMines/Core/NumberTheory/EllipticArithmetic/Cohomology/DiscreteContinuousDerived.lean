@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousCoinductionTwist
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousLongExact
-public import TruthMines.Core.CategoryTheory.DerivedPlusHigherComparison
+public import TruthMines.Core.CategoryTheory.DerivedPlusHigherNaturality
 
 /-!
 # Continuous cohomology is the right derived functor of invariants
@@ -130,5 +130,158 @@ def discreteContinuousRightDerivedIso (A : DiscreteContinuousRep G) (n : ℕ) :
     (nativeDiscreteCochains A.obj).extendHomologyIso e
       (rfl : ComplexShape.embeddingUpNat.f n = (n : ℤ)) ≪≫
     (nativeDiscreteHomologyEquiv A.obj n).symm.toModuleIso
+
+/-- Natural coefficient maps respect the true augmentation of the
+homogeneous resolution. -/
+theorem discreteContinuousResolutionι_natural {A B : DiscreteContinuousRep G} (f : A ⟶ B) :
+    discreteContinuousResolutionι G A ≫ discreteContinuousResolutionHom G f =
+      (CochainComplex.single₀ (DiscreteContinuousRep G)).map f ≫ discreteContinuousResolutionι G B := by
+  apply HomologicalComplex.from_single_hom_ext
+  simp only [HomologicalComplex.comp_f, discreteContinuousResolutionι,
+    CochainComplex.fromSingle₀Equiv_symm_apply_f_zero, CochainComplex.single₀_map_f_zero]
+  exact (discreteContinuousResolutionMap_comm G f 0).symm
+
+/-- The actual morphism of integer-indexed homogeneous resolutions. -/
+def discreteContinuousResolutionPlusHom {A B : DiscreteContinuousRep G} (f : A ⟶ B) :
+    discreteContinuousResolutionPlus G A ⟶ discreteContinuousResolutionPlus G B :=
+  ObjectProperty.homMk (extendMap (discreteContinuousResolutionHom G f) e)
+
+/-- Naturality remains true after the extension by zero. -/
+theorem discreteContinuousResolutionPlusι_natural {A B : DiscreteContinuousRep G} (f : A ⟶ B) :
+    discreteContinuousResolutionPlusι G A ≫ discreteContinuousResolutionPlusHom G f =
+      boundedSingleZeroMap f ≫ discreteContinuousResolutionPlusι G B := by
+  apply ObjectProperty.hom_ext
+  apply HomologicalComplex.from_single_hom_ext
+  have h := congrArg (fun m => m.f 0) (discreteContinuousResolutionι_natural G f)
+  simp only [HomologicalComplex.comp_f, CochainComplex.single₀_map_f_zero] at h
+  simp [discreteContinuousResolutionPlusι, discreteContinuousResolutionPlusHom,
+    boundedSingleZeroMap, extendMap_f _ e (i := 0) (i' := 0) rfl,
+    extendSingleIso_inv_f, CochainComplex.singleFunctor, HomologicalComplex.single,
+    HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq]
+  erw [Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc, reassoc_of% h]
+
+/-- The invariant-complex comparison is natural with respect to the
+actual continuous cochain map on coefficients. -/
+theorem discreteContinuousResolutionInvariantsIso_natural {A B : DiscreteContinuousRep G}
+    (f : A ⟶ B) :
+    ((discreteContinuousInvariants G).mapHomologicalComplex (.up ℕ)).map
+      (discreteContinuousResolutionHom G f) ≫
+        (discreteContinuousResolutionInvariantsIso G B).hom =
+    (discreteContinuousResolutionInvariantsIso G A).hom ≫ nativeDiscreteCochainMap f.hom := by
+  ext n : 1
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  rfl
+
+/-- The actual existing native cochain functor, extended by zero
+and lifted to the bounded-below category. -/
+abbrev discreteContinuousNativePlusFunctor :
+    DiscreteContinuousRep G ⥤ CochainComplex.Plus (ModuleCat.{0} ℤ) :=
+  (CochainComplex.plus (ModuleCat.{0} ℤ)).lift
+    (discreteContinuousInclusion G ⋙ nativeDiscreteCochainsFunctor (k := ℤ) (G := G) ⋙
+      ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{0} ℤ))
+    (fun A => ⟨(0 : ℤ), by
+      change CochainComplex.IsStrictlyGE ((nativeDiscreteCochains A.obj).extend e) 0
+      infer_instance⟩)
+
+/-- The canonical total derived comparison is natural in the
+coefficient module, with the actual continuous cochain morphisms. -/
+theorem discreteContinuousDerivedInvariantsPlusIso_hom_naturality
+    {A B : DiscreteContinuousRep G} (f : A ⟶ B) :
+    (DerivedCategory.Plus.singleFunctor (DiscreteContinuousRep G) 0 ⋙
+      (discreteContinuousInvariants G).rightDerivedFunctorPlus).map f ≫
+        (discreteContinuousDerivedInvariantsPlusIso G B).hom =
+      (discreteContinuousDerivedInvariantsPlusIso G A).hom ≫
+        (discreteContinuousNativePlusFunctor G ⋙ DerivedCategory.Plus.Q).map f := by
+  let F := discreteContinuousInvariants G
+  let K := discreteContinuousResolutionPlus G A
+  let L := discreteContinuousResolutionPlus G B
+  let φ := discreteContinuousResolutionPlusHom G f
+  let xA := mapExtendNatIso F (discreteContinuousResolution G A) ≪≫
+    (ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{0} ℤ)).mapIso
+      (discreteContinuousResolutionInvariantsIso G A)
+  let xB := mapExtendNatIso F (discreteContinuousResolution G B) ≪≫
+    (ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{0} ℤ)).mapIso
+      (discreteContinuousResolutionInvariantsIso G B)
+  have h₁ := acyclicResolutionPlusIso_natural F K L
+    (discreteContinuousResolutionPlusι G A) (discreteContinuousResolutionPlusι G B)
+    (discreteContinuousResolutionPlusAcyclic G A) (discreteContinuousResolutionPlusAcyclic G B)
+    f φ (discreteContinuousResolutionPlusι_natural G f)
+  let vA : F.mapCochainComplexPlus.obj K ⟶ (discreteContinuousNativePlusFunctor G).obj A :=
+    ObjectProperty.homMk xA.hom
+  let vB : F.mapCochainComplexPlus.obj L ⟶ (discreteContinuousNativePlusFunctor G).obj B :=
+    ObjectProperty.homMk xB.hom
+  have h₂ : F.mapCochainComplexPlus.map φ ≫ vB =
+      vA ≫ (discreteContinuousNativePlusFunctor G).map f := by
+    apply ObjectProperty.hom_ext
+    change (F.mapHomologicalComplex (.up ℤ)).map (extendMap (discreteContinuousResolutionHom G f) e) ≫
+      xB.hom = xA.hom ≫ extendMap (nativeDiscreteCochainMap f.hom) e
+    simp only [xA, xB, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
+    rw [reassoc_of% (mapExtendNatIso_hom_naturality F (discreteContinuousResolutionHom G f))]
+    change (mapExtendNatIso F (discreteContinuousResolution G A)).hom ≫
+      extendMap ((F.mapHomologicalComplex (.up ℕ)).map (discreteContinuousResolutionHom G f)) e ≫
+        extendMap (discreteContinuousResolutionInvariantsIso G B).hom e =
+      (mapExtendNatIso F (discreteContinuousResolution G A)).hom ≫
+        extendMap (discreteContinuousResolutionInvariantsIso G A).hom e ≫
+        extendMap (nativeDiscreteCochainMap f.hom) e
+    rw [← extendMap_comp, ← extendMap_comp, discreteContinuousResolutionInvariantsIso_natural G f]
+  simp only [discreteContinuousDerivedInvariantsPlusIso, Iso.trans_hom, Functor.mapIso_hom,
+    Category.assoc, Functor.comp_map]
+  erw [reassoc_of% h₁, ← Functor.map_comp, h₂, Functor.map_comp, Category.assoc]
+
+/-- Milne's derived invariants comparison, in functorial form at the
+level of the genuine bounded-below derived category. -/
+def discreteContinuousDerivedInvariantsNaturalPlusIso :
+    DerivedCategory.Plus.singleFunctor (DiscreteContinuousRep G) 0 ⋙
+      (discreteContinuousInvariants G).rightDerivedFunctorPlus ≅
+    discreteContinuousNativePlusFunctor G ⋙ DerivedCategory.Plus.Q :=
+  NatIso.ofComponents (discreteContinuousDerivedInvariantsPlusIso G)
+    (fun f => discreteContinuousDerivedInvariantsPlusIso_hom_naturality G f)
+
+/-- The ordinary higher right derived functors agree naturally
+with native continuous cohomology in every degree. The map on the
+right is Mathlib's actual continuous cohomology map on coefficients. -/
+theorem discreteContinuousRightDerivedIso_hom_naturality
+    {A B : DiscreteContinuousRep G} (f : A ⟶ B) (n : ℕ) :
+    ((discreteContinuousInvariants G).rightDerived n).map f ≫
+      (discreteContinuousRightDerivedIso G B n).hom =
+    (discreteContinuousRightDerivedIso G A n).hom ≫
+      (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+        (_root_.ContinuousCohomology.map (ContinuousMonoidHom.id G)
+          (discreteTopHom (f := MonoidHom.id G) f.hom) n) := by
+  let F := discreteContinuousInvariants G
+  let H := DerivedCategory.Plus.homologyFunctor (ModuleCat.{0} ℤ) (n : ℤ)
+  let R := DerivedCategory.Plus.singleFunctor (DiscreteContinuousRep G) 0 ⋙ F.rightDerivedFunctorPlus ⋙ H
+  let ψ := nativeDiscreteCochainMap f.hom
+  have h₁ : (F.rightDerived n).map f ≫ (derivedPlusHigherIso F n B).inv =
+      (derivedPlusHigherIso F n A).inv ≫ R.map f := by
+    apply (cancel_mono (derivedPlusHigherIso F n B).hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc,
+      derivedPlusHigherIso_hom_naturality F f n, Iso.inv_hom_id_assoc]
+  have h₂ := congrArg H.map (discreteContinuousDerivedInvariantsPlusIso_hom_naturality G f)
+  simp only [Functor.map_comp, Functor.comp_map] at h₂
+  have h₃ := (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) (n : ℤ)).hom.naturality
+    (extendMap ψ e)
+  have h₄ := extendHomologyIso_hom_naturality ψ e
+    (rfl : ComplexShape.embeddingUpNat.f n = (n : ℤ))
+  have h₅ : homologyMap ψ n ≫ (nativeDiscreteHomologyEquiv B.obj n).symm.toModuleIso.hom =
+      (nativeDiscreteHomologyEquiv A.obj n).symm.toModuleIso.hom ≫
+        (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+          (_root_.ContinuousCohomology.map (ContinuousMonoidHom.id G)
+            (discreteTopHom (f := MonoidHom.id G) f.hom) n) := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change (nativeDiscreteHomologyEquiv B.obj n).symm (homologyMap ψ n x) =
+      nativeDiscreteCohomologyMap f.hom n ((nativeDiscreteHomologyEquiv A.obj n).symm x)
+    apply (nativeDiscreteHomologyEquiv B.obj n).injective
+    rw [LinearEquiv.apply_symm_apply, nativeDiscreteHomologyEquiv_natural,
+      LinearEquiv.apply_symm_apply]
+  simp only [discreteContinuousRightDerivedIso, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.symm_hom, Category.assoc]
+  erw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, reassoc_of% h₄, h₅]
+  try rfl
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
