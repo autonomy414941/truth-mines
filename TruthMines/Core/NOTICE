@@ -139,7 +139,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
 
 ## Curve periods and algebraic independence of logarithms (Apache-2.0)
 
-The proof used in [MahlerPeriods](../MahlerPeriods/) is adapted from the
+The proof used in [MahlerPeriods](../Results/MahlerPeriods/) is adapted from the
 [OpenAI Math transcendence library at 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
 under the [Apache License 2.0](LICENSE-APACHE). The attribution includes
 the imported auxiliaries in `NumberTheory/Arith/`,
