@@ -70,9 +70,11 @@ private theorem defect_locallyConstant (z : N → A)
   let t : G × N → N := fun p => conjGroupHom N p.1 p.2
   have ht : Continuous t := by
     apply continuous_induced_rng.2
-    simpa only [t,Function.comp_def,conjGroupHom_coe,Pi.mul_apply,Pi.inv_apply] using
-      ((continuous_fst.inv.mul
-        (continuous_subtype_val.comp continuous_snd)).mul continuous_fst)
+    change Continuous ((Subtype.val : N → G) ∘ t)
+    rw [show ((Subtype.val : N → G) ∘ t) =
+      (fun p : G × N => p.1⁻¹*p.2.val*p.1) from
+      funext fun p => conjGroupHom_coe N p.1 p.2]
+    fun_prop
   have hz' := hz.comp_continuous ht
   have hu : IsLocallyConstant (fun p : G × N => A.ρ p.1 (z (t p))) := by
     rw [IsLocallyConstant.iff_eventually_eq]
@@ -183,7 +185,10 @@ theorem exists_mixed_extension
     rw [hπn,show s 1 = 1 from hs1,hb1,map_zero,htn,zero_add]
   have hys (q : G ⧸ N) : y (s q) = b (s q) := by
     dsimp [y]
-    rw [hπs,hts,map_one,Module.End.one_apply,cocycles₁_map_one,add_zero]
+    rw [hπs,hts]
+    change A.ρ (1:G) (b (s q)) + z (1 : N) = b (s q)
+    have hz1 : z (1 : N) = 0 := groupCohomology.cocycles₁_map_one z
+    rw [map_one,Module.End.one_apply,hz1,add_zero]
   have hyL (n : N) (g : G) : y (n.val*g) = A.ρ n.val (y g) + z n := by
     dsimp [y]
     rw [htng,hπng,(mem_cocycles₁_iff z).mp z.prop n (t g)]
