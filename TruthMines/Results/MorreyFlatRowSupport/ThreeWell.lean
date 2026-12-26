@@ -4,6 +4,7 @@ public import TruthMines.Results.MorreyFlatRowSupport.Completion
 import Mathlib.Data.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Abel
 
 /-! A three-well determinant measure with no rank-one pair, completed by a
 six-leaf tree in a half-plane that excludes the common intersection of the
