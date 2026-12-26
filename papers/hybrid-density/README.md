@@ -1,292 +1,248 @@
-# Log-free zero density for cuspidal twists
+# Hybrid zero density for entire Euler products by reflection
 
-**Research manuscript.** Paper proof for independent audit. All normalizations are unitary. The fixed representation may be a nonalgebraic Maass form. We invoke the finite-order Hecke theorem [E] only for degree-one quotients in Gram matrices. We use neither a zero-free hypothesis for the given cusp form nor a bound towards Ramanujan stronger than the established local estimates.
+## The theorem
 
-## 1. Statement and comparison
+Let $d\ge1$ be an integer. Fix multiplicative complex sequences $a,b$ with $a*b=\delta_1$ for Dirichlet convolution. Suppose that
 
-Let $K$ be a number field of degree $d$, and $\pi$ a fixed unitary cuspidal representation of $\mathrm{GL}_n(\mathbb A_K)$, $n\ge2$. Write $\chi$ for a finite-order Hecke character, counted just once at its conductor $\mathfrak f_\chi$, including its infinite signs. Write $q_a=Na$ for nonzero integral ideals. With multiplicities, set
 $$
-\mathcal N_\pi(\sigma,C)=
-\sum_\chi \#\{\rho=\beta+i\gamma:
- \Lambda(\rho,\pi\otimes\chi)=0,\quad
- \beta\ge\sigma,\quad q_{\mathfrak f_\chi}(1+|\gamma|)^d\le C\}.
+ b(p^k)=0\quad(k>d),\qquad
+ \sum_{n\ge1}|a(n)|^2 n^{-1-h}<\infty\quad(h>0).
 $$
-Here $\Lambda$ is the primitive completed standard function with all local factors. A repeated isomorphism class coming from a self-twist is counted for each distinct $\chi$.
 
-**Theorem.** For every $\sigma_0>3/4$ and $\epsilon>0$, uniformly for $C\ge 2$ and $\sigma_0\le\sigma\le 1$,
-$$
-\boxed{\displaystyle
-\mathcal N_\pi(\sigma,C)\ll_{K,\pi,\sigma_0,\epsilon}
- C^{(n+\epsilon)(1-\sigma)}.} \tag{1}
-$$
-The same proof applies to $n=1$ if $\pi$ has infinite order modulo norm powers. For finite order times a norm power the assertion follows directly from [E] and the classical line theorem, with the poles excluded.
+The first condition gives local reciprocal polynomials of degree at most $d$. The second is equivalent by partial summation and positivity to $\sum_{n\le x}|a(n)|^2\ll_h x^{1+h}$ for all $h>0$.
 
-In particular, simultaneously for **all** primitive finite-order twists of conductor norm at most $U$ and **all** ordinates of absolute value at most $T$, one can use $C=U(1+T)^d$ in (1). There is no factor counting the twists. For every fixed holomorphic or Maass cuspidal representation on $\mathrm{GL}_2/\mathbb Q$ the untwisted bound is
-$$
-N_\pi(\sigma,T)\ll_{\pi,\sigma_0,\epsilon}
-(1+T)^{(2+\epsilon)(1-\sigma)} .
-$$
-This gives the density hypothesis in the indicated open range, including a log-free estimate approaching the edge. In a strip of width $A/\log C$ at the right edge the entire hybrid family contributes $O_{\pi,K,\sigma_0,\epsilon}(\exp((n+\epsilon)A))$, for $A$ within the range of (1). A bounded count still permits isolated zeros. The constant is allowed to depend on $\pi$. No estimate in the varying spectral parameters of the base representation is implicit.
+Let $\mathcal X$ be any set of primitive Dirichlet characters, each taken at its own conductor $q_\chi$, including level one if desired. Use the unitary normalization and set $\Gamma_{\mathbb R}(s)=\pi^{-s/2}\Gamma(s/2)$. For each $\chi\in\mathcal X$ let $\Lambda_\chi$ be entire and put
 
-**Comparison.** Chen, Debruyne and Vindas [CDV] prove the density hypothesis with an additive $\epsilon$ in the exponent for their holomorphic forms when $\sigma\ge1407/1601$. Cossaboom [C, Theorem 1.1 and (15)] gives slope $5/2$ throughout $7/10\le\sigma\le4/5$ and $2/\sigma$ above $4/5$ for fixed cuspidal $\mathrm{GL}_2/\mathbb Q$, as part of an estimate on the full strip. For example, at $\sigma=0.78$ the exponent here is $0.44+o(1)$ in place of $0.55+o(1)$, even after summing over the characters and heights in the single budget $C$. Our range does not include $\sigma=3/4$. Lemke Oliver and Thorner [LOT, Corollary 1.4] give log-free averaged estimates over $\mathbb Q$ with an absolute constant times the fourth power of the degree in the exponent. The universal family in Humphries and Thorner [HT, Theorem 1.1] varies the base representation, a different uniformity.
+$$
+ L_\chi(s)=\Lambda_\chi(s)Q_\chi^{-s/2}
+            \prod_{j=1}^d\Gamma_{\mathbb R}(s+\kappa_{\chi,j})^{-1}.
+$$
 
-For $K=\mathbb Q(\sqrt{-3})$ and $n=2$, (1) beats the required density slope $c<6$ isolated in [S, §5.3], even with all finite-order characters. In the sextic row count, for $\sigma$ a little above $3/4$ one uses (1), and below that threshold the trivial count of the rows, $O(U)$, suffices for the numerical comparison. This settles the density input alone. The separate mean square in [S, Problem 5.1] and the local calculation needed there are outside the theorem.
+Assume the following standard analytic data.
 
-Liu [L, Lemma 4.3] proves $C^{1-\sigma+\epsilon}$ in degree one for fixed $\sigma>3/4$. The fixed-distance argument below adapts that detection method. Its subpower loss would be fatal in the strip of width $1/\log C$. The main new step is a second detector in which a Fourier variable of a smoothed inverse determines the **positive multiplicative weight in the Gram matrix**. The same local difference controls a hook Schur polynomial sum in the norm and produces a ratio of finite-order functions in the correlation. The residue of this ratio compensates exactly for the logarithmic length of the detector.
+* $0<Q_\chi\le A q_\chi^d$ for a fixed $A$. The shifts belong to a fixed finite set and have real parts greater than $-1/2$.
+* $\Lambda_\chi(s)=\omega_\chi\overline{\Lambda_\chi(1-\bar s)}$ with $|\omega_\chi|=1$.
+* Each $L_\chi$ has finite order, with individual growth constants. On $\Re s>1$ it is $\sum_{n\ge1}a(n)\chi(n)n^{-s}$.
 
-## 2. Analytic preliminaries
+**Theorem.** Fix $\sigma_0>3/4$ and $\varepsilon>0$. Uniformly for $T\ge2$ and $\sigma_0\le\sigma\le1$,
 
-Put $L=\log C$ and take $C$ large. All constants may depend on the fixed data. Let $S$ be the fixed finite set of finite primes ramified for $\pi$. Extend $\chi$ on ideals by zero at its own ramified primes. On ideals prime to $S$, write $\lambda,\mu$ for the coefficients of $L^S(s,\pi)$ and its reciprocal, respectively. Thus, for $\Re s>1$,
 $$
- F_\chi(s)=L^S(s,\pi\otimes\chi)=\sum_{(a,S)=1}\lambda(a)\chi(a)q_a^{-s},\qquad
- 1/F_\chi(s)=\sum_{(a,S)=1}\mu(a)\chi(a)q_a^{-s}. \tag{2}
+ \sum_{\chi\in\mathcal X}
+ \sum_{\substack{\Lambda_\chi(\rho)=0,\ \sigma\le\Re\rho\le1\\
+                  q_\chi(1+|\Im\rho|)\le T}}
+        \operatorname{ord}_\rho\Lambda_\chi
+ \ll_{\mathcal F,\sigma_0,\varepsilon} T^{d(1-\sigma)+\varepsilon}.
+ \tag{1}
 $$
-Indeed an unramified standard parameter twisted by a ramified character has zero inertia invariants. The deleted reciprocal local polynomials, denoted together by $P_{\chi,S}(s)$, satisfy $F_\chi(s)=P_{\chi,S}(s)L(s,\pi\otimes\chi)$. The polynomials are bounded on each fixed vertical strip uniformly in the twist. Their reciprocals are uniformly bounded on $\Re s\ge 1/2$. These statements use the fixed set $S$ and the uniform bound $|\alpha_j(\mathfrak p)|\le q_{\mathfrak p}^{\vartheta_n}$ for some $\vartheta_n<1/2$ [HT, (3.2)–(3.3)]. The archimedean parameters range over a fixed finite set and have real parts at least $-\vartheta_n$. Thus at $\Re s>3/4$ the zeros under consideration coincide with those of (2).
 
-We recall precisely the standard analytic facts used here, following [HT, §§3.1–3.3]. One can shift a fixed unitary norm twist throughout these facts. Each $F_\chi$ is entire for our choice of $\pi$. Their primitive completions are entire of order one with the usual contragredient functional equation. The analytic conductor at $\gamma$ is
-$$
- \mathcal C(\pi\otimes\chi,\gamma)
- \ll_{\pi,K} \big(q_{\mathfrak f_\chi}(1+|\gamma|)^d\big)^n
- \ll C^n \tag{3}
-$$
-by the conductor inequality [HT, (3.10)] with the second representation of degree one. Write
-$$
- F_\chi(s)=R_\chi(s)F^\vee_{\bar\chi}(1-s),\qquad
- F^\vee_{\bar\chi}(s)=L^S(s,\tilde\pi\otimes\bar\chi).
-$$
-On any fixed closed real interval of $u<1/2$ the ratio $R_\chi(u+i\gamma+iv)$ is holomorphic in that strip and
-$$
- |R_\chi(u+i\gamma+iv)|\ll C^{n(1/2-u)}(1+|v|)^{B}. \tag{4}
-$$
-In fact the archimedean numerator has arguments with positive real parts, the inverse gamma functions are entire, and the finite correction is $P_{\chi,S}(s)/P^\vee_{\bar\chi,S}(1-s)$. Stirling's formula and (3) give (4). The growth needed for shifts of $F_\chi$ between the lines of absolute convergence and (4) follows by the strip principle from the functional equation and finite order.
+Here $\mathcal F$ denotes the fixed family. No twists or zeros in the specified range have to be discarded. The Lean theorem `TruthMines.Results.HybridDensity.hybridDensity` quantifies over every finite set of character and point pairs and sums the analytic orders at those points. For fixed $T$ only finitely many characters occur. Each completion is nonzero somewhere by the inverse series, so its zeros in the box are finite. The two formulations agree.
 
-Use $A(a)=\lambda_{\pi\times\tilde\pi}(a)$ away from $S$. At $\mathfrak p\notin S$, with Satake multiset $\alpha$ and $k\ge1$, the Cauchy identity gives
-$$
- A(\mathfrak p^k)=\sum_{\nu\vdash k}|s_\nu(\alpha)|^2,\qquad
- \lambda(\mathfrak p^k)=h_k(\alpha),\qquad
- \mu(\mathfrak p^k)=(-1)^k e_k(\alpha).
-$$
-Here $s_\nu,h_k,e_k$ are Schur, complete homogeneous and elementary symmetric polynomials. In particular $|\lambda(a)|^2,|\mu(a)|^2\le A(a)$. Write $D(s)=L^S(s,\pi\times\tilde\pi)$. Its Euler logarithm has nonnegative coefficients (squared absolute power sums divided by $k$), and $D$ has a simple pole at 1. The local deletions have no zero there by the local parameter estimates for pairs. Hence for any $\nu>0$
-$$
- \sum_{q_a\le H,(a,S)=1}(|\lambda(a)|^2+|\mu(a)|^2)\ll_\nu H^{1+\nu},\qquad
- \sum_{q_a\le H,(a,S)=1}(|\lambda(a)|+|\mu(a)|)\ll_\nu H^{1+\nu}. \tag{5}
-$$
-This also proves absolute convergence of (2) on its asserted half-plane.
+At $d=2$ the power is the density hypothesis exponent throughout the indicated range. The estimate also applies to one fixed function by taking only the level-one character. The loss $T^\varepsilon$ matters as $\sigma$ tends to one. This theorem gives neither a zero-free half-plane nor a result about central nonvanishing.
 
-**Local counts.** Put $\Delta=1-\sigma$ and $K_0=\Delta L$. For a fixed $\chi$ each interval of length $1/L$ contains at most $O(1+K_0)$ ordinates counted in (1), including repeats. To see this put $r=\Delta+1/L$, and evaluate the real part of the logarithmic derivative of the primitive completion at $s=1+r+it$ with $t$ the midpoint. Hadamard factorization and unitary reflection give
-$$
- \sum_\rho \frac{1+r-\beta}{|s-\rho|^2}
- =\Re\frac{\Lambda'}{\Lambda}(s,\pi\otimes\chi)
- \ll L+1/r.
-$$
-Indeed the real constant in the symmetrized logarithmic derivative vanishes by evaluation at a nonzero point of the critical line, pairing $\rho$ with $1-\bar\rho$. The real parts of the resolvent terms converge absolutely. The conductor and gamma terms cost $O(L)$ by (3). For the finite logarithmic derivative outside $S$, Cauchy–Schwarz gives the bound
-$$
- \left(-\frac{D'}{D}(1+r)\right)^{1/2}
- \left(-\frac{\zeta_K'}{\zeta_K}(1+r)\right)^{1/2}\ll 1/r
-$$
-by the prime-power formula, and $S$ costs $O(1)$. All summands in the zero sum are nonnegative and each specified zero contributes $\gg 1/r$. This proves the count. Consequently in any shifted interval of length $1/L$ the same bound holds, with no loss for multiplicity.
+## Comparison and concrete instances
 
-**Finite-order input.** Let $\psi$ be a product $\chi_j\bar\chi_k$ with zeros retained at the union of the ramified primes and at $S$. Let $Z(s,\psi)$ be the corresponding incomplete degree-one $L$-function. For each fixed $a>1/2$ and $\nu>0$, on $\Re s\ge a$ both this function and its reciprocal are
-$$
- \ll_{a,\nu} (C(3+|\Im s|))^\nu \tag{6}
-$$
-after removing a principal pole by multiplying the function by $(s-1)/(s+1)$ and taking the reciprocal of that regularized function. Indeed the primitive finite-order quotient has conductor norm $\le C^2$. Theorem [E, Corollary 1.2] and classical nonvanishing on the line one give a holomorphic logarithm of the regularized primitive function on $\Re s>1/2$. For $1/2<a<3/2$, on discs about $2+it$ of radius strictly below $3/2$, its real part is bounded above by $O(\log(C(3+|t|)))$ by the polynomial strip bound. Normalize at the center by the absolutely convergent Euler logarithm and the pole correction. Borel–Carathéodory on a smaller disc and three circles from radius $1/2$ to a radius strictly between $2-a$ and $3/2$ give a bound $O((\log(C(3+|t|)))^\theta)$, $\theta<1$, on the desired part of the strip. To the right of $3/2$ use absolute convergence. The deleted factors and their inverses cost $C^{o(1)}$ since their primes have product norm $O_S(C^2)$ and each logarithm is $O_a(q_{\mathfrak p}^{-a})$. Only $\chi_j=\chi_k$ gives a principal quotient, by uniqueness of the primitive character.
+[Cossaboom, §4, Theorem 4.2 and (15)](https://arxiv.org/abs/2609.27715) gives, for **one** admissible degree-two function with coefficient moment of order at least $8/3$, powers $\frac52(1-\sigma)$ on $[7/10,4/5]$ and $2(1-\sigma)/\sigma$ on $[4/5,1]$, up to $o(1)$. On the common entire, unitary-shift class, (1) improves those powers for every fixed $3/4<\sigma<1$ and requires only the second moment. For example the powers at $\sigma=39/50$ are $11/20$ and $11/25$, respectively, before losses. The source also permits poles and a wider range of archimedean parameters. [Chen, Debruyne and Vindas, Theorem 1.1](https://arxiv.org/abs/2310.14797) give the density hypothesis for full-level holomorphic eigenforms for $\sigma\ge1407/1601$.
 
+A concrete infinite family is given by the normalized weight-twelve eigenform $\Delta$ and all primitive Dirichlet twists. Here $a(n)=\tau_\Delta(n)n^{-11/2}$, the reciprocal factor at $p$ is $1-a(p)X+X^2$, $Q_\chi=q_\chi^2$, and the shifts are $11/2,13/2$. Deligne's bound gives $|a(n)|\le\tau(n)$, where $\tau$ is the divisor function. The standard twist functional equation gives exactly the completion above, since $\Gamma_{\mathbb C}(w)=\Gamma_{\mathbb R}(w)\Gamma_{\mathbb R}(w+1)$. More generally a fixed unitary cuspidal $\mathrm{GL}_2$ form over $\mathbb Q$, including a Maass form, supplies its twists of conductor prime to its level. The unramified factors at primes dividing the twisting conductor become one, the level is multiplied by $q_\chi^2$, and the archimedean character depends only on parity. Sections 3 and 4 of Cossaboom check the individual analytic conditions, including the shifts for an exceptional eigenvalue. These identifications use classical theory on paper. The formal theorem concerns the analytic class itself.
 
-## 3. A weight for the logarithmic scale
+For completeness, the same argument on paper covers **all** primitive Dirichlet twists of each fixed unitary cuspidal $\pi$ on $\mathrm{GL}_d/\mathbb Q$, $d\ge2$. Here are the details of the finite decomposition needed at bad primes.
 
-For $t\in\mathbb R$ define $h=(1+|t|)/L$ and the positive multiplicative function
-$$
- w_h(a)=\prod_{\mathfrak p\mid a}(1-q_{\mathfrak p}^{-h}),\qquad w_h(1)=1 .
-$$
-Two estimates will use **the same** $h$.
+1. At each prime $p$ of the original level, the standard local factor depends on $(\ker N)^{I_p}$ in the Weil–Deligne parameter. The action of inertia on $\ker N$ has finite image. Only finitely many nontrivial inertia characters $\xi$ can give $(\ker N\otimes\xi)^{I_p}\ne0$, since their inverses must occur in this fixed representation. Under local reciprocity these restrictions specify primitive characters of $p$-power conductor. By the Chinese remainder theorem write $\chi=\theta\chi'$ with $\theta$ the product of exactly those exceptional ramified components. There are only finitely many possibilities for $\theta$, and the two conductors are coprime.
+2. Fix $\theta$ and use the coefficients of $\pi\otimes\theta$. At every prime ramifying in $\chi'$ the twisted factor is one, by the choice above at bad primes and by unramifiedness of the base elsewhere. Unramified local twists give the usual coefficient multiplication, including at primes dividing the conductor of $\theta$. Thus the primitive standard series has precisely the required coefficients $a(n)\chi'(n)$. For fixed $\theta$ the map to $\chi'$ is injective and $q_{\chi'}\le q_\chi$.
+3. [Humphries and Thorner, §3, (3.1)–(3.10)](https://arxiv.org/abs/2103.05634) give the local bounds, analytic conventions and conductor comparison. In particular $Q\ll_{\pi,\theta}q_{\chi'}^d$. A fixed imaginary norm twist merely translates the variable and the shifts. The order of the ordinary function follows from the completed order and the reciprocal gamma factors. For the second moment, at unramified primes the Cauchy identity expresses each Rankin–Selberg coefficient of the fixed base times its contragredient as a sum of squared Schur polynomials containing $|a(p^k)|^2$. Absolute convergence on the right of one suffices. At the finitely many remaining primes the bound $|\alpha_j(p)|\le p^{\vartheta_d}$ with $\vartheta_d<1/2$ gives convergence of each local squared series. Apply (1) to each of the finitely many bases and add.
 
-**Lemma 1 (coefficient norm).** Let
-$$
- B_t(a)=\sum_{bc=a}\mu(b)q_b^{it/L}\lambda(c),\qquad (a,S)=1.
-$$
-For fixed $b_0>0$,
-$$
- \sum_{q_a\le C^{b_0},(a,S)=1}\frac{|B_t(a)|^2}{q_a w_h(a)}
- \ll (1+|t|)^{B_0} . \tag{7}
-$$
-The constants including $B_0$ are independent of $C,t$.
+For the hybrid comparison see [Lemke Oliver and Thorner, Corollary 1.4](https://arxiv.org/abs/1505.03122), which treats a rectangular range with an absolute constant times $d^4$ in the slope and has the additional virtue of a log-free estimate. The closest precursor of the correlation step is [B. Liu, Lemma 4.3](https://hexagonmath.org/abs/2612.04836v3), for all finite-order twists of a fixed infinite-order Hecke character modulo norm powers. It gives $C^{1-\sigma+\varepsilon}$ for fixed $\sigma>3/4$ in a number field. We use the same cancellation of the fixed coefficients in pairings. The argument below works with higher-degree coefficients, a single band stretching over the detector, and a simultaneous bound for reflected values that closes without estimates for separate dual polynomials.
 
-*Proof.* Set $z=q_{\mathfrak p}^{it/L}$. For $k\ge 1$ the local convolution is exactly
+## Coefficients and vertical bounds
+
+Write $|a|$ for the pointwise absolute value. The local recurrence for $b(p^k)$ gives
+
 $$
- B_t(\mathfrak p^k)=(1-z)
- \sum_{j=0}^{\min(k-1,n-1)}(-z)^j s_{(k-j,1^j)}(\alpha).
+ |b|\le |a|^{*d}.
+$$
+
+Indeed for $1\le k\le d$ expand the inverse by ordered compositions of $k$ into positive parts. Extend each composition by trailing zeros to length $d$ and use $a(1)=1$. For $k>d$ use the local degree, then use multiplicativity. The second moment condition is stable under fixed convolutions. Apply Cauchy–Schwarz in the divisor sum,
+
+$$
+ |f*g|^2(n)\le\tau(n)(|f|^2*|g|^2)(n),
+$$
+
+then use $\tau(n)\ll_h n^{h/2}$ and the two convergent series with exponent $1+h/2$.
+
+Set $b_X=b\,1_{n\le X}$, $c_X=a*b_X-\delta_1$ and $M_{\chi,X}(s)=\sum_{n\le X} b(n)\chi(n)n^{-s}$ for $X\ge1$. Then $c_X(n)=0$ for $n\le X$ and
+
+$$
+ E_h(c)=\sum_{n\ge1}|c(n)|^2n^{-1-h}\ll_h1
+ \qquad(c=a\text{ or }c_X)
+ \tag{2}
+$$
+
+uniformly in $X$, by domination by $|a|*|b|+\delta_1$. Both $a,b$ have absolutely convergent series to the right of one by Cauchy–Schwarz. In particular $|M_{\chi,X}(s)|\ll X^2$ on $\Re s\ge0$, and the two inverse series give $|L_\chi(2+it)|\asymp1$ uniformly.
+
+For $s=u+it$ and $-1\le u\le1/4$, reflection gives
+
+$$
+ |L_\chi(s)|\ll [q_\chi(1+|t|)]^{d(1/2-u)}
+                 |L_\chi(1-\bar s)|.
+ \tag{3}
+$$
+
+For each shift the numerator gamma has real argument bounded away from zero. Shift the denominator gamma by the recurrence once in its ordinary gamma argument to treat negative shifts. Stirling's ratio estimate then costs $(1+|t|)^{1/2-u}$ per shift, with bounded heights covered by continuity of reciprocal gamma. From (3) at $u=-1$ and absolute convergence at $u=4$, apply Phragmén–Lindelöf to $L_\chi(s)/(s+2)^{2d}$ on this strip. The individual finite-order condition suffices, and the uniform boundary bounds give
+
+$$
+ |L_\chi(s)|\ll [q_\chi(1+|t|)]^{2d}
+ \qquad (1/8\le u\le4).
+ \tag{4}
+$$
+
+Let a list of $J$ zeros $\rho_j=\beta_j+i\gamma_j$ as in (1) include each occurrence at most as often as its multiplicity. In this region $L_\chi$ and $\Lambda_\chi$ have the same orders. For one character, apply Jensen at $2+it$ with radii $29/16$ and $15/8$ to any nonempty window $|\gamma_j-t|\le1$. The inner disc contains these zeros, the outer one lies in (4), and $q_\chi(1+|t|)\ll T$ for a nonempty window. This gives $O(\log T)$ occurrences. Summing over windows yields
+
+$$
+ \sup_j\sum_{\ell:\chi_\ell=\chi_j}(1+|\gamma_j-\gamma_\ell|)^{-2}
+       \ll_h T^h .
+ \tag{5}
+$$
+
+## The correlation estimate
+
+Take $0<\eta\le1/16$ with $\alpha=3/4+2\eta\le\sigma_0$ and $(d+5)\eta\le\varepsilon$. Set
+
+$$
+ k=3d+5,\quad e=\eta^2/64,\quad D=d/2+\eta,\quad
+ V_Y(n)=(1-n/Y)_+^k,\quad H_{X,Y}=V_Y-V_X .
+$$
+
+The input on degree one is the proved theorem `poleFreeLFunction_ne_zero` in `TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.ZeroFree`. Only finite-order Dirichlet characters occur in this input. We explain the required uniform quantitative consequence. For any character $\psi$ modulo $m\le T^2$, including imprimitive ones, and $0<\nu\le1$,
+
+$$
+ |L(s,\psi)|\ll_{\eta,\nu} T^\nu V,\qquad
+ 1/2+\eta\le\Re s\le1-\eta,\quad |\Im s|\le3TV,\quad V\ge1 .
+ \tag{6}
+$$
+
+Remove the principal pole by multiplying by $s-1$ in the principal case. Denote the resulting function by $f$. In the open disc of radius $3/2$ about $c=2+i\Im s$, take $g=\log(f/f(c))$ vanishing at $c$, using the degree-one theorem. On the disc of radius $1/2$, absolute convergence and the Euler inverse bound give $\Re g\ll1$. On the full disc $\Re g\ll\log(10TV)$ by polynomial growth. For example one can sum by parts the periodic coefficients after subtracting their mean, whose partial sums are $O(m)$, and handle the mean by the pole-removed zeta estimate. Borel–Carathéodory bounds $|g|$ on radii $1/4$ and $b$, where $r=3/2-\eta<b<3/2$, by constants and $O_b(\log(10TV))$ respectively. Apply the maximum principle to $g(z)/(z-c)^l$ on this annulus. On radius $r$ the outer contribution has a factor $(r/b)^l$, so a fixed large $l$ gives $|g|\le C_{\eta,\nu}+\nu\log(10TV)$. Undoing the pole removal costs a bounded ratio $|c-1|/|s-1|$, giving (6).
+
+For any common shift $v\in\mathbb R$ set $s_j=b_j+i(\gamma_j+v)$, where $\alpha\le\beta\le b_j\le1$. For $1\le X\le Y$ and either coefficient choice in (2) we claim
+
+$$
+ \left(\sum_j\left|\sum_n c(n)\chi_j(n)n^{-s_j}H_{X,Y}(n)\right|\right)^2
+ \ll J\left(J X^{-\eta}T^{2e}
+              + Y^{2+\eta-2\beta}T^\eta\right).
+ \tag{7}
+$$
+
+In fact the $X$ used in $c_X$ can be chosen independently of the lower cutoff here. Choose unit phases to realize the sum of absolute values. Split the weight as two square roots, place $c(n)n^{-(1+\eta)/2}$ in one vector and the phase-weighted sum of $\chi_j(n)n^{(1+\eta)/2-s_j}$ in the other. By Cauchy–Schwarz and (2) it suffices to sum the absolute values of the pairings of the latter rows. For a pair $j,\ell$ write
+
+$$
+ w=s_j+\overline{s_\ell}-1-\eta,\qquad
+ \psi=\chi_j\overline{\chi_\ell}\pmod {q_j q_\ell}.
+$$
+
+Thus $1/2+2\eta\le\Re w\le1-\eta$, $|\Im w|\le2T$, independently of $v$. The pairing is
+
+$$
+ \frac{1}{2\pi i}\int_{(2)}
+ (Y^z-X^z)K_k(z)L(w+z,\psi)\,dz,\qquad
+ K_k(z)=\frac{k!}{z(z+1)\cdots(z+k)} .
+$$
+
+This is the Mellin formula for the difference of the two Riesz weights. Move to $-\eta$. The singularity at zero is removable. On the new line use (6) with $\nu=2e$ and $V=1+|\Im z|$ to obtain $O(X^{-\eta}T^{2e})$. The same elementary polynomial growth bound used above and the kernel decay justify moving the contour. A pole at $1-w$ occurs only for a principal quotient, exactly when the primitive characters coincide by uniqueness of primitive induction. Its residue in absolute value is bounded by
+
+$$
+ \ll_\eta Y^{2+\eta-2\beta}(1+|\gamma_j-\gamma_\ell|)^{-2},
+$$
+
+since the residue of the imprimitive principal function is at most one and $\Re(1-w)\ge\eta$. This treatment keeps all missing Euler factors. Summing with (5) proves (7).
+
+## Closing the estimate by reflection
+
+Suppose $J\ge T^{d(1-\sigma)+\varepsilon}$, and take
+
+$$
+ X=T^{\eta/16},\qquad Y=T^D,\qquad V=1+|v|,\qquad Y_v=(TV)^D,\qquad
+ m=e+D(\sigma-\alpha).
+$$
+
+The margins are
+
+$$
+ X^{-\eta}T^{2e}=T^{-2e},\qquad
+ D(2+\eta-2\sigma)+\eta\le d(1-\sigma)+\varepsilon-2e.
+$$
+
+For the second inequality the excess over $d(1-\sigma)$ is
+$\eta[1+2(1-\sigma)+D]$, at most $(d+2)\eta$. Hence (7) at $s_j=\rho_j$, with $c_X$ and $\beta=\sigma$, gives
+
+$$
+ \sum_j\left|\sum_n c_X(n)\chi_j(n)n^{-\rho_j}V_Y(n)\right|
+ \ll JT^{-e}.
  \tag{8}
 $$
-Indeed the two hooks in $e_jh_{k-j}$ for $0<j<k$ are $(k-j,1^j)$ and $(k-j+1,1^{j-1})$ by Pieri, with zero for excessive length. The two endpoints have only one term. Collecting powers of $-z$ proves (8). Since $|1-z|\le\min(2,h\log q_{\mathfrak p})\le4w_h(\mathfrak p)$, Cauchy gives
-$$
- \frac{|B_t(\mathfrak p^k)|^2}{w_h(\mathfrak p^k)}
- \le16n\,w_h(\mathfrak p) A(\mathfrak p^k).
-$$
-Put $s_0=1+1/L$. Rankin's trick and the Euler product bound (7)'s left side by
-$$
- \exp\left(b_0+16n\sum_{\mathfrak p\notin S}\sum_{k\ge1}
- \frac{(1-q_{\mathfrak p}^{-kh}) A(\mathfrak p^k)}{q_{\mathfrak p}^{ks_0}}\right).
-$$
-The sum is $\sum_{\mathfrak p}(D_{\mathfrak p}(s_0)-D_{\mathfrak p}(s_0+h))$ outside $S$. Each local value is between $1$ and a common constant by $\vartheta_n<1/2$. Thus the sum is at most a constant times $\log D(s_0)-\log D(s_0+h)\ll 1+\log(1+|t|)$ by the simple pole and $D(s)\ge1$ for real $s>1$. This proves (7). In particular the estimate requires no prime-power form of Hypothesis H. $\square$
 
-**Lemma 2 (logarithmic Gram bound).** Fix $0<a_0<b_0$ and a smooth function $W$ supported in $[a_0,b_0]$. Take a sublist of $J$ zeros from (1), respecting multiplicities. For each entry form the row
+Here the lower weight contributes zero by the support of $c_X$. Use (7) again at the common real part $\alpha$, with $a$ and cutoffs $1,Y_v$. Since $V_1$ vanishes on positive integers, $D(2+\eta-2\alpha)\le 2d$ and
+$D(2+\eta-2\alpha)=D(2+\eta-2\sigma)+2D(\sigma-\alpha)$, we get
+
 $$
- v_j(a)=\sqrt{\frac{w_h(a)}{q_a}}\,
- \chi_j(a)q_a^{-i\gamma_j} W(\log q_a/L)
- \frac{q_a^{1-\beta_j}}{C^{b_0\Delta}},\qquad (a,S)=1 .
-$$
-The Gram matrix of the rows has operator norm
-$$
- \ll (1+K_0)^B\left(1+|t|+J C^{-a_0/8}\right). \tag{9}
+ \sum_j\left|\sum_n a(n)\chi_j(n)n^{-\alpha-i(\gamma_j+v)}V_{Y_v}(n)\right|
+ \ll JT^m V^{2d}.
+ \tag{9}
 $$
 
-*Proof.* For a pair put $\tau=\gamma_j-\gamma_k$ and
+Write $u=1-\alpha$. For $G=L_\chi$ or $L_\chi M_{\chi,X}$ let $P_G(s;Z)$ be its Dirichlet series smoothed by $V_Z$. For $\alpha\le\Re s\le1$ Mellin inversion and a contour shift give
+
 $$
- f(v)=|W(v)|^2 \exp\big(L((2-\beta_j-\beta_k)v-2b_0\Delta)\big).
-$$
-The exponential is at most one on the support. Every fixed derivative of order $m$ costs $O_m((1+K_0)^m)$. For $\Re s>1$ one has the exact identity
-$$
- \sum_{(a,S)=1} w_h(a)\psi(a)q_a^{-s}
- =\frac{Z(s,\psi)}{Z(s+h,\psi)} .
+ P_G(s;Z)=G(s)+\frac{1}{2\pi i}
+            \int_{(u-\Re s)} Z^z K_k(z)G(s+z)\,dz .
  \tag{10}
 $$
-Here $\psi=\chi_j\bar\chi_k$ with the same omissions as in (6). This follows by summing a geometric series at each prime. In particular, if the quotient is principal the residue at $s=1$ is at most
-$$
- \frac{\operatorname{Res}_{s=1}\zeta_K(s)}{\zeta_K(1+h)}
- \prod_{\mathfrak p\ \mathrm{omitted}}\frac{1-q_{\mathfrak p}^{-1}}
- {1-q_{\mathfrak p}^{-1-h}}
- \ll \min(1,h).
-$$
-For $\mathcal M f(z)=L\int f(v)e^{zLv}\,dv$, Mellin inversion expresses the row product as the integral of
-$$
- \mathcal M f(z)\frac{Z(1+i\tau+z,\psi)}
- {Z(1+i\tau+z+h,\psi)}
-$$
-with measure $dz/(2\pi i)$ on $\Re z=1/L$. Move to $\Re z=-1/4$. The pole of a principal denominator gives a removable zero of the ratio. The reciprocal of the denominator is regular there. On the new line (6) gives $O_\nu(C^\nu(3+|\Im z|)^\nu)$ for every $\nu>0$, uniformly in $h$, since $|\tau|\le 2C^{1/d}$. For the pole corrections the numerator stays a fixed horizontal distance from its pole, and the inverse correction for the denominator is bounded on $\Re s\ge3/4$. Integration by parts gives
-$$
- |\mathcal M f(-1/4+iv)|\ll_M
- L(1+K_0)^M C^{-a_0/4}(1+|v|)^{-M}.
-$$
-Thus the integral is $O((1+K_0)^B C^{-a_0/8})$, absorbing $L$ by taking $\nu$ small. The only residue, for equal characters, is bounded by
-$$
- \ll_M (1+|t|)(1+K_0)^M(1+L|\tau|)^{-M},
-$$
-because $L\min(1,h)\le1+|t|$. Its absolute row sum is $O((1+|t|)(1+K_0)^{M+1})$ for $M>1$ by the local counts. The absolute row-sum bound for Hermitian matrices proves (9). $\square$
 
-## 4. The log-free estimate at the edge
+Only the pole at zero is crossed. The new real part is in $[-7/8,-1/2]$, so the kernel is $O_k((1+|\Im z|)^{-k})$ there. Bound (4) and the finite mollifier bound justify this shift since $k=3d+5$.
 
-It suffices to take $0<\epsilon<1$. Choose
-$$
- \eta=\epsilon/8,\quad b_0=n/2+\eta,\quad a_0=\eta/32,\quad
- \xi=\eta/(16(n+1)).
-$$
-Choose a fixed $\Delta_*>0$ with $2b_0\Delta_*<a_0/16$ and $\Delta_*<1/8$. For now take $\Delta\le\Delta_*$. Let $P$ be smooth of compact support, one on $[0,2a_0]$ and zero on $[3a_0,\infty)$. Choose a smooth function $V$ equal to one on $(-\infty,b_0-a_0]$ and zero on $[b_0,\infty)$. Define
-$$
- M_\chi(s)=\sum_{(b,S)=1}\mu(b)\chi(b)q_b^{-s}P(\log q_b/L),\qquad
- b_C(a)=\sum_{bc=a}\mu(b)\lambda(c)P(\log q_b/L).
-$$
-The coefficient $b_C(1)$ is one and $b_C(a)=0$ for $1<q_a\le C^{2a_0}$ by (2).
+Define the finite quantity
 
-At each zero $\rho$ in our count,
 $$
- \sum_{(a,S)=1} b_C(a)\chi(a)q_a^{-\rho}V(\log q_a/L)=o(1) . \tag{11}
+ B=\sup_{v\in\mathbb R}
+       (1+|v|)^{-2d}\sum_j |L_{\chi_j}(\alpha+i(\gamma_j+v))|.
 $$
-To verify this let $V_C(y)=V(\log y/L)$. Its Mellin transform for $\Re z>0$ continues as
-$$
- \widehat V_C(z)=-\frac1z\int V'(v)e^{zLv}\,dv .
-$$
-Move the integral of $F_\chi(\rho+z)M_\chi(\rho+z)\widehat V_C(z)$ from $\Re z=2$ to $\Re z=-\beta-\xi$. The zero kills the only potential pole. On the final line the transform is
-$\ll_M C^{-(\beta+\xi)(b_0-a_0)}(1+|\Im z|)^{-M}$ by integrations by parts, and (5) gives $|M_\chi(-\xi+iv)|\ll C^{3a_0(1+2\xi)}$. By (4) the total exponent is at most
-$$
- n(1/2+\xi)+3a_0(1+2\xi)-(\beta+\xi)(b_0-a_0)
- \le -\eta+4a_0+b_0\Delta_*+(n+6a_0)\xi<-\eta/2 .
-$$
-All shifts here are for fixed $C$ with arbitrary transform decay. This proves (11) uniformly.
 
-Take $W$ in Lemma 2 equal to $V$ for $v\ge2a_0$, cutting off smoothly below $2a_0$. By (11) and the vanishing of the small coefficients,
-$$
- \left|\sum_{(a,S)=1}b_C(a)\chi_j(a) q_a^{-\rho_j} W(\log q_a/L)\right|\ge1/2 .
-$$
-Fourier inversion in $P$ writes $b_C=\int_{\mathbb R}\widehat P(t)B_t\,dt/(2\pi)$ with $\widehat P(t)=\int P(v)e^{-itv}\,dv$. At fixed $t$ apply Lemma 2 to the column with entries $B_t(a)/\sqrt{w_h(a)q_a}$ cut off at $C^{b_0}$. The norm squared of a matrix equals the norm of its row Gram operator. Minkowski's inequality in the list of zeros, (7) and rapid Fourier decay give
-$$
- J\ll C^{2b_0\Delta}(1+K_0)^{B'}(1+J C^{-a_0/8}).
-$$
-The coefficient of $J$ on the right tends to zero by our choice of $\Delta_*$. Absorb it and use $(1+K_0)^{B'}\ll_{\epsilon,B'}\exp((\epsilon-2\eta)K_0)$. This proves (1) throughout the edge range, with no subdivision of the conductor or the height.
+Finiteness follows from (4). The key is to keep all ordinates together when reflecting the error in (10). By (3) and $q_j(1+|\gamma_j+v+t|)\le TV(1+|t|)$,
 
+$$
+ \sum_j |L_{\chi_j}(u+i(\gamma_j+v+t))|
+ \ll (TV)^{d(\alpha-1/2)} B V^{2d} (1+|t|)^{3d}.
+ \tag{11}
+$$
 
-## 5. The remaining range
+Use (10) at the points of (9) with $Z=Y_v$. After division by $V^{2d}$ the total contribution of the integrals is at most a constant times
 
-We supply the fixed-distance argument, including the dual at bad places. For every $\zeta>0$ we show, uniformly for $\sigma_0\le\sigma\le1$,
 $$
- \mathcal N_\pi(\sigma,C)\ll_\zeta C^{n(1-\sigma)+\zeta}. \tag{12}
+ Y_v^{1-2\alpha}(TV)^{d(\alpha-1/2)} B
+   =(TV)^{\eta(1-2\alpha)}B\le T^{-e}B .
 $$
-The argument in this section alone would leave an unbounded error factor at the edge.
 
-Choose $0<\kappa<\min(1/100,(\sigma_0-3/4)/10)$ and then $\ell=\kappa/1000$. Set $Y=C^{n/2}$ and $X=C^{1/8}$. Let $V$ now denote a smooth cutoff on the positive reals equal to one through 1 and zero from 2 on. For a zero put
-$$
- M=\sum_{a}\mu(a)\chi(a)q_a^{-\rho}V(q_a/X),\qquad
- S_\rho=\sum_b\lambda(b)\chi(b)q_b^{-\rho}V(q_b/Y),
-$$
-with ideals prime to $S$ understood. We use a fixed smooth dyadic partition of unity on $[1,\infty)$ with scales $D=1,2,4,\ldots$ and annuli $[D/2,2D]$. A function on such an annulus is uniformly smooth if it has uniformly bounded derivatives of each fixed order in $q_a/D$, with support in the common compact annulus.
+Taking the supremum gives $B\ll JT^m+T^{-e}B$ with a constant independent of $T$ and of the sample. For sufficiently large $T$ this absorbs to
 
-**Detection.** For each zero there is a sum
 $$
- \left|\sum_{a} c(a)\chi(a) q_a^{-i\gamma} W_j(q_a/D)\right|
- \ \ge\ D^{\sigma-\kappa},\quad
- c=\lambda\ \text{or}\ \mu,\quad C^\ell\le D\le Y C^\kappa, \tag{13}
+ B\ll JT^m .
+ \tag{12}
 $$
-with uniformly smooth weights. The weights are allowed to vary with the zero.
 
-Here are the details ensuring uniformity of this assertion. Suppose all the candidate sums are smaller. In $MS_\rho$, the additional factor $V(2q_a q_b/X)$ gives exactly 1 by inversion, since the two original cutoffs are one wherever the additional factor is nonzero. The remainder has $q_aq_b>X/2$. On dyads of scales $D_1,D_2$, separate $1-V(2q_aq_b/X)$ in the sum of the two log coordinates by a Fourier series on a fixed longer interval with a smooth cutoff. Its coefficients decay faster than every inverse power of $1+|m|$ uniformly in $D_1D_2/X$ since all derivatives at a transition are uniformly bounded. We make the uniformity in the Fourier index explicit. For a fixed smooth compactly supported cutoff equal to one on the relevant log interval, the family of periodic separated kernels has coefficients $a_m$ with $\sup |a_m|\ll_B(1+|m|)^{-B}$ for every $B$. Use a common positive rapidly decreasing sequence $u_m=(\sup |a_m|)^{1/4}+\exp(-\sqrt{1+|m|})$ in each of the two weights. The coefficients $a_m/u_m^2$ are absolutely summable uniformly. Include all these weighted modes and the single-factor dyadic weights in the candidate list. All their derivatives of fixed order are now uniformly bounded.
+Finally use (10) for $G=L_{\chi_j}M_{\chi_j,X}$ at $\rho_j$ with $Z=Y$. Each $G(\rho_j)$ is zero. Even though the contours have varying real parts, all arguments of $G$ after translation have real part $u$. By (11) at $v=0$, (12) and the mollifier bound, the sum of absolute values of these smoothed polynomials is
 
-On $D\ge C^\ell$, after extracting $D^{-\beta}$ and including the bounded annular power in the weight, each normalized factor is $O(D^{-\kappa})$. Shorter factors are $O(C^{2\ell})$ by (5). There is at least one long factor, and if one is short the other has scale $\gg C^{1/8-\ell}$. Thus the total direct remainder is $o(1)$, since $2\ell-\kappa(1/8-\ell)<0$. Also $M\ll C^{2\ell}\log C$. In particular $MS_\rho=1+o(1)$.
+$$
+ \ll Y^{1-\alpha-\sigma} X^2 T^{d(\alpha-1/2)} B
+ \ll JT^{-e},
+$$
 
-On the other hand, Mellin inversion for $S_\rho$ and a shift to $\Re(\rho+z)=-2$ with no residue, followed by the functional equation, give dyadic terms from the series with coefficients $\bar\lambda(b)\bar\chi(b)$. At scale $D$ their form is
-$$
- \sum_b\bar\lambda(b)\bar\chi(b)q_b^{i\gamma}
- \varphi(q_b/D) q_b^{\beta-1}
- \frac1{2\pi i}\int_{(-2-\beta)}
- R_\chi(\rho+z)\widehat V(z)(Yq_b)^z\,dz ,
-$$
-where $\varphi$ is the dyadic weight. In this formula the ratio includes the fixed bad-place correction of (4), so the coefficients are common. For $D\le Y$ move the integral for each $b$ to $\Re(\rho+z)=u=3/8$ and for $D>Y$ use $u=-B$, with fixed $B>0$ as large as needed. There is no pole on the way, since $u<1/2<\beta$. By (4) the factor following $q_b^{i\gamma}$, including every fixed logarithmic derivative in $q_b/D$, is bounded by a constant times
-$$
- D^{\beta-1}Y^{1-2u}(YD)^{u-\beta}
- =Y^{1-\beta-u}D^{u-1}. \tag{14}
-$$
-After dividing by this bound and conjugating, these are the remaining uniformly smooth weights in (13).
+because
 
-For $D>YC^\kappa$ the total is $O(C^{-10})$ by (5) and (14), increasing $B$ in terms of $\kappa,n$. For $D<C^\ell$ each dyad contributes $O(Y^{1-\beta-3/8} C^{2\ell})$. On the intermediate range the supposition on (13) bounds each dyad by
 $$
- Y^{\sigma-\beta-\kappa}(D/Y)^{u-1+\sigma-\kappa}
- \le Y^{-\kappa},
+ D(1-\alpha-\sigma)+\eta/8+d(\alpha-1/2)+m
+       =\eta(1-2\alpha)+\eta/8+e\le-e .
 $$
-using the positive exponent when $D\le Y$ and a negative one otherwise. Hence $MS_\rho=o(1)$, a contradiction. This proves (13).
 
-**Counting.** Group the zeros according to $D$ and the two choices of coefficients only. In a group of size $J$ the Gram matrix for the rows $\chi_j(a)q_a^{-i\gamma_j} W_j(q_a/D)$ has norm
-$$
- \ll_\nu D\log C+J D^{1/2} C^\nu
-$$
-for every fixed $\nu>0$. Indeed, Mellin inversion of $W_j\overline W_k$ and (6) on $\Re s=1/2+\nu'$ with sufficiently small $\nu'>0$ give the second entry bound, since the scales are polynomial in $C$. A principal residue for identical characters is $O_M(D(1+|\gamma_j-\gamma_k|)^{-M})$. For the absolute row sum here one needs the unit-interval count $O(\log C)$, obtained from the same local-count proof with $r=1$. No spacing or character- or weight-dependent partition is needed.
+Their coefficients come from $\delta_1+c_X$. By (8) this forces $J V_Y(1)\ll JT^{-e}$, impossible for large $T$ since $V_Y(1)\to1$. For bounded $T$ one can enlarge $T$ to the fixed threshold and use $0\le d(1-\sigma)+\varepsilon\le d+\varepsilon$. This proves (1).
 
-The common coefficient norm squared on the dyad is $\ll_\nu D C^\nu$ by (5). It follows that
-$$
- J D^{2\sigma-2\kappa}\ll_\nu D^2 C^\nu \log C+J D^{3/2} C^{2\nu}.
-$$
-Taking $2\nu<\ell(2\sigma_0-2\kappa-3/2)$ absorbs the second term. Therefore
-$$
- J\ll C^\nu\log C\,(YC^\kappa)^{2-2\sigma+2\kappa}.
-$$
-Sum over the $O_n(\log C)$ groups. Taking $\kappa$ and then $\nu$ sufficiently small proves (12). For $\Delta\ge\Delta_*$ use (12) with $\zeta=\epsilon\Delta_*/2$. Together with §4 this proves (1). Bounded $C$ causes only bounded counts by finiteness of ray class groups and discreteness of the zeros. $\square$
+## Formal scope
 
-## 6. Scope and references
-
-For the cuspidal theorem, the finite-order result is used in (6). Without that input, the above argument is an implication from finite-order ERH. The unconditional status here rests on the existing proof of that theorem, via Dedekind zeta functions and abelian factorization. No claims about algebraic Weil parameters, elliptic curves, general motives or quasi-RH for $\mathrm{GL}_2$ are used. The numerical and algebraic checks accompanying this text are supplementary. They cannot certify the analytic estimates.
-
-* [E] *The extended Riemann hypothesis for Dedekind zeta functions*, December 2026, Theorem 1.1 and Corollary 1.2. [Public manuscript](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf). The repository also contains the Dedekind theorem in Core, ExtendedRiemannHypothesis, Main.
-* [HT] P. Humphries and J. Thorner, [Zeros of Rankin–Selberg $L$-functions in families](https://arxiv.org/abs/2103.05634), §§3.1–3.3, particularly (3.3), (3.10) and (3.14).
-* [L] B. Liu, [Prime factors in sextic averages and a zero-free half-plane for unitary Hecke $L$-functions](https://hexagonmath.org/abs/2612.04836v3), §4.2, Lemma 4.3. The zero-free half-plane asserted there is not an input.
-* [S] K. Sono, [Criteria for the quasi-Riemann hypothesis for automorphic $L$-functions](https://arxiv.org/abs/2612.41354), §§5.3 and 7.2.
-* [C] C. H. Cossaboom, [Zero density estimates for $\mathrm{GL}_2$ automorphic $L$-functions](https://arxiv.org/abs/2609.27715), Theorem 1.1 and (15).
-* [CDV] B. Chen, G. Debruyne and J. Vindas, [On the density hypothesis for $L$-functions associated with holomorphic cusp forms](https://doi.org/10.4171/RMI/1481), Rev. Mat. Iberoam. 40 (2024), 2179–2202.
-* [LOT] R. J. Lemke Oliver and J. Thorner, [Effective log-free zero density estimates for automorphic $L$-functions and the Sato–Tate conjecture](https://arxiv.org/abs/1505.03122), Theorem 1.3 and Corollary 1.4.
+The statement and proof are in `TruthMines/Results/HybridDensity`. The proof derives (6) from the finite-order theorem in the library. It uses no zero-location hypothesis on the input family. The examples and historical comparisons above are mathematical context outside the formal claim. The proof uses the strict margin $\sigma_0>3/4$ at the displaced pair integral. Replacing this by the endpoint, removing the additive $\varepsilon$, or passing to ideals of arbitrary number fields requires additional work.
