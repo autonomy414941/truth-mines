@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.CoordinateChart
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalDivisor
-public import TruthMines.Core.AlgebraicGeometry.Blowup.StrictRees
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ReesQuotient
 
 /-! # Closed transforms over a closed base
 
