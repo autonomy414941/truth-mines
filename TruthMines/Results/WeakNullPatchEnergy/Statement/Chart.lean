@@ -48,6 +48,7 @@ timelike observer. The signs specify the orientation. -/
 structure UniformAt (g : Optical) (Y : Chart) (K : ℝ) (p : Event) : Prop where
   lower : 1 / K ≤ |(J Y p).det|
   upper : |(J Y p).det| ≤ K
+  metricBound : ∀ Z W, |g.metric p Z W| ≤ K * ‖J Y p Z‖ * ‖J Y p W‖
   timelike : g.metric p (vertical Y p) (vertical Y p) < 0
   futureU : 0 < (vertical Y p).2.2
   futureV : 0 < (vertical Y p).1
