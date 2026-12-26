@@ -1,6 +1,6 @@
 # Finite laminate completion on a rank-one plane
 
-This constructive strengthening is a candidate Result, not yet kernel checked. It is not the unrestricted rank-one-convexity versus quasiconvexity implication.
+The construction below is proved for arbitrary finite positive atomic measures in `Solution.lean`. It is not the unrestricted rank-one-convexity versus quasiconvexity implication.
 
 **Geometric theorem.** In any open convex row cylinder `P × K ⊂ M₂(ℝ)`, let μ be a positive, nonempty, finitely supported atomic measure with barycentre A₀=(p₀,q₀). The following are equivalent:
 
