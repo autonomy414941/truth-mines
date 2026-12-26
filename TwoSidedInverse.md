@@ -87,7 +87,7 @@ Keep the notation of Section 1a, with m-dimensional Z, \(b=b_L(z)\) and
 
 **Fix one rational L** there with b rational. Suppose \(b w(L,a_*)\ge1\). Then \(1-bw=0\) at some \(a_0\in(0,a_*]\). A rational crossing is impossible by hard Lefschetz and back substitution with the base vector \(L^{-1}z\). For an irrational crossing test powers
 \[
- D^{m+1},\quad D=c\pi^*L-E,\qquad c\gg1.
+ D^{m+1},\quad D=c\pi^*L-E,\qquad c\gg1\text{ sufficiently divisible to clear the denominator of }L.
 \]
 The testing divisor is allowed to depend on this fixed L, since only a varies in the pole argument.
 
