@@ -18,16 +18,11 @@ universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 local notation "J" => I.map (infinitySection X)
 
-private theorem infinityBaseChart_over_X (U : X.affineOpens) :
+@[reassoc] theorem infinityBaseChart_over_X (U : X.affineOpens) :
     infinityBaseChart U ≫ ProjectiveSpace.overProjection _ _ X.toSpecΓ =
       Spec.map (CommRingCat.ofHom (C : Γ(X,U.val) →+* Polynomial Γ(X,U.val))) ≫ U.property.fromSpec := by
   rw [infinityBaseChart,Category.assoc,infinityChart_over,ambientTimeChart,Category.assoc,
     AffineSpace.map_over,←Category.assoc,nativeAffineIso_inv_over]
-
-private theorem point_over {A B C D : Scheme.{u}} {f : A ⟶ B} {g : B ⟶ D} {h : A ⟶ C}
-    {j : C ⟶ D} (e : f ≫ g = h ≫ j) (x : A) : g (f x) = j (h x) :=
-  (Scheme.Hom.comp_apply f g x).symm.trans
-    ((congrArg (fun m : A ⟶ D ↦ m x) e).trans (Scheme.Hom.comp_apply h j x))
 
 private theorem section_in_base_chart (U : X.affineOpens) (x : X) :
     infinitySection X x ∈ Set.range (infinityBaseChart U) ↔ x ∈ U.val := by
@@ -36,7 +31,7 @@ private theorem section_in_base_chart (U : X.affineOpens) (x : X) :
     let v := Spec.map (CommRingCat.ofHom (C : Γ(X,U.val) →+* Polynomial Γ(X,U.val))) y
     have hv : U.property.fromSpec v ∈ U.val := (U.property.isoSpec.inv v).property
     have hx : U.property.fromSpec v = x :=
-      (point_over (infinityBaseChart_over_X U) y).symm.trans
+      (square_apply (infinityBaseChart_over_X U) y).symm.trans
         ((congrArg (ProjectiveSpace.overProjection _ _ X.toSpecΓ) ey).trans
           ((Scheme.Hom.comp_apply (infinitySection X) _ x).symm.trans
             (congrArg (fun m : X ⟶ X ↦ m x) (infinitySection_over (X := X)))))
@@ -47,7 +42,7 @@ private theorem section_in_base_chart (U : X.affineOpens) (x : X) :
       have h := congrArg (fun m : U.val.toScheme ⟶ U.val.toScheme ↦ m ⟨x,hx⟩) U.property.isoSpec.hom_inv_id
       exact congrArg U.val.ι h
     refine ⟨Spec.map (CommRingCat.ofHom (evalRingHom (0:Γ(X,U.val)))) z,?_⟩
-    exact (point_over (zero_in_infinityBaseChart U) z).trans (congrArg (infinitySection X) hz)
+    exact (square_apply (zero_in_infinityBaseChart U) z).trans (congrArg (infinitySection X) hz)
 
 abbrev exceptionalBaseMap : exceptional J ⟶ X := exceptionalToOldCenter I ≫ I.subschemeι
 
@@ -58,7 +53,7 @@ theorem completionChart_range (U : X.affineOpens) :
     range_of_pullback_square (infinityReesChart_square I U)]
   change projection J (divisorInBlowup J e) ∈ Set.range (infinityBaseChart U) ↔ exceptionalBaseMap I e ∈ U.val
   have h : projection J (divisorInBlowup J e) = infinitySection X (exceptionalBaseMap I e) :=
-    point_over (f := divisorInBlowup J) (g := projection J) (h := exceptionalBaseMap I) (j := infinitySection X)
+    square_apply (f := divisorInBlowup J) (g := projection J) (h := exceptionalBaseMap I) (j := infinitySection X)
       ((exceptionalToOldCenter_over I).trans (Category.assoc ..).symm) e
   rw [h,section_in_base_chart]
 

@@ -39,6 +39,23 @@ theorem strictSpatial_ker :
     (show Function.Surjective (spatialChartEquiv I a).toRingHom from (spatialChartEquiv I a).surjective),Polynomial.ker_evalRingHom]
   simp
 
+/-- The actual closed embedding has the saturated inverse-image ideal:
+membership in its kernel means that a power of the exceptional equation
+takes the element into the original fibre ideal. -/
+theorem strictSpatial_saturated_kernel (b : B) :
+    strictSpatialQuotient I a b = 0 ↔ ∃ n : ℕ,
+      (algebraMap R[X] B (C a.val)) ^ n * b ∈ Ideal.span ({algebraMap R[X] B X} : Set B) := by
+  change (spatialChartEquiv I a b).eval 0 = 0 ↔ _
+  rw [←transverse_mem_iff,←strict_saturation]
+  apply exists_congr
+  intro n
+  rw [Ideal.mem_span_singleton,Ideal.mem_span_singleton,← map_dvd_iff (spatialChartEquiv I a)]
+  rw [map_mul,map_pow,spatial_total_equation]
+  have h : spatialChartEquiv I a (algebraMap R[X] B (C a.val)) =
+      C (algebraMap R A a.val) :=
+    (spatialMap_base I a (C a.val)).trans (spatialTimeMap_C I a a.val)
+  rw [h]
+
 theorem strictSpatial_square :
     chartInclusion I a ≫ affineStrictInclusion I =
       Spec.map (CommRingCat.ofHom (strictSpatialQuotient I a)) ≫

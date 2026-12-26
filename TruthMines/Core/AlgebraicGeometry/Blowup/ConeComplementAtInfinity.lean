@@ -21,12 +21,12 @@ local notation "J" => I.map (infinitySection X)
 abbrev toOriginal : infinityBlowup I ⟶ X :=
   projection J ≫ ProjectiveSpace.overProjection _ _ X.toSpecΓ
 
-private theorem deformation_original :
+@[reassoc] theorem deformation_original :
     extendedDeformationInInfinity I ≫ toOriginal I = globalToOriginal I := by
   rw [toOriginal,←Category.assoc,extendedDeformationInInfinity_over,Category.assoc,
     infinityChart_over,relativeTime_over]
 
-private theorem strict_original :
+@[reassoc] theorem strict_original :
     strictInInfinity I ≫ toOriginal I = projection I := by
   rw [toOriginal,←Category.assoc,strictInInfinity_over,Category.assoc,infinitySection_over,
     Category.comp_id]
@@ -48,7 +48,7 @@ private theorem deformation_on_strict_base_chart (U : X.affineOpens)
   change globalToOriginal I d ∈ Set.range U.val.ι
   exact (deformation_over_strict_point I d _ h) ▸ H
 
-private theorem square_apply {A B C D : Scheme.{u}} {f : A ⟶ B} {g : B ⟶ D}
+theorem square_apply {A B C D : Scheme.{u}} {f : A ⟶ B} {g : B ⟶ D}
     {h : A ⟶ C} {j : C ⟶ D} (e : f ≫ g = h ≫ j) (a : A) :
     g (f a) = j (h a) :=
   (Scheme.Hom.comp_apply f g a).symm.trans
@@ -162,6 +162,10 @@ def exceptionalComplementIso :
         (exceptional J).Opens) :=
   IsOpenImmersion.isoOfRangeEq (coneInExceptional I) (Scheme.Opens.ι _)
     (by simpa using coneInExceptional_range I)
+
+@[reassoc (attr := simp)] theorem exceptionalComplementIso_ι :
+    (exceptionalComplementIso I).hom ≫ Scheme.Opens.ι _ = coneInExceptional I :=
+  IsOpenImmersion.isoOfRangeEq_hom_fac ..
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.TimeChart
 end

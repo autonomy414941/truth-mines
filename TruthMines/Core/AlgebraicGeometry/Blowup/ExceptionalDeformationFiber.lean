@@ -73,7 +73,7 @@ def coneInExceptional :
       rw [Scheme.Hom.ker_comp,Scheme.IdealSheafData.le_map_iff_comap_le]
       exact (exceptional_on_deformation I).le)
 
-private theorem coneInExceptional_over :
+@[reassoc] theorem coneInExceptional_over :
     coneInExceptional I ≫ divisorInBlowup (I.map (infinitySection X)) =
       globalConeInclusion I ≫ extendedDeformationInInfinity I := by
   unfold coneInExceptional
