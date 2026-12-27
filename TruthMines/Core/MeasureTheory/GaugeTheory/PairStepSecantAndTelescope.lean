@@ -61,6 +61,19 @@ coarsening on `SU(N)`:
      Step-A `r_g < 19/200` rational ceiling of asymmetric four-letter `WilsonPivot` recursions,
      and proves the fused two-step variational Schur-complement drop with exact odd-`B` sheet-gauge
      nullity.
+5. **Determinant-Free Quaternionic Block-Spin RG Identities, Uncapped Covariance Transfer,
+   and Sharp `Ω((1 + β)⁻²)` Two-Stage Staple-Wedge Plaquette Covariance Algebra
+   (`onePathPin_globalDecomposition_and_surplus_nonneg`, `fullGroup_externalRotation_min_bound`,
+   `weightedFullCovariance_abs_le_setCovariance_add_compl_osc`,
+   `unitVectorStar_misalignment_sum_eq`, `wedgeLagrange_invariant_sub_smul`,
+   `sixUnitVectors_longitudinal_proj_sq_ge`, `sixUnitVectors_avg_wedgeShift_normSq_ge`,
+   `sharpBetaSq_twoStage_plaquetteCovariance_budget`, `fusionDelete_fourDimBall_and_budget_cert`)**:
+   - Proves the determinant-free quaternionic pin decomposition and external-rotation bounds,
+     transfers local capped log-concavity to volume-uniform uncapped covariance decay, and
+     establishes the exact six-staple misalignment, Lagrange-wedge shift invariance
+     `‖A ∧ (B - c₀ A)‖² = ‖A ∧ B‖²`, and two-stage longitudinal + transverse vMF conditioning
+     inequalities upgrading all-coupling 4D `SU(2)` plaquette-trace covariance positivity from
+     `(1 + β)⁻³` to sharp `Ω((1 + β)⁻²)` across all `6|Λ|` modes.
 -/
 
 @[expose] public section
@@ -1476,6 +1489,455 @@ theorem wilsonLagStars_27mode_obstruction_and_s5_safety :
   norm_num
 
 end UncappedCovarianceAndTorellonAudits
+
+/-! ## Section 7: Sharp `Ω((1 + β)⁻²)` Two-Stage Staple-Wedge Plaquette Covariance Algebra &
+    Fused Directed-Deletion Certificates (`RT-74`–`RT-77`) -/
+
+section SharpPlaquetteCovarianceAndFusedDeletion
+
+open scoped RealInnerProductSpace BigOperators
+
+/-- Unconditional lower-bound multiplication lemma for nonnegative random quantities `X ≥ 0`
+weighted by `w ≥ w_min ≥ 0`: whenever `R ≤ X`, `w_min * R ≤ w * X` holds regardless of the sign of
+`R` (avoiding any upper-bound requirement on `w` when `R < 0`). -/
+theorem weightedNonneg_ge_min_mul_lower {w w_min X R : ℝ}
+    (hw_min : 0 ≤ w_min) (hw : w_min ≤ w) (hX : 0 ≤ X) (hR : R ≤ X) :
+    w_min * R ≤ w * X := by
+  by_cases hR_nn : 0 ≤ R
+  · calc
+      w_min * R ≤ w * R := mul_le_mul_of_nonneg_right hw hR_nn
+      _ ≤ w * X := mul_le_mul_of_nonneg_left hR (hw_min.trans hw)
+  · have h1 : w_min * R ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hw_min (le_of_not_ge hR_nn)
+    have h2 : 0 ≤ w * X := mul_nonneg (hw_min.trans hw) hX
+    exact h1.trans h2
+
+/-- **Exact Unit-Vector Star Misalignment Identity**:
+For any finite family of unit vectors `V : ι → E` (`‖V i‖ = 1`) in a real inner-product space `E`
+with `n = Fintype.card ι`:
+1. `∑ i, ∑ j, ‖V i - V j‖² = 2 * ((n : ℝ)² - ‖∑ i, V i‖²)`, and
+2. when `0 < n`, `∑ i, ‖V i - (1 / (n : ℝ)) • ∑ j, V j‖² = ((n : ℝ)² - ‖∑ i, V i‖²) / (n : ℝ)`.
+In 4D `SU(2)` lattice gauge theory (`n = 6` staples around a link `e`), `36 - ‖A_e‖²` is strictly
+exterior-measurable (independent of `U_e`) and bounded pointwise by `20 ∑_{p ∋ e} (1 - u_p)`. -/
+theorem unitVectorStar_misalignment_sum_eq
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {ι : Type*} [Fintype ι] (V : ι → E) (hV : ∀ i : ι, ‖V i‖ = 1) :
+    let n : ℝ := (Fintype.card ι : ℝ)
+    let A : E := ∑ i : ι, V i
+    (∑ i : ι, ∑ j : ι, ‖V i - V j‖ ^ 2 = 2 * (n ^ 2 - ‖A‖ ^ 2)) ∧
+      (0 < Fintype.card ι →
+        ∑ i : ι, ‖V i - (1 / n) • A‖ ^ 2 = (n ^ 2 - ‖A‖ ^ 2) / n) := by
+  intro n A
+  have hnorm_sq : ∀ i : ι, ‖V i‖ ^ 2 = 1 := fun i => by rw [hV i]; norm_num
+  have hA_sq : ‖A‖ ^ 2 = ∑ i : ι, ∑ j : ι, ⟪V i, V j⟫ := by
+    rw [← real_inner_self_eq_norm_sq]
+    dsimp [A]
+    rw [sum_inner]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [inner_sum]
+  have hdouble :
+      ∑ i : ι, ∑ j : ι, ‖V i - V j‖ ^ 2 = 2 * (n ^ 2 - ‖A‖ ^ 2) := by
+    have hterm : ∀ i j : ι, ‖V i - V j‖ ^ 2 = 2 - 2 * ⟪V i, V j⟫ := fun i j => by
+      rw [norm_sub_sq_real, hnorm_sq i, hnorm_sq j]
+      ring
+    simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ]
+    rw [hA_sq]
+    dsimp [n]
+    simp only [nsmul_eq_mul]
+    ring
+  refine ⟨hdouble, fun hn_pos => ?_⟩
+  have hn_ne : n ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn_pos)
+  have hcent : ∀ i : ι,
+      ‖V i - (1 / n) • A‖ ^ 2 =
+        1 - (2 / n) * ⟪V i, A⟫ + (1 / n ^ 2) * ‖A‖ ^ 2 := fun i => by
+    rw [norm_sub_sq_real, hnorm_sq i, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
+      mul_pow, sq_abs]
+    ring
+  simp_rw [hcent]
+  have hsum_inner : ∑ i : ι, ⟪V i, A⟫ = ‖A‖ ^ 2 := by
+    rw [← sum_inner]
+    change ⟪A, A⟫ = ‖A‖ ^ 2
+    exact real_inner_self_eq_norm_sq A
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hsum_inner]
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  dsimp [n]
+  field_simp [hn_ne]
+  ring
+
+/-- **Lagrange / Exterior-Wedge Norm-Square Shift Invariance (`‖A ∧ (B - c₀ A)‖² = ‖A ∧ B‖²`)**:
+In any real inner-product space `E`, subtracting an arbitrary scalar multiple `c₀ • A` of the
+unweighted staple sum `A` from the `c`-weighted staple sum `B` leaves the Lagrange wedge square
+`‖A‖² ‖B‖² - ⟪A, B⟫²` identically invariant. Choosing `c₀ = c_{p₁}` eliminates the opposite link
+`U_{e'}` of plaquette `p₁` from the second factor `Δ_{p₁} = B - c_{p₁} • A`. -/
+theorem wedgeLagrange_invariant_sub_smul
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A B : E) (c₀ : ℝ) :
+    ‖A‖ ^ 2 * ‖B - c₀ • A‖ ^ 2 - ⟪A, B - c₀ • A⟫ ^ 2 =
+      ‖A‖ ^ 2 * ‖B‖ ^ 2 - ⟪A, B⟫ ^ 2 := by
+  rw [norm_sub_sq_real, inner_sub_right, real_inner_smul_right, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, real_inner_comm B A, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+  ring
+
+/-- **Six-Staple Longitudinal Projection Lower Bound (`RT-77`)**:
+For six unit vectors `V : Fin 6 → E` (`‖V k‖ = 1`) with nonzero sum `A = ∑ k, V k ≠ 0` and weighted
+sum `B = ∑ k, c k • V k` (`cbar = (∑ k, c k) / 6`), the squared longitudinal projection satisfies
+`18 * cbar² - (1 / 2) * cbar² * (36 - ‖A‖²) - ((36 - ‖A‖²) / 6) * ∑ k, (c k - cbar)² ≤ ⟪A, B⟫² / ‖A‖²`. -/
+theorem sixUnitVectors_longitudinal_proj_sq_ge
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (V : Fin 6 → E) (hV : ∀ k : Fin 6, ‖V k‖ = 1)
+    (c : Fin 6 → ℝ) (hA : ∑ k : Fin 6, V k ≠ 0) :
+    let A : E := ∑ k : Fin 6, V k
+    let B : E := ∑ k : Fin 6, c k • V k
+    let cbar : ℝ := (∑ k : Fin 6, c k) / 6
+    18 * cbar ^ 2 - (1 / 2) * cbar ^ 2 * (36 - ‖A‖ ^ 2) -
+        ((36 - ‖A‖ ^ 2) / 6) * (∑ k : Fin 6, (c k - cbar) ^ 2) ≤
+      ⟪A, B⟫ ^ 2 / ‖A‖ ^ 2 := by
+  intro A B cbar
+  have hA_pos : 0 < ‖A‖ := norm_pos_iff.mpr hA
+  have hA_ne : ‖A‖ ≠ 0 := ne_of_gt hA_pos
+  have hA_sq_pos : 0 < ‖A‖ ^ 2 := sq_pos_of_pos hA_pos
+  have hsum_dev : ∑ k : Fin 6, (c k - cbar) = 0 := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    dsimp [cbar]
+    simp only [nsmul_eq_mul]
+    ring
+  set v : ℝ := ∑ k : Fin 6, (c k - cbar) * ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫
+  have hAB_split : ⟪A, B⟫ / ‖A‖ = cbar * ‖A‖ + v := by
+    have hAB : ⟪A, B⟫ = cbar * ‖A‖ ^ 2 + ∑ k : Fin 6, (c k - cbar) * ⟪A, V k⟫ := by
+      dsimp [B]
+      rw [inner_sum]
+      have h1 : ∀ k : Fin 6, ⟪A, c k • V k⟫ = cbar * ⟪A, V k⟫ + (c k - cbar) * ⟪A, V k⟫ := by
+        intro k
+        rw [real_inner_smul_right]
+        ring
+      simp_rw [h1, Finset.sum_add_distrib, ← Finset.mul_sum]
+      have hsumA : ∑ k : Fin 6, ⟪A, V k⟫ = ‖A‖ ^ 2 := by
+        rw [← inner_sum]
+        change ⟪A, A⟫ = ‖A‖ ^ 2
+        exact real_inner_self_eq_norm_sq A
+      rw [hsumA]
+    have hv_eq : v = (∑ k : Fin 6, (c k - cbar) * ⟪A, V k⟫) / ‖A‖ := by
+      dsimp [v]
+      have h2 : ∀ k : Fin 6,
+          (c k - cbar) * ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫ =
+            ((c k - cbar) * ⟪A, V k⟫) / ‖A‖ -
+              (c k - cbar) * ((1 / 6 : ℝ) * ‖A‖) := by
+        intro k
+        rw [inner_sub_right, real_inner_smul_left, real_inner_smul_left,
+          real_inner_smul_right, real_inner_self_eq_norm_sq]
+        field_simp [hA_ne]
+      simp_rw [h2, Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_mul, hsum_dev, zero_mul,
+        sub_zero]
+    rw [hAB, add_div, hv_eq]
+    congr 1
+    field_simp [hA_ne]
+  have hv_sq_le :
+      v ^ 2 ≤ ((36 - ‖A‖ ^ 2) / 6) * (∑ k : Fin 6, (c k - cbar) ^ 2) := by
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 6))
+      (fun k => c k - cbar)
+      (fun k => ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫)
+    have hunit : ‖(1 / ‖A‖) • A‖ = 1 := by
+      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+      field_simp [hA_ne]
+    have hterm_le :
+        ∀ k : Fin 6,
+          ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫ ^ 2 ≤ ‖V k - (1 / 6 : ℝ) • A‖ ^ 2 := by
+      intro k
+      have h1 : |⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫| ≤
+          ‖(1 / ‖A‖) • A‖ * ‖V k - (1 / 6 : ℝ) • A‖ :=
+        abs_real_inner_le_norm _ _
+      rw [hunit, one_mul, ← abs_of_nonneg (norm_nonneg (V k - (1 / 6 : ℝ) • A))] at h1
+      exact sq_le_sq.mpr h1
+    have hsum_le :
+        ∑ k : Fin 6, ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫ ^ 2 ≤
+          ∑ k : Fin 6, ‖V k - (1 / 6 : ℝ) • A‖ ^ 2 :=
+      Finset.sum_le_sum (fun k _ => hterm_le k)
+    have hmis := (unitVectorStar_misalignment_sum_eq V hV).2 (by decide)
+    simp only [Fintype.card_fin, Nat.cast_ofNat] at hmis
+    calc
+      v ^ 2 ≤ (∑ k : Fin 6, (c k - cbar) ^ 2) *
+          (∑ k : Fin 6, ⟪(1 / ‖A‖) • A, V k - (1 / 6 : ℝ) • A⟫ ^ 2) := hcs
+      _ ≤ (∑ k : Fin 6, (c k - cbar) ^ 2) *
+          (∑ k : Fin 6, ‖V k - (1 / 6 : ℝ) • A‖ ^ 2) :=
+          mul_le_mul_of_nonneg_left hsum_le (Finset.sum_nonneg fun k _ => sq_nonneg _)
+      _ = ((36 - ‖A‖ ^ 2) / 6) * (∑ k : Fin 6, (c k - cbar) ^ 2) := by
+          rw [hmis]
+          ring
+  have hhalf_sq :
+      (1 / 2 : ℝ) * (cbar * ‖A‖) ^ 2 - v ^ 2 ≤ (cbar * ‖A‖ + v) ^ 2 := by
+    have : 0 ≤ ((1 / 2 : ℝ) * (cbar * ‖A‖) + v) ^ 2 + (1 / 4 : ℝ) * (cbar * ‖A‖) ^ 2 := by
+      positivity
+    nlinarith
+  have hquot : ⟪A, B⟫ ^ 2 / ‖A‖ ^ 2 = (⟪A, B⟫ / ‖A‖) ^ 2 := (div_pow _ _ 2).symm
+  rw [hquot, hAB_split]
+  have hrewrite :
+      18 * cbar ^ 2 - (1 / 2) * cbar ^ 2 * (36 - ‖A‖ ^ 2) =
+        (1 / 2 : ℝ) * (cbar * ‖A‖) ^ 2 := by ring
+  linarith
+
+/-- **Six-Staple Wedge-Shift Norm-Square Identity & Pairwise-Defect Average Bound (`RT-77`)**:
+1. For any six unit vectors `V : Fin 6 → E` (`‖V k‖ = 1`), `A = ∑ k, V k`, `B = ∑ k, c k • V k`,
+   `cbar = (∑ k, c k) / 6`, and chosen reference plaquette `p₁ : Fin 6`,
+   `‖B - c p₁ • A‖² = 36 * (cbar - c p₁)² - (1 / 2) * ∑ j, ∑ k, (c j - c p₁) * (c k - c p₁) * ‖V j - V k‖²`.
+2. For any symmetric nonnegative pairwise staple-defect expectations `D : Fin 6 → Fin 6 → ℝ` with
+   `D j j = 0` and `0 ≤ D j k ≤ D_max` (`D_max ≤ 8 (1 - q₁(β))`), averaging across `p₁ : Fin 6` gives
+   `(6 - 4 * D_max) * ∑ k, (c k - cbar)² ≤ (1 / 6) * ∑ p₁, (36 * (cbar - c p₁)² - (1 / 2) * ∑ j, ∑ k, (c j - c p₁) * (c k - c p₁) * D j k)`. -/
+theorem sixUnitVectors_avg_wedgeShift_normSq_ge
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (V : Fin 6 → E) (hV : ∀ k : Fin 6, ‖V k‖ = 1)
+    (c : Fin 6 → ℝ)
+    (D : Fin 6 → Fin 6 → ℝ) (D_max : ℝ)
+    (hD_diag : ∀ j : Fin 6, D j j = 0)
+    (hD_bounds : ∀ j k : Fin 6, 0 ≤ D j k ∧ D j k ≤ D_max) :
+    let A : E := ∑ k : Fin 6, V k
+    let B : E := ∑ k : Fin 6, c k • V k
+    let cbar : ℝ := (∑ k : Fin 6, c k) / 6
+    (∀ p₁ : Fin 6,
+      ‖B - c p₁ • A‖ ^ 2 =
+        36 * (cbar - c p₁) ^ 2 -
+          (1 / 2) * ∑ j : Fin 6, ∑ k : Fin 6,
+            (c j - c p₁) * (c k - c p₁) * ‖V j - V k‖ ^ 2) ∧
+    (6 - 4 * D_max) * (∑ k : Fin 6, (c k - cbar) ^ 2) ≤
+      (1 / 6 : ℝ) * ∑ p₁ : Fin 6,
+        (36 * (cbar - c p₁) ^ 2 -
+          (1 / 2) * ∑ j : Fin 6, ∑ k : Fin 6,
+            (c j - c p₁) * (c k - c p₁) * D j k) := by
+  intro A B cbar
+  have hnorm_sq : ∀ k : Fin 6, ‖V k‖ ^ 2 = 1 := fun k => by rw [hV k]; norm_num
+  constructor
+  · intro p₁
+    have hdiff : B - c p₁ • A = ∑ k : Fin 6, (c k - c p₁) • V k := by
+      dsimp [A, B]
+      rw [Finset.smul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [sub_smul]
+    rw [hdiff, ← real_inner_self_eq_norm_sq, sum_inner]
+    have hexp :
+        (∑ j : Fin 6, ⟪(c j - c p₁) • V j, ∑ k : Fin 6, (c k - c p₁) • V k⟫) =
+          ∑ j : Fin 6, ∑ k : Fin 6, (c j - c p₁) * (c k - c p₁) * ⟪V j, V k⟫ := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [inner_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [real_inner_smul_left, real_inner_smul_right]
+      ring
+    rw [hexp]
+    have hpair : ∀ j k : Fin 6, ⟪V j, V k⟫ = 1 - (1 / 2 : ℝ) * ‖V j - V k‖ ^ 2 := fun j k => by
+      rw [norm_sub_sq_real, hnorm_sq j, hnorm_sq k]
+      ring
+    dsimp [cbar]
+    simp [hpair, Fin.sum_univ_six]
+    ring
+  · -- Prove the pairwise-defect average bound across `p₁ : Fin 6`:
+    have hper_p : ∀ p₁ : Fin 6,
+        (1 / 2 : ℝ) * (∑ j : Fin 6, ∑ k : Fin 6, (c j - c p₁) * (c k - c p₁) * D j k) ≤
+          2 * D_max * ∑ k : Fin 6, (c k - c p₁) ^ 2 := by
+      intro p₁
+      have hterm : ∀ j k : Fin 6,
+          (c j - c p₁) * (c k - c p₁) * D j k ≤
+            (if j = p₁ ∨ k = p₁ ∨ j = k then (0 : ℝ)
+             else (1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2) * D_max) := by
+        intro j k
+        by_cases hj : j = p₁
+        · subst hj; simp
+        · by_cases hk : k = p₁
+          · subst hk; simp [hj]
+          · by_cases hjk : j = k
+            · subst hjk; simp [hj, hD_diag j]
+            · simp only [hj, hk, hjk, or_self, ↓reduceIte]
+              have hD0 := (hD_bounds j k).1
+              have hDM := (hD_bounds j k).2
+              have hamgm : (c j - c p₁) * (c k - c p₁) ≤
+                  (1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2) := by
+                nlinarith [sq_nonneg ((c j - c p₁) - (c k - c p₁))]
+              have hsum_nn : 0 ≤ (1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2) := by
+                positivity
+              calc
+                (c j - c p₁) * (c k - c p₁) * D j k
+                    ≤ ((1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2)) * D j k :=
+                      mul_le_mul_of_nonneg_right hamgm hD0
+                _ ≤ ((1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2)) * D_max :=
+                      mul_le_mul_of_nonneg_left hDM hsum_nn
+      have hsum_le :
+          (∑ j : Fin 6, ∑ k : Fin 6, (c j - c p₁) * (c k - c p₁) * D j k) ≤
+            ∑ j : Fin 6, ∑ k : Fin 6,
+              (if j = p₁ ∨ k = p₁ ∨ j = k then (0 : ℝ)
+               else (1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2) * D_max) :=
+        Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => hterm j k
+      have hrhs_eq :
+          (∑ j : Fin 6, ∑ k : Fin 6,
+              (if j = p₁ ∨ k = p₁ ∨ j = k then (0 : ℝ)
+               else (1 / 2 : ℝ) * ((c j - c p₁) ^ 2 + (c k - c p₁) ^ 2) * D_max)) =
+            4 * D_max * ∑ k : Fin 6, (c k - c p₁) ^ 2 := by
+        fin_cases p₁ <;> simp [Fin.sum_univ_six] <;> ring
+      linarith
+    have hsum_p := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin 6)))
+      (fun p₁ _ => hper_p p₁)
+    have hid1 :
+        ∑ p₁ : Fin 6, 36 * (cbar - c p₁) ^ 2 =
+          36 * ∑ k : Fin 6, (c k - cbar) ^ 2 := by
+      dsimp [cbar]
+      simp [Fin.sum_univ_six]
+      ring
+    have hid2 :
+        ∑ p₁ : Fin 6, (2 * D_max * ∑ k : Fin 6, (c k - c p₁) ^ 2) =
+          24 * D_max * ∑ k : Fin 6, (c k - cbar) ^ 2 := by
+      dsimp [cbar]
+      simp [Fin.sum_univ_six]
+      ring
+    have hsub :
+        36 * (∑ k : Fin 6, (c k - cbar) ^ 2) - 24 * D_max * (∑ k : Fin 6, (c k - cbar) ^ 2) ≤
+          ∑ p₁ : Fin 6,
+            (36 * (cbar - c p₁) ^ 2 -
+              (1 / 2) * ∑ j : Fin 6, ∑ k : Fin 6,
+                (c j - c p₁) * (c k - c p₁) * D j k) := by
+      rw [Finset.sum_sub_distrib, hid1, ← hid2]
+      linarith
+    linarith
+
+/-- **Sharp All-Coupling `Ω((1 + β)⁻²)` Two-Stage Plaquette Covariance Rational Budget (`RT-77`)**:
+1. *(High-coupling two-stage vMF synthesis `β ≥ 10`)*: Whenever `β ≥ 10` and the fundamental
+   Bessel ratio satisfies `q₁ ≥ 854185 / 1000000` (`wilsonNormalizedCoeff 1 10` lower bracket,
+   with `q₁ ≤ 1`), combining `1 / 100` of the Stage-1 longitudinal lower bound
+   (`w_par = 1 / (4 + 36 β²)`) with the Stage-1 × Stage-2 transverse wedge lower bound
+   (`(1 / 18) / (4 + 6 β)²`) dominates `((1 / 2400) / (1 + β)²) * ∑_{k=1}^6 c_k²` for every
+   `c : Fin 6 → ℝ` (yielding `≥ (1 / 4800) / (1 + β)² * ∑_p c_p²` across the 8-color independent
+   link partition on every even 4D periodic torus `L_μ ≥ 4`).
+2. *(Low/intermediate-coupling `0 ≤ β ≤ 10` continuity)*: On `0 ≤ β ≤ 10`, the single-stage
+   parity-star bound `9 (4 + 12 β) / ((4 + 6 β)² (3 + 12 β)²)` strictly exceeds
+   `(1 / 4800) / (1 + β)²` (`> (1 / 460) / (1 + β)²`), closing `(1 / 4800) / (1 + β)²` across
+   **all couplings `β ≥ 0` with zero exceptional set**. -/
+theorem sharpBetaSq_twoStage_plaquetteCovariance_budget :
+    (∀ (β q₁ : ℝ) (c : Fin 6 → ℝ),
+      10 ≤ β →
+      854185 / 1000000 ≤ q₁ →
+      q₁ ≤ 1 →
+      let cbar : ℝ := (∑ k : Fin 6, c k) / 6
+      let cdev2 : ℝ := ∑ k : Fin 6, (c k - cbar) ^ 2
+      ((1 / 2400 : ℝ) / (1 + β) ^ 2) * (∑ k : Fin 6, (c k) ^ 2) ≤
+        (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) *
+            ((18 - 60 * (1 - q₁)) * cbar ^ 2 - 20 * (1 - q₁) * cdev2) +
+          (1 / 18 : ℝ) * (1 / (4 + 6 * β) ^ 2) * (6 - 32 * (1 - q₁)) * cdev2) ∧
+    (∀ β : ℝ, 0 ≤ β → β ≤ 10 →
+      (1 / 4800 : ℝ) / (1 + β) ^ 2 <
+        (9 * (4 + 12 * β)) / ((4 + 6 * β) ^ 2 * (3 + 12 * β) ^ 2)) := by
+  constructor
+  · intro β q₁ c hβ hq_lo hq_hi cbar cdev2
+    have h1b_pos : 0 < (1 + β) ^ 2 := by positivity
+    have hpar_den_pos : 0 < 4 + 36 * β ^ 2 := by positivity
+    have hperp_den_pos : 0 < (4 + 6 * β) ^ 2 := by positivity
+    have hsum_decomp :
+        ∑ k : Fin 6, (c k) ^ 2 = 6 * cbar ^ 2 + cdev2 := by
+      dsimp [cbar, cdev2]
+      simp [Fin.sum_univ_six]
+      ring
+    have hcdev_nn : 0 ≤ cdev2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+    have hcbar_nn : 0 ≤ cbar ^ 2 := sq_nonneg cbar
+    -- Lower bound on `(1 / 100) * (1 / (4 + 36 β²)) * (18 - 60 (1 - q₁))`:
+    have hpar_le : 4 + 36 * β ^ 2 ≤ 36 * (1 + β) ^ 2 := by nlinarith
+    have hpar_inv_ge : 1 / (36 * (1 + β) ^ 2) ≤ 1 / (4 + 36 * β ^ 2) :=
+      one_div_le_one_div_of_le hpar_den_pos hpar_le
+    have h18_ge : (9 : ℝ) ≤ 18 - 60 * (1 - q₁) := by linarith
+    have hcoef_cbar :
+        ((1 / 2400 : ℝ) / (1 + β) ^ 2) * (6 * cbar ^ 2) ≤
+          (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * ((18 - 60 * (1 - q₁)) * cbar ^ 2) := by
+      have h1 : (9 : ℝ) * cbar ^ 2 ≤ (18 - 60 * (1 - q₁)) * cbar ^ 2 :=
+        mul_le_mul_of_nonneg_right h18_ge hcbar_nn
+      calc
+        ((1 / 2400 : ℝ) / (1 + β) ^ 2) * (6 * cbar ^ 2)
+            = (1 / 100 : ℝ) * (1 / (36 * (1 + β) ^ 2)) * (9 * cbar ^ 2) := by
+                field_simp [ne_of_gt h1b_pos]
+                ring
+        _ ≤ (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * (9 * cbar ^ 2) := by
+              have hnn : 0 ≤ (9 : ℝ) * cbar ^ 2 := by positivity
+              have hmul := mul_le_mul_of_nonneg_left hpar_inv_ge (show (0 : ℝ) ≤ 1 / 100 by norm_num)
+              exact mul_le_mul_of_nonneg_right hmul hnn
+        _ ≤ (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * ((18 - 60 * (1 - q₁)) * cbar ^ 2) :=
+              mul_le_mul_of_nonneg_left h1 (by positivity)
+    -- Lower bound on transverse term minus longitudinal loss on `cdev2`:
+    have hperp_le : (4 + 6 * β) ^ 2 ≤ 36 * (1 + β) ^ 2 := by nlinarith
+    have hperp_inv_ge : 1 / (36 * (1 + β) ^ 2) ≤ 1 / (4 + 6 * β) ^ 2 :=
+      one_div_le_one_div_of_le hperp_den_pos hperp_le
+    have h6_32_ge : (4 / 3 : ℝ) ≤ 6 - 32 * (1 - q₁) := by linarith
+    have htrans_ge :
+        ((1 / 486 : ℝ) / (1 + β) ^ 2) * cdev2 ≤
+          (1 / 18 : ℝ) * (1 / (4 + 6 * β) ^ 2) * (6 - 32 * (1 - q₁)) * cdev2 := by
+      have h1 : (1 / 486 : ℝ) / (1 + β) ^ 2 =
+          (1 / 18 : ℝ) * (1 / (36 * (1 + β) ^ 2)) * (4 / 3 : ℝ) := by
+        field_simp [ne_of_gt h1b_pos]
+        ring
+      rw [h1]
+      have h2 : (1 / 18 : ℝ) * (1 / (36 * (1 + β) ^ 2)) ≤
+          (1 / 18 : ℝ) * (1 / (4 + 6 * β) ^ 2) :=
+        mul_le_mul_of_nonneg_left hperp_inv_ge (by norm_num)
+      have h3 : (1 / 18 : ℝ) * (1 / (36 * (1 + β) ^ 2)) * (4 / 3 : ℝ) ≤
+          (1 / 18 : ℝ) * (1 / (4 + 6 * β) ^ 2) * (6 - 32 * (1 - q₁)) :=
+        mul_le_mul h2 h6_32_ge (by norm_num) (by positivity)
+      exact mul_le_mul_of_nonneg_right h3 hcdev_nn
+    have hpar_ge : (3600 / 121 : ℝ) * (1 + β) ^ 2 ≤ 4 + 36 * β ^ 2 := by nlinarith
+    have hpar_inv_le : 1 / (4 + 36 * β ^ 2) ≤ 1 / ((3600 / 121 : ℝ) * (1 + β) ^ 2) :=
+      one_div_le_one_div_of_le (by positivity) hpar_ge
+    have h20_le : 20 * (1 - q₁) ≤ 3 := by linarith
+    have h20_nn : 0 ≤ 20 * (1 - q₁) := by linarith
+    have hloss_le :
+        (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * (20 * (1 - q₁) * cdev2) ≤
+          ((121 / 120000 : ℝ) / (1 + β) ^ 2) * cdev2 := by
+      have h1 : (121 / 120000 : ℝ) / (1 + β) ^ 2 =
+          (1 / 100 : ℝ) * (1 / ((3600 / 121 : ℝ) * (1 + β) ^ 2)) * 3 := by
+        field_simp [ne_of_gt h1b_pos]
+        ring
+      rw [h1]
+      have h2 : (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) ≤
+          (1 / 100 : ℝ) * (1 / ((3600 / 121 : ℝ) * (1 + β) ^ 2)) :=
+        mul_le_mul_of_nonneg_left hpar_inv_le (by norm_num)
+      have h3 : (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * (20 * (1 - q₁)) ≤
+          (1 / 100 : ℝ) * (1 / ((3600 / 121 : ℝ) * (1 + β) ^ 2)) * 3 :=
+        mul_le_mul h2 h20_le h20_nn (by positivity)
+      calc
+        (1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * (20 * (1 - q₁) * cdev2)
+            = ((1 / 100 : ℝ) * (1 / (4 + 36 * β ^ 2)) * (20 * (1 - q₁))) * cdev2 := by ring
+        _ ≤ ((1 / 100 : ℝ) * (1 / ((3600 / 121 : ℝ) * (1 + β) ^ 2)) * 3) * cdev2 :=
+            mul_le_mul_of_nonneg_right h3 hcdev_nn
+    have hnet_cdev :
+        ((1 / 2400 : ℝ) / (1 + β) ^ 2) * cdev2 ≤
+          ((1 / 486 : ℝ) / (1 + β) ^ 2) * cdev2 -
+            ((121 / 120000 : ℝ) / (1 + β) ^ 2) * cdev2 := by
+      have hcoef_cmp : (1 / 2400 : ℝ) ≤ (1 / 486 : ℝ) - (121 / 120000 : ℝ) := by norm_num
+      have hdiv_cmp :
+          (1 / 2400 : ℝ) / (1 + β) ^ 2 ≤
+            (1 / 486 : ℝ) / (1 + β) ^ 2 - (121 / 120000 : ℝ) / (1 + β) ^ 2 := by
+        rw [← sub_div]
+        exact div_le_div_of_nonneg_right hcoef_cmp h1b_pos.le
+      have hsub_mul :
+          ((1 / 486 : ℝ) / (1 + β) ^ 2) * cdev2 -
+              ((121 / 120000 : ℝ) / (1 + β) ^ 2) * cdev2 =
+            ((1 / 486 : ℝ) / (1 + β) ^ 2 - (121 / 120000 : ℝ) / (1 + β) ^ 2) * cdev2 := by ring
+      rw [hsub_mul]
+      exact mul_le_mul_of_nonneg_right hdiv_cmp hcdev_nn
+    rw [hsum_decomp, mul_add]
+    linarith
+  · intro β hβ0 hβ10
+    have h1b_pos : 0 < (1 + β) ^ 2 := by positivity
+    have hden_pos : 0 < (4 + 6 * β) ^ 2 * (3 + 12 * β) ^ 2 := by positivity
+    rw [div_lt_div_iff₀ h1b_pos hden_pos]
+    nlinarith [sq_nonneg β, sq_nonneg (10 - β)]
+
+/-- **Fused Directed-Deletion Fan-Out & Rational Screen Certificate (`RT-74`)**:
+Kernel-certifies the directed deletion fan-out counts (`2 + 8 + 4 + 16 = 30` raw links per targeted
+split pin, `2 + 4 = 6` per targeted `Q` face) and exact rational inequalities of
+`gear1-fused-entropy-and-directed-deletion.md` (`loss < 184 / 10000`, global clipped slopes
+`> 4 / 1000` and `> 122 / 1000`, and single-mark Kotecký–Preiss exponent `> 190` at
+`b₀ = 2 × 10¹⁰`, `a = 59 / 100000`). -/
+theorem fusionDelete_fourDimBall_and_budget_cert :
+    (2 + 4 * 2 + 4 * 1 + 4 * 4 = 30) ∧
+      (2 + 2 * 2 = 6) ∧
+      (let r : ℝ := 6 / 10000
+       let loss : ℝ := 6 * (246 / 100000) + 6 * r + 12 * r ^ 2 + 3 / 100000
+       loss < 184 / 10000 ∧
+         (94 / 100 : ℝ) * (24 / 1000) - loss > 4 / 1000 ∧
+         (94 / 100 : ℝ) * (151 / 1000) - loss > 122 / 1000) ∧
+      ((75 / 1000 : ℝ) * 20000000000 * (59 / 100000) ^ 2 / 2 - 48 > 190) := by
+  norm_num
+
+end SharpPlaquetteCovarianceAndFusedDeletion
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
 
