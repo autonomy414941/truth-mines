@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Probability.VonMisesFisher
+public import TruthMines.Core.Probability.VonMisesFisher.UniformSphere
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import TruthMines.Core.Geometry.QuaternionRotation
@@ -414,7 +414,9 @@ private theorem sunHaar_two_eq_map_ball4 :
 matrix convention used by the radial SU(2) construction. -/
 noncomputable def su2SphereCoordinate (g : SUN 2) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 :=
-  ⟨quatVecOfSU2 g, by simpa only [Metric.mem_sphere, dist_zero_right] using norm_quatVecOfSU2 g⟩
+  ⟨WithLp.toLp 2 ![(g.1 0 0).re, (g.1 0 1).im, (g.1 0 1).re, (g.1 0 0).im], by
+    rw [Metric.mem_sphere, dist_zero_right]
+    exact norm_quatVecOfSU2 g⟩
 
 theorem su2SphereCoordinate_apply (g : SUN 2) (i : Fin 4) :
     (su2SphereCoordinate g).1 i =
@@ -424,7 +426,15 @@ theorem continuous_su2SphereCoordinate : Continuous su2SphereCoordinate := by
   apply continuous_induced_rng.mpr
   change Continuous (fun g : SUN 2 => quatVecOfSU2 g)
   refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
-  fin_cases i <;> simp only [quatOfMat, Matrix.cons_val_zero, Matrix.cons_val_one] <;> fun_prop
+  have h00 : Continuous (fun g : SUN 2 => g.1 0 0) :=
+    (continuous_apply (0 : Fin 2)).comp ((continuous_apply (0 : Fin 2)).comp continuous_subtype_val)
+  have h01 : Continuous (fun g : SUN 2 => g.1 0 1) :=
+    (continuous_apply (1 : Fin 2)).comp ((continuous_apply (0 : Fin 2)).comp continuous_subtype_val)
+  fin_cases i
+  · exact Complex.continuous_re.comp h00
+  · exact Complex.continuous_im.comp h01
+  · exact Complex.continuous_re.comp h01
+  · exact Complex.continuous_im.comp h00
 
 private noncomputable def su2FromSphere
     (q : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) : SUN 2 :=
@@ -442,7 +452,7 @@ private theorem su2SphereCoordinate_fromSphere
     intro h
     simp [h] at hnorm
   apply Subtype.ext
-  apply WithLp.ext
+  apply WithLp.ofLp_injective 2
   funext i
   change quatOfMat (su2RadialProj q.1).1 i = q.1.ofLp i
   simp only [su2RadialProj, hne, ↓reduceDIte, hnorm, inv_one, one_smul]
@@ -490,7 +500,9 @@ theorem sunHaar_two_map_sphereCoordinate :
   have hC1 : (Measure.haarScalarFactor μ (sunHaar 2) : ℝ≥0∞) = 1 := by
     have hu := congrArg (fun m : Measure (SUN 2) => m Set.univ) hsmul
     simpa [hμ_univ, sunHaar_univ 2] using hu.symm
-  have he : μ = sunHaar 2 := by rw [hsmul, hC1, one_smul]
+  have he : μ = sunHaar 2 := calc
+    μ = (Measure.haarScalarFactor μ (sunHaar 2) : ℝ≥0∞) • sunHaar 2 := hsmul
+    _ = _ := by rw [hC1, one_smul]
   rw [← he, show μ = ν.map su2FromSphere by rfl,
     Measure.map_map continuous_su2SphereCoordinate.measurable measurable_su2FromSphere,
     show su2SphereCoordinate ∘ su2FromSphere = id by

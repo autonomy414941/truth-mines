@@ -151,7 +151,7 @@ theorem su2StapleObservable_eq_projection (A : Matrix (Fin 2) (Fin 2) ℂ)
   rw [PiLp.inner_apply, Fin.sum_univ_four]
   simp [su2StapleVector, su2SphereCoordinate_apply, Matrix.trace_fin_two,
     Matrix.mul_apply, Fin.sum_univ_two, h11, h10, g11, g10, Complex.mul_re]
-  <;> ring
+  ring
 
 theorem su2StapleVector_norm_sq (A : Matrix (Fin 2) (Fin 2) ℂ)
     (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) :
@@ -166,11 +166,11 @@ private theorem stapleVector_inv (V : SUN 2) :
     su2StapleVector (V⁻¹).1 = (su2SphereCoordinate V).1 := by
   obtain ⟨h11, h10⟩ := su2_entries_conj V
   have hstar : (V⁻¹).1 = V.1ᴴ := rfl
-  apply WithLp.ext
+  apply WithLp.ofLp_injective 2
   funext i
   rw [hstar]
   fin_cases i <;> simp [su2StapleVector, su2SphereCoordinate_apply,
-    Matrix.conjTranspose_apply, h11, h10]
+    Matrix.conjTranspose_apply, h10]
 
 theorem projection_mode_eq_halfTrace (V g : SUN 2) :
     projection 4 (su2SphereCoordinate V).1 (su2SphereCoordinate g) =
@@ -206,19 +206,20 @@ theorem su2_vmf_map_sphereCoordinate (t : ℝ) (V : SUN 2) :
     setIntegral_map hs (show AEStronglyMeasurable (fun x : S₃ => Real.exp (f x) /
       ∫ g : SUN 2, Real.exp ((f ∘ su2SphereCoordinate) g) ∂ν) _ from
       ((Real.continuous_exp.comp hf).div_const _).aestronglyMeasurable) hm.aemeasurable]
+  rfl
 
 private theorem sphere_projection_axis (g : SUN 2) :
     projection 4 (axis 4) (su2SphereCoordinate g) = halfTrace g := by
   obtain ⟨h11, _⟩ := su2_entries_conj g
   unfold projection axis halfTrace
   simp [EuclideanSpace.inner_single_left, su2SphereCoordinate_apply, Matrix.trace_fin_two, h11]
-  ring
 
 theorem partition_four_eq_stapleNormalizer (t : ℝ) :
     partition 4 t = stapleNormalizer t (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [partition, ← sunHaar_two_map_sphereCoordinate,
     mgf_map continuous_su2SphereCoordinate.measurable.aemeasurable
-      (continuous_projection 4 _).measurable,
+      (show AEStronglyMeasurable (fun x : S₃ => Real.exp (t * projection 4 (axis 4) x)) _ from
+        (Real.continuous_exp.comp (continuous_const.mul (continuous_projection 4 _))).aestronglyMeasurable),
     show projection 4 (axis 4) ∘ su2SphereCoordinate = halfTrace from
       funext sphere_projection_axis, mgf, stapleNormalizer_su2_one]
 
@@ -236,7 +237,8 @@ theorem modifiedBesselIReal_one_eq_existing {t : ℝ} (ht : 0 < t) :
   have h := partition_eq_modifiedBesselI 4 (by decide) ht
   norm_num [Real.Gamma_nat_eq_factorial] at h
   rw [partition_four_eq_stapleNormalizer, stapleNormalizer_su2_bessel t ht.ne'] at h
-  convert h using 1 <;> field_simp [ht.ne'] <;> ring
+  convert h using 1
+  field_simp [ht.ne']
 
 theorem modifiedBesselIReal_two_eq_existing {t : ℝ} (ht : 0 < t) :
     modifiedBesselIReal 2 t = modifiedBesselI 2 t := by

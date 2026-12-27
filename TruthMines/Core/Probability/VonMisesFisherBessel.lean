@@ -34,6 +34,34 @@ def modifiedBesselIReal (ν t : ℝ) : ℝ :=
   (t / 2) ^ ν * ∑' k : ℕ, (t^2 / 4)^k /
     ((k.factorial : ℝ) * Real.Gamma (ν + k + 1))
 
+
+/-- The defining Bessel series converges absolutely for any nonnegative real
+order, not only the integer and half-integer orders needed on spheres. -/
+theorem modifiedBesselSeries_summable {ν : ℝ} (hν : 0 ≤ ν) (t : ℝ) :
+    Summable (fun k : ℕ => (t^2/4)^k / ((k.factorial : ℝ) * Real.Gamma (ν+k+1))) := by
+  let a := Real.Gamma (ν+1)
+  have ha : 0 < a := Real.Gamma_pos_of_pos (by linarith : 0 < ν+1)
+  have hGamma (k : ℕ) : a ≤ Real.Gamma (ν+k+1) := by
+    induction k with
+    | zero => simp [a]
+    | succ k ih =>
+      rw [Nat.cast_succ, show ν+((k : ℝ)+1)+1 = (ν+k+1)+1 by ring,
+        Real.Gamma_add_one (by positivity : (ν+(k : ℝ)+1) ≠ 0)]
+      have hge : 1 ≤ ν+(k : ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hp : 0 ≤ Real.Gamma (ν+k+1) := le_trans ha.le ih
+      exact ih.trans (by simpa using mul_le_mul_of_nonneg_right hge hp)
+  have hp (k : ℕ) : 0 < Real.Gamma (ν+k+1) := ha.trans_le (hGamma k)
+  have hExp : Summable (fun k : ℕ => (t^2/4)^k / (k.factorial : ℝ)) := by
+    exact (NormedSpace.expSeries_div_hasSum_exp (t^2/4)).summable
+  refine Summable.of_nonneg_of_le (f := fun k : ℕ => a⁻¹ * ((t^2/4)^k / (k.factorial : ℝ)))
+    (fun k => by positivity) (fun k => ?_) (hExp.mul_left a⁻¹)
+  have hf : 0 < (k.factorial : ℝ) := by positivity
+  calc
+    _ ≤ (t^2/4)^k / ((k.factorial : ℝ) * a) :=
+      div_le_div_of_nonneg_left (by positivity) (mul_pos hf ha)
+        (mul_le_mul_of_nonneg_left (hGamma k) hf.le)
+    _ = _ := by field_simp [hf.ne', ha.ne']
+
 theorem axialMoment_odd (hn : 2 ≤ n) (k : ℕ) :
     axialMoment n (2*k+1) = 0 := by
   induction k with
@@ -63,7 +91,7 @@ private theorem evenCoefficient_rec (k : ℕ) :
   have h₁ : (2 * (k : ℝ) + 1) ≠ 0 := by positivity
   have h₂ : (2 * (k : ℝ) + 1 + 1) ≠ 0 := by positivity
   field_simp [hf, h₁, h₂]
-  linear_combination ((2 : ℝ)*(k+1)) * h
+  linear_combination (4 : ℝ) * h
 
 /-- Every normalized even moment has the exact gamma coefficient. -/
 theorem axialMoment_even_factorial (k : ℕ) :
@@ -82,10 +110,9 @@ theorem axialMoment_even_factorial (k : ℕ) :
     have hpos : 4 * ((k : ℝ)+1) * ((n : ℝ)/2+k) ≠ 0 := by positivity
     apply mul_left_cancel₀ hpos
     rw [h, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ,
-      show (n : ℝ)/2 + ((k+1 : ℕ):ℝ) = ((n : ℝ)/2+k)+1 by push_cast; ring,
+      show (n : ℝ)/2 + ((k : ℝ)+1) = ((n : ℝ)/2+k)+1 by ring,
       Real.Gamma_add_one hg.ne']
     field_simp [hG, hg.ne']
-    <;> ring
 
 private theorem bessel_even_term (k : ℕ) (t : ℝ) :
     axialMoment n (2*k) * (t^(2*k) / ((2*k).factorial : ℝ)) =
@@ -106,54 +133,71 @@ private theorem bessel_odd_derivative_term (k : ℕ) (t : ℝ) :
   have heq : axialMoment n (2*(k+1)) * (t^(2*k+1) / ((2*k+1).factorial : ℝ)) =
       ((2*k+2 : ℕ) : ℝ) * evenCoefficient n (k+1) * t^(2*k+1) := by
     unfold evenCoefficient
-    rw [show 2*(k+1) = (2*k+1)+1 by omega, Nat.factorial_succ, Nat.cast_mul]
-    have hn : ((2*k+1+1 : ℕ) : ℝ) ≠ 0 := by positivity
+    have hfac : (((2*(k+1)).factorial : ℕ) : ℝ) =
+        ((2*k+2 : ℕ) : ℝ) * ((2*k+1).factorial : ℝ) := by
+      rw [show 2*(k+1) = (2*k+1)+1 by omega, Nat.factorial_succ, Nat.cast_mul]
+    rw [hfac]
+    have hn : ((2*k+2 : ℕ) : ℝ) ≠ 0 := by positivity
     have hf : ((2*k+1).factorial : ℝ) ≠ 0 := by positivity
     field_simp [hn, hf]
-    <;> ring
-  rw [heq, he, pow_succ, pow_mul, pow_succ, div_pow, Nat.factorial_succ, Nat.cast_mul,
-    Nat.cast_succ, show (n : ℝ)/2 + ((k+1 : ℕ):ℝ) = (n : ℝ)/2+k+1 by push_cast; ring]
+  rw [heq, he, pow_succ (4 : ℝ) k, pow_succ t (2*k), pow_mul t 2 k, div_pow,
+    Nat.factorial_succ, Nat.cast_mul]
+  push_cast
+  rw [show (n : ℝ)/2 + ((k : ℝ)+1) = (n : ℝ)/2+k+1 by ring]
   have hf : (k.factorial : ℝ) ≠ 0 := by positivity
   have hG : Real.Gamma ((n : ℝ)/2+k+1) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   field_simp [hf, hG]
-  push_cast
   ring
+
+
+private theorem tsum_split_even_odd (F : ℕ → ℝ) (hF : Summable F) :
+    (∑' k, F k) = (∑' k : ℕ, F (2*k)) + ∑' k : ℕ, F (2*k+1) := by
+  have he : Summable (fun k : ℕ => F (2*k)) :=
+    hF.comp_injective (i := fun k : ℕ => 2*k) (by intro a b h; dsimp at h; omega)
+  have ho : Summable (fun k : ℕ => F (2*k+1)) :=
+    hF.comp_injective (i := fun k : ℕ => 2*k+1) (by intro a b h; dsimp at h; omega)
+  exact (tsum_even_add_odd he ho).symm
 
 theorem partition_bessel_series (hn : 2 ≤ n) (t : ℝ) :
     partition n t = Real.Gamma ((n : ℝ)/2) *
        ∑' k : ℕ, (t^2/4)^k / ((k.factorial : ℝ) * Real.Gamma ((n : ℝ)/2+k)) := by
+  let F := fun k : ℕ => axialMoment n k * (t^k / (k.factorial : ℝ))
   have h := moment_exp_hasSum n 0 t
   simp only [Nat.zero_add, pow_zero, one_mul] at h
-  change HasSum _ (partition n t) at h
-  have he := h.summable.comp_injective (f := fun k : ℕ => 2*k) (by intro a b hab; omega)
-  have ho := h.summable.comp_injective (f := fun k : ℕ => 2*k+1) (by intro a b hab; omega)
-  rw [← h.tsum_eq, ← tsum_even_add_odd he ho]
-  simp only [axialMoment_odd n hn, zero_mul, tsum_zero, add_zero, bessel_even_term, tsum_mul_left]
+  have hS : Summable F := h.summable
+  have hZ : partition n t = ∑' k, F k := h.tsum_eq.symm
+  have hE : (∑' k : ℕ, F (2*k)) =
+      Real.Gamma ((n : ℝ)/2) *
+        ∑' k : ℕ, (t^2/4)^k / ((k.factorial : ℝ) * Real.Gamma ((n : ℝ)/2+k)) := by
+    rw [← tsum_mul_left]
+    exact tsum_congr (fun k => bessel_even_term n k t)
+  have hO : (∑' k : ℕ, F (2*k+1)) = 0 := by
+    calc
+      _ = ∑' _ : ℕ, (0 : ℝ) := tsum_congr (fun k => by simp [F, axialMoment_odd n hn])
+      _ = 0 := tsum_zero
+  rw [hZ, tsum_split_even_odd F hS, hE, hO, add_zero]
 
 theorem partition_derivative_bessel_series (hn : 2 ≤ n) (t : ℝ) :
     deriv (partition n) t = (t/2) * Real.Gamma ((n : ℝ)/2) *
        ∑' k : ℕ, (t^2/4)^k / ((k.factorial : ℝ) * Real.Gamma ((n : ℝ)/2+k+1)) := by
+  let F := fun k : ℕ => axialMoment n (1+k) * (t^k / (k.factorial : ℝ))
   have h := moment_exp_hasSum n 1 t
   simp only [pow_one] at h
-  rw [← iteratedDeriv_one, partition,
-    iteratedDeriv_mgf (by
-      -- The compact sphere guarantees integrable exponential moments.
-      have hC := continuous_projection n (axis n)
-      have hU : integrableExpSet (projection n (axis n)) (uniformSphere n) = univ := by
-        ext r
-        simp only [integrableExpSet, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact (Real.continuous_exp.comp (continuous_const.mul hC)).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _)
-      rw [hU, interior_univ]
-      trivial) 1]
-  simp only [pow_one]
-  rw [← h.tsum_eq]
-  have he := h.summable.comp_injective (f := fun k : ℕ => 2*k) (by intro a b hab; omega)
-  have ho := h.summable.comp_injective (f := fun k : ℕ => 2*k+1) (by intro a b hab; omega)
-  rw [← tsum_even_add_odd he ho]
-  have hodd (k : ℕ) : axialMoment n (1+2*k) = 0 := by
-    rw [Nat.add_comm, axialMoment_odd n hn]
-  simp only [hodd, zero_mul, tsum_zero, zero_add, bessel_odd_derivative_term, tsum_mul_left]
+  have hS : Summable F := h.summable
+  have hZ : deriv (partition n) t = ∑' k, F k :=
+    (partition_deriv_eq_integral n t).trans h.tsum_eq.symm
+  have hO : (∑' k : ℕ, F (2*k+1)) =
+      (t/2) * Real.Gamma ((n : ℝ)/2) *
+        ∑' k : ℕ, (t^2/4)^k / ((k.factorial : ℝ) * Real.Gamma ((n : ℝ)/2+k+1)) := by
+    rw [← tsum_mul_left]
+    exact tsum_congr (fun k => bessel_odd_derivative_term n k t)
+  have hE : (∑' k : ℕ, F (2*k)) = 0 := by
+    calc
+      _ = ∑' _ : ℕ, (0 : ℝ) := tsum_congr (fun k => by
+        dsimp [F]
+        rw [Nat.add_comm 1 (2*k), axialMoment_odd n hn, zero_mul])
+      _ = 0 := tsum_zero
+  rw [hZ, tsum_split_even_odd F hS, hE, hO, zero_add]
 
 /-- Canonical Bessel normalization of the probability-relative partition
 function, in ambient dimension n≥2. -/
@@ -177,9 +221,11 @@ theorem resultant_eq_modifiedBesselI_ratio (hn : 2 ≤ n) {t : ℝ} (ht : 0 < t)
   have hpow : (t/2)^((n : ℝ)/2-1) ≠ 0 := (Real.rpow_pos_of_pos hp _).ne'
   have hG : Real.Gamma ((n : ℝ)/2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have hZ := (partition_pos n t).ne'
-  rw [show (n : ℝ)/2 = ((n : ℝ)/2-1)+1 by ring, Real.rpow_add hp, Real.rpow_one]
-  have he (k : ℕ) : (n : ℝ)/2-1+1+k+1 = (n : ℝ)/2+k+1 := by ring
-  simp_rw [he]
+  have hpowEq : (t/2)^((n : ℝ)/2) = (t/2)^((n : ℝ)/2-1) * (t/2) := by
+    calc
+      _ = (t/2)^(((n : ℝ)/2-1)+1) := by congr 1; ring
+      _ = _ := by rw [Real.rpow_add hp, Real.rpow_one]
+  rw [hpowEq]
   field_simp [hpow, hG, hZ]
 
 local notation "E" => EuclideanSpace ℝ (Fin n)
@@ -281,7 +327,6 @@ theorem sphere_area_real :
   rw [Real.Gamma_add_one hg.ne', Real.sqrt_eq_rpow, ← Real.rpow_natCast,
     ← Real.rpow_mul Real.pi_nonneg, show (1/2 : ℝ)*n = (n : ℝ)/2 by ring]
   field_simp [(Real.Gamma_pos_of_pos hg).ne', hn.ne']
-  <;> ring
 
 /-- The canonical normalizer with respect to ordinary surface area rather
 than probability-normalized sphere measure. This is the reciprocal of
@@ -308,14 +353,14 @@ theorem surface_partition_eq_modifiedBesselI (hn : 2 ≤ n) (V : E) (hV : ‖V�
   rw [Real.mul_rpow (by positivity : (0 : ℝ) ≤ 2) Real.pi_nonneg,
     Real.div_rpow ht.le (by norm_num : (0 : ℝ) ≤ 2)]
   have hν : (2 : ℝ)^((n : ℝ)/2) = 2 * 2^((n : ℝ)/2-1) := by
-    rw [show (n : ℝ)/2 = 1+((n : ℝ)/2-1) by ring, Real.rpow_add (by norm_num), Real.rpow_one]
+    calc
+      _ = (2 : ℝ)^(1+((n : ℝ)/2-1)) := by congr 1; ring
+      _ = _ := by rw [Real.rpow_add (by norm_num), Real.rpow_one]
   rw [hν]
   have ht' : t ^ ((n : ℝ)/2-1) ≠ 0 := (Real.rpow_pos_of_pos ht _).ne'
   have h2 : (2 : ℝ)^((n : ℝ)/2-1) ≠ 0 := (Real.rpow_pos_of_pos (by norm_num) _).ne'
   have hg : Real.Gamma ((n : ℝ)/2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   field_simp [ht', h2, hg]
-  <;> ring
 
 end
 end TruthMines.Core.Probability.VonMisesFisher
-

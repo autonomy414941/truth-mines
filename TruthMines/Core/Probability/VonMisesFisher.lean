@@ -1,8 +1,7 @@
 module
 
 public import Mathlib.Probability.Moments.Tilted
-public import Mathlib.MeasureTheory.Constructions.HaarToSphere
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import TruthMines.Core.Probability.VonMisesFisher.UniformSphere
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -34,82 +33,14 @@ variable (n : ℕ) [NeZero n]
 local notation "E" => EuclideanSpace ℝ (Fin n)
 local notation "S" => Metric.sphere (0 : E) 1
 
-/-- Uniform probability on the actual Euclidean unit sphere. -/
-def uniformSphere : Measure S :=
-  ((volume : Measure E).toSphere univ)⁻¹ • (volume : Measure E).toSphere
-
-instance : IsProbabilityMeasure (uniformSphere n) := by
-  constructor
-  have hn : (volume : Measure E).toSphere univ ≠ 0 :=
-    fun h => (volume : Measure E).toSphere_ne_zero (Measure.measure_univ_eq_zero.mp h)
-  rw [uniformSphere, Measure.smul_apply, smul_eq_mul,
-    ENNReal.inv_mul_cancel hn (measure_ne_top _ _)]
-
-theorem sphere_norm (x : S) : ‖(x : E)‖ = 1 := by
-  simpa only [Metric.mem_sphere, dist_zero_right] using x.2
-
-/-- The action on the sphere induced by a Euclidean linear isometry. -/
-def sphereMap (U : E ≃ₗᵢ[ℝ] E) (x : S) : S :=
-  ⟨U x.1, by simpa only [Metric.mem_sphere, dist_zero_right, U.norm_map] using sphere_norm n x⟩
-
-theorem continuous_sphereMap (U : E ≃ₗᵢ[ℝ] E) : Continuous (sphereMap n U) :=
-  (U.continuous.comp continuous_subtype_val).subtype_mk _
-
-@[simp] theorem map_uniformSphere (U : E ≃ₗᵢ[ℝ] E) :
-    (uniformSphere n).map (sphereMap n U) = uniformSphere n := by
-  have hm : Measurable (sphereMap n U) := (continuous_sphereMap n U).measurable
-  have ha : ((volume : Measure E).toSphere).map (sphereMap n U) =
-      (volume : Measure E).toSphere := by
-    ext s hs
-    rw [Measure.map_apply hm hs, Measure.toSphere_apply' _ (hm hs),
-      Measure.toSphere_apply' _ hs]
-    have heq : Ioo (0 : ℝ) 1 • ((↑) '' (sphereMap n U ⁻¹' s)) =
-        U ⁻¹' (Ioo (0 : ℝ) 1 • ((↑) '' s)) := by
-      ext q
-      constructor
-      · rintro ⟨r, hr, y, ⟨x, hx, rfl⟩, rfl⟩
-        exact ⟨r, hr, U x.1, ⟨sphereMap n U x, hx, rfl⟩, (U.map_smul r x.1).symm⟩
-      · rintro ⟨r, hr, y, ⟨x, hx, rfl⟩, hq⟩
-        let z := sphereMap n U.symm x
-        have hz : sphereMap n U z = x := by
-          apply Subtype.ext
-          exact U.apply_symm_apply x.1
-        refine ⟨r, hr, z.1, ⟨z, ?_, rfl⟩, ?_⟩
-        · simpa [hz] using hx
-        · apply U.injective
-          rw [U.map_smul]
-          change r • U (U.symm x.1) = U q
-          rw [U.apply_symm_apply]
-          exact hq
-    rw [heq]
-    congr 1
-    change (volume : Measure E) (U.toHomeomorph ⁻¹' _) = _
-    rw [← U.toHomeomorph.measurableEmbedding.map_apply]
-    change (volume : Measure E).map U _ = _
-    rw [U.measurePreserving.map_eq]
-  rw [uniformSphere, Measure.map_smul _ hm.aemeasurable, ha]
-
-/-- A unit reference axis in the Euclidean space. -/
-def axis : E := EuclideanSpace.single 0 1
-
-@[simp] theorem norm_axis : ‖axis n‖ = 1 := by
-  simp [axis]
-
-/-- Linear statistic in an arbitrary Euclidean direction. -/
-def projection (a : E) (x : S) : ℝ := inner ℝ a x.1
-
-theorem continuous_projection (a : E) : Continuous (projection n a) :=
-  continuous_const.inner continuous_subtype_val
-
-theorem abs_projection_le_norm (a : E) (x : S) : |projection n a x| ≤ ‖a‖ := by
-  simpa [projection, sphere_norm n x] using abs_real_inner_le_norm a x.1
-
+omit [NeZero n] in
 private theorem exp_integrable (μ : Measure S) [IsFiniteMeasure μ]
     {f : S → ℝ} (hf : Continuous f) (t : ℝ) :
     Integrable (fun x => Real.exp (t * f x)) μ :=
   (Real.continuous_exp.comp (continuous_const.mul hf)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
+omit [NeZero n] in
 private theorem exp_interior (μ : Measure S) [IsFiniteMeasure μ]
     {f : S → ℝ} (hf : Continuous f) (t : ℝ) :
     t ∈ interior (integrableExpSet f μ) := by
@@ -166,6 +97,7 @@ theorem radial_partition (a : E) :
 @[simp] theorem vmf_zero : vmf n 0 = uniformSphere n := by
   rw [vmf, show projection n (0 : E) = (fun _ => 0) by funext x; simp [projection], tilted_const]
 
+omit [NeZero n] in
 private theorem norm_parameter_sq (V A : E) (hV : ‖V‖ = 1) (t e : ℝ) :
     ‖t • V + e • A‖ = Real.sqrt (t ^ 2 + 2 * t * e * inner ℝ V A + e ^ 2 * ‖A‖ ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg (t • V + e • A)), norm_add_sq_real,
@@ -299,6 +231,7 @@ theorem covariance (V A B : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
     (mean_variance n V B hV ht).2, norm_add_sq_real, inner_add_right] at h
   linear_combination (-1/2 : ℝ) * h
 
+omit [NeZero n] in
 private theorem coordinate_sq_sum (x : E) : ∑ i : Fin n, (x i) ^ 2 = ‖x‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2]
   simp [Real.norm_eq_abs, sq_abs]
@@ -330,7 +263,7 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
       (∫ x : S, (x.1 i) ^ 2 ∂μ) - (R * V i) ^ 2 at h
     linear_combination -h
   have hsum : (∑ i : Fin n, (∫ x : S, (x.1 i) ^ 2 ∂μ)) = 1 := by
-    rw [← integral_finset_sum]
+    rw [← integral_finsetSum]
     · have h : (fun x : S => ∑ i : Fin n, (x.1 i) ^ 2) = fun _ => (1 : ℝ) := by
         funext x
         rw [coordinate_sq_sum, sphere_norm n x, one_pow]
@@ -387,6 +320,11 @@ theorem partition_ode :
   · filter_upwards [Ioi_mem_nhds (show (0 : ℝ) < 1 by norm_num)] with t ht
     exact hpositive t ht
 
+theorem partition_deriv_eq_integral (t : ℝ) :
+    deriv (partition n) t = ∫ x : S, projection n (axis n) x *
+      Real.exp (t * projection n (axis n) x) ∂uniformSphere n :=
+  deriv_mgf (exp_interior n (uniformSphere n) (continuous_projection n _) t)
+
 /-- The m-th axial moment of actual uniform sphere probability. -/
 def axialMoment (m : ℕ) : ℝ :=
   ∫ x : S, (projection n (axis n) x) ^ m ∂uniformSphere n
@@ -414,7 +352,7 @@ private theorem iteratedDeriv_id_mul_zero (f : ℝ → ℝ) (k : ℕ)
     (n := k + 1) contDiffAt_id hf
   change iteratedDeriv (k+1) (fun t => t * f t) 0 = _ at hm
   rw [hm]
-  simp only [iteratedDeriv_id, if_pos, if_false]
+  simp only [iteratedDeriv_id]
   rw [Finset.sum_eq_single 1]
   · simp [Nat.choose_one_right]
   · intro i hi hne
@@ -505,4 +443,3 @@ theorem moment_exp_hasSum (m : ℕ) (t : ℝ) :
 
 end
 end TruthMines.Core.Probability.VonMisesFisher
-
