@@ -12,20 +12,31 @@ public import Mathlib.Data.Fin.VecNotation
 
 We consider a finite affine action on a real torus with lattice Λ, preserving a flat
 hyperkähler structure and acting irreducibly on the quaternionic vector space. We work
-after dividing out the group of pure translations, so the linear part is faithful.
+after dividing out the translation subgroup. It acts freely, so this gives another
+torus with the same quotient orbifold and a faithful linear part.
 
-We use the global quotient description of orbifold cohomology in degrees two and three.
-The untwisted cohomology consists of invariant alternating forms. A sector of age one
-contributes its constants to degree two and its invariant one-forms to degree three.
-All higher ages contribute zero in these degrees. For the decomposition see Batyrev,
-*Non-Archimedean integrals and stringy Euler numbers of log-terminal pairs*, §6, and
-Yasuda, *Twisted jets, motivic measures and orbifold cohomology*, §3.
+The vector spaces use the global quotient formula of Fantechi and Göttsche,
+*Orbifold cohomology for global quotients*, arXiv:math/0104207, Definitions 1.1,
+1.2, 1.5, 1.7 and 1.28 and Remark 1.4. Take the invariant classes of the fixed
+loci with degree shifted by twice the age. Symplecticity pairs eigenvalues with
+their inverses. Thus the age is one quarter of the real codimension.
 
-With nonzero third degree and at least one age-one sector, there is a single conjugacy
-class of reflections, all involutions with connected fixed sets. The second orbifold
-Betti number is at most seven. A subspace of codimension at most four consists of
-untwisted forms with a common nonzero lattice vector in their radicals. In particular
-every rational six-dimensional subspace contains a plane of this kind.
+* The identity contributes invariant alternating forms. Rational two-forms
+  are evaluated on the integral one-cycles Λ.
+* Each age-one fixed locus contributes constants on components to degree two,
+  and constant one-forms on those subtori to degree three. Conjugation carries
+  components to components. The stabilizer of a component in the centralizer
+  acts on tangent vectors by the derivative, also the action on covectors under
+  metric duality. The relation `same` uses the formula for the connected subtorus
+  from the fixed tangent space, with equality taken modulo Λ.
+* Higher ages make no contribution in these degrees.
+
+With nonzero degree three and an age-one sector, all elements with a nonempty
+age-one fixed set are conjugate involutions with connected fixed sets. We prove
+an integral scalar formula for transport from a normal line back to itself.
+The second orbifold Betti number is seven and the untwisted classes killing
+a common nonzero lattice vector form a subspace of codimension four for a
+suitable vector on each normal line.
 -/
 
 @[expose] public section
@@ -133,7 +144,7 @@ def vanishing (v : Λ) : Submodule ℚ A.orbSecond where
 
 end Action
 
-/-- Reflection rigidity and the dimension and radical bounds in degree two. -/
+/-- Reflection rigidity, scalar transport and the exact dimensions in degree two. -/
 def Claim.lowDegrees : Prop :=
   ∀ {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [Group G] [Finite G] {Λ : Submodule ℤ V} [DiscreteTopology Λ] [IsZLattice ℝ Λ]
@@ -141,8 +152,9 @@ def Claim.lowDegrees : Prop :=
     ∀ (g : G) (x : V), A.sector g x →
       (g * g = 1 ∧ (∀ y, A.sector g y → A.same g y x) ∧
        ∀ h y, A.sector h y → ∃ a, a * g * a⁻¹ = h) ∧
-      FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond ≤ 7 ∧
+      (∀ k : G, ∃ m : ℤ, -2 ≤ m ∧ m ≤ 2 ∧ ∀ u ∈ A.normal g, A.move g (A.ρ k u) = m • u) ∧
+      FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond = 7 ∧
       ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
-        finrank ℚ (A.orbSecond ⧸ A.vanishing v) ≤ 4
+        finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4
 
 end TruthMines.Results.SymplecticTorus

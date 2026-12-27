@@ -56,28 +56,6 @@ structure Frame (A : Action G V Λ) (g : G) (b : Fin 4 → Λ) : Prop where
   ne : b 0 ≠ 0
   span : Submodule.span ℝ (Set.range fun i => (b i : V)) = A.normal g
 
-lemma Mirror.frame (hg : A.Mirror g) : ∃ b, A.Frame g b := by
-  classical
-  obtain ⟨s,hs,hs',hi⟩ := exists_linearIndependent ℝ {v | v ∈ Λ ∧ v ∈ A.normal g}
-  rw [lattice_span] at hs'
-  let : Fintype s := hi.setFinite.fintype
-  have hr := finrank_span_eq_card hi
-  rw [Subtype.range_coe,hs',hg.dim] at hr
-  let e := (Fintype.equivFinOfCardEq hr.symm).symm
-  let b : Fin 4 → Λ := fun i => ⟨e i,(hs (e i).property).1⟩
-  refine ⟨b,fun i => (hs (e i).property).2,?_,?_⟩
-  · intro h
-    exact hi.ne_zero (e 0) (congrArg Subtype.val h)
-  · have eq : Set.range (fun i => (b i : V)) = s := by
-      ext v
-      constructor
-      · rintro ⟨i,rfl⟩
-        exact (e i).property
-      · intro hv
-        obtain ⟨i,hi⟩ := e.surjective ⟨v,hv⟩
-        exact ⟨i,congrArg Subtype.val hi⟩
-    rw [eq, hs']
-
 lemma Frame.detect {b : Fin 4 → Λ} (hb : A.Frame g b) (p : Λ →ₗ[ℤ] ℚ)
     (he : ∀ i, p (b i) = 0) {u : Λ} (hu : (u : V) ∈ A.normal g) : p u = 0 := by
   obtain ⟨P,hP⟩ := extend_lattice p

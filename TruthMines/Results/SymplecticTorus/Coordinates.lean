@@ -65,21 +65,4 @@ lemma Frame.radical (hb : A.Frame g b) (ht : A.orbThird) (hx : A.sector g x) :
   intro i
   fin_cases i <;> first | apply entry_same | assumption
 
-lemma dimensions (ht : A.orbThird) (hx : A.sector g x) :
-    FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond ≤ 7 ∧
-    ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
-      finrank ℚ (A.orbSecond ⧸ A.vanishing v) ≤ 4 := by
-  obtain ⟨b, hb⟩ := Mirror.frame (show A.Mirror g from ⟨x,hx⟩)
-  have hi := hb.injective ht hx
-  let := FiniteDimensional.of_injective _ hi
-  have hr := LinearMap.finrank_le_finrank_of_injective hi
-  rw [finrank_pi,Fintype.card_fin] at hr
-  refine ⟨inferInstance, hr, b 0, hb.ne, hb.mem 0, ?_⟩
-  have h₁ := Submodule.finrank_mono (hb.radical ht hx)
-  have h₂ := (A.vanishing (b 0)).finrank_quotient_add_finrank
-  have h₃ := (A.leading g x b).finrank_range_add_finrank_ker
-  have h₄ := (A.leading g x b).range.finrank_le
-  rw [finrank_pi,Fintype.card_fin] at h₄
-  omega
-
 end TruthMines.Results.SymplecticTorus.Action
