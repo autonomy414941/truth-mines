@@ -59,7 +59,7 @@ theorem ring_mem :
     · norm_num [ringData,disc,Chain.inside]
       intro t ht h _
       simp [h.resolve_right ht]
-  refine ⟨ringData.rods,Exterior.recover (e := ringData) ha signs.1 signs.2,rfl,ha.cases.resolve_left ?_⟩
+  refine ⟨ringData.rods,Exterior.recover (e := ringData) ha signs.1 signs.2 rfl rfl rfl,rfl,ha.cases.resolve_left ?_⟩
   intro he
   have hd := congrArg (fun z => z.2.2) he
   norm_num [Exterior.diagram,ringData,disc,outer,index] at hd

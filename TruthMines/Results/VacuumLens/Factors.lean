@@ -27,12 +27,20 @@ structure Chain extends Side where
   oppAxis : ℝ → ℝ
   oppFree : ℝ → ℝ
   jump : ℝ
+  angles : Angles := .smooth
 
 namespace Chain
 
 variable (A : Chain)
 
 def r := A.lapse A.tip
+def α := A.angles.first
+def δ := A.angles.next
+
+theorem α_pos : 0 < A.α := A.angles.first_pos
+theorem α_le : A.α ≤ 1 := A.angles.first_le
+theorem δ_pos : 0 < A.δ := A.angles.next_pos
+theorem δ_le : A.δ ≤ 1 := A.angles.next_le
 def corners (h : ℝ) := A.sites.erase h
 def inside := A.sites.erase A.tip
 
@@ -101,7 +109,7 @@ def matrix (h : ℝ) (B : Chain) (X : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- Spectral boundary data at one infinite axis. The finite time
 entry is evaluated by omitting its zero-residue term. At an outer
 corner the two regular rows have the values of minus the surviving
-metric. The last limit there is the elementary flatness condition. -/
+metric. The last limit reads the angle on the neighbouring finite axis. -/
 structure Boundary (h : ℝ) (B : Chain) (jFree jAxis : ℝ) : Prop where
   pole : A.central h B
   tip_mem : A.tip ∈ A.sites
@@ -114,7 +122,7 @@ structure Boundary (h : ℝ) (B : Chain) (jFree jAxis : ℝ) : Prop where
   mixed : h < A.tip → Tendsto (A.form h B A.rowT A.rowF) (𝓝[≠] A.tip) (𝓝 0)
   angle : h < A.tip → Tendsto (A.form h B A.rowF A.rowF) (𝓝[≠] A.tip) (𝓝 0)
   period : h < A.tip → Tendsto (fun X => (X-A.tip)*A.form h B Test.axis Test.axis X)
-    (𝓝[≠] A.tip) (𝓝 (1/A.r))
+    (𝓝[≠] A.tip) (𝓝 (1/(A.α*A.r)))
   mass : Tendsto (fun X => X*(A.form h B clock clock X-1)) atTop (𝓝 (-1))
   spin_free : Tendsto (fun X => X*A.form h B clock Test.free X) atTop (𝓝 jFree)
   spin_axis : Tendsto (fun X => X^2*A.form h B clock Test.axis X) atTop (𝓝 jAxis)
@@ -160,12 +168,12 @@ def neighbour (X : ℝ) : ℝ :=
   let v := angular (-1) (e.A.f+e.n*(e.A.tip-X))
   e.A.form e.h e.B v v X
 
-/-- Elementary flatness at the two ends of the first finite axis.
+/-- Relative angle tests at the two ends of the first finite axis.
 The second test applies only when that endpoint is also a corner. -/
 structure Balance : Prop where
-  first : Tendsto (fun X => e.neighbour X/(e.A.tip-X)) (𝓝[≠] e.A.tip) (𝓝 (1/e.A.r))
+  first : Tendsto (fun X => e.neighbour X/(e.A.tip-X)) (𝓝[≠] e.A.tip) (𝓝 (e.A.α/e.A.r))
   next : ∀ t ∈ e.A.inside, (∀ i ∈ e.A.inside, i ≤ t) → e.h < t →
-    Tendsto (fun X => (X-t)*e.neighbour X) (𝓝[≠] t) (𝓝 ((e.A.tip-t)^2/e.A.lapse t))
+    Tendsto (fun X => (X-t)*e.neighbour X) (𝓝[≠] t) (𝓝 (e.A.α*(e.A.tip-t)^2/(e.A.δ*e.A.lapse t)))
 
 end Exterior
 

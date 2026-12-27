@@ -42,7 +42,7 @@ structure EndConditions (h : ℝ) (B : Chain) (jFree jAxis : ℝ) : Prop where
     A.form h B (angular a b) (angular a b) X =
       -B.form h A clock clock (h-X) * B.form h A (angular a b) (angular a b) (h-X) +
         B.form h A clock (angular a b) (h-X)^2
-  unit_period : h < A.tip → A.axis A.tip ^ 2 = 1/A.r
+  outer_residue : h < A.tip → A.axis A.tip ^ 2 = 1/(A.α*A.r)
   time_row : h < A.tip → A.own A.rowT A.tip = 0
   angle_row : h < A.tip → A.own A.rowF A.tip = 0
   mass : Tendsto (fun X => X*(A.form h B clock clock X-1)) atTop (𝓝 (-1))
@@ -80,7 +80,7 @@ structure Moments (h : ℝ) (B : Chain) : Prop where
 /-- Conditions that apply if this end contains a corner. -/
 structure Regular (h : ℝ) (B : Chain) : Prop extends A.Moments h B where
   separated : h < A.tip
-  unit_period : A.axis A.tip ^ 2 = 1/A.r
+  outer_residue : A.axis A.tip ^ 2 = 1/(A.α*A.r)
   time_tip : A.time A.tip = A.p * A.axis A.tip
   angle_tip : A.free A.tip = A.f * A.axis A.tip
   opposite_tip : A.oppFree A.tip = A.f * A.oppAxis A.tip
@@ -98,7 +98,7 @@ coordinate. Its 12 entry comes from the derivative of w-L. -/
 def angularJet : Matrix (Fin 2) (Fin 2) ℝ :=
   let a := -deriv (e.A.form e.h e.B e.A.rowF e.A.rowF) e.A.tip
   let b := e.A.form e.h e.B e.A.rowF axis e.A.tip
-  !![a, b; b, -(1/e.A.r)]
+  !![a, b; b, -(1/(e.A.α*e.A.r))]
 
 /-- The two asymptotic axes, in a common spectral parameter. -/
 structure Ends (J₁ J₂ : ℝ) : Prop where
@@ -111,19 +111,19 @@ structure Ends (J₁ J₂ : ℝ) : Prop where
     e.A.form e.h e.B clock free X * e.B.form e.h e.A clock axis (e.h-X) +
     e.A.form e.h e.B clock axis X * e.B.form e.h e.A clock free (e.h-X) = 1
 
-/-- Consequences of a unit-period exterior junction in the two meromorphic
+/-- Consequences of an exterior junction of two cones in the two meromorphic
 matrices. The inverse 02 numerator vanishes. The 22 numerator has derivative
 equal to the local inverse residue on the original axis. -/
 structure Match : Prop where
   time_value : e.A.form e.h e.B e.A.rowT e.A.rowT e.A.tip = e.A.r^2
   mixed_value : e.A.form e.h e.B e.A.rowT e.A.rowF e.A.tip = 0
-  jet : e.angularJet 0 0 = (1-(e.n:ℝ)^2)/e.A.r ∧ e.angularJet 0 1 = e.n/e.A.r
+  jet : e.angularJet 0 0 = (e.A.α^2-(e.n:ℝ)^2)/(e.A.α*e.A.r) ∧ e.angularJet 0 1 = e.n/(e.A.α*e.A.r)
   inverse_mixed : e.B.form e.h e.A clock e.A.dual (e.h-e.A.tip) = 0
   inverse_angle : deriv (e.B.form e.h e.A e.A.dual e.A.dual) (e.h-e.A.tip) =
-    ((e.n:ℝ)^2-1)*e.A.r
+    ((e.n:ℝ)^2-e.A.α^2)*e.A.r/e.A.α
   next_corner : ∀ t ∈ e.A.inside, (∀ i ∈ e.A.inside, i ≤ t) → e.h < t →
     e.A.own (angular (-1) (e.A.f+e.n*(e.A.tip-t))) t ^ 2 =
-      (e.A.tip-t)^2/e.A.lapse t
+      e.A.α*(e.A.tip-t)^2/(e.A.δ*e.A.lapse t)
 
 /-- A diagram with at least one exterior corner. -/
 structure Spectral (J₁ J₂ : ℝ) : Prop extends e.Ends J₁ J₂, e.Match where
@@ -173,15 +173,15 @@ structure Junction : Prop where
     (∑ i ∈ e.A.inside, (e.A.time i-e.A.p*e.A.axis i)*e.k i) -
       (∑ j ∈ e.B.corners e.h, e.A.p*e.B.oppAxis j*e.k' j) =
         (e.B.jump-e.A.p*e.B.oppAxis e.h)*e.k' e.h
-  jet : e.slope11 = (1-(e.n:ℝ)^2)/e.A.r ∧ e.slope12 = e.n/e.A.r
+  jet : e.slope11 = (e.A.α^2-(e.n:ℝ)^2)/(e.A.α*e.A.r) ∧ e.slope12 = e.n/(e.A.α*e.A.r)
   inverse_mixed :
     (∑ j ∈ e.B.sites, e.B.time j*e.z' j) - e.A.jump*e.z e.h = -e.A.p
   inverse_angle :
     (∑ j ∈ e.B.sites, e.z' j^2) +
       (∑ i ∈ e.A.inside.erase e.h, e.z i^2) - e.z e.h^2 =
-        -1 + (1-(e.n:ℝ)^2)*e.A.r
+        -1 + (e.A.α^2-(e.n:ℝ)^2)*e.A.r/e.A.α
   next_corner : ∀ t ∈ e.A.inside, (∀ i ∈ e.A.inside, i ≤ t) → e.h < t → e.n = 0 →
-    e.k t^2 = 1/e.A.lapse t ∧ e.z t^2 = e.A.lapse t
+    e.k t^2 = e.A.α/(e.A.δ*e.A.lapse t) ∧ e.z t^2 = e.A.α*e.A.lapse t/e.A.δ
 
 /-- Exterior equations at a left corner. The other end can have no corners. -/
 structure Cut : Prop where

@@ -31,7 +31,7 @@ theorem verify_end (A B : Chain) (h jf ja : ℝ)
     (htime : h < A.tip → A.form h B A.rowT A.rowT A.tip = A.r^2)
     (hmix : h < A.tip → A.form h B A.rowT A.rowF A.tip = 0)
     (hang : h < A.tip → A.form h B A.rowF A.rowF A.tip = 0)
-    (hu : h < A.tip → A.axis A.tip ^ 2 = 1/A.r)
+    (hu : h < A.tip → A.axis A.tip ^ 2 = 1/(A.α*A.r))
     (h₀ : h < A.tip → A.own A.rowT A.tip = 0)
     (h₁ : h < A.tip → A.own A.rowF A.tip = 0)
     (hm : (A.entry h B clock clock).first A.sites B.sites = -1)
@@ -51,7 +51,7 @@ theorem verify_end (A B : Chain) (h jf ja : ℝ)
     rw [← hang hx]
     exact (regular_row (h₁ hx) (hs hx) (corner_away hh₀ hx)).continuousAt.continuousWithinAt
   · intro hx
-    have hn : (A.entry h B Test.axis Test.axis).near A.tip = 1/A.r := by
+    have hn : (A.entry h B Test.axis Test.axis).near A.tip = 1/(A.α*A.r) := by
       simp only [entry,own,Test.axis,zero_mul,zero_add,one_mul,← sq,hu hx]
     rw [← hn]
     exact (A.entry h B Test.axis Test.axis).near_residue ht (hs hx) (corner_away hh₀ hx)
@@ -106,7 +106,7 @@ private theorem signs :
 
 theorem sphere_mem :
     ∃ e : Rods, e.Admissible ∧ e.h ≠ 0 ∧ e.diagram = ([(0,1)],[(1,0)],1) := by
-  refine ⟨ball.rods,Exterior.recover (e := ball) ⟨?_,?_,?_,⟨0,0,?_,?_,?_,?_,?_⟩,?_⟩ signs.1 signs.2,one_ne_zero,?_⟩
+  refine ⟨ball.rods,Exterior.recover (e := ball) ⟨?_,?_,?_,⟨0,0,?_,?_,?_,?_,?_⟩,?_⟩ signs.1 signs.2 rfl rfl rfl,one_ne_zero,?_⟩
   · simp [ball,Chain.lattice,Side.lattice,axisEnd]
   · simp [ball,Chain.lattice,Side.lattice,axisEnd]
   · simp [ball,axisEnd,Chain.inside]
