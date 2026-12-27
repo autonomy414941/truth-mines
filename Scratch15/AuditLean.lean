@@ -1,3 +1,4 @@
+import Scratch15.Boundary
 import Scratch15.Restore
 import Scratch15.Ramp
 import Scratch15.Oriented
@@ -47,3 +48,18 @@ import Scratch15.Bridge
 #print axioms Projection.Euler.logDeriv_eq
 #print axioms Projection.Abel.kink
 #print axioms Projection.Abel.continuous_polygon
+#print axioms Projection.Abel.HasPower.jump_le
+#print axioms Projection.Abel.HasPower.summable
+#print axioms Projection.Abel.laplace_eq_lseries
+#print axioms Projection.Abel.HasPower.analytic
+#print axioms Projection.Abel.HasPower.euler
+#print axioms Projection.Abel.primitive_right
+#print axioms Projection.Abel.HasPower.make_branch
+#print axioms Projection.Abel.HasPower.real_bound
+#print axioms Projection.Abel.HasPower.reg_bound
+#print axioms Projection.Abel.HasPower.leading
+#print axioms Projection.Germ.RightBranch.pos
+#print axioms Projection.Abel.HasPower.from_right
+#print axioms Projection.Abel.HasPower.boundary
+#print axioms Projection.Abel.HasPower.order
+#print axioms Projection.Abel.HasPower.selmer
