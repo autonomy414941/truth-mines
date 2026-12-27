@@ -361,6 +361,7 @@ private theorem aligned_torsion_eq {U : LinkField (SUN 2)}
       ((gaugeTransformZ4 g U e)⁻¹).1 =
       (g x).1 * ((U e).1 * L y * ((U e)⁻¹).1) * ((g x)⁻¹).1 := by
     rw [← hg y]
+    simp only [gaugeTransformZ4, mul_inv_rev, inv_inv]
     change ((g x).1 * (U e).1 * ((g y)⁻¹).1) *
         ((g y).1 * L y * ((g y)⁻¹).1) *
         ((g y).1 * ((U e)⁻¹).1 * ((g x)⁻¹).1) = _
@@ -708,13 +709,21 @@ private theorem flat_sign_gauge (b : LinkZ4 → Bool)
   let σ : LinkField (Multiplicative (ZMod 2)) := fun e => Multiplicative.ofAdd (signBit (b e))
   have hflat : ∀ p : PlaquetteZ4, plaquetteHolonomyZ4 σ p = 1 := by
     intro p
-    change Multiplicative.ofAdd (d1Z4 (signBit ∘ b) p) = Multiplicative.ofAdd 0
-    rw [h]
+    change Multiplicative.ofAdd
+      (signBit (b (p.1.1, p.1.2.1)) +
+       signBit (b (shiftSiteZ4 p.1.1 p.1.2.1, p.1.2.2)) +
+       -signBit (b (shiftSiteZ4 p.1.1 p.1.2.2, p.1.2.1)) +
+       -signBit (b (p.1.1, p.1.2.2))) = Multiplicative.ofAdd 0
+    congr 1
+    simpa only [d1Z4, Function.comp_apply, sub_eq_add_neg] using h p
   obtain ⟨s, hs⟩ := isPureGaugeZ4_of_plaquetteHolonomyZ4_eq_one hflat
   refine ⟨fun x => Multiplicative.toAdd (s x), fun e => ?_⟩
   have he := congrFun hs e
-  exact congrArg Multiplicative.toAdd (show σ e = s e.1 * (s (shiftSiteZ4 e.1 e.2))⁻¹ by
-    simpa [gaugeTransformZ4] using he)
+  have hd := congrArg Multiplicative.toAdd
+    (show σ e = s e.1 * (s (shiftSiteZ4 e.1 e.2))⁻¹ by simpa [gaugeTransformZ4] using he)
+  change signBit (b e) = Multiplicative.toAdd (s e.1) +
+      -(Multiplicative.toAdd (s (shiftSiteZ4 e.1 e.2))) at hd
+  simpa only [sub_eq_add_neg] using hd
 
 private noncomputable def signLift (s : ZMod 2) : SUN 2 :=
   if s = 0 then 1 else mkQuatSU2 0 0 1 0 (by norm_num)
