@@ -56,8 +56,9 @@ theorem back_mem (hy : y ∈ image W z) : back W z y ∈ tube S z :=
 theorem cancel (hy : y ∈ image W z) : turn W z (back W z y) = y :=
   (change W z).homeo.right_inv hy
 
-theorem back_time (hy : y ∈ image W z) : back W z y 0 = y 0 :=
-  by simpa only [turn_time] using congrArg (fun q : V => q 0) (cancel W hy)
+theorem back_time (hy : y ∈ image W z) : back W z y 0 = y 0 := by
+  have h := congrArg (fun q : V => q 0) (cancel W hy)
+  exact h
 
 theorem back_smooth (hy : y ∈ image W z) : ContDiffAt ℝ ∞ (back W z) y :=
   (change W z).inv_smooth hy

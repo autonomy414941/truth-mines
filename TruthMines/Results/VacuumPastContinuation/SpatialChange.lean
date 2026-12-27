@@ -28,8 +28,6 @@ variable {O : Optics} {S : Stage O} {G : Guard S} (W : Margin G) {z : Space} {q 
 
 def turn (z : Space) (q : V) := event (q 0) (W.project (label z q))
 
-@[simp] theorem turn_time (z : Space) (q : V) : turn W z q 0 = q 0 := rfl
-
 @[simp] theorem turn_space (z : Space) (q : V) :
     space (turn W z q) = W.project (label z q) := space_event _ _
 

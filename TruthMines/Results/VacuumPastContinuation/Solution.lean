@@ -6,6 +6,8 @@ import TruthMines.Results.VacuumPastContinuation.ChainLimit
 import TruthMines.Results.VacuumPastContinuation.Escape
 import TruthMines.Results.VacuumPastContinuation.Exclusion
 import Mathlib.Tactic.TFAE
+import TruthMines.Results.VacuumPastContinuation.PointPast
+import TruthMines.Results.VacuumPastContinuation.KasnerSplitting
 
 /-! # An integral continuation criterion on arbitrary causal past sets -/
 
@@ -18,6 +20,22 @@ open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.VacuumSimilarityRigidity
 open TruthMines.Results.VacuumCumulativeContinuation.Atlas
 namespace TruthMines.Results.VacuumPastContinuation
+
+open TruthMines.VacuumShrinkingEndContinuation
+
+/-- Joint realization on a nonflat maximal vacuum development. The past
+contains both a point on the marking and a strict causal successor. -/
+private theorem realized :
+    ∃ (P : Presentation V) (S₀ : Set V), maximal P S₀ ∧
+      (∃ c : Chart V, Splitting P S₀ c ∧ ∃ D, past P D ∧ IsCompact (closure (D ∩ S₀)) ∧
+        integrated P c D < ⊤ ∧ ∃ p ∈ S₀, p ∈ D ∧ ∃ q ∈ D, reaches P p q) ∧
+      ∃ e ∈ P.charts, e.target = univ ∧
+        ∀ q : V, Coordinate.riemann dx (Coordinate.christoffel dx (P.metric e)) q 0 1 0 1 ≠ 0 := by
+  have hm : maximal Example.P Example.initial := present_maximal kasnerDevelopment4_isMaximal
+  have H : Geometry.Slice Example.P Example.initial Example.chart := ⟨Example.splitting,hm.1⟩
+  refine ⟨_,_,hm,⟨_,Example.splitting,H.realization⟩,OpenPartialHomeomorph.refl V,?_,rfl,
+    fun q => (riemann4_kasnerLogMetric4_0101 q).2⟩
+  exact Set.mem_singleton _
 
 open Geometry
 

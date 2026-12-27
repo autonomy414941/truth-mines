@@ -30,8 +30,6 @@ def join : (ℝ × Space) →L[ℝ] V := LinearMap.toContinuousLinearMap {
   map_add' := fun p q => vec_ext (by simp) fun i => by simp
   map_smul' := fun c p => vec_ext (by simp) fun i => by simp }
 
-@[simp] theorem join_apply (s : ℝ) (x : Space) : join (s,x) = event s x := rfl
-
 def localMap := (-timeProj).prod spatialMap
 
 theorem localMap_apply (q : V) : localMap q = (-q 0,space q) := rfl

@@ -61,11 +61,6 @@ theorem Control.distance_zero (hv : Control a b v) {M : ℝ} (hM : ∀ r ∈ Icc
     (ht : t ∈ Icc a b) : ‖walk a v t‖ ≤ M * (t-a) := by
   simpa only [walk_start,sub_zero] using hv.distance hM (left_mem_Icc.mpr hv.le) ht
 
-theorem Control.cont (hv : Control a b v) : ContinuousOn (walk a v) (Icc a b) := by
-  unfold walk
-  rw [← uIcc_of_le hv.le]
-  exact intervalIntegral.continuousOn_primitive_interval' hv.int left_mem_uIcc
-
 theorem Control.slope (hv : Control a b v) (hs : s ∈ Ioo a b) (hc : ContinuousAt v s) :
     HasDerivAt (walk a v) (v s) s := by
   have hx : s ∈ Icc a b := Ioo_subset_Icc_self hs

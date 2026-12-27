@@ -28,11 +28,6 @@ namespace Geometry
 
 def atLabel (z : Space) (s : ℝ) (x : Space) : V := event (-s) (x+z)
 
-@[simp] theorem atLabel_time (z x : Space) (s : ℝ) : atLabel z s x 0 = -s := rfl
-
-@[simp] theorem atLabel_space (z x : Space) (s : ℝ) : space (atLabel z s x) = x+z :=
-  space_event _ _
-
 variable {X : Type*} [TopologicalSpace X] {P : Presentation X} {S₀ : Set X} {c : Chart X}
   (H : Slice P S₀ c)
 

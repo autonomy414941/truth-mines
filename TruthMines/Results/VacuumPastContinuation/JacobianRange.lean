@@ -47,12 +47,6 @@ def upper (C : SwitchCost) (S : Stage O) := S.amplitude + slopeCost C S
 
 def inverse (C : SwitchCost) (S : Stage O) := (1 + slopeCost C S / S.base) / S.base
 
-theorem upper_pos (C : SwitchCost) (S : Stage O) : 0 < upper C S :=
-  add_pos S.amp_pos (slopeCost_pos C S)
-
-theorem inverse_pos (C : SwitchCost) (S : Stage O) : 0 < inverse C S :=
-  div_pos (add_pos zero_lt_one (div_pos (slopeCost_pos C S) S.base_pos)) S.base_pos
-
 theorem diff_bound (C : SwitchCost) (ht : 0 < p.1) (hx : ‖p.2‖ < S.span) (q : ℝ × Space) :
     ‖W.diff p q‖ ≤ upper C S * (‖q.2‖ + |q.1|) := by
   refine (norm_add_le _ _).trans ?_
