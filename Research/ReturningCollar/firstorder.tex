@@ -1,0 +1,800 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={First derivative route at a returning vacuum horizon},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\ov}{\overline}
+\newcommand{\ba}{\mathfrak a}
+\newcommand{\si}{\mathsf s}
+\newcommand{\cmd}{\mathsf c}
+\newcommand{\tang}{\parallel}
+\newcommand{\llg}{\mathfrak l}
+\newcommand{\GL}{\mathsf L}
+\newcommand{\GN}{\mathsf N}
+\newcommand{\GE}{\mathsf E}
+\newcommand{\BD}{\overline D}
+\newcommand{\sstar}{O_*}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\uu}{\mathcal U}
+\newcommand{\ub}{\mathcal V}
+\newcommand{\ma}{\mathsf A}
+\newcommand{\mb}{\mathsf B}
+\newcommand{\mc}{\mathsf C}
+\newcommand{\ddx}{\dd^2 x}
+\newcommand{\G}{\mathcal G}
+\newcommand{\ze}{\mathfrak z}
+\newcommand{\tN}{\mathcal D_N}
+\newcommand{\wed}{\wedge}
+\newcommand{\adm}{\mathbf A}
+\newcommand{\Chi}{\mathsf X}
+\newcommand{\Ome}{\mathcal O}
+\newcommand{\Ricci}{\operatorname{Ric}}
+\newcommand{\ZZ}{\mathbb Z}
+\begin{document}
+{\sffamily\bfseries\color{accent} VACUUM GRAVITY\quad / \quad UNVERIFIED WORKING NOTE\par}
+\smallskip
+{\sffamily\bfseries\LARGE\color{ink}
+A first derivative route at a returning\\vacuum horizon\par}
+\smallskip
+{\sffamily\large\color{accent}
+Curvature estimates in a one-sided affine null chart\par}
+\medskip
+
+A vanishing metric coefficient in the generator direction makes
+ordinary spacelike regularity estimates degenerate. In a returning
+null tube we investigate how to recover smoothness on the original side
+from control at first order, allowing a singular transverse
+derivative. The proposed argument uses the vacuum Bianchi system twice.
+First a curvature identity on the spacelike cuts gives control
+in shrinking angular coordinates. Then the improved amplitude of
+the curvature allows the angular weights to be removed successively.
+If the missing estimates hold, the normal regularity and local Killing field follow from the
+companion returning-collar theorem \cite{S}.
+
+\medskip
+\noindent\textbf{Status.} The target below is open in this note. Sections 2--4 record calculations through the first two curvature energies for checking. Section 5 describes the proposed continuation of the argument and its outstanding verification. This file is separate from the completed higher tangential regularity draft \cite{S}.
+\section{Target and conventions}
+
+Let $\BD$ be a compact connected smooth surface with possibly
+empty boundary, $D$ its interior and $P$ a smooth diffeomorphism
+of $\BD$. Work on the suspension $(v+1,x)\sim(v,Px)$ with
+$0<w<w_0<1$ and the metric
+\begin{equation}\label{metric}
+   g=-2\dd w\dv + h\dv^2+
+        \gamma_{AB}(\dd x^A+B^A\dv)(\dd x^B+B^B\dv).
+\end{equation}
+The coefficients are smooth when $w>0$, including the sides
+of the angular region. Use $\partial_\parallel$ for derivatives
+in $(v,x)$ in fixed charts on fundamental bands.
+All convergence below is uniform on those bands.
+
+\noindent\hyp{Proposed statement.}
+Suppose that $\Ric(g)=0$ for $w>0$ and the following hold:
+\begin{align}
+ (\gamma,B)&\longrightarrow(\gamma_0,0)
+     \quad\text{in }C^1_\parallel,\qquad\gamma_0>0,\label{tang}\\
+ c w&\le h\le C w,\qquad
+                |\partial_\parallel h|\le C w,\qquad c>0,\label{rate}\\
+ \int_0^{w_0}\sup_{v,x}|\partial_w\gamma|^2\dd w&<\infty
+                     \qquad\text{near zero}.\label{weak}
+\end{align}
+Then $\gamma_0$ is independent of $v$, $P$ is an isometry of
+this screen, and about each interior face point the metric
+is smooth up to the face and admits a nonzero smooth local
+Killing field on the original side.
+In particular a genuine singularity in these coordinates
+with these estimates is impossible.
+
+
+There are no prescribed second derivatives and no bounds on
+$\partial_w B$ or $\partial_w h$ in the hypotheses.
+The estimate \eqref{weak} puts the supremum inside the
+one-dimensional integral. It is stronger than local
+$W^{1,2}$ on a four-dimensional chart. The $C^1$ convergence
+in \eqref{tang} concerns only tangential derivatives.
+No chart or equation is imposed on an extension.
+The proposed statement concerns an actual returning affine null region,
+not an isolated point on a Lipschitz exit graph. The assumptions
+on the region, the order of the lapse coefficient and the
+first derivatives are all relevant to its application.
+
+\subsection{Guide to the argument}
+Set $r=-\log w$. In this paper $O_*(w^a)$ means a bound
+$C_\epsilon w^{a-\epsilon}$ for every $\epsilon>0$ on
+the quantity being estimated. \emph{Derivatives are included
+only when stated.} The goal for the main estimate is
+\begin{equation}\label{target}
+            |\partial_\parallel^j\gamma|=O_*(1)
+            \quad\text{at each finite order }j .
+\end{equation}
+This is the hypothesis on the screen in \cite[Theorem 1]{S}.
+That theorem, used after localization at the sides, supplies
+the final smoothness and rigidity step. We indicate the issue of localization in Section~\ref{last}.
+
+The physical curvature has four tensor slots. In an affine
+frame we put weights $w,1,\sqrt w$ on the transverse, generator
+and angular vectors respectively, and divide the all-lower
+curvature by $w$. At the initial scale all covariant derivative
+slots have the same weights. Their energies in the fixed spatial
+volume will be $O_*(1)$. An important difficulty is the product
+of curvatures from commuting derivatives. We use that the
+undifferentiated field is a spatial curl of the connection up
+to algebraic terms, and that the non-small part of the spatial
+connection is along one direction. We do not use an a priori
+curvature supremum or bounds for the full derivatives of the
+connection. Section~\ref{spikes} treats possible spikes in the
+only assumed transverse derivative before estimating arbitrary
+orders.
+
+At a later stage the angular weight in a derivative slot is
+$w^\delta$, where $0<\delta<1/2$. The four curvature slots
+retain their original weights. A commutator can lose two angular
+weights. After the step with exponent $d$, the curvature
+amplitude will be $O_*(w^{1-d})$. This pays the loss at the
+next step whenever $d/2<\delta<d$. Finally we pass from these
+covariant estimates to ordinary derivatives using radial
+transport, including the two radial equations with growing
+homogeneous solutions.
+
+\section{First derivatives and the limit}\label{start}
+Write
+\[
+  L=\partial_w,\qquad N=\partial_v-B+(h/2)L,\qquad
+  u=h/(2w),\qquad s=\tfrac12 h_w,\qquad p=\tfrac12 d_xh .
+\]
+Thus $g(L,N)=-1$, $N=\partial_v-B-u\partial_r$ and $u_r=u-s$.
+In the notation of \cite[Lemma 2]{S} put
+\begin{align*}
+ H&=\tfrac12\partial_w\gamma,\qquad
+ K=\tfrac12(\partial_v-\Lie_B)\gamma+uY,\qquad Y=wH,\qquad
+ G=K-uY,\\
+ m&=\sqrt{\det\gamma},\qquad
+ \theta=\tr H,\quad b=\tr K,\qquad
+ z=\tfrac12\gamma\partial_w B,\qquad Z=\sqrt w\,z .
+\end{align*}
+All screen operations use $\gamma$. A dot means $\partial_w$.
+Let $a(r)=\sup_{v,x}|Y|$. Then
+\begin{equation}\label{env}
+           \int_R^\infty e^r a(r)^2\dd r=o(1)
+                            \qquad(R\to\infty).
+\end{equation}
+
+\begin{lem}\label{first}
+The quantities $\theta,z,s$ have continuous limits,
+$B=O(w)$, $u-s=o(1)$ and $s_0=\lim s$ is strictly positive.
+Also $\partial_v\gamma_0=0$, $G=o(1)$ and $b=o(1)$.
+\end{lem}
+\begin{proof}
+Use the radial equations of \cite[Lemma 2]{S}:
+\begin{align}
+ \dot\theta&=-|H|^2,\qquad
+            \partial_w(mz)=m(\diver H-d_x\theta),\label{init1}\\
+ \partial_w(s+b)&=-\diver z-2|z|^2-H:K.\label{init2}
+\end{align}
+The first equation gives the result for $\theta$. In the
+second integrate each term $A(\gamma)\partial_x H$ by parts
+in $w$, using $\partial_xH=\partial_w\partial_x\gamma/2$.
+The remainders are bounded by $C|H|$ and the boundary
+terms converge uniformly. Thus $z$ has a continuous limit
+and $B=O(w)$. Since $b=\tr G+(h/2)\theta$, it has a continuous
+limit. The dangerous divergence in \eqref{init2} has
+$z^A=\dot B^A/2$. Hence in a fixed chart
+\begin{equation}\label{cancel}
+     \partial_w(s+b+\tfrac12\partial_A B^A)
+        =-z^A\partial_A\log m-2|z|^2-H:K .
+\end{equation}
+The right side has integrable supremum by
+\eqref{tang}--\eqref{weak}. This gives the asserted limit
+of $s$ and then $u\to s_0$ by integration. In particular
+$u_r=o(1)$.
+
+Use
+\[
+        Nb=s b-|K|^2-\diver p+2 z\cdot p.
+\]
+Average on $[R,R+1]$ as $R\to\infty$ and test in $v,x$.
+The terms involving $p$ vanish by \eqref{rate}. The term
+$B\cdot\partial_x b$ vanishes by integration by parts and
+\eqref{tang}, and $u\partial_r b$ has zero distributional
+limit by $u_r=o(1)$ and the endpoint limits. By \eqref{env},
+$K$ tends to $G_0=\partial_v\gamma_0/2$ in squared integral
+on the strip. Consequently
+\[
+       \partial_v b_0=s_0 b_0-|G_0|^2,\qquad
+                      b_0=\partial_v\log m_0 .
+\]
+This equation has continuous right side. A negative value
+would imply $\partial_v b_0\le-b_0^2/2$ while negative,
+which is impossible on the full cover. Periodicity of
+$\int_{\BD}m_0$ now gives $b_0=0$ and hence $G_0=0$.
+\end{proof}
+
+\section{A symmetric energy for curvature}\label{energy}
+
+Choose an orthonormal screen basis $e_1,e_2$ using the
+positive square root relative to any fixed local coordinate
+system in $x$. The following vectors have constant pairings
+after division of $g$ by $w$:
+\[
+       \GL=wL=-\partial_r,\qquad \GN=N,\qquad
+       \GE_A=\sqrt w\,e_A .
+\]
+For $0<\delta\le1/2$ use also the derivative frame
+\[
+          \mathfrak D=(\GL,\GN,w^\delta e_1,w^\delta e_2),
+     \qquad \lambda=w^{1/2-\delta}.
+\]
+A frame list denotes all components. Define
+\begin{equation}\label{arrays}
+    U_j^{(\delta)}
+      = w^{-1}(\nabla^j\Riem)
+         (\mathfrak D^j;\,(\GL,\GN,\GE)^{4}),
+    \qquad U=U_0^{(\delta)} .
+\end{equation}
+Here $\Riem$ is all lower, and parentheses denote slot
+evaluation, with no derivatives applied to the displayed
+vectors. We use $U_j$ at fixed $\delta$ and call $\delta=1/2$
+the initial weights.
+
+\subsection{Connection bookkeeping}
+In the initial frame, the coefficient matrices of
+$\nabla_{\GL},\nabla_{\GN}$ on that same frame have diagonal
+parts
+\[
+             D_L=(1,0,1/2,1/2),\qquad
+             D_N=u(0,1,1/2,1/2).
+\]
+All remaining terms, including the entire matrix for
+$\nabla_{\GE_A}$, are bounded by
+\begin{equation}\label{smallconn}
+    C\big(|u-s|+|Y|+|K|+\sqrt w\, |z|
+        + |p|/\sqrt w+\sqrt w+
+              |\partial_v\gamma|+|\partial_x B|\big)
+      \le C\big(o(1)+a(r)\big)=:\ba(r).
+\end{equation}
+We take a continuous nonnegative upper bound for the $o(1)$
+term. For example the null equations for the frame give
+\[
+\begin{split}
+ \nabla_{\GL}\GN&=-\sqrt w\,z^A\GE_A,\qquad
+ \nabla_{\GN}\GL=(u-s)\GL+\sqrt w\,z^A\GE_A,\\
+ \nabla_{\GN}\GN&=s\GN-w^{-1/2}p^A\GE_A,\qquad
+ \nabla_{\GE_A}\GL=Y_A{}^C\GE_C-\sqrt w\,z_A\GL,\\
+ \nabla_{\GE_A}\GN&=K_A{}^C\GE_C+\sqrt w\,z_A\GN .
+\end{split}
+\]
+The other components follow by pairing and differentiating
+the screen square root. On a derivative slot of weight
+$\delta$ the entries $1/2$ in $D_L$ and $D_N/u$ become
+$\delta$. The off-diagonal terms changing an angular slot
+into a null slot cost at most $\lambda^{-1}$. They involve
+only $Y,K,\sqrt w\,z,p/\sqrt w$. Thus at the later weights
+all remainders are $o(1)$ once
+\begin{equation}\label{req}
+                |Y|+|K|=O_*(\sqrt w)
+\end{equation}
+has been proved. The derivative frame itself is used to
+commute covariantly. Only the initial frame differentiates
+the slots in the Bianchi equations.
+
+\subsection{Principal matrices and commutation}
+We give the details to fix the powers. Keep the last two
+curvature indices and every derivative index as spectators.
+The first two slots obey the two Maxwell identities with
+covariant sources. For a two-form $F$, write
+$P_A=F_{\GL A}, Q_A=F_{\GN A}, e=F_{\GL\GN}, f=F_{12}$
+with angular indices referring to $\GE$. The principal
+rows, before the overall future sign, are
+\begin{align*}
+ 2\GN P_A-\GE_A e+\epsilon_{AB}\GE_B f,\qquad&
+ 2\GL Q_A+\GE_A e+\epsilon_{AB}\GE_B f,\\
+ (\GL+\GN)e-\GE_A(P_A-Q_A),\qquad&
+ (\GL+\GN)f-\epsilon_{AB}\GE_A(P_B+Q_B),
+\end{align*}
+where $\epsilon_{12}=1$. These follow by adding the divergence
+and curl rows using the fixed normalized pairings. The
+matrices $\ma,\mb,\mc^A$ of $\GN,\GL,\GE_A$ are symmetric,
+with $\ma=\operatorname{diag}(2,2,0,0,1,1)$ and
+$\mb=\operatorname{diag}(0,0,2,2,1,1)$. See also
+\cite[Section on the Bianchi equations]{I}. Both Maxwell
+identities hold on $\Riem$ by vacuum and the differential
+Bianchi identity.
+
+Use the negative of these rows to evolve in increasing $r$.
+The time matrix is $u\ma+\mb$, uniformly positive. The damping
+on a component is
+\begin{equation}\label{damp}
+    u\ma\left(\sum_i d_N(i)-1\right)+
+       \mb\left(\sum_i d_L(i)-1\right) ,
+\end{equation}
+where $d_N,d_L$ are the entries of $D_N/u,D_L$, respectively,
+for all slots, with the indicated changes on derivative
+slots. Indeed a covariant derivative includes a minus
+connection on each slot, and differentiating the factor
+$w$ in $\nabla^j\Riem(\cdots)=wU_j$ accounts for the
+subtraction. Already the two skew pairs give sums at least
+one whenever the component can be nonzero. Extra slots
+have nonnegative entries. All off-diagonal errors are as
+in \eqref{smallconn} at the initial weights, and $o(1)$
+under \eqref{req} at the later weights.
+
+The differentiated divergence and curl sources vanish for
+$j=0$. At higher orders they are bounded by
+\begin{equation}\label{comm}
+       C_j \lambda^{-2}\sum_{\ell=0}^{j-1}
+                 |U_\ell||U_{j-1-\ell}|.
+\end{equation}
+In fact commuting the outer covariant derivative through
+the ordered derivative string inserts a curvature acting on
+one slot of a differentiated tensor. Other outer derivatives
+distribute over this product and the metric is parallel.
+At the initial weights the contractions are in the fixed
+null matrix, since a curvature used as an endomorphism
+has one raised index, canceling one $w$.
+At the changed weights each angular derivative slot gains
+$\lambda^{-1}$. Every such slot is retained in one of the
+two derivative strings except the commuted slot and possibly
+one other if the curvature acts on a derivative index.
+Changing an index retained as a derivative to an angular one
+only improves the bound. This gives \eqref{comm} also for
+nonsymmetrized derivatives of all orders.
+
+\subsection{Local energy}
+Use the positive component norm summed over the frame indices
+and integrate with $\dd\nu=m\dv\ddx$ on each $r$ slice.
+The tensor energies and currents are invariant under orthogonal
+screen changes. The $r$ derivative of the time matrix uses
+$u_r=o(1)$, the density has $m_r/m=-w\theta$, and the spatial
+divergences of the principal fields use
+$\partial_v m=o(1)$, $\partial_x B=o(1)$ and bounded first
+angular derivatives of $\gamma$. These errors obey the
+same estimates as the connection errors.
+
+To localize away from a side use the distance $d_0(x)$ to
+$\partial\BD$ in $\gamma_0$, preserved by $P$ by Lemma~\ref{first}.
+On the closed section take $\chi=1$. Otherwise take a
+nondecreasing smooth cutoff between two positive margins of
+this distance, evaluated at
+\[
+                        d_0(x)+C_0\sqrt w .
+\]
+It ranges from zero to one and equals one on the smaller tube
+of interest. Start late. For $C_0$ large the contribution
+from differentiating $\chi^{2k}$ in the energy of any
+positive order $k$ is nonpositive: the angular speeds
+relative to the time matrix are $O(\sqrt w)$ and the $v$
+derivative of $d_0$ vanishes. A Lipschitz cutoff suffices for
+integration by parts. It has uniformly bounded derivatives
+along all the derivative frames. Nested estimates below use
+slightly larger margins for the preceding finite estimates.
+
+Let $E_{j,k}$ denote the square root of the integrated
+quadratic form of the time matrix on $\chi^k U_j$.
+Use positive integers $k$ for a cutoff, and the same notation
+without localization on a closed section. The estimates give
+\begin{equation}\label{ener}
+ \frac{\dd}{\dd r} E_{j,k}
+  \le C_j\ba_\delta E_{j,k}
+   +C_j\lambda^{-2}\sum_{\ell=0}^{j-1}
+         \|\chi^k |U_\ell||U_{j-1-\ell}|\|_{L^2(\nu)} .
+\end{equation}
+Here $\ba_{1/2}=\ba$ and $\ba_\delta=o(1)$ for
+$\delta<1/2$ assuming \eqref{req}. One may use the integrated
+form through zero. Terms on chart overlaps cancel since the
+currents agree. In particular $E_{0,1}=O_*(1)$ by
+\eqref{env}. We will always use $O_*(1)$ locally with
+arbitrary positive distance from a side.
+
+\section{First energies and the transverse supremum}\label{spikes}
+
+Until further notice use the initial weights. All constants
+on a given tube can depend on the margin. The size of
+the undifferentiated connection in the following estimates
+will matter.
+
+\subsection{Spatial curl and the missing derivatives}
+On a fixed $r$ section use tangent vectors
+\[
+            X=\partial_v-B=\GN-u\GL,\qquad \GE_A .
+\]
+They span a uniformly spacelike plane for the normalized
+pairings. Two facts will be useful.
+\begin{enumerate}
+\item The norm of $U$ is bounded by a constant times the
+norm of its components with the first two slots tangent.
+In an orthonormal frame of a spacelike plane, every term
+with two normal slots in different pairs follows from the
+spatial terms by $\Ric=0$, and terms with one normal are
+covered by pair symmetry. This is uniform since $u$ lies
+in a compact subinterval of $(0,\infty)$.
+\item $U_1$ can be written as a bounded linear combination
+of $X U,\GE_A U$ and terms bounded by
+$C(1+\ba)|U|$. Solve the undifferentiated Bianchi system
+with the positive time matrix for $\partial_r U$.
+The matrices multiplying the differentiated terms depend
+smoothly only on $u$ in these frames. In particular their
+spatial derivatives along $X,\GE_A$ are bounded by
+\eqref{rate}. The same boundedness holds for the contractions
+in the first fact.
+\end{enumerate}
+
+Use local orthonormal screen frames on a fixed finite cover,
+with a partition of unity as needed. Write $A_X,A_a$ for
+the connection matrices of the initial frame along $X,\GE_a$.
+Their large reference part occurs only along $X$, where it
+is $\operatorname{diag}(-s_0,s_0,0,0)$. Approximate $s_0$
+by a fixed smooth function within $\eta>0$ on these charts.
+Subtract the corresponding diagonal matrix in $A_X$. The
+remaining matrices have size at most
+\[
+                      C(\eta+\ba(r))=:b_1 .
+\]
+In the following estimates one may always use a larger $b_1$
+by including $C_\eta\sqrt w$. This extra term covers the
+angular derivatives of the smooth approximation. A derivative
+along $X$ of the subtracted matrix is never needed.
+The tangential curvature matrices are
+\begin{equation}\label{cur}
+     V(A_W)-W(A_V)+[A_V,A_W]-A_{[V,W]},
+                    \qquad V,W\in\{X,\GE_1,\GE_2\}.
+\end{equation}
+They are the tangential contractions in the first fact
+with one index raised in the fixed null matrix. The
+commutators of the tangent fields have no $X$ component.
+Their angular coefficients are bounded by
+$C(\sqrt w+|\partial_v\gamma|+|B|+|\partial_x B|)$,
+by differentiating the square root in the coordinate frame.
+Thus the nondifferentiated part in \eqref{cur} is bounded
+by $C b_1(1+b_1)$, with constants uniform for $0<\eta<1$.
+
+\begin{lem}\label{curlL}
+For the fixed-slice norms and $p\ge2$,
+\begin{equation}\label{curl}
+ \|\chi U\|_{2p}^2\le C_p b_1\left(
+ \|\chi^2 U_1\|_p+(1+b_1)\|\chi U\|_p+1+b_1\right).
+\end{equation}
+Moreover
+\begin{equation}\label{c3}
+ \|\chi^2 U_1\|_3^2\le C\|\chi U\|_6
+                     \left(\|\chi^3 U_2\|_2+
+                        (1+b_1)\|\chi^2 U_1\|_3\right).
+\end{equation}
+Estimate \eqref{curl} also holds with spacetime norms
+on a unit strip, provided $b_1$ there is replaced by its
+supremum.
+\end{lem}
+
+\begin{proof}
+Bound the integral of $\chi^{2p}|U|^{2p}$ by the
+corresponding sum with two factors replaced by tangential
+curvatures. Replace one of these by \eqref{cur} and integrate
+by parts in each derivative of the remaining connection
+matrices after subtraction. Differentiated test factors use
+\[
+       |X U|+|\GE U|\le C\big(|U_1|+(1+b_1)|U|\big).
+\]
+All contractions, frame change coefficients, cutoffs and
+volume divergences cost a bounded factor on differentiation
+in these directions, except for the connection terms just
+displayed. In particular no derivative of $\ba$ occurs.
+The differentiated test terms are bounded by the integral of
+\[
+ C_p b_1 |\chi U|^{2p-2}
+       \big(\chi^2|U_1|+(1+b_1)|\chi U|\big),
+\]
+and the nondifferentiated errors cost
+$C_p b_1(1+b_1)\int|\chi U|^{2p-1}$.
+H\"older gives \eqref{curl}, also after integration on a
+unit strip. For \eqref{c3} take one factor of $U_1$ in the
+cubed integral and use the second fact above. Integrate by
+parts. The resulting bound is by a constant times
+\[
+ \int |\chi U||\chi^2 U_1|
+       \left(|\chi^3 U_2|+(1+b_1)|\chi^2 U_1|\right)\dd\nu .
+\]
+This uses the coordinate derivative estimate for $U_1$ in
+terms of $U_2$ in the same way as for $U$. H\"older gives
+the assertion. Any norm at zero in this computation can
+be treated by regularization.
+\end{proof}
+
+\subsection{Order one}
+Use \eqref{curl} with $p=2$ in \eqref{ener} for $E_{1,2}$.
+The differential inequality is
+\[
+ E_{1,2}'\le C b_1 E_{1,2}+
+                C b_1(1+b_1)(E_{0,1}+1).
+\]
+By \eqref{env} the average of $b_1$ has limit superior
+at most $C\eta$ and the integral of $b_1^2$ over any late
+unit interval is bounded. Gronwall gives $E_{1,2}=O_*(1)$
+by first choosing $\eta$ small for each requested loss.
+The large derivative of the smooth approximation costs only
+a change of starting time. This argument uses no fourth
+moment of $a$.
+
+\subsection{Suppressing spikes}
+Two radial identities in coordinate screen indices are
+particularly useful:
+\begin{align}
+   \dot H_{AB}&=\Riem(L,\partial_A,L,\partial_B)
+                             +(H\gamma^{-1}H)_{AB},\label{HH}\\
+   \ddot H&=\partial_w\Riem_{L\cdot L\cdot}
+       +\Riem_{L\cdot L\cdot}\gamma^{-1}H+
+                          H\gamma^{-1}\Riem_{L\cdot L\cdot}.
+                                                        \label{HHH}
+\end{align}
+Our curvature sign is $g(([\nabla_X,\nabla_Y]-
+\nabla_{[X,Y]})Z,W)$. The first identity follows by
+differentiating $\nabla_A L$. In the second the cubic
+terms cancel. As a consequence
+\begin{equation}\label{rthree}
+ |\partial_r^3\gamma|
+   \le C\big(|Y|+|Y|^2+(1+\ba)|U|+|U_1|\big).
+\end{equation}
+For instance the differentiated coordinate component of
+curvature uses the radial connection on each slot, of size
+$O(1+\ba)$ in the weighted frame. Also
+\[
+ |\partial_r Y|\le C(|Y|+|Y|^2+|U|).
+\]
+As an ODE for $Y$ in $L^2(\nu)$ the last estimate gives
+$\sup_{[R,R+1]}\|Y\|_2=O_*(1)$ on smaller tubes by
+\eqref{env}, the bound on $E_{0,1}$ and Gronwall starting
+at a low value in the previous unit interval. Use a fixed
+tube in the interior of the set where $\chi=1$.
+Thus $|Y|^2$ in \eqref{rthree} costs at most
+$a(r)\|Y(r)\|_2$ in spatial $L^2$.
+It follows that $\partial_r^3\gamma$ is $O_*(1)$ in spacetime
+$L^2$ on such strips.
+
+Here is a useful interpolation at this specific dimension:
+\begin{equation}\label{a6}
+         \|a\|_{L^6[R,R+1]}=O_*(1)
+\end{equation}
+on a smaller tube, and $a$ may from now on refer to
+the needed local supremum. To verify it, localize the three
+tangential variables with fixed cutoffs. Smooth $\gamma$
+at dyadic frequencies $n=2^j$ and take successive differences
+$\gamma_n$, including a low block. By the tangential Lipschitz
+bound, $\|\gamma_n\|_\infty\le C/n$. At a given $r$ the
+absolute averages on adjacent $r$ intervals of the third
+radial derivative of this block, in angular and $v$ supremum,
+are bounded by $C n^{3/2} M(r)$ by convolution, where
+$M$ is the one-dimensional maximal function of the tangential
+$L^2$ norm of $\partial_r^3\gamma$ on an enlarged unit strip.
+For a scalar function, Taylor with the integral third
+remainder bounds the first derivative by
+$C(A/l+l^2 B)$ when $A$ bounds the value and $B$ bounds
+the averages of the absolute third derivative up to scale
+$2l$. Use $A=C/n$, $B=Cn^{3/2}M(r)$ and optimize, capping
+$l$ by a fixed constant. The resulting bound is
+\[
+             C(n^{-1}+n^{-1/6}M(r)^{1/3}).
+\]
+It sums in dyadic $n$, proving \eqref{a6} by the $L^2$
+maximal theorem. In particular $\int_R^{R+1}a^5\dd r$
+tends to zero by interpolation with \eqref{env}.
+
+\subsection{Order two}
+Put $A=\|\chi U\|_6$, $B_1=\|\chi^2 U_1\|_3$ and
+$C_2=\|\chi^3 U_2\|_2$. The inequalities \eqref{curl}
+and \eqref{c3} give
+\[
+             A B_1\le C b_1 C_2 + C(1+b_1)^5 .
+\]
+Indeed if $A\le C'(1+b_1)^2$, use
+$B_1\lesssim\sqrt{A C_2}+(1+b_1)A$ and split off
+$b_1 C_2$ with Young's inequality, using the sharper
+threshold $C'(b_1(1+b_1)+\sqrt{b_1(1+b_1)})$ when $b_1$
+is small. Above this threshold $A^2\lesssim b_1 B_1$.
+Then either $B_1\lesssim (1+b_1) A$ and the bound follows
+directly, or $B_1^2\lesssim A C_2$ giving $AB_1\lesssim b_1 C_2$.
+Use \eqref{ener} with $j=2,k=3$ on a tube where \eqref{a6}
+has been obtained with a margin. The fifth power term has
+bounded integrals on unit intervals. Gronwall with arbitrarily
+small $\eta$ thus gives $E_{2,3}=O_*(1)$.
+
+At fixed $r$ the unit angular scales of $\GE$ cost
+$w^{-1/2}$ in the supremum estimate from spatial $L^2$.
+In a rescaled coordinate box apply $H^1\to L^6$ to $U,U_1$
+and $W^{1,6}\to L^\infty$ to $U$ using the derivative
+frames, whose matrices and inverses on the slice are bounded
+for $X,\GE_A$. This gives, on smaller tubes,
+\[
+      \|U\|_\infty\le C_\epsilon w^{-1/2-\epsilon}
+                              (1+a(r))^2 .
+\]
+Here the supremum $a$ on the right could refer to a larger
+tube than on the left. For the following use, one can
+instead take $a$ on the \emph{same} set by taking supremum
+over a union of angular coordinate balls times a full
+fundamental band, compactly contained in the energy region.
+Use the uniform boundary version of the scaled box estimates
+on each such fixed product. The energy bounds are obtained
+with a margin by the earlier localizations.
+
+For that supremum
+$|a'|\lesssim_\epsilon w^{-1/2-\epsilon}(1+a)^2$
+in the integrated sense by \eqref{HH}. A peak of height
+one has squared integral at least $c_\epsilon w^{1/2+\epsilon}$
+by following the rise from one half. This contradicts
+\eqref{env} far out. The same argument below height one
+gives $a^3\lesssim_\epsilon w^{1/2-\epsilon}$. Use a
+neighbouring unit interval for the rise or fall. Thus these
+estimates suggest $a=O_*(w^{1/6})$.
+
+\section{Continuation to be checked}\label{last}
+The following is a record of the intended steps, not a
+proof of \eqref{target}. In particular the higher-order
+estimates and conversion back to coordinate derivatives
+have not been independently verified.
+
+\paragraph{Slab interpolation.}
+On a unit $r$ interval put $V_j=\chi^{j+1} U_j$ and
+$A_j=\|V_j\|_{2(m+1)/(j+1)}$ with spacetime measure
+$\dd r\dd\nu$. Once the connection is small up to the
+reference terms, seek
+\[
+ A_0^2\lesssim b_1(A_1+A_0+1),\qquad
+ A_j^2\lesssim A_{j-1}(A_{j+1}+A_{j-1}).
+\]
+For the latter, differentiate $V_{j-1}$ along one of
+$\chi\mathfrak D$. The result is a component of $V_j$
+plus bounded coefficients times $V_{j-1}$. Use a one-sided
+difference quotient of size $l$ along the flow, bounding
+the variation of $V_j$ by the integral of $|V_{j+1}|+|V_j|$.
+Optimize $l$ and use maximal averages along the flow. One
+needs uniform maximal bounds up to the two time endpoints
+and the lateral cutoff. Check that bounded divergence
+of the cutoff fields suffices, without derivatives of the
+connection. The intended output is
+$A_iA_{m-1-i}\lesssim b_1(A_m+1)$ for the sources in
+\eqref{ener}. Apply on successive unit slabs and absorb the
+small coefficient in the supremum of the energy.
+For later weights use $\chi^j U_j$, with exponents $2m/j$
+and first input $\|U\|_\infty$ in place of the curl estimate.
+
+\paragraph{First amplitude.}
+If these energies at all orders have subpower growth, the
+scaled Sobolev estimate above gives $O_*(w^{-1/2})$ pointwise
+for each array. Improve to $O_*(1)$ by applying the supremum
+version of the difference quotient estimate and testing
+\eqref{cur} on small spatial balls. At radius $l$ in scaled
+coordinates the desired bound for $U$ is
+$C(l^{-1}+l\sup(|U|+|U_1|))$ on each interior ball.
+Then use $\gamma-\gamma_0=O(\sqrt w)$ from \eqref{weak}
+and the radial curvature identities. Interpolating with
+arbitrarily high log radial derivatives should give
+$Y$ and the two-$L$ extreme curvature of order $O_*(\sqrt w)$.
+Propagate through types $i=2+\#N-\#L$ in increasing order
+using the $\GL$ rows with damping $2-i/2$.
+The highest type needs zero limiting value in distributions,
+to be obtained from the equation for the tidal tensor along
+$N$ using $K\to0$. Interpolation on individual types must
+account for slot changes. Raising type in a screen derivative
+costs $Y$, while lowering it may cost $K$, initially just
+$o(1)$. To get \eqref{req}, differentiate the radial
+equations for $Y,Z$ once in angle, use the Gauss equation
+for $\Ric_\gamma$ and integrate
+$\dot K=F_-+M(H,K)$ from zero in the notation of \cite{S}.
+
+\paragraph{Successive weights.}
+After a step at exponent $d$, aim for
+$U=O_*(w^{1-d})$. Then $\lambda^{-2}\|U\|_\infty=o(1)$
+for $d/2<\delta<d$, allowing the next energy argument.
+Interpolation with all higher orders at the new exponent
+should give $\sqrt w\,\partial_x U=O_*(w^{3/2-d-\delta})$,
+at least as good as $O_*(w^{1-\delta})$.
+Use the $\GN$ equation from the infinite end for type zero
+and the $\GL$ equations for the others. For type three the
+homogeneous $w^{1/2}$ term has to be removed. The proposed
+test uses the Codazzi expression for $U^{[3]}/\sqrt w$
+in terms of angular derivatives of $K$ and $zK$, giving
+distributional limit zero. Type four needs the preceding
+tidal test. Check all angular mixings and signs before
+using this iteration.
+
+\paragraph{Coordinate derivatives.}
+With arbitrarily small derivative weights available, take
+ordinary tangential derivatives $T^j$ of
+$(\gamma,Y,s,Z,u,B/\sqrt w)$.
+The radial equations for $Y,Z,s$ use the three curvature
+projections with at least two transverse slots, and the
+definitions give the radial equations for the others.
+The two growing rates are $1$ for $u$ and $1/2$ for
+$B/\sqrt w$. The intended estimate after controlling lower
+orders is
+\[
+ |T^j U|\le C_\epsilon w^{1/2-\epsilon}
+       (1+|T^j(\gamma,Y,s,Z,u,B/\sqrt w)|).
+\]
+One must distinguish curvature slots, costing up to
+$w^{-1/2}$, from derivative slots, where a transverse
+replacement can cost $w^{-1}$. For the latter the proposed
+lower order input is $T^i K=O_*(w)$ for $i\le j-2$.
+Recover it by the Gauss equation and radial transport after
+each step. The growing radial modes must be excluded by the
+zero distributional limits of $T^j h,T^j B$. A possible order
+of proof is first an $e^{(1+\epsilon)r}$ upper bound, then
+successive improvement of the forced rate using the zero
+limits. This triangular argument and the derivative counts
+remain to be justified.
+
+\paragraph{Localization and scope.}
+Every finite estimate should be on a smaller tube with
+arbitrary positive distance to the side. The final use of
+\cite{S} needs the same compact returning neighbourhood for
+all orders. One way to supply smooth invariant subdomains
+would be to prove smoothness of $\gamma_0$ by the radial
+estimates first and then use the smooth isometric action.
+None of these proposed improvements would imply that every
+compact initial footprint produces a returning chart.
+The noncompact-past transmission problem is independent.
+
+\begin{thebibliography}{2}
+\bibitem{S} Companion draft \emph{Rigidity from the interior of a
+returning null collar}, \texttt{Research/ReturningCollar/suspension.tex},
+commit \texttt{5f73202d2}.
+\bibitem{I} Companion draft \emph{A generic incoming spin-two field
+at spatial and null infinity},
+\texttt{Research/IncomingInfinity/infinity.tex},
+commit \texttt{95119001d}.
+\end{thebibliography}
+\end{document}
