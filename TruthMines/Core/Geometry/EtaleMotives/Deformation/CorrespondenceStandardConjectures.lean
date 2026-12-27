@@ -28,8 +28,8 @@ Mathlib `Scheme`s over an arbitrary field `k` of any characteristic `p ≥ 0`:
    `SatisfiesStandardConjectureBAt`, `SatisfiesStandardConjectureB`, and
    `SatisfiesStandardConjectureCAt` via genuine rational algebraic correspondences
    on `pullback s s`, and proves that rank-1 (`B_0(X)`) and rank-2 algebraic
-   cohomology bases (in particular `100%` of smooth dominant Route B fourfolds
-   `W_4 ⊂ ℙ³_1 × ℙ³_2` at degree `2`) construct explicit exterior-cycle witnesses
+   cohomology bases (such as biprojective fourfolds with `finrank H^2 ≤ 2, finrank H^6 ≤ 2`
+   at degree `2`) construct explicit exterior-cycle witnesses
    in `CH^{2r}(X ×_k X)_ℚ` for `SatisfiesStandardConjectureBAt`.
 3. **Dimension-Free Defect-Zero Complementary `D`-Upgrade & `A_num` (`B_{2r} + D^r ⟹ D^{d - r} ∧ A_num^r`)**:
    Proves without any finite-dimensionality hypothesis on Chow or numerical groups
@@ -810,14 +810,14 @@ private theorem biprojective_gram_quartics {A : Type*} [CommRing A] (H₁ H₂ :
       (H₁ + H₂) ^ 2 * H₂ * H₂ = H₁ ^ 2 * H₂ ^ 2 + (H₁ * H₂ ^ 3 + H₁ * H₂ ^ 3) + H₂ ^ 4 :=
   ⟨by ring, by ring, by ring, by ring⟩
 
-/-- **Unconditional Non-Proxy `B_2(W_4)` Theorem Across `100%` of Route B Fourfolds**:
-On *every* smooth proper `4`-dimensional biprojective `Scheme`
-(`D : BiprojectiveFourfoldData s`) over any field `k` (arbitrary characteristic `p ≥ 0`),
-whenever Multiprojective Barth–Lefschetz gives `finrank_K H^2(X, K) ≤ 2` and
-`finrank_K H^6(X, K) ≤ 2`, the Lefschetz Gram determinant of `{h₁, h₂}` with respect
-to `L = h₁ + h₂` equals `D.restrictedDet = -(α - γ)² - 3 β² - 2 β (α + γ) < 0`, so
-an explicit exterior divisor-product correspondence in `CH^2(X ×_k X)_ℚ` proves
-`SatisfiesStandardConjectureBAt s K 4 2` (`B_2(X)`) unconditionally! -/
+/-- **Non-Proxy `B_2` Theorem from Rank-2 Degree-2/6 Cohomology Bounds**:
+On any smooth proper `4`-dimensional biprojective `Scheme`
+(`D : BiprojectiveFourfoldData s`) over any field `k`,
+given `finrank_K H^2(X, K) ≤ 2`, `finrank_K H^6(X, K) ≤ 2`, and compatible cycle-class
+and exterior-correspondence actions, the Lefschetz Gram determinant of `{h₁, h₂}` with
+respect to `L = h₁ + h₂` equals `D.restrictedDet = -(α - γ)² - 3 β² - 2 β (α + γ) < 0`,
+so an explicit exterior divisor-product correspondence in `CH^2(X ×_k X)_ℚ` establishes
+`SatisfiesStandardConjectureBAt s K 4 2` (`B_2(X)`). -/
 theorem BiprojectiveFourfoldData.satisfiesStandardConjectureB2
     (K : Type) [Field K] [CharZero K] [TopologicalSpace K] [IsTopologicalRing K]
     {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]

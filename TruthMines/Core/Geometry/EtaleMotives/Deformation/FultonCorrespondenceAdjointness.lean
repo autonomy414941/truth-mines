@@ -1642,5 +1642,150 @@ theorem threefold_total_standard_conjectures_of_B2_unconditional
 
 end NumericalMotivesAndUnconditionalUnification
 
+section UniformPrimeIndependentCayleyHamiltonLefschetz
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+variable {k : Type u} [Field k]
+
+local instance fieldPullbackNoetherian' {A B : Scheme.{u}}
+    (u : A ⟶ Spec (.of k)) (v : B ⟶ Spec (.of k))
+    [LocallyOfFiniteType u] [LocallyOfFiniteType v]
+    [QuasiCompact u] [QuasiCompact v] :
+    AlgebraicGeometry.IsNoetherian (pullback u v) :=
+  noetherianOverField (pullback.fst u v ≫ u)
+
+/-- Degree transport along equal dimension indices on `RationalChowGroup`. -/
+def rationalChowDegTransport {W : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W]
+    (δ : CycleDimensionFunction W) {p q : ℤ} (h : p = q) :
+    RationalChowGroup δ p →ₗ[ℚ] RationalChowGroup δ q := by
+  subst h
+  exact LinearMap.id
+
+/-- Degree-preserving left composition `Γ ↦ Ψ ∘ Γ` on `CH^i(X ×_k X)_ℚ`
+(`RationalSquareCodimGroup s d i`) by a codimension-`d` rational correspondence
+`Ψ ∈ CH^d(X ×_k X)_ℚ = CH_d(X ×_k X)_ℚ`. -/
+def rationalSquareLeftComp {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
+    (d : ℕ) [SmoothOfRelativeDimension d s] (i : ℤ)
+    (Ψ : RationalChowGroup (.ofField (prodStructureMorphism s s)) (d : ℤ)) :
+    RationalSquareCodimGroup s d i →ₗ[ℚ] RationalSquareCodimGroup s d i :=
+  (rationalChowDegTransport (.ofField (prodStructureMorphism s s))
+      (by omega : (((2 * d : ℕ) : ℤ) - i) + (d : ℤ) - (d : ℤ) = ((2 * d : ℕ) : ℤ) - i)).comp
+    ((rationalCorrespondenceComp s s s d (((2 * d : ℕ) : ℤ) - i) (d : ℤ)).flip Ψ)
+
+/-- Horner evaluation `Q(Ψ ∘ -)(C) ∈ CH^i(X ×_k X)_ℚ` of a rational polynomial
+`Q(T) = q₀ + T (q₁ + T (⋯))` (`qCoeffs = [q₀, q₁, ...]`) applied to a candidate
+correspondence `C ∈ CH^i(X ×_k X)_ℚ` under left Fulton composition by `Ψ`. -/
+def rationalHornerCorrespondence {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
+    (d : ℕ) [SmoothOfRelativeDimension d s] (i : ℤ)
+    (Ψ : RationalChowGroup (.ofField (prodStructureMorphism s s)) (d : ℤ))
+    (C : RationalSquareCodimGroup s d i) :
+    List ℚ → RationalSquareCodimGroup s d i
+  | [] => 0
+  | q :: rest =>
+      q • C + rationalSquareLeftComp s d i Ψ (rationalHornerCorrespondence s d i Ψ C rest)
+
+/-- Horner evaluation `Q(U) ∈ End_K(V)` of a rational coefficient list `qCoeffs : List ℚ`
+at a `K`-linear endomorphism `U : V →ₗ[K] V` (`Algebra ℚ K`). -/
+def linearHornerEnd {K V : Type*} [Field K] [Algebra ℚ K]
+    [AddCommGroup V] [Module K V] (U : V →ₗ[K] V) : List ℚ → (V →ₗ[K] V)
+  | [] => 0
+  | q :: rest => algebraMap ℚ K q • LinearMap.id + U.comp (linearHornerEnd U rest)
+
+theorem corrAct_rationalHornerCorrespondence
+    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
+    (d : ℕ) [SmoothOfRelativeDimension d s] (i : ℤ)
+    (Ψ : RationalChowGroup (.ofField (prodStructureMorphism s s)) (d : ℤ))
+    (C : RationalSquareCodimGroup s d i)
+    {K H_low H_high : Type*} [Field K] [Algebra ℚ K]
+    [AddCommGroup H_low] [Module K H_low] [AddCommGroup H_high] [Module K H_high]
+    (corrAct : RationalSquareCodimGroup s d i →+ (H_high →ₗ[K] H_low))
+    (hsmul : ∀ (q : ℚ) (Γ : RationalSquareCodimGroup s d i),
+      corrAct (q • Γ) = algebraMap ℚ K q • corrAct Γ)
+    (U : H_low →ₗ[K] H_low)
+    (hcomp : ∀ Γ : RationalSquareCodimGroup s d i,
+      corrAct (rationalSquareLeftComp s d i Ψ Γ) = U.comp (corrAct Γ)) :
+    ∀ qCoeffs : List ℚ,
+      corrAct (rationalHornerCorrespondence s d i Ψ C qCoeffs) =
+        (linearHornerEnd U qCoeffs).comp (corrAct C)
+  | [] => by
+      dsimp only [rationalHornerCorrespondence, linearHornerEnd]
+      rw [map_zero, LinearMap.zero_comp]
+  | q :: rest => by
+      dsimp only [rationalHornerCorrespondence, linearHornerEnd]
+      rw [map_add, hsmul, hcomp,
+          corrAct_rationalHornerCorrespondence s d i Ψ C corrAct hsmul U hcomp rest,
+          LinearMap.add_comp, LinearMap.smul_comp, LinearMap.id_comp, LinearMap.comp_assoc]
+
+/-- **Prime-Independent Uniform Rational Lefschetz Correspondence Theorem via
+Rational Characteristic Polynomial & Cayley–Hamilton (Avoiding Relative-Chow
+Finite-Dimensionality)**:
+Given a candidate correspondence `C ∈ CH^i(X ×_k X)_ℚ` and endomorphism cycle
+`Ψ ∈ CH^d(X ×_k X)_ℚ` (such as `Ψ = C ∘ Δ_{X,*}(L^{d - i})`) whose cohomological
+realizations `U_l = (corrAct_l C) ∘ L_l` across an arbitrary index family `l : ι`
+(e.g. all primes `ℓ ≠ char k`) share a rational annihilating/characteristic polynomial
+`a₀ + T · Q(T) ∈ ℚ[T]` (`qCoeffs : List ℚ`, cf. Shuddhodan–Varshavsky *Alg. Geom.* 9
+(2022), §3.1.9) with `a₀ ≠ 0` (certified by invertibility at a single prime `l₀`),
+the **single `l`-independent rational cycle**
+`Γ := (-a₀⁻¹) • Q(Ψ ∘ -)(C) ∈ CH^i(X ×_k X)_ℚ`
+simultaneously furnishes a two-sided inverse to `L_l : H_low l →ₗ[K l] H_high l` for
+**every** `l : ι`, requiring zero finite-dimensionality hypothesis on any Chow group. -/
+theorem uniform_standardConjectureB_of_rationalCayleyHamilton
+    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
+    (d : ℕ) [SmoothOfRelativeDimension d s] (i : ℤ)
+    (Ψ : RationalChowGroup (.ofField (prodStructureMorphism s s)) (d : ℤ))
+    (C : RationalSquareCodimGroup s d i)
+    (a₀ : ℚ) (ha₀ : a₀ ≠ 0) (qCoeffs : List ℚ)
+    {ι : Type*}
+    (K : ι → Type*) [∀ l, Field (K l)] [∀ l, Algebra ℚ (K l)]
+    (H_low H_high : ι → Type*)
+    [∀ l, AddCommGroup (H_low l)] [∀ l, Module (K l) (H_low l)]
+    [∀ l, AddCommGroup (H_high l)] [∀ l, Module (K l) (H_high l)]
+    [∀ l, FiniteDimensional (K l) (H_low l)]
+    [∀ l, FiniteDimensional (K l) (H_high l)]
+    (hdim : ∀ l : ι, Module.finrank (K l) (H_low l) = Module.finrank (K l) (H_high l))
+    (L_op : ∀ l : ι, H_low l →ₗ[K l] H_high l)
+    (corrAct : ∀ l : ι, RationalSquareCodimGroup s d i →+ (H_high l →ₗ[K l] H_low l))
+    (hsmul : ∀ (l : ι) (q : ℚ) (Γ : RationalSquareCodimGroup s d i),
+      corrAct l (q • Γ) = algebraMap ℚ (K l) q • corrAct l Γ)
+    (hcomp : ∀ (l : ι) (Γ : RationalSquareCodimGroup s d i),
+      corrAct l (rationalSquareLeftComp s d i Ψ Γ) =
+        ((corrAct l C).comp (L_op l)).comp (corrAct l Γ))
+    (hCH : ∀ l : ι,
+      algebraMap ℚ (K l) a₀ • (LinearMap.id : H_low l →ₗ[K l] H_low l) +
+        (linearHornerEnd ((corrAct l C).comp (L_op l)) qCoeffs).comp
+          ((corrAct l C).comp (L_op l)) = 0) :
+    ∃ Γ : RationalSquareCodimGroup s d i,
+      ∀ l : ι,
+        (corrAct l Γ).comp (L_op l) = LinearMap.id ∧
+          (L_op l).comp (corrAct l Γ) = LinearMap.id := by
+  refine ⟨(-a₀⁻¹) • rationalHornerCorrespondence s d i Ψ C qCoeffs, fun l ↦ ?_⟩
+  let U := (corrAct l C).comp (L_op l)
+  have hact :
+      corrAct l ((-a₀⁻¹) • rationalHornerCorrespondence s d i Ψ C qCoeffs) =
+        algebraMap ℚ (K l) (-a₀⁻¹) • ((linearHornerEnd U qCoeffs).comp (corrAct l C)) := by
+    rw [hsmul,
+        corrAct_rationalHornerCorrespondence s d i Ψ C (corrAct l) (hsmul l) U (hcomp l) qCoeffs]
+  have hleft :
+      (corrAct l ((-a₀⁻¹) • rationalHornerCorrespondence s d i Ψ C qCoeffs)).comp (L_op l) =
+        LinearMap.id := by
+    rw [hact, LinearMap.smul_comp, LinearMap.comp_assoc]
+    change algebraMap ℚ (K l) (-a₀⁻¹) • ((linearHornerEnd U qCoeffs).comp U) = LinearMap.id
+    have h1 : (linearHornerEnd U qCoeffs).comp U =
+        -(algebraMap ℚ (K l) a₀ • (LinearMap.id : H_low l →ₗ[K l] H_low l)) :=
+      eq_neg_of_add_eq_zero_right (hCH l)
+    rw [h1, smul_neg, smul_smul, ← map_mul, neg_mul, inv_mul_cancel₀ ha₀,
+        map_neg, map_one, neg_smul, one_smul, neg_neg]
+  refine ⟨hleft, ?_⟩
+  have hinj_L : Function.Injective (L_op l) :=
+    Function.LeftInverse.injective (fun x ↦ DFunLike.congr_fun hleft x)
+  let eL : H_low l ≃ₗ[K l] H_high l := (L_op l).linearEquivOfInjective hinj_L (hdim l)
+  ext y
+  obtain ⟨x, rfl⟩ : ∃ x : H_low l, eL x = y := ⟨eL.symm y, eL.apply_symm_apply y⟩
+  change L_op l ((corrAct l _) (L_op l x)) = L_op l x
+  exact congrArg (L_op l) (DFunLike.congr_fun hleft x)
+
+end UniformPrimeIndependentCayleyHamiltonLefschetz
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

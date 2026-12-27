@@ -37,14 +37,13 @@ field `k` of arbitrary characteristic `p ≥ 0`:
    through `5`-fold semiample boundary divisors `D_a` when the induced pairing `B_R`
    is anisotropic) admits an explicit minimal-polynomial inverse `q ∈ K_coh[X]`
    such that `R_op ∘ q(L_W ∘ R_op)` is a two-sided `AdicLefschetzInverseWitness`!
-4. **Route B Boundary `Sym² NS` Kernel & Cohomological Closure (`β² = 2 α γ`)**:
+4. **Biprojective Boundary `Sym² NS` Kernel & Cohomological Closure (`β² = 2 α γ`)**:
    Completes `sym2_adicCycleClass_zero_of_numerical_zero` (`β² ≠ 2 α γ`) by proving
-   at the scroll/symplectic boundary `β² = 2 α γ` that every numerically trivial
+   at the boundary `β² = 2 α γ` that every numerically trivial
    divisor-product surface cycle `z = a₁ H̃₁² + a₂ H̃₁ H̃₂ + a₃ H̃₂² ∈ CH^2(X)_ℚ`
-   equals `(a₃ / α) • (γ H̃₁² - β H̃₁ H̃₂ + α H̃₂²)` in `CH^2(X)_ℚ`, so vanishing
-   of the single boundary class in `CH^2(X)_ℚ` or `CoeffCohomology R X 4` (as holds
-   on the general-type coniveau-`0` family `W_4^{(d_1, d_2)}`) closes `D^2` on the
-   entire `Sym²(span{H̃₁, H̃₂})` subspace. -/
+   has numerical coefficients proportional to `(γ, -β, α)`, so vanishing
+   of the single boundary class `γ H̃₁² - β H̃₁ H̃₂ + α H̃₂²` in `CoeffCohomology R X 4`
+   implies homological vanishing across the `Sym²(span{H̃₁, H̃₂})` subspace. -/
 
 open AlgebraicGeometry CategoryTheory
 open scoped DirectSum Polynomial
@@ -172,7 +171,7 @@ theorem reverse_op_injective_of_anisotropic_pairing {K : Type*} [Field K]
   apply haniso y
   rw [hy, map_zero, LinearMap.zero_apply]
 
-/-- Pure `ℚ`-algebraic proportionality lemma at the Route B boundary `β² = 2 α γ`
+/-- Pure `ℚ`-algebraic proportionality lemma at the biprojective boundary `β² = 2 α γ`
 (`α > 0, β > 0`): every solution `(a₁, a₂, a₃)` to `a₂ α + a₃ β = 0` and
 `a₁ β + a₂ γ = 0` equals `(a₃ / α) • (γ, -β, α)`. -/
 theorem boundary_quadratic_proportional {α β γ : ℚ}
@@ -433,11 +432,11 @@ private theorem ringDeg_alg_mul (c : ℚ) (x : NumericalChowRing s 4) :
       c * numericalRingDeg s 4 x := by
   rw [← Algebra.smul_def, map_smul, smul_eq_mul]
 
-/-- **1-Dimensional `Sym² NS` Numerical Kernel Theorem at the Route B Boundary**:
+/-- **1-Dimensional `Sym² NS` Numerical Kernel Theorem at the Biprojective Boundary**:
 On any 4-dimensional smooth proper biprojective `Scheme` (`D : BiprojectiveFourfoldData s`),
 any numerically trivial divisor-product surface cycle `a₁ h₁² + a₂ h₁ h₂ + a₃ h₂² = 0`
 in `N^2(X)_ℚ` has coefficients `(a₁, a₂, a₃) = (a₃ / α) • (γ, -β, α)`. In particular,
-at the scroll/symplectic boundary `β² = 2 α γ`, the kernel of
+at the boundary `β² = 2 α γ`, the kernel of
 `Sym²(span{H̃₁, H̃₂}) → N^2(X)_ℚ` is at most `1`-dimensional, spanned by the rational
 boundary cycle `γ H̃₁² - β H̃₁ H̃₂ + α H̃₂²`. -/
 theorem BiprojectiveFourfoldData.sym2_boundary_coeffs_of_zero
@@ -524,13 +523,11 @@ theorem BiprojectiveFourfoldData.sym2_eq_smul_boundary_of_numerical_zero
   exact module_boundary_factor (V := RationalCodimGroup s 4 ((2 : ℕ) : ℤ))
     D.α D.β D.γ (a₃ / D.α) _ _ _
 
-/-- **Complete Route B Boundary `Sym² NS` Closure (`β² = 2 α γ`, e.g. `W_4^{(d_1, d_2)}`)**:
+/-- **Biprojective Boundary `Sym² NS` Closure (`β² = 2 α γ`)**:
 Whenever the single rational boundary cycle `γ H̃₁² - β H̃₁ H̃₂ + α H̃₂²` maps to `0`
-in `CoeffCohomology R X 4` under a `ℚ`-compatible adic cycle-class map `cl` (or
-already vanishes in `CH^2(X)_ℚ`, as holds by scroll pullback across the entire
-general-type coniveau-`0` family `W_4^{(d_1, d_2)}`), *every* numerically trivial
-divisor-product surface cycle in `Sym²(span{H̃₁, H̃₂}) ⊆ CH^2(X)_ℚ` maps to `0`
-in `CoeffCohomology R X 4`. -/
+in `CoeffCohomology R X 4` under a `ℚ`-compatible adic cycle-class map `cl`,
+every numerically trivial divisor-product surface cycle in
+`Sym²(span{H̃₁, H̃₂}) ⊆ CH^2(X)_ℚ` maps to `0` in `CoeffCohomology R X 4`. -/
 theorem BiprojectiveFourfoldData.sym2_adicCycleClass_zero_of_boundaryClass_zero
     (R : Type) [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] [Algebra ℚ R]
     (D : BiprojectiveFourfoldData s)

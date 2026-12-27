@@ -4,10 +4,12 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalStandar
 
 /-! # Biprojective fourfold Hodge-Riemann positivity and scroll boundary vanishing on genuine schemes
 
-Proves the unconditional bidegree discriminant inequality `β² ≥ 2 α γ`, the
+Under middle numerical Hodge-Riemann positivity (`SatisfiesNumericalHodgeRiemannAt` at
+codimension `2`), proves the sharpened bidegree discriminant inequality `β² ≥ 2 α γ`
+(stronger than ordinary nef Khovanskii-Teissier log-concavity `β² ≥ α γ`), the
 scroll / pull-back boundary characterization
-`β² = 2 α γ ↔ γ h₁² - β h₁ h₂ + α h₂² = 0 ∈ N^2(X)_ℚ`, and the unconditional
-linear independence of `Sym²(span{h₁, h₂})` throughout `β² ≠ 2 α γ` directly on
+`β² = 2 α γ ↔ γ h₁² - β h₁ h₂ + α h₂² = 0 ∈ N^2(X)_ℚ`, and the
+linear independence of `Sym²(span{h₁, h₂})` whenever `β² ≠ 2 α γ` directly on
 an actual 4-dimensional smooth proper Mathlib `Scheme` `s : X ⟶ Spec k` over an
 arbitrary field `k`, using the genuine Fulton diagonal Gysin product and
 nondegeneracy of `numericalCodimPairing` (without assuming `A_num^1` or
@@ -374,9 +376,9 @@ theorem boundary_eq_iff_boundaryCycle_zero
         D.deg_31, D.deg_22, D.deg_13] at hdeg0
     linarith
 
-/-- Unconditional Route B `Sym² NS` injection theorem on a genuine 4-dimensional
-smooth proper `Scheme`: whenever `β² ≠ 2 α γ` (in particular throughout the entire
-strict-inequality general-type cone `2 α γ < β²`), the three divisor-product surface
+/-- Biprojective `Sym² NS` injection theorem on a genuine 4-dimensional
+smooth proper `Scheme`: whenever `β² ≠ 2 α γ` (in particular throughout the
+strict-inequality cone `2 α γ < β²`), the three divisor-product surface
 monomials `h₁², h₁ h₂, h₂²` are `ℚ`-linearly independent in `N^2(X)_ℚ`. -/
 theorem sym2_divisors_independent_of_discriminant_ne
     (hdisc : D.β ^ 2 ≠ 2 * D.α * D.γ) (a₁ a₂ a₃ : ℚ)

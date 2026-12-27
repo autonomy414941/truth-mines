@@ -3,12 +3,10 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.HomologicalHodgeAndBoundaryLefschetz
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
-/-! # Blowup Chern-Excess Primitive Tests, Multiprojective Barth Positivity, and Universal Conic-Bundle Middle-`H⁴` Closure on Genuine Schemes
+/-! # Blowup Chern-Excess Primitive Tests, Biprojective Rank-2 Cohomology Positivity, and Middle-`H⁴` Closure on Genuine Schemes
 
-Completes the non-proxy `Scheme`-level Route B and all-characteristic primitive
-intersection formalization in `TruthMines/Core/Geometry/EtaleMotives/Deformation/`
-across four interconnected geometric theorems on actual smooth proper `Scheme`s
-over an arbitrary field `k` of any characteristic `p ≥ 0`:
+Formalizes four interconnected geometric reductions on actual smooth proper `Scheme`s
+over an arbitrary field `k`:
 
 1. **Intrinsic Codimension-Above-Dimension Vanishing on Genuine `Scheme`s**:
    Proves from `pointTranscendenceDegree` that `(CycleDimensionFunction.ofField s).dim x ≥ 0`
@@ -16,32 +14,27 @@ over an arbitrary field `k` of any characteristic `p ≥ 0`:
    `RationalChowGroup (.ofField s) p` (`p < 0`), `RationalCodimGroup s d i`, and
    `NumericalCodimGroup s d i` (`(d : ℤ) < i`) to be genuinely `Subsingleton` (`= 0`).
    Also equips `rationalChowRing s d` with its canonical `Algebra ℚ` structure.
-2. **All-Characteristic Blowup Chern-Excess Primitive Test Correction & Quadratic Equality**:
+2. **Blowup Chern-Excess Primitive Test Correction & Quadratic Equality**:
    Formalizes the homogeneous Chern-excess recursion
    `y_r = -c / a`, `y_{s - 1} = -(c / a) c_{r + 1 - s}(N) - a⁻¹ l y_s` directly on the
    genuine `dZ`-dimensional smooth center `Scheme` `s_Z : Z ⟶ Spec k` (`r = dZ + 1`),
    proves the Horner telescoping identity `(l + a ξ) S(m + 1) = -c ξ E(m) + l y_m`,
    uses `rationalCodimGroup_eq_zero_of_gt_dim` on `Z` (`dim Z = dZ < dZ + 1`) to prove
-   *both* boundary terms `c_{dZ + 1}(N) = 0` and `l_Z · y_1 = 0` unconditionally on `Z`,
-   derives strict `L̃`-primitivity `L̃ · (π^* y + j_* corr_E) = 0` on the blowup `Scheme`
+   both boundary terms `c_{dZ + 1}(N) = 0` and `l_Z · y_1 = 0` on `Z`,
+   derives `L̃`-primitivity `L̃ · (π^* y + j_* corr_E) = 0` on the blowup `Scheme`
    `X̃`, and proves `SatisfiesSemidefiniteHodgeEqualityAt` from primitive nonnegativity
    plus blowup test corrections via rational quadratic polarization.
-3. **Multiprojective Barth–Lefschetz + Semidefinite Equality ⟹ Unconditional Route B `D¹, D³, I_num`**:
+3. **Rank-2 Degree-2/6 Cohomology Bounds + Semidefinite Equality ⟹ `D¹, D³, I_num^2` & `2 α γ ≤ β²`**:
    On any `4`-dimensional smooth proper biprojective `Scheme` (`D : BiprojectiveFourfoldData s`),
-   proves `D.α * D.γ - D.β ^ 2 < 0` across *all* `β² ≥ 2 α γ` (including at the scroll
-   boundary `β² = 2 α γ`!), shows that Multiprojective Barth–Lefschetz cohomological
-   rank bounds `finrank_K H^2(X, K) ≤ 2` and `finrank_K H^6(X, K) ≤ 2` (`char K = 0`,
-   e.g. `K = ℚ_ℓ`) unconditionally force *both* `D¹(X)` and `D³(X)` (`1`-cycles) with
-   zero Tate input, and combines `D³(X)` with `numericalHodgeRiemann_of_semidefiniteEquality_and_highCodimD`
-   to prove strict `I_num^2(X)` unconditionally across `100%` of Route B fourfolds.
-4. **Universal Conic-Bundle Middle-`H⁴` Closure (`finrank H⁴ ≤ 2 ⟹ Full All-Cycle D² & I_hom²`)**:
-   On every smooth conic-bundle fourfold `W_4^base = Z(s_base)` cut out by *any* global
-   section `s_base ∈ H^0(P_6, p_1^* N_L(1) boxtimes 𝓞_{ℙ³_2}(b))` (`b_4 = 2`), proves
-   from `finrank_K H^4(X, K) ≤ 2` that `{cl(H̃₁²), cl(H̃₁ H̃₂)}` spans `H^4(X, K)`
-   (pairing determinant `-α² < 0`), establishing **full all-cycle middle Standard
-   Conjecture `D²(X)` and `I_hom²(X)`** unconditionally across all characteristics `p ≥ 0`,
-   together with equal-Betti finite-cover `B_3` and boundary-cycle vanishing transfer
-   to every general-type pullback `W_4 = Z((f_1 × id)^* s_base)`. -/
+   testing `{h₁, h₂}` against the pure cubic `1`-cycles `{h₁³, h₂³}` yields intersection
+   determinant `-α γ < 0` (using only `α > 0, γ > 0`, with no `β² ≥ 2 α γ` hypothesis),
+   showing that cohomological rank bounds `finrank_K H^2(X, K) ≤ 2` and
+   `finrank_K H^6(X, K) ≤ 2` (`char K = 0`) imply both `D¹(X)` and `D³(X)`, and together
+   with `SatisfiesSemidefiniteHodgeEqualityAt` imply `I_num^2(X)` and `2 α γ ≤ β²`.
+4. **Rank-2 Middle-`H⁴` Closure (`finrank H⁴ ≤ 2 ⟹ D² & I_hom²`)**:
+   Whenever `finrank_K H^4(X, K) ≤ 2`, `{cl(H̃₁²), cl(H̃₁ H̃₂)}` spans `H^4(X, K)`
+   (pairing determinant `-α² < 0`), yielding `D²(X)` and (under semidefinite equality)
+   `I_hom²(X)`, together with equal-Betti finite-cover Hard Lefschetz transfer. -/
 
 open AlgebraicGeometry CategoryTheory
 open scoped TensorProduct DirectSum
@@ -273,7 +266,7 @@ theorem chernExcessAlgStep_recurrence {A : Type*} [CommRing A] [Algebra ℚ A]
     _ = -(algebraMap ℚ A c * cN (j + 1)) := by ring
 
 /-- Horner partial sum `S(m) = ∑_{s=1}^m ξ^{s - 1} y_{r + 1 - s}` for the
-exceptional blowup primitive test correction (`prim_int.md` §8.2, Eq. (10)). -/
+exceptional blowup primitive test correction. -/
 def chernExcessPoly {A : Type*} [CommRing A] [Algebra ℚ A]
     (a c : ℚ) (l ξ : A) (cN : ℕ → A) : ℕ → A
   | 0 => 0
@@ -373,8 +366,7 @@ theorem of_chernExcessHomogeneous_eq_algStep
           ← of_rationalCodimMul_eq s_Z dZ 1 j ((j + 1 : ℕ) : ℤ) (by omega) (by omega),
           ih, Algebra.smul_def, Algebra.smul_def]
 
-/-- **Genuine `Scheme`-Level Blowup Primitive Test Correction Theorem
-(`prim_int.md` §8.2, Eq. (10))**:
+/-- **`Scheme`-Level Blowup Primitive Test Correction Theorem**:
 Let `s_Z : Z ⟶ Spec k` (`dim Z = dZ`), `s_E : E ⟶ Spec k` (`dim E = 2 dZ + 1`),
 and `s_Xtilde : Xtilde ⟶ Spec k` (`dim Xtilde = 2 dZ + 2`) be genuine smooth
 `k`-schemes with `ℚ`-algebra pullback `p_pull : CH^*(Z)_ℚ →ₐ[ℚ] CH^*(E)_ℚ`,
@@ -455,13 +447,13 @@ theorem scheme_blowup_primitive_test_correction
       map_neg, neg_mul, add_neg_cancel]
 
 /-- **Derivation of `SatisfiesSemidefiniteHodgeEqualityAt` in Middle Dimension from
-Primitive Nonnegativity + Blowup Primitive Test Corrections (`prim_int.md` §8.2)**:
+Primitive Nonnegativity + Blowup Primitive Test Corrections**:
 On a smooth proper `2r`-dimensional `Scheme` `s : X ⟶ Spec k`, if cohomologically
 primitive rational `r`-cycles satisfy nonnegativity `(-1)^r ⟨[z], [z]⟩ ≥ 0` and
 for every `z` with `L_coh (cl z) = 0` and `⟨[z], [z]⟩ = 0` and every test cycle
 `y ∈ CH^r(X)_ℚ` there exists a blowup quadratic test (`C_y ∈ ℚ`) such that
 `(-1)^r (2 t ⟨[z], [y]⟩ + t² C_y) ≥ 0` for all `t ∈ ℚ`, then
-`SatisfiesSemidefiniteHodgeEqualityAt` holds unconditionally on `X`! -/
+`SatisfiesSemidefiniteHodgeEqualityAt` holds on `X`. -/
 theorem semidefiniteHodgeEquality_of_middle_blowupQuadraticTests
     (R : Type) [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
     {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
@@ -606,10 +598,10 @@ theorem two_dim_cohom_zero_of_pairing_zero {K : Type*} [Field K] [CharZero K]
     rw [hcompat z f₂, hz2, Rat.cast_zero]
 
 private theorem commRing_quartic_monomials {R : Type*} [CommRing R] (H₁ H₂ : R) :
-    (H₁ * (H₁ ^ 2 * H₂) = H₁ ^ 3 * H₂ ∧
-      H₁ * (H₁ * H₂ ^ 2) = H₁ ^ 2 * H₂ ^ 2 ∧
-      H₂ * (H₁ ^ 2 * H₂) = H₁ ^ 2 * H₂ ^ 2 ∧
-      H₂ * (H₁ * H₂ ^ 2) = H₁ * H₂ ^ 3) ∧
+    (H₁ * (H₁ ^ 2 * H₁) = H₁ ^ 4 ∧
+      H₁ * (H₂ ^ 2 * H₂) = H₁ * H₂ ^ 3 ∧
+      H₂ * (H₁ ^ 2 * H₁) = H₁ ^ 3 * H₂ ∧
+      H₂ * (H₂ ^ 2 * H₂) = H₂ ^ 4) ∧
     (H₁ ^ 2 * H₁ ^ 2 = H₁ ^ 4 ∧
       H₁ ^ 2 * (H₁ * H₂) = H₁ ^ 3 * H₂ ∧
       (H₁ * H₂) * H₁ ^ 2 = H₁ ^ 3 * H₂ ∧
@@ -624,15 +616,13 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsPro
 private theorem codim13_eq : ((1 : ℕ) : ℤ) + ((3 : ℕ) : ℤ) = ((4 : ℕ) : ℤ) := rfl
 private theorem codim22_eq : ((2 : ℕ) : ℤ) + ((2 : ℕ) : ℤ) = ((4 : ℕ) : ℤ) := rfl
 
-/-- On *every* smooth proper 4-dimensional biprojective `Scheme` (`D : BiprojectiveFourfoldData s`)
-satisfying the nef Khovanskii–Teissier inequality `2 α γ ≤ β²`, the codimension `(1, 3)`
-intersection determinant `α γ - β²` against `{h₁² h₂, h₁ h₂²}` is **strictly negative**
-across both `β² > 2 α γ` and the scroll boundary `β² = 2 α γ`! -/
-theorem BiprojectiveFourfoldData.det_codim_one_three_neg (D : BiprojectiveFourfoldData s)
-    (hdisc : 2 * D.α * D.γ ≤ D.β ^ 2) :
-    D.α * D.γ - D.β ^ 2 < 0 := by
-  have hαγ : 0 < D.α * D.γ := mul_pos D.hα D.hγ
-  linarith
+/-- On any smooth proper 4-dimensional biprojective `Scheme` (`D : BiprojectiveFourfoldData s`)
+satisfying `α γ ≤ β²` (with strict inequality when `2 α γ ≤ β²`), or directly for the pure
+cubic `1`-cycles `{h₁³, h₂³}`, the pure-cubic `(1, 3)` intersection determinant `-α γ` is
+strictly negative from `α > 0` and `γ > 0` alone. -/
+theorem BiprojectiveFourfoldData.det_pure_cubic_one_three_neg (D : BiprojectiveFourfoldData s) :
+    -(D.α * D.γ) < 0 :=
+  neg_neg_of_pos (mul_pos D.hα D.hγ)
 
 private theorem BiprojectiveFourfoldData.pairing_two_two_vals
     (D : BiprojectiveFourfoldData s) :
@@ -661,51 +651,49 @@ private theorem BiprojectiveFourfoldData.pairing_two_two_vals
 
 private theorem BiprojectiveFourfoldData.pairing_one_three_vals
     (D : BiprojectiveFourfoldData s) :
-    let f₂₁ : NumericalCodimGroup s 4 ((3 : ℕ) : ℤ) :=
-      numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₂
-    let f₁₂ : NumericalCodimGroup s 4 ((3 : ℕ) : ℤ) :=
-      numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₁₁ D.h₂
-    numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₁ f₂₁ = D.α ∧
-      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₁ f₁₂ = D.β ∧
-      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₂ f₂₁ = D.β ∧
-      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₂ f₁₂ = D.γ := by
-  intro f₂₁ f₁₂
+    let f₃₀ : NumericalCodimGroup s 4 ((3 : ℕ) : ℤ) :=
+      numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₁
+    let f₀₃ : NumericalCodimGroup s 4 ((3 : ℕ) : ℤ) :=
+      numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₀₂ D.h₂
+    numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₁ f₃₀ = 0 ∧
+      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₁ f₀₃ = D.γ ∧
+      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₂ f₃₀ = D.α ∧
+      numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq D.h₂ f₀₃ = 0 := by
+  intro f₃₀ f₀₃
   let H₁ := DirectSum.of (NumericalCodimGroup s 4) ((1 : ℕ) : ℤ) D.h₁
   let H₂ := DirectSum.of (NumericalCodimGroup s 4) ((1 : ℕ) : ℤ) D.h₂
   obtain ⟨⟨hm1, hm2, hm3, hm4⟩, _⟩ := commRing_quartic_monomials H₁ H₂
   have he₂₀ : DirectSum.of (NumericalCodimGroup s 4) ((2 : ℕ) : ℤ) D.e₂₀ = H₁ ^ 2 := by
     rw [sq, DirectSum.of_mul_of]
     exact (of_numericalCodimMul_eq s 4 1 1 ((2 : ℕ) : ℤ) rfl D.h₁ D.h₁).symm
-  have he₁₁ : DirectSum.of (NumericalCodimGroup s 4) ((2 : ℕ) : ℤ) D.e₁₁ = H₁ * H₂ := by
-    rw [DirectSum.of_mul_of]
-    exact (of_numericalCodimMul_eq s 4 1 1 ((2 : ℕ) : ℤ) rfl D.h₁ D.h₂).symm
-  have hf₂₁ : DirectSum.of (NumericalCodimGroup s 4) ((3 : ℕ) : ℤ) f₂₁ = H₁ ^ 2 * H₂ := by
+  have he₀₂ : DirectSum.of (NumericalCodimGroup s 4) ((2 : ℕ) : ℤ) D.e₀₂ = H₂ ^ 2 := by
+    rw [sq, DirectSum.of_mul_of]
+    exact (of_numericalCodimMul_eq s 4 1 1 ((2 : ℕ) : ℤ) rfl D.h₂ D.h₂).symm
+  have hf₃₀ : DirectSum.of (NumericalCodimGroup s 4) ((3 : ℕ) : ℤ) f₃₀ = H₁ ^ 2 * H₁ := by
     rw [← he₂₀, DirectSum.of_mul_of]
-    exact (of_numericalCodimMul_eq s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₂).symm
-  have hf₁₂ : DirectSum.of (NumericalCodimGroup s 4) ((3 : ℕ) : ℤ) f₁₂ = H₁ * H₂ ^ 2 := by
-    rw [sq, ← mul_assoc, ← he₁₁, DirectSum.of_mul_of]
-    exact (of_numericalCodimMul_eq s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₁₁ D.h₂).symm
+    exact (of_numericalCodimMul_eq s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₁).symm
+  have hf₀₃ : DirectSum.of (NumericalCodimGroup s 4) ((3 : ℕ) : ℤ) f₀₃ = H₂ ^ 2 * H₂ := by
+    rw [← he₀₂, DirectSum.of_mul_of]
+    exact (of_numericalCodimMul_eq s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₀₂ D.h₂).symm
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₂₁, hm1]
-    exact D.deg_31
-  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₁₂, hm2]
-    exact D.deg_22
-  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₂₁, hm3]
-    exact D.deg_22
-  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₁₂, hm4]
+  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₃₀, hm1]
+    exact D.deg_40
+  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₀₃, hm2]
     exact D.deg_13
+  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₃₀, hm3]
+    exact D.deg_31
+  · rw [← numericalRingDeg_of_mul s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) codim13_eq, hf₀₃, hm4]
+    exact D.deg_04
 
-/-- **Unconditional Route B `D¹(W_4)` & `D³(W_4)` Theorem from Multiprojective Barth–Lefschetz**:
-On any smooth proper 4-dimensional biprojective `Scheme` (`D : BiprojectiveFourfoldData s`)
-with `2 α γ ≤ β²` (nef Khovanskii–Teissier), whenever Multiprojective Barth–Lefschetz
-supplies `finrank_K H^2(X, K) ≤ 2` and `finrank_K H^6(X, K) ≤ 2` (which holds unconditionally
-across `100%` of smooth dominant `W_4 ⊂ ℙ³_1 × ℙ³_2` in every characteristic `p ≥ 0` with
-*zero* Tate input!), *both* `SatisfiesStandardConjectureDAt K s 4 1 cl₁` (`D¹`) and
-`SatisfiesStandardConjectureDAt K s 4 3 cl₃` (`D³`, `1`-cycles) hold unconditionally! -/
+/-- **`D¹` & `D³` from Degree-2/6 Cohomological Rank Bounds (`finrank H² ≤ 2, finrank H⁶ ≤ 2`)**:
+On any smooth proper 4-dimensional biprojective `Scheme` (`D : BiprojectiveFourfoldData s`),
+pairing `{h₁, h₂}` against `{h₁³, h₂³}` has determinant `-α γ < 0` (requiring no discriminant
+inequality on `β`), so `finrank_K H^2(X, K) ≤ 2` and `finrank_K H^6(X, K) ≤ 2` together with
+a numerically compatible cycle-class pairing imply both `SatisfiesStandardConjectureDAt K s 4 1 cl₁`
+(`D¹`) and `SatisfiesStandardConjectureDAt K s 4 3 cl₃` (`D³`, `1`-cycles). -/
 theorem BiprojectiveFourfoldData.satisfiesD1_and_D3_of_barth_ranks
     (K : Type) [Field K] [CharZero K] [TopologicalSpace K] [IsTopologicalRing K]
     (D : BiprojectiveFourfoldData s)
-    (hdisc : 2 * D.α * D.γ ≤ D.β ^ 2)
     [FiniteDimensional K (CoeffCohomology K X (2 * 1))]
     [FiniteDimensional K (CoeffCohomology K X (2 * 3))]
     (hdim₂ : Module.finrank K (CoeffCohomology K X (2 * 1)) ≤ 2)
@@ -728,9 +716,9 @@ theorem BiprojectiveFourfoldData.satisfiesD1_and_D3_of_barth_ranks
   obtain ⟨H₁_rat, hH₁⟩ := mkNumericalCodim_surjective s 4 ((1 : ℕ) : ℤ) D.h₁
   obtain ⟨H₂_rat, hH₂⟩ := mkNumericalCodim_surjective s 4 ((1 : ℕ) : ℤ) D.h₂
   obtain ⟨F₂₁_rat, hF₂₁⟩ := mkNumericalCodim_surjective s 4 ((3 : ℕ) : ℤ)
-    (numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₂)
+    (numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₂₀ D.h₁)
   obtain ⟨F₁₂_rat, hF₁₂⟩ := mkNumericalCodim_surjective s 4 ((3 : ℕ) : ℤ)
-    (numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₁₁ D.h₂)
+    (numericalCodimMul s 4 ((2 : ℕ) : ℤ) 1 ((3 : ℕ) : ℤ) (by norm_num) D.e₀₂ D.h₂)
   obtain ⟨hp11, hp12, hp21, hp22⟩ := D.pairing_one_three_vals
   let deg13 : RationalCodimGroup s 4 ((1 : ℕ) : ℤ) → RationalCodimGroup s 4 ((3 : ℕ) : ℤ) → ℚ :=
     fun x y ↦ numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) h13
@@ -739,8 +727,8 @@ theorem BiprojectiveFourfoldData.satisfiesD1_and_D3_of_barth_ranks
       deg13 H₁_rat F₁₂_rat * deg13 H₂_rat F₂₁_rat ≠ 0 := by
     dsimp only [deg13]
     rw [hpair_eq, hH₁, hH₂, hF₂₁, hF₁₂, hp11, hp12, hp21, hp22]
-    have hneg := D.det_codim_one_three_neg s hdisc
-    linarith [sq D.β]
+    have hneg := D.det_pure_cubic_one_three_neg
+    linarith
   constructor
   · intro z
     refine ⟨fun hcl0 ↦ ?_, fun hnum0 ↦ ?_⟩
@@ -778,15 +766,15 @@ theorem BiprojectiveFourfoldData.satisfiesD1_and_D3_of_barth_ranks
         (by dsimp only [deg31, deg13]; rw [hnum0, map_zero])
         (by dsimp only [deg31, deg13]; rw [hnum0, map_zero])
 
-/-- **Complete Unconditional Route B Numerical Hodge–Riemann Theorem (`I_num^2(W_4)`)**:
-Combining Multiprojective Barth–Lefschetz (`finrank H^2 ≤ 2, finrank H^6 ≤ 2`) with
-`SatisfiesSemidefiniteHodgeEqualityAt` (`prim_int.md` Theorem A, zero Tate input!)
-proves strict numerical Hodge–Riemann positivity `SatisfiesNumericalHodgeRiemannAt`
-in middle codimension `r = 2` across `100%` of smooth dominant Route B fourfolds! -/
+/-- **Numerical Hodge–Riemann Positivity (`I_num^2`) and Sharpened Discriminant `2 α γ ≤ β²`
+from Rank-2 Degree-2/6 Cohomology Bounds + Semidefinite Equality**:
+Combining `finrank_K H^2(X, K) ≤ 2` and `finrank_K H^6(X, K) ≤ 2` with
+`SatisfiesSemidefiniteHodgeEqualityAt` proves strict numerical Hodge–Riemann positivity
+`SatisfiesNumericalHodgeRiemannAt` in middle codimension `r = 2` without any prior
+assumption on `2 α γ ≤ β²`. -/
 theorem BiprojectiveFourfoldData.unconditional_routeB_Inum2_of_barth_and_semidefinite
     (K : Type) [Field K] [CharZero K] [TopologicalSpace K] [IsTopologicalRing K]
     (D : BiprojectiveFourfoldData s)
-    (hdisc : 2 * D.α * D.γ ≤ D.β ^ 2)
     [FiniteDimensional K (CoeffCohomology K X (2 * 1))]
     [FiniteDimensional K (CoeffCohomology K X (2 * 3))]
     (hdim₂ : Module.finrank K (CoeffCohomology K X (2 * 1)) ≤ 2)
@@ -809,7 +797,7 @@ theorem BiprojectiveFourfoldData.unconditional_routeB_Inum2_of_barth_and_semidef
         (rationalLefschetzPow s 4 L_rat (4 - 2 * 2 + 1) ((2 : ℕ) : ℤ) z)) = L_coh (cl₂ z))
     (hsemi : SatisfiesSemidefiniteHodgeEqualityAt K s 4 2 (Nat.le_refl 4) L_rat cl₂ L_coh) :
     SatisfiesNumericalHodgeRiemannAt s 4 (mkNumericalCodim s 4 1 L_rat) 2 (Nat.le_refl 4) := by
-  have hD3 := (D.satisfiesD1_and_D3_of_barth_ranks s K hdisc hdim₂ hdim₆ cl₁ cl₃ P₂₆ h13 hcompat).2
+  have hD3 := (D.satisfiesD1_and_D3_of_barth_ranks s K hdim₂ hdim₆ cl₁ cl₃ P₂₆ h13 hcompat).2
   let tr := rationalCodimTransport s 4 (((2 : ℕ) : ℤ) + ((4 - 2 * 2 + 1 : ℕ) : ℤ))
     ((3 : ℕ) : ℤ) (by norm_num)
   have htr_zero : ∀ {i j : ℤ} (h : j = i) (w : RationalCodimGroup s 4 i),
@@ -822,14 +810,44 @@ theorem BiprojectiveFourfoldData.unconditional_routeB_Inum2_of_barth_and_semidef
     L_rat cl₂ (cl₃.comp tr.toAddMonoidHom) L_coh hintertwine
     (fun w hw ↦ (hD3 (tr w)).mpr (htr_zero (by norm_num) w hw)) hsemi
 
-/-- **Universal Conic-Bundle Middle-`H⁴` Closure (`finrank H⁴ ≤ 2 ⟹ Full All-Cycle D² & I_hom²`)**:
-On every smooth conic-bundle fourfold `W_4^base = Z(s_base) ⊂ ℙ³_1 × ℙ³_2` cut out
-by *any* global section `s_base ∈ H^0(P_6, p_1^* N_L(1) boxtimes 𝓞_{ℙ³_2}(b))`
-(which is a `ℙ¹`-bundle over the double solid `M_3^{(b)}` with `b_2(M_3^{(b)}) = 1`,
-giving `b_4(W_4^base) = 2` across all `b ≥ 1` and all characteristics `p ≥ 0`),
-`{h₁², h₁ h₂}` has middle intersection determinant `0 · β - α² = -α² < 0`, so
-**full all-cycle middle Standard Conjecture `D²(W_4^base)` and strict `I_hom²(W_4^base)`
-hold unconditionally** (and in particular `cl(z_{0, base}) = 0` with zero char-`0` lifting)! -/
+/-- Non-circular derivation of the sharpened bidegree discriminant inequality `2 α γ ≤ β²`
+directly from `finrank H^2 ≤ 2`, `finrank H^6 ≤ 2`, and `SatisfiesSemidefiniteHodgeEqualityAt`
+at `L = h₁ + h₂` (`mkNumericalCodim L_rat = D.polarization`). -/
+theorem BiprojectiveFourfoldData.discriminant_nonneg_of_barth_and_semidefinite
+    (K : Type) [Field K] [CharZero K] [TopologicalSpace K] [IsTopologicalRing K]
+    (D : BiprojectiveFourfoldData s)
+    [FiniteDimensional K (CoeffCohomology K X (2 * 1))]
+    [FiniteDimensional K (CoeffCohomology K X (2 * 3))]
+    (hdim₂ : Module.finrank K (CoeffCohomology K X (2 * 1)) ≤ 2)
+    (hdim₆ : Module.finrank K (CoeffCohomology K X (2 * 3)) ≤ 2)
+    (L_rat : RationalCodimGroup s 4 1)
+    (hL : mkNumericalCodim s 4 1 L_rat = D.polarization)
+    (cl₁ : RationalCodimGroup s 4 ((1 : ℕ) : ℤ) →+ CoeffCohomology K X (2 * 1))
+    (cl₂ : RationalCodimGroup s 4 ((2 : ℕ) : ℤ) →+ CoeffCohomology K X (2 * 2))
+    (cl₃ : RationalCodimGroup s 4 ((3 : ℕ) : ℤ) →+ CoeffCohomology K X (2 * 3))
+    (P₂₆ : CoeffCohomology K X (2 * 1) →ₗ[K] CoeffCohomology K X (2 * 3) →ₗ[K] K)
+    (h13 : ((1 : ℕ) : ℤ) + ((3 : ℕ) : ℤ) = ((4 : ℕ) : ℤ))
+    (hcompat : ∀ (x : RationalCodimGroup s 4 ((1 : ℕ) : ℤ))
+        (y : RationalCodimGroup s 4 ((3 : ℕ) : ℤ)),
+      P₂₆ (cl₁ x) (cl₃ y) =
+        (numericalCodimPairing s 4 ((1 : ℕ) : ℤ) ((3 : ℕ) : ℤ) h13
+          (mkNumericalCodim s 4 ((1 : ℕ) : ℤ) x) (mkNumericalCodim s 4 ((3 : ℕ) : ℤ) y) : K))
+    (L_coh : CoeffCohomology K X (2 * 2) →+ CoeffCohomology K X (2 * (4 - 2 + 1)))
+    (hintertwine : ∀ z : RationalCodimGroup s 4 ((2 : ℕ) : ℤ),
+      cl₃ (rationalCodimTransport s 4 (((2 : ℕ) : ℤ) + ((4 - 2 * 2 + 1 : ℕ) : ℤ))
+        ((3 : ℕ) : ℤ) (by norm_num)
+        (rationalLefschetzPow s 4 L_rat (4 - 2 * 2 + 1) ((2 : ℕ) : ℤ) z)) = L_coh (cl₂ z))
+    (hsemi : SatisfiesSemidefiniteHodgeEqualityAt K s 4 2 (Nat.le_refl 4) L_rat cl₂ L_coh) :
+    2 * D.α * D.γ ≤ D.β ^ 2 := by
+  have hHR := D.unconditional_routeB_Inum2_of_barth_and_semidefinite s K hdim₂ hdim₆ L_rat
+    cl₁ cl₂ cl₃ P₂₆ h13 hcompat L_coh hintertwine hsemi
+  rw [hL] at hHR
+  exact D.discriminant_nonneg hHR
+
+/-- **Rank-2 Middle-`H⁴` Closure (`finrank H⁴ ≤ 2 ⟹ D² & I_hom²`)**:
+Whenever `finrank_K H^4(X, K) ≤ 2`, `{h₁², h₁ h₂}` has middle intersection determinant
+`0 · β - α² = -α² < 0`, yielding middle Standard Conjecture `D²(X)` and (under
+`SatisfiesSemidefiniteHodgeEqualityAt`) `I_hom²(X)`. -/
 theorem BiprojectiveFourfoldData.full_middle_D2_and_Ihom2_of_finrank_cohom_four_le_two
     (K : Type) [Field K] [CharZero K] [TopologicalSpace K] [IsTopologicalRing K]
     (D : BiprojectiveFourfoldData s)
