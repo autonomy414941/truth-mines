@@ -8,6 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.BranchLogRoot
+public import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 
@@ -1377,6 +1379,431 @@ theorem ppavTwisted_extension_slice (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ) :
     rw [hι,h,LinearMap.comp_assoc]
 
 end Slice
+
+
+
+section HolomorphicFourthRoot
+
+/-- A continuous inverse fourth root on an open complex-manifold domain is
+holomorphic. The argument is local comparison with the principal root in a
+neighborhood of one, using the discreteness of the four phases. -/
+private theorem d5ContinuousInverseRoot_holomorphic {E X : Type}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSpace X] [ChartedSpace E X]
+    {s : Set X} (hs : IsOpen s) {f r : X → ℂ} {x : X} (hx : x ∈ s)
+    (hf : ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ f x) (hr : ContinuousOn r s)
+    (hfne : ∀ y ∈ s, f y ≠ 0) (hrpow : ∀ y ∈ s, r y^4 = (f y)⁻¹) :
+    ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ r x := by
+  let q (y : X) := f y/f x
+  have hq : q x=1 := div_self (hfne x hx)
+  have hqs : ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ q x := hf.div_const _
+  let rLoc (y : X) := r x * ppavInvFourthRoot (q y)
+  have hrx : r x ≠ 0 := by
+    intro h
+    have h' := hrpow x hx
+    rw [h,zero_pow (by norm_num : (4:ℕ) ≠ 0)] at h'
+    exact inv_ne_zero (hfne x hx) h'.symm
+  have hrlx : rLoc x=r x := by simp [rLoc,hq]
+  have hrl : ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ rLoc x := by
+    have hrAt : ContDiffAt ℂ ∞ ppavInvFourthRoot (q x) :=
+      contDiffAt_ppavInvFourthRoot (by rw [hq]; exact Complex.one_mem_slitPlane)
+    exact contMDiffAt_const.mul (hrAt.contMDiffAt.comp x hqs)
+  let phase (y : X) := r y / rLoc y
+  have hph : ContinuousAt phase x :=
+    (hr.continuousAt (hs.mem_nhds hx)).div hrl.continuousAt (by simpa only [hrlx] using hrx)
+  have hphx : phase x=1 := by simp [phase,hrlx,hrx]
+  have hnmem : (1 : ℂ) ∉ ({-1,Complex.I,-Complex.I} : Set ℂ) := by
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff,not_or]
+    refine ⟨by norm_num,?_,?_⟩
+    · intro h; have := congrArg Complex.re h; norm_num at this
+    · intro h; have := congrArg Complex.re h; norm_num at this
+  have hOpen : IsOpen ({-1,Complex.I,-Complex.I} : Set ℂ)ᶜ :=
+    (show ({-1,Complex.I,-Complex.I} : Set ℂ).Finite by simp).isClosed.isOpen_compl
+  have hEv := hph.eventually_mem (hOpen.mem_nhds (show phase x∈_ from by rw [hphx]; exact hnmem))
+  have hEq : r =ᶠ[𝓝 x] rLoc := by
+    filter_upwards [hs.mem_nhds hx,hEv] with y hy hyph
+    have hq0 : q y ≠ 0 := div_ne_zero (hfne y hy) (hfne x hx)
+    have hLocPow : rLoc y^4=(f y)⁻¹ := by
+      unfold rLoc
+      rw [mul_pow,hrpow x hx,ppavInvFourthRoot_pow hq0]
+      unfold q
+      field_simp [hfne x hx,hfne y hy]
+    have hPhiPow : phase y^4=1 := by
+      unfold phase
+      rw [div_pow,hrpow y hy,hLocPow,div_self (inv_ne_zero (hfne y hy))]
+    have hMem := ppavFourthRoot_mem hPhiPow
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hMem
+    have hpOne : phase y=1 := by
+      rcases hMem with h|h
+      · exact h
+      · exact (hyph (by simpa only [Set.mem_insert_iff,Set.mem_singleton_iff] using h)).elim
+    exact (div_eq_one_iff_eq (mul_ne_zero hrx (ppavInvFourthRoot_ne_zero _))).mp hpOne
+  exact hrl.congr_of_eventuallyEq hEq
+
+end HolomorphicFourthRoot
+
+
+
+section CechUntwisting
+
+private theorem d5FourRoot_nonzero {z : ℂ} (h : z^4=1) : z ≠ 0 := by
+  intro hz; simp [hz] at h
+
+private theorem d5FourRoot_const {Y : Type*} [TopologicalSpace Y] {s : Set Y}
+    (hs : IsPreconnected s) (f : Y → ℂ) (hf : ContinuousOn f s)
+    (hpow : ∀ x ∈ s, f x^4=1) (x₀ : Y) (h₀ : x₀∈s) :
+    ∀ x∈s, f x=f x₀ := by
+  have hn := d5FourRoot_nonzero (hpow x₀ h₀)
+  intro x hx
+  have h := ppavFourthRoot_eq_one_of_preconnected hs (fun y => f y/f x₀)
+    (hf.div_const _) (fun y hy => by rw [div_pow,hpow y hy,hpow x₀ h₀,one_div,inv_one])
+    h₀ (div_self hn) x hx
+  exact (div_eq_one_iff_eq hn).mp h
+
+/-- The central scalar fourth-root phase must be restored on each connected
+pair. It is not valid to simply discard the given central scalar cochain.
+The roots may be built on simply connected overlaps by local principal
+branches. -/
+private theorem d5UntwistCech_with_roots
+    {X Y I : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    {V : Y → Type} [∀ y, AddCommGroup (V y)] [∀ y, Module ℂ (V y)]
+    (ι : Y → X) (hι : Continuous ι) (W : I → Set X)
+    (Φ : I → I → X → Matrix (Fin 4) (Fin 4) ℂ)
+    (θ : I → I → I → X → ℂ) (ψ : I → I → Y → ℂ)
+    (frames : I → ∀ y, (Fin 4 → ℂ) →ₗ[ℂ] V y)
+    (r : I → I → X → ℂ)
+    (hrcont : ∀ α β, ContinuousOn (r α β) (W α∩W β))
+    (hrpow : ∀ α β, ∀ y∈W α∩W β, r α β y^4=(Φ α β y).det⁻¹)
+    (hθ : ∀ α β γ, ContinuousOn (θ α β γ) (W α∩W β∩W γ))
+    (hψ : ∀ α β, ContinuousOn (ψ α β) (ι ⁻¹' (W α∩W β)))
+    (hdet : ∀ α β, ∀ y∈W α∩W β, (Φ α β y).det ≠ 0)
+    (hcomp : ∀ α β γ, ∀ y∈W α∩W β∩W γ, Φ α β y*Φ β γ y=θ α β γ y • Φ α γ y)
+    (hcentral_det : ∀ α β, ∀ x∈ι ⁻¹' (W α∩W β), ψ α β x^4*(Φ α β (ι x)).det=1)
+    (hframe : ∀ α, ∀ x∈ι ⁻¹' W α, Function.Injective (frames α x))
+    (hcompat : ∀ α β, ∀ x∈ι ⁻¹' (W α∩W β),
+      frames β x=(frames α x).comp (ψ α β x • Matrix.toLin' (Φ α β (ι x))))
+    (hpairs : ∀ α β, IsPreconnected (ι ⁻¹' (W α∩W β)))
+    (htriples : ∀ α β γ, IsPreconnected (W α∩W β∩W γ))
+    (hcenter : ∀ α β γ, (W α∩W β∩W γ).Nonempty → (ι ⁻¹' (W α∩W β∩W γ)).Nonempty) :
+    ∃ phase : I → I → ℂ,
+      (∀ α β, phase α β^4=1) ∧
+      (∀ α β, ∀ y∈W α∩W β, ((phase α β*r α β y) • Φ α β y).det=1) ∧
+      (∀ α β γ, ∀ y∈W α∩W β∩W γ,
+        ((phase α β*r α β y) • Φ α β y) *
+          ((phase β γ*r β γ y) • Φ β γ y) =
+            (phase α γ*r α γ y) • Φ α γ y) ∧
+      (∀ α β, ∀ x∈ι ⁻¹' (W α∩W β),
+        frames β x=(frames α x).comp
+          (Matrix.toLin' ((phase α β*r α β (ι x)) • Φ α β (ι x)))) := by
+  classical
+  have hrne (α β : I) (y : X) (hy : y∈W α∩W β) : r α β y ≠ 0 := by
+    intro h
+    have h' := hrpow α β y hy
+    rw [h,zero_pow (by norm_num : (4:ℕ)≠0)] at h'
+    exact inv_ne_zero (hdet α β y hy) h'.symm
+  let p (α β : I) (x : Y) := ψ α β x / r α β (ι x)
+  have hpcont (α β : I) : ContinuousOn (p α β) (ι ⁻¹' (W α∩W β)) :=
+    (hψ α β).div ((hrcont α β).comp hι.continuousOn (fun _ hy => hy))
+      (fun x hx => hrne α β (ι x) hx)
+  have hppow (α β : I) (x : Y) (hx : x∈ι ⁻¹' (W α∩W β)) : p α β x^4=1 := by
+    unfold p
+    rw [div_pow,hrpow α β (ι x) hx,div_inv_eq_mul]
+    exact hcentral_det α β x hx
+  let phase (α β : I) := if h : (ι ⁻¹' (W α∩W β)).Nonempty then p α β h.choose else 1
+  have hPhase (α β : I) : phase α β^4=1 := by
+    unfold phase
+    split_ifs with h
+    · exact hppow α β h.choose h.choose_spec
+    · simp
+  have hphase_eq (α β : I) (x : Y) (hx : x∈ι ⁻¹' (W α∩W β)) : phase α β=p α β x := by
+    have h : (ι ⁻¹' (W α∩W β)).Nonempty := ⟨x,hx⟩
+    unfold phase
+    rw [dif_pos h]
+    exact (d5FourRoot_const (hpairs α β) (p α β) (hpcont α β) (hppow α β)
+      h.choose h.choose_spec x hx).symm
+  let q (α β : I) (y : X) := phase α β*r α β y
+  have hqne (α β : I) (y : X) (hy : y∈W α∩W β) : q α β y ≠ 0 :=
+    mul_ne_zero (d5FourRoot_nonzero (hPhase α β)) (hrne α β y hy)
+  let M (α β : I) (y : X) := q α β y • Φ α β y
+  have hMdet (α β : I) (y : X) (hy : y∈W α∩W β) : (M α β y).det=1 := by
+    unfold M q
+    rw [Matrix.det_smul,Fintype.card_fin,mul_pow,hPhase,one_mul,hrpow α β y hy,inv_mul_cancel₀ (hdet α β y hy)]
+  have hMframe (α β : I) (x : Y) (hx : x∈ι ⁻¹' (W α∩W β)) :
+      frames β x=(frames α x).comp (Matrix.toLin' (M α β (ι x))) := by
+    rw [hcompat α β x hx]
+    congr 1
+    unfold M q
+    rw [hphase_eq α β x hx]
+    unfold p
+    rw [div_mul_cancel₀ _ (hrne α β (ι x) hx),map_smul]
+  refine ⟨phase,hPhase,hMdet,?_,hMframe⟩
+  intro α β γ y hy
+  let twist (w : X) := q α β w * q β γ w * θ α β γ w / q α γ w
+  have htw (w : X) (hw : w∈W α∩W β∩W γ) :
+      M α β w*M β γ w=twist w • M α γ w := by
+    unfold M twist
+    rw [Matrix.smul_mul,Matrix.mul_smul,smul_smul,hcomp α β γ w hw,smul_smul,smul_smul]
+    congr 1
+    field_simp [hqne α γ w ⟨hw.1.1,hw.2⟩]
+  have htwPow (w : X) (hw : w∈W α∩W β∩W γ) : twist w^4=1 := by
+    have h := congrArg Matrix.det (htw w hw)
+    rw [Matrix.det_mul,Matrix.det_smul,Fintype.card_fin,
+      hMdet α β w hw.1,hMdet β γ w ⟨hw.1.2,hw.2⟩,hMdet α γ w ⟨hw.1.1,hw.2⟩,
+      mul_one,one_mul] at h
+    exact h.symm
+  have htwCont : ContinuousOn twist (W α∩W β∩W γ) := by
+    have hq (α β : I) : ContinuousOn (q α β) (W α∩W β) := continuousOn_const.mul (hrcont α β)
+    exact (((hq α β).mono (fun _ hw => hw.1)).mul
+      ((hq β γ).mono (fun _ hw => ⟨hw.1.2,hw.2⟩)) |>.mul (hθ α β γ)).div
+      ((hq α γ).mono (fun _ hw => ⟨hw.1.1,hw.2⟩)) (fun w hw => hqne α γ w ⟨hw.1.1,hw.2⟩)
+  obtain ⟨x,hx⟩ := hcenter α β γ ⟨y,hy⟩
+  have hx' : ι x∈W α∩W β∩W γ := hx
+  have hh : M α β (ι x)*M β γ (ι x)=M α γ (ι x) := by
+    apply Matrix.toLin'.injective
+    rw [Matrix.toLin'_mul]
+    apply LinearMap.ext
+    intro v
+    apply hframe α x hx'.1.1
+    have h₁ := congrArg (fun f : (Fin 4 → ℂ) →ₗ[ℂ] V x => f (Matrix.toLin' (M β γ (ι x)) v))
+      (hMframe α β x hx'.1)
+    have h₂ := congrArg (fun f : (Fin 4 → ℂ) →ₗ[ℂ] V x => f v) (hMframe β γ x ⟨hx'.1.2,hx'.2⟩)
+    have h₃ := congrArg (fun f : (Fin 4 → ℂ) →ₗ[ℂ] V x => f v) (hMframe α γ x ⟨hx'.1.1,hx'.2⟩)
+    exact h₁.symm.trans (h₂.symm.trans h₃)
+  have htwOne : twist (ι x)=1 := by
+    have heq := (htw (ι x) hx').symm.trans hh
+    have hNon : M α γ (ι x) ≠ 0 := by
+      intro h0
+      have hd := hMdet α γ (ι x) ⟨hx'.1.1,hx'.2⟩
+      rw [h0,Matrix.det_zero] at hd
+      exact zero_ne_one hd
+    exact smul_left_cancel₀ hNon (heq.trans (one_smul ℂ _).symm)
+  have ht1 := ppavFourthRoot_eq_one_of_preconnected (htriples α β γ) twist htwCont htwPow hx' htwOne y hy
+  exact (htw y hy).trans (by rw [ht1,one_smul])
+
+end CechUntwisting
+
+
+
+section GoodBalls
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+  (L : Submodule ℤ V) [DiscreteTopology L]
+
+/-- A discrete central period lattice has a strictly positive injectivity
+scale, used for all the lift balls. -/
+private theorem d5Lattice_separation :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ v : V, v ∈ L → ‖v‖ < ε → v = 0 := by
+  obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp (isOpen_discrete ({0} : Set L))
+    0 (Set.mem_singleton _)
+  refine ⟨ε,hε,fun v hv hn => ?_⟩
+  have h : (⟨v,hv⟩ : L) ∈ Metric.ball 0 ε := by
+    change dist v 0 < ε
+    simpa [dist_eq_norm] using hn
+  exact congrArg Subtype.val (Set.mem_singleton_iff.mp (hball h))
+
+/-- Any nonempty intersection of finitely many sufficiently small quotient
+balls is the injective projection of a convex intersection of aligned lift
+balls. The bound is uniform but the individual radii can vary. -/
+private theorem d5GoodBallIntersection {I : Type*} [Finite I] [Nonempty I]
+    (c : I → V) (r : I → ℝ) {ε : ℝ}
+    (hsep : ∀ v : V, v ∈ L → ‖v‖ < ε → v = 0)
+    (hr : ∀ i, 4*r i < ε)
+    (hN : (⋂ i, (QuotientAddGroup.mk (s := L.toAddSubgroup)) '' Metric.ball (c i) (r i)).Nonempty) :
+    ∃ D : Set V, Convex ℝ D ∧ IsOpen D ∧ D.Nonempty ∧
+      (QuotientAddGroup.mk (s := L.toAddSubgroup)) '' D =
+        ⋂ i, (QuotientAddGroup.mk (s := L.toAddSubgroup)) '' Metric.ball (c i) (r i) ∧
+      Set.InjOn (QuotientAddGroup.mk (s := L.toAddSubgroup)) D := by
+  classical
+  let q : V → ComplexTorus L := QuotientAddGroup.mk
+  let i₀ : I := Classical.choice inferInstance
+  obtain ⟨x,hx⟩ := hN
+  choose u hu hq using (fun i => Set.mem_iInter.mp hx i)
+  let δ (i : I) := u i₀-u i
+  have hδ (i : I) : δ i ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 ((hq i₀).trans (hq i).symm)
+  let D := ⋂ i, Metric.ball (c i+δ i) (r i)
+  have hD : u i₀ ∈ D := by
+    apply Set.mem_iInter.mpr
+    intro i
+    have h := hu i
+    change dist (u i₀) (c i+δ i) < r i
+    rw [dist_eq_norm,show u i₀-(c i+δ i) = u i-c i by unfold δ; abel]
+    simpa [dist_eq_norm] using h
+  have hDconv : Convex ℝ D := convex_iInter fun i => convex_ball _ _
+  have hDopen : IsOpen D := isOpen_iInter_of_finite fun _ => Metric.isOpen_ball
+  have hshift (w : V) (i : I) : w ∈ Metric.ball (c i+δ i) (r i) ↔
+      w-δ i ∈ Metric.ball (c i) (r i) := by
+    simp only [Metric.mem_ball,dist_eq_norm]
+    rw [show w-δ i-c i=w-(c i+δ i) by abel]
+  have hqshift (w : V) (i : I) : q (w-δ i) = q w := by
+    apply QuotientAddGroup.eq_iff_sub_mem.2
+    change w-δ i-w ∈ L
+    convert L.neg_mem (hδ i) using 1; abel
+  have himg : q '' D = ⋂ i, q '' Metric.ball (c i) (r i) := by
+    apply Set.Subset.antisymm
+    · rintro y ⟨w,hw,rfl⟩
+      apply Set.mem_iInter.mpr
+      intro i
+      exact ⟨w-δ i,(hshift w i).mp (Set.mem_iInter.mp hw i),hqshift w i⟩
+    · intro y hy
+      choose v hv hqv using fun i => Set.mem_iInter.mp hy i
+      refine ⟨v i₀,Set.mem_iInter.mpr ?_,hqv i₀⟩
+      intro i
+      have hδ' : v i₀-v i ∈ L := QuotientAddGroup.eq_iff_sub_mem.1
+        ((hqv i₀).trans (hqv i).symm)
+      have hmem : (v i₀-v i)-δ i ∈ L := L.sub_mem hδ' (hδ i)
+      have hnorm (j : I) : ‖v j-u j‖ < 2*r j := by
+        rw [← dist_eq_norm]
+        have hvj := hv j
+        have huj := hu j
+        change dist (v j) (c j) < r j at hvj
+        change dist (u j) (c j) < r j at huj
+        have ht := dist_triangle (v j) (c j) (u j)
+        rw [dist_comm (c j) (u j)] at ht
+        linarith
+      have hb : ‖(v i₀-v i)-δ i‖ < ε := by
+        rw [show (v i₀-v i)-δ i = (v i₀-u i₀)-(v i-u i) by unfold δ; abel]
+        have ht := norm_sub_le (v i₀-u i₀) (v i-u i)
+        linarith [hnorm i₀,hnorm i,hr i₀,hr i]
+      have he := hsep _ hmem hb
+      apply (hshift (v i₀) i).mpr
+      have heq := sub_eq_zero.mp he
+      rw [show v i₀-δ i = v i by rw [← heq]; abel]
+      exact hv i
+  have hDinj : Set.InjOn q D := by
+    intro a ha b hb hab
+    have hm : a-b ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 hab
+    have ha0 := Set.mem_iInter.mp ha i₀
+    have hb0 := Set.mem_iInter.mp hb i₀
+    have hnorm : ‖a-b‖ < ε := by
+      rw [← dist_eq_norm]
+      change dist a (c i₀+δ i₀) < r i₀ at ha0
+      change dist b (c i₀+δ i₀) < r i₀ at hb0
+      have ht := dist_triangle a (c i₀+δ i₀) b
+      rw [dist_comm (c i₀+δ i₀) b] at ht
+      linarith [hr i₀]
+    exact sub_eq_zero.mp (hsep _ hm hnorm)
+  exact ⟨D,hDconv,hDopen,⟨u i₀,hD⟩,himg,hDinj⟩
+
+end GoodBalls
+
+
+
+section PPAVProductGoodCover
+
+private abbrev D5Base := ↥(ppavPeriodData 3).base
+
+private def d5BaseZero : D5Base :=
+  ⟨0,Metric.mem_ball_self (ppavPeriodData 3).ε_pos⟩
+
+private theorem d5Central_product (x : ComplexTorus (ppavPeriodData 3).L₀) :
+    ppavTotalHomeomorphProd 3 ((ppavAnalyticTotalSpace 3).ι 0 x) = (d5BaseZero,x) := by
+  change ppavTotalHomeomorphProd 3 (ppavFiberInclusion 3 0 x) = (d5BaseZero,x)
+  rw [ppavFiberInclusion_of_mem d5BaseZero.property]
+  congr 1
+  change ppavFiberToCentral 3 0 x = x
+  induction x using QuotientAddGroup.induction_on with
+  | H z =>
+    change QuotientAddGroup.mk ((ppavGMTransport 3 0).symm z) = QuotientAddGroup.mk z
+    rw [ppavGMTransport_zero,ContinuousLinearEquiv.refl_symm,ContinuousLinearEquiv.refl_apply]
+
+private def d5BallOpen (c : AbelianCover 3) (r : ℝ) :
+    Set (ComplexTorus (ppavPeriodData 3).L₀) :=
+  QuotientAddGroup.mk '' Metric.ball c r
+
+private def d5ProductOpen (δ : ℝ) (V : Set (ComplexTorus (ppavPeriodData 3).L₀)) :
+    Set (PPAVTotalSpace 3) :=
+  ppavTotalHomeomorphProd 3 ⁻¹' (Metric.ball d5BaseZero δ ×ˢ V)
+
+private theorem d5BallOpen_isOpen (c : AbelianCover 3) (r : ℝ) : IsOpen (d5BallOpen c r) := by
+  let _ : DiscreteTopology (ppavPeriodData 3).L₀ := (ppavPeriodData 3).fiberDiscrete 0
+  exact (torus_projection_covering (ppavPeriodData 3).L₀).isLocalHomeomorph.isOpenMap
+    _ Metric.isOpen_ball
+
+private theorem d5ProductOpen_isOpen {δ : ℝ} {V : Set (ComplexTorus (ppavPeriodData 3).L₀)}
+    (hV : IsOpen V) : IsOpen (d5ProductOpen δ V) :=
+  (Metric.isOpen_ball.prod hV).preimage (ppavTotalHomeomorphProd 3).continuous
+
+private theorem d5ProductOpen_ι_mem (δ : ℝ) (hδ : 0 < δ)
+    (V : Set (ComplexTorus (ppavPeriodData 3).L₀)) (x : ComplexTorus (ppavPeriodData 3).L₀) :
+    ((ppavAnalyticTotalSpace 3).ι 0 x) ∈ d5ProductOpen δ V ↔ x∈V := by
+  change ppavTotalHomeomorphProd 3 ((ppavAnalyticTotalSpace 3).ι 0 x) ∈ _ ↔ _
+  rw [d5Central_product]
+  exact ⟨fun h => h.2,fun h => ⟨Metric.mem_ball_self hδ,h⟩⟩
+
+/-- A finite small-lift-ball refinement of any cover of the central fiber,
+using the actual product topology of the varying complex period family.
+This makes all nonempty total intersections meet the central fiber. -/
+private theorem d5Central_goodCover {I : Type}
+    (W : I → Set (PPAVTotalSpace 3)) (hOpen : ∀ i, IsOpen (W i))
+    (hCover : ∀ x : ComplexTorus (ppavPeriodData 3).L₀,
+      ∃ i, (ppavAnalyticTotalSpace 3).ι 0 x ∈ W i) :
+    ∃ (J : Type) (_ : Fintype J) (a : J → I) (c : J → AbelianCover 3)
+      (r : J → ℝ) (ε δ : ℝ),
+      0 < ε ∧ 0 < δ ∧
+      (∀ v : AbelianCover 3, v ∈ (ppavPeriodData 3).L₀ → ‖v‖ < ε → v=0) ∧
+      (∀ j, 0 < r j ∧ 4*r j < ε) ∧
+      (⋃ j, d5BallOpen (c j) (r j)) = Set.univ ∧
+      ∀ j, d5ProductOpen δ (d5BallOpen (c j) (r j)) ⊆ W (a j) := by
+  classical
+  let L := (ppavPeriodData 3).L₀
+  let X := ComplexTorus L
+  let H := ppavTotalHomeomorphProd 3
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : CompactSpace X := (ppavPeriodData 3).fiberCompact 0
+  let q : AbelianCover 3 → X := QuotientAddGroup.mk
+  obtain ⟨ε,hε,hsep⟩ := d5Lattice_separation L
+  have hLocal : ∀ x : X, ∃ (a : I) (c : AbelianCover 3) (r d : ℝ),
+      q c = x ∧ 0 < r ∧ 4*r < ε ∧ 0 < d ∧ d5ProductOpen d (d5BallOpen c r) ⊆ W a := by
+    intro x
+    obtain ⟨a,ha⟩ := hCover x
+    have hW : IsOpen (H '' W a) := H.isOpenMap _ (hOpen a)
+    have hWx : (d5BaseZero,x) ∈ H '' W a := by
+      exact ⟨(ppavAnalyticTotalSpace 3).ι 0 x,ha,d5Central_product x⟩
+    obtain ⟨V,hV,U,hU,hVU⟩ := mem_nhds_prod_iff.mp (hW.mem_nhds hWx)
+    obtain ⟨d,hd,hdsub⟩ := Metric.mem_nhds_iff.mp hV
+    obtain ⟨c,hc⟩ := (show Function.Surjective q from Quotient.mk_surjective) x
+    have hUc : q ⁻¹' U ∈ 𝓝 c :=
+      (show ContinuousAt q c from QuotientAddGroup.continuous_mk.continuousAt).eventually_mem (hc.symm ▸ hU)
+    obtain ⟨r₀,hr₀,hr₀sub⟩ := Metric.mem_nhds_iff.mp hUc
+    let r := min r₀ (ε/8)
+    have hr : 0 < r := lt_min hr₀ (by positivity)
+    have h4r : 4*r < ε := by
+      have h := min_le_right r₀ (ε/8)
+      change r ≤ ε/8 at h
+      linarith
+    refine ⟨a,c,r,d,hc,hr,h4r,hd,?_⟩
+    intro y hy
+    have hy1 : (H y).1 ∈ V := hdsub hy.1
+    obtain ⟨z,hz,hzq⟩ := hy.2
+    have hz₀ : z ∈ Metric.ball c r₀ := Metric.ball_subset_ball (min_le_left _ _) hz
+    have hy2 : (H y).2 ∈ U := by
+      rw [← hzq]
+      exact hr₀sub hz₀
+    obtain ⟨y',hy'W,hyy'⟩ := hVU ⟨hy1,hy2⟩
+    exact (H.injective hyy') ▸ hy'W
+  choose a c r d hcx hr h4r hd hsub using hLocal
+  have hC : (Set.univ : Set X) ⊆ ⋃ x : X, d5BallOpen (c x) (r x) := by
+    intro x _
+    exact Set.mem_iUnion.mpr ⟨x,c x,Metric.mem_ball_self (hr x),hcx x⟩
+  obtain ⟨K,hK⟩ := isCompact_univ.elim_finite_subcover (fun x => d5BallOpen (c x) (r x))
+    (fun x => d5BallOpen_isOpen _ _) hC
+  let J : Type := ↑K
+  let D : Set D5Base := ⋂ j : J, Metric.ball d5BaseZero (d j.val)
+  have hDopen : IsOpen D := isOpen_iInter_of_finite fun _ => Metric.isOpen_ball
+  have hDzero : d5BaseZero ∈ D := Set.mem_iInter.mpr fun j => Metric.mem_ball_self (hd j.val)
+  obtain ⟨δ,hδ,hδsub⟩ := Metric.mem_nhds_iff.mp (hDopen.mem_nhds hDzero)
+  refine ⟨J,inferInstance,a ∘ Subtype.val,c ∘ Subtype.val,r ∘ Subtype.val,ε,δ,hε,hδ,hsep,
+    fun j => ⟨hr j.val,h4r j.val⟩,?_,?_⟩
+  · apply Set.Subset.antisymm (Set.subset_univ _)
+    intro x hx
+    have h := hK hx
+    simp only [Set.mem_iUnion] at h ⊢
+    obtain ⟨y,hy,hxy⟩ := h
+    exact ⟨⟨y,hy⟩,hxy⟩
+  · intro j y hy
+    apply hsub j.val
+    exact ⟨Set.mem_iInter.mp (hδsub hy.1) j,hy.2⟩
+
+end PPAVProductGoodCover
 
 
 end
