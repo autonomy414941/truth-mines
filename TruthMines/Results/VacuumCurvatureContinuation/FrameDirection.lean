@@ -26,25 +26,6 @@ namespace Fermi
 
 variable {g : Tensor} {E : Tetrad} {R Λ M : ℝ} {p v : V}
 
-theorem nonzero_forward {x y : V} (hx : mink x x ≤ 0) (hy : mink y y = -1)
-    (ht : y 0 ∈ Icc 1 Λ) (hxy : 0 < -mink x y) :
-    0 < x 0 ∧ forward x := by
-  rw [mink_sq] at hx
-  have hx₀ : 0 < x 0 := by
-    by_contra! hn
-    have h : forward (-x) := by
-      change ‖spatialMap (-x)‖ ≤ _
-      rw [map_neg,norm_neg,spatialMap_apply]
-      exact le_of_sq_le_sq (by simp; linarith) (by simp; linarith)
-    have ha := h.pair hy ht
-    rw [mink_inner] at ha hxy
-    rw [← spatialMap_apply,map_neg,spatialMap_apply,inner_neg_left] at ha
-    have hl := zero_lt_one.trans_le (ht.1.trans ht.2)
-    have he := (mul_nonneg (inv_pos.mpr (by positivity : 0 < 2*Λ)).le h.time).trans ha
-    rw [show (-x) 0 = -x 0 from rfl] at he
-    linarith
-  exact ⟨hx₀,le_of_sq_le_sq (by linarith) hx₀.le⟩
-
 theorem light_norm {x : V} (h : forward x) : ‖x‖ ≤ 2*x 0 := by
   apply le_of_sq_le_sq _ (mul_nonneg (by norm_num) h.time)
   rw [norm_eq]

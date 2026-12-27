@@ -67,13 +67,11 @@ theorem forward.pair (hx : forward x) (hy : mink y y = -1) (ht : y 0 ∈ Icc 1 �
   linarith [mul_le_mul_of_nonneg_right (unit_gap hy ht) hx.time,
     mul_le_mul_of_nonneg_right (show ‖space x‖ ≤ x 0 from hx) (norm_nonneg (space y))]
 
-theorem time_directed (hl : 2 ≤ Λ) (hx : mink x x ≤ -Λ⁻¹) (hy : mink y y = -1)
+theorem nonzero_forward (hx : mink x x ≤ 0) (hy : mink y y = -1)
     (ht : y 0 ∈ Icc 1 Λ) (hxy : 0 < -mink x y) :
-    forward x ∧ Λ⁻¹ ≤ x 0 := by
-  have hp : 0 < Λ := by linarith
-  have hq : 0 < Λ⁻¹ := inv_pos.mpr hp
+    0 < x 0 ∧ forward x := by
   rw [mink_sq] at hx
-  have hx0 : 0 ≤ x 0 := by
+  have hx₀ : 0 < x 0 := by
     by_contra! hn
     have h : forward (-x) := by
       change ‖spatialMap (-x)‖ ≤ _
@@ -82,10 +80,20 @@ theorem time_directed (hl : 2 ≤ Λ) (hx : mink x x ≤ -Λ⁻¹) (hy : mink y 
     have ha := h.pair hy ht
     rw [mink_inner] at ha hxy
     rw [← spatialMap_apply,map_neg,spatialMap_apply,inner_neg_left] at ha
+    have hl := zero_lt_one.trans_le (ht.1.trans ht.2)
     have he := (mul_nonneg (inv_pos.mpr (by positivity : 0 < 2*Λ)).le h.time).trans ha
     rw [show (-x) 0 = -x 0 from rfl] at he
     linarith
-  refine ⟨le_of_sq_le_sq (by linarith) hx0,le_of_sq_le_sq ?_ hx0⟩
+  exact ⟨hx₀,le_of_sq_le_sq (by linarith) hx₀.le⟩
+
+theorem time_directed (hl : 2 ≤ Λ) (hx : mink x x ≤ -Λ⁻¹) (hy : mink y y = -1)
+    (ht : y 0 ∈ Icc 1 Λ) (hxy : 0 < -mink x y) :
+    forward x ∧ Λ⁻¹ ≤ x 0 := by
+  have hp : 0 < Λ := by linarith
+  have hq : 0 < Λ⁻¹ := inv_pos.mpr hp
+  obtain ⟨htm,hf⟩ := nonzero_forward (hx.trans (neg_nonpos.mpr hq.le)) hy ht hxy
+  rw [mink_sq] at hx
+  refine ⟨hf,le_of_sq_le_sq ?_ htm.le⟩
   have hh : Λ⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
   linarith [pow_two Λ⁻¹,mul_le_of_le_one_right hq.le hh,sq_nonneg ‖space x‖]
 

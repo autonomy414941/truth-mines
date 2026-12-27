@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Statement
 import TruthMines.Results.VacuumCurvatureContinuation.AllLabels
+import TruthMines.Results.VacuumCurvatureContinuation.KasnerCost
+import TruthMines.Results.VacuumCurvatureContinuation.KasnerWall
 
 /-! # Curvature continuation at a shrinking vacuum end -/
 
@@ -16,6 +18,24 @@ open TruthMines.Results.VacuumCumulativeContinuation.Atlas
 namespace TruthMines.Results.VacuumCurvatureContinuation
 
 open TruthMines.VacuumShrinkingEndContinuation
+
+open TruthMines.Results.VacuumCumulativeContinuation
+
+/-- All input predicates are jointly realized in a nonflat maximal development. -/
+private theorem realized :
+    ∃ (P : Presentation V) (S₀ : Set V), maximal P S₀ ∧
+      (∃ (Φ : V → V) (E : Tetrad), Nonempty (Window P S₀ 1 32 Φ) ∧
+        clearance (form P Φ) 1 32 ∧ Nonempty (Transport (form P Φ) E 1 32) ∧
+        finiteCurvature (form P Φ) E 1) ∧
+      ∃ e ∈ P.charts, e.target = univ ∧
+        ∀ q : V, Coordinate.riemann dx (Coordinate.christoffel dx (P.metric e)) q 0 1 0 1 ≠ 0 := by
+  refine ⟨present kasnerDevelopment4,kasnerDevelopment4.cauchySlice,
+    present_maximal kasnerDevelopment4_isMaximal,
+    ⟨kasnerWindowMap4,Kasner.legs,⟨fromCone kasnerWindow4⟩,?_⟩,
+    OpenPartialHomeomorph.refl V,?_,rfl,fun q => (riemann4_kasnerLogMetric4_0101 q).2⟩
+  · rw [Kasner.metric]
+    exact ⟨Kasner.clear,⟨Kasner.transport⟩,Kasner.budget⟩
+  · exact Set.mem_singleton _
 
 /-- A critical curvature integral in a vertically transported frame gives a
 regular point of the original maximal globally hyperbolic development. -/
