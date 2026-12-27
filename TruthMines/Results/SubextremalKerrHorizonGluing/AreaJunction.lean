@@ -230,7 +230,7 @@ lemma cutMiddle_posIntegral {a b δ : ℝ} (hδ : 0<δ) (hsep : a+2*δ<b-2*δ) :
     rw [middleWeight,leftCut_zero hδ (by linarith),rightCut_zero hδ (by linarith)]
     norm_num
 
-private theorem cutCollar_integral_le {a b δ C : ℝ} (hδ : 0<δ) (hC : 0≤C)
+theorem cutCollar_integral_le {a b δ C : ℝ} (hδ : 0<δ) (hC : 0≤C)
     (hsep : a+2*δ≤b-2*δ) (hdL : Continuous dL) (hdR : Continuous dR)
     (hL : ∀ v∈Icc a b,dL v≤C) (hR : ∀ v∈Icc a b,dR v≤C) :
     (∫ v in a..b,collarVelocity (leftCut a δ) (rightCut b δ) dL dR v)≤4*δ*C := by
