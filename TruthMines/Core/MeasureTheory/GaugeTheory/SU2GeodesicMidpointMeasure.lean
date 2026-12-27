@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Probability.VonMisesFisher.UniformSphere
+public import TruthMines.Core.MeasureTheory.SphereMeasure
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import TruthMines.Core.Geometry.QuaternionRotation
@@ -472,8 +472,8 @@ quaternion coordinates. The existing left-isometry and radial projection
 identities transport the full normalized measure, not just a trace marginal. -/
 theorem sunHaar_two_map_sphereCoordinate :
     (sunHaar 2).map su2SphereCoordinate =
-      TruthMines.Core.Probability.VonMisesFisher.uniformSphere 4 := by
-  let ν := TruthMines.Core.Probability.VonMisesFisher.uniformSphere 4
+      TruthMines.Core.MeasureTheory.SphereMeasure.uniformSphere (EuclideanSpace ℝ (Fin 4)) := by
+  let ν := TruthMines.Core.MeasureTheory.SphereMeasure.uniformSphere (EuclideanSpace ℝ (Fin 4))
   let μ := ν.map su2FromSphere
   have hμ_univ : μ Set.univ = 1 := by
     rw [Measure.map_apply measurable_su2FromSphere MeasurableSet.univ, Set.preimage_univ]
@@ -484,17 +484,18 @@ theorem sunHaar_two_map_sphereCoordinate :
     dsimp only [μ]
     rw [Measure.map_map (measurable_const_mul g) measurable_su2FromSphere]
     let U := su2LeftIsometry g
-    have hmap : ν.map (TruthMines.Core.Probability.VonMisesFisher.sphereMap 4 U) = ν :=
-      TruthMines.Core.Probability.VonMisesFisher.map_uniformSphere 4 U
+    have hmap : ν.map (TruthMines.Core.MeasureTheory.SphereMeasure.sphereMap U) = ν :=
+      TruthMines.Core.MeasureTheory.SphereMeasure.map_uniformSphere U
     conv_rhs => rw [← hmap]
-    have hmeas := (TruthMines.Core.Probability.VonMisesFisher.continuous_sphereMap 4 U).measurable
+    have hmeas := (TruthMines.Core.MeasureTheory.SphereMeasure.continuous_sphereMap U).measurable
     rw [Measure.map_map measurable_su2FromSphere hmeas]
     congr 1
     funext x
     symm
     exact su2RadialProj_su2LeftIsometry g (by
       intro h
-      have hn := TruthMines.Core.Probability.VonMisesFisher.sphere_norm 4 x
+      have hn : ‖(x : EuclideanSpace ℝ (Fin 4))‖ = 1 := by
+        simpa only [Metric.mem_sphere, dist_zero_right] using x.2
       simp [h] at hn)
   have hsmul := Measure.isMulLeftInvariant_eq_smul μ (sunHaar 2)
   have hC1 : (Measure.haarScalarFactor μ (sunHaar 2) : ℝ≥0∞) = 1 := by

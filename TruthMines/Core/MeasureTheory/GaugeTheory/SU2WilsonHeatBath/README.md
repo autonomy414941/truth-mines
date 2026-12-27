@@ -64,43 +64,23 @@ The existing block heat-bath API (#1798) and Wilson measure are unchanged.
 No infinite-volume or continuum mass-gap conclusion is drawn.
 
 
-## General von Mises–Fisher mean and covariance
+## Directional-statistics specialization
 
-The canonical probability law in every ambient dimension p ≥ 2 uses
-the normalized Euclidean surface measure on S^(p−1), tilted by exp(t⟨V,x⟩)
-for ‖V‖=1. See Mardia–Jupp, *Directional Statistics*, §§9.3, 9.6,
-as well as [Kitagawa–Rowley, Proposition 2.1, Eqs. (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6).
-The exponential-family differentiation is the classical theorem in
-[Wainwright–Jordan, Proposition 3.1](https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf).
-The real-order modified Bessel function uses the power series
-[DLMF 10.25.2](https://dlmf.nist.gov/10.25.E2).
+[Covariance](Covariance.lean) applies the general dimension-four
+[von Mises–Fisher probability theorem](../../../Probability/README.md)
+to the actual SU(2) singleton heat-bath probability. The quaternion
+coordinate pushforward of normalized Haar is precisely the uniform
+sphere probability. The physical update's quaternion-coordinate
+pushforward is exactly the tilted distribution; the arbitrary
+quaternionic matrix observable Re Tr(gA)/2 is its concrete Euclidean
+linear statistic, with squared parameter norm Re det A.
 
-* `TruthMines.Core.Probability.VonMisesFisher` constructs the actual
-  normalized surface probability via Mathlib's `Measure.toSphere`,
-  proves its invariance under all orthogonal changes of coordinates,
-  and proves the radial partition, mean, and full bilinear covariance
-  formulas by the native log-moment-generating function.
-  The exact covariance trace implies the dimension-dependent Riccati
-  and partition ODEs, and hence a recurrence for every axial moment.
-* `TruthMines.Core.Probability.VonMisesFisherBessel` uses the standard
-  real-order Bessel power series, the exact even moments, and absolute
-  convergence under the sphere integral. For ν=p/2−1, t>0,
-  R=I_(ν+1)(t)/I_ν(t), the integral relative to uniform sphere
-  probability is Γ(p/2)(2/t)^ν I_ν(t). Relative to the ordinary sphere
-  surface measure it is (2π)^(p/2) I_ν(t) / t^ν.
-  The canonical bilinear covariance is
-  (R/t)⟨A,B⟩ + (1−pR/t−R²)⟨V,A⟩⟨V,B⟩.
-  At zero concentration the mean is zero and the covariance is ⟨A,B⟩/p.
-* [Covariance](Covariance.lean) applies the general theorem to the
-  exact SU(2) singleton heat-bath law. The actual quaternion coordinate
-  pushforward of normalized Haar is the uniform sphere measure in
-  dimension four; its tilt agrees as an equality of probability
-  measures. The matrix observable Re Tr(gA)/2 is the actual Euclidean
-  linear statistic, with squared parameter norm Re det A for a
-  quaternionic matrix. The two required integer-order Bessel values
-  agree with the previously established angular integral convention.
-  No separate nonsharp signed-staple lower bounds or flanked-trace
-  estimates are included here.
-
-All statements concern probability laws and their exact moments, not
-the existence of an infinite-volume or continuum mass gap.
+For the physical positive-coupling, nonzero-staple case
+`su2_singleton_blockHeatBath_mean_covariance` gives the closed Bessel
+mean and full pairwise covariance directly under the actual
+`blockHeatBathMeasure`. The parameter is the product of the coupling
+and the genuine exterior staple norm. The zero-concentration case
+(in particular a zero staple) is covered by
+`su2_singleton_blockHeatBath_mean_covariance_zero`, with centered
+isotropic covariance. The two statements are actual finite-link
+probability laws, not a claim about an infinite-volume or continuum mass gap.

@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.Probability.Moments.Tilted
-public import TruthMines.Core.Probability.VonMisesFisher.UniformSphere
+public import TruthMines.Core.MeasureTheory.SphereMeasure
+public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -24,7 +25,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open MeasureTheory ProbabilityTheory Set Filter
+open _root_.MeasureTheory ProbabilityTheory Set Filter
+open TruthMines.Core.MeasureTheory.SphereMeasure TruthMines.Core.OrthogonalHaar
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace BigOperators Topology ProbabilityTheory
 
 noncomputable section
@@ -32,6 +34,22 @@ noncomputable section
 variable (n : ℕ) [NeZero n]
 local notation "E" => EuclideanSpace ℝ (Fin n)
 local notation "S" => Metric.sphere (0 : E) 1
+
+omit [NeZero n] in
+theorem sphere_norm (x : S) : ‖(x : E)‖ = 1 := by
+  simpa only [Metric.mem_sphere, dist_zero_right] using x.2
+
+/-- Linear statistic in an arbitrary Euclidean direction. -/
+def projection (a : E) (x : S) : ℝ := inner ℝ a x.1
+
+omit [NeZero n] in
+theorem continuous_projection (a : E) : Continuous (projection n a) :=
+  continuous_const.inner continuous_subtype_val
+
+omit [NeZero n] in
+theorem abs_projection_le_norm (a : E) (x : S) : |projection n a x| ≤ ‖a‖ := by
+  simpa [projection, sphere_norm n x] using abs_real_inner_le_norm a x.1
+
 
 omit [NeZero n] in
 private theorem exp_integrable (μ : Measure S) [IsFiniteMeasure μ]
@@ -52,40 +70,40 @@ private theorem exp_interior (μ : Measure S) [IsFiniteMeasure μ]
   trivial
 
 /-- Scalar partition function relative to uniform sphere probability. -/
-def partition : ℝ → ℝ := mgf (projection n (axis n)) (uniformSphere n)
+def partition : ℝ → ℝ := mgf (projection n (e0 n)) (uniformSphere E)
 
 /-- Logarithmic derivative of the partition function. -/
-def resultant : ℝ → ℝ := deriv (cgf (projection n (axis n)) (uniformSphere n))
+def resultant : ℝ → ℝ := deriv (cgf (projection n (e0 n)) (uniformSphere E))
 
 /-- The genuine vMF law: exponential tilt in parameter vector `θ`. -/
-def vmf (θ : E) : Measure S := (uniformSphere n).tilted (projection n θ)
+def vmf (θ : E) : Measure S := (uniformSphere E).tilted (projection n θ)
 
 instance (θ : E) : IsProbabilityMeasure (vmf n θ) := by
   apply isProbabilityMeasure_tilted
-  simpa only [one_mul] using exp_integrable n (uniformSphere n) (continuous_projection n θ) 1
+  simpa only [one_mul] using exp_integrable n (uniformSphere E) (continuous_projection n θ) 1
 
 theorem partition_pos (t : ℝ) : 0 < partition n t :=
-  mgf_pos (exp_integrable n (uniformSphere n) (continuous_projection n (axis n)) t)
+  mgf_pos (exp_integrable n (uniformSphere E) (continuous_projection n (e0 n)) t)
 
 theorem partition_analytic (t : ℝ) : AnalyticAt ℝ (partition n) t :=
-  analyticAt_mgf (exp_interior n (uniformSphere n) (continuous_projection n _) t)
+  analyticAt_mgf (exp_interior n (uniformSphere E) (continuous_projection n _) t)
 
 /-- Orthogonal invariance: the partition function depends only on the norm
 of its vector parameter, including the zero vector. -/
 theorem radial_partition (a : E) :
-    (∫ x : S, Real.exp (projection n a x) ∂uniformSphere n) = partition n ‖a‖ := by
-  have hn : ‖a‖ = ‖‖a‖ • axis n‖ := by
-    simp [norm_smul]
-  let U := (ℝ ∙ (a - ‖a‖ • axis n))ᗮ.reflection
-  have hU : U a = ‖a‖ • axis n := Submodule.reflection_sub hn
-  have hmap := map_uniformSphere n U
+    (∫ x : S, Real.exp (projection n a x) ∂uniformSphere E) = partition n ‖a‖ := by
+  have hn : ‖a‖ = ‖‖a‖ • e0 n‖ := by
+    simp [norm_smul, norm_e0]
+  let U := (ℝ ∙ (a - ‖a‖ • e0 n))ᗮ.reflection
+  have hU : U a = ‖a‖ • e0 n := Submodule.reflection_sub hn
+  have hmap := map_uniformSphere U
   -- Apply the same isometry to the parameter and to the sample.
-  have heq : (∫ x : S, Real.exp (projection n (U a) x) ∂uniformSphere n) =
-      ∫ x : S, Real.exp (projection n a x) ∂uniformSphere n := by
+  have heq : (∫ x : S, Real.exp (projection n (U a) x) ∂uniformSphere E) =
+      ∫ x : S, Real.exp (projection n a x) ∂uniformSphere E := by
     calc
-      _ = ∫ x : S, Real.exp (projection n (U a) x) ∂(uniformSphere n).map (sphereMap n U) := by rw [hmap]
-      _ = ∫ x : S, Real.exp (projection n (U a) (sphereMap n U x)) ∂uniformSphere n :=
-        integral_map (continuous_sphereMap n U).measurable.aemeasurable
+      _ = ∫ x : S, Real.exp (projection n (U a) x) ∂(uniformSphere E).map (sphereMap U) := by rw [hmap]
+      _ = ∫ x : S, Real.exp (projection n (U a) (sphereMap U x)) ∂uniformSphere E :=
+        integral_map (continuous_sphereMap U).measurable.aemeasurable
           (show AEStronglyMeasurable (fun x : S => Real.exp (projection n (U a) x)) _ from
             (Real.continuous_exp.comp (continuous_projection n (U a))).aestronglyMeasurable)
       _ = _ := by simp only [projection, sphereMap, U.inner_map_map]
@@ -94,7 +112,7 @@ theorem radial_partition (a : E) :
   exact heq.symm
 
 /-- The normalized tilt is zero concentration exactly when the parameter is zero. -/
-@[simp] theorem vmf_zero : vmf n 0 = uniformSphere n := by
+@[simp] theorem vmf_zero : vmf n 0 = uniformSphere E := by
   rw [vmf, show projection n (0 : E) = (fun _ => 0) by funext x; simp [projection], tilted_const]
 
 omit [NeZero n] in
@@ -109,13 +127,13 @@ private theorem norm_parameter_sq (V A : E) (hV : ‖V‖ = 1) (t e : ℝ) :
 
 private theorem core_cgf (V A : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 ≤ t) (e : ℝ) :
     cgf (projection n A) (vmf n (t • V)) e =
-      cgf (projection n (axis n)) (uniformSphere n)
+      cgf (projection n (e0 n)) (uniformSphere E)
         (Real.sqrt (t ^ 2 + 2 * t * e * inner ℝ V A + e ^ 2 * ‖A‖ ^ 2)) -
-      cgf (projection n (axis n)) (uniformSphere n) t := by
+      cgf (projection n (e0 n)) (uniformSphere E) t := by
   rw [cgf, cgf, cgf, mgf, mgf, mgf, vmf, integral_exp_tilted]
   have hnum : (∫ x : S, Real.exp (projection n (t • V) x +
-      e * projection n A x) ∂uniformSphere n) =
-      ∫ x : S, Real.exp (projection n (t • V + e • A) x) ∂uniformSphere n := by
+      e * projection n A x) ∂uniformSphere E) =
+      ∫ x : S, Real.exp (projection n (t • V + e • A) x) ∂uniformSphere E := by
     congr 1
     funext x
     simp [projection, inner_add_left, real_inner_smul_left]
@@ -149,16 +167,16 @@ theorem mean_variance (V A : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
   let b : ℝ := ‖A‖ ^ 2
   let μ := vmf n (t • V)
   let f := projection n A
-  let C := cgf (projection n (axis n)) (uniformSphere n)
+  let C := cgf (projection n (e0 n)) (uniformSphere E)
   let R := resultant n
   let r : ℝ → ℝ := fun x => Real.sqrt (t ^ 2 + 2 * t * x * a + x ^ 2 * b)
   let d : ℝ → ℝ := fun x => (t * a + x * b) / r x
   have hCGF : cgf f μ = fun x => C (r x) - C t :=
     funext fun x => core_cgf n V A hV ht.le x
   have hC (x : ℝ) : HasDerivAt C (R x) x :=
-    (analyticAt_cgf (exp_interior n (uniformSphere n) (continuous_projection n _) x)).differentiableAt.hasDerivAt
+    (analyticAt_cgf (exp_interior n (uniformSphere E) (continuous_projection n _) x)).differentiableAt.hasDerivAt
   have hR : HasDerivAt R (deriv R t) t :=
-    (analyticAt_cgf (exp_interior n (uniformSphere n) (continuous_projection n _) t)).deriv.differentiableAt.hasDerivAt
+    (analyticAt_cgf (exp_interior n (uniformSphere E) (continuous_projection n _) t)).deriv.differentiableAt.hasDerivAt
   have hr0 : r 0 = t := by simp [r, Real.sqrt_sq ht.le]
   have hp0 : 0 < t ^ 2 + 2 * t * 0 * a + (0 : ℝ) ^ 2 * b := by
     simp only [mul_zero, zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero]
@@ -231,11 +249,6 @@ theorem covariance (V A B : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
     (mean_variance n V B hV ht).2, norm_add_sq_real, inner_add_right] at h
   linear_combination (-1/2 : ℝ) * h
 
-omit [NeZero n] in
-private theorem coordinate_sq_sum (x : E) : ∑ i : Fin n, (x i) ^ 2 = ‖x‖ ^ 2 := by
-  rw [PiLp.norm_sq_eq_of_L2]
-  simp [Real.norm_eq_abs, sq_abs]
-
 /-- The Riccati identity for the mean resultant length. This is the trace
 identity for the covariance matrix on the unit sphere. -/
 theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
@@ -266,7 +279,7 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
     rw [← integral_finsetSum]
     · have h : (fun x : S => ∑ i : Fin n, (x.1 i) ^ 2) = fun _ => (1 : ℝ) := by
         funext x
-        rw [coordinate_sq_sum, sphere_norm n x, one_pow]
+        rw [← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, sphere_norm n x, one_pow]
       rw [h, integral_const]
       simp [Measure.real]
     · intro i hi
@@ -277,7 +290,7 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
       exact ((continuous_projection n (b i)).pow 2).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
   simp_rw [hterm] at hsum
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, coordinate_sq_sum, hV, one_pow,
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, hV, one_pow,
     mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   change dR + ((n : ℝ) - 1) * R / t = 1 - R ^ 2
   linear_combination hsum
@@ -285,8 +298,8 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
 theorem resultant_eq_partition_deriv (t : ℝ) :
     resultant n t = deriv (partition n) t / partition n t := by
   unfold resultant
-  rw [deriv_cgf (exp_interior n (uniformSphere n) (continuous_projection n _) t),
-    partition, deriv_mgf (exp_interior n (uniformSphere n) (continuous_projection n _) t)]
+  rw [deriv_cgf (exp_interior n (uniformSphere E) (continuous_projection n _) t),
+    partition, deriv_mgf (exp_interior n (uniformSphere E) (continuous_projection n _) t)]
 
 /-- The exact radial differential equation for the uniform spherical partition. -/
 theorem partition_ode :
@@ -297,7 +310,7 @@ theorem partition_ode :
   have hp (t : ℝ) : Z t ≠ 0 := (partition_pos n t).ne'
   have hpositive (t : ℝ) (ht : 0 < t) :
       t * iteratedDeriv 2 Z t + ((n : ℝ) - 1) * deriv Z t = t * Z t := by
-    have h := resultant_riccati n (axis n) (norm_axis n) ht
+    have h := resultant_riccati n (e0 n) (norm_e0 n) ht
     have hR : resultant n = fun x => deriv Z x / Z x := funext (resultant_eq_partition_deriv n)
     have hder := ((ha t).deriv.differentiableAt.hasDerivAt.div
       (ha t).differentiableAt.hasDerivAt (hp t)).deriv
@@ -321,18 +334,18 @@ theorem partition_ode :
     exact hpositive t ht
 
 theorem partition_deriv_eq_integral (t : ℝ) :
-    deriv (partition n) t = ∫ x : S, projection n (axis n) x *
-      Real.exp (t * projection n (axis n) x) ∂uniformSphere n :=
-  deriv_mgf (exp_interior n (uniformSphere n) (continuous_projection n _) t)
+    deriv (partition n) t = ∫ x : S, projection n (e0 n) x *
+      Real.exp (t * projection n (e0 n) x) ∂uniformSphere E :=
+  deriv_mgf (exp_interior n (uniformSphere E) (continuous_projection n _) t)
 
 /-- The m-th axial moment of actual uniform sphere probability. -/
 def axialMoment (m : ℕ) : ℝ :=
-  ∫ x : S, (projection n (axis n) x) ^ m ∂uniformSphere n
+  ∫ x : S, (projection n (e0 n) x) ^ m ∂uniformSphere E
 
 theorem axialMoment_eq_iteratedDeriv (m : ℕ) :
     axialMoment n m = iteratedDeriv m (partition n) 0 := by
   exact (iteratedDeriv_mgf_zero
-    (exp_interior n (uniformSphere n) (continuous_projection n _) 0) m).symm
+    (exp_interior n (uniformSphere E) (continuous_projection n _) 0) m).symm
 
 @[simp] theorem axialMoment_zero : axialMoment n 0 = 1 := by
   simp [axialMoment, integral_const, Measure.real]
@@ -398,13 +411,13 @@ theorem axialMoment_recurrence (k : ℕ) :
 real tilting parameter and with an arbitrary integer moment insertion. -/
 theorem moment_exp_hasSum (m : ℕ) (t : ℝ) :
     HasSum (fun k : ℕ => axialMoment n (m+k) * (t ^ k / (k.factorial : ℝ)))
-      (∫ x : S, (projection n (axis n) x)^m *
-        Real.exp (t * projection n (axis n) x) ∂uniformSphere n) := by
-  let X := projection n (axis n)
-  let μ := uniformSphere n
+      (∫ x : S, (projection n (e0 n) x)^m *
+        Real.exp (t * projection n (e0 n) x) ∂uniformSphere E) := by
+  let X := projection n (e0 n)
+  let μ := uniformSphere E
   have hx : Continuous X := continuous_projection n _
   have hX (x : S) : |X x| ≤ 1 := by
-    simpa [X] using abs_projection_le_norm n (axis n) x
+    simpa [X, norm_e0 n] using abs_projection_le_norm n (e0 n) x
   have hExp (u : ℝ) : HasSum (fun k : ℕ => u^k / (k.factorial : ℝ)) (Real.exp u) := by
     rw [Real.exp_eq_exp_ℝ]
     exact NormedSpace.expSeries_div_hasSum_exp u

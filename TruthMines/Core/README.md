@@ -118,7 +118,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Probability
 
-* **Directional statistics**: [VonMisesFisher](Probability/VonMisesFisher.lean) (uniform sphere and full moment Hessian), [VonMisesFisherBessel](Probability/VonMisesFisherBessel.lean) (all-dimensional Bessel normalization and closed covariance). Actual SU(2) Wilson specialization: [SU2WilsonHeatBath](MeasureTheory/GaugeTheory/SU2WilsonHeatBath/README.md).
+* **Directional statistics**: [von Mises–Fisher](Probability/README.md) (actual uniform sphere, exact Bessel density, vector mean and covariance in every dimension). Shared [SphereMeasure](MeasureTheory/SphereMeasure.lean), [ModifiedBessel](Analysis/ModifiedBessel.lean), and actual [SU(2) Wilson specialization](MeasureTheory/GaugeTheory/SU2WilsonHeatBath/README.md).
 
 * **Markov chains**: [Doeblin](Probability/Doeblin.lean) (global minorization and uniform ergodicity), [DoeblinL2](Probability/DoeblinL2.lean) (stationary minorization, centered L² contraction and covariance)
 

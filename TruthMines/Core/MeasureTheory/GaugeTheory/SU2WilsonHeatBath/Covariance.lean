@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Probability.VonMisesFisherBessel
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWilsonCharacter.BesselLaurent
 public import Mathlib.Probability.Moments.Tilted
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.RadialLaw
@@ -69,59 +70,6 @@ theorem continuous_su2StapleObservable (A : Matrix (Fin 2) (Fin 2) ℂ) :
   funext g
   simp [su2StapleObservable, halfTrace]
 
-private theorem mem_exp_interior_of_continuous (μ : Measure (SUN 2))
-    [IsFiniteMeasure μ] {f : SUN 2 → ℝ} (hf : Continuous f) (t : ℝ) :
-    t ∈ interior (integrableExpSet f μ) := by
-  have he : integrableExpSet f μ = Set.univ := by
-    ext b
-    simp only [integrableExpSet, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-    exact (Real.continuous_exp.comp (continuous_const.mul hf)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  rw [he, interior_univ]
-  exact Set.mem_univ _
-
-/-- The axial mean is exactly the spin-1/2 (fundamental) normalized Wilson coefficient,
-including zero and negative concentration. -/
-theorem deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff (t : ℝ) :
-    deriv (cgf halfTrace (sunHaar 2)) t = wilsonNormalizedCoeff 1 t := by
-  have ht := mem_exp_interior_of_continuous (sunHaar 2) continuous_halfTrace t
-  let Z := mgf halfTrace (sunHaar 2) t
-  let M := ∫ g : SUN 2, halfTrace g * Real.exp (t * halfTrace g) ∂(sunHaar 2)
-  have hZ : 0 < Z := by
-    change 0 < ∫ g : SUN 2, Real.exp (t * halfTrace g) ∂(sunHaar 2)
-    rw [← stapleNormalizer_su2_one]
-    exact stapleNormalizer_pos _ _
-  have h0 : wilsonCharacterCoeff 0 t = Real.exp (-t) * Z := by
-    unfold wilsonCharacterCoeff Z mgf
-    rw [← integral_const_mul]
-    congr 1
-    funext g
-    simp only [spinCharacter_zero, mul_one, wilsonPlaquetteKernel]
-    rw [show -t * (1 - halfTrace g) = -t + t * halfTrace g by ring, Real.exp_add]
-  have h1 : wilsonCharacterCoeff 1 t = (2 * Real.exp (-t)) * M := by
-    unfold wilsonCharacterCoeff M
-    rw [← integral_const_mul]
-    congr 1
-    funext g
-    rw [spinCharacter_one, wilsonPlaquetteKernel,
-      show -t * (1 - halfTrace g) = -t + t * halfTrace g by ring, Real.exp_add]
-    unfold halfTrace
-    ring
-  rw [deriv_cgf ht, wilsonNormalizedCoeff, h0, h1]
-  change M / Z = (2 * Real.exp (-t) * M) / (2 * (Real.exp (-t) * Z))
-  field_simp [hZ.ne', (Real.exp_pos (-t)).ne']
-
-private theorem stapleObservable_add_smul (A B : Matrix (Fin 2) (Fin 2) ℂ)
-    (a b : ℝ) (g : SUN 2) :
-    su2StapleObservable ((a : ℂ) • A + (b : ℂ) • B) g =
-      a * su2StapleObservable A g + b * su2StapleObservable B g := by
-  unfold su2StapleObservable
-  rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.trace_add,
-    Matrix.trace_smul, Matrix.trace_smul]
-  simp only [Complex.add_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, sub_zero]
-  ring
-
 /-- The determinant of a quaternionic matrix is its squared Euclidean
 quaternion norm. In particular the bilinear polarization in the covariance
 identity below is the ordinary real inner product on the four coordinates. -/
@@ -134,6 +82,8 @@ theorem su2_quaternionic_det_re (A : Matrix (Fin 2) (Fin 2) ℂ)
 
 
 open TruthMines.Core.Probability.VonMisesFisher
+open TruthMines.Core.MeasureTheory.SphereMeasure
+open TruthMines.Core.Analysis.ModifiedBessel
 local notation "E₄" => EuclideanSpace ℝ (Fin 4)
 local notation "S₃" => Metric.sphere (0 : E₄) 1
 
@@ -208,180 +158,101 @@ theorem su2_vmf_map_sphereCoordinate (t : ℝ) (V : SUN 2) :
       ((Real.continuous_exp.comp hf).div_const _).aestronglyMeasurable) hm.aemeasurable]
   rfl
 
-private theorem sphere_projection_axis (g : SUN 2) :
-    projection 4 (axis 4) (su2SphereCoordinate g) = halfTrace g := by
-  obtain ⟨h11, _⟩ := su2_entries_conj g
-  unfold projection axis halfTrace
-  simp [EuclideanSpace.inner_single_left, su2SphereCoordinate_apply, Matrix.trace_fin_two, h11]
 
-theorem partition_four_eq_stapleNormalizer (t : ℝ) :
-    partition 4 t = stapleNormalizer t (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  rw [partition, ← sunHaar_two_map_sphereCoordinate,
-    mgf_map continuous_su2SphereCoordinate.measurable.aemeasurable
-      (show AEStronglyMeasurable (fun x : S₃ => Real.exp (t * projection 4 (axis 4) x)) _ from
-        (Real.continuous_exp.comp (continuous_const.mul (continuous_projection 4 _))).aestronglyMeasurable),
-    show projection 4 (axis 4) ∘ su2SphereCoordinate = halfTrace from
-      funext sphere_projection_axis, mgf, stapleNormalizer_su2_one]
+/-- The actual single-link updated Wilson configuration, in quaternion
+coordinates, has precisely the general four-dimensional vMF law. -/
+theorem su2_singleton_blockHeatBath_sphere {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ)
+    (e : Link4D L) (U : GaugeConfig 2 L) :
+    Measure.map (fun X : GaugeConfig 2 L => su2SphereCoordinate (X e))
+      (blockHeatBathMeasure 2 β {e} U) =
+      vmf 4 ((β * su2StapleScale U e) • (su2SphereCoordinate (su2StapleDirection U e)⁻¹).1) := by
+  change Measure.map (su2SphereCoordinate ∘ fun X : GaugeConfig 2 L => X e) _ = _
+  rw [← Measure.map_map continuous_su2SphereCoordinate.measurable (continuous_apply e).measurable,
+    su2_singleton_blockHeatBathMeasure_eq_tilted hge2, su2_vmf_map_sphereCoordinate]
 
-theorem resultant_four_eq_fundamental :
-    resultant 4 = wilsonNormalizedCoeff 1 := by
-  have hmgf : mgf (projection 4 (axis 4)) (uniformSphere 4) = mgf halfTrace (sunHaar 2) := by
-    funext t
-    exact (partition_four_eq_stapleNormalizer t).trans (stapleNormalizer_su2_one t)
-  unfold resultant cgf
-  simp_rw [hmgf]
-  exact funext deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff
-
-theorem modifiedBesselIReal_one_eq_existing {t : ℝ} (ht : 0 < t) :
-    modifiedBesselIReal 1 t = modifiedBesselI 1 t := by
-  have h := partition_eq_modifiedBesselI 4 (by decide) ht
-  norm_num [Real.Gamma_nat_eq_factorial] at h
-  rw [partition_four_eq_stapleNormalizer, stapleNormalizer_su2_bessel t ht.ne'] at h
-  convert h using 1
-  field_simp [ht.ne']
-
-theorem modifiedBesselIReal_two_eq_existing {t : ℝ} (ht : 0 < t) :
-    modifiedBesselIReal 2 t = modifiedBesselI 2 t := by
-  have h := resultant_eq_modifiedBesselI_ratio 4 (by decide) ht
-  norm_num at h
-  rw [resultant_four_eq_fundamental, wilsonNormalizedCoeff_eq_besselRatio 1 ht,
-    modifiedBesselIReal_one_eq_existing ht] at h
-  norm_num at h
-  exact (div_left_inj' (modifiedBesselI_pos 1 ht).ne').mp h.symm
-
-/-- The exact quadratic covariance form specializes to arbitrary quaternionic
-trace observables under the physical SU(2) Wilson update. -/
-theorem su2_vmf_mean_variance (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
-    {t : ℝ} (ht : 0 < t) (V : SUN 2) :
-    let a := su2StapleObservable A V
-    let R := wilsonNormalizedCoeff 1
-    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure t V)) = R t * a ∧
-    Var[su2StapleObservable A; su2VmfMeasure t V] =
-      deriv R t * a ^ 2 + R t / t * (A.det.re - a ^ 2) := by
-  intro a R
-  let W := (su2SphereCoordinate V).1
-  let B := su2StapleVector A
-  let μ := su2VmfMeasure t V
-  have h := mean_variance 4 W B (sphere_norm 4 (su2SphereCoordinate V)) ht
-  have ha : inner ℝ W B = a := by
-    rw [real_inner_comm]
-    exact (su2StapleObservable_eq_projection A h11 h10 V).symm
-  have hobs : projection 4 B ∘ su2SphereCoordinate = su2StapleObservable A :=
-    funext fun g => (su2StapleObservable_eq_projection A h11 h10 g).symm
-  have hm := continuous_su2SphereCoordinate.measurable
-  have heq := su2_vmf_map_sphereCoordinate t V
-  rw [ha, su2StapleVector_norm_sq A h11 h10, resultant_four_eq_fundamental, ← heq] at h
-  rw [integral_map hm.aemeasurable (show AEStronglyMeasurable (projection 4 B) _ from
-    (continuous_projection 4 B).aestronglyMeasurable),
-    variance_map (continuous_projection 4 B).measurable.aemeasurable hm.aemeasurable,
-    hobs, show (fun g : SUN 2 => projection 4 B (su2SphereCoordinate g)) = su2StapleObservable A from hobs] at h
-  exact h
-
-@[simp] theorem su2VmfMeasure_zero (V : SUN 2) :
-    su2VmfMeasure 0 V = sunHaar 2 := by simp [su2VmfMeasure]
-
-theorem su2_vmf_mean_variance_zero (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) (V : SUN 2) :
-    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure 0 V)) = 0 ∧
-    Var[su2StapleObservable A; su2VmfMeasure 0 V] = A.det.re / 4 := by
-  let B := su2StapleVector A
-  have h := mean_variance_zero 4 (by decide) B
-  have hobs : projection 4 B ∘ su2SphereCoordinate = su2StapleObservable A :=
-    funext fun g => (su2StapleObservable_eq_projection A h11 h10 g).symm
-  have hm := continuous_su2SphereCoordinate.measurable
-  have heq := su2_vmf_map_sphereCoordinate 0 V
-  rw [zero_smul] at heq
-  rw [su2StapleVector_norm_sq A h11 h10, ← heq,
-    integral_map hm.aemeasurable (show AEStronglyMeasurable (projection 4 B) _ from
-      (continuous_projection 4 B).aestronglyMeasurable),
-    variance_map (continuous_projection 4 B).measurable.aemeasurable hm.aemeasurable,
-    hobs, show (fun g : SUN 2 => projection 4 B (su2SphereCoordinate g)) = su2StapleObservable A from hobs] at h
-  exact h
-
-/-- The axial eigenvalue's closed Riccati form follows from the actual
-four-dimensional sphere trace identity. -/
-theorem deriv_wilsonNormalizedCoeff_fundamental_riccati {t : ℝ} (ht : 0 < t) :
-    deriv (wilsonNormalizedCoeff 1) t =
-      1 - 3 * wilsonNormalizedCoeff 1 t / t - wilsonNormalizedCoeff 1 t ^ 2 := by
-  have h := resultant_riccati 4 (axis 4) (norm_axis 4) ht
-  rw [resultant_four_eq_fundamental] at h
-  norm_num at h
-  linarith
-
-/-- The full bilinear covariance of arbitrary quaternionic observables at
-positive concentration. The determinant polarization is the Euclidean inner
-product in the natural parameter space. -/
-theorem su2_vmf_covariance (A B : Matrix (Fin 2) (Fin 2) ℂ)
+/-- Exact canonical Bessel mean and covariance directly under the actual
+single-link Wilson update at positive concentration. For the uniform
+endpoint, see the following theorem. -/
+theorem su2_singleton_blockHeatBath_mean_covariance {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ)
+    (e : Link4D L) (U : GaugeConfig 2 L) (A B : Matrix (Fin 2) (Fin 2) ℂ)
     (ha11 : A 1 1 = star (A 0 0)) (ha10 : A 1 0 = -star (A 0 1))
     (hb11 : B 1 1 = star (B 0 0)) (hb10 : B 1 0 = -star (B 0 1))
-    {t : ℝ} (ht : 0 < t) (V : SUN 2) :
+    (ht : 0 < β * su2StapleScale U e) :
+    let t := β * su2StapleScale U e
+    let V := (su2StapleDirection U e)⁻¹
+    let R := modifiedBesselI 2 t / modifiedBesselI 1 t
     let a := su2StapleObservable A V
     let b := su2StapleObservable B V
-    let R := wilsonNormalizedCoeff 1
-    cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure t V] =
-      deriv R t * a * b + (R t / t) *
-        (((A + B).det.re - A.det.re - B.det.re) / 2 - a * b) := by
-  intro a b R
-  have h11 : (A + B) 1 1 = star ((A + B) 0 0) := by
-    simp [Matrix.add_apply, ha11, hb11]
-  have h10 : (A + B) 1 0 = -star ((A + B) 0 1) := by
-    simp [Matrix.add_apply, ha10, hb10, add_comm]
-  let μ := su2VmfMeasure t V
-  have hA : MemLp (su2StapleObservable A) 2 μ :=
-    (continuous_su2StapleObservable A).memLp_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hB : MemLp (su2StapleObservable B) 2 μ :=
-    (continuous_su2StapleObservable B).memLp_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hsum : su2StapleObservable (A + B) =
-      su2StapleObservable A + su2StapleObservable B := by
-    funext g
-    simpa using stapleObservable_add_smul A B 1 1 g
-  have ha := (su2_vmf_mean_variance A ha11 ha10 ht V).2
-  have hb := (su2_vmf_mean_variance B hb11 hb10 ht V).2
-  have hab := (su2_vmf_mean_variance (A + B) h11 h10 ht V).2
-  have hvar := variance_add hA hB
-  rw [← hsum] at hvar
-  change Var[su2StapleObservable (A+B); su2VmfMeasure t V] =
-    Var[su2StapleObservable A; su2VmfMeasure t V] +
-      2 * cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure t V] +
-      Var[su2StapleObservable B; su2VmfMeasure t V] at hvar
-  rw [hab, ha, hb, hsum] at hvar
-  change deriv R t * (a + b) ^ 2 + R t / t * ((A+B).det.re - (a+b)^2) =
-    (deriv R t * a^2 + R t / t * (A.det.re-a^2)) +
-      2 * cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure t V] +
-      (deriv R t * b^2 + R t / t * (B.det.re-b^2)) at hvar
-  linear_combination (-1/2 : ℝ) * hvar
+    let μ := blockHeatBathMeasure 2 β {e} U
+    (∫ X : GaugeConfig 2 L, su2StapleObservable A (X e) ∂μ) = R*a ∧
+      cov[(fun X : GaugeConfig 2 L => su2StapleObservable A (X e)),
+          (fun X : GaugeConfig 2 L => su2StapleObservable B (X e)); μ] =
+        R/t * inner ℝ (su2StapleVector A) (su2StapleVector B) +
+          (1 - 4*R/t - R^2)*a*b := by
+  intro t V R a b μ
+  let q := fun X : GaugeConfig 2 L => su2SphereCoordinate (X e)
+  let W := (su2SphereCoordinate V).1
+  let A' := su2StapleVector A
+  let B' := su2StapleVector B
+  have hmap : μ.map q = vmf 4 (t • W) := su2_singleton_blockHeatBath_sphere hge2 β e U
+  have hm : Measurable q := continuous_su2SphereCoordinate.measurable.comp (continuous_apply e).measurable
+  have ha : inner ℝ W A' = a := by
+    rw [real_inner_comm]
+    exact (su2StapleObservable_eq_projection A ha11 ha10 V).symm
+  have hb : inner ℝ W B' = b := by
+    rw [real_inner_comm]
+    exact (su2StapleObservable_eq_projection B hb11 hb10 V).symm
+  have h := mean_covariance_bessel 4 (by decide) W A' B'
+    (sphere_norm 4 (su2SphereCoordinate V)) ht
+  dsimp only at h
+  norm_num at h
+  have hI1 : modifiedBesselIReal 1 t = modifiedBesselI 1 t := by
+    simpa using SUNWilsonCharacter.modifiedBesselIReal_nat 1 t
+  have hI2 : modifiedBesselIReal 2 t = modifiedBesselI 2 t := by
+    simpa using SUNWilsonCharacter.modifiedBesselIReal_nat 2 t
+  rw [hI1, hI2, ha, hb, ← hmap, integral_map hm.aemeasurable
+    (continuous_projection 4 A').aestronglyMeasurable,
+    covariance_map_fun (continuous_projection 4 A').aestronglyMeasurable
+      (continuous_projection 4 B').aestronglyMeasurable hm.aemeasurable] at h
+  have heA (X : GaugeConfig 2 L) : projection 4 A' (q X) = su2StapleObservable A (X e) :=
+    (su2StapleObservable_eq_projection A ha11 ha10 (X e)).symm
+  have heB (X : GaugeConfig 2 L) : projection 4 B' (q X) = su2StapleObservable B (X e) :=
+    (su2StapleObservable_eq_projection B hb11 hb10 (X e)).symm
+  simpa only [heA, heB, R, t] using h
 
-
-/-- At zero concentration the covariance is the quaternion Euclidean inner
-product divided by four. -/
-theorem su2_vmf_covariance_zero (A B : Matrix (Fin 2) (Fin 2) ℂ)
+/-- The zero-concentration physical endpoint, including a zero staple:
+the exact covariance is the quaternionic Euclidean inner product over four. -/
+theorem su2_singleton_blockHeatBath_mean_covariance_zero {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ)
+    (e : Link4D L) (U : GaugeConfig 2 L) (A B : Matrix (Fin 2) (Fin 2) ℂ)
     (ha11 : A 1 1 = star (A 0 0)) (ha10 : A 1 0 = -star (A 0 1))
     (hb11 : B 1 1 = star (B 0 0)) (hb10 : B 1 0 = -star (B 0 1))
-    (V : SUN 2) :
-    cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure 0 V] =
-      ((A+B).det.re - A.det.re - B.det.re) / 8 := by
-  have h11 : (A+B) 1 1 = star ((A+B) 0 0) := by simp [Matrix.add_apply, ha11, hb11]
-  have h10 : (A+B) 1 0 = -star ((A+B) 0 1) := by simp [Matrix.add_apply, ha10, hb10, add_comm]
-  let μ := su2VmfMeasure 0 V
-  have hA : MemLp (su2StapleObservable A) 2 μ :=
-    (continuous_su2StapleObservable A).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hB : MemLp (su2StapleObservable B) 2 μ :=
-    (continuous_su2StapleObservable B).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hsum : su2StapleObservable (A+B) = su2StapleObservable A + su2StapleObservable B := by
-    funext g
-    simpa using stapleObservable_add_smul A B 1 1 g
-  have h := variance_add hA hB
-  rw [← hsum] at h
-  change Var[su2StapleObservable (A+B); su2VmfMeasure 0 V] =
-    Var[su2StapleObservable A; su2VmfMeasure 0 V] +
-      2 * cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure 0 V] +
-      Var[su2StapleObservable B; su2VmfMeasure 0 V] at h
-  rw [(su2_vmf_mean_variance_zero (A+B) h11 h10 V).2,
-    (su2_vmf_mean_variance_zero A ha11 ha10 V).2,
-    (su2_vmf_mean_variance_zero B hb11 hb10 V).2] at h
-  linear_combination (-1/2 : ℝ) * h
+    (ht : β * su2StapleScale U e = 0) :
+    let μ := blockHeatBathMeasure 2 β {e} U
+    (∫ X : GaugeConfig 2 L, su2StapleObservable A (X e) ∂μ) = 0 ∧
+      cov[(fun X : GaugeConfig 2 L => su2StapleObservable A (X e)),
+          (fun X : GaugeConfig 2 L => su2StapleObservable B (X e)); μ] =
+        inner ℝ (su2StapleVector A) (su2StapleVector B) / 4 := by
+  intro μ
+  let q := fun X : GaugeConfig 2 L => su2SphereCoordinate (X e)
+  let A' := su2StapleVector A
+  let B' := su2StapleVector B
+  have hmap := su2_singleton_blockHeatBath_sphere hge2 β e U
+  rw [ht, zero_smul] at hmap
+  change μ.map q = vmf 4 0 at hmap
+  have hm : Measurable q := continuous_su2SphereCoordinate.measurable.comp (continuous_apply e).measurable
+  have hA := (mean_variance_zero 4 (by decide) A').1
+  have hAB := covariance_zero 4 (by decide) A' B'
+  rw [← hmap, integral_map hm.aemeasurable (continuous_projection 4 A').aestronglyMeasurable] at hA
+  rw [← hmap, covariance_map_fun (continuous_projection 4 A').aestronglyMeasurable
+      (continuous_projection 4 B').aestronglyMeasurable hm.aemeasurable] at hAB
+  have heA (X : GaugeConfig 2 L) : projection 4 A' (q X) = su2StapleObservable A (X e) :=
+    (su2StapleObservable_eq_projection A ha11 ha10 (X e)).symm
+  have heB (X : GaugeConfig 2 L) : projection 4 B' (q X) = su2StapleObservable B (X e) :=
+    (su2StapleObservable_eq_projection B hb11 hb10 (X e)).symm
+  norm_num at hAB
+  exact ⟨by simpa only [heA] using hA, by simpa only [heA, heB, A', B'] using hAB⟩
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
