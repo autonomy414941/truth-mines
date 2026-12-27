@@ -16,6 +16,8 @@ multiple of two in the integral character ring.
 open Finset
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type*} [Group G] [Fintype G]
