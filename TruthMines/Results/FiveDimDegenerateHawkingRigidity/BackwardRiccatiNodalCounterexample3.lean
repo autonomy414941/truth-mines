@@ -6,6 +6,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Order.ProjIcc
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Algebra.Order.Round
 
 /-! # Backward Riccati construction for degenerate-horizon modes
 
@@ -344,6 +346,307 @@ theorem exists_exact_mode
     rw [Complex.norm_exp]
     congr 1
     exact (intervalIntegral.intervalIntegral_re (hg.intervalIntegrable t s)).symm
+
+/-- Integral comparison of logarithmic rates on a switching overlap. -/
+private theorem integral_rate_gap {a b δ t s : ℝ} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (ht : a ≤ t) (hs : s ≤ b) (hts : t ≤ s)
+    (hgap : ∀ x ∈ Icc a b, u x + δ ≤ v x) :
+    (∫ x in t..s, u x) + δ*(s-t) ≤ ∫ x in t..s, v x := by
+  have h := intervalIntegral.integral_mono_on hts
+    ((hu.add continuous_const).intervalIntegrable (μ := volume) t s)
+    (hv.intervalIntegrable t s)
+    (fun x hx => hgap x ⟨ht.trans hx.1, hx.2.trans hs⟩)
+  change (∫ x in t..s, u x + δ) ≤ ∫ x in t..s, v x at h
+  rw [intervalIntegral.integral_add (hu.intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable t s), intervalIntegral.integral_const, smul_eq_mul]
+    at h
+  simpa [mul_comm δ (s-t)] using h
+
+/-- If two exact modes are normalized to the same amplitude at the center of
+a switching overlap, the faster-decaying mode dominates on the left and is
+dominated on the right, with the exponential separation needed for cutoff
+errors. This uses the actual integrated logarithmic amplitude identities. -/
+theorem mode_switch_dominance {a b t₀ δ : ℝ} {u v : ℝ → ℝ} {f g : ℝ → ℂ}
+    (ht₀ : t₀ ∈ Icc a b) (hu : Continuous u) (hv : Continuous v)
+    (hgap : ∀ x ∈ Icc a b, u x+δ ≤ v x)
+    (hf : ∀ t s, ‖f s‖ = ‖f t‖ * Real.exp (∫ x in t..s, u x))
+    (hg : ∀ t s, ‖g s‖ = ‖g t‖ * Real.exp (∫ x in t..s, v x))
+    (hsync : ‖f t₀‖ = ‖g t₀‖) :
+    (∀ t ∈ Icc a t₀, ‖g t‖ ≤ ‖f t‖*Real.exp (-δ*(t₀-t))) ∧
+    (∀ t ∈ Icc t₀ b, ‖f t‖ ≤ ‖g t‖*Real.exp (-δ*(t-t₀))) := by
+  constructor
+  · intro t ht
+    have hI := integral_rate_gap hu hv ht.1 ht₀.2 ht.2 hgap
+    have hE : Real.exp (∫ x in t..t₀, u x) ≤
+        Real.exp (∫ x in t..t₀, v x)*Real.exp (-δ*(t₀-t)) := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith)
+    have he : ‖g t‖*Real.exp (∫ x in t..t₀, v x) =
+      ‖f t‖*Real.exp (∫ x in t..t₀, u x) := (hg _ _).symm.trans (hsync.symm.trans (hf _ _))
+    apply (mul_le_mul_iff_of_pos_right (Real.exp_pos (∫ x in t..t₀, v x))).mp
+    calc
+      ‖g t‖*Real.exp (∫ x in t..t₀, v x) = ‖f t‖*Real.exp (∫ x in t..t₀, u x) := he
+      _ ≤ ‖f t‖*(Real.exp (∫ x in t..t₀, v x)*Real.exp (-δ*(t₀-t))) :=
+        mul_le_mul_of_nonneg_left hE (norm_nonneg _)
+      _ = _ := by ring
+  · intro t ht
+    have hI := integral_rate_gap hu hv ht₀.1 ht.2 ht.1 hgap
+    have hE : Real.exp (∫ x in t₀..t, u x) ≤
+        Real.exp (∫ x in t₀..t, v x)*Real.exp (-δ*(t-t₀)) := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith)
+    rw [hf t₀ t, hg t₀ t, hsync]
+    exact (mul_le_mul_of_nonneg_left hE (norm_nonneg _)).trans_eq (by ring)
+
+/-- True integer rounding for the torus lattice, not a real-frequency
+substitute. -/
+def roundedMode (N : ℝ) (v : Fin 2 → ℝ) (i : Fin 2) : ℤ := round (N*v i)
+
+theorem roundedMode_error (N : ℝ) (v : Fin 2 → ℝ) (i : Fin 2) :
+    |(roundedMode N v i : ℝ)-N*v i| ≤ 1/2 := by
+  rw [abs_sub_comm]
+  exact abs_sub_round _
+
+theorem roundedMode_dot_error (N : ℝ) (v w : Fin 2 → ℝ) :
+    |∑ i, w i*((roundedMode N v i : ℝ)-N*v i)| ≤ (|w 0|+|w 1|)/2 := by
+  rw [Fin.sum_univ_two]
+  calc
+    |w 0 * ((roundedMode N v 0 : ℝ)-N*v 0) +
+      w 1 * ((roundedMode N v 1 : ℝ)-N*v 1)|
+      ≤ |w 0 * ((roundedMode N v 0 : ℝ)-N*v 0)|+
+        |w 1 * ((roundedMode N v 1 : ℝ)-N*v 1)| := abs_add_le _ _
+    _ ≤ |w 0| * (1/2)+|w 1| * (1/2) := by
+      simp only [abs_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left (roundedMode_error N v 0) (abs_nonneg _))
+        (mul_le_mul_of_nonneg_left (roundedMode_error N v 1) (abs_nonneg _))
+    _ = _ := by ring
+
+/-- A positive limiting decay profile on the full mode interval, together
+with a strict reversal at the switch, gives a single positive overlap width
+and uniform margins for both inequalities. -/
+theorem profile_gap_neighborhood {L ρ : ℝ} {k : ℝ → ℝ}
+    (hL : 0 < L) (hk : Continuous k)
+    (hpos : ∀ s ∈ Icc (-L) 0, 0 < k s)
+    (hrev : ρ*k (-L) < k 0) :
+    ∃ h c : ℝ, 0 < h ∧ h < L/4 ∧ 0 < c ∧
+      (∀ s ∈ Icc (-L-h) h, c ≤ k s) ∧
+      (∀ s ∈ Icc (-h) h, c ≤ k s-ρ*k (s-L)) := by
+  obtain ⟨x,hx,hmin⟩ := isCompact_Icc.exists_isMinOn
+    (show (Icc (-L) (0:ℝ)).Nonempty from ⟨0, by constructor <;> linarith⟩) hk.continuousOn
+  have hxpos := hpos x hx
+  let G : ℝ → ℝ := fun s => k s-ρ*k (s-L)
+  have hG : Continuous G := hk.sub (continuous_const.mul
+    (hk.comp (continuous_id.sub continuous_const)))
+  have hG0 : 0 < G 0 := by simpa [G] using sub_pos.mpr hrev
+  let c := min (k x/2) (G 0/2)
+  have hc : 0 < c := lt_min (by positivity) (by positivity)
+  have hcx : c < k x := (min_le_left _ _).trans_lt (by linarith)
+  have hcG : c < G 0 := (min_le_right _ _).trans_lt (by linarith)
+  have hsubset : Icc (-L) (0:ℝ) ⊆ {s | c < k s} := fun s hs =>
+    hcx.trans_le (hmin hs)
+  obtain ⟨ε,hε,hthick⟩ := isCompact_Icc.exists_thickening_subset_open
+    (isOpen_lt continuous_const hk) hsubset
+  obtain ⟨δ,hδ,hδsub⟩ := Metric.mem_nhds_iff.mp
+    ((isOpen_lt continuous_const hG).mem_nhds hcG)
+  let h := min (min ε δ/2) (L/8)
+  have hh : 0 < h := lt_min (by positivity) (by positivity)
+  have hmpos : 0 < min ε δ := lt_min hε hδ
+  have hε' : h < ε := by
+    exact (min_le_left _ _).trans_lt (by linarith [min_le_left ε δ, hmpos])
+  have hδ' : h < δ := by
+    exact (min_le_left _ _).trans_lt (by linarith [min_le_right ε δ, hmpos])
+  refine ⟨h,c,hh,(min_le_right _ _).trans_lt (by linarith),hc,?_,?_⟩
+  · intro s hs
+    apply le_of_lt
+    apply hthick
+    apply Metric.mem_thickening_iff.mpr
+    by_cases hs₁ : s < -L
+    · refine ⟨-L, ⟨le_rfl, by linarith⟩,?_⟩
+      rw [Real.dist_eq, abs_of_nonpos (by linarith)]
+      linarith [hs.1,hε']
+    · by_cases hs₂ : 0 < s
+      · refine ⟨0, ⟨by linarith, le_rfl⟩,?_⟩
+        rw [Real.dist_eq, sub_zero, abs_of_pos hs₂]
+        exact hs.2.trans_lt hε'
+      · exact ⟨s,⟨le_of_not_gt hs₁,le_of_not_gt hs₂⟩,by simpa using hε⟩
+  · intro s hs
+    apply le_of_lt
+    apply hδsub
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero]
+    exact (abs_le.mpr hs).trans_lt hδ'
+
+/-- Supercritical profile: the negative-time endpoint and the strict
+decay-rate reversal suffice, since the radicand is positive throughout
+the closed underlying mode interval. -/
+theorem supercritical_profile_gap {q β L ρ : ℝ} (_hq : 0 < q) (hL : 0 < L)
+    (hleft : 0 < q-β^2*(1-Real.exp (-L))^2)
+    (hrev : ρ*Real.sqrt (q-β^2*(1-Real.exp (-L))^2) < Real.sqrt q) :
+    let k : ℝ → ℝ := fun s => Real.sqrt (q-β^2*(1-Real.exp s)^2)
+    ∃ h c : ℝ, 0 < h ∧ h < L/4 ∧ 0 < c ∧
+      (∀ s ∈ Icc (-L-h) h, c ≤ k s) ∧
+      (∀ s ∈ Icc (-h) h, c ≤ k s-ρ*k (s-L)) := by
+  intro k
+  have hk : Continuous k := Real.continuous_sqrt.comp
+    (continuous_const.sub (continuous_const.mul
+      ((continuous_const.sub Real.continuous_exp).pow 2)))
+  apply profile_gap_neighborhood hL hk
+  · intro s hs
+    have h1 : 0 ≤ 1-Real.exp s := by
+      have := Real.exp_le_exp.mpr hs.2
+      rw [Real.exp_zero] at this
+      linarith
+    have h2 : 1-Real.exp s ≤ 1-Real.exp (-L) :=
+      sub_le_sub_left (Real.exp_le_exp.mpr hs.1) _
+    have hp : (1-Real.exp s)^2 ≤ (1-Real.exp (-L))^2 :=
+      pow_le_pow_left₀ h1 h2 2
+    have hmul := mul_le_mul_of_nonneg_left hp (sq_nonneg β)
+    exact Real.sqrt_pos.2 (by linarith)
+  · simpa [k] using hrev
+
+/-- Explicit critical limiting profile. The effective frequency ratio after
+the square-root degeneracy is 8/√2. Choosing C=33/8 gives endpoint gaps
+k(-log 2)=√2/4 and k(0)=5/2, so the reversal margin is exactly 1/2. -/
+theorem critical_profile_gap :
+    let L := Real.log 2
+    let ρ := 8/Real.sqrt 2
+    let k : ℝ → ℝ := fun s => Real.sqrt (2*((33/8:ℝ)*Real.exp s-Real.exp (-s)))
+    ∃ h c : ℝ, 0 < h ∧ h < L/4 ∧ 0 < c ∧
+      (∀ s ∈ Icc (-L-h) h, c ≤ k s) ∧
+      (∀ s ∈ Icc (-h) h, c ≤ k s-ρ*k (s-L)) := by
+  intro L ρ k
+  have hL : 0 < L := Real.log_pos (by norm_num)
+  have he : Real.exp L = 2 := Real.exp_log (by norm_num)
+  have he' : Real.exp (-L) = 1/2 := by rw [Real.exp_neg, he, one_div]
+  have hk : Continuous k := Real.continuous_sqrt.comp
+    (continuous_const.mul ((continuous_const.mul Real.continuous_exp).sub
+      (Real.continuous_exp.comp continuous_id.neg)))
+  apply profile_gap_neighborhood hL hk
+  · intro s hs
+    have hs₁ := Real.exp_le_exp.mpr hs.1
+    have hs₂ : Real.exp (-s) ≤ Real.exp L := Real.exp_le_exp.mpr (by linarith [hs.1])
+    rw [he'] at hs₁
+    rw [he] at hs₂
+    exact Real.sqrt_pos.2 (by linarith)
+  · have h0 : k 0 = 5/2 := by
+      have hp : 0 ≤ (25/4:ℝ) := by norm_num
+      dsimp [k]
+      simp only [Real.exp_zero, neg_zero]
+      have heq : 2*((33/8:ℝ)*1-1)=25/4 := by norm_num
+      rw [heq]
+      have hsq := Real.sq_sqrt hp
+      nlinarith [Real.sqrt_nonneg (25/4:ℝ)]
+    have h1 : k (-L) = Real.sqrt 2/4 := by
+      dsimp [k]
+      rw [neg_neg,he,he']
+      have heq : 2*((33/8:ℝ)*(1/2)-2)=1/8 := by norm_num
+      rw [heq]
+      nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 1/8),
+        Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg (1/8:ℝ),
+        Real.sqrt_nonneg 2]
+    rw [h0,h1]
+    dsimp [ρ]
+    have hne : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.2 (by norm_num)
+    field_simp [hne]
+    nlinarith [Real.sqrt_pos.2 (by norm_num : (0:ℝ) < 2)]
+
+/-- Explicit two-dimensional Euclidean dot product for the mode lattice. -/
+def dot2 (x y : Fin 2 → ℝ) : ℝ := x 0 * y 0 + x 1 * y 1
+
+/-- The integer center is shifted in the nonzero stationary direction. -/
+def shiftedCenter (Ω e : Fin 2 → ℝ) (η : ℝ) : Fin 2 → ℝ :=
+  fun i => e i - η*Ω i/dot2 Ω Ω
+
+theorem dot_shiftedCenter (Ω e : Fin 2 → ℝ) (η : ℝ)
+    (hΩ : dot2 Ω Ω ≠ 0) (hoc : dot2 Ω e = 0) :
+    dot2 Ω (shiftedCenter Ω e η) = -η := by
+  dsimp [dot2, shiftedCenter] at *
+  generalize hW : Ω 0*Ω 0+Ω 1*Ω 1 = W at hΩ ⊢
+  field_simp [hΩ]
+  linear_combination W*hoc-η*hW
+
+theorem shiftedCenter_square (Ω e : Fin 2 → ℝ) (η : ℝ)
+    (hΩ : dot2 Ω Ω ≠ 0) (hoc : dot2 Ω e = 0) :
+    dot2 (shiftedCenter Ω e η) (shiftedCenter Ω e η) =
+      dot2 e e + η^2/dot2 Ω Ω := by
+  dsimp [dot2, shiftedCenter] at *
+  generalize hW : Ω 0*Ω 0+Ω 1*Ω 1 = W at hΩ ⊢
+  field_simp [hΩ]
+  linear_combination -2*η*W*hoc+η^2*hW
+
+/-- The normalized genuine lattice center is accurate to a half integer
+in each coordinate. -/
+def normalizedRounded (N : ℝ) (v : Fin 2 → ℝ) (i : Fin 2) : ℝ :=
+  (roundedMode N v i : ℝ)/N
+
+theorem normalizedRounded_error {N : ℝ} (hN : 0 < N) (v : Fin 2 → ℝ) (i : Fin 2) :
+    |normalizedRounded N v i-v i| ≤ 1/(2*N) := by
+  have hEq : normalizedRounded N v i-v i =
+    ((roundedMode N v i : ℝ)-N*v i)/N := by
+    dsimp [normalizedRounded]
+    field_simp [hN.ne']
+  rw [hEq, abs_div, abs_of_pos hN]
+  exact (div_le_div_iff_of_pos_right hN).2 (roundedMode_error N v i) |>.trans_eq (by ring)
+
+theorem normalizedRounded_dot_error {N : ℝ} (hN : 0 < N) (v w : Fin 2 → ℝ) :
+    |dot2 w (normalizedRounded N v)-dot2 w v| ≤ (|w 0|+|w 1|)/(2*N) := by
+  have hEq : dot2 w (normalizedRounded N v)-dot2 w v =
+      (∑ i, w i*((roundedMode N v i : ℝ)-N*v i))/N := by
+    simp only [dot2, normalizedRounded, Fin.sum_univ_two]
+    field_simp [hN.ne']
+    ring
+  rw [hEq, abs_div, abs_of_pos hN]
+  exact (div_le_div_iff_of_pos_right hN).2 (roundedMode_dot_error N v w) |>.trans_eq (by ring)
+
+/-- Quantitative cancellation of the fast stationary frequency for true
+rounded lattice modes, uniformly for any radial frequency E and any drift
+vector b. -/
+theorem rounded_phase_error {N : ℝ} (hN : 0 < N)
+    (Ω e b : Fin 2 → ℝ) (η E : ℝ) (hΩ : dot2 Ω Ω ≠ 0) (hoc : dot2 Ω e = 0) :
+    let w : Fin 2 → ℝ := fun i => E*Ω i+b i
+    |dot2 w (normalizedRounded N (shiftedCenter Ω e η)) -
+      (dot2 b e - η*(E+dot2 b Ω/dot2 Ω Ω))|
+      ≤ (|w 0|+|w 1|)/(2*N) := by
+  intro w
+  have hEq : dot2 w (shiftedCenter Ω e η) =
+      dot2 b e - η*(E+dot2 b Ω/dot2 Ω Ω) := by
+    dsimp [dot2,shiftedCenter,w] at *
+    generalize hW : Ω 0*Ω 0+Ω 1*Ω 1 = W at hΩ ⊢
+    field_simp [hΩ]
+    linear_combination E*W*hoc-E*η*hW
+  rw [← hEq]
+  exact normalizedRounded_dot_error hN _ _
+
+/-- The actual normalized quadratic symbol is close to its shifted center.
+This bound is uniform in the direction and uses the genuine lattice
+rounding, including critical small transverse scales. -/
+theorem normalizedRounded_quadratic_error {N : ℝ} (hN : 0 < N) (v : Fin 2 → ℝ) :
+    |dot2 (normalizedRounded N v) (normalizedRounded N v)-dot2 v v|
+      ≤ (2*|v 0|+2*|v 1|+2*(1/(2*N)))/(2*N) := by
+  have hp : 0 ≤ 1/(2*N) := by positivity
+  have hterm (i : Fin 2) :
+      |(normalizedRounded N v i)^2-(v i)^2| ≤
+        (1/(2*N))*(2*|v i|+1/(2*N)) := by
+    rw [show (normalizedRounded N v i)^2-(v i)^2 =
+      (normalizedRounded N v i-v i)*(normalizedRounded N v i+v i) by ring,abs_mul]
+    apply mul_le_mul (normalizedRounded_error hN v i) _ (abs_nonneg _) hp
+    have h := abs_add_le (normalizedRounded N v i-v i) (2*v i)
+    rw [show normalizedRounded N v i-v i+2*v i = normalizedRounded N v i+v i by ring,
+      abs_mul, abs_of_nonneg (by norm_num : (0:ℝ)≤2)] at h
+    linarith [normalizedRounded_error hN v i]
+  rw [show dot2 (normalizedRounded N v) (normalizedRounded N v)-dot2 v v =
+      ((normalizedRounded N v 0)^2-(v 0)^2)+((normalizedRounded N v 1)^2-(v 1)^2) by
+        simp [dot2]; ring]
+  exact (abs_add_le _ _).trans ((add_le_add (hterm 0) (hterm 1)).trans_eq (by ring))
+
+/-- Algebraic separation of the critical normalized squared decay gap.
+The first order perturbation is A and the error terms contain one extra
+power of r or a rounding error; no cancellation of the leading positive
+quantity has been assumed. -/
+theorem critical_gap_expansion {r A E F : ℝ} (hr : r ≠ 0) :
+    ((1+F)-(1-r*A+E)^2)/r =
+      2*A-r*A^2+(F-2*(1-r*A)*E-E^2)/r := by
+  field_simp [hr]
+  ring
 
 end BackwardRiccati
 
