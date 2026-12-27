@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import TruthMines.Results.YangMills4DStationaryGap.CartanGreenProjectorZ4
+public import TruthMines.Results.YangMills4DStationaryGap.UnconditionalActionGap
 
 /-!
 # Cartan Torus Subgroup, Commuting-Holonomy Spanning-Tree Reduction, Stationarity Coclosedness & Monopole Integer Current on `ℤ⁴`
@@ -7258,5 +7259,1190 @@ theorem commuting_holonomy_stationary_action_gap {U : LinkField (SUN 2)}
   cartan_torus_stationary_action_gap
     (isCartanTorusFieldZ4_of_commuting_basedHolonomy hcomm) hstat hnp
 
+
+/-! ## Section 5A: 4D Discrete Loomis–Whitney `ℓ² → ℓ⁴` Sobolev Bound (`3 / 4`) & Closed-Cochain Coulomb Primitive -/
+
+private theorem rpow_third_cubed {u : ℝ} (hu : 0 ≤ u) :
+    (u ^ ((1 : ℝ) / 3)) ^ (3 : ℕ) = u := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hu]
+  norm_num
+
+private theorem le_rpow_third_of_cubed_le {u X : ℝ} (hu : 0 ≤ u) (h : u ^ (3 : ℕ) ≤ X) :
+    u ≤ X ^ ((1 : ℝ) / 3) := by
+  have hu3 : 0 ≤ u ^ (3 : ℕ) := pow_nonneg hu 3
+  have h1 : (u ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) ≤ X ^ ((1 : ℝ) / 3) :=
+    Real.rpow_le_rpow hu3 h (by norm_num)
+  have h2 : (u ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) = u := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hu]; norm_num
+  rwa [h2] at h1
+
+private theorem am_gm_three {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
+    3 * (a * b * c) ≤ a ^ 3 + b ^ 3 + c ^ 3 := by
+  have hid : a ^ 3 + b ^ 3 + c ^ 3 - 3 * (a * b * c) =
+      (1 / 2) * (a + b + c) * ((a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2) := by ring
+  have hnn : 0 ≤ (1 / 2) * (a + b + c) * ((a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2) := by
+    positivity
+  linarith
+
+private theorem finset_holder3 {α : Type*} (s : Finset α) (u v w : α → ℝ)
+    (hu : ∀ i ∈ s, 0 ≤ u i) (hv : ∀ i ∈ s, 0 ≤ v i) (hw : ∀ i ∈ s, 0 ≤ w i) :
+    (∑ i ∈ s, u i * v i * w i) ^ 3 ≤
+      (∑ i ∈ s, u i ^ 3) * (∑ i ∈ s, v i ^ 3) * (∑ i ∈ s, w i ^ 3) := by
+  let SU : ℝ := ∑ i ∈ s, u i ^ 3
+  let SV : ℝ := ∑ i ∈ s, v i ^ 3
+  let SW : ℝ := ∑ i ∈ s, w i ^ 3
+  have hSU_nn : 0 ≤ SU := Finset.sum_nonneg fun i hi => pow_nonneg (hu i hi) 3
+  have hSV_nn : 0 ≤ SV := Finset.sum_nonneg fun i hi => pow_nonneg (hv i hi) 3
+  have hSW_nn : 0 ≤ SW := Finset.sum_nonneg fun i hi => pow_nonneg (hw i hi) 3
+  by_cases h0 : SU = 0 ∨ SV = 0 ∨ SW = 0
+  · rcases h0 with hU0 | hV0 | hW0
+    · have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i hi => pow_nonneg (hu i hi) 3).mp hU0
+      have hlhs : (∑ i ∈ s, u i * v i * w i) = 0 :=
+        Finset.sum_eq_zero fun i hi => by
+          have hui : u i = 0 := eq_zero_of_pow_eq_zero (hall i hi)
+          simp [hui]
+      dsimp [SU] at hU0; rw [hlhs, hU0]; norm_num
+    · have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i hi => pow_nonneg (hv i hi) 3).mp hV0
+      have hlhs : (∑ i ∈ s, u i * v i * w i) = 0 :=
+        Finset.sum_eq_zero fun i hi => by
+          have hvi : v i = 0 := eq_zero_of_pow_eq_zero (hall i hi)
+          simp [hvi]
+      dsimp [SV] at hV0; rw [hlhs, hV0]; norm_num
+    · have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i hi => pow_nonneg (hw i hi) 3).mp hW0
+      have hlhs : (∑ i ∈ s, u i * v i * w i) = 0 :=
+        Finset.sum_eq_zero fun i hi => by
+          have hwi : w i = 0 := eq_zero_of_pow_eq_zero (hall i hi)
+          simp [hwi]
+      dsimp [SW] at hW0; rw [hlhs, hW0]; norm_num
+  · rw [not_or, not_or] at h0
+    have hSU_pos : 0 < SU := lt_of_le_of_ne hSU_nn (Ne.symm h0.1)
+    have hSV_pos : 0 < SV := lt_of_le_of_ne hSV_nn (Ne.symm h0.2.1)
+    have hSW_pos : 0 < SW := lt_of_le_of_ne hSW_nn (Ne.symm h0.2.2)
+    let U : ℝ := SU ^ ((1 : ℝ) / 3)
+    let V : ℝ := SV ^ ((1 : ℝ) / 3)
+    let W : ℝ := SW ^ ((1 : ℝ) / 3)
+    have hU_pos : 0 < U := Real.rpow_pos_of_pos hSU_pos _
+    have hV_pos : 0 < V := Real.rpow_pos_of_pos hSV_pos _
+    have hW_pos : 0 < W := Real.rpow_pos_of_pos hSW_pos _
+    have hU3 : U ^ 3 = SU := rpow_third_cubed hSU_nn
+    have hV3 : V ^ 3 = SV := rpow_third_cubed hSV_nn
+    have hW3 : W ^ 3 = SW := rpow_third_cubed hSW_nn
+    have hsum_le :
+        (∑ i ∈ s, 3 * ((u i / U) * (v i / V) * (w i / W))) ≤
+          ∑ i ∈ s, ((u i / U) ^ 3 + (v i / V) ^ 3 + (w i / W) ^ 3) :=
+      Finset.sum_le_sum fun i hi =>
+        am_gm_three (div_nonneg (hu i hi) (le_of_lt hU_pos))
+          (div_nonneg (hv i hi) (le_of_lt hV_pos))
+          (div_nonneg (hw i hi) (le_of_lt hW_pos))
+    have hlhs_eq :
+        (∑ i ∈ s, 3 * ((u i / U) * (v i / V) * (w i / W))) =
+          3 * ((∑ i ∈ s, u i * v i * w i) / (U * V * W)) := by
+      rw [← Finset.mul_sum, Finset.sum_div]
+      congr 1
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have hrhs_eq :
+        (∑ i ∈ s, ((u i / U) ^ 3 + (v i / V) ^ 3 + (w i / W) ^ 3)) = 3 := by
+      simp_rw [div_pow, Finset.sum_add_distrib, ← Finset.sum_div]
+      change SU / U ^ 3 + SV / V ^ 3 + SW / W ^ 3 = 3
+      rw [hU3, hV3, hW3, div_self (ne_of_gt hSU_pos), div_self (ne_of_gt hSV_pos),
+          div_self (ne_of_gt hSW_pos)]
+      norm_num
+    rw [hlhs_eq, hrhs_eq] at hsum_le
+    have hdiv_le : (∑ i ∈ s, u i * v i * w i) / (U * V * W) ≤ 1 := by linarith
+    have hprod_pos : 0 < U * V * W := mul_pos (mul_pos hU_pos hV_pos) hW_pos
+    have hle_uvw : (∑ i ∈ s, u i * v i * w i) ≤ U * V * W :=
+      (div_le_one hprod_pos).mp hdiv_le
+    have hlhs_nn : 0 ≤ ∑ i ∈ s, u i * v i * w i :=
+      Finset.sum_nonneg fun i hi =>
+        mul_nonneg (mul_nonneg (hu i hi) (hv i hi)) (hw i hi)
+    calc (∑ i ∈ s, u i * v i * w i) ^ 3
+        ≤ (U * V * W) ^ 3 := pow_le_pow_left₀ hlhs_nn hle_uvw 3
+      _ = U ^ 3 * V ^ 3 * W ^ 3 := by ring
+      _ = SU * SV * SW := by rw [hU3, hV3, hW3]
+
+private theorem finset_holder3_rpow {α : Type*} (s : Finset α) (U V W : α → ℝ)
+    (hU : ∀ i ∈ s, 0 ≤ U i) (hV : ∀ i ∈ s, 0 ≤ V i) (hW : ∀ i ∈ s, 0 ≤ W i) :
+    (∑ i ∈ s, U i ^ ((1 : ℝ) / 3) * V i ^ ((1 : ℝ) / 3) * W i ^ ((1 : ℝ) / 3)) ≤
+      (∑ i ∈ s, U i) ^ ((1 : ℝ) / 3) *
+        (∑ i ∈ s, V i) ^ ((1 : ℝ) / 3) *
+        (∑ i ∈ s, W i) ^ ((1 : ℝ) / 3) := by
+  let u (i : α) := U i ^ ((1 : ℝ) / 3)
+  let v (i : α) := V i ^ ((1 : ℝ) / 3)
+  let w (i : α) := W i ^ ((1 : ℝ) / 3)
+  have hu : ∀ i ∈ s, 0 ≤ u i := fun i hi => Real.rpow_nonneg (hU i hi) _
+  have hv : ∀ i ∈ s, 0 ≤ v i := fun i hi => Real.rpow_nonneg (hV i hi) _
+  have hw : ∀ i ∈ s, 0 ≤ w i := fun i hi => Real.rpow_nonneg (hW i hi) _
+  have hc := finset_holder3 s u v w hu hv hw
+  have hsu : (∑ i ∈ s, u i ^ 3) = ∑ i ∈ s, U i :=
+    Finset.sum_congr rfl fun i hi => rpow_third_cubed (hU i hi)
+  have hsv : (∑ i ∈ s, v i ^ 3) = ∑ i ∈ s, V i :=
+    Finset.sum_congr rfl fun i hi => rpow_third_cubed (hV i hi)
+  have hsw : (∑ i ∈ s, w i ^ 3) = ∑ i ∈ s, W i :=
+    Finset.sum_congr rfl fun i hi => rpow_third_cubed (hW i hi)
+  rw [hsu, hsv, hsw] at hc
+  have hlhs_nn : 0 ≤ ∑ i ∈ s, u i * v i * w i :=
+    Finset.sum_nonneg fun i hi => mul_nonneg (mul_nonneg (hu i hi) (hv i hi)) (hw i hi)
+  have h1 := le_rpow_third_of_cubed_le hlhs_nn hc
+  have hSU_nn : 0 ≤ ∑ i ∈ s, U i := Finset.sum_nonneg hU
+  have hSV_nn : 0 ≤ ∑ i ∈ s, V i := Finset.sum_nonneg hV
+  have hSW_nn : 0 ≤ ∑ i ∈ s, W i := Finset.sum_nonneg hW
+  rwa [Real.mul_rpow (mul_nonneg hSU_nn hSV_nn) hSW_nn,
+       Real.mul_rpow hSU_nn hSV_nn] at h1
+
+/-- **4D Discrete Loomis–Whitney Inequality on a Finite Box `I⁴ ⊂ ℤ⁴`**. -/
+theorem loomis_whitney_4d_box (I : Finset ℤ) (B₀ B₁ B₂ B₃ : ℤ → ℤ → ℤ → ℝ)
+    (h0 : ∀ a b c, 0 ≤ B₀ a b c) (h1 : ∀ a b c, 0 ≤ B₁ a b c)
+    (h2 : ∀ a b c, 0 ≤ B₂ a b c) (h3 : ∀ a b c, 0 ≤ B₃ a b c) :
+    (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+      B₀ x1 x2 x3 ^ ((1 : ℝ) / 3) * B₁ x0 x2 x3 ^ ((1 : ℝ) / 3) *
+        B₂ x0 x1 x3 ^ ((1 : ℝ) / 3) * B₃ x0 x1 x2 ^ ((1 : ℝ) / 3)) ^ 3 ≤
+    (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) *
+      (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) *
+      (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) *
+      (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) := by
+  let e : ℝ := (1 : ℝ) / 3
+  have step0 : ∀ x1 x2 x3 : ℤ,
+      (∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e) ≤
+      (∑ x0 ∈ I, B₁ x0 x2 x3) ^ e *
+        (B₀ x1 x2 x3 ^ e * (∑ x0 ∈ I, B₂ x0 x1 x3) ^ e * (∑ x0 ∈ I, B₃ x0 x1 x2) ^ e) := by
+    intro x1 x2 x3
+    have hpull : (∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e) =
+        B₀ x1 x2 x3 ^ e *
+          ∑ x0 ∈ I, B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun x0 _ => by ring
+    rw [hpull]
+    have hh := finset_holder3_rpow I (fun x0 => B₁ x0 x2 x3) (fun x0 => B₂ x0 x1 x3)
+      (fun x0 => B₃ x0 x1 x2) (fun x0 _ => h1 x0 x2 x3) (fun x0 _ => h2 x0 x1 x3)
+      (fun x0 _ => h3 x0 x1 x2)
+    have hm := mul_le_mul_of_nonneg_left hh (Real.rpow_nonneg (h0 x1 x2 x3) e)
+    linarith
+  have step1 : ∀ x2 x3 : ℤ,
+      (∑ x1 ∈ I, ∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e) ≤
+      (∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) ^ e *
+        ((∑ x1 ∈ I, B₀ x1 x2 x3) ^ e * (∑ x0 ∈ I, B₁ x0 x2 x3) ^ e *
+          (∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ^ e) := by
+    intro x2 x3
+    have hsum1 := Finset.sum_le_sum fun x1 (_ : x1 ∈ I) => step0 x1 x2 x3
+    rw [← Finset.mul_sum] at hsum1
+    have hh := finset_holder3_rpow I (fun x1 => B₀ x1 x2 x3)
+      (fun x1 => ∑ x0 ∈ I, B₂ x0 x1 x3) (fun x1 => ∑ x0 ∈ I, B₃ x0 x1 x2)
+      (fun x1 _ => h0 x1 x2 x3)
+      (fun x1 _ => Finset.sum_nonneg fun x0 _ => h2 x0 x1 x3)
+      (fun x1 _ => Finset.sum_nonneg fun x0 _ => h3 x0 x1 x2)
+    have hm := mul_le_mul_of_nonneg_left hh
+      (Real.rpow_nonneg (Finset.sum_nonneg (s := I) fun x0 _ => h1 x0 x2 x3) e)
+    linarith
+  have step2 : ∀ x3 : ℤ,
+      (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e) ≤
+      (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ^ e *
+        ((∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) ^ e *
+          (∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) ^ e *
+          (∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) ^ e) := by
+    intro x3
+    have hsum2 := Finset.sum_le_sum fun x2 (_ : x2 ∈ I) => step1 x2 x3
+    rw [← Finset.mul_sum] at hsum2
+    have hh := finset_holder3_rpow I
+      (fun x2 => ∑ x1 ∈ I, B₀ x1 x2 x3)
+      (fun x2 => ∑ x0 ∈ I, B₁ x0 x2 x3)
+      (fun x2 => ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2)
+      (fun x2 _ => Finset.sum_nonneg fun x1 _ => h0 x1 x2 x3)
+      (fun x2 _ => Finset.sum_nonneg fun x0 _ => h1 x0 x2 x3)
+      (fun x2 _ => Finset.sum_nonneg fun x1 _ => Finset.sum_nonneg (s := I) fun x0 _ => h3 x0 x1 x2)
+    have hm := mul_le_mul_of_nonneg_left hh
+      (Real.rpow_nonneg (Finset.sum_nonneg (s := I) fun x1 _ => Finset.sum_nonneg (s := I) fun x0 _ => h2 x0 x1 x3) e)
+    linarith
+  have hsum3 := Finset.sum_le_sum fun x3 (_ : x3 ∈ I) => step2 x3
+  rw [← Finset.mul_sum] at hsum3
+  have hh := finset_holder3_rpow I
+    (fun x3 => ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3)
+    (fun x3 => ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3)
+    (fun x3 => ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3)
+    (fun x3 _ => Finset.sum_nonneg fun x2 _ => Finset.sum_nonneg (s := I) fun x1 _ => h0 x1 x2 x3)
+    (fun x3 _ => Finset.sum_nonneg fun x2 _ => Finset.sum_nonneg (s := I) fun x0 _ => h1 x0 x2 x3)
+    (fun x3 _ => Finset.sum_nonneg fun x1 _ => Finset.sum_nonneg (s := I) fun x0 _ => h2 x0 x1 x3)
+  have hT3_nn : 0 ≤ ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2 :=
+    Finset.sum_nonneg fun x2 _ => Finset.sum_nonneg fun x1 _ => Finset.sum_nonneg fun x0 _ => h3 x0 x1 x2
+  have hT0_nn : 0 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3 :=
+    Finset.sum_nonneg fun x3 _ => Finset.sum_nonneg fun x2 _ => Finset.sum_nonneg fun x1 _ => h0 x1 x2 x3
+  have hT1_nn : 0 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3 :=
+    Finset.sum_nonneg fun x3 _ => Finset.sum_nonneg fun x2 _ => Finset.sum_nonneg fun x0 _ => h1 x0 x2 x3
+  have hT2_nn : 0 ≤ ∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3 :=
+    Finset.sum_nonneg fun x3 _ => Finset.sum_nonneg fun x1 _ => Finset.sum_nonneg fun x0 _ => h2 x0 x1 x3
+  have hm := mul_le_mul_of_nonneg_left hh (Real.rpow_nonneg hT3_nn e)
+  have htot := le_trans hsum3 hm
+  have hlhs_nn : 0 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+      B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e :=
+    Finset.sum_nonneg fun x3 _ => Finset.sum_nonneg fun x2 _ =>
+      Finset.sum_nonneg fun x1 _ => Finset.sum_nonneg fun x0 _ =>
+        mul_nonneg (mul_nonneg (mul_nonneg
+          (Real.rpow_nonneg (h0 x1 x2 x3) e)
+          (Real.rpow_nonneg (h1 x0 x2 x3) e))
+          (Real.rpow_nonneg (h2 x0 x1 x3) e))
+          (Real.rpow_nonneg (h3 x0 x1 x2) e)
+  calc (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ e * B₁ x0 x2 x3 ^ e * B₂ x0 x1 x3 ^ e * B₃ x0 x1 x2 ^ e) ^ 3
+      ≤ ((∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ^ e *
+          ((∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) ^ e *
+            (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) ^ e *
+            (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) ^ e)) ^ 3 :=
+        pow_le_pow_left₀ hlhs_nn htot 3
+    _ = ((∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) ^ e) ^ 3 *
+          ((∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) ^ e) ^ 3 *
+          ((∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) ^ e) ^ 3 *
+          ((∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ^ e) ^ 3 := by ring
+    _ = (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) *
+          (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) *
+          (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) *
+          (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) := by
+        dsimp [e]
+        rw [rpow_third_cubed hT0_nn, rpow_third_cubed hT1_nn,
+            rpow_third_cubed hT2_nn, rpow_third_cubed hT3_nn]
+
+private theorem two_mul_val_le_sum_Icc_diff (g : ℤ → ℝ) (N : ℕ)
+    (hlo : g (-(N : ℤ)) = 0) (hhi : g (N : ℤ) = 0)
+    (_hnn : ∀ t, 0 ≤ g t) {t : ℤ} (ht : t ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)) :
+    2 * g t ≤ ∑ s ∈ Finset.Icc (-(N : ℤ)) ((N : ℤ) - 1), |g (s + 1) - g s| := by
+  rcases Finset.mem_Icc.mp ht with ⟨ht_lo, ht_hi⟩
+  let k1 : ℕ := (t + (N : ℤ)).toNat
+  let k2 : ℕ := ((N : ℤ) - t).toNat
+  have hk1 : -(N : ℤ) + (k1 : ℤ) = t := by dsimp [k1]; omega
+  have hk2 : t + (k2 : ℤ) = (N : ℤ) := by dsimp [k2]; omega
+  have htel1 : g t - g (-(N : ℤ)) ≤
+      ∑ i ∈ Finset.range k1, |g (-(N : ℤ) + (i : ℤ) + 1) - g (-(N : ℤ) + (i : ℤ))| := by
+    have h1 : ∀ n : ℕ, g (-(N : ℤ) + (n : ℤ)) - g (-(N : ℤ)) ≤
+        ∑ i ∈ Finset.range n, |g (-(N : ℤ) + (i : ℤ) + 1) - g (-(N : ℤ) + (i : ℤ))| := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ m ih =>
+          rw [Finset.sum_range_succ]
+          have hstep : -(N : ℤ) + ((m + 1 : ℕ) : ℤ) = -(N : ℤ) + (m : ℤ) + 1 := by push_cast; ring
+          rw [hstep]
+          linarith [le_abs_self (g (-(N : ℤ) + (m : ℤ) + 1) - g (-(N : ℤ) + (m : ℤ)))]
+    have h := h1 k1; rwa [hk1] at h
+  have htel2 : g (N : ℤ) - g t ≥
+      -(∑ i ∈ Finset.range k2, |g (t + (i : ℤ) + 1) - g (t + (i : ℤ))|) := by
+    have h2 : ∀ n : ℕ, -(∑ i ∈ Finset.range n, |g (t + (i : ℤ) + 1) - g (t + (i : ℤ))|) ≤
+        g (t + (n : ℤ)) - g t := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ m ih =>
+          rw [Finset.sum_range_succ]
+          have hstep : t + ((m + 1 : ℕ) : ℤ) = t + (m : ℤ) + 1 := by push_cast; ring
+          rw [hstep]
+          linarith [neg_le_abs (g (t + (m : ℤ) + 1) - g (t + (m : ℤ)))]
+    have h := h2 k2; rwa [hk2] at h
+  rw [hlo, sub_zero] at htel1
+  rw [hhi, zero_sub] at htel2
+  let emb1 : ℕ ↪ ℤ := ⟨fun i => -(N : ℤ) + (i : ℤ), fun a b h => by dsimp at h; omega⟩
+  let emb2 : ℕ ↪ ℤ := ⟨fun i => t + (i : ℤ), fun a b h => by dsimp at h; omega⟩
+  have hdisj : Disjoint ((Finset.range k1).map emb1) ((Finset.range k2).map emb2) := by
+    rw [Finset.disjoint_left]
+    intro s hs1 hs2
+    obtain ⟨i1, hi1, rfl⟩ := Finset.mem_map.mp hs1
+    obtain ⟨i2, hi2, heq⟩ := Finset.mem_map.mp hs2
+    rw [Finset.mem_range] at hi1 hi2
+    change t + (i2 : ℤ) = -(N : ℤ) + (i1 : ℤ) at heq
+    omega
+  have hsub_J : ((Finset.range k1).map emb1 ∪ (Finset.range k2).map emb2) ⊆
+      Finset.Icc (-(N : ℤ)) ((N : ℤ) - 1) := by
+    intro s hs
+    rw [Finset.mem_Icc]
+    rcases Finset.mem_union.mp hs with hs1 | hs2
+    · obtain ⟨i1, hi1, rfl⟩ := Finset.mem_map.mp hs1
+      rw [Finset.mem_range] at hi1; change -(N : ℤ) ≤ -(N : ℤ) + (i1 : ℤ) ∧ -(N : ℤ) + (i1 : ℤ) ≤ (N : ℤ) - 1; omega
+    · obtain ⟨i2, hi2, rfl⟩ := Finset.mem_map.mp hs2
+      rw [Finset.mem_range] at hi2; change -(N : ℤ) ≤ t + (i2 : ℤ) ∧ t + (i2 : ℤ) ≤ (N : ℤ) - 1; omega
+  have hunion_le :
+      (∑ s ∈ ((Finset.range k1).map emb1 ∪ (Finset.range k2).map emb2), |g (s + 1) - g s|) ≤
+      ∑ s ∈ Finset.Icc (-(N : ℤ)) ((N : ℤ) - 1), |g (s + 1) - g s| :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub_J fun _ _ _ => abs_nonneg _
+  rw [Finset.sum_union hdisj, Finset.sum_map, Finset.sum_map] at hunion_le
+  change (∑ i ∈ Finset.range k1, |g (-(N : ℤ) + (i : ℤ) + 1) - g (-(N : ℤ) + (i : ℤ))|) +
+      (∑ i ∈ Finset.range k2, |g (t + (i : ℤ) + 1) - g (t + (i : ℤ))|) ≤
+      ∑ s ∈ Finset.Icc (-(N : ℤ)) ((N : ℤ) - 1), |g (s + 1) - g s| at hunion_le
+  linarith
+
+/-- Finitely supported 4D discrete `ℓ² → ℓ⁴` Sobolev inequality on `ℤ⁴` with sharp constant `3 / 4`. -/
+theorem sobolev_l2_to_l4_siteCube (M : ℕ) {f : SiteZ4 → ℝ}
+    (hsupp : ∀ x ∉ siteCube M, f x = 0) :
+    (∑ x ∈ siteCube (M + 1), f x ^ 4) ≤
+      (3 / 4 : ℝ) ^ 4 *
+        (∑ μ : Fin 4, ∑ x ∈ siteCube (M + 1), (f (shiftSiteZ4 x μ) - f x) ^ 2) ^ 2 := by
+  let N : ℕ := M + 1
+  let I : Finset ℤ := Finset.Icc (-(N : ℤ)) (N : ℤ)
+  let J : Finset ℤ := Finset.Icc (-(N : ℤ)) ((N : ℤ) - 1)
+  have hf_bdy : ∀ (x : SiteZ4) (μ : Fin 4), (x μ = -(N : ℤ) ∨ x μ = (N : ℤ)) → f x = 0 := by
+    intro x μ hμ
+    refine hsupp x fun hmem => ?_
+    rw [mem_siteCube_iff] at hmem
+    have hk : (x μ).natAbs ≤ supNormSiteZ4 x :=
+      Finset.le_sup (f := fun k : Fin 4 => (x k).natAbs) (Finset.mem_univ μ)
+    dsimp [N] at hμ
+    rcases hμ with h1 | h2 <;> omega
+  let mk4 (x0 x1 x2 x3 : ℤ) : SiteZ4 := ![x0, x1, x2, x3]
+  have hsum_cube_eq : ∀ F : SiteZ4 → ℝ,
+      (∑ x ∈ siteCube N, F x) = ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, F (mk4 x0 x1 x2 x3) := by
+    intro F
+    unfold siteCube
+    let e4 : SiteZ4 ≃ ((ℤ × ℤ) × ℤ) × ℤ :=
+      { toFun := fun x => (((x 0, x 1), x 2), x 3)
+        invFun := fun p => mk4 p.1.1.1 p.1.1.2 p.1.2 p.2
+        left_inv := fun x => by ext k; fin_cases k <;> rfl
+        right_inv := fun p => rfl }
+    have hbij : (∑ x ∈ (Fintype.piFinset fun _ : Fin 4 => I), F x) =
+        ∑ p ∈ (((I ×ˢ I) ×ˢ I) ×ˢ I), F (e4.symm p) := by
+      refine Finset.sum_bij (fun x _ => e4 x) (fun x hx => ?_) (fun a _ b _ h => e4.injective h)
+        (fun p hp => ⟨e4.symm p, ?_, e4.apply_symm_apply p⟩)
+        (fun x _ => by rw [e4.symm_apply_apply])
+      · rw [Fintype.mem_piFinset] at hx
+        simp only [Finset.mem_product]
+        exact ⟨⟨⟨hx 0, hx 1⟩, hx 2⟩, hx 3⟩
+      · simp only [Finset.mem_product] at hp
+        rw [Fintype.mem_piFinset]
+        intro k
+        fin_cases k
+        · exact hp.1.1.1
+        · exact hp.1.1.2
+        · exact hp.1.2
+        · exact hp.2
+    change (∑ x ∈ (Fintype.piFinset fun _ : Fin 4 => I), F x) = _
+    rw [hbij]
+    simp_rw [Finset.sum_product_right]
+    rfl
+  let B₀ (x1 x2 x3 : ℤ) : ℝ :=
+    (1 / 2) * ∑ s ∈ J, |(|f (mk4 (s + 1) x1 x2 x3)| ^ 3 - |f (mk4 s x1 x2 x3)| ^ 3)|
+  let B₁ (x0 x2 x3 : ℤ) : ℝ :=
+    (1 / 2) * ∑ s ∈ J, |(|f (mk4 x0 (s + 1) x2 x3)| ^ 3 - |f (mk4 x0 s x2 x3)| ^ 3)|
+  let B₂ (x0 x1 x3 : ℤ) : ℝ :=
+    (1 / 2) * ∑ s ∈ J, |(|f (mk4 x0 x1 (s + 1) x3)| ^ 3 - |f (mk4 x0 x1 s x3)| ^ 3)|
+  let B₃ (x0 x1 x2 : ℤ) : ℝ :=
+    (1 / 2) * ∑ s ∈ J, |(|f (mk4 x0 x1 x2 (s + 1))| ^ 3 - |f (mk4 x0 x1 x2 s)| ^ 3)|
+  have hB0_nn : ∀ a b c, 0 ≤ B₀ a b c := fun _ _ _ =>
+    mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+  have hB1_nn : ∀ a b c, 0 ≤ B₁ a b c := fun _ _ _ =>
+    mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+  have hB2_nn : ∀ a b c, 0 ≤ B₂ a b c := fun _ _ _ =>
+    mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+  have hB3_nn : ∀ a b c, 0 ≤ B₃ a b c := fun _ _ _ =>
+    mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+  have hpt_f4 : ∀ x0 ∈ I, ∀ x1 ∈ I, ∀ x2 ∈ I, ∀ x3 ∈ I,
+      f (mk4 x0 x1 x2 x3) ^ 4 ≤
+        B₀ x1 x2 x3 ^ ((1 : ℝ) / 3) * B₁ x0 x2 x3 ^ ((1 : ℝ) / 3) *
+          B₂ x0 x1 x3 ^ ((1 : ℝ) / 3) * B₃ x0 x1 x2 ^ ((1 : ℝ) / 3) := by
+    intro x0 hx0 x1 hx1 x2 hx2 x3 hx3
+    have t0 : |f (mk4 x0 x1 x2 x3)| ^ 3 ≤ B₀ x1 x2 x3 := by
+      have h := two_mul_val_le_sum_Icc_diff (fun s => |f (mk4 s x1 x2 x3)| ^ 3) N
+        (by rw [hf_bdy _ 0 (Or.inl rfl)]; simp)
+        (by rw [hf_bdy _ 0 (Or.inr rfl)]; simp)
+        (fun s => pow_nonneg (abs_nonneg _) 3) hx0
+      dsimp [B₀, J]; linarith
+    have t1 : |f (mk4 x0 x1 x2 x3)| ^ 3 ≤ B₁ x0 x2 x3 := by
+      have h := two_mul_val_le_sum_Icc_diff (fun s => |f (mk4 x0 s x2 x3)| ^ 3) N
+        (by rw [hf_bdy _ 1 (Or.inl rfl)]; simp)
+        (by rw [hf_bdy _ 1 (Or.inr rfl)]; simp)
+        (fun s => pow_nonneg (abs_nonneg _) 3) hx1
+      dsimp [B₁, J]; linarith
+    have t2 : |f (mk4 x0 x1 x2 x3)| ^ 3 ≤ B₂ x0 x1 x3 := by
+      have h := two_mul_val_le_sum_Icc_diff (fun s => |f (mk4 x0 x1 s x3)| ^ 3) N
+        (by rw [hf_bdy _ 2 (Or.inl rfl)]; simp)
+        (by rw [hf_bdy _ 2 (Or.inr rfl)]; simp)
+        (fun s => pow_nonneg (abs_nonneg _) 3) hx2
+      dsimp [B₂, J]; linarith
+    have t3 : |f (mk4 x0 x1 x2 x3)| ^ 3 ≤ B₃ x0 x1 x2 := by
+      have h := two_mul_val_le_sum_Icc_diff (fun s => |f (mk4 x0 x1 x2 s)| ^ 3) N
+        (by rw [hf_bdy _ 3 (Or.inl rfl)]; simp)
+        (by rw [hf_bdy _ 3 (Or.inr rfl)]; simp)
+        (fun s => pow_nonneg (abs_nonneg _) 3) hx3
+      dsimp [B₃, J]; linarith
+    have a3_nn : 0 ≤ |f (mk4 x0 x1 x2 x3)| ^ 3 := pow_nonneg (abs_nonneg _) 3
+    have h12 : (f (mk4 x0 x1 x2 x3) ^ 4) ^ (3 : ℕ) ≤
+        B₀ x1 x2 x3 * B₁ x0 x2 x3 * B₂ x0 x1 x3 * B₃ x0 x1 x2 := by
+      have hpow : (f (mk4 x0 x1 x2 x3) ^ 4) ^ (3 : ℕ) =
+          (|f (mk4 x0 x1 x2 x3)| ^ 3) * (|f (mk4 x0 x1 x2 x3)| ^ 3) *
+            (|f (mk4 x0 x1 x2 x3)| ^ 3) * (|f (mk4 x0 x1 x2 x3)| ^ 3) := by
+        have hsq : f (mk4 x0 x1 x2 x3) ^ 2 = |f (mk4 x0 x1 x2 x3)| ^ 2 := (sq_abs _).symm
+        calc (f (mk4 x0 x1 x2 x3) ^ 4) ^ (3 : ℕ) = (f (mk4 x0 x1 x2 x3) ^ 2) ^ 6 := by ring
+          _ = (|f (mk4 x0 x1 x2 x3)| ^ 2) ^ 6 := by rw [hsq]
+          _ = _ := by ring
+      rw [hpow]
+      have m01 := mul_le_mul t0 t1 a3_nn (hB0_nn _ _ _)
+      have m012 := mul_le_mul m01 t2 a3_nn (mul_nonneg (hB0_nn _ _ _) (hB1_nn _ _ _))
+      exact mul_le_mul m012 t3 a3_nn
+        (mul_nonneg (mul_nonneg (hB0_nn _ _ _) (hB1_nn _ _ _)) (hB2_nn _ _ _))
+    have hr := le_rpow_third_of_cubed_le (by positivity) h12
+    rwa [Real.mul_rpow (mul_nonneg (mul_nonneg (hB0_nn _ _ _) (hB1_nn _ _ _)) (hB2_nn _ _ _)) (hB3_nn _ _ _),
+         Real.mul_rpow (mul_nonneg (hB0_nn _ _ _) (hB1_nn _ _ _)) (hB2_nn _ _ _),
+         Real.mul_rpow (hB0_nn _ _ _) (hB1_nn _ _ _)] at hr
+  let S4 : ℝ := ∑ x ∈ siteCube N, f x ^ 4
+  have hS4_nn : 0 ≤ S4 := Finset.sum_nonneg fun _ _ => by positivity
+  have hS4_le_lw : S4 ^ 3 ≤
+      (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) *
+        (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) *
+        (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) *
+        (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) := by
+    have h1 : S4 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+        B₀ x1 x2 x3 ^ ((1 : ℝ) / 3) * B₁ x0 x2 x3 ^ ((1 : ℝ) / 3) *
+          B₂ x0 x1 x3 ^ ((1 : ℝ) / 3) * B₃ x0 x1 x2 ^ ((1 : ℝ) / 3) := by
+      dsimp [S4]; rw [hsum_cube_eq]
+      exact Finset.sum_le_sum fun x3 hx3 => Finset.sum_le_sum fun x2 hx2 =>
+        Finset.sum_le_sum fun x1 hx1 => Finset.sum_le_sum fun x0 hx0 => hpt_f4 x0 hx0 x1 hx1 x2 hx2 x3 hx3
+    exact le_trans (pow_le_pow_left₀ hS4_nn h1 3)
+      (loomis_whitney_4d_box I B₀ B₁ B₂ B₃ hB0_nn hB1_nn hB2_nn hB3_nn)
+  have hJ_sub_I : J ⊆ I := fun s hs => by
+    rcases Finset.mem_Icc.mp hs with ⟨h1, h2⟩
+    exact Finset.mem_Icc.mpr ⟨h1, by omega⟩
+  have hshift0 : ∀ s x1 x2 x3, mk4 (s + 1) x1 x2 x3 = shiftSiteZ4 (mk4 s x1 x2 x3) 0 := by
+    intro s x1 x2 x3; ext k; fin_cases k <;> rfl
+  have hshift1 : ∀ x0 s x2 x3, mk4 x0 (s + 1) x2 x3 = shiftSiteZ4 (mk4 x0 s x2 x3) 1 := by
+    intro x0 s x2 x3; ext k; fin_cases k <;> rfl
+  have hshift2 : ∀ x0 x1 s x3, mk4 x0 x1 (s + 1) x3 = shiftSiteZ4 (mk4 x0 x1 s x3) 2 := by
+    intro x0 x1 s x3; ext k; fin_cases k <;> rfl
+  have hshift3 : ∀ x0 x1 x2 s, mk4 x0 x1 x2 (s + 1) = shiftSiteZ4 (mk4 x0 x1 x2 s) 3 := by
+    intro x0 x1 x2 s; ext k; fin_cases k <;> rfl
+  have hT0_le : (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) ≤
+      (1 / 2) * ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x 0)| ^ 3 - |f x| ^ 3)| := by
+    rw [hsum_cube_eq]; dsimp [B₀]
+    simp_rw [← Finset.mul_sum, hshift0]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    exact Finset.sum_le_sum fun x3 _ => Finset.sum_le_sum fun x2 _ =>
+      Finset.sum_le_sum fun x1 _ =>
+        Finset.sum_le_sum_of_subset_of_nonneg hJ_sub_I fun _ _ _ => abs_nonneg _
+  have hT1_le : (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) ≤
+      (1 / 2) * ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x 1)| ^ 3 - |f x| ^ 3)| := by
+    rw [hsum_cube_eq]; dsimp [B₁]
+    simp_rw [← Finset.mul_sum, hshift1]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    have hlhs : (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, ∑ s ∈ J,
+        |(|f (shiftSiteZ4 (mk4 x0 s x2 x3) 1)| ^ 3 - |f (mk4 x0 s x2 x3)| ^ 3)|) =
+      ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ s ∈ J, ∑ x0 ∈ I,
+        |(|f (shiftSiteZ4 (mk4 x0 s x2 x3) 1)| ^ 3 - |f (mk4 x0 s x2 x3)| ^ 3)| :=
+      Finset.sum_congr rfl fun x3 _ => Finset.sum_congr rfl fun x2 _ => Finset.sum_comm
+    rw [hlhs]
+    exact Finset.sum_le_sum fun x3 _ => Finset.sum_le_sum fun x2 _ =>
+      Finset.sum_le_sum_of_subset_of_nonneg hJ_sub_I fun _ _ _ =>
+        Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hT2_le : (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) ≤
+      (1 / 2) * ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x 2)| ^ 3 - |f x| ^ 3)| := by
+    rw [hsum_cube_eq]; dsimp [B₂]
+    simp_rw [← Finset.mul_sum, hshift2]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    have hlhs : (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, ∑ s ∈ J,
+        |(|f (shiftSiteZ4 (mk4 x0 x1 s x3) 2)| ^ 3 - |f (mk4 x0 x1 s x3)| ^ 3)|) =
+      ∑ x3 ∈ I, ∑ s ∈ J, ∑ x1 ∈ I, ∑ x0 ∈ I,
+        |(|f (shiftSiteZ4 (mk4 x0 x1 s x3) 2)| ^ 3 - |f (mk4 x0 x1 s x3)| ^ 3)| :=
+      Finset.sum_congr rfl fun x3 _ =>
+        (Finset.sum_congr rfl fun x1 _ => Finset.sum_comm).trans Finset.sum_comm
+    rw [hlhs]
+    exact Finset.sum_le_sum fun x3 _ =>
+      Finset.sum_le_sum_of_subset_of_nonneg hJ_sub_I fun _ _ _ =>
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hT3_le : (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ≤
+      (1 / 2) * ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x 3)| ^ 3 - |f x| ^ 3)| := by
+    rw [hsum_cube_eq]; dsimp [B₃]
+    simp_rw [← Finset.mul_sum, hshift3]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    have hlhs : (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, ∑ s ∈ J,
+        |(|f (shiftSiteZ4 (mk4 x0 x1 x2 s) 3)| ^ 3 - |f (mk4 x0 x1 x2 s)| ^ 3)|) =
+      ∑ s ∈ J, ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I,
+        |(|f (shiftSiteZ4 (mk4 x0 x1 x2 s) 3)| ^ 3 - |f (mk4 x0 x1 x2 s)| ^ 3)| :=
+      ((Finset.sum_congr rfl fun x2 _ => Finset.sum_congr rfl fun x1 _ => Finset.sum_comm).trans
+        (Finset.sum_congr rfl fun x2 _ => Finset.sum_comm)).trans Finset.sum_comm
+    rw [hlhs]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hJ_sub_I fun _ _ _ =>
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+        Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hamgm4 : ∀ t0 t1 t2 t3 : ℝ, 0 ≤ t0 → 0 ≤ t1 → 0 ≤ t2 → 0 ≤ t3 →
+      t0 * t1 * t2 * t3 ≤ ((t0 + t1 + t2 + t3) / 4) ^ 4 := by
+    intro t0 t1 t2 t3 p0 p1 p2 p3
+    have h01 : t0 * t1 ≤ ((t0 + t1) / 2) ^ 2 := by nlinarith [sq_nonneg (t0 - t1)]
+    have h23 : t2 * t3 ≤ ((t2 + t3) / 2) ^ 2 := by nlinarith [sq_nonneg (t2 - t3)]
+    have hm1 := mul_le_mul h01 h23 (mul_nonneg p2 p3) (sq_nonneg _)
+    have hm2 : ((t0 + t1) / 2) * ((t2 + t3) / 2) ≤ ((t0 + t1 + t2 + t3) / 4) ^ 2 := by
+      nlinarith [sq_nonneg ((t0 + t1) - (t2 + t3))]
+    have hm2_sq := pow_le_pow_left₀ (by positivity) hm2 2
+    calc t0 * t1 * t2 * t3 = (t0 * t1) * (t2 * t3) := by ring
+      _ ≤ ((t0 + t1) / 2) ^ 2 * ((t2 + t3) / 2) ^ 2 := hm1
+      _ = (((t0 + t1) / 2) * ((t2 + t3) / 2)) ^ 2 := by ring
+      _ ≤ (((t0 + t1 + t2 + t3) / 4) ^ 2) ^ 2 := hm2_sq
+      _ = ((t0 + t1 + t2 + t3) / 4) ^ 4 := by ring
+  let Tsum : ℝ := (1 / 2) * ∑ μ : Fin 4, ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x μ)| ^ 3 - |f x| ^ 3)|
+  have hS4_3_le : S4 ^ 3 ≤ (Tsum / 4) ^ 4 := by
+    have p0 : 0 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3 :=
+      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ => hB0_nn _ _ _
+    have p1 : 0 ≤ ∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3 :=
+      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ => hB1_nn _ _ _
+    have p2 : 0 ≤ ∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3 :=
+      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ => hB2_nn _ _ _
+    have p3 : 0 ≤ ∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2 :=
+      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ => hB3_nn _ _ _
+    have hprod_le := le_trans hS4_le_lw (hamgm4 _ _ _ _ p0 p1 p2 p3)
+    have hsum4 :
+        (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x1 ∈ I, B₀ x1 x2 x3) +
+        (∑ x3 ∈ I, ∑ x2 ∈ I, ∑ x0 ∈ I, B₁ x0 x2 x3) +
+        (∑ x3 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₂ x0 x1 x3) +
+        (∑ x2 ∈ I, ∑ x1 ∈ I, ∑ x0 ∈ I, B₃ x0 x1 x2) ≤ Tsum := by
+      dsimp [Tsum]; rw [Fin.sum_univ_four]; linarith
+    exact le_trans hprod_le (pow_le_pow_left₀ (by positivity) (by linarith) 4)
+  have hcube_diff : ∀ u v : ℝ, |(|u| ^ 3 - |v| ^ 3)| ≤ (3 / 2) * (u ^ 2 + v ^ 2) * |u - v| := by
+    intro u v
+    have hfac : |u| ^ 3 - |v| ^ 3 = (|u| - |v|) * (u ^ 2 + |u| * |v| + v ^ 2) := by
+      have u2 : |u| ^ 2 = u ^ 2 := sq_abs u
+      have v2 : |v| ^ 2 = v ^ 2 := sq_abs v
+      calc |u| ^ 3 - |v| ^ 3 = (|u| - |v|) * (|u| ^ 2 + |u| * |v| + |v| ^ 2) := by ring
+        _ = _ := by rw [u2, v2]
+    rw [hfac, abs_mul]
+    have hquad_nn : 0 ≤ u ^ 2 + |u| * |v| + v ^ 2 := by positivity
+    rw [abs_of_nonneg hquad_nn]
+    have h1 : |(|u| - |v|)| ≤ |u - v| := abs_abs_sub_abs_le_abs_sub u v
+    have h2 : u ^ 2 + |u| * |v| + v ^ 2 ≤ (3 / 2) * (u ^ 2 + v ^ 2) := by
+      have hsq := sq_nonneg (|u| - |v|)
+      have u2 : |u| ^ 2 = u ^ 2 := sq_abs u
+      have v2 : |v| ^ 2 = v ^ 2 := sq_abs v
+      nlinarith
+    have hm := mul_le_mul h1 h2 hquad_nn (abs_nonneg _)
+    linarith
+  let D2 : ℝ := ∑ μ : Fin 4, ∑ x ∈ siteCube N, (f (shiftSiteZ4 x μ) - f x) ^ 2
+  have hD2_nn : 0 ≤ D2 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hTsum_sq : Tsum ^ 2 ≤ (9 / 16) * (16 * S4) * D2 := by
+    have hT_le : Tsum ≤ (3 / 4) *
+        ∑ p ∈ (Finset.univ ×ˢ siteCube N),
+          (f (shiftSiteZ4 p.2 p.1) ^ 2 + f p.2 ^ 2) * |f (shiftSiteZ4 p.2 p.1) - f p.2| := by
+      dsimp [Tsum]
+      rw [Finset.sum_product]
+      have h1 : (∑ μ : Fin 4, ∑ x ∈ siteCube N, |(|f (shiftSiteZ4 x μ)| ^ 3 - |f x| ^ 3)|) ≤
+          ∑ μ : Fin 4, ∑ x ∈ siteCube N,
+            (3 / 2) * (f (shiftSiteZ4 x μ) ^ 2 + f x ^ 2) * |f (shiftSiteZ4 x μ) - f x| :=
+        Finset.sum_le_sum fun μ _ => Finset.sum_le_sum fun x _ => hcube_diff _ _
+      simp_rw [mul_assoc, ← Finset.mul_sum] at h1
+      linarith
+    have hT_nn : 0 ≤ Tsum :=
+      mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ ×ˢ siteCube N)
+      (fun p : Fin 4 × SiteZ4 => f (shiftSiteZ4 p.2 p.1) ^ 2 + f p.2 ^ 2)
+      (fun p : Fin 4 × SiteZ4 => |f (shiftSiteZ4 p.2 p.1) - f p.2|)
+    simp_rw [sq_abs] at hcs
+    have hsum_d2 : (∑ p ∈ (Finset.univ ×ˢ siteCube N), (f (shiftSiteZ4 p.2 p.1) - f p.2) ^ 2) = D2 := by
+      rw [Finset.sum_product]
+    have hsum_s4 : (∑ p ∈ (Finset.univ ×ˢ siteCube N), (f (shiftSiteZ4 p.2 p.1) ^ 2 + f p.2 ^ 2) ^ 2) ≤
+        16 * S4 := by
+      rw [Finset.sum_product]
+      have hdir : ∀ μ : Fin 4,
+          (∑ x ∈ siteCube N, (f (shiftSiteZ4 x μ) ^ 2 + f x ^ 2) ^ 2) ≤ 4 * S4 := by
+        intro μ
+        have hpt2 : ∀ x : SiteZ4, (f (shiftSiteZ4 x μ) ^ 2 + f x ^ 2) ^ 2 ≤
+            2 * f (shiftSiteZ4 x μ) ^ 4 + 2 * f x ^ 4 := fun x => by
+          nlinarith [sq_nonneg (f (shiftSiteZ4 x μ) ^ 2 - f x ^ 2)]
+        have hle1 := Finset.sum_le_sum fun x (_ : x ∈ siteCube N) => hpt2 x
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hle1
+        have hsh_le : (∑ x ∈ siteCube N, f (shiftSiteZ4 x μ) ^ 4) ≤ S4 := by
+          let emb : SiteZ4 ↪ SiteZ4 := ⟨fun x => shiftSiteZ4 x μ, (shiftEquivZ4 μ).injective⟩
+          have hsub_M : ((siteCube N).map emb).filter (fun y => y ∈ siteCube M) ⊆ siteCube N :=
+            fun y hy => by
+              have hM := (Finset.mem_filter.mp hy).2
+              rw [mem_siteCube_iff] at hM ⊢; dsimp [N]; omega
+          have hmap_eq : (∑ x ∈ siteCube N, f (shiftSiteZ4 x μ) ^ 4) =
+              ∑ y ∈ (siteCube N).map emb, f y ^ 4 :=
+            (Finset.sum_map (siteCube N) emb (fun y => f y ^ 4)).symm
+          rw [hmap_eq]
+          have hfilt : (∑ y ∈ (siteCube N).map emb, f y ^ 4) =
+              ∑ y ∈ ((siteCube N).map emb).filter (fun y => y ∈ siteCube M), f y ^ 4 := by
+            symm
+            refine Finset.sum_subset (Finset.filter_subset _ _) fun y hy hnot => ?_
+            have hnotM : y ∉ siteCube M := fun hm => hnot (Finset.mem_filter.mpr ⟨hy, hm⟩)
+            rw [hsupp y hnotM]; norm_num
+          rw [hfilt]
+          exact Finset.sum_le_sum_of_subset_of_nonneg hsub_M fun _ _ _ => by positivity
+        dsimp [S4] at hle1 ⊢
+        linarith
+      rw [Fin.sum_univ_four]
+      linarith [hdir 0, hdir 1, hdir 2, hdir 3]
+    have hsq1 := pow_le_pow_left₀ hT_nn hT_le 2
+    rw [mul_pow] at hsq1
+    have hmul_cs : (∑ p ∈ (Finset.univ ×ˢ siteCube N), (f (shiftSiteZ4 p.2 p.1) ^ 2 + f p.2 ^ 2) ^ 2) *
+        (∑ p ∈ (Finset.univ ×ˢ siteCube N), (f (shiftSiteZ4 p.2 p.1) - f p.2) ^ 2) ≤ (16 * S4) * D2 := by
+      rw [hsum_d2]
+      exact mul_le_mul_of_nonneg_right hsum_s4 hD2_nn
+    nlinarith
+  have hS4_3_final : S4 ^ 3 ≤ (3 / 4 : ℝ) ^ 4 * S4 ^ 2 * D2 ^ 2 := by
+    have hpow4 : (Tsum / 4) ^ 4 = (Tsum ^ 2 / 16) ^ 2 := by ring
+    rw [hpow4] at hS4_3_le
+    have hdiv16 : Tsum ^ 2 / 16 ≤ (9 / 16) * S4 * D2 := by linarith
+    have hsq16 := pow_le_pow_left₀ (by positivity) hdiv16 2
+    calc S4 ^ 3 ≤ (Tsum ^ 2 / 16) ^ 2 := hS4_3_le
+      _ ≤ ((9 / 16 : ℝ) * S4 * D2) ^ 2 := hsq16
+      _ = (3 / 4 : ℝ) ^ 4 * S4 ^ 2 * D2 ^ 2 := by ring
+  by_cases hS0 : S4 = 0
+  · dsimp [S4, N] at hS0 ⊢; rw [hS0]; positivity
+  · have hS_pos : 0 < S4 := lt_of_le_of_ne hS4_nn (Ne.symm hS0)
+    have hS2_pos : 0 < S4 ^ 2 := sq_pos_of_pos hS_pos
+    have h3 : S4 * S4 ^ 2 ≤ ((3 / 4 : ℝ) ^ 4 * D2 ^ 2) * S4 ^ 2 := by
+      calc S4 * S4 ^ 2 = S4 ^ 3 := by ring
+        _ ≤ (3 / 4 : ℝ) ^ 4 * S4 ^ 2 * D2 ^ 2 := hS4_3_final
+        _ = ((3 / 4 : ℝ) ^ 4 * D2 ^ 2) * S4 ^ 2 := by ring
+    exact le_of_mul_le_mul_right h3 hS2_pos
+
+/-- **Global 4D Discrete `ℓ² → ℓ⁴` Loomis–Whitney Sobolev Inequality on `ℤ⁴`**:
+For every square-summable function `f : SiteZ4 → ℝ`, `f` is 4th-power summable and
+`∑' x : SiteZ4, f x ^ 4 ≤ (3 / 4) ^ 4 * (∑' x : SiteZ4, ∑ μ : Fin 4, (f (shiftSiteZ4 x μ) - f x) ^ 2) ^ 2`. -/
+theorem sobolev_l2_to_l4_Z4 {f : SiteZ4 → ℝ} (hf : Summable (fun x : SiteZ4 => f x ^ 2)) :
+    Summable (fun x : SiteZ4 => f x ^ 4) ∧
+      (∑' x : SiteZ4, f x ^ 4) ≤
+        (3 / 4 : ℝ) ^ 4 *
+          (∑' x : SiteZ4, ∑ μ : Fin 4, (f (shiftSiteZ4 x μ) - f x) ^ 2) ^ 2 := by
+  have hdf_dir : ∀ μ : Fin 4, Summable (fun x : SiteZ4 => (f (shiftSiteZ4 x μ) - f x) ^ 2) :=
+    fun μ => summable_sq_sub (hf.comp_injective (shiftEquivZ4 μ).injective) hf
+  have hdf : Summable (fun x : SiteZ4 => ∑ μ : Fin 4, (f (shiftSiteZ4 x μ) - f x) ^ 2) :=
+    summable_sum fun μ _ => hdf_dir μ
+  let D2 : ℝ := ∑' x : SiteZ4, ∑ μ : Fin 4, (f (shiftSiteZ4 x μ) - f x) ^ 2
+  have hD2_nn : 0 ≤ D2 := tsum_nonneg fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+  -- Tail of `f x ^ 2` outside `siteCube K` vanishes as `K` grows:
+  have hfin_bound : ∀ F : Finset SiteZ4, (∑ x ∈ F, f x ^ 4) ≤ (3 / 4 : ℝ) ^ 4 * D2 ^ 2 := by
+    intro F
+    suffices heps : ∀ ε : ℝ, 0 < ε → (∑ x ∈ F, f x ^ 4) ≤ (3 / 4 : ℝ) ^ 4 * (D2 + 16 * ε) ^ 2 by
+      have hlim : Tendsto (fun ε : ℝ => (3 / 4 : ℝ) ^ 4 * (D2 + 16 * ε) ^ 2)
+          (𝓝[>] 0) (𝓝 ((3 / 4 : ℝ) ^ 4 * D2 ^ 2)) := by
+        have h1 : Tendsto (fun ε : ℝ => D2 + 16 * ε) (𝓝[>] 0) (𝓝 (D2 + 16 * 0)) :=
+          tendsto_const_nhds.add ((tendsto_id.mono_left nhdsWithin_le_nhds).const_mul 16)
+        simpa using (h1.pow 2).const_mul ((3 / 4 : ℝ) ^ 4)
+      exact le_of_tendsto_of_tendsto tendsto_const_nhds hlim
+        (eventually_nhdsWithin_of_forall heps)
+    intro ε hε
+    have hhas : Tendsto (fun s : Finset SiteZ4 => ∑ x ∈ s, f x ^ 2) atTop
+        (𝓝 (∑' x : SiteZ4, f x ^ 2)) := hf.hasSum
+    rw [Metric.tendsto_atTop] at hhas
+    obtain ⟨S_ε, hS_ε⟩ := hhas ε hε
+    let K₀ : ℕ := (F ∪ S_ε).sup supNormSiteZ4
+    let M : ℕ := K₀ + 2
+    have hF_sub : F ⊆ siteCube M := fun x hx => by
+      rw [mem_siteCube_iff]
+      have h1 : supNormSiteZ4 x ≤ K₀ := Finset.le_sup (Finset.mem_union_left S_ε hx)
+      dsimp [M]; omega
+    have hSε_sub : S_ε ⊆ siteCube K₀ := fun x hx => by
+      rw [mem_siteCube_iff]
+      exact Finset.le_sup (Finset.mem_union_right F hx)
+    have htail_lt : (∑' x : SiteZ4, f x ^ 2) - (∑ x ∈ siteCube K₀, f x ^ 2) < ε := by
+      have hd := hS_ε (siteCube K₀) hSε_sub
+      rw [Real.dist_eq, abs_sub_comm,
+          abs_of_nonneg (sub_nonneg.mpr (hf.sum_le_tsum _ fun _ _ => sq_nonneg _))] at hd
+      exact hd
+    let fM (x : SiteZ4) : ℝ := if x ∈ siteCube M then f x else 0
+    have hfM_supp : ∀ x ∉ siteCube M, fM x = 0 := fun x hx => by simp [fM, hx]
+    have hsob := sobolev_l2_to_l4_siteCube M hfM_supp
+    have hF_le : (∑ x ∈ F, f x ^ 4) ≤ ∑ x ∈ siteCube (M + 1), fM x ^ 4 := by
+      have hsubM1 : F ⊆ siteCube (M + 1) := fun x hx => by
+        have h := (mem_siteCube_iff M x).mp (hF_sub hx)
+        rw [mem_siteCube_iff]; omega
+      calc (∑ x ∈ F, f x ^ 4) = ∑ x ∈ F, fM x ^ 4 :=
+            Finset.sum_congr rfl fun x hx => by simp [fM, hF_sub hx]
+        _ ≤ ∑ x ∈ siteCube (M + 1), fM x ^ 4 :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsubM1 fun _ _ _ => by positivity
+    -- Bound gradient energy of `fM` on `siteCube (M + 1)`:
+    have hgrad_le : (∑ μ : Fin 4, ∑ x ∈ siteCube (M + 1), (fM (shiftSiteZ4 x μ) - fM x) ^ 2) ≤
+        D2 + 16 * ε := by
+      rw [Finset.sum_comm]
+      let B_in := siteCube (K₀ + 1)
+      have hBin_sub : B_in ⊆ siteCube (M + 1) := fun x hx => by
+        rw [mem_siteCube_iff] at hx ⊢; dsimp [B_in, M] at *; omega
+      rw [← Finset.sum_sdiff hBin_sub]
+      have hin : (∑ x ∈ B_in, ∑ μ : Fin 4, (fM (shiftSiteZ4 x μ) - fM x) ^ 2) ≤ D2 := by
+        have heq_in : ∀ x ∈ B_in, ∀ μ : Fin 4,
+            (fM (shiftSiteZ4 x μ) - fM x) ^ 2 = (f (shiftSiteZ4 x μ) - f x) ^ 2 := by
+          intro x hx μ
+          have hx_le : supNormSiteZ4 x ≤ K₀ + 1 := (mem_siteCube_iff _ x).mp hx
+          have hxM : x ∈ siteCube M := (mem_siteCube_iff M x).mpr (by dsimp [M]; omega)
+          have hsh_le : supNormSiteZ4 (shiftSiteZ4 x μ) ≤ M := by
+            have h1 := abs_supNormSiteZ4_shift_le x μ
+            have h2 := (abs_le.mp h1).2
+            have h3 : ((supNormSiteZ4 (shiftSiteZ4 x μ) : ℕ) : ℝ) ≤ (K₀ + 1 : ℝ) + 1 := by
+              have hx_r : (supNormSiteZ4 x : ℝ) ≤ (K₀ : ℝ) + 1 := by exact_mod_cast hx_le
+              linarith
+            have h4 : supNormSiteZ4 (shiftSiteZ4 x μ) ≤ K₀ + 2 := by exact_mod_cast h3
+            exact h4
+          have hshM : shiftSiteZ4 x μ ∈ siteCube M := (mem_siteCube_iff M _).mpr hsh_le
+          simp [fM, hxM, hshM]
+        calc (∑ x ∈ B_in, ∑ μ : Fin 4, (fM (shiftSiteZ4 x μ) - fM x) ^ 2)
+            = ∑ x ∈ B_in, ∑ μ : Fin 4, (f (shiftSiteZ4 x μ) - f x) ^ 2 :=
+              Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun μ _ => heq_in x hx μ
+          _ ≤ D2 := hdf.sum_le_tsum B_in fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+      have hout : (∑ x ∈ siteCube (M + 1) \ B_in, ∑ μ : Fin 4, (fM (shiftSiteZ4 x μ) - fM x) ^ 2) ≤
+          16 * ε := by
+        rw [Finset.sum_comm]
+        have hdir_out : ∀ μ : Fin 4,
+            (∑ x ∈ siteCube (M + 1) \ B_in, (fM (shiftSiteZ4 x μ) - fM x) ^ 2) ≤ 4 * ε := by
+          intro μ
+          have hpt : ∀ x : SiteZ4, (fM (shiftSiteZ4 x μ) - fM x) ^ 2 ≤
+              2 * f (shiftSiteZ4 x μ) ^ 2 + 2 * f x ^ 2 := fun x => by
+            have h1 : (fM (shiftSiteZ4 x μ) - fM x) ^ 2 ≤
+                2 * fM (shiftSiteZ4 x μ) ^ 2 + 2 * fM x ^ 2 := by
+              nlinarith [sq_nonneg (fM (shiftSiteZ4 x μ) + fM x)]
+            have h2 : fM (shiftSiteZ4 x μ) ^ 2 ≤ f (shiftSiteZ4 x μ) ^ 2 := by
+              dsimp [fM]; split_ifs
+              · exact le_rfl
+              · rw [zero_pow two_ne_zero]; exact sq_nonneg _
+            have h3 : fM x ^ 2 ≤ f x ^ 2 := by
+              dsimp [fM]; split_ifs
+              · exact le_rfl
+              · rw [zero_pow two_ne_zero]; exact sq_nonneg _
+            linarith
+          have hle1 := Finset.sum_le_sum fun x (_ : x ∈ siteCube (M + 1) \ B_in) => hpt x
+          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hle1
+          have hdisj1 : Disjoint (siteCube (M + 1) \ B_in) (siteCube K₀) := by
+            rw [Finset.disjoint_left]
+            intro x hx1 hx2
+            have hnot : x ∉ B_in := (Finset.mem_sdiff.mp hx1).2
+            apply hnot
+            rw [mem_siteCube_iff] at hx2 ⊢; omega
+          have htail1 : (∑ x ∈ siteCube (M + 1) \ B_in, f x ^ 2) ≤ ε := by
+            have hu := hf.sum_le_tsum ((siteCube (M + 1) \ B_in) ∪ siteCube K₀)
+              fun _ _ => sq_nonneg _
+            rw [Finset.sum_union hdisj1] at hu
+            linarith
+          let emb : SiteZ4 ↪ SiteZ4 := ⟨fun x => shiftSiteZ4 x μ, (shiftEquivZ4 μ).injective⟩
+          have hdisj2 : Disjoint ((siteCube (M + 1) \ B_in).map emb) (siteCube K₀) := by
+            rw [Finset.disjoint_left]
+            intro y hy1 hy2
+            obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hy1
+            have hnot : x ∉ B_in := (Finset.mem_sdiff.mp hx).2
+            apply hnot
+            have hy_le : supNormSiteZ4 (shiftSiteZ4 x μ) ≤ K₀ := (mem_siteCube_iff K₀ _).mp hy2
+            have h1 := (abs_le.mp (abs_supNormSiteZ4_shift_le x μ)).1
+            have hy_r : ((supNormSiteZ4 (shiftSiteZ4 x μ) : ℕ) : ℝ) ≤ (K₀ : ℝ) := by
+              exact_mod_cast hy_le
+            have hx_r : (supNormSiteZ4 x : ℝ) ≤ (K₀ : ℝ) + 1 := by linarith
+            have hx_le : supNormSiteZ4 x ≤ K₀ + 1 := by exact_mod_cast hx_r
+            exact (mem_siteCube_iff (K₀ + 1) x).mpr hx_le
+          have htail2 : (∑ x ∈ siteCube (M + 1) \ B_in, f (shiftSiteZ4 x μ) ^ 2) ≤ ε := by
+            have hm : (∑ x ∈ siteCube (M + 1) \ B_in, f (shiftSiteZ4 x μ) ^ 2) =
+                ∑ y ∈ (siteCube (M + 1) \ B_in).map emb, f y ^ 2 :=
+              (Finset.sum_map (siteCube (M + 1) \ B_in) emb (fun y => f y ^ 2)).symm
+            rw [hm]
+            have hu := hf.sum_le_tsum (((siteCube (M + 1) \ B_in).map emb) ∪ siteCube K₀)
+              fun _ _ => sq_nonneg _
+            rw [Finset.sum_union hdisj2] at hu
+            linarith
+          linarith
+        rw [Fin.sum_univ_four]
+        linarith [hdir_out 0, hdir_out 1, hdir_out 2, hdir_out 3]
+      linarith
+    have hgrad_nn : 0 ≤ ∑ μ : Fin 4, ∑ x ∈ siteCube (M + 1), (fM (shiftSiteZ4 x μ) - fM x) ^ 2 :=
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    exact le_trans hF_le (le_trans hsob
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hgrad_nn hgrad_le 2) (by positivity)))
+  have hsum4 : Summable (fun x : SiteZ4 => f x ^ 4) :=
+    summable_of_sum_le (fun _ => by positivity) hfin_bound
+  exact ⟨hsum4, hsum4.tsum_le_of_sum_le hfin_bound⟩
+
+
+private theorem tsum_link_eq_sum_dirs {F : LinkZ4 → ℝ} (hF : Summable F) :
+    (∑' e : LinkZ4, F e) = ∑ μ : Fin 4, ∑' x : SiteZ4, F (x, μ) := by
+  have hu_hasSum : ∀ μ : Fin 4,
+      HasSum (fun e : LinkZ4 => if e.2 = μ then F e else 0) (∑' x : SiteZ4, F (x, μ)) := by
+    intro μ
+    have hgμ : Summable (fun x : SiteZ4 => F (x, μ)) :=
+      hF.comp_injective fun x y h => (Prod.mk.inj h).1
+    change Tendsto (fun T : Finset LinkZ4 => ∑ e ∈ T, if e.2 = μ then F e else 0)
+      atTop (𝓝 (∑' x : SiteZ4, F (x, μ)))
+    rw [Metric.tendsto_nhds]
+    intro δ hδ
+    have hhs : Tendsto (fun S : Finset SiteZ4 => ∑ x ∈ S, F (x, μ))
+        atTop (𝓝 (∑' x : SiteZ4, F (x, μ))) := hgμ.hasSum
+    have hmem := hhs.eventually (Metric.ball_mem_nhds _ hδ)
+    rw [Filter.eventually_atTop] at hmem
+    obtain ⟨S₀, hS₀⟩ := hmem
+    rw [Filter.eventually_atTop]
+    refine ⟨S₀.image (fun x => (x, μ)), fun T hT => ?_⟩
+    let SX : Finset SiteZ4 := (T.filter fun e => e.2 = μ).image Prod.fst
+    have hsub : S₀ ⊆ SX := fun x hx =>
+      Finset.mem_image.mpr ⟨(x, μ),
+        Finset.mem_filter.mpr ⟨hT (Finset.mem_image.mpr ⟨x, hx, rfl⟩), rfl⟩, rfl⟩
+    have hsum_eq : (∑ e ∈ T, if e.2 = μ then F e else 0) = ∑ x ∈ SX, F (x, μ) := by
+      rw [← Finset.sum_filter]
+      refine Finset.sum_bij (fun e _ => e.1)
+        (fun e he => Finset.mem_image.mpr ⟨e, he, rfl⟩)
+        (fun e₁ he₁ e₂ he₂ h1 => Prod.ext h1
+          ((Finset.mem_filter.mp he₁).2.trans (Finset.mem_filter.mp he₂).2.symm))
+        (fun x hx => by
+          obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
+          exact ⟨e, he, rfl⟩)
+        (fun ⟨x, ν⟩ he => by
+          have hν : ν = μ := (Finset.mem_filter.mp he).2
+          subst hν; rfl)
+    rw [hsum_eq]
+    exact hS₀ SX hsub
+  have hpt : F = fun e : LinkZ4 => ∑ μ : Fin 4, if e.2 = μ then F e else 0 := by
+    funext ⟨x, ν⟩
+    rw [Finset.sum_eq_single ν (fun μ _ hμν => by simp [Ne.symm hμν])
+      (fun h => absurd (Finset.mem_univ ν) h)]
+    simp
+  conv_lhs => rw [hpt]
+  rw [Summable.tsum_finsetSum (fun μ _ => (hu_hasSum μ).summable)]
+  exact Finset.sum_congr rfl fun μ _ => (hu_hasSum μ).tsum_eq
+
+private theorem summable_link_iff_dirs {F : LinkZ4 → ℝ} (hnn : ∀ e, 0 ≤ F e) :
+    Summable F ↔ ∀ μ : Fin 4, Summable (fun x : SiteZ4 => F (x, μ)) := by
+  constructor
+  · intro h μ
+    exact h.comp_injective fun x y hxy => (Prod.mk.inj hxy).1
+  · intro hμ
+    have heq : F = fun e : LinkZ4 => ∑ μ : Fin 4, if e.2 = μ then F (e.1, μ) else 0 := by
+      funext ⟨x, ν⟩
+      rw [Finset.sum_eq_single ν (fun μ _ hμν => by simp [Ne.symm hμν])
+        (fun h => absurd (Finset.mem_univ ν) h)]
+      simp
+    rw [heq]
+    refine summable_sum fun μ _ => ?_
+    refine summable_of_sum_le
+      (fun e => by split_ifs <;> [exact hnn _; exact le_refl 0])
+      (c := ∑' x : SiteZ4, F (x, μ)) fun S => ?_
+    let SX : Finset SiteZ4 := (S.filter fun e => e.2 = μ).image Prod.fst
+    have hle_S : (∑ e ∈ S, if e.2 = μ then F (e.1, μ) else 0) = ∑ x ∈ SX, F (x, μ) := by
+      rw [← Finset.sum_filter]
+      refine Finset.sum_bij (fun e _ => e.1)
+        (fun e he => Finset.mem_image.mpr ⟨e, he, rfl⟩)
+        (fun e₁ he₁ e₂ he₂ h1 => Prod.ext h1
+          ((Finset.mem_filter.mp he₁).2.trans (Finset.mem_filter.mp he₂).2.symm))
+        (fun x hx => by
+          obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
+          exact ⟨e, he, rfl⟩)
+        (fun _ _ => rfl)
+    rw [hle_S]
+    exact (hμ μ).sum_le_tsum SX fun _ _ => hnn _
+
+/-- Exact Coulomb-gauge divergence-free identity `d₀* (d₁* ω) = 0` on `SiteZ4`. -/
+theorem d0Star_d1StarZ4_eq_zero (ω : PlaquetteZ4 → ℝ) (x : SiteZ4) :
+    (∑ μ : Fin 4, (d1StarZ4 ω (x, μ) - d1StarZ4 ω (unShiftSiteZ4 x μ, μ))) = 0 := by
+  unfold d1StarZ4; dsimp only
+  simp_rw [← Finset.sum_sub_distrib]
+  let A (μ ν : Fin 4) : ℝ :=
+    (extPlaqZ4 ω x μ ν - extPlaqZ4 ω (unShiftSiteZ4 x ν) μ ν) -
+      (extPlaqZ4 ω (unShiftSiteZ4 x μ) μ ν - extPlaqZ4 ω (unShiftSiteZ4 (unShiftSiteZ4 x μ) ν) μ ν)
+  change (∑ μ : Fin 4, ∑ ν : Fin 4, A μ ν) = 0
+  have hswap : ∀ μ ν : Fin 4, A ν μ = -A μ ν := by
+    intro μ ν
+    dsimp [A]
+    rw [extPlaqZ4_swap ω x ν μ, extPlaqZ4_swap ω (unShiftSiteZ4 x μ) ν μ,
+        extPlaqZ4_swap ω (unShiftSiteZ4 x ν) ν μ, unShiftSiteZ4_comm x ν μ,
+        extPlaqZ4_swap ω (unShiftSiteZ4 (unShiftSiteZ4 x μ) ν) ν μ]
+    ring
+  have hneg : (∑ μ : Fin 4, ∑ ν : Fin 4, A μ ν) = -(∑ μ : Fin 4, ∑ ν : Fin 4, A μ ν) := by
+    calc (∑ μ : Fin 4, ∑ ν : Fin 4, A μ ν)
+        = ∑ ν : Fin 4, ∑ μ : Fin 4, A μ ν := Finset.sum_comm
+      _ = ∑ μ : Fin 4, ∑ ν : Fin 4, (-A μ ν) :=
+          Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => hswap μ ν
+      _ = -(∑ μ : Fin 4, ∑ ν : Fin 4, A μ ν) := by simp_rw [Finset.sum_neg_distrib]
+  linarith
+
+private theorem sum_fin4_skew_sq (M : Fin 4 → Fin 4 → ℝ) :
+    (∑ μ : Fin 4, ∑ ν : Fin 4, (M μ ν - M ν μ) ^ 2) =
+      2 * (∑ ν : Fin 4, ∑ μ : Fin 4, M ν μ ^ 2) -
+      2 * (∑ μ : Fin 4, ∑ ν : Fin 4, M μ ν * M ν μ) := by
+  simp only [Fin.sum_univ_four]; ring
+
+private theorem sum_fin4_outer_sq (v : Fin 4 → ℝ) :
+    (∑ μ : Fin 4, ∑ ν : Fin 4, v μ * v ν) = (∑ μ : Fin 4, v μ) ^ 2 := by
+  simp only [Fin.sum_univ_four]; ring
+
+private theorem plaq_sum6_extPlaqZ4_sq (ω : PlaquetteZ4 → ℝ) (x : SiteZ4) :
+    (∑ μ : Fin 4, ∑ ν : Fin 4, extPlaqZ4 ω x μ ν ^ 2) =
+      2 * ∑ u : { pair : Fin 4 × Fin 4 // pair.1 < pair.2 },
+        ω (plaqEquivSitePairZ4.symm (x, u)) ^ 2 := by
+  have hlhs : (∑ μ : Fin 4, ∑ ν : Fin 4, extPlaqZ4 ω x μ ν ^ 2) =
+      ((extPlaqZ4 ω x 0 0 ^ 2 + extPlaqZ4 ω x 0 1 ^ 2 + extPlaqZ4 ω x 0 2 ^ 2 + extPlaqZ4 ω x 0 3 ^ 2) +
+       (extPlaqZ4 ω x 1 0 ^ 2 + extPlaqZ4 ω x 1 1 ^ 2 + extPlaqZ4 ω x 1 2 ^ 2 + extPlaqZ4 ω x 1 3 ^ 2) +
+       (extPlaqZ4 ω x 2 0 ^ 2 + extPlaqZ4 ω x 2 1 ^ 2 + extPlaqZ4 ω x 2 2 ^ 2 + extPlaqZ4 ω x 2 3 ^ 2) +
+       (extPlaqZ4 ω x 3 0 ^ 2 + extPlaqZ4 ω x 3 1 ^ 2 + extPlaqZ4 ω x 3 2 ^ 2 + extPlaqZ4 ω x 3 3 ^ 2)) := by
+    rw [Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four]
+  have hrhs : (∑ u : { pair : Fin 4 × Fin 4 // pair.1 < pair.2 },
+        ω (plaqEquivSitePairZ4.symm (x, u)) ^ 2) =
+      (ω (mkPlaq x 0 1 (by decide)) ^ 2 + ω (mkPlaq x 0 2 (by decide)) ^ 2 + ω (mkPlaq x 0 3 (by decide)) ^ 2 +
+       ω (mkPlaq x 1 2 (by decide)) ^ 2 + ω (mkPlaq x 1 3 (by decide)) ^ 2 + ω (mkPlaq x 2 3 (by decide)) ^ 2) := by
+    rw [← fin6EquivAxisPair4.sum_comp, Fin.sum_univ_six]
+    rfl
+  rw [hlhs, hrhs,
+      extPlaqZ4_self, extPlaqZ4_self, extPlaqZ4_self, extPlaqZ4_self,
+      extPlaqZ4_swap ω x 0 1, extPlaqZ4_swap ω x 0 2, extPlaqZ4_swap ω x 0 3,
+      extPlaqZ4_swap ω x 1 2, extPlaqZ4_swap ω x 1 3, extPlaqZ4_swap ω x 2 3,
+      extPlaqZ4_of_lt ω x (by decide : (0 : Fin 4) < 1),
+      extPlaqZ4_of_lt ω x (by decide : (0 : Fin 4) < 2),
+      extPlaqZ4_of_lt ω x (by decide : (0 : Fin 4) < 3),
+      extPlaqZ4_of_lt ω x (by decide : (1 : Fin 4) < 2),
+      extPlaqZ4_of_lt ω x (by decide : (1 : Fin 4) < 3),
+      extPlaqZ4_of_lt ω x (by decide : (2 : Fin 4) < 3)]
+  unfold mkPlaq; ring
+
+private theorem coulomb_cross_term_pair_eq {a : LinkZ4 → ℝ}
+    (ha_dir : ∀ μ : Fin 4, Summable (fun x : SiteZ4 => a (x, μ) ^ 2)) (μ ν : Fin 4) :
+    Summable (fun x : SiteZ4 =>
+      (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) ∧
+    Summable (fun y : SiteZ4 =>
+      (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν))) ∧
+    (∑' x : SiteZ4,
+      (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) =
+    ∑' y : SiteZ4,
+      (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν)) := by
+  have hdiff_l2 (α β : Fin 4) :
+      Summable (fun x : SiteZ4 => (a (shiftSiteZ4 x β, α) - a (x, α)) ^ 2) :=
+    summable_sq_sub ((ha_dir α).comp_injective (shiftEquivZ4 β).injective) (ha_dir α)
+  have hbwd_l2 (α : Fin 4) :
+      Summable (fun x : SiteZ4 => (a (x, α) - a (unShiftSiteZ4 x α, α)) ^ 2) :=
+    summable_sq_sub (ha_dir α) ((ha_dir α).comp_injective (shiftEquivZ4 α).symm.injective)
+  have s1 := (tsum_mul_abs_le_sqrt_tsum_sq (hdiff_l2 ν μ) (hdiff_l2 μ ν)).2.1
+  have s2 := (tsum_mul_abs_le_sqrt_tsum_sq (hbwd_l2 μ) (hbwd_l2 ν)).2.1
+  refine ⟨s1, s2, ?_⟩
+  have ha_sh (α β : Fin 4) : Summable (fun x : SiteZ4 => a (shiftSiteZ4 x α, β) ^ 2) :=
+    (ha_dir β).comp_injective (shiftEquivZ4 α).injective
+  have ha_un (α β : Fin 4) : Summable (fun x : SiteZ4 => a (unShiftSiteZ4 x α, β) ^ 2) :=
+    (ha_dir β).comp_injective (shiftEquivZ4 α).symm.injective
+  have f1 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_sh μ ν) (ha_sh ν μ)).2.1
+  have f2 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_sh μ ν) (ha_dir μ)).2.1
+  have f3 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_dir ν) (ha_sh ν μ)).2.1
+  have f4 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_dir ν) (ha_dir μ)).2.1
+  have b1 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_un ν ν) (ha_un μ μ)).2.1
+  have b2 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_dir ν) (ha_un μ μ)).2.1
+  have b3 := (tsum_mul_abs_le_sqrt_tsum_sq (ha_un ν ν) (ha_dir μ)).2.1
+  have hlhs_exp : (fun x : SiteZ4 =>
+      (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) =
+      fun x : SiteZ4 =>
+        ((a (shiftSiteZ4 x μ, ν) * a (shiftSiteZ4 x ν, μ) - a (shiftSiteZ4 x μ, ν) * a (x, μ)) -
+          a (x, ν) * a (shiftSiteZ4 x ν, μ)) + a (x, ν) * a (x, μ) := by
+    funext x; ring
+  have hrhs_exp : (fun y : SiteZ4 =>
+      (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν))) =
+      fun y : SiteZ4 =>
+        ((a (unShiftSiteZ4 y ν, ν) * a (unShiftSiteZ4 y μ, μ) -
+          a (y, ν) * a (unShiftSiteZ4 y μ, μ)) -
+          a (unShiftSiteZ4 y ν, ν) * a (y, μ)) + a (y, ν) * a (y, μ) := by
+    funext y; ring
+  rw [hlhs_exp, hrhs_exp,
+      (((f1.sub f2).sub f3).tsum_add f4), ((f1.sub f2).tsum_sub f3), f1.tsum_sub f2,
+      (((b1.sub b2).sub b3).tsum_add f4), ((b1.sub b2).tsum_sub b3), b1.tsum_sub b2]
+  have eq1 : (∑' x : SiteZ4, a (shiftSiteZ4 x μ, ν) * a (shiftSiteZ4 x ν, μ)) =
+      ∑' y : SiteZ4, a (unShiftSiteZ4 y ν, ν) * a (unShiftSiteZ4 y μ, μ) := by
+    rw [← ((shiftEquivZ4 ν).symm.trans (shiftEquivZ4 μ).symm).tsum_eq]
+    refine tsum_congr fun y => ?_
+    change a (shiftSiteZ4 (unShiftSiteZ4 (unShiftSiteZ4 y ν) μ) μ, ν) *
+        a (shiftSiteZ4 (unShiftSiteZ4 (unShiftSiteZ4 y ν) μ) ν, μ) = _
+    have h_a : shiftSiteZ4 (unShiftSiteZ4 (unShiftSiteZ4 y ν) μ) μ = unShiftSiteZ4 y ν :=
+      shiftSiteZ4_unShiftSiteZ4 _ μ
+    have h_b : shiftSiteZ4 (unShiftSiteZ4 (unShiftSiteZ4 y ν) μ) ν = unShiftSiteZ4 y μ := by
+      rw [unShiftSiteZ4_comm y ν μ, shiftSiteZ4_unShiftSiteZ4 _ ν]
+    rw [h_a, h_b]
+  have eq2 : (∑' x : SiteZ4, a (shiftSiteZ4 x μ, ν) * a (x, μ)) =
+      ∑' y : SiteZ4, a (y, ν) * a (unShiftSiteZ4 y μ, μ) := by
+    rw [← (shiftEquivZ4 μ).symm.tsum_eq]
+    refine tsum_congr fun y => ?_
+    change a (shiftSiteZ4 (unShiftSiteZ4 y μ) μ, ν) * a (unShiftSiteZ4 y μ, μ) = _
+    rw [shiftSiteZ4_unShiftSiteZ4 y μ]
+  have eq3 : (∑' x : SiteZ4, a (x, ν) * a (shiftSiteZ4 x ν, μ)) =
+      ∑' y : SiteZ4, a (unShiftSiteZ4 y ν, ν) * a (y, μ) := by
+    rw [← (shiftEquivZ4 ν).symm.tsum_eq]
+    refine tsum_congr fun y => ?_
+    change a (unShiftSiteZ4 y ν, ν) * a (shiftSiteZ4 (unShiftSiteZ4 y ν) ν, μ) = _
+    rw [shiftSiteZ4_unShiftSiteZ4 y ν]
+  rw [eq1, eq2, eq3]
+
+/-- For every `a ∈ ℓ²(LinkZ4)` satisfying the discrete Coulomb gauge condition
+`∀ x, ∑ μ, (a (x, μ) - a (unShiftSiteZ4 x μ, μ)) = 0`, its full link-gradient `ℓ²` Dirichlet
+energy equals `∑' p, d1Z4 a p ^ 2`. -/
+theorem coulomb_dirichlet_eq_tsum_d1Z4_sq {a : LinkZ4 → ℝ}
+    (ha : Summable (fun e : LinkZ4 => a e ^ 2))
+    (hdiv0 : ∀ x : SiteZ4, (∑ μ : Fin 4, (a (x, μ) - a (unShiftSiteZ4 x μ, μ))) = 0) :
+    (∑' x : SiteZ4, ∑ ν : Fin 4, ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) =
+      ∑' p : PlaquetteZ4, d1Z4 a p ^ 2 := by
+  have ha_dir : ∀ μ : Fin 4, Summable (fun x : SiteZ4 => a (x, μ) ^ 2) :=
+    (summable_link_iff_dirs (fun _ => sq_nonneg _)).mp ha
+  have hd1_l2 : Summable (fun p : PlaquetteZ4 => d1Z4 a p ^ 2) :=
+    (tsum_d1Z4_mul_eq_l2 (σ := fun _ => 0) ha (by simp)).1
+  have hd1_planes := (summable_plaq_iff_planes (fun _ => sq_nonneg _)).mp hd1_l2
+  have htsum_ext_sq :
+      (∑' x : SiteZ4, ∑ μ : Fin 4, ∑ ν : Fin 4, extPlaqZ4 (d1Z4 a) x μ ν ^ 2) =
+        2 * ∑' p : PlaquetteZ4, d1Z4 a p ^ 2 := by
+    rw [tsum_congr (plaq_sum6_extPlaqZ4_sq (d1Z4 a)), tsum_mul_left,
+        tsum_plaq_eq_sum_planes hd1_l2, Summable.tsum_finsetSum (fun u _ => hd1_planes u)]
+  have hdiff_l2 : ∀ μ ν : Fin 4,
+      Summable (fun x : SiteZ4 => (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) :=
+    fun μ ν => summable_sq_sub ((ha_dir μ).comp_injective (shiftEquivZ4 ν).injective) (ha_dir μ)
+  have hcross_pair := coulomb_cross_term_pair_eq ha_dir
+  have hpt_div : ∀ y : SiteZ4,
+      (∑ μ : Fin 4, ∑ ν : Fin 4,
+        (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν))) = 0 := by
+    intro y
+    rw [sum_fin4_outer_sq (fun μ => a (y, μ) - a (unShiftSiteZ4 y μ, μ)), hdiv0 y]
+    norm_num
+  have hcross_zero :
+      (∑' x : SiteZ4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+        (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) = 0 := by
+    calc (∑' x : SiteZ4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+            (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ)))
+        = ∑ μ : Fin 4, ∑' x : SiteZ4, ∑ ν : Fin 4,
+            (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ)) :=
+          Summable.tsum_finsetSum (fun μ _ => summable_sum fun ν _ => (hcross_pair μ ν).1)
+      _ = ∑ μ : Fin 4, ∑ ν : Fin 4, ∑' x : SiteZ4,
+            (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ)) :=
+          Finset.sum_congr rfl fun μ _ => Summable.tsum_finsetSum (fun ν _ => (hcross_pair μ ν).1)
+      _ = ∑ μ : Fin 4, ∑ ν : Fin 4, ∑' y : SiteZ4,
+            (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν)) :=
+          Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => (hcross_pair μ ν).2.2
+      _ = ∑ μ : Fin 4, ∑' y : SiteZ4, ∑ ν : Fin 4,
+            (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν)) :=
+          Finset.sum_congr rfl fun μ _ =>
+            (Summable.tsum_finsetSum (fun ν _ => (hcross_pair μ ν).2.1)).symm
+      _ = ∑' y : SiteZ4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+            (a (y, μ) - a (unShiftSiteZ4 y μ, μ)) * (a (y, ν) - a (unShiftSiteZ4 y ν, ν)) :=
+          (Summable.tsum_finsetSum (fun μ _ => summable_sum fun ν _ => (hcross_pair μ ν).2.1)).symm
+      _ = ∑' _ : SiteZ4, (0 : ℝ) := tsum_congr hpt_div
+      _ = 0 := tsum_zero
+  have hpt_ext : ∀ x : SiteZ4,
+      (∑ μ : Fin 4, ∑ ν : Fin 4, extPlaqZ4 (d1Z4 a) x μ ν ^ 2) =
+        2 * (∑ ν : Fin 4, ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) -
+        2 * (∑ μ : Fin 4, ∑ ν : Fin 4,
+          (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) := by
+    intro x
+    have h1 : (∑ μ : Fin 4, ∑ ν : Fin 4, extPlaqZ4 (d1Z4 a) x μ ν ^ 2) =
+        ∑ μ : Fin 4, ∑ ν : Fin 4,
+          ((a (shiftSiteZ4 x μ, ν) - a (x, ν)) - (a (shiftSiteZ4 x ν, μ) - a (x, μ))) ^ 2 :=
+      Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by
+        rw [extPlaqZ4_d1Z4]; ring
+    rw [h1]
+    exact sum_fin4_skew_sq (fun μ ν => a (shiftSiteZ4 x μ, ν) - a (x, ν))
+  have hs_dir : Summable (fun x : SiteZ4 =>
+      ∑ ν : Fin 4, ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) :=
+    summable_sum fun ν _ => summable_sum fun μ _ => hdiff_l2 μ ν
+  have hs_cr : Summable (fun x : SiteZ4 =>
+      ∑ μ : Fin 4, ∑ ν : Fin 4,
+        (a (shiftSiteZ4 x μ, ν) - a (x, ν)) * (a (shiftSiteZ4 x ν, μ) - a (x, μ))) :=
+    summable_sum fun μ _ => summable_sum fun ν _ => (hcross_pair μ ν).1
+  rw [tsum_congr hpt_ext, (hs_dir.mul_left 2).tsum_sub (hs_cr.mul_left 2),
+      tsum_mul_left, tsum_mul_left, hcross_zero, mul_zero, sub_zero] at htsum_ext_sq
+  linarith
+
+/-- **Mass-Regularized Coulomb-Gauge Primitive for Closed `ℓ²` Plaquette Cochains on `ℤ⁴`**:
+For any `g ∈ ℓ²(PlaquetteZ4)` with `d₂ g = 0` and any `ε > 0`, the potential
+`a := d1StarZ4 (convGreenEpsPlaqZ4 ε g)` lies in `ℓ²(LinkZ4) ∩ ℓ⁴(LinkZ4)`, satisfies
+`g p - d1Z4 a p = ε * convGreenEpsPlaqZ4 ε g p` (whose `ℓ²` norm tends to `0` as `ε → 0⁺`), and
+obeys the sharp 4D Loomis–Whitney `ℓ⁴` bound
+`∑' e : LinkZ4, a e ^ 4 ≤ (3 / 4) ^ 4 * (∑' p : PlaquetteZ4, g p ^ 2) ^ 2`. -/
+theorem coulomb_primitive_closed_plaqZ4 {g : PlaquetteZ4 → ℝ}
+    (hg : Summable (fun p : PlaquetteZ4 => g p ^ 2))
+    (hd2 : ∀ c : Cube3Z4, d2Z4 g c = 0) {ε : ℝ} (hε : 0 < ε) :
+    let u : PlaquetteZ4 → ℝ := convGreenEpsPlaqZ4 ε g
+    let a : LinkZ4 → ℝ := d1StarZ4 u
+    Summable (fun e : LinkZ4 => a e ^ 2) ∧
+      (∀ p : PlaquetteZ4, g p - d1Z4 a p = ε * u p) ∧
+      (∑' p : PlaquetteZ4, d1Z4 a p ^ 2) ≤ (∑' p : PlaquetteZ4, g p ^ 2) ∧
+      Summable (fun e : LinkZ4 => a e ^ 4) ∧
+      (∑' e : LinkZ4, a e ^ 4) ≤ (3 / 4 : ℝ) ^ 4 * (∑' p : PlaquetteZ4, g p ^ 2) ^ 2 := by
+  intro u a
+  have hu_l2 : Summable (fun p : PlaquetteZ4 => u p ^ 2) := summable_sq_convGreenEpsPlaqZ4 hε hg
+  have ha_l2 : Summable (fun e : LinkZ4 => a e ^ 2) := summable_sq_d1StarZ4_of_l2 hu_l2
+  have hd2_u : ∀ c : Cube3Z4, d2Z4 u c = 0 := d2Z4_convGreenEpsPlaqZ4_eq_zero hε hg hd2
+  have hd2_u_fn : d2Z4 u = fun _ => (0 : ℝ) := funext hd2_u
+  have hd1_eq : ∀ p : PlaquetteZ4, g p - d1Z4 a p = ε * u p := by
+    intro p
+    have hpde := convGreenEpsPlaqZ4_pde hε hg p
+    have hhw := hodge_weitzenbock_plaqZ4 u p
+    have hd2s : d2StarZ4 (d2Z4 u) p = 0 := by
+      rw [hd2_u_fn]
+      unfold d2StarZ4 extCube3Z4
+      refine Finset.sum_eq_zero fun α _ => ?_
+      dsimp only
+      split_ifs <;> simp
+    change g p - d1Z4 (d1StarZ4 u) p = ε * u p
+    linarith
+  have hd1_l2_le : (∑' p : PlaquetteZ4, d1Z4 a p ^ 2) ≤ ∑' p : PlaquetteZ4, g p ^ 2 := by
+    obtain ⟨hd1_l2, hpair⟩ := tsum_d1Z4_mul_eq_l2 ha_l2 hu_l2
+    have hpair_nn : 0 ≤ ∑' p : PlaquetteZ4, d1Z4 a p * u p := by
+      rw [hpair]
+      exact tsum_nonneg fun e => by change 0 ≤ a e * a e; nlinarith
+    have heu_l2 : Summable (fun p : PlaquetteZ4 => (ε * u p) ^ 2) := by
+      simp_rw [mul_pow]; exact hu_l2.mul_left (ε ^ 2)
+    have hprod_sum : Summable (fun p : PlaquetteZ4 => 2 * ε * (d1Z4 a p * u p)) :=
+      ((tsum_mul_abs_le_sqrt_tsum_sq hd1_l2 hu_l2).2.1).mul_left (2 * ε)
+    have hg_sq : (fun p : PlaquetteZ4 => g p ^ 2) =
+        fun p : PlaquetteZ4 => (d1Z4 a p ^ 2 + 2 * ε * (d1Z4 a p * u p)) + (ε * u p) ^ 2 := by
+      funext p
+      have hp : g p = d1Z4 a p + ε * u p := by linarith [hd1_eq p]
+      rw [hp]; ring
+    rw [hg_sq, (hd1_l2.add hprod_sum).tsum_add heu_l2, hd1_l2.tsum_add hprod_sum, tsum_mul_left]
+    have heu_nn : 0 ≤ ∑' p : PlaquetteZ4, (ε * u p) ^ 2 := tsum_nonneg fun _ => sq_nonneg _
+    nlinarith
+  -- Apply `sobolev_l2_to_l4_Z4` to `F x := √(∑ μ, a (x, μ) ^ 2)`:
+  let F (x : SiteZ4) : ℝ := Real.sqrt (∑ μ : Fin 4, a (x, μ) ^ 2)
+  have hF_sq : ∀ x : SiteZ4, F x ^ 2 = ∑ μ : Fin 4, a (x, μ) ^ 2 :=
+    fun x => Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  have ha_dir : ∀ μ : Fin 4, Summable (fun x : SiteZ4 => a (x, μ) ^ 2) :=
+    (summable_link_iff_dirs (fun _ => sq_nonneg _)).mp ha_l2
+  have hF_l2 : Summable (fun x : SiteZ4 => F x ^ 2) := by
+    simp_rw [hF_sq]; exact summable_sum fun μ _ => ha_dir μ
+  obtain ⟨hF_l4, hF_sob⟩ := sobolev_l2_to_l4_Z4 hF_l2
+  have hgradF_pt : ∀ (x : SiteZ4) (ν : Fin 4),
+      (F (shiftSiteZ4 x ν) - F x) ^ 2 ≤ ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2 := by
+    intro x ν
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 4))
+      (fun μ => a (shiftSiteZ4 x ν, μ)) (fun μ => a (x, μ))
+    rw [← hF_sq (shiftSiteZ4 x ν), ← hF_sq x] at hcs
+    have hprod_le : (∑ μ : Fin 4, a (shiftSiteZ4 x ν, μ) * a (x, μ)) ≤
+        F (shiftSiteZ4 x ν) * F x := by
+      have hF1 : 0 ≤ F (shiftSiteZ4 x ν) := Real.sqrt_nonneg _
+      have hF2 : 0 ≤ F x := Real.sqrt_nonneg _
+      by_contra hlt
+      rw [not_le] at hlt
+      have hnn : 0 ≤ F (shiftSiteZ4 x ν) * F x := mul_nonneg hF1 hF2
+      have hsq_lt : (F (shiftSiteZ4 x ν) * F x) ^ 2 <
+          (∑ μ : Fin 4, a (shiftSiteZ4 x ν, μ) * a (x, μ)) ^ 2 := by nlinarith
+      nlinarith
+    have hexp : (∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) =
+        F (shiftSiteZ4 x ν) ^ 2 + F x ^ 2 -
+          2 * ∑ μ : Fin 4, a (shiftSiteZ4 x ν, μ) * a (x, μ) := by
+      rw [hF_sq, hF_sq]; simp only [Fin.sum_univ_four]; ring
+    nlinarith
+  have hdiff_l2 : ∀ μ ν : Fin 4,
+      Summable (fun x : SiteZ4 => (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) :=
+    fun μ ν => summable_sq_sub ((ha_dir μ).comp_injective (shiftEquivZ4 ν).injective) (ha_dir μ)
+  have hgradF_sum : Summable (fun x : SiteZ4 => ∑ ν : Fin 4, (F (shiftSiteZ4 x ν) - F x) ^ 2) :=
+    summable_sum fun ν _ =>
+      summable_sq_sub (hF_l2.comp_injective (shiftEquivZ4 ν).injective) hF_l2
+  have hgradA_sum : Summable (fun x : SiteZ4 =>
+      ∑ ν : Fin 4, ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2) :=
+    summable_sum fun ν _ => summable_sum fun μ _ => hdiff_l2 μ ν
+  have hgrad_le_g :
+      (∑' x : SiteZ4, ∑ ν : Fin 4, (F (shiftSiteZ4 x ν) - F x) ^ 2) ≤
+        ∑' p : PlaquetteZ4, g p ^ 2 := by
+    have h1 : (∑' x : SiteZ4, ∑ ν : Fin 4, (F (shiftSiteZ4 x ν) - F x) ^ 2) ≤
+        ∑' x : SiteZ4, ∑ ν : Fin 4, ∑ μ : Fin 4, (a (shiftSiteZ4 x ν, μ) - a (x, μ)) ^ 2 :=
+      hgradF_sum.tsum_le_tsum (fun x => Finset.sum_le_sum fun ν _ => hgradF_pt x ν) hgradA_sum
+    rw [coulomb_dirichlet_eq_tsum_d1Z4_sq ha_l2 (d0Star_d1StarZ4_eq_zero u)] at h1
+    exact le_trans h1 hd1_l2_le
+  have ha4_le_F4 : ∀ x : SiteZ4, (∑ μ : Fin 4, a (x, μ) ^ 4) ≤ F x ^ 4 := by
+    intro x
+    have h4eq : F x ^ 4 = (F x ^ 2) ^ 2 := by ring
+    rw [h4eq, hF_sq x]
+    simp only [Fin.sum_univ_four]
+    nlinarith [sq_nonneg (a (x, 0) * a (x, 1)), sq_nonneg (a (x, 0) * a (x, 2)),
+      sq_nonneg (a (x, 0) * a (x, 3)), sq_nonneg (a (x, 1) * a (x, 2)),
+      sq_nonneg (a (x, 1) * a (x, 3)), sq_nonneg (a (x, 2) * a (x, 3))]
+  have ha4_dir : ∀ μ : Fin 4, Summable (fun x : SiteZ4 => a (x, μ) ^ 4) := fun μ =>
+    Summable.of_nonneg_of_le (fun _ => by positivity)
+      (fun x => le_trans (Finset.single_le_sum (f := fun ν : Fin 4 => a (x, ν) ^ 4)
+        (fun _ _ => by positivity) (Finset.mem_univ μ)) (ha4_le_F4 x)) hF_l4
+  have ha4_sum : Summable (fun e : LinkZ4 => a e ^ 4) :=
+    (summable_link_iff_dirs (fun _ => by positivity)).mpr ha4_dir
+  have ha4_le : (∑' e : LinkZ4, a e ^ 4) ≤
+      (3 / 4 : ℝ) ^ 4 * (∑' p : PlaquetteZ4, g p ^ 2) ^ 2 := by
+    rw [tsum_link_eq_sum_dirs ha4_sum, ← Summable.tsum_finsetSum (fun μ _ => ha4_dir μ)]
+    have h1 : (∑' x : SiteZ4, ∑ μ : Fin 4, a (x, μ) ^ 4) ≤ ∑' x : SiteZ4, F x ^ 4 :=
+      (summable_sum fun μ _ => ha4_dir μ).tsum_le_tsum ha4_le_F4 hF_l4
+    have hgrad_nn : 0 ≤ ∑' x : SiteZ4, ∑ ν : Fin 4, (F (shiftSiteZ4 x ν) - F x) ^ 2 :=
+      tsum_nonneg fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    exact le_trans h1 (le_trans hF_sob
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hgrad_nn hgrad_le_g 2) (by positivity)))
+  exact ⟨ha_l2, hd1_eq, hd1_l2_le, ha4_sum, ha4_le⟩
 
 end TruthMines.Results.YangMills4DStationaryGap
