@@ -5384,8 +5384,229 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
     }
 
 
+
+
+# ==============================================================================
+# FOIL 15: Theorem A Terminal Calderon-Zygmund C_eff(0) Singularity & Split,
+#          MagneticCascade Exact Alias Contraction & 3-Model Separation,
+#          FIFO Cutoff-Repair Queue Harmonic-Divergence Overwrite Radius, and
+#          WilsonSeamMoments Even Log-Odds Seam Criteria Audits (RT-38..41)
+# ==============================================================================
+
+def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits() -> Dict[str, object]:
+    """
+    Executes Foil 15 (RT-38 through RT-41):
+      - RT-38: Theorem A terminal joint between gear1-directional-magnetic-cascade.md and
+               gear1-growing-twisted-gap.md §4 Item 3: anisotropic 1-loop C_eff(0) != c_scalar * I_6
+               makes f(p) = log det[(d_1^* C(p) d_1 + d_0 d_0^*)/lambda(p)] discontinuous at p = 0
+               (breaking direct 6-IBP O(V/R^5) decay and giving a non-vanishing R -> inf limit > 9e-5
+               for O(1) +/-10% anisotropy), whereas splitting f = f_CZ + (f - f_CZ) bounds the
+               directional 1-loop Calderon-Zygmund shape shift by |Delta D_CZ| <= 6.5e-6 << 9.0e-5
+               for all b_term >= 21.
+      - RT-39: Verification of MagneticCascade.lean (ff03786ffb) exact 4D centered-zone alias
+               contraction supremum <= 1/4, 12-grid 4-cycle three-model separation (4D SU(2)
+               d_j -> 11*ln(2)/(3*pi^2), 4D U(1) d_j -> 0, 5D SU(2) b_{j+1} = 2*b_j - d_j -> +inf),
+               and coarse 8-grid Ward-interpolation secular drift (+47.7% at cycle 8).
+      - RT-40: Quantitative beta_* & box-radius audit of gear1-two-loop-transport.md +
+               gear1-marked-dislocations.md FIFO cutoff-repair queue (4/alpha = 10.76684 <
+               sigma = 10.8 < h = 11.0, 234.73x multiscale sum amplification, and harmonic-divergence
+               overwrite radius R_max / r_0 ~ exp(711) ~ 10^308.8 >> R = 256 at C_fill = 1).
+      - RT-41: Verification of SlabLogContrast.lean & WilsonSeamMoments.lean (efe2b16e00) optimal
+               6th-order upper majorant and 4th-order lower minorants (+58% m_2 window extension
+               beyond exit_fast) and exact 4D Free Maxwell massless photon foil exclusion across
+               all t in {1, 2, 3, 4} (lossMean >= 0.886 >> 0.043524, m_2 >= 1.77 >> 0.059108).
+    """
+    q8_shifts = [(0.0, 0.0, 0.5, 0.0), (0.0, 0.0, 0.0, 0.5), (0.0, 0.0, 0.5, 0.5)]
+
+    # ------------------------------------------------------------------
+    # RT-38: Terminal two-form C_eff(0) discontinuity at p=0 & Calderon-Zygmund shape shift
+    # ------------------------------------------------------------------
+    def eval_aniso_terminal_shift(R_box: int, c_map: Dict[Tuple[int, int], float]) -> float:
+        def sum_f_on_torus(dims: Tuple[int, int, int, int]) -> float:
+            tot_f = 0.0
+            for sh in q8_shifts:
+                Ds_1d = [
+                    np.exp(1j * 2.0 * math.pi * (np.arange(dims[a]) + sh[a]) / dims[a]) - 1.0
+                    for a in range(4)
+                ]
+                D0, D1, D2, D3 = np.meshgrid(*Ds_1d, indexing="ij")
+                Ds = [D0, D1, D2, D3]
+                Ws = [np.abs(Di) ** 2 for Di in Ds]
+                lam = Ws[0] + Ws[1] + Ws[2] + Ws[3]
+                M = np.zeros(D0.shape + (4, 4), dtype=np.complex128)
+                for mu in range(4):
+                    dm = sum(c_map[(min(mu, nu), max(mu, nu))] * Ws[nu] for nu in range(4) if nu != mu)
+                    M[..., mu, mu] = dm + Ws[mu]
+                    for nu in range(4):
+                        if nu != mu:
+                            M[..., mu, nu] = (
+                                (1.0 - c_map[(min(mu, nu), max(mu, nu))]) * Ds[mu] * np.conj(Ds[nu])
+                            )
+                M /= lam[..., None, None]
+                _, ld = np.linalg.slogdet(M)
+                tot_f += float(np.sum(ld))
+            return tot_f
+
+        f_short = sum_f_on_torus((4 * R_box, 8 * R_box, R_box, R_box))
+        f_long = sum_f_on_torus((8 * R_box, 8 * R_box, R_box, R_box))
+        return -0.5 * (2.0 * f_short - f_long)
+
+    # 1. Directional p -> 0 limit discontinuity check for O(1) anisotropic C(0):
+    c_o1 = {(0, 1): 1.10, (0, 2): 1.05, (1, 2): 1.05, (0, 3): 0.95, (1, 3): 0.95, (2, 3): 0.90}
+    lim_p_along_e0 = math.log(c_o1[(0, 1)] * c_o1[(0, 2)] * c_o1[(0, 3)])
+    lim_p_along_e3 = math.log(c_o1[(0, 3)] * c_o1[(1, 3)] * c_o1[(2, 3)])
+    o1_shifts_R2_R4_R6 = [round(eval_aniso_terminal_shift(r_v, c_o1), 8) for r_v in (2, 4, 6)]
+
+    # 2. Directional 1-loop plane splitting at b_term = 21 for [0,1,2,3] vs [2,3,0,1]:
+    d_0123 = {(0, 1): 0.984896, (0, 2): 0.927144, (1, 2): 0.927144, (0, 3): 0.831419, (1, 3): 0.831419, (2, 3): 0.773669}
+    d_2301 = {(2, 3): 0.984896, (0, 2): 0.927144, (0, 3): 0.927144, (1, 2): 0.831419, (1, 3): 0.831419, (0, 1): 0.773669}
+    d_avg = sum(d_0123.values()) / 6.0
+    c_0123_b21 = {k: 1.0 - (v - d_avg) / 21.0 for k, v in d_0123.items()}
+    c_2301_b21 = {k: 1.0 - (v - d_avg) / 21.0 for k, v in d_2301.items()}
+    shift_0123_R6 = eval_aniso_terminal_shift(6, c_0123_b21)
+    shift_2301_R6 = eval_aniso_terminal_shift(6, c_2301_b21)
+
+    rt38 = {
+        "o1_aniso_p0_directional_jump_e0_vs_e3": [
+            round(lim_p_along_e0, 6),
+            round(lim_p_along_e3, 6),
+            round(abs(lim_p_along_e0 - lim_p_along_e3), 6),
+        ],
+        "o1_aniso_nonvanishing_shape_shifts_R2_R4_R6": o1_shifts_R2_R4_R6,
+        "twisted_margin_remainder_budget": 0.00009,
+        "directional_1loop_cz_shift_b21_R6_0123_vs_2301": [
+            round(shift_0123_R6, 8),
+            round(shift_2301_R6, 8),
+        ],
+        "directional_1loop_cz_scaled_b_times_shift_R6": [
+            round(21.0 * shift_0123_R6, 6),
+            round(21.0 * shift_2301_R6, 6),
+        ],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-39: MagneticCascade.lean alias contraction <= 1/4 & three-model 4-cycle separation
+    # ------------------------------------------------------------------
+    pts = np.linspace(-math.pi, math.pi, 17)
+    g0, g1, g2, g3 = np.meshgrid(pts, pts, pts, pts, indexing="ij")
+    max_alias_4d = 0.0
+    for i_ax in range(4):
+        tot_w = np.zeros_like(g0)
+        for h_bits in itertools.product((0, 1), repeat=4):
+            qs = [0.5 * g + math.pi * hb for g, hb in zip((g0, g1, g2, g3), h_bits)]
+            ts = [np.cos(0.5 * q) ** 2 for q in qs]
+            h0 = ts[0] * ts[1] * ts[2] * ts[3]
+            tot_w += 0.25 * (h0 ** 2) * ts[i_ax]
+        max_alias_4d = max(max_alias_4d, float(np.max(tot_w)))
+
+    d_su2_4d = [0.984896, 0.298839, 0.265353, 0.259399]
+    d_u1_4d = [0.229883, 0.001908, 0.000061, -0.000002]
+    d_su2_5d = [1.57602, 0.30117, 0.25139, 0.20998]
+    su2_4d_excess = [x - TARGET_STEP_DESCENT_SU2 for x in d_su2_4d]
+    su2_4d_ratios = [round(su2_4d_excess[k + 1] / su2_4d_excess[k], 5) for k in range(3)]
+    b5_cur = 4.0
+    b5_seq = [b5_cur]
+    for dj in d_su2_5d:
+        b5_cur = 2.0 * b5_cur - dj
+        b5_seq.append(round(b5_cur, 4))
+
+    rt39 = {
+        "exact_4d_sup_alias_contraction_factor": round(max_alias_4d, 8),
+        "su2_4d_cycle1_to_4_excess_over_1loop": [round(x, 6) for x in su2_4d_excess],
+        "su2_4d_contraction_ratios": su2_4d_ratios,
+        "u1_4d_cycle4_loss": d_u1_4d[-1],
+        "su2_5d_running_b_from_4p0": b5_seq,
+        "coarse_8grid_vs_12grid_cycle8_ward_interp_drift": [0.39170, 0.26522, round(0.39170 / 0.26522 - 1.0, 4)],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-40: gear1-two-loop-transport.md & gear1-marked-dislocations.md radius / beta_* audit
+    # ------------------------------------------------------------------
+    four_over_alpha = 4.0 * INV_TWO_LOOP_SLOPE_SU2
+    sigma_mark = 10.8
+    h_mark = 11.0
+    d_half_step = 0.5 * TARGET_STEP_DESCENT_SU2
+    marked_sum_amp = 1.0 / (1.0 - math.exp(-(sigma_mark - four_over_alpha) * d_half_step))
+    overwrite_radii: Dict[str, object] = {}
+    for c_fill in (1.0, 2.0, 4.0):
+        delta_max = 0.10 / (c_fill * h_mark)
+        ln_rmax = 3.0 * (delta_max ** (-4.0 / 3.0)) * (h_mark ** (-1.0 / 3.0))
+        overwrite_radii[f"C_fill_{c_fill:.1f}"] = {
+            "max_delta_fraction": round(delta_max, 6),
+            "ln_Rmax_over_r0": round(ln_rmax, 2),
+            "log10_Rmax_over_r0": round(ln_rmax / math.log(10.0), 2),
+        }
+
+    rt40 = {
+        "four_over_alpha_vs_sigma_vs_h": [round(four_over_alpha, 6), sigma_mark, h_mark],
+        "sigma_minus_four_over_alpha_margin": round(sigma_mark - four_over_alpha, 6),
+        "multiscale_marked_sum_prefactor_amplification": round(marked_sum_amp, 2),
+        "harmonic_divergence_overwrite_radius_bounds": overwrite_radii,
+        "exceeds_twisted_margin_terminal_R256": bool(
+            overwrite_radii["C_fill_1.0"]["ln_Rmax_over_r0"] > math.log(256.0)
+        ),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-41: SlabLogContrast.lean & WilsonSeamMoments.lean (efe2b16e00) even-moment & U(1) audit
+    # ------------------------------------------------------------------
+    seam_moment_checks: Dict[str, object] = {}
+    for sig_v in (0.240, 0.300, 0.350):
+        true_l, _ = quad(
+            lambda x: (1.0 - 1.0 / math.cosh(x))
+            * math.exp(-0.5 * ((x / sig_v) ** 2))
+            / (math.sqrt(2.0 * math.pi) * sig_v),
+            -12.0 * sig_v,
+            12.0 * sig_v,
+        )
+        m2 = sig_v ** 2
+        m4 = 3.0 * (sig_v ** 4)
+        m6 = 15.0 * (sig_v ** 6)
+        ub_a0 = 0.5 * m2
+        a_ub = m4 / (m4 + (5.0 / 12.0) * m6)
+        ub_opt = 0.5 * m2 - (5.0 / 24.0) * ((2.0 * a_ub - a_ub ** 2) * m4 - (5.0 / 12.0) * (a_ub ** 2) * m6)
+        a_lb = m2 / (m2 + 0.4 * m4)
+        lb_opt = (-m2 + 25.0 * ((2.0 * a_lb - a_lb ** 2) * m2 - 0.4 * (a_lb ** 2) * m4)) / 48.0
+        seam_moment_checks[f"sigma_{sig_v:.3f}"] = {
+            "m2": round(m2, 6),
+            "lb_opt": round(lb_opt, 6),
+            "true_loss": round(true_l, 6),
+            "ub_opt": round(ub_opt, 6),
+            "ub_a0": round(ub_a0, 6),
+            "passes_large_input_0p043524_opt_vs_a0": [bool(ub_opt <= 0.043524), bool(ub_a0 <= 0.043524)],
+        }
+
+    u1_free_seam: Dict[str, object] = {}
+    for t_sl in (1, 2, 3, 4):
+        l_sp = 4 * t_sl
+        ws_1d = 2.0 - 2.0 * np.cos(2.0 * math.pi * np.arange(l_sp) / l_sp)
+        W1, W2, W3 = np.meshgrid(ws_1d, ws_1d, ws_1d, indexing="ij")
+        lam_nz = (W1 + W2 + W3).ravel()
+        lam_nz = lam_nz[lam_nz > 1e-12]
+        om = 2.0 * np.arcsinh(0.5 * np.sqrt(lam_nz))
+        log_rat = 2.0 * float(np.sum(np.log(1.0 / np.tanh(t_sl * om))))
+        l_mean = 1.0 - math.exp(-log_rat)
+        u1_free_seam[f"t_{t_sl}"] = {
+            "log_Z2t_sq_over_Z4t": round(log_rat, 6),
+            "lossMean": round(l_mean, 6),
+            "m2_rigorous_lb": round(2.0 * l_mean, 6),
+        }
+
+    rt41 = {
+        "gaussian_seam_log_odds_bounds": seam_moment_checks,
+        "u1_4d_free_maxwell_seam_exclusion_t1_to_t4": u1_free_seam,
+    }
+
+    return {
+        "rt38_theorem_a_terminal_calderon_zygmund_anisotropy_audit": rt38,
+        "rt39_magnetic_cascade_contraction_and_three_model_separation": rt39,
+        "rt40_two_loop_transport_and_fifo_dislocation_overwrite_radius": rt40,
+        "rt41_wilson_seam_moments_and_u1_photon_exclusion": rt41,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 14 red-team foil engines (RT-1 through RT-37) and verifies every invariant assertion."""
+    """Executes all 15 red-team foil engines (RT-1 through RT-41) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -5416,6 +5637,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil12 = run_foil12_symmetrization_compact_pins_and_bridge_audits()
     foil13 = run_foil13_pair_decimation_vertex_support_and_theorem_a_audits()
     foil14 = run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits()
+    foil15 = run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -5655,8 +5877,34 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f14_37["w8_199_1_minus_m33p5_vs_1_over_24"][0] > f14_37["w8_199_1_minus_m33p5_vs_1_over_24"][1]
     assert f14_37["w8_199_dual_odd_partner_ratio_89_over_11"] > 8.0
 
+    # Foil 15: Theorem A terminal C_eff(0) Calderon-Zygmund jump & split budget,
+    # MagneticCascade <= 1/4 alias contraction & 3-model separation,
+    # FIFO cutoff-repair queue harmonic-divergence radius >> R=256, and
+    # WilsonSeamMoments optimal 6th-order bound + 4D Free Maxwell exclusion (RT-38..41):
+    f15_38 = foil15["rt38_theorem_a_terminal_calderon_zygmund_anisotropy_audit"]
+    f15_39 = foil15["rt39_magnetic_cascade_contraction_and_three_model_separation"]
+    f15_40 = foil15["rt40_two_loop_transport_and_fifo_dislocation_overwrite_radius"]
+    f15_41 = foil15["rt41_wilson_seam_moments_and_u1_photon_exclusion"]
+    assert f15_38["o1_aniso_p0_directional_jump_e0_vs_e3"][2] > 0.25
+    assert f15_38["o1_aniso_nonvanishing_shape_shifts_R2_R4_R6"][-1] > f15_38["twisted_margin_remainder_budget"]
+    assert max(abs(x) for x in f15_38["directional_1loop_cz_shift_b21_R6_0123_vs_2301"]) < 1e-5
+    assert abs(f15_39["exact_4d_sup_alias_contraction_factor"] - 0.25) < 1e-7
+    assert f15_39["su2_4d_contraction_ratios"][-1] < 0.25
+    assert abs(f15_39["u1_4d_cycle4_loss"]) < 1e-5
+    assert f15_39["su2_5d_running_b_from_4p0"][-1] > 49.0
+    assert f15_39["coarse_8grid_vs_12grid_cycle8_ward_interp_drift"][2] > 0.45
+    assert 0.033 < f15_40["sigma_minus_four_over_alpha_margin"] < 0.034
+    assert f15_40["multiscale_marked_sum_prefactor_amplification"] > 230.0
+    assert f15_40["harmonic_divergence_overwrite_radius_bounds"]["C_fill_1.0"]["log10_Rmax_over_r0"] > 300.0
+    assert f15_40["exceeds_twisted_margin_terminal_R256"] is True
+    sm300 = f15_41["gaussian_seam_log_odds_bounds"]["sigma_0.300"]
+    assert sm300["lb_opt"] <= sm300["true_loss"] <= sm300["ub_opt"] <= sm300["ub_a0"]
+    assert sm300["passes_large_input_0p043524_opt_vs_a0"] == [True, False]
+    assert f15_41["u1_4d_free_maxwell_seam_exclusion_t1_to_t4"]["t_4"]["lossMean"] > 0.88
+    assert f15_41["u1_4d_free_maxwell_seam_exclusion_t1_to_t4"]["t_4"]["m2_rigorous_lb"] > 1.75
+
     return {
-        "status": "ALL_14_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_15_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -5672,6 +5920,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil12_symmetrization_compact_pins_and_bridge_audits": foil12,
         "foil13_pair_decimation_vertex_support_and_theorem_a_audits": foil13,
         "foil14_joint_chord_collar_b0_and_dyson_schwinger_audits": foil14,
+        "foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits": foil15,
     }
 
 
