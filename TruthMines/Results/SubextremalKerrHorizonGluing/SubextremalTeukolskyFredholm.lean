@@ -12,7 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- **Fact A (Stage-1 Tangential Jet Locality)**: On a pure Stage-0 perturbation `δJ₀`

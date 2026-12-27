@@ -21,8 +21,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 4C-3c. Full `+1` Sobolev Smoothing and Rellich Compactness of `𝒬_shear - 𝒬_principal` and `𝒫_sub - 𝒫_principal` -/

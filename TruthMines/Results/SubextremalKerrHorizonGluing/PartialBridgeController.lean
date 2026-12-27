@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! #### 3.4 Exterior Boyer–Lindquist Outgoing Expansion Positivity (`M₁ ≥ 0`, `|a₁| ≤ M₁`, `r₁ > r_+`) -/

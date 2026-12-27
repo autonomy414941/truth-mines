@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-- **Block (2)**: `+1` Sobolev smoothing of

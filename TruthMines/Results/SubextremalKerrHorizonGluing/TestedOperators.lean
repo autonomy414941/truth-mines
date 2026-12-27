@@ -16,7 +16,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
 
 
-set_option backward.isDefEq.respectTransparency false
 
 variable {E V F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup F] [NormedSpace ℝ F]

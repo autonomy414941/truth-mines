@@ -28,8 +28,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 1. `+1` Sobolev Smoothing Commutators and `extendChartDiffOpCLM` Algebra -/

@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ##### 6B.2b. 1D Second-Order Ray Combinators, Degree-2 Cylindrical Collar Map, and Full Stage-0..5 Agreement -/

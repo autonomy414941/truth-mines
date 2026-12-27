@@ -91,4 +91,3 @@ theorem raychaudhuri_integrand_stereo {lo hi : ℝ} {φ ψ L M N l m n : Vec4 �
   rw [stereo_metric_derivatives hL hM hN hl hm hn hS hz hd,hφs hz,hSpeed]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

@@ -103,4 +103,3 @@ lemma opticalPiece (h : ExpandingGeometry P s Ω φ L M N) :
 
 end ExpandingGeometry
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

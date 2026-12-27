@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 3. Unit-Determinant Sphere Calculus, Algebraic Raychaudhuri Solver, and Horizon Deceleration -/

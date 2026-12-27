@@ -29,7 +29,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 
 /-! ### 1. Cylindrical ingoing Kerr domain, smoothness, Lorentzian signature, and inverse matrix -/
 

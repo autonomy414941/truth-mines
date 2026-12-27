@@ -12,7 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- Tangential `(X, Y)`-jet vanishing up to order `m` along the vertical generator

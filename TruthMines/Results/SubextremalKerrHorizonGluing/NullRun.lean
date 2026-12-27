@@ -18,7 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
 
 
 variable (P : Patch) (a : ℝ) (I : VacuumJetInitialData4) (J : DoubleNullJetData4)

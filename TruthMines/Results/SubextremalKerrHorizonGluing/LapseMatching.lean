@@ -115,4 +115,3 @@ theorem expanding_lapse_match (hs : 1≤s) (ha : a∈Ioo P.lo P.hi)
 
 end Collar
 end TruthMines.SubextremalKerrHorizonGluing
-

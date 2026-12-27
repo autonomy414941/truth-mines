@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! #### 2D Rectangle Sobolev Embedding `H^{k+2}(S²) ↪ C^k((-2, 2)²)` and Pointwise Chart Evaluation -/

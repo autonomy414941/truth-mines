@@ -12,7 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 4C-2a. Directional Derivative of `ricci4`, Pullback Covariance of `linRicci4`, and Planar/Killing Synthesis -/

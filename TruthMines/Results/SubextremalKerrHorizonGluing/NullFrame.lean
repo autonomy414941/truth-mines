@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 2. Null-Frame Gram Solver and Polynomial Pullback Perturbation Identities -/

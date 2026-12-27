@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-! #### 6B.2. Explicit 1D Cylindrical Background Jet, Chart-Independent Pullback, and North–South Gluing -/

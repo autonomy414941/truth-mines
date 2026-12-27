@@ -20,7 +20,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 1. 1D `u³`-Hadamard Division on Convex Slabs and Cubic Collar Two-Jet Matching -/

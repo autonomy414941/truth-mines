@@ -77,4 +77,3 @@ theorem junction_slope_positive_small (ha : a∈Ioo P.lo P.hi) (hb : b∈Ioo P.l
   nlinarith [mul_nonneg hδ.le hK.le]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

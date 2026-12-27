@@ -18,7 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
 
 
 /-- The second channel and a reference direction can be combined so that

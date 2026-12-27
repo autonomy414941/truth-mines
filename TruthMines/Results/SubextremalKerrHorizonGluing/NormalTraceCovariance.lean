@@ -142,4 +142,3 @@ theorem nativeZeroJet_stereo_h33 {a l u κ : ℝ}
   exact mul_left_cancel₀ hpA.ne' (by linarith only [he])
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics
-

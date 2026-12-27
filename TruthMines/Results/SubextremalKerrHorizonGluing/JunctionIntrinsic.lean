@@ -66,9 +66,9 @@ theorem joined_intrinsic (hL : ExpandingGeometry P s Ω φL L M N)
     let φ:=joinedRadius a b εL εR δ φL φR
     let S:=joinedShape a b εL εR δ L M N l m n
     JoinedIntrinsic (joinPatch c a b δ) s φ (S 0) (S 1) (S 2) ∧
-      (∀ᶠ x in 𝓝 0,∀ z∈(joinPatch c a b δ).face,|z 1-a|≤δ  → 
+      (∀ᶠ x in 𝓝 0,∀ z∈(joinPatch c a b δ).face,|z 1-a|≤δ  →
         φ x z=φL x z ∧ S 0 x z=L x z ∧ S 1 x z=M x z ∧ S 2 x z=N x z) ∧
-      (∀ᶠ x in 𝓝 0,∀ z∈(joinPatch c a b δ).face,|z 1-b|≤δ  → 
+      (∀ᶠ x in 𝓝 0,∀ z∈(joinPatch c a b δ).face,|z 1-b|≤δ  →
         φ x z=φR x z ∧ S 0 x z=l x z ∧ S 1 x z=m x z ∧ S 2 x z=n x z) := by
   let W:=joinWide c a b
   let T:=joinPatch c a b δ
@@ -179,4 +179,3 @@ theorem joined_intrinsic (hL : ExpandingGeometry P s Ω φL L M N)
     exact ⟨hx z hz ht,by simpa [S,joinedShape,extendCollarField_eq heR x hzE] using he⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

@@ -15,7 +15,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 1. Matrix-Valued Continuous Linear Map Helper and Projection-Composed Curvature Smoothness -/

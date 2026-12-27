@@ -30,7 +30,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 1. Fredholm Index-0, Neumann Series, Gårding Compactness, and Method of Continuity -/

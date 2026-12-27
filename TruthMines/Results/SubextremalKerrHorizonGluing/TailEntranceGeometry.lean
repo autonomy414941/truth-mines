@@ -137,4 +137,3 @@ theorem exists_tail_entrance (hs : 1≤s) (c : Bool) :
   exact hx z (hsub hz).1 hz.2
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
-

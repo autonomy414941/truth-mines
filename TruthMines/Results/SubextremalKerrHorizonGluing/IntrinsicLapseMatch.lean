@@ -103,4 +103,3 @@ theorem ExpandingGeometry.algebraicAnchor_match
   exact ⟨g',h.lapse_match g' hs ha he hcut⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

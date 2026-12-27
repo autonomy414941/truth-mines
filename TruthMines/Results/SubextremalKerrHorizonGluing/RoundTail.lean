@@ -107,4 +107,3 @@ lemma roundTailRadius_first (c : Bool) :
   rw [pderiv4_const_mul hd,(hx c).first z hz]
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
-

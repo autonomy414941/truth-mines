@@ -79,4 +79,3 @@ lemma stereo_time_deriv_scalar {f g : Vec4 → ℝ} {z : Vec4}
   exact ((hasDerivAt_ray4 hf 1).congr_of_eventuallyEq he'.symm).unique (hasDerivAt_ray4 hg 1)
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

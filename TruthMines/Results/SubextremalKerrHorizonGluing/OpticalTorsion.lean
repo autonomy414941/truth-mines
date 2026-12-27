@@ -17,7 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Optics
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
 
 
 namespace Base

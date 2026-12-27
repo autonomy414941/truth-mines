@@ -84,7 +84,7 @@ lemma anchorLapse_at (a : ℝ) (C : Data X) (φ L M N : Field X) (x : X) (p : Pt
 
 lemma radius_ray_deriv (h : ExpandingGeometry P s Ω φ L M N)
     (hε : 0<ε) (hL : P.lo<a-2*ε) (hH : a+2*ε<P.hi) :
-    ∀ᶠ x in 𝓝 0,∀ p (t : ℝ),t∈Icc (a-ε) (a+ε) → normSq2 p<4  → 
+    ∀ᶠ x in 𝓝 0,∀ p (t : ℝ),t∈Icc (a-ε) (a+ε) → normSq2 p<4  →
       HasDerivAt (fun t=>φ x (mkVec4 0 t p.1 p.2))
         (extendCollarField a ε (ExpandingGeometry.speedField φ) x (mkVec4 0 t p.1 p.2)) t := by
   filter_upwards [h.radius.smoothFixed (k:=1) (by omega) h.radiusFixed] with x hcd p t ht hp
@@ -101,4 +101,3 @@ lemma radius_ray_deriv (h : ExpandingGeometry P s Ω φ L M N)
   exact hh
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

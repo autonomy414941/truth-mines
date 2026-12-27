@@ -104,4 +104,3 @@ lemma nativeBLZeroJet_det_lower {M₁ a₁ r₁ δ v₁ vK₁ : ℝ}
   blCut_det_lower hM ha hr v₁ vK₁ c hz ht
 
 end TruthMines.SubextremalKerrHorizonGluing
-

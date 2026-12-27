@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 4C-2c. Global Lifted Operators `kerrF2..kerrF5`, `+1` Sobolev Smoothing, and `𝒬_shear` / `𝒫_sub` -/

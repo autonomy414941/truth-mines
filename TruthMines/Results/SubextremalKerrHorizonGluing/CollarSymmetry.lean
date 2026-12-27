@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 2C. Unified Two-Chart (`stereoTransition4`) and `R_π` (`halfTurnPolar4`) Compatibility -/

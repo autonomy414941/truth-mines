@@ -17,7 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
 
 
 variable {b μ : ℝ} {hb : |b| < 1} {c : Bool} {o : Vec4}

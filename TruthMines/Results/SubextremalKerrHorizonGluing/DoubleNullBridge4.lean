@@ -44,7 +44,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.DifferentialBianchi4
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 1. General 4D double-null metric builder, Lorentzian signature, and closed-form inverse -/

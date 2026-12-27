@@ -23,15 +23,15 @@ structure NativeBL (M a r v vK : ℝ) where
   expansion_pos : 0<expansion
   seed : ∀ c : Bool,OutgoingNullSliceData4 (v-width) (v+width) v 0
     kerrPositiveRadiusDomain4 (kerrIngoingPolarMetric4 c M a) (blSlicePhi0 c M a v vK r)
-  turn : ∀ c z,z∈cylH4 (v-width) (v+width)  → 
+  turn : ∀ c z,z∈cylH4 (v-width) (v+width)  →
     halfTurnPolar4 (blSlicePhi0 c M a v vK r z)=blSlicePhi0 c M a v vK r (halfTurnPolar4 z)
   stereo : ∀ z∈annulusCylH4 (v-width) (v+width) (1/4),
     (blSlicePhi0 true M a v vK r z 2)^2+(blSlicePhi0 true M a v vK r z 3)^2≠0 ∧
     stereoTransition4 (blSlicePhi0 true M a v vK r z)=blSlicePhi0 false M a v vK r (stereoTransition4 z)
-  cut : ∀ c z,z∈cylH4 (v-width) (v+width)  →  z 1=v  → 
+  cut : ∀ c z,z∈cylH4 (v-width) (v+width)  →  z 1=v  →
     blSlicePhi0 c M a v vK r z=mkVec4 vK r (z 2) (z 3) ∧
     sliceTangentVec4 (blSlicePhi0 c M a v vK r) 1 z=blOutgoingNullVec4 c M a r (z 2) (z 3)
-  expanding : ∀ c z,z∈cylH4 (v-width) (v+width)  → 
+  expanding : ∀ c z,z∈cylH4 (v-width) (v+width)  →
     expansion≤pderiv4 1 (metricConformalPhi
       (collarG22 (kerrIngoingPolarMetric4 c M a) (blSlicePhi0 c M a v vK r))
       (collarG23 (kerrIngoingPolarMetric4 c M a) (blSlicePhi0 c M a v vK r))
@@ -161,4 +161,3 @@ lemma field_xx_cut (c : Bool) :
 
 end NativeBL
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

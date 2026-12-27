@@ -128,4 +128,3 @@ lemma roundDet_time {L M N : Field X} (hL : Rep P s L) (hM : Rep P s M) (hN : Re
   linear_combination h
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

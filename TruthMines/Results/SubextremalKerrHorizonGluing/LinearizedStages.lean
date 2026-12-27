@@ -12,7 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 4C-2b. Pointwise Linearized Stage 1–5 Cascade, Jet-Locality, and Global Operators -/

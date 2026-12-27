@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! #### Smooth Multipliers, All-Order Sobolev Banach Algebra (`s ≥ 3`), and Nonlinear Analytic Calculus -/

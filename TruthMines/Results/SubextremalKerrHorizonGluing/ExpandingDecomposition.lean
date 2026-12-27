@@ -52,4 +52,3 @@ theorem OpticalPiece.expanding (h : OpticalPiece P s Ω l m n) (hP : P.lo<P.hi)
   exact hx z hz
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

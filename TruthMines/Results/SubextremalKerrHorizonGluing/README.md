@@ -43,10 +43,10 @@ $\chi_f=2b/(1+b^2)$ and unit-mass surface gravity $\kappa=(1-b^2)/4>0$.
   the Raychaudhuri constraint by the vacuum transport hierarchy.
   [PulseOutput](PulseOutput.lean) identifies the terminal variations under
   explicit support and incident-field hypotheses.
-- [TerminalCorrection](TerminalCorrection.lean) gives a conditional local
-  correction. For a compatible family with the stated regularity and pulse
-  derivatives, it makes the first transverse defect vanish and the
-  lapse-corrected second defect pure trace on both disks.
+- [TerminalCorrection](TerminalCorrection.lean) gives the local
+  correction. NativePulseData discharges its pulse and regularity
+  hypotheses for the actual history, making the first transverse defect
+  vanish and the lapse-corrected second defect pure trace on both disks.
 - [OpticalRicci](OpticalRicci.lean), [WindowGradient](WindowGradient.lean)
   and [WindowBalance](WindowBalance.lean) compute the angular constraint,
   its polarized forcing, and the time moments available for controlling it.
@@ -80,3 +80,73 @@ $\chi_f=2b/(1+b^2)$ and unit-mass surface gravity $\kappa=(1-b^2)/4>0$.
 
 This is the event-horizon subcase of Conjecture 1, not generic weak cosmic
 censorship or a new proof of off-hypersurface Einstein evolution.
+
+## Relation to geometric sphere data and local evolution
+
+Kehle–Unger [Definitions 2.1–2.5](https://arxiv.org/pdf/2304.08455#page=9)
+describe the sphere metric, null second fundamental forms, lapse, torsion,
+connection derivatives, and transverse curvature in a chosen null frame.
+Here the two stereographic charts supply the sphere identifications.
+The lapse and angular metric are actual metric components; the connection
+and curvature data are determined by their ambient first and second
+derivatives. Equality of the full ambient metric two-jets under the
+orientation-preserving collar maps matches these induced $C^2$ sphere
+data in a common chart and in the corresponding null frames. The
+vanishing Ricci tensor and its first covariant derivative on the
+hypersurface encode the constraints used by the transport hierarchy.
+The normal scaling and generator reparameterization have strictly
+positive factors. At the initial cut the sphere embedding and positive
+radial velocity are required, not a specified numerical normalization of
+the radial derivative. At the terminal collar the generator is exactly
+the physical horizon Killing field. In the initial two-dimensional
+normal plane, the positive map determinant, angular cut identity and
+negative mixed null product fix the orientation of the pair; together
+with the positive radial derivative this selects the outgoing, rather
+than the time-reversed ingoing, direction.
+
+The construction is for each fixed finite regularity $k\ge4$ and fixed
+strictly subextremal spin. The mass threshold may also depend on the
+initial ingoing time $v_{K,1}$; no uniform estimate as $k$ grows or
+$|\chi_f|\to1$ is stated. One can choose $k$ larger for a regularity
+reserve. For an actual off-hypersurface development, the intersecting
+transverse null segment can be taken from the initial Kerr side; the
+matching metric two-jets provide the corner data at the matched order.
+Higher-order characteristic regularity and the use of Luk's Theorem 1
+on compatible intersecting data are separate geometric/PDE steps, as in
+[Czimek, §12.4](https://arxiv.org/pdf/2610.35836#page=69).
+The formal claim does not assert that this later development has already
+been constructed or independently verified here.
+
+## Why positive surface gravity is a different target
+
+Czimek's extremal argument exploits the freedom in the incoming second
+fundamental form when the horizon equation degenerates. For nonzero
+surface gravity the analogous equation instead fixes that tensor in
+terms of intrinsic data (Remark 4.4). Thus matching the intrinsic target
+and invoking extremal gluing cannot supply the prescribed non-extremal
+first transverse tensor. The present construction uses the coupled
+shear–lapse and fourth-order shear moment inverses for each $|b|<1$,
+the exact central torsion control, and a positive-surface-gravity neck.
+The correction must eliminate both transverse defects for the genuine
+nonlinear family; subsequent vacuum-jet uniqueness and a positive
+physical generator change close the exact collar, rather than obtaining
+it by a singular limit from the extremal construction.
+
+## Existing library interfaces
+
+The spherical analytic auxiliary spaces are the finite-order Hilbert
+completion of smooth two-chart sphere functions with norms built from
+the rotation vector fields, together with the half-turn and low-mode
+subspaces used by the moment equations. They are not the Euclidean
+Fourier Bessel potential spaces or periodic Sobolev spaces currently
+provided by Mathlib and Core. The construction uses Mathlib's
+`UniformSpace.Completion`, bounded linear maps, Lax–Milgram and compact
+Fredholm alternative directly (see SphereCharts and SphereCompletion).
+The Lorentzian calculations reuse the existing BlackHoleUniqueness
+coordinate calculus, stereographic chart pullback and Bianchi
+identities. The required finite-regularity nineteen-coefficient
+double-null jet realization with the specified transverse normal data
+is a separate, problem-specific construction from the intrinsic
+open-set Raychaudhuri and horizon theorems in Core. These supporting
+modules are included for the single characteristic-gluing proof, not
+as new standalone foundation claims.

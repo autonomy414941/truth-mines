@@ -202,4 +202,3 @@ theorem jetComponent_rep {l u a δ : ℝ} (hδ : 0<δ)
     · exact h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

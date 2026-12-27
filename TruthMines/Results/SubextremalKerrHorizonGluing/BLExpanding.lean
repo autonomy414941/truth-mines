@@ -84,4 +84,3 @@ theorem exists_expanding (c : Bool) :
   exact ⟨e,he,heW,he'⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar.NativeBL
-

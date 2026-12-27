@@ -90,4 +90,3 @@ theorem JoinedIntrinsic.anchor {E T V : Patch} {Ω₀ φ₀ L₀ M₀ N₀ : Fie
   exact ⟨hg,hh.2⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

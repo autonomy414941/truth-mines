@@ -137,4 +137,3 @@ theorem Rep.of_twoLocalCharts {l u a δ : ℝ} (hδ : 0<δ)
   rw [ht,← projH4_eq_mkVec4,projH4_eq_self hq.2]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

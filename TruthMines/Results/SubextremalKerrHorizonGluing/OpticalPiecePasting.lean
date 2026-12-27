@@ -114,4 +114,3 @@ theorem OpticalPiece.paste (hF : OpticalPiece P s Ω L M N) (hG : OpticalPiece Q
     exact hRayG z ⟨⟨⟨by linarith,by simpa [hhi] using hz.1.1.2⟩,hz.1.2⟩,hz.2⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

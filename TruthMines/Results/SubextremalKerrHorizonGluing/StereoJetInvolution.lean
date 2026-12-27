@@ -106,4 +106,3 @@ theorem stereoCompatibility_both {a b : ℝ} {J : Bool→DoubleNullJetData4}
   · exact h
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

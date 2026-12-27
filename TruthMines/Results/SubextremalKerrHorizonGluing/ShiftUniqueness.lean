@@ -189,4 +189,3 @@ theorem unique_stage1_from_seed {v_lo v_hi v₀ : ℝ}
   exact hb1_eq
 
 end TruthMines.SubextremalKerrHorizonGluing
-

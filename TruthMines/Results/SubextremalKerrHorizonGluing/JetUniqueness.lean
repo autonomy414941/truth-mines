@@ -13,7 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### 3. Ray-Open Jet Uniqueness, Two-Chart / `R_π` Symmetries, and Two-Jet Collar Matching -/

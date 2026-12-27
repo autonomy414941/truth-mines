@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
 set_option backward.isDefEq.respectTransparency false
 
 /-! ##### 6B.2c-3. Exact North/South Uniformized Helicity Formulas and Smooth Pole Factorization on `[-1, 1]` -/

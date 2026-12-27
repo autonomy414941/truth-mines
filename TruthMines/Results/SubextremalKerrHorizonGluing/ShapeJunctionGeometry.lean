@@ -96,4 +96,3 @@ lemma junctionShape_right (hδ : 0<δ) {x : X} {z : Vec4} (ht : a+2*δ≤z 1)
   exact ⟨he 0,he 1,he 2⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

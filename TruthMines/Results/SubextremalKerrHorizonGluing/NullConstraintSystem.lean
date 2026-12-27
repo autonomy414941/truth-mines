@@ -30,9 +30,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
-set_option maxSynthPendingDepth 3
 
 /-- Compact unit interval `[0, 1]` used for zero-loss `C^r` Volterra/ray operators. -/
 abbrev UnitInterval01 : Type := Set.Icc (0 : ℝ) 1
@@ -1127,6 +1125,17 @@ def weightedVolterraI01 (n : ℕ) (Λ : ℝ) (hΛ : 0 < Λ) :
 lemma norm_weightedVolterraI01_le {n : ℕ} {Λ : ℝ} (hΛ : 0 < Λ)
     (M : UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) :
     ‖weightedVolterraI01 n Λ hΛ M‖ ≤ Λ⁻¹ * ‖M‖ := by
+  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
+  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
+  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
   have h1 : ‖weightedVolterraI01 n Λ hΛ‖ ≤ Λ⁻¹ := by
     unfold weightedVolterraI01
     exact LinearMap.mkContinuous_norm_le _ (inv_nonneg.mpr hΛ.le) _
@@ -1504,6 +1513,17 @@ lemma adaptiveLambda_pos (z : Vec4) : 0 < adaptiveLambda hv₀ hA z := by
 
 lemma norm_linODEOp_adaptiveLambda_lt_one (z : Vec4) :
     ‖linODEOp hv₀ hA (adaptiveLambda hv₀ hA z) (adaptiveLambda_pos hv₀ hA z) z‖ < 1 := by
+  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
+  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
+  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
   have hpos := adaptiveLambda_pos hv₀ hA z
   let c : ℝ := (z 1 : ℝ) - v₀
   have hle := norm_weightedVolterraI01_le (n := n) hpos
@@ -1721,6 +1741,17 @@ theorem contDiffOn_solveLinearVODE {r n : ℕ} {v_lo v_hi v₀ : ℝ}
     (hy₀ : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞) y₀ (cylH4 v_lo v_hi)) :
     ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
       (solveLinearVODE hv₀ hA.continuousOn hF.continuousOn y₀) (cylH4 v_lo v_hi) := by
+  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
+  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
+  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
+  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
   have hopen := isOpen_cylH4 v_lo v_hi
   intro z₀ hz₀
   let Λ₀ := adaptiveLambda hv₀ hA.continuousOn z₀

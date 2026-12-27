@@ -61,4 +61,3 @@ theorem ExpandingGeometry.scale (h : ExpandingGeometry P s Ω φ L M N) {σ : �
   exact hR z hz
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

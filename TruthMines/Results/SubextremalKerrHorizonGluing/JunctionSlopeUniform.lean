@@ -61,4 +61,3 @@ theorem junction_slope_uniform_width (ha : a∈Ioo P.lo P.hi) (hb : b∈Ioo P.lo
 
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

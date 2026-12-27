@@ -110,4 +110,3 @@ lemma junctionRadius_time_eq (hφ : Rep P s (junctionRadius a b δ A B dL dR))
   exact junction_radius_time (hx z hz) (hL (angle z) hz.1.2) (hR (angle z) hz.1.2) hLf hRf
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

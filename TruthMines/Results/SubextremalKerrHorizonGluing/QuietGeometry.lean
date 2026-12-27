@@ -78,4 +78,3 @@ theorem quietGeometry {σ a : ℝ} (hσ : 0<σ) (hs : 1≤s) (ha : a∈Ioo P.lo 
     expanding_ray_equation hs contDiff_const ha hC hCp hφ (hS 0) (hS 1) (hS 2) hφf (hF 0) (hF 1) (hF 2) hφp hv hp hd hdt⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-

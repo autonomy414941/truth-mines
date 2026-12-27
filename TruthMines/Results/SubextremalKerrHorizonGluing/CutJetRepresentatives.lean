@@ -141,4 +141,3 @@ lemma freezeIncoming_at_cut (J : DoubleNullJetData4) {a : ℝ} {z : Vec4}
   fin_cases i <;> simp_all [jetComponent,freezeIncomingJet,Function.comp_def,he]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar
-
