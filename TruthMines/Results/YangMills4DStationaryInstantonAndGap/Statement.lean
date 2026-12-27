@@ -12,93 +12,105 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 public import TruthMines.Results.YangMills4DStationaryGap.Statement
 
 /-!
-# Result Statement: Non-Abelian Strictly Aligned Stationary `SU(2)` Lattice Instantons, All-Amplitude Cartan Action Gap, and Quaternionic Bochner–Gagliardo–Nirenberg Bounds on `ℤ⁴`
+# Result Statement: Non-Abelian Strictly Aligned Stationary `SU(2)` Wilson Critical Points, All-Amplitude Cartan Action Gap, and Quaternionic Bochner Bounds on `(ℤ / L ℤ)⁴` and `ℤ⁴`
 
-Establishes three unified classical structure and action-gap theorems for critical points of the
-unimproved four-dimensional `SU(2)` Wilson lattice gauge defect action on `ℤ⁴` and on untwisted
-even periodic four-tori `(ℤ / L ℤ)⁴`, extending the small-curvature asymptotic and global-minimum
-framework of `TruthMines.Results.YangMills4DStationaryGap`:
+Establishes five unbundled classical structure and action-gap theorems for critical points of the
+unimproved four-dimensional `SU(2)` Wilson lattice gauge defect action on untwisted even periodic
+four-tori `(ℤ / L ℤ)⁴` and on `ℤ⁴`, building on the definitions of
+`TruthMines.Results.YangMills4DStationaryGap`:
 
-1. **Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian Stationary `SU(2)`
-   Lattice Instantons (`Claim.nonAbelianAlignedStationaryInstantonExistenceSU2`)**:
-   Refutes any global lattice-Derrick or cooling-collapse non-existence conjecture for strictly
-   aligned (`D_e < 6`, `d_p < 1`) non-flat stationary Wilson fields. Using an order-192
-   site-centered `Spin(4)` equivariant action on `(ℤ / L ℤ)⁴` and `ℤ⁴` together with an
-   odd-degree (`g(-x) = -g(x)`) continuum `2 π²` Chern-number escape barrier at infinity, there
-   exist exact stationary, non-pure-gauge, genuinely non-Abelian (`¬ IsAbelianGaugeReducibleZ4 U`)
-   `SU(2)` configurations `U` on `ℤ⁴` and on `(ℤ / L ℤ)⁴` for all sufficiently large even `L`
-   satisfying
-   `0 < S_def(U) < 169967 / 10000 < 2 π²`,
-   strict link alignment `∀ e, D_e(U) ≤ S_def(U) / 4` (hence `D_e(U) < 17 / 4 < 6`), and cut-locus
-   avoidance `∀ p, d_p(U) ≤ S_def(U) / 24 < 1` (and already for every even `L ≥ 4` with
-   `0 < S_def(U) < 371 / 20 < 2 π²` from an explicit closed-form three-shell trial field).
+1. **Even-Torus Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian Stationary
+   `SU(2)` Wilson Critical Points (`Claim.evenTorusNonAbelianAlignedStationaryCriticalPointSU2`)**:
+   For every even `L ≥ 4`, `Spin(4)`-equivariant minimization over `(ℤ / L ℤ)⁴` together with a
+   central-inversion axis-loop holonomy obstruction (`-I₂` through `0` vs. `+I₂` through
+   `(0, L / 2, 0, 0)`) and an exact rational three-shell trial upper bound yields an exact
+   stationary (`IsStationaryWilsonTorus4D U`), non-pure-gauge (`¬ IsPureGaugeTorus4D U`), genuinely
+   non-Abelian (`¬ IsAbelianGaugeReducibleTorus4D U`) `SU(2)` configuration `U` satisfying
+   `0 < S_def(U) < 371 / 20` (hence `< 2 π² ≈ 19.7392`), strict link alignment
+   `∀ e, D_e(U) ≤ S_def(U) / 4` (`< 371 / 80 < 6`), and cut-locus avoidance
+   `∀ p, d_p(U) ≤ S_def(U) / 24` (`< 371 / 480 < 1`). No claim of full (non-equivariant) local
+   minimization, self-duality, or vanishing Morse index is made.
 
-2. **All-Amplitude Cartan Stationary Action Gap and Scale-Critical `ℝP²` Adjoint-Line `ℓ⁴` Torsion
-   Bound (`Claim.allAmplitudeCartanStationaryGapAndAdjointLineTorsionSU2`)**:
-   Every non-pure-gauge finite-action stationary `SU(2)` field `U` on `ℤ⁴` that is gauge-reducible
-   to an Abelian / Cartan subgroup (`IsAbelianGaugeReducibleZ4 U`, equivalently having pairwise
-   commuting based loop holonomies, with **no** pointwise plaquette-defect restriction up to the
-   maximal defect `2`) satisfies the unconditional action gap
-   `54 / 5 < S_def(U)` (and hence `12 π² / 11 < S_def(U)`).
-   Moreover, via 4D discrete Loomis–Whitney `ℓ² → ℓ⁴` Coulomb gauge perturbation and `N(T) \ T`
-   mod-2 face elimination, **every** non-pure-gauge stationary `SU(2)` field `U` on `ℤ⁴` with
+2. **Infinite-Lattice `ℤ⁴` Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian
+   Stationary `SU(2)` Wilson Critical Points
+   (`Claim.z4NonAbelianAlignedStationaryCriticalPointSU2`)**:
+   On `ℤ⁴`, there exists an exact stationary (`IsStationaryWilsonZ4 U`), non-pure-gauge
+   (`¬ IsPureGaugeZ4 U`), genuinely non-Abelian (`¬ IsAbelianGaugeReducibleZ4 U`) finite-action
+   `SU(2)` configuration `U` satisfying `0 < S_def(U) < 169967 / 10000` (hence `< 2 π²`),
+   `∀ e, D_e(U) ≤ S_def(U) / 4` (`< 17 / 4 < 6`), and `∀ p, d_p(U) ≤ S_def(U) / 24` (`< 1`).
+
+3. **All-Amplitude Cartan Stationary Action Gap on `ℤ⁴`
+   (`Claim.allAmplitudeCartanStationaryActionGapSU2`)**:
+   Every non-pure-gauge finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` that is
+   gauge-reducible to an Abelian / Cartan subgroup (`IsAbelianGaugeReducibleZ4 U`, equivalently
+   having pairwise commuting based loop holonomies, with **no** pointwise plaquette-defect cap up
+   to the maximal defect `2`) satisfies `(54 / 5 : ℝ) < S_def(U)` (and hence
+   `12 π² / 11 < S_def(U)`).
+
+4. **Scale-Critical `ℝP²` Adjoint-Line `ℓ⁴` Torsion Bound on Sub-Threshold Stationary Fields
+   (`Claim.subThresholdAdjointLineL4TorsionLowerBoundSU2`)**:
+   Every hypothetical non-pure-gauge finite-action stationary `SU(2)` field `U` on `ℤ⁴` with
    `S_def(U) ≤ 12 π² / 11` obeys the scale-critical unoriented adjoint-line `ℓ⁴` torsion lower
-   bound `(1 / 50) ^ 4 < ∑'_e τ_L(U, e) ^ 4` for every unit adjoint field `L : ℤ⁴ → S(𝔰𝔲(2))`
-   with summable fourth-power link angles.
+   bound `(1 / 50) ^ 4 < ∑'_e τ_L(U, e) ^ 4` for every sitewise unit adjoint field
+   `L : ℤ⁴ → S(𝔰𝔲(2))` with summable fourth-power link angles. Note that no non-pure-gauge
+   stationary `SU(2)` field on `ℤ⁴` with `S_def(U) ≤ 12 π² / 11` is currently known (the smallest
+   known non-pure-gauge stationary defect action is `12` in the Abelian cut-locus sector and
+   `< 16.9967` in the strictly aligned non-Abelian sector), so the sub-threshold class constrained
+   here may be empty.
 
-3. **Exact 16-Sign Quaternionic Bochner Identity, Self-Contained Lattice `ℓ³` Gagliardo–Nirenberg
-   Inequality, and Intermediate/Small-Curvature Non-Abelian Action Gaps
-   (`Claim.quaternionicBochnerLatticeGNAndCurvatureActionGapSU2`)**:
-   Proves an exact 16-sign-averaged quaternionic Bochner identity valid for all finite-action
-   `SU(2)` fields on `ℤ⁴` without smallness assumptions, a self-contained Knothe–Rosenblatt
-   optimal-transport lattice `ℓ³` Gagliardo–Nirenberg inequality with rational leading constant
-   `1001 / 12500 = 0.08008`, an intermediate-curvature determinant exclusion inequality valid for
-   all non-pure-gauge stationary `SU(2)` fields with `sup_p |1 - U_p|_ℍ < 1` (forcing
-   `12 π² / 11 < S_def(U)` across all triple-product-free `𝒯(U) ≤ 0` stationary fields up to
-   `|1 - U_p|_ℍ ≤ 6 / 25`), and an unconditional non-Abelian small-curvature action gap
-   `12 π² / 11 < S_def(U)` for all non-pure-gauge stationary `SU(2)` fields with
-   `|1 - U_p|_ℍ ≤ 1 / 290` (`d_p(U) ≤ 1 / 168200`).
+5. **Exact 16-Sign Quaternionic Bochner Identity and Determinant-Controlled Curvature Exclusion on
+   `ℤ⁴` (`Claim.quaternionicBochnerAndDeterminantExclusionGapSU2`)**:
+   Establishes an exact all-amplitude 16-sign-averaged quaternionic Bochner identity valid for
+   every finite-action `SU(2)` link configuration on `ℤ⁴` without stationarity or smallness
+   assumptions, and combines it with the discrete Gaussian Knothe–Rosenblatt `ℓ³`
+   Gagliardo–Nirenberg bound (`c_GN < 3903 / 50000`) to prove the sign-consistent determinant
+   ratio bound
+   `1 ≤ (√(32 / 3) η(U) + 3 √6 b) ((3903 / 50000) √(2 S_def(U)) + (√6 / 2) b)`
+   (where `η(U) = max(0, -𝒯(U)) / (√(32 / 3) 𝒜(U)) ∈ [0, 1]` reflects the negative triple
+   determinant `𝒯(U) < 0` of continuum self-dual/anti-self-dual curvature). In particular, any
+   hypothetical non-pure-gauge stationary `SU(2)` field on `ℤ⁴` with `0 ≤ 𝒯(U)` and
+   `∀ p, |I₂ - U_p|_ℍ ≤ 21 / 100` (`d_p(U) ≤ 441 / 20000`) satisfies `12 π² / 11 < S_def(U)`
+   (again disclosing that the sub-threshold small/intermediate-curvature stationary class on `ℤ⁴`
+   may be empty).
 
 ## Literature Context and Mathematical Delta
-- **Continuum untwisted `T⁴` non-existence and `S⁴` equivariant Yang–Mills saddles vs. Pillar 1**:
+- **Untwisted `T⁴` instanton non-existence, Wilson cooling shrinkage, and `Spin(4)` critical points**:
   On a continuum untwisted periodic 4-torus `T⁴`, **P. J. Braam and P. van Baal**, *Nahm's
-  transformation for instantons*, Commun. Math. Phys. **122**, 267–280 (1989) show that no smooth
-  charge-one self-dual instanton exists (unit-charge minimizing sequences shrink to a point). On
-  the unimproved Wilson lattice, **M. García Pérez, A. González-Arroyo, J. Snippe, and
-  P. van Baal**, *Instantons from over-improved cooling*, Nucl. Phys. B **413**, 535–552 (1994)
-  (`arXiv:hep-lat/9309009`, Eq. (19) at `ε = 1`) show that smooth discretized instantons of scale
-  `ρ ≫ a` have Wilson defect action `2 π² {1 - (1/5)(a/ρ)² + …} < 2 π²` and shrink under cooling
-  toward lattice-scale defects studied numerically by **M. Kremer, A. S. Kronfeld, M. L. Laursen,
-  G. Schierholz, C. Schleiermacher, and U.-J. Wiese**, Nucl. Phys. B **305**, 109–125 (1988),
-  **D. J. R. Pugh and M. Teper**, Phys. Lett. B **224**, 159–165 (1989), **M. Göckeler et al.**,
-  Phys. Lett. B **233**, 192–196 (1989), and **T. DeGrand, A. Hasenfratz, and D. Zhu**, Nucl.
-  Phys. B **475**, 321–338 (1996) (`arXiv:hep-lat/9603015`). Continuum equivariant non-self-dual
-  critical points on `S⁴` (**L. Sadun and J. Segert**, Commun. Math. Phys. **145**, 363–391 (1992);
-  **G. Bor**, Commun. Math. Phys. **145**, 393–410 (1992); **T. Parker**, Invent. Math. **107**,
-  397–429 (1992)) rely on higher topological/equivariant sectors above `2 π²`. Pillar 1 proves for
-  the first time that lattice `O((a/ρ)²)` energy lowering combines with a site-centered order-192
-  `Spin(4)` holonomy obstruction (`-I₂` vs. `+I₂` on even tori; odd-degree `2 π²` escape barrier
-  on `ℤ⁴`) to trap an **exact**, genuinely non-Abelian, strictly aligned (`D_e < 4.25 < 6`,
-  `d_p < 1`) stationary `SU(2)` critical point strictly **below** `2 π²` (`S_def < 16.9967`) on
-  both untwisted even 4-tori and `ℤ⁴`. Unlike the Abelian `S_def = 12`, `δ_max = 2` single-link
-  center-flip fluxon in `TruthMines.Results.YangMills4DStationaryGap` Clause 1, this solution is
-  genuinely non-Abelian and stays strictly away from the `SU(2)` cut locus `-I₂` on every face.
-- **All-amplitude Abelian/Cartan gap, `ℝP²` `ℓ⁴` torsion, and quaternionic Bochner bounds**:
-  Prior continuum and discrete stationary Yang–Mills gap results (**J.-P. Bourguignon and
-  H. B. Lawson**, Commun. Math. Phys. **79**, 189–230 (1981); **P. M. N. Feehan**, Adv. Math.
-  **296**, 55–84 (2016); **M. J. Gursky, C. L. Kelleher, and J. Streets**, Commun. Math. Phys.
-  **361**, 1155–1167 (2018); **B. Yates**, Zenodo preprints `doi:10.5281/zenodo.25556265`,
-  `doi:10.5281/zenodo.25552076`, `doi:10.5281/zenodo.25561251`, `doi:10.5281/zenodo.25552228`;
-  **L. Eriksson**, `doi:10.5281/zenodo.25245361`; and `YangMills4DStationaryGap` Clauses 2–5)
-  require either small pointwise curvature, small global critical norm, or `d = 3` finite Morse
-  index. Pillar 2 eliminates **all** pointwise defect hypotheses across the entire Abelian /
-  commuting-holonomy sector (`S_def > 54 / 5 > 12 π² / 11`) and forces uniform scale-critical
-  `ℝP²` non-commutativity `(∑_e τ_e⁴)^{1/4} > 1 / 50` on every sub-threshold stationary candidate,
-  while Pillar 3 gives an exact all-amplitude quaternionic Bochner identity, a certificate-free
-  optimal-transport lattice `ℓ³` Gagliardo–Nirenberg constant `1001 / 12500`, intermediate-defect
-  determinant exclusion up to `|1 - U_p|_ℍ ≤ 6 / 25`, and an improved unconditional non-Abelian
-  small-curvature threshold `|1 - U_p|_ℍ ≤ 1 / 290`. All results concern deterministic classical
-  critical points of the Wilson action rather than quantum Gibbs spectral gaps.
+  transformation for instantons*, Commun. Math. Phys. **122**, 267–280 (1989) prove that no smooth
+  charge-one self-dual instanton exists. On the unimproved Wilson lattice, **M. García Pérez,
+  A. González-Arroyo, J. Snippe, and P. van Baal**, *Instantons from over-improved cooling*,
+  Nucl. Phys. B **413**, 535–552 (1994) (`arXiv:hep-lat/9309009`, Eq. (19) at `ε = 1`) show that
+  smooth discretized instantons of scale `ρ ≫ a` have Wilson defect action
+  `2 π² {1 - (1/5)(a/ρ)² + …} < 2 π²` and lose local stability (shrinking under relaxation toward
+  lattice-scale configurations studied numerically by **M. Kremer et al.**, Nucl. Phys. B **305**,
+  109–125 (1988); **D. J. R. Pugh and M. Teper**, Phys. Lett. B **224**, 159–165 (1989);
+  **M. Göckeler et al.**, Phys. Lett. B **233**, 192–196 (1989); and **T. DeGrand, A. Hasenfratz,
+  and D. Zhu**, Nucl. Phys. B **475**, 321–338 (1996), `arXiv:hep-lat/9603015`). Continuum
+  equivariant non-self-dual saddles on `S⁴` (**L. Sadun and J. Segert**, Commun. Math. Phys.
+  **145**, 363–391 (1992); **G. Bor**, Commun. Math. Phys. **145**, 393–410 (1992); **T. Parker**,
+  Invent. Math. **107**, 397–429 (1992)) occur strictly above `2 π²`, while in `d = 3`,
+  **B. Yates** (`https://zenodo.org/records/25555451`, Dec 2026) classifies finite-index stationary
+  `SU(2)` fields on `ℤ³` whose holonomy reduces to central `±I₂` links in a suitable gauge.
+  Claims 1 and 2 establish exact, genuinely non-Abelian (`¬ IsAbelianGaugeReducible`), cut-locus-free
+  (`d_p < 1`), strictly aligned (`D_e < 6`) stationary `SU(2)` Wilson critical points strictly
+  below `2 π²` in four dimensions (where equivariant minimization produces a critical point that
+  may be an unstable saddle in non-equivariant directions, consistent with cooling instability).
+- **All-amplitude Abelian / Cartan stationary gap, `ℝP²` torsion, and quaternionic Bochner bounds**:
+  **V. K. Mitrjushkin**, *Classical solutions on lattices and abelian dominance*, Phys. Lett. B
+  **495**, 211–217 (2000) (`arXiv:hep-lat/0002027`, §2) studies periodic Abelian lattice monopole
+  solutions governed by the discrete `sin θ` stationarity equation, while prior continuum and
+  lattice stationary Yang–Mills gap theorems (**J.-P. Bourguignon and H. B. Lawson**, Commun. Math.
+  Phys. **79**, 189–230 (1981); **P. M. N. Feehan**, Adv. Math. **296**, 55–84 (2016);
+  **M. J. Gursky, C. L. Kelleher, and J. Streets**, Commun. Math. Phys. **361**, 1155–1167 (2018);
+  **B. Yates**, Zenodo `25556265`, `25552076`, `25561251`, `25552228`; **L. Eriksson**, Zenodo
+  `25245361`; and `YangMills4DStationaryGap` Clauses 2–5) require pointwise small curvature, small
+  global critical norm, or `d = 3` finite index. Claim 3 removes all pointwise defect restrictions
+  across the entire Abelian-reducible sector on `ℤ⁴` (`S_def > 54 / 5`, approached by the `S_def = 12`
+  center-flip fluxon), Claim 4 forces uniform scale-critical `ℝP²` non-commutativity on any
+  sub-`12 π² / 11` stationary candidate, and Claim 5 provides an all-amplitude quaternionic
+  Bochner identity and intermediate-curvature determinant exclusion up to `|I₂ - U_p|_ℍ ≤ 21 / 100`.
+  All results concern deterministic classical critical points of the Wilson action rather than
+  quantum Gibbs spectral gaps.
 -/
 
 @[expose] public section
@@ -117,16 +129,16 @@ open scoped BigOperators Matrix
 noncomputable def quatMatRe (A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   A.trace.re / 2
 
-/-- Normalized real Euclidean inner product `Re(tr(Aᴴ B)) / 2` on `2 × 2` complex matrices,
-agreeing with the standard quaternion inner product on `SU(2) ⊂ ℍ ⊂ M₂(ℂ)`. -/
+/-- Normalized real Frobenius / quaternion inner product `Re(tr(A Bᴴ)) / 2` on `2 × 2` complex
+matrices, matching `SU(2) ⊂ ℍ ⊂ M₂(ℂ)`. -/
 noncomputable def quatMatInner (A B : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
-  ((A.conjTranspose * B).trace.re) / 2
+  ((A * B.conjTranspose).trace.re) / 2
 
-/-- Normalized squared Euclidean norm `Re(tr(Aᴴ A)) / 2` on `2 × 2` complex matrices. -/
+/-- Normalized squared Euclidean norm `Re(tr(A Aᴴ)) / 2` on `2 × 2` complex matrices. -/
 noncomputable def quatMatNormSq (A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   quatMatInner A A
 
-/-- Normalized Euclidean norm `√(Re(tr(Aᴴ A)) / 2)` on `2 × 2` complex matrices, matching the
+/-- Normalized Euclidean norm `√(Re(tr(A Aᴴ)) / 2)` on `2 × 2` complex matrices, matching the
 quaternion modulus `|q|_ℍ` on `ℍ ⊂ M₂(ℂ)`. -/
 noncomputable def quatMatNorm (A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   Real.sqrt (quatMatNormSq A)
@@ -142,7 +154,8 @@ def IsUnitImaginaryQuatMat (X : Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
   X.conjTranspose = -X ∧ X.trace = 0 ∧ quatMatNormSq X = 1
 
 /-- Coordinate-free scalar triple product `det(X₁, X₂, X₃) = -Re_ℍ(X₁ X₂ X₃)` for pure imaginary
-quaternions `X₁, X₂, X₃ ∈ 𝔰𝔲(2) ⊂ M₂(ℂ)`. -/
+quaternions `X₁, X₂, X₃ ∈ 𝔰𝔲(2) ⊂ M₂(ℂ)` (taking the value `+1` on the right-handed basis
+`(i σ₃, i σ₂, i σ₁)` and `< 0` on continuum self-dual and anti-self-dual `SU(2)` curvatures). -/
 noncomputable def su2TripleDet (X₁ X₂ X₃ : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   -quatMatRe (X₁ * X₂ * X₃)
 
@@ -169,9 +182,7 @@ noncomputable def plaquetteChordZ4 (U : LinkField (SUN 2)) (p : PlaquetteZ4) : �
   quatMatNorm (1 - (plaquetteHolonomyZ4 U p).1)
 
 /-- Gauge reducibility to an Abelian (Cartan torus) subgroup on `ℤ⁴`: there exists a local `SU(N)`
-gauge transformation `g` after which all link matrices commute pairwise. For `N = 2`, this is
-equivalent to gauge equivalence to the diagonal maximal torus `U(1) ⊂ SU(2)` and to pairwise
-commutativity of all based loop holonomies at the origin. -/
+gauge transformation `g` after which all link matrices commute pairwise. -/
 def IsAbelianGaugeReducibleZ4 {N : ℕ} (U : LinkField (SUN N)) : Prop :=
   ∃ g : SiteZ4 → SUN N, ∀ e₁ e₂ : LinkZ4,
     gaugeTransformZ4 g U e₁ * gaugeTransformZ4 g U e₂ =
@@ -319,7 +330,8 @@ noncomputable def bochnerCubicMomentZ4 (U : LinkField (SUN 2)) : ℝ :=
   (1 / 16 : ℝ) * ∑ s : AxisSign4D, ∑' x : SiteZ4, vertexCurvatureNormZ4 U s x ^ 3
 
 /-- 16-sign-averaged determinant triple-product functional
-`𝒯(U) = 12 𝔼_s ∑'_{x ∈ ℤ⁴} ∑_{i < j < k} det(Im_ℍ P_{i j}^s, Im_ℍ P_{j k}^s, Im_ℍ P_{k i}^s)`. -/
+`𝒯(U) = 12 𝔼_s ∑'_{x ∈ ℤ⁴} ∑_{i < j < k} det(Im_ℍ P_{i j}^s, Im_ℍ P_{j k}^s, Im_ℍ P_{k i}^s)`.
+Under `B_r = d_r I₂ - X_r`, `-12 Re_ℍ(B₁ B₂ B₃)` contributes `-𝒯(U)` to the Bochner RHS. -/
 noncomputable def bochnerTripleDetFunctionalZ4 (U : LinkField (SUN 2)) : ℝ :=
   (12 / 16 : ℝ) * ∑ s : AxisSign4D, ∑' x : SiteZ4, ∑ t : AxisTriple4D,
     su2TripleDet
@@ -327,113 +339,93 @@ noncomputable def bochnerTripleDetFunctionalZ4 (U : LinkField (SUN 2)) : ℝ :=
       (quatMatIm (signedPlaquetteHolonomyZ4 U s x t.1.2.1 t.1.2.2).1)
       (quatMatIm (signedPlaquetteHolonomyZ4 U s x t.1.2.2 t.1.1).1)
 
-/-- Normalized gauge-invariant determinant ratio
-`η(U) = max(0, 𝒯(U)) / (√(32 / 3) · 𝒜(U)) ∈ [0, 1]` on non-flat finite-action `SU(2)` fields. -/
+/-- Sign-consistent normalized gauge-invariant determinant ratio
+`η(U) = max(0, -𝒯(U)) / (√(32 / 3) · 𝒜(U)) ∈ [0, 1]` on non-flat finite-action `SU(2)` fields. -/
 noncomputable def bochnerDetRatioZ4 (U : LinkField (SUN 2)) : ℝ :=
-  max 0 (bochnerTripleDetFunctionalZ4 U) /
+  max 0 (-bochnerTripleDetFunctionalZ4 U) /
     (Real.sqrt (32 / 3 : ℝ) * bochnerCubicMomentZ4 U)
 
 /-! ## Section 4: Flagship Claims -/
 
-/-- **Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian Stationary `SU(2)`
-Lattice Instantons on `ℤ⁴` and Even Periodic Four-Tori `(ℤ / L ℤ)⁴`**:
-1. *(Infinite lattice `ℤ⁴`)*: There exists an exact stationary, non-pure-gauge, genuinely
-   non-Abelian (`¬ IsAbelianGaugeReducibleZ4 U`) finite-action `SU(2)` link configuration `U` on
-   `ℤ⁴` satisfying `0 < S_def(U) < 169967 / 10000` (and `S_def(U) < 2 * π ^ 2`), strict link
-   alignment `∀ e, D_e(U) ≤ S_def(U) / 4` (hence `D_e(U) < 17 / 4 < 6`), and cut-locus avoidance
-   `∀ p, d_p(U) ≤ S_def(U) / 24` (hence `d_p(U) < 1`).
-2. *(All even periodic 4-tori `L ≥ 4` via closed-form three-shell trial upper bound)*: For every
-   even `L ≥ 4`, `(ℤ / L ℤ)⁴` admits an exact stationary, non-pure-gauge, genuinely non-Abelian
-   (`¬ IsAbelianGaugeReducibleTorus4D U`) `SU(2)` configuration `U` satisfying
-   `0 < S_def(U) < 371 / 20` (and `S_def(U) < 2 * π ^ 2`), `∀ e, D_e(U) ≤ S_def(U) / 4`, and
-   `∀ p, d_p(U) ≤ S_def(U) / 24`.
-3. *(Large even periodic 4-tori `(ℤ / L ℤ)⁴` at the `< 16.9967` threshold)*: There exists `L₀ ≥ 4`
-   such that for every even `L ≥ L₀`, `(ℤ / L ℤ)⁴` admits an exact stationary, non-pure-gauge,
-   genuinely non-Abelian `SU(2)` configuration `U` satisfying `0 < S_def(U) < 169967 / 10000`,
-   `∀ e, D_e(U) ≤ S_def(U) / 4`, and `∀ p, d_p(U) ≤ S_def(U) / 24`. -/
-def Claim.nonAbelianAlignedStationaryInstantonExistenceSU2 : Prop :=
-  (∃ U : LinkField (SUN 2),
-      IsStationaryWilsonZ4 U ∧
-      ¬ IsPureGaugeZ4 U ∧
-      ¬ IsAbelianGaugeReducibleZ4 U ∧
-      0 < wilsonDefectActionZ4 U ∧
-      wilsonDefectActionZ4 U < 169967 / 10000 ∧
-      wilsonDefectActionZ4 U < 2 * Real.pi ^ 2 ∧
-      (∀ e : LinkZ4, linkDefectSumZ4 U e ≤ wilsonDefectActionZ4 U / 4) ∧
-      (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ wilsonDefectActionZ4 U / 24)) ∧
-  (∀ (L : ℕ) [NeZero L],
-      4 ≤ L → Even L →
-      ∃ U : GaugeConfig 2 (isoTorus4D L),
-        IsStationaryWilsonTorus4D U ∧
-        ¬ IsPureGaugeTorus4D U ∧
-        ¬ IsAbelianGaugeReducibleTorus4D U ∧
-        0 < wilsonDefectActionTorus4D U ∧
-        wilsonDefectActionTorus4D U < 371 / 20 ∧
-        wilsonDefectActionTorus4D U < 2 * Real.pi ^ 2 ∧
-        (∀ e : Link4D (isoTorus4D L),
-          linkDefectSumTorus4D U e ≤ wilsonDefectActionTorus4D U / 4) ∧
-        (∀ p : Plaquette4D (isoTorus4D L),
-          plaquetteDefectTorus4D U p ≤ wilsonDefectActionTorus4D U / 24)) ∧
-  (∃ L₀ : ℕ, 4 ≤ L₀ ∧
-      ∀ (L : ℕ) [NeZero L],
-        L₀ ≤ L → Even L →
-        ∃ U : GaugeConfig 2 (isoTorus4D L),
-          IsStationaryWilsonTorus4D U ∧
-          ¬ IsPureGaugeTorus4D U ∧
-          ¬ IsAbelianGaugeReducibleTorus4D U ∧
-          0 < wilsonDefectActionTorus4D U ∧
-          wilsonDefectActionTorus4D U < 169967 / 10000 ∧
-          (∀ e : Link4D (isoTorus4D L),
-            linkDefectSumTorus4D U e ≤ wilsonDefectActionTorus4D U / 4) ∧
-          (∀ p : Plaquette4D (isoTorus4D L),
-            plaquetteDefectTorus4D U p ≤ wilsonDefectActionTorus4D U / 24))
+/-- **Even-Torus Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian Stationary
+`SU(2)` Wilson Critical Points on `(ℤ / L ℤ)⁴`**:
+For every even `L ≥ 4`, the untwisted periodic 4-torus `(ℤ / L ℤ)⁴` admits an exact stationary,
+non-pure-gauge, genuinely non-Abelian (`¬ IsAbelianGaugeReducibleTorus4D U`) `SU(2)` configuration
+`U` satisfying `0 < S_def(U) < 371 / 20` (hence `< 2 π²`), strict link alignment
+`∀ e, D_e(U) ≤ S_def(U) / 4` (`< 6`), and cut-locus avoidance `∀ p, d_p(U) ≤ S_def(U) / 24`
+(`< 1`). -/
+def Claim.evenTorusNonAbelianAlignedStationaryCriticalPointSU2 : Prop :=
+  ∀ (L : ℕ) [NeZero L],
+    4 ≤ L → Even L →
+    ∃ U : GaugeConfig 2 (isoTorus4D L),
+      IsStationaryWilsonTorus4D U ∧
+      ¬ IsPureGaugeTorus4D U ∧
+      ¬ IsAbelianGaugeReducibleTorus4D U ∧
+      0 < wilsonDefectActionTorus4D U ∧
+      wilsonDefectActionTorus4D U < 371 / 20 ∧
+      (∀ e : Link4D (isoTorus4D L),
+        linkDefectSumTorus4D U e ≤ wilsonDefectActionTorus4D U / 4) ∧
+      (∀ p : Plaquette4D (isoTorus4D L),
+        plaquetteDefectTorus4D U p ≤ wilsonDefectActionTorus4D U / 24)
 
-/-- **All-Amplitude Cartan Stationary Action Gap (`S_def > 54 / 5 > 12 π² / 11`) and Scale-Critical
-`ℝP²` Adjoint-Line `ℓ⁴` Torsion Lower Bound on `ℤ⁴`**:
-1. *(Unconditional all-amplitude Abelian / Cartan stationary action gap)*: Every non-pure-gauge
-   finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` that is gauge-reducible to an
-   Abelian subgroup (`IsAbelianGaugeReducibleZ4 U`, with zero pointwise plaquette-defect cap)
-   satisfies `54 / 5 < wilsonDefectActionZ4 U` and `12 * π ^ 2 / 11 < wilsonDefectActionZ4 U`.
-2. *(Scale-critical `ℝP²` adjoint-line `ℓ⁴` torsion lower bound)*: For every non-pure-gauge
-   finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` with
-   `wilsonDefectActionZ4 U ≤ 12 * π ^ 2 / 11` and every sitewise unit adjoint field
-   `L : SiteZ4 → S(𝔰𝔲(2))`, if `e ↦ τ_L(U, e) ^ 4` is summable on `LinkZ4`, then
-   `(1 / 50) ^ 4 < ∑' e : LinkZ4, adjointLineAngleZ4 U L e ^ 4`. -/
-def Claim.allAmplitudeCartanStationaryGapAndAdjointLineTorsionSU2 : Prop :=
-  (∀ U : LinkField (SUN 2),
-      IsStationaryWilsonZ4 U →
-      IsAbelianGaugeReducibleZ4 U →
-      ¬ IsPureGaugeZ4 U →
-      (54 / 5 : ℝ) < wilsonDefectActionZ4 U ∧
-        12 * Real.pi ^ 2 / 11 < wilsonDefectActionZ4 U) ∧
-  (∀ (U : LinkField (SUN 2)) (L : SiteZ4 → Matrix (Fin 2) (Fin 2) ℂ),
-      IsStationaryWilsonZ4 U →
-      ¬ IsPureGaugeZ4 U →
-      wilsonDefectActionZ4 U ≤ 12 * Real.pi ^ 2 / 11 →
-      (∀ x : SiteZ4, IsUnitImaginaryQuatMat (L x)) →
-      Summable (fun e : LinkZ4 => adjointLineAngleZ4 U L e ^ 4) →
-      (1 / 50 : ℝ) ^ 4 < ∑' e : LinkZ4, adjointLineAngleZ4 U L e ^ 4)
+/-- **Infinite-Lattice `ℤ⁴` Existence of Strictly Aligned, Cut-Locus-Free, Genuinely Non-Abelian
+Stationary `SU(2)` Wilson Critical Points**:
+There exists an exact stationary, non-pure-gauge, genuinely non-Abelian
+(`¬ IsAbelianGaugeReducibleZ4 U`) finite-action `SU(2)` link configuration `U` on `ℤ⁴` satisfying
+`0 < S_def(U) < 169967 / 10000` (hence `< 2 π²`), strict link alignment
+`∀ e, D_e(U) ≤ S_def(U) / 4` (`< 17 / 4 < 6`), and cut-locus avoidance
+`∀ p, d_p(U) ≤ S_def(U) / 24` (`< 1`). -/
+def Claim.z4NonAbelianAlignedStationaryCriticalPointSU2 : Prop :=
+  ∃ U : LinkField (SUN 2),
+    IsStationaryWilsonZ4 U ∧
+    ¬ IsPureGaugeZ4 U ∧
+    ¬ IsAbelianGaugeReducibleZ4 U ∧
+    0 < wilsonDefectActionZ4 U ∧
+    wilsonDefectActionZ4 U < 169967 / 10000 ∧
+    (∀ e : LinkZ4, linkDefectSumZ4 U e ≤ wilsonDefectActionZ4 U / 4) ∧
+    (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ wilsonDefectActionZ4 U / 24)
 
-/-- **Exact 16-Sign Quaternionic Bochner Identity, Self-Contained Lattice `ℓ³` Gagliardo–Nirenberg
-Inequality (`1001 / 12500`), and Quantitative Intermediate/Small-Curvature Action Gaps on `ℤ⁴`**:
+/-- **All-Amplitude Cartan Stationary Action Gap (`S_def > 54 / 5`) on `ℤ⁴`**:
+Every non-pure-gauge finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` that is
+gauge-reducible to an Abelian subgroup (`IsAbelianGaugeReducibleZ4 U`, with zero pointwise
+plaquette-defect cap) satisfies `(54 / 5 : ℝ) < wilsonDefectActionZ4 U` (and therefore
+`12 * π ^ 2 / 11 < wilsonDefectActionZ4 U`). -/
+def Claim.allAmplitudeCartanStationaryActionGapSU2 : Prop :=
+  ∀ U : LinkField (SUN 2),
+    IsStationaryWilsonZ4 U →
+    IsAbelianGaugeReducibleZ4 U →
+    ¬ IsPureGaugeZ4 U →
+    (54 / 5 : ℝ) < wilsonDefectActionZ4 U
+
+/-- **Scale-Critical `ℝP²` Adjoint-Line `ℓ⁴` Torsion Lower Bound on Sub-Threshold Stationary
+`SU(2)` Fields on `ℤ⁴`**:
+For every hypothetical non-pure-gauge finite-action stationary `SU(2)` link configuration `U` on
+`ℤ⁴` with `wilsonDefectActionZ4 U ≤ 12 * π ^ 2 / 11` (a class that may be empty) and every
+sitewise unit adjoint field `L : SiteZ4 → S(𝔰𝔲(2))`, if `e ↦ τ_L(U, e) ^ 4` is summable on
+`LinkZ4`, then `(1 / 50) ^ 4 < ∑' e : LinkZ4, adjointLineAngleZ4 U L e ^ 4`. -/
+def Claim.subThresholdAdjointLineL4TorsionLowerBoundSU2 : Prop :=
+  ∀ (U : LinkField (SUN 2)) (L : SiteZ4 → Matrix (Fin 2) (Fin 2) ℂ),
+    IsStationaryWilsonZ4 U →
+    ¬ IsPureGaugeZ4 U →
+    wilsonDefectActionZ4 U ≤ 12 * Real.pi ^ 2 / 11 →
+    (∀ x : SiteZ4, IsUnitImaginaryQuatMat (L x)) →
+    Summable (fun e : LinkZ4 => adjointLineAngleZ4 U L e ^ 4) →
+    (1 / 50 : ℝ) ^ 4 < ∑' e : LinkZ4, adjointLineAngleZ4 U L e ^ 4
+
+/-- **Exact 16-Sign Quaternionic Bochner Identity and Sign-Consistent Determinant-Controlled
+Intermediate-Curvature Action Gap on `ℤ⁴`**:
 1. *(Exact 16-sign quaternionic Bochner identity)*: For every finite-action `SU(2)` link
    configuration `U` on `ℤ⁴` (with no stationarity or smallness hypothesis), all three infinite
    series converge and satisfy
    `𝔼_s ∑_{i < j, k} ‖∂_k^s F_{i j}^s‖₂² = ∑_e (D_e² + |J_e|_ℍ²) - 12 𝔼_s ∑_x ∑_{i < j < k} Re_ℍ(B_{i j}^s B_{j k}^s B_{k i}^s)`.
-2. *(Self-contained optimal-transport lattice `ℓ³` Gagliardo–Nirenberg inequality)*: For every
-   nonnegative `h ∈ ℓ²(ℤ⁴)`, `h ∈ ℓ³(ℤ⁴)` and
-   `∑'_x h(x)³ ≤ ((1001 / 12500) ‖h‖₂ + (1 / 2) ‖h‖_∞) ∑'_{x, i} (h(x + e_i) - h(x))²`.
-3. *(Intermediate-curvature determinant exclusion up to `|I₂ - U_p|_ℍ ≤ 6 / 25`)*: Every
-   non-pure-gauge stationary `SU(2)` field `U` on `ℤ⁴` bounded away from the equator by
-   `b < 1` (`∀ p, |I₂ - U_p|_ℍ ≤ b`) satisfies `0 < 𝒜(U)`, `0 ≤ η(U) ≤ 1`, and
-   `1 - b² ≤ (√(32 / 3) η(U) + (7 / 3) √6 b) ((1001 / 12500) √(2 S_def(U)) + (√6 / 2) b)`; in
-   particular, if `𝒯(U) ≤ 0` and `∀ p, |I₂ - U_p|_ℍ ≤ 6 / 25`, then
-   `12 * π ^ 2 / 11 < wilsonDefectActionZ4 U`.
-4. *(Unconditional non-Abelian small-curvature action gap at `|I₂ - U_p|_ℍ ≤ 1 / 290`)*: Every
-   non-pure-gauge stationary `SU(2)` field `U` on `ℤ⁴` with `∀ p, |I₂ - U_p|_ℍ ≤ 1 / 290`
-   (equivalently `plaquetteDefectZ4 U p ≤ 1 / 168200`) satisfies
-   `12 * π ^ 2 / 11 < wilsonDefectActionZ4 U`. -/
-def Claim.quaternionicBochnerLatticeGNAndCurvatureActionGapSU2 : Prop :=
+2. *(Sign-consistent determinant ratio bound and exclusion up to `|I₂ - U_p|_ℍ ≤ 21 / 100`)*:
+   Every hypothetical non-pure-gauge stationary `SU(2)` field `U` on `ℤ⁴` with
+   `∀ p, |I₂ - U_p|_ℍ ≤ b` satisfies `0 < 𝒜(U)`, `0 ≤ η(U) ≤ 1`, and
+   `1 ≤ (√(32 / 3) η(U) + 3 √6 b) ((3903 / 50000) √(2 S_def(U)) + (√6 / 2) b)`; in particular, if
+   `0 ≤ 𝒯(U)` and `∀ p, |I₂ - U_p|_ℍ ≤ 21 / 100`, then `12 * π ^ 2 / 11 < wilsonDefectActionZ4 U`
+   (noting that the sub-threshold small/intermediate-curvature stationary class on `ℤ⁴` may be
+   empty). -/
+def Claim.quaternionicBochnerAndDeterminantExclusionGapSU2 : Prop :=
   (∀ U : LinkField (SUN 2),
       HasFiniteWilsonActionZ4 U →
       (∀ (s : AxisSign4D) (p : PlanePair4D) (k : Fin 4),
@@ -453,37 +445,22 @@ def Claim.quaternionicBochnerLatticeGNAndCurvatureActionGapSU2 : Prop :=
           quatMatRe (signedPlaquetteDefectMatZ4 U s x t.1.1 t.1.2.1 *
             signedPlaquetteDefectMatZ4 U s x t.1.2.1 t.1.2.2 *
             signedPlaquetteDefectMatZ4 U s x t.1.2.2 t.1.1)) ∧
-  (∀ h : SiteZ4 → ℝ,
-      (∀ x : SiteZ4, 0 ≤ h x) →
-      Summable (fun x : SiteZ4 => h x ^ 2) →
-      Summable (fun x : SiteZ4 => h x ^ 3) ∧
-        (∑' x : SiteZ4, h x ^ 3) ≤
-          ((1001 / 12500 : ℝ) * Real.sqrt (∑' x : SiteZ4, h x ^ 2) +
-            (1 / 2 : ℝ) * (⨆ x : SiteZ4, h x)) *
-          (∑' x : SiteZ4, ∑ i : Fin 4, (h (shiftSiteZ4 x i) - h x) ^ 2)) ∧
-  ((∀ (U : LinkField (SUN 2)) (b : ℝ),
+  (∀ (U : LinkField (SUN 2)) (b : ℝ),
       IsStationaryWilsonZ4 U →
       ¬ IsPureGaugeZ4 U →
-      b < 1 →
       (∀ p : PlaquetteZ4, plaquetteChordZ4 U p ≤ b) →
       0 < bochnerCubicMomentZ4 U ∧
         0 ≤ bochnerDetRatioZ4 U ∧
         bochnerDetRatioZ4 U ≤ 1 ∧
-        1 - b ^ 2 ≤
-          (Real.sqrt (32 / 3 : ℝ) * bochnerDetRatioZ4 U +
-              (7 / 3 : ℝ) * Real.sqrt 6 * b) *
-            ((1001 / 12500 : ℝ) * Real.sqrt (2 * wilsonDefectActionZ4 U) +
+        (1 : ℝ) ≤
+          (Real.sqrt (32 / 3 : ℝ) * bochnerDetRatioZ4 U + 3 * Real.sqrt 6 * b) *
+            ((3903 / 50000 : ℝ) * Real.sqrt (2 * wilsonDefectActionZ4 U) +
               (Real.sqrt 6 / 2) * b)) ∧
-    (∀ U : LinkField (SUN 2),
-      IsStationaryWilsonZ4 U →
-      ¬ IsPureGaugeZ4 U →
-      bochnerTripleDetFunctionalZ4 U ≤ 0 →
-      (∀ p : PlaquetteZ4, plaquetteChordZ4 U p ≤ 6 / 25) →
-      12 * Real.pi ^ 2 / 11 < wilsonDefectActionZ4 U)) ∧
   (∀ U : LinkField (SUN 2),
       IsStationaryWilsonZ4 U →
       ¬ IsPureGaugeZ4 U →
-      (∀ p : PlaquetteZ4, plaquetteChordZ4 U p ≤ 1 / 290) →
+      0 ≤ bochnerTripleDetFunctionalZ4 U →
+      (∀ p : PlaquetteZ4, plaquetteChordZ4 U p ≤ 21 / 100) →
       12 * Real.pi ^ 2 / 11 < wilsonDefectActionZ4 U)
 
 end TruthMines.Results.YangMills4DStationaryInstantonAndGap
