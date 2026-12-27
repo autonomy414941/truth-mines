@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: Apache-2.0
+-- SPDX-License-Identifier: MIT
 module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
