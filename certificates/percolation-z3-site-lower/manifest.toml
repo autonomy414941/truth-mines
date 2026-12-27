@@ -11,6 +11,14 @@ tier = "heavy"
 path = "certificate.txt"
 sha256 = "6f7c0dc02b394f8d6e7edd8d73e30a6cd742d34333e32e42b3663663fe8cbb99"
 
+[[claims.inputs]]
+path = "check_certificate.py"
+sha256 = "5c3dc992cd4f22b13206854ce868f1500364e4de38815d69108cc2f9475d5959"
+
+[[claims.inputs]]
+path = "replay_and_check.py"
+sha256 = "7855e5ea1ba994a977e065a4d6141111733e38bd1d8a5924395ac5b395fd33d0"
+
 [[claims.build]]
 name = "compile-verify"
 argv = [
@@ -96,6 +104,72 @@ expect_exit = 1
 expect_stdout_contains = ["does not match reference certificate"]
 
 [[claims.checks]]
+name = "replay-wrapper-stub-positive"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/stub-regenerated-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, sys; sys.stdout.write(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))",
+  "{family_dir}/certificate.txt",
+]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED: p_c^site(Z^3) > 0.277874"]
+
+[[claims.checks]]
+name = "replay-wrapper-nonzero-exit-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/failing-stub-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "raise SystemExit(7)",
+]
+timeout_seconds = 60
+expect_exit = 7
+
+[[claims.checks]]
 name = "length-17-p277850-full-positive"
 kind = "positive"
 argv = [
@@ -103,12 +177,27 @@ argv = [
   "-E",
   "-B",
   "-O",
-  "-c",
-  "import pathlib, subprocess, sys; verify_bin, regen_path, check_py, ref_cert = sys.argv[1:5]; p1 = subprocess.run([verify_bin, '17', '3', '277850', '8', '3', '6'], capture_output=True, text=True); sys.stdout.write(p1.stdout); sys.stderr.write(p1.stderr); pathlib.Path(regen_path).write_text(p1.stdout, encoding='utf-8'); raise SystemExit(p1.returncode) if p1.returncode != 0 else None; p2 = subprocess.run([sys.executable, '-E', '-B', '-O', check_py, regen_path, '--match-certificate', ref_cert, '--target-ppm', '277874', '--expected-orbits', '6454283451', '--expected-extensions', '861083848998']); raise SystemExit(p2.returncode)",
-  "{build_dir}/verify",
+  "{family_dir}/replay_and_check.py",
+  "--output",
   "{tmp_dir}/regenerated-certificate.txt",
-  "{family_dir}/check_certificate.py",
+  "--match-certificate",
   "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "42900",
+  "--",
+  "{build_dir}/verify",
+  "17",
+  "3",
+  "277850",
+  "8",
+  "3",
+  "6",
 ]
 timeout_seconds = 43200
 expect_exit = 0

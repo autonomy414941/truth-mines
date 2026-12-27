@@ -143,4 +143,5 @@ argv = [
   "{family_dir}/quadrilaterals-witnesses.jsonl",
 ]
 timeout_seconds = 600
+expect_exit = 2
 expect_stderr_contains = ["DIMACS hash differs"]

@@ -6,12 +6,13 @@ $$p_c^{\mathrm{site}}(\mathbb{Z}^3) > 0.277874.$$
 
 ## Proof outline
 
-The bound strengthens the finite geodesic-walk transfer criterion of
-[Ashton's 2026 submission](https://doi.org/10.5281/zenodo.23489793), which reports
-$p_c^{\mathrm{site}}(\mathbb{Z}^3) \ge 0.275908$ at length $L = 17$ using
-disjoint shortcuts. Here, intersecting length-2 and length-3 shortcuts are
-also combined into disjoint groups of at most 6 sites whose exact forbidding
-probabilities $Q_G(p)$ are evaluated over all $2^{|G|}$ site configurations.
+The bound strengthens the finite walk-transfer lower bound of
+[Ashton's 2026 submission](https://doi.org/10.5281/zenodo.23489793), which certifies
+$p_c^{\mathrm{site}}(\mathbb{Z}^3) \ge 0.275908$ via exhaustive enumeration of
+neighbour-avoiding walks of length $N = 16$. Here, at length $L = 17$,
+intersecting length-2 and length-3 shortcuts are combined into disjoint groups of
+at most 6 sites whose exact forbidding probabilities $Q_G(p)$ are evaluated over
+all $2^{|G|}$ site configurations.
 
 For each of the 30 two-step nonbacktracking incoming types $t$, deleting the
 predecessor sites and their neighbours (except the origin) defines a restricted
@@ -42,7 +43,10 @@ neighbourhood of $0.277874$).
 - `certificate.txt` — recorded output of `./verify 17 3 277850 16 3 6`
   (`6,454,283,451` orbit representatives, `861,083,848,998` full extensions).
 - `check_certificate.py` — exact Python integer checker verifying the 9×9
-  scaled row inequalities and upward monotonicity scaling from `certificate.txt`.
+  scaled row inequalities, upward monotonicity scaling, and `--match-certificate`
+  binding against `certificate.txt`.
+- `replay_and_check.py` — wrapper running the C++20 enumerator, saving its output,
+  and passing it to `check_certificate.py --match-certificate certificate.txt`.
 - `manifest.toml` — machine-readable verification manifest (`tier = "heavy"`).
 
 ## Independent verification
@@ -59,9 +63,15 @@ python3 -E -B -O check_certificate.py certificate.txt \
 # Negative check: 0.277875 fails strict contraction (exits 1)
 python3 -E -B -O check_certificate.py certificate.txt --target-ppm 277875
 
-# 2. Build and run the full C++20 enumerator (multi-hour heavy computation)
+# 2. Build and run the full C++20 enumerator and bind output to certificate.txt (multi-hour heavy computation)
 g++ -std=c++20 -O3 -pthread -Wall -Wextra verify.cpp -lgmpxx -lgmp -o /tmp/z3_verify
-/tmp/z3_verify 17 3 277850 8 3 6
+python3 -E -B -O replay_and_check.py \
+  --output /tmp/z3_regenerated.txt \
+  --match-certificate certificate.txt \
+  --target-ppm 277874 \
+  --expected-orbits 6454283451 \
+  --expected-extensions 861083848998 \
+  -- /tmp/z3_verify 17 3 277850 8 3 6
 
 # Negative check: length 14 at p = 0.277000 does not contract (exits 1)
 /tmp/z3_verify 14 3 277000 8 3 6

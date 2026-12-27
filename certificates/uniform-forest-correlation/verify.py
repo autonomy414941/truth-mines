@@ -427,6 +427,46 @@ def verify_witnesses(census, report, n, geng, biconnected_only, witnesses_only):
     print(f"least nonzero margin and its witness: {best}")
 
 
+def verify_replay_witness(act, exp, order, biconnected_only):
+    if not exp["witness_graph6"]:
+        for key in ("witness_graph6", "edge_e", "edge_f"):
+            require(act[key] == "", f"unexpected witness on zero-margin row edge={exp['edges']}: {act[key]}")
+        return
+    if (act["witness_graph6"], act["edge_e"], act["edge_f"]) == (
+        exp["witness_graph6"],
+        exp["edge_e"],
+        exp["edge_f"],
+    ):
+        return
+    record = act["witness_graph6"]
+    require(bool(record), f"missing regenerated witness on edge={exp['edges']}")
+    w_order, edges = read_graph6(record)
+    require(w_order == order, f"regenerated witness order mismatch: {w_order} != {order}")
+    require(len(edges) == int(exp["edges"]), f"regenerated witness edge count mismatch: {len(edges)} != {exp['edges']}")
+    if biconnected_only:
+        require(is_biconnected(order, edges), f"regenerated witness is not biconnected: {record}")
+    edge_indices = []
+    for key in ("edge_e", "edge_f"):
+        parts = act[key].split("-")
+        require(len(parts) == 2, f"malformed witness edge {key}={act[key]!r}")
+        edge = (int(parts[0]), int(parts[1]))
+        require(edge in edges, f"witness edge {edge} not in regenerated graph {record}")
+        edge_indices.append(edges.index(edge))
+    e, f = edge_indices
+    require(e != f, f"identical witness edges on regenerated row edge={exp['edges']}")
+    counts = witness_counts(order, edges, e, f)
+    total = sum(counts)
+    gap = counts[1] * counts[2] - counts[0] * counts[3]
+    require(
+        total == int(exp["witness_forests"]),
+        f"regenerated witness forest count mismatch on {record}: {total} != {exp['witness_forests']}",
+    )
+    require(
+        gap == int(exp["min_nonzero_margin"]),
+        f"regenerated witness margin mismatch on {record}: {gap} != {exp['min_nonzero_margin']}",
+    )
+
+
 def replay_full_census(census, expected_csv, order, geng, biconnected_only, workers):
     cmd = [census, str(order), "--workers", str(workers)]
     if biconnected_only:
@@ -444,8 +484,9 @@ def replay_full_census(census, expected_csv, order, geng, biconnected_only, work
         expected_rows = list(csv.DictReader(stream))
     require(len(actual_rows) == len(expected_rows), "row count mismatch against reference CSV")
     for act, exp in zip(actual_rows, expected_rows):
-        for key in ("edges", *METRICS, "min_nonzero_margin", "witness_forests", "witness_graph6", "edge_e", "edge_f"):
+        for key in ("edges", *METRICS, "min_nonzero_margin", "witness_forests"):
             require(act[key] == exp[key], f"census mismatch on edge={exp['edges']} {key}: {act[key]} != {exp[key]}")
+        verify_replay_witness(act, exp, order, biconnected_only)
     print(f"order {order}: full nauty+census replay matched {expected_csv.name}")
 
 

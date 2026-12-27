@@ -1,6 +1,6 @@
 # Pairwise Edge Correlation in Uniform Forests
 
-Computational verification that $\gamma_G(e, f) = \Pr(e \in F)\Pr(f \in F) - \Pr(e, f \in F) \ge 0$ for every simple graph $G$ on at most ten vertices (with equality iff no simple cycle contains both $e$ and $f$), together with series-substitution negative-coefficient bounds. Order 10 is enumerated over biconnected graphs only; non-biconnected 10-vertex graphs reduce by block factorization of uniform forests to blocks of order at most 9, covered by the complete order-9 census.
+Computational verification that $\gamma_G(e, f) = \Pr(e \in F)\Pr(f \in F) - \Pr(e, f \in F) \ge 0$ for every simple graph $G$ on at most ten vertices (with equality iff no simple cycle contains both $e$ and $f$), together with series-substitution negative-coefficient bounds on 21 selected marked graphs plus one length-12 coefficient. Order 10 is enumerated over biconnected graphs only; non-biconnected 10-vertex graphs reduce by block factorization of uniform forests to blocks of order at most 9 (smaller blocks are embedded by padding with isolated vertices), covered by the complete order-9 census.
 
 ## Claims
 

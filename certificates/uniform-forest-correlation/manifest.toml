@@ -1,10 +1,10 @@
 schema_version = 1
 family = "uniform-forest-correlation"
-description = "Negative pairwise edge correlation in uniform forests for all simple graphs up to ten vertices, plus series-substitution negative-coefficient bounds."
+description = "Negative pairwise edge correlation in uniform forests for all simple graphs up to ten vertices, plus series-substitution negative-coefficient bounds on 21 selected marked graphs and one length-12 coefficient."
 
 [[claims]]
 id = "series-and-census-witnesses"
-summary = "Verify series-substitution bounds, exact C++ census agreement on orders 1..5, Burnside counts on order 9, and all 34 order-9 and 36 order-10 minimum-gap witnesses."
+summary = "Verify series-substitution bounds on 21 selected marked graphs plus one length-12 coefficient, exact C++ census agreement on orders 1..5, Burnside counts on order 9, and all 34 order-9 and 36 order-10 minimum-gap witnesses."
 tier = "standard"
 
 [[claims.inputs]]
