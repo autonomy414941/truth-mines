@@ -56,8 +56,8 @@ theorem pair {L T R c : ℝ} (h0 : 0 ≤ L) (h4 : L ≤ 4) (hc : 0.98 ≤ c)
       linarith
 
 structure Routes (p o q e g r P O Q E G R f u v : ℝ) : Prop where
-  r1 : r^2 ≤ (f+2*o+0.002*q)^2
-  r2 : R^2 ≤ (f+2*O+0.002*q)^2
+  r1 : r^2 ≤ (f+2*o+0.0056*q)^2
+  r2 : R^2 ≤ (f+2*O+0.0056*q)^2
   g1 : 2*g^2 ≤ (u+2*q)^2
   g2 : 2*G^2 ≤ (u+2*Q)^2
   e1 : e^2 ≤ (0.71*v+o+2*p)^2
@@ -85,13 +85,13 @@ theorem two_bounds {p o q e g r P O Q E G R f u v X Y : ℝ}
     (hq : 0.082*q^2+0.35*Q^2-0.085*r^2-0.14*R^2 ≤ Y) :
     0.024*(p^2+o^2+q^2+e^2+g^2) + 0.1*(P^2+O^2+Q^2+E^2+G^2) ≤
     X + Y + f^2 + u^2 + v^2 := by
-  have a := c3 f o q 6 4.85 0.005 1 2 0.002
+  have a := c3 f o q 6 4.85 0.005 1 2 0.0056
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have b := c3 u q 0 32 4.16 1 1 2 0
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have c := c3 v o p 16 1.6 14 0.71 1 2
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have d := c3 f O q 3.4 5.75 0.006 1 2 0.002
+  have d := c3 f O q 3.4 5.75 0.006 1 2 0.0056
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have i := c3 u Q 0 11 4.5 1 1 2 0
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
