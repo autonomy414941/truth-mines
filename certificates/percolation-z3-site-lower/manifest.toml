@@ -78,13 +78,43 @@ expect_exit = 1
 expect_stdout_contains = ["NOT CERTIFIED"]
 
 [[claims.checks]]
+name = "reject-mismatched-regenerated-matrix"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); row = lines[4].split(); row[0] = str(int(row[0]) + 1); lines[4] = ' '.join(row); dst.write_text(chr(10).join(lines) + chr(10), encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst), '--match-certificate', str(src), '--target-ppm', '277874']); raise SystemExit(proc.returncode)",
+  "{family_dir}/certificate.txt",
+  "{tmp_dir}/mismatched-certificate.txt",
+  "{family_dir}/check_certificate.py",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["does not match reference certificate"]
+
+[[claims.checks]]
 name = "length-17-p277850-full-positive"
 kind = "positive"
-argv = ["{build_dir}/verify", "17", "3", "277850", "8", "3", "6"]
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; verify_bin, regen_path, check_py, ref_cert = sys.argv[1:5]; p1 = subprocess.run([verify_bin, '17', '3', '277850', '8', '3', '6'], capture_output=True, text=True); sys.stdout.write(p1.stdout); sys.stderr.write(p1.stderr); pathlib.Path(regen_path).write_text(p1.stdout, encoding='utf-8'); raise SystemExit(p1.returncode) if p1.returncode != 0 else None; p2 = subprocess.run([sys.executable, '-E', '-B', '-O', check_py, regen_path, '--match-certificate', ref_cert, '--target-ppm', '277874', '--expected-orbits', '6454283451', '--expected-extensions', '861083848998']); raise SystemExit(p2.returncode)",
+  "{build_dir}/verify",
+  "{tmp_dir}/regenerated-certificate.txt",
+  "{family_dir}/check_certificate.py",
+  "{family_dir}/certificate.txt",
+]
 timeout_seconds = 43200
 expect_exit = 0
 expect_stdout_contains = [
   "length 17 max_detour 3 ppm 277850 rank_mode 3 group_limit 6",
   "orbit_representatives 6454283451 full_extensions 861083848998",
   "CONTRACTION",
+  "CERTIFIED: p_c^site(Z^3) > 0.277874",
 ]

@@ -22,6 +22,29 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def is_biconnected(n, edges):
+    """Return True iff the n-vertex simple graph is 2-vertex-connected (matches census.cpp)."""
+    if n < 3:
+        return False
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    for removed in range(n):
+        start = 1 if removed == 0 else 0
+        seen = {start}
+        stack = [start]
+        while stack:
+            cur = stack.pop()
+            for nxt in adj[cur]:
+                if nxt != removed and nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        if len(seen) != n - 1:
+            return False
+    return True
+
+
 def read_graph6(line):
     n = ord(line[0]) - 63
     bits = "".join(f"{ord(c) - 63:06b}" for c in line[1:])
@@ -371,6 +394,8 @@ def verify_witnesses(census, report, n, geng, biconnected_only, witnesses_only):
         order, edges = read_graph6(record)
         require(order == n, f"witness order mismatch: {order} != {n}")
         require(len(edges) == int(row["edges"]), f"witness edge count mismatch: {row}")
+        if biconnected_only:
+            require(is_biconnected(n, edges), f"witness is not biconnected: {record}")
         e, f = (
             edges.index(tuple(map(int, row[key].split("-"))))
             for key in ("edge_e", "edge_f")
@@ -419,7 +444,7 @@ def replay_full_census(census, expected_csv, order, geng, biconnected_only, work
         expected_rows = list(csv.DictReader(stream))
     require(len(actual_rows) == len(expected_rows), "row count mismatch against reference CSV")
     for act, exp in zip(actual_rows, expected_rows):
-        for key in ("edges", *METRICS, "min_nonzero_margin"):
+        for key in ("edges", *METRICS, "min_nonzero_margin", "witness_forests", "witness_graph6", "edge_e", "edge_f"):
             require(act[key] == exp[key], f"census mismatch on edge={exp['edges']} {key}: {act[key]} != {exp[key]}")
     print(f"order {order}: full nauty+census replay matched {expected_csv.name}")
 

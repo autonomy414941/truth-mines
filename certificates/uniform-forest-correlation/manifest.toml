@@ -87,6 +87,21 @@ timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["witness forest count mismatch"]
 
+[[claims.checks]]
+name = "reject-non-biconnected-ten-vertex-witness"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import csv, subprocess, sys; src = Path(sys.argv[1]); dst = Path(sys.argv[2]) / 'bad10_nonbi.csv'; rows = list(csv.DictReader(src.open(encoding='utf-8'))); row = next(r for r in rows if r['edges'] == '13'); row['witness_graph6'] = 'I?BDAbr_?'; row['edge_e'] = '2-6'; row['edge_f'] = '3-7'; row['witness_forests'] = '4216'; row['min_nonzero_margin'] = '256'; f = dst.open('w', newline='', encoding='utf-8'); w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows); f.close(); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], str(dst), '--order', '10', '--biconnected-only', '--witnesses-only', '--skip-small']); sys.exit(proc.returncode)",
+  "{family_dir}/ten-vertices.csv",
+  "{tmp_dir}",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["witness is not biconnected"]
+
 [[claims]]
 id = "full-nine-and-ten-vertex-census"
 summary = "Replay the complete 9-vertex census (274,668 graphs) and 10-vertex biconnected census (12,005,168 catalogue graphs) using nauty geng."

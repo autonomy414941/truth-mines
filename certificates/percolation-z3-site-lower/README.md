@@ -7,8 +7,8 @@ $$p_c^{\mathrm{site}}(\mathbb{Z}^3) > 0.277874.$$
 ## Proof outline
 
 The bound strengthens the finite geodesic-walk transfer criterion of
-[Ashton (2025)](https://doi.org/10.5281/zenodo.23489793), which proves
-$p_c^{\mathrm{site}}(\mathbb{Z}^3) > 0.275908$ at length $L = 17$ using
+[Ashton's 2026 submission](https://doi.org/10.5281/zenodo.23489793), which reports
+$p_c^{\mathrm{site}}(\mathbb{Z}^3) \ge 0.275908$ at length $L = 17$ using
 disjoint shortcuts. Here, intersecting length-2 and length-3 shortcuts are
 also combined into disjoint groups of at most 6 sites whose exact forbidding
 probabilities $Q_G(p)$ are evaluated over all $2^{|G|}$ site configurations.
@@ -40,8 +40,7 @@ neighbourhood of $0.277874$).
   representatives and computing the exact upward-rounded 9×9 transfer matrix
   and GMP contraction verdict.
 - `certificate.txt` — recorded output of `./verify 17 3 277850 16 3 6`
-  (`6,454,283,451` orbit representatives, `861,083,848,998` full extensions,
-  matching Ashton's length-17 walk count).
+  (`6,454,283,451` orbit representatives, `861,083,848,998` full extensions).
 - `check_certificate.py` — exact Python integer checker verifying the 9×9
   scaled row inequalities and upward monotonicity scaling from `certificate.txt`.
 - `manifest.toml` — machine-readable verification manifest (`tier = "heavy"`).
