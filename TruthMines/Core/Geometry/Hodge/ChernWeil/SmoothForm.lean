@@ -29,20 +29,27 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- A complex-valued alternating tensor field on the actual tangent spaces
+/-- An alternating tensor field with values in a real normed space on the actual tangent spaces
 of a real manifold. -/
+abbrev CoefficientFormField (E M F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ) :=
+  (x : M) → (TangentSpace 𝓘(ℝ, E) x) [⋀^Fin k]→L[ℝ] F
+
+/-- The original complex-valued form field, a specialization of the coefficient type. -/
 abbrev FormField (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) :=
-  (x : M) → (TangentSpace 𝓘(ℝ, E) x) [⋀^Fin k]→L[ℝ] ℂ
+  CoefficientFormField E M ℂ k
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Pull a form field back to the model space using a genuine chart inverse. -/
-def chartForm {k : ℕ} (alpha : FormField E M k) (x : M) (y : E) :
-    E [⋀^Fin k]→L[ℝ] ℂ :=
+def chartForm {k : ℕ} (alpha : CoefficientFormField E M F k) (x : M) (y : E) :
+    E [⋀^Fin k]→L[ℝ] F :=
   (alpha ((chartAt E x).symm y)).compContinuousLinearMap
     (mfderiv (𝓘(ℝ, E)) (𝓘(ℝ, E)) ((chartAt E x).symm : E → M) y)
 
 @[simp]
-theorem chartForm_apply {k : ℕ} (alpha : FormField E M k) (x : M) (y : E)
+theorem chartForm_apply {k : ℕ} (alpha : CoefficientFormField E M F k) (x : M) (y : E)
     (v : Fin k → E) :
     chartForm alpha x y v =
       alpha ((chartAt E x).symm y)
@@ -52,7 +59,7 @@ theorem chartForm_apply {k : ℕ} (alpha : FormField E M k) (x : M) (y : E)
 
 /-- Pullback into a fixed actual chart as a real-linear map on form fields. -/
 def chartFormLinear {k : ℕ} (x : M) :
-    FormField E M k →ₗ[ℝ] (E → E [⋀^Fin k]→L[ℝ] ℂ) where
+    CoefficientFormField E M F k →ₗ[ℝ] (E → E [⋀^Fin k]→L[ℝ] F) where
   toFun alpha := chartForm alpha x
   map_add' a b := by
     funext y
@@ -62,18 +69,19 @@ def chartFormLinear {k : ℕ} (x : M) :
     exact ContinuousAlternatingMap.ext (fun _ => rfl)
 
 @[simp]
-theorem chartFormLinear_apply {k : ℕ} (x : M) (alpha : FormField E M k) :
+theorem chartFormLinear_apply {k : ℕ} (x : M) (alpha : CoefficientFormField E M F k) :
     chartFormLinear x alpha = chartForm alpha x :=
   rfl
 
 /-- Actual smooth forms are a real submodule of the native tangent fields:
 smoothness means smooth coordinate expressions in every genuine chart. -/
-def smoothFormSubmodule (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) : Submodule ℝ (FormField E M k) where
+def coefficientSmoothFormSubmodule (E M F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (k : ℕ) : Submodule ℝ (CoefficientFormField E M F k) where
   carrier := {alpha | ∀ x : M, ContDiffOn ℝ ∞ (chartForm alpha x) (chartAt E x).target}
   zero_mem' := by
     intro x
-    change ContDiffOn ℝ ∞ (chartFormLinear x (0 : FormField E M k)) (chartAt E x).target
+    change ContDiffOn ℝ ∞ (chartFormLinear x (0 : CoefficientFormField E M F k)) (chartAt E x).target
     rw [map_zero]
     exact contDiffOn_const
   add_mem' := by
@@ -87,28 +95,38 @@ def smoothFormSubmodule (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     rw [map_smul]
     exact contDiffOn_const.smul (ha x)
 
-/-- The type of genuine smooth complex-valued differential forms on a real
-manifold, with its real linear structure. -/
+/-- Genuine smooth forms with arbitrary real normed coefficients. -/
+abbrev CoefficientSmoothForm (E M F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (k : ℕ) : Type _ :=
+  ↥(coefficientSmoothFormSubmodule E M F k)
+
+/-- The original complex smooth-form submodule. -/
+abbrev smoothFormSubmodule (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) :=
+  coefficientSmoothFormSubmodule E M ℂ k
+
+/-- The original complex-valued smooth differential forms. -/
 abbrev SmoothForm (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) : Type _ :=
-  ↥(smoothFormSubmodule E M k)
+  CoefficientSmoothForm E M ℂ k
 
 /-- Values of a smooth form on the actual tangent spaces. -/
-abbrev SmoothForm.field {k : ℕ} (alpha : SmoothForm E M k) : FormField E M k :=
+abbrev CoefficientSmoothForm.field {k : ℕ} (alpha : CoefficientSmoothForm E M F k) : CoefficientFormField E M F k :=
   alpha.val
 
 /-- The coordinate expression of a smooth form is smooth on each chart. -/
-theorem SmoothForm.smooth_chart {k : ℕ} (alpha : SmoothForm E M k) (x : M) :
+theorem CoefficientSmoothForm.smooth_chart {k : ℕ} (alpha : CoefficientSmoothForm E M F k) (x : M) :
     ContDiffOn ℝ ∞ (chartForm alpha.field x) (chartAt E x).target :=
   alpha.property x
 
 @[ext]
-theorem SmoothForm.ext {k : ℕ} {alpha beta : SmoothForm E M k}
+theorem CoefficientSmoothForm.ext {k : ℕ} {alpha beta : CoefficientSmoothForm E M F k}
     (h : alpha.field = beta.field) : alpha = beta :=
   Subtype.ext h
 
 /-- Smooth forms have a smooth representative at each point of an open chart. -/
-theorem SmoothForm.contDiffAt_chartForm {k : ℕ} (alpha : SmoothForm E M k) (x : M)
+theorem CoefficientSmoothForm.contDiffAt_chartForm {k : ℕ} (alpha : CoefficientSmoothForm E M F k) (x : M)
     {y : E} (hy : y ∈ (chartAt E x).target) :
     ContDiffAt ℝ ∞ (chartForm alpha.field x) y :=
   (alpha.smooth_chart x y hy).contDiffAt ((chartAt E x).open_target.mem_nhds hy)
@@ -122,6 +140,26 @@ theorem chartTransition_source {x z : M} {y : E}
     (h : y ∈ (chartTransition (E := E) x z).source) :
     y ∈ (chartAt E z).target ∧ (chartAt E z).symm y ∈ (chartAt E x).source := by
   simpa [chartTransition, OpenPartialHomeomorph.trans_source] using h
+
+
+/-- Complex-valued specialization of the native field API. -/
+abbrev SmoothForm.field {k : ℕ} (alpha : SmoothForm E M k) : FormField E M k :=
+  CoefficientSmoothForm.field alpha
+
+theorem SmoothForm.smooth_chart {k : ℕ} (alpha : SmoothForm E M k) (x : M) :
+    ContDiffOn ℝ ∞ (chartForm alpha.field x) (chartAt E x).target :=
+  CoefficientSmoothForm.smooth_chart alpha x
+
+@[ext]
+theorem SmoothForm.ext {k : ℕ} {alpha beta : SmoothForm E M k}
+    (h : alpha.field = beta.field) : alpha = beta :=
+  CoefficientSmoothForm.ext h
+
+theorem SmoothForm.contDiffAt_chartForm {k : ℕ} (alpha : SmoothForm E M k) (x : M)
+    {y : E} (hy : y ∈ (chartAt E x).target) :
+    ContDiffAt ℝ ∞ (chartForm alpha.field x) y :=
+  CoefficientSmoothForm.contDiffAt_chartForm alpha x hy
+
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M]
 
@@ -143,14 +181,14 @@ theorem contDiffAt_chartTransition {x z : M} {y : E}
   contMDiffAt_iff_contDiffAt.mp (contMDiffAt_chartTransition h)
 
 /-- Smoothness of the native exterior derivative in a coordinate chart. -/
-theorem contDiffAt_flatExteriorDerivative {k : ℕ} {alpha : E → E [⋀^Fin k]→L[ℝ] ℂ}
+theorem contDiffAt_flatExteriorDerivative {k : ℕ} {alpha : E → E [⋀^Fin k]→L[ℝ] F}
     {y : E} (h : ContDiffAt ℝ ∞ alpha y) : ContDiffAt ℝ ∞ (extDeriv alpha) y := by
   have hd : ContDiffAt ℝ ∞ (fderiv ℝ alpha) y := h.fderiv_right (by simp)
-  exact (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ E ℂ).contDiff.contDiffAt.comp y hd
+  exact (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ E F).contDiff.contDiffAt.comp y hd
 
 /-- The coordinate expressions of an actual tangent tensor field agree on
 chart overlaps by pullback along the genuine coordinate change. -/
-theorem chartForm_transition {k : ℕ} (alpha : FormField E M k)
+theorem chartForm_transition {k : ℕ} (alpha : CoefficientFormField E M F k)
     {x z : M} {y : E} (h : y ∈ (chartTransition (E := E) x z).source) :
     chartForm alpha z y =
       (chartForm alpha x (chartTransition (E := E) x z y)).compContinuousLinearMap
@@ -184,14 +222,14 @@ theorem chartForm_transition {k : ℕ} (alpha : FormField E M k)
 
 /-- The tangent field obtained by computing the native exterior derivative
 in a chart and pushing it to the actual tangent space at its center. -/
-def exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k) : FormField E M (k + 1) :=
+def exteriorDerivativeField {k : ℕ} (alpha : CoefficientSmoothForm E M F k) : CoefficientFormField E M F (k + 1) :=
   fun x =>
     (extDeriv (chartForm alpha.field x) (chartAt E x x)).compContinuousLinearMap
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x)
 
 /-- The tangent definition of the derivative agrees with the native local
 exterior derivative in every chart, not just in the selected chart. -/
-theorem chartForm_exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k)
+theorem chartForm_exteriorDerivativeField {k : ℕ} (alpha : CoefficientSmoothForm E M F k)
     (x : M) {y : E} (hy : y ∈ (chartAt E x).target) :
     chartForm (exteriorDerivativeField alpha) x y = extDeriv (chartForm alpha.field x) y := by
   let z : M := (chartAt E x).symm y
@@ -221,7 +259,7 @@ theorem chartForm_exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k)
   exact ContinuousAlternatingMap.ext (fun _ => rfl)
 
 /-- The genuine exterior derivative of a smooth differential form. -/
-def SmoothForm.exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) : SmoothForm E M (k + 1) :=
+def CoefficientSmoothForm.exteriorDerivative {k : ℕ} (alpha : CoefficientSmoothForm E M F k) : CoefficientSmoothForm E M F (k + 1) :=
   ⟨exteriorDerivativeField alpha, fun x => by
     have h : ContDiffOn ℝ ∞ (extDeriv (chartForm alpha.field x)) (chartAt E x).target :=
       fun _ hy => (contDiffAt_flatExteriorDerivative
@@ -229,7 +267,7 @@ def SmoothForm.exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) : SmoothF
     exact h.congr (fun _ hy => chartForm_exteriorDerivativeField alpha x hy)⟩
 
 /-- The actual smooth exterior derivative squares to zero. -/
-theorem SmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) :
+theorem CoefficientSmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : CoefficientSmoothForm E M F k) :
     alpha.exteriorDerivative.exteriorDerivative.field = 0 := by
   funext x
   let y := chartAt E x x
@@ -241,6 +279,14 @@ theorem SmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : Smoo
     (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x) = 0
   rw [h.extDeriv_eq, extDeriv_extDeriv_apply (alpha.contDiffAt_chartForm x hy) (by simp)]
   exact ContinuousAlternatingMap.ext (fun _ => rfl)
+/-- The existing complex exterior derivative is the coefficient
+exterior derivative at F = ℂ. -/
+abbrev SmoothForm.exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) : SmoothForm E M (k+1) :=
+  CoefficientSmoothForm.exteriorDerivative alpha
+
+theorem SmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) :
+    alpha.exteriorDerivative.exteriorDerivative.field = 0 :=
+  CoefficientSmoothForm.exteriorDerivative_exteriorDerivative alpha
 
 end
 

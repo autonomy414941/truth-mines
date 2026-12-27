@@ -43,3 +43,9 @@ normal-frame and curvature regularity callers are direct specializations.
 
 This module does not assert the Einstein equations are solvable, nor does it
 assert matter conservation independently of the matter field equations.
+
+## Classical matter sources
+
+David Tong, *General Relativity*, [§4.5](https://davidtong.org/teaching/general-relativity/grhtml/S4), especially (4.189), (4.191), (4.197), and (4.198), supplies the usual minimally coupled scalar and Maxwell equations and stress tensors. For the Proca equation and its differential Lorenz constraint see F. M. Schambach and K. Sanders, *The Proca Field in Curved Spacetimes and its Zero Mass Limit*, [§2.1](https://arxiv.org/abs/1709.01911), in the source-free case. The conventions are mostly-plus and the Proca parameter `μ` is the mass squared.
+
+The existing exterior calculus is generalized to real coefficient forms without replacing the complex specialization. The extra covariant calculus uses actual tangent-fibre tensors. `scalarStress_divergence`, `maxwellStress_divergence`, `proca_lorenz_constraint`, `scalar_conservation`, `maxwell_conservation`, and `proca_conservation` are the geometric matter identities. Their trace-reversed coupling to the true Einstein tensor and arbitrary cosmological constant is in `einsteinEquation_scalar_traceReversed`, `einsteinEquation_maxwell_traceReversed`, and `einsteinEquation_proca_traceReversed`, including arbitrary finite dimension other than the trace-reversal singular dimension two. The Proca constraint is derived from the actual curvature commutator rather than assumed as an independent equation. These are the classical local identities, not assertions of field-equation existence or a global development theorem.
