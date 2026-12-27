@@ -1,8 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Algebra.SymmetricGrading
-public import Mathlib.RingTheory.GradedAlgebra.RingHom
+public import TruthMines.Core.Algebra.SymmetricGrading.LinearMap
 
 /-! # Graded coordinate change in symmetric algebras
 Both the affine spectrum of a vector bundle and its projective spectrum use
@@ -78,5 +77,12 @@ theorem framedGraded_generator (l : M →ₛₗ[φ] N) (e : ∀ i, l (b i) = c i
       map_smul' r x := by simp [Algebra.smul_def] }
   have H : g = (ι S N).comp l := b.ext fun i ↦ by simp [g,e]
   exact DFunLike.congr_fun H m
+
+/-- The coordinate formula computes the intrinsic functor on the given semilinear map. -/
+theorem linearGraded_eq_framed (l : M →ₛₗ[φ] N) (hl : ∀ j, l (b j) = c j) :
+    linearGraded l = framedGraded φ b c := by
+  apply gradedHom_ext <;> intro x
+  · rw [linearGraded_scalar, framedGraded_scalar]
+  · rw [linearGraded_generator, framedGraded_generator φ b c l hl]
 
 end TruthMines.Core.Algebra.SymmetricGrading

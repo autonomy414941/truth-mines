@@ -13,7 +13,7 @@ for the total space, as in Stacks Project, Section 27.6. -/
 
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (specMap_affineRestriction)
 open TruthMines.Core.Algebra.SymmetricGrading (framedGraded)
-open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_id chart_comp)
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_eq_framed chart_id chart_comp)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Geometry.EtaleMotives.Projectivization
@@ -91,6 +91,7 @@ theorem chartCartesian (he : HasLocalFrames E d) {U V : FramedAffine E d} (h : U
     IsPullback ((chartFunctor E d he).map (homOfLE h)) (chartProjection E d U)
       (chartProjection E d V) (X.homOfLE (show U.val.val ≤ V.val.val from h)) := by
   have H := framedAffine_cartesian (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
+  rw [← chart_eq_framed E d h] at H
   apply H.of_iso (.refl _) (.refl _) U.val.property.isoSpec.symm V.val.property.isoSpec.symm
   · simp; rfl
   · simp

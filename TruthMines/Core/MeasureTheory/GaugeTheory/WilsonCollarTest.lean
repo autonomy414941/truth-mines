@@ -72,7 +72,7 @@ theorem integral_redraw (f : GaugeConfig N L → ℝ)
       boltzmannWeight β (spliceConfig B W x) * f (spliceConfig B W x) /
         blockPartition N β B x := by
     have hf : f W = f (spliceConfig B W x) :=
-      dep fun j hj => (spliceConfig_apply_of_mem hj _ _).symm
+      dep fun j hj => (Finset.piecewise_eq_of_mem _ _ _ hj).symm
     simp only [d, smul_eq_mul, hf, div_mul_eq_mul_div]
   change (∫ W, f W ∂(configHaar N L).withDensity (ENNReal.ofReal ∘ d)) = _
   rw [integral_withDensity_eq_integral_toReal_smul₀
@@ -135,9 +135,9 @@ theorem Marginal.extend {π : Measure (GaugeConfig N L × GaugeConfig N L)}
     apply dependsOn_blockHeatBath N β B dep
     intro j hj
     have hm : j ∈ collarLinks B := by simpa using hj
-    exact spliceConfig_apply_of_mem hm _ _
+    exact Finset.piecewise_eq_of_mem _ _ _ hm
   refine (h g hg dep).trans (hi.trans ?_)
-  simp only [g, blockHeatBath, spliceConfig_spliceConfig_left]
+  simp only [g, blockHeatBath, spliceConfig, Finset.piecewise_idem_left]
 
 def restore (B : Finset (Link4D L)) (x y : GaugeConfig N L)
     (z : GaugeConfig N L × GaugeConfig N L) :=
@@ -162,7 +162,7 @@ theorem restore_bound (hw : ∀ j, 0 ≤ w j) (hi : i ∉ B)
   refine Finset.sum_le_sum fun j _ => ?_
   by_cases h : j = i
   · subst j
-    simp only [restore, spliceConfig, hi, ↓reduceIte, add_zero]
+    simp only [restore, spliceConfig, Finset.piecewise, hi, ↓reduceIte, add_zero]
     split <;> simp [hw]
   by_cases hj : j ∈ B
   · simp [restore, spliceConfig, hj, h]
@@ -227,7 +227,7 @@ theorem CollarTest.single (h : CollarTest N β B w c) (hw : ∀ j, 0 ≤ w j)
       · intro j hj
         simp [restriction, spliceConfig, hj]
       · intro j hj
-        simp [restriction, spliceConfig, eq j hj]
+        simp [restriction, spliceConfig, Finset.piecewise, eq j hj]
     have he : restriction B x = restriction B y := by
       funext j
       by_cases hj : j ∈ collarLinks B

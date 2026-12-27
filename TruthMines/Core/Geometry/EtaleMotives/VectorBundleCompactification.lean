@@ -33,7 +33,7 @@ theorem ker_scalarProjection (e : W ≃ₗ[R] M × R) :
     (Ideal.subset_span (Set.mem_singleton _))
   have eq (a : SymmetricAlgebra R W) : q (linearGraded g (linearGraded f a)) = q a := by
     induction a using SymmetricAlgebra.induction with
-    | algebraMap r => rw [linearGraded_scalar,linearGraded_scalar]
+    | algebraMap r => rw [linearGraded_scalar,linearGraded_scalar]; rfl
     | ι w =>
       rw [linearGraded_generator,linearGraded_generator]
       have h : w = g (f w) + (e w).2 • e.symm (0,1) := by

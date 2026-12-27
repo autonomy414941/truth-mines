@@ -106,8 +106,8 @@ theorem Single.chain (h : Single N β B w hw c) (S : Finset (Link4D L))
         have hsp : spliceConfig B a x = a := by
           funext j
           by_cases hj : j ∈ B
-          · exact spliceConfig_apply_of_mem hj _ _
-          rw [spliceConfig_apply_of_notMem hj]
+          · exact Finset.piecewise_eq_of_mem _ _ _ hj
+          rw [spliceConfig, Finset.piecewise_eq_of_notMem _ _ _ hj]
           exact ha j (fun e => hj (e.symm ▸ hi))
         exact ⟨Witness.zero fun f _ => by
           simpa only [hsp] using (blockHeatBath_spliceConfig_right N β B f a x).symm⟩
@@ -190,7 +190,7 @@ theorem local_step {F : GaugeConfig N L → ℝ}
   -- Pointwise monotonicity is used after fixing the outside coordinates.
   let G := fun V => F (spliceConfig B V U)
   have e : blockHeatBath N β B G U = blockHeatBath N β B F U := by
-    simp only [blockHeatBath, G, spliceConfig_spliceConfig_left]
+    simp only [blockHeatBath, G, spliceConfig, Finset.piecewise_idem_left]
   have lo := blockHeatBath_mono N β B (F := fun _ => F U - r) (G := G)
     continuous_const (hr U) (fun V => (atU V).1) U
   have hi := blockHeatBath_mono N β B (F := G) (G := fun _ => F U + r)
@@ -220,8 +220,8 @@ theorem locality {G : GaugeConfig N L → ℝ} {T : Finset (Link4D L)}
       refine ⟨?_, by simp [toll, h]⟩
       have ig (W U : GaugeConfig N L) : G (spliceConfig (A b) W U) = G U := by
         apply dep
-        exact fun i hi => spliceConfig_apply_of_notMem
-          (fun ha => Finset.disjoint_left.mp h ha hi) W U
+        exact fun i hi => Finset.piecewise_eq_of_notMem (A b) W U
+          (fun ha => Finset.disjoint_left.mp h ha hi)
       change _ = ∫ U, blockHeatBath N β (A b) F U * G U ∂(wilsonMeasure N L β)
       rw [integral_wilsonMeasure_blockHeatBath_mul N β (A b) hF.1 hG]
       simp_rw [blockHeatBath_of_indep N β (A b) ig]

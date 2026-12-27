@@ -1,10 +1,10 @@
 schema_version = 1
 family = "saw-connective-constant"
-description = "Exact rational Collatz-Wielandt lower bounds on the self-avoiding walk connective constant mu(Z^d) for d = 3, 4, 5, 6 and rigorous Arb Green-function consistency checks."
+description = "Exact rational Collatz-Wielandt transfer-matrix bounds on mu(Z^d) (d = 3..6) given pinned loop-weight tables, with Arb loop-weight spot checks and Green-function harmonicity/HSS-Table-2 consistency checks."
 
 [[claims]]
 id = "d3-lower-bound"
-summary = "Certifies mu(Z^3) >= 23170387/5000000 = 4.6340774 via 14-power loop-weight transfer matrix (k = 9) and verifies the d = 3 Green function table."
+summary = "Certifies the exact rational transfer-matrix bound mu(Z^3) >= 23170387/5000000 = 4.6340774 (k = 9, q = 14) given the pinned d = 3 loop-weight table, spot-checks 16 loop weights against data/green-d3-r20.json in Arb, and runs harmonicity/HSS-Table-2 consistency checks on the pinned Green table."
 tier = "standard"
 
 [[claims.inputs]]
@@ -34,6 +34,29 @@ timeout_seconds = 120
 expect_stdout_contains = ["harmonic at all", "OK"]
 
 [[claims.checks]]
+name = "spot-check-d3-weights"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "weights.py", "--spot-check", "data/green-d3-r20.json", "3", "data/weights-d3-k9.txt.xz", "16"]
+timeout_seconds = 120
+expect_stdout_contains = ["OK: spot-checked 16/"]
+
+[[claims.checks]]
+name = "reject-d3-lowered-weight"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, pathlib, subprocess, sys; lines = lzma.open('data/weights-d3-k9.txt.xz', 'rt').read().splitlines(); p, e, _ = lines[0].split(); lines[0] = f'{p} {e} 18446744073709551616*2^-64'; out = pathlib.Path(sys.argv[1]); out.write_text(chr(10).join(lines[:32]) + chr(10), encoding='utf-8'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'weights.py', '--spot-check', 'data/green-d3-r20.json', '3', str(out), '4']).returncode)",
+  "{tmp_dir}/bad-weights-d3.txt",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED: weight upper bound violated"]
+
+[[claims.checks]]
 name = "refute-d3-tighter-mu"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d3-k9.txt.xz", "data/certificate-d3-k9-q14.json.xz", "--mu", "46340775/10000000"]
@@ -59,7 +82,7 @@ expect_stdout_contains = ["FAILED:"]
 
 [[claims]]
 id = "d4-lower-bound"
-summary = "Certifies mu(Z^4) >= 33806107/5000000 = 6.7612214 via 31-power loop-weight transfer matrix (k = 8) and verifies the d = 4 Green function table."
+summary = "Certifies the exact rational transfer-matrix bound mu(Z^4) >= 33806107/5000000 = 6.7612214 (k = 8, q = 31) given the pinned d = 4 loop-weight table, spot-checks 16 loop weights against data/green-d4-r18.json in Arb, and runs harmonicity/HSS-Table-2 consistency checks on the pinned Green table."
 tier = "standard"
 
 [[claims.inputs]]
@@ -89,6 +112,13 @@ timeout_seconds = 120
 expect_stdout_contains = ["harmonic at all", "OK"]
 
 [[claims.checks]]
+name = "spot-check-d4-weights"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "weights.py", "--spot-check", "data/green-d4-r18.json", "4", "data/weights-d4-k8.txt.xz", "16"]
+timeout_seconds = 120
+expect_stdout_contains = ["OK: spot-checked 16/"]
+
+[[claims.checks]]
 name = "refute-d4-tighter-mu"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d4-k8.txt.xz", "data/certificate-d4-k8-q31.json.xz", "--mu", "67612215/10000000"]
@@ -114,7 +144,7 @@ expect_stdout_contains = ["FAILED:"]
 
 [[claims]]
 id = "d5-lower-bound"
-summary = "Certifies mu(Z^5) >= 22088337/2500000 = 8.8353348 via 54-power loop-weight transfer matrix (k = 8) and verifies the d = 5 Green function table."
+summary = "Certifies the exact rational transfer-matrix bound mu(Z^5) >= 22088337/2500000 = 8.8353348 (k = 8, q = 54) given the pinned d = 5 loop-weight table, spot-checks 16 loop weights against data/green-d5-r18.json in Arb, and runs harmonicity/HSS-Table-2 consistency checks on the pinned Green table."
 tier = "standard"
 
 [[claims.inputs]]
@@ -144,6 +174,13 @@ timeout_seconds = 120
 expect_stdout_contains = ["harmonic at all", "OK"]
 
 [[claims.checks]]
+name = "spot-check-d5-weights"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "weights.py", "--spot-check", "data/green-d5-r18.json", "5", "data/weights-d5-k8.txt.xz", "16"]
+timeout_seconds = 120
+expect_stdout_contains = ["OK: spot-checked 16/"]
+
+[[claims.checks]]
 name = "refute-d5-tighter-mu"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d5-k8.txt.xz", "data/certificate-d5-k8-q54.json.xz", "--mu", "88353349/10000000"]
@@ -169,7 +206,7 @@ expect_stdout_contains = ["FAILED:"]
 
 [[claims]]
 id = "d6-lower-bound"
-summary = "Certifies mu(Z^6) >= 108771247/10000000 = 10.8771247 via 75-power loop-weight transfer matrix (k = 8) and verifies the d = 6 Green function table."
+summary = "Certifies the exact rational transfer-matrix bound mu(Z^6) >= 108771247/10000000 = 10.8771247 (k = 8, q = 75) given the pinned d = 6 loop-weight table, spot-checks 16 loop weights against data/green-d6-r18.json in Arb, and runs harmonicity/HSS-Table-2 consistency checks on the pinned Green table."
 tier = "standard"
 
 [[claims.inputs]]
@@ -197,6 +234,13 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "checks.py", "data/green-d6-r18.json", "6"]
 timeout_seconds = 120
 expect_stdout_contains = ["harmonic at all", "OK"]
+
+[[claims.checks]]
+name = "spot-check-d6-weights"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "weights.py", "--spot-check", "data/green-d6-r18.json", "6", "data/weights-d6-k8.txt.xz", "16"]
+timeout_seconds = 120
+expect_stdout_contains = ["OK: spot-checked 16/"]
 
 [[claims.checks]]
 name = "refute-d6-tighter-mu"

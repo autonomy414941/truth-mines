@@ -12,7 +12,7 @@ algebra of the actual sections. Symmetric generators give the gluing identities;
 arbitrary affine inclusions, not only principal opens, yield Cartesian squares. -/
 
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (specMap_affineRestriction)
-open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_id chart_comp)
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_eq_framed chart_id chart_comp)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra
@@ -22,11 +22,18 @@ universe u
 variable {X : Scheme.{u}} (E : X.Modules) (d : ℕ)
 set_option backward.isDefEq.respectTransparency false
 
+/-- The restriction on actual sections is admissible for projectivization, since in a frame it is scalar extension. -/
+theorem chartIrrelevant {U V : FramedAffine E d} (h : U ≤ V) :
+    HomogeneousIdeal.irrelevant (gradedPiece (sectionRing E d U) (sectionModule E d U)) ≤
+      (HomogeneousIdeal.irrelevant (gradedPiece (sectionRing E d V) (sectionModule E d V))).map (chartGraded E d h) := by
+  rw [chart_eq_framed]
+  exact framedGraded_irrelevant (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
+
 /-- The projective spaces on the affine basis form a functor independent of
 coordinate choices: on generators the transition is exactly restriction. -/
 def chartFunctor (he : HasLocalFrames E d) : (frameCover E d he).I₀ ⥤ Scheme.{u} where
   obj U := affineProjectivization (sectionRing E d U) (sectionModule E d U)
-  map h := Proj.map (chartGraded E d (leOfHom h)) (framedGraded_irrelevant _ _ _)
+  map h := Proj.map (chartGraded E d (leOfHom h)) (chartIrrelevant E d (leOfHom h))
   map_id U := by
     calc
       _ = Proj.map (GradedRingHom.id _) (by simp) := by congr 1; exact chart_id E d U
@@ -43,7 +50,11 @@ theorem chartCartesian (he : HasLocalFrames E d) {U V : FramedAffine E d} (h : U
       (localProjection E d V) (X.homOfLE (show U.val.val ≤ V.val.val from h)) := by
   have H := framedMap_cartesian (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
   apply H.of_iso (Iso.refl _) (Iso.refl _) U.val.property.isoSpec.symm V.val.property.isoSpec.symm
-  · simp; rfl
+  · simp
+    change framedMap _ _ _ = Proj.map (chartGraded E d h) _
+    unfold framedMap
+    congr 1
+    exact (chart_eq_framed E d h).symm
   · simp
   · simp
   · exact specMap_affineRestriction (show U.val ≤ V.val from h)

@@ -91,7 +91,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### MeasureTheory
 
-* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, spin dual, Wilson flow, Dobrushin
+* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block heat-bath, spin dual, Wilson flow, Dobrushin
 * **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
@@ -116,6 +116,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Spectral & shift operators**: [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
 
 ### Probability
+
+* **Markov chains**: [Doeblin](Probability/Doeblin.lean) (global minorization and uniform ergodicity), [DoeblinL2](Probability/DoeblinL2.lean) (stationary minorization, centered L² contraction and covariance)
 
 * [StatMech/](Probability/StatMech/README.md) — percolation (sharpness, Harris–Kesten, RSW, Burton–Keane), random-cluster/Potts on $\mathbb{Z}^2$, DLR Gibbs, [ClusterExpansion/](Probability/StatMech/ClusterExpansion/README.md), [ContinuousGas/](Probability/StatMech/ContinuousGas/README.md) (Penrose–Ruelle theorem for classical gases with pair potentials), [Ising/](Probability/StatMech/Ising/README.md) (Lee–Yang theorem, uniqueness in a magnetic field), [Loewner/](Probability/StatMech/Loewner/README.md) (chordal $\mathrm{SLE}_\kappa$, Schramm's theorem, Wiener measure), [RandomCurves/](Probability/StatMech/RandomCurves/README.md) (Aizenman–Burchard tightness), [TriangularLattice/](Probability/StatMech/TriangularLattice/README.md) (Cardy's formula, tightness of the exploration path), [SelfAvoidingWalk/](Probability/StatMech/SelfAvoidingWalk/README.md) (connective constant $\sqrt{2+\sqrt 2}$ of the honeycomb lattice)
 * **Testing, mixtures & polynomial approximation**: [NeymanPearson](Probability/NeymanPearson.lean), [ProbabilityMixtures](Probability/ProbabilityMixtures.lean), [ProbabilisticPolynomials](Probability/ProbabilisticPolynomials.lean) (Hoeffding, majority amplification)

@@ -13,7 +13,6 @@ open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing 
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace (linearGraded linearGraded_surjective linearGraded_generator)
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 open Relative
 universe u
