@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.BinaryRegisterLength
-public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.RegisterFrames
+public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.RegisterArrayOps
 public import TruthMines.Core.Complexity.CookLevin.CNF
 
 /-! Convert the actual Cook--Levin binary encoding into small token
@@ -78,20 +78,6 @@ termination_by xs.length
 namespace RegisterTokens
 
 variable {S A : Type} [DecidableEq S] [DecidableEq A]
-
-/-- Read and remove a head cell, using a zero index. -/
-def readPop (a : A) (z dst : S) (hne : z ≠ dst) : RegCmd S A :=
-  .seq (.get a z dst hne) (.tail a)
-
-theorem readPop_exec (a : A) (z dst : S) (hne : z ≠ dst)
-    (M : Registers S A) (v : ℕ) (vs : List ℕ)
-    (hA : M.array a = v::vs) (hz : M.scalar z = 0) :
-    RegExec (readPop a z dst hne) M ((M.setScalar dst v).setArray a vs)
-      ((2*M.scalar dst+1)+(9*(encodeCells (M.array a)).length+10)+ (2*v+2)) := by
-  have h₁ := RegExec.get M a z dst hne [] vs v (by simpa using hA) (by simpa using hz)
-  rw [hz, Nat.mul_zero,Nat.add_zero] at h₁
-  have h₂ := RegExec.tail (M.setScalar dst v) a v vs (by simpa using hA)
-  exact RegExec.seq h₁ h₂
 
 abbrev Roles (S : Type) := Fin 4 ↪ S
 
