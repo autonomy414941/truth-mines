@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.Symmetry
+public import TruthMines.Results.DiagonalRamsey.Symmetry
 public import TruthMines.Results.ThreeColorDiagonalRamsey.Statement
 
 /-!
@@ -25,8 +25,8 @@ noncomputable section
 namespace TruthMines.Results.ThreeColorDiagonalRamsey
 
 open Finset Real
-open TruthMines.DiagonalRamsey
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey.Twin
 
 private def chargeMinorant (θ p d : ℝ) : ℝ :=
   (p + (1 - p) * θ) * (log d + 1) - p * d + (1 - p) * (1 - θ) * log (1 - θ)
