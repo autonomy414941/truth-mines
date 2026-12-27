@@ -34,9 +34,6 @@ structure Comparable (c x y : ℝ) : Prop where
 
 variable {c d x y z : ℝ}
 
-theorem Comparable.flip (h : Comparable c x y) : Comparable c y x :=
-  ⟨h.pos,h.right,h.left,h.back,h.forward⟩
-
 theorem Comparable.trans (h : Comparable c x y) (h' : Comparable d y z) :
     Comparable (c*d) x z :=
   ⟨mul_pos h.pos h'.pos,h.left,h'.right,

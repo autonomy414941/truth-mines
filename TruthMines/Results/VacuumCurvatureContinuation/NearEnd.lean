@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.VacuumCurvatureContinuation.Tail
 import Mathlib.Tactic.Linarith
 
-/-! # A common late interval from finitely many estimates -/
+/-! # An interval near the open end from an eventual estimate -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -38,18 +38,6 @@ theorem choose_tail (hR : 0 < R) (h : ∀ᶠ t in edge, P t) :
   refine ⟨-s,neg_pos.mpr hs',by linarith,?_⟩
   intro t ht
   exact hv' ⟨hl.trans_le (by simpa only [neg_neg] using ht.1),ht.2⟩
-
-theorem finite_tail {P : ℕ → ℝ → Prop} {j : ℕ}
-    (h : ∀ i < j, ∀ᶠ t in edge, P i t) :
-    ∀ᶠ t in edge, ∀ i < j, P i t := by
-  induction j with
-  | zero => exact Eventually.of_forall fun _ i hi => (Nat.not_lt_zero i hi).elim
-  | succ j ih =>
-    filter_upwards [ih (fun i hi => h i (Nat.lt_succ_of_lt hi)),h j (by omega)] with t ht he
-    intro i hi
-    rcases (Nat.le_of_lt_succ hi).eq_or_lt with hh | hh
-    · exact hh.symm ▸ he
-    exact ht i hh
 
 end Time
 

@@ -57,15 +57,6 @@ theorem first (h : Holds f R u) (c : Control g E R Λ M) (hu : short M u)
   rw [he,magnitude,max_le_iff,hx0,hy0] at hh
   exact ⟨hh.1,hh.2.trans_eq (by unfold costX; ring)⟩
 
-theorem basis_drift (h : Holds f R u) (c : Control g E R Λ M) (hu : short M u)
-    (hs : s ∈ Icc (0:ℝ) 1) (i : V) :
-    ‖co g E (f.pos (s,u)) (fderiv ℝ (fun v => f.pos (s,v)) u i) -
-        (co g E (orig u) (orig i) + s • shot i)‖ ≤ costX M*‖shot u‖*‖i‖ := by
-  have hd : fderiv ℝ (fun v => f.pos (s,v)) u i = diff (label i) f.pos (s,u) :=
-    label_rate (f.pos_diff (s,u)) _
-  rw [hd, add_comm, ← sub_sub]
-  exact (h.first c hu hs i).2
-
 end Holds
 
 end Radial

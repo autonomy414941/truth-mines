@@ -42,7 +42,6 @@ def co (g : Tensor) (E : Tetrad) (p : V) := (project g E p).comp flat
 @[simp] theorem flat_vec (x : Col) : flat (vec x) = x := rfl
 @[simp] theorem vec_flat (v : V) : vec (flat v) = v := rfl
 @[simp] theorem flat_d (i : Idx) : flat (d i) = e i := by ext; simp [flat]
-@[simp] theorem vec_e (i : Idx) : vec (e i) = d i := by rw [← flat_d,vec_flat]
 theorem orig_eq (v : V) : orig v = v 0 • timeUnit := rfl
 theorem orig_event (v : V) : orig v = event (v 0) 0 := by simp [orig_eq,event_sum]
 theorem shot_eq (v : V) : shot v = flat (includeSpace (space v)) := rfl

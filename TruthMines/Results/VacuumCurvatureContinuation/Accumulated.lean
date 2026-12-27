@@ -31,10 +31,6 @@ def accumulated (g : Space → ℝ) (x : Space) :=
 theorem acc_cont (hg : ContinuousOn g ball) : ContinuousOn (accumulated g) ball :=
   continuousOn_intervalIntegral_compact ball_compact zero_le_one (moving_cont hg)
 
-theorem acc_pos (hn : ∀ x ∈ ball, 0 ≤ g x) (x : Space) (hx : x ∈ ball) :
-    0 ≤ accumulated g x :=
-  intervalIntegral.integral_nonneg zero_le_one fun _ hs => sample_positive hn hs x hx
-
 theorem acc_dual (hg : ContinuousOn g ball) (hn : ∀ x ∈ ball, 0 ≤ g x)
     (hf : ContinuousOn f ball) :
     (∫ x in ball, f x ^ 3 * accumulated g x) ≤ four f ^ 3 * (12*cBall^2 * two g) := by

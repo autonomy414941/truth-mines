@@ -28,13 +28,6 @@ namespace Setup
 
 variable {g : Tensor} {E : Tetrad} {R Λ M r d T : ℝ} {q : V} (c : Setup g E R Λ M r)
 
-theorem jac_regular (hd : dilation r d) (hq : q ∈ wedge (extent g E r) r) :
-    ContDiffAt ℝ ∞ (jac g E (c.patch d)) q := by
-  have hc := co_smooth c.ctrl.data (interior_subset (c.patch_at hd hq))
-  have he := c.patch_smooth hd hq
-  exact (contDiffAt_const.clm_comp (hc.comp q he)).clm_comp
-    (he.fderiv_right (m := ∞) (by simp))
-
 theorem spatial_rate (d : ℝ) (hq : q ∈ wedge (extent g E r) r)
     {i : V} (hi : i 0 = 0) {f : Family g E} (hf : f.good (c.seed d q)) :
     (fun v => jac g E (c.patch d) v i) =ᶠ[𝓝 q] fun v =>

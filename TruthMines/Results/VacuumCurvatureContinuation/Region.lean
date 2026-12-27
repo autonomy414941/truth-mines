@@ -36,8 +36,6 @@ structure Data (g : Tensor) (E : Tetrad) (R Λ : ℝ) where
   reg : Region g domain
   upper : ∀ p ∈ cone R, ∀ x : Col,
     dotProduct x ((metric g E p).mulVec x) ≤ 12*Λ^5 * ∑ i, (x i)^2
-  lower : ∀ p ∈ cone R, ∀ x : Col,
-    (∑ i, (x i)^2) ≤ 16*Λ^6 * dotProduct x ((metric g E p).mulVec x)
   coord : ∀ p ∈ cone R, ∀ a i, |E p a i| ≤ 4*Λ^3
 
 variable {g : Tensor} {E : Tetrad} {R Λ : ℝ} {p : V}

@@ -68,11 +68,6 @@ theorem remaining_smooth (c : Control g E R Λ M) :
     (tangent_regular c.data).neg.congr fun _ h =>
       (remaining_rate c h h.2.le le_rfl).deriv⟩
 
-theorem remaining_split (c : Control g E R Λ M) (ht : -R ≤ t) (htb : t ≤ b) (hb : b ≤ 0) :
-    remaining g E b t + remaining g E 0 b = remaining g E 0 t :=
-  intervalIntegral.integral_add_adjacent_intervals
-    (tangent_int c ht htb hb) (tangent_int c (ht.trans htb) hb le_rfl)
-
 end Radial
 
 end TruthMines.Results.VacuumCurvatureContinuation

@@ -37,14 +37,6 @@ theorem baseline (hR : 0 < R) (h : Evolution R (normTwo g E 0) (mixing g E 0)) :
     (Time.constant hR (le_refl 0)) (continuousOn_const (c := (0:ℝ))) (fun _ _ => le_rfl) he
   exact ⟨B,hB,fun t ht => by simpa [Time.total] using hb t ht⟩
 
-/-- Uniform spatial L² control arbitrarily close to the open end. -/
-theorem Context.bounded (h : Context g E R Λ) (hf : finiteCurvature g E R) :
-    ∃ r : ℝ, 0 < r ∧ r ≤ R ∧ ∃ B : ℝ, 0 < B ∧
-      ∀ t ∈ Time.span r, spatial (size g E) t ≤ B := by
-  obtain ⟨r,hr,hr',he⟩ := h.evolutions hf
-  rw [← start]
-  exact ⟨r,hr,hr',baseline hr (he 0)⟩
-
 end Energy
 
 end TruthMines.Results.VacuumCurvatureContinuation

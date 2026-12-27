@@ -54,10 +54,6 @@ def homeo (h : Change S f) : OpenPartialHomeomorph Y Y :=
   OpenPartialHomeomorph.ofContinuousOpenRestrict (h.inj.toPartialEquiv f S)
     (fun x hx => (h.smooth x hx).continuousAt.continuousWithinAt) h.open_map h.opens
 
-@[simp] theorem source_eq (h : Change S f) : h.homeo.source = S := rfl
-@[simp] theorem target_eq (h : Change S f) : h.homeo.target = f '' S := rfl
-@[simp] theorem apply_eq (h : Change S f) (x : Y) : h.homeo x = f x := rfl
-
 theorem inv_smooth (h : Change S f) {x : Y} (hx : x ∈ h.homeo.target) :
     ContDiffAt ℝ ∞ h.homeo.symm x := by
   let := FiniteDimensional.complete ℝ Y
