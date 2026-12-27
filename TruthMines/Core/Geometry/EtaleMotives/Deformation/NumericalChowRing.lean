@@ -37,10 +37,12 @@ def numericalPairing (p q : ℤ) (h : p + q = d) :
       obtain rfl : p = (d : ℤ) - q := by omega
       have htr : (rationalIntersectionDegree s d ((d : ℤ) - q) q h).flip =
           rationalIntersectionDegree s d q ((d : ℤ) - q) (by omega) := by
-        ext a b
+        apply LinearMap.ext
+        intro a
+        apply LinearMap.ext
+        intro b
         exact rationalIntersectionDegree_comm s d ((d : ℤ) - q) q h (by omega) b a
-      rw [htr]
-      exact le_rfl)
+      rw [htr])
 
 @[simp] theorem numericalPairing_mk (p q : ℤ) (h : p + q = d)
     (a : RationalChowGroup (.ofField s) p) (b : RationalChowGroup (.ofField s) q) :
@@ -62,31 +64,51 @@ theorem numericalPairing_nondegenerate (p q : ℤ) (h : p + q = d) :
   constructor
   · intro a ha
     obtain rfl : q = (d : ℤ) - p := by omega
-    exact (numericalDegreePairing_nondegenerate s d p ((d : ℤ) - p) h (by omega)).1 a ha
+    induction a using Submodule.Quotient.induction_on with
+    | _ a =>
+      rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_ker]
+      apply LinearMap.ext
+      intro b
+      have hb := ha (Submodule.Quotient.mk b)
+      rw [numericalPairing_mk] at hb
+      exact hb
   · intro b hb
     obtain rfl : p = (d : ℤ) - q := by omega
-    refine (numericalDegreePairing_nondegenerate s d q ((d : ℤ) - q) (by omega) h).1 b ?_
-    intro a
-    exact (numericalPairing_comm s d q ((d : ℤ) - q) (by omega) h b a).trans (hb a)
+    induction b using Submodule.Quotient.induction_on with
+    | _ b =>
+      rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_ker]
+      apply LinearMap.ext
+      intro a
+      have ha := hb (Submodule.Quotient.mk a)
+      rw [numericalPairing_mk] at ha
+      exact (rationalIntersectionDegree_comm s d q ((d : ℤ) - q) (by omega) h b a).trans ha
 
 /-- Rational intersection composed with the numerical quotient projection in degree `r`. -/
 def rationalToNumericalMul (p q r : ℤ) (h : p + q = r + d) :
     RationalChowGroup (.ofField s) p →ₗ[ℚ]
       RationalChowGroup (.ofField s) q →ₗ[ℚ] NumericalChowGroup s d r where
   toFun x := (Submodule.mkQ _).comp (rationalIntersectionHom s d p q r h x)
-  map_add' x₁ x₂ := by ext y; simp
-  map_smul' c x := by ext y; simp
+  map_add' x₁ x₂ := by
+    apply LinearMap.ext
+    intro y
+    simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add]
+  map_smul' c x := by
+    apply LinearMap.ext
+    intro y
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_smul, RingHom.id_apply]
 
 theorem ker_le_rationalToNumericalMul_left (p q r : ℤ) (h : p + q = r + d) :
     LinearMap.ker (rationalIntersectionDegree s d p ((d : ℤ) - p) (by omega)) ≤
       LinearMap.ker (rationalToNumericalMul s d p q r h) := by
   intro x hx
   rw [LinearMap.mem_ker] at hx ⊢
-  ext y
+  apply LinearMap.ext
+  intro y
   change Submodule.Quotient.mk (rationalIntersectionHom s d p q r h x y) =
     (0 : NumericalChowGroup s d r)
   rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_ker]
-  ext z
+  apply LinearMap.ext
+  intro z
   have hassoc := rationalIntersectionDegree_assoc s d p q ((d : ℤ) - r) r ((d : ℤ) - p)
     h (by omega) (by omega) (by omega) x y z
   change rationalIntersectionDegree s d r ((d : ℤ) - r) _ (rationalIntersectionHom s d p q r h x y) z = 0
@@ -98,7 +120,8 @@ theorem ker_le_rationalToNumericalMul_right (p q r : ℤ) (h : p + q = r + d) :
       LinearMap.ker (rationalToNumericalMul s d p q r h).flip := by
   intro y hy
   rw [LinearMap.mem_ker]
-  ext x
+  apply LinearMap.ext
+  intro x
   have hcomm : (rationalToNumericalMul s d p q r h).flip y x =
       rationalToNumericalMul s d q p r (by omega) y x := by
     change Submodule.Quotient.mk (rationalIntersectionHom s d p q r h x y) =
@@ -129,7 +152,8 @@ theorem numericalIntersectionHom_comm (p q r : ℤ) (h : p + q = r + d) (h' : q 
   | _ x =>
     induction y using Submodule.Quotient.induction_on with
     | _ y =>
-      simp [rationalIntersectionHom_comm s d p q r h h' x y]
+      rw [numericalIntersectionHom_mk, numericalIntersectionHom_mk,
+          rationalIntersectionHom_comm s d p q r h h' x y]
 
 theorem numericalIntersectionHom_assoc (p q r i j m : ℤ)
     (hpq : p + q = i + d) (hqr : q + r = j + d) (hA : i + r = m + d) (hB : p + j = m + d)
@@ -142,25 +166,21 @@ theorem numericalIntersectionHom_assoc (p q r i j m : ℤ)
     | _ y =>
       induction z using Submodule.Quotient.induction_on with
       | _ z =>
-        simp [rationalIntersectionHom_assoc s d p q r i j m hpq hqr hA hB x y z]
+        rw [numericalIntersectionHom_mk, numericalIntersectionHom_mk,
+            numericalIntersectionHom_mk, numericalIntersectionHom_mk,
+            rationalIntersectionHom_assoc s d p q r i j m hpq hqr hA hB x y z]
 
 /-- The fundamental class in `NumericalChowGroup s d j` (`j = d`). -/
 def numericalFundamentalAt (j : ℤ) (ej : j = d) : NumericalChowGroup s d j :=
   Submodule.Quotient.mk (rationalFundamentalAt s d j ej)
-
-theorem numericalIntersectionHom_right_unit (p j : ℤ) (ej : j = d) (h : p + j = p + d)
-    (x : NumericalChowGroup s d p) :
-    numericalIntersectionHom s d p j p h x (numericalFundamentalAt s d j ej) = x := by
-  induction x using Submodule.Quotient.induction_on with
-  | _ x =>
-    simp [numericalFundamentalAt, rationalIntersectionHom_right_unit s d p j ej h x]
 
 theorem numericalIntersectionHom_left_unit (p j : ℤ) (ej : j = d) (h : j + p = p + d)
     (x : NumericalChowGroup s d p) :
     numericalIntersectionHom s d j p p h (numericalFundamentalAt s d j ej) x = x := by
   induction x using Submodule.Quotient.induction_on with
   | _ x =>
-    simp [numericalFundamentalAt, rationalIntersectionHom_left_unit s d p j ej h x]
+    rw [numericalFundamentalAt, numericalIntersectionHom_mk,
+        rationalIntersectionHom_left_unit s d p j ej h x]
 
 /-- Trace associativity on `NumericalChowGroup`: `⟨x · y, z⟩_num = ⟨x, y · z⟩_num`. -/
 theorem numericalPairing_assoc (p q r i j : ℤ)
@@ -192,10 +212,10 @@ def mkNumericalCodim (i : ℤ) : RationalCodimGroup s d i →ₗ[ℚ] NumericalC
 theorem mkNumericalCodim_surjective (i : ℤ) : Function.Surjective (mkNumericalCodim s d i) :=
   Submodule.mkQ_surjective _
 
-/-- Codimension-graded `ℚ`-bilinear multiplication on `NumericalCodimGroup`. -/
-def numericalCodimMul (i j l : ℤ) (hl : l = i + j) :
-    NumericalCodimGroup s d i →ₗ[ℚ] NumericalCodimGroup s d j →ₗ[ℚ] NumericalCodimGroup s d l :=
-  numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - l) (by omega)
+/-- Codimension-graded multiplication on `NumericalCodimGroup`. -/
+def numericalCodimMul (i j l : ℤ) (hl : l = i + j)
+    (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) : NumericalCodimGroup s d l :=
+  numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - l) (by omega) x y
 
 /-- The fundamental class `[X]_num` in codimension `0`. -/
 def numericalCodimOne : NumericalCodimGroup s d 0 :=
@@ -204,7 +224,7 @@ def numericalCodimOne : NumericalCodimGroup s d 0 :=
 theorem numericalCodimMul_comm (i j l : ℤ) (hl : l = i + j) (hl' : l = j + i)
     (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
     numericalCodimMul s d i j l hl x y = numericalCodimMul s d j i l hl' y x :=
-  numericalIntersectionHom_comm s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - l) (by omega) (by omega) x y
+  numericalIntersectionHom_comm s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - l) _ (by omega) x y
 
 theorem numericalCodimMul_assoc (i j m ij jm l : ℤ)
     (hij : ij = i + j) (hjm : jm = j + m) (hA : l = ij + m) (hB : l = i + jm)
@@ -214,15 +234,16 @@ theorem numericalCodimMul_assoc (i j m ij jm l : ℤ)
   numericalIntersectionHom_assoc s d
     ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - m)
     ((d : ℤ) - ij) ((d : ℤ) - jm) ((d : ℤ) - l)
-    (by omega) (by omega) (by omega) (by omega) x y z
-
-theorem numericalCodimMul_right_unit (i : ℤ) (x : NumericalCodimGroup s d i) :
-    numericalCodimMul s d i 0 i (add_zero i).symm x (numericalCodimOne s d) = x :=
-  numericalIntersectionHom_right_unit s d ((d : ℤ) - i) ((d : ℤ) - 0) (sub_zero _) (by omega) x
+    _ (by omega) _ (by omega) x y z
 
 theorem numericalCodimMul_left_unit (i : ℤ) (x : NumericalCodimGroup s d i) :
     numericalCodimMul s d 0 i i (zero_add i).symm (numericalCodimOne s d) x = x :=
-  numericalIntersectionHom_left_unit s d ((d : ℤ) - i) ((d : ℤ) - 0) (sub_zero _) (by omega) x
+  numericalIntersectionHom_left_unit s d ((d : ℤ) - i) ((d : ℤ) - 0) (sub_zero _) _ x
+
+theorem numericalCodimMul_right_unit (i : ℤ) (x : NumericalCodimGroup s d i) :
+    numericalCodimMul s d i 0 i (add_zero i).symm x (numericalCodimOne s d) = x :=
+  (numericalCodimMul_comm s d i 0 i (add_zero i).symm (zero_add i).symm x
+    (numericalCodimOne s d)).trans (numericalCodimMul_left_unit s d i x)
 
 /-- Codimension-indexed complementary numerical degree pairing `N^i(X)_ℚ × N^j(X)_ℚ → ℚ`
 for `i + j = d`. -/
@@ -233,7 +254,7 @@ def numericalCodimPairing (i j : ℤ) (hij : i + j = d) :
 theorem numericalCodimPairing_comm (i j : ℤ) (hij : i + j = d) (hji : j + i = d)
     (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
     numericalCodimPairing s d i j hij x y = numericalCodimPairing s d j i hji y x :=
-  numericalPairing_comm s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega) (by omega) x y
+  numericalPairing_comm s d ((d : ℤ) - i) ((d : ℤ) - j) _ (by omega) x y
 
 theorem numericalCodimPairing_nondegenerate (i j : ℤ) (hij : i + j = d) :
     (∀ x, (∀ y, numericalCodimPairing s d i j hij x y = 0) → x = 0) ∧
@@ -247,68 +268,94 @@ theorem numericalCodimPairing_assoc (i j m ij jm : ℤ)
       numericalCodimPairing s d i jm hijm' x (numericalCodimMul s d j m jm hjm y z) :=
   numericalPairing_assoc s d
     ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - m) ((d : ℤ) - ij) ((d : ℤ) - jm)
-    (by omega) (by omega) (by omega) (by omega) x y z
+    _ (by omega) _ (by omega) x y z
+
+private theorem prop_irrel_eq₁ {α : Sort*} {P : Prop} (F : P → α) (p₁ p₂ : P) :
+    F p₁ = F p₂ := rfl
 
 private theorem numericalCodimMul_homogeneous (i j l : ℤ) (e : l = i + j)
     (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
     GradedMonoid.mk (i + j) (numericalCodimMul s d i j (i + j) rfl x y) =
       GradedMonoid.mk l (numericalCodimMul s d i j l e x y) := by
   subst e
-  rfl
+  exact prop_irrel_eq₁ (fun e' ↦ GradedMonoid.mk (i + j) (numericalCodimMul s d i j (i + j) e' x y))
+    rfl rfl
 
 instance : GradedMonoid.GOne (NumericalCodimGroup s d) := ⟨numericalCodimOne s d⟩
 instance : GradedMonoid.GMul (NumericalCodimGroup s d) :=
   ⟨fun {i j} x y ↦ numericalCodimMul s d i j (i + j) rfl x y⟩
 
+private theorem numerical_gmul_one_left (i : ℤ) (x : NumericalCodimGroup s d i) :
+    GradedMonoid.mk (0 + i)
+        (GradedMonoid.GMul.mul (GradedMonoid.GOne.one (A := NumericalCodimGroup s d)) x) =
+      GradedMonoid.mk i x :=
+  (numericalCodimMul_homogeneous s d 0 i i (zero_add i).symm _ x).trans
+    (congrArg (GradedMonoid.mk i) (numericalCodimMul_left_unit s d i x))
+
+private theorem numerical_gmul_comm (i j : ℤ)
+    (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
+    GradedMonoid.mk (i + j) (GradedMonoid.GMul.mul x y) =
+      GradedMonoid.mk (j + i) (GradedMonoid.GMul.mul y x) := by
+  refine (congrArg (GradedMonoid.mk (i + j)) ?_).trans
+    (numericalCodimMul_homogeneous s d j i (i + j) (add_comm _ _) y x).symm
+  exact numericalCodimMul_comm s d i j (i + j) rfl (add_comm _ _) x y
+
 instance numericalIntersectionGradedRing : DirectSum.GCommRing (NumericalCodimGroup s d) where
   one_mul := by
     rintro ⟨i, x⟩
-    exact (numericalCodimMul_homogeneous s d 0 i i (zero_add i).symm _ x).trans
-      (congrArg (GradedMonoid.mk i) (numericalCodimMul_left_unit s d i x))
+    exact numerical_gmul_one_left s d i x
   mul_one := by
     rintro ⟨i, x⟩
-    exact (numericalCodimMul_homogeneous s d i 0 i (add_zero i).symm x _).trans
-      (congrArg (GradedMonoid.mk i) (numericalCodimMul_right_unit s d i x))
+    exact (numerical_gmul_comm s d i 0 x GradedMonoid.GOne.one).trans
+      (numerical_gmul_one_left s d i x)
   mul_comm := by
     rintro ⟨i, x⟩ ⟨j, y⟩
-    refine (congrArg (GradedMonoid.mk (i + j)) ?_).trans
-      (numericalCodimMul_homogeneous s d j i (i + j) (add_comm _ _) y x).symm
-    exact numericalCodimMul_comm s d i j (i + j) rfl (add_comm _ _) x y
+    exact numerical_gmul_comm s d i j x y
   mul_assoc := by
     rintro ⟨i, x⟩ ⟨j, y⟩ ⟨l, z⟩
     refine (numericalCodimMul_homogeneous s d (i + j) l (i + (j + l)) (add_assoc ..).symm _ z).trans ?_
     apply congrArg (GradedMonoid.mk (i + (j + l)))
     exact numericalCodimMul_assoc s d i j l (i + j) (j + l) (i + (j + l)) rfl rfl (add_assoc ..).symm rfl x y z
-  zero_mul _ _ y := by simp [GradedMonoid.GMul.mul]
-  mul_zero _ _ x := by simp [GradedMonoid.GMul.mul]
-  add_mul _ _ x y z := by simp [GradedMonoid.GMul.mul]
-  mul_add _ _ x y z := by simp [GradedMonoid.GMul.mul]
+  zero_mul {i j} y :=
+    DFunLike.congr_fun
+      (map_zero (numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega))) y
+  mul_zero {i j} x :=
+    map_zero (numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega) x)
+  add_mul {i j} x y z :=
+    DFunLike.congr_fun
+      (map_add (numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega)) x y) z
+  mul_add {i j} x y z :=
+    map_add (numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega) x) y z
   natCast n := n • numericalCodimOne s d
   natCast_zero := zero_nsmul _
   natCast_succ n := succ_nsmul _ _
   intCast n := n • numericalCodimOne s d
-  intCast_ofNat n := by simp
-  intCast_negSucc_ofNat n := by simp
+  intCast_ofNat n := natCast_zsmul _ n
+  intCast_negSucc_ofNat n := negSucc_zsmul _ n
 
 /-- The numerical Chow ring `⨁ i : ℤ, N^i(X)_ℚ` of a smooth proper scheme. -/
 abbrev NumericalChowRing := ⨁ i : ℤ, NumericalCodimGroup s d i
 
+private theorem numericalCodimMul_smul_left (i j : ℤ) (c : ℚ)
+    (a : NumericalCodimGroup s d i) (b : NumericalCodimGroup s d j) :
+    numericalCodimMul s d i j (i + j) rfl (c • a) b =
+      c • numericalCodimMul s d i j (i + j) rfl a b :=
+  DFunLike.congr_fun
+    (map_smul (numericalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega)) c a) b
+
 theorem numericalChowRing_smul_mul_assoc (c : ℚ) (x y : NumericalChowRing s d) :
     (c • x) * y = c • (x * y) := by
   induction x using DirectSum.induction_on with
-  | zero => simp
+  | zero => simp only [smul_zero, zero_mul]
   | of i a =>
     induction y using DirectSum.induction_on with
-    | zero => simp
+    | zero => simp only [mul_zero, smul_zero]
     | of j b =>
       rw [← DirectSum.of_smul, DirectSum.of_mul_of, DirectSum.of_mul_of, ← DirectSum.of_smul]
-      change DirectSum.of (NumericalCodimGroup s d) (i + j)
-          (numericalCodimMul s d i j (i + j) rfl (c • a) b) =
-        DirectSum.of (NumericalCodimGroup s d) (i + j)
-          (c • numericalCodimMul s d i j (i + j) rfl a b)
-      simp
-    | add y₁ y₂ hy₁ hy₂ => simp [mul_add, smul_add, hy₁, hy₂]
-  | add x₁ x₂ hx₁ hx₂ => simp [add_mul, smul_add, hx₁, hx₂]
+      exact congrArg (DirectSum.of (NumericalCodimGroup s d) (i + j))
+        (numericalCodimMul_smul_left s d i j c a b)
+    | add y₁ y₂ hy₁ hy₂ => rw [mul_add, mul_add, smul_add, hy₁, hy₂]
+  | add x₁ x₂ hx₁ hx₂ => rw [smul_add, add_mul, add_mul, smul_add, hx₁, hx₂]
 
 theorem numericalChowRing_mul_smul_comm (c : ℚ) (x y : NumericalChowRing s d) :
     x * (c • y) = c • (x * y) := by
@@ -323,7 +370,14 @@ theorem of_numericalCodimMul_eq (i j l : ℤ) (hl : l = i + j)
     DirectSum.of (NumericalCodimGroup s d) (i + j) (numericalCodimMul s d i j (i + j) rfl x y) =
       DirectSum.of (NumericalCodimGroup s d) l (numericalCodimMul s d i j l hl x y) := by
   subst hl
-  rfl
+  exact prop_irrel_eq₁
+    (fun e' ↦ DirectSum.of (NumericalCodimGroup s d) (i + j) (numericalCodimMul s d i j (i + j) e' x y))
+    rfl rfl
+
+@[simp] theorem numericalCodim_component_of (i : ℤ) (x : NumericalCodimGroup s d i) :
+    DirectSum.component ℚ ℤ (NumericalCodimGroup s d) i
+      (DirectSum.of (NumericalCodimGroup s d) i x) = x :=
+  DirectSum.of_eq_same i x
 
 /-- Top-degree linear functional `N^*(X)_ℚ →ₗ[ℚ] ℚ` projecting onto codimension `d`
 and evaluating the residue-field-weighted proper degree. -/
@@ -334,7 +388,11 @@ def numericalRingDeg : NumericalChowRing s d →ₗ[ℚ] ℚ :=
 theorem numericalRingDeg_of_top (z : NumericalCodimGroup s d d) :
     numericalRingDeg s d (DirectSum.of (NumericalCodimGroup s d) d z) =
       numericalCodimPairing s d d 0 (by omega) z (numericalCodimOne s d) := by
-  simp [numericalRingDeg]
+  change numericalCodimPairing s d d 0 (by omega)
+      (DirectSum.component ℚ ℤ (NumericalCodimGroup s d) d
+        (DirectSum.of (NumericalCodimGroup s d) d z))
+      (numericalCodimOne s d) = _
+  rw [numericalCodim_component_of]
 
 theorem numericalRingDeg_of_mul (i j : ℤ) (hij : i + j = d)
     (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
