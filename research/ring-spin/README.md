@@ -23,6 +23,7 @@ python-flint 0.9.0. Run each file below in this directory.
 | `spin_moment_ps.py` | Two-spin Pomeransky–Senkov, both leading minors are nonzero. |
 | `spin_diagonal_check.py` | Independent calculation from the diagonal radial equation. |
 | `raw_end.py` | Cleared physical components, both radial contractions and the diagonal reduction, including an extremal sample. |
+| `symmetric_chart.py` | Axis identity for all parameters and the four radial cancellations in a symmetric chart. |
 | `null_frame.py` | Clifford projection and the two boosts for all four sign choices. |
 | `twistor_projection.py` | The projective divergence identity in a moving frame. |
 
