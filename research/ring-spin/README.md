@@ -39,3 +39,25 @@ The source metric for the two-spin ring is
 [Pomeransky–Senkov, (1)–(5)](https://arxiv.org/abs/hep-th/0612005).
 The constant normalization is fixed separately for each metric.
 Passing the finite test is only a necessary condition.
+
+## Global stationary and twist transports
+
+The following tests use mpmath as well as SymPy. The conventions of
+`stationary_metrics.py` and `ring_metric.py` apply. Time, two orbit
+coordinates and the two angles occur in that order. The four examples
+are MP with (m,a,b) = (10,2,1), and balanced rings with (λ,ν) =
+(1/2,0), (13/18,1/9) and (2/3,1/9), at unit length. The last ring is
+extremal. The numerical advanced chart is used in a local collar only.
+
+| Command | Test |
+|---|---|
+| `python3 crossing_test.py` | Physical twist and both horizontal metrics on the two sides of a stationary limit and an outer horizon. |
+| `python3 horizontal_loops.py` | Singular values of the additive commutator of two closed transports with zero net stationary and circle translation. |
+| `python3 infinitesimal_test.py` | Exact spin determinants of short angular commutators, including the cylindrical comparison metric. |
+| `python3 check_horizontal.py` | Direct Clifford matrices against the independent real five-dimensional formula, precision convergence and a flat polar control. |
+
+The spin laws here are the ordinary spatial spin connection and the
+one obtained by adding Clifford multiplication by one quarter of the
+contracted physical twist. The calculations test obstructions to
+preserving a complex spin line. They do not test for a failure of
+axisymmetry. Columns marked + and − refer to radial coordinate offsets.
