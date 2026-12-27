@@ -12,7 +12,7 @@ Proves `hawking_rigidity_conclusion_of_killing_K`: whenever a smooth (`C^∞`) 5
 mean-degenerate rotating horizon collar `D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`
 admits a subcollar `U = {x ∈ S.collarDomain5 | |S.r_fn (proj4 x)| < r₁}` (`0 < r₁ ≤ S.r₀`) on
 which `K = horizonNullGen5` is Killing (`IsKillingField5 horizonNullGen5 g U`), `(U, S.horizonSet5)`
-satisfies the complete conclusion of `Claim.smooth_five_dim_degenerate_hawking_rigidity`:
+satisfies the complete conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`:
 
 1. `IsDegenerateKillingHorizon5 g horizonNullGen5 U S.horizonSet5`;
 2. in the rational-resonance regime `¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁))`, existence of a primitive
@@ -894,7 +894,7 @@ lemma isDegenerateKillingHorizon5_of_killing_K
 /-- **Universal Exit-Packaging Theorem**:
 Once `IsKillingField5 horizonNullGen5 g (subcollarDomain5 S r₁)` (`0 < r₁ ≤ S.r₀`) is established
 for `D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`, the subcollar `U = subcollarDomain5 S r₁`
-satisfies the complete conclusion of `Claim.smooth_five_dim_degenerate_hawking_rigidity` across
+satisfies the complete conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` across
 both rational resonances and arbitrary irrational rotation ratios. -/
 theorem hawking_rigidity_conclusion_of_killing_K
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ r₁ : ℝ}

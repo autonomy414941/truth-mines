@@ -32,6 +32,174 @@ open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
+/-! ### 0. Internal 3D Section Curvature, Intermediate `T²`-Adapted Collar Structure, and Subcollar Shell Restriction -/
+
+/-- Intrinsic 3D Christoffel symbols `Γ^c_{ab}(z)` of a 3-metric `γ` on `ℝ³`. -/
+def christoffel3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (z : Vec3) (c a b : Fin 3) : ℝ :=
+  Coordinate.christoffel pderiv3 γ z c a b
+
+/-- Intrinsic 3D Riemann curvature `R^c_{dab}(z)` of a 3-metric `γ` on `ℝ³`. -/
+def riemann3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (z : Vec3) (c d a b : Fin 3) : ℝ :=
+  Coordinate.riemann pderiv3 (christoffel3 γ) z c d a b
+
+/-- Intrinsic 3D Ricci curvature `Ric^{(γ)}_{ab}(z)` of a 3-metric `γ` on `ℝ³`. -/
+def ricci3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (z : Vec3) (a b : Fin 3) : ℝ :=
+  Coordinate.ricci (riemann3 γ) z a b
+
+namespace CompactT2HorizonShell3
+
+/-- Induced `3 × 3` chart metric `γ_{ab}(y, θ₁, θ₂)` of `Σ³` at `u = 0` on the open belt
+`y ∈ (-1, 1)`. -/
+def sectionChartMetric3 (S : CompactT2HorizonShell3) (g : Sym2Field5) (z : Vec3) :
+    Matrix (Fin 3) (Fin 3) ℝ :=
+  let q := S.chart (z 0) (z 1) (z 2)
+  let V : Fin 3 → Vec5 := fun a =>
+    embed4_5 0 ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun i =>
+      pderiv3 a (fun w => S.chart (w 0) (w 1) (w 2) i) z)
+  fun a b => bilinForm5 (g (embed4_5 0 q)) (V a) (V b)
+
+/-- Meridian tangent vector `∂_y chart(y, θ₁, θ₂) ∈ ℝ⁴` on the open belt `y ∈ (-1, 1)`. -/
+def chartDy (S : CompactT2HorizonShell3) (y θ₁ θ₂ : ℝ) : Vec4 :=
+  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun i =>
+    pderiv3 0 (fun z => S.chart (z 0) (z 1) (z 2) i) (mkVec3 y θ₁ θ₂)
+
+/-- Radial subcollar restriction of a `CompactT2HorizonShell3` from radius `S.r₀` to any
+`0 < r₁ ≤ S.r₀`, bridging `S.subcollarSet5 r₁` (`IsAdaptedGaussianNullReslicing5`) directly to
+`(S.restrictRadius r₁ hr₁_pos hr₁_le).collarDomain5`. -/
+def restrictRadius (S : CompactT2HorizonShell3) (r₁ : ℝ)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) : CompactT2HorizonShell3 where
+  U_shell := {X ∈ S.U_shell | |S.r_fn X| < r₁}
+  r₀ := r₁
+  c_mer := S.c_mer
+  r_fn := S.r_fn
+  y_fn := S.y_fn
+  chart := S.chart
+  meridianArc := S.meridianArc
+  surfJac := S.surfJac
+  isOpen_shell := by
+    have heq : {X ∈ S.U_shell | |S.r_fn X| < r₁} =
+        S.U_shell ∩ (fun X => |S.r_fn X|) ⁻¹' Iio r₁ := rfl
+    rw [heq]
+    exact (continuous_abs.comp_continuousOn S.smooth_r.continuousOn).isOpen_inter_preimage
+      S.isOpen_shell isOpen_Iio
+  hr₀ := hr₁_pos
+  hc_mer := S.hc_mer
+  smooth_r := S.smooth_r.mono fun _ hX => hX.1
+  smooth_y := S.smooth_y.mono fun _ hX => hX.1
+  r_bounds := fun _ hX => hX.2
+  y_bounds := fun X hX => S.y_bounds X hX.1
+  rot_invariant_shell := fun ψ₁ ψ₂ X hX =>
+    ⟨S.rot_invariant_shell ψ₁ ψ₂ hX.1, by rw [S.rot_invariant_r ψ₁ ψ₂ X hX.1]; exact hX.2⟩
+  rot_invariant_r := fun ψ₁ ψ₂ X hX => S.rot_invariant_r ψ₁ ψ₂ X hX.1
+  rot_invariant_y := fun ψ₁ ψ₂ X hX => S.rot_invariant_y ψ₁ ψ₂ X hX.1
+  eikonal_unit_grad := fun X hX => S.eikonal_unit_grad X hX.1
+  ray_mem := fun q hq hq0 r hr => by
+    have hr0 : r ∈ Ioo (-S.r₀) S.r₀ := ⟨by linarith [hr.1], by linarith [hr.2]⟩
+    refine ⟨S.ray_mem q hq.1 hq0 r hr0, ?_⟩
+    rw [S.ray_r_fn q hq.1 hq0 r hr0]
+    exact abs_lt.mpr hr
+  ray_r_fn := fun q hq hq0 r hr =>
+    S.ray_r_fn q hq.1 hq0 r ⟨by linarith [hr.1], by linarith [hr.2]⟩
+  ray_y_fn := fun q hq hq0 r hr =>
+    S.ray_y_fn q hq.1 hq0 r ⟨by linarith [hr.1], by linarith [hr.2]⟩
+  retract_mem := fun X hX => by
+    obtain ⟨hm, h0⟩ := S.retract_mem X hX.1
+    exact ⟨⟨hm, by rw [h0, abs_zero]; exact hr₁_pos⟩, h0⟩
+  retract_ray_eq := fun X hX => S.retract_ray_eq X hX.1
+  cont_chart := S.cont_chart
+  smooth_chart_belt := S.smooth_chart_belt
+  chart_mem_section := fun y hy θ₁ θ₂ => by
+    obtain ⟨hm, h0⟩ := S.chart_mem_section y hy θ₁ θ₂
+    exact ⟨⟨hm, by rw [h0, abs_zero]; exact hr₁_pos⟩, h0⟩
+  chart_y_fn := S.chart_y_fn
+  chart_surj_section := fun q hq hq0 => S.chart_surj_section q hq.1 hq0
+  chart_equivariant := S.chart_equivariant
+  gradY_norm_sq := fun q hq hq0 => S.gradY_norm_sq q hq.1 hq0
+  chartDy_eq_gradY := S.chartDy_eq_gradY
+  smooth_meridianArc := S.smooth_meridianArc
+  meridianArc_eq_chart := S.meridianArc_eq_chart
+  meridianArc_even_zero := S.meridianArc_even_zero
+  meridianArc_even_pi := S.meridianArc_even_pi
+  cont_surfJac := S.cont_surfJac
+  surfJac_pos := S.surfJac_pos
+  surfJac_belt_eq := S.surfJac_belt_eq
+  principal_orbit_exists := by
+    obtain ⟨q, hqU, hq0, hp1, hp2⟩ := S.principal_orbit_exists
+    exact ⟨q, ⟨hqU, by rw [hq0, abs_zero]; exact hr₁_pos⟩, hq0, hp1, hp2⟩
+
+@[simp] lemma restrictRadius_collarDomain5 (S : CompactT2HorizonShell3) (r₁ : ℝ)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) :
+    (S.restrictRadius r₁ hr₁_pos hr₁_le).collarDomain5 = S.subcollarSet5 r₁ := rfl
+
+@[simp] lemma restrictRadius_horizonSet5 (S : CompactT2HorizonShell3) (r₁ : ℝ)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) :
+    (S.restrictRadius r₁ hr₁_pos hr₁_le).horizonSet5 = S.horizonSet5 := by
+  ext x
+  simp only [horizonSet5, restrictRadius, mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨hxU, _⟩, hx0⟩; exact ⟨hxU, hx0⟩
+  · rintro ⟨hxU, hx0⟩; exact ⟨⟨hxU, by rw [hx0, abs_zero]; exact hr₁_pos⟩, hx0⟩
+
+@[simp] lemma restrictRadius_crossSectionSet3 (S : CompactT2HorizonShell3) (r₁ : ℝ)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) :
+    (S.restrictRadius r₁ hr₁_pos hr₁_le).crossSectionSet3 = S.crossSectionSet3 := by
+  ext q
+  simp only [crossSectionSet3, restrictRadius, mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨hqU, _⟩, hq0⟩; exact ⟨hqU, hq0⟩
+  · rintro ⟨hqU, hq0⟩; exact ⟨⟨hqU, by rw [hq0, abs_zero]; exact hr₁_pos⟩, hq0⟩
+
+end CompactT2HorizonShell3
+
+/-- Internal `T²`-adapted, meridian-orthogonal horizon collar helper structure used by downstream
+jet-induction and Colling-calibration modules (kept outside `Statement.lean` so all specification
+claims depend solely on `FiveDimUnadaptedDegenerateHorizonData`). -/
+structure FiveDimDegenerateHorizonCollarData
+    (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop where
+  vacuum : SatisfiesEinsteinVacuum5 g S.collarDomain5
+  nonzero_angular_velocity : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0
+  killing_T : IsKillingField5 (stationaryGen5 Ω₁ Ω₂) g S.collarDomain5
+  gaussian_null_gauge :
+    ∀ x ∈ S.collarDomain5, ∀ V : Vec5, bilinForm5 (g x) (S.radialDir5 x) V = V 0
+  horizon_generator_null :
+    ∀ x ∈ S.horizonSet5, quadForm5 (g x) (horizonNullGen5 x) = 0
+  horizon_null_normal :
+    ∀ x ∈ S.horizonSet5, ∀ V : Vec5,
+      V 0 = 0 → @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) (proj4 V) = 0 →
+        bilinForm5 (g x) (horizonNullGen5 x) V = 0
+  section_spacelike :
+    ∀ q ∈ S.crossSectionSet3, ∀ w : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 q) w = 0 → w ≠ 0 →
+        0 < quadForm5 (g (embed4_5 0 q)) (embed4_5 0 w)
+  non_expanding :
+    ∀ x ∈ S.horizonSet5, ∀ w₁ w₂ : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₁ = 0 →
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₂ = 0 →
+        pderiv5 0 (fun z => bilinForm5 (g z) (embed4_5 0 w₁) (embed4_5 0 w₂)) x = 0
+  section_metric_torus_invariant :
+    ∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w₁ w₂ : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 q) w₁ = 0 →
+      @inner ℝ Vec4 _ (S.gradR4 q) w₂ = 0 →
+        bilinForm5 (g (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)))
+          (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₁)) (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₂)) =
+        bilinForm5 (g (embed4_5 0 q)) (embed4_5 0 w₁) (embed4_5 0 w₂)
+  section_meridian_orth :
+    ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ θ₁ θ₂ : ℝ,
+      let x := embed4_5 0 (S.chart y θ₁ θ₂)
+      let dy5 := embed4_5 0 (S.chartDy y θ₁ θ₂)
+      bilinForm5 (g x) dy5 (torusGen1_5 x) = 0 ∧
+      bilinForm5 (g x) dy5 (torusGen2_5 x) = 0
+  horizon_twist_torus_invariant :
+    ∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 q) w = 0 →
+        S.horizonTwistForm5 g (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)) (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w)) =
+        S.horizonTwistForm5 g (embed4_5 0 q) (embed4_5 0 w)
+  section_non_ricci_flat :
+    ∃ z : Vec3, z 0 ∈ Ioo (-1 : ℝ) 1 ∧
+      ∃ a b : Fin 3, ricci3 (S.sectionChartMetric3 g) z a b ≠ 0
+  zero_mean_surface_gravity :
+    S.totalSurfaceGravityIntegral5 g = 0
+
 /-! ### 1. Coordinate Helpers, Linear Killing Flow Isometry, and Tubular Eikonal Rays -/
 
 @[simp] lemma mkVec5_apply_zero (a b c d e : ℝ) : mkVec5 a b c d e 0 = a := rfl

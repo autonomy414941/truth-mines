@@ -10,7 +10,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 Establishes machine-verified non-vacuity and exit-fidelity (`REVIEW.md` Item 3) for
 `CompactT2HorizonShell3`, `FiveDimDegenerateHorizonCollarData`,
 `IsDegenerateKillingHorizon5`, `IsEffectivePeriodicKillingFlow5`, and
-`Claim.smooth_five_dim_degenerate_hawking_rigidity` across **all** nonzero angular-velocity pairs
+`Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` across **all** nonzero angular-velocity pairs
 `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (both rational resonances and arbitrary irrational ratios) via the
 exact 5D equal-spin (`a = b`) extremal Myers–Perry vacuum near-horizon collar geometry
 (Kunduri–Lucietti, `arXiv:0806.2051`, §2.2 eq. (4)) in global pole-free Cartesian coordinates on
@@ -3258,7 +3258,7 @@ theorem fiveDimDegenerateHorizonCollarData_nonempty :
 /-- **Exit-Fidelity Witness (`REVIEW.md` Item 3)**:
 for every nonzero angular-velocity pair `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (both rational resonances and
 arbitrary irrational ratios), `(unitSphere3Shell, nhempMetric5, Ω₁, Ω₂)` satisfies the full
-conclusion of `Claim.smooth_five_dim_degenerate_hawking_rigidity` via
+conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` via
 `hawking_rigidity_conclusion_of_killing_K`. -/
 theorem extremalMyersPerryCollar_hawking_rigidity_conclusion
     {Ω₁ Ω₂ : ℝ} (hΩ : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0) :

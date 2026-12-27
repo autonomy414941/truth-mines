@@ -66,7 +66,7 @@ def gradNormSq3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (f : Vec3 → ℝ) (z
   oneFormNormSq3 γ (fun w a => pderiv3 a f w) z
 
 /-- Intrinsic divergence `div_γ X(z) = (1 / ρ(z)) ∂_a (ρ X^a)(z)` of a vector field. -/
-def divVec3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ)
+def covDivVec3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ)
     (X : Vec3 → Fin 3 → ℝ) (z : Vec3) : ℝ :=
   (1 / volDensity3 γ z) *
     ∑ a : Fin 3, pderiv3 a (fun w => volDensity3 γ w * X w a) z
@@ -74,7 +74,7 @@ def divVec3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ)
 /-- Intrinsic divergence `div_γ α1(z) = (1 / ρ(z)) ∂_a (ρ γ^{ab} α1_b)(z)` of a covariant `1`-form. -/
 def divOneForm3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ)
     (α1 : Vec3 → Fin 3 → ℝ) (z : Vec3) : ℝ :=
-  divVec3 γ (fun w a => ∑ b : Fin 3, (γ w)⁻¹ a b * α1 w b) z
+  covDivVec3 γ (fun w a => ∑ b : Fin 3, (γ w)⁻¹ a b * α1 w b) z
 
 /-- Laplace–Beltrami operator `Δ_γ f(z) = (1 / ρ(z)) ∂_a (ρ γ^{ab} ∂_b f)(z)`. -/
 def laplaceBeltrami3 (γ : Vec3 → Matrix (Fin 3) (Fin 3) ℝ) (f : Vec3 → ℝ) (z : Vec3) : ℝ :=
@@ -500,7 +500,7 @@ theorem hollandsIshibashiOp3_commutes_with_lieAlongConst3
           hLs_sum Finset.univ (fun a w => pderiv3 a (Ψ a) w)
             (fun a _ => contDiffOn_pderiv3 hOpen (hΨ_sm a) a) z hz]
     rw [hRHS]
-    unfold laplaceBeltrami3 divOneForm3 divVec3
+    unfold laplaceBeltrami3 divOneForm3 covDivVec3
     congr 1; refine Finset.sum_congr rfl fun a _ => hterm a
   have hdrift_comm :
       oneFormInner3 γ βTilde (fun w b => pderiv3 b (lieAlongConst3 s u) w) z =
@@ -532,7 +532,7 @@ theorem hollandsIshibashiOp3_commutes_with_lieAlongConst3
       V z * lieAlongConst3 s u z = lieAlongConst3 s (fun w => V w * u w) z :=
     (hLs_mul_inv hV hu z hz (hLs_V z hz)).symm
   have hlap_sm : ContDiffOn ℝ (⊤ : ℕ∞) (laplaceBeltrami3 γ u) U3 := by
-    unfold laplaceBeltrami3 divOneForm3 divVec3
+    unfold laplaceBeltrami3 divOneForm3 covDivVec3
     exact ((contDiffOn_const (c := (1 : ℝ))).div hρ_sm fun w hw =>
       (Real.sqrt_pos.mpr (hγ_det w hw)).ne').mul
       (ContDiffOn.sum fun a _ => contDiffOn_pderiv3 hOpen (hΨ_sm a) a)
@@ -630,7 +630,7 @@ theorem hollandsIshibashi_jacobi_coercivity_divergence_identity3
           pderiv3_mul (f := q) (g := Au a) hdqz (diffAt3_of_smooth hOpen (hAu_sm a) hz),
           pderiv3_mul (f := u₀) (g := Aq a) hduz (diffAt3_of_smooth hOpen (hAq_sm a) hz)]
       ring
-    unfold laplaceBeltrami3 divOneForm3 divVec3
+    unfold laplaceBeltrami3 divOneForm3 covDivVec3
     congr 1; refine Finset.sum_congr rfl fun a _ => hterm a
   have hdiv_vβ :
       divOneForm3 γ (fun w b => v₀ w * βTilde w b) z =
@@ -644,7 +644,7 @@ theorem hollandsIshibashi_jacobi_coercivity_divergence_identity3
           fun w => v₀ w * Ab a w := by
         ext w; dsimp only [Ab]; simp only [Fin.sum_univ_three]; ring
       rw [heq_fn, pderiv3_mul hdvz (diffAt3_of_smooth hOpen (hAb_sm a) hz)]
-    unfold divOneForm3 divVec3
+    unfold divOneForm3 covDivVec3
     congr 1; refine Finset.sum_congr rfl fun a _ => hterm a
   have hdiv_J :
       divOneForm3 γ (jacobiFluxOneForm3 βTilde u₀ v₀ q) z =
@@ -736,7 +736,7 @@ theorem hollandsIshibashi_jacobi_coercivity_divergence_identity3
           pderiv3_mul (f := c4) (g := Ab a) hdc4 hdAb,
           hpc1, hpc2, hpc3, hpc4]
       ring
-    unfold divOneForm3 divVec3
+    unfold divOneForm3 covDivVec3
     congr 1; refine Finset.sum_congr rfl fun a _ => hterm a
   have hdr_qu :
       oneFormInner3 γ βTilde (fun w b => pderiv3 b (fun y => q y * u₀ y) w) z =
@@ -859,5 +859,69 @@ theorem diophantine_free_global_reslicing_closure3
   refine ⟨hF_new_sm, huT_sm, hLs_F_new, hαTilde_zero, hLs_uT, fun z hz => ?_⟩
   rw [hLs_uT z hz, sub_sub_cancel]
   exact Real.exp_pos _
+
+/-- **1D Meridian Angle-Shear Orthogonalization (`0 ⊕ 2` Block Diagonalization)**:
+for any symmetric `3 × 3` belt metric `γ` whose `2 × 2` torus block `H_{ij} = γ_{i+1, j+1}` is
+invertible (`H * H⁻¹ = 1`), the sheared meridian tangent vector
+`v_shear = (1, -(H⁻¹ A)₀, -(H⁻¹ A)₁)` (`A_j = γ_{0, j+1}`) is `γ`-orthogonal to both torus
+generators `e₁ = (0, 1, 0)` and `e₂ = (0, 0, 1)` and has Schur-complement norm
+`∑_{a, b} γ_{ab} v_a v_b = γ_{00} - ∑_{i, j} A_i (H⁻¹)_{ij} A_j`. -/
+theorem meridian_shear_orthogonalizes_belt_metric3
+    (γ : Matrix (Fin 3) (Fin 3) ℝ) (hsym : γ.IsSymm) :
+    let H : Matrix (Fin 2) (Fin 2) ℝ := fun i j => γ i.succ j.succ
+    let A : Fin 2 → ℝ := fun j => γ 0 j.succ
+    H * H⁻¹ = 1 →
+    let s : Fin 2 → ℝ := fun i => - ∑ j : Fin 2, H⁻¹ i j * A j
+    let v : Fin 3 → ℝ := ![1, s 0, s 1]
+    (∑ a : Fin 3, γ a 1 * v a = 0) ∧
+    (∑ a : Fin 3, γ a 2 * v a = 0) ∧
+    (∑ a : Fin 3, ∑ b : Fin 3, γ a b * v a * v b =
+      γ 0 0 - ∑ i : Fin 2, ∑ j : Fin 2, A i * H⁻¹ i j * A j) := by
+  intro H A hHinv s v
+  have hHsym : H.IsSymm := by
+    ext i j
+    exact congr_fun (congr_fun hsym i.succ) j.succ
+  have hHinvsym : H⁻¹.IsSymm := hHsym.inv
+  have hinv00 := congr_fun (congr_fun hHinv 0) 0
+  have hinv01 := congr_fun (congr_fun hHinv 0) 1
+  have hinv10 := congr_fun (congr_fun hHinv 1) 0
+  have hinv11 := congr_fun (congr_fun hHinv 1) 1
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, Fin.isValue, Fin.reduceEq,
+    ↓reduceIte] at hinv00 hinv01 hinv10 hinv11
+  have hsym01 : γ 1 0 = γ 0 1 := congr_fun (congr_fun hsym 0) 1
+  have hsym02 : γ 2 0 = γ 0 2 := congr_fun (congr_fun hsym 0) 2
+  have hHi10 : H⁻¹ 1 0 = H⁻¹ 0 1 := congr_fun (congr_fun hHinvsym 0) 1
+  have hH10 : H 1 0 = H 0 1 := congr_fun (congr_fun hHsym 0) 1
+  have hA0 : γ 0 1 = A 0 := rfl
+  have hA1 : γ 0 2 = A 1 := rfl
+  have hγ11 : γ 1 1 = H 0 0 := rfl
+  have hγ12 : γ 1 2 = H 0 1 := rfl
+  have hγ21 : γ 2 1 = H 1 0 := rfl
+  have hγ22 : γ 2 2 = H 1 1 := rfl
+  have ho1 : ∑ a : Fin 3, γ a 1 * v a = 0 := by
+    simp only [Fin.sum_univ_three, Fin.isValue, v, s, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    rw [hA0, hγ11, hγ21, hH10, hHi10]
+    rw [hHi10] at hinv00
+    linear_combination -(A 0) * hinv00 - (A 1) * hinv01
+  have ho2 : ∑ a : Fin 3, γ a 2 * v a = 0 := by
+    simp only [Fin.sum_univ_three, Fin.isValue, v, s, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    rw [hA1, hγ12, hγ22, hHi10]
+    rw [hH10, hHi10] at hinv10
+    rw [hH10] at hinv11
+    linear_combination -(A 0) * hinv10 - (A 1) * hinv11
+  refine ⟨ho1, ho2, ?_⟩
+  have hquad : ∑ a : Fin 3, ∑ b : Fin 3, γ a b * v a * v b =
+      (∑ a : Fin 3, γ a 0 * v a) + s 0 * (∑ a : Fin 3, γ a 1 * v a) +
+      s 1 * (∑ a : Fin 3, γ a 2 * v a) := by
+    simp only [Fin.sum_univ_three, Fin.isValue, v, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    ring
+  rw [hquad, ho1, ho2, mul_zero, mul_zero, add_zero, add_zero]
+  simp only [Fin.sum_univ_three, Fin.isValue, v, s, Fin.sum_univ_two,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  rw [hsym01, hsym02, hA0, hA1, hHi10]
+  ring
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
