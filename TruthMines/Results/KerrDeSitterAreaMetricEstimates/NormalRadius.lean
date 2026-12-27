@@ -101,4 +101,92 @@ theorem normal_radius_derivative_bound {μ : ℝ} {a : Plane→ℝ}
     rw [mul_comm (Real.sqrt (conformalAreaPair μ a x w w)) R]
     exact mul_le_mul_of_nonneg_right Rq (Real.sqrt_nonneg _))
 
+
+/-- Equality in the Gauss radial derivative comparison determines the full
+velocity, not just its radial component. The conclusion uses the actual
+coordinate derivative of the inverse exponential map. -/
+theorem normal_direction_derivative_zero {μ : ℝ} (hm:μ≠0) {a : Plane→ℝ}
+    {exp : OpenPartialHomeomorph Plane Plane} {p : Plane} {γ:ℝ→Plane} {t m:ℝ}
+    (hx : γ t∈exp.target)
+    (he : DifferentiableAt ℝ exp (exp.symm (γ t)))
+    (hl : DifferentiableAt ℝ exp.symm (γ t))
+    (hg : DifferentiableAt ℝ γ t)
+    (gauss : ∀ w : Plane,
+      conformalAreaPair μ a (γ t) (fderiv ℝ exp (exp.symm (γ t)) (exp.symm (γ t)))
+        (fderiv ℝ exp (exp.symm (γ t)) w)=conformalAreaPair μ a p (exp.symm (γ t)) w)
+    (vne:exp.symm (γ t)≠0)
+    (hr : HasDerivAt (fun s=>Real.sqrt (conformalAreaPair μ a p (exp.symm (γ s)) (exp.symm (γ s)))) m t)
+    (speed : conformalAreaPair μ a (γ t) (deriv γ t) (deriv γ t)=m^2) :
+    HasDerivAt (fun s=>(Real.sqrt (conformalAreaPair μ a p (exp.symm (γ s)) (exp.symm (γ s))))⁻¹ • exp.symm (γ s)) 0 t := by
+  let v:=exp.symm (γ t)
+  let L:=fderiv ℝ exp v
+  let M:=fderiv ℝ exp.symm (γ t)
+  let w:=deriv γ t
+  let r:=Real.sqrt (conformalAreaPair μ a p v v)
+  let B:=conformalAreaPair μ a (γ t)
+  have rpos:0<r := Real.sqrt_pos.2 (conformalAreaPair_positive hm a p v vne)
+  have vS:v∈exp.source := exp.map_target hx
+  have inv : M.comp L=ContinuousLinearMap.id ℝ Plane := by
+    have h : HasFDerivAt (fun y=>exp.symm (exp y)) (M.comp L) v := by
+      have H:=hl.hasFDerivAt.comp v he.hasFDerivAt
+      simpa only [exp.right_inv hx] using H
+    have e:(fun y=>exp.symm (exp y))=ᶠ[𝓝 v] id := by
+      filter_upwards [exp.open_source.mem_nhds vS] with y hy
+      exact exp.left_inv hy
+    exact h.unique ((hasFDerivAt_id v).congr_of_eventuallyEq e)
+  have inv' : L.comp M=ContinuousLinearMap.id ℝ Plane := by
+    have h:=he.hasFDerivAt.comp (γ t) hl.hasFDerivAt
+    have e:(fun y=>exp (exp.symm y))=ᶠ[𝓝 (γ t)] id := by
+      filter_upwards [exp.open_target.mem_nhds hx] with y hy
+      exact exp.right_inv hy
+    exact h.unique ((hasFDerivAt_id (γ t)).congr_of_eventuallyEq e)
+  have vder : HasDerivAt (fun s=>exp.symm (γ s)) (M w) t :=
+    hl.hasFDerivAt.comp_hasDerivAt t hg.hasDerivAt
+  have qder:HasDerivAt (fun s=>conformalAreaPair μ a p (exp.symm (γ s)) (exp.symm (γ s)))
+      (2*conformalAreaPair μ a p v (M w)) t := by
+    have T:HasDerivAt (fun s=>conformalAreaPair μ a p (exp.symm (γ s)) (exp.symm (γ s)))
+        (((2:ℝ)•conformalAreaPair μ a p v) (M w)) t :=
+      (square_hasFDeriv μ a p v).comp_hasDerivAt t vder
+    simpa only [smul_apply,smul_eq_mul] using T
+  have qr:=qder.sqrt (conformalAreaPair_positive hm a p v vne).ne'
+  have qv : (2*conformalAreaPair μ a p v (M w))/(2*r)=m := qr.unique hr
+  have bv : conformalAreaPair μ a p v (M w)=r*m := by
+    have H:2*conformalAreaPair μ a p v (M w)=m*(2*r) :=
+      (div_eq_iff (by positivity : 2*r≠0)).1 qv
+    linarith only [H]
+  have g1 : B (L v) w=r*m := by
+    have G:=gauss (M w)
+    change B (L v) (L (M w))=_ at G
+    have J:=DFunLike.congr_fun inv' w
+    change L (M w)=w at J
+    rwa [J,bv] at G
+  have g2 : B (L v) (L v)=r^2 := by
+    rw [Real.sq_sqrt (pair_nonneg μ a p v)]
+    exact gauss v
+  have g3 : B w w=m^2 := speed
+  let z:=w-(m/r)•L v
+  have zero:B z z=0 := by
+    have sym : B w (L v)=B (L v) w := by simp only [B,pair_eval];ring
+    calc B z z = B w w-(m/r)*B w (L v)-(m/r)*B (L v) w+(m/r)^2*B (L v) (L v) := by
+          simp only [z,B,pair_eval,Prod.fst_sub,Prod.snd_sub,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
+          ring
+         _ = 0 := by rw [sym,g1,g2,g3];field_simp [rpos.ne'];ring
+  have ze:z=0 := by
+    by_contra hn
+    have H:=conformalAreaPair_positive hm a (γ t) z hn
+    exact H.ne' zero
+  have wv:w=(m/r)•L v := sub_eq_zero.mp ze
+  have vv:M w=(m/r)•v := by
+    conv_lhs => rw [wv,map_smul]
+    have J:=DFunLike.congr_fun inv v
+    change M (L v)=v at J
+    rw [J]
+  have hI := hr.inv rpos.ne'
+  have R := hI.smul vder
+  convert R using 1
+  change (0:Plane)=r⁻¹•M w+(-m/r^2)•v
+  rw [vv,smul_smul,←add_smul]
+  have E:r⁻¹*(m/r)+(-m/r^2)=0 := by field_simp [rpos.ne'];ring
+  rw [E,zero_smul]
+
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

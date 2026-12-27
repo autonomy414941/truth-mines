@@ -176,14 +176,14 @@ theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
       · have E:u=ᶠ[𝓝 x] fun _=>A := by
           filter_upwards [Kclosed.isOpen_compl.mem_nhds xx] with y hy
           exact outside y hy
-        have dA : fderiv ℝ (fun _ : Plane=>A) x=0 := (hasFDerivAt_const x A).fderiv
+        have dA : fderiv ℝ (fun _ : Plane=>A) x=0 := (hasFDerivAt_const A x).fderiv
         rw [E.fderiv_eq,dA,zero_apply,abs_zero,one_mul]
         exact areaSpeed_nonneg μ F x w
     have atP:N.exp.symm p=0 := (congrArg N.exp.symm N.base.symm).trans (N.exp.left_inv zeroS)
-    have hpT:p∈N.exp.target := KT ⟨0,by simp [B,hs.le],N.base⟩
+    have hpT:p∈N.exp.target := KT ⟨0,by simpa [B] using (half_pos hs).le,N.base⟩
     have uP:u p=0 := by
       rw [show u p=clippedRadius R hR (N.regularized ε p) by simp [u,hpT]]
-      rw [show N.regularized ε p=0 by simp [regularized,atP,pair_eval,Real.sqrt_sq hε.le]]
+      rw [show N.regularized ε p=0 by simp [regularized,atP,Real.sqrt_sq hε.le]]
       exact clippedRadius_eq_self R hR le_rfl hR.le
     have hQ:=radialReg_nonneg_le (pair_nonneg μ a p v) hε
     have uQ:u q=N.regularized ε q := by

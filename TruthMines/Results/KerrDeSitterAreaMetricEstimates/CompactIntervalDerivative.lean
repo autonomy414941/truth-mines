@@ -46,7 +46,7 @@ theorem compactInterval_fderiv {X Y : Type*}
   · filter_upwards [hU.mem_nhds hx] with y hy
     exact (intF y hy).aestronglyMeasurable_restrict_uIoc
   · refine ae_of_all _ fun t ht y hy=>?_
-    exact hmax ⟨hy,Ioc_subset_Icc_self (uIoc_of_le hab ▸ ht)⟩
+    exact hmax (show (y,t)∈S ×ˢ Icc a b from ⟨hy,Ioc_subset_Icc_self (uIoc_of_le hab ▸ ht)⟩)
   · exact ae_of_all _ fun t ht y hy=>hd y (SU hy) t (Ioc_subset_Icc_self (uIoc_of_le hab ▸ ht))
 
 theorem compactInterval_second_fderiv {X Y : Type*}

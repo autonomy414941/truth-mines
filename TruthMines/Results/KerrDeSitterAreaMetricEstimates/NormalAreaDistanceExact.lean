@@ -35,7 +35,7 @@ theorem exact_radial_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
     (fun t ht=>positive _ (path t ht)) (fun t ht=>same (path t ht))
   change _≤ENNReal.ofReal (radialNorm μ a p v) at upper
   have hh:=ENNReal.toReal_mono ENNReal.ofReal_ne_top upper
-  rw [ENNReal.toReal_ofReal (Real.sqrt_nonneg _)] at hh
+  rw [ENNReal.toReal_ofReal (show 0≤radialNorm μ a p v from Real.sqrt_nonneg _)] at hh
   exact ⟨path,le_antisymm hh lower⟩
 
 /-- In a neighborhood of each regular point there is an exact normal
@@ -54,7 +54,7 @@ theorem exact_normal_distance_near (hμ : 0<μ) {F : Fields} {D O : Set Plane}
   have log0:N.exp.symm p=0 := (congrArg N.exp.symm N.base.symm).trans (N.exp.left_inv zS)
   have cf:ContinuousAt (fun q=>radialNorm μ a p (N.exp.symm q)) p := by
     have hlog:ContinuousAt N.exp.symm p:=N.exp.continuousAt_symm pT
-    exact (((conformalAreaPair μ a p).continuous.comp hlog).clm_apply hlog).sqrt
+    exact (((conformalAreaPair μ a p).continuous.continuousAt.comp hlog).clm_apply hlog).sqrt
   have h0:radialNorm μ a p (N.exp.symm p)=0 := by
     rw [log0];simp [radialNorm]
   have near:∀ᶠ q in 𝓝 p, radialNorm μ a p (N.exp.symm q)<R :=
