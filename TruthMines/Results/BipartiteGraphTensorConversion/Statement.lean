@@ -26,8 +26,9 @@ theorem `Claim.k33_conversion_rates_and_adaptive_stabilizer_separation`:
    Over every field `K : Type u` and every bond dimension `q ≥ 2`, finite-copy local linear
    restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}` (resp. `GT_q(K_6)^{⊗ N}`)
    forces `N ≤ M` (resp. `2 * N ≤ M`), and catalyst-free asymptotic restriction achieves every rate
-   `ρ > 1` for `GT_q(K_3 ⊔ K_3)` and every rate `ρ > 2` for `GT_q(K_6)` (resolving Evan Green's
-   open unrestricted `K_{3,3} → K_6` problem, `10.5281/zenodo.25317586`, Push 765).
+   `ρ > 1` for `GT_q(K_3 ⊔ K_3)` and every rate `ρ > 2` for `GT_q(K_6)` (the unrestricted comparator posed in Evan Green’s
+   archive, `10.5281/zenodo.25317586`, Push 765; compare Tomar’s six-point inequality
+   and Zhou’s spectral comparison).
 2. **Exact Operational Adaptive Quantum Stabilizer / Clifford SLOCC Separation (`4 / 3` and `7 / 3`)**:
    For every prime qudit dimension `p ≥ 2` (including `p = 2` qubits), operational multi-round
    adaptive local Clifford + stabilizer-ancilla + projective Pauli-measurement +
@@ -35,10 +36,9 @@ theorem `Claim.k33_conversion_rates_and_adaptive_stabilizer_separation`:
    (`AdaptiveQuantumStabilizerSLOCC`) convert `M` copies of `GT_p(K_{3,3})` to `N` copies of
    `GT_p(K_3 ⊔ K_3)` (resp. `GT_p(K_6)`) with positive success weight only when `4 * N ≤ 3 * M`
    (resp. `7 * N ≤ 3 * M`), and equality is achieved constructively at `(M, N) = (4, 3)` (resp.
-   `(7, 3)`), resolving the quantum network-coding converse left open by Qureshi–Thakor
-   (`arXiv:2005.10536`) and Leung–Oppenheim–Winter (`arXiv:quant-ph/0608223`) on `K_{3,3}` and
-   strictly separating unrestricted quantum SLOCC (`1` and `2`) from adaptive stabilizer SLOCC
-   (`4 / 3` and `7 / 3`).
+   `(7, 3)`), strictly separating unrestricted SLOCC (`1` and `2`) from adaptive stabilizer SLOCC
+   (`4 / 3` and `7 / 3`) for these graph tensors. This restricted operational converse
+   does not assert a general multiple-unicast or quantum-network coding converse.
 -/
 
 @[expose] public section
@@ -268,8 +268,8 @@ Adaptive Quantum Stabilizer SLOCC Separation (`4 / 3` and `7 / 3`)**:
    restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}` (resp. `GT_q(K_6)^{⊗ N}`)
    requires `N ≤ M` (resp. `2 * N ≤ M`), and catalyst-free local linear restriction achieves every
    asymptotic rate `ρ > 1` for `GT_q(K_3 ⊔ K_3)` and every asymptotic rate `ρ > 2` for `GT_q(K_6)`
-   (resolving Evan Green's open unrestricted `K_{3,3} → K_6` conversion problem,
-   `10.5281/zenodo.25317586`, Push 765);
+   (the unrestricted comparator in Evan Green’s archive,
+   `10.5281/zenodo.25317586`, Push 765; see also Tomar and Zhou);
 2. Over `ℂ`, for every prime qudit dimension `p ≥ 2` (including `p = 2` qubits), operational
    multi-round adaptive local Clifford + stabilizer-ancilla + projective Pauli-measurement +
    classical-communication + post-selection + ancilla-discard protocols
