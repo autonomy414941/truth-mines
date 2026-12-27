@@ -76,9 +76,10 @@ private def observerForm (t v w : V) : ℝ :=
     by_contra hv
     exact (observer_pos g ht hv).ne' (by simpa [observerForm, pow_two] using h)
 
-private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
+private theorem exists_observer_basis_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (i₀ : ι) (hdim : Module.finrank ℝ E = Fintype.card ι)
     {t : V} (ht : g.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+    ∃ b : Module.Basis ι ℝ V, b i₀ = t ∧
       ∀ i j, observerForm g t (b i) (b j) = if i = j then 1 else 0 := by
   classical
   let C := observerCore g ht
@@ -89,13 +90,13 @@ private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
   have htunit : inner ℝ t t = 1 := by
     change observerForm g t t t = 1
     norm_num [observerForm, ht]
-  let s : Set (Fin 4) := {0}
-  let v : Fin 4 → V := fun _ ↦ t
+  let s : Set ι := {i₀}
+  let v : ι → V := fun _ ↦ t
   have hs : Orthonormal ℝ (s.domRestrict v) := by
     rw [orthonormal_iff_ite]
     intro i j
-    have hi : i.val = 0 := i.property
-    have hj : j.val = 0 := j.property
+    have hi : i.val = i₀ := i.property
+    have hj : j.val = i₀ := j.property
     have hij : i = j := Subtype.ext (hi.trans hj.symm)
     simpa [hij, v] using htunit
   let e : E ≃ₗ[ℝ] V :=
@@ -105,47 +106,59 @@ private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  have hd : Module.finrank ℝ V = Fintype.card (Fin 4) := by
-    rw [← e.finrank_eq, Fintype.card_fin]
+  have hd : Module.finrank ℝ V = Fintype.card ι := by
+    rw [← e.finrank_eq]
     exact hdim
   obtain ⟨B, hB⟩ := hs.exists_orthonormalBasis_extension_of_card_eq hd
-  refine ⟨B.toBasis, hB 0 (by simp [s]), ?_⟩
+  refine ⟨B.toBasis, hB i₀ (by simp [s]), ?_⟩
   intro i j
   exact (orthonormal_iff_ite.mp B.orthonormal) i j
 
-/-- Construct the observer-adapted frame using the positive observer inner product. -/
-theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
+/-- A signed observer-adapted basis in every finite Lorentzian dimension,
+indexed by any set of the correct cardinality with a chosen timelike slot. -/
+theorem observer_basis_signed_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (i₀ : ι) (hdim : Module.finrank ℝ E = Fintype.card ι)
     {t : V} (ht : g.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+    ∃ b : Module.Basis ι ℝ V, b i₀ = t ∧
       ∀ i j, g.form x (b i) (b j) =
-        if i = j then (if i = 0 then -1 else 1) else 0 := by
+        if i = j then (if i = i₀ then -1 else 1) else 0 := by
   classical
-  obtain ⟨b, hb, hh⟩ := exists_observer_basis g hdim ht
-  have htb (i : Fin 4) : g.form x t (b i) = if i = 0 then -1 else 0 := by
-    have he := hh 0 i
+  obtain ⟨b, hb, hh⟩ := exists_observer_basis_indexed g i₀ hdim ht
+  have htb (i : ι) : g.form x t (b i) = if i = i₀ then -1 else 0 := by
+    have he := hh i₀ i
     rw [hb] at he
     have hf : observerForm g t t (b i) = -g.form x t (b i) := by
       simp [observerForm, ht]
       ring
     rw [hf] at he
-    by_cases hi : i = 0
+    by_cases hi : i = i₀
     · simp [hi, hb, ht]
     · simpa [Ne.symm hi, hi] using he
   refine ⟨b, hb, ?_⟩
   intro i j
-  by_cases hi : i = 0
+  by_cases hi : i = i₀
   · subst i
     rw [hb]
-    by_cases hj : j = 0
+    by_cases hj : j = i₀
     · simp [hj, hb, ht]
     · simpa [hj, Ne.symm hj] using htb j
-  · by_cases hj : j = 0
+  · by_cases hj : j = i₀
     · subst j
       rw [hb, g.symmetric x (b i) t]
       simpa [hi] using htb i
     · have he := hh i j
       rw [observerForm, htb, htb] at he
       simpa [hi, hj] using he
+
+
+/-- Construct the observer-adapted frame in four dimensions using the
+dimension-independent signed-frame construction. -/
+theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
+    {t : V} (ht : g.form x t t = -1) :
+    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+      ∀ i j, g.form x (b i) (b j) =
+        if i = j then (if i = 0 then -1 else 1) else 0 :=
+  observer_basis_signed_indexed g (0 : Fin 4) (by simpa using hdim) ht
 
 end ObserverFrame
 
@@ -266,19 +279,28 @@ private noncomputable def observerRaiseLinear (t : V) : Module.Dual ℝ V →ₗ
   map_smul' c f := by
     simp [smul_eq_mul, smul_smul, smul_add, mul_left_comm]
 
-/-- The metric inverse raises the dual of a signed orthonormal basis vector. -/
-theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
-    (h : ∀ i j, g.form x (b i) (b j) = if i = j then weight i else 0) (i : Fin 4) :
-    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = weight i • b i := by
+/-- The inverse metric sends a dual coordinate to the signed basis
+vector in any orthogonal basis whose squared signed lengths are one. -/
+theorem metric_raise_coord_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℝ V) (ε : ι → ℝ) (hε : ∀ i, ε i * ε i = 1)
+    (h : ∀ i j, g.form x (b i) (b j) = if i = j then ε i else 0) (i : ι) :
+    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = ε i • b i := by
   apply (g.toPseudoRiemannianMetric.musical x).injective
   rw [LinearEquiv.apply_symm_apply]
   apply b.ext
   intro j
-  change b.coord i (b j) = g.form x (weight i • b i) (b j)
+  change b.coord i (b j) = g.form x (ε i • b i) (b j)
   by_cases hij : i = j
   · subst j
-    by_cases h0 : i = 0 <;> simp [h, weight, h0]
-  · simp [h, hij, smul_eq_mul, Module.Basis.coord_apply]
+    simp [h,smul_eq_mul,hε]
+  · simp [h,hij,smul_eq_mul,Module.Basis.coord_apply]
+
+/-- The metric inverse raises the dual of a signed orthonormal basis vector. -/
+theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
+    (h : ∀ i j, g.form x (b i) (b j) = if i = j then weight i else 0) (i : Fin 4) :
+    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = weight i • b i :=
+  metric_raise_coord_indexed g b weight (fun j => by
+    by_cases hj : j = 0 <;> simp [weight,hj]) h i
 
 private theorem observer_raise_coord (b : Module.Basis (Fin 4) ℝ V) {t : V}
     (h0 : b 0 = t)
