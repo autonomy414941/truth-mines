@@ -1,10 +1,13 @@
 module
 
 public import TruthMines.Results.VacuumPastContinuation.Statement
-import TruthMines.Results.VacuumPastContinuation.CompactVariation
+import TruthMines.Results.VacuumPastContinuation.Supremum
+import TruthMines.Results.VacuumPastContinuation.ChainLimit
+import TruthMines.Results.VacuumPastContinuation.Escape
 import TruthMines.Results.VacuumPastContinuation.Exclusion
+import Mathlib.Tactic.TFAE
 
-/-! # A continuation criterion on arbitrary causal past sets -/
+/-! # An integral continuation criterion on arbitrary causal past sets -/
 
 noncomputable section
 set_option autoImplicit false
@@ -18,12 +21,35 @@ namespace TruthMines.Results.VacuumPastContinuation
 
 open Geometry
 
-/-- The lapse-weighted first derivative criterion on a causal past set
-with compact initial trace is equivalent to compactness of the future
-closure in the given maximal vacuum development. -/
+/-- The infimal dimensionless variation and the single-splitting integral
+detect exactly whether a compact-trace past set admits a future chain
+without an endpoint in the given maximal vacuum development. -/
 public theorem pastContinuation.{u} : Claim.pastContinuation.{u} := by
   intro X _ _ _ _ P S₀ hm c h D hp ht
   have H : Slice P S₀ c := ⟨h,hm.1⟩
-  exact ⟨H.precompact hm hp ht,H.compact_finite⟩
+  have B : Origin P S₀ c D := ⟨H,hp,ht⟩
+  tfae_have 1 → 2 := fun hi =>
+    lt_of_le_of_lt (iInf_le_of_le c (iInf_le_of_le h le_rfl)) hi
+  tfae_have 2 → 3 := by
+    intro hi
+    unfold variation at hi
+    obtain ⟨e,he⟩ := iInf_lt_iff.mp hi
+    obtain ⟨hs,hv⟩ := iInf_lt_iff.mp he
+    have G : Origin P S₀ e D := ⟨⟨hs,hm.1⟩,hp,ht⟩
+    rw [G.part]
+    exact G.precompact hm hp ht (G.realize hv)
+  tfae_have 3 → 1 := by
+    intro hc
+    rw [H.part] at hc
+    exact H.finite_cost (H.compact_finite hc)
+  tfae_have 3 → 4 := by
+    intro hc
+    have hc' := hc
+    rw [H.part] at hc'
+    obtain ⟨A,ha,hi,hb⟩ := H.compact_finite hc'
+    have hA : Bounds P S₀ c D A := ⟨B,ha,hi,fun _ hs => (hb _ hs).1,fun _ hs => (hb _ hs).2⟩
+    exact hA.chains hc
+  tfae_have 4 → 3 := B.chain_escape
+  tfae_finish
 
 end TruthMines.Results.VacuumPastContinuation

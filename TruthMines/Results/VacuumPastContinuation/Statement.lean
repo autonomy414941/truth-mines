@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.VacuumCumulativeContinuation.Statement.Window
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Data.List.TFAE
 
 /-! # Finite integrated metric variation on past sets in a vacuum development -/
 
@@ -9,7 +10,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory
-open scoped Topology ContDiff NNReal
+open scoped Topology ContDiff NNReal ENNReal
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.VacuumSimilarityRigidity
 open TruthMines.Results.VacuumCumulativeContinuation.Atlas
@@ -39,35 +40,56 @@ in the normal direction, in zero shift coordinates. -/
 def sizeSq (h : Mat) (v : V) : ℝ :=
   quad h v - 2 * h 0 0 * (v 0)^2
 
-/-- Operator inequality for the first derivative of the metric relative to
-the flat connection of the splitting. All slots use the normal observer.
-The lapse multiplies the norm. -/
-def variationLe (m : Tensor) (q : V) (A : ℝ) : Prop :=
-  ∀ w v : V,
-    Real.sqrt (-m q 0 0) * |fderiv ℝ (fun y => quad (m y) v) q w| ≤
-      A * Real.sqrt (sizeSq (m q) w) * sizeSq (m q) v
+/-- Weighted norm ratio with constant test slots. The derivative is
+taken relative to the flat connection of the chosen splitting. -/
+def directional (g : Tensor) (q w v : V) :=
+  Real.sqrt (-g q 0 0) * |fderiv ℝ (fun y => quad (g y) v) q w| /
+    (Real.sqrt (sizeSq (g q) w) * sizeSq (g q) v)
 
-/-- A single integrable slice majorant, tested only in the given past
-set at and above the initial surface. The variable of integration is
-minus the splitting time. -/
-def finiteVariation {X : Type*} [TopologicalSpace X] (P : Presentation X)
-    (c : Chart X) (D : Set X) : Prop :=
-  ∃ A : ℝ → ℝ, ContinuousOn A (Ioc 0 1) ∧ IntegrableOn A (Ioc 0 1) ∧
-    ∀ s ∈ Ioc (0 : ℝ) 1, 0 ≤ A s ∧
-      ∀ x : Space, c.symm (event (-s) x) ∈ D →
-        variationLe (form P c.symm) (event (-s) x) (A s)
+section
+
+variable {X : Type*} [TopologicalSpace X] (P : Presentation X)
+
+/-- Slice supremum of the lapse-weighted observer norm. Only points in the given past set are tested. -/
+def density (c : Chart X) (D : Set X) (s : ℝ) : ℝ≥0∞ :=
+  ⨆ x : Space, ⨆ _ : c.symm (event (-s) x) ∈ D,
+    ⨆ w : V, ⨆ _ : ‖w‖ = 1, ⨆ v : V, ⨆ _ : ‖v‖ = 1,
+      ENNReal.ofReal (directional (form P c.symm) (event (-s) x) w v)
+
+/-- Integrated variation in one splitting. Time is minus the variable of integration. -/
+def integrated (c : Chart X) (D : Set X) : ℝ≥0∞ :=
+  ∫⁻ s in Ioc (0 : ℝ) 1, density P c D s
+
+/-- The infimum of these dimensionless costs over all global orthogonal
+splittings takes no choice of splitting as an argument. -/
+def variation (S₀ D : Set X) : ℝ≥0∞ :=
+  ⨅ c : Chart X, ⨅ _ : Splitting P S₀ c, integrated P c D
+
+/-- Portion of the past set in the causal future of the marked slice, inclusive. -/
+def futurePart (S₀ D : Set X) : Set X :=
+  {p ∈ D | p ∈ S₀ ∨ ∃ q ∈ S₀, reaches P q p}
+
+/-- Every future chain in this portion has an endpoint in the development.
+This includes tails of all future timelike curves contained in it. -/
+def chainsClose (S₀ D : Set X) : Prop :=
+  ∀ γ : ℝ → X, (∀ t : ℝ, 0 ≤ t → γ t ∈ futurePart P S₀ D) →
+    (∀ a b : ℝ, 0 ≤ a → a < b → reaches P (γ a) (γ b)) →
+    ∃ x : X, Tendsto γ atTop (𝓝 x)
+
+end
 
 namespace Claim
 
-/-- A past set of relatively compact initial trace has finite integrated
-metric variation in an arbitrary global orthogonal splitting if and
-only if its future portion is relatively compact in the development. -/
+/-- For a past set with relatively compact initial trace, finite integrated
+variation in any one splitting, finite infimal cost, compact future closure
+and the future endpoint property are equivalent. -/
 def pastContinuation.{u} : Prop :=
   ∀ (X : Type u) [TopologicalSpace X] [T2Space X] [SecondCountableTopology X]
     [ConnectedSpace X] (P : Presentation X) (S₀ : Set X), maximal P S₀ →
   ∀ c : Chart X, Splitting P S₀ c →
   ∀ D : Set X, past P D → IsCompact (closure (D ∩ S₀)) →
-    (finiteVariation P c D ↔ IsCompact (closure {p ∈ D | -1 ≤ c p 0}))
+    List.TFAE [integrated P c D < ⊤, variation P S₀ D < ⊤,
+      IsCompact (closure (futurePart P S₀ D)), chainsClose P S₀ D]
 
 end Claim
 

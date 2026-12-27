@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumPastContinuation.Nearby
+public import TruthMines.Results.VacuumPastContinuation.UnitTests
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -25,10 +26,13 @@ open TruthMines.Results.VacuumCurvatureContinuation.Frame
 open Travel
 namespace Geometry
 
-structure Bounds {X : Type*} [TopologicalSpace X] (P : Presentation X) (S₀ : Set X)
-    (c : Chart X) (D : Set X) (A : ℝ → ℝ) : Prop extends Slice P S₀ c where
+structure Origin {X : Type*} [TopologicalSpace X] (P : Presentation X) (S₀ : Set X)
+    (c : Chart X) (D : Set X) : Prop extends Slice P S₀ c where
   prior : past P D
   trace : IsCompact (closure (D ∩ S₀))
+
+structure Bounds {X : Type*} [TopologicalSpace X] (P : Presentation X) (S₀ : Set X)
+    (c : Chart X) (D : Set X) (A : ℝ → ℝ) : Prop extends Origin P S₀ c D where
   cont : ContinuousOn A (Ioc 0 1)
   int : IntegrableOn A (Ioc 0 1)
   nn : ∀ s ∈ Ioc (0 : ℝ) 1, 0 ≤ A s
@@ -36,17 +40,17 @@ structure Bounds {X : Type*} [TopologicalSpace X] (P : Presentation X) (S₀ : S
     variationLe (form P c.symm) (event (-s) x) (A s)
 
 variable {X : Type*} [TopologicalSpace X] {P : Presentation X} {S₀ : Set X} {c : Chart X}
-  {D : Set X} {A : ℝ → ℝ} (B : Bounds P S₀ c D A)
+  {D : Set X} (B : Origin P S₀ c D)
 
 include B
 
-theorem Bounds.vertical {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+theorem Origin.vertical {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     labels c D a ⊆ labels c D b := by
   rcases hab.eq_or_lt with rfl|h
   · exact Subset.rfl
   exact subset_closure.trans (B.nested B.prior ha h)
 
-theorem Bounds.first : IsCompact (closure (labels c D 1)) := by
+theorem Origin.first : IsCompact (closure (labels c D 1)) := by
   have hc := B.trace.image (spatialMap.continuous.comp B.continuous)
   refine hc.of_isClosed_subset isClosed_closure (closure_minimal ?_ hc.isClosed)
   intro x hx
@@ -55,11 +59,11 @@ theorem Bounds.first : IsCompact (closure (labels c D 1)) := by
   · rw [he,event_time]
   rw [Function.comp_apply,he,spatialMap_apply,space_event]
 
-theorem Bounds.compact {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
+theorem Origin.compact {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
     IsCompact (closure (labels c D s)) :=
   B.first.of_isClosed_subset isClosed_closure (closure_mono (B.vertical hs.1 hs.2))
 
-theorem Bounds.slab [T2Space X] {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
+theorem Origin.slab [T2Space X] {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
     (he : ¬ (labels c D s).Nonempty) :
     IsCompact (closure {p ∈ D | -1 ≤ c p 0}) := by
   let f (x : ℝ × Space) := event (-x.1) x.2

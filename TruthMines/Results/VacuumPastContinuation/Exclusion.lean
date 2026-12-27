@@ -69,7 +69,7 @@ theorem Slice.precompact (hm : maximal P S₀) (H : Slice P S₀ c)
     {D : Set X} (hp : past P D) (ht : IsCompact (closure (D ∩ S₀)))
     (h : finiteVariation P c D) : IsCompact (closure {p ∈ D | -1 ≤ c p 0}) := by
   obtain ⟨A,hc,hi,ha⟩ := h
-  have hb : Bounds P S₀ c D A := ⟨H,hp,ht,hc,hi,fun _ hs => (ha _ hs).1,fun _ hs => (ha _ hs).2⟩
+  have hb : Bounds P S₀ c D A := ⟨⟨H,hp,ht⟩,hc,hi,fun _ hs => (ha _ hs).1,fun _ hs => (ha _ hs).2⟩
   by_contra he
   obtain ⟨E'⟩ := hb.edge he
   exact E'.exclude hm

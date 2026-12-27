@@ -26,14 +26,14 @@ open Travel
 namespace Geometry
 
 variable {X : Type*} [TopologicalSpace X] {P : Presentation X} {S₀ : Set X} {c : Chart X}
-  {D : Set X} {A : ℝ → ℝ} (B : Bounds P S₀ c D A)
+  {D : Set X} (B : Origin P S₀ c D)
 
 def anchored (c : Chart X) (D : Set X) (z : Space) :=
   ∀ s ∈ Ioc (0 : ℝ) 1, z ∈ labels c D s
 
 include B
 
-theorem Bounds.center [T2Space X] (h : ¬ IsCompact (closure {p ∈ D | -1 ≤ c p 0})) :
+theorem Origin.center [T2Space X] (h : ¬ IsCompact (closure {p ∈ D | -1 ≤ c p 0})) :
     ∃ z, anchored c D z := by
   let E := Ioc (0 : ℝ) 1
   let L (s : E) := closure (labels c D s)
@@ -52,7 +52,7 @@ theorem Bounds.center [T2Space X] (h : ¬ IsCompact (closure {p ∈ D | -1 ≤ c
   have ht : s/2 ∈ E := ⟨half_pos hs.1,(half_le_self hs.1.le).trans hs.2⟩
   exact B.nested B.prior ht.1 (half_lt_self hs.1) (mem_iInter.mp hz ⟨_,ht⟩)
 
-theorem Bounds.captured {z : Space} (hz : anchored c D z) {a b : ℝ} (ha : 0 < a)
+theorem Origin.captured {z : Space} (hz : anchored c D z) {a b : ℝ} (ha : 0 < a)
     (hb : b ≤ 1) {v : ℝ → Space} (hr : Run (B.sound z) a b v) :
     walk a v b + z ∈ labels c D b :=
   B.predecessor B.prior ha ⟨_,hr,rfl⟩ (hz a ⟨ha,hr.1.le.trans hb⟩)

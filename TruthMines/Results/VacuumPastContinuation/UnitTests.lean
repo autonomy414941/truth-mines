@@ -39,15 +39,31 @@ theorem unit_factor {v : V} (hv : v ≠ 0) :
     rw [norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr h),inv_mul_cancel₀ h.ne']),
     ‖v‖,h,(smul_inv_smul₀ h.ne' v).symm⟩
 
-def test (g : Tensor) (q w v : V) :=
-  Real.sqrt (-g q 0 0) * |fderiv ℝ (fun y => quad (g y) v) q w| /
-    (Real.sqrt (sizeSq (g q) w) * sizeSq (g q) v)
+/-- Operator inequality for the first derivative of the metric relative to
+the flat connection of the splitting. All slots use the normal observer.
+The lapse multiplies the norm. -/
+def variationLe (m : Tensor) (q : V) (A : ℝ) : Prop :=
+  ∀ w v : V,
+    Real.sqrt (-m q 0 0) * |fderiv ℝ (fun y => quad (m y) v) q w| ≤
+      A * Real.sqrt (sizeSq (m q) w) * sizeSq (m q) v
+
+/-- A single integrable slice majorant, tested only in the given past
+set at and above the initial surface. The variable of integration is
+minus the splitting time. -/
+def finiteVariation {X : Type*} [TopologicalSpace X] (P : Presentation X)
+    (c : Chart X) (D : Set X) : Prop :=
+  ∃ A : ℝ → ℝ, ContinuousOn A (Ioc 0 1) ∧ IntegrableOn A (Ioc 0 1) ∧
+    ∀ s ∈ Ioc (0 : ℝ) 1, 0 ≤ A s ∧
+      ∀ x : Space, c.symm (event (-s) x) ∈ D →
+        variationLe (form P c.symm) (event (-s) x) (A s)
+
+abbrev test := directional
 
 theorem test_iff {g : Tensor} {q w v : V} {A : ℝ}
     (h : Block (g q)) (hw : w ∈ unit) (hv : v ∈ unit) :
     test g q w v ≤ A ↔ Real.sqrt (-g q 0 0) * |fderiv ℝ (fun y => quad (g y) v) q w| ≤
       A * Real.sqrt (sizeSq (g q) w) * sizeSq (g q) v := by
-  unfold test
+  unfold test directional
   rw [div_le_iff₀ (mul_pos (Real.sqrt_pos.mpr (h.definite (unit_ne hw))) (h.definite (unit_ne hv))),
     mul_assoc A]
 
