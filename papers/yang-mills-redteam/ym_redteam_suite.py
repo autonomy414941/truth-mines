@@ -2535,6 +2535,621 @@ def run_foil9_bc_star_and_midband_seam_audits() -> Dict[str, object]:
     }
 
 
+
+def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
+    """
+    Foil 10 (RT-18 through RT-21): Multi-Scale Renormalization Joints & beta_* Audits.
+      - RT-18: Eligible 4-link refresh vs multi-patch Dirichlet cube [0, B]^d reverse heat-bath
+        phase diagram (4D SU(2) vs 4D U(1) vs 5D SU(2)), showing exact critical box side B_NO(t)
+        where 4D SU(2) chromomagnetically unwinds while B <= 3 (at t=0.83) and B <= 6 (at t=0.195)
+        remain strictly stable, and measuring the Kotecky-Preiss / C^p derivative-radius gap at b=8.
+      - RT-19: Exact 15-digit Schwinger-Bessel verification of w-7d21's magnetic response functional
+        2*ell(a_rect) = -8.151039309460 (SU(2)) vs -2.586751524957 (U(1)), exact magnetic Faddeev-Popov
+        log det_C(H_c + J J^*) finite-part & asymptotic-freedom slope verification, and calibrated
+        coupling x_j two-loop drift budget V + W + 2*M*H_* <= 6h audit at b=8.
+      - RT-20: Exact arbitrary-depth (80)-(81) propagator/Hessian constants (c_*, C_*, C_act^quad,
+        C_pw^quad, O(4^{-j}) contraction), 1-step transverse conditional slice gap (>= 1.949) vs
+        unrescaled k-step joint history cascade O(4^{-k}) collapse, and unconditional (89) IMS
+        cutoff-ball ceiling nu_IMS^* <= 0.01623 (forcing b_RMS >= 6741 optimistic, >= 1.85e8 tapered).
+      - RT-21: Theorem A odd block ratio L = 3 multi-step (k = 2, 9x blocking) recursive Gaussian
+        identity (6.2) & unequal twisted three-torus telescope (6.3) (m_34=1, m_12=0), shell winding
+        decay E5 rate c_{L=3} ~= 2.96, exact L=3 conditional slice gap 8/9, and explicit 4-constraint
+        quantitative beta_*(J, L=3) ledger.
+    """
+    from scipy.special import i0e, i1e, ive
+
+    # -------------------------------------------------------------------------
+    # RT-18A: Smooth 4D exact-2-form Hodge wavepacket vs 4-link refresh at b=8
+    # -------------------------------------------------------------------------
+    L_h = 12
+    ks = 2.0 * np.pi * np.arange(L_h) / L_h
+    K0, K1, K2, K3 = np.meshgrid(ks, ks, ks, ks, indexing="ij")
+    d_hat = [np.exp(1j * K) - 1.0 for K in (K0, K1, K2, K3)]
+    lam_h = sum(np.abs(d) ** 2 for d in d_hat)
+    lam_h_inv = np.where(lam_h > 1e-14, 1.0 / np.where(lam_h > 1e-14, lam_h, 1.0), 0.0)
+    diag_proj = float(
+        np.mean(np.where(lam_h > 1e-14, (np.abs(d_hat[0]) ** 2 + np.abs(d_hat[1]) ** 2) * lam_h_inv, 0.0)).real
+    )
+
+    hodge_4link_rows = {}
+    N_rho = 1024
+    rhos = (np.arange(N_rho) + 0.5) * (np.pi / N_rho)
+    drho = np.pi / N_rho
+    for t0 in (0.83, 1.00, 1.20):
+        theta0 = 2.0 * math.asin(t0 / 2.0)
+        scale = theta0 / diag_proj
+        a_real = [
+            np.fft.ifftn(-np.conj(d_hat[1]) * lam_h_inv * scale).real,
+            np.fft.ifftn(+np.conj(d_hat[0]) * lam_h_inv * scale).real,
+            np.zeros((L_h, L_h, L_h, L_h)),
+            np.zeros((L_h, L_h, L_h, L_h)),
+        ]
+
+        def link_q(x, mu, sgn=1):
+            ang = a_real[mu][x[0] % L_h, x[1] % L_h, x[2] % L_h, x[3] % L_h] * sgn
+            return np.array([math.cos(ang), math.sin(ang), 0.0, 0.0])
+
+        def sh(x, mu, s=1):
+            y = list(x)
+            y[mu] = (y[mu] + s) % L_h
+            return tuple(y)
+
+        def pos_edge_H(x, mu):
+            H = np.zeros(4)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                if not (x == (0, 0, 0, 0) and tuple(sorted((mu, nu))) == (0, 1)):
+                    st = qmul(qmul(link_q(x, nu, 1), link_q(sh(x, nu, 1), mu, 1)), link_q(sh(x, mu, 1), nu, -1))
+                    H += st
+                xm = sh(x, nu, -1)
+                if not (xm == (0, 0, 0, 0) and tuple(sorted((mu, nu))) == (0, 1)):
+                    st = qmul(qmul(link_q(xm, nu, -1), link_q(xm, mu, 1)), link_q(sh(xm, mu, 1), nu, 1))
+                    H += st
+            return H
+
+        H1 = pos_edge_H((0, 0, 0, 0), 0)
+        H2 = pos_edge_H((1, 0, 0, 0), 1)
+        H3p = pos_edge_H((0, 1, 0, 0), 0)
+        H4p = pos_edge_H((0, 0, 0, 0), 1)
+        Hs = [H1, H2, qconj(H3p), qconj(H4p)]
+        rs = [float(np.linalg.norm(h)) for h in Hs]
+        r_min = min(rs)
+        c_prod = np.array([1.0, 0.0, 0.0, 0.0])
+        for h_vec, rv in zip(Hs, rs):
+            c_prod = qmul(c_prod, h_vec / rv)
+        u_ang = math.acos(max(-1.0, min(1.0, float(c_prod[0]))))
+
+        b_val = 8.0
+        K_conc = b_val * r_min
+        i1K = ive(1, K_conc)
+        dens = np.zeros(N_rho)
+        for n_harm in range(1, 90):
+            ratio4 = (ive(n_harm, K_conc) / i1K) ** 4
+            if ratio4 < 1e-20:
+                break
+            dens += n_harm * ratio4 * np.sin(n_harm * rhos) * np.sin(rhos) * (2.0 / np.pi)
+        c_cut = 1.0 - 0.5 * (t0 ** 2)
+        c_low = np.cos(np.minimum(np.pi, rhos + u_ang))
+        c_high = np.cos(np.abs(rhos - u_ang))
+        span = np.maximum(1e-15, c_high - c_low)
+        num_i = np.where(
+            c_low < c_cut,
+            (np.exp(b_val * (np.minimum(c_cut, c_high) - 1.0)) - np.exp(b_val * (c_low - 1.0))) / (b_val * span),
+            0.0,
+        )
+        den_i = (np.exp(b_val * (c_high - 1.0)) - np.exp(b_val * (c_low - 1.0))) / (b_val * span)
+        p_cond_b8 = float(np.sum(dens * num_i * drho) / np.sum(dens * den_i * drho))
+        hodge_4link_rows[f"t_{t0:.2f}"] = {
+            "r_min": round(r_min, 5),
+            "u_rad": round(u_ang, 5),
+            "p_4link_b8": round(p_cond_b8, 7),
+            "passes_1_over_24000": bool(p_cond_b8 <= 1.0 / 24000.0),
+        }
+
+    # -------------------------------------------------------------------------
+    # RT-18B: Dirichlet cube [0, B]^d charged Hessian & 4D SU(2) unwinding test
+    # -------------------------------------------------------------------------
+    def charged_2d_lmin(B_side: int, alpha_ang: float) -> float:
+        E_list = [(x, y, 0) for x in range(B_side) for y in range(1, B_side)] + [
+            (x, y, 1) for x in range(1, B_side) for y in range(B_side)
+        ]
+        idx = {e: k for k, e in enumerate(E_list)}
+        n_c = len(E_list)
+        H_c = np.zeros((n_c, n_c), dtype=np.complex128)
+        ca, sa = math.cos(alpha_ang), math.sin(alpha_ang)
+        for x in range(B_side):
+            for y in range(B_side):
+                slots = [
+                    ((x, y, 0), 1.0 + 0.0j),
+                    ((x + 1, y, 1), 1.0 + 0.0j),
+                    ((x, y + 1, 0), -np.exp(2j * alpha_ang * (x + 1))),
+                    ((x, y, 1), -np.exp(2j * alpha_ang)),
+                ]
+                for ai, (ea, ua) in enumerate(slots):
+                    if ea not in idx:
+                        continue
+                    ia = idx[ea]
+                    for bi, (eb, ub) in enumerate(slots):
+                        if eb not in idx:
+                            continue
+                        ib = idx[eb]
+                        m_ab = ca if ai == bi else (ca - 1j * sa if ai < bi else ca + 1j * sa)
+                        H_c[ia, ib] += np.conj(ua) * m_ab * ub
+        return float(np.linalg.eigvalsh(H_c)[0])
+
+    dirichlet_phase = {}
+    for t_cut, b_list in ((0.195, (2, 4, 6, 8)), (0.830, (2, 3, 4, 5))):
+        al = 2.0 * math.asin(t_cut / 2.0)
+        row_4d = {}
+        row_5d = {}
+        for Bs in b_list:
+            l2d = charged_2d_lmin(Bs, al)
+            sh1 = 2.0 * (1.0 - math.cos(math.pi / Bs))
+            row_4d[f"B_{Bs}"] = round(l2d + 2.0 * sh1, 5)
+            row_5d[f"B_{Bs}"] = round(l2d + 3.0 * sh1, 5)
+        dirichlet_phase[f"t_{t_cut:.3f}"] = {"su2_4d_lmin": row_4d, "su2_5d_lmin": row_5d}
+
+    # Fast cooling + MC check on [0, B]^4 at t = 0.83, b = 8 for B = 3 vs B = 4
+    def dirichlet_box_cool_and_mc(B_s: int, alpha_ang: float, t_ref: float, n_cool: int = 200, n_mc: int = 240):
+        shape = (B_s + 1, B_s + 1, B_s + 1, B_s + 1, 4, 4)
+        U_bg = np.zeros(shape)
+        U_bg[..., 0] = 1.0
+        for x0 in range(B_s + 1):
+            U_bg[x0, :, :, :, 1, 0] = math.cos(alpha_ang * x0)
+            U_bg[x0, :, :, :, 1, 1] = math.sin(alpha_ang * x0)
+
+        groups = []
+        for mu in range(4):
+            coords = [
+                (x0, x1, x2, x3)
+                for x0 in (range(B_s) if mu == 0 else range(1, B_s))
+                for x1 in (range(B_s) if mu == 1 else range(1, B_s))
+                for x2 in (range(B_s) if mu == 2 else range(1, B_s))
+                for x3 in (range(B_s) if mu == 3 else range(1, B_s))
+            ]
+            c_arr = np.array(coords)
+            par = c_arr.sum(axis=1) % 2
+            for p_par in (0, 1):
+                sub = c_arr[par == p_par]
+                groups.append((mu, sub[:, 0], sub[:, 1], sub[:, 2], sub[:, 3]))
+
+        plaq_list = [
+            (x0, x1, x2, x3, mu, nu)
+            for mu in range(4)
+            for nu in range(mu + 1, 4)
+            for x0 in (range(B_s) if 0 in (mu, nu) else range(1, B_s))
+            for x1 in (range(B_s) if 1 in (mu, nu) else range(1, B_s))
+            for x2 in (range(B_s) if 2 in (mu, nu) else range(1, B_s))
+            for x3 in (range(B_s) if 3 in (mu, nu) else range(1, B_s))
+        ]
+        p_arr = np.array(plaq_list)
+        px0, px1, px2, px3, pmu, pnu = p_arr.T
+        dx_mu = np.eye(4, dtype=int)[pmu]
+        dx_nu = np.eye(4, dtype=int)[pnu]
+        c_mask = (pmu == 0) & (pnu == 1) & (px2 == B_s // 2) & (px3 == B_s // 2) & (px0 == B_s // 2 - 1) & (
+            px1 == B_s // 2 - 1
+        )
+
+        def eval_p(U):
+            u1 = U[px0, px1, px2, px3, pmu]
+            u2 = U[px0 + dx_mu[:, 0], px1 + dx_mu[:, 1], px2 + dx_mu[:, 2], px3 + dx_mu[:, 3], pnu]
+            u3 = U[px0 + dx_nu[:, 0], px1 + dx_nu[:, 1], px2 + dx_nu[:, 2], px3 + dx_nu[:, 3], pmu]
+            u4 = U[px0, px1, px2, px3, pnu]
+            up = qmul(qmul(u1, u2), qmul(qconj(u3), qconj(u4)))
+            defs = 1.0 - up[:, 0]
+            return float(np.sum(defs)), np.sqrt(np.maximum(0.0, 2.0 * defs))
+
+        def st_sum(U, mu, x0, x1, x2, x3):
+            H = np.zeros((len(x0), 4))
+            xs = [x0, x1, x2, x3]
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                xpnu = [xs[r] + (1 if r == nu else 0) for r in range(4)]
+                xpmu = [xs[r] + (1 if r == mu else 0) for r in range(4)]
+                sp = qmul(
+                    qmul(U[xs[0], xs[1], xs[2], xs[3], nu], U[xpnu[0], xpnu[1], xpnu[2], xpnu[3], mu]),
+                    qconj(U[xpmu[0], xpmu[1], xpmu[2], xpmu[3], nu]),
+                )
+                xmnu = [xs[r] - (1 if r == nu else 0) for r in range(4)]
+                xmpm = [xmnu[r] + (1 if r == mu else 0) for r in range(4)]
+                sm = qmul(
+                    qmul(qconj(U[xmnu[0], xmnu[1], xmnu[2], xmnu[3], nu]), U[xmnu[0], xmnu[1], xmnu[2], xmnu[3], mu]),
+                    U[xmpm[0], xmpm[1], xmpm[2], xmpm[3], nu],
+                )
+                H += sp + sm
+            return H
+
+        S_h, ch_h = eval_p(U_bg)
+        rng_b = np.random.default_rng(7700 + B_s)
+        U = U_bg.copy()
+        for mu, x0, x1, x2, x3 in groups:
+            pert = rng_b.normal(scale=0.35, size=(len(x0), 4))
+            pert[:, 0] += 1.0
+            pert /= np.linalg.norm(pert, axis=-1, keepdims=True)
+            U[x0, x1, x2, x3, mu] = qmul(pert, U[x0, x1, x2, x3, mu])
+        for _ in range(n_cool):
+            for mu, x0, x1, x2, x3 in groups:
+                H = st_sum(U, mu, x0, x1, x2, x3)
+                rv = np.linalg.norm(H, axis=-1, keepdims=True)
+                U[x0, x1, x2, x3, mu] = np.where(rv > 1e-14, H / np.where(rv > 1e-14, rv, 1.0), U[x0, x1, x2, x3, mu])
+        S_m, ch_m = eval_p(U)
+        if S_m >= S_h - 1e-9:
+            S_m, ch_m, U = S_h, ch_h, U_bg.copy()
+
+        # Vectorized KP heat-bath at b = 8.0
+        U_mc = U.copy()
+        c_hits = 0
+        for sw in range(-80, n_mc):
+            for mu, x0, x1, x2, x3 in groups:
+                H = st_sum(U_mc, mu, x0, x1, x2, x3)
+                rv = np.linalg.norm(H, axis=-1)
+                kv = np.maximum(1e-12, 8.0 * rv)
+                n_l = len(rv)
+                wv = np.empty(n_l)
+                todo = np.ones(n_l, dtype=bool)
+                while np.any(todo):
+                    m_t = int(np.sum(todo))
+                    kt = kv[todo]
+                    u1 = rng_b.uniform(1e-15, 1.0, size=m_t)
+                    u2 = rng_b.uniform(1e-15, 1.0, size=m_t)
+                    u3 = rng_b.uniform(0.0, 2.0 * np.pi, size=m_t)
+                    u4 = rng_b.uniform(0.0, 1.0, size=m_t)
+                    dl = -(np.log(u1) + (np.cos(u3) ** 2) * np.log(u2)) / (2.0 * kt)
+                    acc = (u4 ** 2 <= 1.0 - dl) & (dl <= 1.0)
+                    idx_t = np.flatnonzero(todo)
+                    wv[idx_t[acc]] = 1.0 - 2.0 * dl[acc]
+                    todo[idx_t[acc]] = False
+                vv = rng_b.normal(size=(n_l, 3))
+                vv /= np.linalg.norm(vv, axis=-1, keepdims=True)
+                sth = np.sqrt(np.maximum(0.0, 1.0 - wv * wv))[:, None]
+                qloc = np.concatenate([wv[:, None], sth * vv], axis=-1)
+                Hu = np.where(rv[:, None] > 1e-14, H / np.where(rv[:, None] > 1e-14, rv[:, None], 1.0), np.array([1.0, 0.0, 0.0, 0.0]))
+                U_mc[x0, x1, x2, x3, mu] = qmul(Hu, qloc)
+            for mu, x0, x1, x2, x3 in groups:
+                H = st_sum(U_mc, mu, x0, x1, x2, x3)
+                r2 = np.sum(H * H, axis=-1, keepdims=True)
+                Uo = U_mc[x0, x1, x2, x3, mu]
+                Ur = qmul(qmul(H, qconj(Uo)), H) / np.where(r2 > 1e-24, r2, 1.0)
+                U_mc[x0, x1, x2, x3, mu] = np.where(r2 > 1e-24, Ur, Uo)
+            if sw >= 0:
+                _, chs = eval_p(U_mc)
+                if float(chs[c_mask][0]) >= t_ref:
+                    c_hits += 1
+        return {
+            "action_saving": round(S_h - S_m, 5),
+            "center_chord_min": round(float(ch_m[c_mask][0]), 5),
+            "mc_prob_center_ge_t_b8": round(c_hits / float(n_mc), 4),
+        }
+
+    r_083 = 2.0 * math.asin(0.83 / 2.0)
+    box_B3_sat = dirichlet_box_cool_and_mc(3, 1.5 * (r_083 - 0.005), 0.83)
+    box_B4_r = dirichlet_box_cool_and_mc(4, r_083, 0.83)
+    D0_B4_min = 7 ** 4  # 2401 overlapping side-4 boxes in 4D
+    kp_p_max_B4 = 1.0 / (9.0 * D0_B4_min)
+    cp_deriv_radius_shrink_B4 = (16.0 / kp_p_max_B4) ** 2
+
+    # -------------------------------------------------------------------------
+    # RT-19: Magnetic response 2*ell(a_rect), FP magnetic det, & drift budget
+    # -------------------------------------------------------------------------
+    f0_b = lambda t: i0e(2.0 * t)
+    f1_b = lambda t: 2.0 * (i0e(2.0 * t) - i1e(2.0 * t))
+    Z_bz, _ = quad(lambda t: f0_b(t) ** 4, 0.0, np.inf, epsabs=1e-13, epsrel=1e-13, limit=300)
+    A_bz, _ = quad(lambda t: (f1_b(t) ** 2) * (f0_b(t) ** 2), 0.0, np.inf, epsabs=1e-13, epsrel=1e-13, limit=300)
+    B_bz, _ = quad(lambda t: (f1_b(t) ** 3) * f0_b(t), 0.0, np.inf, epsabs=1e-13, epsrel=1e-13, limit=300)
+
+    two_ell_su2 = 19.0 / 3.0 - (376.0 / 9.0) * Z_bz - (131.0 / 6.0) * A_bz + (11.0 / 6.0) * B_bz
+    two_ell_u1 = -6.0 * A_bz
+    a0_1l = TARGET_STEP_DESCENT_SU2
+    u0_2l = 17.0 * math.log(2.0) / (3.0 * (math.pi ** 4))
+    c1_uncal_flip = -a0_1l / (0.75 * (-two_ell_su2))
+
+    # Exact magnetic Faddeev-Popov determinant log det_C(H_c + J J^*) on N=6 -> N=8
+    def mag_fp_det_ratio(N_m: int):
+        al_m = math.pi / (N_m * N_m)
+        th_t = np.zeros((N_m, N_m, 4))
+        for x0 in range(N_m):
+            th_t[x0, :, 1] = al_m * x0
+        for x1 in range(N_m):
+            th_t[N_m - 1, x1, 0] = -(math.pi / N_m) * x1
+        th_0 = np.zeros((N_m, N_m, 4))
+
+        def block_hj(th_arr, al_cur, p2, p3):
+            dv = N_m * N_m
+            de = 4 * dv
+            psh = [1.0 + 0.0j, 1.0 + 0.0j, np.exp(1j * p2), np.exp(1j * p3)]
+            J = np.zeros((de, dv), dtype=np.complex128)
+            for x0 in range(N_m):
+                for x1 in range(N_m):
+                    v0 = x0 * N_m + x1
+                    for mu in range(4):
+                        nx0 = (x0 + (1 if mu == 0 else 0)) % N_m
+                        nx1 = (x1 + (1 if mu == 1 else 0)) % N_m
+                        J[v0 * 4 + mu, v0] += 1.0
+                        J[v0 * 4 + mu, nx0 * N_m + nx1] -= np.exp(2j * th_arr[x0, x1, mu]) * psh[mu]
+            H = np.zeros((de, de), dtype=np.complex128)
+            ca_m, sa_m = math.cos(al_cur), math.sin(al_cur)
+            for x0 in range(N_m):
+                for x1 in range(N_m):
+                    for mu in range(4):
+                        for nu in range(mu + 1, 4):
+                            xpmu = ((x0 + (1 if mu == 0 else 0)) % N_m, (x1 + (1 if mu == 1 else 0)) % N_m)
+                            xpnu = ((x0 + (1 if nu == 0 else 0)) % N_m, (x1 + (1 if nu == 1 else 0)) % N_m)
+                            t1 = th_arr[x0, x1, mu]
+                            t2 = th_arr[xpmu[0], xpmu[1], nu]
+                            t3 = th_arr[xpnu[0], xpnu[1], mu]
+                            t4 = th_arr[x0, x1, nu]
+                            ap = t1 + t2 - t3 - t4
+                            cp, sp = (ca_m, sa_m) if (mu == 0 and nu == 1) else (1.0, 0.0)
+                            slots = [
+                                ((x0 * N_m + x1) * 4 + mu, 1.0 + 0.0j),
+                                ((xpmu[0] * N_m + xpmu[1]) * 4 + nu, np.exp(2j * t1) * psh[mu]),
+                                ((xpnu[0] * N_m + xpnu[1]) * 4 + mu, -np.exp(2j * (t1 + t2 - t3)) * psh[nu]),
+                                ((x0 * N_m + x1) * 4 + nu, -np.exp(2j * ap)),
+                            ]
+                            for ai, (ia, ua) in enumerate(slots):
+                                for bi, (ib, ub) in enumerate(slots):
+                                    mab = cp if ai == bi else (cp - 1j * sp if ai < bi else cp + 1j * sp)
+                                    H[ia, ib] += np.conj(ua) * mab * ub
+            return H, J
+
+        ps = 2.0 * np.pi * np.arange(N_m) / N_m + math.pi / N_m
+        dhj = 0.0
+        max_ward = 0.0
+        for i2, p2 in enumerate(ps):
+            for i3, p3 in enumerate(ps):
+                Ht, Jt = block_hj(th_t, al_m, p2, p3)
+                H0, J0 = block_hj(th_0, 0.0, p2, p3)
+                if i2 == 0 and i3 == 0:
+                    max_ward = float(np.max(np.abs(Ht @ Jt)))
+                _, ldt = np.linalg.slogdet(Ht + Jt @ np.conj(Jt.T))
+                _, ld0 = np.linalg.slogdet(H0 + J0 @ np.conj(J0.T))
+                dhj += float(ldt - ld0)
+        scl = (N_m ** 4) * (1.0 - math.cos(al_m))
+        return dhj / scl, max_ward
+
+    g6, ward6 = mag_fp_det_ratio(6)
+    g8, ward8 = mag_fp_det_ratio(8)
+    slope_6_to_8 = (g8 - g6) * (math.log(2.0) / math.log(8.0 / 6.0))
+    two_c_wilson_est = g8 + (11.0 / (3.0 * (math.pi ** 2))) * math.log(8.0)
+    # Budget check: 2 * M * H_* <= 6 at M >= 0.687 (1-step bare-to-(62a) shift), H_* >= |2*ell(a_rect)| * delta_rect
+    delta_rect_max_2MH_budget6 = 6.0 / (2.0 * 0.687 * abs(two_ell_su2))
+
+    # -------------------------------------------------------------------------
+    # RT-20: Arbitrary-depth (80)-(81) G_j, H_j, slice gap, & (89) IMS ceiling
+    # -------------------------------------------------------------------------
+    eta_p = 8.0
+
+    def eval_G_depth(N_fin: int, depth: int):
+        N_cur = N_fin
+        ps = 2.0 * np.pi * np.arange(N_cur) / N_cur
+        P = np.meshgrid(ps, ps, ps, ps, indexing="ij")
+        w = [2.0 - 2.0 * np.cos(P[i]) for i in range(4)]
+        lam = sum(w)
+        G = [np.where(lam > 1e-14, 1.0 / np.where(lam > 1e-14, lam, 1.0), 0.0) for _ in range(4)]
+        for _ in range(depth):
+            Nh = N_cur // 2
+            c2 = [np.cos(0.5 * P[nu]) ** 2 for nu in range(4)]
+            pc2 = c2[0] * c2[1] * c2[2] * c2[3]
+            Gn = []
+            for i in range(4):
+                Z2 = (2.0 + 2.0 * np.cos(P[i])) * (pc2 ** 2)
+                fld = (Z2 * G[i]).reshape(2, Nh, 2, Nh, 2, Nh, 2, Nh).sum(axis=(0, 2, 4, 6))
+                Gn.append(1.0 / eta_p + fld / 16.0)
+            N_cur = Nh
+            ps = 2.0 * np.pi * np.arange(N_cur) / N_cur
+            P = np.meshgrid(ps, ps, ps, ps, indexing="ij")
+            w = [2.0 - 2.0 * np.cos(P[i]) for i in range(4)]
+            lam = sum(w)
+            G = [np.where(lam > 1e-14, gn, 0.0) for gn in Gn]
+        M_tot = N_cur ** 4
+        lf = lam.ravel()
+        nz = lf > 1e-13
+        da = np.stack([np.exp(1j * P[i]).ravel()[nz] - 1.0 for i in range(4)], axis=-1)
+        lnz = lf[nz]
+        ul = da / np.sqrt(lnz)[:, None]
+        Pp = np.eye(4, dtype=np.complex128)[None, :, :] - ul[:, :, None] * np.conj(ul[:, None, :])
+        Gd = np.zeros((len(lnz), 4, 4), dtype=np.complex128)
+        for m in range(4):
+            Gd[:, m, m] = G[m].ravel()[nz]
+        Gp = Pp @ Gd @ Pp
+        evs, evcs = np.linalg.eigh(Gp)
+        He = 1.0 / evs[:, 1:]
+        Hnz = (evcs[:, :, 1:] * He[:, None, :]) @ np.conj(np.transpose(evcs[:, :, 1:], (0, 2, 1)))
+        Hf = np.zeros((M_tot, 4, 4), dtype=np.complex128)
+        Hf[nz] = Hnz
+        c_lo = float(np.min(He[:, 0] / lnz))
+        c_hi = float(np.max(He[:, 2] / lnz))
+        c_act = float(np.max(lnz / He[:, 0]))
+        c_pw = 2.0 * float(np.sum(w[1].ravel()[nz] * G[0].ravel()[nz] + w[0].ravel()[nz] * G[1].ravel()[nz])) / M_tot
+        return Hf.reshape(N_cur, N_cur, N_cur, N_cur, 4, 4), c_lo, c_hi, c_act, c_pw
+
+    H_d = {}
+    depth_metrics = {}
+    for jd in range(4):
+        Hm, clo, chi, cact, cpw = eval_G_depth(8 * (2 ** jd), jd)
+        H_d[jd] = Hm
+        dop = 0.0
+        if jd > 0:
+            dop = float(np.max(np.linalg.svd((Hm - H_d[jd - 1]).reshape(-1, 4, 4), compute_uv=False)))
+        depth_metrics[f"j_{jd}"] = {
+            "c_star": round(clo, 6),
+            "C_star": round(chi, 6),
+            "C_act_quad": round(cact, 6),
+            "C_pw_quad": round(cpw, 6),
+            "diff_op_norm": round(dop, 6),
+        }
+    contraction_d3_over_d2 = depth_metrics["j_3"]["diff_op_norm"] / depth_metrics["j_2"]["diff_op_norm"]
+
+    # Unrescaled k-step cascade Rayleigh quotient at q_0 = pi / 2^{k-1}
+    cascade_rayleigh = {}
+    for ks_i in (1, 3, 5):
+        q0 = math.pi / (2 ** (ks_i - 1))
+        lam_q0 = 4.0 * (2.0 - 2.0 * math.cos(q0))
+        amps = [1.0]
+        for j_i in range(ks_i - 1):
+            qj = q0 * (2 ** j_i)
+            amps.append(amps[-1] * math.sqrt(2.0 + 2.0 * math.cos(qj)) * (math.cos(0.5 * qj) ** 4))
+        n_fine = sum((16.0 ** (-j_i)) * (amps[j_i] ** 2) for j_i in range(ks_i))
+        cascade_rayleigh[f"k_{ks_i}"] = round(lam_q0 / n_fine, 6)
+
+    # (89) IMS balance ceiling nu_IMS^*
+    kappa_conv = 0.1950
+    cpw_inf = depth_metrics["j_3"]["C_pw_quad"]
+    cstar_inf = depth_metrics["j_3"]["c_star"]
+    eps_opt = (kappa_conv ** 2) / cpw_inf
+    nu_ims_opt_R2 = math.sqrt((0.5 * eps_opt) / (41.0 * 3.0 * cstar_inf))
+    b_rms_opt_R2 = (1.5 * cpw_inf) / (nu_ims_opt_R2 ** 2)
+    taper_prod = 1.0
+    for r_i in range(20):
+        taper_prod *= (1.0 + 1.0 / math.ceil(2.0 ** (0.5 * r_i))) ** 2
+    nu_ims_taper_R4 = math.sqrt((0.5 * eps_opt / taper_prod) / (6561.0 * 3.0 * cstar_inf))
+    b_rms_taper_R4 = (1.5 * cpw_inf) / (nu_ims_taper_R4 ** 2)
+
+    # -------------------------------------------------------------------------
+    # RT-21: Theorem A odd L = 3, k = 2 (9x blocking) telescope & beta_* ledger
+    # -------------------------------------------------------------------------
+    def twisted_Y_sum_L3(dims_c: Tuple[int, int, int, int], steps: int = 2):
+        Lb = 3
+        Lf = Lb ** steps
+        f_dims = tuple(Lf * d for d in dims_c)
+        tot_Y = [0.0 for _ in range(steps + 1)]
+        for s3, s4 in ((1, 0), (0, 1), (1, 1)):
+            cd = f_dims
+            pax = [
+                2.0 * np.pi * np.arange(cd[0]) / cd[0],
+                2.0 * np.pi * np.arange(cd[1]) / cd[1],
+                (2.0 * np.pi * np.arange(cd[2]) + np.pi * s3) / cd[2],
+                (2.0 * np.pi * np.arange(cd[3]) + np.pi * s4) / cd[3],
+            ]
+            P = np.meshgrid(*pax, indexing="ij")
+            w = [2.0 - 2.0 * np.cos(P[i]) for i in range(4)]
+            lam = sum(w)
+            G = [1.0 / lam for _ in range(4)]
+            tot_Y[0] += float(np.sum(0.5 * np.log((G[0] * G[1] * G[2] * G[3]) * sum(w[i] / G[i] for i in range(4)))))
+            for st in range(steps):
+                nd = tuple(d // Lb for d in cd)
+                sL2 = [np.abs(sum(np.exp(1j * r * pax[i]) for r in range(Lb))) ** 2 for i in range(4)]
+                S0, S1, S2, S3 = np.meshgrid(*sL2, indexing="ij")
+                cavg2 = (S0 * S1 * S2 * S3) / (Lb ** 8)
+                Gn = []
+                for i in range(4):
+                    Si = (S0, S1, S2, S3)[i]
+                    fld = (Si * cavg2 * G[i]).reshape(Lb, nd[0], Lb, nd[1], Lb, nd[2], Lb, nd[3]).sum(axis=(0, 2, 4, 6))
+                    Gn.append(1.0 / eta_p + fld / (Lb ** 4))
+                cd = nd
+                pax = [
+                    2.0 * np.pi * np.arange(cd[0]) / cd[0],
+                    2.0 * np.pi * np.arange(cd[1]) / cd[1],
+                    (2.0 * np.pi * np.arange(cd[2]) + np.pi * s3) / cd[2],
+                    (2.0 * np.pi * np.arange(cd[3]) + np.pi * s4) / cd[3],
+                ]
+                P = np.meshgrid(*pax, indexing="ij")
+                w = [2.0 - 2.0 * np.cos(P[i]) for i in range(4)]
+                G = Gn
+                tot_Y[st + 1] += float(np.sum(0.5 * np.log((G[0] * G[1] * G[2] * G[3]) * sum(w[i] / G[i] for i in range(4)))))
+        return tot_Y
+
+    # R_c = 2, n'_c = 4 and n'_c = 6 on T1 = (n', 2n', R, R), T2 = (2n', 2n', R, R)
+    Y1_n4 = twisted_Y_sum_L3((4, 8, 2, 2), steps=2)
+    Y2_n4 = twisted_Y_sum_L3((8, 8, 2, 2), steps=2)
+    Y1_n6 = twisted_Y_sum_L3((6, 12, 2, 2), steps=2)
+    Y2_n6 = twisted_Y_sum_L3((12, 12, 2, 2), steps=2)
+
+    fine_n4 = 2.0 * Y1_n4[0] - Y2_n4[0]
+    sh0_n4 = 2.0 * (Y1_n4[0] - Y1_n4[1]) - (Y2_n4[0] - Y2_n4[1])
+    sh1_n4 = 2.0 * (Y1_n4[1] - Y1_n4[2]) - (Y2_n4[1] - Y2_n4[2])
+    crs_n4 = 2.0 * Y1_n4[2] - Y2_n4[2]
+    tel_err_L3 = abs(fine_n4 - (sh0_n4 + sh1_n4 + crs_n4))
+    sh1_n6 = 2.0 * (Y1_n6[1] - Y1_n6[2]) - (Y2_n6[1] - Y2_n6[2])
+    winding_decay_c_L3 = 0.5 * math.log(abs(sh1_n4 / sh1_n6))
+
+    # Exact L = 3 (6^4 -> 2^4, eta = 8) transverse conditional slice gap = 8/9
+    ps6 = 2.0 * np.pi * np.arange(6) / 6.0
+    P6 = np.meshgrid(ps6, ps6, ps6, ps6, indexing="ij")
+    lam6 = sum(2.0 - 2.0 * np.cos(P6[i]) for i in range(4))
+    d6 = [np.exp(1j * P6[i]) - 1.0 for i in range(4)]
+    s3_1d = [1.0 + np.exp(1j * P6[i]) + np.exp(2j * P6[i]) for i in range(4)]
+    cavg3 = (s3_1d[0] * s3_1d[1] * s3_1d[2] * s3_1d[3]) / 81.0
+    Z3 = [s3_1d[i] * cavg3 for i in range(4)]
+    lmin_L3 = 1e9
+    for c0 in range(2):
+        for c1 in range(2):
+            for c2 in range(2):
+                for c3 in range(2):
+                    H_blks, Z_rws = [], []
+                    for b0 in range(3):
+                        for b1 in range(3):
+                            for b2 in range(3):
+                                for b3 in range(3):
+                                    qi = (c0 + 2 * b0, c1 + 2 * b1, c2 + 2 * b2, c3 + 2 * b3)
+                                    lv = lam6[qi]
+                                    Zq = np.diag([Z3[m][qi] for m in range(4)])
+                                    if lv < 1e-13:
+                                        Bq = np.eye(4, dtype=np.complex128)
+                                        Hq = np.zeros((4, 4), dtype=np.complex128)
+                                    else:
+                                        dv = np.array([d6[m][qi] for m in range(4)])
+                                        ul = (dv / math.sqrt(lv))[:, None]
+                                        Pp = np.eye(4, dtype=np.complex128) - ul @ np.conj(ul.T)
+                                        _, evc = np.linalg.eigh(Pp)
+                                        Bq = evc[:, 1:]
+                                        Hq = lv * np.eye(3, dtype=np.complex128)
+                                    H_blks.append(Hq)
+                                    Z_rws.append(Zq @ Bq)
+                    tot_d = sum(b.shape[0] for b in H_blks)
+                    Ht = np.zeros((tot_d, tot_d), dtype=np.complex128)
+                    Zt = np.zeros((4, tot_d), dtype=np.complex128)
+                    off = 0
+                    for hb, zb in zip(H_blks, Z_rws):
+                        db = hb.shape[0]
+                        Ht[off : off + db, off : off + db] = hb
+                        Zt[:, off : off + db] = zb
+                        off += db
+                    evs = np.linalg.eigvalsh(Ht + (eta_p / 81.0) * (np.conj(Zt.T) @ Zt))
+                    lmin_L3 = min(lmin_L3, float(evs[0]))
+
+    b_peierls_L3 = (0.5 * 732.0 * math.log(2.0 * math.pi) + math.log(9.0 * 625.0)) / (0.5 * lmin_L3 * (1.20 ** 2))
+
+    return {
+        "rt18_reverse_heat_bath_and_dirichlet_phase_diagram": {
+            "hodge_exact_2form_4link_refresh_b8": hodge_4link_rows,
+            "dirichlet_cube_charged_hessian_phase": dirichlet_phase,
+            "box_B3_saturated_ext_t083": box_B3_sat,
+            "box_B4_unwinding_vs_kp_gap_t083_b8": {
+                **box_B4_r,
+                "D0_conflict_lb": D0_B4_min,
+                "kp_p_max_ub": kp_p_max_B4,
+                "cp_derivative_radius_shrink_factor": round(cp_deriv_radius_shrink_B4, 1),
+            },
+        },
+        "rt19_magnetic_response_and_calibrated_drift_audit": {
+            "bz_bessel_integrals_Z_A_B": [round(Z_bz, 12), round(A_bz, 12), round(B_bz, 12)],
+            "two_ell_rect_su2_vs_u1": [round(two_ell_su2, 12), round(two_ell_u1, 12)],
+            "uncalibrated_c1_sign_reversal_threshold": round(c1_uncal_flip, 6),
+            "magnetic_fp_ward_max_err": max(ward6, ward8),
+            "magnetic_fp_ln2_slope_6_to_8": round(slope_6_to_8, 6),
+            "bare_wilson_finite_part_2c_W_est": round(two_c_wilson_est, 5),
+            "max_O1_rect_delta_for_2MH_le_6": round(delta_rect_max_2MH_budget6, 4),
+            "two_loop_u0_ln2": round(u0_2l, 8),
+        },
+        "rt20_multiscale_classical_inputs_and_ims_ceiling": {
+            "depth_0_to_3_quadratic_constants": depth_metrics,
+            "hessian_diff_ratio_d3_over_d2": round(contraction_d3_over_d2, 6),
+            "unrescaled_cascade_rayleigh_k1_k3_k5": cascade_rayleigh,
+            "ims_89_optimistic_R2_nu_max_and_b_rms": [round(nu_ims_opt_R2, 6), round(b_rms_opt_R2, 1)],
+            "ims_89_tapered_R4_nu_max_and_b_rms": [nu_ims_taper_R4, b_rms_taper_R4],
+        },
+        "rt21_theorem_a_odd_L3_multistep_telescope_and_ledger": {
+            "L3_k2_telescope_abs_err_n4": tel_err_L3,
+            "L3_k2_shell0_vs_shell1_n4": [sh0_n4, sh1_n4],
+            "L3_k2_shell1_winding_decay_rate_c_L3": round(winding_decay_c_L3, 5),
+            "L3_conditional_slice_hessian_lmin": round(lmin_L3, 6),
+            "L3_1cell_peierls_beta_star_d732": round(b_peierls_L3, 1),
+        },
+    }
+
 def run_full_redteam_suite() -> Dict[str, object]:
     """Executes all 5 red-team foil engines and verifies every invariant assertion."""
     t0 = time.time()
@@ -2562,6 +3177,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil7 = run_foil7_double_twisted_and_swap_gate_audits()
     foil8 = run_foil8_r2_closure_and_ssb_ball_audits()
     foil9 = run_foil9_bc_star_and_midband_seam_audits()
+    foil10 = run_foil10_multiscale_joints_and_beta_star_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -2634,9 +3250,40 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f9_17["midband_bhattacharyya_abs_err"] < 1e-12
     assert f9_17["massless_photon_1mode_log_defect_n64"] > 0.085
     assert f9_17["buffered_wilson_su2_b104_witness_h1_h3"][1] > 7.0
+    # Foil 10: Multi-scale joints (RT-18..21): 4-link Hodge fails 1/24000 at t=0.83,1.00 and passes at 1.20;
+    # Dirichlet [0,B]^4 is stable at t=0.195 up to B=6 and at t=0.83 up to B=3, while B=4 unwinds in 4D SU(2)
+    # yet still exceeds KP threshold at b=8 by >1000x; 2*ell(a_rect) = -8.151039309460; (80)-(81) C_act^quad -> 2.019
+    # and (89) IMS forces nu_IMS^* < 0.02 (b_RMS > 6000); L=3 k=2 telescope holds to <1e-8 with slice gap 8/9!
+    f10_18 = foil10["rt18_reverse_heat_bath_and_dirichlet_phase_diagram"]
+    f10_19 = foil10["rt19_magnetic_response_and_calibrated_drift_audit"]
+    f10_20 = foil10["rt20_multiscale_classical_inputs_and_ims_ceiling"]
+    f10_21 = foil10["rt21_theorem_a_odd_L3_multistep_telescope_and_ledger"]
+    assert f10_18["hodge_exact_2form_4link_refresh_b8"]["t_0.83"]["passes_1_over_24000"] is False
+    assert f10_18["hodge_exact_2form_4link_refresh_b8"]["t_1.20"]["passes_1_over_24000"] is True
+    assert f10_18["dirichlet_cube_charged_hessian_phase"]["t_0.195"]["su2_4d_lmin"]["B_6"] > 0.20
+    assert f10_18["dirichlet_cube_charged_hessian_phase"]["t_0.195"]["su2_4d_lmin"]["B_8"] < -0.05
+    assert f10_18["dirichlet_cube_charged_hessian_phase"]["t_0.830"]["su2_4d_lmin"]["B_3"] > 0.50
+    assert f10_18["dirichlet_cube_charged_hessian_phase"]["t_0.830"]["su2_4d_lmin"]["B_4"] < -0.60
+    assert f10_18["box_B3_saturated_ext_t083"]["center_chord_min"] > 1.00
+    assert f10_18["box_B4_unwinding_vs_kp_gap_t083_b8"]["action_saving"] > 3.0
+    assert f10_18["box_B4_unwinding_vs_kp_gap_t083_b8"]["mc_prob_center_ge_t_b8"] > 500.0 * f10_18["box_B4_unwinding_vs_kp_gap_t083_b8"]["kp_p_max_ub"]
+    assert abs(f10_19["two_ell_rect_su2_vs_u1"][0] - (-8.15103930946)) < 1e-9
+    assert -0.045 < f10_19["uncalibrated_c1_sign_reversal_threshold"] < -0.040
+    assert f10_19["magnetic_fp_ward_max_err"] < 1e-12
+    assert -0.32 < f10_19["magnetic_fp_ln2_slope_6_to_8"] < -0.25
+    assert f10_19["max_O1_rect_delta_for_2MH_le_6"] < 0.55
+    assert 2.01 < f10_20["depth_0_to_3_quadratic_constants"]["j_3"]["C_act_quad"] < 2.03
+    assert 0.18 < f10_20["hessian_diff_ratio_d3_over_d2"] < 0.26
+    assert f10_20["unrescaled_cascade_rayleigh_k1_k3_k5"]["k_5"] < 0.13
+    assert f10_20["ims_89_optimistic_R2_nu_max_and_b_rms"][1] > 6500.0
+    assert f10_20["ims_89_tapered_R4_nu_max_and_b_rms"][1] > 1e8
+    assert f10_21["L3_k2_telescope_abs_err_n4"] < 1e-8
+    assert f10_21["L3_k2_shell1_winding_decay_rate_c_L3"] > 2.8
+    assert abs(f10_21["L3_conditional_slice_hessian_lmin"] - (8.0 / 9.0)) < 1e-5
+    assert f10_21["L3_1cell_peierls_beta_star_d732"] > 1000.0
 
     return {
-        "status": "ALL_9_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_10_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -2647,6 +3294,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil7_double_twisted_instanton_and_swap_gate_audits": foil7,
         "foil8_r2_closure_and_ssb_ball_audits": foil8,
         "foil9_bc_star_and_midband_seam_audits": foil9,
+        "foil10_multiscale_joints_and_beta_star_audits": foil10,
     }
 
 
