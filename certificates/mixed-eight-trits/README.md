@@ -14,7 +14,7 @@ $N(4,8,7)$ remains open between 24 and 26.
 
 ## Comparison
 
-| Bits | [Brouwer, distance seven](https://aeb.win.tue.nl/codes/23codes.html#d7) upper bound | [Previous repository bound](../../TruthMines/MixedHammingCodes/SectionOptima.lean) | Here |
+| Bits | [Brouwer, distance seven](https://aeb.win.tue.nl/codes/23codes.html#d7) upper bound | [Previous repository bound](../../TruthMines/Results/MixedHammingCodes/SectionOptima.lean) | Here |
 |---:|---:|---:|---:|
 | 4 | 36 | 32 | 26 |
 | 5 | 72 | 64 | 52 |
@@ -29,7 +29,7 @@ ternary coordinate system.
 
 ## Verification boundary
 
-[EightTritGrid.lean](../../TruthMines/MixedHammingCodes/EightTritGrid.lean)
+[EightTritGrid.lean](../../TruthMines/Results/MixedHammingCodes/EightTritGrid.lean)
 proves `EightTritGrid.bounds` from the five concrete finite predicates of
 `GridTests`. The [C++ checker](verify.cpp) verifies those predicates outside
 the Lean kernel by exhaustive enumeration. It reads a [census](census.txt)
@@ -38,7 +38,7 @@ are no unverified input representatives or solver calls. Run both parts
 from the repository root with
 
 ```sh
-lake build TruthMines.MixedHammingCodes.EightTritGrid
+lake build TruthMines.Results.MixedHammingCodes.EightTritGrid
 python3 -E -B -O tools/verify_certificates.py certificates/mixed-eight-trits --tier standard
 ```
 
