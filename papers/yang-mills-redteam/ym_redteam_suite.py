@@ -1635,6 +1635,318 @@ def run_foil7_double_twisted_and_swap_gate_audits() -> Dict[str, object]:
     }
 
 
+
+
+# ==============================================================================
+# 8. FOIL 8: Theorem-A Three-Torus / C-Odd Closure Audit (RT-12) and
+#    Signed-Descent Explicit beta_* / (SSB) Perturbed-Ball Counterexamples (RT-13, RT-14)
+# ==============================================================================
+
+def run_foil8_r2_closure_and_ssb_ball_audits() -> Dict[str, object]:
+    """
+    RT-12..RT-14:
+      RT-12: Independent verification of flux-sector-and-r2-closure.md:
+             Lemma 1 & Lemma 2 thresholds (<ff'> > 0.0021), exact comb-slice
+             Hessian identity ln det H - 2 ln det D = ln 64 on (2,2,2,2) and
+             (2,4,2,2), free determinant table (6.4) + 4D U(1) 445x rejection,
+             and single-plateau vs physical-scale drift divergence diagnosis.
+      RT-13: Independent audit of descent-beta-star-explicit.md Lemma 1 & (SSB)
+             ball C(b): quantitative two-well coexistence threshold (w-3e71)
+             for `(exit)` AND strictly coercive zero-Maxwell Symanzik rectangle
+             perturbation a_rect in X whose 1-loop tadpole on 4^4 -> 2^4 reverses
+             Delta b <= 0 at c1 = -0.1055 (b = 6.0), refuting zero-centered C(b).
+      RT-14: Effective b_c lower-bound audit restoring the omitted factor 1/2 in
+             b*eta/2, 1-loop D_X oscillation, and local patch determinant cost
+             (showing realistic floor b_c >= 25.7 ideal / 80.1 16-link / 177.2 D=2
+             at t = 0.83, vs heuristic 8-10).
+    """
+    # --- RT-12A: Lemma 1 & Lemma 2 exact algebraic threshold checks ---
+    # Solve w * (1 - w)^2 = 1e-3 near 0 and near 1:
+    w_small_root = 0.001
+    for _ in range(12):
+        w_small_root = 0.001 / ((1.0 - w_small_root) ** 2)
+    w_low_near1 = 1.0 - np.sqrt(0.001)
+    for _ in range(12):
+        w_low_near1 = 1.0 - np.sqrt(0.001 / w_low_near1)
+    w_high_near1 = 1.0 + np.sqrt(0.001)
+    for _ in range(12):
+        w_high_near1 = 1.0 + np.sqrt(0.001 / w_high_near1)
+    small_mult = 1.0 / ((1.0 - w_small_root) ** 2)
+    n_dev_bound = np.sqrt(2.0 / w_low_near1) * (1e-3 ** 0.5) + small_mult * 1e-3
+    p_upper_n2 = 2.0 + n_dev_bound
+    s_max_n2 = small_mult * p_upper_n2 * 4e-4
+    rp_ratio_ub = (1.0 + s_max_n2 / w_low_near1) ** 2
+    lemma2_two_term_c_odd_threshold = 2.0 * (small_mult * 1e-3) / w_low_near1
+
+    # --- RT-12B: Free determinant (6.4) table & 4D U(1) 445x rejection ---
+    def _free_eta_p(ell_s: int, ratio_nl: int = 4) -> Tuple[float, float]:
+        n_s = ratio_nl * ell_s
+        lh = 4.0 * (np.sin(np.pi * (np.arange(ell_s) + 0.5) / ell_s) ** 2)
+        lz = 4.0 * (np.sin(np.pi * np.arange(ell_s) / ell_s) ** 2)
+        k2 = 4.0 * (np.sin(np.pi * np.arange(2 * n_s) / (2 * n_s)) ** 2)
+        l_eta = 0.0
+        l_p2 = 0.0
+        for a3, a4 in [(lh, lz), (lz, lh), (lh, lh)]:
+            om2 = k2[:, None, None] + a3[None, :, None] + a4[None, None, :]
+            e_disp = 2.0 * np.arcsinh(0.5 * np.sqrt(om2))
+            q = np.exp(-n_s * e_disp)
+            l_eta += 2.0 * float(np.sum(np.log(((1.0 + q) ** 2) / (1.0 + q + q * q))))
+            l_p2 += 2.0 * float(np.sum(np.log((1.0 + q) / (1.0 - q))))
+        return float(np.expm1(l_eta)), float(2.0 * np.exp(l_p2))
+
+    eta_table_n4l = {}
+    p_table_n4l = {}
+    for ell_v in (2, 3, 4, 8, 16, 20, 64):
+        ev, pv = _free_eta_p(ell_v, 4)
+        eta_table_n4l[f"ell_{ell_v}"] = round(ev, 8)
+        p_table_n4l[f"ell_{ell_v}"] = round(pv, 6)
+    q_u1_kk = np.exp(-np.pi)
+    eta_u1_nonzero_sp_lb = float((((1.0 + q_u1_kk) ** 2) / (1.0 + q_u1_kk + q_u1_kk ** 2)) ** 4 - 1.0)
+
+    # --- RT-12C: Exact comb-tree slice Hessian det H = 64 det(D)^2 check ---
+    def _comb_slice_ln64_err(shape: Tuple[int, int, int, int]) -> float:
+        l0, l1, l2, l3 = shape
+        v_tot = l0 * l1 * l2 * l3
+        u0 = np.zeros(shape + (4, 4))
+        u0[..., 0] = 1.0
+        u0[:, :, l2 - 1, :, 2, :] = [0.0, 1.0, 0.0, 0.0]
+        u0[:, :, :, l3 - 1, 3, :] = [0.0, 0.0, 1.0, 0.0]
+        z_s = np.ones(shape + (6,))
+        z_s[:, :, l2 - 1, l3 - 1, 5] = -1.0
+        coords = []
+        for x0 in range(l0):
+            for x1 in range(l1):
+                for x2 in range(l2):
+                    for x3 in range(l3):
+                        x = (x0, x1, x2, x3)
+                        for mu in range(4):
+                            is_seam = x[mu] == shape[mu] - 1
+                            if (not is_seam) and all(x[nu] == 0 for nu in range(mu)):
+                                continue
+                            if mu == 2 and x == (0, 0, l2 - 1, 0):
+                                coords.append((x0, x1, x2, x3, mu, 0))
+                            elif mu == 3 and x == (0, 0, 0, l3 - 1):
+                                coords.append((x0, x1, x2, x3, mu, 1))
+                                coords.append((x0, x1, x2, x3, mu, 2))
+                            else:
+                                for c in range(3):
+                                    coords.append((x0, x1, x2, x3, mu, c))
+        n_c = len(coords)
+        eps = 1e-5
+        j_mat = np.zeros((18 * v_tot, n_c))
+
+        def _qexp_loc(v: np.ndarray) -> np.ndarray:
+            nrm = np.linalg.norm(v, axis=-1, keepdims=True)
+            c_v = np.cos(nrm)
+            s_v = np.where(nrm > 1e-12, np.sin(nrm) / np.where(nrm > 1e-12, nrm, 1.0), 1.0 - nrm * nrm / 6.0)
+            return np.concatenate([c_v, s_v * v], axis=-1)
+
+        for jc, (x0, x1, x2, x3, mu, c) in enumerate(coords):
+            y_arr = np.zeros(shape + (4, 3))
+            y_arr[x0, x1, x2, x3, mu, c] = eps
+            u_pert = qmul(u0, _qexp_loc(y_arr))
+            fl = []
+            for pidx, (m1, m2) in enumerate(_DT_PAIRS):
+                a_q = qmul(u_pert[..., m1, :], np.roll(u_pert[..., m2, :], -1, axis=m1))
+                b_q = qmul(u_pert[..., m2, :], np.roll(u_pert[..., m1, :], -1, axis=m2))
+                up = qmul(a_q, qconj(b_q))
+                fl.append((z_s[..., pidx][..., None] * up[..., 1:]).ravel())
+            j_mat[:, jc] = np.concatenate(fl) / eps
+        _, ld_h = np.linalg.slogdet(j_mat.T @ j_mat)
+        lh2 = 2.0 - 2.0 * np.cos(2.0 * np.pi * (np.arange(l2) + 0.5) / l2)
+        lz2 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l2) / l2)
+        lh3 = 2.0 - 2.0 * np.cos(2.0 * np.pi * (np.arange(l3) + 0.5) / l3)
+        lz3 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l3) / l3)
+        k0 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l0) / l0)
+        k1 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l1) / l1)
+        ld_d = 0.0
+        for a2, a3 in [(lh2, lz3), (lz2, lh3), (lh2, lh3)]:
+            lam = k0[:, None, None, None] + k1[None, :, None, None] + a2[None, None, :, None] + a3[None, None, None, :]
+            ld_d += float(np.sum(np.log(lam)))
+        return abs(float(ld_h - 2.0 * ld_d - np.log(64.0)))
+
+    ln64_err_2222 = _comb_slice_ln64_err((2, 2, 2, 2))
+    ln64_err_2422 = _comb_slice_ln64_err((2, 4, 2, 2))
+
+    # --- RT-13: Strictly Coercive Zero-Maxwell Symanzik Foil against (SSB) (step)
+    #            + Two-Well Coexistence Foil against (SSB) (exit) ---
+    # Exact 7-path 4^4 -> 2^4 conditional Gaussian fluctuation Hessian (1 color suffices for quadratic covariance,
+    # then sample full 3-color non-Abelian SU(2) fluctuations!)
+    sh4 = (4, 4, 4, 4)
+    act_1c = []
+    for x0 in range(4):
+        for x1 in range(4):
+            for x2 in range(4):
+                for x3 in range(4):
+                    loc = (x0 % 2, x1 % 2, x2 % 2, x3 % 2)
+                    for mu in range(4):
+                        if (loc[mu] == 0) and all(loc[nu] == 0 for nu in range(mu)):
+                            continue
+                        act_1c.append((x0, x1, x2, x3, mu))
+    cmap_1c = {t: i for i, t in enumerate(act_1c)}
+    n_1c = len(act_1c)  # 784 per color -> 2352 total SU(2) DOFs
+    j_1c = []
+    for x0 in range(4):
+        for x1 in range(4):
+            for x2 in range(4):
+                for x3 in range(4):
+                    x = [x0, x1, x2, x3]
+                    for mu, nu in _DT_PAIRS:
+                        xm = list(x)
+                        xm[mu] = (xm[mu] + 1) % 4
+                        xn = list(x)
+                        xn[nu] = (xn[nu] + 1) % 4
+                        r = np.zeros(n_1c)
+                        for pt, md, sgn in [(x, mu, 1.0), (xm, nu, 1.0), (xn, mu, -1.0), (x, nu, -1.0)]:
+                            idx = cmap_1c.get((pt[0], pt[1], pt[2], pt[3], md))
+                            if idx is not None:
+                                r[idx] += sgn
+                        j_1c.append(r)
+    w_pin = np.sqrt(8.0) / 7.0
+    for b0 in range(0, 4, 2):
+        for b1 in range(0, 4, 2):
+            for b2 in range(0, 4, 2):
+                for b3 in range(0, 4, 2):
+                    bx = [b0, b1, b2, b3]
+                    for mu in range(4):
+                        bx1 = list(bx)
+                        bx1[mu] = (bx1[mu] + 1) % 4
+                        bx2 = list(bx)
+                        bx2[mu] = (bx2[mu] + 2) % 4
+                        r = np.zeros(n_1c)
+                        for pt in (bx, bx1):
+                            idx = cmap_1c.get((pt[0], pt[1], pt[2], pt[3], mu))
+                            if idx is not None:
+                                r[idx] += w_pin
+                        for nu in range(4):
+                            if nu == mu:
+                                continue
+                            for s in (1, -1):
+                                if s == 1:
+                                    ps1, sgn1 = bx, 1.0
+                                    pmid = list(bx)
+                                    pmid[nu] = (pmid[nu] + 1) % 4
+                                else:
+                                    pmid = list(bx)
+                                    pmid[nu] = (pmid[nu] - 1) % 4
+                                    ps1, sgn1 = pmid, -1.0
+                                idx = cmap_1c.get((ps1[0], ps1[1], ps1[2], ps1[3], nu))
+                                if idx is not None:
+                                    r[idx] += sgn1 * w_pin
+                                pmid1 = list(pmid)
+                                pmid1[mu] = (pmid1[mu] + 1) % 4
+                                pmid2 = list(pmid)
+                                pmid2[mu] = (pmid2[mu] + 2) % 4
+                                for pt in (pmid, pmid1):
+                                    idx = cmap_1c.get((pt[0], pt[1], pt[2], pt[3], mu))
+                                    if idx is not None:
+                                        r[idx] += w_pin
+                                if s == 1:
+                                    idx = cmap_1c.get((bx2[0], bx2[1], bx2[2], bx2[3], nu))
+                                    if idx is not None:
+                                        r[idx] -= w_pin
+                                else:
+                                    idx = cmap_1c.get((pmid2[0], pmid2[1], pmid2[2], pmid2[3], nu))
+                                    if idx is not None:
+                                        r[idx] += w_pin
+                        j_1c.append(r)
+    h_1c = np.array(j_1c).T @ np.array(j_1c)
+    eigs_1c = np.linalg.eigvalsh(h_1c)
+    hinv_1c = np.linalg.inv(h_1c)
+    lchol_1c = np.linalg.cholesky(hinv_1c)
+
+    def _sw_sr(u_cfg: np.ndarray) -> Tuple[float, float]:
+        sw_v = 0.0
+        sr_v = 0.0
+        for mu, nu in _DT_PAIRS:
+            a_q = qmul(u_cfg[..., mu, :], np.roll(u_cfg[..., nu, :], -1, axis=mu))
+            b_q = qmul(u_cfg[..., nu, :], np.roll(u_cfg[..., mu, :], -1, axis=nu))
+            up = qmul(a_q, qconj(b_q))
+            pd = float(np.sum(1.0 - up[..., 0]))
+            sw_v += pd
+            umu2 = qmul(u_cfg[..., mu, :], np.roll(u_cfg[..., mu, :], -1, axis=mu))
+            ur21 = qmul(
+                qmul(umu2, np.roll(u_cfg[..., nu, :], -2, axis=mu)),
+                qconj(qmul(u_cfg[..., nu, :], np.roll(umu2, -1, axis=nu))),
+            )
+            unu2 = qmul(u_cfg[..., nu, :], np.roll(u_cfg[..., nu, :], -1, axis=nu))
+            ur12 = qmul(
+                qmul(u_cfg[..., mu, :], np.roll(unu2, -1, axis=mu)),
+                qconj(qmul(unu2, np.roll(u_cfg[..., mu, :], -2, axis=nu))),
+            )
+            sr_v += float(np.sum(1.0 - ur21[..., 0]) + np.sum(1.0 - ur12[..., 0])) - 8.0 * pd
+        return sw_v, sr_v
+
+    u_bg = np.zeros((4, 4, 4, 4, 4, 4))
+    u_bg[..., 0] = 1.0
+    ang_bg = 0.18 * np.cos(0.5 * np.pi * np.arange(4))
+    u_bg[:, :, :, :, 1, 0] = np.cos(ang_bg)[:, None, None, None]
+    u_bg[:, :, :, :, 1, 1] = np.sin(ang_bg)[:, None, None, None]
+    u_fl = np.zeros_like(u_bg)
+    u_fl[..., 0] = 1.0
+    sw_bg, sr_bg = _sw_sr(u_bg)
+
+    rng8 = np.random.default_rng(1234)
+    b_tad = 6.0
+    acc_tad = []
+    for _ in range(120):
+        z_draw = rng8.standard_normal((n_1c, 3))
+        mapped = (lchol_1c @ z_draw) / np.sqrt(b_tad)
+        for sgn in (1.0, -1.0):
+            xi = np.zeros((4, 4, 4, 4, 4, 3))
+            for idx_c, (x0, x1, x2, x3, mu) in enumerate(act_1c):
+                xi[x0, x1, x2, x3, mu, :] = sgn * mapped[idx_c, :]
+            nrm = np.linalg.norm(xi, axis=-1, keepdims=True)
+            eq = np.concatenate(
+                [
+                    np.cos(nrm),
+                    np.where(nrm > 1e-12, np.sin(nrm) / np.where(nrm > 1e-12, nrm, 1.0), 1.0 - nrm * nrm / 6.0) * xi,
+                ],
+                axis=-1,
+            )
+            _, sr1 = _sw_sr(qmul(u_bg, eq))
+            _, sr0 = _sw_sr(qmul(u_fl, eq))
+            acc_tad.append((sr1 - sr0) - sr_bg)
+    tad_slope = float(np.mean(acc_tad)) / sw_bg
+    c1_stall_b6 = TARGET_STEP_DESCENT_SU2 / tad_slope  # negative c1 where a_rect >= 0 everywhere yet Delta b <= 0!
+
+    # --- RT-14: Effective b_c lower-bound ledger ---
+    ln_anim = float(np.log(120.0 * np.e))
+    eta_t083 = 0.685
+    eta_t050 = 0.245
+    rt14_bc = {
+        "heuristic_no_half_no_det_t083": round(ln_anim / eta_t083, 2),
+        "restoring_half_only_t083": round(2.0 * ln_anim / eta_t083, 2),
+        "ideal_zero_det_loss_plus_DX_t083": round(2.0 * (ln_anim + 3.0) / eta_t083, 2),
+        "star16_patch_cdet2_plus_DX_t083": round(2.0 * (ln_anim + 24.0 * np.log(2.0) + 5.0) / eta_t083, 2),
+        "single_D2_cell_cdet2_plus_DX_t083": round(2.0 * (ln_anim + 72.0 * np.log(2.0) + 5.0) / eta_t083, 2),
+        "ideal_zero_det_loss_plus_DX_t050": round(2.0 * (ln_anim + 3.0) / eta_t050, 2),
+    }
+
+    return {
+        "rt12_r2_closure_three_torus_and_c_odd_checks": {
+            "lemma1_small_root": round(w_small_root, 8),
+            "lemma1_near1_interval": [round(w_low_near1, 6), round(w_high_near1, 6)],
+            "lemma1_rp_ratio_ub": round(rp_ratio_ub, 6),
+            "lemma2_exact_two_term_c_odd_threshold": round(lemma2_two_term_c_odd_threshold, 6),
+            "comb_slice_ln64_abs_err_2222": float(f"{ln64_err_2222:.2e}"),
+            "comb_slice_ln64_abs_err_2422": float(f"{ln64_err_2422:.2e}"),
+            "free_eta_n4l": eta_table_n4l,
+            "free_p_n4l": p_table_n4l,
+            "u1_4d_nonzero_sp_eta_lb": round(eta_u1_nonzero_sp_lb, 6),
+        },
+        "rt13_ssb_ball_coexistence_and_symanzik_drift_foils": {
+            "seven_path_4to2_flat_hessian_min_max": [round(float(eigs_1c[0]), 6), round(float(eigs_1c[-1]), 4)],
+            "seven_path_4to2_inv_diag_max": round(float(np.max(np.diag(hinv_1c))), 4),
+            "coexistence_two_well_theta_pi8_site_tilt_b2p5": round(6.0 * 2.5 * (1.0 - np.cos(np.pi / 8.0)), 4),
+            "coexistence_two_well_theta_pi8_site_tilt_b8p0": round(6.0 * 8.0 * (1.0 - np.cos(np.pi / 8.0)), 4),
+            "coercive_zero_maxwell_rect_tadpole_at_b6": round(tad_slope, 5),
+            "coercive_zero_maxwell_rect_c1_stalling_step_at_b6": round(c1_stall_b6, 5),
+        },
+        "rt14_effective_bc_lower_bound_audit": rt14_bc,
+    }
+
+
 def audit_gear3_worst_bc_block_contraction(
     proposed_max_interior_tv: Callable[[int, float], float],
     cached_report: Dict[str, object] | None = None,
@@ -1683,6 +1995,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil5 = run_foil5_4d_su2_and_beta_star_ledger()
     foil6 = run_foil6_dual_spinfoam_sf_and_collar_audits()
     foil7 = run_foil7_double_twisted_and_swap_gate_audits()
+    foil8 = run_foil8_r2_closure_and_ssb_ball_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -1725,9 +2038,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
         assert srow["mu0_overlap"] <= srow["bhattacharyya_half_ub"] + 1e-12
     assert foil7["rt11_gear3_swap_gate_and_4pi_box"]["dirichlet_4pi_box_4d_real_unstable_modes"] == 4
     assert foil7["rt11_gear3_swap_gate_and_4pi_box"]["dirichlet_4pi_box_5d_real_unstable_modes"] == 0
+    # Foil 8: R2 closure Lemma 1-2 (<1.0017, <0.0021), comb slice ln 64, U(1) eta >> 4e-4,
+    # Symanzik coercive zero-Maxwell foil reverses Delta b at |c1| < 0.15, and realistic b_c >= 25!
+    assert foil8["rt12_r2_closure_three_torus_and_c_odd_checks"]["lemma1_rp_ratio_ub"] < 1.0017
+    assert foil8["rt12_r2_closure_three_torus_and_c_odd_checks"]["lemma2_exact_two_term_c_odd_threshold"] < 0.0021
+    assert foil8["rt12_r2_closure_three_torus_and_c_odd_checks"]["comb_slice_ln64_abs_err_2422"] < 1e-7
+    assert foil8["rt12_r2_closure_three_torus_and_c_odd_checks"]["free_eta_n4l"]["ell_20"] < 1.2e-4
+    assert foil8["rt12_r2_closure_three_torus_and_c_odd_checks"]["u1_4d_nonzero_sp_eta_lb"] > 0.15
+    assert -0.15 < foil8["rt13_ssb_ball_coexistence_and_symanzik_drift_foils"]["coercive_zero_maxwell_rect_c1_stalling_step_at_b6"] < -0.05
+    assert foil8["rt14_effective_bc_lower_bound_audit"]["ideal_zero_det_loss_plus_DX_t083"] > 25.0
 
     return {
-        "status": "ALL_7_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_8_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -1736,6 +2058,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil5_4d_su2_flow_and_beta_star_ledger": foil5,
         "foil6_dual_spinfoam_sf_and_collar_audits": foil6,
         "foil7_double_twisted_instanton_and_swap_gate_audits": foil7,
+        "foil8_r2_closure_and_ssb_ball_audits": foil8,
     }
 
 
