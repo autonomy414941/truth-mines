@@ -10,46 +10,40 @@ public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Statements: Exact `K_{3,3}` Graph-Tensor Conversion Rates and Operational Quantum Stabilizer SLOCC Separation
+# Statements: Exact `K_{3,3}` Graph-Tensor Conversion Rates and Adaptive Quantum Stabilizer SLOCC Separation
 
-Formalizes balanced bipartite multipartite graph tensors `GT_q(K_{m,m})`, `GT_q(K_m ⊔ K_m)`, and
-`GT_q(K_{2m})`, local linear Strassen restriction (`Restricts`), prime-qudit Weyl–Heisenberg
-operators (`weylOp`) and Choi-state stabilizer Kraus operators (`HasStabilizerChoiState`, following
-Heinrich–Gross `arXiv:2011.11651`, Definition 1), and multi-round adaptive local Clifford +
-stabilizer-ancilla + projective Pauli-measurement + classical-broadcast + discarded-ancilla quantum
-protocols (`AdaptiveStabilizerProtocol`, `AdaptiveQuantumStabilizerSLOCC`) over `ℂ` for all prime
-dimensions `p ≥ 2` (including `p = 2` qubits), establishing one unified theorem
-`Claim.bipartite_graph_tensor_rates_and_operational_stabilizer_separation`:
+Formalizes the six-party multipartite graph tensors `GT_q(K_{3,3})`, `GT_q(K_3 ⊔ K_3)`, and
+`GT_q(K_6)` on `BipartiteParty 3 = Fin 3 ⊕ Fin 3`, local linear Strassen restriction (`Restricts`),
+prime-qudit Weyl–Heisenberg operators (`weylOp`), and operational multi-round adaptive local
+Clifford + stabilizer-ancilla + projective Pauli-measurement + classical-broadcast +
+discarded-ancilla quantum protocols (`AdaptiveStabilizerProtocol`, `AdaptiveQuantumStabilizerSLOCC`)
+over `ℂ` for all prime qudit dimensions `p ≥ 2` (including `p = 2` qubits), establishing one main
+theorem `Claim.k33_conversion_rates_and_adaptive_stabilizer_separation`:
 
-1. **Exact Two-Sided Unrestricted `K_{3,3}` Conversion Rates and All-`m ≥ 3` `CAT(0)` Rate Bound**:
-   - Over every field `K : Type u` and every bond dimension `q ≥ 2`, finite-copy local linear
-     restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}` (resp. `GT_q(K_6)^{⊗ N}`)
-     forces `N ≤ M` (resp. `2 * N ≤ M`), while for every `m ≥ 3`, catalyst-free asymptotic
-     restriction achieves every rate `ρ > 3 * (m - 1) / (2 * m)` for `GT_q(K_m ⊔ K_m)` and every
-     rate `ρ > (5 * m - 3) / (2 * m)` for `GT_q(K_{2m})`.
-   - At `m = 3`, `(3 * (3 - 1)) / (2 * 3) = 1` and `(5 * 3 - 3) / (2 * 3) = 2` match the finite-copy
-     lower bounds, determining the exact catalyst-free unrestricted conversion rates
-     `ω_K(GT_q(K_{3,3}), GT_q(K_3 ⊔ K_3)) = 1` and `ω_K(GT_q(K_{3,3}), GT_q(K_6)) = 2` (resolving
-     Evan Green's open unrestricted `K_{3,3} → K_6` problem, `10.5281/zenodo.25317586`, Push 765).
-2. **Operational Choi-State Bridge and Exact Quantum Stabilizer / Clifford SLOCC Separation**:
-   - For every prime qudit dimension `p ≥ 2` (including characteristic-2 qubits `p = 2`), every
-     successful adaptive multi-round stabilizer protocol with post-selected or non-selective Pauli
-     measurements, classical communication, and traced-out local ancillas
-     (`AdaptiveQuantumStabilizerSLOCC`) induces a nonzero product branch of stabilizer-Choi Kraus
-     operators (`ChoiStabilizerSLOCC`).
-   - For every `m ≥ 3` and every prime `p`, `ChoiStabilizerSLOCC` conversion from `M` copies of
-     `GT_p(K_{m,m})` to `N` copies of `GT_p(K_m ⊔ K_m)` (resp. `GT_p(K_{2m})`) requires
-     `2 * (m - 1) * N ≤ m * M` (resp. `(3 * m - 2) * N ≤ m * M`), and equality is achieved
-     constructively in `AdaptiveQuantumStabilizerSLOCC` at `(M, N) = (2 * (m - 1), m)` (resp.
-     `(3 * m - 2, m)`), strictly separating operational stabilizer SLOCC (`4 / 3` and `7 / 3` at
-     `m = 3`; `2 * (m - 1) / m` and `(3 * m - 2) / m` in general) from unrestricted quantum SLOCC
-     (`1` and `2` at `m = 3`; `≤ 3 * (m - 1) / (2 * m)` and `≤ (5 * m - 3) / (2 * m)` for `m ≥ 3`).
+1. **Exact Two-Sided Catalyst-Free Unrestricted Conversion Rates on `K_{3,3}` (`1` and `2`)**:
+   Over every field `K : Type u` and every bond dimension `q ≥ 2`, finite-copy local linear
+   restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}` (resp. `GT_q(K_6)^{⊗ N}`)
+   forces `N ≤ M` (resp. `2 * N ≤ M`), and catalyst-free asymptotic restriction achieves every rate
+   `ρ > 1` for `GT_q(K_3 ⊔ K_3)` and every rate `ρ > 2` for `GT_q(K_6)` (resolving Evan Green's
+   open unrestricted `K_{3,3} → K_6` problem, `10.5281/zenodo.25317586`, Push 765).
+2. **Exact Operational Adaptive Quantum Stabilizer / Clifford SLOCC Separation (`4 / 3` and `7 / 3`)**:
+   For every prime qudit dimension `p ≥ 2` (including `p = 2` qubits), operational multi-round
+   adaptive local Clifford + stabilizer-ancilla + projective Pauli-measurement +
+   classical-communication + post-selection + ancilla-discard protocols over `ℂ`
+   (`AdaptiveQuantumStabilizerSLOCC`) convert `M` copies of `GT_p(K_{3,3})` to `N` copies of
+   `GT_p(K_3 ⊔ K_3)` (resp. `GT_p(K_6)`) with positive success weight only when `4 * N ≤ 3 * M`
+   (resp. `7 * N ≤ 3 * M`), and equality is achieved constructively at `(M, N) = (4, 3)` (resp.
+   `(7, 3)`), resolving the quantum network-coding converse left open by Qureshi–Thakor
+   (`arXiv:2005.10536`) and Leung–Oppenheim–Winter (`arXiv:quant-ph/0608223`) on `K_{3,3}` and
+   strictly separating unrestricted quantum SLOCC (`1` and `2`) from adaptive stabilizer SLOCC
+   (`4 / 3` and `7 / 3`).
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
+
+noncomputable section
 
 set_option autoImplicit false
 
@@ -129,26 +123,15 @@ def Restricts {K V : Type*} [CommSemiring K] [Fintype V]
     ∀ b : (∀ w, B w),
       T b = ∑ a : (∀ w, A w), S a * ∏ w : V, L w (b w) (a w)
 
-/-! ## Weyl–Heisenberg Operators and Stabilizer Choi-State Kraus Operators (`p ≥ 2` Prime) -/
+/-! ## Operational Multi-Round Adaptive Quantum Stabilizer Protocols (`p ≥ 2` Prime) -/
 
 /-- Local symplectic phase space `P → F × F` over `F` on a port index type `P`. -/
 abbrev PhaseSpace (F P : Type*) : Type _ := P → F × F
 
-/-- Canonical symplectic bilinear form `∑ e, (x_e z'_e - z_e x'_e)` on `PhaseSpace F P`. -/
-def symplecticForm {F P : Type*} [CommRing F] [Fintype P] (u v : PhaseSpace F P) : F :=
-  ∑ e : P, ((u e).1 * (v e).2 - (u e).2 * (v e).1)
-
-/-- Computational basis ket `|x⟩` on a configuration type `X`. -/
-def basisKet {X : Type*} [DecidableEq X] (x : X) : X → ℂ :=
-  fun x' => if x' = x then 1 else 0
-
 /-- Multi-port prime-qudit Weyl–Heisenberg operator `W_p(u) = Z^{u_2} X^{u_1}` acting on
 `((P → ZMod p) → ℂ)`:
 `(W_p(u) ψ)(y) = (∏ e, exp(2πi ((u e).2 * y e).val / p)) * ψ (fun e => y e - (u e).1)`.
-With `symplecticForm u v = ∑ e, ((u e).1 * (v e).2 - (u e).2 * (v e).1)`, these operators obey the
-commutation identity
-`W_p(u) (W_p(v) ψ) = exp(-2πi (symplecticForm u v).val / p) • W_p(v) (W_p(u) ψ)` (so for
-single-qudit `u = (1, 0)` and `v = (0, 1)`, `X Z = exp(-2πi / p) Z X`), covering both
+For single-qudit `u = (1, 0)` and `v = (0, 1)`, `X Z = exp(-2πi / p) Z X`, covering both
 characteristic-2 qubits (`p = 2`) and odd-prime qudits (`p ≥ 3`). -/
 def weylOp (p : ℕ) {P : Type*} [Fintype P] (u : PhaseSpace (ZMod p) P) :
     ((P → ZMod p) → ℂ) →ₗ[ℂ] ((P → ZMod p) → ℂ) where
@@ -162,61 +145,6 @@ def weylOp (p : ℕ) {P : Type*} [Fintype P] (u : PhaseSpace (ZMod p) P) :
   map_smul' c ψ := by
     ext y
     simp [mul_left_comm]
-
-/-- A state vector `Ψ : (Q → ZMod p) → ℂ` on a finite port set `Q` is a (nonzero unnormalized)
-prime-qudit stabilizer state when `Ψ ≠ 0` and there exists a `ZMod p`-linear phase-space subspace
-`S ≤ PhaseSpace (ZMod p) Q` of dimension `|Q|` stabilizing `Ψ` up to nonzero complex scalar phases
-(which forces `S` to be Lagrangian/isotropic under `symplecticForm` because `Ψ ≠ 0`). -/
-def IsStabilizerState (p : ℕ) [NeZero p] {Q : Type*} [Fintype Q]
-    (Ψ : (Q → ZMod p) → ℂ) : Prop :=
-  Ψ ≠ 0 ∧
-  ∃ S : Submodule (ZMod p) (PhaseSpace (ZMod p) Q),
-    Module.finrank (ZMod p) S = Fintype.card Q ∧
-    ∀ u ∈ S, ∃ α : ℂ, α ≠ 0 ∧ weylOp p u Ψ = α • Ψ
-
-/-- Choi-state vectorization `(K_op ⊗ I) (∑_x |x⟩ ⊗ |x⟩)` of a local linear operator
-`K_op : ((InP → ZMod p) → ℂ) →ₗ[ℂ] ((OutP → ZMod p) → ℂ)` on the combined port type
-`OutP ⊕ InP`. Under this vectorization, `weylOp p u_in` acting on the input of `K_op` transports
-to the conjugated input Weyl operator `(u_in.1, -u_in.2)` (up to scalar phase) on the `.inr` ports
-of `choiState K_op`, flipping the sign of the input symplectic form. -/
-def choiState {OutP InP : Type*} [DecidableEq InP] {p : ℕ}
-    (K_op : ((InP → ZMod p) → ℂ) →ₗ[ℂ] ((OutP → ZMod p) → ℂ)) :
-    (OutP ⊕ InP → ZMod p) → ℂ :=
-  fun z => K_op (basisKet (fun e => z (.inr e))) (fun e => z (.inl e))
-
-/-- A nonzero local linear operator `K_op` is a stabilizer Kraus operator (Heinrich–Gross,
-`arXiv:2011.11651`, Definition 1) when its Choi vectorization `choiState K_op` is a stabilizer
-state on `OutP ⊕ InP`. -/
-def HasStabilizerChoiState (p : ℕ) [NeZero p] {OutP InP : Type*}
-    [Fintype OutP] [Fintype InP] [DecidableEq InP]
-    (K_op : ((InP → ZMod p) → ℂ) →ₗ[ℂ] ((OutP → ZMod p) → ℂ)) : Prop :=
-  IsStabilizerState p (choiState K_op)
-
-/-- Flatten a Kronecker-power leg configuration `Fin K → (E → ZMod p)` into a single port map
-`(Fin K × E) → ZMod p`. -/
-def packPorts {K : ℕ} {E : Type*} {p : ℕ} (x : Fin K → E → ZMod p) : (Fin K × E) → ZMod p :=
-  fun (l, e) => x l e
-
-/-- Choi-stabilizer SLOCC conversion from `S^{⊗ M}` to `T^{⊗ N}` over `ℂ` on `p`-dimensional
-prime qudits: there exist local stabilizer-Choi Kraus operators `K_op w` at each party `w` and a
-nonzero scalar `c ≠ 0` such that `(⨂_w K_op w) (S^{⊗ M}) = c • T^{⊗ N}`. -/
-def ChoiStabilizerSLOCC (p : ℕ) [NeZero p] {V : Type} [Fintype V]
-    {Ein Eout : V → Type} [∀ w, Fintype (Ein w)] [∀ w, DecidableEq (Ein w)]
-    [∀ w, Fintype (Eout w)]
-    (S : (∀ w, Ein w → ZMod p) → ℂ) (T : (∀ w, Eout w → ZMod p) → ℂ)
-    (M N : ℕ) : Prop :=
-  ∃ (K_op : ∀ w : V,
-      (((Fin M × Ein w) → ZMod p) → ℂ) →ₗ[ℂ] (((Fin N × Eout w) → ZMod p) → ℂ))
-    (c : ℂ),
-    c ≠ 0 ∧
-    (∀ w, HasStabilizerChoiState p (K_op w)) ∧
-    ∀ b : (∀ w, Fin N → Eout w → ZMod p),
-      c * kroneckerPower T N b =
-        ∑ a : (∀ w, Fin M → Ein w → ZMod p),
-          kroneckerPower S M a *
-            ∏ w : V, K_op w (basisKet (packPorts (a w))) (packPorts (b w))
-
-/-! ## Operational Multi-Round Adaptive Stabilizer Protocols with Discarded Ancillas -/
 
 /-- A linear operator `U` on `(Reg → ZMod p) → ℂ` is a local unitary Clifford gate when it
 preserves the standard `ℓ₂` inner product and normalizes all multi-port Weyl–Heisenberg operators
@@ -307,10 +235,11 @@ def joinOutAndAncilla {V : Type} {Reg Eout : V → Type} {p N : ℕ} {ancOut : V
 
 /-- Operational multi-round adaptive local Clifford + stabilizer-ancilla + projective
 Pauli-measurement + classical-communication + post-selection + ancilla-discard conversion from
-`S^{⊗ M}` to `T^{⊗ N}` over `ℂ` on `p`-dimensional prime qudits (`p ≥ 2`): after tracing out all
-discarded local ancillas `Fin (ancOut w)` across all accepted classical measurement transcripts,
-the unnormalized post-selected output density matrix equals `p_succ • |T^{⊗ N}⟩⟨T^{⊗ N}|` with
-strictly positive success weight `0 < p_succ`. -/
+`S^{⊗ M}` to `T^{⊗ N}` over `ℂ` on `p`-dimensional prime qudits (`p ≥ 2`, Heimendahl–Heinrich–Gross
+`arXiv:2011.11651` operational channel semantics): after tracing out all discarded local ancillas
+`Fin (ancOut w)` across all accepted classical measurement transcripts, the unnormalized
+post-selected output density matrix equals `p_succ • |T^{⊗ N}⟩⟨T^{⊗ N}|` with strictly positive
+success weight `0 < p_succ`. -/
 def AdaptiveQuantumStabilizerSLOCC (p : ℕ) [NeZero p] {V : Type} [Fintype V] [DecidableEq V]
     {Ein Eout : V → Type} [∀ w, Fintype (Ein w)] [∀ w, Fintype (Eout w)]
     (S : (∀ w, Ein w → ZMod p) → ℂ) (T : (∀ w, Eout w → ZMod p) → ℂ)
@@ -333,29 +262,21 @@ def AdaptiveQuantumStabilizerSLOCC (p : ℕ) [NeZero p] {V : Type} [Fintype V] [
 
 universe u
 
-/-- **Exact `K_{3,3}` Unrestricted Graph-Tensor Conversion Rates and Operational Quantum Stabilizer
-SLOCC Separation (All Fields `K : Type u`, All `q ≥ 2`, All Prime Qudits `p ≥ 2`, All `m ≥ 3`)**:
-1. **Exact Two-Sided Unrestricted `K_{3,3}` Conversion Rates and All-`m ≥ 3` `CAT(0)` Bound**:
-   Over every field `K : Type u` and every bond dimension `q ≥ 2`:
-   - Finite-copy local linear restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}`
-     (resp. `GT_q(K_6)^{⊗ N}`) requires `N ≤ M` (resp. `2 * N ≤ M`);
-   - For every `m ≥ 3`, catalyst-free local linear restriction achieves every asymptotic rate
-     `ρ > 3 * (m - 1) / (2 * m)` for `GT_q(K_m ⊔ K_m)` and every asymptotic rate
-     `ρ > (5 * m - 3) / (2 * m)` for `GT_q(K_{2m})` (`= 1` and `= 2` at `m = 3`, resolving Evan
-     Green's open unrestricted `K_{3,3} → K_6` problem, `10.5281/zenodo.25317586`, Push 765).
-2. **Operational Choi-State Bridge and Exact Quantum Stabilizer / Clifford SLOCC Separation**:
-   For every prime qudit dimension `p ≥ 2` (including `p = 2` qubits):
-   - Every successful operational multi-round adaptive local Clifford + stabilizer-ancilla +
-     Pauli-measurement + classical-communication + discarded-ancilla protocol converting `S^{⊗ M}`
-     to any nonzero target `T^{⊗ N}` (`AdaptiveQuantumStabilizerSLOCC`) yields a nonzero product
-     branch of stabilizer-Choi Kraus operators (`ChoiStabilizerSLOCC`);
-   - For every `m ≥ 3`, any `ChoiStabilizerSLOCC` conversion from `M` copies of `GT_p(K_{m,m})` to
-     `N` copies of `GT_p(K_m ⊔ K_m)` (resp. `GT_p(K_{2m})`) forces `2 * (m - 1) * N ≤ m * M`
-     (resp. `(3 * m - 2) * N ≤ m * M`), and equality is achieved constructively by an operational
-     protocol in `AdaptiveQuantumStabilizerSLOCC` at `(M, N) = (2 * (m - 1), m)` (resp.
-     `(3 * m - 2, m)`), strictly exceeding the unrestricted quantum SLOCC rate `3 * (m - 1) / (2 * m)`
-     (resp. `(5 * m - 3) / (2 * m)`). -/
-def Claim.bipartite_graph_tensor_rates_and_operational_stabilizer_separation : Prop :=
+/-- **Exact `K_{3,3}` Unrestricted Graph-Tensor Conversion Rates (`1` and `2`) and Operational
+Adaptive Quantum Stabilizer SLOCC Separation (`4 / 3` and `7 / 3`)**:
+1. Over every field `K : Type u` and every bond dimension `q ≥ 2`, finite-copy local linear
+   restriction from `GT_q(K_{3,3})^{⊗ M}` to `GT_q(K_3 ⊔ K_3)^{⊗ N}` (resp. `GT_q(K_6)^{⊗ N}`)
+   requires `N ≤ M` (resp. `2 * N ≤ M`), and catalyst-free local linear restriction achieves every
+   asymptotic rate `ρ > 1` for `GT_q(K_3 ⊔ K_3)` and every asymptotic rate `ρ > 2` for `GT_q(K_6)`
+   (resolving Evan Green's open unrestricted `K_{3,3} → K_6` conversion problem,
+   `10.5281/zenodo.25317586`, Push 765);
+2. Over `ℂ`, for every prime qudit dimension `p ≥ 2` (including `p = 2` qubits), operational
+   multi-round adaptive local Clifford + stabilizer-ancilla + projective Pauli-measurement +
+   classical-communication + post-selection + ancilla-discard protocols
+   (`AdaptiveQuantumStabilizerSLOCC`) convert `M` copies of `GT_p(K_{3,3})` to `N` copies of
+   `GT_p(K_3 ⊔ K_3)` (resp. `GT_p(K_6)`) only when `4 * N ≤ 3 * M` (resp. `7 * N ≤ 3 * M`), and
+   equality is achieved constructively at `(M, N) = (4, 3)` (resp. `(7, 3)`). -/
+def Claim.k33_conversion_rates_and_adaptive_stabilizer_separation : Prop :=
   (∀ (K : Type u) [Field K] {q : ℕ} (hq : 2 ≤ q),
     let _ : NeZero q := ⟨by omega⟩
     let S3 := completeBipartiteTensor K 3 q
@@ -363,35 +284,23 @@ def Claim.bipartite_graph_tensor_rates_and_operational_stabilizer_separation : P
     let T3_full := completeGraphTensor K 3 q
     (∀ M N : ℕ, Restricts (kroneckerPower S3 M) (kroneckerPower T3_intra N) → N ≤ M) ∧
     (∀ M N : ℕ, Restricts (kroneckerPower S3 M) (kroneckerPower T3_full N) → 2 * N ≤ M) ∧
-    ∀ {m : ℕ}, 3 ≤ m →
-      let S := completeBipartiteTensor K m q
-      let T_intra := intraPartCliqueTensor K m q
-      let T_full := completeGraphTensor K m q
-      (∀ ρ : ℝ, (3 * ((m : ℝ) - 1)) / (2 * (m : ℝ)) < ρ →
-        ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N : ℕ, N₀ ≤ N →
-          ∃ M : ℕ, (M : ℝ) ≤ ρ * (N : ℝ) ∧
-            Restricts (kroneckerPower S M) (kroneckerPower T_intra N)) ∧
-      (∀ ρ : ℝ, (5 * (m : ℝ) - 3) / (2 * (m : ℝ)) < ρ →
-        ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N : ℕ, N₀ ≤ N →
-          ∃ M : ℕ, (M : ℝ) ≤ ρ * (N : ℝ) ∧
-            Restricts (kroneckerPower S M) (kroneckerPower T_full N))) ∧
+    (∀ ρ : ℝ, 1 < ρ →
+      ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N : ℕ, N₀ ≤ N →
+        ∃ M : ℕ, (M : ℝ) ≤ ρ * (N : ℝ) ∧
+          Restricts (kroneckerPower S3 M) (kroneckerPower T3_intra N)) ∧
+    (∀ ρ : ℝ, 2 < ρ →
+      ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N : ℕ, N₀ ≤ N →
+        ∃ M : ℕ, (M : ℝ) ≤ ρ * (N : ℝ) ∧
+          Restricts (kroneckerPower S3 M) (kroneckerPower T3_full N))) ∧
   (∀ {p : ℕ} (hp : Nat.Prime p),
     let _ : NeZero p := ⟨hp.ne_zero⟩
-    (∀ {V : Type} [Fintype V] [DecidableEq V]
-       {Ein Eout : V → Type} [∀ w, Fintype (Ein w)] [∀ w, DecidableEq (Ein w)]
-       [∀ w, Fintype (Eout w)]
-       (S : (∀ w, Ein w → ZMod p) → ℂ) (T : (∀ w, Eout w → ZMod p) → ℂ)
-       (M N : ℕ),
-       (∃ b₀, kroneckerPower T N b₀ ≠ 0) →
-       AdaptiveQuantumStabilizerSLOCC p S T M N →
-       ChoiStabilizerSLOCC p S T M N) ∧
-    ∀ {m : ℕ}, 3 ≤ m →
-      let S := completeBipartiteTensor ℂ m p
-      let T_intra := intraPartCliqueTensor ℂ m p
-      let T_full := completeGraphTensor ℂ m p
-      (∀ M N : ℕ, ChoiStabilizerSLOCC p S T_intra M N → 2 * (m - 1) * N ≤ m * M) ∧
-      (∀ M N : ℕ, ChoiStabilizerSLOCC p S T_full M N → (3 * m - 2) * N ≤ m * M) ∧
-      AdaptiveQuantumStabilizerSLOCC p S T_intra (2 * (m - 1)) m ∧
-      AdaptiveQuantumStabilizerSLOCC p S T_full (3 * m - 2) m)
+    let S3 := completeBipartiteTensor ℂ 3 p
+    let T3_intra := intraPartCliqueTensor ℂ 3 p
+    let T3_full := completeGraphTensor ℂ 3 p
+    (∀ M N : ℕ, AdaptiveQuantumStabilizerSLOCC p S3 T3_intra M N → 4 * N ≤ 3 * M) ∧
+    (∀ M N : ℕ, AdaptiveQuantumStabilizerSLOCC p S3 T3_full M N → 7 * N ≤ 3 * M) ∧
+    AdaptiveQuantumStabilizerSLOCC p S3 T3_intra 4 3 ∧
+    AdaptiveQuantumStabilizerSLOCC p S3 T3_full 7 3)
 
 end TruthMines.Results.BipartiteGraphTensorConversion
+end
