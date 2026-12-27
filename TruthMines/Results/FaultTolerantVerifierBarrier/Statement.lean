@@ -3,10 +3,10 @@ module
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.Statement
 
 /-!
-# Super-Polynomial Spectral-Gap and Decision-Soundness Barrier for Fault-Tolerant `ABN24` Verifiers
+# Super-Polynomial Energy-Density and Decision-Soundness Barrier for Fault-Tolerant `ABN24` Verifiers
 
-This package resolves in the negative the `1 / poly(D)` spectral-gap and decision-soundness question
-for fault-tolerantly compiled CSS verifier circuits in the shifted-EPR tensor-network
+This package gives a counterexample to a circuit-uniform `1 / poly(D)` energy-density to
+output-soundness implication for the specified class of fault-tolerantly compiled CSS verifier circuits in the shifted-EPR tensor-network
 circuit-to-Hamiltonian framework of Anurag Anshu, Nikolas P. Breuckmann, and Quynh T. Nguyen,
 *Circuit-to-Hamiltonian from tensor networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`,
 Section 1 pp. 2–3, Theorem 4.16 p. 25, Section 6.1–6.2 Claim 6.1 & Theorem 6.6 pp. 30–34, and
@@ -17,7 +17,7 @@ Errors*, FOCS 2026, `arXiv:2608.16857v2`, Section 1.2 pp. 5–6).
 
 Whereas `TruthMines.Results.ABN24SuperpolynomialBarrier` (`#1786`) established a circuit-independent
 output-marginal barrier using unencoded GHZ fan-out trees (`Z`-distance `1`, no error-correction or
-classical decision readout, and no bound on the parent spectral gap above `ker(H_parent)`), this
+classical decision readout, and no bound on the term-normalized parent spectral gap above `ker(H_parent)`), this
 package constructs genuine fault-tolerantly compiled CSS verifier circuits `W_FT` built exclusively
 from wire-partitioning `2`-qubit unitary gates (`IsWirePartitionLayer`) and `1`-local `|0⟩`
 initializations (`a = 2^D`, zero non-local classical oracle gates) that:
@@ -36,7 +36,7 @@ initializations (`a = 2^D`, zero non-local classical oracle gates) that:
    to the entire ground space `ker(H_parent)`** (`∀ Φ, ⟨Φ | H_parent | Φ⟩ = 0 → ⟨Φ | Ψ D⟩ = 0`) that
    preserves the **exact** joint bulk Bell law across all `D` layers simultaneously (including
    regions straddling `ℓ_mem(D)`), flips the `1`-local classical decision wires from reject (`> 9/10`)
-   to accept (`< 1/20`), and simultaneously collapses the parent spectral gap
+   to accept (`< 1/20`), and simultaneously collapses the term-normalized parent Rayleigh quotient
    `⟨Ψ D | H_parent | Ψ D⟩ / m_terms`, the Section 8 bulk penalty `⟨Ψ D | H^low | Ψ D⟩`, and the
    Section 6 block-decoded classical rejection penalty `⟨Ψ D | H_out^dec | Ψ D⟩` faster than every
    inverse power `c₁ · D^{-c}`.
@@ -214,7 +214,7 @@ def ABN24MemoryPerBlockAdvSubspace {n D R M : ℕ} (layers : Fin D → List (ABN
 
 /-! ## 3. Main Theorem Statement -/
 
-/-- **Super-Polynomial Spectral-Gap and Decision-Soundness Barrier for Fault-Tolerant `ABN24`
+/-- **Super-Polynomial Energy-Density and Decision-Soundness Barrier for Fault-Tolerant `ABN24`
 Verifiers:**
 For every `C₀ > 0`, every `κ > 1 / 2`, and every injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}`
 (`D ≥ 1`), there exist positive exponents and constants `α₀, β₀, c_FT, c_dist > 0`, a depth cutoff
