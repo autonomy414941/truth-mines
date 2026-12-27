@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ConstantMetricScale
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrMassHomothety
+public import TruthMines.Results.SubextremalKerrHorizonGluing.RaychaudhuriControl
 
 /-!
 # Ricci and its first transverse derivative under diagonal gauges
@@ -37,7 +36,7 @@ theorem ricci_diagonal_pullback {Φ : Vec4→Vec4} {g h : Sym2Field4} {U V : Set
     ricci4 h z i j=d z i*d z j*ricci4 g (Φ z) i j := by
   rw [ricci4_congr_open hU hP hz,ricci4_pullback_on hU hV hmap hΦ hg hsym hz (hJ z hz) (hG _ (hmap hz)),
     hD z hz]
-  simp [Matrix.diagonal,Matrix.diagonal_apply,ite_mul, mul_ite, Finset.sum_ite_eq',Finset.sum_ite_eq]
+  simp [Matrix.diagonal,ite_mul, mul_ite, Finset.sum_ite_eq']
   ring
 
 theorem normal_ricci_diagonal_pullback {Φ : Vec4→Vec4} {g h : Sym2Field4} {U V : Set Vec4}

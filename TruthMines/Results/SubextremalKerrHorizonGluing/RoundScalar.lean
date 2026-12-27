@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### Scalar harmonic functions on the two-chart sphere -/
 
 lemma convex_openBox2 : Convex ℝ openBox2 :=

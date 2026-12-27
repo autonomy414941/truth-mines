@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricAreaJunction
 public import TruthMines.Results.SubextremalKerrHorizonGluing.AffinePulseClip
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricReservoir
 
 /-!
 # Extending a small positive collar without changing its germ

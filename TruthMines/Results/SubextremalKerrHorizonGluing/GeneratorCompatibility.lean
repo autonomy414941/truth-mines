@@ -1,6 +1,6 @@
 module
-public import TruthMines.Results.SubextremalKerrHorizonGluing.FinalAffineHistory
-public import TruthMines.Results.SubextremalKerrHorizonGluing.HistoryExpGauge
+public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorReparameterization
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalTensor
 
 /-! A genuine generator coordinate change preserves the two angular transition laws. -/
 
@@ -12,7 +12,7 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
-open Superposition Collar Optics Polarization Pulse TruthMines.BlackHoleUniqueness
+open Superposition Collar Optics Pulse TruthMines.BlackHoleUniqueness
 
 theorem Compatible.generator {J : Bool→DoubleNullJetData4} {l u l' u' : ℝ} {f : ℝ→ℝ}
     (h : Compatible l u J) (hf : MapsTo f (Ioo l' u') (Ioo l u)) :
@@ -29,7 +29,7 @@ theorem Compatible.generator {J : Bool→DoubleNullJetData4} {l u l' u' : ℝ} {
     have eTime : halfTurnPolar4 z 1=z 1 := by simp [halfTurnPolar4]
     simp only [generatorJet,halfTurnJetData4,he,eTime]
     rw [show generatorChange f z=w from rfl]
-    simp [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18] <;> ring
+    simp [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18]
   · intro z hz
     let w:=generatorChange f z
     have hw : w∈annulusCylH4 l u (1/4) := ⟨hmap hz.1,by simpa [w,generatorChange] using hz.2⟩

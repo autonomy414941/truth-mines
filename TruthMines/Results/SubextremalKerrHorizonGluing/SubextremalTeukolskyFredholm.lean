@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.JetLocality
 
+/-!
+# Finite jet dependence of the planar Kerr operators
+
+To identify the differential order of each block, propagate vanishing
+angular jets through the linearized transport stages. This permits
+coefficient extraction by testing on Taylor monomials.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -11,8 +19,6 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- **Fact A (Stage-1 Tangential Jet Locality)**: On a pure Stage-0 perturbation `δJ₀`
 (`δJ₀.toStage0 = δJ₀`), `linRicci4 J₀ δJ₀ · 1 A` (`A ∈ {2, 3}`) differentiates `δJ₀` at most once
@@ -224,7 +230,7 @@ lemma xyJetZeroAt_linStage1Step (μ_div b : ℝ) (hb : |b| < 1) (c : Bool)
     have hm1 := hg₁_mat z
     unfold linInv4
     rw [hi, hm1]
-    simp [invStage0Mat4, Matrix.mul_apply, Fin.sum_univ_four]
+    simp [invStage0Mat4]
   have hB₁_1_up : ∀ (ρ r : Fin 4),
       ((ρ = 1 ∧ r = 0) ∨ (ρ = 0 ∧ r = 1) ∨ ((ρ = 2 ∨ ρ = 3) ∧ (r = 2 ∨ r = 3))) →
       XYJetZeroAt (m + 1) p₀ (fun z => christoffelB4 g₁ z ρ r 1) := by
@@ -640,20 +646,20 @@ lemma xyJetZeroAt_linStage3Step_kOnly (b : ℝ) (hb : |b| < 1) (c : Bool)
         fun z => z 0 * (z 0 * (-J₂.b12 (projH4 z) * δJ_k.k22 (projH4 z) +
           (-J₂.b13 (projH4 z)) * δJ_k.k23 (projH4 z))) := by
       ext z; dsimp [h_rem, h_k, K_mat, J₂, DoubleNullJetData4.toStage2, linJetMetric4, jetBeta2, jetBeta3]
-      simp [eΩ, eg22, eg23, eg33, eb12, eb13, ew1, eb22, eb23, eh22, eh23, eh33, ew2, eb32, eb33, etau3]
+      simp [eg22, eg23, eb12, eb13, eb22, eb23, eh22, eh23, eb32, eb33, etau3]
       ring
     have hds3 : (fun z => h_rem z 1 3) =
         fun z => z 0 * (z 0 * (-J₂.b12 (projH4 z) * δJ_k.k23 (projH4 z) +
           (-J₂.b13 (projH4 z)) * δJ_k.k33 (projH4 z))) := by
       ext z; dsimp [h_rem, h_k, K_mat, J₂, DoubleNullJetData4.toStage2, linJetMetric4, jetBeta2, jetBeta3]
-      simp [eΩ, eg22, eg23, eg33, eb12, eb13, ew1, eb22, eb23, eh22, eh23, eh33, ew2, eb32, eb33, etau3]
+      simp [eg23, eg33, eb12, eb13, eb22, eb23, eh23, eh33, eb32, eb33, etau3]
       ring
     have hdg11 : (fun z => h_rem z 1 1) =
         fun z => z 0 * (z 0 * ((z 0 * (J₂.b12 (projH4 z)) ^ 2) * δJ_k.k22 (projH4 z) +
           ((2 * z 0 * J₂.b12 (projH4 z) * J₂.b13 (projH4 z)) * δJ_k.k23 (projH4 z) +
            (z 0 * (J₂.b13 (projH4 z)) ^ 2) * δJ_k.k33 (projH4 z)))) := by
       ext z; dsimp [h_rem, h_k, K_mat, J₂, DoubleNullJetData4.toStage2, linJetMetric4, jetBeta2, jetBeta3]
-      simp [eΩ, eg22, eg23, eg33, eb12, eb13, ew1, eb22, eb23, eh22, eh23, eh33, ew2, eb32, eb33, etau3]
+      simp [eg22, eg23, eg33, eb12, eb13, eb22, eb23, eh22, eh23, eh33, eb32, eb33, etau3]
       ring
     have hsym_rem : ∀ a d : Fin 4, (fun z => h_rem z a d) = (fun z => h_rem z d a) := by
       intro a d; ext z
@@ -666,7 +672,7 @@ lemma xyJetZeroAt_linStage3Step_kOnly (b : ℝ) (hb : |b| < 1) (c : Bool)
       fin_cases a <;> fin_cases d <;> try contradiction
       all_goals
         dsimp [h_rem, h_k, K_mat, linJetMetric4, jetBeta2, jetBeta3]
-        simp [eΩ, eg22, eg23, eg33, eb12, eb13, ew1, eb22, eb23, eh22, eh23, eh33, ew2, eb32, eb33, etau3]
+        simp [eg22, eg23, eg33, eh22, eh23, eh33, etau3]
     have hds2_j : Jet4ZeroAt (m + 2) z₀ (fun z => h_rem z 1 2) := by
       rw [hds2]
       exact u2_mul (((hp hbg_b12).neg.mul (hp hk22_cd)).add ((hp hbg_b13).neg.mul (hp hk23_cd)))
@@ -998,34 +1004,34 @@ private lemma linStage2RHS_xyJetZeroAt_of_stage0 (μ_div b : ℝ) (hb : |b| < 1)
     · refine (hlin3 (fun z => 2 * J_bg.g33 (projH4 z)) (fun z => -2 * J_bg.g23 (projH4 z))
         (fun z => -J_bg.g22 (projH4 z)) (hc2.mul (hp hbg_33)) (hmc2.mul (hp hbg_23))
         (hp hbg_22).neg).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun z => -2 * J_bg.g23 (projH4 z)) (fun z => 4 * J_bg.g22 (projH4 z))
         (fun _ => 0) (hmc2.mul (hp hbg_23)) (hc4.mul (hp hbg_22)) hc0).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun z => -J_bg.g22 (projH4 z)) (fun _ => 0) (fun _ => 0)
         (hp hbg_22).neg hc0 hc0).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun _ => 0) (fun z => J_bg.g33 (projH4 z))
         (fun z => -2 * J_bg.g23 (projH4 z)) hc0 (hp hbg_33) (hmc2.mul (hp hbg_23))).congr_on
         hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun z => J_bg.g33 (projH4 z)) (fun _ => 0) (fun z => J_bg.g22 (projH4 z))
         (hp hbg_33) hc0 (hp hbg_22)).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun z => -2 * J_bg.g23 (projH4 z)) (fun z => J_bg.g22 (projH4 z)) (fun _ => 0)
         (hmc2.mul (hp hbg_23)) (hp hbg_22) hc0).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun _ => 0) (fun _ => 0) (fun z => -J_bg.g33 (projH4 z))
         hc0 hc0 (hp hbg_33).neg).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun _ => 0) (fun z => 4 * J_bg.g33 (projH4 z))
         (fun z => -2 * J_bg.g23 (projH4 z)) hc0 (hc4.mul (hp hbg_33))
         (hmc2.mul (hp hbg_23))).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
     · refine (hlin3 (fun z => -J_bg.g33 (projH4 z)) (fun z => -2 * J_bg.g23 (projH4 z))
         (fun z => 2 * J_bg.g22 (projH4 z)) (hp hbg_33).neg (hmc2.mul (hp hbg_23))
         (hc2.mul (hp hbg_22))).congr_on hp₀ fun z _ => ?_
-      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one]; ring
+      simp only [linStage2Mat4, linStage2MatEntry, projH4_idem]; ring
   obtain ⟨hlin1_raw, hric1_raw⟩ := contDiffOn_stage_linRicci_projH4_of_jetSmoothOn4 b hb c J₁
     (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage1) rfl hst1_f hδJ₁
   have hric1_cd : ∀ i : Fin 3, ContDiffOn ℝ smoothOrder
@@ -1297,8 +1303,7 @@ private lemma linStage5SymRHS_zero_of_stage3_jet (b : ℝ) (hb : |b| < 1) (c : B
     dsimp [δJ₄, linStage4Step]
     rw [hpz₀, hdg1.1, hdg1.2.1, hdg1.2.2]
     fin_cases i <;> fin_cases j <;>
-      (simp only [linStage2MatEntry, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Fin.val_zero, Fin.val_one]; ring)
+      (simp only [linStage2MatEntry]; ring)
   have hpr4_0 : pderiv4 0
       (fun w => linRicci4 (jetDoubleNullMetric4 J₄) (linJetMetric4 J₄ δJ₄) w
         (tanPairA i) (tanPairB i)) z₀ = 0 := hric4_j1.2 0
@@ -1777,7 +1782,7 @@ private lemma kerrPlanarOps_jet_zero_dirs3_rSub3 (b : ℝ) (hb : |b| < 1) (c : B
             (fun r s => (contDiffOn_linJetMetric4_of_jetSmoothOn4 hst2_f hJ1_sm r s).mono
               fun _ hw => hw.1)
             (fun r s => (jet4ZeroAt_linJetMetric4_of_fields hst2_f hJ1_sm
-              ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ hz₀_cyl (by simp [z₀]) (m := 2) (by omega)
+              ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ hz₀_cyl (by simp) (m := 2) (by omega)
               ⟨Jet4ZeroAt.zero _ _,
                Jet4ZeroAt.of_xyJetZeroAt_projH4 hp₀ hv h1_22 hg22_xy,
                Jet4ZeroAt.of_xyJetZeroAt_projH4 hp₀ hv h1_23 hg23_xy,

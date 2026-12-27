@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.OpticalPairs
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrFlowCompatibility
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalTensor
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrReferenceFlow
 
 /-! Compatibility of the full realized vacuum jets on an arbitrary null cylinder. -/
 
@@ -10,6 +11,20 @@ noncomputable section
 
 open Filter Set Topology
 open scoped ContDiff
+
+namespace TruthMines.SubextremalKerrHorizonGluing.Correction
+
+open TruthMines.BlackHoleUniqueness Collar
+
+def incomingRaw (I : VacuumJetInitialData4) : DoubleNullJetData4 :=
+  { Ω₀ := I.Ω₀,g22 := I.g22,g23 := I.g23,g33 := I.g33,
+    b12 := I.b12_init,b13 := I.b13_init,k22 := I.k22_init,k23 := I.k23_init,k33 := I.k33_init,
+    w1 := I.w1_init,h22 := I.h22_init,h23 := I.h23_init,w2 := I.w2_init }
+
+def incomingJet (I : VacuumJetInitialData4) : DoubleNullJetData4 :=
+  { incomingRaw I with h33 := Optics.normalH33 (incomingRaw I) }
+
+end TruthMines.SubextremalKerrHorizonGluing.Correction
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 

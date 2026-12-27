@@ -15,8 +15,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Matrix-Valued Continuous Linear Map Helper and Projection-Composed Curvature Smoothness -/
 
 /-- Basis elementary operator `E_{i j} : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)` sending `y` to
@@ -827,7 +825,7 @@ lemma solveVacuumStage2_spec {s : ℕ} {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ ∈ 
     rw [h0, hD1]; field_simp [hΩ_ne, hdet_ne]; ring
   · simp only [Fin.reduceFinMk] at hD1 ⊢
     dsimp only [stage2RicOp] at hD1
-    simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_false, false_or, or_self,
+    simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_self,
       and_self, ↓reduceIte] at hD1
     rw [hpz] at hpK2
     simp only [stage2ODE_A4, matFinCLMField_apply, Fin.sum_univ_three,

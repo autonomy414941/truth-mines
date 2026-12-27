@@ -59,7 +59,7 @@ lemma incomingCut_matches (μ ν : ℝ) (c : Bool) (x : X)
     change initSlice4 v (rayPt (angle z) v)=z
     rw [hz,hi]
   simp [sameIncoming,incomingCut,nativeCutField,IncomingCut.initial,onCut,field,jetComponent,
-    incoming,freezeIncomingJet,projH4_eq_self h0,hz,hi,hmk,lengthScaleJet,scaleUJetData4] <;> (try ring) <;> simp
+    incoming,freezeIncomingJet,hmk,lengthScaleJet,scaleUJetData4]; (try ring); simp
 
 include hM ha hr in
 theorem shift_compatible (ν : ℝ) (x : X) :
@@ -94,8 +94,6 @@ theorem shift_compatible (ν : ℝ) (x : X) :
     change -(B.jet c).b13 (halfTurnPolar4 (rayPt p v))=(B.jet c).b13 (rayPt p v) at e1
     simp only [rayPt_turn] at e0 e1
     simp only [hCut4,hCut5]
-    change -(ν*(B.jet c).b12 (rayPt (halfTurn2 p) v))=ν*(B.jet c).b12 (rayPt p v) ∧
-      -(ν*(B.jet c).b13 (rayPt (halfTurn2 p) v))=ν*(B.jet c).b13 (rayPt p v)
     exact ⟨by rw [←e0];ring,by rw [←e1];ring⟩
   · let p:=angle z
     let q:=rayPt p v
@@ -103,9 +101,9 @@ theorem shift_compatible (ν : ℝ) (x : X) :
       ⟨hmem hq,by simpa [q,rayPt,normSq2] using hp⟩
     obtain ⟨e0,e1,_⟩ := h.2.2.1.2 q hq' (h0 p) (h1 p)
     simp only [stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,q,rayPt_stereo] at e0 e1
-    have j0 : stereoInvJac22 q=stereoInvJac22 z := by simp [q,p,rayPt,angle,stereoInvJac22,stereoJac22]
-    have j1 : stereoInvJac23 q=stereoInvJac23 z := by simp [q,p,rayPt,angle,stereoInvJac23,stereoJac23]
-    have j2 : stereoInvJac33 q=stereoInvJac33 z := by simp [q,p,rayPt,angle,stereoInvJac33,stereoJac33]
+    have j0 : stereoInvJac22 q=stereoInvJac22 z := by simp [q,p,rayPt,angle,stereoInvJac22]
+    have j1 : stereoInvJac23 q=stereoInvJac23 z := by simp [q,p,rayPt,angle,stereoInvJac23]
+    have j2 : stereoInvJac33 q=stereoInvJac33 z := by simp [q,p,rayPt,angle,stereoInvJac33]
     simp only [hCut4,hCut5]
     change ν*(B.jet true).b12 q=stereoInvJac22 z*(ν*(B.jet false).b12 (rayPt (stereoTransition2 p) v))+
       stereoInvJac23 z*(ν*(B.jet false).b13 (rayPt (stereoTransition2 p) v)) ∧

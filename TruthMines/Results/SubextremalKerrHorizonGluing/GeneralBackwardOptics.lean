@@ -106,7 +106,7 @@ theorem backwardMotion_rep (h : Coeff P s Ω L M N) {I : Vector 2 X} (hI : VRep 
       (fun i j w=>radiusCoefficient (Ω x) (L x) (M x) (N x) i j (projH4 w)) z)
     exact MRep.matrix fun i j => (radiusCoefficient_rep h i j).proj
   exact evolve_rep (a:=fun _=>t) contDiff_const ht hB (fun _=>Rep.const 0) hI
-    (fun x z=>by simp [B,projH4_idem]) (fun _ _=>rfl)
+    (fun x z=>by simp [projH4_idem]) (fun _ _=>rfl)
 
 theorem RadiusMotion.coordinate_change {a b t : ℝ} {r : ℕ}
     (hr : 1≤r) {Ω₁ l₁ m₁ n₁ Ω₂ l₂ m₂ n₂ : Vec4→ℝ}

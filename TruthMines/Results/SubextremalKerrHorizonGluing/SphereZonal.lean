@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### Polynomial Zonal Smoothing Operators `zonalSmoothOp N` on `S²` -/
 
 instance : IsScalarTower ℝ SmoothSphereFn SmoothSphereFn where
@@ -45,7 +43,7 @@ lemma killL_pow_succ (j : Fin 3) (g : SmoothSphereFn) (m : ℕ) :
     killL j (g ^ (m + 1)) = ((m : ℝ) + 1) • (g ^ m * killL j g) := by
   induction m with
   | zero =>
-    simp only [Nat.zero_eq, pow_one, pow_zero, Nat.cast_zero, zero_add, one_smul, one_mul]
+    simp only [pow_one, pow_zero, Nat.cast_zero, zero_add, one_smul, one_mul]
   | succ m ih =>
     have hpow : g ^ (m + 2) = g * g ^ (m + 1) := by ring
     rw [hpow, killL_mul, ih]
@@ -72,11 +70,6 @@ lemma finite_zonalPolySet (N : ℕ) : (zonalPolySet N).Finite := by
   | succ N ih =>
     exact Set.finite_iUnion fun k => ih.image _
 
-lemma zonalPolySet_mono (N : ℕ) : zonalPolySet N ⊆ zonalPolySet (N + 1) := by
-  intro φ hφ
-  simp only [zonalPolySet, Set.mem_iUnion, Set.mem_image]
-  exact ⟨0, φ, hφ, by simp [zonalBasisFactor]⟩
-
 /-- Finite-dimensional subspace `V_N ≤ SmoothSphereFn` of spherical polynomials of degree `≤ N`. -/
 def zonalPolySubspace (N : ℕ) : Submodule ℝ SmoothSphereFn :=
   Submodule.span ℝ (zonalPolySet N)
@@ -84,10 +77,6 @@ def zonalPolySubspace (N : ℕ) : Submodule ℝ SmoothSphereFn :=
 instance finiteDimensional_zonalPolySubspace (N : ℕ) :
     FiniteDimensional ℝ (zonalPolySubspace N) :=
   FiniteDimensional.span_of_finite ℝ (finite_zonalPolySet N)
-
-lemma zonalPolySubspace_mono (N : ℕ) :
-    zonalPolySubspace N ≤ zonalPolySubspace (N + 1) :=
-  Submodule.span_mono (zonalPolySet_mono N)
 
 lemma killL_zonalBasisFactor_mem_span (j : Fin 3) (k : Fin 4) :
     killL j (zonalBasisFactor k) ∈ zonalPolySubspace 1 := by
@@ -229,22 +218,18 @@ theorem killL_zonalUnnormOp_comm (j : Fin 3) (N : ℕ) (f : SmoothSphereFn) :
     have hj : j = 0 ∨ j = 1 ∨ j = 2 := by fin_cases j <;> simp
     rcases hj with rfl | rfl | rfl
     · simp only [zonalBasisFactor, killL_one, h00, h01, h02,
-        zero_mul, map_zero, mul_zero, neg_mul, map_neg, mul_neg, neg_one_smul]
+        zero_mul, map_zero, neg_mul, map_neg]
       ring
     · simp only [zonalBasisFactor, killL_one, h10, h11, h12,
-        zero_mul, map_zero, mul_zero, neg_mul, map_neg, mul_neg, neg_one_smul]
+        zero_mul, map_zero, neg_mul, map_neg]
       ring
     · simp only [zonalBasisFactor, killL_one, h20, h21, h22,
-        zero_mul, map_zero, mul_zero, neg_mul, map_neg, mul_neg, neg_one_smul]
+        zero_mul, map_zero, neg_mul, map_neg]
       ring
 
 theorem killL_zonalSmoothOp_comm (j : Fin 3) (N : ℕ) (f : SmoothSphereFn) :
     killL j (zonalSmoothOp N f) = zonalSmoothOp N (killL j f) := by
   simp only [zonalSmoothOp, LinearMap.smul_apply, map_smul, killL_zonalUnnormOp_comm]
-
-lemma sphereLap_zonalSmoothOp_comm (N : ℕ) (f : SmoothSphereFn) :
-    sphereLap (zonalSmoothOp N f) = zonalSmoothOp N (sphereLap f) := by
-  simp only [sphereLap_apply, map_sum, killL_zonalSmoothOp_comm]
 
 /-- `L²(S²)` symmetry of `zonalUnnormOp N` and `zonalSmoothOp N`. -/
 lemma sphereIntegral_zonalUnnormOp_symm (N : ℕ) (f g : SmoothSphereFn) :
@@ -395,7 +380,7 @@ lemma sphereLap_zonalCosine_pow_succ (b : Bool) (p : Pt2) (n : ℕ) :
   obtain ⟨h00, h01, h02, h10, h11, h12, h20, h21, h22⟩ := killL_sphereOmega
   have hlap_u : sphereLap (zonalCosine b p) = 1 - (2 : ℝ) • zonalCosine b p := by
     simp only [zonalCosine, sphereLap_apply, Fin.sum_univ_three, map_smul, map_add,
-      killL_one, h00, h01, h02, h10, h11, h12, h20, h21, h22, map_neg, smul_zero, smul_neg]
+      killL_one, h00, h01, h02, h10, h11, h12, h20, h21, h22, map_neg]
     ext b' p'
     simp; ring
   have hgrad_u :
@@ -430,7 +415,7 @@ lemma sphereLap_zonalCosine_pow_succ (b : Bool) (p : Pt2) (n : ℕ) :
     linear_combination (1 / 4 : ℝ) * hvw
   cases n with
   | zero =>
-    simp only [Nat.zero_eq, zero_add, pow_one, pow_zero, Nat.cast_zero, one_smul, hlap_u]
+    simp only [zero_add, pow_one, pow_zero, Nat.cast_zero, one_smul, hlap_u]
   | succ k =>
     have h2 : ∀ j : Fin 3,
         killL j (killL j ((zonalCosine b p) ^ (k + 2))) =

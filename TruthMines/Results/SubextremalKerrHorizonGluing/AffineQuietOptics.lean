@@ -1,6 +1,9 @@
 module
-public import TruthMines.Results.SubextremalKerrHorizonGluing.NativeCompactShift
 public import TruthMines.Results.SubextremalKerrHorizonGluing.StationaryCalculus
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineRadiusVariation
+public import TruthMines.Results.SubextremalKerrHorizonGluing.FinalAffineHistory
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseSignals
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalSlopes
 
 /-! The early open affine cylinder has zero optical first variation. -/
 

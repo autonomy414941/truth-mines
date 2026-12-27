@@ -32,7 +32,7 @@ theorem angular_germ {A B : Base} {z : Vec4} (hl : A.l=ᶠ[𝓝 z] B.l)
       A.yx i w=B.yx i w ∧ A.yy i w=B.yy i w := by
     filter_upwards [hl.eventually_nhds,hm.eventually_nhds,hn.eventually_nhds] with w h₀ h₁ h₂
     simp only [xx,xy,yx,yy,x,y,Base.w,det,pderiv4_eq_of_eventuallyEq h₀,pderiv4_eq_of_eventuallyEq h₁,
-      pderiv4_eq_of_eventuallyEq h₂,h₀.self_of_nhds,h₁.self_of_nhds,h₂.self_of_nhds,true_and,and_self]
+      pderiv4_eq_of_eventuallyEq h₂,h₀.self_of_nhds,h₁.self_of_nhds,h₂.self_of_nhds,and_self]
   exact ⟨he.mono fun _ h=>h.1,he.mono fun _ h=>h.2.1,he.mono fun _ h=>h.2.2.1,
     he.mono fun _ h=>h.2.2.2,he.mono fun _ h=>by simp [tr,h.1,h.2.2.2]⟩
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereSobolev
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereAlgebra
 
 @[expose] public section
 
@@ -13,9 +13,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! ### 1. `R_π`-Even Subspaces `SphereEvenH`, `SphereEvenMeanZeroH`, `SphereEvenL2H` -/
+/-! ### 1. `R_π`-Even Subspaces `SphereEvenH` and `SphereEvenL2H` -/
 /-- Restrict a continuous linear map `T : SphereH s₁ →L[ℝ] SphereH s₂` intertwining `halfTurnCLM`
 to `SphereEvenH s₁ →L[ℝ] SphereEvenH s₂`. -/
 def restrictSphereEvenCLM {s₁ s₂ : ℕ} (T : SphereH s₁ →L[ℝ] SphereH s₂)
@@ -120,13 +118,6 @@ theorem isCompactOperator_sphereEvenIncl {r s : ℕ} (hrs : r < s) :
   exact isCompactOperator_codRestrict_even _
     ((isCompactOperator_sphereIncl hrs).comp_clm (SphereEvenSubmodule s).subtypeL) _
 
-/-- `R_π`-even Laplacian `Δ_γ : SphereEvenH (s + 2) →L[ℝ] SphereEvenH s`. -/
-def sphereLapEvenH (s : ℕ) : SphereEvenH (s + 2) →L[ℝ] SphereEvenH s :=
-  restrictSphereEvenCLM (sphereLapH s) (halfTurnCLM_sphereLapH s)
-
-@[simp] lemma coe_sphereLapEvenH_apply (s : ℕ) (u : SphereEvenH (s + 2)) :
-    (sphereLapEvenH s u : SphereH s) = sphereLapH s u.1 := rfl
-
 /-- `R_π`-even elliptic shift `(1 - Δ_γ) : SphereEvenH (s + 2) ≃L[ℝ] SphereEvenH s`. -/
 def oneSubSphereLapEvenEquiv (s : ℕ) : SphereEvenH (s + 2) ≃L[ℝ] SphereEvenH s :=
   restrictSphereEvenEquiv (oneSubSphereLapEquiv s) (halfTurnCLM_oneSubSphereLapCLM s)
@@ -148,7 +139,8 @@ lemma halfTurnLinear_omega2 :
     SmoothSphereFn.halfTurnLinear (SmoothSphereFn.sphereOmega 2) =
       SmoothSphereFn.sphereOmega 2 := by
   ext b ⟨x, y⟩
-  dsimp [SmoothSphereFn.halfTurnLinear, SmoothSphereFn.sphereOmega, halfTurn2, normSq2]
+  rw [SmoothSphereFn.halfTurnLinear_chart]
+  dsimp [SmoothSphereFn.sphereOmega, halfTurn2, normSq2]
   ring
 
 lemma sphereLap_omega2 :
@@ -308,19 +300,6 @@ def l2PairOneEvenCLM (s : ℕ) : SphereEvenH s →L[ℝ] ℝ :=
 def l2PairOmega2EvenCLM (s : ℕ) : SphereEvenH s →L[ℝ] ℝ :=
   (l2PairOmega2CLM s).comp (SphereEvenSubmodule s).subtypeL
 
-/-- Closed `R_π`-even mean-zero Hilbert subspace `{u ∈ SphereEvenH s | ⟨1, u⟩_{L²} = 0}`. -/
-def SphereEvenMeanZeroSubmodule (s : ℕ) : Submodule ℝ (SphereEvenH s) :=
-  LinearMap.ker (l2PairOneEvenCLM s).toLinearMap
-
-/-- Type alias for `R_π`-even mean-zero `H^s(S²)` functions. -/
-abbrev SphereEvenMeanZeroH (s : ℕ) : Type := ↥(SphereEvenMeanZeroSubmodule s)
-
-instance (s : ℕ) : CompleteSpace (SphereEvenMeanZeroH s) :=
-  ((l2PairOneEvenCLM s).isClosed_ker).completeSpace_coe
-
-lemma mem_sphereEvenMeanZeroSubmodule_iff (s : ℕ) (u : SphereEvenH s) :
-    u ∈ SphereEvenMeanZeroSubmodule s ↔ l2PairOneCLM s u.1 = 0 := Iff.rfl
-
 /-- Closed `R_π`-even `ℓ ≥ 2` Hilbert subspace `{u ∈ SphereEvenH s | ⟨1, u⟩_{L²} = 0 ∧ ⟨ω₂, u⟩_{L²} = 0}`. -/
 def SphereEvenL2Submodule (s : ℕ) : Submodule ℝ (SphereEvenH s) :=
   LinearMap.ker ((l2PairOneEvenCLM s).prod (l2PairOmega2EvenCLM s)).toLinearMap
@@ -336,37 +315,6 @@ lemma mem_sphereEvenL2Submodule_iff (s : ℕ) (u : SphereEvenH s) :
       l2PairOneCLM s u.1 = 0 ∧ l2PairOmega2CLM s u.1 = 0 := by
   change (l2PairOneCLM s u.1, l2PairOmega2CLM s u.1) = (0, 0) ↔ _
   exact Prod.mk_eq_zero
-
-/-- `L²`-orthogonal projection `SphereEvenH s →L[ℝ] SphereEvenH s` onto `{1}^⊥`. -/
-def projEvenMeanZeroCLM (s : ℕ) : SphereEvenH s →L[ℝ] SphereEvenH s :=
-  ContinuousLinearMap.id ℝ (SphereEvenH s) -
-    ((sphereIntegral 1)⁻¹ • l2PairOneEvenCLM s).smulRight (oneEvenH s)
-
-lemma l2PairOne_projEvenMeanZeroCLM (s : ℕ) (u : SphereEvenH s) :
-    l2PairOneCLM s (projEvenMeanZeroCLM s u).1 = 0 := by
-  have hV : sphereIntegral 1 ≠ 0 := ne_of_gt sphereIntegral_one_pos
-  have hcoe : (projEvenMeanZeroCLM s u).1 =
-      u.1 - ((sphereIntegral 1)⁻¹ * l2PairOneCLM s u.1) • smoothToSphereH s 1 := rfl
-  rw [hcoe, map_sub, map_smul, l2PairOneCLM_smooth, smul_eq_mul, mul_assoc,
-      mul_comm (l2PairOneCLM s u.1), ← mul_assoc, inv_mul_cancel₀ hV, one_mul, sub_self]
-
-lemma projEvenMeanZeroCLM_eq_self_of_mem {s : ℕ} {u : SphereEvenH s}
-    (hu : u ∈ SphereEvenMeanZeroSubmodule s) :
-    projEvenMeanZeroCLM s u = u := by
-  have h0 : l2PairOneCLM s u.1 = 0 := hu
-  apply Subtype.ext
-  have hcoe : (projEvenMeanZeroCLM s u).1 =
-      u.1 - ((sphereIntegral 1)⁻¹ * l2PairOneCLM s u.1) • smoothToSphereH s 1 := rfl
-  rw [hcoe, h0, mul_zero, zero_smul, sub_zero]
-
-/-- Continuous retraction `SphereEvenH s →L[ℝ] SphereEvenMeanZeroH s`. -/
-def retractEvenMeanZeroCLM (s : ℕ) : SphereEvenH s →L[ℝ] SphereEvenMeanZeroH s :=
-  (projEvenMeanZeroCLM s).codRestrict (SphereEvenMeanZeroSubmodule s)
-    (l2PairOne_projEvenMeanZeroCLM s)
-
-@[simp] lemma retractEvenMeanZeroCLM_subtype {s : ℕ} (u : SphereEvenMeanZeroH s) :
-    retractEvenMeanZeroCLM s u.1 = u :=
-  Subtype.ext (projEvenMeanZeroCLM_eq_self_of_mem u.2)
 
 /-- `L²`-orthogonal projection `SphereEvenH s →L[ℝ] SphereEvenH s` onto `{1, ω₂}^⊥`. -/
 def projEvenL2CLM (s : ℕ) : SphereEvenH s →L[ℝ] SphereEvenH s :=
@@ -416,64 +364,6 @@ def retractEvenL2CLM (s : ℕ) : SphereEvenH s →L[ℝ] SphereEvenL2H s :=
     retractEvenL2CLM s u.1 = u :=
   Subtype.ext (projEvenL2CLM_eq_self_of_mem u.2)
 
-/-- Finite-dimensional `span{1, ω₂}` complementary projection `G ↦ G - projEvenL2CLM s G`. -/
-def projEvenLowModesCLM (s : ℕ) : SphereEvenH s →L[ℝ] SphereEvenH s :=
-  ContinuousLinearMap.id ℝ (SphereEvenH s) - projEvenL2CLM s
-
-lemma isCompactOperator_projEvenLowModesCLM (s : ℕ) :
-    IsCompactOperator (projEvenLowModesCLM s) := by
-  have heq : projEvenLowModesCLM s =
-      ((sphereIntegral 1)⁻¹ • l2PairOneEvenCLM s).smulRight (oneEvenH s) +
-      ((sphereIntegral ((SmoothSphereFn.sphereOmega 2) * (SmoothSphereFn.sphereOmega 2)))⁻¹ •
-        l2PairOmega2EvenCLM s).smulRight (omega2EvenH s) := by
-    ext u
-    have h1 : (projEvenLowModesCLM s u).1 = u.1 - (projEvenL2CLM s u).1 := rfl
-    have h2 : (((((sphereIntegral 1)⁻¹ • l2PairOneEvenCLM s).smulRight (oneEvenH s) +
-        ((sphereIntegral ((SmoothSphereFn.sphereOmega 2) * (SmoothSphereFn.sphereOmega 2)))⁻¹ •
-          l2PairOmega2EvenCLM s).smulRight (omega2EvenH s)) u) : SphereH s) =
-        ((sphereIntegral 1)⁻¹ * l2PairOneCLM s u.1) • smoothToSphereH s 1 +
-        ((sphereIntegral ((SmoothSphereFn.sphereOmega 2) * (SmoothSphereFn.sphereOmega 2)))⁻¹ *
-          l2PairOmega2CLM s u.1) • smoothToSphereH s (SmoothSphereFn.sphereOmega 2) := rfl
-    change (projEvenLowModesCLM s u).1 = _
-    rw [h1, coe_projEvenL2CLM_apply, h2]
-    abel
-  rw [heq]
-  have hc1 : IsCompactOperator
-      (((sphereIntegral 1)⁻¹ • l2PairOneEvenCLM s).smulRight (oneEvenH s)) := by
-    refine isCompactOperator_of_mem_finiteDimensional _ (ℝ ∙ oneEvenH s) fun u => ?_
-    exact Submodule.mem_span_singleton.mpr ⟨_, rfl⟩
-  have hc2 : IsCompactOperator
-      (((sphereIntegral ((SmoothSphereFn.sphereOmega 2) * (SmoothSphereFn.sphereOmega 2)))⁻¹ •
-        l2PairOmega2EvenCLM s).smulRight (omega2EvenH s)) := by
-    refine isCompactOperator_of_mem_finiteDimensional _ (ℝ ∙ omega2EvenH s) fun u => ?_
-    exact Submodule.mem_span_singleton.mpr ⟨_, rfl⟩
-  exact hc1.add hc2
-
-/-- Sobolev inclusion `SphereEvenMeanZeroH s →L[ℝ] SphereEvenMeanZeroH r` (`r ≤ s`). -/
-def sphereEvenMeanZeroIncl (s r : ℕ) (hrs : r ≤ s) :
-    SphereEvenMeanZeroH s →L[ℝ] SphereEvenMeanZeroH r :=
-  ((sphereEvenIncl s r hrs).comp (SphereEvenMeanZeroSubmodule s).subtypeL).codRestrict
-    (SphereEvenMeanZeroSubmodule r) fun u => by
-      rw [mem_sphereEvenMeanZeroSubmodule_iff]
-      change l2PairOneCLM r (sphereIncl s r hrs u.1.1) = 0
-      have hi := congrFun (congrArg DFunLike.coe (l2PairOneCLM_comp_incl s r hrs)) u.1.1
-      dsimp at hi
-      rw [hi]; exact u.2
-
-theorem isCompactOperator_sphereEvenMeanZeroIncl {r s : ℕ} (hrs : r < s) :
-    IsCompactOperator (sphereEvenMeanZeroIncl s r (le_of_lt hrs)) := by
-  have heq : sphereEvenMeanZeroIncl s r (le_of_lt hrs) =
-      (retractEvenMeanZeroCLM r).comp
-        ((sphereEvenIncl s r (le_of_lt hrs)).comp (SphereEvenMeanZeroSubmodule s).subtypeL) := by
-    ext u
-    change sphereIncl s r _ u.1.1 = (projEvenMeanZeroCLM r (sphereEvenIncl s r _ u.1)).1
-    have hmem : sphereEvenIncl s r (le_of_lt hrs) u.1 ∈ SphereEvenMeanZeroSubmodule r :=
-      (sphereEvenMeanZeroIncl s r (le_of_lt hrs) u).2
-    rw [projEvenMeanZeroCLM_eq_self_of_mem hmem]; rfl
-  rw [heq]
-  exact ((isCompactOperator_sphereEvenIncl hrs).comp_clm
-    (SphereEvenMeanZeroSubmodule s).subtypeL).clm_comp (retractEvenMeanZeroCLM r)
-
 /-- Sobolev inclusion `SphereEvenL2H s →L[ℝ] SphereEvenL2H r` (`r ≤ s`). -/
 def sphereEvenL2Incl (s r : ℕ) (hrs : r ≤ s) :
     SphereEvenL2H s →L[ℝ] SphereEvenL2H r :=
@@ -501,29 +391,6 @@ theorem isCompactOperator_sphereEvenL2Incl {r s : ℕ} (hrs : r < s) :
   rw [heq]
   exact ((isCompactOperator_sphereEvenIncl hrs).comp_clm
     (SphereEvenL2Submodule s).subtypeL).clm_comp (retractEvenL2CLM r)
-
-/-- Restricted elliptic shift `(1 - Δ_γ) : SphereEvenMeanZeroH (s + 2) ≃L[ℝ] SphereEvenMeanZeroH s`. -/
-def oneSubSphereLapMeanZeroEquiv (s : ℕ) :
-    SphereEvenMeanZeroH (s + 2) ≃L[ℝ] SphereEvenMeanZeroH s :=
-  ContinuousLinearEquiv.equivOfInverse
-    (((oneSubSphereLapEvenEquiv s).toContinuousLinearMap.comp
-      (SphereEvenMeanZeroSubmodule (s + 2)).subtypeL).codRestrict
-      (SphereEvenMeanZeroSubmodule s) fun u => by
-        rw [mem_sphereEvenMeanZeroSubmodule_iff]
-        change l2PairOneCLM s (oneSubSphereLapCLM s u.1.1) = 0
-        rw [l2PairOneCLM_oneSubSphereLap]
-        exact u.2)
-    (((oneSubSphereLapEvenEquiv s).symm.toContinuousLinearMap.comp
-      (SphereEvenMeanZeroSubmodule s).subtypeL).codRestrict
-      (SphereEvenMeanZeroSubmodule (s + 2)) fun v => by
-        rw [mem_sphereEvenMeanZeroSubmodule_iff]
-        change l2PairOneCLM (s + 2) ((oneSubSphereLapEquiv s).symm v.1.1) = 0
-        have h := l2PairOneCLM_oneSubSphereLap s ((oneSubSphereLapEquiv s).symm v.1.1)
-        rw [← oneSubSphereLapEquiv_apply, ContinuousLinearEquiv.apply_symm_apply] at h
-        have hv0 : l2PairOneCLM s v.1.1 = 0 := v.2
-        linarith)
-    (fun u => Subtype.ext ((oneSubSphereLapEvenEquiv s).symm_apply_apply u.1))
-    (fun v => Subtype.ext ((oneSubSphereLapEvenEquiv s).apply_symm_apply v.1))
 
 /-- Restricted elliptic shift `(1 - Δ_γ) : SphereEvenL2H (s + 2) ≃L[ℝ] SphereEvenL2H s`. -/
 def oneSubSphereLapL2Equiv (s : ℕ) :
@@ -554,11 +421,6 @@ def oneSubSphereLapL2Equiv (s : ℕ) :
 
 @[simp] lemma coe_oneSubSphereLapL2Equiv_apply (s : ℕ) (u : SphereEvenL2H (s + 2)) :
     (oneSubSphereLapL2Equiv s u : SphereEvenH s) = oneSubSphereLapEvenEquiv s u.1 := by
-  ext; rfl
-
-@[simp] lemma coe_oneSubSphereLapL2Equiv_symm_apply (s : ℕ) (v : SphereEvenL2H s) :
-    ((oneSubSphereLapL2Equiv s).symm v : SphereEvenH (s + 2)) =
-      (oneSubSphereLapEvenEquiv s).symm v.1 := by
   ext; rfl
 
 lemma projEvenL2CLM_comm_oneSubSphereLapEven (s : ℕ) (G : SphereEvenH (s + 2)) :
@@ -610,12 +472,11 @@ def smulContinuousLinearEquiv {E F : Type*}
     (c⁻¹ • L.symm.toContinuousLinearMap)
     (fun x => by
       simp only [_root_.smul_apply, ContinuousLinearEquiv.coe_coe, map_smul,
-        ContinuousLinearEquiv.symm_apply_apply, smul_smul, inv_mul_cancel₀ hc,
+        ContinuousLinearEquiv.symm_apply_apply, smul_smul,
         mul_inv_cancel₀ hc, one_smul])
     (fun y => by
       simp only [_root_.smul_apply, ContinuousLinearEquiv.coe_coe, map_smul,
-        ContinuousLinearEquiv.apply_symm_apply, smul_smul, inv_mul_cancel₀ hc,
-        mul_inv_cancel₀ hc, one_smul])
+        ContinuousLinearEquiv.apply_symm_apply, smul_smul, inv_mul_cancel₀ hc, one_smul])
 
 /-- **Constant-Coefficient Principal Equivalence for `𝒫_sub(b)` (`-(1/4)(1 - Δ_γ)⁴`)**:
 Maps `(SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) ≃L[ℝ] (SphereEvenL2H s × SphereEvenL2H s)`,
@@ -623,8 +484,9 @@ independent of `b ∈ (-1, 1)`. -/
 def pSubPrincipalEquiv (s : ℕ) :
     (SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) ≃L[ℝ]
       (SphereEvenL2H s × SphereEvenL2H s) :=
-  (smulContinuousLinearEquiv (-1 / 4 : ℝ) (by norm_num) (oneSubLapL2Pow4Equiv s)).prodCongr
-    (smulContinuousLinearEquiv (-1 / 4 : ℝ) (by norm_num) (oneSubLapL2Pow4Equiv s))
+  let T := smulContinuousLinearEquiv (E := SphereEvenL2H (s + 8)) (F := SphereEvenL2H s)
+      (-1 / 4 : ℝ) (by norm_num) (oneSubLapL2Pow4Equiv s)
+  T.prodCongr T
 
 /-- Forward map of the constant-coefficient principal model for `𝒬_shear(b)`:
 `((u₁, u₂), G) ↦ ((-(1/4)(1 - Δ)³ u₁ + (1 - Δ)² G_⊥, -(1/4)(1 - Δ)³ u₂), ((1 - Δ)² u₁) - 2(1 - Δ) G)`. -/
@@ -991,16 +853,6 @@ def killWordLH : (α : List (Fin 3)) → (s : ℕ) → SphereH (s + α.length) �
     dsimp [killWordLH, killWordL]
     rw [sphereIncl_smooth, ih (s + 1), killLH_smooth]
 
-/-- Any Killing-word operator `a * killWordLH α` of order `α.length < d` is compact as an operator
-`SphereH (s + d) →L[ℝ] SphereH s`. -/
-lemma isCompactOperator_mulSmooth_killWordLH_lt (a : SmoothSphereFn)
-    (α : List (Fin 3)) {s d : ℕ} (hα : α.length < d) :
-    IsCompactOperator
-      ((mulSmoothCLM a s).comp
-        ((killWordLH α s).comp (sphereIncl (s + d) (s + α.length) (by omega)))) := by
-  have hlt : s + α.length < s + d := by omega
-  exact ((isCompactOperator_sphereIncl hlt).clm_comp (killWordLH α s)).clm_comp (mulSmoothCLM a s)
-
 /-- Global continuous linear extension `SphereH (s + d) →L[ℝ] SphereH s` of a two-chart
 differential operator of order `≤ d` specified on `stereoDisk2 4` by coefficients
 `c : Bool → Fin n → Pt2 → ℝ` and planar derivative multi-indices `dirs : Fin n → List Bool`
@@ -1191,41 +1043,5 @@ lemma extendChartDiffOpCLM_smooth_eq_ofDiskSmooth (d n : ℕ) (s : ℕ)
         ← (SmoothSphereFn.ofDiskSmooth Df hDf_sm htrans).transition_bool b₀ hne,
         h_on_disk4 (!b₀) hτ4,
         SmoothSphereFn.ofDiskSmooth_eq_on_disk4 Df hDf_sm htrans (!b₀) hτ4]
-
-lemma isCompactOperator_clm_sum {ι E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (S : Finset ι) (T : ι → E →L[ℝ] F)
-    (hT : ∀ i ∈ S, IsCompactOperator (T i)) :
-    IsCompactOperator (⇑(∑ i ∈ S, T i) : E → F) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty]
-    exact isCompactOperator_zero
-  | @insert a S ha ih =>
-    rw [Finset.sum_insert ha]
-    have hcoe : (⇑(T a + ∑ i ∈ S, T i) : E → F) = ⇑(T a) + ⇑(∑ i ∈ S, T i) := rfl
-    rw [hcoe]
-    exact (hT a (Finset.mem_insert_self a S)).add
-      (ih fun i hi => hT i (Finset.mem_insert_of_mem hi))
-
-/-- Any `extendChartDiffOpCLM` of strictly lower order (`(dirs i).length < d` for all `i`) is a
-compact operator `SphereH (s + d) →L[ℝ] SphereH s`. -/
-lemma isCompactOperator_extendChartDiffOpCLM_lt (d n : ℕ) (s : ℕ)
-    (c : Bool → Fin n → Pt2 → ℝ)
-    (hc : ∀ (b : Bool) (i : Fin n), ContDiffOn ℝ smoothOrder (c b i) (stereoDisk2 4))
-    (dirs : Fin n → List Bool)
-    (hdirs_lt : ∀ i : Fin n, (dirs i).length < d) :
-    IsCompactOperator
-      (extendChartDiffOpCLM d n s c hc dirs (fun i => le_of_lt (hdirs_lt i))) := by
-  unfold extendChartDiffOpCLM
-  refine isCompactOperator_clm_sum Finset.univ _ fun b _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun i _ =>
-      isCompactOperator_clm_sum Finset.univ _ fun k _ => ?_
-  have hspec :=
-    (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose_spec.choose_spec
-  exact isCompactOperator_mulSmooth_killWordLH_lt _ _
-    (lt_of_le_of_lt (hspec.2.1 k) (hdirs_lt i))
 
 end TruthMines.SubextremalKerrHorizonGluing

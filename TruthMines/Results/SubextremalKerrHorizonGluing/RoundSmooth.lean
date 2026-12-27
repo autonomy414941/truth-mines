@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! # The round spin-two synthesis and injectivity on smooth tensors -/
 
 lemma killHalfTurnSign_eq_halfTurnKillSign (j : Fin 3) :
@@ -202,7 +200,7 @@ lemma divDiv_curlDiv_even_and_l2_orthog (S : Sym2KillingL)
       unfold curlDivKillingL
       change SmoothSphereFn.sphereOmega 2 * -(∑ a : Fin 3, tangentialGradL a (V a)) = _
       simp only [Fin.sum_univ_three, tangentialGradL_0, tangentialGradL_1, tangentialGradL_2,
-        killL_mul, k00, k01, k02, k10, k11, k12, k20, k21, k22]
+        killL_mul, k01, k02, k10, k12, k20, k21, k22]
       ext c p
       simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.neg_chart,
         SmoothSphereFn.mul_chart, SmoothSphereFn.smul_chart, SmoothSphereFn.zero_chart]

@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyFredholm
 
+/-!
+# Smoothing from cancellation of the leading coefficients
+
+Factoring through one extra Sobolev derivative is stable under addition,
+scalar multiplication and compatible composition. These rules track
+regularity before applying the compact embedding.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -12,8 +20,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-! ### 4C-2c. Global Lifted Operators `kerrF2..kerrF5`, `+1` Sobolev Smoothing, and `𝒬_shear` / `𝒫_sub` -/
 
@@ -29,20 +35,6 @@ def FactorsThroughSphereIncl {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
 def FactorsThroughSym2KillingIncl {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (s : ℕ) (T : E →L[ℝ] Sym2KillingH s) : Prop :=
   ∃ R : E →L[ℝ] Sym2KillingH (s + 1), T = (sym2KillingIncl (s + 1) s (by omega)).comp R
-
-lemma FactorsThroughSphereIncl.isCompactOperator
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : ℕ} {T : E →L[ℝ] SphereH s} (hT : FactorsThroughSphereIncl s T) :
-    IsCompactOperator T := by
-  rcases hT with ⟨R, rfl⟩
-  exact (isCompactOperator_sphereIncl (by omega : s < s + 1)).comp_clm R
-
-lemma FactorsThroughSym2KillingIncl.isCompactOperator
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : ℕ} {T : E →L[ℝ] Sym2KillingH s} (hT : FactorsThroughSym2KillingIncl s T) :
-    IsCompactOperator T := by
-  rcases hT with ⟨R, rfl⟩
-  exact (isCompactOperator_sym2KillingIncl (by omega : s < s + 1)).comp_clm R
 
 lemma FactorsThroughSphereIncl.zero
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (s : ℕ) :
@@ -66,13 +58,6 @@ lemma FactorsThroughSphereIncl.sub
   rcases h₁ with ⟨R₁, rfl⟩
   rcases h₂ with ⟨R₂, rfl⟩
   exact ⟨R₁ - R₂, by ext x; simp⟩
-
-lemma FactorsThroughSphereIncl.neg
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : ℕ} {T : E →L[ℝ] SphereH s} (h : FactorsThroughSphereIncl s T) :
-    FactorsThroughSphereIncl s (-T) := by
-  rcases h with ⟨R, rfl⟩
-  exact ⟨-R, by ext x; simp⟩
 
 lemma FactorsThroughSphereIncl.smul
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -120,19 +105,6 @@ lemma FactorsThroughSym2KillingIncl.of_slots
   ext x a d
   change L a d x = sphereIncl (s + 1) s _ (R a d x)
   rw [hR a d]; rfl
-
-lemma FactorsThroughSym2KillingIncl.slot
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : ℕ} {T : E →L[ℝ] Sym2KillingH s}
-    (hT : FactorsThroughSym2KillingIncl s T) (a d : Fin 3) :
-    FactorsThroughSphereIncl s ((projKillingMatCLM s a d).comp T) := by
-  rcases hT with ⟨R, rfl⟩
-  exact ⟨(projKillingMatCLM (s + 1) a d).comp R, rfl⟩
-
-lemma FactorsThroughSym2KillingIncl.zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (s : ℕ) :
-    FactorsThroughSym2KillingIncl s (0 : E →L[ℝ] Sym2KillingH s) :=
-  ⟨0, by ext; simp⟩
 
 lemma FactorsThroughSym2KillingIncl.add
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -192,11 +164,6 @@ lemma tangentialGradLH_comp_sphereIncl (a : Fin 3) (s r : ℕ) (hrs : r ≤ s) :
 lemma sphereLapH_comp_sphereIncl (s r : ℕ) (hrs : r ≤ s) :
     (sphereLapH r).comp (sphereIncl (s + 2) (r + 2) (by omega)) =
       (sphereIncl s r hrs).comp (sphereLapH s) := by
-  apply clm_eq_of_smoothToSphereH_eq; intro f; simp
-
-lemma killWordLH_comp_sphereIncl (α : List (Fin 3)) (s r : ℕ) (hrs : r ≤ s) :
-    (killWordLH α r).comp (sphereIncl (s + α.length) (r + α.length) (by omega)) =
-      (sphereIncl s r hrs).comp (killWordLH α s) := by
   apply clm_eq_of_smoothToSphereH_eq; intro f; simp
 
 lemma extendChartDiffOpCLM_comp_sphereIncl (d n : ℕ) (s r : ℕ) (hrs : r ≤ s)
@@ -309,7 +276,7 @@ lemma unifPushTraceCLM_comp_sym2KillingIncl (b : ℝ) (hb : |b| < 1) (s r : ℕ)
   dsimp at ht hm hp ⊢
   rw [ht, hm, hp]
 
-/-- `+1` Sobolev smoothing upgrade of `isCompactOperator_extendChartDiffOpCLM_sub_of_top_eq`. -/
+/-- The difference of chart operators with identical leading coefficients gains a derivative. -/
 theorem factorsThroughSphereIncl_extendChartDiffOpCLM_sub_of_top_eq (d n : ℕ) (s : ℕ)
     (c₁ c₂ : Bool → Fin n → Pt2 → ℝ)
     (hc₁ : ∀ (b : Bool) (i : Fin n), ContDiffOn ℝ smoothOrder (c₁ b i) (stereoDisk2 4))
@@ -396,7 +363,7 @@ theorem factorsThroughSphereIncl_extendChartDiffOpCLM_lt (d n : ℕ) (s : ℕ)
         (by omega))),
     clm_eq_of_smoothToSphereH_eq fun f => by simp⟩
 
-/-- `+1` Sobolev smoothing upgrade of `isCompactOperator_thetaConj_kill2_sub`. -/
+/-- Conjugating two rotation derivatives changes the principal expression by a smoother term. -/
 lemma factorsThroughSphereIncl_thetaConj_kill2_sub (b : ℝ) (hb : |b| < 1)
     (Ψ : SmoothSphereFn) (m n : Fin 3) (s : ℕ) :
     FactorsThroughSphereIncl s
@@ -416,7 +383,7 @@ lemma factorsThroughSphereIncl_thetaConj_kill2_sub (b : ℝ) (hb : |b| < 1)
     apply clm_eq_of_smoothToSphereH_eq; intro g
     simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply, mulSmoothCLM_smooth,
       killLH_smooth, sphereIncl_smooth, ← smoothToSphereH_sub, killL_mul]
-    congr 1; ext c p; simp [SmoothSphereFn.sub_chart, SmoothSphereFn.add_chart]
+    congr 1; ext c p; simp
   have heq :
       (mulSmoothCLM Ψ s).comp
         ((thetaPullbackCLM b hb s).comp

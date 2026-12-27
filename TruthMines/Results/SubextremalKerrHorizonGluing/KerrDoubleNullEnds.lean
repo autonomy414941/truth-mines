@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 4D. Isometry Pushforward of Geodesics and `boyerLindquistCollarEnd_spec` -/
 
 /-- Lowered Christoffel quadratic identity:

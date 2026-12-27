@@ -12,8 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Global 9-Scalar `SO(3)` 2-Tensor Bundle `Sym2KillingH` and Laplacian Commutators -/
 
 /-- Smooth 9-scalar `SO(3)` Killing-frame 2-tensor representation `T : Fin 3 → Fin 3 → SmoothSphereFn`. -/
@@ -35,32 +33,6 @@ def mkSym2KillingCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {r :
     (L : Fin 3 → Fin 3 → E →L[ℝ] SphereH r) (x : E) (a c : Fin 3) :
     mkSym2KillingCLM L x a c = L a c x := rfl
 
-lemma isCompactOperator_mkSym2KillingCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {r : ℕ} (L : Fin 3 → Fin 3 → E →L[ℝ] SphereH r)
-    (hL : ∀ a c : Fin 3, IsCompactOperator (L a c)) :
-    IsCompactOperator (mkSym2KillingCLM L) := by
-  have heq : mkSym2KillingCLM L =
-      ∑ a : Fin 3, ∑ c : Fin 3,
-        (ContinuousLinearMap.single (R := ℝ) (φ := fun _ : Fin 3 => Fin 3 → SphereH r) a).comp
-          ((ContinuousLinearMap.single (R := ℝ) (φ := fun _ : Fin 3 => SphereH r) c).comp (L a c)) := by
-    ext x a c
-    simp only [mkSym2KillingCLM_apply, _root_.sum_apply, Finset.sum_apply,
-      ContinuousLinearMap.comp_apply, ContinuousLinearMap.single_apply, Pi.single_apply]
-    rw [Finset.sum_eq_single a]
-    · simp only [↓reduceIte, Finset.sum_apply, Pi.single_apply]
-      rw [Finset.sum_eq_single c]
-      · simp
-      · intro d _ hdc; simp [hdc.symm]
-      · intro hc; exact False.elim (hc (Finset.mem_univ c))
-    · intro b _ hba; simp [hba.symm]
-    · intro ha; exact False.elim (ha (Finset.mem_univ a))
-  rw [heq]
-  refine isCompactOperator_clm_sum Finset.univ _ fun a _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun c _ => ?_
-  exact ((hL a c).clm_comp
-    (ContinuousLinearMap.single (R := ℝ) (φ := fun _ : Fin 3 => SphereH r) c)).clm_comp
-    (ContinuousLinearMap.single (R := ℝ) (φ := fun _ : Fin 3 => Fin 3 → SphereH r) a)
-
 /-- Sobolev inclusion `Sym2KillingH r₁ →L[ℝ] Sym2KillingH r₂` (`r₂ ≤ r₁`). -/
 def sym2KillingIncl (r₁ r₂ : ℕ) (h : r₂ ≤ r₁) : Sym2KillingH r₁ →L[ℝ] Sym2KillingH r₂ :=
   mkSym2KillingCLM fun a c => (sphereIncl r₁ r₂ h).comp (projKillingMatCLM r₁ a c)
@@ -68,30 +40,12 @@ def sym2KillingIncl (r₁ r₂ : ℕ) (h : r₂ ≤ r₁) : Sym2KillingH r₁ �
 @[simp] lemma sym2KillingIncl_apply (r₁ r₂ : ℕ) (h : r₂ ≤ r₁) (T : Sym2KillingH r₁) (a c : Fin 3) :
     sym2KillingIncl r₁ r₂ h T a c = sphereIncl r₁ r₂ h (T a c) := rfl
 
-lemma isCompactOperator_sym2KillingIncl {r₁ r₂ : ℕ} (h : r₂ < r₁) :
-    IsCompactOperator (sym2KillingIncl r₁ r₂ (le_of_lt h)) :=
-  isCompactOperator_mkSym2KillingCLM _ fun a c =>
-    (isCompactOperator_sphereIncl h).comp_clm (projKillingMatCLM r₁ a c)
-
-/-- Componentwise `halfTurnCLM` on `Sym2KillingH r`. -/
-def sym2KillingHalfTurnCLM (r : ℕ) : Sym2KillingH r →L[ℝ] Sym2KillingH r :=
-  mkSym2KillingCLM fun a c => (halfTurnCLM r).comp (projKillingMatCLM r a c)
-
-@[simp] lemma sym2KillingHalfTurnCLM_apply (r : ℕ) (T : Sym2KillingH r) (a c : Fin 3) :
-    sym2KillingHalfTurnCLM r T a c = halfTurnCLM r (T a c) := rfl
-
 /-- Componentwise round-sphere Laplacian on `Sym2KillingH`. -/
 def sym2KillingLapH (s : ℕ) : Sym2KillingH (s + 2) →L[ℝ] Sym2KillingH s :=
   mkSym2KillingCLM fun a c => (sphereLapH s).comp (projKillingMatCLM (s + 2) a c)
 
 @[simp] lemma sym2KillingLapH_apply (s : ℕ) (T : Sym2KillingH (s + 2)) (a c : Fin 3) :
     sym2KillingLapH s T a c = sphereLapH s (T a c) := rfl
-
-@[simp] lemma sym2KillingLapH_smooth (s : ℕ) (T : Sym2KillingL) :
-    sym2KillingLapH s (smoothToSym2KillingH (s + 2) T) =
-      smoothToSym2KillingH s (fun a c => sphereLap (T a c)) := by
-  ext a c
-  simp [smoothToSym2KillingH]
 
 /-- Round spin-2 synthesis `(u₁, u₂) ↦ S(u₁) + (*S)(u₂)` into `Sym2KillingH s`. -/
 def roundSpin2SynthH (s : ℕ) : (SphereH (s + 2) × SphereH (s + 2)) →L[ℝ] Sym2KillingH s :=
@@ -172,81 +126,6 @@ lemma sphereLapH_mulSmoothCLM_sub (a : SmoothSphereFn) (s : ℕ) :
   change smoothToSphereHLM s _ = _
   rw [map_sum]
   refine Finset.sum_congr rfl fun m _ => by simp [smoothToSphereH_add, smoothToSphereH_smul]
-
-lemma isCompactOperator_tangentialGradLH_sphereLapH_sub (a : Fin 3) (s : ℕ) :
-    IsCompactOperator
-      ((tangentialGradLH a s).comp (sphereLapH (s + 1)) -
-       (sphereLapH s).comp (tangentialGradLH a (s + 2))) := by
-  have heq :
-      (tangentialGradLH a s).comp (sphereLapH (s + 1)) -
-        (sphereLapH s).comp (tangentialGradLH a (s + 2)) =
-      ∑ b : Fin 3, ∑ c : Fin 3,
-        (-leviCivita3 a b c) •
-          ((sphereIncl (s + 1) s (by omega)).comp
-            ((lapMulCommH (SmoothSphereFn.sphereOmega b) (s + 1)).comp
-              ((killLH c (s + 2)).comp (sphereIncl (s + 1 + 2) (s + 2 + 1) (by omega))))) := by
-    apply clm_eq_of_smoothToSphereH_eq
-    intro f
-    unfold tangentialGradLH lapMulCommH
-    simp only [_root_.sub_apply, _root_.sum_apply, _root_.smul_apply, _root_.add_apply,
-      ContinuousLinearMap.comp_apply, map_sum, map_smul, map_add,
-      sphereIncl_smooth, sphereLapH_smooth, killLH_smooth, mulSmoothCLM_smooth,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-    rw [killL_sphereLap_comm, ← smul_sub]
-    have hneg_sub :
-        smoothToSphereH s (SmoothSphereFn.sphereOmega b * sphereLap (killL c f)) -
-          smoothToSphereH s (sphereLap (SmoothSphereFn.sphereOmega b * killL c f)) =
-        -(smoothToSphereH s (sphereLap (SmoothSphereFn.sphereOmega b * killL c f) -
-          SmoothSphereFn.sphereOmega b * sphereLap (killL c f))) := by
-      rw [smoothToSphereH_sub]; abel
-    rw [hneg_sub, sphereLap_mul_sub, smul_neg, ← neg_smul]
-    congr 1
-    change smoothToSphereHLM s _ = _
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun m _ => by simp [smoothToSphereH_add, smoothToSphereH_smul]
-  rw [heq]
-  refine isCompactOperator_clm_sum Finset.univ _ fun b _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun c _ => ?_
-  let T_bc : SphereH (s + 1 + 2) →L[ℝ] SphereH s :=
-    (sphereIncl (s + 1) s (by omega)).comp
-      ((lapMulCommH (SmoothSphereFn.sphereOmega b) (s + 1)).comp
-        ((killLH c (s + 2)).comp (sphereIncl (s + 1 + 2) (s + 2 + 1) (by omega))))
-  have hT : IsCompactOperator T_bc :=
-    (isCompactOperator_sphereIncl (by omega : s < s + 1)).comp_clm _
-  exact hT.smul (-leviCivita3 a b c)
-
-/-- Compactness of the commutator
-`curlDivKillingH s ∘ sym2KillingLapH (s + 2) - sphereLapH s ∘ curlDivKillingH (s + 2)`. -/
-theorem isCompactOperator_curlDivKillingH_sym2KillingLapH_sub (s : ℕ) :
-    IsCompactOperator
-      ((curlDivKillingH s).comp (sym2KillingLapH (s + 2)) -
-       (sphereLapH s).comp (curlDivKillingH (s + 2))) := by
-  have heq :
-      (curlDivKillingH s).comp (sym2KillingLapH (s + 2)) -
-        (sphereLapH s).comp (curlDivKillingH (s + 2)) =
-      -∑ a : Fin 3, ∑ b : Fin 3,
-        (((tangentialGradLH a s).comp (sphereLapH (s + 1)) -
-          (sphereLapH s).comp (tangentialGradLH a (s + 2)))).comp
-          ((killLH b (s + 3)).comp (projKillingMatCLM (s + 4) a b)) := by
-    ext T
-    unfold curlDivKillingH
-    simp only [_root_.sub_apply, _root_.neg_apply, _root_.sum_apply,
-      ContinuousLinearMap.comp_apply, map_neg, map_sum, projKillingMatCLM_apply,
-      sym2KillingLapH_apply]
-    have hsub : ∀ x y : SphereH s, -x - -y = -(x - y) := fun x y => by abel
-    rw [hsub, ← Finset.sum_sub_distrib]
-    congr 1
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    have hk := congrFun (congrArg DFunLike.coe (killLH_sphereLapH_comm b (s + 1))) (T a b)
-    dsimp at hk
-    rw [hk]
-  rw [heq]
-  exact (isCompactOperator_clm_sum Finset.univ _ fun a _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun b _ =>
-      (isCompactOperator_tangentialGradLH_sphereLapH_sub a s).comp_clm _).neg
 
 /-! ### 2. Global Cutoff-Free Conformal Uniformization Pullback & Pushforward on `Sym2KillingH` -/
 
@@ -363,8 +242,7 @@ lemma killVec_stereoTransition2 (a : Fin 3) {p : Pt2} (hp : normSq2 p ≠ 0) :
   unfold stereoJac2D11 stereoJac2D12
   dsimp only [stereoTransition2]
   fin_cases a <;>
-    (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-      killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
+    (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
      constructor <;> (apply eq_of_sub_eq_zero; field_simp [hp]; unfold normSq2; ring))
 
 lemma dThetaFwd_chain_stereoTransition2 (b : ℝ) {p : Pt2} (hp : normSq2 p ≠ 0) (vx vy : ℝ) :
@@ -533,24 +411,6 @@ lemma halfTurnLinear_thetaPullMatSmooth (b : ℝ) (d a : Fin 3) :
   unfold thetaPullMatChart
   dsimp only
   rw [thetaFwd_halfTurn2, hn, hd11, hd12, hd22,
-      (killVec_halfTurn2 c d p).1, (killVec_halfTurn2 c d p).2,
-      (killVec_halfTurn2 c a (thetaFwd b p)).1, (killVec_halfTurn2 c a (thetaFwd b p)).2]
-  ring
-
-lemma halfTurnLinear_thetaPushMatSmooth (b : ℝ) (a d : Fin 3) :
-    SmoothSphereFn.halfTurnLinear (thetaPushMatSmooth b a d) =
-      (killHalfTurnSign a * killHalfTurnSign d) • thetaPushMatSmooth b a d := by
-  ext c p
-  have hn : ∀ q : Pt2, normSq2 (halfTurn2 q) = normSq2 q := fun q => by
-    unfold halfTurn2 normSq2; dsimp; ring
-  obtain ⟨hd11, hd12, hd22⟩ := dThetaFwd_halfTurn2 b p
-  have hdet : dThetaFwdDet b (halfTurn2 p) = dThetaFwdDet b p := by
-    unfold dThetaFwdDet; rw [hd11, hd12, hd22]
-  change thetaPushMatChart b a d c (halfTurn2 p) =
-    (killHalfTurnSign a * killHalfTurnSign d) * thetaPushMatChart b a d c p
-  unfold thetaPushMatChart dThetaFwdInv11 dThetaFwdInv12 dThetaFwdInv22
-  dsimp only
-  rw [thetaFwd_halfTurn2, hn, hd11, hd12, hd22, hdet,
       (killVec_halfTurn2 c d p).1, (killVec_halfTurn2 c d p).2,
       (killVec_halfTurn2 c a (thetaFwd b p)).1, (killVec_halfTurn2 c a (thetaFwd b p)).2]
   ring
@@ -730,15 +590,6 @@ def dirs2 : Fin 6 → List Bool
 lemma dirs2_length_le (i : Fin 6) : (dirs2 i).length ≤ 2 := by
   fin_cases i <;> decide
 
-/-- The 3 lower-order planar derivative multi-indices of order `< 2` (`[], [true], [false]`). -/
-def dirs2Low : Fin 3 → List Bool
-  | 0 => []
-  | 1 => [true]
-  | 2 => [false]
-
-lemma dirs2Low_length_lt (i : Fin 3) : (dirs2Low i).length < 2 := by
-  fin_cases i <;> decide
-
 /-- The 10 planar derivative multi-indices of order `≤ 3`. -/
 def dirs3 : Fin 10 → List Bool
   | 0 => []
@@ -775,76 +626,6 @@ lemma mulPsiLift_congr_on_stereoDisk4 (b : Bool) {g₁ g₂ : Pt2 → ℝ}
       · rw [heq (stereoTransition2 p) hτ4]
       · rw [psiStereo2_eq_zero_of_ge (by linarith [not_lt.mp hτ4]), zero_mul, zero_mul]
     · rfl
-
-/-- Whenever two `extendChartDiffOpCLM d n s` operators agree on all top-order coefficients
-(`d ≤ (dirs i).length`), their difference is a compact operator `SphereH (s + d) →L[ℝ] SphereH s`. -/
-theorem isCompactOperator_extendChartDiffOpCLM_sub_of_top_eq (d n : ℕ) (s : ℕ)
-    (c₁ c₂ : Bool → Fin n → Pt2 → ℝ)
-    (hc₁ : ∀ (b : Bool) (i : Fin n), ContDiffOn ℝ smoothOrder (c₁ b i) (stereoDisk2 4))
-    (hc₂ : ∀ (b : Bool) (i : Fin n), ContDiffOn ℝ smoothOrder (c₂ b i) (stereoDisk2 4))
-    (dirs : Fin n → List Bool)
-    (hdirs : ∀ i : Fin n, (dirs i).length ≤ d)
-    (htop : ∀ (b : Bool) (i : Fin n), ¬ (dirs i).length < d →
-      ∀ p ∈ stereoDisk2 4, c₁ b i p = c₂ b i p) :
-    IsCompactOperator
-      (extendChartDiffOpCLM d n s c₁ hc₁ dirs hdirs -
-       extendChartDiffOpCLM d n s c₂ hc₂ dirs hdirs) := by
-  unfold extendChartDiffOpCLM
-  simp_rw [← Finset.sum_sub_distrib]
-  refine isCompactOperator_clm_sum Finset.univ _ fun b _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun i _ =>
-      isCompactOperator_clm_sum Finset.univ _ fun k _ => ?_
-  by_cases hlt : (dirs i).length < d
-  · have hspec :=
-      (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose_spec.choose_spec
-    have h1 : IsCompactOperator
-        ((mulSmoothCLM (mulPsiLift b (fun p => c₁ b i p *
-            (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose k p)
-          ((hc₁ b i).mul (hspec.1 k).contDiffOn)) s).comp
-          ((killWordLH ((exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose_spec.choose k) s).comp
-            (sphereIncl (s + d) _ (by have := hspec.2.1 k; omega)))) :=
-      isCompactOperator_mulSmooth_killWordLH_lt _ _ (lt_of_le_of_lt (hspec.2.1 k) hlt)
-    have h2 : IsCompactOperator
-        ((mulSmoothCLM (mulPsiLift b (fun p => c₂ b i p *
-            (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose k p)
-          ((hc₂ b i).mul (hspec.1 k).contDiffOn)) s).comp
-          ((killWordLH ((exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose_spec.choose k) s).comp
-            (sphereIncl (s + d) _ (by have := hspec.2.1 k; omega)))) :=
-      isCompactOperator_mulSmooth_killWordLH_lt _ _ (lt_of_le_of_lt (hspec.2.1 k) hlt)
-    exact h1.sub h2
-  · have hspec :=
-      (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose_spec.choose_spec
-    have hlift :
-        mulPsiLift b (fun p => c₁ b i p *
-          (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose k p)
-          ((hc₁ b i).mul (hspec.1 k).contDiffOn) =
-        mulPsiLift b (fun p => c₂ b i p *
-          (exists_iterPDeriv_chart_killing_decomp b (dirs i)).choose_spec.choose k p)
-          ((hc₂ b i).mul (hspec.1 k).contDiffOn) :=
-      mulPsiLift_congr_on_stereoDisk4 b _ _ fun p hp => by rw [htop b i hlt p hp]
-    rw [hlift, sub_self]
-    exact isCompactOperator_zero
-
-/-- Specialization of `isCompactOperator_extendChartDiffOpCLM_sub_of_top_eq` to `dirs2` (`d = 2, n = 6`). -/
-theorem isCompactOperator_extendChartDiffOpCLM_dirs2_sub (s : ℕ)
-    (c₁ c₂ : Bool → Fin 6 → Pt2 → ℝ)
-    (hc₁ : ∀ (b : Bool) (i : Fin 6), ContDiffOn ℝ smoothOrder (c₁ b i) (stereoDisk2 4))
-    (hc₂ : ∀ (b : Bool) (i : Fin 6), ContDiffOn ℝ smoothOrder (c₂ b i) (stereoDisk2 4))
-    (htop3 : ∀ (b : Bool), ∀ p ∈ stereoDisk2 4, c₁ b 3 p = c₂ b 3 p)
-    (htop4 : ∀ (b : Bool), ∀ p ∈ stereoDisk2 4, c₁ b 4 p = c₂ b 4 p)
-    (htop5 : ∀ (b : Bool), ∀ p ∈ stereoDisk2 4, c₁ b 5 p = c₂ b 5 p) :
-    IsCompactOperator
-      (extendChartDiffOpCLM 2 6 s c₁ hc₁ dirs2 dirs2_length_le -
-       extendChartDiffOpCLM 2 6 s c₂ hc₂ dirs2 dirs2_length_le) := by
-  refine isCompactOperator_extendChartDiffOpCLM_sub_of_top_eq 2 6 s c₁ c₂ hc₁ hc₂
-    dirs2 dirs2_length_le fun b i hnot p hp => ?_
-  fin_cases i
-  · exact absurd (by decide : (dirs2 0).length < 2) hnot
-  · exact absurd (by decide : (dirs2 1).length < 2) hnot
-  · exact absurd (by decide : (dirs2 2).length < 2) hnot
-  · exact htop3 b p hp
-  · exact htop4 b p hp
-  · exact htop5 b p hp
 
 /-! ### 4A. Global `SO(3)` Chain Rule Along `Θ_b`, Uniformized Horizon Metric, and `C^∞` Kerr Horizon Jet -/
 
@@ -904,66 +685,9 @@ lemma sum_killVec_orthog (c : Bool) (p : Pt2) :
     (∑ a : Fin 3, killVecX c a p * killVecY c a p) = 0 ∧
     (∑ a : Fin 3, (killVecY c a p) ^ 2) = (1 + normSq2 p) ^ 2 / 4 := by
   cases c <;>
-    (simp only [Fin.sum_univ_three, Fin.isValue, killVecX, killVecY, normSq2, poleSign,
+    (simp only [Fin.sum_univ_three, killVecX, killVecY, normSq2, poleSign,
       ↓reduceIte, Bool.false_eq_true]
      refine ⟨?_, ?_, ?_⟩ <;> ring)
-
-lemma killLH_comp_thetaPullbackCLM (b : ℝ) (hb : |b| < 1) (j : Fin 3) (r : ℕ) :
-    (killLH j r).comp (thetaPullbackCLM b hb (r + 1)) =
-      ∑ m : Fin 3,
-        (mulSmoothCLM (thetaPullMatSmooth b j m) r).comp
-          ((thetaPullbackCLM b hb r).comp (killLH m r)) := by
-  apply clm_eq_of_smoothToSphereH_eq
-  intro f
-  simp only [_root_.sum_apply, ContinuousLinearMap.comp_apply, thetaPullbackCLM_smooth,
-    killLH_smooth, mulSmoothCLM_smooth]
-  change smoothToSphereH r _ = (∑ m : Fin 3, smoothToSphereHLM r _)
-  rw [← map_sum]
-  congr 1
-  ext c p
-  rw [SmoothSphereFn.sum_chart]
-  change killVecX c j p * pderivX (fun q => f.chart c (thetaFwd b q)) p +
-      killVecY c j p * pderivY (fun q => f.chart c (thetaFwd b q)) p = _
-  obtain ⟨hX, hY⟩ := pderiv_comp_thetaFwd b (f.smooth c) p
-  rw [hX, hY]
-  let q := thetaFwd b p
-  obtain ⟨hXX, hXY, hYY⟩ := sum_killVec_orthog c q
-  have h1q : 1 + normSq2 q ≠ 0 := one_add_normSq2_ne_zero q
-  have hkill_chart : ∀ m : Fin 3,
-      (SmoothSphereFn.compStereoMap (thetaFwd b) (contDiff_thetaFwd b)
-        (normSq2_thetaFwd_ne_zero b) (thetaFwd_stereoTransition2 b) (killL m f)).chart c p =
-      killVecX c m q * pderivX (f.chart c) q + killVecY c m q * pderivY (f.chart c) q :=
-    fun _ => rfl
-  simp only [SmoothSphereFn.mul_chart, hkill_chart]
-  change _ = ∑ m : Fin 3, thetaPullMatChart b j m c p *
-    (killVecX c m q * pderivX (f.chart c) q + killVecY c m q * pderivY (f.chart c) q)
-  unfold thetaPullMatChart
-  dsimp only
-  simp only [Fin.sum_univ_three] at hXX hXY hYY ⊢
-  set fx := pderivX (f.chart c) q
-  set fy := pderivY (f.chart c) q
-  set vx := dThetaFwd11 b p * killVecX c j p + dThetaFwd12 b p * killVecY c j p
-  set vy := dThetaFwd12 b p * killVecX c j p + dThetaFwd22 b p * killVecY c j p
-  have hvx_eq : killVecX c j p * (dThetaFwd11 b p * fx + dThetaFwd12 b p * fy) +
-      killVecY c j p * (dThetaFwd12 b p * fx + dThetaFwd22 b p * fy) =
-      vx * fx + vy * fy := by dsimp [vx, vy]; ring
-  rw [hvx_eq]
-  have hsum :
-      (4 / (1 + normSq2 q) ^ 2) * (killVecX c 0 q * vx + killVecY c 0 q * vy) *
-          (killVecX c 0 q * fx + killVecY c 0 q * fy) +
-        (4 / (1 + normSq2 q) ^ 2) * (killVecX c 1 q * vx + killVecY c 1 q * vy) *
-          (killVecX c 1 q * fx + killVecY c 1 q * fy) +
-        (4 / (1 + normSq2 q) ^ 2) * (killVecX c 2 q * vx + killVecY c 2 q * vy) *
-          (killVecX c 2 q * fx + killVecY c 2 q * fy) =
-      (4 / (1 + normSq2 q) ^ 2) *
-        (vx * fx * ((killVecX c 0 q) ^ 2 + (killVecX c 1 q) ^ 2 + (killVecX c 2 q) ^ 2) +
-         (vx * fy + vy * fx) *
-           (killVecX c 0 q * killVecY c 0 q + killVecX c 1 q * killVecY c 1 q +
-             killVecX c 2 q * killVecY c 2 q) +
-         vy * fy * ((killVecY c 0 q) ^ 2 + (killVecY c 1 q) ^ 2 + (killVecY c 2 q) ^ 2)) := by
-    ring
-  rw [hsum, hXX, hXY, hYY]
-  field_simp [h1q]; ring
 
 lemma thetaPullbackCLM_comp_killLH_comp_thetaPushforwardCLM (b : ℝ) (hb : |b| < 1)
     (m : Fin 3) (r : ℕ) :

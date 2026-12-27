@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 3. Subextremal Kerr Event-Horizon Collar End (`v = v₃`, `0 < M_f`, `|a_f| < M_f`) -/
 
 lemma isOpen_kerrPositiveRadiusDomain4 : IsOpen kerrPositiveRadiusDomain4 :=

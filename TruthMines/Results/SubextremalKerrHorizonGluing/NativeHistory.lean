@@ -1,6 +1,8 @@
 module
 public import TruthMines.Results.SubextremalKerrHorizonGluing.NativeStationarity
 public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorCompatibility
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineHistoryBase
+public import TruthMines.Results.SubextremalKerrHorizonGluing.HistoryExpGauge
 
 /-! The genuine native Killing-time pulse family with exact Kerr zero-control background. -/
 
@@ -148,6 +150,6 @@ theorem nativeHistory_base (hM : 0≤M₁) (ha₁ : |a₁|≤M₁) (hr₁ : kerr
   refine ⟨he0,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
     (first | rw [s1] | rw [s2] | rw [s3] | rw [s4] | rw [s5] | rw [s6] | rw [s7] | rw [s8] | rw [s9] | rw [s10] | rw [s11] | rw [s12] | rw [s13] | rw [s14]) <;>
     try simp only [hE,zero_mul,Real.exp_zero,one_mul] <;>
-    field_simp [hκ.ne'] <;> ring
+    field_simp [hκ.ne']
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction.EntranceSetup

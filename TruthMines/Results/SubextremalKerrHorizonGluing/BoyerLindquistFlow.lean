@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 4C. Real-Analytic Picard Geodesic Flow and Grönwall Uniqueness -/
 
 def extBCF01 (f : BCF01) (t : ℝ) : ℝ :=
@@ -405,7 +403,7 @@ lemma geodPicard_unique (isNorth : Bool) (M₁ a₁ τ : ℝ) (Y_init : GeodStat
     · ext i
       simp [D_deriv, ΔR, geodRHS_BCF, kerrGeodFieldPt, ptOf, extBCF01_of_mem _ ht]
     · ext σ
-      simp only [D_deriv, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
+      simp only [D_deriv,
         extBCF01_of_mem _ ht, kerrGeodFieldPt]
       change τ * ((geodRHS_BCF isNorth M₁ a₁ γV₁).2 σ s -
                   (geodRHS_BCF isNorth M₁ a₁ γV₂).2 σ s) = _
@@ -425,8 +423,7 @@ lemma geodPicard_unique (isNorth : Bool) (M₁ a₁ τ : ℝ) (Y_init : GeodStat
       have hpt2 : (ptOf γV₂ ⟨t, ht⟩).1 = vecAtBCF01 γV₂.1 s := rfl
       have hpt1v : ∀ a : Fin 4, (ptOf γV₁ ⟨t, ht⟩).2 a = γV₁.2 a s := fun _ => rfl
       have hpt2v : ∀ a : Fin 4, (ptOf γV₂ ⟨t, ht⟩).2 a = γV₂.2 a s := fun _ => rfl
-      simp only [Prod.smul_snd, Prod.snd_sub, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
-        WithLp.ofLp_toLp, hpt1, hpt2, hpt1v, hpt2v]
+      simp only [Prod.smul_snd, Prod.snd_sub, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, hpt1, hpt2, hpt1v, hpt2v]
   have hD_bound : ∀ t ∈ Ico (0 : ℝ) 1, ‖D_deriv t‖ ≤ (|τ| * L) * ‖D_curve t‖ + 0 := by
     intro t ht
     have ht_cc : t ∈ Icc (0 : ℝ) 1 := ⟨ht.1, le_of_lt ht.2⟩

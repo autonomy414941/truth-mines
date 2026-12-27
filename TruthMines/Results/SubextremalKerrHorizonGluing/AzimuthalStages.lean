@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### Exact `genLinStage1Step..5` Commutation with `shiftPhi4` and `avgPhiJet4` -/
 
 

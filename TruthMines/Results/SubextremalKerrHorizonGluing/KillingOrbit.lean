@@ -19,8 +19,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 structure Center (o : Vec4) : Prop where
   face : o 0 = 0
