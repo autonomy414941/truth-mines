@@ -27,7 +27,7 @@ private theorem star_complement {μ : ℝ} (hm : μ≠0) (F : Fields) {y : Orbit
       (F.axial y)^4)-_=_
   fin_cases i <;> fin_cases j <;> simp [starRotation,flatBaseEntry,rotationComponent] <;> field_simp [hm,hv] <;> ring
 
-private theorem conformalBase_entry (μ : ℝ) (a : OrbitPlane→ℝ) (y : OrbitPlane) (i j : OrbitSlot) :
+theorem conformalBase_entry (μ : ℝ) (a : OrbitPlane→ℝ) (y : OrbitPlane) (i j : OrbitSlot) :
     conformalBase μ a y j i = flatBaseEntry μ i j*Real.exp (2*a y) := by
   fin_cases i <;> fin_cases j <;> simp [conformalBase,flatBaseEntry,CircularNative.sym2]
 

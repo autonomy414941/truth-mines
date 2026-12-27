@@ -18,6 +18,12 @@ theorem areaScale_eq (F : Fields) {p : OrbitPlane} (hV : 0 < F.axial p) :
   rw [mul_add,Real.exp_add,show (2:ℝ)*Real.log (F.axial p) =
     Real.log ((F.axial p)^2) by rw [Real.log_pow]; norm_num,Real.exp_log (sq_pos_of_pos hV)]
 
+theorem completionDensity_sq (F : Fields) {p : OrbitPlane} (h : 0<F.axial p) :
+    completionDensity F p ^ 2=areaScale F p := by
+  rw [areaScale_eq F h, two_mul, Real.exp_add]
+  unfold completionDensity
+  ring
+
 /-- The cyclic radius obeys the actual scalar equation of the warped
 circle direction. It is not assumed to be a harmonic coordinate. -/
 theorem radius_areaLap {μ Λ : ℝ} {F : Fields} {Ω : Set OrbitPlane}

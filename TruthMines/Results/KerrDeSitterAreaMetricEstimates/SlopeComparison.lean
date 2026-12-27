@@ -25,7 +25,7 @@ private theorem mono_of_slope {r : ℝ} {f g : ℝ→ℝ}
   intro x hx
   simpa only [(df x (interior_subset hx)).deriv] using hg x (interior_subset hx)
 
-/-- If a nonnegative function starts flat at zero and satisfies the
+/-- If a nonnegative function vanishes at the initial endpoint and satisfies the
 one-sided Jacobi inequality y''+a y ≥ 0, its endpoint slope at any
 r with a r²/2 ≤ 1 controls its endpoint height. -/
 theorem endpoint_slope_from_hessian {a r : ℝ} (ha : 0≤a) (hr : 0≤r) (hsmall : a*r^2/2≤1)

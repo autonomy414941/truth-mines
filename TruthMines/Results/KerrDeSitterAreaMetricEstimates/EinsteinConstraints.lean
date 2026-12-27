@@ -10,6 +10,7 @@ open scoped Manifold Topology ContDiff Matrix BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
+open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates
 local notation "I₀" => 𝓘(ℝ,SpacetimeModel)
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsManifold I₀ ∞ X]
@@ -127,10 +128,24 @@ structure CircularEinsteinPoint (g : PseudoRiemannianMetric I₀ X)
   einstein : ∀ v w : TangentSpace I₀ p, CurvatureOperator.ricciTensor D smooth torsion p v w =
     Λ * g.form p v w
 
-/-- Components of the Hodge dual of the rotation one-form in the oriented
-chart with base conformal to μ² dx² + dy², μ positive. -/
+/-- Components of the inverse Hodge rotation of the twist in the oriented
+chart with base conformal to μ² dx² + dy² and shift convention dφ−ω dt. -/
 def starRotation (μ : ℝ) (V Y : OrbitPlane→ℝ) (y : OrbitPlane) (i : OrbitSlot) : ℝ :=
-  if i=0 then -μ*orbitD 1 Y y/(V y)^2 else orbitD 0 Y y/(μ*(V y)^2)
+  if i=0 then μ*orbitD 1 Y y/(V y)^2 else -orbitD 0 Y y/(μ*(V y)^2)
+
+/-- The oriented inverse twist is exactly the shift relation already used for
+the native four-metric. This comparison is before squaring either component. -/
+theorem twist_of_isShift {F : Fields} {μ : ℝ} {Ω : Set OrbitPlane}
+    {shift : OrbitPlane→ℝ} (h : F.IsShift μ shift Ω) {p : OrbitPlane} (hp : p∈Ω)
+    (i : OrbitSlot) : orbitD i shift p =
+      F.lapse p / F.axial p * starRotation μ F.axial F.twist p i := by
+  have d := (h p hp).fderiv
+  change fderiv ℝ shift p (planarBasis i) = _
+  rw [d]
+  fin_cases i <;>
+    simp [TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian.VacuumFields.dragForm,
+      starRotation, orbitD, directional, planarBasis, dxConformal, dyConformal, Prolate.directions, Prolate.radial, Prolate.polar, div_eq_mul_inv,
+      mul_inv_rev] <;> ring
 
 /-- R2. Einstein's horizontal equations give a genuine tensor identity,
 even at nonzero rotation. -/
