@@ -261,8 +261,10 @@ The following modules build directly on the package above, `Global/WhittakerPeri
   number fields with finite-order central-character ratio. The actual
   cofinal finite exception set and its intrinsic Satake parameters are
   constructed from the nonzero irreducible unitary cuspidal constituents.
-  The ordinary Euler product in the right half-plane continues to a
-  normalized meromorphic function on the entire complex plane.
+  The ordinary Euler product on the guaranteed conservative half-plane
+  `Re(s) > 2σ+1`, with `σ=N+N²+1` for rank `N` (not the natural
+  abscissa of convergence), continues to a normalized meromorphic
+  function on the entire complex plane.
   - The supporting compact joint test uses the native mirabolic row
     section and the actual rapid cuspidal representatives. Its global
     joint integral unfolds and factors into the true partial Euler
@@ -276,9 +278,41 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     1 for the trivial central ratio and at every real point for the
     nontrivial finite-order ratio.
 
-**Scope boundaries.** The pole and nonvanishing order classification
-at one is not asserted by this continuation package. The arbitrary
-infinite-order central-character-ratio extension, completed local
-factors and converse theorems remain separate steps. Strong multiplicity
-one is established independently in
+* [CuspidalPartialPoleDichotomy](CuspidalPartialPoleDichotomy.lean),
+  `cuspidalConstituents_partialL_exact_order_on_cofinal`, completes the
+  genuine real-one pole and nonvanishing dichotomy for the same finite-order
+  central-character-ratio scope. For every sufficiently large common finite
+  exclusion set, the meromorphic order of the genuine partial equal-rank
+  Rankin–Selberg function at 1 is −1 for identical constituents and 0 for
+  distinct constituents (holomorphic and nonzero). Constituents are actual
+  minimal nonzero invariant closed subspaces of the cuspidal Hilbert space
+  with their split-central characters, not abstract Satake labels.
+  - The positive nonzero exceptional Mellin factor preserves the
+    Petersson residue. [VariablePeterssonResidue](VariablePeterssonResidue.lean)
+    and [VariablePartialPole](VariablePartialPole.lean) prove the criterion
+    from the actual global integral, using the same-vector diagonal pair
+    and orthogonality of distinct constituents with the same center.
+  - [CuspidalCompactRowSystems](CuspidalCompactRowSystems.lean) constructs
+    the two diagonal systems and the cross system on one common cofinal
+    finite exclusion set. No nonvanishing or continuation assumption is
+    imposed on their local or global factors.
+  - [HermitianCombinedEuler](HermitianCombinedEuler.lean) proves
+    `CuspidalPartialRSSystems.cross_ne_zero`. The two genuine diagonal
+    functions and the cross function and its reflection are the Hermitian
+    four-pair Euler product. Its nonnegative logarithmic prime-power
+    coefficients and local determinant of modulus one force a finite
+    strictly positive abscissa; Landau's theorem prevents a holomorphic
+    continuation at that abscissa. A zero of the cross function at one would
+    cancel the two diagonal poles and contradict this obstruction.
+  - Classical source: [Jacquet–Shalika II](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27),
+    Proposition 3.6 (printed pp. 802–804) for the Petersson residue, and
+    §3.7 (p. 804) for Shahidi's nonvanishing theorem. The real-one proof
+    uses the four-product positivity argument described by
+    [Sarnak, *Nonvanishing of L-functions on Re(s)=1*, §1, (5)](https://publications.ias.edu/sites/default/files/ShalikaBday2002.pdf#page=3),
+    rather than Shahidi's Eisenstein-series proof.
+
+**Scope boundaries.** The arbitrary infinite-order central-character-ratio
+extension, nonvanishing on the entire line Re(s)=1, unequal ranks, completed
+local factors, and converse theorems remain separate steps. Strong
+multiplicity one is established independently in
 [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean).

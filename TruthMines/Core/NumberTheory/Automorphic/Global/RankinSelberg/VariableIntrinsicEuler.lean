@@ -12,8 +12,9 @@ and II, proof of Proposition 3.6, (1), pp. 802--803. The present
 joint-test formulation uses their mirabolic disintegration (I,
 proof of Proposition 3.17, pp. 543--544) with compact row sections.
 It is an extension, not the literal fixed-vector statement.
-The finite separated comparison is `fullWhittakerKernel_separatedRowTests`;
-the exact fiberwise comparison is `CompactCuspRowFamily.fullWhittakerKernel_fixed_on_archRow`.
+The fiberwise comparison is `CompactCuspRowFamily.fullWhittakerKernel_eulerFactorization`,
+which reduces on each fixed archimedean row to the separated comparison
+`Global.fullWhittakerKernel_eulerFactorization`.
 See also Jacquet, *Archimedean Rankin-Selberg Integrals*, Theorem
 2.3(ii) and §12.3, for the continuous tensor formulation.
 The proof here uses the direct quotient estimates, not a stipulated

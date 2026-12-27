@@ -9,7 +9,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Intr
 /-! # Meromorphic continuation of the genuine equal-rank partial L-function
 
 Jacquet--Shalika, *On Euler products and the classification of
-automorphic representations II*, Proposition 3.6, pp. 802--804.
+automorphic representations II*, Proposition 3.6, pp. 802--804,
+for the integral and residue setup; Remark 3.8, p. 804, for global meromorphy.
 The actual Eulerian integral with compact mirabolic tests supplies
 an entire numerator and an exceptional Mellin factor nonzero at one.
 No unproved analytic continuation of the partial Euler product enters
@@ -50,8 +51,10 @@ local notation "I" => {v : FinPlace K//v∉F}
 variable (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
 variable (a b : FinPlace K→SatakeParameter (n+1))
 /-- The actual partial Rankin--Selberg meromorphic continuation.
-Its values in the half-plane of convergence are fixed, and all
-real points except the possible 0 and 1 singularities are regular. -/
+Its values in the guaranteed conservative half-plane
+`Re s > 2σ+1`, where `σ=N+N²+1` and `N=n+1` is the rank, are
+fixed (this is not the natural abscissa of convergence). Additionally,
+all real points except the possible 0 and 1 singularities are regular. -/
 structure IntrinsicPartialRS (F : Finset (FinPlace K))
     (a b : FinPlace K→SatakeParameter (n+1)) where
   value : ℂ→ℂ
