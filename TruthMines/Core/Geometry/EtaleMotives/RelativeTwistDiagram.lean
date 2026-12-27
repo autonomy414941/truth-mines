@@ -25,7 +25,7 @@ set_option backward.isDefEq.respectTransparency.types false
 abbrev chartIn (U : FramedAffine E d) := (gluing E d he).cover.f U
 
 theorem chartOver {U V : FramedAffine E d} (h : U ≤ V) :
-    Proj.map (chartGraded E d h) (framedGraded_irrelevant _ _ _) ≫ chartIn E d he V =
+    Proj.map (chartGraded E d h) (chartIrrelevant E d h) ≫ chartIn E d he V =
       chartIn E d he U :=
   colimit.w (gluing E d he).functor (homOfLE h)
 
@@ -35,10 +35,6 @@ theorem chartRange (U : FramedAffine E d) :
   exact ((gluing E d he).toBase_preimage_eq_opensRange_ι U).symm.trans
     (congrArg (fun A : X.Opens ↦ projection E d he ⁻¹ᵁ A) (Scheme.Opens.opensRange_ι U.val.val))
 
-theorem chartIrrelevant {U V : FramedAffine E d} (h : U ≤ V) :
-    irrelevant (gradedPiece (sectionRing E d U) (sectionModule E d U)) ≤
-      (irrelevant (gradedPiece (sectionRing E d V) (sectionModule E d V))).map (chartGraded E d h) :=
-  framedGraded_irrelevant (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
 
 variable (n : ℕ)
 

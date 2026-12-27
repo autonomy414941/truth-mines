@@ -13,7 +13,6 @@ No choice of a splitting of the short exact sequence is required. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 universe u
 variable {X : Scheme.{u}} (S : ShortComplex X.Modules) (h : S.ShortExact)

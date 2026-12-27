@@ -43,15 +43,21 @@ private theorem res_basis {U V : FramedAffine E d} (h : U ≤ V) (i : ULift.{u} 
 /-- The graded transition on symmetric algebras of actual sections. -/
 def chartGraded {U V : FramedAffine E d} (h : U ≤ V) :
     gradedPiece (sectionRing E d V) (sectionModule E d V) →+*ᵍ gradedPiece (sectionRing E d U) (sectionModule E d U) :=
-  framedGraded (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
+  linearGraded (res E d h)
+
+/-- Local coordinates recover the same transition; the definition itself uses only restriction. -/
+theorem chart_eq_framed {U V : FramedAffine E d} (h : U ≤ V) :
+    chartGraded E d h =
+      framedGraded (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h) :=
+  linearGraded_eq_framed _ _ _ _ (res_basis E d h)
 
 theorem chart_scalar {U V : FramedAffine E d} (h : U ≤ V) (r : sectionRing E d V) :
     chartGraded E d h (algebraMap (sectionRing E d V) _ r) = algebraMap (sectionRing E d U) _ (scalarRes E d h r) :=
-  framedGraded_scalar _ _ _ _
+  linearGraded_scalar _ _
 
 theorem chart_generator {U V : FramedAffine E d} (h : U ≤ V) (v : sectionModule E d V) :
     chartGraded E d h (ι (sectionRing E d V) (sectionModule E d V) v) = ι (sectionRing E d U) _ (res E d h v) :=
-  framedGraded_generator _ _ _ _ (res_basis E d h) v
+  linearGraded_generator _ _
 
 theorem chart_id (U : FramedAffine E d) :
     chartGraded E d (le_refl U) = GradedRingHom.id _ := by

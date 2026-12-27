@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleCompactification
+public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 public import TruthMines.Core.Geometry.EtaleMotives.PolynomialProjectiveBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.FlatPullBaseChange
 

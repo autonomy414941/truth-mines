@@ -123,6 +123,7 @@ private theorem quotient_open_chart (A : Quotient.Index E F e f) :
     | ι w =>
       rw [linearGraded_generator,scalarEvaluation_generator,scalarEvaluation_generator,map_add,linearGraded_generator,linearGraded_scalar]
       rw [show v (Quotient.sections (augmentedMap q) U w) = _ from augmentedMap_components q U w]
+      rfl
     | add x y hx hy => simp only [map_add,hx,hy]
     | mul x y hx hy => simp only [map_mul,hx,hy]
   change (Spec.map (CommRingCat.ofHom (scalarChartMap v)) ≫ Proj.awayι _ _ _ _) ≫ Proj.map g _ =
