@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.BinaryRegisterIO
-public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.RegisterArithmetic
+public import TruthMines.Core.Complexity.FiniteStackTM2.Structured.RegisterFrames
 public import TruthMines.Core.Complexity.SubexponentialSAT.SparseTrace
 
 /-! Carry scanning on a real encoded register array. The mutable
@@ -192,7 +192,8 @@ private theorem step_false_pos (r : Roles S) (a : A) (M : Registers S A)
     (hc : M.scalar (r 3) ≤ 1) (hf : 0 < M.scalar (r 2)) (hz : M.scalar (r 4) = 0) :
     ∃ N t, t ≤ 100*(pre.length+suf.length+4) ∧ RegExec (step r a) M N t ∧
       N.array a = (pre++true::suf).map Bool.toNat ∧
-      N.scalar (r 1) = 0 ∧ N.scalar (r 2) = M.scalar (r 2)-1 ∧ N.scalar (r 4) = 1 := by
+      N.scalar (r 1) = 0 ∧ N.scalar (r 2) = M.scalar (r 2)-1 ∧ N.scalar (r 4) = 1 ∧
+      N.scalar (r 0) = pre.length ∧ N.scalar (r 3) = 1 := by
   obtain ⟨n,hn,h₁⟩ := getBit_exec r a M pre suf false hA hi
   let M₁ := M.setScalar (r 3) 0
   let M₂ := M₁.setScalar (r 3) 1
@@ -214,11 +215,13 @@ private theorem step_false_pos (r : Roles S) (a : A) (M : Registers S A)
     unfold step
     exact RegExec.seq h₁ (RegExec.ifFalse (show M₁.scalar (r 3) = 0 by simp [M₁])
       (RegExec.ifTrue hpos hbody))
-  refine ⟨N,_,by omega,hh,?_ ,?_ ,?_ ,?_⟩
+  refine ⟨N,_,by omega,hh,?_ ,?_ ,?_ ,?_ ,?_ ,?_⟩
   · simp [N,M₅,M₄,M₃]
   · simp [N]
   · simp [N,M₅,M₄,M₃,M₂,M₁]
   · simp [N,M₅,M₄,M₃,M₂,M₁,hz]
+  · simp [N,M₅,M₄,M₃,M₂,M₁,hi]
+  · simp [N,M₅,M₄,M₃,M₂,M₁]
 
 /-- The carry is executed by a fixed register program with actual
 machine-step bound quadratic in the word length. -/
@@ -230,23 +233,24 @@ theorem scan_exec (r : Roles S) (a : A) (M : Registers S A)
     ∃ N t, t ≤ 101*(D+4)*(suf.length+1) ∧ RegExec (scan r a) M N t ∧
       N.array a = (pre++(carryResult (M.scalar (r 2)) suf).1).map Bool.toNat ∧
       N.scalar (r 1) = 0 ∧ N.scalar (r 2) = (carryResult (M.scalar (r 2)) suf).2.1 ∧
-      N.scalar (r 4) = (carryResult (M.scalar (r 2)) suf).2.2.toNat := by
+      N.scalar (r 4) = (carryResult (M.scalar (r 2)) suf).2.2.toNat ∧
+      N.scalar (r 0) ≤ D ∧ N.scalar (r 3) ≤ 1 := by
   induction suf generalizing M pre with
   | nil =>
       simp only [carryResult_nil,List.length_nil,Nat.zero_add]
       have hr0 : M.scalar (r 1) = 0 := by simpa using hr
-      exact ⟨M,1,by omega,RegExec.whileFalse hr0,hA,hr0,rfl,hz⟩
+      exact ⟨M,1,by omega,RegExec.whileFalse hr0,hA,hr0,rfl,hz,by rw [hi]; simpa using hD,hc⟩
   | cons b suf ih =>
     have hp : 0 < M.scalar (r 1) := by rw [hr]; simp
     cases b with
     | true =>
       obtain ⟨N,n,hn,h₁,hAn,hin,hrn,hfn,hcn,hzn⟩ :=
         step_true r a M pre suf hA hi hr hc
-      obtain ⟨P,m,hm,h₂,hAp,hrp,hfp,hzp⟩ := ih N (pre++[false])
+      obtain ⟨P,m,hm,h₂,hAp,hrp,hfp,hzp,hip,hcp⟩ := ih N (pre++[false])
         (by simp at *; omega) hAn (by simpa using hin) hrn (by omega) (hzn.trans hz)
       rw [hfn] at hAp hfp hzp
       rw [carryResult_true]
-      refine ⟨P,1+n+m,?_,RegExec.whileTrue hp h₁ h₂,?_ ,hrp,hfp,hzp⟩
+      refine ⟨P,1+n+m,?_,RegExec.whileTrue hp h₁ h₂,?_ ,hrp,hfp,hzp,hip,hcp⟩
       · have hb : n+1 ≤ 101*(D+4) := by simp at hD; omega
         rw [List.length_cons,Nat.add_assoc,Nat.mul_succ]
         omega
@@ -255,23 +259,33 @@ theorem scan_exec (r : Roles S) (a : A) (M : Registers S A)
       by_cases hfree : M.scalar (r 2) = 0
       · obtain ⟨N,n,hn,h₁,hAn,hin,hrn,hfn,hcn,hzn⟩ :=
           step_false_zero r a M pre suf hA hi hr hc hfree
-        obtain ⟨P,m,hm,h₂,hAp,hrp,hfp,hzp⟩ := ih N (pre++[false])
+        obtain ⟨P,m,hm,h₂,hAp,hrp,hfp,hzp,hip,hcp⟩ := ih N (pre++[false])
           (by simp at *; omega) hAn (by simpa using hin) hrn (by omega) (hzn.trans hz)
         rw [hfn] at hAp hfp hzp
         rw [hfree,carryResult_false_zero]
-        refine ⟨P,1+n+m,?_,RegExec.whileTrue hp h₁ h₂,?_ ,hrp,hfp,hzp⟩
+        refine ⟨P,1+n+m,?_,RegExec.whileTrue hp h₁ h₂,?_ ,hrp,hfp,hzp,hip,hcp⟩
         · have hb : n+1 ≤ 101*(D+4) := by simp at hD; omega
           rw [List.length_cons,Nat.add_assoc,Nat.mul_succ]
           omega
         · simpa [List.append_assoc] using hAp
       · have hf : 0 < M.scalar (r 2) := by omega
-        obtain ⟨N,n,hn,h₁,hAn,hrn,hfn,hzn⟩ :=
+        obtain ⟨N,n,hn,h₁,hAn,hrn,hfn,hzn,hin,hcn⟩ :=
           step_false_pos r a M pre suf hA hi hr hc hf hz
         rw [carryResult_false_pos _ hf]
-        refine ⟨N,1+n+1,?_,RegExec.whileTrue hp h₁ (RegExec.whileFalse hrn),hAn,hrn,hfn,hzn⟩
+        refine ⟨N,1+n+1,?_,RegExec.whileTrue hp h₁ (RegExec.whileFalse hrn),hAn,hrn,hfn,hzn,by rw [hin]; omega,by rw [hcn]⟩
         have hb : n+2 ≤ 101*(D+4) := by simp at hD; omega
         exact (by omega : 1+n+1 ≤ 101*(D+4)).trans
           (Nat.le_mul_of_pos_right _ (by omega))
+
+omit [DecidableEq S] [DecidableEq A] in
+theorem scan_not_writesScalar (r : Roles S) (a : A) (q : S)
+    (hq : ∀ i, r i ≠ q) : ¬ (scan r a).writesScalar q := by
+  simp [scan,step,advance,RegCmd.writesScalar,hq]
+
+omit [DecidableEq S] [DecidableEq A] in
+theorem scan_not_writesArray (r : Roles S) (a b : A) (h : a ≠ b) :
+    ¬ (scan r a).writesArray b := by
+  simp [scan,step,advance,RegCmd.writesArray,h]
 
 end RegisterCarry
 end TruthMines.Core.Complexity.SubexponentialSAT
