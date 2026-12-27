@@ -14,6 +14,8 @@ by translating through the image.
 
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G Γ : Type*} [Group G] [Group Γ]

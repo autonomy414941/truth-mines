@@ -18,6 +18,8 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G M : Type} [Group G] [Fintype G] [Field M] [NumberField M]

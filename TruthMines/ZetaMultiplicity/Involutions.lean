@@ -20,6 +20,8 @@ are therefore related without reference to a character table.
 open Finset Subgroup
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type*} [Group G] {U : Subgroup G}

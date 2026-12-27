@@ -202,6 +202,9 @@ identities of the central orders of any meromorphic continuations.
 
 * [ArtinResidueRelation](../../Arith/Artin/ArtinResidueRelation.lean):
   residue degrees of native Artin permutation representations.
+* [CosetFixedPoints](../../Arith/Artin/CosetFixedPoints.lean): shared fixed
+  coset counts and their transport through a surjection, also used by
+  the existing zeta-order arguments.
 * [ActualGaloisPermutation](../../Arith/Artin/ActualGaloisPermutation.lean):
   exact fixed-subfield permutation characters through the native subgroup identities.
 * [GoodFactorByDegree](GoodFactorByDegree.lean) and

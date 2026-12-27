@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.Artin.GaloisAPI
-public import Mathlib.GroupTheory.GroupAction.Quotient
+public import TruthMines.Core.NumberTheory.Arith.Artin.CosetFixedPoints
 
 /-! # Permutation characters through actual finite Galois quotients -/
 
@@ -14,53 +14,19 @@ open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Transcendence
 open scoped Classical
 
-section Cosets
+open CosetFixedPoints
 
-variable {G H : Type*} [Group G] [Group H] (f : G →* H) (S : Subgroup H)
-
-/-- The natural map on left-coset spaces induced by a group map. -/
-private def cosetMap : G ⧸ S.comap f → H ⧸ S :=
-  Quotient.map' f (fun x y hx => by
-    rw [QuotientGroup.leftRel_apply] at hx ⊢
-    change _ ∈ S.comap f at hx
-    simpa [map_mul,map_inv] using hx)
-
-private theorem cosetMap_bijective (hf : Function.Surjective f) :
-    Function.Bijective (cosetMap f S) := by
-  constructor
-  · intro x y
-    induction x using Quotient.inductionOn with
-    | _ x =>
-      induction y using Quotient.inductionOn with
-      | _ y =>
-        intro h
-        change (f x : H ⧸ S) = f y at h
-        apply QuotientGroup.eq.mpr
-        change f (x⁻¹*y) ∈ S
-        rw [map_mul,map_inv]
-        exact QuotientGroup.eq.mp h
-  · intro y
-    induction y using Quotient.inductionOn with
-    | _ y =>
-      obtain ⟨x,rfl⟩ := hf y
-      exact ⟨x,rfl⟩
-
-/-- Passing through a surjection identifies the actual coset spaces and
-their fixed-point counts. -/
-theorem cosetFixedCount_comap (hf : Function.Surjective f) (g : G) :
-    Nat.card {x : G ⧸ S.comap f // g • x = x} =
-      Nat.card {y : H ⧸ S // f g • y = y} := by
-  let e : G ⧸ S.comap f ≃ H ⧸ S := Equiv.ofBijective (cosetMap f S) (cosetMap_bijective f S hf)
-  have he (x : G ⧸ S.comap f) : e (g • x) = f g • e x := by
-    induction x using Quotient.inductionOn with
-    | _ x =>
-      change (f (g*x) : H ⧸ S) = (f g*f x : H ⧸ S)
-      rw [map_mul]
-  apply Nat.card_congr (e.subtypeEquiv ?_)
-  intro x
-  rw [← he,e.injective.eq_iff]
-
-end Cosets
+/-- Transport the absolute-Galois permutation character to the coset
+action of a surjective finite-group quotient. -/
+theorem permutationCharacter_of_comap
+    {K M : IntermediateField ℚ ℂ} [NumberField M] {G : Type*}
+    [Group G] (π : GK K →* G) (hπ : Function.Surjective π)
+    (S : Subgroup G) (hU : GKrel K M = S.comap π) (g : GK K) :
+    (Artin.perm qbar (isOpen_GKrel (K := K) (L := M))).character g =
+      (fixed (π g) S : qbar) := by
+  rw [Artin.character_perm]
+  change (fixed g (GKrel K M) : qbar) = _
+  rw [hU,fixed_comap π hπ]
 
 section ActualGalois
 
@@ -68,6 +34,7 @@ variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
   (h : K ≤ L) [(GKrel K L).Normal]
   {G : Type*} [Group G] (e : letI := incAlg h; (L ≃ₐ[K] L) ≃* G)
 
+/-- The restriction map from the absolute Galois group to the actual finite relative Galois group, followed by the chosen group isomorphism. -/
 def actualQuotient : GK K →* G := e.toMonoidHom.comp (restrictRel h)
 
 private theorem actualQuotient_surjective : Function.Surjective (actualQuotient h e) :=
@@ -80,11 +47,9 @@ theorem character_of_exact_fixedField (S : Subgroup G)
     (hU : GKrel K M = S.comap (actualQuotient h e)) (g : GK K) :
     ((Artin.triv qbar (GK M)).ind hm).character g =
       (Nat.card {x : G ⧸ S // e (restrictRel h g) • x = x} : qbar) := by
-  rw [Artin.character_triv_ind hm,Artin.character_perm]
-  exact_mod_cast (show Nat.card {x : GK K ⧸ GKrel K M // g • x = x} =
-      Nat.card {x : G ⧸ S // actualQuotient h e g • x = x} by
-    rw [hU]; exact cosetFixedCount_comap (actualQuotient h e) S
-      (actualQuotient_surjective h e) g)
+  rw [Artin.character_triv_ind hm]
+  exact permutationCharacter_of_comap (actualQuotient h e)
+    (actualQuotient_surjective h e) S hU g
 
 /-- Every subgroup of the given finite Galois group gives a genuine
 intermediate number field, and the induced trivial character is its
