@@ -29,7 +29,7 @@ public lemma root_order_three (m : B → ℤ) : positiveRootOrderSum m = 2 * (m 
   simp
   ring
 
-private lemma half (m : B → ℤ) : torusHalf v m = q v ^ (m 2 - m 0) := by
+public lemma torusHalf_three (m : B → ℤ) : torusHalf v m = q v ^ (m 2 - m 0) := by
   rw [torusHalf,borelHalfModulus_eq_zpow,borel_diag_orders,root_order_three,Units.val_zpow_eq_zpow_val,
     zpow_mul,zpow_ofNat,residueCardSqrt_sq]
   rfl
@@ -94,7 +94,7 @@ public lemma radial_value {χ : Scale v} {α : Satake} {W : Functions v}
         MvPolynomial.eval (fun j => (α i j : ℂ)⁻¹) (schurPolynomial l) := by
   rw [radial,(hw i).1.casselmanShalika v
     (conductorScaledCharacter_isConductorZero v χ.val χ.property) _ (hw i).2,
-    dite_eq_left (Base.descending hi hd i),half,← Base.dual hi hd i l hl]
+    dite_eq_left (Base.descending hi hd i),torusHalf_three,← Base.dual hi hd i l hl]
   have he : -3 * ((x.a i : ℤ) + x.b i) + x.a i - x.b i + x.T i + p + x.κ i +
       (x.orders p i 2 - x.orders p i 0) = -(x.a i : ℤ) - 2 * x.b i := by
     simp [Base.orders]

@@ -32,7 +32,7 @@ variable {v}
 
 open Whittaker.Spherical Whittaker.StandardCharacter
 
-private lemma two_roots {χ : Scale v} {W : FinitePlaceGL 3 v → ℂ}
+public lemma two_roots {χ : Scale v} {W : FinitePlaceGL 3 v → ℂ}
     (hw : IsSphericalWhittaker v (conductorScaledCharacter v χ.val) W)
     (u : Upper v) (g : FinitePlaceGL 3 v) :
     W (u.val * g) = phase v χ (u.val.val 0 1 + u.val.val 1 2) * W g := by

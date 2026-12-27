@@ -14,6 +14,7 @@ import TruthMines.Results.TripleProductBasic.Standard
 import TruthMines.Results.TripleProductBasic.Decay
 import TruthMines.Results.TripleProductBasic.Rapid
 import TruthMines.Results.TripleProductBasic.BasicInvolution
+import TruthMines.Results.TripleProductBasic.PeriodFormula
 
 /-!
 # The spherical basic section and its zeta integral
@@ -48,7 +49,7 @@ public theorem spherical_triple_product_basic_section :
   intro ξ α
   refine ⟨normalized_inputs v ξ α,cone_witness v α,?_⟩
   intro W P hw hD
-  refine ⟨h.regularity hw P,h.independent hw P,?_⟩
+  refine ⟨Fourier.group_formula hb₀ h hs hm hr hw hD,h.regularity hw P,h.independent hw P,?_⟩
   intro L hL
   exact ⟨fun hc => ⟨nonzero_product A hc,h.evaluate hw hD hL hc⟩,
     fun hc => ⟨smaller_cone v hc,h.absolute_sum hw hD hL hc⟩⟩
