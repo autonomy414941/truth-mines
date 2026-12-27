@@ -1,3 +1,4 @@
+import Scratch15.Flagship
 import Scratch15.Boundary
 import Scratch15.Restore
 import Scratch15.Ramp
@@ -63,3 +64,16 @@ import Scratch15.Bridge
 #print axioms Projection.Abel.HasPower.boundary
 #print axioms Projection.Abel.HasPower.order
 #print axioms Projection.Abel.HasPower.selmer
+#print axioms Projection.Count.orbit_torsion
+#print axioms Projection.Count.sha_grows
+#print axioms Projection.Count.sha_inverse
+#print axioms Projection.Thermal.grid_sum
+#print axioms Projection.Thermal.sampled_limit
+#print axioms Projection.Thermal.lattice_limit
+#print axioms Projection.Thermal.theta_limit
+#print axioms Projection.Thermal.mass_limit
+#print axioms Projection.Thermal.cross
+#print axioms Projection.Thermal.rank_of_tests
+#print axioms Projection.Thermal.recover_arithmetic
+#print axioms Projection.Thermal.strong_iff_tests
+#print axioms Projection.Thermal.claim_iff
