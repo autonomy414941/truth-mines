@@ -1060,6 +1060,420 @@ private theorem dec_maj3_outer_noiseless (γ : Fin 2) :
   funext k
   fin_cases γ <;> fin_cases k <;> simp [applyMaj3Triples, maj3]
 
+private theorem mulVec_smul_vec {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) (c : ℂ) (v : ι → ℂ) :
+    M *ᵥ (c • v) = c • (M *ᵥ v) := by
+  funext i
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, mul_left_comm (M i _),
+    ← Finset.mul_sum]
+
+private theorem mulVec_finset_sum {ι α : Type*} [Fintype ι] (M : Matrix ι ι ℂ)
+    (s : Finset α) (f : α → (ι → ℂ)) :
+    M *ᵥ (∑ a ∈ s, f a) = ∑ a ∈ s, M *ᵥ f a := by
+  funext i
+  simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Finset.mul_sum]
+  exact Finset.sum_comm
+
+private theorem enc_step0_frame {L lv r : ℕ}
+    (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
+    (α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorEncLevelLayer hlv 0) *ᵥ abnBasisKet (mkStrideDataWitBits hprev α w) =
+      ∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), pmQubit (α bp.1 bp.2) (γ bp)) •
+          abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w) := by
+  rw [mkStrideDataWitBits_prev_eq_mkFrame9Bits hprev hlv, ← prodQubitVec_mkFrame9ProdVec_qubitKet]
+  change abnLayerUnitary (shorFrameHadamardLayer hlv [0]) *ᵥ _ = _
+  rw [abnLayerUnitary_shorFrameHadamardLayer_mulVec hlv (by decide)]
+  have hfun : (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9) =>
+      if k ∈ ([0] : List (Fin 9)) then
+        hadamard1Q *ᵥ qubitKet (if k = 0 then α bp.1 bp.2 else 0)
+      else qubitKet (if k = 0 then α bp.1 bp.2 else 0)) =
+    (fun bp k => if k = 0 then pmQubit (α bp.1 bp.2) else qubitKet 0) := by
+    funext bp k
+    by_cases hk : k = 0
+    · subst hk; simp [hadamard1Q_mulVec_qubitKet]
+    · simp [hk]
+  rw [hfun, prodQubitVec_mkFrame9ProdVec_wire0_eq_sum]
+
+private theorem enc_steps1to5_frame {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2)
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorEncLevelLayer hlv 5) *ᵥ
+      (abnLayerUnitary (shorEncLevelLayer hlv 4) *ᵥ
+        (abnLayerUnitary (shorEncLevelLayer hlv 3) *ᵥ
+          (abnLayerUnitary (shorEncLevelLayer hlv 2) *ᵥ
+            (abnLayerUnitary (shorEncLevelLayer hlv 1) *ᵥ
+              abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w))))) =
+    ∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+      (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+        pmQubit (γ bp) (S bp 0) * pmQubit (γ bp) (S bp 1) * pmQubit (γ bp) (S bp 2)) •
+        abnBasisKet (mkFrame9Bits hlv (fun bp => shor9InnerRep (S bp)) w) := by
+  have h1 : abnLayerUnitary (shorEncLevelLayer hlv 1) *ᵥ
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w) =
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 ∨ k = 3 then γ bp else 0) w) := by
+    change abnLayerUnitary (shorFrameCnotLayer hlv [(0, 3)] (by decide)) *ᵥ _ = _
+    rw [abnLayerUnitary_shorFrameCnotLayer_mulVec hlv (by decide) (by decide)]
+    congr 2; funext bp k; exact enc_cnot_step1 (γ bp) k
+  have h2 : abnLayerUnitary (shorEncLevelLayer hlv 2) *ᵥ
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 ∨ k = 3 then γ bp else 0) w) =
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 ∨ k = 3 ∨ k = 6 then γ bp else 0) w) := by
+    change abnLayerUnitary (shorFrameCnotLayer hlv [(0, 6)] (by decide)) *ᵥ _ = _
+    rw [abnLayerUnitary_shorFrameCnotLayer_mulVec hlv (by decide) (by decide)]
+    congr 2; funext bp k; exact enc_cnot_step2 (γ bp) k
+  have h3 : abnLayerUnitary (shorEncLevelLayer hlv 3) *ᵥ
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 ∨ k = 3 ∨ k = 6 then γ bp else 0) w) =
+      ∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+          pmQubit (γ bp) (S bp 0) * pmQubit (γ bp) (S bp 1) * pmQubit (γ bp) (S bp 2)) •
+          abnBasisKet (mkFrame9Bits hlv
+            (fun bp k =>
+              if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0)
+            w) := by
+    rw [← prodQubitVec_mkFrame9ProdVec_qubitKet]
+    change abnLayerUnitary (shorFrameHadamardLayer hlv [0, 3, 6]) *ᵥ _ = _
+    rw [abnLayerUnitary_shorFrameHadamardLayer_mulVec hlv (by decide)]
+    have hf3 : (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9) =>
+        if k ∈ ([0, 3, 6] : List (Fin 9)) then
+          hadamard1Q *ᵥ qubitKet (if k = 0 ∨ k = 3 ∨ k = 6 then γ bp else 0)
+        else qubitKet (if k = 0 ∨ k = 3 ∨ k = 6 then γ bp else 0)) =
+      (fun bp k =>
+        if k = 0 then pmQubit (γ bp)
+        else if k = 3 then pmQubit (γ bp)
+        else if k = 6 then pmQubit (γ bp)
+        else qubitKet 0) := by
+      funext bp k
+      by_cases h0 : k = 0
+      · subst h0; simp [hadamard1Q_mulVec_qubitKet]
+      · by_cases h3 : k = 3
+        · subst h3; simp [hadamard1Q_mulVec_qubitKet]
+        · by_cases h6 : k = 6
+          · subst h6; simp [hadamard1Q_mulVec_qubitKet]
+          · have hnot : k ∉ ([0, 3, 6] : List (Fin 9)) := by simp [h0, h3, h6]
+            simp [h0, h3, h6, hnot]
+    rw [hf3]
+    exact prodQubitVec_mkFrame9ProdVec_wires036_eq_sum hlv (fun bp _ => pmQubit (γ bp)) w
+  rw [h1, h2, h3]
+  simp only [mulVec_finset_sum, mulVec_smul_vec]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  congr 1
+  have h4 : abnLayerUnitary (shorEncLevelLayer hlv 4) *ᵥ abnBasisKet (mkFrame9Bits hlv
+        (fun bp k =>
+          if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0) w) =
+      abnBasisKet (mkFrame9Bits hlv
+        (fun bp k =>
+          if k = 0 ∨ k = 1 then S bp 0
+          else if k = 3 ∨ k = 4 then S bp 1
+          else if k = 6 ∨ k = 7 then S bp 2 else 0) w) := by
+    change abnLayerUnitary (shorFrameCnotLayer hlv [(0, 1), (3, 4), (6, 7)] (by decide)) *ᵥ _ = _
+    rw [abnLayerUnitary_shorFrameCnotLayer_mulVec hlv (by decide) (by decide)]
+    congr 2; funext bp k; exact enc_cnot_step4 (S bp) k
+  rw [h4]
+  change abnLayerUnitary (shorFrameCnotLayer hlv [(0, 2), (3, 5), (6, 8)] (by decide)) *ᵥ _ = _
+  rw [abnLayerUnitary_shorFrameCnotLayer_mulVec hlv (by decide) (by decide)]
+  congr 2; funext bp k; exact enc_cnot_step5 (S bp) k
+
+/-- `6`-step `shorEncLevelLayer hlv` forward encoding on a single frame basis ket
+`abnBasisKet (mkStrideDataWitBits hprev α w)`. -/
+theorem shorEncLevel_mulVec_frame {L lv r : ℕ}
+    (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
+    (α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorEncLevelLayer hlv 5) *ᵥ
+      (abnLayerUnitary (shorEncLevelLayer hlv 4) *ᵥ
+        (abnLayerUnitary (shorEncLevelLayer hlv 3) *ᵥ
+          (abnLayerUnitary (shorEncLevelLayer hlv 2) *ᵥ
+            (abnLayerUnitary (shorEncLevelLayer hlv 1) *ᵥ
+              (abnLayerUnitary (shorEncLevelLayer hlv 0) *ᵥ
+                abnBasisKet (mkStrideDataWitBits hprev α w)))))) =
+    localFrameEncodedVec hlv α w := by
+  rw [enc_step0_frame hprev hlv α w]
+  simp only [mulVec_finset_sum, mulVec_smul_vec]
+  simp_rw [enc_steps1to5_frame hlv _ w, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  unfold localFrameEncodedVec
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [← Finset.sum_smul]
+  congr 1
+  simp_rw [← Finset.prod_mul_distrib]
+  rw [← Fintype.prod_sum (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (g : Fin 2) =>
+    pmQubit (α bp.1 bp.2) g * (pmQubit g (S bp 0) * pmQubit g (S bp 1) * pmQubit g (S bp 2)))]
+  refine Finset.prod_congr rfl fun bp _ => ?_
+  have hpt : ∀ g : Fin 2,
+      pmQubit (α bp.1 bp.2) g *
+        (pmQubit g (S bp 0) * pmQubit g (S bp 1) * pmQubit g (S bp 2)) =
+      (((Real.sqrt 2 : ℂ))⁻¹ * (if α bp.1 bp.2 = 0 then 1 else if g = 0 then 1 else -1)) *
+        (pmQubit g (S bp 0) * pmQubit g (S bp 1) * pmQubit g (S bp 2)) := by
+    intro g; rw [← pmQubit_apply]
+  simp_rw [hpt]
+  exact pmQubit_three_sum (α bp.1 bp.2) (S bp)
+
+/-- Full `6`-layer `shorEncLevelLayer hlv` transition on `localStridePhaseState`. -/
+theorem shorEncLevel_mulVec_localStridePhaseState {L lv r : ℕ}
+    (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
+    (z : Fin 2) (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorEncLevelLayer hlv 5) *ᵥ
+      (abnLayerUnitary (shorEncLevelLayer hlv 4) *ᵥ
+        (abnLayerUnitary (shorEncLevelLayer hlv 3) *ᵥ
+          (abnLayerUnitary (shorEncLevelLayer hlv 2) *ᵥ
+            (abnLayerUnitary (shorEncLevelLayer hlv 1) *ᵥ
+              (abnLayerUnitary (shorEncLevelLayer hlv 0) *ᵥ
+                localStridePhaseState hprev z w))))) =
+    localStridePhaseState hlv z w := by
+  rw [localStridePhaseState_succ_eq_sum_frames hlv z w]
+  unfold localStridePhaseState
+  simp only [mulVec_finset_sum, mulVec_smul_vec]
+  refine Finset.sum_congr rfl fun α _ => ?_
+  congr 1
+  exact shorEncLevel_mulVec_frame hprev hlv α w
+
+/-- `16`-step `shorDecLevelLayer hlv` coherent decoding on `localFrameEncodedVec hlv α w`. -/
+theorem shorDecLevel_mulVec_frame {L lv r : ℕ}
+    (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
+    (α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorDecLevelLayer hlv 15) *ᵥ
+      (abnLayerUnitary (shorDecLevelLayer hlv 14) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 13) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 12) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 11) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 10) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 9) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 8) *ᵥ
+                    (abnLayerUnitary (shorDecLevelLayer hlv 7) *ᵥ
+                      (abnLayerUnitary (shorDecLevelLayer hlv 6) *ᵥ
+                        (abnLayerUnitary (shorDecLevelLayer hlv 5) *ᵥ
+                          (abnLayerUnitary (shorDecLevelLayer hlv 4) *ᵥ
+                            (abnLayerUnitary (shorDecLevelLayer hlv 3) *ᵥ
+                              (abnLayerUnitary (shorDecLevelLayer hlv 2) *ᵥ
+                                (abnLayerUnitary (shorDecLevelLayer hlv 1) *ᵥ
+                                  (abnLayerUnitary (shorDecLevelLayer hlv 0) *ᵥ
+                                    localFrameEncodedVec hlv α w))))))))))))))) =
+    abnBasisKet (mkStrideDataWitBits hprev α w) := by
+  let T_in := shorFrameTriples hlv ([(0, 1, 2), (3, 4, 5), (6, 7, 8)] : List (Fin 9 × Fin 9 × Fin 9))
+  let T_out := shorFrameTriples hlv ([(0, 3, 6)] : List (Fin 9 × Fin 9 × Fin 9))
+  have hT_in : DisjointWireTriples T_in := disjointWireTriples_shorFrameTriples hlv (by decide)
+  have hT_out : DisjointWireTriples T_out := disjointWireTriples_shorFrameTriples hlv (by decide)
+  have h06_ket : ∀ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+      abnLayerUnitary (shorDecLevelLayer hlv 6) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 5) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 4) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 3) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 2) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 1) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 0) *ᵥ
+                    abnBasisKet (mkFrame9Bits hlv (fun bp => shor9InnerRep (S bp)) w))))))) =
+      abnBasisKet (mkFrame9Bits hlv
+        (fun bp k =>
+          if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0) w) := by
+    intro S
+    have h0 : shorDecLevelLayer hlv 0 = maj3StepLayer (ftConcatM L) 0 T_in hT_in := rfl
+    have h1 : shorDecLevelLayer hlv 1 = maj3StepLayer (ftConcatM L) 1 T_in hT_in := rfl
+    have h2 : shorDecLevelLayer hlv 2 = maj3StepLayer (ftConcatM L) 2 T_in hT_in := rfl
+    have h3 : shorDecLevelLayer hlv 3 = maj3StepLayer (ftConcatM L) 3 T_in hT_in := rfl
+    have h4 : shorDecLevelLayer hlv 4 = maj3StepLayer (ftConcatM L) 4 T_in hT_in := rfl
+    have h5 : shorDecLevelLayer hlv 5 = maj3StepLayer (ftConcatM L) 5 T_in hT_in := rfl
+    have h6 : shorDecLevelLayer hlv 6 = maj3StepLayer (ftConcatM L) 6 T_in hT_in := rfl
+    rw [h0, h1, h2, h3, h4, h5, h6, seven_step_maj3_mulVec_abnBasisKet T_in hT_in,
+      applyMaj3Triples_shorFrameTriples hlv (by unfold DisjointWireTriples; decide)]
+    simp_rw [dec_maj3_inner_noiseless]
+  have h07_frame :
+      abnLayerUnitary (shorDecLevelLayer hlv 7) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 6) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 5) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 4) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 3) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 2) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 1) *ᵥ
+                    (abnLayerUnitary (shorDecLevelLayer hlv 0) *ᵥ
+                      localFrameEncodedVec hlv α w))))))) =
+      ∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), pmQubit (α bp.1 bp.2) (γ bp)) •
+          abnBasisKet (mkFrame9Bits hlv
+            (fun bp k => if k = 0 then γ bp else if k = 3 then γ bp else if k = 6 then γ bp else 0)
+            w) := by
+    unfold localFrameEncodedVec
+    simp only [mulVec_finset_sum, mulVec_smul_vec]
+    simp_rw [h06_ket]
+    have h7_ket : ∀ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+        abnLayerUnitary (shorDecLevelLayer hlv 7) *ᵥ abnBasisKet (mkFrame9Bits hlv
+          (fun bp k =>
+            if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0) w) =
+        ∑ C : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+          (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+            pmQubit (S bp 0) (C bp 0) * pmQubit (S bp 1) (C bp 1) * pmQubit (S bp 2) (C bp 2)) •
+            abnBasisKet (mkFrame9Bits hlv
+              (fun bp k =>
+                if k = 0 then C bp 0 else if k = 3 then C bp 1 else if k = 6 then C bp 2 else 0)
+              w) := by
+      intro S
+      have h7 : shorDecLevelLayer hlv 7 = shorFrameHadamardLayer hlv [0, 3, 6] := rfl
+      rw [h7, ← prodQubitVec_mkFrame9ProdVec_qubitKet,
+        abnLayerUnitary_shorFrameHadamardLayer_mulVec hlv (by decide)]
+      have hf : (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9) =>
+          if k ∈ ([0, 3, 6] : List (Fin 9)) then
+            hadamard1Q *ᵥ qubitKet
+              (if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0)
+          else qubitKet
+              (if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0)) =
+        (fun bp k =>
+          if k = 0 then pmQubit (S bp 0)
+          else if k = 3 then pmQubit (S bp 1)
+          else if k = 6 then pmQubit (S bp 2)
+          else qubitKet 0) := by
+        funext bp k
+        by_cases h0 : k = 0
+        · subst h0; simp [hadamard1Q_mulVec_qubitKet]
+        · by_cases h3 : k = 3
+          · subst h3; simp [hadamard1Q_mulVec_qubitKet]
+          · by_cases h6 : k = 6
+            · subst h6; simp [hadamard1Q_mulVec_qubitKet]
+            · have hnot : k ∉ ([0, 3, 6] : List (Fin 9)) := by simp [h0, h3, h6]
+              simp [h0, h3, h6, hnot]
+      rw [hf]
+      have hH := prodQubitVec_mkFrame9ProdVec_wires036_eq_sum hlv
+        (fun bp a =>
+          if a = 0 then pmQubit (S bp 0) else if a = 1 then pmQubit (S bp 1) else pmQubit (S bp 2))
+        w
+      have h01 : (1 : Fin 3) ≠ 0 := by decide
+      have h20 : (2 : Fin 3) ≠ 0 := by decide
+      have h21 : (2 : Fin 3) ≠ 1 := by decide
+      simp only [↓reduceIte, h01, h20, h21] at hH
+      exact hH
+    simp_rw [h7_ket, Finset.smul_sum, smul_smul]
+    rw [Finset.sum_comm]
+    have hC_eval : ∀ C : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+        (∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+          (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+            if S bp 0 + S bp 1 + S bp 2 = α bp.1 bp.2 then (2 : ℂ)⁻¹ else 0) *
+          (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+            pmQubit (S bp 0) (C bp 0) * pmQubit (S bp 1) (C bp 1) * pmQubit (S bp 2) (C bp 2))) =
+        ∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+          (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), pmQubit (α bp.1 bp.2) (γ bp)) *
+            (if C = fun bp _ => γ bp then 1 else 0) := by
+      intro C
+      simp_rw [← Finset.prod_mul_distrib]
+      rw [← Fintype.prod_sum (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (s : Qubits (Fin 3)) =>
+        (if s 0 + s 1 + s 2 = α bp.1 bp.2 then (2 : ℂ)⁻¹ else 0) *
+          (pmQubit (s 0) (C bp 0) * pmQubit (s 1) (C bp 1) * pmQubit (s 2) (C bp 2)))]
+      have hdual : ∀ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+          (∑ s : Qubits (Fin 3),
+            (if s 0 + s 1 + s 2 = α bp.1 bp.2 then (2 : ℂ)⁻¹ else 0) *
+              (pmQubit (s 0) (C bp 0) * pmQubit (s 1) (C bp 1) * pmQubit (s 2) (C bp 2))) =
+          ∑ γ_bp : Fin 2,
+            pmQubit (α bp.1 bp.2) γ_bp * (if ∀ a : Fin 3, C bp a = γ_bp then 1 else 0) := by
+        intro bp
+        have hd := dual_pmQubit_three_sum (α bp.1 bp.2) 0 (C bp)
+        simpa [mod2Dot] using hd
+      simp_rw [hdual]
+      rw [Fintype.prod_sum]
+      refine Finset.sum_congr rfl fun γ _ => ?_
+      rw [Finset.prod_mul_distrib]
+      congr 1
+      by_cases heq : C = fun bp _ => γ bp
+      · subst heq; simp
+      · simp only [heq, ↓reduceIte]
+        have hex : ∃ (bp₀ : Fin (3 ^ L) × Fin (9 ^ lv)) (a₀ : Fin 3), C bp₀ a₀ ≠ γ bp₀ := by
+          by_contra hall; push Not at hall
+          exact heq (funext fun bp => funext fun a => hall bp a)
+        rcases hex with ⟨bp₀, a₀, hne⟩
+        refine Finset.prod_eq_zero (Finset.mem_univ bp₀) ?_
+        have hnot : ¬ (∀ a : Fin 3, C bp₀ a = γ bp₀) := fun hall => hne (hall a₀)
+        simp [hnot]
+    simp_rw [← Finset.sum_smul, hC_eval, Finset.sum_smul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun γ _ => ?_
+    rw [Finset.sum_eq_single (fun bp (_ : Fin 3) => γ bp)]
+    · simp
+    · intro C _ hne; simp [hne]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [h07_frame]
+  have h8_14 : ∀ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+      abnLayerUnitary (shorDecLevelLayer hlv 14) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 13) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 12) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 11) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 10) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 9) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 8) *ᵥ
+                    abnBasisKet (mkFrame9Bits hlv
+                      (fun bp k =>
+                        if k = 0 then γ bp else if k = 3 then γ bp else if k = 6 then γ bp else 0)
+                      w))))))) =
+      abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w) := by
+    intro γ
+    have h8 : shorDecLevelLayer hlv 8 = maj3StepLayer (ftConcatM L) 0 T_out hT_out := rfl
+    have h9 : shorDecLevelLayer hlv 9 = maj3StepLayer (ftConcatM L) 1 T_out hT_out := rfl
+    have h10 : shorDecLevelLayer hlv 10 = maj3StepLayer (ftConcatM L) 2 T_out hT_out := rfl
+    have h11 : shorDecLevelLayer hlv 11 = maj3StepLayer (ftConcatM L) 3 T_out hT_out := rfl
+    have h12 : shorDecLevelLayer hlv 12 = maj3StepLayer (ftConcatM L) 4 T_out hT_out := rfl
+    have h13 : shorDecLevelLayer hlv 13 = maj3StepLayer (ftConcatM L) 5 T_out hT_out := rfl
+    have h14 : shorDecLevelLayer hlv 14 = maj3StepLayer (ftConcatM L) 6 T_out hT_out := rfl
+    rw [h8, h9, h10, h11, h12, h13, h14, seven_step_maj3_mulVec_abnBasisKet T_out hT_out,
+      applyMaj3Triples_shorFrameTriples hlv (by unfold DisjointWireTriples; decide)]
+    simp_rw [dec_maj3_outer_noiseless]
+  have hpush14 :
+      abnLayerUnitary (shorDecLevelLayer hlv 14) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 13) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 12) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 11) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 10) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 9) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 8) *ᵥ
+                    (∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+                      (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), pmQubit (α bp.1 bp.2) (γ bp)) •
+                        abnBasisKet (mkFrame9Bits hlv
+                          (fun bp k =>
+                            if k = 0 then γ bp else if k = 3 then γ bp else if k = 6 then γ bp else 0)
+                          w)))))))) =
+      ∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), pmQubit (α bp.1 bp.2) (γ bp)) •
+          abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w) := by
+    simp only [mulVec_finset_sum, mulVec_smul_vec]
+    refine Finset.sum_congr rfl fun γ _ => ?_
+    rw [h8_14 γ]
+  have h15 : shorDecLevelLayer hlv 15 = shorFrameHadamardLayer hlv [0] := rfl
+  rw [hpush14, ← prodQubitVec_mkFrame9ProdVec_wire0_eq_sum, h15,
+    abnLayerUnitary_shorFrameHadamardLayer_mulVec hlv (by decide)]
+  have hf15 : (fun (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9) =>
+      if k ∈ ([0] : List (Fin 9)) then
+        hadamard1Q *ᵥ (if k = 0 then pmQubit (α bp.1 bp.2) else qubitKet 0)
+      else (if k = 0 then pmQubit (α bp.1 bp.2) else qubitKet 0)) =
+    (fun bp k => qubitKet (if k = 0 then α bp.1 bp.2 else 0)) := by
+    funext bp k
+    by_cases hk : k = 0
+    · subst hk; simp [hadamard1Q_mulVec_pmQubit]
+    · simp [hk]
+  rw [hf15, prodQubitVec_mkFrame9ProdVec_qubitKet, ← mkStrideDataWitBits_prev_eq_mkFrame9Bits hprev]
+
+/-- Full `16`-layer `shorDecLevelLayer hlv` coherent decoding transition on `localStridePhaseState`. -/
+theorem shorDecLevel_mulVec_localStridePhaseState {L lv r : ℕ}
+    (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
+    (z : Fin 2) (w : Qubits (Fin (ftConcatCodeLen L))) :
+    abnLayerUnitary (shorDecLevelLayer hlv 15) *ᵥ
+      (abnLayerUnitary (shorDecLevelLayer hlv 14) *ᵥ
+        (abnLayerUnitary (shorDecLevelLayer hlv 13) *ᵥ
+          (abnLayerUnitary (shorDecLevelLayer hlv 12) *ᵥ
+            (abnLayerUnitary (shorDecLevelLayer hlv 11) *ᵥ
+              (abnLayerUnitary (shorDecLevelLayer hlv 10) *ᵥ
+                (abnLayerUnitary (shorDecLevelLayer hlv 9) *ᵥ
+                  (abnLayerUnitary (shorDecLevelLayer hlv 8) *ᵥ
+                    (abnLayerUnitary (shorDecLevelLayer hlv 7) *ᵥ
+                      (abnLayerUnitary (shorDecLevelLayer hlv 6) *ᵥ
+                        (abnLayerUnitary (shorDecLevelLayer hlv 5) *ᵥ
+                          (abnLayerUnitary (shorDecLevelLayer hlv 4) *ᵥ
+                            (abnLayerUnitary (shorDecLevelLayer hlv 3) *ᵥ
+                              (abnLayerUnitary (shorDecLevelLayer hlv 2) *ᵥ
+                                (abnLayerUnitary (shorDecLevelLayer hlv 1) *ᵥ
+                                  (abnLayerUnitary (shorDecLevelLayer hlv 0) *ᵥ
+                                    localStridePhaseState hlv z w))))))))))))))) =
+    localStridePhaseState hprev z w := by
+  rw [localStridePhaseState_succ_eq_sum_frames hlv z w]
+  unfold localStridePhaseState
+  simp only [mulVec_finset_sum, mulVec_smul_vec]
+  refine Finset.sum_congr rfl fun α _ => ?_
+  congr 1
+  exact shorDecLevel_mulVec_frame hprev hlv α w
+
 end
 
 end TruthMines.Results.FaultTolerantVerifierBarrier
