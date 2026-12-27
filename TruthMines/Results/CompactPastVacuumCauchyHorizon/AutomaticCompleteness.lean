@@ -11,7 +11,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Automatic Geodesic Completeness of Asymptotically Flat Riemannian 3-Manifolds and Flat Euclidean Witness
+# Automatic Geodesic Completeness of Asymptotically Flat Riemannian 3-Manifolds
 
 For any smooth Hausdorff 3-manifold `S` equipped with `E : AsymptoticallyFlatStructure3 S`, every
 smooth positive-definite Riemannian metric `g₃` satisfying the `m = 0` exterior decay bound
@@ -22,8 +22,6 @@ Consequently:
 1. Any `D : VacuumInitialData Vec3 S` satisfying the all-order symbol bounds `end_decay` upgrades
    automatically to `AsymptoticallyFlatVacuumData3 E` (`AsymptoticallyFlatVacuumData3.ofEndDecay`),
    eliminating manual geodesic-ODE completeness proofs across initial-data perturbation families.
-2. Standard Euclidean space `Vec3` (`ℝ³`) carries a canonical one-ended `euclideanAFStructure3`
-   and exact flat vacuum initial data `flatEuclideanVacuumData3 : AsymptoticallyFlatVacuumData3 euclideanAFStructure3`.
 -/
 
 @[expose] public noncomputable section

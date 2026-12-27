@@ -1,46 +1,31 @@
 module
 
-public import TruthMines.Results.CompactPastVacuumCauchyHorizon.InitialPastDichotomy
+public import TruthMines.Results.CompactPastVacuumCauchyHorizon.Statement
+public import TruthMines.Results.CompactPastVacuumCauchyHorizon.MGHDBridge
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.GluedManifold
+public import TruthMines.Core.Geometry.Lorentzian.MGHD.CausalCompactness
+public import TruthMines.Core.Geometry.Lorentzian.MGHD.CausalConvexity
 public import TruthMines.Core.Geometry.Lorentzian.CauchyTime.NonImprisonment
+public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.CompactEndpointGraph
+public import TruthMines.Core.Geometry.Lorentzian.SpacelikeCausalChart
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.VacuumConstraints
 public import TruthMines.Core.Analysis.CompactTests
 public import TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Geometry.Manifold.PartitionOfUnity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Local MGHD Domain-of-Dependence Isometry and Hausdorff Exit-Box Surgery Transfer
+# Two-Piece Smooth Vacuum Spacetime Gluing and Local MGHD Domain-of-Dependence Maximality
 
-Establishes the local Choquet-Bruhat–Geroch domain-of-dependence identification and Hausdorff
-future exit-box attachment theorem across initial-data sets agreeing on a neighborhood of a
-compact initial-past footprint:
-
-1. **Two-Piece Smooth Manifold & Distributional `C⁰ ∩ W^{1,2}_loc` Quotient Gluing (`GlueSpace4`)**:
-   - Quotient manifold `GlueSpace4 e` of two smooth 4-manifolds `M₁, M₂` along a smooth partial
-     diffeomorphism `e : OpenPartialHomeomorph M₁ M₂`, with sequential Hausdorffness criterion
-     `GlueSpace4.t2Space_of_no_unpaired_limit`;
-   - Gluing of continuous Lorentzian metrics `GlueSpace4.gluedContinuousMetric4` and preservation of
-     distributional `W^{1,2}_loc` weak chart derivatives (`GlueSpace4.hasWeakChartDerivativesInL2Loc4`)
-     via `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` and `SmoothPartitionOfUnity`.
-2. **Open Domain-of-Dependence `GHDevelopment` & Local MGHD Isometry
-   (`domainOfDependence4`, `domainOfDependence4_isometric_of_agreeOn`)**:
-   - For any smooth connected nonempty open `U ⊆ S`, `domainOfDependence4 T m U` is open,
-     connected, causally convex, and forms a globally hyperbolic vacuum development of `D|_U`
-     that is maximal whenever `(M, g, T, m)` is maximal;
-   - Consequently, any two maximal developments `(M₁, g₁, T₁, m₁)` and `(M₂, g₂, T₂, m₂)` of
-     vacuum initial data `D₁, D₂` agreeing on `U` have isometric domains of dependence
-     `domainOfDependence4 T₁ m₁ U ≃ domainOfDependence4 T₂ m₂ U` preserving time orientation,
-     slice marking on `U`, and initial causal pasts.
-3. **Hausdorff Exit-Box Surgery Transfer
-   (`transfer_compactInitialPastBox4_of_agreeOn`,
-   `isFutureC0W12LocExtendible4_of_compactInitialPastBox_agreeOn`)**:
-   - Whenever `(M₁, g₁, T₁, m₁)` admits a proper future `C⁰ ∩ W^{1,2}_loc` extension with a
-     `CompactInitialPastBox4` of compact footprint `K ⊆ U` (`IsOpen U`, `IsConnected U`) and
-     `D₂` agrees with `D₁` on `U`, surgically attaching the open coordinate exit box onto `M₂`
-     along the isometric under-graph pullback produces a Hausdorff proper future `C⁰ ∩ W^{1,2}_loc`
-     extension of `(M₂, g₂, T₂, m₂)` carrying a `CompactInitialPastBox4` of the same footprint `K`.
+Provides the smooth two-piece Lorentzian manifold quotient gluing (`GlueSpace4`,
+`gluedLorentzianMetric4`, `gluedTimeOrientation4`, `hasWeakChartDerivativesInL2Loc4_of_smooth`)
+and the local Choquet-Bruhat–Geroch domain-of-dependence maximality theorem
+(`domainOfDependenceGHDevelopment4`, `isMaximalDevelopment_domainOfDependence4`) used to attach
+smooth Ricci-flat Taub–Misner horizon collars directly onto the Maximal Globally Hyperbolic
+Development of any initial data set agreeing with the Misner cylinder on an open core.
 -/
 
 @[expose] public noncomputable section
@@ -50,10 +35,9 @@ set_option maxSynthPendingDepth 3
 
 open Set Filter Topology Bundle MeasureTheory Classical
 open scoped Manifold ContDiff ENNReal NNReal BigOperators
+open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.CompactPastVacuumCauchyHorizon
-
-open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₃" => 𝓘(ℝ, Vec3)
 local notation "I₄" => 𝓘(ℝ, Vec4)
@@ -884,193 +868,6 @@ theorem hasWeakChartDerivativesInL2Loc4_of_smooth
       -∫ y : Vec4, D σ μ ν y * φ y
     rw [h1, h2, hibp]
 
-/-- Pull back a `ContinuousLorentzianMetric4` along a smooth open embedding `φ : N → M_ext`. -/
-def pullbackContinuousMetric4
-    {N M_ext : Type*} [TopologicalSpace N] [Nonempty N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N]
-    [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext)
-    {φ : N → M_ext} (hsm : ContMDiff I₄ I₄ ∞ φ) (hopen : Topology.IsOpenEmbedding φ)
-    (hsm_inv : ContMDiffOn I₄ I₄ ∞ (hopen.toOpenPartialHomeomorph φ).symm
-      (hopen.toOpenPartialHomeomorph φ).target) :
-    ContinuousLorentzianMetric4 N := by
-  let eφ := hopen.toOpenPartialHomeomorph φ
-  have heφ_src : eφ.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ hopen
-  have heφ_tgt : eφ.target = Set.range φ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ hopen
-  have heφ_coe : (eφ : N → M_ext) = φ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ hopen
-  let formN (x : N) : TangentSpace I₄ x →L[ℝ] TangentSpace I₄ x →L[ℝ] ℝ :=
-    let L := mfderiv I₄ I₄ φ x
-    (g_ext.form (φ x)).bilinearComp L L
-  have hbij : ∀ x : N, Function.Bijective (mfderiv I₄ I₄ φ x) := by
-    intro x
-    have hL : (eφ.symm : M_ext → N) ∘ φ =ᶠ[𝓝 x] _root_.id :=
-      Filter.Eventually.of_forall fun z => by
-        change eφ.symm (φ z) = z
-        rw [← heφ_coe]; exact eφ.left_inv (heφ_src ▸ mem_univ z)
-    have md1 := (hsm x).mdifferentiableAt (by simp)
-    have md2 := (hsm_inv.contMDiffAt
-      (eφ.open_target.mem_nhds (heφ_tgt ▸ mem_range_self x))).mdifferentiableAt (by simp)
-    have hinj : Function.Injective (mfderiv I₄ I₄ φ x) := by
-      intro u v huv
-      have h (w : TangentSpace I₄ x) : mfderiv I₄ I₄ eφ.symm (φ x) (mfderiv I₄ I₄ φ x w) = w := by
-        rw [← mfderiv_comp_apply x md2 md1 w, hL.mfderiv_eq (I := I₄) (I' := I₄), mfderiv_id]; rfl
-      rw [← h u, ← h v, huv]
-    have hlin_inj : Function.Injective ((mfderiv I₄ I₄ φ x : Vec4 →L[ℝ] Vec4).toLinearMap) := hinj
-    exact ⟨hinj, LinearMap.injective_iff_surjective.1 hlin_inj⟩
-  have hpull_field : ∀ (c : OpenPartialHomeomorph N Vec4),
-      c ∈ IsManifold.maximalAtlas I₄ ∞ N →
-      ∃ c' : OpenPartialHomeomorph M_ext Vec4,
-        c' ∈ IsManifold.maximalAtlas I₄ ∞ M_ext ∧
-        c'.target = c.target ∧
-        (∀ y ∈ c.target, c'.symm y = φ (c.symm y)) ∧
-        (∀ z ∈ c.source, φ z ∈ c'.source ∧
-          ∀ w : Vec4, mfderiv I₄ I₄ φ z (AtlasChart.field c w z) =
-            AtlasChart.field c' w (φ z)) := by
-    intro c hc
-    let c' : OpenPartialHomeomorph M_ext Vec4 := eφ.symm.trans c
-    have hc' : c' ∈ IsManifold.maximalAtlas I₄ ∞ M_ext := by
-      apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-      · intro q hq
-        exact ((contMDiffAt_of_mem_maximalAtlas hc hq.2).comp q
-          (hsm_inv.contMDiffAt (eφ.open_target.mem_nhds hq.1))).contMDiffWithinAt
-      · intro y hy
-        change ContMDiffWithinAt I₄ I₄ ∞ (eφ ∘ c.symm) c'.target y
-        rw [heφ_coe]
-        exact ((hsm (c.symm y)).comp y
-          (contMDiffAt_symm_of_mem_maximalAtlas hc hy.1)).contMDiffWithinAt
-    have htgt_eq : c'.target = c.target := by
-      ext y
-      change (y ∈ c.target ∧ c.symm y ∈ eφ.symm.target) ↔ y ∈ c.target
-      rw [OpenPartialHomeomorph.symm_target, heφ_src]
-      simp
-    refine ⟨c', hc', htgt_eq, fun y _ => by change eφ (c.symm y) = φ (c.symm y); rw [heφ_coe],
-      fun z hz => ?_⟩
-    have hφz_tgt : φ z ∈ eφ.target := by rw [heφ_tgt]; exact mem_range_self z
-    have hsymm_z : eφ.symm (φ z) = z := by
-      rw [← heφ_coe]; exact eφ.left_inv (heφ_src ▸ mem_univ z)
-    have hφz_src : φ z ∈ c'.source := ⟨hφz_tgt, by simpa [hsymm_z] using hz⟩
-    refine ⟨hφz_src, fun w => ?_⟩
-    have hev : (c' : M_ext → Vec4) ∘ φ =ᶠ[𝓝 z] c := by
-      filter_upwards [c.open_source.mem_nhds hz] with q _
-      change c (eφ.symm (φ q)) = c q
-      have h1 : eφ.symm (φ q) = q := by
-        rw [← heφ_coe]; exact eφ.left_inv (heφ_src ▸ mem_univ q)
-      rw [h1]
-    have hmd_c' := (contMDiffAt_of_mem_maximalAtlas hc' hφz_src).mdifferentiableAt (by simp)
-    have hmd_φ := (hsm z).mdifferentiableAt (by simp)
-    have hch := mfderiv_comp_apply z hmd_c' hmd_φ (AtlasChart.field c w z)
-    have h1 := DFunLike.congr_fun (hev.mfderiv_eq (I := I₄) (I' := I₄)) (AtlasChart.field c w z)
-    have hp_c := AtlasChart.push_field c hc w hz
-    have hp_c' := AtlasChart.push_field c' hc' w hφz_src
-    exact (AtlasChart.deriv_invertible c' hc' hφz_src).injective
-      (hch.symm.trans (h1.trans (hp_c.trans hp_c'.symm)))
-  refine {
-    form := formN
-    continuous_form := bilinearSection_continuous_of_fields4 formN fun c hc x hx u v => by
-      obtain ⟨c', hc', _, _, hspec⟩ := hpull_field c hc
-      have hcont_ext := continuousAt_metricField_pairing4 g_ext hc' (hspec x hx).1 u v
-      refine (hcont_ext.comp (hsm.continuous.continuousAt (x := x))).congr ?_
-      filter_upwards [c.open_source.mem_nhds hx] with z hz
-      dsimp only [Function.comp_apply, formN, ContinuousLinearMap.bilinearComp_apply]
-      rw [(hspec z hz).2 u, (hspec z hz).2 v]
-    symmetric := fun x u v => g_ext.symmetric (φ x) _ _
-    nondegenerate := fun x u₁ u₂ hu => by
-      have hfeq : g_ext.form (φ x) (mfderiv I₄ I₄ φ x u₁) =
-          g_ext.form (φ x) (mfderiv I₄ I₄ φ x u₂) := by
-        ext w
-        obtain ⟨v, rfl⟩ := (hbij x).2 w
-        exact DFunLike.congr_fun hu v
-      exact (hbij x).1 (g_ext.nondegenerate (φ x) hfeq)
-    index_one := fun x => by
-      obtain ⟨t', ht'_neg, ht'_orth⟩ := g_ext.index_one (φ x)
-      obtain ⟨t, rfl⟩ := (hbij x).2 t'
-      refine ⟨t, ht'_neg, fun u hu hne => ?_⟩
-      exact ht'_orth (mfderiv I₄ I₄ φ x u) hu fun h0 =>
-        hne ((hbij x).1 (h0.trans (map_zero _).symm))
-  }
-
-/-- Pulling back a `ContinuousLorentzianMetric4` along a smooth open embedding preserves
-`HasWeakChartDerivativesInL2Loc4`. -/
-theorem hasWeakChartDerivativesInL2Loc4_pullback
-    {N M_ext : Type*} [TopologicalSpace N] [Nonempty N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N]
-    [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext}
-    (hw12 : HasWeakChartDerivativesInL2Loc4 g_ext)
-    {φ : N → M_ext} (hsm : ContMDiff I₄ I₄ ∞ φ) (hopen : Topology.IsOpenEmbedding φ)
-    (hsm_inv : ContMDiffOn I₄ I₄ ∞ (hopen.toOpenPartialHomeomorph φ).symm
-      (hopen.toOpenPartialHomeomorph φ).target) :
-    HasWeakChartDerivativesInL2Loc4 (pullbackContinuousMetric4 g_ext hsm hopen hsm_inv) := by
-  let eφ := hopen.toOpenPartialHomeomorph φ
-  have heφ_src : eφ.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ hopen
-  have heφ_tgt : eφ.target = Set.range φ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ hopen
-  have heφ_coe : (eφ : N → M_ext) = φ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ hopen
-  intro c hc
-  let c' : OpenPartialHomeomorph M_ext Vec4 := eφ.symm.trans c
-  have hc' : c' ∈ IsManifold.maximalAtlas I₄ ∞ M_ext := by
-    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-    · intro q hq
-      exact ((contMDiffAt_of_mem_maximalAtlas hc hq.2).comp q
-        (hsm_inv.contMDiffAt (eφ.open_target.mem_nhds hq.1))).contMDiffWithinAt
-    · intro y hy
-      change ContMDiffWithinAt I₄ I₄ ∞ (eφ ∘ c.symm) c'.target y
-      rw [heφ_coe]
-      exact ((hsm (c.symm y)).comp y
-        (contMDiffAt_symm_of_mem_maximalAtlas hc hy.1)).contMDiffWithinAt
-  have htgt_eq : c'.target = c.target := by
-    ext y
-    change (y ∈ c.target ∧ c.symm y ∈ eφ.symm.target) ↔ y ∈ c.target
-    rw [OpenPartialHomeomorph.symm_target, heφ_src]
-    simp
-  have hcm_eq : ∀ y ∈ c.target, ∀ μ ν : Fin 4,
-      cMetricInChart4 (pullbackContinuousMetric4 g_ext hsm hopen hsm_inv) c y μ ν =
-        cMetricInChart4 g_ext c' y μ ν := by
-    intro y hy μ ν
-    let z := c.symm y
-    have hz : z ∈ c.source := c.map_target hy
-    have hφz_tgt : φ z ∈ eφ.target := by rw [heφ_tgt]; exact mem_range_self z
-    have hsymm_z : eφ.symm (φ z) = z := by
-      rw [← heφ_coe]; exact eφ.left_inv (heφ_src ▸ mem_univ z)
-    have hφz_src : φ z ∈ c'.source := ⟨hφz_tgt, by simpa [hsymm_z] using hz⟩
-    have hsymm_c' : c'.symm y = φ z := by
-      change eφ (c.symm y) = φ z; rw [heφ_coe]
-    have hev : (c' : M_ext → Vec4) ∘ φ =ᶠ[𝓝 z] c := by
-      filter_upwards [c.open_source.mem_nhds hz] with q _
-      change c (eφ.symm (φ q)) = c q
-      have h1 : eφ.symm (φ q) = q := by
-        rw [← heφ_coe]; exact eφ.left_inv (heφ_src ▸ mem_univ q)
-      rw [h1]
-    have hmd_c' := (contMDiffAt_of_mem_maximalAtlas hc' hφz_src).mdifferentiableAt (by simp)
-    have hmd_φ := (hsm z).mdifferentiableAt (by simp)
-    have hpush_eq (w : Vec4) :
-        mfderiv I₄ I₄ φ z (AtlasChart.field c w z) = AtlasChart.field c' w (φ z) := by
-      have hch := mfderiv_comp_apply z hmd_c' hmd_φ (AtlasChart.field c w z)
-      have h1 := DFunLike.congr_fun (hev.mfderiv_eq (I := I₄) (I' := I₄)) (AtlasChart.field c w z)
-      have hp_c := AtlasChart.push_field c hc w hz
-      have hp_c' := AtlasChart.push_field c' hc' w hφz_src
-      exact (AtlasChart.deriv_invertible c' hc' hφz_src).injective
-        (hch.symm.trans (h1.trans (hp_c.trans hp_c'.symm)))
-    dsimp only [cMetricInChart4, pullbackContinuousMetric4, ContinuousLinearMap.bilinearComp_apply]
-    rw [hsymm_c', hpush_eq (basisVec4 μ), hpush_eq (basisVec4 ν)]
-  obtain ⟨D, hD_lp, hD_ibp⟩ := hw12 c' hc'
-  refine ⟨D, fun K hK hK_sub σ μ ν => hD_lp K hK (htgt_eq.symm ▸ hK_sub) σ μ ν,
-    fun φ hφ_cd hφ_supp hφ_ts σ μ ν => ?_⟩
-  have hibp := hD_ibp φ hφ_cd hφ_supp (htgt_eq.symm ▸ hφ_ts) σ μ ν
-  refine Eq.trans ?_ hibp
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-  dsimp only
-  by_cases hy : y ∈ tsupport φ
-  · rw [hcm_eq y (hφ_ts hy) μ ν]
-  · have hd0 : fderiv ℝ φ y (basisVec4 σ) = 0 :=
-      image_eq_zero_of_notMem_tsupport
-        (f := fun z => fderiv ℝ φ z (basisVec4 σ))
-        (fun h => hy (tsupport_fderiv_apply_subset ℝ (basisVec4 σ) h))
-    simp [hd0]
-
 end ContinuousMetricHelpers
 
 namespace GlueSpace4
@@ -1480,433 +1277,629 @@ lemma gluedContinuousMetric4_inr_isometry
       (mfderiv I₄ I₄ e₂.symm (inr e y) (mfderiv I₄ I₄ (inr e) y v)) = g₂.form y u v
     rw [hcancel₂ u, hcancel₂ v, hpt₂]
 
-/-- **Distributional `W^{1,2}_loc` Weak-Derivative Gluing Theorem**:
-If `g₁` and `g₂` both satisfy `HasWeakChartDerivativesInL2Loc4` and agree isometrically along `e`,
-then `gluedContinuousMetric4 e he_sm he_symm_sm g₁ g₂ hiso` satisfies
-`HasWeakChartDerivativesInL2Loc4` across every chart in the maximal smooth atlas of `GlueSpace4 e`. -/
-theorem hasWeakChartDerivativesInL2Loc4
-    (e : OpenPartialHomeomorph M₁ M₂)
-    (he_sm : ContMDiffOn I₄ I₄ ∞ e e.source)
-    (he_symm_sm : ContMDiffOn I₄ I₄ ∞ e.symm e.target)
-    (g₁ : ContinuousLorentzianMetric4 M₁) (g₂ : ContinuousLorentzianMetric4 M₂)
-    (hiso : ∀ x ∈ e.source, ∀ u v : TangentSpace I₄ x,
-      g₂.form (e x) (mfderiv I₄ I₄ e x u) (mfderiv I₄ I₄ e x v) = g₁.form x u v)
-    (hw₁ : HasWeakChartDerivativesInL2Loc4 g₁)
-    (hw₂ : HasWeakChartDerivativesInL2Loc4 g₂) :
-    letI : ChartedSpace Vec4 (GlueSpace4 e) := chartedSpace e
-    letI : IsManifold I₄ ∞ (GlueSpace4 e) := isManifold e he_sm he_symm_sm
-    HasWeakChartDerivativesInL2Loc4 (gluedContinuousMetric4 e he_sm he_symm_sm g₁ g₂ hiso) := by
-  let _ : ChartedSpace Vec4 (GlueSpace4 e) := chartedSpace e
-  let _ : IsManifold I₄ ∞ (GlueSpace4 e) := isManifold e he_sm he_symm_sm
-  let g_gl := gluedContinuousMetric4 e he_sm he_symm_sm g₁ g₂ hiso
-  let e₁ := (inl_isOpenEmbedding e).toOpenPartialHomeomorph (inl e)
-  let e₂ := (inr_isOpenEmbedding e).toOpenPartialHomeomorph (inr e)
-  have he₁_src : e₁.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ (inl_isOpenEmbedding e)
-  have he₁_tgt : e₁.target = Set.range (inl e) :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (inl_isOpenEmbedding e)
-  have he₁_coe : (e₁ : M₁ → GlueSpace4 e) = inl e :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (inl_isOpenEmbedding e)
-  have he₂_src : e₂.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ (inr_isOpenEmbedding e)
-  have he₂_tgt : e₂.target = Set.range (inr e) :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (inr_isOpenEmbedding e)
-  have he₂_coe : (e₂ : M₂ → GlueSpace4 e) = inr e :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (inr_isOpenEmbedding e)
-  have hsm₁ : ContMDiff I₄ I₄ ∞ e₁ := by rw [he₁_coe]; exact inl_contMDiff e he_sm he_symm_sm
-  have hsm₁_inv : ContMDiffOn I₄ I₄ ∞ e₁.symm e₁.target := inl_symm_contMDiffOn e he_sm he_symm_sm
-  have hsm₂ : ContMDiff I₄ I₄ ∞ e₂ := by rw [he₂_coe]; exact inr_contMDiff e he_sm he_symm_sm
-  have hsm₂_inv : ContMDiffOn I₄ I₄ ∞ e₂.symm e₂.target := inr_symm_contMDiffOn e he_sm he_symm_sm
-  intro c hc
-  let c₁ : OpenPartialHomeomorph M₁ Vec4 := e₁.trans c
-  let c₂ : OpenPartialHomeomorph M₂ Vec4 := e₂.trans c
-  have hc₁ : c₁ ∈ IsManifold.maximalAtlas I₄ ∞ M₁ := by
-    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-    · intro z hz
-      exact ((contMDiffAt_of_mem_maximalAtlas hc hz.2).comp z (hsm₁ z)).contMDiffWithinAt
-    · intro v hv
-      exact ((hsm₁_inv.contMDiffAt (e₁.open_target.mem_nhds hv.2)).comp v
-        (contMDiffAt_symm_of_mem_maximalAtlas hc hv.1)).contMDiffWithinAt
-  have hc₂ : c₂ ∈ IsManifold.maximalAtlas I₄ ∞ M₂ := by
-    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-    · intro z hz
-      exact ((contMDiffAt_of_mem_maximalAtlas hc hz.2).comp z (hsm₂ z)).contMDiffWithinAt
-    · intro v hv
-      exact ((hsm₂_inv.contMDiffAt (e₂.open_target.mem_nhds hv.2)).comp v
-        (contMDiffAt_symm_of_mem_maximalAtlas hc hv.1)).contMDiffWithinAt
-  let O₁ : Set Vec4 := c₁.target
-  let O₂ : Set Vec4 := c₂.target
-  have oO₁ : IsOpen O₁ := c₁.open_target
-  have oO₂ : IsOpen O₂ := c₂.open_target
-  have hO₁_eq : O₁ = c.target ∩ c.symm ⁻¹' Set.range (inl e) := by
-    ext y
-    change (y ∈ c.target ∧ c.symm y ∈ e₁.target) ↔ _
-    rw [he₁_tgt]; rfl
-  have hO₂_eq : O₂ = c.target ∩ c.symm ⁻¹' Set.range (inr e) := by
-    ext y
-    change (y ∈ c.target ∧ c.symm y ∈ e₂.target) ↔ _
-    rw [he₂_tgt]; rfl
-  have hO_union : O₁ ∪ O₂ = c.target := by
-    ext y
-    rw [mem_union, hO₁_eq, hO₂_eq]
-    constructor
-    · rintro (⟨hy, _⟩ | ⟨hy, _⟩) <;> exact hy
-    · intro hy
-      rcases (range_inl_union_range_inr e).symm ▸ mem_univ (c.symm y) with h1 | h2
-      · exact Or.inl ⟨hy, h1⟩
-      · exact Or.inr ⟨hy, h2⟩
-  have hcm₁ : ∀ y ∈ O₁, ∀ μ ν : Fin 4,
-      cMetricInChart4 g_gl c y μ ν = cMetricInChart4 g₁ c₁ y μ ν := by
-    intro y hy μ ν
-    have hy' : y ∈ c.target ∧ c.symm y ∈ Set.range (inl e) := by
-      simpa only [hO₁_eq, mem_inter_iff, mem_preimage] using hy
-    obtain ⟨x, hx⟩ := hy'.2
-    have hx_src : x ∈ c₁.source := by
-      rw [OpenPartialHomeomorph.trans_source]
-      exact ⟨by rw [he₁_src]; trivial, by simp only [mem_preimage, he₁_coe, hx]; exact c.map_target hy'.1⟩
-    have hc₁_symm : c₁.symm y = x := by
-      change e₁.symm (c.symm y) = x
-      rw [← hx, ← he₁_coe]; exact e₁.left_inv (he₁_src ▸ mem_univ x)
-    have hpush_x (w : Vec4) :
-        mfderiv I₄ I₄ (inl e) x (AtlasChart.field c₁ w x) = AtlasChart.field c w (c.symm y) := by
-      have hmd_c := (contMDiffAt_of_mem_maximalAtlas hc (hx ▸ c.map_target hy'.1)).mdifferentiableAt (by simp)
-      have hmd_e1 := (hsm₁ x).mdifferentiableAt (by simp)
-      have hch := mfderiv_comp_apply x hmd_c hmd_e1 (AtlasChart.field c₁ w x)
-      have hp1 := AtlasChart.push_field c₁ hc₁ w hx_src
-      have hp := AtlasChart.push_field c hc w (c.map_target hy'.1)
-      have h1 : mfderiv I₄ I₄ c (c.symm y)
-          (mfderiv I₄ I₄ (inl e) x (AtlasChart.field c₁ w x)) = w := by
-        have hcg : ∀ {a b : GlueSpace4 e} (hab : a = b) (v₀ : Vec4),
-            mfderiv I₄ I₄ c a v₀ = mfderiv I₄ I₄ c b v₀ := by rintro _ _ rfl _; rfl
-        rw [← he₁_coe]
-        change mfderiv I₄ I₄ c (c.symm y) (mfderiv I₄ I₄ e₁ x (AtlasChart.field c₁ w x)) = w
-        have he1x : e₁ x = c.symm y := by rw [he₁_coe]; exact hx
-        rw [hcg he1x.symm]
-        exact hch.symm.trans hp1
-      exact (AtlasChart.deriv_invertible c hc (c.map_target hy'.1)).injective (h1.trans hp.symm)
-    dsimp only [cMetricInChart4]
-    rw [hc₁_symm, ← hpush_x (basisVec4 μ), ← hpush_x (basisVec4 ν), ← hx]
-    exact gluedContinuousMetric4_inl_isometry e he_sm he_symm_sm g₁ g₂ hiso x
-      (AtlasChart.field c₁ (basisVec4 μ) x) (AtlasChart.field c₁ (basisVec4 ν) x)
-  have hcm₂ : ∀ y ∈ O₂, ∀ μ ν : Fin 4,
-      cMetricInChart4 g_gl c y μ ν = cMetricInChart4 g₂ c₂ y μ ν := by
-    intro y hy μ ν
-    have hy' : y ∈ c.target ∧ c.symm y ∈ Set.range (inr e) := by
-      simpa only [hO₂_eq, mem_inter_iff, mem_preimage] using hy
-    obtain ⟨z, hz⟩ := hy'.2
-    have hz_src : z ∈ c₂.source := by
-      rw [OpenPartialHomeomorph.trans_source]
-      exact ⟨by rw [he₂_src]; trivial, by simp only [mem_preimage, he₂_coe, hz]; exact c.map_target hy'.1⟩
-    have hc₂_symm : c₂.symm y = z := by
-      change e₂.symm (c.symm y) = z
-      rw [← hz, ← he₂_coe]; exact e₂.left_inv (he₂_src ▸ mem_univ z)
-    have hpush_z (w : Vec4) :
-        mfderiv I₄ I₄ (inr e) z (AtlasChart.field c₂ w z) = AtlasChart.field c w (c.symm y) := by
-      have hmd_c := (contMDiffAt_of_mem_maximalAtlas hc (hz ▸ c.map_target hy'.1)).mdifferentiableAt (by simp)
-      have hmd_e2 := (hsm₂ z).mdifferentiableAt (by simp)
-      have hch := mfderiv_comp_apply z hmd_c hmd_e2 (AtlasChart.field c₂ w z)
-      have hp2 := AtlasChart.push_field c₂ hc₂ w hz_src
-      have hp := AtlasChart.push_field c hc w (c.map_target hy'.1)
-      have h1 : mfderiv I₄ I₄ c (c.symm y)
-          (mfderiv I₄ I₄ (inr e) z (AtlasChart.field c₂ w z)) = w := by
-        have hcg : ∀ {a b : GlueSpace4 e} (hab : a = b) (v₀ : Vec4),
-            mfderiv I₄ I₄ c a v₀ = mfderiv I₄ I₄ c b v₀ := by rintro _ _ rfl _; rfl
-        rw [← he₂_coe]
-        change mfderiv I₄ I₄ c (c.symm y) (mfderiv I₄ I₄ e₂ z (AtlasChart.field c₂ w z)) = w
-        have he2z : e₂ z = c.symm y := by rw [he₂_coe]; exact hz
-        rw [hcg he2z.symm]
-        exact hch.symm.trans hp2
-      exact (AtlasChart.deriv_invertible c hc (c.map_target hy'.1)).injective (h1.trans hp.symm)
-    dsimp only [cMetricInChart4]
-    rw [hc₂_symm, ← hpush_z (basisVec4 μ), ← hpush_z (basisVec4 ν), ← hz]
-    exact gluedContinuousMetric4_inr_isometry e he_sm he_symm_sm g₁ g₂ hiso z
-      (AtlasChart.field c₂ (basisVec4 μ) z) (AtlasChart.field c₂ (basisVec4 ν) z)
-  obtain ⟨D₁, hD₁_lp, hD₁_ibp⟩ := hw₁ c₁ hc₁
-  obtain ⟨D₂, hD₂_lp, hD₂_ibp⟩ := hw₂ c₂ hc₂
-  have hloc_of_lp : ∀ {U : Set Vec4} {f : Vec4 → ℝ}, IsOpen U →
-      (∀ K : Set Vec4, IsCompact K → K ⊆ U → MemLp f 2 (volume.restrict K)) →
-      LocallyIntegrableOn f U := by
-    intro U f oU hlp x hx
-    obtain ⟨r, hr_pos, hr_sub⟩ := Metric.isOpen_iff.1 oU x hx
-    have : IsFiniteMeasure (volume.restrict (Metric.closedBall x (r / 2))) :=
-      ⟨(volume.restrict_apply_univ _).trans_lt (isCompact_closedBall x (r / 2)).measure_lt_top⟩
-    refine ⟨Metric.closedBall x (r / 2),
-      mem_nhdsWithin_of_mem_nhds (Metric.closedBall_mem_nhds x (half_pos hr_pos)),
-      (hlp _ (isCompact_closedBall x (r / 2))
-        ((Metric.closedBall_subset_ball (half_lt_self hr_pos)).trans hr_sub)).integrable
-          (by norm_num)⟩
-  have hae_inter : ∀ σ μ ν : Fin 4,
-      ∀ᵐ y ∂volume, y ∈ O₁ ∩ O₂ → D₁ σ μ ν y - D₂ σ μ ν y = 0 := by
-    intro σ μ ν
-    have ho12 : IsOpen (O₁ ∩ O₂) := oO₁.inter oO₂
-    have hloc12 : LocallyIntegrableOn (fun y => D₁ σ μ ν y - D₂ σ μ ν y) (O₁ ∩ O₂) :=
-      ((hloc_of_lp oO₁ fun K hK hs => hD₁_lp K hK hs σ μ ν).mono_set inter_subset_left).sub
-        ((hloc_of_lp oO₂ fun K hK hs => hD₂_lp K hK hs σ μ ν).mono_set inter_subset_right)
-    refine ho12.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc12 fun φ hφ_cd hφ_supp hφ_ts => ?_
-    have hts1 : tsupport φ ⊆ O₁ := hφ_ts.trans inter_subset_left
-    have hts2 : tsupport φ ⊆ O₂ := hφ_ts.trans inter_subset_right
-    have hibp1 := hD₁_ibp φ hφ_cd hφ_supp hts1 σ μ ν
-    have hibp2 := hD₂_ibp φ hφ_cd hφ_supp hts2 σ μ ν
-    have hlhs_eq : (∫ y : Vec4, cMetricInChart4 g₁ c₁ y μ ν * fderiv ℝ φ y (basisVec4 σ)) =
-        ∫ y : Vec4, cMetricInChart4 g₂ c₂ y μ ν * fderiv ℝ φ y (basisVec4 σ) := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only
-      by_cases hy : y ∈ tsupport φ
-      · rw [← hcm₁ y (hts1 hy) μ ν, hcm₂ y (hts2 hy) μ ν]
-      · have hd0 : fderiv ℝ φ y (basisVec4 σ) = 0 :=
-          image_eq_zero_of_notMem_tsupport
-            (f := fun z => fderiv ℝ φ z (basisVec4 σ))
-            (fun h => hy (tsupport_fderiv_apply_subset ℝ (basisVec4 σ) h))
-        simp [hd0]
-    have hint1 : Integrable (fun y => φ y • D₁ σ μ ν y) :=
-      integrable_compactSupport_mul_on_open4
-        (hloc_of_lp oO₁ fun K hK hs => hD₁_lp K hK hs σ μ ν) hφ_cd.continuous hφ_supp hts1
-    have hint2 : Integrable (fun y => φ y • D₂ σ μ ν y) :=
-      integrable_compactSupport_mul_on_open4
-        (hloc_of_lp oO₂ fun K hK hs => hD₂_lp K hK hs σ μ ν) hφ_cd.continuous hφ_supp hts2
-    have hsub_int : (∫ y : Vec4, φ y • (D₁ σ μ ν y - D₂ σ μ ν y)) =
-        (∫ y : Vec4, D₁ σ μ ν y * φ y) - (∫ y : Vec4, D₂ σ μ ν y * φ y) := by
-      have hcongr : (fun y : Vec4 => φ y • (D₁ σ μ ν y - D₂ σ μ ν y)) =
-          (fun y : Vec4 => φ y • D₁ σ μ ν y - φ y • D₂ σ μ ν y) :=
-        funext fun y => smul_sub (φ y) (D₁ σ μ ν y) (D₂ σ μ ν y)
-      rw [hcongr, integral_sub hint1 hint2]
-      have hc1 : (∫ y : Vec4, φ y • D₁ σ μ ν y) = ∫ y : Vec4, D₁ σ μ ν y * φ y :=
-        integral_congr_ae (Filter.Eventually.of_forall fun y => by simp [smul_eq_mul, mul_comm])
-      have hc2 : (∫ y : Vec4, φ y • D₂ σ μ ν y) = ∫ y : Vec4, D₂ σ μ ν y * φ y :=
-        integral_congr_ae (Filter.Eventually.of_forall fun y => by simp [smul_eq_mul, mul_comm])
-      rw [hc1, hc2]
-    linarith [hsub_int, hibp1, hibp2, hlhs_eq]
-  let D : Fin 4 → Fin 4 → Fin 4 → Vec4 → ℝ := fun σ μ ν y =>
-    if y ∈ O₁ then D₁ σ μ ν y else D₂ σ μ ν y
-  have hae_O₂ : ∀ σ μ ν : Fin 4, ∀ᵐ y ∂volume, y ∈ O₂ → D σ μ ν y = D₂ σ μ ν y := by
-    intro σ μ ν
-    filter_upwards [hae_inter σ μ ν] with y hy hy₂
-    dsimp only [D]
-    by_cases hy₁ : y ∈ O₁
-    · rw [ite_eq_left hy₁]
-      exact sub_eq_zero.1 (hy ⟨hy₁, hy₂⟩)
-    · rw [ite_eq_right hy₁]
-  refine ⟨D, fun K hK hK_sub σ μ ν => ?_, fun φ hφ_cd hφ_supp hφ_ts σ μ ν => ?_⟩
-  · let Vcov : Bool → Set Vec4 := fun b => if b then O₂ else O₁ ∪ Kᶜ
-    have hoV : ∀ b : Bool, IsOpen (Vcov b) := fun b => by
-      cases b
-      · exact oO₁.union hK.isClosed.isOpen_compl
-      · exact oO₂
-    have hcov_univ : (Set.univ : Set Vec4) ⊆ ⋃ b : Bool, Vcov b := by
-      intro y _
-      rw [mem_iUnion]
-      by_cases hyK : y ∈ K
-      · rcases hO_union ▸ hK_sub hyK with hy1 | hy2
-        · exact ⟨false, Or.inl hy1⟩
-        · exact ⟨true, hy2⟩
-      · exact ⟨false, Or.inr hyK⟩
-    obtain ⟨ρ, hρ_sub⟩ := SmoothPartitionOfUnity.exists_isSubordinate I₄
-      isClosed_univ Vcov hoV hcov_univ
-    let K₁ : Set Vec4 := K ∩ tsupport (ρ false)
-    let K₂ : Set Vec4 := K ∩ tsupport (ρ true)
-    have hK₁_cpt : IsCompact K₁ := hK.inter_right (isClosed_tsupport _)
-    have hK₂_cpt : IsCompact K₂ := hK.inter_right (isClosed_tsupport _)
-    have hK₁_sub : K₁ ⊆ O₁ := by
-      rintro y ⟨hyK, hyρ⟩
-      rcases hρ_sub false hyρ with hy1 | hnotK
-      · exact hy1
-      · exact False.elim (hnotK hyK)
-    have hK₂_sub : K₂ ⊆ O₂ := fun y ⟨_, hyρ⟩ => hρ_sub true hyρ
-    have hlp₁ : MemLp (fun y => ρ false y * D σ μ ν y) 2 (volume.restrict K) := by
-      have h0 : MemLp (D₁ σ μ ν) 2 (volume.restrict K₁) := hD₁_lp K₁ hK₁_cpt hK₁_sub σ μ ν
-      have h0_K : MemLp (K₁.indicator (D₁ σ μ ν)) 2 (volume.restrict K) := by
-        rw [memLp_indicator_iff_restrict
-          (hK₁_cpt.measurableSet.nullMeasurableSet : NullMeasurableSet K₁ (volume.restrict K)),
-          Measure.restrict_restrict hK₁_cpt.measurableSet,
-          inter_eq_left.2 inter_subset_left]
-        exact h0
-      have hρ_meas : AEStronglyMeasurable (ρ false) (volume.restrict K) :=
-        (ρ false).contMDiff.continuous.aestronglyMeasurable
-      have hprod_lp : MemLp (fun y => ρ false y * K₁.indicator (D₁ σ μ ν) y) 2
-          (volume.restrict K) := by
-        refine h0_K.mono (hρ_meas.mul h0_K.aestronglyMeasurable)
-          (Filter.Eventually.of_forall fun y => ?_)
-        rw [norm_mul, Real.norm_eq_abs (ρ false y), abs_of_nonneg (ρ.nonneg false y)]
-        exact mul_le_of_le_one_left (norm_nonneg _) (ρ.le_one false y)
-      refine hprod_lp.ae_eq ((ae_restrict_iff' hK.measurableSet).2
-        (Filter.Eventually.of_forall fun y hyK => ?_))
-      dsimp only [D]
-      by_cases hyρ : y ∈ tsupport (ρ false)
-      · have hyK₁ : y ∈ K₁ := ⟨hyK, hyρ⟩
-        have hy1 : y ∈ O₁ := hK₁_sub hyK₁
-        rw [Set.indicator_of_mem hyK₁, ite_eq_left hy1]
-      · rw [image_eq_zero_of_notMem_tsupport hyρ, zero_mul, zero_mul]
-    have hlp₂ : MemLp (fun y => ρ true y * D σ μ ν y) 2 (volume.restrict K) := by
-      have h0 : MemLp (D₂ σ μ ν) 2 (volume.restrict K₂) := hD₂_lp K₂ hK₂_cpt hK₂_sub σ μ ν
-      have h0_K : MemLp (K₂.indicator (D₂ σ μ ν)) 2 (volume.restrict K) := by
-        rw [memLp_indicator_iff_restrict
-          (hK₂_cpt.measurableSet.nullMeasurableSet : NullMeasurableSet K₂ (volume.restrict K)),
-          Measure.restrict_restrict hK₂_cpt.measurableSet,
-          inter_eq_left.2 inter_subset_left]
-        exact h0
-      have hρ_meas : AEStronglyMeasurable (ρ true) (volume.restrict K) :=
-        (ρ true).contMDiff.continuous.aestronglyMeasurable
-      have hprod_lp : MemLp (fun y => ρ true y * K₂.indicator (D₂ σ μ ν) y) 2
-          (volume.restrict K) := by
-        refine h0_K.mono (hρ_meas.mul h0_K.aestronglyMeasurable)
-          (Filter.Eventually.of_forall fun y => ?_)
-        rw [norm_mul, Real.norm_eq_abs (ρ true y), abs_of_nonneg (ρ.nonneg true y)]
-        exact mul_le_of_le_one_left (norm_nonneg _) (ρ.le_one true y)
-      refine hprod_lp.ae_eq ((ae_restrict_iff' hK.measurableSet).2
-        ((hae_O₂ σ μ ν).mono fun y hy hyK => ?_))
-      dsimp only
-      by_cases hyρ : y ∈ tsupport (ρ true)
-      · have hyK₂ : y ∈ K₂ := ⟨hyK, hyρ⟩
-        have hy2 : y ∈ O₂ := hK₂_sub hyK₂
-        rw [Set.indicator_of_mem hyK₂, hy hy2]
-      · rw [image_eq_zero_of_notMem_tsupport hyρ, zero_mul, zero_mul]
-    refine (hlp₁.add hlp₂).ae_eq (Filter.Eventually.of_forall fun y => ?_)
-    dsimp only [Pi.add_apply]
-    rw [← add_mul]
-    have hsum : ρ false y + ρ true y = 1 := by
-      have hs := ρ.sum_eq_one (mem_univ y)
-      rw [finsum_eq_sum_of_fintype, Fintype.sum_bool, add_comm] at hs
-      exact hs
-    rw [hsum, one_mul]
-  · let Vcov : Bool → Set Vec4 := fun b => if b then O₂ else O₁ ∪ (tsupport φ)ᶜ
-    have hoV : ∀ b : Bool, IsOpen (Vcov b) := fun b => by
-      cases b
-      · exact oO₁.union (isClosed_tsupport φ).isOpen_compl
-      · exact oO₂
-    have hcov_univ : (Set.univ : Set Vec4) ⊆ ⋃ b : Bool, Vcov b := by
-      intro y _
-      rw [mem_iUnion]
-      by_cases hyφ : y ∈ tsupport φ
-      · rcases hO_union ▸ hφ_ts hyφ with hy1 | hy2
-        · exact ⟨false, Or.inl hy1⟩
-        · exact ⟨true, hy2⟩
-      · exact ⟨false, Or.inr hyφ⟩
-    obtain ⟨ρ, hρ_sub⟩ := SmoothPartitionOfUnity.exists_isSubordinate I₄
-      isClosed_univ Vcov hoV hcov_univ
-    let φ₁ : Vec4 → ℝ := fun y => ρ false y * φ y
-    let φ₂ : Vec4 → ℝ := fun y => ρ true y * φ y
-    have hφ₁_cd : ContDiff ℝ ∞ φ₁ := (ρ false).contMDiff.contDiff.mul hφ_cd
-    have hφ₂_cd : ContDiff ℝ ∞ φ₂ := (ρ true).contMDiff.contDiff.mul hφ_cd
-    have hφ₁_supp : HasCompactSupport φ₁ := hφ_supp.mul_left
-    have hφ₂_supp : HasCompactSupport φ₂ := hφ_supp.mul_left
-    have hφ₁_ts : tsupport φ₁ ⊆ O₁ := by
-      intro y hy
-      have hy_ρ : y ∈ tsupport (ρ false) := tsupport_mul_subset_left hy
-      have hy_φ : y ∈ tsupport φ := tsupport_mul_subset_right hy
-      rcases hρ_sub false hy_ρ with hy₁ | hy_not
-      · exact hy₁
-      · exact False.elim (hy_not hy_φ)
-    have hφ₂_ts : tsupport φ₂ ⊆ O₂ :=
-      (tsupport_mul_subset_left (f := ρ true) (g := φ)).trans (hρ_sub true)
-    have hφ_sum : ∀ y : Vec4, φ₁ y + φ₂ y = φ y := by
-      intro y
-      dsimp only [φ₁, φ₂]
-      rw [← add_mul]
-      have hsum : ρ false y + ρ true y = 1 := by
-        have hs := ρ.sum_eq_one (mem_univ y)
-        rw [finsum_eq_sum_of_fintype, Fintype.sum_bool, add_comm] at hs
-        exact hs
-      rw [hsum, one_mul]
-    have hφ_eq_fn : φ = φ₁ + φ₂ := funext fun y => (hφ_sum y).symm
-    have hdφ_sum : ∀ y : Vec4,
-        fderiv ℝ φ y (basisVec4 σ) =
-          fderiv ℝ φ₁ y (basisVec4 σ) + fderiv ℝ φ₂ y (basisVec4 σ) := by
-      intro y
-      have hd₁ := (hφ₁_cd.differentiable (by simp) y).hasFDerivAt
-      have hd₂ := (hφ₂_cd.differentiable (by simp) y).hasFDerivAt
-      rw [hφ_eq_fn, (hd₁.add hd₂).fderiv]
-      rfl
-    have hibp₁ := hD₁_ibp φ₁ hφ₁_cd hφ₁_supp hφ₁_ts σ μ ν
-    have hibp₂ := hD₂_ibp φ₂ hφ₂_cd hφ₂_supp hφ₂_ts σ μ ν
-    have hlhs₁ : (∫ y : Vec4, cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₁ y (basisVec4 σ)) =
-        ∫ y : Vec4, cMetricInChart4 g₁ c₁ y μ ν * fderiv ℝ φ₁ y (basisVec4 σ) := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only
-      by_cases hy : y ∈ tsupport φ₁
-      · rw [hcm₁ y (hφ₁_ts hy) μ ν]
-      · have hd0 : fderiv ℝ φ₁ y (basisVec4 σ) = 0 :=
-          image_eq_zero_of_notMem_tsupport
-            (f := fun z => fderiv ℝ φ₁ z (basisVec4 σ))
-            (fun h => hy (tsupport_fderiv_apply_subset ℝ (basisVec4 σ) h))
-        simp [hd0]
-    have hlhs₂ : (∫ y : Vec4, cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₂ y (basisVec4 σ)) =
-        ∫ y : Vec4, cMetricInChart4 g₂ c₂ y μ ν * fderiv ℝ φ₂ y (basisVec4 σ) := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only
-      by_cases hy : y ∈ tsupport φ₂
-      · rw [hcm₂ y (hφ₂_ts hy) μ ν]
-      · have hd0 : fderiv ℝ φ₂ y (basisVec4 σ) = 0 :=
-          image_eq_zero_of_notMem_tsupport
-            (f := fun z => fderiv ℝ φ₂ z (basisVec4 σ))
-            (fun h => hy (tsupport_fderiv_apply_subset ℝ (basisVec4 σ) h))
-        simp [hd0]
-    have hrhs₁ : (∫ y : Vec4, D σ μ ν y * φ₁ y) = ∫ y : Vec4, D₁ σ μ ν y * φ₁ y := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only [D]
-      by_cases hy : y ∈ tsupport φ₁
-      · rw [ite_eq_left (hφ₁_ts hy)]
-      · rw [image_eq_zero_of_notMem_tsupport hy, mul_zero, mul_zero]
-    have hrhs₂ : (∫ y : Vec4, D σ μ ν y * φ₂ y) = ∫ y : Vec4, D₂ σ μ ν y * φ₂ y := by
-      refine integral_congr_ae ((hae_O₂ σ μ ν).mono fun y hy => ?_)
-      dsimp only
-      by_cases hy_ts : y ∈ tsupport φ₂
-      · rw [hy (hφ₂_ts hy_ts)]
-      · rw [image_eq_zero_of_notMem_tsupport hy_ts, mul_zero, mul_zero]
-    have hcm_loc : LocallyIntegrableOn (fun y => cMetricInChart4 g_gl c y μ ν) c.target := by
-      have hcontOn : ContinuousOn (fun y => cMetricInChart4 g_gl c y μ ν) c.target :=
-        ExtCausalPiece4.cMetricInChart4_continuousOn_target hc μ ν
-      exact hcontOn.locallyIntegrableOn c.open_target.measurableSet
-    have hint_lhs₁ : Integrable (fun y => cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₁ y (basisVec4 σ)) := by
-      have hd₁_cont : Continuous (fun y => fderiv ℝ φ₁ y (basisVec4 σ)) :=
-        (hφ₁_cd.fderiv_right (m := 0) (by simp)).continuous.clm_apply continuous_const
-      have hd₁_supp : HasCompactSupport (fun y => fderiv ℝ φ₁ y (basisVec4 σ)) :=
-        (hφ₁_supp.fderiv ℝ).comp_left (g := fun L : Vec4 →L[ℝ] ℝ => L (basisVec4 σ)) rfl
-      have hd₁_ts : tsupport (fun y => fderiv ℝ φ₁ y (basisVec4 σ)) ⊆ c.target :=
-        (tsupport_fderiv_apply_subset ℝ (basisVec4 σ)).trans (hφ₁_ts.trans (hO_union ▸ subset_union_left))
-      exact (integrable_compactSupport_mul_on_open4 hcm_loc hd₁_cont hd₁_supp hd₁_ts).congr
-        (Filter.Eventually.of_forall fun y => by simp [smul_eq_mul, mul_comm])
-    have hint_lhs₂ : Integrable (fun y => cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₂ y (basisVec4 σ)) := by
-      have hd₂_cont : Continuous (fun y => fderiv ℝ φ₂ y (basisVec4 σ)) :=
-        (hφ₂_cd.fderiv_right (m := 0) (by simp)).continuous.clm_apply continuous_const
-      have hd₂_supp : HasCompactSupport (fun y => fderiv ℝ φ₂ y (basisVec4 σ)) :=
-        (hφ₂_supp.fderiv ℝ).comp_left (g := fun L : Vec4 →L[ℝ] ℝ => L (basisVec4 σ)) rfl
-      have hd₂_ts : tsupport (fun y => fderiv ℝ φ₂ y (basisVec4 σ)) ⊆ c.target :=
-        (tsupport_fderiv_apply_subset ℝ (basisVec4 σ)).trans (hφ₂_ts.trans (hO_union ▸ subset_union_right))
-      exact (integrable_compactSupport_mul_on_open4 hcm_loc hd₂_cont hd₂_supp hd₂_ts).congr
-        (Filter.Eventually.of_forall fun y => by simp [smul_eq_mul, mul_comm])
-    have hint_rhs₁ : Integrable (fun y => D σ μ ν y * φ₁ y) := by
-      have hloc₁ := hloc_of_lp oO₁ (fun K hK hsub => hD₁_lp K hK hsub σ μ ν)
-      exact (integrable_compactSupport_mul_on_open4 hloc₁ hφ₁_cd.continuous hφ₁_supp hφ₁_ts).congr
-        (Filter.Eventually.of_forall fun y => by
-          dsimp only [D, smul_eq_mul]
-          by_cases hy : y ∈ tsupport φ₁
-          · rw [ite_eq_left (hφ₁_ts hy), mul_comm]
-          · rw [image_eq_zero_of_notMem_tsupport hy, mul_zero, zero_mul])
-    have hint_rhs₂ : Integrable (fun y => D σ μ ν y * φ₂ y) := by
-      have hloc₂ := hloc_of_lp oO₂ (fun K hK hsub => hD₂_lp K hK hsub σ μ ν)
-      exact (integrable_compactSupport_mul_on_open4 hloc₂ hφ₂_cd.continuous hφ₂_supp hφ₂_ts).congr
-        ((hae_O₂ σ μ ν).mono fun y hy => by
-          dsimp only [smul_eq_mul]
-          by_cases hy_ts : y ∈ tsupport φ₂
-          · rw [hy (hφ₂_ts hy_ts), mul_comm]
-          · rw [image_eq_zero_of_notMem_tsupport hy_ts, mul_zero, zero_mul])
-    have hlhs_add : (∫ y : Vec4, cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ y (basisVec4 σ)) =
-        (∫ y : Vec4, cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₁ y (basisVec4 σ)) +
-        (∫ y : Vec4, cMetricInChart4 g_gl c y μ ν * fderiv ℝ φ₂ y (basisVec4 σ)) := by
-      rw [← integral_add hint_lhs₁ hint_lhs₂]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only
-      rw [hdφ_sum y, mul_add]
-    have hrhs_add : (∫ y : Vec4, D σ μ ν y * φ y) =
-        (∫ y : Vec4, D σ μ ν y * φ₁ y) + (∫ y : Vec4, D σ μ ν y * φ₂ y) := by
-      rw [← integral_add hint_rhs₁ hint_rhs₂]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-      dsimp only
-      rw [← hφ_sum y, mul_add]
-    linarith [hlhs_add, hrhs_add, hlhs₁, hlhs₂, hrhs₁, hrhs₂, hibp₁, hibp₂]
-
 end GluedContinuousMetric
 end GlueSpace4
+
+/-! ### 1. Initial Causal Past & Future Footprints, Acausality, and Closed-Limit Observation -/
+
+/-- Initial causal past footprint `{s ∈ S : m(s) ∈ J⁻_T(q)}` on the initial 3-manifold `S`
+of an event `q : M`. -/
+def initialPast3 {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} (T : TimeOrientation g) (m : SpacelikeMarking g Vec3 S)
+    (q : M) : Set S :=
+  {s : S | T.Causal (m.map s) q}
+
+/-- Initial causal future footprint `{s ∈ S : m(s) ∈ J⁺_T(q)}` on `S` of an event `q : M`. -/
+def initialFuture3 {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} (T : TimeOrientation g) (m : SpacelikeMarking g Vec3 S)
+    (q : M) : Set S :=
+  {s : S | T.Causal q (m.map s)}
+
+lemma initialPast3_reverseTime
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} (T : TimeOrientation g) (m : SpacelikeMarking g Vec3 S)
+    (q : M) :
+    initialPast3 (MGHD.reverseTime T) m q = initialFuture3 T m q := by
+  ext s
+  exact MGHD.reverseTime_causal T
+
+lemma initialPast3_preimage_eq
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} (T : TimeOrientation g) (m : SpacelikeMarking g Vec3 S)
+    (q : M) :
+    initialPast3 T m q = m.map ⁻¹' (T.causalPast {q} ∩ Set.range m.map) := by
+  ext s
+  constructor
+  · intro hs
+    exact ⟨⟨q, rfl, hs⟩, mem_range_self s⟩
+  · rintro ⟨⟨_, rfl, hs⟩, _⟩
+    exact hs
+
+lemma initialPast3_mono
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    {p q : M} (hpq : T.Causal p q) :
+    initialPast3 T m p ⊆ initialPast3 T m q :=
+  fun _ hs => hs.trans hpq
+
+lemma initialFuture3_mono
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    {p q : M} (hpq : T.Causal p q) :
+    initialFuture3 T m q ⊆ initialFuture3 T m p :=
+  fun _ hs => hpq.trans hs
+
+lemma initialPast3_nonempty_of_mem_causalFuture
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    {q : M} (hq : q ∈ T.causalFuture (Set.range m.map)) :
+    (initialPast3 T m q).Nonempty := by
+  rcases hq with ⟨_, ⟨s, rfl⟩, hsq⟩
+  exact ⟨s, hsq⟩
+
+/-- Any single smooth future-causal curve piece starting on the marked spacelike hypersurface
+`m.map s` enters `I⁺_T(range m.map)` at its endpoint. -/
+private lemma causalPiece_from_marking_mem_chronologicalFuture
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (hfut_norm : ∀ s : S, g.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
+    (s : S) {q : M} (c : SmoothCurvePiece I₄ (m.map s) q) (hc : c.IsFutureCausal T) :
+    q ∈ T.chronologicalFuture (Set.range m.map) := by
+  have hdim : Module.finrank ℝ (ℝ × Vec3) = Module.finrank ℝ Vec4 := by
+    simp [Module.finrank_prod]
+  let u := chartAt Vec3 s
+  have hu : u ∈ IsManifold.maximalAtlas I₃ ∞ S := IsManifold.chart_mem_maximalAtlas s
+  have hs_u : s ∈ u.source := mem_chart_source Vec3 s
+  obtain ⟨e, D_set, hd_s, hnorm⟩ := m.exists_normalCoordinatesOn hdim u hu hs_u
+  obtain ⟨O_set, hO_open, hms_O, _, hmark, hnorm_O⟩ := hnorm.marked_patch hs_u hd_s
+  obtain ⟨_, ey, hsl, _⟩ := hnorm.slice (u s) hd_s
+  have hsl_eq : e.symm (0, u s) = m.map s :=
+    hsl.trans (congrArg m.map (u.left_inv hs_u))
+  have hms_esrc : m.map s ∈ e.source := hsl_eq ▸ e.map_target ey
+  have he_ms : e (m.map s) = (0, u s) := by rw [← hsl_eq, e.right_inv ey]
+  have hde : e.MDifferentiable I₄ 𝓘(ℝ, ℝ × Vec3) :=
+    ⟨hnorm.smooth.mdifferentiableOn (by simp), hnorm.inverse.mdifferentiableOn (by simp)⟩
+  have hc_st : c.curve c.start = m.map s := c.start_eq
+  let w0 : Vec4 := curveVelocity (I := I₄) c.curve c.start
+  have hw0_fc : g.FutureCausalAt (T.field (m.map s)) w0 ∧ w0 ≠ 0 := by
+    have h1 : g.FutureCausalAt (T.field (c.curve c.start)) w0 ∧ w0 ≠ 0 :=
+      hc c.start ⟨le_rfl, c.ordered.le⟩
+    rwa [hc_st] at h1
+  let v0 : ℝ × Vec3 := mfderiv I₄ 𝓘(ℝ, ℝ × Vec3) e (m.map s) w0
+  have hv0_nz : v0 ≠ 0 := fun hz =>
+    hw0_fc.2 ((hde.mfderiv_injective hms_esrc) (hz.trans (map_zero _).symm))
+  have hcancel : mfderiv 𝓘(ℝ, ℝ × Vec3) I₄ e.symm (0, u s) v0 = w0 := by
+    have h1 : mfderiv 𝓘(ℝ, ℝ × Vec3) I₄ e.symm (e (m.map s)) v0 = w0 :=
+      (hde.mfderiv hms_esrc).left_inv w0
+    rwa [he_ms] at h1
+  have hv0_pos : 0 < v0.1 := by
+    refine hnorm.future_time T hfut_norm hd_s v0 hv0_nz ?_
+    rw [hcancel]
+    exact (congrArg (fun p : M => g.FutureCausalAt (T.field p) w0) hsl_eq.symm).mp
+      hw0_fc.1
+  -- Vertical coordinate curve `(τ, x) ↦ e.symm (τ, x)` is strictly future-timelike near `(0, u s)`
+  let vertVec : (z : ℝ × Vec3) → TangentSpace I₄ (e.symm z) := fun z =>
+    mfderiv 𝓘(ℝ, ℝ × Vec3) I₄ e.symm z ((1 : ℝ), (0 : Vec3))
+  have hvert_cont : ContinuousAt (fun z : ℝ × Vec3 =>
+      (g.form (e.symm z) (vertVec z) (vertVec z),
+       g.form (e.symm z) (T.field (e.symm z)) (vertVec z))) (0, u s) := by
+    let b : e.target → M := fun z => e.symm z.1
+    have cb : Continuous b := e.continuousOn_symm.domRestrict
+    have cv : Continuous (fun z : e.target => TotalSpace.mk' Vec4 (b z) (vertVec z.1)) :=
+      continuous_iff_continuousAt.2 fun z => by
+        have hsymm_z : ContMDiffAt 𝓘(ℝ, ℝ × Vec3) I₄ ∞ e.symm z.1 :=
+          hnorm.inverse.contMDiffAt (e.open_target.mem_nhds z.2)
+        have htm_z : ContMDiffAt (𝓘(ℝ, ℝ × Vec3)).tangent (I₄).tangent ∞
+            (tangentMap 𝓘(ℝ, ℝ × Vec3) I₄ e.symm)
+            (TotalSpace.mk' (ℝ × Vec3) (E := TangentSpace 𝓘(ℝ, ℝ × Vec3))
+              z.1 ((1 : ℝ), (0 : Vec3))) :=
+          hsymm_z.contMDiffAt_tangentMap (by simp)
+        have hsec_z : ContMDiffAt 𝓘(ℝ, ℝ × Vec3) (𝓘(ℝ, ℝ × Vec3)).tangent ∞
+            (fun z' : ℝ × Vec3 => TotalSpace.mk' (ℝ × Vec3) (E := TangentSpace 𝓘(ℝ, ℝ × Vec3))
+              z' ((1 : ℝ), (0 : Vec3))) z.1 :=
+          (Bundle.contMDiffAt_section z.1).mpr (by
+            simpa using (contMDiffAt_const (c := ((1 : ℝ), (0 : Vec3)))))
+        have htan_z : ContinuousAt
+            (fun z' : ℝ × Vec3 => TotalSpace.mk' Vec4 (e.symm z') (vertVec z')) z.1 :=
+          (htm_z.comp z.1 hsec_z).continuousAt
+        exact htan_z.comp continuousAt_subtype_val
+    have hp1 : Continuous (fun z : e.target => g.form (b z) (vertVec z.1) (vertVec z.1)) :=
+      g.toPseudoRiemannianMetric.continuous_pair cb cv cv
+    have hp2 : Continuous (fun z : e.target => g.form (b z) (T.field (b z)) (vertVec z.1)) :=
+      g.toPseudoRiemannianMetric.continuous_pair cb (T.continuous.comp cb) cv
+    have hcontOn : ContinuousOn (fun z : ℝ × Vec3 =>
+        (g.form (e.symm z) (vertVec z) (vertVec z),
+         g.form (e.symm z) (T.field (e.symm z)) (vertVec z))) e.target :=
+      continuousOn_iff_continuous_domRestrict.2 (hp1.prodMk hp2)
+    exact hcontOn.continuousAt (e.open_target.mem_nhds ey)
+  have hvert_at0 : (vertVec (0, u s) : Vec4) = (m.normal s : Vec4) := by
+    have h1 := (hnorm_O s hms_O).2
+    rwa [he_ms] at h1
+  have hpair0 : g.form (e.symm (0, u s)) (vertVec (0, u s)) (vertVec (0, u s)) < 0 ∧
+      g.form (e.symm (0, u s)) (T.field (e.symm (0, u s))) (vertVec (0, u s)) < 0 := by
+    have h1 : g.form (e.symm (0, u s)) (vertVec (0, u s)) (vertVec (0, u s)) =
+        g.form (m.map s) (m.normal s) (m.normal s) := by
+      rw [hvert_at0, hsl_eq]
+    have h2 : g.form (e.symm (0, u s)) (T.field (e.symm (0, u s))) (vertVec (0, u s)) =
+        g.form (m.map s) (T.field (m.map s)) (m.normal s) := by
+      rw [hvert_at0, hsl_eq]
+    exact ⟨h1.trans_lt ((m.unit s).trans_lt (by norm_num)), h2.trans_lt (hfut_norm s)⟩
+  let W_good : Set (ℝ × Vec3) :=
+    e.target ∩ (e.symm ⁻¹' O_set) ∩
+      {z : ℝ × Vec3 | g.form (e.symm z) (vertVec z) (vertVec z) < 0 ∧
+        g.form (e.symm z) (T.field (e.symm z)) (vertVec z) < 0}
+  have hW_nhds : W_good ∈ 𝓝 ((0 : ℝ), u s) := by
+    have h1 : e.target ∩ (e.symm ⁻¹' O_set) ∈ 𝓝 ((0 : ℝ), u s) :=
+      Filter.inter_mem (e.open_target.mem_nhds ey)
+        ((e.continuousOn_symm.continuousAt (e.open_target.mem_nhds ey)).preimage_mem_nhds
+          (hO_open.mem_nhds (hsl_eq.symm ▸ hms_O)))
+    have h2 : {z : ℝ × Vec3 | g.form (e.symm z) (vertVec z) (vertVec z) < 0 ∧
+        g.form (e.symm z) (T.field (e.symm z)) (vertVec z) < 0} ∈ 𝓝 ((0 : ℝ), u s) :=
+      hvert_cont.preimage_mem_nhds ((isOpen_Iio.prod isOpen_Iio).mem_nhds hpair0)
+    exact Filter.inter_mem h1 h2
+  obtain ⟨r_b, hr_b_pos, hball_W⟩ := Metric.mem_nhds_iff.mp hW_nhds
+  -- Evaluate `t ↦ (e (c.curve t)).1` near `c.start`
+  have hc_cont_st : ContinuousWithinAt c.curve (Icc c.start c.finish) c.start :=
+    (c.smooth c.start ⟨le_rfl, c.ordered.le⟩).continuousAt.continuousWithinAt
+  have he_sm_st : ContMDiffAt I₄ 𝓘(ℝ, ℝ × Vec3) ∞ e (c.curve c.start) :=
+    hc_st.symm ▸ hnorm.smooth.contMDiffAt (e.open_source.mem_nhds hms_esrc)
+  have hc_sm_st : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ c.curve c.start :=
+    c.smooth c.start ⟨le_rfl, c.ordered.le⟩
+  have hderiv_f : HasDerivAt (fun t : ℝ => (e (c.curve t)).1) v0.1 c.start := by
+    have hcomp_mf := mfderiv_comp_apply c.start
+      (he_sm_st.mdifferentiableAt (by simp)) (hc_sm_st.mdifferentiableAt (by simp)) (1 : ℝ)
+    have hcomp_sm : ContDiffAt ℝ ∞ (fun t : ℝ => e (c.curve t)) c.start :=
+      (he_sm_st.comp c.start hc_sm_st).contDiffAt
+    have hfd_fderiv : HasFDerivAt (fun t : ℝ => e (c.curve t))
+        (fderiv ℝ (fun t : ℝ => e (c.curve t)) c.start) c.start :=
+      (hcomp_sm.differentiableAt (by simp)).hasFDerivAt
+    have hfderiv_one : fderiv ℝ (fun t : ℝ => e (c.curve t)) c.start 1 = v0 := by
+      have hmf_eq : fderiv ℝ (fun t : ℝ => e (c.curve t)) c.start 1 =
+          mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) (e ∘ c.curve) c.start (1 : ℝ) := by
+        rw [mfderiv_eq_fderiv]; rfl
+      rw [hmf_eq, hcomp_mf]
+      change (mfderiv I₄ 𝓘(ℝ, ℝ × Vec3) e (c.curve c.start) : Vec4 →L[ℝ] ℝ × Vec3) w0 =
+        (mfderiv I₄ 𝓘(ℝ, ℝ × Vec3) e (m.map s) : Vec4 →L[ℝ] ℝ × Vec3) w0
+      rw [hc_st]
+    have hfd : HasDerivAt (fun t : ℝ => e (c.curve t)) v0 c.start := by
+      rw [← hfderiv_one]
+      exact hfd_fderiv.hasDerivAt
+    exact (ContinuousLinearMap.fst ℝ ℝ Vec3).hasFDerivAt.comp_hasDerivAt c.start hfd
+  have hf_zero : (e (c.curve c.start)).1 = 0 := by rw [hc_st, he_ms]
+  have hpos_ev : ∀ᶠ t in 𝓝[>] c.start, 0 < (e (c.curve t)).1 := by
+    have hslope := hderiv_f.tendsto_slope_zero_right
+    have hev := hslope.eventually (lt_mem_nhds hv0_pos)
+    rw [eventually_nhdsWithin_iff] at hev ⊢
+    obtain ⟨δ₁, hδ₁, h1⟩ := Metric.eventually_nhds_iff.mp hev
+    refine Metric.eventually_nhds_iff.mpr ⟨δ₁, hδ₁, fun t ht hgt => ?_⟩
+    have hd_pos : 0 < t - c.start := sub_pos.mpr hgt
+    have hd_lt : dist (t - c.start) 0 < δ₁ := by
+      simpa [Real.dist_eq, abs_of_pos hd_pos] using ht
+    have hsl_pos : 0 < (t - c.start)⁻¹ • ((e (c.curve (c.start + (t - c.start)))).1 -
+        (e (c.curve c.start)).1) := h1 hd_lt hd_pos
+    rw [hf_zero, sub_zero, add_sub_cancel, smul_eq_mul] at hsl_pos
+    have hmul := mul_pos hd_pos hsl_pos
+    rwa [← mul_assoc, mul_inv_cancel₀ hd_pos.ne', one_mul] at hmul
+  have hin_ball : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start,
+      c.curve t ∈ e.source ∧ e (c.curve t) ∈ Metric.ball ((0 : ℝ), u s) r_b := by
+    have h1 : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start, c.curve t ∈ e.source :=
+      hc_cont_st.eventually (e.open_source.mem_nhds (hc_st.symm ▸ hms_esrc))
+    have h2 : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start,
+        e (c.curve t) ∈ Metric.ball ((0 : ℝ), u s) r_b := by
+      have hec : ContinuousWithinAt (fun t => e (c.curve t)) (Icc c.start c.finish) c.start :=
+        he_sm_st.continuousAt.comp_continuousWithinAt hc_cont_st
+      exact hec.eventually (Metric.isOpen_ball.mem_nhds (by simp [hc_st, he_ms, hr_b_pos]))
+    exact h1.and h2
+  -- Pick `t₁ ∈ (c.start, c.finish]` satisfying both conditions
+  rw [eventually_nhdsWithin_iff] at hpos_ev hin_ball
+  obtain ⟨δ_a, hδ_a, ha⟩ := Metric.eventually_nhds_iff.mp hpos_ev
+  obtain ⟨δ_b, hδ_b, hb⟩ := Metric.eventually_nhds_iff.mp hin_ball
+  let t₁ : ℝ := min c.finish (c.start + min (δ_a / 2) (δ_b / 2))
+  have ht₁_gt : c.start < t₁ :=
+    lt_min c.ordered (lt_add_of_pos_right _ (lt_min (half_pos hδ_a) (half_pos hδ_b)))
+  have ht₁_le : t₁ ≤ c.finish := min_le_left _ _
+  have ht₁_da : dist t₁ c.start < δ_a := by
+    rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht₁_gt)]
+    have h1 : t₁ ≤ c.start + min (δ_a / 2) (δ_b / 2) := min_le_right _ _
+    have h2 : min (δ_a / 2) (δ_b / 2) ≤ δ_a / 2 := min_le_left _ _
+    linarith
+  have ht₁_db : dist t₁ c.start < δ_b := by
+    rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht₁_gt)]
+    have h1 : t₁ ≤ c.start + min (δ_a / 2) (δ_b / 2) := min_le_right _ _
+    have h2 : min (δ_a / 2) (δ_b / 2) ≤ δ_b / 2 := min_le_right _ _
+    linarith
+  have hτ₁_pos : 0 < (e (c.curve t₁)).1 := ha ht₁_da ht₁_gt
+  obtain ⟨hct₁_src, hect₁_ball⟩ := hb ht₁_db ⟨ht₁_gt.le, ht₁_le⟩
+  let τ₁ : ℝ := (e (c.curve t₁)).1
+  let x₁ : Vec3 := (e (c.curve t₁)).2
+  have hseg_W : ∀ τ ∈ Icc (0 : ℝ) τ₁, (τ, x₁) ∈ W_good := by
+    intro τ hτ
+    apply hball_W
+    rw [Metric.mem_ball, Prod.dist_eq] at hect₁_ball ⊢
+    obtain ⟨hb1, hb2⟩ := max_lt_iff.mp hect₁_ball
+    refine max_lt ?_ hb2
+    change dist τ₁ 0 < r_b at hb1
+    rw [Real.dist_eq, sub_zero, abs_of_pos hτ₁_pos] at hb1
+    change dist τ 0 < r_b
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hτ.1]
+    exact hτ.2.trans_lt hb1
+  have hp₀_range : e.symm (0, x₁) ∈ Set.range m.map := by
+    have hW0 := hseg_W 0 ⟨le_rfl, hτ₁_pos.le⟩
+    have hO0 : e.symm (0, x₁) ∈ O_set := hW0.1.2
+    have h0_eq : (e (e.symm (0, x₁))).1 = 0 := by rw [e.right_inv hW0.1.1]
+    exact (hmark _ hO0).2 h0_eq
+  have hp₁_eq : e.symm (τ₁, x₁) = c.curve t₁ := by
+    have hpair_eq : (τ₁, x₁) = e (c.curve t₁) := Prod.ext rfl rfl
+    rw [hpair_eq, e.left_inv hct₁_src]
+  let vCurve : ℝ → M := fun τ => e.symm (τ, x₁)
+  have hline_sm : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) ∞ (fun r : ℝ => (r, x₁)) :=
+    (contDiff_id.prodMk contDiff_const).contMDiff
+  have hv_vel : ∀ τ : ℝ, (τ, x₁) ∈ e.target →
+      curveVelocity (I := I₄) vCurve τ = vertVec (τ, x₁) := by
+    intro τ hτ_tgt
+    have hsm1 : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) ∞ (fun r : ℝ => (r, x₁)) τ :=
+      hline_sm.contMDiffAt
+    have hsm2 : ContMDiffAt 𝓘(ℝ, ℝ × Vec3) I₄ ∞ e.symm (τ, x₁) :=
+      hnorm.inverse.contMDiffAt (e.open_target.mem_nhds hτ_tgt)
+    have hcomp := mfderiv_comp_apply τ (hsm2.mdifferentiableAt (by simp))
+      (hsm1.mdifferentiableAt (by simp)) (1 : ℝ)
+    have hlin : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) (fun r : ℝ => (r, x₁)) τ (1 : ℝ) =
+        ((1 : ℝ), (0 : Vec3)) := by
+      rw [mfderiv_eq_fderiv, (hasFDerivAt_prodMk_left τ x₁).fderiv]
+      rfl
+    unfold curveVelocity
+    change mfderiv 𝓘(ℝ, ℝ) I₄ (e.symm ∘ fun r : ℝ => (r, x₁)) τ (1 : ℝ) = _
+    rw [hcomp, hlin]
+  let piece_v : SmoothCurvePiece I₄ (e.symm (0, x₁)) (c.curve t₁) :=
+    { start := 0
+      finish := τ₁
+      ordered := hτ₁_pos
+      curve := vCurve
+      start_eq := rfl
+      finish_eq := hp₁_eq
+      smooth := fun τ hτ =>
+        (hnorm.inverse.contMDiffAt (e.open_target.mem_nhds (hseg_W τ hτ).1.1)).comp τ
+          hline_sm.contMDiffAt }
+  have hchr₀₁ : T.Chronological (e.symm (0, x₁)) (c.curve t₁) := by
+    refine Relation.TransGen.single ⟨piece_v, fun τ hτ => (piece_v.smooth τ hτ).contMDiffWithinAt,
+      fun τ hτ => ?_⟩
+    have hWτ := hseg_W τ hτ
+    change T.FutureTimelikeAt (vCurve τ) (curveVelocity (I := I₄) vCurve τ)
+    rw [hv_vel τ hWτ.1.1]
+    exact hWτ.2
+  have hchr_q : T.Chronological (e.symm (0, x₁)) q :=
+    hchr₀₁.trans_causal (c.causal_between hc ⟨ht₁_gt.le, ht₁_le⟩).2
+  exact ⟨e.symm (0, x₁), hp₀_range, hchr_q⟩
+
+/-- Any causal curve starting at `m.map s` either stays at `m.map s` or enters
+`I⁺_T(range m.map)`. -/
+theorem causal_from_marking_eq_or_chronologicalFuture
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (hfut_norm : ∀ s : S, g.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
+    (s : S) {q : M} (hsq : T.Causal (m.map s) q) :
+    q = m.map s ∨ q ∈ T.chronologicalFuture (Set.range m.map) := by
+  have haux : ∀ {u v : M}, T.Causal u v → u = m.map s →
+      v = m.map s ∨ v ∈ T.chronologicalFuture (Set.range m.map) := by
+    intro u v huv
+    induction huv using Relation.ReflTransGen.head_induction_on with
+    | refl =>
+      intro hu
+      exact Or.inl hu
+    | head hstep hrest _ =>
+      intro hu
+      subst hu
+      rcases hstep with ⟨c, hc⟩
+      obtain ⟨a, ha, hachr⟩ :=
+        causalPiece_from_marking_mem_chronologicalFuture hfut_norm s c hc
+      exact Or.inr ⟨a, ha, hachr.trans_causal hrest⟩
+  exact haux hsq rfl
+
+/-- **Strict acausality of a marked achronal spacelike hypersurface**:
+if `Set.range m.map` is achronal and `m.normal` is future-directed, then no two distinct points
+of `S` are causally related along `m.map`. -/
+theorem acausal_marking
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (hfut_norm : ∀ s : S, g.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    {s₁ s₂ : S} (h12 : T.Causal (m.map s₁) (m.map s₂)) :
+    s₁ = s₂ := by
+  rcases causal_from_marking_eq_or_chronologicalFuture hfut_norm s₁ h12 with heq | hchr
+  · exact m.embedded.isEmbedding.injective heq.symm
+  · exfalso
+    exact disjoint_left.mp (MGHD.disjoint_self_chronologicalFuture hachr)
+      (mem_range_self s₂) hchr
+
+lemma initialPast3_marking
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (hfut_norm : ∀ s : S, g.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (s : S) :
+    initialPast3 T m (m.map s) = {s} := by
+  ext s'
+  change T.Causal (m.map s') (m.map s) ↔ s' = s
+  exact ⟨fun h => acausal_marking hfut_norm hachr h,
+    fun h => h ▸ Relation.ReflTransGen.refl⟩
+
+lemma initialFuture3_marking
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (hfut_norm : ∀ s : S, g.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (s : S) :
+    initialFuture3 T m (m.map s) = {s} := by
+  ext s'
+  change T.Causal (m.map s) (m.map s') ↔ s' = s
+  exact ⟨fun h => (acausal_marking hfut_norm hachr h).symm,
+    fun h => h ▸ Relation.ReflTransGen.refl⟩
+
+/-- **Compactness of initial causal pasts (`isCompact_initialPast3`)**:
+in any globally hyperbolic 4D spacetime with achronal Cauchy marking `m`, `initialPast3 T m q`
+is compact in `S` for every `q : M`. -/
+theorem isCompact_initialPast3
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (strong : T.StronglyCausal)
+    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (hcauchy : T.IsCauchyOn (Set.range m.map) Set.univ)
+    (q : M) :
+    IsCompact (initialPast3 T m q) := by
+  let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace Vec4 M
+  let : SigmaCompactSpace M := inferInstance
+  have hcpt_M : IsCompact (T.causalPast {q} ∩ Set.range m.map) :=
+    MGHD.isCompact_causalPast_inter_cauchy T strong compact hachr hcauchy q
+  rw [initialPast3_preimage_eq, m.embedded.isEmbedding.isCompact_iff]
+  have himg : m.map '' (m.map ⁻¹' (T.causalPast {q} ∩ Set.range m.map)) =
+      T.causalPast {q} ∩ Set.range m.map :=
+    image_preimage_eq_of_subset inter_subset_right
+  rwa [himg]
+
+/-- Dual compactness of `initialFuture3 T m q` in `S` for every `q : M`. -/
+theorem isCompact_initialFuture3
+    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (strong : T.StronglyCausal)
+    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (hcauchy : T.IsCauchyOn (Set.range m.map) Set.univ)
+    (q : M) :
+    IsCompact (initialFuture3 T m q) := by
+  rw [← initialPast3_reverseTime]
+  exact isCompact_initialPast3 (MGHD.reverseTime_stronglyCausal T strong)
+    (fun p r => by rw [MGHD.reverseTime_causalDiamond]; exact compact r p)
+    (MGHD.reverseTime_achronal T hachr) (MGHD.reverseTime_isCauchyOn T hcauchy) q
+
+/-- Any chronological pair `(p, w)` from `p ∈ I⁻_T(A)` to `w ∈ J⁺_T(A)` across an achronal
+Cauchy hypersurface `A` intersects `A` at an intermediate event `z ∈ A` with `p ≤ z ≤ w`. -/
+private lemma exists_cauchy_crossing_of_chronological
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (strong : T.StronglyCausal)
+    {A : Set M} (hachr : CauchySplitting.Achronal T A) (hcauchy : T.IsCauchyOn A Set.univ)
+    {p w : M} (hp : p ∈ T.chronologicalPast A) (hw : w ∈ T.causalFuture A)
+    (hpw : T.Chronological p w) :
+    ∃ z ∈ A, T.Causal p z ∧ T.Causal z w := by
+  let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace Vec4 M
+  let : SigmaCompactSpace M := inferInstance
+  have hF_closed : IsClosed (T.causalFuture A) :=
+    MGHD.isClosed_causalFuture_of_cauchy strong hachr hcauchy
+  have hP_closed : IsClosed (T.causalPast A) :=
+    MGHD.isClosed_causalPast_of_cauchy strong hachr hcauchy
+  have hpiece_cross : ∀ {u v : M} (c : SmoothCurvePiece I₄ u v),
+      c.IsFutureCausal T → u ∉ T.causalFuture A → v ∈ T.causalFuture A →
+      ∃ z ∈ A, T.Causal u z ∧ T.Causal z v := by
+    intro u v c hc hu_notF hv_F
+    by_cases hv_P : v ∈ T.causalPast A
+    · have hv_A : v ∈ A := by
+        rw [← MGHD.causalFuture_inter_causalPast_eq strong hachr hcauchy]
+        exact ⟨hv_F, hv_P⟩
+      exact ⟨v, hv_A, Relation.ReflTransGen.single ⟨c, hc⟩, Relation.ReflTransGen.refl⟩
+    · by_contra! hno
+      have hc_cont : ContinuousOn c.curve (Icc c.start c.finish) := fun t ht =>
+        (c.smooth t ht).continuousAt.continuousWithinAt
+      let SP : Set ℝ := Icc c.start c.finish ∩ c.curve ⁻¹' T.causalPast A
+      let SF : Set ℝ := Icc c.start c.finish ∩ c.curve ⁻¹' T.causalFuture A
+      have hSP_cl : IsClosed SP :=
+        hc_cont.preimage_isClosed_of_isClosed isClosed_Icc hP_closed
+      have hSF_cl : IsClosed SF :=
+        hc_cont.preimage_isClosed_of_isClosed isClosed_Icc hF_closed
+      let U₁ : Set ℝ := SFᶜ
+      let U₂ : Set ℝ := SPᶜ
+      have hU₁_open : IsOpen U₁ := hSF_cl.isOpen_compl
+      have hU₂_open : IsOpen U₂ := hSP_cl.isOpen_compl
+      have hcov_open : Icc c.start c.finish ⊆ U₁ ∪ U₂ := by
+        intro t ht
+        by_cases htF : c.curve t ∈ T.causalFuture A
+        · right
+          intro htSP
+          have htA : c.curve t ∈ A := by
+            rw [← MGHD.causalFuture_inter_causalPast_eq strong hachr hcauchy]
+            exact ⟨htF, htSP.2⟩
+          obtain ⟨huz, hzv⟩ := c.causal_between hc ht
+          exact hno (c.curve t) htA huz hzv
+        · left
+          exact fun htSF => htF htSF.2
+      have hne₁ : (Icc c.start c.finish ∩ U₁).Nonempty := by
+        refine ⟨c.start, ⟨le_rfl, c.ordered.le⟩, fun htSF => hu_notF ?_⟩
+        have hst : c.curve c.start = u := c.start_eq
+        simpa [hst] using htSF.2
+      have hne₂ : (Icc c.start c.finish ∩ U₂).Nonempty := by
+        refine ⟨c.finish, ⟨c.ordered.le, le_rfl⟩, fun htSP => hv_P ?_⟩
+        have hfin : c.curve c.finish = v := c.finish_eq
+        simpa [hfin] using htSP.2
+      obtain ⟨r, hr_Icc, hr₁, hr₂⟩ :=
+        isPreconnected_Icc U₁ U₂ hU₁_open hU₂_open hcov_open hne₁ hne₂
+      have hnotF : c.curve r ∉ T.causalFuture A := fun hF => hr₁ ⟨hr_Icc, hF⟩
+      have hnotP : c.curve r ∉ T.causalPast A := fun hP => hr₂ ⟨hr_Icc, hP⟩
+      rcases MGHD.mem_or_chronological_of_cauchy strong hcauchy (c.curve r) with hA | hF | hP
+      · exact hnotF ⟨c.curve r, hA, Relation.ReflTransGen.refl⟩
+      · exact hnotF (let ⟨a, ha, h1⟩ := hF; ⟨a, ha, h1.causal⟩)
+      · exact hnotP (let ⟨b, hb, h1⟩ := hP; ⟨b, hb, h1.causal⟩)
+  have hp_notF : p ∉ T.causalFuture A :=
+    disjoint_right.mp (MGHD.disjoint_causalFuture_chronologicalPast T strong hachr hcauchy) hp
+  have hchain : ∀ {u v : M}, T.Causal u v → u ∉ T.causalFuture A → v ∈ T.causalFuture A →
+      ∃ z ∈ A, T.Causal u z ∧ T.Causal z v := by
+    intro u v huv
+    induction huv using Relation.ReflTransGen.head_induction_on with
+    | refl =>
+      intro hu hv
+      exact (hu hv).elim
+    | head hstep hrest ih =>
+      intro hu hv
+      rcases hstep with ⟨c, hc⟩
+      rename_i m_mid
+      by_cases hm_F : m_mid ∈ T.causalFuture A
+      · obtain ⟨z, hzA, huz, hzm⟩ := hpiece_cross c hc hu hm_F
+        exact ⟨z, hzA, huz, hzm.trans hrest⟩
+      · obtain ⟨z, hzA, hmz, hzv⟩ := ih hm_F hv
+        exact ⟨z, hzA, (Relation.ReflTransGen.single ⟨c, hc⟩).trans hmz, hzv⟩
+  exact hchain hpw.causal hp_notF hw
+
+/-- **Closed-Limit Observation (`initialPast3_limit_subset`)**:
+if `L ⊆ S` is closed, `W ⊆ J⁺_T(range m.map)` has `initialPast3 T m w ⊆ L` for every `w ∈ W`,
+and `q ∈ closure W`, then `initialPast3 T m q ⊆ L`. -/
+theorem initialPast3_limit_subset
+    {S : Type*} [TopologicalSpace S] [SecondCountableTopology S]
+    [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (strong : T.StronglyCausal)
+    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (hcauchy : T.IsCauchyOn (Set.range m.map) Set.univ)
+    (hacausal : ∀ {s₁ s₂ : S}, T.Causal (m.map s₁) (m.map s₂) → s₁ = s₂)
+    {L : Set S} (hL : IsClosed L)
+    {W : Set M} (hW_fut : W ⊆ T.causalFuture (Set.range m.map))
+    (hW_sub : ∀ w ∈ W, initialPast3 T m w ⊆ L)
+    {q : M} (hq : q ∈ closure W) :
+    initialPast3 T m q ⊆ L := by
+  let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace Vec4 M
+  let : SigmaCompactSpace M := inferInstance
+  intro s hs
+  obtain ⟨F⟩ := CauchySplitting.exists_timelike_maximal_flow (T := T)
+  let x₀ : M := m.map s
+  have h0_dom : (0 : ℝ) ∈ F.orbitDomain x₀ := F.orbitDomain_zero x₀
+  obtain ⟨δ₀, hδ₀_pos, hball_dom⟩ :=
+    Metric.isOpen_iff.mp (F.orbitDomain_open x₀) 0 h0_dom
+  let τ₀ : ℝ := -(δ₀ / 2)
+  have hτ₀_neg : τ₀ < 0 := by dsimp [τ₀]; linarith
+  have hIcc_dom : Icc τ₀ 0 ⊆ F.orbitDomain x₀ := by
+    intro r hr
+    apply hball_dom
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonpos hr.2]
+    dsimp [τ₀] at hr
+    linarith [hr.1]
+  let p₀ : M := F.native.flow τ₀ x₀
+  let τ_seq : ℕ → ℝ := fun n => τ₀ / ((n : ℝ) + 2)
+  let p_seq : ℕ → M := fun n => F.native.flow (τ_seq n) x₀
+  have hτ_bounds : ∀ n : ℕ, τ₀ < τ_seq n ∧ τ_seq n < 0 := by
+    intro n
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    have hn2 : (1 : ℝ) < (n : ℝ) + 2 := by linarith
+    have hn_pos : (0 : ℝ) < (n : ℝ) + 2 := by linarith
+    dsimp [τ_seq]
+    constructor
+    · rw [lt_div_iff₀ hn_pos]
+      nlinarith [hτ₀_neg, hn2]
+    · exact div_neg_of_neg_of_pos hτ₀_neg hn_pos
+  have hp_tend : Tendsto p_seq atTop (𝓝 x₀) := by
+    have hτ_tend : Tendsto τ_seq atTop (𝓝 0) := by
+      simpa [τ_seq] using tendsto_const_nhds.div_atTop
+        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    have hflow_cont : ContinuousAt (fun r : ℝ => F.native.flow r x₀) 0 :=
+      ((F.orbit_timelike x₀).1.contMDiffAt
+        ((F.orbitDomain_open x₀).mem_nhds h0_dom)).continuousAt
+    have hcomp := hflow_cont.tendsto.comp hτ_tend
+    rwa [F.native.initial x₀] at hcomp
+  have hex_sn : ∀ n : ℕ, ∃ sn : S,
+      sn ∈ initialFuture3 T m p₀ ∧ sn ∈ L ∧ T.Causal (p_seq n) (m.map sn) := by
+    intro n
+    have hb := hτ_bounds n
+    have hτn_dom : τ_seq n ∈ F.orbitDomain x₀ := hIcc_dom ⟨hb.1.le, hb.2.le⟩
+    have hτ₀_dom : τ₀ ∈ F.orbitDomain x₀ := hIcc_dom ⟨le_rfl, hτ₀_neg.le⟩
+    have hp₀_pn : T.Chronological p₀ (p_seq n) :=
+      F.orbit_chronological hτ₀_dom hτn_dom hb.1
+    have hpn_x₀ : T.Chronological (p_seq n) x₀ := by
+      simpa [p_seq, x₀, F.native.initial] using F.orbit_chronological hτn_dom h0_dom hb.2
+    have hpn_P : p_seq n ∈ T.chronologicalPast (Set.range m.map) :=
+      ⟨x₀, mem_range_self s, hpn_x₀⟩
+    have hpn_q : T.Chronological (p_seq n) q := hpn_x₀.trans_causal hs
+    have hq_open : q ∈ T.chronologicalFuture {p_seq n} := ⟨p_seq n, rfl, hpn_q⟩
+    obtain ⟨wn, hwn_fut, hwn_W⟩ :=
+      mem_closure_iff.mp hq (T.chronologicalFuture {p_seq n})
+        (T.isOpen_chronologicalFuture {p_seq n}) hq_open
+    have hpn_wn : T.Chronological (p_seq n) wn := by
+      rcases hwn_fut with ⟨_, rfl, h1⟩; exact h1
+    obtain ⟨zn, ⟨sn, hsn_eq⟩, hpn_zn, hzn_wn⟩ :=
+      exists_cauchy_crossing_of_chronological strong hachr hcauchy hpn_P (hW_fut hwn_W) hpn_wn
+    rw [← hsn_eq] at hpn_zn hzn_wn
+    refine ⟨sn, hp₀_pn.causal.trans hpn_zn, hW_sub wn hwn_W hzn_wn, hpn_zn⟩
+  choose s_seq hs_fut0 hs_L hs_caus using hex_sn
+  have hcpt0 : IsCompact (initialFuture3 T m p₀) :=
+    isCompact_initialFuture3 strong compact hachr hcauchy p₀
+  obtain ⟨s_lim, _, φ, hφ_mono, hs_tend⟩ := hcpt0.tendsto_subseq hs_fut0
+  have hs_lim_L : s_lim ∈ L :=
+    hL.mem_of_tendsto hs_tend (Eventually.of_forall fun n => hs_L (φ n))
+  have hclosed_J : IsClosed {p : M × M | T.Causal p.1 p.2} :=
+    GeodesicExponential.globallyHyperbolic_isClosed_causal strong compact
+  have hpair_tend : Tendsto (fun n : ℕ => (p_seq (φ n), m.map (s_seq (φ n))))
+      atTop (𝓝 (m.map s, m.map s_lim)) :=
+    (hp_tend.comp hφ_mono.tendsto_atTop).prodMk_nhds
+      ((m.embedded.contMDiff.continuous.tendsto s_lim).comp hs_tend)
+  have hcaus_lim : T.Causal (m.map s) (m.map s_lim) :=
+    hclosed_J.mem_of_tendsto hpair_tend (Eventually.of_forall fun n => hs_caus (φ n))
+  rwa [hacausal hcaus_lim]
+
+/-- Dual **Closed-Limit Observation (`initialFuture3_limit_subset`)** on `J⁻_T(range m.map)`. -/
+theorem initialFuture3_limit_subset
+    {S : Type*} [TopologicalSpace S] [SecondCountableTopology S]
+    [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g} {m : SpacelikeMarking g Vec3 S}
+    (strong : T.StronglyCausal)
+    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
+    (hachr : CauchySplitting.Achronal T (Set.range m.map))
+    (hcauchy : T.IsCauchyOn (Set.range m.map) Set.univ)
+    (hacausal : ∀ {s₁ s₂ : S}, T.Causal (m.map s₁) (m.map s₂) → s₁ = s₂)
+    {L : Set S} (hL : IsClosed L)
+    {W : Set M} (hW_past : W ⊆ T.causalPast (Set.range m.map))
+    (hW_sub : ∀ w ∈ W, initialFuture3 T m w ⊆ L)
+    {q : M} (hq : q ∈ closure W) :
+    initialFuture3 T m q ⊆ L := by
+  rw [← initialPast3_reverseTime]
+  refine initialPast3_limit_subset
+    (MGHD.reverseTime_stronglyCausal T strong)
+    (fun p r => by rw [MGHD.reverseTime_causalDiamond]; exact compact r p)
+    (MGHD.reverseTime_achronal T hachr)
+    (MGHD.reverseTime_isCauchyOn T hcauchy)
+    (fun h => (hacausal ((MGHD.reverseTime_causal T).mp h)).symm)
+    hL
+    (by rwa [MGHD.reverseTime_causalFuture])
+    (fun w hw => by rw [initialPast3_reverseTime]; exact hW_sub w hw)
+    hq
+
 
 
 /-! ### 2. Open Submanifold Restrictions and Domain-of-Dependence `GHDevelopment` -/
@@ -5088,1891 +5081,6 @@ theorem isMaximalDevelopment_domainOfDependence4
   have hx_Ω : x ∈ (Ω : Set D.M) := heψ_src ▸ hx_src
   exact ⟨⟨x, hx_Ω⟩, (heψ_apply hx_Ω).symm⟩
 
-private lemma exists_cauchyFixingIsometry_of_eq_data4
-    {U : Type} [TopologicalSpace U] [ChartedSpace Vec3 U] [IsManifold I₃ ∞ U] [Nonempty U]
-    {a₁ a₂ : VacuumInitialData Vec3 U} (heq : a₁ = a₂)
-    (G₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (G₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4)
-    (hmax₁ : IsMaximalDevelopment.{0, 0, 0, 0, 0} G₁)
-    (hmax₂ : IsMaximalDevelopment.{0, 0, 0, 0, 0} G₂) :
-    ∃ (ι : G₁.M → G₂.M) (hopen : Topology.IsOpenEmbedding ι),
-      Function.Surjective ι ∧
-      G₁.metric.IsLocalIsometry G₂.metric (hopen.toOpenPartialHomeomorph ι) ∧
-      G₁.orient.Preserves G₂.orient (hopen.toOpenPartialHomeomorph ι) ∧
-      (∀ u : U, ι (G₁.marking.map u) = G₂.marking.map u) ∧
-      (∀ p q : G₁.M, G₁.orient.Chronological p q ↔ G₂.orient.Chronological (ι p) (ι q)) ∧
-      (∀ p q : G₁.M, G₁.orient.Causal p q ↔ G₂.orient.Causal (ι p) (ι q)) := by
-  subst heq
-  obtain ⟨ι, ⟨hι, hsurj⟩, _⟩ :=
-    TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment.choquet_bruhat_geroch_mghd_unique
-      hmax₁ hmax₂
-  exact ⟨ι, hι.openEmbedding, hsurj, hι.isometry, hι.preserves_orient, hι.fixes_marking,
-    hι.chronological_iff, hι.causal_iff⟩
-
-/-- **Local MGHD Domain-of-Dependence Isometry Theorem**:
-If `D₁` and `D₂` are maximal globally hyperbolic 4D vacuum developments of initial data `a₁` and
-`a₂` on `S` that agree on a connected nonempty open subset `U ⊆ S`, then there exists a smooth
-time-orientation-preserving partial isometry `Ψ : OpenPartialHomeomorph D₁.M D₂.M` mapping
-`domainOfDependence4 D₁.orient D₁.marking U` onto `domainOfDependence4 D₂.orient D₂.marking U`,
-fixing the slice markings on `U`, and preserving `I⁺(S)`, `J⁺(S)`, and `initialPast3`. -/
-theorem domainOfDependence4_isometric_of_agreeOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4)
-    (hmax₁ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₁)
-    (hmax₂ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₂)
-    (U : TopologicalSpace.Opens S) [Nonempty U] (hU_conn : ConnectedSpace U)
-    (hagree : ∀ s ∈ (U : Set S),
-      a₁.metric.form s = a₂.metric.form s ∧ a₁.second s = a₂.second s) :
-    ∃ Ψ : OpenPartialHomeomorph D₁.M D₂.M,
-      Ψ.source = domainOfDependence4 D₁.orient D₁.marking (U : Set S) ∧
-      Ψ.target = domainOfDependence4 D₂.orient D₂.marking (U : Set S) ∧
-      D₁.metric.IsLocalIsometry D₂.metric Ψ ∧
-      D₁.orient.Preserves D₂.orient Ψ ∧
-      (∀ s ∈ (U : Set S), Ψ (D₁.marking.map s) = D₂.marking.map s) ∧
-      (∀ x ∈ Ψ.source,
-        (x ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) ↔
-         Ψ x ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map)) ∧
-        (x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) ↔
-         Ψ x ∈ D₂.orient.causalFuture (Set.range D₂.marking.map))) ∧
-      (∀ x ∈ Ψ.source, x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) →
-        initialPast3 D₂.orient D₂.marking (Ψ x) = initialPast3 D₁.orient D₁.marking x) := by
-  let _ : LocallyCompactSpace D₁.M := ChartedSpace.locallyCompactSpace Vec4 D₁.M
-  let _ : SigmaCompactSpace D₁.M := inferInstance
-  let _ : LocallyCompactSpace D₂.M := ChartedSpace.locallyCompactSpace Vec4 D₂.M
-  let _ : SigmaCompactSpace D₂.M := inferInstance
-  let Ω₁ := domainOfDependenceOpens4 D₁ U
-  let Ω₂ := domainOfDependenceOpens4 D₂ U
-  let Ω₁_dev := domainOfDependenceGHDevelopment4 D₁ U hU_conn
-  let Ω₂_dev := domainOfDependenceGHDevelopment4 D₂ U hU_conn
-  let _ : LocallyCompactSpace Ω₁_dev.M := ChartedSpace.locallyCompactSpace Vec4 Ω₁_dev.M
-  let _ : SigmaCompactSpace Ω₁_dev.M := inferInstance
-  let _ : LocallyCompactSpace Ω₂_dev.M := ChartedSpace.locallyCompactSpace Vec4 Ω₂_dev.M
-  let _ : SigmaCompactSpace Ω₂_dev.M := inferInstance
-  have hmax_Ω₁ := isMaximalDevelopment_domainOfDependence4 D₁ hmax₁ U hU_conn
-  have hmax_Ω₂ := isMaximalDevelopment_domainOfDependence4 D₂ hmax₂ U hU_conn
-  have heq_a := restrictVacuumInitialData3_eq_of_agreeOn U hagree
-  obtain ⟨ι, hopen_ι, hsurj_ι, hiso_ι, hori_ι, hmark_ι, hchr_ι, hcaus_ι⟩ :=
-    exists_cauchyFixingIsometry_of_eq_data4 heq_a Ω₁_dev Ω₂_dev hmax_Ω₁ hmax_Ω₂
-  let e_Ω₁ := opensSubtypePartialHomeomorph Ω₁
-  let e_Ω₂ := opensSubtypePartialHomeomorph Ω₂
-  let e_ι := hopen_ι.toOpenPartialHomeomorph ι
-  have he_ι_src : e_ι.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ hopen_ι
-  have he_ι_tgt : e_ι.target = Set.univ := by
-    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, Set.range_eq_univ.2 hsurj_ι]
-  have he_ι_coe : (e_ι : Ω₁_dev.M → Ω₂_dev.M) = ι :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ hopen_ι
-  let Ψ : OpenPartialHomeomorph D₁.M D₂.M := (e_Ω₁.symm.trans e_ι).trans e_Ω₂
-  have hΨ_src : Ψ.source = (Ω₁ : Set D₁.M) := by
-    ext x
-    change ((x ∈ e_Ω₁.symm.source ∧ e_Ω₁.symm x ∈ e_ι.source) ∧
-      e_ι (e_Ω₁.symm x) ∈ e_Ω₂.source) ↔ x ∈ (Ω₁ : Set D₁.M)
-    rw [OpenPartialHomeomorph.symm_source, opensSubtypePartialHomeomorph_target,
-      he_ι_src, opensSubtypePartialHomeomorph_source]
-    simp
-  have hΨ_tgt : Ψ.target = (Ω₂ : Set D₂.M) := by
-    ext y
-    change (y ∈ e_Ω₂.target ∧ e_Ω₂.symm y ∈ (e_Ω₁.symm.trans e_ι).target) ↔ y ∈ (Ω₂ : Set D₂.M)
-    have hmid_tgt : (e_Ω₁.symm.trans e_ι).target = Set.univ := by
-      ext z
-      change (z ∈ e_ι.target ∧ e_ι.symm z ∈ e_Ω₁.symm.target) ↔ z ∈ Set.univ
-      rw [he_ι_tgt, OpenPartialHomeomorph.symm_target, opensSubtypePartialHomeomorph_source]
-      simp
-    rw [opensSubtypePartialHomeomorph_target, hmid_tgt]
-    simp
-  have hΨ_apply : ∀ {x : D₁.M} (hx : x ∈ (Ω₁ : Set D₁.M)), Ψ x = (ι ⟨x, hx⟩).1 := by
-    intro x hx
-    change e_Ω₂ (e_ι (e_Ω₁.symm x)) = (ι ⟨x, hx⟩).1
-    rw [opensSubtypePartialHomeomorph_apply, he_ι_coe, opensSubtypePartialHomeomorph_symm_eq Ω₁ hx]
-  have hΨ_sm : ContMDiffOn I₄ I₄ ∞ Ψ Ψ.source := by
-    intro x hx
-    have hx_Ω₁ : x ∈ (Ω₁ : Set D₁.M) := hΨ_src ▸ hx
-    have hx_t1 : x ∈ e_Ω₁.target := by rw [opensSubtypePartialHomeomorph_target]; exact hx_Ω₁
-    have h1 : ContMDiffAt I₄ I₄ ∞ e_Ω₂ (e_ι (e_Ω₁.symm x)) := by
-      have hfn : (e_Ω₂ : Ω₂ → D₂.M) = Subtype.val := funext (opensSubtypePartialHomeomorph_apply Ω₂)
-      rw [hfn]; exact (contMDiff_subtype_val (n := ∞)).contMDiffAt
-    have h2 : ContMDiffAt I₄ I₄ ∞ e_ι (e_Ω₁.symm x) :=
-      hiso_ι.1.contMDiffAt (e_ι.open_source.mem_nhds (he_ι_src ▸ mem_univ _))
-    have h3 : ContMDiffAt I₄ I₄ ∞ e_Ω₁.symm x :=
-      (opensSubtypePartialHomeomorph_symm_contMDiffOn Ω₁).contMDiffAt (e_Ω₁.open_target.mem_nhds hx_t1)
-    exact ((h1.comp x (h2.comp x h3))).contMDiffWithinAt
-  have hΨ_symm_sm : ContMDiffOn I₄ I₄ ∞ Ψ.symm Ψ.target := by
-    intro y hy
-    have hy_Ω₂ : y ∈ (Ω₂ : Set D₂.M) := hΨ_tgt ▸ hy
-    have hy_t2 : y ∈ e_Ω₂.target := by rw [opensSubtypePartialHomeomorph_target]; exact hy_Ω₂
-    have h1 : ContMDiffAt I₄ I₄ ∞ e_Ω₁ (e_ι.symm (e_Ω₂.symm y)) := by
-      have hfn : (e_Ω₁ : Ω₁ → D₁.M) = Subtype.val := funext (opensSubtypePartialHomeomorph_apply Ω₁)
-      rw [hfn]; exact (contMDiff_subtype_val (n := ∞)).contMDiffAt
-    have h2 : ContMDiffAt I₄ I₄ ∞ e_ι.symm (e_Ω₂.symm y) :=
-      hiso_ι.2.1.contMDiffAt (e_ι.open_target.mem_nhds (he_ι_tgt ▸ mem_univ _))
-    have h3 : ContMDiffAt I₄ I₄ ∞ e_Ω₂.symm y :=
-      (opensSubtypePartialHomeomorph_symm_contMDiffOn Ω₂).contMDiffAt (e_Ω₂.open_target.mem_nhds hy_t2)
-    exact ((h1.comp y (h2.comp y h3))).contMDiffWithinAt
-  have hΨ_mfderiv : ∀ {x : D₁.M} (hx : x ∈ (Ω₁ : Set D₁.M)) (v : Vec4),
-      (mfderiv I₄ I₄ Ψ x v : Vec4) = mfderiv I₄ I₄ ι (⟨x, hx⟩ : Ω₁_dev.M) v := by
-    intro x hx v
-    have hx_t1 : x ∈ e_Ω₁.target := by rw [opensSubtypePartialHomeomorph_target]; exact hx
-    have hfn₂ : (e_Ω₂ : Ω₂ → D₂.M) = Subtype.val := funext (opensSubtypePartialHomeomorph_apply Ω₂)
-    have hmd1 : MDifferentiableAt I₄ I₄ e_Ω₂ (e_ι (e_Ω₁.symm x)) := by
-      rw [hfn₂]; exact ((contMDiff_subtype_val (n := ∞)).contMDiffAt).mdifferentiableAt (by simp)
-    have hmd2 : MDifferentiableAt I₄ I₄ e_ι (e_Ω₁.symm x) :=
-      (hiso_ι.1.contMDiffAt (e_ι.open_source.mem_nhds (he_ι_src ▸ mem_univ _))).mdifferentiableAt (by simp)
-    have hmd3 : MDifferentiableAt I₄ I₄ e_Ω₁.symm x :=
-      ((opensSubtypePartialHomeomorph_symm_contMDiffOn Ω₁).contMDiffAt
-        (e_Ω₁.open_target.mem_nhds hx_t1)).mdifferentiableAt (by simp)
-    have hch1 : (mfderiv I₄ I₄ Ψ x v : Vec4) =
-        mfderiv I₄ I₄ e_Ω₂ (e_ι (e_Ω₁.symm x)) (mfderiv I₄ I₄ (e_ι ∘ e_Ω₁.symm) x v) :=
-      mfderiv_comp_apply x hmd1 (hmd2.comp x hmd3) v
-    have hch2 : (mfderiv I₄ I₄ (e_ι ∘ e_Ω₁.symm) x v : Vec4) =
-        mfderiv I₄ I₄ e_ι (e_Ω₁.symm x) (mfderiv I₄ I₄ e_Ω₁.symm x v) :=
-      mfderiv_comp_apply x hmd2 hmd3 v
-    have hid₂ : (mfderiv I₄ I₄ e_Ω₂ (e_ι (e_Ω₁.symm x))
-        (mfderiv I₄ I₄ (e_ι ∘ e_Ω₁.symm) x v) : Vec4) =
-        mfderiv I₄ I₄ (e_ι ∘ e_Ω₁.symm) x v := by
-      rw [hfn₂]; exact opens_mfderiv_subtypeVal Ω₂ (e_ι (e_Ω₁.symm x)) _
-    have hid₁ : (mfderiv I₄ I₄ e_Ω₁.symm x v : Vec4) = v := opens_mfderiv_subtypeSymm Ω₁ hx v
-    rw [hid₁, he_ι_coe] at hch2
-    have hcg : ∀ {a b : Ω₁_dev.M}, a = b →
-        (mfderiv I₄ I₄ ι a v : Vec4) = mfderiv I₄ I₄ ι b v := by
-      rintro _ _ rfl; rfl
-    exact hch1.trans (hid₂.trans (hch2.trans (hcg (opensSubtypePartialHomeomorph_symm_eq Ω₁ hx))))
-  have hiso_Ψ : D₁.metric.IsLocalIsometry D₂.metric Ψ := by
-    refine ⟨hΨ_sm, hΨ_symm_sm, fun x hx u v => ?_⟩
-    have hx_Ω₁ : x ∈ (Ω₁ : Set D₁.M) := hΨ_src ▸ hx
-    have hform_cg : ∀ {a b : D₂.M}, a = b → ∀ (u₁ u₂ v₁ v₂ : Vec4),
-        u₁ = u₂ → v₁ = v₂ → D₂.metric.form a u₁ v₁ = D₂.metric.form b u₂ v₂ := by
-      rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-    have h1 := hform_cg (hΨ_apply hx_Ω₁) _ _ _ _ (hΨ_mfderiv hx_Ω₁ u) (hΨ_mfderiv hx_Ω₁ v)
-    have h2 := hiso_ι.2.2 (⟨x, hx_Ω₁⟩ : Ω₁_dev.M) (he_ι_src ▸ mem_univ _) u v
-    rw [he_ι_coe] at h2
-    exact h1.trans h2
-  have hori_Ψ : D₁.orient.Preserves D₂.orient Ψ := by
-    intro x hx
-    have hx_Ω₁ : x ∈ (Ω₁ : Set D₁.M) := hΨ_src ▸ hx
-    have hform_cg : ∀ {a b : D₂.M}, a = b → ∀ (v₁ v₂ : Vec4),
-        v₁ = v₂ → D₂.metric.form a (D₂.orient.field a) v₁ = D₂.metric.form b (D₂.orient.field b) v₂ := by
-      rintro _ _ rfl _ _ rfl; rfl
-    have h1 := hform_cg (hΨ_apply hx_Ω₁) _ _ (hΨ_mfderiv hx_Ω₁ (D₁.orient.field x))
-    have h2 := hori_ι (⟨x, hx_Ω₁⟩ : Ω₁_dev.M) (he_ι_src ▸ mem_univ _)
-    rw [he_ι_coe] at h2
-    exact h1.trans_lt h2
-  have hΨ_mark : ∀ s ∈ (U : Set S), Ψ (D₁.marking.map s) = D₂.marking.map s := by
-    intro s hs
-    have hx : D₁.marking.map s ∈ (Ω₁ : Set D₁.M) := domainOfDependence4_marking_mem D₁ U ⟨s, hs⟩
-    rw [hΨ_apply hx]
-    have hpt : (⟨D₁.marking.map s, hx⟩ : Ω₁_dev.M) = Ω₁_dev.marking.map ⟨s, hs⟩ := rfl
-    rw [hpt, hmark_ι ⟨s, hs⟩]
-    rfl
-  have hchr_Ω₁_iff : ∀ p : Ω₁_dev.M,
-      p ∈ Ω₁_dev.orient.chronologicalFuture (Set.range Ω₁_dev.marking.map) ↔
-        p.1 ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) := by
-    intro p
-    have hfwd : p ∈ Ω₁_dev.orient.chronologicalFuture (Set.range Ω₁_dev.marking.map) →
-        p.1 ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) := by
-      rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-      exact ⟨D₁.marking.map u.1, mem_range_self u.1,
-        restrictTimeOrientation4_chronological_to_ambient D₁.orient Ω₁ hchr⟩
-    have hfwd_P : p ∈ Ω₁_dev.orient.chronologicalPast (Set.range Ω₁_dev.marking.map) →
-        p.1 ∈ D₁.orient.chronologicalPast (Set.range D₁.marking.map) := by
-      rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-      exact ⟨D₁.marking.map u.1, mem_range_self u.1,
-        restrictTimeOrientation4_chronological_to_ambient D₁.orient Ω₁ hchr⟩
-    refine ⟨hfwd, fun hpF => ?_⟩
-    rcases mem_or_chronological_of_cauchy Ω₁_dev.stronglyCausal Ω₁_dev.cauchy p
-      with ⟨u, rfl⟩ | hF | hP
-    · exact False.elim (disjoint_left.1 (disjoint_self_chronologicalFuture D₁.achronal)
-        (mem_range_self u.1) hpF)
-    · exact hF
-    · exact False.elim (disjoint_left.1 (disjoint_chronologicalFuture_past D₁.achronal)
-        hpF (hfwd_P hP))
-  have hchr_Ω₂_iff : ∀ q : Ω₂_dev.M,
-      q ∈ Ω₂_dev.orient.chronologicalFuture (Set.range Ω₂_dev.marking.map) ↔
-        q.1 ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map) := by
-    intro q
-    have hfwd : q ∈ Ω₂_dev.orient.chronologicalFuture (Set.range Ω₂_dev.marking.map) →
-        q.1 ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map) := by
-      rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-      exact ⟨D₂.marking.map u.1, mem_range_self u.1,
-        restrictTimeOrientation4_chronological_to_ambient D₂.orient Ω₂ hchr⟩
-    have hfwd_P : q ∈ Ω₂_dev.orient.chronologicalPast (Set.range Ω₂_dev.marking.map) →
-        q.1 ∈ D₂.orient.chronologicalPast (Set.range D₂.marking.map) := by
-      rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-      exact ⟨D₂.marking.map u.1, mem_range_self u.1,
-        restrictTimeOrientation4_chronological_to_ambient D₂.orient Ω₂ hchr⟩
-    refine ⟨hfwd, fun hqF => ?_⟩
-    rcases mem_or_chronological_of_cauchy Ω₂_dev.stronglyCausal Ω₂_dev.cauchy q
-      with ⟨u, rfl⟩ | hF | hP
-    · exact False.elim (disjoint_left.1 (disjoint_self_chronologicalFuture D₂.achronal)
-        (mem_range_self u.1) hqF)
-    · exact hF
-    · exact False.elim (disjoint_left.1 (disjoint_chronologicalFuture_past D₂.achronal)
-        hqF (hfwd_P hP))
-  have hΨ_fut : ∀ x ∈ Ψ.source,
-      (x ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) ↔
-       Ψ x ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map)) ∧
-      (x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) ↔
-       Ψ x ∈ D₂.orient.causalFuture (Set.range D₂.marking.map)) := by
-    intro x hx
-    have hx_Ω₁ : x ∈ (Ω₁ : Set D₁.M) := hΨ_src ▸ hx
-    have hchr_eq : x ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) ↔
-        Ψ x ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map) := by
-      rw [hΨ_apply hx_Ω₁, ← hchr_Ω₁_iff ⟨x, hx_Ω₁⟩, ← hchr_Ω₂_iff (ι ⟨x, hx_Ω₁⟩)]
-      constructor
-      · rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-        exact ⟨Ω₂_dev.marking.map u, mem_range_self u,
-          hmark_ι u ▸ (hchr_ι (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩).1 hchr⟩
-      · rintro ⟨_, ⟨u, rfl⟩, hchr⟩
-        exact ⟨Ω₁_dev.marking.map u, mem_range_self u,
-          (hchr_ι (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩).2 (by rwa [hmark_ι u])⟩
-    have hA_eq : x ∈ Set.range D₁.marking.map ↔ Ψ x ∈ Set.range D₂.marking.map := by
-      constructor
-      · rintro ⟨s, rfl⟩
-        have hsU : s ∈ (U : Set S) :=
-          (mem_domainOfDependence4_marking_iff D₁.future_normal D₁.achronal s).1 hx_Ω₁
-        exact ⟨s, (hΨ_mark s hsU).symm⟩
-      · rintro ⟨s, hs_eq⟩
-        have hy_Ω₂ : Ψ x ∈ (Ω₂ : Set D₂.M) := hΨ_tgt ▸ Ψ.map_source hx
-        have hsU : s ∈ (U : Set S) :=
-          (mem_domainOfDependence4_marking_iff D₂.future_normal D₂.achronal s).1 (hs_eq ▸ hy_Ω₂)
-        have hms_src : D₁.marking.map s ∈ Ψ.source := by
-          rw [hΨ_src]; exact domainOfDependence4_marking_mem D₁ U ⟨s, hsU⟩
-        have hx_eq : x = D₁.marking.map s :=
-          Ψ.injOn hx hms_src (hs_eq.symm.trans (hΨ_mark s hsU).symm)
-        exact ⟨s, hx_eq.symm⟩
-    refine ⟨hchr_eq, ?_⟩
-    rw [causalFuture_eq_union_chronologicalFuture D₁.stronglyCausal D₁.achronal D₁.cauchy,
-      causalFuture_eq_union_chronologicalFuture D₂.stronglyCausal D₂.achronal D₂.cauchy]
-    exact or_congr hA_eq hchr_eq
-  have hΨ_past : ∀ x ∈ Ψ.source,
-      x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) →
-      initialPast3 D₂.orient D₂.marking (Ψ x) = initialPast3 D₁.orient D₁.marking x := by
-    intro x hx hxF
-    have hx_Ω₁ : x ∈ (Ω₁ : Set D₁.M) := hΨ_src ▸ hx
-    have hy_Ω₂ : Ψ x ∈ (Ω₂ : Set D₂.M) := hΨ_tgt ▸ Ψ.map_source hx
-    have hyF : Ψ x ∈ D₂.orient.causalFuture (Set.range D₂.marking.map) := (hΨ_fut x hx).2.1 hxF
-    ext s
-    by_cases hsU : s ∈ (U : Set S)
-    · let u : U := ⟨s, hsU⟩
-      have h1 : s ∈ initialPast3 D₁.orient D₁.marking x ↔
-          Ω₁_dev.orient.Causal (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩ :=
-        (domainOfDependenceOrient4_causal_iff D₁ U (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩).symm
-      have h2 : Ω₁_dev.orient.Causal (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩ ↔
-          Ω₂_dev.orient.Causal (Ω₂_dev.marking.map u) (ι ⟨x, hx_Ω₁⟩) := by
-        rw [← hmark_ι u]
-        exact hcaus_ι (Ω₁_dev.marking.map u) ⟨x, hx_Ω₁⟩
-      have h3 : Ω₂_dev.orient.Causal (Ω₂_dev.marking.map u) (ι ⟨x, hx_Ω₁⟩) ↔
-          s ∈ initialPast3 D₂.orient D₂.marking (Ψ x) := by
-        rw [hΨ_apply hx_Ω₁]
-        exact domainOfDependenceOrient4_causal_iff D₂ U (Ω₂_dev.marking.map u) (ι ⟨x, hx_Ω₁⟩)
-      exact (h1.trans (h2.trans h3)).symm
-    · constructor
-      · intro hs; exact False.elim (hsU (hy_Ω₂.1 hyF hs))
-      · intro hs; exact False.elim (hsU (hx_Ω₁.1 hxF hs))
-  exact ⟨Ψ, hΨ_src, hΨ_tgt, hiso_Ψ, hori_Ψ, hΨ_mark, hΨ_fut, hΨ_past⟩
-
 end LocalDomainOfDependenceMGHD
-
-
-/-! ### 4. Hausdorff Exit-Box Surgery Transfer -/
-
-section ExitBoxSurgeryTransfer
-
-open MGHD hiding Vec4
-open TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment
-
-private lemma joinTimeSpatial4_zero_eq_smul_basisVec4_zero (t : ℝ) :
-    joinTimeSpatial4 t (0 : Vec3) = t • basisVec4 0 := by
-  ext μ
-  refine Fin.cases ?_ (fun i => ?_) μ
-  · simp [joinTimeSpatial4, basisVec4]
-  · change (0 : Vec3) i = t * basisVec4 0 i.succ
-    fin_cases i <;> simp [basisVec4]
-
-private lemma continuous_timeCoord4 : Continuous (fun w : Vec4 => w 0) :=
-  (continuous_apply (0 : Fin 4)).comp (PiLp.continuous_ofLp 2 (fun _ : Fin 4 => ℝ))
-
-private lemma continuous_spatialProj4 : Continuous spatialProj4 :=
-  (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
-    (continuous_pi fun i : Fin 3 =>
-      (continuous_apply i.succ).comp (PiLp.continuous_ofLp 2 (fun _ : Fin 4 => ℝ)))
-
-private lemma spatialProj4_linear (a b : ℝ) (u v : Vec4) :
-    spatialProj4 (a • u + b • v) = a • spatialProj4 u + b • spatialProj4 v := by
-  ext i
-  fin_cases i <;> rfl
-
-private lemma spatialProj4_add (u v : Vec4) :
-    spatialProj4 (u + v) = spatialProj4 u + spatialProj4 v := by
-  ext i
-  fin_cases i <;> rfl
-
-/-- Every `UnderGraphBoundaryChart4` witnesses `(futureBoundary4 g T g_ext ι).Nonempty` via a
-globally smooth rational vertical timelike curve crossing the boundary graph at `(f(0), 0)`. -/
-theorem futureBoundary4_nonempty_of_underGraphBoundaryChart4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    (futureBoundary4 g T g_ext ι).Nonempty := by
-  let τ : ℝ → ℝ := fun s => B.f 0 + B.ε₀ * (s - 1) / (4 + (s - 1) ^ 2)
-  have hden_pos : ∀ s : ℝ, 0 < 4 + (s - 1) ^ 2 := fun s => by positivity
-  have hfrac_abs : ∀ s : ℝ, |s - 1| / (4 + (s - 1) ^ 2) ≤ 1 / 4 := fun s => by
-    have hsq : 0 ≤ (|s - 1| - 2) ^ 2 := sq_nonneg _
-    have hsq' : (s - 1) ^ 2 = |s - 1| ^ 2 := (sq_abs (s - 1)).symm
-    have hle : 4 * |s - 1| ≤ 4 + (s - 1) ^ 2 := by linarith [hsq, hsq']
-    rw [div_le_iff₀ (hden_pos s)]
-    linarith
-  have hf0_bounds := B.hf_bounds 0 (Metric.mem_closedBall_self B.hr_pos.le)
-  have hτ_abs_diff : ∀ s : ℝ, |B.ε₀ * (s - 1) / (4 + (s - 1) ^ 2)| ≤ B.ε₀ / 4 := fun s => by
-    rw [abs_div, abs_mul, abs_of_pos B.hε₀_pos, abs_of_pos (hden_pos s), mul_div_assoc]
-    have hm := mul_le_mul_of_nonneg_left (hfrac_abs s) B.hε₀_pos.le
-    linarith
-  have hτ_Icc : ∀ s : ℝ, τ s ∈ Set.Icc (-B.ε₀) B.ε₀ := fun s => by
-    have hb := abs_le.mp (hτ_abs_diff s)
-    exact ⟨by dsimp [τ]; linarith [hf0_bounds.1, hb.1],
-      by dsimp [τ]; linarith [hf0_bounds.2, hb.2]⟩
-  have hτ_Ioo : ∀ s ∈ Set.Ico (0 : ℝ) 1, τ s ∈ Set.Ioo (-B.ε₀) (B.f 0) := by
-    intro s hs
-    have hb := abs_le.mp (hτ_abs_diff s)
-    have hneg : B.ε₀ * (s - 1) / (4 + (s - 1) ^ 2) < 0 :=
-      div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg B.hε₀_pos (sub_neg.mpr hs.2)) (hden_pos s)
-    exact ⟨by dsimp [τ]; linarith [hf0_bounds.1, hb.1, B.hε₀_pos],
-      by dsimp [τ]; linarith [hneg]⟩
-  have hτ_cd : ContDiff ℝ ∞ τ :=
-    contDiff_const.add
-      ((contDiff_const.mul (contDiff_id.sub contDiff_const)).div
-        (contDiff_const.add ((contDiff_id.sub contDiff_const).pow 2))
-        (fun s => (hden_pos s).ne'))
-  let w_curve : ℝ → Vec4 := fun s => joinTimeSpatial4 (τ s) 0
-  have hw_eq : w_curve = fun s => τ s • basisVec4 0 :=
-    funext fun s => joinTimeSpatial4_zero_eq_smul_basisVec4_zero (τ s)
-  have hw_cd : ContDiff ℝ ∞ w_curve := by
-    rw [hw_eq]
-    exact hτ_cd.smul contDiff_const
-  have hw_tgt : ∀ s : ℝ, w_curve s ∈ B.c.target := fun s =>
-    B.hbox_target (τ s) (hτ_Icc s) 0 (Metric.mem_closedBall_self B.hr_pos.le)
-  let γ : ℝ → M_ext := fun s => B.c.symm (w_curve s)
-  have hγ_sm : ContMDiff 𝓘(ℝ, ℝ) I₄ ∞ γ := fun s =>
-    (contMDiffAt_symm_of_mem_maximalAtlas B.hc_atlas (hw_tgt s)).comp s
-      hw_cd.contMDiff.contMDiffAt
-  have hτ_deriv : ∀ s : ℝ,
-      HasDerivAt τ (B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2) s := fun s => by
-    have hd_sub : HasDerivAt (fun t : ℝ => t - 1) (1 : ℝ) s :=
-      (hasDerivAt_id' s).sub_const (1 : ℝ)
-    have hd1 : HasDerivAt (fun t : ℝ => B.ε₀ * (t - 1)) B.ε₀ s := by
-      simpa using hd_sub.const_mul B.ε₀
-    have hd2 : HasDerivAt (fun t : ℝ => 4 + (t - 1) ^ 2) (2 * (s - 1)) s := by
-      have hpow := (hd_sub.pow 2).const_add (4 : ℝ)
-      exact hpow.congr_deriv (by push_cast; ring)
-    have hd_div := (hd1.div hd2 (hden_pos s).ne').const_add (B.f 0)
-    have hd_div' :
-        HasDerivAt τ
-          ((B.ε₀ * (4 + (s - 1) ^ 2) - B.ε₀ * (s - 1) * (2 * (s - 1))) / (4 + (s - 1) ^ 2) ^ 2) s :=
-      hd_div
-    exact hd_div'.congr_deriv (by field_simp [(hden_pos s).ne']; ring)
-  have hτ_deriv_pos : ∀ s ∈ Set.Icc (0 : ℝ) 1,
-      0 < B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2 := by
-    intro s hs
-    have hu : (s - 1) ^ 2 ≤ 1 := by nlinarith [hs.1, hs.2]
-    exact div_pos (mul_pos B.hε₀_pos (by linarith)) (sq_pos_of_pos (hden_pos s))
-  have hvel : ∀ s : ℝ,
-      curveVelocity (I := I₄) γ s =
-        (B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2) •
-          AtlasChart.field B.c (basisVec4 0) (γ s) := by
-    intro s
-    let α : ℝ := B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2
-    have hq_src : γ s ∈ B.c.source := B.c.map_target (hw_tgt s)
-    have hcγ_eq : B.c ∘ γ = fun t : ℝ => τ t • basisVec4 0 :=
-      funext fun t => (B.c.right_inv (hw_tgt t)).trans (joinTimeSpatial4_zero_eq_smul_basisVec4_zero (τ t))
-    have hw_hd : HasDerivAt (B.c ∘ γ) (α • basisVec4 0) s := by
-      rw [hcγ_eq]
-      exact (hτ_deriv s).smul_const (basisVec4 0)
-    have hmd_c : MDifferentiableAt I₄ I₄ B.c (γ s) :=
-      (contMDiffAt_of_mem_maximalAtlas B.hc_atlas hq_src).mdifferentiableAt (by simp)
-    have hmd_γ : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ γ s :=
-      (hγ_sm s).mdifferentiableAt (by simp)
-    have hpush_vel : (mfderiv I₄ I₄ B.c (γ s) (curveVelocity (I := I₄) γ s) : Vec4) =
-        α • basisVec4 0 := by
-      have hcomp := mfderiv_comp_apply s hmd_c hmd_γ (1 : ℝ)
-      unfold curveVelocity
-      rw [← hcomp, mfderiv_eq_fderiv]
-      change (fderiv ℝ (B.c ∘ γ) s) (1 : ℝ) = α • basisVec4 0
-      rw [hw_hd.hasFDerivAt.fderiv]
-      simp
-    have hpush_rhs :
-        (mfderiv I₄ I₄ B.c (γ s) (α • AtlasChart.field B.c (basisVec4 0) (γ s)) : Vec4) =
-          α • basisVec4 0 := by
-      rw [map_smul, AtlasChart.push_field B.c B.hc_atlas (basisVec4 0) hq_src]
-    exact (AtlasChart.deriv_invertible B.c B.hc_atlas hq_src).injective
-      (hpush_vel.trans hpush_rhs.symm)
-  have hτ_one : τ 1 = B.f 0 := by dsimp [τ]; ring
-  have hp_not_range : γ 1 ∉ Set.range ι := by
-    dsimp only [γ, w_curve]
-    rw [hτ_one]
-    exact B.hgraph_exit 0 (Metric.mem_ball_self B.hr_pos)
-  refine ⟨γ 1, hp_not_range, γ, hγ_sm, rfl, ?_, ?_⟩
-  · intro s hs
-    let α : ℝ := B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2
-    have hα_pos : 0 < α := hτ_deriv_pos s hs
-    have htl := B.hdt_timelike (τ s) (hτ_Icc s) 0 (Metric.mem_closedBall_self B.hr_pos.le)
-    let u0 : TangentSpace I₄ (γ s) := AtlasChart.field B.c (basisVec4 0) (γ s)
-    rw [hvel s]
-    change g_ext.form (γ s) (α • u0) (α • u0) < 0
-    have hbl1 : g_ext.form (γ s) (α • u0) (α • u0) = α * g_ext.form (γ s) (α • u0) u0 := by
-      rw [(g_ext.form (γ s) (α • u0)).map_smul, smul_eq_mul]
-    have hbl2 : g_ext.form (γ s) (α • u0) u0 = α * g_ext.form (γ s) u0 u0 := by
-      rw [(g_ext.form (γ s)).map_smul, smul_apply, smul_eq_mul]
-    rw [hbl1, hbl2]
-    have hcm_eq : g_ext.form (γ s) u0 u0 =
-        cMetricInChart4 g_ext B.c (w_curve s) 0 0 := rfl
-    rw [hcm_eq]
-    exact mul_neg_of_pos_of_neg hα_pos (mul_neg_of_pos_of_neg hα_pos htl)
-  · intro s hs
-    let α : ℝ := B.ε₀ * (4 - (s - 1) ^ 2) / (4 + (s - 1) ^ 2) ^ 2
-    have hα_pos : 0 < α := hτ_deriv_pos s ⟨hs.1, hs.2.le⟩
-    have hτ_in := hτ_Ioo s hs
-    obtain ⟨x, hx_eq⟩ := B.hunder_range 0 (Metric.mem_ball_self B.hr_pos) (τ s) hτ_in
-    refine ⟨x, hx_eq, ?_⟩
-    have hι_src : ι x ∈ B.c.source := by
-      rw [hx_eq]
-      exact B.c.map_target (hw_tgt s)
-    have hc_ιx : B.c (ι x) = joinTimeSpatial4 (τ s) 0 := by
-      rw [hx_eq]
-      exact B.c.right_inv (hw_tgt s)
-    have hsp_eq : spatialProj4 (B.c (ι x)) = 0 := by
-      rw [hc_ιx, spatialProj4_joinTimeSpatial4]
-    have hc0_eq : B.c (ι x) 0 = τ s := by
-      rw [hc_ιx, joinTimeSpatial4_zero]
-    have hfut := B.hdt_future x hι_src
-      (by rw [hsp_eq]; exact Metric.mem_ball_self B.hr_pos)
-      (by rw [hc0_eq]; exact hτ_in.1)
-      (by rw [hc0_eq, hsp_eq]; exact hτ_in.2)
-    have hcg : ∀ {p q : M_ext} (_ : p = q) (u : Vec4),
-        g_ext.form p u (α • AtlasChart.field B.c (basisVec4 0) q) =
-          g_ext.form p u (α • AtlasChart.field B.c (basisVec4 0) p) := by
-      rintro _ _ rfl _; rfl
-    rw [hvel s]
-    change g_ext.form (ι x) (mfderiv I₄ I₄ ι x (T.field x))
-      (α • AtlasChart.field B.c (basisVec4 0) (γ s)) < 0
-    rw [hcg hx_eq, (g_ext.form (ι x) (mfderiv I₄ I₄ ι x (T.field x))).map_smul, smul_eq_mul]
-    exact mul_neg_of_pos_of_neg hα_pos hfut
-
-/-- Open coordinate exit-box set `(-ε₀, ε₀) × B(0, r) ⊆ Vec4`. -/
-def exitBoxOpenSet4 (ε₀ r : ℝ) : Set Vec4 :=
-  {w : Vec4 | w 0 ∈ Set.Ioo (-ε₀) ε₀ ∧ spatialProj4 w ∈ Metric.ball (0 : Vec3) r}
-
-lemma isOpen_exitBoxOpenSet4 (ε₀ r : ℝ) : IsOpen (exitBoxOpenSet4 ε₀ r) :=
-  (isOpen_Ioo.preimage continuous_timeCoord4).inter
-    (Metric.isOpen_ball.preimage continuous_spatialProj4)
-
-lemma zero_mem_exitBoxOpenSet4 {ε₀ r : ℝ} (hε₀ : 0 < ε₀) (hr : 0 < r) :
-    (0 : Vec4) ∈ exitBoxOpenSet4 ε₀ r := by
-  refine ⟨⟨neg_lt_zero.mpr hε₀, hε₀⟩, ?_⟩
-  have hz : spatialProj4 (0 : Vec4) = 0 := by ext i; fin_cases i <;> rfl
-  rw [hz]
-  exact Metric.mem_ball_self hr
-
-lemma convex_exitBoxOpenSet4 (ε₀ r : ℝ) : Convex ℝ (exitBoxOpenSet4 ε₀ r) := by
-  intro u hu v hv a b ha hb hab
-  refine ⟨?_, ?_⟩
-  · have h0 : (a • u + b • v) 0 = a * u 0 + b * v 0 := rfl
-    rw [h0]
-    exact (convex_Ioo (-ε₀) ε₀) hu.1 hv.1 ha hb hab
-  · rw [spatialProj4_linear]
-    exact (convex_ball (0 : Vec3) r) hu.2 hv.2 ha hb hab
-
-/-- Open 4-manifold `(-B.ε₀, B.ε₀) × B(0, B.r) ⊆ Vec4` associated to an
-`UnderGraphBoundaryChart4`. -/
-def ExitBoxManifold4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) : TopologicalSpace.Opens Vec4 :=
-  ⟨exitBoxOpenSet4 B.ε₀ B.r, isOpen_exitBoxOpenSet4 B.ε₀ B.r⟩
-
-instance exitBoxManifold4_nonempty
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    Nonempty (ExitBoxManifold4 B) :=
-  ⟨⟨0, zero_mem_exitBoxOpenSet4 B.hε₀_pos B.hr_pos⟩⟩
-
-instance exitBoxManifold4_connectedSpace
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    ConnectedSpace (ExitBoxManifold4 B) :=
-  isConnected_iff_connectedSpace.mp
-    ((convex_exitBoxOpenSet4 B.ε₀ B.r).isConnected
-      ⟨0, zero_mem_exitBoxOpenSet4 B.hε₀_pos B.hr_pos⟩)
-
-lemma exitBoxOpenSet4_subset_target
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    exitBoxOpenSet4 B.ε₀ B.r ⊆ B.c.target := by
-  intro w hw
-  rw [← joinTimeSpatial4_eta4_dich w]
-  exact B.hbox_target (w 0) ⟨hw.1.1.le, hw.1.2.le⟩ (spatialProj4 w)
-    (Metric.ball_subset_closedBall hw.2)
-
-/-- Canonical smooth open embedding `(ExitBoxManifold4 B : Type) → M_ext` given by `w ↦ B.c.symm w.1`. -/
-def exitBoxMap4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) (w : ExitBoxManifold4 B) : M_ext :=
-  B.c.symm w.1
-
-lemma exitBoxMap4_contMDiff
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    ContMDiff I₄ I₄ ∞ (exitBoxMap4 B) := fun w =>
-  (contMDiffAt_symm_of_mem_maximalAtlas B.hc_atlas
-    (exitBoxOpenSet4_subset_target B w.2)).comp w contMDiff_subtype_val.contMDiffAt
-
-lemma exitBoxMap4_isOpenEmbedding
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    Topology.IsOpenEmbedding (exitBoxMap4 B) := by
-  have hinj : Function.Injective (exitBoxMap4 B) := by
-    intro w₁ w₂ h
-    apply Subtype.ext
-    have h1 := congrArg B.c h
-    dsimp [exitBoxMap4] at h1
-    rwa [B.c.right_inv (exitBoxOpenSet4_subset_target B w₁.2),
-      B.c.right_inv (exitBoxOpenSet4_subset_target B w₂.2)] at h1
-  have hopenMap : IsOpenMap (exitBoxMap4 B) := by
-    intro V hV
-    let W : Set Vec4 := Subtype.val '' V
-    have hW_open : IsOpen W := (ExitBoxManifold4 B).2.isOpenEmbedding_subtypeVal.isOpenMap V hV
-    have himg_eq : exitBoxMap4 B '' V = B.c.source ∩ B.c ⁻¹' W := by
-      ext q
-      constructor
-      · rintro ⟨w, hwV, rfl⟩
-        have hwt := exitBoxOpenSet4_subset_target B w.2
-        exact ⟨B.c.map_target hwt, ⟨w, hwV, (B.c.right_inv hwt).symm⟩⟩
-      · rintro ⟨hq_src, w, hwV, hcq⟩
-        refine ⟨w, hwV, ?_⟩
-        dsimp [exitBoxMap4]
-        rw [hcq, B.c.left_inv hq_src]
-    rw [himg_eq]
-    exact B.c.continuousOn.isOpen_inter_preimage B.c.open_source hW_open
-  exact Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
-    (exitBoxMap4_contMDiff B).continuous hinj hopenMap
-
-lemma exitBoxMap4_inv_contMDiffOn
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    ContMDiffOn I₄ I₄ ∞
-      ((exitBoxMap4_isOpenEmbedding B).toOpenPartialHomeomorph (exitBoxMap4 B)).symm
-      ((exitBoxMap4_isOpenEmbedding B).toOpenPartialHomeomorph (exitBoxMap4 B)).target := by
-  let N_box := ExitBoxManifold4 B
-  let e_sub := opensSubtypePartialHomeomorph N_box
-  have he_sub_tgt : e_sub.target = (N_box : Set Vec4) := opensSubtypePartialHomeomorph_target N_box
-  let eφ := (exitBoxMap4_isOpenEmbedding B).toOpenPartialHomeomorph (exitBoxMap4 B)
-  have heφ_src : eφ.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ (exitBoxMap4_isOpenEmbedding B)
-  have heφ_tgt : eφ.target = Set.range (exitBoxMap4 B) :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (exitBoxMap4_isOpenEmbedding B)
-  have heφ_coe : (eφ : N_box → M_ext) = exitBoxMap4 B :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (exitBoxMap4_isOpenEmbedding B)
-  intro q₀ hq₀
-  obtain ⟨w₀, hw₀_eq⟩ : q₀ ∈ Set.range (exitBoxMap4 B) := heφ_tgt ▸ hq₀
-  have hw₀_tgt := exitBoxOpenSet4_subset_target B w₀.2
-  have hq₀_csrc : q₀ ∈ B.c.source := hw₀_eq ▸ B.c.map_target hw₀_tgt
-  have hcq₀_box : B.c q₀ ∈ (N_box : Set Vec4) := by
-    rw [← hw₀_eq]
-    dsimp [exitBoxMap4]
-    rw [B.c.right_inv hw₀_tgt]
-    exact w₀.2
-  have hnhds : B.c.source ∩ B.c ⁻¹' (N_box : Set Vec4) ∈ 𝓝 q₀ :=
-    Filter.inter_mem (B.c.open_source.mem_nhds hq₀_csrc)
-      ((B.c.continuousAt hq₀_csrc).preimage_mem_nhds (N_box.2.mem_nhds hcq₀_box))
-  have hev : (eφ.symm : M_ext → N_box) =ᶠ[𝓝 q₀] fun q => e_sub.symm (B.c q) := by
-    filter_upwards [hnhds] with q ⟨hq_src, hcq_in⟩
-    let u : N_box := e_sub.symm (B.c q)
-    have hu_val : u.1 = B.c q := opensSubtypePartialHomeomorph_symm_val N_box hcq_in
-    have hφu : eφ u = q := by
-      rw [heφ_coe]
-      dsimp [exitBoxMap4]
-      rw [hu_val, B.c.left_inv hq_src]
-    change eφ.symm q = u
-    rw [← hφu]
-    exact eφ.left_inv (heφ_src ▸ mem_univ u)
-  have hsm_comp : ContMDiffAt I₄ I₄ ∞ (fun q => e_sub.symm (B.c q)) q₀ :=
-    (((opensSubtypePartialHomeomorph_symm_contMDiffOn N_box).contMDiffAt
-      (e_sub.open_target.mem_nhds (he_sub_tgt ▸ hcq₀_box))).comp q₀
-      (contMDiffAt_of_mem_maximalAtlas B.hc_atlas hq₀_csrc))
-  exact (hsm_comp.congr_of_eventuallyEq hev).contMDiffWithinAt
-
-/-- Pullback of `g_ext` onto `ExitBoxManifold4 B`. -/
-def exitBoxPullbackMetric4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    ContinuousLorentzianMetric4 (ExitBoxManifold4 B) :=
-  pullbackContinuousMetric4 g_ext
-    (exitBoxMap4_contMDiff B) (exitBoxMap4_isOpenEmbedding B) (exitBoxMap4_inv_contMDiffOn B)
-
-lemma exitBoxPullbackMetric4_form
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (w : ExitBoxManifold4 B) (u v : TangentSpace I₄ w) :
-    (exitBoxPullbackMetric4 B).form w u v =
-      g_ext.form (exitBoxMap4 B w)
-        (mfderiv I₄ I₄ (exitBoxMap4 B) w u)
-        (mfderiv I₄ I₄ (exitBoxMap4 B) w v) :=
-  rfl
-
-lemma hasWeakChartDerivativesInL2Loc4_exitBoxPullbackMetric4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (hw12 : HasWeakChartDerivativesInL2Loc4 g_ext) :
-    HasWeakChartDerivativesInL2Loc4 (exitBoxPullbackMetric4 B) :=
-  hasWeakChartDerivativesInL2Loc4_pullback hw12
-    (exitBoxMap4_contMDiff B) (exitBoxMap4_isOpenEmbedding B) (exitBoxMap4_inv_contMDiffOn B)
-
-/-- Open under-graph coordinate set `{(t, x) ∈ (-ε₀, ε₀) × B(0, r) : t < f(x)} ⊆ Vec4`. -/
-def underGraphOpenSet4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) : Set Vec4 :=
-  {w : Vec4 | w 0 ∈ Set.Ioo (-B.ε₀) (B.f (spatialProj4 w)) ∧
-    spatialProj4 w ∈ Metric.ball (0 : Vec3) B.r}
-
-lemma isOpen_underGraphOpenSet4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    IsOpen (underGraphOpenSet4 B) :=
-  ((isOpen_Ioi.preimage continuous_timeCoord4).inter
-    (isOpen_lt continuous_timeCoord4 (B.hf_lip.continuous.comp continuous_spatialProj4))).inter
-    (Metric.isOpen_ball.preimage continuous_spatialProj4)
-
-lemma underGraphOpenSet4_subset_box
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {M_ext : Type*} [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (B : UnderGraphBoundaryChart4 g T g_ext ι) :
-    underGraphOpenSet4 B ⊆ (ExitBoxManifold4 B : Set Vec4) := by
-  intro w ⟨⟨hw_lo, hw_hi⟩, hw_sp⟩
-  have hf_hi := (B.hf_bounds (spatialProj4 w) (Metric.ball_subset_closedBall hw_sp)).2
-  exact ⟨⟨hw_lo, lt_of_lt_of_le hw_hi (by linarith [B.hε₀_pos])⟩, hw_sp⟩
-
-lemma underGraphOpenSet4_pullback_props
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {U : Set S} {K : Set S} (hK_sub : K ⊆ U)
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) {w : Vec4} (hw : w ∈ underGraphOpenSet4 B_cpt.box.B) :
-    let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-    w ∈ c_pull.target ∧
-    ι₁ (c_pull.symm w) = B_cpt.box.B.c.symm w ∧
-    c_pull.symm w ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) ∧
-    initialPast3 D₁.orient D₁.marking (c_pull.symm w) ⊆ K ∧
-    c_pull.symm w ∈ domainOfDependence4 D₁.orient D₁.marking U := by
-  let _ : LocallyCompactSpace D₁.M := ChartedSpace.locallyCompactSpace Vec4 D₁.M
-  let _ : SigmaCompactSpace D₁.M := inferInstance
-  let F := B_cpt.box
-  let B := F.B
-  let c_pull := F.pullbackChart hext₁.toProperC0 s₀
-  have hw_tgt : w ∈ c_pull.target := by
-    rw [← joinTimeSpatial4_eta4_dich w]
-    exact F.joinTimeSpatial4_mem_pullbackTarget hext₁.toProperC0 s₀ hw.2 hw.1
-  have hx_src : c_pull.symm w ∈ c_pull.source := c_pull.map_target hw_tgt
-  have hιx_csrc : ι₁ (c_pull.symm w) ∈ B.c.source := hx_src
-  have hcw : B.c (ι₁ (c_pull.symm w)) = w := c_pull.right_inv hw_tgt
-  have hι_eq : ι₁ (c_pull.symm w) = B.c.symm w :=
-    (B.c.left_inv hιx_csrc).symm.trans (congrArg B.c.symm hcw)
-  obtain ⟨q₁, hq₁_chr, hq₁_eq⟩ := F.hunder_future (spatialProj4 w) hw.2 (w 0) hw.1
-  rw [joinTimeSpatial4_eta4_dich] at hq₁_eq
-  have hx_eq_q₁ : c_pull.symm w = q₁ := hext₁.injective (hι_eq.trans hq₁_eq.symm)
-  have hx_chr : c_pull.symm w ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) :=
-    hx_eq_q₁ ▸ hq₁_chr
-  have hx_past : initialPast3 D₁.orient D₁.marking (c_pull.symm w) ⊆ K :=
-    B_cpt.past_subset (c_pull.symm w)
-      ⟨spatialProj4 w, hw.2, w 0, hw.1, by rw [joinTimeSpatial4_eta4_dich]; exact hι_eq⟩
-  have hx_notP : c_pull.symm w ∉ D₁.orient.causalPast (Set.range D₁.marking.map) :=
-    Set.disjoint_right.1
-      (disjoint_causalPast_chronologicalFuture D₁.orient D₁.stronglyCausal D₁.achronal D₁.cauchy)
-      hx_chr
-  have hx_dom : c_pull.symm w ∈ domainOfDependence4 D₁.orient D₁.marking U :=
-    ⟨fun _ => hx_past.trans hK_sub, fun hP => False.elim (hx_notP hP)⟩
-  exact ⟨hw_tgt, hι_eq, hx_chr, hx_past, hx_dom⟩
-
-/-- Restricted under-graph pullback chart `D₁.M → Vec4` onto `underGraphOpenSet4 B_cpt.box.B`. -/
-def underGraphPullbackChart4
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) : OpenPartialHomeomorph D₁.M Vec4 :=
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  let U_under := underGraphOpenSet4 B_cpt.box.B
-  have hsub : U_under ⊆ c_pull.target := fun _ hw =>
-    (underGraphOpenSet4_pullback_props D₁ hext₁ (Subset.refl K) B_cpt s₀ hw).1
-  { toFun := c_pull
-    invFun := c_pull.symm
-    source := c_pull.source ∩ c_pull ⁻¹' U_under
-    target := U_under
-    map_source' := fun _ hx => hx.2
-    map_target' := fun w hw => ⟨c_pull.map_target (hsub hw), by
-      change c_pull (c_pull.symm w) ∈ U_under
-      rwa [c_pull.right_inv (hsub hw)]⟩
-    left_inv' := fun _ hx => c_pull.left_inv hx.1
-    right_inv' := fun _ hw => c_pull.right_inv (hsub hw)
-    open_source := c_pull.continuousOn.isOpen_inter_preimage c_pull.open_source
-      (isOpen_underGraphOpenSet4 B_cpt.box.B)
-    open_target := isOpen_underGraphOpenSet4 B_cpt.box.B
-    continuousOn_toFun := c_pull.continuousOn.mono Set.inter_subset_left
-    continuousOn_invFun := c_pull.continuousOn_symm.mono hsub }
-
-/-- Partial attachment diffeomorphism `e_att : OpenPartialHomeomorph D₂.M (ExitBoxManifold4 B)`
-identifying the open under-graph region in `ExitBoxManifold4 B` with its isometric pullback in
-`D₂.M`. -/
-def underGraphAttachHomeomorph4
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4)
-    (Ψ : OpenPartialHomeomorph D₁.M D₂.M)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) : OpenPartialHomeomorph D₂.M (ExitBoxManifold4 B_cpt.box.B) :=
-  (Ψ.symm.trans (underGraphPullbackChart4 D₁ hext₁ B_cpt s₀)).trans
-    (opensSubtypePartialHomeomorph (ExitBoxManifold4 B_cpt.box.B)).symm
-
-lemma mem_underGraphAttachHomeomorph4_target_iff
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    {U : Set S} (hΨ_src : Ψ.source = domainOfDependence4 D₁.orient D₁.marking U)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ U)
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) (w : ExitBoxManifold4 B_cpt.box.B) :
-    w ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).target ↔
-      w.1 ∈ underGraphOpenSet4 B_cpt.box.B := by
-  let N_box := ExitBoxManifold4 B_cpt.box.B
-  let e_sub := opensSubtypePartialHomeomorph N_box
-  let c_pull_under := underGraphPullbackChart4 D₁ hext₁ B_cpt s₀
-  change (w ∈ e_sub.source ∧
-    e_sub w ∈ c_pull_under.target ∧
-    c_pull_under.symm (e_sub w) ∈ Ψ.source) ↔ w.1 ∈ underGraphOpenSet4 B_cpt.box.B
-  rw [opensSubtypePartialHomeomorph_source N_box, opensSubtypePartialHomeomorph_apply N_box]
-  change (w ∈ Set.univ ∧
-    w.1 ∈ underGraphOpenSet4 B_cpt.box.B ∧
-    (B_cpt.box.pullbackChart hext₁.toProperC0 s₀).symm w.1 ∈ Ψ.source) ↔
-    w.1 ∈ underGraphOpenSet4 B_cpt.box.B
-  constructor
-  · exact fun h => h.2.1
-  · intro hw
-    refine ⟨mem_univ w, hw, ?_⟩
-    rw [hΨ_src]
-    exact (underGraphOpenSet4_pullback_props D₁ hext₁ hK_sub B_cpt s₀ hw).2.2.2.2
-
-lemma mem_underGraphAttachHomeomorph4_source_iff
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    (Ψ : OpenPartialHomeomorph D₁.M D₂.M)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) (y : D₂.M) :
-    let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-    y ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source ↔
-      y ∈ Ψ.target ∧ Ψ.symm y ∈ c_pull.source ∧
-        c_pull (Ψ.symm y) ∈ underGraphOpenSet4 B_cpt.box.B := by
-  let N_box := ExitBoxManifold4 B_cpt.box.B
-  let e_sub := opensSubtypePartialHomeomorph N_box
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  let c_pull_under := underGraphPullbackChart4 D₁ hext₁ B_cpt s₀
-  change ((y ∈ Ψ.target ∧ Ψ.symm y ∈ c_pull_under.source) ∧
-    c_pull_under (Ψ.symm y) ∈ e_sub.target) ↔
-    (y ∈ Ψ.target ∧ Ψ.symm y ∈ c_pull.source ∧
-      c_pull (Ψ.symm y) ∈ underGraphOpenSet4 B_cpt.box.B)
-  rw [opensSubtypePartialHomeomorph_target N_box]
-  exact ⟨fun h => ⟨h.1.1, h.1.2.1, h.1.2.2⟩,
-    fun h => ⟨⟨h.1, h.2.1, h.2.2⟩, underGraphOpenSet4_subset_box B_cpt.box.B h.2.2⟩⟩
-
-lemma underGraphAttachHomeomorph4_apply_val
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    (Ψ : OpenPartialHomeomorph D₁.M D₂.M)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) {y : D₂.M}
-    (hy : y ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source) :
-    (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀ y).1 =
-      B_cpt.box.pullbackChart hext₁.toProperC0 s₀ (Ψ.symm y) := by
-  have hy' := (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ y).1 hy
-  exact opensSubtypePartialHomeomorph_symm_val (ExitBoxManifold4 B_cpt.box.B)
-    (underGraphOpenSet4_subset_box B_cpt.box.B hy'.2.2)
-
-lemma underGraphAttachHomeomorph4_symm_apply
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    (Ψ : OpenPartialHomeomorph D₁.M D₂.M)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) (w : ExitBoxManifold4 B_cpt.box.B) :
-    (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).symm w =
-      Ψ ((B_cpt.box.pullbackChart hext₁.toProperC0 s₀).symm w.1) :=
-  rfl
-
-lemma underGraphAttachHomeomorph4_source_nonempty
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    {U : Set S} (hΨ_src : Ψ.source = domainOfDependence4 D₁.orient D₁.marking U)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ U)
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) :
-    (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source.Nonempty := by
-  let B := B_cpt.box.B
-  let z₀ : Vec4 := joinTimeSpatial4 (-3 * B.ε₀ / 4) 0
-  have hf0 := B.hf_bounds 0 (Metric.mem_closedBall_self B.hr_pos.le)
-  have hz₀_under : z₀ ∈ underGraphOpenSet4 B := by
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · have h0 : z₀ 0 = -3 * B.ε₀ / 4 := rfl
-      rw [h0]; linarith [B.hε₀_pos]
-    · have h0 : z₀ 0 = -3 * B.ε₀ / 4 := rfl
-      rw [h0]; dsimp [z₀]; rw [spatialProj4_joinTimeSpatial4]; linarith [hf0.1, B.hε₀_pos]
-    · dsimp [z₀]; rw [spatialProj4_joinTimeSpatial4]; exact Metric.mem_ball_self B.hr_pos
-  let w₀_box : ExitBoxManifold4 B := ⟨z₀, underGraphOpenSet4_subset_box B hz₀_under⟩
-  have hw₀_tgt : w₀_box ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).target :=
-    (mem_underGraphAttachHomeomorph4_target_iff hΨ_src hext₁ hK_sub B_cpt s₀ w₀_box).2 hz₀_under
-  exact ⟨(underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).symm w₀_box,
-    (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).map_target hw₀_tgt⟩
-
-lemma underGraphAttachHomeomorph4_contMDiffOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    (hiso_Ψ : D₁.metric.IsLocalIsometry D₂.metric Ψ)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) :
-    ContMDiffOn I₄ I₄ ∞ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀)
-      (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source := by
-  let N_box := ExitBoxManifold4 B_cpt.box.B
-  let e_sub := opensSubtypePartialHomeomorph N_box
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  have hc_pull_atlas := B_cpt.box.pullbackChart_mem_maximalAtlas hext₁.toProperC0 s₀
-  intro y hy
-  obtain ⟨hy_Ψ, hy_cp, hy_u⟩ :=
-    (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ y).1 hy
-  have h1 : ContMDiffAt I₄ I₄ ∞ Ψ.symm y :=
-    hiso_Ψ.2.1.contMDiffAt (Ψ.open_target.mem_nhds hy_Ψ)
-  have h2 : ContMDiffAt I₄ I₄ ∞ c_pull (Ψ.symm y) :=
-    contMDiffAt_of_mem_maximalAtlas hc_pull_atlas hy_cp
-  have h3 : ContMDiffAt I₄ I₄ ∞ e_sub.symm (c_pull (Ψ.symm y)) :=
-    (opensSubtypePartialHomeomorph_symm_contMDiffOn N_box).contMDiffAt
-      (e_sub.open_target.mem_nhds
-        ((opensSubtypePartialHomeomorph_target N_box).symm ▸
-          underGraphOpenSet4_subset_box B_cpt.box.B hy_u))
-  exact (h3.comp y (h2.comp y h1)).contMDiffWithinAt
-
-lemma underGraphAttachHomeomorph4_symm_contMDiffOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    (hiso_Ψ : D₁.metric.IsLocalIsometry D₂.metric Ψ)
-    {U : Set S} (hΨ_src : Ψ.source = domainOfDependence4 D₁.orient D₁.marking U)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ U)
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) :
-    ContMDiffOn I₄ I₄ ∞ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).symm
-      (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).target := by
-  let N_box := ExitBoxManifold4 B_cpt.box.B
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  have hc_pull_atlas := B_cpt.box.pullbackChart_mem_maximalAtlas hext₁.toProperC0 s₀
-  intro w hw
-  have hw_u : w.1 ∈ underGraphOpenSet4 B_cpt.box.B :=
-    (mem_underGraphAttachHomeomorph4_target_iff hΨ_src hext₁ hK_sub B_cpt s₀ w).1 hw
-  have hprops := underGraphOpenSet4_pullback_props D₁ hext₁ hK_sub B_cpt s₀ hw_u
-  have h1 : ContMDiffAt I₄ I₄ ∞ (Subtype.val : N_box → Vec4) w :=
-    contMDiff_subtype_val.contMDiffAt
-  have h2 : ContMDiffAt I₄ I₄ ∞ c_pull.symm w.1 :=
-    contMDiffAt_symm_of_mem_maximalAtlas hc_pull_atlas hprops.1
-  have h3 : ContMDiffAt I₄ I₄ ∞ Ψ (c_pull.symm w.1) :=
-    hiso_Ψ.1.contMDiffAt (Ψ.open_source.mem_nhds (hΨ_src ▸ hprops.2.2.2.2))
-  exact (h3.comp w (h2.comp w h1)).contMDiffWithinAt
-
-lemma exitBoxMap4_underGraphAttachHomeomorph4
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    (Ψ : OpenPartialHomeomorph D₁.M D₂.M)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) {y : D₂.M}
-    (hy : y ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source) :
-    exitBoxMap4 B_cpt.box.B (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀ y) =
-      ι₁ (Ψ.symm y) := by
-  obtain ⟨_, hy_cp, _⟩ :=
-    (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ y).1 hy
-  dsimp [exitBoxMap4]
-  rw [underGraphAttachHomeomorph4_apply_val Ψ hext₁ B_cpt s₀ hy]
-  exact B_cpt.box.B.c.left_inv hy_cp
-
-lemma underGraphAttachHomeomorph4_isometry
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    (hiso_Ψ : D₁.metric.IsLocalIsometry D₂.metric Ψ)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) :
-    ∀ y ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source,
-      ∀ u v : TangentSpace I₄ y,
-        (exitBoxPullbackMetric4 B_cpt.box.B).form
-          (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀ y)
-          (mfderiv I₄ I₄ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀) y u)
-          (mfderiv I₄ I₄ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀) y v) =
-          (toContinuousLorentzianMetric4 D₂.metric).form y u v := by
-  let B := B_cpt.box.B
-  let φ_box := exitBoxMap4 B
-  let e_att := underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀
-  have he_att_sm := underGraphAttachHomeomorph4_contMDiffOn hiso_Ψ hext₁ B_cpt s₀
-  intro y hy u v
-  obtain ⟨hy_Ψ, _, _⟩ :=
-    (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ y).1 hy
-  let x : D₁.M := Ψ.symm y
-  have hx_Ψ : x ∈ Ψ.source := Ψ.map_target hy_Ψ
-  have hΨx : Ψ x = y := Ψ.right_inv hy_Ψ
-  have hev_comp : φ_box ∘ e_att =ᶠ[𝓝 y] ι₁ ∘ Ψ.symm :=
-    Filter.mem_of_superset (e_att.open_source.mem_nhds hy) fun z hz =>
-      exitBoxMap4_underGraphAttachHomeomorph4 Ψ hext₁ B_cpt s₀ hz
-  have md_eatt : MDifferentiableAt I₄ I₄ e_att y :=
-    (he_att_sm.contMDiffAt (e_att.open_source.mem_nhds hy)).mdifferentiableAt (by simp)
-  have md_φ : MDifferentiableAt I₄ I₄ φ_box (e_att y) :=
-    (exitBoxMap4_contMDiff B (e_att y)).mdifferentiableAt (by simp)
-  have md_Ψs : MDifferentiableAt I₄ I₄ Ψ.symm y :=
-    (hiso_Ψ.2.1.contMDiffAt (Ψ.open_target.mem_nhds hy_Ψ)).mdifferentiableAt (by simp)
-  have md_ι₁ : MDifferentiableAt I₄ I₄ ι₁ x :=
-    (hext₁.smooth_emb x).mdifferentiableAt (by simp)
-  have hpush_vec (w_vec : TangentSpace I₄ y) :
-      (mfderiv I₄ I₄ φ_box (e_att y) (mfderiv I₄ I₄ e_att y w_vec) : Vec4) =
-        (mfderiv I₄ I₄ ι₁ x (mfderiv I₄ I₄ Ψ.symm y w_vec) : Vec4) := by
-    have hL := mfderiv_comp_apply y md_φ md_eatt w_vec
-    have hR := mfderiv_comp_apply y md_ι₁ md_Ψs w_vec
-    have hM := DFunLike.congr_fun (hev_comp.mfderiv_eq (I := I₄) (I' := I₄)) w_vec
-    exact hL.symm.trans (hM.trans hR)
-  have hev_Ψinv : (Ψ : D₁.M → D₂.M) ∘ Ψ.symm =ᶠ[𝓝 y] _root_.id :=
-    Filter.mem_of_superset (Ψ.open_target.mem_nhds hy_Ψ) fun z hz => Ψ.right_inv hz
-  have md_Ψ : MDifferentiableAt I₄ I₄ Ψ x :=
-    (hiso_Ψ.1.contMDiffAt (Ψ.open_source.mem_nhds hx_Ψ)).mdifferentiableAt (by simp)
-  have hΨ_inv_vec (w_vec : TangentSpace I₄ y) :
-      (mfderiv I₄ I₄ Ψ x (mfderiv I₄ I₄ Ψ.symm y w_vec) : Vec4) = w_vec := by
-    have h1 := DFunLike.congr_fun (hev_Ψinv.mfderiv_eq (I := I₄) (I' := I₄)) w_vec
-    rw [mfderiv_id] at h1
-    exact (mfderiv_comp_apply y md_Ψ md_Ψs w_vec).symm.trans h1
-  have hform_cg : ∀ {p q : M₁_ext}, p = q → ∀ (u₁ u₂ v₁ v₂ : Vec4),
-      u₁ = u₂ → v₁ = v₂ → g₁_ext.form p u₁ v₁ = g₁_ext.form q u₂ v₂ := by
-    rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-  have hform_D₂ : ∀ {p q : D₂.M}, p = q → ∀ (u₁ u₂ v₁ v₂ : Vec4),
-      u₁ = u₂ → v₁ = v₂ → D₂.metric.form p u₁ v₁ = D₂.metric.form q u₂ v₂ := by
-    rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-  change g₁_ext.form (φ_box (e_att y))
-    (mfderiv I₄ I₄ φ_box (e_att y) (mfderiv I₄ I₄ e_att y u))
-    (mfderiv I₄ I₄ φ_box (e_att y) (mfderiv I₄ I₄ e_att y v)) = D₂.metric.form y u v
-  rw [hform_cg (exitBoxMap4_underGraphAttachHomeomorph4 Ψ hext₁ B_cpt s₀ hy) _ _ _ _
-      (hpush_vec u) (hpush_vec v),
-    hext₁.isometry x (mfderiv I₄ I₄ Ψ.symm y u) (mfderiv I₄ I₄ Ψ.symm y v),
-    ← hiso_Ψ.2.2 x hx_Ψ (mfderiv I₄ I₄ Ψ.symm y u) (mfderiv I₄ I₄ Ψ.symm y v)]
-  exact hform_D₂ hΨx _ u _ v (hΨ_inv_vec u) (hΨ_inv_vec v)
-
-lemma underGraphAttachHomeomorph4_t2Space
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    {U : Set S}
-    (hΨ_tgt : Ψ.target = domainOfDependence4 D₂.orient D₂.marking U)
-    (hΨ_fut : ∀ x ∈ Ψ.source,
-      (x ∈ D₁.orient.chronologicalFuture (Set.range D₁.marking.map) ↔
-       Ψ x ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map)) ∧
-      (x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) ↔
-       Ψ x ∈ D₂.orient.causalFuture (Set.range D₂.marking.map)))
-    (hΨ_past : ∀ x ∈ Ψ.source, x ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) →
-      initialPast3 D₂.orient D₂.marking (Ψ x) = initialPast3 D₁.orient D₁.marking x)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ U)
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) :
-    T2Space (GlueSpace4 (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀)) := by
-  let _ : LocallyCompactSpace D₂.M := ChartedSpace.locallyCompactSpace Vec4 D₂.M
-  let _ : SigmaCompactSpace D₂.M := inferInstance
-  let B := B_cpt.box.B
-  let φ_box := exitBoxMap4 B
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  let e_att := underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀
-  apply GlueSpace4.t2Space_of_limit_mem_source e_att
-  intro y_seq p₂ w_lim hy_src hy_lim hw_lim
-  have hseq_props : ∀ n : ℕ,
-      y_seq n ∈ D₂.orient.causalFuture (Set.range D₂.marking.map) ∧
-      initialPast3 D₂.orient D₂.marking (y_seq n) ⊆ K := by
-    intro n
-    obtain ⟨hy_Ψ, hy_cp, hy_u⟩ :=
-      (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ (y_seq n)).1 (hy_src n)
-    let x_n : D₁.M := Ψ.symm (y_seq n)
-    have hx_Ψ : x_n ∈ Ψ.source := Ψ.map_target hy_Ψ
-    have hΨx : Ψ x_n = y_seq n := Ψ.right_inv hy_Ψ
-    have hsymm_eq : c_pull.symm (c_pull x_n) = x_n := c_pull.left_inv hy_cp
-    obtain ⟨_, _, hx_chr, hx_past, _⟩ :=
-      underGraphOpenSet4_pullback_props D₁ hext₁ hK_sub B_cpt s₀ hy_u
-    rw [hsymm_eq] at hx_chr hx_past
-    have hx_fut : x_n ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) := by
-      rcases hx_chr with ⟨a, ha, hchr⟩
-      exact ⟨a, ha, hchr.causal⟩
-    have hy_fut : y_seq n ∈ D₂.orient.causalFuture (Set.range D₂.marking.map) := by
-      rw [← hΨx]
-      exact (hΨ_fut x_n hx_Ψ).2.1 hx_fut
-    have hy_past : initialPast3 D₂.orient D₂.marking (y_seq n) ⊆ K := by
-      rw [← hΨx, hΨ_past x_n hx_Ψ hx_fut]
-      exact hx_past
-    exact ⟨hy_fut, hy_past⟩
-  have hp₂_fut : p₂ ∈ D₂.orient.causalFuture (Set.range D₂.marking.map) :=
-    (isClosed_causalFuture_of_cauchy D₂.stronglyCausal D₂.achronal D₂.cauchy).mem_of_tendsto
-      hy_lim (Filter.Eventually.of_forall fun n => (hseq_props n).1)
-  have hp₂_past_K : initialPast3 D₂.orient D₂.marking p₂ ⊆ K :=
-    initialPast3_limit_subset D₂.stronglyCausal D₂.compactDiamonds D₂.achronal D₂.cauchy
-      (acausal_marking D₂.future_normal D₂.achronal) B_cpt.isCompact_bound.isClosed
-      (by rintro _ ⟨n, rfl⟩; exact (hseq_props n).1)
-      (by rintro _ ⟨n, rfl⟩; exact (hseq_props n).2)
-      (mem_closure_of_tendsto hy_lim (Filter.Eventually.of_forall fun n => mem_range_self n))
-  have hp₂_Ψtgt : p₂ ∈ Ψ.target := by
-    rw [hΨ_tgt]
-    refine ⟨fun _ => hp₂_past_K.trans hK_sub, fun hp₂_P => ?_⟩
-    have hp₂_A : p₂ ∈ Set.range D₂.marking.map := by
-      rw [← causalFuture_inter_causalPast_eq D₂.stronglyCausal D₂.achronal D₂.cauchy]
-      exact ⟨hp₂_fut, hp₂_P⟩
-    obtain ⟨s_p, hs_p_eq⟩ := hp₂_A
-    have hsp_mem : s_p ∈ U := by
-      apply hK_sub
-      apply hp₂_past_K
-      rw [← hs_p_eq, initialPast3_marking D₂.future_normal D₂.achronal s_p]
-      exact Set.mem_singleton s_p
-    rw [← hs_p_eq, initialFuture3_marking D₂.future_normal D₂.achronal s_p]
-    exact Set.singleton_subset_iff.2 hsp_mem
-  let x_lim : D₁.M := Ψ.symm p₂
-  have hx_lim_tend : Tendsto (fun n => Ψ.symm (y_seq n)) atTop (𝓝 x_lim) :=
-    (Ψ.symm.continuousAt hp₂_Ψtgt).tendsto.comp hy_lim
-  have hι_tend1 : Tendsto (fun n => ι₁ (Ψ.symm (y_seq n))) atTop (𝓝 (ι₁ x_lim)) :=
-    (hext₁.smooth_emb.continuous.continuousAt).tendsto.comp hx_lim_tend
-  have hι_tend2 : Tendsto (fun n => ι₁ (Ψ.symm (y_seq n))) atTop (𝓝 (φ_box w_lim)) := by
-    have heq_seq : (fun n => ι₁ (Ψ.symm (y_seq n))) = (fun n => φ_box (e_att (y_seq n))) :=
-      funext fun n =>
-        (exitBoxMap4_underGraphAttachHomeomorph4 Ψ hext₁ B_cpt s₀ (hy_src n)).symm
-    rw [heq_seq]
-    exact ((exitBoxMap4_contMDiff B).continuous.continuousAt).tendsto.comp hw_lim
-  have hι_eq_φ : ι₁ x_lim = φ_box w_lim := tendsto_nhds_unique hι_tend1 hι_tend2
-  have hw_tgt_c := exitBoxOpenSet4_subset_target B w_lim.2
-  have hx_lim_cpsrc : x_lim ∈ c_pull.source := by
-    change ι₁ x_lim ∈ B.c.source
-    rw [hι_eq_φ]
-    exact B.c.map_target hw_tgt_c
-  have hcp_xlim : c_pull x_lim = w_lim.1 := by
-    change B.c (ι₁ x_lim) = w_lim.1
-    rw [hι_eq_φ]
-    dsimp [φ_box, exitBoxMap4]
-    exact B.c.right_inv hw_tgt_c
-  have hw_val_tend : Tendsto (fun n => (e_att (y_seq n)).1) atTop (𝓝 w_lim.1) :=
-    (continuous_subtype_val.continuousAt).tendsto.comp hw_lim
-  have hw_le_f : w_lim.1 0 ≤ B.f (spatialProj4 w_lim.1) :=
-    le_of_tendsto_of_tendsto
-      (continuous_timeCoord4.continuousAt.tendsto.comp hw_val_tend)
-      (((B.hf_lip.continuous.comp continuous_spatialProj4).continuousAt).tendsto.comp hw_val_tend)
-      (Filter.Eventually.of_forall fun n => by
-        obtain ⟨_, _, hy_u⟩ :=
-          (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ (y_seq n)).1 (hy_src n)
-        dsimp only [Function.comp_apply]
-        rw [underGraphAttachHomeomorph4_apply_val Ψ hext₁ B_cpt s₀ (hy_src n)]
-        exact hy_u.1.2.le)
-  have hw_ne_f : w_lim.1 0 ≠ B.f (spatialProj4 w_lim.1) := by
-    intro heq_f
-    have hw_eta : w_lim.1 = joinTimeSpatial4 (B.f (spatialProj4 w_lim.1)) (spatialProj4 w_lim.1) := by
-      rw [← heq_f, joinTimeSpatial4_eta4_dich]
-    have hin_range :
-        B.c.symm (joinTimeSpatial4 (B.f (spatialProj4 w_lim.1)) (spatialProj4 w_lim.1)) ∈
-          Set.range ι₁ := by
-      rw [← hw_eta]
-      exact ⟨x_lim, hι_eq_φ⟩
-    exact B.hgraph_exit (spatialProj4 w_lim.1) w_lim.2.2 hin_range
-  have hw_lim_under : w_lim.1 ∈ underGraphOpenSet4 B :=
-    ⟨⟨w_lim.2.1.1, lt_of_le_of_ne hw_le_f hw_ne_f⟩, w_lim.2.2⟩
-  exact (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ p₂).2
-    ⟨hp₂_Ψtgt, hx_lim_cpsrc, hcp_xlim.symm ▸ hw_lim_under⟩
-
-
-lemma underGraphAttachHomeomorph4_futureCone
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    {D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4}
-    {D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4}
-    {Ψ : OpenPartialHomeomorph D₁.M D₂.M}
-    (hiso_Ψ : D₁.metric.IsLocalIsometry D₂.metric Ψ)
-    (hori_Ψ : D₁.orient.Preserves D₂.orient Ψ)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S}
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K)
-    (s₀ : S) {p₂ : D₂.M}
-    (hp₂_att : p₂ ∈ (underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀).source) :
-    let B := B_cpt.box.B
-    let e_att := underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀
-    g₁_ext.form (exitBoxMap4 B (e_att p₂))
-      (mfderiv I₄ I₄ (exitBoxMap4 B) (e_att p₂)
-        (mfderiv I₄ I₄ e_att p₂ (D₂.orient.field p₂)))
-      (AtlasChart.field B.c (basisVec4 0) (exitBoxMap4 B (e_att p₂))) < 0 := by
-  let B := B_cpt.box.B
-  let φ_box := exitBoxMap4 B
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  let e_att := underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀
-  have he_sm := underGraphAttachHomeomorph4_contMDiffOn hiso_Ψ hext₁ B_cpt s₀
-  obtain ⟨hp₂_Ψ, hp₁_cp, hw_under_cp⟩ :=
-    (mem_underGraphAttachHomeomorph4_source_iff Ψ hext₁ B_cpt s₀ p₂).1 hp₂_att
-  let p₁ : D₁.M := Ψ.symm p₂
-  have hp₁_Ψ : p₁ ∈ Ψ.source := Ψ.map_target hp₂_Ψ
-  have hΨ_p₁ : Ψ p₁ = p₂ := Ψ.right_inv hp₂_Ψ
-  let w := e_att p₂
-  have hw_val_eq : w.1 = c_pull p₁ :=
-    underGraphAttachHomeomorph4_apply_val Ψ hext₁ B_cpt s₀ hp₂_att
-  have hw_under : w.1 ∈ underGraphOpenSet4 B := hw_val_eq ▸ hw_under_cp
-  have hφ_w_eq : φ_box w = ι₁ p₁ :=
-    exitBoxMap4_underGraphAttachHomeomorph4 Ψ hext₁ B_cpt s₀ hp₂_att
-  have hev_φe : φ_box ∘ e_att =ᶠ[𝓝 p₂] ι₁ ∘ Ψ.symm :=
-    Filter.mem_of_superset (e_att.open_source.mem_nhds hp₂_att) fun z hz =>
-      exitBoxMap4_underGraphAttachHomeomorph4 Ψ hext₁ B_cpt s₀ hz
-  have md_eatt : MDifferentiableAt I₄ I₄ e_att p₂ :=
-    (he_sm.contMDiffAt (e_att.open_source.mem_nhds hp₂_att)).mdifferentiableAt (by simp)
-  have md_φ : MDifferentiableAt I₄ I₄ φ_box w :=
-    (exitBoxMap4_contMDiff B w).mdifferentiableAt (by simp)
-  have md_Ψs : MDifferentiableAt I₄ I₄ Ψ.symm p₂ :=
-    (hiso_Ψ.2.1.contMDiffAt (Ψ.open_target.mem_nhds hp₂_Ψ)).mdifferentiableAt (by simp)
-  have md_ι₁ : MDifferentiableAt I₄ I₄ ι₁ p₁ :=
-    (hext₁.smooth_emb p₁).mdifferentiableAt (by simp)
-  let v₁_D1 : TangentSpace I₄ p₁ := mfderiv I₄ I₄ Ψ.symm p₂ (D₂.orient.field p₂)
-  have hpush_φe :
-      (mfderiv I₄ I₄ φ_box w (mfderiv I₄ I₄ e_att p₂ (D₂.orient.field p₂)) : Vec4) =
-        (mfderiv I₄ I₄ ι₁ p₁ v₁_D1 : Vec4) := by
-    have hL := mfderiv_comp_apply p₂ md_φ md_eatt (D₂.orient.field p₂)
-    have hR := mfderiv_comp_apply p₂ md_ι₁ md_Ψs (D₂.orient.field p₂)
-    have hM := DFunLike.congr_fun (hev_φe.mfderiv_eq (I := I₄) (I' := I₄)) (D₂.orient.field p₂)
-    exact hL.symm.trans (hM.trans hR)
-  have hcg1 : ∀ {a b : M₁_ext} (_ : a = b) (u₁ v₁ u₂ v₂ : Vec4),
-      u₁ = u₂ → v₁ = v₂ → g₁_ext.form a u₁ v₁ = g₁_ext.form b u₂ v₂ := by
-    rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-  have hred : g₁_ext.form (φ_box w)
-      (mfderiv I₄ I₄ φ_box w (mfderiv I₄ I₄ e_att p₂ (D₂.orient.field p₂)))
-      (AtlasChart.field B.c (basisVec4 0) (φ_box w)) =
-      g₁_ext.form (ι₁ p₁) (mfderiv I₄ I₄ ι₁ p₁ v₁_D1)
-        (AtlasChart.field B.c (basisVec4 0) (ι₁ p₁)) :=
-    hcg1 hφ_w_eq _ _ _ _ hpush_φe (by rw [hφ_w_eq])
-  change g₁_ext.form (φ_box w)
-    (mfderiv I₄ I₄ φ_box w (mfderiv I₄ I₄ e_att p₂ (D₂.orient.field p₂)))
-    (AtlasChart.field B.c (basisVec4 0) (φ_box w)) < 0
-  rw [hred]
-  have hev_Ψinv : (Ψ : D₁.M → D₂.M) ∘ Ψ.symm =ᶠ[𝓝 p₂] _root_.id :=
-    Filter.mem_of_superset (Ψ.open_target.mem_nhds hp₂_Ψ) fun z hz => Ψ.right_inv hz
-  have md_Ψ : MDifferentiableAt I₄ I₄ Ψ p₁ :=
-    (hiso_Ψ.1.contMDiffAt (Ψ.open_source.mem_nhds hp₁_Ψ)).mdifferentiableAt (by simp)
-  have hΨ_v1 : (mfderiv I₄ I₄ Ψ p₁ v₁_D1 : Vec4) = D₂.orient.field p₂ := by
-    have h1 := DFunLike.congr_fun (hev_Ψinv.mfderiv_eq (I := I₄) (I' := I₄)) (D₂.orient.field p₂)
-    rw [mfderiv_id] at h1
-    exact (mfderiv_comp_apply p₂ md_Ψ md_Ψs (D₂.orient.field p₂)).symm.trans h1
-  have hv₁_tl : D₁.metric.form p₁ v₁_D1 v₁_D1 < 0 := by
-    rw [← hiso_Ψ.2.2 p₁ hp₁_Ψ v₁_D1 v₁_D1]
-    have hcg : ∀ {a b : D₂.M}, a = b → ∀ (u₁ u₂ v₁ v₂ : Vec4),
-        u₁ = u₂ → v₁ = v₂ → D₂.metric.form a u₁ v₁ = D₂.metric.form b u₂ v₂ := by
-      rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-    rw [hcg hΨ_p₁ _ _ _ _ hΨ_v1 hΨ_v1]
-    exact D₂.orient.timelike p₂
-  have hv₁_T₁ : D₁.metric.form p₁ v₁_D1 (D₁.orient.field p₁) < 0 := by
-    rw [← hiso_Ψ.2.2 p₁ hp₁_Ψ v₁_D1 (D₁.orient.field p₁)]
-    have hcg : ∀ {a b : D₂.M} (_ : a = b) (u₁ : Vec4) (v : Vec4),
-        u₁ = D₂.orient.field b →
-        D₂.metric.form a u₁ v = D₂.metric.form a (D₂.orient.field a) v := by
-      rintro _ _ rfl _ _ rfl; rfl
-    rw [hcg hΨ_p₁ _ _ hΨ_v1]
-    exact hori_Ψ p₁ hp₁_Ψ
-  let u_T₂ : TangentSpace I₄ (ι₁ p₁) := mfderiv I₄ I₄ ι₁ p₁ v₁_D1
-  let u_T₁ : TangentSpace I₄ (ι₁ p₁) := mfderiv I₄ I₄ ι₁ p₁ (D₁.orient.field p₁)
-  let u_dt : TangentSpace I₄ (ι₁ p₁) := AtlasChart.field B.c (basisVec4 0) (ι₁ p₁)
-  have hu_T₂_tl : g₁_ext.form (ι₁ p₁) u_T₂ u_T₂ < 0 := by
-    rw [hext₁.isometry p₁ v₁_D1 v₁_D1]; exact hv₁_tl
-  have hu_T₁_tl : g₁_ext.form (ι₁ p₁) u_T₁ u_T₁ < 0 := by
-    rw [hext₁.isometry p₁ (D₁.orient.field p₁) (D₁.orient.field p₁)]
-    exact D₁.orient.timelike p₁
-  have hcw_ιp₁ : B.c (ι₁ p₁) = w.1 := hw_val_eq.symm
-  have hu_dt_tl : g₁_ext.form (ι₁ p₁) u_dt u_dt < 0 := by
-    have hsymm_ι : B.c.symm (joinTimeSpatial4 (w.1 0) (spatialProj4 w.1)) = ι₁ p₁ := by
-      rw [joinTimeSpatial4_eta4_dich]; exact hφ_w_eq
-    have htl := B.hdt_timelike (w.1 0) ⟨w.2.1.1.le, w.2.1.2.le⟩ (spatialProj4 w.1)
-      (Metric.ball_subset_closedBall w.2.2)
-    dsimp only [cMetricInChart4] at htl
-    have hcg : ∀ {a b : M₁_ext} (_ : a = b),
-        g₁_ext.form a (AtlasChart.field B.c (basisVec4 0) a)
-          (AtlasChart.field B.c (basisVec4 0) a) =
-        g₁_ext.form b (AtlasChart.field B.c (basisVec4 0) b)
-          (AtlasChart.field B.c (basisVec4 0) b) := by
-      rintro _ _ rfl; rfl
-    rwa [hcg hsymm_ι] at htl
-  have hu_T₂_T₁ : g₁_ext.form (ι₁ p₁) u_T₂ u_T₁ < 0 := by
-    rw [hext₁.isometry p₁ v₁_D1 (D₁.orient.field p₁)]; exact hv₁_T₁
-  have hu_T₁_dt : g₁_ext.form (ι₁ p₁) u_T₁ u_dt < 0 :=
-    B.hdt_future p₁ hp₁_cp
-      (by rw [hcw_ιp₁]; exact hw_under.2)
-      (by rw [hcw_ιp₁]; exact hw_under.1.1)
-      (by rw [hcw_ιp₁]; exact hw_under.1.2)
-  exact TruthMines.StrongCosmicCensorship.continuousMetric_timelike_same_cone
-    (toSCMetric4_dich g₁_ext) hu_T₂_tl hu_T₁_tl hu_dt_tl hu_T₂_T₁ hu_T₁_dt
-
-/-- Generic shifted `UnderGraphBoundaryChart4` on `GlueSpace4 e` across any smooth partial
-`C⁰`-isometry `e : OpenPartialHomeomorph M₂ (ExitBoxManifold4 B)` whose target is
-`{w | w.1 ∈ underGraphOpenSet4 B}`. -/
-def gluedShiftedUnderGraphBoundaryChart4
-    {M₁ : Type*} [TopologicalSpace M₁] [ChartedSpace Vec4 M₁] [IsManifold I₄ ∞ M₁]
-    {g₁ : LorentzianMetric I₄ M₁} {T₁ : TimeOrientation g₁}
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : M₁ → M₁_ext}
-    (B : UnderGraphBoundaryChart4 g₁ T₁ g₁_ext ι₁)
-    {M₂ : Type*} [TopologicalSpace M₂] [Nonempty M₂] [ChartedSpace Vec4 M₂] [IsManifold I₄ ∞ M₂]
-    (g₂ : LorentzianMetric I₄ M₂) (T₂ : TimeOrientation g₂)
-    (e : OpenPartialHomeomorph M₂ (ExitBoxManifold4 B))
-    (he_sm : ContMDiffOn I₄ I₄ ∞ e e.source)
-    (he_symm_sm : ContMDiffOn I₄ I₄ ∞ e.symm e.target)
-    (hiso : ∀ y ∈ e.source, ∀ u v : TangentSpace I₄ y,
-      (exitBoxPullbackMetric4 B).form (e y) (mfderiv I₄ I₄ e y u) (mfderiv I₄ I₄ e y v) =
-        (toContinuousLorentzianMetric4 g₂).form y u v)
-    (he_tgt : ∀ w : ExitBoxManifold4 B, w ∈ e.target ↔ w.1 ∈ underGraphOpenSet4 B)
-    (hfut_cone : ∀ p₂ ∈ e.source,
-      g₁_ext.form (exitBoxMap4 B (e p₂))
-        (mfderiv I₄ I₄ (exitBoxMap4 B) (e p₂) (mfderiv I₄ I₄ e p₂ (T₂.field p₂)))
-        (AtlasChart.field B.c (basisVec4 0) (exitBoxMap4 B (e p₂))) < 0) :
-    letI : ChartedSpace Vec4 (GlueSpace4 e) := GlueSpace4.chartedSpace e
-    letI : IsManifold I₄ ∞ (GlueSpace4 e) := GlueSpace4.isManifold e he_sm he_symm_sm
-    let g_gl := GlueSpace4.gluedContinuousMetric4 e he_sm he_symm_sm
-      (toContinuousLorentzianMetric4 g₂) (exitBoxPullbackMetric4 B) hiso
-    { B₂ : UnderGraphBoundaryChart4 g₂ T₂ g_gl (GlueSpace4.inl e) //
-        ∀ y' ∈ Metric.ball (0 : Vec3) B₂.r, ∀ t' ∈ Set.Ioo (-B₂.ε₀) (B₂.f y'),
-          ∃ w : ExitBoxManifold4 B,
-            w ∈ e.target ∧
-            w.1 = joinTimeSpatial4 (t' + B.f 0) y' ∧
-            GlueSpace4.inl e (e.symm w) = B₂.c.symm (joinTimeSpatial4 t' y') } := by
-  let _ : ChartedSpace Vec4 (GlueSpace4 e) := GlueSpace4.chartedSpace e
-  let _ : IsManifold I₄ ∞ (GlueSpace4 e) := GlueSpace4.isManifold e he_sm he_symm_sm
-  let N_box := ExitBoxManifold4 B
-  let φ_box := exitBoxMap4 B
-  let e_sub := opensSubtypePartialHomeomorph N_box
-  have he_sub_src : e_sub.source = Set.univ := opensSubtypePartialHomeomorph_source N_box
-  have he_sub_tgt : e_sub.target = (N_box : Set Vec4) := opensSubtypePartialHomeomorph_target N_box
-  have he_sub_atlas : e_sub ∈ IsManifold.maximalAtlas I₄ ∞ N_box :=
-    OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn e_sub
-      (fun _ _ => contMDiff_subtype_val.contMDiffAt.contMDiffWithinAt)
-      (opensSubtypePartialHomeomorph_symm_contMDiffOn N_box)
-  let g_gl := GlueSpace4.gluedContinuousMetric4 e he_sm he_symm_sm
-    (toContinuousLorentzianMetric4 g₂) (exitBoxPullbackMetric4 B) hiso
-  let ι₂ := GlueSpace4.inl e
-  let e₂ := (GlueSpace4.inr_isOpenEmbedding e).toOpenPartialHomeomorph (GlueSpace4.inr e)
-  have he₂_src : e₂.source = Set.univ :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ (GlueSpace4.inr_isOpenEmbedding e)
-  have he₂_tgt : e₂.target = Set.range (GlueSpace4.inr e) :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (GlueSpace4.inr_isOpenEmbedding e)
-  have he₂_coe : (e₂ : N_box → GlueSpace4 e) = GlueSpace4.inr e :=
-    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (GlueSpace4.inr_isOpenEmbedding e)
-  let c_inr : OpenPartialHomeomorph (GlueSpace4 e) Vec4 := e₂.symm.trans e_sub
-  have hc_inr_src : c_inr.source = Set.range (GlueSpace4.inr e) := by
-    ext q
-    change (q ∈ e₂.target ∧ e₂.symm q ∈ e_sub.source) ↔ q ∈ Set.range (GlueSpace4.inr e)
-    rw [he₂_tgt, he_sub_src]; simp
-  have hc_inr_tgt : c_inr.target = (N_box : Set Vec4) := by
-    ext z
-    change (z ∈ e_sub.target ∧ e_sub.symm z ∈ e₂.source) ↔ z ∈ (N_box : Set Vec4)
-    rw [he_sub_tgt, he₂_src]; simp
-  have hc_inr_atlas : c_inr ∈ IsManifold.maximalAtlas I₄ ∞ (GlueSpace4 e) := by
-    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-    · intro q hq
-      have h1 : ContMDiffAt I₄ I₄ ∞ e₂.symm q :=
-        (GlueSpace4.inr_symm_contMDiffOn e he_sm he_symm_sm).contMDiffAt
-          (e₂.open_target.mem_nhds hq.1)
-      exact (contMDiff_subtype_val.contMDiffAt.comp q h1).contMDiffWithinAt
-    · intro z hz
-      change ContMDiffWithinAt I₄ I₄ ∞ (e₂ ∘ e_sub.symm) c_inr.target z
-      rw [he₂_coe]
-      have h1 : ContMDiffAt I₄ I₄ ∞ e_sub.symm z :=
-        (opensSubtypePartialHomeomorph_symm_contMDiffOn N_box).contMDiffAt
-          (e_sub.open_target.mem_nhds hz.1)
-      exact ((GlueSpace4.inr_contMDiff e he_sm he_symm_sm (e_sub.symm z)).comp z
-        h1).contMDiffWithinAt
-  let w_shift : Vec4 := joinTimeSpatial4 (B.f 0) 0
-  let aff := translateChart4_dich w_shift
-  let c₂ : OpenPartialHomeomorph (GlueSpace4 e) Vec4 := c_inr.trans aff
-  have hc₂_atlas : c₂ ∈ IsManifold.maximalAtlas I₄ ∞ (GlueSpace4 e) := by
-    apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-    · intro q hq
-      have h1 : ContMDiffAt I₄ I₄ ∞ c_inr q :=
-        contMDiffAt_of_mem_maximalAtlas hc_inr_atlas hq.1
-      have h2 : ContDiff ℝ ∞ (fun z : Vec4 => z - w_shift) := contDiff_id.sub contDiff_const
-      exact (h2.contMDiff.contMDiffAt.comp q h1).contMDiffWithinAt
-    · intro z' hz'
-      have h2 : ContDiff ℝ ∞ (fun z : Vec4 => z + w_shift) := contDiff_id.add contDiff_const
-      have h1 : ContMDiffAt I₄ I₄ ∞ c_inr.symm (aff.symm z') :=
-        contMDiffAt_symm_of_mem_maximalAtlas hc_inr_atlas hz'.2
-      exact (h1.comp z' h2.contMDiff.contMDiffAt).contMDiffWithinAt
-  have hfield_c₂ : ∀ {q : GlueSpace4 e}, q ∈ c_inr.source → ∀ u : Vec4,
-      AtlasChart.field c₂ u q = AtlasChart.field c_inr u q := by
-    intro q hq u
-    have hq_c2 : q ∈ c₂.source := ⟨hq, trivial⟩
-    have haff_fd : HasFDerivAt (aff : Vec4 → Vec4)
-        (ContinuousLinearMap.id ℝ Vec4) (c_inr q) := by
-      simpa [aff, translateChart4_dich] using (hasFDerivAt_id (c_inr q)).sub_const w_shift
-    have haff_mf : mfderiv I₄ I₄ aff (c_inr q) = ContinuousLinearMap.id ℝ Vec4 :=
-      haff_fd.hasMFDerivAt.mfderiv
-    have hmf_apply : ∀ v : TangentSpace I₄ q,
-        (mfderiv I₄ I₄ c₂ q v : Vec4) = (mfderiv I₄ I₄ c_inr q v : Vec4) := by
-      intro v
-      have hcomp := mfderiv_comp q haff_fd.hasMFDerivAt.mdifferentiableAt
-        ((contMDiffAt_of_mem_maximalAtlas hc_inr_atlas hq).mdifferentiableAt (by simp))
-      have hv := DFunLike.congr_fun hcomp v
-      change (mfderiv I₄ I₄ (aff ∘ c_inr) q v : Vec4) =
-        (mfderiv I₄ I₄ aff (c_inr q)) (mfderiv I₄ I₄ c_inr q v) at hv
-      rw [haff_mf] at hv; exact hv
-    have hp1 := AtlasChart.push_field c₂ hc₂_atlas u hq_c2
-    have hp2 := AtlasChart.push_field c_inr hc_inr_atlas u hq
-    exact (AtlasChart.deriv_invertible c₂ hc₂_atlas hq_c2).injective
-      (hp1.trans (hp2.symm.trans (hmf_apply (AtlasChart.field c_inr u q)).symm))
-  have hpush_inr : ∀ (w : N_box) (u : Vec4),
-      mfderiv I₄ I₄ (GlueSpace4.inr e) w (AtlasChart.field e_sub u w) =
-        AtlasChart.field c_inr u (GlueSpace4.inr e w) := by
-    intro w u
-    have hq_src : GlueSpace4.inr e w ∈ c_inr.source := by
-      rw [hc_inr_src]; exact mem_range_self w
-    have hw_sub : w ∈ e_sub.source := he_sub_src ▸ mem_univ w
-    have hev : (c_inr : GlueSpace4 e → Vec4) ∘ GlueSpace4.inr e =ᶠ[𝓝 w] e_sub :=
-      Filter.Eventually.of_forall fun z => by
-        change e_sub (e₂.symm (GlueSpace4.inr e z)) = e_sub z
-        have h1 : e₂.symm (GlueSpace4.inr e z) = z := by
-          rw [← he₂_coe]; exact e₂.left_inv (he₂_src ▸ mem_univ z)
-        rw [h1]
-    have md_cinr := (contMDiffAt_of_mem_maximalAtlas hc_inr_atlas hq_src).mdifferentiableAt (by simp)
-    have md_inr := (GlueSpace4.inr_contMDiff e he_sm he_symm_sm w).mdifferentiableAt (by simp)
-    have hch := mfderiv_comp_apply w md_cinr md_inr (AtlasChart.field e_sub u w)
-    have h1 := DFunLike.congr_fun (hev.mfderiv_eq (I := I₄) (I' := I₄)) (AtlasChart.field e_sub u w)
-    have hp_sub := AtlasChart.push_field e_sub he_sub_atlas u hw_sub
-    have hp_cinr := AtlasChart.push_field c_inr hc_inr_atlas u hq_src
-    exact (AtlasChart.deriv_invertible c_inr hc_inr_atlas hq_src).injective
-      (hch.symm.trans (h1.trans (hp_sub.trans hp_cinr.symm)))
-  have hpush_φ : ∀ (w : N_box) (u : Vec4),
-      mfderiv I₄ I₄ φ_box w (AtlasChart.field e_sub u w) =
-        AtlasChart.field B.c u (φ_box w) := by
-    intro w u
-    have hwt := exitBoxOpenSet4_subset_target B w.2
-    have hφ_src : φ_box w ∈ B.c.source := B.c.map_target hwt
-    have hw_sub : w ∈ e_sub.source := he_sub_src ▸ mem_univ w
-    have hev : (B.c : M₁_ext → Vec4) ∘ φ_box =ᶠ[𝓝 w] e_sub :=
-      Filter.Eventually.of_forall fun z =>
-        B.c.right_inv (exitBoxOpenSet4_subset_target B z.2)
-    have md_c := (contMDiffAt_of_mem_maximalAtlas B.hc_atlas hφ_src).mdifferentiableAt (by simp)
-    have md_φ := (exitBoxMap4_contMDiff B w).mdifferentiableAt (by simp)
-    have hch := mfderiv_comp_apply w md_c md_φ (AtlasChart.field e_sub u w)
-    have h1 := DFunLike.congr_fun (hev.mfderiv_eq (I := I₄) (I' := I₄)) (AtlasChart.field e_sub u w)
-    have hp_sub := AtlasChart.push_field e_sub he_sub_atlas u hw_sub
-    have hp_c := AtlasChart.push_field B.c B.hc_atlas u hφ_src
-    exact (AtlasChart.deriv_invertible B.c B.hc_atlas hφ_src).injective
-      (hch.symm.trans (h1.trans (hp_sub.trans hp_c.symm)))
-  have hf0_bounds := B.hf_bounds 0 (Metric.mem_closedBall_self B.hr_pos.le)
-  let ε₁ : ℝ := B.ε₀ / 4
-  have hε₁_pos : 0 < ε₁ := by dsimp [ε₁]; linarith [B.hε₀_pos]
-  let L_den : ℝ := 2 * ((B.L_lip : ℝ) + 1)
-  have hL_den_pos : 0 < L_den := by
-    dsimp [L_den]; linarith [NNReal.coe_nonneg B.L_lip]
-  let r₁ : ℝ := min (B.r / 2) (ε₁ / L_den)
-  have hr₁_pos : 0 < r₁ := lt_min (half_pos B.hr_pos) (div_pos hε₁_pos hL_den_pos)
-  have hr₁_lt_r : r₁ < B.r := lt_of_le_of_lt (min_le_left _ _) (half_lt_self B.hr_pos)
-  have hr₁_le_lip : r₁ ≤ ε₁ / L_den := min_le_right _ _
-  let f₂ : Vec3 → ℝ := fun y' => B.f y' - B.f 0
-  have hf₂_zero : f₂ 0 = 0 := by simp [f₂]
-  have hf₂_lip : LipschitzWith B.L_lip f₂ := by
-    refine LipschitzWith.of_dist_le_mul fun y₁ y₂ => ?_
-    have h1 : dist (f₂ y₁) (f₂ y₂) = dist (B.f y₁) (B.f y₂) := by
-      simp only [f₂, Real.dist_eq]; ring_nf
-    rw [h1]; exact B.hf_lip.dist_le_mul y₁ y₂
-  have hf₂_abs : ∀ y' ∈ Metric.closedBall (0 : Vec3) r₁, |f₂ y'| ≤ ε₁ / 2 := by
-    intro y' hy'
-    have hy_norm : ‖y'‖ ≤ r₁ := by simpa [Metric.mem_closedBall, dist_zero_right] using hy'
-    have hlip : dist (f₂ y') (f₂ 0) ≤ (B.L_lip : ℝ) * dist y' 0 := hf₂_lip.dist_le_mul y' 0
-    rw [hf₂_zero, Real.dist_eq, sub_zero, dist_zero_right] at hlip
-    have hL_nn : (0 : ℝ) ≤ (B.L_lip : ℝ) := NNReal.coe_nonneg B.L_lip
-    have h1 : (B.L_lip : ℝ) * ‖y'‖ ≤ ((B.L_lip : ℝ) + 1) * r₁ := by
-      nlinarith [hy_norm, hL_nn, hr₁_pos]
-    have h2 : ((B.L_lip : ℝ) + 1) * r₁ ≤ ε₁ / 2 := by
-      have hm := mul_le_mul_of_nonneg_left hr₁_le_lip (by linarith : (0 : ℝ) ≤ (B.L_lip : ℝ) + 1)
-      have heq : ((B.L_lip : ℝ) + 1) * (ε₁ / L_den) = ε₁ / 2 := by
-        dsimp [L_den]; field_simp [show ((B.L_lip : ℝ) + 1) ≠ 0 by linarith]
-      linarith [hm, heq]
-    exact hlip.trans (h1.trans h2)
-  have hshift_join : ∀ (t' : ℝ) (y' : Vec3),
-      joinTimeSpatial4 t' y' + w_shift = joinTimeSpatial4 (t' + B.f 0) y' := by
-    intro t' y'; dsimp [w_shift]; rw [joinTimeSpatial4_add_dich, add_zero]
-  have hbox_in_Nbox : ∀ t' ∈ Set.Icc (-ε₁) ε₁, ∀ y' ∈ Metric.closedBall (0 : Vec3) r₁,
-      joinTimeSpatial4 (t' + B.f 0) y' ∈ (N_box : Set Vec4) := by
-    intro t' ht' y' hy'
-    have h0 : joinTimeSpatial4 (t' + B.f 0) y' 0 = t' + B.f 0 := rfl
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rw [h0]; dsimp [ε₁] at ht'; linarith [ht'.1, hf0_bounds.1, B.hε₀_pos]
-    · rw [h0]; dsimp [ε₁] at ht'; linarith [ht'.2, hf0_bounds.2, B.hε₀_pos]
-    · rw [spatialProj4_joinTimeSpatial4]; exact Metric.closedBall_subset_ball hr₁_lt_r hy'
-  have hc₂_symm_eq : ∀ {z' : Vec4} (hz : z' + w_shift ∈ (N_box : Set Vec4)),
-      c₂.symm z' = GlueSpace4.inr e ⟨z' + w_shift, hz⟩ := by
-    intro z' hz
-    change e₂ (e_sub.symm (z' + w_shift)) = GlueSpace4.inr e ⟨z' + w_shift, hz⟩
-    rw [he₂_coe, opensSubtypePartialHomeomorph_symm_eq N_box hz]
-  have hunder_w : ∀ y' ∈ Metric.ball (0 : Vec3) r₁, ∀ t' ∈ Set.Ioo (-ε₁) (f₂ y'),
-      ∃ w : N_box,
-        w ∈ e.target ∧
-        w.1 = joinTimeSpatial4 (t' + B.f 0) y' ∧
-        ι₂ (e.symm w) = c₂.symm (joinTimeSpatial4 t' y') := by
-    intro y' hy' t' ht'
-    have hy_B : y' ∈ Metric.ball (0 : Vec3) B.r := Metric.ball_subset_ball hr₁_lt_r.le hy'
-    have ht_shift : t' + B.f 0 ∈ Set.Ioo (-B.ε₀) (B.f y') :=
-      ⟨by dsimp [ε₁] at ht'; linarith [ht'.1, hf0_bounds.1, B.hε₀_pos],
-        by dsimp [f₂] at ht'; linarith [ht'.2]⟩
-    let z : Vec4 := joinTimeSpatial4 (t' + B.f 0) y'
-    have hz_u : z ∈ underGraphOpenSet4 B := by
-      have h0 : z 0 = t' + B.f 0 := rfl
-      have hsp : spatialProj4 z = y' := spatialProj4_joinTimeSpatial4 (t' + B.f 0) y'
-      refine ⟨?_, ?_⟩
-      · rw [h0, hsp]; exact ht_shift
-      · rw [hsp]; exact hy_B
-    let w : N_box := ⟨z, underGraphOpenSet4_subset_box B hz_u⟩
-    have hw_tgt : w ∈ e.target := (he_tgt w).2 hz_u
-    have hz_shift : joinTimeSpatial4 t' y' + w_shift = z := hshift_join t' y'
-    have hz_box' : joinTimeSpatial4 t' y' + w_shift ∈ (N_box : Set Vec4) :=
-      hz_shift.symm ▸ underGraphOpenSet4_subset_box B hz_u
-    refine ⟨w, hw_tgt, rfl, ?_⟩
-    rw [hc₂_symm_eq hz_box']
-    have hw_eq : (⟨joinTimeSpatial4 t' y' + w_shift, hz_box'⟩ : N_box) = w :=
-      Subtype.ext hz_shift
-    rw [hw_eq]
-    exact (GlueSpace4.inl_eq_inr_iff e (e.symm w) w).2 ⟨e.map_target hw_tgt, e.right_inv hw_tgt⟩
-  refine ⟨{
-    c := c₂
-    hc_atlas := hc₂_atlas
-    ε₀ := ε₁
-    r := r₁
-    L_lip := B.L_lip
-    f := f₂
-    hε₀_pos := hε₁_pos
-    hr_pos := hr₁_pos
-    hf_lip := hf₂_lip
-    hbox_target := fun t' ht' y' hy' => by
-      change True ∧ joinTimeSpatial4 t' y' + w_shift ∈ c_inr.target
-      rw [hc_inr_tgt, hshift_join]
-      exact ⟨trivial, hbox_in_Nbox t' ht' y' hy'⟩
-    hf_bounds := fun y' hy' => by
-      have habs := abs_le.mp (hf₂_abs y' hy')
-      exact ⟨by linarith [habs.1], habs.2⟩
-    hunder_range := fun y' hy' t' ht' => by
-      obtain ⟨w, _, _, hι_eq⟩ := hunder_w y' hy' t' ht'
-      exact ⟨e.symm w, hι_eq⟩
-    hgraph_exit := fun y' hy' hin => by
-      have hy_cb : y' ∈ Metric.closedBall (0 : Vec3) r₁ := Metric.ball_subset_closedBall hy'
-      have hf2_b := abs_le.mp (hf₂_abs y' hy_cb)
-      have hf2_Icc : f₂ y' ∈ Set.Icc (-ε₁) ε₁ :=
-        ⟨by linarith [hf2_b.1, hε₁_pos], by linarith [hf2_b.2, hε₁_pos]⟩
-      have hz_box : joinTimeSpatial4 (f₂ y') y' + w_shift ∈ (N_box : Set Vec4) := by
-        rw [hshift_join]; exact hbox_in_Nbox (f₂ y') hf2_Icc y' hy_cb
-      rw [hc₂_symm_eq hz_box] at hin
-      obtain ⟨y, hy_eq⟩ := hin
-      let w_g : N_box := ⟨joinTimeSpatial4 (f₂ y') y' + w_shift, hz_box⟩
-      obtain ⟨hys, hey⟩ := (GlueSpace4.inl_eq_inr_iff e y w_g).1 hy_eq
-      have hw_tgt : w_g ∈ e.target := hey ▸ e.map_source hys
-      have hz_u : w_g.1 ∈ underGraphOpenSet4 B := (he_tgt w_g).1 hw_tgt
-      have hz_eq : w_g.1 = joinTimeSpatial4 (f₂ y' + B.f 0) y' := hshift_join (f₂ y') y'
-      have hlt : w_g.1 0 < B.f (spatialProj4 w_g.1) := hz_u.1.2
-      rw [hz_eq] at hlt
-      have h0 : joinTimeSpatial4 (f₂ y' + B.f 0) y' 0 = f₂ y' + B.f 0 := rfl
-      rw [h0, spatialProj4_joinTimeSpatial4] at hlt
-      dsimp [f₂] at hlt; linarith
-    hdt_timelike := fun t' ht' y' hy' => by
-      let z' : Vec4 := joinTimeSpatial4 t' y'
-      have hz_box : z' + w_shift ∈ (N_box : Set Vec4) := by
-        rw [hshift_join]; exact hbox_in_Nbox t' ht' y' hy'
-      let w : N_box := ⟨z' + w_shift, hz_box⟩
-      have hsymm := hc₂_symm_eq hz_box
-      have hq_cinr : GlueSpace4.inr e w ∈ c_inr.source := by
-        rw [hc_inr_src]; exact mem_range_self w
-      have hcm_eq : cMetricInChart4 g_gl c₂ z' 0 0 =
-          cMetricInChart4 g₁_ext B.c (z' + w_shift) 0 0 := by
-        dsimp only [cMetricInChart4]
-        rw [hsymm, hfield_c₂ hq_cinr (basisVec4 0), ← hpush_inr w (basisVec4 0),
-          GlueSpace4.gluedContinuousMetric4_inr_isometry e he_sm he_symm_sm
-            (toContinuousLorentzianMetric4 g₂) (exitBoxPullbackMetric4 B) hiso w _ _,
-          exitBoxPullbackMetric4_form B w _ _, hpush_φ w (basisVec4 0)]
-        rfl
-      rw [hcm_eq, hshift_join]
-      have ht_Icc : t' + B.f 0 ∈ Set.Icc (-B.ε₀) B.ε₀ :=
-        ⟨by dsimp [ε₁] at ht'; linarith [ht'.1, hf0_bounds.1, B.hε₀_pos],
-          by dsimp [ε₁] at ht'; linarith [ht'.2, hf0_bounds.2, B.hε₀_pos]⟩
-      have hy_cb_B : y' ∈ Metric.closedBall (0 : Vec3) B.r :=
-        Metric.closedBall_subset_closedBall hr₁_lt_r.le hy'
-      exact B.hdt_timelike (t' + B.f 0) ht_Icc y' hy_cb_B
-    hdt_future := fun p₂ hp₂_c2 _ _ _ => by
-      have hp₂_cinr : ι₂ p₂ ∈ c_inr.source := hp₂_c2.1
-      obtain ⟨w, hw_inr⟩ : ι₂ p₂ ∈ Set.range (GlueSpace4.inr e) := hc_inr_src ▸ hp₂_cinr
-      obtain ⟨hp₂_att, he_p₂⟩ := (GlueSpace4.inl_eq_inr_iff e p₂ w).1 hw_inr.symm
-      have hev_ι₂ : ι₂ =ᶠ[𝓝 p₂] (GlueSpace4.inr e) ∘ e :=
-        Filter.mem_of_superset (e.open_source.mem_nhds hp₂_att) fun z hz =>
-          (GlueSpace4.inl_eq_inr_iff e z (e z)).2 ⟨hz, rfl⟩
-      have md_e : MDifferentiableAt I₄ I₄ e p₂ :=
-        (he_sm.contMDiffAt (e.open_source.mem_nhds hp₂_att)).mdifferentiableAt (by simp)
-      have md_inr : MDifferentiableAt I₄ I₄ (GlueSpace4.inr e) (e p₂) :=
-        (GlueSpace4.inr_contMDiff e he_sm he_symm_sm (e p₂)).mdifferentiableAt (by simp)
-      have hmf_ι₂ :
-          mfderiv I₄ I₄ ι₂ p₂ (T₂.field p₂) =
-            mfderiv I₄ I₄ (GlueSpace4.inr e) (e p₂) (mfderiv I₄ I₄ e p₂ (T₂.field p₂)) := by
-        have hcomp := mfderiv_comp_apply p₂ md_inr md_e (T₂.field p₂)
-        have heq := DFunLike.congr_fun (hev_ι₂.mfderiv_eq (I := I₄) (I' := I₄)) (T₂.field p₂)
-        exact heq.trans hcomp
-      have hw_inr_e : GlueSpace4.inr e (e p₂) = ι₂ p₂ := by rw [he_p₂, hw_inr]
-      have hcg2 : ∀ {a b : GlueSpace4 e} (_ : a = b) (u₁ v₁ u₂ v₂ : Vec4),
-          u₁ = u₂ → v₁ = v₂ → g_gl.form a u₁ v₁ = g_gl.form b u₂ v₂ := by
-        rintro _ _ rfl _ _ _ _ rfl rfl; rfl
-      rw [hfield_c₂ hp₂_cinr (basisVec4 0), hmf_ι₂,
-        hcg2 hw_inr_e.symm _ _ _
-          (mfderiv I₄ I₄ (GlueSpace4.inr e) (e p₂)
-            (AtlasChart.field e_sub (basisVec4 0) (e p₂)))
-          rfl (by rw [← hw_inr_e]; exact (hpush_inr (e p₂) (basisVec4 0)).symm),
-        GlueSpace4.gluedContinuousMetric4_inr_isometry e he_sm he_symm_sm
-          (toContinuousLorentzianMetric4 g₂) (exitBoxPullbackMetric4 B) hiso (e p₂) _ _,
-        exitBoxPullbackMetric4_form B (e p₂) _ _,
-        hpush_φ (e p₂) (basisVec4 0)]
-      exact hfut_cone p₂ hp₂_att
-  }, hunder_w⟩
-
-/-- **Hausdorff Exit-Box Surgery Transfer Theorem**:
-Whenever a maximal globally hyperbolic 4D vacuum development `D₁` of `a₁` admits a proper
-`C⁰ ∩ W^{1,2}_loc` extension `(M₁_ext, g₁_ext, ι₁)` carrying a `CompactInitialPastBox4` of compact
-initial-past footprint `K ⊆ U` (for a connected nonempty open `U ⊆ S`), and `a₂` agrees with `a₁`
-on `U`, any maximal globally hyperbolic 4D vacuum development `D₂` of `a₂` admits a Hausdorff
-second-countable connected proper `C⁰ ∩ W^{1,2}_loc` future extension `(M₂_ext, g₂_ext, ι₂)` with
-`(futureBoundary4 D₂.metric D₂.orient g₂_ext ι₂).Nonempty` carrying a `CompactInitialPastBox4` of
-the exact same compact footprint `K`. -/
-theorem transfer_compactInitialPastBox4_of_agreeOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4)
-    (hmax₁ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₁)
-    (hmax₂ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₂)
-    (U : TopologicalSpace.Opens S) [Nonempty U] (hU_conn : ConnectedSpace U)
-    (hagree : ∀ s ∈ (U : Set S),
-      a₁.metric.form s = a₂.metric.form s ∧ a₁.second s = a₂.second s)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ (U : Set S))
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K) :
-    ∃ (M₂_ext : Type) (ts : TopologicalSpace M₂_ext),
-      letI : TopologicalSpace M₂_ext := ts
-      ∃ (_ : T2Space M₂_ext) (_ : SecondCountableTopology M₂_ext)
-        (_ : ConnectedSpace M₂_ext) (cs : ChartedSpace Vec4 M₂_ext),
-        letI : ChartedSpace Vec4 M₂_ext := cs
-        ∃ (_ : IsManifold I₄ ∞ M₂_ext)
-          (g₂_ext : ContinuousLorentzianMetric4 M₂_ext) (ι₂ : D₂.M → M₂_ext),
-          IsProperC0W12LocExtension4 D₂.metric g₂_ext ι₂ ∧
-            (futureBoundary4 D₂.metric D₂.orient g₂_ext ι₂).Nonempty ∧
-            Nonempty (CompactInitialPastBox4 D₂.orient D₂.marking g₂_ext ι₂ K) := by
-  let s₀ : S := Classical.choice ‹Nonempty S›
-  have : Nonempty D₂.M := ⟨D₂.marking.map s₀⟩
-  obtain ⟨Ψ, hΨ_src, hΨ_tgt, hiso_Ψ, hori_Ψ, _, hΨ_fut, hΨ_past⟩ :=
-    domainOfDependence4_isometric_of_agreeOn D₁ D₂ hmax₁ hmax₂ U hU_conn hagree
-  let B := B_cpt.box.B
-  let c_pull := B_cpt.box.pullbackChart hext₁.toProperC0 s₀
-  let e_att := underGraphAttachHomeomorph4 D₁ D₂ Ψ hext₁ B_cpt s₀
-  have he_sm := underGraphAttachHomeomorph4_contMDiffOn hiso_Ψ hext₁ B_cpt s₀
-  have he_symm_sm :=
-    underGraphAttachHomeomorph4_symm_contMDiffOn hiso_Ψ hΨ_src hext₁ hK_sub B_cpt s₀
-  have hiso_att := underGraphAttachHomeomorph4_isometry hiso_Ψ hext₁ B_cpt s₀
-  let ht2 : T2Space (GlueSpace4 e_att) :=
-    underGraphAttachHomeomorph4_t2Space hΨ_tgt hΨ_fut hΨ_past hext₁ hK_sub B_cpt s₀
-  let _ : T2Space (GlueSpace4 e_att) := ht2
-  let hconn : ConnectedSpace (GlueSpace4 e_att) :=
-    GlueSpace4.connectedSpace e_att
-      (underGraphAttachHomeomorph4_source_nonempty hΨ_src hext₁ hK_sub B_cpt s₀)
-  let _ : ConnectedSpace (GlueSpace4 e_att) := hconn
-  let cs : ChartedSpace Vec4 (GlueSpace4 e_att) := GlueSpace4.chartedSpace e_att
-  let _ : ChartedSpace Vec4 (GlueSpace4 e_att) := cs
-  let hman : IsManifold I₄ ∞ (GlueSpace4 e_att) :=
-    GlueSpace4.isManifold e_att he_sm he_symm_sm
-  let _ : IsManifold I₄ ∞ (GlueSpace4 e_att) := hman
-  let g₂_ext : ContinuousLorentzianMetric4 (GlueSpace4 e_att) :=
-    GlueSpace4.gluedContinuousMetric4 e_att he_sm he_symm_sm
-      (toContinuousLorentzianMetric4 D₂.metric) (exitBoxPullbackMetric4 B) hiso_att
-  let ι₂ : D₂.M → GlueSpace4 e_att := GlueSpace4.inl e_att
-  have he_tgt_iff : ∀ w : ExitBoxManifold4 B, w ∈ e_att.target ↔ w.1 ∈ underGraphOpenSet4 B :=
-    mem_underGraphAttachHomeomorph4_target_iff hΨ_src hext₁ hK_sub B_cpt s₀
-  obtain ⟨B₂, hB₂_w⟩ := gluedShiftedUnderGraphBoundaryChart4 B D₂.metric D₂.orient e_att
-    he_sm he_symm_sm hiso_att he_tgt_iff
-    (fun _ hp₂ => underGraphAttachHomeomorph4_futureCone hiso_Ψ hori_Ψ hext₁ B_cpt s₀ hp₂)
-  have hproper : Set.range ι₂ ≠ Set.univ := by
-    intro huniv
-    exact B₂.hgraph_exit 0 (Metric.mem_ball_self B₂.hr_pos) (huniv.symm ▸ mem_univ _)
-  have hext₂ : IsProperC0W12LocExtension4 D₂.metric g₂_ext ι₂ := {
-    smooth_emb := GlueSpace4.inl_contMDiff e_att he_sm he_symm_sm
-    injective := GlueSpace4.inl_injective e_att
-    isOpenMap := (GlueSpace4.inl_isOpenEmbedding e_att).isOpenMap
-    proper_range := hproper
-    isometry := GlueSpace4.gluedContinuousMetric4_inl_isometry e_att he_sm he_symm_sm
-      (toContinuousLorentzianMetric4 D₂.metric) (exitBoxPullbackMetric4 B) hiso_att
-    weak_w12 := GlueSpace4.hasWeakChartDerivativesInL2Loc4 e_att he_sm he_symm_sm
-      (toContinuousLorentzianMetric4 D₂.metric) (exitBoxPullbackMetric4 B) hiso_att
-      (hasWeakChartDerivativesInL2Loc4_of_smooth D₂.metric)
-      (hasWeakChartDerivativesInL2Loc4_exitBoxPullbackMetric4 B hext₁.weak_w12)
-  }
-  have hunder_props2 : ∀ y' ∈ Metric.ball (0 : Vec3) B₂.r, ∀ t' ∈ Set.Ioo (-B₂.ε₀) (B₂.f y'),
-      ∃ q₂ : D₂.M,
-        q₂ ∈ D₂.orient.chronologicalFuture (Set.range D₂.marking.map) ∧
-        initialPast3 D₂.orient D₂.marking q₂ ⊆ K ∧
-        ι₂ q₂ = B₂.c.symm (joinTimeSpatial4 t' y') := by
-    intro y' hy' t' ht'
-    obtain ⟨w, hw_tgt, _, hι₂_eq⟩ := hB₂_w y' hy' t' ht'
-    have hz_u : w.1 ∈ underGraphOpenSet4 B := (he_tgt_iff w).1 hw_tgt
-    obtain ⟨_, _, hx_chr, hx_past, hx_dom⟩ :=
-      underGraphOpenSet4_pullback_props D₁ hext₁ hK_sub B_cpt s₀ hz_u
-    have hx_Ψ : c_pull.symm w.1 ∈ Ψ.source := hΨ_src ▸ hx_dom
-    have hx_fut : c_pull.symm w.1 ∈ D₁.orient.causalFuture (Set.range D₁.marking.map) := by
-      rcases hx_chr with ⟨a, ha, hchr⟩; exact ⟨a, ha, hchr.causal⟩
-    let q₂ : D₂.M := e_att.symm w
-    have hq₂_eq : q₂ = Ψ (c_pull.symm w.1) :=
-      underGraphAttachHomeomorph4_symm_apply Ψ hext₁ B_cpt s₀ w
-    refine ⟨q₂, ?_, ?_, hι₂_eq⟩
-    · rw [hq₂_eq]; exact (hΨ_fut (c_pull.symm w.1) hx_Ψ).1.1 hx_chr
-    · rw [hq₂_eq, hΨ_past (c_pull.symm w.1) hx_Ψ hx_fut]; exact hx_past
-  let F₂ : FutureSliceExitBox4 D₂.metric D₂.orient D₂.marking g₂_ext ι₂ := {
-    B := B₂
-    hunder_future := fun y' hy' t' ht' => by
-      obtain ⟨q₂, hq₂_chr, _, hι₂_eq⟩ := hunder_props2 y' hy' t' ht'
-      exact ⟨q₂, hq₂_chr, hι₂_eq⟩
-  }
-  let B₂_cpt : CompactInitialPastBox4 D₂.orient D₂.marking g₂_ext ι₂ K := {
-    box := F₂
-    isCompact_bound := B_cpt.isCompact_bound
-    past_subset := fun q ⟨y', hy', t', ht', hq_eq⟩ => by
-      obtain ⟨q₂, _, hq₂_past, hι₂_eq⟩ := hunder_props2 y' hy' t' ht'
-      have hqq₂ : q = q₂ := hext₂.injective (hq_eq.trans hι₂_eq.symm)
-      rw [hqq₂]; exact hq₂_past
-  }
-  exact ⟨GlueSpace4 e_att, inferInstance, ht2, inferInstance, hconn, cs, hman,
-    g₂_ext, ι₂, hext₂, futureBoundary4_nonempty_of_underGraphBoundaryChart4 B₂, ⟨B₂_cpt⟩⟩
-
-/-- **Future `C⁰ ∩ W^{1,2}_loc` Extendibility Transfer Across Agreeing Initial Data**:
-Under the hypotheses of `transfer_compactInitialPastBox4_of_agreeOn`, `D₂` is future-extendible
-in `C⁰ ∩ W^{1,2}_loc` (`IsFutureC0W12LocExtendible4 D₂.metric D₂.orient`). -/
-theorem isFutureC0W12LocExtendible4_of_compactInitialPastBox_agreeOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (D₂ : GHDevelopment.{0, 0, 0, 0} a₂ Vec4)
-    (hmax₁ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₁)
-    (hmax₂ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₂)
-    (U : TopologicalSpace.Opens S) [Nonempty U] (hU_conn : ConnectedSpace U)
-    (hagree : ∀ s ∈ (U : Set S),
-      a₁.metric.form s = a₂.metric.form s ∧ a₁.second s = a₂.second s)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ (U : Set S))
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K) :
-    IsFutureC0W12LocExtendible4 D₂.metric D₂.orient := by
-  obtain ⟨M₂_ext, ts, ht2, hsc, hconn, cs, hman, g₂_ext, ι₂, hext₂, hbdy₂, _⟩ :=
-    transfer_compactInitialPastBox4_of_agreeOn D₁ D₂ hmax₁ hmax₂ U hU_conn hagree hext₁ hK_sub B_cpt
-  exact ⟨M₂_ext, ts, ht2, hsc, hconn, cs, hman, g₂_ext, ι₂, hext₂, hbdy₂⟩
-
-/-- **Refutation of `HasC0W12InextendibleMaximalVacuumDevelopment4` Across Agreeing Initial Data**:
-Whenever a maximal globally hyperbolic 4D vacuum development `D₁` of `a₁` admits a proper
-`C⁰ ∩ W^{1,2}_loc` extension carrying a `CompactInitialPastBox4` of compact footprint `K ⊆ U`
-(for a connected nonempty open `U ⊆ S`), **every** vacuum initial data set `a₂` on `S` agreeing
-with `a₁` on `U` fails `HasC0W12InextendibleMaximalVacuumDevelopment4 a₂`. -/
-theorem not_hasC0W12InextendibleMaximalVacuumDevelopment4_of_compactInitialPastBox_agreeOn
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {a₁ a₂ : VacuumInitialData Vec3 S}
-    (D₁ : GHDevelopment.{0, 0, 0, 0} a₁ Vec4)
-    (hmax₁ : IsMaximalDevelopment.{0, 0, 0, 0, 0} D₁)
-    (U : TopologicalSpace.Opens S) [Nonempty U] (hU_conn : ConnectedSpace U)
-    (hagree : ∀ s ∈ (U : Set S),
-      a₁.metric.form s = a₂.metric.form s ∧ a₁.second s = a₂.second s)
-    {M₁_ext : Type*} [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-    [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-    [ChartedSpace Vec4 M₁_ext] [IsManifold I₄ ∞ M₁_ext]
-    {g₁_ext : ContinuousLorentzianMetric4 M₁_ext} {ι₁ : D₁.M → M₁_ext}
-    (hext₁ : IsProperC0W12LocExtension4 D₁.metric g₁_ext ι₁)
-    {K : Set S} (hK_sub : K ⊆ (U : Set S))
-    (B_cpt : CompactInitialPastBox4 D₁.orient D₁.marking g₁_ext ι₁ K) :
-    ¬ HasC0W12InextendibleMaximalVacuumDevelopment4 a₂ := by
-  obtain ⟨D₂, hmax₂⟩ := choquet_bruhat_geroch_mghd_exists a₂
-  rw [hasC0W12InextendibleMaximalVacuumDevelopment4_iff hmax₂, not_not]
-  exact isFutureC0W12LocExtendible4_of_compactInitialPastBox_agreeOn
-    D₁ D₂ hmax₁ hmax₂ U hU_conn hagree hext₁ hK_sub B_cpt
-
-end ExitBoxSurgeryTransfer
 
 end TruthMines.Results.CompactPastVacuumCauchyHorizon

@@ -661,31 +661,4 @@ theorem isFutureC0W12LocExtendible4_of_isometry4
   exact hsame (ι (ϕ x)) u_T₂ u_T₁ v_γ hu_T₂_tl hu_T₁_tl (hcg hy_eq_ϕ.symm _ _ hv_tl)
     hu_pair hy_fut_ϕ
 
-/-- **Exact Flagship Reduction Theorem**:
-For any smooth vacuum initial data set `D` on a connected Hausdorff second-countable nonempty
-smooth 3-manifold `S` and any Choquet-Bruhat--Geroch maximal globally hyperbolic development
-`D_max` of `D`, `HasC0W12InextendibleMaximalVacuumDevelopment4 D` holds **if and only if**
-`¬ IsFutureC0W12LocExtendible4 D_max.metric D_max.orient`. -/
-theorem hasC0W12InextendibleMaximalVacuumDevelopment4_iff
-    {S : Type} [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
-    {D : VacuumInitialData Vec3 S}
-    {D_max : GHDevelopment.{0, 0, 0, 0} D Vec4}
-    (hmax : IsMaximalDevelopment.{0, 0, 0, 0, 0} D_max) :
-    HasC0W12InextendibleMaximalVacuumDevelopment4 D ↔
-      ¬ IsFutureC0W12LocExtendible4 D_max.metric D_max.orient := by
-  constructor
-  · intro h
-    exact h.2 D_max.M D_max.top D_max.t2 D_max.secondCountable D_max.connected
-      D_max.charted D_max.manifold D_max.metric D_max.orient D_max.marking
-      (isMaximalGloballyHyperbolicVacuumDevelopment4_of_mghd hmax)
-  · intro hnot
-    refine ⟨exists_maximalGloballyHyperbolicVacuumDevelopment4 D, ?_⟩
-    intro M' ts' ht2 hsc hconn cs' hman g' T' m' hmax' hext'
-    let _ : TopologicalSpace M' := ts'
-    let _ : ChartedSpace Vec4 M' := cs'
-    obtain ⟨ι, hι⟩ := isCauchyFixingIsometry_of_maximal4 hmax hmax'
-    obtain ⟨ψ, hψ, _, _⟩ := IsCauchyFixingIsometry.symm hι
-    exact hnot (isFutureC0W12LocExtendible4_of_isometry4 hψ hext')
-
 end TruthMines.Results.CompactPastVacuumCauchyHorizon

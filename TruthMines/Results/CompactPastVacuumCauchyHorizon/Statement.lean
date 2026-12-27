@@ -6,7 +6,6 @@ public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Topology.Baire.Lemmas
 public import TruthMines.Core.Geometry.Lorentzian.CauchySplitting.CauchySections
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
@@ -18,67 +17,88 @@ public import TruthMines.Core.Geometry.Lorentzian.SpacelikeMarking
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-!
-# Compact-Initial-Past 4D Vacuum Cauchy Horizons, Cross-Manifold Surgery Transfer, and Exterior-Perturbation Baire No-Go
+# Unconditional One-Ended Asymptotically Flat 4D Pure-Vacuum Cauchy Horizons with Compact Initial Past, Chronology Violation, and Non-Unique Smooth Continuation
 
-This module gives the standalone formal specification of two unconditional results on the
-Christodoulou / Dafermos–Luk $C^0 \cap W^{1,2}_{\mathrm{loc}}$ formulation of four-dimensional
-Einstein vacuum ($\operatorname{Ric}(g) = 0$) Strong Cosmic Censorship, built solely on `Mathlib`
-and `TruthMines.Core.Geometry.Lorentzian`:
+This module gives the standalone formal specification of an unconditional existence, non-uniqueness,
+chronology-violation, and arbitrary-core exterior-variation theorem for four-dimensional pure
+Einstein vacuum ($\operatorname{Ric}(g) = 0$) Cauchy horizons on a one-ended asymptotically flat
+initial data manifold, formulated solely over `Mathlib` and `TruthMines.Core.Geometry.Lorentzian`.
 
-1. **Symmetry-Free Cross-Manifold Compact-Past $C^0 \cap W^{1,2}_{\mathrm{loc}}$ Surgery Transfer
-   (`Claim.cross_manifold_compact_past_c0_w12_extension_transfer`)**:
-   Whenever a Maximal Globally Hyperbolic 4D Einstein Vacuum Development $(M_1, g_1, T_1, m_1)$ of
-   smooth 3D vacuum initial data $(S_1, D_1)$ admits a proper $C^0 \cap W^{1,2}_{\mathrm{loc}}$
-   Lorentzian extension $(M_{1,\mathrm{ext}}, g_{1,\mathrm{ext}}, \iota_1)$ with a future timelike
-   boundary point $p_{\mathrm{ext}} \in \partial^+ \iota_1(M_1)$ possessing an open neighborhood
-   $W_{\mathrm{ext}} \subseteq M_{1,\mathrm{ext}}$ whose initial causal past on $S_1$ is enclosed
-   in a compact subset $K_1 \subseteq U_1$ of a connected open region $U_1 \subseteq S_1$, any
-   second smooth 3D vacuum initial data set $(S_2, D_2)$ isometric to $(S_1, D_1)$ along a smooth
-   open embedding $\Phi : U_1 \hookrightarrow S_2$ admits a Maximal Globally Hyperbolic 4D Einstein
-   Vacuum Development and **every** such maximal development is future-extendible as a
-   $C^0 \cap W^{1,2}_{\mathrm{loc}}$ Lorentzian manifold (with no symmetry, time-orientability, or
-   field equation imposed on either extension).
-2. **Unconditional One-Ended Asymptotically Flat 4D Pure-Vacuum Cauchy-Horizon Realization,
-   Arbitrary-Core Baire Exterior-Perturbation No-Go, and Uncountable Non-Isometric Continuum
-   (`Claim.unconditional_af_vacuum_cauchy_horizon_and_exterior_perturbation_no_go`)**:
-   There exists a smooth connected Hausdorff second-countable one-ended (`E.numEnds = 1`)
-   asymptotically flat 3-manifold $(S, E)$, a smooth geodesically complete all-order symbol-bounded
-   4D pure Einstein vacuum initial data set `D₀ : AsymptoticallyFlatVacuumData3 E`, and a compact
-   interior core $K_0 \subseteq S$ such that `(AsymptoticallyFlatVacuumData3 E,
-   weightedSmoothTopology3 E)` is a `BaireSpace`, and for **every** compact protected region
-   $C \subseteq S$ containing $K_0$:
-   - the fixed-core exterior-perturbation fiber `(protectedFiber3 E C D₀,
-     weightedSmoothTopology3 E)` is a nonempty `BaireSpace` containing an uncountable continuum
-     `family : Set.Icc (0 : ℝ) 1 → AsymptoticallyFlatVacuumData3 E` of **pairwise globally
-     Riemannian-non-isometric** (`¬ AreRiemannianIsometric3`) smooth complete 4D pure-vacuum
-     exterior extensions;
-   - **every** initial data set `D ∈ protectedFiber3 E C D₀` admits a Maximal Globally Hyperbolic
-     4D Einstein Vacuum Development ($\operatorname{Ric}(g) = 0$) and **every** such maximal
-     development is future-extendible in $C^0 \cap W^{1,2}_{\mathrm{loc}}$; and
-   - on every nonempty open neighborhood `V_rel` and dense-$G_\delta$ subset `G_rel` of
-     `protectedFiber3 E C D₀`, the future-$C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible locus is
-     Baire non-meagre and cannot be covered by countably many nowhere-dense subsets of
-     `protectedFiber3 E C D₀`.
+## Main Statement (`Claim.unconditional_af_pure_vacuum_compact_past_cauchy_horizon`)
 
-## Attributions and External Literature Context
+There exists a smooth connected Hausdorff second-countable one-ended (`E.numEnds = 1`)
+asymptotically flat three-manifold $(S, E)$ (realized explicitly as the punctured product
+$(S^1 \times S^2) \setminus \{p_*\} \simeq (S^1 \times S^2) \# \mathbb{R}^3$), a smooth
+geodesically complete all-order symbol-bounded ($O(\|x\|^{-1-m}) \times O(\|x\|^{-2-m})$ for every
+$m \in \mathbb{N}$) four-dimensional pure Einstein vacuum initial data set
+`D₀ : AsymptoticallyFlatVacuumData3 E` with non-vanishing extrinsic curvature ($K \neq 0$), and a
+compact interior core $K_0 \subseteq S$ such that for **every** compact protected set
+$C \subseteq S$ with $K_0 \subseteq C$:
+
+1. **Continuum-Many Pairwise Globally Non-Isometric Complete Pure-Vacuum Exteriors**:
+   `D₀ ∈ protectedFiber3 E C D₀`, and the fixed-core exterior fiber `protectedFiber3 E C D₀`
+   (consisting of smooth geodesically complete all-order symbol-bounded 4D pure-vacuum initial data
+   on $(S, E)$ agreeing pointwise with `D₀` on $C$) contains a continuum-indexed family
+   `family : Set.Icc (0 : ℝ) 1 → AsymptoticallyFlatVacuumData3 E` whose spatial Riemannian metrics
+   are **pairwise globally non-isometric** (`¬ AreRiemannianIsometric3`) modulo $\operatorname{Diff}^\infty(S)$.
+2. **Bifurcating Smooth 4D Vacuum Cauchy-Horizon Extensions, Compact Initial Past in $K_0$,
+   Chronology Violation, and $C^0 \cap W^{1,2}_{\mathrm{loc}}$ Future Extendibility**:
+   **Every** `D ∈ protectedFiber3 E C D₀` admits a Choquet-Bruhat–Geroch Maximal Globally
+   Hyperbolic 4D Einstein Vacuum Development (`IsMaximalGloballyHyperbolicVacuumDevelopment4`), and
+   **every** maximal globally hyperbolic 4D vacuum development $(M, g, T, m)$ of `D` admits:
+   - **two incompatible smooth, connected, Hausdorff, second-countable, time-oriented 4D Einstein
+     vacuum ($\operatorname{Ric}(g_{\mathrm{ext},\pm}) = 0$) proper extensions**
+     $(M_{\mathrm{ext},+}, g_{\mathrm{ext},+}, T_{\mathrm{ext},+}, \iota_+)$ and
+     $(M_{\mathrm{ext},-}, g_{\mathrm{ext},-}, T_{\mathrm{ext},-}, \iota_-)$ admitting **no common
+     Hausdorff $C^1$ open-embedding extension** (`¬ HasCommonHausdorffC1Extension4 ι₊ ι₋`);
+   - in **both** smooth vacuum extensions, a future timelike boundary point
+     $p_{\mathrm{ext}} \in \partial^+ \iota_\pm(M)$ possessing an open neighborhood
+     $W_{\mathrm{ext}} \subseteq M_{\mathrm{ext},\pm}$ whose initial causal past on $S$ lies inside
+     the fixed compact core $K_0$ (`∀ s q, ι± q ∈ W_ext → T.Causal (m.map s) q → s ∈ K₀`), together
+     with a **smooth periodic closed future-directed timelike curve**
+     (`HasClosedFutureTimelikeCurve4`); and
+   - consequently, **future $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extendibility**
+     (`IsFutureC0W12LocExtendible4 g T`) in the sense of Christodoulou and Dafermos–Luk.
+
+## Literature Context and Theorem-by-Theorem Comparison
 
 * **Christodoulou** (*The Formation of Black Holes in General Relativity*, EMS Monographs in
   Mathematics, 2009, Prologue, pp. 7–11 / `arXiv:0805.3880`, pp. 12–13) & **Dafermos–Luk**
-  (`arXiv:1710.01722`, Conjecture 3, p. 21; *Ann. of Math.* **202** (2025)): formulate Strong
-  Cosmic Censorship as generic $C^0 \cap W^{1,2}_{\mathrm{loc}}$ future inextendibility of the
-  Maximal Globally Hyperbolic Development of smooth complete asymptotically flat 4D Einstein
-  vacuum initial data without imposing field equations or symmetry on candidate extensions.
-* **Ori** (*Phys. Rev. D* **76**, 044002 (2007), `arXiv:gr-qc/0701024`) & **Xavier**
-  (`arXiv:2607.00788`, July 2026): construct asymptotically flat compact-past Cauchy-horizon models
-  using a **non-vacuum dust** shell surrounding a vacuum core, leaving 4D pure Einstein vacuum
-  ($\operatorname{Ric}(g) = 0$) asymptotically flat realization open.
-* **Near-Kerr Baire formulation** (`doi:10.83295/42jj-ered`, Definition 1.1 & Theorem 1.2, Sept
-  2026): proves local Baire-meagre $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extendibility in an open
-  weighted smooth neighborhood of a two-ended subextremal Kerr bridge where both interior and
-  exterior data vary freely. Claim 2 establishes the complementary all-order structural obstruction:
-  fixing any compact core $C \supseteq K_0$ enclosing a compact-past Cauchy-horizon footprint leaves
-  $100\%$ of an uncountable non-isometric pure-vacuum Baire fiber future-extendible, demonstrating
-  that interior core perturbation is structurally indispensable for global Strong Cosmic Censorship.
+  (`arXiv:1710.01722`, Conjecture 3, p. 21; *Ann. of Math.* **202** (2025), 309–630): formulate
+  Strong Cosmic Censorship as generic future $C^0 \cap W^{1,2}_{\mathrm{loc}}$ inextendibility of
+  the Maximal Globally Hyperbolic Development of smooth complete asymptotically flat 4D Einstein
+  vacuum initial data in the full unconstrained initial-data space (where both interior and exterior
+  data vary freely). Because a fixed-core fiber `protectedFiber3 E C D₀` holds the data fixed on
+  $C \supseteq K_0$ (and is nowhere dense in the ambient initial-data space), extendibility across
+  `protectedFiber3 E C D₀` is completely compatible with generic global Strong Cosmic Censorship
+  while demonstrating that compact-past 4D pure-vacuum Cauchy-horizon breakdown and chronology
+  violation persist across continuum-many non-isometric asymptotically flat vacuum exteriors once
+  the compact core $K_0$ is present.
+* **Ori** (*Phys. Rev. D* **76**, 044002 (2007), `arXiv:gr-qc/0701024`) and the unrefereed Dec 2026
+  manuscript *Time Travel Is Possible in 3+1 Dimensions Without Exotic Matter* (Preprints.org, Dec
+  22, 2026): match a vacuum core to an asymptotically flat exterior using a **non-vacuum dust**
+  envelope ($\operatorname{Ric}(g) \neq 0$).
+* **Xavier** (`arXiv:2607.00788`, July 1, 2026, Section II, p. 5): analyses a local plane-wave
+  transition into a Misner core, while explicitly leaving the driving source outside the core and
+  the matching to an external asymptotically flat region outside the scope of that work.
+* **Iarochkin–Mamleev–Solganik–Yurov** (`doi:10.5281/zenodo.25630230` & `doi:10.5281/zenodo.25561119`,
+  Dec 22–23, 2026, unrefereed preprints): `Theorem 1.3`, `Corollary 1.4`, and `Proposition 7.1` of
+  `zenodo.25630230` state local Taub-footprint surgery in KID-free vacuum data and time-symmetric
+  ($K = 0$) Schwarzschild-end examples on $\mathbb{R}^3$ whose maximal vacuum developments admit
+  smooth vacuum Cauchy-horizon extensions with closed timelike curves and incompatible collars.
+  As recorded in the Status Boxes of `zenodo.25630230` and `zenodo.25561119`, those manuscripts
+  quote without proof 3D elliptic constraint-gluing theorems of Chruściel–Delay
+  (`arXiv:gr-qc/0301073`), Delay (`arXiv:1003.5146`), Hintz (`arXiv:2210.13960`), and Mao–Oh–Tao
+  (relying on Remark 1.9 without written proof), Choquet-Bruhat–Geroch MGHD existence/uniqueness,
+  and (for `Corollary 1.4`) an unarchived companion draft `[P12]` together with Lindblad–Rodnianski
+  stability; moreover `Theorem 1.3` modifies a fixed KID-free slice inside a bounded domain $\Omega$
+  with a single exterior end. The present formalization gives an independent, self-contained,
+  **elliptic-gluing-free** (pure 1D ODE constraints on $(S^1 \times S^2) \# \mathbb{R}^3$ with
+  non-time-symmetric $K \neq 0$ Misner core), Lean-kernel-checked proof from `Mathlib` and
+  `TruthMines.Core` alone, including MGHD existence/uniqueness, geodesic completeness, compact
+  initial past inside $K_0$, chronology violation, incompatible smooth vacuum continuations, and
+  continuum-many pairwise non-isometric all-order asymptotically flat pure-vacuum exterior
+  extensions outside every compact $C \supseteq K_0$.
 -/
 
 @[expose] public noncomputable section
@@ -181,69 +201,7 @@ structure AsymptoticallyFlatVacuumData3 {S : Type*} [TopologicalSpace S] [T2Spac
           ‖iteratedFDeriv ℝ m
             (chartBilin3 (E.endChart a) toVacuumInitialData.second) x‖ ≤ C_m
 
-/-- Open seminorm ball of radius $\varepsilon > 0$ at order $m \in \mathbb{N}$ on a compact subset
-$K \subseteq c.\mathrm{target}$ of a smooth chart $c$ of $S$. -/
-def coreSeminormBall3 {S : Type*} [TopologicalSpace S] [T2Space S]
-    [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
-    (E : AsymptoticallyFlatStructure3 S)
-    (c : OpenPartialHomeomorph S Vec3) (K : Set Vec3) (m : ℕ)
-    (D₀ : AsymptoticallyFlatVacuumData3 E) (ε : ℝ) :
-    Set (AsymptoticallyFlatVacuumData3 E) :=
-  {D : AsymptoticallyFlatVacuumData3 E |
-    ∃ θ : ℝ, 0 ≤ θ ∧ θ < ε ∧
-      ∀ x ∈ K,
-        ‖iteratedFDeriv ℝ m
-          (fun y => chartBilin3 c D.toVacuumInitialData.metric.form y -
-            chartBilin3 c D₀.toVacuumInitialData.metric.form y) x‖ ≤ θ ∧
-        ‖iteratedFDeriv ℝ m
-          (fun y => chartBilin3 c D.toVacuumInitialData.second y -
-            chartBilin3 c D₀.toVacuumInitialData.second y) x‖ ≤ θ}
-
-/-- Open weighted symbol-seminorm ball of radius $\varepsilon > 0$ at order $m \in \mathbb{N}$ on
-the $a$-th asymptotically flat end $\{x \in \mathbb{R}^3 : R_0 + 1 \le \|x\|\}$. -/
-def endSeminormBall3 {S : Type*} [TopologicalSpace S] [T2Space S]
-    [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
-    (E : AsymptoticallyFlatStructure3 S)
-    (a : Fin E.numEnds) (m : ℕ)
-    (D₀ : AsymptoticallyFlatVacuumData3 E) (ε : ℝ) :
-    Set (AsymptoticallyFlatVacuumData3 E) :=
-  {D : AsymptoticallyFlatVacuumData3 E |
-    ∃ θ : ℝ, 0 ≤ θ ∧ θ < ε ∧
-      ∀ x : Vec3, E.R₀ + 1 ≤ ‖x‖ →
-        ‖x‖ ^ (m + 1) *
-          ‖iteratedFDeriv ℝ m
-            (fun y => chartBilin3 (E.endChart a) D.toVacuumInitialData.metric.form y -
-              chartBilin3 (E.endChart a) D₀.toVacuumInitialData.metric.form y) x‖ ≤ θ ∧
-        ‖x‖ ^ (m + 2) *
-          ‖iteratedFDeriv ℝ m
-            (fun y => chartBilin3 (E.endChart a) D.toVacuumInitialData.second y -
-              chartBilin3 (E.endChart a) D₀.toVacuumInitialData.second y) x‖ ≤ θ}
-
-/-- Subbasis of compact-chart $C^m$ seminorm balls and weighted end symbol-seminorm balls of all
-finite orders $m \in \mathbb{N}$ on `AsymptoticallyFlatVacuumData3 E`. -/
-def weightedSmoothSubbasis3 {S : Type*} [TopologicalSpace S] [T2Space S]
-    [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
-    (E : AsymptoticallyFlatStructure3 S) :
-    Set (Set (AsymptoticallyFlatVacuumData3 E)) :=
-  {U | ∃ (c : OpenPartialHomeomorph S Vec3) (K : Set Vec3) (m : ℕ)
-        (D₀ : AsymptoticallyFlatVacuumData3 E) (ε : ℝ),
-      c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec3) ∞ S ∧
-      IsCompact K ∧ K ⊆ c.target ∧ 0 < ε ∧
-      U = coreSeminormBall3 E c K m D₀ ε} ∪
-  {U | ∃ (a : Fin E.numEnds) (m : ℕ)
-        (D₀ : AsymptoticallyFlatVacuumData3 E) (ε : ℝ),
-      0 < ε ∧ U = endSeminormBall3 E a m D₀ ε}
-
-/-- Canonical weighted smooth ($C^\infty_{-1} \times C^\infty_{-2}$) topology on the space of
-smooth complete asymptotically flat vacuum initial data sets on $(S, E)$. -/
-@[instance_reducible]
-def weightedSmoothTopology3 {S : Type*} [TopologicalSpace S] [T2Space S]
-    [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
-    (E : AsymptoticallyFlatStructure3 S) :
-    TopologicalSpace (AsymptoticallyFlatVacuumData3 E) :=
-  TopologicalSpace.generateFrom (weightedSmoothSubbasis3 E)
-
-/-- Closed fixed-core exterior-perturbation fiber `{D | D|_C = D₀|_C}` inside
+/-- Fixed-core exterior-variation fiber `{D | D|_C = D₀|_C}` inside
 `AsymptoticallyFlatVacuumData3 E`. -/
 def protectedFiber3 {S : Type*} [TopologicalSpace S] [T2Space S]
     [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
@@ -306,6 +264,89 @@ structure IsMaximalGloballyHyperbolicVacuumDevelopment4
               (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ψ x (T'.field x)) < 0) ∧
           (∀ s : S, ψ (m'.map s) = m.map s)
 
+/-- Proper smooth, time-oriented 4D Einstein vacuum ($\operatorname{Ric}(g_{\mathrm{ext}}) = 0$)
+extension $\iota : (M, g, T) \hookrightarrow (M_{\mathrm{ext}}, g_{\mathrm{ext}}, T_{\mathrm{ext}})$
+into a connected Hausdorff second-countable smooth four-manifold $M_{\mathrm{ext}}$. -/
+structure IsProperSmoothVacuumExtension4 {M : Type*} [TopologicalSpace M]
+    [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext] [SecondCountableTopology M_ext]
+    [ConnectedSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
+    (g_ext : LorentzianMetric 𝓘(ℝ, Vec4) M_ext) (T_ext : TimeOrientation g_ext)
+    (ι : M → M_ext) : Prop where
+  is_vacuum : g_ext.IsVacuum
+  smooth_emb : ContMDiff 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ ι
+  injective : Function.Injective ι
+  isOpenMap : IsOpenMap ι
+  proper_range : Set.range ι ≠ Set.univ
+  isometry : ∀ (x : M) (u v : TangentSpace 𝓘(ℝ, Vec4) x),
+    g_ext.form (ι x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x u)
+      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x v) = g.form x u v
+  time_orient : ∀ x : M,
+    g_ext.form (ι x) (T_ext.field (ι x))
+      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x (T.field x)) < 0
+
+/-- Future timelike boundary $\partial^+ \iota(M) \subseteq M_{\mathrm{ext}}$ of a smooth
+Lorentzian extension: boundary points $p_{\mathrm{ext}} \notin \operatorname{range} \iota$ reached
+at $s = 1$ by a smooth $g_{\mathrm{ext}}$-timelike curve $\gamma : \mathbb{R} \to M_{\mathrm{ext}}$
+whose segment $\gamma([0, 1))$ lies in $\operatorname{range} \iota$ and is future-directed with
+respect to $T$. -/
+def smoothFutureBoundary4 {M : Type*} [TopologicalSpace M]
+    [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+    {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
+    (g_ext : LorentzianMetric 𝓘(ℝ, Vec4) M_ext) (ι : M → M_ext) : Set M_ext :=
+  {p_ext : M_ext | p_ext ∉ Set.range ι ∧
+    ∃ γ : ℝ → M_ext,
+      ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ ∧
+      γ 1 = p_ext ∧
+      (∀ s ∈ Set.Icc (0 : ℝ) 1,
+        g_ext.form (γ s) (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s)
+          (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s) < 0) ∧
+      (∀ s ∈ Set.Ico (0 : ℝ) 1,
+        ∃ x : M, ι x = γ s ∧
+          g_ext.form (ι x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x (T.field x))
+            (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s) < 0)}
+
+/-- Existence of a smooth $1$-periodic closed future-directed timelike curve
+$\gamma : \mathbb{R} \to M_{\mathrm{ext}}$ ($\gamma(s + 1) = \gamma(s)$ for all $s \in \mathbb{R}$),
+witnessing chronology violation in $(M_{\mathrm{ext}}, g_{\mathrm{ext}}, T_{\mathrm{ext}})$. -/
+def HasClosedFutureTimelikeCurve4 {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
+    (g_ext : LorentzianMetric 𝓘(ℝ, Vec4) M_ext) (T_ext : TimeOrientation g_ext) : Prop :=
+  ∃ γ : ℝ → M_ext,
+    ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ ∧
+    Function.Periodic γ 1 ∧
+    ∀ s : ℝ,
+      g_ext.form (γ s) (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s)
+        (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s) < 0 ∧
+      g_ext.form (γ s) (T_ext.field (γ s))
+        (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s) < 0
+
+/-- Existence of a common Hausdorff $C^1$ four-manifold extension of two extensions
+$\iota_1 : M \to M_1$ and $\iota_2 : M \to M_2$: a Hausdorff $C^1$ four-manifold $N$ together with
+$C^1$ open embeddings $e_1 : M_1 \hookrightarrow N$ and $e_2 : M_2 \hookrightarrow N$ (with $C^1$
+inverses on their open images) agreeing on $M$. -/
+def HasCommonHausdorffC1Extension4
+    {M M₁ M₂ : Type*} [TopologicalSpace M]
+    [TopologicalSpace M₁] [ChartedSpace Vec4 M₁] [IsManifold 𝓘(ℝ, Vec4) ∞ M₁]
+    [TopologicalSpace M₂] [ChartedSpace Vec4 M₂] [IsManifold 𝓘(ℝ, Vec4) ∞ M₂]
+    (ι₁ : M → M₁) (ι₂ : M → M₂) : Prop :=
+  ∃ (N : Type) (tsN : TopologicalSpace N),
+    letI : TopologicalSpace N := tsN
+    ∃ (_ : T2Space N) (csN : ChartedSpace Vec4 N),
+      letI : ChartedSpace Vec4 N := csN
+      ∃ (_ : IsManifold 𝓘(ℝ, Vec4) 1 N)
+        (e₁ : OpenPartialHomeomorph M₁ N) (e₂ : OpenPartialHomeomorph M₂ N),
+        e₁.source = Set.univ ∧
+        e₂.source = Set.univ ∧
+        ContMDiff 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) 1 e₁ ∧
+        ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) 1 e₁.symm e₁.target ∧
+        ContMDiff 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) 1 e₂ ∧
+        ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) 1 e₂.symm e₂.target ∧
+        ∀ x : M, e₁ (ι₁ x) = e₂ (ι₂ x)
+
 /-- Continuous symmetric nondegenerate covariant $(0, 2)$ metric of Lorentzian index one
 $(-, +, +, +)$ on a smooth four-manifold $M_{\mathrm{ext}}$. -/
 structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
@@ -364,10 +405,7 @@ structure IsProperC0W12LocExtension4 {M : Type*} [TopologicalSpace M]
   weak_w12 : HasWeakChartDerivativesInL2Loc4 g_ext
 
 /-- Future timelike boundary $\partial^+ \iota(M) \subseteq M_{\mathrm{ext}}$ of a continuous
-Lorentzian extension: boundary points $p_{\mathrm{ext}} \notin \operatorname{range} \iota$ reached
-at $s = 1$ by a smooth $g_{\mathrm{ext}}$-timelike curve $\gamma : \mathbb{R} \to M_{\mathrm{ext}}$
-whose segment $\gamma([0, 1))$ lies in $\operatorname{range} \iota$ and is future-directed with
-respect to $T$. -/
+Lorentzian extension. -/
 def futureBoundary4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
@@ -387,7 +425,7 @@ def futureBoundary4 {M : Type*} [TopologicalSpace M]
             (curveVelocity (I := 𝓘(ℝ, Vec4)) γ s) < 0)}
 
 /-- Future $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extendibility of a 4D time-oriented Lorentzian
-spacetime $(M, g, T)$. -/
+spacetime $(M, g, T)$ in the sense of Christodoulou and Dafermos–Luk. -/
 def IsFutureC0W12LocExtendible4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g) : Prop :=
@@ -401,115 +439,32 @@ def IsFutureC0W12LocExtendible4 {M : Type*} [TopologicalSpace M]
         IsProperC0W12LocExtension4 g g_ext ι ∧
           (futureBoundary4 g T g_ext ι).Nonempty
 
-/-- A 3D vacuum initial data set $D = (S, \bar{g}, K)$ satisfies Christodoulou's
-$C^0 \cap W^{1,2}_{\mathrm{loc}}$ future-inextendibility property if it admits a Maximal Globally
-Hyperbolic 4D Einstein Vacuum Development and every such maximal development is future-inextendible
-in $C^0 \cap W^{1,2}_{\mathrm{loc}}$. -/
-def HasC0W12InextendibleMaximalVacuumDevelopment4
-    {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
-    (D : VacuumInitialData Vec3 S) : Prop :=
-  (∃ (M : Type) (ts : TopologicalSpace M),
-    letI : TopologicalSpace M := ts
-    ∃ (_ : T2Space M) (_ : SecondCountableTopology M) (_ : ConnectedSpace M)
-      (cs : ChartedSpace Vec4 M),
-      letI : ChartedSpace Vec4 M := cs
-      ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
-        (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
-        (m : SpacelikeMarking g Vec3 S),
-        IsMaximalGloballyHyperbolicVacuumDevelopment4 D g T m) ∧
-  (∀ (M : Type) (ts : TopologicalSpace M),
-    letI : TopologicalSpace M := ts
-    ∀ (_ : T2Space M) (_ : SecondCountableTopology M) (_ : ConnectedSpace M)
-      (cs : ChartedSpace Vec4 M),
-      letI : ChartedSpace Vec4 M := cs
-      ∀ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
-        (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
-        (m : SpacelikeMarking g Vec3 S),
-        IsMaximalGloballyHyperbolicVacuumDevelopment4 D g T m →
-          ¬ IsFutureC0W12LocExtendible4 g T)
-
-/-- **Claim 1 — Symmetry-Free Cross-Manifold Compact-Past $C^0 \cap W^{1,2}_{\mathrm{loc}}$
-Surgery Transfer**:
-Whenever a Maximal Globally Hyperbolic 4D Einstein Vacuum Development $(M_1, g_1, T_1, m_1)$ of
-smooth 3D vacuum initial data $(S_1, D_1)$ admits a proper $C^0 \cap W^{1,2}_{\mathrm{loc}}$
-Lorentzian extension $(M_{1,\mathrm{ext}}, g_{1,\mathrm{ext}}, \iota_1)$ with a future boundary
-point $p_{\mathrm{ext}} \in \partial^+ \iota_1(M_1)$ possessing an open neighborhood
-$W_{\mathrm{ext}} \subseteq M_{1,\mathrm{ext}}$ whose initial causal past on $S_1$ is enclosed in
-a compact subset $K_1 \subseteq U_1$ of a connected open region $U_1 \subseteq S_1$, any smooth 3D
-vacuum initial data set $(S_2, D_2)$ isometric to $(S_1, D_1)$ on $U_1$ along a smooth open
-embedding $\Phi : S_1 \rightharpoonup S_2$ admits a Maximal Globally Hyperbolic 4D Einstein Vacuum
-Development and **every** such maximal development is future-extendible in
-$C^0 \cap W^{1,2}_{\mathrm{loc}}$. -/
-def Claim.cross_manifold_compact_past_c0_w12_extension_transfer : Prop :=
-  ∀ (S₁ : Type) [TopologicalSpace S₁] [T2Space S₁] [SecondCountableTopology S₁]
-    [ConnectedSpace S₁] [ChartedSpace Vec3 S₁] [IsManifold 𝓘(ℝ, Vec3) ∞ S₁]
-    (D₁ : VacuumInitialData Vec3 S₁)
-    (M₁ : Type) [TopologicalSpace M₁] [T2Space M₁] [SecondCountableTopology M₁]
-    [ConnectedSpace M₁] [ChartedSpace Vec4 M₁] [IsManifold 𝓘(ℝ, Vec4) ∞ M₁]
-    (g₁ : LorentzianMetric 𝓘(ℝ, Vec4) M₁) (T₁ : TimeOrientation g₁)
-    (m₁ : SpacelikeMarking g₁ Vec3 S₁),
-    IsMaximalGloballyHyperbolicVacuumDevelopment4 D₁ g₁ T₁ m₁ →
-    ∀ (M₁_ext : Type) [TopologicalSpace M₁_ext] [T2Space M₁_ext]
-      [SecondCountableTopology M₁_ext] [ConnectedSpace M₁_ext]
-      [ChartedSpace Vec4 M₁_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M₁_ext]
-      (g₁_ext : ContinuousLorentzianMetric4 M₁_ext) (ι₁ : M₁ → M₁_ext),
-      IsProperC0W12LocExtension4 g₁ g₁_ext ι₁ →
-      ∀ (p_ext : M₁_ext) (W_ext : Set M₁_ext) (K₁ U₁ : Set S₁),
-        p_ext ∈ futureBoundary4 g₁ T₁ g₁_ext ι₁ →
-        IsOpen W_ext → p_ext ∈ W_ext →
-        IsCompact K₁ → IsOpen U₁ → IsConnected U₁ → K₁ ⊆ U₁ →
-        (∀ s₁ : S₁, ∀ q : M₁, ι₁ q ∈ W_ext → T₁.Causal (m₁.map s₁) q → s₁ ∈ K₁) →
-        ∀ (S₂ : Type) [TopologicalSpace S₂] [T2Space S₂] [SecondCountableTopology S₂]
-          [ConnectedSpace S₂] [ChartedSpace Vec3 S₂] [IsManifold 𝓘(ℝ, Vec3) ∞ S₂]
-          (D₂ : VacuumInitialData Vec3 S₂)
-          (Φ : OpenPartialHomeomorph S₁ S₂),
-          U₁ ⊆ Φ.source →
-          ContMDiffOn 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) ∞ Φ Φ.source →
-          ContMDiffOn 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) ∞ Φ.symm Φ.target →
-          (∀ (s : S₁), s ∈ U₁ → ∀ (u v : TangentSpace 𝓘(ℝ, Vec3) s),
-            D₂.metric.form (Φ s) (mfderiv 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) Φ s u)
-              (mfderiv 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) Φ s v) = D₁.metric.form s u v ∧
-            D₂.second (Φ s) (mfderiv 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) Φ s u)
-              (mfderiv 𝓘(ℝ, Vec3) 𝓘(ℝ, Vec3) Φ s v) = D₁.second s u v) →
-          (∃ (M₂ : Type) (ts₂ : TopologicalSpace M₂),
-            letI : TopologicalSpace M₂ := ts₂
-            ∃ (_ : T2Space M₂) (_ : SecondCountableTopology M₂) (_ : ConnectedSpace M₂)
-              (cs₂ : ChartedSpace Vec4 M₂),
-              letI : ChartedSpace Vec4 M₂ := cs₂
-              ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M₂)
-                (g₂ : LorentzianMetric 𝓘(ℝ, Vec4) M₂) (T₂ : TimeOrientation g₂)
-                (m₂ : SpacelikeMarking g₂ Vec3 S₂),
-                IsMaximalGloballyHyperbolicVacuumDevelopment4 D₂ g₂ T₂ m₂) ∧
-          (∀ (M₂ : Type) (ts₂ : TopologicalSpace M₂),
-            letI : TopologicalSpace M₂ := ts₂
-            ∀ (_ : T2Space M₂) (_ : SecondCountableTopology M₂) (_ : ConnectedSpace M₂)
-              (cs₂ : ChartedSpace Vec4 M₂),
-              letI : ChartedSpace Vec4 M₂ := cs₂
-              ∀ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M₂)
-                (g₂ : LorentzianMetric 𝓘(ℝ, Vec4) M₂) (T₂ : TimeOrientation g₂)
-                (m₂ : SpacelikeMarking g₂ Vec3 S₂),
-                IsMaximalGloballyHyperbolicVacuumDevelopment4 D₂ g₂ T₂ m₂ →
-                  IsFutureC0W12LocExtendible4 g₂ T₂)
-
-/-- **Claim 2 — Unconditional One-Ended Asymptotically Flat 4D Pure-Vacuum Cauchy-Horizon Witness,
-Arbitrary-Core Baire Exterior-Perturbation No-Go, and Uncountable Non-Isometric Continuum**:
+/-- **Unconditional One-Ended Asymptotically Flat 4D Pure-Vacuum Cauchy-Horizon Realization with
+Compact Initial Past, Chronology Violation, Incompatible Smooth Vacuum Continuations, and
+Continuum-Many Non-Isometric Exteriors**:
 There exists a smooth connected Hausdorff second-countable one-ended (`E.numEnds = 1`)
 asymptotically flat 3-manifold $(S, E)$, a smooth geodesically complete all-order symbol-bounded
 4D pure Einstein vacuum initial data set `D₀ : AsymptoticallyFlatVacuumData3 E`, and a compact
-core $K_0 \subseteq S$ such that `(AsymptoticallyFlatVacuumData3 E, weightedSmoothTopology3 E)` is
-a `BaireSpace`, and for **every** compact protected set $C \subseteq S$ containing $K_0$:
-1. `(protectedFiber3 E C D₀, weightedSmoothTopology3 E)` is a nonempty `BaireSpace` containing an
-   uncountable continuum `family : Set.Icc (0 : ℝ) 1 → AsymptoticallyFlatVacuumData3 E` of
-   **pairwise globally Riemannian-non-isometric** (`¬ AreRiemannianIsometric3`) pure-vacuum
-   exterior extensions;
+core $K_0 \subseteq S$ such that for **every** compact protected set $C \subseteq S$ containing
+$K_0$:
+1. `D₀ ∈ protectedFiber3 E C D₀`, and `protectedFiber3 E C D₀` contains continuum-many
+   (`family : Set.Icc (0 : ℝ) 1 → AsymptoticallyFlatVacuumData3 E`) smooth geodesically complete
+   all-order asymptotically flat pure-vacuum exterior extensions whose spatial Riemannian metrics
+   are **pairwise globally non-isometric** (`¬ AreRiemannianIsometric3`);
 2. **every** `D ∈ protectedFiber3 E C D₀` admits a Choquet-Bruhat–Geroch Maximal Globally
-   Hyperbolic 4D Einstein Vacuum Development ($\operatorname{Ric}(g) = 0$), **every** such maximal
-   development is future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible, and `D` fails
-   `HasC0W12InextendibleMaximalVacuumDevelopment4`; and
-3. on every nonempty open `V_rel` and dense-$G_\delta$ `G_rel` in `protectedFiber3 E C D₀`, the
-   future-$C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible locus is Baire non-meagre and cannot be
-   covered by countably many nowhere-dense subsets of `protectedFiber3 E C D₀`. -/
-def Claim.unconditional_af_vacuum_cauchy_horizon_and_exterior_perturbation_no_go : Prop :=
+   Hyperbolic 4D Einstein Vacuum Development ($\operatorname{Ric}(g) = 0$), and **every** maximal
+   globally hyperbolic 4D vacuum development $(M, g, T, m)$ of `D` admits:
+   - two incompatible smooth time-oriented 4D Einstein vacuum ($\operatorname{Ric}(g_{\mathrm{ext},\pm}) = 0$)
+     proper extensions $(M_{\mathrm{ext},+}, g_{\mathrm{ext},+}, T_{\mathrm{ext},+}, \iota_+)$ and
+     $(M_{\mathrm{ext},-}, g_{\mathrm{ext},-}, T_{\mathrm{ext},-}, \iota_-)$ admitting **no common
+     Hausdorff $C^1$ open-embedding extension** (`¬ HasCommonHausdorffC1Extension4 ι₊ ι₋`);
+   - in **both** smooth vacuum extensions, a future timelike boundary point
+     $p_{\mathrm{ext}} \in \partial^+ \iota_\pm(M)$ possessing an open neighborhood
+     $W_{\mathrm{ext}} \subseteq M_{\mathrm{ext},\pm}$ whose initial causal past on $S$ lies in
+     $K_0$, together with a **smooth periodic closed future-directed timelike curve**
+     (`HasClosedFutureTimelikeCurve4`); and
+   - future $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extendibility (`IsFutureC0W12LocExtendible4 g T`). -/
+def Claim.unconditional_af_pure_vacuum_compact_past_cauchy_horizon : Prop :=
   ∃ (S : Type) (tsS : TopologicalSpace S),
     letI : TopologicalSpace S := tsS
     ∃ (_ : T2Space S) (_ : SecondCountableTopology S) (_ : ConnectedSpace S)
@@ -519,12 +474,9 @@ def Claim.unconditional_af_vacuum_cauchy_horizon_and_exterior_perturbation_no_go
         (E : AsymptoticallyFlatStructure3 S)
         (D₀ : AsymptoticallyFlatVacuumData3 E)
         (K₀ : Set S),
-        letI : TopologicalSpace (AsymptoticallyFlatVacuumData3 E) := weightedSmoothTopology3 E
         E.numEnds = 1 ∧
         IsCompact K₀ ∧
-        BaireSpace (AsymptoticallyFlatVacuumData3 E) ∧
         ∀ C : Set S, IsCompact C → K₀ ⊆ C →
-          BaireSpace (protectedFiber3 E C D₀) ∧
           D₀ ∈ protectedFiber3 E C D₀ ∧
           (∃ family : Set.Icc (0 : ℝ) 1 → AsymptoticallyFlatVacuumData3 E,
             (∀ α : Set.Icc (0 : ℝ) 1, family α ∈ protectedFiber3 E C D₀) ∧
@@ -551,16 +503,33 @@ def Claim.unconditional_af_vacuum_cauchy_horizon_and_exterior_perturbation_no_go
                   (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
                   (m : SpacelikeMarking g Vec3 S),
                   IsMaximalGloballyHyperbolicVacuumDevelopment4 D.toVacuumInitialData g T m →
-                    IsFutureC0W12LocExtendible4 g T) ∧
-            ¬ HasC0W12InextendibleMaximalVacuumDevelopment4 D.toVacuumInitialData) ∧
-          (∀ (V_rel G_rel : Set (protectedFiber3 E C D₀)),
-            IsOpen V_rel → V_rel.Nonempty → IsGδ G_rel → Dense G_rel →
-            ¬ IsMeagre {D ∈ V_rel ∩ G_rel |
-                ¬ HasC0W12InextendibleMaximalVacuumDevelopment4 D.1.toVacuumInitialData} ∧
-            ∀ (A : ℕ → Set (protectedFiber3 E C D₀)),
-              {D ∈ V_rel ∩ G_rel |
-                ¬ HasC0W12InextendibleMaximalVacuumDevelopment4 D.1.toVacuumInitialData} ⊆
-                ⋃ j : ℕ, A j →
-              ¬ ∀ j : ℕ, IsNowhereDense (A j))
+                    (∃ (M_ext₁ : Type) (ts₁ : TopologicalSpace M_ext₁)
+                       (M_ext₂ : Type) (ts₂ : TopologicalSpace M_ext₂),
+                      letI : TopologicalSpace M_ext₁ := ts₁
+                      letI : TopologicalSpace M_ext₂ := ts₂
+                      ∃ (_ : T2Space M_ext₁) (_ : SecondCountableTopology M_ext₁)
+                        (_ : ConnectedSpace M_ext₁) (cs₁ : ChartedSpace Vec4 M_ext₁)
+                        (_ : T2Space M_ext₂) (_ : SecondCountableTopology M_ext₂)
+                        (_ : ConnectedSpace M_ext₂) (cs₂ : ChartedSpace Vec4 M_ext₂),
+                        letI : ChartedSpace Vec4 M_ext₁ := cs₁
+                        letI : ChartedSpace Vec4 M_ext₂ := cs₂
+                        ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_ext₁)
+                          (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_ext₂)
+                          (g_ext₁ : LorentzianMetric 𝓘(ℝ, Vec4) M_ext₁)
+                          (T_ext₁ : TimeOrientation g_ext₁) (ι₁ : M → M_ext₁)
+                          (g_ext₂ : LorentzianMetric 𝓘(ℝ, Vec4) M_ext₂)
+                          (T_ext₂ : TimeOrientation g_ext₂) (ι₂ : M → M_ext₂),
+                          IsProperSmoothVacuumExtension4 g T g_ext₁ T_ext₁ ι₁ ∧
+                          IsProperSmoothVacuumExtension4 g T g_ext₂ T_ext₂ ι₂ ∧
+                          ¬ HasCommonHausdorffC1Extension4 ι₁ ι₂ ∧
+                          (∃ p₁ ∈ smoothFutureBoundary4 g T g_ext₁ ι₁,
+                            ∃ W₁ : Set M_ext₁, IsOpen W₁ ∧ p₁ ∈ W₁ ∧
+                              ∀ (s : S) (q : M), ι₁ q ∈ W₁ → T.Causal (m.map s) q → s ∈ K₀) ∧
+                          HasClosedFutureTimelikeCurve4 g_ext₁ T_ext₁ ∧
+                          (∃ p₂ ∈ smoothFutureBoundary4 g T g_ext₂ ι₂,
+                            ∃ W₂ : Set M_ext₂, IsOpen W₂ ∧ p₂ ∈ W₂ ∧
+                              ∀ (s : S) (q : M), ι₂ q ∈ W₂ → T.Causal (m.map s) q → s ∈ K₀) ∧
+                          HasClosedFutureTimelikeCurve4 g_ext₂ T_ext₂) ∧
+                    IsFutureC0W12LocExtendible4 g T))
 
 end TruthMines.Results.CompactPastVacuumCauchyHorizon
