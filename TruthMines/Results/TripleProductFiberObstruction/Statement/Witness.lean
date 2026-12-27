@@ -10,7 +10,9 @@ public import TruthMines.Results.TripleProductFiberObstruction.Statement.Fourier
 Take the ordinary integral Fourier transform in a single frame and
 the contracted Hankel operation. Require an actual nonzero geometric
 output along a word in the operations, separately from any question
-of matching the target Euler ratio.
+of matching the target Euler ratio. The model uses smooth Whittaker
+functions with prescribed unipotent character, without membership
+in a specified irreducible representation.
 -/
 
 @[expose] public noncomputable section

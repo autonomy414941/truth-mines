@@ -47,7 +47,7 @@ private lemma plane_norm (D : InducingData) (z : Circle) (dual : Bool) (χ : Bas
   let h : ground ≤ D.E := bot_le
   have hψ := isLevelOneChar_traceAddChar h (is_tame D) D.level
   obtain ⟨n,hn⟩ := tate_phase D.E hψ (ramified D dual χ)
-  unfold planeGamma
+  unfold planeGamma inducingLine
   dsimp only
   rw [norm_twist D,hn,norm_mul,lambda_norm,norm_mul,norm_pow,Circle.norm_coe,
     tate_unitary D.E hψ (base_norm D dual χ hχ) (ramified D dual χ)]

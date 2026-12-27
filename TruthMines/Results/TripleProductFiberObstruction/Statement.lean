@@ -2,16 +2,22 @@
 module
 
 public import TruthMines.Results.TripleProductFiberObstruction.Statement.Witness
+public import TruthMines.Results.TripleProductFiberObstruction.Statement.Induction
 
 /-!
 # Finite recovery for the two local triple-product fiber operations
 
 Getz–Gu–Hsu–Leslie, arXiv:2503.21648v3, §§11.1–11.3, propose piecing
 together Fourier transforms on two bundles. Consider the ordinary
-vector operation in fixed row frames, with arbitrary equivariant
-identifications, and the contracted Hankel operation of Getz–Gu–Hsu,
+vector operation in fixed row frames, with identifications constant
+on the first-block geometric orbit, and the contracted Hankel operation of Getz–Gu–Hsu,
 arXiv:2608.09446v2, (9.0.4). Include linear frame operations, arbitrary
 sums and coefficient limits, compact exhaustion, and zeta restriction.
+
+The two dihedral planes, including their duals and all base character
+twists, are identified with induction of the very lines used in the
+Tate factors. The quotient retains the Frobenius degree and maps the
+full unit group onto the specified inertia.
 
 On a tame component at 19 no family of such observations suffices for
 the triple-product Artin ratio on any set of positive measure, even
@@ -76,7 +82,7 @@ every family of outputs. The third rank is k+1, including rank three
 for the (4,4,3) triple product. -/
 def Claim.fiberRecovery : Prop :=
   Nonempty InducingData ∧ ∀ D : InducingData,
-    HasHankel D ∧ Sharp D ∧ Nonempty (Probes D) ∧
+    InductionModel D ∧ HasHankel D ∧ Sharp D ∧ Nonempty (Probes D) ∧
     ∀ W : Probes D, ∃ T : Test,
       (∀ p L t, forward D W T p L t = if L = 0 ∧ t ∈ window T.R then 1 else 0) ∧
       Active D W T ∧

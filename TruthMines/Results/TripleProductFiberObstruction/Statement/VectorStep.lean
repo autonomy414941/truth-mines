@@ -9,9 +9,10 @@ public import TruthMines.Results.TripleProductFiberObstruction.Statement.MellinS
 At a fixed row frame the two first-block coordinates are N g and
 the last row of h. The remaining Hilbert space includes the scalar
 coordinates c₁,c₂,c₃,d of the ordinary vector-space Fourier transform.
-Allow an arbitrary bounded operator there. In particular all choices
-of an identification with the dual bundle which commute with the two
-first-block group actions are permitted.
+Allow an arbitrary bounded operator on those variables which is
+constant along the first-block geometric orbit. This condition is
+imposed on the individual step. It does not follow merely from
+equivariance of the final transform.
 
 Define the graph before doing the Whittaker integral. Taking its
 closed linear span allows arbitrary sums of lifted compact sections

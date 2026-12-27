@@ -6,6 +6,7 @@ import TruthMines.Results.TripleProductFiberObstruction.Attainment
 import TruthMines.Results.TripleProductFiberObstruction.Existence
 import TruthMines.Results.TripleProductFiberObstruction.ExactResponse
 import TruthMines.Results.TripleProductFiberObstruction.Hankel
+import TruthMines.Results.TripleProductFiberObstruction.InductionModel
 import TruthMines.Results.TripleProductFiberObstruction.SuccessBounds
 
 /-!
@@ -25,7 +26,7 @@ open Chart MeasureTheory
 public theorem fiberRecovery : Claim.fiberRecovery := by
   refine ⟨inducing_exists,?_⟩
   intro D
-  refine ⟨hankel_exists D,simultaneous D.root,probes_exist D,?_⟩
+  refine ⟨induction_model D,hankel_exists D,simultaneous D.root,probes_exist D,?_⟩
   intro W
   obtain ⟨T,ht⟩ := compact_test W
   refine ⟨T,ht,activity ht,?_⟩

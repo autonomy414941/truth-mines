@@ -42,7 +42,7 @@ public lemma gamma_prod (D : InducingData) (dual : Bool) (χ : BaseChar) (s : �
   obtain ⟨n,hn⟩ := tate_phase D.E hψ (ramified D dual χ)
   refine ⟨n,(tameLanglandsLambda h D.ψ * tateGamma D.E ψ s (twisted D dual χ))^2,?_⟩
   intro z
-  unfold gamma planeGamma
+  unfold gamma planeGamma inducingLine
   dsimp only
   rw [norm_twist D, norm_twist D, hn, hn]
   unfold ψ

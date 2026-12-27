@@ -41,7 +41,7 @@ public lemma shift_char (D : InducingData) (dual : Bool) (χ : BaseChar) (z a : 
           else z * (if dual then a else a⁻¹))^n
     cases dual <;> simp only [Bool.false_eq_true, ↓reduceIte, map_mul, map_inv, mul_zpow,
       inv_zpow, mul_inv_rev] <;> apply Units.ext <;> simp only [Units.val_mul] <;> ring
-  unfold planeGamma
+  unfold planeGamma inducingLine
   dsimp only
   rw [ht]
 

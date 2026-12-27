@@ -17,7 +17,7 @@ namespace TruthMines.Results.TripleProductFiberObstruction
 open TruthMines.Results.SelfDualConverseSharpness
 open TruthMines.Core.NumberTheory.Arith.Local
 
-private lemma norm_prime (D : InducingData) :
+public lemma norm_prime (D : InducingData) :
     normUnitsHom (show ground ≤ D.E from bot_le) (uniformizer19 D.E) =
       uniformizer19 ground ^ 2 := by
   let _ := inclusionAlgebra (show ground ≤ D.E from bot_le)

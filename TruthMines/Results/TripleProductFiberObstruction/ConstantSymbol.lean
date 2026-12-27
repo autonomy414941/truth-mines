@@ -38,7 +38,7 @@ private lemma plane_constant (D : InducingData) (dual : Bool) :
   refine ⟨tameLanglandsLambda h D.ψ * psiShellIntegral D.E ψ θ 0,?_⟩
   intro z t
   rw [shift_char]
-  unfold planeGamma
+  unfold planeGamma inducingLine
   dsimp only
   rw [norm_twist D, tateGamma_of_isRamified _ _ _ (unram_preserves D.E hr _),
     tame_shell D.E hψ _ (unram_preserves D.E hr _) (ht _),twist_shell D.E hψ,neg_zero,

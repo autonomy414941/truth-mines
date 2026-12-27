@@ -82,11 +82,16 @@ def twisted (D : InducingData) (dual : Bool) (χ : BaseChar) : SmoothChar D.E :=
   (if dual then D.θ⁻¹ else D.θ) *
     χ.normPullback (show ground ≤ D.E from bot_le)
 
+/-- The inducing character of the twisted plane or its twisted dual. -/
+def inducingLine (D : InducingData) (b : Bool) (χ : BaseChar) (z : Circle) : SmoothChar D.E :=
+  twisted D b χ * (unramChar ground (if b then z⁻¹ else z)).normPullback
+    (show ground ≤ D.E from bot_le)
+
 /-- Local constant of a single induced plane, in either orientation. -/
 def planeGamma (D : InducingData) (dual : Bool) (χ : BaseChar) (s : ℂ) (z : Circle) : ℂ :=
   let h : ground ≤ D.E := bot_le
   tameLanglandsLambda h D.ψ * tateGamma D.E (traceAddChar h D.ψ) s
-    (twisted D dual χ * (unramChar ground (if dual then z⁻¹ else z)).normPullback h)
+    (inducingLine D dual χ z)
 
 /-- Character twist of the whole GL₄ input. -/
 def gamma (D : InducingData) (z : Twists) (dual : Bool) (χ : BaseChar) (s : ℂ) : ℂ :=
