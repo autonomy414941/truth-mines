@@ -1,3 +1,4 @@
+import Scratch15.Three
 import Scratch15.Tangent
 import Scratch15.Stationary
 import Scratch15.Block
@@ -19,3 +20,8 @@ import Scratch15.Bridge
 #print axioms Projection.Block.oriented_limit
 #print axioms Projection.Stationary.radial_limit
 #print axioms Projection.Stationary.polar
+#print axioms Projection.Three.retained_loss
+#print axioms Projection.Three.ratio_bound
+#print axioms Projection.Three.forward
+#print axioms Projection.Three.squeeze
+#print axioms Projection.Three.gap
