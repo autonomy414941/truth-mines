@@ -12,10 +12,11 @@ public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 Intrinsic geometric specification for one-sided causal untwisted (Fefferman–Graham) self-similar
 past-cone fill-ins in four-dimensional pure Einstein vacuum spacetimes (`Ric(g) = 0`, signature
-`(-, +, +, +)`), addressing the past fill-in and impulsive shear-jump obstruction of
-Y. Shlapentokh-Rothman (*C. R. Mécanique* **353** (2025), §4.2.1–4.2.2, pp. 399–401; *Ann. of Math.*
-**201** (2025) / `arXiv:2204.09891`, §1.1, pp. 8–9 & Footnote 7) without assuming Fefferman–Graham's
-bulk straightness condition (`Ω ≡ 1`, `b ≡ 0`, equivalently `ω = (1/2) d K^♭ ≡ 0`):
+`(-, +, +, +)`), addressing the causal untwisted past fill-in rigidity and `C¹`-matching shear
+obstruction motivated by Y. Shlapentokh-Rothman (*C. R. Mécanique* **353** (2025), §4.2.1–4.2.2,
+pp. 398–400; *Ann. of Math.* **201** (2025) / `arXiv:2204.09891`, §1.1, pp. 8–9 & Footnote 7) by
+replacing Fefferman–Graham's bulk straightness condition (`Ω ≡ 1`, `b ≡ 0`, equivalently
+`ω = (1/2) d K^♭ ≡ 0`) with causality of `K` on the slice (`g(K, K) ≤ 0`):
 
 * **`IsIntrinsicHomotheticOn`**: smooth homothetic vector field of conformal weight `2`
   (`ℒ_K g = 2 g`) on an open spacetime region `W ⊆ M`, matching the Fefferman–Graham and
@@ -25,29 +26,31 @@ bulk straightness condition (`Ω ≡ 1`, `b ≡ 0`, equivalently `ω = (1/2) d K
   Fefferman–Graham's straightness condition `D K = id`.
 * **`IsCausalUntwistedHomotheticFillIn`**: a smooth spacelike immersion `ι : S → M` of an arbitrary
   compact Hausdorff smooth 3-manifold with boundary `(S, 𝓡∂ 3)` into `(M, g)` with smooth unit
-  timelike normal `N`, where `K` is smooth on an open neighborhood `U` of `ι(S)` while `Ric(g) = 0`
-  and `ℒ_K g = 2 g` are imposed **only on an open one-sided region `W` containing the interior
-  `ι((𝓡∂ 3).interior S)`** (imposing no field or symmetry equation on or beyond the null cone
-  cross-section `ι(∂S)`), `-K` is future-directed causal on `S` (`g(K, K) ≤ 0` and `0 < g(K, N)`),
-  and `∂S` is an untwisted null-cone cross-section (`g(K, K) = 0` and `K ⊥ T(∂S)` along `∂S`),
-  without assuming straightness (`ω = 0`), strict interior timelikeness (`g(K, K) < 0`), spherical
-  topology of `S` or `∂S`, or orientability of `M` or `S`.
-* **`IsC1MatchedRoundSphereNullSection`**: an exterior Lorentzian metric and connection
-  `(g_ext, D_ext)` matching `(g, D)` to first order along a smooth round 2-sphere cross-section
+  timelike normal `N`, where `g` and `K` are smooth on an open neighborhood `U` of `ι(S)` while
+  `Ric(g) = 0` and `ℒ_K g = 2 g` are imposed **only on an open one-sided region `W` containing the
+  interior `ι((𝓡∂ 3).interior S)`** (imposing no field or symmetry equation on or beyond the null
+  cone cross-section `ι(∂S)`), `-K` is future-directed causal on `S` (`g(K, K) ≤ 0` and
+  `0 < g(K, N)`), and `∂S` is an untwisted null-cone cross-section (`g(K, K) = 0` and
+  `K ⊥ T(∂S)` along `∂S`), without assuming straightness (`ω = 0`), strict interior timelikeness
+  (`g(K, K) < 0`), constant mean curvature, spherical topology of `S` or `∂S`, or orientability of
+  `M` or `S`.
+* **`IsC1MatchedRoundSphereNullSection`**: an exterior Lorentzian metric `g_ext` and its
+  metric-compatible torsion-free Levi-Civita connection `D_ext` whose metric 0-jet and 1-jet match
+  `g` (`g_ext = g` and `d(g_ext(Y, Z)) = d(g(Y, Z))`) along a smooth round 2-sphere cross-section
   `σ : S² → S` of `∂S` of radius `r₀ > 0`, equipped with a transverse null normal field `L`
   satisfying `g_ext(L, L) = 0`, `L ⊥ T((ι ∘ σ)(S²))`, and constant nonzero pairing
   `g_ext(K, L) = c₀ ≠ 0` along `(ι ∘ σ)(S²)`.
 * **`Claim.untwistedFillInRigidity`**: proves simultaneously for every one-sided causal untwisted
   4D pure-vacuum homothetic fill-in that:
   1. `K` is strictly timelike throughout the interior (`g(K, K) < 0` on `(𝓡∂ 3).interior S`),
-  2. the fill-in is globally straight up to the null cone (`ω = 0` and `D K = id` on all of `S`),
-  3. the spacetime Riemann curvature tensor vanishes up to the null cone (`Rm(g) = 0` on all of `S`),
-  4. any exterior spacetime `(g_ext, D_ext)` matching `(g, D)` to first order (`C¹`) along a
-     round-`S²` cross-section of `∂S` has pure-trace transverse null second fundamental form
-     `g_ext(D_ext_{d(ι ∘ σ)(u)} L, d(ι ∘ σ)(w)) = (c₀ / (2 r₀²)) (ι ∘ σ)* g_ext (u, w)` (locking the
-     transverse expansion to `c₀ / r₀²` and forcing the trace-free outgoing null shear `χ̂_L` to
-     vanish identically on `S²`, so every non-sheared-flat FGSS exterior seed suffers an impulsive
-     connection/shear jump across `{v = 0}`).
+  2. `K` is straight along the entire slice up to the null cone (`ω = 0` and `D K = id` on `ι(S)`),
+  3. the spacetime Riemann curvature tensor vanishes along the slice up to the null cone
+     (`Rm(g) = 0` on `ι(S)`),
+  4. any exterior spacetime `(g_ext, D_ext)` whose metric matches `g` to first order (`C¹`) along a
+     round-`S²` boundary cross-section `σ : S² → S` has pure-trace transverse null second
+     fundamental form `g_ext(D_ext_{d(ι ∘ σ)(u)} L, d(ι ∘ σ)(w)) = (c₀ / (2 r₀²)) (ι ∘ σ)* g_ext (u, w)`
+     along that matched round cross-section (locking the transverse expansion to `c₀ / r₀²` and
+     forcing the trace-free outgoing null shear `χ̂_L` to vanish identically on `S²`).
 -/
 
 @[expose] public noncomputable section
@@ -160,15 +163,15 @@ structure IsCausalUntwistedHomotheticFillIn
     IsTangentialVector x v →
     g.form (ι x) (K (ι x)) (mfderiv (𝓡∂ (2 + 1)) 𝓘(ℝ, E) ι x v) = 0
 
-/-- First-order (`C¹`) matching of an exterior Lorentzian metric and connection `(g_ext, D_ext)`
-to `(g, D)` along a smooth round 2-sphere cross-section `σ : S² → S` of `∂S` of radius `r₀ > 0`,
-with a smooth transverse null normal field `L` satisfying `g_ext(L, L) = 0`, `L ⊥ T((ι ∘ σ)(S²))`,
-and constant nonzero pairing `g_ext(K, L) = c₀ ≠ 0` along `(ι ∘ σ)(S²)` (realized on every 4D
-Fefferman–Graham self-similar cone `{v = 0}` after the uniformization rescaling `ũ = u e^ϕ` of
-Shlapentokh-Rothman *C. R. Mécanique* **353** (2025), §4.2.2(1), p. 401). -/
+/-- Genuine first-order (`C¹`) metric matching of an exterior Lorentzian metric `g_ext` and its
+metric-compatible torsion-free Levi-Civita connection `D_ext` to `g` along a smooth round 2-sphere
+cross-section `σ : S² → S` of `∂S` of radius `r₀ > 0`, equipped with a smooth transverse null
+normal field `L` satisfying `g_ext(L, L) = 0`, `L ⊥ T((ι ∘ σ)(S²))`, and constant nonzero pairing
+`g_ext(K, L) = c₀ ≠ 0` along `(ι ∘ σ)(S²)` (compare Y. Shlapentokh-Rothman, *C. R. Mécanique*
+**353** (2025), §4.2.2(1), p. 400). Equality of `D_ext L` and `D L` at `(ι ∘ σ)(θ)` is not assumed,
+but derived from `metric_c0_match` and `metric_c1_match` via Koszul's formula. -/
 structure IsC1MatchedRoundSphereNullSection
     (g : LorentzianMetric 𝓘(ℝ, E) M)
-    (D : CovariantDerivative 𝓘(ℝ, E) E (TangentSpace 𝓘(ℝ, E) : M → Type _))
     (K : PseudoRiemannianMetric.TangentField 𝓘(ℝ, E) M)
     {S : Type*} [TopologicalSpace S] [ChartedSpace (EuclideanHalfSpace (2 + 1)) S]
     [IsManifold (𝓡∂ (2 + 1)) ∞ S]
@@ -181,14 +184,18 @@ structure IsC1MatchedRoundSphereNullSection
     (r₀ c₀ : ℝ) : Prop where
   radius_pos : 0 < r₀
   pairing_ne_zero : c₀ ≠ 0
+  ext_compatible : g_ext.toPseudoRiemannianMetric.Compatible D_ext
+  ext_torsion_free : D_ext.torsion = 0
   smooth_section : ContMDiff 𝓘(ℝ, Euc2) (𝓡∂ (2 + 1)) ∞ σ
   maps_to_boundary : ∀ θ : RoundSphere2, (𝓡∂ (2 + 1)).IsBoundaryPoint (σ θ)
   round_induced_metric : ∀ (θ : RoundSphere2) (u w : TangentSpace 𝓘(ℝ, Euc2) θ),
     g_ext.sliceFlat 𝓘(ℝ, Euc2) (ι ∘ σ) θ u w = r₀ ^ 2 * roundSphereMetric θ u w
   metric_c0_match : ∀ θ : RoundSphere2, g_ext.form (ι (σ θ)) = g.form (ι (σ θ))
-  connection_c1_match : ∀ (θ : RoundSphere2) (u : TangentSpace 𝓘(ℝ, Euc2) θ),
-    D_ext L (ι (σ θ)) (mfderiv 𝓘(ℝ, Euc2) 𝓘(ℝ, E) (ι ∘ σ) θ u) =
-      D L (ι (σ θ)) (mfderiv 𝓘(ℝ, Euc2) 𝓘(ℝ, E) (ι ∘ σ) θ u)
+  metric_c1_match : ∀ (θ : RoundSphere2)
+    (Y Z : PseudoRiemannianMetric.TangentField 𝓘(ℝ, E) M),
+    MDiffAt (T% Y) (ι (σ θ)) → MDiffAt (T% Z) (ι (σ θ)) →
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (g_ext.toPseudoRiemannianMetric.pairField Y Z) (ι (σ θ)) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (g.toPseudoRiemannianMetric.pairField Y Z) (ι (σ θ))
   open_transverse_nbhd : IsOpen V_ext
   section_subset_nbhd : Set.range (ι ∘ σ) ⊆ V_ext
   smooth_transverse : CMDiff[V_ext] ∞ (T% L)
@@ -203,8 +210,8 @@ end FillInAndMatching
 
 namespace Claim
 
-/-- **One-Sided Straightness, Flatness, and Outgoing-Shear Jump Obstruction for Causal Untwisted
-4D Einstein Vacuum Self-Similar Fill-Ins**:
+/-- **One-Sided Slice Straightness, Curvature Vanishing, and `C¹`-Matched Round-Section Shear
+Rigidity for Causal Untwisted 4D Einstein Vacuum Self-Similar Fill-Ins**:
 For every smooth 4-dimensional Lorentzian manifold `(M, g)` (`Module.finrank ℝ E = 4`, signature
 `(-, +, +, +)`), every smooth metric-compatible torsion-free connection `D`, every vector field `K`,
 every pair of open sets `U, W ⊆ M` such that `Ric(g) = 0` holds on the one-sided interior region `W`
@@ -212,15 +219,16 @@ every pair of open sets `U, W ⊆ M` such that `Ric(g) = 0` holds on the one-sid
 Hausdorff smooth spacelike 3-manifold with boundary `(S, 𝓡∂ 3)` immersed via `(ι, N)` as a
 one-sided causal untwisted homothetic fill-in (`IsCausalUntwistedHomotheticFillIn g K U W ι N`):
 1. `K` is strictly timelike everywhere in the interior `(𝓡∂ 3).interior S`;
-2. `K` is globally straight (`ω = 0` and `D K = id`) everywhere on `S` (up to and including `∂S`),
-   eliminating Fefferman–Graham's bulk straightness hypothesis;
-3. the spacetime Riemann curvature tensor vanishes (`curvatureTensor D hs ht = 0`) everywhere on
+2. `K` is straight (`ω = 0` and `D K = id`) everywhere along `ι(S)` (up to and including `ι(∂S)`),
+   replacing Fefferman–Graham's bulk straightness hypothesis with slice causality `g(K, K) ≤ 0`;
+3. the spacetime Riemann curvature tensor vanishes (`curvatureTensor D hs ht = 0`) everywhere along
    `ι(S)` (up to and including `ι(∂S)`); and
-4. for any exterior Lorentzian metric and connection `(g_ext, D_ext)` matching `(g, D)` to first
-   order (`C¹`) along a smooth round-`S²` cross-section `σ : S² → S` of `∂S` of radius `r₀ > 0`
-   with transverse null normal `L` (`g_ext(K, L) = c₀ ≠ 0`), the exterior transverse null second
-   fundamental form is pure trace (`(c₀ / (2 r₀²)) (ι ∘ σ)* g_ext`), forcing its trace-free
-   outgoing null shear `χ̂_L` to vanish identically on `S²`. -/
+4. for any exterior Lorentzian metric `g_ext` and its Levi-Civita connection `D_ext` whose metric
+   0-jet and 1-jet match `g` (`C¹` metric matching) along a smooth round-`S²` cross-section
+   `σ : S² → S` of `∂S` of radius `r₀ > 0` with transverse null normal `L` (`g_ext(K, L) = c₀ ≠ 0`),
+   the exterior transverse null second fundamental form along `(ι ∘ σ)(S²)` is pure trace
+   (`(c₀ / (2 r₀²)) (ι ∘ σ)* g_ext`), forcing its trace-free outgoing null shear `χ̂_L` to vanish
+   identically on that matched round cross-section. -/
 def untwistedFillInRigidity.{uE, uM, uS} : Prop :=
   ∀ {E : Type uE} {M : Type uM} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] (_hdim : Module.finrank ℝ E = 4)
@@ -243,7 +251,7 @@ def untwistedFillInRigidity.{uE, uM, uS} : Prop :=
        (D_ext : CovariantDerivative 𝓘(ℝ, E) E (TangentSpace 𝓘(ℝ, E) : M → Type _))
        (σ : RoundSphere2 → S) (V_ext : Set M)
        (L : PseudoRiemannianMetric.TangentField 𝓘(ℝ, E) M) (r₀ c₀ : ℝ),
-       IsC1MatchedRoundSphereNullSection g D K ι g_ext D_ext σ V_ext L r₀ c₀ →
+       IsC1MatchedRoundSphereNullSection g K ι g_ext D_ext σ V_ext L r₀ c₀ →
        ∀ (θ : RoundSphere2) (u w : TangentSpace 𝓘(ℝ, Euc2) θ),
          g_ext.form (ι (σ θ))
            (D_ext L (ι (σ θ)) (mfderiv 𝓘(ℝ, Euc2) 𝓘(ℝ, E) (ι ∘ σ) θ u))
