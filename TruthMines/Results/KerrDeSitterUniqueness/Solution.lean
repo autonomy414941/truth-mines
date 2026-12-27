@@ -217,7 +217,8 @@ public theorem chiralDiracAndMagicSquarePetrovTypeDCriteria :
 public theorem allSpinCompactnessConservationAndSolitonCoreExclusion :
     Claim.allSpinCompactnessConservationAndSolitonCoreExclusion := by
   refine ⟨⟨?_, ?_⟩, ⟨neck_ultracold_spin_ceiling_and_throat_area_excess,
-    hyperbolic_throat_geodesic_convexity_and_exp_defect⟩, ⟨?_, ?_⟩, ?_⟩
+    hyperbolic_throat_geodesic_convexity_and_exp_defect⟩, ⟨?_, ?_⟩, ?_,
+    neck_supersolution_half_period_and_short_modulus_bounds, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   · intro μ Λ U V a Y p hU2 hV2 ha2 hUne hVne heqV heqU heqA
     exact pointwise_area_modulus_and_surface_gravity_divergences
       hU2 hV2 ha2 hUne hVne heqV heqU heqA
@@ -236,5 +237,51 @@ public theorem allSpinCompactnessConservationAndSolitonCoreExclusion :
       hfCont hf2_re hf2_im hA1 hB3 hdMp hdMm hdT₁ hdT₂ hL3 hDir
     exact linearized_typeD_antisymmetric_mode_harmonic_and_vanishing hμ h₁ h₂
       hfCont hf2_re hf2_im hA1 hB3 hdMp hdMm hdT₁ hdT₂ hL3 hDir
+  · intro μ Λ U V a Y lam hS
+    exact smoothTwoHorizon_cosmological_smarr_and_axis_length_laws hS
+  · intro μ Λ xs U V a Y lam η Ωη hS hxs_pos hxs_le hOη hSubη hη_c2 hη_bnd
+    exact spatial_lapse_capacitary_flux_and_resistance_bound hS hxs_pos hxs_le
+      hOη hSubη hη_c2 hη_bnd
+  · intro μ hμ
+    exact harmonic_measure_half_strip_barrier_and_ratio hμ
+  · exact fourCurrent_12_5_4_1_invariant_and_box_coercivity.1
+  · intro n2 L A C beta hn2 hL hA hC hB
+    rcases fourCurrent_12_5_4_1_invariant_and_box_coercivity.2 n2 L A C beta hn2 hL hA hC hB with
+      ⟨h1, h2, h3, h4, _, _⟩
+    exact ⟨h1, h2, h3, h4⟩
+  · intro μ Λ U V a Y lam hS
+    rcases smoothTwoHorizon_fourCurrent_12_5_4_1_collar_coercivity hS with
+      ⟨δ, hδ_mem, hCollar⟩
+    refine ⟨δ, hδ_mem, hCollar, fun hCore => ?_⟩
+    refine smoothTwoHorizon_fourCurrent_petrovTypeD
+      (lam₁ := 12) (lam₂ := 5) (μc := 4) (νc := 1)
+      (by norm_num) (by norm_num) hS fun p hp => ?_
+    by_cases hp_core : p ∈ orbitRect δ (Real.pi - δ) δ (Real.pi - δ)
+    · exact hCore p hp_core
+    · rcases hCollar p ⟨hp, hp_core⟩ with ⟨hn2, _, _, _, _, hK11, hDet⟩
+      have hK11_pos : 0 < fourCurrentK11 12 5 4 1
+          (wirtingerCosmoWeightSq μ Λ U V a p)
+          (coulombShearA μ U V Y lam p)
+          (coulombShearC μ U V Y lam p)
+          (coulombBoostDrift μ V Y lam p) :=
+        lt_of_lt_of_le (by positivity) hK11
+      have hDet_lt : Complex.normSq (fourCurrentKappa 12 5 4 1
+          (wirtingerAreaGrad μ U V p)
+          (coulombShearA μ U V Y lam p)
+          (coulombShearC μ U V Y lam p)
+          (coulombBoostDrift μ V Y lam p)) <
+          4 * fourCurrentK11 12 5 4 1
+            (wirtingerCosmoWeightSq μ Λ U V a p)
+            (coulombShearA μ U V Y lam p)
+            (coulombShearC μ U V Y lam p)
+            (coulombBoostDrift μ V Y lam p) *
+            fourCurrentK22 12 5 4 1
+              (wirtingerCosmoWeightSq μ Λ U V a p)
+              (coulombShearA μ U V Y lam p)
+              (coulombShearC μ U V Y lam p)
+              (coulombBoostDrift μ V Y lam p) := by
+        have : 0 < (361803 / 5120) * (wirtingerCosmoWeightSq μ Λ U V a p) ^ 2 := by positivity
+        linarith [hDet, this]
+      exact ⟨hK11_pos, hDet_lt⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness
