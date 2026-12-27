@@ -30,7 +30,7 @@ theorem reflected_tangent_trap {I:Set ℝ}(hI:IsOpen I)(connected:IsPreconnected
   have cf:ContinuousOn f I:=fun t ht=>(df t ht).continuousAt.continuousWithinAt
   have C:Continuous (fun t:I=>f t.val):=cf.comp_continuous continuous_subtype_val (fun t=>t.property)
   have zc:IsClosed Z:=isClosed_eq C continuous_const
-  have local(t:ℝ)(ht:t∈I)(ft:f t=0):∀ᶠ s in 𝓝 t,f s=0:=by
+  have localZero(t:ℝ)(ht:t∈I)(ft:f t=0):∀ᶠ s in 𝓝 t,f s=0:=by
     have m:IsLocalMin f t:=by
       filter_upwards [hI.mem_nhds ht] with s hs
       rw [ft];exact side s hs
@@ -61,7 +61,7 @@ theorem reflected_tangent_trap {I:Set ℝ}(hI:IsOpen I)(connected:IsPreconnected
   have zo:IsOpen Z:=by
     rw [isOpen_iff_mem_nhds]
     intro t ht
-    have h:=local t.val t.property ht
+    have h:=localZero t.val t.property ht
     exact continuous_subtype_val.continuousAt.tendsto.eventually h
   have ne:Z.Nonempty:=⟨⟨t₀,h₀⟩,z₀⟩
   have uni:Z=univ:=(isClopen_iff.mp ⟨zc,zo⟩).resolve_left ne.ne_empty

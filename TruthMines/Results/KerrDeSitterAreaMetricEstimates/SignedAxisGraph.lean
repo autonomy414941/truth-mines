@@ -89,7 +89,7 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
     · simpa [X,axisEvenGraph,abs_of_nonneg z] using pp
     · have neg:y<0:=not_le.mp z
       dsimp [X,axisEvenGraph]
-      rw [←even (x |y|) (-y),neg_neg]
+      rw [←even (x |y|) y]
       simpa [abs_of_neg neg] using pp
   have V(y:ℝ)(hy:y∈Ioo (-r) r):|U y|<1:=by
     have hh:=small |y| ⟨abs_nonneg _,abs_lt.2 hy⟩
@@ -107,11 +107,13 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
         filter_upwards [eventually_lt_nhds n] with t ht
         simp [X,axisEvenGraph,abs_of_neg ht]
       have hn:-y∈Ioo 0 r:=⟨neg_pos.mpr n,by linarith only [hy.1]⟩
-      have D:HasDerivAt (fun t:ℝ=>-t) (-1) y:=by simpa using (hasDerivAt_id y).neg
+      have D:HasDerivAt (fun t:ℝ=>-t) (-1) y:=by
+        change HasDerivAt (-id) (-1) y
+        exact (hasDerivAt_id y).neg
       have A:HasDerivAt (fun t=>x (-t)) ((graphSlope μ (axisGraphJet x u (-y)))*(-1)) y:=
         (dx (-y) hn).comp y D
       convert A.congr_of_eventuallyEq eq using 1
-      simp [graphSlope,axisGraphJet,X,U,axisEvenGraph,axisOddMomentum,abs_of_neg n,not_le.mpr n]
+      simp [graphSlope,axisGraphJet,X,axisEvenGraph,axisOddMomentum,abs_of_neg n,not_le.mpr n,neg_div]
   · intro y hy yn
     by_cases p:0<y
     · have eq:U=ᶠ[𝓝 y] u:=by
@@ -139,7 +141,9 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
         rw [even]
         ring
       have hn:-y∈Ioo 0 r:=⟨neg_pos.mpr n,by linarith only [hy.1]⟩
-      have D:HasDerivAt (fun t:ℝ=>-t) (-1) y:=by simpa using (hasDerivAt_id y).neg
+      have D:HasDerivAt (fun t:ℝ=>-t) (-1) y:=by
+        change HasDerivAt (-id) (-1) y
+        exact (hasDerivAt_id y).neg
       have A:HasDerivAt (fun t=>graphMomentum H x u (-t))
           ((-y*graphSource μ H (axisGraphJet x u (-y)))*(-1)) y:=(mom (-y) hn).comp y D
       convert A.congr_of_eventuallyEq eq using 1

@@ -63,15 +63,16 @@ theorem true_axis_transverse_inverse {r t₀:ℝ}(r0:0<r)(t0:t₀∈Ioo 0 r)
   apply Metric.tendsto_nhds.2
   intro ε ε0
   let b:=min ε t₀/2
-  have b0:0<b:=by dsimp [b];positivity
+  have b0:0<b:=half_pos (lt_min ε0 t0.1)
   have bt:b<t₀:=(half_lt_self (lt_min ε0 t0.1)).trans_le (min_le_right _ _)
   have bε:b<ε:=(half_lt_self (lt_min ε0 t0.1)).trans_le (min_le_left _ _)
   have hb:b∈I:=⟨b0,bt⟩
   have yb:0<y b:=pos b (sub hb)
   have yt:0<y t₀:=pos t₀ t0
+  have win:∀ᶠ s in 𝓝[>] (0:ℝ),s∈J:=
+    inter_mem self_mem_nhdsWithin ((eventually_lt_nhds yt).filter_mono nhdsWithin_le_nhds)
   have ev:∀ᶠ s in 𝓝[>] (0:ℝ),s∈J∧s<y b:=
-    (inter_mem self_mem_nhdsWithin ((eventually_lt_nhds yt).filter_mono nhdsWithin_le_nhds)).and
-      ((eventually_lt_nhds yb).filter_mono nhdsWithin_le_nhds)
+    win.and ((eventually_lt_nhds yb).filter_mono nhdsWithin_le_nhds)
   filter_upwards [ev] with s ⟨hs,hb'⟩
   have en:=maps hs
   have L:η s<b:=by

@@ -132,9 +132,9 @@ theorem hardy_ramp_bounds {a b ε x:ℝ}(e0:0<ε)(room:2*ε<b-a)(hx:x∈Icc a b)
   have sum:(∫y in a..x,hardyWindow a b ε y)+(∫y in x..b,hardyWindow a b ε y)=A:=
     intervalIntegral.integral_add_adjacent_intervals (I a x) (I x b)
   have u:(∫y in x..b,hardyWindow a b ε y)≤b-x:=by
-    calc _≤(∫y in x..b,(1:ℝ)):=
-      intervalIntegral.integral_mono_on hx.2 (I x b) intervalIntegrable_const
-        (fun y _=>(hardy_window_bounds a b ε y).2)
+    calc _≤(∫y in x..b,(1:ℝ)):=by
+           exact intervalIntegral.integral_mono_on hx.2 (I x b) intervalIntegrable_const
+             (fun y _=>(hardy_window_bounds a b ε y).2)
          _=_:=by simp
   constructor
   · exact div_nonneg (Z a x hx.1) A0.le
@@ -160,11 +160,11 @@ theorem hardy_ramp_energy {a b ε:ℝ}(e0:0<ε)(room:2*ε<b-a):
     rw [(hardy_ramp_deriv A0.ne' x).deriv]
   rw [intervalIntegral.integral_congr E]
   calc _ ≤ (∫x in a..b,hardyWindow a b ε x/A^2) := by
-    apply intervalIntegral.integral_mono_on ab (((C.div_const A).pow 2).intervalIntegrable _ _) ((C.div_const (A^2)).intervalIntegrable _ _)
-    intro x _
-    obtain ⟨z0,z1⟩:=hardy_window_bounds a b ε x
-    rw [div_pow]
-    exact div_le_div_of_nonneg_right (by nlinarith only [mul_nonneg z0 (sub_nonneg.mpr z1)]) (sq_nonneg A)
+         apply intervalIntegral.integral_mono_on ab (((C.div_const A).pow 2).intervalIntegrable _ _) ((C.div_const (A^2)).intervalIntegrable _ _)
+         intro x _
+         obtain ⟨z0,z1⟩:=hardy_window_bounds a b ε x
+         rw [div_pow]
+         exact div_le_div_of_nonneg_right (by nlinarith only [mul_nonneg z0 (sub_nonneg.mpr z1)]) (sq_nonneg A)
        _ = _ := by
          rw [intervalIntegral.integral_div]
          change A/A^2=1/A

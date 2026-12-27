@@ -33,14 +33,17 @@ theorem logarithmic_segment_upper {d t c:ℝ}(d0:0<d)(t0:0<t)(t1:t<1)(c0:0≤c)
     (vc.log (fun s hs=>(positive s hs).ne')).add
       (continuousOn_const.mul (cs.log (fun s hs=>(den s hs).ne')))
   have anti:AntitoneOn G (Icc 0 (t*d)):=by
+    have dG(s:ℝ)(hs:s∈Ioo 0 (t*d)):HasDerivAt G (w s+c*((-1)/(d-s))) s:=
+      (logd s hs).add ((((hasDerivAt_id s).const_sub d).log (den s (Ioo_subset_Icc_self hs)).ne').const_mul c)
     apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) C
-    intro s hs
-    have hi:s∈Ioo 0 (t*d):=by simpa only [interior_Icc] using hs
-    have dG:= (logd s hi).add
-      (((((hasDerivAt_id s).const_sub d)).log (den s (Ioo_subset_Icc_self hi)).ne').const_mul c)
-    have D:deriv G s=w s+c*((-1)/(d-s)):=dG.deriv
-    rw [D,neg_div,←neg_mul, mul_one_div]
-    linarith only [grad s hi]
+    · intro s hs
+      rw [interior_Icc] at hs
+      exact (dG s hs).differentiableAt.differentiableWithinAt
+    · intro s hs
+      rw [interior_Icc] at hs
+      rw [(dG s hs).deriv]
+      calc _ = w s-c/(d-s):=by ring
+           _≤0:=sub_nonpos.mpr (grad s hs)
   intro s hs
   have z0:(0:ℝ)∈Icc 0 (t*d):=⟨le_rfl,R⟩
   have I:=anti z0 hs hs.1
@@ -89,7 +92,6 @@ theorem sine_index_integrals {r:ℝ}(r0:0<r):
     rw [intervalIntegral.integral_const_mul,Ic]
     dsimp [k]
     field_simp [r0.ne']
-    ring
 
 theorem sine_index_lapse_lower {Λ r M:ℝ}(Λ0:0<Λ)(r0:0<r)(M0:0<M)
     {V w:ℝ→ℝ}
@@ -113,9 +115,9 @@ theorem sine_index_lapse_lower {Λ r M:ℝ}(Λ0:0<Λ)(r0:0<r)(M0:0<M)
   rw [Ic] at index
   have H:=I.trans index
   have J:Λ*r^2≤M^2*Real.pi^2:=by
-    calc Λ*r^2=(Λ/M^2*(r/2))*(2*r*M^2):=by field_simp [M0.ne'];ring
+    calc Λ*r^2=(Λ/M^2*(r/2))*(2*r*M^2):=by field_simp [M0.ne']
          _≤(Real.pi^2/(2*r))*(2*r*M^2):=mul_le_mul_of_nonneg_right H (by positivity)
-         _=M^2*Real.pi^2:=by field_simp [r0.ne'];ring
+         _=M^2*Real.pi^2:=by field_simp [r0.ne']
   have S:Real.sqrt Λ*r≤M*Real.pi:=by
     apply (sq_le_sq₀ (by positivity) (by positivity)).mp
     rw [mul_pow,Real.sq_sqrt Λ0.le,mul_pow]

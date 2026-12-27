@@ -52,12 +52,16 @@ theorem normal_coordinate_geodesic_condition {μ:ℝ}(hm:μ≠0){b θ:Plane→�
   · change (fderiv ℝ (fun q=>(N q).1) p) (N p)+_ =0
     rw [X,ContinuousLinearMap.comp_apply,A]
     change (conformalAcceleration μ b p (N p)).1+_=0
-    norm_num [conformalAcceleration,D,Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
+    unfold conformalAcceleration
+    rw [D]
+    norm_num [Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
     <;> field_simp [hm] <;> ring
   · change (fderiv ℝ (fun q=>(N q).2) p) (N p)+_ =0
     rw [Y,ContinuousLinearMap.comp_apply,A]
     change (conformalAcceleration μ b p (N p)).2+_=0
-    norm_num [conformalAcceleration,D,Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
+    unfold conformalAcceleration
+    rw [D]
+    norm_num [Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
     <;> field_simp [hm] <;> ring
 
 /-- The actual family supplies a local optical turning law in the
@@ -105,7 +109,7 @@ theorem wavefront_geodesic_angle {μ:ℝ}(hm:μ≠0){k l:Plane→ℝ}{Φ:Plane�
   have dΦ:=preg.differentiableAt (by norm_num)
   have C: fderiv ℝ (fun w=>N (Φ w)) (I p)=(fderiv ℝ N p).comp (fderiv ℝ Φ (I p)) :=
     (show HasFDerivAt N (fderiv ℝ N p) (Φ (I p)) by rw [rI];exact dN.hasFDerivAt).comp (I p) dΦ.hasFDerivAt |>.fderiv
-  have fEq:=pe.fderiv_eq
+  have fEq:=pe.fderiv_eq (𝕜:=ℝ)
   have M:=planeD_eq_fderiv 1 dV
   rw [fEq,C,ContinuousLinearMap.comp_apply,←planeD_eq_fderiv 1 dΦ] at M
   change planeD 1 Φ (I p)=N (Φ (I p)) at pv

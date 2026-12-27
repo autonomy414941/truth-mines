@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.RotationPotential
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FourCurrentBoundary
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RouthianVariational
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Tactic
 
@@ -30,12 +31,12 @@ theorem zero_normal_trace_collar_flux {a b c d:ℝ}(ab:a<b)(cd:c<d)
     (yzero:∀x∈Icc a b,J 1 (x,c)=0∧J 1 (x,d)=0):
     Tendsto (shrunkRectBoundaryFlux a b c d (fun _ _=>1) J) (𝓝[>] (0:ℝ)) (𝓝 0) := by
   let D:=orbitRect a b c d
-  have C(i:Fin 2):ContinuousOn (fun p=>‖fderiv ℝ (J i) p‖) D:=by
+  have derivCont (i:Fin 2):ContinuousOn (fun p=>‖fderiv ℝ (J i) p‖) D:=by
     intro p hp
     exact ((reg i p hp).continuousAt_fderiv (by norm_num)).norm.continuousWithinAt
   have ne:D.Nonempty:=⟨(a,c),⟨⟨le_rfl,ab.le⟩,⟨le_rfl,cd.le⟩⟩⟩
-  obtain ⟨p,hp,mp⟩:=(orbitRect_isCompact a b c d).exists_isMaxOn ne (C 0)
-  obtain ⟨q,hq,mq⟩:=(orbitRect_isCompact a b c d).exists_isMaxOn ne (C 1)
+  obtain ⟨p,hp,mp⟩:=(orbitRect_isCompact a b c d).exists_isMaxOn ne (derivCont 0)
+  obtain ⟨q,hq,mq⟩:=(orbitRect_isCompact a b c d).exists_isMaxOn ne (derivCont 1)
   let K:=max ‖fderiv ℝ (J 0) p‖ ‖fderiv ℝ (J 1) q‖
   have K0:0≤K:=(norm_nonneg _).trans (le_max_left _ _)
   have db(i:Fin 2)(z:Plane)(hz:z∈D):‖fderiv ℝ (J i) z‖≤K:=by
@@ -75,22 +76,22 @@ theorem zero_normal_trace_collar_flux {a b c d:ℝ}(ab:a<b)(cd:c<d)
     · rwa [min_eq_right h]
 
 def positivePartCurrent (μ B:ℝ)(w q:Plane→ℝ)(i:Fin 2)(p:Plane):ℝ :=
-  conformalWeights μ i p*w p*directional (directions i) q p*Real.expNegInvGlue (q p-B)
+  conformalWeights μ i p*w p*directional (directions i) q p*expNegInvGlue (q p-B)
 
 theorem positivePart_divergence {μ B:ℝ}{w q:Plane→ℝ}{p:Plane}
     (hw:DifferentiableAt ℝ w p)(hq:ContDiffAt ℝ 2 q p):
     weightedDivergence directions (fun _ _=>1) (positivePartCurrent μ B w q) p=
-      conformalDiv μ w q p*Real.expNegInvGlue (q p-B)+
-        w p*conformalDot μ q q p*deriv Real.expNegInvGlue (q p-B) := by
-  let E:=fun x=>Real.expNegInvGlue (q x-B)
+      conformalDiv μ w q p*expNegInvGlue (q p-B)+
+        w p*conformalDot μ q q p*deriv expNegInvGlue (q p-B) := by
+  let E:=fun x=>expNegInvGlue (q x-B)
   have dQ:=hq.differentiableAt (by norm_num)
-  have eD:DifferentiableAt ℝ E p:=Real.expNegInvGlue.contDiffAt.differentiableAt (by norm_num) |>.comp p (dQ.sub_const _)
+  have eD:DifferentiableAt ℝ E p:=(expNegInvGlue.contDiff (n:=1)).contDiffAt.differentiableAt (by norm_num) |>.comp p (dQ.sub_const _)
   have d(i:Fin 2):DifferentiableAt ℝ (directional (directions i) q) p:=
     (directional_contDiffAt (n:=1) (directions i) hq).differentiableAt (by norm_num)
   have D(i:Fin 2):directional (directions i) E p=
-      deriv Real.expNegInvGlue (q p-B)*directional (directions i) q p:=by
+      deriv expNegInvGlue (q p-B)*directional (directions i) q p:=by
     have H:=dir_chain (v:=directions i) (dQ.sub_const B)
-      ((Real.expNegInvGlue.contDiffAt.differentiableAt (by norm_num)).hasDerivAt)
+      (((expNegInvGlue.contDiff (n:=1)).contDiffAt.differentiableAt (by norm_num)).hasDerivAt)
     rw [directional_sub_real _ dQ (differentiableAt_const _),directional_const,sub_zero] at H
     exact H
   let G:=fun x=>w x*E x
@@ -108,7 +109,7 @@ theorem positivePart_divergence {μ B:ℝ}{w q:Plane→ℝ}{p:Plane}
   change w p*E p*conformalLaplacian μ q p+conformalDot μ (fun x=>w x*E x) q p =
     _*E p+_
   rw [dot_mul_left μ hw eD]
-  have H:conformalDot μ E q p=conformalDot μ q q p*deriv Real.expNegInvGlue (q p-B):=by
+  have H:conformalDot μ E q p=conformalDot μ q q p*deriv expNegInvGlue (q p-B):=by
     unfold conformalDot dxConformal dyConformal
     rw [D 0,D 1]
     ring
@@ -139,39 +140,42 @@ theorem weighted_positive_part_maximum {μ B a b c d:ℝ}(B0:0≤B)(ab:a<b)(cd:c
     exact fun p hp=>(Jreg i p (sub hp)).contDiffWithinAt
   have X(p:Plane)(hp:p∈Ω):
       weightedDivergence directions (fun _ _=>1) J p=
-        w p*q p*C p*Real.expNegInvGlue (q p-B)+
-          w p*conformalDot μ q q p*deriv Real.expNegInvGlue (q p-B):=by
+        w p*q p*C p*expNegInvGlue (q p-B)+
+          w p*conformalDot μ q q p*deriv expNegInvGlue (q p-B):=by
     rw [positivePart_divergence (wreg p hp) (qreg p (sub hp)),pde p hp]
-  have der(z:ℝ):0≤deriv Real.expNegInvGlue z:=Real.expNegInvGlue.monotone.deriv_nonneg
+  have der(z:ℝ):0≤deriv expNegInvGlue z:=expNegInvGlue.monotone.deriv_nonneg
   have dot(p:Plane):0≤conformalDot μ q q p:=by
     unfold conformalDot
-    positivity
+    exact add_nonneg (mul_nonneg (sq_nonneg _) (mul_self_nonneg _)) (mul_self_nonneg _)
   have nn:∀p∈Ω,0≤weightedDivergence directions (fun _ _=>1) J p:=by
     intro p hp
     rw [X p hp]
-    have A:0≤w p*q p*C p*Real.expNegInvGlue (q p-B):=by
+    have A:0≤w p*q p*C p*expNegInvGlue (q p-B):=by
       by_cases h:q p≤B
-      · rw [Real.expNegInvGlue.zero_of_nonpos (sub_nonpos.mpr h),mul_zero]
+      · rw [expNegInvGlue.zero_of_nonpos (sub_nonpos.mpr h),mul_zero]
       · have qp:0≤q p:=B0.trans (lt_of_not_ge h).le
         exact mul_nonneg (mul_nonneg (mul_nonneg (wpos p hp).le qp) (Cpos p hp).le)
-          (Real.expNegInvGlue.nonneg _)
+          (expNegInvGlue.nonneg _)
     exact add_nonneg A (mul_nonneg (mul_nonneg (wpos p hp).le (dot p)) (der _))
   have z:=nonneg_weightedDivergence_eq_zero_of_shrunkFlux_tendsto_zero
     (reg 0) (reg 1) nn (zero_normal_trace_collar_flux ab cd Jreg xzero yzero)
   have upper:∀p∈Ω,q p≤B:=by
     intro p hp
     by_contra! h
-    have A:0<w p*q p*C p*Real.expNegInvGlue (q p-B):=
+    have A:0<w p*q p*C p*expNegInvGlue (q p-B):=
       mul_pos (mul_pos (mul_pos (wpos p hp) (B0.trans_lt h)) (Cpos p hp))
-        (Real.expNegInvGlue.pos_of_pos (sub_pos.mpr h))
+        (expNegInvGlue.pos_of_pos (sub_pos.mpr h))
     have V:=z p hp
     rw [X p hp] at V
-    have n:0≤w p*conformalDot μ q q p*deriv Real.expNegInvGlue (q p-B):=
+    have n:0≤w p*conformalDot μ q q p*deriv expNegInvGlue (q p-B):=
       mul_nonneg (mul_nonneg (wpos p hp).le (dot p)) (der _)
     linarith only [A,n,V]
   have cdq:ContinuousOn q D:=fun p hp=>(qreg p hp).continuousAt.continuousWithinAt
   have dense:D⊆closure Ω:=by
     simp [D,Ω,orbitRect,closure_prod_eq,closure_Ioo ab.ne,closure_Ioo cd.ne,Subset.rfl]
-  exact fun p hp=>ContinuousOn.le_of_mem_closure cdq continuousOn_const (show Ω⊆D from sub) upper (dense hp) hp
+  intro p hp
+  letI : NeBot (𝓝[Ω] p):=mem_closure_iff_nhdsWithin_neBot.mp (dense hp)
+  exact le_of_tendsto ((qreg p hp).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    (self_mem_nhdsWithin.mono upper)
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.ActualAffineIndex
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.WarpedLapseIndex
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic
 
 /-! # Transverse index form of the genuine conformal area geodesic
@@ -57,12 +58,13 @@ theorem directional_along_geodesic_derivative {μ:ℝ}{q T:ℝ→Plane}{k:Plane�
   convert H using 1
   have dd:directional v (directional v k) p=((fderiv ℝ (fderiv ℝ k) p) v) v:=by
     unfold directional
-    rw [(dD.clm_apply (hasFDerivAt_const p v)).fderiv]
+    rw [(dD.clm_apply (hasFDerivAt_const v p)).fderiv]
     simp
   change _ = ((fderiv ℝ (fderiv ℝ k) p) v) v+(fderiv ℝ k p) (-P•v+Q•N)
   rw [←dd,map_add,map_smul,map_smul]
-  change _=directional v (directional v k) p+(-P)*P+Q*Q
-  dsimp only [P,Q]
+  simp only [smul_eq_mul]
+  change directional v (directional v k) p-P^2+Q^2=
+    directional v (directional v k) p+(-P)*P+Q*Q
   ring
 
 theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set Plane}
@@ -117,11 +119,12 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
     change HasDerivAt P _ t at h
     convert h using 1
     rw [(dA t ht).deriv]
+    simp only [Pi.pow_apply]
     ring
   have CP:ContinuousOn (deriv P) (Icc 0 r):=by
     intro t ht
     have h:ContDiffAt ℝ ∞ P t:=((φs.contDiffAt (hJ.mem_nhds (sub ht))).pow 2).mul (As t ht)
-    exact (h.deriv (by simp)).continuousAt.continuousWithinAt
+    exact (h.continuousAt_deriv (by simp)).continuousWithinAt
   have zP:∫t in (0:ℝ)..r,deriv P t=0:=by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t ht=>((dP t (uIcc_of_le hr.le ▸ ht)).differentiableAt.hasDerivAt))
@@ -142,7 +145,7 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
     rw [hP]
     dsimp only [T,N,A,B] at ⊢
     linarith only [I.2.2,II]
-  have Cφ:ContinuousOn (deriv φ) (Icc 0 r):=(φs.deriv_of_isOpen hJ (by simp)).continuousOn.mono sub
+  have Cφ:ContinuousOn (deriv φ) (Icc 0 r):=(φs.deriv_of_isOpen (m:=∞) hJ (by simp)).continuousOn.mono sub
   have Cmain:ContinuousOn (fun t=>(deriv φ t)^2-gaussianCurvature μ F (q t)*φ t^2) (Icc 0 r):=
     (Cφ.pow 2).sub (cK.mul ((φs.continuousOn.mono sub).pow 2))
   rw [intervalIntegral.integral_congr ID,

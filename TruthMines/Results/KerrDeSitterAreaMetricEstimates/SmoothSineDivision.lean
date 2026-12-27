@@ -77,7 +77,7 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
   by_cases hp:Real.sin p.1=0
   · let L:=fun z:Plane=>(p.1+z.2,z.1)
     let I:=fun z:Plane=>(z.2,z.1-p.1)
-    let g:=f∘L
+    let g:=fun z:Plane=>f (L z)
     let s:=fun z:Plane=>Real.sin (p.1+z.2)
     have Ls:ContDiff ℝ ∞ L:=(contDiff_const.add contDiff_snd).prodMk contDiff_fst
     have Is:ContDiff ℝ ∞ I:=contDiff_snd.prodMk (contDiff_fst.sub contDiff_const)
@@ -111,7 +111,7 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
       simpa [s,I] using h
     have cosnz:Real.cos p.1≠0:=by
       rcases Real.sin_eq_zero_iff_cos_eq.mp hp with h|h <;> simp [h]
-    have HI0:(H∘I) p≠0:=by simpa [I,H0,d2] using cosnz
+    have HI0:H (I p)≠0:=by simpa [I,H0,d2] using cosnz
     have hreg:ContDiffAt ℝ ∞ (fun z=>G (I z)/H (I z)) p:=
       (Gs.comp Is).contDiffAt.div (Hs.comp Is).contDiffAt HI0
     have E:smoothSinQuotientX f=ᶠ[𝓝 p] fun z=>G (I z)/H (I z):=by
