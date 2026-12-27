@@ -68,7 +68,7 @@ def maj3Tree : ∀ (s : ℕ), (Fin (3 ^ s) → Fin 2) → Fin 2
 
 theorem hammingWeight_eq_sum_bitWt {m : ℕ} (f : Qubits (Fin m)) :
     hammingWeight f = ∑ i : Fin m, bitWt (f i) := by
-  unfold hammingWeight
+  unfold hammingWeight hammingNorm
   rw [Finset.card_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
   rcases fin2_eq_zero_or_one (f i) with h0 | h1

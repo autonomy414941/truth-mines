@@ -75,7 +75,7 @@ def shorOfRows {s k : ℕ} (rows : Fin (3 ^ s) → TreeBits k) : Qubits (Fin (3 
 theorem mod2Dot_eq_sum_rows {s k : ℕ} (x y : Qubits (Fin (3 ^ s * 2 ^ k))) :
     mod2Dot x y =
       ∑ a : Fin (3 ^ s), ∑ b : Fin (2 ^ k), shorRowSlice x a b * shorRowSlice y a b := by
-  unfold mod2Dot
+  unfold mod2Dot dotProduct
   rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   rfl
 
@@ -84,7 +84,7 @@ theorem hammingWeight_eq_sum_rows {s k : ℕ} (x : Qubits (Fin (3 ^ s * 2 ^ k)))
   have h1 : ∀ {m : ℕ} (z : Qubits (Fin m)),
       hammingWeight z = ∑ i : Fin m, if z i ≠ 0 then 1 else 0 := by
     intro m z
-    unfold hammingWeight
+    unfold hammingWeight hammingNorm
     rw [Finset.card_filter]
   rw [h1 x, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -430,7 +430,7 @@ theorem hasTwoSidedCSSDistance_shorCSSCode (s k : ℕ) :
       exact hsum_ne (Finset.sum_eq_zero fun a _ => hall a)
     rcases hex with ⟨a₁, ha₁⟩
     have hrow_wt : hammingWeight (shorRowSlice c a₁) = 2 ^ k := by
-      unfold hammingWeight
+      unfold hammingWeight hammingNorm
       have hall1 : Finset.univ.filter (fun b : Fin (2 ^ k) => shorRowSlice c a₁ b ≠ 0) =
           Finset.univ := by
         ext b
@@ -461,7 +461,7 @@ theorem hasTwoSidedCSSDistance_shorCSSCode (s k : ℕ) :
         push Not at hall
         exact hpa (Finset.sum_eq_zero fun b _ => hall b)
       rcases hex_b with ⟨b, hb⟩
-      unfold hammingWeight
+      unfold hammingWeight hammingNorm
       exact Finset.card_pos.2 ⟨b, by simp [hb]⟩
     calc
       min (2 ^ k) (3 ^ s) ≤ 3 ^ s := Nat.min_le_right _ _

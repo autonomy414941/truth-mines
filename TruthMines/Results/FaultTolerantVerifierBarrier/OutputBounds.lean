@@ -226,7 +226,7 @@ theorem ftPEPS_ground_majority_bound {D s k B : ℕ} (hk : 1≤k) (hqD : ftBlock
       change blockSlice hqD y b (localRepWire s k a)=_
       rw [hxy,hrep a]
       rfl
-    simp [hammingWeight,heq]
+    simp [hammingWeight,hammingNorm,heq]
   · intro b
     have h := prob_exists_nonBI_le δ (blockRegion hqD b Finset.univ)
     rw [card_blockRegion,Finset.card_univ,Fintype.card_fin,Nat.cast_mul] at h
@@ -265,7 +265,7 @@ theorem ftPEPS_cut_majority_bound {D s k B : ℕ} (hk : 1≤k) (hqD : ftBlockExp
     have hc := Finset.card_le_card hsub
     have hsum : (Finset.univ.filter fun a : Fin (3^s) => y (ftRepWire hqD b a) ≠ 1).card +
         hammingWeight (fun a : Fin (3^s) => y (ftRepWire hqD b a)) = 3^s := by
-      unfold hammingWeight
+      unfold hammingWeight hammingNorm
       have h := Finset.card_filter_add_card_filter_not
         (s := (Finset.univ : Finset (Fin (3^s)))) (fun a => y (ftRepWire hqD b a)=1)
       have hh : ∀ a : Fin (3^s), y (ftRepWire hqD b a)≠0 ↔ y (ftRepWire hqD b a)=1 := by

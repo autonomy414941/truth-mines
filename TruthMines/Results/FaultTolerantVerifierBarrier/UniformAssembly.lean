@@ -56,7 +56,8 @@ theorem uniform_fault_tolerant_verifier_soundness_barrier :
     linarith
   obtain ⟨N₁,hN₁,hscale⟩ := ftChooseS_eventually hβ hβ1
   obtain ⟨N₂,hN₂,hfault⟩ := ftScale_faultBounds hC hκ hβ hβκ δ hδ
-  let N := max N₁ N₂
+  obtain ⟨Nsrc,_hNsrc,_hsrc⟩ := ftScale_sourceNoise_eventually hC (show 4*β<2*κ-1 by linarith) δ hδ
+  let N := max N₁ (max N₂ Nsrc)
   let s := ftChooseS β
   let k := fun D => 2*s D
   let B := fun D => (s D-2)/2
@@ -114,7 +115,7 @@ theorem uniform_fault_tolerant_verifier_soundness_barrier :
     calc
       _ ≤ 6*(D:ℝ)*(M D:ℝ)*(δ D)^2 := by gcongr <;> norm_num
       _ ≤ _ := (hMsmall D hD).2.2.1
-  refine ⟨4*β+1,β,1/80,1/4,N,R,M,m,r,r,dDec,L,code,bWire,dWire,rWire,aWire,ψ false,ψ true,
+  refine ⟨4*β,β,1/80,1/4,N,R,M,m,r,r,dDec,L,code,bWire,dWire,rWire,aWire,ψ false,ψ true,
     by positivity,hβ,by norm_num,by norm_num,?_,?_⟩
   · intro D hDN
     obtain ⟨hD1,hs,hu,hl,hDepth,hg,hB3,hB⟩ := hDinfo D hDN
@@ -127,7 +128,7 @@ theorem uniform_fault_tolerant_verifier_soundness_barrier :
       simp only [if_true] at h
       change _≤3*(D:ℝ)*(M D:ℝ)*(δ D)^2 at h
       linarith
-    have hf : (1/80:ℝ)*(D:ℝ)^(-(4*β+1))*(M D:ℝ)≤1/40 :=
+    have hf : (1/80:ℝ)*(D:ℝ)^(-(4*β))*(M D:ℝ)≤1/40 :=
       ftScale_noisyDensity hD1 hu
     obtain ⟨hdec,hcode⟩ := ftScale_distance (show 1≤s D by omega) hl
     simp only [L,code,bWire,dWire,rWire,aWire,ψ,dif_pos hg]

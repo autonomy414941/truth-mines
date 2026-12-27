@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.InformationTheory.Hamming
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.Statement
 
 /-!
@@ -27,7 +28,7 @@ initializations (`a = 2^D`, zero non-local classical oracle gates) that:
    `Z`-distance growing polynomially in circuit depth (`d_code(D) ≥ c_dist · D^{β₀} → ∞`), and
    coherently decode logical `|+_L⟩ ↦ |0⟩` (reject) and `|-_L⟩ ↦ |1⟩` (accept) onto both `1`-local
    physical decision wires (via pure `2`-qubit unitary concatenated `MAJ_3` trees) and odd-length
-   repetition-decoded readout blocks (`ABN24` §6.2 Eq. 56);
+   repetition-decoded classical readout blocks;
 2. Reject the unique honest `H_parent` ground state `Ψgs D`, **every** global `(c_FT · D^{-α₀})`-noisy
    mixed state in `ABN24` Definition 4.2 (`c_FT · D^{-α₀} = 1 / polylog(n)` at `n = 2^D`), and
    **every** per-block `< d_code(D) / 2` coherent space-time Pauli fault superposition across all
@@ -58,13 +59,13 @@ open TruthMines.Results.ABN24SuperpolynomialBarrier
 
 /-! ## 1. Binary `[[m, 1, d]]` CSS Quantum Error-Correcting Codes with Two-Sided Distance -/
 
-/-- Hamming weight `|{i : x_i ≠ 0}|` of an `m`-bit binary word `x : Qubits (Fin m)`. -/
+/-- Mathlib Hamming norm `|{i : x_i ≠ 0}|` of an `m`-bit binary word `x : Qubits (Fin m)`. -/
 def hammingWeight {m : ℕ} (x : Qubits (Fin m)) : ℕ :=
-  (Finset.univ.filter fun i : Fin m => x i ≠ 0).card
+  hammingNorm x
 
-/-- Symplectic / `𝔽₂` inner product `∑ᵢ xᵢ yᵢ ∈ Fin 2` of two `m`-bit words. -/
+/-- Mathlib `𝔽₂` dot product `∑ᵢ xᵢ yᵢ ∈ Fin 2` of two `m`-bit words. -/
 def mod2Dot {m : ℕ} (x y : Qubits (Fin m)) : Fin 2 :=
-  ∑ i : Fin m, x i * y i
+  dotProduct x y
 
 /-- Faithful binary `[[m, 1]]` Calderbank–Shor–Steane (CSS) code specification (`ABN24` §3.2 & §6.2;
 `BGV26` §2.1.2, p. 8): two mutually orthogonal `𝔽₂`-linear stabilizer subspaces
@@ -162,8 +163,8 @@ def abnHOutSingleBit {n D R : ℕ} (accWire : Fin R → Fin n) : ABNMat n D :=
       ∑ b : Fin R, if x.2 (accWire b) = 0 then (1 : ℂ) else 0
 
 /-- Output-column block-decoded classical majority rejection Hamiltonian
-`H_out^{dec,out} = (1 / R) ∑_{b : Fin R} 1_{[2 · wt(x|_{repWire b}) < r]}` (`ABN24` §6.2 Eq. 56,
-p. 34: each block `b` rejects iff a strict majority of its `r` decoded readout wires output `0`). -/
+`H_out^{dec,out} = (1 / R) ∑_{b : Fin R} 1_{[2 · wt(x|_{repWire b}) < r]}` (a decoded classical archive observable, not the encoded-error projector of `ABN24` §6.2;
+each block `b` rejects iff a strict majority of its `r` decoded readout wires output `0`). -/
 def abnOutBlockMajReject {n R r : ℕ} (repWire : Fin R → Fin r → Fin n) :
     Matrix (ABNOut n) (ABNOut n) ℂ :=
   Matrix.diagonal fun x =>
@@ -178,7 +179,7 @@ def abnHOutBlockMaj {n D R r : ℕ} (repWire : Fin R → Fin r → Fin n) : ABNM
       ∑ b : Fin R,
         if 2 * hammingWeight (fun i : Fin r => x.2 (repWire b i)) < r then (1 : ℂ) else 0
 
-/-- Coherent per-block space-time adversarial subspace across all `D + 1` timesteps: linear span of
+/-- Project-defined coherent per-block space-time adversarial subspace across all `D + 1` timesteps: linear span of
 all noisy executions `E_D W_{D-1} ... E_1 W_0 E_0 |0^n⟩` where an adversary injects up to `t_blk`
 arbitrary Pauli faults **inside every block `b : Fin R` simultaneously** across `0 ≤ ℓ ≤ D`. -/
 def ABN24PerBlockAdvSubspace {n D R M : ℕ} (layers : Fin D → List (ABNTwoQubitGate n))
@@ -194,7 +195,7 @@ def ABN24PerBlockAdvSubspace {n D R M : ℕ} (layers : Fin D → List (ABNTwoQub
         ABNInitValid n ξ ∧
         v = abnNoisyCircuitApply D layers E ξ}
 
-/-- Coherent per-block preparation-and-memory adversarial subspace: linear span of all executions
+/-- Project-defined coherent per-block preparation-and-memory adversarial subspace: linear span of all executions
 where an adversary injects up to `t_mem` arbitrary Pauli faults (`X`, `Y`, `Z`) **inside every
 block `b : Fin R` simultaneously** at any timesteps `0 ≤ ℓ ≤ ℓMem + 1` through preparation and
 storage across the encoded memory slice, followed by coherent unitary decoding onto `accWire`. -/
@@ -222,7 +223,7 @@ For every `C₀ > 0`, every `κ > 1 / 2`, and every injectivity schedule `0 < δ
 `n = 2^D` wires (`a = 2^D` inputs initialized to `|0⟩`), block partitions `blockWire D` into
 `R D ≥ 1` blocks of width `M D`, binary `[[m D, 1, dCode D]]` CSS quantum error-correcting codes
 `code D` with two-sided distance `dCode D ≥ c_dist · D^{β₀}`, intermediate memory slices `ℓMem D`,
-disjoint CSS data / repetition-archive / `1`-local decision wire embeddings
+CSS data / repetition-archive / `1`-local decision wire embeddings (the decision wire may reuse a data leader)
 `(dataWire D, repWire D, accWire D)`, unique shifted-EPR ground states `Ψgs D`, and normalized
 mid-circuit excited states `Ψ D` such that for all `D ≥ D₁`:
 1. **Genuine Two-Sided CSS Encoding & Coherent `2`-Qubit Unitary Decoding:**

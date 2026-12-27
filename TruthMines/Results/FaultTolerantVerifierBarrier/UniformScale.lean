@@ -277,19 +277,45 @@ theorem ftScale_faultBounds {C κ β : ℝ} (hC : 0<C) (hκ : (1/2:ℝ)<κ)
 
 theorem ftScale_noisyDensity {β : ℝ} {D s : ℕ} (hD : 1≤D)
     (hupper : ((2^s:ℕ):ℝ)≤(D:ℝ)^β) :
-    ((1/80:ℝ)*(D:ℝ)^(-(4*β+1)))*((2^ftBlockExp s (2*s):ℕ):ℝ)≤1/40 := by
+    ((1/80:ℝ)*(D:ℝ)^(-(4*β)))*((2^ftBlockExp s (2*s):ℕ):ℝ)≤1/40 := by
   have hpos : 0<(D:ℝ) := by exact_mod_cast (show 0<D by omega)
-  have h1 : 1≤(D:ℝ) := by exact_mod_cast hD
   calc
-    _ ≤ ((1/80:ℝ)*(D:ℝ)^(-(4*β+1)))*(2*(D:ℝ)^(4*β)) := by gcongr; exact ftScale_width (by omega) hupper
-    _ = (1/40:ℝ)*(D:ℝ)^(-1:ℝ) := by
-      rw [show ((1/80:ℝ)*(D:ℝ)^(-(4*β+1)))*(2*(D:ℝ)^(4*β)) =
-        (1/40:ℝ)*((D:ℝ)^(-(4*β+1))*(D:ℝ)^(4*β)) by ring,← Real.rpow_add hpos]
-      congr 1
-      ring_nf
-    _ ≤ (1/40:ℝ)*(D:ℝ)^0 := mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow_of_exponent_le h1 (show (-1:ℝ)≤0 by norm_num)) (by norm_num)
-    _ = _ := by simp
+    _ ≤ ((1/80:ℝ)*(D:ℝ)^(-(4*β)))*(2*(D:ℝ)^(4*β)) := by
+      gcongr
+      exact ftScale_width (by omega) hupper
+    _ = (1/40:ℝ)*((D:ℝ)^(-(4*β))*(D:ℝ)^(4*β)) := by ring
+    _ = _ := by rw [← Real.rpow_add hpos,neg_add_cancel,Real.rpow_zero,mul_one]
+
+/-- The selected inverse-polynomial noise allowance eventually dominates the explicit
+400 δ² D comparison rate of ABN24, Theorem 4.3. -/
+theorem ftScale_sourceNoise_eventually {C κ β : ℝ} (hC : 0<C) (hβκ : 4*β<2*κ-1)
+    (δ : ℕ→ℝ) (hδ : ∀ D : ℕ, 1≤D→0<δ D∧δ D≤C*(D:ℝ)^(-κ)) :
+    ∃ N : ℕ, 1≤N ∧ ∀ D : ℕ, N≤D →
+      400*(δ D)^2*(D:ℝ)≤(1/80:ℝ)*(D:ℝ)^(-(4*β)) := by
+  have hγ : 0<2*κ-1-4*β := by linarith
+  obtain ⟨N,hN,hs⟩ := ft_exists_nat_rpow_neg_le hγ (show 0<(32000*C^2)⁻¹ by positivity)
+  refine ⟨N,hN,?_⟩
+  intro D hD
+  have hDpos : 0<(D:ℝ) := by exact_mod_cast (show 0<D by omega)
+  obtain ⟨hdpos,hdle⟩ := hδ D (by omega)
+  have hd2 : (δ D)^2≤C^2*(D:ℝ)^(-2*κ) := by
+    have hh := pow_le_pow_left₀ hdpos.le hdle 2
+    rw [mul_pow,← Real.rpow_natCast ((D:ℝ)^(-κ)) 2,← Real.rpow_mul hDpos.le] at hh
+    convert hh using 2 <;> ring
+  calc
+    _ ≤ 400*(C^2*(D:ℝ)^(-2*κ))*(D:ℝ) := by gcongr
+    _ = 400*C^2*((D:ℝ)^(-2*κ)*(D:ℝ)^(1:ℝ)) := by rw [Real.rpow_one]; ring
+    _ = 400*C^2*((D:ℝ)^(-(2*κ-1-4*β))*(D:ℝ)^(-(4*β))) := by
+      rw [← Real.rpow_add hDpos,← Real.rpow_add hDpos]
+      congr 2
+      ring
+    _ = (400*C^2*(D:ℝ)^(-(2*κ-1-4*β)))*(D:ℝ)^(-(4*β)) := by ring
+    _ ≤ _ := by
+      gcongr
+      have hh := mul_le_mul_of_nonneg_left (hs D hD) (show 0≤400*C^2 by positivity)
+      refine hh.trans_eq ?_
+      field_simp
+      <;> ring
 
 /-- A growing exponent of a polynomially small quantity gives a superpolynomial tail. -/
 theorem ftTail_lt {β c₁ c : ℝ} (hβ : 0<β) (hc₁ : 0<c₁) (hc : 0<c)

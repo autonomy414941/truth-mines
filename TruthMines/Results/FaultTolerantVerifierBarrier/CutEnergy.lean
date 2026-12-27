@@ -70,7 +70,7 @@ def ftRowEmbedding {D s k : ℕ} (hqD : ftBlockExp s k ≤ D) (hD : k+2 ≤ D)
       exact Prod.ext (Fin.ext (congrArg (fun z : Fin D => z.val) hi)) huv }
 
 /-- Exactly the two coordinates of a gate in the selected row change under zeroing. -/
-private theorem slice_zeroOnPair_lift {q p : ℕ} (hpq : p ≤ q)
+theorem slice_zeroOnPair_lift {q p : ℕ} (hpq : p ≤ q)
     (b r : Fin (2 ^ (q-p))) (u v : Fin (2 ^ p)) (x : ABNOut (2 ^ q)) :
     blockSlice hpq (zeroOnPair (mkWire hpq b u) (mkWire hpq b v) x) r =
       if r = b then zeroOnPair u v (blockSlice hpq x r) else blockSlice hpq x r := by
@@ -94,7 +94,7 @@ private theorem slice_zeroOnPair_lift {q p : ℕ} (hpq : p ≤ q)
 
 /-- The cut phase is unchanged when zeroing the two wires of a memory gate in a row
 with fewer than the barrier number of faults; no assumption on other rows is needed. -/
-theorem ftGlobalCutSign_zeroOnPair_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
+theorem ftLocalCutSign_zeroOnPair_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
     (hqD : ftBlockExp s k ≤ D) (hD : k+2 ≤ D)
     (b : Fin (2 ^ (D-ftBlockExp s k))) (r : Fin (2 ^ (ftBlockExp s k-k)))
     (u v : Fin (2 ^ k)) (huv : u ≠ v)
@@ -102,10 +102,10 @@ theorem ftGlobalCutSign_zeroOnPair_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
     (hx : abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) x ≠ 0)
     (hweight : (Finset.univ.filter fun i : Fin (k+2) × Fin (2 ^ k) =>
       P (ftRowEmbedding hqD hD b r i) ≠ .bI).card + 3 ≤ B) :
-    ftGlobalCutSign hqD B
-        (zeroOnPair (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r u))
-          (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r v)) x) =
-      ftGlobalCutSign hqD B x := by
+    ftLocalCutSign s k B
+      (zeroOnPair (mkWire (hk_le_ftBlockExp s k) r u) (mkWire (hk_le_ftBlockExp s k) r v)
+        (blockSlice hqD x b)) =
+      ftLocalCutSign s k B (blockSlice hqD x b) := by
   have hxblock :
       abnCustomPrefix (ftLocalMat (s := s) hk B false)
         (fun loc => P (loc.1, mkWire hqD b loc.2)) (k+2) hD (outKet 0) (blockSlice hqD x b) ≠ 0 := by
@@ -121,37 +121,52 @@ theorem ftGlobalCutSign_zeroOnPair_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
     apply hxblock
     rw [ftLocalPrefix_prod hk B false _ _ hD (by omega)]
     exact Finset.prod_eq_zero (Finset.mem_univ r) h0
+  unfold ftLocalCutSign
+  refine Finset.prod_congr rfl fun r' _ => ?_
+  rw [slice_zeroOnPair_lift]
+  by_cases hr' : r' = r
+  · subst r'
+    simp only [if_true]
+    by_cases ha : r.1 < 3^s
+    · rw [ftSubRowPrefix_mem_false hk B r ha _ hD] at hxrow
+      have hdp := dp0_le_bellWeight_add_one_of_blockBellCircuitVec_ne_zero hk
+        (show k+1 ≤ k+2 by omega) _ _ hxrow
+      have hs : zeroOnPair u v (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) =
+          setOnPair u v (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) (0,0) := by
+        funext i
+        unfold zeroOnPair setOnPair
+        split_ifs <;> simp_all
+      have hc := treeCutSign_eq_of_twoBitStep_of_dp0_le
+        (isTwoBitStep_setOnPair huv (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) (0,0))
+        (show dp0 (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r)+2 ≤ B by
+          change dp0 (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) ≤
+            (Finset.univ.filter fun i : Fin (k+2) × Fin (2^k) =>
+              P (ftRowEmbedding hqD hD b r i) ≠ .bI).card+1 at hdp
+          omega)
+      simp [ftSubRowCutSign, ha, hs, hc]
+    · simp [ftSubRowCutSign, ha]
+  · simp [hr']
+
+/-- The tensor product of row cut phases has the same local constancy. -/
+theorem ftGlobalCutSign_zeroOnPair_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
+    (hqD : ftBlockExp s k ≤ D) (hD : k+2 ≤ D)
+    (b : Fin (2 ^ (D-ftBlockExp s k))) (r : Fin (2 ^ (ftBlockExp s k-k)))
+    (u v : Fin (2 ^ k)) (huv : u ≠ v)
+    (P : Fin D × Fin (2 ^ D) → ABNBellLabel) (x : ABNOut (2 ^ D))
+    (hx : abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) x ≠ 0)
+    (hweight : (Finset.univ.filter fun i : Fin (k+2) × Fin (2 ^ k) =>
+      P (ftRowEmbedding hqD hD b r i) ≠ .bI).card + 3 ≤ B) :
+    ftGlobalCutSign hqD B
+        (zeroOnPair (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r u))
+          (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r v)) x) =
+      ftGlobalCutSign hqD B x := by
   unfold ftGlobalCutSign
   refine Finset.prod_congr rfl fun b' _ => ?_
   rw [slice_zeroOnPair_lift]
   by_cases hb' : b' = b
   · subst b'
     simp only [if_true]
-    unfold ftLocalCutSign
-    refine Finset.prod_congr rfl fun r' _ => ?_
-    rw [slice_zeroOnPair_lift]
-    by_cases hr' : r' = r
-    · subst r'
-      simp only [if_true]
-      by_cases ha : r.1 < 3^s
-      · rw [ftSubRowPrefix_mem_false hk B r ha _ hD] at hxrow
-        have hdp := dp0_le_bellWeight_add_one_of_blockBellCircuitVec_ne_zero hk
-          (show k+1 ≤ k+2 by omega) _ _ hxrow
-        have hs : zeroOnPair u v (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) =
-            setOnPair u v (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) (0,0) := by
-          funext i
-          unfold zeroOnPair setOnPair
-          split_ifs <;> simp_all
-        have hc := treeCutSign_eq_of_twoBitStep_of_dp0_le
-          (isTwoBitStep_setOnPair huv (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) (0,0))
-          (show dp0 (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r)+2 ≤ B by
-            change dp0 (blockSlice (hk_le_ftBlockExp s k) (blockSlice hqD x b) r) ≤
-              (Finset.univ.filter fun i : Fin (k+2) × Fin (2^k) =>
-                P (ftRowEmbedding hqD hD b r i) ≠ .bI).card+1 at hdp
-            omega)
-        simp [ftSubRowCutSign, ha, hs, hc]
-      · simp [ftSubRowCutSign, ha]
-    · simp [hr']
+    exact ftLocalCutSign_zeroOnPair_of_lowRow hk hqD hD b r u v huv P x hx hweight
   · simp [hb']
 
 theorem diagonal_zeroOnPair_actsOutside {n : ℕ} (u v : Fin n) (f : ABNOut n → ℂ) :
@@ -187,87 +202,80 @@ theorem ftMemGate_exists_row {D s k : ℕ} (hk : 1 ≤ k) (hqD : ftBlockExp s k 
   obtain ⟨r,g₀,_,rfl⟩ := (mem_tileBlocks_iff (hk_le_ftBlockExp s k)).mp hgb
   exact ⟨b,r,g₀,rfl⟩
 
-/-- A schedule with the same cut, except that the two gate wires are ignored. -/
-def ftGateKerMat {D s k : ℕ} (hk : 1 ≤ k) (hqD : ftBlockExp s k ≤ D)
-    (B : ℕ) (u v : Fin (2 ^ D)) (i : Fin D) :
-    Matrix (ABNOut (2 ^ D)) (ABNOut (2 ^ D)) ℂ :=
-  if i.1 = k+1 then Matrix.diagonal (fun y => ftGlobalCutSign hqD B (zeroOnPair u v y))
-  else ftGlobalMat hk hqD B true i
+/-- A unitary schedule with an arbitrary diagonal phase at its idle memory layer. -/
+def ftSignMat {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    (f : ABNOut (2^D)→ℂ) (i : Fin D) :
+    Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
+  if i.1=k+1 then Matrix.diagonal f else ftGlobalMat hk hqD 0 false i
 
-theorem ftGateKerMat_unitary {D s k : ℕ} (hk : 1 ≤ k) (hqD : ftBlockExp s k ≤ D)
-    (B : ℕ) (u v : Fin (2 ^ D)) (i : Fin D) :
-    ftGateKerMat hk hqD B u v i ∈ Matrix.unitaryGroup (ABNOut (2 ^ D)) ℂ := by
-  unfold ftGateKerMat
+theorem ftSignMat_unitary {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    {f : ABNOut (2^D)→ℂ} (hf : ∀ x, ‖f x‖=1) (i : Fin D) :
+    ftSignMat hk hqD f i ∈ Matrix.unitaryGroup (ABNOut (2^D)) ℂ := by
+  unfold ftSignMat
   split_ifs
-  · exact diagonal_unitary_of_norm_one fun _ => norm_ftGlobalCutSign hqD B _
-  · exact ftGlobalMat_unitary hk hqD B true i
+  · exact diagonal_unitary_of_norm_one hf
+  · exact ftGlobalMat_unitary hk hqD 0 false i
 
-private theorem ftGateKerPrefix_eq_of_lowRow {D s k B : ℕ} (hk : 1 ≤ k)
-    (hqD : ftBlockExp s k ≤ D) (hD : k+2 ≤ D)
-    (b : Fin (2 ^ (D-ftBlockExp s k))) (r : Fin (2 ^ (ftBlockExp s k-k)))
-    (u v : Fin (2 ^ k)) (huv : u ≠ v)
-    (P : Fin D × Fin (2 ^ D) → ABNBellLabel)
-    (hweight : (Finset.univ.filter fun i : Fin (k+2) × Fin (2 ^ k) =>
-      P (ftRowEmbedding hqD hD b r i) ≠ .bI).card + 3 ≤ B) :
-    abnCustomPrefix (ftGlobalMat hk hqD B true) P D (le_refl D) (outKet 0) =
-      abnCustomPrefix (ftGateKerMat hk hqD B
-        (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r u))
-        (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r v))) P D (le_refl D) (outKet 0) := by
-  let W := ftGlobalMat hk hqD B true
-  let V := ftGateKerMat hk hqD B
-    (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r u))
-    (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r v))
-  have hpre (t : ℕ) (ht : t ≤ D) (h : t ≤ k+1) :
-      abnCustomPrefix W P t ht (outKet 0) =
-        abnCustomPrefix (ftGlobalMat hk hqD B false) P t ht (outKet 0) := by
+def ftSignPEPS {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    (f : ABNOut (2^D)→ℂ) (δ : ℝ) :=
+  abnCustomPEPSVec (ftSignMat hk hqD f) δ (outKet 0)
+
+theorem ftPEPS_true_eq_sign {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    (B : ℕ) (δ : ℝ) :
+    ftPEPS hk hqD B true δ = ftSignPEPS hk hqD (ftGlobalCutSign hqD B) δ := by
+  unfold ftPEPS ftSignPEPS
+  congr 1
+  funext i
+  by_cases h:i.1=k+1 <;> simp [ftSignMat,ftGlobalMat,h]
+
+theorem ftSignPrefix_mem {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    (f : ABNOut (2^D)→ℂ) (B : ℕ) (P : Fin D × Fin (2^D)→ABNBellLabel) (hD : k+2≤D) :
+    abnCustomPrefix (ftSignMat hk hqD f) P (k+2) hD (outKet 0) =
+      Matrix.diagonal f *ᵥ abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) := by
+  have hpre : abnCustomPrefix (ftSignMat hk hqD f) P (k+1) (by omega) (outKet 0) =
+      abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+1) (by omega) (outKet 0) := by
     apply abnCustomPrefix_congr
     intro i hi
-    simp [W, ftGlobalMat, show i.1 ≠ k+1 by omega]
-  have hpreV (t : ℕ) (ht : t ≤ D) (h : t ≤ k+1) :
-      abnCustomPrefix V P t ht (outKet 0) = abnCustomPrefix W P t ht (outKet 0) := by
-    apply abnCustomPrefix_congr
-    intro i hi
-    simp [W,V,ftGateKerMat,show i.1 ≠ k+1 by omega]
-  have hmemfalse :
-      ftGlobalMat hk hqD B false (⟨k+1,hD⟩ : Fin D) = 1 := by
+    simp [ftSignMat,ftGlobalMat,show i.1≠k+1 by omega]
+  have hid : ftGlobalMat hk hqD B false (⟨k+1,hD⟩ : Fin D)=1 := by
     apply abnLayerUnitary_eq_one_of_all_U_eq_one
     exact ftVerifierLayers_mem_slice_U_eq_one hk hqD hD
-  have hmem :
-      abnCustomPrefix W P (k+2) hD (outKet 0) =
-        abnCustomPrefix V P (k+2) hD (outKet 0) := by
-    let A := abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0)
-    have hA : A = bellPauliStringOp (fun j => P (⟨k+1,hD⟩,j)) *ᵥ
-        abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+1) (by omega) (outKet 0) := by
-      change ftGlobalMat hk hqD B false ⟨k+1,hD⟩ *ᵥ _ = _
-      rw [hmemfalse, Matrix.one_mulVec]
-    change W ⟨k+1,hD⟩ *ᵥ
+  change ftSignMat hk hqD f ⟨k+1,hD⟩ *ᵥ
       (bellPauliStringOp (fun j => P (⟨k+1,hD⟩,j)) *ᵥ
-        abnCustomPrefix W P (k+1) (by omega) (outKet 0)) =
-      V ⟨k+1,hD⟩ *ᵥ
+        abnCustomPrefix (ftSignMat hk hqD f) P (k+1) (by omega) (outKet 0)) =
+    Matrix.diagonal f *ᵥ (ftGlobalMat hk hqD B false ⟨k+1,hD⟩ *ᵥ
       (bellPauliStringOp (fun j => P (⟨k+1,hD⟩,j)) *ᵥ
-        abnCustomPrefix V P (k+1) (by omega) (outKet 0))
-    rw [hpreV _ _ (le_refl _), hpre _ _ (le_refl _), ← hA]
-    simp only [W, V, ftGlobalMat, ftGateKerMat, Fin.val_mk, true_and, if_true]
+        abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+1) (by omega) (outKet 0)))
+  rw [hpre,hid,Matrix.one_mulVec]
+  simp [ftSignMat]
+
+theorem ftSignPrefix_eq_of_mem_agree {D s k : ℕ} (hk : 1≤k) (hqD : ftBlockExp s k≤D)
+    (f g : ABNOut (2^D)→ℂ) (B : ℕ) (P : Fin D × Fin (2^D)→ABNBellLabel) (hD : k+2≤D)
+    (h : ∀ x, abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) x≠0 → f x=g x) :
+    abnCustomPrefix (ftSignMat hk hqD f) P D (le_refl D) (outKet 0) =
+      abnCustomPrefix (ftSignMat hk hqD g) P D (le_refl D) (outKet 0) := by
+  have hmem : abnCustomPrefix (ftSignMat hk hqD f) P (k+2) hD (outKet 0) =
+      abnCustomPrefix (ftSignMat hk hqD g) P (k+2) hD (outKet 0) := by
+    rw [ftSignPrefix_mem hk hqD f B P hD,ftSignPrefix_mem hk hqD g B P hD]
     funext x
     simp only [Matrix.mulVec_diagonal]
-    by_cases hx : A x = 0
+    by_cases hx : abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) x=0
     · simp [hx]
-    · rw [ftGlobalCutSign_zeroOnPair_of_lowRow hk hqD hD b r u v huv P x hx hweight]
-  have hfinal : ∀ (t : ℕ) (ht : t≤D), k+2≤t →
-      abnCustomPrefix W P t ht (outKet 0) = abnCustomPrefix V P t ht (outKet 0) := by
+    · rw [h x hx]
+  have hfinal : ∀ t (ht : t≤D), k+2≤t →
+      abnCustomPrefix (ftSignMat hk hqD f) P t ht (outKet 0) =
+        abnCustomPrefix (ftSignMat hk hqD g) P t ht (outKet 0) := by
     intro t
     induction t with
     | zero => intro _ hh; omega
     | succ t ih =>
         intro ht hh
         by_cases heq : t+1=k+2
-        · have ht' : t = k+1 := by omega
+        · have ht' : t=k+1 := by omega
           subst t
           exact hmem
-        · simp only [abnCustomPrefix, ih (Nat.le_of_succ_le ht) (by omega)]
-          have hWV : V ⟨t,ht⟩ = W ⟨t,ht⟩ := by
-            simp [V,W,ftGateKerMat,show t ≠ k+1 by omega]
-          rw [hWV]
+        · simp only [abnCustomPrefix,ih (Nat.le_of_succ_le ht) (by omega)]
+          simp [ftSignMat,show t≠k+1 by omega]
   exact hfinal D (le_refl _) hD
 
 private theorem norm_sq_sub_le_four {ι : Type} [Fintype ι] {u v : ι → ℂ}
@@ -285,11 +293,19 @@ private theorem norm_sq_sub_le_four {ι : Type} [Fintype ι] {u v : ι → ℂ}
 
 /-- Every memory gate has low energy bounded by a tail on the one affected GHZ row.
 All other propagation checks are annihilated exactly. -/
-theorem expVal_ftPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
+theorem expVal_ftSignPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
     (hqD : ftBlockExp s k ≤ D) {δ : ℝ} (hδ : 0 < δ) (hd1 : δ≤1) (hB : 3≤B)
     (hs : 6 * (((k+2)*2^k : ℕ) : ℝ) * δ^2 ≤ 1)
+    (f : ABNOut (2^D)→ℂ) (hf : ∀ x, ‖f x‖=1)
+    (hlocal : ∀ (b : Fin (2^(D-ftBlockExp s k))) (r : Fin (2^(ftBlockExp s k-k)))
+      (u v : Fin (2^k)), u≠v → ∀ (P : Fin D × Fin (2^D)→ABNBellLabel) x,
+        abnCustomPrefix (ftGlobalMat hk hqD B false) P (k+2) hD (outKet 0) x≠0 →
+        (Finset.univ.filter fun i : Fin (k+2) × Fin (2^k) =>
+          P (ftRowEmbedding hqD hD b r i) ≠ .bI).card+3≤B →
+        f (zeroOnPair (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r u))
+          (mkWire hqD b (mkWire (hk_le_ftBlockExp s k) r v)) x)=f x)
     (i : Fin D) (g : ABNTwoQubitGate (2^D)) (hg : g ∈ ftVerifierLayers D s k hk hqD i) :
-    expVal (abnGatePropTerm i g δ) (ftPEPS hk hqD B true δ) ≤
+    expVal (abnGatePropTerm i g δ) (ftSignPEPS hk hqD f δ) ≤
       8*(6 * (((k+2)*2^k : ℕ) : ℝ) * δ^2)^(B-2) := by
   have hU := (isWirePartitionLayer_ftVerifierLayers D s k hk hqD i).1 g hg
   by_cases hm : i.1=k+1
@@ -298,17 +314,17 @@ theorem expVal_ftPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
     have hgU := ftVerifierLayers_mem_slice_U_eq_one hk hqD hD g hg
     obtain ⟨b,r,g₀,rfl⟩ := ftMemGate_exists_row hk hqD hD hg
     let g := liftBlockGate hqD b (liftBlockGate (hk_le_ftBlockExp s k) r g₀)
-    let V := ftGateKerMat hk hqD B g.j₁ g.j₂
-    let W := ftGlobalMat hk hqD B true
+    let V := ftSignMat hk hqD (fun x => f (zeroOnPair g.j₁ g.j₂ x))
+    let W := ftSignMat hk hqD f
     let Ψ₀ := abnCustomPEPSVec V δ (outKet 0)
     have hker : abnGatePropTerm (⟨k+1,hD⟩ : Fin D) g δ *ᵥ Ψ₀ = 0 := by
       apply abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero (show 0<D by omega) V hδ _ _ g hU
-        (diagonal_zeroOnPair_actsOutside g.j₁ g.j₂ (ftGlobalCutSign hqD B))
+        (diagonal_zeroOnPair_actsOutside g.j₁ g.j₂ f)
       rw [abnGateUnitary_eq_one_of_U_eq_one hgU, Matrix.mul_one]
-      simp [V, ftGateKerMat]
+      simp [V,ftSignMat]
     refine (expVal_le_norm_sub_sq_of_isKernelNormOneRescaled
       (isKernelNormOneRescaled_self_abnGatePropTerm _ g hU hδ.le hd1)
-      (ftPEPS hk hqD B true δ) hker).trans ?_
+      (ftSignPEPS hk hqD f δ) hker).trans ?_
     change (∑ x : ABNSystem (2^D) D, ‖(abnCustomPEPSVec W δ (outKet 0) -
       abnCustomPEPSVec V δ (outKet 0)) x‖^2) ≤ _
     rw [abnCustomPEPSVec, abnCustomPEPSVec, norm_sq_sub_abnBellFamilyVec]
@@ -324,16 +340,18 @@ theorem expVal_ftPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
       · rw [if_pos hA, mul_comm 4]
         apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
         exact norm_sq_sub_le_four
-          (isUnitVec_abnCustomPrefix (ftGlobalMat_unitary hk hqD B true) P D (le_refl D)
+          (isUnitVec_abnCustomPrefix (ftSignMat_unitary hk hqD hf) P D (le_refl D)
             (isUnitVec_zeroOutKet _))
-          (isUnitVec_abnCustomPrefix (ftGateKerMat_unitary hk hqD B g.j₁ g.j₂) P D (le_refl D)
+          (isUnitVec_abnCustomPrefix (ftSignMat_unitary hk hqD (fun x => hf (zeroOnPair g.j₁ g.j₂ x))) P D (le_refl D)
             (isUnitVec_zeroOutKet _))
       · rw [if_neg hA]
         have hw : (Finset.univ.filter fun i : Fin (k+2) × Fin (2 ^ k) =>
             P (ftRowEmbedding hqD hD b r i) ≠ .bI).card + 3 ≤ B := by
           unfold A e at hA
           omega
-        have he := ftGateKerPrefix_eq_of_lowRow hk hqD hD b r g₀.j₁ g₀.j₂ g₀.hne P hw
+        have he := ftSignPrefix_eq_of_mem_agree hk hqD f
+          (fun x => f (zeroOnPair g.j₁ g.j₂ x)) B P hD
+          (fun x hx => (hlocal b r g₀.j₁ g₀.j₂ g₀.hne P x hx hw).symm)
         rw [show abnCustomPrefix W P D (le_refl D) (outKet 0) =
             abnCustomPrefix V P D (le_refl D) (outKet 0) from he]
         simp
@@ -348,21 +366,33 @@ theorem expVal_ftPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
         unfold A
         push_cast at ht ⊢
         nlinarith
-  · have hmat : ftGlobalMat hk hqD B true i = abnLayerUnitary (ftVerifierLayers D s k hk hqD i) := by
-      simp [ftGlobalMat, hm]
+  · have hmat : ftSignMat hk hqD f i = abnLayerUnitary (ftVerifierLayers D s k hk hqD i) := by
+      simp [ftSignMat,ftGlobalMat, hm]
     obtain ⟨R,hR,hfac⟩ := isWirePartitionLayer_prod_factor
       (isWirePartitionLayer_ftVerifierLayers D s k hk hqD i) hg
-    have hmat' : ftGlobalMat hk hqD B true i = R * abnGateUnitary g := by
+    have hmat' : ftSignMat hk hqD f i = R * abnGateUnitary g := by
       rw [hmat]
       ext x z
       rw [abnLayerUnitary, hfac x z, (actsOutsidePair_mul_abnGateUnitary_entry g hR x z).2, mul_comm]
     have hker := abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero (show 0<D by omega)
-      (ftGlobalMat hk hqD B true) hδ (outKet 0) i g hU hR hmat'
-    have h0 : expVal (abnGatePropTerm i g δ) (ftPEPS hk hqD B true δ) = 0 := by
-      unfold expVal ftPEPS
+      (ftSignMat hk hqD f) hδ (outKet 0) i g hU hR hmat'
+    have h0 : expVal (abnGatePropTerm i g δ) (ftSignPEPS hk hqD f δ) = 0 := by
+      unfold expVal ftSignPEPS
       rw [hker, dotProduct_zero, Complex.zero_re]
     rw [h0]
     positivity
+
+/-- The all-block cut estimate is the specialization of the phase-schedule estimate. -/
+theorem expVal_ftPEPS_gate_le {D s k B : ℕ} (hD : k+2 ≤ D) (hk : 1 ≤ k)
+    (hqD : ftBlockExp s k ≤ D) {δ : ℝ} (hδ : 0 < δ) (hd1 : δ≤1) (hB : 3≤B)
+    (hs : 6 * (((k+2)*2^k : ℕ) : ℝ) * δ^2 ≤ 1)
+    (i : Fin D) (g : ABNTwoQubitGate (2^D)) (hg : g ∈ ftVerifierLayers D s k hk hqD i) :
+    expVal (abnGatePropTerm i g δ) (ftPEPS hk hqD B true δ) ≤
+      8*(6 * (((k+2)*2^k : ℕ) : ℝ) * δ^2)^(B-2) := by
+  rw [ftPEPS_true_eq_sign]
+  exact expVal_ftSignPEPS_gate_le hD hk hqD hδ hd1 hB hs (ftGlobalCutSign hqD B)
+    (norm_ftGlobalCutSign hqD B) (fun b r u v huv P x hx hw =>
+      ftGlobalCutSign_zeroOnPair_of_lowRow hk hqD hD b r u v huv P x hx hw) i g hg
 
 /-- Normalized parent energy is bounded by the rare-row-event probability, uniformly in the
 number of parallel blocks and the circuit depth. -/
