@@ -1,3 +1,4 @@
+import Scratch15.Recover
 import Scratch15.Three
 import Scratch15.Tangent
 import Scratch15.Stationary
@@ -25,3 +26,12 @@ import Scratch15.Bridge
 #print axioms Projection.Three.forward
 #print axioms Projection.Three.squeeze
 #print axioms Projection.Three.gap
+#print axioms Projection.Stair.horizontal
+#print axioms Projection.Stair.vertical
+#print axioms Projection.Stair.transfer
+#print axioms Projection.Stair.staircase
+#print axioms Projection.Stair.growth
+#print axioms Projection.Stair.center_charge
+#print axioms Projection.Stair.ratio
+#print axioms Projection.Stair.terminal
+#print axioms Projection.Stair.transport
