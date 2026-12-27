@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.Statement
+public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

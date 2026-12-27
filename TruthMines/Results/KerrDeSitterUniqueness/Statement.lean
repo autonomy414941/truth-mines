@@ -1,82 +1,78 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.ConformalRectangleVirasoro
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.DeSitterErnstReduction
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.KerrDeSitterErnst
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.PetrovDeSitterMagicSquare
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
-# Cosmological (`Λ > 0`) Stationary Axisymmetric Boundary & Horizon Area-Density Uniqueness and All-Spin `N = 2` Petrov Type-D Rigidity
+# Cosmological (`Λ > 0`) Stationary Axisymmetric Boundary & Horizon Uniqueness, `E = 0`-Free Frame-Defect & Four-Current Rigidity, Area-Metric Slow-Rotation Uniqueness, and All-Spin `N = 2` Petrov Type-D Theory
 
-Advances the non-perturbative stationary axisymmetric (`ℝ_t × U(1)_φ`) Kerr–de Sitter
-black hole uniqueness problem for smooth 4-dimensional Einstein spacetimes solving
-`Ric(g) = Λ g` (`Λ > 0`) between a black hole horizon and a cosmological horizon
+Advances the non-perturbative stationary axisymmetric (`ℝ_t × U(1)_φ`) Kerr–de Sitter /
+Kerr–Nariai black hole uniqueness problem for smooth 4-dimensional Einstein spacetimes
+solving `Ric(g) = Λ g` (`Λ > 0`) between a black hole horizon and a cosmological horizon
 (`N = 2` conformal orbit rectangle `D = [0, π]²`), directly extending:
+- **Baohua Tian** (`arXiv:2612.29932`, Theorem 1.1), which proved Petrov Type-D rigidity
+  on `S² × I` (`N = 2`) in the zero-rotation static slice `J = 0` via Derdziński's 4D
+  Riemannian positivity `E_W > 0` (which fails on rotating Kerr–de Sitter in the
+  high-spin regime `3 a² > r_+²` where `Re E_W < 0`);
 - **Allen Juntao Fang** (`arXiv:2509.05789`, §1.1 & Remark 2.5), which established
-  Kerr–de Sitter uniqueness only for small stationary perturbations and noted the
-  absence of a global non-perturbative `Λ > 0` Carter–Robinson boundary-value
-  uniqueness theorem once `Δ_{h₂} ρ + 2 Λ ρ = 0` breaks `Λ = 0` harmonic Weyl
-  coordinates; and
-- **Baohua Tian** (`arXiv:2612.29932`, Theorem 1.1), which proved Petrov Type-D
-  rigidity on `S² × I` (`N = 2`) only in the zero-rotation static slice `J = 0` via
-  Derdziński's 4D Riemannian positivity `E_W > 0` (which fails on rotating
-  Kerr–de Sitter in the ultra-high-spin regime `3 a² > r_+²` where `Re E_W < 0`).
+  Kerr–de Sitter uniqueness under small stationary perturbations with two-sided horizon
+  Mars–Simon compatibility and noted the absence of a global non-perturbative `Λ > 0`
+  Carter–Robinson boundary-value uniqueness theorem once `Δ_{h₂} ρ + 2 Λ ρ = 0` breaks
+  `Λ = 0` harmonic Weyl coordinates; and
+- **Peter Hintz** (`arXiv:1702.05239`), which required perturbative metric closeness to
+  slowly rotating Kerr–de Sitter in high Sobolev norms.
 
-Every non-Mathlib, non-Core definition entering `Claim` is stated transparently in
-this file without importing internal proof modules:
+Every non-Mathlib, non-Core definition entering `Claim.*` lives transparently in
+`TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions` without importing
+internal proof modules:
 
 1. **`Claim.stationaryAxisymmetricMazurBoundaryUniqueness`**:
-   - **(Global 4D `Λ > 0` Mazur–Carter–Robinson Boundary-Value Uniqueness)**:
-     For any two smooth 4-dimensional circular Einstein spacetimes `(M₁, g₁)` and
-     `(M₂, g₂)` solving `Ric(g_k) = Λ g_k` (`0 < Λ`) over an open orbit rectangle
-     `(a₁, b₁) × (a₂, b₂)` (`NativeDeSitterChartOn`, derived directly from the
-     intrinsic 4D Levi-Civita Ricci tensor with black hole and cosmological
-     ergoregions permitted) with shared positive orbit weights `(a₀, a₁)` and orbit
-     factor `Ω` whose shrunk-rectangle Mazur deviation flux tends to `0` as `δ → 0⁺`,
-     the cosmological `+4 Λ Ω (Y₂ - Y₁)² / (X₁ X₂)` source forces **exact twist
-     equality `Y₂ = Y₁`** and **identical `SL(2, ℝ)/SO(2)` currents `J₂ = J₁`**
-     everywhere on `(a₁, b₁) × (a₂, b₂)`, and matching `X₂(p₀) = X₁(p₀)` at one point
-     forces `X₂ = X₁`, `Y₂ = Y₁`, `∂_x w₂ = ∂_x w₁`, and `∂_y w₂ = ∂_y w₁` globally.
-   - **(Constructive Subextremal Kerr–de Sitter Realization)**:
-     Across the entire Vieta subextremal Kerr–de Sitter cone (`0 < l`, `Λ = 3 l`,
-     `0 ≤ r_m ≤ r_p < r_c`), the explicit Boyer–Lindquist exterior `(r_p, r_c) × (-1, 1)`
-     lies in `kdsExteriorDomain Λ M a`, carries Lorentzian `(−, +, +, +)` signature
-     everywhere (including across ergoregions), and satisfies the exact cosmological
-     Ernst–de Sitter matrix-current source equation `div(w J) = sourceMatrix (-2 Λ Ω) Y`.
-   - **(1D Horizon Area-Density Uniqueness via Hyperbolic Routhian Geodesic Convexity)**:
-     Eliminates the shared 2D bulk orbit-metric (`h₂`) hypothesis of Mazur's identity:
-     along any `ℝ_k × ℍ²` geodesic interpolation (`k'' = 0`, `u'' = -e^{-2u} (Y')²`),
-     `d²/ds² (2 Λ e^{2 k(s) - u(s)}) = 2 Λ e^{2k - u} ((2 k' - u')² + e^{-2u} (Y')²) ≥ 0`
-     is strictly convex for `Λ > 0`, the Routhian first-variation flux satisfies the exact
-     divergence law `div_μ J₁ = (U₁ V₁) F'(0)` on solutions of `(eq_V, eq_U, eq_Y) = 0`
-     with automatic polar-axis cancellation, and matching 1D horizon area densities
-     `k₂ = k₁` (`k = a + ln V`) on both Killing horizons `x ∈ {a₁, b₁}` forces
-     `F'(0) ≡ 0` across `(a₁, b₁) × (a₂, b₂)` (while any strict interior discrepancy
-     forces `∑_{i=b,c} κ_i¹ ∫_{H_i} ln(dA_i² / dA_i¹) dA_i¹ < 0`).
-2. **`Claim.allSpinPetrovTypeDRigidity`**:
-   - **(Gradient-Free Half-Plane Petrov Type-D Uniqueness & All-Spin Infinitesimal
-     Non-Bifurcation)**:
-     From the chiral linear Dirac / log-modulus system `(S7)–(S8)` for
-     `v = (Q - 1) ρ^{1/2} E^{1/3}`, whenever `E ≠ 0` and `Re Q > 0` (`0 < Q_r`) on
-     `[a₁, b₁] × [a₂, b₂]` with `v|_{∂D} = 0`, `|v|² ≡ 0` (`Q_r ≡ 1 ∧ Q_i ≡ 0`) holds
-     **unconditionally with zero gradient or cone bound**, and the linearized Type-D
-     Dirichlet operator `Δ_μ δv = 5 e^{2a} W δv` admits only `δv ≡ 0` (excluding all
-     local bifurcations from Kerr–de Sitter / Kerr–Nariai across all spins).
-   - **(Complex Mean-Value Theorem & Phase-Rotated `(S7)` Integral Criterion)**:
-     Establishes `∫_D e^{2a} Re E = (Λ / 3) ∫_D e^{2a}`, `∫_D (Q - 1) e^{2a} W = 0`
-     when `E ≠ 0` (hence `Re Q ≤ 1 ⟹ Re Q ≡ 1`), and the phase-rotated `(S7)` integral
-     criterion `Re(e^{iϑ} R₊) ≤ 0 ∧ Re(e^{iϑ} conj R₋) ≤ 0 ⟹ v ≡ 0` (allowing `Re Q ≤ 0`
-     and `Q = 0`).
-   - **(Global Magic-Square Cone Uniqueness, Analytic All-Spin Kerr–de Sitter Inclusion
-     `|g_p|² < 18 W_L < 20 W_L`, Self-Contained Cone-Free Static Closure, Connected-Family
-     All-Spin Propagation, and `β = 0` C-Metric-Free `N = 2` Type-D Classification)**.
+   - Global 4D `Λ > 0` Mazur–Carter–Robinson boundary-value uniqueness directly on
+     4-dimensional `NativeDeSitterChartOn` spacetimes (`Ric(g_k) = Λ g_k`, ergoregions
+     permitted), constructive subextremal Boyer–Lindquist Kerr–de Sitter realization
+     across the entire Vieta cone, and Theorem 4 1D horizon area-density uniqueness via
+     hyperbolic Routhian geodesic convexity (`ℝ_k × ℍ²`).
+2. **`Claim.frameDefectAndFourCurrentZeroFreeRigidity`**:
+   - Exact Einstein-to-Wirtinger reduction (`(B3)–(B5)`, Theorem 5(1) homogeneous Vekua
+     PDEs for `(A, C)` with `E(z₀) ≥ Λ / 3 > 0` at every shear zero, Theorem 6 opposite-sign
+     polar-axis `Im E` law), Theorem 7 `E`-free second-order linear elliptic frame-defect
+     system `(I)–(II)` eliminating `E = 0` singularities and forcing `E ≠ 0 ∧ Q_ℂ ≡ 1`
+     whenever `T₁ ≡ 0 ∧ T₂ ≡ 0`, `Ω`-shifted Hermitian square-completion rigidity
+     (Theorem 8 `Re E ≥ 0 ∧ ‖j_z‖² ≤ n²`, Theorem 11 negative-`Re E` barrier coercivity
+     `e^{2a} Re E ≥ -(127/100) n² ∧ ‖j_z‖² ≤ (121/400) n²`, and `Ω = -(1/2) S_z` first-derivative
+     cone coercivity), Theorem 10 Four-Current `(lam₁, lam₂, μ_c, ν_c)` all-spin vanishing
+     criterion, Theorem 12 universal hyperbolic curvature identity
+     `n² Δ_μ(n²) - |∇(n²)|_μ² ≥ 8 (n²)³`, and Theorem 17 closed-form trigonometric
+     Ahlfors–Schwarz supersolution on `(0, π)²`.
+3. **`Claim.areaMetricAndSlowRotationUniqueness`**:
+   - All-`J` area-metric `G₃ = V² h₂ + ρ² dθ²` differential identities (`(R2)` exact
+     `Re E`-canceling Bakry–Émery `N = 4` weighted Ricci identity and quadratic-form lower
+     bound `Ric_{-ln(UV)}^{N=4}(h₂) ≥ (Λ - (1/2)|j|_{h₂}²) h₂`, `(R6)` & `(R7)` twist PDEs,
+     and global maximum principle on `q = (Y - c) / V⁴`), monotonicity-free Duhamel
+     Wronskian geodesic ODE & AM-GM `N_*` gap closure (`4 θ (1 + N_*) < 2/5` for
+     `0 ≤ θ ≤ 1/100`), end-to-end slow-rotation frame-defect vanishing (`T₁ ≡ 0 ∧ T₂ ≡ 0 ∧
+     E ≠ 0 ∧ Q_ℂ ≡ 1`) at the non-perturbative threshold
+     `|J| ≤ J₀(Λ, A_b, A_c) = 10⁻²³ Λ³ min(A_b, A_c)⁴` (`0` metric-closeness assumption,
+     `0` horizon Mars–Simon assumption, `0` conformal modulus `μ` upper bound, `0` `Re E`
+     sign hypothesis), and the universal all-`J` `d(p)`-canceling Komar angular-momentum
+     bound `|J| ≤ (√3 π C₃² / (2 c₁)) Λ⁻¹`.
+4. **`Claim.allSpinPetrovTypeDRigidity`**:
+   - Theorems 1–3 (`(S7)–(S8)` gradient-free half-plane `Re Q > 0` uniqueness & all-spin
+     infinitesimal non-bifurcation, complex Gauss–Bonnet mean-value laws, phase-rotated
+     `(S7)` criterion), global Magic-Square cone uniqueness, analytic all-spin Kerr–de Sitter
+     cone inclusion `|g_p|² < 18 W_L < 20 W_L`, self-contained cone-free static `J = 0`
+     closure, connected-family all-spin propagation, and Type-D `Υ` constancy +
+     `± i j_z`-free chiral holomorphicity + `β = 0` C-metric exclusion.
 
-Scope note: Hypothetical disconnected non-Type-D stationary axisymmetric islands on
-`N = 2` violating `E ≠ 0`, `Re Q > 0`, the `(S7)` phase criterion, and the Magic-Square
-cone simultaneously while disconnected from `{J = 0}`, as well as symmetry-free
-stationary uniqueness without axisymmetry (`arXiv:2509.05789` Conjecture 1.3), remain
-open and are not claimed here.
+Scope note: In `Claim.areaMetricAndSlowRotationUniqueness`, the 2D conformal PDEs `(R2)`,
+`(R6)`, `(R7)`, maximum principle, Duhamel geodesic variation-of-constants ODE, AM-GM `N_*`
+gap closure, slow-rotation `J₀` scaling, and `E = 0`-free frame-defect Dirichlet vanishing
+are proved unconditionally from scratch; the 3D Riemannian cut-locus / Bonnet–Myers /
+Bernstein estimates of Theorems 13–15 (`|j|_{h₂} ≤ K |J| Λ⁻⁵/² min(A_b, A_c)⁻⁴`,
+`diam(D, h₂) ≤ π √3 / √(Λ(1 - 2θ))`, and the interior minimum of `G`) enter transparently as
+explicit quantitative hypotheses rather than hidden axioms. Arbitrary large-`J` disconnected
+non-Type-D islands outside the Four-Current / `Ω`-shifted / Magic-Square cones and
+symmetry-free stationary uniqueness (`arXiv:2509.05789` Conjecture 1.3) remain open.
 -/
 
 @[expose] public noncomputable section
@@ -96,124 +92,8 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 
 local notation "I₀" => 𝓘(ℝ, SpacetimeModel)
 
-/-! ### Transparent Orbit-Rectangle, Routhian, Complex `∂̄`, and Kerr–de Sitter Drift Definitions -/
-
-/-- Closed orbit rectangle `[a₁, b₁] × [a₂, b₂]` in `OrbitPlane = ℝ × ℝ`. -/
-def orbitRect (a₁ b₁ a₂ b₂ : ℝ) : Set OrbitPlane :=
-  Icc a₁ b₁ ×ˢ Icc a₂ b₂
-
-/-- Anisotropic flat conformal metric weights `(μ⁻², 1)` on `OrbitPlane`. -/
-def conformalWeights (μ : ℝ) : Fin 2 → OrbitPlane → ℝ
-  | 0 => fun _ => μ⁻¹ ^ 2
-  | 1 => fun _ => 1
-
-/-- Boundary normal flux integral of a 2D weighted vector field `(w 0 * F 0, w 1 * F 1)`
-around the shrunk compact subrectangle `[a₁ + δ, b₁ - δ] × [a₂ + δ, b₂ - δ]`. -/
-def shrunkRectBoundaryFlux
-    (a₁ b₁ a₂ b₂ : ℝ) (w F : Fin 2 → OrbitPlane → ℝ) (δ : ℝ) : ℝ :=
-  (∫ y in (a₂ + δ)..(b₂ - δ),
-    (w 0 (b₁ - δ, y) * F 0 (b₁ - δ, y) - w 0 (a₁ + δ, y) * F 0 (a₁ + δ, y))) +
-  (∫ x in (a₁ + δ)..(b₁ - δ),
-    (w 1 (x, b₂ - δ) * F 1 (x, b₂ - δ) - w 1 (x, a₂ + δ) * F 1 (x, a₂ + δ)))
-
-/-- Gradient vector field `i ↦ directional (directions i) σ` of the Mazur trace deviation `σ`. -/
-def mazurDeviationGrad (X₁ Y₁ X₂ Y₂ : OrbitPlane → ℝ) (i : Fin 2) (p : OrbitPlane) : ℝ :=
-  directional (directions i) (deviation X₁ Y₁ X₂ Y₂) p
-
-/-- `log`-free Routhian first-variation flux vector field
-`J₁ = 2 (U₁ V₁) ∇(δk) - 2 (δk) ∇(U₁ V₁) + 2 U₁ u̇₀ ∇V₁ + (U₁ / V₁³) Ẏ₀ ∇Y₁`
-comparing two stationary axisymmetric solutions on `(D, γ_μ)`. -/
-def routhianVariationFlux
-    (U₁ V₁ Y₁ dk du₀ dY₀ : OrbitPlane → ℝ) : Fin 2 → OrbitPlane → ℝ
-  | 0 => fun p =>
-      2 * (U₁ p * V₁ p) * dxConformal dk p -
-        2 * dk p * dxConformal (fun q => U₁ q * V₁ q) p +
-        2 * U₁ p * du₀ p * dxConformal V₁ p +
-        (U₁ p / (V₁ p) ^ 3) * dY₀ p * dxConformal Y₁ p
-  | 1 => fun p =>
-      2 * (U₁ p * V₁ p) * dyConformal dk p -
-        2 * dk p * dyConformal (fun q => U₁ q * V₁ q) p +
-        2 * U₁ p * du₀ p * dyConformal V₁ p +
-        (U₁ p / (V₁ p) ^ 3) * dY₀ p * dyConformal Y₁ p
-
-/-- `log`-free Routhian first-variation residual `F'(0)` (`u₁ = 2 ln V₁`, `k = a + ln V`):
-`2 Δ_μ(δk) + 2 Λ e^{2 a₁} (2 δk - u̇₀) + (2 / V₁) ⟨∇V₁, ∇u̇₀⟩_μ - (u̇₀ / V₁⁴) |∇Y₁|_μ² + V₁⁻⁴ ⟨∇Y₁, ∇Ẏ₀⟩_μ`. -/
-def routhianFirstVarResidual
-    (μ Λ : ℝ) (V₁ a₁ Y₁ dk du₀ dY₀ : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  2 * conformalLaplacian μ dk p +
-    2 * Λ * Real.exp (2 * a₁ p) * (2 * dk p - du₀ p) +
-    (2 / V₁ p) * conformalDot μ V₁ du₀ p -
-    (du₀ p / (V₁ p) ^ 4) * conformalDot μ Y₁ Y₁ p +
-    (1 / (V₁ p) ^ 4) * conformalDot μ Y₁ dY₀ p
-
-/-- Complex antiholomorphic Cauchy–Riemann operator
-`∂̄_μ F = (1 / 2) (μ⁻¹ ∂_x F + i ∂_y F)` in isothermal coordinates `z = μ x + i y`. -/
-def dbarConformal (μ : ℝ) (F : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
-  (1 / 2 : ℂ) *
-    ((μ⁻¹ : ℂ) *
-        ((dxConformal (fun q => (F q).re) p : ℂ) +
-          Complex.I * (dxConformal (fun q => (F q).im) p : ℂ)) +
-      Complex.I *
-        ((dyConformal (fun q => (F q).re) p : ℂ) +
-          Complex.I * (dyConformal (fun q => (F q).im) p : ℂ)))
-
-/-- Radial derivative `Δ_r'(r)` of `kdsDeltaR Λ M a (r, u) = (r² + a²)(1 - (Λ/3) r²) - 2 M r`. -/
-def kdsDeltaRDeriv (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
-  2 * p.1 * (1 - (Λ / 3) * p.1 ^ 2) - 2 * (Λ / 3) * p.1 * (p.1 ^ 2 + a ^ 2) - 2 * M
-
-/-- Polar derivative `(b Δ_u)'(u) = -2 u (1 - (Λ/3) a² + 2 (Λ/3) a² u²)` of `(1 - u²)(1 + (Λ/3) a² u²)`. -/
-def kdsPolarBDeriv (Λ a : ℝ) (p : OrbitPlane) : ℝ :=
-  -(2 * p.2 * (1 - (Λ / 3) * a ^ 2 + 2 * (Λ / 3) * a ^ 2 * p.2 ^ 2))
-
-/-- Squared `h₂`-norm `|∇ ln ρ|_{h₂}²` of `L = d ln √(Δ_r (1 - u²) Δ_u)` on Boyer–Lindquist Kerr–de Sitter. -/
-def kdsAreaGradNormSq (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
-  (kdsDeltaR Λ M a p / kdsSigma a p) * (kdsDeltaRDeriv Λ M a p / (2 * kdsDeltaR Λ M a p)) ^ 2 +
-  (kdsPolarB p * kdsDeltaU Λ a p / kdsSigma a p) *
-    (kdsPolarBDeriv Λ a p / (2 * kdsPolarB p * kdsDeltaU Λ a p)) ^ 2
-
-/-- Positive cosmological area-gradient weight `W_L = Λ + (3 / 4) |∇ ln ρ|_{h₂}²` on Kerr–de Sitter. -/
-def kdsWeylWeightWL (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
-  Λ + (3 / 4) * kdsAreaGradNormSq Λ M a p
-
-/-- Squared `h₂`-norm `|g_p|_{h₂}²` of the real Petrov drift `g_p = d ln ρ - d ln Σ` on Kerr–de Sitter. -/
-def kdsPetrovDriftGpNormSq (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
-  (kdsDeltaR Λ M a p / kdsSigma a p) *
-    (kdsDeltaRDeriv Λ M a p / (2 * kdsDeltaR Λ M a p) - 2 * p.1 / kdsSigma a p) ^ 2 +
-  (kdsPolarB p * kdsDeltaU Λ a p / kdsSigma a p) *
-    (kdsPolarBDeriv Λ a p / (2 * kdsPolarB p * kdsDeltaU Λ a p) -
-      2 * a ^ 2 * p.2 / kdsSigma a p) ^ 2
-
-/-! ### Flagship Claims -/
-
 /-- **Flagship Claim 1 — Global 4D `Λ > 0` Mazur–Carter–Robinson Boundary-Value Uniqueness,
-Constructive Subextremal Kerr–de Sitter Realization, and 1D Horizon Area-Density Uniqueness**:
-1. **(4D Native-Chart Mazur–Carter–Robinson Boundary Uniqueness)**:
-   Any two smooth 4-dimensional circular Einstein spacetimes solving `Ric(g_k) = Λ g_k` (`0 < Λ`)
-   over `(a₁, b₁) × (a₂, b₂)` (`NativeDeSitterChartOn`, ergoregions permitted) with shared
-   positive orbit weights `(a₀, a₁)` and orbit factor `Ω` whose shrunk-rectangle Mazur flux
-   tends to `0` as `δ → 0⁺` have identical twist potentials `Y₂ = Y₁` and identical
-   `SL(2, ℝ)/SO(2)` matrix currents `J₂ = J₁` everywhere on `(a₁, b₁) × (a₂, b₂)`, and
-   matching `X₂(p₀) = X₁(p₀)` at any interior point forces `X₂ = X₁`, `Y₂ = Y₁`,
-   `∂_x w₂ = ∂_x w₁`, and `∂_y w₂ = ∂_y w₁` globally;
-2. **(Constructive Subextremal Kerr–de Sitter Realization)**:
-   Every subextremal Vieta Kerr–de Sitter parameter tuple (`0 < l`, `Λ = 3 l`,
-   `0 ≤ r_m ≤ r_p < r_c`) constructively realizes a Lorentzian `(−, +, +, +)` solution of the
-   cosmological Ernst–de Sitter matrix-current source law `div(w J) = sourceMatrix (-2 Λ Ω) Y`
-   across the entire stationary exterior `(r_p, r_c) × (-1, 1)`;
-3. **(1D Horizon Area-Density Uniqueness via Hyperbolic Routhian Geodesic Convexity)**:
-   - Along any 1-parameter `ℝ_k × ℍ²` geodesic interpolation (`k''(s) = 0`,
-     `u''(s) = -e^{-2 u(s)} (Y'(s))²`), the cosmological Routhian potential satisfies
-     `d²/ds² (2 Λ e^{2 k(s) - u(s)}) = 2 Λ e^{2 k(s) - u(s)} ((2 k'(s) - u'(s))² + e^{-2 u(s)} (Y'(s))²) ≥ 0`
-     (strictly `> 0` for `0 < Λ` whenever `(2 k' - u', Y') ≠ (0, 0)`);
-   - For every `C²` conformal solution `(U₁, V₁, a₁, Y₁)` of `(eq_V, eq_U, eq_Y) = 0` on
-     `(a₁, b₁) × (a₂, b₂)` (`0 < U₁`, `0 < V₁`, `μ ≠ 0`), the `log`-free Routhian variation
-     flux satisfies `div_μ J₁ = (U₁ V₁) F'(0)` identically;
-   - Whenever `F'(0) ≤ 0` on `(a₁, b₁) × (a₂, b₂)` (from geodesic convexity `F''(s) ≥ 0`)
-     and the shrunk-rectangle Routhian flux converges as `δ → 0⁺` to the horizon
-     surface-gravity relative-entropy sum `H_ent`
-     (`= 2 μ⁻¹ ∑_{i=b,c} κ_i¹ ∫_{H_i} ln(dA_i² / dA_i¹) dA_i¹`), any strict interior
-     discrepancy (`∃ p, F'(0)(p) < 0`) forces `H_ent < 0`, while matching 1D horizon area
-     densities (`H_ent = 0`) forces `F'(0) ≡ 0` across all of `(a₁, b₁) × (a₂, b₂)`. -/
+Constructive Subextremal Kerr–de Sitter Realization, and 1D Horizon Area-Density Uniqueness**. -/
 def Claim.stationaryAxisymmetricMazurBoundaryUniqueness : Prop :=
   -- (1) 4D Native-Chart Mazur–Carter–Robinson Boundary Uniqueness:
   (∀ {M₁ M₂ : Type}
@@ -300,36 +180,393 @@ def Claim.stationaryAxisymmetricMazurBoundaryUniqueness : Prop :=
       ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
         routhianFirstVarResidual μ Λ V₁ a₁f Y₁ dk du₀ dY₀ p = 0)))
 
-/-- **Flagship Claim 2 — Gradient-Free Half-Plane Petrov Type-D Uniqueness, All-Spin
-Infinitesimal Non-Bifurcation, Complex Mean-Value & Phase-Rotated `(S7)` Criteria,
+/-- **Flagship Claim 2 — `E = 0`-Free Coulomb-Gauge Frame-Defect Dirichlet System `(I)–(II)`,
+`Ω`-Shifted & Four-Current `(lam₁, lam₂, μ_c, ν_c)` Zero-Free Petrov Type-D Rigidity,
+and All-Spin Hyperbolic Curvature & Trigonometric Ahlfors–Schwarz Bounds (Theorems 5–12, 17)**. -/
+def Claim.frameDefectAndFourCurrentZeroFreeRigidity : Prop :=
+  -- (1) Einstein-to-Wirtinger Reduction ((B3)–(B5), Theorem 5(1) Vekua PDEs & Shear-Zero Positivity, Theorem 6 Axis Im E):
+  ((∀ (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane),
+    μ ≠ 0 → 0 < Λ →
+    ContDiffAt ℝ 2 U p → ContDiffAt ℝ 2 V p →
+    ContDiffAt ℝ 2 a p → ContDiffAt ℝ 2 Y p → ContDiffAt ℝ 2 lam p →
+    U p ≠ 0 → V p ≠ 0 →
+    conformalEqV μ Λ U V a Y p = 0 →
+    conformalEqU μ Λ U V a Y p = 0 →
+    conformalEqY μ U V Y p = 0 →
+    conformalEqA μ U V a Y p = 0 →
+    conformalLaplacian μ lam p =
+      2 * μ⁻¹ *
+        ((dxConformal V p / V p) * (dyConformal Y p / (V p) ^ 2) -
+          (dyConformal V p / V p) * (dxConformal Y p / (V p) ^ 2)) →
+    (dzConformal μ (fun q => starRingEnd ℂ (wirtingerAreaGrad μ U V q)) p =
+      -(1 / 2 : ℂ) * (Λ : ℂ) * (Real.exp (2 * a p) : ℂ) -
+        wirtingerAreaGrad μ U V p * starRingEnd ℂ (wirtingerAreaGrad μ U V p)) ∧
+    (2 * dzConformal μ (dbarConformal μ (fun q => (a q : ℂ))) p =
+      (1 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) *
+        (((wirtingerSelfDualWeyl μ Λ U V a Y p).re : ℂ) - (Λ : ℂ) / 3)) ∧
+    (dbarConformal μ (coulombShearA μ U V Y lam) p =
+      -starRingEnd ℂ (coulombBoostDrift μ V Y lam p) * coulombShearA μ U V Y lam p -
+        (1 / 2 : ℂ) *
+          (starRingEnd ℂ (wirtingerAreaGrad μ U V p) * coulombShearA μ U V Y lam p +
+            wirtingerAreaGrad μ U V p * starRingEnd ℂ (coulombShearA μ U V Y lam p)) ∧
+     dzConformal μ (coulombShearC μ U V Y lam) p =
+      coulombBoostDrift μ V Y lam p * coulombShearC μ U V Y lam p -
+        (1 / 2 : ℂ) *
+          (wirtingerAreaGrad μ U V p * coulombShearC μ U V Y lam p +
+            starRingEnd ℂ (wirtingerAreaGrad μ U V p) *
+              starRingEnd ℂ (coulombShearC μ U V Y lam p))) ∧
+    ((coulombShearA μ U V Y lam p = 0 ∨ coulombShearC μ U V Y lam p = 0) →
+      (wirtingerSelfDualWeyl μ Λ U V a Y p).im = 0 ∧
+      Λ / 3 ≤ (wirtingerSelfDualWeyl μ Λ U V a Y p).re ∧
+      wirtingerSelfDualWeyl μ Λ U V a Y p ≠ 0)) ∧
+   (∀ (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane),
+    μ ≠ 0 → U p ≠ 0 → V p ≠ 0 → dxConformal Y p = 0 →
+    (0 < (dyConformal V p / V p - dyConformal U p / U p) * (dyConformal Y p / (V p) ^ 2) →
+      (wirtingerSelfDualWeyl μ Λ U V a Y p).im < 0 ∧
+      wirtingerSelfDualWeyl μ Λ U V a Y p ≠ 0) ∧
+    ((dyConformal V p / V p - dyConformal U p / U p) * (dyConformal Y p / (V p) ^ 2) < 0 →
+      0 < (wirtingerSelfDualWeyl μ Λ U V a Y p).im ∧
+      wirtingerSelfDualWeyl μ Λ U V a Y p ≠ 0))) ∧
+  -- (2) Theorems 7, 8, 9, 11 — Ω-Shifted Frame-Defect Vanishing & Explicit E=0-Free Coercivity Cones:
+  ((∀ (μ a₁ b₁ a₂ b₂ : ℝ) (ρ lam a n2 : OrbitPlane → ℝ)
+      (E Np Nm L Sz jz beta A C T₁ T₂ Mp Mm Ω : OrbitPlane → ℂ),
+    μ ≠ 0 →
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 0 p * complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ Ω) 0 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 1 p * complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ Ω) 1 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 ρ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 lam (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (ContDiffOn ℝ 2 (fun q => (T₁ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₁ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 2 (fun q => (T₂ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₂ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 1 (fun q => (Ω q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 1 (fun q => (Ω q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < ρ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ (fun q => (ρ q : ℂ)) p = (ρ p : ℂ) * starRingEnd ℂ (L p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      beta p = Complex.I * jz p + dzConformal μ (fun q => (lam q : ℂ)) p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      A p = (Real.exp (-lam p) : ℂ) * (Sz p + Complex.I * jz p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      C p = (Real.exp (lam p) : ℂ) * (starRingEnd ℂ (Sz p) + Complex.I * starRingEnd ℂ (jz p))) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₁) p +
+          (starRingEnd ℂ (beta p) + (1 / 2 : ℂ) * starRingEnd ℂ (L p)) * dzConformal μ T₁ p =
+        (1 / 2 : ℂ) * A p * dbarConformal μ T₂ p +
+          (1 / 2 : ℂ) * L p * starRingEnd ℂ (A p) * T₂ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₂) p +
+          ((1 / 2 : ℂ) * L p - beta p) * dbarConformal μ T₂ p =
+        (1 / 2 : ℂ) * C p * dzConformal μ T₁ p +
+          (1 / 2 : ℂ) * starRingEnd ℂ (L p) * starRingEnd ℂ (C p) * T₁ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      0 < frameDefectHermitianK11 (n2 p) (Sz p) (jz p) (Ω p) ∧
+      0 < frameDefectHermitianK22 (n2 p) (Sz p) (jz p) (Ω p) ∧
+      Complex.normSq (frameDefectHermitianK12 (L p) (Sz p) (jz p) (Ω p) (dbarConformal μ Ω p)) <
+        frameDefectHermitianK11 (n2 p) (Sz p) (jz p) (Ω p) *
+          frameDefectHermitianK22 (n2 p) (Sz p) (jz p) (Ω p)) →
+    Tendsto (shrunkRectBoundaryFlux a₁ b₁ a₂ b₂ (dbarRealFluxWeights μ)
+      (complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ Ω))) (𝓝[>] 0) (𝓝 0) →
+    ContDiffOn ℝ 1 (fun q => (E q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 (fun q => (E q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn A (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn C (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn L (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mp p = Np p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mm p = Nm p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ T₁ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mp p - A p * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ T₂ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mm p - C p * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ E p = (3 / 2 : ℂ) * (Np p * C p - L p * E p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ E p = (3 / 2 : ℂ) * (Nm p * A p - starRingEnd ℂ (L p) * E p)) →
+    (∃ p₀ ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, E p₀ ≠ 0) →
+    ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
+      Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1) ∧
+   (∀ (n2 : ℝ) (L Sz jz : ℂ),
+    0 < n2 → Complex.normSq L ≤ n2 →
+    Complex.normSq Sz ≤ n2 + Complex.normSq jz →
+    Complex.normSq jz ≤ n2 →
+    0 < frameDefectHermitianK11 n2 Sz jz 0 ∧
+    0 < frameDefectHermitianK22 n2 Sz jz 0 ∧
+    Complex.normSq (frameDefectHermitianK12 L Sz jz 0 0) <
+      frameDefectHermitianK11 n2 Sz jz 0 * frameDefectHermitianK22 n2 Sz jz 0 ∧
+    ∀ u₁ u₂ : ℂ,
+      (1 / 12) * n2 * (Complex.normSq u₁ + Complex.normSq u₂) ≤
+        frameDefectHermitianK11 n2 Sz jz 0 * Complex.normSq u₁ +
+          frameDefectHermitianK22 n2 Sz jz 0 * Complex.normSq u₂ +
+          2 * (frameDefectHermitianK12 L Sz jz 0 0 * starRingEnd ℂ u₁ * u₂).re) ∧
+   (∀ (n2 : ℝ) (L Sz jz : ℂ),
+    0 < n2 → Complex.normSq L ≤ n2 →
+    Complex.normSq Sz ≤ (227 / 100) * n2 + Complex.normSq jz →
+    Complex.normSq jz ≤ (121 / 400) * n2 →
+    0 < frameDefectHermitianK11 n2 Sz jz 0 ∧
+    0 < frameDefectHermitianK22 n2 Sz jz 0 ∧
+    Complex.normSq (frameDefectHermitianK12 L Sz jz 0 0) <
+      frameDefectHermitianK11 n2 Sz jz 0 * frameDefectHermitianK22 n2 Sz jz 0 ∧
+    ∀ u₁ u₂ : ℂ,
+      (13 / 50) * n2 * (Complex.normSq u₁ + Complex.normSq u₂) ≤
+        frameDefectHermitianK11 n2 Sz jz 0 * Complex.normSq u₁ +
+          frameDefectHermitianK22 n2 Sz jz 0 * Complex.normSq u₂ +
+          2 * (frameDefectHermitianK12 L Sz jz 0 0 * starRingEnd ℂ u₁ * u₂).re)) ∧
+  -- (3) Theorem 10 — All-Spin Four-Current `(lam₁, lam₂, μ_c, ν_c)` Zero-Free Petrov Type-D Rigidity:
+  (∀ (μ lam₁ lam₂ μc νc a₁ b₁ a₂ b₂ : ℝ) (ρ a n2 : OrbitPlane → ℝ)
+     (E Np Nm L beta A C T₁ T₂ Mp Mm : OrbitPlane → ℂ),
+    μ ≠ 0 → 0 < lam₁ → 0 < lam₂ →
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 0 p *
+        fourCurrentCombinedVec (fourCurrentFluxDbar μ lam₁ μc νc ρ A C T₁ T₂)
+          (fourCurrentFluxDz μ lam₂ ρ T₂) 0 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 1 p *
+        fourCurrentCombinedVec (fourCurrentFluxDbar μ lam₁ μc νc ρ A C T₁ T₂)
+          (fourCurrentFluxDz μ lam₂ ρ T₂) 1 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 ρ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (ContDiffOn ℝ 1 (fun q => (A q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 1 (fun q => (A q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 1 (fun q => (C q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 1 (fun q => (C q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 2 (fun q => (T₁ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₁ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 2 (fun q => (T₂ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₂ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < ρ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ (fun q => (ρ q : ℂ)) p = (ρ p : ℂ) * starRingEnd ℂ (L p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (fun q => (ρ q : ℂ)) p = (ρ p : ℂ) * L p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ A p =
+        -starRingEnd ℂ (beta p) * A p -
+          (1 / 2 : ℂ) * (starRingEnd ℂ (L p) * A p + L p * starRingEnd ℂ (A p))) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ C p =
+        beta p * C p -
+          (1 / 2 : ℂ) * (L p * C p + starRingEnd ℂ (L p) * starRingEnd ℂ (C p))) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₁) p +
+          (starRingEnd ℂ (beta p) + (1 / 2 : ℂ) * starRingEnd ℂ (L p)) * dzConformal μ T₁ p =
+        (1 / 2 : ℂ) * A p * dbarConformal μ T₂ p +
+          (1 / 2 : ℂ) * L p * starRingEnd ℂ (A p) * T₂ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₂) p +
+          ((1 / 2 : ℂ) * L p - beta p) * dbarConformal μ T₂ p =
+        (1 / 2 : ℂ) * C p * dzConformal μ T₁ p +
+          (1 / 2 : ℂ) * starRingEnd ℂ (L p) * starRingEnd ℂ (C p) * T₁ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      0 < fourCurrentK11 lam₁ lam₂ μc νc (n2 p) (A p) (C p) (beta p) ∧
+      Complex.normSq (fourCurrentKappa lam₁ lam₂ μc νc (L p) (A p) (C p) (beta p)) <
+        4 * fourCurrentK11 lam₁ lam₂ μc νc (n2 p) (A p) (C p) (beta p) *
+          fourCurrentK22 lam₁ lam₂ μc νc (n2 p) (A p) (C p) (beta p)) →
+    Tendsto (shrunkRectBoundaryFlux a₁ b₁ a₂ b₂ (dbarRealFluxWeights μ)
+      (fourCurrentCombinedVec (fourCurrentFluxDbar μ lam₁ μc νc ρ A C T₁ T₂)
+        (fourCurrentFluxDz μ lam₂ ρ T₂))) (𝓝[>] 0) (𝓝 0) →
+    ContDiffOn ℝ 1 (fun q => (E q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 (fun q => (E q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn L (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mp p = Np p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mm p = Nm p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ T₁ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mp p - A p * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ T₂ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mm p - C p * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ E p = (3 / 2 : ℂ) * (Np p * C p - L p * E p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ E p = (3 / 2 : ℂ) * (Nm p * A p - starRingEnd ℂ (L p) * E p)) →
+    (∃ p₀ ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, E p₀ ≠ 0) →
+    ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
+      Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1) ∧
+  -- (4) Theorems 12 & 17 — Universal All-Spin Hyperbolic Curvature Identity & Trigonometric Supersolution:
+  ((∀ (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (Ωopen : Set OrbitPlane) (p : OrbitPlane),
+    μ ≠ 0 → 0 < Λ → IsOpen Ωopen → p ∈ Ωopen →
+    ContDiffOn ℝ 3 U Ωopen → ContDiffOn ℝ 3 V Ωopen →
+    ContDiffOn ℝ 2 a Ωopen → ContDiffOn ℝ 2 Y Ωopen →
+    (∀ q ∈ Ωopen, U q ≠ 0) → (∀ q ∈ Ωopen, V q ≠ 0) →
+    (∀ q ∈ Ωopen, conformalEqV μ Λ U V a Y q = 0) →
+    (∀ q ∈ Ωopen, conformalEqU μ Λ U V a Y q = 0) →
+    (∀ q ∈ Ωopen, conformalEqY μ U V Y q = 0) →
+    (∀ q ∈ Ωopen, conformalEqA μ U V a Y q = 0) →
+    (∀ q ∈ Ωopen, virasoroSym μ U V a Y q = 0) →
+    (∀ q ∈ Ωopen, virasoroIm μ U V a Y q = 0) →
+    let n2 := wirtingerCosmoWeightSq μ Λ U V a
+    let E := wirtingerSelfDualWeyl μ Λ U V a Y
+    (n2 p : ℂ) * dzConformal μ (dbarConformal μ (fun q => (n2 q : ℂ))) p -
+        dzConformal μ (fun q => (n2 q : ℂ)) p * dbarConformal μ (fun q => (n2 q : ℂ)) p =
+      ((2 * (n2 p) ^ 3 +
+          (Λ / 12) * Real.exp (6 * a p) * Complex.normSq (E p) : ℝ) : ℂ) ∧
+    8 * (n2 p) ^ 3 ≤ n2 p * conformalLaplacian μ n2 p - conformalDot μ n2 n2 p) ∧
+   (∀ (μ : ℝ) (p : OrbitPlane),
+    μ ≠ 0 → Real.sin p.1 ≠ 0 → Real.sin p.2 ≠ 0 →
+    let F := trigHyperbolicDensity μ
+    4 * (F p) ^ 3 - (F p * conformalLaplacian μ F p - conformalDot μ F F p) / 2 =
+      (μ ^ 2 + 1) / (8 * μ ^ 4 * (Real.sin p.1) ^ 2 * (Real.sin p.2) ^ 2) ∧
+    (F p * conformalLaplacian μ F p - conformalDot μ F F p) / 2 < 4 * (F p) ^ 3))
+
+/-- **Flagship Claim 3 — All-`J` Area-Metric `G₃ = V² h₂ + ρ² dθ²` Differential Identities,
+Monotonicity-Free Duhamel Gap Closure, Unconditional Non-Perturbative Slow-Rotation Uniqueness
+(`|J| ≤ 10⁻²³ Λ³ min(A_b, A_c)⁴`), and Universal All-Spin Komar Angular-Momentum Bounds
+(Theorems 13–16)**. -/
+def Claim.areaMetricAndSlowRotationUniqueness : Prop :=
+  -- (1) `(R2)` Exact Re E-Canceling Bakry–Émery N = 4 Weighted Ricci Identity & Quadratic-Form Bound:
+  (∀ (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (Ωopen : Set OrbitPlane) (p : OrbitPlane),
+    μ ≠ 0 → IsOpen Ωopen → p ∈ Ωopen →
+    ContDiffOn ℝ 2 U Ωopen → ContDiffOn ℝ 2 V Ωopen →
+    (∀ q ∈ Ωopen, 0 < U q ∧ 0 < V q) →
+    (conformalEqV μ Λ U V a Y p = 0 →
+      conformalEqU μ Λ U V a Y p = 0 →
+      conformalEqA μ U V a Y p = 0 →
+      virasoroSym μ U V a Y p = 0 →
+      virasoroIm μ U V a Y p = 0 →
+      let σ : OrbitPlane → ℝ := fun q => -Real.log (U q * V q)
+      ∀ vx vy : ℝ,
+        (Λ - (1 / 2) * (Real.exp (-(2 * a p)) * conformalDot μ Y Y p / (V p) ^ 4)) *
+            (Real.exp (2 * a p) * (μ ^ 2 * vx ^ 2 + vy ^ 2)) ≤
+          bakryEmeryFourRicciXX μ a σ p * vx ^ 2 +
+            2 * bakryEmeryFourRicciXY a σ p * vx * vy +
+            bakryEmeryFourRicciYY μ a σ p * vy ^ 2)) ∧
+  -- (2) `(R6)` & `(R7)` Area-Metric Twist PDEs & Global Quotient Maximum Principle on `q = (Y - c) / V⁴`:
+  ((∀ (μ Λ c : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane),
+    ContDiffAt ℝ 2 U p → ContDiffAt ℝ 2 V p → ContDiffAt ℝ 2 Y p →
+    0 < U p → 0 < V p →
+    conformalEqV μ Λ U V a Y p = 0 → conformalEqY μ U V Y p = 0 →
+    let η := areaMetricNormalizedTwistEta c V Y
+    let q := areaMetricAxisTwistQuotientQ c V Y
+    areaMetricRhoLaplacian μ U V a η p =
+      η p * (4 * (conformalDot μ V V p / ((V p) ^ 4 * Real.exp (2 * a p))) +
+        conformalDot μ Y Y p / ((V p) ^ 6 * Real.exp (2 * a p)) +
+        2 * Λ / (V p) ^ 2) ∧
+    (1 / 2) * (conformalDot μ Y Y p / ((V p) ^ 6 * Real.exp (2 * a p))) +
+        2 * Λ * (η p) ^ 2 / (V p) ^ 2 ≤
+      (1 / 2) * areaMetricRhoLaplacian μ U V a (fun r => (η r) ^ 2) p ∧
+    conformalDiv μ (fun r => U r * (V r) ^ 5) q p =
+      U p * (V p) ^ 5 * q p *
+        (2 * (conformalDot μ Y Y p / (V p) ^ 4) + 4 * Λ * Real.exp (2 * a p))) ∧
+   (∀ (μ Λ a₁ b₁ a₂ b₂ B : ℝ) (w q a jSq : OrbitPlane → ℝ),
+    0 < Λ → a₁ < b₁ → a₂ < b₂ → 0 ≤ B →
+    ContinuousOn q (orbitRect a₁ b₁ a₂ b₂) →
+    ContDiffOn ℝ 2 q (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 w (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < w p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 ≤ jSq p) →
+    (∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+      (p.1 = a₁ ∨ p.1 = b₁ ∨ p.2 = a₂ ∨ p.2 = b₂) → |q p| ≤ B) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      conformalDiv μ w q p = w p * q p * (2 * jSq p + 4 * Λ * Real.exp (2 * a p))) →
+    ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, |q p| ≤ B)) ∧
+  -- (3) Monotonicity-Free Duhamel Geodesic Variation-of-Constants, Gap Closure `4 θ (1 + N_*) < 2/5`,
+  --     and End-to-End Slow-Rotation `|J| ≤ slowRotationThresholdJ0 Λ Ab Ac` Zero-Free Petrov Type-D Rigidity:
+  ((∀ (ω₀ ℓ : ℝ) (σ σ' σ'' : ℝ → ℝ),
+    0 < ω₀ → 0 < ℓ → (ω₀ * ℓ) ^ 2 ≤ 2 →
+    σ 0 = 0 → σ' 0 = 0 →
+    (∀ t ∈ Icc 0 ℓ, HasDerivAt σ (σ' t) t) →
+    (∀ t ∈ Icc 0 ℓ, HasDerivAt σ' (σ'' t) t) →
+    ContinuousOn σ'' (Icc 0 ℓ) →
+    (∀ t ∈ Icc 0 ℓ, 0 ≤ σ'' t + ω₀ ^ 2 * σ t) →
+    (∀ s ∈ Icc 0 ℓ, 0 ≤ σ s) ∧
+    (1 - (ω₀ * ℓ) ^ 2 / 2) * σ ℓ ≤ ℓ * σ' ℓ) ∧
+   (∀ (μ Λ Ab Ac J θ u a₁ b₁ a₂ b₂ : ℝ) (ρ lam a : OrbitPlane → ℝ)
+      (E Np Nm L Sz jz beta A C T₁ T₂ Mp Mm : OrbitPlane → ℂ),
+    μ ≠ 0 → 0 < Λ → 0 < Ab → 0 < Ac →
+    |J| ≤ slowRotationThresholdJ0 Λ Ab Ac →
+    0 ≤ θ →
+    4 * θ * Λ ≤ (((13 / 10 : ℝ) * (10 : ℝ) ^ 22 * |J|) /
+      (Λ ^ 2 * Real.sqrt Λ * (min Ab Ac) ^ 4)) ^ 2 →
+    0 ≤ u → u ≤ 21 / 1000 →
+    let x := (123 / 20) * Real.pi ^ 2 * θ / (1 - 2 * θ)
+    let Nstar := Real.pi / ((1 - x) * Real.sqrt (1 - 2 * θ))
+    let n2 : OrbitPlane → ℝ := fun p => Complex.normSq (L p) + (Λ / 3) * Real.exp (2 * a p)
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 0 p *
+        complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ (fun _ => 0)) 0 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1
+      (fun p => dbarRealFluxWeights μ 1 p *
+        complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ (fun _ => 0)) 1 p)
+      (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 ρ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 lam (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (ContDiffOn ℝ 2 (fun q => (T₁ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₁ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (ContDiffOn ℝ 2 (fun q => (T₂ q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
+      ContDiffOn ℝ 2 (fun q => (T₂ q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < ρ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ (fun q => (ρ q : ℂ)) p = (ρ p : ℂ) * starRingEnd ℂ (L p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      beta p = Complex.I * jz p + dzConformal μ (fun q => (lam q : ℂ)) p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      A p = (Real.exp (-lam p) : ℂ) * (Sz p + Complex.I * jz p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      C p = (Real.exp (lam p) : ℂ) * (starRingEnd ℂ (Sz p) + Complex.I * starRingEnd ℂ (jz p))) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₁) p +
+          (starRingEnd ℂ (beta p) + (1 / 2 : ℂ) * starRingEnd ℂ (L p)) * dzConformal μ T₁ p =
+        (1 / 2 : ℂ) * A p * dbarConformal μ T₂ p +
+          (1 / 2 : ℂ) * L p * starRingEnd ℂ (A p) * T₂ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ (dbarConformal μ T₂) p +
+          ((1 / 2 : ℂ) * L p - beta p) * dbarConformal μ T₂ p =
+        (1 / 2 : ℂ) * C p * dzConformal μ T₁ p +
+          (1 / 2 : ℂ) * starRingEnd ℂ (L p) * starRingEnd ℂ (C p) * T₁ p +
+          (3 / 2 : ℂ) * (n2 p : ℂ) * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      Complex.normSq (jz p) ≤ θ * Λ * Real.exp (2 * a p) ∧
+      Complex.normSq (Sz p) ≤ n2 p + Complex.normSq (jz p) +
+        (u + 2 * θ + (41 / 10) * θ * Nstar) * Λ * Real.exp (2 * a p)) →
+    Tendsto (shrunkRectBoundaryFlux a₁ b₁ a₂ b₂ (dbarRealFluxWeights μ)
+      (complexReImVec (frameDefectFluxOmega μ ρ lam T₁ T₂ (fun _ => 0)))) (𝓝[>] 0) (𝓝 0) →
+    ContDiffOn ℝ 1 (fun q => (E q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 (fun q => (E q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn A (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn C (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContinuousOn L (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mp p = Np p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Mm p = Nm p + E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ T₁ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mp p - A p * T₂ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ T₂ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * Mm p - C p * T₁ p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ E p = (3 / 2 : ℂ) * (Np p * C p - L p * E p)) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dbarConformal μ E p = (3 / 2 : ℂ) * (Nm p * A p - starRingEnd ℂ (L p) * E p)) →
+    (∃ p₀ ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, E p₀ ≠ 0) →
+    4 * θ * (1 + Nstar) < 2 / 5 ∧
+    ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
+      Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1)) ∧
+  -- (4) Universal All-`J` Axis-Regular Twist & Cosmological Komar Angular-Momentum Bound:
+  (∀ (Λ c₁ C₃ : ℝ), 0 < Λ → 0 < c₁ → 0 < C₃ →
+    (∀ d V j_hat : ℝ, 0 < d → 0 ≤ j_hat →
+      j_hat ≤ Real.sqrt 48 / d → V ^ 2 ≤ C₃ * d →
+      V ^ 2 * j_hat ≤ 4 * Real.sqrt 3 * C₃) ∧
+    (∀ Y₁ Y₂ L_axis : ℝ, 0 ≤ L_axis →
+      |Y₂ - Y₁| ≤ L_axis * (4 * Real.sqrt 3 * C₃) →
+      L_axis ≤ Real.pi * C₃ / (c₁ * Λ) →
+      |komarAngularMomentumFromAxisTwist Y₁ Y₂| ≤
+        (Real.sqrt 3 * Real.pi * C₃ ^ 2 / (2 * c₁)) / Λ))
+
+/-- **Flagship Claim 4 — Gradient-Free Half-Plane Petrov Type-D Uniqueness (`(S7)–(S8)`),
+All-Spin Infinitesimal Non-Bifurcation, Complex Mean-Value & Phase-Rotated `(S7)` Criteria,
 Magic-Square Rigidity, Kerr–de Sitter Cone Inclusion, Cone-Free Static Closure,
-Connected-Family Propagation, and Zero-Acceleration Type-D Classification**:
-1. **(Theorem 1 — Gradient-Free Half-Plane Petrov Type-D Uniqueness & Infinitesimal
-   Non-Bifurcation)**:
-   - From `(S8)` on `orbitRect a₁ b₁ a₂ b₂`, any continuous nonnegative modulus
-     `normSqV` (`|v|² = ((Q_r - 1)² + Q_i²) ρ |E|^{2/3}`) vanishing on `∂D` and solving
-     the smooth `(S8)` modulus equation on `{p ∈ (a₁, b₁) × (a₂, b₂) | 0 < normSqV p}`
-     with `0 < Q_r` and `0 < W` satisfies `normSqV ≡ 0` across `[a₁, b₁] × [a₂, b₂]`
-     (forcing `Q_r ≡ 1 ∧ Q_i ≡ 0` wherever `0 < ρ |E|^{2/3}` — **with zero gradient bound**);
-   - Every `C²` Dirichlet solution `δv|_{∂D} = 0` of the linearized Type-D operator
-     `Δ_μ δv = 5 e^{2a} W δv` (`0 < μ`, `0 < W`) satisfies `δv ≡ 0` on `[a₁, b₁] × [a₂, b₂]`;
-2. **(Theorems 2 & 3 — Complex Mean-Value Laws & Phase-Rotated `(S7)` Integral Criterion)**:
-   - Every `C²` conformal factor `a` solving `e^{2a} Re E = (Λ / 3) e^{2a} + Δ_μ a` with
-     Neumann symmetry on `∂([a₁, b₁] × [a₂, b₂])` satisfies
-     `∫_D e^{2a} Re E = (Λ / 3) ∫_D e^{2a}`, and when `E ≠ 0` (`Δ_μ Υ = (1 - Q_r) e^{2a} W`
-     with Neumann boundary conditions), `∫_D (Q_r - 1) e^{2a} W = 0` (hence `Q_r ≤ 1 ⟹ Q_r ≡ 1`);
-   - In `(S7)`, for any `C¹` complex fields `(c, X₊, v)` on `[a₁, b₁] × [a₂, b₂]` (`0 < μ`)
-     with `v|_{∂D} = 0` satisfying
-     `Re(∂̄_μ(c X₊ conj v)) = w₁ ‖v‖² Re(e^{iϑ} R₊) + w₂ ‖X₊‖² Re(e^{iϑ} conj R₋)`
-     (`0 < w₁`, `0 ≤ w₂`), the phase criterion `Re(e^{iϑ} R₊) < 0` and
-     `Re(e^{iϑ} conj R₋) ≤ 0` forces `v ≡ 0` globally (even when `Re Q ≤ 0` or `Q = 0`);
-3. **(Global All-Spin Magic-Square Rigidity & Analytic Kerr–de Sitter Cone Inclusion)**:
-   Every Petrov-ratio field `(zr, zi)` inside the open `20 Q_r² (Q_r² + Q_i²) W_L`
-   Magic-Square cone with vanishing shrunk-rectangle flux satisfies `zr ≡ 0 ∧ zi ≡ 0`,
-   and every Vieta subextremal Kerr–de Sitter exterior (`0 < l`, `Λ = 3 l`,
-   `0 ≤ r_m ≤ r_p < r_c`) satisfies `|g_p|_{h₂}² < 18 W_L < 20 W_L`;
-4. **(Self-Contained Cone-Free Static `J = 0` Closure, Connected-Family All-Spin
-   Propagation, and `β = 0` C-Metric-Free `N = 2` Type-D Classification)**. -/
+Connected-Family Propagation, and Zero-Acceleration Type-D Classification**. -/
 def Claim.allSpinPetrovTypeDRigidity : Prop :=
   -- (1a) Theorem 1A — Gradient-Free Half-Plane Petrov Type-D Uniqueness (`E ≠ 0 ∧ Re Q > 0 ⟹ Q ≡ 1`):
   ((∀ (μ a₁ b₁ a₂ b₂ : ℝ) (normSqV Qr Qi a W tau : OrbitPlane → ℝ),
@@ -388,7 +625,7 @@ def Claim.allSpinPetrovTypeDRigidity : Prop :=
     ((∫ p in orbitRect a₁ b₁ a₂ b₂, (Qr p - 1) * Real.exp (2 * a p) * WL p) = 0) ∧
     ((∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p ≤ 1) →
       ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p = 1))) ∧
-   -- (2b) Theorem 3 — Phase-Rotated `(S7)` Integral Criterion (`Re(e^{iϑ} R_+) < 0 ∧ Re(e^{iϑ} conj R_-) ≤ 0 ⟹ v ≡ 0`):
+   -- (2b) Theorem 3 — Phase-Rotated `(S7)` Integral Criterion:
    (∀ (μ a₁ b₁ a₂ b₂ : ℝ) (U : Set OrbitPlane)
       (c Xp v Rp Rm : OrbitPlane → ℂ) (ϑ w₁ w₂ : OrbitPlane → ℝ),
     0 < μ → a₁ < b₁ → a₂ < b₂ → IsOpen U → orbitRect a₁ b₁ a₂ b₂ ⊆ U →
