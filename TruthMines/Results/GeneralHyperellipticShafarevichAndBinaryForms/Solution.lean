@@ -1,0 +1,22 @@
+module
+
+public import TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms.Statement
+import TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms`
+
+Public theorem proofs discharging `TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms.Claim`.
+-/
+
+namespace TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms
+
+public theorem binaryFormSUnitDiscriminantSL2ReductionBound : Claim.binaryFormSUnitDiscriminantSL2ReductionBound :=
+  TruthMines.GeneralHyperellipticShafarevichAndBinaryForms.binaryFormSUnitDiscriminantSL2ReductionBound_proved
+
+public theorem generalHyperellipticEffectiveShafarevich : Claim.generalHyperellipticEffectiveShafarevich :=
+  TruthMines.GeneralHyperellipticShafarevichAndBinaryForms.generalHyperellipticEffectiveShafarevich_proved
+
+end TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms

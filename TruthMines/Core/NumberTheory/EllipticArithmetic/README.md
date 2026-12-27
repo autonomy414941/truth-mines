@@ -1420,3 +1420,10 @@ normed extension `L / K` with dense `K`-image, including archimedean completions
 This work covers elliptic curves in characteristic `0` and degree-one
 continuous cohomology; positive-characteristic fields, general abelian
 varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.
+
+## Number-field BSD comparison
+
+[BSD/](BSD/README.md) links the model-independent BSD vocabulary to
+Weierstrass model invariance, restriction and quadratic splitting of the actual
+Tate–Shafarevich group, degree-two isogeny height and regulator identities,
+with the genuine arithmetic normalizations. No general conjecture is assumed or asserted.

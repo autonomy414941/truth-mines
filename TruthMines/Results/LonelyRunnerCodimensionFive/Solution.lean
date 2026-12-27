@@ -1,0 +1,25 @@
+module
+
+public import TruthMines.Results.LonelyRunnerCodimensionFive.Statement
+import TruthMines.Results.LonelyRunnerCodimensionFive.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions: Codimension-Five Lonely Runner Subtorus Spectra
+
+Public theorem proofs discharging `TruthMines.Results.LonelyRunnerCodimensionFive.Claim`.
+-/
+
+namespace TruthMines.Results.LonelyRunnerCodimensionFive
+
+public theorem codimensionFiveNoFreeCoordSixthThreshold : Claim.codimensionFiveNoFreeCoordSixthThreshold :=
+  TruthMines.LonelyRunnerCodimensionFive.codimensionFiveNoFreeCoordSixthThreshold_proved
+
+public theorem codimensionFiveSixthThresholdTwoSidedSharpness : Claim.codimensionFiveSixthThresholdTwoSidedSharpness :=
+  TruthMines.LonelyRunnerCodimensionFive.codimensionFiveSixthThresholdTwoSidedSharpness_proved
+
+public theorem codimensionFiveSpectrumStabilizationAboveOneThird : Claim.codimensionFiveSpectrumStabilizationAboveOneThird :=
+  TruthMines.LonelyRunnerCodimensionFive.codimensionFiveSpectrumStabilizationAboveOneThird_proved
+
+end TruthMines.Results.LonelyRunnerCodimensionFive

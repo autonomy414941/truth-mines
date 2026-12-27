@@ -12,6 +12,7 @@ The comparison is made on the genuine symmetric-algebra affine charts. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionModule)
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
 open Projectivization Projectivization.Relative
 @[expose] public noncomputable section

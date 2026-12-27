@@ -20,6 +20,7 @@ NJOBS it handles only block JOB of NJOBS equal blocks of the sorted list, so con
 outputs of jobs 0, ..., NJOBS - 1 in order gives the output of one run.
 """
 import json
+import lzma
 import sys
 
 from flint import arb, arb_mat, ctx
@@ -93,16 +94,58 @@ def pairs(d, k):
     return sorted(keys)
 
 
+def ceil_dyadic_64(w_upper):
+    m, x = w_upper.man_exp()
+    shift = x + 64
+    return m << shift if shift >= 0 else -((-m) >> -shift)  # ceil(m * 2^shift)
+
+
+def spot_check(green_path, d, weights_path, count=16):
+    tb = Taboo(load_green(green_path), d)
+    opener = lzma.open if str(weights_path).endswith(".xz") else open
+    with opener(weights_path, "rt", encoding="utf-8") as f:
+        lines = [ln.strip() for ln in f if ln.strip()]
+    total = len(lines)
+    if total == 0:
+        print("FAILED: empty weights file")
+        sys.exit(1)
+    step_count = min(count, total)
+    if step_count == 1:
+        idxs = [0]
+    else:
+        idxs = sorted({0, total - 1} | {int(i * (total - 1) / (step_count - 1)) for i in range(step_count)})
+    for idx in idxs:
+        parts = lines[idx].split()
+        if len(parts) != 3:
+            print(f"FAILED: malformed weight line at index {idx}")
+            sys.exit(1)
+        p_str, e_str, val_str = parts
+        pts = [tuple(map(int, x.split(","))) for x in p_str.split(";")]
+        e = tuple(map(int, e_str.split(",")))
+        num_s, exp_s = val_str.split("*2^")
+        if exp_s != "-64":
+            print(f"FAILED: unexpected exponent {exp_s} at index {idx}")
+            sys.exit(1)
+        stored = int(num_s)
+        req = ceil_dyadic_64(tb.loop_weight(pts, e).upper())
+        if stored < req:
+            print(f"FAILED: weight upper bound violated at index {idx}: stored {stored} < required {req}")
+            sys.exit(1)
+    print(f"OK: spot-checked {len(idxs)}/{total} loop-weight upper bounds from {green_path}")
+
+
 def main():
+    if len(sys.argv) >= 5 and sys.argv[1] == "--spot-check":
+        count = int(sys.argv[5]) if len(sys.argv) > 5 else 16
+        spot_check(sys.argv[2], int(sys.argv[3]), sys.argv[4], count)
+        return
     green, d, k, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     job, njobs = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (0, 1)
     tb = Taboo(load_green(green), d)
     with open(out, "w") as f:
         todo = pairs(d, k)
         for key in todo[job * len(todo) // njobs:(job + 1) * len(todo) // njobs]:
-            m, x = tb.loop_weight(list(key[:-1]), key[-1]).upper().man_exp()
-            shift = x + 64
-            n = m << shift if shift >= 0 else -((-m) >> -shift)  # ceil(m * 2^shift)
+            n = ceil_dyadic_64(tb.loop_weight(list(key[:-1]), key[-1]).upper())
             f.write(f"{fmt(key[:-1])} {fmt(key[-1:])} {n}*2^-64\n")
 
 

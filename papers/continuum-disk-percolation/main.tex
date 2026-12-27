@@ -758,7 +758,7 @@ By the independence properties of the Poisson process this event has the same po
 
 \subsection{Exact small controls}
 
-\texttt{small\_controls.py} (79 lines) checks the integer intervals of \texttt{verify.cpp} against exact rational values on one-hexagon meshes.
+\texttt{small\_controls.py} (120 lines in the repository certificate package; 79 lines / 3{,}600 bytes at the pinned commit) checks the integer intervals of \texttt{verify.cpp} against exact rational values on one-hexagon meshes.
 For $N = 1$ (six microtriangles) and $D = 4$, it enumerates all $64$ configurations of a cell and all $8$ outcomes of the three bits with Python fractions, for the four parameter pairs $(a, \lambda) = (0.27, 9)$, $(0.36, 9)$, $(0.36, 2.25)$ and $(0.33, 1)$.
 For each of the $6 \times 18 \times 4 = 432$ pairs of entrance type and upset, it checks that the interval printed by \texttt{verify 1 \textit{side} \textit{intensity} 4 -{}-intervals} contains the exact value of $8 S D^3 J_\varnothing (\mu_i(V) - |V|/8)$, and it requires both positive and negative cases among the four.
 It also checks a reminder that marginal comparisons are not enough: the law that puts mass $1/2$ on $000$ and on $111$ has all three marginals $\Bern(1/2)$, but gives probability $1/2 < 7/8$ to the union of the three coordinates.
@@ -918,7 +918,7 @@ The positive run of the primary verifier took $8.3$ seconds with a peak resident
 The value $p_c^{\mathrm{site}}(\T) = 1/2$ is quoted from~\cite{kesten1982}.
 \item \emph{Computation.} \Cref{prop:certificate} rests on \texttt{verify.cpp} and on the compiler and hardware that run it.
 Every quantity that enters a decision is an integer; the enclosures are rounded outward, and no floating-point number is used.
-\item \emph{Independent replay.} \texttt{independent/verify.py} reaches the same verdicts with separate code, coordinates and precision, and the controls of \cref{sec:controls} show that both verifiers reject failing parameters and planted faults.
+\item \emph{Independent replay.} \texttt{independent/verify.py} reaches the same verdicts with separate code, coordinates and precision, and the controls of \cref{sec:controls} show that both verifiers reject failing parameters while \texttt{independent/controls.py} additionally tests planted-fault mutations against the clean-room verifier.
 \item \emph{Formalization.} The proof is computer-assisted with exact integer certificates. It is not formalized in Lean or another interactive proof assistant.
 \end{enumerate}
 

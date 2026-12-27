@@ -269,6 +269,57 @@ specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
+[`WilsonPlaquetteAction.lean`](WilsonPlaquetteAction.lean) shares the existing
+normalized fundamental plaquette defect, occupied-link and source-face
+supports, and edge-agreement theorem under their original declaration names
+between the polymer and heat-bath developments.
+
+[`WilsonBlockHeatBath.lean`](WilsonBlockHeatBath.lean) and its
+[`Kernel`](WilsonBlockHeatBath/Kernel.lean) module construct the exact
+finite-periodic SU(N) block heat-bath expectation on `wilsonMeasure`.
+[`ProbabilityKernel`](WilsonBlockHeatBath/ProbabilityKernel.lean) gives the
+native Markov kernel, the complete existing `IsSpecification` and
+`IsGibbsMeasure` laws for all Borel events, and the corresponding conditional
+probability given the exterior links. It identifies the original full-Haar
+formula exactly with the general product-reference specification
+[`Gibbs/ProductWeights.lean`](../../Probability/StatMech/Gibbs/ProductWeights.lean),
+whose genuinely measure-valued nested consistency proof works for arbitrary
+site and measurable spin spaces with sigma-finite reference measures. The
+full-volume kernel and nested consistency give Wilson stationarity, from
+which the mean preservation and L² nonexpansiveness follow. Separated
+resampling factors exactly, and gauge covariance is an actual
+measure-pushforward identity.
+
+[`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) is an application
+of the general Markov-kernel Doeblin theorem
+([`Doeblin.lean`](../../Probability/Doeblin.lean), Meyn–Tweedie,
+*Markov Chains and Stochastic Stability*, Theorem 16.2.4, one-step case)
+and the centered square-integrable-observable estimate
+([`DoeblinL2.lean`](../../Probability/DoeblinL2.lean), Ferré–Hervé–Ledoux,
+§2.2, condition (UE) with minorizing measure a multiple of the invariant
+probability). For every disjoint two-block cover and real coupling it proves
+genuine all-Borel-event minorization of the composed Wilson heat baths,
+then invokes these general theorems for uniform ergodicity and strict
+L² contraction and stationary chain covariance. The constant is explicit:
+with A = 2 |beta| times the number of plaquettes, the minorization mass is
+delta = (exp(-A)/exp(A))^3, the uniform eventwise error is at most
+(1-delta)^n, and the stationary chain centered covariance factor is at most
+sqrt((1-delta)^n). The constant deteriorates with total volume and coupling.
+This is mixing in Markov-chain sweep count, **not** spatial clustering of
+the Gibbs field. No thermodynamic-limit rate, physical spectral gap, or
+continuum limit is asserted.
+
+This is the general classical density specification (Georgii, *Gibbs Measures
+and Phase Transitions*, 2nd ed., Definition 1.23, Definition 1.31 and
+Remark 1.32 (the premodification normalization criterion)). The Wilson instance
+is the finite periodic analogue of the infinite-lattice conditional
+specification of Chatterjee, *A probabilistic mechanism for quark confinement*,
+arXiv:2006.16229v5, Section 2.1, equation (2.1) and the paragraph immediately
+following it. For positive rank, the normalized trace uses Chatterjee coupling
+beta/N and a cancelling additive action constant. The block collar and
+separated composition laws describe the spatial Markov and locality properties
+of the actual conditional kernel.
+
 [`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
 four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
 It connects the exact product link Haar measure to the existing

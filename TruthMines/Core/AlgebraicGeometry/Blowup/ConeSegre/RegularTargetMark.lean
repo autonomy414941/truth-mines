@@ -6,6 +6,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedTimeCo
 /-! # Positive polarization in a genuine regular projective bundle chart
 The scalar quotient coordinate is transported to the actual polynomial
 parameter, with coefficient one even over nonreduced affine rings. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Geometry.EtaleMotives

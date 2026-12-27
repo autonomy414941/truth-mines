@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalGroupBanachDivisibility
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwistPoints
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointModelTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.Geometric
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.GeometricTorsion
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ContinuousExact
@@ -1342,39 +1343,6 @@ theorem exists_alg_point_mod_nsmul_short {K L : Type*} [Field K] [CharZero K]
         affineCurveEqPointEquiv_some hW_eq x₀ y₀ hns₀
       rw [heQ, heP, hdiff_eq]
 
-/-- Base-changed `VariableChange K` point equivalence `(C • W)(F) ≃+ W(F)`. -/
-private def baseChangeVariableChangePointEquiv {K : Type*} [Field K]
-    (F : Type*) [Field F] [Algebra K F]
-    (C : VariableChange K) (W : WeierstrassCurve K) :
-    ((C • W).toAffine.baseChange F).Point ≃+ (W.toAffine.baseChange F).Point :=
-  (affineCurveEqPointEquiv
-      (show (C • W).toAffine.baseChange F = (C.baseChange F • W.baseChange F).toAffine by
-        change (C • W).toAffine.baseChange F =
-          (C.map (algebraMap K F) • W.map (algebraMap K F)).toAffine
-        rw [WeierstrassCurve.map_variableChange]; rfl)).trans
-    ((variableChangePointEquiv (C.baseChange F) (W.baseChange F)).trans
-      (affineCurveEqPointEquiv (rfl : (W.baseChange F).toAffine = W.toAffine.baseChange F)))
-
-private theorem map_baseChangeVariableChangePointEquiv {K F₁ F₂ : Type*}
-    [Field K] [Field F₁] [Field F₂] [Algebra K F₁] [Algebra K F₂]
-    (C : VariableChange K) (W : WeierstrassCurve K) (φ : F₁ →ₐ[K] F₂)
-    (P : ((C • W).toAffine.baseChange F₁).Point) :
-    Point.map (W' := W.toAffine) φ (baseChangeVariableChangePointEquiv F₁ C W P) =
-      baseChangeVariableChangePointEquiv F₂ C W (Point.map (W' := (C • W).toAffine) φ P) := by
-  rcases P with _ | ⟨x, y, hns⟩
-  · rfl
-  · change Point.map (W' := W.toAffine) φ
-        (Point.some (variableChangeX (C.baseChange F₁) x)
-          (variableChangeY (C.baseChange F₁) x y) _) =
-      Point.some (variableChangeX (C.baseChange F₂) (φ x))
-        (variableChangeY (C.baseChange F₂) (φ x) (φ y)) _
-    rw [Point.map_some, Point.some.injEq]
-    constructor
-    · simp only [variableChangeX, VariableChange.baseChange, VariableChange.map,
-        Units.coe_map, MonoidHom.coe_ofClass, map_add, map_mul, map_pow, AlgHom.commutes]
-    · simp only [variableChangeY, VariableChange.baseChange, VariableChange.map,
-        Units.coe_map, MonoidHom.coe_ofClass, map_add, map_mul, map_pow, AlgHom.commutes]
-
 /-- Local `K̄`-point surjectivity modulo `m • W(L)` for any elliptic curve `W / K` and any
 complete nontrivially normed extension `L / K` with `DenseRange (algebraMap K L)`. -/
 theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [CharZero K]
@@ -1388,7 +1356,7 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
         (nsmulAddMonoidHom (α := (W.toAffine.baseChange L).Point) m).range := by
   obtain ⟨C, A, B, hEq⟩ := QuadraticTwist.exists_short_model W
   let e_L : ((C • W).toAffine.baseChange L).Point ≃+ (W.toAffine.baseChange L).Point :=
-    baseChangeVariableChangePointEquiv L C W
+    baseChangedVariableChangePointEquiv (L := L) C W
   have hPunct : ∀ (x₀ : L) (ε : ℝ), 0 < ε →
       ∃ q : K, algebraMap K L q ≠ x₀ ∧ ‖algebraMap K L q - x₀‖ < ε :=
     fun x₀ ε hε => exists_approx_ne_of_denseRange hdense x₀ hε
@@ -1424,11 +1392,11 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
     exact hEq' (C • W) (shortWeierstrassCurve A B) hEq hshort (e_L.symm P)
   obtain ⟨Qb_CW, S_CW, hS_CW⟩ := hCW
   dsimp only at hS_CW
-  let e_Kbar := baseChangeVariableChangePointEquiv (AlgebraicClosure K) C W
+  let e_Kbar := baseChangedVariableChangePointEquiv (L := AlgebraicClosure K) C W
   let Qb_W : (resAbsPointRep L W).ρ.invariants :=
     ⟨e_Kbar Qb_CW.1, fun σ => by
-      have hcomm := map_baseChangeVariableChangePointEquiv C W
-        (absAutOver K K (Field.absoluteGaloisGroup.map (algebraMap K L) σ)).toAlgHom Qb_CW.1
+      have hcomm := (baseChangedVariableChangePointEquiv_comm_map C W
+        (absAutOver K K (Field.absoluteGaloisGroup.map (algebraMap K L) σ)).toAlgHom Qb_CW.1).symm
       have hinv : Point.map (W' := (C • W).toAffine)
           (absAutOver K K (Field.absoluteGaloisGroup.map (algebraMap K L) σ)).toAlgHom Qb_CW.1 =
           Qb_CW.1 := Qb_CW.2 σ
@@ -1440,8 +1408,8 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
     let ιL : L →ₐ[K] AlgebraicClosure L := IsScalarTower.toAlgHom K L (AlgebraicClosure L)
     let j := algClosureMapAlgHom K L
     apply Point.map_injective ιL
-    have hlhs := map_baseChangeVariableChangePointEquiv C W ιL
-      (algClosureInvariantsToFieldPointsHom L (C • W) Qb_CW)
+    have hlhs := (baseChangedVariableChangePointEquiv_comm_map C W ιL
+      (algClosureInvariantsToFieldPointsHom L (C • W) Qb_CW)).symm
     have h1 :
         Point.map (W' := (C • W).toAffine) ιL
           (algClosureInvariantsToFieldPointsHom L (C • W) Qb_CW) =
@@ -1457,7 +1425,7 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
         ((Rep.invariantsFunctor ℤ (Field.absoluteGaloisGroup L)).map
           (algClosureToFieldRepHom L W) Qb_W))
     rw [hlhs, h1, h2]
-    exact (map_baseChangeVariableChangePointEquiv C W j Qb_CW.1).symm
+    exact baseChangedVariableChangePointEquiv_comm_map C W j Qb_CW.1
   refine ⟨Qb_W, ⟨e_L S_CW, ?_⟩⟩
   dsimp only
   calc m • e_L S_CW = e_L (m • S_CW) := (map_nsmul e_L m S_CW).symm

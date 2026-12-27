@@ -10,8 +10,9 @@ Regular coordinates on both sides identify it with a surjective substitution on
 a finite-variable polynomial algebra; the choice of frame is not presumed to
 send one preselected polynomial generator to another. -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace SymmetricAlgebra
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (localBasis)
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open VectorTotalSpace.Universal Projectivization Projectivization.Relative
+open VectorTotalSpace.Universal Projectivization
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

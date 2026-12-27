@@ -11,7 +11,6 @@ kernel chart this gives the genuine principal equation including nilpotents. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 universe u
 variable {R M N : Type u} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
