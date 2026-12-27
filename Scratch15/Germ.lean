@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Meromorphic.Order
 public import Mathlib.Analysis.Meromorphic.TrailingCoefficient
 public import Mathlib.Tactic.FieldSimp
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -58,8 +58,8 @@ theorem residue {L : ℂ → ℂ} (hm : MeromorphicAt L 1) {n : ℤ}
   simp only [logDeriv_apply, deriv_sub_const, deriv_id'']
   field_simp
 
-theorem identify {L : ℂ → ℂ} (hm : MeromorphicAt L 1)
-    (hn : ∀ s : ℂ, 1 < s.re → L s ≠ 0) {r : ℕ} (hr : FromRight L r) :
+theorem identify_near {L : ℂ → ℂ} (hm : MeromorphicAt L 1)
+    (hn : ∀ᶠ u : ℝ in 𝓝[>] 0, L (1 + (u : ℂ)) ≠ 0) {r : ℕ} (hr : FromRight L r) :
     meromorphicOrderAt L 1 = (r : ℤ) ∧
     ∃ f : ℂ → ℂ, AnalyticAt ℂ f 1 ∧ f 1 ≠ 0 ∧
       (∀ᶠ z in 𝓝[≠] (1:ℂ), L z = (z-1)^r*f z) ∧
@@ -67,9 +67,9 @@ theorem identify {L : ℂ → ℂ} (hm : MeromorphicAt L 1)
   have h : meromorphicOrderAt L 1 = (r : ℤ) := by
     cases hx : meromorphicOrderAt L 1 with
     | top =>
-      obtain ⟨u,hu,ho⟩ := ((show ∀ᶠ u : ℝ in 𝓝[>] 0, 0 < u from self_mem_nhdsWithin).and
+      obtain ⟨u,hu,ho⟩ := (hn.and
         (path.eventually (meromorphicOrderAt_eq_top_iff.mp hx))).exists
-      exact (hn (1 + (u:ℂ)) (by simpa using (show 0 < u from hu)) ho).elim
+      exact (hu ho).elim
     | coe n =>
       have hlim := (residue hm hx).comp path
       have he : (n : ℂ) = (r : ℂ) := by

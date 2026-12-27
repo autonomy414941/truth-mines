@@ -1,0 +1,21 @@
+import Scratch15.Tangent
+import Scratch15.Stationary
+import Scratch15.Block
+import Scratch15.Mesh
+import Scratch15.Bridge
+#print axioms Projection.Count.exact_count
+#print axioms Projection.Count.factorial_count
+#print axioms Projection.Count.slope_tendsto
+#print axioms Projection.Count.sample_limit
+#print axioms Projection.Count.order_iff_sample
+#print axioms Projection.Germ.RadialRank.order
+#print axioms Projection.Germ.EulerContinuation.finite_order
+#print axioms Projection.sampled_iff_prime_power
+#print axioms Projection.order_iff_along
+#print axioms Projection.rank_criterion
+#print axioms Projection.SlopePrefix.transfer
+#print axioms Projection.Mesh.finite
+#print axioms Projection.Block.forced_integer
+#print axioms Projection.Block.oriented_limit
+#print axioms Projection.Stationary.radial_limit
+#print axioms Projection.Stationary.polar
