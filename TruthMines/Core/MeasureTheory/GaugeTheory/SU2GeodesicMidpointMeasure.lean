@@ -152,7 +152,8 @@ private theorem continuous_quatMat : Continuous quatMat := by
   · exact (Complex.continuous_ofReal.comp (continuous_apply 0)).sub
       (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_apply 3)))
 
-private theorem measurable_su2OfUnitBall : Measurable su2OfUnitBall := by
+/-- Measurability of the native quaternion unit-ball parametrization. -/
+theorem measurable_su2OfUnitBall : Measurable su2OfUnitBall := by
   let B3 : Set (EuclideanSpace ℝ (Fin 3)) := Metric.ball 0 1
   have hB3_open : IsOpen B3 := Metric.isOpen_ball
   let raw : EuclideanSpace ℝ (Fin 3) → Fin 4 → ℝ := fun u =>

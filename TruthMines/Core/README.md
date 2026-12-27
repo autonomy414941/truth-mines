@@ -91,7 +91,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### MeasureTheory
 
-* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block heat-bath, spin dual, Wilson flow, Dobrushin
+* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block and explicit single-link heat-bath, spin dual, Wilson flow, Dobrushin
 * **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
