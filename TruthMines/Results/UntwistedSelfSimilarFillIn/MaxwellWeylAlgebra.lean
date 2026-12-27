@@ -832,45 +832,6 @@ theorem weyl_eq_zero_of_timelike_observer_annihilated
 
 end MaxwellAndWeyl
 
-/-- **Spacelike Maxwell Cauchy first-jet vanishing**: in a 4D signed orthonormal basis
-`(b₀, b₁, b₂, b₃)` with `g(b₀, b₀) = -1`, if `dF c a b` (`(∇_{b_c} F)(b_a, b_b)`) is skew-symmetric
-in `(a, b)`, closed (`dF c a b + dF a b c + dF b c a = 0`), divergence-free
-(`-dF 0 0 b + dF 1 1 b + dF 2 2 b + dF 3 3 b = 0`), and vanishes along all three spatial directions
-`c ∈ {1, 2, 3}`, then `dF c a b = 0` for all `c, a, b : Fin 4`. -/
-theorem covDeriv_bivector_zero_of_spatial_zero
-    (dF : Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hskew : ∀ c a b, dF c a b = -dF c b a)
-    (hclosed : ∀ c a b, dF c a b + dF a b c + dF b c a = 0)
-    (hdiv : ∀ b, -dF 0 0 b + dF 1 1 b + dF 2 2 b + dF 3 3 b = 0)
-    (hspatial : ∀ (i : Fin 3) (a b : Fin 4), dF i.succ a b = 0) :
-    ∀ c a b : Fin 4, dF c a b = 0 := by
-  have h1 : ∀ a b, dF 1 a b = 0 := hspatial 0
-  have h2 : ∀ a b, dF 2 a b = 0 := hspatial 1
-  have h3 : ∀ a b, dF 3 a b = 0 := hspatial 2
-  have h00b (b : Fin 4) : dF 0 0 b = 0 := by
-    have hd := hdiv b
-    rw [h1 1 b, h2 2 b, h3 3 b] at hd
-    linarith
-  have h0a0 (a : Fin 4) : dF 0 a 0 = 0 := by
-    rw [hskew 0 a 0, h00b a, neg_zero]
-  intro c a b
-  fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
-  · fin_cases a <;> fin_cases b <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
-    all_goals try exact h00b _
-    all_goals try exact h0a0 _
-    · linarith [hskew 0 1 1]
-    · linarith [hclosed 0 1 2, h1 2 0, h2 0 1]
-    · linarith [hclosed 0 1 3, h1 3 0, h3 0 1]
-    · linarith [hclosed 0 2 1, h2 1 0, h1 0 2]
-    · linarith [hskew 0 2 2]
-    · linarith [hclosed 0 2 3, h2 3 0, h3 0 2]
-    · linarith [hclosed 0 3 1, h3 1 0, h1 0 3]
-    · linarith [hclosed 0 3 2, h3 2 0, h2 0 3]
-    · linarith [hskew 0 3 3]
-  · exact h1 a b
-  · exact h2 a b
-  · exact h3 a b
 
 end TruthMines.Results.UntwistedSelfSimilarFillIn
 end

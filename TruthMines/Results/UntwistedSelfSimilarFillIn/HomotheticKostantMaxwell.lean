@@ -333,7 +333,7 @@ theorem transgressionBilin_self (g : LorentzianMetric I₀ M) (D : Conn) (K : Fl
 omit [CompleteSpace E] in
 /-- Representation of `traceContraction (g.musical q).symm (fun a c => L₁ a * L₂ c)` in any local
 basis `B` via the inverse Gram matrix `(ChartMetricGram.gram g q B)⁻¹`. -/
-private theorem traceContraction_product_in_basis
+theorem traceContraction_product_in_basis
     (g : PseudoRiemannianMetric I₀ M) (q : M)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B : Module.Basis ι ℝ (TangentSpace I₀ q))
@@ -371,7 +371,7 @@ private theorem traceContraction_product_in_basis
   ring
 
 omit [CompleteSpace E] in
-private theorem bivectorNormSq_in_moving_basis
+theorem bivectorNormSq_in_moving_basis
     (g : LorentzianMetric I₀ M) (q : M)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B : Module.Basis ι ℝ (TangentSpace I₀ q))
