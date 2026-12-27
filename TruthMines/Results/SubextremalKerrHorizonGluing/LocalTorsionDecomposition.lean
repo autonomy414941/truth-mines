@@ -136,6 +136,7 @@ lemma rotation_odd (hfo : ∀ p,f (-p) = -f p) (hgo : ∀ p,g (-p) = -g p) (p : 
     (compactPotential_even hf hg hfo hgo) p
   simp [rotationX,rotationY,pderivX,pderivY,h,density_even,neg_div]
 
+omit hf hg in
 lemma compactPotential_germ {p : Pt2} (hp : normSq2 p<1/4) :
     compactPotential f g =ᶠ[𝓝 p] localAxialPotential f g := by
   have ho : IsOpen {q : Pt2|normSq2 q<1/4} :=
@@ -150,7 +151,7 @@ lemma axial_removed {p : Pt2} (hp : normSq2 p<1/4) (hf₀ : f 0=0) (hg₀ : g 0=
   have h := localAxialPotential_radial hf hg hf₀ hg₀ p
   unfold radial at h
   unfold rotationX rotationY
-  have he := (compactPotential_germ hf hg hp).fderiv_eq (𝕜:=ℝ)
+  have he := (compactPotential_germ (f:=f) (g:=g) hp).fderiv_eq (𝕜:=ℝ)
   simp only [pderivX,pderivY,he] at h ⊢
   field_simp [(roundAreaWeight2_pos p).ne']
   linear_combination -h
@@ -159,6 +160,7 @@ lemma axial_removed {p : Pt2} (hp : normSq2 p<1/4) (hf₀ : f 0=0) (hg₀ : g 0=
 def axisDivide (f : Pt2→ℝ) (p : Pt2) :=
   ∫ t in (0:ℝ)..1,pderivX f (t*p.1,p.2)
 
+omit hg in
 lemma axisDivide_smooth : ContDiff ℝ smoothOrder (axisDivide f) := by
   let F (q : Pt2×ℝ) := pderivX f (q.2*q.1.1,q.1.2)
   have hF : ContDiff ℝ ∞ F := by
@@ -181,6 +183,7 @@ lemma axisDivide_smooth : ContDiff ℝ smoothOrder (axisDivide f) := by
   rw [← he]
   simpa [smoothOrder,Function.comp_def] using h.comp hQ
 
+omit hg in
 lemma axisDivide_spec (p : Pt2) :
     f p=f (0,p.2)+p.1*axisDivide f p := by
   have h : Continuous (fun t : ℝ=>p.1*pderivX f (t*p.1,p.2)) := by
@@ -195,6 +198,7 @@ lemma axisDivide_spec (p : Pt2) :
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _=>hD t) (h.intervalIntegrable _ _)]
   simp
 
+omit hf hg in
 lemma axisDivide_on_axis (y : ℝ) : axisDivide f (0,y)=pderivX f (0,y) := by
   simp [axisDivide]
 
