@@ -106,12 +106,14 @@ theorem logarithmic_index_change {V:ℝ→ℝ}{D d a:ℝ}(d0:0<d)(dD:d<D)(a0:a<0
     dsimp only [Function.comp_apply]
     rw [dφ _ (fm x hx'),logf,div_pow,Real.sq_sqrt (f0 x).le]
     field_simp [(f0 x).ne']
+  change (∫x in a..(0:ℝ),((fun s=>(deriv w s)^2*φ s^2) ∘ f) x*f x)≤
+    ∫x in a..(0:ℝ),((fun s=>(deriv φ s)^2) ∘ f) x*f x at I
   rw [intervalIntegral.integral_congr L,intervalIntegral.integral_congr R] at I
   have hC:ContinuousOn (deriv h) (Icc a 0):=by
     have E:ContinuousOn (fun x=>f x*deriv w (f x)-1/2) (Icc a 0):=
       ((continuous_const.mul Real.continuous_exp).continuousOn.mul
         (wc.comp (continuous_const.mul Real.continuous_exp).continuousOn fm)).sub continuousOn_const
-    exact E.congr fun x hx=>(dh x hx).symm
+    exact E.congr fun x hx=>dh x hx
   have χC:ContinuousOn (deriv χ) (Icc a 0):=
     (χs.continuous_deriv (by simp)).continuousOn
   let A₀:=fun x=>((deriv h x)^2+deriv h x)*χ x^2
@@ -136,8 +138,10 @@ theorem logarithmic_index_change {V:ℝ→ℝ}{D d a:ℝ}(d0:0<d)(dD:d<D)(a0:a<0
     apply intervalIntegral.integral_congr;intro x hx;dsimp [A₀,B₀];ring
   have E₂:(∫x in a..(0:ℝ),(deriv χ x+χ x/2)^2)=
       (∫x in a..(0:ℝ),C₀ x)+(∫x in a..(0:ℝ),B₀ x)+(∫x in a..(0:ℝ),X₀ x):=by
-    rw [←intervalIntegral.integral_add (CC.intervalIntegrable_of_Icc a0.le) (BC.intervalIntegrable_of_Icc a0.le),
-      ←intervalIntegral.integral_add ((CC.add BC).intervalIntegrable_of_Icc a0.le) (XC.intervalIntegrable_of_Icc a0.le)]
+    rw [←intervalIntegral.integral_add (CC.intervalIntegrable_of_Icc a0.le) (BC.intervalIntegrable_of_Icc a0.le)]
+    change (∫x in a..(0:ℝ),(deriv χ x+χ x/2)^2)=
+      (∫x in a..(0:ℝ),(C₀+B₀) x)+(∫x in a..(0:ℝ),X₀ x)
+    rw [←intervalIntegral.integral_add ((CC.add BC).intervalIntegrable_of_Icc a0.le) (XC.intervalIntegrable_of_Icc a0.le)]
     apply intervalIntegral.integral_congr;intro x hx;dsimp [C₀,B₀,X₀];ring
   rw [E₁,E₂,XZ,add_zero] at I
   exact le_of_add_le_add_right I

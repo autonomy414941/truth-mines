@@ -79,8 +79,9 @@ theorem direction_metric_dot {μ : ℝ}(hm:μ≠0){F:Fields}{q T:OrbitPlane}
     directional_components (rotateTangent μ T) f,directional_components (rotateTangent μ T) g]
   simp only [rotateTangent]
   unfold conformalDot dxConformal dyConformal
-  change _=(μ⁻¹*orbitD 0 f q*(μ⁻¹*orbitD 0 g q)+orbitD 1 f q*orbitD 1 g q)/areaScale F q
-  field_simp [hm,(Real.exp_pos _).ne']
+  change _=(μ⁻¹^2*(orbitD 0 f q*orbitD 0 g q)+orbitD 1 f q*orbitD 1 g q)/areaScale F q
+  have harea:areaScale F q≠0 := (Real.exp_pos _).ne'
+  field_simp [hm,harea]
   linear_combination (orbitD 0 f q*orbitD 0 g q+μ^2*orbitD 1 f q*orbitD 1 g q)*e
 
 private theorem direction2_trace {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}

@@ -20,28 +20,22 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
 
-theorem rectangular_regular_geodesic {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
-    {F:Fields}{I:Set ℝ}(hI:IsOpen I){γ:ℝ→Plane}
+theorem rectangular_local_radial_data {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
+    {F:Fields}
     (hF:ContinuousOn (completionDensity F) (Icc a b×ˢIcc c d))
     (kreg:ContDiffOn ℝ ∞ F.k ((univ:Set ℝ)×ˢIoo c d))
     (pos:∀z∈Icc a b×ˢIoo c d,0<F.axial z)
     (left:∀x y:ℝ,y∈Ioo c d→F.k (2*a-x,y)=F.k (x,y))
     (right:∀x y:ℝ,y∈Ioo c d→F.k (2*b-x,y)=F.k (x,y))
-    (img:MapsTo γ I (Icc a b×ˢIcc c d))
-    (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F (Icc a b×ˢIcc c d) (γ s) (γ t)=|s-t|)
-    {t:ℝ}(ht:t∈I)(yreg:(γ t).2∈Ioo c d):
-    ContDiffAt ℝ ∞ γ t ∧
-      areaMetric μ F (γ t) (deriv γ t) (deriv γ t)=1 ∧
-      HasDerivAt (deriv γ)
-        (-(2*directional (deriv γ t) F.k (γ t))•deriv γ t+
-          (μ^2*(deriv γ t).1^2+(deriv γ t).2^2)•
-          (μ⁻¹^2*orbitD 0 F.k (γ t),orbitD 1 F.k (γ t))) t := by
+    {p:Plane}(pD:p∈Icc a b×ˢIcc c d)(yreg:p.2∈Ioo c d):
+    let D:=Icc a b×ˢIcc c d
+    ∃(k:Plane→ℝ)(hk:ContDiff ℝ ∞ k)(O:Set Plane),
+      IsOpen O∧p∈O∧EqOn k F.k O∧(∀q∈O∩D,0<F.axial q)∧
+      (∀q∈O∩D,HasLocalRadialDistance hm.ne' hk F D q) := by
   let D:=Icc a b×ˢIcc c d
   let Ω:=(univ:Set ℝ)×ˢIoo c d
-  let p:=γ t
   have oΩ:IsOpen Ω:=isOpen_univ.prod isOpen_Ioo
   have pΩ:p∈Ω:=⟨mem_univ _,yreg⟩
-  have pD:p∈D:=img ht
   obtain ⟨k,hk,same⟩:=local_smooth_extension oΩ kreg pΩ
   obtain ⟨r,r0,rb⟩:=Metric.mem_nhds_iff.mp (inter_mem (oΩ.mem_nhds pΩ) same)
   let O:=ball p r
@@ -101,8 +95,27 @@ theorem rectangular_regular_geodesic {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
         have WD:W⊆D:=fun z hz=>⟨Ioo_subset_Icc_self hz.2.1,Ioo_subset_Icc_self hz.2.2⟩
         exact local_radial_interior hm hk hD hK hF Wo qW WD
           (fun z hz=>positive z ⟨hz.1,WD hz⟩) (fun z hz=>eq hz.1)
-  obtain ⟨N⟩:=exists_conformalNormalChart hm.ne' k hk p
-  exact N.isometric_path_regular_acceleration hm hD hK hF oO ⟨pO,pD⟩ positive eq localDist
-    hI img isom ht rfl
+  exact ⟨k,hk,O,oO,pO,eq,positive,localDist⟩
+
+theorem rectangular_regular_geodesic {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
+    {F:Fields}{I:Set ℝ}(hI:IsOpen I){γ:ℝ→Plane}
+    (hF:ContinuousOn (completionDensity F) (Icc a b×ˢIcc c d))
+    (kreg:ContDiffOn ℝ ∞ F.k ((univ:Set ℝ)×ˢIoo c d))
+    (pos:∀z∈Icc a b×ˢIoo c d,0<F.axial z)
+    (left:∀x y:ℝ,y∈Ioo c d→F.k (2*a-x,y)=F.k (x,y))
+    (right:∀x y:ℝ,y∈Ioo c d→F.k (2*b-x,y)=F.k (x,y))
+    (img:MapsTo γ I (Icc a b×ˢIcc c d))
+    (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F (Icc a b×ˢIcc c d) (γ s) (γ t)=|s-t|)
+    {t:ℝ}(ht:t∈I)(yreg:(γ t).2∈Ioo c d):
+    ContDiffAt ℝ ∞ γ t ∧
+      areaMetric μ F (γ t) (deriv γ t) (deriv γ t)=1 ∧
+      HasDerivAt (deriv γ)
+        (-(2*directional (deriv γ t) F.k (γ t))•deriv γ t+
+          (μ^2*(deriv γ t).1^2+(deriv γ t).2^2)•
+          (μ⁻¹^2*orbitD 0 F.k (γ t),orbitD 1 F.k (γ t))) t := by
+  obtain ⟨k,hk,O,oO,pO,eq,positive,localDist⟩:=rectangular_local_radial_data hm ab cd hF kreg pos left right (img ht) yreg
+  obtain ⟨N⟩:=exists_conformalNormalChart hm.ne' k hk (γ t)
+  exact N.isometric_path_regular_acceleration hm ((convex_Icc a b).prod (convex_Icc c d))
+    (isCompact_Icc.prod isCompact_Icc) hF oO ⟨pO,img ht⟩ positive eq localDist hI img isom ht rfl
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

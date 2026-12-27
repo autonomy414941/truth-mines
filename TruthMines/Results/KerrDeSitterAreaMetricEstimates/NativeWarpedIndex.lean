@@ -85,7 +85,10 @@ theorem actual_warped_index {g:PseudoRiemannianMetric I₀ X}
       -(directional (T t) F.k (q t))•T t+(directional (rotateTangent μ (T t)) F.k (q t))•rotateTangent μ (T t):=
     conformal_acceleration_frame hm.ne' _ _ _
   have transverse:=actual_geodesic_transverse_index hm.ne' hF Oo sub (fun z hz=>(S.positive z hz).2) hk Jo hr inc qs φs img
-    unit (fun t ht=>by rw [←frame t ht];exact acc t ht) GC minim φ0 φr
+    unit (fun t ht=>by
+      change HasDerivAt (deriv q) (-(directional (T t) F.k (q t))•T t+
+        (directional (rotateTangent μ (T t)) F.k (q t))•rotateTangent μ (T t)) t
+      rw [←frame t ht];exact acc t ht) GC minim φ0 φr
   have dQ(t:ℝ)(ht:t∈Icc 0 r):HasDerivAt q (T t) t:=((QT t ht).differentiableAt (by simp)).hasDerivAt
   have dR(t:ℝ)(ht:t∈Icc 0 r):HasDerivAt R (deriv R t) t:=((RC t ht).differentiableAt (by simp)).hasDerivAt
   have dR'(t:ℝ)(ht:t∈Icc 0 r):HasDerivAt (deriv R) (deriv (deriv R) t) t:=
