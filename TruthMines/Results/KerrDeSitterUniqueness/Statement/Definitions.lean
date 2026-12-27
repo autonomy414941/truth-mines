@@ -321,7 +321,9 @@ def SmoothTwoHorizonConformalEinstein
     (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalEqA μ U V a Y p = 0) ∧
     (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, virasoroSym μ U V a Y p = 0) ∧
     (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, virasoroIm μ U V a Y p = 0) ∧
-    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, coulombGaugeEq μ V Y lam p = 0)
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, coulombGaugeEq μ V Y lam p = 0) ∧
+    (∀ x ∈ Icc 0 Real.pi,
+      v₀ (x, 0) = Real.exp (a (x, 0)) ∧ v₀ (x, Real.pi) = Real.exp (a (x, Real.pi)))
 
 /-! ### 3. Area-Metric `G₃ = V² h₂ + ρ² dθ²`, Bakry–Émery `N = 4` Ricci, and Slow-Rotation Definitions -/
 
@@ -416,6 +418,56 @@ def kdsPetrovDriftGpNormSq (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
   (kdsPolarB p * kdsDeltaU Λ a p / kdsSigma a p) *
     (kdsPolarBDeriv Λ a p / (2 * kdsPolarB p * kdsDeltaU Λ a p) -
       2 * a ^ 2 * p.2 / kdsSigma a p) ^ 2
+
+/-! ### 5. All-Spin Dual Routhian Variational Definitions and Static Nariai Witness Fields -/
+
+/-- Half-normalized Routhian constraint `C_{1/2}(k, Ψ) = Δ_μ k + Λ e^{2k - u} + (1/4)(|∇u|_μ² + e^{-2u} |∇Y|_μ²)`
+paired with the Lagrange multiplier `ρ = U V` (`k = a + ln V`, `u = 2 ln V`, `Ψ = (u, Y) ∈ ℍ²`). -/
+def routhianConstraintC
+    (μ Λ : ℝ) (k u Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  conformalLaplacian μ k p +
+    Λ * Real.exp (2 * k p - u p) +
+    (1 / 4) * (conformalDot μ u u p + Real.exp (-(2 * u p)) * conformalDot μ Y Y p)
+
+/-- Euler–Lagrange residual `E_k = -Δ_μ ρ - 2 Λ ρ e^{2k - u}` of `𝓛_ℓ(ρ; k, Ψ)` with respect to `k`. -/
+def routhianELk
+    (μ Λ : ℝ) (ρ k u : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  -conformalLaplacian μ ρ p - 2 * Λ * ρ p * Real.exp (2 * k p - u p)
+
+/-- Euler–Lagrange residual `E_u = (1/2) div_μ(ρ ∇u) + Λ ρ e^{2k - u} + (1/2) ρ e^{-2u} |∇Y|_μ²`
+of `𝓛_ℓ(ρ; k, Ψ)` with respect to `u`. -/
+def routhianELu
+    (μ Λ : ℝ) (ρ k u Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  (1 / 2) * conformalDiv μ ρ u p +
+    Λ * ρ p * Real.exp (2 * k p - u p) +
+    (1 / 2) * ρ p * Real.exp (-(2 * u p)) * conformalDot μ Y Y p
+
+/-- Euler–Lagrange residual `E_Y = (1/2) div_μ(ρ e^{-2u} ∇Y)` of `𝓛_ℓ(ρ; k, Ψ)` with respect to `Y`. -/
+def routhianELY
+    (μ : ℝ) (ρ u Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  (1 / 2) * conformalDiv μ (fun q => ρ q * Real.exp (-(2 * u q))) Y p
+
+/-- Routhian stress-energy quadratic differential
+`𝒬 = ∂_μ(∂_μ ρ) - 2 (∂_μ ρ)(∂_μ k) + (1/2) ρ ((∂_μ u)² + e^{-2u} (∂_μ Y)²)` on `(D_ℓ, γ_μ)`. -/
+def routhianQuadraticDiffQ
+    (μ : ℝ) (ρ k u Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  dzConformal μ (dzConformal μ (fun q => (ρ q : ℂ))) p -
+    2 * dzConformal μ (fun q => (ρ q : ℂ)) p * dzConformal μ (fun q => (k q : ℂ)) p +
+    (1 / 2 : ℂ) * (ρ p : ℂ) *
+      ((dzConformal μ (fun q => (u q : ℂ)) p) ^ 2 +
+        (Real.exp (-(2 * u p)) : ℂ) * (dzConformal μ (fun q => (Y q : ℂ)) p) ^ 2)
+
+/-- Static Nariai (`dS₂ × S²`, `Ric(g) = Λ g`) lapse field `U(x, y) = Λ^{-1/2} sin x` on `[0, π]²`. -/
+def staticNariaiU (Λ : ℝ) (p : OrbitPlane) : ℝ :=
+  (Real.sqrt Λ)⁻¹ * Real.sin p.1
+
+/-- Static Nariai (`dS₂ × S²`, `Ric(g) = Λ g`) axial radius `V(x, y) = Λ^{-1/2} sin y` on `[0, π]²`. -/
+def staticNariaiV (Λ : ℝ) (p : OrbitPlane) : ℝ :=
+  (Real.sqrt Λ)⁻¹ * Real.sin p.2
+
+/-- Static Nariai (`dS₂ × S²`, `Ric(g) = Λ g`) conformal factor `a(x, y) = -(1/2) ln Λ` (`e^{2a} = Λ⁻¹`). -/
+def staticNariaiA (Λ : ℝ) (_p : OrbitPlane) : ℝ :=
+  -(1 / 2) * Real.log Λ
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end

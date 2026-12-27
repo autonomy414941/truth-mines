@@ -2367,7 +2367,7 @@ theorem smoothTwoHorizon_virasoro_zerothLaw_and_axisRatio
     hO, hSub, hu₀3, hv₀3, ha3, hlam₀3, hjx₀1, hjy₀1, _hY3,
     hu₀_posD, hv₀_posD, hU_eq, hV_eq, hlam_eq, hYx_eq, hYy_eq,
     ha_nx, ha_ny, hv₀_nx, hu₀_ny,
-    _heqV, _heqU, _heqY, _heqA, _hvirS, hvirI, _hCoul⟩
+    _heqV, _heqU, _heqY, _heqA, _hvirS, hvirI, _hCoul, _hAxis2pi⟩
   let Ω_pos : Set OrbitPlane := interior {q ∈ Ω | 0 < u₀ q ∧ 0 < v₀ q}
   have hO_pos : IsOpen Ω_pos := isOpen_interior
   have hPos_sub : Ω_pos ⊆ Ω := fun q hq => ( interior_subset hq ).1
@@ -2580,7 +2580,7 @@ theorem smoothTwoHorizon_gaussBonnet_weyl_integral_and_nonvanishing
     hO, hSub, hu₀3, hv₀3, ha3, _hlam₀3, _hjx₀1, _hjy₀1, hY3,
     hu₀_posD, hv₀_posD, hU_eq, hV_eq, _hlam_eq, _hYx_eq, _hYy_eq,
     ha_nx, ha_ny, _hv₀_nx, _hu₀_ny,
-    _heqV, _heqU, _heqY, heqA, _hvirS, _hvirI, _hCoul⟩
+    _heqV, _heqU, _heqY, heqA, _hvirS, _hvirI, _hCoul, _hAxis2pi⟩
   rcases uv_factorized_derivatives_on_open hO hu₀3 hv₀3 hU_eq hV_eq with ⟨hU3, hV3, _⟩
   let H : OrbitPlane → ℝ := fun q => (Λ / 3) * Real.exp (2 * a q) + conformalLaplacian μ a q
   have ha2 : ContDiffOn ℝ 2 a Ω := ha3.of_le (by norm_num)
@@ -3816,7 +3816,7 @@ theorem smoothTwoHorizon_omega_coercive_petrovTypeD
   rcases (smoothTwoHorizon_gaussBonnet_weyl_integral_and_nonvanishing hS).2.2 with
     ⟨p₀, hp₀, _, hEp₀_ne⟩
   rcases hS with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-    heqV, heqU, heqY, heqA, hvirS, hvirI, hCoul⟩
+    heqV, heqU, heqY, heqA, hvirS, hvirI, hCoul, _⟩
   have hSys := einstein_implies_full_frame_defect_and_bochner_system hμ hO_S
     hU3 hV3 ha3 hY3 hlam3
     (fun p hp => (hPos p hp).1.ne') (fun p hp => (hPos p hp).2.1.ne')
@@ -4043,7 +4043,7 @@ theorem smoothTwoHorizon_fourCurrent_petrovTypeD
   rcases (smoothTwoHorizon_gaussBonnet_weyl_integral_and_nonvanishing hS).2.2 with
     ⟨p₀, hp₀, _, hEp₀_ne⟩
   rcases hS with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-    heqV, heqU, heqY, heqA, hvirS, hvirI, hCoul⟩
+    heqV, heqU, heqY, heqA, hvirS, hvirI, hCoul, _⟩
   have hSys := einstein_implies_full_frame_defect_and_bochner_system hμ hO_S
     hU3 hV3 ha3 hY3 hlam3
     (fun p hp => (hPos p hp).1.ne') (fun p hp => (hPos p hp).2.1.ne')
