@@ -31,6 +31,7 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Algebra.Module.Projective
@@ -12652,6 +12653,1261 @@ private theorem d5ParamPositiveAxis_twisted_exact {U:Set P} (hU:IsOpen U)
         ((d5AxisSynth_smooth d (r.val:ℤ) (g r) 0 0).continuous.comp (continuous_id.prodMk continuous_const))
 
 end GenuineParametricPositiveResolution
+
+section IndexedParameterDecay
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+/-- Uniform rapid decay in the actual Fourier mode, with the other
+vertical direction remaining unrestricted and periodic. -/
+private def d5UniformIndexedWeighted (U:Set P) (f:ℤ→P×ℝ→ℂ) : Prop :=
+  ∀ K:Set P,IsCompact K→K⊆U→∀ n:ℕ,∃ C:ℝ,0≤C ∧
+    ∀ k:ℤ,∀ p∈K,∀ y:ℝ,(1+|(k:ℝ)|)^n*‖f k (p,y)‖≤C
+
+private def d5IndexedSchwartzClass (U:Set P) (f:ℤ→P×ℝ→ℂ) : Prop :=
+  (∀ k,d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (f k)) ∧
+  ∀ m:ℕ,d5UniformIndexedWeighted U (fun k q=>iteratedDeriv m (fun y=>f k (q.1,y)) q.2)
+
+private theorem d5UniformIndexed_parameterDerivative {U:Set P}
+    (hU:IsOpen U) {f:ℤ→P×ℝ→ℂ}
+    (hf:∀ k,d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (f k))
+    (h:d5UniformIndexedWeighted U f) (K:Set P) (hK:IsCompact K) (hKU:K⊆U) (n:ℕ) :
+    ∃ C:ℝ,0≤C ∧ ∀ k:ℤ,∀ p∈K,∀ x:ℝ,∀ u:P,‖u‖≤1 →
+      (1+|(k:ℝ)|)^n*‖fderiv ℝ (f k) (p,x) (u,0)‖≤C := by
+  obtain ⟨R,hR,hRU⟩:=hK.exists_cthickening_subset_open hU hKU
+  let K':=Metric.cthickening R K
+  obtain ⟨C,hC,hB⟩:=h K' (hK.cthickening (r:=R)) hRU n
+  refine ⟨C/R,by positivity,fun k p hp x u hu=>?_⟩
+  let E:=fun v:ℂ=>f k (p+v • u,x)
+  have hmem (v:ℂ) (hv:v∈Metric.closedBall (0:ℂ) R) : p+v • u∈K' := by
+    apply Metric.closedBall_subset_cthickening hp
+    rw [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_left,norm_smul]
+    have h := Metric.mem_closedBall.mp hv
+    rw [dist_zero_right] at h
+    calc
+      _ ≤ ‖v‖*1:=mul_le_mul_of_nonneg_left hu (norm_nonneg _)
+      _ ≤ R := by simpa using h
+  have hD (v:ℂ) (hv:v∈Metric.closedBall (0:ℂ) R) : DifferentiableAt ℂ E v := by
+    have hx : (p+v • u,x)∈U×ˢ(Set.univ:Set ℝ) := ⟨hRU (hmem v hv),Set.mem_univ _⟩
+    have hh:=d5CR_parameter_differentiable (hU.prod isOpen_univ) (hf k) hx
+    have hc : DifferentiableAt ℂ (fun z:ℂ=>p+z • u) v :=
+      (differentiableAt_const _).add ((differentiableAt_id).smul_const u)
+    change DifferentiableAt ℂ ((fun q:P=>f k (q,x)) ∘ (fun y:ℂ=>p+y • u)) v
+    exact hh.comp v hc
+  have hE : DiffContOnCl ℂ E (Metric.ball 0 R) := by
+    refine ⟨fun v hv=>(hD v (Metric.ball_subset_closedBall hv)).differentiableWithinAt,?_⟩
+    exact fun v hv=>(hD v (Metric.closure_ball_subset_closedBall hv)).continuousAt.continuousWithinAt
+  have hC' (v:ℂ) (hv:v∈Metric.sphere 0 R) : ‖E v‖≤C/(1+|(k:ℝ)|)^n := by
+    apply (le_div_iff₀ (by positivity)).mpr
+    unfold E
+    rw [mul_comm]
+    exact hB k _ (hmem v (Metric.sphere_subset_closedBall hv)) x
+  have hest := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hR hE hC'
+  let A:ℂ→L[ℂ]P := (ContinuousLinearMap.id ℂ ℂ).smulRight u
+  have hA : HasFDerivAt (fun v:ℂ=>p+v • u) A 0 := by
+    have hh := (A.hasFDerivAt (x:=(0:ℂ))).const_add p
+    simpa [A,ContinuousLinearMap.smulRight_apply] using hh
+  have hG : HasFDerivAt (fun v:ℂ=>(p+v • u,x))
+      ((A.restrictScalars ℝ).prod 0) (0:ℂ) :=
+    (hA.restrictScalars ℝ).prodMk (hasFDerivAt_const x 0)
+  have hfx : (p,x)∈U×ˢ(Set.univ:Set ℝ) := ⟨hKU hp,Set.mem_univ _⟩
+  have hh := (((hf k).1.contDiffAt ((hU.prod isOpen_univ).mem_nhds hfx)).differentiableAt (by simp)).hasFDerivAt
+  have hRreal : HasFDerivAt E ((fderiv ℝ (f k) (p,x)).comp ((A.restrictScalars ℝ).prod 0)) 0 := by
+    have hG0:(p+(0:ℂ) • u,x)=(p,x) := by simp
+    have hd:HasFDerivAt (f k) (fderiv ℝ (f k) (p,x)) (p+(0:ℂ) • u,x) := by simpa only [hG0] using hh
+    exact hd.comp 0 hG
+  have hE0:=hD 0 (Metric.mem_closedBall_self hR.le)
+  have he:=hRreal.fderiv.symm.trans (hE0.fderiv_restrictScalars ℝ)
+  have heVal:=congrArg (fun L:ℂ→L[ℝ]ℂ=>L 1) he
+  have heq : fderiv ℝ (f k) (p,x) (u,0)=deriv E 0 := by
+    change fderiv ℝ (f k) (p,x) ((A.restrictScalars ℝ) 1,0)=deriv E 0 at heVal
+    rw [show (A.restrictScalars ℝ) 1=u by simp [A,ContinuousLinearMap.smulRight_apply]] at heVal
+    exact heVal
+  rw [heq]
+  calc
+    _ ≤ (1+|(k:ℝ)|)^n*(C/(1+|(k:ℝ)|)^n/R) :=
+      mul_le_mul_of_nonneg_left hest (by positivity)
+    _ = C/R := by field_simp
+
+private theorem d5IndexedSchwartz_parameterD {U:Set P} (hU:IsOpen U)
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f) (u:P) :
+    d5IndexedSchwartzClass U (fun k=>d5Directional (u,0) (f k)) := by
+  have hD (k:ℤ):d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (d5Directional (u,0) (f k)):=
+    d5CR_constDir (hU.prod isOpen_univ) (hf.1 k) (u,0)
+  refine ⟨hD,?_⟩
+  intro m K hK hKU n
+  have hfm : d5UniformIndexedWeighted U (fun k=>d5VertIter m (f k)) := by
+    intro K' hK' hKU' n'
+    obtain ⟨C,hC,h⟩:=hf.2 m K' hK' hKU' n'
+    refine ⟨C,hC,fun k p hp x=>?_⟩
+    change (1+|(k:ℝ)|)^n'*‖d5VertIter m (f k) (p,x)‖≤C
+    rw [d5VertIter_eq hU (hf.1 k) m (hKU' hp)]
+    exact h k p hp x
+  obtain ⟨C,hC,h⟩:=d5UniformIndexed_parameterDerivative hU
+    (fun k=>d5VertIter_cr hU (hf.1 k) m) hfm K hK hKU n
+  let R:=1+‖u‖
+  let u':P:=R⁻¹ • u
+  have hR:0<R := by dsimp [R]; positivity
+  have hunit:‖u'‖≤1 := by
+    rw [show ‖u'‖=R⁻¹*‖u‖ by rw [show u'=R⁻¹ • u from rfl,norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr hR.le)]]
+    rw [←div_eq_inv_mul,div_le_one hR]
+    dsimp [R]
+    linarith
+  have hscale : (u,(0:ℝ))=R • (u',0) := by
+    apply Prod.ext
+    · simp [u',smul_smul,ne_of_gt hR]
+    · simp
+  refine ⟨R*C,by positivity,fun k p hp x=>?_⟩
+  have hq:(p,x)∈U×ˢ(Set.univ:Set ℝ) := ⟨hKU hp,Set.mem_univ _⟩
+  change (1+|(k:ℝ)|)^n*‖iteratedDeriv m (fun y=>d5Directional (u,0) (f k) (p,y)) x‖≤_
+  have hh:=d5VertIter_eq hU (hD k) m (hKU hp) x
+  rw [←hh,d5VertIter_comm hU (hf.1 k) m (u,0) hq]
+  unfold d5Directional
+  rw [hscale,map_smul,norm_smul,Real.norm_of_nonneg hR.le]
+  calc
+    _ = R*((1+|(k:ℝ)|)^n*‖fderiv ℝ (d5VertIter m (f k)) (p,x) (u',0)‖) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (h k p hp x u' hunit) hR.le
+
+end IndexedParameterDecay
+
+section FlatParametricFourierInput
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+/-- The whole Fourier coefficient family of a doubly periodic function
+has locally uniform rapid decay in its first mode, in every vertical
+derivative. -/
+private theorem d5FlatInput_indexedSchwartz {U:Set P} (hU:IsOpen U)
+    {f:P×(ℝ×ℝ)→ℂ} (hf:d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) f)
+    (ha:∀ p∈U,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    d5IndexedSchwartzClass U (d5ParamAxisCoeff f) := by
+  refine ⟨fun k=>d5ParamAxisCoeff_cr hU hf k,?_⟩
+  intro r K hK hKU n
+  have hF:=d5FamilyAxisDN_cr hU hf (0,1) r
+  have hP (p:P) (hp:p∈U) : ∀ x y,
+      d5FamilyAxisDN (0,1) f r (p,(x+1,y))=d5FamilyAxisDN (0,1) f r (p,(x,y)) := by
+    intro x y
+    have h:=d5FamilyAxisDY_slice hU hf r hp
+    exact (congrFun h (x+1,y)).trans
+      (((d5AxisDyN_automorphy (d5CR_slice_smooth hf hp) (ha p hp) r).1 x y).trans
+        (congrFun h (x,y)).symm)
+  obtain ⟨C,hC,h⟩:=d5ParamAxisCoeff_rapid hU hF hP n hK hKU
+  refine ⟨C,hC,fun k p hp y=>?_⟩
+  change (1+|(k:ℝ)|)^n*‖iteratedDeriv r (d5AxisCoeff (fun v=>f (p,v)) k) y‖≤_
+  rw [d5AxisCoeff_dyN (d5CR_slice_smooth hf (hKU hp))]
+  let a:ℤ:=⌊y⌋
+  let u:ℝ:=y-(a:ℝ)
+  have hu:u∈Set.Icc (0:ℝ) 1:=⟨sub_nonneg.mpr (Int.floor_le y),by
+    have hfloor:=Int.lt_floor_add_one y
+    change y-(⌊y⌋:ℝ)≤1
+    linarith⟩
+  have hy:y=u+(a:ℝ):=by dsimp [u]; ring
+  have hper := d5AxisCoeff_shift_int (d5AxisDyN_automorphy
+    (d5CR_slice_smooth hf (hKU hp)) (ha p (hKU hp)) r) k a u
+  rw [←hy,mul_zero,add_zero] at hper
+  rw [hper]
+  have hh:=h p hp k u hu
+  change (1+|(k:ℝ)|)^n*‖d5AxisCoeff (fun v=>d5FamilyAxisDN (0,1) f r (p,v)) k u‖≤C at hh
+  rw [d5FamilyAxisDY_slice hU hf r (hKU hp)] at hh
+  exact hh
+
+omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatInput_periodic {U:Set P} {f:P×(ℝ×ℝ)→ℂ}
+    (ha:∀ p∈U,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    ∀ k:ℤ,∀ p∈U,∀ y:ℝ,d5ParamAxisCoeff f k (p,y+1)=d5ParamAxisCoeff f k (p,y) := by
+  intro k p hp y
+  exact (d5AxisCoeff_shift (ha p hp) k y).trans (by simp [d5ParamAxisCoeff])
+
+end FlatParametricFourierInput
+
+section FlatPeriodicConvolution
+
+open MeasureTheory intervalIntegral
+
+private def d5PeriodicConvolution (e:ℝ) (K f:ℝ→ℂ) (y:ℝ) : ℂ :=
+  (e:ℂ)*∫ t in (0:ℝ)..1,K t*f (y-e*t)
+
+private theorem d5PeriodicConvolution_smooth (e:ℝ) {K f:ℝ→ℂ}
+    (hK:ContDiff ℝ ∞ K) (hf:ContDiff ℝ ∞ f) :
+    ContDiff ℝ ∞ (d5PeriodicConvolution e K f) := by
+  rw [←contDiffOn_univ]
+  unfold d5PeriodicConvolution
+  apply contDiffOn_const.mul
+  apply d5CompactParameter_smooth (a:=0) (b:=1)
+    (f:=fun q:ℝ×ℝ=>K q.2*f (q.1-e*q.2)) (by norm_num)
+    isOpen_univ isOpen_univ (Set.subset_univ _)
+  exact ((hK.comp contDiff_snd).mul
+    (hf.comp (contDiff_fst.sub (contDiff_const.mul contDiff_snd)))).contDiffOn
+
+private theorem d5PeriodicConvolution_deriv (e:ℝ) {K f:ℝ→ℂ}
+    (hK:ContDiff ℝ ∞ K) (hf:ContDiff ℝ ∞ f) (y:ℝ) :
+    deriv (d5PeriodicConvolution e K f) y=d5PeriodicConvolution e K (deriv f) y := by
+  let F:=fun q:ℝ×ℝ=>K q.2*f (q.1-e*q.2)
+  have hF:ContDiff ℝ ∞ F:=
+    (hK.comp contDiff_snd).mul (hf.comp (contDiff_fst.sub (contDiff_const.mul contDiff_snd)))
+  let D := d5PartialIntegralDeriv F
+  have hD : ContDiffOn ℝ ∞ D ((Set.univ:Set ℝ)×ˢ(Set.univ:Set ℝ)) :=
+    d5PartialIntegralDeriv_smooth isOpen_univ isOpen_univ hF.contDiffOn
+  have hi : IntervalIntegrable (fun t:ℝ=>D (y,t)) volume 0 1:=by
+    apply ContinuousOn.intervalIntegrable_of_Icc (by norm_num)
+    exact hD.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun t ht=>⟨Set.mem_univ _,Set.mem_univ _⟩)
+  have hder := d5CompactParameter_hasFDerivAt (S:=(Set.univ:Set ℝ)) (A:=(Set.univ:Set ℝ))
+    (a:=0) (b:=1) (by norm_num) isOpen_univ isOpen_univ (Set.subset_univ _) hF.contDiffOn
+    (Set.mem_univ y)
+  have h0:HasDerivAt (d5PeriodicConvolution e K f) ((e:ℂ)*(∫ t in (0:ℝ)..1,D (y,t)) 1) y:=
+    hder.hasDerivAt.const_mul _
+  rw [h0.deriv,d5PeriodicConvolution]
+  have he := ((ContinuousLinearMap.apply ℝ ℂ (1:ℝ)).intervalIntegral_comp_comm hi).symm
+  change (∫ t in (0:ℝ)..1,D (y,t)) 1=∫ t in (0:ℝ)..1,D (y,t) 1 at he
+  rw [he]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  have h1 : HasDerivAt (fun x:ℝ=>F (x,t)) (D (y,t) 1) y := by
+    exact (((hF.differentiable (by simp) (y,t)).hasFDerivAt.comp y
+      (hasFDerivAt_prodMk_left y t))).hasDerivAt
+  have h2 : HasDerivAt (fun x:ℝ=>F (x,t)) (K t*deriv f (y-e*t)) y := by
+    have hh:=((hf.differentiable (by simp) (y-e*t)).hasDerivAt.scomp y
+        ((hasDerivAt_id y).sub_const (e*t))).const_mul (K t)
+    simpa [F,Function.comp_def,Complex.real_smul] using hh
+  exact h1.unique h2
+
+private theorem d5IteratedDeriv_smooth {f:ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (m:ℕ) :
+    ContDiff ℝ ∞ (iteratedDeriv m f) := by
+  induction m with
+  | zero=>exact hf
+  | succ m ih=>rw [iteratedDeriv_succ]; exact ContDiff.deriv' (n:=∞) (by simpa using ih)
+
+private theorem d5PeriodicConvolution_derivN (e:ℝ) {K f:ℝ→ℂ}
+    (hK:ContDiff ℝ ∞ K) (hf:ContDiff ℝ ∞ f) (m:ℕ) :
+    iteratedDeriv m (d5PeriodicConvolution e K f)=
+      d5PeriodicConvolution e K (iteratedDeriv m f) := by
+  induction m with
+  | zero=>rfl
+  | succ m ih=>
+    rw [iteratedDeriv_succ,ih,iteratedDeriv_succ]
+    funext y
+    exact d5PeriodicConvolution_deriv e hK (d5IteratedDeriv_smooth hf m) y
+
+private theorem d5PeriodicConvolution_periodic (e:ℝ) (K:ℝ→ℂ) {f:ℝ→ℂ}
+    (hf:Function.Periodic f 1) : Function.Periodic (d5PeriodicConvolution e K f) 1 := by
+  intro y
+  unfold d5PeriodicConvolution
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  change K t*f (y+1-e*t)=K t*f (y-e*t)
+  rw [show y+1-e*t=y-e*t+1 by ring,hf]
+
+private theorem d5PeriodicConvolution_ode (e:ℝ) (he:e=1∨e= -1) (a c:ℂ)
+    {K f:ℝ→ℂ} (hK:ContDiff ℝ ∞ K) (hf:ContDiff ℝ ∞ f)
+    (hper:Function.Periodic f 1) (hKbd:K 0-K 1=1)
+    (hKode:∀ t,deriv K t+(e:ℂ)*a*K t=c) (y:ℝ) :
+    deriv (d5PeriodicConvolution e K f) y+a*d5PeriodicConvolution e K f y=
+      f y+c*(∫ t in (0:ℝ)..1,f t) := by
+  let v:=fun t:ℝ=>f (y-e*t)
+  let v':=fun t:ℝ=>-(e:ℂ)*deriv f (y-e*t)
+  have hvc:ContDiff ℝ ∞ v:=hf.comp (contDiff_const.sub (contDiff_const.mul contDiff_id))
+  have hv' (t:ℝ):HasDerivAt v (v' t) t := by
+    have hh : HasDerivAt (fun t:ℝ=>y-e*t) (-e) t:=
+      (hasDerivAt_const_mul (x:=t) e).const_sub y
+    simpa [v,v',Function.comp_def,Complex.real_smul,mul_comm] using
+      ((hf.differentiable (by simp) (y-e*t)).hasDerivAt.scomp t hh)
+  have hvc':Continuous v':=continuous_const.mul ((hf.continuous_deriv (by simp)).comp
+    (continuous_const.sub (continuous_const.mul continuous_id)))
+  have hKc':Continuous (deriv K):=hK.continuous_deriv (by simp)
+  have hIB:=intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+    hK.continuous.continuousOn hvc.continuous.continuousOn
+    (fun t _=>(hK.differentiable (by simp) t).hasDerivAt) (fun t _=>hv' t)
+    (hKc'.intervalIntegrable 0 1) (hvc'.intervalIntegrable 0 1)
+  have hV0:v 0=f y:=by simp [v]
+  have hV1:v 1=f y:=by
+    rcases he with rfl|rfl
+    · simpa [v] using (hper (y-1)).symm
+    · simpa [v] using hper y
+  have hIV:(∫ t in (0:ℝ)..1,v t)=∫ t in (0:ℝ)..1,f t := by
+    rcases he with rfl|rfl
+    · simp only [v,one_mul]
+      rw [intervalIntegral.integral_comp_sub_left]
+      simpa using hper.intervalIntegral_add_eq (y-1) 0
+    · simp only [v,neg_one_mul,sub_neg_eq_add]
+      simp only [add_comm y]
+      rw [intervalIntegral.integral_comp_add_right]
+      simpa [add_comm] using hper.intervalIntegral_add_eq y 0
+  have hleft : (∫ t in (0:ℝ)..1,K t*v' t)=
+      -((e:ℂ)*(∫ t in (0:ℝ)..1,K t*deriv f (y-e*t))) := by
+    rw [←neg_mul,←intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    simp [v']
+    ring
+  rw [hleft,hV0,hV1] at hIB
+  have hsum : (∫ t in (0:ℝ)..1,deriv K t*v t)+
+      a*((e:ℂ)*(∫ t in (0:ℝ)..1,K t*v t)) =
+      c*(∫ t in (0:ℝ)..1,v t) := by
+    rw [←mul_assoc,←intervalIntegral.integral_const_mul,←intervalIntegral.integral_const_mul,
+      ←intervalIntegral.integral_add]
+    · apply intervalIntegral.integral_congr
+      intro t ht
+      change deriv K t*v t+a*(e:ℂ)*(K t*v t)=c*v t
+      calc
+        _=(deriv K t+(e:ℂ)*a*K t)*v t:=by ring
+        _=_:=by rw [hKode]
+    · exact (hKc'.mul hvc.continuous).intervalIntegrable 0 1
+    · exact (continuous_const.mul (hK.continuous.mul hvc.continuous)).intervalIntegrable 0 1
+  rw [d5PeriodicConvolution_deriv e hK hf,d5PeriodicConvolution,d5PeriodicConvolution]
+  change _+a*((e:ℂ)*(∫ t in (0:ℝ)..1,K t*v t))=_
+  have hbd := congrArg (fun z:ℂ=>z*f y) hKbd
+  rw [sub_mul,one_mul] at hbd
+  rw [hIV] at hsum
+  linear_combination -hIB+hsum+hbd
+
+end FlatPeriodicConvolution
+
+section FlatModeKernels
+
+open MeasureTheory intervalIntegral
+
+private def d5FlatKernelIntegral (b:ℂ) (t:ℝ) : ℂ :=
+  ∫ s in (0:ℝ)..t,Complex.exp (-b*(s:ℂ))
+
+private theorem d5FlatKernelIntegral_compact (b:ℂ) (t:ℝ) :
+    d5FlatKernelIntegral b t=(t:ℂ)*∫ s in (0:ℝ)..1,Complex.exp (-b*((s*t:ℝ):ℂ)) := by
+  simpa only [d5FlatKernelIntegral,zero_mul,one_mul,Complex.real_smul] using
+    (intervalIntegral.smul_integral_comp_mul_right
+      (a:=0) (b:=1) (fun s:ℝ=>Complex.exp (-b*(s:ℂ))) t).symm
+
+private theorem d5FlatKernelIntegral_deriv (b:ℂ) (t:ℝ) :
+    HasDerivAt (d5FlatKernelIntegral b) (Complex.exp (-b*(t:ℂ))) t := by
+  have hc : Continuous (fun s:ℝ=>Complex.exp (-b*(s:ℂ))):=by fun_prop
+  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 t)
+    hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+
+private theorem d5FlatKernelIntegral_identity (b:ℂ) (t:ℝ) :
+    b*d5FlatKernelIntegral b t=1-Complex.exp (-b*(t:ℂ)) := by
+  have hs (x:ℝ) : HasDerivAt (fun s:ℝ=>Complex.exp (-b*(s:ℂ)))
+      (-b*Complex.exp (-b*(x:ℂ))) x:=by
+    have hR:HasDerivAt (fun s:ℝ=>(s:ℂ)) 1 x:=by simpa [id] using (hasDerivAt_id x).ofReal_comp
+    simpa only [mul_one,mul_comm] using (hR.const_mul (-b)).cexp
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (a:=0) (b:=t) (fun x _=>hs x)
+    ((show Continuous (fun x:ℝ=>-b*Complex.exp (-b*(x:ℂ))) by fun_prop).intervalIntegrable 0 t)
+  rw [intervalIntegral.integral_const_mul] at h
+  simp only [Complex.ofReal_zero,mul_zero,Complex.exp_zero] at h
+  unfold d5FlatKernelIntegral
+  linear_combination -h
+
+private theorem d5FlatKernelIntegral_1_ne {b:ℂ} (hb:|b.im|<2*Real.pi) :
+    d5FlatKernelIntegral b 1≠0 := by
+  intro h
+  by_cases hz:b=0
+  · subst b
+    simp [d5FlatKernelIntegral] at h
+  have hh:=d5FlatKernelIntegral_identity b 1
+  rw [h,mul_zero,Complex.ofReal_one,mul_one] at hh
+  obtain ⟨n,hn⟩:=Complex.exp_eq_one_iff.mp (sub_eq_zero.mp hh.symm).symm
+  have hi : -b.im=(n:ℝ)*(2*Real.pi) := by
+    have hh:=congrArg Complex.im hn
+    simpa [Complex.mul_im,Complex.mul_re] using hh
+  have hn0:n=0:=by
+    by_contra hn0
+    have hn1:1≤|(n:ℝ)|:=by
+      rcases le_total 0 n with hpos|hneg
+      · rw [abs_of_nonneg (by exact_mod_cast hpos)]
+        exact_mod_cast (show 1≤n by omega)
+      · rw [abs_of_nonpos (by exact_mod_cast hneg)]
+        exact_mod_cast (show 1≤-n by omega)
+    have hab:=congrArg abs hi
+    rw [abs_neg,abs_mul,abs_of_nonneg (by positivity : 0≤2*Real.pi)] at hab
+    nlinarith [mul_nonneg (show 0≤|(n:ℝ)|-1 by linarith) (show 0≤2*Real.pi by positivity)]
+  exact hz (by simpa [hn0] using hn)
+
+private def d5FlatZeroKernel (b:ℂ) (t:ℝ) : ℂ :=
+  -d5FlatKernelIntegral b t/d5FlatKernelIntegral b 1
+
+private theorem d5FlatZeroKernel_deriv (b:ℂ) (t:ℝ) :
+    HasDerivAt (d5FlatZeroKernel b) (-Complex.exp (-b*(t:ℂ))/d5FlatKernelIntegral b 1) t :=
+  (d5FlatKernelIntegral_deriv b t).neg.div_const _
+
+private theorem d5FlatZeroKernel_end (b:ℂ) (hb:d5FlatKernelIntegral b 1≠0) :
+    d5FlatZeroKernel b 0-d5FlatZeroKernel b 1=1 := by
+  have h0:d5FlatKernelIntegral b 0=0:=by simp [d5FlatKernelIntegral]
+  rw [d5FlatZeroKernel,d5FlatZeroKernel,h0,neg_zero,zero_div,neg_div,div_self hb]
+  ring
+
+private theorem d5FlatZeroKernel_ode (b:ℂ) (hb:d5FlatKernelIntegral b 1≠0) (t:ℝ) :
+    deriv (d5FlatZeroKernel b) t+b*d5FlatZeroKernel b t= -1/d5FlatKernelIntegral b 1 := by
+  rw [(d5FlatZeroKernel_deriv b t).deriv,d5FlatZeroKernel]
+  have h:=d5FlatKernelIntegral_identity b t
+  field_simp
+  simp only [neg_mul] at h ⊢
+  linear_combination -h
+
+private def d5FlatNonzeroKernel (a:ℂ) (t:ℝ) : ℂ :=
+  Complex.exp (-a*(t:ℂ))/(1-Complex.exp (-a))
+
+private theorem d5FlatNonzeroKernel_denom {a:ℂ} (ha:0<a.re) :
+    1-Complex.exp (-a)≠0 := by
+  intro h
+  have hh:‖Complex.exp (-a)‖=1:=by rw [←sub_eq_zero.mp h,norm_one]
+  rw [Complex.norm_exp,Complex.neg_re] at hh
+  have hl:=Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha)
+  linarith
+
+private theorem d5FlatNonzeroKernel_deriv (a:ℂ) (t:ℝ) :
+    HasDerivAt (d5FlatNonzeroKernel a) (-a*d5FlatNonzeroKernel a t) t := by
+  have hR:HasDerivAt (fun s:ℝ=>(s:ℂ)) 1 t:=by simpa [id] using (hasDerivAt_id t).ofReal_comp
+  have h:=((hR.const_mul (-a)).cexp).div_const (1-Complex.exp (-a))
+  unfold d5FlatNonzeroKernel
+  convert h using 1
+  simp only [mul_one,mul_div_assoc]
+  ring
+
+private theorem d5FlatNonzeroKernel_end (a:ℂ) (ha:0<a.re) :
+    d5FlatNonzeroKernel a 0-d5FlatNonzeroKernel a 1=1 := by
+  simp only [d5FlatNonzeroKernel,Complex.ofReal_zero,mul_zero,Complex.exp_zero,Complex.ofReal_one,mul_one]
+  rw [←sub_div,div_self (d5FlatNonzeroKernel_denom ha)]
+
+private theorem d5FlatNonzeroKernel_ode (a:ℂ) (t:ℝ) :
+    deriv (d5FlatNonzeroKernel a) t+a*d5FlatNonzeroKernel a t=0 := by
+  rw [(d5FlatNonzeroKernel_deriv a t).deriv]
+  ring
+
+private theorem d5FlatNonzeroKernel_bound {a:ℂ} {δ:ℝ} (hδ:0<δ) (ha:δ≤a.re)
+    {t:ℝ} (ht:0≤t) :
+    ‖d5FlatNonzeroKernel a t‖≤(1-Real.exp (-δ))⁻¹ := by
+  have hden:0<1-Real.exp (-δ):=sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hδ))
+  have hD:1-Real.exp (-δ)≤‖1-Complex.exp (-a)‖ := by
+    have h := norm_sub_norm_le (1:ℂ) (Complex.exp (-a))
+    rw [norm_one,Complex.norm_exp,Complex.neg_re] at h
+    have he:=Real.exp_le_exp.mpr (neg_le_neg ha)
+    linarith
+  have hN:‖Complex.exp (-a*(t:ℂ))‖≤1 := by
+    rw [Complex.norm_exp,Complex.mul_re,Complex.neg_re,Complex.ofReal_re,Complex.ofReal_im,mul_zero,sub_zero]
+    exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
+  unfold d5FlatNonzeroKernel
+  rw [norm_div,←one_div]
+  exact (div_le_div_of_nonneg_right hN (norm_nonneg _)).trans
+    (div_le_div_of_nonneg_left (by norm_num) hden hD)
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private theorem d5FlatKernelIntegral_parameter {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) :
+    d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q=>d5FlatKernelIntegral (b q.1) q.2) := by
+  let H:=fun q:P×(ℝ×ℝ)=>Complex.exp (-b q.1*((q.2.2*q.2.1:ℝ):ℂ))
+  let S:=U×ˢ(Set.univ:Set ℝ)×ˢ(Set.univ:Set ℝ)
+  have hS:IsOpen S:=hU.prod (isOpen_univ.prod isOpen_univ)
+  have hH:d5CRSmooth S H:=by
+    apply d5CR_of_fibers hS
+    · exact ((hb.1.comp contDiffOn_fst (fun q hq=>hq.1)).neg.mul
+        ((Complex.ofRealCLM.contDiff.comp (contDiff_snd.snd.mul contDiff_snd.fst)).contDiffOn)).cexp
+    · intro q hq
+      change DifferentiableAt ℂ (fun p:P=>Complex.exp (-b p*((q.2.2*q.2.1:ℝ):ℂ))) q.1
+      exact (((hb.2 q.1 hq.1).differentiableAt (hU.mem_nhds hq.1)).neg.mul_const _).cexp
+  have hI:=d5CompactParameter_vertical_holomorphic (a:=0) (b:=1) (by norm_num)
+    hU isOpen_univ (Set.subset_univ _) hH
+  have hT:d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q:P×ℝ=>(q.2:ℂ)):=by
+    apply d5CR_of_fibers (hU.prod isOpen_univ) ((Complex.ofRealCLM.contDiff.comp contDiff_snd).contDiffOn)
+    intro q hq
+    change DifferentiableAt ℂ (fun _:P=>(q.2:ℂ)) q.1
+    exact differentiableAt_const _
+  apply d5CR_congr (hU.prod isOpen_univ) (d5CR_mul (hU.prod isOpen_univ) hT hI)
+  intro q hq
+  exact (d5FlatKernelIntegral_compact (b q.1) q.2).symm
+
+private theorem d5FlatKernelA_parameter {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) :
+    d5CoeffSmooth U (fun p=>d5FlatKernelIntegral (b p) 1) := by
+  have h:=d5FlatKernelIntegral_parameter hU hb
+  refine ⟨h.1.comp (contDiff_id.prodMk contDiff_const).contDiffOn (fun p hp=>⟨hp,Set.mem_univ _⟩),
+    fun p hp=>(d5CR_parameter_differentiable (hU.prod isOpen_univ) h
+      (show (p,(1:ℝ))∈U×ˢ(Set.univ:Set ℝ) from ⟨hp,Set.mem_univ _⟩)).differentiableWithinAt⟩
+
+private theorem d5FlatZeroKernel_parameter {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hn:∀ p∈U,d5FlatKernelIntegral (b p) 1≠0) :
+    d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q=>d5FlatZeroKernel (b q.1) q.2) := by
+  have hA:=d5FlatKernelA_parameter hU hb
+  have hAi:d5CoeffSmooth U (fun p=> (d5FlatKernelIntegral (b p) 1)⁻¹):=
+    ⟨hA.1.inv hn,hA.2.inv hn⟩
+  have hI:=d5FlatKernelIntegral_parameter hU hb
+  have hN:=d5CR_neg (hU.prod isOpen_univ) hI
+  simpa only [d5FlatZeroKernel,div_eq_mul_inv] using
+    d5CR_mul (hU.prod isOpen_univ) hN
+      (d5CR_parameter_scalar (V:=ℝ) hU hAi)
+
+omit [FiniteDimensional ℝ P] in
+private theorem d5FlatNonzeroKernel_parameter {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hn:∀ p∈U,0<(b p).re) :
+    d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q=>d5FlatNonzeroKernel (b q.1) q.2) := by
+  let A:=fun p:P=>1-Complex.exp (-(b p))
+  have hA:d5CoeffSmooth U A:=⟨contDiffOn_const.sub hb.1.neg.cexp,
+    (differentiableOn_const _).sub hb.2.neg.cexp⟩
+  have hAn (p:P) (hp:p∈U):A p≠0:=d5FlatNonzeroKernel_denom (hn p hp)
+  have hAi:d5CoeffSmooth U (fun p=> (A p)⁻¹):=⟨hA.1.inv hAn,hA.2.inv hAn⟩
+  have hE:d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q:P×ℝ=>Complex.exp (-b q.1*(q.2:ℂ))) := by
+    apply d5CR_of_fibers (hU.prod isOpen_univ)
+    · exact ((hb.1.comp contDiffOn_fst (fun q hq=>hq.1)).neg.mul
+        (Complex.ofRealCLM.contDiff.comp contDiff_snd).contDiffOn).cexp
+    · intro q hq
+      change DifferentiableAt ℂ (fun p:P=>Complex.exp (-b p*(q.2:ℂ))) q.1
+      exact (((hb.2 q.1 hq.1).differentiableAt (hU.mem_nhds hq.1)).neg.mul_const _).cexp
+  exact d5CR_mul (hU.prod isOpen_univ) hE (d5CR_parameter_scalar (V:=ℝ) hU hAi)
+
+end FlatModeKernels
+
+section FlatParameterConvolution
+
+open MeasureTheory intervalIntegral
+
+private theorem d5PeriodicConvolution_mean (e:ℝ) {K f:ℝ→ℂ}
+    (hK:Continuous K) (hf:Continuous f) (hper:Function.Periodic f 1) :
+    (∫ y in (0:ℝ)..1,d5PeriodicConvolution e K f y)=
+      (e:ℂ)*(∫ t in (0:ℝ)..1,K t)*(∫ y in (0:ℝ)..1,f y) := by
+  let F:=fun y t:ℝ=>K t*f (y-e*t)
+  have hF:Continuous (Function.uncurry F):=(hK.comp continuous_snd).mul
+    (hf.comp (continuous_fst.sub (continuous_const.mul continuous_snd)))
+  have hInt : IntegrableOn (Function.uncurry F) (uIoc 0 1×ˢuIoc 0 1) := by
+    apply (hF.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    exact Set.prod_mono (by rw [uIoc_of_le zero_le_one]; exact Set.Ioc_subset_Icc_self)
+      (by rw [uIoc_of_le zero_le_one]; exact Set.Ioc_subset_Icc_self)
+  simp only [d5PeriodicConvolution]
+  rw [intervalIntegral.integral_const_mul]
+  change (e:ℂ)*(∫ y in (0:ℝ)..1,∫ t in (0:ℝ)..1,F y t)=_
+  rw [intervalIntegral_intervalIntegral_swap hInt,mul_assoc]
+  congr 1
+  rw [←intervalIntegral.integral_mul_const]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  change (∫ y in (0:ℝ)..1,K t*f (y-e*t))=K t*(∫ y in (0:ℝ)..1,f y)
+  rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_comp_sub_right]
+  congr 1
+  simpa [sub_eq_add_neg,add_comm] using hper.intervalIntegral_add_eq (-e*t) 0
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private theorem d5ParamPeriodicConvolution_cr {U:Set P} (hU:IsOpen U) (e:ℝ)
+    {K f:P×ℝ→ℂ} (hK:d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) K)
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) f) :
+    d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (fun q=>d5PeriodicConvolution e
+      (fun t=>K (q.1,t)) (fun y=>f (q.1,y)) q.2) := by
+  let S:=U×ˢ(Set.univ:Set ℝ)×ˢ(Set.univ:Set ℝ)
+  let H:=fun q:P×(ℝ×ℝ)=>K (q.1,q.2.2)*f (q.1,q.2.1-e*q.2.2)
+  have hS:IsOpen S:=hU.prod (isOpen_univ.prod isOpen_univ)
+  have hH:d5CRSmooth S H:=by
+    apply d5CR_of_fibers hS
+    · exact (hK.1.comp (contDiff_fst.prodMk contDiff_snd.snd).contDiffOn
+        (fun q hq=>⟨hq.1,Set.mem_univ _⟩)).mul
+        (hf.1.comp (contDiff_fst.prodMk (contDiff_snd.fst.sub (contDiff_const.mul contDiff_snd.snd))).contDiffOn
+          (fun q hq=>⟨hq.1,Set.mem_univ _⟩))
+    · intro q hq
+      exact (d5CR_parameter_differentiable (hU.prod isOpen_univ) hK
+        (show (q.1,q.2.2)∈U×ˢ(Set.univ:Set ℝ) from ⟨hq.1,Set.mem_univ _⟩)).mul
+        (d5CR_parameter_differentiable (hU.prod isOpen_univ) hf
+          (show (q.1,q.2.1-e*q.2.2)∈U×ˢ(Set.univ:Set ℝ) from ⟨hq.1,Set.mem_univ _⟩))
+  have hI:=d5CompactParameter_vertical_holomorphic (a:=0) (b:=1) (by norm_num)
+    hU isOpen_univ (Set.subset_univ _) hH
+  exact d5CR_mul (hU.prod isOpen_univ) (d5CR_const _ _) hI
+
+private def d5FlatMean (f:P×ℝ→ℂ) (p:P) : ℂ :=∫ y in (0:ℝ)..1,f (p,y)
+
+private theorem d5FlatMean_coeff {U:Set P} (hU:IsOpen U) {f:P×ℝ→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) f) :
+    d5CoeffSmooth U (d5FlatMean f) :=
+  d5CompactParameter_holomorphic (a:=0) (b:=1) (by norm_num) hU isOpen_univ (Set.subset_univ _) hf
+
+private def d5FlatCenteredInput (f:ℤ→P×ℝ→ℂ) (k:ℤ) (q:P×ℝ) : ℂ :=
+  if k=0 then f 0 q-d5FlatMean (f 0) q.1 else f k q
+
+private theorem d5FlatCenteredInput_class {U:Set P} (hU:IsOpen U)
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f) :
+    d5IndexedSchwartzClass U (d5FlatCenteredInput f) := by
+  have hM:=d5FlatMean_coeff hU (hf.1 0)
+  refine ⟨fun k=>?_,?_⟩
+  · by_cases hk:k=0
+    · subst k
+      rw [show d5FlatCenteredInput f 0=(fun q=>f 0 q-d5FlatMean (f 0) q.1) from
+        funext fun q=>by simp [d5FlatCenteredInput]]
+      simpa only [sub_eq_add_neg] using
+        d5CR_add (hU.prod isOpen_univ) (hf.1 0)
+          (d5CR_neg (hU.prod isOpen_univ) (d5CR_parameter_scalar (V:=ℝ) hU hM))
+    · rw [show d5FlatCenteredInput f k=f k from funext fun q=>by simp [d5FlatCenteredInput,hk]]
+      exact hf.1 k
+  intro m L hL hLU n
+  obtain ⟨C,hC,h⟩:=hf.2 m L hL hLU n
+  obtain ⟨C0,hC0,h0⟩:=hf.2 0 L hL hLU 0
+  refine ⟨C+C0,by positivity,fun k p hp y=>?_⟩
+  have hpk:=hLU hp
+  by_cases hk:k=0
+  · subst k
+    change (1+|((0:ℤ):ℝ)|)^n*‖iteratedDeriv m (fun y=>d5FlatCenteredInput f 0 (p,y)) y‖≤_
+    simp only [d5FlatCenteredInput,ite_true,Int.cast_zero,abs_zero,add_zero,one_pow,one_mul]
+    by_cases hm:m=0
+    · subst m
+      simp only [iteratedDeriv_zero]
+      have hh : ‖d5FlatMean (f 0) p‖≤C0:=by
+        unfold d5FlatMean
+        have hbound (x:ℝ) (hx:x∈uIoc 0 1):‖f 0 (p,x)‖≤C0:=by
+          simpa only [pow_zero,one_mul,iteratedDeriv_zero] using h0 0 p hp x
+        simpa using intervalIntegral.norm_integral_le_of_norm_le_const hbound
+      have he : ‖f 0 (p,y)‖≤C:=by simpa using h 0 p hp y
+      exact (norm_sub_le _ _).trans (add_le_add he hh)
+    · rw [iteratedDeriv_fun_sub ((d5CR_slice_smooth (hf.1 0) hpk).contDiffAt.of_le (by simp))
+        contDiffAt_const]
+      simp only [iteratedDeriv_const,ite_eq_right hm,sub_zero]
+      have he:=h 0 p hp y
+      simp only [Int.cast_zero,abs_zero,add_zero,one_pow,one_mul] at he
+      exact he.trans (le_add_of_nonneg_right hC0)
+  · change (1+|(k:ℝ)|)^n*‖iteratedDeriv m (fun y=>d5FlatCenteredInput f k (p,y)) y‖≤_
+    simp only [d5FlatCenteredInput,ite_eq_right hk]
+    exact (h k p hp y).trans (le_add_of_nonneg_right hC0)
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatCenteredInput_meanZero {U:Set P}
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f) {p:P} (hp:p∈U) :
+    d5FlatMean (d5FlatCenteredInput f 0) p=0 := by
+  unfold d5FlatMean
+  simp only [d5FlatCenteredInput,ite_true]
+  rw [intervalIntegral.integral_sub ((d5CR_slice_smooth (hf.1 0) hp).continuous.intervalIntegrable _ _)
+    (intervalIntegrable_const)]
+  simp [d5FlatMean]
+
+omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatCenteredInput_periodic {U:Set P} {f:ℤ→P×ℝ→ℂ}
+    (hf:∀ k,∀ p∈U,Function.Periodic (fun y=>f k (p,y)) 1) :
+    ∀ k,∀ p∈U,Function.Periodic (fun y=>d5FlatCenteredInput f k (p,y)) 1 := by
+  intro k p hp y
+  by_cases hk:k=0
+  · subst k
+    simp only [d5FlatCenteredInput,ite_true,hf 0 p hp y]
+  · simp only [d5FlatCenteredInput,ite_eq_right hk,hf k p hp y]
+
+end FlatParameterConvolution
+
+section FlatModeOperator
+
+open MeasureTheory intervalIntegral
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private def d5FlatModeSign (k:ℤ) : ℝ := if 0≤k then 1 else -1
+
+private theorem d5FlatModeSign_eq (k:ℤ) : d5FlatModeSign k=1∨d5FlatModeSign k= -1 := by
+  unfold d5FlatModeSign
+  split_ifs <;> simp
+
+private def d5FlatModeFrequency (b:ℂ) (k:ℤ) : ℂ := 2*(Real.pi:ℂ)*(k:ℂ)+b
+
+private theorem d5FlatModeFrequency_re {b:ℂ} (hb:|b.re|<3*Real.pi/2) {k:ℤ} (hk:k≠0) :
+    Real.pi/2≤((d5FlatModeSign k:ℂ)*d5FlatModeFrequency b k).re := by
+  have hp:=Real.pi_pos
+  have hbr:=abs_lt.mp hb
+  by_cases h:0≤k
+  · have h1:1≤(k:ℝ):=by exact_mod_cast (show 1≤k by omega)
+    simp [d5FlatModeSign,h,d5FlatModeFrequency,Complex.mul_re,Complex.mul_im]
+    nlinarith [mul_nonneg (show 0≤(k:ℝ)-1 by linarith) Real.pi_pos.le]
+  · have h1:(k:ℝ)≤ -1:=by exact_mod_cast (show k≤ -1 by omega)
+    simp [d5FlatModeSign,h,d5FlatModeFrequency,Complex.mul_re,Complex.mul_im]
+    nlinarith [mul_nonneg (show 0≤ -(k:ℝ)-1 by linarith) Real.pi_pos.le]
+
+private def d5FlatModeKernel (b:P→ℂ) (k:ℤ) (q:P×ℝ) : ℂ :=
+  if k=0 then d5FlatZeroKernel (b q.1) q.2 else
+    d5FlatNonzeroKernel ((d5FlatModeSign k:ℂ)*d5FlatModeFrequency (b q.1) k) q.2
+
+private theorem d5FlatModeKernel_cr {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi) (k:ℤ) :
+    d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (d5FlatModeKernel b k) := by
+  by_cases hk:k=0
+  · rw [show d5FlatModeKernel b k=(fun q=>d5FlatZeroKernel (b q.1) q.2) from
+      funext fun q=>by simp [d5FlatModeKernel,hk]]
+    exact d5FlatZeroKernel_parameter hU hb (fun p hp=>d5FlatKernelIntegral_1_ne (hbim p hp))
+  · let A:=fun p:P=>(d5FlatModeSign k:ℂ)*d5FlatModeFrequency (b p) k
+    have hA:d5CoeffSmooth U A:=⟨contDiffOn_const.mul (contDiffOn_const.add hb.1),
+      (differentiableOn_const _).mul ((differentiableOn_const _).add hb.2)⟩
+    have ha (p:P) (hp:p∈U):0<(A p).re :=
+      (by positivity : 0<Real.pi/2).trans_le (d5FlatModeFrequency_re (hbre p hp) hk)
+    rw [show d5FlatModeKernel b k=(fun q=>d5FlatNonzeroKernel (A q.1) q.2) from
+      funext fun q=>by simp [d5FlatModeKernel,hk,A]]
+    exact d5FlatNonzeroKernel_parameter hU hA ha
+
+private theorem d5FlatModeKernel_uniform {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi) {L:Set P} (hL:IsCompact L) (hLU:L⊆U) :
+    ∃ C:ℝ,0≤C ∧ ∀ k:ℤ,∀ p∈L,∀ t∈Set.Icc (0:ℝ) 1,‖d5FlatModeKernel b k (p,t)‖≤C := by
+  have h0:=d5FlatModeKernel_cr hU hb hbre hbim 0
+  have hK:IsCompact (L×ˢSet.Icc (0:ℝ) 1):=hL.prod isCompact_Icc
+  have hKU:L×ˢSet.Icc (0:ℝ) 1⊆U×ˢ(Set.univ:Set ℝ):=fun q hq=>⟨hLU hq.1,Set.mem_univ _⟩
+  obtain ⟨C,hC⟩:=(hK.image_of_continuousOn (h0.1.continuousOn.mono hKU)).isBounded.exists_norm_le
+  let D:ℝ:=(1-Real.exp (-(Real.pi/2)))⁻¹
+  refine ⟨max (max C D) 0,le_max_right _ _,fun k p hp t ht=>?_⟩
+  by_cases hk:k=0
+  · subst k
+    exact (hC _ ⟨(p,t),⟨hp,ht⟩,rfl⟩).trans ((le_max_left _ _).trans (le_max_left _ _))
+  · have hB:=d5FlatNonzeroKernel_bound (δ:=Real.pi/2) (by positivity)
+      (d5FlatModeFrequency_re (hbre p (hLU hp)) hk) ht.1
+    simp only [d5FlatModeKernel,ite_eq_right hk]
+    exact hB.trans ((le_max_right C D).trans (le_max_left _ _))
+
+private def d5FlatModeSolution (b:P→ℂ) (f:ℤ→P×ℝ→ℂ) (k:ℤ) (q:P×ℝ) : ℂ :=
+  d5PeriodicConvolution (d5FlatModeSign k) (fun t=>d5FlatModeKernel b k (q.1,t))
+    (fun y=>d5FlatCenteredInput f k (q.1,y)) q.2
+
+private theorem d5FlatModeSolution_class {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi)
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f) :
+    d5IndexedSchwartzClass U (d5FlatModeSolution b f) := by
+  have hc:=d5FlatCenteredInput_class hU hf
+  have hK (k:ℤ):d5CRSmooth (U×ˢ(Set.univ:Set ℝ)) (d5FlatModeKernel b k):=
+    d5FlatModeKernel_cr hU hb hbre hbim k
+  refine ⟨fun k=>d5ParamPeriodicConvolution_cr hU _ (hK k) (hc.1 k),?_⟩
+  intro m L hL hLU n
+  obtain ⟨C,hC,h⟩:=hc.2 m L hL hLU n
+  obtain ⟨D,hD,hDbd⟩:=d5FlatModeKernel_uniform hU hb hbre hbim hL hLU
+  refine ⟨D*C,by positivity,fun k p hp y=>?_⟩
+  let e:=d5FlatModeSign k
+  let K:=fun t:ℝ=>d5FlatModeKernel b k (p,t)
+  let g:=fun t:ℝ=>d5FlatCenteredInput f k (p,t)
+  change (1+|(k:ℝ)|)^n*‖iteratedDeriv m (d5PeriodicConvolution e K g) y‖≤_
+  rw [d5PeriodicConvolution_derivN e (d5CR_slice_smooth (hK k) (hLU hp))
+    (d5CR_slice_smooth (hc.1 k) (hLU hp)) m]
+  have he:‖(e:ℂ)‖=1:=by rcases d5FlatModeSign_eq k with h|h <;> simp [e,h]
+  unfold d5PeriodicConvolution
+  rw [norm_mul,he,one_mul]
+  have hW:0<(1+|(k:ℝ)|)^n:=by positivity
+  have hbound (t:ℝ) (ht:t∈uIoc 0 1):‖K t*iteratedDeriv m g (y-e*t)‖≤D*C/(1+|(k:ℝ)|)^n:=by
+    rw [uIoc_of_le zero_le_one] at ht
+    have h1:=hDbd k p hp t ⟨ht.1.le,ht.2⟩
+    have h2:‖iteratedDeriv m g (y-e*t)‖≤C/(1+|(k:ℝ)|)^n:=
+      (le_div_iff₀ hW).mpr (by simpa only [mul_comm] using h k p hp (y-e*t))
+    rw [norm_mul, mul_div_assoc]
+    exact mul_le_mul h1 h2 (norm_nonneg _) hD
+  have hest := intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  have he' : ‖∫ t in (0:ℝ)..1,K t*iteratedDeriv m g (y-e*t)‖≤D*C/(1+|(k:ℝ)|)^n:=by
+    simpa using hest
+  simpa only [mul_comm] using (le_div_iff₀ hW).mp he'
+
+omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatModeSolution_periodic {U:Set P} {b:P→ℂ}
+    {f:ℤ→P×ℝ→ℂ} (hf:∀ k,∀ p∈U,Function.Periodic (fun y=>f k (p,y)) 1)
+    (k:ℤ) {p:P} (hp:p∈U) : Function.Periodic (fun y=>d5FlatModeSolution b f k (p,y)) 1 := by
+  change Function.Periodic (d5PeriodicConvolution (d5FlatModeSign k)
+    (fun t=>d5FlatModeKernel b k (p,t)) (fun y=>d5FlatCenteredInput f k (p,y))) 1
+  exact d5PeriodicConvolution_periodic _ _ (d5FlatCenteredInput_periodic hf k p hp)
+
+private theorem d5FlatModeSolution_ode {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi)
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f)
+    (hper:∀ k,∀ p∈U,Function.Periodic (fun y=>f k (p,y)) 1)
+    (k:ℤ) {p:P} (hp:p∈U) (y:ℝ) :
+    deriv (fun y=>d5FlatModeSolution b f k (p,y)) y+
+      d5FlatModeFrequency (b p) k*d5FlatModeSolution b f k (p,y)=
+      d5FlatCenteredInput f k (p,y) := by
+  have hK:=d5CR_slice_smooth (d5FlatModeKernel_cr hU hb hbre hbim k) hp
+  have hg:=d5CR_slice_smooth ((d5FlatCenteredInput_class hU hf).1 k) hp
+  have hgper:=d5FlatCenteredInput_periodic hper k p hp
+  by_cases hk:k=0
+  · subst k
+    have hn:=d5FlatKernelIntegral_1_ne (hbim p hp)
+    have hbd := d5FlatZeroKernel_end (b p) hn
+    have he : d5FlatModeSign 0=1:=by simp [d5FlatModeSign]
+    have hF : d5FlatModeFrequency (b p) 0=b p:=by simp [d5FlatModeFrequency]
+    have hKernel :(fun t:ℝ=>d5FlatModeKernel b 0 (p,t))=d5FlatZeroKernel (b p):=by
+      funext t; simp [d5FlatModeKernel]
+    have hSol : (fun y=>d5FlatModeSolution b f 0 (p,y))=
+      d5PeriodicConvolution 1 (d5FlatZeroKernel (b p)) (fun y=>d5FlatCenteredInput f 0 (p,y)):=by
+      funext y; rw [d5FlatModeSolution,he,hKernel]
+    rw [hF,hSol]
+    change _+b p*d5PeriodicConvolution 1 (d5FlatZeroKernel (b p)) (fun y=>d5FlatCenteredInput f 0 (p,y)) y=_
+    rw [hKernel] at hK
+    have hODE:=d5PeriodicConvolution_ode 1 (Or.inl rfl) (b p) (-1/d5FlatKernelIntegral (b p) 1)
+      hK hg hgper hbd (fun t=>by simpa only [Complex.ofReal_one,one_mul] using d5FlatZeroKernel_ode (b p) hn t) y
+    rw [show (∫ t in (0:ℝ)..1,d5FlatCenteredInput f 0 (p,t))=0 from d5FlatCenteredInput_meanZero hf hp,
+      mul_zero,add_zero] at hODE
+    exact hODE
+  · let e:=d5FlatModeSign k
+    let a:=d5FlatModeFrequency (b p) k
+    have ha:0<((e:ℂ)*a).re:=(by positivity : 0<Real.pi/2).trans_le
+      (d5FlatModeFrequency_re (hbre p hp) hk)
+    have hKernel:(fun t:ℝ=>d5FlatModeKernel b k (p,t))=d5FlatNonzeroKernel ((e:ℂ)*a):=by
+      funext t; simp [d5FlatModeKernel,hk,e,a]
+    rw [hKernel] at hK
+    have hSol:(fun y=>d5FlatModeSolution b f k (p,y))=
+      d5PeriodicConvolution e (d5FlatNonzeroKernel ((e:ℂ)*a)) (fun y=>d5FlatCenteredInput f k (p,y)):=by
+      funext y; rw [d5FlatModeSolution,hKernel]
+    rw [hSol,congrFun hSol y]
+    change _+a*d5PeriodicConvolution e (d5FlatNonzeroKernel ((e:ℂ)*a)) (fun y=>d5FlatCenteredInput f k (p,y)) y=_
+    simpa only [zero_mul,add_zero] using
+      d5PeriodicConvolution_ode e (d5FlatModeSign_eq k) a 0 hK hg hgper
+        (d5FlatNonzeroKernel_end ((e:ℂ)*a) ha) (d5FlatNonzeroKernel_ode ((e:ℂ)*a)) y
+
+private theorem d5FlatModeSolution_meanZero {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi)
+    {f:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U f)
+    (hper:∀ k,∀ p∈U,Function.Periodic (fun y=>f k (p,y)) 1)
+    {p:P} (hp:p∈U) : d5FlatMean (d5FlatModeSolution b f 0) p=0 := by
+  unfold d5FlatMean d5FlatModeSolution
+  rw [d5PeriodicConvolution_mean _
+    (d5CR_slice_smooth (d5FlatModeKernel_cr hU hb hbre hbim 0) hp).continuous
+    (d5CR_slice_smooth ((d5FlatCenteredInput_class hU hf).1 0) hp).continuous
+    (d5FlatCenteredInput_periodic hper 0 p hp)]
+  rw [show (∫ y in (0:ℝ)..1,d5FlatCenteredInput f 0 (p,y))=0 from d5FlatCenteredInput_meanZero hf hp,
+    mul_zero]
+
+end FlatModeOperator
+
+section FlatFourierSynthesisTerms
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private def d5FlatTerm (g:ℤ→P×ℝ→ℂ) (a b:ℕ) (k:ℤ)
+    (q:P×(ℝ×ℝ)) : ℂ :=
+  d5SeriesOmega 1 0 k^a*d5AxisPhase (-k) q.2.1*
+    d5VertIter b (g k) (q.1,q.2.2)
+
+omit [FiniteDimensional ℝ P] in
+private theorem d5FlatTerm_cr {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ) :
+    d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) (d5FlatTerm g a b k) := by
+  have hG:=d5VertIter_cr hU (hg.1 k) b
+  have hph : ContDiff ℝ ∞ (d5AxisPhase (-k)) := by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  let S:=U×ˢ(Set.univ:Set (ℝ×ℝ))
+  have hS:IsOpen S := hU.prod isOpen_univ
+  have hF : d5CRSmooth S (fun q:P×(ℝ×ℝ)=>d5VertIter b (g k) (q.1,q.2.2)) := by
+    apply d5CR_of_fibers hS
+    · exact hG.1.comp (contDiff_fst.prodMk contDiff_snd.snd).contDiffOn
+        (fun q hq=>⟨hq.1,Set.mem_univ _⟩)
+    · intro q hq
+      exact d5CR_parameter_differentiable (hU.prod isOpen_univ) hG
+        (show (q.1,q.2.2)∈U×ˢ(Set.univ:Set ℝ) from ⟨hq.1,Set.mem_univ _⟩)
+  have hP : d5CRSmooth S (fun q:P×(ℝ×ℝ)=>d5SeriesOmega 1 0 k^a*d5AxisPhase (-k) q.2.1) := by
+    apply d5CR_of_fibers hS
+    · exact (contDiff_const.mul (hph.comp contDiff_snd.fst)).contDiffOn
+    · intro q hq
+      change DifferentiableAt ℂ (fun _:P=>d5SeriesOmega 1 0 k^a*d5AxisPhase (-k) q.2.1) q.1
+      exact differentiableAt_const _
+  exact d5CR_mul hS hP hF
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+/-- Each true mixed direction differentiates the actual Fourier orbit
+into exactly the two differentiated vertical orbits and the parameter
+derivative of its Schwartz data. -/
+private theorem d5FlatTerm_direction {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ)
+    (q v:P×(ℝ×ℝ)) (hq:q.1∈U) :
+    d5Directional v (d5FlatTerm g a b k) q=
+      (v.2.1:ℂ)*d5FlatTerm g (a+1) b k q+
+      (v.2.2:ℂ)*d5FlatTerm g a (b+1) k q+
+      d5FlatTerm (fun k=>d5Directional (v.1,0) (g k)) a b k q := by
+  let X:(P×(ℝ×ℝ))→L[ℝ]ℝ := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ P (ℝ×ℝ))
+  let Y:(P×(ℝ×ℝ))→L[ℝ]ℝ := (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ P (ℝ×ℝ))
+  let A:(P×(ℝ×ℝ))→L[ℝ](P×ℝ):=(ContinuousLinearMap.fst ℝ P (ℝ×ℝ)).prod Y
+  let q':P×ℝ:=(q.1,q.2.2)
+  have hA:HasFDerivAt (fun z:P×(ℝ×ℝ)=>(z.1,z.2.2)) A q :=
+    (ContinuousLinearMap.fst ℝ P (ℝ×ℝ)).hasFDerivAt.prodMk Y.hasFDerivAt
+  have hG:=d5VertIter_cr hU (hg.1 k) b
+  have hGD := ((hG.1.contDiffAt ((hU.prod isOpen_univ).mem_nhds
+    (show q'∈U×ˢ(Set.univ:Set ℝ) from ⟨hq,Set.mem_univ _⟩))).differentiableAt (by simp)).hasFDerivAt
+  have h1 := (d5AxisPhase_deriv (-k) q.2.1).hasFDerivAt.comp q X.hasFDerivAt
+  have h2 := hGD.comp q hA
+  have h := (h1.mul h2).const_mul (d5SeriesOmega 1 0 k^a)
+  have he : d5FlatTerm g a b k = fun z=>d5SeriesOmega 1 0 k^a*
+      (d5AxisPhase (-k) (X z)*d5VertIter b (g k) (z.1,z.2.2)) := by
+    funext z
+    simp [d5FlatTerm,X,mul_assoc]
+  have hh := h.fderiv
+  change fderiv ℝ (fun z=>d5SeriesOmega 1 0 k^a*
+    (d5AxisPhase (-k) (X z)*d5VertIter b (g k) (z.1,z.2.2))) q=_ at hh
+  unfold d5Directional
+  rw [he,hh]
+  simp only [d5FlatTerm,_root_.smul_apply,_root_.add_apply,ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.toSpanSingleton_apply,Complex.real_smul,smul_eq_mul,X,Y,A,
+    ContinuousLinearMap.coe_fst',ContinuousLinearMap.coe_snd',ContinuousLinearMap.prod_apply,
+    Function.comp_apply]
+  have hsplit : fderiv ℝ (d5VertIter b (g k)) q' (v.1,v.2.2) =
+      fderiv ℝ (d5VertIter b (g k)) q' (v.1,0)+
+        (v.2.2:ℂ)*fderiv ℝ (d5VertIter b (g k)) q' (0,1) := by
+    rw [show (v.1,v.2.2)=((v.1,0):P×ℝ)+v.2.2 • ((0,1):P×ℝ) by simp,
+      map_add,map_smul,Complex.real_smul]
+  have hcomm := d5VertIter_comm hU (hg.1 k) b (v.1,0)
+    (show q'∈U×ˢ(Set.univ:Set ℝ) from ⟨hq,Set.mem_univ _⟩)
+  change d5VertIter b (d5Directional (v.1,0) (g k)) q'=
+    fderiv ℝ (d5VertIter b (g k)) q' (v.1,0) at hcomm
+  change _= (v.2.1:ℂ)*_+ (v.2.2:ℂ)*(d5SeriesOmega 1 0 k^a*
+    d5AxisPhase (-k) q.2.1*d5VertIter (b+1) (g k) q')+
+    d5SeriesOmega 1 0 k^a*d5AxisPhase (-k) q.2.1*d5VertIter b (d5Directional (v.1,0) (g k)) q'
+  rw [hcomm]
+  change _=_+_*(d5SeriesOmega 1 0 k^a*d5AxisPhase (-k) q.2.1*
+    fderiv ℝ (d5VertIter b (g k)) q' (0,1))+_
+  rw [hsplit]
+  simp only [d5SeriesOmega,pow_succ,Int.cast_neg,neg_mul,mul_one,zero_add]
+  ring
+
+end FlatFourierSynthesisTerms
+
+section FlatFourierSynthesisBounds
+
+variable {P I:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatTerm_compactBound {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ)
+    (L:Set (P×(ℝ×ℝ))) (hL:IsCompact L) (hLU:L⊆U×ˢ(Set.univ:Set (ℝ×ℝ))) :
+    ∃ C:ℤ→ℝ,Summable C ∧ ∀ k,∀ q∈L,‖d5FlatTerm g a b k q‖≤C k := by
+  let Lp : Set P:=Prod.fst '' L
+  have hp:IsCompact Lp:=hL.image continuous_fst
+  have hpU:Lp⊆U:=by
+    rintro _ ⟨q,hq,rfl⟩
+    exact (hLU hq).1
+  obtain ⟨C,hC,h⟩:=hg.2 b Lp hp hpU (a+2)
+  refine ⟨fun k=>(2*Real.pi)^a*C*((1+|(k:ℝ)|)^2)⁻¹,
+    d5InvQuadratic_summable.mul_left _,fun k q hq=>?_⟩
+  have hO:‖d5SeriesOmega 1 0 k‖=2*Real.pi*|(k:ℝ)|:=by
+    rw [d5SeriesOmega]
+    simp [Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos]
+  have hO' : ‖d5SeriesOmega 1 0 k‖≤2*Real.pi*(1+|(k:ℝ)|):=by
+    rw [hO]
+    gcongr
+    linarith
+  have hpow:=pow_le_pow_left₀ (norm_nonneg _) hO' a
+  have hq' : q.1∈Lp:=⟨q,hq,rfl⟩
+  have hG:=h k q.1 hq' q.2.2
+  have hG' : (1+|(k:ℝ)|)^(a+2)*‖d5VertIter b (g k) (q.1,q.2.2)‖≤C:=by
+    rw [d5VertIter_eq hU (hg.1 k) b (hpU hq')]
+    exact hG
+  change ‖d5FlatTerm g a b k q‖≤(2*Real.pi)^a*C*((1+|(k:ℝ)|)^2)⁻¹
+  rw [←div_eq_mul_inv,le_div_iff₀ (by positivity)]
+  simp only [d5FlatTerm,norm_mul,norm_pow,d5AxisPhase_norm,mul_one]
+  calc
+    _≤ ((2*Real.pi*(1+|(k:ℝ)|))^a*‖d5VertIter b (g k) (q.1,q.2.2)‖)*
+      (1+|(k:ℝ)|)^2 :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpow (norm_nonneg _)) (by positivity)
+    _ = (2*Real.pi)^a*((1+|(k:ℝ)|)^(a+2)*‖d5VertIter b (g k) (q.1,q.2.2)‖) := by
+      rw [mul_pow,pow_add]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hG' (by positivity)
+
+private theorem d5FlatTerm_iterBound {U:Set P} (hU:IsOpen U)
+    (B:I→P×(ℝ×ℝ)) (l:List I) {K:Set (P×(ℝ×ℝ))} (hK:IsCompact K)
+    (hKU:K⊆U×ˢ(Set.univ:Set (ℝ×ℝ))) {g:ℤ→P×ℝ→ℂ}
+    (hg:d5IndexedSchwartzClass U g) (a b:ℕ) :
+    d5DirectionalBound B l K (d5FlatTerm g a b) := by
+  induction l generalizing g a b with
+  | nil => exact d5FlatTerm_compactBound hU hg a b K hK hKU
+  | cons i l ih =>
+    let S:=U×ˢ(Set.univ:Set (ℝ×ℝ))
+    have hS:IsOpen S:=hU.prod isOpen_univ
+    let G:=fun k=>d5Directional ((B i).1,0) (g k)
+    have hG:d5IndexedSchwartzClass U G:=d5IndexedSchwartz_parameterD hU hg _
+    let X:=d5FlatTerm g (a+1) b
+    let Y:=d5FlatTerm g a (b+1)
+    let Z:=d5FlatTerm G a b
+    have hX (k:ℤ):ContDiffOn ℝ ∞ (X k) S:=(d5FlatTerm_cr hU hg (a+1) b k).1
+    have hY (k:ℤ):ContDiffOn ℝ ∞ (Y k) S:=(d5FlatTerm_cr hU hg a (b+1) k).1
+    have hZ (k:ℤ):ContDiffOn ℝ ∞ (Z k) S:=(d5FlatTerm_cr hU hG a b k).1
+    have h1:=d5DirectionalBound_mul B l hS hKU ((B i).2.1:ℂ) hX (ih hg (a+1) b)
+    have h2:=d5DirectionalBound_mul B l hS hKU ((B i).2.2:ℂ) hY (ih hg a (b+1))
+    have h3:=ih hG a b
+    have hXY:=d5DirectionalBound_add B l hS hKU
+      (fun k=>contDiffOn_const.mul (hX k)) (fun k=>contDiffOn_const.mul (hY k)) h1 h2
+    have hXYZ:=d5DirectionalBound_add B l hS hKU
+      (fun k=>(contDiffOn_const.mul (hX k)).add (contDiffOn_const.mul (hY k))) hZ hXY h3
+    change d5DirectionalBound B l K (fun k=>d5Directional (B i) (d5FlatTerm g a b k))
+    apply d5DirectionalBound_congr B l hS hKU _ hXYZ
+    intro k q hq
+    exact d5FlatTerm_direction hU hg a b k q (B i) hq.1
+
+private theorem d5FlatTerm_seriesOK {U:Set P} (hU:IsOpen U)
+    (B:I→P×(ℝ×ℝ)) {g:ℤ→P×ℝ→ℂ}
+    (hg:d5IndexedSchwartzClass U g) (a b:ℕ) :
+    d5DirectionalSeriesOK B (U×ˢ(Set.univ:Set (ℝ×ℝ))) (d5FlatTerm g a b) :=
+  ⟨fun k=>(d5FlatTerm_cr hU hg a b k).1,
+    fun l _K hK hKU=>d5FlatTerm_iterBound hU B l hK hKU hg a b⟩
+
+private def d5FlatSynth (g:ℤ→P×ℝ→ℂ) (a b:ℕ) (q:P×(ℝ×ℝ)) : ℂ :=
+  ∑' k:ℤ,d5FlatTerm g a b k q
+
+private theorem d5FlatSynth_cr {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) :
+    d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) (d5FlatSynth g a b) := by
+  let B:=Module.finBasis ℝ (P×(ℝ×ℝ))
+  let S:=U×ˢ(Set.univ:Set (ℝ×ℝ))
+  have hS:IsOpen S:=hU.prod isOpen_univ
+  have hOK:=d5FlatTerm_seriesOK hU B hg a b
+  refine ⟨d5DirectionalSeries_smooth B hS hOK,fun q hq v=>?_⟩
+  have hD:=d5DirectionalSeries_rawFDeriv B hS hOK hq
+  unfold d5FlatSynth
+  rw [hD.2.fderiv]
+  change (∑' k:ℤ,fderiv ℝ (d5FlatTerm g a b k) q) (Complex.I • v,0)=
+    Complex.I*(∑' k:ℤ,fderiv ℝ (d5FlatTerm g a b k) q) (v,0)
+  rw [show (∑' k:ℤ,fderiv ℝ (d5FlatTerm g a b k) q) (Complex.I • v,0)=
+      ∑' k:ℤ,(fderiv ℝ (d5FlatTerm g a b k) q) (Complex.I • v,0) from
+        (ContinuousLinearMap.apply ℝ ℂ (Complex.I • v,0)).map_tsum hD.1,
+    show (∑' k:ℤ,fderiv ℝ (d5FlatTerm g a b k) q) (v,0)=
+      ∑' k:ℤ,(fderiv ℝ (d5FlatTerm g a b k) q) (v,0) from
+        (ContinuousLinearMap.apply ℝ ℂ (v,0)).map_tsum hD.1,←tsum_mul_left]
+  apply tsum_congr
+  intro k
+  exact (d5FlatTerm_cr hU hg a b k).2 q hq v
+
+end FlatFourierSynthesisBounds
+
+section FlatFourierOperator
+
+open MeasureTheory intervalIntegral
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private theorem d5FlatTerm_summable {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ)
+    {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
+    Summable (fun k=>‖d5FlatTerm g a b k q‖) := by
+  obtain ⟨C,hC,h⟩:=d5FlatTerm_compactBound hU hg a b {q} isCompact_singleton
+    (Set.singleton_subset_iff.mpr ⟨hq,Set.mem_univ _⟩)
+  exact Summable.of_nonneg_of_le (fun _=>norm_nonneg _) (fun k=>h k q (Set.mem_singleton _)) hC
+
+omit [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5VertIter_zero (m:ℕ) : d5VertIter m (0:P×ℝ→ℂ)=0 := by
+  induction m with
+  | zero=>rfl
+  | succ m ih=>
+    change d5Directional (0,1) (d5VertIter m (0:P×ℝ→ℂ))=_
+    rw [ih]
+    funext x
+    simp [d5Directional]
+
+private theorem d5FlatTerm_dirX {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ)
+    {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
+    d5FamilyAxisD (1,0) (d5FlatTerm g a b k) q=d5FlatTerm g (a+1) b k q := by
+  rw [d5FamilyAxisD,d5FlatTerm_direction hU hg a b k q (0,(1,0)) hq]
+  have hZ : (fun k:ℤ=>d5Directional ((0:P),0) (g k))=fun _=>0:=by
+    funext k x
+    change fderiv ℝ (g k) x (0:P×ℝ)=0
+    exact map_zero _
+  rw [hZ]
+  simp only [Complex.ofReal_one,one_mul,Complex.ofReal_zero,zero_mul,add_zero]
+  simp [d5FlatTerm,d5VertIter_zero]
+
+private theorem d5FlatTerm_dirY {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ)
+    {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
+    d5FamilyAxisD (0,1) (d5FlatTerm g a b k) q=d5FlatTerm g a (b+1) k q := by
+  rw [d5FamilyAxisD,d5FlatTerm_direction hU hg a b k q (0,(0,1)) hq]
+  have hZ : (fun k:ℤ=>d5Directional ((0:P),0) (g k))=fun _=>0:=by
+    funext k x
+    change fderiv ℝ (g k) x (0:P×ℝ)=0
+    exact map_zero _
+  rw [hZ]
+  simp only [Complex.ofReal_one,one_mul,Complex.ofReal_zero,zero_mul,zero_add]
+  simp [d5FlatTerm,d5VertIter_zero]
+
+private theorem d5FlatSynth_direction_sum {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ)
+    {q:P×(ℝ×ℝ)} (hq:q.1∈U) (v:P×(ℝ×ℝ)) :
+    d5Directional v (d5FlatSynth g a b) q=∑' k,d5Directional v (d5FlatTerm g a b k) q := by
+  let B:=Module.finBasis ℝ (P×(ℝ×ℝ))
+  have hD:=d5DirectionalSeries_rawFDeriv B (hU.prod isOpen_univ)
+    (d5FlatTerm_seriesOK hU B hg a b) (show q∈U×ˢ(Set.univ:Set (ℝ×ℝ)) from ⟨hq,Set.mem_univ _⟩)
+  unfold d5Directional d5FlatSynth
+  rw [hD.2.fderiv]
+  exact (ContinuousLinearMap.apply ℝ ℂ v).map_tsum hD.1
+
+private theorem d5FlatSynth_dx {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) {p:P} (hp:p∈U) (q:ℝ×ℝ) :
+    d5AxisDx (fun q=>d5FlatSynth g a b (p,q)) q=d5FlatSynth g (a+1) b (p,q) := by
+  change fderiv ℝ (fun q=>d5FlatSynth g a b (p,q)) q (1,0)=_
+  rw [←d5FamilyAxisD_slice hU (d5FlatSynth_cr hU hg a b) (1,0) hp]
+  unfold d5FamilyAxisD
+  rw [d5FlatSynth_direction_sum hU hg a b hp]
+  apply tsum_congr
+  intro k
+  exact d5FlatTerm_dirX hU hg a b k hp
+
+private theorem d5FlatSynth_dy {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) {p:P} (hp:p∈U) (q:ℝ×ℝ) :
+    d5AxisDy (fun q=>d5FlatSynth g a b (p,q)) q=d5FlatSynth g a (b+1) (p,q) := by
+  change fderiv ℝ (fun q=>d5FlatSynth g a b (p,q)) q (0,1)=_
+  rw [←d5FamilyAxisD_slice hU (d5FlatSynth_cr hU hg a b) (0,1) hp]
+  unfold d5FamilyAxisD
+  rw [d5FlatSynth_direction_sum hU hg a b hp]
+  apply tsum_congr
+  intro k
+  exact d5FlatTerm_dirY hU hg a b k hp
+
+omit [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatSynth_automorphy {U:Set P} {g:ℤ→P×ℝ→ℂ}
+    (hper:∀ k,∀ p∈U,Function.Periodic (fun y=>g k (p,y)) 1) {p:P} (hp:p∈U) :
+    d5AxisAutomorphy 0 (fun q=>d5FlatSynth g 0 0 (p,q)) := by
+  have hphase (n:ℤ) (x:ℝ) : d5AxisPhase n (x+1)=d5AxisPhase n x := by
+    unfold d5AxisPhase
+    push_cast
+    rw [mul_add,Complex.exp_add]
+    change _*d5AxisPhase n 1=_
+    rw [d5AxisPhase_one,mul_one]
+  constructor
+  · intro x y
+    unfold d5FlatSynth
+    apply tsum_congr
+    intro k
+    simp only [d5FlatTerm,pow_zero,one_mul,hphase]
+  · intro x y
+    change (∑' k:ℤ,d5FlatTerm g 0 0 k (p,(x,y+1)))=Complex.exp
+      (-2*(Real.pi:ℂ)*Complex.I*((0:ℤ):ℂ)*(x:ℂ))*(∑' k:ℤ,d5FlatTerm g 0 0 k (p,(x,y)))
+    simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul]
+    apply tsum_congr
+    intro k
+    simp only [d5FlatTerm,pow_zero,one_mul,d5VertIter,hper k p hp y]
+
+private theorem d5FlatSynth_coeff {U:Set P} (hU:IsOpen U)
+    {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) {p:P} (hp:p∈U)
+    (n:ℤ) (y:ℝ) :
+    d5AxisCoeff (fun q=>d5FlatSynth g 0 0 (p,q)) n y=g n (p,y) := by
+  let F (k:ℤ) (x:ℝ) := (d5AxisPhase n x*d5AxisPhase (-k) x)*g k (p,y)
+  let μ:=volume.restrict (Set.Ioc (0:ℝ) 1)
+  have hfc (k:ℤ) : Continuous (F k) := by
+    have hphase (j:ℤ) : Continuous (d5AxisPhase j) := by
+      exact continuous_iff_continuousAt.mpr fun x=>(d5AxisPhase_deriv j x).continuousAt
+    exact ((hphase _).mul (hphase _)).mul continuous_const
+  have hfi (k:ℤ) : Integrable (F k) μ :=
+    intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one |>.mp ((hfc k).intervalIntegrable 0 1)
+  have hn (k:ℤ) (x:ℝ) : ‖F k x‖=‖g k (p,y)‖ := by simp [F,d5AxisPhase_norm]
+  have hsum : Summable (fun k:ℤ=>∫ x,‖F k x‖ ∂μ) := by
+    have h:=d5FlatTerm_summable hU hg 0 0 (q:=(p,(0,y))) hp
+    have hh (k:ℤ):(∫ x,‖F k x‖ ∂μ)=‖d5FlatTerm g 0 0 k (p,(0,y))‖:=by
+      simp only [hn,d5FlatTerm,pow_zero,one_mul,d5VertIter,norm_mul,d5AxisPhase_norm]
+      simp [μ]
+    simpa only [hh] using h
+  have hf (x:ℝ):d5AxisPhase n x*d5FlatSynth g 0 0 (p,(x,y))=∑' k:ℤ,F k x:=by
+    unfold d5FlatSynth
+    rw [←tsum_mul_left]
+    apply tsum_congr
+    intro k
+    simp only [F,d5FlatTerm,pow_zero,one_mul,d5VertIter,mul_assoc]
+  unfold d5AxisCoeff
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  change (∫ x,d5AxisPhase n x*d5FlatSynth g 0 0 (p,(x,y)) ∂μ)=_
+  simp_rw [hf]
+  rw [←integral_tsum_of_summable_integral_norm hfi hsum]
+  rw [tsum_eq_single n]
+  · change (∫ x in Set.Ioc (0:ℝ) 1,F n x)=_
+    rw [←intervalIntegral.integral_of_le zero_le_one]
+    unfold F
+    rw [intervalIntegral.integral_mul_const,d5Phase_orthogonality]
+    simp
+  · intro k hk
+    change (∫ x in Set.Ioc (0:ℝ) 1,F k x)=0
+    rw [←intervalIntegral.integral_of_le zero_le_one]
+    unfold F
+    rw [intervalIntegral.integral_mul_const,d5Phase_orthogonality]
+    simp [hk.symm]
+
+end FlatFourierOperator
+
+section FlatAxisContraction
+
+open MeasureTheory intervalIntegral
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private def d5FlatAxisProject (f:P×(ℝ×ℝ)→ℂ) (p:P) : ℂ:=
+  d5FlatMean (d5ParamAxisCoeff f 0) p
+
+private def d5FlatAxisSolve (b:P→ℂ) (f:P×(ℝ×ℝ)→ℂ) : P×(ℝ×ℝ)→ℂ :=
+  d5FlatSynth (d5FlatModeSolution b (d5ParamAxisCoeff f)) 0 0
+
+/-- The actual relative differential of a flat rectangle is contracted
+to multiplication by the scalar holomorphic character on constants.
+There is no singular inverse of the resonant zero mode. -/
+private theorem d5FlatAxisSolve_exact {U:Set P} (hU:IsOpen U) {b:P→ℂ}
+    (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi)
+    {f:P×(ℝ×ℝ)→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) f)
+    (ha:∀ p∈U,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) (d5FlatAxisSolve b f) ∧
+      ∀ p∈U,d5AxisAutomorphy 0 (fun q=>d5FlatAxisSolve b f (p,q)) ∧
+        (∀ q:ℝ×ℝ,d5AxisTwistedDolbeault 0 (b p) (fun q=>d5FlatAxisSolve b f (p,q)) q=
+          f (p,q)-d5FlatAxisProject f p) ∧ d5FlatAxisProject (d5FlatAxisSolve b f) p=0 := by
+  let F:=d5ParamAxisCoeff f
+  have hF:d5IndexedSchwartzClass U F:=d5FlatInput_indexedSchwartz hU hf ha
+  have hFper (k:ℤ) (p:P) (hp:p∈U):Function.Periodic (fun y=>F k (p,y)) 1:=
+    d5FlatInput_periodic ha k p hp
+  let g:=d5FlatModeSolution b F
+  have hg:d5IndexedSchwartzClass U g:=d5FlatModeSolution_class hU hb hbre hbim hF
+  have hgper (k:ℤ) (p:P) (hp:p∈U):Function.Periodic (fun y=>g k (p,y)) 1:=
+    d5FlatModeSolution_periodic hFper k hp
+  refine ⟨d5FlatSynth_cr hU hg 0 0,fun p hp=>⟨d5FlatSynth_automorphy hgper hp,?_,?_⟩⟩
+  · intro q
+    change d5AxisTwistedDolbeault 0 (b p) (fun q=>d5FlatSynth g 0 0 (p,q)) q=_
+    rw [d5AxisTwistedDolbeault,d5AxisDolbeault,d5FlatSynth_dy hU hg 0 0 hp,
+      d5FlatSynth_dx hU hg 0 0 hp]
+    simp only [Int.cast_zero,mul_zero,zero_mul,add_zero]
+    unfold d5FlatSynth
+    have hY:Summable (fun k:ℤ=>d5FlatTerm g 0 1 k (p,q)):=
+      (d5FlatTerm_summable hU hg 0 1 hp).of_norm
+    have hX:Summable (fun k:ℤ=>d5FlatTerm g 1 0 k (p,q)):=
+      (d5FlatTerm_summable hU hg 1 0 hp).of_norm
+    have h0:Summable (fun k:ℤ=>d5FlatTerm g 0 0 k (p,q)):=
+      (d5FlatTerm_summable hU hg 0 0 hp).of_norm
+    rw [←tsum_mul_left,←tsum_mul_left,←Summable.tsum_sub hY (hX.mul_left Complex.I),
+      ←Summable.tsum_add (hY.sub (hX.mul_left Complex.I)) (h0.mul_left (b p))]
+    have hterm (k:ℤ):d5FlatTerm g 0 1 k (p,q)-Complex.I*d5FlatTerm g 1 0 k (p,q)+
+        b p*d5FlatTerm g 0 0 k (p,q)=d5AxisPhase (-k) q.1*d5FlatCenteredInput F k (p,q.2) := by
+      have hODE:=d5FlatModeSolution_ode hU hb hbre hbim hF hFper k hp q.2
+      change deriv (fun y=>g k (p,y)) q.2+d5FlatModeFrequency (b p) k*g k (p,q.2)=_ at hODE
+      rw [←hODE]
+      simp only [d5FlatTerm,pow_zero,one_mul,pow_one,d5VertIter,
+        d5Directional_vertical_eq hU (hg.1 k) hp,d5FlatModeFrequency,d5SeriesOmega,
+        mul_one,zero_add]
+      ring_nf
+      rw [Complex.I_sq]
+      ring
+    simp_rw [hterm]
+    let A:=fun k:ℤ=>d5AxisPhase (-k) q.1*F k (p,q.2)
+    let M:=d5FlatAxisProject f p
+    let B:=fun k:ℤ=>if k=0 then M else 0
+    have hA:Summable A:=by
+      apply Summable.of_norm
+      simpa only [A,F,d5ParamAxisCoeff,norm_mul,d5AxisPhase_norm,one_mul] using
+        d5AxisCoeff_summable (d5CR_slice_smooth hf hp) (ha p hp) q.2
+    have hB:Summable B:=summable_of_ne_finset_zero (s:={0}) (fun k hk=>by
+      have hk':k≠0:=by simpa using hk
+      simp [B,hk'])
+    have he (k:ℤ):d5AxisPhase (-k) q.1*d5FlatCenteredInput F k (p,q.2)=A k-B k:=by
+      by_cases hk:k=0
+      · subst k
+        simp [A,B,M,F,d5FlatCenteredInput,d5FlatAxisProject,d5AxisPhase]
+      · simp [A,B,d5FlatCenteredInput,hk]
+    simp_rw [he]
+    rw [Summable.tsum_sub hA hB]
+    have hAeq:(∑' k:ℤ,A k)=f (p,q):=
+      (d5Axis_fourier_reconstruct (d5CR_slice_smooth hf hp) (ha p hp) q.1 q.2).symm
+    have hBeq:(∑' k:ℤ,B k)=M:=by
+      rw [tsum_eq_single 0]
+      · simp [B]
+      · intro k hk; simp [B,hk]
+    rw [hAeq,hBeq]
+  · unfold d5FlatAxisProject d5FlatMean
+    have he (y:ℝ):d5ParamAxisCoeff (d5FlatAxisSolve b f) 0 (p,y)=g 0 (p,y):=
+      d5FlatSynth_coeff hU hg hp 0 y
+    simp_rw [he]
+    exact d5FlatModeSolution_meanZero hU hb hbre hbim hF hFper hp
+
+end FlatAxisContraction
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
