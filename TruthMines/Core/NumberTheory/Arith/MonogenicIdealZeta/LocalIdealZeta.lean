@@ -533,7 +533,7 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
                   (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
               qBinom e (n - 1) ((q : ℂ) ^ (-z))) := by
   intro R _ _ dvr
-  letI : IsDiscreteValuationRing R := dvr
+  let : IsDiscreteValuationRing R := dvr
   intro _ n hn c hc rep hrep q e z hz
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
   have hq_pos_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)

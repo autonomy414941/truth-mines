@@ -78,7 +78,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     HasSum (primeSeriesTerm n c z v) (primeFactorValue n c z v) := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
     by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
-  have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) hn hc'
+  have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) inferInstance hn hc'
     (primeRep v) (primeRep_mk v) z hz
   change HasSum (fun k => averagedPrimeCoeff n c v k * (v.asIdeal.absNorm : ℂ) ^ (-(k : ℂ) * z)) _
   simpa only [averagedPrimeCoeff, averagedLocalReducedIdealCoeff, primeFactorValue,
