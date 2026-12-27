@@ -1,0 +1,7 @@
+# Spacelike matching and an exact extremal Kerr end
+
+This is a paper argument for review. The main construction in `neck.tex` gives smooth complete vacuum data on a ball and one asymptotically flat end, equal to Kerr across an open inner collar of the future horizon for any spin through extremality. It gives a matching annulus for perturbations. The extremal member has a smooth future exit with unbounded initial past. These data are exceptional. There is no claim of a counterexample to generic strong cosmic censorship, or of regular past evolution.
+
+Sections 1 and 2 use a supported inverse on the annihilator of the Killing initial data, then a regular zero of finitely many quadratic wave charges. No nonzero Killing field can be future causal throughout the annulus. This condition holds along a path of constant-radius cylinders in black-hole interiors and in the extreme throat by a two-radius test. Section 3 caps the final maximal Schwarzschild cylinder using a divergence-free trace-free tensor and the conformal equation. Section 4 gives the exit proof. The route does not require the characteristic matching hypothesis of the earlier paper `../Extremal/extreme.tex`.
+
+Build the paper twice with pdfLaTeX. Run `python3 check_neck.py` with SymPy. It verifies the cylinder limit including the sign of the mixed second form, the throat Killing fields and cone inequality, 28 sets of full constraint evaluations on the cylinder path, and both principal quadratic charge coefficients. The computation does not verify the analytical existence or causal arguments.

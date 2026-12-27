@@ -1,0 +1,722 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Spacelike gluing across extremal Kerr},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\K}{\mathcal K}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\gS}{g_{\Sph}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad INITIAL DATA
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1em}
+{\sffamily\bfseries\LARGE\color{ink} Spacelike gluing across extremal Kerr\par}
+\smallskip
+{\sffamily\large\color{accent} A cylindrical construction with one asymptotically flat end\par}
+\medskip
+
+\noindent
+We study exceptional data in the strong cosmic censorship problem. The point
+of the construction is to permit \emph{an arbitrary sufficiently small change
+of the vacuum end, including the portion through the future horizon}.
+No adjustment of asymptotic charges is required for the matching. In
+particular this permits local experiments with incoming radiation. We
+make no genericity claim.
+
+\begin{thm}\label{th:main}
+Fix $M>0$ and $|a|\le M$. On $\R^3$ there are smooth complete vacuum data
+agreeing with Kerr on
+\[
+   \tau=v_K-r=T,\qquad r>r_0,\qquad 0<r_0<M+\sqrt{M^2-a^2},
+\]
+where $v_K$ is ingoing Kerr time. The agreement includes a full open
+interior collar. In asymptotically Cartesian coordinates the metric
+minus the Euclidean metric and the second form satisfy the symbol bounds
+of orders $-1$ and $-2$, respectively. There are no global nonzero
+Killing initial data.
+
+There is a compact annulus with surjective linearized constraints on
+supported variations on the inner side of a retained Kerr collar.
+Consequently for any $r_0<r_1<r_2<r_+$, a new smooth vacuum end given on
+$r>r_1$ and sufficiently close on a closed band inside $(r_1,r_2)$ can
+be used on $r>r_2$, with a smooth vacuum filling. The inner core can be
+kept fixed. This matching is local and makes no assertion about closeness
+farther out. Completeness and the end estimates persist for replacements
+with the same asymptotic conditions.
+\end{thm}
+
+\noindent
+In particular for $|a|=M$ there is a smooth extendible maximal globally
+hyperbolic vacuum development with noncompact initial pasts at an open
+future exit. We give the causal argument in Section~\ref{sec:exit}.
+In the two-ended case an alternative construction needs no cap.
+A collar that is exactly Kerr is a very special condition.
+
+This approach uses the stationary throat of Bardeen and Horowitz
+\cite{BH} and a finite sequence of local spacelike gluings. It avoids any
+characteristic matching theorem. The distinct problem of evolving between
+prescribed early and late horizon geometries is treated by Czimek
+\cite{Cz}. The method here supplies no regular past or collapse history.
+We include the details of the supported inverse and the quadratic
+obstruction, adapting the arguments for annuli and for closed data in
+\cite{ours}. The distinction between a Killing field and an
+\emph{everywhere causal} Killing field is essential.
+
+\section{Gluing in the presence of local symmetries}\label{sec:glue}
+
+Let $U$ be a smooth bounded connected annulus in $\R^3$, or its
+diffeomorphic image, with smooth data $d=(h,k)$ given across its closure.
+The second form convention is $k=-\Lie_\nu g/2$ on tangent vectors, with
+$\nu$ the future unit normal. Use the constraints
+\[
+ \Phi(d)=\big(R_h+(\tr_h k)^2-|k|_h^2,\quad
+       -2\nabla_i(k^{ij}-h^{ij}\tr_h k)\big).
+\]
+Let $\Phi(d)=0$, $P=D\Phi_d$, and let $\K$ be the space of Killing initial
+data (KIDs) on $U$. With the pairing against $(n,Y_j)$ using $d\mu_h$,
+$\K$ is the formal adjoint kernel and $n\nu+Y$ the corresponding spacetime
+Killing field near the slice. In particular this convention gives
+$\nabla_{(i}Y_{j)}=n k_{ij}$. We use the local vacuum KID theorem
+\cite{KID}. The condition we will use is
+\begin{equation}\label{eq:cone}
+      (n,Y)\in\K,\quad n\ge |Y|_h\ \text{on } U
+                  \quad\Longrightarrow\quad(n,Y)=0.
+\end{equation}
+The fields in $\K$ are smooth with all derivatives bounded up to the
+boundary. Indeed the value and skew derivative of a Killing field obey a
+linear transport system given by the Killing identity. Its smooth
+coefficients are available on a neighbourhood of the closure. Integrate
+along normal collar segments from a fixed interior depth. The same
+transport shows $\dim\K\le10$ and uniqueness from any open set.
+
+\begin{thm}\label{th:glue}
+Under \eqref{eq:cone}, $d$ can be approximated in the smooth topology by
+smooth vacuum data equal to $d$ outside $\overline U$, with no nonzero KID
+on $U$. Consequently any two smooth vacuum data sufficiently close to $d$
+on $\overline U$ can be joined across $U$, keeping their respective germs
+beyond the two edges. The joining can have no nonzero KID on $U$.
+\end{thm}
+
+\subsection{An inverse on the annihilator}
+
+For $m\ge0$ put $Z_m=\{f\in H^m(\R^3):\supp f\subset\overline U\}$ in
+fixed coordinates, with component counts as needed. Work with
+$\Z=Z_3\times Z_2$ and $\Y=Z_1$. Use smooth extensions of the background
+coefficients, only their values near $\overline U$ matter.
+Define $J:\Y\to\K^*$ by the above pairing and set $W=\ker J$.
+Choose a right inverse $I$ of $J$ taking values in $C^\infty_c(U)$ by
+linear independence, and put $\Pi=1-IJ$.
+The image $P(C^\infty_c(U))$ is dense in $W$. In fact $Z_1$ is the zero
+extension of $H^1_0(U)$. An annihilator on this space is a distributional
+adjoint solution on $U$. It is smooth by interior elliptic regularity
+(the adjoint has injective weighted principal symbol, with orders two
+and one in lapse and shift). Equivalently the adjoint equations express
+all first derivatives of $(n,Y,Dn,\operatorname{skew}DY)$ in terms of
+these variables, by differentiating the symmetric derivative equation,
+commuting derivatives and using the Hessian equation. Local Sobolev
+regularity then increases by one at every step. Thus the annihilator is
+a KID. Conversely any KID annihilates $P\Z$ by extension to the boundary
+and integration by parts, since the traces through the required orders
+vanish.
+
+Here are details of a parametrix which also controls regularity across
+the boundary. Use a scalar divergence inverse $B$ on supported mean-zero
+functions, preserving support in $\overline U$. It can be taken of order
+$-1$ on all of $\R^3$. To construct it take a finite cover by patches with
+intersections with $U$ star shaped about interior balls, and a smooth
+partition on a neighbourhood of the closure. Pass means along a spanning
+tree of the overlaps by subtracting a fixed unit-integral bump times the
+mean and adding it to the parent. The root then has mean zero. Sum the
+respective regularized Bogovski\u{\i} operators with smooth exterior
+cutoffs. They have type $(1,0)$ by \cite[Thm.~3.2]{CM} and preserve support
+by the segment formula. The additional finite-rank terms are smoothing.
+The whole-space operators are used also on nonsupported inputs, on which
+only their mapping properties are needed.
+
+Remove moments of a scalar $f$ against affine functions, and of a vector
+$v$ against Euclidean Killing fields, using fixed compact smooth duals.
+For the remainders, the symmetrization of $B_i B_j f$ has double
+divergence $f$, since the components of $B f$ have zero mean by the
+first moments. For the other equation put
+\[
+   A_{ij}=B_i v_j,\quad \beta_{kij}=B_k(A_{ij}-A_{ji}),\quad
+   W_{kij}=\tfrac12(\beta_{kij}+\beta_{ijk}-\beta_{jki}).
+\]
+Here $A_{ij}-A_{ji}$ has zero mean by the rotation moments.
+As $W_{kij}=-W_{ikj}$ and $W_{kij}-W_{kji}=\beta_{kij}$,
+$A_{ij}-\partial_k W_{kij}$ is symmetric with divergence $v_j$.
+Write $T_2,T_1$ for these respective operators including moment removal.
+
+For symmetric $p$ let $Q_hp=p^{ij}-h^{ij}\tr_h p$, pointwise invertible.
+The principal part of $P(p,l)$ is
+$(\partial_i\partial_j(Q_hp)^{ij},-2\partial_i(Q_hl)^{ij})$.
+The lower terms contain at most one derivative of $p$ and none of $l$.
+Consequently
+\[
+ T=(Q_h^{-1}T_2,-Q_h^{-1}T_1/2),\qquad PT=1+\mathcal C
+\]
+with $\mathcal C$ compact on $\Y$, by Rellich and the support bounds.
+This identity holds on the whole space for supported inputs. Restricted
+to $W$, $PT:W\to W$ has index zero. By the density above choose finitely
+many compact smooth variations whose images complement its range in $W$.
+A finite-rank $S$ mapping a basis of its kernel to those variations and
+vanishing on a closed complement gives
+\begin{equation}\label{eq:iso}
+       P B_0:W\longrightarrow W\ \text{is an isomorphism},
+       \qquad B_0=T+S .
+\end{equation}
+Thus $R=B_0(P B_0)^{-1}$ is a supported right inverse on $W$. For
+smooth supported input its output is smooth on the whole space. Indeed
+$\mathcal C$ on supported $H^m$ inputs gains one derivative, so the
+inversion equation bootstraps.
+
+\subsection{Reducing the nonlinear problem to finitely many charges}
+
+Let $z$ be a small linear combination of finitely many smooth supported
+members of $\ker P$. By \eqref{eq:iso} solve
+\[
+      \Pi\Phi(d+z+B_0 w)=0,\qquad w\in W
+\]
+by the implicit function theorem. Sobolev multiplication in dimension
+three gives a smooth map, since the metric is $H^3$, its first derivatives
+and the second form are $H^2$, and the remaining differentiated terms
+are $H^1$. The constraints take values in $\Y$ by the whole-space difference
+formula with the vacuum background. We have $w=O(|z|^2)$ in $H^1$, where
+$|z|$ denotes a norm on the fixed finite span. The remaining equation is
+$F(z)=J\Phi(d+z+B_0 w(z))=0$, with quadratic part
+\[
+                       Q(z)=\tfrac12 J D^2\Phi_d[z,z].
+\]
+
+We record the regularity assertion also for later use with smooth
+preliminary data $d'$ near $d$ in $H^3\times H^2$ with constraint
+violation smooth and supported in $\overline U$. In that case solve
+$\Pi\Phi(d'+B_0w)=0$ by the same inverse, applying the implicit function
+theorem to the constraint \emph{difference} plus a separate small source
+in $\Y$. Extend coefficients smoothly and use cutoffs outside a fixed
+larger neighbourhood, keeping metrics positive. For $d'=d+z$ this is
+the preceding problem. By the principal part calculation the equation
+for the actual supported solution on $\R^3$ takes the form
+\[
+                    w+\sum_i b_i A_i w=G.
+\]
+Here $A_i$ are fixed order-zero operators (second derivatives of $T_2$
+or first derivatives of $T_1$), and $b_i$ contain differences of principal
+coefficients between the corrected and reference metrics, times smooth
+coefficients of $Q_h^{-1}$. They are small in supremum norm.
+If $w\in H^m$, $m\ge1$, then $b_i\in H^{m+2}$ and $G\in H^{m+1}$.
+The latter includes the given source, moments, projection and $S$ terms,
+derivatives hitting the reference coefficients, and lower terms, all with
+the stated regularity.
+
+For each derivative $w_m$ of order $m$ this yields the same left side
+with right side in $H^1$. Indeed derivative commutators of $A_i$ retain
+order zero, and $j\ge1$ derivatives on $b_i$ give products of factors
+in $H^{m+2-j}$ and $H^j$. Apply a first difference quotient. Its
+commutator with $A_i$ is uniformly bounded on $L^2$ by the derivative
+commutator bound and translation. Differences on $b_i$ are bounded in
+$L^\infty$. Absorb the differences on $w_m$ using
+$\sum_i\|b_i\|_\infty\|A_i\|_{2\to 2}<1/2$. This smallness is independent
+of $m$. The difference quotient criterion gives $w\in H^{m+1}$. Thus the
+solution is smooth across both edges, without applying any support identity
+to differences of $w$. Convergence to the reference in any specified
+finite number of derivatives follows by using the implicit function
+theorem at that higher Sobolev order as well. The linear inverse
+\eqref{eq:iso} is bounded there by the gain of $\mathcal C$ and the
+finite-rank smooth terms, and uniqueness identifies the solutions.
+
+Suppose the map $a\mapsto Q(\sum a_j z_j)$ has a zero at which its
+differential maps onto $\K^*$. The smooth map
+$t^{-2}F(t\sum a_jz_j)$ extends over $t=0$ with that value as a function of
+$a$, by Taylor's formula. A regular zero persists for small $t$.
+At $t\ne0$ the linearized constraints at the resulting vacuum data
+are onto $\Y$ on supported variations. Indeed the $w$ directions still
+surject onto the $\Pi$ part. The $a$ derivatives along the family with
+$\Pi\Phi=0$ yield the entire remaining defect space because $t^2\ne0$.
+Any new KID pairs to zero with all of $\Y$ by the boundary argument
+above, so it vanishes.
+
+\subsection{The sign of the quadratic charges}
+
+At any $p\in U$ and unit covector $\xi$ define
+\[
+                 \ell_{p,\xi}(n,Y)=-\tfrac14(n(p)+\xi(Y_p)).
+\]
+We can approximate $a\mapsto\sum_j a_j^2\ell_{p_j,\xi_j}$ in all
+coefficients by $a\mapsto Q(\sum_j a_jz_j)$ for any finite list at
+distinct points. In disjoint balls use signed distance coordinates
+$h=ds^2+q_s$, $ds_p=\xi$. In each choose a compactly supported tangential
+trace-free symmetric tensor $E$ normalized by $\int |E|^2\,d\mu_h=1$.
+Start with the pair
+\[
+       H_\lambda=\lambda^{-1}E\cos(\lambda s),\qquad
+       L_\lambda=\tfrac12 E\sin(\lambda s).
+\]
+The order-$\lambda$ terms of $P(H_\lambda,L_\lambda)$ vanish. Cancel
+successive remaining powers $\lambda^{-j}$ for $j\ge0$ by adding
+\[
+       \Re\left(e^{i\lambda s}
+       (\lambda^{-2-j}A_j,\lambda^{-1-j}D_j)\right).
+\]
+At that order the scalar symbol on $A_j$ and vector symbol on $D_j$
+are separately onto at $ds$, with smooth pointwise right inverses.
+Each amplitude stays smooth and compactly supported in the ball.
+After sufficiently many steps the error for this pair $u_\lambda$ tends
+to zero in $H^1$. Then $z_\lambda=u_\lambda-RP u_\lambda$ is a smooth
+supported element of $\ker P$, since $P u_\lambda\in W$.
+
+After pairing and integrating by parts the quadratic form is bounded
+on $H^1\times L^2$ (move a derivative in $H\partial^2 H$ or
+$H\partial L$). Thus all the corrections tend to zero in the norm
+needed for the limit, and cross terms vanish between distinct balls.
+To compute the leading square, freeze all slow variables in an
+orthonormal tangential frame and use $ds^2+q$, $q=1+\eta H(s)$,
+$k=\eta L(s)$ for the fast terms. With $B=q^{-1}q'/2$ the curvature
+expression is $-2(\tr B)'-(\tr B)^2-\tr(B^2)$ and the unscaled radial
+momentum is $-\tr(Bq^{-1}\eta L)-(\tr(q^{-1}\eta L))'$.
+The tangential components have no leading fast term. At order $\eta^2$,
+after discarding total derivatives with primitives of size
+$O(\lambda^{-1})$, these give for our full constraints
+\[
+      -\tfrac14 |H'|^2-|L|^2,\qquad \ip{H'}{L}\,ds.
+\]
+Terms with background $k$ or a lost fast derivative tend to zero.
+Using the weak average of $\sin^2(\lambda s)$ yields
+$-\tfrac14\int |E|^2(n+ds(Y))\,d\mu_h$. This tends to $\ell_{p,\xi}$
+as the ball shrinks. Choose the balls first and then the frequencies.
+
+If $\K$ is nonzero, condition \eqref{eq:cone} implies both signs occur
+on each nonzero KID. Compactness of the unit sphere gives a finite list
+with strict margins, still valid after separating its base points.
+Hence zero is interior to its convex hull. There are strictly positive
+$b_j$ with $\sum b_j\ell_j=0$ (assign a tiny positive weight to all
+points first and compensate inside that hull). At $a_j=\sqrt{b_j}$
+the sum of squares has derivative columns $2a_j\ell_j$ spanning $\K^*$.
+A regular zero persists for sufficiently good coefficient approximations.
+This proves the approximation assertion. If $\K=0$ it is immediate.
+
+Finally fix one such nearby vacuum datum $d_*$ without KIDs. For two
+sufficiently close germs as in Theorem~\ref{th:glue}, add to $d_*$
+the differences of each from $d$ times disjoint smooth cutoffs equal
+to one near the two edges. The resulting data agree to all orders with
+the prescribed germs at the edges, since $d_*-d$ is smooth and supported
+in $\overline U$. Their constraint violation extends smoothly by zero,
+and is small in $H^1$. At $d_*$, $W=\Y$, so the preceding correction
+solves the full equations. Surjectivity persists by operator continuity.
+If equality on an open band inside each original edge is wanted, first
+work on a smaller annulus. Condition \eqref{eq:cone} persists on some
+such annulus by exhaustion and normalized Killing transport, or by using
+the strict tests on finitely many interior points after stabilization
+of the KID spaces. This proves Theorem~\ref{th:glue}.\qed
+
+\section{A chain of Kerr cylinders}\label{sec:chain}
+
+Normalize $M=1$ and take $0\le a\le1$. Set
+\[\begin{gathered}
+ x=\cos\vartheta,\quad s=\sin\vartheta,\quad
+ \Sigma=r^2+a^2 x^2,\quad A=r^2+a^2,\\
+ \Delta=r^2-2r+a^2,\quad B=A^2-a^2\Delta s^2,\quad \omega=2ar/B .
+\end{gathered}\]
+In Boyer--Lindquist coordinates the metric is
+\[
+ -\frac{\Sigma\Delta}{B}dt^2+\frac{\Sigma}{\Delta}dr^2+
+ \Sigma\,d\vartheta^2+
+ \frac{Bs^2}{\Sigma}(d\varphi-\omega dt)^2.
+\]
+All the formulas with polar coordinates below are smooth in ordinary
+sphere charts, since the rotations are smooth and the axial metric has
+the usual polar normalization.
+
+\subsection{Subextremal cylinders and their limit}
+
+First let $a<1$. Inside the black hole between the two horizons the
+hypersurface $r=1$ is spacelike with future normal
+$-\sqrt{-\Delta/\Sigma}\,\partial_r$. For $d=\sqrt{1-a^2}$ put
+\[
+               t=2z/d,\qquad \varphi=\phi+a z/d .
+\]
+The induced metric and second form, independent of $z$, are given by
+\[
+ H(r)=\frac{-4\Sigma\Delta}{d^2B}dz^2+\Sigma\,d\vartheta^2+
+ \frac{Bs^2}{\Sigma}\left(d\phi+\frac{a-2\omega}{d}dz\right)^2,
+ \qquad h=H(1),\quad k=\frac{d}{2\sqrt{\Sigma}}\,\partial_r H(1).
+\]
+The derivative keeps the displayed coordinate change fixed.
+As $d\downarrow0$, $\partial_r\Delta(1)=0$,
+$a-2\omega(1)=O(d^2)$ and $\partial_r\omega(1)\to-1/2$.
+Thus these data extend continuously in every spatial order to
+\begin{equation}\label{eq:limit}
+ \begin{split}
+  h_1&=\Gamma(dz^2+d\vartheta^2+\Lambda^2d\phi^2),\\
+  (k_1)_{z\phi}&=(k_1)_{\phi z}
+                 =(h_1)_{\phi\phi}/(2\sqrt{\Gamma}),\qquad
+  \Gamma=1+x^2,\quad \Lambda=2s/\Gamma ,
+ \end{split}
+\end{equation}
+with all other second form components zero.
+
+Continue the path from $a=0$ by the constant-$r$ Schwarzschild cylinders
+of radii $1\le r\le 3/2$, using $t=2z$. With $f=2/r-1$ these have
+\[
+ h=4f\,dz^2+r^2\gS,\qquad
+ k^i{}_j=\operatorname{diag}\left(-1/(r^2\sqrt f),
+                   \sqrt f/r,\sqrt f/r\right).
+\]
+The final cylinder is maximal and has $R_h=|k|_h^2=2/r^2$.
+
+On any open subcylinder of the path except \eqref{eq:limit}, every KID
+has zero lapse. Indeed any associated Killing field preserves the complex
+Weyl invariant $48(r+i a\cos\vartheta)^{-6}$ up to a fixed choice of
+orientation and conjugation. Its real-coordinate radial differential
+therefore annihilates that field, including for Schwarzschild.
+The field is tangent to the spacelike cylinder. This proves
+\eqref{eq:cone} there.
+
+\subsection{The two-radius test at the endpoint}
+
+Set $p=e^z$. At extremality take $r=1-\delta p$,
+$t=2T/\delta$, $\varphi=-\phi+T/\delta$. On compact intervals of
+$z$ the resulting Kerr metrics converge smoothly as $\delta\downarrow0$
+to
+\begin{equation}\label{eq:NHEK}
+   \Gamma\left(-p^2dT^2+dp^2/p^2+d\vartheta^2+
+                 \Lambda^2(d\phi+p\,dT)^2\right).
+\end{equation}
+This follows by inserting $\Delta=\delta^2p^2$,
+$(1-2\omega)/\delta\to-p$. The future direction is increasing $T$,
+as can be checked on the future ingoing principal ray at fixed
+ingoing coordinates. The lapse and shift are $\sqrt\Gamma p$ and
+$p\partial_\phi$, giving exactly \eqref{eq:limit} on $T=0$.
+The sign of the angular coordinate in this substitution matters.
+
+Every local Killing field of \eqref{eq:NHEK} on a neighbourhood of the
+section is a constant combination of
+\[
+ \partial_T,\quad
+ (T^2+p^{-2})\partial_T-2Tp\partial_p-2p^{-1}\partial_\phi,\quad
+ T\partial_T-p\partial_p,\quad
+ \partial_\phi .
+\]
+Indeed the limiting invariant $48(1+i\cos\vartheta)^{-6}$ fixes latitude.
+The mixed latitude equations force the other components to be independent
+of latitude. Varying $\Lambda^2$ shows separately preservation of the
+degenerate base tensor $-p^2dT^2+dp^2/p^2$ and of $d\phi+p\,dT$.
+The base components are then independent of $\phi$, and solve the
+two-dimensional Killing equations. Their dimension is at most three by
+Killing transport. The first three fields displayed above give three
+independent solutions with lifts preserving the one-form. The remaining
+freedom is a constant rotation. This calculation is local, and the
+constants agree on overlaps by independence.
+
+Write the four coefficients in that order as $A_0,B_0,C_0,E_0$.
+At the equator on $T=0$ the future cone condition is
+\begin{equation}\label{eq:eq}
+  A_0p+B_0/p\ \ge\
+       \sqrt{C_0^2+4(A_0p-B_0/p+E_0)^2}.
+\end{equation}
+Suppose it holds at $p=b$ and $p=kb$ with $k>3$. The lower bound on
+$E_0$ at $b$ and upper bound at $kb$ imply
+\[
+ -3A_0 b+B_0/b\le 2E_0\le -A_0kb+3B_0/(kb),
+ \quad (k-3)(A_0 b+B_0/(kb))\le0 .
+\]
+But the lapse at $\sqrt{k}\,b$ is nonnegative by interpolation of
+$A_0p^2+B_0$ between its endpoint values. It must vanish there, so the
+linear function of $p^2$ is identically zero. Equation~\eqref{eq:eq}
+then gives $C_0=E_0=0$. This proves \eqref{eq:cone} on a common fixed
+annulus of $z$-length greater than $\log 3$ anywhere on the path.
+
+\subsection{Concatenation}
+
+Use the same annulus, say $0<z<3$, for the entire continuous path.
+By Theorem~\ref{th:glue} each path point has a neighbourhood in which any
+two cylinders can be joined. Compactness gives a finite subdivision with
+consecutive models in a common such neighbourhood. Glue on disjoint
+translates with unchanged cylinders between them. No uniform control
+of the dimensions of the adjoint kernels is needed.
+
+For the extremal exterior use first the $T=0$ Kerr annulus converging
+to \eqref{eq:limit}, and glue it to that endpoint by the same theorem.
+Its outer edge continues as a constant Boyer--Lindquist time slice until
+a band strictly below $r=1$. On that band interpolate the slope
+$dv_K/dr$ from $A/\Delta$ to $1$, staying at $1$ through the horizon and
+out to infinity. Indeed the inverse square of the graph conormal,
+multiplied by $\Sigma$, is
+\[
+               a^2s^2-2A v_K'+\Delta(v_K')^2<0
+\]
+at both slopes and throughout the interpolation. Angular labels are
+changed on the overlap by the usual ingoing rotation, well defined
+away from the horizon. Use the ingoing chart from then on.
+
+For a subextremal exterior begin instead at its $r=1$ cylinder.
+In ingoing coordinates take $r$ constant at $1$ for $v_K$ sufficiently
+negative and then increase it smoothly with $0\le dr/dv_K\le1$, reaching
+slope one before $r_+$. The squared conormal times $\Sigma$ in the
+transition is $\Delta-2A\,dr/dv_K+a^2s^2(dr/dv_K)^2<0$. The part at
+$r=1$ uses the full sphere so the change of angular labels is harmless.
+In the orientation toward the centre $z$ may need reversal when starting
+at this end of the path. Use it on the whole subextremal chain. The
+Schwarzschild end is invariant under this reversal. Scaling and reflection
+give the other masses and signs.
+
+\section{Closing the centre}\label{sec:cap}
+
+We give the details on $\R^3$. Fix a metric $\bar h$ of uniformly
+positive scalar curvature which is the round product
+$dy^2+\rho^2\gS$ on a half cylinder, $\rho=3/2$. For instance start
+with $dy^2+F(y)^2\gS$ where $F=\sin y$ near the centre, and cut off
+$F'$ smoothly and monotonically to zero before $\pi/2$. Use
+$R=-4F''/F+2(1-(F')^2)/F^2$, and rescale.
+Make an arbitrarily small smooth perturbation in a ball in the compact
+part so there is no conformal Killing field near one interior point,
+by \cite[Thm.~2.1]{BCS}. Preserve the positive scalar curvature bound.
+On any connected larger ball containing that neighbourhood there is
+then no nonzero conformal Killing field, by the finite-type transport
+equations in dimension three.
+
+The second form at the last cylinder in Section~\ref{sec:chain} is
+parallel and trace free. Cut it to zero toward the centre while still
+in the product region. Its divergence is compactly supported. On a
+smooth precompact ball containing that support and the perturbed
+neighbourhood, solve for a smooth trace-free correction of opposite
+divergence, extended by zero. Here we use Delay
+\cite[Thm.~1.3, Cor.~8.4 and \S9.4]{Delay} for divergence of trace-free
+symmetric tensors. The adjoint is, up to sign, the conformal Killing
+operator, with zero kernel on the ball. Write $\sigma$ for the resulting
+smooth trace-free divergence-free tensor. On the tail
+$|\sigma|^2=R_{\bar h}=2/\rho^2$.
+
+For completeness consider the scalar equation
+\[
+       L u:=(-8\Delta_{\bar h}+R_{\bar h})u
+                   =|\sigma|^2 u^{-7},\qquad u>0 .
+\]
+Truncate the cylinder at $y=Y$ and prescribe $u=1$ there. A sufficiently
+large constant is a uniform upper solution. For a lower solution let
+$Lw_Y=|\sigma|^2$ with boundary value one. By comparison
+$0<w_Y\le C$ independently of $Y$. The functions are bounded below
+uniformly for large $Y$. In fact if the product tail starts at $y_0$,
+compare on it with $1-\exp(-c(y-y_0))$, $0<c^2\le R_{\bar h}/8$.
+This bounds $w_Y$ below on $y\ge y_0+1$. On the remaining fixed compact
+part compare with the positive solution of the homogeneous equation
+with that lower boundary value. Now $\alpha w_Y$ for a fixed small
+$\alpha>0$ is a lower solution, since $\alpha w_Y\le1$ and $\alpha\le1$.
+The usual monotone iteration between the barriers (add a constant
+multiple of $u$ on both sides to make the right hand side increasing)
+and interior elliptic estimates give, by exhaustion, a smooth solution
+bounded above and away from zero.
+
+All cylindrical translates tending to infinity converge to $1$ in
+$C^\infty$ on compact sets. Indeed the translated solutions are precompact
+by interior estimates and any limit on the complete cylinder satisfies
+$-8\Delta u=R(u^{-7}-u)$. Translate a sequence approaching its supremum
+and pass to a further limit attaining it. At a maximum this gives
+$\sup u\le1$, and at a minimum of another translated limit
+$\inf u\ge1$. Thus the limit is unique. The conformal data
+\[
+                         (u^4\bar h,u^{-2}\sigma)
+\]
+are smooth vacuum data converging on translated bands to the exact
+maximal cylinder. Use Theorem~\ref{th:glue} on one sufficiently far out,
+reversing the axial length coordinate if necessary. The product at
+$\rho=3/2$ has the same unit length coordinate after constant rescaling
+of $z$.
+
+This caps the chain with a ball. For two ends one can instead attach
+a second chain with its own Kerr exterior, gluing the maximal cylinders
+by a length reversal. The two Kerr parameters can be chosen independently,
+since maximal Schwarzschild cylinders of different scales are themselves
+joined by the same argument along their compact scale interval.
+In the one-ended case the resulting manifold is $\R^3$. In either case
+there is at least one annulus on which the linearized constraints are
+onto. Global KIDs vanish by restriction and Killing transport.
+
+In the coordinates $r$ and ingoing angles on the $\tau$-constant end,
+the flat oblate background and the Kerr correction together differ
+from the Euclidean polar metric by $O(r^{-1})$ in Cartesian components,
+with the symbol derivative bounds. This follows immediately by expanding
+the ingoing formula in $1/r$ in smooth angular frames. The stationary
+shift is $O(r^{-1})$ with the same derivative rules and the lapse tends
+to one, so $k$ has order $-2$. Uniform Euclidean comparison there and
+smoothness on the compact part give completeness.
+
+Finally enlarge the annulus without KIDs up to the closed band in the
+statement. The enlarged annulus is still without KIDs by transport.
+Use a cutoff to pass to the replacement end within the band, leaving
+room for an unchanged open subband on the outer side of the cutoff.
+The error is small in $Z_1$, with support inside the enlarged annulus.
+Apply the correction at the original data with $W=\Y$ there. This
+proves Theorem~\ref{th:main}.\qed
+
+\section{A noncompact past in the maximal development}\label{sec:exit}
+For this section take $a=M=1$. Thus $\Sigma=r^2+\cos^2\vartheta$, $A=r^2+1$,
+$\Delta=(r-1)^2$. Use ingoing coordinates $(v,r,\vartheta,\phi)$
+with $v=v_K$ on the exact Kerr part. On $0<r<1$ set
+\[
+ w=v-2r_*(r),\quad \psi=\phi-2\int^r\frac{\dd t}{\Delta(t)},
+ \qquad r_*=r+2\log|r-1|-\frac{2}{r-1}.
+\]
+Here $r_*'=A/\Delta$. The outgoing Kerr metric in $(w,r,\vartheta,\psi)$
+is smooth through $r=1$. Both $\tau=v-r$ and $t_o=w+r$ have squared
+inverse gradient norm $-1-2r/\Sigma$ and increase to the future in
+the common region, as seen on the ingoing future principal ray
+$-\partial_r|_{v,\vartheta,\phi}$.
+
+\begin{thm}\label{thm:exit}
+For \emph{any} smooth complete vacuum continuation of the exact
+Kerr end of Theorem~\ref{th:main}, the maximal globally hyperbolic development admits a smooth
+future extension. On an open patch every approach from below has
+initial pasts reaching arbitrarily large radii in that end.
+\end{thm}
+\begin{proof}
+Take a small relatively compact outgoing coordinate box through $r=1$
+with
+\[
+                w+r<T+2r_0-2r_*(r_0).
+\]
+The portion $r<1$ lies above $\tau=T$ on shrinking the box.
+In ingoing Kerr on $r>0$ it is in the future domain of dependence of
+$U_0=\{\tau=T,\ r>r_0\}$. Indeed a past causal curve reaching $r_0$
+before $\tau=T$ would violate the bound on $t_o$. For this argument
+use the final segment in $r<1$. In fact the curve once in $r\ge1$
+cannot reenter $r<1$ to the past. At the ingoing horizon the future
+cones satisfy $\dd r\le0$ and the bound on positive future radial
+speed near it is $O((1-r)^2)$ in $\tau$ time, by the smooth causal
+speed formula and $\Delta$. Equivalently an approach to $1$ from below
+in finite $v$ to the future would force $t_o\to-\infty$.
+There is no escape to spatial infinity in finite $\tau$, by bounded
+coordinate speeds on $r\ge r_0$. The same bounds and smooth local
+cones give endpoints for finite-time curves in compact sets. Thus
+every past-inextendible curve meets $U_0$.
+
+We recall why such a region embeds in the full maximal development
+$\M$. For connected open $U_0$ in the initial slice $S$, the domain
+$D_\M(U_0)$ is itself the maximal development on $U_0$. To see this,
+embed it in that maximal development $\mathcal N$ by the usual
+Choquet-Bruhat--Geroch theorem and glue $\M$ and $\mathcal N$ on this
+common open domain. Initial pasts of common future points agree, since
+past causal curves followed back in the common development meet its
+Cauchy surface before they can leave. If a common sequence converges on
+both sides, pass to a subsequence on one time side, say the future.
+The initial pasts lie eventually in a compact $L\subset U_0$ by choosing
+a point strictly to the future of the limit in $\mathcal N$. Here one
+uses compactness of the causal past on a Cauchy surface. The limit in
+$\M$ has its initial past in $L$ as well. For each initial past point
+$x$, take $x_j\ll x$ tending to $x$. There exist points of $L$ causally
+above $x_j$ by openness and crossing $S$. A limit in $L$ is above
+$x$ by causal closedness, hence equals $x$ by acausality. Consequently
+the limit is in the common domain. Time reversal proves the other case.
+The gluing is Hausdorff and second countable. The initial slice remains
+Cauchy by the same backwards or forwards curve argument in the piece
+containing the starting point. Maximality of $\M$ implies that the
+embedding of the glued development back into $\M$ restricts to the
+identity there, so $\mathcal N$ adds no points. This also proves
+preservation of entire past segments down to $S$ for the Kerr domain
+just constructed.
+
+At each point of the box below $r=1$ the ingoing principal ray reaches
+the initial surface in the past at radius $v-T$. As $r\uparrow1$ in the
+box, this tends uniformly to infinity. Thus the image of any sequence
+tending to the face leaves all compact subsets of $\M$, again by
+compactness of initial pasts. Glue in the whole outgoing box on just
+the lower portion. The escape just proved excludes a double limit at
+the face, hence gives a Hausdorff smooth extension. On the outgoing
+horizon the future timelike directions have $\dd r>0$ since the
+gradient of $r$ is past null. Short smooth timelike segments crossing
+the face exhibit proper future exit. No field equation beyond the
+face is needed for the criterion, though this extension is vacuum.
+\end{proof}
+
+\paragraph{What this does and does not test.}
+The smooth extension is also an extension in $\W$. Thus a KID-free
+interior in the sense of Theorem~\ref{th:main} and the full symbol bounds
+are compatible with such an exit. The examples leave open whether the
+set of all data with an exit is meagre. Requiring exact agreement on an
+entire end severely restricts the examples. In particular no conclusion
+about arbitrary perturbations in the weighted topology follows from
+the annulus construction.
+
+\begin{thebibliography}{10}
+\bibitem{BH} J.~Bardeen and G.~T.~Horowitz,
+\emph{The extreme Kerr throat geometry}.
+\href{https://arxiv.org/abs/hep-th/9905099}{arXiv:hep-th/9905099}.
+\bibitem{KID} R.~Beig and P.~T.~Chru\'sciel, \emph{Killing initial data}.
+\href{https://arxiv.org/abs/gr-qc/9604040}{arXiv:gr-qc/9604040}.
+\bibitem{BCS} R.~Beig, P.~T.~Chru\'sciel and R.~Schoen,
+\emph{KIDs are non-generic}.
+\href{https://arxiv.org/abs/gr-qc/0403042}{arXiv:gr-qc/0403042}.
+\bibitem{CM} M.~Costabel and A.~McIntosh,
+\emph{On Bogovski\u{\i} and regularized Poincar\'e integral operators
+for de Rham complexes on Lipschitz domains}.
+\href{https://arxiv.org/abs/0808.2614}{arXiv:0808.2614}.
+\bibitem{Cz} S.~Czimek,
+\emph{Characteristic gluing to extremal Kerr horizons and the third law
+of black hole thermodynamics in vacuum}.
+\href{https://arxiv.org/abs/2610.35836}{arXiv:2610.35836}.
+\bibitem{Delay} E.~Delay,
+\emph{Smooth compactly supported solutions of some underdetermined
+elliptic PDE, with gluing applications}.
+\href{https://arxiv.org/abs/1003.0535}{arXiv:1003.0535}.
+\bibitem{ours} Companion papers in this research branch,
+\texttt{CompactPast} on the closed constraint obstruction and
+\texttt{Extremal} on the supported inverse, the exit in
+Section~\ref{sec:exit}, and its optical estimates.
+\end{thebibliography}
+\end{document}
