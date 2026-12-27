@@ -1122,5 +1122,360 @@ theorem fullGroup_externalRotation_min_bound
 
 end QuaternionicDeterminantFreeRG
 
+/-! ## Section 6: Volume-Uniform Uncapped-from-Local-Cap Covariance Transfer, Two-Plane Fused
+    Curvature-Pinch Ceiling, and 27-Mode Torellon Dilation Certificates (`RT-71`–`RT-73`) -/
+
+section UncappedCovarianceAndTorellonAudits
+
+open MeasureTheory
+
+/-- Connected covariance `Cov_w(f, g)` of two observables `f, g : Ω → ℝ` under a nonnegative
+unnormalized Boltzmann weight `w` with respect to base measure `ν` over all of `Ω`. -/
+noncomputable def weightedFullCovariance {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) (w f g : Ω → ℝ) : ℝ :=
+  let Z := ∫ x, w x ∂ν
+  let Ef := (∫ x, f x * w x ∂ν) / Z
+  let Eg := (∫ x, g x * w x ∂ν) / Z
+  let Efg := (∫ x, (f x * g x) * w x ∂ν) / Z
+  Efg - Ef * Eg
+
+/-- Connected covariance `Cov_{w|G}(f, g)` conditioned on a measurable good event `G ⊆ Ω` (such as
+a local buffer-ball cap around the observable supports whose complement probability `Z(Gᶜ) / Z` is
+bounded uniformly in total lattice volume by a Kotecký–Preiss polymer collar estimate). -/
+noncomputable def weightedSetCovariance {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) (w : Ω → ℝ) (G : Set Ω) (f g : Ω → ℝ) : ℝ :=
+  let ZG := ∫ x in G, w x ∂ν
+  let Ef := (∫ x in G, f x * w x ∂ν) / ZG
+  let Eg := (∫ x in G, g x * w x ∂ν) / ZG
+  let Efg := (∫ x in G, (f x * g x) * w x ∂ν) / ZG
+  Efg - Ef * Eg
+
+/-- Pointwise deviation from the `G`-conditional expectation is bounded by the global oscillation
+`Df` whenever `|f x - f y| ≤ Df` for all `x, y`. -/
+theorem abs_sub_weightedSetMean_le_of_osc {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) {w f : Ω → ℝ} {G : Set Ω} {Df : ℝ}
+    (hw : ∀ x, 0 ≤ w x)
+    (hw_int : Integrable w ν)
+    (hf_int : Integrable (fun x => f x * w x) ν)
+    (hZG : 0 < ∫ y in G, w y ∂ν)
+    (hosc : ∀ x y, |f x - f y| ≤ Df) (x : Ω) :
+    |f x - (∫ y in G, f y * w y ∂ν) / (∫ y in G, w y ∂ν)| ≤ Df := by
+  set ZG := ∫ y in G, w y ∂ν
+  have hZG_ne : ZG ≠ 0 := ne_of_gt hZG
+  have hwG : IntegrableOn w G ν := hw_int.integrableOn
+  have hfG : IntegrableOn (fun y => f y * w y) G ν := hf_int.integrableOn
+  have hdiff_int : IntegrableOn (fun y => (f x - f y) * w y) G ν := by
+    have : (fun y => (f x - f y) * w y) = fun y => f x * w y - f y * w y := by ext y; ring
+    rw [this]
+    exact (hwG.const_mul (f x)).sub hfG
+  have hdiff_eq :
+      (f x - (∫ y in G, f y * w y ∂ν) / ZG) * ZG =
+        ∫ y in G, (f x - f y) * w y ∂ν := by
+    have h1 : ∫ y in G, (f x - f y) * w y ∂ν =
+        (∫ y in G, f x * w y ∂ν) - ∫ y in G, f y * w y ∂ν := by
+      have : (fun y => (f x - f y) * w y) = fun y => f x * w y - f y * w y := by ext y; ring
+      rw [this, integral_sub (hwG.const_mul (f x)) hfG]
+    rw [h1, integral_const_mul]
+    have hZG_ne' : (∫ y in G, w y ∂ν) ≠ 0 := hZG_ne
+    dsimp [ZG]
+    field_simp [hZG_ne']
+  have hnorm :
+      |∫ y in G, (f x - f y) * w y ∂ν| ≤ Df * ZG := by
+    calc
+      |∫ y in G, (f x - f y) * w y ∂ν|
+          = ‖∫ y in G, (f x - f y) * w y ∂ν‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∫ y in G, ‖(f x - f y) * w y‖ ∂ν := norm_integral_le_integral_norm _
+      _ ≤ ∫ y in G, Df * w y ∂ν := by
+          apply integral_mono_ae hdiff_int.norm (hwG.const_mul Df)
+          refine Filter.Eventually.of_forall fun y => ?_
+          dsimp only
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw y)]
+          exact mul_le_mul_of_nonneg_right (hosc x y) (hw y)
+      _ = Df * ZG := by rw [integral_const_mul]
+  have hmul : |f x - (∫ y in G, f y * w y ∂ν) / ZG| * ZG ≤ Df * ZG := by
+    calc
+      |f x - (∫ y in G, f y * w y ∂ν) / ZG| * ZG
+          = |(f x - (∫ y in G, f y * w y ∂ν) / ZG) * ZG| := by
+              rw [abs_mul, abs_of_pos hZG]
+      _ = |∫ y in G, (f x - f y) * w y ∂ν| := by rw [hdiff_eq]
+      _ ≤ Df * ZG := hnorm
+  exact le_of_mul_le_mul_right hmul hZG
+
+/-- **Volume-Uniform Uncapped-from-Local-Cap Covariance Transfer Theorem**:
+For any nonnegative integrable density `w` on `(Ω, ν)`, any measurable local good event `G ⊆ Ω`
+with `Z_G = ∫_G w dν > 0`, and any observables `f, g` with global oscillations `≤ Df, Dg`:
+1. `|Cov_w(f, g) - (Z_G / Z) * Cov_{w|G}(f, g)| ≤ (Z_{Gᶜ} / Z) * (1 + Z_{Gᶜ} / Z) * Df * Dg`, and
+2. `|Cov_w(f, g)| ≤ |Cov_{w|G}(f, g)| + 2 * (Z_{Gᶜ} / Z) * Df * Dg`.
+
+In particular, choosing `G` to be a local buffer-ball cap event around the supports `S, T` (rather
+than the global torus-wide cap `𝒟`, whose complement approaches `1` as `|Λ| → ∞`) transfers capped
+Brascamp–Lieb / log-concave covariance decay + local Kotecký–Preiss polymer collar bounds directly
+into volume-uniform **uncapped** full-measure exponential covariance decay. -/
+theorem weightedFullCovariance_abs_le_setCovariance_add_compl_osc {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) {w f g : Ω → ℝ} {G : Set Ω} {Df Dg : ℝ}
+    (hG : MeasurableSet G)
+    (hw : ∀ x, 0 ≤ w x)
+    (hw_int : Integrable w ν)
+    (hf_int : Integrable (fun x => f x * w x) ν)
+    (hg_int : Integrable (fun x => g x * w x) ν)
+    (hfg_int : Integrable (fun x => (f x * g x) * w x) ν)
+    (hZG : 0 < ∫ x in G, w x ∂ν)
+    (hf_osc : ∀ x y, |f x - f y| ≤ Df)
+    (hg_osc : ∀ x y, |g x - g y| ≤ Dg) :
+    let Z := ∫ x, w x ∂ν
+    let ZG := ∫ x in G, w x ∂ν
+    let ZGc := ∫ x in Gᶜ, w x ∂ν
+    |weightedFullCovariance ν w f g - (ZG / Z) * weightedSetCovariance ν w G f g| ≤
+        (ZGc / Z) * (1 + ZGc / Z) * Df * Dg ∧
+      |weightedFullCovariance ν w f g| ≤
+        |weightedSetCovariance ν w G f g| + 2 * (ZGc / Z) * Df * Dg := by
+  have _hneΩ : Nonempty Ω := by
+    by_contra hne
+    have : IsEmpty Ω := not_nonempty_iff.mp hne
+    have hzero : (∫ x in G, w x ∂ν) = 0 := integral_of_isEmpty
+    linarith
+  have hDf_nn : 0 ≤ Df :=
+    (abs_nonneg _).trans (hf_osc (Classical.arbitrary Ω) (Classical.arbitrary Ω))
+  have hDg_nn : 0 ≤ Dg :=
+    (abs_nonneg _).trans (hg_osc (Classical.arbitrary Ω) (Classical.arbitrary Ω))
+  set Z := ∫ x, w x ∂ν
+  set ZG := ∫ x in G, w x ∂ν
+  set ZGc := ∫ x in Gᶜ, w x ∂ν
+  have hZ_split : ZG + ZGc = Z := integral_add_compl hG hw_int
+  have hZGc_nn : 0 ≤ ZGc := integral_nonneg hw
+  have hZ_pos : 0 < Z := by linarith
+  have hZ_ne : Z ≠ 0 := ne_of_gt hZ_pos
+  have hZG_ne : ZG ≠ 0 := ne_of_gt hZG
+  set mf := (∫ x in G, f x * w x ∂ν) / ZG
+  set mg := (∫ x in G, g x * w x ∂ν) / ZG
+  have hfm_le : ∀ x, |f x - mf| ≤ Df :=
+    abs_sub_weightedSetMean_le_of_osc ν hw hw_int hf_int hZG hf_osc
+  have hgm_le : ∀ x, |g x - mg| ≤ Dg :=
+    abs_sub_weightedSetMean_le_of_osc ν hw hw_int hg_int hZG hg_osc
+  set tf : Ω → ℝ := fun x => f x - mf
+  set tg : Ω → ℝ := fun x => g x - mg
+  have htf_int : Integrable (fun x => tf x * w x) ν := by
+    have : (fun x => tf x * w x) = fun x => f x * w x - mf * w x := by ext x; dsimp [tf]; ring
+    rw [this]
+    exact hf_int.sub (hw_int.const_mul mf)
+  have htg_int : Integrable (fun x => tg x * w x) ν := by
+    have : (fun x => tg x * w x) = fun x => g x * w x - mg * w x := by ext x; dsimp [tg]; ring
+    rw [this]
+    exact hg_int.sub (hw_int.const_mul mg)
+  have htfg_int : Integrable (fun x => (tf x * tg x) * w x) ν := by
+    have : (fun x => (tf x * tg x) * w x) =
+        fun x => (f x * g x) * w x - mg * (f x * w x) - mf * (g x * w x) + (mf * mg) * w x := by
+      ext x; dsimp [tf, tg]; ring
+    rw [this]
+    exact ((hfg_int.sub (hf_int.const_mul mg)).sub (hg_int.const_mul mf)).add
+      (hw_int.const_mul (mf * mg))
+  have htf_G : ∫ x in G, tf x * w x ∂ν = 0 := by
+    have : ∫ x in G, tf x * w x ∂ν = (∫ x in G, f x * w x ∂ν) - mf * ZG := by
+      have heq : (fun x => tf x * w x) = fun x => f x * w x - mf * w x := by
+        ext x; dsimp [tf]; ring
+      rw [heq, integral_sub hf_int.integrableOn (hw_int.integrableOn.const_mul mf),
+        integral_const_mul]
+    rw [this]
+    dsimp [mf]
+    field_simp [hZG_ne]
+    ring
+  have htg_G : ∫ x in G, tg x * w x ∂ν = 0 := by
+    have : ∫ x in G, tg x * w x ∂ν = (∫ x in G, g x * w x ∂ν) - mg * ZG := by
+      have heq : (fun x => tg x * w x) = fun x => g x * w x - mg * w x := by
+        ext x; dsimp [tg]; ring
+      rw [heq, integral_sub hg_int.integrableOn (hw_int.integrableOn.const_mul mg),
+        integral_const_mul]
+    rw [this]
+    dsimp [mg]
+    field_simp [hZG_ne]
+    ring
+  have hcovG_eq : weightedSetCovariance ν w G f g = (∫ x in G, (tf x * tg x) * w x ∂ν) / ZG := by
+    have heq : (fun x => (tf x * tg x) * w x) =
+        fun x => ((f x * g x) * w x - mg * (f x * w x)) - (mf * (g x * w x) - (mf * mg) * w x) := by
+      ext x; dsimp [tf, tg]; ring
+    have hint1 : IntegrableOn (fun x => (f x * g x) * w x - mg * (f x * w x)) G ν :=
+      hfg_int.integrableOn.sub (hf_int.integrableOn.const_mul mg)
+    have hint2 : IntegrableOn (fun x => mf * (g x * w x) - (mf * mg) * w x) G ν :=
+      (hg_int.integrableOn.const_mul mf).sub (hw_int.integrableOn.const_mul (mf * mg))
+    have hsplit : ∫ x in G, (tf x * tg x) * w x ∂ν =
+        (∫ x in G, (f x * g x) * w x ∂ν) - mg * (∫ x in G, f x * w x ∂ν) -
+          (mf * (∫ x in G, g x * w x ∂ν) - (mf * mg) * ZG) := by
+      rw [heq, integral_sub hint1 hint2,
+        integral_sub hfg_int.integrableOn (hf_int.integrableOn.const_mul mg),
+        integral_sub (hg_int.integrableOn.const_mul mf) (hw_int.integrableOn.const_mul (mf * mg)),
+        integral_const_mul, integral_const_mul, integral_const_mul]
+    rw [hsplit]
+    change (∫ x in G, (f x * g x) * w x ∂ν) / ZG - mf * mg = _
+    dsimp [mf, mg]
+    field_simp [hZG_ne]
+    ring
+  have hcov_eq :
+      weightedFullCovariance ν w f g =
+        (∫ x, (tf x * tg x) * w x ∂ν) / Z -
+          ((∫ x, tf x * w x ∂ν) / Z) * ((∫ x, tg x * w x ∂ν) / Z) := by
+    have heq_f : ∫ x, tf x * w x ∂ν = (∫ x, f x * w x ∂ν) - mf * Z := by
+      have : (fun x => tf x * w x) = fun x => f x * w x - mf * w x := by ext x; dsimp [tf]; ring
+      rw [this, integral_sub hf_int (hw_int.const_mul mf), integral_const_mul]
+    have heq_g : ∫ x, tg x * w x ∂ν = (∫ x, g x * w x ∂ν) - mg * Z := by
+      have : (fun x => tg x * w x) = fun x => g x * w x - mg * w x := by ext x; dsimp [tg]; ring
+      rw [this, integral_sub hg_int (hw_int.const_mul mg), integral_const_mul]
+    have heq_fg : ∫ x, (tf x * tg x) * w x ∂ν =
+        (∫ x, (f x * g x) * w x ∂ν) - mg * (∫ x, f x * w x ∂ν) -
+          (mf * (∫ x, g x * w x ∂ν) - (mf * mg) * Z) := by
+      have hintA : Integrable (fun x => (f x * g x) * w x - mg * (f x * w x)) ν :=
+        hfg_int.sub (hf_int.const_mul mg)
+      have hintB : Integrable (fun x => mf * (g x * w x) - (mf * mg) * w x) ν :=
+        (hg_int.const_mul mf).sub (hw_int.const_mul (mf * mg))
+      have hfun : (fun x => (tf x * tg x) * w x) =
+          fun x => ((f x * g x) * w x - mg * (f x * w x)) -
+            (mf * (g x * w x) - (mf * mg) * w x) := by
+        ext x; dsimp [tf, tg]; ring
+      rw [hfun, integral_sub hintA hintB,
+        integral_sub hfg_int (hf_int.const_mul mg),
+        integral_sub (hg_int.const_mul mf) (hw_int.const_mul (mf * mg)),
+        integral_const_mul, integral_const_mul, integral_const_mul]
+    rw [heq_fg, heq_f, heq_g]
+    change (∫ x, (f x * g x) * w x ∂ν) / Z -
+        ((∫ x, f x * w x ∂ν) / Z) * ((∫ x, g x * w x ∂ν) / Z) = _
+    field_simp [hZ_ne]
+    ring
+  have htf_full : ∫ x, tf x * w x ∂ν = ∫ x in Gᶜ, tf x * w x ∂ν := by
+    rw [← integral_add_compl hG htf_int, htf_G, zero_add]
+  have htg_full : ∫ x, tg x * w x ∂ν = ∫ x in Gᶜ, tg x * w x ∂ν := by
+    rw [← integral_add_compl hG htg_int, htg_G, zero_add]
+  have htfg_full :
+      ∫ x, (tf x * tg x) * w x ∂ν =
+        ZG * weightedSetCovariance ν w G f g + ∫ x in Gᶜ, (tf x * tg x) * w x ∂ν := by
+    rw [← integral_add_compl hG htfg_int, hcovG_eq]
+    field_simp [hZG_ne]
+  have htf_Gc_le : |∫ x in Gᶜ, tf x * w x ∂ν| ≤ Df * ZGc := by
+    calc
+      |∫ x in Gᶜ, tf x * w x ∂ν| = ‖∫ x in Gᶜ, tf x * w x ∂ν‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∫ x in Gᶜ, ‖tf x * w x‖ ∂ν := norm_integral_le_integral_norm _
+      _ ≤ ∫ x in Gᶜ, Df * w x ∂ν := by
+          apply integral_mono_ae htf_int.integrableOn.norm (hw_int.integrableOn.const_mul Df)
+          refine Filter.Eventually.of_forall fun x => ?_
+          dsimp only
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw x)]
+          exact mul_le_mul_of_nonneg_right (hfm_le x) (hw x)
+      _ = Df * ZGc := by rw [integral_const_mul]
+  have htg_Gc_le : |∫ x in Gᶜ, tg x * w x ∂ν| ≤ Dg * ZGc := by
+    calc
+      |∫ x in Gᶜ, tg x * w x ∂ν| = ‖∫ x in Gᶜ, tg x * w x ∂ν‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∫ x in Gᶜ, ‖tg x * w x‖ ∂ν := norm_integral_le_integral_norm _
+      _ ≤ ∫ x in Gᶜ, Dg * w x ∂ν := by
+          apply integral_mono_ae htg_int.integrableOn.norm (hw_int.integrableOn.const_mul Dg)
+          refine Filter.Eventually.of_forall fun x => ?_
+          dsimp only
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw x)]
+          exact mul_le_mul_of_nonneg_right (hgm_le x) (hw x)
+      _ = Dg * ZGc := by rw [integral_const_mul]
+  have htfg_Gc_le : |∫ x in Gᶜ, (tf x * tg x) * w x ∂ν| ≤ (Df * Dg) * ZGc := by
+    calc
+      |∫ x in Gᶜ, (tf x * tg x) * w x ∂ν|
+          = ‖∫ x in Gᶜ, (tf x * tg x) * w x ∂ν‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∫ x in Gᶜ, ‖(tf x * tg x) * w x‖ ∂ν := norm_integral_le_integral_norm _
+      _ ≤ ∫ x in Gᶜ, (Df * Dg) * w x ∂ν := by
+          apply integral_mono_ae htfg_int.integrableOn.norm
+            (hw_int.integrableOn.const_mul (Df * Dg))
+          refine Filter.Eventually.of_forall fun x => ?_
+          dsimp only
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hw x)]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul (hfm_le x) (hgm_le x) (abs_nonneg _) hDf_nn) (hw x)
+      _ = (Df * Dg) * ZGc := by rw [integral_const_mul]
+  have hdiff_id :
+      weightedFullCovariance ν w f g - (ZG / Z) * weightedSetCovariance ν w G f g =
+        (∫ x in Gᶜ, (tf x * tg x) * w x ∂ν) / Z -
+          ((∫ x in Gᶜ, tf x * w x ∂ν) / Z) * ((∫ x in Gᶜ, tg x * w x ∂ν) / Z) := by
+    rw [hcov_eq, htfg_full, htf_full, htg_full]
+    field_simp [hZ_ne]
+    ring
+  have hpart1 :
+      |weightedFullCovariance ν w f g - (ZG / Z) * weightedSetCovariance ν w G f g| ≤
+        (ZGc / Z) * (1 + ZGc / Z) * Df * Dg := by
+    rw [hdiff_id]
+    have hb1 : |(∫ x in Gᶜ, (tf x * tg x) * w x ∂ν) / Z| ≤ (ZGc / Z) * Df * Dg := by
+      rw [abs_div, abs_of_pos hZ_pos]
+      have := (div_le_div_iff_of_pos_right hZ_pos).mpr htfg_Gc_le
+      linarith [show ((Df * Dg) * ZGc) / Z = (ZGc / Z) * Df * Dg by ring]
+    have hbf : |(∫ x in Gᶜ, tf x * w x ∂ν) / Z| ≤ (ZGc / Z) * Df := by
+      rw [abs_div, abs_of_pos hZ_pos]
+      have := (div_le_div_iff_of_pos_right hZ_pos).mpr htf_Gc_le
+      linarith [show (Df * ZGc) / Z = (ZGc / Z) * Df by ring]
+    have hbg : |(∫ x in Gᶜ, tg x * w x ∂ν) / Z| ≤ (ZGc / Z) * Dg := by
+      rw [abs_div, abs_of_pos hZ_pos]
+      have := (div_le_div_iff_of_pos_right hZ_pos).mpr htg_Gc_le
+      linarith [show (Dg * ZGc) / Z = (ZGc / Z) * Dg by ring]
+    have hb2 :
+        |((∫ x in Gᶜ, tf x * w x ∂ν) / Z) * ((∫ x in Gᶜ, tg x * w x ∂ν) / Z)| ≤
+          ((ZGc / Z) * Df) * ((ZGc / Z) * Dg) := by
+      rw [abs_mul]
+      exact mul_le_mul hbf hbg (abs_nonneg _) (mul_nonneg (div_nonneg hZGc_nn hZ_pos.le) hDf_nn)
+    have htri := abs_sub ((∫ x in Gᶜ, (tf x * tg x) * w x ∂ν) / Z)
+      (((∫ x in Gᶜ, tf x * w x ∂ν) / Z) * ((∫ x in Gᶜ, tg x * w x ∂ν) / Z))
+    calc
+      |(∫ x in Gᶜ, (tf x * tg x) * w x ∂ν) / Z -
+          ((∫ x in Gᶜ, tf x * w x ∂ν) / Z) * ((∫ x in Gᶜ, tg x * w x ∂ν) / Z)|
+          ≤ (ZGc / Z) * Df * Dg + ((ZGc / Z) * Df) * ((ZGc / Z) * Dg) :=
+            htri.trans (add_le_add hb1 hb2)
+      _ = (ZGc / Z) * (1 + ZGc / Z) * Df * Dg := by ring
+  refine ⟨hpart1, ?_⟩
+  have hZG_ratio_le : ZG / Z ≤ 1 := (div_le_one hZ_pos).mpr (by linarith)
+  have hZG_ratio_pos : 0 < ZG / Z := div_pos hZG hZ_pos
+  have hZGc_ratio_le : ZGc / Z ≤ 1 := (div_le_one hZ_pos).mpr (by linarith)
+  have hZGc_ratio_nn : 0 ≤ ZGc / Z := div_nonneg hZGc_nn hZ_pos.le
+  have htri2 :
+      |weightedFullCovariance ν w f g| ≤
+        |(ZG / Z) * weightedSetCovariance ν w G f g| +
+          |weightedFullCovariance ν w f g - (ZG / Z) * weightedSetCovariance ν w G f g| := by
+    simpa [add_comm] using
+      abs_add_le (weightedFullCovariance ν w f g - (ZG / Z) * weightedSetCovariance ν w G f g)
+        ((ZG / Z) * weightedSetCovariance ν w G f g)
+  have hterm1 :
+      |(ZG / Z) * weightedSetCovariance ν w G f g| ≤ |weightedSetCovariance ν w G f g| := by
+    rw [abs_mul, abs_of_pos hZG_ratio_pos]
+    exact mul_le_of_le_one_left (abs_nonneg _) hZG_ratio_le
+  have hterm2 :
+      (ZGc / Z) * (1 + ZGc / Z) * Df * Dg ≤ 2 * (ZGc / Z) * Df * Dg := by
+    have h12 : 1 + ZGc / Z ≤ 2 := by linarith
+    have hprod_nn : 0 ≤ (ZGc / Z) * Df * Dg :=
+      mul_nonneg (mul_nonneg hZGc_ratio_nn hDf_nn) hDg_nn
+    nlinarith
+  exact htri2.trans (add_le_add hterm1 (hpart1.trans hterm2))
+
+/-- **Two-Plane Fused Raw-Centre Curvature-Pinch Ceiling (`RT-71`)**:
+When global all-angle face subtraction `6 * (3 * d + d^2 / 2) + 6 * r + 1 / 1000 < 28 / 1000`
+(`d = 9 * δ_W + 4 * r`) and local inverse-stencil contraction
+`(32454 / 100000) * r + (714 / 100) * (9 * δ_W) + 8 * (3 / 1000000) < r` are imposed
+simultaneously (`gear1-fused-pair-raw-conditional-centre.md` §§3–4), the contraction radius and
+admissible coarse plaquette angle are algebraically pinched to `r < 3462 / 10000000` and
+`δ_W < 327 / 100000000` (`< 3.27 × 10⁻⁶ rad`), demonstrating why outside-cap global subtraction
+must be replaced by `fullGroup_externalRotation_min_bound` to reach typical `O(1 / √b)` curvature. -/
+theorem fusedTwoPlane_pinch_deltaW_ceiling {r δ_W : ℝ}
+    (hδ : 0 ≤ δ_W)
+    (h_loss : 6 * (3 * (9 * δ_W + 4 * r)) + 6 * r + 1 / 1000 < 28 / 1000)
+    (h_img : (32454 / 100000) * r + (714 / 100) * (9 * δ_W) + 8 * (3 / 1000000) < r) :
+    r < 3462 / 10000000 ∧ δ_W < 327 / 100000000 := by
+  constructor <;> linarith
+
+/-- **27-Mode Torellon `s = 4` Lag Obstruction vs `s = 5` Split-Schedule Safety (`RT-73`)**:
+Kernel-certifies the exact rational inequalities for the 27 low-`k_⊥` spatial winding modes
+(`3` zero-momentum + `12` axial + `12` diagonal) on `(3 s) × (4 s)³` at `b = 2.48`:
+1. `s = 4` (`12 × 16³`) violates the raw `1.004975²` budget `0.0049875` at `(0.54, 0.493, 0.444)`
+   and violates the `δ = 0.004` interpolation-node budget `0.00297149` at `(0.52, 0.47, 0.425)`;
+2. `s = 5` (`15 × 20³`, `split_grids` `[2.44, 2.48]`) satisfies `< 0.0001 < 0.00297149` at the
+   physical `b = 2.48` torellon decay levels `(0.45, 0.421, 0.399)`. -/
+theorem wilsonLagStars_27mode_obstruction_and_s5_safety :
+    (49875 / 10000000 : ℝ) <
+        3 * (54 / 100) ^ 12 + 12 * (493 / 1000) ^ 12 + 12 * (444 / 1000) ^ 12 ∧
+      (297149 / 100000000 : ℝ) <
+        3 * (52 / 100) ^ 12 + 12 * (47 / 100) ^ 12 + 12 * (425 / 1000) ^ 12 ∧
+      3 * (45 / 100 : ℝ) ^ 15 + 12 * (421 / 1000) ^ 15 + 12 * (399 / 1000) ^ 15 <
+        (1 / 10000 : ℝ) := by
+  norm_num
+
+end UncappedCovarianceAndTorellonAudits
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
 

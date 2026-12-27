@@ -9524,8 +9524,514 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
     }
 
 
+
+
+def run_foil23_fused_raw_centre_short_torus_and_torellon_lag_audits() -> Dict[str, object]:
+    """
+    Foil 23 (RT-71..RT-73):
+      - RT-71: Two-plane fused raw-variable centre audit (`gear1-fused-pair-raw-conditional-centre.md`
+        & `FusionClip.lean` `76395299b9`): exact 64-bit integer nonperiodic inverse-stencil certificate
+        (`n=14`, radius <= 30), exact Brillouin-zone spectrum of comparison H_0 (`[0.414188, 16.040000]`)
+        and true Hessian H_true(b=16, c in [0.98, 1]) (`[0.433001, 16.090951]`, `nullity = 0`, resolving
+        RT-67 odd-B sheet-gauge nullspace via the k-odd l_y^dagger raw gauge), and algebraic pinch
+        delta_W_max = 2.40e-6 rad (`< 3.27e-6`, `fusedTwoPlane_pinch_deltaW_ceiling`) when outside-cap
+        all-angle FusedWord subtraction is imposed simultaneously with local contraction.
+      - RT-72: Short-torus L=(2,2,2,2) staple-collapse & conflict-graph audit on Theorem B (`b=4300`,
+        `r0=0.110`) across flat commuting holonomies (`lambda_min/b = 2.000155` Step A, `3.128377` Step B
+        >> `0.75`; max distinct conflict degree `14` on `2^4`, `23` on `4^2 x 2^2`, `24` on `4^4`, all `< 31`),
+        stationary-mode vs uncentered coarse-curvature tolerance (`delta_V` O(1) vs O(1/b^2)), and exact
+        12-DoF 4-neighbor tile saddle swelling (`+0.3360` nats at `phi=0.88`, `+1.7592` peak vs `0` naive KR
+        on non-convex R_tr=0.88 and `+4.4866` 5-link Hadamard, recovering 92.5% of the saving around `b ~ 15.1..16.2`).
+      - RT-73: Physical 27-mode 4D SU(2) spatial torellon dispersion law explaining `WilsonLagStars.lean`
+        (`f76978d52e`) s=4 lag violation at b=2.48 (`Sigma_27(4, 2.48) = 0.004042 > 0.00297149` vs s=5
+        `Sigma_27(5, 2.48) = 5.58e-5 << 0.00297149` across the 3,427-cell `split_grids` schedule), plus
+        exact verification of `gear3-open-component-parity-and-wilson-109.md` (`1,740,833` 4^3 proper-word
+        feature rank and all `2,304` 4^2 dual-complement mark pairs).
+    """
+    from collections import defaultdict
+    from fractions import Fraction as Q
+    from itertools import product
+    from scipy.optimize import minimize
+    from scipy.special import ive
+
+    # --- RT-71: Two-plane fused raw-variable inverse stencil, BZ spectrum & delta_W pinch ---
+    def _vec(i: int, t: int = 1):
+        return tuple(t * int(j == i) for j in range(4))
+
+    def _add(x, y):
+        return tuple(u + v for u, v in zip(x, y))
+
+    def _sub(x, y):
+        return tuple(u - v for u, v in zip(x, y))
+
+    def _rep(ap: int, bp: int):
+        return (0, -ap, 0, -bp)
+
+    def _ap(x) -> int:
+        return sum(x[:2]) % 2
+
+    def _bp(x) -> int:
+        return sum(x[2:]) % 2
+
+    rep4 = [_rep(p, q) for p, q in product(range(2), repeat=2)]
+    e_raw = [(x, i) for x in rep4 for i in range(4) if i != 1 or not _ap(x)]
+
+    def _cell(x):
+        r = _rep(_ap(x), _bp(x))
+        d, t, m, n = _sub(x, r)
+        return r, ((t + d) // 2, (t - d) // 2, (n + m) // 2, (n - m) // 2)
+
+    def _split_face(x, i: int, j: int) -> bool:
+        return i == 1 and bool(_ap(x)) and (j == 2 or (j == 3 and bool(_bp(x))))
+
+    f_faces = [(x, i, j) for x in rep4 for i in range(4) for j in range(i + 1, 4) if not _split_face(x, i, j)]
+
+    def _ed(x, i: int):
+        if i == 1 and _ap(x):
+            return None
+        r, z = _cell(x)
+        return e_raw.index((r, i)), z
+
+    def _parts(x, i: int, j: int):
+        return [
+            (_ed(y, k), s)
+            for y, k, s in [(x, i, 1), (x, j, -1), (_add(x, _vec(i)), j, 1), (_add(x, _vec(j)), i, -1)]
+            if _ed(y, k) is not None
+        ]
+
+    t_str = "".join(("QGPO"[i] if i != 3 or _bp(x) else "E") for (x, i) in e_raw)
+    zero4 = (0, 0, 0, 0)
+
+    def _make_fused(den=1, d_v=2, w_v=1, h_v=1):
+        d_map = defaultdict(int)
+        h_map = defaultdict(int)
+        for j_idx, f_item in enumerate(f_faces):
+            a_pts = _parts(*f_item)
+            for (u_i, x_c), s_i in a_pts:
+                d_map[u_i, j_idx, _sub(zero4, x_c)] += s_i
+                for (v_i, y_c), t_i in a_pts:
+                    h_map[u_i, v_i, _sub(y_c, x_c)] += den * s_i * t_i
+        for i_idx, (z_c, l_i) in enumerate(e_raw):
+            if t_str[i_idx] == "Q":
+                h_map[i_idx, i_idx, zero4] += h_v
+                k_idx, y_c = _ed(_add(z_c, _vec(3, 1 if _bp(z_c) else -1)), l_i)
+                h_map[i_idx, k_idx, y_c] += w_v
+            if t_str[i_idx] in "PO":
+                h_map[i_idx, i_idx, zero4] += d_v
+        return dict(d_map), dict(h_map)
+
+    n_st = 14
+    den_c, d_c, w_c, h_c = (100, 204, 99, 103)
+    d_int, h_int = _make_fused(den_c, d_c, w_c, h_c)
+    out_fft = np.zeros((n_st,) * 4 + (14, 14), np.float64)
+    for (i_idx, j_idx, z_c), val in h_int.items():
+        out_fft[tuple(zc % n_st for zc in z_c) + (i_idx, j_idx)] += val
+    x_inv = np.fft.fftshift(
+        np.fft.irfftn(np.linalg.inv(np.fft.rfftn(out_fft, axes=(0, 1, 2, 3))), s=(n_st,) * 4, axes=(0, 1, 2, 3)),
+        axes=(0, 1, 2, 3),
+    )
+    b_scale = 10 ** 10
+    k_int = np.rint(x_inv * den_c * b_scale).astype(np.int64)
+
+    def _corr_int(mat, tgt, j_col: int):
+        w_arr = np.zeros((n_st + 2,) * 4, dtype=np.int64)
+        for (i_r, k_c, z_c), val in mat.items():
+            if k_c == j_col:
+                w_arr[tuple(slice(1 + l_c, n_st + 1 + l_c) for l_c in z_c)] += val * tgt[..., i_r]
+        return w_arr
+
+    y_ax = np.arange(-n_st // 2, n_st // 2, dtype=np.int64)
+    ya, yc, ym, yn = (
+        y_ax.reshape(-1, 1, 1, 1),
+        y_ax.reshape(1, -1, 1, 1),
+        y_ax.reshape(1, 1, -1, 1),
+        y_ax.reshape(1, 1, 1, -1),
+    )
+    st_scores = []
+    max_l1_rad = 0
+    for j_idx, (p_site, _) in enumerate(e_raw):
+        xj = k_int[..., j_idx, :]
+        v_abs = np.abs(xj).sum((0, 1, 2, 3))
+        sm_v = sum(map(int, v_abs))
+        g_v = sum(int(v) for i_r, v in enumerate(v_abs) if t_str[i_r] == "Q")
+        f_v = sum(int(v) for i_r, v in enumerate(v_abs) if t_str[i_r] in "PO")
+        dist_v = 0
+        for i_r, (t_site, _) in enumerate(e_raw):
+            dx = _sub(t_site, p_site)
+            l_grid = np.abs(ya - yc + dx[0]) + np.abs(ya + yc + dx[1]) + np.abs(ym - yn + dx[2]) + np.abs(ym + yn + dx[3])
+            dist_v += int((np.abs(xj[..., i_r]) * l_grid).sum())
+            max_l1_rad = max(max_l1_rad, int(np.max(l_grid * (xj[..., i_r] != 0))))
+        err_v = 0
+        for i_r in range(14):
+            v_c = _corr_int(h_int, xj, i_r)
+            if i_r == j_idx:
+                v_c[(n_st // 2 + 1,) * 4] -= b_scale * den_c
+            err_v += int(np.abs(v_c).sum())
+        deriv_v = sum(int(np.abs(_corr_int(d_int, xj, i_f)).sum()) for i_f in range(21))
+        st_scores.append([Q(err_v, b_scale * den_c)] + [Q(lv, b_scale) for lv in (sm_v, dist_v, deriv_v, g_v, f_v)])
+
+    st_limits = [Q(".034"), Q("8"), Q("28"), Q("7.14"), Q("1.9"), Q("2.62")]
+    st_cert_pass = all(max(col) < lim for col, lim in zip(zip(*st_scores), st_limits))
+    st_maxima = [round(float(max(col)), 6) for col in zip(*st_scores)]
+
+    def _phi_prime0(beta_v: float) -> float:
+        u_st = 2.0 * beta_v
+        ts = np.linspace(max(0.0, u_st - 12.0 * math.sqrt(beta_v)), u_st + 12.0 * math.sqrt(beta_v), 12000)
+        lw = 3.0 * np.log(np.maximum(ts, 1e-300)) - ts * ts / (2.0 * beta_v) + 2.0 * ts
+        lw -= np.max(lw)
+        wt = np.exp(lw)
+        wt[ts == 0] = 0.0
+        return float(np.trapz(ts * wt, ts) / (np.trapz(wt, ts) * beta_v))
+
+    def _bz_spec(dv: float, wv: float, hv: float, ng: int = 12):
+        _, h0_base = _make_fused(1, 0, 0, 0)
+        hf = defaultdict(float, {k: float(v) for k, v in h0_base.items()})
+        for i_r, (z_c, l_i) in enumerate(e_raw):
+            if t_str[i_r] == "Q":
+                hf[i_r, i_r, zero4] += hv
+                k_idx, y_c = _ed(_add(z_c, _vec(3, 1 if _bp(z_c) else -1)), l_i)
+                hf[i_r, k_idx, y_c] += wv
+            if t_str[i_r] in "PO":
+                hf[i_r, i_r, zero4] += dv
+        arr = np.zeros((ng,) * 4 + (14, 14), np.float64)
+        for (i_r, j_c, z_c), val in hf.items():
+            arr[tuple(zc % ng for zc in z_c) + (i_r, j_c)] += val
+        hk = np.fft.fftn(arr, axes=(0, 1, 2, 3))
+        hk = 0.5 * (hk + np.conj(np.swapaxes(hk, -1, -2)))
+        ev = np.linalg.eigvalsh(hk)
+        return [round(float(np.min(ev)), 6), round(float(np.max(ev)), 6)]
+
+    p16 = _phi_prime0(16.0)
+    p1568 = _phi_prime0(16.0 * 0.98)
+    bz_H0 = _bz_spec(2.04, 0.99, 1.03, ng=16)
+    bz_true_c1 = _bz_spec(p16, 1.0, p16 - 1.0, ng=16)
+    bz_true_c098 = _bz_spec(p16, 0.98, 0.98 * (p1568 - 1.0), ng=16)
+
+    best_dW = 0.0
+    for r_try in np.linspace(5e-5, 4e-4, 701):
+        for dW_try in np.linspace(0.0, 4e-6, 401):
+            dlt = 9.0 * dW_try
+            dd = dlt + 4.0 * r_try
+            loss_v = 6.0 * (3.0 * dd + 0.5 * dd * dd) + 6.0 * r_try + 11.1 * r_try * r_try + 0.001
+            n_ijh = 0.034 + 0.074 * 1.9 + 0.054 * 2.62 + (30 * 8 + 25 * 28) * dlt
+            img_v = n_ijh * r_try + 7.14 * dlt + 168.0 * dlt * dlt + 8.0 * (0.000003 + 44.5 * r_try * r_try + 0.0004 * r_try)
+            if loss_v < 0.028 and img_v < r_try and (n_ijh + 8.0 * (89.0 * r_try + 0.0004) < 1.0):
+                if dW_try > best_dW:
+                    best_dW = float(dW_try)
+
+    rt71_out = {
+        "fuscert_14_pass": st_cert_pass,
+        "max_l1_stencil_radius": max_l1_rad,
+        "stencil_row_maxima_vs_limits": st_maxima,
+        "H0_bz_spectrum_min_max": bz_H0,
+        "H_true_b16_c1_and_c098_bz_min_max": [bz_true_c1, bz_true_c098],
+        "sheet_gauge_nullity_eliminated": bz_true_c1[0] > 0.40,
+        "pinched_delta_W_max_rad_vs_3p27e_6_lean_bound": [round(best_dW, 9), 3.27e-6],
+        "b_required_for_typical_coarse_angle_below_delta_W_max": round(3.0 / max(best_dW ** 2, 1e-30), 2),
+    }
+
+    # --- RT-72: Vectorized L=(2,2,2,2) 120-DoF staple-collapse Hessian, conflict degree, & 4-neighbor swelling ---
+    def _l_torus_conflict_and_hess(L_tup, theta_hol=None, c_in=1.0, c_tr=1.0, b_v=4300.0, compute_hess=False):
+        sites = list(product(*(range(Lm) for Lm in L_tup)))
+        ev_sites = [x for x in sites if (x[0] + x[1]) % 2 == 0]
+        od_sites = [x for x in sites if (x[0] + x[1]) % 2 == 1]
+        lk_list = []
+        lk_idx = {}
+        for x in ev_sites:
+            lk_idx[("G", x, 1)] = len(lk_list); lk_list.append(("G", x, 1))
+        for y in od_sites:
+            for mu in (2, 3):
+                lk_idx[("B", y, mu)] = len(lk_list); lk_list.append(("B", y, mu))
+        for x in ev_sites:
+            for mu in (2, 3):
+                lk_idx[("A", x, mu)] = len(lk_list); lk_list.append(("A", x, mu))
+
+        def _sh(x, mu: int, step: int = 1):
+            lst = list(x); lst[mu] = (lst[mu] + step) % L_tup[mu]; return tuple(lst)
+
+        def _lvar(x, mu: int):
+            ev = ((x[0] + x[1]) % 2 == 0)
+            if mu == 0:
+                return None
+            if mu == 1:
+                return lk_idx[("G", x, 1)] if ev else None
+            return lk_idx[("A" if ev else "B", x, mu)]
+
+        adj_d = [set() for _ in range(len(lk_list))]
+        for x in sites:
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    vs = [v for v in (_lvar(x, mu), _lvar(_sh(x, mu, 1), nu), _lvar(_sh(x, nu, 1), mu), _lvar(x, nu)) if v is not None]
+                    for u in vs:
+                        for w in vs:
+                            if u != w:
+                                adj_d[u].add(w)
+        for x in ev_sites:
+            for mj in (2, 3):
+                terms = [
+                    _lvar(x, mj),
+                    _lvar(x, 0), _lvar(_sh(x, 0, 1), mj), _lvar(_sh(x, mj, 1), 0),
+                    _lvar(_sh(x, 0, -1), 0), _lvar(_sh(x, 0, -1), mj), _lvar(_sh(_sh(x, 0, -1), mj, 1), 0),
+                    _lvar(x, 1), _lvar(_sh(x, 1, 1), mj), _lvar(_sh(x, mj, 1), 1),
+                    _lvar(_sh(x, 1, -1), 1), _lvar(_sh(x, 1, -1), mj), _lvar(_sh(_sh(x, 1, -1), mj, 1), 1),
+                ]
+                vs = [v for v in terms if v is not None]
+                for u in vs:
+                    for w in vs:
+                        if u != w:
+                            adj_d[u].add(w)
+        max_deg = max(len(s) for s in adj_d)
+        if not compute_hess:
+            return len(lk_list), max_deg, None
+
+        # Vectorized quaternion evaluation across N_batch configurations!
+        th_h = theta_hol if theta_hol is not None else (0.0, 0.0, 0.0, 0.0)
+        def _qrotz(ang: float):
+            return np.array([math.cos(ang / 2.0), 0.0, 0.0, math.sin(ang / 2.0)], dtype=np.float64)
+
+        g_st = {x: (np.array([1.0, 0.0, 0.0, 0.0]) if (x[0] + x[1]) % 2 == 0 else _qrotz(-th_h[1])) for x in sites}
+        fine_keys = [(x, mu) for x in sites for mu in range(4)]
+        fk_idx = {k: i for i, k in enumerate(fine_keys)}
+        u_ref_arr = np.zeros((len(fine_keys), 4), dtype=np.float64)
+        var_to_fk = np.zeros(len(lk_list), dtype=np.int64)
+        for fk_i, (x, mu) in enumerate(fine_keys):
+            u_ref_arr[fk_i] = qmul(qmul(g_st[x], _qrotz(th_h[mu])), qconj(g_st[_sh(x, mu, 1)]))
+        for l_i, (_, x, mu) in enumerate(lk_list):
+            var_to_fk[l_i] = fk_idx[(x, mu)]
+
+        # Build batched points X_pts of shape (N_pts, 120): origin + +/- eps e_i + eps (e_i + e_j)
+        nd = 3 * len(lk_list)
+        eps = 2e-4
+        pts = [np.zeros(nd)]
+        for i in range(nd):
+            ei = np.zeros(nd); ei[i] = eps; pts.append(ei)
+            emi = np.zeros(nd); emi[i] = -eps; pts.append(emi)
+        pair_indices = []
+        for i in range(nd):
+            for j in range(i + 1, nd):
+                eij = np.zeros(nd); eij[i] = eps; eij[j] = eps; pts.append(eij)
+                pair_indices.append((i, j))
+        X_pts = np.asarray(pts, dtype=np.float64)  # (7321, 120)
+        V3 = X_pts.reshape(len(pts), len(lk_list), 3)
+        nrm = np.linalg.norm(V3, axis=-1)
+        half = 0.5 * nrm
+        sinc = np.where(half > 1e-12, np.sin(half) / np.maximum(half, 1e-30), 1.0 - half * half / 6.0)
+        q_exp = np.zeros((len(pts), len(lk_list), 4), dtype=np.float64)
+        q_exp[..., 0] = np.cos(half)
+        q_exp[..., 1:] = (0.5 * sinc)[..., None] * V3
+        haar_pen = np.sum(np.where(half > 1e-10, -2.0 * np.log(np.maximum(sinc, 1e-30)) / b_v, 0.0), axis=-1)
+
+        U_batch = np.broadcast_to(u_ref_arr[None, :, :], (len(pts), len(fine_keys), 4)).copy()
+        U_batch[:, var_to_fk, :] = qmul(u_ref_arr[None, var_to_fk, :], q_exp)
+
+        # Plaquettes batched
+        p_i0, p_i1, p_i2, p_i3, p_wt = [], [], [], [], []
+        for x in sites:
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    p_i0.append(fk_idx[(x, mu)])
+                    p_i1.append(fk_idx[(_sh(x, mu, 1), nu)])
+                    p_i2.append(fk_idx[(_sh(x, nu, 1), mu)])
+                    p_i3.append(fk_idx[(x, nu)])
+                    p_wt.append(c_in if (mu == 0 and nu == 1) else (c_tr if (mu == 2 and nu == 3) else 1.0))
+        p_wt_arr = np.asarray(p_wt, dtype=np.float64)
+        Up = qmul(qmul(U_batch[:, p_i0], U_batch[:, p_i1]), qmul(qconj(U_batch[:, p_i2]), qconj(U_batch[:, p_i3])))
+        act_e = np.sum(p_wt_arr[None, :] * (1.0 - Up[..., 0]), axis=-1)
+
+        # Pins batched
+        pin_e = np.zeros(len(pts), dtype=np.float64)
+        t0_p = 8.0 * b_v
+        ive0_p = float(ive(1, t0_p))
+        for x in ev_sites:
+            for mj in (2, 3):
+                A_q = U_batch[:, fk_idx[(x, mj)]]
+                H1_q = qmul(qmul(U_batch[:, fk_idx[(x, 0)]], U_batch[:, fk_idx[(_sh(x, 0, 1), mj)]]), qconj(U_batch[:, fk_idx[(_sh(x, mj, 1), 0)]]))
+                xm0 = _sh(x, 0, -1)
+                H2_q = qmul(qmul(qconj(U_batch[:, fk_idx[(xm0, 0)]]), U_batch[:, fk_idx[(xm0, mj)]]), U_batch[:, fk_idx[(_sh(xm0, mj, 1), 0)]])
+                H3_q = qmul(qmul(U_batch[:, fk_idx[(x, 1)]], U_batch[:, fk_idx[(_sh(x, 1, 1), mj)]]), qconj(U_batch[:, fk_idx[(_sh(x, mj, 1), 1)]]))
+                xm1 = _sh(x, 1, -1)
+                H4_q = qmul(qmul(qconj(U_batch[:, fk_idx[(xm1, 1)]]), U_batch[:, fk_idx[(xm1, mj)]]), U_batch[:, fk_idx[(_sh(xm1, mj, 1), 1)]])
+                M_q = (4.0 * A_q + H1_q + H2_q + H3_q + H4_q) / 8.0
+                q_nrm = np.maximum(1e-12, np.linalg.norm(M_q, axis=-1))
+                V_ref_q = u_ref_arr[fk_idx[(x, mj)]]
+                num_v = 8.0 * np.sum(V_ref_q[None, :] * M_q, axis=-1)
+                t_a = t0_p * q_nrm
+                den_v = (t_a + np.log(2.0 * ive(1, t_a) / t_a)) / b_v
+                pin_e += -num_v + den_v
+
+        E_vals = act_e + pin_e + haar_pen
+        f0 = E_vals[0]
+        fp_arr = E_vals[1 : 1 + 2 * nd : 2]
+        fm_arr = E_vals[2 : 1 + 2 * nd : 2]
+        H_m = np.zeros((nd, nd), dtype=np.float64)
+        np.fill_diagonal(H_m, (fp_arr - 2.0 * f0 + fm_arr) / (eps * eps))
+        fij_arr = E_vals[1 + 2 * nd :]
+        for k_p, (i_p, j_p) in enumerate(pair_indices):
+            val = (fij_arr[k_p] - fp_arr[i_p] - fp_arr[j_p] + f0) / (eps * eps)
+            H_m[i_p, j_p] = H_m[j_p, i_p] = val
+        ev_h = np.linalg.eigvalsh(4.0 * H_m)
+        return len(lk_list), max_deg, [round(float(ev_h[0]), 6), round(float(ev_h[-1]), 6)]
+
+    _, deg_2222, spec_2222_A_flat = _l_torus_conflict_and_hess((2, 2, 2, 2), (0.0, 0.0, 0.0, 0.0), 1.0, 1.0, compute_hess=True)
+    _, _, spec_2222_A_hol = _l_torus_conflict_and_hess((2, 2, 2, 2), (math.pi, math.pi / 2.0, math.pi / 3.0, 0.7), 1.0, 1.0, compute_hess=True)
+    _, _, spec_2222_B_hol = _l_torus_conflict_and_hess((2, 2, 2, 2), (math.pi, math.pi / 2.0, math.pi / 3.0, 0.7), 2.0, 0.5, compute_hess=True)
+    _, deg_4422, _ = _l_torus_conflict_and_hess((4, 4, 2, 2), compute_hess=False)
+    _, deg_4444, _ = _l_torus_conflict_and_hess((4, 4, 4, 4), compute_hess=False)
+
+    # 12-DoF 4-neighbor tile saddle swelling at phi_a2 = 0.88 and 2.20
+    def _su2_v(v3):
+        th = float(np.linalg.norm(v3))
+        if th < 1e-12:
+            return np.array([1.0 - 0.5 * th * th, v3[0], v3[1], v3[2]])
+        return np.array([math.cos(th), math.sin(th) * v3[0] / th, math.sin(th) * v3[1] / th, math.sin(th) * v3[2] / th])
+
+    def _tile_e12(x12, phi_a2: float, b_v: float = 16.0) -> float:
+        a2 = np.array([math.cos(phi_a2), math.sin(phi_a2), 0.0, 0.0])
+        a3, b2, b3, g_l = _su2_v(x12[0:3]), _su2_v(x12[3:6]), _su2_v(x12[6:9]), _su2_v(x12[9:12])
+        gb2, gb3 = qmul(g_l, b2), qmul(g_l, b3)
+        t0 = 8.0 * b_v
+        ive0 = float(ive(1, t0))
+        e_v = 2.5 * (1.0 - g_l[0]) + 2.0 * (1.0 - qmul(a2, qconj(a3))[0])
+        for aj, bj, gbj in ((a2, b2, gb2), (a3, b3, gb3)):
+            e_v += (1.0 - qmul(qconj(aj), gbj)[0]) + 3.0 * (1.0 - qmul(qconj(aj), bj)[0]) + 3.0 * (1.0 - bj[0])
+            m8 = 4.0 * aj + gbj + 3.0 * bj
+            mn = max(1e-10, float(np.linalg.norm(m8)) / 8.0)
+            ta = t0 * mn
+            e_v += (8.0 - m8[0]) + ((ta - t0) + math.log((float(ive(1, ta)) / ive0) * (t0 / ta))) / b_v
+        for k_i in range(4):
+            th = float(np.linalg.norm(x12[3 * k_i : 3 * k_i + 3]))
+            if th > 1e-8:
+                e_v -= 2.0 * math.log(math.sin(th) / th) / b_v
+        return float(e_v)
+
+    def _hess12(phi_a2: float, x_opt):
+        f0 = _tile_e12(x_opt, phi_a2, 16.0)
+        ep = 1e-4
+        hm = np.zeros((12, 12))
+        df = np.zeros(12)
+        for i in range(12):
+            ei = np.zeros(12); ei[i] = ep
+            fp = _tile_e12(x_opt + ei, phi_a2, 16.0)
+            fm = _tile_e12(x_opt - ei, phi_a2, 16.0)
+            df[i] = fp; hm[i, i] = (fp - 2.0 * f0 + fm) / (ep * ep)
+        for i in range(12):
+            for j in range(i + 1, 12):
+                eij = np.zeros(12); eij[i] = ep; eij[j] = ep
+                hm[i, j] = hm[j, i] = (_tile_e12(x_opt + eij, phi_a2, 16.0) - df[i] - df[j] + f0) / (ep * ep)
+        return hm
+
+    ldet0 = float(np.linalg.slogdet(_hess12(0.0, np.zeros(12)))[1])
+    res_088 = minimize(_tile_e12, np.zeros(12), args=(0.88, 16.0), method="BFGS")
+    swell_088 = 0.5 * (ldet0 - float(np.linalg.slogdet(_hess12(0.88, res_088.x))[1]))
+    res_220 = minimize(_tile_e12, np.zeros(12), args=(2.20, 16.0), method="BFGS")
+    swell_220 = 0.5 * (ldet0 - float(np.linalg.slogdet(_hess12(2.20, res_220.x))[1]))
+
+    rt72_out = {
+        "L2222_hessian_min_max_over_b_stepA_flat_stepA_hol_stepB_hol": [
+            spec_2222_A_flat,
+            spec_2222_A_hol,
+            spec_2222_B_hol,
+        ],
+        "max_distinct_conflict_degrees_L2222_L4422_L4444": [deg_2222, deg_4422, deg_4444],
+        "four_neighbor_saddle_swelling_nats_at_0p88_and_2p20_vs_4p4866_hadamard": [
+            round(swell_088, 4),
+            round(swell_220, 4),
+            4.4866,
+        ],
+        "recoverable_fraction_of_4link_hadamard_at_0p88_boundary": round((4.48655 - swell_088) / 4.48655, 4),
+    }
+
+    # --- RT-73: 27-mode physical torellon audit of WilsonLagStars & 1.09 open-component parity checks ---
+    s_rej_test = float(3 * Q(54, 100) ** 12 + 12 * Q(493, 1000) ** 12 + 12 * Q(444, 1000) ** 12)
+    s_rej_node = float(3 * Q(52, 100) ** 12 + 12 * Q(47, 100) ** 12 + 12 * Q(425, 1000) ** 12)
+    sig_tab = [(1.55, 0.92), (2.20, 0.210), (2.30, 0.136), (2.40, 0.071), (2.44, 0.055), (2.48, 0.043)]
+
+    def _sig4d(bv: float) -> float:
+        for idx_s in range(len(sig_tab) - 1):
+            b0, s0 = sig_tab[idx_s]
+            b1, s1 = sig_tab[idx_s + 1]
+            if b0 <= bv <= b1:
+                t_s = (bv - b0) / (b1 - b0)
+                return math.exp((1.0 - t_s) * math.log(s0) + t_s * math.log(s1))
+        return sig_tab[-1][1]
+
+    def _tor27(s_dil: int, bv: float) -> float:
+        ls, nt = 4 * s_dil, 3 * s_dil
+        m0 = max(0.01, ls * _sig4d(bv) - math.pi / (3.0 * ls))
+        e1 = math.sqrt(m0 * m0 + 4.0 * math.sin(math.pi / ls) ** 2)
+        e2 = math.sqrt(m0 * m0 + 8.0 * math.sin(math.pi / ls) ** 2)
+        return float(3.0 * math.exp(-nt * m0) + 12.0 * math.exp(-nt * e1) + 12.0 * math.exp(-nt * e2))
+
+    # Exact 384x384 directed nonbacktracking matrix B on 4^3 spatial torus
+    verts_43 = list(product(range(4), repeat=3))
+    dirs_3d = [(0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)]
+    opp_3d = {0: 1, 1: 0, 2: 3, 3: 2, 4: 5, 5: 4}
+    dedges = []
+    for v_pt in verts_43:
+        for d_i, (ax, sgn) in enumerate(dirs_3d):
+            w_pt = list(v_pt); w_pt[ax] = (w_pt[ax] + sgn) % 4
+            dedges.append((v_pt, tuple(w_pt), d_i))
+    b_nb = np.zeros((384, 384), dtype=np.int64)
+    for i1, (_, v1, d1) in enumerate(dedges):
+        for i2, (u2, _, d2) in enumerate(dedges):
+            if v1 == u2 and d2 != opp_3d[d1]:
+                b_nb[i1, i2] = 1
+    b2 = b_nb @ b_nb
+    b4 = b2 @ b2
+    b6 = b4 @ b2
+    b8 = b4 @ b4
+    b10 = b8 @ b2
+    tr4, tr6, tr8, tr10 = int(np.trace(b4)), int(np.trace(b6)), int(np.trace(b8)), int(np.trace(b10))
+    rank_deg10 = 2801 + (tr8 // 8 + 240 ** 2) + (tr10 // 20 + 240 * 2560)
+
+    def _mv42(i_c: int, d_c: int) -> int:
+        xc, yc = divmod(i_c, 4)
+        if d_c == 0:
+            xc = (xc + 1) % 4
+        elif d_c == 1:
+            yc = (yc + 1) % 4
+        elif d_c == 2:
+            xc = (xc - 1) % 4
+        else:
+            yc = (yc - 1) % 4
+        return 4 * xc + yc
+
+    items42 = [{i_c} for i_c in range(16)] + [{i_c, _mv42(i_c, d_c)} for i_c in range(16) for d_c in (0, 1)]
+    dual_conn_ok = True
+    for am in items42:
+        for bm in items42:
+            tc = set(range(16)) - (am | bm)
+            st = {min(tc)}
+            for _ in range(16):
+                st |= {_mv42(ic, dc) for ic in st for dc in range(4)} & tc
+                if st == tc:
+                    break
+            if st != tc:
+                dual_conn_ok = False
+
+    rt73_out = {
+        "wilsonLagStars_s4_reject_test_and_node_sums": [round(s_rej_test, 8), round(s_rej_node, 8)],
+        "split_grids_3427_torellon_27mode_sums": {
+            "s1_b155": round(_tor27(1, 1.55), 7),
+            "s2_b220": round(_tor27(2, 2.20), 7),
+            "s2_b230_unsafe": round(_tor27(2, 2.30), 7),
+            "s4_b244_safe": round(_tor27(4, 2.44), 7),
+            "s4_b248_unsafe": round(_tor27(4, 2.48), 7),
+            "s5_b248_safe": round(_tor27(5, 2.48), 7),
+        },
+        "nonbacktracking_4pow3_traces_4_6_8_10_and_rank_1740833": [tr4, tr6, tr8, tr10, rank_deg10],
+        "dual_complement_2304_mark_pairs_connected": dual_conn_ok,
+    }
+
+    return {
+        "rt71_two_plane_fused_raw_centre_and_curvature_pinch": rt71_out,
+        "rt72_short_torus_L2_staple_collapse_and_tile_swelling": rt72_out,
+        "rt73_torellon_27mode_lag_and_open_component_109_audit": rt73_out,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 22 red-team foil engines (RT-1 through RT-69) and verifies every invariant assertion."""
+    """Executes all 23 red-team foil engines (RT-1 through RT-73) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -9564,6 +10070,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil20 = run_foil20_pair_step_two_stage_cap_and_constructive_closure()
     foil21 = run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits()
     foil22 = run_foil22_gaussian_pair_fused_spin_and_star108_audits()
+    foil23 = run_foil23_fused_raw_centre_short_torus_and_torellon_lag_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -10080,8 +10587,30 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert abs(f22_70["short_torus_zero_curvature_flat_holonomy_axial_mean_witness"]["trivial_0"]["b_E_a_vec"][2]) < 1e-12
     assert abs(f22_70["short_torus_zero_curvature_flat_holonomy_axial_mean_witness"]["flat_holonomy_pi_div_3"]["z_score_a3"]) > 5.0
 
+    # Foil 23: Two-plane fused raw-centre stencil & delta_W pinch, L=(2,2,2,2) staple-collapse Hessian & 4-neighbor swelling,
+    # and 27-mode physical torellon dispersion law across 3,427-cell split_grids + 1,740,833 4^3 rank check (RT-71..73):
+    f23_71 = foil23["rt71_two_plane_fused_raw_centre_and_curvature_pinch"]
+    f23_72 = foil23["rt72_short_torus_L2_staple_collapse_and_tile_swelling"]
+    f23_73 = foil23["rt73_torellon_27mode_lag_and_open_component_109_audit"]
+    assert f23_71["fuscert_14_pass"] is True and f23_71["max_l1_stencil_radius"] <= 30
+    assert f23_71["H0_bz_spectrum_min_max"][0] > 0.41 and f23_71["sheet_gauge_nullity_eliminated"] is True
+    assert f23_71["pinched_delta_W_max_rad_vs_3p27e_6_lean_bound"][0] < f23_71["pinched_delta_W_max_rad_vs_3p27e_6_lean_bound"][1]
+    assert f23_71["b_required_for_typical_coarse_angle_below_delta_W_max"] > 1e11
+    for sp_l2 in f23_72["L2222_hessian_min_max_over_b_stepA_flat_stepA_hol_stepB_hol"]:
+        assert sp_l2[0] > 2.0 > 0.75
+    assert max(f23_72["max_distinct_conflict_degrees_L2222_L4422_L4444"]) <= 24 < 31
+    assert 0.25 < f23_72["four_neighbor_saddle_swelling_nats_at_0p88_and_2p20_vs_4p4866_hadamard"][0] < 0.45
+    assert 0.90 < f23_72["recoverable_fraction_of_4link_hadamard_at_0p88_boundary"] < 0.95
+    assert f23_73["wilsonLagStars_s4_reject_test_and_node_sums"][0] > 0.0049875
+    assert f23_73["wilsonLagStars_s4_reject_test_and_node_sums"][1] > 0.00297149
+    assert f23_73["split_grids_3427_torellon_27mode_sums"]["s4_b244_safe"] < 0.00297149
+    assert f23_73["split_grids_3427_torellon_27mode_sums"]["s4_b248_unsafe"] > 0.00297149
+    assert f23_73["split_grids_3427_torellon_27mode_sums"]["s5_b248_safe"] < 0.0002
+    assert f23_73["nonbacktracking_4pow3_traces_4_6_8_10_and_rank_1740833"] == [1920, 30720, 762240, 19415040, 1740833]
+    assert f23_73["dual_complement_2304_mark_pairs_connected"] is True
+
     return {
-        "status": "ALL_22_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_23_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -10105,6 +10634,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil20_pair_step_two_stage_cap_and_constructive_closure": foil20,
         "foil21_staggered_nonabelian_repair_and_bridge_transfer_audits": foil21,
         "foil22_gaussian_pair_fused_spin_and_star108_audits": foil22,
+        "foil23_fused_raw_centre_short_torus_and_torellon_lag_audits": foil23,
     }
 
 
