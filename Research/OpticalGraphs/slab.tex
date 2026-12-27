@@ -1,0 +1,614 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Can two limiting optical values fill an exit chart?},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink} Can two limiting optical values fill an exit chart?\par}
+\medskip
+\noindent{\sffamily\large Incoming affine length and a path on a spacelike slice}
+\par\medskip
+
+\noindent
+In a double-null region suppose $u$ tends to a finite limit $U$
+and $v$ tends to infinity at each point of a putative piece of
+future boundary. This note gives two obstructions to a whole
+observation strip ending in this manner. Both use a continuous
+nondegenerate metric on the extension and require no equations
+there. They allow nonzero angular shifts and repeated passages
+through the observation chart.
+
+The first observation is a Hamilton--Jacobi identity on a null
+graph in the extension chart. With bounded lapse it forces
+$U-u\gtrsim 1/v$ throughout the interior of the observed patch.
+The second is a length estimate. In each short $v$ interval
+freeze the incoming angular flow at its lower endpoint. It
+costs little affine length at that endpoint by incoming
+focusing. The path obtained on a slice of constant chart time
+cannot go back through the lower endpoint. A bound on its
+total length permits unlimited changes of direction in $v$
+inside each interval.
+
+\smallskip
+\noindent\hyp{Scope.}
+The criteria below assume a smooth optical domain in the
+original spacetime and estimates there. In particular we
+do not infer a double-null product or the required rates
+from general asymptotically flat data. We exclude a common
+corner on an open strip. An isolated approach, an open face
+and a constant pair of limiting values on an entire strip
+are distinct problems.
+
+\section{Optical domain and observation strip}
+In a smooth region let
+\begin{equation}\label{metric}
+ g=-2a\,\du\,\dv+
+      \gamma_{ij}(\dd x^i-b^i\du)(\dd x^j-b^j\du),\qquad
+     u_0\le u<U<\infty,\quad v_0\le v<\infty ,
+\end{equation}
+where $v_0\ge1$, $a>0$ and $x$ ranges over a closed smooth
+surface $S$. The results are unchanged for a noncompact
+surface if the angular flows below exist on the indicated
+intervals. The metric $\gamma$ is positive definite and $b$
+is a vector field on $S$, both depending also on $u,v$.
+Use future null vectors and their expansions
+\[
+ L=\partial_v,\quad N=\partial_u+b,\qquad
+ \theta_L=\tfrac12\tr_\gamma \partial_v\gamma,\qquad
+ \theta_N=\tfrac12\tr_\gamma(\partial_u+\calL_b)\gamma.
+\]
+The vectors $L/a=-\nabla u$ and $N/a=-\nabla v$ are affine.
+Define two rates
+\begin{equation}\label{rates}
+       k=-\partial_v\log a,\qquad Z=|\partial_v b|_\gamma/a .
+\end{equation}
+In particular $Z$ is the screen norm of $[L,N]/a$.
+A change of the outgoing-transported labels by a $v$-independent
+family of angular diffeomorphisms depending on $u$ leaves both
+scalars unchanged. There is no condition on the size of $b$
+at a reference level or at infinity.
+
+By a strip we mean an open subset with coordinates
+\[
+ y\in B,\qquad f(y)-d<t<f(y),
+\]
+where $B$ is a Euclidean three-ball, $d>0$, $f$ continuous,
+$\partial_t$ future timelike and $\dd t$ timelike.
+Assume the chart metric extends continuously and nondegenerately
+to the closure with these two timelikeness properties.
+We can always work over a relatively compact smaller ball.
+Then
+\begin{equation}\label{uniform}
+       c|\dd y|^2\le g|_{\ker\dd t}\le C|\dd y|^2,\qquad
+ c|\xi|^2\le g^{ij}\xi_i\xi_j\le C|\xi|^2
+\end{equation}
+where $i,j$ in the second inequality denote the spatial
+components of the full chart inverse.
+A common corner means
+\begin{equation}\label{corner}
+        u(t,y)\to U,\qquad v(t,y)\to\infty
+                \quad\text{as }t\uparrow f(y),\quad y\in B .
+\end{equation}
+The limits are uniform on compact subballs since both functions
+increase strictly on each vertical. For an extension this is
+a local question on the image of the original smooth side.
+See \cite{select,sector} for observation strips at genuine
+future exits.
+
+\section{Necessary separation from the terminal value}
+Write $t=S(w,y)$ for the graph $v=w$ in the strip. It exists
+over each fixed compact subball for all sufficiently large $w$
+under \eqref{corner}. Indeed, along the section $t=f(y)-d/2$
+the coordinate $v$ is bounded. The graphs converge uniformly
+to $f$, since $v$ is bounded on compact sections below it.
+Define
+\[
+              W(w,y)=U-u(S(w,y),y)>0 .
+\]
+Write $G^{ij}(w,y)=g^{ij}(S(w,y),y)$ and evaluate $a$ on
+the graph in the following formula.
+
+\begin{lem}[Graph equation]\label{hj}
+On the graph one has
+\begin{equation}\label{eq}
+            \partial_w W=-\frac a2 G^{ij}\partial_i W\partial_j W .
+\end{equation}
+In particular the right hand side has no derivative of a metric
+coefficient or of a shift.
+\end{lem}
+\begin{proof}
+Put $\lambda=u_t/v_t>0$. The covector $-\dd u+\lambda\dd v$
+annihilates $\partial_t$ and its spatial components are
+$\partial_i W$ by implicit differentiation. Its inverse
+metric square is $2\lambda/a$ since both covectors are null
+and $g^{-1}(\dd u,\dd v)=-1/a$. Finally $W_w=-\lambda$.
+\end{proof}
+
+\begin{thm}[Separation]\label{sep}
+Suppose \eqref{corner} holds. For any smaller ball $B'\Subset B$,
+if $a\le A(w)$ on the graphs over a slightly larger ball for $w\ge w_0$
+with $A$ positive continuous, then for some $c_0>0$
+\begin{equation}\label{basic}
+    W(w,y)\ge\frac{c_0}{1+\int_{w_0}^{w} A(z)\dd z},
+                         \qquad y\in B'.
+\end{equation}
+Thus integrability of $A$ is impossible. If $a$ is bounded,
+$W\ge c_0/w$ after adjusting $c_0$. If $a=o(1)$ uniformly
+then $wW\to\infty$ uniformly on $B'$.
+More generally if
+\begin{equation}\label{bound}
+           a\le C_1(W^\delta+w^{-q}),\qquad \delta,q\ge0 ,
+\end{equation}
+then $W\ge c_1 w^{-p}$ where
+\[
+         p=\max\{1/(1+\delta),1-q\}.
+\]
+\end{thm}
+\begin{proof}
+Choose a smooth cutoff $0\le\phi\le1$ supported in the larger
+ball and identically one on $B'$. For $h(w,y)=r(w)\phi^2$
+we have $G^{ij}h_i h_j\le C_2 r^2\phi^2$.
+Start with $0<r(w_0)<\min W(w_0,\cdot)$ on the support.
+If $r'=-C_3 A r^2$ with $2C_3>C_2$, the function $W-h$
+cannot first touch zero at finite $w$. At such a point
+$D_yW=D_yh$, $\phi>0$ and $\partial_w(W-h)>0$.
+Integrating gives \eqref{basic}. For \eqref{bound} take
+$r=c_1 w^{-p}$ instead. At any first contact $a\le C_1(r^\delta+w^{-q})$.
+The inequalities $p(1+\delta)\ge1$ and $p+q\ge1$ give
+$p r/w>(C_1C_2/2)(r^\delta+w^{-q})r^2$ for sufficiently
+small $c_1$. This excludes contact as well.
+\end{proof}
+
+\paragraph{Sharp powers on a flat patch.}
+In $-2\,\dd X\,\dd P+\dd Y^2+\dd Q^2$ let $V$ be the small
+root of $X=(1-Y)V-PV^2/2$ on a patch about $X=Y=P=0$.
+Use $u=X<0$, $v=-1/V$, $U=0$ and $t=(X+P)/\sqrt2$ as time,
+keeping $(X-P)/\sqrt2,Y,Q$ fixed along the verticals.
+Indeed $\dd V=(\dd X+V\dd Y+V^2\dd P/2)/(1-Y-PV)$ is null.
+Here $a=2(1-Y-PV)$ and $W=(1-Y)/w+P/(2w^2)$.
+Both limits in \eqref{corner} occur on the entire patch of
+$X=0$. Replacing $u$ by $-(-u)^{1/(1+\delta)}$ changes the
+lapse to a quantity comparable to the new gap to the power
+$\delta$. This realizes $W\asymp w^{-1/(1+\delta)}$.
+Reparametrizing $v$ in the original example by
+$v^{1/(1-q)}$ realizes the other power $W\asymp w^{-(1-q)}$
+with $a\asymp w^{-q}$ for $0\le q<1$.
+These local optical functions test the graph equation.
+The example imposes no incoming contraction on a full base.
+
+\begin{cor}[Delayed decay]\label{delayed}
+Assume $a$ is bounded and, for some $C_4,C_5,\mu>0$,
+\[
+       a\le C_4\exp\big(C_5(U-u)^{-b}-\mu v\big),
+                      \qquad 0<b<1 .
+\]
+Then \eqref{corner} is impossible. The case $b=1$ is also
+excluded if $a=o(1)$ uniformly. Under \eqref{bound}, with
+$U-u$ in place of $W$, the conclusion holds for $bp<1$.
+\end{cor}
+\begin{proof}
+Apply Theorem~\ref{sep} on nested balls. On the smaller
+graphs the positive term in the exponent is $o(w)$,
+so one can now take $A(w)=C_4\exp(-\mu w/2)$ for large $w$.
+This contradicts \eqref{basic}.
+\end{proof}
+
+An upper rate $k\le K$ with strict outgoing contraction
+often gives the first, coarse bound on $a$ for free.
+For example let $\Ric(L,L)\ge0$,
+$\theta_L(u,v_0,x)\le-c<0$ and $a(u,v_0,x)\le C$.
+The remaining outgoing affine length is at most $2C/c$
+by Raychaudhuri. If $0<K<\infty$ then
+$\int_v^\infty a(u,z,x)\dd z\ge a(u,v,x)/K$.
+For the area density $m$ relative to a fixed measure in the
+transported labels, $\sqrt m$ is concave in affine time, so
+also $a\lesssim\sqrt m$ if $m(u,v_0,x)\ge c'>0$.
+Indeed the negative affine derivative of $\sqrt m$ is
+initially bounded below by a positive constant.
+Thus $m\lesssim (U-u)^\beta+v^{-r}$ with $\beta,r>0$
+suffices for \eqref{bound} with $\delta=\beta/2$ and $q=r/2$.
+
+\section{A path using successive incoming generators}
+At a fixed $v$ let $x=\Phi_v(u,\xi)$ solve
+$\partial_u\Phi_v=b(u,v,\Phi_v)$, $\Phi_v(u_0,\xi)=\xi$.
+The incoming affine length in this normalization is
+\begin{equation}\label{alpha}
+         \alpha(v)=\sup_{\xi\in S}\int_{u_0}^U
+                        a(u,v,\Phi_v(u,\xi))\du .
+\end{equation}
+In particular when $\Ric(N,N)\ge0$ and
+$\theta_N(u_0,v,\xi)<0$, Raychaudhuri yields
+\begin{equation}\label{foc}
+          \alpha(v)\le
+          \sup_\xi\frac{2a(u_0,v,\xi)}{-\theta_N(u_0,v,\xi)} .
+\end{equation}
+This uses the existence of the smooth positive screen
+throughout every compact subinterval in $u$.
+No curvature of a cut or upper bound on its initial area
+is required.
+
+Here is a general criterion. Use a partition of a half-line
+into closed intervals $I=[r,r+\ell]$ with disjoint interiors,
+locally finite, in increasing order. For each $I$ choose a
+terminal $u$ value $U_I\le U$. In the case $U_I<U$ assume
+under the putative \eqref{corner} that
+\begin{equation}\label{band}
+       u\le U_I\quad\text{on the part of the strip with }v\in I
+\end{equation}
+over one fixed smaller ball, for all late $I$.
+This is used only to discard a portion of the domain by
+Theorem~\ref{sep}. Without such a restriction set $U_I=U$.
+Allow suprema over $u\le U_I$ to be restricted always to
+$u_0\le u<U$. Let
+\[
+  B_I^2=\int_I \sup_{u\le U_I,\,x\in S} Z(u,z,x)^2\,\dd z .
+\]
+For $z\in I$ and each fixed $u\le U_I,x\in S$, suppose
+\begin{equation}\label{comp}
+    C_0^{-1}\le\frac{a(u,z,x)}{a(u,r,x)}\le C_0,\qquad
+    C_0^{-1}\gamma(u,r,x)\le\gamma(u,z,x)\le C_0\gamma(u,r,x) .
+\end{equation}
+The constant is common to all late intervals. These are
+comparisons within a single interval. The distortion between
+intervals can be unbounded.
+
+\begin{thm}[Length criterion]\label{path}
+Under \eqref{band} and \eqref{comp}, if
+\begin{equation}\label{series}
+       \sum_I
+         \left(\sqrt{\ell\,\alpha(r)}+
+                \sqrt{\ell}\,\alpha(r) B_I\right)<\infty ,
+\end{equation}
+then a strip with \eqref{corner} is impossible.
+Only finiteness of the tail of the sum is needed.
+\end{thm}
+
+\begin{proof}
+Start over the centre of a smaller ball, on the graph $v=r$
+for a late interval, and keep chart time fixed. In the
+parameter $\rho$, prescribe
+\begin{equation}\label{curve}
+      \dot u=-1,\qquad \dot x=-b(u,r,x)
+\end{equation}
+until the first hit of $v=r+\ell$. The equation for $\dot v$
+follows smoothly from $\dot t=0$ since $Lt>0$.
+At $v=r$ one has $\dot v=Nt/Lt>0$.
+Consequently the path cannot cross back through $v=r$.
+No monotonicity in the open interval is needed.
+All estimates below also apply to any partial segment.
+In particular \eqref{band} at the starting point and decreasing
+$u$ allow the use of \eqref{comp}.
+
+Write $a_r=a(u,r,x)$ along the path. Since \eqref{curve}
+follows the angular flow at $r$ backwards,
+$\int a_r\dd\rho\le\alpha(r)$. By \eqref{comp},
+\begin{align}
+     d_b&=|b(u,v,x)-b(u,r,x)|_{\gamma(u,v,x)}
+         \le C a_r \int_I\sup_{u\le U_I,x} Z(u,z,x)\dd z
+         \le C a_r\sqrt{\ell}\,B_I .\label{delta}
+\end{align}
+In this integral the comparison comes from varying $v$
+at fixed $u,x$. There is no differentiation of the angular
+flow in $\xi$. With the positive length on the time slice,
+\begin{equation}\label{speed}
+            |\dot y|_g^2=2a\dot v+d_b^2>0,\qquad
+            (\dot v)_-\le\frac{d_b^2}{2a}
+                          \le C a_r\ell B_I^2.
+\end{equation}
+Hence $\int(\dot v)_+\dd\rho\le\ell+C\ell B_I^2\alpha(r)$.
+By Cauchy--Schwarz the length is bounded by
+\begin{align}
+    \int d_b\dd\rho+
+          \left(2\int a\dd\rho\int(\dot v)_+\dd\rho\right)^{1/2}
+           &\le C'\left(\sqrt{\ell\,\alpha(r)}
+                              +\sqrt\ell\,\alpha(r) B_I\right).
+                                                        \label{cost}
+\end{align}
+
+On attaining the upper endpoint use it as the new lower
+endpoint and repeat. The series makes the length of all
+the segments together arbitrarily small if we start late.
+By \eqref{uniform} the entire curve stays over the interior
+of a fixed compact ball on which \eqref{band} holds. It
+cannot reach the lower wall of the strip by continuity
+of $f$ and constancy of $t$, since it started arbitrarily
+close to the upper wall. On this individual curve the bound
+$u\le u_{\rm start}<U$ excludes even a limiting point on
+the upper wall by uniformity in \eqref{corner}. Thus the
+curve lies in a compact subset of the strip. It can cross
+only finitely many of the partition levels there.
+Since $\dot u=-1$, its total available parameter time is
+finite. On any last segment smooth continuation is possible,
+and at a level we switch as prescribed. This is a contradiction.
+\end{proof}
+
+\section{Choosing the intervals by Raychaudhuri}
+We give a version with a pointwise upper bound on $k$ but
+only an integral bound on its negative part. For any block
+$J=[n,n+h]$ of length $h>0$, take a bound $U_J$ as above for
+that block, kept fixed for all subintervals. Put
+\begin{align*}
+    A_J&=\sup_{r\in J}\alpha(r),&
+    B_J^2&=\int_J\sup_{u\le U_J,x} Z(u,z,x)^2\,\dd z,\\
+    K_J&=\sup_{u\le U_J,x,\,n\le z\le n+2h} k_+(u,z,x),&
+    D_J&=\int_J\sup_{u\le U_J,x} k_-(u,z,x)\,\dd z .
+\end{align*}
+Here $n$ need not be an integer. All rates in these expressions
+are nonnegative.
+
+\begin{lem}[Local length distortion]\label{dist}
+Assume $\Ric(L,L)\ge0$, $\theta_L\le0$ and $K_J,D_J$ finite.
+There is a partition of $J$ into at most
+$C(1+hK_J+D_J)$ intervals on each of which \eqref{comp}
+holds with a numerical constant.
+Alternatively one may omit the sign of $\theta_L$, take
+$K_J$ to be a bound for $|k|$ on the longer interval
+$[n-h/2,n+2h]$, and use at most $C(1+hK_J)$ intervals.
+\end{lem}
+\begin{proof}
+In the first case partition by unit increments in the
+primitive of
+\[
+      1/h+K_J+\sup_{u\le U_J,x} k_-(u,z,x),
+\]
+using also the final remainder. The lapse comparison is
+immediate. On each $I$ of length $\ell$ we have $\ell K_J\le1$.
+At every $z\in I$ the forward affine length from $z$ to
+$z+\ell$ on this outgoing ray is at least
+$\ee^{-1}a(u,z,x)\ell$ by the bound on $k_+$.
+The smooth positive screen and Raychaudhuri give
+\[
+         0\le-\theta_L(u,z,x)\le 2\ee/\ell .
+\]
+In the second case take equal lengths at most
+$h/(2+hK_J)$ with the stated bound on their number.
+The forward and backward affine lengths for coordinate
+length $\ell$ are both at least $\ee^{-1}a(u,z,x)\ell$.
+The same argument in both directions gives
+$|\theta_L|\le2\ee/\ell$.
+This proof uses the extended $v$ buffer even when $\ell$
+is very short.
+
+For a fixed ray let $d\lambda=a\,\dv$ and
+$\chi=\partial_v\gamma/(2a)$. The affine expansion satisfies
+\[
+       \partial_\lambda(\theta_L/a)
+           =-|\chi|_\gamma^2-\Ric(L/a,L/a).
+\]
+Thus $\int_I|\chi|_\gamma^2\dd\lambda\le C/(a_r\ell)$ and
+$\int_I\dd\lambda\le C a_r\ell$, with $a_r$ as before.
+The log length of any fixed nonzero angular vector changes
+by at most $\int_I|\chi|_\gamma\dd\lambda\le C$.
+This proves the second comparison of \eqref{comp}.
+\end{proof}
+
+\begin{thm}[Block criterion]\label{block}
+Use a locally finite consecutive partition of a half-line
+into blocks $J$. Assume \eqref{band} for the blocks and
+either version of Lemma~\ref{dist}. In the second version
+put $D_J=0$. The condition
+\begin{equation}\label{blockseries}
+     \sum_J\left(\sqrt{h A_J(1+hK_J+D_J)}
+                      + A_J\sqrt h\,B_J\right)<\infty
+\end{equation}
+excludes a common corner.
+\end{thm}
+\begin{proof}
+Apply Lemma~\ref{dist} on each block. For its $m_J$ intervals,
+$\sum\sqrt{\ell}\le\sqrt{h m_J}$ and
+$\sum\sqrt{\ell}B_I\le\sqrt{h}B_J$.
+This gives \eqref{series}. In particular the number
+of subdivisions is absent in the second term.
+\end{proof}
+
+\subsection{Two consequences}
+For exponential incoming focusing use unit blocks. Assume
+$\alpha(v)\le C\ee^{-\kappa v}$ for some $\kappa>0$.
+It suffices that, for some $\epsilon\in(0,\kappa)$,
+\[
+          K_J+D_J+B_J\le C_\epsilon\ee^{(\kappa-\epsilon)n}.
+\]
+This involves no ratio between an upper bound for $k$
+and the decay rate at the incoming base. In particular
+$k$ may change sign. No finite limit of $b$ has been used.
+
+Here is a convenient statement without a buffer condition
+in the hypotheses.
+\begin{cor}[Polynomial losses at a terminal cut]\label{main}
+Assume null convergence along $L,N$ and, for positive constants,
+\begin{align}
+  a(u_0,v,x)&\le C\ee^{-\kappa v},&
+  \theta_N(u_0,v,x)&\le-c,\label{baseN}\\
+  a(u,v_0,x)&\le C,&
+  \theta_L(u,v_0,x)&\le-c,\qquad k\le K .\label{baseL}
+\end{align}
+If, for any fixed $P,Q\ge0$,
+\begin{equation}\label{poly}
+      k_-+Z\le C(1+v)^P(U-u)^{-Q}
+\end{equation}
+throughout the region, then there is no common corner.
+One may multiply the right hand side by
+$\exp((\kappa-\epsilon)v)$ for any fixed $0<\epsilon<\kappa$.
+\end{cor}
+\begin{proof}
+By \eqref{foc} the incoming length has the stated exponential
+bound. By \eqref{baseL} the lapse is bounded, as shown after
+Corollary~\ref{delayed}, and $\theta_L$ stays negative.
+Under \eqref{corner}, Theorem~\ref{sep} gives \eqref{band}
+on smaller balls with $U_J=U-c_0/(n+1)$.
+Consequently the factors in \eqref{poly} cost only powers of
+$n+1$ on these bands. The first version of Theorem~\ref{block}
+applies, with any necessary reduction in $\epsilon$.
+\end{proof}
+
+If a coarse bound on $a$ is available independently, the same
+proof allows $|k|+Z$ to satisfy \eqref{poly} with the optional
+exponential factor and needs no outgoing sign at all. Use
+the second version of Theorem~\ref{block}. If the bounds for
+$|k|$ and $Z$ are uniform in $u$ then no coarse lapse bound
+is needed. In this case simply set $U_J=U$.
+
+For polynomial incoming focusing take instead the consecutive
+dyadic blocks $[n,2n]$, $n=2^j$. Suppose
+\[
+     \alpha(v)\le C v^{-\nu},\qquad
+     |k|\le C/v,\qquad Z\le C v^\eta,\qquad
+     \nu>1,\quad\eta<\nu-1 ,
+\]
+and assume $\Ric(L,L)\ge0$. Take $U_J=U$. The two terms of
+\eqref{blockseries} are respectively $O(n^{(1-\nu)/2})$
+and $O(n^{1+\eta-\nu})$, both summable in $j$.
+In particular quadratic incoming decay suffices with
+sublinear power growth of $Z$.
+This is a conditional test of a rate, with no assertion
+that a given extremal spacetime is trapped or satisfies
+the incoming length bound.
+
+\section{Two further tests in the strip}
+\subsection{An alternative with only an incoming derivative}
+Even very uneven incoming compression can sometimes be tested
+without $Z$ or an outgoing rate. Suppose $a$ is bounded and
+$\alpha(v)\le C\ee^{-\kappa v}$. For each $c_*>0$ assume
+on $u\le U-c_*/v$ that along every fixed-$v$ flow of $N$,
+\begin{equation}\label{oneside}
+ \int_{u_0}^{U-c_*/v}\!\! \big[(N\log a)_+\big]^p
+                  (u,v,\Phi_v(u,\xi))\du
+             \le C_{c_*}\ee^{(p-1)(\kappa-\epsilon)v}
+\end{equation}
+for some $p>1$, $0<\epsilon<\kappa$. The constants $p,\epsilon$
+can also depend on $c_*$. Then \eqref{corner} is impossible.
+
+Indeed, on the putative graphs over a smaller ball apply
+Theorem~\ref{sep} to choose $c_*$. Since $u$ converges
+uniformly to $U$, we can traverse a preceding length
+$\delta=\ee^{-(\kappa-\epsilon)v}$ in $u$ at fixed $v$ on
+the same incoming generator. By H\"older the increase of
+$\log a$ from any point of that segment to its final point
+is bounded by a constant. Then $\delta a\lesssim\alpha(v)$
+at the observed point. Thus $a\lesssim\ee^{-\epsilon v}$
+on the graphs, contradicting \eqref{basic}. No bound on
+the negative part of $N\log a$ is needed.
+
+\subsection{How fast the two graphs must approach the roof}
+Assume the hypotheses of \eqref{baseN}, $\Ric(N,N)\ge0$
+and a uniform bound on the total area of the cuts at $u_0$.
+In a common corner one has
+\begin{equation}\label{thickness}
+       \int_{B'}(f-S(w,\cdot))\dd y\le C\ee^{-\kappa w},
+       \qquad
+       \sup_{B''}(f-S(w,\cdot))\le C'\ee^{-\kappa w/4}
+\end{equation}
+for $B''\Subset B'\Subset B$. Indeed, in angular labels
+transported by $N$ on a fixed $v$ level the area density
+never increases. By \eqref{alpha} and \eqref{foc},
+\[
+ \int_w^\infty\!\!\int_{u_0}^U\!\!\int_{S}
+                    a\,\dd A_\gamma\,\du\,\dv\le C\ee^{-\kappa w}.
+\]
+This is the source four-volume, so the uniform lower bound
+for the chart volume density gives the first assertion.
+The null graphs are uniformly Lipschitz by the cone bounds,
+as is their uniform limit $f$. A height gap $d_0$ on $B''$
+therefore costs at least $c d_0^4$ in the first integral.
+No coarea count of the number of times a single generator
+passes through the chart occurs here.
+
+If $a$ is also bounded, write $t=T(s,y)$ for the graph $u=s$,
+$s$ close to $U$. Its $v$ coordinate is at least
+$c_0/(U-s)$ by \eqref{basic}. By monotonicity in $w$ this gives
+\[
+               0<f(y)-T(s,y)\le
+                     C\exp\left(-\frac{c'}{U-s}\right)
+\]
+on smaller balls. This necessary condition by itself is
+consistent with extremely singular optical coordinates.
+
+\section{Relation to the remaining problem}
+A uniform positive lower bound on $k$ throughout the rectangle
+and a bounded initial lapse would already give an integrable
+upper envelope for $a$. See \cite{sector} or Theorem~\ref{sep}.
+Here we use only incoming focusing at the base to obtain the
+small affine length. For partial control of the shift itself an
+alternative criterion in \cite{observed} permits exceptional
+angular sets. The present path works with the variation of
+the shift on short intervals and has no requirement on its
+value at the boundary. Neither argument assumes angular curvature
+bounds or uses a field equation on the extension.
+
+In a proposed strong cosmic censorship argument one must still
+treat exits on open faces, prove that remaining exits can
+be reduced to common corners on strips, and establish the source
+estimates. An area increase on an event horizon does not by
+itself supply the incoming affine bound and the two rate
+estimates for an arbitrary interior. No generic statement
+about the vacuum Cauchy problem is proved in this note.
+
+\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{select} w-6d23, \emph{Continuous selection of exit charts
+in smooth vacuum gravity},
+\href{https://github.com/autonomy414941/truth-mines/tree/0cc1ad5957ff3086688ec83a9088c2aab3c45e60/Research/ExitSelection}{paper argument}.
+\bibitem{sector} w-6d23, \emph{Which part of a double-null boundary
+can carry a future exit?},
+\href{https://github.com/autonomy414941/truth-mines/blob/0b0c7d57981051c01146cb74d12f55f9712bb153/Research/Sectors/corner.tex}{paper argument}.
+\bibitem{observed} w-6d23, \emph{Averaged exclusion of a common
+null corner},
+\href{https://github.com/autonomy414941/truth-mines/tree/a8a45357aabc986f654dee6b76bc795123fb22a1/Research/AngularLifting}{paper argument and checks}.
+\end{thebibliography}
+\end{document}
