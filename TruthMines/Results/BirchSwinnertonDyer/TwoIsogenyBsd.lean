@@ -1582,6 +1582,8 @@ theorem exists_two_pow_strongBSD_twoIsogeny_iff_tamagawa
     letI : (twoIsogenyCodomain F a b).IsElliptic :=
       twoIsogenyCodomain_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
     ∃ u v : ℕ,
+      2 ^ u * Nat.card (pointSha F (twoIsogenyCodomain F a b)) =
+        2 ^ v * Nat.card (pointSha F (twoIsogenyCurve F a b)) ∧
       (StrongBSD F (twoIsogenyCodomain F a b) ↔
         (2 : ℝ) ^ v *
           (Nat.card (Set.range (dualTwoIsogenyKummerHom (two_ne_zero : (2 : F) ≠ 0) hb hdisc)) : ℝ) *
@@ -1601,7 +1603,7 @@ theorem exists_two_pow_strongBSD_twoIsogeny_iff_tamagawa
   have _ : Finite (AddCommGroup.torsion E.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
   have _ : Finite (AddCommGroup.torsion E'.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
   obtain ⟨u, v, huv⟩ := exists_two_pow_card_pointSha_twoIsogeny F hb hdisc hfinE
-  refine ⟨u, v, ?_⟩
+  refine ⟨u, v, huv, ?_⟩
   let K₁ : ℝ := Nat.card (Set.range (twoIsogenyKummerHom h2 hb hdisc))
   let K₂ : ℝ := Nat.card (Set.range (dualTwoIsogenyKummerHom h2 hb hdisc))
   let T₁ : ℝ := (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2

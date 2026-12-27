@@ -322,6 +322,9 @@ theorem exists_index_strongBSD_quadraticBaseChange_iff_regulatorFree
     (hW : StrongBSD K W)
     (hWe : StrongBSD K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B))) :
     ∃ k ≤ Module.finrank ℤ (W.baseChange L).toAffine.Point,
+      (4 : ℝ) ^ k * mordellWeilRegulator (W.baseChange L) =
+        2 ^ Module.finrank ℤ (W.baseChange L).toAffine.Point * mordellWeilRegulator W *
+          mordellWeilRegulator (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)) ∧
       (StrongBSD L (W.baseChange L) ↔
         Finite (pointSha L (W.baseChange L)) ∧
         ((2 : ℝ) ^ Module.finrank ℤ (W.baseChange L).toAffine.Point *
@@ -339,7 +342,7 @@ theorem exists_index_strongBSD_quadraticBaseChange_iff_regulatorFree
   have _ : (shortWeierstrassCurve A B).IsElliptic := hm ▸ (inferInstance : (C • W).IsElliptic)
   obtain ⟨k, hk_le, hk_reg⟩ :=
     mordellWeilRegulator_quadratic_baseChange d g W C A B e hm he s hs0 hsg hs
-  exact ⟨k, hk_le, strongBSD_quadraticBaseChange_iff_regulatorFree
+  exact ⟨k, hk_le, hk_reg, strongBSD_quadraticBaseChange_iff_regulatorFree
     d g W C A B e hm he s hs0 hsg hs hfac hW hWe hk_reg⟩
 
 end AlgebraicQuadraticExtension
@@ -461,6 +464,9 @@ theorem exists_index_strongBSD_quadraticBaseChange_iff_regulatorFree_of_le
     (hWe : StrongBSD K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B))) :
     letI := incAlg hKL
     ∃ k ≤ Module.finrank ℤ (W.baseChange L).toAffine.Point,
+      (4 : ℝ) ^ k * mordellWeilRegulator (W.baseChange L) =
+        2 ^ Module.finrank ℤ (W.baseChange L).toAffine.Point * mordellWeilRegulator W *
+          mordellWeilRegulator (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)) ∧
       (StrongBSD L (W.baseChange L) ↔
         ((2 : ℝ) ^ Module.finrank ℤ (W.baseChange L).toAffine.Point *
           (Nat.card (pointSha L (W.baseChange L)) : ℝ) *
@@ -478,7 +484,7 @@ theorem exists_index_strongBSD_quadraticBaseChange_iff_regulatorFree_of_le
   have _ : (shortWeierstrassCurve A B).IsElliptic := hm ▸ (inferInstance : (C • W).IsElliptic)
   obtain ⟨k, hk_le, hk_reg⟩ :=
     mordellWeilRegulator_quadratic_baseChange d g W C A B e hm he s hs0 hsg hs
-  exact ⟨k, hk_le, strongBSD_quadraticBaseChange_iff_regulatorFree_of_le
+  exact ⟨k, hk_le, hk_reg, strongBSD_quadraticBaseChange_iff_regulatorFree_of_le
     hKL d g W C A B e hm he s hs0 hsg hs hfac hW hWe hk_reg⟩
 
 /-- **Regulator-Free & Odd-`#Ш`-Cancelled Tamagawa–Torsion `2`-Power Equivalence**:
@@ -631,6 +637,12 @@ theorem exists_two_pow_strongBSD_quadraticBaseChange_iff_tamagawaTorsion_of_le
     (hWe : StrongBSD K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B))) :
     letI := incAlg hKL
     ∃ k ≤ Module.finrank ℤ (W.baseChange L).toAffine.Point, ∃ a b : ℕ,
+      (4 : ℝ) ^ k * mordellWeilRegulator (W.baseChange L) =
+        2 ^ Module.finrank ℤ (W.baseChange L).toAffine.Point * mordellWeilRegulator W *
+          mordellWeilRegulator (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)) ∧
+      2 ^ a * Nat.card (pointSha L (W.baseChange L)) =
+        2 ^ b * (Nat.card (pointSha K W) *
+          Nat.card (pointSha K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)))) ∧
       (StrongBSD L (W.baseChange L) ↔
         ((2 : ℝ) ^ (b + Module.finrank ℤ (W.baseChange L).toAffine.Point) *
           (adelicTamagawaMeasure (W.baseChange L) Set.univ).toReal) /
@@ -649,7 +661,7 @@ theorem exists_two_pow_strongBSD_quadraticBaseChange_iff_tamagawaTorsion_of_le
   obtain ⟨a, b, hsha⟩ :=
     exists_two_pow_card_pointSha_quadraticBaseChange hKL d g W C A B e hm he s hs0 hsg hs
       hW.1 hWe.1
-  exact ⟨k, hk_le, a, b, strongBSD_quadraticBaseChange_iff_tamagawaTorsion_of_le
+  exact ⟨k, hk_le, a, b, hk_reg, hsha, strongBSD_quadraticBaseChange_iff_tamagawaTorsion_of_le
     hKL d g W C A B e hm he s hs0 hsg hs hfac hW hWe hk_reg hsha⟩
 
 end UnconditionalShaSubfieldQuadraticExtension
