@@ -67,43 +67,65 @@ No infinite-volume or continuum mass-gap conclusion is drawn.
 
 ## Exact vMF covariance and its quantitative lower bounds
 
-[Hornik and Grün, *On conjugate families and Jeffreys priors for von
-Mises–Fisher distributions*, J. Stat. Planning and Inference **143** (2013),
-§2.2–2.3, p. 996](https://doi.org/10.1016/j.jspi.2012.11.003)
-give the covariance (Fisher information) of the natural parameter,
-the Hessian of the logarithmic normalizer. In dimension four the mean
-resultant length is R(t)=I₂(t)/I₁(t). For the SU(2) realization, the
-observable f_A(g)=Re Tr(g A)/2 is a real quaternionic linear functional,
-with a=f_A(V) at the mode V, and squared norm Re det A.
+The canonical exponential-family covariance identity is
+[Wainwright–Jordan, *Graphical Models, Exponential Families, and Variational
+Inference*, Proposition 3.1(a), Eqs. (3.41a–b), pp. 62–63](https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf).
+For the directional-statistics distribution and its moments, see
+[Mardia–Jupp, *Directional Statistics*, §§9.3, 9.6](https://doi.org/10.1002/9780470316979)
+(the chapter and sections are also cited by
+[Kitagawa–Rowley, Proposition 2.1, Eqs. (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6)).
+The explicit vMF Fisher information appears in
+[Hornik and Grün, J. Stat. Planning and Inference **143** (2013),
+§2.2–2.3, p. 996](https://doi.org/10.1016/j.jspi.2012.11.003).
+
+The present model is the complete classical compact group SU(2), with
+all four quaternionic real directions, rather than an arbitrarily
+truncated parameter space. For the SU(2) realization, R(t)=I₂(t)/I₁(t)
+is the mean resultant length (fundamental spin-1/2 coefficient, index
+m=1), f_A(g)=Re Tr(g A)/2 is the real quaternionic linear functional,
+a=f_A(V) at the mode V for t>0, and its squared norm is Re det A.
 
 * [Covariance](Covariance.lean): `su2VmfMeasure` is the native
   exponential tilt of normalized Haar measure;
   `su2_singleton_blockHeatBathMeasure_eq_tilted` identifies it with
-  the actual Wilson single-link probability. The covariance theorem
+  the actual Wilson single-link probability. V is the tilt direction;
+  it is the mode for positive concentration, its antipode is the mode
+  for negative parameter, and zero concentration is uniform. The covariance theorem
   `su2_vmf_mean_variance` proves E[f_A]=R(t)a and
   Var(f_A)=R'(t)a²+(R(t)/t)(Re det A−a²) at positive t, via the exact
   perturbed matrix determinant and Mathlib's cumulant-generating
   function and tilted-measure variance theorems.
   `su2_vmf_covariance` gives the full bilinear polarization, and
-  `su2_vmf_mean_variance_zero` gives the isotropic zero-concentration
-  covariance, Re det A/4. There is no replacement probability space
+  `su2_vmf_covariance_zero` gives the isotropic zero-concentration
+  bilinear form (quaternion inner product divided by four). There is no replacement probability space
   or new generic differentiation framework.
 * [VarianceBounds](VarianceBounds.lean): the affine axial Stein
-  identity is proved by differentiation of the actual Haar
-  conjugacy-angle integrand (with vanishing sin³θ at its endpoints).
+  identity is obtained by the existing Bessel angular recurrences at
+  n=1, transported through the actual Haar conjugacy-angle law.
   This gives the moment estimate
   3/(4+t) ≤ E[1−u²] ≤ (3+2t) Var(u) at all t≥0,
-  and E[1−u²]/3=R(t)/t for t>0.
+  and E[1−u²]/3=R(t)/t for t>0. The axial eigenvalue has the
+  closed Riccati form R'(t)=1−3R(t)/t−R(t)² in
+  `deriv_wilsonNormalizedCoeff_fundamental_riccati`;
+  `su2_vmf_variance_closed` states the exact covariance using only
+  the Bessel ratio and t.
 * [StapleCovariance](StapleCovariance.lean): in the genuine four
   real quaternion coordinates, the lower bound
   3/((4+t)(3+2t))·Re det A holds for Var(f_A) for every t≥0,
-  including arbitrary signed real staple sums.
+  including arbitrary signed real staple sums. The stronger
+  direction-resolved basic estimate preserves the transverse coefficient
+  1/(4+t), with the axial coefficient 3/((4+t)(3+2t)); no novelty
+  or sharpness is claimed for these elementary consequences.
   `su2_vmf_flanked_coord_trace_variance` gives the exact sum of
   the four variances after arbitrary SU(2) flanking and inversion:
   1−R(t)², at least 3(4+2t)/((4+t)(3+2t)).
   The coordinate tests multiply the three existing PauliOperators
   matrices by i, and their square-norm identity is proved for the
-  concrete quaternion matrices, not assumed.
+  concrete quaternion matrices, not assumed. In these four orthonormal
+  coordinates, `su2_vmf_coordinate_covariance` states the entire
+  closed textbook covariance matrix (R/t) I₄ +
+  (1−4R/t−R²) q(V) q(V)ᵀ for t>0, and
+  `su2_vmf_coordinate_covariance_zero` gives I₄/4 at t=0.
 
 All of these statements concern finite-link probability laws, not a
 continuum mass gap.

@@ -82,7 +82,8 @@ private theorem abs_eval_spinCharacter_of_mem_Icc (m : ℕ) {x : ℝ} (hx : x �
   apply closure_minimal hsub hclosed
   rwa [closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1)]
 
-private theorem halfTrace_mem_Icc (U : SUN 2) : halfTrace U ∈ Icc (-1 : ℝ) 1 := by
+/-- The normalized real trace of an SU(2) matrix lies in the closed unit interval. -/
+theorem halfTrace_mem_Icc (U : SUN 2) : halfTrace U ∈ Icc (-1 : ℝ) 1 := by
   have h := abs_re_trace_le_dim_of_mem_unitaryGroup
     ((Matrix.mem_specialUnitaryGroup_iff.mp U.2).1)
   norm_num at h

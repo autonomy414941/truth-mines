@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.VarianceBounds
 public import TruthMines.Core.LinearAlgebra.PauliOperators
+public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionAction
 
 /-!
 # Quaternion covariance and explicit signed staple floors
@@ -22,14 +23,9 @@ open _root_.MeasureTheory ProbabilityTheory Filter Set Finset Matrix SU2WilsonBe
 open scoped BigOperators Matrix Topology ProbabilityTheory
 
 private theorem halfTrace_sq_le_one (g : SUN 2) : halfTrace g ^ 2 ≤ 1 := by
-  have h := abs_spinCharacter_le 1 g
-  rw [spinCharacter_one] at h
-  norm_num at h
-  have ha : |halfTrace g| ≤ 1 := by
-    rw [halfTrace, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).2 (by simpa using h)
-  nlinarith [mul_nonneg (by linarith [(abs_le.mp ha).1] : 0 ≤ 1 + halfTrace g)
-    (by linarith [(abs_le.mp ha).2] : 0 ≤ 1 - halfTrace g)]
+  have h := halfTrace_mem_Icc g
+  nlinarith [mul_nonneg (by linarith [h.1] : 0 ≤ 1 + halfTrace g)
+    (by linarith [h.2] : 0 ≤ 1 - halfTrace g)]
 
 private theorem observable_sq_le_det (A : Matrix (Fin 2) (Fin 2) ℂ)
     (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
@@ -40,32 +36,28 @@ private theorem observable_sq_le_det (A : Matrix (Fin 2) (Fin 2) ℂ)
   have hdet : A.det.re = κ ^ 2 := by
     rw [su2_quaternionic_det_re A h11 h10]
     exact (Real.sq_sqrt (by positivity)).symm
-  have hobs : su2StapleObservable A V = κ * halfTrace (V * W) := by
-    unfold su2StapleObservable
-    rw [hA, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    change κ * (V*W).1.trace.re / 2 = κ * halfTrace (V*W)
-    unfold halfTrace
-    ring
+  have hobs := su2StapleObservable_polar W hA V
   rw [hobs, hdet, mul_pow]
   simpa using mul_le_mul_of_nonneg_left (halfTrace_sq_le_one (V * W)) (sq_nonneg κ)
 
-/-- A uniform polynomial lower bound for the actual vMF covariance
-quadratic form, valid at every nonnegative concentration. -/
-theorem su2_vmf_staple_variance_ge (A : Matrix (Fin 2) (Fin 2) ℂ)
+/-- Direction-resolved rational lower bounds on the exact covariance:
+the axial eigenvalue is bounded at order t⁻² and every transverse eigenvalue
+at order t⁻¹. This retains the full direction information at all t≥0. -/
+theorem su2_vmf_staple_variance_direction_ge (A : Matrix (Fin 2) (Fin 2) ℂ)
     (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
     {t : ℝ} (ht : 0 ≤ t) (V : SUN 2) :
-    3 / ((4 + t) * (3 + 2 * t)) * A.det.re ≤
+    let a := su2StapleObservable A V
+    3 / ((4 + t) * (3 + 2 * t)) * a ^ 2 +
+      1 / (4 + t) * (A.det.re - a ^ 2) ≤
       Var[su2StapleObservable A; su2VmfMeasure t V] := by
+  intro a
   rcases eq_or_lt_of_le ht with rfl | hp
   · rw [(su2_vmf_mean_variance_zero A h11 h10 V).2]
     norm_num
     ring_nf
     rfl
   · let R := wilsonNormalizedCoeff 1
-    let a := su2StapleObservable A V
     let c := 3 / ((4 + t) * (3 + 2 * t))
-    have h4 : 0 < 4 + t := by linarith
     have h3 : 0 < 3 + 2 * t := by linarith
     obtain ⟨hlow, hupp⟩ := su2_vmf_axial_transverse_bounds ht
     have hax : c ≤ deriv R t := by
@@ -73,21 +65,37 @@ theorem su2_vmf_staple_variance_ge (A : Matrix (Fin 2) (Fin 2) ℂ)
       change 3 / ((4+t)*(3+2*t)) ≤ _
       rw [← div_div, div_le_iff₀ h3]
       linarith
-    have htr : c ≤ R t / t := by
+    have htr : 1 / (4+t) ≤ R t / t := by
       rw [su2_vmf_transverse_moment hp]
       calc
-        c ≤ 1 / (4 + t) := (div_le_div_iff₀ (mul_pos h4 h3) h4).2 (by nlinarith)
         _ = (3 / (4 + t)) / 3 := by ring
         _ ≤ _ := div_le_div_of_nonneg_right hlow (by norm_num)
     have ha : 0 ≤ A.det.re - a ^ 2 := sub_nonneg.mpr (observable_sq_le_det A h11 h10 V)
     have hvar := (su2_vmf_mean_variance A h11 h10 hp V).2
-    change c * A.det.re ≤ Var[su2StapleObservable A; su2VmfMeasure t V]
-    calc
-      c * A.det.re = c * a ^ 2 + c * (A.det.re - a ^ 2) := by ring
-      _ ≤ deriv R t * a ^ 2 + R t / t * (A.det.re - a ^ 2) :=
-        add_le_add (mul_le_mul_of_nonneg_right hax (sq_nonneg _))
-          (mul_le_mul_of_nonneg_right htr ha)
-      _ = _ := hvar.symm
+    change c * a^2 + 1 / (4+t) * (A.det.re-a^2) ≤ _
+    exact (add_le_add (mul_le_mul_of_nonneg_right hax (sq_nonneg _))
+      (mul_le_mul_of_nonneg_right htr ha)).trans_eq hvar.symm
+
+/-- A uniform polynomial floor on the covariance quadratic form, a consequence
+of the stronger direction-resolved bounds. -/
+theorem su2_vmf_staple_variance_ge (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
+    {t : ℝ} (ht : 0 ≤ t) (V : SUN 2) :
+    3 / ((4 + t) * (3 + 2 * t)) * A.det.re ≤
+      Var[su2StapleObservable A; su2VmfMeasure t V] := by
+  let a := su2StapleObservable A V
+  let c := 3 / ((4+t)*(3+2*t))
+  have h4 : 0 < 4+t := by linarith
+  have h3 : 0 < 3+2*t := by linarith
+  have hct : c ≤ 1 / (4+t) :=
+    (div_le_div_iff₀ (mul_pos h4 h3) h4).2 (by nlinarith)
+  have ha : 0 ≤ A.det.re-a^2 := sub_nonneg.mpr (observable_sq_le_det A h11 h10 V)
+  change c * A.det.re ≤ _
+  calc
+    _ = c * a^2 + c * (A.det.re-a^2) := by ring
+    _ ≤ c * a^2 + 1/(4+t) * (A.det.re-a^2) :=
+      add_le_add (le_refl _) (mul_le_mul_of_nonneg_right hct ha)
+    _ ≤ _ := su2_vmf_staple_variance_direction_ge A h11 h10 ht V
 
 /-- Twice the three customary infinitesimal SU(2) generators, together with
 the identity; matrix multiplication defines the four dual quaternion tests. -/
@@ -116,35 +124,6 @@ theorem su2Coord_entries (A : Matrix (Fin 2) (Fin 2) ℂ)
     simp [su2Coord, su2QuaternionTest_explicit, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
       h11, h10, Complex.mul_re]
 
-theorem continuous_su2Coord (i : Fin 4) :
-    Continuous (fun A : Matrix (Fin 2) (Fin 2) ℂ => su2Coord A i) := by
-  unfold su2Coord
-  exact (Complex.continuous_re.comp
-    ((continuous_id.mul continuous_const : Continuous fun A : Matrix (Fin 2) (Fin 2) ℂ =>
-      A * su2QuaternionTest i).matrix_trace)).div_const _
-
-theorem su2Coord_add (A B : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 4) :
-    su2Coord (A + B) i = su2Coord A i + su2Coord B i := by
-  unfold su2Coord
-  rw [Matrix.add_mul, Matrix.trace_add, Complex.add_re]
-  ring
-
-theorem su2Coord_real_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 4) :
-    su2Coord ((c : ℂ) • A) i = c * su2Coord A i := by
-  unfold su2Coord
-  rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.mul_re,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  ring
-
-theorem su2Coord_finsetSum {α : Type*} (S : Finset α) (c : α → ℝ)
-    (A : α → Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 4) :
-    su2Coord (∑ k ∈ S, (c k : ℂ) • A k) i = ∑ k ∈ S, c k * su2Coord (A k) i := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [su2Coord]
-  | @insert k S hk ih =>
-    rw [Finset.sum_insert hk, Finset.sum_insert hk, su2Coord_add, su2Coord_real_smul, ih]
-
 theorem su2Coord_quaternion_sq_sum (A : Matrix (Fin 2) (Fin 2) ℂ)
     (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) :
     ∑ i : Fin 4, su2Coord A i ^ 2 = A.det.re := by
@@ -157,17 +136,6 @@ theorem su2Coord_sun_sq_sum (g : SUN 2) : ∑ i : Fin 4, su2Coord g.1 i ^ 2 = 1 
   obtain ⟨h11, h10⟩ := su2_entries_conj g
   rw [su2Coord_quaternion_sq_sum g.1 h11 h10,
     (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2, Complex.one_re]
-
-theorem su2Coord_quaternion_mul_right_sq_sum (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) (V : SUN 2) :
-    ∑ i : Fin 4, su2Coord (A * V.1) i ^ 2 = ∑ i : Fin 4, su2Coord A i ^ 2 := by
-  obtain ⟨W, hW⟩ := su2_matrix_polar_of_entries A h11 h10
-  let r := Real.sqrt (‖A 0 0‖ ^ 2 + ‖A 0 1‖ ^ 2)
-  have hA : A = (r : ℂ) • W.1 := hW
-  rw [hA, Matrix.smul_mul]
-  change ∑ i : Fin 4, su2Coord ((r : ℂ) • (W*V).1) i ^ 2 =
-    ∑ i : Fin 4, su2Coord ((r : ℂ) • W.1) i ^ 2
-  simp_rw [su2Coord_real_smul, mul_pow, ← Finset.mul_sum, su2Coord_sun_sq_sum]
 
 /-- Exact signed-staple lower bound in the genuine four-dimensional
 quaternion norm, including arbitrary real coefficients and zero concentration. -/
@@ -186,12 +154,15 @@ theorem su2_vmf_signed_staple_variance_ge {α : Type*} (S : Finset α)
   rw [he] at h
   exact h
 
+
+private theorem quaternionTest_conj_entries (i : Fin 4) :
+    su2QuaternionTest i 1 1 = star (su2QuaternionTest i 0 0) ∧
+    su2QuaternionTest i 1 0 = -star (su2QuaternionTest i 0 1) := by
+  fin_cases i <;> simp [su2QuaternionTest_explicit]
+
 private theorem quaternionTest_exists (i : Fin 4) :
     ∃ W : SUN 2, W.1 = su2QuaternionTest i := by
-  have h11 : su2QuaternionTest i 1 1 = star (su2QuaternionTest i 0 0) := by
-    fin_cases i <;> simp [su2QuaternionTest_explicit]
-  have h10 : su2QuaternionTest i 1 0 = -star (su2QuaternionTest i 0 1) := by
-    fin_cases i <;> simp [su2QuaternionTest_explicit]
+  obtain ⟨h11, h10⟩ := quaternionTest_conj_entries i
   have hr : Real.sqrt (‖su2QuaternionTest i 0 0‖ ^ 2 + ‖su2QuaternionTest i 0 1‖ ^ 2) = 1 := by
     fin_cases i <;> norm_num [su2QuaternionTest_explicit, Complex.norm_I]
   obtain ⟨W, hW⟩ := su2_matrix_polar_of_entries (su2QuaternionTest i) h11 h10
@@ -207,9 +178,7 @@ private theorem quaternionTestGroup_val (i : Fin 4) :
 
 private theorem halfTrace_inv (g : SUN 2) : halfTrace g⁻¹ = halfTrace g := by
   unfold halfTrace
-  change (star g.1).trace.re / 2 = g.1.trace.re / 2
-  rw [Matrix.star_eq_conjTranspose, Matrix.trace_conjTranspose]
-  simp
+  rw [re_trace_sun_inv]
 
 private theorem halfTrace_mul_comm (g h : SUN 2) : halfTrace (g * h) = halfTrace (h * g) := by
   unfold halfTrace
@@ -312,5 +281,53 @@ theorem su2_vmf_flanked_coord_trace_variance {t : ℝ} (ht : 0 ≤ t) (V A B : S
     _ ≤ (∫ g : SUN 2, (1-halfTrace g^2) ∂ν) + Var[halfTrace; ν] :=
       add_le_add hνlo hvarlo
     _ = _ := by rw [he, hv]; ring
+
+private theorem quaternionTest_polarization (i j : Fin 4) :
+    ((su2QuaternionTest i + su2QuaternionTest j).det.re -
+      (su2QuaternionTest i).det.re - (su2QuaternionTest j).det.re) / 2 =
+      if i = j then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;>
+    norm_num [su2QuaternionTest_explicit, Matrix.det_fin_two, Matrix.add_apply,
+      Complex.mul_re, Complex.mul_im]
+
+/-- The closed covariance matrix on the four concrete SU(2) quaternion
+coordinates. This is the dimension-four vMF covariance formula: a multiple
+of the identity plus a rank-one correction along the modal unit quaternion. -/
+theorem su2_vmf_coordinate_covariance {t : ℝ} (ht : 0 < t) (V : SUN 2)
+    (i j : Fin 4) :
+    let R := wilsonNormalizedCoeff 1 t
+    cov[(fun g : SUN 2 => su2Coord g.1 i), (fun g : SUN 2 => su2Coord g.1 j);
+      su2VmfMeasure t V] =
+      R/t * (if i=j then 1 else 0) +
+        (1 - 4*R/t - R^2) * su2Coord V.1 i * su2Coord V.1 j := by
+  intro R
+  obtain ⟨hi1, hi2⟩ := quaternionTest_conj_entries i
+  obtain ⟨hj1, hj2⟩ := quaternionTest_conj_entries j
+  have h := su2_vmf_covariance (su2QuaternionTest i) (su2QuaternionTest j)
+    hi1 hi2 hj1 hj2 ht V
+  change cov[(fun g : SUN 2 => su2Coord g.1 i), (fun g : SUN 2 => su2Coord g.1 j);
+    su2VmfMeasure t V] =
+      deriv (wilsonNormalizedCoeff 1) t * su2Coord V.1 i * su2Coord V.1 j +
+        R/t * (((su2QuaternionTest i + su2QuaternionTest j).det.re -
+          (su2QuaternionTest i).det.re - (su2QuaternionTest j).det.re) / 2 -
+          su2Coord V.1 i * su2Coord V.1 j) at h
+  rw [quaternionTest_polarization, deriv_wilsonNormalizedCoeff_fundamental_riccati ht] at h
+  rw [h]
+  change _ = R/t * (if i=j then 1 else 0) + (1-4*R/t-R^2)*su2Coord V.1 i*su2Coord V.1 j
+  dsimp [R]
+  ring
+
+/-- The same coordinate covariance at the Haar endpoint t=0 is exactly I/4. -/
+theorem su2_vmf_coordinate_covariance_zero (V : SUN 2) (i j : Fin 4) :
+    cov[(fun g : SUN 2 => su2Coord g.1 i), (fun g : SUN 2 => su2Coord g.1 j);
+      su2VmfMeasure 0 V] = (if i=j then 1 else 0) / 4 := by
+  obtain ⟨hi1, hi2⟩ := quaternionTest_conj_entries i
+  obtain ⟨hj1, hj2⟩ := quaternionTest_conj_entries j
+  have h := su2_vmf_covariance_zero (su2QuaternionTest i) (su2QuaternionTest j)
+    hi1 hi2 hj1 hj2 V
+  change cov[(fun g : SUN 2 => su2Coord g.1 i), (fun g : SUN 2 => su2Coord g.1 j);
+    su2VmfMeasure 0 V] = _ at h
+  rw [h]
+  linarith [quaternionTest_polarization i j]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

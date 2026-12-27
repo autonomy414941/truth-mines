@@ -25,8 +25,9 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 open _root_.MeasureTheory ProbabilityTheory Filter Set Finset Matrix SU2WilsonBessel
 open scoped BigOperators Matrix Topology ProbabilityTheory
 
-/-- The true vMF probability measure on SU(2) with mode V and real
-concentration t, using the existing exponential tilting construction. -/
+/-- The true vMF probability measure on SU(2) with tilt direction V and real
+parameter t, using the existing exponential tilting construction. V is its
+mode for t>0, the antipodal mode holds for t<0, and t=0 is uniform. -/
 noncomputable def su2VmfMeasure (t : ℝ) (V : SUN 2) : Measure (SUN 2) :=
   (sunHaar 2).tilted (fun g => t * halfTrace (g * V⁻¹))
 
@@ -41,7 +42,8 @@ instance su2VmfMeasure.isProbabilityMeasure (t : ℝ) (V : SUN 2) :
       (HasCompactSupport.of_compactSpace _))
 
 /-- The actual one-link conditional distribution, in canonical vMF notation.
-The mode is the inverse of the normalized staple. -/
+The tilt direction is the inverse of the normalized staple; it is the
+mode at positive concentration. -/
 theorem su2_singleton_blockHeatBathMeasure_eq_tilted {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ)
     (e : Link4D L) (U : GaugeConfig 2 L) :
@@ -66,6 +68,17 @@ theorem continuous_su2StapleObservable (A : Matrix (Fin 2) (Fin 2) ℂ) :
   funext g
   simp [su2StapleObservable, halfTrace]
 
+/-- Under the quaternionic polar factorization, the staple observable is
+the scaled half trace. This reuses the established exact staple density. -/
+theorem su2StapleObservable_polar {A : Matrix (Fin 2) (Fin 2) ℂ} {r : ℝ}
+    (W : SUN 2) (hA : A = (r : ℂ) • W.1) (g : SUN 2) :
+    su2StapleObservable A g = r * halfTrace (g * W) := by
+  have h : A = (r : ℂ) • ((W⁻¹)⁻¹).1 := by simpa using hA
+  have he := stapleWeight_polar h 1 g
+  change Real.exp (1 * su2StapleObservable A g) =
+    Real.exp ((1 * r) * halfTrace (g * (W⁻¹)⁻¹)) at he
+  exact Real.exp_injective (by simpa using he)
+
 private theorem mem_exp_interior_of_continuous (μ : Measure (SUN 2))
     [IsFiniteMeasure μ] {f : SUN 2 → ℝ} (hf : Continuous f) (t : ℝ) :
     t ∈ interior (integrableExpSet f μ) := by
@@ -77,7 +90,7 @@ private theorem mem_exp_interior_of_continuous (μ : Measure (SUN 2))
   rw [he, interior_univ]
   exact Set.mem_univ _
 
-/-- The axial mean is exactly the spin-one normalized Wilson coefficient,
+/-- The axial mean is exactly the spin-1/2 (fundamental) normalized Wilson coefficient,
 including zero and negative concentration. -/
 theorem deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff (t : ℝ) :
     deriv (cgf halfTrace (sunHaar 2)) t = wilsonNormalizedCoeff 1 t := by
@@ -244,7 +257,7 @@ private theorem hasDerivAt_radial {t a b e : ℝ}
 /-- The exact mean and quadratic covariance form of the vMF law on SU(2).
 These are the axial/transverse eigenvalues of the log-partition Hessian:
 R'(t) in the modal direction and R(t)/t in its orthogonal complement,
-where R is the native spin-one Wilson coefficient I₂(t)/I₁(t).
+where R is the native spin-1/2 (fundamental) Wilson coefficient I₂(t)/I₁(t).
 The coefficient matrix A may be any quaternionic matrix, not merely a
 unit vector or a positive staple sum. -/
 theorem su2_vmf_mean_variance (A : Matrix (Fin 2) (Fin 2) ℂ)
@@ -365,14 +378,8 @@ theorem su2_vmf_mean_variance_zero (A : Matrix (Fin 2) (Fin 2) ℂ)
     have hWu : W.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp W.2).2
     rw [hA, Matrix.det_smul, Fintype.card_fin, hWu, mul_one, ← Complex.ofReal_pow,
       Complex.ofReal_re]
-  have hf : su2StapleObservable A = fun g => κ * halfTrace (g * W) := by
-    funext g
-    unfold su2StapleObservable
-    rw [hA, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    change κ * (g * W).1.trace.re / 2 = κ * halfTrace (g * W)
-    unfold halfTrace
-    ring
+  have hf : su2StapleObservable A = fun g => κ * halfTrace (g * W) :=
+    funext (su2StapleObservable_polar W hA)
   have hm : (∫ g : SUN 2, su2StapleObservable A g ∂(sunHaar 2)) = 0 := by
     rw [hf, integral_const_mul, integral_mul_right_eq_self, halfTrace_haar_mean, mul_zero]
   rw [su2VmfMeasure_zero]
@@ -438,5 +445,35 @@ theorem su2_vmf_covariance (A B : Matrix (Fin 2) (Fin 2) ℂ)
       2 * cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure t V] +
       (deriv R t * b^2 + R t / t * (B.det.re-b^2)) at hvar
   linear_combination (-1/2 : ℝ) * hvar
+
+
+/-- At zero concentration the covariance is the quaternion Euclidean inner
+product divided by four. -/
+theorem su2_vmf_covariance_zero (A B : Matrix (Fin 2) (Fin 2) ℂ)
+    (ha11 : A 1 1 = star (A 0 0)) (ha10 : A 1 0 = -star (A 0 1))
+    (hb11 : B 1 1 = star (B 0 0)) (hb10 : B 1 0 = -star (B 0 1))
+    (V : SUN 2) :
+    cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure 0 V] =
+      ((A+B).det.re - A.det.re - B.det.re) / 8 := by
+  have h11 : (A+B) 1 1 = star ((A+B) 0 0) := by simp [Matrix.add_apply, ha11, hb11]
+  have h10 : (A+B) 1 0 = -star ((A+B) 0 1) := by simp [Matrix.add_apply, ha10, hb10, add_comm]
+  let μ := su2VmfMeasure 0 V
+  have hA : MemLp (su2StapleObservable A) 2 μ :=
+    (continuous_su2StapleObservable A).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hB : MemLp (su2StapleObservable B) 2 μ :=
+    (continuous_su2StapleObservable B).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hsum : su2StapleObservable (A+B) = su2StapleObservable A + su2StapleObservable B := by
+    funext g
+    simpa using stapleObservable_add_smul A B 1 1 g
+  have h := variance_add hA hB
+  rw [← hsum] at h
+  change Var[su2StapleObservable (A+B); su2VmfMeasure 0 V] =
+    Var[su2StapleObservable A; su2VmfMeasure 0 V] +
+      2 * cov[su2StapleObservable A, su2StapleObservable B; su2VmfMeasure 0 V] +
+      Var[su2StapleObservable B; su2VmfMeasure 0 V] at h
+  rw [(su2_vmf_mean_variance_zero (A+B) h11 h10 V).2,
+    (su2_vmf_mean_variance_zero A ha11 ha10 V).2,
+    (su2_vmf_mean_variance_zero B hb11 hb10 V).2] at h
+  linear_combination (-1/2 : ℝ) * h
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
