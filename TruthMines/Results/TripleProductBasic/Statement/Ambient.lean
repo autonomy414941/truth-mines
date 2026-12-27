@@ -81,7 +81,7 @@ def physicalCompact (b : Physical v) : Prop :=
 def physicalRadical (χ : Scale v) (b : Physical v) : Prop :=
   ∀ p g (u : Uppers v), (∀ i, (u i).val.val 1 2 = 0) →
     b p (fun i => (u i).val * g i) =
-      phase v χ (-(∑ i, ∑ j : Fin 2, p.1 i j * (u i).val.val 0 j.succ)) * b p g
+      phase v χ (∑ i, ∑ j : Fin 2, p.1 i j * (u i).val.val 0 j.succ) * b p g
 
 def physicalSupport (b : Physical v) : Prop :=
   ∀ p g, b p g ≠ 0 → p ∈ openOrbit v ∧ (∀ i j, ‖p.1 i j‖ ≤ 1) ∧

@@ -1,11 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductBasic.ProfilesL1
-public import TruthMines.Results.TripleProductBasic.Statement.Convergence
-public import TruthMines.Results.TripleProductBasic.LocallyConstant
-public import TruthMines.Results.TripleProductBasic.Support
-public import TruthMines.Results.TripleProductBasic.Orbital
+public import TruthMines.Results.TripleProductBasic.Slice
 
 /-!
 # Integrability on the product measure
@@ -30,38 +26,11 @@ open scoped Classical
 
 variable (A : Weights) (x : Base)
 
-public lemma chart_compact : HasCompactSupport (onChart v (basic v A) x) := by
-  have hc : IsCompact (box v x.b) :=
-    isCompact_univ_pi fun _ => isCompact_closedBall _ _
-  apply HasCompactSupport.intro
-    ((isCompact_univ (X := Angles v)).prod (hc.prod
-      (isCompact_closedBall (0 : LocalField v) 1)))
-  rintro ⟨w,y,d⟩ hn
-  by_contra h
-  obtain ⟨_,hd,hy⟩ := basic_support v A x w y d h
-  apply hn
-  refine ⟨Set.mem_univ _,(mem_box v _ y).mpr ?_,?_⟩
-  · intro i
-    have hi := hy i
-    rw [norm_mul,norm_power,zpow_neg,← div_eq_mul_inv,zpow_natCast,
-      div_le_iff₀ (pow_pos v.step_pos _),one_mul] at hi
-    exact hi
-  · simpa using hd
-
-public lemma chart_integrable :
-    Integrable (onChart v (basic v A) x) (volume v) := by
-  have hc : Continuous (onChart v (basic v A) x) := (basic_smooth v A x).continuous
-  let : SecondCountableTopology (Angular v) :=
-    (Units.isEmbedding_val₀.comp (Topology.IsEmbedding.subtypeVal
-      (p := fun u => u ∈ Place.subgroup (Place.fin v)))).secondCountableTopology
-  unfold volume tensorHaar angularHaar angles
-  exact hc.integrable_of_hasCompactSupport (chart_compact v A x)
-
 public lemma norm_estimate :
     fiberNorm v (basic v A) x ≤ ∑ a ∈ pool x, a.val.expense v A := by
   let : IsProbabilityMeasure (angularHaar v) := isProbabilityMeasure_iff.mpr (angular_univ v)
   let : SigmaFinite (tensorHaar v) := by unfold tensorHaar; infer_instance
-  have hi := (chart_integrable v A x).norm
+  have hi := (slice_integrable x (basic_support v A) (basic_smooth v A)).norm
   unfold volume at hi
   rw [fiberNorm,volume,integral_prod _ hi]
   let C := ∑ a ∈ pool x, a.val.expense v A

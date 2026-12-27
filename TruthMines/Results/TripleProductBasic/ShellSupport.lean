@@ -31,7 +31,7 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (basic v A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
 
 public lemma mass_prefactor (P : Parameters) (α : Satake) (W : Functions v) (x : Base) (p : ℤ) :
     (mass v x.diagonal : ℂ) * prefactor P α W x p = weight v P α W x p := by
@@ -63,10 +63,10 @@ public lemma Lifts.window (P : Parameters) (α : Satake) (W : Functions v) (t : 
   · rw [h.kernel_zero P α W t u m k hm,Pi.zero_apply] at ha
     exact (ha rfl).elim
   let x := Base.read t.T t.κ m
-  have hn : basic v A x a.2.1 (lastRoot (rows a.2.2.1 u)) a.2.2.2 ≠ 0 := by
+  have hn : average (basic v) A x a.2.1 (lastRoot (rows a.2.2.1 u)) a.2.2.2 ≠ 0 := by
     intro hz
     rw [kernel,translate_tuple,h,value,ite_eq_left hm,hz,mul_zero,zero_mul,mul_zero] at ha
     exact ha rfl
-  exact ⟨(x.a,x.b),t.window_mem _ (basic_support v A _ _ _ _ hn).1,hm.symm⟩
+  exact ⟨(x.a,x.b),t.window_mem _ (average_supported A (basic_support v) _ _ _ _ hn).1,hm.symm⟩
 
 end TruthMines.Results.TripleProductBasic

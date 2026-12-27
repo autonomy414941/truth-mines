@@ -2,8 +2,7 @@
 module
 
 public import TruthMines.Results.TripleProductBasic.ShellValue
-public import TruthMines.Results.TripleProductBasic.Matching
-public import TruthMines.Results.TripleProductBasic.Absolute
+public import TruthMines.Results.TripleProductBasic.AverageSum
 
 /-!
 # Evaluation and absolute convergence on the full matrix quotient
@@ -31,7 +30,7 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (basic v A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
 
 private def regroup : Shell × Shell.Pair ≃ Base × ℤ where
   toFun r := (r.1.point r.2,r.1.p)
@@ -54,12 +53,12 @@ include hD hL
 public lemma evaluate (hc : P.cone (rootQ v)) :
     HasSum (shellIntegral v id L (kernel v χ F P α W))
       (P.euler (rootQ v) A * ∏ i, W i 1) :=
-  (regroup.hasSum_iff.mpr (zeta_sum v A hc hD hw)).prod_fiberwise fun t =>
+  (regroup.hasSum_iff.mpr (symmetric_sum v A hD hw hc)).prod_fiberwise fun t =>
     (h.shell hw P hL t).2
 
 public lemma absolute_sum (hc : P.integralCone (rootQ v)) :
     Summable (shellIntegral v norm L (kernel v χ F P α W)) :=
-  ((regroup.hasSum_iff.mpr (basic_absolute v A hc hD hw).hasSum).prod_fiberwise
+  ((regroup.hasSum_iff.mpr (symmetric_absolute v A hD hw hc).hasSum).prod_fiberwise
     (g := shellIntegral v norm L (kernel v χ F P α W))
     (fun t => (h.shell_norm hw P hL t).2)).summable
 

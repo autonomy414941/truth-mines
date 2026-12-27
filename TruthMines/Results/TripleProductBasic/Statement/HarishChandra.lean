@@ -8,8 +8,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # The rank-three Harish-Chandra majorant
 
 Use (4.2.4) with the paired-row action of (3.4.4), as in the
-proof of Lemma 6.6. In the integral frame the Y factor is
-q^(∑ Tᵢ/2). In (4.2.6) take z = π^a, t₁ = π^(-2a-b),
+proof of Lemma 6.6. In the sum coordinate the integral-frame Y factor is
+q^(∑ Tᵢ/2). This agrees with the diagonal convention when 3 is
+a unit. In (4.2.6) take z = π^a, t₁ = π^(-2a-b),
 t₃ = π^(a-b). This leaves the genuine GL₂ spherical average in
 (4.2.7). We use an explicit normalized logarithmic height.
 -/
