@@ -119,11 +119,12 @@ private theorem vec_sq (hP : Law (μ.prod ν) P) (hf : Law μ f) :
     (integral_prod_symm _ hi).symm.trans (integral_prod _ hi)⟩
 
 open MeasurableEquiv in
-private def flatten : (X × X) × (Y × Y) ≃ᵐ (X × Y) × (X × Y) :=
+/-- Reassemble the two independent band pairs after grouping like coordinates. -/
+def flatten : (X × X) × (Y × Y) ≃ᵐ (X × Y) × (X × Y) :=
   ((prodAssoc.symm.trans (prodComm.prodCongr (MeasurableEquiv.refl _))).trans
     prodAssoc).trans groupBands.symm
 
-private theorem preserve_flatten :
+theorem preserve_flatten :
     MeasurePreserving flatten ((μ.prod μ).prod (ν.prod ν)) ((μ.prod ν).prod (μ.prod ν)) := by
   have a := MeasurePreserving.symm _ (measurePreserving_prodAssoc (μ.prod μ) ν ν)
   have b : MeasurePreserving Prod.swap ((μ.prod μ).prod ν) (ν.prod (μ.prod μ)) :=
