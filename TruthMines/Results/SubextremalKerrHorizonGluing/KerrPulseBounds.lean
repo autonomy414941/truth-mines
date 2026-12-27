@@ -50,23 +50,24 @@ private lemma chart_margin {f : Pt2→ℝ} (hf : Continuous f) (hp : ∀ p,0<f p
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable (b : ℝ) (hb : |b|<1) (s : ℕ) (c : Bool)
+variable (R : X →L[ℝ] Potentials (s+8))
 
 lemma rawArea_zero (z : Vec4) :
-    area (fun x : Correction.State X s=>rawAngular b hb s c x 0)
-      (fun x=>rawAngular b hb s c x 1) (fun x=>rawAngular b hb s c x 2) 0 z=
+    area (fun x : Correction.State X s=>rawAngular b hb s c R x 0)
+      (fun x=>rawAngular b hb s c R x 1) (fun x=>rawAngular b hb s c R x 2) 0 z=
       referenceDet b z := by
   simp only [area,rawAngular_zero,referenceDet]
   change unitKerrHorG22 b (angle z)*unitKerrHorG33 b (angle z)-(unitKerrHorG23 b (angle z))^2=unitKerrHorDet b (angle z)
   exact unitKerrHor_det_eq b (angle z)
 
-include hb in
+include hb R in
 lemma referenceDet_rep :
     Rep (Collar.center c) (s+1) (fun (_ : Correction.State X s) z=>referenceDet b z) := by
-  have h₁ := (rawAngular_rep (X:=X) b hb s c 0).freezeControl
-  have h₂ := (rawAngular_rep (X:=X) b hb s c 1).freezeControl
-  have h₃ := (rawAngular_rep (X:=X) b hb s c 2).freezeControl
+  have h₁ := (rawAngular_rep (X:=X) b hb s c R 0).freezeControl
+  have h₂ := (rawAngular_rep (X:=X) b hb s c R 1).freezeControl
+  have h₃ := (rawAngular_rep (X:=X) b hb s c R 2).freezeControl
   apply ((h₁.mul h₃).sub h₂.squared).congr
-  exact Eventually.of_forall fun q=>rawArea_zero (X:=X) b hb s c q.2
+  exact Eventually.of_forall fun q=>rawArea_zero (X:=X) b hb s c R q.2
 
 lemma referenceDet_margin : ∃ d>0,∀ z∈(Collar.center c).face,2*d≤referenceDet b z := by
   obtain ⟨h₁,h₂,h₃⟩ := contDiff_unitKerrHorG b
@@ -79,7 +80,7 @@ lemma referenceDet_margin : ∃ d>0,∀ z∈(Collar.center c).face,2*d≤referen
   exact ⟨d,hd,fun z hz=>h (angle z) hz.1.2⟩
 
 lemma rawAngular_margin : ∃ d>0,∀ z∈(Collar.center c).face,
-    2*d≤rawAngular b hb s c (0:Correction.State X s) 0 z := by
+    2*d≤rawAngular b hb s c R (0:Correction.State X s) 0 z := by
   obtain ⟨d,hd,h⟩ := chart_margin (contDiff_unitKerrHorG b).1.continuous (unitKerrHorG22_pos b)
   refine ⟨d,hd,fun z hz=>?_⟩
   rw [rawAngular_zero]
@@ -103,25 +104,25 @@ lemma pulseLapse_lower :
 theorem pulseAngular_seed :
     Seed (Collar.center c) (s+1)
       (pulseLapse b hb s c : Correction.State X s→Vec4→ℝ)
-      (fun x=>pulseAngular b hb s c x 0)
-      (fun x=>pulseAngular b hb s c x 1)
-      (fun x=>pulseAngular b hb s c x 2) := by
-  have h₁ := rawAngular_rep (X:=X) b hb s c 0
-  have h₂ := rawAngular_rep (X:=X) b hb s c 1
-  have h₃ := rawAngular_rep (X:=X) b hb s c 2
-  have hD := referenceDet_rep (X:=X) b hb s c
+      (fun x=>pulseAngular b hb s c R x 0)
+      (fun x=>pulseAngular b hb s c R x 1)
+      (fun x=>pulseAngular b hb s c R x 2) := by
+  have h₁ := rawAngular_rep (X:=X) b hb s c R 0
+  have h₂ := rawAngular_rep (X:=X) b hb s c R 1
+  have h₃ := rawAngular_rep (X:=X) b hb s c R 2
+  have hD := referenceDet_rep (X:=X) b hb s c R
   have harea := (h₁.mul h₃).sub h₂.squared
   have hP : (Collar.center c).lo<(Collar.center c).hi := by norm_num [Collar.center]
   obtain ⟨a,ha,ham⟩ := referenceDet_margin b c
-  obtain ⟨d,hd,hdm⟩ := rawAngular_margin (X:=X) b hb s c
+  obtain ⟨d,hd,hdm⟩ := rawAngular_margin (X:=X) b hb s c R
   have hDp := hD.lower_of_base hP ha ham
   have hap := harea.lower_of_base hP ha fun z hz=>by
-    rw [show rawAngular b hb s c (0:Correction.State X s) 0 z*
-      rawAngular b hb s c 0 2 z-(rawAngular b hb s c 0 1 z)^2=referenceDet b z from
-        rawArea_zero (X:=X) b hb s c z]
+    rw [show rawAngular b hb s c R (0:Correction.State X s) 0 z*
+      rawAngular b hb s c R 0 2 z-(rawAngular b hb s c R 0 1 z)^2=referenceDet b z from
+        rawArea_zero (X:=X) b hb s c R z]
     exact ham z hz
   exact normalizedAngular_seed hP (pulseLapse_rep (X:=X) b hb s c)
     (pulseLapse_lower (X:=X) b hb s c) hD h₁ h₂ h₃ hDp hap hd
-    (fun z _=>(rawArea_zero (X:=X) b hb s c z).symm) hdm
+    (fun z _=>(rawArea_zero (X:=X) b hb s c R z).symm) hdm
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction
