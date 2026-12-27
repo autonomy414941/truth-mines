@@ -1,0 +1,1196 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Rigidity from the interior of a returning null collar},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Mx}{\mathcal M}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\LL}{\partial_w}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\scal}{\operatorname{Scal}}
+\newcommand{\tang}{\rm tan}
+\newcommand{\Om}{\Omega}
+\newcommand{\sstar}{\mathcal O_*}
+\newcommand{\q}{\mathfrak q}
+\newcommand{\x}{\mathsf x}
+\newcommand{\n}{\mathsf n}
+\newcommand{\Var}{\operatorname{var}}
+\newcommand{\Zd}{\mathbb Z}
+\newcommand{\tp}{\mathsf T}
+\newcommand{\tN}{\mathcal D_N}
+\newcommand{\bd}{\overline D}
+\newcommand{\mbar}{\overline m}
+\begin{document}
+{\sffamily\bfseries\color{accent} VACUUM GRAVITY\quad / \quad RESEARCH DRAFT\par}
+\smallskip
+{\sffamily\bfseries\LARGE\color{ink}
+Rigidity from the interior of a returning null collar\par}
+\smallskip
+{\sffamily\large\color{accent}
+A continuous limiting screen, general return map and no normal derivative bound\par}
+\medskip
+
+Consider a vacuum region on one side of a null face. A generator
+can pass through the same neighbourhood infinitely many times.
+Does the vacuum equation force a symmetry on the original side,
+even if the metric has only a continuous limit and has no prescribed
+normal derivative at the face?
+
+We give a positive result for a returning affine null chart with
+control of tangential derivatives of the screen. The derivatives
+may grow slower than every power. We recover the return isometry
+and a smooth limiting surface gravity coefficient from the interior.
+Where the coefficient is positive the metric itself becomes
+smooth up to the face and a nonzero local Killing field exists.
+For a closed section and a fixed finite number of uniformly bounded
+screen derivatives the everywhere degenerate alternative is
+impossible. Only the smooth open side satisfies the vacuum equations
+in this argument.
+
+\section{Statement}
+
+Let $\bd$ be a compact connected smooth surface, possibly with boundary,
+with interior $D$. Use the suspension of a smooth diffeomorphism
+$P:\bd\to\bd$, namely coordinates $(v,x)\in\R\times\bd$ with
+\[
+                 (v+1,x)\ \sim\ (v,Px).
+\]
+All fields on this cylinder have the indicated compatibility. For
+example $\gamma(v+1)=P^*\gamma(v)$. Put $0<w<w_0<1$ and consider
+\begin{equation}\label{metric}
+  g=-2\dd w\dv+h\dv^2+
+       \gamma_{AB}(\dd x^A+B^A\dv)(\dd x^B+B^B\dv).
+\end{equation}
+The coefficients are smooth for $w>0$, up to the sides if
+present. Assume
+\begin{equation}\label{base}
+ \Ric(g)=0,\quad h>0,\quad
+ h,B\longrightarrow 0,\quad \gamma\longrightarrow\gamma_0>0
+ \qquad(w\downarrow0)
+\end{equation}
+with uniform convergence on a fundamental domain. The coordinate
+$w$ is temporal on the open side and affine on each transverse
+ray. The direction of increasing $v$ on the limiting face will
+correspond to the past if $w$ decreases to the future.
+
+Write $D_\parallel$ for derivatives in $(v,x)$ at fixed $w$, in
+a fixed finite smooth atlas on a fundamental domain with margins.
+The tangential assumption is
+\begin{equation}\label{tang}
+ \|D_\parallel^j\gamma(w)\|_\infty\le C_{j,\epsilon}w^{-\epsilon}
+        \qquad(j\ge0,\ \epsilon>0).
+\end{equation}
+It suffices to assume polynomial bounds in $1+|\log w|$, with
+arbitrary powers depending on $j$. There is no derivative
+assumption on $B,h$, or on $\partial_w\gamma$.
+
+\begin{thm}\label{main}
+Under \eqref{metric}--\eqref{tang}, the tensor $\gamma_0$ is
+independent of $v$ and $P$ preserves it. There exists a smooth
+function $s_0(v,x)\ge0$ on the suspension with
+\begin{equation}\label{normal}
+  \tfrac12\partial_wh=s_0+\sstar(w),\qquad
+  h=2w s_0+\sstar(w^2),\qquad B=\sstar(w).
+\end{equation}
+Here $\sstar(w^a)$ permits an arbitrarily small loss in the power,
+also after any fixed number of tangential derivatives.
+
+If $s_0$ is positive somewhere, there is a nonempty invariant open
+part of the face in the interior of the suspension where
+\eqref{metric} is smooth up to $w=0$. Near a point of this part
+the open vacuum region admits a smooth Killing field limiting
+to a positive multiple of $\partial_v$. The conclusion applies
+locally about every positive point away from the sides. It does
+not require any generator to close.
+
+If $s_0\equiv0$ and
+\begin{equation}\label{extra}
+                \sup_{w}\|\gamma(w)\|_{C^{16}_\parallel}<\infty
+\end{equation}
+near zero, then with $R=1+|\log w|$,
+\begin{equation}\label{small}
+        |B|\le C wR,\qquad 0<h\le Cw^2R^2 .
+\end{equation}
+This case is impossible when $\partial\bd=\varnothing$.
+\end{thm}
+
+The last alternative does not assume even a finite order of
+vanishing of $h$. The estimates also give a local restriction
+when there is a side, stated in Section~\ref{volsec}.
+
+\subsection{Relation to the censorship question}
+In a development without local Killing fields the positive case
+is excluded as soon as such a returning region is found. A
+standard sufficient condition for the absence of these fields
+is the full rank condition on the curvature jet map on the
+orthonormal frame bundle used in \cite{jets}. A Killing flow
+preserves every entry of this map on the lifted flow. An
+immersion therefore makes its infinitesimal generator zero.
+More generally one can use the countable local perturbation
+argument of that draft.
+
+The inputs \eqref{metric}--\eqref{tang} are substantial. A small
+exit chart in a continuous extension by itself gives neither
+an entire returning tube nor these estimates in affine
+coordinates. A compact bound on the footprint on the initial
+slice also gives no such chart. In particular exclusion of the
+class in Theorem~\ref{main} leaves part of the compact-past
+problem, as well as the noncompact-past problem, open.
+The proof does not require any field equation in an extension
+or even that \eqref{metric} be the chart of a proposed extension.
+
+The smooth compact-horizon rigidity programme includes
+\cite{MI,Petersen,Racz,Padhi}. Compare \cite{core} for local
+one-sided rigidity of a smooth nondegenerate band with periodic
+generators. The volume argument in Section~\ref{volsec} uses
+the principle of \cite{CM,DA}. The main issue here is to
+recover regularity and the alternatives in \eqref{normal}
+from a continuous one-sided limit. Neither a smooth induced
+geometry nor a classical generator equation on that limit is
+used as an input.
+
+\section{Two transports for the same screen equation}\label{transport}
+
+Use $L=\partial_w$, $N=\partial_v-B+(h/2)L$, $e_A=\partial_A$.
+Then $g(L,N)=-1$. Only the ordinary Levi-Civita operators of
+$\gamma$ are used in screen indices, including the raising of
+indices in products. Put
+\begin{align*}
+  \tN&=\partial_v-\Lie_B+\tfrac h2\partial_w,\qquad
+  H=\tfrac12\LL\gamma,\quad K=\tfrac12\tN\gamma,\quad
+  m=\sqrt{\det\gamma},\\
+  \theta&=\tr H,\qquad b=\tr K,\qquad
+  z_A=\tfrac12\gamma_{AB}\LL B^B,\qquad
+  s=\tfrac12\LL h,\qquad p=\tfrac12 d_xh,\\
+  F_\pm&=-\tfrac12\Ric_\gamma+z\otimes z\ \pm\ \sym\nabla z,\qquad
+  M(H,K)= H K+ K H-\tfrac12(\theta K+bH).
+\end{align*}
+Here $\tN$ acts on screen tensors and equals $N$ on scalars.
+Products of two forms use one raised index as needed.
+Symmetrization includes a factor $1/2$. A dot below means
+$\partial_w$. A colon denotes the full screen inner product.
+
+\begin{lem}\label{identities}
+The vacuum equations imply
+\begin{align}
+ \dot\theta&=-|H|^2,\qquad \dot m=m\theta,
+       \qquad \partial_v m-\partial_A(m B^A)=m b-\tfrac h2 m\theta,
+                                                          \label{det}\\
+ \partial_w(m z)&=m(\diver H-d_x\theta),                  \label{za}\\
+ \partial_w K&=F_-+M(H,K),                              \label{kin}\\
+ \tN H+sH&=F_++M(H,K),                                 \label{kout}\\
+ \partial_w(s+b)&=-\diver z-2|z|^2-H:K,                 \label{mix}\\
+ Nb&=s b-|K|^2-\diver p+2 z\cdot p,                     \label{ray}\\
+ \tN z&=d_xs-\diver K+d_xb-bz-Hp.                       \label{zag}
+\end{align}
+In particular
+\begin{align}
+ \partial_w(m b)&=m\tr F_-,\label{cross}\\
+ \partial_w(m|K|^2)&=2m F_-:K-m b\, H:K.\label{norm}
+\end{align}
+\end{lem}
+
+\begin{proof}
+Write $\not\nabla$ for the spatial connection in this calculation.
+The Koszul formula gives
+\[
+\begin{array}{ll}
+ \nabla_L L=0,&\nabla_L N=-z^\sharp,\\
+ \nabla_N L=z^\sharp-sL,&\nabla_N N=sN-p^\sharp,\\
+ \nabla_A L=H_A{}^C e_C-z_A L,&
+ \nabla_A N=K_A{}^C e_C+z_A N,\\
+ \nabla_A e_B=\not\nabla_A e_B+K_{AB}L+H_{AB}N,&
+ \nabla_N e_A=\nabla_A N+\partial_A B^C e_C-p_A L .
+\end{array}
+\]
+Also $\nabla_L e_A=\nabla_A L$. The two null divergences are
+$\theta$ and $s+b$. For a vector field $X$ and another field $Y$,
+\[
+ \Ric(X,Y)=\operatorname{div}_g(\nabla_XY)
+       -X\operatorname{div}_gY-\tr(\nabla X\nabla Y).
+\]
+The pairs $(L,L),(L,N),(N,N)$ give \eqref{det}, \eqref{mix}
+and \eqref{ray}, respectively, using the elementary determinant
+derivatives. In the third pair the trace is $s^2+|K|^2-2z\cdot p$.
+The screen contractions for $\Ric(L,e_A)$ and $\Ric(N,e_A)$
+are $(\diver H)_A-\partial_A\theta-\theta z_A+(Hz)_A$ and
+$(\diver K)_A-\partial_A b+b z_A-(Kz)_A$. From these subtract
+$\dot z_A+(Hz)_A$ and
+$-(Kz)_A-(\tN z)_A+\partial_A s-(Hp)_A$, respectively.
+
+For the remaining components, with commutator curvature,
+\[
+ g(\calR(N,e_A)L,e_B)=(\tN H-HK+sH-z\otimes z-\not\nabla z)_{AB}.
+\]
+Add its transpose and the screen Gauss terms
+$\Ric_\gamma+\theta K+b H-HK-KH$. This gives
+\eqref{kout}. Since $\dot K=\tN H+sH-2\sym\not\nabla z$,
+it also gives \eqref{kin}. Differentiating the trace and squared
+norm in \eqref{kin}, including $\partial_w\gamma^{-1}$, gives
+\eqref{cross} and \eqref{norm}.
+\end{proof}
+
+The point of this form is that the radial equations for $z,K,s$
+use only $\gamma$ and a \emph{single} radial derivative of the
+screen. The trace of the other expansion, $b$, even has an
+equation with no such derivative. By itself, square integrability
+of $\dot\gamma$ with respect to $\dd w$ is much stronger than
+the first estimate below.
+
+\section{Radial control at a continuous screen}\label{radial}
+
+Throughout the proof let
+\[
+ r=-\log w,\quad R=1+r,\quad Y=wH=-\tfrac12\partial_r\gamma,
+   \quad d=w\theta,\quad u=h/(2w).
+\]
+We take the starting $r$ large and fixed. Thus $u>0$ and
+\begin{equation}\label{ur}
+             u_r=u-s,\qquad N=\partial_v-B-u\partial_r .
+\end{equation}
+The estimates in these three sections are uniform on a
+fundamental domain, including the sides. The symbol
+$\sstar(w^a)$ has the meaning in Theorem~\ref{main}. For
+functions of $r$ the qualification \emph{in variation}
+will mean that the estimate applies also to the $4/3$-variation
+on $[j,j+1]$ in the norm of each fixed number of tangential
+derivatives. We use no radial derivatives of these estimates
+without a separate argument.
+
+\subsection{An annular integration rule}
+First,
+\begin{equation}\label{weight}
+      \int_r^\infty |Y|^2\,dt=o(1),\qquad
+      d=o(1),\qquad \int_r^\infty |d|\,dt=o(1)
+\end{equation}
+uniformly in $(v,x)$, where $t$ stands for the log variable.
+Indeed $\theta$ is decreasing in $w$, bounded below and has a
+uniformly convergent integral to zero by $\dot m=m\theta$.
+This proves both assertions on $d$. Integration of
+$-w\dot\theta$ gives the first assertion since $w\theta\to0$.
+
+Here are details of the integration rule. For a
+path $f$ in a normed space write
+\[
+ \Var_p(f;I)=\sup_{\{t_i\}}\Big(\sum_i
+                  \|f(t_i)-f(t_{i-1})\|^p\Big)^{1/p},
+       \qquad p=4/3 .
+\]
+On unit intervals the $H^{3/4}$ seminorm in the interval
+variable controls this variation in any fixed Hilbert space.
+Indeed the one-dimensional Sobolev oscillation bound on a
+subinterval $J$ is $C |J|^{1/4}[f]_{H^{3/4}(J)}$. Sum the
+$p$-powers on the partition using H\"older and superadditivity
+of the squared seminorm. In particular if a smooth function
+on a unit strip has $H^1_r L^2_\parallel$ and
+$L^2_r H^M_\parallel$ bounds $C_1,C_2$, its variation and
+supremum in $C^l_\parallel$ are bounded by
+\begin{equation}\label{inter}
+       C C_1^{3/4} C_2^{1/4},\qquad M/4>l+3/2.
+\end{equation}
+Use Hilbert space interpolation into
+$H^{3/4}_r H^{M/4}_\parallel$ and Sobolev embedding in the
+three tangential variables. One can use fixed extension
+operators in finitely many boundary charts and a translate of
+a single interval extension operator.
+
+If $f,g$ are smooth paths and multiplication is a continuous
+bilinear operation, then
+\[
+ \Var_p\left(\int f\,\dd g; I\right)
+       \le C(\|f\|_\infty+\Var_p(f;I))\Var_p(g;I).
+\]
+In a left Riemann sum remove an interior point
+whose two adjacent intervals together carry at most $C/n$
+of the sum of the two normalized controls
+$\Var_p(f;\cdot)^p,\Var_p(g;\cdot)^p$ for a partition of
+$n$ intervals. Such a point exists by separating the even
+and odd points. Each removal costs at most
+$C n^{-2/p}\Var_p(f;I)\Var_p(g;I)$.
+Summing gives the bound for increments after including
+the first left term. Applying it to subintervals and summing
+the $p$-powers proves the asserted form of Young's inequality.
+
+By \eqref{weight} and \eqref{inter}, $\gamma$ is $\sstar(1)$
+in variation. Under \eqref{extra} the bound is $O(1)$ in
+$C^2_\parallel$. Positive definiteness and ordinary product
+rules give the same bounds for the inverse, the density and
+their smooth compositions. For variation of high derivatives,
+apply the difference formula to each product after
+differentiating. Constants from finitely many subpower bounds
+are still subpower.
+
+\begin{lem}\label{rough}
+We have $z,K,s=\sstar(1)$ in variation, $h,B=\sstar(w)$,
+and there is a smooth limiting density $b_*=\lim_{w\to0} m b$,
+with
+\begin{equation}\label{bound}
+  m b=b_*+\sstar(w),\qquad |K|\le C\sqrt R,\qquad
+              s=o(R),\qquad u=o(R).
+\end{equation}
+Under \eqref{extra}, $\|z\|_{C^1_\parallel}\le C R$.
+\end{lem}
+
+\begin{proof}
+Integrate \eqref{za}. On a unit $r$ interval its right side
+times $\dd w$ consists of smooth functions of $\gamma$ and its
+first spatial derivatives multiplying the differentials of
+$\gamma$ or its first spatial derivatives. The preceding rule
+gives a subpower bound on each interval for the variation of
+$m z$, also after tangential differentiation. Summation from a
+fixed section gives the asserted bound. In the uniform case
+the same proof through one tangential derivative costs at most
+$C R$, since \eqref{inter} works for $M=16,l=2$. Integrating
+$\dot B=2z^\sharp$ from zero gives the shift estimate, since
+the integrals with tangential derivatives converge uniformly.
+
+Now $F_\pm=\sstar(1)$ and \eqref{cross} gives the density
+limit including all derivatives. In particular $b$ is bounded.
+By \eqref{norm} and the lower bound on $m$,
+\[
+       \left|\partial_r\sqrt{1+m|K|^2}\right|
+         \le C(w|F_-|+|Y|).
+\]
+This proves the bound on $K$ and even $|K|=o(\sqrt R)$ by
+\eqref{weight}. Integrating \eqref{mix}, with
+$\int^{r}|Y|\sqrt{1+t}\dd t=o(R)$, gives the bound on $s$.
+The one on $u$ follows by integrating $\dot h=2s$ from zero.
+
+We detail the differentiated bound for $K$, since a direct
+exponential in a high tangential norm could spoil the result.
+In $r$ the homogeneous matrix of \eqref{kin} is linear in
+$Y$, with coefficients depending on $\gamma,\gamma^{-1}$.
+Its fundamental matrix from a fixed section and the inverse
+are bounded by $C\exp(C\sqrt R)$ in supremum and ordinary
+variation on each interval, pointwise in the labels. This
+follows by integrating $C|Y|$. At each tangential order,
+differentiate the equation with the same homogeneous matrix
+on the highest derivative. The other terms times $\dd r$ are
+products of lower differentiated $K$, tangential jets of the
+screen and a differential of a tangential jet of $\gamma$,
+or $-w D_\parallel^j F_-\dd r$. Start at order zero with the
+pointwise variation bound from the equation. Inductively
+use variation of constants and the integration rule on each
+unit interval, pointwise with uniform constants, to get
+$\sstar(1)$ in supremum and pointwise variation for each
+derivative. Here a sum of unit-interval costs
+$C_\epsilon e^{\epsilon j}$ through $j\le r$ is still
+subpower. To get variation in $C^j_\parallel$ now apply
+\eqref{inter} to $K$ itself, since
+$\|\partial_r K\|_{L^2_rL^2_\parallel}$ on the unit interval
+is subpower by \eqref{kin} and the pointwise bound on $K$.
+
+Finally apply the integration rule to \eqref{mix}, where
+$(H:K)\dd w$ has one screen differential. Thus $s$ also has
+subpower bounds in variation. This justifies integration
+with all tangential derivatives for $h$.
+\end{proof}
+
+\section{The return isometry and the first normal coefficient}\label{ret}
+
+We derive the limiting equation without a trace of the
+connection or of the curvature on the face.
+
+\begin{lem}\label{sign}
+The limiting density $b_*$ vanishes. We have
+\[
+ b=\sstar(w),\quad K=\sstar(w)\text{ in variation},\quad
+ s=s_0+\sstar(w),\qquad u=s_0+\sstar(w).
+\]
+Here $s_0\ge0$ is smooth. The limiting screen is invariant
+under $\partial_v$ and hence under the return map.
+\end{lem}
+
+\begin{proof}
+Let $m_0=\sqrt{\det\gamma_0}$ and $b_0=b_*/m_0$. Although we
+only know that $m_0$ is continuous, the last equation of
+\eqref{det} gives
+\begin{equation}\label{weakm}
+                         \partial_v m_0=b_*.
+\end{equation}
+In fact, average in $r$ from a fixed value to $J$ and pass to
+distributions. The term $u m d$ has vanishing average even in
+absolute value, uniformly in the labels, since $u=O(R)$ and
+the absolute integral of $d$ has uniformly small tails.
+The shift term tends to zero. Thus $m_0,b_0$ have continuous
+first $v$ derivatives.
+
+The signs in \eqref{ray} are crucial. By \eqref{cross},
+$b_r=d b-w\tr F_-$. Hence
+\begin{equation}\label{eqb}
+ \partial_v b=s b-|K|^2+u d b+\sstar(w).
+\end{equation}
+On the open set $b_0<0$ we claim
+\begin{equation}\label{negative}
+                      \partial_v b_0\le -b_0^2/2 .
+\end{equation}
+To see this, again average in $r$. The term $u d b$ has
+vanishing average. On compact subsets of this open set $b<0$
+for large $r$. Integrate the term $s b$ using
+\[
+              s b=u b-\partial_r(u b)+u b_r .
+\]
+The first term is nonpositive eventually since $u>0$, the
+boundary contribution divided by $J$ tends to zero by
+$u=o(R)$, and the last term has vanishing average. Finally
+$|K|^2\ge b^2/2$. Testing with nonnegative functions gives
+\eqref{negative}, first in distributions and then pointwise.
+If $b_0$ were negative anywhere it would stay negative and
+diverge at finite increasing $v$ on the cover. But $b_0$ is
+a bounded scalar on the suspension. Thus $b_0\ge0$, including
+at the sides. The integral of $m_0$ over $\bd$ is periodic.
+By \eqref{weakm} it is nondecreasing and $b_*=0$.
+
+It follows that $b=\sstar(w)$ with tangential derivatives.
+Equation \eqref{eqb} now implies $|K|^2\to0$ uniformly.
+There is a useful sharper estimate. Write
+$k(a)=\sup_{0<w\le a}|K|$ including all labels. Integrate
+\eqref{norm} from zero to get
+\[
+ k(a)^2\le C_\epsilon k(a)
+ \left(a^{1-\epsilon}+\sup_{v,x}\int_0^a
+                    w^{1-\epsilon}|H|\dd w\right)
+ \le C'_\epsilon k(a)a^{1-\epsilon}
+\]
+for $0<\epsilon<1$, by \eqref{weight}. Thus $K$ has the
+claimed order. To include all tangential derivatives interpolate
+this supremum with the arbitrarily high subpower bounds
+of Lemma~\ref{rough}. For any desired finite order and loss
+choose the high order sufficiently large, then the losses
+in the input sufficiently small. To include variation use
+\eqref{inter} and \eqref{kin} again, this time with
+$\|\partial_r K\|_{L^2_rL^2_\parallel}\le C_\epsilon w^{1-\epsilon}$
+on unit intervals at scale $w$. In \eqref{mix} the product
+$H:K$ is therefore integrable to zero in the sense needed:
+its primitive on each unit interval is $\sstar(w)$ by the
+integration rule. Summing the resulting convergent tail
+gives $s=s_0+\sstar(w)$ including derivatives and proves that
+$s_0$ is smooth. Integration gives the estimate for $u$. In
+particular $s_0\ge0$.
+
+It remains to recover the full tensor. The identity
+\[
+          \tfrac12\partial_v\gamma
+          = K+\tfrac12\Lie_B\gamma-uY
+\]
+averaged in $r$ tends to zero, since $u$ is now bounded and
+$Y$ satisfies \eqref{weight}. Thus $\partial_v\gamma_0=0$ in
+distributions. Continuity gives the assertion everywhere.
+\end{proof}
+
+\begin{cor}\label{isom}
+The maps $P^n$, $n\in\Zd$, are uniformly bi-Lipschitz in a
+fixed smooth background distance. For $s_0\equiv0$ assumption
+\eqref{extra} implies \eqref{small}.
+\end{cor}
+
+\begin{proof}
+The first assertion follows by comparing lengths for the
+positive continuous metric $\gamma_0$. For the second, use
+the $C^1_\parallel$ bound on $z$ so $|F_\pm|\le CR^2$.
+The preceding integrations now give
+\[
+       |b|+|K|\le C wR^2,\qquad |s-s_0|\le CwR^2 .
+\]
+In the mixed equation one can directly use
+$\int_0^a |H|w R^2\dd w\le C a(1+|\log a|)^2$
+by Cauchy--Schwarz and \eqref{weight}. Integrate in $w$.
+\end{proof}
+
+\section{Regularity on a returning part}\label{positive}
+
+Assume $s_0(v_*,x_*)>0$ with $x_*$ interior. We work with
+invariant neighbourhoods in the interior, shrinking them
+when needed. We explain the uniformity in this localization.
+
+\subsection{Returns and the logarithmic flow}
+The closure of the powers of $P$ in the uniform topology is a
+compact group of homeomorphisms, by Corollary~\ref{isom} and
+Arzel\`a--Ascoli applied also to the inverses. Both the positive
+and the negative powers are dense in this group. Indeed a
+subsequence of positive powers with successive gaps tending
+to infinity converges, so arbitrarily late powers approach the
+identity. The orbit closure of $x_*$ lies a positive distance
+from the boundary and each point of the closure has dense orbit
+in it. Consequently some $T<\infty$ and $c>0$ satisfy
+\begin{equation}\label{avg}
+               \int_{v-T}^{v}s_0(t,x)\dd t\ge 2c
+\end{equation}
+for all $v$ on an invariant neighbourhood of that orbit.
+For example, use positive $s_0$ on a short interval and a
+ball, finitely many translates covering the compact orbit,
+then continuity on a fundamental band and isometry for
+$\gamma_0$. Neighbourhoods may be chosen using distance to
+the orbit in this latter metric. We can take finite nested
+neighbourhoods with positive separation, each with compact
+closure inside the next.
+
+Let $\Phi_{-\tau}$ be the backwards flow of $N$ with
+$\tau\ge0$, starting sufficiently far out in $r$ on a smaller
+such tube. Then
+\begin{equation}\label{gain}
+       r(\tau)\ge r(0)+c\lfloor\tau/T\rfloor,\qquad
+       r'(\tau)=u\ge0 .
+\end{equation}
+On each length $T$ block the angular deviation from the
+unperturbed orbit is $O(w_{\rm start}^{1/2})$ by
+$B=\sstar(w)$. Use the fixed finite number of charts in that
+block. In the invariant continuous distance shifts at returns
+cost no additional distortion. Lemma~\ref{sign} therefore
+gives an increase of at least $c$, and the sum of all angular
+errors is $O(w(0)^{1/2})$. Induction proves \eqref{gain},
+confinement to the larger tube and existence for all
+$\tau\ge0$. In particular the proof works where $s_0$ has
+zeros between visits.
+
+The natural density for this argument is
+\[
+        \dd\mu=m\dd r\dv\dd^2 x,\qquad
+        \operatorname{div}_\mu N=b+s-u=\sstar(w).
+\]
+This follows from \eqref{det} and \eqref{ur}. It gives
+uniform upper and lower bounds for the Jacobian of the flow
+for \emph{all} backwards times by \eqref{gain}. This step
+uses the metric in the open region, avoiding differentiation
+of the continuous invariant measure on the face.
+
+\begin{lem}\label{H}
+In a smaller tube, $H$ is bounded. The fields $\gamma,z$
+converge to smooth tangential limits $\gamma_0,z_0$ and
+$\gamma-\gamma_0,z-z_0=\sstar(w)$. Moreover
+\begin{equation}\label{zero}
+                         \partial_v z_0=d_xs_0 .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+In ordinary components \eqref{kout} gives
+\[
+                N Y=C Y+w F_+,\qquad C=\sstar(w).
+\]
+The terms in $C$ are $u-s$, angular derivatives of
+$B$ and the linear action of $K$ with screen contractions.
+A shift derivative on the unrolled cover could involve
+second derivatives of $P^n$. To avoid needing such bounds
+at this stage use the following metric calculation.
+The operator $\tN$ obeys the product rule and
+$\tN\gamma=2K$. Hence
+\begin{equation}\label{normY}
+     |N |Y|_\gamma|\le C(|u-s|+|K|)|Y|_\gamma+w|F_+|_\gamma
+\end{equation}
+where the norm is nonzero, with the corresponding integrated
+inequality through zero. All its coefficients are scalars.
+
+For almost every starting position in a unit $r$ band of
+the smaller tube,
+\[
+                  \int_0^\infty |Y(\Phi_{-\tau})|^2\dd\tau<\infty .
+\]
+Indeed integrate also over the starting band. The flow is
+injective at each fixed $\tau$. A target point can occur
+only for a bounded length of flow time from this band:
+along its forward orbit in the tube, $r$ is monotone and
+decreases by at least $c$ in a length $T$ block while in the
+band and neighbourhood. Equivalently, between two visits
+from the starting band use \eqref{gain} from the later
+starting point. The Jacobian bound and \eqref{weight}
+prove the assertion by Fubini.
+
+Along each of these curves take a sequence into the tail
+on which $Y$ tends to zero. Apply \eqref{normY} back to the
+starting point. The coefficient of $|Y|$ is integrable with
+a uniform bound, and the integrated source is at most
+$C_\epsilon w(0)^{1-\epsilon}$ by \eqref{gain}. Continuity
+gives the bound for all starting points. Thus
+$|H|\le C_\epsilon w^{-\epsilon}$ at first.
+
+Integrating shows that $\gamma-\gamma_0$ is $O(w^{1-\epsilon})$
+in values. The same estimate with arbitrary loss holds in
+all tangential norms: interpolate differences of
+$\gamma$ at comparable $w$ with \eqref{tang}, then sum
+a dyadic series. This proves smoothness of the limiting tensor.
+On a unit $r$ band subtract $\gamma_0$ and apply \eqref{inter},
+using the value bound on $Y$ and the improved tangential bounds.
+This gives $\sstar(w)$ in variation for $\gamma-\gamma_0$.
+By \eqref{za} and the integration rule, $z$ also has a
+smooth tangential limit with that error. Now $F_+$ is bounded,
+so the same proof with \eqref{normY} gives $|Y|\le Cw$.
+To pass to the limit in \eqref{zag}, observe that
+$h\dot z$ tends to zero in tangential distributions by
+\eqref{za}: spatial derivatives of bounded $H$ are tested
+against coefficients of size $\sstar(w)$ with their first
+spatial derivatives. All the other errors tend to zero by
+the estimates already proved. This gives \eqref{zero}.
+\end{proof}
+
+From now on all the powers of $P$ have uniform bounds for
+their derivatives of every order on smaller tubes.
+They are isometries for a smooth metric there. The bound for
+first derivatives follows from metric comparison. The
+transformation formula for the connection gives the bound
+for second derivatives, and differentiation gives the rest.
+All coefficient estimates may therefore be used on the entire
+cover with uniform constants.
+
+\subsection{Taylor estimates in values}
+
+We next produce approximations to any order. They are needed
+even for low-order smoothness. For a field $U$ let $[U]_j$
+denote its coefficient of $w^j$ in such an approximation.
+
+\begin{lem}\label{poly}
+For each $n\ge0$ there are smooth tangential tensors $H_j$,
+bounded with all tangential derivatives on the cover, such that
+\begin{equation}\label{Hpoly}
+          H=\sum_{j=0}^n w^j H_j+O(w^{n+\delta_n})
+\end{equation}
+in values, for some $\delta_n>0$. The fields
+$\gamma,z,K,s,h,B$ admit such approximations to every order
+with all tangential derivatives. The coefficients obey the
+formal equations obtained by matching powers in
+\eqref{za}--\eqref{mix} and the definitions.
+\end{lem}
+
+\begin{proof}
+At the start use the limits already obtained and
+$K_0=0$. In
+\[
+       (\tN+s)H=F_++M(H,K)
+\]
+the order $n$ equation for $H_n$ has the form
+\begin{equation}\label{ancient}
+                (\partial_v+(n+1)s_0)H_n=G_n .
+\end{equation}
+All inputs for $G_n$ are known if $H_0,\ldots,H_{n-1}$
+have been found and the other fields through order $n$
+are known. In particular $h/(2w)$ to order $n$ follows by
+integrating $s$ to that order. More explicitly, the term
+$sH$ contributes $s_0 H_n$ and
+$(h/2)\dot H$ contributes $n s_0 H_n$. The shift and $K$
+both start at order one. No unknown $H_n$ occurs on the
+right. The unique bounded ancient solution is
+\[
+ H_n(v,x)=\int_{-\infty}^v
+    \exp\!\left(-(n+1)\int_t^v s_0(a,x)\dd a\right)
+       G_n(t,x)\dd t .
+\]
+It is smooth and compatible with the return. Uniform
+differentiated bounds follow from \eqref{avg} and at most
+polynomial losses from differentiating the exponent.
+
+For the error, insert the polynomial into the transport
+equation with \emph{actual} coefficients, using $M$ linear
+in its first argument. The residual is $O(w^{n+\delta})$
+for some $\delta>0$ by the previous bounds on the coefficients.
+The equation for $w$ times the difference admits the estimate
+\eqref{normY} with inhomogeneity $O(w^{1+n+\delta})$.
+Its data vanish at the infinite end of the backwards
+characteristic because $H$ is bounded. Integration gives
+\eqref{Hpoly}.
+
+We describe the coefficient update, in particular how to avoid
+differentiating an unproved remainder for $H$. Integrate
+$\dot\gamma=2H$ to order $n+1$, with error
+$O(w^{n+1+\delta})$. Interpolation with the high tangential
+bounds gives the same estimate with a smaller positive
+$\delta$ at \emph{each} fixed tangential order. The loss
+can be chosen, for example, to be half the margin for all
+such orders, by using enough extra derivatives separately.
+In \eqref{za} the terms containing a spatial derivative of
+$H$ are of the form $A(\gamma)\partial_x H$ in coordinates.
+Write
+\[
+ A(\gamma)\partial_x H
+   =\tfrac12\partial_w(A(\gamma)\partial_x\gamma)
+      -\tfrac12\dot A(\gamma)\partial_x\gamma .
+\]
+Thus integration from zero uses only values of $H$ and
+the just obtained expansion for $\gamma,\partial_x\gamma$.
+This gives $z$ to order $n+1$ in values and hence, by the
+same interpolation, with all tangential derivatives. In
+\eqref{kin} and \eqref{mix} directly integrate the right
+sides through order $n$ to obtain the corresponding results
+for $K,s$, using $b=\tr K$. Finally integrate the definitions
+for $h,B$. These operations prove the formal identities
+without differentiating \eqref{Hpoly}. This completes the
+induction.
+\end{proof}
+
+\subsection{Normal derivatives, including zeroes of the coefficient}
+
+Value estimates alone do not exclude fast radial oscillations.
+We give the derivative argument in detail. On subregions
+$s_0\ge c_1>0$ every fixed mixed derivative has a bound by
+some power of $1/w$. Indeed
+\begin{equation}\label{quot}
+       H=\frac{2}{h}\left(K-\tfrac12(\partial_v-\Lie_B)\gamma\right)
+\end{equation}
+there, with $h\ge c_1 w$ for small $w$. This first bounds
+all tangential derivatives of $H$. The equations
+\eqref{za}--\eqref{mix} and the definitions now recursively
+give the radial derivatives, solving \eqref{kout} for
+$\dot H$ with the same divisor. We need to transfer the
+bounds through the intervening portions where no such
+divisor estimate is available.
+
+Here is an elementary interior interpolation estimate we use.
+On a unit box in one variable $t$ and other variables $y$,
+if $f$ and its pure $y$ derivatives through $M$ are bounded
+by $A$ and $\partial_t^l f$ by $C$, then on a half box
+\begin{equation}\label{intxy}
+ \|\partial_t^i D_y^j f\|_\infty
+ \le C_{l,M} A^{1-i/l}(A+C)^{i/l},
+ \quad i/l+j/M<1 .
+\end{equation}
+For $i=0$ use the hypothesis. Otherwise decompose in $y$
+by smoothings of scales $2^{-k}$ and their successive
+differences, with a compact kernel of integral one and all
+moments through $M$ vanishing except order zero. On each
+difference the $j$ derivative costs at most
+$C' A 2^{(j-M)k}$ by Taylor, and the additional $l$ time
+derivatives cost at most $C' C 2^{jk}$. Apply elementary
+one-dimensional interpolation on the $t$ interval, with
+the value term included for the lowest frequencies. The
+sum converges under the displayed strict inequality. The
+one-dimensional estimate follows by interpolating $l$
+values at spacing $\min(c,c(A/C)^{1/l})$ with the integral
+Taylor remainder, using the bounds for that block.
+
+\begin{lem}\label{smooth}
+On smaller returning tubes $g$ is smooth up to the face.
+\end{lem}
+
+\begin{proof}
+Induct on $j\ge1$ to obtain a polynomial bound on
+$Q=\partial_w^j H$. At the start of the step all
+$\partial_w^i H$ with $i\le j-2$ have ordinary expansions
+including every tangential derivative. For $j=1$ use
+only the boundedness of $H$ in values from Lemma~\ref{H}.
+We include the order zero spatial derivative of
+$\partial_w^{j-1} H$ in the estimate below.
+
+Commute $\partial_w^j$ with \eqref{kout}. On any fixed
+length portion of the unrolled tube in ordinary components,
+\begin{equation}\label{topQ}
+ |N Q|\le C_j\left(1+|Q|+
+            \sum_{i=0}^2 |D_x^i\partial_w^{j-1}H|\right).
+\end{equation}
+Indeed, the highest derivatives of $\gamma,z,K,s$ of
+order $j$ use at most $\partial_w^{j-1} H$ and its first
+spatial derivatives by the radial equations. In $F_+$
+the additional gradients bring the total to at most two.
+The highest derivatives of $B,h$ use one lower order.
+The first commutator with $N$ contributes
+$j s Q$ and a bounded coefficient times
+$\partial_x\partial_w^{j-1}H$. All coefficients of $Q$
+are bounded. In the products where order $j-1$ occurs,
+the other factors are bounded by the induction and the
+radial equations. For $j=1$ products of $H$ are harmless
+by its value bound.
+
+Fix a point $(\hat r,\hat v,\hat x)$ and put
+$a=e^{-\hat r}$. By \eqref{avg} choose
+$v_0\in[\hat v-T-1,\hat v-1]$ with $s_0(v_0,x)\ge c_1$
+on a chart ball about $\hat x$ of uniform radius. In a tube
+over $[v_0,\hat v]$ set
+\[
+ \delta=\min\{1,\ d_1-|x-\hat x|-C_1a(v-v_0),\
+             d_2-|r-\hat r|-C_2(v-v_0)\}.
+\]
+Use the region $\delta>0$. Take $C_2>\sup u$,
+$d_2>C_2(T+1)+1$, and $d_1>0$ inside the chosen ball.
+Since $B=O(w)$ here, choose $C_1$ after $d_2$ so $\delta$
+does not decrease going backwards along $N$. These choices
+give a fixed positive lower bound on $\delta$ at the point
+of interest for small $a$. In the tube $w\asymp a$.
+The quantity
+$Z=\sup\delta^8 |Q|$ is finite for each tube by interior
+smoothness.
+
+At a point with margin $\delta$ take a box at fixed $v$
+of $w$ radius $c a\delta$ and spatial radius $c\delta$,
+so the margin is at least $\delta/2$ throughout. Apply
+\eqref{intxy} after rescaling with $l=2,i=1,M=10$ to
+$\partial_w^{j-2} H$ for $j\ge2$ and to $\gamma/2$ for
+$j=1$. By induction the pure spatial bounds are uniform.
+Consequently for $0\le i\le2$,
+\[
+ |D_x^i\partial_w^{j-1} H|
+ \le \frac{C}{a\delta^{i+1}}
+       \left(1+a\delta\,\delta^{-4}\sqrt Z\right).
+\]
+Thus the product of this bound with $\delta^8$ is at most
+$C(a^{-1}+\sqrt Z)$. Integrate \eqref{topQ} from $v_0$ by
+Gronwall along each characteristic. Multiply by the final
+$\delta^8$, using the larger margins earlier and the
+polynomial bound from \eqref{quot} at $v_0$. This gives
+$Z\le C(a^{-M_j}+1+\sqrt Z)$ for a finite $M_j\ge1$.
+It proves the required polynomial estimate uniformly at
+the point of interest.
+
+Now subtract from $\gamma$ an arbitrarily long polynomial
+from Lemma~\ref{poly}. On rescaled annuli its remainder
+is as small as any prescribed power of $w$ in every given
+tangential norm. Its pure radial derivative of order $j+1$
+is polynomially bounded with exponent independent of the
+length of the polynomial once this length exceeds $j+1$.
+Use \eqref{intxy} with $l=j+1$ and arbitrarily large $M$.
+This gives the ordinary differentiated expansions through
+radial order $j$ of $\gamma$ with any prescribed tangential
+derivatives. In particular it supplies the induction
+hypothesis through order $j-1$ of $H$ for the next step.
+All arguments are local on the saturated open set where
+\eqref{avg} holds on neighbourhoods. Bounds at a given
+step on a relatively compact subset may use the preceding
+ones on a larger such subset. Thus no single neighbourhood
+has to accommodate infinitely many shrinkings. Finally the
+radial equations give all derivatives of $z,K,s,h,B$.
+Continuous limits of the derivatives yield smoothness on
+the closed side by the fundamental theorem of calculus.
+\end{proof}
+
+\section{An actual Killing field}\label{kill}
+
+A smooth jet computation on the face alone would be
+insufficient. We give the step into the interior, including
+the uniformity needed for nonperiodic orbits. Work on the
+cover over a small ball of angles with compact saturation
+inside the preceding regular part. The metric coefficients
+and derivatives at every fixed order are uniformly bounded
+for $v\in\R$ there.
+
+\subsection{Normalize the generator}
+On the face $\nabla_{\partial_v}\partial_v=s_0\partial_v$.
+The positive function
+\[
+ f(v,x)=\int_{-\infty}^v
+              \exp\left(-\int_t^v s_0(a,x)\dd a\right)\dd t
+\]
+is bounded above and away from zero and has bounded derivatives
+at every order. It satisfies $\partial_v f+s_0 f=1$. For
+$\partial_\sigma=f\partial_v$ choose
+\[
+ \sigma=\int_0^v\frac{\dd t}{f(t,x)}
+       =\int_0^v s_0(t,x)\dd t+\log f(v,x)-\log f(0,x).
+\]
+The spatial derivatives of this expression are uniformly
+bounded to every positive order by \eqref{zero}: the first
+derivative of the integral of $s_0$ is $z_0(v,x)-z_0(0,x)$.
+The map to $(\sigma,x)$ and its inverse have bounded
+derivatives of every positive order. Moreover
+$\nabla_{\partial_\sigma}\partial_\sigma=\partial_\sigma$.
+
+Shoot the null normal to the new cuts of the face with
+pairing $-1$ against $\partial_\sigma$ and directed into
+the given side. Its old $w$ component is $1/f$.
+Use its affine parameter in place of $w$ and carry the
+labels along the rays. One-sided smooth ODE theory gives
+a common positive width, since the initial frames and
+their inverses have all the uniform bounds just established.
+For the coordinate assertion, relative to the old face
+coordinates the maps at normal parameter zero have uniformly
+invertible differential with uniformly bounded second derivatives
+nearby. A possible collision at width at most $\epsilon$
+would have initial footpoints $O(\epsilon)$ apart in the old
+coordinates, hence in the new face coordinates. Uniform
+local invertibility excludes it. The normal is null and
+its pairings with the three transported coordinate fields
+are constant by affineness and commutation. Thus we again
+have \eqref{metric} with $v$ replaced by $\sigma$, using
+$w$ for the new parameter. The identities of Section~\ref{transport}
+are independent of the sign of $h$. The new fields have
+$\gamma_0$ independent of $\sigma$, $K_0=0$, $s_0=1$
+and $\partial_\sigma z_0=0$ by \eqref{zag}.
+
+\subsection{Remove the nonstationary modes}
+All Taylor coefficients in the new chart are independent
+of $\sigma$. Indeed start with the preceding initial values.
+At order $n$ the equation for $H_n$ is
+$(\partial_\sigma+n+1)H_n=G_n$ with a $\sigma$-independent
+right side by the recursion in Lemma~\ref{poly}.
+Boundedness on the cover gives the constant solution.
+The radial equations for the remaining coefficients carry
+the assertion to the next order. This also proves uniform
+bounds on remainders, after any fixed derivatives, by Taylor's
+formula and Lemma~\ref{smooth}.
+
+Here is a convenient way to finish without unique continuation
+across a single characteristic. Put $V=e^\sigma$ and $U=w/V$,
+so $w=UV$. The metric on the positive quadrant is
+\begin{equation}\label{kruskal}
+ -2\dd U\dd V+\frac{h-2w}{V^2}\dd V^2
+ +\gamma_{AB}
+   \left(\dd x^A+\frac{B^A}{V}\dd V\right)
+   \left(\dd x^B+\frac{B^B}{V}\dd V\right).
+\end{equation}
+It is smooth up to both axes and their intersection. For
+example the terms of $h-2w$ start at order two in $w$ and
+those of $B$ at order one, with constant-in-$\sigma$
+coefficients. On a compact rectangle each $V$ derivative
+of a remainder costs at most $V^{-1}$ and each $U$ derivative
+at most $U^{-1}$ using $w\partial_w$ and
+$\partial_\sigma$. The order of the remainder can be taken
+arbitrarily large. For each $|a|\le1$ a translation
+$\sigma\mapsto\sigma+a$ at fixed $w,x$ gives, by the same
+formula, a metric $g_a$ having exactly the same jets on both
+axes as $g_0$. Here the subscript $0$ denotes the untranslated
+metric on the quadrant. This is the only use of $g_0$ in this
+argument.
+
+For completeness we justify uniqueness here. Extend $g_0$
+smoothly across both axes on a small coordinate block by
+ordinary extension on a quadrant, with no equation on the
+other sides. Extend $g_a$ by the same metric outside the
+positive quadrant. Flatness of the difference along the axes
+makes this smooth. The coordinate $U+V$ is temporal after
+shrinking. Take its increasing direction as future for this
+argument. From the positive quadrant future causal curves
+cannot exit through either axis. Both axes bounding it are
+null with the corresponding future sign. Equivalently in a
+small block $dV$ is null in the quadrant and $dU$ is null
+on $U=0$, so that along a causal curve parametrized by
+$U+V$ the negative part of the $U$ speed is at most $C U$
+in the quadrant, by smoothness of the cones.
+
+Solve the wave map equation from $g_a$ to $g_0$ with identity
+data and differential on a small spacelike cut $U+V=-\delta$.
+Use a smaller neighbourhood of the intersection within the
+Cauchy domain of this cut. Local existence, uniqueness and
+finite propagation for smooth waves suffice \cite{CB}.
+We can take a common neighbourhood for $|a|\le1$ by the
+uniform bounds and by taking $\delta$ small. The solution
+is a diffeomorphism near the identity there. It is the identity
+outside the quadrant and to all orders on its two axes, by
+finite propagation. Locally it preserves the quadrant.
+The pushed metric and $g_0$ now satisfy the same wave map
+gauge with target $g_0$. They have equal Ricci tensors:
+both vanish inside the quadrant and the metrics coincide
+outside. In this gauge the Ricci equation with this common
+prescribed right side is a quasilinear wave system with
+principal part $-\tfrac12 g^{ij}\partial_i\partial_j g_{\mu\nu}$.
+Uniqueness from the same cut gives equality of the metrics.
+Finally, the lines of increasing $U$ at fixed $V,x$ are
+affinely parametrized null geodesics for both metrics since
+the $U$ row of \eqref{kruskal} is constant. The isometry has
+identity one-jet at $U=0$, hence fixes each such geodesic
+pointwise. Thus $g_a=g_0$ on a common smaller quadrant.
+
+It follows by differentiation that $\partial_\sigma$ is a
+Killing field there. In fact the equality holds for all
+sufficiently small $w$ on a smaller angular ball, for every
+$\sigma$ on the cover. To see this last assertion apply
+the same construction with $V=e^{\sigma-\sigma_*}$ and
+$U=w/V$ for arbitrary $\sigma_*$. All bounds are uniform
+under this translation. One can fix $V$ in the resulting
+small rectangle and translate $\sigma_*$ to access any
+desired $\sigma$. Descending a local box gives the nonzero
+smooth Killing field in the original region. These translations are
+computed on the transverse cover. On descending to the
+original spacetime one needs the field only on a local
+coordinate neighbourhood.
+
+\section{The degenerate alternative}\label{volsec}
+
+Suppose $s_0=0$ everywhere and \eqref{extra} holds. By
+Corollary~\ref{isom}, $h+|B|_\gamma^2\le C w^2 R^2$.
+On the cover fix $x$ and use a curve of decreasing $w$ with
+\[
+                  \frac{\dd v}{\dd w}=\frac{1}{C w^2 R^2}.
+\]
+Its squared speed for parameter $w$ is at most
+$-1/(Cw^2R^2)$. The estimate is uniform for all $v$ on
+the cover since $h$ and $|B|_\gamma$ are scalars. Thus there
+are curves from every point of any sufficiently late cut to
+$w=\delta$ with length at least
+\begin{equation}\label{long}
+               C^{-1/2}\int_\delta^{w_1}
+                    \frac{\dd w}{w(1+|\log w|)}
+                    \longrightarrow\infty .
+\end{equation}
+Here $w_1$ is the starting value. Their angular labels
+remain in the suspension even when $P$ has infinite order.
+
+We recall the smooth comparison used to interpret this
+estimate. It is the ray argument underlying the area--volume
+inequality in \cite{CM,DA}. Let $S,Q$ be smooth spacelike cuts
+in a smooth globally hyperbolic region of dimension four
+with $\Ric(T,T)\ge0$ on timelike vectors. Suppose $S$ is
+earlier and $E\subset S$ has maximizing segments to $Q$
+of length at least $l>0$, meeting the interior of $Q$
+normally. Assume the segments are contained in a measurable
+region of volume $V$, with the usual first intersections
+with $S$ and no cut before reaching it. Then
+\begin{equation}\label{vol}
+                  V\ \ge\ \tfrac14 l\,\operatorname{area}(E).
+\end{equation}
+For this form take the normal flow from $Q$ to the past.
+Before the cut its volume density $J(t)$ relative to the
+starting area has $J^{1/3}$ concave by timelike
+Raychaudhuri. Up to the first hit at proper time $\tau$
+this gives
+$\int_0^\tau J(t)\dd t\ge\tau J(\tau)/4$.
+The area Jacobian of the hit map is at most $J(\tau)$.
+Indeed the derivative of $\tau$ subtracts its square from
+the induced metric since the normal velocity is unit timelike.
+The hit time is smooth locally by transversality, including at
+a focal hit, where the area Jacobian is zero. Integrate by
+the area formula, counting multiple hits for an upper
+bound on area and disjoint open maximizing segments for
+the volume. Distinct such normal segments cannot intersect
+at an interior point: a corner admits a strict length improvement,
+and equal directions give the same geodesic. The argument
+can be applied to compact subfamilies or to the measurable
+first-hit set with the maximizing condition given by
+Lorentzian distance. For the applications the cuts are
+achronal and each hit is a first hit.
+
+When $\bd$ is closed, the cuts $w=w_1$ and $w=\delta$
+are compact and spacelike. The open product is globally
+hyperbolic with these levels Cauchy, since $w$ is temporal
+and causal speeds parametrized by $w$ are bounded in each
+closed subslab. Maximizers exist and meet the later cut
+normally. Take $E$ the whole earlier slice. By
+\eqref{long} the right side of \eqref{vol} is unbounded.
+But $\dd\vol_g=m\dd w\dv\dd^2 x$, so the entire slab
+has bounded volume. This proves Theorem~\ref{main}.
+
+\begin{cor}\label{lateral}
+For a section with boundary, suppose the collar lies in a
+smooth globally hyperbolic spacetime with $w$ decreasing to
+the future there, and the earlier cut used in \eqref{long}
+is achronal. From a positive-area part of this cut take the
+curves of \eqref{long}. Suppose they end on achronal
+spacelike cuts $Q_\delta$ of the ambient spacetime where
+maxima from this part are attained in the interior. The union
+of the corresponding maximizing segments cannot stay in any
+fixed region of finite four-volume.
+\end{cor}
+
+In particular a finite-volume interception of these segments
+is excluded. This conclusion does not bound ambient maximizing
+segments by curves in a thin chart. Without that distinction
+one would incorrectly use the last proof also for an arbitrary
+open tube.
+
+\section{Scope and checks}
+
+The open-side hypotheses address a type of returning null
+geometry, including a return rotation by an irrational angle.
+The nondegenerate part applies even if the normal derivatives
+are initially allowed to have infinite unweighted square
+integral. The field equation is essential. For example in a
+product with $h=2w,B=0$ one may insert into $\gamma$ a small
+smooth periodic tensor times $1/|\log w|$ near zero, keeping
+all tangential derivatives bounded. The resulting continuous
+metric has no reason to satisfy \eqref{kin} or \eqref{ray}.
+Conversely even a weakly differentiable extension with a
+smooth timelike crossing need not a priori provide a gauge
+satisfying the assumptions on an entire return. The result
+does not cover arbitrary singularities in a compact initial
+past. Nor does it give any transmission estimate from an
+asymptotically flat end.
+
+The companion script uses coordinate Christoffel symbols
+and their derivatives on arbitrary rational two-jets,
+without setting the Ricci tensor to zero. It checks the
+ten components of Lemma~\ref{identities}, including both
+forms of the screen equation and the differentiated norm.
+It also tests the normalization for nonconstant surface
+gravity with nonperiodic labels, the logarithmic volume
+threshold and the dependence of the interpolation exponents.
+These tests concern finite identities and models. They do
+not certify the regularity or geometric uniqueness proofs.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{MI} V.~Moncrief and J.~Isenberg,
+\emph{Symmetries of cosmological Cauchy horizons},
+Comm.\ Math.\ Phys.\ \textbf{89} (1983).
+\bibitem{Petersen} O.~L.~Petersen,
+\emph{Extension of Killing vector fields beyond compact
+Cauchy horizons}, Adv.\ Math.\ \textbf{391} (2021).
+\bibitem{Racz} O.~L.~Petersen and I.~R\'acz,
+\emph{Symmetries of vacuum spacetimes with a compact Cauchy
+horizon of constant nonzero surface gravity},
+Ann.\ Henri Poincar\'e (2023).
+\bibitem{Padhi} J.~S.~Padhi,
+\emph{The Isenberg--Moncrief conjecture for smooth vacuum
+spacetimes in $3+1$ dimensions, and the non-genericity of
+compact Cauchy horizons},
+\href{https://doi.org/10.5281/zenodo.24025010}{Zenodo 24025010}.
+\bibitem{CM} F.~Cavalletti and A.~Mondino,
+\emph{A sharp isoperimetric-type inequality for Lorentzian
+spaces satisfying timelike Ricci lower bounds},
+\href{https://arxiv.org/abs/2401.03949v2}{arXiv:2401.03949v2}, Corollary~5.5.
+\bibitem{DA} I.~D'Ambrosio,
+\emph{Timelike convergence excludes degenerate compact
+Cauchy horizons},
+\href{https://doi.org/10.5281/zenodo.25528540}{Zenodo 25528540},
+especially Section~5.
+\bibitem{CB} Y.~Choquet-Bruhat,
+\emph{General Relativity and the Einstein Equations},
+Oxford University Press, 2009.
+\bibitem{core} Collaborative research log of 27 December 2026,
+\emph{One-Sided Globally Hyperbolic Null-Core Collars},
+w-c1a0, Proposition~5 and Theorem~6.
+\bibitem{jets} Companion draft
+\emph{Spacetime jets at a smooth black-hole exit},
+\texttt{Research/SpacetimeJets/jets.tex} on the same research branch.
+\end{thebibliography}
+\end{document}
