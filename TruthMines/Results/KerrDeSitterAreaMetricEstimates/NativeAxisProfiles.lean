@@ -132,6 +132,7 @@ theorem native_lower_axis_endpoint {μ L:ℝ}(hm:0<μ)(L0:0<L){F:Fields}{v a:Pla
         (μ⁻¹^2*orbitD 0 F.k (γ t),orbitD 1 F.k (γ t))) t):
     ∃(x₀ u₀:ℝ)(β:ℝ→Plane),x₀∈Ioo 0 Real.pi∧0<u₀∧ContDiffAt ℝ ∞ β 0∧
       β 0=(x₀,0)∧HasDerivAt β (0,u₀) 0∧
+      u₀^2=2/(v (x₀,0)*Real.exp (a (x₀,0)))∧
       (∀ᶠ t in 𝓝[>] (0:ℝ),γ (t^2)=β t) := by
   let H:=nativeAxisDensityFactor v a
   have Hs:=nativeAxisDensityFactor_smooth vs as
@@ -227,7 +228,11 @@ theorem native_lower_axis_endpoint {μ L:ℝ}(hm:0<μ)(L0:0<L){F:Fields}{v a:Pla
   obtain ⟨β,bs,bz,bdv,eq⟩:=signed_square_root_meridian d0 AS.contDiffAt Ap
     (Xs.contDiffAt (isOpen_Ioo.mem_nhds ⟨neg_lt_zero.mpr s0,s0⟩)) Xeven fact
     (fun t ht=>(jet t ⟨ht.1,ht.2.trans ds⟩).2.1)
-  refine ⟨x₀,(Real.sqrt (A' 0))⁻¹,β,xin,inv_pos.mpr (Real.sqrt_pos.2 Ap),bs,?_,bdv,eq⟩
-  rw [bz,xz]
+  refine ⟨x₀,(Real.sqrt (A' 0))⁻¹,β,xin,inv_pos.mpr (Real.sqrt_pos.2 Ap),bs,?_,bdv,?_,eq⟩
+  · rw [bz,xz]
+  · rw [inv_pow,Real.sq_sqrt Ap.le,Az,xz]
+    simp only [H,nativeAxisDensityFactor,signedSineAxisFactor_zero,one_mul]
+    have vp0:0<v (x₀,0):=vp _ ⟨xmem,⟨le_rfl,Real.pi_pos.le⟩⟩
+    field_simp [vp0.ne',Real.exp_ne_zero]
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

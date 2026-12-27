@@ -72,15 +72,18 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsMan
 
 /-- Unit-speed radial Jacobi inequality, a consequence of native Einstein
 and nonnegative Λ, not a radial curvature assumption. -/
-theorem radial_warping_le {g : PseudoRiemannianMetric I₀ X}
+theorem radial_warping_identity {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
     {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
-    {Ω : Set OrbitPlane} {μ Λ a b : ℝ} (hm : 0<μ) (hΛ : 0≤Λ)
+    {Ω : Set OrbitPlane} {μ Λ a b : ℝ} (hm : 0<μ)
     (P : CircularEinsteinPoint g D c p (conformalBase μ F.conformal) F.lapse F.axial shift Ω Λ)
     (S : F.Solves μ Λ Ω) (shiftEq : F.IsShift μ shift Ω)
     (unit : areaMetric μ F (proj (c p)) (a,b) (a,b)=1) :
     let q:=proj (c p)
-    eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j q) a b ≤ gaussianCurvature μ F q*orbitRadius F q := by
+    gaussianCurvature μ F q-
+      eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j q) a b / orbitRadius F q=
+      2*(a*orbitD 0 (logRadius F) q+b*orbitD 1 (logRadius F) q)^2+
+      (a*rotationComponent F q 0+b*rotationComponent F q 1)^2/2+2*Λ/(F.axial q)^2 := by
   let q:=proj (c p)
   have N:=P.regular.isOpen.mem_nhds P.interior
   obtain ⟨u,v⟩:=S.positive _ P.interior
@@ -94,14 +97,28 @@ theorem radial_warping_le {g : PseudoRiemannianMetric I₀ X}
     unfold eval2 R
     simp only [Fin.sum_univ_two,coords,Matrix.cons_val_zero,Matrix.cons_val_one]
     dsimp only [q];rw [id,id,id,id]; ring
-  have hn : 0≤eval2 R a b := by rw [Q]; positivity
   have hh : eval2 R a b=gaussianCurvature μ F q-
       eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j q) a b/orbitRadius F q := by
     conv_rhs => lhs; rw [←mul_one (gaussianCurvature μ F q),←QQ]
     unfold eval2 R
     simp only [Fin.sum_univ_two,Optical.baseRic_gaussian hm.ne' kr]
     ring
-  rw [hh] at hn
+  exact hh.symm.trans Q
+
+theorem radial_warping_le {g : PseudoRiemannianMetric I₀ X}
+    {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
+    {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
+    {Ω : Set OrbitPlane} {μ Λ a b : ℝ} (hm : 0<μ) (hΛ : 0≤Λ)
+    (P : CircularEinsteinPoint g D c p (conformalBase μ F.conformal) F.lapse F.axial shift Ω Λ)
+    (S : F.Solves μ Λ Ω) (shiftEq : F.IsShift μ shift Ω)
+    (unit : areaMetric μ F (proj (c p)) (a,b) (a,b)=1) :
+    let q:=proj (c p)
+    eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j q) a b ≤ gaussianCurvature μ F q*orbitRadius F q := by
+  obtain ⟨u,v⟩:=S.positive _ P.interior
+  have Q:=radial_warping_identity hm P S shiftEq unit
+  have hn:0≤gaussianCurvature μ F (proj (c p))-
+      eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j (proj (c p))) a b /
+        orbitRadius F (proj (c p)):=by rw [Q];positivity
   exact (div_le_iff₀ (mul_pos u v)).mp (sub_nonneg.mp hn)
 
 /-- Along any regular unit-speed geodesic in the actual Einstein orbit chart,

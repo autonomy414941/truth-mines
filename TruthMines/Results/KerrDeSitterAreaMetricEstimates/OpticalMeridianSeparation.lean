@@ -43,7 +43,7 @@ theorem rodTest_derivative {γ:ℝ→Plane}{t:ℝ}{v:Plane}(D:HasDerivAt γ v t)
   have dy:HasDerivAt (fun t=>(γ t).2) v.2 t:=D.snd
   convert ((dx.add_const 1).mul dy).mul (dy.const_sub Real.pi) using 1
   · rfl
-  · unfold rodTestLinear;ring
+  · simp only [rodTestLinear,Pi.mul_apply];ring
 
 theorem rodTest_normal_nonzero {μ:ℝ}(hm:0<μ){p v:Plane}
     (py:p.2∈Ioo 0 Real.pi)(nz:v≠0)(tangent:rodTestLinear p v=0):
@@ -218,7 +218,12 @@ theorem optical_meridian_separation {g:PseudoRiemannianMetric I₀ X}
   let w:=rodTestLinear (β s) (rotateTangent μ (deriv β s))
   let σ:ℝ:=if 0<w then 1 else -1
   have sign:σ^2=1:=by dsimp [σ];split <;> norm_num
-  have signw:0<σ*w:=by dsimp [σ];split <;> rename_i H <;> simp_all [w] <;> linarith
+  have signw:0<σ*w:=by
+    have wn:w≠0:=normalNZ
+    by_cases h:0<w
+    · simpa [σ,h] using h
+    · have hn:w<0:=lt_of_le_of_ne (not_lt.mp h) wn
+      simpa [σ,h] using neg_pos.mpr hn
   obtain ⟨b,O,bs',Oo,Oim,Osub,beq,be0,beπ,be⟩:=compact_optical_profile_extension us as U A u0
     (fun x y=>(ur x y).2.2.1) (fun x y=>(ar x y).2.2.1)
     (fun x y=>(ur x y).2.2.2) (fun x y=>(ar x y).2.2.2)

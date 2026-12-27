@@ -27,7 +27,7 @@ theorem normal_frame {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
   · simp [rotateTangent];field_simp [hm];linear_combination unit
   · simp [rotateTangent];field_simp [hm];simp
 
-private theorem directional_components (v : OrbitPlane) (f : OrbitPlane→ℝ) (q : OrbitPlane) :
+theorem directional_components (v : OrbitPlane) (f : OrbitPlane→ℝ) (q : OrbitPlane) :
     directional v f q=v.1*orbitD 0 f q+v.2*orbitD 1 f q := by
   have hv:v=v.1•planarBasis 0+v.2•planarBasis 1 := by ext <;> simp [planarBasis]
   unfold directional
@@ -55,20 +55,40 @@ private theorem direction2_components (v : OrbitPlane) {f : OrbitPlane→ℝ} {q
       ring
   rw [directional_components,h,h];ring
 
+theorem direction2_metric_trace {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
+    {f:OrbitPlane→ℝ}(unit : areaMetric μ F q T T=1) (reg : ContDiffAt ℝ 2 f q) :
+    directional T (directional T f) q+
+      directional (rotateTangent μ T) (directional (rotateTangent μ T) f) q=areaLap μ F f q := by
+  unfold areaLap conformalLaplacian areaMetric at *
+  have e:(μ^2*T.1^2+T.2^2)*areaScale F q=1 := by linear_combination unit
+  rw [direction2_components T reg,direction2_components (rotateTangent μ T) reg]
+  simp only [rotateTangent]
+  change _=(μ⁻¹^2*orbitD 0 (orbitD 0 f) q+orbitD 1 (orbitD 1 f) q)/areaScale F q
+  have harea:areaScale F q≠0 := (Real.exp_pos _).ne'
+  field_simp [hm,harea]
+  linear_combination (orbitD 0 (orbitD 0 f) q+μ^2*orbitD 1 (orbitD 1 f) q)*e
+
+theorem direction_metric_dot {μ : ℝ}(hm:μ≠0){F:Fields}{q T:OrbitPlane}
+    (unit:areaMetric μ F q T T=1)(f g:OrbitPlane→ℝ):
+    directional T f q*directional T g q+
+      directional (rotateTangent μ T) f q*directional (rotateTangent μ T) g q=
+      conformalDot μ f g q/areaScale F q:=by
+  unfold areaMetric at unit
+  have e:(μ^2*T.1^2+T.2^2)*areaScale F q=1:=by linear_combination unit
+  rw [directional_components T f,directional_components T g,
+    directional_components (rotateTangent μ T) f,directional_components (rotateTangent μ T) g]
+  simp only [rotateTangent]
+  unfold conformalDot dxConformal dyConformal
+  change _=(μ⁻¹*orbitD 0 f q*(μ⁻¹*orbitD 0 g q)+orbitD 1 f q*orbitD 1 g q)/areaScale F q
+  field_simp [hm,(Real.exp_pos _).ne']
+  linear_combination (orbitD 0 f q*orbitD 0 g q+μ^2*orbitD 1 f q*orbitD 1 g q)*e
+
 private theorem direction2_trace {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
     (unit : areaMetric μ F q T T=1) (reg : ContDiffAt ℝ 2 F.k q) :
     directional T (directional T F.k) q+
       directional (rotateTangent μ T) (directional (rotateTangent μ T) F.k) q=
         -gaussianCurvature μ F q := by
-  unfold gaussianCurvature areaLap conformalLaplacian areaMetric at *
-  have e:(μ^2*T.1^2+T.2^2)*areaScale F q=1 := by linear_combination unit
-  rw [direction2_components T reg,direction2_components (rotateTangent μ T) reg]
-  simp only [rotateTangent]
-  rw [neg_neg]
-  change _=(μ⁻¹^2*orbitD 0 (orbitD 0 F.k) q+orbitD 1 (orbitD 1 F.k) q)/areaScale F q
-  have harea:areaScale F q≠0 := (Real.exp_pos _).ne'
-  field_simp [hm,harea]
-  linear_combination (orbitD 0 (orbitD 0 F.k) q+μ^2*orbitD 1 (orbitD 1 F.k) q)*e
+  rw [direction2_metric_trace hm unit reg,gaussianCurvature,neg_neg]
 
 /-- The ordinary coordinate derivative of the unit tangent of the actual
 geodesic, expressed in its positively oriented orthonormal frame. -/

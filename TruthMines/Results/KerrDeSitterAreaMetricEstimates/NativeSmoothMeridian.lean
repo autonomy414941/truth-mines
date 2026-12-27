@@ -123,7 +123,7 @@ theorem native_short_smooth_meridian {μ:ℝ}(hm:0<μ){F:Fields}{v a:Plane→ℝ
     have H:Tendsto id (𝓝[>] (0:ℝ)) (𝓝[Icc 0 L] (0:ℝ)):=
       tendsto_nhdsWithin_iff.mpr ⟨continuousAt_id.tendsto.mono_left nhdsWithin_le_nhds,win⟩
     simpa only [y0,Function.comp_id] using ((yc 0 ⟨le_rfl,L0.le⟩).tendsto.comp H)
-  obtain ⟨x0,u0,B0,hx0,hu0,B0s,B0value,B0der,B0eq⟩:=
+  obtain ⟨x0,u0,B0,hx0,hu0,B0s,B0value,B0der,_,B0eq⟩:=
     native_lower_axis_endpoint hm L0 vs as V A vp vx0 ax0 vxπ axπ vy0 ay0
       (fun t ht=>(jet t ht).1) inside ylim (fun t ht=>(data t (Ioo_subset_Icc_self ht)).1)
       (fun t ht=>(jet t ht).2.1) (fun t ht=>(jet t ht).2.2)
@@ -183,7 +183,7 @@ theorem native_short_smooth_meridian {μ:ℝ}(hm:0<μ){F:Fields}{v a:Plane→ℝ
     (kreg.contDiffAt ((isOpen_univ.prod isOpen_Ioo).mem_nhds ⟨mem_univ _,(inside ht).2⟩)).differentiableAt (by simp)
   have jets:=reversed_reflected_geodesic (c:=Real.pi) (fun t ht=>(jet t ht).1) kd
     (fun t ht=>(jet t ht).2.1) (fun t ht=>(jet t ht).2.2)
-  obtain ⟨x1,u1,B1',hx1,hu1,B1's,B1'value,B1'der,B1'eq⟩:=
+  obtain ⟨x1,u1,B1',hx1,hu1,B1's,B1'value,B1'der,_,B1'eq⟩:=
     native_lower_axis_endpoint hm L0 vs' as' V' A' vp' vx0' ax0' vxπ' axπ' vy0' ay0'
       (fun t ht=>(jets t ht).1) inside' ylim' distance' (fun t ht=>(jets t ht).2.2.1)
       (fun t ht=>(jets t ht).2.2.2)
