@@ -24,17 +24,21 @@ holomorphicity structure of 4D stationary axisymmetric Einstein spacetimes solvi
 with cosmological twist potential `dY = (V³ / U) *_{γ_μ} dω` on `(x, y) ∈ ℝ²` (`OrbitPlane`):
 
 1. **4-Equation Scalar Elliptic Conformal System (`conformalEqV`, `conformalEqU`, `conformalEqY`, `conformalEqA`)**:
-   - `conformalEqV_add_conformalEqU_eq_areaEigen`: exact cancellation of the frame-dragging
-     energy `|dY|_{γ_μ}²`, proving that the orbit area density `ρ = U V` satisfies the
-     principal Dirichlet eigenfunction PDE `Δ_μ(U V) + 2 Λ e^{2a} U V = 0`.
+   - `conformal_areaEigen_of_eqV_eqU`: exact cancellation of the frame-dragging
+     energy `|dY|_{γ_μ}²` in `U eq_V + V eq_U`, proving that the orbit area density `ρ = U V`
+     satisfies the principal Dirichlet eigenfunction PDE `Δ_μ(U V) + 2 Λ e^{2a} U V = 0`.
    - `areaDensity_wronskian_div`: exact Wronskian divergence identity comparing two area
      densities `(ρ₁, a₁)` and `(ρ₂, a₂)` on the same conformal domain `(D, γ_μ)`.
+   - `conformal_twist_div_eq_imWeyl` & `conformal_routhian_u_free_pde`: exact twist-1-form
+     divergence law `div_μ(V⁻² ∇Y) = (V / U) eq_Y + 2 e^{2a} Im E_W` and `U`-free hyperbolic
+     Routhian identity `2 Δ_μ k + 2 Λ e^{2k - u_E} + (1/2)(|∇u_E|_μ² + e^{-2 u_E}|∇Y|_μ²) = 2 eq_a + (2 / V) eq_V`
+     for `k = a + ln V`, `u_E = 2 ln V`.
 2. **Exact Noether / Contracted-Bianchi Holomorphicity of the Weighted Virasoro Differential**:
    - `virasoro_cauchy_riemann_first_noether` & `virasoro_cauchy_riemann_second_noether`:
      universal third-order Fréchet differential identities expressing the Cauchy–Riemann
      residuals `μ⁻¹ ∂_x W_sym - ∂_y W_im` and `∂_y W_sym + μ⁻¹ ∂_x W_im` of the weighted
      Virasoro tensor as explicit linear combinations of `(eq_V, eq_U, eq_Y, eq_a)` and
-     `∇(eq_V + eq_U)`.
+     `∇(U eq_V + V eq_U)`.
    - `virasoro_holomorphic_of_conformalEinstein`: every `C³` solution of the 4 scalar
      elliptic PDEs automatically satisfies Cauchy–Riemann holomorphicity for both
      `(W_sym, W_im)` and `(W_re, W_im)` (implying `W_re ≡ W_im ≡ 0` under `ℤ₂ × ℤ₂`-even
@@ -213,18 +217,18 @@ private theorem dir_exp_two_cr (v : OrbitPlane) {a : OrbitPlane → ℝ} {p : Or
 /-! ### 2. The 4-equation conformal Einstein–de Sitter system and Virasoro holomorphicity -/
 
 /-- First scalar conformal Einstein–de Sitter residual
-`eq_V = div_μ(U ∇V) + Λ e^{2a} U V + (U / (2 V³)) |dY|_μ²`. -/
+`eq_V = Δ_μ V + ⟨dU, dV⟩_μ / U + |dY|_μ² / (2 V³) + Λ e^{2a} V`. -/
 @[expose] public def conformalEqV
     (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  conformalDiv μ U V p + Λ * Real.exp (2 * a p) * U p * V p +
-    (U p / (2 * (V p) ^ 3)) * conformalDot μ Y Y p
+  conformalLaplacian μ V p + conformalDot μ U V p / U p +
+    conformalDot μ Y Y p / (2 * (V p) ^ 3) + Λ * Real.exp (2 * a p) * V p
 
 /-- Second scalar conformal Einstein–de Sitter residual
-`eq_U = div_μ(V ∇U) + Λ e^{2a} U V - (U / (2 V³)) |dY|_μ²`. -/
+`eq_U = Δ_μ U + ⟨dU, dV⟩_μ / V - U |dY|_μ² / (2 V⁴) + Λ e^{2a} U`. -/
 @[expose] public def conformalEqU
     (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  conformalDiv μ V U p + Λ * Real.exp (2 * a p) * U p * V p -
-    (U p / (2 * (V p) ^ 3)) * conformalDot μ Y Y p
+  conformalLaplacian μ U p + conformalDot μ U V p / V p -
+    U p * conformalDot μ Y Y p / (2 * (V p) ^ 4) + Λ * Real.exp (2 * a p) * U p
 
 /-- Third scalar conformal Einstein–de Sitter residual (twist conservation)
 `eq_Y = div_μ((U / V³) ∇Y)`. -/
@@ -239,13 +243,14 @@ private theorem dir_exp_two_cr (v : OrbitPlane) {a : OrbitPlane → ℝ} {p : Or
   conformalLaplacian μ a p - conformalDot μ U V p / (U p * V p) -
     conformalDot μ Y Y p / (4 * (V p) ^ 4)
 
-/-- Adding `conformalEqV` and `conformalEqU` cancels the frame-dragging energy `|dY|_μ²`
+/-- Forming `U · conformalEqV + V · conformalEqU` cancels the frame-dragging energy `|dY|_μ²`
 identically and yields the principal Dirichlet eigenfunction equation
 `Δ_μ(U V) + 2 Λ e^{2a} (U V)` for the orbit area density `ρ = U V`. -/
-public theorem conformalEqV_add_conformalEqU_eq_areaEigen
+public theorem conformal_areaEigen_of_eqV_eqU
     (μ Λ : ℝ) {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane}
-    (hU : ContDiffAt ℝ 2 U p) (hV : ContDiffAt ℝ 2 V p) :
-    conformalEqV μ Λ U V a Y p + conformalEqU μ Λ U V a Y p =
+    (hU : ContDiffAt ℝ 2 U p) (hV : ContDiffAt ℝ 2 V p)
+    (hUne : U p ≠ 0) (hVne : V p ≠ 0) :
+    U p * conformalEqV μ Λ U V a Y p + V p * conformalEqU μ Λ U V a Y p =
       conformalLaplacian μ (fun q => U q * V q) p +
         2 * Λ * Real.exp (2 * a p) * (U p * V p) := by
   have hUd : DifferentiableAt ℝ U p := hU.differentiableAt (by decide)
@@ -264,31 +269,17 @@ public theorem conformalEqV_add_conformalEqU_eq_areaEigen
     filter_upwards [hU.eventually (by norm_num), hV.eventually (by norm_num)] with q hUq hVq
     exact directional_mul_real (directions 1)
       (hUq.differentiableAt (by decide)) (hVq.differentiableAt (by decide))
-  unfold conformalEqV conformalEqU conformalDiv conformalLaplacian
-  unfold dxConformal at hUVx ⊢
-  unfold dyConformal at hUVy ⊢
-  rw [directional_congr (directions 0) hUVx, directional_congr (directions 1) hUVy]
-  change μ⁻¹ ^ 2 * directional (directions 0) (fun q => U q * dxConformal V q) p +
-      directional (directions 1) (fun q => U q * dyConformal V q) p +
-      Λ * Real.exp (2 * a p) * U p * V p + (U p / (2 * (V p) ^ 3)) * conformalDot μ Y Y p +
-    (μ⁻¹ ^ 2 * directional (directions 0) (fun q => V q * dxConformal U q) p +
-      directional (directions 1) (fun q => V q * dyConformal U q) p +
-      Λ * Real.exp (2 * a p) * U p * V p - (U p / (2 * (V p) ^ 3)) * conformalDot μ Y Y p) =
-    μ⁻¹ ^ 2 * directional (directions 0)
-        (fun q => dxConformal U q * V q + U q * dxConformal V q) p +
-      directional (directions 1)
-        (fun q => dyConformal U q * V q + U q * dyConformal V q) p +
-      2 * Λ * Real.exp (2 * a p) * (U p * V p)
-  rw [directional_mul_real (directions 0) hUd hVxd,
-      directional_mul_real (directions 1) hUd hVyd,
-      directional_mul_real (directions 0) hVd hUxd,
-      directional_mul_real (directions 1) hVd hUyd,
+  unfold conformalEqV conformalEqU conformalLaplacian conformalDot
+  unfold dxConformal at hUVx hUxd hVxd ⊢
+  unfold dyConformal at hUVy hUyd hVyd ⊢
+  rw [directional_congr (directions 0) hUVx, directional_congr (directions 1) hUVy,
       directional_add_real (directions 0) (dMul hUxd hVd) (dMul hUd hVxd),
       directional_add_real (directions 1) (dMul hUyd hVd) (dMul hUd hVyd),
       directional_mul_real (directions 0) hUxd hVd,
       directional_mul_real (directions 0) hUd hVxd,
       directional_mul_real (directions 1) hUyd hVd,
       directional_mul_real (directions 1) hUd hVyd]
+  field_simp [hUne, hVne]
   ring
 
 /-- Wronskian divergence identity comparing two area densities `(ρ₁, a₁)` and `(ρ₂, a₂)`
@@ -354,10 +345,11 @@ quadratic differential `U V (μ⁻² Ein_{xx} - Ein_{yy} - 2 i μ⁻¹ Ein_{xy})
       (μ⁻¹ ^ 2 * (dxConformal Y p) ^ 2 - (dyConformal Y p) ^ 2)
 
 /-- Raw real component `W_re = U V (μ⁻² Ein_{xx} - Ein_{yy})` of the weighted Virasoro
-quadratic differential (`virasoroSym - (conformalEqV + conformalEqU)`). -/
+quadratic differential (`virasoroSym - (U · conformalEqV + V · conformalEqU)`). -/
 @[expose] public def virasoroRe
     (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  virasoroSym μ U V a Y p - (conformalEqV μ Λ U V a Y p + conformalEqU μ Λ U V a Y p)
+  virasoroSym μ U V a Y p -
+    (U p * conformalEqV μ Λ U V a Y p + V p * conformalEqU μ Λ U V a Y p)
 
 /-- Imaginary component `W_im = -2 μ⁻¹ U V Ein_{xy}` of the weighted Virasoro
 quadratic differential:
@@ -369,42 +361,24 @@ quadratic differential:
     2 * (dyConformal U p * V p + U p * dyConformal V p) * dxConformal a p +
     (U p / (V p) ^ 3) * dxConformal Y p * dyConformal Y p)
 
-private theorem conformalEqV_expand (μ Λ : ℝ) {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane}
-    (hU : ContDiffAt ℝ 2 U p) (hV : ContDiffAt ℝ 2 V p) :
+private theorem conformalEqV_expand (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) :
     conformalEqV μ Λ U V a Y p =
-      μ⁻¹ ^ 2 * (dxConformal U p * dxConformal V p + U p * dxConformal (dxConformal V) p) +
-        (dyConformal U p * dyConformal V p + U p * dyConformal (dyConformal V) p) +
-        Λ * Real.exp (2 * a p) * U p * V p +
-        (U p / (2 * (V p) ^ 3)) *
-          (μ⁻¹ ^ 2 * (dxConformal Y p) ^ 2 + (dyConformal Y p) ^ 2) := by
-  have hUd := hU.differentiableAt (by decide)
-  have hVxd : DifferentiableAt ℝ (dxConformal V) p := dir_diffAt (directions 0) hV
-  have hVyd : DifferentiableAt ℝ (dyConformal V) p := dir_diffAt (directions 1) hV
-  unfold conformalEqV conformalDiv conformalDot
-  change μ⁻¹ ^ 2 * directional (directions 0) (fun q => U q * dxConformal V q) p +
-      directional (directions 1) (fun q => U q * dyConformal V q) p + _ + _ = _
-  rw [directional_mul_real (directions 0) hUd hVxd,
-      directional_mul_real (directions 1) hUd hVyd]
-  unfold dxConformal dyConformal
+      μ⁻¹ ^ 2 * dxConformal (dxConformal V) p + dyConformal (dyConformal V) p +
+        (μ⁻¹ ^ 2 * (dxConformal U p * dxConformal V p) +
+          dyConformal U p * dyConformal V p) / U p +
+        (μ⁻¹ ^ 2 * (dxConformal Y p) ^ 2 + (dyConformal Y p) ^ 2) / (2 * (V p) ^ 3) +
+        Λ * Real.exp (2 * a p) * V p := by
+  unfold conformalEqV conformalLaplacian conformalDot
   ring
 
-private theorem conformalEqU_expand (μ Λ : ℝ) {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane}
-    (hU : ContDiffAt ℝ 2 U p) (hV : ContDiffAt ℝ 2 V p) :
+private theorem conformalEqU_expand (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) :
     conformalEqU μ Λ U V a Y p =
-      μ⁻¹ ^ 2 * (dxConformal V p * dxConformal U p + V p * dxConformal (dxConformal U) p) +
-        (dyConformal V p * dyConformal U p + V p * dyConformal (dyConformal U) p) +
-        Λ * Real.exp (2 * a p) * U p * V p -
-        (U p / (2 * (V p) ^ 3)) *
-          (μ⁻¹ ^ 2 * (dxConformal Y p) ^ 2 + (dyConformal Y p) ^ 2) := by
-  have hVd := hV.differentiableAt (by decide)
-  have hUxd : DifferentiableAt ℝ (dxConformal U) p := dir_diffAt (directions 0) hU
-  have hUyd : DifferentiableAt ℝ (dyConformal U) p := dir_diffAt (directions 1) hU
-  unfold conformalEqU conformalDiv conformalDot
-  change μ⁻¹ ^ 2 * directional (directions 0) (fun q => V q * dxConformal U q) p +
-      directional (directions 1) (fun q => V q * dyConformal U q) p + _ - _ = _
-  rw [directional_mul_real (directions 0) hVd hUxd,
-      directional_mul_real (directions 1) hVd hUyd]
-  unfold dxConformal dyConformal
+      μ⁻¹ ^ 2 * dxConformal (dxConformal U) p + dyConformal (dyConformal U) p +
+        (μ⁻¹ ^ 2 * (dxConformal U p * dxConformal V p) +
+          dyConformal U p * dyConformal V p) / V p -
+        U p * (μ⁻¹ ^ 2 * (dxConformal Y p) ^ 2 + (dyConformal Y p) ^ 2) / (2 * (V p) ^ 4) +
+        Λ * Real.exp (2 * a p) * U p := by
+  unfold conformalEqU conformalLaplacian conformalDot
   ring
 
 private theorem conformalEqY_expand (μ : ℝ) {U V Y : OrbitPlane → ℝ} {p : OrbitPlane}
@@ -759,10 +733,12 @@ private theorem dy_virasoroIm_expand (μ : ℝ) {U V a Y : OrbitPlane → ℝ} {
   unfold dyConformal
   ring
 
-private theorem dir_eqV_add_eqU_expand (v : OrbitPlane) (μ Λ : ℝ)
+private theorem dir_UeqV_add_VeqU_expand (v : OrbitPlane) (μ Λ : ℝ)
     {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane}
-    (hU : ContDiffAt ℝ 3 U p) (hV : ContDiffAt ℝ 3 V p) (ha : ContDiffAt ℝ 1 a p) :
-    directional v (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p =
+    (hU : ContDiffAt ℝ 3 U p) (hV : ContDiffAt ℝ 3 V p) (ha : ContDiffAt ℝ 1 a p)
+    (hUne : U p ≠ 0) (hVne : V p ≠ 0) :
+    directional v (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) p =
       μ⁻¹ ^ 2 * (directional v U p * dxConformal (dxConformal V) p +
           U p * directional v (dxConformal (dxConformal V)) p +
           directional v V p * dxConformal (dxConformal U) p +
@@ -795,7 +771,10 @@ private theorem dir_eqV_add_eqU_expand (v : OrbitPlane) (μ Λ : ℝ)
     (dir_contDiffAt (k := 1) (directions 0) (dir_contDiffAt (k := 2) (directions 0) hV)).differentiableAt (by decide)
   have hdVyy : DifferentiableAt ℝ (dyConformal (dyConformal V)) p :=
     (dir_contDiffAt (k := 1) (directions 1) (dir_contDiffAt (k := 2) (directions 1) hV)).differentiableAt (by decide)
-  have hev : (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) =ᶠ[𝓝 p]
+  have hUne_ev : ∀ᶠ q in 𝓝 p, U q ≠ 0 := hUd.continuousAt.eventually_ne hUne
+  have hVne_ev : ∀ᶠ q in 𝓝 p, V q ≠ 0 := hVd.continuousAt.eventually_ne hVne
+  have hev : (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) =ᶠ[𝓝 p]
       fun q =>
         μ⁻¹ ^ 2 * (U q * dxConformal (dxConformal V) q +
             V q * dxConformal (dxConformal U) q +
@@ -804,8 +783,9 @@ private theorem dir_eqV_add_eqU_expand (v : OrbitPlane) (μ Λ : ℝ)
             V q * dyConformal (dyConformal U) q +
             2 * dyConformal U q * dyConformal V q) +
           2 * Λ * Real.exp (2 * a q) * (U q * V q) := by
-    filter_upwards [hU2.eventually (by norm_num), hV2.eventually (by norm_num)] with q hUq hVq
-    rw [conformalEqV_expand μ Λ hUq hVq, conformalEqU_expand μ Λ hUq hVq]
+    filter_upwards [hUne_ev, hVne_ev] with q hUneq hVneq
+    rw [conformalEqV_expand μ Λ U V a Y q, conformalEqU_expand μ Λ U V a Y q]
+    field_simp [hUneq, hVneq]
     ring
   rw [directional_congr v hev]
   have hexp : DifferentiableAt ℝ (fun q => Real.exp (2 * a q)) p :=
@@ -836,7 +816,7 @@ private theorem dir_eqV_add_eqU_expand (v : OrbitPlane) (μ Λ : ℝ)
 
 /-- First universal contracted-Bianchi / Noether Cauchy–Riemann identity for the weighted
 Virasoro differential `(W_sym, W_im)`:
-`μ⁻¹ ∂_x W_sym - ∂_y W_im = μ⁻¹ [-∂_x(eq_V + eq_U) + 2 (U V)_x eq_a + 2 a_x (eq_V + eq_U) + 2 (U_x / U) eq_V + 2 (V_x / V) eq_U - Y_x eq_Y]`. -/
+`μ⁻¹ ∂_x W_sym - ∂_y W_im = μ⁻¹ [-∂_x(U eq_V + V eq_U) + 2 (U V)_x eq_a + 2 a_x (U eq_V + V eq_U) + 2 U_x eq_V + 2 V_x eq_U - Y_x eq_Y]`. -/
 public theorem virasoro_cauchy_riemann_first_noether
     (μ Λ : ℝ) {Ω : Set OrbitPlane} (hO : IsOpen Ω)
     {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane} (hp : p ∈ Ω)
@@ -845,11 +825,13 @@ public theorem virasoro_cauchy_riemann_first_noether
     (hUne : U p ≠ 0) (hVne : V p ≠ 0) (hμ : μ ≠ 0) :
     μ⁻¹ * dxConformal (virasoroSym μ U V a Y) p -
         dyConformal (virasoroIm μ U V a Y) p =
-      μ⁻¹ * (-dxConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p +
+      μ⁻¹ * (-dxConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+          V q * conformalEqU μ Λ U V a Y q) p +
         2 * (dxConformal U p * V p + U p * dxConformal V p) * conformalEqA μ U V a Y p +
-        2 * dxConformal a p * (conformalEqV μ Λ U V a Y p + conformalEqU μ Λ U V a Y p) +
-        2 * (dxConformal U p / U p) * conformalEqV μ Λ U V a Y p +
-        2 * (dxConformal V p / V p) * conformalEqU μ Λ U V a Y p -
+        2 * dxConformal a p *
+          (U p * conformalEqV μ Λ U V a Y p + V p * conformalEqU μ Λ U V a Y p) +
+        2 * dxConformal U p * conformalEqV μ Λ U V a Y p +
+        2 * dxConformal V p * conformalEqU μ Λ U V a Y p -
         dxConformal Y p * conformalEqY μ U V Y p) := by
   have hU3 : ContDiffAt ℝ 3 U p := hU.contDiffAt (hO.mem_nhds hp)
   have hV3 : ContDiffAt ℝ 3 V p := hV.contDiffAt (hO.mem_nhds hp)
@@ -857,14 +839,15 @@ public theorem virasoro_cauchy_riemann_first_noether
   have hV2 : ContDiffAt ℝ 2 V p := hV3.of_le (by norm_num)
   rw [dx_virasoroSym_expand μ hU3 hV3 ha hY hVne,
       dy_virasoroIm_expand μ hU3 hV3 ha hY hVne]
-  have hx_eq : dxConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p =
-      directional (directions 0) (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p := rfl
-  rw [hx_eq, dir_eqV_add_eqU_expand (directions 0) μ Λ hU3 hV3 (ha.of_le (by norm_num)),
-      conformalEqV_expand μ Λ hU2 hV2,
-      conformalEqU_expand μ Λ hU2 hV2,
+  have hx_eq : dxConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) p =
+      directional (directions 0) (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) p := rfl
+  rw [hx_eq, dir_UeqV_add_VeqU_expand (directions 0) μ Λ hU3 hV3 (ha.of_le (by norm_num)) hUne hVne,
+      conformalEqV_expand μ Λ U V a Y p,
+      conformalEqU_expand μ Λ U V a Y p,
       conformalEqY_expand μ hU2 hV2 hY hVne]
   unfold conformalEqA conformalLaplacian conformalDot
-  -- Align mixed 2nd and 3rd partials:
   have hcU2 : dyConformal (dxConformal U) p = dxConformal (dyConformal U) p := (dx_dy_comm hU2).symm
   have hcV2 : dyConformal (dxConformal V) p = dxConformal (dyConformal V) p := (dx_dy_comm hV2).symm
   have hca2 : dyConformal (dxConformal a) p = dxConformal (dyConformal a) p := (dx_dy_comm ha).symm
@@ -883,7 +866,7 @@ public theorem virasoro_cauchy_riemann_first_noether
 
 /-- Second universal contracted-Bianchi / Noether Cauchy–Riemann identity for the weighted
 Virasoro differential `(W_sym, W_im)`:
-`∂_y W_sym + μ⁻¹ ∂_x W_im = ∂_y(eq_V + eq_U) - 2 (U V)_y eq_a - 2 a_y (eq_V + eq_U) - 2 (U_y / U) eq_V - 2 (V_y / V) eq_U + Y_y eq_Y`. -/
+`∂_y W_sym + μ⁻¹ ∂_x W_im = ∂_y(U eq_V + V eq_U) - 2 (U V)_y eq_a - 2 a_y (U eq_V + V eq_U) - 2 U_y eq_V - 2 V_y eq_U + Y_y eq_Y`. -/
 public theorem virasoro_cauchy_riemann_second_noether
     (μ Λ : ℝ) {Ω : Set OrbitPlane} (hO : IsOpen Ω)
     {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane} (hp : p ∈ Ω)
@@ -892,11 +875,13 @@ public theorem virasoro_cauchy_riemann_second_noether
     (hUne : U p ≠ 0) (hVne : V p ≠ 0) (hμ : μ ≠ 0) :
     dyConformal (virasoroSym μ U V a Y) p +
         μ⁻¹ * dxConformal (virasoroIm μ U V a Y) p =
-      dyConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p -
+      dyConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+          V q * conformalEqU μ Λ U V a Y q) p -
         2 * (dyConformal U p * V p + U p * dyConformal V p) * conformalEqA μ U V a Y p -
-        2 * dyConformal a p * (conformalEqV μ Λ U V a Y p + conformalEqU μ Λ U V a Y p) -
-        2 * (dyConformal U p / U p) * conformalEqV μ Λ U V a Y p -
-        2 * (dyConformal V p / V p) * conformalEqU μ Λ U V a Y p +
+        2 * dyConformal a p *
+          (U p * conformalEqV μ Λ U V a Y p + V p * conformalEqU μ Λ U V a Y p) -
+        2 * dyConformal U p * conformalEqV μ Λ U V a Y p -
+        2 * dyConformal V p * conformalEqU μ Λ U V a Y p +
         dyConformal Y p * conformalEqY μ U V Y p := by
   have hU3 : ContDiffAt ℝ 3 U p := hU.contDiffAt (hO.mem_nhds hp)
   have hV3 : ContDiffAt ℝ 3 V p := hV.contDiffAt (hO.mem_nhds hp)
@@ -904,18 +889,19 @@ public theorem virasoro_cauchy_riemann_second_noether
   have hV2 : ContDiffAt ℝ 2 V p := hV3.of_le (by norm_num)
   rw [dy_virasoroSym_expand μ hU3 hV3 ha hY hVne,
       dx_virasoroIm_expand μ hU3 hV3 ha hY hVne]
-  have hy_eq : dyConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p =
-      directional (directions 1) (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p := rfl
-  rw [hy_eq, dir_eqV_add_eqU_expand (directions 1) μ Λ hU3 hV3 (ha.of_le (by norm_num)),
-      conformalEqV_expand μ Λ hU2 hV2,
-      conformalEqU_expand μ Λ hU2 hV2,
+  have hy_eq : dyConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) p =
+      directional (directions 1) (fun q => U q * conformalEqV μ Λ U V a Y q +
+        V q * conformalEqU μ Λ U V a Y q) p := rfl
+  rw [hy_eq, dir_UeqV_add_VeqU_expand (directions 1) μ Λ hU3 hV3 (ha.of_le (by norm_num)) hUne hVne,
+      conformalEqV_expand μ Λ U V a Y p,
+      conformalEqU_expand μ Λ U V a Y p,
       conformalEqY_expand μ hU2 hV2 hY hVne]
   unfold conformalEqA conformalLaplacian conformalDot
   have hcU2 : dyConformal (dxConformal U) p = dxConformal (dyConformal U) p := (dx_dy_comm hU2).symm
   have hcV2 : dyConformal (dxConformal V) p = dxConformal (dyConformal V) p := (dx_dy_comm hV2).symm
   have hca2 : dyConformal (dxConformal a) p = dxConformal (dyConformal a) p := (dx_dy_comm ha).symm
   have hcY2 : dyConformal (dxConformal Y) p = dxConformal (dyConformal Y) p := (dx_dy_comm hY).symm
-  -- Align dx (dx (dy U)) with dy (dx (dx U)):
   have hcU3 : dxConformal (dxConformal (dyConformal U)) p =
       dyConformal (dxConformal (dxConformal U)) p := by
     unfold dxConformal dyConformal
@@ -950,16 +936,18 @@ public theorem virasoro_holomorphic_of_conformalEinstein
         dyConformal (virasoroIm μ U V a Y) p = 0 ∧
       dyConformal (virasoroRe μ Λ U V a Y) p +
         μ⁻¹ * dxConformal (virasoroIm μ U V a Y) p = 0 := by
-  have hsum0 : (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) =ᶠ[𝓝 p]
-      fun _ => (0 : ℝ) := by
+  have hsum0 : (fun q => U q * conformalEqV μ Λ U V a Y q +
+      V q * conformalEqU μ Λ U V a Y q) =ᶠ[𝓝 p] fun _ => (0 : ℝ) := by
     filter_upwards [hO.mem_nhds hp] with q hq
     simp [heqV q hq, heqU q hq]
   have hWre_ev : virasoroRe μ Λ U V a Y =ᶠ[𝓝 p] virasoroSym μ U V a Y := by
     filter_upwards [hO.mem_nhds hp] with q hq
     simp [virasoroRe, heqV q hq, heqU q hq]
-  have hdx0 : dxConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p = 0 :=
+  have hdx0 : dxConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+      V q * conformalEqU μ Λ U V a Y q) p = 0 :=
     (directional_congr (directions 0) hsum0).trans (directional_const (0 : ℝ))
-  have hdy0 : dyConformal (fun q => conformalEqV μ Λ U V a Y q + conformalEqU μ Λ U V a Y q) p = 0 :=
+  have hdy0 : dyConformal (fun q => U q * conformalEqV μ Λ U V a Y q +
+      V q * conformalEqU μ Λ U V a Y q) p = 0 :=
     (directional_congr (directions 1) hsum0).trans (directional_const (0 : ℝ))
   have hdxW : dxConformal (virasoroRe μ Λ U V a Y) p = dxConformal (virasoroSym μ U V a Y) p :=
     directional_congr (directions 0) hWre_ev
@@ -1073,6 +1061,120 @@ public theorem torus_conformal_upsilon_laplacian
     (hBianchiGB : K * e2a - (1 / 3) * lapLogEW = (Qr - 1) * e2a * WL) :
     lapA + (1 / 3) * lapLogEW = (1 - Qr) * e2a * WL := by
   linarith
+
+/-- Exact twist-1-form divergence law (`j = V⁻² dY`):
+`div_μ(V⁻² ∇Y) - (V / U) eq_Y = ⟨∇V / V - ∇U / U, V⁻² ∇Y⟩_μ` (`= 2 e^{2a} Im E_W = -2 e^{2a} Im E`).
+In particular, whenever `eq_Y = 0`, `2 e^{2a} Im E` is an exact flat divergence `-div_μ(V⁻² ∇Y)`. -/
+public theorem conformal_twist_div_eq_imWeyl
+    (μ : ℝ) {U V Y : OrbitPlane → ℝ} {p : OrbitPlane}
+    (hU : ContDiffAt ℝ 2 U p) (hV : ContDiffAt ℝ 2 V p) (hY : ContDiffAt ℝ 2 Y p)
+    (hUne : U p ≠ 0) (hVne : V p ≠ 0) :
+    conformalDiv μ (fun q => 1 / (V q) ^ 2) Y p -
+        (V p / U p) * conformalEqY μ U V Y p =
+      (conformalDot μ V Y p / (V p) ^ 3 - conformalDot μ U Y p / (U p * (V p) ^ 2)) := by
+  have hVd := hV.differentiableAt (by decide)
+  have hYxd : DifferentiableAt ℝ (dxConformal Y) p := dir_diffAt (directions 0) hY
+  have hYyd : DifferentiableAt ℝ (dyConformal Y) p := dir_diffAt (directions 1) hY
+  have hV2ne : (V p) ^ 2 ≠ 0 := pow_ne_zero 2 hVne
+  have hwd : DifferentiableAt ℝ (fun q => 1 / (V q) ^ 2) p :=
+    diffAt_div_cr (differentiableAt_const 1) (dPow2 hVd) hV2ne
+  rw [conformalEqY_expand μ hU hV hY hVne]
+  unfold conformalDiv conformalDot
+  change μ⁻¹ ^ 2 * directional (directions 0) (fun q => (1 / (V q) ^ 2) * dxConformal Y q) p +
+      directional (directions 1) (fun q => (1 / (V q) ^ 2) * dyConformal Y q) p - _ = _
+  rw [directional_mul_real (directions 0) hwd hYxd,
+      directional_mul_real (directions 1) hwd hYyd,
+      dir_div_cr (directions 0) (differentiableAt_const 1) (dPow2 hVd) hV2ne,
+      dir_div_cr (directions 1) (differentiableAt_const 1) (dPow2 hVd) hV2ne,
+      directional_const,
+      directional_const,
+      dir_pow_two_cr (directions 0) hVd,
+      dir_pow_two_cr (directions 1) hVd]
+  unfold dxConformal dyConformal
+  field_simp [hUne, hVne]
+  ring
+
+private theorem dir_log_cr (v : OrbitPlane) {V : OrbitPlane → ℝ} {p : OrbitPlane}
+    (hVd : DifferentiableAt ℝ V p) (hVne : V p ≠ 0) :
+    directional v (fun q => Real.log (V q)) p = directional v V p / V p := by
+  have hl : HasFDerivAt (fun q => Real.log (V q)) ((V p)⁻¹ • fderiv ℝ V p) p :=
+    (Real.hasDerivAt_log hVne).comp_hasFDerivAt p hVd.hasFDerivAt
+  unfold directional
+  rw [hl.fderiv]
+  simp only [_root_.smul_apply, smul_eq_mul]
+  field_simp [hVne]
+
+/-- Exact `U`-free hyperbolic Routhian PDE combination (`k = a + ln V`, `u_E = 2 ln V`):
+`2 Δ_μ k + 2 Λ e^{2 k - u_E} + (1 / 2) (|∇u_E|_μ² + e^{-2 u_E} |∇Y|_μ²) = 2 eq_a + (2 / V) eq_V`.
+Adding `2 eq_a` and `(2 / V) eq_V` cancels `⟨∇U, ∇V⟩_μ / (U V)` identically, yielding a
+self-contained convex elliptic equation on `ℝ_k × ℍ²` independent of `U`. -/
+public theorem conformal_routhian_u_free_pde
+    (μ Λ : ℝ) {U V a Y : OrbitPlane → ℝ} {p : OrbitPlane}
+    (hV : ContDiffAt ℝ 2 V p) (ha : ContDiffAt ℝ 2 a p)
+    (hUne : U p ≠ 0) (hVpos : 0 < V p) :
+    let k : OrbitPlane → ℝ := fun q => a q + Real.log (V q)
+    let uE : OrbitPlane → ℝ := fun q => 2 * Real.log (V q)
+    2 * conformalLaplacian μ k p +
+        2 * Λ * Real.exp (2 * k p - uE p) +
+        (1 / 2) * (conformalDot μ uE uE p +
+          Real.exp (-(2 * uE p)) * conformalDot μ Y Y p) =
+      2 * conformalEqA μ U V a Y p + (2 / V p) * conformalEqV μ Λ U V a Y p := by
+  dsimp only
+  have hVne : V p ≠ 0 := hVpos.ne'
+  have hVd : DifferentiableAt ℝ V p := hV.differentiableAt (by decide)
+  have had : DifferentiableAt ℝ a p := ha.differentiableAt (by decide)
+  have hVxd : DifferentiableAt ℝ (dxConformal V) p := dir_diffAt (directions 0) hV
+  have hVyd : DifferentiableAt ℝ (dyConformal V) p := dir_diffAt (directions 1) hV
+  have haxd : DifferentiableAt ℝ (dxConformal a) p := dir_diffAt (directions 0) ha
+  have hayd : DifferentiableAt ℝ (dyConformal a) p := dir_diffAt (directions 1) ha
+  have hVne_ev : ∀ᶠ q in 𝓝 p, V q ≠ 0 := hVd.continuousAt.eventually_ne hVne
+  have hlogd : DifferentiableAt ℝ (fun q => Real.log (V q)) p :=
+    ((Real.hasDerivAt_log hVne).comp_hasFDerivAt p hVd.hasFDerivAt).differentiableAt
+  have hkx_ev : dxConformal (fun q => a q + Real.log (V q)) =ᶠ[𝓝 p]
+      fun q => dxConformal a q + dxConformal V q / V q := by
+    filter_upwards [ha.eventually (by norm_num), hV.eventually (by norm_num), hVne_ev]
+      with q haq hVq hVneq
+    have hadq := haq.differentiableAt (by decide)
+    have hVdq := hVq.differentiableAt (by decide)
+    have hldq : DifferentiableAt ℝ (fun r => Real.log (V r)) q :=
+      ((Real.hasDerivAt_log hVneq).comp_hasFDerivAt q hVdq.hasFDerivAt).differentiableAt
+    unfold dxConformal
+    rw [directional_add_real (directions 0) hadq hldq, dir_log_cr (directions 0) hVdq hVneq]
+  have hky_ev : dyConformal (fun q => a q + Real.log (V q)) =ᶠ[𝓝 p]
+      fun q => dyConformal a q + dyConformal V q / V q := by
+    filter_upwards [ha.eventually (by norm_num), hV.eventually (by norm_num), hVne_ev]
+      with q haq hVq hVneq
+    have hadq := haq.differentiableAt (by decide)
+    have hVdq := hVq.differentiableAt (by decide)
+    have hldq : DifferentiableAt ℝ (fun r => Real.log (V r)) q :=
+      ((Real.hasDerivAt_log hVneq).comp_hasFDerivAt q hVdq.hasFDerivAt).differentiableAt
+    unfold dyConformal
+    rw [directional_add_real (directions 1) hadq hldq, dir_log_cr (directions 1) hVdq hVneq]
+  have hux : dxConformal (fun q => 2 * Real.log (V q)) p = 2 * (dxConformal V p / V p) := by
+    unfold dxConformal
+    rw [dir_const_mul_cr (directions 0) 2 hlogd, dir_log_cr (directions 0) hVd hVne]
+  have huy : dyConformal (fun q => 2 * Real.log (V q)) p = 2 * (dyConformal V p / V p) := by
+    unfold dyConformal
+    rw [dir_const_mul_cr (directions 1) 2 hlogd, dir_log_cr (directions 1) hVd hVne]
+  have hexp_k : Real.exp (2 * (a p + Real.log (V p)) - 2 * Real.log (V p)) = Real.exp (2 * a p) := by
+    congr 1; ring
+  have hexp_u : Real.exp (-(2 * (2 * Real.log (V p)))) = 1 / (V p) ^ 4 := by
+    have h4 : -(2 * (2 * Real.log (V p))) = -(4 * Real.log (V p)) := by ring
+    rw [h4, Real.exp_neg, show (4 : ℝ) * Real.log (V p) = Real.log ((V p) ^ 4) by
+      rw [Real.log_pow]; norm_num, Real.exp_log (pow_pos hVpos 4), one_div]
+  rw [hexp_k, hexp_u]
+  unfold conformalEqA conformalEqV conformalLaplacian conformalDot
+  unfold dxConformal at hkx_ev hux hVxd haxd ⊢
+  unfold dyConformal at hky_ev huy hVyd hayd ⊢
+  rw [hux, huy,
+      directional_congr (directions 0) hkx_ev,
+      directional_congr (directions 1) hky_ev,
+      directional_add_real (directions 0) haxd (diffAt_div_cr hVxd hVd hVne),
+      directional_add_real (directions 1) hayd (diffAt_div_cr hVyd hVd hVne),
+      dir_div_cr (directions 0) hVxd hVd hVne,
+      dir_div_cr (directions 1) hVyd hVd hVne]
+  field_simp [hUne, hVne]
+  ring
 
 /-- Piece 1 Petrov Type-D quartic separation identity: whenever
 `(r̃² + ỹ²) (|∇r̃|² - |∇ỹ|²) = P₀(r̃) + Q₀(ỹ)` holds, the radial and polar separation
