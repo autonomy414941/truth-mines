@@ -83,6 +83,19 @@ def compute(name,g,C,pt):
     L=F((B*B)[0,0])
     eq(B*B-L*s.eye(6))
     assert B.extract([3,4],[0,5]).rank()==2
+    Z=M(5,5,lambda i,j:alter(dT,(i,j)))
+    df=Z[0,:].T
+    P=simp(inv*Z*inv*df)
+    w4={K:2*(Z[i,j]*Z[k,p]-Z[i,k]*Z[j,p]+Z[i,p]*Z[j,k]) for K in combinations(I,4)
+        for i,j,k,p in [K]}
+    V=simp(inv*M(list(star(m,inv,4,w4).values()))/2)
+    eq(Z*V)
+    eq(df.dot(P))
+    eq(df.dot(V))
+    eq(V.dot(m*P))
+    eq((B[1:5,0]*val(W)**4-P[1:,0]).applyfunc(s.cancel))
+    eq((B[1:5,5]*val(W)**4-V[1:,0]).applyfunc(s.cancel))
+    print(name,"two projected Ricci currents agree with seed currents")
     print(name,"stress square",s.N(L,10),"rotational rank",B.extract([3,4],[0,5]).rank(),flush=True)
     @cache
     def gl(i,l0=-1):
