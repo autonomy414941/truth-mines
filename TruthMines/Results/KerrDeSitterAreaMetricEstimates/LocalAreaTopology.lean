@@ -59,7 +59,7 @@ private theorem local_test_bound {μ : ℝ} (hm : 0<μ) {F : Fields} {D B : Set 
          _ ≤ _ := hS
   · have ne:z∉tsupport u := fun h=>hB (hs h)
     rw [fderiv_of_notMem_tsupport ℝ ne]
-    simp only [ContinuousLinearMap.zero_apply,abs_zero]
+    simp only [zero_apply,abs_zero]
     exact mul_nonneg (div_nonneg M0.le (mul_nonneg hm0.le hc.le)) (areaSpeed_nonneg μ F z v)
 
 /-- Local topology comparison at any regular point of the closed orbit

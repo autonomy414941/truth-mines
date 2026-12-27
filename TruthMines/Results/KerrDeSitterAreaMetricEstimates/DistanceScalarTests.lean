@@ -19,7 +19,7 @@ namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates
 
 private theorem test_arc {μ : ℝ} {F : Fields} {D : Set OrbitPlane}
     (hF : ContinuousOn (completionDensity F) D) {u:OrbitPlane→ℝ}
-    (hu : ∀ t∈D, ContDiffAt ℝ 1 u t) {C : ℝ} (hC : 0≤C)
+    (hu : ∀ t∈D, ContDiffAt ℝ 1 u t) {C : ℝ} (_hC : 0≤C)
     (bnd : ∀ z∈D, ∀ v:OrbitPlane, |fderiv ℝ u z v|≤C*areaSpeed μ F z v)
     {γ : ℝ→OrbitPlane} (h : ∀ t∈Icc (0:ℝ) 1, ContDiffAt ℝ 1 γ t)
     (hD : MapsTo γ (Icc 0 1) D) :
