@@ -809,8 +809,10 @@ characteristic-polynomial coefficients at determinant `ε p^k` to determinant `�
 def rescaleQuarticCoeff4 (p k : ℕ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => Real.rpow (p : ℝ) (-(((i.val + 1 : ℕ) * k : ℕ) : ℝ) / 4) * x i
 
-/-- Zero-extended smooth compactly supported AFE kernel `Θ_{m, α}^ε(x) = Φ_{m, α}^ε(x) + m Ψ_{m, α}^ε(x)`
-on `ℝ^3` for `m ≥ 1`, prime `p`, degree `k`, sign `ε ∈ {±1}`, and balance parameter `α ∈ (0, 1)`. -/
+/-- Zero-extended AFE kernel `Θ_{m, α}^ε(x) = Φ_{m, α}^ε(x) + m Ψ_{m, α}^ε(x)` on `ℝ^3`
+for `m ≥ 1`, prime `p`, degree `k`, sign `ε ∈ {±1}`, and balance parameter `α ∈ (0, 1)`, where
+rapid decay of `gaussianCutoffF (m / D^α)` and `dualArchKernel4 r₂ (m / D^{1-α})` as `D → 0^+`
+kill temperate derivative singularities of `θ_∞^ε` across the swallowtail surface `{D = 0}`. -/
 def smoothedAFEKernel4 (f_inf : RealGL4 → ℂ) (p k m : ℕ) (ε : ℤ) (α : ℝ)
     (x : Fin 3 → ℝ) : ℂ :=
   let c_real : ℝ := (ε : ℝ) * ((p : ℝ) ^ k)
