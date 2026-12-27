@@ -208,28 +208,17 @@ private theorem continuation_of_corrected_quotient
     lift meromorphicOrderAt L₁ 1 to ℤ using continuation_meromorphicOrderAt_ne_top h₁ 1 with a ha
     rw [← WithTop.coe_add,← WithTop.LinearOrderedAddCommGroup.coe_sub,WithTop.coe_eq_coe]
     ring
-  let L₂ := toMeromorphicNFOn f Set.univ
-  have hNF (z : ℂ) : MeromorphicNFAt L₂ z :=
-    meromorphicNFOn_toMeromorphicNFOn f _ (Set.mem_univ z)
-  have hLo : meromorphicOrderAt L₂ 1 = ((n:ℤ):WithTop ℤ) := by
-    change meromorphicOrderAt (toMeromorphicNFOn f Set.univ) 1 = _
-    rw [meromorphicOrderAt_toMeromorphicNFOn hf.meromorphicOn (Set.mem_univ 1),hfo]
-  refine ⟨L₂,⟨fun z => (hNF z).meromorphicAt,
-    (hNF 1).meromorphicOrderAt_nonneg_iff_analyticAt.mp (by rw [hLo]; simp),?_⟩,hLo⟩
-  intro z hz
-  have hQz := hQa z (by linarith)
-  have hLz : L₁ z ≠ 0 := by
-    rw [h₁.2.2 z hz]
-    exact weierstrassLSeries_ne_zero W₁ hz
-  have hfa : AnalyticAt ℂ f z :=
-    (continuation_analyticAt_of_re_gt h₀ hz).div
-      (hQz.1.mul (continuation_analyticAt_of_re_gt h₁ hz)) (mul_ne_zero hQz.2 hLz)
-  change toMeromorphicNFOn f Set.univ z = W₂.LSeries z
-  rw [toMeromorphicNFOn_eq_toMeromorphicNFAt hf.meromorphicOn (Set.mem_univ z),
-    toMeromorphicNFAt_eq_self.mpr hfa.meromorphicNFAt]
-  change L₀ z / (Q z * L₁ z) = W₂.LSeries z
-  rw [h₀.2.2 z hz,hQ z hz]
-  exact (div_eq_iff (mul_ne_zero hQz.2 hLz)).mpr (by rw [h₁.2.2 z hz]; ring)
+  have hfa (z : ℂ) (hz : (3:ℝ)/2 < z.re) : f z = W₂.LSeries z := by
+    have hQz := hQa z (by linarith)
+    have hLz : L₁ z ≠ 0 := by
+      rw [h₁.2.2 z hz]
+      exact weierstrassLSeries_ne_zero W₁ hz
+    change L₀ z / (Q z * L₁ z) = W₂.LSeries z
+    rw [h₀.2.2 z hz,hQ z hz]
+    exact (div_eq_iff (mul_ne_zero hQz.2 hLz)).mpr (by rw [h₁.2.2 z hz]; ring)
+  obtain ⟨L₂,hL₂,ho₂⟩ := normalizeHasseWeilContinuation hf hfa
+    (by rw [hfo]; simp)
+  exact ⟨L₂,hL₂,ho₂.trans hfo⟩
 
 private theorem quadraticRoot_ne_zero {K L : Type*} [Field K] [Field L] [Algebra K L]
     {e : K} {s : L} (he : e ≠ 0) (hs : s^2 = algebraMap K L e) : s ≠ 0 := by

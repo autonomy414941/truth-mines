@@ -69,6 +69,29 @@ def badFiberProduct (W : WeierstrassCurve K) (S : Finset (HeightOneSpectrum (�
 def badBaseProduct (W Wt : WeierstrassCurve K) (S : Finset (HeightOneSpectrum (𝓞 K))) (s : ℂ) : ℂ :=
   ∏ v ∈ S, (numberFieldEulerFactor W s v * numberFieldEulerFactor Wt s v)
 
+/-- Products of two complex Euler families agreeing off a finite set
+differ only by the respective finite products on that set. -/
+theorem hasProd_mul_finset_eq_of_eq_off
+    {ι : Type*} {a b : ι → ℂ} {A B : ℂ} (S : Finset ι)
+    (ha : HasProd a A) (hb : HasProd b B) (hgood : ∀ v ∉ S, a v = b v) :
+    A * (∏ v ∈ S, b v) = B * (∏ v ∈ S, a v) := by
+  classical
+  have hab : HasProd (fun v => if v ∈ S then b v else 1) (∏ v ∈ S, b v) := by
+    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
+      (s := S) (f := fun v => if v∈S then b v else 1)
+      (fun v hv => ite_eq_right hv) using 1
+    exact Finset.prod_congr rfl fun v hv => by simp [hv]
+  have hba : HasProd (fun v => if v ∈ S then a v else 1) (∏ v ∈ S, a v) := by
+    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
+      (s := S) (f := fun v => if v∈S then a v else 1)
+      (fun v hv => ite_eq_right hv) using 1
+    exact Finset.prod_congr rfl fun v hv => by simp [hv]
+  refine ((ha.mul hab).congr_fun (g := fun v => b v * (if v∈S then a v else 1)) fun v => ?_).unique
+    (hb.mul hba)
+  by_cases hv : v∈S
+  · simp [hv,mul_comm]
+  · simp [hv,hgood v hv]
+
 /-- Local factorization away from a finite set suffices for the exact
 global Euler identity with finite corrections on the Hasse half-plane. -/
 theorem corrected_globalEuler_product (W Wt : WeierstrassCurve K)
@@ -81,25 +104,6 @@ theorem corrected_globalEuler_product (W Wt : WeierstrassCurve K)
   let b := fun v => numberFieldEulerFactor W s v * numberFieldEulerFactor Wt s v
   have ha := hasProd_localFiberEulerProduct (L := L) W hs
   have hb := (hasProd_numberFieldEulerFactor_LSeries W hs).mul (hasProd_numberFieldEulerFactor_LSeries Wt hs)
-  have hab : HasProd (fun v => if v ∈ S then b v else 1) (badBaseProduct W Wt S s) := by
-    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
-      (s := S) (f := fun v => if v ∈ S then b v else 1)
-      (fun v hv => ite_eq_right hv) using 1
-    unfold badBaseProduct
-    exact Finset.prod_congr rfl fun v hv => by simp [hv,b]
-  have hba : HasProd (fun v => if v ∈ S then a v else 1) (badFiberProduct (L := L) W S s) := by
-    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
-      (s := S) (f := fun v => if v ∈ S then a v else 1)
-      (fun v hv => ite_eq_right hv) using 1
-    unfold badFiberProduct
-    exact Finset.prod_congr rfl fun v hv => by simp [hv,a]
-  have hA : HasProd (fun v => a v * (if v ∈ S then b v else 1))
-      ((W.baseChange L).LSeries s * badBaseProduct W Wt S s) := ha.mul hab
-  have hB : HasProd (fun v => b v * (if v ∈ S then a v else 1))
-      ((W.LSeries s * Wt.LSeries s) * badFiberProduct (L := L) W S s) := hb.mul hba
-  refine (hA.congr_fun (g := fun v => b v * (if v∈S then a v else 1)) fun v => ?_).unique hB
-  by_cases hv : v ∈ S
-  · simp [hv,mul_comm]
-  · simp [hv,hgood v hv,a,b]
+  exact hasProd_mul_finset_eq_of_eq_off S ha hb hgood
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
