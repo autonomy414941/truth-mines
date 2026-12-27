@@ -6,10 +6,10 @@ public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.OrbitalZeta
 /-!
 # All-Rank Monogenic Ideal-Zeta Averages and Beyond Endoscopy Zero-Frequency Orbital–Kloosterman Dirichlet Series over Number Fields
 
-Formal, proxy-free statements for the all-rank (`n ≥ 2`) local and global zero-frequency
-Kloosterman–orbital / averaged reduced monogenic ideal-zeta Dirichlet series over arbitrary
+Formal statements for the all-rank (`n ≥ 2`) local and global
+averaged reduced monogenic ideal-zeta Dirichlet series over arbitrary
 discrete valuation rings and arbitrary number fields `K` (including all inert and wildly ramified
-dyadic places `𝔮 ∣ 2`), together with statement-level bridges to the global ideal-counting zeta
+dyadic places `𝔮 ∣ 2`), together with arithmetic comparisons to the global ideal-counting zeta
 series `Z_{R_{a,c}}(s) / ζ_K(s)`, Emory–Espinosa–Kundu–Wong (`arXiv:2404.10139v2`, Definitions 8.12
 & 9.2 and Theorem 9.3) in rank `n = 2`, and Deng–Espinosa (`arXiv:2608.22431v1`, Theorem 1.2 &
 §1.5; `arXiv:2603.21506v2`, Theorem 5) in rank `n = 3`:
@@ -27,9 +27,13 @@ series `Z_{R_{a,c}}(s) / ζ_K(s)`, Emory–Espinosa–Kundu–Wong (`arXiv:2404.
 3. `Claim.low_rank_beyond_endoscopy_bridges`: Explicit formal bridges in ranks `n = 2` and `n = 3`
    proving: (a) the exact `𝔪 = 𝔞 𝔡²` quadratic congruence-root regrouping of `globalIdealCount`
    over *every* number field `K` (including ramified/inert dyadic places) together with odd-modulus
-   square completion and the `4^{[K : ℚ]}` modulus-inflation factor of `arXiv:2404.10139v2`,
-   Theorem 9.3; and (b) exact specialization at `n = 3` to Deng–Espinosa's rational formula
+   square completion and the `4^{[K : ℚ]}` modulus-inflation factor in this arithmetic series, corresponding to `arXiv:2404.10139v2`,
+   Theorem 9.3 of the cited work; and (b) exact specialization at `n = 3` to Deng–Espinosa's rational formula
    `arXiv:2608.22431v1`, Theorem 1.2, Eq. (1.2).
+
+The arithmetic statements below do not assert that the original nonsplit dyadic Hilbert-symbol
+restricted orbital sums coincide with this ideal-counting average, or that a global trace formula
+or functoriality follows.
 -/
 
 @[expose] public section
@@ -73,7 +77,7 @@ def all_rank_local_orbital_kloosterman_series : Prop :=
               qBinom e (n - 1) ((q : ℂ) ^ (-z)))
 
 /-- **2. All-Rank Global Number-Field Dedekind-Zeta Evaluation & Ideal-Zeta Deconvolution
-(`[Art18, §3]`, `[DE26b, §1.5]`, `arXiv:2404.10139v2`, Theorem 9.3 without `(Hyp-split)`)**:
+(`[Art18, §3]`, `[DE26b, §1.5]`, `arXiv:2404.10139v2`, Theorem 9.3, intrinsic ideal-zeta arithmetic model)**:
 Over *every* number field `K` and *every* rank `n ≥ 2`:
 (a) For every `(a, c) ∈ (𝓞 K)^{n-1} × (𝓞 K)`, every finite-index ideal `I` of
 `(𝓞 K)[X] ⧸ (P_{a,c}(X))` admits a unique index ideal `𝔪 ◁ 𝓞 K` with
