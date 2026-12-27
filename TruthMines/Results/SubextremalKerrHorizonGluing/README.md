@@ -119,19 +119,35 @@ been constructed or independently verified here.
 
 ## Adapted mechanisms and new steps
 
-The nonperturbative rotating-shear and scalar expanding-area junction
-mechanisms build on [Czimek, arXiv:2610.35836](https://arxiv.org/abs/2610.35836).
-In particular, [SignedAxialTransfer](SignedAxialTransfer.lean) adapts
-the two transfer operators in Lemmas 6.3–6.4 to signed axial differences,
-including zero spin or spin reversal; [AreaJunction](AreaJunction.lean)
-implements the scalar junction of Lemma 5.2 and §6.1. The new
-nondegenerate target mechanism consists of the coupled shear–lapse and
-fourth-order shear moment inverses for every fixed strictly subextremal
-spin, exact nonlinear simultaneous correction of both transverse
-defects, positive-neck vacuum-jet pasting and physical horizon collar
-matching. The result is the fixed-spin, sufficiently-large-final-mass
-characteristic-data subcase of Conjecture 1; it does not assert a
-single mass threshold uniform over all spin ratios.
+The construction builds on the nonperturbative rotating shear, scalar
+area junction, and backward-solved focusing tail of
+[Czimek, arXiv:2610.35836](https://arxiv.org/abs/2610.35836):
+Lemma 5.2 and §6.1 for the area junction, §5.4 and Lemma 5.5 for
+the tail, and §6 for the rotating shear. The tail equations here
+also accommodate a prescribed nonzero terminal velocity
+([GeneralBackwardOptics](GeneralBackwardOptics.lean)).
+For the central torsion the proof uses the native local controls
+in [TorsionInverse](TorsionInverse.lean) and
+[LocalMomentAssembly](LocalMomentAssembly.lean):
+two derivative-gaining windows and three annular correction windows
+per chart, with four reservoir windows to balance the scalar optical
+budget ([CentralExactControl](CentralExactControl.lean)).
+This controls compatible covectors of either sign and does not
+require a positive change in axial spin.
+
+Czimek already proves an all-frequency fourth-order angular isomorphism
+at the extremal horizon (Propositions 9.12–9.13 and Theorem 9.15) and
+a simultaneous nonlinear endpoint correction (§§9–10).
+The new nondegenerate target mechanism here extends the fourth-order
+shear moment inverse to every fixed $|b|<1$ and establishes the coupled
+shear–lapse inverse required at positive surface gravity. The exact
+simultaneous correction must recover the prescribed first transverse
+tensor as well as the second transverse data. The positive-neck
+vacuum-jet pasting and physical collar matching then close the
+characteristic bridge. The result is the fixed-spin,
+sufficiently-large-final-mass characteristic-data subcase of
+Conjecture 1; it does not assert a single mass threshold uniform
+over all spin ratios.
 
 ## Why positive surface gravity is a different target
 

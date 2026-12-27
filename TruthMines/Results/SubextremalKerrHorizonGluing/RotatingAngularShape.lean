@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.SignedAxialTransfer
+public import TruthMines.Results.SubextremalKerrHorizonGluing.Volterra
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CompactIntegral
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PathRestriction
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TruthMines.Results.SubextremalKerrHorizonGluing.OpticalTorsion
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
