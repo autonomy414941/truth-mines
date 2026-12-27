@@ -11,7 +11,6 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Results.YangMills4DStationaryInstantonAndGap.Support
 
-open TruthMines.Results.YangMills4DStationaryGap
 namespace DiscreteGN
 
 open scoped BigOperators

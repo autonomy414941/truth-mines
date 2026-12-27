@@ -1692,7 +1692,8 @@ def signedPlaqBaseZ4 (s : AxisSign4D) (x : SiteZ4) (a b : Fin 4) : SiteZ4 :=
   let xa := if s a then x else unShiftSiteZ4 x a
   if s b then xa else unShiftSiteZ4 xa b
 
-private theorem signedPlaqBaseZ4_eq_addOffset (s : AxisSign4D) (x : SiteZ4) (a b : Fin 4) :
+/-- The base of each signed plaquette is a fixed translation of the lattice. -/
+theorem signedPlaqBaseZ4_eq_addOffset (s : AxisSign4D) (x : SiteZ4) (a b : Fin 4) :
     signedPlaqBaseZ4 s x a b = addOffsetEquiv (signedPlaqBaseZ4 s 0 a b) x := by
   unfold signedPlaqBaseZ4
   dsimp only

@@ -534,18 +534,9 @@ private theorem quatMatNorm_signedPlaquetteDefect_symm (U : LinkField (SUN 2))
   unfold quatMatNorm
   rw [quatMatNormSq_signedPlaquetteDefect_symm U s x hab]
 
-private theorem signedPlaqBaseZ4_eq_addOffset' (s : AxisSign4D) (x : SiteZ4) (a b : Fin 4) :
-    signedPlaqBaseZ4 s x a b = addOffsetEquiv (signedPlaqBaseZ4 s 0 a b) x := by
-  ext μ
-  unfold signedPlaqBaseZ4 addOffsetEquiv unShiftSiteZ4
-  dsimp only [Equiv.coe_fn_mk]
-  by_cases hsa : s a <;> by_cases hsb : s b <;>
-    simp only [hsa,hsb,↓reduceIte,Bool.false_eq_true] <;>
-    by_cases hμb : μ = b <;> by_cases hμa : μ = a <;> simp [hμb,hμa] <;> ring
-
 private theorem signedPlaqBaseEquiv_tsum (s : AxisSign4D) (a b : Fin 4) (f : SiteZ4 → ℝ) :
     (∑' x : SiteZ4, f (signedPlaqBaseZ4 s x a b)) = ∑' z : SiteZ4, f z := by
-  simp_rw [signedPlaqBaseZ4_eq_addOffset' s _ a b]
+  simp_rw [signedPlaqBaseZ4_eq_addOffset s _ a b]
   exact (addOffsetEquiv (signedPlaqBaseZ4 s 0 a b)).tsum_eq f
 
 private theorem vertexCurvatureNormZ4_sq (U : LinkField (SUN 2)) (s : AxisSign4D) (x : SiteZ4) :
@@ -571,7 +562,7 @@ private theorem summable_and_tsum_vertexCurvatureNormZ4_sq {U : LinkField (SUN 2
     have hcomp := (addOffsetEquiv (signedPlaqBaseZ4 s 0 p.1.1 p.1.2)).summable_iff.mpr hbase
     refine hcomp.congr fun x => ?_
     dsimp only [Function.comp_apply]
-    rw [← signedPlaqBaseZ4_eq_addOffset' s x p.1.1 p.1.2,
+    rw [← signedPlaqBaseZ4_eq_addOffset s x p.1.1 p.1.2,
       ← quatMatNormSq_signedPlaquetteDefect_eq U s x (ne_of_lt p.2)]
   have hsum_sq : Summable (fun x : SiteZ4 => vertexCurvatureNormZ4 U s x ^ 2) := by
     simp_rw [vertexCurvatureNormZ4_sq]
