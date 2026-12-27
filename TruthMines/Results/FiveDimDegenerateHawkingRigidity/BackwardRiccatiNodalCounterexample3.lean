@@ -1796,10 +1796,10 @@ theorem exists_cylindrical_mode
     dsimp [c,q]
     ring
 
-/-- The exact first-order radial coefficient after (r=e^{-t}); the factor
-of r in the second term is essential for the original frozen operator. -/
+/-- The exact first-order radial coefficient after (r=e^{-t}) for the
+original frozen operator's (c₀(r)r∂_r) term. -/
 def nativeRadialDrift (M : DegenerateHorizonModelOpData) (t : ℝ) : ℝ :=
-  1-Real.exp (-t)*M.c₀ (Real.exp (-t))/M.a (Real.exp (-t))
+  1-M.c₀ (Real.exp (-t))/M.a (Real.exp (-t))
 
 theorem native_cyl_coeff_smooth (M : DegenerateHorizonModelOpData)
     (m : Fin 2 → ℤ) (t : ℝ)
@@ -1831,7 +1831,7 @@ theorem native_cyl_coeff_smooth (M : DegenerateHorizonModelOpData)
           (fun x => M.γInv (r x) i j*(m i:ℝ)*(m j:ℝ)) t :=
         ((hg i j).mul contDiffAt_const).mul contDiffAt_const
       exact (((hG 0 0).add (hG 0 1)).add ((hG 1 0).add (hG 1 1))).div hA ha
-    · exact contDiffAt_const.sub ((hrC.mul hc0).div hA ha)
+    · exact contDiffAt_const.sub (hc0.div hA ha)
 
 private theorem derivative_coeffs_contAt (M : DegenerateHorizonModelOpData) :
     ContinuousAt (fun r => deriv M.a r/(M.a r)^2) 0 ∧
@@ -1917,7 +1917,7 @@ theorem superNormalizedDeriv_uniform (M : DegenerateHorizonModelOpData) {L ρ l 
     TendstoUniformlyOn (fun n s => M.cylQuadDeriv (m n 0) (m n 1) (t n+s) /
         (superScale ρ n)^2) (fun _ => 0) atTop (Icc l u) ∧
     TendstoUniformlyOn (fun n s => nativeRadialDrift M (t n+s))
-        (fun _ => 1) atTop (Icc l u) := by
+        (fun _ => 1-M.c₀ 0/M.a 0) atTop (Icc l u) := by
   intro m t
   let J := Icc l u
   let r := fun n s => superRadial L n*Real.exp (-s)
@@ -1990,15 +1990,11 @@ theorem superNormalizedDeriv_uniform (M : DegenerateHorizonModelOpData) {L ρ l 
         deriv (fun x => M.γInv x 1 0/M.a x) 0*e 1*e 0+
         deriv (fun x => M.γInv x 1 1/M.a x) 0*e 1*e 1)
       simp
-  · have hfinal := (uniform_of_fixed (J := J) (fun _ => (1:ℝ))).sub
-      (uniform_mul_compact hJ hJn continuous_const.continuousOn continuous_const.continuousOn hR hc0)
+  · have hfinal := (uniform_of_fixed (J := J) (fun _ => (1:ℝ))).sub hc0
     convert hfinal using 1
     · funext n s
       rw [show t=superTime L from rfl,nativeRadialDrift,superTime_exp_neg]
-      simp [r,div_eq_mul_inv]
-      ring
-    · funext s
-      simp
+      rfl
 
 /-- Polynomial-size derivative and coefficient bounds for the native modes,
 uniformly on all late moving intervals. -/
@@ -2025,14 +2021,14 @@ theorem superNative_symbol_bounds (M : DegenerateHorizonModelOpData) {L ρ l u :
       ContinuousOn (fun s => superBeta M*(1-Real.exp s)) J)
     ((continuous_const.mul Real.continuous_exp).continuousOn :
       ContinuousOn (fun s => -superBeta M*Real.exp s) J)
-  let C := B+|superQ M|+2
-  have hC : 1≤C := by dsimp [C]; linarith [abs_nonneg (superQ M)]
+  let C := B+|superQ M|+|1-M.c₀ 0/M.a 0|+2
+  have hC : 1≤C := by dsimp [C]; linarith [abs_nonneg (superQ M),abs_nonneg (1-M.c₀ 0/M.a 0)]
   refine ⟨C,hC,?_⟩
   have hD1 := uniform_eventually_bound h1.1 hD
   have hD2 := uniform_eventually_bound h2.1 hD'
   have hQ1 := uniform_eventually_bound h1.2 (B := |superQ M|) (fun _ _ => le_rfl)
   have hQ2 := uniform_eventually_bound h2.2.1 (B := 0) (fun _ _ => by simp)
-  have hd := uniform_eventually_bound h2.2.2 (B := 1) (fun _ _ => by simp)
+  have hd := uniform_eventually_bound h2.2.2 (B := |1-M.c₀ 0/M.a 0|) (fun _ _ => le_rfl)
   filter_upwards [hD1,hD2,hQ1,hQ2,hd] with n hn1 hn2 hn3 hn4 hn5
   intro s hs
   have a := hn1 s hs
@@ -2042,11 +2038,11 @@ theorem superNative_symbol_bounds (M : DegenerateHorizonModelOpData) {L ρ l u :
   have e := hn5 s hs
   rw [abs_div,abs_of_pos (hN n),div_le_iff₀ (hN n)] at a b
   rw [abs_div,abs_of_pos (pow_pos (hN n) 2),div_le_iff₀ (pow_pos (hN n) 2)] at c d
-  exact ⟨a.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M)]) (hN n).le),
-    b.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M)]) (hN n).le),
-    c.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith) (sq_nonneg _)),
-    d.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M)]) (sq_nonneg _)),
-    e.trans (by dsimp [C]; linarith [abs_nonneg (superQ M)])⟩
+  exact ⟨a.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M),abs_nonneg (1-M.c₀ 0/M.a 0)]) (hN n).le),
+    b.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M),abs_nonneg (1-M.c₀ 0/M.a 0)]) (hN n).le),
+    c.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (1-M.c₀ 0/M.a 0)]) (sq_nonneg _)),
+    d.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith [abs_nonneg (superQ M),abs_nonneg (1-M.c₀ 0/M.a 0)]) (sq_nonneg _)),
+    e.trans (by dsimp [C]; linarith [abs_nonneg (superQ M),abs_nonneg (1-M.c₀ 0/M.a 0)])⟩
 
 /-- Differentiating the positive native characteristic gap uses the actual
 angular symbol derivatives. -/
@@ -2427,13 +2423,12 @@ theorem criticalNative_symbol_bounds (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁≠0 ∨ Ω
       simp
       ring
   have hd : TendstoUniformlyOn (fun n s => nativeRadialDrift M (criticalTime n+s))
-      (fun _ => 1) atTop J := by
-    convert (uniform_of_fixed (J := J) (fun _ => (1:ℝ))).sub hR using 1
-    · funext n s
-      rw [nativeRadialDrift,show M=criticalModel3 Ω₁ Ω₂ hΩ from rfl,criticalTime_exp_neg]
-      simp [criticalModel3,r]
-    · funext s
-      simp
+      (fun _ => 0) atTop J := by
+    have heq : (fun n s => nativeRadialDrift M (criticalTime n+s))=(fun (_ : ℕ) (_ : ℝ) => 0) := by
+      funext n s
+      simp [nativeRadialDrift,M,criticalModel3]
+    rw [heq]
+    exact uniform_of_fixed _
   obtain ⟨B,hB,hBD',_⟩ := continuousOn_common_bound hJ hJn
     ((continuous_const.mul Real.continuous_exp).sub
       (Real.continuous_exp.comp continuous_id.neg)).continuousOn
@@ -2443,7 +2438,7 @@ theorem criticalNative_symbol_bounds (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁≠0 ∨ Ω
   have h1 := uniform_eventually_bound hD (B := 1) (fun _ _ => by simp)
   have h2 := uniform_eventually_bound hD' hBD'
   have h3 := uniform_eventually_bound hQ (B := 1) (fun _ _ => by simp)
-  have h4 := uniform_eventually_bound hd (B := 1) (fun _ _ => by simp)
+  have h4 := uniform_eventually_bound hd (B := 0) (fun _ _ => by simp)
   filter_upwards [h1,h2,h3,h4] with n hn1 hn2 hn3 hn4
   intro s hs
   have a := hn1 s hs
@@ -2615,6 +2610,532 @@ theorem criticalNative_exact_modes_eventually (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁�
       (hdom _ hs).1 (hdom _ hs).2.ne' hgap hb.1 hb.2.1 hb.2.2.1 hb.2.2.2.1 hb.2.2.2.2
   · exact hw.1
   · exact hw.2
+
+namespace NativeExactMode
+
+/-- The exact logarithmic derivative itself obeys the true cylinder Riccati
+equation. This follows from the verified second-order mode equation and
+nonvanishing, not from an assumed auxiliary solution. -/
+theorem g_ode {M : DegenerateHorizonModelOpData} {m : Fin 2 → ℤ} {a b A : ℝ}
+    (F : NativeExactMode M m a b A) (t : ℝ) (ht : t∈Ioo a b) :
+    HasDerivAt F.g (-(F.g t)^2-((nativeRadialDrift M t:ℂ)-
+      2*Complex.I*(M.cylDrift (m 0) (m 1) t:ℂ))*F.g t+
+      (M.cylQuad (m 0) (m 1) t:ℂ)) t := by
+  have hg : DifferentiableAt ℝ F.g t :=
+    (F.smooth_g.contDiffAt (isOpen_Ioo.mem_nhds ht)).differentiableAt (by simp)
+  have hdf : deriv F.f = fun t => F.f t*F.g t := funext fun t => (F.df t).deriv
+  have hode := F.ode t ht
+  rw [hdf] at hode
+  have hei := ((F.df t).mul hg.hasDerivAt).unique hode
+  have hge : deriv F.g t=-(F.g t)^2-((nativeRadialDrift M t:ℂ)-
+      2*Complex.I*(M.cylDrift (m 0) (m 1) t:ℂ))*F.g t+(M.cylQuad (m 0) (m 1) t:ℂ) := by
+    apply mul_left_cancel₀ (F.nonzero_f t)
+    linear_combination hei
+  rw [← hge]
+  exact hg.hasDerivAt
+
+/-- Positive real rescaling preserves the full exact equation and
+logarithmic derivative, including all nodal-relevant rates. -/
+def rescale {M : DegenerateHorizonModelOpData} {m : Fin 2 → ℤ} {a b A : ℝ}
+    (F : NativeExactMode M m a b A) (c : ℝ) (hc : 0<c) : NativeExactMode M m a b A where
+  f := fun t => (c:ℂ)*F.f t
+  g := F.g
+  continuous_f := continuous_const.mul F.continuous_f
+  continuous_g := F.continuous_g
+  smooth_f := contDiffOn_const.mul F.smooth_f
+  smooth_g := F.smooth_g
+  nonzero_f := fun t => mul_ne_zero (Complex.ofReal_ne_zero.mpr hc.ne') (F.nonzero_f t)
+  root_error := F.root_error
+  rate_error := F.rate_error
+  df := by
+    intro t
+    convert (F.df t).const_mul (c:ℂ) using 1
+    ring
+  ode := by
+    intro t ht
+    have hd : deriv (fun x => (c:ℂ)*F.f x)=fun x => (c:ℂ)*deriv F.f x := by
+      ext x
+      exact (((F.df x).const_mul (c:ℂ)).deriv).trans (by rw [(F.df x).deriv])
+    rw [hd]
+    convert (F.ode t ht).const_mul (c:ℂ) using 1
+    ring
+  amplitude := by
+    intro t s
+    rw [norm_mul,F.amplitude t s,norm_mul]
+    ring
+
+end NativeExactMode
+
+/-- An infinite chain of actual native modes, overlapping by a fixed time
+width. The large scale has exact geometric growth; all decay and reversal
+inequalities refer to the corrected logarithmic derivative. -/
+structure NativeModeChain (M : DegenerateHorizonModelOpData) where
+  L : ℝ
+  h : ℝ
+  κ : ℝ
+  ρ : ℝ
+  L_pos : 0<L
+  h_pos : 0<h
+  h_small : h<L/4
+  κ_pos : 0<κ
+  ρ_gt : 1<ρ
+  t : ℕ → ℝ
+  S : ℕ → ℝ
+  A : ℕ → ℝ
+  m : ℕ → Fin 2 → ℤ
+  time_succ : ∀ n, t (n+1)=t n+L
+  scale_pos : ∀ n, 0<S n
+  scale_succ : ∀ n, S (n+1)=ρ*S n
+  mode : ∀ n, NativeExactMode M (m n) (t n-L-h) (t n+h) (A n)
+  domain : ∀ n x, x∈Icc (t n-L-h) (t n+h) →
+    Real.exp (-x)∈Ioo (-M.r₀) M.r₀ ∧ 0<M.a (Real.exp (-x))
+  decay : ∀ n x, x∈Icc (t n-L-h) (t n+h) →
+    ((mode n).g x).re≤ -(κ/2)*S n
+  reversal : ∀ n x, x∈Icc (t n-h) (t n+h) →
+    ((mode n).g x).re+(κ/2)*S n≤((mode (n+1)).g x).re
+
+/-- Discarding finitely many initial intervals makes eventual mode data a
+genuine entire chain. The small Riccati correction is absorbed strictly
+in both decay and reversal. -/
+theorem nativeModeChain_of_eventually (M : DegenerateHorizonModelOpData)
+    {L h κ ρ : ℝ} (hL : 0<L) (hh : 0<h) (hhL : h<L/4) (hκ : 0<κ) (hρ : 1<ρ)
+    (T S A : ℕ → ℝ) (m : ℕ → Fin 2 → ℤ)
+    (hT : ∀ n, T (n+1)=T n+L)
+    (hS : ∀ n, 0<S n) (hSrec : ∀ n, S (n+1)=ρ*S n)
+    (hmode : ∀ᶠ n in atTop,
+      Nonempty (NativeExactMode M (m n) (T n-L-h) (T n+h) (A n)) ∧
+      (∀ s∈Icc (-L-h) h, κ*S n≤nativeGap M (m n) (T n+s)) ∧
+      (∀ s∈Icc (-h) h, κ*S n≤nativeGap M (m n) (T n+s)-
+        nativeGap M (m (n+1)) (T n+s)))
+    (hdom : ∀ᶠ n in atTop, ∀ s∈Icc (-L-h) h,
+      Real.exp (-(T n+s))∈Ioo (-M.r₀) M.r₀ ∧ 0<M.a (Real.exp (-(T n+s))))
+    (hA : ∀ᶠ n in atTop, 0≤A n ∧ A n+A (n+1)≤(κ/2)*S n) :
+    Nonempty (NativeModeChain M) := by
+  classical
+  have hall := hmode.and (hdom.and hA)
+  obtain ⟨N,hN⟩ := eventually_atTop.mp hall
+  let idx := fun n : ℕ => N+n
+  have hi (n : ℕ) := hN (idx n) (by dsimp [idx]; omega)
+  have hi' (n : ℕ) : idx (n+1)=idx n+1 := by simp [idx,Nat.add_assoc]
+  let F (n : ℕ) : NativeExactMode M (m (idx n)) (T (idx n)-L-h) (T (idx n)+h) (A (idx n)) :=
+    Classical.choice (hi n).1.1
+  refine ⟨{
+    L := L, h := h, κ := κ, ρ := ρ,
+    L_pos := hL, h_pos := hh, h_small := hhL, κ_pos := hκ, ρ_gt := hρ,
+    t := fun n => T (idx n), S := fun n => S (idx n), A := fun n => A (idx n),
+    m := fun n => m (idx n), time_succ := fun n => by rw [hi',hT],
+    scale_pos := fun n => hS (idx n), scale_succ := fun n => by rw [hi',hSrec],
+    mode := F, domain := ?_, decay := ?_, reversal := ?_ }⟩
+  · intro n x hx
+    have hs : x-T (idx n)∈Icc (-L-h) h := by exact ⟨by linarith [hx.1],by linarith [hx.2]⟩
+    have he : T (idx n)+(x-T (idx n))=x := by ring
+    have hd := (hi n).2.1 _ hs
+    rwa [he] at hd
+  · intro n x hx
+    have hs : x-T (idx n)∈Icc (-L-h) h := by exact ⟨by linarith [hx.1],by linarith [hx.2]⟩
+    have he : T (idx n)+(x-T (idx n))=x := by ring
+    have hgap := (hi n).1.2.1 _ hs
+    rw [he] at hgap
+    have herr := abs_le.mp ((F n).rate_error x hx)
+    have hbound := (hi n).2.2.2
+    have hnon := (hi (n+1)).2.2.1
+    rw [hi'] at hnon
+    linarith [herr.2,hbound,hnon]
+  · intro n x hx
+    have hs : x-T (idx n)∈Icc (-h) h := by exact ⟨by linarith [hx.1],by linarith [hx.2]⟩
+    have he : T (idx n)+(x-T (idx n))=x := by ring
+    have hgap := (hi n).1.2.2 _ hs
+    rw [he,← hi'] at hgap
+    have hx1 : x∈Icc (T (idx n)-L-h) (T (idx n)+h) :=
+      ⟨by linarith [hx.1],hx.2⟩
+    have hsucc : T (idx (n+1))=T (idx n)+L := by rw [hi',hT]
+    have hx2 : x∈Icc (T (idx (n+1))-L-h) (T (idx (n+1))+h) :=
+      ⟨by linarith [hx.1],by linarith [hx.2]⟩
+    have he1 := abs_le.mp ((F n).rate_error x hx1)
+    have he2 := abs_le.mp ((F (n+1)).rate_error x hx2)
+    have hbound := (hi n).2.2.2
+    rw [← hi'] at hbound
+    linarith [he1.2,he2.1,hbound]
+
+namespace NativeModeChain
+
+variable {M : DegenerateHorizonModelOpData}
+
+theorem time_eq (C : NativeModeChain M) (n : ℕ) :
+    C.t n=C.t 0+(n:ℝ)*C.L := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [C.time_succ,ih]; push_cast; ring
+
+theorem scale_eq (C : NativeModeChain M) (n : ℕ) :
+    C.S n=C.S 0*C.ρ^n := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [C.scale_succ,ih,pow_succ]; ring
+
+/-- Unique positive relative amplitude synchronization across each adjacent
+overlap, starting with coefficient one. -/
+def weight (C : NativeModeChain M) : ℕ → ℝ
+  | 0 => 1
+  | n+1 => C.weight n * ‖(C.mode n).f (C.t n)‖ / ‖(C.mode (n+1)).f (C.t n)‖
+
+theorem weight_pos (C : NativeModeChain M) (n : ℕ) : 0<C.weight n := by
+  induction n with
+  | zero => simp [weight]
+  | succ n ih =>
+    rw [weight]
+    exact div_pos (mul_pos ih (norm_pos_iff.mpr ((C.mode n).nonzero_f _)))
+      (norm_pos_iff.mpr ((C.mode (n+1)).nonzero_f _))
+
+def aligned (C : NativeModeChain M) (n : ℕ) :
+    NativeExactMode M (C.m n) (C.t n-C.L-C.h) (C.t n+C.h) (C.A n) :=
+  (C.mode n).rescale (C.weight n) (C.weight_pos n)
+
+theorem aligned_sync (C : NativeModeChain M) (n : ℕ) :
+    ‖(C.aligned n).f (C.t n)‖=‖(C.aligned (n+1)).f (C.t n)‖ := by
+  have h := norm_ne_zero_iff.mpr ((C.mode (n+1)).nonzero_f (C.t n))
+  simp only [aligned,NativeExactMode.rescale,norm_mul,Complex.norm_real,Real.norm_eq_abs,
+    abs_of_pos (C.weight_pos _)]
+  rw [weight,div_mul_cancel₀ _ h]
+
+theorem aligned_dominance (C : NativeModeChain M) (n : ℕ) :
+    (∀ x∈Icc (C.t n-C.h) (C.t n),
+      ‖(C.aligned (n+1)).f x‖≤‖(C.aligned n).f x‖*
+      Real.exp (-(C.κ/2)*C.S n*(C.t n-x))) ∧
+    (∀ x∈Icc (C.t n) (C.t n+C.h),
+      ‖(C.aligned n).f x‖≤‖(C.aligned (n+1)).f x‖*
+      Real.exp (-(C.κ/2)*C.S n*(x-C.t n))) := by
+  have h := mode_switch_dominance (a := C.t n-C.h) (b := C.t n+C.h) (t₀ := C.t n)
+    (δ := (C.κ/2)*C.S n) (by constructor <;> linarith [C.h_pos])
+    (Complex.continuous_re.comp (C.aligned n).continuous_g) (Complex.continuous_re.comp (C.aligned (n+1)).continuous_g)
+    (fun x hx => C.reversal n x hx)
+    (C.aligned n).amplitude (C.aligned (n+1)).amplitude (C.aligned_sync n)
+  simpa only [neg_mul] using h
+
+theorem aligned_decay (C : NativeModeChain M) (n : ℕ) {x y : ℝ}
+    (hx : C.t n-C.L-C.h≤x) (hy : y≤C.t n+C.h) (hxy : x≤y) :
+    ‖(C.aligned n).f y‖≤‖(C.aligned n).f x‖*
+      Real.exp (-(C.κ/2)*C.S n*(y-x)) := by
+  rw [(C.aligned n).amplitude x y]
+  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+  apply Real.exp_le_exp.mpr
+  have hcont := (Complex.continuous_re.comp (C.aligned n).continuous_g).intervalIntegrable (μ := volume) x y
+  have h := intervalIntegral.integral_mono_on hxy hcont
+    (continuous_const.intervalIntegrable x y) (fun t ht => C.decay n t ⟨hx.trans ht.1,ht.2.trans hy⟩)
+  rw [intervalIntegral.integral_const,smul_eq_mul] at h
+  simpa [Function.comp_def,mul_comm] using h
+
+theorem aligned_center_decay (C : NativeModeChain M) (n : ℕ) :
+    ‖(C.aligned (n+1)).f (C.t (n+1))‖≤‖(C.aligned n).f (C.t n)‖*
+      Real.exp (-(C.κ/2)*C.S (n+1)*C.L) := by
+  have ht := C.time_succ n
+  have h := C.aligned_decay (n+1) (x := C.t n) (y := C.t (n+1))
+    (by linarith [C.h_pos]) (by linarith [C.h_pos]) (by linarith [C.L_pos])
+  have he : C.t (n+1)-C.t n=C.L := by linarith
+  rwa [he,← C.aligned_sync n] at h
+
+/-- A single exponential at the growing gap scale bounds every later
+synchronized center amplitude. -/
+theorem aligned_center_superDecay (C : NativeModeChain M) (n : ℕ) :
+    ‖(C.aligned (n+1)).f (C.t (n+1))‖≤‖(C.aligned 0).f (C.t 0)‖*
+      Real.exp (-(C.κ/2)*C.S (n+1)*C.L) := by
+  have hle (n : ℕ) : ‖(C.aligned n).f (C.t n)‖≤‖(C.aligned 0).f (C.t 0)‖ := by
+    induction n with
+    | zero => exact le_rfl
+    | succ n ih =>
+      exact ((C.aligned_center_decay n).trans
+        (mul_le_of_le_one_right (norm_nonneg _) (Real.exp_le_one_iff.mpr
+          (by nlinarith [mul_pos (mul_pos C.κ_pos (C.scale_pos (n+1))) C.L_pos])))).trans ih
+  exact (C.aligned_center_decay n).trans (mul_le_mul_of_nonneg_right (hle n) (Real.exp_pos _).le)
+
+end NativeModeChain
+
+theorem supercritical_native_chain (M : DegenerateHorizonModelOpData) (htwist : 1<M.twistRatioSq) :
+    Nonempty (NativeModeChain M) := by
+  obtain ⟨L,ρ,h,κ,A,hL,hρ,hh,hhL,hκ,hA,hmode⟩ := superNative_exact_modes_eventually M htwist
+  have hρ1 : 1<ρ := (Real.one_lt_exp_iff.mpr hL).trans hρ
+  apply nativeModeChain_of_eventually M hL hh hhL hκ hρ1
+    (superTime L) (superScale ρ) (fun _ => A) (superMode M L ρ)
+  · intro n
+    simp [superTime,Nat.cast_add,add_mul]
+  · intro n; unfold superScale; positivity
+  · intro n; simp [superScale,pow_succ,mul_comm]
+  · exact hmode
+  · exact superNative_domain_eventually M hL (by linarith)
+  · have h := (tendsto_pow_atTop_atTop_of_one_lt hρ1).eventually_ge_atTop (4*A/κ)
+    filter_upwards [h] with n hn
+    refine ⟨hA.le,?_⟩
+    have hh := (div_le_iff₀ hκ).mp hn
+    dsimp [superScale]
+    linarith
+
+theorem criticalCorrectionScale_succ (n : ℕ) :
+    criticalCorrectionScale (n+1)=4*criticalCorrectionScale n := by
+  unfold criticalCorrectionScale criticalRadialScale
+  rw [pow_succ]
+  ring
+
+theorem critical_mode_relative_correction (n : ℕ) :
+    criticalCorrectionScale n=criticalGapScale n*Real.sqrt (criticalRadialScale n) := by
+  unfold criticalCorrectionScale criticalGapScale
+  have hr := (criticalRadialScale_mem n).1
+  field_simp [hr.ne']
+  nlinarith [Real.sq_sqrt hr.le]
+
+theorem critical_native_chain (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁≠0 ∨ Ω₂≠0) :
+    Nonempty (NativeModeChain (criticalModel3 Ω₁ Ω₂ hΩ)) := by
+  let M := criticalModel3 Ω₁ Ω₂ hΩ
+  let L := Real.log 2
+  let ρ := 8/Real.sqrt 2
+  have hL : 0<L := Real.log_pos (by norm_num)
+  have hρ : 1<ρ := by
+    unfold ρ
+    rw [one_lt_div (Real.sqrt_pos.mpr (by norm_num))]
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ)≤2),Real.sqrt_nonneg 2]
+  obtain ⟨h,κ,hh,hhL,hκ,hmode⟩ := criticalNative_exact_modes_eventually Ω₁ Ω₂ hΩ
+  apply nativeModeChain_of_eventually M hL hh hhL hκ hρ criticalTime criticalGapScale
+    criticalCorrectionScale (criticalMode Ω₁ Ω₂)
+    criticalTime_succ criticalGapScale_pos criticalGapScale_succ hmode
+  · exact criticalModel_native_domain_eventually Ω₁ Ω₂ hΩ (by linarith)
+  · have hzero : Tendsto (fun n => Real.sqrt (criticalRadialScale n)) atTop (𝓝 0) := by
+      simpa [Function.comp_def] using Real.continuous_sqrt.continuousAt.tendsto.comp criticalRadial_limit
+    have h0 := hzero.eventually_lt_const (show 0<κ/10 by positivity)
+    filter_upwards [h0] with n hn
+    refine ⟨(criticalCorrectionScale_pos n).le,?_⟩
+    rw [criticalCorrectionScale_succ,critical_mode_relative_correction]
+    have hS := criticalGapScale_pos n
+    nlinarith [mul_le_mul_of_nonneg_left hn.le hS.le]
+
+/-- Native angular phase as a continuous linear map, preserving the actual
+integer torus frequencies. -/
+def phaseAngle (m : Fin 2 → ℤ) : Vec3 →L[ℝ] ℝ :=
+  (m 0:ℝ) • EuclideanSpace.proj (𝕜 := ℝ) (1:Fin 3) +
+    (m 1:ℝ) • EuclideanSpace.proj (𝕜 := ℝ) (2:Fin 3)
+
+def phaseFactor (m : Fin 2 → ℤ) (z : Vec3) : ℂ :=
+  Complex.exp ((phaseAngle m z:ℂ)*Complex.I)
+
+def nativeWave (m : Fin 2 → ℤ) (F : ℝ → ℂ) (z : Vec3) : ℝ :=
+  (F (z 0)*phaseFactor m z).re
+
+theorem phaseFactor_norm (m : Fin 2 → ℤ) (z : Vec3) : ‖phaseFactor m z‖=1 := by
+  simp [phaseFactor,Complex.norm_exp,Complex.mul_re]
+
+theorem phaseAngle_eq (m : Fin 2 → ℤ) (z : Vec3) :
+    phaseAngle m z=(m 0:ℝ)*z 1+(m 1:ℝ)*z 2 := by
+  simp [phaseAngle,EuclideanSpace.proj]
+
+theorem nativeWave_periodic (m : Fin 2 → ℤ) (F : ℝ → ℂ) : IsPeriodicT2_3 (nativeWave m F) := by
+  intro r φ₁ φ₂
+  have h1 : phaseFactor m (mkVec3 r (φ₁+2*Real.pi) φ₂)=phaseFactor m (mkVec3 r φ₁ φ₂) := by
+    unfold phaseFactor
+    rw [phaseAngle_eq,phaseAngle_eq]
+    change Complex.exp (((m 0:ℝ)*(φ₁+2*Real.pi)+(m 1:ℝ)*φ₂:ℝ)*Complex.I)=
+      Complex.exp (((m 0:ℝ)*φ₁+(m 1:ℝ)*φ₂:ℝ)*Complex.I)
+    push_cast
+    rw [show (((m 0:ℂ)*((φ₁:ℂ)+2*Real.pi)+(m 1:ℂ)*φ₂))*Complex.I=
+      ((m 0:ℂ)*φ₁+(m 1:ℂ)*φ₂)*Complex.I+(m 0:ℂ)*(2*Real.pi*Complex.I) by ring,
+      Complex.exp_add,Complex.exp_int_mul_two_pi_mul_I,mul_one]
+  have h2 : phaseFactor m (mkVec3 r φ₁ (φ₂+2*Real.pi))=phaseFactor m (mkVec3 r φ₁ φ₂) := by
+    unfold phaseFactor
+    rw [phaseAngle_eq,phaseAngle_eq]
+    change Complex.exp (((m 0:ℝ)*φ₁+(m 1:ℝ)*(φ₂+2*Real.pi):ℝ)*Complex.I)=
+      Complex.exp (((m 0:ℝ)*φ₁+(m 1:ℝ)*φ₂:ℝ)*Complex.I)
+    push_cast
+    rw [show (((m 0:ℂ)*φ₁+(m 1:ℂ)*((φ₂:ℂ)+2*Real.pi)))*Complex.I=
+      ((m 0:ℂ)*φ₁+(m 1:ℂ)*φ₂)*Complex.I+(m 1:ℂ)*(2*Real.pi*Complex.I) by ring,
+      Complex.exp_add,Complex.exp_int_mul_two_pi_mul_I,mul_one]
+  constructor
+  · unfold nativeWave
+    rw [h1]
+    rfl
+  · unfold nativeWave
+    rw [h2]
+    rfl
+
+theorem nativeWave_contDiffAt (m : Fin 2 → ℤ) {F : ℝ → ℂ} {z : Vec3}
+    (hF : ContDiffAt ℝ (⊤ : ℕ∞) F (z 0)) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (nativeWave m F) z := by
+  have hP : ContDiffAt ℝ (⊤ : ℕ∞) (fun w : Vec3 => w 0) z :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).contDiff.contDiffAt
+  have hA : ContDiffAt ℝ (⊤ : ℕ∞) (phaseFactor m) z := by
+    unfold phaseFactor
+    have hc : ContDiffAt ℝ (⊤ : ℕ∞) (fun w => (phaseAngle m w:ℂ)) z :=
+      Complex.ofRealCLM.contDiff.contDiffAt.comp z (phaseAngle m).contDiff.contDiffAt
+    exact (hc.mul contDiffAt_const).cexp
+  exact Complex.reCLM.contDiff.contDiffAt.comp z ((hF.comp z hP).mul hA)
+
+/-- Take a native coordinate derivative by differentiating the genuine
+complex Fourier lift before taking the real part. -/
+def wavePartial (m : Fin 2 → ℤ) (i : Fin 3) (F : ℝ → ℂ) (r : ℝ) : ℂ :=
+  ((basisVec3 i) 0:ℂ)*deriv F r + (phaseAngle m (basisVec3 i):ℂ)*Complex.I*F r
+
+theorem nativeWave_pderiv (m : Fin 2 → ℤ) (i : Fin 3) {F : ℝ → ℂ} {z : Vec3}
+    (hF : DifferentiableAt ℝ F (z 0)) :
+    pderiv3 i (nativeWave m F) z=nativeWave m (wavePartial m i F) z := by
+  let P : Vec3 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)
+  have hF' : HasDerivAt F (deriv F (P z)) (P z) := by
+    rw [show P z=z 0 from rfl]
+    exact hF.hasDerivAt
+  have h1 := hF'.hasFDerivAt.comp z P.hasFDerivAt
+  have h2a := Complex.ofRealCLM.hasFDerivAt.comp z (phaseAngle m).hasFDerivAt
+  have h2 := (h2a.mul_const Complex.I).cexp
+  have h3 := Complex.reCLM.hasFDerivAt.comp z (h1.mul h2)
+  have h4 := congrArg (fun L : Vec3 →L[ℝ] ℝ => L (basisVec3 i)) h3.fderiv
+  change fderiv ℝ (nativeWave m F) z (basisVec3 i)=_ at h4
+  change fderiv ℝ (nativeWave m F) z (basisVec3 i)=_
+  rw [h4]
+  simp [nativeWave,wavePartial,phaseFactor,P,Algebra.smul_def]
+  ring_nf
+
+theorem wavePartial_zero (m : Fin 2 → ℤ) (F : ℝ → ℂ) :
+    wavePartial m 0 F=deriv F := by
+  funext r
+  simp [wavePartial,phaseAngle_eq,basisVec3,EuclideanSpace.single]
+
+theorem wavePartial_one (m : Fin 2 → ℤ) (F : ℝ → ℂ) :
+    wavePartial m 1 F=fun r => (m 0:ℂ)*Complex.I*F r := by
+  funext r
+  simp [wavePartial,phaseAngle_eq,basisVec3,EuclideanSpace.single]
+
+theorem wavePartial_two (m : Fin 2 → ℤ) (F : ℝ → ℂ) :
+    wavePartial m 2 F=fun r => (m 1:ℂ)*Complex.I*F r := by
+  funext r
+  simp [wavePartial,phaseAngle_eq,basisVec3,EuclideanSpace.single]
+
+theorem wavePartial_smooth (m : Fin 2 → ℤ) (i : Fin 3) {F : ℝ → ℂ} {r : ℝ}
+    (hF : ContDiffAt ℝ (⊤ : ℕ∞) F r) : ContDiffAt ℝ (⊤ : ℕ∞) (wavePartial m i F) r := by
+  unfold wavePartial
+  exact (contDiffAt_const.mul (hF.derivWithin (by simp))).add (contDiffAt_const.mul hF)
+
+theorem nativeWave_pderiv2 (m : Fin 2 → ℤ) (i j : Fin 3)
+    {F : ℝ → ℂ} {z : Vec3}
+    (hF : ContDiffAt ℝ (⊤ : ℕ∞) F (z 0)) :
+    pderiv3 i (pderiv3 j (nativeWave m F)) z =
+      nativeWave m (wavePartial m i (wavePartial m j F)) z := by
+  have hF1 : ContDiffAt ℝ 1 F (z 0) := hF.of_le (by simp)
+  have hloc := hF1.eventually (by simp)
+  have hp : pderiv3 j (nativeWave m F)=ᶠ[𝓝 z] nativeWave m (wavePartial m j F) := by
+    have hP : Continuous (fun w : Vec3 => w 0) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
+    filter_upwards [hP.continuousAt.tendsto.eventually hloc] with w hw
+    exact nativeWave_pderiv m j (hw.differentiableAt (by simp))
+  have heq : pderiv3 i (pderiv3 j (nativeWave m F)) z=
+      pderiv3 i (nativeWave m (wavePartial m j F)) z := by
+    change fderiv ℝ _ _ _=fderiv ℝ _ _ _
+    rw [hp.fderiv_eq]
+  rw [heq]
+  exact nativeWave_pderiv m i ((wavePartial_smooth m j hF).differentiableAt (by simp))
+
+/-- Exact radial ordinary differential expression of the original frozen
+operator on integer Fourier mode (m). -/
+def radialOperator (M : DegenerateHorizonModelOpData) (m : Fin 2 → ℤ)
+    (F : ℝ → ℂ) (r : ℝ) : ℂ :=
+  (M.a r*r^2:ℝ)*(deriv (deriv F) r)+
+    2*Complex.I*(((M.Ω₁+r*M.b₁ r)*(m 0:ℝ)+(M.Ω₂+r*M.b₂ r)*(m 1:ℝ)):ℝ)*deriv F r+
+    (M.c₀ r*r:ℝ)*deriv F r-
+    (∑ i : Fin 2, ∑ j : Fin 2, (M.γInv r i j*(m i:ℝ)*(m j:ℝ):ℝ))*F r
+
+theorem nativeWave_applyP0 (M : DegenerateHorizonModelOpData) (m : Fin 2 → ℤ)
+    {F : ℝ → ℂ} {z : Vec3} (hF : ContDiffAt ℝ (⊤ : ℕ∞) F (z 0)) :
+    M.applyP0 (nativeWave m F) z=nativeWave m (radialOperator M m F) z := by
+  unfold DegenerateHorizonModelOpData.applyP0
+  simp only [Fin.sum_univ_two,Fin.isValue]
+  rw [nativeWave_pderiv2 m 0 0 hF,nativeWave_pderiv2 m 1 0 hF,
+    nativeWave_pderiv2 m 2 0 hF,
+    nativeWave_pderiv2 m (0:Fin 2).succ (0:Fin 2).succ hF,
+    nativeWave_pderiv2 m (0:Fin 2).succ (1:Fin 2).succ hF,
+    nativeWave_pderiv2 m (1:Fin 2).succ (0:Fin 2).succ hF,
+    nativeWave_pderiv2 m (1:Fin 2).succ (1:Fin 2).succ hF,
+    nativeWave_pderiv m 0 (hF.differentiableAt (by simp))]
+  simp only [show (0:Fin 2).succ=(1:Fin 3) by decide,show (1:Fin 2).succ=(2:Fin 3) by decide,
+    wavePartial_zero,wavePartial_one,wavePartial_two]
+  simp [radialOperator,nativeWave,Fin.sum_univ_two,pow_two,Complex.mul_re,Complex.mul_im,Complex.add_re,
+    Complex.add_im,Complex.sub_re,Complex.sub_im]
+  ring
+
+namespace NativeExactMode
+
+variable {M : DegenerateHorizonModelOpData} {m : Fin 2 → ℤ} {a b A : ℝ}
+
+def radial (F : NativeExactMode M m a b A) (r : ℝ) : ℂ := F.f (-Real.log r)
+
+def wave (F : NativeExactMode M m a b A) : Vec3 → ℝ := nativeWave m F.radial
+
+theorem wave_periodic (F : NativeExactMode M m a b A) : IsPeriodicT2_3 F.wave :=
+  nativeWave_periodic m F.radial
+
+theorem radial_smooth (F : NativeExactMode M m a b A) {r : ℝ}
+    (hr : 0<r) (ht : -Real.log r∈Ioo a b) :
+    ContDiffAt ℝ (⊤ : ℕ∞) F.radial r :=
+  (F.smooth_f.contDiffAt (isOpen_Ioo.mem_nhds ht)).comp r
+    ((Real.contDiffAt_log.mpr hr.ne').neg)
+
+theorem wave_smooth (F : NativeExactMode M m a b A) {z : Vec3}
+    (hr : 0<z 0) (ht : -Real.log (z 0)∈Ioo a b) :
+    ContDiffAt ℝ (⊤ : ℕ∞) F.wave z :=
+  nativeWave_contDiffAt m (F.radial_smooth hr ht)
+
+theorem radial_deriv (F : NativeExactMode M m a b A) {r : ℝ} (hr : 0<r) :
+    deriv F.radial r= -(deriv F.f (-Real.log r))/(r:ℂ) := by
+  have hl := (Real.hasDerivAt_log hr.ne').neg
+  have h := (F.df (-Real.log r)).scomp r hl
+  change HasDerivAt F.radial _ r at h
+  rw [h.deriv,(F.df (-Real.log r)).deriv]
+  simp [Algebra.smul_def,div_eq_mul_inv]
+  ring
+
+theorem radial_second (F : NativeExactMode M m a b A) {r : ℝ}
+    (hr : 0<r) (ht : -Real.log r∈Ioo a b) :
+    deriv (deriv F.radial) r =
+      (deriv (deriv F.f) (-Real.log r)+deriv F.f (-Real.log r))/(r:ℂ)^2 := by
+  let t := -Real.log r
+  have hl := (Real.hasDerivAt_log hr.ne').neg
+  have hd : HasDerivAt (deriv F.f) (deriv (deriv F.f) t) t := by
+    have h := F.ode t ht
+    rw [h.deriv]; exact h
+  have hcomp := hd.scomp r hl
+  have hrC : (r:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  have hinv := (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt r (hasDerivAt_id r)).inv hrC
+  have h := (hcomp.neg.mul hinv)
+  have heq : (fun s => -(deriv F.f (-Real.log s))*(s:ℂ)⁻¹)=ᶠ[𝓝 r] deriv F.radial := by
+    filter_upwards [lt_mem_nhds hr] with s hs
+    rw [F.radial_deriv hs,div_eq_mul_inv]
+  change HasDerivAt (fun s => -(deriv F.f (-Real.log s))*(s:ℂ)⁻¹) _ r at h
+  have h' := h.congr_of_eventuallyEq heq.symm
+  rw [h'.deriv]
+  simp [Algebra.smul_def,t]
+  field_simp [hrC]
+
+theorem radialOperator_zero (F : NativeExactMode M m a b A) {r : ℝ}
+    (hr : 0<r) (ha : M.a r≠0) (ht : -Real.log r∈Ioo a b) :
+    radialOperator M m F.radial r=0 := by
+  let t := -Real.log r
+  have he1 : Real.exp (-t)=r := by dsimp [t]; rw [neg_neg,Real.exp_log hr]
+  have he2 : Real.exp t=1/r := by dsimp [t]; rw [Real.exp_neg,Real.exp_log hr,one_div]
+  have hODE := (F.ode t ht).deriv
+  unfold nativeRadialDrift DegenerateHorizonModelOpData.cylDrift
+    DegenerateHorizonModelOpData.cylQuad at hODE
+  rw [he1,he2] at hODE
+  unfold radialOperator
+  rw [F.radial_second hr ht,F.radial_deriv hr]
+  change _=0
+  rw [show -Real.log r=t from rfl, hODE]
+  simp only [radial,t,Fin.sum_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Complex.ofReal_add,Complex.ofReal_sub,Complex.ofReal_mul,Complex.ofReal_div,
+    Complex.ofReal_pow,Complex.ofReal_intCast,Complex.ofReal_one]
+  have hrC : (r:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  have haC : (M.a r:ℂ)≠0 := Complex.ofReal_ne_zero.mpr ha
+  field_simp [hrC,haC]
+  ring
+
+theorem wave_solves (F : NativeExactMode M m a b A) {z : Vec3} (hr : 0<z 0)
+    (ha : M.a (z 0)≠0) (ht : -Real.log (z 0)∈Ioo a b) :
+    M.applyP0 F.wave z=0 := by
+  rw [wave,nativeWave_applyP0 M m (F.radial_smooth hr ht)]
+  simp [nativeWave,F.radialOperator_zero hr ha ht]
+
+end NativeExactMode
 
 end BackwardRiccati
 
