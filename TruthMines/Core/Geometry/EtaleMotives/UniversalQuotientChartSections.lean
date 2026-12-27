@@ -5,6 +5,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.PolarizedQuotientCharts
 public import TruthMines.Core.Geometry.EtaleMotives.ComposedModuleSectionPullback
 
 /-! # Sections of a universal quotient in its actual projective chart -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
