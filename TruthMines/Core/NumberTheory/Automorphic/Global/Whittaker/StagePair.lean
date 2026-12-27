@@ -265,63 +265,6 @@ theorem whittakerPairStage_diag_enorm (r : ℕ) (φ : AdelicGL n K→ℂ) (w : G
   unfold whittakerPairStage whittakerPairStageDiagonal whittakerPairStageDiagonalReal
   simp [pow_two]
 
-theorem whittakerPairStageDiagonal_average_split (h : r+1<n)
-    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
-    {w : G→ℂ} (hwc : Continuous w)
-    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g)
-    (g : G) :
-    (∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
-        whittakerPairStageDiagonal (r+2) φ w (u.val*g)
-        ∂radicalNormOneHaar (afterColumns n (r+1))) =
-      ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-        whittakerPairStageDiagonal (r+1) φ w
-          (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g) := by
-  let p:=afterColumns n (r+1)
-  let U:=(radicalNormOne (K:=K) p).range
-  let e:=radicalNormOneEquiv (K:=K) p
-  let z (u : U):=whittakerPairStageDiagonalReal (r+2) φ w (u.val*g)
-  let Q:=Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K
-  let t (c : Q):=whittakerPairStageDiagonalReal (r+1) φ w
-      (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)
-  have hAvg := whittakerPairStage_average_split (w:=fun x=>(‖w x‖:ℂ))
-    h hφ hφ.continuous hφ.left_invariant
-    (Complex.continuous_ofReal.comp hwc.norm) (fun u hu x=>by rw [hw u hu x]) g
-  simp_rw [whittakerPairStage_diag_cast] at hAvg
-  change (∫ u in radicalNormOneDomain p,(z u:ℂ) ∂radicalNormOneHaar p)=
-    ∑' c : Q,(t c:ℂ) at hAvg
-  obtain ⟨D,hD,hDC⟩:=PatternUnipotent.fundamentalDomain_subset_compact (K:=K) p
-  have hCD : IsCompact (e '' D) := hD.image e.continuous
-  have hsub : radicalNormOneDomain p⊆e '' D := Set.image_mono hDC
-  have hz : Continuous z :=
-    (continuous_whittakerPairStageDiagonalReal (r+2) hφ.continuous hwc).comp
-      (continuous_subtype_val.mul continuous_const)
-  have hzInt : IntegrableOn z (radicalNormOneDomain p) (radicalNormOneHaar p) :=
-    (hz.continuousOn.integrableOn_compact hCD).mono_set hsub
-  have hwrep (c : Q) : w (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)=w g :=
-    hw _ (rationalLeadingNormOne_mem_mirabolic h c.out⁻¹) g
-  have htSum : Summable t := by
-    have hs := (columnWhittakerPeriod_mirabolic_parseval_group h hφ hφ.continuous
-      hφ.left_invariant g.val).1
-    apply (hs.mul_right ‖w g‖).congr
-    intro c
-    dsimp only [t,whittakerPairStageDiagonalReal]
-    rw [hwrep,columnRationalMover_eq_leadingNormOne h,pow_two]
-    rfl
-  have hReal : (∫ u in radicalNormOneDomain p,z u ∂radicalNormOneHaar p)=∑' c : Q,t c := by
-    apply Complex.ofReal_injective
-    calc
-      _ = ∫ u in radicalNormOneDomain p,(z u:ℂ) ∂radicalNormOneHaar p :=
-        integral_complex_ofReal.symm
-      _ = ∑' c : Q,(t c:ℂ) := hAvg
-      _ = _ := (Complex.ofReal_tsum t).symm
-  change (∫⁻ u in radicalNormOneDomain p,ENNReal.ofReal (z u) ∂radicalNormOneHaar p)=
-    ∑' c : Q,ENNReal.ofReal (t c)
-  rw [←ofReal_integral_eq_lintegral_ofReal hzInt
-    (.of_forall (fun _=>whittakerPairStageDiagonalReal_nonneg _ _ _ _)),
-    hReal,ENNReal.ofReal_tsum_of_nonneg (fun _=>whittakerPairStageDiagonalReal_nonneg _ _ _ _) htSum]
-
-
-
 /-- Nonnegative compact-radical averaging before deleting the zero
 frequency, valid for any continuous rationally invariant form. -/
 theorem whittakerPairStageDiagonal_average_column (h : r+1<n)
@@ -379,6 +322,35 @@ theorem whittakerPairStageDiagonal_average_column (h : r+1<n)
   simp_rw [zB,ENNReal.ofReal_pow (norm_nonneg _),ofReal_norm]
   rfl
 
+private theorem whittakerPairStageDiagonal_rational_eval (h : r+1<n)
+    (φ : AdelicGL n K→ℂ) (w : G→ℂ)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g)
+    (g : G) (c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K) :
+    whittakerPairStageDiagonal (r+1) φ w
+        (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)=
+      ‖columnWhittakerPeriod (r+1) φ (columnRationalMover h c.out⁻¹*g.val)‖ₑ^2*‖w g‖ₑ := by
+  unfold whittakerPairStageDiagonal whittakerPairStageDiagonalReal
+  rw [hw _ (rationalLeadingNormOne_mem_mirabolic h c.out⁻¹) g,
+    columnRationalMover_eq_leadingNormOne h,ENNReal.ofReal_mul (sq_nonneg _),
+    ENNReal.ofReal_pow (norm_nonneg _),ofReal_norm,ofReal_norm]
+  rfl
+
+theorem whittakerPairStageDiagonal_average_split (h : r+1<n)
+    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g)
+    (g : G) :
+    (∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
+        whittakerPairStageDiagonal (r+2) φ w (u.val*g)
+        ∂radicalNormOneHaar (afterColumns n (r+1))) =
+      ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+        whittakerPairStageDiagonal (r+1) φ w
+          (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g) := by
+  rw [whittakerPairStageDiagonal_average_column h hφ.continuous hφ.left_invariant hwc hw]
+  simp_rw [whittakerPairStageDiagonal_rational_eval h φ w hw g]
+  rw [ENNReal.tsum_mul_right,
+    columnWhittakerPeriod_mirabolic_diagonal_parseval_group h hφ g.val]
+
 /-- The zero coefficient may remain for a noncuspidal second form.
 Discarding its nonnegative square gives the needed unconditional
 Bessel bound, without changing the desired mixed unfolding theorem. -/
@@ -393,70 +365,24 @@ theorem whittakerPairStageDiagonal_average_bessel (h : r+1<n)
       ∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
         whittakerPairStageDiagonal (r+2) φ w (u.val*g)
           ∂radicalNormOneHaar (afterColumns n (r+1)) := by
-  have he (c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K) :
-      whittakerPairStageDiagonal (r+1) φ w
-          (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)=
-        ‖columnWhittakerPeriod (r+1) φ (columnRationalMover h c.out⁻¹*g.val)‖ₑ^2*‖w g‖ₑ := by
-    unfold whittakerPairStageDiagonal whittakerPairStageDiagonalReal
-    rw [hw _ (rationalLeadingNormOne_mem_mirabolic h c.out⁻¹) g,
-      columnRationalMover_eq_leadingNormOne h,ENNReal.ofReal_mul (sq_nonneg _),
-      ENNReal.ofReal_pow (norm_nonneg _),ofReal_norm,ofReal_norm]
-    rfl
-  simp_rw [he]
+  simp_rw [whittakerPairStageDiagonal_rational_eval h φ w hw g]
   rw [ENNReal.tsum_mul_right,whittakerPairStageDiagonal_average_column h hφc hφ hwc hw]
   exact mul_le_mul_left (columnWhittakerPeriod_mirabolic_bessel_group h hφc hφ g.val) _
 
-/-- One exact nonnegative diagonal unfolding step. The identity supplies
-finite integrability at the smaller stage, not an assumed convergence
-condition on its Whittaker coefficients. -/
-theorem whittakerPairStageDiagonal_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
-    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
-    {w : G→ℂ} (hwc : Continuous w)
-    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
-    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
-        whittakerPairStageDiagonal (r+1) φ w g ∂μ)=
-      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
-        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
-  let h₁:=Nat.le_of_lt h
-  let h₂:=Nat.succ_le_of_lt h
-  let F₁:=whittakerPairStageDiagonal (r+1) φ w
-  let F₂:=whittakerPairStageDiagonal (r+2) φ w
-  have hF₁ : Measurable F₁ :=
-    (continuous_whittakerPairStageDiagonalReal (r+1) hφ.continuous hwc).measurable.ennreal_ofReal
-  have hF₂ : Measurable F₂ :=
-    (continuous_whittakerPairStageDiagonalReal (r+2) hφ.continuous hwc).measurable.ennreal_ofReal
-  have hInv₁ (j : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (j.val*g)=F₁ g := by
-    simp only [F₁,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₁ hφ.left_invariant hφ.left_invariant hw]
-  have hInv₂ (j : tailLeviNormOneTop (K:=K) h₁) g : F₂ (j.val*g)=F₂ g := by
-    let j' : rationalWhittakerNormOne (K:=K) h₂ :=
-      ⟨j.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ j.property⟩
-    change F₂ (j'.val*g)=F₂ g
-    simp only [F₂,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₂ hφ.left_invariant hφ.left_invariant hw]
-  calc
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
-      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
-          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
-      apply lintegral_congr
-      intro g
-      exact (whittakerPairStageDiagonal_average_split h hφ hwc hw g).symm
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
-      stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
-    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
-
-/-- A noncuspidal diagonal may have a zero Fourier mode; the
-nonnegative Bessel bound still propagates finite integrals. -/
-theorem whittakerPairStageDiagonal_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+private theorem whittakerPairStageDiagonal_fold (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
     {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
     {w : G→ℂ} (hwc : Continuous w)
     (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
     (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
-        whittakerPairStageDiagonal (r+1) φ w g ∂μ)≤
+        whittakerPairStageDiagonal (r+1) φ w g ∂μ)=
+      (∫⁻ g in exactDomain (tailLeviNormOneTop (K:=K) (Nat.le_of_lt h)),
+        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+          whittakerPairStageDiagonal (r+1) φ w
+            (rationalLeadingNormOne (Nat.le_of_lt h) q.out⁻¹*g) ∂μ) ∧
+    (∫⁻ g in exactDomain (tailLeviNormOneTop (K:=K) (Nat.le_of_lt h)),
+        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),
+          whittakerPairStageDiagonal (r+2) φ w (u.val*g)
+            ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ)=
       ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
         whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
   let h₁:=Nat.le_of_lt h
@@ -476,20 +402,45 @@ theorem whittakerPairStageDiagonal_step_le (h : r+1<n) (μ : Measure G) [μ.IsHa
     change F₂ (j'.val*g)=F₂ g
     simp only [F₂,←whittakerPairStage_diag_enorm,
       whittakerPairStage_rational_invariant h₂ hφ hφ hw]
+  refine ⟨stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁,?_⟩
   calc
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
-      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
-    _ ≤ ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
-          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
-      apply lintegral_mono
-      intro g
-      exact whittakerPairStageDiagonal_average_bessel h hφc hφ hwc hw g
     _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
       stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
     _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
+
+/-- One exact nonnegative diagonal unfolding step. The identity supplies
+finite integrability at the smaller stage, not an assumed convergence
+condition on its Whittaker coefficients. -/
+theorem whittakerPairStageDiagonal_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        whittakerPairStageDiagonal (r+1) φ w g ∂μ)=
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
+  obtain ⟨hleft,hright⟩ :=
+    whittakerPairStageDiagonal_fold h μ hφ.continuous hφ.left_invariant hwc hw
+  rw [hleft,←hright]
+  apply lintegral_congr
+  intro g
+  exact (whittakerPairStageDiagonal_average_split h hφ hwc hw g).symm
+
+/-- A noncuspidal diagonal may have a zero Fourier mode; the
+nonnegative Bessel bound still propagates finite integrals. -/
+theorem whittakerPairStageDiagonal_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+    {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        whittakerPairStageDiagonal (r+1) φ w g ∂μ)≤
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
+  obtain ⟨hleft,hright⟩ := whittakerPairStageDiagonal_fold h μ hφc hφ hwc hw
+  rw [hleft,←hright]
+  apply lintegral_mono
+  intro g
+  exact whittakerPairStageDiagonal_average_bessel h hφc hφ hwc hw g
 
 /-- A mixed pair is controlled by the two genuine diagonal majorants. -/
 theorem whittakerPairStage_enorm_le_diagonal (r : ℕ) (φ ψ : AdelicGL n K→ℂ)

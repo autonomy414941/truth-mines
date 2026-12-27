@@ -821,6 +821,33 @@ theorem continuous_rowScaleRight_normOne_prod (x : Fin n→Adele K) :
   change Continuous ((fun q : AdelicGL n K×Idele K=>rowScaleRight q.2 q.1 x) ∘ f)
   exact hh.comp hf
 
+private theorem continuous_of_mem_schwartzBruhat {K : Type*} [Field K] [NumberField K]
+    {m : ℕ} {Φ : (Fin m → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin m) K) :
+    Continuous Φ := by
+  induction hΦ using Submodule.span_induction with
+  | mem _ hf => obtain ⟨T, rfl⟩ := hf; exact T.continuous
+  | zero => exact continuous_zero
+  | add _ _ _ _ ha hb => exact ha.add hb
+  | smul c _ _ ha => exact continuous_const.mul ha
+
+private theorem continuous_mirabolicWeightedPair {m : ℕ}
+    {μ : Measure (normOneGL m K)} [μ.IsHaarMeasure] (ω : CFT.Hecke K)
+    (φ₁ φ₂ : GlobalRapidInput μ) {Φ : (Fin m→Adele K)→ℂ} (hΦ : Continuous Φ)
+    (x : Fin m→Adele K) (s : ℂ) :
+    Continuous (fun p : normOneGL m K × Idele K =>
+      (φ₁.toFun p.1.val * starRingEnd ℂ (φ₂.toFun p.1.val)) *
+        Φ (rowScaleRight p.2 p.1.val x) *
+        ((ω p.2 : ℂ) * (Idele.moduleCharacter p.2 : ℂ) ^ ((m : ℂ) * s))) := by
+  have hφ : Continuous (fun p : normOneGL m K × Idele K=>
+      φ₁.toFun p.1.val*starRingEnd ℂ (φ₂.toFun p.1.val)) :=
+    (φ₁.continuous_on_norm_one.comp continuous_fst).mul
+      (continuous_star.comp (φ₂.continuous_on_norm_one.comp continuous_fst))
+  have hrow := continuous_rowScaleRight_normOne_prod (n:=m) (K:=K) x
+  have htw : Continuous (fun p : normOneGL m K×Idele K=>
+      (ω p.2:ℂ)*(Idele.moduleCharacter p.2:ℂ)^((m:ℂ)*s)) :=
+    (ω.continuous_zetaTwist ((m : ℂ) * s)).comp continuous_snd
+  exact (hφ.mul (hΦ.comp hrow)).mul htw
+
 set_option maxHeartbeats 500000 in
 /-- Absolute weighted mirabolic convergence on the true rational
 mirabolic domain and idele class measure in the existing half-plane. -/
@@ -846,24 +873,9 @@ theorem lintegral_mirabolicDomain_weighted_lt_top
   let : MeasurableSpace C := ⊤
   have : DiscreteMeasurableSpace C := ⟨fun _ => trivial⟩
   have : Countable C := countable_gl_quotient N K _
-  have hΦ_cont : Continuous Φ := by
-    induction hΦ using Submodule.span_induction with
-    | mem _ hf => obtain ⟨T, rfl⟩ := hf; exact T.continuous
-    | zero => exact continuous_zero
-    | add _ _ _ _ ha hb => exact ha.add hb
-    | smul c _ _ ha => exact continuous_const.mul ha
-  have hF_cont_base : Continuous (fun p : normOneGL N K × Idele K => F p.1 p.2) := by
-    have hφ : Continuous (fun p : normOneGL N K × Idele K =>
-        φ₁.toFun p.1.val*starRingEnd ℂ (φ₂.toFun p.1.val)) :=
-      (φ₁.continuous_on_norm_one.comp continuous_fst).mul
-        (continuous_star.comp (φ₂.continuous_on_norm_one.comp continuous_fst))
-    have hrow : Continuous (fun p : normOneGL N K × Idele K =>
-        rowScaleRight p.2 p.1.val e₀) :=
-      continuous_rowScaleRight_normOne_prod e₀
-    have htw : Continuous (fun p : normOneGL N K×Idele K=>
-        (ω p.2:ℂ)*(Idele.moduleCharacter p.2:ℂ)^((N:ℂ)*s)) :=
-      (ω.continuous_zetaTwist ((N : ℂ) * s)).comp continuous_snd
-    exact (hφ.mul (hΦ_cont.comp hrow)).mul htw
+  have hΦ_cont : Continuous Φ := continuous_of_mem_schwartzBruhat hΦ
+  have hF_cont_base : Continuous (fun p : normOneGL N K × Idele K => F p.1 p.2) :=
+    continuous_mirabolicWeightedPair (m:=N) ω φ₁ φ₂ hΦ_cont e₀ s
   have hF_meas : ∀ c : C, Measurable (fun p : normOneGL N K × Idele K =>
       F (rationalNormOneGL N K c.out⁻¹ * p.1) p.2) := by
     intro c
@@ -992,39 +1004,12 @@ theorem globalRankinSelberg_mirabolic_unfolding
   have hs1 : 1 < s.re := by linarith
   have hs_ne : ω = 1 → s ≠ 0 ∧ s ≠ 1 := by
     intro _; constructor <;> rintro rfl <;> norm_num at hs1
-  have hΦ_cont : Continuous Φ := by
-    induction hΦ using Submodule.span_induction with
-    | mem _ hf =>
-      obtain ⟨T, rfl⟩ := hf
-      exact T.continuous
-    | zero => exact continuous_zero
-    | add _ _ _ _ hf hg => exact hf.add hg
-    | smul a _ _ hf => exact continuous_const.mul hf
+  have hΦ_cont : Continuous Φ := continuous_of_mem_schwartzBruhat hΦ
+  have hF_cont_base : Continuous (fun p : normOneGL N K × Idele K => F p.1 p.2) :=
+    continuous_mirabolicWeightedPair (m:=N) ω φ₁ φ₂ hΦ_cont e₀ s
   have hF_meas (c : C) : Measurable (Function.uncurry fun (g : normOneGL N K) (t : Idele K) =>
-      F (rationalNormOneGL N K c.out⁻¹ * g) t) := by
-    have hφ : Measurable (fun p : normOneGL N K × Idele K =>
-        φ₁.toFun (rationalNormOneGL N K c.out⁻¹ * p.1).val *
-          starRingEnd ℂ (φ₂.toFun (rationalNormOneGL N K c.out⁻¹ * p.1).val)) :=
-      ((φ₁.continuous_on_norm_one.comp (continuous_const.mul continuous_fst)).mul
-        (continuous_star.comp (φ₂.continuous_on_norm_one.comp (continuous_const.mul continuous_fst)))).measurable
-    have hrow_cont : Continuous (fun p : normOneGL N K × Idele K =>
-        rowScaleRight p.2 (rationalNormOneGL N K c.out⁻¹ * p.1).val e₀) := by
-      refine continuous_pi fun j => ?_
-      change Continuous (fun p : normOneGL N K × Idele K =>
-        Idele.toAdele p.2 * (e₀ ᵥ* (rationalNormOneGL N K c.out⁻¹ * p.1).val.val) j)
-      refine (Idele.continuous_toAdele.comp continuous_snd).mul ?_
-      have hM : Continuous (fun p : normOneGL N K × Idele K =>
-          ((rationalNormOneGL N K c.out⁻¹ * p.1).val.val : Matrix (Fin N) (Fin N) (Adele K))) :=
-        (Units.continuous_val (M := Matrix (Fin N) (Fin N) (Adele K))).comp
-          (continuous_subtype_val.comp (continuous_const.mul continuous_fst))
-      change Continuous (fun p : normOneGL N K × Idele K =>
-        ∑ i : Fin N, e₀ i * (rationalNormOneGL N K c.out⁻¹ * p.1).val.val i j)
-      exact continuous_finsetSum _ fun i _ =>
-        continuous_const.mul ((continuous_apply j).comp ((continuous_apply i).comp hM))
-    have htwist : Measurable (fun p : normOneGL N K × Idele K =>
-        (ω p.2 : ℂ) * (Idele.moduleCharacter p.2 : ℂ) ^ ((N : ℂ) * s)) :=
-      (ω.continuous_zetaTwist ((N : ℂ) * s)).measurable.comp measurable_snd
-    exact (hφ.mul (hΦ_cont.comp hrow_cont).measurable).mul htwist
+      F (rationalNormOneGL N K c.out⁻¹ * g) t) :=
+    (hF_cont_base.comp ((continuous_const.mul continuous_fst).prodMk continuous_snd)).measurable
   have hF_norm_eq (g : normOneGL N K) (t : Idele K) (c : C) :
       ‖F (rationalNormOneGL N K c.out⁻¹ * g) t‖ₑ =
       ‖(φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) *
@@ -1181,17 +1166,9 @@ theorem globalRankinSelberg_mirabolic_unfolding
   rw [hswap_c]
   have hInt_dom : IntegrableOn (fun g : normOneGL N K => F g t) (mirabolicDomain n K) μ := by
     have hmeas_g : Measurable (fun g : normOneGL N K => F g t) := by
-      have hφ : Continuous (fun g : normOneGL N K =>
-          φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) :=
-        φ₁.continuous_on_norm_one.mul (continuous_star.comp φ₂.continuous_on_norm_one)
-      have hrow : Continuous (fun g : normOneGL N K => rowScaleRight t g.val e₀) := by
-        refine continuous_pi fun j => continuous_const.mul ?_
-        have hM : Continuous (fun g : normOneGL N K => (g.val.val : Matrix (Fin N) (Fin N) (Adele K))) :=
-          (Units.continuous_val (M := Matrix (Fin N) (Fin N) (Adele K))).comp continuous_subtype_val
-        change Continuous (fun g : normOneGL N K => ∑ i : Fin N, e₀ i * g.val.val i j)
-        exact continuous_finsetSum _ fun i _ =>
-          continuous_const.mul ((continuous_apply j).comp ((continuous_apply i).comp hM))
-      exact (hφ.mul (hΦ_cont.comp hrow)).measurable.mul measurable_const
+      let j : normOneGL N K→normOneGL N K×Idele K := fun g=>(g,t)
+      have hj : Measurable j := measurable_id.prodMk measurable_const
+      exact hF_cont_base.measurable.comp hj
     refine ⟨hmeas_g.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_enorm, lintegral_mirabolicDomain_eq_tsum μ hmeas_g.enorm]
     have hmeas_Ft : Measurable (fun p : normOneGL N K × C =>
@@ -2117,24 +2094,14 @@ private theorem eq_of_diag_mul_mem_exactDomain
       exact hv.symm)
   exact (eq_of_inv_mul_eq_one hαβ).symm
 
-private theorem continuous_of_mem_schwartzBruhat {K : Type*} [Field K] [NumberField K]
-    {m : ℕ} {Φ : (Fin m → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin m) K) :
-    Continuous Φ := by
-  induction hΦ using Submodule.span_induction with
-  | mem _ hf => obtain ⟨T, rfl⟩ := hf; exact T.continuous
-  | zero => exact continuous_zero
-  | add _ _ _ _ ha hb => exact ha.add hb
-  | smul c _ _ ha => exact continuous_const.mul ha
-
 private theorem continuous_rowScaleRight2 (t : Idele K) (e₀ : Fin 2 → Adele K) :
     Continuous (fun g : normOneGL 2 K => rowScaleRight t g.val e₀) := by
-  refine continuous_pi fun j => continuous_const.mul ?_
-  have hM : Continuous (fun g : normOneGL 2 K =>
-      (g.val.val : Matrix (Fin 2) (Fin 2) (Adele K))) :=
-    (Units.continuous_val (M := Matrix (Fin 2) (Fin 2) (Adele K))).comp continuous_subtype_val
-  change Continuous (fun g : normOneGL 2 K => ∑ i : Fin 2, e₀ i * g.val.val i j)
-  exact continuous_finsetSum _ fun i _ =>
-    continuous_const.mul ((continuous_apply j).comp ((continuous_apply i).comp hM))
+  let j : normOneGL 2 K→normOneGL 2 K×Idele K := fun g=>(g,t)
+  have hj : Continuous j := continuous_id.prodMk continuous_const
+  have hrow : Continuous (fun p : normOneGL 2 K×Idele K=>
+      rowScaleRight p.2 p.1.val e₀) :=
+    continuous_rowScaleRight_normOne_prod (n:=2) (K:=K) e₀
+  simpa only [Function.comp_def,j] using hrow.comp hj
 
 private theorem adelicUnipotent2NormOne_eq_upperUnipotent2 (v : adelicUnipotent2NormOne K) :
     v.val.val = (upperUnipotent2 (v.val.val.val 0 1)).val := by
