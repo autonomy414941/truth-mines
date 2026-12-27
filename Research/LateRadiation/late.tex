@@ -1,0 +1,1060 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Late radiation at an asymptotically extremal horizon},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\K}{\mathcal K}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\Scri}{\mathscr I^+}
+\newcommand{\eh}{\mathcal H}
+\newcommand{\ch}{\mathcal C}
+\newcommand{\Om}{\Omega}
+\newcommand{\tfh}{\operatorname{tf}_h}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\qS}{g_{\Sph}}
+\newcommand{\nablaG}{\nabla^{g}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1em}
+{\sffamily\bfseries\LARGE\color{ink} Late radiation at an asymptotically\\[2pt]
+extremal horizon\par}
+\smallskip
+{\sffamily\large\color{accent} A test of a proposed route from area growth to blueshift\par}
+\medskip
+
+A strictly positive shear flux focuses a fixed null congruence. Can it
+alone force a permanent positive surface gravity on the far side of a
+black hole? Even an area increase and continued radiation arbitrarily
+late allow a different outcome. We give a construction using local vacuum
+solutions, finite Cauchy stability and the spacelike matching theorem in
+the companion paper \cite{neck}. The perturbations will be deliberately
+very small at late times. They retain a smooth future exit of the maximal
+development. The issue here is the sufficiency of a proposed criterion,
+leaving the generic statement open.
+
+\begin{thm}\label{th:late}
+There are smooth complete one-ended asymptotically flat vacuum data in
+three space dimensions, with the all-order symbol bounds, having the
+following properties.
+\begin{enumerate}
+\item Relative to the given end the maximal globally hyperbolic development
+has a smooth future event horizon from an initial cut onwards. Its generators
+are future affine complete. On each of an unbounded sequence of disjoint
+finite time intervals \emph{every} generator has positive integrated squared
+shear. No late tail of the horizon is stationary. There is no nonzero
+Killing field on a connected neighbourhood of any such entire tail.
+\item There is a smooth future extension on an open patch with unbounded
+initial pasts, also an extension in $\W$. No equation is required on the
+other side. In an interior double-null chart from the event horizon to
+the exit, write
+\[
+             g=-2a\,du\,dv+\gamma_{AB}(d\theta^A-b^Adu)
+                                   (d\theta^B-b^Bdu).
+\]
+Here $v$ is an advanced time normalized by the limiting mass-one Kerr
+end, $u=0$ on the event horizon, and the exit is at $v=\infty$.
+On compact positive $u$ intervals in the patch,
+\begin{equation}\label{eq:rates}
+ a\asymp v^{-2},\qquad k:=-\partial_v\log a
+                  =\frac2v+O\big(v^{-2}\log v\big).
+\end{equation}
+The area densities have finite positive limits in regular transported
+angular charts. At $u=0$ the rate tends to zero faster than any inverse
+power. The metric in the domain approaches extremal Kerr rapidly in
+the specific regions described below.
+\item The data can converge in the weighted smooth topology to fixed
+data with an exact extremal Kerr end of mass one. In the normalization
+of part 2 the limiting area at late times of every member is $8\pi$.
+Alternatively, by a constant rescaling for each member one can fix the
+initial area at $8\pi$ and have area at least $8\pi+c\epsilon^2$ at
+\emph{all} times after the first pulse, where its squared flux on each
+generator is comparable to $\epsilon^2$ and $\epsilon\downarrow0$.
+In this version the limiting Kerr mass changes by $O(\epsilon^2)$
+and its angular momentum changes too. The rates in \eqref{eq:rates}
+have the same form in physical units.
+\end{enumerate}
+\end{thm}
+
+We do not fix the full pre-pulse data. In particular the expansion on the
+initial horizon cut is positive. We give an additional finite experiment
+in Section~\ref{sec:balance} which keeps the affine intrinsic horizon
+geometry on a pre-pulse interval fixed. The nonzero earlier expansion and
+the freedom to change later waves are important. Neither experiment
+settles a prescribed mass deposit at fixed angular momentum, a lower tail
+condition, or instability under unrestricted perturbations. The trapped
+region geometry of a subextremal interior is not assumed here.
+
+The scattering construction of Dafermos, Holzegel and Rodnianski
+\cite{DHR} concerns dynamical exteriors with rapidly decaying data.
+Czimek \cite{Cz} addresses characteristic matching to an extremal horizon.
+We use neither of those existence theorems. The feature needed here is
+simultaneous control of two different faces, including a smooth exit of
+a complete Cauchy problem in the absence of a final stationary epoch.
+All statements below concern smooth vacuum solutions in the original
+spacetime.
+
+\section{A local pulse through both sides of a horizon}\label{sec:gour}
+
+We first build a solution on both sides of an outgoing null hypersurface.
+One side of this problem has mixed characteristic signs. Ordinary
+well-posedness to the future of two intersecting null hypersurfaces would
+be insufficient. We use analyticity just in the two angular variables.
+We include details because a smooth cutoff in the null direction is
+needed for exact matching.
+
+\subsection{A first-order existence argument}
+
+Use variables $U,V$ near zero, a finite analytic angular atlas, and
+two arrays $Y,Z$ satisfying
+\begin{equation}\label{eq:volterra}
+ Y_V=F(\theta,Y,Z,D_\theta Y,D_\theta Z),\qquad
+ Z_U=G(\theta,Y,Z,D_\theta Y,D_\theta Z).
+\end{equation}
+Let the right sides be analytic and affine in the derivative arguments.
+Give $Y(U,0),Z(0,V)$ smooth in the real variables and uniformly analytic
+in angles, with every real derivative bounded on each smaller complex
+angular patch. Work locally near fixed analytic reference values, in
+the domain of analyticity.
+
+\begin{lem}\label{le:ck}
+On $|U|+|V|<d$ there is a unique local solution in this class. The size
+$d$ on smaller angular patches may be chosen uniformly using only
+the angular analytic bounds and ranges of the undifferentiated input
+arrays. For smooth families of inputs converging with every derivative on
+the angular patches, the solutions converge smoothly on smaller domains.
+\end{lem}
+\begin{proof}
+Use Picard iteration integrating in $V$ and $U$ respectively, starting
+with the supplied arrays extended constantly in the missing direction.
+Shrink the angular charts about a real centre and subtract fixed central
+values of the reference arrays. The Taylor series in the two angle
+differences are majorized componentwise by series in
+$\rho=\xi_1+\xi_2$ with positive coefficients, where the $\xi_i$ stand
+for absolute angle differences. Take a common initial majorant
+$w_0(\rho)$ with small constant term, working on short real intervals
+and with small perturbations of the reference values. Cauchy estimates
+supply the remaining coefficients, for instance a geometric series
+starting in degree one. Replace the analytic coefficient series of
+$F,G$ by absolute majorants, increasing fixed factors to cover all
+components and sums. Use the scalar majorant
+\[
+  w_t=B(\rho,w)+A(\rho,w)w_\rho,\qquad
+  w(0,\rho)=w_0(\rho),\qquad t=|U|+|V|.
+\]
+It is analytic near zero by the classical Cauchy--Kowalevski theorem,
+with nonnegative coefficients by recursion. The radii for the local
+expansions can be fixed before shrinking the real domain. For varying
+input only the stated bounds on its values on the complex patches and
+its staying within the indicated local range are needed.
+
+To make the difference estimate precise define
+\[
+ w^{(0)}=w_0,\quad
+ w^{(j+1)}=w_0+\int_0^t
+     (B(\rho,w^{(j)})+A(\rho,w^{(j)})w^{(j)}_\rho)\,dt' .
+\]
+Use $w^{(j)}-w^{(j-1)}$ as the \emph{full} difference majorant,
+including all its higher powers. Indeed differences of products telescope with this
+bound and each real integration is bounded by integration from $0$ to
+$t$ coefficient by coefficient. The partial sums increase coefficientwise
+to $w$ since the coefficients through degree $j$ stabilize. This proves
+convergence, with angular derivatives on smaller patches. The same
+argument applies directly to systems with smooth real dependence of the
+input, since no real derivative entered. For uniqueness subtract two
+solutions. On smaller angular polydiscs iteration of the linear difference
+bound costs at most $(Cj/\delta)^j t^j/j!$ for $j$ iterations by the Cauchy
+estimate with angular radius loss $\delta/j$ at each step. The constant
+also bounds the zero order terms. This tends to zero for $t$ sufficiently
+small relative to $\delta$. Restarting gives local uniqueness on overlaps.
+
+Here are details of smoothness in both real directions. The equations
+give the indicated partial derivatives directly. For the missing $U$
+derivative of $Y$, the $U$ derivative of $Z$ is already known. Difference
+quotients of $Y$ in $U$ satisfy a linear integral equation in $V$ with
+first angular derivatives, by the integral mean value formula. The
+coefficients and forcing converge on smaller angular patches. The
+linear iteration bound just given proves convergence of the quotients
+to the differentiated solution. Interchange the directions for $Z_V$.
+At order $j$ all mixed derivatives and the two pure derivatives with
+at least one differentiating direction supplied by the equation are
+already determined from lower orders. The remaining pure derivatives
+solve the same linear systems with known forcing. To use a common domain
+at all orders, work inside an open radius $r_0-C_0(|U|+|V|)$ contained
+in the initial convergence region. On any short integration interval
+of length $h$ the linear bound needs radius loss at most $C_0 h$ with
+$C_0$ fixed by the principal derivative coefficients. The zero order
+coefficients for the highest pure derivatives are also fixed, obtained
+by differentiating the right side once in the array variables. All other
+terms are sources. Subdivide the segment and use a little of the strict
+radius margin for the angular derivatives of the known sources and the
+difference quotients. This works at each finite order on every compact
+subset of that open domain. It also proves smooth dependence in the stated
+convergence sense. Local solutions agree on overlaps by uniqueness.
+\end{proof}
+
+\subsection{The vacuum equations}
+
+Use the metric in Theorem~\ref{th:late} locally with coordinates $U,V$.
+Put $L=\partial_V$, $N=\partial_U+b^A\partial_A$, $E_A=\partial_A$.
+Both null directions are pregeodesic and $g(L,N)=-a$.
+Given an analytic vacuum reference in this gauge, prescribe its data on
+$V=0$ and retain it for $V\ge0$. On $U=0$ prescribe $(a,\gamma)$
+agreeing with the reference for $V$ near and above zero and satisfying
+$\Ric(L,L)=0$ on that surface. Use
+\[
+   Z=(a_V,\gamma_V),\qquad
+   Y=(a,\gamma,b,D_\theta(a,\gamma,b),b_V,a_U,\gamma_U).
+\]
+Use the reference values of $Y$ at $V=0$ and the prescribed $Z$ at $U=0$.
+The equations to solve are
+\[
+                  \Ric_{VA}=0,\qquad \Ric_{AB}=0,\qquad \Ric_{UV}=0 .
+\]
+
+To see the required form, the inverse components apart from
+$\gamma^{AB}$ are $g^{UV}=-1/a$, $g^{VA}=-b^A/a$ and their transposes.
+For the second derivatives use
+\[
+ \tfrac12g^{ij}\big(\partial_{i\mu}g_{j\nu}
+    +\partial_{i\nu}g_{j\mu}-\partial_{\mu\nu}g_{ij}
+    -\partial_{ij}g_{\mu\nu}\big).
+\]
+The block on $(b_{VV},\gamma_{UV},a_{UV})$ is lower triangular with
+diagonal blocks $\gamma/(2a),\,I_3/a,\,-1/a$. There are no other pure
+null or mixed $UV$ second derivatives, and no $D_\theta b_U$.
+The first derivative $b_U$ drops out as well. For example at a fixed
+$U_*$ change angular variables by $(U-U_*)^2$ times a vector independent
+of $V$. At $U_*$ the first coordinate jet is the identity and this
+changes $b_U$ arbitrarily without changing any of the other jets
+entering the equations. The remaining derivatives use only the arrays
+and their first angular derivatives. Use the mixed equations for both
+$Z_U$ and the corresponding components of $Y_V$. The defining identities
+of the arrays propagate by $V$ integration from zero, including
+$\partial_U(a,\gamma)$ because its $V$ derivative is $Z_U$.
+
+Lemma~\ref{le:ck} applies. By uniqueness the solution agrees with the
+reference for $V\ge0$. For completeness let $R$ denote its Ricci tensor.
+Its trace vanishes identically by the solved equations, and its possible
+remaining frame entries are $R_{LL},R_{NA},R_{NN}$. The contracted
+Bianchi identities in order $L,E_A,N$ give a homogeneous transport
+equation for $R_{LL}$ along $N$, then after it vanishes a homogeneous
+system for $R_{NA}$ along $L$, then one for $R_{NN}$ along $L$.
+Indeed the divergence in slot $X$ is
+\[
+ -a^{-1}\big((\nabla_L R)(N,X)+(\nabla_N R)(L,X)\big)
+                 +\gamma^{AB}(\nabla_{E_A}R)(E_B,X).
+\]
+For $X=L$, $\nabla L$ has no $N$ component and $\nabla_L L$ is parallel
+to $L$. For $X=E_A$, $\nabla_L E_A$ has no $N$ component either. These
+facts remove the later unknowns from each equation. The first initial
+value vanishes by the prescribed null constraint. The others vanish on
+$V=0$ by smooth agreement with the reference on one side. This proves
+the full vacuum equations. All constructions use a common finite atlas
+with angle changes independent of $U,V$.
+
+\subsection{Analytic angular data with positive flux}
+
+Use extremal Kerr of unit mass at its future horizon. On the horizon
+let $V$ be the ingoing Kerr coordinate $v_K$ up to translation, and use
+corotating generator labels. The generator
+$K=\partial_{v_K}+\tfrac12\partial_{\phi_K}$ is affine. There is an
+analytic double-null gauge as above with this $V$, $U=0$ the horizon,
+$a=1$ there. To obtain it use the null hypersurfaces generated by the
+other normal to the cuts of the horizon, and the analogous construction
+from the transverse surface through the zero cut. Normalize $U$ on the
+transverse surface so $-\nabla U=K$ at the cut. This persists along the
+horizon by affine parametrization. Transport angular labels on the
+transverse surface and then along the outgoing generators. Analytic
+geodesic flow and the inverse function theorem on the compact cut suffice.
+
+Let $h$ be the fixed cut metric on the horizon. Prescribe $a=1$ and
+\begin{equation}\label{eq:pulse}
+      \gamma=R^2 h\,e^{2B},\quad
+      B=\lambda\sum_{j} f_j(V)T_j(\theta),\quad
+      R''=-\tfrac12 q R,\qquad R(0)=1,\quad R'(0)=0 .
+\end{equation}
+Here $T_j$ are analytic trace-free $h$-selfadjoint endomorphisms spanning
+the trace-free endomorphisms of this kind at each point. Take for example
+the trace-free parts of symmetric products of the three coordinate
+differentials of the standard embedded sphere, raising an index by $h$.
+Use nonconstant smooth bumps $f_j$ with disjoint closed supports in a
+short open interval of $V<0$. Then
+\[
+       q=|\widehat\chi_L|^2
+         =\lambda^2\sum_j(f'_j)^2\tr(T_j^2),\qquad
+       \theta_L=2R'/R .
+\]
+Only one matrix is active at a time. This verifies the null constraint
+and gives $\int q\,dV\asymp\lambda^2$ uniformly on all generators by
+compactness. For sufficiently small $\lambda$ the function $R$ is positive.
+It is analytic in angles on fixed smaller patches, as follows from the
+linear ODE there. One may choose arbitrarily short pulse intervals
+\emph{after} fixing a common local domain, provided the amplitude is
+then small enough to retain the bounds on $Z$ in Lemma~\ref{le:ck}.
+At each fixed duration the resulting metric converges smoothly to the
+reference as $\lambda\to0$.
+
+There is no nonzero Killing field on a connected neighbourhood of this
+pulse together with an open terminal horizon band. In the latter Kerr
+band any Killing field is $\alpha K+\beta\partial_{\phi_K}$ for constants
+$\alpha,\beta$. Indeed the complex Weyl invariant fixes $r,\vartheta$,
+and the remaining Killing equations in Boyer--Lindquist coordinates
+give this span. The mixed radial and polar equations remove dependence
+on those variables, and the constant coefficient two-dimensional
+metrics on the remaining orbits have no common infinitesimal linear
+isotropy as $r$ varies. This last fact follows also by analytic
+continuation of the coefficients to large $r$. The restriction to
+the horizon is therefore $\alpha\partial_V+\beta\partial_\phi$ on the
+whole band, by uniqueness for the Jacobi equation along each generator
+with terminal data (these coordinate fields are variations through
+affine generators). It must preserve the conformal metric with fixed
+$h$-area density. If $\alpha\ne0$, transport from the terminal band
+would make it $h$ everywhere. If $\beta\ne0$ it would be axisymmetric.
+The pulse using the squared first Cartesian coordinate differential
+violates the latter condition, since it vanishes at a point of the
+equator and is nonzero after a quarter rotation. Hence $\alpha=\beta=0$.
+For later use the obstruction persists for nearby metrics and nearby
+null bands, even if the width of the hypothetical Killing neighbourhood
+shrinks to zero. Normalize the value and skew derivative of hypothetical
+Killing fields at one point of the terminal band. Take a subsequential
+limit there and transport along paths in the null band. The result
+satisfies Killing transport, the induced Killing equation and all the
+pointwise identities of infinitesimal invariance of $\nabla^m\mathrm{Riem}$
+at the normalization point. These identities suffice for a local Killing
+germ at that point of the analytic Kerr reference. Indeed move the
+base point and an orthonormal frame smoothly with the prescribed
+initial velocity and skew frame derivative. In the resulting normal
+coordinates every metric Taylor coefficient has zero first variation,
+by the radial Jacobi equation and the curvature identities. The first
+variation is analytic since the reference is analytic, so it vanishes
+near zero. The coordinate variation is the desired Killing field. Thus
+the limiting transport agrees with a Kerr Killing field at the reference
+point, hence on the terminal band. The same Jacobi and symmetry
+argument contradicts normalization. Only a fixed compact piece of
+the null band is used.
+
+\section{Two different null faces}\label{sec:atlas}
+
+We describe the regions and the gauges used in the induction.
+Use ingoing Kerr coordinates $(v_K,r,\vartheta,\phi_K)$ and outgoing
+coordinates $(w_K,r,\vartheta,\psi_K)$, with the normalization
+\[
+ \begin{split}
+ r_*&=r+2\log|r-1|-2/(r-1),\\
+ w_K&=v_K-2r_*,\qquad \psi_K=\phi_K-2\int^r (r'-1)^{-2}dr',\\
+ x&=v_K-r+1,\qquad y=w_K+r-1 .
+ \end{split}
+\]
+Here $x,y$ denote times, with angles understood separately. On $r<1$
+near one,
+\begin{equation}\label{eq:rho}
+ x-y=\rho(r)=4/(1-r)+4\log(1-r)+2,\qquad
+          \rho'(r)=4r/(1-r)^2 .
+\end{equation}
+In the exact background, writing $\Sigma=r^2+\cos^2\vartheta$,
+\[
+ g^{xx}=g^{yy}=-1-2r/\Sigma,\qquad
+ g^{xr}=-g^{yr}=2r/\Sigma,\qquad
+ g^{rr}=(1-r)^2/\Sigma .
+\]
+Both times increase to the future. The ingoing face $r=1$ has finite
+$x$, $y=-\infty$. The outgoing face has finite $y$, $x=+\infty$.
+A future observer crosses the former toward smaller $r$ and the latter
+toward larger $r$.
+
+Fix $N$ large and work on the following region, with small open
+margins at finite cuts.
+\begin{itemize}
+\item On the interior use the entire product $x\ge N$, $y\le -N$ and
+the two-sphere. Its initial part $x=N$ thus runs from
+$r=\rho^{-1}(2N)$ to the ingoing face.
+\item Attach the ingoing face and the exterior $r\ge1$, $x\ge N$ in
+the ingoing chart. Include the outgoing face in the outgoing chart.
+A smooth metric across that face on any compact $y$ interval will be
+used at each finite step. The final metric only needs smooth one-sided
+jets there.
+\end{itemize}
+Use \eqref{eq:rho} and the angular rotation above as fixed chart transitions
+on the interior, even for perturbed metrics. There is no point attached at
+the simultaneous infinite limits. In a finite step the metric is exactly
+Kerr for $x\ge R$, $y\le -R$, including the corresponding exterior for
+$x\ge R$ and the outgoing face for $y\le -R$, for some large $R$.
+It also equals Kerr sufficiently far out in the exterior. Its changes
+are thus confined to compact pieces of the two charts, up to the faces.
+Those with $x$ bounded use the ingoing chart and those with $y$ bounded
+use the outgoing chart.
+
+\subsection{Maintaining the two times}
+
+We require $x$ temporal throughout the original side and $y$ temporal
+on the interior. On that interior require, with fixed positive constants,
+\begin{equation}\label{eq:uniform}
+ -g^{xx},-g^{yy},g^{xr},-g^{yr},
+                         \frac{g^{rr}}{(1-r)^2}\ \in[c,C].
+\end{equation}
+Use also the $x,r$ bounds near the ingoing face on the exterior side.
+These conditions hold strictly with room in Kerr. They are not just
+open conditions in arbitrary coordinates through a face. We give the
+finite-interval adjustment needed for them.
+
+On a compact ingoing band propagate a null section backwards from an
+unchanged late Kerr cut. On a compact outgoing band propagate forwards
+from an unchanged early Kerr cut. These are ordinary null geodesic flows
+transverse to the cuts with the generating normal. For a sufficiently
+small smooth perturbation they are smooth embedded null hypersurfaces,
+close to the old ones on the entire fixed compact bands. Use small
+coordinate changes to put the respective hypersurfaces back at $r=1$,
+keeping $x$ or $y$ fixed in its regular chart. The changes can be
+supported in narrow disjoint collars since the affected bands are compact
+and the metric is fixed at their starting cuts.
+
+In the ingoing chart require the following equality to the specified
+order in the new defining function $r-1$
+\begin{equation}\label{eq:gauge}
+              g^{rr}-\frac{2}{\rho'(r)}g^{xr}=O((1-r)^4).
+\end{equation}
+To see this can be imposed, use any old defining function $z$ after
+straightening the null surface. Write $r=1+c_1z+c_2z^2+c_3z^3$.
+The constant term vanishes by nullness. At order $j=1,2,3$ the new
+derivative term is $2c_1 g^{-1}(dz,dc_j)$ on the face, up to terms
+already known. At order one the equation is
+$2c_1 g^{-1}(dz,dc_1)+c_1^2\partial_z g^{zz}=0$.
+The higher equations are linear transport equations for $c_j$ along the
+same generators since $2/\rho'$ vanishes quadratically. Start with the
+identity in the unchanged band, and use a cutoff to join to the previous
+coordinates away from the face. If the old gauge already satisfied the
+identity to this order, the changes are small in every desired finite
+norm by finite-time stability of transport. In the outgoing chart impose
+$g^{rr}+2g^{yr}/\rho'=O((1-r)^4)$ in the same manner.
+
+These conditions imply \eqref{eq:uniform} by continuity in this gauge.
+For example
+\[
+    g^{yy}=g^{xx}+\rho'^2(g^{rr}-2g^{xr}/\rho'),\qquad
+    g^{yr}=g^{xr}-\rho' g^{rr}
+\]
+in the ingoing chart. The fourth-order remainder divided by $(1-r)^4$
+depends continuously on smooth fields satisfying the vanishing jets.
+The same statements apply with the roles reversed. The gradients of $r$
+on the faces generate them affinely, since $\nabla_{\nabla r}\nabla r
+=\tfrac12\nabla g^{rr}$ vanishes there. Straightening can be carried
+out at points of the initial slice using a short open time margin.
+
+\subsection{The optical functions}\label{sec:optics}
+
+Here we give another useful condition preserved during a finite step.
+On the interior let $v$ solve the incoming eikonal equation from
+$v=x$ on the ingoing face. Let $\widetilde u$ solve the outgoing equation
+from $\widetilde u=y$ on the outgoing face. Use the monotone variables
+\[
+       s=\rho^{-1}(v)-1,\qquad
+       u=1-\rho^{-1}(-\widetilde u).
+\]
+The functions $s,u$ are required to extend smoothly up to each face,
+with $s=0$ on the outgoing one and $u=0$ on the ingoing one. Their null
+gradients must be transverse. Near each compact part of either face
+we require the resulting regular null coordinates to have smooth
+invertible angular transports. In particular on each compact outgoing
+band use $u,s$ and outgoing transported angles up to $s=0$.
+
+Here are details establishing and preserving these properties.
+In Kerr the first optical function is $x+F(r,\vartheta)$ and the second
+$y+G(r,\vartheta)$ with $F,G$ smooth and zero at $r=1$. Indeed the
+eikonal equation with the indicated data is noncharacteristic there
+since $g^{rx},g^{ry}$ are nonzero. Its solution by null geodesics is
+stationary up to translation and axisymmetric. The same two formulas
+work on the whole interior product for $N$ large. The function
+$\rho^{-1}(\rho(r)+b)$ for finite smooth $b$ is smooth up to $r=1$
+by the flow of $dr/db=1/\rho'$, even with the logarithm in $\rho$.
+Thus $s,u$ have the claimed extensions and nonzero derivatives transverse
+to their zero faces. The optical functions on the opposite faces are
+regular with nonzero derivatives along the generators there. In the
+interior the radial Jacobian at fixed angle is nonzero by the large
+$\rho'$ term. These facts also give regular sphere cuts.
+
+For a perturbation agreeing with the old Kerr model in a smaller corner
+$x\ge R', y\le -R'$, prescribe the same horizon data on both actual
+faces, now straightened. The changed part of each eikonal problem is
+of finite extent in regular coordinates. To be precise, for the incoming
+problem first solve from $r=1$ at bounded $x$ through the ingoing side
+of a fixed section $y=-B$, $B$ large compared with $R'$. Use the Kerr
+answer at large $x$ on that side. Near $r=1$ on this section in the
+outgoing chart the Kerr formula for $s$ is smooth through the endpoint.
+Then solve for $s$ by the eikonal equation from the section $y=-B$
+up to the upper $y$ cut, including $r=1$ in outgoing coordinates.
+Where incoming characteristics start on the ingoing face at smaller
+$x$, one simply continues the first solution. The reverse procedure
+starting at the outgoing face uses a section $x=B$ and the variable $u$.
+
+For clarity, the incoming characteristics to be followed in this
+description are the future null normals of $v$, which cross the ingoing
+face transversely, and tangent generators of the outgoing face in the
+regular $s$ description. Away from the unchanged corner, the segments
+on the first side have compact closure in the ingoing chart for bounded
+$x$. On the other side $y$ is a regular time, including along the outgoing
+generators. The analogous facts use $x$ for the reverse problem.
+In Kerr the change of $x$ on the first characteristics is bounded by
+$2\sup|F|$ since $v$ is constant, and the change of $y$ on the reverse
+ones by $2\sup|G|$. We retain, for example, the bounds
+$|v-x|,|\widetilde u-y|<1$ wherever the times are finite, using $N$
+large. At the outgoing face $v-x$ can be read from
+$\rho(1+s)-\rho(r)-y$. For boundedness the first transverse derivative
+of $s$ must be the Kerr one. This derivative is fixed as follows.
+On that face $d s=c\,dr$ with $c=1$ in the exact corner. The null
+gradient of $s$ is affine and so is $\nabla r$ there by \eqref{eq:gauge}
+with the signs reversed. Hence $c$ is constant along the generators and
+equals one. The difference of the two $\rho$ values above thus extends
+smoothly by Taylor expansion, continuously under perturbations in the
+specified gauge. The same reasoning applies to $u$ at the other face.
+
+It follows that the initial face points for bounded times are in a
+fixed slightly larger compact band or the unchanged Kerr portion. This
+can also be used as a bootstrap with strict bounds on the old solution.
+Use open margins at the two finite cuts for characteristic transport.
+On any of the compact portions the absence of caustics and invertibility
+of the characteristic maps persist under sufficiently small smooth
+changes by ODE stability and the inverse function theorem, using their
+old embedded images and a margin at the edges. Uniqueness identifies
+the pieces on overlaps. Constancy of the zero value on the opposite
+face follows by propagation along its null generators. The signs and
+absence of caustics just used hold on the reference, and the construction
+retains them on every compact portion affected in a finite step. If
+needed, construct on slightly larger time intervals and then restrict
+to the fixed product. On an infinite sequence one can retain a common
+margin by spending successively summable amounts of the initial excess.
+In fact the characteristic for $v$ traced to the ingoing face goes to
+the past and may lose $x$ time, while that for $\widetilde u$ traced
+to the outgoing face goes to the future and may gain $y$ time. For these
+two transports we keep the metrics on a larger product throughout and
+only claim the optical conclusions on the smaller one.
+
+On the outgoing bands, now use the metric in the $(u,s)$ optical
+coordinates with angles transported along the outgoing generators.
+Its lapse coefficient $A=-1/g^{-1}(du,ds)$ is smooth positive across the
+face from below. It follows that $a=A\,ds/dv$ and
+\[
+  \frac{ds}{dv}=\frac{s^2}{4(1+s)},\qquad
+  -\frac{d}{dv}\log\frac{ds}{dv}
+     =\frac14\big((1+s)^{-2}-1\big),\qquad
+  s=-4/v+O(v^{-2}\log v).
+\]
+The derivative of $\log A$ along $v$ costs $O(v^{-2})$ there, proving
+\eqref{eq:rates}. At the ingoing face $du$ is a fixed multiple of $dr$
+with the opposite sign, and $v=x$ along the generators. Thus $a$ there
+is given by the reciprocal of $g^{xr}$ in the chosen normalization.
+In exact Kerr it is constant along a generator. We retain arbitrary
+inverse-power convergence to those values with derivatives on that face.
+
+\section{Adding a later pulse}\label{sec:induction}
+
+We give the finite-step argument carefully. In particular reaching the
+old outgoing face after changing the exterior requires a second
+spacelike surface. A new exact patch at a more negative outgoing time
+alone would give no common exit in the limit.
+
+\begin{lem}\label{le:step}
+Suppose a smooth vacuum metric has been constructed on the region of
+Section~\ref{sec:atlas}, with the stated optical properties, the time
+bounds, and an exact corner with threshold $R$. For any sufficiently
+large $X\gg R$ there are arbitrarily small smooth changes with all the
+same properties for a new finite threshold and a nonzero shear pulse on
+the actual generating sheet at times just after $x=X$. The integrated
+squared shear of this pulse is positive on every generator. The
+initial data at $x=N$ are unchanged near the inner edge and for sufficiently
+large radii. The changes and changes in the optical functions can be
+made arbitrarily small in any prescribed finite collection of smooth
+norms on the affected compact pieces.
+\end{lem}
+
+\begin{proof}
+Use first the spacelike hypersurface $S_-$ given by
+\[
+ x=f(y),\qquad f=X\quad(y\le -4X),\qquad
+ f=N\quad(y\ge -3X),\qquad f'\le0 .
+\]
+Continue it to $x=X$ on the ingoing horizon and exterior. Here and below
+the monotone interpolations are smooth with constant end germs.
+Spacelikeness follows since $dx-f'dy$ is a positive combination of
+temporal covectors of the same orientation. The entire region of $S_-$
+at $x=X$ with $y\le -4X$ lies in the old exact corner.
+
+\subsection{Data on the first surface}
+
+On the constant-time part take the local pulse of Section~\ref{sec:gour}
+near the ingoing horizon. Translate the terminal $V=0$ cut to
+$x=X+2\eta$ on that horizon. Use bumps in
+$-3\eta/2<V<-\eta/2$. The positive number $\eta$ can be chosen as
+small as necessary after fixing $X$. In the reference Kerr coordinates
+\[
+               V=x-X-2\eta+F(r,\vartheta)
+\]
+where $F(1,\vartheta)=0$ and
+$\partial_r F(1,\vartheta)=1-\sin^2\vartheta/4$.
+The latter follows from the eikonal equation at the horizon. In particular
+$F$ increases from zero toward the exterior on a fixed collar.
+Use the reference coordinates also for the perturbed solution.
+This places the first cut before the pulse on the horizon, with exact
+Kerr on an exterior band at $x=X$ and for a short time above it.
+Continue there by Kerr all the way to spatial infinity.
+
+Use these data on $S_-$ for $r\ge1-1/(12X)$, including the entire
+exterior, and join to the original data across
+\begin{equation}\label{eq:ann}
+                  1-1/(2X)<r<1-1/(12X).
+\end{equation}
+This annulus is inside $y<-4X$ for large $X$, by \eqref{eq:rho}.
+It satisfies the cone condition of \cite[Thm.~2]{neck}. To verify
+this, all local Killing fields in the reference are constant combinations
+of the stationary and axial fields. A nonzero causal combination must
+have nonzero time coefficient. The allowed angular velocity at the
+equator at $r=1-z$ lies between
+\[
+ \frac{2r-r^2z}{(r^2+1)^2-z^2}=\tfrac12+\tfrac14z+O(z^2),
+ \qquad
+ \frac{2r+r^2z}{(r^2+1)^2-z^2}=\tfrac12+\tfrac34z+O(z^2).
+\]
+The intervals near the two ends are disjoint. The strict test uses
+interior points. Apply the supported regularization and joining proof
+of \cite{neck}. First choose a KID-free annular deformation as small
+as needed, then the nonzero pulse amplitude small enough to use its
+surjective inverse. The data can thus be made arbitrarily close to the
+reference for this fixed $X,\eta$. We do not require a lower bound on
+the admissible size of the new pulse.
+
+The part just above the changed surface with $y<-100X$, $x\ge X$
+can be supplied explicitly. Up to $x=X+4\eta$ use the local solution
+and its exterior Kerr continuation. For times after the pulse it
+continues as Kerr for $V\ge0$. At
+$r<1$ the value of $F$ is negative, of size up to $O(1/X)$ on the
+specified region. Accordingly extend the local solution up to
+$x=X+4\eta+C_0/X$ with fixed sufficiently large $C_0$, then use Kerr
+on the entire specified region thereafter. By \eqref{eq:rho} the
+interior depths there are at most $5/(101X)$ for large $X$, well
+inside the prescribed portion on $S_-$. The local solution has a fixed
+collar and time of existence before the choice of $\eta$ and the
+sufficiently small amplitude. The time $X+4\eta+C_0/X$ is within it.
+This piece includes the ingoing face and exterior. If the two-time
+bounds need restoring in this piece, use Section~\ref{sec:atlas}
+after fitting the solutions together. Near the finite transition levels
+of $y$ used next, all assertions about spacelikeness already follow
+by ordinary smallness on compact sets. The exactly Kerr region includes
+the corner at all sufficiently late $x$ and $y<-100X$.
+
+\subsection{Continuing to the earlier slice}
+
+Solve backwards from $S_-$ up to the old initial surface $x=N$.
+This uses smooth finite Cauchy stability in the old solution. To see the
+compactness needed for this application, future curves from the lower
+slab run to $S_-$ since $x,y$ increase in the interior and the graph
+is nonincreasing. If a curve reaches the ingoing horizon from outside,
+it enters the interior, where the same assertion holds. A finite bound
+on $x$ controls the exterior coordinate speeds at large radii. Inside,
+points of the slab with finite $x$ and $y\to-\infty$ are ordinary
+points at the ingoing horizon. A curve cannot approach the finite upper
+$y$ edge below $S_-$ since $f=N$ there. Thus the slab is covered by a
+compact part with a small open margin, and an exterior part
+unchanged by finite propagation speed. At a fixed $X$ one may take an
+arbitrarily large finite outer cutoff before applying Cauchy stability.
+The same argument uses a short extra past margin near $x=N$.
+Where $S_-$ already equals the initial surface use its data directly.
+
+\subsection{Passing to the original exit}
+
+Define a second spacelike surface $S_+$. Keep $S_-$ for $y\ge -150X$.
+In the supplied region bend the constant $x=X$ surface until it becomes
+the constant $y=-200X$ surface through the outgoing face. Explicitly,
+using $D=\rho(r)=x-y$, start bending at $D=151X$. Increase
+$-dy/dD$ smoothly from $1$ to $0$ with integral $50X$ during the
+transition, then keep $y=-200X$. We have $dx/dD=1+dy/dD\ge0$ and
+$dy/dD\le0$. Thus the graph is spacelike in Kerr, hence also in the
+changed solution on the compact transition. At its outgoing end the
+solution is exactly Kerr. The whole bend is inside $y<-100X$.
+Use the induced data from the supplied region and continue a little
+through the outgoing face by Kerr.
+
+Solve forwards from $S_+$ to $y=-N$ in the outgoing chart, reaching
+the outgoing face. Here too only ordinary compact Cauchy stability is
+needed. In the old metric a past curve from the region above $S_+$ on
+the interior has decreasing $x,y$ and cannot cross the outgoing face
+to larger $r$ to the past. A curve starting on that face can also
+follow it backwards. All these curves reach $S_+$, by the monotone
+graph and the final constant $y$ part. For instance on a changing
+part both $x$ and $y$ decrease along a past timelike curve while the
+surface has opposite monotonicities. At $y=-200X$ the entire remaining
+portion above the graph has been intercepted. The region used is
+compact in outgoing coordinates, with $-200X\le y\le -N$ and
+$r$ bounded away from zero and up to one. The endpoint $x=+\infty$
+is regular there. For causal curves use the temporal character of
+$y$ and smoothness of the compact cones. This proves inclusion in the
+domain of the surface, with small open margins by extending across its
+edges. The width available beyond the outgoing face may depend on the
+step. On the overlap $y<-100X$ the supplied solution agrees by uniqueness
+where it is used above $S_+$. Indeed the past down to the bent surface
+there stays in the supplied region. For example use an overlap
+$-140X<y<-120X$. Below it the local solution is available all the way
+to the new corner. The part between the original and the bent graphs is
+already supplied.
+
+For precision about gauge in these stability arguments, one can use the
+wave map reduction with a smooth reference metric. Take it equal to
+the prescribed local solution where used and to the old solution away
+from a slightly larger neighbourhood, with a smooth interpolation.
+At the first surface prescribe lapse and shift from the reference, so
+they agree on the prescribed patch. The remaining normal derivatives
+are specified by the second form and the wave gauge condition.
+On $S_+$ use the same gauge where it coincides with $S_-$ and take
+the supplied gauge on the bend. The reference can equal the supplied
+metric on an open margin about the entire bend. The initial gauges
+then fit where the two surfaces coincide, and reduced uniqueness gives
+the same tensors on common domains. This is the usual finite-domain
+Cauchy stability theorem for smooth vacuum solutions in wave gauge
+\cite{CB}. It is applied only after fixing the finite compact sets.
+In particular uniform estimates for a growing time slab, or a
+characteristic evolution from data at a future Cauchy horizon, are
+unnecessary.
+
+Finally straighten the two perturbed null faces as in
+Section~\ref{sec:atlas}. The earlier ingoing surface is obtained by
+following the known horizon of the pulse to the past. The later
+outgoing one is followed from the exact Kerr part to the future.
+We can make all changes arbitrarily small on these fixed compact pieces,
+including their one-sided jets. On the overlap containing the pulse its
+sheet is already $r=1$, and $x$ there is unchanged. The time bounds
+and optical construction persist by the arguments in
+Section~\ref{sec:atlas}. The new threshold can be taken for example
+larger than $300X$ and any radius of the changed exterior. This proves
+the lemma.
+\end{proof}
+
+\section{A common limit and the causal assertions}\label{sec:limit}
+
+\subsection{Starting the sequence}
+
+Take $N$ large so that $r_c=\rho^{-1}(2N)$ lies strictly inside the
+Kerr collar of the one-ended construction in \cite[Thm.~1]{neck}. At
+$x=N$ we first use Section~\ref{sec:gour} with the terminal cut at
+$x=N+2\eta$, the bumps as in Lemma~\ref{le:step}, and amplitude
+$\epsilon$. Here one may fix a short $\eta$ before taking $N$ sufficiently
+large. On the whole interior rectangle the depth is at most $1-r_c$,
+which can be made much smaller than $\eta$. Thus for $x\ge N+4\eta$
+we can continue by exact Kerr, and the exterior is Kerr outside a
+fixed collar throughout. Use the matching assertion of \cite[Thm.~1]{neck}
+on a band strictly below $r_c$ within the analytic patch and the old
+Kerr collar. This is possible by taking $N$ large and the band close
+to $r_c$. The data at $\epsilon=0$ can be kept unchanged, using the
+fixed surjective annulus farther inside, so the family tends smoothly
+to the original data. This first step also gives the time and optical
+bounds by smallness on the compact affected parts. In this step and
+in the induction we retain open margins at $x=N$, $y=-N$ before
+restriction. The construction extends to slightly earlier $x$ and
+slightly later $y$ than the claimed region. The larger initial band
+still lies in the analytically constructed data, with matching
+strictly farther inside.
+
+\subsection{Induction and convergence}
+
+Apply Lemma~\ref{le:step} successively with $X_j$ increasing to infinity
+and each new pulse farther out than the last threshold. At a fixed step
+the support of the change on the original side has compact closure in
+the atlas with faces. In the interior this follows from bounded $x$ or
+bounded $-y$ there, using the appropriate chart up to each face.
+In the exterior it follows from bounded time and finite propagation
+speed. These compact bounds can be chosen before shrinking the
+perturbation. The same is true of the differences of the optical functions
+in the regular variables since they agree in the unchanged corner up to
+enlarging the threshold by a fixed margin.
+
+We spell out the choices of smallness, all involving only finitely many
+conditions at each stage. In all norm and exhaustion requirements below
+replace the upper index $j$ by $j+\lceil 1/\epsilon\rceil$ if necessary
+so every fixed order is controlled from the beginning as $\epsilon\to0$.
+\begin{enumerate}
+\item Take a countable compact exhaustion by regular charts including the
+one-sided face charts. Use the first $j$ compact sets and derivatives
+through $j$ at stage $j$, with differences at most $2^{-j}\epsilon^3$,
+and also require this bound on the whole changed initial slice in the
+first $j$ weighted seminorms. On the exterior take all changes through
+$j$ smaller than $2^{-j}\epsilon^3(1+x+r)^{-j}$ in stationary coordinates
+using regular angular frames. In the interior require the same rapid
+decay on the ingoing part $x\le -y$ with weight $1+x$, and in outgoing
+coordinates on $-y\le x$ with weight $1-y$, using only the bounded
+ranges of the respective times on the changed portions. Keep the first
+few derivatives uniformly small starting at the first step, also on the
+exterior for the cone bounds at infinity. The same choices can be made
+for $u,s$ in their respective regular charts, including derivatives on
+the faces.
+\item Preserve \eqref{eq:uniform} with summable losses in its strict
+margins. Preserve the optical conditions on every affected compact
+region including the characteristic paths, with a positive remaining
+margin on each previously fixed compact piece. For example retain less
+than $2^{-j-2}$ of the current margin as the allowed loss for any
+positive lower bound. On the unchanged portions these properties hold
+as before. On each fixed compact region the regular functions and their
+gradients therefore have smooth limits with the eikonal equations and
+transversality preserved. Regular angular transports on finite intervals
+follow by the same ODE estimates. In particular the entire region between
+the two faces is covered, with a fixed outgoing band after a slight
+restriction. To see the latter explicitly, a level of $v$ traced from
+an outgoing band back to the ingoing face has $x$ within one of $v$.
+The ingoing null curves cross each sufficiently small positive $u$
+level exactly once, since $g^{-1}(du,dv)<0$. The outgoing cuts at
+$s=0$ are the full spheres $u=1-\rho^{-1}(-y)$. A compact subinterval
+of these labels therefore persists with full spheres for all sufficiently
+large $v$. The same parametrization up to $u=0$ gives the stated chart,
+using the flow of the other null direction for angular labels.
+\item Each finite pulse yields a strictly positive minimum over the
+sphere of its integrated squared shear, calculated using a smooth
+generator normalization, and the obstruction to a Killing field proved
+in Section~\ref{sec:gour}. On each already selected compact band retain
+these properties by summable perturbations in a prescribed small smooth
+neighbourhood. For the first pulse choose also a bound $O(\epsilon^3)$
+on total changes of the geometry there, and retain the area estimates
+below. These requirements are possible irrespective of the size of
+the inverse used in the next insertion.
+\end{enumerate}
+The limit solves the vacuum equations on the original side by smooth
+convergence. The initial data are smooth, complete and asymptotically
+flat, and converge to the chosen extremal-end data in every fixed
+weighted seminorm as $\epsilon\downarrow0$. In the far part of the end
+the correction is rapidly decreasing with all derivatives. There are
+no global nonzero Killing fields by the pulse argument. Smooth one-sided
+convergence on the outgoing face gives a smooth metric up to the boundary.
+There is no need for the widths used beyond it at finite stages to be
+uniform. In the exterior the metric is rapidly close to Kerr with all
+derivatives as $x+r\to\infty$. This follows since any fixed finite
+number of initial changes vanish for sufficiently large $x+r$, and
+one can bound the remaining changes by any fixed inverse power.
+The same reasoning applies to late ingoing horizon data and proves the
+assertion about $k$ at the ingoing face, using the formula at the end
+of Section~\ref{sec:optics}. The existence of pulses on arbitrarily
+late intervals is compatible with this rapid decay.
+
+\subsection{The event horizon and the outgoing face in the maximal development}
+
+Delete the outgoing face for the moment. In the resulting model all
+points of the open future strip $x>N$, $y<-N$, and its ingoing
+and exterior parts, are determined by the open part $r>r_c$ of the
+initial slice. Indeed every past causal curve in the interior has
+decreasing $x,y$. With $x$ bounded and $y\to-\infty$ it reaches the
+regular ingoing chart. With both times bounded it stays in a compact
+interior region up to $x=N$. The face is a one-way boundary at finite
+$x$ by the time orientation of $\nabla r$ and smoothness of the cones.
+After a past curve enters the exterior it stays there, with no escape to
+spatial infinity at finite $x$. On compact sets regular temporal
+coordinates bound causal speeds, giving an endpoint for any purported
+inextendible curve confined to such sets for a finite time.
+Thus all past curves continued maximally meet the indicated slice.
+One may take the domain of its open portion in the model with a small
+past margin. By vacuum development uniqueness and the domain gluing
+argument of \cite[\S4]{neck}, this domain embeds in the maximal
+development of the complete data, preserving all past segments down to
+the initial slice.
+
+The given end has the usual future null infinity. In outgoing exterior
+Kerr coordinates at fixed retarded time, the perturbation is flat to
+all orders in $1/r$ at $1/r=0$ by the rapid bounds, since the coordinate
+and conformal factors and their derivatives cost only powers of $r$.
+Thus the standard conformal completion is smooth and unchanged to all
+orders there. Every exterior point can reach that component. In a
+fixed collar outside $r=1$ the maximum outward speed per unit $x$ is
+\[
+        \frac{g^{rr}}{g^{xr}+
+         \sqrt{(g^{xr})^2-g^{xx}g^{rr}}}
+               \ \ge\ c(r-1)^2.
+\]
+This follows by setting the conormal $dr-\dot r\,dx$ null and taking
+the positive root. A smooth outward causal choice reaches the outer
+edge in finite time from every $r>1$. On compact radial bands farther
+out there is a uniform positive speed by closeness to Kerr. In the far
+region follow the outgoing Kerr principal direction with an arbitrarily
+small timelike correction of size $O(r^{-2})$, which suffices by the
+rapid error and changes the retarded time by a finite amount. Conversely
+a future curve from the interior or horizon reaching this component
+would hit the exterior portion of the model. All its past down to the
+initial slice stays in the model, in contradiction to the null
+one-way barrier. Thus $r=1$ in the ingoing chart is indeed the event
+horizon relative to this end. Its future affine generator $\nabla r$
+has $dx/d\lambda=g^{xr}$ bounded above and below by positive constants,
+so it is complete. The squared flux statements are unchanged up to
+bounded factors under this normalization.
+
+On a compact outgoing patch as $r\uparrow1$, $x=y+\rho(r)$ tends
+uniformly to infinity. We prove that the initial past reaches arbitrarily
+large radii. Follow the past timelike field $\nabla x/(-g^{xx})$ until
+the exterior. Its $x$ derivative is $-1$ and its radial derivative is
+at least a fixed positive constant by \eqref{eq:uniform}. Thus this
+takes bounded $x$ time. For each starting point there is no singular
+coordinate issue on the path, by the same compactness in the ingoing
+chart at finite $x$. Continue to a fixed large radius by timelike
+outward past curves in bounded time using closeness to Kerr. Beyond
+that radius a past timelike speed bounded below by a positive constant
+is available by asymptotic flatness. The initial past therefore reaches
+radius at least $c x-C$. Compactness of the initial past of a compact
+set in the maximal development excludes any convergent subsequence
+there along an approach to the outgoing face.
+
+Extend the one-sided smooth metric coefficients across a small outgoing
+box by smooth extension on a half-space, retaining Lorentzian signature
+after shrinking. Glue this box to the development on the lower part
+$r<1$. A non-Hausdorff pair at $r=1$ would give exactly the double
+limit just excluded. On the face $\nabla r$ is past null, so a short
+smooth future timelike segment crosses to $r>1$. This gives the required
+proper future extension, with no use of an exterior field equation in
+the glued box.
+
+\subsection{Area change}
+
+On the first horizon band $dA_\gamma=R^2 dA_h$ before further insertions,
+and $\int dA_h=8\pi$. On the initial cut $V_i=-2\eta$,
+\[
+       1-R(V_i)
+        =\tfrac12\int_{V_i}^0 (s-V_i)q(s)R(s)\,ds
+                     \asymp\epsilon^2 .
+\]
+The two-sided constants are uniform over the sphere by the chosen
+supports and spanning property. After the first pulse on the terminal
+cut $R=1$. The later changes can be required to cost $O(\epsilon^3)$
+on both compact cuts, leaving an area increase comparable to
+$\epsilon^2$. On the limiting horizon the expansion cannot be negative
+anywhere, since the affine Raychaudhuri inequality would then force
+focusing in finite future affine time on the smooth complete generating
+sheet. It is in fact positive on every finite cut because there is
+always a future shear pulse. Areas therefore never decrease, and the
+limiting area is $8\pi$ by rapid convergence. For initial area
+$\mathcal A_i$ multiply lengths by $(8\pi/\mathcal A_i)^{1/2}$ for
+the alternative normalization. Use the corresponding rescaled end
+coordinates, extended smoothly toward the centre. The ADM parameters
+are those of the limiting Kerr end by the rapidly decreasing correction.
+The mass scales linearly and angular momentum quadratically. The change
+of scale tends to the identity, with the Kerr term and the rapidly
+decreasing remainder converging in every stated symbol seminorm. This
+proves Theorem~\ref{th:late}.\qed
+
+\section{Comparison at fixed initial intrinsic horizon data}\label{sec:balance}
+
+There is a further option in the finite-pulse construction. It clarifies
+the exact role of the initial slope in the focusing test.
+Use three disjoint successive groups of bumps, with each group spanning
+at every point as in \eqref{eq:pulse}. Write $q_i$ for their unit squared
+profiles. Take positive small fixed squared amplitudes $c_2,c_3$ for
+the last two groups and zero for the first. Turn on the first with
+amplitude $\epsilon$, adjusting the two later squared amplitudes by
+functions of angle of size $O(\epsilon^2)$. We can make $R,R'$ unchanged
+on the whole earlier affine interval. Indeed solve
+\[
+ R''=-\tfrac12(\epsilon^2 q_1+c_2q_2+c_3q_3)R
+\]
+with the same terminal values as before. At zero values of all three
+squared parameters, the derivative in $c_j$, $j=2,3$, of
+$(R(V_i),R'(V_i))$ is
+\[
+       \tfrac12\left(-\int(s-V_i)q_j(s)\,ds,\quad
+                                      \int q_j(s)\,ds\right).
+\]
+The averages of $s$ lie in strictly separated intervals and both
+integrals of $q_j$ are uniformly positive. Thus the determinant is
+bounded away from zero. This persists at small fixed positive
+$c_2,c_3$. The analytic parameter implicit function theorem gives
+positive adjusted functions, analytic in angles on fixed smaller
+patches, by compactness and uniqueness. Use their positive square roots
+in $B$. The construction of the first step in Section~\ref{sec:limit}
+applies. Before the pulses the induced metric, the affine generator
+labels and the expansion now agree exactly, and both terminal bands are
+the same Kerr horizon. In particular the reference horizon is complete
+with $R'(+\infty)=0$, and the new earlier positive shear need not make
+the expansion negative just after the first group.
+
+For a different experiment in which the initial expansion of the
+outgoing congruence at the start of the pulse is known to be
+zero, the same equation immediately gives a negative slope after a
+nonzero pulse on that fixed sheet. Identification of a new true event
+horizon, an exterior charge balance and a positive inner rate would
+still require arguments of their own. Our comparison fixes only the
+listed intrinsic data. A perturbation supported on a prescribed remote
+shell of a fixed Cauchy surface has additional restrictions.
+
+\section{Scope for strong cosmic censorship}
+
+These examples have a positive limiting area on the outgoing exit patch.
+They test a claimed implication from nonzero flux and permanent area
+increase to a positive asymptotic interior rate without further dynamical
+input. In the infinite construction the signal sizes are chosen after
+all finite losses and can be extremely small. In particular there is
+no claim of generic incoming lower tails, or of a trapped strip of
+fixed thickness connecting the two faces. The limiting mass and angular
+momentum obey the extremal relation. The example does not apply to a
+theorem assuming a fixed angular momentum and a specified larger final
+mass. Neither nonmeagreness of the extendible data nor instability of
+all sufficiently typical data follows here.
+
+\begin{thebibliography}{9}
+\bibitem{neck} Companion paper,
+\emph{Spacelike gluing across extremal Kerr}, in the
+\texttt{KerrCylinders} directory, especially Theorems 1 and 2
+and the domain gluing argument in Section 4. Paper argument for review.
+\bibitem{CB} Y.~Choquet-Bruhat, \emph{General Relativity and the Einstein
+Equations}, Oxford University Press (2009), the vacuum Cauchy problem.
+\bibitem{DHR} M.~Dafermos, G.~Holzegel and I.~Rodnianski,
+\emph{A scattering theory construction of dynamical vacuum black holes}.
+\href{https://arxiv.org/abs/1306.5364}{arXiv:1306.5364}.
+\bibitem{Cz} S.~Czimek,
+\emph{Characteristic gluing to extremal Kerr horizons and the third law
+of black hole thermodynamics in vacuum}.
+\href{https://arxiv.org/abs/2610.35836}{arXiv:2610.35836}.
+\end{thebibliography}
+\end{document}
