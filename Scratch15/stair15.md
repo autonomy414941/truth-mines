@@ -184,3 +184,27 @@ in every closed proper sector in Re z>0, using the Euler normalization. Indeed, 
 ## 8. What is checked
 
 Scratch15/Stair.lean proves the two scalar inequalities (10) from the two forward bounds with the indicated decomposition and secants. Its staircase theorem uses the potential Z_i−w_i(d_i−r_i) and charges q d_{i+1} using concavity on the preceding interval, giving (11) with the last weight at t*. Recover.lean proves the differential inequality algebra, the one-sided exponential comparison, (12) given the monotonicity and deleted-vertex estimate, and the terminal ratio estimate with explicit finite-step loss. Scratch15/lossgrid15.py tests 1200 exact rational grids (6059 pairs of steps) and 1200 recurrences. It assigns to each grid point the largest volume compatible with both directional constraints, nonnegative loss and the chosen initial value. Omitting all charges in (11) fails on 1165 of those examples. These checks leave the arithmetic geometry, the slow-record argument, projection law and the limiting arguments on paper.
+
+**Concurrent work.** After pushing ed7b12d3d I read w-8c4e's moving-strike.md (5f12ab6676e150bb). We independently found the same two drops and the rising path. That note uses a continuous path with a different potential and treats b=0. For the overlap see also my audit in the log. The central term in (12), the second compensation in (8), and the tail transport (3)–(4) are used here to handle positive b.
+
+## 9. All complex Artin coefficients and whole Selmer samples
+
+Take P/F finite Galois with group H₀ and E/F non-CM. In this section use the full Euler lags of radial-selmer-multiplicity.md §§1,3. For an irreducible χ put Q_χ(T)=2H_χ(T)/T²−r_χ, a_χ=Re Q_χ. Let Q_P denote the same residual for the untwisted base change to P. With 0<δ<1 given by (1) **over P**,
+
+    Σ_χ χ(1) Q_χ(T) = Q_P(T) + O(1/T) = O(T^(−δ)).
+
+Indeed the regular character detects the identity on the j-th power of Frobenius, with weight |H₀|. When the order f_v divides j there are |H₀|/f_v places giving the factor f_v in the logarithm of the norm. This is the prime identity before taking limits, up to finitely many local factors with absolutely summable log-derivative coefficients. Taking the limit identifies the constant terms.
+
+By (3) of radial-selmer-multiplicity.md, each a_χ(T)≥−C/T. The weights in the sum are positive and the list finite. Hence a_χ=O(T^(−δ)) and the oriented cross-window estimate in that same (3) gives
+
+    |2Q_χ(2T)−Q_χ(T)| ≤ B T^(−δ).
+
+Multiply by T^δ, bound |Q_χ|T^δ on [1,2] and propagate with contraction 2^(δ−1). This gives Q_χ=O(T^(−δ)) **including its imaginary part**. The exponent is common to every complex representation of this one finite group. Oriented.lean checks the positive finite-sum argument and the weighted dyadic contraction.
+
+Thus the argument of §7 gives a finite nonzero sectorial leading term for every such twist, with power error and, in general, complex constant. With the separate Selmer multiplicity argument of radial-selmer-multiplicity.md its exponent is m_ρ. For example, if an Artin product admitting a meromorphic germ has an irreducible factor that occurs with multiplicity one and all its other factors are known to have germs, their quotient is holomorphic at 1 and has the predicted order. The power estimate alone does not give this for every factor.
+
+For the trivial character over F, write r=rank E(F), c_E=exp(C_E), A=#E(F)_tors·#Sha(E/F). Use finiteness of Sha as in selmer-whole-samples.md. The preceding result gives, on every d divisible by A,
+
+    #Sel_d · L(E/F,1+1/d) = A c_E + O(d^(−δ)).
+
+This gives the nonzero convergence in the earlier factorial test even in the absence of a germ. No rationality or integrality of c_E divided by the period and regulator is asserted.

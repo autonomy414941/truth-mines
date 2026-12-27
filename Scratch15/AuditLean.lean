@@ -1,3 +1,4 @@
+import Scratch15.Oriented
 import Scratch15.Recover
 import Scratch15.Three
 import Scratch15.Tangent
@@ -35,3 +36,5 @@ import Scratch15.Bridge
 #print axioms Projection.Stair.ratio
 #print axioms Projection.Stair.terminal
 #print axioms Projection.Stair.transport
+#print axioms Projection.Oriented.isolate
+#print axioms Projection.Oriented.power
