@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.BackwardAffine
 public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseVariation
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PulsePointwiseCalculus
 
 /-! Vanishing first area-radius variation on the entire affine interval, including V=0. -/
 
@@ -46,7 +47,7 @@ variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable (b : ℝ) (hb : |b|<1) (s : ℕ) (c : Bool)
 variable (R : X→L[ℝ] Potentials (s+8))
 
-theorem affineRadius_variation_zero (w : State X s)
+theorem affineRadius_variation_zero (hs : 1≤s) (w : State X s)
     {z : Vec4} (hz : z∈cylH4 (affinePatch b c).lo (affinePatch b c).hi) (i : Fin 2) :
     variation (fun t q=>affineRadius b hb s c R (t•w) q i) z=0 := by
   let Ω:=affineLapse b hb s c (X:=X)

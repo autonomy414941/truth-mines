@@ -58,7 +58,7 @@ theorem cutTorsion_rep {J : X→Bool→DoubleNullJetData4} {l u : ℝ} {r k : �
     CutRep c r (fun x p=>if i then (cutTorsion J a c x p).1 else (cutTorsion J a c x p).2) := by
   have hD : Rep (⟨c,l,u⟩:Patch) r (fun (_:X)=>density) :=
     Rep.scalar (a:=fun q:X×ℝ=>Real.exp q.2) (Real.contDiff_exp.comp contDiff_snd)
-  exact ((hJ c).physicalTorsion_rep hk (hE.mono fun x hx=>hx c) hD i).cut ha ha0
+  exact (History.physicalTorsion_rep (hJ c) hk (hE.mono fun x hx=>hx c) hD i).cut ha ha0
 
 theorem cutLogLapse_rep {J : X→Bool→DoubleNullJetData4} {l u : ℝ} {s : ℕ}
     (hJ : ∀ c,History (⟨c,l,u⟩:Patch) s (fun x=>J x c))

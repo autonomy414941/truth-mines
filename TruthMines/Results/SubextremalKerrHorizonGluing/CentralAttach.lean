@@ -87,13 +87,13 @@ theorem central_germs (hσ : 0<σ)
       (by change -1-D.δL/4< -1 ∧ -1< -1+D.δL/4; constructor <;> linarith) (eL c).intrinsic ?_⟩
     filter_upwards [hJ,C.leftLapse] with x hx hy p hp
     change Real.exp (-C.L)*(D.left c).Ω x (rayPt p (-1))=
-      σ*C.pack.lapse (centerStart X) C.C c x (rayPt p (-1))
+      σ*C.pack.lapse (TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization.centerStart X) C.C c x (rayPt p (-1))
     rw [hy c p hp,hx c p hp]
   · intro c
     refine ⟨eR c,(hR.geo c).lapse_match (hC₂.geo c) (by omega) (a:=14)
       (by change 14-D.δR/4<14 ∧ 14<14+D.δR/4; constructor <;> linarith) (eR c).intrinsic ?_⟩
     filter_upwards [hK,C.rightLapse] with x hx hy p hp
-    change (D.right c).Ω x (rayPt p 14)=σ*C.pack.lapse (centerStart X) C.C c x (rayPt p 14)
+    change (D.right c).Ω x (rayPt p 14)=σ*C.pack.lapse (TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization.centerStart X) C.C c x (rayPt p 14)
     rw [hy c p hp,hx c p hp]
 
 theorem assembled_pair (hσ : 0<σ)

@@ -48,8 +48,9 @@ theorem shift_eq (h : OpticalSameAt J K z) (hΩ : J.Ω₀ z≠0)
 
 theorem of_open {W : Set Vec4} (hW : IsOpen W) (hz : z∈W)
     (h : ∀ w∈W,J.Ω₀ w=K.Ω₀ w ∧ J.g22 w=K.g22 w ∧ J.g23 w=K.g23 w ∧ J.g33 w=K.g33 w) :
-    OpticalSameAt J K z :=
-  ⟨(hW.mem_nhds hz).mono fun w hw=>(h w hw).1,(h z hz).2.1,(h z hz).2.2.1,(h z hz).2.2.2⟩
+    OpticalSameAt J K z := by
+  have hmem : ∀ᶠ w in 𝓝 z,w∈W := hW.mem_nhds hz
+  exact ⟨hmem.mono fun w hw=>(h w hw).1,(h z hz).2.1,(h z hz).2.2.1,(h z hz).2.2.2⟩
 
 end OpticalSameAt
 
@@ -75,23 +76,24 @@ theorem central_shift_transfer (W : WindowPack X s n) (a : X→ℝ) (C : Bool→
     fin_cases i
     · change DifferentiableAt ℝ (W.centralBase a C c x).l z
       rw [←hbase]
-      exact (hU.cd.hg22.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by exact_mod_cast (by omega : 1≤r))
+      exact (hU.cd.hg22.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by simp; omega)
     · change DifferentiableAt ℝ (W.centralBase a C c x).m z
       rw [←hbase]
-      exact (hU.cd.hg23.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by exact_mod_cast (by omega : 1≤r))
+      exact (hU.cd.hg23.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by simp; omega)
     · change DifferentiableAt ℝ (W.centralBase a C c x).n z
       rw [←hbase]
-      exact (hU.cd.hg33.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by exact_mod_cast (by omega : 1≤r))
+      exact (hU.cd.hg33.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hz)).differentiableAt (by simp; omega)
   have hSL : torsionPair (lengthScaleJet σ U) (rayPt p (-1))=torsionPair (scaleUJetData4 ν J) (rayPt p (-1)) :=
     hL.torsion_eq (by simpa [lengthScaleJet,scaleUJetData4] using hB)
   rw [normalized_torsion_lengthScale (hU.opticalChart hr) hσ hzL] at hSL
   have heJ : torsionPair (scaleUJetData4 ν J) (rayPt p (-1))=torsionPair J (rayPt p (-1)) :=
     physicalTorsion_scaleU (hJ.opticalChart hr) hν hJL density
   rw [heJ] at hSL
-  have he := W.central_shift_difference c x hU hr hbase htr (by norm_num) (by norm_num) (by norm_num) hp
+  have he := W.central_shift_difference (l:= -1) (r:=14) c x hU hr hbase htr (by norm_num) (by norm_num) (by norm_num) hp
   change _=torsionPair U (rayPt p 14)-torsionPair U (rayPt p (-1)) at he
   rw [hM,hSL] at he
-  have hSR : torsionPair U (rayPt p 14)=torsionPair K (rayPt p 14) := (sub_right_cancel he).symm
+  have hSR : torsionPair U (rayPt p 14)=torsionPair K (rayPt p 14) := by
+    simpa only [sub_add_cancel] using (congrArg (fun y=>y+torsionPair J (rayPt p (-1))) he).symm
   have hUS := hU.lengthScale hr hσ
   have heR : torsionPair (lengthScaleJet σ U) (rayPt p 14)=torsionPair K (rayPt p 14) := by
     rw [normalized_torsion_lengthScale (hU.opticalChart hr) hσ hzR,hSR]

@@ -17,19 +17,19 @@ open Superposition Optics Polarization Correction Pulse TruthMines.BlackHoleUniq
 
 variable {P Q : Patch} {r : ℕ} {J : DoubleNullJetData4}
 
-theorem Einstein.expGauge (h : Einstein P r J) (hr : 3≤r) {κ λ μ v : ℝ}
-    (hκ : 0<κ) (hλ : 0<λ) (hμ : 0<μ)
-    (hf : MapsTo (neckV κ λ) (Ioo Q.lo Q.hi) (Ioo P.lo P.hi)) :
-    Einstein Q r (gaugeJet μ (neckV κ λ) J) := by
-  let f:=neckV κ λ
+theorem Einstein.expGauge (h : Einstein P r J) (hr : 3≤r) {κ lam μ v : ℝ}
+    (hκ : 0<κ) (hlam : 0<lam) (hμ : 0<μ)
+    (hf : MapsTo (neckV κ lam) (Ioo Q.lo Q.hi) (Ioo P.lo P.hi)) :
+    Einstein Q r (gaugeJet μ (neckV κ lam) J) := by
+  let f:=neckV κ lam
   let K:=gaugeJet μ f J
   let Φ:=normalGauge μ f
   let V:=jetDoubleNullDomain4 P.lo P.hi J
   let U:=jetDoubleNullDomain4 Q.lo Q.hi K ∩ Φ⁻¹' V
   let d (z : Vec4) : Fin 4→ℝ := ![μ,deriv f (z 1),1,1]
-  have hfs : ContDiff ℝ ∞ f := neckV_smooth κ λ
-  have hfd (t : ℝ) : deriv f t=κ*f t := (neckV_deriv κ λ t).deriv
-  have hp (t : ℝ) : 0<f t := mul_pos hλ (Real.exp_pos _)
+  have hfs : ContDiff ℝ ∞ f := neckV_smooth κ lam
+  have hfd (t : ℝ) : deriv f t=κ*f t := (neckV_deriv κ lam t).deriv
+  have hp (t : ℝ) : 0<f t := mul_pos hlam (Real.exp_pos _)
   have hd (t : ℝ) : 0<deriv f t := by rw [hfd]; exact mul_pos hκ (hp t)
   have hd' : ContDiff ℝ ∞ (deriv f) := by rw [show deriv f=(fun t=>κ*f t) from funext hfd]; exact contDiff_const.mul hfs
   have hds : ContDiff ℝ ∞ (fun t=>Real.sqrt (deriv f t)) := hd'.sqrt (fun t=>(hd t).ne')
@@ -89,6 +89,7 @@ theorem Einstein.expGauge (h : Einstein P r J) (hr : 3≤r) {κ λ μ v : ℝ}
   have hzU (z : Vec4) (hz : z∈cylH4 Q.lo Q.hi) (h0 : z 0=0) : z∈U := by
     refine ⟨mem_jetDoubleNullDomain4_of_zero hz h0 (hL z hz) (hD z hz),?_⟩
     have hΦz : Φ z=generatorChange f z := uDilation4_at_zero μ (by simp [generatorChange,h0])
+    change Φ z∈V
     rw [hΦz]
     exact mem_jetDoubleNullDomain4_of_zero (hgm hz) (by simp [generatorChange,h0]) (h.xx _ (hgm hz)) (h.det _ (hgm hz))
   have hRic (z : Vec4) (hz : z∈cylH4 Q.lo Q.hi) (h0 : z 0=0) (i j : Fin 4) :

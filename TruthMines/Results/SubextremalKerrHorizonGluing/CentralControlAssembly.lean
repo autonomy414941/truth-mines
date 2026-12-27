@@ -74,7 +74,7 @@ theorem exists_centralControl {J K : X→Bool→DoubleNullJetData4} {l u l' u' :
     have he := (hy.turn c (rayPt p (-1)) (rayPt_mem hp h₀)).1
     simp only [halfTurnJetData4,rayPt_turn] at he
     exact congrArg (α*·) he.symm
-  have hCS' := Eventually.of_forall hCS
+  have hCS' : ∀ᶠ x in 𝓝 (0:X),∀ c p,normSq2 p≠0→C (!c) x (stereoTransition2 p)=C c x p := Eventually.of_forall hCS
   refine ⟨⟨L,hL,P,hW,hBound,C,hC,hCp,hCS',hCE,?_,?_,hMoment C hC hCp hCS'⟩⟩
   · filter_upwards [hEq] with x hx c p hp
     rw [P.start_lapse,hx c p hp]

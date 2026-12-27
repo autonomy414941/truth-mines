@@ -27,7 +27,7 @@ theorem affineOptical_pair :
   let F:=affineOptical b hb s R
   have hg (c : Bool) : (F c).Piece (affinePatch b c) (s+1) := by
     let h' := (affineMetric_seed b hb s c R).projected
-    have hΩ : affineLapse b hb s c=(fun x z=>affineLapse b hb s c x (projH4 z)) :=
+    have hΩ : affineLapse b hb s c (X:=X)=(fun x z=>affineLapse b hb s c x (projH4 z)) :=
       funext fun x=>funext fun z=>(affineLapse_proj b hb s c x z).symm
     change OpticalPiece (affinePatch b c) (s+1) (affineLapse b hb s c)
       (fun x z=>affineMetric b hb s c R x 0 (projH4 z))
@@ -70,6 +70,7 @@ theorem affineOptical_pair :
       have hInv : stereoTransition2 q=p := stereoTransition2_involutive hn
       rw [hInv] at e0 e1
       refine ⟨e0.symm,?_⟩
+      change (F false).triple x (rayPt p t)=pullAngular p ((F true).triple x (rayPt q t))
       rw [e1,pullAngular_inverse hn]
     · exact hNS p hp hP
   · filter_upwards [eventually_all.mpr (affineRadius_turn b hb s R)] with x hx c p hp t ht

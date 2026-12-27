@@ -30,16 +30,21 @@ theorem rays_expanding {C : Bool→Data X} (hC : ∀ c,CutRep c s (C c))
   let F:=P.rays C c
   have hA : (-1:ℝ)∈Ioo T.lo T.hi := by norm_num [T,centerPatch]
   have hP : T.lo<T.hi := hA.1.trans hA.2
-  have hφ : Rep T s F.φ := by simpa [F,rays,quietRadius] using (quietRadius_rep (P:=T) (s:=s) (X:=X) 1)
-  have hφp : Lower T F.φ := by simpa [F,rays,quietRadius] using (quietRadius_lower (P:=T) (X:=X) (σ:=1) zero_lt_one)
+  have eφ : F.φ=quietRadius 1 := by
+    funext x z
+    change expRadius z=1*expRadius z
+    rw [one_mul]
+  have hφ : Rep T s F.φ := by rw [eφ]; exact quietRadius_rep (P:=T) (s:=s) (X:=X) 1
+  have hφp : Lower T F.φ := by rw [eφ]; exact quietRadius_lower (P:=T) (X:=X) (σ:=1) zero_lt_one
   have hφv : Lower T (partialField 1 F.φ) := by
-    simpa [F,rays,quietRadius] using (quietRadius_speed_lower (P:=T) (X:=X) (σ:=1) zero_lt_one)
+    rw [eφ]
+    exact quietRadius_speed_lower (P:=T) (X:=X) (σ:=1) zero_lt_one
   have hS (i : Fin 3) : Rep T s (F.S i) := P.shape_rep T i
   have hSf (i : Fin 3) : Fixed (F.S i) := fun x z=>congrFun (P.shape_proj c x z) i
   have hD : ∀ᶠ x in 𝓝 0,∀ z∈T.face,area (F.S 0) (F.S 1) (F.S 2) x z=(roundWeight4 z)^2 :=
     Eventually.of_forall fun x z _=>P.shape_det c x z
   have hDp : Lower T (area (F.S 0) (F.S 1) (F.S 2)) :=
-    (roundWeight_lower (X:=X) T).sq.congr ((near_iff.mpr hD).mono fun q hq=>hq.symm)
+    (roundWeight_lower (X:=X) T).sq.congr (near_iff.mpr (hD.mono fun x hx z hz=>(hx z hz).symm))
   have hL : Lower T (F.S 0) := by
     apply (lower_div_of_rep hP (P.metricXX_lower T hP) hφ.squared hφp.sq).congr
     exact Eventually.of_forall fun q=>by
@@ -48,7 +53,12 @@ theorem rays_expanding {C : Bool→Data X} (hC : ∀ c,CutRep c s (C c))
   refine ⟨P.lapse_rep T contDiff_const hA (hC c),hφ,hS 0,hS 1,hS 2,
     P.lapse_proj _ _ _,fun x z=>by simp [F,rays,expRadius],hSf 0,hSf 1,hSf 2,
     P.lapse_lower T contDiff_const hA (hCp c),hφp,hφv,hL,hDp,hD,?_⟩
-  simpa only [F,rays,metricField,Pi.smul_apply,smul_eq_mul,←expRadius_sq] using
+  change ∀ᶠ x in 𝓝 0,∀ z∈T.face,ricci4 (jetDoubleNullMetric4
+    (stage0JetData4 (P.lapse (fun _=>-1) C T.chart x)
+      (fun w=>expRadius w^2*P.shape T.chart x w 0)
+      (fun w=>expRadius w^2*P.shape T.chart x w 1)
+      (fun w=>expRadius w^2*P.shape T.chart x w 2))) z 1 1=0
+  simpa only [metricField,Pi.smul_apply,smul_eq_mul,←expRadius_sq] using
     P.ray T contDiff_const hA (hC c) (hCp c)
 
 theorem rays_pair {C : Bool→Data X} (hC : ∀ c,CutRep c s (C c)) (hCp : ∀ c,CutLower c (C c))

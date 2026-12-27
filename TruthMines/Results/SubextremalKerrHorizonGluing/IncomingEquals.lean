@@ -59,7 +59,7 @@ theorem IncomingCompatible.of_reference {l u a : ℝ} {I : Bool→VacuumJetIniti
 
 lemma lengthScaleJet_normalH33 (J : DoubleNullJetData4) {σ : ℝ} (hσ : σ≠0) {z : Vec4}
     (hd : J.g22 z*J.g33 z-(J.g23 z)^2≠0) (hx : J.g22 z≠0) :
-    normalH33 (lengthScaleJet σ J) z=σ²*normalH33 J z := by
+    normalH33 (lengthScaleJet σ J) z=σ^2*normalH33 J z := by
   simp only [normalH33,lengthScaleJet,tracePair,squarePair]
   have hD : σ^2*J.g22 z*(σ^2*J.g33 z)-(σ^2*J.g23 z)^2=
       σ^4*(J.g22 z*J.g33 z-(J.g23 z)^2) := by ring
@@ -68,7 +68,7 @@ lemma lengthScaleJet_normalH33 (J : DoubleNullJetData4) {σ : ℝ} (hσ : σ≠0
 
 lemma scaleUJet_normalH33 (J : DoubleNullJetData4) (μ : ℝ) {z : Vec4}
     (hd : J.g22 z*J.g33 z-(J.g23 z)^2≠0) (hx : J.g22 z≠0) :
-    normalH33 (scaleUJetData4 μ J) z=μ²*normalH33 J z := by
+    normalH33 (scaleUJetData4 μ J) z=μ^2*normalH33 J z := by
   simp only [normalH33,scaleUJetData4,tracePair,squarePair]
   field_simp [hd,hx] <;> ring
 
