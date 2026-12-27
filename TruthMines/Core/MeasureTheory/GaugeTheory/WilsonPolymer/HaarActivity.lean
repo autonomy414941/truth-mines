@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.WindingWitness
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPlaquetteAction
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -26,10 +27,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer
 
 variable {N : ℕ} {L : Fin 4→ℕ} [∀ μ,NeZero (L μ)]
-
-/-- The genuine normalized fundamental Wilson defect at one positive face. -/
-def plaquetteActionDefect (U : GaugeConfig N L) (p : Plaquette4D L) : ℝ :=
-  1-(plaquetteHolonomy U p).1.trace.re/(N:ℝ)
 
 theorem plaquetteActionDefect_bounds (hN : 1≤N) (U : GaugeConfig N L) (p : Plaquette4D L) :
     plaquetteActionDefect U p∈Icc (0:ℝ) 2 := by
@@ -100,39 +97,6 @@ theorem norm_occupiedActivity_le (hN : 1≤N) (β : ℂ) (hβ : ‖β‖≤1/2)
 @[simp] theorem occupiedActivity_empty (β : ℂ) :
     occupiedActivity N β (∅ : Finset (Plaquette4D L))=1 := by
   simp [occupiedActivity,occupiedProduct]
-
-/-- The actual link support, forgetting repeated edge occurrences on a
-thin torus but retaining all touched coordinate labels. -/
-def occupiedLinks (A : Finset (Plaquette4D L)) : Finset (Link4D L) :=
-  A.biUnion fun p=>Finset.univ.image (plaquetteEdge p)
-
-theorem mem_occupiedLinks {A : Finset (Plaquette4D L)} {e : Link4D L} :
-    e∈occupiedLinks A ↔ ∃ p∈A,∃ i : Fin 4,plaquetteEdge p i=e := by
-  simp [occupiedLinks,Finset.mem_biUnion]
-
-theorem occupiedLinks_union (A B : Finset (Plaquette4D L)) :
-    occupiedLinks (A∪B)=occupiedLinks A∪occupiedLinks B := by
-  ext e
-  simp only [mem_occupiedLinks,Finset.mem_union]
-  constructor
-  · rintro ⟨p,hp,i,hi⟩
-    rcases hp with ha|hb
-    · exact Or.inl ⟨p,ha,i,hi⟩
-    · exact Or.inr ⟨p,hb,i,hi⟩
-  · rintro (⟨p,hp,i,hi⟩|⟨p,hp,i,hi⟩)
-    · exact ⟨p,Or.inl hp,i,hi⟩
-    · exact ⟨p,Or.inr hp,i,hi⟩
-
-theorem plaquetteHolonomy_eq_of_edge_agreement {U V : GaugeConfig N L} (p : Plaquette4D L)
-    (h : ∀ i : Fin 4,U (plaquetteEdge p i)=V (plaquetteEdge p i)) :
-    plaquetteHolonomy U p=plaquetteHolonomy V p := by
-  unfold plaquetteHolonomy
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h 2
-  have h3 := h 3
-  simp [plaquetteEdge] at h0 h1 h2 h3
-  rw [h0,h1,h2,h3]
 
 theorem occupiedProduct_eq_of_agreement (β : ℂ) (A : Finset (Plaquette4D L))
     {U V : GaugeConfig N L} (h : ∀ e∈occupiedLinks A,U e=V e) :
