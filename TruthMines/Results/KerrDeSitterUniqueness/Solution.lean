@@ -6,6 +6,7 @@ import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
 import TruthMines.Results.KerrDeSitterUniqueness.DualVariationalAndWitness
 import TruthMines.Results.KerrDeSitterUniqueness.EinsteinFrameDefectBridge
 import TruthMines.Results.KerrDeSitterUniqueness.HorizonIndexAndConstraintPropagation
+import TruthMines.Results.KerrDeSitterUniqueness.DotsSmallSpinNonCollapse
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -300,5 +301,23 @@ public theorem horizonIndexWronskianAndVirasoroConstraintPropagation :
     rcases augmented_fredholm_virasoro_constraint_propagation hμ hO hp hρ3 hk2 hu2 hY2
       hEk hEu hEY hC with ⟨h1, h2⟩
     exact ⟨h1, fun D hDm hint hpt hpos => h2 hDm hint hpt hpos⟩
+
+/-- Proof of `Claim.modulusIndependentSmallSpinNonCollapse`. -/
+public theorem modulusIndependentSmallSpinNonCollapse :
+    Claim.modulusIndependentSmallSpinNonCollapse := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro μ Λ C_star J S v p hμ hΛ hC hO hp hv3 hharm hsin hgrad
+    rcases reparametrized_nariai_routhian_subsolution_identity hμ hΛ hC J hO hp hv3 hharm
+      hsin hgrad with ⟨h1, h2, _⟩
+    exact ⟨conformalLaplacian_half_log_gradSq_of_harmonic hμ hO hp hv3 hharm hgrad, h1, h2⟩
+  · intro Λ C_star hΛ hC
+    rcases horizon_cumulative_flux_density_cancellation_and_log_area_bound hΛ hC with ⟨h1, h2⟩
+    exact ⟨fun A_i sin_vi vi_X vi_y ki => h1, fun A_b A_c m_b m_c h_b h_c r_b r_c => h2⟩
+  · intro Λ S₀ hΛ
+    rcases small_spin_modulus_independent_area_floor_and_slow_rotation_entry (S₀ := S₀) hΛ with
+      ⟨hpos, _, hentry⟩
+    exact ⟨smallSpinSlowRotationWindow Λ S₀, hpos,
+      fun J A_b A_c m_b m_c hAb hAc hmb hmc hJw hlog hAb_hi hAc_hi hsig =>
+        hentry hAb hAc hmb hmc hJw hlog hAb_hi hAc_hi hsig⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness

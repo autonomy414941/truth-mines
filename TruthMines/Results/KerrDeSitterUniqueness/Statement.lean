@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
+public import TruthMines.Results.KerrDeSitterUniqueness.Statement.FlagshipDefinitions
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -1353,6 +1354,65 @@ def Claim.horizonIndexWronskianAndVirasoroConstraintPropagation : Prop :=
             -2 * lamV * (μ⁻¹ * dxConformal ρ q) ^ 2) →
       0 < (∫ q in D, (μ⁻¹ * dxConformal ρ q) ^ 2) →
       lamV = 0))
+
+/-- **Claim 7 (`D3`) — Modulus-Independent Small-Spin Non-Collapse: Conformally Reparametrized
+Nariai Subsolution, Pointwise Horizon-Density Cancellation, and Uniform Slow-Rotation Entry**. -/
+def Claim.modulusIndependentSmallSpinNonCollapse : Prop :=
+  -- (1) Harmonicity of `(1 / 2) ln |∇_μ v|²` & Exact Reparametrized Nariai Routhian Subsolution:
+  (∀ (μ Λ C_star J : ℝ) (S : Set OrbitPlane) (v : OrbitPlane → ℝ) (p : OrbitPlane),
+    μ ≠ 0 → 0 < Λ → 0 < C_star → IsOpen S → p ∈ S →
+    ContDiffOn ℝ 3 v S →
+    (∀ q ∈ S, conformalLaplacian μ v q = 0) →
+    0 < Real.sin (v p) →
+    0 < conformalDot μ v v p →
+    let u_hat : OrbitPlane → ℝ := fun q => Real.log (C_star / Λ) + 2 * Real.log (Real.sin (v q))
+    let k_hat : OrbitPlane → ℝ :=
+      fun q => Real.log ((C_star / Λ) * Real.sin (v q)) + (1 / 2 : ℝ) * Real.log (conformalDot μ v v q)
+    let Y_hat : OrbitPlane → ℝ := fun q => -2 * J * Real.cos (v q) * (3 - (Real.cos (v q)) ^ 2)
+    conformalLaplacian μ (fun q => (1 / 2 : ℝ) * Real.log (conformalDot μ v v q)) p = 0 ∧
+    routhianConstraintC μ Λ k_hat u_hat Y_hat p =
+      (-1 + C_star + (9 * Λ ^ 2 * J ^ 2 / C_star ^ 2) * (Real.sin (v p)) ^ 2) *
+        conformalDot μ v v p ∧
+    (C_star + 9 * Λ ^ 2 * J ^ 2 / C_star ^ 2 ≤ 1 →
+      routhianConstraintC μ Λ k_hat u_hat Y_hat p ≤ 0)) ∧
+  -- (2) Pointwise Horizon-Density Cancellation & `μ`-Free Logarithmic Area Lower Bound:
+  (∀ (Λ C_star : ℝ),
+    0 < Λ → 0 < C_star →
+    (∀ (A_i sin_vi vi_X vi_y ki : ℝ),
+      0 < A_i → 0 < sin_vi → 0 < vi_y →
+      sin_vi * vi_y = (4 * Real.pi / A_i) * Real.exp ki →
+      Real.log ((C_star / Λ) * sin_vi) + (1 / 2 : ℝ) * Real.log (vi_X ^ 2 + vi_y ^ 2) - ki =
+        Real.log (4 * Real.pi * C_star / (Λ * A_i)) +
+          (1 / 2 : ℝ) * Real.log (1 + vi_X ^ 2 / vi_y ^ 2)) ∧
+    (∀ (A_b A_c m_b m_c : ℝ) (h_b h_c r_b r_c : ℝ → ℝ),
+      0 < A_b → 0 < A_c →
+      ContinuousOn h_b (Icc 0 Real.pi) → ContinuousOn h_c (Icc 0 Real.pi) →
+      ContinuousOn r_b (Icc 0 Real.pi) → ContinuousOn r_c (Icc 0 Real.pi) →
+      (∀ y ∈ Icc 0 Real.pi, 0 ≤ h_b y ∧ 0 ≤ r_b y) →
+      (∀ y ∈ Icc 0 Real.pi, 0 ≤ h_c y ∧ 0 ≤ r_c y) →
+      (∫ y in (0 : ℝ)..Real.pi, h_b y) = m_b →
+      (∫ y in (0 : ℝ)..Real.pi, h_c y) = m_c →
+      (∫ y in (0 : ℝ)..Real.pi,
+          h_b y * (Real.log (4 * Real.pi * C_star / (Λ * A_b)) +
+            (1 / 2 : ℝ) * Real.log (1 + r_b y))) +
+        (∫ y in (0 : ℝ)..Real.pi,
+          h_c y * (Real.log (4 * Real.pi * C_star / (Λ * A_c)) +
+            (1 / 2 : ℝ) * Real.log (1 + r_c y))) ≤ 0 →
+      0 ≤ m_b * Real.log (Λ * A_b / (4 * Real.pi * C_star)) +
+            m_c * Real.log (Λ * A_c / (4 * Real.pi * C_star)))) ∧
+  -- (3) Modulus-Independent Small-Spin Area Floor & Uniform Slow-Rotation Window Entry:
+  (∀ (Λ S₀ : ℝ),
+    0 < Λ →
+    ∃ J_win : ℝ, 0 < J_win ∧
+      ∀ (J A_b A_c m_b m_c : ℝ),
+        0 < A_b → 0 < A_c → 0 < m_b → 0 < m_c →
+        |J| ≤ J_win →
+        0 ≤ m_b * Real.log (Λ * A_b / (4 * Real.pi * (1 - 16 * Λ ^ 2 * J ^ 2))) +
+              m_c * Real.log (Λ * A_c / (4 * Real.pi * (1 - 16 * Λ ^ 2 * J ^ 2))) →
+        Λ * A_b ≤ 12 * Real.pi →
+        Λ * A_c ≤ 12 * Real.pi →
+        |(1 / 2 : ℝ) * Real.log (m_b / m_c)| ≤ S₀ →
+        Λ * |J| ≤ 1 / 10 ∧ |J| ≤ slowRotationThresholdJ0 Λ A_b A_c)
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end
