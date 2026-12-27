@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 
@@ -231,7 +232,9 @@ private theorem d5FrameForward_mul_inverse (b : X → Y) (φ : ∀ x, V x ≃ₗ
   unfold d5FrameForward d5FrameInverse
   rw [← LinearMap.toMatrix'_comp,← LinearMap.toMatrix'_id]
   congr 1
-  ext v j
+  apply LinearMap.ext
+  intro v
+  funext j
   change (f.continuousLinearMapAt ℂ (b x)
     (φ x (e.symmL ℂ x (e.continuousLinearMapAt ℂ x
       ((φ x).symm (f.symmL ℂ (b x) v)))))) j = v j
@@ -284,11 +287,11 @@ private theorem d5ForwardEntry_holomorphic (b : X → Y)
     (f.open_baseSet.preimage hb.continuous).mem_nhds hf] with y hy₁ hy₂
   unfold d5FrameForward
   rw [LinearMap.toMatrix'_apply]
-  change (f (t y)).2 i = (f.continuousLinearMapAt ℂ (b y)
-    (φ y (e.symmL ℂ y v))) i
+  change (f.continuousLinearMapAt ℂ (b y)
+    (φ y (e.symmL ℂ y v))) i = (f (t y)).2 i
   unfold t
   rw [hsFrame y hy₁]
-  exact (congrFun (f.continuousLinearMapAt_apply_of_mem ℂ hy₂ _) i).symm
+  exact congrFun (f.continuousLinearMapAt_apply_of_mem ℂ hy₂ _) i
 
 private theorem d5Det_contMDiffAt {k : ℕ} {M : X → Matrix (Fin k) (Fin k) ℂ}
     {x : X} (hm : ∀ i j, ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => M y i j) x) :
@@ -355,7 +358,7 @@ private theorem d5InverseEntry_holomorphic (b : X → Y)
   refine ((hdet.inv₀ h0).mul hadj).congr_of_eventuallyEq ?_
   filter_upwards [e.open_baseSet.mem_nhds he,
     (f.open_baseSet.preimage hb.continuous).mem_nhds hf] with y hy₁ hy₂
-  exact (d5FrameInverse_entry b φ e f hy₁ hy₂ i j).symm
+  exact d5FrameInverse_entry b φ e f hy₁ hy₂ i j
 
 end NativeBundleFrames
 
@@ -396,13 +399,13 @@ theorem ppavOrdinary_extension_imp_twisted (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ
   change ExtendsAsHolomorphicBundle F T V U hU h0 at h
   unfold ExtendsAsHolomorphicBundle at h
   obtain ⟨W,hWt,hWf,hWa,hWm,hWfb,hWvb,hWsm,φ,hφ⟩ := h
-  letI := hWt
-  letI := hWf
-  letI := hWa
-  letI := hWm
-  letI := hWfb
-  letI := hWvb
-  letI := hWsm
+  let _ := hWt
+  let _ := hWf
+  let _ := hWa
+  let _ := hWm
+  let _ := hWfb
+  let _ := hWvb
+  let _ := hWsm
   let e (α : YU) := trivializationAt (Fin 4 → ℂ) W α
   let O (α : YU) : Set Y := Subtype.val '' (e α).baseSet
   have hmem (α : YU) (y : YU) : y.val ∈ O α ↔ y ∈ (e α).baseSet := by
@@ -449,7 +452,8 @@ theorem ppavOrdinary_extension_imp_twisted (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ
       ContMDiffAt 𝓘(ℂ,ℂ × AbelianCover g) 𝓘(ℂ,ℂ) ∞ (fun y => M α β y i j) y := by
     have hc : ContMDiffAt 𝓘(ℂ,ℂ × AbelianCover g)
         𝓘(ℂ,(Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ)) ∞
-        (fun z => (e β).coordChangeL ℂ (e α) z) y := contMDiffAt_coordChangeL hβ ha
+        (fun z => ((e β).coordChangeL ℂ (e α) z : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ))) y :=
+        contMDiffAt_coordChangeL hβ ha
     have hv := hc.clm_apply (contMDiffAt_const (c := Pi.single j (1 : ℂ)))
     have hi := (ContinuousLinearMap.proj (R := ℂ) i).contMDiff.contMDiffAt.comp y hv
     simpa only [M,LinearMap.toMatrix'_apply] using hi
@@ -497,14 +501,16 @@ theorem ppavOrdinary_extension_imp_twisted (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ
     have hs := d5InverseEntry_holomorphic b hb φ hφ
       (trivializationAt (Fin 4 → ℂ) V x₀) (e α) hx.2 ha i j
     apply ContMDiffAt.contMDiffWithinAt
-    simpa only [d5FrameInverse,LinearMap.toMatrix'_apply,frames] using hs
+    simpa only [d5FrameInverse,LinearMap.toMatrix'_apply,frames,LinearMap.comp_apply,
+      ContinuousLinearMap.coe_coe,LinearEquiv.coe_coe] using hs
   · intro α β x hx
     have ha : b x ∈ (e α).baseSet := (hmem α (b x)).1 hx.1
     have hβ : b x ∈ (e β).baseSet := (hmem β (b x)).1 hx.2
     rw [one_smul,show (T.ι 0 x : Y) = (b x).val by rfl,hΦ]
     unfold M frames
     rw [Matrix.toLin'_toMatrix']
-    ext v
+    apply LinearMap.ext
+    intro v
     change (φ x).symm ((e β).symmL ℂ (b x) v) =
       (φ x).symm ((e α).symmL ℂ (b x) ((e β).coordChangeL ℂ (e α) (b x) v))
     congr 1
@@ -520,7 +526,7 @@ private theorem d5Weierstrass_deriv_half (L : PeriodPair) {a : ℂ}
     (ha : a + a ∈ L.lattice) : L.derivWeierstrassP a = 0 := by
   have h := L.derivWeierstrassP_add_coe (-a) ⟨a+a,ha⟩
   simp only [show -a + (⟨a+a,ha⟩ : L.lattice).val = a by simp, L.derivWeierstrassP_neg] at h
-  exact (CharZero.eq_neg_self_iff.mp h.symm)
+  exact (CharZero.eq_neg_self_iff.mp h)
 
 /-- The ordinary half-period product identity, in a form that does not
 require division by a possibly zero Weierstrass value. -/
@@ -537,12 +543,14 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     have hp : AnalyticAt ℂ p (0+a) := by
       simpa only [zero_add] using L.analyticOnNhd_weierstrassP a ha
     have hc : AnalyticAt ℂ (fun z : ℂ => z+a) 0 := by fun_prop
-    have h := hp.comp hc
-    simpa only [g,zero_add] using h.sub analyticAt_const
+    have h := hp.comp (f := fun z : ℂ => z+a) hc
+    exact h.sub analyticAt_const
   have hg0 : g 0 = 0 := by simp [g,e]
   have hg1 : deriv g 0 = 0 := by
-    have hp := (L.analyticOnNhd_weierstrassP a ha).differentiableAt.hasDerivAt
-    have hg := (hp.comp 0 ((hasDerivAt_id (0 : ℂ)).add_const a)).sub_const e
+    have hp : HasDerivAt p (deriv p a) ((fun z : ℂ => z+a) 0) := by
+      simpa only [zero_add] using (L.analyticOnNhd_weierstrassP a ha).differentiableAt.hasDerivAt
+    have hlin : HasDerivAt (fun z : ℂ => z+a) 1 0 := (hasDerivAt_id (0 : ℂ)).add_const a
+    have hg := (hp.comp 0 hlin).sub_const e
     have hh : HasDerivAt g (deriv p a) 0 := by
       simpa [g,p] using hg
     rw [hh.deriv,p,L.deriv_weierstrassP,d5Weierstrass_deriv_half L ha2]
@@ -566,12 +574,12 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
       intro h
       exact hz ⟨h,by simpa using hz0⟩
     have hpEq := L.weierstrassPExcept_def (0 : L.lattice) z
-    simp only [ZeroMemClass.coe_zero,zero_pow,zero_div,sub_zero,zero_sub] at hpEq
-    simp only [f,hzL,hn,or_self,if_false]
+    norm_num at hpEq
+    simp only [f,hzL,hn,or_self,ite_false]
     change (p z-e)*g z = _
     rw [hgt]
-    change L.weierstrassPExcept 0 z = p z - 1 / z^2 at hpEq
     have heqP : p z = L.weierstrassPExcept 0 z + 1 / z^2 := by
+      change L.weierstrassP z = L.weierstrassPExcept 0 z + 1 / z^2
       linear_combination -hpEq
     rw [heqP]
     field_simp [hz0]
@@ -580,7 +588,7 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     have hP := L.analyticAt_weierstrassPExcept 0
     have ht : AnalyticAt ℂ
         (fun z => (1+z^2*(L.weierstrassPExcept 0 z-e))*F z) 0 := by fun_prop
-    exact ht.congr hlocal.symm
+    exact ht.congr (hlocal.mono fun _ h => h.symm)
   have hperiod : ∀ z w, w ∈ L.lattice → f (z+w) = f z := by
     intro z w hw
     have hmem (x : ℂ) : x+w ∈ L.lattice ↔ x ∈ L.lattice :=
@@ -595,14 +603,16 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     have hp : p (z+a+a) = p z := by
       rw [add_assoc]
       exact L.weierstrassP_add_coe z ⟨a+a,ha2⟩
-    simp only [f,hm,hp,or_comm (z+a ∈ L.lattice),mul_comm (p (z+a)-e)]
+    simp only [f,hm,hp, mul_comm (p (z+a)-e)]
+    rw [or_comm (a := z+a ∈ L.lattice)]
   have hf : ∀ z, AnalyticAt ℂ f z := by
     intro z
     have atMem : ∀ x ∈ L.lattice, AnalyticAt ℂ f x := by
       intro x hx
       have hsub : AnalyticAt ℂ (fun y : ℂ => y-x) x := by fun_prop
       have hh : AnalyticAt ℂ (fun y : ℂ => f (y-x)) x :=
-        (show AnalyticAt ℂ f (x-x) by simpa using hf0).comp hsub
+        (show AnalyticAt ℂ f (x-x) by simpa using hf0).comp
+          (f := fun y : ℂ => y-x) hsub
       apply hh.congr
       apply Filter.Eventually.of_forall
       intro y
@@ -610,11 +620,11 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     by_cases hz : z ∈ L.lattice
     · exact atMem z hz
     by_cases hza : z+a ∈ L.lattice
-    · have hh := (atMem (z+a) hza).comp
+    · have hh := (atMem (z+a) hza).comp (f := fun y : ℂ => y+a)
         (show AnalyticAt ℂ (fun y : ℂ => y+a) z by fun_prop)
       exact hh.congr (Filter.Eventually.of_forall haPeriod)
     · have hp := L.analyticOnNhd_weierstrassP z hz
-      have hpa := (L.analyticOnNhd_weierstrassP (z+a) hza).comp
+      have hpa := (L.analyticOnNhd_weierstrassP (z+a) hza).comp (f := fun y : ℂ => y+a)
         (show AnalyticAt ℂ (fun y : ℂ => y+a) z by fun_prop)
       have hh : AnalyticAt ℂ (fun y => (p y-e)*(p (y+a)-e)) z := by
         exact (hp.sub analyticAt_const).mul (hpa.sub analyticAt_const)
@@ -622,7 +632,9 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
       filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz,
         (L.isClosed_lattice.isOpen_compl.preimage (continuous_id.add continuous_const)).mem_nhds hza]
         with y hy hya
-      simp [f,hy,hya]
+      have hy0 : y ∉ L.lattice := hy
+      have hy1 : y+a ∉ L.lattice := hya
+      simp [f,hy0,hy1]
   have hd : Differentiable ℂ f := fun z => (hf z).differentiableAt
   have hcompact := IsZLattice.isCompact_range_of_periodic L.lattice f hd.continuous hperiod
   refine ⟨f 0,fun z hz hza => ?_⟩
@@ -666,6 +678,7 @@ private theorem d5Square_weierstrass_rotate (z : ℂ) :
   change 1/(Complex.I*z-Complex.I*l.val)^2 - 1/(Complex.I*l.val)^2 =
     -(1/(z-l.val)^2-1/l.val^2)
   rw [← mul_sub, mul_pow, mul_pow,Complex.I_sq,neg_one_mul,neg_one_mul]
+  simp only [one_div,inv_neg]
   ring
 
 private theorem d5Square_conj_mem {z : ℂ} (hz : z ∈ ppavSquarePeriodPair.lattice) :
@@ -681,6 +694,8 @@ private def d5SquareConj : ppavSquarePeriodPair.lattice ≃ ppavSquarePeriodPair
 
 private theorem d5Square_weierstrass_conj (z : ℂ) :
     ppavSquarePeriodPair.weierstrassP (star z) = star (ppavSquarePeriodPair.weierstrassP z) := by
+  change ppavSquarePeriodPair.weierstrassP (starRingEnd ℂ z) =
+    starRingEnd ℂ (ppavSquarePeriodPair.weierstrassP z)
   simp only [PeriodPair.weierstrassP]
   rw [Complex.conj_tsum,← d5SquareConj.tsum_eq]
   apply tsum_congr
@@ -692,6 +707,8 @@ private theorem d5Square_weierstrass_conj (z : ℂ) :
 private theorem d5Square_weierstrass_real (x : ℝ) :
     (ppavSquarePeriodPair.weierstrassP x).im = 0 := by
   have h := d5Square_weierstrass_conj x
+  change ppavSquarePeriodPair.weierstrassP (starRingEnd ℂ (x : ℂ)) =
+    starRingEnd ℂ (ppavSquarePeriodPair.weierstrassP (x : ℂ)) at h
   rw [Complex.conj_ofReal] at h
   have h' := congrArg Complex.im h
   simp only [Complex.conj_im] at h'
@@ -729,7 +746,8 @@ private theorem d5Square_halfperiod : (ppavSquarePeriodPair.weierstrassP ((1+Com
 private theorem d5Square_ihalf_value :
     ppavSquarePeriodPair.weierstrassP (Complex.I/2) =
     -ppavSquarePeriodPair.weierstrassP (1/2) := by
-  simpa [mul_div_assoc] using d5Square_weierstrass_rotate (1/2)
+  rw [show Complex.I/2 = Complex.I*(1/2) by ring]
+  exact d5Square_weierstrass_rotate (1/2)
 
 private theorem d5Square_prod_horizontal :
     ∀ z, z ∉ ppavSquarePeriodPair.lattice → z+1/2 ∉ ppavSquarePeriodPair.lattice →
@@ -741,7 +759,7 @@ private theorem d5Square_prod_horizontal :
     exact ppavSquarePeriodPair.ω₁_mem_lattice
   obtain ⟨C,hC⟩ := ppavHalfPeriod_product ppavSquarePeriodPair d5Square_half_ne h2
   have hb : (Complex.I/2 : ℂ)+1/2 ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (x := (1/2 : ℝ)) (by norm_num) (by norm_num) (1/2) using 1 <;> push_cast <;> ring
+    convert d5Square_re_notMem (x := (1/2 : ℝ)) (by norm_num) (by norm_num) (1/2) using 1; push_cast; ring
   have hce := hC (Complex.I/2) d5Square_ihalf_ne hb
   rw [d5Square_ihalf_value,show Complex.I/2+1/2 = (1+Complex.I)/2 by ring,d5Square_halfperiod] at hce
   intro z hz hza
@@ -758,7 +776,7 @@ private theorem d5Square_prod_vertical :
     exact ppavSquarePeriodPair.ω₂_mem_lattice
   obtain ⟨C,hC⟩ := ppavHalfPeriod_product ppavSquarePeriodPair d5Square_ihalf_ne h2
   have hb : (1/2 : ℂ)+Complex.I/2 ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (x := (1/2 : ℝ)) (by norm_num) (by norm_num) (1/2) using 1 <;> push_cast <;> ring
+    convert d5Square_re_notMem (x := (1/2 : ℝ)) (by norm_num) (by norm_num) (1/2) using 1; push_cast; ring
   have hce := hC (1/2) d5Square_half_ne hb
   rw [d5Square_ihalf_value,show (1/2 : ℂ)+Complex.I/2 = (1+Complex.I)/2 by ring,d5Square_halfperiod] at hce
   intro z hz hza
@@ -772,10 +790,12 @@ private theorem d5Square_near_pole (b ε : ℝ) (hε : 0 < ε) :
       b < (ppavSquarePeriodPair.weierstrassP x).re := by
   let p := ppavSquarePeriodPair.weierstrassP
   let r := ppavSquarePeriodPair.weierstrassPExcept 0
+  have hc0 : ContinuousAt r ((fun x : ℝ => (x : ℂ)) 0) := by
+    simpa [r] using (ppavSquarePeriodPair.analyticAt_weierstrassPExcept 0).continuousAt
+  have hc1 : ContinuousAt (fun x : ℝ => r (x : ℂ)) 0 :=
+    hc0.comp (f := fun x : ℝ => (x : ℂ)) Complex.continuous_ofReal.continuousAt
   have hc : ContinuousAt (fun x : ℝ => (r x).re) 0 :=
-    (Complex.continuous_re.continuousAt.comp
-      ((ppavSquarePeriodPair.analyticAt_weierstrassPExcept 0).continuousAt.comp
-        Complex.continuous_ofReal.continuousAt))
+    Complex.continuous_re.continuousAt.comp hc1
   have he : ∀ᶠ x : ℝ in 𝓝 0, -1 < (r x).re := by
     apply hc.eventually_mem (s := Ioi (-1))
     apply isOpen_Ioi.mem_nhds
@@ -805,11 +825,12 @@ private theorem d5Square_near_pole (b ε : ℝ) (hε : 0 < ε) :
     rw [one_div,← inv_pow,pow_two]
     exact hinv.trans hh
   have hp := ppavSquarePeriodPair.weierstrassPExcept_def (0 : ppavSquarePeriodPair.lattice) (x : ℂ)
-  simp only [ZeroMemClass.coe_zero,zero_pow,zero_div,sub_zero,zero_sub] at hp
+  norm_num at hp
   have hp' : p x = r x + (1 / (x : ℂ)^2) := by
     change ppavSquarePeriodPair.weierstrassP x = ppavSquarePeriodPair.weierstrassPExcept 0 x + 1/(x : ℂ)^2
     linear_combination -hp
   refine ⟨x,hx0,hxε,hx1,?_⟩
+  change b < (p x).re
   rw [hp',Complex.add_re,← Complex.ofReal_pow,← Complex.ofReal_one,← Complex.ofReal_div,Complex.ofReal_re]
   linarith [le_abs_self b]
 
@@ -834,18 +855,23 @@ private theorem d5Square_e_ne : ppavSquarePeriodPair.weierstrassP (1/2) ≠ 0 :=
   have hEv : ∀ᶠ z : ℂ in 𝓝 (x : ℂ), p (z+a) = 0 := by
     filter_upwards [hmem,hmemA,hP.eventually_ne hn] with z hz hzA hn
     have hh := d5Square_prod_horizontal z hz hzA
-    simp only [he,sub_zero,zero_pow, mul_zero] at hh
-    exact (mul_eq_zero.mp hh).resolve_left hn
+    have hh0 : p z * p (z+a) = 0 := by simpa [he,p,a] using hh
+    exact (mul_eq_zero.mp hh0).resolve_left hn
   have hEv2 : p =ᶠ[𝓝 ((x : ℂ)+a)] (fun _ : ℂ => 0) := by
     have hh := (show ContinuousAt (fun z : ℂ => z-a) ((x : ℂ)+a) by fun_prop).eventually_mem
-      (s := {z|p (z+a)=0}) (by simpa only [add_sub_cancel_right] using hEv)
-    simpa only [mem_setOf_eq,sub_add_cancel] using hh
-  letI : Countable ppavSquarePeriodPair.lattice := Countable.of_injective
-    ppavSquarePeriodPair.latticeEquivProd ppavSquarePeriodPair.latticeEquivProd.injective
+      (s := {z|p (z+a)=0}) (by rw [add_sub_cancel_right]; exact hEv)
+    exact hh.mono fun y hy => by
+      change p (y-a+a) = 0 at hy
+      simpa only [sub_add_cancel] using hy
   have hcount : (ppavSquarePeriodPair.lattice : Set ℂ).Countable :=
-    Set.countable_range (fun z : ppavSquarePeriodPair.lattice => z.val) |>.mono (by simp)
-  have hconn := (hcount.isPathConnected_compl_of_one_lt_rank
-    (by rw [← Module.finrank_eq_rank ℝ ℂ,Complex.finrank_real_complex]; norm_num)).isPreconnected
+    (Set.countable_range (fun mn : ℤ × ℤ => (mn.1 : ℂ)+(mn.2 : ℂ)*Complex.I)).mono (by
+      intro z hz
+      obtain ⟨m,n,hh⟩ := d5Square_mem.mp hz
+      exact ⟨(m,n),hh⟩)
+  have hpc : IsPathConnected (ppavSquarePeriodPair.lattice : Set ℂ)ᶜ :=
+    Set.Countable.isPathConnected_compl_of_one_lt_rank
+      (by rw [← Module.finrank_eq_rank ℝ ℂ,Complex.finrank_real_complex]; norm_num) hcount
+  have hconn := hpc.isConnected.isPreconnected
   have hall := ppavSquarePeriodPair.analyticOnNhd_weierstrassP.eqOn_of_preconnected_of_eventuallyEq
     analyticOnNhd_const hconn hzA hEv2
   exact hn (hall hz)
@@ -855,7 +881,8 @@ private theorem d5Square_e_pos :
   let p := ppavSquarePeriodPair.weierstrassP
   let e := p (1/2)
   have he_ne : e ≠ 0 := d5Square_e_ne
-  have heR : e.im = 0 := by simpa using d5Square_weierstrass_real (1/2)
+  have heR : e.im = 0 := by
+    simpa [e,p,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
   have he_re_ne : e.re ≠ 0 := by
     intro h
     exact he_ne (Complex.ext h heR)
@@ -871,12 +898,12 @@ private theorem d5Square_e_pos :
         Complex.continuous_ofReal.continuousAt)).continuousWithinAt
   obtain ⟨y,hy,hye⟩ := intermediate_value_Icc' (by linarith : x ≤ (1/2 : ℝ)) hcont
     (show -e.re ∈ Icc ((p (1/2 : ℝ)).re) ((p x).re) from
-      ⟨by change e.re ≤ -e.re; linarith,le_of_lt hxp⟩)
+      ⟨by simpa [e,Complex.ofReal_div] using (show e.re ≤ -e.re by linarith),le_of_lt hxp⟩)
   have hyL : (y : ℂ) ∉ ppavSquarePeriodPair.lattice := by
     simpa using d5Square_re_notMem (lt_of_lt_of_le hx hy.1) (by linarith [hy.2]) 0
   have hyLi : (y : ℂ)+Complex.I/2 ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (lt_of_lt_of_le hx hy.1) (by linarith [hy.2]) (1/2) using 1 <;> push_cast <;> ring
-  have hyE : p y = -e := Complex.ext hye (by simp [heR,d5Square_weierstrass_real])
+    convert d5Square_re_notMem (lt_of_lt_of_le hx hy.1) (by linarith [hy.2]) (1/2) using 1; push_cast; ring
+  have hyE : p y = -e := Complex.ext hye (by simp [heR,p,d5Square_weierstrass_real])
   have hh := d5Square_prod_vertical y hyL hyLi
   change (p y+e)*(p ((y : ℂ)+Complex.I/2)+e) = 2*e^2 at hh
   rw [hyE,neg_add_cancel,zero_mul] at hh
@@ -891,7 +918,8 @@ private theorem d5Square_quarter_gt_e :
   let p := ppavSquarePeriodPair.weierstrassP
   let e := p (1/2)
   have he_ne : e ≠ 0 := d5Square_e_ne
-  have heR : e.im = 0 := by simpa using d5Square_weierstrass_real (1/2)
+  have heR : e.im = 0 := by
+    simpa [e,p,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
   by_contra hh
   obtain ⟨x,hx,hx4,hx1,hxp⟩ := d5Square_near_pole (e.re+1) (1/4) (by norm_num)
   have hcont : ContinuousOn (fun y : ℝ => (p y).re) (Icc x (1/4)) := by
@@ -903,19 +931,19 @@ private theorem d5Square_quarter_gt_e :
         Complex.continuous_ofReal.continuousAt)).continuousWithinAt
   obtain ⟨y,hy,hye⟩ := intermediate_value_Icc' (le_of_lt hx4) hcont
     (show e.re ∈ Icc ((p (1/4 : ℝ)).re) ((p x).re) from
-      ⟨by simpa using le_of_not_gt hh,by linarith⟩)
+      ⟨by simpa [p,e,Complex.ofReal_div] using le_of_not_gt hh,by linarith⟩)
   have hyL : (y : ℂ) ∉ ppavSquarePeriodPair.lattice := by
     simpa using d5Square_re_notMem (lt_of_lt_of_le hx hy.1) (by linarith [hy.2]) 0
   have hyLa : (y : ℂ)+1/2 ∉ ppavSquarePeriodPair.lattice := by
     convert d5Square_re_notMem (x := y+1/2) (by linarith [hy.1]) (by linarith [hy.2]) 0 using 1 <;> simp
-  have hyE : p y = e := Complex.ext hye (by simp [heR,d5Square_weierstrass_real])
+  have hyE : p y = e := Complex.ext hye (by simp [heR,p,d5Square_weierstrass_real])
   have h := d5Square_prod_horizontal y hyL hyLa
   change (p y-e)*(p ((y : ℂ)+1/2)-e) = 2*e^2 at h
   rw [hyE,sub_self,zero_mul] at h
   exact (mul_ne_zero (by norm_num) (pow_ne_zero _ he_ne)) h.symm
 
 private theorem d5Square_quarter_ne : (1/4 : ℂ) ∉ ppavSquarePeriodPair.lattice := by
-  convert d5Square_re_notMem (x := (1/4 : ℝ)) (by norm_num) (by norm_num) 0 using 1 <;> norm_num
+  convert d5Square_re_notMem (x := (1/4 : ℝ)) (by norm_num) (by norm_num) 0 using 1; norm_num
 
 /-- The marked elliptic chord value for the square lattice, obtained from
 the true half-period product and its real branch rather than a numerical
@@ -927,7 +955,7 @@ theorem ppavSquareWeierstrass_quarter :
   let e := p (1/2)
   let z := p (1/4)
   have h₁ : (1/4 : ℂ)+1/2 ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (x := (3/4 : ℝ)) (by norm_num) (by norm_num) 0 using 1 <;> norm_num
+    convert d5Square_re_notMem (x := (3/4 : ℝ)) (by norm_num) (by norm_num) 0 using 1; norm_num
   have hp := ppavSquarePeriodPair.weierstrassP_add_coe (-(1/4 : ℂ))
     ⟨1,ppavSquarePeriodPair.ω₁_mem_lattice⟩
   change p (-(1/4 : ℂ)+1) = p (-(1/4 : ℂ)) at hp
@@ -944,7 +972,8 @@ theorem ppavSquareWeierstrass_quarter :
   · change z = (1+(Real.sqrt 2 : ℂ))*e
     linear_combination hf
   · have hh := congrArg Complex.re hf
-    have hrealE : e.im = 0 := by simpa using d5Square_weierstrass_real (1/2)
+    have hrealE : e.im = 0 := by
+      simpa [e,p,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
     have hepos : 0 < e.re := d5Square_e_pos
     have hzgt : e.re < z.re := d5Square_quarter_gt_e
     have hspos : 0 < Real.sqrt 2 * e.re := mul_pos (Real.sqrt_pos.2 (by norm_num)) hepos
@@ -970,7 +999,7 @@ theorem ppavSquareWeierstrass_chord_difference :
     have hm := ppavSquarePeriodPair.lattice.neg_mem hn
     have hq := d5Square_re_notMem (x := (1/4 : ℝ)) (by norm_num) (by norm_num) (-1/2)
     apply hq
-    convert hm using 1 <;> push_cast <;> ring
+    convert hm using 1; push_cast; ring
   have h := d5Square_prod_vertical (-(1/4)) h₀ h₁
   rw [ppavSquarePeriodPair.weierstrassP_neg,show -(1/4 : ℂ)+Complex.I/2 = Complex.I/2-1/4 by ring] at h
   change (z+e)*(w+e) = 2*e^2 at h
@@ -1064,13 +1093,16 @@ private theorem d5CrossDisp_val {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x : D5X 
     (hi : ppavTorusSlice hg x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
     (d5CrossDisp hg i j x).val = ppavChartLift (le_refl 3) j x -
       ppavChartLift hg i (ppavTorusSlice hg x) := by
-  simp only [d5CrossDisp,dite_eq_left ⟨hi,hj⟩]
+  have h : ppavTorusSlice hg x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j := ⟨hi,hj⟩
+  simp only [d5CrossDisp,dif_pos h]
 
 private theorem d5Disp3_val {g : ℕ} (hg : 3 ≤ g) (i j x : D5X g)
     (hi : x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet hg j) :
     (ppavDisp3 hg i j x).val = ppavChartLift hg j x-ppavChartLift hg i x := by
   let _ : DiscreteTopology (ppavPeriodData g).L₀ := (ppavPeriodData g).fiberDiscrete 0
-  unfold ppavDisp3 ppavChartLift
+  change ppavCoverProj g hg (AppellHumbert.displacement (ppavPeriodData g).L₀ i j x).val =
+    ppavCoverProj g hg (AppellHumbert.chart (ppavPeriodData g).L₀ j x) -
+    ppavCoverProj g hg (AppellHumbert.chart (ppavPeriodData g).L₀ i x)
   rw [AppellHumbert.displacement_val _ _ _ _ ⟨hi.1,hj.1⟩,map_sub]
 
 private def d5CrossTransition {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x : D5X 3) :
@@ -1082,7 +1114,8 @@ private theorem d5CrossTransition_det {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x 
     (hi : ppavTorusSlice hg x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
     (d5CrossTransition hg i j x).det ≠ 0 := by
   unfold d5CrossTransition
-  rw [ppavTransitionMat_det_ratio _ _ _ _ hi.2,d5CrossDisp_val _ _ _ _ hi hj]
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavTorusSlice hg x))).det ≠ 0 := hi.2
+  rw [ppavTransitionMat_det_ratio _ _ _ _ hiDet,d5CrossDisp_val _ _ _ _ hi hj]
   rw [show ppavChartLift hg i (ppavTorusSlice hg x) +
       (ppavChartLift (le_refl 3) j x-ppavChartLift hg i (ppavTorusSlice hg x)) =
       ppavChartLift (le_refl 3) j x by abel]
@@ -1108,7 +1141,11 @@ private theorem d5CrossTransition_left {g : ℕ} (hg : 3 ≤ g) (i i' : D5X g) (
     rw [d5Disp3_val _ _ _ _ hi hi',d5CrossDisp_val _ _ _ _ hi' hj,d5CrossDisp_val _ _ _ _ hi hj]
     abel
   unfold d5CrossTransition
-  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hi.2 (by rw [hlift]; exact hi'.2),hd]
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavTorusSlice hg x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter hg i')
+    (ppavChartLift hg i (ppavTorusSlice hg x) + (ppavDisp3 hg i i' (ppavTorusSlice hg x)).val)).det ≠ 0 := by
+    rw [hlift]; exact hi'.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
 
 private theorem d5CrossTransition_right {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j j' x : D5X 3)
     (hi : ppavTorusSlice hg x ∈ ppavBaseSet hg i)
@@ -1127,8 +1164,13 @@ private theorem d5CrossTransition_right {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j 
     rw [d5CrossDisp_val _ _ _ _ hi hj,d5Disp3_val _ _ _ _ hj hj',d5CrossDisp_val _ _ _ _ hi hj']
     abel
   unfold d5CrossTransition
-  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hi.2 (by rw [hlift]; exact hj.2),hd]
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavTorusSlice hg x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter (le_refl 3) j)
+    (ppavChartLift hg i (ppavTorusSlice hg x) + (d5CrossDisp hg i j x).val)).det ≠ 0 := by
+    rw [hlift]; exact hj.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
 
+set_option maxHeartbeats 1000000 in
 private theorem d5CrossTransition_contMDiffAt {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x : D5X 3)
     (hi : ppavTorusSlice hg x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j)
     (a b : Fin 4) :
@@ -1202,7 +1244,9 @@ private theorem d5SliceFiber_bij {g : ℕ} (hg : 3 ≤ g) (x : D5X 3) :
     (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _)
   have hinj : Function.Injective (Matrix.toLin' (d5CrossTransition hg (ppavTorusSlice hg x) x x)) := by
     rw [← LinearMap.ker_eq_bot,Matrix.ker_toLin'_eq_bot_iff]
-    exact Matrix.eq_zero_of_mulVec_eq_zero hdet
+    intro v hv
+    exact Matrix.eq_zero_of_mulVec_eq_zero hdet hv
+  change Function.Bijective (Matrix.toLin' (d5CrossTransition hg (ppavTorusSlice hg x) x x))
   exact ⟨hinj,LinearMap.injective_iff_surjective.mp hinj⟩
 
 /-- Matrix formula for the actual central-fiber map in arbitrary source and
@@ -1225,6 +1269,8 @@ private theorem d5SliceFiber_local {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x : D
       (ppavTransitionMat (ppavChartCenter hg (ppavTorusSlice hg x)) (ppavChartCenter hg i)
         (ppavDisp3 hg (ppavTorusSlice hg x) i (ppavTorusSlice hg x))
         (ppavChartLift hg (ppavTorusSlice hg x) (ppavTorusSlice hg x))) v)
+  let w : Fin 4 → ℂ := v
+  change ppavMatrixToCLM4 _ (Matrix.toLin' _ w) = ppavMatrixToCLM4 _ (ppavMatrixToCLM4 _ w)
   simp only [ppavMatrixToCLM4_apply,Matrix.toLin'_apply,Matrix.mulVec_mulVec]
   rw [d5CrossTransition_right _ _ _ _ _ (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _) hj,
     d5CrossTransition_left _ _ _ _ _ (self_mem_ppavBaseSet hg _) hi hj]
@@ -1322,7 +1368,7 @@ theorem ppavTwisted_extension_slice (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ) :
       (isOpen_ppavBaseSet (le_refl 3) j).mem_nhds hj] with y hyi hyj
     have hh := congrFun (d5SliceFiber_local hg i j y hyi hyj (frames α (s y) (Pi.single b 1))) a
     rw [ppavMatrixToCLM4_apply,Matrix.mulVec,dotProduct] at hh
-    exact hh.symm
+    exact hh
   · intro α β x hx
     have h := hCompat α β (s x) ⟨(hpre α x).1 hx.1,(hpre β x).1 hx.2⟩
     change (d5SliceFiber hg x).comp (frames β (s x)) =
