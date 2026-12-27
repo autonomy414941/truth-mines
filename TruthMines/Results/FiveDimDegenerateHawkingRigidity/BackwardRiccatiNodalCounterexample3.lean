@@ -3,6 +3,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Order.ProjIcc
@@ -19,7 +21,7 @@ frequency is unbounded along the sequence of mode intervals. -/
 @[expose] public noncomputable section
 
 open Set MeasureTheory Filter
-open scoped Interval NNReal ContDiff Topology
+open scoped Interval NNReal ContDiff Topology Asymptotics
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
@@ -2687,12 +2689,56 @@ structure NativeModeChain (M : DegenerateHorizonModelOpData) where
   scale_pos : ∀ n, 0<S n
   scale_succ : ∀ n, S (n+1)=ρ*S n
   mode : ∀ n, NativeExactMode M (m n) (t n-L-h) (t n+h) (A n)
+  frequencyBound : ∃ B P : ℝ, 1≤B ∧ 1≤P ∧ ∀ n i, |(m n i:ℝ)|≤B*P^n
+  nonzero_mode : ∀ n, m n 0≠0 ∨ m n 1≠0
+  correction : ∀ n, 0≤A n ∧ A n≤(κ/2)*S n
+  gap : ∀ n x, x∈Icc (t n-L-h) (t n+h) → κ*S n≤nativeGap M (m n) x
   domain : ∀ n x, x∈Icc (t n-L-h) (t n+h) →
     Real.exp (-x)∈Ioo (-M.r₀) M.r₀ ∧ 0<M.a (Real.exp (-x))
   decay : ∀ n x, x∈Icc (t n-L-h) (t n+h) →
     ((mode n).g x).re≤ -(κ/2)*S n
   reversal : ∀ n x, x∈Icc (t n-h) (t n+h) →
     ((mode n).g x).re+(κ/2)*S n≤((mode (n+1)).g x).re
+
+/-- Normalized convergence to a nonzero direction supplies an eventual
+linear frequency bound and rules out the zero mode. -/
+theorem actual_frequency_eventually (m : ℕ→Fin 2→ℤ) (N : ℕ→ℝ)
+    (e : Fin 2→ℝ) (hN : ∀ n, 0<N n)
+    (hZ : ∀ i, Tendsto (fun n => (m n i:ℝ)/N n) atTop (𝓝 (e i)))
+    (he : e 0≠0 ∨ e 1≠0) :
+    ∃ B : ℝ, 1≤B ∧ ∀ᶠ n in atTop,
+      (∀ i, |(m n i:ℝ)|≤B*N n) ∧ (m n 0≠0 ∨ m n 1≠0) := by
+  let B := |e 0|+|e 1|+1
+  have hB : 1≤B := by dsimp [B]; linarith [abs_nonneg (e 0),abs_nonneg (e 1)]
+  refine ⟨B,hB,?_⟩
+  have hbound (i : Fin 2) : ∀ᶠ n in atTop, |(m n i:ℝ)|≤B*N n := by
+    have h := Metric.tendsto_nhds.mp (hZ i) 1 zero_lt_one
+    filter_upwards [h] with n hn
+    rw [Real.dist_eq] at hn
+    have hb : |(m n i:ℝ)/N n|≤B := by
+      calc
+        _ = |((m n i:ℝ)/N n-e i)+e i| := by ring_nf
+        _ ≤ |(m n i:ℝ)/N n-e i|+|e i| := abs_add_le _ _
+        _ ≤ B := by
+          have hEi : |e i|≤|e 0|+|e 1| := by
+            fin_cases i
+            · exact le_add_of_nonneg_right (abs_nonneg _)
+            · exact le_add_of_nonneg_left (abs_nonneg _)
+          dsimp [B]
+          linarith
+    rwa [abs_div,abs_of_pos (hN n),div_le_iff₀ (hN n)] at hb
+  have hnz (i : Fin 2) (hi : e i≠0) : ∀ᶠ n in atTop, m n i≠0 := by
+    have hp := abs_pos.mpr hi
+    have h := Metric.tendsto_nhds.mp (hZ i) |e i| hp
+    filter_upwards [h] with n hn hm
+    rw [Real.dist_eq,hm,Int.cast_zero,zero_div,zero_sub,abs_neg] at hn
+    exact (lt_irrefl _ hn)
+  have hz : ∀ᶠ n in atTop, m n 0≠0 ∨ m n 1≠0 := by
+    rcases he with h|h
+    · exact (hnz 0 h).mono fun n hn => Or.inl hn
+    · exact (hnz 1 h).mono fun n hn => Or.inr hn
+  filter_upwards [hbound 0,hbound 1,hz] with n hn0 hn1 hne
+  exact ⟨fun i => by fin_cases i <;> assumption,hne⟩
 
 /-- Discarding finitely many initial intervals makes eventual mode data a
 genuine entire chain. The small Riccati correction is absorbed strictly
@@ -2709,13 +2755,18 @@ theorem nativeModeChain_of_eventually (M : DegenerateHorizonModelOpData)
         nativeGap M (m (n+1)) (T n+s)))
     (hdom : ∀ᶠ n in atTop, ∀ s∈Icc (-L-h) h,
       Real.exp (-(T n+s))∈Ioo (-M.r₀) M.r₀ ∧ 0<M.a (Real.exp (-(T n+s))))
-    (hA : ∀ᶠ n in atTop, 0≤A n ∧ A n+A (n+1)≤(κ/2)*S n) :
+    (hA : ∀ᶠ n in atTop, 0≤A n ∧ A n+A (n+1)≤(κ/2)*S n)
+    (hfreq : ∃ B P : ℝ, 1≤B ∧ 1≤P ∧ ∀ᶠ n in atTop,
+      (∀ i, |(m n i:ℝ)|≤B*P^n) ∧ (m n 0≠0 ∨ m n 1≠0)) :
     Nonempty (NativeModeChain M) := by
   classical
-  have hall := hmode.and (hdom.and hA)
+  obtain ⟨B,P,hB,hP,hfreq⟩ := hfreq
+  have hall := (hmode.and (hdom.and hA)).and hfreq
   obtain ⟨N,hN⟩ := eventually_atTop.mp hall
   let idx := fun n : ℕ => N+n
-  have hi (n : ℕ) := hN (idx n) (by dsimp [idx]; omega)
+  have hidx (n : ℕ) : N ≤ idx n := by dsimp [idx]; omega
+  have hi (n : ℕ) := (hN (idx n) (hidx n)).1
+  have hfr (n : ℕ) := (hN (idx n) (hidx n)).2
   have hi' (n : ℕ) : idx (n+1)=idx n+1 := by simp [idx,Nat.add_assoc]
   let F (n : ℕ) : NativeExactMode M (m (idx n)) (T (idx n)-L-h) (T (idx n)+h) (A (idx n)) :=
     Classical.choice (hi n).1.1
@@ -2725,7 +2776,20 @@ theorem nativeModeChain_of_eventually (M : DegenerateHorizonModelOpData)
     t := fun n => T (idx n), S := fun n => S (idx n), A := fun n => A (idx n),
     m := fun n => m (idx n), time_succ := fun n => by rw [hi',hT],
     scale_pos := fun n => hS (idx n), scale_succ := fun n => by rw [hi',hSrec],
-    mode := F, domain := ?_, decay := ?_, reversal := ?_ }⟩
+    mode := F, frequencyBound := ?_, nonzero_mode := fun n => (hfr n).2,
+    correction := ?_, gap := ?_, domain := ?_, decay := ?_, reversal := ?_ }⟩
+  · refine ⟨B*P^N,P,one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ hP),hP,?_⟩
+    intro n i
+    exact ((hfr n).1 i).trans_eq (by simp [idx,pow_add,mul_assoc])
+  · intro n
+    have hnon := (hi (n+1)).2.2.1
+    rw [hi'] at hnon
+    exact ⟨(hi n).2.2.1,by linarith [(hi n).2.2.2]⟩
+  · intro n x hx
+    have hs : x-T (idx n)∈Icc (-L-h) h := ⟨by linarith [hx.1],by linarith [hx.2]⟩
+    have hg := (hi n).1.2.1 _ hs
+    rw [show T (idx n)+(x-T (idx n))=x by ring] at hg
+    exact hg
   · intro n x hx
     have hs : x-T (idx n)∈Icc (-L-h) h := by exact ⟨by linarith [hx.1],by linarith [hx.2]⟩
     have he : T (idx n)+(x-T (idx n))=x := by ring
@@ -2868,6 +2932,14 @@ theorem supercritical_native_chain (M : DegenerateHorizonModelOpData) (htwist : 
     have hh := (div_le_iff₀ hκ).mp hn
     dsimp [superScale]
     linarith
+  · have he : perpendicularPair M.Ω₁ M.Ω₂ 0≠0 ∨ perpendicularPair M.Ω₁ M.Ω₂ 1≠0 := by
+      rcases M.nonzero_Ω with h|h
+      · exact Or.inr h
+      · exact Or.inl (neg_ne_zero.mpr h)
+    obtain ⟨B,hB,hf⟩ := actual_frequency_eventually (superMode M L ρ) (superScale ρ)
+      (perpendicularPair M.Ω₁ M.Ω₂) (fun n => by unfold superScale; positivity)
+      (superNormed_limit M hL hρ) he
+    exact ⟨B,ρ,hB,hρ1.le,hf⟩
 
 theorem criticalCorrectionScale_succ (n : ℕ) :
     criticalCorrectionScale (n+1)=4*criticalCorrectionScale n := by
@@ -2881,6 +2953,11 @@ theorem critical_mode_relative_correction (n : ℕ) :
   have hr := (criticalRadialScale_mem n).1
   field_simp [hr.ne']
   nlinarith [Real.sq_sqrt hr.le]
+
+theorem criticalFrequency_eq_pow (n : ℕ) : criticalFrequency n=(8:ℝ)^n := by
+  unfold criticalFrequency criticalRadialScale
+  rw [← pow_mul, Nat.mul_comm, pow_mul, one_div, ← inv_pow]
+  norm_num
 
 theorem critical_native_chain (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁≠0 ∨ Ω₂≠0) :
     Nonempty (NativeModeChain (criticalModel3 Ω₁ Ω₂ hΩ)) := by
@@ -2905,6 +2982,14 @@ theorem critical_native_chain (Ω₁ Ω₂ : ℝ) (hΩ : Ω₁≠0 ∨ Ω₂≠0
     rw [criticalCorrectionScale_succ,critical_mode_relative_correction]
     have hS := criticalGapScale_pos n
     nlinarith [mul_le_mul_of_nonneg_left hn.le hS.le]
+  · have he : perpendicularPair Ω₁ Ω₂ 0≠0 ∨ perpendicularPair Ω₁ Ω₂ 1≠0 := by
+      rcases hΩ with h|h
+      · exact Or.inr h
+      · exact Or.inl (neg_ne_zero.mpr h)
+    obtain ⟨B,hB,hf⟩ := actual_frequency_eventually (criticalMode Ω₁ Ω₂) criticalFrequency
+      (perpendicularPair Ω₁ Ω₂) (fun n => by unfold criticalFrequency; positivity [(criticalRadialScale_mem n).1])
+      (criticalNormed_limit Ω₁ Ω₂) he
+    exact ⟨B,8,hB,by norm_num,by simpa only [criticalFrequency_eq_pow] using hf⟩
 
 /-- Native angular phase as a continuous linear map, preserving the actual
 integer torus frequencies. -/
@@ -3136,6 +3221,1085 @@ theorem wave_solves (F : NativeExactMode M m a b A) {z : Vec3} (hr : 0<z 0)
   simp [nativeWave,F.radialOperator_zero hr ha ht]
 
 end NativeExactMode
+
+/-- Smoothness of the actual degenerate model operator on a region
+where its coefficient functions are smooth. -/
+theorem native_applyP0_smooth (M : DegenerateHorizonModelOpData) {U : Set Vec3}
+    (hU : IsOpen U) (hr : ∀ z∈U, z 0∈Ioo (-M.r₀) M.r₀)
+    {f : Vec3 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (M.applyP0 f) U := by
+  have hR : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec3 => z 0) U :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).contDiff.contDiffOn
+  have hA := M.smooth_a.comp hR hr
+  have hB₁ := M.smooth_b₁.comp hR hr
+  have hB₂ := M.smooth_b₂.comp hR hr
+  have hc := M.smooth_c₀.comp hR hr
+  have hG (i j : Fin 2) := (M.smooth_γInv i j).comp hR hr
+  have hD (i : Fin 3) := contDiffOn_pderiv3 hU hf i
+  have hDD (i j : Fin 3) := contDiffOn_pderiv3 hU (hD j) i
+  have hsum : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun z : Vec3 => ∑ i : Fin 2, ∑ j : Fin 2, M.γInv (z 0) i j*
+        pderiv3 i.succ (pderiv3 j.succ f) z) U :=
+    ContDiffOn.sum fun i _ => ContDiffOn.sum fun j _ => (hG i j).mul (hDD i.succ j.succ)
+  unfold DegenerateHorizonModelOpData.applyP0
+  exact (((((hA.mul (hR.pow 2)).mul (hDD 0 0)).add
+    ((contDiffOn_const.mul (contDiffOn_const.add (hR.mul hB₁))).mul (hDD 1 0))).add
+    ((contDiffOn_const.mul (contDiffOn_const.add (hR.mul hB₂))).mul (hDD 2 0))).add
+    ((hc.mul hR).mul (hD 0))).add hsum
+
+theorem native_carre_smooth (M : DegenerateHorizonModelOpData) {U : Set Vec3}
+    (hU : IsOpen U) (hr : ∀ z∈U, z 0∈Ioo (-M.r₀) M.r₀)
+    {f g : Vec3 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U)
+    (hg : ContDiffOn ℝ (⊤ : ℕ∞) g U) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (M.carreDuChamp f g) U := by
+  have hR : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec3 => z 0) U :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).contDiff.contDiffOn
+  have hA := M.smooth_a.comp hR hr
+  have hB₁ := M.smooth_b₁.comp hR hr
+  have hB₂ := M.smooth_b₂.comp hR hr
+  have hG (i j : Fin 2) := (M.smooth_γInv i j).comp hR hr
+  have hD (i : Fin 3) := contDiffOn_pderiv3 hU hf i
+  have hE (i : Fin 3) := contDiffOn_pderiv3 hU hg i
+  have hsum : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun z : Vec3 => ∑ i : Fin 2, ∑ j : Fin 2, M.γInv (z 0) i j*
+        pderiv3 i.succ f z*pderiv3 j.succ g z) U :=
+    ContDiffOn.sum fun i _ => ContDiffOn.sum fun j _ => ((hG i j).mul (hD i.succ)).mul (hE j.succ)
+  unfold DegenerateHorizonModelOpData.carreDuChamp
+  have h00 := ((hA.mul (hR.pow 2)).mul (hD 0)).mul (hE 0)
+  have h01 := ((contDiffOn_const (c := M.Ω₁)).add (hR.mul hB₁)).mul (((hD 0).mul (hE 1)).add ((hD 1).mul (hE 0)))
+  have h02 := ((contDiffOn_const (c := M.Ω₂)).add (hR.mul hB₂)).mul (((hD 0).mul (hE 2)).add ((hD 2).mul (hE 0)))
+  exact ((h00.add h01).add h02).add hsum
+
+def nodalCut (x : ℝ) : ℝ := 1-Real.smoothTransition ((16*x^2-1)/3)
+
+theorem nodalCut_smooth : ContDiff ℝ (⊤ : ℕ∞) nodalCut :=
+  contDiff_const.sub (Real.smoothTransition.contDiff.comp
+    (((contDiff_const.mul (contDiff_id.pow 2)).sub contDiff_const).div_const _))
+
+theorem nodalCut_val (x : ℝ) : nodalCut x∈Icc (0:ℝ) 1 := by
+  unfold nodalCut
+  exact ⟨sub_nonneg.mpr (Real.smoothTransition.le_one _),by linarith [Real.smoothTransition.nonneg ((16*x^2-1)/3)]⟩
+
+theorem nodalCut_one {x : ℝ} (hx : |x|≤1/4) : nodalCut x=1 := by
+  have h := pow_le_pow_left₀ (abs_nonneg x) hx 2
+  rw [sq_abs] at h
+  unfold nodalCut
+  rw [Real.smoothTransition.zero_of_nonpos (by linarith),sub_zero]
+
+theorem nodalCut_zero {x : ℝ} (hx : 1/2≤|x|) : nodalCut x=0 := by
+  have h := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤1/2) hx 2
+  rw [sq_abs] at h
+  unfold nodalCut
+  rw [Real.smoothTransition.one_of_one_le (by linarith),sub_self]
+
+def outerQuot (x : ℝ) : ℝ := (1-nodalCut x)/x
+
+theorem outerQuot_mul (x : ℝ) : outerQuot x*x=1-nodalCut x := by
+  by_cases hx : x=0
+  · subst x
+    simp [outerQuot,nodalCut_one (by norm_num : |(0:ℝ)|≤1/4)]
+  · unfold outerQuot
+    field_simp [hx]
+
+theorem outerQuot_smooth : ContDiff ℝ (⊤ : ℕ∞) outerQuot := by
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  by_cases hx : x=0
+  · subst x
+    apply (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq
+    have h : ∀ᶠ y : ℝ in 𝓝 0, |y|<1/4 := by
+      have h := (continuous_abs.continuousAt (x := (0:ℝ))).tendsto.eventually_lt_const
+        (show |(0:ℝ)|<1/4 by norm_num)
+      exact h
+    filter_upwards [h] with y hy
+    simp [outerQuot,nodalCut_one hy.le]
+  · exact (contDiffAt_const.sub nodalCut_smooth.contDiffAt).div contDiffAt_id hx
+
+/-- The completely division-by-node-free correction of the frozen real
+operator. Division at a zero of the principal symbol is harmless because
+the nodal cutoff vanishes on an entire neighborhood of such a point. -/
+def nodalH (M : DegenerateHorizonModelOpData) (A F : Vec3 → ℝ) (z : Vec3) : ℝ :=
+  -(nodalCut (F z)*M.applyP0 (fun y => A y*F y) z)/
+    (2*A z*M.carreDuChamp F F z)
+
+def nodalU (M : DegenerateHorizonModelOpData) (A F : Vec3 → ℝ) (z : Vec3) : ℝ :=
+  A z*F z*(1+nodalH M A F z*F z)
+
+def nodalW (M : DegenerateHorizonModelOpData) (A F : Vec3 → ℝ) (z : Vec3) : ℝ :=
+  let H := nodalH M A F;
+  -(outerQuot (F z)*M.applyP0 (fun y => A y*F y) z+
+    2*A z*H z*M.applyP0 F z+
+    F z*M.applyP0 (fun y => A y*H y) z+
+    4*M.carreDuChamp (fun y => A y*H y) F z)/(A z*(1+H z*F z))
+
+theorem nodalH_smooth (M : DegenerateHorizonModelOpData) {U : Set Vec3}
+    (hU : IsOpen U) (hr : ∀ z∈U, z 0∈Ioo (-M.r₀) M.r₀)
+    {A F : Vec3 → ℝ} (hA : ContDiffOn ℝ (⊤ : ℕ∞) A U)
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F U) (hApos : ∀ z∈U, 0<A z)
+    (hP : ∀ z∈U, |F z|≤1/2 → 0<M.carreDuChamp F F z) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (nodalH M A F) U := by
+  intro z hz
+  by_cases h : |F z|≤1/2
+  · have hE := native_applyP0_smooth M hU hr (hA.mul hF)
+    have hp := native_carre_smooth M hU hr hF hF
+    apply ContDiffAt.contDiffWithinAt
+    unfold nodalH
+    exact (((nodalCut_smooth.contDiffAt.comp z (hF.contDiffAt (hU.mem_nhds hz))).mul
+      (hE.contDiffAt (hU.mem_nhds hz))).neg).div
+      ((contDiffAt_const.mul (hA.contDiffAt (hU.mem_nhds hz))).mul (hp.contDiffAt (hU.mem_nhds hz)))
+      (mul_ne_zero (mul_ne_zero (by norm_num) (hApos z hz).ne') (hP z hz h).ne')
+  · apply ContDiffAt.contDiffWithinAt
+    apply (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq
+    have hc : Tendsto (fun w => |F w|) (𝓝 z) (𝓝 |F z|) :=
+      (hF.contDiffAt (hU.mem_nhds hz)).continuousAt.abs
+    filter_upwards [hc.eventually (lt_mem_nhds (lt_of_not_ge h))] with w hw
+    simp [nodalH,nodalCut_zero hw.le]
+
+theorem nodalH_identity (M : DegenerateHorizonModelOpData) {A F : Vec3 → ℝ} {z : Vec3}
+    (hA : 0<A z) (hP : |F z|≤1/2 → 0<M.carreDuChamp F F z) :
+    nodalCut (F z)*M.applyP0 (fun y => A y*F y) z+
+      2*A z*nodalH M A F z*M.carreDuChamp F F z=0 := by
+  by_cases hz : |F z|≤1/2
+  · unfold nodalH
+    field_simp [hA.ne',(hP hz).ne']
+    ring
+  · simp [nodalH,nodalCut_zero (lt_of_not_ge hz).le]
+
+theorem nodalH_small (M : DegenerateHorizonModelOpData) {A F : Vec3 → ℝ} {z : Vec3}
+    (hA : 0<A z) (hP : |F z|≤1/2 → 0<M.carreDuChamp F F z)
+    (hE : |F z|≤1/2 → |M.applyP0 (fun y => A y*F y) z|≤A z*M.carreDuChamp F F z) :
+    |nodalH M A F z*F z|≤1/4 := by
+  by_cases hz : |F z|≤1/2
+  · have hp := hP hz
+    have hb : |nodalH M A F z|≤1/2 := by
+      unfold nodalH
+      have hp2 : 0<2*A z*M.carreDuChamp F F z := by positivity
+      rw [abs_div,abs_neg,abs_mul,abs_of_nonneg (nodalCut_val _).1,abs_of_pos hp2,
+        div_le_iff₀ hp2]
+      have h1 := mul_le_of_le_one_left (abs_nonneg (M.applyP0 (fun y => A y*F y) z)) (nodalCut_val (F z)).2
+      linarith [h1,hE hz]
+    rw [abs_mul]
+    exact (mul_le_mul hb hz (abs_nonneg _) (by norm_num)).trans_eq (by norm_num)
+  · simp [nodalH,nodalCut_zero (lt_of_not_ge hz).le]
+
+/-- Exact smooth local real nodal patch, with the small denominator
+certified strictly positive throughout the region. -/
+theorem native_nodal_patch (M : DegenerateHorizonModelOpData) {U : Set Vec3}
+    (hU : IsOpen U) (hr : ∀ z∈U, z 0∈Ioo (-M.r₀) M.r₀)
+    {A F : Vec3 → ℝ} (hA : ContDiffOn ℝ (⊤ : ℕ∞) A U)
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F U) (hApos : ∀ z∈U, 0<A z)
+    (hP : ∀ z∈U, |F z|≤1/2 → 0<M.carreDuChamp F F z)
+    (hE : ∀ z∈U, |F z|≤1/2 → |M.applyP0 (fun y => A y*F y) z|≤A z*M.carreDuChamp F F z) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (nodalU M A F) U ∧ ContDiffOn ℝ (⊤ : ℕ∞) (nodalW M A F) U ∧
+    (∀ z∈U, M.applyP0 (nodalU M A F) z+nodalW M A F z*nodalU M A F z=0) ∧
+    (∀ z∈U, 3/4≤1+nodalH M A F z*F z) := by
+  have hH := nodalH_smooth M hU hr hA hF hApos hP
+  have hsmall (z : Vec3) (hz : z∈U) : 3/4≤1+nodalH M A F z*F z := by
+    have h := (abs_le.mp (nodalH_small M (hApos z hz) (hP z hz) (hE z hz))).1
+    linarith
+  have hne (z : Vec3) (hz : z∈U) : 1+nodalH M A F z*F z≠0 := by linarith [hsmall z hz]
+  have hAH := hA.mul hH
+  have hQE := (outerQuot_smooth.contDiffOn.comp hF (mapsTo_univ _ _)).mul
+    (native_applyP0_smooth M hU hr (hA.mul hF))
+  have hprod : ContDiffOn ℝ (⊤ : ℕ∞) (fun z => 1+nodalH M A F z*F z) U :=
+    contDiffOn_const.add (hH.mul hF)
+  refine ⟨(hA.mul hF).mul hprod,?_,?_,hsmall⟩
+  · unfold nodalW
+    refine ((((hQE.add (((contDiffOn_const.mul hA).mul hH).mul
+      (native_applyP0_smooth M hU hr hF))).add
+      (hF.mul (native_applyP0_smooth M hU hr hAH))).add
+      (contDiffOn_const.mul (native_carre_smooth M hU hr hAH hF))).neg).div
+      (hA.mul hprod) (fun z hz => mul_ne_zero (hApos z hz).ne' (hne z hz))
+  · exact M.nodal_singularity_removal_applyP0_identity hU hr hA hF hH
+      (fun z hz => (hApos z hz).ne') hne
+      (fun z hz => nodalH_identity M (hApos z hz) (hP z hz))
+      (fun z _ => (outerQuot_mul (F z)).symm)
+
+/-- A convenient all-order zero extension criterion. The proof is a
+genuine Fréchet smoothness bootstrap at every point of the degenerate
+hypersurface; pointwise decay of the function alone would not suffice. -/
+theorem smooth_flat_zero_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {r₀ : ℝ} (hr₀ : 0<r₀) (f : Vec3 → F)
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f (modelPosSlab3 r₀))
+    (hzero : ∀ z, z 0≤0 → f z=0)
+    (hjets : ∀ k : ℕ, ∃ B : ℝ, 0≤B ∧ ∀ z∈modelPosSlab3 r₀,
+      ‖iteratedFDeriv ℝ k f z‖≤B*(z 0)^2) :
+    ContDiffOn ℝ (⊤ : ℕ∞) f (modelSlab3 r₀) := by
+  classical
+  let U := modelSlab3 r₀
+  let V := modelPosSlab3 r₀
+  have hU : IsOpen U := isOpen_modelSlab3 r₀
+  have hV : IsOpen V := isOpen_Ioo.preimage (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
+  let J (k : ℕ) (z : Vec3) : ContinuousMultilinearMap ℝ (fun _ : Fin k => Vec3) F :=
+    if 0<z 0 then iteratedFDeriv ℝ k f z else 0
+  have hpos (k : ℕ) (z : Vec3) (hz : 0<z 0) :
+      J k=ᶠ[𝓝 z] iteratedFDeriv ℝ k f := by
+    have hc : Continuous (fun w : Vec3 => w 0) := (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
+    filter_upwards [hc.continuousAt.tendsto.eventually (lt_mem_nhds hz)] with w hw
+    simp [J,hw]
+  have hneg (k : ℕ) (z : Vec3) (hz : z 0<0) :
+      J k=ᶠ[𝓝 z] fun _ => 0 := by
+    have hc : Continuous (fun w : Vec3 => w 0) := (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
+    filter_upwards [hc.continuousAt.tendsto.eventually (gt_mem_nhds hz)] with w hw
+    simp [J,not_lt_of_ge hw.le]
+  have hzero_der (k : ℕ) (z : Vec3) (hz : z 0=0) :
+      HasFDerivAt (J k) (0 : Vec3 →L[ℝ] ContinuousMultilinearMap ℝ (fun _ : Fin k => Vec3) F) z := by
+    obtain ⟨B,hB,hB'⟩ := hjets k
+    have hB0 : ∀ᶠ w in 𝓝 z, ‖J k w‖≤B*‖w-z‖^2 := by
+      have hzU : z∈U := by change z 0<r₀; rw [hz]; exact hr₀
+      filter_upwards [hU.mem_nhds hzU] with w hw
+      have hcoord : |w 0|≤‖w-z‖ := by
+        have h := PiLp.norm_apply_le (w-z) (0:Fin 3)
+        simpa [Real.norm_eq_abs,hz] using h
+      by_cases hp : 0<w 0
+      · have hwV : w∈V := ⟨hp,hw⟩
+        have heq : J k w=iteratedFDeriv ℝ k f w := by simp [J,hp]
+        rw [heq]
+        exact (hB' _ hwV).trans (mul_le_mul_of_nonneg_left
+          (by rw [← sq_abs (w 0)]; exact pow_le_pow_left₀ (abs_nonneg _) hcoord 2) hB)
+      · simp [J,hp]
+        positivity
+    have hBig : (J k) =O[𝓝 z] (fun w => ‖w-z‖^2) :=
+      Asymptotics.IsBigO.of_bound B (hB0.mono fun w hw => by simpa [abs_of_nonneg (sq_nonneg ‖w-z‖)] using hw)
+    have hLittle : (fun w : Vec3 => ‖w-z‖^2) =o[𝓝 z] (fun w => w-z) := by
+      have htend : Tendsto (fun w : Vec3 => w-z) (𝓝 z) (𝓝 0) :=
+        tendsto_sub_nhds_zero_iff.mpr tendsto_id
+      exact (Asymptotics.isLittleO_norm_pow_id (E' := Vec3) (n := 2) (by omega)).comp_tendsto htend
+    apply HasFDerivAt.of_isLittleO
+    simpa [J,hz] using hBig.trans_isLittleO hLittle
+  have hder (k : ℕ) (z : Vec3) (hz : z∈U) :
+      HasFDerivAt (J k)
+        (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (k+1) => Vec3) F (J (k+1) z)) z := by
+    let L := (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (k+1) => Vec3) F).toContinuousLinearEquiv.toContinuousLinearMap
+    change HasFDerivAt (J k) (L (J (k+1) z)) z
+    rcases lt_trichotomy (z 0) 0 with hn|hn|hp
+    · have hd : HasFDerivAt (J k) 0 z :=
+        (hasFDerivAt_const (𝕜 := ℝ) (0:ContinuousMultilinearMap ℝ (fun _ : Fin k => Vec3) F) z).congr_of_eventuallyEq
+          (hneg k z hn)
+      rw [show J (k+1) z=0 by simp [J,not_lt_of_ge hn.le],L.map_zero]
+      exact hd
+    · rw [show J (k+1) z=0 by simp [J,hn],L.map_zero]
+      exact hzero_der k z hn
+    · have hzV : z∈V := ⟨hp,hz⟩
+      have hs := hf.contDiffAt (hV.mem_nhds hzV)
+      have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ k f) z :=
+        (hs.iteratedFDeriv_right (i := k) (m := 1) (by simp)).differentiableAt (by simp)
+      have hd' := hd.hasFDerivAt.congr_of_eventuallyEq (hpos k z hp)
+      rw [fderiv_iteratedFDeriv] at hd'
+      simpa [J,L,hp,Function.comp_def] using hd'
+  have hEq (k : ℕ) : ∀ z∈U, iteratedFDeriv ℝ k f z=J k z := by
+    induction k with
+    | zero =>
+      intro z hz
+      by_cases hp : 0<z 0
+      · simp [J,hp]
+      · rw [iteratedFDeriv_zero_eq_comp,Function.comp_apply,hzero z (le_of_not_gt hp)]
+        have hh : J 0 z=0 := by simp [J,hp]
+        rw [hh]
+        exact (continuousMultilinearCurryFin0 ℝ Vec3 F).symm.map_zero
+    | succ k ih =>
+      intro z hz
+      have heq : iteratedFDeriv ℝ k f=ᶠ[𝓝 z] J k := by
+        filter_upwards [hU.mem_nhds hz] with w hw
+        exact ih w hw
+      rw [iteratedFDeriv_succ_eq_comp_left,Function.comp_apply,heq.fderiv_eq,(hder k z hz).fderiv]
+      exact (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (k+1) => Vec3) F).symm_apply_apply _
+  apply contDiffOn_of_differentiableOn (n := ⊤)
+  intro k hk z hz
+  have heq : iteratedFDerivWithin ℝ k f U =ᶠ[𝓝 z] J k := by
+    filter_upwards [hU.mem_nhds hz] with w hw
+    exact (iteratedFDerivWithin_of_isOpen k hU hw).trans (hEq k w hw)
+  exact ((hder k z hz).differentiableAt.congr_of_eventuallyEq heq).differentiableWithinAt
+
+
+/-- Uniform all-order bounds on a family of moving open domains. A
+polynomial in the exponentially large frequencies has an exponential
+bound in the slab index. The auxiliary weight distinguishes bounded
+symbols from the superexponentially small switching errors. -/
+def JetBoundUpTo {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (U : ℕ → Set E) (f : ℕ → E → F) (w : ℕ → ℝ) (k : ℕ) : Prop :=
+  ∃ B P : ℝ, 1≤B ∧ 1≤P ∧
+    ∀ n z, z∈U n → ∀ j≤k, ‖iteratedFDeriv ℝ j (f n) z‖≤B*P^n*w n
+
+def JetBound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (U : ℕ → Set E) (f : ℕ → E → F) (w : ℕ → ℝ) : Prop :=
+  ∀ k : ℕ, JetBoundUpTo U f w k
+
+namespace JetBound
+
+variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+  {U : ℕ → Set E} {f g : ℕ → E → F} {w : ℕ → ℝ}
+
+theorem mono (hf : JetBound U f w) {V : ℕ → Set E}
+    (hUV : ∀ n, V n⊆U n) : JetBound V f w := by
+  intro k
+  obtain ⟨B,P,hB,hP,h⟩ := hf k
+  exact ⟨B,P,hB,hP,fun n z hz j hj => h n z (hUV n hz) j hj⟩
+
+theorem congr (hf : JetBound U f w) (hfg : ∀ n z, z∈U n → f n=ᶠ[𝓝 z] g n) :
+    JetBound U g w := by
+  intro k
+  obtain ⟨B,P,hB,hP,h⟩ := hf k
+  exact ⟨B,P,hB,hP,fun n z hz j hj => by
+    rw [← ((hfg n z hz).iteratedFDeriv (𝕜 := ℝ) j).eq_of_nhds]
+    exact h n z hz j hj⟩
+
+theorem add_up_to {k : ℕ} (hf : JetBoundUpTo U f w k) (hg : JetBoundUpTo U g w k)
+    (hU : ∀ n, IsOpen (U n)) (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (U n)) (hw : ∀ n, 0≤w n) :
+    JetBoundUpTo U (fun n z => f n z+g n z) w k := by
+  obtain ⟨B,P,hB,hP,hfB⟩ := hf
+  obtain ⟨C,Q,hC,hQ,hgB⟩ := hg
+  refine ⟨B+C,max P Q,by linarith,(le_max_left _ _).trans' hP,?_⟩
+  intro n z hz j hj
+  change ‖iteratedFDeriv ℝ j (f n+g n) z‖≤_
+  rw [iteratedFDeriv_add_apply ((hsf n).contDiffAt ((hU n).mem_nhds hz) |>.of_le (by simp))
+    ((hsg n).contDiffAt ((hU n).mem_nhds hz) |>.of_le (by simp))]
+  calc
+    _ ≤ ‖iteratedFDeriv ℝ j (f n) z‖+‖iteratedFDeriv ℝ j (g n) z‖ := norm_add_le _ _
+    _ ≤ B*P^n*w n+C*Q^n*w n := add_le_add (hfB n z hz j hj) (hgB n z hz j hj)
+    _ ≤ B*(max P Q)^n*w n+C*(max P Q)^n*w n := by
+      have hpowP := pow_le_pow_left₀ (show 0≤P by linarith) (le_max_left P Q) n
+      have hpowQ := pow_le_pow_left₀ (show 0≤Q by linarith) (le_max_right P Q) n
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpowP (by linarith)) (hw n))
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpowQ (by linarith)) (hw n))
+    _ = _ := by ring
+
+theorem add (hf : JetBound U f w) (hg : JetBound U g w)
+    (hU : ∀ n, IsOpen (U n)) (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (U n)) (hw : ∀ n, 0≤w n) :
+    JetBound U (fun n z => f n z+g n z) w :=
+  fun k => add_up_to (hf k) (hg k) hU hsf hsg hw
+
+theorem clm (hf : JetBound U f w) (L : F →L[ℝ] G)
+    (hU : ∀ n, IsOpen (U n)) (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hw : ∀ n, 0≤w n) : JetBound U (fun n z => L (f n z)) w := by
+  intro k
+  obtain ⟨B,P,hB,hP,h⟩ := hf k
+  refine ⟨(1+‖L‖)*B,P,by nlinarith [norm_nonneg L],hP,?_⟩
+  intro n z hz j hj
+  have h1 := L.norm_iteratedFDeriv_comp_left (n := j) ((hsf n).contDiffAt ((hU n).mem_nhds hz) |>.of_le
+    (show (j:ℕ∞ω)≤∞ by simp)) (le_refl _)
+  change ‖iteratedFDeriv ℝ j (L ∘ f n) z‖≤_
+  exact h1.trans ((mul_le_mul_of_nonneg_left (h n z hz j hj) (norm_nonneg L)).trans (by
+    have hh := mul_nonneg (mul_nonneg (show 0≤B by linarith) (by positivity : 0≤P^n)) (hw n)
+    nlinarith))
+
+theorem fderiv (hf : JetBound U f w) : JetBound U (fun n z => fderiv ℝ (f n) z) w := by
+  intro k
+  obtain ⟨B,P,hB,hP,h⟩ := hf (k+1)
+  refine ⟨B,P,hB,hP,?_⟩
+  intro n z hz j hj
+  rw [norm_iteratedFDeriv_fderiv]
+  exact h n z hz (j+1) (by omega)
+
+theorem mul_up_to {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] {f g : ℕ → E → A}
+    {w v : ℕ → ℝ} {k : ℕ} (hf : JetBoundUpTo U f w k) (hg : JetBoundUpTo U g v k)
+    (hU : ∀ n, IsOpen (U n))
+    (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (U n))
+    (hw : ∀ n, 0≤w n) (hv : ∀ n, 0≤v n) :
+    JetBoundUpTo U (fun n z => f n z*g n z) (fun n => w n*v n) k := by
+  obtain ⟨B,P,hB,hP,hfB⟩ := hf
+  obtain ⟨C,Q,hC,hQ,hgB⟩ := hg
+  refine ⟨(2:ℝ)^k*B*C,P*Q,by
+      exact one_le_mul_of_one_le_of_one_le
+        (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num)) hB) hC,
+    one_le_mul_of_one_le_of_one_le hP hQ,?_⟩
+  intro n z hz j hj
+  have hsf' := (hsf n).contDiffAt ((hU n).mem_nhds hz)
+  have hsg' := (hsg n).contDiffAt ((hU n).mem_nhds hz)
+  have hmul := norm_iteratedFDerivWithin_mul_le (hsf n) (hsg n) (hU n).uniqueDiffOn hz
+    (n := j) (by simp)
+  rw [iteratedFDerivWithin_eq_iteratedFDeriv (hU n).uniqueDiffOn ((hsf'.mul hsg').of_le (by simp)) hz] at hmul
+  calc
+    _ ≤ _ := hmul
+    _ ≤ ∑ i∈Finset.range (j+1), (j.choose i:ℝ)*(B*P^n*w n)*(C*Q^n*v n) := by
+      apply Finset.sum_le_sum
+      intro i hi
+      have hii : i≤j := by simpa using Finset.mem_range.mp hi
+      rw [iteratedFDerivWithin_eq_iteratedFDeriv (hU n).uniqueDiffOn (hsf'.of_le (by simp)) hz,
+        iteratedFDerivWithin_eq_iteratedFDeriv (hU n).uniqueDiffOn (hsg'.of_le (by simp)) hz]
+      have h1 := hfB n z hz i (hii.trans hj)
+      have h2 := hgB n z hz (j-i) ((Nat.sub_le j i).trans hj)
+      have hc : 0≤(j.choose i:ℝ) := by positivity
+      exact mul_le_mul (mul_le_mul_of_nonneg_left h1 hc) h2 (norm_nonneg _) (by positivity [hw n])
+    _ = (2:ℝ)^j*(B*P^n*w n)*(C*Q^n*v n) := by
+      rw [←Finset.sum_mul,←Finset.sum_mul,←Nat.cast_sum, Nat.sum_range_choose,Nat.cast_pow]
+      norm_num
+    _ ≤ _ := by
+      have hp : (2:ℝ)^j≤(2:ℝ)^k := pow_le_pow_right₀ (by norm_num) hj
+      rw [mul_pow]
+      calc
+        _ ≤ (2:ℝ)^k*(B*P^n*w n)*(C*Q^n*v n) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hp (by positivity [hw n])) (by positivity [hv n])
+        _ = _ := by ring
+
+theorem mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] {f g : ℕ → E → A}
+    {w v : ℕ → ℝ} (hf : JetBound U f w) (hg : JetBound U g v)
+    (hU : ∀ n, IsOpen (U n))
+    (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (U n))
+    (hw : ∀ n, 0≤w n) (hv : ∀ n, 0≤v n) :
+    JetBound U (fun n z => f n z*g n z) (fun n => w n*v n) :=
+  fun k => mul_up_to (hf k) (hg k) hU hsf hsg hw hv
+
+end JetBound
+
+namespace NativeExactMode
+
+variable {M : DegenerateHorizonModelOpData} {m : Fin 2 → ℤ} {a b A : ℝ}
+
+theorem amplitude_deriv (F : NativeExactMode M m a b A) (t : ℝ) :
+    HasDerivAt (fun s => ‖F.f s‖) (‖F.f t‖*(F.g t).re) t := by
+  have hfun := funext (F.amplitude t)
+  rw [hfun]
+  have hc : Continuous (fun x => (F.g x).re) := Complex.continuous_re.comp F.continuous_g
+  have h := ((hc.integral_hasStrictDerivAt t t).hasDerivAt.exp).const_mul ‖F.f t‖
+  simpa using h
+
+/-- Unit complex phase of a nonvanishing mode. Its derivative depends only
+on the imaginary logarithmic rate, so no reciprocal exponentially small
+amplitude is needed for any derivative estimate. -/
+def unitPhase (F : NativeExactMode M m a b A) (t : ℝ) : ℂ := F.f t/(‖F.f t‖:ℂ)
+
+theorem unitPhase_norm (F : NativeExactMode M m a b A) (t : ℝ) : ‖F.unitPhase t‖=1 := by
+  rw [unitPhase,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),
+    div_self (norm_ne_zero_iff.mpr (F.nonzero_f t))]
+
+theorem unitPhase_smooth (F : NativeExactMode M m a b A) :
+    ContDiffOn ℝ (⊤ : ℕ∞) F.unitPhase (Ioo a b) := by
+  intro t ht
+  have h := F.smooth_f.contDiffAt (isOpen_Ioo.mem_nhds ht)
+  have hn := ContDiffAt.norm ℂ h (F.nonzero_f t)
+  have hc : ContDiffAt ℝ (⊤ : ℕ∞) (fun s => (‖F.f s‖:ℂ)) t :=
+    Complex.ofRealCLM.contDiff.contDiffAt.comp t hn
+  unfold unitPhase
+  simpa only [div_eq_mul_inv] using
+    (h.mul (hc.fun_inv (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (F.nonzero_f t))))).contDiffWithinAt
+
+theorem relative_deriv {m' : Fin 2 → ℤ} {a' b' A' : ℝ}
+    (F : NativeExactMode M m a b A) (G : NativeExactMode M m' a' b' A') (t : ℝ) :
+    HasDerivAt (fun s => F.f s/(‖G.f s‖:ℂ))
+      ((F.f t/(‖G.f t‖:ℂ))*(F.g t-((G.g t).re:ℂ))) t := by
+  have hnorm' : HasDerivAt (fun s => (‖G.f s‖:ℂ))
+      ((‖G.f t‖:ℂ)*((G.g t).re:ℂ)) t := by
+    have h := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (G.amplitude_deriv t)
+    change HasDerivAt (fun s => (‖G.f s‖:ℂ)) _ t at h
+    simpa only [Complex.ofRealCLM_apply,Complex.ofReal_mul] using h
+  have hne : (‖G.f t‖:ℂ)≠0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (G.nonzero_f t))
+  have h := (F.df t).div hnorm' hne
+  convert h using 1
+  field_simp [hne]
+
+theorem unitPhase_deriv (F : NativeExactMode M m a b A) (t : ℝ) :
+    HasDerivAt F.unitPhase (F.unitPhase t*(Complex.I*((F.g t).im:ℂ))) t := by
+  have h := F.relative_deriv F t
+  have hG : F.g t-((F.g t).re:ℂ)=Complex.I*((F.g t).im:ℂ) := by
+    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]
+  rw [hG] at h
+  exact h
+
+/-- Radial phase, of modulus one at every positive physical radius. -/
+def unitRadial (F : NativeExactMode M m a b A) (r : ℝ) : ℂ := F.unitPhase (-Real.log r)
+
+def unitWave (F : NativeExactMode M m a b A) : Vec3→ℝ := nativeWave m F.unitRadial
+
+theorem unitRadial_deriv (F : NativeExactMode M m a b A) {r : ℝ} (hr : 0<r) :
+    HasDerivAt F.unitRadial (-(F.unitRadial r*(Complex.I*((F.g (-Real.log r)).im:ℂ)))/(r:ℂ)) r := by
+  have h := (F.unitPhase_deriv (-Real.log r)).scomp r (Real.hasDerivAt_log hr.ne').neg
+  change HasDerivAt F.unitRadial _ r at h
+  convert h using 1
+  simp [unitRadial,Algebra.smul_def,div_eq_mul_inv]
+  ring
+
+theorem unitRadial_norm (F : NativeExactMode M m a b A) (r : ℝ) :
+    ‖F.unitRadial r‖=1 := F.unitPhase_norm _
+
+theorem unitWave_periodic (F : NativeExactMode M m a b A) : IsPeriodicT2_3 F.unitWave :=
+  nativeWave_periodic m _
+
+theorem unitWave_smooth (F : NativeExactMode M m a b A) {z : Vec3}
+    (hr : 0<z 0) (ht : -Real.log (z 0)∈Ioo a b) : ContDiffAt ℝ (⊤ : ℕ∞) F.unitWave z := by
+  apply nativeWave_contDiffAt m
+  have hl : ContDiffAt ℝ (⊤ : ℕ∞) (fun r => -Real.log r) (z 0) := (Real.contDiffAt_log.mpr hr.ne').neg
+  exact (F.unitPhase_smooth.contDiffAt (isOpen_Ioo.mem_nhds ht)).comp (z 0) hl
+
+theorem unitWave_norm_phase (F : NativeExactMode M m a b A) (z : Vec3) :
+    ‖F.unitRadial (z 0)*phaseFactor m z‖=1 := by
+  rw [norm_mul,F.unitRadial_norm,phaseFactor_norm,one_mul]
+
+theorem unitWave_pderiv_zero (F : NativeExactMode M m a b A) {z : Vec3} (hr : 0<z 0) :
+    pderiv3 0 F.unitWave z=(F.g (-Real.log (z 0))).im/(z 0)*
+      (F.unitRadial (z 0)*phaseFactor m z).im := by
+  rw [unitWave,nativeWave_pderiv m 0 (F.unitRadial_deriv hr).differentiableAt,wavePartial_zero]
+  unfold nativeWave
+  rw [(F.unitRadial_deriv hr).deriv]
+  simp [div_eq_mul_inv,Complex.mul_re,Complex.mul_im,Complex.inv_re,Complex.inv_im,Complex.normSq_apply]
+  field_simp [hr.ne']
+
+theorem unitWave_pderiv_one (F : NativeExactMode M m a b A) {z : Vec3} (hr : 0<z 0) :
+    pderiv3 1 F.unitWave z= -(m 0:ℝ)*(F.unitRadial (z 0)*phaseFactor m z).im := by
+  rw [unitWave,nativeWave_pderiv m 1 (F.unitRadial_deriv hr).differentiableAt,wavePartial_one]
+  simp [nativeWave,Complex.mul_re,Complex.mul_im]
+  ring
+
+theorem unitWave_pderiv_two (F : NativeExactMode M m a b A) {z : Vec3} (hr : 0<z 0) :
+    pderiv3 2 F.unitWave z= -(m 1:ℝ)*(F.unitRadial (z 0)*phaseFactor m z).im := by
+  rw [unitWave,nativeWave_pderiv m 2 (F.unitRadial_deriv hr).differentiableAt,wavePartial_two]
+  simp [nativeWave,Complex.mul_re,Complex.mul_im]
+  ring
+
+/-- Exact principal symbol identity at the dominant unit phase. In the
+nodal region its positive term is precisely the actual squared native gap. -/
+theorem unitWave_carre (F : NativeExactMode M m a b A) {z : Vec3}
+    (hr : 0<z 0) (ha : M.a (z 0)≠0) :
+    let t := -Real.log (z 0)
+    let η := (F.g t).im
+    let D := M.cylDrift (m 0) (m 1) t
+    let Q := M.cylQuad (m 0) (m 1) t
+    M.carreDuChamp F.unitWave F.unitWave z =
+      M.a (z 0)*(F.unitRadial (z 0)*phaseFactor m z).im^2*((η-D)^2+Q-D^2) := by
+  intro t η D Q
+  have he1 : Real.exp (-t)=z 0 := by dsimp [t]; rw [neg_neg,Real.exp_log hr]
+  have he2 : Real.exp t=1/(z 0) := by dsimp [t]; rw [Real.exp_neg,Real.exp_log hr,one_div]
+  unfold DegenerateHorizonModelOpData.carreDuChamp
+  simp only [Fin.sum_univ_two,Fin.isValue,
+    show (0:Fin 2).succ=(1:Fin 3) by decide,show (1:Fin 2).succ=(2:Fin 3) by decide]
+  rw [F.unitWave_pderiv_zero hr,F.unitWave_pderiv_one hr,F.unitWave_pderiv_two hr]
+  dsimp [D,Q,DegenerateHorizonModelOpData.cylDrift,DegenerateHorizonModelOpData.cylQuad]
+  rw [he1,he2]
+  simp only [Fin.sum_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one]
+  field_simp [hr.ne',ha]
+  ring
+
+theorem unitWave_nodal_gap (F : NativeExactMode M m a b A) {z : Vec3}
+    (hr : 0<z 0) (ha : 0<M.a (z 0))
+    (hgap : 0<nativeGap M m (-Real.log (z 0))) (hnod : |F.unitWave z|≤3/4) :
+    (7/16:ℝ)*M.a (z 0)*(nativeGap M m (-Real.log (z 0)))^2≤
+      M.carreDuChamp F.unitWave F.unitWave z := by
+  let p := F.unitRadial (z 0)*phaseFactor m z
+  let t := -Real.log (z 0)
+  have hnorm := F.unitWave_norm_phase z
+  have hnq : p.re^2+p.im^2=1 := by
+    change ‖p‖=1 at hnorm
+    have h := Complex.normSq_eq_norm_sq p
+    rw [hnorm] at h
+    simpa [Complex.normSq_apply,pow_two] using h
+  have hn : |p.re|≤3/4 := hnod
+  have hp : 7/16≤p.im^2 := by
+    have h := pow_le_pow_left₀ (abs_nonneg p.re) hn 2
+    rw [sq_abs] at h
+    nlinarith
+  have hgpos : 0<M.cylQuad (m 0) (m 1) t-(M.cylDrift (m 0) (m 1) t)^2 :=
+    Real.sqrt_pos.mp hgap
+  have hg : (nativeGap M m t)^2=M.cylQuad (m 0) (m 1) t-(M.cylDrift (m 0) (m 1) t)^2 :=
+    Real.sq_sqrt hgpos.le
+  rw [F.unitWave_carre hr ha.ne',show -Real.log (z 0)=t from rfl,hg]
+  change (7/16:ℝ)*M.a (z 0)*_≤M.a (z 0)*p.im^2*_
+  calc
+    _ ≤ M.a (z 0)*p.im^2*(M.cylQuad (m 0) (m 1) t-(M.cylDrift (m 0) (m 1) t)^2) := by
+      rw [mul_comm (7/16:ℝ) (M.a (z 0))]
+      gcongr
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      linarith [sq_nonneg ((F.g t).im-M.cylDrift (m 0) (m 1) t)]
+
+end NativeExactMode
+
+namespace NativeModeChain
+
+variable {M : DegenerateHorizonModelOpData}
+
+theorem time_mono (C : NativeModeChain M) : Monotone C.t := by
+  intro n j h
+  rw [C.time_eq n,C.time_eq j]
+  have hh : (n:ℝ)≤(j:ℝ) := by exact_mod_cast h
+  linarith [mul_le_mul_of_nonneg_right hh C.L_pos.le]
+
+/-- Two separated transition windows; the old mode is switched off
+strictly to the right of amplitude synchronization and the new one
+switched on strictly to the left. In the middle both are exact modes. -/
+def leftRamp (C : NativeModeChain M) (n : ℕ) (t : ℝ) : ℝ :=
+  Real.smoothTransition (4*(t-(C.t n-C.L))/C.h+3)
+
+def rightRamp (C : NativeModeChain M) (n : ℕ) (t : ℝ) : ℝ :=
+  1-Real.smoothTransition (4*(t-C.t n)/C.h-2)
+
+def cut (C : NativeModeChain M) (n : ℕ) (t : ℝ) : ℝ :=
+  C.leftRamp n t*C.rightRamp n t
+
+theorem leftRamp_zero (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : t≤C.t n-C.L-3*C.h/4) : C.leftRamp n t=0 := by
+  unfold leftRamp
+  apply Real.smoothTransition.zero_of_nonpos
+  have h1 := (div_le_iff₀ C.h_pos).mpr (show 4*(t-(C.t n-C.L))≤(-3)*C.h by linarith)
+  linarith
+
+theorem leftRamp_one (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : C.t n-C.L-C.h/2≤t) : C.leftRamp n t=1 := by
+  unfold leftRamp
+  apply Real.smoothTransition.one_of_one_le
+  have h1 := (le_div_iff₀ C.h_pos).mpr (show (-2)*C.h≤4*(t-(C.t n-C.L)) by linarith)
+  linarith
+
+theorem rightRamp_zero (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : C.t n+3*C.h/4≤t) : C.rightRamp n t=0 := by
+  unfold rightRamp
+  have hh := (le_div_iff₀ C.h_pos).mpr (show (3:ℝ)*C.h≤4*(t-C.t n) by linarith)
+  rw [Real.smoothTransition.one_of_one_le (by linarith),sub_self]
+
+theorem rightRamp_one (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : t≤C.t n+C.h/2) : C.rightRamp n t=1 := by
+  unfold rightRamp
+  rw [Real.smoothTransition.zero_of_nonpos (by rw [sub_nonpos,div_le_iff₀ C.h_pos]; linarith),sub_zero]
+
+theorem ramps_smooth (C : NativeModeChain M) (n : ℕ) :
+    ContDiff ℝ (⊤ : ℕ∞) (C.leftRamp n) ∧ ContDiff ℝ (⊤ : ℕ∞) (C.rightRamp n) := by
+  exact ⟨Real.smoothTransition.contDiff.comp
+    (((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const _).add contDiff_const),
+    contDiff_const.sub (Real.smoothTransition.contDiff.comp
+      (((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const _).sub contDiff_const))⟩
+
+theorem cut_smooth (C : NativeModeChain M) (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (C.cut n) :=
+  (C.ramps_smooth n).1.mul (C.ramps_smooth n).2
+
+theorem cut_zero_left (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : t≤C.t n-C.L-3*C.h/4) : C.cut n t=0 := by
+  simp [cut,C.leftRamp_zero n ht]
+
+theorem cut_zero_right (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (ht : C.t n+3*C.h/4≤t) : C.cut n t=0 := by
+  simp [cut,C.rightRamp_zero n ht]
+
+theorem cut_one (C : NativeModeChain M) (n : ℕ) {t : ℝ}
+    (h1 : C.t n-C.L-C.h/2≤t) (h2 : t≤C.t n+C.h/2) : C.cut n t=1 := by
+  simp [cut,C.leftRamp_one n h1,C.rightRamp_one n h2]
+
+def cutWave (C : NativeModeChain M) (n : ℕ) (z : Vec3) : ℝ :=
+  C.cut n (-Real.log (z 0))*(C.aligned n).wave z
+
+/-- Each compactly supported time-band contribution is smooth even though
+the exact radial mode itself is only required to be smooth inside its
+larger Riccati interval. -/
+theorem cutWave_smooth (C : NativeModeChain M) (n : ℕ) {z : Vec3} (hr : 0<z 0) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (C.cutWave n) z := by
+  let t := -Real.log (z 0)
+  have hproj : ContDiffAt ℝ (⊤ : ℕ∞) (fun w : Vec3 => w 0) z :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).contDiff.contDiffAt
+  have hl : ContDiffAt ℝ (⊤ : ℕ∞) (fun r => -Real.log r) (z 0) := (Real.contDiffAt_log.mpr hr.ne').neg
+  have hlog : ContDiffAt ℝ (⊤ : ℕ∞) (fun w : Vec3 => -Real.log (w 0)) z :=
+    ContDiffAt.comp (f := fun w : Vec3 => w 0) (g := fun r : ℝ => -Real.log r) z hl hproj
+  by_cases ht : t∈Ioo (C.t n-C.L-C.h) (C.t n+C.h)
+  · exact ((C.cut_smooth n).contDiffAt.comp z hlog).mul ((C.aligned n).wave_smooth hr ht)
+  · have hc := hlog.continuousAt
+    apply (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq
+    rcases le_or_gt t (C.t n-C.L-C.h) with h|h
+    · have hh : t<C.t n-C.L-3*C.h/4 := by linarith [C.h_pos]
+      filter_upwards [hc.tendsto.eventually (gt_mem_nhds hh)] with w hw
+      simp [cutWave,C.cut_zero_left n hw.le]
+    · have h' : C.t n+C.h≤t := by
+        by_contra hlt
+        exact ht ⟨h,lt_of_not_ge hlt⟩
+      have hh : C.t n+3*C.h/4<t := by linarith [C.h_pos]
+      filter_upwards [hc.tendsto.eventually (lt_mem_nhds hh)] with w hw
+      simp [cutWave,C.cut_zero_right n hw.le]
+
+/-- Locally finite sum of the exact modes with the actual transition
+cutoffs. On each cylinder interval only three indices can occur in
+a neighborhood, and at each point at most two are nonzero. -/
+def switchSum (C : NativeModeChain M) (z : Vec3) : ℝ := ∑' n, C.cutWave n z
+
+theorem time_exists_cell (C : NativeModeChain M) {t : ℝ} (ht : C.t 0≤t) :
+    ∃ n : ℕ, C.t n≤t ∧ t<C.t (n+1) := by
+  let x := (t-C.t 0)/C.L
+  let n := ⌊x⌋₊
+  have hx : 0≤x := div_nonneg (sub_nonneg.mpr ht) C.L_pos.le
+  refine ⟨n,?_,?_⟩
+  · have hn := Nat.floor_le hx
+    have hn' := (le_div_iff₀ C.L_pos).mp hn
+    rw [C.time_eq]
+    linarith
+  · have hn := Nat.lt_floor_add_one x
+    have hn' := (div_lt_iff₀ C.L_pos).mp hn
+    rw [C.time_eq,Nat.cast_add,Nat.cast_one]
+    linarith
+
+theorem cut_support_three (C : NativeModeChain M) (n j : ℕ) {t : ℝ}
+    (ht : t∈Ioo (C.t n-C.h/4) (C.t (n+1)+C.h/4))
+    (hj : j∉({n,n+1,n+2}:Finset ℕ)) : C.cut j t=0 := by
+  by_cases h : j<n
+  · have hj' : j+1≤n := by omega
+    have ht' := C.time_mono hj'
+    rw [C.time_succ j] at ht'
+    apply C.cut_zero_right
+    linarith [ht.1,C.h_small,C.L_pos]
+  · have hj' : n+3≤j := by
+      simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at hj
+      omega
+    have ht' := C.time_mono hj'
+    rw [show n+3=(n+2)+1 by omega,C.time_succ (n+2)] at ht'
+    have h2 := C.time_succ (n+1)
+    apply C.cut_zero_left
+    linarith [ht.2,C.h_small,C.L_pos]
+
+theorem switchSum_eq_three (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n-C.h/4) (C.t (n+1)+C.h/4)) :
+    C.switchSum z=∑ j∈({n,n+1,n+2}:Finset ℕ), C.cutWave j z := by
+  unfold switchSum
+  apply tsum_eq_sum
+  intro j hj
+  simp [cutWave,C.cut_support_three n j ht hj]
+
+theorem switchSum_smooth (C : NativeModeChain M) {z : Vec3} (hr : 0<z 0)
+    (ht : C.t 0≤ -Real.log (z 0)) :
+    ContDiffAt ℝ (⊤ : ℕ∞) C.switchSum z := by
+  obtain ⟨n,hn1,hn2⟩ := C.time_exists_cell ht
+  have ht' : -Real.log (z 0)∈Ioo (C.t n-C.h/4) (C.t (n+1)+C.h/4) :=
+    ⟨by linarith [C.h_pos],by linarith [C.h_pos]⟩
+  have hproj : Continuous (fun w : Vec3 => w 0) :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
+  have hl : ContinuousAt (fun r => -Real.log r) (z 0) := (Real.continuousAt_log hr.ne').neg
+  have hlog : ContinuousAt (fun w : Vec3 => -Real.log (w 0)) z :=
+    ContinuousAt.comp (f := fun w : Vec3 => w 0) (g := fun r : ℝ => -Real.log r) hl hproj.continuousAt
+  have heq : C.switchSum=ᶠ[𝓝 z] fun w => ∑ j∈({n,n+1,n+2}:Finset ℕ), C.cutWave j w := by
+    filter_upwards [hlog.tendsto.eventually (isOpen_Ioo.mem_nhds ht')] with w hw
+    exact C.switchSum_eq_three n hw
+  exact (ContDiffAt.sum fun j _ => C.cutWave_smooth j hr).congr_of_eventuallyEq heq
+
+theorem switchSum_periodic (C : NativeModeChain M) : IsPeriodicT2_3 C.switchSum := by
+  intro r φ₁ φ₂
+  constructor
+  · apply tsum_congr
+    intro n
+    unfold cutWave
+    rw [((C.aligned n).wave_periodic r φ₁ φ₂).1]
+    rfl
+  · apply tsum_congr
+    intro n
+    unfold cutWave
+    rw [((C.aligned n).wave_periodic r φ₁ φ₂).2]
+    rfl
+
+end NativeModeChain
+
+namespace NativeModeChain
+
+variable {M : DegenerateHorizonModelOpData}
+
+theorem cut_support_two (C : NativeModeChain M) (n j : ℕ) {t : ℝ}
+    (ht : t∈Ioo (C.t n-C.h) (C.t n+C.h))
+    (hj : j∉({n,n+1}:Finset ℕ)) : C.cut j t=0 := by
+  by_cases h : j<n
+  · have hh := C.time_mono (show j+1≤n by omega)
+    rw [C.time_succ j] at hh
+    apply C.cut_zero_right
+    linarith [ht.1,C.h_small,C.h_pos]
+  · have hj' : n+2≤j := by
+      simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at hj
+      omega
+    have hh := C.time_mono hj'
+    rw [show n+2=(n+1)+1 by omega,C.time_succ (n+1),C.time_succ n] at hh
+    apply C.cut_zero_left
+    linarith [ht.2,C.h_small,C.h_pos]
+
+theorem switchSum_eq_two (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n-C.h) (C.t n+C.h)) :
+    C.switchSum z=C.cutWave n z+C.cutWave (n+1) z := by
+  have h : C.switchSum z=∑ j∈({n,n+1}:Finset ℕ), C.cutWave j z := by
+    unfold switchSum
+    apply tsum_eq_sum
+    intro j hj
+    simp [cutWave,C.cut_support_two n j ht hj]
+  rw [h,Finset.sum_insert (by simp),Finset.sum_singleton]
+
+theorem switchSum_eq_left (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n-C.h) (C.t n+C.h/2)) :
+    C.switchSum z=(C.aligned n).wave z+C.leftRamp (n+1) (-Real.log (z 0))*(C.aligned (n+1)).wave z := by
+  have ht' : -Real.log (z 0)∈Ioo (C.t n-C.h) (C.t n+C.h) :=
+    ⟨ht.1,by linarith [ht.2,C.h_pos]⟩
+  rw [C.switchSum_eq_two n ht']
+  unfold cutWave
+  rw [C.cut_one n (by linarith [ht.1,C.h_small,C.h_pos]) ht.2.le,one_mul]
+  unfold cut
+  rw [C.rightRamp_one (n+1) (by linarith [C.time_succ n,ht.2,C.L_pos]),mul_one]
+
+theorem switchSum_eq_right (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n-C.h/2) (C.t n+C.h)) :
+    C.switchSum z=C.rightRamp n (-Real.log (z 0))*(C.aligned n).wave z+(C.aligned (n+1)).wave z := by
+  have ht' : -Real.log (z 0)∈Ioo (C.t n-C.h) (C.t n+C.h) :=
+    ⟨by linarith [ht.1,C.h_pos],ht.2⟩
+  rw [C.switchSum_eq_two n ht']
+  unfold cutWave
+  rw [C.cut_one (n+1) (by linarith [C.time_succ n,ht.1]) (by linarith [C.time_succ n,ht.2,C.h_small,C.h_pos]),
+    one_mul]
+  unfold cut
+  rw [C.leftRamp_one n (by linarith [ht.1,C.L_pos]),one_mul]
+
+theorem switchSum_eq_middle (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n+3*C.h/4) (C.t (n+1)-3*C.h/4)) :
+    C.switchSum z=(C.aligned (n+1)).wave z := by
+  have ht' : -Real.log (z 0)∈Ioo (C.t n-C.h/4) (C.t (n+1)+C.h/4) :=
+    ⟨by linarith [ht.1,C.h_pos],by linarith [ht.2,C.h_pos]⟩
+  rw [C.switchSum_eq_three n ht']
+  rw [Finset.sum_insert (by simp),Finset.sum_insert (by simp),Finset.sum_singleton]
+  unfold cutWave
+  rw [C.cut_zero_right n ht.1.le,C.cut_zero_left (n+2) (by
+      linarith [ht.2,C.time_succ (n+1)]),
+    C.cut_one (n+1) (by linarith [C.time_succ n,ht.1,C.h_pos]) (by linarith [ht.2,C.h_pos])]
+  ring
+
+theorem switchSum_eq_center (C : NativeModeChain M) (n : ℕ) {z : Vec3}
+    (ht : -Real.log (z 0)∈Ioo (C.t n-C.h/2) (C.t n+C.h/2)) :
+    C.switchSum z=(C.aligned n).wave z+(C.aligned (n+1)).wave z := by
+  have h := C.switchSum_eq_left n (z := z) ⟨by linarith [ht.1,C.h_pos],ht.2⟩
+  rw [C.leftRamp_one (n+1) (by linarith [ht.1,C.time_succ n]),one_mul] at h
+  exact h
+
+/-- The cover by left/right patch intervals and by the two exact-mode
+regions. All inequalities use open domains so equality at a cutoff
+endpoint never creates a differentiability issue. -/
+theorem switching_cover (C : NativeModeChain M) {t : ℝ} (ht : C.t 0≤t) :
+    (∃ n, t∈Ioo (C.t n-C.h) (C.t n-C.h/4)) ∨
+    (∃ n, t∈Ioo (C.t n+C.h/4) (C.t n+C.h)) ∨
+    (∃ n, t∈Ioo (C.t n-C.h/2) (C.t n+C.h/2)) ∨
+    ∃ n, t∈Ioo (C.t n+3*C.h/4) (C.t (n+1)-3*C.h/4) := by
+  obtain ⟨n,hn1,hn2⟩ := C.time_exists_cell ht
+  have hh := C.h_pos
+  by_cases h1 : t<C.t n+C.h/2
+  · exact Or.inr (Or.inr (Or.inl ⟨n,⟨by linarith,h1⟩⟩))
+  by_cases h2 : t<C.t n+C.h
+  · exact Or.inr (Or.inl ⟨n,⟨by linarith [le_of_not_gt h1],h2⟩⟩)
+  by_cases h3 : t<C.t (n+1)-3*C.h/4
+  · exact Or.inr (Or.inr (Or.inr ⟨n,⟨by linarith [le_of_not_gt h2],h3⟩⟩))
+  by_cases h4 : t<C.t (n+1)-C.h/4
+  · exact Or.inl ⟨n+1,⟨by linarith [le_of_not_gt h3],h4⟩⟩
+  · exact Or.inr (Or.inr (Or.inl ⟨n+1,⟨by linarith [le_of_not_gt h4],by linarith⟩⟩))
+
+end NativeModeChain
+
+private theorem partial_congr_local {f g : Vec3→ℝ} {z : Vec3}
+    (h : f=ᶠ[𝓝 z] g) (i : Fin 3) : pderiv3 i f z=pderiv3 i g z := by
+  change fderiv ℝ f z (basisVec3 i)=fderiv ℝ g z (basisVec3 i)
+  rw [h.fderiv_eq]
+
+private theorem partial_congr_eventually {f g : Vec3→ℝ} {z : Vec3}
+    (h : f=ᶠ[𝓝 z] g) (i : Fin 3) : pderiv3 i f=ᶠ[𝓝 z] pderiv3 i g := by
+  exact h.fderiv (𝕜 := ℝ) |>.mono fun w hw => congrArg (fun L => L (basisVec3 i)) hw
+
+theorem native_applyP0_congr_local (M : DegenerateHorizonModelOpData) {f g : Vec3→ℝ} {z : Vec3}
+    (h : f=ᶠ[𝓝 z] g) : M.applyP0 f z=M.applyP0 g z := by
+  unfold DegenerateHorizonModelOpData.applyP0
+  simp only [Fin.sum_univ_two]
+  simp_rw [partial_congr_local (partial_congr_eventually h _) _,partial_congr_local h _]
+
+theorem native_carre_congr_local (M : DegenerateHorizonModelOpData) {f g v w : Vec3→ℝ} {z : Vec3}
+    (hf : f=ᶠ[𝓝 z] g) (hv : v=ᶠ[𝓝 z] w) :
+    M.carreDuChamp f v z=M.carreDuChamp g w z := by
+  unfold DegenerateHorizonModelOpData.carreDuChamp
+  simp_rw [partial_congr_local hf _,partial_congr_local hv _]
+
+theorem native_applyP0_zero (M : DegenerateHorizonModelOpData) (z : Vec3) :
+    M.applyP0 (fun _ => 0) z=0 := by
+  have h (i : Fin 3) : pderiv3 i (fun _ => 0)=fun _ => 0 := by
+    funext w
+    simp [pderiv3,TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong]
+  simp [DegenerateHorizonModelOpData.applyP0,h]
+
+theorem native_carre_zero_left (M : DegenerateHorizonModelOpData) (f : Vec3→ℝ) (z : Vec3) :
+    M.carreDuChamp (fun _ => 0) f z=0 := by
+  simp [DegenerateHorizonModelOpData.carreDuChamp,pderiv3,TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong]
+
+/-- A patch is exactly inactive wherever the uncorrected switched sum
+already solves the true PDE in a whole neighborhood. -/
+theorem nodal_patch_inactive (M : DegenerateHorizonModelOpData) (A F : Vec3→ℝ) (z : Vec3)
+    (h : M.applyP0 (fun y => A y*F y)=ᶠ[𝓝 z] fun _ => 0) :
+    nodalU M A F z=A z*F z ∧ nodalW M A F z=0 := by
+  have hH : nodalH M A F=ᶠ[𝓝 z] fun _ => 0 := by
+    filter_upwards [h] with w hw
+    simp [nodalH,hw]
+  have hAH : (fun w => A w*nodalH M A F w)=ᶠ[𝓝 z] fun _ => 0 := by
+    filter_upwards [hH] with w hw
+    simp [hw]
+  have hP : M.applyP0 (fun w => A w*nodalH M A F w) z=0 :=
+    (native_applyP0_congr_local M hAH).trans (native_applyP0_zero M z)
+  have hC : M.carreDuChamp (fun w => A w*nodalH M A F w) F z=0 :=
+    (native_carre_congr_local M hAH EventuallyEq.rfl).trans (native_carre_zero_left M F z)
+  constructor
+  · simp [nodalU,hH.eq_of_nhds]
+  · simp [nodalW,h.eq_of_nhds,hH.eq_of_nhds,hP,hC]
+
+namespace JetBound
+
+variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+  {U : ℕ→Set E} {f g : ℕ→E→F} {w : ℕ→ℝ}
+
+theorem neg_up_to {k : ℕ} (hf : JetBoundUpTo U f w k) :
+    JetBoundUpTo U (fun n x => -f n x) w k := by
+  obtain ⟨B,P,hB,hP,h⟩ := hf
+  refine ⟨B,P,hB,hP,?_⟩
+  intro n z hz j hj
+  change ‖iteratedFDeriv ℝ j (-f n) z‖≤_
+  rw [iteratedFDeriv_neg_apply,norm_neg]
+  exact h n z hz j hj
+
+theorem neg (hf : JetBound U f w) : JetBound U (fun n x => -f n x) w :=
+  fun k => neg_up_to (hf k)
+
+theorem const_family (p : ℕ→F) (B P : ℝ) (hB : 1≤B) (hP : 1≤P)
+    (hw : ∀ n, 0≤w n) (hb : ∀ n, ‖p n‖≤B*P^n*w n) :
+    JetBound U (fun n (_ : E) => p n) w := by
+  intro k
+  refine ⟨B,P,hB,hP,?_⟩
+  intro n z hz j hj
+  by_cases h : j=0
+  · subst j
+    simpa only [norm_iteratedFDeriv_zero] using hb n
+  · rw [iteratedFDeriv_const_of_ne h]
+    simp only [Pi.zero_apply,norm_zero]
+    positivity [hw n]
+
+theorem comp {V : ℕ→Set F} {g : ℕ→F→G} {f : ℕ→E→F}
+    (hg : JetBound V g w) (hf : JetBound U f (fun _ => 1))
+    (hU : ∀ n, IsOpen (U n)) (hV : ∀ n, IsOpen (V n))
+    (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (V n))
+    (hmaps : ∀ n, MapsTo (f n) (U n) (V n)) (hw : ∀ n, 0≤w n) :
+    JetBound U (fun n x => g n (f n x)) w := by
+  intro k
+  obtain ⟨B,P,hB,hP,hgB⟩ := hg k
+  obtain ⟨C,Q,hC,hQ,hfB⟩ := hf k
+  refine ⟨(k.factorial:ℝ)*B*C^k,P*Q^k,?_,one_le_mul_of_one_le_of_one_le hP (one_le_pow₀ hQ),?_⟩
+  · exact one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.factorial_pos k) hB)
+      (one_le_pow₀ hC)
+  intro n z hz j hj
+  let D := C*Q^n
+  have hD : 1≤D := one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ hQ)
+  have hsf' := (hsf n).contDiffAt ((hU n).mem_nhds hz)
+  have hsg' := (hsg n).contDiffAt ((hV n).mem_nhds (hmaps n hz))
+  have hcomp := norm_iteratedFDerivWithin_comp_le (hsg n) (hsf n) (n := j) (by simp)
+    (hV n).uniqueDiffOn (hU n).uniqueDiffOn (hmaps n) hz
+    (C := B*P^n*w n) (D := D)
+    (fun i hi => by
+      rw [iteratedFDerivWithin_eq_iteratedFDeriv (hV n).uniqueDiffOn (hsg'.of_le (by simp)) (hmaps n hz)]
+      exact hgB n _ (hmaps n hz) i (hi.trans hj))
+    (fun i hi hi' => by
+      rw [iteratedFDerivWithin_eq_iteratedFDeriv (hU n).uniqueDiffOn (hsf'.of_le (by simp)) hz]
+      exact (by simpa [D] using hfB n z hz i (hi'.trans hj) : _≤D).trans
+        (by simpa only [pow_one] using pow_le_pow_right₀ hD hi))
+  rw [iteratedFDerivWithin_eq_iteratedFDeriv (hU n).uniqueDiffOn
+    ((hsg'.comp z hsf').of_le (by simp)) hz] at hcomp
+  change ‖iteratedFDeriv ℝ j (g n ∘ f n) z‖≤_
+  refine hcomp.trans ?_
+  have hfac : (j.factorial:ℝ)≤(k.factorial:ℝ) := by exact_mod_cast Nat.factorial_le hj
+  have hpow := pow_le_pow_right₀ hD hj
+  have hB0 : 0≤B*P^n*w n := by positivity [hw n]
+  calc
+    _ ≤ (k.factorial:ℝ)*(B*P^n*w n)*D^k :=
+      mul_le_mul (mul_le_mul_of_nonneg_right hfac hB0) hpow (by positivity) (by positivity)
+    _ = _ := by
+      have hpowEq : (Q^n)^k=(Q^k)^n := by rw [← pow_mul,← pow_mul,Nat.mul_comm]
+      dsimp [D]
+      rw [mul_pow,mul_pow,hpowEq]
+      ring
+
+theorem fixed_on_compact {K : Set E} (hK : IsCompact K) (_hU : ∀ n, IsOpen (U n))
+    (hsub : ∀ n, U n⊆K) (f₀ : E→F)
+    (hf : ∀ x∈K, ContDiffAt ℝ (⊤ : ℕ∞) f₀ x) :
+    JetBound U (fun _ => f₀) (fun _ => 1) := by
+  intro k
+  have hbound (j : ℕ) : ∃ B≥0, ∀ x∈K, ‖iteratedFDeriv ℝ j f₀ x‖≤B := by
+    by_cases hne : K.Nonempty
+    · have hc : ContinuousOn (fun x => ‖iteratedFDeriv ℝ j f₀ x‖) K := fun x hx =>
+        ((hf x hx).iteratedFDeriv_right (i := j) (m := 0) (by simp)).continuousAt.norm.continuousWithinAt
+      obtain ⟨x,hx,hmax⟩ := hK.exists_isMaxOn hne hc
+      exact ⟨‖iteratedFDeriv ℝ j f₀ x‖,norm_nonneg _,fun y hy => hmax hy⟩
+    · exact ⟨0,le_rfl,fun x hx => False.elim (hne ⟨x,hx⟩)⟩
+  choose B hB hB' using hbound
+  let S := 1+∑ j∈Finset.range (k+1), B j
+  have hS : 1≤S := by
+    dsimp [S]
+    have := Finset.sum_nonneg (fun j (_ : j∈Finset.range (k+1)) => hB j)
+    linarith
+  refine ⟨S,1,hS,le_rfl,?_⟩
+  intro n z hz j hj
+  simp only [one_pow,mul_one]
+  exact (hB' j z (hsub n hz)).trans ((Finset.single_le_sum (fun i _ => hB i)
+    (Finset.mem_range.mpr (by omega : j<k+1))).trans (by dsimp [S]; linarith))
+
+theorem extend_order {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+    {U : ℕ→Set ℝ} {f g : ℕ→ℝ→A} {k : ℕ} {w : ℕ→ℝ}
+    (hU : ∀ n, IsOpen (U n)) (hD : ∀ n x, x∈U n → deriv (f n) x=g n x)
+    (hf : JetBoundUpTo U f w k) (hg : JetBoundUpTo U g w k) (hw : ∀ n, 0≤w n) :
+    JetBoundUpTo U f w (k+1) := by
+  obtain ⟨B,P,hB,hP,hfB⟩ := hf
+  obtain ⟨C,Q,hC,hQ,hgB⟩ := hg
+  refine ⟨B+C,max P Q,by linarith,hP.trans (le_max_left _ _),?_⟩
+  intro n z hz j hj
+  by_cases h : j≤k
+  · have hp := pow_le_pow_left₀ (show 0≤P by linarith) (le_max_left P Q) n
+    exact (hfB n z hz j h).trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul (by linarith) hp (by positivity) (by linarith)) (hw n))
+  · have hJ : j=k+1 := by omega
+    subst j
+    have heq : deriv (f n)=ᶠ[𝓝 z] g n := by
+      filter_upwards [(hU n).mem_nhds hz] with x hx
+      exact hD n x hx
+    rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv,iteratedDeriv_succ',
+      heq.iteratedDeriv_eq,← norm_iteratedFDeriv_eq_norm_iteratedDeriv]
+    have hq := pow_le_pow_left₀ (show 0≤Q by linarith) (le_max_right P Q) n
+    exact (hgB n z hz k le_rfl).trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul (by linarith) hq (by positivity) (by linarith)) (hw n))
+
+/-- All-order mode bounds from the genuine first-order linear ODE.
+The weight is retained at every derivative order, so a small amplitude
+or small relative mode stays small after differentiation. -/
+theorem linear_ode {U : ℕ→Set ℝ} {f g : ℕ→ℝ→ℂ} {w : ℕ→ℝ}
+    (hU : ∀ n, IsOpen (U n))
+    (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsg : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (g n) (U n))
+    (hD : ∀ n x, x∈U n → deriv (f n) x=f n x*g n x)
+    (hf : JetBoundUpTo U f w 0) (hg : JetBound U g (fun _ => 1)) (hw : ∀ n, 0≤w n) :
+    JetBound U f w := by
+  intro k
+  induction k with
+  | zero => exact hf
+  | succ k ih =>
+    apply extend_order hU hD ih _ hw
+    simpa only [mul_one] using mul_up_to ih (hg k) hU hsf hsg hw (fun _ => zero_le_one)
+
+/-- The logarithmic derivative is governed by the native polynomial
+Riccati equation. Polynomial symbol growth bootstraps to all orders. -/
+theorem quadratic_ode {U : ℕ→Set ℝ} {f c q : ℕ→ℝ→ℂ}
+    (hU : ∀ n, IsOpen (U n))
+    (hsf : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (f n) (U n))
+    (hsc : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (c n) (U n))
+    (hsq : ∀ n, ContDiffOn ℝ (⊤ : ℕ∞) (q n) (U n))
+    (hD : ∀ n x, x∈U n → deriv (f n) x= -(f n x*f n x)-(c n x*f n x)+q n x)
+    (hf : JetBoundUpTo U f (fun _ => 1) 0)
+    (hc : JetBound U c (fun _ => 1)) (hq : JetBound U q (fun _ => 1)) :
+    JetBound U f (fun _ => 1) := by
+  intro k
+  induction k with
+  | zero => exact hf
+  | succ k ih =>
+    apply extend_order hU hD ih _ (fun _ => zero_le_one)
+    have hff : JetBoundUpTo U (fun n x => f n x*f n x) (fun _ => 1) k := by
+      simpa only [one_mul] using mul_up_to ih ih hU hsf hsf (fun _ => zero_le_one) (fun _ => zero_le_one)
+    have hcf : JetBoundUpTo U (fun n x => c n x*f n x) (fun _ => 1) k := by
+      simpa only [one_mul] using mul_up_to (hc k) ih hU hsc hsf (fun _ => zero_le_one) (fun _ => zero_le_one)
+    have h1 := add_up_to (neg_up_to hff) (neg_up_to hcf) hU
+      (fun n => ((hsf n).mul (hsf n)).neg) (fun n => ((hsc n).mul (hsf n)).neg) (fun _ => zero_le_one)
+    exact add_up_to h1 (hq k) hU
+      (fun n => (((hsf n).mul (hsf n)).neg).add (((hsc n).mul (hsf n)).neg)) hsq (fun _ => zero_le_one)
+
+end JetBound
 
 end BackwardRiccati
 
