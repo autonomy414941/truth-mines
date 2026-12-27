@@ -153,7 +153,8 @@ private theorem fieldLSeries_permutation_correction
   linear_combination hprod
 
 /-- The actual permutation Euler relation for an arbitrary elliptic
-Weierstrass equation; integral models are used only in the proof. -/
+Weierstrass equation, exposing the integral representative and the finite
+correction determined by its discriminant. -/
 theorem fieldLSeries_permutation_correction_general
     {ι κ : Type} (s : Finset ι) (t : Finset κ)
     (F : ι → IntermediateField ℚ ℂ) (G : κ → IntermediateField ℚ ℂ)

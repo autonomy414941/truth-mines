@@ -10,6 +10,8 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Heilbronn
 
 variable {G H X M : Type} [Group G] [Group H] [Group X] [Field M] [NumberField M]

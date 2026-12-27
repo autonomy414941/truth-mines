@@ -2,6 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.RelativeOrders
 public import TruthMines.ZetaMultiplicity.Permutation
+public import TruthMines.Core.NumberTheory.Arith.Artin.ActualGaloisPermutation
 
 /-!
 # Detecting high multiplicity via two fixed fields
@@ -16,6 +17,8 @@ counted with multiplicity. We use only abelian holomorphy.
 open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {K M L : IntermediateField ℚ ℂ} [NumberField K] [NumberField M] [NumberField L]
@@ -28,9 +31,7 @@ omit [NumberField K] in
 private theorem perm_val (π : GK K →* G) (hπ : Function.Surjective π)
     {H : Subgroup G} (hL : GKrel K L = H.comap π) (g : GK K) :
     (permutation K L).character g = (fixed (π g) H : qbar) := by
-  rw [permutation, character_perm]
-  change (fixed g (GKrel K L) : qbar) = _
-  rw [hL, fixed_comap π hπ]
+  exact permutationCharacter_of_comap π hπ H hL g
 
 theorem index_degree (e : K ≤ L) :
     (GKrel K L).index * Module.finrank ℚ K = Module.finrank ℚ L := by
