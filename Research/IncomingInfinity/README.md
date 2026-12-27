@@ -1,0 +1,9 @@
+# Incoming curvature in the nonlinear vacuum exterior
+
+[Paper](infinity.tex) and [independent checks](check_infinity.py). Typeset twice with pdflatex. The script needs SymPy. This is a research draft for review.
+
+For smooth vacuum data of orders minus one and minus two with all symbol derivatives, normalize the outgoing affine parameter by the initial end radius. In the actual maximal development, on the whole far part of every sufficiently early outgoing cone, an open dense set has a uniform positive lower bound on the sum of the norms of the normalized incoming screen curvature and its logarithmic radial derivative. The squared transverse curvature has a lower bound with weight five on every logarithmic interval on every generator. One can keep an arbitrarily large compact part of the data fixed in the density argument.
+
+The proof uses a parallel physical frame. Angular differentiation of the connection is avoided in the geometry equations. With one weight per Weyl component the spherical terms in the symmetric Bianchi system give nonnegative damping. A separate transport calculation extracts the signed degree-two signal. Actual responses at infinity can be varied via linearized waves on compact rescaled annuli and a single support-preserving constraint correction.
+
+The tests check all 48 split physical Bianchi rows, the Cartesian transverse traceless data, the exact characteristic factor, six noncompact modes and uniform rank in 121 rational frames. They do not certify nonlinear continuation, genericity or transmission. The weight here refers to affine radius on early outgoing cones. A transmission theorem to and through an event horizon is still needed. See also [ExteriorRadiation](../ExteriorRadiation), [KerrTransfer](../KerrTransfer) and [AxialTransfer](../AxialTransfer).

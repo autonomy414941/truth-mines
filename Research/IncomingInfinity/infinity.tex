@@ -1,0 +1,1239 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A generic incoming spin-two field at spatial and null infinity},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\Scri}{\mathscr I^+}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\w}{\omega}
+\newcommand{\ms}{\mathfrak s}
+\newcommand{\md}{\mathfrak d}
+\newcommand{\Ff}{\mathfrak F}
+\newcommand{\eul}{\partial_{\log r}}
+\newcommand{\sL}{\mathsf L}
+\newcommand{\sN}{\mathsf N}
+\newcommand{\sA}{\mathsf A}
+\newcommand{\sB}{\mathsf B}
+\newcommand{\sC}{\mathsf C}
+\newcommand{\sM}{\mathsf M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\ul}{\mathrm{uloc}}
+\newcommand{\dvol}{\mathrm d\mu_q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\Uu}{\mathcal U}
+\newcommand{\fend}{\mathfrak f}
+\newcommand{\vvin}{\mathsf v}
+\newcommand{\NN}{\mathcal N}
+
+\begin{document}
+{\sffamily\bfseries\color{accent} VACUUM GRAVITY\quad / \quad RESEARCH DRAFT\par}
+\smallskip
+{\sffamily\bfseries\LARGE\color{ink}
+A generic incoming spin-two field at spatial and null infinity\par}
+\smallskip
+{\sffamily\large\color{accent}
+The nonlinear exterior of unrestricted vacuum initial data\par}
+\medskip
+
+Can one find a nonvanishing incoming field in the actual vacuum
+development, even when the initial data have no expansion in inverse
+radius, the gravitational field in the interior is large, and no
+limiting black-hole parameters are given? We prove a uniform
+nondegeneracy result on the complete early outgoing null cones of
+every end in the all-order symbol topology. The proof uses the
+vacuum Bianchi equations with different weights for each null
+component, and a countable family of variations combined in one
+exact constraint solution. No characteristic initial radiation or
+upper decay condition at an event horizon is prescribed. The
+conclusion is an input to the interior transmission problem in
+strong cosmic censorship. That remaining problem is substantial.
+
+\section{Data and observable}\label{main}
+
+Use a smooth connected three-manifold with a fixed compact core
+and a finite nonzero number of Euclidean ends, with proper escape.
+Initial pairs $(h,K)$ are smooth complete vacuum data, with
+\[
+ R(h)+(\tr_h K)^2-|K|^2_h=0,\qquad
+ \nabla^jK_{ij}-\partial_i\tr_h K=0.
+\]
+Use the spatial sign $K=-\Lie_{\mathbf n}g/2$, with $\mathbf n$
+the future unit normal. For Cartesian radius $R$ on an end assume
+\begin{equation}\label{symbols}
+       \partial^j(h-\delta)=O(R^{-1-j}),\qquad
+       \partial^j K=O(R^{-2-j})\qquad(j\ge0).
+\end{equation}
+Use the corresponding weighted sup seminorms on differences and
+ordinary smooth convergence on compact sets. Our sign convention
+for $\Riem(X,Y,Z,W)$ pairs the commutator curvature
+$([\nabla_X,\nabla_Y]-\nabla_{[X,Y]})Z$ with $W$.
+
+\subsection{Outgoing cones from the initial end}
+Let $s$ be optical with $s=R$ on the initial slice and
+$k=\nabla s$ future outgoing. Send out the null normals to the
+initial round coordinate spheres with this normalization. The
+affine parameter $r$ starts at $R$ and satisfies $kr=1$.
+Keep the angular labels $\w$ constant along $k$. At the initial
+cut choose the orthonormal screen by the positive square root
+identification with the round tangent space for $R^{-2}h_{AB}$.
+Use the past null normal $n$ with $g(k,n)=1$. Parallel transport
+the frame $k,n,m_1,m_2$ along $k$. In flat space $s=r-t$,
+$k=\partial_r|_s$ and $n=\partial_s+\tfrac12\partial_r$
+in these coordinates.
+
+The observables are a symmetric trace-free tensor and a one-form
+on the unit sphere, with round metric $q$ and connection $D$:
+\begin{equation}\label{obs}
+  A_{ab}=r^3\Riem(k,m_a,k,m_b),\qquad
+  J_a=r^3\Riem(k,m_a,n,k).
+\end{equation}
+The tensor $A$ measures the incoming field. Derivatives
+$\eul$ off the initial slice are taken at fixed $s,\w$
+in the parallel frame. Denote by $A_I,J_I$ the initial values
+as functions of $\xi=\log R$ and angle. Put
+\[
+   (\cS X)_{ab}=D_{(a} X_{b)}-\tfrac12 q_{ab}\diver X,\qquad
+   \Pi_2=\text{round projection onto degree-two tensor harmonics}.
+\]
+The projection includes both parities. Define the signed
+spacelike signal
+\begin{equation}\label{xi}
+            \Xi(\xi)=2\Pi_2(\partial_\xi A_I+\cS J_I).
+\end{equation}
+It can be evaluated using just $h,K$ by Gauss, Codazzi and
+vacuum. The normal orientation and the order of indices in
+\eqref{obs} matter.
+
+\begin{thm}\label{generic}
+For every such manifold and end structure there is an open
+dense subset of the data on which the following holds on
+\emph{all} ends. There are $S,B,c>0$, $B>1$, such that the
+outgoing cones $s\ge S$ in the maximal globally hyperbolic
+development exist for the whole range $r\ge s$ with regular
+coordinates and
+\begin{equation}\label{nonzero}
+            |A|+|\eul A|\ge c\qquad
+       (s\ge S,\ r\ge Bs,\ \w\in\Sph).
+\end{equation}
+In particular on every generator and for every $0<d\le1$ one has
+\begin{equation}\label{lower}
+    \int_{r_0}^{e^d r_0}
+      r^5\,|\Riem(k,\cdot,k,\cdot)|^2_{\rm screen}\dd r
+      \ \ge c_1 d^3\qquad(r_0\ge Bs).
+\end{equation}
+The incoming transverse curvature has infinite squared integral
+with power five. It has finite squared integral with every
+strictly smaller power on each such ray. Density permits keeping
+\emph{any} prescribed compact part of the data fixed. The lower
+bound is in the full nonlinear solution. In general only a lower
+bound on the integral, or on a pair of jets, is appropriate for
+a trace-free screen tensor on a sphere.
+\end{thm}
+
+\begin{thm}\label{tail}
+For every datum, the same complete cone region exists for
+large $S$. With $v=2r-s$, there is a smooth bounded screen
+profile $F(\xi,\w)$, $\xi=\log v$, such that
+\begin{align}
+ A(s,r,\w)&=F(\log v,\w)+O(s/r+1/s),\label{through}\\
+        (\partial_\xi+2)\Pi_2 F(\xi)&=
+             \tfrac18\Xi(\xi)+O(e^{-\xi/2}).\label{coefficient}
+\end{align}
+The estimates include any prescribed finite number of logarithmic
+and angular derivatives, on increasing $S$ if necessary for that
+order. The profile is defined by a single formula independent of
+order. In particular it has bounded derivatives at every order
+on a late half-line. Formula \eqref{coefficient} can also be
+expressed without an asymptotic profile:
+\begin{equation}\label{direct}
+ \Pi_2(\eul+2)A(s,r)=\left(\frac r{2r-s}\right)^3\Xi(\log(2r-s))
+                                      + O(1/s)
+                  \quad(r\ge s\ge S).
+\end{equation}
+\end{thm}
+
+The factor $1/8$ in \eqref{coefficient} is for $v=2r-s$,
+with the radial normalization of \eqref{obs}. A useful feature
+of \eqref{direct} is that \emph{no} smallness of $s/r$ is needed.
+The estimates are uniform for bounded sets of the finitely many
+initial norms used at a given order on a sufficiently distant
+end. We make no coordinate-independent interpretation of the
+entire coefficient at a fixed small cut using an error of order
+$1/s$.
+
+The problem concerns the topology, including its borderline
+first spatial power. We do not replace this topology by one
+in which data equal to Kerr outside a compact set would be
+dense. As motivation, the companion construction \cite{out}
+changes even the entire outgoing quadrupole field and ADM energy
+while keeping a fixed smooth inner exit. Its leading incoming
+combination vanishes. Theorem~\ref{generic} supplies a true
+exterior signal of the opposite kind.
+
+\section{Physical parallel frames on an exterior cylinder}\label{frame}
+Set
+\[
+       \sigma=\log s,\qquad z=\log(r/s),\qquad y=e^{-z}.
+\]
+Increasing $z$ is the future evolution, starting at $z=0$.
+We first work wherever these coordinates and the transported
+frames exist. Use lower case Latin $a,b,c$ for screen indices,
+$i,j$ for general frame indices except when stated otherwise.
+On a round orthonormal patch write
+\[
+   k=\partial_r,\qquad n=\partial_s+p\partial_r+W,\qquad
+   m_a=w_a\partial_r+r^{-1}E_a
+\]
+with $W,E_a$ angular. Indeed $n(s)=1,m_a(s)=0$ by parallel
+transport. Let $\Gamma_{ijk}=g(\nabla_i e_j,e_k)$, with the
+last $k$ here an index. Put
+\[
+  B_{ij}=\Gamma_{i k j},\quad
+  B_{ab}=\chi_{ab},\quad B_{na}=\zeta_a,\quad B_{nn}=\kappa,\quad
+  D_{ia}'=\Gamma_{i n a},\quad \omega_{iab}=\Gamma_{iab}.
+\]
+In $B$ the middle slot $k$ is the outgoing vector. This is
+the Hessian of $s$, so $B$ is symmetric and $B_{ik}=0$.
+In $\omega$ subtract the pullback under the angular label map
+of the round frame connection. This makes $\omega$ tensorial in
+these descriptions. In flat space
+\[
+     p=\tfrac12,\quad W=w=0,\quad E_a=\mathring E_a,\quad
+     \chi_{ab}=\delta_{ab}/r,\qquad D_{ab}'=\delta_{ab}/(2r),
+\]
+where $\mathring E_a$ is the original round frame. All the
+other listed connection variables vanish.
+
+\subsection{The radial system}
+For $i\ne k$ the exact equations are
+\begin{align}
+   [k,e_i]&=-B_{in}k-B_{ia}m_a,\label{comm}\\
+   \partial_r B_{ij}&=\Riem(k,e_i,k,e_j)-B_{ia}B_{aj},\label{beq}\\
+   \partial_r D'_{ia}&=\Riem(k,e_i,n,m_a)-B_{ib}D'_{ba},\label{deq}\\
+   \partial_r\omega_{iab}&=\Riem(k,e_i,m_a,m_b)
+                                        -B_{ic}\omega_{cab}.\label{weq}
+\end{align}
+The first is torsion freedom, the others follow by differentiating
+the connection in the parallel frame. In \eqref{weq} the
+subtracted connection has zero radial differentiation except
+for the first-slot commutator, which cancels. In particular
+there is no angular derivative of a connection coefficient
+on the right. The frame equations in components are
+\begin{align}
+ (r\partial_r)w_a&=-r\zeta_a-r\chi_{ab}w_b,&
+ (r\partial_r)E_a&=(I-r\chi)_{ab}E_b,\label{f1}\\
+ \partial_r p&=-\kappa-\zeta_a w_a,&
+ \partial_r W&=-r^{-1}\zeta_a E_a.\label{f2}
+\end{align}
+
+Use $\ell=-k$, so $g(\ell,n)=-1$. A nonzero algebraic
+curvature component in the frame $\ell,n,m_a$ has type
+\[
+       i=2+\# n-\#\ell\in\{0,1,2,3,4\}.
+\]
+Let $U_i$ denote the array of components of type $i$ multiplied by
+\begin{equation}\label{weights}
+                  r^3 y^{i/2}.
+\end{equation}
+This is one scalar multiplication and one null boost on the
+full algebraic Weyl tensor, so preserves all its algebraic
+identities. In particular $U_0$ consists of $A$ and its
+symmetry equivalents, and $U_1$ is determined by $\sqrt y J$.
+Write $U$ for the combined array.
+
+We keep all the following geometric fields bounded:
+\begin{align}
+  &s(E-\mathring E),\quad s w,\quad s y(p-\tfrac12),\quad s^2 W,
+       \quad s y^{-3/4}(r\chi-I),\quad s r\zeta,\quad s^2\kappa,
+                                                       \label{geo1}\\
+  &s y^{1/4}(r D'_{ab}-\delta_{ab}/2),\quad s^2 D'_{na},
+        \quad s r\omega_{abc},\quad s^2\omega_{nab} .  \label{geo2}
+\end{align}
+Denote these arrays by $G$. All are bounded initially with every
+fixed number of $\sigma,D$ derivatives. To check this on an
+annulus $R\sim R_*$, divide the spacetime metric by $R_*^2$
+in rescaled coordinates. The initial data differ smoothly by
+$O(1/R_*)$ from Euclidean data by \eqref{symbols}.
+In particular the normalizations of $k,n$ are smooth
+perturbations of the flat ones. Explicitly with $\nu$ the
+outward unit spatial normal and $a=|\nabla_h R|$ one has
+$k=a(\mathbf n+\nu)$, $n=(-\mathbf n+\nu)/(2a)$.
+The derivatives of the parallel frame in the tangential
+directions to the slice are determined by the initial geometry,
+and the $k$ derivative of each frame vector vanishes.
+Gauss and Codazzi together with $\Ric=0$ give bounded $U$
+on the initial slice in the original weights. These calculations
+use only finitely many derivatives at a given order.
+
+\subsection{A radial estimate with room to spare}
+For functions on $\sigma\ge\log S,\w\in\Sph$ use the uniformly
+local Sobolev norm $H^m_{\ul}$, the supremum of the ordinary
+order-$m$ norms on strips of unit $\sigma$ length times the
+sphere. Use round covariant derivatives and unit component norms.
+The same convention is used on a slightly larger end to avoid
+an initial artificial edge. Write $\|\cdot\|_m$ for this norm,
+with $m\ge6$.
+
+\begin{lem}\label{radial}
+Fix $0<\eta<1/8$. If
+$\|U(z)\|_m\le K_0 e^{\eta z}$ up to some $z_1$,
+then $\|G(z)\|_m+\|\partial_zG(z)\|_m\le C(K_0)$
+up to that value, for $S$ sufficiently large in terms of $K_0$
+and the initial bounds. The constants are independent of $z_1$.
+\end{lem}
+\begin{proof}
+We specify the weighted estimates from \eqref{comm}--\eqref{f2}
+to account for possible nonpeeling curvature. Let
+$H=r\chi-I$, $T=s r\zeta$, $D_*=rD'_{ab}-\delta_{ab}/2$.
+A prime in this calculation denotes $\partial_z=r\partial_r$.
+Writing curvature components by type, up to the fixed signs
+from $\ell=-k$, gives
+\begin{align*}
+ H'&=-H-H^2+r^{-1}U_0,&
+ T'&=-H T+y^{1/2}(\pm U_1),\\
+ (s^2\kappa)'&=\pm y U_2-r^{-1}|T|^2,&
+ D_*'&=\pm s^{-1}U_2-H(D_*+I/2).
+\end{align*}
+Consequently $s y^{-3/4}H$ and $s y^{1/4}D_*$ have damping
+$1/4$ and curvature sources bounded by $C y^{1/4}|U|$.
+The quadratic terms cost $C/s$ times products with an integrable
+power of $y$ in the first equation, and the term linear in $H$
+in the last scaled equation costs at most $C y |s y^{-3/4}H|$.
+The source for $T$ is integrable in $z$ and so is that for
+$s^2\kappa$. Similarly $s r\omega_{abc}$ has source of type
+$y^{1/2}U_1$ and a product with $H$. The two arrays with
+a first slot $n$ in \eqref{geo2} have curvature sources
+$y^{1/2}U_3,y U_2$, respectively, and product bounds
+\[
+         C y |T|(1+|D_*|+|r\omega_{abc}|).
+\]
+These estimates follow before taking norms. Multiplication
+by $s^{-1}$ in the strip norms costs at most $C_m/S$.
+
+For the frame equations, the fields $s(E-\mathring E)$ and
+$s^2 W$ have sources $-s H E$ and $-y T_a E_a$.
+The equations for $s w$ and $s y(p-1/2)$ have damping one
+and sources $-T-H(s w)$ and $-s^2\kappa-y T_a w_a$.
+In particular the last source need only be bounded.
+Apply the Sobolev algebra estimate on unit strips, first
+to $s y^{-3/4}H$ by a bootstrap with its quadratic term
+small, then in the indicated order to the other variables.
+All integrals of $y^{1/4} e^{\eta z}$ are uniformly bounded.
+This also bounds their first $z$ derivatives by the equations.
+\end{proof}
+
+\section{The weighted Bianchi equations}\label{bi}
+
+We give the principal matrices, lower order weights and the
+continuation argument. This avoids assuming conformally smooth
+initial data at the point of spatial infinity.
+
+\subsection{Two flux matrices}
+Fix a spectator pair in the last slots of $\Riem$. Write $F$
+for this two-form in its first two slots. It obeys both Maxwell
+equations with the covariant connection acting also on the last
+pair, by vacuum Bianchi. For clarity put $P_a=F_{\ell a}$,
+$Q_a=F_{n a}$, $e=F_{\ell n}$, $h=F_{12}$, $\epsilon_{12}=1$.
+The symmetric principal rows in the physical frame are
+\begin{align*}
+ 2n P_a-m_a e+\epsilon_{ab}m_b h,\qquad&
+ 2\ell Q_a+m_a e+\epsilon_{ab}m_b h,\\
+ (\ell+n)e-m_a(P_a-Q_a),\qquad&
+ (\ell+n)h-\epsilon_{ab}m_a(P_b+Q_b).
+\end{align*}
+The last two rows can each be split into the two transport
+equations, one using just $\ell$, one just $n$. This follows
+respectively from the $\ell,n$ divergence and from the two
+screen curls. Denote the principal matrices for $n,\ell,m_a$
+by $\sA,\sB,\sC^a$. In each block $\sA,\sB$ are
+$\operatorname{diag}(2,2,0,0,1,1)$ and
+$\operatorname{diag}(0,0,2,2,1,1)$. Use all spectator pairs
+and sum in the fixed positive component norm.
+
+Apply weights \eqref{weights} and use future equations,
+multiplying $n$ rows by $-s$, $\ell$ rows by $-r$
+after weighting their differentiated component. A derivative
+of type $i$ along $n$ is paired with angular derivatives
+of type $i+1$, along $\ell$ with derivatives of type $i-1$.
+In either case the weighted angular operator is
+$-\sqrt y(E_a+w_a\partial_z)$, with the signs as in the
+original matrices. The resulting equation is
+\begin{align}
+ \sM\partial_z U-\sA(\partial_\sigma+sW^jD_j)U
+             -\sqrt y\,\sC^a E_a{}^jD_j U+\mathcal D U
+      &=\mathcal E U,\label{system}\\
+ \sM&=(1-yp)\sA+\sB-\sqrt y\, w_a\sC^a .\label{matrix}
+\end{align}
+Here the bundles use the round connection and $j$ in the
+principal derivatives is an angular coordinate. The reference
+diagonal terms on type $i$ are
+\begin{equation}\label{diag}
+ \mathcal D_i=
+ \left(\frac i2+\left(1-\frac{3i}{4}\right)y\right)\sA
+                      +\left(2-\frac i2\right)\sB .
+\end{equation}
+The first coefficient is needed only for $0\le i\le3$
+and the second for $1\le i\le4$. They are nonnegative for
+$0\le y\le1$. The operator $\mathcal E$ is algebraic on $U$.
+Its coefficients are bounded in $H^m_{\ul}$ by
+$C_m\|G\|_m/S$.
+
+\paragraph{Derivation and checks on the algebraic error.}
+A short way to determine the reference diagonal terms is
+to use the conformal invariance of the divergence-free
+spin-two equation on an algebraic Weyl field in flat spacetime.
+For $\bar g=r^{-2}g_{\rm flat}$, the all-lower tensor
+$\bar d=r^{-1}\Riem$ has zero divergence and satisfies
+the dual curl equation, by transformation of the connection
+and trace freeness. This calculation for the principal and
+connection terms uses the Weyl symmetries only. In the frame
+\[
+       L=r^2\ell,\qquad N=n,\qquad e_a=r m_a
+\]
+its components are $r^{5-i}\Riem_i=r^{2-i}y^{-i/2}U_i$.
+The reference conformal metric with $\rho=1/r$ is
+$-2\dd s\dd\rho-\rho^2\dd s^2+q$.
+After round differentiation the only connection acts by
+$\bar\nabla_N L=\rho L$, $\bar\nabla_N N=-\rho N$.
+Thus $-L/r$ gives $2-i/2$ on the scalar factor, and
+$-s N$ gives $i/2-(2-i/2)y/2$ plus $(2-i)y$ from
+the slots. This is \eqref{diag}. One can equivalently
+compute on the physical frame with the exact flat values
+of $\chi$ and $D'$. The boost in \eqref{weights} preserves
+the Weyl symmetries used in this computation.
+
+For the errors work directly in the physical frame. The connection
+acts on one slot at a time. For the angular terms the following
+list accounts for all possible relative factors. Here $j$ is
+the type of the field after a connection changes one slot and
+$i$ the type of the transported field.
+\[
+\begin{array}{c|ccc}
+  & j\ \text{one lower than the angular field}
+  & j\ \text{unchanged} & j\ \text{one higher}\\ \hline
+ n\text{ row}  & y &\sqrt y &1\\
+ \ell\text{ row} & y &\sqrt y &1
+\end{array}
+\]
+The factors multiply $r$ times the corresponding physical angular
+connection. Indeed in the first row the angular field has type
+$i+1$ and the multiplier is $y^{1+(i-j)/2}$, and in the second
+the angular field has type $i-1$ with multiplier $y^{(i-j)/2}$.
+In the three columns, after reference subtraction, these give
+\begin{equation}\label{errors}
+       O(y |D_*|),\qquad
+       O\big(\sqrt y (|r\zeta|+|r\omega_{abc}|+|w|)\big),
+                         \qquad O(|H|).
+\end{equation}
+The $w$ term comes from differentiating the weights. In the
+$n$ rows the connection of the time derivative itself gives
+the additional terms
+\[
+  O\big(\sqrt y\,s |D'_{na}|+
+     s|\kappa|+s|\omega_{nab}|+ y^{-1/2}s|\zeta|\big).
+\]
+The weight derivative adds $O(y|p-1/2|)$. In the $\ell$
+rows there is no further error, because the frame is parallel.
+Inserting \eqref{geo1}--\eqref{geo2} gives the asserted bound,
+with no negative remaining power of $y$. More specifically:
+\begin{itemize}
+\item In an $n$ transport equation the coefficient errors on the
+same type are $O(1/s)$. All other coefficient errors are
+$O(\sqrt y/s)$ or smaller.
+\item In an $\ell$ transport equation on type $i$ the only
+types in the connection errors are $i,i-1,i-2$ with respective
+bounds $O(y^{3/4}/s),O(\sqrt y/s),O(y^{3/4}/s)$.
+\end{itemize}
+These estimates are also valid with any bounded number of
+spatial derivatives for which the $G$ estimates hold.
+They use the trace cancellation of the flat shear terms in
+\eqref{diag}. They do not require a peeling estimate.
+
+\subsection{A mildly growing energy estimate}\label{sob}
+Fix $\eta\in(0,1/8)$, say $1/16$. For every fixed integer
+$m\ge 8$, increasing $S$ in terms of the indicated initial
+bounds gives
+\begin{equation}\label{rough}
+         \|U(z)\|_m\le C_m e^{\eta z},\qquad
+         \|G(z)\|_m+\|\partial_zG(z)\|_m\le C_m .
+\end{equation}
+Here and below one may start with a margin on the left in
+$\sigma$. We prove \eqref{rough} first on the existence domain.
+Bootstrap the first bound with constant $K_0$.
+Lemma~\ref{radial} applies. In particular
+\[
+  \sM=(1-y/2)\sA+\sB+O(C(K_0)/S)
+\]
+is uniformly positive definite, and the coefficient bound includes
+its $z$ derivative after subtracting the flat part. The latter
+derivative is $y\sA/2$. Solving \eqref{system} gives
+$\|\partial_z U\|_{m-1}\le C_m\|U\|_m$ with $C_m$
+independent of $K_0$ once $S$ is sufficiently large.
+
+Commute with $D,\partial_\sigma$ through order $m$.
+For the commuted unknown $V$ form the sum of the energies
+$\int w_a V^t\sM V\dd\sigma\dvol$, with
+$w_a(\sigma)=\exp(-\delta\sqrt{1+(\sigma-a)^2})$.
+Take the supremum over centres $a$ after integration in time,
+writing $E(z)$ for the supremum of the sums. This is
+equivalent to $\|U(z)\|_m^2$, with constants for fixed $\delta$.
+The boundary at $\sigma=\log S$ is outflow, since the coefficient
+of $\partial_\sigma$ is $-\sA$. The derivative of the weight
+costs at most $C\delta$ times the energy for that centre, with
+$C$ absolute. The flat angular matrices are parallel with
+respect to the round connections, so the flat commutators cost
+at most $C_m\sqrt y$ times the same energy. All other coefficient
+errors, including the commutators with $\sM$ involving
+$\partial_zU$, cost $C_{m,\delta}(K_0)E(z)/S$. Indeed apply the
+ordinary $H^m$ product and first-order commutator estimates on
+unit strips, using the $H^{m-1}$ estimate on $\partial_zU$,
+then sum with the exponential weights. The diagonal part
+\eqref{diag} has favorable sign also on the commuted fields.
+This gives
+\begin{equation}\label{gron}
+ E(z)\le E(0)+\int_0^z
+     \big(C\delta+C_m e^{-t/2}+C_{m,\delta}(K_0)/S\big)E(t)\dd t.
+\end{equation}
+For a finite upper cutoff in $\sigma$ one uses a boundary
+moving to decreasing $\sigma$ with speed larger than the
+bounded characteristic speeds, giving nonpositive boundary
+contribution. Estimates on a subdomain then use only initial
+data to its past. Equivalently one can extend the initial
+coefficients in the gauge equations on both sides and
+work with the whole-cylinder estimate as detailed below.
+Choose $\delta$ small, then $K_0$ larger than twice the
+resulting constant with the integrable reference term.
+Finally choose $S$ so both constant growth terms in
+\eqref{gron} sum to less than $\eta$. This improves the
+bootstrap and proves \eqref{rough}.
+
+\subsection{Existence and inclusion in the maximal spacetime}\label{exist}
+Here are details to separate a frame-coordinate issue from
+the energy estimate. The coupled system used in that estimate
+can first be solved as a determined symmetric hyperbolic system.
+For the curvature use all six Maxwell rows on each last pair.
+Write the zero-order reference expression as \eqref{diag}.
+Define the remainder by the physical nonreference connection and
+weight differences listed above. If necessary project onto the
+algebraic Weyl space in these remainders and the curvature sources
+of the radial equations. This is a fixed linear projection on
+the weighted arrays, by their boost description. No projection
+of the principal rows is needed. The determined system may
+have irrelevant solutions off the constraint manifold.
+Every smooth vacuum solution in the specified normalization
+solves it. Extend the rescaled initial fields smoothly with
+bounded strip norms across the left edge. For example take
+the actual fields on a slightly larger initial end and multiply
+by a cutoff to zero before the left edge of that larger end.
+In all perturbation coefficients replace $1/s$ beyond the
+required region by a smooth bounded continuation $\le C/S$
+with derivatives of the same order. Use the weighted equations
+themselves there, so no growing factors involving unbounded $1/s$
+are introduced.
+
+The coefficient matrices on this cylinder are smooth, have
+a uniformly positive time matrix and bounded spatial speeds
+under the bootstrap. Local existence, uniqueness and continuation
+use the ordinary symmetric hyperbolic theorem \cite{Kato,Taylor}.
+To use the uniformly local formulation one may solve on overlapping
+bounded strips with a fixed extra margin using cutoff extensions
+of the fields and finite propagation, and take the common time
+given by the uniform bounds. This proves existence as long
+as a base norm and the positive margin persist. On each finite
+time slab higher smooth bounds propagate by the commuted energy
+estimates with constants allowed to depend on the slab.
+Consequently \eqref{rough} for one base order gives the smooth
+solution for every finite $z$. Increasing $S$ for the proof at
+a higher order leaves the solution on the smaller exterior
+unchanged since the left boundary is outflow and the geometry
+equations are radial. All integrations in \eqref{gron} can thus
+be made on the whole cylinder.
+
+On $\sigma>\log S$ the computed frames are independent everywhere
+as $E_a$ are close to the round frame. They define a Lorentz
+metric, with $s$ null and $\nabla s=k$ by the displayed coordinate
+components. The time $z$ is temporal: the squared norm of
+$\dd z$ is
+\[
+       -\frac{2(1-yp)}{rs}+\frac{|w|^2}{r^2}<0.
+\]
+The spatial speeds of causal curves using $z$ are uniformly
+bounded by the same frame expressions. For instance in the
+boosted frame of the two future null vectors $r k,-s n$ and
+screens $\sqrt{rs}\,m_a$ the time components are
+$1,1-yp,\sqrt y\,w_a$ and their spatial parts are bounded.
+The common metric scale drops out of the speed estimate.
+Also $s$ is nonincreasing to the future. A causal past down
+to $z=0$ from any point of this open exterior is therefore
+contained in a compact coordinate slab of the exterior.
+
+To see that the solution is vacuum on the required domain,
+start with local smooth vacuum existence at its initial points.
+Launch the optical coordinates there by the normalized geodesic
+flow and use the parallel frame. The resulting fields agree with
+the determined system by uniqueness. On a compact backwards
+slab as just described one can continue this agreement up to
+any finite time. In detail use a truncated backwards domain
+with extra spatial margin and speeds larger than both sets of
+characteristic speeds. If agreement ends at a finite slice,
+all identities on the lower side, including the connection,
+curvature, vacuum equation and the constraints on that
+spacelike slice, persist to it by smoothness of the computed fields.
+Solve the local vacuum Cauchy problem there, using open spatial
+margins away from the sides. Continue the old null congruence
+and frame by geodesic and parallel transport with their values
+on that slice. The optical coordinate remains valid for a short
+time by transversality. For example $g(k,\partial_i)$ for a
+variation of the rays is constant along the affine ray, so
+the normalization $\nabla s=k$ persists. The newly computed
+fields agree on the slice, including all connection entries
+by the spacelike data and the parallel equations. Local uniqueness
+again continues the agreement. Compactness and finite propagation
+give this conclusion on the smaller backwards domain. Equivalently
+one can use successive shrinking strips with the initial lower
+$\sigma$ edge strictly to the left of the observation. The
+lower edge has no incoming characteristics from smaller $\sigma$.
+This argument needs neither global injectivity of an a priori
+exponential map in some other development nor a solution
+of the constraints on the artificial extension.
+
+Attach a small past neighbourhood of the open initial end.
+Its future domain just constructed is part of a development
+of this end, since past causal curves meet the initial slice
+by the speed bounds. Thus the coordinates embed injectively
+in the full maximal development by Cauchy uniqueness and
+locality \cite{CBG}. For clarity, if $O$ is an open piece
+of a Cauchy surface, its open domain in the maximal development
+is itself maximal for $O$. Otherwise glue the maximal development
+of $O$ to the original spacetime along that domain. At a
+purported double limit on the future side the initial pasts
+of a common sequence are in one compact subset of $O$ by
+taking a slightly later point in the development of $O$.
+The limit in the full spacetime has the same inclusion of
+its initial past by causal closedness and approximation from
+the timelike past. More explicitly, for an initial past point
+$x$ use $x_j\ll x$ tending to $x$. Curves from $x_j$ to
+late sequence points meet the slice in that compact set.
+A subsequential limit there is causally above $x$, thus equals
+$x$ by acausality. The limit therefore belongs to the overlap.
+Time reversal gives the other case. This proves Hausdorffness.
+The full initial slice remains Cauchy, since curves to the
+slice from the added piece already meet $O$. Maximality and
+uniqueness of the embedding fixing the slice now give the
+assertion. See also \cite{neck}. This proves in particular
+future affine completeness of the stated outgoing rays in
+the actual maximal spacetime.
+
+\section{Extracting the incoming field}\label{extract}
+We next sharpen the mildly growing estimates. Write $O_l(a)$
+for a pointwise bound by $C_l a$ including any combination of
+at most $l$ derivatives $\partial_\sigma,\partial_z,D$.
+For each specified $l$ choose the Sobolev order in
+\eqref{rough} sufficiently large and increase $S$ accordingly.
+Repeated use of \eqref{system} and the radial equations gives
+\[
+         G=O_{l+5}(1),\qquad U=O_{l+5}(y^{-\eta}).
+\]
+Indeed each $z$ derivative trades for one spatial derivative.
+In the differentiated radial sources each $U$ still has at
+least a $y^{1/4}$ factor. One can take $m\ge l+12$ here.
+
+\subsection{The top two fields}
+The $n$ equation for the extreme type zero has transport part
+\[
+     L_1=(1-yp)\partial_z-\partial_\sigma-sW
+\]
+and the other principal term uses only $\sqrt y$ times an
+angular-frame derivative of type one. Thus
+\[
+     L_1 A=\mathcal B A+O_{l+3}(y^{1/2-\eta}),
+                       \qquad \mathcal B=O_{l+3}(y+1/s).
+\]
+The frame derivatives use $E_a+w_a\partial_z$ with the round
+bundle connection. Along these characteristics, parameterized
+by $z$, $-\dd\sigma/\dd z=(1-yp)^{-1}$ is bounded above and
+below by positive constants. The integrals of $y^\nu$ for
+$\nu>0$ and of $1/s$ are uniformly bounded on every such
+segment starting at $z=0$. For the latter integral use
+$\int_{\log S}^\infty e^{-\sigma}\dd\sigma$.
+Integration gives $A=O_{l+2}(1)$. To detail the derivative
+assertion, divide by $1-yp$ before differentiating in
+$\sigma,\w$. The nonconstant-in-space parts of the transport
+velocities and their derivatives are $O(1/s)$. Hence the
+differentiated system at each order has integrable coefficients
+also for the top derivatives, and the same Gronwall argument
+applies. Recover the $z$ derivatives from the equation.
+The derivation is tensorial on the sphere, using parallel
+transport for the round connection along the angular paths.
+
+For type one use the separate $\ell$ equation. Its angular
+derivative uses type zero and its reference damping is $3/2$.
+By \eqref{errors} the same-type coefficient error is
+$O_{l+2}(y^{3/4}/s)$. The remaining forcing is
+$O_{l+1}(\sqrt y)$. Integrating at fixed $\sigma,\w$
+gives
+\begin{equation}\label{sharp}
+             A=O_{l+2}(1),\qquad U_1=O_{l+1}(\sqrt y),
+                       \qquad J=O_{l+1}(1).
+\end{equation}
+All these bounds are uniform in bounded sets of the specified
+initial norms. The same argument gives
+$U_2=O_l((1+z)y^{3/4})$ by the separate $\ell$ equation
+of type two, then $U_3=O_{l-1}(y^{1/2})$ and
+$U_4=O_{l-2}(1)$ when $l\ge2$. Only \eqref{sharp} is
+needed below.
+
+\subsection{A signed transport equation}
+Let $N_0=\partial_s|_r+\tfrac12\partial_r|_s$ be the
+reference operator. In the variables $s,\rho=1/r$ put
+$Z=r^2 A$, $j=r J$. From \eqref{errors} and \eqref{sharp}
+the two top Bianchi equations are
+\begin{align}
+ (N_0-2\rho)Z&=-\cS j+\mathcal E_0,\qquad
+                  \mathcal E_0=O_l(r^2/s^2),\label{top1}\\
+ \partial_\rho j&=-\diver Z+\mathcal E_1,\qquad
+                  \mathcal E_1=O_l(r^2/s).\label{top2}
+\end{align}
+To see the orders directly, the type-zero equation for $A$
+has flat expression
+\[
+       s N_0 A-y A+y\cS J=O_l(1/s).
+\]
+Indeed every same-type coefficient change and velocity change
+is $O(1/s)$ on bounded derivatives of $A$, and other errors use
+a factor at least $\sqrt y/s$ on the rough estimates. In the
+independent $\ell$ equation of type one divide by $\sqrt y$.
+The expression is
+$(\partial_z+1)J-\diver A=O_l(1/s)$ by the second
+error list. For the signs one can check the two divergences
+in the flat conformal frame of Section~\ref{bi}. With
+$d_{LaLb}=Z_{ab}$ and $d_{LanL}=j_a$ (using $n=N$ there),
+$d_{caLb}=-q_{bc}j_a+q_{ba}j_c$. In
+$\bar\nabla^i d_{iaLb}$ the trace-free symmetric part of
+the $L$ derivative vanishes and the $N$ derivative is
+$-(N_0-2\rho)Z$. In $\bar\nabla^i d_{iLL a}$ the two
+terms are $-\partial_\rho j_a$ and $-(\diver Z)_a$.
+
+Differentiate \eqref{top1} in $\rho$ at fixed $s$.
+The derivative of an $O_l(a)$ error here costs at most
+one factor $r$. Use \eqref{top2} and
+$\Pi_2\cS\diver=-2\Pi_2$ on trace-free symmetric two-tensors.
+The latter follows from
+$\diver\cS v=(D^a D_a+1)v/2$ and the round harmonics.
+It gives
+\[
+   (N_0-3\rho)\partial_\rho\Pi_2 Z
+     =\Pi_2(2+\cS\diver) Z+
+       O_{l-1}(r^3/s^2+r^2/s)=O_{l-1}(r^3/s^2).
+\]
+Consequently, with $Q=\Pi_2(\partial_z+2) A
+=-r^{-3}\partial_\rho\Pi_2 Z$,
+\begin{equation}\label{qode}
+            \left(N_0-\frac{3}{2r}\right)Q=O_{l-1}(1/s^2).
+\end{equation}
+On the initial slice
+$rN_0=\partial_\sigma-\tfrac12\partial_z$.
+The type-zero equation therefore gives
+$Q(s,s)=\Xi(\log s)+O_{l-1}(1/s)$.
+
+Along $v=2r-s$ fixed the radius at time $s'$ is
+$r'=(v+s')/2$. The initial time is $v$, and
+$\dd(r'^{-3}Q)/\dd s'$ is $O(r'^{-3}/s'^2)$.
+Integrate from $v$ down to $s$. Since $r/r'\le1$ this
+proves \eqref{direct}. The same error estimate holds after
+logarithmic differentiation: in the integral use $s'=s e^t$
+with $0\le t\le\log(v/s)$. The rescaled error integrand
+and derivatives are bounded by $C e^{-t}/s$. Derivatives of
+the upper endpoint have bounded coefficients.
+
+\subsection{Identifying a full angular profile}
+Put
+\[
+       \xi=\log v=\sigma+\log(2e^z-1),\qquad
+       a(\xi,z,\w)=A(s,r,\w).
+\]
+At fixed $\xi$, $\partial_z$ becomes
+$\partial_z-(1-y/2)^{-1}\partial_\sigma$ on the old
+coordinates. Thus \eqref{top1} and \eqref{sharp} imply
+\begin{equation}\label{cross}
+     \big|(\partial_z|_\xi) a\big|\ \lesssim y+1/s ,
+\end{equation}
+where the left hand side denotes the norm of the indicated
+derivative. The same estimate holds after any prescribed finite
+number of $\xi,z,D$ derivatives by choosing $l$ large enough.
+Define the profile by
+\[
+                   F(\xi,\w)=a(\xi,\xi/2,\w).
+\]
+Here $s=v/(2\sqrt v-1)$ tends to infinity. Along a line of fixed
+$\xi$ the integral of $e^{-z}+e^{-\xi}(2e^z-1)$ between $z$
+and $\xi/2$ is bounded by $C(y+1/s)$ at the observation.
+Integrating \eqref{cross} proves \eqref{through}, also after
+differentiation using the same endpoint bounds.
+Since $\partial_z|_\sigma \xi=(1-y/2)^{-1}$, we have in particular
+\begin{equation}\label{jet}
+       (A,\partial_z A)|_\sigma
+        =(F,\partial_\xi F)(\xi,\w)+O_l(y+1/s),
+\end{equation}
+using a sufficiently high order at the start. Evaluate
+\eqref{direct} at $z=\xi/2$ to obtain \eqref{coefficient}.
+This proves Theorem~\ref{tail}.
+
+There is a useful uniform consequence. For an observation
+of the full profile and its derivatives as $\xi\to\infty$,
+one may first take $z=z_*$ fixed and large. The cost in the
+limit superior is at most $C e^{-z_*}$. Only then take $z_*$
+to infinity. The constants here are uniform on a bounded
+set of the original finite seminorms on a common exterior.
+It follows that profile differences with finite derivative
+bounds at infinity can be compared by \emph{finite-time}
+Cauchy stability on arbitrarily large rescaled annuli.
+The next section uses this fact without a claim of uniform
+stability of maximal developments on unbounded time intervals.
+
+\section{Changing a physical incoming field by exact data}\label{vary}
+
+\subsection{Uniform comparison on fixed pieces}
+Fix $z_*>0$. At observations $(\xi,z_*)$ the initial dependence
+is confined to annuli
+\[
+       c_* e^\xi\le R\le C_* e^\xi,\qquad 0<c_*<C_*<\infty
+\]
+including a margin. This follows either from the compact speed
+bounds or by the initial flat scaling. In particular it holds
+uniformly on bounded sets of the required finite seminorms for
+large $\xi$. In rescaled coordinates $x=e^\xi x'$ divide
+the pulled-back $h$ by $e^{2\xi}$ and $K$ by $e^\xi$.
+The data on the fixed annulus are flat plus $e^{-\xi}$
+times bounded arrays, with all derivatives needed at this
+finite step. In the scaled development, multiplication of the
+curvature in the scaled unit frame by $e^\xi$ times the cube
+of scaled radius gives $A$.
+
+Here are two consequences of this scaling. First, the map
+$d\mapsto F_d$ is continuous in the seminorm at infinity
+\[
+       \limsup_{\xi\to\infty}
+           \sup_{\w}\sum_{i+j\le m}|\partial_\xi^iD^j F_d(\xi,\w)|
+\]
+on differences, for every finite $m$. Indeed fix $z_*$ first.
+Finite-order energy estimates in wave coordinates, with ample
+higher orders on a fixed flat development, bound scaled
+differences at this $z_*$ by $C_*$ times the corresponding
+weighted initial differences. Eikonal and frame transport here
+are just smooth geodesic and frame ODEs on a compact family with
+invertible coordinate map near the flat one. The same estimates
+hold for derivatives of observations, by using a fixed enlarged
+annulus and varying its observation within the rescaling.
+Approximate the profile by this fixed test using
+\eqref{cross}. Choose $z_*$ for a desired error and then
+choose the neighbourhood. No uniformity in $C_*$ as
+$z_*\to\infty$ is used.
+
+Second, if the data difference is an exact flat linearized
+seed of orders $-1,-2$ plus a correction bounded in the
+finitely many relevant weighted norms by $\delta_*$,
+then the limiting difference on this fixed test equals the flat
+linearized tidal solution from the seed up to an error
+$\le C_*\delta_*$. This assertion is in the same limit superior
+norm, with the flat solution observed on the actual sequence
+of annuli before taking any limit. To justify the linearization,
+use the reduced vacuum wave system initialized in a common
+unit-lapse zero-shift gauge, with the other normal derivatives
+fixed by the wave-coordinate conditions. On the fixed flat
+compact region the rescaled fields are $O(e^{-\xi})$
+perturbations. Subtraction of the linearization leaves
+quadratic source and initial errors $O(e^{-2\xi})$ in lower
+orders, by product estimates using sufficiently many
+derivatives. Linear energy bounds on the compact slab give
+the same bound for the remainder. After curvature normalization
+it is $O(e^{-\xi})$. The linear system applied to the small
+correction is bounded by $C_*\delta_*$ even if the correction
+alone is unconstrained. Derivatives of observations are obtained
+in the same way. The frame, geodesic and cut changes multiply
+zero reference curvature in the first variation. The needed
+flat slab is away from the vertex $R=0$ and covered with
+finite margins inside the domains of the enlarged annulus.
+These arguments are standard finite-domain consequences of
+smooth Cauchy theory \cite{CB}. They require no derivative of
+a solution operator acting between the same two Sobolev spaces.
+
+\subsection{The freely varying polynomial}
+For a scalar degree-two harmonic $Y$ on the sphere put
+$X=*DY,\ T=\cS X$. Thus $\diver X=0$ and $\diver T=-2X$.
+Let $u$ be a smooth bounded function of $\xi$ with all derivatives
+bounded, and write $\partial=\partial_\xi$. In polar coordinates
+use the flat linear initial change
+\begin{equation}\label{seed}
+ \delta h=0,\quad
+ L_{RR}=0,\quad L_{Ra}=-\frac{u}{2R}X_a,\qquad
+ L_{ab}=-\frac{(\partial+1)u}{4}T_{ab},\qquad L=\delta K .
+\end{equation}
+One may multiply $u$ by a smooth radial cutoff \emph{before}
+differentiating. If the coefficients of $X,T$ in $L$ are
+$L_1,L_2$, this field is trace-free and divergence-free by
+$L_1'+2L_1/R-2L_2/R^2=0$, prime here denoting $\partial_R$.
+It satisfies both linearized constraints and has Cartesian
+symbol order $-2$.
+
+We verify the incoming amplitude in our signs. Evolve the
+flat transverse trace-free field with initial metric variation
+zero, time derivative $-2L$, vanishing time components, in the
+flat wave equation. At time zero the spatial-spatial curvature
+and the electric part are zero. With angular coordinate indices
+the $kakb$ variation is
+\[
+      -2\nabla_R L_{ab}+\nabla_a L_{Rb}+\nabla_b L_{Ra}
+                 =2(-L_2'+L_2/R+L_1)T_{ab}.
+\]
+The $kank$ slot gives
+$\nabla_R L_{aR}-\nabla_a L_{RR}=(L_1'+L_1/R)X_a$.
+Converting to unit angular vectors gives
+\begin{align}
+      A_I&=\tfrac12(\partial^2-3)u\,T,\qquad
+      J_I=-\tfrac12\partial u\, X,\label{flatA}\\
+      \Xi&=(\partial^3-4\partial)u\,T .\label{flatxi}
+\end{align}
+The solution remains purely magnetic of degree two. This
+follows from rotation and parity covariance of the flat
+evolution and the use of the round cone frame. In particular
+there is no electric or higher degree variation in $A$.
+The flat equation \eqref{qode} is exact with zero error.
+It gives the whole solution for $A$ by integration at fixed $s$:
+\begin{equation}\label{flatout}
+ A(s,r)=\frac{s^2}{r^2}A_I(\log s)+\frac1{r^2}
+       \int_s^r R'\left(\frac{R'}{2R'-s}\right)^3
+                           \Xi(\log(2R'-s))\dd R' .
+\end{equation}
+It follows that the response at $s/r\to0$, at argument
+$\xi=\log(2r-s)$, is
+\begin{equation}\label{response}
+                        \tfrac18\partial(\partial-2)u\,T .
+\end{equation}
+Indeed replacing $(R'/(2R'-s))^3$ by $1/8$ and the argument by
+$\log(2R')$ costs $O(s/r)$ after integration since the pointwise
+cost in the integrand is $O(s)$. Now integrate
+$\Xi=(\partial+2)\partial(\partial-2)u\,T$ exactly,
+and shift the upper argument by $O(s/r)$. This estimate
+includes any fixed number of log derivatives with constants
+uniform on bounded profile sets. Equivalently differentiate at
+fixed $s/r$ using $R'/r$ in the integral. No compact support
+restriction at infinity was used.
+
+\subsection{One nonlinear correction for the whole train}
+We recall the support and norm issue for the exact constraints.
+With a large $R_0$ first cut off the profiles in \eqref{seed}
+on $R_0<R<2R_0$. Use finitely many such profiles, one for each
+basis harmonic. Their norms are bounded independently of $R_0$
+in any fixed orders if they were before cutoff. In $x=R_0 x'$
+write Cartesian components as $h=\delta+R_0^{-1}b(x')$,
+$K=R_0^{-2}k_*(x')$. After removal of the common factor the
+constraint difference on the exterior has the form
+\[
+       P(H,L)+R_0^{-1}\big[\mathcal Q(B+(H,L))-\mathcal Q(B)\big],
+\quad
+ P(H,L)=\big(\partial_i\partial_j\bar H_{ij},\partial_j\bar L_{ij}\big)
+\]
+where $B=(b,k_*)$ and the bar is flat trace reversal
+$H-I\tr H$. The nonlinear difference is bounded and Lipschitz
+on bounded balls of rescaled annular $C^{m+2,\beta},C^{m+1,\beta}$
+with weights $1,2$ into $C^{m,\beta}$ with weight four, for
+$0<\beta<1$. These are suprema on unit annuli of rescalings
+multiplied by the appropriate power of their radius, with an
+ordinary norm on a bounded inner portion. The estimate follows
+from the two extra powers for the derivatives or second forms
+and two decaying fields in the nonlinear terms.
+
+For the inverse of $P$ with the unit ball protected use the
+conical kernels of \cite{MOT}, as in \cite{axial,compact}.
+Partition the source into finitely many angular cones of
+full width less than $\pi/2$. With smooth angular density
+$\varphi$ of integral one supported inside the corresponding
+cone, the scalar and vector kernels before undoing trace
+reversal are, with $\theta=z/|z|$,
+\[
+   \frac{\theta_i\theta_j}{|z|}\varphi(\theta),\qquad
+   \frac{\theta_i\theta_j}{|z|^2}
+         (3\theta_k\varphi-(\nabla_{\Sph}\varphi)_k).
+\]
+Their double and single divergences give the required point
+sources. Each displacement increases the radius, so the
+combined inverse $\T$ preserves the protected ball.
+The highest differentiated kernels have zero spherical mean
+away from zero, and the rescaled local H\"older estimates
+give the indicated derivative gains two and one. Contributions
+from radii below half the output scale have total source mass
+bounded by the weight four. See \cite[one-sided inverse]{compact}
+for the details including differentiation in rotations and
+dilations. Thus if $U_*$ denotes the whole rescaled seed, solve
+\[
+    f=-R_0^{-1}\big[\QQ(B+U_*+\T f)-\QQ(B)\big].
+\]
+This is a contraction for sufficiently large $R_0$ at any
+given finite order. It gives an exact joined vacuum pair with
+correction $\T f=O(1/R_0)$ in those weighted norms.
+Smooth symbol regularity follows by conjugating the equation
+by small rotations and dilations, using smooth dependence of
+the kernels in the same operator norms and uniqueness on the
+slightly enlarged exterior. Differentiating these orbits gives
+all rescaled derivatives. No smallness in infinitely many
+seminorms is needed. The change stays zero on the other ends.
+For sufficiently small amplitude the data are positive definite
+and complete, and are arbitrarily close in any prescribed
+finite list of seminorms.
+
+Combining the three steps gives a useful uniform assertion.
+For any bounded smooth profile family as above and any
+$\eps>0$, a common sufficiently large $R_0$ ensures that
+\begin{equation}\label{trans}
+ \limsup_{\xi\to\infty}
+   \|F_{d'}(\xi)-F_d(\xi)-
+       \tfrac18\sum_j\partial(\partial-2)u_j(\xi)\,T_j\|_{[1]}
+       <\eps ,
+\end{equation}
+where $[1]$ includes angular supremum and one $\xi$ derivative.
+The starting radii for any fixed test increase without bound,
+so its initial domain is eventually above the cutoff.
+First bound the original and changed data in the finite norms
+of Section~\ref{bi}, allowing a unit bound for the correction.
+Choose $z_*$ by \eqref{cross} and \eqref{flatout}. Then choose
+the finitely many additional orders and $R_0$ making
+$C_* \delta_*$ small for this $z_*$. The profile size of the
+flat seeds is bounded at each such order. This order of choices
+is important. In particular the leading term of a general
+conical correction need not be assumed to vanish in every
+angular mode.
+
+\section{Uniformity on all rays}\label{finish}
+The conclusion of Theorem~\ref{generic} is stronger than
+nonzero radiation somewhere on each sequence of large spheres.
+We prove it by avoiding simultaneous zeros of the value
+and the first logarithmic derivative.
+
+For one end define the property
+\begin{equation}\label{open}
+ \liminf_{\xi\to\infty}\min_{\w\in\Sph}
+   (|F_d(\xi,\w)|+|\partial_\xi F_d(\xi,\w)|)>0 .
+\end{equation}
+It is open by the uniform finite-piece comparison in
+Section~\ref{vary}. The profiles from different possible starts
+agree on their common late domains by geometric uniqueness.
+To see density, the five tensors $T_j=\cS(*D Y_j)$ obtained
+from a basis of quadrupoles span the two-dimensional screen
+space at \emph{every} angle. Indeed take $Y(\w)=\w^t H\w$
+for all symmetric trace-free constant matrices $H$. At a point
+the trace-free Hessian is twice the trace-free tangential
+projection. Rotating a slot by the screen area form and
+symmetrizing is invertible on trace-free symmetric tensors.
+By compactness the onto bound is uniform.
+
+Break the late logarithmic line into closed intervals with
+integer endpoints of length one. On one such interval put
+$t=\xi-j\in[0,1]$. There are two fixed smooth functions
+supported in $(-1,2)$ whose responses
+$\partial(\partial-2)u/8$ on that interval are $1$ and $t$,
+by elementary integration and cutoff. For each screen harmonic
+use a copy of those two functions, with ten independent real
+coefficients for this interval. The response and its derivative
+as a function of the coefficients are onto the four components
+of the two screen tensors, with a uniform lower bound on the
+fourth singular value over the interval and the sphere.
+Indeed on the mode coefficients one has just the triangular
+map $(a,b)\mapsto(a+tb,b)$.
+
+Here is the uniform choice for infinitely many intervals.
+With the previous responses held fixed, choose the ten
+coefficients uniformly from a ball of radius $\lambda\le1$.
+At each fixed $(t,\w)$ the probability of residual pair norm
+at most $2\rho$ is at most $C(\rho/\lambda)^4$, by the
+onto estimate and integration along the remaining six directions.
+The response plus the given background pair has a uniform
+Lipschitz bound $L$ in round local frames, using two bounded
+derivatives of the late profile. Take a net of mesh
+$\rho/(2+2L)$ in $[0,1]\times\Sph$ of cardinality
+$\le C_L\rho^{-3}$. If the norm is below $\rho$ somewhere
+it is below $2\rho$ at a net point. Thus for
+$\rho$ sufficiently small depending on $\lambda,L$ there
+are coefficients giving a lower bound $\rho$ throughout
+the interval. They can be chosen separately on all intervals
+of the same residue class modulo four, since those supports
+are disjoint. At the next class take a smaller common positive
+$\lambda$ so that on all previously treated intervals the
+change of the response pair is at most one quarter of the
+smallest current margin. After four classes a common strictly
+positive lower bound remains. The construction uses only
+bounded smooth translates at bounded overlap, and all desired
+finite norms of the resulting $u_j$ can be made arbitrarily
+small by the first choice of $\lambda$. No uniform probability
+over infinitely many simultaneous conditions is invoked.
+
+Use \eqref{trans} with tolerance below half the final lower
+bound. This proves density of \eqref{open} on one end with
+any specified compact protection. Work on all finitely many
+ends using their disjoint exteriors. The maps at infinity
+are independent of changes confined to the other ends by
+finite propagation and \eqref{cross}. Thus the intersection
+is open dense with the same protection. By \eqref{jet},
+increasing $B$ and $S$ transfers the uniform bound to
+\eqref{nonzero} on the actual cones.
+
+To deduce \eqref{lower}, use the bounded first two derivatives
+of $A$ in $z$ and the lower bound at the beginning of the
+interval. If the value is large it persists on a fixed short
+subinterval. Otherwise one fixed unit component has derivative
+of absolute value bounded below, with constant sign, for a
+uniform short interval. On length $d$ within this interval the
+variance identity
+\[
+ \int_0^d |b|^2\dd t\ \ge\
+          \frac1{2d}\int_0^d\int_0^d
+                      |b(t)-b(t')|^2\dd t\dd t'
+\]
+gives a constant times $d^3$. Longer intervals up to one
+are covered by reducing the constant. The integral of
+$|A|^2\dd z$ is exactly that of \eqref{lower}.
+Summation over unit intervals proves divergence at power five.
+Finiteness for smaller powers is immediate from \eqref{sharp}.
+This proves Theorem~\ref{generic}.\qed
+
+\section{Interpretation for strong cosmic censorship}
+
+For context, exterior stability and complete outgoing null
+cones are established subjects. See for example
+\cite[Theorems 1.6 and 3.3]{Shen} for a double-null exterior
+stability theorem at borderline decay. Bieri \cite{Bieri}
+studies asymptotic radiation and peeling including non-isotropic
+mass for data with a homogeneous order $-1$ term in the
+metric and faster decay of the second form. Here we use
+all symbol derivatives, allow log-dependent coefficients at the
+leading orders in both fields and prove a uniform signed
+asymptotic test and its generic nondegeneracy. We make no
+priority assertion about the general phenomenon of nonpeeling.
+
+The five null components have different weights in
+\eqref{weights}. The extreme component $A$ is the one
+that measures incoming radiation along an outgoing generator.
+The actual field of Theorem~\ref{generic} violates the usual
+outgoing peeling rate for that component. For example no
+smooth regular conformal end with simple defining factor
+comparable to $1/r$, bounded conformal curvature and regular
+rescaled outgoing frame along such a ray can have this
+property. Those hypotheses alone would give $O(r^{-4})$
+physical transverse Weyl by conformal scaling. The result
+uses a different regime from estimates based on prescribed
+higher-order decay of the free radiation.
+
+The proof uses no differentiability of a proposed exit, no
+stationary exterior approximation and no event horizon.
+Its threshold five is a power of \emph{affine radius on early
+outgoing cones}. It is a different assertion from a lower bound
+at the same power of advanced time on an event horizon.
+For the latter one still needs inward transmission through the
+rest of the exterior. For example the hypotheses of
+\cite[Section 4.1]{LS} concern a settling rotating event horizon
+and are not inferred from \eqref{lower}. Curvature on an outgoing cone in a weak
+field does not by itself give a lower bound on perturbed
+holonomy on an interior family of observers. The Raychaudhuri
+and extension obstructions in the companion work apply once
+one has reached the appropriate interior region. No claim
+that all hypothetical extensions meet such a region follows
+from this paper.
+
+\begin{thebibliography}{12}
+\raggedright
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general relativity},
+Comm.\ Math.\ Phys.\ \textbf{14} (1969), 329--335.
+\bibitem{CB} Y.~Choquet-Bruhat, \emph{General Relativity and the
+Einstein Equations}, Oxford University Press (2009).
+\bibitem{Kato} T.~Kato, \emph{The Cauchy problem for
+quasi-linear symmetric hyperbolic systems},
+Arch.\ Rational Mech.\ Anal.\ \textbf{58} (1975), 181--205.
+\bibitem{Taylor} M.~Taylor, \emph{Partial Differential Equations III},
+Springer, chapter on nonlinear hyperbolic systems.
+\bibitem{MOT} Y.~Mao, S.-J.~Oh and Z.~Tao,
+\emph{Initial data gluing in the asymptotically flat regime via
+solution operators with prescribed support properties},
+\href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031}.
+\bibitem{Shen} D.~Shen, \emph{Exterior stability of Minkowski
+spacetime with borderline decay},
+\href{https://arxiv.org/abs/2405.00735v2}{arXiv:2405.00735v2}.
+\bibitem{Bieri} L.~Bieri, \emph{Radiation and asymptotics for
+spacetimes with non-isotropic mass}, 2023,
+\href{https://arxiv.org/abs/2304.00611}{arXiv:2304.00611}.
+\bibitem{LS} J.~Luk and J.~Sbierski,
+\emph{The formation of a weak null singularity in the interior
+of generic rotating black holes},
+\href{https://arxiv.org/abs/2604.04877}{arXiv:2604.04877}.
+\bibitem{compact} Companion draft \texttt{CompactPast/analysis.tex},
+supported inverse on the exterior.
+\bibitem{axial} Companion draft \texttt{AxialTransfer/axial.tex},
+the axial initial channels and uniform avoidance.
+\bibitem{neck} Companion draft \texttt{KerrCylinders/neck.tex},
+domain gluing in Section 4.
+\bibitem{out} Companion draft
+\texttt{ExteriorRadiation/sky.tex}, a complementary exterior
+problem with the future black-hole interior held fixed.
+\end{thebibliography}
+\end{document}
