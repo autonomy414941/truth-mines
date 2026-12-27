@@ -32,6 +32,15 @@ are included. The finite-place test functions use the intrinsic inverse
 normalized Satake isomorphism, and the zero-mode character sums are
 defined at the full modulus.
 
+## Shared analytic infrastructure
+
+The general Euler–Maclaurin zeta bounds, right-half-plane Dirichlet bound, two-sided
+Gamma bounds and polynomial (inverse) zeta vertical estimates now have their single
+canonical home in `TruthMines.Core.NumberTheory.Analytic`. The generic vertical
+contour-shift theorem lives in `TruthMines.Core.Analysis.ContourShift.Vertical`.
+This package consumes those APIs; its symmetric-power-specific kernels, statements
+and exact pole-dichotomy proof are unchanged.
+
 ## Relation to the literature
 
 Warade, [*Jacquet–Zagier treatment of the beyond endoscopy trace formula for
