@@ -27,7 +27,7 @@ theorem areaSpeed_smul (μ : ℝ) (F : Fields) (p v : OrbitPlane) {c : ℝ} (hc 
     Real.sqrt_mul (sq_nonneg c),Real.sqrt_sq hc]
   ring
 
-private theorem speed_continuous (μ : ℝ) (F : Fields) {D : Set OrbitPlane} {γ : ℝ→OrbitPlane}
+theorem speed_continuous (μ : ℝ) (F : Fields) {D : Set OrbitPlane} {γ : ℝ→OrbitPlane}
     (hF : ContinuousOn (completionDensity F) D)
     (h : ∀ t∈Icc (0:ℝ) 1, ContDiffAt ℝ 1 γ t)
     (hD : MapsTo γ (Icc 0 1) D) :
