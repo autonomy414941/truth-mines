@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.OrbitalZeta
+public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Ring
@@ -515,21 +515,21 @@ theorem localIdealCount_congr_mod {R : Type*}
     funext ha
   rw [ha_eq, hc]
 
-/-- Exact mod-`𝔪_R ^ k` periodicity of `localOrbitalCoeff R n a c k` for every `k : ℕ`. -/
-theorem localOrbitalCoeff_congr_mod {R : Type*}
+/-- Exact mod-`𝔪_R ^ k` periodicity of `localReducedIdealCoeff R n a c k` for every `k : ℕ`. -/
+theorem localReducedIdealCoeff_congr_mod {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (n : ℕ) {a₁ a₂ : Fin (n - 1) → R} {c₁ c₂ : R} (k : ℕ)
     (ha : ∀ i, Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (a₁ i) =
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (a₂ i))
     (hc : Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) c₁ =
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) c₂) :
-    localOrbitalCoeff R n a₁ c₁ k = localOrbitalCoeff R n a₂ c₂ k := by
+    localReducedIdealCoeff R n a₁ c₁ k = localReducedIdealCoeff R n a₂ c₂ k := by
   cases k with
   | zero =>
-    simp only [localOrbitalCoeff]
+    simp only [localReducedIdealCoeff]
     rw [localIdealCount_congr_mod n le_rfl ha hc]
   | succ k =>
-    simp only [localOrbitalCoeff]
+    simp only [localReducedIdealCoeff]
     rw [localIdealCount_congr_mod n le_rfl ha hc,
       localIdealCount_congr_mod n (Nat.le_succ k) ha hc]
 

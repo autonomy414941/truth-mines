@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalOrbitalZeta
+public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
@@ -81,7 +81,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
   have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) hn hc'
     (primeRep v) (primeRep_mk v) z hz
   change HasSum (fun k => averagedPrimeCoeff n c v k * (v.asIdeal.absNorm : ℂ) ^ (-(k : ℂ) * z)) _
-  simpa only [averagedPrimeCoeff, averagedLocalOrbitalCoeff, primeFactorValue,
+  simpa only [averagedPrimeCoeff, averagedLocalReducedIdealCoeff, primeFactorValue,
     primeDVR_residueCard, primeDVR_det_multiplicity v hc] using h
 
 theorem primeSeries_zero {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
@@ -89,7 +89,7 @@ theorem primeSeries_zero {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
     by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
   unfold primeSeriesTerm averagedPrimeCoeff
-  rw [averagedLocalOrbitalCoeff_zero hn hc' _ (primeRep_mk v)]
+  rw [averagedLocalReducedIdealCoeff_zero hn hc' _ (primeRep_mk v)]
   simp
 
 theorem norm_primeSeriesTerm (n : ℕ) (c : 𝓞 K) (z : ℂ) (v : FinPlace K) (k : ℕ) :
@@ -146,7 +146,7 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
       rw [primeDVR_det_multiplicity v hc,
         ← idealExponents_apply (Ideal.span_singleton_eq_bot.not.mpr hc)]
       exact Finsupp.notMem_support_iff.mp hv
-    obtain ⟨h1, hpoly⟩ := averagedLocalOrbitalCoeff_unramified_props hn hc' hval _
+    obtain ⟨h1, hpoly⟩ := averagedLocalReducedIdealCoeff_unramified_props hn hc' hval _
       (primeRep_mk v)
     have hfirst : ‖primeSeriesTerm n c z v 1‖ = q ^ (-(1 + σ)) := by
       rw [norm_primeSeriesTerm, averagedPrimeCoeff, h1, primeDVR_residueCard, norm_neg,

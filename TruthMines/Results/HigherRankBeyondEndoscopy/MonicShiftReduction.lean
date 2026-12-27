@@ -3,7 +3,7 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalPolynomialIdeals
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomSatake
+public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -930,7 +930,7 @@ def weightedPolyIdealSum (R : Type*)
       Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d ∧ constVal J = m} : ℂ) *
     ((residueCard R : ℂ) ^ ((m : ℤ) - (k : ℤ)))
 
-/-- Averaged local ideal count `B_k` and averaged reduced orbital coefficient `A_k`. -/
+/-- Averaged local ideal count `B_k` and averaged reduced ideal coefficient `A_k`. -/
 def averagedLocalIdealCount (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (n : ℕ) (c : R)
@@ -939,16 +939,16 @@ def averagedLocalIdealCount (R : Type*)
     ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       (localIdealCount R n (fun i => rep k (α i)) c k : ℂ)
 
-def averagedLocalOrbitalCoeff (R : Type*)
+def averagedLocalReducedIdealCoeff (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (n : ℕ) (c : R)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R) (k : ℕ) : ℂ :=
   (((residueCard R : ℂ) ^ ((n - 1) * k))⁻¹) *
     ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
-      (localOrbitalCoeff R n (fun i => rep k (α i)) c k : ℂ)
+      (localReducedIdealCoeff R n (fun i => rep k (α i)) c k : ℂ)
 
 /-- Formal power-series relation `(1 - X) * mk B = mk A`. -/
-theorem averagedOrbitalSeries_eq {R : Type*}
+theorem averagedReducedIdealSeries_eq {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (n : ℕ) (c : R)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
@@ -956,21 +956,21 @@ theorem averagedOrbitalSeries_eq {R : Type*}
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
     ((1 - PowerSeries.X : PowerSeries ℂ) *
       PowerSeries.mk (averagedLocalIdealCount R n c rep)) =
-      PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep) := by
+      PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep) := by
   have h1 : (1 - PowerSeries.X : PowerSeries ℂ) = 1 - PowerSeries.C 1 * PowerSeries.X := by
     simp
   rw [h1, powerSeries_one_sub_C_mul_X_mul_mk]
   ext k
   cases k with
   | zero =>
-    simp [averagedLocalIdealCount, averagedLocalOrbitalCoeff, localOrbitalCoeff]
+    simp [averagedLocalIdealCount, averagedLocalReducedIdealCoeff, localReducedIdealCoeff]
   | succ k =>
     simp only [PowerSeries.coeff_mk, one_mul]
-    unfold averagedLocalOrbitalCoeff averagedLocalIdealCount
+    unfold averagedLocalReducedIdealCoeff averagedLocalIdealCount
     let _ : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ (k + 1)) := Fintype.ofFinite _
     let _ : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) := Fintype.ofFinite _
     rw [tsum_fintype, tsum_fintype, tsum_fintype]
-    simp only [localOrbitalCoeff, Int.cast_sub, Int.cast_natCast, Finset.sum_sub_distrib,
+    simp only [localReducedIdealCoeff, Int.cast_sub, Int.cast_natCast, Finset.sum_sub_distrib,
       mul_sub]
     congr 1
     let factorHom := Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.le_succ k) :

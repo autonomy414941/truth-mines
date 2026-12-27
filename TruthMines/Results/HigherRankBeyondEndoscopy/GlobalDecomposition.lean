@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalOrbitalKloosterman
+public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
@@ -42,7 +42,9 @@ theorem placeIdeal_injective (K : Type) [Field K] [NumberField K] :
     Function.Injective (fun v : FinPlace K => v.asIdeal) := fun _ _ h =>
   HeightOneSpectrum.ext h
 
-/-- Prime exponents, in the finitely supported coordinate space of finite places. -/
+/-- Mathlib's ideal factorization, reindexed onto the finite-place Finsupp space used by
+CRT residue tuples and the Dedekind Euler product. This is a coordinate adapter, not a
+second ideal factorization construction. -/
 noncomputable def idealExponents (m : Ideal (𝓞 K)) : FinPlace K →₀ ℕ :=
   Finsupp.comapDomain (fun v : FinPlace K => v.asIdeal) (factorization m)
     (placeIdeal_injective K).injOn
@@ -53,7 +55,7 @@ theorem idealExponents_apply {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace
   rw [factorization_eq_count, multiplicity_eq_count_normalizedFactors v.prime.irreducible hm,
     normalize_eq]
 
-/-- Reconstruction from finite-place prime exponents. -/
+/-- The inverse coordinate adapter uses Mathlib's finite prime-power product. -/
 noncomputable def idealFromExponents (e : FinPlace K →₀ ℕ) : Ideal (𝓞 K) :=
   e.prod fun v k => v.asIdeal ^ k
 
@@ -790,11 +792,11 @@ theorem localMoebius_sum (N : ℕ → ℕ) (k : ℕ) :
     rw [hrest]
     simp [sub_eq_add_neg]
 
-theorem globalOrbitalCoeff_eq_prod (n : ℕ) (a : Fin (n - 1) → 𝓞 K)
+theorem globalReducedIdealCoeff_eq_prod (n : ℕ) (a : Fin (n - 1) → 𝓞 K)
     (c : 𝓞 K) {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) :
-    globalOrbitalCoeff K n a c m =
+    globalReducedIdealCoeff K n a c m =
       ∏ v ∈ (idealExponents m).support,
-        localOrbitalCoeff (PrimeDVR v) n
+        localReducedIdealCoeff (PrimeDVR v) n
           (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
           (algebraMap (𝓞 K) (PrimeDVR v) c) (idealExponents m v) := by
   let e := idealExponents m
@@ -802,9 +804,9 @@ theorem globalOrbitalCoeff_eq_prod (n : ℕ) (a : Fin (n - 1) → 𝓞 K)
   let N (v : e.support) (k : ℕ) :=
     localIdealCount (PrimeDVR v.1) n (fun i => algebraMap (𝓞 K) (PrimeDVR v.1) (a i))
       (algebraMap (𝓞 K) (PrimeDVR v.1) c) k
-  unfold globalOrbitalCoeff
+  unfold globalReducedIdealCoeff
   rw [← E.symm.tsum_eq, tsum_fintype, ← Finset.prod_coe_sort _ (fun v : FinPlace K =>
-    localOrbitalCoeff (PrimeDVR v) n (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
+    localReducedIdealCoeff (PrimeDVR v) n (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
       (algebraMap (𝓞 K) (PrimeDVR v) c) (e v))]
   calc
     _ = ∑ b : ∀ v : e.support, Fin (e v + 1),

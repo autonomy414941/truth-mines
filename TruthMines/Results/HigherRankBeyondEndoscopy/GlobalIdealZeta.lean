@@ -63,7 +63,7 @@ def globalAverage (K : Type) [Field K] [NumberField K] (n : ℕ) (c : 𝓞 K)
     (rep : ∀ m : Ideal (𝓞 K), (𝓞 K ⧸ m) → 𝓞 K) (m : Ideal (𝓞 K)) : ℂ :=
   ((m.absNorm : ℂ) ^ (n - 1))⁻¹ *
     ∑' α : Fin (n - 1) → (𝓞 K ⧸ m),
-      (globalOrbitalCoeff K n (fun i => rep m (α i)) c m : ℂ)
+      (globalReducedIdealCoeff K n (fun i => rep m (α i)) c m : ℂ)
 
 def primeRep (v : FinPlace K) (k : ℕ)
     (x : PrimeDVR v ⧸ IsLocalRing.maximalIdeal (PrimeDVR v) ^ k) : PrimeDVR v :=
@@ -76,7 +76,7 @@ omit [NumberField K] in
   Classical.choose_spec (Ideal.Quotient.mk_surjective x)
 
 def averagedPrimeCoeff (n : ℕ) (c : 𝓞 K) (v : FinPlace K) (k : ℕ) : ℂ :=
-  averagedLocalOrbitalCoeff (PrimeDVR v) n (algebraMap (𝓞 K) (PrimeDVR v) c) (primeRep v) k
+  averagedLocalReducedIdealCoeff (PrimeDVR v) n (algebraMap (𝓞 K) (PrimeDVR v) c) (primeRep v) k
 
 set_option maxHeartbeats 800000 in
 theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
@@ -91,16 +91,16 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
   let E : (Fin (n - 1) → (𝓞 K ⧸ m)) ≃ B := residueTupleEquiv hm (n - 1)
   let A (v : e.support) (α : Fin (n - 1) →
       PrimeDVR v.1 ⧸ IsLocalRing.maximalIdeal (PrimeDVR v.1) ^ e v.1) : ℂ :=
-    localOrbitalCoeff (PrimeDVR v.1) n (fun i => primeRep v.1 (e v.1) (α i))
+    localReducedIdealCoeff (PrimeDVR v.1) n (fun i => primeRep v.1 (e v.1) (α i))
       (algebraMap (𝓞 K) (PrimeDVR v.1) c) (e v.1)
   have hmod : ∀ (α : Fin (n - 1) → (𝓞 K ⧸ m)) (v : e.support),
-      localOrbitalCoeff (PrimeDVR v.1) n
+      localReducedIdealCoeff (PrimeDVR v.1) n
         (fun i => algebraMap (𝓞 K) (PrimeDVR v.1) (rep m (α i)))
         (algebraMap (𝓞 K) (PrimeDVR v.1) c) (e v.1) =
-      localOrbitalCoeff (PrimeDVR v.1) n (fun i => primeRep v.1 (e v.1) (E α v i))
+      localReducedIdealCoeff (PrimeDVR v.1) n (fun i => primeRep v.1 (e v.1) (E α v i))
         (algebraMap (𝓞 K) (PrimeDVR v.1) c) (e v.1) := by
     intro α v
-    apply localOrbitalCoeff_congr_mod n (e v.1)
+    apply localReducedIdealCoeff_congr_mod n (e v.1)
     · intro i
       rw [primeRep_mk, ← residueCRT_mk hm, hrep]
       rfl
@@ -116,9 +116,9 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
   let (v : e.support) := Fintype.ofFinite
     (PrimeDVR v.1 ⧸ IsLocalRing.maximalIdeal (PrimeDVR v.1) ^ e v.1)
   unfold globalAverage
-  simp_rw [globalOrbitalCoeff_eq_prod n _ c hm, Int.cast_prod]
+  simp_rw [globalReducedIdealCoeff_eq_prod n _ c hm, Int.cast_prod]
   have hsum : (∑' α : Fin (n - 1) → (𝓞 K ⧸ m),
-      ∏ v ∈ e.support, (localOrbitalCoeff (PrimeDVR v) n
+      ∏ v ∈ e.support, (localReducedIdealCoeff (PrimeDVR v) n
         (fun i => algebraMap (𝓞 K) (PrimeDVR v) (rep m (α i)))
         (algebraMap (𝓞 K) (PrimeDVR v) c) (e v) : ℂ)) =
       ∏ v : e.support, ∑' α, A v α := by
@@ -135,7 +135,7 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
   calc
     _ = ∏ v : e.support, averagedPrimeCoeff n c v.1 (e v.1) := by
       refine Finset.prod_congr rfl fun v _ => ?_
-      unfold averagedPrimeCoeff averagedLocalOrbitalCoeff
+      unfold averagedPrimeCoeff averagedLocalReducedIdealCoeff
       rw [primeDVR_residueCard]
     _ = _ := Finset.prod_coe_sort e.support (fun v => averagedPrimeCoeff n c v (e v))
 

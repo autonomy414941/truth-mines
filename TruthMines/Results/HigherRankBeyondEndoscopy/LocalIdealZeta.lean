@@ -6,12 +6,12 @@ public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonMarkovZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
 
 /-!
-# Analytic Evaluation of the All-Rank Local Orbital–Kloosterman Dirichlet Series
+# Analytic Evaluation of the All-Rank Local Averaged Reduced Ideal-Zeta Series
 
-Deduces from the formal power-series identity `prod_mul_averagedOrbitalSeries_eq`:
+Deduces from the formal power-series identity `prod_mul_averagedReducedIdealSeries_eq`:
 1. Exact formal inverse factorization
-   `mk (averagedLocalOrbitalCoeff R n c rep) =
-     polyToPowerSeries (localOrbitalNumPoly q e (n - 1)) * ∏_{j = 2}^n geomStepSeries j`.
+   `mk (averagedLocalReducedIdealCoeff R n c rep) =
+     polyToPowerSeries (localReducedIdealNumPoly q e (n - 1)) * ∏_{j = 2}^n geomStepSeries j`.
 2. Polynomial coefficient growth `‖A_k‖ ≤ C * (k + 1)^(n - 1)` for general `e`, and uniform
    `q`-independent unramified (`e = 0`) bounds `A_0 = 1`, `A_1 = -q⁻¹`, and
    `‖A_k‖ ≤ 2^(n - 1) * (k + 1)^(n - 1)` for global Euler-product convergence on `Re(z) > 1 / 2`.
@@ -90,16 +90,16 @@ theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
         omega
       simp [hndvd]
 
-/-- Explicit formal factorization of `mk (averagedLocalOrbitalCoeff R n c rep)` in `PowerSeries ℂ`. -/
-theorem averagedOrbitalSeries_eq_mul_geomProd {R : Type*}
+/-- Explicit formal factorization of `mk (averagedLocalReducedIdealCoeff R n c rep)` in `PowerSeries ℂ`. -/
+theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
-    PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep) =
+    PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep) =
       polyToPowerSeries
-        (localOrbitalNumPoly (residueCard R)
+        (localReducedIdealNumPoly (residueCard R)
           (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) *
       ∏ j ∈ Finset.Icc 2 n, geomStepSeries j := by
   have hinv :
@@ -111,19 +111,19 @@ theorem averagedOrbitalSeries_eq_mul_geomProd {R : Type*}
     rw [mul_comm]
     exact one_sub_X_pow_mul_geomStepSeries (by omega)
   calc
-    PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)
-      = 1 * PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep) := (one_mul _).symm
+    PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)
+      = 1 * PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep) := (one_mul _).symm
     _ = ((∏ j ∈ Finset.Icc 2 n, geomStepSeries j) *
           (∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j))) *
-          PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep) := by rw [hinv]
+          PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep) := by rw [hinv]
     _ = (∏ j ∈ Finset.Icc 2 n, geomStepSeries j) *
           ((∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *
-            PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) := by rw [mul_assoc]
+            PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) := by rw [mul_assoc]
     _ = (∏ j ∈ Finset.Icc 2 n, geomStepSeries j) *
           polyToPowerSeries
-            (localOrbitalNumPoly (residueCard R)
+            (localReducedIdealNumPoly (residueCard R)
               (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) := by
-          rw [prod_mul_averagedOrbitalSeries_eq hn hc rep hrep]
+          rw [prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep]
     _ = _ := mul_comm _ _
 
 private lemma norm_coeff_geomStepSeries_le_one (j k : ℕ) :
@@ -177,16 +177,16 @@ private lemma norm_coeff_mul_geomStepProd_le (S : Finset ℕ) (F : PowerSeries �
           rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]
           ring
 
-/-- General polynomial growth bound on `averagedLocalOrbitalCoeff R n c rep k` for any `c ≠ 0`. -/
-theorem exists_norm_averagedLocalOrbitalCoeff_le {R : Type*}
+/-- General polynomial growth bound on `averagedLocalReducedIdealCoeff R n c rep k` for any `c ≠ 0`. -/
+theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
     ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ k : ℕ,
-      ‖averagedLocalOrbitalCoeff R n c rep k‖ ≤ C₀ * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by
-  let P := localOrbitalNumPoly (residueCard R)
+      ‖averagedLocalReducedIdealCoeff R n c rep k‖ ≤ C₀ * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by
+  let P := localReducedIdealNumPoly (residueCard R)
     (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)
   let C₀ : ℝ := ∑ m ∈ P.support, ‖P.coeff m‖
   have hC₀_nonneg : 0 ≤ C₀ := Finset.sum_nonneg fun _ _ => norm_nonneg _
@@ -198,10 +198,10 @@ theorem exists_norm_averagedLocalOrbitalCoeff_le {R : Type*}
     · rw [Polynomial.notMem_support_iff.mp hk, norm_zero]
       exact hC₀_nonneg
   refine ⟨C₀, hC₀_nonneg, fun k => ?_⟩
-  have hcoeff : averagedLocalOrbitalCoeff R n c rep k =
-      PowerSeries.coeff k (PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) :=
+  have hcoeff : averagedLocalReducedIdealCoeff R n c rep k =
+      PowerSeries.coeff k (PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) :=
     (PowerSeries.coeff_mk k _).symm
-  rw [hcoeff, averagedOrbitalSeries_eq_mul_geomProd hn hc rep hrep]
+  rw [hcoeff, averagedReducedIdealSeries_eq_mul_geomProd hn hc rep hrep]
   have hcard_Icc : (Finset.Icc 2 n).card = n - 1 := by
     rw [Nat.card_Icc]
     omega
@@ -214,15 +214,15 @@ theorem exists_norm_averagedLocalOrbitalCoeff_le {R : Type*}
 
 /-- Unramified (`e = 0`) uniform coefficient bound `‖A_k‖ ≤ 2 ^ (n - 1) * (k + 1) ^ (n - 1)`
 and low-degree coefficients `A_0 = 1`, `A_1 = -q⁻¹`. -/
-theorem averagedLocalOrbitalCoeff_zero {R : Type*}
+theorem averagedLocalReducedIdealCoeff_zero {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
-    averagedLocalOrbitalCoeff R n c rep 0 = 1 := by
+    averagedLocalReducedIdealCoeff R n c rep 0 = 1 := by
   have hid := congrArg PowerSeries.constantCoeff
-    (prod_mul_averagedOrbitalSeries_eq hn hc rep hrep)
+    (prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep)
   rw [map_mul, map_prod] at hid
   have hprod1 : (∏ j ∈ Finset.Icc 2 n,
       PowerSeries.constantCoeff (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) = 1 := by
@@ -231,7 +231,7 @@ theorem averagedLocalOrbitalCoeff_zero {R : Type*}
     rw [map_sub, map_one, map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega), sub_zero]
   rw [hprod1, one_mul, PowerSeries.constantCoeff_mk, ← PowerSeries.coeff_zero_eq_constantCoeff,
     coeff_polyToPowerSeries, Polynomial.coeff_zero_eq_eval_zero,
-    eval_localOrbitalNumPoly] at hid
+    eval_localReducedIdealNumPoly] at hid
   rw [hid]
   have hr1 : (∏ r ∈ Finset.Icc 1 (n - 1), (1 - (residueCard R : ℂ)⁻¹ * (0 : ℂ) ^ r)) = 1 := by
     refine Finset.prod_eq_one fun r hr => ?_
@@ -281,16 +281,16 @@ theorem averagedLocalOrbitalCoeff_zero {R : Type*}
     exact zero_pow hexp_pos
   · intro hnot; exact (hnot hd₀_mem).elim
 
-theorem averagedLocalOrbitalCoeff_unramified_props {R : Type*}
+theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (he0 : multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c}) = 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
-    averagedLocalOrbitalCoeff R n c rep 1 = -((residueCard R : ℂ)⁻¹) ∧
+    averagedLocalReducedIdealCoeff R n c rep 1 = -((residueCard R : ℂ)⁻¹) ∧
       ∀ k : ℕ,
-        ‖averagedLocalOrbitalCoeff R n c rep k‖ ≤
+        ‖averagedLocalReducedIdealCoeff R n c rep k‖ ≤
           (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by
   let q := residueCard R
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
@@ -328,7 +328,7 @@ theorem averagedLocalOrbitalCoeff_unramified_props {R : Type*}
           one_ne_zero, and_self, not_false_eq_true, Finset.sum_singleton,
           hc0, hc1, ihS.1, ihS.2, mul_zero, zero_mul, add_zero]
   refine ⟨?_, ?_⟩
-  · have hid := prod_mul_averagedOrbitalSeries_eq hn hc rep hrep
+  · have hid := prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep
     rw [he0] at hid
     have hL_poly : (∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) =
         polyToPowerSeries
@@ -343,7 +343,7 @@ theorem averagedLocalOrbitalCoeff_unramified_props {R : Type*}
       and_self, not_false_eq_true, Finset.sum_singleton, coeff_polyToPowerSeries,
       PowerSeries.coeff_mk, hL_c.1, hL_c.2, one_mul, zero_mul, add_zero] at hcoeff1
     rw [hcoeff1]
-    unfold localOrbitalNumPoly
+    unfold localReducedIdealNumPoly
     rw [qBinomPoly_zero_left, mul_one]
     have hsplit_Icc : Finset.Icc 1 (n - 1) = insert 1 (Finset.Icc 2 (n - 1)) := by
       ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
@@ -355,7 +355,7 @@ theorem averagedLocalOrbitalCoeff_unramified_props {R : Type*}
     rw [Polynomial.coeff_mul, hant1]
     simp [Polynomial.coeff_one, Polynomial.coeff_X, hR_c.1, hR_c.2]
   · intro k
-    -- Bound all coefficients of `localOrbitalNumPoly q 0 (n - 1)` by `2 ^ (n - 1)`
+    -- Bound all coefficients of `localReducedIdealNumPoly q 0 (n - 1)` by `2 ^ (n - 1)`
     have hnum_le : ∀ (m : ℕ) (j : ℕ),
         ‖(∏ r ∈ Finset.Icc 1 m,
           (1 - Polynomial.C ((q : ℂ)⁻¹) * (Polynomial.X : ℂ[X]) ^ r)).coeff j‖ ≤
@@ -405,21 +405,21 @@ theorem averagedLocalOrbitalCoeff_unramified_props {R : Type*}
                 · exact ihm _
                 · rw [norm_zero]; positivity
           _ = 2 * (2 : ℝ) ^ m := by ring
-    have hcoeff : averagedLocalOrbitalCoeff R n c rep k =
-        PowerSeries.coeff k (PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) :=
+    have hcoeff : averagedLocalReducedIdealCoeff R n c rep k =
+        PowerSeries.coeff k (PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) :=
       (PowerSeries.coeff_mk k _).symm
-    rw [hcoeff, averagedOrbitalSeries_eq_mul_geomProd hn hc rep hrep, he0]
+    rw [hcoeff, averagedReducedIdealSeries_eq_mul_geomProd hn hc rep hrep, he0]
     have hcard_Icc : (Finset.Icc 2 n).card = n - 1 := by rw [Nat.card_Icc]; omega
     calc
       ‖PowerSeries.coeff k
-          (polyToPowerSeries (localOrbitalNumPoly (residueCard R) 0 (n - 1)) *
+          (polyToPowerSeries (localReducedIdealNumPoly (residueCard R) 0 (n - 1)) *
             ∏ j ∈ Finset.Icc 2 n, geomStepSeries j)‖
         ≤ (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (Finset.Icc 2 n).card := by
           refine norm_coeff_mul_geomStepProd_le (Finset.Icc 2 n)
-            (polyToPowerSeries (localOrbitalNumPoly (residueCard R) 0 (n - 1)))
+            (polyToPowerSeries (localReducedIdealNumPoly (residueCard R) 0 (n - 1)))
             (by positivity) (fun j => ?_) k
           rw [coeff_polyToPowerSeries]
-          unfold localOrbitalNumPoly
+          unfold localReducedIdealNumPoly
           rw [qBinomPoly_zero_left, mul_one]
           exact hnum_le (n - 1) j
       _ = (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by rw [hcard_Icc]
@@ -510,8 +510,8 @@ private lemma summable_of_poly_growth {A : ℕ → ℂ} {C₀ : ℝ} {d : ℕ}
 /-- **Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta`**:
 Over every DVR `R` with finite residue field of size `q = residueCard R`, for every rank `n ≥ 2`,
 every `c ≠ 0`, every family of coset sections `rep`, and every `z ∈ ℂ` with `Re(z) > 0`, the
-local zero-frequency orbital–Kloosterman Dirichlet series converges to the exact scaled-`ρ`
-Satake / Gaussian `q`-binomial rational formula. -/
+averaged reduced monogenic ideal-zeta Dirichlet series converges absolutely to the exact
+Gaussian `q`-binomial rational formula. -/
 theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
     Claim.all_rank_local_averaged_monogenic_ideal_zeta := by
   intro R _ _ _ _ n hn c hc rep hrep q e z hz
@@ -543,18 +543,18 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
     congr 1
     ring
   -- Summability of `A_k * x^k`
-  obtain ⟨C₀, _, hA_bound⟩ := exists_norm_averagedLocalOrbitalCoeff_le hn hc rep hrep
-  have hsumA : Summable (fun k : ℕ => averagedLocalOrbitalCoeff R n c rep k * x ^ k) :=
+  obtain ⟨C₀, _, hA_bound⟩ := exists_norm_averagedLocalReducedIdealCoeff_le hn hc rep hrep
+  have hsumA : Summable (fun k : ℕ => averagedLocalReducedIdealCoeff R n c rep k * x ^ k) :=
     summable_of_poly_growth hA_bound hx_norm_lt1
   have hhasA : HasSum (fun k : ℕ =>
-      PowerSeries.coeff k (PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) * x ^ k)
-      (∑' k : ℕ, averagedLocalOrbitalCoeff R n c rep k * x ^ k) := by
+      PowerSeries.coeff k (PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) * x ^ k)
+      (∑' k : ℕ, averagedLocalReducedIdealCoeff R n c rep k * x ^ k) := by
     simpa only [PowerSeries.coeff_mk] using hsumA.hasSum
-  -- Multiply by `∏_{j = 2}^n (1 - X^j)` and match with `localOrbitalNumPoly`
+  -- Multiply by `∏_{j = 2}^n (1 - X^j)` and match with `localReducedIdealNumPoly`
   have hhas_prod := hasSum_prod_one_sub_X_pow_mul (Finset.Icc 2 n)
-    (PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) hhasA
-  rw [prod_mul_averagedOrbitalSeries_eq hn hc rep hrep] at hhas_prod
-  let P := localOrbitalNumPoly (residueCard R)
+    (PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) hhasA
+  rw [prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep] at hhas_prod
+  let P := localReducedIdealNumPoly (residueCard R)
     (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)
   have hhas_poly : HasSum (fun k : ℕ => PowerSeries.coeff k (polyToPowerSeries P) * x ^ k)
       (P.eval x) := by
@@ -564,7 +564,7 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
     rw [Finset.mem_range] at hk
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
   have hprod_eq : (∏ j ∈ Finset.Icc 2 n, (1 - x ^ j)) *
-      (∑' k : ℕ, averagedLocalOrbitalCoeff R n c rep k * x ^ k) = P.eval x :=
+      (∑' k : ℕ, averagedLocalReducedIdealCoeff R n c rep k * x ^ k) = P.eval x :=
     hhas_prod.unique hhas_poly
   have hden_ne : ∀ j ∈ Finset.Icc 2 n, 1 - x ^ j ≠ 0 := by
     intro j hj
@@ -584,7 +584,7 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
             (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
         qBinom e (n - 1) x := by
     dsimp only [P]
-    rw [eval_localOrbitalNumPoly]
+    rw [eval_localReducedIdealNumPoly]
     change ((∏ r ∈ Finset.Icc 1 (n - 1), (1 - (q : ℂ)⁻¹ * x ^ r)) * qBinom e (n - 1) x) /
         (∏ j ∈ Finset.Icc 2 n, (1 - x ^ j)) = _
     -- Reindex `r ∈ Icc 1 (n - 1)` to `j = r + 1 ∈ Icc 2 n` (`r = j - 1`)
@@ -609,7 +609,7 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
       rw [hx_pow j, neg_mul]
     rw [hnum_reindex, hden_match, mul_div_right_comm, Finset.prod_div_distrib]
   have htsum_eq :
-      (∑' k : ℕ, averagedLocalOrbitalCoeff R n c rep k * x ^ k) =
+      (∑' k : ℕ, averagedLocalReducedIdealCoeff R n c rep k * x ^ k) =
         (∏ j ∈ Finset.Icc 2 n,
           (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
             (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *

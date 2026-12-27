@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.OrbitalZeta
+public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
 
 /-!
 # All-rank averaged reduced monogenic ideal-zeta series
@@ -49,7 +49,7 @@ def all_rank_local_averaged_monogenic_ideal_zeta : Prop :=
             (fun k : ℕ =>
               (((q : ℂ) ^ ((n - 1) * k))⁻¹ *
                 ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
-                  (localOrbitalCoeff R n (fun i => rep k (α i)) c k : ℂ)) *
+                  (localReducedIdealCoeff R n (fun i => rep k (α i)) c k : ℂ)) *
                 (q : ℂ) ^ (-(k : ℂ) * z))
             ((∏ j ∈ Finset.Icc 2 n,
                 (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
@@ -79,7 +79,7 @@ def all_rank_global_averaged_monogenic_ideal_zeta : Prop :=
             (fun 𝔪 : {𝔪 : Ideal (𝓞 K) // 𝔪 ≠ ⊥} =>
               (((𝔪.1.absNorm : ℂ) ^ (n - 1))⁻¹ *
                 ∑' α : Fin (n - 1) → (𝓞 K ⧸ 𝔪.1),
-                  (globalOrbitalCoeff K n (fun i => rep 𝔪.1 (α i)) c 𝔪.1 : ℂ)) *
+                  (globalReducedIdealCoeff K n (fun i => rep 𝔪.1 (α i)) c 𝔪.1 : ℂ)) *
                 (𝔪.1.absNorm : ℂ) ^ (-z))
             ((∏ j ∈ Finset.Icc 2 n,
                 NumberField.dedekindZeta K ((j : ℂ) * z) /

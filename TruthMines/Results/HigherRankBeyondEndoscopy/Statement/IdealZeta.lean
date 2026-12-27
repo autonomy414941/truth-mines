@@ -7,23 +7,23 @@ public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 
 /-!
-# Definitions for All-Rank Monogenic Orbital Zeta and Beyond Endoscopy Zero-Frequency Series
+# Definitions for All-Rank Reduced Monogenic Ideal Zeta
 
-Canonical, proxy-free arithmetic objects for the all-rank averaged reduced monogenic ideal-zeta
-series and Beyond Endoscopy zero-frequency Kloosterman–orbital Dirichlet series over arbitrary
-discrete valuation rings and arbitrary number fields `K`:
+Arithmetic objects for all-rank averaged reduced monogenic ideal-zeta series over arbitrary
+discrete valuation rings and arbitrary number fields `K`. The definitions count ideals;
+no orbital-integral identification is built into them:
 
 * `steinbergCharPoly` and `MonogenicOrder`: the monic degree-`n` characteristic polynomial
   `P_{a,c}(X) = X^n + ∑_{i < n-1} (-1)^{i+1} a_i X^{n-1-i} + (-1)^n c` on the `GL_n`
   Steinberg–Hitchin fiber at determinant `c ∈ R` and trace coordinates `a ∈ R^{n-1}`, and its
   monogenic quotient ring `R[X] ⧸ (P_{a,c}(X))` (`AdjoinRoot (steinbergCharPoly n a c)`).
-* `residueCard`, `localIdealCount`, `localOrbitalCoeff`, and `qBinom`: the finite-index ideal
+* `residueCard`, `localIdealCount`, `localReducedIdealCoeff`, and `qBinom`: the finite-index ideal
   counts `N_n(a, c; k) = #{I ◁ R_{a,c} : |R_{a,c} ⧸ I| = q^k}`, reduced coefficients
   `C_n(a, c; k) = [q^{-k s}]((1 - q^{-s}) Z_{R_{a,c}}(s))`, and Gaussian `q`-binomial polynomial
   `[e + m choose m]_x = ∑_{d_0 + ⋯ + d_m = e} x^{∑_i i d_i}`.
-* `HasIndexIdeal`, `globalIdealCount`, `idealMoebius`, and `globalOrbitalCoeff`: global
+* `HasIndexIdeal`, `globalIdealCount`, `idealMoebius`, and `globalReducedIdealCoeff`: global
   `(𝓞 K)`-ideal-indexed ideal counts `N_{n,K}(a, c; 𝔪)` and Dedekind-zeta Möbius-deconvolved
-  orbital coefficients `C_{n,K}(a, c; 𝔪)` across all `(a, c) ∈ (𝓞 K)^{n-1} × (𝓞 K)`.
+  reduced ideal coefficients `C_{n,K}(a, c; 𝔪)` across all `(a, c) ∈ (𝓞 K)^{n-1} × (𝓞 K)`.
 -/
 
 @[expose] public section
@@ -53,7 +53,7 @@ abbrev MonogenicOrder (R : Type*) [CommRing R] (n : ℕ)
     (a : Fin (n - 1) → R) (c : R) : Type _ :=
   AdjoinRoot (steinbergCharPoly n a c)
 
-/-! ### 2. Local DVR Ideal-Counting & Reduced Orbital Coefficients -/
+/-! ### 2. Local DVR Ideal-Counting & Reduced Ideal Coefficients -/
 
 /-- Residue field cardinality `q = |R ⧸ 𝔪_R|` of a local commutative ring `R`. -/
 def residueCard (R : Type*) [CommRing R] [IsLocalRing R] : ℕ :=
@@ -66,8 +66,8 @@ def localIdealCount (R : Type*) [CommRing R] [IsLocalRing R]
   Nat.card {I : Ideal (MonogenicOrder R n a c) //
     Nat.card (MonogenicOrder R n a c ⧸ I) = (residueCard R) ^ k}
 
-/-- Reduced local orbital coefficient `C_n(a, c; k) = [q^{-k s}] ((1 - q^{-s}) Z_{R_{a,c}}(s))`. -/
-def localOrbitalCoeff (R : Type*) [CommRing R] [IsLocalRing R]
+/-- Reduced local ideal coefficient `C_n(a, c; k) = [q^{-k s}] ((1 - q^{-s}) Z_{R_{a,c}}(s))`. -/
+def localReducedIdealCoeff (R : Type*) [CommRing R] [IsLocalRing R]
     (n : ℕ) (a : Fin (n - 1) → R) (c : R) : ℕ → ℤ
   | 0 => (localIdealCount R n a c 0 : ℤ)
   | k + 1 => (localIdealCount R n a c (k + 1) : ℤ) - (localIdealCount R n a c k : ℤ)
@@ -79,7 +79,7 @@ def qBinom (e m : ℕ) (x : ℂ) : ℂ :=
       (fun d => (∑ i : Fin (m + 1), d i) = e),
     x ^ (∑ i : Fin (m + 1), (i : ℕ) * d i)
 
-/-! ### 3. Global Number-Field Ideal-Indexed Orbital Coefficients -/
+/-! ### 3. Global Number-Field Ideal-Indexed Reduced Ideal Coefficients -/
 
 /-- An ideal `I ◁ (𝓞 K)[X] ⧸ (P_{a,c}(X))` has `(𝓞 K)`-Jordan–Hölder index ideal `𝔪` (`𝔪 ≠ ⊥`) if
 `𝔪 ≠ ⊥`, `𝔪 · R_{a,c} ⊆ I`, and at every finite place `v : FinPlace K` its `v`-primary quotient
@@ -106,9 +106,9 @@ def idealMoebius {K : Type*} [Field K] [NumberField K] (𝔞 : Ideal (𝓞 K)) :
   else if ∃ v : FinPlace K, v.asIdeal ^ 2 ∣ 𝔞 then 0
   else (-1 : ℤ) ^ Nat.card {v : FinPlace K // v.asIdeal ∣ 𝔞}
 
-/-- Global reduced orbital coefficient `C_{n,K}(a, c; 𝔪) = ∑_{𝔞 · 𝔡 = 𝔪} μ(𝔞) N_{n,K}(a, c; 𝔡)`
+/-- Global reduced ideal coefficient `C_{n,K}(a, c; 𝔪) = ∑_{𝔞 · 𝔡 = 𝔪} μ(𝔞) N_{n,K}(a, c; 𝔡)`
 obtained by Dedekind-zeta Möbius deconvolution. -/
-def globalOrbitalCoeff (K : Type*) [Field K] [NumberField K]
+def globalReducedIdealCoeff (K : Type*) [Field K] [NumberField K]
     (n : ℕ) (a : Fin (n - 1) → 𝓞 K) (c : 𝓞 K) (𝔪 : Ideal (𝓞 K)) : ℤ :=
   ∑' p : {p : Ideal (𝓞 K) × Ideal (𝓞 K) // p.1 ≠ ⊥ ∧ p.2 ≠ ⊥ ∧ p.1 * p.2 = 𝔪},
     idealMoebius p.1.1 * (globalIdealCount K n a c p.1.2 : ℤ)

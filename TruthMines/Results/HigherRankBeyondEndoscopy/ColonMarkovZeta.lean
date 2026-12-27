@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonChildFiber
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomSatake
+public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
 
 /-!
 # Two-State `: ϖ` Markov Generating-Function Recurrence and All-Rank Formal Power Series
@@ -10,10 +10,10 @@ public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomSatake
 Aggregates the `: ϖ` child fiber counts `childFiberCard_jump_and_flat` across all finite-colength
 polynomial ideals `J ◁ R[X]` to evaluate the weighted generating series
 `S_d(e) = ∑_{m = 0}^e mk (weightedPolyIdealSum R d · m)` in `PowerSeries ℂ`, and combines this
-evaluation with `averagedOrbitalSeries_eq`, `averagedIdealSeries_eq`, and Pascal's `q`-binomial
+evaluation with `averagedReducedIdealSeries_eq`, `averagedIdealSeries_eq`, and Pascal's `q`-binomial
 recurrence `qBinom_succ_succ` to prove the exact all-rank formal power-series identity:
 
-`(∏_{j = 2}^n (1 - X^j)) * mk (averagedLocalOrbitalCoeff R n c rep) =
+`(∏_{j = 2}^n (1 - X^j)) * mk (averagedLocalReducedIdealCoeff R n c rep) =
   ↑((∏_{r = 1}^{n - 1} (1 - C(q⁻¹) X^r)) * qBinomPoly e (n - 1))`.
 -/
 
@@ -25,7 +25,7 @@ namespace TruthMines.Results.HigherRankBeyondEndoscopy
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
 
-/-! ### 1. Polynomial Lift of `qBinom` and Numerator Polynomial `localOrbitalNumPoly` -/
+/-! ### 1. Polynomial Lift of `qBinom` and Numerator Polynomial `localReducedIdealNumPoly` -/
 
 /-- The Gaussian `q`-binomial polynomial `[e + m choose m]_X ∈ ℂ[X]`. -/
 def qBinomPoly (e m : ℕ) : ℂ[X] :=
@@ -61,15 +61,15 @@ theorem qBinomPoly_succ_succ (e m : ℕ) :
   exact qBinom_succ_succ e m x
 
 /-- Numerator polynomial `(∏_{r = 1}^m (1 - q⁻¹ X^r)) * [e + m choose m]_X ∈ ℂ[X]` of the
-all-rank local zero-frequency orbital–Kloosterman generating series (with `m = n - 1`). -/
-def localOrbitalNumPoly (q e m : ℕ) : ℂ[X] :=
+all-rank local averaged reduced ideal generating series (with `m = n - 1`). -/
+def localReducedIdealNumPoly (q e m : ℕ) : ℂ[X] :=
   (∏ r ∈ Finset.Icc 1 m, (1 - Polynomial.C ((q : ℂ)⁻¹) * (Polynomial.X : ℂ[X]) ^ r)) *
     qBinomPoly e m
 
-theorem eval_localOrbitalNumPoly (q e m : ℕ) (x : ℂ) :
-    (localOrbitalNumPoly q e m).eval x =
+theorem eval_localReducedIdealNumPoly (q e m : ℕ) (x : ℂ) :
+    (localReducedIdealNumPoly q e m).eval x =
       (∏ r ∈ Finset.Icc 1 m, (1 - (q : ℂ)⁻¹ * x ^ r)) * qBinom e m x := by
-  unfold localOrbitalNumPoly
+  unfold localReducedIdealNumPoly
   rw [Polynomial.eval_mul, eval_qBinomPoly, Polynomial.eval_prod]
   congr 1
   refine Finset.prod_congr rfl fun r _ => ?_
@@ -546,7 +546,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
     (d e : ℕ) :
     ((∏ j ∈ Finset.Icc 1 d, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *
       weightedSumSeries R d e) =
-    polyToPowerSeries (localOrbitalNumPoly (residueCard R) e d) := by
+    polyToPowerSeries (localReducedIdealNumPoly (residueCard R) e d) := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
   let q := residueCard R
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
@@ -555,7 +555,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
   induction d generalizing e with
   | zero =>
     have hempty : Finset.Icc 1 0 = ∅ := by ext x; simp
-    unfold localOrbitalNumPoly
+    unfold localReducedIdealNumPoly
     rw [hempty, Finset.prod_empty, one_mul, weightedSumSeries_zero, qBinomPoly_zero_right,
       mul_one, Finset.prod_empty, map_one]
   | succ d ih =>
@@ -718,13 +718,13 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
       induction e' with
       | zero =>
         rw [hT_zero, ih 0]
-        unfold localOrbitalNumPoly
+        unfold localReducedIdealNumPoly
         dsimp only [Bd, q]
         rw [qBinomPoly_zero_left, qBinomPoly_zero_left]
       | succ e' ihe =>
         rw [hT_succ e', mul_add, ih (e' + 1), ← mul_assoc,
           mul_comm _ ((PowerSeries.X : PowerSeries ℂ) ^ (d + 1)), mul_assoc, ihe]
-        unfold localOrbitalNumPoly
+        unfold localReducedIdealNumPoly
         rw [qBinomPoly_succ_succ e' d, mul_add, map_add]
         congr 1
         have hmap_rhs :
@@ -742,7 +742,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
     rw [prod_Icc_one_succ, mul_assoc, hS_step e, ← mul_assoc,
       mul_comm _ (1 - PowerSeries.C ((q : ℂ)⁻¹) * (PowerSeries.X : PowerSeries ℂ) ^ (d + 1)),
       mul_assoc, hAd_T e]
-    unfold localOrbitalNumPoly
+    unfold localReducedIdealNumPoly
     rw [prod_Icc_one_succ]
     have hmap_bd :
         polyToPowerSeries (Bd * qBinomPoly e (d + 1)) =
@@ -763,20 +763,20 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
     ring
 
 /-- **Master All-Rank Local Formal Power-Series Identity**:
-`(∏_{j = 2}^n (1 - X^j)) * mk (averagedLocalOrbitalCoeff R n c rep) =
-  polyToPowerSeries (localOrbitalNumPoly (residueCard R) e (n - 1))`. -/
-theorem prod_mul_averagedOrbitalSeries_eq {R : Type*}
+`(∏_{j = 2}^n (1 - X^j)) * mk (averagedLocalReducedIdealCoeff R n c rep) =
+  polyToPowerSeries (localReducedIdealNumPoly (residueCard R) e (n - 1))`. -/
+theorem prod_mul_averagedReducedIdealSeries_eq {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
     ((∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *
-      PowerSeries.mk (averagedLocalOrbitalCoeff R n c rep)) =
+      PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) =
     polyToPowerSeries
-      (localOrbitalNumPoly (residueCard R)
+      (localReducedIdealNumPoly (residueCard R)
         (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) := by
-  rw [← averagedOrbitalSeries_eq n c rep hrep]
+  rw [← averagedReducedIdealSeries_eq n c rep hrep]
   calc
     (∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *
         ((1 - PowerSeries.X) * PowerSeries.mk (averagedLocalIdealCount R n c rep))
@@ -794,7 +794,7 @@ theorem prod_mul_averagedOrbitalSeries_eq {R : Type*}
           rw [mul_assoc, averagedIdealSeries_eq hn hc rep hrep]
           rfl
     _ = polyToPowerSeries
-          (localOrbitalNumPoly (residueCard R)
+          (localReducedIdealNumPoly (residueCard R)
             (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) :=
           prod_mul_weightedSumSeries_eq R (n - 1) _
 
