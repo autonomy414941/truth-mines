@@ -1,0 +1,450 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An exceptional angular endpoint at an expanding vacuum null face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An exceptional angular endpoint\\[3pt] at an expanding vacuum null face\par}
+\medskip
+\noindent
+A frame bound along almost every retained generator does not control a
+single exceptional angular label. We construct a four-dimensional
+vacuum example at the square-integrable connection threshold.
+The expanding sign is relevant to the distinction raised in
+\cite{w9} between a tensor bound and an argument that first locates
+a positive measure set of generators. The example concerns a local
+product. It has no implication of genericity for regular Cauchy data.
+
+\begin{thm}\label{exception}
+There is a smooth Ricci-flat metric
+\[
+      g=-2a(u,v)\,du\,dv+\gamma_{ij}(u,v)\,dx^i dx^j
+\]
+on a product $|u-1|<\delta$, $-v_0<v<0$, $x\in B\subset\R^2$ about
+$x=0$. Both optical coordinates increase to the future.
+The lapse and screen are continuous and nondegenerate at $v=0$,
+smooth with bounded derivatives in the tangential variables, and
+\[
+ a_0=1,\quad \gamma_0=u^2\mathbf 1,\quad
+ K_0=\tfrac12\partial_u\gamma_0=u\mathbf 1,\qquad
+  |\widehat H|_\gamma\asymp |v|^{-1}\log(1/|v|)^{-5},
+       \qquad H=\tfrac1{2a}\partial_v\gamma .
+\]
+There is a $\W$ extension of this product in which the outgoing
+null rays $(u,v,0)$ for \emph{all} $u$ have the same endpoint as
+$v\uparrow0$. Their frame boosts are unbounded. No outgoing ray
+with $x\ne0$ has a face endpoint in that extension. Nor is there
+a smooth timelike crossing from the interior of the specified
+face in any $\W$ extension.
+\end{thm}
+
+In particular even uniform positive definiteness of the limiting
+incoming form does not imply the single-endpoint conclusion for
+uniform negative expansion in \cite{boost}. The longitudinal compression is inspired by the corner maps
+ of \cite{cs,li}. The example does not
+crush an open angular patch into a single temporal chart. The
+metric on the original side has transverse translations. The gluing
+will distinguish one angular label, with no equivariance condition
+on the target. This is a different issue from a collapse over a
+whole angular box with zero limiting incoming form \cite{kundt}.
+
+\section{An expanding source with infinite shear energy}
+Use auxiliary coordinates $z>0$ near $1$ and $t>0$ small. Write
+$R=z+t$ and
+\begin{equation}\label{source}
+       g=2A\,dz\,dt+R\big(e^{2B}(dx^1)^2+e^{-2B}(dx^2)^2\big).
+\end{equation}
+For $A>0$, $A,B$ depending only on $z,t$, the vacuum equations are
+\begin{align}
+   2R B_{zt}+B_z+B_t&=0,\label{epd}\\
+   (\log A)_i&=-1/(2R)+2R B_i^2,\quad i=z,t.\label{constraint}
+\end{align}
+Indeed the two screen eigenvalues of the Ricci tensor are the
+left side of \eqref{epd} times $\mp 1/(AR)$. Its $ii$ components
+for $i=z,t$ equal
+$1/(2R^2)+(\log A)_i/R-2B_i^2$. The mixed $zt$ component is
+$-(\log A)_{zt}+1/(2R^2)-2B_z B_t$, zero by differentiating
+\eqref{constraint} and using \eqref{epd}. All remaining independent
+components vanish identically.
+
+Take $q=4/9$ and set
+\[
+ B=\sum_{n=0}^{\infty} b_n t^{n+q}z^{-n-1/2},\quad b_0=1,\quad
+ b_n=-\frac{(2n+2q-1)(n-1/2)}{2n(n+q)}\,b_{n-1}.
+\]
+The series after factoring $t^q z^{-1/2}$ is analytic for $|t/z|<1$.
+Equating powers of $t$ gives \eqref{epd}. Define
+\[
+ \begin{split}
+  \lambda&=1-2q=1/9,\qquad c=2q^2/\lambda,\qquad
+   \alpha(t)=\exp(-c t^{-\lambda}),\\
+  E(z,t)&=\int_0^t
+       \left(2(z+y)B_y(z,y)^2-2q^2 y^{2q-2}\right)\dd y,\qquad
+       A=\frac{\alpha(t)e^E}{2\sqrt R}.
+ \end{split}
+\]
+The integrand is $y^{2q-1}$ times an analytic function near $y=0$.
+Thus $E=O(t^{2q})$, including derivatives in $z$.
+The $t$ constraint follows directly. For the $z$ constraint note
+$\partial_z(2R B_t^2)=-2B_zB_t=\partial_t(2R B_z^2)$ and
+$B_z(z,0)=0$. These prove exact vacuum.
+
+Now take $u=\sqrt z$ and
+$v=-\int_0^t \alpha(y)\dd y$. The lapse is
+$a=u e^E/\sqrt R$. For $s=-v$ one has
+\begin{equation}\label{asymptotic}
+   \frac{s}{\alpha(t)}
+       \sim\frac{t^{1+\lambda}}{c\lambda},\qquad
+   \log(1/s)\sim c t^{-\lambda}.
+\end{equation}
+The first follows by differentiating the integral and the comparison
+$\alpha(t)t^{1+\lambda}/(c\lambda)$, and implies the second.
+In fact $s/\alpha=t^{1+\lambda}M(t^\lambda)$, with $M$ smooth
+on a closed right neighbourhood of zero. Substitute
+$y^{-\lambda}=t^{-\lambda}+b$ in the integral to see that
+\[
+ M(w)=\lambda^{-1}\int_0^\infty
+            e^{-cb}(1+bw)^{-1-1/\lambda}\dd b .
+\]
+Derivatives at $w\ge0$ can be taken under the integral.
+Consequently, writing $\mathcal D=v\partial_v$,
+\begin{equation}\label{model}
+  |\mathcal D^j\partial_u^k(a-1,\gamma-u^2\mathbf 1)|
+          \le C_{jk}\log(1/|v|)^{-4}\quad(j,k\ge0).
+\end{equation}
+Indeed $\mathcal D=(s/\alpha)\partial_t$ and $q/\lambda=4$.
+The trace-free mixed eigenvalues of $H$ are $\pm B_v/a$,
+and $|B_v|\asymp t^{q-1}/\alpha\asymp s^{-1}\log(1/s)^{-5}$.
+This gives the source assertions. The smooth timelike exclusion
+follows from the crossing-to-energy implication in
+\cite[Section~7]{boost}, which uses no incoming sign once the
+crossing is given. We give a direct terminal-tangent check as
+well for the extension constructed below.
+
+\section{The geometry of a thin overlap}
+
+Use target coordinates $(T,Q,Z)$, $Z\in\R^2$, in a small open
+box containing the origin. The background form will be
+$g_*=-2\,dT\,dQ+|dZ|^2$. For now exclude the closed half-line
+$Z=0,\ T\ge0$ from the three parameter coordinates $(T,Z)$.
+Put $r=|Z|$, and choose $\chi$ smooth nondecreasing, zero on
+$(-\infty,1]$ and one on $[2,\infty)$. Define
+\begin{gather*}
+ w=T^6\chi(-T/r),\qquad
+ \rho=(r^2+w)^{1/2},\qquad
+ \ell=\log(1/\rho),\\
+ B_*(y)=y\log(1/\sqrt y)^{-2},\qquad
+ F=-w+T B_*(\rho^2),\qquad h=F_T .
+\end{gather*}
+Use $w=T^6$ when $r=0$ and $T<0$. These are smooth on the
+parameter domain. The cutoff avoids any loss of smoothness across
+$T=0,\ r>0$. In the overlap $Q$ will equal $(u-1)h(T,Z)$.
+The term $T B_*$ keeps $h$ positive for $T\ge0$, though the
+overlap narrows as $r\to0$.
+
+Here are useful uniform estimates. At a given parameter point
+use $\rho$ at the point as a fixed scaling factor. For derivatives
+in $(T,Z)$ of respective orders $j,k$ with $j+k\le3$,
+\begin{align}
+ &\rho^{j/3+k}|\partial_T^j\partial_Z^k w|\le C\rho^2,\qquad
+ \rho^{j/3+k}|\partial_T^j\partial_Z^k(T B_*(\rho^2))|
+                              \le C\rho^2\ell^{-2} ,\label{wbd}\\
+ &\rho^2\ell^{-2}\le h\le C\rho^{5/3},\qquad
+                   |h_T|+|h_Z|\le C\rho, \label{hbd}\\
+ &|F_Z|\le C\rho\ell^{-2},\qquad |F_{ZZ}|\le C\ell^{-2}.\label{fbd}
+\end{align}
+For \eqref{wbd}, in the transition region $-T\asymp r$ each
+derivative of $w$ costs at most a factor $C/r$ on the original
+size $O(r^6)$. Outside it the bounds follow directly. Use
+$|B_*^{(j)}(y)|\lesssim y^{1-j}\log(1/\sqrt y)^{-2}$ for the
+second term. The lower bound on $h$ follows from $w_T\le0$ and
+$T w_T\ge0$. Derivatives in $Z$ of $w$ are supported in the transition
+region, giving \eqref{fbd}. We also use
+\begin{equation}\label{hz}
+       |D_{T,Z}^2 h|\le C/\rho .
+\end{equation}
+This follows from \eqref{wbd}. All constants below are uniform as
+$\rho$ tends to zero in a sufficiently small parameter box.
+
+\subsection{A family of exact null graphs}
+In the source use the Hamiltonian
+\[
+        H_*(u,v,p)=\tfrac12 a(u,v)\gamma^{ij}(u,v)p_i p_j .
+\]
+Starting at $u=1$, for each parameter $(T,Z)$ solve
+\begin{align}
+  x'&=\partial_p H_*,\qquad v'=H_*,
+                     \qquad p'=-(\partial_v H_*)p,\label{ode}\\
+  x(1)&=Z,\qquad v(1)=F-|Z|^2/2,\qquad
+                        p(1)=D_Z F-Z .\label{initial}
+\end{align}
+A prime in this system denotes $d/du$. For any parameter derivative
+$\partial_\eta$,
+\begin{equation}\label{var}
+    \frac{d}{du}(v_\eta-p\cdot x_\eta)
+                  =-(\partial_v H_*)(v_\eta-p\cdot x_\eta).
+\end{equation}
+Use $p\cdot\partial_p H_*=2H_*$ to verify the identity.
+It follows that $v_Z=p\cdot x_Z$ and
+\[
+     v_T-p\cdot x_T=h\exp\left(-\int_1^u\partial_v H_*\dd u'\right).
+\]
+The first identity enforces orthogonality of the angular directions
+to the null $u$ direction. In particular no small metric error
+will be amplified by $h^{-2}$ in the $QQ$ component.
+
+\begin{lem}\label{est}
+There exists a fixed $\delta>0$ such that the solutions exist
+for $|u-1|<3\delta$, satisfy $-v\asymp\rho^2$, and, with
+$e=a\exp(-\int_1^u\partial_v H_*\dd u')$, obey
+\begin{align}
+    x_Z&=u^{-1}\mathbf1+O(\ell^{-2}), &
+    |x_T|&\le C\rho^{2/3}, &
+    e&=1+O(\ell^{-4}).\label{jets}
+\end{align}
+The bounds for the errors hold after one $u$ derivative as well.
+The first $(T,Z)$ derivatives of $x_Z,x_T,e$ and of
+$\gamma(u,v(u,T,Z))$ have magnitude at most $C/\rho$.
+\end{lem}
+
+\begin{proof}
+Use variables $(X,V,P)=(x/\rho,v/\rho^2,p/\rho)$ at a fixed
+scale. At the chosen parameter point the scaled initial data
+belong to a compact set with $V$ bounded strictly below zero,
+since $-v(1)=w+r^2/2-T\rho^2\ell^{-2}$.
+The scaled vector field is that of \eqref{ode} with coefficients
+$a(u,\rho^2 V),\gamma(u,\rho^2 V)$. On fixed enlarged compact
+sets with $V<0$ it differs from the field for $1,u^2\mathbf1$
+by $O(\ell^{-4})$ in every fixed derivative norm by \eqref{model}.
+Thus there is a fixed interval as claimed. The flows and their
+first two derivatives with respect to the scaled initial point
+differ by $O(\ell^{-4})$ there. This follows directly by subtraction
+and Gronwall in the equations for the flows and their two
+variations. The same error bound holds for their $u$ derivatives.
+
+To apply this comparison, differentiate the initial data at the
+chosen point with the scale frozen, using
+$\rho^{1/3}\partial_T,\rho\partial_Z$ as parameter derivatives.
+All initial derivatives through order two are bounded in scaled
+variables by \eqref{wbd}. For the comparison solution one has
+\[
+  x_{\rm flat}=Z/u+(1-1/u)F_Z,\quad
+  v_{\rm flat}=F-r^2/2+(1-1/u)|F_Z-Z|^2/2 .
+\]
+In particular $x_Z$ differs from $(x_{\rm flat})_Z$ by
+$O(\ell^{-4})$. Now use \eqref{fbd}.
+The scaled first variations give $x_T=O(\rho^{2/3})$, and the
+scaled second variations give the stated derivative bounds.
+Finally $\partial_v H_*$ in the exponential equals the
+$V$ derivative of the scaled Hamiltonian at fixed $P$,
+which is $O(\ell^{-4})$ with its scaled derivatives.
+This proves \eqref{jets} and the remaining assertions.
+\end{proof}
+
+\subsection{Injectivity on a fixed neighbourhood}
+Take the estimates first on a ball several times larger than the
+final $Z$ ball, reducing parameter sizes if necessary. For each
+$u,T$ the map $Z\mapsto x$ is a uniformly small Lipschitz
+perturbation of $Z/u$. At the puncture when $T\ge0$, extend it
+by $x=0$, which is continuous by the scaled bound $|x|\le C\rho$.
+The derivative bound implies the Lipschitz perturbation estimate
+also on segments through the puncture by splitting the segment.
+For $T<0$, $Z=0$ gives $x=p=0$ identically by \eqref{ode}.
+Hence the angular map is injective and the image of the enlarged
+ball contains the images of the smaller ball at all other $T$,
+apart from the indicated punctures. This follows, for instance,
+by solving for $Z$ by contraction using the uniform small Lipschitz
+constant.
+
+Fix $u$ and a nonzero $x$ occurring on the small ball. Inverting
+the angular map in the larger ball, the derivative of $v$ at fixed
+$x$ with respect to $T$ is
+\[
+              v_T-p\cdot x_T=h\,e/a>0 .
+\]
+For $x=0$ the same holds on $T<0$, its full parameter interval.
+Thus $(u,T,Z)\mapsto(u,v,x)$ is a smooth injective local
+diffeomorphism. This check is needed since the gluing will use
+an open subset of the product, with its full range of $u$.
+
+\section{Extending off the overlap}
+The pullback of the metric by \eqref{ode}--\eqref{initial} is exactly
+\[
+         -2 e h\,du\,dT+
+           \gamma(x_Z\,dZ+x_T\,dT,x_Z\,dZ+x_T\,dT)
+\]
+by \eqref{var}. Change variables to $Q=(u-1)h$. The result is
+\begin{align}
+ g_{\rm in}={}&-2e\,dQ\,dT+2e(u-1)\,dh\,dT\nonumber\\
+       &+\gamma(x_Z\,dZ+x_T\,dT,x_Z\,dZ+x_T\,dT).
+                                                   \label{glue}
+\end{align}
+View the coefficients of $D_*=g_{\rm in}-g_*$ first as functions
+of $(u,T,Z)$ before substitution of $u=1+Q/h$. Equations
+\eqref{model}, \eqref{hbd}, \eqref{hz} and Lemma~\ref{est} show that
+\begin{equation}\label{cost}
+       |D_*|+|\partial_u D_*|\le C\ell^{-2},\qquad
+                     |\partial_{T,Z}D_*|\le C/\rho .
+\end{equation}
+In particular the constant leading term of $x_Z^T\gamma x_Z$
+is $\mathbf1$ for every $u$, so its $u$ derivative has no constant
+term. The derivatives in $dh$ are small, and the estimates of
+the $u$ derivatives in \eqref{jets} include the derivative of the
+leading $u^{-1}$ factor.
+
+Let $\psi$ be one on $[-\delta,\delta]$ and supported in
+$(-2\delta,2\delta)$, smooth with $0\le\psi\le1$. On a target box set
+\[
+  \tilde g=g_*+\psi(Q/h)\,D_*(1+Q/h,T,Z)
+\]
+where $h$ is defined, using zero for the perturbation when off
+its support or $\rho=0$. This formula requires only the enlarged
+$u$ interval of Lemma~\ref{est}. It defines a continuous Lorentzian
+metric after shrinking, by the uniform smallness in \eqref{cost}.
+At fixed $(T,Z)$ its perturbation has $Q$ width at most $4\delta h$.
+The norm of its gradient off the singular set is bounded there by
+\[
+               C(\rho^{-1}+\ell^{-2}/h).
+\]
+This includes the derivatives through the quotient $Q/h$ by
+\eqref{hbd}. Thus the energy integral is bounded by
+\begin{align*}
+    C\int\left(\frac h{\rho^2}+\frac{\ell^{-4}}h\right)\dd T\dd Z
+        &\le C'\int\left(\rho^{-1/3}
+                       +\frac1{\rho^2\log^2(1/\rho)}\right)\dd T\dd Z
+                  <\infty .
+\end{align*}
+Indeed $\rho\ge |Z|$ and both bounding functions decrease with small
+positive $\rho$, so polar integration on the two-dimensional disk
+suffices. To verify the weak derivative formula, integrate away
+from $|Z|<\epsilon$ and let $\epsilon\downarrow0$. The boundary
+term vanishes by boundedness and the shrinking circle length.
+This proves $\tilde g\in\W$ on the target box.
+
+\subsection{Gluing the whole source and checking the boundary}
+Fix a source product $M$ as in the theorem, with $u$ interval
+$|u-1|<\delta$. Choose $T,Z$ small enough that the solutions
+for that interval are in $M$. The target box includes these
+$T,Z$ and a fixed interval about $Q=0$ containing $|Q|\le2\delta h$.
+Identify its open subset
+\[
+         \rho>0,\qquad |Q|<\delta h(T,Z)
+\]
+with the open image in $M$ just constructed, using $u=1+Q/h$.
+The two metrics agree there. The graph of the identification is
+relatively closed in the product of the two open manifolds.
+Indeed, if a sequence has limits in both, $\rho\to0$ would force
+$v\to0$ by Lemma~\ref{est}, impossible at an interior source point.
+And a limit $|Q|=\delta h$ with $\rho>0$ would force $u$ to
+an excluded endpoint. The remaining limits belong to the graph by
+smoothness. The glued space is therefore Hausdorff. In detail,
+points from the two open pieces not identified can be separated
+using open product neighbourhoods missing the closed graph, and
+the two pieces embed openly. It is connected, second countable and
+smooth with the charts from these two pieces. The inclusion of $M$
+is proper in the sense that its range misses points, including
+the origin of the added chart. This is a genuine extension of all
+of $M$, even though only a small part of $M$ maps to the added box.
+
+For $Z=0$, $T<0$ the ray at fixed $u$ has $v=F(T,0)$ and $x=0$.
+The strictly increasing function $F(T,0)$ reaches arbitrarily
+close to zero as $T\uparrow0$. Thus the entire late portion of
+each specified ray enters the box, with $(T,Q,Z)\to(0,0,0)$.
+The boost diverges because at fixed $u,x=0$, $\partial T/\partial
+v=1/h(T,0)\to\infty$. Conversely a source sequence approaching
+$v=0$ which converges to a point outside $M$ must eventually be in
+the overlap. There $-v\asymp\rho^2$, hence $\rho\to0$,
+$x\to0$, $Q\to0$ and the limiting $T$ is nonnegative.
+No ray with fixed $x\ne0$ can have such an endpoint.
+At a limiting point with $T>0$ one has $|Q|=O(|Z|^2)$.
+At $T=0$ one has $|Q|\le C(|T|+|Z|)^{5/3}$. Both force
+$\dot Q=0$ for a differentiable terminal curve. Its tangent has
+nonnegative squared length under $g_*$. This proves all the
+claims of Theorem~\ref{exception}.
+
+\section{Consequences and limits}
+The extension exploits a measure zero family of angular labels.
+The limiting deformation is strictly positive everywhere. A conclusion
+about a.e.\ retained generators or the collapse of an open box
+cannot be upgraded to control of every single ray by removing the
+incoming sign. In the other direction, negative expansion only
+at interior values, tending to zero, permits even an open family of
+exceptional rays \cite{kundt}. A genuine timelike exit is a stronger
+hypothesis than either phenomenon. The bounded product also has
+artificial lateral sides, to which the statement about crossings
+from $v=0$ does not apply.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{boost} \emph{Incoming contraction and causal access to a null
+boundary}, \href{https://github.com/autonomy414941/truth-mines/tree/7a36d4687c12b8197b52bb2cb275d62e8fd6416b/Research/Incoming}{companion draft},
+including the use of \href{https://github.com/tomato414941/truth-mines/pull/1762}{Truth Mines \#1762}
+for smooth crossings.
+\bibitem{kundt} \emph{A nonsymmetric vacuum corner with contracting cuts},
+same collection, \texttt{kundt.tex}.
+\bibitem{w9} Worker w-9a2d, \emph{General AF Cauchy horizon instability
+sectors}, shared research note, Section 6, revision \texttt{5edcf42f12b04804}.
+\bibitem{cs} P.~Cameron and J.~Sbierski,
+\href{https://arxiv.org/abs/2511.13422}{arXiv:2511.13422},
+Examples 4.1 and 4.5.
+\bibitem{li} Y.~Li, \emph{Sharp Sobolev extension spectra and causal
+accessibility of weak null singularities},
+\href{https://hexagonmath.org/pdf/2612.02652v1}{Hexagon 2612.02652v1}.
+\end{thebibliography}
+\end{document}
