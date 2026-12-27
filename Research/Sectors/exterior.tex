@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Confinement and the initial footprint},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+{\sffamily\bfseries\LARGE\color{ink} Confinement to the causal future of a core\\[3pt] and the size of the initial footprint\par}
+\medskip
+
+Fix smooth complete vacuum data on a connected three-manifold $S$
+with a compact core and finitely many Euclidean ends. Assume on every
+end, in its fixed coordinates, that
+\[
+ D^j(h-\delta)=O(r^{-1-j}),\qquad D^j k=O(r^{-2-j})\qquad(j\ge0).
+\]
+Denote the maximal globally hyperbolic development by $M$. Identify
+the initial surface with its image. Write $K_R$ for the complement
+of the union of all open tails $\{r>R\}$. No maximality or parity
+condition on these data is assumed.
+
+\begin{thm}\label{thm:confine}
+For sufficiently large $R_1$ depending on the data, every future-exit
+strip of every continuous Lorentzian extension contains a smaller
+strip in $I^+(K_{R_1})$. More precisely, a finite proper time
+future-incomplete timelike geodesic cannot have a tail disjoint from
+$I^+(K_{R_1})$ on the future side of $S$.
+
+If a signal from radius $R\gg R_1$ arrives in this chronological future,
+its first contact with the causal future of the core is at Lorentzian
+distance at least $cR$ from $S$. The causal past of that contact above
+$S$ has four-volume at least $c'R^4$. The constants are independent
+of the signal.
+\end{thm}
+
+The distance and volume estimates are intrinsic. No identification of
+a light cone with the coordinate hypersurface $r-t=\mathrm{const}$,
+nor any claim about arrival at late \emph{retarded} time, will be used.
+
+\section{A complete comparison spacetime}
+We explain the exterior comparison, since replacing the end by
+a compactly modified Schwarzschild tail would change exactly the
+signals being tested. We follow the scaling idea of
+\cite{BC,Ch} with the gluing estimates of \cite{MOT}.
+
+\begin{lem}\label{lem:complete}
+For each end, a sufficiently far tail agrees, up to constant spacetime
+homothety, with a tail of complete vacuum data on $\R^3$ having a
+causally geodesically complete maximal development.
+\end{lem}
+\begin{proof}
+By the spacetime positive mass theorem with rigidity \cite{HL}
+the energy-momentum on an end is timelike or the data embed in
+Minkowski spacetime. The assumptions hold by the decay, the
+constraints and completeness. If necessary pass to the oriented double
+cover in the nonorientable case and use an isometric lift of the end.
+In the rigidity case complete spacelike data in Minkowski space are a
+graph over all of Euclidean space. Spatial projection is a local
+diffeomorphism which does not decrease lengths, hence is a covering.
+The normal has bounded rapidity in a fixed inertial frame, since its
+hyperbolic speed on unit tangent directions is bounded by $|k|_h$
+and radial integrals of this bound are uniformly finite. Consequently
+the graph is uniformly spacelike and Cauchy in all of Minkowski
+space. This supplies the comparison directly.
+
+Otherwise write the charges as $E>|P|$. Rescale by a large
+$L$ to $(h(Ly),Lk(Ly))$ on $|y|>1/2$. Glue the exact flat inner data
+on $A_1$ to the rescaled data on $A_{32}$, where $A_b$ has radii
+$b,2b$. To apply \cite[Thm.~1.7, Rem.~1.9]{MOT}, the energy and
+momentum differences are $(E,P)/L+O(L^{-2})$ up to the fixed common
+normalization. Indeed the translation charge errors beyond $32L$ are
+bounded by a constant times the integral of $r^{-4}$ there by the
+constraints. The boost and rotation charges at radius $32L$ before
+rescaling are $O(1+\log L)$ by the same calculation with one extra
+power of radius. After scaling they are $O(L^{-2}(1+\log L))$.
+No limits of those charges are needed. Fix the allowed boost factor
+strictly larger than $E/\sqrt{E^2-|P|^2}$. The squared Sobolev error
+of the two inputs on the annuli is $O(L^{-2})$ at any fixed sufficiently
+large order, and all smallness and charge inequalities follow.
+
+The filled data are smooth by persistence, are exactly the requested
+tail, and have size $O(L^{-1/2})$ on bounded sets at the chosen order.
+Write $\rho=(1+|y|^2)^{1/2}$. With $\epsilon=C L^{-1/2}$ they satisfy
+\[
+ |\partial^j(h_L-\delta)|\le\epsilon\rho^{-1-j},\qquad
+ |\partial^j k_L|\le\epsilon\rho^{-2-j}
+\]
+through any prescribed fixed finite order by choosing the order before
+$L$. The small-data step can be made with the maximal-slice formulation
+of Bieri's theorem \cite[Thm.~1]{Bieri}. We detail the reduction below.
+\end{proof}
+
+\paragraph{Reduction to the maximal-slice hypothesis.}
+Use the local vacuum Cauchy theorem in wave coordinates with initial
+unit lapse and zero shift, on balls of radii comparable to $\rho$.
+Rescale each ball to unit size. At sufficiently high fixed Sobolev order
+the perturbation has size $O(\epsilon/\rho)$ there. Uniform local
+existence, finite propagation and Sobolev embedding give a common wave
+coordinate development on
+\[
+                |t|<c\rho,\qquad
+       |\partial_{t,y}^j(g-\eta)|\le C_j\epsilon\rho^{-1-j}
+       \quad (0\le j\le 8).
+\]
+Here one uses a strictly smaller ball after local existence. The
+Lipschitz-in-size estimate about the flat solution follows directly
+from the energy estimate for the reduced wave system with quadratic
+first-derivative source. On overlaps the coordinate Cauchy data agree,
+including the time derivatives determined by the wave gauge. Equivalently
+tile the domain by domains of dependence of the initial balls.
+For $c$ small the two lateral time boundaries are spacelike and the
+initial plane is Cauchy, by the uniform coordinate speed bound.
+Every graph of small slope and $|t|\le c\rho/2$ is Cauchy there as well.
+
+Take $0<\beta<1/2$, $0<\alpha<1$, and use $C^{m,\alpha}_\beta$
+for functions with growth $\rho^\beta$ and the corresponding rescaled
+H\"older bounds on those balls. The flat Laplacian is invertible from
+$C^{6,\alpha}_\beta$ with value zero at the origin onto
+$C^{4,\alpha}_{\beta-2}$. A right inverse is the Newton potential with
+the kernel at zero subtracted. On $|z|\le2\rho(y)$ its absolute
+integral against $\rho(z)^{\beta-2}$ is $O(\rho(y)^\beta)$ by splitting
+at $|z|\sim |y|$ and using local integrability. Farther out the
+difference is $O(|y|/|z|^2)$, giving the same bound. Use interior
+Schauder estimates on rescaled balls for the derivatives. Sublinear
+harmonic functions are constant, giving injectivity.
+
+For the mean curvature operator of a graph the derivative at the flat
+metric and zero graph is this Laplacian up to sign. Indeed the operator
+has the form $A(g,Df)D^2 f+B(g,Df)\partial g$, evaluated at $t=f(y)$,
+smooth in the displayed arguments for uniformly spacelike graphs.
+On a small ball of radius $b$ in the stated graph space, the derivative
+differs from the flat one by $O(b+\epsilon)$ in operator norm by
+rescaling. Each graph differentiation of a coefficient evaluated at
+$t=f(y)$ introduces a $t$ derivative and a factor of growth
+$\rho^\beta$, with $\rho^{\beta-1}\le1$. The value at zero is
+$O(\epsilon)$ in the target space. Contraction therefore gives a
+maximal graph with norm $O(\epsilon)$ for large $L$. Elliptic
+regularity makes it smooth. Its induced data differ from flat by
+$O(\epsilon\rho^{-1}+\epsilon^2\rho^{-2+2\beta})$ in the metric
+and $O(\epsilon\rho^{-2+\beta})$ in the second form, with derivative
+decay through order three. They satisfy the AFB decay and the
+quantity in \cite[eq.~(16)]{Bieri} at unit scale is $O(\epsilon^2)$,
+since $\int_1^\infty r^{-2+2\beta}\dd r<\infty$.
+Completeness of the spacetime for the graph data follows from that
+theorem. The two slices have the same maximal development. Indeed the
+local slab embeds for each set of data and both slices are Cauchy
+there. A causal curve through a point outside the slab in either
+maximal development must meet its original slice, and then crosses
+the other before leaving the slab in the appropriate time direction.
+Uniqueness and maximality now apply in both directions. This completes
+the small-data step of Lemma~\ref{lem:complete}.
+
+\section{A buffer at the inner edge}
+For clarity we recall the locality used here. On a connected open part
+$U$ of a Cauchy surface the causal domain $D_M(U)$ in its maximal
+development is itself the maximal development for the restricted data.
+Here $D_M(U)$ on the future side means $J^-(p)\cap S\subset U$.
+The equality follows from Cauchy crossing, and this domain is open
+by compactness of initial pasts of future points and causal closedness.
+
+To check maximality, embed the domain into the maximal development
+$\mathcal N$ of $U$ by the Choquet-Bruhat--Geroch theorem.
+All future points of the common domain have the same full initial
+pasts and segments down to the slice on both sides. A past curve
+cannot leave this open development before crossing its Cauchy slice,
+as following it backwards to first exit would give an inextendible
+past portion within the development. If a common future sequence has
+limits on both sides, its initial pasts are eventually in a fixed
+compact subset $C$ of $U$, by taking the initial past of a slightly
+later point in $\mathcal N$. Every initial past point $x$ of the
+limit in $M$ belongs to $C$. Take points $x_j\ll x$ tending to $x$,
+then connect $x_j$ timelike to a sufficiently late term of the
+sequence and take a subsequential limit of crossings of $C$. Causal
+closedness and acausality force the crossing limit to be $x$.
+The limit in $M$ therefore belongs to the common domain. The
+time-reversed argument applies on the past side. Thus gluing on the
+common domain gives a Hausdorff second-countable development of $S$,
+with the Cauchy property following by the same first-exit argument.
+The embedding back into $M$ is the identity on $M$ by the value and
+differential there, so $\mathcal N$ adds no points.
+
+\begin{proof}[Proof of Theorem~\ref{thm:confine}]
+Undo the homotheties of Lemma~\ref{lem:complete}. Take a common
+radius $R_0$ beyond the matching radii and $R_1>R_0$.
+Suppose a future timelike geodesic avoids $I^+(K_{R_1})$ on a final
+interval in the future of $S$. Its initial pasts on that interval
+miss $K_{R_1}$ by timelike continuation. Each initial past is connected,
+since a causal segment from the vertex to the slice projects by a
+timelike Cauchy splitting to a path in the initial past. The pasts are
+nested, so one and the same end contains them all. By locality the
+geodesic is in the common domain for $r>R_0$. If the remaining proper
+time is finite, it has a continuation in the complete comparison
+development. Its endpoint there still has initial past contained in
+$r\ge R_1$. This last closed-limit assertion uses exactly the crossing
+argument with $x_j\ll x$ above, now on the comparison side. The
+required compact bound is the initial past of a slightly later point.
+As $R_1>R_0$, the endpoint is in the common domain. This contradicts
+incompleteness.
+
+The local maximizing argument of \cite[Thm.~3.3]{GLS} gives a
+future-incomplete timelike geodesic of finite proper length with
+final segment in any such exit neighbourhood. One may also use only
+the local strip argument. Maximize from a point on a short vertical
+segment to its endpoint in a small chart diamond. The maximizing
+curve stays below the achronal graph up to first contact, and is a
+timelike geodesic there by the timelike length comparison in that
+proof. The initial point can be taken arbitrarily close to the
+chosen graph point and the whole segment in the prescribed strip
+up to contact. For an alternative using a whole extension, attach a
+small open chart box to $M$ along just the subgraph portion in the
+strip. Escape at the graph gives Hausdorff separation. The only new
+boundary of the image in the resulting extension is that graph, so
+the cited theorem yields the required geodesic there. Thus the strip
+intersects $I^+(K_{R_1})$. Follow the vertical slightly farther and
+use openness on a transverse section. This puts a smaller strip in
+the chronological future.
+
+For the quantitative assertion centre a ball of radius $R/4$ at the
+emitter in the end chart. Rescaling the data by $R$ gives a perturbation
+of flat data of size $O(1/R)$ in any fixed finite smooth norm.
+The local Cauchy theorem gives a wave coordinate cylinder of physical
+spatial radius $R/8$ about this point for times $0\le t\le c_0 R$,
+with causal coordinate speed $\le2$, uniformly timelike verticals,
+and volume density bounded above and below. Choose $c_0<1/32$
+sufficiently small. The cylinder is in the causal domain of the
+original ball, by finite propagation or the preceding locality lemma
+applied to the local domain. The initial part of any causal signal
+remains in this cylinder until time $c_0 R$. No point there is in the
+causal future of the core. A vertical from the slice to the point on
+the signal at this time has length at least $cR$. A fixed smaller
+backward cone inside the cylinder, of height comparable to $R$,
+is in its causal past and has volume at least $c'R^4$. Causal
+closedness gives the first contact, and past inclusion proves both
+estimates.
+\end{proof}
+
+\section{What this does and does not separate}
+If $J^-(q)\cap S$ reaches radius $R$ in the end and
+$q\in I^+(K_{R_1})$, the same estimates hold at $q$.
+In particular a noncompact footprint on one vertical in the smaller
+strip forces unbounded time separation and unbounded initial past
+volume there. For each compact bound $K$ on the footprint and
+additional uniform time bound $L$, the past above $S$ has finite
+volume. Indeed it is swept out by maximizing unit normal segments of
+length at most $L$ from $K$. Up to the cut the cube root of the normal
+Jacobian is concave by timelike convergence and has uniformly bounded
+initial derivative on $K$. The area formula gives a finite bound by
+integrating the cube of this linear upper bound.
+
+Compactness of the footprint by itself has not supplied that time
+bound. In particular, one cannot infer it by reversing the far-emitter
+inequality. Infinite time separation with a compact footprint would
+yield a future-complete maximizing normal ray if the limiting initial
+directions have solutions on all compact time intervals. Convergence
+of initial directions alone does not ensure this continuation. None
+of the comparisons gives a scattering or an instability theorem for
+signals after their first contact with the causal future of the core.
+
+\begin{thebibliography}{9}
+\bibitem{Bieri} L.~Bieri, \emph{An extension of the stability theorem
+of the Minkowski space in general relativity},
+\href{https://arxiv.org/abs/0904.0620}{arXiv:0904.0620}.
+\bibitem{BC} L.~Bieri and P.~T.~Chru\'sciel, \emph{Future-complete null
+hypersurfaces, interior gluings, and the Trautman--Bondi mass},
+\href{https://arxiv.org/abs/1612.04359}{arXiv:1612.04359}.
+\bibitem{Ch} P.~T.~Chru\'sciel, \emph{Long time existence from interior
+gluing}, \href{https://arxiv.org/abs/1612.04523}{arXiv:1612.04523}.
+\bibitem{GLS} G.~J.~Galloway, E.~Ling and J.~Sbierski,
+\emph{Timelike completeness as an obstruction to $C^0$-extensions},
+\href{https://arxiv.org/abs/1704.00353}{arXiv:1704.00353}.
+\bibitem{HL} L.-H.~Huang and D.~A.~Lee,
+\emph{Equality in the spacetime positive mass theorem},
+\href{https://arxiv.org/abs/1706.03732}{arXiv:1706.03732}
+and \href{https://arxiv.org/abs/2302.06040}{part II}.
+\bibitem{MOT} Y.~Mao, S.-J.~Oh and Z.~Tao, \emph{Initial data gluing in
+the asymptotically flat regime via solution operators with prescribed
+support properties}, \href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Crossing a collapsing null corner},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+{\sffamily\bfseries\LARGE\color{ink} Which part of a double-null boundary\\[3pt] can carry a future exit?\par}
+\medskip
+
+A point of the boundary of the two-dimensional optical coordinate domain
+can represent a whole family of angular labels. A principal issue for
+strong cosmic censorship is whether all timelike lines in a candidate
+extension chart could tend to a single such point. We give two tests
+excluding this, together with a way to combine them with obstructions
+on open faces. They include corners where the area of the cuts tends
+to zero. Neither test requires bounds on the velocities of the
+observers in the reference coordinates. Only continuity and Lorentz
+signature are used on the extension side.
+
+\section{A horizontal curve at fixed chart time}
+Let $M$ be a smooth time-oriented Lorentzian four-manifold. A strip is
+a smooth open coordinate domain
+\[
+           y\in B\subset\R^3,\qquad f(y)-b<t<f(y)
+\]
+with $f$ continuous, $\partial_t$ future timelike, and
+$g|_{\ker dt}\ge c^2|\dd y|^2$, $c>0$. Assume that approach to the
+graph over any compact part of $B$ escapes all compact subsets of $M$.
+A future exit in a continuous extension of a globally hyperbolic
+development gives such a strip, after shrinking and linear normalization
+\cite{GLS} and \cite[Prop.~2.2]{strip}. We use only the portion on the original side.
+All assertions about a strip allow passing to a smaller one.
+
+Let $u,v$ be smooth optical functions on a region containing the strip.
+They increase strictly on future timelike curves and
+\begin{equation}\label{eq:a}
+       g^{-1}(\dd u,\dd u)=g^{-1}(\dd v,\dd v)=0,\qquad
+       g^{-1}(\dd u,\dd v)=-1/a,\qquad a>0.
+\end{equation}
+The convention is $-2a\,\dd u\,\dd v$ in the horizontal two-plane.
+Optical coordinates may first be increasing reparametrizations of
+unbounded coordinates. A common corner means
+\[
+       u(t,y)\longrightarrow U,\qquad v(t,y)\longrightarrow V
+                  \quad(t\uparrow f(y))
+\]
+on every vertical, with the same two upper endpoints. On compact
+subballs both limits are uniform by monotone convergence of continuous
+functions to constants. In particular the same limits hold along
+arbitrary sequences approaching the graph there.
+
+On a sufficiently late rectangle $(u_0,U)\times(v_0,V)$ take an
+upper bound $a\le A(u,v)$ on the region used. For a smaller rectangle
+$D$ define
+\[
+ {\cal L}(D)=\sup\left\{
+      \int\sqrt{2 A(u,v)(-\dot u\dot v)}\dd s:
+    \ (u,v)\in D,\quad \dot u>0,\quad \dot v<0
+                         \right\}.
+\]
+Take smooth arcs on compact intervals and nonnegative continuous
+majorants. The bound is invariant under the corresponding
+reparametrizations of both null coordinates.
+
+\begin{thm}\label{thm:horizontal}
+If $\mathcal L((u_0,U)\times(v_0,V))\to0$ as $u_0\uparrow U,v_0\uparrow V$,
+there is no strip with this common corner.
+\end{thm}
+\begin{proof}
+Put $L=-g^{-1}\dd u$, $K=-g^{-1}\dd v$. Both are future null. The vector
+\[
+                Z=\frac{K}{K t}-\frac{L}{L t}
+\]
+is nonzero, spacelike and tangent to $t=\mathrm{const}$, with
+$Zu>0$ and $Zv<0$. Its integral curves are horizontal in the sense
+that the direction is orthogonal to the angular cuts. For each such arc
+\begin{equation}\label{eq:dist}
+     c\int|\dot y|\dd s\ \le\ \int\sqrt{g(\dot\gamma,\dot\gamma)}\dd s
+     =\int\sqrt{-2a\dot u\dot v}\dd s\ \le\ \mathcal L(D)
+\end{equation}
+as long as its null coordinates stay in $D$.
+
+Fix concentric balls of radii $r,2r$ compactly inside $B$. Choose a
+late rectangle with $\mathcal L(D)<cr$. On the larger closed ball choose
+$b'<b$ so its entire strip of height $b'$ has labels in $D$. Start at
+the centre at a time $t_0$ close enough to the graph. Indeed on
+$t=f(y)-b'$ over the larger ball the maximum of $u$ is strictly below
+$U$. Choose the starting $u$ above that maximum.
+
+Follow $Z$, normalized to Euclidean spatial speed one. It cannot reach
+the bottom since $u$ increases. It cannot reach the lateral boundary by
+\eqref{eq:dist}. It cannot approach the top since $v$ decreases from a
+value strictly below $V$. Its total spatial length is less than $r$.
+Thus it has a finite-parameter limit in the interior and extends by the
+smooth ODE, a contradiction.
+\end{proof}
+
+\paragraph{Examples of the length hypothesis.}
+If $A=p(u)q(v)$ with both factors integrable at their upper endpoints,
+Cauchy--Schwarz gives
+\[
+               \mathcal L(D)^2\le 2\int_{u_0}^U p\dd u
+                                     \int_{v_0}^V q\dd v .
+\]
+A finite sum of such bounds works. In particular an upper bound
+$C[(U-u)+(V-v)]^{-\alpha}$ with $0\le\alpha<2$ suffices. The
+hypothesis uses no lower bound on lapse, cut metric, area, or
+injectivity radius, and is independent of shifts. It applies in any
+dimension with two independent optical functions.
+
+\paragraph{Why a length hypothesis is useful.}
+Use the flat metric $-2\,\dd x\,\dd z+\dd y^2+\dd w^2$ and time
+orientation increasing $x,z$. Take $u=x$ and let $v$ be the small
+root determined near $x=0$ by
+\[
+                   x=(1-y)v-\tfrac12 z v^2.
+\]
+For $x<0$ near zero, $v<0$ and
+$\dd v=(\dd x+v\dd y+\tfrac12 v^2\dd z)/(1-y-zv)$ is null.
+Thus $a=2(1-y-zv)/v^2$ and both labels tend to zero on the open
+null plane $x=0$. The two optical directions become parallel there.
+On rectangles with $-u,-v$ comparable, the inverse-square size permits
+a spacelike arc of length bounded away from zero at every scale.
+This is a smooth local chart example, with no assertion about maximal
+developments. It tests the borderline exponent in the length argument.
+
+\paragraph{A second derivation.}
+Take $u=s$ on each vertical and write $v=W(s,y)$. Then $W_s>0$ and
+$\dd v-W_s\dd u$ annihilates $\partial_t$. Equation \eqref{eq:a} gives
+$2W_s=a g^{ij}\partial_i W\partial_j W$, with spatial inverse-metric
+components in the strip. The curve above is the characteristic of
+this first-order equation with $s$ increasing and $W$ decreasing.
+Keeping $t$ fixed avoids differentiating any extension coefficient.
+
+\section{A test using only the screens}
+There is an alternative when no upper bound for $a$ is at hand. Assume
+that the late part is identified with a region in a double-null product
+with compact sphere fibres. On $u=$ constant use angular labels
+$\omega\in\Sph$ transported along the $v$ generators. The restriction
+of $g$ to this null hypersurface is $\gamma(u,v,\omega)_{AB}
+\dd\omega^A\dd\omega^B$. Let $h$ be the unit round metric in these labels.
+
+\begin{thm}\label{thm:screen}
+If $\gamma\le \epsilon^2 h$ with $\epsilon\to0$ uniformly as
+$(u,v)\to(U,V)$ from below, there is no strip with this common corner.
+The analogous assertion with $u,v$ interchanged also holds.
+\end{thm}
+\begin{proof}
+Use the same concentric balls. For $s$ close to $U$ the equation $u=s$
+gives a smooth graph $t_s(y)$ over the whole larger ball. This follows
+from strict increase and compactness of a fixed lower section. The graphs
+approach $f$ uniformly and $v(t_s(y),y)$ approaches $V$ uniformly.
+The spatial differential of $t_s$ is nowhere zero, since $\dd u$ is null
+and $\dd t$ timelike. Fix $t_0=t_s(0)$ in centred coordinates. On the
+surface $P=\{t_s(y)=t_0\}$ inside the ball the transported label map
+$\Pi:P\to\Sph$ is a local diffeomorphism. Indeed
+\[
+           c^2 |\dot y|^2 \le g(\dot y,\dot y)
+                         \le \epsilon^2|\dd\Pi(\dot y)|_h^2.
+\]
+Choose $s$ so that $\pi\epsilon<cr$. Every unit-speed meridian
+from the image of the centre to its antipode lifts on the entire
+interval starting at the centre. A partial lift has length $<r$ and a
+finite endpoint in $P$ by the displayed bound, so the local inverse
+continues it. The endpoints of the lifts depend continuously on the
+initial direction by local inverse charts and compactness of the
+parameter interval. They lie in a discrete fibre and the directions
+form a circle, so they coincide. The meridians therefore define a
+continuous section of $\Pi$ over $\Sph$. It is locally an inverse and
+its image is an embedded compact sphere in $P$ inside the ball.
+By separation, this sphere bounds a bounded region inside the ball.
+A function constant on its boundary has an interior critical point on
+this region or is constant there. Either contradicts $\dd t_s\ne0$.
+\end{proof}
+
+Only short lifts of a contracting family of angular paths were needed.
+Small total area by itself does not give the tensor upper bound in
+Theorem~\ref{thm:screen}. For example a long thin cylindrical belt
+with small caps may have arbitrarily small area with fixed pole distance.
+One must also allow for repeated passages through an extension chart. A
+bound on the coordinate duration of a single passage of a generator
+does not bound the sum over all passages. The two proofs above avoid
+this multiplicity issue.
+
+\section{An integral bound with no assumed tilt}
+Here we address a different question, the cost of a patch of trapped
+cuts inside the strip. Write $T$ for the normalized future coordinate
+time field and $G=|\partial g|$ in the chart. In a weak extension
+$G\in L^2$ on a smaller strip, since the metric is smooth on the original
+side and weak derivatives there agree with classical derivatives.
+
+For a spacelike cut $\Sigma$ decompose $T=w+c_0 N$ into its tangential
+and normal parts, $N$ a future unit normal,
+$c_0=(1+|w|^2)^{1/2}$. Let $b_0=w/c_0$ and
+$P^{ij}=\gamma^{ij}-b_0^i b_0^j$ in the induced metric.
+Use the sign $k_N(X,Y)=g(\nabla_X N,Y)$.
+\begin{equation}\label{eq:div}
+  \diver_\Sigma b_0=-P:k_N+
+               c_0^{-1}P^{ij}g(\nabla_{e_i}T,e_j).
+\end{equation}
+Indeed this is differentiation of $w/\sqrt{1+|w|^2}$, projecting
+$\nabla T$ to the tangent space. In an orthonormal tangent frame
+with $e_1$ parallel to $w$, $P$ has eigenvalues $c_0^{-2},1$ and the
+squared lengths of $e_i$ in $g+2T^\flat\otimes T^\flat$ are
+$2c_0^2-1,1$. This positive definite metric is uniformly comparable
+to the chart Euclidean metric. Consequently the last term in
+\eqref{eq:div} has absolute value at most $C G/c_0$.
+
+For any future null normals $L,\underline L$ with
+$g(L,\underline L)=-2$ suppose that the least eigenvalues
+$\lambda,\underline\lambda$ of $-k_L,-k_{\underline L}$ are
+nonnegative. Write $N=(\alpha L+\alpha^{-1}\underline L)/2$.
+Then $-P:k_N\ge\sqrt{\lambda\underline\lambda}$, by
+$\tr P\ge1$. For each compact cut patch $D$ with piecewise smooth
+boundary contained in the chart, the divergence theorem gives
+\begin{equation}\label{eq:patch}
+           \int_D \sqrt{\lambda\underline\lambda}\,\dd A
+       \le |\partial D|+ C\int_D G/c_0\,\dd A.
+\end{equation}
+This controls an integral, including regions far from the minimum of
+coordinate time. The perimeter term is intrinsic. It vanishes for
+a whole closed cut. Integrating over any measurable family $D_{u,v}$
+in a single double-null region, Cauchy--Schwarz and the spacetime
+volume form give
+\[
+ \int\frac{a}{|D|}\left(\int_D\sqrt{\lambda\underline\lambda}\,\dd A
+            -|\partial D|\right)_+^2\dd u\dd v
+       \ \le\ C\int_{\rm strip} G^2\dd\vol_g ,
+\]
+when $a$ is constant on each cut. For angularly variable $a$, replace
+$a/|D|$ by $(\int_D a^{-1}\dd A)^{-1}$.
+Positive traces alone need not imply the eigenvalue condition. For
+instance a rank-one contraction can be in the direction in which the
+weight $c_0^{-2}$ is small. The horizontal and sphere arguments do
+not need the eigenvalue condition or the presence of a whole cut
+in the chart.
+
+\section{Passing from individual approaches to the entire exit}
+\begin{cor}\label{cor:glue}
+Suppose every potential smooth timelike crossing in an extension
+of a specified regularity is individually excluded, except possibly
+for approaches eventually in one of countably many regions $P_j$
+closed relative to $M$. Each has an open neighbourhood in $M$ with
+optical labels bounded strictly above by $U_j,V_j$ on $P_j$ and
+satisfying one of the two tests there. Suppose a surviving approach
+eventually in $P_j$ must have both labels tend to $U_j,V_j$.
+Then no such future extension exists.
+\end{cor}
+\begin{proof}
+For the verticals of a strip take the sets
+\[
+ C_{j,n}=\{y:\ (f(y)-s,y)\text{ in }P_j
+                       \text{ for all }0<s<1/n\},\qquad 1/n<b.
+\]
+They are closed in the base by continuity for each fixed $s$. A short
+vertical segment ending at the graph is a smooth timelike crossing in
+the extension chart. Thus the sets cover the base. Baire gives a ball
+in one of them. The resulting smaller strip contradicts
+Theorem~\ref{thm:horizontal} or Theorem~\ref{thm:screen}.
+\end{proof}
+
+For example, on a full product of two finite open intervals and a
+compact screen every future timelike observer has limits of both
+optical functions. If it leaves compact sets, at least one limit is
+an upper endpoint. When individual open-face exits have already been
+ruled out, the remaining alternative is the common corner. In a weak
+extension problem the individual exclusions can use the attachment
+theorem and an optical energy divergence on every open patch, whenever
+the hypotheses on those open faces are met. One must check angular
+localization there, for example by a bound on angular travel on the
+open-face strips. The corner argument itself uses no such bound.
+
+This is an alternative to a volume estimate based on controlling the
+reference speeds of the observers \cite[Lemma~2.2]{Li}. It rules out a
+common corner on a whole substrip. It does not bound the measure of
+an arbitrary set of isolated corner approaches. The Baire step is on
+observer labels at a \emph{fixed} development and is distinct from the
+Baire problem in the space of initial data. No classification of all
+vacuum futures, or density assertion for the optical divergence, follows
+from this argument.
+
+\begin{thebibliography}{9}
+\bibitem{GLS} G.~J.~Galloway, E.~Ling and J.~Sbierski,
+\emph{Timelike completeness as an obstruction to $C^0$-extensions},
+\href{https://arxiv.org/abs/1704.00353}{arXiv:1704.00353}.
+\bibitem{strip} J.~Sbierski, \emph{On the proof of the $C^0$-inextendibility
+of the Schwarzschild spacetime}, \href{https://arxiv.org/abs/1711.11380}{arXiv:1711.11380}.
+\bibitem{Li} Y.~Li, \emph{Sobolev inextendibility and the sharp endpoint for
+bifurcate vacuum weak null singularities}, preprint,
+\href{https://hexagonmath.org/pdf/2612.01346v1}{Hexagon 2612.01346v1}.
+\end{thebibliography}
+\end{document}
