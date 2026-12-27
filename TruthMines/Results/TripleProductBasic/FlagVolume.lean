@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.TripleProductBasic.FlagOrbit
 public import TruthMines.Results.TripleProductBasic.Torus
+public import TruthMines.Results.TripleProductBasic.OrbitVolume
 
 /-!
 # Weil volume and the arithmetic density
@@ -32,28 +33,6 @@ open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.CompactOpenWeil
 
 variable (v)
-
-private lemma orbit_volume (m : B → ℤ) :
-    leftUnipotentQuotientMeasure 3 v (iwasawaQuotientOrbit v m) =
-      ENNReal.ofReal ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) := by
-  let a := iwasawaDiagonal v m
-  have hP : Measurable (fun k : FinitePlaceGL 3 v => leftUnipotentProjection v (a * k)) :=
-    (measurable_inverseCoset (Gn.N 3 (LocalField v))).comp (measurable_const_mul a)
-  have he := congrArg (fun μ : Measure (LeftUnipotentQuotient 3 v) => μ Set.univ)
-    (leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit_map_mul v a)
-  rw [Measure.restrict_apply_univ,Measure.smul_apply,Measure.map_apply hP MeasurableSet.univ,
-    Set.preimage_univ,Measure.restrict_apply_univ,finitePlaceSphericalHaar_unitMass,
-    smul_eq_mul,mul_one,finitePlaceUnipotentHaar_diagonalStabilizer_inv_eq_zpow] at he
-  exact he
-
-private lemma orbit_sigma : SigmaFinite (leftUnipotentQuotientMeasure 3 v) := by
-  apply Measure.sigmaFinite_of_countable
-    (Set.countable_range (iwasawaQuotientOrbit (n := 3) v))
-  · rintro _ ⟨m,rfl⟩
-    rw [orbit_volume]
-    exact ENNReal.ofReal_lt_top
-  · rw [Set.sUnion_range]
-    exact (iwasawaQuotientOrbit_partition v).2
 
 @[expose] public def mass (m : Exponents) : ℝ :=
   ∏ i, (v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum (m i))

@@ -34,8 +34,8 @@ average has constant one beyond a universal residue threshold.
 All supported points have frames, and all such frames satisfy
 the estimate. The section respects every symmetry of its weights.
 The physical character uses χ. The dual Whittaker and Fourier
-characters use the opposite scale. For any representatives of the flag quotient the integral gives
-the exact Euler product, with absolute convergence before
+characters use the opposite scale. For any representatives of the flag
+quotient the integral gives the exact Euler product, with absolute convergence before
 oscillation on the smaller cone. Set a and b identically one for
 the complete product, or both zero for the pure degree-27 factor. -/
 def spherical_triple_product_basic_section : Prop :=

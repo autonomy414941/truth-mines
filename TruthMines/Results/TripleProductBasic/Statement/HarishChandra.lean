@@ -47,17 +47,6 @@ def xi (x : Base) (y : Triple v) : ℝ :=
   Real.sqrt (rootQ v ^ (∑ i, (2 * (x.T i : ℤ) + 5 * x.a i + 7 * x.b i)) *
     ∏ i, xiTwo v (lowerMatrix v ((x.b i : ℤ) - x.a i) (y i)))
 
-def sigma (x : Base) : ℝ :=
-  1 + x.mass * Real.log (v.asIdeal.absNorm : ℝ)
-
-/-- Rapid decay on the integral frame after reinserting the physical
-Plücker density. The constant becomes one at a threshold independent
-of the place, the field and all six auxiliary weights. -/
-def rapid (cutoff : ℕ → ℝ) (f : Section v) : Prop :=
-  ∀ D : ℕ, ∃ C : ℝ, 0 < C ∧ (cutoff D ≤ rootQ v → C = 1) ∧
-    ∀ x w y d, rootQ v ^ (-(∑ i, (x.κ i : ℤ))) * ‖f x w y d‖ * sigma v x ^ D ≤
-      C * xi v x y
-
 end HC
 
 end TruthMines.Results.TripleProductBasic

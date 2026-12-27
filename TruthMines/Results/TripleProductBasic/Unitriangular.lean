@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductBasic.Statement.Bundle
+public import TruthMines.Results.TripleProductBasic.BundleConditions
 
 /-!
 # Simple-root coordinates and lower-row translations

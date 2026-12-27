@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.TripleProductBasic.Average
-public import TruthMines.Results.TripleProductBasic.Statement.Convergence
+public import TruthMines.Results.TripleProductBasic.ChartFormulas
 
 /-!
 # The two changes of angular and additive variables

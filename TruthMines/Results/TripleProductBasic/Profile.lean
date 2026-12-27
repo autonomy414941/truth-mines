@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.TripleProductBasic.Band
 public import TruthMines.Results.TripleProductBasic.Anchors
-public import TruthMines.Results.TripleProductBasic.Statement.Integral
+public import TruthMines.Results.TripleProductBasic.ChartFormulas
 
 /-!
 # Physical summands

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductBasic.Statement.HarishChandra
+public import TruthMines.Results.TripleProductBasic.LogBound
 public import TruthMines.Results.TripleProductBasic.DiagonalAction
 import Mathlib.Tactic.FinCases
 

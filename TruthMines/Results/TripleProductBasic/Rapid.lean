@@ -32,7 +32,7 @@ open IsUltrametricDist
 
 namespace HC
 
-private lemma origin {x : Base} (hx : x.mass = 0) (hi : x.integral) :
+public lemma zero_mass {x : Base} (hx : x.mass = 0) (hi : x.integral) :
     x = ⟨0,0,0,0⟩ := by
   have hz (i : B) : x.κ i + x.T i ≤ 0 :=
     (single_le_sum (f := fun j => x.κ j + x.T j) (fun _ _ => Nat.zero_le _) (mem_univ i)).trans
@@ -60,7 +60,7 @@ private lemma zero_order {f : Section v} (hs : standard v f) (D : ℕ) {C : ℝ}
     (hy : ∀ i, ‖y i * power v (x.b i)‖ ≤ 1) :
     rootQ v ^ (-(∑ i, (x.κ i : ℤ))) * ‖f x w y d‖ * sigma v x ^ D ≤ C * xi v x y := by
   have ht := lower (x := x) (y := y) hy
-  have he := origin hx hi
+  have he := zero_mass hx hi
   have hk : ∑ i, (x.κ i : ℤ) = 0 := by simp [he]
   have h₁ (i : B) : ‖y i‖ ≤ 1 := by simpa [he,power] using hy i
   have hw (i : B) : width v x y i = 0 := by

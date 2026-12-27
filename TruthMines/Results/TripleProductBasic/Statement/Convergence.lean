@@ -29,13 +29,6 @@ def volume : Measure (Domain v) :=
 def onChart (f : Section v) (x : Base) (z : Domain v) : ℂ :=
   f x z.1 z.2.1 z.2.2
 
-def fiberNorm (f : Section v) (x : Base) : ℝ :=
-  ∫ z, ‖onChart v f x z‖ ∂volume v
-
-/-- Absolute integrals, without using oscillatory cancellation. -/
-def absolute (f : Section v) (P : Parameters) (α : Satake) (W : Functions v) : Prop :=
-  Summable (fun t : Base × ℤ => ‖weight v P α W t.1 t.2‖ * fiberNorm v f t.1)
-
 /-- A quantitative sufficient cone. The common slack θ can approach
 one from below. With R fixed the conditions on the four arguments
 are open, since u is determined by the first equation. -/

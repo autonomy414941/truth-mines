@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductBasic.Statement.HarishChandra
+public import TruthMines.Results.TripleProductBasic.LogBound
 
 /-!
 # Uniformity with respect to the residue field

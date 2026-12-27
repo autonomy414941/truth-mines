@@ -38,14 +38,6 @@ def integral : Prop := ∀ i, 2 * x.a i + x.b i ≤ x.T i
 
 def mass := ∑ i, (x.κ i + x.T i)
 
-/-- The remaining simple-root inequality for the Whittaker support. -/
-def dominant (p : ℤ) : Prop := ∀ i, (x.b i : ℤ) - x.a i ≤ p + x.κ i
-
-/-- Multiply by the inverse central character of the auxiliary torus,
-then reverse and negate the GL₃ weight (T−a−b, a, b−p−κ). -/
-def highest (p : ℤ) (i : B) : B → ℕ :=
-  ![((x.T i : ℤ) + p + x.κ i - x.b i).toNat, x.T i - x.a i, x.a i + x.b i]
-
 end Base
 
 end TruthMines.Results.TripleProductBasic

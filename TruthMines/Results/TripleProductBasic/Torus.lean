@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.TripleProductBasic.Complement
 public import TruthMines.Results.TripleProductBasic.LocalOrder
-public import TruthMines.Results.TripleProductBasic.Statement.Integral
+public import TruthMines.Results.TripleProductBasic.ChartFormulas
 
 /-!
 # The actual GL₃ modulus and the inverse central character

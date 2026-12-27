@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.TripleProductBasic.Axis
-public import TruthMines.Results.TripleProductBasic.Statement.Indices
+public import TruthMines.Results.TripleProductBasic.Shapes
 
 /-!
 # Changing just the leading tensor cell
