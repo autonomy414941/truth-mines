@@ -56,6 +56,16 @@ def groupFormula (P : Parameters) (W : Functions v) (A : Weights) (b : Physical 
     Integrable (onGroup v H) (density v) ∧
     (∫ c, onGroup v H c ∂density v) = P.euler (rootQ v) A * ∏ i, W i 1)
 
+variable {v}
+
+/-- Prescribed period on normalized inputs. Neither the norm nor any
+condition in chart coordinates is part of this test. -/
+def realizes (χ : Scale v) (A : Weights) (b : Physical v) : Prop :=
+  ∀ (α : Satake) (W : Functions v), unramified v (opposite v χ) α W → (∀ i, W i 1 = 1) →
+    ∀ P : Parameters, (∀ i j, P.D i j = (α i j : ℂ)⁻¹) → P.integralCone (rootQ v) →
+      Integrable (onGroup v (period v P W b)) (Fourier.density v) ∧
+      (∫ c, onGroup v (period v P W b) c ∂Fourier.density v) = P.euler (rootQ v) A
+
 end Fourier
 
 end TruthMines.Results.TripleProductBasic

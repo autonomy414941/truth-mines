@@ -26,14 +26,15 @@ structure Parameters where
   Y : B → ℂ
   D : Roots
 
-/-- Independent weights on the six auxiliary Euler factors.
-The choice of six ones gives the basic section. Six zeros leave
-only the tensor-product factor. -/
+/-- Multipliers in the Euler product. The basic section has all six
+multipliers equal to one. -/
 structure Weights where
   standard : B → ℂ
   rankin : B → ℂ
   small : ∀ i, ‖standard i‖ ≤ 1
   bounded : ∀ i, ‖rankin i‖ ≤ 1
+
+def unitWeights : Weights := ⟨fun _ => 1,fun _ => 1,fun _ => by simp,fun _ => by simp⟩
 
 namespace Parameters
 
@@ -44,7 +45,7 @@ def Z (S : ℂ) (i : B) : ℂ :=
 
 def exterior (i a : B) : ℂ := ∏ b ∈ Finset.univ.erase a, P.D i b
 
-/-- A cone of absolute convergence, allowing arbitrary repeated
+/-- A cone of convergence for the reduced series, allowing arbitrary repeated
 Satake roots. Here S is the positive square root of the residue
 cardinality. -/
 def cone (S : ℂ) : Prop :=

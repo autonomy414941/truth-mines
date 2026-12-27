@@ -4,7 +4,7 @@ module
 public import TruthMines.Results.TripleProductBasic.Statement.Local
 
 /-!
-# Spherical chart conditions and an explicit decay estimate
+# Spherical chart conditions and the spherical gauge
 
 In the row frame cᵢ = π^κᵢ wᵢ. The compact ambiguity acts by units,
 by the three upper unipotents, and by changes of representative of
@@ -50,11 +50,5 @@ def width (x : Base) (y : Triple v) (i : B) : ℕ :=
 and Lemma 4.2, including the inverse Plücker density. -/
 def gauge (x : Base) (y : Triple v) : ℤ :=
   x.mass + ∑ i, (2 * (x.a i : ℤ) + 4 * x.b i - width v x y i)
-
-/-- A uniform exponential saving off the integral open orbit. -/
-def decay (f : Section v) : Prop :=
-  ∀ x w y d, 0 < x.mass →
-    ‖f x w y d‖ ≤ 216 * (1 + (x.mass : ℝ)) ^ 45 *
-      rootQ v ^ (gauge v x y - ((x.mass / 160 + 1 : ℕ) : ℤ))
 
 end TruthMines.Results.TripleProductBasic

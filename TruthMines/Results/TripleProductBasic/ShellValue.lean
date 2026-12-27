@@ -30,7 +30,7 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (balanced v) A) F) (hw : unramified v χ α W)
 
 namespace Lifts
 
@@ -56,22 +56,22 @@ include h hw hL
 
 public lemma shell :
     Integrable (fun b => ∫ a, kernel v χ F P α W t (L b) a ∂localMeasures v) (flagHaar v) ∧
-    HasSum (fun l => zeta v χ (average (basic v) A) P α W (t.point l,t.p))
+    HasSum (fun l => zeta v χ (average (balanced v) A) P α W (t.point l,t.p))
       (shellIntegral v id L (kernel v χ F P α W) t) := by
   obtain ⟨hi,hs⟩ := t.integrate hL
     (fun g => ∫ a, kernel v χ F P α W t g a ∂localMeasures v)
-    (fun l => prefactor P α W (t.point l) t.p * orbital v χ (average (basic v) A) (t.point l) t.p)
+    (fun l => prefactor P α W (t.point l) t.p * orbital v χ (average (balanced v) A) (t.point l) t.p)
     (fun l => h.inner hw P (t.point l) t.p) (h.window P α W t id rfl)
   simp only [Complex.real_smul,← mul_assoc,mass_prefactor] at hs
   exact ⟨hi,hs⟩
 
 public lemma shell_norm :
     Integrable (fun b => ∫ a, ‖kernel v χ F P α W t (L b) a‖ ∂localMeasures v) (flagHaar v) ∧
-    HasSum (fun l => ‖weight v P α W (t.point l) t.p‖ * fiberNorm v (average (basic v) A) (t.point l))
+    HasSum (fun l => ‖weight v P α W (t.point l) t.p‖ * fiberNorm v (average (balanced v) A) (t.point l))
       (shellIntegral v norm L (kernel v χ F P α W) t) := by
   obtain ⟨hi,hs⟩ := t.integrate hL
     (fun g => ∫ a, ‖kernel v χ F P α W t g a‖ ∂localMeasures v)
-    (fun l => ‖prefactor P α W (t.point l) t.p‖ * fiberNorm v (average (basic v) A) (t.point l))
+    (fun l => ‖prefactor P α W (t.point l) t.p‖ * fiberNorm v (average (balanced v) A) (t.point l))
     (fun l => h.inner_norm hw P (t.point l) t.p) (h.window P α W t norm (norm_zero))
   have he (x : Base) : mass v x.diagonal * ‖prefactor P α W x t.p‖ = ‖weight v P α W x t.p‖ := by
     rw [← mass_prefactor,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg

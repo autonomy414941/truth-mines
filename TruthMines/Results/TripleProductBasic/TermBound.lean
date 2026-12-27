@@ -33,8 +33,8 @@ namespace Fourier
   (lengthBound n ^ 3 : ℕ) • unitCost v n
 
 public lemma cost_zero : 1 ≤ cellCost v 0 := by
-  have hn : 1 ≤ lengthBound 0 := by unfold lengthBound; omega
-  have hf : 1 ≤ factor 0 := one_le_mul_of_one_le_of_one_le (by norm_num)
+  have hn : 1 ≤ lengthBound 0 := by rw [length_eq]; omega
+  have hf : 1 ≤ factor 0 := one_le_mul_of_one_le_of_one_le constant_one
     (one_le_pow₀ (by exact_mod_cast hn))
   rw [cellCost,unitCost,Nat.cast_zero,neg_zero,Q_zero,mul_one,nsmul_eq_mul]
   exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast (one_le_pow₀ hn (n := 3)))

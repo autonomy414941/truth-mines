@@ -50,12 +50,6 @@ public lemma period_series (hb : Extends F b) (hl : Lifts (opposite v χ) f F)
   intro t
   exact (cell_eval hf.support hf.regular hf.radial hw (smaller_cone v hc) t.1 t.2).symm
 
-@[expose] public def realizes (χ : Scale v) (A : Weights) (b : Physical v) : Prop :=
-  ∀ (α : Satake) (W : Functions v), unramified v (opposite v χ) α W → (∀ i, W i 1 = 1) →
-    ∀ P : Parameters, (∀ i j, P.D i j = (α i j : ℂ)⁻¹) → P.integralCone (rootQ v) →
-      Integrable (onGroup v (period v P W b)) (Fourier.density v) ∧
-      (∫ c, onGroup v (period v P W b) c ∂Fourier.density v) = P.euler (rootQ v) A
-
 public lemma equal_tests (hb : Extends F b) (hl : Lifts (opposite v χ) f F)
     (hf : Admissible f) (hr : realizes χ A b) (hb' : Extends G b')
     (hl' : Lifts (opposite v χ) g G) (hg : Admissible g) (hr' : realizes χ A b') :

@@ -52,11 +52,9 @@ tensor cube, in the tensor basis of the statement. -/
 def exchange (s : Equiv.Perm B) (p : Ambient v) : Ambient v :=
   (p.1 ∘ s,fun a => p.2 (a ∘ s.symm))
 
-/-- Full S₃ symmetry for uniform auxiliary weights. More generally
-every permutation preserving the two sets of weights acts. -/
-def symmetric (A : Weights) (b : Physical v) : Prop :=
-  ∀ s : Equiv.Perm B, A.standard ∘ s = A.standard → A.rankin ∘ s = A.rankin →
-    ∀ p g, b (exchange v s p) (g ∘ s) = b p g
+/-- Permutations of the three tensor axes act with their rows. -/
+def symmetric (b : Physical v) : Prop :=
+  ∀ s : Equiv.Perm B, ∀ p g, b (exchange v s p) (g ∘ s) = b p g
 
 def covered (b : Physical v) : Prop :=
   ∀ p g, b p g ≠ 0 → ∃ e : Frame v, p = e.point v ∧ g = e.matrices v

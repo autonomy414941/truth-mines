@@ -30,7 +30,7 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (balanced v) A) F) (hw : unramified v χ α W)
 
 private def regroup : Shell × Shell.Pair ≃ Base × ℤ where
   toFun r := (r.1.point r.2,r.1.p)

@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Results.TripleProductBasic.Projected
 public import TruthMines.Results.TripleProductBasic.PermuteMeasure
 public import TruthMines.Results.TripleProductBasic.Slice
 
@@ -60,14 +61,14 @@ private lemma wave_value {f : Section v} (hi : Integrable (wave χ x p f) (local
     0 hi (fun _ => by rw [add_zero]; rfl)
 
 public lemma average_orbital :
-    orbital v χ (average (basic v) A) x p =
-      (6 : ℂ)⁻¹ * ∑ s : Perm, orbital v χ (basic v (A.permute s)) (x.permute s) p := by
-  let g (s : Perm) := pull s (basic v (A.permute s))
+    orbital v χ (average (balanced v) A) x p =
+      (6 : ℂ)⁻¹ * ∑ s : Perm, orbital v χ (balanced v (A.permute s)) (x.permute s) p := by
+  let g (s : Perm) := pull s (balanced v (A.permute s))
   have hi (s : Perm) : Integrable (wave χ x p (g s)) (localMeasures v) :=
-    wave_integrable χ x p (pull_supported s (basic_support v _)) (pull_smooth s (basic_smooth v _))
-  have ha := wave_integrable χ x p (average_supported A (basic_support v))
-    (average_smooth A (basic_smooth v))
-  have he (a : Variables v) : wave χ x p (average (basic v) A) a =
+    wave_integrable χ x p (pull_supported s (balanced_support v _)) (pull_smooth s (balanced_smooth v _))
+  have ha := wave_integrable χ x p (average_supported A (balanced_support v))
+    (average_smooth A (balanced_smooth v))
+  have he (a : Variables v) : wave χ x p (average (balanced v) A) a =
       (6 : ℂ)⁻¹ * ∑ s, wave χ x p (g s) a := by
     simp only [wave,onChart,average,g,mul_assoc,sum_mul]
   rw [← wave_value χ x p ha]
@@ -77,16 +78,16 @@ public lemma average_orbital :
   exact sum_congr rfl fun s _ => (wave_value χ x p (hi s)).trans (pull_orbital s x p _ χ)
 
 public lemma average_norm :
-    fiberNorm v (average (basic v) A) x ≤
-      (6 : ℝ)⁻¹ * ∑ s : Perm, fiberNorm v (basic v (A.permute s)) (x.permute s) := by
-  let g (s : Perm) := pull s (basic v (A.permute s))
+    fiberNorm v (average (balanced v) A) x ≤
+      (6 : ℝ)⁻¹ * ∑ s : Perm, fiberNorm v (balanced v (A.permute s)) (x.permute s) := by
+  let g (s : Perm) := pull s (balanced v (A.permute s))
   have hi (s : Perm) : Integrable (fun a => ‖onChart v (g s) x a‖) (volume v) :=
-    (slice_integrable x (pull_supported s (basic_support v _))
-      (pull_smooth s (basic_smooth v _))).norm
-  have ha := (slice_integrable x (average_supported A (basic_support v))
-    (average_smooth A (basic_smooth v))).norm
+    (slice_integrable x (pull_supported s (balanced_support v _))
+      (pull_smooth s (balanced_smooth v _))).norm
+  have ha := (slice_integrable x (average_supported A (balanced_support v))
+    (average_smooth A (balanced_smooth v))).norm
   refine (integral_mono ha ((integrable_finsetSum univ (fun s _ => hi s)).const_mul (6 : ℝ)⁻¹)
-    (fun _ => norm_average A (basic v) x _ _ _)).trans ?_
+    (fun _ => norm_average A (balanced v) x _ _ _)).trans ?_
   rw [integral_const_mul,integral_finsetSum _ (fun s _ => hi s)]
   exact le_of_eq (congrArg ((6 : ℝ)⁻¹ * ·) (sum_congr rfl fun s _ => pull_norm s x _))
 

@@ -32,14 +32,14 @@ variable {v} {χ : Scale v} {α : Satake} {P : Parameters}
 open Level
 
 public lemma group_formula {A : Weights} (hb : Extends F b)
-    (hf : Lifts (opposite v χ) (average (basic v) A) F)
-    (hu : supported v (average (basic v) A)) (hm : smooth v (average (basic v) A))
-    (hs : spherical v (average (basic v) A))
+    (hf : Lifts (opposite v χ) (average (balanced v) A) F)
+    (hu : supported v (average (balanced v) A)) (hm : smooth v (average (balanced v) A))
+    (hs : spherical v (average (balanced v) A))
     (hw : unramified v (opposite v χ) α W) (hD : ∀ i j, P.D i j = (α i j : ℂ)⁻¹) :
     groupFormula v P W A b := by
   refine ⟨period_stabilizer P hw hb hf,period_compact P hw hb hf,?_⟩
   intro hc
-  let f := average (basic v) A
+  let f := average (balanced v) A
   have ht : P.cone (rootQ v) := smaller_cone v hc
   have hz (m : Level) (h : m ∉ Set.range levelOf) :
       cellIntegral P χ W f m = 0 ∧ cellNorm P χ W f m = 0 :=

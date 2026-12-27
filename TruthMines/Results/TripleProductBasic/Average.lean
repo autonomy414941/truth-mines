@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Results.TripleProductBasic.FrameDecay
 public import TruthMines.Results.TripleProductBasic.Permute
 
 /-!

@@ -31,7 +31,7 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (balanced v) A) F) (hw : unramified v χ α W)
 
 private def shift (c : Triple v) : Domain v ≃ₜ Domain v :=
   (Homeomorph.refl _).prodCongr ((Homeomorph.addRight c).prodCongr (Homeomorph.refl _))
@@ -48,9 +48,9 @@ public lemma Lifts.integrable (P : Parameters) (t : Shell) (g : Groups v) :
     exact integrable_zero _ _ _
   rw [← hm]
   let e := shift (lastRoot u)
-  let l := onChart v (average (basic v) A) x ∘ e
-  have hl : Continuous l := (average_smooth A (basic_smooth v) x).continuous.comp e.continuous
-  have hs : HasCompactSupport l := (slice_compact x (average_supported A (basic_support v))).comp_homeomorph e
+  let l := onChart v (average (balanced v) A) x ∘ e
+  have hl : Continuous l := (average_smooth A (balanced_smooth v) x).continuous.comp e.continuous
+  have hs : HasCompactSupport l := (slice_compact x (average_supported A (balanced_support v))).comp_homeomorph e
   let ξ (a : Variables v) := oscillator v χ x t.p a.1 a.2.1 (a.2.2.1 + lastRoot u) a.2.2.2
   have ho : Continuous ξ := by
     have hz : Continuous (fun a : Variables v => a.1.val.val) :=

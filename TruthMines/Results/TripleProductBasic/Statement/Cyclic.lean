@@ -53,6 +53,12 @@ The resulting section is sampled before quotienting by null sets. -/
 def sample (f : Gamma v → ℂ) (c : Coordinates v) : ℂ :=
   if grade v c.1 = 0 then f (input v c.2 * c.1) else 0
 
+def energy (w : ℂ) : ℝ≥0∞ := ENNReal.ofReal (‖w‖ ^ 2)
+
+/-- Extended squared norm. A competitor is allowed to have infinite norm. -/
+def squareNorm (f : Gamma v → ℂ) : ℝ≥0∞ :=
+  ∫⁻ c, energy (sample v f c) ∂density v
+
 def shift (f : Gamma v → ℂ) (g : Gamma v) : Gamma v → ℂ := fun x => f (x*g)
 
 abbrev Space := Lp ℂ 2 (density v)
@@ -88,18 +94,15 @@ def rightAction (χ : Scale v) (R : Gamma v →* Operators χ) : Prop :=
   ∀ f, Seed χ f → ∀ g (x : sphericalPart χ), x.val = vector v f g →
     ∀ h, (R h x).val = vector v f (h*g)
 
-/-- The local unitary properties on the spherical part. In the
-real-weight family, including the basic and pure tensor specializations,
-there is a twisted involution fixing the prescribed nonzero vector. -/
-def unitaryModel (χ : Scale v) (A : Weights) (b : Physical v) : Prop :=
+/-- The action on the spherical part admits a twisted involution
+fixing the given nonzero vector. No choice of kernel is specified. -/
+def unitaryModel (χ : Scale v) (b : Physical v) : Prop :=
   let f := generator v b
   Seed χ f ∧ vector v f 1 ≠ 0 ∧
   (∀ h, Seed χ h → ∀ g, MemLp (sample v (shift v h g)) 2 (density v)) ∧
   ∃ R : Gamma v →* Operators χ, rightAction χ R ∧
     (∀ x : sphericalPart χ, Continuous (fun g => R g x)) ∧
-    ((∀ i, star (A.standard i) = A.standard i) →
-      (∀ i, star (A.rankin i) = A.rankin i) →
-      ∀ β : Angles v, ∃ L : Operators χ, Function.Involutive L ∧
+    (∀ β : Angles v, ∃ L : Operators χ, Function.Involutive L ∧
         (∀ g, L * R g = R (dualAction v β g) * L) ∧
         ∀ x : sphericalPart χ, x.val = vector v f 1 → L x = x)
 

@@ -26,13 +26,13 @@ open Geometry
 namespace Fourier
 
 @[expose] public def series (n : ℕ) : ℝ :=
-  (216 ^ 2 * 160 ^ 105) * ((n + 1 : ℝ) ^ 105 * (v.asIdeal.absNorm : ℝ)⁻¹ ^ n)
+  (profileConstant ^ 2 * 960 ^ 107) * ((n + 1 : ℝ) ^ 107 * (v.asIdeal.absNorm : ℝ)⁻¹ ^ n)
 
 public lemma packet_series (n : ℕ) : packetCost v n = ENNReal.ofReal (series v n) := by
   have he : series v n =
       (↑(lengthBound n ^ 12 : ℕ) : ℝ) * ((↑(lengthBound n ^ 3 : ℕ) : ℝ) *
         (factor n ^ 2 * (v.asIdeal.absNorm : ℝ) ^ (-(n : ℤ)))) := by
-    rw [series,zpow_neg,zpow_natCast,inv_pow,factor,lengthBound]
+    rw [series,zpow_neg,zpow_natCast,inv_pow,factor,length_eq]
     push_cast
     generalize (n : ℝ) + 1 = u
     ring
@@ -56,7 +56,7 @@ private lemma shifted_series (k : ℕ) (C : ℝ) {q : ℝ} (h : 1 < q) :
   exact (((summable_nat_add_iff 1).mpr hs).mul_right q).mul_left C
 
 public lemma series_summable : Summable (series v) :=
-  shifted_series 105 (216 ^ 2 * 160 ^ 105) (residue_gt v)
+  shifted_series 107 (profileConstant ^ 2 * 960 ^ 107) (residue_gt v)
 
 variable {v} {b : Physical v} {F : Bundle v} {χ : Scale v} {f : Section v}
   (hb : Extends F b) (hf : Lifts (opposite v χ) f F)

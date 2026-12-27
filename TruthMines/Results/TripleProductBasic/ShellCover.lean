@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Results.TripleProductBasic.FrameDecay
 public import TruthMines.Results.TripleProductBasic.FreeBoxes
 
 /-!
@@ -26,9 +27,11 @@ open Geometry
 namespace Fourier
 
 @[expose] public def saving (x : Base) : ℕ :=
-  if x.mass = 0 then 0 else x.mass / 160 + 1
+  if x.mass = 0 then 0 else x.mass / 960 + 1
 
-@[expose] public def lengthBound (n : ℕ) : ℕ := 160 * (n+1)
+public def lengthBound (n : ℕ) : ℕ := 960 * (n+1)
+
+public lemma length_eq (n : ℕ) : lengthBound n = 960 * (n+1) := by unfold lengthBound; rfl
 
 @[expose] public def widths (n : ℕ) : Finset Orders :=
   Fintype.piFinset (fun _ : B => range (lengthBound n))
@@ -50,10 +53,10 @@ public lemma entries {x : Base} (h : x.integral) (i : B) :
 
 public lemma width_choice {x : Base} (hi : x.integral) (J : Orders) (h : ∀ i, J i ≤ x.b i) :
     J ∈ widths (saving x) := by
-  exact Fintype.mem_piFinset.mpr fun i =>
-    mem_range.mpr (((h i).trans (entries hi i).2.2.2).trans_lt (saving_bound x))
+  simp only [widths,Fintype.mem_piFinset,mem_range]
+  exact fun i => ((h i).trans (entries hi i).2.2.2).trans_lt (saving_bound x)
 
-@[expose] public def factor (n : ℕ) := (216 : ℝ) * lengthBound n ^ 45
+@[expose] public def factor (n : ℕ) := (profileConstant : ℝ) * lengthBound n ^ 46
 
 @[expose] public def rectangleCost (x : Base) (J : Orders) : ℝ≥0∞ :=
   ENNReal.ofReal (factor (saving x) ^ 2) * Q v (cost x - widthSum J - saving x)
@@ -77,12 +80,13 @@ variable {v} {x : Base}
 public lemma energy_decay {f : Section v} (hd : decay v f) (hx : 0 < x.mass)
     (z : Free v) : energyAt v f x z ≤ rectangleCost v x (width v x z.1) := by
   let e := cost x - widthSum (width v x z.1) - saving x
-  have he : e = gauge v x z.1 - ((x.mass / 160 + 1 : ℕ) : ℤ) := by
+  have he : e = gauge v x z.1 - ((x.mass / 960 + 1 : ℕ) : ℤ) := by
     rw [gauge,sum_sub_distrib,← add_sub_assoc]
     simp only [e,saving,ite_eq_right hx.ne',cost,widthSum]
   have hb : ‖f x 1 z.1 z.2‖ ≤ factor (saving x) * rootQ v ^ e := by
     refine (hd _ _ _ _ hx).trans ?_
     rw [he,factor]
+    have hpos := zero_lt_one.trans_le constant_one
     have ht := zero_lt_one.trans (rootQ_pos v)
     have hn : 1 + (x.mass : ℝ) ≤ lengthBound (saving x) := by
       rw [add_comm]

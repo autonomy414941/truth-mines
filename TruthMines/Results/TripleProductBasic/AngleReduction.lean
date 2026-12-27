@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.TripleProductBasic.PeriodScaling
-public import TruthMines.Results.TripleProductBasic.AverageIntegral
+public import TruthMines.Results.TripleProductBasic.Slice
 
 /-!
 # Removing both compact angular integrations

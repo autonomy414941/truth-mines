@@ -57,20 +57,11 @@ private lemma profile_star (ha : ∀ i, star (A.standard i) = A.standard i)
   · rw [star_mul',hm,hs]
   · exact star_zero _
 
-private lemma basic_real (ha : ∀ i, star (A.standard i) = A.standard i)
+public lemma basic_real (ha : ∀ i, star (A.standard i) = A.standard i)
     (hb : ∀ i, star (A.rankin i) = A.rankin i) :
     realValues v (basic v A) := by
   intro x w y d
   simp only [basic,star_sum,profile_star v ha hb]
-
-public lemma average_real (ha : ∀ i, star (A.standard i) = A.standard i)
-    (hb : ∀ i, star (A.rankin i) = A.rankin i) :
-    realValues v (average (basic v) A) := by
-  intro x w y d
-  have he (s : Perm) : realValues v (basic v (A.permute s)) :=
-    basic_real v (fun i => ha (s i)) (fun i => hb (s i))
-  unfold realValues at he
-  simp only [average,pull,star_mul',star_sum,he,star_inv₀,star_ofNat]
 
 end Fourier
 

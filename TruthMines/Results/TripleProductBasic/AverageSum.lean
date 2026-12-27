@@ -2,8 +2,7 @@
 module
 
 public import TruthMines.Results.TripleProductBasic.AverageIntegral
-public import TruthMines.Results.TripleProductBasic.Matching
-public import TruthMines.Results.TripleProductBasic.Absolute
+public import TruthMines.Results.TripleProductBasic.ProjectedZeta
 
 /-!
 # Evaluation and absolute summability after averaging
@@ -30,8 +29,8 @@ variable {χ : Scale v} {P : Parameters} {α : Satake} {W : Functions v}
   (v) (A : Weights) (hD : ∀ i j, P.D i j = (α i j : ℂ)⁻¹) (hw : unramified v χ α W)
 
 private lemma term (t : Base × ℤ) :
-    zeta v χ (average (basic v) A) P α W t =
-      (6 : ℂ)⁻¹ * ∑ s : Perm, zeta v χ (basic v (A.permute s))
+    zeta v χ (average (balanced v) A) P α W t =
+      (6 : ℂ)⁻¹ * ∑ s : Perm, zeta v χ (balanced v (A.permute s))
         (P.permute s) (α ∘ s) (W ∘ s) (permuteShells s t) := by
   simp only [zeta,average_orbital,permuteShells,Equiv.coe_fn_mk,permute_weight]
   rw [mul_left_comm,mul_sum]
@@ -39,13 +38,14 @@ private lemma term (t : Base × ℤ) :
 include hD hw
 
 public lemma symmetric_sum (hc : P.cone (rootQ v)) :
-    HasSum (zeta v χ (average (basic v) A) P α W) (P.euler (rootQ v) A * ∏ i, W i 1) := by
+    HasSum (zeta v χ (average (balanced v) A) P α W) (P.euler (rootQ v) A * ∏ i, W i 1) := by
   let M := P.euler (rootQ v) A * ∏ i, W i 1
-  let g (s : Perm) (t : Base × ℤ) := zeta v χ (basic v (A.permute s))
+  let g (s : Perm) (t : Base × ℤ) := zeta v χ (balanced v (A.permute s))
     (P.permute s) (α ∘ s) (W ∘ s) (permuteShells s t)
   have h (s : Perm) : HasSum (g s) M := by
-    have hs := zeta_sum v (A.permute s) (Parameters.permute_cone s hc)
-      (α := α ∘ s) (W := W ∘ s) (χ := χ) (fun i => hD (s i)) (fun i => hw (s i))
+    have hs := Fourier.Canonical.large_sum (A.permute s)
+      (α := α ∘ s) (W := W ∘ s) (ξ := χ) (fun i => hD (s i)) (fun i => hw (s i))
+      (Parameters.permute_cone s hc)
     have he : (∏ i, (W ∘ s) i 1) = ∏ i, W i 1 := Equiv.prod_comp s (fun i => W i 1)
     rw [Parameters.permute_euler,he] at hs
     exact (permuteShells s).hasSum_iff.mpr hs
@@ -55,12 +55,14 @@ public lemma symmetric_sum (hc : P.cone (rootQ v)) :
   exact ha.congr_fun (fun t => term v A t)
 
 public lemma symmetric_absolute (hc : P.integralCone (rootQ v)) :
-    absolute v (average (basic v) A) P α W := by
+    absolute v (average (balanced v) A) P α W := by
   let g (s : Perm) (t : Base × ℤ) :=
-    ‖weight v P α W t.1 t.2‖ * fiberNorm v (basic v (A.permute s)) (t.1.permute s)
+    ‖weight v P α W t.1 t.2‖ * fiberNorm v (balanced v (A.permute s)) (t.1.permute s)
   have h (s : Perm) : Summable (g s) := by
-    have hs := basic_absolute v (A.permute s) (Parameters.permute_integralCone s hc)
-      (α := α ∘ s) (W := W ∘ s) (χ := χ) (fun i => hD (s i)) (fun i => hw (s i))
+    have hs := Fourier.Canonical.small_absolute (A.permute s)
+      (α := α ∘ s) (W := W ∘ s) (ξ := χ) (fun i => hD (s i)) (fun i => hw (s i))
+      (Parameters.permute_integralCone s hc)
+    change absolute v (balanced v (A.permute s)) (P.permute s) (α ∘ s) (W ∘ s) at hs
     unfold absolute at hs
     have he := ((permuteShells s).summable_iff.mpr hs)
     refine he.congr fun t => ?_

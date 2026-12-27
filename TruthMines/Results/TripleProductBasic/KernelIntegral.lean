@@ -30,29 +30,29 @@ variable {v}
 open Whittaker.Spherical Whittaker.StandardCharacter
 
 variable {χ : Scale v} {A : Weights} {F : Bundle v} {α : Satake}
-  {W : Functions v} (h : Lifts χ (average (basic v) A) F) (hw : unramified v χ α W)
+  {W : Functions v} (h : Lifts χ (average (balanced v) A) F) (hw : unramified v χ α W)
 
 include h hw
 
 public lemma Lifts.inner (P : Parameters) (x : Base) (p : ℤ) (u : Uppers v)
     (k : CompactFactors v) :
     (∫ a, kernel v χ F P α W ⟨x.T,x.κ,p⟩ (matrixTuple u x.diagonal k) a ∂localMeasures v) =
-      prefactor P α W x p * orbital v χ (average (basic v) A) x p := by
+      prefactor P α W x p * orbital v χ (average (balanced v) A) x p := by
   rw [shift_integral (fun z w y d => prefactor P α W x p *
-    (average (basic v) A x w y d * oscillator v χ x p z w y d))
+    (average (balanced v) A x w y d * oscillator v χ x p z w y d))
     (lastRoot u) (h.integrable hw _ _ _) (h.kernel_value hw P x p u k)]
   simp only [integral_const_mul,orbital]
 
 public lemma Lifts.inner_norm (P : Parameters) (x : Base) (p : ℤ) (u : Uppers v)
     (k : CompactFactors v) :
     (∫ a, ‖kernel v χ F P α W ⟨x.T,x.κ,p⟩ (matrixTuple u x.diagonal k) a‖ ∂localMeasures v) =
-      ‖prefactor P α W x p‖ * fiberNorm v (average (basic v) A) x := by
+      ‖prefactor P α W x p‖ * fiberNorm v (average (balanced v) A) x := by
   let : IsProbabilityMeasure (angles v) := isProbabilityMeasure_iff.mpr (angle_univ v)
-  rw [shift_integral (fun _ w y d => ‖prefactor P α W x p‖ * ‖average (basic v) A x w y d‖)
+  rw [shift_integral (fun _ w y d => ‖prefactor P α W x p‖ * ‖average (balanced v) A x w y d‖)
     (lastRoot u) (h.integrable hw _ _ _).norm (fun a => by
       rw [h.kernel_value hw P x p u k a,oscillator,norm_mul,norm_mul,phase_norm,mul_one])]
-  rw [fiberNorm,split_domain (slice_integrable x (average_supported A (basic_support v))
-    (average_smooth A (basic_smooth v))).norm]
+  rw [fiberNorm,split_domain (slice_integrable x (average_supported A (balanced_support v))
+    (average_smooth A (balanced_smooth v))).norm]
   simp [integral_const_mul,onChart]
 
 end TruthMines.Results.TripleProductBasic

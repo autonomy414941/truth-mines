@@ -92,21 +92,16 @@ private lemma at_frame (ha : A.standard ∘ s = A.standard) (hb : A.rankin ∘ s
   exact congrArg (fun z => (rootQ v : ℂ) ^ (-(∑ i, (e.x.κ i : ℤ))) *
     (charge v χ e.x.T e.u * z)) hw
 
-public lemma Extends.symmetry : symmetric v A b := by
-  intro t ha hb p g
+public lemma Extends.symmetry (hu : A = unitWeights) : symmetric v b := by
+  subst A
+  intro t p g
+  have ha : unitWeights.standard ∘ t = unitWeights.standard := rfl
+  have hb : unitWeights.rankin ∘ t = unitWeights.rankin := rfl
   by_cases hn : b p g = 0
   · rw [hn]
     by_contra ht
     obtain ⟨e,he,hg⟩ := h.coverage hf _ _ ht
-    have ha' : A.standard ∘ t.symm = A.standard := by
-      rw [← ha]
-      simp [Function.comp_def]
-      exact ha.symm
-    have hb' : A.rankin ∘ t.symm = A.rankin := by
-      rw [← hb]
-      simp [Function.comp_def]
-      exact hb.symm
-    have hh := at_frame t.symm h hf ha' hb' e
+    have hh := at_frame t.symm h hf rfl rfl e
     rw [← he,← hg,exchange_cancel,show (g ∘ t) ∘ t.symm = g by ext i; simp,hn] at hh
     exact ht hh.symm
   obtain ⟨e,rfl,rfl⟩ := h.coverage hf _ _ hn

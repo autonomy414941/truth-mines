@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Results.TripleProductBasic.Projected
 public import TruthMines.Results.TripleProductBasic.BasicSeed
 public import TruthMines.Results.TripleProductBasic.DualCosets
 public import TruthMines.Results.TripleProductBasic.RealAction
@@ -30,16 +31,18 @@ namespace Fourier
 variable {v} {χ : Scale v} {A : Weights} {b : Physical v} {F : Bundle v}
 
 public theorem basic_involution (hb : Extends F b)
-    (hf : Lifts (opposite v χ) (average (basic v) A) F)
-    (hc : physicalCompact v b) (hs : smooth v (average (basic v) A))
-    (hu : supported v (average (basic v) A)) (ht : standard v (average (basic v) A))
-    (hd : decay v (average (basic v) A)) : unitaryModel χ A b := by
+    (hf : Lifts (opposite v χ) (average (balanced v) A) F)
+    (hc : physicalCompact v b) (hs : smooth v (average (balanced v) A))
+    (hu : supported v (average (balanced v) A)) (ht : standard v (average (balanced v) A))
+    (hd : decay v (average (balanced v) A))
+    (ha : ∀ i, star (A.standard i) = A.standard i)
+    (ha' : ∀ i, star (A.rankin i) = A.rankin i) : unitaryModel χ b := by
   let : CompleteSpace (sphericalPart χ) := complete_part χ
   have hi := generator_seed hb hf hc hs hu ht hd
   obtain ⟨R,hR⟩ := action_exists χ
   refine ⟨hi,generator_ne hb hf hc hs hu ht hd,fun _ h => h.orbit,
     R,hR,hR.continuous,?_⟩
-  intro ha ha' β
+  intro β
   let a : Labels χ := (⟨_,hi⟩,1)
   have hr : partner a = a :=
     Prod.ext (Subtype.ext (generator_real hb hf (average_real v ha ha'))) rfl

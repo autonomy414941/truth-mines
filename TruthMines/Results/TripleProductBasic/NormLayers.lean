@@ -30,16 +30,11 @@ namespace Fourier
 
 open Filter Topology
 
-@[expose] public def energy (w : ℂ) : ℝ≥0∞ := ENNReal.ofReal (‖w‖ ^ 2)
-
 @[expose] public def fiberMass (f : Gamma v → ℂ) (g : Gamma v) : ℝ≥0∞ :=
   ∫⁻ z, energy (f (input v z * g)) ∂freeMeasure v
 
 @[expose] public def layer (r : ℤ) (f : Gamma v → ℂ) (g : Gamma v) : ℝ≥0∞ :=
   if grade v g = r then fiberMass v f g else 0
-
-@[expose] public def squareNorm (f : Gamma v → ℂ) : ℝ≥0∞ :=
-  ∫⁻ c, energy (sample v f c) ∂density v
 
 public lemma energy_zero : energy 0 = 0 := by simp [energy]
 
