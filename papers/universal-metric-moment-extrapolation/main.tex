@@ -1,0 +1,741 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Graph-Independent Nonlinear Poincare Extrapolation for Arbitrary Metric Spaces},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Poin}{\operatorname{Poin}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Graph-Independent Nonlinear Poincar\'e Extrapolation\\
+for Arbitrary Metric Spaces}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/UniversalMetricMomentExtrapolation/} at pinned commit \lean{8cf50c24961263965fbaa5141f0adbd858042ae5} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 7 Lean~4 modules (1,106 lines, package Git tree hash \lean{b5c29792dd14d32d7a0af17ab8b324d5dcce22c9}), with zero external repository helper dependencies, exporting {\small\texttt{TruthMines.Results.\allowbreak UniversalMetricMomentExtrapolation.\allowbreak universalMetricMomentComparison}} (Theorem~\ref{thm:main}).
+All 7 modules are accepted by the Lean~4 kernel during compilation with zero errors and no emitted warnings in the build log; a subsequent compiled-environment audit checks all 63 reported public theorem/instance constants (63 distinct fully qualified names, with 10 additional private auxiliary theorems also kernel-checked in the source) with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only (confirmed by both the compiled-environment audit across all 7 modules and standalone \lean{\#print} \lean{axioms} on the exported headline theorem). See Section~\ref{sec:verification} for the verification summary, declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+We establish explicit, graph-independent moment extrapolation inequalities for nonlinear metric Poincar\'e inequalities on arbitrary pseudometric spaces and arbitrary finite symmetric stochastic Markov operators.
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be a symmetric stochastic matrix, and let $(X, d)$ be an arbitrary pseudometric space, with no bounded-degree, Cheeger-expansion, diameter, or geometric assumptions on $A$ or $X$.
+Define the closed-form functions
+\[
+  D(t) := \max\Bigl(8,\, \Bigl(\frac{4}{3}\Bigr)^t \bigl(6^{t-1} + 3^t\bigr)\Bigr),
+  \qquad
+  U(t) := 3^{t-1}\Bigl(2 \bigl(2^{2t-2} t\bigr)^t + 1\Bigr)
+  \qquad (t \ge 1).
+\]
+For all real exponents $0 < p \le q$ and every constant $C \ge 0$, we prove:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+  \item If $0 < p \le 1$, then a $q$-Poincar\'e bound $C$ for $(A, X)$ implies a $p$-Poincar\'e bound $D(q/p)\, C$, and conversely a $p$-Poincar\'e bound $C$ implies a $q$-Poincar\'e bound $U(q/p)\, C^{q/p}$.
+  \item If $1 < p \le q$, then a $q$-Poincar\'e bound $C$ implies a $p$-Poincar\'e bound $U(p)\,(D(q)C)^p$, and conversely a $p$-Poincar\'e bound $C$ implies a $q$-Poincar\'e bound $U(q)\,(D(p)C)^q$.
+\end{itemize}
+In particular, across the entire snowflake regime $0 < p \le 1$, our bounds simultaneously remove all dependence on graph degree and Cheeger expansion from the metric extrapolation theorem of Altschuler, Dodos, Tikhomirov, and Tyros (arXiv:2509.25489v4) while retaining the powers $C$ (downward) and $C^{q/p}$ (upward) of their Theorem~1.2, dispense with the $\max\{1, \cdot\}$ floor in their snowflake corollary, and answer affirmatively (without any $\mathrm{CAT}(0)$ hypothesis) Tomar's open question on extending graph-independent extrapolation below exponent one.
+
+The proof requires no linear, Hilbert, or geodesic structure on $X$.
+Testing two-point maps and integrating over thresholds extracts the scalar first-moment Poincar\'e inequality with the same constant $C$.
+Upward extrapolation from exponent $1$ to $t \ge 1$ applies a signed-power scalar extrapolation estimate twice---to each radial distance function $d(x_i, \cdot)$ and to the mean-distance function $M(i) = \frac{1}{n}\sum_j d(x_i, x_j)$---and combines them with the three-term power inequality.
+Downward extrapolation from $t \ge 1$ to $1$ picks a center vertex $o$ of minimal mean radius and either uses the reverse triangle inequality when radial fluctuations are large, or integrates a single \emph{coupled} random-radius truncation onto $o$ over the shared threshold interval $(2\mu, 3\mu]$, where separating thresholds have total length bounded by the original edge distance.
+Snowflaking $(X, d^p)$ immediately extends the $p = 1$ estimates to $0 < p \le 1$, and chaining through $p = 1$ yields the graph-independent polynomial bounds for $1 < p \le q$.
+The main theorem and all supporting proofs are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Theorem}\label{sec:intro}
+
+Nonlinear Poincar\'e inequalities provide a quantitative measure of how well a finite regular graph or reversible Markov chain mixes when mapped into a general metric space.
+Originating in Matou\v{s}ek's extrapolation lemma for $\ell_p$ spaces~\cite{matousek1997embedding} and systematically developed as a metric spectral theory by Naor and Silberman~\cite{naor2011poincare}, Mendel and Naor~\cite{mendel2014nonlinear,mendel2015expanders}, and Naor~\cite{naor2014comparison,naor2021average}, these inequalities govern bi-Lipschitz and average-distortion embeddings, coarse embeddability, and metric dimension reduction.
+
+A fundamental structural question in this theory is \emph{exponent extrapolation}: if a graph or stochastic operator satisfies a nonlinear $p$-Poincar\'e inequality into a metric space $(X, d)$, does it satisfy a $q$-Poincar\'e inequality for other exponents $q > 0$, and how does the constant depend on the graph and on the target space?
+When $X$ is a normed space and $1 \le p \le q < \infty$, the vector-valued extrapolation principle stemming from Matou\v{s}ek~\cite{matousek1997embedding} (see~\cite[Remark~47]{naor2021average},~\cite[Proposition~1.4]{eskenazis2022average}, and references therein) yields extrapolation constants depending \emph{only on the exponents $p$ and $q$}, completely independent of the underlying graph and the normed space.
+For \emph{arbitrary} metric spaces, however, the lack of linear structure and barycenters made purely metric extrapolation substantially harder.
+Recently, Altschuler, Dodos, Tikhomirov, and Tyros~\cite{adtt2025metric} proved the first general metric extrapolation theorem for arbitrary target metric spaces, with constants depending on the graph degree $d$ and Cheeger constant $h(G)$, and explicitly asked in~\cite[Remark~1.3]{adtt2025metric} whether this graph dependence can be removed.
+
+In this paper we answer this question affirmatively across the full snowflake range $0 < p \le 1$ (retaining the exponent powers $C$ downward and $C^{q/p}$ upward of~\cite[Theorem~1.2]{adtt2025metric}), and establish explicit graph-independent polynomial extrapolation bounds for all $0 < p \le q < \infty$, for every finite symmetric stochastic matrix and every pseudometric space.
+
+\subsection{Definitions and Main Theorem}\label{subsec:defs}
+
+Throughout, for a positive integer $n \ge 1$ we write $[n] := \{0, 1, \dots, n - 1\}$.
+
+\begin{definition}[Symmetric stochastic matrix and nonlinear Poincar\'e inequality]\label{def:poincare}
+Let $n \ge 1$ be an integer.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item A matrix $A = (A_{ij})_{i,j \in [n]} \in \R^{n \times n}$ is \emph{symmetric stochastic} if
+  \[
+    A_{ij} \ge 0, \qquad A_{ij} = A_{ji}, \qquad \sum_{j \in [n]} A_{ij} = 1
+    \qquad \text{for all } i, j \in [n].
+  \]
+  \item For functions $f \colon [n] \to \R$ and $g \colon [n] \times [n] \to \R$, define the \emph{vertex mean}, \emph{pair mean}, and \emph{step mean} by
+  \[
+    \E_i[f(i)] := \frac{1}{n} \sum_{i \in [n]} f(i),
+    \qquad
+    \E_{i,j}[g(i,j)] := \frac{1}{n^2} \sum_{i,j \in [n]} g(i,j),
+    \qquad
+    \E_{A}[g] := \frac{1}{n} \sum_{i,j \in [n]} A_{ij}\, g(i,j).
+  \]
+  \item Let $(X, d)$ be a pseudometric space, $p > 0$, and $C \ge 0$.
+  We say that $(A, X)$ satisfies the \emph{$p$-Poincar\'e inequality with constant $C$}, written $\Poin_p(A, X; C)$, if for every map $x \colon [n] \to X$,
+  \begin{equation}\label{eq:poincare}
+    \frac{1}{n^2} \sum_{i,j \in [n]} d(x_i, x_j)^p
+    \le \frac{C}{n} \sum_{i,j \in [n]} A_{ij}\, d(x_i, x_j)^p,
+  \end{equation}
+  i.e., $\E_{i,j}[d(x_i, x_j)^p] \le C\, \E_A[d(x_i, x_j)^p]$.
+\end{enumerate}
+\end{definition}
+
+When $G = (V_G, E_G)$ is a finite simple $d$-regular graph with $d \ge 1$ on $n = |V_G|$ vertices (so $|E_G| = nd/2 \ge 1$) and $A_{ij} = \frac{1}{d}\one_{\{i,j\} \in E_G}$ is its normalized adjacency matrix, each undirected edge $\{u, v\} \in E_G$ contributes twice to the ordered double sum in~\eqref{eq:poincare} (by symmetry of $d(x_i, x_j)^p$), so
+\[
+  \frac{1}{n} \sum_{i,j \in V_G} A_{ij}\, d(x_i, x_j)^p
+  = \frac{2}{nd} \sum_{\{u,v\} \in E_G} d(x_u, x_v)^p
+  = \frac{1}{|E_G|} \sum_{\{u,v\} \in E_G} d(x_u, x_v)^p.
+\]
+Hence~\eqref{eq:poincare} coincides \emph{with exact unit normalization} with~\cite[Definition~1.1]{adtt2025metric} (where $d \ge 3$ is assumed; the same infimal constant $\gamma(G, d^p) \in [0, \infty]$ extends verbatim to all $d \ge 1$), while also permitting arbitrary nonnegative symmetric edge conductances, parallel edges, and lazy holding probabilities (as in~\cite{naor2014comparison}).
+Moreover, stating the inequality as the predicate $\Poin_p(A, X; C)$ without dividing by the step energy avoids any definitional singularity for disconnected graphs, zero-energy maps, or pseudometric targets of diameter zero; when $\gamma(G, d^p) < \infty$ is the infimal constant of~\cite[Definition~1.1]{adtt2025metric}, $\Poin_p(A, X; C)$ holds for $C = \gamma(G, d^p)$ (and conversely $\Poin_p(A, X; C)$ implies $\gamma(G, d^p) \le C$).
+
+To state our main theorem, define for every real $t \ge 1$ the explicit functions
+\begin{equation}\label{eq:consts}
+  D(t) := \max\Bigl(8,\; \Bigl(\frac{4}{3}\Bigr)^t \bigl(6^{t-1} + 3^t\bigr)\Bigr),
+  \qquad
+  U(t) := 3^{t-1}\Bigl(2 \bigl(2^{2t-2} t\bigr)^t + 1\Bigr),
+\end{equation}
+and for all $0 < p \le q$ and $C \ge 0$, set
+\begin{align}
+  B_{\downarrow}(p, q, C) &:=
+  \begin{cases}
+    D(q/p)\, C & \text{if } 0 < p \le 1, \\
+    U(p)\,\bigl(D(q)\, C\bigr)^p & \text{if } 1 < p,
+  \end{cases}
+  \label{eq:downbound}
+  \\[4pt]
+  B_{\uparrow}(p, q, C) &:=
+  \begin{cases}
+    U(q/p)\, C^{q/p} & \text{if } 0 < p \le 1, \\
+    U(q)\,\bigl(D(p)\, C\bigr)^q & \text{if } 1 < p.
+  \end{cases}
+  \label{eq:upbound}
+\end{align}
+
+\begin{theorem}[Universal metric moment extrapolation]\label{thm:main}
+Let $n \ge 1$ be an integer, let $A \in \R_{\ge 0}^{n \times n}$ be a symmetric stochastic matrix, and let $(X, d)$ be an arbitrary pseudometric space.
+For all real numbers $0 < p \le q$ and every $C \ge 0$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \textup{(Downward extrapolation)} $\Poin_q(A, X; C) \implies \Poin_p\bigl(A, X;\, B_{\downarrow}(p, q, C)\bigr)$.
+  \item \textup{(Upward extrapolation)} $\Poin_p(A, X; C) \implies \Poin_q\bigl(A, X;\, B_{\uparrow}(p, q, C)\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+For concrete exponents, at $t = 1$ we have $D(1) = 8$ and $U(1) = 3$; at $t = 2$, $D(2) = 80/3$ and $U(2) = 387$.
+Taking $p = 1 - \varepsilon$ and $q = 1$ in Theorem~\ref{thm:main} immediately yields a graph-independent sharpening of~\cite[Corollary~1.11]{adtt2025metric}:
+
+\begin{corollary}[Graph-independent snowflake extrapolation]\label{cor:snowflake}
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be any symmetric stochastic matrix, let $(X, d)$ be any pseudometric space, and let $\varepsilon \in (0, 1)$.
+Then for every $C \ge 0$,
+\begin{align*}
+  \Poin_1(A, X; C) &\implies \Poin_{1-\varepsilon}\Bigl(A, X;\, D\Bigl(\frac{1}{1-\varepsilon}\Bigr)\, C\Bigr), \\
+  \Poin_{1-\varepsilon}(A, X; C) &\implies \Poin_1\Bigl(A, X;\, U\Bigl(\frac{1}{1-\varepsilon}\Bigr)\, C^{\frac{1}{1-\varepsilon}}\Bigr).
+\end{align*}
+In particular, if $G$ is any finite simple $d$-regular graph with $d \ge 1$ (with no upper bound on $d$ and no lower bound on the Cheeger constant), then
+\[
+  \gamma(G, d^{1-\varepsilon}) \le D\Bigl(\frac{1}{1-\varepsilon}\Bigr)\, \gamma(G, d)
+  \qquad\text{and}\qquad
+  \gamma(G, d) \le U\Bigl(\frac{1}{1-\varepsilon}\Bigr)\, \gamma(G, d^{1-\varepsilon})^{\frac{1}{1-\varepsilon}},
+\]
+where $\gamma(G, d^p) \in [0, \infty]$ denotes the infimal nonnegative constant in~\eqref{eq:poincare} for the normalized adjacency matrix of $G$ (extending~\cite[Definition~1.1]{adtt2025metric} from $d \ge 3$ to all $d \ge 1$).
+\end{corollary}
+
+\subsection{Relation to Prior Literature and Scope}\label{subsec:prior-art}
+
+We situate Theorem~\ref{thm:main} precisely within the existing literature on nonlinear Poincar\'e extrapolation:
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt,topsep=4pt]
+  \item \textbf{Normed spaces and Matou\v{s}ek extrapolation.}
+  Matou\v{s}ek~\cite{matousek1997embedding} introduced exponent extrapolation for expanders into $\ell_p$ spaces; for arbitrary normed spaces and exponents $1 \le p \le q < \infty$, the vector-valued extrapolation principle gives graph-independent bounds with powers $\gamma(G, \|\cdot\|^p) \lesssim_{p,q} \gamma(G, \|\cdot\|^q)$ downward and $\gamma(G, \|\cdot\|^q) \lesssim_{p,q} \gamma(G, \|\cdot\|^p)^{q/p}$ upward (see~\cite[Remark~47]{naor2021average},~\cite[Proposition~1.4]{eskenazis2022average}, and the references therein; see also~\cite{naor2014comparison} for the symmetric-stochastic-matrix formulation and classical Matou\v{s}ek extrapolation).
+  The scalar cut-to-$L^1$ coarea lemma and signed-power upward scalar extrapolation used in Sections~\ref{sec:cuts} and~\ref{sec:upward} are classical tools in this lineage.
+
+  \item \textbf{Altschuler, Dodos, Tikhomirov, and Tyros (\cite{adtt2025metric}).}
+  In~\cite[Theorem~1.2]{adtt2025metric}, Altschuler, Dodos, Tikhomirov, and Tyros proved the first extrapolation theorem for arbitrary metric spaces $(M, \varrho)$: for any $d$-regular graph $G$ with $d \ge 3$ and Cheeger constant $h(G) > 0$, and any $0 < p \le q < \infty$,
+  \[
+    \gamma(G, \varrho^p) \le O_{d, h(G), p, q}\bigl(\max\{1, \gamma(G, \varrho^q)\}\bigr),
+    \qquad
+    \gamma(G, \varrho^q) \le O_{d, h(G), p, q}\bigl(\gamma(G, \varrho^p)^{q/p}\bigr),
+  \]
+  with quantitative estimates given in~\cite[Theorem~4.5]{adtt2025metric} for $1 \le p \le q$ whose explicit constants include exponential-in-$(d/h(G))\log d$ terms ($C_1, C_3$) and polynomial-in-$(d, d/h(G))$ factors ($C_2$), while $C_4 = 5^q 2^{q/p}$ is graph-independent.
+  In~\cite[Remark~1.3]{adtt2025metric}, they explicitly asked whether the dependence of the implicit constants on $d$ and $h(G)$ is necessary for embeddings into arbitrary metric spaces.
+  Theorem~\ref{thm:main} removes both $d$ and $h(G)$ completely across the entire range $0 < p \le 1$ while preserving the powers $C$ (downward) and $C^{q/p}$ (upward)---also dispensing with the $\max\{1, \cdot\}$ floor in~\cite[Theorem~1.2 and Corollary~1.11]{adtt2025metric} (which on nondegenerate targets with $n \ge 2$ affects the constant by at most a factor of $2$, since $\gamma \ge 1/2$).
+  For $1 < p \le q$, Theorem~\ref{thm:main} removes all graph dependence at the cost of polynomial exponents $p$ and $q$ rather than $1$ and $q/p$.
+
+  \item \textbf{Hadamard / $\mathrm{CAT}(0)$ spaces and Tomar (2026).}
+  Mendel and Naor~\cite{mendel2015expanders} studied expanders into Hadamard spaces, and Tomar~\cite[Theorem~5.13]{tomar2026kazhdan} recently proved graph-independent extrapolation within any individual $\mathrm{CAT}(0)$ space using barycenter tangent cones, covering $1 \le p \le q$ in both directions as well as $0 < q \le p$ with $p \ge 1$ (upward to an exponent $\ge 1$).
+  In~\cite[Remark~5.17 and Open Question~(6), p.~56]{tomar2026kazhdan}, Tomar explicitly noted that the case $p < 1$ for an individual $\mathrm{CAT}(0)$ space is not covered by~\cite[Theorem~5.13]{tomar2026kazhdan} and asked whether it extends below exponent one.
+  Theorem~\ref{thm:main} answers this question affirmatively for every pair $0 < p \le q$ with $p \le 1$, retaining the exact exponents $1$ and $q/p$ and requiring no $\mathrm{CAT}(0)$, geodesic, or completeness assumption on $X$.
+\end{itemize}
+
+\begin{remark}[Scope boundary for $1 < p < q$]\label{rem:scope}
+We do not claim optimal multiplicative constants in~\eqref{eq:consts}, nor do we claim the linear downward bound $O_{p,q}(C)$ or the $O_{p,q}(C^{q/p})$ upward bound for arbitrary (non-$\mathrm{CAT}(0)$, non-normed) metric spaces when $1 < p < q$ (note that the boundary case $p = q$ is tautological with constant $C$).
+To the best of our knowledge, whether the exponents $p$ and $q$ in~\eqref{eq:downbound}--\eqref{eq:upbound} for $1 < p < q$ can be sharpened to $1$ and $q/p$ without graph dependence for arbitrary metric spaces remains open.
+\end{remark}
+
+\subsection{Proof Overview}\label{subsec:overview}
+
+The proof proceeds in four elementary, completely self-contained stages:
+\begin{enumerate}[label=\textbf{Stage~\arabic*.},leftmargin=4.2em,itemsep=3pt,topsep=4pt]
+  \item \emph{Two-point cut test and scalar $L^1$ coarea (Section~\ref{sec:cuts}).}
+  Whenever $X$ contains two points $a, b$ with $d(a, b) > 0$, testing $\Poin_q(A, X; C)$ on $\{a, b\}$-valued maps yields the cut inequality with constant $C$.
+  Integrating threshold indicators $R \mapsto \one_{[\min(f_i, f_j), \max(f_i, f_j))}(R)$ yields the scalar $1$-Poincar\'e inequality for all $f \colon [n] \to \R$ with the exact same constant $C$.
+
+  \item \emph{Upward extrapolation from $1$ to $q \ge 1$ (Section~\ref{sec:upward}).}
+  For any scalar function $f$, applying the scalar $1$-Poincar\'e bound to the signed power $H_q(f_i - \bar{f})$ together with Young's and H\"older's inequalities gives the centered scalar $q$-moment estimate $\E_i |f_i - \bar{f}|^q \le (2^{2q-2} q)^q C^q \E_A[|f_i - f_j|^q]$.
+  For a metric map $x \colon [n] \to X$, we apply this estimate \emph{twice}: first to each $1$-Lipschitz radial function $j \mapsto d(x_i, x_j)$ (mean $M(i)$), and second to the $1$-Lipschitz mean-distance function $i \mapsto M(i)$ (mean $\mu$).
+  Controlling $\mu^q$ directly from $\Poin_1(A, X; C)$ and Jensen's inequality and decomposing $d(x_i, x_j) \le |d(x_i, x_j) - M(i)| + |M(i) - \mu| + \mu$ yields $\Poin_q(A, X; U(q) C^q)$.
+
+  \item \emph{Downward extrapolation from $q \ge 1$ to $1$ (Section~\ref{sec:downward}).}
+  Let $\mu := \E_{i,j}[d(x_i, x_j)] > 0$, pick a center vertex $o \in [n]$ minimizing the mean radius $M(o) = \E_i[d(x_i, x_o)] \le \mu$, and set $r_i := d(x_i, x_o)$ and $S := \E_{i,j}[|r_i - r_j|]$.
+  If $S \ge \mu/8$, the scalar $1$-Poincar\'e bound on $r$ and the reverse triangle inequality $|r_i - r_j| \le d(x_i, x_j)$ immediately give $\mu \le 8 C \E_A[d]$.
+  If $S < \mu/8$, for each shared radius $R \in (2\mu, 3\mu]$ we truncate $x$ to $y_R(i) := x_i$ if $r_i \le R$ and $y_R(i) := x_o$ otherwise.
+  Every $y_R$ moves points by average distance at most $S < \mu/8$, hence retains mean pairwise distance $\ge 3\mu/4$, giving $(3\mu/4)^q \le C \E_A[d(y_R(i), y_R(j))^q]$ via Jensen and $\Poin_q(A, X; C)$.
+  Integrating $R$ over $(2\mu, 3\mu]$ bounds the integrated truncated $q$-energy of every pair $(a, b)$ by $(6^{q-1} + 3^q)\mu^q\, d(a, b)$: pairs with both endpoints surviving satisfy $d(a, b) \le 6\mu$, while pairs split by $R$ contribute only on the interval of length $\le |d(a,o) - d(b,o)| \le d(a,b)$ with retained distance $\le 3\mu$.
+  Cancelling $\mu^q$ gives $\mu \le (4/3)^q(6^{q-1} + 3^q) C \E_A[d]$.
+
+  \item \emph{Snowflaking and chaining (Section~\ref{sec:mainproof}).}
+  For $0 < p \le 1$, replacing $(X, d)$ by its $p$-snowflake $(X, d^p)$ turns $\Poin_p(A, X; C)$ into $\Poin_1(A, (X, d^p); C)$ and $\Poin_q(A, X; C)$ into $\Poin_{q/p}(A, (X, d^p); C)$ with $t = q/p \ge 1$, giving both bounds in the snowflake regime.
+  For $1 < p \le q$, chaining the downward and upward estimates through exponent $1$ gives the remaining bounds.
+\end{enumerate}
+
+\section{Weighted Means, Cut Bounds, and Scalar Coarea}\label{sec:cuts}
+
+We collect the elementary finite-probability identities and the reduction from metric Poincar\'e inequalities to the scalar first-moment inequality.
+
+\begin{lemma}[Probability weights, marginals, and power inequalities]\label{lem:moments}
+Let $n \ge 1$ and let $A \in \R_{\ge 0}^{n \times n}$ be symmetric stochastic.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item The weights $w_{\mathrm{v}}(i) := 1/n$ on $[n]$, $w_{\mathrm{p}}(i,j) := 1/n^2$ on $[n]^2$, and $w_{A}(i,j) := A_{ij}/n$ on $[n]^2$ are probability distributions realizing $\E_i$, $\E_{i,j}$, and $\E_A$, respectively.
+  \item For every $f \colon [n] \to \R$, the step mean has uniform marginals:
+  \[
+    \E_A\bigl[(i,j) \mapsto f(i)\bigr] = \E_A\bigl[(i,j) \mapsto f(j)\bigr] = \E_i[f(i)].
+  \]
+  \item For any finite probability space $(\iota, w)$, any $f \colon \iota \to \R_{\ge 0}$, and any $q \ge 1$, Jensen's inequality gives $(\sum_{\alpha} w_\alpha f_\alpha)^q \le \sum_\alpha w_\alpha f_\alpha^q$.
+  In particular, for all $a, b, c \ge 0$ and $q \ge 1$,
+  \begin{equation}\label{eq:rpow-two-three}
+    (a + b)^q \le 2^{q-1}(a^q + b^q),
+    \qquad
+    (a + b + c)^q \le 3^{q-1}(a^q + b^q + c^q).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), nonnegativity holds directly, $\sum_{i \in [n]} 1/n = 1$, $\sum_{i,j \in [n]} 1/n^2 = 1$, and $\frac{1}{n}\sum_{i,j} A_{ij} = \frac{1}{n}\sum_i 1 = 1$.
+For~(2), stochasticity yields $\frac{1}{n}\sum_{i,j} A_{ij} f(i) = \frac{1}{n}\sum_i f(i) \sum_j A_{ij} = \E_i[f(i)]$, and symmetry $A_{ij} = A_{ji}$ swaps the two coordinates.
+For~(3), the weighted power-mean inequality follows from convexity of $s \mapsto s^q$ on $\R_{\ge 0}$ for $q \ge 1$; applying it to the uniform law on $2$ or $3$ points gives $((a+b)/2)^q \le (a^q+b^q)/2$ and $((a+b+c)/3)^q \le (a^q+b^q+c^q)/3$, yielding~\eqref{eq:rpow-two-three}.
+\end{proof}
+
+For any subset $S \subseteq [n]$, let $\one_S \colon [n] \to \{0, 1\}$ denote its indicator function.
+For real numbers $a \le b$, write $\nu_{a,b}$ for Lebesgue measure on $\R$ restricted to the half-open interval $(a, b]$ (which has total mass $\nu_{a,b}(\R) = b - a$).
+For $u, v \in \R$, define the \emph{gap indicator}
+\[
+  g_{u,v}(R) := \one_{[\min(u,v),\, \max(u,v))}(R) \qquad (R \in \R).
+\]
+
+\begin{lemma}[Properties of the gap indicator]\label{lem:gap}
+Let $a \le b$ and $u, v \in \R$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every $R \in \R$, $g_{u,v}(R) = \bigl|\one_{\{u \le R\}} - \one_{\{v \le R\}}\bigr|$.
+  \item $g_{u,v}$ is $\nu_{a,b}$-integrable and $\int_{\R} g_{u,v}(R)\, d\nu_{a,b}(R) \le |u - v|$.
+  \item If $a < \min(u, v)$ and $\max(u, v) \le b$, then $\int_{\R} g_{u,v}(R)\, d\nu_{a,b}(R) = |u - v|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), by symmetry in $u$ and $v$ assume $u \le v$.
+Then $\one_{\{u \le R\}} - \one_{\{v \le R\}}$ equals $1$ if $u \le R < v$ and $0$ otherwise, matching $\one_{[u, v)}(R)$.
+For~(2), $g_{u,v}$ is the indicator of a measurable interval, hence integrable against the finite measure $\nu_{a,b}$, and
+\[
+  \int_{\R} g_{u,v}(R)\, d\nu_{a,b}(R)
+  = \operatorname{vol}\bigl([\min(u,v), \max(u,v)) \cap (a, b]\bigr)
+  \le \operatorname{vol}\bigl([\min(u,v), \max(u,v))\bigr)
+  = |u - v|.
+\]
+For~(3), the assumptions $a < \min(u,v)$ and $\max(u,v) \le b$ imply $[\min(u,v), \max(u,v)) \subseteq (a, b]$, turning the inequality into equality.
+\end{proof}
+
+\begin{proposition}[Two-point cut bound and scalar $L^1$ coarea]\label{prop:scalar-coarea}
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be symmetric stochastic, let $(X, d)$ be a pseudometric space, and let $q > 0$ and $C \ge 0$.
+Suppose $\Poin_q(A, X; C)$ holds and there exist $a, b \in X$ with $d(a, b) > 0$.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \textup{(Cut bound)} For every subset $S \subseteq [n]$,
+  \[
+    \E_{i,j}\bigl[|\one_S(i) - \one_S(j)|\bigr]
+    \le C\, \E_A\bigl[|\one_S(i) - \one_S(j)|\bigr].
+  \]
+  \item \textup{(Scalar first-moment Poincar\'e inequality)} For every function $f \colon [n] \to \R$,
+  \begin{equation}\label{eq:scalar-l1}
+    \E_{i,j}\bigl[|f(i) - f(j)|\bigr]
+    \le C\, \E_A\bigl[|f(i) - f(j)|\bigr].
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), given $S \subseteq [n]$, define $x \colon [n] \to X$ by $x_i := a$ if $i \in S$ and $x_i := b$ otherwise.
+Since $q > 0$, we have $0^q = 0$, so for all $i, j \in [n]$,
+\[
+  d(x_i, x_j)^q = d(a, b)^q\, |\one_S(i) - \one_S(j)|.
+\]
+Substituting $x$ into $\Poin_q(A, X; C)$ and cancelling the positive factor $d(a, b)^q > 0$ yields~(1).
+
+For~(2), let $f \colon [n] \to \R$ and set $r := 1 + \sum_{i \in [n]} |f(i)| > 0$, so that $-r < f(i) < r$ for every $i \in [n]$.
+For each $R \in \R$, apply~(1) to the sublevel set $S_R := \{i \in [n] : f(i) \le R\}$ and rewrite the integrand via Lemma~\ref{lem:gap}(1) to obtain
+\[
+  \E_{i,j}\bigl[g_{f(i), f(j)}(R)\bigr]
+  \le C\, \E_A\bigl[g_{f(i), f(j)}(R)\bigr]
+  \qquad \text{for all } R \in \R.
+\]
+Integrating both sides against $\nu_{-r, r}$ (using linearity of the finite sums and Lemma~\ref{lem:gap}(2)--(3), noting $-r < \min(f(i), f(j)) \le \max(f(i), f(j)) < r$) yields~\eqref{eq:scalar-l1}.
+\end{proof}
+
+\section{Upward Extrapolation from Exponent One}\label{sec:upward}
+
+We now show how a first-moment Poincar\'e inequality controls every higher moment $q \ge 1$ on arbitrary pseudometric spaces without any dependence on the graph.
+
+\subsection{Signed-Power Estimates and Centered Scalar Extrapolation}\label{subsec:scalar-up}
+
+For $q \ge 1$, define the odd signed power $H_q \colon \R \to \R$ by
+\[
+  H_q(s) :=
+  \begin{cases}
+    s^q & \text{if } s \ge 0, \\
+    -(-s)^q & \text{if } s < 0.
+  \end{cases}
+\]
+
+\begin{lemma}[Elementary signed-power inequalities]\label{lem:signed-power}
+Let $a, b \in \R$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every $q \ge 1$,
+  \begin{equation}\label{eq:signed-lower}
+    |a - b|^q \le 2^{q-1}\bigl|H_q(a) - H_q(b)\bigr|.
+  \end{equation}
+  \item For every $q > 1$,
+  \begin{equation}\label{eq:signed-upper}
+    \bigl|H_q(a) - H_q(b)\bigr| \le q\, |a - b|\, (|a| + |b|)^{q-1}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall two standard scalar bounds for $u \ge v \ge 0$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item For $q \ge 1$, superadditivity $(u - v)^q + v^q \le ((u - v) + v)^q = u^q$ (from $(s/(s+t))^q + (t/(s+t))^q \le s/(s+t) + t/(s+t) = 1$ for $s, t \ge 0$ not both zero) gives $(u - v)^q \le u^q - v^q$.
+  \item For $q > 1$, applying Young's inequality with conjugate exponents $q$ and $q' := q/(q-1)$ to $v$ and $u^{q-1}$ gives
+  \[
+    v u^{q-1} \le \frac{v^q}{q} + \frac{(u^{q-1})^{q'}}{q'} = \frac{v^q}{q} + \frac{q-1}{q}\, u^q,
+  \]
+  and multiplying by $q$ and rearranging yields $u^q - v^q \le q (u - v) u^{q-1}$.
+\end{itemize}
+
+By symmetry in $(a, b)$, assume without loss of generality that $b \le a$.
+We check the three sign configurations:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{Case $0 \le b \le a$.}
+  Then $H_q(a) - H_q(b) = a^q - b^q \ge 0$.
+  For~(1), $(a - b)^q \le a^q - b^q \le 2^{q-1}(a^q - b^q)$ since $2^{q-1} \ge 1$.
+  For~(2), $a^q - b^q \le q(a - b)a^{q-1} \le q(a - b)(a + b)^{q-1}$.
+  \item \emph{Case $b < 0 \le a$.}
+  Set $b' := -b > 0$, so $|a - b| = a + b' = |a| + |b|$ and $H_q(a) - H_q(b) = a^q + (b')^q > 0$.
+  For~(1),~\eqref{eq:rpow-two-three} gives $(a + b')^q \le 2^{q-1}(a^q + (b')^q)$.
+  For~(2), superadditivity yields $a^q + (b')^q \le (a + b')^q = (a - b)(a + b')^{q-1} \le q(a - b)(|a| + |b|)^{q-1}$.
+  \item \emph{Case $b \le a < 0$.}
+  Applying the first case to $0 < -a \le -b$ (using $H_q(a) - H_q(b) = (-b)^q - (-a)^q$) yields both~\eqref{eq:signed-lower} and~\eqref{eq:signed-upper}. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Centered scalar $q$-moment extrapolation]\label{prop:centered-scalar}
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be symmetric stochastic, let $C \ge 0$, and suppose the scalar first-moment Poincar\'e inequality~\eqref{eq:scalar-l1} holds with constant $C$.
+Then for every $f \colon [n] \to \R$ and every $q \ge 1$, writing $\bar{f} := \E_i[f(i)]$,
+\begin{equation}\label{eq:centered-scalar}
+  \E_i\bigl[|f(i) - \bar{f}|^q\bigr]
+  \le \bigl(2^{2q-2} q\bigr)^q C^q\, \E_A\bigl[|f(i) - f(j)|^q\bigr].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $g(i) := f(i) - \bar{f}$, $V := \E_i[|g(i)|^q]$, and $E := \E_A[|g(i) - g(j)|^q] = \E_A[|f(i) - f(j)|^q]$.
+First observe that for each $i \in [n]$, since $g(i) = \E_j[f(i) - f(j)]$, the triangle inequality and Jensen's inequality (Lemma~\ref{lem:moments}(3)) give
+\[
+  |g(i)|^q \le \bigl(\E_j[|f(i) - f(j)|]\bigr)^q \le \E_j\bigl[|g(i) - g(j)|^q\bigr],
+\]
+and averaging over $i$ gives $V \le \E_{i,j}[|g(i) - g(j)|^q]$.
+
+If $q = 1$, then $2^{2q-2} q = 1$ and applying~\eqref{eq:scalar-l1} to $g$ immediately gives $V \le \E_{i,j}[|g(i) - g(j)|] \le C E$.
+Assume now that $q > 1$.
+If $V = 0$,~\eqref{eq:centered-scalar} holds trivially because the right-hand side is nonnegative.
+Suppose $V > 0$, and define $B := \E_A[(|g(i)| + |g(j)|)^q]$.
+By~\eqref{eq:rpow-two-three} and the marginal identity Lemma~\ref{lem:moments}(2),
+\[
+  B \le 2^{q-1}\, \E_A\bigl[|g(i)|^q + |g(j)|^q\bigr] = 2^{q-1}(V + V) = 2^q V.
+\]
+Chaining $V \le \E_{i,j}[|g(i) - g(j)|^q]$, Lemma~\ref{lem:signed-power}(1),~\eqref{eq:scalar-l1} applied to $H_q \circ g$, Lemma~\ref{lem:signed-power}(2), and H\"older's inequality for the probability measure $w_A$ with conjugate exponents $q$ and $q/(q-1)$ gives
+\begin{align*}
+  V
+  &\le 2^{q-1}\, \E_{i,j}\bigl[|H_q(g(i)) - H_q(g(j))|\bigr] \\
+  &\le 2^{q-1} C\, \E_A\bigl[|H_q(g(i)) - H_q(g(j))|\bigr] \\
+  &\le 2^{q-1} q C\, \E_A\bigl[|g(i) - g(j)|\, (|g(i)| + |g(j)|)^{q-1}\bigr] \\
+  &\le 2^{q-1} q C\, E^{1/q}\, B^{(q-1)/q} \\
+  &\le 2^{q-1} q C\, E^{1/q}\, (2^q V)^{(q-1)/q}
+   = \bigl(2^{2q-2} q\bigr) C\, E^{1/q}\, V^{(q-1)/q}.
+\end{align*}
+Dividing both sides by $V^{(q-1)/q} > 0$ yields $V^{1/q} \le (2^{2q-2} q) C E^{1/q}$, and raising both sides to the $q$-th power establishes~\eqref{eq:centered-scalar}.
+\end{proof}
+
+\subsection{Metric Upward Extrapolation from Exponent One}\label{subsec:metric-up}
+
+\begin{theorem}[Upward metric extrapolation from $1$ to $q \ge 1$]\label{thm:upward}
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be symmetric stochastic, let $(X, d)$ be a pseudometric space, and let $q \ge 1$ and $C \ge 0$.
+Then
+\[
+  \Poin_1(A, X; C) \implies \Poin_q\bigl(A, X;\, U(q)\, C^q\bigr),
+\]
+where $U(q) = 3^{q-1}\bigl(2 (2^{2q-2} q)^q + 1\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Fix a map $x \colon [n] \to X$ and write $d_{ij} := d(x_i, x_j)$.
+If $d_{ij} = 0$ for all $i, j \in [n]$, then both sides of~\eqref{eq:poincare} vanish (since $q \ge 1 > 0$) and the inequality holds trivially.
+Otherwise, there exist $a, b \in [n]$ with $d(x_a, x_b) > 0$, so Proposition~\ref{prop:scalar-coarea}(2) supplies the scalar first-moment Poincar\'e inequality~\eqref{eq:scalar-l1} with constant $C$.
+
+Define the radial mean-distance profile and global mean distance
+\[
+  M(i) := \E_j[d_{ij}] \qquad (i \in [n]),
+  \qquad
+  \mu := \E_i[M(i)] = \E_{i,j}[d_{ij}],
+\]
+and set $E_q := \E_A[d_{ij}^q]$ and $K_q := (2^{2q-2} q)^q C^q E_q$.
+We record two $1$-Lipschitz inequalities:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item For every fixed $i \in [n]$ and all $j, k \in [n]$, the reverse triangle inequality gives $|d_{ij} - d_{ik}| \le d_{jk}$.
+  \item For all $i, j \in [n]$, averaging the reverse triangle inequality over $k \in [n]$ gives
+  \[
+    |M(i) - M(j)| = \bigl|\E_k[d_{ik} - d_{jk}]\bigr| \le \E_k\bigl[|d_{ik} - d_{jk}|\bigr] \le d_{ij}.
+  \]
+\end{itemize}
+
+Applying Proposition~\ref{prop:centered-scalar} first to the scalar function $j \mapsto d_{ij}$ (whose mean is $M(i)$) for each fixed $i \in [n]$ yields
+\[
+  \E_j\bigl[|d_{ij} - M(i)|^q\bigr]
+  \le (2^{2q-2} q)^q C^q\, \E_A\bigl[(j, k) \mapsto |d_{ij} - d_{ik}|^q\bigr]
+  \le K_q,
+\]
+and averaging over $i \in [n]$ gives $\E_{i,j}[|d_{ij} - M(i)|^q] \le K_q$.
+Applying Proposition~\ref{prop:centered-scalar} a second time to the scalar function $M \colon [n] \to \R$ (whose mean is $\mu$) gives
+\[
+  \E_i\bigl[|M(i) - \mu|^q\bigr]
+  \le (2^{2q-2} q)^q C^q\, \E_A\bigl[|M(i) - M(j)|^q\bigr]
+  \le K_q.
+\]
+Third, $\Poin_1(A, X; C)$ states $\mu \le C\, \E_A[d_{ij}]$; raising to the $q$-th power and applying Jensen's inequality (Lemma~\ref{lem:moments}(3)) to the step measure $w_A$ yields
+\[
+  \mu^q \le C^q\, \bigl(\E_A[d_{ij}]\bigr)^q \le C^q E_q.
+\]
+
+Finally, for every pair $(i, j) \in [n]^2$, the decomposition
+\[
+  d_{ij} = (d_{ij} - M(i)) + (M(i) - \mu) + \mu \le |d_{ij} - M(i)| + |M(i) - \mu| + \mu
+\]
+together with the three-term power inequality~\eqref{eq:rpow-two-three} yields
+\[
+  d_{ij}^q \le 3^{q-1}\bigl(|d_{ij} - M(i)|^q + |M(i) - \mu|^q + \mu^q\bigr).
+\]
+Taking the uniform pair mean $\E_{i,j}$ (using $\E_{i,j}[|M(i) - \mu|^q] = \E_i[|M(i) - \mu|^q]$) gives
+\[
+  \E_{i,j}[d_{ij}^q]
+  \le 3^{q-1}\bigl(K_q + K_q + C^q E_q\bigr)
+  = 3^{q-1}\Bigl(2(2^{2q-2} q)^q + 1\Bigr) C^q E_q
+  = U(q)\, C^q E_q. \qedhere
+\]
+\end{proof}
+
+\section{Downward Extrapolation via Coupled Random-Radius Truncation}\label{sec:downward}
+
+To extrapolate \emph{downward} from $q \ge 1$ to $1$ on an arbitrary pseudometric space $(X, d)$, one cannot interpolate along geodesics or take barycenters.
+The key geometric device is to choose a center vertex $o$ of minimal mean radius and apply a single \emph{coupled} random-radius truncation that collapses points outside a ball $B(o, R)$ onto $o$, then integrate $R$ over the common interval $(2\mu, 3\mu]$.
+
+\subsection{Common-Threshold Truncation Energy Bound}\label{subsec:truncation}
+
+Given a pseudometric space $(X, d)$, a center $o \in X$, a point $a \in X$, and a threshold $R \in \R$, define the truncated point
+\[
+  \tau_{o,R}(a) :=
+  \begin{cases}
+    a & \text{if } d(a, o) \le R, \\
+    o & \text{otherwise.}
+  \end{cases}
+\]
+
+\begin{lemma}[Pointwise decomposition and integrated $q$-energy bound]\label{lem:truncation}
+Let $(X, d)$ be a pseudometric space and let $o, a, b \in X$.
+Write $r_a := d(a, o)$ and $r_b := d(b, o)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every $q > 0$ and every $R \in \R$,
+  \begin{equation}\label{eq:trunc-exact}
+    d\bigl(\tau_{o,R}(a), \tau_{o,R}(b)\bigr)^q
+    = \one_{[\max(r_a, r_b),\, \infty)}(R)\, d(a, b)^q
+      + \min(r_a, r_b)^q\, g_{r_a, r_b}(R).
+  \end{equation}
+  In particular, $R \mapsto d(\tau_{o,R}(a), \tau_{o,R}(b))^q$ is $\nu_{\ell, u}$-integrable on every bounded interval $(\ell, u]$.
+  \item For every $q \ge 1$ and every $\mu > 0$,
+  \begin{equation}\label{eq:trunc-integral}
+    \int_{2\mu}^{3\mu} d\bigl(\tau_{o,R}(a), \tau_{o,R}(b)\bigr)^q\, dR
+    \le \bigl(6^{q-1} + 3^q\bigr) \mu^q\, d(a, b).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), evaluate both sides of~\eqref{eq:trunc-exact} in the four cases determined by $r_a \le R$ and $r_b \le R$, using Lemma~\ref{lem:gap}(1):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item If $r_a \le R$ and $r_b \le R$, then $\max(r_a, r_b) \le R$ and $g_{r_a, r_b}(R) = 0$; both sides equal $d(a, b)^q$.
+  \item If $r_a \le R < r_b$, then $r_a = \min(r_a, r_b) \le R < \max(r_a, r_b)$, so the first term vanishes, $g_{r_a, r_b}(R) = 1$, and both sides equal $r_a^q$.
+  \item If $r_b \le R < r_a$, symmetrically both sides equal $r_b^q$.
+  \item If $R < r_a$ and $R < r_b$, then both indicators vanish and $d(o, o)^q = 0^q = 0$.
+\end{itemize}
+Integrability against $\nu_{\ell, u}$ follows immediately from~\eqref{eq:trunc-exact} and Lemma~\ref{lem:gap}(2).
+
+For~(2), we first prove the pointwise estimate for every $R \in (2\mu, 3\mu]$:
+\begin{equation}\label{eq:trunc-pointwise}
+  d\bigl(\tau_{o,R}(a), \tau_{o,R}(b)\bigr)^q
+  \le (6\mu)^{q-1} d(a, b) + (3\mu)^q\, g_{r_a, r_b}(R).
+\end{equation}
+Indeed:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item If $r_a \le R$ and $r_b \le R$, then $d(a, b) \le r_a + r_b \le 2R \le 6\mu$, so $d(a, b)^q = d(a, b)^{q-1} d(a, b) \le (6\mu)^{q-1} d(a, b)$, while $g_{r_a, r_b}(R) = 0$.
+  \item If $r_a \le R < r_b$, then $g_{r_a, r_b}(R) = 1$ and $d(\tau_{o,R}(a), \tau_{o,R}(b))^q = r_a^q \le R^q \le (3\mu)^q$.
+  \item If $r_b \le R < r_a$, symmetrically $g_{r_a, r_b}(R) = 1$ and $d(\tau_{o,R}(a), \tau_{o,R}(b))^q = r_b^q \le (3\mu)^q$.
+  \item If $R < r_a$ and $R < r_b$, the left-hand side is $0$ while the right-hand side is nonnegative.
+\end{itemize}
+Integrating~\eqref{eq:trunc-pointwise} over $R \in (2\mu, 3\mu]$ (an interval of length $\mu$) and bounding $\int_{2\mu}^{3\mu} g_{r_a, r_b}(R)\, dR \le |r_a - r_b| \le d(a, b)$ via Lemma~\ref{lem:gap}(2) and the reverse triangle inequality yields
+\[
+  \int_{2\mu}^{3\mu} d\bigl(\tau_{o,R}(a), \tau_{o,R}(b)\bigr)^q\, dR
+  \le \mu (6\mu)^{q-1} d(a, b) + (3\mu)^q d(a, b)
+  = \bigl(6^{q-1} + 3^q\bigr) \mu^q\, d(a, b). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Why coupling is essential]\label{rem:coupling}
+Notice that the sharp linear factor $d(a, b)$ in the second term of~\eqref{eq:trunc-integral} comes directly from the fact that $a$ and $b$ are truncated at the \emph{same} threshold $R$: the set of thresholds separating $a$ from $b$ has Lebesgue measure at most $|d(a,o) - d(b,o)| \le d(a,b)$.
+Unlike radial Lipschitz retraction in a geodesic space, this estimate holds in every pseudometric space, even totally disconnected or finite ones.
+\end{remark}
+
+\subsection{Metric Downward Extrapolation to Exponent One}\label{subsec:metric-down}
+
+\begin{theorem}[Downward metric extrapolation from $q \ge 1$ to $1$]\label{thm:downward}
+Let $n \ge 1$, let $A \in \R_{\ge 0}^{n \times n}$ be symmetric stochastic, let $(X, d)$ be a pseudometric space, and let $q \ge 1$ and $C \ge 0$.
+Then
+\[
+  \Poin_q(A, X; C) \implies \Poin_1\bigl(A, X;\, D(q)\, C\bigr),
+\]
+where $D(q) = \max\bigl(8,\, (4/3)^q (6^{q-1} + 3^q)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Fix a map $x \colon [n] \to X$ and set $d_{ij} := d(x_i, x_j)$, $\mu := \E_{i,j}[d_{ij}]$, and $E := \E_A[d_{ij}]$.
+We must show $\mu \le D(q)\, C E$.
+If $\mu = 0$, the inequality holds trivially since $D(q) \ge 8 > 0$, $C \ge 0$, and $E \ge 0$.
+
+Assume $\mu > 0$.
+Then there exist $a, b \in [n]$ with $d(x_a, x_b) > 0$, so Proposition~\ref{prop:scalar-coarea}(2) yields the scalar first-moment Poincar\'e inequality~\eqref{eq:scalar-l1} with constant $C$.
+Since $[n]$ is finite and nonempty, choose a center vertex $o \in [n]$ minimizing the mean radius $M(o) := \E_i[d(x_i, x_o)]$, and write $r_i := d(x_i, x_o)$ and $m := \E_i[r_i] = M(o)$.
+Averaging $m \le M(j)$ over $j \in [n]$ gives
+\[
+  m \le \E_j[M(j)] = \E_{i,j}[d_{ij}] = \mu.
+\]
+Define the radial fluctuation $S := \E_{i,j}[|r_i - r_j|]$.
+By~\eqref{eq:scalar-l1} applied to $r$ and the reverse triangle inequality $|r_i - r_j| \le d_{ij}$,
+\[
+  S \le C\, \E_A[|r_i - r_j|] \le C E.
+\]
+
+\medskip
+\noindent\textbf{Case 1: $S \ge \mu/8$.}
+Then $\mu \le 8 S \le 8 C E \le D(q)\, C E$.
+
+\medskip
+\noindent\textbf{Case 2: $S < \mu/8$.}
+For each $R \in (2\mu, 3\mu]$, define the truncated map $y_R \colon [n] \to X$ by $y_R(i) := \tau_{x_o, R}(x_i)$.
+We first bound the mean displacement of $y_R$ from $x$.
+For every $i \in [n]$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item If $r_i \le R$, then $y_R(i) = x_i$, so $d(x_i, y_R(i)) = 0 \le |r_i - m| + (r_i - m)$.
+  \item If $r_i > R$, then $y_R(i) = x_o$ and $r_i > 2\mu \ge 2m \ge m$, so $d(x_i, y_R(i)) = r_i < 2(r_i - m) = |r_i - m| + (r_i - m)$.
+\end{itemize}
+Averaging over $i \in [n]$ (using $\E_i[r_i - m] = 0$) and applying the triangle inequality $\bigl|r_i - m\bigr| = \bigl|\E_j[r_i - r_j]\bigr| \le \E_j[|r_i - r_j|]$ yields
+\[
+  \E_i\bigl[d(x_i, y_R(i))\bigr]
+  \le \E_i\bigl[|r_i - m|\bigr]
+  \le \E_{i,j}\bigl[|r_i - r_j|\bigr]
+  = S
+  < \frac{\mu}{8}.
+\]
+By the triangle inequality $d_{ij} \le d(x_i, y_R(i)) + d(y_R(i), y_R(j)) + d(x_j, y_R(j))$, taking the uniform pair mean gives
+\[
+  \E_{i,j}\bigl[d(y_R(i), y_R(j))\bigr]
+  \ge \mu - 2\, \E_i\bigl[d(x_i, y_R(i))\bigr]
+  \ge \mu - 2S
+  \ge \frac{3\mu}{4}.
+\]
+Applying Jensen's inequality (Lemma~\ref{lem:moments}(3)) to the pair mean and invoking $\Poin_q(A, X; C)$ for the map $y_R$, we obtain for every $R \in (2\mu, 3\mu]$,
+\[
+  \Bigl(\frac{3\mu}{4}\Bigr)^q
+  \le \bigl(\E_{i,j}[d(y_R(i), y_R(j))]\bigr)^q
+  \le \E_{i,j}\bigl[d(y_R(i), y_R(j))^q\bigr]
+  \le C\, \E_A\bigl[d(y_R(i), y_R(j))^q\bigr].
+\]
+Integrating both sides over $R \in (2\mu, 3\mu]$ against $\nu_{2\mu, 3\mu}$ (which has mass $\mu$), exchanging the integral with the finite sum $\E_A$, and applying Lemma~\ref{lem:truncation}(2) to every pair $(x_i, x_j)$ gives
+\begin{align*}
+  \mu \Bigl(\frac{3}{4}\Bigr)^q \mu^q
+  = \mu \Bigl(\frac{3\mu}{4}\Bigr)^q
+  &\le C\, \E_A\biggl[\int_{2\mu}^{3\mu} d\bigl(y_R(i), y_R(j)\bigr)^q\, dR\biggr] \\
+  &\le C\, \bigl(6^{q-1} + 3^q\bigr) \mu^q\, E.
+\end{align*}
+Dividing both sides by $\mu^q > 0$ and multiplying by $(4/3)^q$ gives
+\[
+  \mu \le \Bigl(\frac{4}{3}\Bigr)^q \bigl(6^{q-1} + 3^q\bigr) C E \le D(q)\, C E. \qedhere
+\]
+\end{proof}
+
+\section{Metric Snowflaking and Proof of Theorem~\ref{thm:main}}\label{sec:mainproof}
+
+\begin{lemma}[Snowflake transfer]\label{lem:snowflake}
+Let $(X, d)$ be a pseudometric space and let $0 < p \le 1$.
+Then $d_p(u, v) := d(u, v)^p$ defines a pseudometric on $X$ (the $p$-snowflake of $(X, d)$), and for every $n \ge 1$, every $A \in \R^{n \times n}$, every $t > 0$, and every $C \ge 0$,
+\[
+  \Poin_t\bigl(A, (X, d_p);\, C\bigr) \iff \Poin_{pt}\bigl(A, (X, d);\, C\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Nonnegativity, vanishing on the diagonal, and symmetry of $d_p$ are immediate from $p > 0$.
+For the triangle inequality, concavity of $s \mapsto s^p$ on $\R_{\ge 0}$ for $p \in (0, 1]$ gives $(u + v)^p \le u^p + v^p$ for all $u, v \ge 0$, whence $d(u, w)^p \le (d(u, v) + d(v, w))^p \le d(u, v)^p + d(v, w)^p$.
+The equivalence of Poincar\'e predicates follows verbatim from the identity $(d(x_i, x_j)^p)^t = d(x_i, x_j)^{pt}$ for all $i, j \in [n]$ since $d(x_i, x_j) \ge 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $0 < p \le q$ and $C \ge 0$.
+
+\medskip
+\noindent\textbf{Regime 1: $0 < p \le 1$.}
+Set $t := q/p \ge 1$, so $pt = q$, and let $X_p := (X, d^p)$ be the $p$-snowflake of $(X, d)$.
+By Lemma~\ref{lem:snowflake}, $\Poin_p(A, X; C') \iff \Poin_1(A, X_p; C')$ and $\Poin_q(A, X; C') \iff \Poin_t(A, X_p; C')$ for every $C' \ge 0$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item If $\Poin_q(A, X; C)$ holds, then $\Poin_t(A, X_p; C)$ holds; Theorem~\ref{thm:downward} applied to $X_p$ yields $\Poin_1(A, X_p; D(t) C)$, i.e., $\Poin_p(A, X; D(q/p) C)$.
+  \item If $\Poin_p(A, X; C)$ holds, then $\Poin_1(A, X_p; C)$ holds; Theorem~\ref{thm:upward} applied to $X_p$ yields $\Poin_t(A, X_p; U(t) C^t)$, i.e., $\Poin_q(A, X; U(q/p) C^{q/p})$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Regime 2: $1 < p \le q$.}
+Here both $p \ge 1$ and $q \ge 1$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item If $\Poin_q(A, X; C)$ holds, Theorem~\ref{thm:downward} gives $\Poin_1(A, X; D(q) C)$, and then Theorem~\ref{thm:upward} (using $D(q) C \ge 0$) gives $\Poin_p(A, X; U(p)(D(q)C)^p)$.
+  \item If $\Poin_p(A, X; C)$ holds, Theorem~\ref{thm:downward} gives $\Poin_1(A, X; D(p) C)$, and then Theorem~\ref{thm:upward} (using $D(p) C \ge 0$) gives $\Poin_q(A, X; U(q)(D(p)C)^q)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:snowflake}]
+Apply Theorem~\ref{thm:main} with $p = 1 - \varepsilon \in (0, 1)$ and $q = 1$, noting that $q/p = 1/(1 - \varepsilon)$.
+For a finite simple $d$-regular graph $G$ with $d \ge 1$, take $A$ to be its normalized adjacency matrix and substitute $C = \gamma(G, d)$ (respectively, $C = \gamma(G, d^{1-\varepsilon})$) whenever finite (if the right-hand side is $\infty$, the inequality is vacuous).
+\end{proof}
+
+\section{Lean~4 Formalization, Declaration Correspondence, and Trust Boundary}\label{sec:verification}
+
+The complete proof of Theorem~\ref{thm:main} is formalized and machine-checked in Lean~4 in the \texttt{truth-mines} repository under \lean{TruthMines/Results/UniversalMetricMomentExtrapolation/} at pinned commit \lean{8cf50c24961263965fbaa5141f0adbd858042ae5} (package Git tree hash \lean{b5c29792dd14d32d7a0af17ab8b324d5dcce22c9}), built on Lean toolchain \lean{leanprover/lean4:v4.35.0} and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+\subsection{Build and Verification Summary}\label{subsec:build}
+
+The package consists of 7 Lean~4 modules totaling 1,106 lines and imports zero external repository helper modules (depending solely on Mathlib):
+\lean{Statement.lean} (62 lines), \lean{Moments.lean} (247 lines), \lean{Threshold.lean} (107 lines), \lean{Cuts.lean} (67 lines), \lean{Upward.lean} (342 lines), \lean{Downward.lean} (220 lines), and \lean{Solution.lean} (61 lines).
+The build command \texttt{lake build} {\small\texttt{TruthMines.Results.\allowbreak UniversalMetricMomentExtrapolation.\allowbreak Solution}} completes cleanly across 2,697 jobs with zero errors and no emitted warnings in the build log, so all 7 modules (including 10 private auxiliary theorems in \lean{Upward.lean}, \lean{Downward.lean}, and \lean{Solution.lean}) are accepted by the Lean~4 kernel during compilation.
+A compiled-environment audit via {\small\texttt{tools/verify\_lean.py}} (\texttt{{-}{-}compiled {-}{-}require-compiled}) passes on all 7 modules in \lean{lake-compiled} mode, inspecting declarations and axiom dependencies across 63 reported public theorem/instance constants (63 distinct fully qualified names: 41 in \lean{Moments.lean}, 12 in \lean{Threshold.lean}---including the \lean{IsFiniteMeasure} instance \lean{thresholdFinite}---3 in \lean{Cuts.lean}, 2 in {\small\texttt{Upward.lean}}, 4 in \lean{Downward.lean}, 1 in \lean{Solution.lean}, and 0 in \lean{Statement.lean}), with zero \lean{sorry} placeholders, zero disallowed axioms, zero missing axiom reports, and zero broad imports.
+Every audited declaration across all 7 modules, together with a standalone \lean{\#print} \lean{axioms} check on the exported headline theorem {\small\texttt{TruthMines.Results.\allowbreak UniversalMetricMomentExtrapolation.\allowbreak universalMetricMomentComparison}}, depends solely on the three standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Declaration Correspondence}\label{subsec:correspondence}
+
+Table~\ref{tab:correspondence} maps the definitions and theorems in Sections~\ref{sec:intro}--\ref{sec:mainproof} to their exact Lean~4 declarations inside the namespace \lean{UMME} = \lean{TruthMines.Results.UniversalMetricMomentExtrapolation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between the statements in this paper and the verified Lean~4 declarations in \lean{UMME} = \lean{TruthMines.Results.UniversalMetricMomentExtrapolation}.}\label{tab:correspondence}
+\smallskip
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth} >{\raggedright\arraybackslash}p{0.22\linewidth} @{}}
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Declaration} & \textbf{Module} \\
+\midrule
+Def.~\ref{def:poincare} & \lean{UMME.SymmetricStochastic}, \lean{UMME.vertexMean}, \lean{UMME.pairMean}, \lean{UMME.stepMean}, \lean{UMME.Poincare} & \lean{Statement.lean}, \lean{Moments.lean} \\
+Eqs.~\eqref{eq:consts}--\eqref{eq:upbound} & \lean{UMME.downConst}, \lean{UMME.upConst}, \lean{UMME.downBound}, \lean{UMME.upBound} & \lean{Statement.lean} \\
+Thm.~\ref{thm:main} (Main) & \lean{UMME.Claim.universalMetricMomentComparison}, \lean{UMME.universalMetricMomentComparison} & \lean{Statement.lean}, \lean{Solution.lean} \\
+Lem.~\ref{lem:moments} & \lean{UMME.uniform_prob}, \lean{UMME.pair_prob}, \lean{UMME.step_prob}, \lean{UMME.vertex_eq_mean}, \lean{UMME.pair_eq_mean}, \lean{UMME.step_eq_mean}, \lean{UMME.step_fst}, \lean{UMME.step_snd}, \lean{UMME.mean_rpow_le}, \lean{UMME.rpow_add_bound}, \lean{UMME.rpow_three_bound} & \lean{Moments.lean} \\
+Lem.~\ref{lem:gap} & \lean{UMME.thresholdMeasure}, \lean{UMME.gapIndicator}, \lean{UMME.gap_eq_abs}, \lean{UMME.gap_integrable}, \lean{UMME.gap_integral_le}, \lean{UMME.gap_integral_eq} & \lean{Threshold.lean} \\
+Prop.~\ref{prop:scalar-coarea} & \lean{UMME.CutBound}, \lean{UMME.ScalarBound}, \lean{UMME.cut_of_poincare}, \lean{UMME.scalar_of_cut}, \lean{UMME.scalar_of_poincare} & \lean{Cuts.lean} \\
+Lem.~\ref{lem:signed-power} & private declarations \lean{signedPower}, \lean{signed_lower}, \lean{signed_upper} & \lean{Upward.lean} \\
+Prop.~\ref{prop:centered-scalar} & \lean{UMME.scalarConst}, \lean{UMME.centered_scalar} & \lean{Upward.lean} \\
+Thm.~\ref{thm:upward} & \lean{UMME.upward_extrapolation} & \lean{Upward.lean} \\
+Lem.~\ref{lem:truncation} & \lean{UMME.truncatePoint}, \lean{UMME.trunc_moment_eq}, \lean{UMME.trunc_integrable}, \lean{UMME.trunc_integral_bound} & \lean{Downward.lean} \\
+Thm.~\ref{thm:downward} & \lean{UMME.downward_extrapolation} & \lean{Downward.lean} \\
+Lem.~\ref{lem:snowflake} & Mathlib \lean{Metric.Snowflaking}, private \lean{snowflake_iff} & \lean{Solution.lean} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Trust Boundary}\label{subsec:trust}
+
+A reader trusting the Lean~4 kernel and Mathlib need only inspect the 62-line file {\small\texttt{Statement.lean}} in the package directory to confirm that {\small\texttt{UMME.Claim.\allowbreak universalMetricMomentComparison}} faithfully encodes Theorem~\ref{thm:main}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \emph{Native Mathlib pseudometric spaces and universe polymorphism:}
+  The target space \texttt{X : Type u} is equipped with Mathlib's standard \texttt{PseudoMetricSpace X} in an arbitrary universe \lean{u}.
+  In particular, every \texttt{MetricSpace X} is an instance of \texttt{PseudoMetricSpace X}, and pseudometrics with distinct points at distance zero (including diameter-zero targets) are handled without any hidden nondegeneracy assumption.
+  \item \emph{Exact Markov and Poincar\'e definitions without infimum artifacts:}
+  \lean{UMME.SymmetricStochastic} \texttt{A} requires $A_{ij} \ge 0$, $A_{ij} = A_{ji}$, and $\sum_j A_{ij} = 1$ on \texttt{Fin n} (with $n > 0$ stated as an explicit hypothesis of \lean{UMME.Claim.universalMetricMomentComparison}).
+  \lean{UMME.Poincare} \texttt{A X p C} states $\E_{i,j}[d(x_i, x_j)^p] \le C\, \E_A[d(x_i, x_j)^p]$ directly for every map \texttt{x : Fin n -> X}, avoiding division by zero on constant or zero-energy maps and avoiding any extended-real infimum convention.
+  \item \emph{Exact closed-form constants and genuine Mathlib snowflaking:}
+  The constants \lean{UMME.downConst}, \lean{UMME.upConst}, \lean{UMME.downBound}, and \lean{UMME.upBound} match~\eqref{eq:consts}--\eqref{eq:upbound} symbol for symbol using Mathlib's real power \lean{Real.rpow}.
+  The proof in \lean{Solution.lean} invokes Mathlib's native \lean{Metric.Snowflaking} constructor rather than any custom metric-space redefinition.
+  \item \emph{Prose corollary:}
+  Corollary~\ref{cor:snowflake} is an immediate one-line specialization of Theorem~\ref{thm:main} to $(p, q) = (1 - \varepsilon, 1)$ together with the elementary normalization identity $\frac{1}{n}\sum_{i,j} A_{ij} f(i, j) = \frac{1}{|E_G|}\sum_{\{u,v\}\in E_G} f(u,v)$ for every symmetric function $f \colon V_G \times V_G \to \R$ on a finite simple $d$-regular graph ($d \ge 1$); it is included for direct comparison with~\cite[Corollary~1.11]{adtt2025metric} and is not separately exported as a Lean theorem.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
