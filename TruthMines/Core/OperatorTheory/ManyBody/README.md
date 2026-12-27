@@ -1,6 +1,6 @@
 # Many-Body Local Hamiltonians (`TruthMines.Core.OperatorTheory.ManyBody`)
 
-Shared quantum many-body local Hamiltonian foundations under Track 6 (`quantum-many-body-info`, see [../../FOUNDATIONS.md](../../FOUNDATIONS.md)). Each family has its own detailed README:
+Shared quantum many-body local Hamiltonian foundations. Each family has its own detailed documentation:
 
 | Subtree | Summary |
 | --- | --- |
@@ -12,3 +12,4 @@ Shared quantum many-body local Hamiltonian foundations under Track 6 (`quantum-m
 | [LiebRobinson/ImaginaryTime/](LiebRobinson/ImaginaryTime/README.md) | Finite-volume ground-state exponential clustering on the full positive-imaginary-time window, with both physical interaction boundaries |
 | [LiebRobinson/CorrelationLightCone/](LiebRobinson/CorrelationLightCone/README.md) | Connected-correlation propagation for time-dependent spin interactions, with a volume-uniform nearest-neighbor light cone |
 | [LiebRobinson/OverlapDecomposition/](LiebRobinson/OverlapDecomposition/README.md) | Haah–Hastings–Kothari–Low overlap decomposition of local evolution, with boundary-only error for time-dependent interactions |
+| [LiebSchultzMattis](LiebSchultzMattis.md) | Finite-ring global twist, spectator-independent energy bound, and orthogonal low-energy eigenstate at fractional filling |
