@@ -445,6 +445,7 @@ private theorem no_first_exit {a b : ℝ} {P : ℝ→Prop} (hopen : IsOpen {t | 
   by_contra hbad
   exact (not_le_of_gt hz.2) (hleast ⟨⟨hz.1,hz.2.le.trans hmin.1.2⟩,hbad⟩)
 
+
 end BounceInterval
 
 namespace BounceInterval
@@ -836,6 +837,60 @@ private theorem exists_bounce :
   obtain ⟨he,hP,hz,hR⟩ := clampedFeedback_eq hn hj hv hmem (y t) hY
   exact ⟨he ▸ hyd t,hP,hz,hR⟩
 
+private def rawSafeRad (t : ℝ) (Y : Vec3) : ℝ :=
+  (Y 0)^2*(1-1/safeP Y)-safeD t Y
+
+private theorem rawSafeRad_smooth : ContDiff ℝ ∞ (Function.uncurry rawSafeRad) := by
+  have hx : ContDiff ℝ ∞ (fun z : ℝ×Vec3=>z.2 0) := (coord3 0).contDiff.comp contDiff_snd
+  have hi : ContDiff ℝ ∞ (fun z : ℝ×Vec3=>1/safeP z.2) :=
+    contDiff_const.div (safeP_smooth.comp contDiff_snd) (fun z=>(safeP_pos z.2).ne')
+  exact ((hx.pow 2).mul (contDiff_const.sub hi)).sub safeD_smooth
+
+private theorem rawSafeRad_eq (t : ℝ) (Y : Vec3)
+    (hP : (1:ℝ)≤Y 1) (hz : (2/5:ℝ)≤Y 2) :
+    rawSafeRad t Y=feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2) := by
+  unfold rawSafeRad safeD feedbackRad
+  rw [show safeP Y=Y 1 from regularize_eq (by norm_num) (by linarith),
+    show safeZ Y=Y 2 from regularize_eq (by norm_num) (by linarith)] <;> ring
+
+private theorem clampedFeedback_eq_of_safe (t : ℝ) (Y : Vec3)
+    (hP : (1:ℝ)≤Y 1) (hz : (2/5:ℝ)≤Y 2)
+    (hr : (1/5:ℝ)≤rawSafeRad t Y) (hn : ‖Y‖^2≤15) :
+    clampedFeedback t Y=trueFeedback t Y := by
+  have hP0 : safeP Y=Y 1 := regularize_eq (by norm_num) (by linarith)
+  have hz0 : safeZ Y=Y 2 := regularize_eq (by norm_num) (by linarith)
+  have hρ : safeRho t Y=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2)) := by
+    change Real.sqrt (regularize (1/10) (rawSafeRad t Y))=_
+    rw [regularize_eq (by norm_num) (by linarith),rawSafeRad_eq t Y hP hz]
+  unfold clampedFeedback trueFeedback feedbackX feedbackP feedbackZ
+  rw [cut_eq_one hn,one_smul,hP0,hz0,hρ]
+  unfold safeD
+  rw [hz0]
+  simp only [pow_two]
+
+private theorem extends_at (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y)
+    {t : ℝ} (htP : 1<y t 1) (htZ : 2/5<y t 2) (htR : 1/5<rawSafeRad t (y t))
+    (htN : ‖y t‖^2<15) :
+    ∃ e>0, ∀ s∈Ioo (t-e) (t+e), 1<y s 1 ∧ 2/5<y s 2 ∧
+      1/5<rawSafeRad s (y s) ∧ ‖y s‖^2<15 := by
+  have hp : Continuous (fun s=>y s 1) := (coord3 1).continuous.comp hy.continuous
+  have hz : Continuous (fun s=>y s 2) := (coord3 2).continuous.comp hy.continuous
+  have hr : Continuous (fun s=>rawSafeRad s (y s)) :=
+    rawSafeRad_smooth.continuous.comp (continuous_id.prodMk hy.continuous)
+  have hN : Continuous (fun s=>‖y s‖^2) := hy.continuous.norm.pow 2
+  have hopen : IsOpen {s:ℝ | 1<y s 1 ∧ 2/5<y s 2 ∧
+      1/5<rawSafeRad s (y s) ∧ ‖y s‖^2<15} :=
+    (isOpen_lt continuous_const hp).inter ((isOpen_lt continuous_const hz).inter
+      ((isOpen_lt continuous_const hr).inter (isOpen_lt hN continuous_const)))
+  have hmem := hopen.mem_nhds (show t∈{s:ℝ | 1<y s 1 ∧ 2/5<y s 2 ∧
+      1/5<rawSafeRad s (y s) ∧ ‖y s‖^2<15} from ⟨htP,htZ,htR,htN⟩)
+  obtain ⟨e,he,hsub⟩ := Metric.mem_nhds_iff.mp hmem
+  refine ⟨e,he,?_⟩
+  intro s hs
+  apply hsub
+  rw [Metric.mem_ball,Real.dist_eq,abs_lt]
+  exact ⟨by linarith [hs.1],by linarith [hs.2]⟩
+
 end BounceInterval
 end BounceSolution
 
@@ -1083,7 +1138,7 @@ private theorem scalar_linear_solution {a b : ℝ} (hab : a≤b)
     linarith
   have hI : I b=∫ t in a..b,k t := by
     unfold I primitive
-    have hh := intervalIntegral.integral_add_adjacent_intervals
+    have hh := intervalIntegral.integral_add_adjacent_intervals (μ:=MeasureTheory.volume)
       (hk.intervalIntegrable (0:ℝ) a) (hk.intervalIntegrable a b)
     linarith
   change f b*Real.exp (-I b)=f a at e
@@ -1116,6 +1171,9 @@ private theorem scalar_exp_forced_bound {f : ℝ→ℝ} {a b C : ℝ}
     · intro s hs
       obtain ⟨d,hd,hd'⟩ := hG s hs.1
       exact hd.continuousAt.continuousWithinAt
+    · intro s hs
+      obtain ⟨d,hd,_⟩ := hG s (interior_subset hs).1
+      exact hd.differentiableAt.differentiableWithinAt
     · intro s hs
       obtain ⟨d,hd,hd'⟩ := hG s (interior_subset hs).1
       rw [hd.deriv]
@@ -1380,7 +1438,7 @@ private theorem entry_late {Y : ℝ→Vec3}
     by
       have h := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
         (tendsto_id.atTop_div_const (by norm_num : (0:ℝ)<20)))
-      simpa only [Function.comp_def,neg_div] using h
+      simpa only [Function.comp_def,neg_div,id_eq] using h
   have hg : Tendsto (fun t:ℝ=>Real.exp (-t)) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
   have he₁ : ∀ᶠ t:ℝ in atTop, Y 0 1*Real.exp (-t/20)<min ε (1/10) := by
@@ -1398,16 +1456,15 @@ private theorem entry_late {Y : ℝ→Vec3}
     have hh := ha t (le_trans (le_max_left _ _) ht)
     have h := decays hs hr hd (hb0.trans ht)
     exact ⟨h.1.trans_lt hh.1,h.2.trans_lt hh.2⟩
-  by_contra! H
-  have hxlarge (s : ℝ) (hst : b≤s) : (1/5:ℝ)≤Y s 0 := by
-    have hn := H s ((le_max_right a _).trans hst)
-    exact le_of_not_gt (fun hh=>hn hh (hdec s hst).1 (hdec s hst).2)
+  by_contra H
+  have hxlarge (s : ℝ) (hst : b≤s) : (1/5:ℝ)≤Y s 0 :=
+    le_of_not_gt (fun hh=>H ⟨s,(le_max_right a _).trans hst,hh,(hdec s hst).1,(hdec s hst).2⟩)
   let F : ℝ→ℝ := fun s=>Y s 0+(2/5)*s
   have hF (s : ℝ) (hst : s∈Icc b (b+4)) :
       HasDerivAt F (zeroX (Y s 0) (Y s 1)+2/5) s := by
     have h := coordinate_solution hd 0 s (hb0.trans hst.1)
     have h' : HasDerivAt (fun s=>Y s 0) (zeroX (Y s 0) (Y s 1)) s := by simpa [field] using h
-    convert h'.add ((hasDerivAt_id s).const_mul (2/5:ℝ)) using 1 <;> simp [F]
+    convert h'.add ((hasDerivAt_id s).const_mul (2/5:ℝ)) using 1 <;> first | rfl | ring
   have hnonpos (s : ℝ) (hst : s∈Icc b (b+4)) : zeroX (Y s 0) (Y s 1)+2/5≤0 := by
     have h := region_closed (hr s (hb0.trans hst.1))
     have he := (hdec s hst.1).1
@@ -1416,6 +1473,8 @@ private theorem entry_late {Y : ℝ→Vec3}
     linarith
   have hmono : AntitoneOn F (Icc b (b+4)) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) (fun s hst=>(hF s hst).continuousAt.continuousWithinAt)
+    · intro s hst
+      exact (hF s (interior_subset hst)).differentiableAt.differentiableWithinAt
     intro s hst
     have hst' : s∈Icc b (b+4) := interior_subset hst
     rw [(hF s hst').deriv]
@@ -2116,10 +2175,11 @@ private theorem baseSpeed_derivative {u x : ℝ} (hu : u∈Icc 0 uMax)
   have hX : HasDerivAt (baseSpeed u)
       (3*u*x^2+3*x-u-4*((2*A u*x+B u)/(2*Real.sqrt (baseRad u x)))) x := by
     unfold baseSpeed
-    convert (((((hasDerivAt_id x).pow 3).const_mul u).add
-      (((hasDerivAt_id x).pow 2).const_mul (3/2:ℝ))).sub
-      ((hasDerivAt_id x).const_mul u)).sub
-      ((hDbase.sqrt hR.ne').const_mul 4)).add_const (1/2) using 1 <;> first | rfl | ring
+    have h₁ := ((hasDerivAt_id x).pow 3).const_mul u
+    have h₂ := ((hasDerivAt_id x).pow 2).const_mul (3/2:ℝ)
+    have h₃ := (hasDerivAt_id x).const_mul u
+    have h₄ := (hDbase.sqrt hR.ne').const_mul 4
+    convert (((h₁.add h₂).sub h₃).sub h₄).add_const (1/2) using 1 <;> first | rfl | ring
   have hx0 := (wall_spec hu).1.le.trans hx.1
   have hx2 : x^2≤1/4 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0≤x+1/2 by linarith)]
   exact ⟨hX,by nlinarith [mul_nonneg hu.1 (show 0≤1-3*x^2 by linarith),hRatio,hsA]⟩
@@ -2133,6 +2193,8 @@ private theorem baseSpeed_dissipative {u x y : ℝ} (hu : u∈Icc 0 uMax)
     convert (baseSpeed_derivative hu hs).1.add ((hasDerivAt_id s).div_const 4) using 1 <;> first | rfl | ring
   have hanti : AntitoneOn G (Icc (wall u) (1/2)) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) (fun s hs=>(hG s hs).continuousAt.continuousWithinAt)
+    · intro s hs
+      exact (hG s (interior_subset hs)).differentiableAt.differentiableWithinAt
     intro s hs
     have hs' := interior_subset hs
     rw [(hG s hs').deriv]
@@ -2209,6 +2271,255 @@ private theorem targetEquilibrium (α : Icc (0:ℝ) 1) :
   unfold equilibriumDen
   nlinarith only [he,hEq]
 
+
+private theorem force_coefficient_bound {u h p x : ℝ} (hu : u∈Icc 0 uMax)
+    (hp : |p-1|≤δ) (hh : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    |x^2-rad u h p x-u*x^2|≤2 := by
+  have hx0 := (wall_spec hu).1.le.trans hx.1
+  have hx2 : x^2≤1/4 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0≤x+1/2 by linarith)]
+  have hu' : u≤2 := by have h:=hu.2; unfold uMax at h; linarith
+  have hR : 0≤rad u h p x :=
+    (by norm_num [minRad] : (0:ℝ)≤minRad/2).trans (rad_pos_in_region hu hp hh hx)
+  have hR' : rad u h p x≤1 := by
+    have hbase : baseRad u x≤5/8 := by
+      unfold baseRad
+      have ha := mul_le_mul_of_nonneg_right (A_bounds hu).2 (sq_nonneg x)
+      have hb := mul_le_mul_of_nonneg_right ((abs_le.mp (B_bounds hu)).2) hx0
+      nlinarith
+    have hb := (abs_le.mp (rad_perturb hu hp hh hx)).2
+    unfold δ at hb
+    linarith
+  rw [abs_le]
+  have hux := mul_le_mul_of_nonneg_right hu' (sq_nonneg x)
+  have huu := mul_nonneg hu.1 (sq_nonneg x)
+  constructor <;> nlinarith
+
+private theorem square_to_abs {x A a t : ℝ} (hA : 0≤A)
+    (h : x^2≤A*Real.exp (-a*t)) :
+    |x|≤Real.sqrt A*Real.exp (-a*t/2) := by
+  have hR : (Real.sqrt A*Real.exp (-a*t/2))^2=A*Real.exp (-a*t) := by
+    rw [mul_pow,Real.sq_sqrt hA,←Real.exp_nat_mul]
+    congr 2
+    norm_num <;> ring
+  have h0 : 0≤Real.sqrt A*Real.exp (-a*t/2) := by positivity
+  by_contra! h'
+  have hm := mul_pos (sub_pos.mpr h') (show 0<|x|+Real.sqrt A*Real.exp (-a*t/2) by linarith [abs_nonneg x])
+  nlinarith [sq_abs x]
+
+private theorem zeroControl_coord {Y : ℝ→Vec3} {u : ℝ}
+    (hd : ∀ t≥0,HasDerivAt Y (coreField u 0 (Y t 0) (Y t 1) (Y t 2)) t)
+    (i : Fin 3) (t : ℝ) (ht : 0≤t) :
+    HasDerivAt (fun s=>Y s i) (coreField u 0 (Y t 0) (Y t 1) (Y t 2) i) t := by
+  convert (coord3 i).hasFDerivAt.comp_hasDerivAt t (hd t ht) using 1 <;> rfl
+
+private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec3}
+    (hs : ContDiff ℝ ∞ Y)
+    (hr : ∀ t≥0,region (targetU α) (Y t))
+    (hd : ∀ t≥0,HasDerivAt Y (coreField (targetU α) 0 (Y t 0) (Y t 1) (Y t 2)) t) :
+    ∃ Cp Cx : ℝ, 0<Cp ∧ 0<Cx ∧
+      ∀ t≥0, 0<Y t 2 ∧ Y t 2≤Y 0 2*Real.exp (-(2/5:ℝ)*t) ∧
+        |Y t 0-1|≤Cp*Real.exp (-t/2) ∧
+        |Y t 1-targetX α|≤Cx*Real.exp (-t/8) := by
+  let u := targetU α
+  let x₀ := targetX α
+  have hu : u∈Icc 0 uMax := targetU_mem α
+  have hx₀ := (targetEquilibrium α).1
+  have hxe := (targetEquilibrium α).2.2
+  have hL := safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (A_bounds hu).1)
+  have hzD : |(0:ℝ)|≤δ := by norm_num [δ]
+  have hR (t : ℝ) (ht : 0≤t) :
+      |Y t 0-1|≤δ ∧ Y t 1∈Icc (wall u) (1/2) ∧ Y t 2∈Icc 0 δ := by
+    have h := region_closed (hr t ht)
+    simpa only [hL] using h
+  have hcont (i : Fin 3) : Continuous (fun t=>Y t i) := (coord3 i).continuous.comp hs.continuous
+  let k (t : ℝ) := coefQ u 0 (Y t 0) (Y t 1)
+  have hk : Continuous k := by unfold k coefQ; fun_prop
+  have hQ (t : ℝ) (ht : 0≤t) : Y t 2≤Y 0 2*Real.exp (-(2/5:ℝ)*t) := by
+    exact ScalarZeroPhase.scalar_linear_upper (f:=fun t=>Y t 2) (k:=k) (b:=-(2/5:ℝ)) ht
+      (hr 0 le_rfl).2.2.1.le hk
+      (fun s hst=>by simpa [coreField,k,mul_comm] using zeroControl_coord hd 2 s hst.1)
+      (fun s hst=>coefQ_neg hu (hR s hst.1).1 hzD (hR s hst.1).2.1)
+  have hQ4 (t : ℝ) (ht : 0≤t) :
+      (Y t 2)^4≤(Y 0 2)^4*Real.exp (-(8/5:ℝ)*t) := by
+    have h := pow_le_pow_left₀ (hr t ht).2.2.1.le (hQ t ht) 4
+    rw [mul_pow,←Real.exp_nat_mul] at h
+    convert h using 3 <;> ring
+  let P : ℝ→ℝ := fun t=>(Y t 0-1)^2
+  have hPf (t : ℝ) (ht : 0≤t) :
+      ∃ d,HasDerivAt P d t ∧ d+P t≤(2*(Y 0 2)^4)*Real.exp (-(8/5:ℝ)*t) := by
+    let p := Y t 0
+    let x := Y t 1
+    let q := Y t 2
+    let F := x^2-rad u 0 p x-u*x^2
+    have hD : HasDerivAt (fun t=>Y t 0) (speedP u 0 p x q) t := by
+      simpa [coreField,p,x,q] using zeroControl_coord hd 0 t ht
+    have hB := force_coefficient_bound hu (hR t ht).1 hzD (hR t ht).2.1
+    have hp : 1/2≤p := by
+      have H := (abs_le.mp (hR t ht).1).1
+      unfold δ at H
+      dsimp [p]; linarith
+    have he : 2*(p-1)*speedP u 0 p x q=-(p+1)*(p-1)^2+(p-1)*q^2*F := by
+      unfold speedP F
+      ring
+    have hprod : (p-1)*q^2*F≤2*|p-1|*q^2 := by
+      calc
+        _≤|(p-1)*q^2*F| := le_abs_self _
+        _=|p-1|*q^2*|F| := by rw [abs_mul,abs_mul,abs_of_nonneg (sq_nonneg q)]
+        _≤_ := by
+          nlinarith only [mul_le_mul_of_nonneg_left hB (mul_nonneg (abs_nonneg (p-1)) (sq_nonneg q))]
+    have hYoung : 2*|p-1|*q^2≤(p-1)^2/2+2*q^4 := by
+      nlinarith [sq_nonneg (|p-1|-2*q^2),sq_abs (p-1)]
+    have hpneg : (p+1)*(p-1)^2≥(3/2)*(p-1)^2 :=
+      mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+    refine ⟨2*(p-1)*speedP u 0 p x q,?_,?_⟩
+    · convert (hD.sub_const 1).pow 2 using 1 <;> first | rfl | ring
+    · change 2*(p-1)*speedP u 0 p x q+(p-1)^2≤_
+      rw [he]
+      nlinarith only [hprod,hYoung,hpneg,hQ4 t ht]
+  let A := P 0+2*(Y 0 2)^4/(3/5)
+  have hA : 0<A := by
+    dsimp [A,P]
+    have hq := (hr 0 le_rfl).2.2.1
+    positivity
+  have hP2 (t : ℝ) (ht : 0≤t) : (Y t 0-1)^2≤A*Real.exp (-1*t) := by
+    have H := scalar_exp_forced_bound (f:=P) (a:=1) (b:=8/5) (C:=2*(Y 0 2)^4)
+      (by norm_num) (by norm_num) (by positivity) hPf ht
+    convert H using 2 <;> norm_num [A,P]
+  let E : ℝ→ℝ := fun t=>(Y t 1-x₀)^2
+  have hEf (t : ℝ) (ht : 0≤t) :
+      ∃ d,HasDerivAt E d t ∧ d+(1/4)*E t≤(400000000*A)*Real.exp (-1*t) := by
+    let p:=Y t 0
+    let x:=Y t 1
+    have hdx : HasDerivAt (fun s=>Y s 1) (speed u 0 p x) t := by
+      simpa [coreField,p,x] using zeroControl_coord hd 1 t ht
+    have hdis := baseSpeed_dissipative hu (hR t ht).2.1 (Ioo_subset_Icc_self hx₀)
+    rw [hxe,sub_zero] at hdis
+    have hpert := speed_perturb_of_bound hu (hR t ht).1
+      (show |p-1|≤|p-1| from le_rfl) (by simp) (hR t ht).2.1
+    have he : 2*(x-x₀)*(speed u 0 p x-baseSpeed u x)≤20000*|x-x₀|*|p-1| := by
+      have h := mul_le_mul_of_nonneg_left hpert (show 0≤2*|x-x₀| by positivity)
+      calc
+        _≤|2*(x-x₀)*(speed u 0 p x-baseSpeed u x)| := le_abs_self _
+        _=2*|x-x₀|*|speed u 0 p x-baseSpeed u x| := by rw [abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
+        _≤_ := by nlinarith only [h]
+    have hy : 20000*|x-x₀|*|p-1|≤(x-x₀)^2/4+400000000*(p-1)^2 := by
+      nlinarith [sq_nonneg (|x-x₀|/2-20000*|p-1|),sq_abs (x-x₀),sq_abs (p-1)]
+    refine ⟨2*(x-x₀)*speed u 0 p x,?_,?_⟩
+    · convert (hdx.sub_const x₀).pow 2 using 1 <;> first | rfl | ring
+    · change 2*(x-x₀)*speed u 0 p x+(1/4)*(x-x₀)^2≤_
+      nlinarith only [hdis,he,hy,hP2 t ht]
+  let B := E 0+(400000000*A)/(3/4)
+  have hB : 0<B := by dsimp [B,E]; positivity
+  have hE2 (t : ℝ) (ht : 0≤t) : (Y t 1-x₀)^2≤B*Real.exp (-(1/4:ℝ)*t) := by
+    have H := scalar_exp_forced_bound (f:=E) (a:=1/4) (b:=1) (C:=400000000*A)
+      (by norm_num) (by norm_num) (by positivity) hEf ht
+    convert H using 2 <;> norm_num [B,E]
+  refine ⟨Real.sqrt A,Real.sqrt B,Real.sqrt_pos.2 hA,Real.sqrt_pos.2 hB,?_⟩
+  intro t ht
+  refine ⟨(hr t ht).2.2.1,hQ t ht,?_,?_⟩
+  · have H := square_to_abs hA.le (hP2 t ht)
+    convert H using 3 <;> ring
+  · have H := square_to_abs hB.le (hE2 t ht)
+    convert H using 3 <;> ring
+
+
+private theorem transition_deriv_outside {t : ℝ} (ht : t<0 ∨ 1<t) :
+    deriv Real.smoothTransition t=0 := by
+  rcases ht with ht|ht
+  · have he : Real.smoothTransition=ᶠ[𝓝 t] (fun _=>0) := by
+      filter_upwards [Iio_mem_nhds ht] with s hs
+      exact Real.smoothTransition.zero_of_nonpos hs.le
+    exact ((hasDerivAt_const t (0:ℝ)).congr_of_eventuallyEq he).deriv
+  · have he : Real.smoothTransition=ᶠ[𝓝 t] (fun _=>1) := by
+      filter_upwards [Ioi_mem_nhds ht] with s hs
+      exact Real.smoothTransition.one_of_one_le hs.le
+    exact ((hasDerivAt_const t (1:ℝ)).congr_of_eventuallyEq he).deriv
+
+private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<ε) :
+    ∃ T>0, ∃ u h : ℝ→ℝ,
+      ContDiff ℝ ∞ u ∧ ContDiff ℝ ∞ h ∧ (∀ t,HasDerivAt u (u t*h t) t) ∧
+      (∀ t,min a b≤u t ∧ u t≤max a b ∧ |h t|≤ε) ∧
+      (∀ t≤0,u t=a) ∧ (∀ t<0,h t=0) ∧ (∀ t≥T,u t=b) ∧ (∀ t>T,h t=0) := by
+  have hD : ContDiff ℝ ∞ (deriv Real.smoothTransition) :=
+    (contDiff_infty_iff_deriv.mp Real.smoothTransition.contDiff).2
+  obtain ⟨C,hC⟩ := (isCompact_Icc (a:=(0:ℝ)) (b:=1)).exists_bound_of_continuousOn hD.continuous.continuousOn
+  let M := max C 1
+  have hM : 0<M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  have hDb (t : ℝ) : |deriv Real.smoothTransition t|≤M := by
+    by_cases ht : t∈Icc (0:ℝ) 1
+    · have hc' : |deriv Real.smoothTransition t|≤C := by simpa only [Real.norm_eq_abs] using hC t ht
+      exact hc'.trans (le_max_left _ _)
+    · have h' : t<0 ∨ 1<t := by
+        rcases lt_or_ge t 0 with h|h
+        · exact Or.inl h
+        · rcases lt_or_ge 1 t with h'|h'
+          · exact Or.inr h'
+          · exact False.elim (ht ⟨h,h'⟩)
+      rw [transition_deriv_outside h',abs_zero]
+      exact hM.le
+  let T := |Real.log b-Real.log a|*M/ε+1
+  have hT : 0<T := by dsimp [T]; positivity
+  let U : ℝ→ℝ := fun t=>Real.log a+(Real.log b-Real.log a)*Real.smoothTransition (t/T)
+  let u : ℝ→ℝ := fun t=>Real.exp (U t)
+  let h : ℝ→ℝ := fun t=>(Real.log b-Real.log a)/T*deriv Real.smoothTransition (t/T)
+  have hU : ContDiff ℝ ∞ U := by
+    unfold U
+    exact contDiff_const.add (contDiff_const.mul (Real.smoothTransition.contDiff.comp (contDiff_id.div_const T)))
+  have hu : ContDiff ℝ ∞ u := Real.contDiff_exp.comp hU
+  have hh : ContDiff ℝ ∞ h :=
+    contDiff_const.mul (hD.comp (contDiff_id.div_const T))
+  refine ⟨T,hT,u,h,hu,hh,?_,?_,?_,?_,?_,?_⟩
+  · intro t
+    have hθ := (Real.smoothTransition.contDiff.differentiable (by simp) (t/T)).hasDerivAt.comp t
+      ((hasDerivAt_id t).div_const T)
+    have hUd : HasDerivAt U (h t) t := by
+      convert (hθ.const_mul (Real.log b-Real.log a)).const_add (Real.log a) using 1 <;> first | rfl | (unfold h; field_simp [hT.ne']; ring)
+    convert hUd.exp using 1 <;> first | rfl | ring
+  · intro t
+    have hmin : min (Real.log a) (Real.log b)≤U t ∧ U t≤max (Real.log a) (Real.log b) := by
+      have hs₀ := Real.smoothTransition.nonneg (t/T)
+      have hs₁ := Real.smoothTransition.le_one (t/T)
+      dsimp [U]
+      rcases le_total (Real.log a) (Real.log b) with hb|hb
+      · rw [min_eq_left hb,max_eq_right hb]
+        have h := mul_nonneg (sub_nonneg.mpr hb) hs₀
+        have h' := mul_nonneg (sub_nonneg.mpr hb) (sub_nonneg.mpr hs₁)
+        constructor <;> nlinarith
+      · rw [min_eq_right hb,max_eq_left hb]
+        have h := mul_nonneg (sub_nonneg.mpr hb) hs₀
+        have h' := mul_nonneg (sub_nonneg.mpr hb) (sub_nonneg.mpr hs₁)
+        constructor <;> nlinarith
+    have hemin : Real.exp (min (Real.log a) (Real.log b))=min a b := by
+      rw [Monotone.map_min Real.exp_monotone,Real.exp_log ha,Real.exp_log hb]
+    have hemax : Real.exp (max (Real.log a) (Real.log b))=max a b := by
+      rw [Monotone.map_max Real.exp_monotone,Real.exp_log ha,Real.exp_log hb]
+    refine ⟨by rw [←hemin]; exact Real.exp_le_exp.mpr hmin.1,
+      by rw [←hemax]; exact Real.exp_le_exp.mpr hmin.2,?_⟩
+    unfold h
+    rw [abs_mul,abs_div,abs_of_pos hT]
+    calc
+      _≤|Real.log b-Real.log a|/T*M :=
+        mul_le_mul_of_nonneg_left (hDb (t/T)) (by positivity)
+      _≤ε := by
+        rw [div_mul_eq_mul_div]
+        apply (div_le_iff₀ hT).2
+        dsimp [T]
+        field_simp [hε.ne']
+        nlinarith
+  · intro t ht
+    unfold u U
+    rw [Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ht hT.le),mul_zero,add_zero,Real.exp_log ha]
+  · intro t ht
+    unfold h
+    rw [transition_deriv_outside (Or.inl (div_neg_of_neg_of_pos ht hT)),mul_zero]
+  · intro t ht
+    unfold u U
+    rw [Real.smoothTransition.one_of_one_le ((one_le_div hT).2 ht),mul_one]
+    rw [show Real.log a+(Real.log b-Real.log a)=Real.log b by ring,Real.exp_log hb]
+  · intro t ht
+    unfold h
+    rw [transition_deriv_outside (Or.inr ((lt_div_iff₀ hT).2 (by simpa using ht))),mul_zero]
+
 end StableSweep
 
 
@@ -2267,7 +2578,7 @@ private theorem christoffel_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
     unfold pderiv3 at hq ⊢
     have h := ((hd.hasFDerivAt.pow 2).mul_const (delta b c)).fderiv
     rw [h]
-    simp [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,smul_eq_mul,hq]
+    simp [smul_eq_mul,hq]
     ring
   unfold christoffel3 christoffelExpr
   simp_rw [metric_inv_apply hl,hdm]
@@ -2978,6 +3289,172 @@ private theorem vacuum_constraints_at (F : Profile) {X : Vec3} (hX : X≠0)
   change (lfun F X)^2*Hfield F X j i=(lfun F X)^2*Hfield F X i j
   rw [Hmat_symm]
 
+
+private theorem lfun_kasner (F : Profile) {X : Vec3} (hX : X≠0)
+    (hr : F.r (tau X)=6*Real.exp (-tau X)) : lfun F X=1 := by
+  have hs := radius_pos hX
+  unfold lfun
+  rw [hr]
+  apply (div_eq_iff hs.ne').2
+  unfold tau
+  rw [show -(Real.log 6-Real.log (radius X))=Real.log (radius X)-Real.log 6 by ring,
+    Real.exp_sub,Real.exp_log hs,Real.exp_log (by norm_num : (0:ℝ)<6)]
+  ring
+
+private theorem Hfield_kasner (F : Profile) {X : Vec3}
+    (hv : F.v (tau X)=3) (hP : F.P (tau X)=4/3)
+    (hT : F.T (tau X)= -1) (hR : F.rho (tau X)=1/2) (i j : Fin 3) :
+    Hfield F X i j=2*delta i j-3*delta i 2*delta j 2 := by
+  have he₁ : A0 F (tau X)=2 := by unfold A0 radial₀; rw [hv,hP,hT,hR]; norm_num
+  have he₂ : A2 F (tau X)= -3 := by unfold A2 radial₂; rw [hv,hT,hR]; norm_num
+  have he₃ : E0 F (tau X)=2 := by unfold E0 angular₀; rw [hv,hP,hR]; norm_num
+  have he₄ : E2 F (tau X)=0 := by unfold E2 angular₂; rw [hv,hR]; norm_num
+  have he₅ : S2 F (tau X)=3 := by unfold S2 angularRank; rw [hv,hR]; norm_num
+  have he₆ : V F (tau X)= -3 := by unfold V; rw [hv,hT]; norm_num
+  unfold Hfield Hmat K0 H0
+  rw [he₁,he₂,he₃,he₄,he₅,he₆]
+  unfold angular
+  ring
+
+private def matrixBilin (A : Matrix (Fin 3) (Fin 3) ℝ) : Vec3→L[ℝ] Vec3→L[ℝ] ℝ :=
+  ∑ i:Fin 3, ∑ j:Fin 3, A i j • ((coord3 i).smulRight (coord3 j))
+
+private theorem matrixBilin_apply (A : Matrix (Fin 3) (Fin 3) ℝ) (v w : Vec3) :
+    matrixBilin A v w=∑ i:Fin 3, ∑ j:Fin 3, A i j*v i*w j := by
+  unfold matrixBilin
+  simp only [ContinuousLinearMap.sum_apply,_root_.sum_apply,_root_.smul_apply,
+    ContinuousLinearMap.smulRight_apply,smul_eq_mul]
+  refine Finset.sum_congr rfl (fun i _=>Finset.sum_congr rfl (fun j _=>?_))
+  change A i j*(v i*w j)=_
+  ring
+
+private theorem matrixBilin_symm (A : Matrix (Fin 3) (Fin 3) ℝ)
+    (h : ∀ i j, A i j=A j i) (v w : Vec3) : matrixBilin A v w=matrixBilin A w v := by
+  rw [matrixBilin_apply,matrixBilin_apply,Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun j _=>Finset.sum_congr rfl (fun i _=>?_))
+  rw [h i j]
+  ring
+
+private theorem matrixBilin_basis (A : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3) :
+    matrixBilin A (basisVec3 i) (basisVec3 j)=A i j := by
+  rw [matrixBilin_apply]
+  fin_cases i <;> fin_cases j <;> simp [basisVec3_apply,Fin.sum_univ_three]
+
+private def gBilin (F : Profile) (X : Vec3) : Vec3→L[ℝ] Vec3→L[ℝ] ℝ :=
+  (lfun F X)^2 • euclidBilin3
+
+private def kBilin (F : Profile) (X : Vec3) : Vec3→L[ℝ] Vec3→L[ℝ] ℝ :=
+  matrixBilin (F.kCoord X)
+
+private theorem gBilin_basis (F : Profile) (X : Vec3) (i j : Fin 3) :
+    gBilin F X (basisVec3 i) (basisVec3 j)=F.gCoord X i j := by
+  rw [Profile.gCoord,ConformalCoordinates.metric_apply]
+  unfold gBilin euclidBilin3
+  simp only [_root_.smul_apply,smul_eq_mul]
+  change (lfun F X)^2*⟪basisVec3 i,basisVec3 j⟫_ℝ=_
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
+  simp only [dotProduct,star_trivial,basisVec3_apply,delta]
+  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_three]
+
+private theorem kBilin_basis (F : Profile) (X : Vec3) (i j : Fin 3) :
+    kBilin F X (basisVec3 i) (basisVec3 j)=F.kCoord X i j :=
+  matrixBilin_basis _ _ _
+
+private theorem gBilin_positive (F : Profile) {X : Vec3} (hX : X≠0)
+    {v : Vec3} (hv : v≠0) : 0<gBilin F X v v := by
+  unfold gBilin euclidBilin3
+  change 0<(lfun F X)^2*⟪v,v⟫_ℝ
+  rw [real_inner_self_eq_norm_sq]
+  have h:=lfun_pos F hX
+  have h' := norm_pos_iff.mpr hv
+  positivity
+
+private theorem gBilin_symm (F : Profile) (X v w : Vec3) :
+    gBilin F X v w=gBilin F X w v := by
+  unfold gBilin euclidBilin3
+  change (lfun F X)^2*⟪v,w⟫_ℝ=(lfun F X)^2*⟪w,v⟫_ℝ
+  rw [real_inner_comm]
+
+private theorem kBilin_symm (F : Profile) (X v w : Vec3) :
+    kBilin F X v w=kBilin F X w v := by
+  unfold kBilin
+  apply matrixBilin_symm
+  intro i j
+  unfold Profile.kCoord ConformalCoordinates.second Hfield
+  simp only [Matrix.smul_apply,smul_eq_mul]
+  rw [Hmat_symm]
+
+private theorem radius_smoothAt {X : Vec3} (hX : X≠0) : ContDiffAt ℝ ∞ radius X :=
+  contDiffAt_norm ℝ hX
+
+private theorem tau_smoothAt {X : Vec3} (hX : X≠0) : ContDiffAt ℝ ∞ tau X := by
+  unfold tau
+  exact contDiffAt_const.sub ((radius_smoothAt hX).log (radius_pos hX).ne')
+
+private theorem normal_smoothAt {X : Vec3} (hX : X≠0) (i : Fin 3) :
+    ContDiffAt ℝ ∞ (fun Y=>normal Y i) X :=
+  (coord3 i).contDiff.contDiffAt.div (radius_smoothAt hX) (radius_pos hX).ne'
+
+private theorem angular_smoothAt {X : Vec3} (hX : X≠0) (i : Fin 3) :
+    ContDiffAt ℝ ∞ (fun Y=>angular Y i) X := by
+  unfold angular polar
+  exact contDiffAt_const.sub ((normal_smoothAt hX 2).mul (normal_smoothAt hX i))
+
+private theorem lfun_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
+    ContDiffAt ℝ ∞ (lfun F) X :=
+  (F.r_smooth.contDiffAt.comp X (tau_smoothAt hX)).div (radius_smoothAt hX) (radius_pos hX).ne'
+
+private theorem gBilin_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
+    ContDiffAt ℝ ∞ (gBilin F) X :=
+  ((lfun_smoothAt F hX).pow 2).smul contDiffAt_const
+
+private theorem kCoord_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) (i j : Fin 3) :
+    ContDiffAt ℝ ∞ (fun Y=>F.kCoord Y i j) X := by
+  have hτ := tau_smoothAt hX
+  have hz : ContDiffAt ℝ ∞ polar X := normal_smoothAt hX 2
+  have hA0 := (A0_smooth F).contDiffAt.comp X hτ
+  have hA2 := (A2_smooth F).contDiffAt.comp X hτ
+  have hE0 := (E0_smooth F).contDiffAt.comp X hτ
+  have hE2 := (E2_smooth F).contDiffAt.comp X hτ
+  have hS := (S2_smooth F).contDiffAt.comp X hτ
+  have hV := (V_smooth F).contDiffAt.comp X hτ
+  have hi := normal_smoothAt hX i
+  have hj := normal_smoothAt hX j
+  have hbi := angular_smoothAt hX i
+  have hbj := angular_smoothAt hX j
+  have hλ := lfun_smoothAt F hX
+  have hk : ContDiffAt ℝ ∞ (K0 F) X := hA0.add (hA2.mul (hz.pow 2))
+  have hh : ContDiffAt ℝ ∞ (H0 F) X := hE0.add (hE2.mul (hz.pow 2))
+  simp only [Profile.kCoord,ConformalCoordinates.second,Matrix.smul_apply,smul_eq_mul,Hfield,Hmat]
+  fun_prop
+
+private theorem kBilin_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
+    ContDiffAt ℝ ∞ (kBilin F) X := by
+  unfold kBilin matrixBilin
+  apply ContDiffAt.sum
+  intro i _
+  apply ContDiffAt.sum
+  intro j _
+  exact (kCoord_smoothAt F hX i j).smul contDiffAt_const
+
+private theorem gBilin_kasner (F : Profile) {X : Vec3} (hX : X≠0)
+    (hr : F.r (tau X)=6*Real.exp (-tau X)) : gBilin F X=euclidBilin3 := by
+  unfold gBilin
+  rw [lfun_kasner F hX hr]
+  simp
+
+private theorem kBilin_kasner (F : Profile) {X : Vec3} (hX : X≠0)
+    (hr : F.r (tau X)=6*Real.exp (-tau X))
+    (hv : F.v (tau X)=3) (hP : F.P (tau X)=4/3)
+    (hT : F.T (tau X)= -1) (hR : F.rho (tau X)=1/2) :
+    kBilin F X=flatKasnerBilin3 := by
+  ext v w
+  unfold kBilin
+  rw [matrixBilin_apply,flatKasnerBilin3_apply]
+  simp only [Profile.kCoord,ConformalCoordinates.second,lfun_kasner F hX hr,one_pow,one_smul]
+  simp_rw [Hfield_kasner F hv hP hT hR]
+  simp [Fin.sum_univ_three,delta] <;> ring
+
 end ProfileGeometry
 
 
@@ -3068,8 +3545,8 @@ private def bounceProfile (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y) : Profile w
 
 private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y)
     {t : ℝ} (hd : HasDerivAt y (trueFeedback t (y t)) t)
-    (hP : (13/10:ℝ)≤y t 1) (hz : (9/20:ℝ)≤y t 2)
-    (hrad : (21/100:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) :
+    (hP : (1:ℝ)<y t 1) (hz : (2/5:ℝ)<y t 2)
+    (hrad : (1/5:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) :
     (bounceProfile y hy).SolvesAt t := by
   let F:=bounceProfile y hy
   let p:=prescribedP t
@@ -3147,7 +3624,447 @@ private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y
 end EntranceReconstruction
 
 
+
+namespace ControlConstruction
+
+open ProfileGeometry
+
+section SmoothSplice
+
+variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+private def splice (a : ℝ) (f g : ℝ→V) (t : ℝ) := if t≤a then f t else g t
+
+private theorem splice_eventually_left {a t : ℝ} {f g : ℝ→V}
+    (ht : t<a) : splice a f g=ᶠ[𝓝 t] f := by
+  filter_upwards [Iio_mem_nhds ht] with s hs
+  exact if_pos hs.le
+
+private theorem splice_eventually_right {a t : ℝ} {f g : ℝ→V}
+    (ht : a<t) : splice a f g=ᶠ[𝓝 t] g := by
+  filter_upwards [Ioi_mem_nhds ht] with s hs
+  exact if_neg (not_le_of_gt hs)
+
+private theorem splice_eventually_at {a e : ℝ} {f g : ℝ→V}
+    (he : 0<e) (h : EqOn f g (Ioo (a-e) (a+e))) :
+    splice a f g=ᶠ[𝓝 a] f ∧ splice a f g=ᶠ[𝓝 a] g := by
+  have heq : f=ᶠ[𝓝 a] g :=
+    eventually_of_mem (Ioo_mem_nhds (by linarith : a-e<a) (by linarith : a<a+e)) h
+  have h₁ : splice a f g=ᶠ[𝓝 a] f := by
+    filter_upwards [heq] with t ht
+    unfold splice
+    split
+    · rfl
+    · exact ht.symm
+  exact ⟨h₁,h₁.trans heq⟩
+
+private theorem splice_smooth {a e : ℝ} {f g : ℝ→V}
+    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
+    (he : 0<e) (h : EqOn f g (Ioo (a-e) (a+e))) :
+    ContDiff ℝ ∞ (splice a f g) := by
+  rw [contDiff_iff_contDiffAt]
+  intro t
+  rcases lt_trichotomy t a with ht|rfl|ht
+  · exact hf.contDiffAt.congr_of_eventuallyEq (splice_eventually_left ht)
+  · exact hf.contDiffAt.congr_of_eventuallyEq (splice_eventually_at he h).1
+  · exact hg.contDiffAt.congr_of_eventuallyEq (splice_eventually_right ht)
+
+end SmoothSplice
+
+/-- The four scale-free variables of the proper-distance polynomial
+system. All components are genuine smooth scalar functions. The
+positive inverse Pi is convenient for the scalar-zero and slow-control
+stages. -/
+private structure Control where
+  p : ℝ→ℝ
+  x : ℝ→ℝ
+  u : ℝ→ℝ
+  Q : ℝ→ℝ
+  rho : ℝ→ℝ
+  pS : ContDiff ℝ ∞ p
+  xS : ContDiff ℝ ∞ x
+  uS : ContDiff ℝ ∞ u
+  QS : ContDiff ℝ ∞ Q
+  rhoS : ContDiff ℝ ∞ rho
+  uPos : ∀ t, 0<u t
+
+private def pRate (p x u Q rho : ℝ) : ℝ :=
+  (1-p^2)/2+Q^2*((1-u)*x^2-rho^2)/2
+private def xRate (p x rho : ℝ) : ℝ :=
+  2*p*x^3+x^2-(2*rho^2+3/2)*p*x+2*rho^2-4*rho+1/2
+private def uRate (p x u rho : ℝ) : ℝ :=
+  -u*((4*x^2-4*rho^2)*p+3*x)+u^2*(2*x^2*p+2*x)
+private def QRate (p x u Q rho : ℝ) : ℝ :=
+  Q*(p*(2*x^2-2*rho^2-1/2)-2*u*(x^2*p+x))
+
+private def Control.SolvesAt (F : Control) (t : ℝ) : Prop :=
+  HasDerivAt F.p (pRate (F.p t) (F.x t) (F.u t) (F.Q t) (F.rho t)) t ∧
+  HasDerivAt F.x (xRate (F.p t) (F.x t) (F.rho t)) t ∧
+  HasDerivAt F.u (uRate (F.p t) (F.x t) (F.u t) (F.rho t)) t ∧
+  HasDerivAt F.Q (QRate (F.p t) (F.x t) (F.u t) (F.Q t) (F.rho t)) t
+
+private def Control.radius (F : Control) (t : ℝ) : ℝ := 6*Real.exp (primitive F.p t)
+private theorem Control.radius_pos (F : Control) (t : ℝ) : 0<F.radius t := by unfold Control.radius; positivity
+private theorem Control.radius_smooth (F : Control) : ContDiff ℝ ∞ F.radius :=
+  contDiff_const.mul (Real.contDiff_exp.comp (primitive_smooth F.pS))
+
+private def Control.toProfile (F : Control) : Profile where
+  p := F.p
+  v := fun t=>F.Q t*F.u t/F.radius t
+  P := fun t=>1/F.u t
+  T := fun t=>-F.x t
+  rho := F.rho
+  p_smooth := F.pS
+  v_smooth := (F.QS.mul F.uS).div F.radius_smooth (fun t=>(F.radius_pos t).ne')
+  P_smooth := contDiff_const.div F.uS (fun t=>(F.uPos t).ne')
+  T_smooth := F.xS.neg
+  rho_smooth := F.rhoS
+
+private theorem Control.profile_solves (F : Control) (t : ℝ) (h : F.SolvesAt t) :
+    F.toProfile.SolvesAt t := by
+  let r := F.radius t
+  let p := F.p t
+  let x := F.x t
+  let u := F.u t
+  let Q := F.Q t
+  let rho := F.rho t
+  have hr := F.radius_pos t
+  have hu := F.uPos t
+  have hrd : HasDerivAt F.radius (r*p) t := by
+    convert ((primitive_deriv F.pS.continuous t).exp).const_mul 6 using 1 <;> first | rfl | ring
+  obtain ⟨hp,hx,huD,hQ⟩ := h
+  have hv := (hQ.mul huD).div hrd hr.ne'
+  have hPi := (hasDerivAt_const t (1:ℝ)).div huD hu.ne'
+  constructor
+  · change HasDerivAt F.p (velocityRate r p (Q*u/r) (1/u) (-x) rho) t
+    convert hp using 1
+    unfold pRate velocityRate
+    field_simp [hr.ne',hu.ne']
+    ring
+  constructor
+  · change HasDerivAt (fun t=>F.Q t*F.u t/F.radius t) (amplitudeRate p (Q*u/r) (-x) rho) t
+    convert hv using 1
+    change _=((QRate p x u Q rho*u+Q*uRate p x u rho)*r-Q*u*(r*p))/r^2
+    unfold amplitudeRate uRate QRate
+    field_simp [hr.ne',hu.ne']
+    ring
+  constructor
+  · change HasDerivAt (fun t=>1/F.u t) (piRate p (1/u) (-x) rho) t
+    convert hPi using 1
+    unfold piRate uRate
+    field_simp [hu.ne']
+    ring
+  · change HasDerivAt (fun t=>-F.x t) (torsionRate p (-x) rho) t
+    convert hx.neg using 1
+    unfold xRate torsionRate
+    ring
+
+private def Control.EqAt (F G : Control) (t : ℝ) : Prop :=
+  F.p t=G.p t ∧ F.x t=G.x t ∧ F.u t=G.u t ∧ F.Q t=G.Q t ∧ F.rho t=G.rho t
+
+private def Control.spliceAt (F G : Control) (a e : ℝ) (he : 0<e)
+    (h : ∀ t∈Ioo (a-e) (a+e), F.EqAt G t) : Control where
+  p := splice a F.p G.p
+  x := splice a F.x G.x
+  u := splice a F.u G.u
+  Q := splice a F.Q G.Q
+  rho := splice a F.rho G.rho
+  pS := splice_smooth F.pS G.pS he (fun t ht=>(h t ht).1)
+  xS := splice_smooth F.xS G.xS he (fun t ht=>(h t ht).2.1)
+  uS := splice_smooth F.uS G.uS he (fun t ht=>(h t ht).2.2.1)
+  QS := splice_smooth F.QS G.QS he (fun t ht=>(h t ht).2.2.2.1)
+  rhoS := splice_smooth F.rhoS G.rhoS he (fun t ht=>(h t ht).2.2.2.2)
+  uPos := fun t=>by unfold splice; split; exact F.uPos t; exact G.uPos t
+
+private theorem Control.splice_solves_left (F G : Control) {a e t : ℝ} (he : 0<e)
+    (h : ∀ t∈Ioo (a-e) (a+e),F.EqAt G t) (ht : t≤a) (hF : F.SolvesAt t) :
+    (F.spliceAt G a e he h).SolvesAt t := by
+  have H {f g : ℝ→ℝ} (hfg : EqOn f g (Ioo (a-e) (a+e))) :
+      splice a f g=ᶠ[𝓝 t] f := by
+    rcases lt_or_eq_of_le ht with hh|rfl
+    · exact splice_eventually_left hh
+    · exact (splice_eventually_at he hfg).1
+  obtain ⟨hp,hx,hu,hQ⟩ := hF
+  change _∧_∧_∧_
+  simp only [Control.spliceAt,splice,if_pos ht]
+  exact ⟨hp.congr_of_eventuallyEq (H (fun s hs=>(h s hs).1)),
+    hx.congr_of_eventuallyEq (H (fun s hs=>(h s hs).2.1)),
+    hu.congr_of_eventuallyEq (H (fun s hs=>(h s hs).2.2.1)),
+    hQ.congr_of_eventuallyEq (H (fun s hs=>(h s hs).2.2.2.1))⟩
+
+private theorem Control.splice_solves_right (F G : Control) {a e t : ℝ} (he : 0<e)
+    (h : ∀ t∈Ioo (a-e) (a+e),F.EqAt G t) (ht : a<t) (hG : G.SolvesAt t) :
+    (F.spliceAt G a e he h).SolvesAt t := by
+  obtain ⟨hp,hx,hu,hQ⟩ := hG
+  change _∧_∧_∧_
+  simp only [Control.spliceAt,splice,if_neg (not_le_of_gt ht)]
+  exact ⟨hp.congr_of_eventuallyEq (splice_eventually_right ht),
+    hx.congr_of_eventuallyEq (splice_eventually_right ht),
+    hu.congr_of_eventuallyEq (splice_eventually_right ht),
+    hQ.congr_of_eventuallyEq (splice_eventually_right ht)⟩
+
+
+private def Control.shift (F : Control) (a : ℝ) : Control where
+  p := fun t=>F.p (t-a)
+  x := fun t=>F.x (t-a)
+  u := fun t=>F.u (t-a)
+  Q := fun t=>F.Q (t-a)
+  rho := fun t=>F.rho (t-a)
+  pS := F.pS.comp (contDiff_id.sub contDiff_const)
+  xS := F.xS.comp (contDiff_id.sub contDiff_const)
+  uS := F.uS.comp (contDiff_id.sub contDiff_const)
+  QS := F.QS.comp (contDiff_id.sub contDiff_const)
+  rhoS := F.rhoS.comp (contDiff_id.sub contDiff_const)
+  uPos := fun t=>F.uPos (t-a)
+
+private theorem Control.shift_solves (F : Control) (a t : ℝ) (h : F.SolvesAt (t-a)) :
+    (F.shift a).SolvesAt t := by
+  obtain ⟨hp,hx,hu,hQ⟩ := h
+  have d := (hasDerivAt_id t).sub_const a
+  exact ⟨by simpa [Control.shift,Function.comp_def] using hp.comp t d,
+    by simpa [Control.shift,Function.comp_def] using hx.comp t d,
+    by simpa [Control.shift,Function.comp_def] using hu.comp t d,
+    by simpa [Control.shift,Function.comp_def] using hQ.comp t d⟩
+
+private def ofProfile (F : Profile) (hP : ∀ t, 0<F.P t) : Control where
+  p := F.p
+  x := fun t=>-F.T t
+  u := fun t=>1/F.P t
+  Q := fun t=>F.r t*F.v t*F.P t
+  rho := F.rho
+  pS := F.p_smooth
+  xS := F.T_smooth.neg
+  uS := contDiff_const.div F.P_smooth (fun t=>(hP t).ne')
+  QS := (F.r_smooth.mul F.v_smooth).mul F.P_smooth
+  rhoS := F.rho_smooth
+  uPos := fun t=>one_div_pos.mpr (hP t)
+
+private theorem ofProfile_solves (F : Profile) (hP : ∀ t,0<F.P t) {t : ℝ}
+    (h : F.SolvesAt t) : (ofProfile F hP).SolvesAt t := by
+  obtain ⟨hp,hv,hPi,hT⟩ := h
+  have hr := F.r_pos t
+  have hpos := hP t
+  refine ⟨?_,?_,?_,?_⟩
+  · change HasDerivAt F.p (pRate (F.p t) (-F.T t) (1/F.P t) (F.r t*F.v t*F.P t) (F.rho t)) t
+    convert hp using 1
+    unfold pRate velocityRate
+    field_simp [hr.ne',hpos.ne']
+    ring
+  · convert hT.neg using 1
+    unfold ofProfile xRate torsionRate
+    ring
+  · convert (hasDerivAt_const t (1:ℝ)).div hPi hpos.ne' using 1
+    unfold ofProfile uRate piRate
+    field_simp [hpos.ne']
+    ring
+  · convert ((F.r_deriv t).mul hv).mul hPi using 1
+    unfold ofProfile QRate amplitudeRate piRate
+    field_simp [hpos.ne']
+    ring
+
+
+private def stableControl (u h : ℝ→ℝ) (Y : ℝ→Vec3)
+    (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
+    (hup : ∀ t,0<u t) (hY : ContDiff ℝ ∞ Y) : Control where
+  p := fun t=>Y t 0
+  x := fun t=>Y t 1
+  u := u
+  Q := fun t=>Y t 2
+  rho := fun t=>Real.sqrt (StableSweep.regRad (u t) (h t) (Y t 0) (Y t 1))
+  pS := (coord3 0).contDiff.comp hY
+  xS := (coord3 1).contDiff.comp hY
+  uS := huS
+  QS := (coord3 2).contDiff.comp hY
+  rhoS := by
+    have hP : ContDiff ℝ ∞ (fun t=>StableSweep.regP (Y t 0)) :=
+      (regularize_smooth _).comp ((coord3 0).contDiff.comp hY)
+    have hP0 (t : ℝ) : 0<StableSweep.regP (Y t 0) :=
+      lt_of_lt_of_le (by norm_num) (regularize_ge (by norm_num) _)
+    have hx : ContDiff ℝ ∞ (fun t=>Y t 1) := (coord3 1).contDiff.comp hY
+    have hA : ContDiff ℝ ∞ (fun t=>StableSweep.A (u t)) := by unfold StableSweep.A; fun_prop
+    have hB : ContDiff ℝ ∞ (fun t=>StableSweep.B (u t)) := by unfold StableSweep.B; fun_prop
+    have hr : ContDiff ℝ ∞ (fun t=>StableSweep.rad (u t) (h t) (StableSweep.regP (Y t 0)) (Y t 1)) := by
+      unfold StableSweep.rad
+      exact ((hA.mul (hx.pow 2)).add ((hB.mul hx).div hP (fun t=>(hP0 t).ne'))).add
+        (hhS.div (contDiff_const.mul hP) (fun t=>mul_ne_zero (by norm_num) (hP0 t).ne'))
+    have hr' : ContDiff ℝ ∞ (fun t=>StableSweep.regRad (u t) (h t) (Y t 0) (Y t 1)) :=
+      (regularize_smooth _).comp hr
+    exact hr'.sqrt (fun t=>(lt_of_lt_of_le (by norm_num [minRad] : (0:ℝ)<minRad/4)
+      (regularize_ge (by norm_num [minRad]) _)).ne')
+  uPos := hup
+
+private theorem stableControl_solves_of_safe {u h : ℝ→ℝ} {Y : ℝ→Vec3}
+    (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
+    (hup : ∀ t,0<u t) (hY : ContDiff ℝ ∞ Y) {t : ℝ}
+    (hp0 : (1/2:ℝ)≤Y t 0) (hR : minRad/2≤StableSweep.rad (u t) (h t) (Y t 0) (Y t 1))
+    (hd : HasDerivAt Y (StableSweep.coreField (u t) (h t) (Y t 0) (Y t 1) (Y t 2)) t)
+    (hud : HasDerivAt u (u t*h t) t) :
+    (stableControl u h Y huS hhS hup hY).SolvesAt t := by
+  let p:=Y t 0
+  let x:=Y t 1
+  let Q:=Y t 2
+  let u0:=u t
+  let h0:=h t
+  have hp : 0<p := lt_of_lt_of_le (by norm_num) hp0
+  have hR0 : 0≤StableSweep.rad u0 h0 p x :=
+    (by norm_num [minRad] : (0:ℝ)≤minRad/2).trans hR
+  have he : StableSweep.regRad u0 h0 p x=StableSweep.rad u0 h0 p x := by
+    unfold StableSweep.regRad StableSweep.regP
+    rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith [hp0] : 2*(1/4:ℝ)≤p)]
+    exact regularize_eq (by norm_num [minRad]) (by linarith)
+  have hSq : ((stableControl u h Y huS hhS hup hY).rho t)^2=StableSweep.rad u0 h0 p x := by
+    change (Real.sqrt (StableSweep.regRad u0 h0 p x))^2=_
+    rw [he,Real.sq_sqrt hR0]
+  have hrho : (stableControl u h Y huS hhS hup hY).rho t=Real.sqrt (StableSweep.rad u0 h0 p x) := by
+    change Real.sqrt (StableSweep.regRad u0 h0 p x)=_
+    rw [he]
+  have hD (i : Fin 3) : HasDerivAt (fun s=>Y s i)
+      (StableSweep.coreField u0 h0 p x Q i) t := by
+    convert (coord3 i).hasFDerivAt.comp_hasDerivAt t hd using 1 <;> rfl
+  have hP' : HasDerivAt (fun s=>Y s 0) (StableSweep.speedP u0 h0 p x Q) t := by
+    simpa [StableSweep.coreField] using hD 0
+  have hX' : HasDerivAt (fun s=>Y s 1) (StableSweep.speed u0 h0 p x) t := by
+    simpa [StableSweep.coreField] using hD 1
+  have hQ' : HasDerivAt (fun s=>Y s 2) (Q*StableSweep.coefQ u0 h0 p x) t := by
+    simpa [StableSweep.coreField] using hD 2
+  refine ⟨?_,?_,?_,?_⟩
+  · change HasDerivAt (fun t=>Y t 0) (pRate p x u0 Q ((stableControl u h Y huS hhS hup hY).rho t)) t
+    convert hP' using 1
+    rw [pRate,hSq]
+    unfold StableSweep.speedP
+    ring
+  · change HasDerivAt (fun t=>Y t 1) (xRate p x ((stableControl u h Y huS hhS hup hY).rho t)) t
+    convert hX' using 1
+    unfold xRate StableSweep.speed
+    rw [hSq,hrho]
+    unfold StableSweep.rad StableSweep.A StableSweep.B
+    field_simp [hp.ne']
+    ring
+  · change HasDerivAt u (uRate p x u0 ((stableControl u h Y huS hhS hup hY).rho t)) t
+    convert hud using 1
+    unfold uRate
+    rw [hSq]
+    unfold StableSweep.rad StableSweep.A StableSweep.B
+    field_simp [hp.ne']
+    ring
+  · change HasDerivAt (fun t=>Y t 2) (QRate p x u0 Q ((stableControl u h Y huS hhS hup hY).rho t)) t
+    convert hQ' using 1
+    unfold QRate StableSweep.coefQ
+    rw [hSq]
+    unfold StableSweep.rad StableSweep.A StableSweep.B
+    field_simp [hp.ne']
+    ring
+
+
+private theorem stableControl_solves {u h : ℝ→ℝ} {Y : ℝ→Vec3}
+    (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
+    (hup : ∀ t,0<u t) (hY : ContDiff ℝ ∞ Y) {t : ℝ}
+    (hu : u t∈Icc 0 StableSweep.uMax) (hh : |h t|≤StableSweep.δ)
+    (hr : StableSweep.region (u t) (Y t))
+    (hd : HasDerivAt Y (StableSweep.coreField (u t) (h t) (Y t 0) (Y t 1) (Y t 2)) t)
+    (hud : HasDerivAt u (u t*h t) t) :
+    (stableControl u h Y huS hhS hup hY).SolvesAt t := by
+  have hc := StableSweep.region_closed hr
+  have hL := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hu).1)
+  have hx : Y t 1∈Icc (StableSweep.wall (u t)) (1/2) := by simpa only [hL] using hc.2.1
+  have hp : (1/2:ℝ)≤Y t 0 := by have H := (abs_le.mp hc.1).1; unfold StableSweep.δ at H; linarith
+  exact stableControl_solves_of_safe huS hhS hup hY hp (StableSweep.rad_pos_in_region hu hc.1 hh hx) hd hud
+
+
+private def zeroControl (Y : ℝ→Vec3) (hY : ContDiff ℝ ∞ Y)
+    (a b : ℝ) (ha : 0<a) (hb : 0<b) : Control where
+  p := fun _=>1
+  x := fun t=>Y t 0
+  u := fun t=>regularize a (Y t 1)
+  Q := fun t=>24*Real.sqrt (regularize b (Y t 2))
+  rho := fun t=>Y t 0*Real.sqrt (regularize (1/5) (1-regularize a (Y t 1)))
+  pS := contDiff_const
+  xS := (coord3 0).contDiff.comp hY
+  uS := (regularize_smooth _).comp ((coord3 1).contDiff.comp hY)
+  QS := by
+    have hz := (regularize_smooth b).comp ((coord3 2).contDiff.comp hY)
+    exact contDiff_const.mul (hz.sqrt (fun t=>(lt_of_lt_of_le hb (regularize_ge hb _)).ne'))
+  rhoS := by
+    have hx := (coord3 0).contDiff.comp hY
+    have hu := (regularize_smooth a).comp ((coord3 1).contDiff.comp hY)
+    have hR := (regularize_smooth (1/5)).comp (contDiff_const.sub hu)
+    exact hx.mul (hR.sqrt (fun t=>(lt_of_lt_of_le (by norm_num : (0:ℝ)<1/5)
+      (regularize_ge (by norm_num) _)).ne'))
+  uPos := fun t=>lt_of_lt_of_le ha (regularize_ge ha _)
+
+private theorem zeroControl_solves {Y : ℝ→Vec3} (hY : ContDiff ℝ ∞ Y)
+    {a b : ℝ} (ha : 0<a) (hb : 0<b) {t : ℝ}
+    (hr : ScalarZeroPhase.region (Y t)) (hu : 2*a<Y t 1) (hz : 2*b<Y t 2)
+    (hd : HasDerivAt Y (ScalarZeroPhase.field (Y t)) t) :
+    (zeroControl Y hY a b ha hb).SolvesAt t := by
+  let x:=Y t 0
+  let u:=Y t 1
+  let z:=Y t 2
+  let F:=zeroControl Y hY a b ha hb
+  have hx0 : 0<x := by linarith [hr.1]
+  have hu0 : 0<u := hr.2.2.1
+  have hz0 : 0<z := hr.2.2.2.2.1
+  have hu1 : u<53/100 := hr.2.2.2.1
+  have hU : F.u t=u := regularize_eq ha hu.le
+  have hQ : F.Q t=24*Real.sqrt z := by
+    change 24*Real.sqrt (regularize b (Y t 2))=_
+    rw [regularize_eq hb hz.le]
+  have hρ : F.rho t=x*Real.sqrt (1-u) := by
+    change x*Real.sqrt (regularize (1/5) (1-regularize a (Y t 1)))=_
+    rw [show regularize a (Y t 1)=u from hU,regularize_eq (by norm_num) (by linarith)]
+  have hρsq : (F.rho t)^2=x^2*(1-u) := by
+    rw [hρ,mul_pow,Real.sq_sqrt (by linarith)]
+  have hdx (i : Fin 3) : HasDerivAt (fun s=>Y s i) (ScalarZeroPhase.field (Y t) i) t := by
+    convert (coord3 i).hasFDerivAt.comp_hasDerivAt t hd using 1 <;> rfl
+  have hX : HasDerivAt (fun s=>Y s 0) (zeroX x u) t := by simpa [ScalarZeroPhase.field,x,u] using hdx 0
+  have hU' : HasDerivAt (fun s=>Y s 1) (zeroU x u) t := by simpa [ScalarZeroPhase.field,x,u] using hdx 1
+  have hZ' : HasDerivAt (fun s=>Y s 2) (zeroZ x u z) t := by simpa [ScalarZeroPhase.field,x,u,z] using hdx 2
+  have heU : F.u=ᶠ[𝓝 t] (fun s=>Y s 1) := by
+    have hc : Continuous (fun s=>Y s 1) := (coord3 1).continuous.comp hY.continuous
+    filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds hu)] with s hs
+    exact regularize_eq ha hs.le
+  have heZ : F.Q=ᶠ[𝓝 t] (fun s=>24*Real.sqrt (Y s 2)) := by
+    have hc : Continuous (fun s=>Y s 2) := (coord3 2).continuous.comp hY.continuous
+    filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds hz)] with s hs
+    change 24*Real.sqrt (regularize b (Y s 2))=_
+    rw [regularize_eq hb hs.le]
+  have hQ' := ((hZ'.sqrt hz0.ne').const_mul 24).congr_of_eventuallyEq heZ
+  refine ⟨?_,?_,?_,?_⟩
+  · change HasDerivAt (fun _=>1) (pRate 1 x (F.u t) (F.Q t) (F.rho t)) t
+    convert hasDerivAt_const t (1:ℝ) using 1
+    rw [pRate,hU,hρsq]
+    ring
+  · change HasDerivAt (fun s=>Y s 0) (xRate 1 x (F.rho t)) t
+    convert hX using 1
+    unfold xRate zeroX
+    rw [hρsq,hρ]
+    ring
+  · change HasDerivAt F.u (uRate 1 x (F.u t) (F.rho t)) t
+    convert hU'.congr_of_eventuallyEq heU using 1
+    unfold uRate zeroU
+    rw [hU,hρsq]
+    ring
+  · change HasDerivAt F.Q (QRate 1 x (F.u t) (F.Q t) (F.rho t)) t
+    convert hQ' using 1
+    unfold QRate zeroZ
+    rw [hU,hQ,hρsq]
+    have hs := Real.sqrt_pos.2 hz0
+    field_simp [hs.ne']
+    nlinarith [Real.sq_sqrt hz0.le]
+
+private theorem exists_positive_floor {f : ℝ→ℝ} (hf : Continuous f) {L : ℝ}
+    (hL : 0≤L) (hp : ∀ t∈Icc (0:ℝ) L,0<f t) :
+    ∃ a>0, ∀ t∈Icc (0:ℝ) L,2*a<f t := by
+  obtain ⟨t,ht,hmin⟩ := isCompact_Icc.exists_isMinOn
+    ⟨0,left_mem_Icc.2 hL⟩ hf.continuousOn
+  refine ⟨f t/4,by linarith [hp t ht],?_⟩
+  intro s hs
+  linarith [hp t ht,hmin hs]
+
+end ControlConstruction
 namespace EntranceReconstruction
+
+open BounceInterval ProfileGeometry ControlConstruction MeasureTheory
 
 private theorem mkVec3_derivative {f₀ f₁ f₂ : ℝ→ℝ} {d₀ d₁ d₂ t : ℝ}
     (h₀ : HasDerivAt f₀ d₀ t) (h₁ : HasDerivAt f₁ d₁ t) (h₂ : HasDerivAt f₂ d₂ t) :
@@ -3290,6 +4207,385 @@ private theorem bounce_kasner_data (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y)
     norm_num
   · change -y t 0= -1
     rw [he]; simp [kasnerState]
+
+
+private theorem endpoint_bounds {y : ℝ→Vec3} (h : contains checkpoint65 (y (501/2000))) :
+    y (501/2000) 0∈Ioo (4/5:ℝ) (11/10) ∧
+    y (501/2000) 1∈Ioo (19/10:ℝ) (21/10) ∧
+    y (501/2000) 2∈Ioo (9/20:ℝ) 1 := by
+  obtain ⟨hx,hp,hz⟩ := h
+  change (((checkpoint65).x.lo:ℝ)≤y (501/2000) 0 ∧ y (501/2000) 0≤((checkpoint65).x.hi:ℝ)) at hx
+  change (((checkpoint65).P.lo:ℝ)≤y (501/2000) 1 ∧ y (501/2000) 1≤((checkpoint65).P.hi:ℝ)) at hp
+  change (((checkpoint65).z.lo:ℝ)≤y (501/2000) 2 ∧ y (501/2000) 2≤((checkpoint65).z.hi:ℝ)) at hz
+  have hxl : (4/5:ℝ)<((checkpoint65).x.lo:ℝ) := by simpa using rat_lt_real (show (4/5:ℚ)<(checkpoint65).x.lo by decide)
+  have hxh : ((checkpoint65).x.hi:ℝ)<11/10 := by simpa using rat_lt_real (show (checkpoint65).x.hi<(11/10:ℚ) by decide)
+  have hpl : (19/10:ℝ)<((checkpoint65).P.lo:ℝ) := by simpa using rat_lt_real (show (19/10:ℚ)<(checkpoint65).P.lo by decide)
+  have hph : ((checkpoint65).P.hi:ℝ)<21/10 := by simpa using rat_lt_real (show (checkpoint65).P.hi<(21/10:ℚ) by decide)
+  have hzl : (9/20:ℝ)<((checkpoint65).z.lo:ℝ) := by simpa using rat_lt_real (show (9/20:ℚ)<(checkpoint65).z.lo by decide)
+  have hzh : ((checkpoint65).z.hi:ℝ)<1 := by simpa using rat_lt_real (show (checkpoint65).z.hi<(1:ℚ) by decide)
+  exact ⟨⟨hxl.trans_le hx.1,hx.2.trans_lt hxh⟩,⟨hpl.trans_le hp.1,hp.2.trans_lt hph⟩,
+    ⟨hzl.trans_le hz.1,hz.2.trans_lt hzh⟩⟩
+
+private theorem exists_extended_bounce :
+    ∃ (F : Profile) (y : ℝ→Vec3) (e : ℝ),
+      0<e ∧ e≤1/100 ∧ ContDiff ℝ ∞ y ∧ y 0=mkVec3 1 (4/3) 1 ∧
+      F.p=prescribedP ∧ (∀ t,0<F.P t) ∧
+      (∀ t∈Icc (-e) (501/2000+e),F.SolvesAt t) ∧
+      (∀ t∈Icc (-e) 0,F.r t=6*Real.exp (-t)∧F.p t= -1∧F.v t=3∧F.P t=4/3∧F.T t= -1∧F.rho t=1/2) ∧
+      (∀ t∈Icc (501/2000:ℝ) (501/2000+e),F.P t=y t 1 ∧ F.T t= -y t 0 ∧
+        F.rho t=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) ∧
+        F.v t=24*Real.sqrt (y t 2)/(y t 1*F.r t) ∧
+        HasDerivAt y (trueFeedback t (y t)) t) ∧
+      y (501/2000) 0∈Ioo (4/5:ℝ) (11/10) ∧ y (501/2000) 1∈Ioo (19/10:ℝ) (21/10) ∧
+      y (501/2000) 2∈Ioo (9/20:ℝ) 1 := by
+  obtain ⟨y,hy0,hy,hd,hEnd,hInside⟩ := exists_bounce
+  let F := bounceProfile y hy
+  obtain ⟨eK,heK,heK₁,hK⟩ := bounce_kasner_data y hy hy0 hd
+  have hCheck0 := hInside 0 (by norm_num : (0:ℝ)∈Icc 0 (501/2000))
+  have hP0 : (1:ℝ)<y 0 1 := by linarith [hCheck0.2.1]
+  have hz0 : (2/5:ℝ)<y 0 2 := by linarith [hCheck0.2.2.1]
+  have hr0 : (1/5:ℝ)<rawSafeRad 0 (y 0) := by
+    rw [rawSafeRad_eq _ _ hP0.le hz0.le]
+    linarith [hCheck0.2.2.2]
+  have hn0 : ‖y 0‖^2<15 := by
+    rw [hy0,EuclideanSpace.norm_sq_eq]
+    norm_num [Fin.sum_univ_three,Real.norm_eq_abs,sq_abs]
+  obtain ⟨e₀,he₀,hExt0⟩ := extends_at y hy hP0 hz0 hr0 hn0
+  have hBd := endpoint_bounds hEnd
+  let b : ℝ := 501/2000
+  have hCheckB := hInside b (by dsimp [b]; norm_num)
+  have hpB : (1:ℝ)<y b 1 := by linarith [hBd.2.1.1]
+  have hzB : (2/5:ℝ)<y b 2 := by linarith [hBd.2.2.1]
+  have hrB : (1/5:ℝ)<rawSafeRad b (y b) := by
+    rw [rawSafeRad_eq _ _ hpB.le hzB.le]
+    linarith [hCheckB.2.2.2]
+  have hnB : ‖y b‖^2<15 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp only [Fin.sum_univ_three,Real.norm_eq_abs,sq_abs]
+    nlinarith [(hBd.1.1),(hBd.1.2),hBd.2.1.1,hBd.2.1.2,hBd.2.2.1,hBd.2.2.2,
+      mul_nonneg (sub_nonneg.mpr hBd.1.2.le) (show 0≤y b 0+11/10 by linarith [hBd.1.1]),
+      mul_nonneg (sub_nonneg.mpr hBd.2.1.2.le) (show 0≤y b 1+21/10 by linarith [hBd.2.1.1]),
+      mul_nonneg (sub_nonneg.mpr hBd.2.2.2.le) (show 0≤y b 2+1 by linarith [hBd.2.2.1])]
+  obtain ⟨e₁,he₁,hExtB⟩ := extends_at y hy hpB hzB hrB hnB
+  let e := min eK (min (e₀/2) (e₁/2))
+  have he : 0<e := lt_min heK (lt_min (by linarith) (by linarith))
+  have heK' : e≤eK := min_le_left _ _
+  have he₀' : e<e₀ := lt_of_le_of_lt ((min_le_right _ _).trans (min_le_left _ _)) (by linarith)
+  have he₁' : e<e₁ := lt_of_le_of_lt ((min_le_right _ _).trans (min_le_right _ _)) (by linarith)
+  have hTrue {t : ℝ} (hExt : 1<y t 1∧2/5<y t 2∧1/5<rawSafeRad t (y t)∧‖y t‖^2<15) :
+      HasDerivAt y (trueFeedback t (y t)) t ∧ 1<y t 1 ∧ 2/5<y t 2 ∧
+      (1/5:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2) := by
+    have hr := hExt.2.2.1
+    rw [rawSafeRad_eq _ _ hExt.1.le hExt.2.1.le] at hr
+    exact ⟨(clampedFeedback_eq_of_safe t (y t) hExt.1.le hExt.2.1.le
+      hExt.2.2.1.le hExt.2.2.2.le) ▸ hd t,hExt.1,hExt.2.1,hr.le⟩
+  refine ⟨F,y,e,he,heK'.trans heK₁,hy,hy0,rfl,fun t=>safeP_pos (y t),?_,?_,?_,hBd⟩
+  · intro t ht
+    have HH : HasDerivAt y (trueFeedback t (y t)) t ∧ 1<y t 1 ∧ 2/5<y t 2 ∧
+        (1/5:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2) := by
+      by_cases h0 : t<0
+      · exact hTrue (hExt0 t ⟨by linarith [ht.1],by linarith⟩)
+      · by_cases h1 : t≤b
+        · have H := hInside t ⟨by linarith,h1⟩
+          exact ⟨H.1,by linarith [H.2.1],by linarith [H.2.2.1],by linarith [H.2.2.2]⟩
+        · exact hTrue (hExtB t ⟨by linarith,by linarith [ht.2]⟩)
+    exact bounceProfile_solvesAt y hy HH.1 HH.2.1 HH.2.2.1 HH.2.2.2
+  · intro t ht
+    have h := hK t ⟨by linarith [ht.1],ht.2⟩
+    exact ⟨h.2.1,h.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.1,h.2.2.2.2.2⟩
+  · intro t ht
+    have H := hTrue (hExtB t ⟨by linarith [ht.1],by linarith [ht.2]⟩)
+    have hP := regularize_eq (c:=(1/2:ℝ)) (by norm_num) (by linarith [H.2.1] : 2*(1/2:ℝ)≤y t 1)
+    have hz := regularize_eq (c:=(1/5:ℝ)) (by norm_num) (by linarith [H.2.2.1] : 2*(1/5:ℝ)≤y t 2)
+    have hr : safeRho t (y t)=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) := by
+      change Real.sqrt (regularize (1/10) (rawSafeRad t (y t)))=_
+      rw [rawSafeRad_eq _ _ H.2.1.le H.2.2.1.le,regularize_eq (by norm_num) (by linarith [H.2.2.2])]
+    exact ⟨hP,rfl,hr,by change 24*Real.sqrt (safeZ (y t))/(safeP (y t)*F.r t)=_; rw [show safeP (y t)=_ from hP,show safeZ (y t)=_ from hz],H.1⟩
+
+
+private theorem prescribedPD_right {t : ℝ} (ht : 501/2000≤t) : prescribedPD t=0 := by
+  unfold prescribedPD
+  rw [smoothH_one (by linarith),smoothH_one (by linarith)]
+  norm_num
+
+private theorem unique_zero_field_right {f g : ℝ→Vec3} {e : ℝ} (he : 0<e)
+    (hf : ContinuousOn f (Icc 0 e)) (hg : ContinuousOn g (Icc 0 e))
+    (hfd : ∀ t∈Icc 0 e,HasDerivAt f (ScalarZeroPhase.clamped (f t)) t)
+    (hgd : ∀ t∈Icc 0 e,HasDerivAt g (ScalarZeroPhase.clamped (g t)) t)
+    (h0 : f 0=g 0) : EqOn f g (Icc 0 e) := by
+  obtain ⟨N,hN⟩ := exists_nat_gt e
+  obtain ⟨_,K,_,hK⟩ := finite_slab_bounds
+    (fun (_:ℝ) y=>ScalarZeroPhase.clamped y) (ScalarZeroPhase.smooth_clamped.comp contDiff_snd)
+    4 (by norm_num) (fun _ y h=>by simp [ScalarZeroPhase.clamped,BounceInterval.cut_eq_zero h]) N
+  apply ODE_solution_unique_of_mem_Icc_right
+    (v:=fun (_:ℝ) y=>ScalarZeroPhase.clamped y) (s:=fun _=>univ) (K:=K)
+  · intro t ht
+    exact (hK t ⟨by linarith [ht.1,Nat.cast_nonneg (α:=ℝ) N],ht.2.le.trans hN.le⟩).lipschitzOnWith
+  · exact hf
+  · exact fun t ht=>(hfd t ⟨ht.1,ht.2.le⟩).hasDerivWithinAt
+  · intro t ht; trivial
+  · exact hg
+  · exact fun t ht=>(hgd t ⟨ht.1,ht.2.le⟩).hasDerivWithinAt
+  · intro t ht; trivial
+  · exact h0
+
+private theorem zero_initial_region {X P z : ℝ}
+    (hx : X∈Ioo (4/5:ℝ) (11/10)) (hP : P∈Ioo (19/10:ℝ) (21/10))
+    (hz : z∈Ioo (9/20:ℝ) 1) :
+    ScalarZeroPhase.region (mkVec3 X (1/P) z) := by
+  have hp : 0<P := by linarith [hP.1]
+  have hu : 1/P<53/100 := (div_lt_iff₀ hp).2 (by linarith [hP.1])
+  simp only [ScalarZeroPhase.region,mkVec3_zero,mkVec3_one,mkVec3_two]
+  exact ⟨by linarith [hx.1],hx.2,one_div_pos.mpr hp,hu,by linarith [hz.1],hz.2⟩
+
+/-- The prescribed bounce and the scalar-zero flow genuinely agree on
+a nonempty open interval, rather than merely matching their initial
+values. -/
+private theorem scalar_zero_overlap {F : Profile} {y : ℝ→Vec3} (hy : ContDiff ℝ ∞ y)
+    (hPpos : ∀ t,0<F.P t) (hpres : F.p=prescribedP)
+    {e : ℝ} (he : 0<e)
+    (hSol : ∀ t∈Icc (501/2000:ℝ) (501/2000+e),
+      F.P t=y t 1 ∧ F.T t= -y t 0 ∧
+      F.rho t=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) ∧
+      F.v t=24*Real.sqrt (y t 2)/(y t 1*F.r t) ∧
+      HasDerivAt y (trueFeedback t (y t)) t)
+    (hB : y (501/2000) 0∈Ioo (4/5:ℝ) (11/10) ∧
+      y (501/2000) 1∈Ioo (19/10:ℝ) (21/10) ∧ y (501/2000) 2∈Ioo (9/20:ℝ) 1)
+    (hsF : ∀ t∈Icc (501/2000:ℝ) (501/2000+e),F.SolvesAt t) :
+    ∃ Y : ℝ→Vec3, ContDiff ℝ ∞ Y ∧
+      (∀ t≥0,ScalarZeroPhase.region (Y t)) ∧
+      (∀ t≥0,HasDerivAt Y (ScalarZeroPhase.field (Y t)) t) ∧
+      ∃ a>0, a≤e ∧
+      ∀ t∈Icc (0:ℝ) a,
+        Y t=mkVec3 (y (501/2000+t) 0) (1/F.P (501/2000+t)) (y (501/2000+t) 2) := by
+  let b : ℝ := 501/2000
+  let V : ℝ→Vec3 := fun t=>mkVec3 (y (b+t) 0) (1/F.P (b+t)) (y (b+t) 2)
+  have hb : b∈Icc b (b+e) := ⟨le_rfl,by linarith⟩
+  have hpB := (hSol b hb).1
+  have hV0 : ScalarZeroPhase.region (V 0) := by
+    unfold V
+    rw [add_zero,hpB]
+    exact zero_initial_region hB.1 hB.2.1 hB.2.2
+  obtain ⟨Y,hY0,hYs,hYr,hYd⟩ := ScalarZeroPhase.exists_solution (V 0) hV0
+  have hs : ContDiff ℝ ∞ V := by
+    have hy' : ContDiff ℝ ∞ (fun t=>y (b+t)) := hy.comp (contDiff_const.add contDiff_id)
+    have hP' : ContDiff ℝ ∞ (fun t=>F.P (b+t)) := F.P_smooth.comp (contDiff_const.add contDiff_id)
+    exact contDiff_mkVec3 ((coord3 0).contDiff.comp hy')
+      (contDiff_const.div hP' (fun t=>(hPpos _).ne')) ((coord3 2).contDiff.comp hy')
+  have hcont (i : Fin 3) : Continuous (fun t=>V t i) := (coord3 i).continuous.comp hs.continuous
+  have hopen : IsOpen {t:ℝ|ScalarZeroPhase.region (V t)} :=
+    (isOpen_lt continuous_const (hcont 0)).inter ((isOpen_lt (hcont 0) continuous_const).inter
+      ((isOpen_lt continuous_const (hcont 1)).inter ((isOpen_lt (hcont 1) continuous_const).inter
+        ((isOpen_lt continuous_const (hcont 2)).inter (isOpen_lt (hcont 2) continuous_const)))))
+  obtain ⟨ε,hε,hsub⟩ := Metric.mem_nhds_iff.mp (hopen.mem_nhds hV0)
+  let a := min (ε/2) e
+  have ha : 0<a := lt_min (by linarith) he
+  have hae : a≤e := min_le_right _ _
+  have haε : a<ε := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  have hVreg (t : ℝ) (ht : t∈Icc (0:ℝ) a) : ScalarZeroPhase.region (V t) := by
+    apply hsub
+    rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_nonneg ht.1]
+    exact ht.2.trans_lt haε
+  have hVd (t : ℝ) (ht : t∈Icc (0:ℝ) a) : HasDerivAt V (ScalarZeroPhase.clamped (V t)) t := by
+    have ht' : b+t∈Icc b (b+e) := ⟨by linarith [ht.1],by linarith [ht.2,hae]⟩
+    obtain ⟨hPe,hTe,hre,hve,hyd⟩ := hSol (b+t) ht'
+    obtain ⟨hpd,hvd,hPd,hTd⟩ := hsF (b+t) ht'
+    have hp : prescribedP (b+t)=1 := prescribedP_right (by linarith [ht.1])
+    have hpd' : prescribedPD (b+t)=0 := prescribedPD_right (by linarith [ht.1])
+    let x:=y (b+t) 0
+    let P:=y (b+t) 1
+    let z:=y (b+t) 2
+    let u:=1/P
+    have hP0 : 0<P := by rw [←hPe]; exact hPpos _
+    have hVr := hVreg t ht
+    have hVr' : ScalarZeroPhase.region (mkVec3 x u z) := by
+      change ScalarZeroPhase.region (mkVec3 (y (b+t) 0) (1/y (b+t) 1) (y (b+t) 2))
+      rw [←hPe]
+      exact hVr
+    simp only [ScalarZeroPhase.region,mkVec3_zero,mkVec3_one,mkVec3_two] at hVr'
+    have hx0 : 0<x := by linarith [hVr'.1]
+    have hu0 : 0≤1-u := by linarith [hVr'.2.2.2.1]
+    have hz0 := hVr'.2.2.2.2.1
+    have hr : feedbackRad 1 0 x P z=x^2*(1-u) := by
+      unfold feedbackRad
+      simp [u] <;> ring
+    have hsqrt : Real.sqrt (feedbackRad 1 0 x P z)=x*Real.sqrt (1-u) := by
+      rw [hr,Real.sqrt_mul (sq_nonneg x),Real.sqrt_sq hx0.le]
+    have hxD : HasDerivAt (fun s=>y s 0) (feedbackX 1 0 x P z) (b+t) := by
+      have H := (coord3 0).hasFDerivAt.comp_hasDerivAt (b+t) hyd
+      convert H using 1
+      · rfl
+      · simp [trueFeedback,hp,hpd',x,P,z]
+    have hzD : HasDerivAt (fun s=>y s 2) (feedbackZ 1 0 x P z) (b+t) := by
+      have H := (coord3 2).hasFDerivAt.comp_hasDerivAt (b+t) hyd
+      convert H using 1
+      · rfl
+      · simp [trueFeedback,hp,hpd',x,P,z]
+    have hX : feedbackX 1 0 x P z=zeroX x u := by
+      unfold feedbackX
+      rw [hsqrt]
+      unfold zeroX u
+      field_simp [hP0.ne',hz0.ne']
+      ring
+    have hZ : feedbackZ 1 0 x P z=zeroZ x u z := by
+      unfold feedbackZ zeroZ u
+      field_simp [hP0.ne']
+      ring
+    have hUi : HasDerivAt (fun s=>1/F.P s) (zeroU x u) (b+t) := by
+      convert (hasDerivAt_const (b+t) (1:ℝ)).div hPd (hPpos _).ne' using 1
+      unfold piRate zeroU
+      rw [hpres,hp,hPe,hTe,hre,hp,hpd',hsqrt]
+      unfold u
+      rw [mul_pow,Real.sq_sqrt hu0]
+      field_simp [hP0.ne']
+      ring
+    have hshift := (hasDerivAt_id t).const_add b
+    have hxT : HasDerivAt (fun s=>y (b+s) 0) (zeroX x u) t := by
+      rw [←hX]
+      simpa [Function.comp_def] using hxD.comp t hshift
+    have hzT : HasDerivAt (fun s=>y (b+s) 2) (zeroZ x u z) t := by
+      rw [←hZ]
+      simpa [Function.comp_def] using hzD.comp t hshift
+    have huT : HasDerivAt (fun s=>1/F.P (b+s)) (zeroU x u) t := by
+      simpa [Function.comp_def] using hUi.comp t hshift
+    rw [ScalarZeroPhase.clamped_eq (ScalarZeroPhase.region_closed (hVreg t ht))]
+    change HasDerivAt V (ScalarZeroPhase.field (mkVec3 x (1/F.P (b+t)) z)) t
+    rw [hPe]
+    simpa [ScalarZeroPhase.field,V] using mkVec3_derivative hxT huT hzT
+  have hYc (t : ℝ) (ht : t∈Icc (0:ℝ) a) : HasDerivAt Y (ScalarZeroPhase.clamped (Y t)) t := by
+    rw [ScalarZeroPhase.clamped_eq (ScalarZeroPhase.region_closed (hYr t ht.1))]
+    exact hYd t ht.1
+  have H := unique_zero_field_right ha hYs.continuous.continuousOn hs.continuous.continuousOn hYc hVd hY0
+  exact ⟨Y,hYs,hYr,hYd,a,ha,hae,fun t ht=>H ht⟩
+
+
+private theorem zeroControl_coordinates {Y : ℝ→Vec3} (hs : ContDiff ℝ ∞ Y)
+    {a b : ℝ} (ha : 0<a) (hb : 0<b) {t : ℝ}
+    (hr : ScalarZeroPhase.region (Y t)) (hu : 2*a<Y t 1) (hz : 2*b<Y t 2) :
+    let C:=zeroControl Y hs a b ha hb
+    C.p t=1 ∧ C.x t=Y t 0 ∧ C.u t=Y t 1 ∧ C.Q t=24*Real.sqrt (Y t 2) ∧
+    C.rho t=Y t 0*Real.sqrt (1-Y t 1) := by
+  dsimp only [zeroControl]
+  have hu' : regularize a (Y t 1)=Y t 1 := regularize_eq ha hu.le
+  have hz' : regularize b (Y t 2)=Y t 2 := regularize_eq hb hz.le
+  rw [hu',hz',regularize_eq (by norm_num : (0:ℝ)<1/5) (by linarith [hr.2.2.2.1])]
+  exact ⟨rfl,rfl,rfl,rfl,rfl⟩
+
+private structure EntrancePrefix where
+  F : Control
+  e : ℝ
+  ePos : 0<e
+  eSmall : e≤1/100
+  Y : ℝ→Vec3
+  yS : ContDiff ℝ ∞ Y
+  yRegion : ∀ t≥0,ScalarZeroPhase.region (Y t)
+  yDeriv : ∀ t≥0,HasDerivAt Y (ScalarZeroPhase.field (Y t)) t
+  t₀ : ℝ
+  t₀Large : 1≤t₀
+  entryX : Y t₀ 0<1/5
+  entryU : Y t₀ 1<1/10
+  entryQ : 24*Real.sqrt (Y t₀ 2)<StableSweep.δ/4
+  solve : ∀ t∈Icc (-e) (501/2000+t₀+1/2),F.SolvesAt t
+  kasner : ∀ t∈Icc (-e) 0,
+    F.p t= -1∧F.x t=1∧F.u t=3/4∧F.Q t=24*Real.exp (-t)∧F.rho t=1/2
+  scalarCollar : ∀ s∈Icc (t₀-1/2) (t₀+1/2),
+    F.p (501/2000+s)=1∧F.x (501/2000+s)=Y s 0∧
+    F.u (501/2000+s)=Y s 1∧F.Q (501/2000+s)=24*Real.sqrt (Y s 2)∧
+    F.rho (501/2000+s)=Y s 0*Real.sqrt (1-Y s 1)
+
+private theorem exists_entrance_prefix : Nonempty EntrancePrefix := by
+  obtain ⟨F,y,e,he,heSmall,hy,hy0,hpres,hPpos,hFS,hK,hSol,hB⟩ := exists_extended_bounce
+  obtain ⟨Y,hYs,hYr,hYd,a,ha,hae,hEq⟩ := scalar_zero_overlap hy hPpos hpres he hSol hB
+    (fun t ht=>hFS t ⟨by linarith [ht.1],ht.2⟩)
+  have hδ : 0<StableSweep.δ := by norm_num [StableSweep.δ]
+  obtain ⟨t₀,ht₀,hx₀,hu₀,hz₀⟩ := ScalarZeroPhase.entry_late hYs hYr hYd (a+1) (1/10)
+    ((StableSweep.δ/96)^2) (by norm_num) (by positivity)
+  have ht₀' : a+1≤t₀ := (le_max_right _ _).trans ht₀
+  have ht₀0 : 0≤t₀ := by linarith
+  have hu₀' : Y t₀ 1<1/10 := hu₀.trans_le (min_le_right _ _)
+  have hQ₀ : 24*Real.sqrt (Y t₀ 2)<StableSweep.δ/4 := by
+    have h := (Real.sqrt_lt' (by positivity : 0<StableSweep.δ/96)).2 hz₀
+    linarith
+  have hcU : Continuous (fun t=>Y t 1) := (coord3 1).continuous.comp hYs.continuous
+  have hcZ : Continuous (fun t=>Y t 2) := (coord3 2).continuous.comp hYs.continuous
+  obtain ⟨d,hd,hfloor⟩ := exists_positive_floor hcU (show 0≤t₀+1 by linarith)
+    (fun t ht=>(hYr t ht.1).2.2.1)
+  obtain ⟨c,hc,hfloorZ⟩ := exists_positive_floor hcZ (show 0≤t₀+1 by linarith)
+    (fun t ht=>(hYr t ht.1).2.2.2.2.1)
+  let b : ℝ := 501/2000
+  let A := ofProfile F hPpos
+  let G := zeroControl Y hYs d c hd hc
+  let B := G.shift b
+  let spliceT := b+a/2
+  let spliceE := a/4
+  have he' : 0<spliceE := by dsimp [spliceE]; positivity
+  have hGE (s : ℝ) (hs : s∈Icc (0:ℝ) (t₀+1)) :
+      G.p s=1∧G.x s=Y s 0∧G.u s=Y s 1∧G.Q s=24*Real.sqrt (Y s 2)∧G.rho s=Y s 0*Real.sqrt (1-Y s 1) :=
+    zeroControl_coordinates hYs hd hc (hYr s hs.1) (hfloor s hs) (hfloorZ s hs)
+  have hAB : ∀ s∈Ioo (spliceT-spliceE) (spliceT+spliceE),A.EqAt B s := by
+    intro s hs
+    let t:=s-b
+    have ht : t∈Icc (0:ℝ) a := by dsimp [t,spliceT,spliceE] at hs ⊢; constructor <;> linarith [hs.1,hs.2]
+    have ht' : t∈Icc (0:ℝ) (t₀+1) := ⟨ht.1,by linarith [ht.2,ht₀']⟩
+    have hs' : s∈Icc b (b+e) := by dsimp [t] at ht; exact ⟨by linarith [ht.1],by linarith [ht.2,hae]⟩
+    have hbt : b+t=s := by dsimp [t]; ring
+    have hYeq := hEq t ht
+    rw [hbt] at hYeq
+    have H := hGE t ht'
+    obtain ⟨hP,hT,hρ,hv,hdY⟩ := hSol s hs'
+    have hp : prescribedP s=1 := prescribedP_right hs'.1
+    have hpd : prescribedPD s=0 := prescribedPD_right hs'.1
+    have hP0 : 0<y s 1 := by rw [←hP]; exact hPpos _
+    have hX0 : 0<y s 0 := by
+      have hR := (hYr t ht.1).1
+      rw [hYeq,mkVec3_zero] at hR
+      linarith
+    have hu0 : 0≤1-1/F.P s := by
+      have hR := (hYr t ht.1).2.2.2.1
+      rw [hYeq,mkVec3_one] at hR
+      linarith
+    have hQr : F.r s*F.v s*F.P s=24*Real.sqrt (y s 2) := by
+      rw [hv,hP]
+      field_simp [(F.r_pos s).ne',hP0.ne']
+      ring
+    have hρr : F.rho s=y s 0*Real.sqrt (1-1/F.P s) := by
+      rw [hρ,hp,hpd,←hP]
+      have hr : feedbackRad 1 0 (y s 0) (F.P s) (y s 2)=(y s 0)^2*(1-1/F.P s) := by
+        simp [feedbackRad] <;> ring
+      rw [hr,Real.sqrt_mul (sq_nonneg (y s 0)),Real.sqrt_sq hX0.le]
+    change F.p s=G.p t ∧ -F.T s=G.x t ∧ 1/F.P s=G.u t ∧
+      F.r s*F.v s*F.P s=G.Q t ∧ F.rho s=G.rho t
+    rw [H.1,H.2.1,H.2.2.1,H.2.2.2.1,H.2.2.2.2,hYeq,mkVec3_zero,mkVec3_one,mkVec3_two,hpres,hp,hT,hQr,hρr]
+    norm_num
+  let C := A.spliceAt B spliceT spliceE he' hAB
+  refine ⟨⟨C,e,he,heSmall,Y,hYs,hYr,hYd,t₀,by linarith, hx₀,hu₀',hQ₀,?_,?_,?_⟩⟩
+  · intro t ht
+    by_cases h : t≤spliceT
+    · exact A.splice_solves_left B he' hAB h
+        (ofProfile_solves F hPpos (hFS t ⟨ht.1,by dsimp [spliceT,b] at *; linarith [hae]⟩))
+    · have ht' : t-b∈Icc (0:ℝ) (t₀+1) := by
+        dsimp [spliceT,b] at *
+        constructor <;> linarith [ht.2]
+      have hG := zeroControl_solves hYs hd hc (hYr (t-b) ht'.1)
+        (hfloor _ ht') (hfloorZ _ ht') (hYd _ ht'.1)
+      exact A.splice_solves_right B he' hAB (lt_of_not_ge h) (G.shift_solves b t hG)
+  · intro t ht
+    have h : t≤spliceT := by dsimp [spliceT,b]; linarith [ht.2,ha]
+    obtain ⟨hr,hp,hv,hPi,hT,hρ⟩ := hK t ht
+    change splice spliceT A.p B.p t= -1∧splice spliceT A.x B.x t=1∧
+      splice spliceT A.u B.u t=3/4∧splice spliceT A.Q B.Q t=24*Real.exp (-t)∧
+      splice spliceT A.rho B.rho t=1/2
+    simp only [splice,if_pos h,A,ofProfile,hp,hT,hPi,hr,hv,hρ]
+    norm_num <;> ring
+  · intro s hs
+    have ht : s∈Icc (0:ℝ) (t₀+1) := ⟨by linarith [hs.1,ht₀'],by linarith [hs.2]⟩
+    have h : spliceT<b+s := by dsimp [spliceT]; linarith [hs.1,ht₀',ha]
+    have heq : b+s-b=s := by ring
+    change splice spliceT A.p B.p (b+s)=1∧splice spliceT A.x B.x (b+s)=Y s 0∧
+      splice spliceT A.u B.u (b+s)=Y s 1∧splice spliceT A.Q B.Q (b+s)=24*Real.sqrt (Y s 2)∧
+      splice spliceT A.rho B.rho (b+s)=Y s 0*Real.sqrt (1-Y s 1)
+    simp only [splice,if_neg (not_le_of_gt h),B,Control.shift,heq]
+    exact hGE s ht
 
 end EntranceReconstruction
 end ExteriorODE
