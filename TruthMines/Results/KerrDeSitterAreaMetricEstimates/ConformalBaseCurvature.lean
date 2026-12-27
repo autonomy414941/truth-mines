@@ -62,7 +62,7 @@ private theorem dSymbols {μ : ℝ} {f g : OrbitPlane→ℝ} {p : OrbitPlane}
   fin_cases s <;> fin_cases i <;> fin_cases j <;> simp [conformalSymbols,h _ f df,h _ g dg,neg_mul,orbitD] <;>
     first | rfl | exact h _ _ df | exact h _ _ dg
 
-private theorem mixed_orbitD {a : OrbitPlane→ℝ} {p : OrbitPlane} (h : ContDiffAt ℝ 2 a p) (i j : OrbitSlot) :
+theorem orbitD_comm_of_C2 {a : OrbitPlane→ℝ} {p : OrbitPlane} (h : ContDiffAt ℝ 2 a p) (i j : OrbitSlot) :
     orbitD i (orbitD j a) p = orbitD j (orbitD i a) p := by
   have D (u v : OrbitSlot) : orbitD u (orbitD v a) p = fderiv ℝ (fderiv ℝ a) p (planarBasis u) (planarBasis v) :=
     directional_compL (planarBasis u) (ContinuousLinearMap.apply ℝ ℝ (planarBasis v))
@@ -87,7 +87,7 @@ theorem conformal_base_ric {μ : ℝ} (hm : μ≠0) {a : OrbitPlane→ℝ} {p : 
   have hx : dxConformal (dxConformal a) p=orbitD 0 (orbitD 0 a) p := rfl
   have hy : dyConformal (dyConformal a) p=orbitD 1 (orbitD 1 a) p := rfl
   simp only [horizontalRic,rate,hΓ,Fin.sum_univ_two,conformalLaplacian,hx,hy]
-  have hcomm:=mixed_orbitD da 1 0
+  have hcomm:=orbitD_comm_of_C2 da 1 0
   fin_cases i <;> fin_cases j <;> simp [conformalSymbols,hcomm] <;> field_simp [hm] <;> ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates
