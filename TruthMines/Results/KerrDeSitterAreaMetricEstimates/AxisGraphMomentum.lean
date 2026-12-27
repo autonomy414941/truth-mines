@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AxisGraphSmooth
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.WeightedCalculus
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HorizontalRicci
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
 
@@ -54,20 +58,24 @@ theorem integrated_axis_momentum {μ r:ℝ} (r0:0<r)
   have D(t:ℝ)(ht:t∈Icc (0:ℝ) 1):HasDerivAt (fun t=>P (t*y)) (y^2*(t*G (t*y))) t :=by
     have h:HasDerivAt (fun t:ℝ=>t*y) y t:=by
       simpa using (hasDerivAt_id t).mul_const y
-    have A:HasDerivAt (fun t=>P (t*y)) ((t*y*G (t*y))*y) t:=(dP _ (path ht)).scomp t h
+    have A:HasDerivAt (fun t=>P (t*y)) ((t*y*G (t*y))*y) t:=by
+      have C:=(dP (t*y) (path ht)).comp_of_eq t h (by rfl)
+      exact C
     convert A using 1
     ring
   have E:ContinuousOn (fun t:ℝ=>y^2*(t*G (t*y))) (Icc 0 1):=
     continuousOn_const.mul (continuousOn_id.mul (cg.comp (continuous_id.mul continuous_const).continuousOn path))
   have I:=intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one
-    (cP.comp (continuous_id.mul continuous_const).continuousOn path) D (E.intervalIntegrable_of_Icc zero_le_one)
-  rw [intervalIntegral.integral_const_mul,one_mul,zero_mul] at I
+    (cP.comp (continuous_id.mul continuous_const).continuousOn path)
+    (fun t ht=>D t (Ioo_subset_Icc_self ht)) (E.intervalIntegrable_of_Icc zero_le_one)
+  rw [intervalIntegral.integral_const_mul] at I
+  change _=P (1*y)-P (0*y) at I
+  rw [one_mul,zero_mul] at I
   change y^2*integratedGraphSource (graphSource μ H) x u y=P y-P 0 at I
   change _ = y*H (x y,y)*u y-0*H (x 0,0)*u 0 at I
   have H0:0<H (x y,y):=pos y hy
   field_simp [yn,H0.ne']
   apply mul_left_cancel₀ yn
-  dsimp [P,graphMomentum] at I
   nlinarith only [I]
 
 /-- The actual graph momentum equation forces the smooth regularized
@@ -88,7 +96,8 @@ theorem regularized_axis_graph_rate {μ:ℝ} {H:Plane→ℝ} {x u:ℝ→ℝ} {y 
   let J:=integratedGraphSource (graphSource μ H) x u y
   let dH:=orbitD 0 H (x y,y)*A+orbitD 1 H (x y,y)
   have D:HasDerivAt (fun t=>H (x t,t)) dH y := by
-    have C:=hH.hasFDerivAt.comp_hasDerivAt y (dx.prodMk (hasDerivAt_id y))
+    have pair:HasDerivAt (fun t=>(x t,t)) (A,1) y:=HasDerivAt.prodMk dx (hasDerivAt_id y)
+    have C:=hH.hasFDerivAt.comp_hasDerivAt_of_eq y pair (by rfl)
     change HasDerivAt (fun t=>H (x t,t)) _ y at C
     convert C using 1
     change dH=fderiv ℝ H (x y,y) (A,1)
@@ -99,13 +108,16 @@ theorem regularized_axis_graph_rate {μ:ℝ} {H:Plane→ℝ} {x u:ℝ→ℝ} {y 
   have P:=(((hasDerivAt_id y).mul D).mul dU)
   change HasDerivAt (graphMomentum H x u) _ y at P
   have E:=mom.unique P
+  simp only [id_eq,Pi.mul_apply,one_mul] at E
   change y*G=(Z+y*dH)*u y+(y*Z)*du at E
   change u y/y=J/Z at quot
   have q:=div_eq_div_iff hn H0.ne' |>.1 quot
+  change u y*Z=J*y at q
+  have e:y*(du*Z)=y*(G-u y*dH-J):=by linear_combination -E-q
+  have e':du*Z=G-u y*dH-J:=mul_left_cancel₀ hn e
   have eq:du=(G-u y*dH)/Z-Z⁻¹*J := by
-    field_simp [H0.ne']
-    apply (mul_left_cancel₀ hn)
-    nlinarith only [E,q]
+    calc du = (G-u y*dH-J)/Z := (eq_div_iff H0.ne').2 e'
+         _ = _ := by rw [sub_div,div_eq_mul_inv J Z];ring
   convert dU using 1
   change (G-u y*dH)/Z-Z⁻¹*J=du
   exact eq.symm

@@ -87,6 +87,7 @@ theorem compactIntegral_contDiffOn_nat (n:ℕ) {a b:ℝ} (hab:a≤b)
     rw [intervalIntegral.integral_of_le hab,integral_Icc_eq_integral_Ioc]
     apply setIntegral_congr_fun measurableSet_Ioc
     intro t ht
+    change F (x.val,t)=F (x.val,clamp t)
     rw [eq t (Ioc_subset_Icc_self ht)]
   | succ n ih =>
     intro Y _ _ _ F hF

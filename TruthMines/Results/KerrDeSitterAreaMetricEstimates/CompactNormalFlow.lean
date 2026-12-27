@@ -75,7 +75,7 @@ theorem compact_normal_family {q n:ℝ→Plane} {J:Set ℝ} (hJ:IsOpen J) {l r:�
     (hq.comp contDiffOn_fst (fun z hz=>hz.1)).prodMk
       (contDiffOn_snd.smul (hn.comp contDiffOn_fst (fun z hz=>hz.1)))
   let W:=(J×ˢ(univ:Set ℝ))∩ψ⁻¹' exponentialPlaneDomain D hreg
-  have hW:IsOpen W:=(hJ.prod isOpen_univ).inter_preimage ψs.continuousOn (exponentialPlaneDomain_open D hreg)
+  have hW:IsOpen W:=ψs.continuousOn.isOpen_inter_preimage (hJ.prod isOpen_univ) (exponentialPlaneDomain_open D hreg)
   have K:Icc l r×ˢ({0}:Set ℝ)⊆W:=by
     intro z hz
     have e:z.2=0:=hz.2

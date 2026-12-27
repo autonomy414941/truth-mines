@@ -35,8 +35,10 @@ theorem reflected_normal_derivative_zero {a:Plane→ℝ} {edge y:ℝ}
     simpa using (hasDerivAt_id edge).const_sub (2*edge)
   have eq:2*edge-edge=edge:=by ring
   have B:HasDerivAt (fun x:ℝ=>a (2*edge-x,y)) (-a') edge:=by
-    simpa only [neg_one_smul,smul_eq_mul,neg_mul,one_mul,Function.comp_def] using
-      (eq.symm ▸ A).scomp edge refl
+    have H:=A.comp_of_eq edge refl eq.symm
+    change HasDerivAt (fun x:ℝ=>a (2*edge-x,y)) (a'*(-1)) edge at H
+    convert H using 1
+    ring
   have h:=A.unique (B.congr_of_eventuallyEq even)
   change a' = -a' at h
   linarith only [h]
@@ -45,7 +47,7 @@ theorem reflected_normal_derivative_zero {a:Plane→ℝ} {edge y:ℝ}
 bound is an actual derivative consequence of evenness. -/
 theorem reflection_derivative_bound {a:Plane→ℝ} (ha:ContDiff ℝ ∞ a)
     {p:Plane} {r B:ℝ} (r0:0<r) (B0:0≤B)
-    (zero:∀y:ℝ,(p.1,y)∈ball p r→orbitD 0 a (p.1,y)=0)
+    (zero:∀y:ℝ,(p.1,y)∈ball p r → orbitD 0 a (p.1,y)=0)
     (second:∀z∈ball p r,‖fderiv ℝ (orbitD 0 a) z‖≤B) :
     ∀z∈ball p r,|orbitD 0 a z|≤B*|z.1-p.1| := by
   intro z hz
@@ -53,7 +55,8 @@ theorem reflection_derivative_bound {a:Plane→ℝ} (ha:ContDiff ℝ ∞ a)
   have qball:q∈ball p r:=by
     rw [mem_ball,dist_eq_norm,Prod.norm_def,Prod.fst_sub,Prod.snd_sub] at hz ⊢
     dsimp [q]
-    rw [sub_self,norm_zero,max_lt_iff]
+    rw [sub_self,abs_zero,max_lt_iff]
+    rw [Real.norm_eq_abs,Real.norm_eq_abs] at hz
     exact ⟨r0,(max_lt_iff.mp hz).2⟩
   have G:ContDiff ℝ ∞ (orbitD 0 a):=
     (ha.fderiv_right (m:=∞) (by simp)).clm_apply contDiff_const
@@ -77,13 +80,13 @@ theorem local_radial_interior {μ:ℝ} (hμ:0<μ) {a:Plane→ℝ} (ha:ContDiff �
 /-- Genuine local radial property at a regular left horizon of the
 original domain. Only the geometric reflection and local positive
 radius enter; no boundary regularity of minimizers is assumed. -/
-theorem local_radial_left_boundary {μ:ℝ} (hμ:0<μ) {a:Plane→ℝ} (ha:ContDiff ℝ ∞ a)
+theorem local_radial_reflected_boundary {μ:ℝ} (hμ:0<μ) {a:Plane→ℝ} (ha:ContDiff ℝ ∞ a)
     {F:Fields} {D O:Set Plane} {p:Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
     (hO:IsOpen O) (hpO:p∈O) (hpD:p∈D)
     (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k (O∩D))
-    (half:∀z∈O,z∈D↔p.1≤z.1)
-    (even:∀y:ℝ,(p.1,y)∈O→
+    {left:Bool} (half:∀z∈O,z∈D↔if left then p.1≤z.1 else z.1≤p.1)
+    (even:∀y:ℝ,(p.1,y)∈O →
       (fun x:ℝ=>a (x,y))=ᶠ[𝓝 p.1] fun x=>a (2*p.1-x,y)) :
     HasLocalRadialDistance hμ.ne' ha F D p := by
   intro N
@@ -98,12 +101,12 @@ theorem local_radial_left_boundary {μ:ℝ} (hμ:0<μ) {a:Plane→ℝ} (ha:ContD
   have E2:∀ᶠ z in 𝓝 p,‖fderiv ℝ (orbitD 0 a) z‖<B :=
     (G.contDiffAt.continuousAt_fderiv (by simp)).norm.tendsto.eventually (eventually_lt_nhds (lt_add_one _))
   obtain ⟨r,r0,hr⟩:=Metric.mem_nhds_iff.mp (inter_mem (hO.mem_nhds hpO) (inter_mem E1 E2))
-  have zD:∀y:ℝ,(p.1,y)∈ball p r→orbitD 0 a (p.1,y)=0 :=
+  have zD:∀y:ℝ,(p.1,y)∈ball p r → orbitD 0 a (p.1,y)=0 :=
     fun y hy=>reflected_normal_derivative_zero (ha.differentiable (by simp) _) (even y (hr hy).1)
   have b:=reflection_derivative_bound ha r0 B0 zD (fun z hz=>(hr hz).2.2.le)
   have n:=N.exact_reflected_normal_distance_near hμ hD hK hF isOpen_ball (mem_ball_self r0) hpD
     (fun z hz=>positive z ⟨(hr hz.1).1,hz.2⟩) (fun z hz=>same ⟨(hr hz.1).1,hz.2⟩)
-    A0 B0 (fun z hz=>half z (hr hz).1) (fun z hz=>(hr hz).2.1.le) b
+    A0 B0 (left:=left) (fun z hz=>half z (hr hz).1) (fun z hz=>(hr hz).2.1.le) b
   filter_upwards [n] with q ⟨qO,qT,arc,dist⟩
   exact ⟨qO.2,qT,fun t ht=>(arc t ht).2,dist⟩
 

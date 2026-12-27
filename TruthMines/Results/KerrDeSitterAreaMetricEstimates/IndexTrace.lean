@@ -18,7 +18,7 @@ namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
 def rotateTangent (μ : ℝ) (v : OrbitPlane) : OrbitPlane := (-v.2/μ,μ*v.1)
 
-private theorem normal_frame {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
+theorem normal_frame {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
     (unit : areaMetric μ F q T T=1) :
     areaMetric μ F q (rotateTangent μ T) (rotateTangent μ T)=1 ∧
     areaMetric μ F q T (rotateTangent μ T)=0 := by
@@ -143,5 +143,49 @@ theorem endpoint_variation_trace {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : Or
     change directional T (directional T F.k) q+directional N (directional N F.k) q= _ at Tr
     dsimp only [A,B]
     linear_combination 2*l^2*Tr
+
+/-- The tangential endpoint variation is an exact reparametrization
+to first order. Its second jet consists of the ordinary flat
+longitudinal term plus the total derivative of the conformal
+connection term. Subtracting it from the checked two-direction
+trace yields the transverse index form. -/
+theorem tangent_variation_second {μ : ℝ} (hm : μ≠0) {F : Fields} {q T : OrbitPlane}
+    (unit:areaMetric μ F q T T=1) (reg:ContDiffAt ℝ 2 F.k q) (l v:ℝ):
+    let N:=rotateTangent μ T
+    let A:=directional T F.k q
+    let B:=directional N F.k q
+    let W:=(v-l*A)•T+(l*B)•N
+    deriv (deriv (affineAreaEnergy μ F q T (l•T) W)) 0=
+      2*v^2+4*l*v*A+2*l^2*(directional T (directional T F.k) q-A^2+B^2) := by
+  dsimp only
+  let N:=rotateTangent μ T
+  let A:=directional T F.k q
+  let B:=directional N F.k q
+  let W:=(v-l*A)•T+(l*B)•N
+  change deriv (deriv (affineAreaEnergy μ F q T (l•T) W)) 0=_
+  have fr:=normal_frame hm unit
+  have P:areaMetric μ F q T W=v-l*A:=by
+    have U:=unit
+    have K:=fr.2
+    change areaMetric μ F q T N=0 at K
+    unfold areaMetric at U K ⊢
+    simp only [W,Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
+    linear_combination (v-l*A)*U+(l*B)*K
+  have Q:areaMetric μ F q W W=(v-l*A)^2+(l*B)^2:=by
+    have U:=unit
+    have M:=fr.1
+    have K:=fr.2
+    change areaMetric μ F q N N=1 at M
+    change areaMetric μ F q T N=0 at K
+    unfold areaMetric at U M K ⊢
+    simp only [W,Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
+    linear_combination (v-l*A)^2*U+(l*B)^2*M+2*(v-l*A)*(l*B)*K
+  have D:directional (l•T) F.k q=l*A:=by unfold A directional;rw [map_smul];rfl
+  have E:directional (l•T) (directional (l•T) F.k) q=
+      l^2*directional T (directional T F.k) q:=by
+    rw [direction2_components _ reg,direction2_components _ reg]
+    simp only [Prod.smul_fst,Prod.smul_snd,smul_eq_mul];ring
+  rw [(affineAreaEnergy_jet unit (V:=l•T) (W:=W) reg).2,D,E,P,Q]
+  ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

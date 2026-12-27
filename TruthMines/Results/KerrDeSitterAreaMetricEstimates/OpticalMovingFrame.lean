@@ -69,7 +69,7 @@ theorem frame_component_differentiable (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:O
       funext y;ring
   · exact ⟨ds,dc⟩
 
-private theorem frame_partial_derivatives (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:OrbitPlane}
+theorem frame_partial_derivatives (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:OrbitPlane}
     (hk : DifferentiableAt ℝ k q) (hθ : DifferentiableAt ℝ θ q) (i j:OrbitSlot) :
     orbitD i (fun y=>tangentFrame μ k θ y j) q=
       -(orbitD i k q)*tangentFrame μ k θ q j+(orbitD i θ q)*normalFrame μ k θ q j ∧

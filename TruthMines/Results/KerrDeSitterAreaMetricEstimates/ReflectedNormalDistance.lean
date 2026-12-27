@@ -68,7 +68,7 @@ theorem exact_reflected_normal_distance_near (hμ:0<μ) {F:Fields} {D O:Set Plan
     (hO:IsOpen O) (hpO:p∈O) (hpD:p∈D)
     (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k (O∩D))
     {edge L B:ℝ} (L0:0≤L) (B0:0≤B)
-    (half:∀z∈O,z∈D↔edge≤z.1)
+    {left:Bool} (half:∀z∈O,z∈D↔if left then edge≤z.1 else z.1≤edge)
     (derivBound:∀z∈O,‖fderiv ℝ a z‖≤L)
     (normalBound:∀z∈O,|orbitD 0 a z|≤B*|z.1-edge|) :
     ∀ᶠ q in 𝓝[D] p, q∈O∩D ∧ q∈N.exp.target ∧
@@ -112,7 +112,7 @@ theorem exact_reflected_normal_distance_near (hμ:0<μ) {F:Fields} {D O:Set Plan
   obtain ⟨vS,v2,V⟩:=vel v qr
   obtain ⟨path,dist⟩:=h v vS qR.le
   have qeq:N.exp v=q:=N.exp.right_inv qT
-  have side:=N.radial_arc_halfplane vS v2 L0 B0 C0.le
+  have side:=N.radial_arc_halfplane vS v2 L0 B0 C0.le (left:=left)
     ((half p hpO).1 hpD) (qeq.symm ▸ (half q qOD.1).1 qOD.2) tiny
     (fun t ht=>derivBound _ (path t ht)) (fun t ht=>normalBound _ (path t ht)) V
   have pD(t:ℝ)(ht:t∈Icc 0 1):N.exp (t•v)∈D:=(half _ (path t ht)).2 (side t ht)
