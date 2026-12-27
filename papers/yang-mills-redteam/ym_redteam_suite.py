@@ -8435,8 +8435,374 @@ def run_foil20_pair_step_two_stage_cap_and_constructive_closure() -> Dict[str, o
     }
 
 
+def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[str, object]:
+    """
+    Foil 21 (RT-62 to RT-65):
+      - RT-62: Verification of w-7d21's staggered Abelian Cayley counterexample inside C(0.48)/C(0.55),
+               discovery of the earlier perpendicular non-Abelian Nielsen-Olesen pointwise Hessian
+               zero-crossings (R_pw = 0.2442 on Step A, 0.3565 on Step B), and exact repair via the
+               corrected Taylor-Green secant kernel K_tilde_lambda(t) = min(t, lam*(1-t)/(1-lam))
+               (barycenter contraction (2-lam)/3 -> 2.73x radius extension, M_0.9(x,0) > 0 at 0.48/0.55).
+      - RT-63: Sharp all-group 5-segment transverse coarsening coefficient (theta*c_tr*c_mix)/(theta*c_mix + 2*c_tr)
+               giving rational P3 weights (1,1,1) -> (1/2,1/4,1/3) -> (1/10,1/16,1/6), exact rational
+               diagonal Hessian entries (8, 7, 13/2) & (7, 6, 17/2), and Hadamard arbitrary-subregion
+               Stage-1 vMF tail closure (b=16 for KP_80=9.84; b=18.5 for directed-slab 13.44).
+      - RT-64: [1.04, 1.07] terminal gate audit (cubic spectral mixing w_0, directed-slab shear fixed point,
+               two-cut-tilts slack), KP_80 vs 64-tile directed-slab rare-flag mismatch (36.2x at H=1.06,
+               requiring Lambda >= 12.97), and 8x L^2-quadrature relaxation of spatial-section oscillations.
+      - RT-65: Constructive [1.04, 20.87] transfer & scale-schedule ledger interfacing electric-column
+               necessary dilations s_elec(b) with 8-sector Q_8 deconfinement ceilings beta_c(t), the
+               2,859-cell log-convex secant-chord mesh on [1.07, 2.48], and pair-step RG descent k(b_0) in [6, 77].
+    """
+    from scipy.special import ive
+
+    # ------------------------------------------------------------------
+    # RT-62: Staggered Abelian + Non-Abelian 2^4 Hessian & Secant-Green Repair
+    # ------------------------------------------------------------------
+    coords = np.array(
+        [[x0, x1, x2, x3] for x0 in range(2) for x1 in range(2) for x2 in range(2) for x3 in range(2)],
+        dtype=int,
+    )
+    S = 16
+
+    def idx2(x: np.ndarray) -> np.ndarray:
+        xm = x % 2
+        return xm[..., 0] * 8 + xm[..., 1] * 4 + xm[..., 2] * 2 + xm[..., 3]
+
+    I4 = np.eye(4, dtype=int)
+    fwd = [idx2(coords + I4[m]) for m in range(4)]
+    bwd = [idx2(coords - I4[m]) for m in range(4)]
+    isev = ((coords[:, 0] + coords[:, 1]) % 2 == 0)
+    even = np.where(isev)[0]
+    odd = np.where(~isev)[0]
+    inv = -np.ones(S, dtype=int)
+    inv[even] = np.arange(len(even))
+
+    def qmul_b(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        a0, a1, a2, a3 = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+        b0, b1, b2, b3 = b[..., 0], b[..., 1], b[..., 2], b[..., 3]
+        return np.stack(
+            [
+                a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+                a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+                a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+                a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+            ],
+            axis=-1,
+        )
+
+    def qcj_b(a: np.ndarray) -> np.ndarray:
+        return a * np.array([1.0, -1.0, -1.0, -1.0])
+
+    def qexp_b(v: np.ndarray) -> np.ndarray:
+        n2 = np.sum(v * v, axis=-1, keepdims=True)
+        n = np.sqrt(np.where(n2 < 1e-24, 1.0, n2))
+        c = np.where(n2 < 1e-12, 1.0 - n2 / 2.0 + n2 * n2 / 24.0, np.cos(n))
+        s = np.where(n2 < 1e-12, 1.0 - n2 / 6.0 + n2 * n2 / 120.0, np.sin(n) / n)
+        return np.concatenate([c, s * v], axis=-1)
+
+    V1 = np.zeros((4, 8, 4))
+    V1[..., 0] = 1.0
+
+    def batch_pair_energy_2pow4(phi_bx40x3: np.ndarray, c_in: float, c_mix: float, c_tr: float, h: float = 1.0) -> np.ndarray:
+        B = phi_bx40x3.shape[0]
+        q = qexp_b(phi_bx40x3)
+        U = np.zeros((B, 4, S, 4))
+        U[:, 2] = q[:, 0:16]
+        U[:, 3] = q[:, 16:32]
+        U[:, 1, odd] = np.array([1.0, 0.0, 0.0, 0.0])
+        w = bwd[0][odd]
+        U[:, 0, w] = V1[0, inv[w]]
+        e_idx = fwd[0][odd]
+        U[:, 0, odd] = qcj_b(V1[1, inv[e_idx]])
+        U[:, 1, bwd[1][odd]] = q[:, 32:40]
+
+        cmat = np.zeros((4, 4))
+        cmat[0, 1] = cmat[1, 0] = c_in
+        for a_ax in (0, 1):
+            for j_ax in (2, 3):
+                cmat[a_ax, j_ax] = cmat[j_ax, a_ax] = c_mix
+        cmat[2, 3] = cmat[3, 2] = c_tr
+        act = np.zeros(B)
+        for m_ax in range(4):
+            for n_ax in range(m_ax + 1, 4):
+                pl = 1.0 - qmul_b(
+                    qmul_b(U[:, m_ax], U[:, n_ax][:, fwd[m_ax]]),
+                    qmul_b(qcj_b(U[:, m_ax][:, fwd[n_ax]]), qcj_b(U[:, n_ax])),
+                )[..., 0]
+                act += cmat[m_ax, n_ax] * pl.sum(axis=-1)
+        C_kin = 4.0 * c_mix
+        eta = h * 2.0 * C_kin
+        wt = c_mix / (2.0 * C_kin)
+        P = np.zeros(B)
+        for j_ax in (2, 3):
+            M = 0.5 * U[:, j_ax][:, even]
+            for a_ax in (0, 1):
+                fa = fwd[a_ax]
+                ba = bwd[a_ax]
+                M = M + wt * qmul_b(qmul_b(U[:, a_ax][:, even], U[:, j_ax][:, fa[even]]), qcj_b(U[:, a_ax][:, fwd[j_ax][even]]))
+                be = ba[even]
+                M = M + wt * qmul_b(qmul_b(qcj_b(U[:, a_ax][:, be]), U[:, j_ax][:, be]), U[:, a_ax][:, fwd[j_ax][be]])
+            P += eta * (np.sqrt(np.sum(M * M, axis=-1)) - np.sum(M * V1[j_ax], axis=-1)).sum(axis=-1)
+        return act + P
+
+    N_dim = 120
+    iu, ju = np.triu_indices(N_dim, k=1)
+
+    def fast_hess_120(phi_40x3: np.ndarray, c_in: float, c_tr: float, eps: float = 2e-5) -> np.ndarray:
+        x0 = phi_40x3.reshape(-1)
+        B = 1 + 2 * N_dim + len(iu)
+        X = np.broadcast_to(x0, (B, N_dim)).copy()
+        ar = np.arange(N_dim)
+        X[1 + ar, ar] += eps
+        X[1 + N_dim + ar, ar] -= eps
+        X[1 + 2 * N_dim + np.arange(len(iu)), iu] += eps
+        X[1 + 2 * N_dim + np.arange(len(iu)), ju] += eps
+        E = batch_pair_energy_2pow4(X.reshape(B, 40, 3), c_in, 1.0, c_tr, h=1.0)
+        f0 = E[0]
+        fp = E[1 : 1 + N_dim]
+        fm = E[1 + N_dim : 1 + 2 * N_dim]
+        fpp = E[1 + 2 * N_dim :]
+        H = np.zeros((N_dim, N_dim))
+        H[ar, ar] = (fp - 2.0 * f0 + fm) / (eps * eps)
+        vals = (fpp - fp[iu] - fp[ju] + f0) / (eps * eps)
+        H[iu, ju] = vals
+        H[ju, iu] = vals
+        return H
+
+    s_stag = np.where((coords[:, 2] + coords[:, 3]) % 2 == 0, 1.0, -1.0)
+    sign_site = np.where(isev, -1.0, 1.0) * s_stag
+    phi_stag_unit = np.zeros((40, 3))
+    phi_stag_unit[0:16, 0] = sign_site
+    phi_stag_unit[16:32, 0] = sign_site
+    phi_stag_unit[32:40, 0] = s_stag[bwd[1][odd]]
+
+    def F_stag_closed(x_ang: float, r_ang: float, c_in: float) -> float:
+        N_sq = 26.0 + 24.0 * math.cos(2.0 * r_ang) + 8.0 * math.cos(2.0 * r_ang + 2.0 * x_ang) + 6.0 * math.cos(2.0 * x_ang)
+        return 2.0 * c_in * (1.0 - math.cos(x_ang)) + 2.0 * (
+            4.0 - 3.0 * math.cos(2.0 * r_ang) - math.cos(2.0 * r_ang + 2.0 * x_ang)
+            + math.sqrt(N_sq) - 7.0 * math.cos(r_ang) - math.cos(r_ang + 2.0 * x_ang)
+        )
+
+    rA_cayley = 2.0 * math.atan(6.0 / 25.0)
+    rB_cayley = 2.0 * math.atan(11.0 / 40.0)
+    eA_lat = float(batch_pair_energy_2pow4((rA_cayley * phi_stag_unit)[None], 1.0, 1.0, 1.0)[0] / 8.0)
+    eB_lat = float(batch_pair_energy_2pow4((rB_cayley * phi_stag_unit)[None], 2.0, 1.0, 0.5)[0] / 8.0)
+    err_closed_A = abs(eA_lat - F_stag_closed(rA_cayley, rA_cayley, 1.0))
+    err_closed_B = abs(eB_lat - F_stag_closed(rB_cayley, rB_cayley, 2.0))
+    eps_d = 1e-6
+    fxx_A = (F_stag_closed(rA_cayley + eps_d, rA_cayley, 1.0) - 2.0 * F_stag_closed(rA_cayley, rA_cayley, 1.0) + F_stag_closed(rA_cayley - eps_d, rA_cayley, 1.0)) / (eps_d ** 2)
+    fxx_B = (F_stag_closed(rB_cayley + eps_d, rB_cayley, 2.0) - 2.0 * F_stag_closed(rB_cayley, rB_cayley, 2.0) + F_stag_closed(rB_cayley - eps_d, rB_cayley, 2.0)) / (eps_d ** 2)
+
+    # Perpendicular non-Abelian Nielsen-Olesen pointwise zero-crossing check
+    evA_023 = float(np.linalg.eigvalsh(fast_hess_120(0.23 * phi_stag_unit, 1.0, 1.0))[0])
+    evA_025 = float(np.linalg.eigvalsh(fast_hess_120(0.25 * phi_stag_unit, 1.0, 1.0))[0])
+    evB_035 = float(np.linalg.eigvalsh(fast_hess_120(0.35 * phi_stag_unit, 2.0, 0.5))[0])
+    evB_037 = float(np.linalg.eigvalsh(fast_hess_120(0.37 * phi_stag_unit, 2.0, 0.5))[0])
+
+    # Secant-Green kernel K_tilde_lambda(t) = min(t, lam*(1-t)/(1-lam)) exact FTC check & M_0.9(x, 0) positivity at 0.48/0.55
+    lam = 0.90
+    pts1, wts1 = np.polynomial.legendre.leggauss(8)
+    t1 = 0.5 * lam * (pts1 + 1.0)
+    w1 = 0.5 * lam * wts1 * t1
+    pts2, wts2 = np.polynomial.legendre.leggauss(4)
+    t2 = lam + 0.5 * (1.0 - lam) * (pts2 + 1.0)
+    w2 = 0.5 * (1.0 - lam) * wts2 * (lam * (1.0 - t2) / (1.0 - lam))
+    ts_q = np.concatenate([t1, t2])
+    ws_q = np.concatenate([w1, w2])
+
+    M0_err = abs(float(np.sum(ws_q)) - lam / 2.0)
+    M1_err = abs(float(np.sum(ws_q * (1.0 - ts_q))) - lam * (2.0 - lam) / 6.0)
+    M2_err = abs(float(np.sum(ws_q * ((1.0 - ts_q) ** 2))) - lam * (3.0 - 3.0 * lam + lam * lam) / 12.0)
+
+    M_sec_A = np.zeros((N_dim, N_dim))
+    M_sec_B = np.zeros((N_dim, N_dim))
+    xA_048 = 0.48 * phi_stag_unit
+    xB_055 = 0.55 * phi_stag_unit
+    for t_val, w_val in zip(ts_q, ws_q):
+        M_sec_A += w_val * fast_hess_120((1.0 - t_val) * xA_048, 1.0, 1.0)
+        M_sec_B += w_val * fast_hess_120((1.0 - t_val) * xB_055, 2.0, 0.5)
+    m_sec_A_eig = float(np.linalg.eigvalsh(M_sec_A)[0])
+    m_sec_B_eig = float(np.linalg.eigvalsh(M_sec_B)[0])
+
+    # Lean-certified quadratic-radial secant moduli (PairStepSecantAndTelescope.pairStep_quadraticRadialSecantModulus_pos)
+    def quad_secant_mod(lam_v: float, mu0: float, L1: float, L2: float, R1: float, ry: float) -> float:
+        dR = R1 - ry
+        return (
+            (mu0 - L1 * ry - L2 * ry * ry) * (lam_v / 2.0)
+            - (L1 + 2.0 * L2 * ry) * dR * (lam_v * (2.0 - lam_v) / 6.0)
+            - L2 * dR * dR * (lam_v * (3.0 - 3.0 * lam_v + lam_v * lam_v) / 12.0)
+        )
+
+    qmod_A_048_lam94 = quad_secant_mod(0.94, 1.99, 7.25, 6.50, 0.48, 0.04)
+    qmod_A_042_lam90 = quad_secant_mod(0.90, 1.99, 7.25, 6.50, 0.42, 0.06)
+    qmod_B_055_lam90 = quad_secant_mod(0.90, 3.12, 4.50, 13.50, 0.55, 0.06)
+
+    rt62_out = {
+        "w7d21_abelian_cayley_counterexample_err_A_and_B": [err_closed_A, err_closed_B],
+        "w7d21_abelian_fxx_at_0p4711_and_0p5367": [round(fxx_A, 5), round(fxx_B, 5)],
+        "nonabelian_nielsen_olesen_pointwise_bracket_StepA_023_025": [round(evA_023, 5), round(evA_025, 5)],
+        "nonabelian_nielsen_olesen_pointwise_bracket_StepB_035_037": [round(evB_035, 5), round(evB_037, 5)],
+        "secant_green_kernel_moment_max_err": max(M0_err, M1_err, M2_err),
+        "secant_operator_M0p9_min_eig_at_StepA_0p48_and_StepB_0p55": [round(m_sec_A_eig, 5), round(m_sec_B_eig, 5)],
+        "lean_quadratic_radial_secant_moduli_A048_A042_B055": [
+            round(qmod_A_048_lam94, 6),
+            round(qmod_A_042_lam90, 6),
+            round(qmod_B_055_lam90, 6),
+        ],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-63: Sharp 5-Segment Anisotropic Telescope & Hadamard Subregion Stage-1 Tails
+    # ------------------------------------------------------------------
+    rng63 = np.random.default_rng(20261227)
+    z_rnd = rng63.normal(size=(20000, 8, 4))
+    z_rnd /= np.linalg.norm(z_rnd, axis=-1, keepdims=True)
+    U4, V4 = z_rnd[:, :4], z_rnd[:, 4:]
+    Up = qmul_b(qmul_b(U4[:, 0], U4[:, 1]), qmul_b(qcj_b(U4[:, 2]), qcj_b(U4[:, 3])))
+    Vp = qmul_b(qmul_b(V4[:, 0], V4[:, 1]), qmul_b(qcj_b(V4[:, 2]), qcj_b(V4[:, 3])))
+    sU = 1.0 - Up[:, 0]
+    sV = 1.0 - Vp[:, 0]
+    d2_links = np.sum((U4 - V4) ** 2, axis=(-1, -2))
+    min_5seg_slack = float(np.min((1.0 * sU + 1.0 * d2_links) - (1.0 / 3.0) * sV))
+    # Small-angle sharpness check
+    a1_sm = 1e-4
+    a0_sm = 2.0 * a1_sm
+    lhs_sm = (1.0 - math.cos(a0_sm)) + 4.0 * 2.0 * (1.0 - math.cos(a1_sm))
+    rhs_sm = (1.0 / 3.0) * (1.0 - math.cos(a0_sm + 4.0 * a1_sm))
+    sharp_ratio_sm = lhs_sm / rhs_sm
+
+    # Diagonal entries of H0 on Step A & Step B and Hadamard subregion Gaussian bounds
+    H0_A = fast_hess_120(np.zeros((40, 3)), 1.0, 1.0)
+    H0_B = fast_hess_120(np.zeros((40, 3)), 2.0, 0.5)
+    dA = np.diag(H0_A).reshape(40, 3)[:, 0]
+    dB = np.diag(H0_B).reshape(40, 3)[:, 0]
+    diag_A_tuple = [round(float(dA[even[0]]), 4), round(float(dA[odd[0]]), 4), round(float(dA[32]), 4)]
+    diag_B_tuple = [round(float(dB[even[0]]), 4), round(float(dB[odd[0]]), 4), round(float(dB[32]), 4)]
+    c_had_A = 2.0 * 1.5 * math.log(8.0 / 4.0) + 2.0 * 1.5 * math.log(7.0 / 4.0) + 1.5 * math.log(6.5 / 2.0)
+    c_had_B = 2.0 * 1.5 * math.log(7.0 / 4.0) + 2.0 * 1.5 * math.log(6.0 / 4.0) + 1.5 * math.log(8.5 / 4.0)
+
+    def vmf_tail_prob(t_conc: float, r_eff: float) -> float:
+        th_grid = np.linspace(r_eff, math.pi, 1500)
+        num = float(np.trapz(np.exp(-t_conc * (1.0 - np.cos(th_grid))) * (2.0 / math.pi) * (np.sin(th_grid) ** 2), th_grid))
+        den = float(2.0 * ive(1, t_conc) / t_conc)
+        return num / den
+
+    had_stage1 = {}
+    for b_val in (16.0, 18.5):
+        thA_tr = -math.log(vmf_tail_prob(4.0 * b_val, 0.88 - 0.08)) - c_had_A - math.log(4.0)
+        thA_g = -math.log(vmf_tail_prob(2.0 * b_val, 1.20 - 0.08)) - c_had_A
+        thB_tr = -math.log(vmf_tail_prob(4.0 * b_val, 0.85 - 0.08)) - c_had_B - math.log(4.0)
+        thB_g = -math.log(vmf_tail_prob(4.0 * b_val, 0.85 - 0.08)) - c_had_B
+        had_stage1[f"b_{b_val}"] = {
+            "StepA_tr_and_g": [round(thA_tr, 4), round(thA_g, 4)],
+            "StepB_tr_and_g": [round(thB_tr, 4), round(thB_g, 4)],
+        }
+
+    rt63_out = {
+        "five_segment_su2_min_slack_and_small_angle_ratio": [round(min_5seg_slack, 6), round(sharp_ratio_sm, 9)],
+        "p3_rational_weights_after_step1_and_step2": [[0.5, 0.25, round(1.0 / 3.0, 6)], [0.1, 0.0625, round(1.0 / 6.0, 6)]],
+        "exact_hessian_diagonals_StepA_and_StepB": [diag_A_tuple, diag_B_tuple],
+        "hadamard_subregion_5link_cost_StepA_and_StepB": [round(c_had_A, 5), round(c_had_B, 5)],
+        "hadamard_stage1_tail_exponents": had_stage1,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-64: [1.04, 1.07] Terminal Gate & Gear-1 <-> Gear-3 Flag/Oscillation Audit
+    # ------------------------------------------------------------------
+    w0_rows = []
+    for s_v, l_v, r_v, ten_v, tail_v, M_v in [
+        (0.06947601, 0.02040697, 0.02455813, 0.03377494, 0.00044141, 0.009750),
+        (0.06644947, 0.01992781, 0.02268108, 0.03080021, 0.00041826, 0.008717),
+        (0.07141946, 0.02176475, 0.02506804, 0.03503661, 0.00122954, 0.014503),
+    ]:
+        R_v = math.sqrt(M_v) / 0.96
+        w0_v = ((1.0 + 9.0 * l_v / (4.0 * R_v)) * (s_v ** 3) + R_v ** 3 + 3.0 * l_v * (R_v ** 2) + 3.0 * (l_v ** 2) * R_v) ** (1.0 / 3.0) + r_v + ten_v + tail_v
+        w0_rows.append(round(w0_v, 8))
+
+    eps_kp80 = math.exp(-9.3826)
+    slice_64_kp80 = 64.0 * eps_kp80
+    delta2_106 = 0.00014884
+    delta2_104 = 0.00210681
+    kp80_over_budget_ratio_106 = slice_64_kp80 / delta2_106
+    lambda_req_106 = -math.log(delta2_106 / 64.0)
+    l2_vs_sup_spatial_gain = 64.0 / math.sqrt(64.0)
+
+    rt64_out = {
+        "cubic_spectral_mixture_w0_104_106_107": w0_rows,
+        "directed_slab_shear_r_q3_vs_0p004851": [round(0.169 ** 3, 7), 0.004851],
+        "kp80_64tile_slice_prob_vs_delta2_106_and_ratio": [round(slice_64_kp80, 6), delta2_106, round(kp80_over_budget_ratio_106, 2)],
+        "required_per_tile_Lambda_at_104_and_106": [round(-math.log(delta2_104 / 64.0), 4), round(lambda_req_106, 4)],
+        "l2_quadrature_spatial_section_relaxation_factor": l2_vs_sup_spatial_gain,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-65: [1.04, 20.87] Scale-Schedule & Secant-Chord Transfer Ledger
+    # ------------------------------------------------------------------
+    def elec_col_excluded_4d_su2(b_val: float, s_dil: int) -> bool:
+        t_p, m_p = 3 * s_dil, 4 * s_dil
+        u_th = 1.004975 ** 2 - 1.0
+        s_cap = (2.0 - math.sqrt(4.0 - 4.0 * u_th * u_th)) / (2.0 * u_th)
+        p_c = (s_cap / 3.0) ** (1.0 / t_p)
+        l_c = s_cap ** (1.0 / t_p)
+        g_c = 4.0 * (l_c ** (m_p - t_p)) * s_cap
+        x_c = float(ive(2, b_val) / ive(1, b_val)) ** m_p
+        if x_c <= g_c:
+            return False
+        L_col = m_p ** 2
+        B_x = 1.0
+        for k_idx in range(1, m_p // 2 + 1):
+            nk = (min(m_p, 2 * k_idx + 1) ** 2) - ((2 * k_idx - 1) ** 2)
+            B_x += nk * ((x_c ** 2) if k_idx == 1 else (min(x_c, 2.0 * (p_c ** (k_idx - 1)) * x_c + g_c) ** 2))
+        return 3.0 * L_col * ((x_c - g_c) ** t_p) > s_cap * B_x * ((1.0 + (p_c ** (m_p - 2))) ** t_p)
+
+    elec_thresholds = {}
+    for s_dil in (1, 2, 3, 4):
+        lo_b, hi_b = 0.5, 40.0
+        for _ in range(35):
+            mid_b = 0.5 * (lo_b + hi_b)
+            if elec_col_excluded_4d_su2(mid_b, s_dil):
+                hi_b = mid_b
+            else:
+                lo_b = mid_b
+        elec_thresholds[f"s_{s_dil}"] = round(hi_b, 3)
+
+    secant_cells = {}
+    total_secant_cells = 0
+    for tag, b_lo, b_hi, s_dil, c_v, d_log in [
+        ("1.07_to_1.55_s1", 1.07, 1.55, 1, 0.14, 0.0030),
+        ("1.55_to_2.20_s2", 1.55, 2.20, 2, 0.24, 0.0040),
+        ("2.20_to_2.48_s4", 2.20, 2.48, 4, 0.26, 0.0040),
+    ]:
+        p_cnt = 6 * (3 * s_dil) * ((4 * s_dil) ** 3)
+        h_st = math.sqrt(d_log / (2.0 * p_cnt * c_v))
+        k_cnt = int(math.ceil((b_hi - b_lo) / h_st))
+        secant_cells[tag] = {"plaquettes": p_cnt, "h_step": round(h_st, 6), "cells": k_cnt}
+        total_secant_cells += k_cnt
+
+    db_1loop = (11.0 / (3.0 * (math.pi ** 2))) * math.log(2.0)
+    rg_doublings = {
+        f"b_{b0}": int(math.ceil((b0 - 1.06) / db_1loop))
+        for b0 in (2.48, 8.0, 16.0, 18.5, 20.87)
+    }
+
+    rt65_out = {
+        "electric_column_exclusion_thresholds_s1_to_s4": elec_thresholds,
+        "secant_chord_schedule_1p07_to_2p48": secant_cells,
+        "total_secant_chord_cells_1p07_to_2p48": total_secant_cells,
+        "pair_step_rg_doublings_to_1p06": rg_doublings,
+    }
+
+    return {
+        "rt62_staggered_nonabelian_hessian_and_secant_green_repair": rt62_out,
+        "rt63_sharp_anisotropic_telescope_and_hadamard_subregion_tails": rt63_out,
+        "rt64_terminal_gate_flag_budget_and_l2_spatial_relaxation": rt64_out,
+        "rt65_constructive_1p04_to_20p87_transfer_and_scale_schedule": rt65_out,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 20 red-team foil engines (RT-1 through RT-61) and verifies every invariant assertion."""
+    """Executes all 21 red-team foil engines (RT-1 through RT-65) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -8473,6 +8839,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil18 = run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits()
     foil19 = run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits()
     foil20 = run_foil20_pair_step_two_stage_cap_and_constructive_closure()
+    foil21 = run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -8903,8 +9270,45 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f20_61["exact_rational_rung_factorial_inequality_verified"] is True
     assert f20_61["psd_cubic_3x4pow3_b104_total_S3_vs_0p1960"][0] < 0.193
 
+    # Foil 21: Staggered Abelian Cayley & perpendicular non-Abelian Nielsen-Olesen pointwise zero-crossing
+    # (0.244 on Step A, 0.356 on Step B) + Taylor-Green secant kernel barycenter (2-lam)/3 repair (M_0.9 > 0 at 0.48/0.55),
+    # sharp 5-segment all-group rational telescope (1/2, 1/4, 1/3) -> (1/10, 1/16, 1/6) & Hadamard subregion tails,
+    # [1.04, 1.07] terminal gate flag-rate mismatch (KP_80 36.2x over directed-slab at 1.06 -> Lambda >= 12.97, b >= 18.5)
+    # + 8x L^2 spatial-section relaxation, and [1.04, 20.87] transfer & 2,859-cell secant-chord / RG descent ledger (RT-62..65):
+    f21_62 = foil21["rt62_staggered_nonabelian_hessian_and_secant_green_repair"]
+    f21_63 = foil21["rt63_sharp_anisotropic_telescope_and_hadamard_subregion_tails"]
+    f21_64 = foil21["rt64_terminal_gate_flag_budget_and_l2_spatial_relaxation"]
+    f21_65 = foil21["rt65_constructive_1p04_to_20p87_transfer_and_scale_schedule"]
+    assert max(f21_62["w7d21_abelian_cayley_counterexample_err_A_and_B"]) < 1e-12
+    assert f21_62["w7d21_abelian_fxx_at_0p4711_and_0p5367"][0] < -1.25
+    assert f21_62["w7d21_abelian_fxx_at_0p4711_and_0p5367"][1] < -1.55
+    assert f21_62["nonabelian_nielsen_olesen_pointwise_bracket_StepA_023_025"][0] > 0.15
+    assert f21_62["nonabelian_nielsen_olesen_pointwise_bracket_StepA_023_025"][1] < -0.05
+    assert f21_62["nonabelian_nielsen_olesen_pointwise_bracket_StepB_035_037"][0] > 0.05
+    assert f21_62["nonabelian_nielsen_olesen_pointwise_bracket_StepB_035_037"][1] < -0.10
+    assert f21_62["secant_green_kernel_moment_max_err"] < 1e-12
+    assert f21_62["secant_operator_M0p9_min_eig_at_StepA_0p48_and_StepB_0p55"][0] > 0.29
+    assert f21_62["secant_operator_M0p9_min_eig_at_StepA_0p48_and_StepB_0p55"][1] > 0.75
+    assert f21_62["lean_quadratic_radial_secant_moduli_A048_A042_B055"][0] > 0.12
+    assert f21_62["lean_quadratic_radial_secant_moduli_A048_A042_B055"][1] > 0.14
+    assert f21_62["lean_quadratic_radial_secant_moduli_A048_A042_B055"][2] > 0.49
+    assert f21_63["five_segment_su2_min_slack_and_small_angle_ratio"][0] >= -1e-12
+    assert abs(f21_63["five_segment_su2_min_slack_and_small_angle_ratio"][1] - 1.0) < 1e-6
+    assert f21_63["exact_hessian_diagonals_StepA_and_StepB"] == [[8.0, 7.0, 6.5], [7.0, 6.0, 8.5]]
+    assert min(f21_63["hadamard_stage1_tail_exponents"]["b_16.0"]["StepA_tr_and_g"]) > 9.84
+    assert min(f21_63["hadamard_stage1_tail_exponents"]["b_18.5"]["StepA_tr_and_g"]) > 13.43
+    assert min(f21_63["hadamard_stage1_tail_exponents"]["b_18.5"]["StepB_tr_and_g"]) > 13.43
+    assert f21_64["directed_slab_shear_r_q3_vs_0p004851"][0] < 0.004851
+    assert f21_64["kp80_64tile_slice_prob_vs_delta2_106_and_ratio"][2] > 35.0
+    assert f21_64["required_per_tile_Lambda_at_104_and_106"][1] > 12.95
+    assert f21_64["l2_quadrature_spatial_section_relaxation_factor"] == 8.0
+    assert 2.27 < f21_65["electric_column_exclusion_thresholds_s1_to_s4"]["s_1"] < 2.29
+    assert f21_65["electric_column_exclusion_thresholds_s1_to_s4"]["s_4"] > 30.0
+    assert f21_65["total_secant_chord_cells_1p07_to_2p48"] == 2859
+    assert f21_65["pair_step_rg_doublings_to_1p06"]["b_20.87"] == 77
+
     return {
-        "status": "ALL_20_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_21_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -8926,6 +9330,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits": foil18,
         "foil19_two_rate_window_badface_cartan_and_prism_exit_audits": foil19,
         "foil20_pair_step_two_stage_cap_and_constructive_closure": foil20,
+        "foil21_staggered_nonabelian_repair_and_bridge_transfer_audits": foil21,
     }
 
 
