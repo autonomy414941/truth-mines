@@ -5,6 +5,7 @@ import TruthMines.Results.KerrDeSitterUniqueness.AllSpinCompactnessAndThroatRigi
 import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
 import TruthMines.Results.KerrDeSitterUniqueness.DualVariationalAndWitness
 import TruthMines.Results.KerrDeSitterUniqueness.EinsteinFrameDefectBridge
+import TruthMines.Results.KerrDeSitterUniqueness.HorizonIndexAndConstraintPropagation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -12,13 +13,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Proofs of Cosmological (`Λ > 0`) Stationary Axisymmetric Mazur Comparison, Dual Routhian Variational Principle, `E = 0`-Free Frame-Defect & Four-Current Petrov Type-D Rigidity, and Area-Metric Curvature Theory
 
-Proves the five claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
+Proves the six claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
 in exact 1-to-1 correspondence with `Claim.*`:
 - `mazurComparisonAndDualRouthianVariationalPrinciple`
 - `frameDefectAndFourCurrentPetrovTypeDRigidity`
 - `areaMetricCurvatureAndConditionalSlowRotationRigidity`
 - `chiralDiracAndMagicSquarePetrovTypeDCriteria`
 - `allSpinCompactnessConservationAndSolitonCoreExclusion`
+- `horizonIndexWronskianAndVirasoroConstraintPropagation`
 -/
 
 namespace TruthMines.Results.KerrDeSitterUniqueness
@@ -283,5 +285,20 @@ public theorem allSpinCompactnessConservationAndSolitonCoreExclusion :
         have : 0 < (361803 / 5120) * (wirtingerCosmoWeightSq μ Λ U V a p) ^ 2 := by positivity
         linarith [hDet, this]
       exact ⟨hK11_pos, hDet_lt⟩
+
+/-- Proof of `Claim.horizonIndexWronskianAndVirasoroConstraintPropagation`. -/
+public theorem horizonIndexWronskianAndVirasoroConstraintPropagation :
+    Claim.horizonIndexWronskianAndVirasoroConstraintPropagation := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro Λ jy a w F y ha2 hw2 hF1
+    exact horizon_second_variation_action_angle_identity Λ jy ha2 hw2 hF1
+  · intro Λ T A P J_tw hT hA hP2 hP0 hdP0 hJc hJnn
+    exact half_horizon_linear_trial_twelve_pi_ceiling hT hA hP2 hP0 hdP0 hJc hJnn
+  · intro μ Λ α ρ k u Y p hρ2 hρnn hC hEk hQ
+    exact gamma_hessian_rho_and_gauss_curvature_wronskian_positivity μ Λ α hρ2 hρnn hC hEk hQ
+  · intro μ Λ lamV S ρ k u Y p hμ hO hp hρ3 hk2 hu2 hY2 hEk hEu hEY hC
+    rcases augmented_fredholm_virasoro_constraint_propagation hμ hO hp hρ3 hk2 hu2 hY2
+      hEk hEu hEY hC with ⟨h1, h2⟩
+    exact ⟨h1, fun D hDm hint hpt hpos => h2 hDm hint hpt hpos⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness

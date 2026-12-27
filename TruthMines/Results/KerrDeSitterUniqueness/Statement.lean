@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Cosmological (`Λ > 0`) Stationary Axisymmetric Mazur Comparison, Dual Routhian Variational Principle, `E = 0`-Free Frame-Defect & Four-Current Petrov Type-D Rigidity, and Area-Metric Curvature Theory
@@ -99,6 +100,14 @@ internal proof modules:
      edge/corner invariant `(78365 / 192) n⁴`, rational SOS box coercivity `(361803 / 5120) n⁴`,
      and unconditional boundary-and-corner collar `(0, π)² \ [δ, π - δ]²` localization reducing
      end-to-end Petrov Type-D rigidity to the compact interior core `[δ, π - δ]²`.
+6. **`Claim.horizonIndexWronskianAndVirasoroConstraintPropagation`** (Theorems 37–39):
+   - Exact horizon second-variation action-angle transformation `ψ = e^a F`, `P = V² = e^{2w}`
+     with vanishing axis boundary derivative `-∂_y(e^k a' F²)`, universal `P`-canceling
+     half-horizon linear trial identity yielding the sharp `Λ A_i ≤ 12 π` area ceiling,
+     exact `γ = e^{2k} γ_μ` covariant Hessian of `ρ` (`Hess_γ(ρ)(T, T) + (-Δ_μ k) ρ =
+     +(1 / 2) |dΨ(N)|_{ℍ²}² ρ ≥ 0`) governing the `+`-sign Jacobi–`ρ` Wronskian, and
+     off-shell `χ = μ⁻¹ ∂_x ρ` augmented Fredholm Virasoro constraint propagation
+     (`μ⁻¹ ∂_x(4 Re 𝒬) - ∂_y(4 Im 𝒬) = -2 λ_V (μ⁻¹ ∂_x ρ)² ⟹ λ_V = 0`).
 
 Scope note: The end-to-end PDE claims establish conditional Petrov Type-D rigidity
 (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) on the reduced conformal PDE predicate
@@ -119,7 +128,7 @@ set_option backward.isDefEq.respectTransparency false
 namespace TruthMines.Results.KerrDeSitterUniqueness
 
 open Bundle Complex MeasureTheory Matrix Set Filter
-open scoped Manifold ContDiff Topology BigOperators Matrix.Norms.Frobenius
+open scoped Manifold ContDiff Topology BigOperators Matrix.Norms.Frobenius Interval
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
@@ -1264,6 +1273,86 @@ def Claim.allSpinCompactnessConservationAndSolitonCoreExclusion : Prop :=
           let Nm := coulombWeylNm μ U V a Y lam
           T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
           Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1)))
+
+/-- **Claim 6 — Horizon Geodesic-Index Action-Angle Identity (`Λ A_i ≤ 12 π`),
+`γ = e^{2k} γ_μ` Covariant Hessian Wronskian Positivity, and `χ = μ⁻¹ ∂_x ρ` Augmented
+Fredholm Virasoro Constraint Propagation (Theorems 37–39)**. -/
+def Claim.horizonIndexWronskianAndVirasoroConstraintPropagation : Prop :=
+  -- (1) Theorem 37(a) — Exact Horizon Second-Variation Action-Angle Transformation:
+  (∀ (Λ jy : ℝ) (a w F : ℝ → ℝ) (y : ℝ),
+    ContDiffAt ℝ 2 a y → ContDiffAt ℝ 2 w y → DifferentiableAt ℝ F y →
+    let k : ℝ → ℝ := fun η => a η + w η
+    let V : ℝ → ℝ := fun η => Real.exp (w η)
+    let ψ : ℝ → ℝ := fun η => Real.exp (a η) * F η
+    let dP_dt : ℝ → ℝ := fun η => Real.exp (-k η) * deriv (fun ζ => (V ζ) ^ 2) η
+    let k_XX : ℝ := -deriv (deriv k) y - Λ * Real.exp (2 * a y) - (deriv w y) ^ 2 - jy ^ 2 / 4
+    Real.exp (k y) * ((deriv F y) ^ 2 + k_XX * (F y) ^ 2) =
+      Real.exp (k y) *
+        ((V y) ^ 2 * (Real.exp (-k y) * deriv ψ y) ^ 2 +
+          (-(1 / 2) * Real.exp (-k y) * deriv dP_dt y -
+            Λ - jy ^ 2 / (4 * Real.exp (2 * a y))) * (ψ y) ^ 2) -
+        deriv (fun η => Real.exp (k η) * deriv a η * (F η) ^ 2) y) ∧
+  -- (2) Theorem 37(b) — `P`-Canceling Half-Horizon Linear Trial Identity & Sharp `Λ A_i ≤ 12 π` Ceiling:
+  (∀ (Λ T A : ℝ) (P J_tw : ℝ → ℝ),
+    0 < T → T = A / (4 * Real.pi) →
+    ContDiff ℝ 2 P → P 0 = 0 → deriv P 0 = 2 →
+    ContinuousOn J_tw (Icc 0 T) → (∀ t ∈ Icc 0 T, 0 ≤ J_tw t) →
+    let I_half : ℝ :=
+      ∫ t in (0 : ℝ)..T,
+        (P t * (-1 / T) ^ 2 +
+          (-(1 / 2) * deriv (deriv P) t - Λ - J_tw t) * (1 - t / T) ^ 2)
+    I_half = 1 - Λ * (T / 3) - ∫ t in (0 : ℝ)..T, J_tw t * (1 - t / T) ^ 2 ∧
+    (0 ≤ I_half → Λ * T ≤ 3 ∧ Λ * A ≤ 12 * Real.pi)) ∧
+  -- (3) Theorem 38 — Exact `γ = e^{2k} γ_μ` Covariant Hessian of `ρ` & `+`-Sign Wronskian Positivity:
+  (∀ (μ Λ α : ℝ) (ρ k u Y : OrbitPlane → ℝ) (p : OrbitPlane),
+    ContDiffAt ℝ 2 ρ p → 0 ≤ ρ p →
+    routhianConstraintC μ Λ k u Y p = 0 →
+    routhianELk μ Λ ρ k u p = 0 →
+    routhianQuadraticDiffQ μ ρ k u Y p = 0 →
+    let Hess_XX : ℝ :=
+      μ⁻¹ ^ 2 * dxConformal (dxConformal ρ) p -
+        (μ⁻¹ * dxConformal k p * (μ⁻¹ * dxConformal ρ p) - dyConformal k p * dyConformal ρ p)
+    let Hess_yy : ℝ :=
+      dyConformal (dyConformal ρ) p -
+        (-(μ⁻¹ * dxConformal k p * (μ⁻¹ * dxConformal ρ p)) + dyConformal k p * dyConformal ρ p)
+    let Hess_Xy : ℝ :=
+      μ⁻¹ * dxConformal (dyConformal ρ) p -
+        (dyConformal k p * (μ⁻¹ * dxConformal ρ p) + μ⁻¹ * dxConformal k p * dyConformal ρ p)
+    let rho_TT : ℝ :=
+      (Real.cos α) ^ 2 * Hess_XX + 2 * Real.sin α * Real.cos α * Hess_Xy +
+        (Real.sin α) ^ 2 * Hess_yy
+    let e2k_Kgamma : ℝ := -conformalLaplacian μ k p
+    let dPsi_N_sq : ℝ :=
+      (-Real.sin α * (μ⁻¹ * dxConformal u p) + Real.cos α * dyConformal u p) ^ 2 +
+      Real.exp (-(2 * u p)) *
+        (-Real.sin α * (μ⁻¹ * dxConformal Y p) + Real.cos α * dyConformal Y p) ^ 2
+    e2k_Kgamma =
+      Λ * Real.exp (2 * k p - u p) +
+        (1 / 4) * (conformalDot μ u u p + Real.exp (-(2 * u p)) * conformalDot μ Y Y p) ∧
+    rho_TT + e2k_Kgamma * ρ p = (1 / 2) * dPsi_N_sq * ρ p ∧
+    0 ≤ rho_TT + e2k_Kgamma * ρ p) ∧
+  -- (4) Theorem 39 — Off-Shell `χ = μ⁻¹ ∂_x ρ` Augmented Fredholm Virasoro Constraint Propagation:
+  (∀ (μ Λ lamV : ℝ) (S : Set OrbitPlane) (ρ k u Y : OrbitPlane → ℝ) (p : OrbitPlane),
+    μ ≠ 0 → IsOpen S → p ∈ S →
+    ContDiffOn ℝ 3 ρ S → ContDiffOn ℝ 2 k S → ContDiffOn ℝ 2 u S → ContDiffOn ℝ 2 Y S →
+    (∀ q ∈ S, routhianELk μ Λ ρ k u q = 0) →
+    routhianELu μ Λ ρ k u Y p = 0 →
+    routhianELY μ ρ u Y p = 0 →
+    routhianConstraintC μ Λ k u Y p = lamV * (μ⁻¹ * dxConformal ρ p) →
+    let Q := routhianQuadraticDiffQ μ ρ k u Y
+    (μ⁻¹ * dxConformal (fun q => 4 * (Q q).re) p -
+      dyConformal (fun q => 4 * (Q q).im) p =
+        -2 * lamV * (μ⁻¹ * dxConformal ρ p) ^ 2) ∧
+    (∀ (D : Set OrbitPlane),
+      MeasurableSet D →
+      (∫ q in D, (μ⁻¹ * dxConformal (fun r => 4 * (Q r).re) q -
+        dyConformal (fun r => 4 * (Q r).im) q)) = 0 →
+      (∀ q ∈ D,
+        μ⁻¹ * dxConformal (fun r => 4 * (Q r).re) q -
+          dyConformal (fun r => 4 * (Q r).im) q =
+            -2 * lamV * (μ⁻¹ * dxConformal ρ q) ^ 2) →
+      0 < (∫ q in D, (μ⁻¹ * dxConformal ρ q) ^ 2) →
+      lamV = 0))
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end
