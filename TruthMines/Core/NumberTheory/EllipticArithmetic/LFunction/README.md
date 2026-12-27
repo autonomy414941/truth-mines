@@ -6,6 +6,12 @@ additive and primitive Dirichlet twists of weight-two cusp forms, Mazur–Tate e
 cyclotomic coordinates and Amice Mellin transforms on `ℤ_[p]ˣ`, and the analytic continuation,
 functional equation, and root-number parity of weight-two cusp-form L-functions.
 
+## Quadratic number-field base change
+
+[QuadraticBaseChange/](QuadraticBaseChange/README.md) proves the actual good-place and corrected
+global Euler identities. [FinitePlaceAnalyticUnit](FinitePlaceAnalyticUnit.lean) proves that every
+finite Euler factor is a meromorphic function and an analytic unit on Re(s) > 1/2.
+
 ## Analytic Continuation, Functional Equation, and Root-Number Parity
 
 The modules below provide standalone graduate-level `TruthMines/Core` infrastructure for the
@@ -180,3 +186,46 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   `abs_numberField_LFunction_le_zeta_pow_mul_sqrt`, `abscissaOfAbsConv_numberField_LFunction_le`,
   `analyticOnNhd_numberField_LSeries`, `hasProd_numberFieldEulerFactor_LSeries`,
   `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`, `weierstrassLSeries_ne_zero`).
+
+
+### Elliptic permutation Artin formalism
+
+Given an equality of characters of finite sums of induced trivial
+representations of actual intermediate number fields, the corresponding
+local Artin polynomials determine equal multisets of residue degrees.
+At each place where the chosen integral equation has unit discriminant,
+the actual elliptic Euler factors are therefore equal, by the isomorphism
+of finite residue extensions of equal degree.
+For arbitrary elliptic equations over number fields this gives a
+global product relation up to a finite central analytic unit, and exact
+identities of the central orders of any meromorphic continuations.
+
+* [ArtinResidueRelation](../../Arith/Artin/ArtinResidueRelation.lean):
+  residue degrees of native Artin permutation representations.
+* [ActualGaloisPermutation](../../Arith/Artin/ActualGaloisPermutation.lean):
+  exact fixed-subfield permutation characters through the native subgroup identities.
+* [GoodFactorByDegree](GoodFactorByDegree.lean) and
+  [EllipticPermutationEuler](EllipticPermutationEuler.lean): the
+  actual good reduction and local elliptic product comparison.
+* [PermutationGlobalEuler](PermutationGlobalEuler.lean) and
+  [PermutationOrders](PermutationOrders.lean): global central-unit
+  correction (exposed as the quotient of two finite products at primes
+  dividing the discriminant of a chosen integral equation) and exact
+  weighted central-order relations.
+* [PermutationFixedFieldDescent](PermutationFixedFieldDescent.lean):
+  direct central-order relations for genuine finite Galois fixed fields,
+  and construction of the base meromorphic continuation by a
+  coefficient-one trivial-character relation using just the indicated fields.
+* [AnalyticGerm](../BSD/AnalyticGerm.lean): shared finite-order and
+  normal-form continuation lemmas, valid before central holomorphy.
+
+The classical reference is T. and V. Dokchitser,
+*Regulator constants and the parity conjecture*, Example 2.6
+([arXiv:0709.2852](https://arxiv.org/abs/0709.2852)); see also T. Dokchitser,
+*Notes on the parity conjecture*, Definition 3.4, the Artin formalism
+immediately following it, and Remark 4.3
+([arXiv:1009.5389](https://arxiv.org/abs/1009.5389)).
+The current order identities need only the corrected Euler relation;
+the stronger uncorrected equality at all bad primes, potential
+automorphy, and group-specific non-solvable holomorphy thresholds are
+not claimed by this chapter.

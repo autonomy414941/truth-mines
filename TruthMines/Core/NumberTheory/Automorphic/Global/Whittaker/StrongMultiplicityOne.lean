@@ -49,14 +49,16 @@ theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
   intro t
   exact congrArg Subtype.val (hω t ⟨cuspidalPeterssonVector χ μ F,hF⟩)
 
-private theorem boundedConstituent_ne_zero_at_some_point (f : B)
+/-- A Whittaker-normalized cusp vector is nonzero at some actual adelic point. -/
+theorem boundedConstituent_ne_zero_at_some_point (f : B)
     (hf : boundedWhittakerAt μ χ S 1 f=1) : ∃ g,f.val.val g≠0 := by
   by_contra! h
   have he : f=0 := by apply Subtype.ext; apply Subtype.ext; ext g; exact h g
   rw [he,map_zero] at hf
   exact zero_ne_one hf
 
-private theorem boundedConstituent_petersson_ne_zero (f : B)
+/-- A Whittaker-normalized cusp vector has nonzero Petersson realization. -/
+theorem boundedConstituent_petersson_ne_zero (f : B)
     (hf : boundedWhittakerAt μ χ S 1 f=1) : boundedCuspToPetersson μ f.val≠0 := by
   intro hz
   let F := boundedConstituentToActual χ μ S f
