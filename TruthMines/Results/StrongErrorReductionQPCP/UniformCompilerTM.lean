@@ -31,205 +31,205 @@ open TruthMines.Core.Complexity.FiniteStackTM2
 
 /-- Existence of a polynomial-time finite-stack `TM2` (`PolyComp`) between `TreeEnc` types. -/
 abbrev PolyCompP {α β : Type}
-    (ea : PerfectCompletenessQPCP.TreeEnc α) (eb : PerfectCompletenessQPCP.TreeEnc β)
+    (ea : Results.PerfectCompletenessQPCP.TreeEnc α) (eb : Results.PerfectCompletenessQPCP.TreeEnc β)
     (f : α → β) : Prop :=
-  Nonempty (PerfectCompletenessQPCP.PolyComp ea eb f)
+  Nonempty (Results.PerfectCompletenessQPCP.PolyComp ea eb f)
 
 namespace PolyCompP
 
 lemma ofRaw {α β : Type}
-    {ea : PerfectCompletenessQPCP.TreeEnc α} {eb : PerfectCompletenessQPCP.TreeEnc β}
-    {f : α → β} (h : PerfectCompletenessQPCP.PolyComp ea eb f) : PolyCompP ea eb f := ⟨h⟩
+    {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {eb : Results.PerfectCompletenessQPCP.TreeEnc β}
+    {f : α → β} (h : Results.PerfectCompletenessQPCP.PolyComp ea eb f) : PolyCompP ea eb f := ⟨h⟩
 
-lemma idComp {α : Type} (ea : PerfectCompletenessQPCP.TreeEnc α) :
-    PolyCompP ea ea _root_.id := ⟨PerfectCompletenessQPCP.PolyComp.idComp ea⟩
+lemma idComp {α : Type} (ea : Results.PerfectCompletenessQPCP.TreeEnc α) :
+    PolyCompP ea ea _root_.id := ⟨Results.PerfectCompletenessQPCP.PolyComp.idComp ea⟩
 
-lemma const {α β : Type} (ea : PerfectCompletenessQPCP.TreeEnc α)
-    (eb : PerfectCompletenessQPCP.TreeEnc β) (b : β) :
-    PolyCompP ea eb (fun _ => b) := ⟨PerfectCompletenessQPCP.PolyComp.const ea eb b⟩
+lemma const {α β : Type} (ea : Results.PerfectCompletenessQPCP.TreeEnc α)
+    (eb : Results.PerfectCompletenessQPCP.TreeEnc β) (b : β) :
+    PolyCompP ea eb (fun _ => b) := ⟨Results.PerfectCompletenessQPCP.PolyComp.const ea eb b⟩
 
-lemma fst {α β : Type} (ea : PerfectCompletenessQPCP.TreeEnc α)
-    (eb : PerfectCompletenessQPCP.TreeEnc β) :
-    PolyCompP (PerfectCompletenessQPCP.pairEnc ea eb) ea Prod.fst :=
-  ⟨PerfectCompletenessQPCP.PolyComp.fst ea eb⟩
+lemma fst {α β : Type} (ea : Results.PerfectCompletenessQPCP.TreeEnc α)
+    (eb : Results.PerfectCompletenessQPCP.TreeEnc β) :
+    PolyCompP (Results.PerfectCompletenessQPCP.pairEnc ea eb) ea Prod.fst :=
+  ⟨Results.PerfectCompletenessQPCP.PolyComp.fst ea eb⟩
 
-lemma snd {α β : Type} (ea : PerfectCompletenessQPCP.TreeEnc α)
-    (eb : PerfectCompletenessQPCP.TreeEnc β) :
-    PolyCompP (PerfectCompletenessQPCP.pairEnc ea eb) eb Prod.snd :=
-  ⟨PerfectCompletenessQPCP.PolyComp.snd ea eb⟩
+lemma snd {α β : Type} (ea : Results.PerfectCompletenessQPCP.TreeEnc α)
+    (eb : Results.PerfectCompletenessQPCP.TreeEnc β) :
+    PolyCompP (Results.PerfectCompletenessQPCP.pairEnc ea eb) eb Prod.snd :=
+  ⟨Results.PerfectCompletenessQPCP.PolyComp.snd ea eb⟩
 
 lemma seq {α β γ : Type}
-    {ea : PerfectCompletenessQPCP.TreeEnc α} {eb : PerfectCompletenessQPCP.TreeEnc β}
-    {ec : PerfectCompletenessQPCP.TreeEnc γ} {f : α → β} {g : β → γ}
+    {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {eb : Results.PerfectCompletenessQPCP.TreeEnc β}
+    {ec : Results.PerfectCompletenessQPCP.TreeEnc γ} {f : α → β} {g : β → γ}
     (hf : PolyCompP ea eb f) (hg : PolyCompP eb ec g) :
     PolyCompP ea ec (g ∘ f) := by
   rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨cf.seq cg⟩
 
 lemma pair {α β γ : Type}
-    {ea : PerfectCompletenessQPCP.TreeEnc α} {eb : PerfectCompletenessQPCP.TreeEnc β}
-    {ec : PerfectCompletenessQPCP.TreeEnc γ} {f : α → β} {g : α → γ}
+    {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {eb : Results.PerfectCompletenessQPCP.TreeEnc β}
+    {ec : Results.PerfectCompletenessQPCP.TreeEnc γ} {f : α → β} {g : α → γ}
     (hf : PolyCompP ea eb f) (hg : PolyCompP ea ec g) :
-    PolyCompP ea (PerfectCompletenessQPCP.pairEnc eb ec) (fun a => (f a, g a)) := by
-  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.pair cf cg⟩
+    PolyCompP ea (Results.PerfectCompletenessQPCP.pairEnc eb ec) (fun a => (f a, g a)) := by
+  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.pair cf cg⟩
 
 lemma congr {α β : Type}
-    {ea : PerfectCompletenessQPCP.TreeEnc α} {eb : PerfectCompletenessQPCP.TreeEnc β}
+    {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {eb : Results.PerfectCompletenessQPCP.TreeEnc β}
     {f g : α → β} (hfg : ∀ a, f a = g a) (hf : PolyCompP ea eb f) :
     PolyCompP ea eb g := by
-  rcases hf with ⟨cf⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.congr hfg cf⟩
+  rcases hf with ⟨cf⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.congr hfg cf⟩
 
 lemma ite {α β : Type}
-    {ea : PerfectCompletenessQPCP.TreeEnc α} {eb : PerfectCompletenessQPCP.TreeEnc β}
+    {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {eb : Results.PerfectCompletenessQPCP.TreeEnc β}
     {c : α → Bool} {t e : α → β}
-    (hc : PolyCompP ea PerfectCompletenessQPCP.boolEnc c)
+    (hc : PolyCompP ea Results.PerfectCompletenessQPCP.boolEnc c)
     (ht : PolyCompP ea eb t) (he : PolyCompP ea eb e) :
     PolyCompP ea eb (fun a => if c a then t a else e a) := by
   rcases hc with ⟨cc⟩; rcases ht with ⟨ct⟩; rcases he with ⟨ce⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.ite cc ct ce⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.ite cc ct ce⟩
 
-lemma add {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
-    (hf : PolyCompP ea PerfectCompletenessQPCP.natEnc f)
-    (hg : PolyCompP ea PerfectCompletenessQPCP.natEnc g) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun a => f a + g a) := by
-  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.add cf cg⟩
+lemma add {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
+    (hf : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc f)
+    (hg : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc g) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun a => f a + g a) := by
+  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.add cf cg⟩
 
-lemma sub {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
-    (hf : PolyCompP ea PerfectCompletenessQPCP.natEnc f)
-    (hg : PolyCompP ea PerfectCompletenessQPCP.natEnc g) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun a => f a - g a) := by
-  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.sub cf cg⟩
+lemma sub {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
+    (hf : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc f)
+    (hg : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc g) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun a => f a - g a) := by
+  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.sub cf cg⟩
 
-lemma mul {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
-    (hf : PolyCompP ea PerfectCompletenessQPCP.natEnc f)
-    (hg : PolyCompP ea PerfectCompletenessQPCP.natEnc g) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun a => f a * g a) := by
-  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.mul cf cg⟩
+lemma mul {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {f g : α → ℕ}
+    (hf : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc f)
+    (hg : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc g) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun a => f a * g a) := by
+  rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.mul cf cg⟩
 
-lemma appendRaw {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    {f g : α → List PerfectCompletenessQPCP.CircuitSym}
-    (hf : PolyCompP ea PerfectCompletenessQPCP.rawEnc f)
-    (hg : PolyCompP ea PerfectCompletenessQPCP.rawEnc g) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc (fun a => f a ++ g a) := by
+lemma appendRaw {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    {f g : α → List Results.PerfectCompletenessQPCP.CircuitSym}
+    (hf : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc f)
+    (hg : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc g) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc (fun a => f a ++ g a) := by
   rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.appendRaw cf cg⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.appendRaw cf cg⟩
 
-lemma conjRevRaw {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    {f g : α → List PerfectCompletenessQPCP.CircuitSym}
-    (hf : PolyCompP ea PerfectCompletenessQPCP.rawEnc f)
-    (hg : PolyCompP ea PerfectCompletenessQPCP.rawEnc g) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun a => PerfectCompletenessQPCP.conjRevRawFn (f a) (g a)) := by
+lemma conjRevRaw {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    {f g : α → List Results.PerfectCompletenessQPCP.CircuitSym}
+    (hf : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc f)
+    (hg : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc g) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun a => Results.PerfectCompletenessQPCP.conjRevRawFn (f a) (g a)) := by
   rcases hf with ⟨cf⟩; rcases hg with ⟨cg⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.conjRevRaw cf cg⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.conjRevRaw cf cg⟩
 
-lemma flatMapRange {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    {cnt : α → ℕ} {body : α × ℕ → List PerfectCompletenessQPCP.CircuitSym}
-    (hcnt : PolyCompP ea PerfectCompletenessQPCP.natEnc cnt)
-    (hbody : PolyCompP (PerfectCompletenessQPCP.pairEnc ea PerfectCompletenessQPCP.natEnc)
-      PerfectCompletenessQPCP.rawEnc body) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
+lemma flatMapRange {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    {cnt : α → ℕ} {body : α × ℕ → List Results.PerfectCompletenessQPCP.CircuitSym}
+    (hcnt : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc cnt)
+    (hbody : PolyCompP (Results.PerfectCompletenessQPCP.pairEnc ea Results.PerfectCompletenessQPCP.natEnc)
+      Results.PerfectCompletenessQPCP.rawEnc body) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
       (fun a => (List.range (cnt a)).flatMap fun i => body (a, i)) := by
   rcases hcnt with ⟨cc⟩; rcases hbody with ⟨cb⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.flatMapRange cc cb⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.flatMapRange cc cb⟩
 
-lemma gate1 {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    (op : PerfectCompletenessQPCP.CircuitSym) {a : α → ℕ}
-    (ha : PolyCompP ea PerfectCompletenessQPCP.natEnc a) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.rawGate1 op (a x)) := by
-  rcases ha with ⟨ca⟩; exact ⟨PerfectCompletenessQPCP.PolyComp.gate1 op ca⟩
+lemma gate1 {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    (op : Results.PerfectCompletenessQPCP.CircuitSym) {a : α → ℕ}
+    (ha : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc a) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.rawGate1 op (a x)) := by
+  rcases ha with ⟨ca⟩; exact ⟨Results.PerfectCompletenessQPCP.PolyComp.gate1 op ca⟩
 
-lemma gate2 {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    (op : PerfectCompletenessQPCP.CircuitSym) {a b : α → ℕ}
-    (ha : PolyCompP ea PerfectCompletenessQPCP.natEnc a)
-    (hb : PolyCompP ea PerfectCompletenessQPCP.natEnc b) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.rawGate2 op (a x) (b x)) := by
+lemma gate2 {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    (op : Results.PerfectCompletenessQPCP.CircuitSym) {a b : α → ℕ}
+    (ha : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc a)
+    (hb : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc b) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.rawGate2 op (a x) (b x)) := by
   rcases ha with ⟨ca⟩; rcases hb with ⟨cb⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.gate2 op ca cb⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.gate2 op ca cb⟩
 
-lemma gate3 {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
-    (op : PerfectCompletenessQPCP.CircuitSym) {a b c : α → ℕ}
-    (ha : PolyCompP ea PerfectCompletenessQPCP.natEnc a)
-    (hb : PolyCompP ea PerfectCompletenessQPCP.natEnc b)
-    (hc : PolyCompP ea PerfectCompletenessQPCP.natEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.rawGate3 op (a x) (b x) (c x)) := by
+lemma gate3 {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
+    (op : Results.PerfectCompletenessQPCP.CircuitSym) {a b c : α → ℕ}
+    (ha : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc a)
+    (hb : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc b)
+    (hc : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc c) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.rawGate3 op (a x) (b x) (c x)) := by
   rcases ha with ⟨ca⟩; rcases hb with ⟨cb⟩; rcases hc with ⟨cc⟩
-  exact ⟨PerfectCompletenessQPCP.PolyComp.gate3 op ca cb cc⟩
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.gate3 op ca cb cc⟩
 
-lemma cswap {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} {ctrl a b : α → ℕ}
-    (hctrl : PolyCompP ea PerfectCompletenessQPCP.natEnc ctrl)
-    (ha : PolyCompP ea PerfectCompletenessQPCP.natEnc a)
-    (hb : PolyCompP ea PerfectCompletenessQPCP.natEnc b) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.cswapRaw (ctrl x) (a x) (b x)) := by
+lemma cswap {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {ctrl a b : α → ℕ}
+    (hctrl : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc ctrl)
+    (ha : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc a)
+    (hb : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc b) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.cswapRaw (ctrl x) (a x) (b x)) := by
   rcases hctrl with ⟨cc⟩; rcases ha with ⟨ca⟩; rcases hb with ⟨cb⟩
-  exact ⟨PerfectCompletenessQPCP.cswapComp cc ca cb⟩
+  exact ⟨Results.PerfectCompletenessQPCP.cswapComp cc ca cb⟩
 
-lemma prefixMatchConst {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} (patBit : Bool)
+lemma prefixMatchConst {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} (patBit : Bool)
     {K accBase : α → ℕ} {inpFn : α → ℕ → ℕ}
-    (hK : PolyCompP ea PerfectCompletenessQPCP.natEnc K)
-    (hInp : PolyCompP (PerfectCompletenessQPCP.pairEnc ea PerfectCompletenessQPCP.natEnc)
-      PerfectCompletenessQPCP.natEnc (fun p => inpFn p.1 p.2))
-    (hAccBase : PolyCompP ea PerfectCompletenessQPCP.natEnc accBase) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.prefixMatchConstRaw (K x) (inpFn x) patBit (accBase x)) := by
+    (hK : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc K)
+    (hInp : PolyCompP (Results.PerfectCompletenessQPCP.pairEnc ea Results.PerfectCompletenessQPCP.natEnc)
+      Results.PerfectCompletenessQPCP.natEnc (fun p => inpFn p.1 p.2))
+    (hAccBase : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc accBase) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.prefixMatchConstRaw (K x) (inpFn x) patBit (accBase x)) := by
   rcases hK with ⟨cK⟩; rcases hInp with ⟨cI⟩; rcases hAccBase with ⟨cA⟩
-  exact ⟨PerfectCompletenessQPCP.prefixMatchConstComp patBit cK cI cA⟩
+  exact ⟨Results.PerfectCompletenessQPCP.prefixMatchConstComp patBit cK cI cA⟩
 
-lemma prefixMatchLinear {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} (patBit : Bool)
+lemma prefixMatchLinear {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} (patBit : Bool)
     {K base accBase : α → ℕ}
-    (hK : PolyCompP ea PerfectCompletenessQPCP.natEnc K)
-    (hBase : PolyCompP ea PerfectCompletenessQPCP.natEnc base)
-    (hAccBase : PolyCompP ea PerfectCompletenessQPCP.natEnc accBase) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.prefixMatchConstRaw (K x) (fun i => base x + i)
+    (hK : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc K)
+    (hBase : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc base)
+    (hAccBase : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc accBase) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.prefixMatchConstRaw (K x) (fun i => base x + i)
         patBit (accBase x)) := by
   rcases hK with ⟨cK⟩; rcases hBase with ⟨cB⟩; rcases hAccBase with ⟨cA⟩
-  let cInp := PerfectCompletenessQPCP.PolyComp.add
-    ((PerfectCompletenessQPCP.PolyComp.fst ea PerfectCompletenessQPCP.natEnc).seq cB)
-    (PerfectCompletenessQPCP.PolyComp.snd ea PerfectCompletenessQPCP.natEnc)
-  exact ⟨PerfectCompletenessQPCP.prefixMatchConstComp patBit
+  let cInp := Results.PerfectCompletenessQPCP.PolyComp.add
+    ((Results.PerfectCompletenessQPCP.PolyComp.fst ea Results.PerfectCompletenessQPCP.natEnc).seq cB)
+    (Results.PerfectCompletenessQPCP.PolyComp.snd ea Results.PerfectCompletenessQPCP.natEnc)
+  exact ⟨Results.PerfectCompletenessQPCP.prefixMatchConstComp patBit
     (inpFn := fun x i => base x + i) cK cInp cA⟩
 
-lemma eqBitBlock {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
+lemma eqBitBlock {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
     {K aBase bBase scrBase outW : α → ℕ}
-    (hK : PolyCompP ea PerfectCompletenessQPCP.natEnc K)
-    (hA : PolyCompP ea PerfectCompletenessQPCP.natEnc aBase)
-    (hB : PolyCompP ea PerfectCompletenessQPCP.natEnc bBase)
-    (hScr : PolyCompP ea PerfectCompletenessQPCP.natEnc scrBase)
-    (hOut : PolyCompP ea PerfectCompletenessQPCP.natEnc outW) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.eqBitBlockRaw (K x) (aBase x) (bBase x) (scrBase x) (outW x)) := by
+    (hK : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc K)
+    (hA : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc aBase)
+    (hB : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc bBase)
+    (hScr : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc scrBase)
+    (hOut : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc outW) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.eqBitBlockRaw (K x) (aBase x) (bBase x) (scrBase x) (outW x)) := by
   rcases hK with ⟨cK⟩; rcases hA with ⟨cA⟩; rcases hB with ⟨cB⟩
   rcases hScr with ⟨cS⟩; rcases hOut with ⟨cO⟩
-  exact ⟨PerfectCompletenessQPCP.eqBitBlockComp cK cA cB cS cO⟩
+  exact ⟨Results.PerfectCompletenessQPCP.eqBitBlockComp cK cA cB cS cO⟩
 
-lemma oneHotCount {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α}
+lemma oneHotCount {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α}
     {C indBase dpBase : α → ℕ}
-    (hC : PolyCompP ea PerfectCompletenessQPCP.natEnc C)
-    (hInd : PolyCompP ea PerfectCompletenessQPCP.natEnc indBase)
-    (hDp : PolyCompP ea PerfectCompletenessQPCP.natEnc dpBase) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.oneHotCountRaw (C x) (indBase x) (dpBase x)) := by
+    (hC : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc C)
+    (hInd : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc indBase)
+    (hDp : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc dpBase) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.oneHotCountRaw (C x) (indBase x) (dpBase x)) := by
   rcases hC with ⟨cC⟩; rcases hInd with ⟨cI⟩; rcases hDp with ⟨cD⟩
-  exact ⟨PerfectCompletenessQPCP.oneHotCountComp cC cI cD⟩
+  exact ⟨Results.PerfectCompletenessQPCP.oneHotCountComp cC cI cD⟩
 
-lemma dummyTrial {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} (q : ℕ)
-    {w L oneW scrW blkBase : α → ℕ} {stages : α → List PerfectCompletenessQPCP.CircuitSym}
-    (hw : PolyCompP ea PerfectCompletenessQPCP.natEnc w)
-    (hL : PolyCompP ea PerfectCompletenessQPCP.natEnc L)
-    (hOneW : PolyCompP ea PerfectCompletenessQPCP.natEnc oneW)
-    (hScrW : PolyCompP ea PerfectCompletenessQPCP.natEnc scrW)
-    (hBlk : PolyCompP ea PerfectCompletenessQPCP.natEnc blkBase)
-    (hStages : PolyCompP ea PerfectCompletenessQPCP.rawEnc stages) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.dummyTrialRaw q (w x) (L x) (oneW x) (scrW x)
+lemma dummyTrial {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} (q : ℕ)
+    {w L oneW scrW blkBase : α → ℕ} {stages : α → List Results.PerfectCompletenessQPCP.CircuitSym}
+    (hw : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc w)
+    (hL : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc L)
+    (hOneW : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc oneW)
+    (hScrW : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc scrW)
+    (hBlk : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc blkBase)
+    (hStages : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc stages) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.dummyTrialRaw q (w x) (L x) (oneW x) (scrW x)
         (blkBase x) (stages x)) := by
   rcases hw with ⟨cw⟩; rcases hL with ⟨cL⟩; rcases hOneW with ⟨c1⟩
   rcases hScrW with ⟨cs⟩; rcases hBlk with ⟨cb⟩; rcases hStages with ⟨cst⟩
-  exact ⟨PerfectCompletenessQPCP.dummyTrialComp q cw cL c1 cs cb cst⟩
+  exact ⟨Results.PerfectCompletenessQPCP.dummyTrialComp q cw cL c1 cs cb cst⟩
 
 end PolyCompP
 
@@ -238,7 +238,7 @@ end PolyCompP
 private lemma length_flatMap_range_lt :
     ∀ (n m : ℕ),
       ((List.range n).flatMap fun k =>
-        if decide (k < m) then [PerfectCompletenessQPCP.CircuitSym.tick] else []).length = min n m
+        if decide (k < m) then [Results.PerfectCompletenessQPCP.CircuitSym.tick] else []).length = min n m
   | 0, _ => by simp
   | n + 1, m => by
       rw [List.range_succ, List.flatMap_append, List.length_append, length_flatMap_range_lt n m]
@@ -249,10 +249,10 @@ private lemma length_flatMap_range_lt :
       · rw [ite_eq_right_iff.mpr fun hc => False.elim (h (of_decide_eq_true hc)), List.length_nil]
         omega
 
-def natDivRawFn (p : ℕ × ℕ) : List PerfectCompletenessQPCP.CircuitSym :=
+def natDivRawFn (p : ℕ × ℕ) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   if decide (0 < p.2) then
     (List.range p.1).flatMap fun k =>
-      if decide ((k + 1) * p.2 ≤ p.1) then [PerfectCompletenessQPCP.CircuitSym.tick] else []
+      if decide ((k + 1) * p.2 ≤ p.1) then [Results.PerfectCompletenessQPCP.CircuitSym.tick] else []
   else []
 
 lemma natDivRawFn_length (p : ℕ × ℕ) : (natDivRawFn p).length = p.1 / p.2 := by
@@ -263,9 +263,9 @@ lemma natDivRawFn_length (p : ℕ × ℕ) : (natDivRawFn p).length = p.1 / p.2 :
   · rw [ite_eq_left_iff.mpr fun h => False.elim (h (decide_eq_true hb))]
     have hcongr :
         ((List.range a).flatMap fun k =>
-          if decide ((k + 1) * b ≤ a) then [PerfectCompletenessQPCP.CircuitSym.tick] else []) =
+          if decide ((k + 1) * b ≤ a) then [Results.PerfectCompletenessQPCP.CircuitSym.tick] else []) =
         ((List.range a).flatMap fun k =>
-          if decide (k < a / b) then [PerfectCompletenessQPCP.CircuitSym.tick] else []) := by
+          if decide (k < a / b) then [Results.PerfectCompletenessQPCP.CircuitSym.tick] else []) := by
       refine List.flatMap_congr fun k _ => ?_
       have hiff : ((k + 1) * b ≤ a) ↔ (k < a / b) :=
         (Nat.le_div_iff_mul_le hb).symm.trans Nat.lt_iff_add_one_le.symm
@@ -279,32 +279,32 @@ lemma natDivRawFn_length (p : ℕ × ℕ) : (natDivRawFn p).length = p.1 / p.2 :
     simp
 
 lemma natDivP :
-    PolyCompP (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
-      PerfectCompletenessQPCP.natEnc (fun p => p.1 / p.2) := by
-  let e0 := PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  have pA0 := PolyCompP.fst PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc
-  have pB0 := PolyCompP.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc
-  have pA1 := (PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc).seq pA0
-  have pB1 := (PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc).seq pB0
-  have pK1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
-  have hProd := PolyCompP.mul (PolyCompP.add pK1 (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc 1)) pB1
-  have hCond := (PolyCompP.pair hProd pA1).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natLe)
+    PolyCompP (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
+      Results.PerfectCompletenessQPCP.natEnc (fun p => p.1 / p.2) := by
+  let e0 := Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  have pA0 := PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc
+  have pB0 := PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc
+  have pA1 := (PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc).seq pA0
+  have pB1 := (PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc).seq pB0
+  have pK1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
+  have hProd := PolyCompP.mul (PolyCompP.add pK1 (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc 1)) pB1
+  have hCond := (PolyCompP.pair hProd pA1).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natLe)
   have hLoop := PolyCompP.flatMapRange pA0
     (PolyCompP.ite hCond
-      (PolyCompP.const e1 PerfectCompletenessQPCP.rawEnc [PerfectCompletenessQPCP.CircuitSym.tick])
-      (PolyCompP.const e1 PerfectCompletenessQPCP.rawEnc []))
-  have hRaw : PolyCompP e0 PerfectCompletenessQPCP.rawEnc natDivRawFn :=
-    PolyCompP.ite (pB0.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natIsPos))
-      hLoop (PolyCompP.const e0 PerfectCompletenessQPCP.rawEnc [])
-  exact PolyCompP.congr natDivRawFn_length (hRaw.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.rawLenPrim))
+      (PolyCompP.const e1 Results.PerfectCompletenessQPCP.rawEnc [Results.PerfectCompletenessQPCP.CircuitSym.tick])
+      (PolyCompP.const e1 Results.PerfectCompletenessQPCP.rawEnc []))
+  have hRaw : PolyCompP e0 Results.PerfectCompletenessQPCP.rawEnc natDivRawFn :=
+    PolyCompP.ite (pB0.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natIsPos))
+      hLoop (PolyCompP.const e0 Results.PerfectCompletenessQPCP.rawEnc [])
+  exact PolyCompP.congr natDivRawFn_length (hRaw.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.rawLenPrim))
 
 def pow2ClogStepBody (s : ℕ × ℕ) : ℕ × ℕ :=
   if decide (1 < s.1) then ((s.1 + 1) / 2, 2 * s.2) else s
 
 lemma pow2Clog_iterFrom_eq :
     ∀ (m k acc : ℕ), m ≤ k →
-      (PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (m, acc) k).2 =
+      (Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (m, acc) k).2 =
         acc * 2 ^ Nat.clog 2 m := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -312,7 +312,7 @@ lemma pow2Clog_iterFrom_eq :
       intro k acc hmk
       by_cases hm : 1 < m
       · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-        rw [PerfectCompletenessQPCP.iterFrom_const_succ pow2ClogStepBody (m, acc) k']
+        rw [Results.PerfectCompletenessQPCP.iterFrom_const_succ pow2ClogStepBody (m, acc) k']
         have hstep : pow2ClogStepBody (m, acc) = ((m + 1) / 2, 2 * acc) := by
           dsimp [pow2ClogStepBody]; simp [hm]
         rw [hstep]
@@ -325,46 +325,46 @@ lemma pow2Clog_iterFrom_eq :
       · have hclog0 : Nat.clog 2 m = 0 := by
           rw [Nat.clog]; simp [hm]
         have hfix : ∀ l : ℕ,
-            PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (m, acc) l = (m, acc) := by
+            Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (m, acc) l = (m, acc) := by
           intro l
           induction l with
           | zero => rfl
           | succ l' ihl =>
-              change pow2ClogStepBody (PerfectCompletenessQPCP.iterFrom _ (m, acc) l') = (m, acc)
+              change pow2ClogStepBody (Results.PerfectCompletenessQPCP.iterFrom _ (m, acc) l') = (m, acc)
               rw [ihl]; dsimp [pow2ClogStepBody]; simp [hm]
         rw [hfix k, hclog0, pow_zero, mul_one]
 
 lemma natPow2ClogP :
-    PolyCompP PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc
+    PolyCompP Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc
       (fun m => 2 ^ Nat.clog 2 m) := by
-  let eSt := PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc
-  let pSt := PerfectCompletenessQPCP.PolyComp.snd PerfectCompletenessQPCP.natEnc eSt
-  let pCur := pSt.seq (PerfectCompletenessQPCP.PolyComp.fst PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
-  let pAcc := pSt.seq (PerfectCompletenessQPCP.PolyComp.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
-  let hgt1 : PerfectCompletenessQPCP.PolyComp (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt)
-      PerfectCompletenessQPCP.boolEnc (fun p => decide (1 < p.2.1)) :=
-    (PerfectCompletenessQPCP.PolyComp.pair (PerfectCompletenessQPCP.PolyComp.const _ PerfectCompletenessQPCP.natEnc 1) pCur).seq
-      PerfectCompletenessQPCP.natLt
-  let hstep : PerfectCompletenessQPCP.PolyComp (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt)
+  let eSt := Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc
+  let pSt := Results.PerfectCompletenessQPCP.PolyComp.snd Results.PerfectCompletenessQPCP.natEnc eSt
+  let pCur := pSt.seq (Results.PerfectCompletenessQPCP.PolyComp.fst Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
+  let pAcc := pSt.seq (Results.PerfectCompletenessQPCP.PolyComp.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
+  let hgt1 : Results.PerfectCompletenessQPCP.PolyComp (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt)
+      Results.PerfectCompletenessQPCP.boolEnc (fun p => decide (1 < p.2.1)) :=
+    (Results.PerfectCompletenessQPCP.PolyComp.pair (Results.PerfectCompletenessQPCP.PolyComp.const _ Results.PerfectCompletenessQPCP.natEnc 1) pCur).seq
+      Results.PerfectCompletenessQPCP.natLt
+  let hstep : Results.PerfectCompletenessQPCP.PolyComp (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt)
       eSt (fun p => pow2ClogStepBody p.2) :=
-    PerfectCompletenessQPCP.PolyComp.ite hgt1
-      (PerfectCompletenessQPCP.PolyComp.pair
-        ((PerfectCompletenessQPCP.PolyComp.add pCur (PerfectCompletenessQPCP.PolyComp.const _ PerfectCompletenessQPCP.natEnc 1)).seq
-          PerfectCompletenessQPCP.natDiv2)
-        (PerfectCompletenessQPCP.PolyComp.mul (PerfectCompletenessQPCP.PolyComp.const _ PerfectCompletenessQPCP.natEnc 2) pAcc))
+    Results.PerfectCompletenessQPCP.PolyComp.ite hgt1
+      (Results.PerfectCompletenessQPCP.PolyComp.pair
+        ((Results.PerfectCompletenessQPCP.PolyComp.add pCur (Results.PerfectCompletenessQPCP.PolyComp.const _ Results.PerfectCompletenessQPCP.natEnc 1)).seq
+          Results.PerfectCompletenessQPCP.natDiv2)
+        (Results.PerfectCompletenessQPCP.PolyComp.mul (Results.PerfectCompletenessQPCP.PolyComp.const _ Results.PerfectCompletenessQPCP.natEnc 2) pAcc))
       pSt
   have hInv : ∀ (cur₀ acc₀ i : ℕ),
-      let st := PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) i
+      let st := Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) i
       st.1 ≤ cur₀ ∧
       (st.1 - 1) * st.2 ≤ (cur₀ - 1) * acc₀ ∧
       st.2 ≤ acc₀ + 2 * ((cur₀ - 1) * acc₀) := by
     intro cur₀ acc₀ i
     induction i with
     | zero =>
-        dsimp [PerfectCompletenessQPCP.iterFrom]
+        dsimp [Results.PerfectCompletenessQPCP.iterFrom]
         exact ⟨le_refl _, le_refl _, Nat.le_add_right _ _⟩
     | succ k ih =>
-        let st := PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) k
+        let st := Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) k
         have h1 : st.1 ≤ cur₀ := ih.1
         have h2 : (st.1 - 1) * st.2 ≤ (cur₀ - 1) * acc₀ := ih.2.1
         have h3 : st.2 ≤ acc₀ + 2 * ((cur₀ - 1) * acc₀) := ih.2.2
@@ -391,19 +391,19 @@ lemma natPow2ClogP :
   let pPoly : Polynomial ℕ :=
     Polynomial.C 2 * Polynomial.X ^ 2 + Polynomial.X + Polynomial.C 2
   have hBound : ∀ (n : ℕ) (s₀ : ℕ × ℕ) (i : ℕ), i ≤ n →
-      (eSt.encode (PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) s₀ i)).length ≤
-        pPoly.eval (((PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt).encode (n, s₀)).length) := by
+      (eSt.encode (Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) s₀ i)).length ≤
+        pPoly.eval (((Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt).encode (n, s₀)).length) := by
     intro n ⟨cur₀, acc₀⟩ i _
     obtain ⟨hi1, _, hi3⟩ := hInv cur₀ acc₀ i
-    let st := PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) i
-    change (eSt.encode st).length ≤ pPoly.eval (((PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt).encode (n, (cur₀, acc₀))).length)
+    let st := Results.PerfectCompletenessQPCP.iterFrom (fun p : ℕ × (ℕ × ℕ) => pow2ClogStepBody p.2) (cur₀, acc₀) i
+    change (eSt.encode st).length ≤ pPoly.eval (((Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt).encode (n, (cur₀, acc₀))).length)
     have hlen_st : (eSt.encode st).length = 2 + st.1 + st.2 := by
-      dsimp [eSt, PerfectCompletenessQPCP.pairEnc, PerfectCompletenessQPCP.natEnc]
+      dsimp [eSt, Results.PerfectCompletenessQPCP.pairEnc, Results.PerfectCompletenessQPCP.natEnc]
       simp only [List.length_append, List.length_cons, List.length_replicate, List.length_nil]
       omega
-    have hlen_in : ((PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt).encode (n, (cur₀, acc₀))).length =
+    have hlen_in : ((Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt).encode (n, (cur₀, acc₀))).length =
         4 + n + cur₀ + acc₀ := by
-      dsimp [eSt, PerfectCompletenessQPCP.pairEnc, PerfectCompletenessQPCP.natEnc]
+      dsimp [eSt, Results.PerfectCompletenessQPCP.pairEnc, Results.PerfectCompletenessQPCP.natEnc]
       simp only [List.length_append, List.length_cons, List.length_replicate, List.length_nil]
       omega
     have hmul_le : (cur₀ - 1) * acc₀ ≤ cur₀ * acc₀ :=
@@ -412,41 +412,41 @@ lemma natPow2ClogP :
     simp only [pPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
       Polynomial.eval_C, Polynomial.eval_X]
     nlinarith
-  let hInit : PerfectCompletenessQPCP.PolyComp PerfectCompletenessQPCP.natEnc
-      (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc eSt) (fun m => (m, (m, 1))) :=
-    PerfectCompletenessQPCP.PolyComp.pair (PerfectCompletenessQPCP.PolyComp.idComp PerfectCompletenessQPCP.natEnc)
-      (PerfectCompletenessQPCP.PolyComp.pair (PerfectCompletenessQPCP.PolyComp.idComp PerfectCompletenessQPCP.natEnc)
-        (PerfectCompletenessQPCP.PolyComp.const PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc 1))
-  let hRun := (hInit.seq (PerfectCompletenessQPCP.PolyComp.forLoop hstep pPoly hBound)).seq
-    (PerfectCompletenessQPCP.PolyComp.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
-  exact ⟨PerfectCompletenessQPCP.PolyComp.congr
+  let hInit : Results.PerfectCompletenessQPCP.PolyComp Results.PerfectCompletenessQPCP.natEnc
+      (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc eSt) (fun m => (m, (m, 1))) :=
+    Results.PerfectCompletenessQPCP.PolyComp.pair (Results.PerfectCompletenessQPCP.PolyComp.idComp Results.PerfectCompletenessQPCP.natEnc)
+      (Results.PerfectCompletenessQPCP.PolyComp.pair (Results.PerfectCompletenessQPCP.PolyComp.idComp Results.PerfectCompletenessQPCP.natEnc)
+        (Results.PerfectCompletenessQPCP.PolyComp.const Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc 1))
+  let hRun := (hInit.seq (Results.PerfectCompletenessQPCP.PolyComp.forLoop hstep pPoly hBound)).seq
+    (Results.PerfectCompletenessQPCP.PolyComp.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
+  exact ⟨Results.PerfectCompletenessQPCP.PolyComp.congr
     (fun m => by
-      rw [PerfectCompletenessQPCP.forLoop_eq_iterFrom, pow2Clog_iterFrom_eq m m 1 (le_refl m), one_mul])
+      rw [Results.PerfectCompletenessQPCP.forLoop_eq_iterFrom, pow2Clog_iterFrom_eq m m 1 (le_refl m), one_mul])
     hRun⟩
 
 /-! ## 2. Strong Compiler Context (`StrongCtx`) and Dynamic Wire-Offset `PolyCompP` Lemmas -/
 
 abbrev StrongCtx : Type :=
-  ((ℕ × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × (ℕ × ℕ)))) × List PerfectCompletenessQPCP.CircuitSym
+  ((ℕ × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × (ℕ × ℕ)))) × List Results.PerfectCompletenessQPCP.CircuitSym
 
-def strongDimsEnc : PerfectCompletenessQPCP.TreeEnc (ℕ × (ℕ × ℕ)) :=
-  PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc
-    (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+def strongDimsEnc : Results.PerfectCompletenessQPCP.TreeEnc (ℕ × (ℕ × ℕ)) :=
+  Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc
+    (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
-def strongSchedEnc : PerfectCompletenessQPCP.TreeEnc ((ℕ × ℕ) × (ℕ × (ℕ × ℕ))) :=
-  PerfectCompletenessQPCP.pairEnc
-    (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
-    (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc
-      (PerfectCompletenessQPCP.pairEnc PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc))
+def strongSchedEnc : Results.PerfectCompletenessQPCP.TreeEnc ((ℕ × ℕ) × (ℕ × (ℕ × ℕ))) :=
+  Results.PerfectCompletenessQPCP.pairEnc
+    (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
+    (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc
+      (Results.PerfectCompletenessQPCP.pairEnc Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc))
 
-def strongHdrEnc : PerfectCompletenessQPCP.TreeEnc ((ℕ × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × (ℕ × ℕ)))) :=
-  PerfectCompletenessQPCP.pairEnc strongDimsEnc strongSchedEnc
+def strongHdrEnc : Results.PerfectCompletenessQPCP.TreeEnc ((ℕ × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × (ℕ × ℕ)))) :=
+  Results.PerfectCompletenessQPCP.pairEnc strongDimsEnc strongSchedEnc
 
-def strongCtxEnc : PerfectCompletenessQPCP.TreeEnc StrongCtx :=
-  PerfectCompletenessQPCP.pairEnc strongHdrEnc PerfectCompletenessQPCP.rawEnc
+def strongCtxEnc : Results.PerfectCompletenessQPCP.TreeEnc StrongCtx :=
+  Results.PerfectCompletenessQPCP.pairEnc strongHdrEnc Results.PerfectCompletenessQPCP.rawEnc
 
 def baseSelOff (M q w L R : ℕ) : ℕ :=
-  PerfectCompletenessQPCP.selTotalWires M q w L R 0
+  Results.PerfectCompletenessQPCP.selTotalWires M q w L R 0
 
 abbrev sctxM (c : StrongCtx) : ℕ := c.1.1.1
 abbrev sctxW (c : StrongCtx) : ℕ := c.1.1.2.1
@@ -456,27 +456,27 @@ abbrev sctxR (c : StrongCtx) : ℕ := c.1.2.1.2
 abbrev sctxT (c : StrongCtx) : ℕ := c.1.2.2.1
 abbrev sctxN (c : StrongCtx) : ℕ := c.1.2.2.2.1
 abbrev sctxK (c : StrongCtx) : ℕ := c.1.2.2.2.2
-abbrev sctxStages (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym := c.2
+abbrev sctxStages (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym := c.2
 
-def sctxToCompCtx (c : StrongCtx) : PerfectCompletenessQPCP.CompCtx :=
+def sctxToCompCtx (c : StrongCtx) : Results.PerfectCompletenessQPCP.CompCtx :=
   ((0, (sctxM c, (sctxW c, sctxL c))), sctxStages c)
 
 def mkStrongCtx {q : ℕ} (r₀ T N_half k_thresh : ℕ)
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) : StrongCtx :=
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) : StrongCtx :=
   (((D.M, (D.w, D.L)), ((r₀, 2 ^ r₀), (T, (N_half, k_thresh)))),
-    PerfectCompletenessQPCP.stagesBlob D)
+    Results.PerfectCompletenessQPCP.stagesBlob D)
 
 section StrongCtxProjections
 
-variable {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} {c : α → StrongCtx}
+variable {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} {c : α → StrongCtx}
 
 lemma scHdr (hc : PolyCompP ea strongCtxEnc c) :
     PolyCompP ea strongHdrEnc (fun x => (c x).1) :=
-  hc.seq (PolyCompP.fst strongHdrEnc PerfectCompletenessQPCP.rawEnc)
+  hc.seq (PolyCompP.fst strongHdrEnc Results.PerfectCompletenessQPCP.rawEnc)
 
 lemma scStages (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc (fun x => sctxStages (c x)) :=
-  hc.seq (PolyCompP.snd strongHdrEnc PerfectCompletenessQPCP.rawEnc)
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc (fun x => sctxStages (c x)) :=
+  hc.seq (PolyCompP.snd strongHdrEnc Results.PerfectCompletenessQPCP.rawEnc)
 
 lemma scDims (hc : PolyCompP ea strongCtxEnc c) :
     PolyCompP ea strongDimsEnc (fun x => (c x).1.1) :=
@@ -487,85 +487,85 @@ lemma scSched (hc : PolyCompP ea strongCtxEnc c) :
   (scHdr hc).seq (PolyCompP.snd strongDimsEnc strongSchedEnc)
 
 lemma scM (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxM (c x)) :=
-  (scDims hc).seq (PolyCompP.fst PerfectCompletenessQPCP.natEnc _)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxM (c x)) :=
+  (scDims hc).seq (PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc _)
 
 lemma scW (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxW (c x)) :=
-  ((scDims hc).seq (PolyCompP.snd PerfectCompletenessQPCP.natEnc _)).seq
-    (PolyCompP.fst PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxW (c x)) :=
+  ((scDims hc).seq (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc _)).seq
+    (PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scL (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxL (c x)) :=
-  ((scDims hc).seq (PolyCompP.snd PerfectCompletenessQPCP.natEnc _)).seq
-    (PolyCompP.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxL (c x)) :=
+  ((scDims hc).seq (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc _)).seq
+    (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scR0 (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxR0 (c x)) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxR0 (c x)) :=
   ((scSched hc).seq (PolyCompP.fst _ _)).seq
-    (PolyCompP.fst PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    (PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scR (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxR (c x)) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxR (c x)) :=
   ((scSched hc).seq (PolyCompP.fst _ _)).seq
-    (PolyCompP.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scT (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxT (c x)) :=
-  ((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.fst PerfectCompletenessQPCP.natEnc _)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxT (c x)) :=
+  ((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc _)
 
 lemma scN (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxN (c x)) :=
-  (((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.snd PerfectCompletenessQPCP.natEnc _)).seq
-    (PolyCompP.fst PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxN (c x)) :=
+  (((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc _)).seq
+    (PolyCompP.fst Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scK (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => sctxK (c x)) :=
-  (((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.snd PerfectCompletenessQPCP.natEnc _)).seq
-    (PolyCompP.snd PerfectCompletenessQPCP.natEnc PerfectCompletenessQPCP.natEnc)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => sctxK (c x)) :=
+  (((scSched hc).seq (PolyCompP.snd _ _)).seq (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc _)).seq
+    (PolyCompP.snd Results.PerfectCompletenessQPCP.natEnc Results.PerfectCompletenessQPCP.natEnc)
 
 lemma scQueryCount (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.compiledQueryCount (sctxM (c x)) q (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.compiledQueryCount (sctxM (c x)) q (sctxR (c x))) :=
   (PolyCompP.pair
-    (PolyCompP.mul (scR hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q))
-    (scM hc)).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natMin)
+    (PolyCompP.mul (scR hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q))
+    (scM hc)).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natMin)
 
 lemma scCandCount (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.dedupCandCount (sctxM (c x)) q (sctxR (c x))) :=
-  PolyCompP.add (PolyCompP.mul (scR hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q))
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.dedupCandCount (sctxM (c x)) q (sctxR (c x))) :=
+  PolyCompP.add (PolyCompP.mul (scR hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q))
     (scM hc)
 
 lemma scDummyWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x))) :=
   let hL := scL hc
   let hw := scW hc
   PolyCompP.add
-    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hL)
-      (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)) hw))
-    (PolyCompP.const ea PerfectCompletenessQPCP.natEnc (2 * q))
+    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hL)
+      (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)) hw))
+    (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc (2 * q))
 
 lemma scRoundSimWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.roundSimWidth q (sctxW (c x)) (sctxL (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.roundSimWidth q (sctxW (c x)) (sctxL (c x))) :=
   let hL := scL hc
   let hw := scW hc
   PolyCompP.add
     (PolyCompP.add
-      (PolyCompP.add (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)) hw)
-        (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hL))
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q))
-    (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+      (PolyCompP.add (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)) hw)
+        (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hL))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q))
+    (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
 
 lemma scDedupScrWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.dedupScratchWidth (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.dedupScratchWidth (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
   let hq' := scQueryCount q hc
   let hC := scCandCount q hc
   let hL := scL hc
-  let hC1 := PolyCompP.add hC (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+  let hC1 := PolyCompP.add hC (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
   PolyCompP.add
     (PolyCompP.add
       (PolyCompP.add
@@ -575,19 +575,19 @@ lemma scDedupScrWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
             hC)
           (PolyCompP.mul hC1 hC1))
         (PolyCompP.mul hC hq'))
-      (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) hL)
-        (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)))
+      (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) hL)
+        (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)))
     hC1
 
 lemma scVerifyScrWidth0 (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.verifyScratchWidth q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) 0) :=
-  let hT := PolyCompP.const ea PerfectCompletenessQPCP.natEnc 0
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.verifyScratchWidth q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) 0) :=
+  let hT := PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 0
   let hL := scL hc
   let hw := scW hc
-  let h1 := PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1
+  let h1 := PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1
   let hT1 := PolyCompP.add hT h1
-  let hqL := PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hL
+  let hqL := PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hL
   PolyCompP.add
     (PolyCompP.add
       (PolyCompP.add
@@ -596,7 +596,7 @@ lemma scVerifyScrWidth0 (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
             (PolyCompP.add
               (PolyCompP.add hT (PolyCompP.mul hT1 hT1))
               hT)
-            (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) hqL) h1))
+            (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) hqL) h1))
           h1)
         (PolyCompP.add
           (PolyCompP.add (PolyCompP.add (PolyCompP.add hL h1) hw) hqL)
@@ -605,17 +605,17 @@ lemma scVerifyScrWidth0 (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
     (PolyCompP.add (scR hc) h1)
 
 lemma scBaseWorkspaceWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
         (sctxL (c x)) (sctxR (c x)) 0) :=
   let hDum := scDummyWidth q hc
   let hR := scR hc
-  let h0 := PolyCompP.const ea PerfectCompletenessQPCP.natEnc 0
+  let h0 := PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 0
   PolyCompP.add
     (PolyCompP.add
       (PolyCompP.add
         (PolyCompP.add
-          (PolyCompP.add (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2)
+          (PolyCompP.add (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2)
             (PolyCompP.mul hR hDum))
           (scDedupScrWidth q hc))
         (PolyCompP.mul (PolyCompP.mul hR h0) hDum))
@@ -623,16 +623,16 @@ lemma scBaseWorkspaceWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
     (scVerifyScrWidth0 q hc)
 
 lemma scBaseSelWires (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.congr (fun _ => rfl)
     (PolyCompP.add
       (PolyCompP.add (PolyCompP.mul (scQueryCount q hc) (scL hc))
-        (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+        (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
       (scBaseWorkspaceWidth q hc))
 
 lemma scMwWorkWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
   let hT := scT hc
   PolyCompP.add
@@ -642,16 +642,16 @@ lemma scMwWorkWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
           (PolyCompP.add (scR0 hc) (PolyCompP.mul hT (scDummyWidth q hc)))
           hT)
         hT)
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
-    (PolyCompP.const ea PerfectCompletenessQPCP.natEnc (2 * q))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc (2 * q))
 
 lemma scMwCleanScrWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => mwCleanScrWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
-  let h1 := PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1
-  let h2 := PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2
+  let h1 := PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1
+  let h2 := PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2
   let hL := scL hc
-  let hqL := PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hL
+  let hqL := PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hL
   PolyCompP.add
     (PolyCompP.add
       (PolyCompP.add
@@ -663,17 +663,17 @@ lemma scMwCleanScrWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
             (PolyCompP.add (scT hc) h1))
           (PolyCompP.add (PolyCompP.mul h2 hL) h1))
         h1)
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc (2 * q + 1)))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc (2 * q + 1)))
     (PolyCompP.add (scMwWorkWidth q hc) h1)
 
 lemma scMwDeferredWidth (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc (fun x => mwDeferredWidth (sctxN (c x))) :=
-  let hm := PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) (scN hc)
-  let hm1 := PolyCompP.add hm (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc (fun x => mwDeferredWidth (sctxN (c x))) :=
+  let hm := PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) (scN hc)
+  let hm1 := PolyCompP.add hm (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
   PolyCompP.add (PolyCompP.add hm hm) (PolyCompP.mul hm1 hm1)
 
 lemma scExtraStrongWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => extraStrongWidth q (sctxW (c x)) (sctxL (c x))
         (sctxR0 (c x)) (sctxT (c x)) (sctxN (c x))) :=
   PolyCompP.add
@@ -681,237 +681,237 @@ lemma scExtraStrongWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
     (scMwDeferredWidth hc)
 
 lemma scStrongWorkspaceWidth (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
         (sctxL (c x)) (sctxR (c x)) 0 +
         extraStrongWidth q (sctxW (c x)) (sctxL (c x))
           (sctxR0 (c x)) (sctxT (c x)) (sctxN (c x))) :=
   PolyCompP.add (scBaseWorkspaceWidth q hc) (scExtraStrongWidth q hc)
 
 lemma scStrongSelTotalWires (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.compiledQueryCount (sctxM (c x)) q (sctxR (c x)) *
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.compiledQueryCount (sctxM (c x)) q (sctxR (c x)) *
         sctxL (c x) + 1 +
-        (PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
+        (Results.PerfectCompletenessQPCP.compiledWorkspaceWidth (sctxM (c x)) q (sctxW (c x))
           (sctxL (c x)) (sctxR (c x)) 0 +
           extraStrongWidth q (sctxW (c x)) (sctxL (c x))
             (sctxR0 (c x)) (sctxT (c x)) (sctxN (c x)))) :=
   PolyCompP.add
     (PolyCompP.add (PolyCompP.mul (scQueryCount q hc) (scL hc))
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
     (scStrongWorkspaceWidth q hc)
 
 lemma scOffNAOut (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offNAOut (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offNAOut (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.mul (scQueryCount q hc) (scL hc)
 
 lemma scOffCtrlConsts (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offCtrlConsts (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
-  PolyCompP.add (scOffNAOut q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offCtrlConsts (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
+  PolyCompP.add (scOffNAOut q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
 
 lemma scScrWire (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offCtrlConsts (sctxM (c x)) q (sctxL (c x)) (sctxR (c x)) + 1) :=
-  PolyCompP.add (scOffCtrlConsts q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offCtrlConsts (sctxM (c x)) q (sctxL (c x)) (sctxR (c x)) + 1) :=
+  PolyCompP.add (scOffCtrlConsts q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
 
 lemma scOffSelDummy (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offSelDummy (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
-  PolyCompP.add (scOffCtrlConsts q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offSelDummy (sctxM (c x)) q (sctxL (c x)) (sctxR (c x))) :=
+  PolyCompP.add (scOffCtrlConsts q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2)
 
 lemma scOffCand (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offCand (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offCand (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.add (scOffSelDummy q hc) (PolyCompP.mul (scR hc) (scDummyWidth q hc))
 
 lemma scOffDupPair (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offDupPair (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offDupPair (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.add (scOffCand q hc) (PolyCompP.mul (scCandCount q hc) (scL hc))
 
 lemma scOffIsUnique (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offIsUnique (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offIsUnique (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   let hC := scCandCount q hc
   PolyCompP.add (scOffDupPair q hc) (PolyCompP.mul hC hC)
 
 lemma scOffDedupDP (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offDedupDP (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offDedupDP (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.add (scOffIsUnique q hc) (scCandCount q hc)
 
 lemma scOffWriteMatch (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offWriteMatch (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
-  let hC1 := PolyCompP.add (scCandCount q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offWriteMatch (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+  let hC1 := PolyCompP.add (scCandCount q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
   PolyCompP.add (scOffDedupDP q hc) (PolyCompP.mul hC1 hC1)
 
 lemma scOffEqScrL (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offEqScrL (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offEqScrL (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.add (scOffWriteMatch q hc)
     (PolyCompP.mul (scCandCount q hc) (scQueryCount q hc))
 
 lemma scOffPrefScrC (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
-      (fun x => PerfectCompletenessQPCP.offPrefScrC (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
+      (fun x => Results.PerfectCompletenessQPCP.offPrefScrC (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   PolyCompP.add (scOffEqScrL q hc)
-    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) (scL hc))
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) (scL hc))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
 
 lemma scOffMwWork (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   scBaseSelWires q hc
 
 lemma scOffMwIdx (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x))) :=
   scOffMwWork q hc
 
 lemma scOffMwTrials (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         sctxR0 (c x)) :=
   PolyCompP.add (scOffMwIdx q hc) (scR0 hc)
 
 lemma scOffMwPathHit (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         sctxR0 (c x) +
-        sctxT (c x) * PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x))) :=
+        sctxT (c x) * Results.PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x))) :=
   PolyCompP.add (scOffMwTrials q hc) (PolyCompP.mul (scT hc) (scDummyWidth q hc))
 
 lemma scOffMwFirstHit (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         sctxR0 (c x) +
-        sctxT (c x) * PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
+        sctxT (c x) * Results.PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
         sctxT (c x)) :=
   PolyCompP.add (scOffMwPathHit q hc) (scT hc)
 
 lemma scOffMwGoodAcc (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         sctxR0 (c x) +
-        sctxT (c x) * PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
+        sctxT (c x) * Results.PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
         sctxT (c x) + sctxT (c x)) :=
   PolyCompP.add (scOffMwFirstHit q hc) (scT hc)
 
 lemma scOffMwActBell (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         sctxR0 (c x) +
-        sctxT (c x) * PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
+        sctxT (c x) * Results.PerfectCompletenessQPCP.dummyTrialWidth q (sctxW (c x)) (sctxL (c x)) +
         sctxT (c x) + sctxT (c x) + 1) :=
-  PolyCompP.add (scOffMwGoodAcc q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+  PolyCompP.add (scOffMwGoodAcc q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
 
 lemma scOffCleanScr (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
   PolyCompP.add (scOffMwWork q hc) (scMwWorkWidth q hc)
 
 lemma scOffScrPrefR0 (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
   scOffCleanScr q hc
 
 lemma scOffScrCurPath (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1)) :=
   PolyCompP.add (scOffScrPrefR0 q hc)
-    (PolyCompP.add (scR0 hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.add (scR0 hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
 
 lemma scOffScrEqQL (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x)) :=
   PolyCompP.add (scOffScrCurPath q hc)
-    (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) (scL hc))
+    (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) (scL hc))
 
 lemma scOffScrPrefT (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x) + (2 * (q * sctxL (c x)) + 1)) :=
-  let hqL := PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) (scL hc)
+  let hqL := PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) (scL hc)
   PolyCompP.add (scOffScrEqQL q hc)
-    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) hqL)
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) hqL)
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
 
 lemma scOffScrEqL (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x) + (2 * (q * sctxL (c x)) + 1) +
         (sctxT (c x) + 1)) :=
   PolyCompP.add (scOffScrPrefT q hc)
-    (PolyCompP.add (scT hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.add (scT hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
 
 lemma scOffScrRouteMatch (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x) + (2 * (q * sctxL (c x)) + 1) +
         (sctxT (c x) + 1) + (2 * sctxL (c x) + 1)) :=
   PolyCompP.add (scOffScrEqL q hc)
-    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) (scL hc))
-      (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1))
+    (PolyCompP.add (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) (scL hc))
+      (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1))
 
 lemma scOffScrGood (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x) + (2 * (q * sctxL (c x)) + 1) +
         (sctxT (c x) + 1) + (2 * sctxL (c x) + 1) + 1) :=
-  PolyCompP.add (scOffScrRouteMatch q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)
+  PolyCompP.add (scOffScrRouteMatch q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)
 
 lemma scOffScrZero (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         (sctxR0 (c x) + 1) + q * sctxL (c x) + (2 * (q * sctxL (c x)) + 1) +
         (sctxT (c x) + 1) + (2 * sctxL (c x) + 1) + 1 + (2 * q + 1)) :=
-  PolyCompP.add (scOffScrGood q hc) (PolyCompP.const ea PerfectCompletenessQPCP.natEnc (2 * q + 1))
+  PolyCompP.add (scOffScrGood q hc) (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc (2 * q + 1))
 
 lemma scOffMwDeferred (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         mwCleanScrWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
   PolyCompP.add (scOffCleanScr q hc) (scMwCleanScrWidth q hc)
 
 lemma scOffMwMeas (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         mwCleanScrWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x))) :=
   scOffMwDeferred q hc
 
 lemma scOffMwStay (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         mwCleanScrWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         2 * sctxN (c x)) :=
   PolyCompP.add (scOffMwMeas q hc)
-    (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) (scN hc))
+    (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) (scN hc))
 
 lemma scOffMwDP (q : ℕ) (hc : PolyCompP ea strongCtxEnc c) :
-    PolyCompP ea PerfectCompletenessQPCP.natEnc
+    PolyCompP ea Results.PerfectCompletenessQPCP.natEnc
       (fun x => baseSelOff (sctxM (c x)) q (sctxW (c x)) (sctxL (c x)) (sctxR (c x)) +
         mwWorkWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         mwCleanScrWidth q (sctxW (c x)) (sctxL (c x)) (sctxR0 (c x)) (sctxT (c x)) +
         2 * sctxN (c x) + 2 * sctxN (c x)) :=
   PolyCompP.add (scOffMwStay q hc)
-    (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 2) (scN hc))
+    (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 2) (scN hc))
 
 end StrongCtxProjections
 
@@ -921,58 +921,58 @@ private lemma ctrlUnivGate_map_val_eq {M K N : ℕ}
     (emb : Fin K ↪ Fin N) (hemb : ∀ i : Fin K, (emb i).val = i.val)
     (ctrl : Fin K) (scr : Fin K) (hcs : ctrl ≠ scr)
     (wires : Fin M ↪ Fin K) (hcw : ∀ i, wires i ≠ ctrl) (hscr : ∀ i, wires i ≠ scr)
-    (g : PerfectCompletenessQPCP.UnivGate M) :
-    (PerfectCompletenessQPCP.ctrlUnivGate (emb ctrl) (emb scr) (fun h => hcs (emb.injective h))
+    (g : Results.PerfectCompletenessQPCP.UnivGate M) :
+    (Results.PerfectCompletenessQPCP.ctrlUnivGate (emb ctrl) (emb scr) (fun h => hcs (emb.injective h))
       (wires.trans emb) (fun i h => hcw i (emb.injective h))
-      (fun i h => hscr i (emb.injective h)) g).flatMap PerfectCompletenessQPCP.encodeUnivGate =
-    (PerfectCompletenessQPCP.ctrlUnivGate ctrl scr hcs wires hcw hscr g).flatMap
-      PerfectCompletenessQPCP.encodeUnivGate := by
+      (fun i h => hscr i (emb.injective h)) g).flatMap Results.PerfectCompletenessQPCP.encodeUnivGate =
+    (Results.PerfectCompletenessQPCP.ctrlUnivGate ctrl scr hcs wires hcw hscr g).flatMap
+      Results.PerfectCompletenessQPCP.encodeUnivGate := by
   cases g <;>
-    simp only [PerfectCompletenessQPCP.ctrlUnivGate, List.flatMap_cons, List.flatMap_nil,
-      List.append_nil, Function.Embedding.trans_apply, PerfectCompletenessQPCP.encodeUnivGate, hemb]
+    simp only [Results.PerfectCompletenessQPCP.ctrlUnivGate, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil, Function.Embedding.trans_apply, Results.PerfectCompletenessQPCP.encodeUnivGate, hemb]
 
 private lemma encExpand_mapTemplateCircuit_val_eq {q K N : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) (emb : Fin K ↪ Fin N)
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) (emb : Fin K ↪ Fin N)
     (hemb : ∀ i : Fin K, (emb i).val = i.val)
-    (scr : Fin K) (C : PerfectCompletenessQPCP.TemplateCircuit q D.L D.w K) :
-    PerfectCompletenessQPCP.encExpand D (emb scr) (PerfectCompletenessQPCP.mapTemplateCircuit emb C) =
-      PerfectCompletenessQPCP.encExpand D scr C := by
+    (scr : Fin K) (C : Results.PerfectCompletenessQPCP.TemplateCircuit q D.L D.w K) :
+    Results.PerfectCompletenessQPCP.encExpand D (emb scr) (Results.PerfectCompletenessQPCP.mapTemplateCircuit emb C) =
+      Results.PerfectCompletenessQPCP.encExpand D scr C := by
   induction C with
   | nil => rfl
   | cons g rest ih =>
-      have hcons1 : PerfectCompletenessQPCP.mapTemplateCircuit emb (g :: rest) =
-          [PerfectCompletenessQPCP.mapTemplateStep emb g] ++
-            PerfectCompletenessQPCP.mapTemplateCircuit emb rest := rfl
-      have hcons2 : (g :: rest : PerfectCompletenessQPCP.TemplateCircuit q D.L D.w K) =
+      have hcons1 : Results.PerfectCompletenessQPCP.mapTemplateCircuit emb (g :: rest) =
+          [Results.PerfectCompletenessQPCP.mapTemplateStep emb g] ++
+            Results.PerfectCompletenessQPCP.mapTemplateCircuit emb rest := rfl
+      have hcons2 : (g :: rest : Results.PerfectCompletenessQPCP.TemplateCircuit q D.L D.w K) =
           [g] ++ rest := rfl
-      rw [hcons1, hcons2, PerfectCompletenessQPCP.encExpand_append,
-        PerfectCompletenessQPCP.encExpand_append, ih]
+      rw [hcons1, hcons2, Results.PerfectCompletenessQPCP.encExpand_append,
+        Results.PerfectCompletenessQPCP.encExpand_append, ih]
       congr 1
       cases g with
       | hadamard a =>
-          dsimp only [PerfectCompletenessQPCP.mapTemplateStep]
-          rw [PerfectCompletenessQPCP.encExpand_hadamard,
-            PerfectCompletenessQPCP.encExpand_hadamard, hemb]
+          dsimp only [Results.PerfectCompletenessQPCP.mapTemplateStep]
+          rw [Results.PerfectCompletenessQPCP.encExpand_hadamard,
+            Results.PerfectCompletenessQPCP.encExpand_hadamard, hemb]
       | pauliX a =>
-          dsimp only [PerfectCompletenessQPCP.mapTemplateStep]
-          rw [PerfectCompletenessQPCP.encExpand_pauliX,
-            PerfectCompletenessQPCP.encExpand_pauliX, hemb]
+          dsimp only [Results.PerfectCompletenessQPCP.mapTemplateStep]
+          rw [Results.PerfectCompletenessQPCP.encExpand_pauliX,
+            Results.PerfectCompletenessQPCP.encExpand_pauliX, hemb]
       | pauliZ a =>
-          dsimp only [PerfectCompletenessQPCP.mapTemplateStep]
-          rw [PerfectCompletenessQPCP.encExpand_pauliZ,
-            PerfectCompletenessQPCP.encExpand_pauliZ, hemb]
+          dsimp only [Results.PerfectCompletenessQPCP.mapTemplateStep]
+          rw [Results.PerfectCompletenessQPCP.encExpand_pauliZ,
+            Results.PerfectCompletenessQPCP.encExpand_pauliZ, hemb]
       | cnot c t _ =>
-          dsimp only [PerfectCompletenessQPCP.mapTemplateStep]
-          rw [PerfectCompletenessQPCP.encExpand_cnot,
-            PerfectCompletenessQPCP.encExpand_cnot, hemb, hemb]
+          dsimp only [Results.PerfectCompletenessQPCP.mapTemplateStep]
+          rw [Results.PerfectCompletenessQPCP.encExpand_cnot,
+            Results.PerfectCompletenessQPCP.encExpand_cnot, hemb, hemb]
       | toffoli a b t _ _ _ =>
-          dsimp only [PerfectCompletenessQPCP.mapTemplateStep]
-          rw [PerfectCompletenessQPCP.encExpand_toffoli,
-            PerfectCompletenessQPCP.encExpand_toffoli, hemb, hemb, hemb]
+          dsimp only [Results.PerfectCompletenessQPCP.mapTemplateStep]
+          rw [Results.PerfectCompletenessQPCP.encExpand_toffoli,
+            Results.PerfectCompletenessQPCP.encExpand_toffoli, hemb, hemb, hemb]
       | ctrlStage t inv ctrl wires hcw =>
-          unfold PerfectCompletenessQPCP.mapTemplateStep PerfectCompletenessQPCP.encExpand
-            PerfectCompletenessQPCP.expandTemplateCircuitToUniv
-            PerfectCompletenessQPCP.expandTemplateStepToUniv
+          unfold Results.PerfectCompletenessQPCP.mapTemplateStep Results.PerfectCompletenessQPCP.encExpand
+            Results.PerfectCompletenessQPCP.expandTemplateCircuitToUniv
+            Results.PerfectCompletenessQPCP.expandTemplateStepToUniv
           simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
           by_cases h1 : ctrl ≠ scr
           · have h1' : emb ctrl ≠ emb scr := fun h => h1 (emb.injective h)
@@ -981,13 +981,13 @@ private lemma encExpand_mapTemplateCircuit_val_eq {q K N : ℕ}
             · have h2' : ∀ i, (wires.trans emb) i ≠ emb scr :=
                 fun i h => h2 i (emb.injective h)
               rw [dite_eq_left_of_eq_true (eq_true h2), dite_eq_left_of_eq_true (eq_true h2')]
-              let G := if inv then PerfectCompletenessQPCP.invertUnivCircuit (D.stageGates t)
+              let G := if inv then Results.PerfectCompletenessQPCP.invertUnivCircuit (D.stageGates t)
                 else D.stageGates t
-              change (PerfectCompletenessQPCP.ctrlUnivCircuit (emb ctrl) (emb scr) h1'
-                  (wires.trans emb) _ h2' G).flatMap PerfectCompletenessQPCP.encodeUnivGate =
-                (PerfectCompletenessQPCP.ctrlUnivCircuit ctrl scr h1 wires hcw h2 G).flatMap
-                  PerfectCompletenessQPCP.encodeUnivGate
-              unfold PerfectCompletenessQPCP.ctrlUnivCircuit
+              change (Results.PerfectCompletenessQPCP.ctrlUnivCircuit (emb ctrl) (emb scr) h1'
+                  (wires.trans emb) _ h2' G).flatMap Results.PerfectCompletenessQPCP.encodeUnivGate =
+                (Results.PerfectCompletenessQPCP.ctrlUnivCircuit ctrl scr h1 wires hcw h2 G).flatMap
+                  Results.PerfectCompletenessQPCP.encodeUnivGate
+              unfold Results.PerfectCompletenessQPCP.ctrlUnivCircuit
               simp only [List.flatMap_assoc]
               refine List.flatMap_congr fun ug _ =>
                 ctrlUnivGate_map_val_eq emb hemb ctrl scr h1 wires hcw h2 ug
@@ -1000,22 +1000,22 @@ private lemma encExpand_mapTemplateCircuit_val_eq {q K N : ℕ}
                 dite_eq_right_iff.mpr fun h => False.elim (h1' h)]; rfl
 
 lemma dedupCandPrepStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.dedupCandPrepRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.dedupCandPrepRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
-  let e3 := PerfectCompletenessQPCP.pairEnc e2 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
+  let e3 := Results.PerfectCompletenessQPCP.pairEnc e2 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have hc3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq hc2
-  have pR3 := ((PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc)).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pS3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc)
-  have pBit3 := PolyCompP.snd e2 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have hc3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq hc2
+  have pR3 := ((PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc)).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pS3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc)
+  have pBit3 := PolyCompP.snd e2 Results.PerfectCompletenessQPCP.natEnc
   have hL3 := scL hc3
   have hCopyBody :=
     PolyCompP.gate2 .opCNOT
@@ -1025,42 +1025,42 @@ lemma dedupCandPrepStrongCompP (q : ℕ) :
       (PolyCompP.add (scOffCand q hc3)
         (PolyCompP.add
           (PolyCompP.mul
-            (PolyCompP.add (PolyCompP.mul pR3 (PolyCompP.const e3 PerfectCompletenessQPCP.natEnc q)) pS3)
+            (PolyCompP.add (PolyCompP.mul pR3 (PolyCompP.const e3 Results.PerfectCompletenessQPCP.natEnc q)) pS3)
             hL3)
           pBit3))
   have hCopy :=
     PolyCompP.flatMapRange (scR hc0)
-      (PolyCompP.flatMapRange (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc q)
+      (PolyCompP.flatMapRange (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc q)
         (PolyCompP.flatMapRange (scL hc2) hCopyBody))
-  have pM2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pBit2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
+  have pM2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pBit2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
   have hL2 := scL hc2
   have hPadBody :=
-    PolyCompP.ite ((PolyCompP.pair pM2 pBit2).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natTestBit))
+    PolyCompP.ite ((PolyCompP.pair pM2 pBit2).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natTestBit))
       (PolyCompP.gate1 .opX
         (PolyCompP.add (scOffCand q hc2)
           (PolyCompP.add
             (PolyCompP.mul
               (PolyCompP.add (PolyCompP.mul (scR hc2)
-                (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc q)) pM2) hL2)
+                (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc q)) pM2) hL2)
             pBit2)))
-      (PolyCompP.const e2 PerfectCompletenessQPCP.rawEnc [])
+      (PolyCompP.const e2 Results.PerfectCompletenessQPCP.rawEnc [])
   have hPad := PolyCompP.flatMapRange (scM hc0) (PolyCompP.flatMapRange (scL hc1) hPadBody)
   exact PolyCompP.appendRaw hCopy hPad
 
 lemma dedupDupPairStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.dedupDupPairRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.dedupDupPairRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have pI2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pJ2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have pI2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pJ2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
   have hL2 := scL hc2
   have hCand2 := scOffCand q hc2
   have hC2 := scCandCount q hc2
@@ -1069,18 +1069,18 @@ lemma dedupDupPairStrongCompP (q : ℕ) :
     (PolyCompP.add hCand2 (PolyCompP.mul pJ2 hL2))
     (scOffEqScrL q hc2)
     (PolyCompP.add (scOffDupPair q hc2) (PolyCompP.add (PolyCompP.mul pI2 hC2) pJ2))
-  have hBody := PolyCompP.ite ((PolyCompP.pair pJ2 pI2).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natLt))
-    hEq (PolyCompP.const e2 PerfectCompletenessQPCP.rawEnc [])
+  have hBody := PolyCompP.ite ((PolyCompP.pair pJ2 pI2).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natLt))
+    hEq (PolyCompP.const e2 Results.PerfectCompletenessQPCP.rawEnc [])
   exact PolyCompP.flatMapRange (scCandCount q hc0)
     (PolyCompP.flatMapRange (scCandCount q hc1) hBody)
 
 lemma dedupIsUniqueStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.dedupIsUniqueRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.dedupIsUniqueRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pI1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pI1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hC1 := scCandCount q hc1
   have hPref1 := scOffPrefScrC q hc1
   have hBase1 := PolyCompP.add (scOffDupPair q hc1) (PolyCompP.mul pI1 hC1)
@@ -1089,30 +1089,30 @@ lemma dedupIsUniqueStrongCompP (q : ℕ) :
     (PolyCompP.add (scOffIsUnique q hc1) pI1)
   refine PolyCompP.congr (fun c => ?_)
     (PolyCompP.flatMapRange (scCandCount q hc0) (PolyCompP.conjRevRaw hPm hMid))
-  dsimp only [PerfectCompletenessQPCP.dedupIsUniqueRaw, sctxToCompCtx,
-    PerfectCompletenessQPCP.ctxM, PerfectCompletenessQPCP.ctxW, PerfectCompletenessQPCP.ctxL,
+  dsimp only [Results.PerfectCompletenessQPCP.dedupIsUniqueRaw, sctxToCompCtx,
+    Results.PerfectCompletenessQPCP.ctxM, Results.PerfectCompletenessQPCP.ctxW, Results.PerfectCompletenessQPCP.ctxL,
     id_eq]
   refine List.flatMap_congr fun i _ => ?_
-  have hfun : (fun j => (PerfectCompletenessQPCP.offDupPair (sctxM c) q (sctxW c) (sctxL c) (sctxR c) +
-      i * PerfectCompletenessQPCP.dedupCandCount (sctxM c) q (sctxR c)) + j) =
-    (fun j => PerfectCompletenessQPCP.offDupPair (sctxM c) q (sctxW c) (sctxL c) (sctxR c) +
-      (i * PerfectCompletenessQPCP.dedupCandCount (sctxM c) q (sctxR c) + j)) := by
+  have hfun : (fun j => (Results.PerfectCompletenessQPCP.offDupPair (sctxM c) q (sctxW c) (sctxL c) (sctxR c) +
+      i * Results.PerfectCompletenessQPCP.dedupCandCount (sctxM c) q (sctxR c)) + j) =
+    (fun j => Results.PerfectCompletenessQPCP.offDupPair (sctxM c) q (sctxW c) (sctxL c) (sctxR c) +
+      (i * Results.PerfectCompletenessQPCP.dedupCandCount (sctxM c) q (sctxR c) + j)) := by
     funext j; exact Nat.add_assoc _ _ _
   rw [hfun]
 
 lemma dedupWriteMatchStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.dedupWriteMatchRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.dedupWriteMatchRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have pI2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pA2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
-  have hC1_2 := PolyCompP.add (scCandCount q hc2) (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc 1)
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have pI2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pA2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
+  have hC1_2 := PolyCompP.add (scCandCount q hc2) (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc 1)
   have hq'2 := scQueryCount q hc2
   exact PolyCompP.flatMapRange (scCandCount q hc0)
     (PolyCompP.flatMapRange (scQueryCount q hc1)
@@ -1122,21 +1122,21 @@ lemma dedupWriteMatchStrongCompP (q : ℕ) :
         (PolyCompP.add (scOffWriteMatch q hc2) (PolyCompP.add (PolyCompP.mul pI2 hq'2) pA2))))
 
 lemma dedupCopyStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.dedupCopyRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.dedupCopyRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have hc3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq hc2
-  have pI3 := ((PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc)).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pA3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc)
-  have pBit3 := PolyCompP.snd e2 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have hc3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq hc2
+  have pI3 := ((PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc)).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pA3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc)
+  have pBit3 := PolyCompP.snd e2 Results.PerfectCompletenessQPCP.natEnc
   have hL3 := scL hc3
   have hq'3 := scQueryCount q hc3
   exact PolyCompP.flatMapRange (scCandCount q hc0)
@@ -1148,12 +1148,12 @@ lemma dedupCopyStrongCompP (q : ℕ) :
           (PolyCompP.add (PolyCompP.mul pA3 hL3) pBit3))))
 
 lemma selectGatesStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc
-      (fun c => PerfectCompletenessQPCP.selectGatesRaw q (sctxR c) (sctxToCompCtx c)) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun c => Results.PerfectCompletenessQPCP.selectGatesRaw q (sctxR c) (sctxToCompCtx c)) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pR1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pR1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hOne0 := scOffCtrlConsts q hc0
   have hDummies := PolyCompP.flatMapRange (scR hc0)
     (PolyCompP.dummyTrial q (scW hc1) (scL hc1)
@@ -1178,132 +1178,132 @@ lemma selectGatesStrongCompP (q : ℕ) :
     (PolyCompP.gate1 .opX hOne0)
 
 theorem selectGatesStrongRaw_spec {q r₀ T N_half k_thresh : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
-    PerfectCompletenessQPCP.selectGatesRaw q (2 ^ r₀)
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
+    Results.PerfectCompletenessQPCP.selectGatesRaw q (2 ^ r₀)
       (sctxToCompCtx (mkStrongCtx r₀ T N_half k_thresh D)) =
       ((compilePCGateStrong r₀ T N_half k_thresh D).selectGates).flatMap
-        PerfectCompletenessQPCP.encodeUnivGate := by
+        Results.PerfectCompletenessQPCP.encodeUnivGate := by
   have hctx : sctxToCompCtx (mkStrongCtx r₀ T N_half k_thresh D) =
-      PerfectCompletenessQPCP.mkCompCtx 0 D := rfl
-  rw [hctx, PerfectCompletenessQPCP.selectGatesRaw_spec (R := 2 ^ r₀) (T := 0) D]
-  change PerfectCompletenessQPCP.encExpand D
-      (PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0)
-      (PerfectCompletenessQPCP.selectTemplate D.M q D.w D.L (2 ^ r₀) 0) =
-    PerfectCompletenessQPCP.encExpand D (strongSelCtrlScratchWire D.M q D.w D.L r₀ T N_half)
+      Results.PerfectCompletenessQPCP.mkCompCtx 0 D := rfl
+  rw [hctx, Results.PerfectCompletenessQPCP.selectGatesRaw_spec (R := 2 ^ r₀) (T := 0) D]
+  change Results.PerfectCompletenessQPCP.encExpand D
+      (Results.PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0)
+      (Results.PerfectCompletenessQPCP.selectTemplate D.M q D.w D.L (2 ^ r₀) 0) =
+    Results.PerfectCompletenessQPCP.encExpand D (strongSelCtrlScratchWire D.M q D.w D.L r₀ T N_half)
       (selectTemplateStrong D.M q D.w D.L r₀ T N_half)
   unfold selectTemplateStrong strongSelCtrlScratchWire
   exact (encExpand_mapTemplateCircuit_val_eq D
     (embBaseToStrongSel D.M q D.w D.L r₀ T N_half) (fun _ => rfl)
-    (PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0)
-    (PerfectCompletenessQPCP.selectTemplate D.M q D.w D.L (2 ^ r₀) 0)).symm
+    (Results.PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0)
+    (Results.PerfectCompletenessQPCP.selectTemplate D.M q D.w D.L (2 ^ r₀) 0)).symm
 
 /-! ## 4. Dynamic `verifyTemplateStrong` Synthesis -/
 
 def fullDummyTrialRaw (q w L oneW scrW blkBase : ℕ)
-    (stages : List PerfectCompletenessQPCP.CircuitSym) :
-    List PerfectCompletenessQPCP.CircuitSym :=
-  PerfectCompletenessQPCP.dummyTrialRaw q w L oneW scrW blkBase stages ++
-    PerfectCompletenessQPCP.ctrlExpandRawFn
+    (stages : List Results.PerfectCompletenessQPCP.CircuitSym) :
+    List Results.PerfectCompletenessQPCP.CircuitSym :=
+  Results.PerfectCompletenessQPCP.dummyTrialRaw q w L oneW scrW blkBase stages ++
+    Results.PerfectCompletenessQPCP.ctrlExpandRawFn
       ((oneW, (scrW, (L + 1 + w + q, (blkBase + q * L, 0)))),
-        PerfectCompletenessQPCP.nthStageRawFn (q, stages))
+        Results.PerfectCompletenessQPCP.nthStageRawFn (q, stages))
 
-lemma fullDummyTrialCompP {α : Type} {ea : PerfectCompletenessQPCP.TreeEnc α} (q : ℕ)
+lemma fullDummyTrialCompP {α : Type} {ea : Results.PerfectCompletenessQPCP.TreeEnc α} (q : ℕ)
     {w L oneW scrW blkBase : α → ℕ}
-    {stages : α → List PerfectCompletenessQPCP.CircuitSym}
-    (hw : PolyCompP ea PerfectCompletenessQPCP.natEnc w)
-    (hL : PolyCompP ea PerfectCompletenessQPCP.natEnc L)
-    (hOneW : PolyCompP ea PerfectCompletenessQPCP.natEnc oneW)
-    (hScrW : PolyCompP ea PerfectCompletenessQPCP.natEnc scrW)
-    (hBlk : PolyCompP ea PerfectCompletenessQPCP.natEnc blkBase)
-    (hStages : PolyCompP ea PerfectCompletenessQPCP.rawEnc stages) :
-    PolyCompP ea PerfectCompletenessQPCP.rawEnc
+    {stages : α → List Results.PerfectCompletenessQPCP.CircuitSym}
+    (hw : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc w)
+    (hL : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc L)
+    (hOneW : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc oneW)
+    (hScrW : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc scrW)
+    (hBlk : PolyCompP ea Results.PerfectCompletenessQPCP.natEnc blkBase)
+    (hStages : PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc stages) :
+    PolyCompP ea Results.PerfectCompletenessQPCP.rawEnc
       (fun x => fullDummyTrialRaw q (w x) (L x) (oneW x) (scrW x) (blkBase x) (stages x)) := by
   have hPre := PolyCompP.dummyTrial q hw hL hOneW hScrW hBlk hStages
   have hSplit := PolyCompP.add
-    (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 1)) hw)
-    (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q)
+    (PolyCompP.add (PolyCompP.add hL (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 1)) hw)
+    (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q)
   have hBase0 := PolyCompP.add hBlk
-    (PolyCompP.mul (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hL)
-  have hPrm : PolyCompP ea PerfectCompletenessQPCP.ctrlParamsEnc _ :=
+    (PolyCompP.mul (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hL)
+  have hPrm : PolyCompP ea Results.PerfectCompletenessQPCP.ctrlParamsEnc _ :=
     PolyCompP.pair hOneW
       (PolyCompP.pair hScrW
         (PolyCompP.pair hSplit
-          (PolyCompP.pair hBase0 (PolyCompP.const ea PerfectCompletenessQPCP.natEnc 0))))
-  have hStgQ := (PolyCompP.pair (PolyCompP.const ea PerfectCompletenessQPCP.natEnc q) hStages).seq
-    (PolyCompP.ofRaw PerfectCompletenessQPCP.nthStageRaw)
+          (PolyCompP.pair hBase0 (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc 0))))
+  have hStgQ := (PolyCompP.pair (PolyCompP.const ea Results.PerfectCompletenessQPCP.natEnc q) hStages).seq
+    (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.nthStageRaw)
   have hLast := (PolyCompP.pair hPrm hStgQ).seq
-    (PolyCompP.ofRaw PerfectCompletenessQPCP.ctrlExpandRaw)
+    (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.ctrlExpandRaw)
   exact PolyCompP.appendRaw hPre hLast
 
-lemma encExpand_fullDummyTrialCircuit {q N : ℕ} (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q)
-    (oneW scrW : Fin N) (blk : Fin (PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L) ↪ Fin N)
+lemma encExpand_fullDummyTrialCircuit {q N : ℕ} (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q)
+    (oneW scrW : Fin N) (blk : Fin (Results.PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L) ↪ Fin N)
     (hone : ∀ u, blk u ≠ oneW)
     (hcs : oneW ≠ scrW) (hscr : ∀ u, blk u ≠ scrW)
     (blkBase : ℕ) (hBlk : ∀ u, (blk u).val = blkBase + u.val) :
-    PerfectCompletenessQPCP.encExpand D scrW (fullDummyTrialCircuit oneW blk hone) =
-      fullDummyTrialRaw q D.w D.L oneW.val scrW.val blkBase (PerfectCompletenessQPCP.stagesBlob D) := by
+    Results.PerfectCompletenessQPCP.encExpand D scrW (fullDummyTrialCircuit oneW blk hone) =
+      fullDummyTrialRaw q D.w D.L oneW.val scrW.val blkBase (Results.PerfectCompletenessQPCP.stagesBlob D) := by
   unfold fullDummyTrialCircuit fullDummyTrialRaw
   dsimp only
-  rw [PerfectCompletenessQPCP.encExpand_append,
-    PerfectCompletenessQPCP.encExpand_dummyTrialCircuit D oneW scrW blk hone hcs hscr blkBase hBlk]
+  rw [Results.PerfectCompletenessQPCP.encExpand_append,
+    Results.PerfectCompletenessQPCP.encExpand_dummyTrialCircuit D oneW scrW blk hone hcs hscr blkBase hBlk]
   congr 1
-  refine PerfectCompletenessQPCP.encExpand_ctrlStage_false D scrW ⟨q, Nat.lt_succ_self q⟩ oneW _ _ hcs
+  refine Results.PerfectCompletenessQPCP.encExpand_ctrlStage_false D scrW ⟨q, Nat.lt_succ_self q⟩ oneW _ _ hcs
     (fun idx => hscr _) (D.L + 1 + D.w + q) (blkBase + q * D.L) 0 fun idx => ?_
-  dsimp [PerfectCompletenessQPCP.affWire]
+  dsimp [Results.PerfectCompletenessQPCP.affWire]
   rw [ite_eq_left_iff.mpr fun h => False.elim (h (decide_eq_true idx.isLt))]
   change (blk ⟨q * D.L + idx.val, _⟩).val = blkBase + q * D.L + idx.val
   rw [hBlk]
   dsimp
   omega
 
-def compCurPathRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def compCurPathRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c
   let offIdx := baseSelOff M q w L R
-  let offSel := PerfectCompletenessQPCP.offSelDummy M q L R
-  let dum := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let offSel := Results.PerfectCompletenessQPCP.offSelDummy M q L R
+  let dum := Results.PerfectCompletenessQPCP.dummyTrialWidth q w L
   let offPrefR0 := offIdx + mwWorkWidth q w L r₀ (sctxT c)
   let offCur := offPrefR0 + (r₀ + 1)
   (List.range R).flatMap fun r =>
     let flipR := (List.range r₀).flatMap fun b =>
-      if r.testBit b then PerfectCompletenessQPCP.rawGate1 .opX (offIdx + b) else []
-    let pmZero := PerfectCompletenessQPCP.prefixMatchConstRaw r₀ (fun b => offIdx + b) false offPrefR0
+      if r.testBit b then Results.PerfectCompletenessQPCP.rawGate1 .opX (offIdx + b) else []
+    let pmZero := Results.PerfectCompletenessQPCP.prefixMatchConstRaw r₀ (fun b => offIdx + b) false offPrefR0
     let copyR := (List.range q).flatMap fun s =>
       (List.range L).flatMap fun bit =>
-        PerfectCompletenessQPCP.rawGate3 .opToffoli (offPrefR0 + r₀)
+        Results.PerfectCompletenessQPCP.rawGate3 .opToffoli (offPrefR0 + r₀)
           (offSel + (r * dum + (s * L + bit)))
           (offCur + (s * L + bit))
-    PerfectCompletenessQPCP.conjRevRawFn (flipR ++ pmZero) copyR
+    Results.PerfectCompletenessQPCP.conjRevRawFn (flipR ++ pmZero) copyR
 
 lemma compCurPathCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (compCurPathRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (compCurPathRaw q) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
-  let e3 := PerfectCompletenessQPCP.pairEnc e2 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
+  let e3 := Results.PerfectCompletenessQPCP.pairEnc e2 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pR1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
-  have pE1_2 := PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pR1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
+  have pE1_2 := PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc
   have hc2 := pE1_2.seq hc1
   have pR2 := pE1_2.seq pR1
-  have pB2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
+  have pB2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
   have hOffIdx1 := scOffMwIdx q hc1
   have hIdxB2 := PolyCompP.add (pE1_2.seq hOffIdx1) pB2
   have hFlip := PolyCompP.flatMapRange (scR0 hc1)
-    (PolyCompP.ite ((PolyCompP.pair pR2 pB2).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natTestBit))
+    (PolyCompP.ite ((PolyCompP.pair pR2 pB2).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natTestBit))
       (PolyCompP.gate1 .opX hIdxB2)
-      (PolyCompP.const e2 PerfectCompletenessQPCP.rawEnc []))
+      (PolyCompP.const e2 Results.PerfectCompletenessQPCP.rawEnc []))
   have hPm := PolyCompP.prefixMatchLinear false (scR0 hc1) hOffIdx1 (scOffScrPrefR0 q hc1)
-  have hc3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq hc2
-  have pR3 := ((PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc)).seq pR1
-  have pS3 := (PolyCompP.fst e2 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc)
-  have pBit3 := PolyCompP.snd e2 PerfectCompletenessQPCP.natEnc
+  have hc3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq hc2
+  have pR3 := ((PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc)).seq pR1
+  have pS3 := (PolyCompP.fst e2 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc)
+  have pBit3 := PolyCompP.snd e2 Results.PerfectCompletenessQPCP.natEnc
   have hL3 := scL hc3
   have hSLB3 := PolyCompP.add (PolyCompP.mul pS3 hL3) pBit3
-  have hCopy := PolyCompP.flatMapRange (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc q)
+  have hCopy := PolyCompP.flatMapRange (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc q)
     (PolyCompP.flatMapRange (scL hc2)
       (PolyCompP.gate3 .opToffoli
         (PolyCompP.add (scOffScrPrefR0 q hc3) (scR0 hc3))
@@ -1313,10 +1313,10 @@ lemma compCurPathCompP (q : ℕ) :
   exact PolyCompP.flatMapRange (scR hc0)
     (PolyCompP.conjRevRaw (PolyCompP.appendRaw hFlip hPm) hCopy)
 
-def mwPathHitRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwPathHitRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
-  let dum := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let dum := Results.PerfectCompletenessQPCP.dummyTrialWidth q w L
   let offIdx := baseSelOff M q w L R
   let offTr := offIdx + r₀
   let offHit := offTr + T * dum
@@ -1324,17 +1324,17 @@ def mwPathHitRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.Circui
   let offCur := offPrefR0 + (r₀ + 1)
   let offEqQL := offCur + q * L
   (List.range T).flatMap fun t =>
-    PerfectCompletenessQPCP.eqBitBlockRaw (q * L) (offTr + t * dum) offCur offEqQL (offHit + t)
+    Results.PerfectCompletenessQPCP.eqBitBlockRaw (q * L) (offTr + t * dum) offCur offEqQL (offHit + t)
 
 lemma mwPathHitCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwPathHitRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwPathHitRaw q) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pT1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pT1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hqL1 := PolyCompP.mul
-    (PolyCompP.const (PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc)
-      PerfectCompletenessQPCP.natEnc q)
+    (PolyCompP.const (Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc)
+      Results.PerfectCompletenessQPCP.natEnc q)
     (scL hc1)
   exact PolyCompP.flatMapRange (scT hc0)
     (PolyCompP.eqBitBlock hqL1
@@ -1343,25 +1343,25 @@ lemma mwPathHitCompP (q : ℕ) :
       (scOffScrEqQL q hc1)
       (PolyCompP.add (scOffMwPathHit q hc1) pT1))
 
-def mwFirstHitRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwFirstHitRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
-  let dum := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let dum := Results.PerfectCompletenessQPCP.dummyTrialWidth q w L
   let offIdx := baseSelOff M q w L R
   let offHit := offIdx + r₀ + T * dum
   let offFirst := offHit + T
   let offPrefT := offIdx + mwWorkWidth q w L r₀ T + (r₀ + 1) + q * L + (2 * (q * L) + 1)
   (List.range T).flatMap fun t =>
-    PerfectCompletenessQPCP.conjRevRawFn
-      (PerfectCompletenessQPCP.prefixMatchConstRaw t (fun i => offHit + i) false offPrefT)
-      (PerfectCompletenessQPCP.rawGate3 .opToffoli (offPrefT + t) (offHit + t) (offFirst + t))
+    Results.PerfectCompletenessQPCP.conjRevRawFn
+      (Results.PerfectCompletenessQPCP.prefixMatchConstRaw t (fun i => offHit + i) false offPrefT)
+      (Results.PerfectCompletenessQPCP.rawGate3 .opToffoli (offPrefT + t) (offHit + t) (offFirst + t))
 
 lemma mwFirstHitCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwFirstHitRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwFirstHitRaw q) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pT1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pT1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hHit1 := scOffMwPathHit q hc1
   have hPm := PolyCompP.prefixMatchLinear false pT1 hHit1 (scOffScrPrefT q hc1)
   have hMid := PolyCompP.gate3 .opToffoli
@@ -1370,47 +1370,47 @@ lemma mwFirstHitCompP (q : ℕ) :
     (PolyCompP.add (scOffMwFirstHit q hc1) pT1)
   exact PolyCompP.flatMapRange (scT hc0) (PolyCompP.conjRevRaw hPm hMid)
 
-def mwSelectTrialRefRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwSelectTrialRefRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
-  let dum := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let dum := Results.PerfectCompletenessQPCP.dummyTrialWidth q w L
   let offIdx := baseSelOff M q w L R
   let offTr := offIdx + r₀
   let offFirst := offTr + T * dum + T
   let offGood := offFirst + T
   let offBell := offGood + 1
   (List.range T).flatMap fun t =>
-    PerfectCompletenessQPCP.rawGate3 .opToffoli (offFirst + t) (offTr + (t * dum + (q * L + L))) offGood ++
+    Results.PerfectCompletenessQPCP.rawGate3 .opToffoli (offFirst + t) (offTr + (t * dum + (q * L + L))) offGood ++
       ((List.range q).flatMap fun s =>
-        PerfectCompletenessQPCP.cswapRaw (offFirst + t)
+        Results.PerfectCompletenessQPCP.cswapRaw (offFirst + t)
           (offTr + (t * dum + (q * L + (L + 1 + w) + q + s)))
           (offBell + s))
 
 lemma mwSelectTrialRefCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwSelectTrialRefRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwSelectTrialRefRaw q) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pT1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pT1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hL1 := scL hc1
-  have hqL1 := PolyCompP.mul (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc q) hL1
+  have hqL1 := PolyCompP.mul (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc q) hL1
   have hCopyAcc := PolyCompP.gate3 .opToffoli
     (PolyCompP.add (scOffMwFirstHit q hc1) pT1)
     (PolyCompP.add (scOffMwTrials q hc1)
       (PolyCompP.add (PolyCompP.mul pT1 (scDummyWidth q hc1)) (PolyCompP.add hqL1 hL1)))
     (scOffMwGoodAcc q hc1)
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have pT2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq pT1
-  have pS2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have pT2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq pT1
+  have pS2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
   have hL2 := scL hc2
-  have hqL2 := PolyCompP.mul (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc q) hL2
+  have hqL2 := PolyCompP.mul (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc q) hL2
   have hL1w2 := PolyCompP.add
-    (PolyCompP.add hL2 (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc 1)) (scW hc2)
+    (PolyCompP.add hL2 (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc 1)) (scW hc2)
   have hEnvOff2 := PolyCompP.add
-    (PolyCompP.add (PolyCompP.add hqL2 hL1w2) (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc q)) pS2
-  have hSwaps := PolyCompP.flatMapRange (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc q)
+    (PolyCompP.add (PolyCompP.add hqL2 hL1w2) (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc q)) pS2
+  have hSwaps := PolyCompP.flatMapRange (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc q)
     (PolyCompP.cswap
       (PolyCompP.add (scOffMwFirstHit q hc2) pT2)
       (PolyCompP.add (scOffMwTrials q hc2)
@@ -1418,33 +1418,33 @@ lemma mwSelectTrialRefCompP (q : ℕ) :
       (PolyCompP.add (scOffMwActBell q hc2) pS2))
   exact PolyCompP.flatMapRange (scT hc0) (PolyCompP.appendRaw hCopyAcc hSwaps)
 
-def mwRouteProofRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwRouteProofRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c; let N_half := sctxN c
-  let q' := PerfectCompletenessQPCP.compiledQueryCount M q R
+  let q' := Results.PerfectCompletenessQPCP.compiledQueryCount M q R
   let offIdx := baseSelOff M q w L R
-  let offBell := offIdx + r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1
+  let offBell := offIdx + r₀ + T * Results.PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1
   let offCur := offIdx + mwWorkWidth q w L r₀ T + (r₀ + 1)
   let offEqL := offCur + q * L + (2 * (q * L) + 1) + (T + 1)
   let offRM := offEqL + (2 * L + 1)
   let offPf := q' * L + 1 +
-    (PerfectCompletenessQPCP.compiledWorkspaceWidth M q w L R 0 + extraStrongWidth q w L r₀ T N_half)
+    (Results.PerfectCompletenessQPCP.compiledWorkspaceWidth M q w L R 0 + extraStrongWidth q w L r₀ T N_half)
   (List.range q).flatMap fun s =>
     (List.range q').flatMap fun a =>
-      PerfectCompletenessQPCP.conjRevRawFn
-        (PerfectCompletenessQPCP.eqBitBlockRaw L (offCur + s * L) (a * L) offEqL offRM)
-        (PerfectCompletenessQPCP.cswapRaw offRM (offPf + a) (offBell + (q + s)))
+      Results.PerfectCompletenessQPCP.conjRevRawFn
+        (Results.PerfectCompletenessQPCP.eqBitBlockRaw L (offCur + s * L) (a * L) offEqL offRM)
+        (Results.PerfectCompletenessQPCP.cswapRaw offRM (offPf + a) (offBell + (q + s)))
 
 lemma mwRouteProofCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwRouteProofRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwRouteProofRaw q) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  let e2 := PerfectCompletenessQPCP.pairEnc e1 PerfectCompletenessQPCP.natEnc
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have hc2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq hc1
-  have pS2 := (PolyCompP.fst e1 PerfectCompletenessQPCP.natEnc).seq
-    (PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc)
-  have pA2 := PolyCompP.snd e1 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  let e2 := Results.PerfectCompletenessQPCP.pairEnc e1 Results.PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq hc1
+  have pS2 := (PolyCompP.fst e1 Results.PerfectCompletenessQPCP.natEnc).seq
+    (PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc)
+  have pA2 := PolyCompP.snd e1 Results.PerfectCompletenessQPCP.natEnc
   have hL2 := scL hc2
   have hRM2 := scOffScrRouteMatch q hc2
   have hEq := PolyCompP.eqBitBlock hL2
@@ -1455,16 +1455,16 @@ lemma mwRouteProofCompP (q : ℕ) :
   have hSwp := PolyCompP.cswap hRM2
     (PolyCompP.add (scStrongSelTotalWires q hc2) pA2)
     (PolyCompP.add (scOffMwActBell q hc2)
-      (PolyCompP.add (PolyCompP.const e2 PerfectCompletenessQPCP.natEnc q) pS2))
-  exact PolyCompP.flatMapRange (PolyCompP.const e0 PerfectCompletenessQPCP.natEnc q)
+      (PolyCompP.add (PolyCompP.const e2 Results.PerfectCompletenessQPCP.natEnc q) pS2))
+  exact PolyCompP.flatMapRange (PolyCompP.const e0 Results.PerfectCompletenessQPCP.natEnc q)
     (PolyCompP.flatMapRange (scQueryCount q hc1) (PolyCompP.conjRevRaw hEq hSwp))
 
-def mwRoutingFullRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
-  PerfectCompletenessQPCP.conjRevRawFn (compCurPathRaw q c)
+def mwRoutingFullRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
+  Results.PerfectCompletenessQPCP.conjRevRawFn (compCurPathRaw q c)
     (mwPathHitRaw q c ++ mwFirstHitRaw q c ++ mwSelectTrialRefRaw q c ++ mwRouteProofRaw q c)
 
 lemma mwRoutingFullCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwRoutingFullRaw q) :=
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwRoutingFullRaw q) :=
   PolyCompP.conjRevRaw (compCurPathCompP q)
     (PolyCompP.appendRaw
       (PolyCompP.appendRaw
@@ -1472,49 +1472,49 @@ lemma mwRoutingFullCompP (q : ℕ) :
         (mwSelectTrialRefCompP q))
       (mwRouteProofCompP q))
 
-def mwBellRotRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwBellRotRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
   let offBell := baseSelOff M q w L R + r₀ +
-    T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1
+    T * Results.PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1
   (List.range q).flatMap fun s =>
-    PerfectCompletenessQPCP.rawGate2 .opCNOT (offBell + s) (offBell + (q + s)) ++
-      PerfectCompletenessQPCP.rawGate1 .opH (offBell + s)
+    Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offBell + s) (offBell + (q + s)) ++
+      Results.PerfectCompletenessQPCP.rawGate1 .opH (offBell + s)
 
 lemma mwBellRotCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwBellRotRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwBellRotRaw q) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pS1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pS1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hRef := PolyCompP.add (scOffMwActBell q hc1) pS1
   have hPf := PolyCompP.add (scOffMwActBell q hc1)
-    (PolyCompP.add (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc q) pS1)
-  exact PolyCompP.flatMapRange (PolyCompP.const e0 PerfectCompletenessQPCP.natEnc q)
+    (PolyCompP.add (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc q) pS1)
+  exact PolyCompP.flatMapRange (PolyCompP.const e0 Results.PerfectCompletenessQPCP.natEnc q)
     (PolyCompP.appendRaw (PolyCompP.gate2 .opCNOT hRef hPf) (PolyCompP.gate1 .opH hRef))
 
-def mwStepRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwStepRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
-  let oneW := PerfectCompletenessQPCP.offCtrlConsts M q L R
+  let oneW := Results.PerfectCompletenessQPCP.offCtrlConsts M q L R
   let scrW := oneW + 1
   let offIdx := baseSelOff M q w L R
   let offTr := offIdx + r₀
-  let dum := PerfectCompletenessQPCP.dummyTrialWidth q w L
-  PerfectCompletenessQPCP.rawGate1 .opX oneW ++
-    ((List.range r₀).flatMap fun b => PerfectCompletenessQPCP.rawGate1 .opH (offIdx + b)) ++
+  let dum := Results.PerfectCompletenessQPCP.dummyTrialWidth q w L
+  Results.PerfectCompletenessQPCP.rawGate1 .opX oneW ++
+    ((List.range r₀).flatMap fun b => Results.PerfectCompletenessQPCP.rawGate1 .opH (offIdx + b)) ++
     ((List.range T).flatMap fun t =>
       fullDummyTrialRaw q w L oneW scrW (offTr + t * dum) (sctxStages c)) ++
-    PerfectCompletenessQPCP.rawGate1 .opX oneW ++
+    Results.PerfectCompletenessQPCP.rawGate1 .opX oneW ++
     mwRoutingFullRaw q c ++
     mwBellRotRaw q c
 
 lemma mwStepCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwStepRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwStepRaw q) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pI1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pI1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
   have hOne0 := scOffCtrlConsts q hc0
   have hIdxHad := PolyCompP.flatMapRange (scR0 hc0)
     (PolyCompP.gate1 .opH (PolyCompP.add (scOffMwIdx q hc1) pI1))
@@ -1534,21 +1534,21 @@ lemma mwStepCompP (q : ℕ) :
     (mwBellRotCompP q)
 
 def mwMeasGoodCopyRaw (q : ℕ) (c : StrongCtx) (step : ℕ) :
-    List PerfectCompletenessQPCP.CircuitSym :=
+    List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
   let offIdx := baseSelOff M q w L R
-  let offGood := offIdx + r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T
+  let offGood := offIdx + r₀ + T * Results.PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T
   let offBell := offGood + 1
   let offScrG := offIdx + mwWorkWidth q w L r₀ T + (r₀ + 1) + q * L +
     (2 * (q * L) + 1) + (T + 1) + (2 * L + 1) + 1
   let offMeas := offIdx + mwWorkWidth q w L r₀ T + mwCleanScrWidth q w L r₀ T
-  PerfectCompletenessQPCP.conjRevRawFn
-    (PerfectCompletenessQPCP.prefixMatchConstRaw (2 * q) (fun k => offBell + k) false offScrG)
-    (PerfectCompletenessQPCP.rawGate3 .opToffoli (offScrG + 2 * q) offGood (offMeas + step))
+  Results.PerfectCompletenessQPCP.conjRevRawFn
+    (Results.PerfectCompletenessQPCP.prefixMatchConstRaw (2 * q) (fun k => offBell + k) false offScrG)
+    (Results.PerfectCompletenessQPCP.rawGate3 .opToffoli (offScrG + 2 * q) offGood (offMeas + step))
 
 def mwMeasZeroCopyRaw (q : ℕ) (c : StrongCtx) (step : ℕ) :
-    List PerfectCompletenessQPCP.CircuitSym :=
+    List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
   let offW := baseSelOff M q w L R
@@ -1556,29 +1556,29 @@ def mwMeasZeroCopyRaw (q : ℕ) (c : StrongCtx) (step : ℕ) :
   let offScrZ := offW + W_work + (r₀ + 1) + q * L +
     (2 * (q * L) + 1) + (T + 1) + (2 * L + 1) + 1 + (2 * q + 1)
   let offMeas := offW + W_work + mwCleanScrWidth q w L r₀ T
-  PerfectCompletenessQPCP.conjRevRawFn
-    (PerfectCompletenessQPCP.prefixMatchConstRaw W_work (fun i => offW + i) false offScrZ)
-    (PerfectCompletenessQPCP.rawGate2 .opCNOT (offScrZ + W_work) (offMeas + step))
+  Results.PerfectCompletenessQPCP.conjRevRawFn
+    (Results.PerfectCompletenessQPCP.prefixMatchConstRaw W_work (fun i => offW + i) false offScrZ)
+    (Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offScrZ + W_work) (offMeas + step))
 
 def mwDeferredStepRaw (q : ℕ) (c : StrongCtx) (step : ℕ) :
-    List PerfectCompletenessQPCP.CircuitSym :=
+    List Results.PerfectCompletenessQPCP.CircuitSym :=
   if !(decide (step % 2 = 1)) then
-    PerfectCompletenessQPCP.conjRevRawFn (mwStepRaw q c) (mwMeasGoodCopyRaw q c step)
+    Results.PerfectCompletenessQPCP.conjRevRawFn (mwStepRaw q c) (mwMeasGoodCopyRaw q c step)
   else
     mwMeasZeroCopyRaw q c step
 
 lemma mwDeferredStepCompP (q : ℕ) :
-    PolyCompP (PerfectCompletenessQPCP.pairEnc strongCtxEnc PerfectCompletenessQPCP.natEnc)
-      PerfectCompletenessQPCP.rawEnc (fun p => mwDeferredStepRaw q p.1 p.2) := by
-  let e1 := PerfectCompletenessQPCP.pairEnc strongCtxEnc PerfectCompletenessQPCP.natEnc
-  have hc1 := PolyCompP.fst strongCtxEnc PerfectCompletenessQPCP.natEnc
-  have pStep1 := PolyCompP.snd strongCtxEnc PerfectCompletenessQPCP.natEnc
+    PolyCompP (Results.PerfectCompletenessQPCP.pairEnc strongCtxEnc Results.PerfectCompletenessQPCP.natEnc)
+      Results.PerfectCompletenessQPCP.rawEnc (fun p => mwDeferredStepRaw q p.1 p.2) := by
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc strongCtxEnc Results.PerfectCompletenessQPCP.natEnc
+  have hc1 := PolyCompP.fst strongCtxEnc Results.PerfectCompletenessQPCP.natEnc
+  have pStep1 := PolyCompP.snd strongCtxEnc Results.PerfectCompletenessQPCP.natEnc
   have hBell1 := scOffMwActBell q hc1
   have hPmG := PolyCompP.prefixMatchLinear false
-    (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc (2 * q))
+    (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc (2 * q))
     hBell1 (scOffScrGood q hc1)
   have hMidG := PolyCompP.gate3 .opToffoli
-    (PolyCompP.add (scOffScrGood q hc1) (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc (2 * q)))
+    (PolyCompP.add (scOffScrGood q hc1) (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc (2 * q)))
     (scOffMwGoodAcc q hc1)
     (PolyCompP.add (scOffMwMeas q hc1) pStep1)
   have hGood := PolyCompP.conjRevRaw hPmG hMidG
@@ -1591,11 +1591,11 @@ lemma mwDeferredStepCompP (q : ℕ) :
     (PolyCompP.add (scOffMwMeas q hc1) pStep1)
   have hZero := PolyCompP.conjRevRaw hPmZ hMidZ
   exact PolyCompP.ite
-    ((pStep1.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natOdd)).seq
-      (PolyCompP.ofRaw PerfectCompletenessQPCP.boolNot))
+    ((pStep1.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natOdd)).seq
+      (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.boolNot))
     hEven hZero
 
-def mwStayComputeRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def mwStayComputeRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c; let N_half := sctxN c
   let offMeas := baseSelOff M q w L R + mwWorkWidth q w L r₀ T +
@@ -1603,33 +1603,33 @@ def mwStayComputeRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.Ci
   let offStay := offMeas + 2 * N_half
   (List.range (2 * N_half)).flatMap fun step =>
     if !(decide (0 < step)) then
-      PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + step) (offStay + step)
+      Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + step) (offStay + step)
     else
-      PerfectCompletenessQPCP.rawGate1 .opX (offStay + step) ++
-        PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + (step - 1)) (offStay + step) ++
-        PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + step) (offStay + step)
+      Results.PerfectCompletenessQPCP.rawGate1 .opX (offStay + step) ++
+        Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + (step - 1)) (offStay + step) ++
+        Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offMeas + step) (offStay + step)
 
 lemma mwStayComputeCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (mwStayComputeRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (mwStayComputeRaw q) := by
   let e0 := strongCtxEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pS1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
-  have hm0 := PolyCompP.mul (PolyCompP.const e0 PerfectCompletenessQPCP.natEnc 2) (scN hc0)
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pS1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
+  have hm0 := PolyCompP.mul (PolyCompP.const e0 Results.PerfectCompletenessQPCP.natEnc 2) (scN hc0)
   have hMeasS := PolyCompP.add (scOffMwMeas q hc1) pS1
   have hStayS := PolyCompP.add (scOffMwStay q hc1) pS1
   have hMeasPrev := PolyCompP.add (scOffMwMeas q hc1)
-    (pS1.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natPred))
+    (pS1.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natPred))
   have hElse := PolyCompP.appendRaw
     (PolyCompP.appendRaw (PolyCompP.gate1 .opX hStayS) (PolyCompP.gate2 .opCNOT hMeasPrev hStayS))
     (PolyCompP.gate2 .opCNOT hMeasS hStayS)
   exact PolyCompP.flatMapRange hm0
     (PolyCompP.ite
-      ((pS1.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natIsPos)).seq
-        (PolyCompP.ofRaw PerfectCompletenessQPCP.boolNot))
+      ((pS1.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natIsPos)).seq
+        (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.boolNot))
       (PolyCompP.gate2 .opCNOT hMeasS hStayS) hElse)
 
-def verifyGatesStrongRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPCP.CircuitSym :=
+def verifyGatesStrongRaw (q : ℕ) (c : StrongCtx) : List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c
   let N_half := sctxN c; let k_thresh := sctxK c
@@ -1638,34 +1638,34 @@ def verifyGatesStrongRaw (q : ℕ) (c : StrongCtx) : List PerfectCompletenessQPC
     mwCleanScrWidth q w L r₀ T
   let offStay := offMeas + m
   let offDP := offStay + m
-  let offOut := PerfectCompletenessQPCP.offNAOut M q L R
+  let offOut := Results.PerfectCompletenessQPCP.offNAOut M q L R
   ((List.range m).flatMap (mwDeferredStepRaw q c)) ++
     mwStayComputeRaw q c ++
-    PerfectCompletenessQPCP.oneHotCountRaw m offStay offDP ++
+    Results.PerfectCompletenessQPCP.oneHotCountRaw m offStay offDP ++
     ((List.range (m + 1)).flatMap fun cnt =>
       if decide (k_thresh ≤ cnt) then
-        PerfectCompletenessQPCP.rawGate2 .opCNOT (offDP + (m * (m + 1) + cnt)) offOut
+        Results.PerfectCompletenessQPCP.rawGate2 .opCNOT (offDP + (m * (m + 1) + cnt)) offOut
       else [])
 
 lemma verifyGatesStrongCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (verifyGatesStrongRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (verifyGatesStrongRaw q) := by
   let e0 := strongCtxEnc
-  let e1 := PerfectCompletenessQPCP.pairEnc e0 PerfectCompletenessQPCP.natEnc
+  let e1 := Results.PerfectCompletenessQPCP.pairEnc e0 Results.PerfectCompletenessQPCP.natEnc
   have hc0 := PolyCompP.idComp e0
-  have hc1 := PolyCompP.fst e0 PerfectCompletenessQPCP.natEnc
-  have pCnt1 := PolyCompP.snd e0 PerfectCompletenessQPCP.natEnc
-  have hm0 := PolyCompP.mul (PolyCompP.const e0 PerfectCompletenessQPCP.natEnc 2) (scN hc0)
-  have hm0_1 := PolyCompP.add hm0 (PolyCompP.const e0 PerfectCompletenessQPCP.natEnc 1)
-  have hm1 := PolyCompP.mul (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc 2) (scN hc1)
-  have hm1_1 := PolyCompP.add hm1 (PolyCompP.const e1 PerfectCompletenessQPCP.natEnc 1)
+  have hc1 := PolyCompP.fst e0 Results.PerfectCompletenessQPCP.natEnc
+  have pCnt1 := PolyCompP.snd e0 Results.PerfectCompletenessQPCP.natEnc
+  have hm0 := PolyCompP.mul (PolyCompP.const e0 Results.PerfectCompletenessQPCP.natEnc 2) (scN hc0)
+  have hm0_1 := PolyCompP.add hm0 (PolyCompP.const e0 Results.PerfectCompletenessQPCP.natEnc 1)
+  have hm1 := PolyCompP.mul (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc 2) (scN hc1)
+  have hm1_1 := PolyCompP.add hm1 (PolyCompP.const e1 Results.PerfectCompletenessQPCP.natEnc 1)
   have hAllSteps := PolyCompP.flatMapRange hm0 (mwDeferredStepCompP q)
   have hPop := PolyCompP.oneHotCount hm0 (scOffMwStay q hc0) (scOffMwDP q hc0)
   have hThresh := PolyCompP.flatMapRange hm0_1
-    (PolyCompP.ite ((PolyCompP.pair (scK hc1) pCnt1).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natLe))
+    (PolyCompP.ite ((PolyCompP.pair (scK hc1) pCnt1).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natLe))
       (PolyCompP.gate2 .opCNOT
         (PolyCompP.add (scOffMwDP q hc1) (PolyCompP.add (PolyCompP.mul hm1 hm1_1) pCnt1))
         (scOffNAOut q hc1))
-      (PolyCompP.const e1 PerfectCompletenessQPCP.rawEnc []))
+      (PolyCompP.const e1 Results.PerfectCompletenessQPCP.rawEnc []))
   exact PolyCompP.appendRaw
     (PolyCompP.appendRaw
       (PolyCompP.appendRaw hAllSteps (mwStayComputeCompP q))
@@ -1676,152 +1676,152 @@ lemma verifyGatesStrongCompP (q : ℕ) :
 
 private lemma noCtrl_compCurPathCircuit (M q w L r₀ T N_half : ℕ) :
     ∀ g ∈ compCurPathCircuit M q w L r₀ T N_half,
-      PerfectCompletenessQPCP.hasNoCtrlStage g = true := by
+      Results.PerfectCompletenessQPCP.hasNoCtrlStage g = true := by
   unfold compCurPathCircuit
-  refine PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun r _ => ?_
-  refine PerfectCompletenessQPCP.noCtrl_append
-    (PerfectCompletenessQPCP.noCtrl_append ?_ ?_)
-    (PerfectCompletenessQPCP.noCtrl_reverse ?_)
-  · refine PerfectCompletenessQPCP.noCtrl_append
-      (PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => ?_)
-      (PerfectCompletenessQPCP.noCtrl_of_isClassical
-        (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
+  refine Results.PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun r _ => ?_
+  refine Results.PerfectCompletenessQPCP.noCtrl_append
+    (Results.PerfectCompletenessQPCP.noCtrl_append ?_ ?_)
+    (Results.PerfectCompletenessQPCP.noCtrl_reverse ?_)
+  · refine Results.PerfectCompletenessQPCP.noCtrl_append
+      (Results.PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => ?_)
+      (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+        (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
     split_ifs at hg <;> simp at hg
     subst hg; rfl
-  · refine PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun s _ g hg => ?_
+  · refine Results.PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun s _ g hg => ?_
     rcases List.mem_map.mp hg with ⟨bit, _, rfl⟩
     rfl
-  · refine PerfectCompletenessQPCP.noCtrl_append
-      (PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => ?_)
-      (PerfectCompletenessQPCP.noCtrl_of_isClassical
-        (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
+  · refine Results.PerfectCompletenessQPCP.noCtrl_append
+      (Results.PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => ?_)
+      (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+        (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
     split_ifs at hg <;> simp at hg
     subst hg; rfl
 
 private lemma encExpand_compCurPathCircuit {q r₀ T N_half : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
-    PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
+    Results.PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
       (compCurPathCircuit D.M q D.w D.L r₀ T N_half) =
       compCurPathRaw q (mkStrongCtx r₀ T N_half k_thresh D) := by
   let scr := strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half
   unfold compCurPathCircuit compCurPathRaw baseSelOff
   dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-  refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun r => ?_
-  rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
-    (PerfectCompletenessQPCP.noCtrl_append
-      (PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => by
+  refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun r => ?_
+  rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+    (Results.PerfectCompletenessQPCP.noCtrl_append
+      (Results.PerfectCompletenessQPCP.noCtrl_flatMap _ _ fun b _ g hg => by
         split_ifs at hg <;> simp at hg; subst hg; rfl)
-      (PerfectCompletenessQPCP.noCtrl_of_isClassical
-        (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _)))]
+      (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+        (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _)))]
   congr 1
-  · rw [PerfectCompletenessQPCP.encExpand_append]
+  · rw [Results.PerfectCompletenessQPCP.encExpand_append]
     congr 1
-    · refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun b => ?_
+    · refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun b => ?_
       by_cases htb : r.val.testBit b.val
-      · simp [htb, PerfectCompletenessQPCP.encExpand_pauliX, mwIdxWire,
-          PerfectCompletenessQPCP.mkBlockWire_val, offMwIdx, offMwWork, baseSelWires]
+      · simp [htb, Results.PerfectCompletenessQPCP.encExpand_pauliX, mwIdxWire,
+          Results.PerfectCompletenessQPCP.mkBlockWire_val, offMwIdx, offMwWork, baseSelWires]
       · simp [htb]
-    · exact PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
-        (fun b => PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + b)
-        (PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 +
+    · exact Results.PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
+        (fun b => Results.PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + b)
+        (Results.PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 +
           mwWorkWidth q D.w D.L r₀ T)
         (fun _ => rfl) (fun _ => rfl)
-  · refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
-    refine PerfectCompletenessQPCP.encExpand_finRange_map D scr _ _ fun bit => ?_
-    rw [PerfectCompletenessQPCP.encExpand_toffoli]
+  · refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_map D scr _ _ fun bit => ?_
+    rw [Results.PerfectCompletenessQPCP.encExpand_toffoli]
     simp [scrPrefR0Wire, strongVerPathWire, embBaseToStrongVer,
-      PerfectCompletenessQPCP.selPathWire, PerfectCompletenessQPCP.selDummyBlockWire,
-      scrCurPathWire, scrCurPathFlatWire, PerfectCompletenessQPCP.mkBlockWire_val,
+      Results.PerfectCompletenessQPCP.selPathWire, Results.PerfectCompletenessQPCP.selDummyBlockWire,
+      scrCurPathWire, scrCurPathFlatWire, Results.PerfectCompletenessQPCP.mkBlockWire_val,
       offScrCurPath, offScrPrefR0, offCleanScr, offMwWork, baseSelWires, Nat.add_assoc]
 
 private lemma encExpand_mwRoutingFullCircuit {q r₀ T N_half : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
-    PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
+    Results.PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
       (mwRoutingFullCircuit D.M q D.w D.L r₀ T N_half) =
       mwRoutingFullRaw q (mkStrongCtx r₀ T N_half k_thresh D) := by
   let scr := strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half
   unfold mwRoutingFullCircuit mwRoutingFullRaw
-  rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+  rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
       (noCtrl_compCurPathCircuit D.M q D.w D.L r₀ T N_half),
     encExpand_compCurPathCircuit D k_thresh]
   congr 1
-  rw [PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_append,
-    PerfectCompletenessQPCP.encExpand_append]
+  rw [Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_append,
+    Results.PerfectCompletenessQPCP.encExpand_append]
   congr 1
   · congr 1
     · congr 1
       · unfold mwPathHitCircuit mwPathHitRaw baseSelOff
         dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-        refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
-        exact PerfectCompletenessQPCP.encExpand_eqBitBlockCircuit D scr _ _ _ _ _ _ _ _ _ _ _ _
+        refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
+        exact Results.PerfectCompletenessQPCP.encExpand_eqBitBlockCircuit D scr _ _ _ _ _ _ _ _ _ _ _ _
           (fun k => by simp [mwTrialPathFlatWire, mwTrialWire,
-            PerfectCompletenessQPCP.mkBlockWire_val, Nat.add_assoc])
+            Results.PerfectCompletenessQPCP.mkBlockWire_val, Nat.add_assoc])
           (fun _ => rfl) (fun _ => rfl)
       · unfold mwFirstHitCircuit mwFirstHitRaw baseSelOff
         dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-        refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
-        rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
-          (PerfectCompletenessQPCP.noCtrl_of_isClassical
-            (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
+        refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
+        rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+          (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+            (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
         congr 1
-        · exact PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
+        · exact Results.PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
             (fun i => offMwPathHit D.M q D.w D.L r₀ T + i)
             (offScrPrefT D.M q D.w D.L r₀ T)
             (fun _ => rfl) (fun _ => rfl)
-        · rw [PerfectCompletenessQPCP.encExpand_toffoli]
+        · rw [Results.PerfectCompletenessQPCP.encExpand_toffoli]
           rfl
     · unfold mwSelectTrialRefCircuit mwSelectTrialRefRaw baseSelOff
       dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-      refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
-      rw [PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_toffoli]
+      refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
+      rw [Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_toffoli]
       congr 1
-      refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
-      rw [PerfectCompletenessQPCP.encExpand_cswapCircuit]
+      refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
+      rw [Results.PerfectCompletenessQPCP.encExpand_cswapCircuit]
       rfl
   · unfold mwRouteProofCircuit mwRouteProofRaw baseSelOff
     dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT, sctxN]
-    refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
-    refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun a => ?_
-    rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
-      (PerfectCompletenessQPCP.noCtrl_of_isClassical
-        (PerfectCompletenessQPCP.isClassicalCircuit_eqBitBlockCircuit _ _ _ _ _ _ _ _ _))]
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun a => ?_
+    rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+      (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+        (Results.PerfectCompletenessQPCP.isClassicalCircuit_eqBitBlockCircuit _ _ _ _ _ _ _ _ _))]
     congr 1
-    · exact PerfectCompletenessQPCP.encExpand_eqBitBlockCircuit D scr _ _ _ _ _ _ _ _ _ _ _ _
+    · exact Results.PerfectCompletenessQPCP.encExpand_eqBitBlockCircuit D scr _ _ _ _ _ _ _ _ _ _ _ _
         (fun bit => by simp [scrCurPathWire, scrCurPathFlatWire,
-          PerfectCompletenessQPCP.mkBlockWire_val, Nat.add_assoc])
+          Results.PerfectCompletenessQPCP.mkBlockWire_val, Nat.add_assoc])
         (fun bit => by simp [strongVerNAQueryWire, embBaseToStrongVer,
-          PerfectCompletenessQPCP.selNAQueryWire, PerfectCompletenessQPCP.mkBlockWire_val])
+          Results.PerfectCompletenessQPCP.selNAQueryWire, Results.PerfectCompletenessQPCP.mkBlockWire_val])
         (fun _ => rfl)
-    · rw [PerfectCompletenessQPCP.encExpand_cswapCircuit]
+    · rw [Results.PerfectCompletenessQPCP.encExpand_cswapCircuit]
       rfl
 
 private lemma encExpand_mwStepTemplate {q r₀ T N_half : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
-    PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) (k_thresh : ℕ) :
+    Results.PerfectCompletenessQPCP.encExpand D (strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half)
       (mwStepTemplate D.M q D.w D.L r₀ T N_half) =
       mwStepRaw q (mkStrongCtx r₀ T N_half k_thresh D) := by
   let scr := strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half
   unfold mwStepTemplate mwStepRaw baseSelOff
   dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT, sctxStages]
-  rw [PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_append,
-    PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_append,
-    PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_pauliX,
+  rw [Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_append,
+    Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_append,
+    Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_pauliX,
     encExpand_mwRoutingFullCircuit D k_thresh]
   have hone_val : (strongVerOneWire D.M q D.w D.L r₀ T N_half).val =
-      PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) := by
-    simp [strongVerOneWire, embBaseToStrongVer, PerfectCompletenessQPCP.selOneWire,
-      PerfectCompletenessQPCP.mkBlockWire_val]
-  have hscr_val : scr.val = PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) + 1 := by
+      Results.PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) := by
+    simp [strongVerOneWire, embBaseToStrongVer, Results.PerfectCompletenessQPCP.selOneWire,
+      Results.PerfectCompletenessQPCP.mkBlockWire_val]
+  have hscr_val : scr.val = Results.PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) + 1 := by
     simp [scr, strongVerCtrlScratchWire, embBaseToStrongVer,
-      PerfectCompletenessQPCP.selCtrlScratchWire, PerfectCompletenessQPCP.mkBlockWire_val]
-  have hHad : PerfectCompletenessQPCP.encExpand D scr
+      Results.PerfectCompletenessQPCP.selCtrlScratchWire, Results.PerfectCompletenessQPCP.mkBlockWire_val]
+  have hHad : Results.PerfectCompletenessQPCP.encExpand D scr
       ((List.finRange r₀).map fun b => .hadamard (mwIdxWire D.M q D.w D.L r₀ T N_half b)) =
       ((List.range r₀).flatMap fun b =>
-        PerfectCompletenessQPCP.rawGate1 .opH
-          (PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + b)) := by
-    refine PerfectCompletenessQPCP.encExpand_finRange_map D scr _ _ fun b => ?_
-    rw [PerfectCompletenessQPCP.encExpand_hadamard]; rfl
-  have hTr : PerfectCompletenessQPCP.encExpand D scr
+        Results.PerfectCompletenessQPCP.rawGate1 .opH
+          (Results.PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + b)) := by
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_map D scr _ _ fun b => ?_
+    rw [Results.PerfectCompletenessQPCP.encExpand_hadamard]; rfl
+  have hTr : Results.PerfectCompletenessQPCP.encExpand D scr
       ((List.finRange T).flatMap fun t =>
         fullDummyTrialCircuit
           (strongVerOneWire D.M q D.w D.L r₀ T N_half)
@@ -1829,63 +1829,63 @@ private lemma encExpand_mwStepTemplate {q r₀ T N_half : ℕ}
           (by intro u; exact fin_ne_of_val_ne (by
             have hone : (strongVerOneWire D.M q D.w D.L r₀ T N_half).val <
                 baseSelWires D.M q D.w D.L r₀ :=
-              (PerfectCompletenessQPCP.selOneWire D.M q D.w D.L (2 ^ r₀) 0).isLt
-            simp only [mwTrialEmb_apply, mwTrialWire, PerfectCompletenessQPCP.mkBlockWire_val]
+              (Results.PerfectCompletenessQPCP.selOneWire D.M q D.w D.L (2 ^ r₀) 0).isLt
+            simp only [mwTrialEmb_apply, mwTrialWire, Results.PerfectCompletenessQPCP.mkBlockWire_val]
             unfold offMwTrials offMwIdx offMwWork; omega))) =
       ((List.range T).flatMap fun t =>
         fullDummyTrialRaw q D.w D.L
-          (PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀))
-          (PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) + 1)
-          (PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + r₀ +
-            t * PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L)
-          (PerfectCompletenessQPCP.stagesBlob D)) := by
-    refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
+          (Results.PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀))
+          (Results.PerfectCompletenessQPCP.offCtrlConsts D.M q D.L (2 ^ r₀) + 1)
+          (Results.PerfectCompletenessQPCP.selTotalWires D.M q D.w D.L (2 ^ r₀) 0 + r₀ +
+            t * Results.PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L)
+          (Results.PerfectCompletenessQPCP.stagesBlob D)) := by
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun t => ?_
     rw [encExpand_fullDummyTrialCircuit D
       (strongVerOneWire D.M q D.w D.L r₀ T N_half) scr
       (mwTrialEmb D.M q D.w D.L r₀ T N_half t) _
       (fin_ne_of_val_ne (by rw [hone_val, hscr_val]; omega))
       (fun u => fin_ne_of_val_ne (by
         have hbase : scr.val < baseSelWires D.M q D.w D.L r₀ :=
-          (PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0).isLt
-        simp only [mwTrialEmb_apply, mwTrialWire, PerfectCompletenessQPCP.mkBlockWire_val]
+          (Results.PerfectCompletenessQPCP.selCtrlScratchWire D.M q D.w D.L (2 ^ r₀) 0).isLt
+        simp only [mwTrialEmb_apply, mwTrialWire, Results.PerfectCompletenessQPCP.mkBlockWire_val]
         unfold offMwTrials offMwIdx offMwWork; omega))
-      (offMwTrials D.M q D.w D.L r₀ + t.val * PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L)
-      (fun u => by simp [mwTrialEmb_apply, mwTrialWire, PerfectCompletenessQPCP.mkBlockWire_val,
+      (offMwTrials D.M q D.w D.L r₀ + t.val * Results.PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L)
+      (fun u => by simp [mwTrialEmb_apply, mwTrialWire, Results.PerfectCompletenessQPCP.mkBlockWire_val,
         Nat.add_assoc]),
       hone_val, hscr_val]
-  have hBell : PerfectCompletenessQPCP.encExpand D scr
+  have hBell : Results.PerfectCompletenessQPCP.encExpand D scr
       (mwBellRotCircuit D.M q D.w D.L r₀ T N_half) =
       mwBellRotRaw q (mkStrongCtx r₀ T N_half k_thresh D) := by
     unfold mwBellRotCircuit mwBellRotRaw baseSelOff
     dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-    refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
-    rw [show ([.cnot _ _ _, .hadamard _] : PerfectCompletenessQPCP.TemplateCircuit q D.L D.w _) =
+    refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun s => ?_
+    rw [show ([.cnot _ _ _, .hadamard _] : Results.PerfectCompletenessQPCP.TemplateCircuit q D.L D.w _) =
       [.cnot _ _ _] ++ [.hadamard _] from rfl,
-      PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_cnot,
-      PerfectCompletenessQPCP.encExpand_hadamard]
-    simp [mwActRefWire, mwActPfWire, mwActBellWire, PerfectCompletenessQPCP.mkBlockWire_val,
+      Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_cnot,
+      Results.PerfectCompletenessQPCP.encExpand_hadamard]
+    simp [mwActRefWire, mwActPfWire, mwActBellWire, Results.PerfectCompletenessQPCP.mkBlockWire_val,
       offMwActBell, offMwGoodAcc, offMwFirstHit, offMwPathHit, offMwTrials, offMwIdx,
       offMwWork, baseSelWires]
   rw [hone_val, hHad, hTr, hBell]
   rfl
 
 theorem verifyGatesStrongRaw_spec {q r₀ T N_half k_thresh : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
     verifyGatesStrongRaw q (mkStrongCtx r₀ T N_half k_thresh D) =
       ((compilePCGateStrong r₀ T N_half k_thresh D).verifyGates).flatMap
-        PerfectCompletenessQPCP.encodeUnivGate := by
+        Results.PerfectCompletenessQPCP.encodeUnivGate := by
   let scr := strongVerCtrlScratchWire D.M q D.w D.L r₀ T N_half
   symm
-  change PerfectCompletenessQPCP.encExpand D scr
+  change Results.PerfectCompletenessQPCP.encExpand D scr
       (verifyTemplateStrong D.M q D.w D.L r₀ T N_half k_thresh) = _
   unfold verifyTemplateStrong verifyGatesStrongRaw baseSelOff
   dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT, sctxN, sctxK]
-  rw [PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_append,
-    PerfectCompletenessQPCP.encExpand_append]
+  rw [Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_append,
+    Results.PerfectCompletenessQPCP.encExpand_append]
   congr 1
   · congr 1
     · congr 1
-      · refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun step => ?_
+      · refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun step => ?_
         unfold mwDeferredStepCircuit mwDeferredStepRaw
         have hpar : (step.val % 2 = 0) ↔ ((!(decide (step.val % 2 = 1))) = true) := by
           constructor
@@ -1896,19 +1896,19 @@ theorem verifyGatesStrongRaw_spec {q r₀ T N_half k_thresh : ℕ}
         by_cases hev : step.val % 2 = 0
         · rw [ite_eq_left_iff.mpr fun h => False.elim (h hev),
               ite_eq_left_iff.mpr fun h => False.elim (h (hpar.mp hev)),
-              PerfectCompletenessQPCP.encExpand_conj_inv, encExpand_mwStepTemplate D k_thresh]
+              Results.PerfectCompletenessQPCP.encExpand_conj_inv, encExpand_mwStepTemplate D k_thresh]
           congr 1
           unfold mwMeasGoodCopyCircuit mwMeasGoodCopyRaw baseSelOff
           dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-          rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
-            (PerfectCompletenessQPCP.noCtrl_of_isClassical
-              (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
+          rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+            (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+              (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
           congr 1
-          · exact PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
+          · exact Results.PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
               (fun k => offMwActBell D.M q D.w D.L r₀ T + k)
               (offScrGood D.M q D.w D.L r₀ T)
               (fun _ => rfl) (fun _ => rfl)
-          · rw [PerfectCompletenessQPCP.encExpand_toffoli]
+          · rw [Results.PerfectCompletenessQPCP.encExpand_toffoli]
             rfl
         · have hodd : ¬ ((!(decide (step.val % 2 = 1))) = true) :=
             fun h => hev (hpar.mpr h)
@@ -1916,24 +1916,24 @@ theorem verifyGatesStrongRaw_spec {q r₀ T N_half k_thresh : ℕ}
               ite_eq_right_iff.mpr fun h => False.elim (hodd h)]
           unfold mwMeasZeroCopyCircuit mwMeasZeroCopyRaw baseSelOff
           dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT]
-          rw [PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
-            (PerfectCompletenessQPCP.noCtrl_of_isClassical
-              (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
+          rw [Results.PerfectCompletenessQPCP.encExpand_conj_rev D scr _ _
+            (Results.PerfectCompletenessQPCP.noCtrl_of_isClassical
+              (Results.PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))]
           congr 1
-          · exact PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
+          · exact Results.PerfectCompletenessQPCP.encExpand_prefixMatchCircuit_const D scr _ false _ _
               (fun i => offMwWork D.M q D.w D.L r₀ + i)
               (offScrZero D.M q D.w D.L r₀ T)
               (fun _ => rfl) (fun _ => rfl)
-          · rw [PerfectCompletenessQPCP.encExpand_cnot]
+          · rw [Results.PerfectCompletenessQPCP.encExpand_cnot]
             rfl
       · unfold mwStayComputeCircuit mwStayComputeRaw baseSelOff
         dsimp only [mkStrongCtx, sctxM, sctxW, sctxL, sctxR0, sctxR, sctxT, sctxN]
-        refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun step => ?_
+        refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun step => ?_
         by_cases hs0 : step.val = 0
         · rw [dite_eq_left_of_eq_true (eq_true hs0)]
           have hnp : (!(decide (0 < step.val))) = true := by simp [hs0]
           rw [ite_eq_left_iff.mpr fun h => False.elim (h hnp),
-            PerfectCompletenessQPCP.encExpand_cnot]
+            Results.PerfectCompletenessQPCP.encExpand_cnot]
           rfl
         · rw [dite_eq_right_iff.mpr fun h => False.elim (hs0 h)]
           have hp : ¬ ((!(decide (0 < step.val))) = true) := by
@@ -1941,54 +1941,54 @@ theorem verifyGatesStrongRaw_spec {q r₀ T N_half k_thresh : ℕ}
             simp [hpos]
           rw [ite_eq_right_iff.mpr fun h => False.elim (hp h)]
           rw [show ([.pauliX _, .cnot _ _ _, .cnot _ _ _] :
-              PerfectCompletenessQPCP.TemplateCircuit q D.L D.w _) =
+              Results.PerfectCompletenessQPCP.TemplateCircuit q D.L D.w _) =
             [.pauliX _] ++ [.cnot _ _ _] ++ [.cnot _ _ _] from rfl,
-            PerfectCompletenessQPCP.encExpand_append, PerfectCompletenessQPCP.encExpand_append,
-            PerfectCompletenessQPCP.encExpand_pauliX,
-            PerfectCompletenessQPCP.encExpand_cnot, PerfectCompletenessQPCP.encExpand_cnot]
+            Results.PerfectCompletenessQPCP.encExpand_append, Results.PerfectCompletenessQPCP.encExpand_append,
+            Results.PerfectCompletenessQPCP.encExpand_pauliX,
+            Results.PerfectCompletenessQPCP.encExpand_cnot, Results.PerfectCompletenessQPCP.encExpand_cnot]
           rfl
-    · exact PerfectCompletenessQPCP.encExpand_oneHotCountCircuit D scr _ _ _ _ _
+    · exact Results.PerfectCompletenessQPCP.encExpand_oneHotCountCircuit D scr _ _ _ _ _
         (fun _ => rfl) (fun _ => rfl)
-  · refine PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun cnt => ?_
+  · refine Results.PerfectCompletenessQPCP.encExpand_finRange_flatMap D scr _ _ fun cnt => ?_
     by_cases hkc : k_thresh ≤ cnt.val
     · rw [ite_eq_left_iff.mpr fun h => False.elim (h hkc),
           ite_eq_left_iff.mpr fun h => False.elim (h (decide_eq_true hkc)),
-          PerfectCompletenessQPCP.encExpand_cnot]
+          Results.PerfectCompletenessQPCP.encExpand_cnot]
       simp [mwDPWire, strongVerNAOutWire, embBaseToStrongVer,
-        PerfectCompletenessQPCP.selNAOutWire, PerfectCompletenessQPCP.mkBlockWire_val]
+        Results.PerfectCompletenessQPCP.selNAOutWire, Results.PerfectCompletenessQPCP.mkBlockWire_val]
     · have hn : ¬ (decide (k_thresh ≤ cnt.val) = true) :=
         fun h => hkc (of_decide_eq_true h)
       rw [ite_eq_right_iff.mpr fun h => False.elim (hkc h),
           ite_eq_right_iff.mpr fun h => False.elim (hn h),
-          PerfectCompletenessQPCP.encExpand_nil]
+          Results.PerfectCompletenessQPCP.encExpand_nil]
 
 /-! ## 5. End-to-End `FinStackTM2ComputableInPolyTime` Compiler and Polynomial Bounds -/
 
 def compilePCGateStrongCtxRaw (q : ℕ) (c : StrongCtx) :
-    List PerfectCompletenessQPCP.CircuitSym :=
+    List Results.PerfectCompletenessQPCP.CircuitSym :=
   let M := sctxM c; let w := sctxW c; let L := sctxL c
   let r₀ := sctxR0 c; let R := sctxR c; let T := sctxT c; let N_half := sctxN c
-  let q' := PerfectCompletenessQPCP.compiledQueryCount M q R
-  let w' := PerfectCompletenessQPCP.compiledWorkspaceWidth M q w L R 0 +
+  let q' := Results.PerfectCompletenessQPCP.compiledQueryCount M q R
+  let w' := Results.PerfectCompletenessQPCP.compiledWorkspaceWidth M q w L R 0 +
     extraStrongWidth q w L r₀ T N_half
-  PerfectCompletenessQPCP.encodeNatField M ++
-    PerfectCompletenessQPCP.encodeNatField q' ++
-    PerfectCompletenessQPCP.encodeNatField w' ++
-    PerfectCompletenessQPCP.encodeNatField L ++
-    PerfectCompletenessQPCP.selectGatesRaw q R (sctxToCompCtx c) ++ [.stageSep] ++
+  Results.PerfectCompletenessQPCP.encodeNatField M ++
+    Results.PerfectCompletenessQPCP.encodeNatField q' ++
+    Results.PerfectCompletenessQPCP.encodeNatField w' ++
+    Results.PerfectCompletenessQPCP.encodeNatField L ++
+    Results.PerfectCompletenessQPCP.selectGatesRaw q R (sctxToCompCtx c) ++ [.stageSep] ++
     verifyGatesStrongRaw q c ++ [.stageSep]
 
 lemma compilePCGateStrongCtxCompP (q : ℕ) :
-    PolyCompP strongCtxEnc PerfectCompletenessQPCP.rawEnc (compilePCGateStrongCtxRaw q) := by
+    PolyCompP strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc (compilePCGateStrongCtxRaw q) := by
   have hc0 := PolyCompP.idComp strongCtxEnc
   have hHdr := PolyCompP.appendRaw
     (PolyCompP.appendRaw
       (PolyCompP.appendRaw
-        ((scM hc0).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.encodeNatFieldComp))
-        ((scQueryCount q hc0).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.encodeNatFieldComp)))
-      ((scStrongWorkspaceWidth q hc0).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.encodeNatFieldComp)))
-    ((scL hc0).seq (PolyCompP.ofRaw PerfectCompletenessQPCP.encodeNatFieldComp))
-  have hSep := PolyCompP.const strongCtxEnc PerfectCompletenessQPCP.rawEnc [.stageSep]
+        ((scM hc0).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.encodeNatFieldComp))
+        ((scQueryCount q hc0).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.encodeNatFieldComp)))
+      ((scStrongWorkspaceWidth q hc0).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.encodeNatFieldComp)))
+    ((scL hc0).seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.encodeNatFieldComp))
+  have hSep := PolyCompP.const strongCtxEnc Results.PerfectCompletenessQPCP.rawEnc [.stageSep]
   exact PolyCompP.appendRaw
     (PolyCompP.appendRaw
       (PolyCompP.appendRaw
@@ -1998,11 +1998,11 @@ lemma compilePCGateStrongCtxCompP (q : ℕ) :
     hSep
 
 theorem compilePCGateStrongCtxRaw_spec {q r₀ T N_half k_thresh : ℕ}
-    (D : PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
+    (D : Results.PerfectCompletenessQPCP.GateAdaptiveVerifier q) :
     compilePCGateStrongCtxRaw q (mkStrongCtx r₀ T N_half k_thresh D) =
-      PerfectCompletenessQPCP.encodeGateNonAdaptive
+      Results.PerfectCompletenessQPCP.encodeGateNonAdaptive
         (compilePCGateStrong r₀ T N_half k_thresh D) := by
-  unfold compilePCGateStrongCtxRaw PerfectCompletenessQPCP.encodeGateNonAdaptive
+  unfold compilePCGateStrongCtxRaw Results.PerfectCompletenessQPCP.encodeGateNonAdaptive
   dsimp only []
   rw [show sctxR (mkStrongCtx r₀ T N_half k_thresh D) = 2 ^ r₀ from rfl,
     selectGatesStrongRaw_spec D, verifyGatesStrongRaw_spec D]
@@ -2043,81 +2043,81 @@ theorem composeStrongUniformCompilerTM_nonempty {q : ℕ}
     finStackReencode cGen id (fun _ => rfl) (fun _ => rfl)
   let hToPC : FinStackTM2ComputableInPolyTime
       (id : List CircuitSym → List CircuitSym)
-      (id : List PerfectCompletenessQPCP.CircuitSym → List PerfectCompletenessQPCP.CircuitSym)
+      (id : List Results.PerfectCompletenessQPCP.CircuitSym → List Results.PerfectCompletenessQPCP.CircuitSym)
       (List.map toPCCircuitSym) :=
     mapListFinStackTM2 toPCCircuitSym
   let hGenPC : FinStackTM2ComputableInPolyTime (id : List Bool → List Bool)
-      (id : List PerfectCompletenessQPCP.CircuitSym → List PerfectCompletenessQPCP.CircuitSym)
-      (fun x => PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) :=
+      (id : List Results.PerfectCompletenessQPCP.CircuitSym → List Results.PerfectCompletenessQPCP.CircuitSym)
+      (fun x => Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) :=
     finStackReencode (compFinStackTM2 hGenId hToPC) id (fun _ => rfl)
       (fun x => encodeGateAdaptive_map_toPCCircuitSym (gen x))
-  have hGenRaw : PolyCompP PerfectCompletenessQPCP.boolListEnc PerfectCompletenessQPCP.rawEnc
-      (fun x => PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) :=
-    ⟨compFinStackTM2 (compFinStackTM2 PerfectCompletenessQPCP.treeToBoolList hGenPC)
-      PerfectCompletenessQPCP.circuitSymToRaw⟩
-  let eB := PerfectCompletenessQPCP.boolListEnc
-  have hLen := PolyCompP.ofRaw PerfectCompletenessQPCP.boolListLenPrim
-  have hS := hLen.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.polyEvalComp p_s_num))
-  have hC := hLen.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.polyEvalComp p_c_num))
-  have hD := hLen.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.polyEvalComp p_den))
-  have hEc := hLen.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.polyEvalComp p_c_err))
-  have hEs := hLen.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.polyEvalComp p_s_exp))
-  have hM := hGenRaw.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.parseNatField)
-  have hR1 := hGenRaw.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.dropNatField)
-  have hW := hR1.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.parseNatField)
-  have hR2 := hR1.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.dropNatField)
-  have hL := hR2.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.parseNatField)
-  have hStg := hR2.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.dropNatField)
+  have hGenRaw : PolyCompP Results.PerfectCompletenessQPCP.boolListEnc Results.PerfectCompletenessQPCP.rawEnc
+      (fun x => Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) :=
+    ⟨compFinStackTM2 (compFinStackTM2 Results.PerfectCompletenessQPCP.treeToBoolList hGenPC)
+      Results.PerfectCompletenessQPCP.circuitSymToRaw⟩
+  let eB := Results.PerfectCompletenessQPCP.boolListEnc
+  have hLen := PolyCompP.ofRaw Results.PerfectCompletenessQPCP.boolListLenPrim
+  have hS := hLen.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.polyEvalComp p_s_num))
+  have hC := hLen.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.polyEvalComp p_c_num))
+  have hD := hLen.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.polyEvalComp p_den))
+  have hEc := hLen.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.polyEvalComp p_c_err))
+  have hEs := hLen.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.polyEvalComp p_s_exp))
+  have hM := hGenRaw.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.parseNatField)
+  have hR1 := hGenRaw.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.dropNatField)
+  have hW := hR1.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.parseNatField)
+  have hR2 := hR1.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.dropNatField)
+  have hL := hR2.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.parseNatField)
+  have hStg := hR2.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.dropNatField)
   have hGap := PolyCompP.sub hC hS
-  have hIG : PolyCompP eB PerfectCompletenessQPCP.natEnc
+  have hIG : PolyCompP eB Results.PerfectCompletenessQPCP.natEnc
       (fun x => strongInvGap (p_s_num.eval x.length) (p_c_num.eval x.length)
         (p_den.eval x.length)) :=
     (PolyCompP.pair
-      (PolyCompP.sub (PolyCompP.add hD hGap) (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 1))
+      (PolyCompP.sub (PolyCompP.add hD hGap) (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 1))
       hGap).seq natDivP
-  have hEcInv := PolyCompP.add hEc (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 2)
-  have hEsLog := PolyCompP.add hEs (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 1)
+  have hEcInv := PolyCompP.add hEc (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 2)
+  have hEsLog := PolyCompP.add hEs (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 1)
   have hMom := PolyCompP.mul
-    (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 4) hIG)
-    (PolyCompP.add (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 1) hEsLog)
-  have hIG2 := hIG.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.natPowConst 2))
-  have hRtgt : PolyCompP eB PerfectCompletenessQPCP.natEnc
+    (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 4) hIG)
+    (PolyCompP.add (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 1) hEsLog)
+  have hIG2 := hIG.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.natPowConst 2))
+  have hRtgt : PolyCompP eB Results.PerfectCompletenessQPCP.natEnc
       (fun x => strongRTarget q (p_s_num.eval x.length) (p_c_num.eval x.length)
         (p_den.eval x.length) (p_c_err.eval x.length) (p_s_exp.eval x.length)) :=
     PolyCompP.add
       (PolyCompP.mul
-        (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc (128 * 2 ^ q)) hIG2)
+        (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc (128 * 2 ^ q)) hIG2)
         hEcInv)
       (PolyCompP.mul
-        (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc (32 * 4 ^ q)) hIG2)
+        (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc (32 * 4 ^ q)) hIG2)
         hMom)
-  have hR0 := hRtgt.seq (PolyCompP.ofRaw PerfectCompletenessQPCP.natClog2)
+  have hR0 := hRtgt.seq (PolyCompP.ofRaw Results.PerfectCompletenessQPCP.natClog2)
   have hR := hRtgt.seq natPow2ClogP
-  have hM_pow_q := hM.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.natPowConst q))
-  have hD2 := hD.seq (PolyCompP.ofRaw (PerfectCompletenessQPCP.natPowConst 2))
-  have hT : PolyCompP eB PerfectCompletenessQPCP.natEnc
+  have hM_pow_q := hM.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.natPowConst q))
+  have hD2 := hD.seq (PolyCompP.ofRaw (Results.PerfectCompletenessQPCP.natPowConst 2))
+  have hT : PolyCompP eB Results.PerfectCompletenessQPCP.natEnc
       (fun x => strongT q
-        (PerfectCompletenessQPCP.parseNatFieldFn
-          (PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))
+        (Results.PerfectCompletenessQPCP.parseNatFieldFn
+          (Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))
         (p_den.eval x.length) (p_c_err.eval x.length)) :=
     PolyCompP.mul
       (PolyCompP.mul
-        (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc (128 * 4 ^ q)) hM_pow_q)
+        (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc (128 * 4 ^ q)) hM_pow_q)
         hD2)
       hEcInv
   have hM0 := PolyCompP.mul
-    (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc (32 * 4 ^ q)) hD)
+    (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc (32 * 4 ^ q)) hD)
     (PolyCompP.add
-      (PolyCompP.add (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 2) hEcInv)
-        (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 1))
+      (PolyCompP.add (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 2) hEcInv)
+        (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 1))
       hEsLog)
   have hN := PolyCompP.mul
-    (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc (4 * 4 ^ q)) hD)
+    (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc (4 * 4 ^ q)) hD)
     hM0
   have hK := PolyCompP.mul
     (PolyCompP.add
-      (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 3) hS)
-      (PolyCompP.mul (PolyCompP.const eB PerfectCompletenessQPCP.natEnc 5) hC))
+      (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 3) hS)
+      (PolyCompP.mul (PolyCompP.const eB Results.PerfectCompletenessQPCP.natEnc 5) hC))
     hM0
   have hCtx := PolyCompP.pair
     (PolyCompP.pair
@@ -2126,39 +2126,39 @@ theorem composeStrongUniformCompilerTM_nonempty {q : ℕ}
     hStg
   rcases hCtx.seq (compilePCGateStrongCtxCompP q) with ⟨cOutRaw⟩
   let hOutPC : FinStackTM2ComputableInPolyTime (id : List Bool → List Bool)
-      (id : List PerfectCompletenessQPCP.CircuitSym → List PerfectCompletenessQPCP.CircuitSym) _ :=
-    compFinStackTM2 (compFinStackTM2 PerfectCompletenessQPCP.boolListToTree cOutRaw)
-      PerfectCompletenessQPCP.rawToCircuitSym
+      (id : List Results.PerfectCompletenessQPCP.CircuitSym → List Results.PerfectCompletenessQPCP.CircuitSym) _ :=
+    compFinStackTM2 (compFinStackTM2 Results.PerfectCompletenessQPCP.boolListToTree cOutRaw)
+      Results.PerfectCompletenessQPCP.rawToCircuitSym
   let hOfPC : FinStackTM2ComputableInPolyTime
-      (id : List PerfectCompletenessQPCP.CircuitSym → List PerfectCompletenessQPCP.CircuitSym)
+      (id : List Results.PerfectCompletenessQPCP.CircuitSym → List Results.PerfectCompletenessQPCP.CircuitSym)
       (id : List CircuitSym → List CircuitSym)
       (List.map ofPCCircuitSym) :=
     mapListFinStackTM2 ofPCCircuitSym
   refine ⟨finStackReencode (compFinStackTM2 hOutPC hOfPC) id (fun _ => rfl) (fun x => ?_)⟩
   dsimp only [Function.comp_def, id_eq]
-  have hhdr := PerfectCompletenessQPCP.encodeGateAdaptive_eq_header_stagesBlob
+  have hhdr := Results.PerfectCompletenessQPCP.encodeGateAdaptive_eq_header_stagesBlob
     (toPCGateAdaptive (gen x))
-  have hM_eq : PerfectCompletenessQPCP.parseNatFieldFn
-      (PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) = (gen x).M := by
-    rw [hhdr, PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
-  have hW_eq : PerfectCompletenessQPCP.parseNatFieldFn
-      (PerfectCompletenessQPCP.dropNatFieldFn
-        (PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x)))) = (gen x).w := by
-    rw [hhdr, PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
-      PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
-  have hL_eq : PerfectCompletenessQPCP.parseNatFieldFn
-      (PerfectCompletenessQPCP.dropNatFieldFn (PerfectCompletenessQPCP.dropNatFieldFn
-        (PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))) = (gen x).L := by
-    rw [hhdr, PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
-      PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
-      PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
-  have hStg_eq : PerfectCompletenessQPCP.dropNatFieldFn
-      (PerfectCompletenessQPCP.dropNatFieldFn (PerfectCompletenessQPCP.dropNatFieldFn
-        (PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))) =
-      PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x)) := by
-    rw [hhdr, PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
-      PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
-      PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField]
+  have hM_eq : Results.PerfectCompletenessQPCP.parseNatFieldFn
+      (Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))) = (gen x).M := by
+    rw [hhdr, Results.PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
+  have hW_eq : Results.PerfectCompletenessQPCP.parseNatFieldFn
+      (Results.PerfectCompletenessQPCP.dropNatFieldFn
+        (Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x)))) = (gen x).w := by
+    rw [hhdr, Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
+      Results.PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
+  have hL_eq : Results.PerfectCompletenessQPCP.parseNatFieldFn
+      (Results.PerfectCompletenessQPCP.dropNatFieldFn (Results.PerfectCompletenessQPCP.dropNatFieldFn
+        (Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))) = (gen x).L := by
+    rw [hhdr, Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
+      Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
+      Results.PerfectCompletenessQPCP.parseNatFieldFn_encodeNatField]; rfl
+  have hStg_eq : Results.PerfectCompletenessQPCP.dropNatFieldFn
+      (Results.PerfectCompletenessQPCP.dropNatFieldFn (Results.PerfectCompletenessQPCP.dropNatFieldFn
+        (Results.PerfectCompletenessQPCP.encodeGateAdaptive (toPCGateAdaptive (gen x))))) =
+      Results.PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x)) := by
+    rw [hhdr, Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
+      Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField,
+      Results.PerfectCompletenessQPCP.dropNatFieldFn_encodeNatField]
   rw [hM_eq, hW_eq, hL_eq, hStg_eq]
   let n := x.length
   let r₀ := strongLogR q (p_s_num.eval n) (p_c_num.eval n) (p_den.eval n)
@@ -2170,13 +2170,13 @@ theorem composeStrongUniformCompilerTM_nonempty {q : ℕ}
   have hctx_eq :
       ((((gen x).M, ((gen x).w, (gen x).L)),
         ((r₀, 2 ^ r₀), (T, (N_half, k_th)))),
-        PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x))) =
+        Results.PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x))) =
       mkStrongCtx r₀ T N_half k_th (toPCGateAdaptive (gen x)) := rfl
   change List.map ofPCCircuitSym
       (compilePCGateStrongCtxRaw q
         ((((gen x).M, ((gen x).w, (gen x).L)),
           ((r₀, 2 ^ r₀), (T, (N_half, k_th)))),
-          PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x)))) =
+          Results.PerfectCompletenessQPCP.stagesBlob (toPCGateAdaptive (gen x)))) =
     encodeGateNonAdaptive (compileStrongInstance p_s_num p_c_num p_den p_c_err p_s_exp gen x)
   rw [hctx_eq, compilePCGateStrongCtxRaw_spec, encodeGateNonAdaptive_map_ofPCCircuitSym]
   rfl
@@ -2317,9 +2317,9 @@ def polyStrongGates (q : ℕ)
 
 private lemma selectTemplatePolyBound_mono_strong (q : ℕ)
     {M₁ M₂ L₁ L₂ R₁ R₂ : ℕ} (hM : M₁ ≤ M₂) (hL : L₁ ≤ L₂) (hR : R₁ ≤ R₂) :
-    PerfectCompletenessQPCP.selectTemplatePolyBound M₁ q L₁ R₁ ≤
-      PerfectCompletenessQPCP.selectTemplatePolyBound M₂ q L₂ R₂ := by
-  unfold PerfectCompletenessQPCP.selectTemplatePolyBound
+    Results.PerfectCompletenessQPCP.selectTemplatePolyBound M₁ q L₁ R₁ ≤
+      Results.PerfectCompletenessQPCP.selectTemplatePolyBound M₂ q L₂ R₂ := by
+  unfold Results.PerfectCompletenessQPCP.selectTemplatePolyBound
   dsimp only
   repeat first
     | apply Nat.add_le_add
@@ -2393,10 +2393,10 @@ theorem compileStrongInstance_poly_bounds {q : ℕ}
     unfold strongWorkspacePolyBound polyStrongWorkspace
     simp [Polynomial.eval_add, Polynomial.eval_mul]
   have hsel_eval :
-      PerfectCompletenessQPCP.selectTemplatePolyBound (pM.eval n) q (pL.eval n)
+      Results.PerfectCompletenessQPCP.selectTemplatePolyBound (pM.eval n) q (pL.eval n)
         ((polyStrongR q p_den p_c_err p_s_exp).eval n) =
       (polySelectTemplateBound q pM pL (polyStrongR q p_den p_c_err p_s_exp)).eval n := by
-    unfold PerfectCompletenessQPCP.selectTemplatePolyBound polySelectTemplateBound
+    unfold Results.PerfectCompletenessQPCP.selectTemplatePolyBound polySelectTemplateBound
     simp [Polynomial.eval_add, Polynomial.eval_mul]
   have hver_eval :
       verifyTemplateStrongPolyBound q (pM.eval n) (pw.eval n) (pL.eval n)
@@ -2425,7 +2425,7 @@ theorem compileStrongInstance_poly_bounds {q : ℕ}
   · have h1 := compileGateStrong_selectGates_length_le r₀ T N_half k_th (gen x)
     have h2 := compileGateStrong_verifyGates_length_le r₀ T N_half k_th (gen x)
     have hsel_le :
-        PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) ≤
+        Results.PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) ≤
           (polySelectTemplateBound q pM pL (polyStrongR q p_den p_c_err p_s_exp)).eval n := by
       rw [← hsel_eval]
       exact selectTemplatePolyBound_mono_strong q hM hL hR_le
@@ -2441,11 +2441,11 @@ theorem compileStrongInstance_poly_bounds {q : ℕ}
     have hG1 : 1 + 7 * totalStageGates (gen x) ≤ 1 + 7 * pGates.eval n :=
       Nat.add_le_add_left (Nat.mul_le_mul_left 7 hG) 1
     calc G.selectGates.length + G.verifyGates.length
-        ≤ PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) *
+        ≤ Results.PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) *
             (1 + 7 * totalStageGates (gen x)) +
           verifyTemplateStrongPolyBound q (gen x).M (gen x).w (gen x).L r₀ (2 ^ r₀) T N_half *
             (1 + 7 * totalStageGates (gen x)) := Nat.add_le_add h1 h2
-      _ = (PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) +
+      _ = (Results.PerfectCompletenessQPCP.selectTemplatePolyBound (gen x).M q (gen x).L (2 ^ r₀) +
             verifyTemplateStrongPolyBound q (gen x).M (gen x).w (gen x).L r₀ (2 ^ r₀) T N_half) *
             (1 + 7 * totalStageGates (gen x)) := (Nat.add_mul _ _ _).symm
       _ ≤ ((polySelectTemplateBound q pM pL (polyStrongR q p_den p_c_err p_s_exp)).eval n +

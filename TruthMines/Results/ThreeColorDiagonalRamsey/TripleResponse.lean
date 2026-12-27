@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.Average
+public import TruthMines.Results.DiagonalRamsey.Average
 public import TruthMines.Results.ThreeColorDiagonalRamsey.TripleEnclosure
 
 /-!
@@ -22,8 +22,8 @@ namespace TruthMines.Results.ThreeColorDiagonalRamsey
 
 open Finset Real
 open scoped Classical
-open TruthMines.DiagonalRamsey
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey.Twin
 
 /-- Product of the finite-power responses across three simultaneous column layers. -/
 def allThree (H : ℕ) (x y z : ℝ) : ℝ :=
