@@ -1,3 +1,5 @@
+import Scratch15.Restore
+import Scratch15.Ramp
 import Scratch15.Oriented
 import Scratch15.Recover
 import Scratch15.Three
@@ -38,3 +40,10 @@ import Scratch15.Bridge
 #print axioms Projection.Stair.transport
 #print axioms Projection.Oriented.isolate
 #print axioms Projection.Oriented.power
+#print axioms Projection.Restore.mono
+#print axioms Projection.Restore.energy
+#print axioms Projection.Restore.tail
+#print axioms Projection.Euler.jump_convolution
+#print axioms Projection.Euler.logDeriv_eq
+#print axioms Projection.Abel.kink
+#print axioms Projection.Abel.continuous_polygon
