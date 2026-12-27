@@ -50,10 +50,6 @@ open TruthMines.Results.ABN24SuperpolynomialBarrier
 
 /-! ## 1. Intra-Block (`M = 2^(6L + 4)`) and Global (`2^D`) Ancilla/Witness Wire Geometry -/
 
-/-- Concatenation depth schedule `L(D) = D / 32`. -/
-def ftConcatLevel (D : ℕ) : ℕ :=
-  D / 32
-
 /-- Intra-block wire exponent `q(L) = 6 * L + 4` (`M = 2 ^ q = 16 · 64^L` wires per block). -/
 def ftConcatBlockExp (L : ℕ) : ℕ :=
   6 * L + 4
@@ -1237,11 +1233,6 @@ def ftConcatVerifierLayersL (inst : Bool) (D L : ℕ) (ℓ : Fin D) :
   else
     padDisjointGates (2 ^ D) []
 
-/-- Specialization at `L = ftConcatLevel D = D / 32`. -/
-def ftConcatVerifierLayers (inst : Bool) (D : ℕ) (ℓ : Fin D) :
-    List (ABNTwoQubitGate (2 ^ D)) :=
-  ftConcatVerifierLayersL inst D (ftConcatLevel D) ℓ
-
 theorem isWirePartitionLayer_ftConcatVerifierLayersL (inst : Bool) (D L : ℕ) (ℓ : Fin D) :
     IsWirePartitionLayer (ftConcatVerifierLayersL inst D L ℓ) := by
   unfold ftConcatVerifierLayersL
@@ -1336,51 +1327,6 @@ theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
   · change ¬ IsTwoQubitClifford g₀.U
     rw [hU]
     exact not_isTwoQubitClifford_ctrlMagicReflMat
-
-theorem ftConcatBlockExp_le_of_ge (D : ℕ) (hD : 96 ≤ D) :
-    ftConcatBlockExp (ftConcatLevel D) ≤ D := by
-  unfold ftConcatBlockExp ftConcatLevel
-  omega
-
-theorem isWirePartitionLayer_ftConcatVerifierLayers (inst : Bool) (D : ℕ) (ℓ : Fin D) :
-    IsWirePartitionLayer (ftConcatVerifierLayers inst D ℓ) :=
-  isWirePartitionLayer_ftConcatVerifierLayersL inst D (ftConcatLevel D) ℓ
-
-theorem intraBlock_ftConcatVerifierLayers {D : ℕ} (hD : 96 ≤ D) (inst : Bool) (ℓ : Fin D) :
-    let hqD := ftConcatBlockExp_le_of_ge D hD
-    ∀ g ∈ ftConcatVerifierLayers inst D ℓ,
-      ∃ (b : Fin (ftConcatR D (ftConcatLevel D)))
-        (w₁ w₂ : Fin (ftConcatM (ftConcatLevel D))),
-        g.j₁ = ftConcatBlockWire hqD b w₁ ∧ g.j₂ = ftConcatBlockWire hqD b w₂ :=
-  intraBlock_ftConcatVerifierLayersL (ftConcatBlockExp_le_of_ge D hD) inst ℓ
-
-theorem ftConcatVerifierLayers_true_eq_false {D : ℕ} (_hD : 96 ≤ D) (ℓ : Fin D)
-    (hℓ : ℓ.1 ≠ (6 * ftConcatLevel D + 1) + 2) :
-    ftConcatVerifierLayers true D ℓ = ftConcatVerifierLayers false D ℓ :=
-  ftConcatVerifierLayersL_true_eq_false D (ftConcatLevel D) ℓ hℓ
-
-theorem ftConcatVerifierLayers_idle_mem {D : ℕ} (hD : 96 ≤ D) :
-    let L := ftConcatLevel D
-    have hlt : 6 * L + 1 < D := by unfold L ftConcatLevel; omega
-    ∀ g ∈ ftConcatVerifierLayers false D ⟨6 * L + 1, hlt⟩, g.U = 1 :=
-  ftConcatVerifierLayersL_idle_mem (ftConcatBlockExp_le_of_ge D hD) _
-
-theorem ftConcatVerifierLayers_idle_last {D : ℕ} (hD96 : 96 ≤ D) (inst : Bool) :
-    have hD : 0 < D := by omega
-    ∀ g ∈ ftConcatVerifierLayers inst D ⟨D - 1, Nat.sub_lt hD Nat.one_pos⟩, g.U = 1 :=
-  ftConcatVerifierLayersL_idle_last (by omega) (by unfold ftConcatLevel; omega) inst
-
-theorem ftConcatVerifierLayers_nonClifford_witness {D : ℕ} (hD : 96 ≤ D) :
-    let L := ftConcatLevel D
-    let hqD := ftConcatBlockExp_le_of_ge D hD
-    have hlt : 6 * L + 2 < D := by unfold L ftConcatLevel; omega
-    ∀ (b : Fin (ftConcatR D L)) (idx : Fin (ftConcatCodeLen L)),
-      ∃ g ∈ ftConcatVerifierLayers false D ⟨6 * L + 2, hlt⟩,
-        ((g.j₁ = ftConcatDataWire hqD b idx ∧ g.j₂ = ftConcatWitWire hqD b idx) ∨
-         (g.j₁ = ftConcatWitWire hqD b idx ∧ g.j₂ = ftConcatDataWire hqD b idx)) ∧
-        ¬ IsTwoQubitClifford g.U :=
-  ftConcatVerifierLayersL_nonClifford_witness (ftConcatBlockExp_le_of_ge D hD)
-    (by unfold ftConcatLevel; omega)
 
 end
 

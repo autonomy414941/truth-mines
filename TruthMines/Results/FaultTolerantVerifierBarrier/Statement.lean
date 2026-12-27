@@ -3,67 +3,75 @@ module
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.Statement
 
 /-!
-# Quantitative Spectral-Gap and Decision-Soundness Barrier for Fault-Tolerant `ABN24` CSS Verifiers
+# Quantitative Spectral-Gap and Decision-Soundness Barrier for Encoded `ABN24` CSS Verifiers
 
 This file specifies a unified, concatenation-level-parameterized barrier theorem for the
-shifted-EPR injective-PEPS circuit-to-Hamiltonian framework of Anshu, Breuckmann, and Nguyen
-(`ABN24`, STOC 2024, `arXiv:2309.16475v2`) when applied to `1`-locally initialized `2`-qubit
-unitary CSS verifier circuits with classical output decision checks and norm-`1` kernel-exact
-local check rescalings.
+shifted-EPR injective-PEPS circuit-to-Hamiltonian mapping of Anshu, Breuckmann, and Nguyen
+(`ABN24`, STOC 2024, `arXiv:2309.16475v2`) on an explicit shared-skeleton family of `1`-locally
+initialized `2`-qubit unitary concatenated-CSS circuits with classical output decision observables
+and per-check kernel-exact norm-`1` local check rescalings.
 
 ## External Problem Context & Exact Regime Calibration
 
-1. **`ABN24` Open Question 1 (`arXiv:2309.16475v2` §§1, 4.1–4.6, 8, pp. 2–3, 13, 24–25, 38–39):**
-   - `ABN24` Theorem 4.3 proves that for depth `D = O(log n)` and `δ = O(D^{-0.51})`, any state
-     with parent energy density `≤ δ^{200 D} / (D + 1) = exp(-O(D log D))` is `(1/10)`-close in
-     trace distance on the output column to a `(400 δ^2 D)`-noisy mixed state (`adv_{400 δ^2 D}(W)`,
-     `Definition 4.2`), and Theorem 4.16 proves an unnormalized parent spectral-gap lower bound
-     `γ ≥ δ^{16(D + 1)} / poly(n D) = exp(-O(D log D))` for `2`-qubit circuits.
-   - `ABN24` Section 1 (pp. 2–3, Table 1) and Section 8, Open Question 1 (pp. 38–39), ask whether
-     states with **energy density `1 / poly(D)`** (optionally augmented with the Section 8 bulk
-     high-Pauli-weight penalty `H^low`) encode adversarially noisy executions at rate
-     `1 / poly(D)`—linking polylogarithmic-overhead fault-tolerant compilation (`ABN24`
-     Theorem 3.10, `M = poly(D) = polylog(n)`) to polylog-soundness quantum PCPs.
-2. **Comparison with `ABN24SuperpolynomialBarrier` (`#1786`) and `BGV26` / `BNZ26`:**
-   - `TruthMines.Results.ABN24SuperpolynomialBarrier` constructed witness-free (`a = 2^D`)
+1. **`ABN24` Theorems 4.3 & 4.16 and Open Question 1 (`arXiv:2309.16475v2` §§1, 2.5, 4, 6, 8):**
+   - `ABN24` Theorem 4.3 (p. 13) proves that for depth `D = O(log n)` and `δ = O(D^{-0.51})`, any
+     state with parent energy density `≤ δ^{200 D} / (D + 1) = exp(-O(D log D))` is `(1/10)`-close
+     in trace distance on the output column to a `(400 δ^2 D)`-noisy mixed state
+     (`adv_{400 δ^2 D}(W)`, `Definition 4.2`), and Theorem 4.16 (p. 24) proves an unnormalized
+     parent spectral-gap lower bound `γ ≥ δ^{16(D + 1)} / poly(n D)` for `2`-qubit circuits
+     (giving `γ ≥ exp(-O(κ D log D))` under a two-sided polynomial injectivity schedule
+     `c₀ D^{-κ} ≤ δ(D) ≤ C₀ D^{-κ}`).
+   - `ABN24` Section 1 (pp. 2–3, Table 1) and Section 8, Open Question 1 (pp. 38–39), pose for
+     general depth-`D` circuits whether states with **energy density `1 / poly(D)`** (optionally
+     augmented with the Section 8 bulk high-Pauli-weight penalty `H^low`) encode adversarially
+     noisy executions at rate `1 / poly(D)`.
+2. **Comparison with `ABN24SuperpolynomialBarrier` (`#1786`), `BNZ26`, `BGV26`, and `GJ26`:**
+   - `TruthMines.Results.ABN24SuperpolynomialBarrier` (`#1786`) constructed witness-free (`a = 2^D`)
      unencoded GHZ fan-out trees (`X`-distance `1`, no CSS error correction, no classical output
      decision Hamiltonian `H_out`, and no norm-`1` check rescaling).
-   - Here we construct a shared-skeleton YES/NO family of `1`-locally initialized intra-block
-     `2`-qubit unitary CSS verifiers on `n = 2^D` wires parameterized by **any** admissible
+   - Here we construct an explicit shared-skeleton YES/NO family of `1`-locally initialized
+     intra-block `2`-qubit unitary circuits on `n = 2^D` wires parameterized by **any** admissible
      concatenation schedule `L : ℕ → ℕ` (`1 ≤ L(D)`, `29 · L(D) + 6 < D`), using concatenated
-     `[[9, 1, 3]]` Shor CSS codes `macroShorCode (L D)` of two-sided distance `dCode(D) = 3^{L(D)}`,
-     block width `M(D) = 2^{6 L(D) + 4}`, transversal non-Clifford controlled magic-reflection
-     witness coupling (`¬ IsTwoQubitClifford`), and zero-ancilla `MAJ_3` coherent decoding onto
-     both `1`-local (`abnHOutSingleBit`) and `3^{L(D)}`-local (`abnHOutBlockMaj`) classical
-     rejection checks.
-   - For every schedule `L(D)`, the NO verifier rejects (`> 9 / 10`, with `traceDistance > 9 / 10`)
-     **every** `(c_FT / M(D))`-noisy mixed state (`IsABN24NoisyMixed`), achieves exact rejection
-     expectation `1` across `ABN24PerBlockAdvSubspace` (`≤ (3^{L(D)} - 1) / 2` spacetime faults per
-     block over arbitrary entangled witnesses), and exhibits a normalized mid-circuit excited state
-     `Ψ_no(D)` strictly orthogonal to `ker(abnHParent false)` (and to `ker(abnRescaledHParent)` for
-     every kernel-exact norm-`1` check rescaling generalizing individual-check `Proj(Im(H))`
-     rescaling, cf. Bafna–Nguyen–Zhang `BNZ26`, FOCS 2026, `arXiv:2610.04952` §8.2 Eqs. 15–19)
-     whose term-normalized energy density under **both** `abnHParent false` and `abnRescaledHParent`
-     satisfies the explicit quantitative bound
-     `≤ exp(-c_exp · L(D) · log D)` (with `abnHOutBlockMaj ≤ exp(-c_exp · 3^{L(D)} · log D)` and
-     `abnHLow ≤ (8 / 9)^τ`):
-     * **Polylog-overhead `1 / poly(D)` fault-tolerance regime (`L(D) = ⌈(α / 6) log₂ D⌉`):**
-       `M(D) = poly(D) = polylog(n)` gives full `Ω(D^{-α}) = 1 / poly(D)` adversarial fault
-       tolerance matching `ABN24` Theorem 4.3 and Open Question 1 while collapsing parent,
-       rescaled-parent, and `abnHOutBlockMaj` energy densities as `exp(-Ω(α (log D)^2)) ≪ D^{-c}`,
-       refuting `1 / poly(D)` energy-density soundness on `1 / poly(D)`-fault-tolerant block-encoded
-       CSS verifiers.
-     * **Sub-polynomial-overhead `1 / N^{o(1)}` fault-tolerance regime
-       (`L(D) = ⌊D / (32 √(log₂ D))⌋`):** `c_FT / M(D) = 2^{-O(D / √(log D))} = 1 / (2^D)^{o(1)}`
-       while even **unnormalized** parent and rescaled-parent energies collapse as
-       `exp(-Ω(D √(log D))) ≪ (2^D)^{-c}` (note that Breuckmann–Golowich–Vazirani `BGV26`,
-       FOCS 2026, `arXiv:2608.16857v2` Theorem 1.1 achieves the stronger sub-polynomial rate
-       `2^{-O(√(log N))}` via jointly encoded high-rate subsystem codes rather than block-decomposed
-       CSS pointers, which remains outside this block-encoded construction).
-     * **Macroscopic-distance quantitative tightness regime (`L(D) = ⌊D / 32⌋`):**
-       `dCode(D) = 3^{⌊D / 32⌋} ≥ (1/2)(2^D)^{1/32}` (polynomial in `n = 2^D`) and unnormalized
-       parent and rescaled-parent spectral gaps satisfy `≤ exp(-(c_exp / 64) · D · log D)`,
-       matching `ABN24` Theorems 4.3 and 4.16 up to constants in the exponent.
+     `[[9, 1, 3]]` Shor CSS codes `macroShorCode (L D)` of **exact** two-sided minimum distance
+     `dCode(D) = 3^{L(D)}`, block width `M(D) = 2^{6 L(D) + 4}`, transversal non-Clifford
+     controlled magic-reflection witness coupling (`¬ IsTwoQubitClifford`, which distinguishes
+     orthogonal magic eigenstates on `YES` and cancels via `U^2 = I` across two consecutive layers
+     on `NO`, so this explicit circuit family does not cover general `ABN24` §6 witness verifiers
+     with non-cancelling NO checks or mid-circuit syndrome extraction), and zero-ancilla `MAJ_3`
+     coherent decoding onto two normalized classical output rejection Hamiltonians: the `1`-local
+     wire average `abnOutSingleBitReject` (`(1 / R) ∑_b |0⟩⟨0|_{accWire b}`) and the `3^{L(D)}`-local
+     block-majority average `abnOutBlockMajReject`.
+   - `IsKernelNormOneRescaled` (`0 ≤ Hresc ≤ I` and `ker(Hresc) = ker(H)`) models replacing each
+     individual ungrouped `ABN24` check `H` by any kernel-preserving positive contraction—bounded
+     above by its norm-`1` orthogonal support projector `Proj(Im(H))`, removing `ABN24`'s `O(δ^8)`
+     prefactor. Note that Bafna–Nguyen–Zhang (`BNZ26`, FOCS 2026, `arXiv:2610.04952`, §8.2
+     Eqs. 109–113, pp. 98–99) additionally group tensor-network checks by graph vertices and edges
+     and replace the product perturbation by grouped `Q_v, Q_e`, which is not covered by per-check
+     `ABN24` rescaling alone.
+   - Breuckmann–Golowich–Vazirani (`BGV26`, FOCS 2026, `arXiv:2608.16857v2`, Theorem 1.1) achieve
+     cumulative adversarial fault tolerance at rate `2^{-O(√(log N))}` via jointly encoded
+     high-rate subsystem product codes, and Gay–Granha Jeronimo (`GJ26`, `arXiv:2612.29299v1`,
+     Dec 2026, §1.4) achieve constant-fraction **per-layer** adversarial tolerance at space
+     overhead `1 + ε` assuming encoded inputs, ideal final decoding, uncharged noiseless classical
+     computation, and sequential depth `ε^{-O(1)}(L + t)`; both step outside `O(log n)`-depth
+     `1`-locally initialized block-decomposed pure `2`-qubit unitary circuits.
+3. **Separation of Matched-Rate Output-Soundness vs. Macroscopic Spectral-Gap Regimes:**
+   - **Matched-rate polylog-overhead output-soundness regime (`L(D) = ⌈(α / 6) log₂ D⌉` with
+     `0 < α < 2κ - 1`, e.g. `δ(D) = D^{-1}` and `0 < α < 1`):** `M(D) = Θ(D^α) = polylog(n)`
+     satisfies `400 δ(D)^2 D ≤ c_FT / M(D)` for all `D ≥ D_α`, so the guaranteed adversarial
+     rejection covers `ABN24` Theorem 4.3's exact `(400 δ(D)^2 D)`-noisy mixed-state budget
+     (`> 9 / 10` on both `accWire` and `repWire`, `traceDistance > 9 / 10`), while `Ψ_no(D)` flips
+     `abnHOutSingleBit < 1 / 20` and `abnHOutBlockMaj ≤ exp(-c_exp · 3^{L(D)} · log D)` at parent
+     and rescaled-parent energy density `≤ exp(-c_exp · L(D) · log D) = exp(-Ω(α (log D)^2))`.
+     (When `α > 2κ - 1`, `400 δ(D)^2 D` exceeds `1 / M(D)` and allows flipping all `R(D)` output
+     `accWire`s at the final timestep.)
+   - **Sub-polynomial and macroscopic spectral-gap regimes (`L(D) = ⌊D / (32 √(log₂ D))⌋` and
+     `L(D) = ⌊D / 32⌋`):** These schedules do **not** cover `ABN24`'s `400 δ^2 D` global noise
+     rate, but drive the **unnormalized** parent and rescaled-parent Rayleigh quotients on
+     `Ψ_no(D) ⊥ ker(abnHParent false)` (whose `2^{R(D) · 27^{L(D)}}`-dimensional ground space is
+     witnessed by the explicit orthonormal family `Ψgs_no D`) down to `exp(-Ω(D √(log D)))` and
+     `exp(-Ω(D log D))` respectively—matching `ABN24` Theorem 4.16's `exp(-O(κ D log D))` lower
+     bound up to exponent constants whenever `c₀ D^{-κ} ≤ δ(D) ≤ C₀ D^{-κ}` (`c₀ > 0`).
 -/
 
 @[expose] public section
@@ -250,11 +258,13 @@ def abnSingleInTerm {n D : ℕ} (hD : 0 < D) (j : Fin n) (δ : ℝ) : ABNMat n D
   let P1 : ABNMat n D := Matrix.diagonal fun x => if x.1 (ℓ0, j, 0) = 1 then 1 else 0
   abnLambda ℓ0 j δ * P1 * abnLambda ℓ0 j δ
 
-/-- Kernel-exact norm-`1` Hermitian PSD check rescaling (`0 ≤ Hresc ≤ I` and
-`ker(Hresc) = ker(H)`): strictly generalizes replacing each individual deformed local check `H` of
-`abnHParent` by its exact norm-`1` orthogonal range projector `Proj(Im(H))` (cf. `BNZ26` §8.2
-Eqs. 15–19, removing `ABN24`'s `O(δ^8)` prefactor while preserving the exact frustration-free
-ground-space kernel `ker(Hresc) = ker(H)` and excluding trivial zero checks). -/
+/-- Per-check kernel-exact norm-`1` Hermitian PSD rescaling (`0 ≤ Hresc ≤ I` and
+`ker(Hresc) = ker(H)`): models replacing each individual ungrouped `ABN24` check `H` of
+`abnHParent` by any kernel-preserving positive contraction—bounded above by its orthogonal range
+projector `Proj(Im(H))`—removing `ABN24`'s `O(δ^8)` prefactor while preserving the exact
+frustration-free ground-space kernel `ker(Hresc) = ker(H)` and excluding trivial zero checks
+(distinct from `BNZ26` §8.2 Eqs. 109–113, which additionally group checks and perturbations by
+graph vertices and edges). -/
 def IsKernelNormOneRescaled {ι : Type} [Fintype ι]
     (H Hresc : Matrix ι ι ℂ) : Prop :=
   Hrescᴴ = Hresc ∧
@@ -271,50 +281,65 @@ def abnRescaledHParent {n D : ℕ} (a : ℕ) (layers : Fin D → List (ABNTwoQub
 
 /-! ## 3. Main Theorem Statement -/
 
-/-- **Unified Quantitative Energy-Density and Spectral-Gap Barrier for Fault-Tolerant `ABN24` CSS
-Verifiers Across All Concatenation Schedules `L(D)`:**
+/-- **Unified Quantitative Energy-Density and Spectral-Gap Barrier for Encoded `ABN24` CSS
+Circuits Across All Concatenation Schedules `L(D)` (Including Matched-Rate `0 < α < 2κ - 1`):**
 
 For every `C₀ > 0`, every `κ > 1 / 2`, and every injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}`
-(`D ≥ 1`), there exist constants `c_FT > 0`, `c_exp > 0`, and a depth cutoff `D₁ ≥ 2` such that
-for **every** concatenation-level schedule `L : ℕ → ℕ` satisfying `1 ≤ L(D)` and
-`29 · L(D) + 6 < D` (`D ≥ D₁`), there exist ancilla counts `a D < 2 ^ D`, block counts `R D` and
-widths `M D = 2 ^ (6 * L D + 4)` (`R D * M D = 2 ^ D`), CSS code lengths `m D = 27 ^ (L D)`,
-two-sided CSS distances `dCode D = r D = 3 ^ (L D)`, a shared-skeleton YES/NO `2`-qubit unitary
-CSS verifier family `verifierLayers`, `[[m D, 1, dCode D]]` CSS codes `code D`, disjoint wire
-embeddings `(blockWire D, dataWire D, witWire D, repWire D, accWire D)`, orthogonal YES ground
-states `(Ψgs_yes_acc D, Ψgs_yes_rej D)`, and normalized NO excited states `Ψ_no D` satisfying for
-all `D ≥ D₁`:
-1. **Explicit Two-Sided Distance `3^{L(D)}`, Exact Term Count, and Shared Non-Clifford Circuit:**
-   `HasTwoSidedCSSDistance (code D) (3 ^ (L D))`, `abnTermCount = a D + D * 2^(D - 1)`,
-   wire-partitioning intra-block `2`-qubit unitaries identical on `true` and `false` outside
-   `ℓMem + 2` (`ℓMem = 6 * L D + 1`), transversal non-Clifford (`¬ IsTwoQubitClifford`) witness
-   coupling at `ℓMem + 1`, exact prefix `|+_L⟩` preparation (`0 .. ℓMem`), and exact suffix
-   `|±_L(z_b)⟩` coherent decoding onto `accWire` and `repWire` (`ℓMem + 3 .. D`).
-2. **Orthogonal YES Magic-Witness Completeness/Soundness & Full-Kernel / Adversarial NO Rejection:**
+(`D ≥ 1`), there exist constants `c_FT > 0`, `c_exp > 0`, and a depth cutoff `D₁ ≥ 2` such that:
+- **(Matched-Rate Polylog Schedule Witness):** for every `0 < α < 2κ - 1` (e.g. `δ(D) = D^{-1}` and
+  `0 < α < 1`), there exists an admissible schedule `L_α : ℕ → ℕ` and cutoff `D_α ≥ D₁` with
+  `D^α ≤ 2^{6 L_α(D)}` and `400 δ(D)^2 D ≤ c_FT / 2^{6 L_α(D) + 4}` for all `D ≥ D_α`; and
+- **(Uniform Level-Parameterized Barrier):** for **every** schedule `L : ℕ → ℕ` satisfying
+  `1 ≤ L(D)` and `29 · L(D) + 6 < D` (`D ≥ D₁`), there exist ancilla counts `a D < 2 ^ D`, block
+  counts `R D` and widths `M D = 2 ^ (6 * L D + 4)` (`R D * M D = 2 ^ D`), CSS code lengths
+  `m D = 27 ^ (L D)`, exact two-sided CSS distances `dCode D = r D = 3 ^ (L D)` (with an explicit
+  minimum-weight logical representative `xMin`), a shared-skeleton YES/NO `2`-qubit unitary CSS
+  circuit family `verifierLayers`, `[[m D, 1, dCode D]]` CSS codes `code D`, disjoint wire
+  embeddings `(blockWire D, dataWire D, witWire D, repWire D, accWire D)`, orthogonal YES ground
+  states `(Ψgs_yes_acc D, Ψgs_yes_rej D)`, a `2^{R D · m D}`-indexed orthonormal NO ground-state
+  family `Ψgs_no D`, and normalized NO excited states `Ψ_no D` satisfying for all `D ≥ D₁`:
+1. **Exact Two-Sided Distance `3^{L(D)}`, Exact Term Count, and Populated-Witness Circuit Action:**
+   `HasTwoSidedCSSDistance (code D) (3 ^ (L D))` together with a weight-`3^{L(D)}` logical
+   representative `xMin`, `abnTermCount = a D + D * 2^(D - 1)`, wire-partitioning intra-block
+   `2`-qubit unitaries identical on `true` and `false` outside `ℓMem + 2` (`ℓMem = 6 * L D + 1`),
+   transversal non-Clifford (`¬ IsTwoQubitClifford`) witness coupling at `ℓMem + 1`, exact prefix
+   `|+_L⟩` preparation (`0 .. ℓMem`), and exact suffix `|±_L(z_b)⟩` coherent decoding onto
+   `accWire` and `repWire` across all populated witness basis states (`ℓMem + 3 .. D`).
+2. **Orthogonal YES Magic States, `2^{R D · m D}`-Dimensional Orthonormal NO Ground Space, and
+   Matched-Rate `(400 δ(D)^2 D)` / `(c_FT / M(D))` Adversarial NO Rejection:**
    - `Ψgs_yes_acc D` and `Ψgs_yes_rej D` are orthogonal zero-energy ground states of
      `abnHParent true`; `Ψgs_yes_acc D` is accepted (`< 1/20` on `accWire`,
      `≤ exp(-c_exp · 3^{L(D)} · log D)` on `repWire`) and `Ψgs_yes_rej D` is rejected (`> 9/10`).
-   - On `inst = false`, every unit vector in the `2^{R D · m D}`-dimensional kernel
-     `ker(abnHParent false)` is rejected (`> 9/10`), **every** `(c_FT / M(D))`-noisy mixed state
-     (`IsABN24NoisyMixed`, covering `1 / poly(D)` adversarial noise when `L(D) = Θ(log D)` with
-     polylog overhead `M(D) = poly(D)`, and `1 / (2^D)^{o(1)}` noise when `L(D) = o(D)`) is
-     rejected (`> 9/10` on both `accWire` and `repWire`, with `traceDistance > 9/10`), and every
-     unit vector in `ABN24PerBlockAdvSubspace` (`≤ (dCode D - 1) / 2` spacetime faults per block
-     across arbitrary entangled witnesses) has exact rejection expectation `1`.
-3. **Strict Kernel Orthogonality, Bulk Bell Law, and Quantitative `exp(-c_exp · L(D) · log D)`
-   Energy-Density Collapse Under Both `abnHParent` and Kernel-Exact Norm-`1` Rescalings:**
+   - On `inst = false`, `Ψgs_no D` provides `2^{R D · m D}` pairwise-orthogonal unit zero-energy
+     ground states of `abnHParent false`; every unit vector in `ker(abnHParent false)` is rejected
+     (`> 9/10`), **every** `(c_FT / M(D))`-noisy mixed state—and, whenever
+     `400 δ(D)^2 D ≤ c_FT / M(D)`, **every** `(400 δ(D)^2 D)`-noisy mixed state matching `ABN24`
+     Theorem 4.3—is rejected (`> 9/10` on both `accWire` and `repWire`, `traceDistance > 9/10`),
+     and every unit vector in `ABN24PerBlockAdvSubspace` (`≤ (dCode D - 1) / 2` spacetime faults
+     per block across arbitrary entangled witnesses) has exact rejection expectation `1`.
+3. **Strict Kernel Orthogonality, Bulk Bell Law, and Quantitative Unnormalized & Term-Normalized
+   `exp(-c_exp · L(D) · log D)` Collapse Under Both `abnHParent` and Per-Check Norm-`1` Rescalings:**
    `Ψ_no D` is strictly orthogonal to `ker(abnHParent false)` (and to `ker(abnRescaledHParent)`),
    obeys the exact i.i.d. bulk Bell distribution (`abnHLow ≤ (8 / 9)^τ` whenever
    `6 δ(D)^2 |A| ≤ τ`), flips `abnHOutSingleBit < 1/20` and
-   `abnHOutBlockMaj ≤ exp(-c_exp · 3^{L(D)} · log D)`, and collapses the term-normalized energy
-   density of **both** `abnHParent false` and **any** `IsKernelNormOneRescaled` parent Hamiltonian
-   `abnRescaledHParent` below `exp(-c_exp · L(D) · log D)`. -/
+   `abnHOutBlockMaj ≤ exp(-c_exp · 3^{L(D)} · log D)`, and bounds both the unnormalized expectation
+   (`≤ abnTermCount · exp(-c_exp · L(D) · log D)`) and the term-normalized energy density
+   (`≤ exp(-c_exp · L(D) · log D)`) of `abnHParent false` and of every `IsKernelNormOneRescaled`
+   parent Hamiltonian `abnRescaledHParent`. -/
 def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
   ∀ (C₀ κ : ℝ), 0 < C₀ → (1 / 2 : ℝ) < κ →
     ∀ (δ : ℕ → ℝ),
       (∀ D : ℕ, 1 ≤ D → 0 < δ D ∧ δ D ≤ C₀ * (D : ℝ) ^ (-κ)) →
       ∃ (c_FT c_exp : ℝ) (D₁ : ℕ),
         0 < c_FT ∧ 0 < c_exp ∧ 2 ≤ D₁ ∧
+        (∀ α : ℝ, 0 < α → α < 2 * κ - 1 →
+          ∃ (L_α : ℕ → ℕ) (D_α : ℕ),
+            D₁ ≤ D_α ∧
+            ∀ D : ℕ, D_α ≤ D →
+              1 ≤ L_α D ∧
+              29 * L_α D + 6 < D ∧
+              (D : ℝ) ^ α ≤ ((2 ^ (6 * L_α D) : ℕ) : ℝ) ∧
+              400 * (δ D) ^ 2 * (D : ℝ) ≤ c_FT / ((2 ^ (6 * L_α D + 4) : ℕ) : ℝ)) ∧
         ∀ (L : ℕ → ℕ),
           (∀ D : ℕ, D₁ ≤ D → 1 ≤ L D ∧ 29 * L D + 6 < D) →
           ∃ (a R M m r dCode : ℕ → ℕ)
@@ -324,7 +349,8 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
             (dataWire witWire : ∀ D : ℕ, Fin (R D) → Fin (m D) → Fin (2 ^ D))
             (repWire : ∀ D : ℕ, Fin (R D) → Fin (r D) → Fin (2 ^ D))
             (accWire : ∀ D : ℕ, Fin (R D) → Fin (2 ^ D))
-            (Ψgs_yes_acc Ψgs_yes_rej Ψ_no : ∀ D : ℕ, ABNVec (2 ^ D) D),
+            (Ψgs_yes_acc Ψgs_yes_rej Ψ_no : ∀ D : ℕ, ABNVec (2 ^ D) D)
+            (Ψgs_no : ∀ D : ℕ, (Fin (R D) → Qubits (Fin (m D))) → ABNVec (2 ^ D) D),
             ∀ D : ℕ, D₁ ≤ D →
               ∃ (hD : 0 < D) (hℓMem : (6 * L D + 1) + 3 < D) (hΨ_no : IsUnitVec (Ψ_no D)),
                 let ℓMem : Fin D :=
@@ -339,6 +365,10 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                 2 ^ D - a D = R D * m D ∧
                 abnTermCount (a D) (verifierLayers false D) = a D + D * 2 ^ (D - 1) ∧
                 HasTwoSidedCSSDistance (code D) (dCode D) ∧
+                (∃ xMin : Qubits (Fin (m D)),
+                  (∀ v ∈ (code D).CZperp, mod2Dot xMin v = 0) ∧
+                  xMin ∉ (code D).CXperp ∧
+                  hammingWeight xMin = dCode D) ∧
                 Function.Bijective (Function.uncurry (blockWire D)) ∧
                 Function.Injective (Function.uncurry (dataWire D)) ∧
                 Function.Injective (Function.uncurry (witWire D)) ∧
@@ -376,14 +406,16 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                         (fun _ => abnBasisKet 0) witVec) =
                     embedBlockDataWitnessState (dataWire D) (witWire D)
                       (fun _ => cssLogicalPhase (code D) 0) witVec) ∧
-                (∀ z : Fin (R D) → Fin 2,
+                (∀ (z : Fin (R D) → Fin 2) (witBasis : Fin (R D) → Qubits (Fin (m D))),
                   ∃ y : ABNOut (2 ^ D),
                     abnCircuitRangeApply (verifierLayers false D) (ℓMem.1 + 3) (D - (ℓMem.1 + 3))
-                        (embedBlockProductState (dataWire D)
-                          (fun b => cssLogicalPhase (code D) (z b))) =
+                        (embedBlockDataWitnessState (dataWire D) (witWire D)
+                          (fun b => cssLogicalPhase (code D) (z b))
+                          (fun b w => if w = witBasis b then 1 else 0)) =
                       abnBasisKet y ∧
                     (∀ b : Fin (R D), y (accWire D b) = z b) ∧
-                    (∀ (b : Fin (R D)) (i : Fin (r D)), y (repWire D b i) = z b)) ∧
+                    (∀ (b : Fin (R D)) (i : Fin (r D)), y (repWire D b i) = z b) ∧
+                    (∀ (b : Fin (R D)) (i : Fin (m D)), y (witWire D b i) = witBasis b i)) ∧
                 (∀ inst : Bool,
                   (abnHParent hD (a D) (verifierLayers inst D) (δ D))ᴴ =
                     abnHParent hD (a D) (verifierLayers inst D) (δ D) ∧
@@ -401,6 +433,11 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                   Real.exp (-c_exp * ((3 ^ (L D) : ℕ) : ℝ) * Real.log (D : ℝ)) ∧
                 (9 / 10 : ℝ) < expVal (abnHOutSingleBit (accWire D)) (Ψgs_yes_rej D) ∧
                 (9 / 10 : ℝ) < expVal (abnHOutBlockMaj (repWire D)) (Ψgs_yes_rej D) ∧
+                (∀ w : Fin (R D) → Qubits (Fin (m D)),
+                  IsUnitVec (Ψgs_no D w) ∧
+                  expVal (abnHParent hD (a D) (verifierLayers false D) (δ D)) (Ψgs_no D w) = 0) ∧
+                (∀ w₁ w₂ : Fin (R D) → Qubits (Fin (m D)),
+                  w₁ ≠ w₂ → star (Ψgs_no D w₁) ⬝ᵥ (Ψgs_no D w₂) = 0) ∧
                 (∀ Φ : ABNVec (2 ^ D) D,
                   IsUnitVec Φ →
                   expVal (abnHParent hD (a D) (verifierLayers false D) (δ D)) Φ = 0 →
@@ -428,6 +465,13 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                   (9 / 10 : ℝ) < matExpVal (abnOutSingleBitReject (accWire D)) ρ ∧
                   (9 / 10 : ℝ) < matExpVal (abnOutBlockMajReject (repWire D)) ρ ∧
                   (9 / 10 : ℝ) < traceDistance (abnOutputState hΨ_no) ρ) ∧
+                (400 * (δ D) ^ 2 * (D : ℝ) ≤ c_FT / (M D : ℝ) →
+                  ∀ ρ : DensityMatrix (ABNOut (2 ^ D)),
+                    IsABN24NoisyMixed (verifierLayers false D) (a D)
+                      (400 * (δ D) ^ 2 * (D : ℝ)) ρ →
+                    (9 / 10 : ℝ) < matExpVal (abnOutSingleBitReject (accWire D)) ρ ∧
+                    (9 / 10 : ℝ) < matExpVal (abnOutBlockMajReject (repWire D)) ρ ∧
+                    (9 / 10 : ℝ) < traceDistance (abnOutputState hΨ_no) ρ) ∧
                 (∀ v : ABNOut (2 ^ D) → ℂ,
                   IsUnitVec v →
                   v ∈ ABN24PerBlockAdvSubspace (verifierLayers false D) (a D) (blockWire D)
@@ -436,6 +480,9 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                 expVal (abnHOutSingleBit (accWire D)) (Ψ_no D) < (1 / 20 : ℝ) ∧
                 expVal (abnHOutBlockMaj (repWire D)) (Ψ_no D) ≤
                   Real.exp (-c_exp * ((3 ^ (L D) : ℕ) : ℝ) * Real.log (D : ℝ)) ∧
+                expVal (abnHParent hD (a D) (verifierLayers false D) (δ D)) (Ψ_no D) ≤
+                  (abnTermCount (a D) (verifierLayers false D) : ℝ) *
+                    Real.exp (-c_exp * (L D : ℝ) * Real.log (D : ℝ)) ∧
                 expVal (abnHParent hD (a D) (verifierLayers false D) (δ D)) (Ψ_no D) /
                   (abnTermCount (a D) (verifierLayers false D) : ℝ) ≤
                   Real.exp (-c_exp * (L D : ℝ) * Real.log (D : ℝ)) ∧
@@ -453,6 +500,11 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
                   0 ≤ expVal
                     (abnRescaledHParent (a D) (verifierLayers false D) hInResc hGateResc)
                     (Ψ_no D) ∧
+                  expVal
+                    (abnRescaledHParent (a D) (verifierLayers false D) hInResc hGateResc)
+                    (Ψ_no D) ≤
+                    (abnTermCount (a D) (verifierLayers false D) : ℝ) *
+                      Real.exp (-c_exp * (L D : ℝ) * Real.log (D : ℝ)) ∧
                   expVal
                     (abnRescaledHParent (a D) (verifierLayers false D) hInResc hGateResc)
                     (Ψ_no D) /

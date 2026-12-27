@@ -5,7 +5,7 @@ public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatBlockCircuit
 /-!
 # Exact Noiseless Forward Encoding, Magic-Witness Coupling, and Coherent `MAJ_3` Decoding
 
-Proves the exact noiseless unitary evolution of `ftConcatVerifierLayers` across all `8` stages:
+Proves the exact noiseless unitary evolution of `ftConcatVerifierLayersL` across all `8` stages:
 1. Disjoint Hadamard-gate action on `prodQubitVec`, `pmQubit` calculus, and the `3`-bit Fourier
    factorization of `shor9CSSCode` logical states (`shor9CodeKet`);
 2. Bottom-up concatenation factorization of `concatShorCode (lv + 1)` logical states
