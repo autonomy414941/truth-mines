@@ -17,12 +17,14 @@ public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvature
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 
 /-!
-# Smooth (`C^∞`) Diophantine-Free 5D Hawking Local Rigidity at Mean-Degenerate Vacuum Horizons
+# Smooth (`C^∞`) Diophantine-Free 5D Hawking Local Rigidity & Sharp Twist-Ratio (`ℬ = 1`) Dichotomy
 
 Formal specification on `ℝ⁵` (`Vec5 := EuclideanSpace ℝ (Fin 5)`) of smooth (`C^∞`, non-analytic),
 Diophantine-free 5-dimensional Hawking local rigidity at a rotating mean-degenerate (`⟨κ⟩ = 0`)
 pure-vacuum (`Ric(g) = 0`, `Λ = 0`) horizon collar covering both `S³` (Myers–Perry) and
-`S¹ × S²` (Emparan–Reall / Pomeransky–Sen'kov black ring) horizon cross-section topologies:
+`S¹ × S²` (Emparan–Reall / Pomeransky–Sen'kov black ring and boosted Kerr string) horizon
+cross-section topologies, paired with the sharp dimensionless transverse twist-ratio (`ℬ = 1`)
+unique-continuation dichotomy:
 
 * Exact 5D Lorentzian signature `(1, 4) = (-, +, +, +, +)` metrics (`IsLorentzianMatrix5`,
   `IsLorentzianMetric5`), Levi-Civita connection (`christoffel5`), Riemann and Ricci curvature
@@ -35,26 +37,36 @@ pure-vacuum (`Ric(g) = 0`, `Λ = 0`) horizon collar covering both `S³` (Myers�
   `2π`-periodic `U(1)` Killing flows (`IsEffectivePeriodicKillingFlow5`).
 * Unified smooth `SO(2) × SO(2)`-equivariant compact 3-dimensional tubular horizon cross-section
   shells in `ℝ⁴` (`CompactT2HorizonShell3`), encompassing both `S³ ⊂ ℝ⁴` and `S¹ × S² ⊂ ℝ⁴`.
-* Smooth 5D stationary Gaussian-null horizon collar data (`FiveDimDegenerateHorizonCollarData`)
-  following S. Hollands and A. Ishibashi (*Commun. Math. Phys.* **291** (2009), 443–471,
-  `arXiv:0809.2659`, §2 eqs. (5)–(10) and §4 eqs. (82)–(87)), M. Dunajski and J. Lucietti
-  (`arXiv:2307.02155`), and A. Colling (`arXiv:2512.10200v2`), imposing **no** real analyticity
-  (`C^ω`), **no** Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (allowing arbitrary
-  transcendental Liouville ratios as well as rational resonances), **no** cosmological `Λ > 0`
-  spacelike-graph condition, and **no** off-horizon Killing assumption on `K`, `Z₁`, or `Z₂`.
-* Headline specification `Claim.smooth_five_dim_degenerate_hawking_rigidity`: establishes for every
-  `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (without real analyticity or any Diophantine condition):
-  (1) off-horizon extension of the horizon null generator `K = horizonNullGen5` as a smooth Killing
-      field making `(U, S.horizonSet5)` a degenerate (`κ = 0`) Killing horizon,
-  (2) universal off-horizon existence of at least one smooth effective `2π`-periodic `U(1)` Killing
-      flow `(Z, ΦZ)` on `U` commuting with `(T, ΦT)` and `K`,
-  (3) in the rank-1 rational-resonance regime `¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁))` (`Ω₁ = 0` or
-      `Ω₂ / Ω₁ ∈ ℚ`), exact single-`U(1)` decomposition `K = T - ω₀ • Z` (`ω₀ ≠ 0`) with `(Z, ΦZ)`
-      an effective `2π`-periodic `U(1)` Killing flow, and
-  (4) in the rank-2 irrational regime `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (including arbitrary
-      transcendental Liouville ratios), full `T²` enhancement where **both** `(Z₁, rotT2_5 · 0)` and
-      `(Z₂, rotT2_5 0 ·)` are smooth effective `2π`-periodic `U(1)` Killing flows on `U` commuting
-      with `(T, ΦT)` and `K = T - Ω₁ • Z₁ - Ω₂ • Z₂`.
+* Unadapted smooth 5D stationary Gaussian-null horizon collar entry data
+  (`FiveDimUnadaptedDegenerateHorizonData`), imposing **no** real analyticity (`C^ω`), **no**
+  Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (allowing arbitrary transcendental Liouville
+  ratios as well as rational resonances), **no** cosmological `Λ > 0` spacelike-graph condition,
+  **no** horizon-twist or cross-section torus-invariance hypothesis, and **no** off-horizon Killing
+  assumption beyond `T = stationaryGen5 Ω₁ Ω₂`.
+* Three headline claims:
+  1. `Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets`: removes the
+     Diophantine condition (`|Ω · m| > |Ω| |m|^{-q}`, Lemma 1 eq. (30)) of S. Hollands and
+     A. Ishibashi (*Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`, §2.1 & §4)
+     across **all** `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` and arbitrary twist, constructing a smooth
+     `T`-equivariant Gaussian-null reslicing `(Φ, Ψ)` with identically zero surface gravity
+     `α̃ ≡ 0`, co-rotating invariance `ℒ_s β̃ = 0`, full `T²`-invariance of `(γ̃|_H, β̃|_H)` for
+     every irrational slope (including Liouville ratios), and all-order ambient horizon Taylor-jet
+     vanishing of `ℒ_K g̃` (and of `ℒ_{Z₁} g̃, ℒ_{Z₂} g̃` for irrational slopes).
+  2. `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`: establishes smooth
+     (`C^∞`, non-analytic), Diophantine-free off-horizon 5D `T²` Hawking local rigidity directly
+     on the original unadapted spacetime `(S.collarDomain5, g)` for every irrational velocity pair
+     (Diophantine and Liouville alike) satisfying the coordinate-free subcritical twist-ratio
+     bound `IsSubcriticalTwistHorizon5` (`ℬ < 1`, satisfied globally on `S³` across all equal- and
+     unequal-spin 5D extremal Myers–Perry horizons where `sup ℬ = |a - b| / (a + b) < 1`, and on
+     `S¹ × S²` across subcritically boosted `|β_v| < 1 / √3` extremal Kerr strings).
+  3. `Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy`: establishes the
+     exact phase transition at `ℬ = 1` for smooth non-autonomous unique continuation of degenerate
+     Killing-horizon wave operators `P₀` on `[0, r₀) × 𝕋²` — unconditional Diophantine-free unique
+     continuation for arbitrary smooth non-flat lower-order terms `V₀ r ∂_r + V · ∇_φ + W` when
+     `ℬ < 1` and `Ω₂ / Ω₁ ∉ ℚ`, versus explicit real smooth `O(r^∞)`-flat scalar potential
+     counterexamples `(P₀ + W) U = 0` (`U ≢ 0` near `r = 0`) for every `ℬ > 1` and at critical
+     `ℬ = 1` (realized on `S¹ × S²` extremal Pomeransky–Sen'kov black rings where `sup ℬ = 2 / √3 > 1`
+     and fast-boosted `|β_v| ≥ 1 / √3` extremal Kerr strings).
 -/
 
 @[expose] public section
@@ -118,6 +130,11 @@ def embed4_5 (u : ℝ) (X : Vec4) : Vec5 :=
 /-- `μ`-th coordinate partial derivative `∂_μ f (x)` on `ℝ⁵` via `Coordinate.partialAlong`. -/
 def pderiv5 (μ : Fin 5) (f : Vec5 → ℝ) (x : Vec5) : ℝ :=
   Coordinate.partialAlong basisVec5 μ f x
+
+/-- Iterated ambient partial derivative `∂_{L_1} ⋯ ∂_{L_k} f` on `ℝ⁵`. -/
+def iterPderiv5 : List (Fin 5) → (Vec5 → ℝ) → Vec5 → ℝ
+  | [], f => f
+  | μ :: L, f => pderiv5 μ (iterPderiv5 L f)
 
 /-- `i`-th coordinate partial derivative `∂_i f (X)` on `ℝ⁴` via `Coordinate.partialAlong`. -/
 def pderiv4 (i : Fin 4) (f : Vec4 → ℝ) (X : Vec4) : ℝ :=
@@ -302,6 +319,11 @@ def torusGen1_5 (x : Vec5) : Vec5 :=
 def torusGen2_5 (x : Vec5) : Vec5 :=
   mkVec5 0 0 0 (-x 4) (x 3)
 
+/-- Spatial co-rotation generator `s(X) = (-Ω₁ X₁, Ω₁ X₀, -Ω₂ X₃, Ω₂ X₂)` on `ℝ⁴`
+(`embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ (proj4 x)) = Ω₁ • torusGen1_5 x + Ω₂ • torusGen2_5 x`). -/
+def stationaryTorusGen4 (Ω₁ Ω₂ : ℝ) (X : Vec4) : Vec4 :=
+  mkVec4 (-Ω₁ * X 1) (Ω₁ * X 0) (-Ω₂ * X 3) (Ω₂ * X 2)
+
 /-- Horizon null-generator candidate `K(x) = ∂_u = (1, 0, 0, 0, 0)` on `ℝ⁵`. -/
 def horizonNullGen5 (_x : Vec5) : Vec5 :=
   basisVec5 0
@@ -477,24 +499,133 @@ def totalSurfaceGravityIntegral5 (S : CompactT2HorizonShell3) (g : Sym2Field5) :
           S.sectionVolDensity4 g (embed4_5 0 (S.chart y θ₁ θ₂)) *
           S.surfJac y
 
+/-- Radial subcollar `{x ∈ S.collarDomain5 | |r_fn(proj4 x)| < r₁} ⊆ ℝ⁵` of thickness `r₁`. -/
+def subcollarSet5 (S : CompactT2HorizonShell3) (r₁ : ℝ) : Set Vec5 :=
+  {x ∈ S.collarDomain5 | |S.r_fn (proj4 x)| < r₁}
+
+/-- Directional derivative `(L₀ f)(x) = ∑ μ, (L₀(x))_μ ∂_μ f(x)` along the transverse
+Gaussian-null geodesic field `L₀ = S.radialDir5`. -/
+def radialDeriv5 (S : CompactT2HorizonShell3) (f : Vec5 → ℝ) (x : Vec5) : ℝ :=
+  ∑ μ : Fin 5, S.radialDir5 x μ * pderiv5 μ f x
+
+/-- Horizon quadratic lapse coefficient `F₂(x) = (1 / 2) L₀(L₀(g_{00}))(x)` on `H`
+(`g_{uu} = r² F₂ + O(r³)` in adapted `α̃ ≡ 0` Gaussian-null coordinates). -/
+def horizonLapseQuad5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (x : Vec5) : ℝ :=
+  (1 / 2 : ℝ) * S.radialDeriv5 (S.radialDeriv5 (fun z => g z 0 0)) x
+
 end CompactT2HorizonShell3
 
-/-! ### 4. Entry data and headline claim for 5D smooth degenerate Hawking local rigidity -/
+/-! ### 4. Unadapted 5D degenerate horizon entry data, reslicing, and subcritical twist ratio -/
 
-/-- Entry hypotheses for a smooth (`C^∞`) 5D stationary pure-vacuum rotating mean-degenerate
-Gaussian-null horizon collar `(S.collarDomain5, g)` with compact 3D cross-section `S.crossSectionSet3`
-(`S³` or `S¹ × S²`):
+/-- Assumption-minimal entry data for an **unadapted** smooth (`C^∞`) 5D stationary pure-vacuum
+rotating mean-degenerate Gaussian-null horizon collar `(S.collarDomain5, g)` with compact 3D
+cross-section `S.crossSectionSet3` (`S³` or `S¹ × S²`):
 * `SatisfiesEinsteinVacuum5 g S.collarDomain5` (`C^∞`, signature `(1, 4)`, `Ric(g) = 0`),
 * arbitrary nonzero angular-velocity pair `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (**no** Diophantine condition),
 * `T = stationaryGen5 Ω₁ Ω₂ = ∂_u + Ω₁ Z₁ + Ω₂ Z₂` is a Killing vector field on `S.collarDomain5`
   (with **no** off-horizon Killing assumption on `K = ∂_u`, `Z₁`, or `Z₂`),
 * Gaussian-null transverse geodesic gauge `g_x(L₀(x), V) = V_0` on `S.collarDomain5`,
-* smooth non-expanding null horizon `H = S.horizonSet5` (`g_{uu}|_H = 0`, `g_{uA}|_H = 0`,
-  `∂_u γ|_H = 0`) with spacelike Riemannian cross-section `Σ³` that is non-Ricci-flat
-  (`Ric^{(γ)} ≠ 0`),
-* `T²`-adapted intrinsic horizon 1-jet `(γ|_H, β|_H)` on `H` (`r = 0` only, cf. Dunajski–Lucietti
-  `arXiv:2307.02155` and Colling `arXiv:2512.10200v2`), and
-* **zero mean surface gravity** `S.totalSurfaceGravityIntegral5 g = 0`. -/
+* smooth non-expanding null horizon `H = S.horizonSet5` (`g_{uu}|_H = 0`, tangent `g_{uA}|_H = 0`,
+  `∂_u γ|_H = 0`) with spacelike Riemannian cross-section `Σ³`,
+* **zero mean surface gravity** `S.totalSurfaceGravityIntegral5 g = 0` (`⟨κ⟩ = 0`, with **no**
+  pointwise constancy `α ≡ 0`, **no** `T²`-invariance of `γ|_H` or `β|_H`, and **no** meridian
+  orthogonality assumed). -/
+structure FiveDimUnadaptedDegenerateHorizonData
+    (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop where
+  vacuum : SatisfiesEinsteinVacuum5 g S.collarDomain5
+  nonzero_angular_velocity : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0
+  killing_T : IsKillingField5 (stationaryGen5 Ω₁ Ω₂) g S.collarDomain5
+  gaussian_null_gauge :
+    ∀ x ∈ S.collarDomain5, ∀ V : Vec5, bilinForm5 (g x) (S.radialDir5 x) V = V 0
+  horizon_generator_null :
+    ∀ x ∈ S.horizonSet5, quadForm5 (g x) (horizonNullGen5 x) = 0
+  horizon_null_normal :
+    ∀ x ∈ S.horizonSet5, ∀ V : Vec5,
+      V 0 = 0 → @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) (proj4 V) = 0 →
+        bilinForm5 (g x) (horizonNullGen5 x) V = 0
+  section_spacelike :
+    ∀ q ∈ S.crossSectionSet3, ∀ w : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 q) w = 0 → w ≠ 0 →
+        0 < quadForm5 (g (embed4_5 0 q)) (embed4_5 0 w)
+  non_expanding :
+    ∀ x ∈ S.horizonSet5, ∀ w₁ w₂ : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₁ = 0 →
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₂ = 0 →
+        pderiv5 0 (fun z => bilinForm5 (g z) (embed4_5 0 w₁) (embed4_5 0 w₂)) x = 0
+  zero_mean_surface_gravity :
+    S.totalSurfaceGravityIntegral5 g = 0
+
+/-- Smooth `(stationaryFlow5 Ω₁ Ω₂)`-equivariant Gaussian-null reslicing diffeomorphism pair
+`(Φ, Ψ)` between `S.subcollarSet5 r₁` (`0 < r₁ ≤ S.r₀`) and an open `T`-invariant collar
+`U ⊆ S.collarDomain5` containing `S.horizonSet5`, preserving every horizon generator with positive
+orientation (`proj4 (Φ x) = proj4 x` and `0 < ∂_u(Φ⁰)(x)` on `H`) and placing the pullback metric
+`g̃ = pullbackSym2_5 Φ g` in adapted `α̃ ≡ 0` Gaussian-null gauge (with **no** torus-symmetry
+assumption baked in). -/
+structure IsAdaptedGaussianNullReslicing5
+    (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ)
+    (r₁ : ℝ) (U : Set Vec5) (Φ Ψ : Vec5 → Vec5) : Prop where
+  hr₁_pos : 0 < r₁
+  hr₁_le : r₁ ≤ S.r₀
+  isOpen_target : IsOpen U
+  target_subset : U ⊆ S.collarDomain5
+  horizon_subset_target : S.horizonSet5 ⊆ U
+  smooth_Φ : ContDiffOn ℝ (⊤ : ℕ∞) Φ (S.subcollarSet5 r₁)
+  smooth_Ψ : ContDiffOn ℝ (⊤ : ℕ∞) Ψ U
+  mapsTo_Φ : MapsTo Φ (S.subcollarSet5 r₁) U
+  mapsTo_Ψ : MapsTo Ψ U (S.subcollarSet5 r₁)
+  left_inv : ∀ x ∈ S.subcollarSet5 r₁, Ψ (Φ x) = x
+  right_inv : ∀ y ∈ U, Φ (Ψ y) = y
+  horizon_mapsTo_Φ : MapsTo Φ S.horizonSet5 S.horizonSet5
+  horizon_mapsTo_Ψ : MapsTo Ψ S.horizonSet5 S.horizonSet5
+  horizon_generator_fixing : ∀ x ∈ S.horizonSet5, proj4 (Φ x) = proj4 x
+  horizon_generator_pos_scale : ∀ x ∈ S.horizonSet5, 0 < pderiv5 0 (fun z => Φ z 0) x
+  stationary_equivariant :
+    ∀ s : ℝ, ∀ x ∈ S.subcollarSet5 r₁,
+      Φ (stationaryFlow5 Ω₁ Ω₂ s x) = stationaryFlow5 Ω₁ Ω₂ s (Φ x)
+  adapted_vacuum : SatisfiesEinsteinVacuum5 (pullbackSym2_5 Φ g) (S.subcollarSet5 r₁)
+  adapted_killing_T :
+    IsKillingField5 (stationaryGen5 Ω₁ Ω₂) (pullbackSym2_5 Φ g) (S.subcollarSet5 r₁)
+  adapted_gaussian_null_gauge :
+    ∀ x ∈ S.subcollarSet5 r₁, ∀ V : Vec5,
+      bilinForm5 (pullbackSym2_5 Φ g x) (S.radialDir5 x) V = V 0
+  adapted_generator_null :
+    ∀ x ∈ S.horizonSet5, quadForm5 (pullbackSym2_5 Φ g x) (horizonNullGen5 x) = 0
+  adapted_null_normal :
+    ∀ x ∈ S.horizonSet5, ∀ V : Vec5,
+      V 0 = 0 → @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) (proj4 V) = 0 →
+        bilinForm5 (pullbackSym2_5 Φ g x) (horizonNullGen5 x) V = 0
+  adapted_section_spacelike :
+    ∀ q ∈ S.crossSectionSet3, ∀ w : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 q) w = 0 → w ≠ 0 →
+        0 < quadForm5 (pullbackSym2_5 Φ g (embed4_5 0 q)) (embed4_5 0 w)
+  adapted_non_expanding :
+    ∀ x ∈ S.horizonSet5, ∀ w₁ w₂ : Vec4,
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₁ = 0 →
+      @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) w₂ = 0 →
+        pderiv5 0 (fun z => bilinForm5 (pullbackSym2_5 Φ g z) (embed4_5 0 w₁) (embed4_5 0 w₂)) x = 0
+  zero_horizon_surface_gravity :
+    ∀ x ∈ S.horizonSet5, S.horizonSurfaceGravity5 (pullbackSym2_5 Φ g) x = 0
+
+/-- Coordinate-free subcritical dimensionless transverse twist ratio `ℬ(q) < 1` across `Σ³` on an
+adapted (`α̃ ≡ 0`) horizon collar `g̃`:
+`F₂(q) γ̃_q(s(q), s(q)) < (β̃_q(s(q)))²` for every `q ∈ Σ³`, where `s(q) = stationaryTorusGen4 Ω₁ Ω₂ q`.
+By Gaussian-null block-inverse completion of the square (`a_GN(0, q) = |β̃|_{γ̃}² - F₂`) and
+Colling calibration (`arXiv:2512.10200v2`, Theorem 1),
+`(β̃_q(s(q)))² - F₂(q) γ̃_q(s(q), s(q)) = (C_Col² γ̃_q(s(q), s(q)) / Γ_Col(q)) (1 - ℬ(q)²)`, so this
+inequality holds everywhere on compact `Σ³` iff `s(q) ≠ 0` and `sup_{Σ³} ℬ < 1` (satisfied globally
+with `ℬ ≡ 0` on twist-aligned horizons, with `sup ℬ = |a - b| / (a + b) < 1` across all equal- and
+unequal-spin 5D extremal Myers–Perry `S³` horizons, and with `sup ℬ = 2|β_v| / √(1 + β_v²) < 1` on
+subcritically boosted `|β_v| < 1 / √3` `S¹ × S²` extremal Kerr strings, while violated on every
+extremal Pomeransky–Sen'kov black ring where `sup ℬ = 2 / √3 > 1`). -/
+def IsSubcriticalTwistHorizon5
+    (S : CompactT2HorizonShell3) (gRes : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop :=
+  ∀ q ∈ S.crossSectionSet3,
+    S.horizonLapseQuad5 gRes (embed4_5 0 q) *
+      quadForm5 (gRes (embed4_5 0 q)) (embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q)) <
+    (S.horizonTwistForm5 gRes (embed4_5 0 q) (embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q))) ^ 2
+
+/-- Intermediate `T²`-adapted horizon collar helper structure used internally by downstream jet and
+Colling-calibration proof modules. -/
 structure FiveDimDegenerateHorizonCollarData
     (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop where
   vacuum : SatisfiesEinsteinVacuum5 g S.collarDomain5
@@ -505,8 +636,9 @@ structure FiveDimDegenerateHorizonCollarData
   horizon_generator_null :
     ∀ x ∈ S.horizonSet5, quadForm5 (g x) (horizonNullGen5 x) = 0
   horizon_null_normal :
-    ∀ x ∈ S.horizonSet5, ∀ V : Vec5, V 0 = 0 →
-      bilinForm5 (g x) (horizonNullGen5 x) V = 0
+    ∀ x ∈ S.horizonSet5, ∀ V : Vec5,
+      V 0 = 0 → @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) (proj4 V) = 0 →
+        bilinForm5 (g x) (horizonNullGen5 x) V = 0
   section_spacelike :
     ∀ q ∈ S.crossSectionSet3, ∀ w : Vec4,
       @inner ℝ Vec4 _ (S.gradR4 q) w = 0 → w ≠ 0 →
@@ -540,53 +672,235 @@ structure FiveDimDegenerateHorizonCollarData
   zero_mean_surface_gravity :
     S.totalSurfaceGravityIntegral5 g = 0
 
-/-- **Headline Claim — Smooth (`C^∞`) Diophantine-Free 5D Hawking Local Rigidity at a Rotating
-Mean-Degenerate Pure-Vacuum Horizon** (solving the smooth Diophantine-free open problem of
-S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`,
-Theorem 1 and §4 p. 19):
-Without assuming real analyticity (`C^ω`), a Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}`,
-a cosmological `Λ > 0` spacelike-graph condition, or any off-horizon symmetry beyond `T`, every
-smooth 5D stationary pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) rotating horizon collar
-`FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂` (covering both `S³` Myers–Perry and `S¹ × S²` black
-ring cross-section topologies) admits a `(stationaryFlow5 Ω₁ Ω₂)`-invariant and `rotT2_5`-invariant
-open collar `U ⊆ S.collarDomain5` containing `S.horizonSet5` such that:
-1. `horizonNullGen5` makes `(U, S.horizonSet5)` a smooth degenerate (`κ = 0`) Killing horizon;
-2. `U` always carries at least one smooth effective `2π`-periodic `U(1)` Killing flow `(Z, ΦZ)`
-   commuting with `(T, ΦT)` and `[K, Z] = 0`;
-3. Whenever `(Ω₁, Ω₂)` is rationally dependent (`¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁))`), there exist a
-   smooth effective `2π`-periodic `U(1)` Killing flow `(Z, ΦZ)` on `U` commuting with `(T, ΦT)` and
-   a nonzero frequency `ω₀ ≠ 0` such that `K = T - ω₀ • Z` on `U`;
-4. Whenever `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` (including arbitrary transcendental Liouville
-   ratios), **both** `(torusGen1_5, fun θ => rotT2_5 θ 0)` and
-   `(torusGen2_5, fun θ => rotT2_5 0 θ)` are smooth effective `2π`-periodic `U(1)` Killing flows
-   on `U` commuting with `(T, ΦT)`, with `K = T - Ω₁ • Z₁ - Ω₂ • Z₂` on `U`. -/
-def Claim.smooth_five_dim_degenerate_hawking_rigidity : Prop :=
+/-! ### 5. Degenerate Killing-horizon wave operator model on `[0, r₀) × 𝕋²` (`ℬ = 1` dichotomy) -/
+
+/-- Open radial half-space `{z = (r, φ₁, φ₂) ∈ ℝ³ | r < r₀}` used to encode `O(r^∞)`-flat functions
+on `[0, r₀) × 𝕋²` via smooth zero-extension across `r ≤ 0`. -/
+def modelSlab3 (r₀ : ℝ) : Set Vec3 :=
+  {z : Vec3 | z 0 < r₀}
+
+/-- Open positive horizon collar `{z = (r, φ₁, φ₂) ∈ ℝ³ | 0 < r < r₀}`. -/
+def modelPosSlab3 (r₀ : ℝ) : Set Vec3 :=
+  {z : Vec3 | z 0 ∈ Ioo (0 : ℝ) r₀}
+
+/-- `(2π, 2π)`-periodicity in the torus angles `(φ₁, φ₂) = (z 1, z 2)` on `ℝ³`. -/
+def IsPeriodicT2_3 (f : Vec3 → ℝ) : Prop :=
+  ∀ r φ₁ φ₂ : ℝ,
+    f (mkVec3 r (φ₁ + 2 * Real.pi) φ₂) = f (mkVec3 r φ₁ φ₂) ∧
+    f (mkVec3 r φ₁ (φ₂ + 2 * Real.pi)) = f (mkVec3 r φ₁ φ₂)
+
+/-- Smooth coefficients of the degenerate Killing-horizon wave operator
+`P₀ u = a(r) r² ∂_r² u + 2 (Ω + r b(r)) · ∇_φ ∂_r u + c₀(r) r ∂_r u + γ^{ij}(r) ∂_{φ_i} ∂_{φ_j} u`
+on `(-r₀, r₀) × 𝕋²` with `(Ω₁, Ω₂) ≠ (0, 0)`, `a(0) > 0`, and positive-definite `γ^{ij}(0)`. -/
+structure DegenerateHorizonModelOpData where
+  r₀ : ℝ
+  Ω₁ : ℝ
+  Ω₂ : ℝ
+  a : ℝ → ℝ
+  c₀ : ℝ → ℝ
+  b₁ : ℝ → ℝ
+  b₂ : ℝ → ℝ
+  γInv : ℝ → Matrix (Fin 2) (Fin 2) ℝ
+  hr₀ : 0 < r₀
+  nonzero_Ω : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0
+  smooth_a : ContDiffOn ℝ (⊤ : ℕ∞) a (Ioo (-r₀) r₀)
+  smooth_c₀ : ContDiffOn ℝ (⊤ : ℕ∞) c₀ (Ioo (-r₀) r₀)
+  smooth_b₁ : ContDiffOn ℝ (⊤ : ℕ∞) b₁ (Ioo (-r₀) r₀)
+  smooth_b₂ : ContDiffOn ℝ (⊤ : ℕ∞) b₂ (Ioo (-r₀) r₀)
+  smooth_γInv : ∀ i j : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun r => γInv r i j) (Ioo (-r₀) r₀)
+  a_pos : 0 < a 0
+  γInv_symm : ∀ r ∈ Ioo (-r₀) r₀, (γInv r).IsSymm
+  γInv_pos : ∀ v : Fin 2 → ℝ, (v 0 ≠ 0 ∨ v 1 ≠ 0) →
+    0 < ∑ i : Fin 2, ∑ j : Fin 2, γInv 0 i j * v i * v j
+
+namespace DegenerateHorizonModelOpData
+
+/-- Squared dimensionless transverse twist ratio
+`ℬ² = |b(0) · e|² / (a(0) (eᵀ γ(0) e))` along `e ⊥ Ω` (`e_raw = (-Ω₂, Ω₁)`). -/
+def twistRatioSq (M : DegenerateHorizonModelOpData) : ℝ :=
+  (-M.b₁ 0 * M.Ω₂ + M.b₂ 0 * M.Ω₁) ^ 2 /
+    (M.a 0 *
+      (M.γInv 0 0 0 * M.Ω₂ ^ 2 - 2 * M.γInv 0 0 1 * M.Ω₁ * M.Ω₂ + M.γInv 0 1 1 * M.Ω₁ ^ 2))
+
+/-- Action `(P₀ u)(r, φ₁, φ₂)` of the principal degenerate horizon operator `M` on `u : Vec3 → ℝ`. -/
+def applyP0 (M : DegenerateHorizonModelOpData) (u : Vec3 → ℝ) (z : Vec3) : ℝ :=
+  let r := z 0
+  M.a r * r ^ 2 * pderiv3 0 (pderiv3 0 u) z +
+    2 * (M.Ω₁ + r * M.b₁ r) * pderiv3 1 (pderiv3 0 u) z +
+    2 * (M.Ω₂ + r * M.b₂ r) * pderiv3 2 (pderiv3 0 u) z +
+    M.c₀ r * r * pderiv3 0 u z +
+    ∑ i : Fin 2, ∑ j : Fin 2,
+      M.γInv r i j * pderiv3 i.succ (pderiv3 j.succ u) z
+
+end DegenerateHorizonModelOpData
+
+/-! ### 6. Headline claims -/
+
+/-- **Headline Claim 1 — Smooth (`C^∞`) Diophantine-Free 5D Degenerate Horizon Reslicing &
+All-Order Horizon Killing Jets** (removing the Diophantine hypothesis `|Ω · m| > |Ω| |m|^{-q}`,
+Lemma 1 eq. (30), of S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 443–471,
+`arXiv:0809.2659`, §2.1–§2.2 & §4):
+For **every** unadapted smooth 5D stationary pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`)
+rotating horizon collar `FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` (with **no** real
+analyticity, **no** Diophantine condition on `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}`, and **no** torus-symmetry
+or twist-ratio restriction — covering both rational resonances and transcendental Liouville slopes
+across `S³` Myers–Perry and `S¹ × S²` black-ring topologies), there exists a smooth `T`-equivariant
+Gaussian-null reslicing `IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ` (`g̃ := pullbackSym2_5 Φ g`,
+with identically zero resliced surface gravity `α̃ ≡ 0` on `H`) such that:
+1. `(γ̃|_H, β̃|_H)` is invariant under the co-rotating flow `τ ↦ rotT2_4 (τ Ω₁) (τ Ω₂)`;
+2. Whenever `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` (including all Liouville ratios), **both** `γ̃|_H`
+   and `β̃|_H` are full `T²`-invariant (`∀ ψ₁ ψ₂ : ℝ`) **as a conclusion**;
+3. All-order ambient Taylor jets of `ℒ_{horizonNullGen5} g̃` vanish identically at every point of
+   `S.horizonSet5` (and when `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`, all-order ambient Taylor jets of
+   **both** `ℒ_{torusGen1_5} g̃` and `ℒ_{torusGen2_5} g̃` vanish identically on `S.horizonSet5`). -/
+def Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets : Prop :=
   ∀ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
-    FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂ →
-    ∃ U : Set Vec5,
-      U ⊆ S.collarDomain5 ∧
-      S.horizonSet5 ⊆ U ∧
-      (∀ ψ₁ ψ₂ : ℝ, MapsTo (rotT2_5 ψ₁ ψ₂) U U) ∧
-      IsDegenerateKillingHorizon5 g horizonNullGen5 U S.horizonSet5 ∧
-      (∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5),
-        IsEffectivePeriodicKillingFlow5 g
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U S.horizonSet5 ∧
-        ∀ x ∈ U, lieBracket5 horizonNullGen5 Z x = 0) ∧
-      (¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)) →
-        ∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5) (ω₀ : ℝ),
-          ω₀ ≠ 0 ∧
-          IsEffectivePeriodicKillingFlow5 g
-            (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U S.horizonSet5 ∧
-          ∀ x ∈ U, horizonNullGen5 x = stationaryGen5 Ω₁ Ω₂ x - ω₀ • Z x) ∧
-      (Ω₁ ≠ 0 → Irrational (Ω₂ / Ω₁) →
-        IsEffectivePeriodicKillingFlow5 g
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
-          torusGen1_5 (fun θ => rotT2_5 θ 0) U S.horizonSet5 ∧
-        IsEffectivePeriodicKillingFlow5 g
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
-          torusGen2_5 (fun θ => rotT2_5 0 θ) U S.horizonSet5 ∧
-        ∀ x ∈ U,
-          horizonNullGen5 x =
-            stationaryGen5 Ω₁ Ω₂ x - Ω₁ • torusGen1_5 x - Ω₂ • torusGen2_5 x)
+    FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂ →
+    ∃ (r₁ : ℝ) (U : Set Vec5) (Φ Ψ : Vec5 → Vec5),
+      IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ ∧
+      (let gRes := pullbackSym2_5 Φ g
+       (∀ q ∈ S.crossSectionSet3, ∀ τ : ℝ, ∀ w₁ w₂ : Vec4,
+         @inner ℝ Vec4 _ (S.gradR4 q) w₁ = 0 →
+         @inner ℝ Vec4 _ (S.gradR4 q) w₂ = 0 →
+           bilinForm5 (gRes (embed4_5 0 (rotT2_4 (τ * Ω₁) (τ * Ω₂) q)))
+             (embed4_5 0 (rotT2_4 (τ * Ω₁) (τ * Ω₂) w₁))
+             (embed4_5 0 (rotT2_4 (τ * Ω₁) (τ * Ω₂) w₂)) =
+           bilinForm5 (gRes (embed4_5 0 q)) (embed4_5 0 w₁) (embed4_5 0 w₂)) ∧
+       (∀ q ∈ S.crossSectionSet3, ∀ τ : ℝ, ∀ w : Vec4,
+         @inner ℝ Vec4 _ (S.gradR4 q) w = 0 →
+           S.horizonTwistForm5 gRes
+             (embed4_5 0 (rotT2_4 (τ * Ω₁) (τ * Ω₂) q))
+             (embed4_5 0 (rotT2_4 (τ * Ω₁) (τ * Ω₂) w)) =
+           S.horizonTwistForm5 gRes (embed4_5 0 q) (embed4_5 0 w)) ∧
+       (Ω₁ ≠ 0 → Irrational (Ω₂ / Ω₁) →
+         (∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w₁ w₂ : Vec4,
+           @inner ℝ Vec4 _ (S.gradR4 q) w₁ = 0 →
+           @inner ℝ Vec4 _ (S.gradR4 q) w₂ = 0 →
+             bilinForm5 (gRes (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)))
+               (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₁)) (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₂)) =
+             bilinForm5 (gRes (embed4_5 0 q)) (embed4_5 0 w₁) (embed4_5 0 w₂)) ∧
+         (∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w : Vec4,
+           @inner ℝ Vec4 _ (S.gradR4 q) w = 0 →
+             S.horizonTwistForm5 gRes
+               (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)) (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w)) =
+             S.horizonTwistForm5 gRes (embed4_5 0 q) (embed4_5 0 w))) ∧
+       (∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
+         iterPderiv5 L (fun z => lieDerivMetric5 horizonNullGen5 gRes z μ ν) x₀ = 0) ∧
+       (Ω₁ ≠ 0 → Irrational (Ω₂ / Ω₁) →
+         ∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
+           iterPderiv5 L (fun z => lieDerivMetric5 torusGen1_5 gRes z μ ν) x₀ = 0 ∧
+           iterPderiv5 L (fun z => lieDerivMetric5 torusGen2_5 gRes z μ ν) x₀ = 0))
+
+/-- **Headline Claim 2 — Smooth (`C^∞`) Diophantine-Free Off-Horizon 5D `T²` Hawking Local Rigidity
+in the Subcritical Twist Regime (`ℬ < 1`)** (solving the smooth non-analytic, Diophantine-free 5D
+extremal Hawking rigidity open problem of S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291**
+(2009), 443–471, `arXiv:0809.2659`, Theorem 1 & §4 p. 19 across `ℬ < 1`):
+Without assuming real analyticity (`C^ω`), a Diophantine condition on `(Ω₁, Ω₂)`, a cosmological
+`Λ > 0` graph condition, or any unproved horizon/off-horizon torus symmetry, every unadapted smooth
+5D stationary pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) horizon collar
+`FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` with irrational velocity ratio
+`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and transcendental Liouville alike) whose adapted
+horizon satisfies `IsSubcriticalTwistHorizon5` (`ℬ < 1`, holding globally across all equal- and
+unequal-spin `S³` extremal Myers–Perry horizons and subcritically boosted `|β_v| < 1 / √3`
+`S¹ × S²` extremal Kerr strings) admits on the **original unadapted spacetime `(S.collarDomain5, g)`**
+an open `(stationaryFlow5 Ω₁ Ω₂)`-invariant collar `V ⊆ S.collarDomain5` containing `S.horizonSet5`,
+a smooth vector field `K : VecField5` positively proportional to `horizonNullGen5` on `S.horizonSet5`,
+and two commuting smooth effective `2π`-periodic `U(1)` Killing flows `(Z₁, ΦZ₁)` and `(Z₂, ΦZ₂)`
+generating a faithful `T² = U(1) × U(1)` isometry action on `V` such that `(V, S.horizonSet5)` is a
+degenerate (`κ = 0`) Killing horizon of `(g, K)` and `K = T - Ω₁ • Z₁ - Ω₂ • Z₂` on `V`. -/
+def Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity : Prop :=
+  ∀ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
+    FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂ →
+    Ω₁ ≠ 0 →
+    Irrational (Ω₂ / Ω₁) →
+    (∃ (r₁ : ℝ) (U : Set Vec5) (Φ Ψ : Vec5 → Vec5),
+      IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ ∧
+      IsSubcriticalTwistHorizon5 S (pullbackSym2_5 Φ g) Ω₁ Ω₂) →
+    ∃ (V : Set Vec5) (K Z₁ Z₂ : VecField5) (ΦZ₁ ΦZ₂ : ℝ → Vec5 → Vec5),
+      V ⊆ S.collarDomain5 ∧
+      S.horizonSet5 ⊆ V ∧
+      (∀ s : ℝ, MapsTo (stationaryFlow5 Ω₁ Ω₂ s) V V) ∧
+      (∀ x ∈ S.horizonSet5, ∃ c : ℝ, 0 < c ∧ K x = c • horizonNullGen5 x) ∧
+      IsDegenerateKillingHorizon5 g K V S.horizonSet5 ∧
+      IsEffectivePeriodicKillingFlow5 g
+        (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z₁ ΦZ₁ V S.horizonSet5 ∧
+      IsEffectivePeriodicKillingFlow5 g
+        (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z₂ ΦZ₂ V S.horizonSet5 ∧
+      (∀ θ₁ θ₂ : ℝ, ∀ x ∈ V, ΦZ₁ θ₁ (ΦZ₂ θ₂ x) = ΦZ₂ θ₂ (ΦZ₁ θ₁ x)) ∧
+      (∀ θ₁ ∈ Ico (0 : ℝ) (2 * Real.pi), ∀ θ₂ ∈ Ico (0 : ℝ) (2 * Real.pi),
+        (θ₁ ≠ 0 ∨ θ₂ ≠ 0) → ∃ x ∈ S.horizonSet5, ΦZ₁ θ₁ (ΦZ₂ θ₂ x) ≠ x) ∧
+      (∀ x ∈ V,
+        lieBracket5 Z₁ Z₂ x = 0 ∧
+        lieBracket5 K Z₁ x = 0 ∧
+        lieBracket5 K Z₂ x = 0 ∧
+        K x = stationaryGen5 Ω₁ Ω₂ x - Ω₁ • Z₁ x - Ω₂ • Z₂ x)
+
+/-- **Headline Claim 3 — Sharp Dimensionless Twist-Ratio (`ℬ = 1`) Unique-Continuation Dichotomy for
+Degenerate Killing-Horizon Wave Operators**:
+Establishes `ℬ = 1` (`M.twistRatioSq = 1`) as the exact PDE phase-transition boundary for smooth
+non-autonomous unique continuation of `P₀` (`DegenerateHorizonModelOpData`) across `{r = 0} × 𝕋²`:
+1. **Subcritical Unique Continuation (`ℬ < 1`, any irrational slope `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`)**:
+   for **every** `M` with `M.twistRatioSq < 1` and **arbitrary** smooth `(2π, 2π)`-periodic
+   (possibly non-flat and non-autonomous) lower-order coefficients `V₀, V₁, V₂, W`, every smooth
+   `(2π, 2π)`-periodic `O(r^∞)`-flat solution `u` (`∀ z, z 0 ≤ 0 → u z = 0`) of
+   `(P₀ + V₀ r ∂_r + V₁ ∂_{φ₁} + V₂ ∂_{φ₂} + W) u = 0` on `modelPosSlab3 M.r₀` vanishes identically
+   on `modelPosSlab3 r₁` for some `r₁ ∈ (0, M.r₀]` (with **no** Diophantine condition).
+2. **Supercritical Breakdown (`ℬ > 1`, arbitrary `(Ω₁, Ω₂) ≠ (0, 0)`)**:
+   for **every** `M` with `1 < M.twistRatioSq`, there exist **real** smooth `(2π, 2π)`-periodic
+   `O(r^∞)`-flat functions `U, W` on `modelSlab3 M.r₀` (`∀ z, z 0 ≤ 0 → U z = 0 ∧ W z = 0`) solving
+   `(P₀ + W) U = 0` everywhere on `modelPosSlab3 M.r₀` while `U` is non-identically zero on
+   `modelPosSlab3 ε` for every `ε ∈ (0, M.r₀]`.
+3. **Critical Boundary Breakdown (`ℬ = 1`, arbitrary `(Ω₁, Ω₂) ≠ (0, 0)`)**:
+   for **every** `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}`, there exists a smooth `M : DegenerateHorizonModelOpData`
+   with `(M.Ω₁, M.Ω₂) = (Ω₁, Ω₂)` and `M.twistRatioSq = 1` admitting real smooth `(2π, 2π)`-periodic
+   `O(r^∞)`-flat `U, W` solving `(P₀ + W) U = 0` on `modelPosSlab3 M.r₀` with `U` non-identically
+   zero on `modelPosSlab3 ε` for every `ε ∈ (0, M.r₀]`. -/
+def Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy : Prop :=
+  (∀ (M : DegenerateHorizonModelOpData),
+    M.Ω₁ ≠ 0 →
+    Irrational (M.Ω₂ / M.Ω₁) →
+    M.twistRatioSq < 1 →
+    ∀ (V₀ V₁ V₂ W u : Vec3 → ℝ),
+      ContDiffOn ℝ (⊤ : ℕ∞) V₀ (modelSlab3 M.r₀) →
+      ContDiffOn ℝ (⊤ : ℕ∞) V₁ (modelSlab3 M.r₀) →
+      ContDiffOn ℝ (⊤ : ℕ∞) V₂ (modelSlab3 M.r₀) →
+      ContDiffOn ℝ (⊤ : ℕ∞) W (modelSlab3 M.r₀) →
+      ContDiffOn ℝ (⊤ : ℕ∞) u (modelSlab3 M.r₀) →
+      IsPeriodicT2_3 V₀ →
+      IsPeriodicT2_3 V₁ →
+      IsPeriodicT2_3 V₂ →
+      IsPeriodicT2_3 W →
+      IsPeriodicT2_3 u →
+      (∀ z : Vec3, z ∈ modelSlab3 M.r₀ → z 0 ≤ 0 → u z = 0) →
+      (∀ z ∈ modelPosSlab3 M.r₀,
+        M.applyP0 u z +
+          V₀ z * (z 0) * pderiv3 0 u z +
+          V₁ z * pderiv3 1 u z +
+          V₂ z * pderiv3 2 u z +
+          W z * u z = 0) →
+      ∃ r₁ ∈ Ioc (0 : ℝ) M.r₀, ∀ z ∈ modelPosSlab3 r₁, u z = 0) ∧
+  (∀ (M : DegenerateHorizonModelOpData),
+    1 < M.twistRatioSq →
+    ∃ (U W : Vec3 → ℝ),
+      ContDiffOn ℝ (⊤ : ℕ∞) U (modelSlab3 M.r₀) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) W (modelSlab3 M.r₀) ∧
+      IsPeriodicT2_3 U ∧
+      IsPeriodicT2_3 W ∧
+      (∀ z : Vec3, z ∈ modelSlab3 M.r₀ → z 0 ≤ 0 → U z = 0 ∧ W z = 0) ∧
+      (∀ z ∈ modelPosSlab3 M.r₀, M.applyP0 U z + W z * U z = 0) ∧
+      (∀ ε ∈ Ioc (0 : ℝ) M.r₀, ∃ z ∈ modelPosSlab3 ε, U z ≠ 0)) ∧
+  (∀ (Ω₁ Ω₂ : ℝ),
+    (Ω₁ ≠ 0 ∨ Ω₂ ≠ 0) →
+    ∃ (M : DegenerateHorizonModelOpData) (U W : Vec3 → ℝ),
+      M.Ω₁ = Ω₁ ∧
+      M.Ω₂ = Ω₂ ∧
+      M.twistRatioSq = 1 ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) U (modelSlab3 M.r₀) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) W (modelSlab3 M.r₀) ∧
+      IsPeriodicT2_3 U ∧
+      IsPeriodicT2_3 W ∧
+      (∀ z : Vec3, z ∈ modelSlab3 M.r₀ → z 0 ≤ 0 → U z = 0 ∧ W z = 0) ∧
+      (∀ z ∈ modelPosSlab3 M.r₀, M.applyP0 U z + W z * U z = 0) ∧
+      (∀ ε ∈ Ioc (0 : ℝ) M.r₀, ∃ z ∈ modelPosSlab3 ε, U z ≠ 0))
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

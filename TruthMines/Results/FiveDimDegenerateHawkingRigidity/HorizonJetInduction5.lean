@@ -41,11 +41,6 @@ namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
 /-! ### 1. Iterated Partial Derivatives `iterPderiv5`, `IsHorFlatUpTo`, and `IsUFlatUpTo` -/
 
-/-- Iterated partial derivative `∂_{L_1} ⋯ ∂_{L_k} f` on `Vec5`. -/
-def iterPderiv5 : List (Fin 5) → (Vec5 → ℝ) → Vec5 → ℝ
-  | [], f => f
-  | μ :: L, f => pderiv5 μ (iterPderiv5 L f)
-
 lemma contDiffOn_pderiv5_of_isOpen {V : Set Vec5} (hOpen : IsOpen V)
     {f : Vec5 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V) (μ : Fin 5) :
     ContDiffOn ℝ (⊤ : ℕ∞) (pderiv5 μ f) V :=

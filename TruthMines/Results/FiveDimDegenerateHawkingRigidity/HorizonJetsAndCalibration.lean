@@ -1801,22 +1801,92 @@ lemma collarBeltMetric5_inv_eq {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω
   conv_lhs => rw [hG_eq]
   exact gncBlockMat5_inv_eq _ _ γ3 hSymm_γ hdet_γ
 
-lemma ambient_horizon_zero_row {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+lemma ambient_horizon_row_eq_radialDir5 {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec5} (hx : x ∈ S.horizonSet5) (ν : Fin 5) :
-    g x 0 ν = 0 := by
+    g x 0 ν = S.radialDir5 x ν := by
+  have hSymm : (g x).IsSymm := (D.vacuum.lorentzian x hx.1).isSymm
+  have hL0K : bilinForm5 (g x) (horizonNullGen5 x) (S.radialDir5 x) = 1 := by
+    rw [bilinForm5_symm hSymm, D.gaussian_null_gauge x hx.1 (horizonNullGen5 x)]
+    simp [horizonNullGen5, basisVec5, EuclideanSpace.single]
+  have hrow : ∀ i : Fin 4, g x 0 ⟨i.1 + 1, by omega⟩ = S.gradR4 (proj4 x) i := by
+    intro i
+    let W := embed4_5 0 (S.tangentProj4 (proj4 x) (basisVec4 i))
+    have hW0 : W 0 = 0 := by simp [W, embed4_5]
+    have hWorth : @inner ℝ Vec4 _ (S.gradR4 (proj4 x)) (proj4 W) = 0 := by
+      simpa [W, proj4_embed4_5] using S.inner_gradR4_tangentProj4 hx.1 (basisVec4 i)
+    have h0 := D.horizon_null_normal x hx W hW0 hWorth
+    have hWeq : W = basisVec5 ⟨i.1 + 1, by omega⟩ + (- S.gradR4 (proj4 x) i) • S.radialDir5 x := by
+      ext σ
+      fin_cases σ <;> fin_cases i <;>
+        simp [W, CompactT2HorizonShell3.tangentProj4, CompactT2HorizonShell3.radialDir5,
+          PiLp.inner_apply, basisVec4, basisVec5, embed4_5, EuclideanSpace.single] <;> ring
+    have hexp : bilinForm5 (g x) (horizonNullGen5 x) W =
+        g x 0 ⟨i.1 + 1, by omega⟩ - S.gradR4 (proj4 x) i := by
+      rw [hWeq]
+      have hb : ∀ u v : Vec5, bilinForm5 (g x) u v = bilinForm5 (g x) v u :=
+        fun u v => bilinForm5_symm hSymm u v
+      rw [hb, bilinForm5_add_left, bilinForm5_smul_left,
+          hb (basisVec5 ⟨i.1 + 1, by omega⟩) (horizonNullGen5 x),
+          hb (S.radialDir5 x) (horizonNullGen5 x), hL0K]
+      fin_cases i <;>
+        simp [bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single] <;>
+        ring
+    linarith
   fin_cases ν
   · have h := D.horizon_generator_null x hx
-    simpa [quadForm5, bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single,
-      Fin.sum_univ_five] using h
-  · have h := D.horizon_null_normal x hx (basisVec5 1) (by simp [basisVec5, EuclideanSpace.single])
-    simpa [bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single, Fin.sum_univ_five] using h
-  · have h := D.horizon_null_normal x hx (basisVec5 2) (by simp [basisVec5, EuclideanSpace.single])
-    simpa [bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single, Fin.sum_univ_five] using h
-  · have h := D.horizon_null_normal x hx (basisVec5 3) (by simp [basisVec5, EuclideanSpace.single])
-    simpa [bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single, Fin.sum_univ_five] using h
-  · have h := D.horizon_null_normal x hx (basisVec5 4) (by simp [basisVec5, EuclideanSpace.single])
-    simpa [bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single, Fin.sum_univ_five] using h
+    have h00 : g x 0 0 = 0 := by
+      simpa [quadForm5, bilinForm5, horizonNullGen5, basisVec5, EuclideanSpace.single,
+        Fin.sum_univ_five] using h
+    simpa [CompactT2HorizonShell3.radialDir5, embed4_5] using h00
+  · simpa [CompactT2HorizonShell3.radialDir5, embed4_5] using hrow 0
+  · simpa [CompactT2HorizonShell3.radialDir5, embed4_5] using hrow 1
+  · simpa [CompactT2HorizonShell3.radialDir5, embed4_5] using hrow 2
+  · simpa [CompactT2HorizonShell3.radialDir5, embed4_5] using hrow 3
+
+lemma radialDir5_dot_colJ5_spatial_eq_zero (S : CompactT2HorizonShell3)
+    {w : Vec5} (hw : w ∈ collarBeltBox5 S) (a : Fin 3) :
+    ∑ ν : Fin 5, S.radialDir5 (collarBeltChart5 S w) ν *
+      jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a) = 0 := by
+  have hOpenBox := isOpen_collarBeltBox5 S
+  let γ4 : ℝ → Vec4 := fun t => proj4 (collarBeltChart5 S (w + t • basisVec5 (spatialIdx5 a)))
+  have hγ4_0 : γ4 0 = proj4 (collarBeltChart5 S w) := by simp [γ4]
+  have hγ4_mem : γ4 0 ∈ S.U_shell := by
+    rw [hγ4_0]; exact mapsTo_collarBeltChart5 S hw
+  have hγ4_d : HasDerivAt γ4 (proj4 (colJ5 (collarBeltChart5 S) w (spatialIdx5 a))) 0 := by
+    refine hasDerivAt_vec4_of_coords fun i => ?_
+    let σ : Fin 5 := ⟨i.1 + 1, by omega⟩
+    have hsm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun u => proj5CLM σ (collarBeltChart5 S u)) (collarBeltBox5 S) :=
+      (proj5CLM σ).contDiff.comp_contDiffOn (contDiffOn_collarBeltChart5 S)
+    have hd := hasDerivAt_along_basis5 hOpenBox hsm hw (spatialIdx5 a)
+    fin_cases i <;>
+      simpa [γ4, σ, proj4, mkVec4, colJ5, proj5CLM, jacobianMat5, Coordinate.jacobian, pderiv5]
+        using hd
+  have hr_diff : DifferentiableAt ℝ S.r_fn (γ4 0) :=
+    (S.smooth_r.contDiffAt (S.isOpen_shell.mem_nhds hγ4_mem)).differentiableAt (by simp)
+  have hc1 := hasDerivAt_comp_vec4 hr_diff hγ4_d
+  have hev : (fun t => S.r_fn (γ4 t)) =ᶠ[𝓝 (0 : ℝ)] fun _ => w 1 := by
+    have hcont : Continuous fun t : ℝ => w + t • basisVec5 (spatialIdx5 a) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have hnhds : {t : ℝ | w + t • basisVec5 (spatialIdx5 a) ∈ collarBeltBox5 S} ∈ 𝓝 (0 : ℝ) :=
+      hcont.continuousAt.preimage_mem_nhds (by simpa using hOpenBox.mem_nhds hw)
+    filter_upwards [hnhds] with t ht
+    let wt := w + t • basisVec5 (spatialIdx5 a)
+    have hsec := S.chart_mem_section (wt 2) ⟨ht.2.1.le, ht.2.2.le⟩ (wt 3) (wt 4)
+    have hwt1 : wt 1 = w 1 := by
+      fin_cases a <;> simp [wt, spatialIdx5, basisVec5, EuclideanSpace.single]
+    change S.r_fn (proj4 (collarBeltChart5 S wt)) = w 1
+    unfold collarBeltChart5 CompactT2HorizonShell3.gradR4
+    rw [proj4_embed4_5, S.ray_r_fn _ hsec.1 hsec.2 (wt 1) ht.1, hwt1]
+  have heq := hc1.unique ((hasDerivAt_const (0 : ℝ) (w 1)).congr_of_eventuallyEq hev)
+  rw [hγ4_0] at heq
+  simp only [Fin.sum_univ_five, CompactT2HorizonShell3.radialDir5, CompactT2HorizonShell3.gradR4,
+    proj4, mkVec4, embed4_5, mkVec5, WithLp.equiv_symm_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val, Fin.isValue, zero_mul, zero_add]
+  simp only [Fin.sum_univ_four, proj4, mkVec4, colJ5, WithLp.equiv_symm_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.isValue] at heq
+  linarith
 
 lemma collarBeltMetric5_zero_zero_eq {S : CompactT2HorizonShell3} {g : Sym2Field5}
     {w : Vec5} (hw : w ∈ collarBeltBox5 S) :
@@ -1835,13 +1905,20 @@ lemma collarBeltMetric5_horizon_zero_entries {S : CompactT2HorizonShell3} {g : S
   have hSymm : (collarBeltMetric5 S g z).IsSymm :=
     collarBeltMetric5_isSymm S (fun x hx' => (D.vacuum.lorentzian x hx').isSymm) hz
   have h00 : collarBeltMetric5 S g z 0 0 = 0 := by
-    rw [collarBeltMetric5_zero_zero_eq hz, ambient_horizon_zero_row D hx 0]
+    rw [collarBeltMetric5_zero_zero_eq hz, ambient_horizon_row_eq_radialDir5 D hx 0]
+    simp [CompactT2HorizonShell3.radialDir5, embed4_5]
   have h0a : ∀ a : Fin 3, collarBeltMetric5 S g z 0 (spatialIdx5 a) = 0 := fun a => by
     unfold collarBeltMetric5
     rw [pullbackSym2_5_eq_bilinForm5_colJ5, colJ5_collarBeltChart5_zero S hz]
+    have hproj_z : proj4 (collarBeltChart5 S z) = S.chart (z 2) (z 3) (z 4) := by
+      simp [collarBeltChart5, hz1, proj4_embed4_5]
+    have horth : @inner ℝ Vec4 _ (S.gradR4 (proj4 (collarBeltChart5 S z)))
+        (proj4 (colJ5 (collarBeltChart5 S) z (spatialIdx5 a))) = 0 := by
+      rw [hproj_z, colJ5_collarBeltChart5_horizon_spatial S hz hz1 a, proj4_embed4_5]
+      exact chart_pderiv3_orth_gradR4 S hz.2 (z 3) (z 4) a
     simpa [horizonNullGen5] using D.horizon_null_normal _ hx
       (colJ5 (collarBeltChart5 S) z (spatialIdx5 a))
-      (colJ5_collarBeltChart5_spatial_zero_coord S hz a)
+      (colJ5_collarBeltChart5_spatial_zero_coord S hz a) horth
   have ha0 : ∀ a : Fin 3, collarBeltMetric5 S g z (spatialIdx5 a) 0 = 0 := fun a => by
     have hs : collarBeltMetric5 S g z (spatialIdx5 a) 0 = collarBeltMetric5 S g z 0 (spatialIdx5 a) :=
       congr_fun (congr_fun hSymm 0) (spatialIdx5 a)
@@ -2045,14 +2122,38 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
   have hz0_1 : z₀ 1 = 0 := by simp [z₀, mkVec5]
   have hx0 : collarBeltChart5 S z₀ ∈ S.horizonSet5 :=
     collarBeltChart5_mem_horizonSet5 S hz0_mem hz0_1
+  let ν0 : Vec5 → Vec5 := fun w => embed4_5 0 (S.gradR4 (S.chart (w 2) (w 3) (w 4)))
+  have hν0_eq : ∀ w ∈ collarBeltBox5 S, ν0 w = S.radialDir5 (collarBeltChart5 S w) := by
+    intro w hw
+    have hsec := S.chart_mem_section (w 2) ⟨hw.2.1.le, hw.2.2.le⟩ (w 3) (w 4)
+    have hray_ν : S.gradR4 (proj4 (collarBeltChart5 S w)) = S.gradR4 (S.chart (w 2) (w 3) (w 4)) := by
+      simpa [collarBeltChart5] using S.gradR4_ray_eq hsec.1 hsec.2 hw.1
+    simp [ν0, CompactT2HorizonShell3.radialDir5, hray_ν]
   have hev_sum : (fun w => collarBeltMetric5 S g w 0 (spatialIdx5 a)) =ᶠ[𝓝 z₀]
-      fun w => ∑ ν : Fin 5, g (collarBeltChart5 S w) 0 ν *
+      fun w => ∑ ν : Fin 5, (g (collarBeltChart5 S w) 0 ν - ν0 w ν) *
         jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a) := by
     filter_upwards [hOpenBox.mem_nhds hz0_mem] with w hw
-    unfold collarBeltMetric5
-    rw [pullbackSym2_5_eq_bilinForm5_colJ5, colJ5_collarBeltChart5_zero S hw]
-    unfold bilinForm5 colJ5
-    simp [basisVec5, EuclideanSpace.single, Fin.sum_univ_five]
+    have h1 : collarBeltMetric5 S g w 0 (spatialIdx5 a) =
+        ∑ ν : Fin 5, g (collarBeltChart5 S w) 0 ν *
+          jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a) := by
+      unfold collarBeltMetric5
+      rw [pullbackSym2_5_eq_bilinForm5_colJ5, colJ5_collarBeltChart5_zero S hw]
+      unfold bilinForm5 colJ5
+      simp [basisVec5, EuclideanSpace.single, Fin.sum_univ_five]
+    have h2 : ∑ ν : Fin 5, ν0 w ν *
+        jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a) = 0 := by
+      rw [hν0_eq w hw]
+      exact radialDir5_dot_colJ5_spatial_eq_zero S hw a
+    calc
+      collarBeltMetric5 S g w 0 (spatialIdx5 a)
+        = (∑ ν : Fin 5, g (collarBeltChart5 S w) 0 ν *
+            jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a)) -
+          (∑ ν : Fin 5, ν0 w ν *
+            jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a)) := by rw [h1, h2, sub_zero]
+      _ = ∑ ν : Fin 5, (g (collarBeltChart5 S w) 0 ν - ν0 w ν) *
+            jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a) := by
+        rw [← Finset.sum_sub_distrib]
+        exact Finset.sum_congr rfl fun ν _ => by ring
   have hJ_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a))
         (collarBeltBox5 S) :=
@@ -2060,10 +2161,33 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
   have hg_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => g (collarBeltChart5 S w) 0 ν) (collarBeltBox5 S) :=
     fun ν => (D.vacuum.smooth 0 ν).comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
+  have hν0_sm : ∀ ν : Fin 5,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun w => ν0 w ν) (collarBeltBox5 S) := by
+    intro ν
+    have hν0_vec : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun w => S.radialDir5 (collarBeltChart5 S w)) (collarBeltBox5 S) := by
+      unfold CompactT2HorizonShell3.radialDir5
+      exact contDiff_embed4_5.comp_contDiffOn (contDiffOn_const.prodMk
+        (S.contDiffOn_gradR4.comp (contDiff_proj4.contDiffOn.comp (contDiffOn_collarBeltChart5 S)
+          (Set.mapsTo_univ _ _)) (fun w hw => mapsTo_collarBeltChart5 S hw)))
+    exact ((proj5CLM ν).contDiff.comp_contDiffOn hν0_vec).congr fun w hw =>
+      congr_arg (fun v : Vec5 => v ν) (hν0_eq w hw)
+  have hν0_pderiv1 : ∀ ν : Fin 5, pderiv5 1 (fun w => ν0 w ν) z₀ = 0 := by
+    intro ν
+    have hd1 := hasDerivAt_along_basis5 hOpenBox (hν0_sm ν) hz0_mem 1
+    have hfn : (fun t : ℝ => ν0 (z₀ + t • basisVec5 1) ν) = fun _ => ν0 z₀ ν := by
+      ext t
+      simp [ν0, basisVec5, EuclideanSpace.single]
+    rw [hfn] at hd1
+    exact hd1.unique (hasDerivAt_const 0 (ν0 z₀ ν))
+  have hdiff_sub : ∀ ν : Fin 5,
+      DifferentiableAt ℝ (fun w => g (collarBeltChart5 S w) 0 ν - ν0 w ν) z₀ := fun ν =>
+    (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)).sub
+      (((hν0_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
   have hdiff_prod : ∀ ν ∈ (Finset.univ : Finset (Fin 5)),
-      DifferentiableAt ℝ (fun w => g (collarBeltChart5 S w) 0 ν *
+      DifferentiableAt ℝ (fun w => (g (collarBeltChart5 S w) 0 ν - ν0 w ν) *
         jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a)) z₀ := fun ν _ =>
-    (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)).mul
+    (hdiff_sub ν).mul
       (((hJ_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
   have hd_sum : pderiv5 1 (fun w => collarBeltMetric5 S g w 0 (spatialIdx5 a)) z₀ =
       ∑ ν : Fin 5, pderiv5 1 (fun w => g (collarBeltChart5 S w) 0 ν) z₀ *
@@ -2072,10 +2196,15 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
     rw [partialAlong_congr_nhds basisVec5 hev_sum 1,
         partialAlong_sum basisVec5 Finset.univ hdiff_prod 1]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    have hmul := partialAlong_mul basisVec5
-      (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
+    have hmul := partialAlong_mul basisVec5 (hdiff_sub ν)
       (((hJ_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
-    rw [hmul, ambient_horizon_zero_row D hx0 ν, zero_mul, add_zero]
+    have hsub := partialAlong_sub basisVec5
+      (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
+      (((hν0_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
+    have hzero_at : g (collarBeltChart5 S z₀) 0 ν - ν0 z₀ ν = 0 := by
+      rw [hν0_eq z₀ hz0_mem, ambient_horizon_row_eq_radialDir5 D hx0 ν, sub_self]
+    have hp1 : Coordinate.partialAlong basisVec5 1 (fun w => ν0 w ν) z₀ = 0 := hν0_pderiv1 ν
+    rw [hmul, hzero_at, zero_mul, add_zero, hsub, hp1, sub_zero]
   rw [hd_sum]
   let V₀ : Vec5 := embed4_5 0 ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun i =>
     pderiv3 a (fun u => S.chart (u 0) (u 1) (u 2) i) (mkVec3 y θ₁' θ₂'))
