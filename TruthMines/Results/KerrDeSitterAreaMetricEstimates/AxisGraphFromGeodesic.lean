@@ -14,7 +14,7 @@ and transverse monotonicity. The true inverse graph satisfies the
 singular Euler--Lagrange equation; integrating its momentum and
 reflecting it supplies a genuine smooth graph across the axis. -/
 @[expose] public noncomputable section
-open Set Filter
+open Set Filter Function
 open scoped Topology ContDiff
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
@@ -90,14 +90,14 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
   have xd(t:ℝ)(ht:t∈I):HasDerivAt x (dx t) t:=((reg t ht).differentiableAt (by simp)).hasDerivAt.fst
   have yd(t:ℝ)(ht:t∈I):HasDerivAt y (dy t) t:=((reg t ht).differentiableAt (by simp)).hasDerivAt.snd
   have ys:ContDiffOn ℝ ∞ y I:=fun t ht=>(reg t ht).snd.contDiffWithinAt
-  have ydc:ContinuousOn dy I:=fun t ht=>((reg t ht).continuousAt_deriv (by simp)).snd.continuousWithinAt
+  have ydc:ContinuousOn dy I:=fun t ht=>(((reg t ht).continuousAt_fderiv (by simp)).clm_apply (continuousAt_const (y:=(1:ℝ)))).snd.continuousWithinAt
   have Wp(t:ℝ)(ht:t∈I):0<W t:=(mul_pos c0 (inside t ht).2).trans_le (Wlo t ht)
   have Hpos(t:ℝ)(ht:t∈I):0<H (γ t):=by
     have E:=density t ht
     have T:=Wp t ht
     change 0<completionDensity F (γ t) at T
     rw [E] at T
-    exact pos_of_mul_pos_left T (inside t ht).2.le
+    exact pos_of_mul_pos_right T (inside t ht).2.le
   have unit(t:ℝ)(ht:t∈I):W t^2*(μ^2*(dx t)^2+(dy t)^2)=1:=by
     rw [show W t^2=areaScale F (γ t) from completionDensity_sq F (pos t ht)]
     have E:=energy t ht
@@ -117,10 +117,9 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
   obtain ⟨x₀,ε,e0,εδ,xlim,slope⟩:=collapsed_endpoint_graph_control hm c0 C0 B0 δ0
     xd yd ydc (fun t ht=>(inside t ht).2) limY distance Wlo Whi unit Pval Ps Pd hbound
   have sub:Ioo 0 ε⊆I:=fun t ht=>⟨ht.1,ht.2.trans_le εδ⟩
-  have x₀mem:x₀∈Icc a b:=
-    isClosed_Icc.mem_of_tendsto xlim
-      ((inter_mem self_mem_nhdsWithin ((eventually_lt_nhds δ0).filter_mono nhdsWithin_le_nhds)).mono
-        (fun t ht=>(inside t ht).1))
+  have win:∀ᶠ t in 𝓝[>] (0:ℝ),t∈I:=
+    inter_mem self_mem_nhdsWithin ((eventually_lt_nhds δ0).filter_mono nhdsWithin_le_nhds)
+  have x₀mem:x₀∈Icc a b:=isClosed_Icc.mem_of_tendsto xlim (win.mono fun t ht=>(inside t ht).1)
   let t₀:=ε/2
   have t₀mem:t₀∈Ioo 0 ε:=⟨half_pos e0,half_lt_self e0⟩
   let r:=y t₀
@@ -151,32 +150,33 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
   have pair(s:ℝ)(hs:s∈J):γ (η s)=(X0 s,s):=Prod.ext (Xeq s hs).symm (yin s hs)
   have hp(s:ℝ)(hs:s∈J):0<H (X0 s,s):=by rw [←pair s hs];exact Hpos _ (ee s hs)
   have w(s:ℝ)(hs:s∈J):W (η s)=s*H (X0 s,s):=by
-    have A:=density _ (ee s hs);rw [pair s hs] at A;exact A
+    change completionDensity F (γ (η s))=s*H (X0 s,s)
+    rw [density _ (ee s hs),pair s hs]
   have slope_eq(s:ℝ)(hs:s∈J):|U0 s|<1∧Real.sqrt (1-(U0 s)^2)=W (η s)*dy (η s)∧
       dx (η s)/dy (η s)=U0 s/(μ*Real.sqrt (1-(U0 s)^2)):=by
     rw [Ueq s hs]
     exact actual_graph_slope hm (Wp _ (ee s hs)) (slope _ (en s hs)).1 (unit _ (ee s hs))
   have xjet(s:ℝ)(hs:s∈J):HasDerivAt X0 (graphSlope μ (axisGraphJet X0 U0 s)) s:=by
     have E:X0=ᶠ[𝓝 s] fun z=>x (η z):=
-      (isOpen_Ioo.mem_nhds hs).mono fun z hz=>Xeq z hz
+      (show ∀ᶠ z in 𝓝 s,z∈J from isOpen_Ioo.mem_nhds hs).mono fun z hz=>Xeq z hz
     have T:HasDerivAt (fun z=>x (η z)) (dx (η s)/dy (η s)) s:=by
-      simpa only [div_eq_mul_inv] using (xd _ (ee s hs)).comp s (dη s hs)
+      simpa only [div_eq_mul_inv] using (xd _ (ee s hs)).comp_of_eq s (dη s hs) (by rfl)
     rw [(slope_eq s hs).2.2] at T
     exact T.congr_of_eventuallyEq E
   have uj(s:ℝ)(hs:s∈J):DifferentiableAt ℝ U0 s:=by
     have E:U0=ᶠ[𝓝 s] fun z=>μ*W (η z)*dx (η z):=
-      (isOpen_Ioo.mem_nhds hs).mono fun z hz=>Ueq z hz
+      (show ∀ᶠ z in 𝓝 s,z∈J from isOpen_Ioo.mem_nhds hs).mono fun z hz=>Ueq z hz
     have Wreg:DifferentiableAt ℝ (fun z=>W (η z)) s:=by
       have A: (fun z=>W (η z))=ᶠ[𝓝 s] fun z=>z*H (X0 z,z):=
-        (isOpen_Ioo.mem_nhds hs).mono fun z hz=>w z hz
+        (show ∀ᶠ z in 𝓝 s,z∈J from isOpen_Ioo.mem_nhds hs).mono fun z hz=>w z hz
       have D: DifferentiableAt ℝ (fun z=>z*H (X0 z,z)) s:=
         differentiableAt_id.mul ((hH.differentiable (by simp) _).comp s
           ((xjet s hs).differentiableAt.prodMk differentiableAt_id))
       exact D.congr_of_eventuallyEq A
     have dX:DifferentiableAt ℝ (fun z=>dx (η z)) s:=
-      (((reg _ (ee s hs)).deriv (by simp)).differentiableAt (by simp)).fst.comp s
+      (((reg _ (ee s hs)).derivWithin (m:=∞) (by simp)).differentiableAt (by simp)).fst.comp s
         ((ηs s hs).differentiableAt (by simp))
-    exact ((differentiableAt_const.mul Wreg).mul dX).congr_of_eventuallyEq E
+    exact (((differentiableAt_const μ).mul Wreg).mul dX).congr_of_eventuallyEq E
   have mom(s:ℝ)(hs:s∈J):HasDerivAt (graphMomentum H X0 U0)
       (s*graphSource μ H (axisGraphJet X0 U0 s)) s:=by
     have E:graphMomentum H X0 U0=ᶠ[𝓝 s] fun z=>P (η z)/μ:=by
@@ -184,12 +184,12 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
       rw [graphMomentum,Ueq z hz,←w z hz,Pval _ (ee z hz)]
       field_simp [hm.ne']
     have D:HasDerivAt (fun z=>P (η z)/μ) (dP (η s)/dy (η s)/μ) s:=by
-      simpa only [div_eq_mul_inv] using ((Pd _ (ee s hs)).comp s (dη s hs)).div_const μ
-    have H:=actual_graph_source hm hs.1 (hp s hs) (slope _ (en s hs)).1 (w s hs) (unit _ (ee s hs))
+      simpa only [div_eq_mul_inv] using ((Pd _ (ee s hs)).comp_of_eq s (dη s hs) (by rfl)).div_const μ
+    have Hsource:=actual_graph_source (Hx:=orbitD 0 H (X0 s,s)) hm hs.1 (hp s hs) (slope _ (en s hs)).1 (w s hs) (unit _ (ee s hs))
     change (orbitD 0 H (X0 s,s)/H (X0 s,s))/dy (η s)/μ=
-      s*orbitD 0 H (X0 s,s)/(μ*Real.sqrt (1-(μ*W (η s)*dx (η s))^2)) at H
+      s*orbitD 0 H (X0 s,s)/(μ*Real.sqrt (1-(μ*W (η s)*dx (η s))^2)) at Hsource
     change HasDerivAt _ ((orbitD 0 H (γ (η s))/H (γ (η s)))/dy (η s)/μ) s at D
-    rw [pair s hs,H,←Ueq s hs] at D
+    rw [pair s hs,Hsource,←Ueq s hs] at D
     convert D.congr_of_eventuallyEq E using 1
     dsimp [graphSource,axisGraphJet]
     ring
@@ -199,7 +199,8 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
     convert dη s hs using 1
     field_simp [hs.1.ne',(hp s hs).ne',(slope _ (en s hs)).1.ne']
   have Xlim:Tendsto X0 (𝓝[>] (0:ℝ)) (𝓝 x₀):=
-    (xlim.comp ηright).congr' (self_mem_nhdsWithin.mono fun s (hs:s∈Ioi (0:ℝ))=> (if_neg hs.ne').symm)
+    (xlim.comp ηright).congr' ((show ∀ᶠ s in 𝓝[>] (0:ℝ),s∈Ioi 0 from self_mem_nhdsWithin).mono
+      fun s hs=> (if_neg hs.ne').symm)
   let M:=B*C/(2*c^2*μ^2)*2*C
   have M0:0≤M:=by dsimp [M];positivity
   have ub(s:ℝ)(hs:s∈J):|U0 s|≤μ*M*s:=by
@@ -207,7 +208,8 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
     rw [yin s hs,(slope_eq s hs).2.2] at S
     have R0:0<Real.sqrt (1-(U0 s)^2):=by rw [(slope_eq s hs).2.1];exact mul_pos (Wp _ (ee s hs)) S.1
     have R1:Real.sqrt (1-(U0 s)^2)≤1:=by
-      rw [←Real.sqrt_one];exact Real.sqrt_le_sqrt (by nlinarith)
+      calc _≤Real.sqrt 1:=Real.sqrt_le_sqrt (sub_le_self _ (sq_nonneg _))
+           _=1:=Real.sqrt_one
     rw [abs_div,abs_of_pos (mul_pos hm R0)] at S
     have H:|U0 s|≤M*s*(μ*Real.sqrt (1-(U0 s)^2)):=(div_le_iff₀ (mul_pos hm R0)).mp S.2
     have K:=mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left R1 hm.le) (mul_nonneg M0 hs.1.le)

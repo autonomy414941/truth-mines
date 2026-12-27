@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.RotationPotential
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FourCurrentBoundary
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RouthianVariational
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Tactic
 
 /-! # A weak maximum test at the genuinely vanishing rod weight
@@ -56,8 +56,8 @@ theorem zero_normal_trace_collar_flux {a b c d:ℝ}(ab:a<b)(cd:c<d)
     have hD:z∈D:=⟨Ioo_subset_Icc_self hz.1,Ioo_subset_Icc_self hz.2⟩
     have l:=diff 0 z (a,z.2) hD ⟨⟨le_rfl,ab.le⟩,hD.2⟩ (xzero _ hD.2).1
     have r:=diff 0 z (b,z.2) hD ⟨⟨ab.le,le_rfl⟩,hD.2⟩ (xzero _ hD.2).2
-    have e₁:‖z-(a,z.2)‖=z.1-a:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr hz.1.1.le)]
-    have e₂:‖z-(b,z.2)‖=b-z.1:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonpos (sub_nonpos.mpr hz.1.2.le)]
+    have e₁:‖z-(a,z.2)‖=z.1-a:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr hz.1.1.le),hz.1.1.le]
+    have e₂:‖z-(b,z.2)‖=b-z.1:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonpos (sub_nonpos.mpr hz.1.2.le),hz.1.2.le]
     rw [e₁] at l
     rw [e₂] at r
     rcases le_total (z.1-a) (b-z.1) with h|h
@@ -67,8 +67,8 @@ theorem zero_normal_trace_collar_flux {a b c d:ℝ}(ab:a<b)(cd:c<d)
     have hD:z∈D:=⟨Ioo_subset_Icc_self hz.1,Ioo_subset_Icc_self hz.2⟩
     have l:=diff 1 z (z.1,c) hD ⟨hD.1,⟨le_rfl,cd.le⟩⟩ (yzero _ hD.1).1
     have r:=diff 1 z (z.1,d) hD ⟨hD.1,⟨cd.le,le_rfl⟩⟩ (yzero _ hD.1).2
-    have e₁:‖z-(z.1,c)‖=z.2-c:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr hz.2.1.le)]
-    have e₂:‖z-(z.1,d)‖=d-z.2:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonpos (sub_nonpos.mpr hz.2.2.le)]
+    have e₁:‖z-(z.1,c)‖=z.2-c:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr hz.2.1.le),hz.2.1.le]
+    have e₂:‖z-(z.1,d)‖=d-z.2:=by simp [Prod.norm_def,Real.norm_eq_abs,abs_of_nonpos (sub_nonpos.mpr hz.2.2.le),hz.2.2.le]
     rw [e₁] at l
     rw [e₂] at r
     rcases le_total (z.2-c) (d-z.2) with h|h
@@ -102,9 +102,13 @@ theorem positivePart_divergence {μ B:ℝ}{w q:Plane→ℝ}{p:Plane}
     funext x;norm_num [positivePartCurrent,conformalWeights,G,E,dyConformal];ring
   have div:weightedDivergence directions (fun _ _=>1) (positivePartCurrent μ B w q) p=conformalDiv μ G q p:=by
     unfold weightedDivergence conformalDiv dxConformal dyConformal
-    simp only [Fin.sum_univ_two,one_mul]
-    rw [J0,J1,directional_mul_real _ (differentiableAt_const _) (dG.mul (d 0)),directional_const]
-    ring
+    simp only [Fin.sum_univ_two,one_smul]
+    rw [J0,J1]
+    have H:=directional_mul_real (directions 0)
+      (a:=fun _:Plane=>μ⁻¹^2) (b:=fun x=>G x*directional (directions 0) q x)
+      (differentiableAt_const _) (dG.mul (d 0))
+    rw [directional_const,zero_mul,add_zero] at H
+    exact congrArg (fun t=>t+directional (directions 1) (fun x=>G x*directional (directions 1) q x) p) H
   rw [div,div_expand μ dG hq,div_expand μ hw hq]
   change w p*E p*conformalLaplacian μ q p+conformalDot μ (fun x=>w x*E x) q p =
     _*E p+_
@@ -175,7 +179,8 @@ theorem weighted_positive_part_maximum {μ B a b c d:ℝ}(B0:0≤B)(ab:a<b)(cd:c
     simp [D,Ω,orbitRect,closure_prod_eq,closure_Ioo ab.ne,closure_Ioo cd.ne,Subset.rfl]
   intro p hp
   letI : NeBot (𝓝[Ω] p):=mem_closure_iff_nhdsWithin_neBot.mp (dense hp)
-  exact le_of_tendsto ((qreg p hp).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-    (self_mem_nhdsWithin.mono upper)
+  have E:∀ᶠ z in 𝓝[Ω] p,q z≤B:=
+    (show ∀ᶠ z in 𝓝[Ω] p,z∈Ω from self_mem_nhdsWithin).mono upper
+  exact le_of_tendsto ((qreg p hp).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) E
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

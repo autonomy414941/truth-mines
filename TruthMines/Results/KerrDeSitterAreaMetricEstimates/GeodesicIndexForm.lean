@@ -63,8 +63,7 @@ theorem directional_along_geodesic_derivative {μ:ℝ}{q T:ℝ→Plane}{k:Plane�
   change _ = ((fderiv ℝ (fderiv ℝ k) p) v) v+(fderiv ℝ k p) (-P•v+Q•N)
   rw [←dd,map_add,map_smul,map_smul]
   simp only [smul_eq_mul]
-  change directional v (directional v k) p-P^2+Q^2=
-    directional v (directional v k) p+(-P)*P+Q*Q
+  dsimp only [v,p,N,P,Q,directional]
   ring
 
 theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set Plane}
@@ -124,7 +123,7 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
   have CP:ContinuousOn (deriv P) (Icc 0 r):=by
     intro t ht
     have h:ContDiffAt ℝ ∞ P t:=((φs.contDiffAt (hJ.mem_nhds (sub ht))).pow 2).mul (As t ht)
-    exact (h.continuousAt_deriv (by simp)).continuousWithinAt
+    exact ((h.continuousAt_fderiv (by simp)).clm_apply (continuousAt_const (y:=(1:ℝ)))).continuousWithinAt
   have zP:∫t in (0:ℝ)..r,deriv P t=0:=by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t ht=>((dP t (uIcc_of_le hr.le ▸ ht)).differentiableAt.hasDerivAt))

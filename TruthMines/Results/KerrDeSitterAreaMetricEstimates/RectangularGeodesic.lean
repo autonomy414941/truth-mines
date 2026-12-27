@@ -97,7 +97,7 @@ theorem rectangular_regular_geodesic {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
           (fun z hz=>positive z ⟨hz.1.1,hz.2⟩) (fun z hz=>eq hz.1.1) half ev
       · let W:=O∩(Ioo a b×ˢIoo c d)
         have Wo:IsOpen W:=oO.inter (isOpen_Ioo.prod isOpen_Ioo)
-        have qW:q∈W:=⟨hq.1,⟨⟨lt_of_le_of_ne hq.2.1.1 hL.symm,lt_of_le_of_ne hq.2.1.2 hR⟩,(OΩ hq.1).2⟩⟩
+        have qW:q∈W:=⟨hq.1,⟨⟨lt_of_le_of_ne hq.2.1.1 (Ne.symm hL),lt_of_le_of_ne hq.2.1.2 hR⟩,(OΩ hq.1).2⟩⟩
         have WD:W⊆D:=fun z hz=>⟨Ioo_subset_Icc_self hz.2.1,Ioo_subset_Icc_self hz.2.2⟩
         exact local_radial_interior hm hk hD hK hF Wo qW WD
           (fun z hz=>positive z ⟨hz.1,WD hz⟩) (fun z hz=>eq hz.1)

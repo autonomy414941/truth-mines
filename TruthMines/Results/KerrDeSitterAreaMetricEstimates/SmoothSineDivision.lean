@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AxisFactorization
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.LocalRadialBoundary
 import Mathlib.Algebra.Ring.Periodic
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic
 
 /-! # Smooth division of the genuine reflected angular fields
@@ -88,7 +89,7 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
     have d1(y:ℝ):orbitD 1 g (y,0)=orbitD 0 f (p.1,y):=by
       have D:HasDerivAt (fun x:ℝ=>g (y,x)) (orbitD 1 g (y,0)) 0:=
         (gs.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt 0
-          (hasDerivAt_const 0 y |>.prodMk (hasDerivAt_id 0))
+          (HasDerivAt.prodMk (hasDerivAt_const (0:ℝ) y) (hasDerivAt_id (0:ℝ)))
       have e: (fun x:ℝ=>g (y,x))=(fun x=>f (p.1+x,y)):=rfl
       rw [e] at D
       have A:HasDerivAt (fun x:ℝ=>f (p.1+x,y)) (orbitD 0 f (p.1,y)) 0:=
@@ -98,10 +99,9 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
     have d2(y:ℝ):orbitD 1 s (y,0)=Real.cos p.1:=by
       have D:HasDerivAt (fun x:ℝ=>s (y,x)) (orbitD 1 s (y,0)) 0:=
         (ss.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt 0
-          (hasDerivAt_const 0 y |>.prodMk (hasDerivAt_id 0))
+          (HasDerivAt.prodMk (hasDerivAt_const (0:ℝ) y) (hasDerivAt_id (0:ℝ)))
       have A:HasDerivAt (fun x:ℝ=>s (y,x)) (Real.cos p.1) 0:=by
-        convert (((hasDerivAt_id (0:ℝ)).const_add p.1).sin) using 1
-        simp
+        simpa only [s,Prod.snd_add,id_eq,add_zero,mul_one] using (((hasDerivAt_id (0:ℝ)).const_add p.1).sin)
       exact D.unique A
     have Gp(z:Plane):f z=(z.1-p.1)*G (I z):=by
       have h:=Ge (I z)
@@ -121,20 +121,22 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
           have h:=Hp z
           rw [hzsin] at h
           exact sub_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_right hz)
-        simp [smoothSinQuotientX,hzsin,I,x,G0,H0,d1,d2]
+        rw [show z=(p.1,z.2) from Prod.ext x rfl]
+        simp [smoothSinQuotientX,hp,I,G0,H0,d1,d2]
       · have x:z.1-p.1≠0:=by
           intro h
           have q:=Hp z
           rw [h,zero_mul] at q
           exact hzsin q
-        simp only [smoothSinQuotientX,hzsin,if_false,Gp z,Hp z]
+        rw [smoothSinQuotientX,if_neg hzsin,Gp z,Hp z]
         exact mul_div_mul_left _ _ x
     exact hreg.congr_of_eventuallyEq E
   · have c:ContDiffAt ℝ ∞ (fun z:Plane=>f z/Real.sin z.1) p:=
       hf.contDiffAt.div (Real.contDiff_sin.comp contDiff_fst).contDiffAt hp
     have E:smoothSinQuotientX f=ᶠ[𝓝 p] fun z=>f z/Real.sin z.1:=by
       filter_upwards [(Real.continuous_sin.comp continuous_fst).continuousAt.eventually_ne hp] with z hz
-      simp [smoothSinQuotientX,hz]
+      change Real.sin z.1≠0 at hz
+      rw [smoothSinQuotientX,if_neg hz]
     exact c.congr_of_eventuallyEq E
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.ReflectedTangentTrap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic
 
 /-! # Exact length of a distance-parametrized horizon meridian
@@ -41,6 +42,6 @@ theorem vertical_horizon_length {d h:ℝ}(d0:0<d)(h0:0≤h)
     rw [←E,mul_pow]
     exact energy t ht
   have Ld:(∫s in (0:ℝ)..h,W s)/d=1:=by nlinarith only [S,div_nonneg L0 d0.le]
-  exact ((div_eq_iff d0.ne').mp Ld).symm.trans (by simp)
+  exact (by simpa only [one_mul] using ((div_eq_iff d0.ne').mp Ld).symm)
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

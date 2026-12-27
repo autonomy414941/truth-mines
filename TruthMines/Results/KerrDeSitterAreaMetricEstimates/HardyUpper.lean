@@ -33,7 +33,6 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
   have v0:1/(L-2*(0:ℝ))+L^3/(12*(L-2*(0:ℝ))^2)=1/L+L/12:=by
     simp only [mul_zero,sub_zero]
     field_simp [L0.ne']
-    ring
   have Eδ:∀ᶠ δ in 𝓝[>] (0:ℝ),δ<L/2∧
       1/(L-2*δ)+L^3/(12*(L-2*δ)^2)<1/L+L/12+ε/3:=by
     refine (eventually_lt_nhds (half_pos L0)).filter_mono nhdsWithin_le_nhds |>.and ?_
@@ -103,9 +102,9 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
       rw [H,dR,dT]
       ring
   have hc:ContinuousOn h (Icc a 0):=fun x hx=>(hreg x hx.2).continuousAt.continuousWithinAt
-  have dc:ContinuousOn (deriv h) (Icc a 0):=fun x hx=>((hreg x hx.2).deriv (by simp)).continuousAt.continuousWithinAt
+  have dc:ContinuousOn (deriv h) (Icc a 0):=fun x hx=>((hreg x hx.2).derivWithin (m:=∞) (by simp)).continuousAt.continuousWithinAt
   have cχ:Continuous χ:=χreg.continuous
-  have dχ:Continuous (deriv χ):=(χreg.deriv (by simp: (∞:ℕ∞ω)+1≤∞)).continuous
+  have dχ:Continuous (deriv χ):=(χreg.deriv (m:=∞) (by simp)).continuous
   let G:=fun x=>(deriv h x^2+deriv h x)*χ x^2
   have CG:ContinuousOn G (Icc a 0):=((dc.pow 2).add dc).mul (cχ.continuousOn.pow 2)
   have subs:Icc a (-L)⊆Icc a 0:=Icc_subset_Icc_right (neg_nonpos.mpr L0.le)
@@ -120,8 +119,10 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
     dsimp [D]
     ring
   have Eder: (∫x in a.. -L,deriv h x*χ x^2)+(∫x in a.. -L,D x)=h (-L):=by
-    rw [←intervalIntegral.integral_add ((dc.mul (cχ.continuousOn.pow 2)).mono subs |>.intervalIntegrable_of_Icc (ab.trans bL).le)
-      ((CD.mono subs).intervalIntegrable_of_Icc (ab.trans bL).le)]
+    have E:=intervalIntegral.integral_add ((dc.mul (cχ.continuousOn.pow 2)).mono subs |>.intervalIntegrable_of_Icc (ab.trans bL).le)
+      ((CD.mono subs).intervalIntegrable_of_Icc (ab.trans bL).le)
+    simp only [Pi.mul_apply,Pi.pow_apply,Pi.add_apply] at E
+    rw [←E]
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun x hx=>prodder x (uIcc_of_le (ab.trans bL).le ▸ hx))
       ((((dc.mul (cχ.continuousOn.pow 2)).add CD).mono subs).intervalIntegrable_of_Icc (ab.trans bL).le)]

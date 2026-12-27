@@ -49,10 +49,12 @@ theorem minimizing_geodesic_through {μ:ℝ}{F:Fields}{D:Set Plane}
   let γ(s:ℝ):D:=if s=r then p else if s<r then left s else right s
   have left_data(s:ℝ)(hs:s∈Icc 0 r):
       d a (left s)=s∧d (left s) p=r-s:=by
-    simpa [left,hs,d,r] using hg ⟨s,hs⟩
+    rw [show left s=g ⟨s,hs⟩ from dif_pos hs]
+    exact hg ⟨s,hs⟩
   have right_data(s:ℝ)(hs:s-r∈Icc 0 l):
       d p (right s)=s-r∧d (right s) b=l-(s-r):=by
-    simpa [right,hs,d,l] using hh ⟨s-r,hs⟩
+    rw [show right s=h ⟨s-r,hs⟩ from dif_pos hs]
+    exact hh ⟨s-r,hs⟩
   have at_r:γ r=p:=by simp [γ]
   have left_eq(s:ℝ)(hs:s<r):γ s=left s:=by simp [γ,hs,hs.ne]
   have right_eq(s:ℝ)(hs:r<s):γ s=right s:=by simp [γ,hs.ne',not_lt.mpr hs.le]
@@ -80,12 +82,14 @@ theorem minimizing_geodesic_through {μ:ℝ}{F:Fields}{D:Set Plane}
       rw [abs_of_nonneg (sub_nonneg.mpr gt.le),sym (right s) p,A]
       exact ⟨by linarith only [A,B,U,V,eq],by linarith only [eq,B],rfl⟩
   have left_iso(s t:ℝ)(hs:s∈Icc 0 r)(ht:t∈Icc 0 r):d (left s) (left t)=|s-t|:=by
-    simpa [left,hs,ht,d,r] using ig ⟨s,hs⟩ ⟨t,ht⟩
+    rw [show left s=g ⟨s,hs⟩ from dif_pos hs,show left t=g ⟨t,ht⟩ from dif_pos ht]
+    exact ig ⟨s,hs⟩ ⟨t,ht⟩
   have right_iso(s t:ℝ)(hs:s-r∈Icc 0 l)(ht:t-r∈Icc 0 l):d (right s) (right t)=|s-t|:=by
     have E:=ih ⟨s-r,hs⟩ ⟨t-r,ht⟩
     simp only [Subtype.coe_mk] at E
     rw [show s-r-(t-r)=s-t by ring] at E
-    simpa [right,hs,ht,d,l] using E
+    rw [show right s=h ⟨s-r,hs⟩ from dif_pos hs,show right t=h ⟨t-r,ht⟩ from dif_pos ht]
+    exact E
   have isom(s t:ℝ)(hs:s∈Icc 0 L)(ht:t∈Icc 0 L)(st:s≤t):d (γ s) (γ t)=|s-t|:=by
     have A:=data s hs
     have B:=data t ht
@@ -107,6 +111,7 @@ theorem minimizing_geodesic_through {μ:ℝ}{F:Fields}{D:Set Plane}
         linarith only [H]
   refine ⟨γ,at_r,fun s hs=>(data s hs).imp_right And.left,?_⟩
   intro s hs t ht
+  change d (γ s) (γ t)=|s-t|
   rcases le_total s t with st|ts
   · exact isom s t hs ht st
   · rw [sym (γ s) (γ t),isom t s ht hs ts,abs_sub_comm]

@@ -163,7 +163,7 @@ theorem hardy_ramp_energy {a b ε:ℝ}(e0:0<ε)(room:2*ε<b-a):
          apply intervalIntegral.integral_mono_on ab (((C.div_const A).pow 2).intervalIntegrable _ _) ((C.div_const (A^2)).intervalIntegrable _ _)
          intro x _
          obtain ⟨z0,z1⟩:=hardy_window_bounds a b ε x
-         rw [div_pow]
+         simp only [Pi.pow_apply,div_pow]
          exact div_le_div_of_nonneg_right (by nlinarith only [mul_nonneg z0 (sub_nonneg.mpr z1)]) (sq_nonneg A)
        _ = _ := by
          rw [intervalIntegral.integral_div]

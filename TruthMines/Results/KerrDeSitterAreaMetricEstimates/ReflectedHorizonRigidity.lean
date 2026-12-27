@@ -73,10 +73,10 @@ theorem reflected_horizon_coordinate_rigid {μ edge c d:ℝ}{k:Plane→ℝ}
     have inv:∀ᶠ s in 𝓝 t,γ s∈ball p r:=
       (ca t ht).continuousAt.tendsto.eventually (isOpen_ball.mem_nhds (mem_ball_self r0))
     have ea(s:ℝ)(hs:γ s∈ball p r):a=ᶠ[𝓝 (γ s)] k:=
-      (isOpen_ball.mem_nhds hs).mono eq
-    have cv:ContinuousAt (deriv γ) t:=(ca t ht).continuousAt_deriv (by simp)
+      (show ∀ᶠ z in 𝓝 (γ s),z∈ball p r from isOpen_ball.mem_nhds hs).mono eq
+    have cv:ContinuousAt (deriv γ) t:=((ca t ht).continuousAt_fderiv (by simp)).clm_apply (continuousAt_const (y:=(1:ℝ)))
     let A:=|2*directional (deriv γ t) a p|+1
-    let D:=| (μ^2*(deriv γ t).1^2+(deriv γ t).2^2)*(μ⁻¹)^2|+1
+    let D:=|(μ^2*(deriv γ t).1^2+(deriv γ t).2^2)*(μ⁻¹)^2|+1
     have A0:0≤A:=by dsimp [A];positivity
     have D0:0≤D:=by dsimp [D];positivity
     have cont:ContinuousAt (fun s:ℝ=>2*directional (deriv γ s) a (γ s)) t:=by
@@ -100,7 +100,7 @@ theorem reflected_horizon_coordinate_rigid {μ edge c d:ℝ}{k:Plane→ℝ}
       simpa only [pe,x] using normal (γ s) hs
     change |-(2*directional (deriv γ s) k (γ s))*u s+
       (μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*((μ⁻¹)^2*orbitD 0 k (γ s))|≤_
-    rw [←eqd,mul_assoc]
+    rw [←eqd]
     calc _≤|-(2*directional (deriv γ s) a (γ s))|*|u s|+
         |(μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*(μ⁻¹)^2|*|orbitD 0 k (γ s)|:=by
           simpa only [abs_mul,mul_assoc] using abs_add_le
