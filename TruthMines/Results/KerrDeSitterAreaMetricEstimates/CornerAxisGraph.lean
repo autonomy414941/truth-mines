@@ -95,14 +95,12 @@ theorem corner_axis_graph_no_departure {μ edge r:ℝ}(hm:0<μ)(r0:0<r)
   have force(y:ℝ)(hy:y∈I):|graphSource μ H (axisGraphJet X U y)|≤A*B*M:=by
     change |orbitD 0 H (Q y)/(μ*Real.sqrt (1-(U y)^2))|≤_
     rw [abs_div,abs_of_pos (mul_pos hm (sqrtpos y hy))]
-    have den:μ/2≤μ*Real.sqrt (1-(U y)^2):=by simpa [div_eq_mul_inv] using
-      mul_le_mul_of_nonneg_left (sqrtlow y hy) hm.le
+    have den:μ/2≤μ*Real.sqrt (1-(U y)^2):=by
+      simpa [div_eq_mul_inv] using (mul_le_mul_of_nonneg_left (sqrtlow y hy) hm.le)
     have F:|orbitD 0 H (Q y)|≤B*|X y-edge|:=hgrad _ (nb y hy).1
-    calc _≤|orbitD 0 H (Q y)|/(μ/2):=
-           div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) den
+    calc _ ≤ |orbitD 0 H (Q y)|/(μ/2) := div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) den
          _≤(B*|X y-edge|)/(μ/2):=div_le_div_of_nonneg_right F (by positivity)
-         _≤(B*M)/(μ/2):=div_le_div_of_nonneg_right
-           (mul_le_mul_of_nonneg_left (maxim hy) B0.le) (by positivity)
+         _≤(B*M)/(μ/2):=div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (maxim hy) B0.le) (by positivity)
          _=A*B*M:=by dsimp [A];ring
   let P:=graphMomentum H X U
   have Ps:ContDiffOn ℝ ∞ P (Ioo (-r) r):=

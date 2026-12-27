@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.MinimalBridgeThrough
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.ReflectedHorizonRigidity
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.VerticalHorizonLength
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic
 
 /-! # The actual minimizing bridge is a regular open meridian
@@ -45,7 +46,7 @@ theorem height_calibration {μ a b C:ℝ}{F:Fields}(ab:a≤b)(C0:0<C)
     rw [←Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg _))
   have U:=mul_le_mul_of_nonneg_right (density z hz) (abs_nonneg v.2)
-  have T:=mul_le_mul_of_nonneg_left R (mul_nonneg C0.le (abs_nonneg _))
+  have T:=mul_le_mul_of_nonneg_left R (mul_nonneg C0.le (abs_nonneg (completionDensity F z)))
   exact U.trans (by simpa only [areaSpeed,mul_assoc] using T)
 
 theorem interior_minimal_bridge {μ a b C:ℝ}{F:Fields}(hm:0<μ)(ab:a<b)(C0:0<C)
@@ -90,7 +91,8 @@ theorem interior_minimal_bridge {μ a b C:ℝ}{F:Fields}(hm:0<μ)(ab:a<b)(C0:0<C
   have hA:A∈D:=⟨hl,⟨le_rfl,Real.pi_pos.le⟩⟩
   have hB:B∈D:=⟨hr,⟨Real.pi_pos.le,le_rfl⟩⟩
   have cal:=height_calibration (μ:=μ) ab.le C0 cont density hA hB
-  have P:2≤C*L:=by simpa [A,B,L] using cal
+  have P:2≤C*L:=by
+    convert cal using 1 <;> norm_num [A,B]
   have L0:0<L:=by
     by_contra! no
     linarith only [P,mul_nonpos_of_nonneg_of_nonpos C0.le no]
@@ -119,11 +121,12 @@ theorem interior_minimal_bridge {μ a b C:ℝ}{F:Fields}(hm:0<μ)(ab:a<b)(C0:0<C
     LipschitzOnWith.of_dist_le_mul fun s hs t ht=>by
       have U:=height_calibration (μ:=μ) ab.le C0 cont density (img t) (img s)
       rw [iso t ht s hs,abs_sub_comm t s] at U
-      simpa only [Real.dist_eq] using U
+      change |Real.cos (γ s).2-Real.cos (γ t).2|≤C*|s-t|
+      exact U
   have yc:ContinuousOn y (Icc 0 L):=by
     refine (Real.continuous_arccos.comp_continuousOn lips.continuousOn).congr ?_
     intro t ht
-    exact Real.arccos_cos (img t).2.1 (img t).2.2
+    exact (Real.arccos_cos (img t).2.1 (img t).2.2).symm
   have yregular(t:ℝ)(ht:t∈I):y t∈Ioo 0 Real.pi:=by
     have ht':t∈Icc 0 L:=Ioo_subset_Icc_self ht
     constructor
@@ -174,26 +177,31 @@ theorem interior_minimal_bridge {μ a b C:ℝ}{F:Fields}(hm:0<μ)(ab:a<b)(C0:0<C
       rcases cases with e|e|inr
       · rw [e]
         unfold W completionDensity
-        rw [edge0 _ ⟨mem,rfl⟩,zero_mul]
+        rw [edge0 (edge,0) ⟨mem,mem_singleton _⟩,zero_mul]
       · rw [e]
         unfold W completionDensity
-        rw [edgeπ _ ⟨mem,rfl⟩,zero_mul]
+        rw [edgeπ (edge,Real.pi) ⟨mem,mem_singleton _⟩,zero_mul]
       · exact (mul_pos (pos _ ⟨mem,inr⟩) (Real.exp_pos _)).le
     have dy(t:ℝ)(ht:t∈I):DifferentiableAt ℝ y t:=
       ((jet t ht).1.differentiableAt (by simp)).snd
     have energy(t:ℝ)(ht:t∈I):W (y t)^2*(deriv y t)^2=1:=by
       have U:((deriv γ t).1)=0:=by
-        have A:=((jet t ht).1.differentiableAt (by simp)).hasDerivAt.fst
+        have A:HasDerivAt (fun x:ℝ=>(γ x).1) ((deriv γ t).1) t:=
+          (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
+            ((jet t ht).1.differentiableAt (by simp)).hasDerivAt
         have E:(fun s:ℝ=>(γ s).1)=ᶠ[𝓝 t] fun _=>edge:=
-          (isOpen_Ioo.mem_nhds ht).mono all
+          (show ∀ᶠ s in 𝓝 t,s∈I from isOpen_Ioo.mem_nhds ht).mono all
         exact A.unique ((hasDerivAt_const t edge).congr_of_eventuallyEq E)
-      have Y:deriv y t=(deriv γ t).2:=
-        ((jet t ht).1.differentiableAt (by simp) |>.hasDerivAt.snd).deriv
+      have Y:deriv y t=(deriv γ t).2:=by
+        have D:HasDerivAt y ((deriv γ t).2) t:=
+          (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t ((jet t ht).1.differentiableAt (by simp)).hasDerivAt
+        exact D.deriv
       have hp:0<F.axial (γ t):=pos _ ⟨(img t).1,yregular t ht⟩
       have E:γ t=(edge,y t):=Prod.ext (all t ht) rfl
       have H:areaScale F (γ t)*(μ^2*(deriv γ t).1*(deriv γ t).1+(deriv γ t).2*(deriv γ t).2)=1:=
         (jet t ht).2.1
-      rw [←completionDensity_sq F hp,U,E,Y] at H
+      rw [←completionDensity_sq F hp,U,E] at H
+      rw [Y]
       simpa [W,pow_two] using H
     exact vertical_horizon_length L0 Real.pi_pos.le cw w0 yc y0 yL dy energy
   have inside(t:ℝ)(ht:t∈I):(γ t).1∈Ioo a b:=by

@@ -83,10 +83,11 @@ theorem reversed_reflected_geodesic {μ L c:ℝ}{F:Fields}{γ:ℝ→Plane}
   have vel(s:ℝ)(hs:s∈Ioo 0 L):
       HasDerivAt γ' (-verticalReflectLinear (deriv γ (L-s))) s:=by
     have D:HasDerivAt (fun t:ℝ=>γ (L-t)) ((-1:ℝ)•deriv γ (L-s)) s:=
-      ((reg _ (src s hs)).differentiableAt (by simp)).hasDerivAt.comp_of_eq s (rev s) (by rfl)
-    have A:HasDerivAt γ' (verticalReflectLinear ((-1:ℝ)•deriv γ (L-s))) s:=
+      ((reg _ (src s hs)).differentiableAt (by simp)).hasDerivAt.scomp_of_eq s (rev s) (by rfl)
+    have A:HasDerivAt (verticalReflect c ∘ fun t=>γ (L-t)) (verticalReflectLinear ((-1:ℝ)•deriv γ (L-s))) s:=
       (verticalReflect_deriv c (γ (L-s))).comp_hasDerivAt s D
-    simpa only [map_smul,neg_one_smul] using A
+    rw [map_smul,neg_one_smul] at A
+    exact A
   intro s hs
   let t:=L-s
   let q:=γ t
@@ -102,16 +103,19 @@ theorem reversed_reflected_geodesic {μ L c:ℝ}{F:Fields}{γ:ℝ→Plane}
     rw [verticalReflect_involutive c q]
     have H:=unit t tI
     convert H using 1
-    simp only [verticalReflectLinear_apply,Prod.fst_neg,Prod.snd_neg,neg_neg]
+    unfold areaMetric areaScale
+    simp only [verticalReflectLinear_apply,Prod.fst_neg,Prod.snd_neg,neg_neg,q,v]
     ring
   refine ⟨cs,vd,E,?_⟩
   let A:=-(2*directional v F.k q)•v+(μ^2*v.1^2+v.2^2)•
     (μ⁻¹^2*orbitD 0 F.k q,orbitD 1 F.k q)
   have D:HasDerivAt (fun s:ℝ=>deriv γ (L-s)) ((-1:ℝ)•A) s:=
-    (acc _ tI).comp_of_eq s (rev s) (by rfl)
+    (acc _ tI).scomp_of_eq s (rev s) (by rfl)
   have V:HasDerivAt (fun s:ℝ=> -verticalReflectLinear (deriv γ (L-s))) (verticalReflectLinear A) s:=by
     have H:=((verticalReflectLinear.hasFDerivAt).comp_hasDerivAt s D).neg
-    simpa only [map_smul,neg_one_smul,neg_neg] using H
+    change HasDerivAt (fun s=> -verticalReflectLinear (deriv γ (L-s))) (-verticalReflectLinear ((-1:ℝ)•A)) s at H
+    rw [map_smul,neg_one_smul,neg_neg] at H
+    exact H
   have EV:deriv γ'=ᶠ[𝓝 s] fun s=>-verticalReflectLinear (deriv γ (L-s)):=
     (show ∀ᶠ x in 𝓝 s,x∈Ioo 0 L from isOpen_Ioo.mem_nhds hs).mono (fun x hx=>(vel x hx).deriv)
   have H:=V.congr_of_eventuallyEq EV
@@ -122,19 +126,18 @@ theorem reversed_reflected_geodesic {μ L c:ℝ}{F:Fields}{γ:ℝ→Plane}
     change directional (-verticalReflectLinear v) (fun p=>F.k (verticalReflect c p)) (verticalReflect c q)=_
     rw [reflected_directional c (kd t tI),map_neg]
     unfold directional
-    rw [map_neg]
-    simp
+    rw [map_neg,show verticalReflectLinear (verticalReflectLinear v)=v by simp [verticalReflectLinear_apply]]
   have xdir:orbitD 0 F'.k (verticalReflect c q)=orbitD 0 F.k q:=by
     change directional (planarBasis 0) (fun p=>F.k (verticalReflect c p)) (verticalReflect c q)=_
-    rw [reflected_directional c (kd t tI)]
+    rw [reflected_directional c (kd t tI),show verticalReflectLinear (planarBasis 0)=planarBasis 0 by ext <;> simp [planarBasis]]
     rfl
   have ydir:orbitD 1 F'.k (verticalReflect c q)= -orbitD 1 F.k q:=by
     change directional (planarBasis 1) (fun p=>F.k (verticalReflect c p)) (verticalReflect c q)=_
     rw [reflected_directional c (kd t tI)]
+    rw [show verticalReflectLinear (planarBasis 1)= -planarBasis 1 by ext <;> simp [planarBasis]]
     change directional (-planarBasis 1) F.k q=_
     unfold directional
     rw [map_neg]
-    rfl
   change -(2*directional (-verticalReflectLinear v) F'.k (verticalReflect c q))•(-verticalReflectLinear v)+
     (μ^2*(-verticalReflectLinear v).1^2+(-verticalReflectLinear v).2^2)•
     (μ⁻¹^2*orbitD 0 F'.k (verticalReflect c q),orbitD 1 F'.k (verticalReflect c q))=verticalReflectLinear A

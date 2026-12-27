@@ -53,6 +53,7 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
       (∀t∈Icc 0 1,deriv β t≠0)∧
       (deriv β 0).1=0∧0<(deriv β 0).2∧(deriv β 1).1=0∧0<(deriv β 1).2∧
       (∀s∈Ioo 0 L,∃t∈Ioo 0 1,β t=γ s)∧
+      (∀t∈Ioo 0 1,β t=γ ((Real.sqrt L*Real.sin ((Real.pi/2)*t))^2))∧
       (∫t in (0:ℝ)..1,areaSpeed μ F (β t) (deriv β t))=L := by
   let c:=Real.pi/2
   let h₀:=fun t:ℝ=>Real.sqrt L*Real.sin (c*t)
@@ -82,26 +83,30 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     ⟨sq_pos_of_pos (h₀pos t ht),sub_pos.mp (by rw [G];exact sq_pos_of_pos (h₁pos t ht))⟩
   have dh₀(t:ℝ):HasDerivAt h₀ (Real.sqrt L*(Real.cos (c*t)*c)) t:=by
     have H:=(((hasDerivAt_id t).const_mul c).sin).const_mul (Real.sqrt L)
-    simpa only [id_eq] using H
+    simpa only [id_eq,mul_one] using H
   have dh₁(t:ℝ):HasDerivAt h₁ (Real.sqrt L*((-Real.sin (c*t))*c)) t:=by
     have H:=(((hasDerivAt_id t).const_mul c).cos).const_mul (Real.sqrt L)
-    simpa only [id_eq] using H
+    simpa only [id_eq,mul_one] using H
   have dg(t:ℝ):HasDerivAt g ((2:ℝ)*h₀ t*(Real.sqrt L*(Real.cos (c*t)*c))) t:=by
     convert (dh₀ t).pow 2 using 1
     simp [g]
   have gp(t:ℝ)(ht:t∈Ioo 0 1):0<deriv g t:=by
     rw [(dg t).deriv]
     have R:0<Real.cos (c*t):=pos_of_mul_pos_right (h₁pos t ht) r0.le
-    positivity
+    exact mul_pos (mul_pos (by norm_num) (h₀pos t ht)) (mul_pos r0 (mul_pos R c0))
   have hr₀:Tendsto h₀ (𝓝[>] (0:ℝ)) (𝓝[>] (0:ℝ)):=by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨by simpa [h₀0] using h₀s.continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,?_⟩
+    have T:Tendsto h₀ (𝓝 (0:ℝ)) (𝓝 (h₀ 0)):=h₀s.continuous.continuousAt.tendsto
+    rw [h₀0] at T
+    refine ⟨T.mono_left nhdsWithin_le_nhds,?_⟩
     have win:∀ᶠ t in 𝓝[>] (0:ℝ),t∈Ioo (0:ℝ) 1:=
       inter_mem self_mem_nhdsWithin ((eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds)
     exact win.mono h₀pos
   have hr₁:Tendsto h₁ (𝓝[<] (1:ℝ)) (𝓝[>] (0:ℝ)):=by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨by simpa [h₁1] using h₁s.continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,?_⟩
+    have T:Tendsto h₁ (𝓝 (1:ℝ)) (𝓝 (h₁ 1)):=h₁s.continuous.continuousAt.tendsto
+    rw [h₁1] at T
+    refine ⟨T.mono_left nhdsWithin_le_nhds,?_⟩
     have win:∀ᶠ t in 𝓝[<] (1:ℝ),t∈Ioo (0:ℝ) 1:=
       inter_mem ((eventually_gt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds) self_mem_nhdsWithin
     exact win.mono h₁pos
@@ -117,7 +122,8 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     filter_upwards [eventually_lt_nhds (lt_min ε0 zero_lt_one)] with t ht
     by_cases h:t≤0
     · simp [β,h]
-    · rw [β,if_neg h,if_neg (not_le.mpr (ht.trans_le (min_le_right _ _)))]
+    · change (if t≤0 then B₀ (h₀ t) else if 1≤t then B₁ (h₁ t) else γ (g t))=B₀ (h₀ t)
+      rw [if_neg h,if_neg (not_le.mpr (ht.trans_le (min_le_right _ _)))]
       exact E t ⟨not_le.mp h,ht.trans_le (min_le_left _ _)⟩
   have e1:β=ᶠ[𝓝 (1:ℝ)] fun t=>B₁ (h₁ t):=by
     obtain ⟨ε,ε0,E⟩:=left_event_interval E₁
@@ -126,13 +132,18 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     have z:0<t:=(le_max_left _ _).trans_lt ht
     by_cases h:1≤t
     · simp [β,not_le.mpr z,h]
-    · rw [β,if_neg (not_le.mpr z),if_neg h]
+    · change (if t≤0 then B₀ (h₀ t) else if 1≤t then B₁ (h₁ t) else γ (g t))=B₁ (h₁ t)
+      rw [if_neg (not_le.mpr z),if_neg h]
       exact E t ⟨(le_max_right _ _).trans_lt ht,not_le.mp h⟩
   have inEq(t:ℝ)(ht:t∈Ioo 0 1):β t=γ (g t):=by simp [β,not_le.mpr ht.1,not_le.mpr ht.2]
   have eI(t:ℝ)(ht:t∈Ioo 0 1):β=ᶠ[𝓝 t] fun t=>γ (g t):=
     (show ∀ᶠ s in 𝓝 t,s∈Ioo (0:ℝ) 1 from isOpen_Ioo.mem_nhds ht).mono inEq
-  have β0:β 0=(x₀,0):=by rw [e0.self_of_nhds,h₀0,B0]
-  have β1:β 1=(x₁,Real.pi):=by rw [e1.self_of_nhds,h₁1,B1]
+  have β0:β 0=(x₀,0):=by
+    calc β 0=B₀ (h₀ 0):=e0.self_of_nhds
+         _=_:=by rw [h₀0,B0]
+  have β1:β 1=(x₁,Real.pi):=by
+    calc β 1=B₁ (h₁ 1):=e1.self_of_nhds
+         _=_:=by rw [h₁1,B1]
   have Breg:∀t∈Icc 0 1,ContDiffAt ℝ ∞ β t:=by
     intro t ht
     rcases eq_or_lt_of_le ht.1 with h|l
@@ -151,19 +162,19 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     · subst t;rw [β1];exact ⟨x1,⟨Real.pi_pos.le,le_rfl⟩⟩
     exact ⟨(Bim ⟨l,r⟩).1,Ioo_subset_Icc_self (Bim ⟨l,r⟩).2⟩
   have db0:deriv β 0=(0,u₀*(Real.sqrt L*c)):=by
-    have H:=dB0.comp_of_eq 0 (dh₀ 0) h₀0.symm
+    have H:=dB0.scomp_of_eq 0 (dh₀ 0) h₀0.symm
     have P:HasDerivAt β (0,u₀*(Real.sqrt L*c)) 0:=by
       convert H.congr_of_eventuallyEq e0 using 1
       ext <;> simp [smul_eq_mul] <;> ring
     exact P.deriv
   have db1:deriv β 1=(0,u₁*(Real.sqrt L*c)):=by
-    have H:=dB1.comp_of_eq 1 (dh₁ 1) h₁1.symm
+    have H:=dB1.scomp_of_eq 1 (dh₁ 1) h₁1.symm
     have P:HasDerivAt β (0,u₁*(Real.sqrt L*c)) 1:=by
       convert H.congr_of_eventuallyEq e1 using 1
       ext <;> simp [smul_eq_mul,c,Real.sin_pi_div_two] <;> ring
     exact P.deriv
   have Bd(t:ℝ)(ht:t∈Ioo 0 1):deriv β t=deriv g t•deriv γ (g t):=
-    ((((regular _ (gimg t ht)).differentiableAt (by simp)).hasDerivAt.comp t
+    ((((regular _ (gimg t ht)).differentiableAt (by simp)).hasDerivAt.scomp t
       ((gs.differentiable (by simp) t).hasDerivAt)).congr_of_eventuallyEq (eI t ht)).deriv
   have Bnz(t:ℝ)(ht:t∈Icc 0 1):deriv β t≠0:=by
     rcases eq_or_lt_of_le ht.1 with e|l
@@ -216,8 +227,8 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
   have Int:∫t in (0:ℝ)..1,areaSpeed μ F (β t) (deriv β t)=L:=by
     rw [intervalIntegral.integral_congr length,intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t _=>(gs.differentiable (by simp) t).hasDerivAt)
-      ((gs.deriv (m:=∞) (by simp)).continuous.intervalIntegrable _ _),g1,g0,sub_zero]
-  refine ⟨β,Breg,β0,β1,Bclosed,Bim,Bnz,?_,?_,?_,?_,cover,Int⟩
+      ((gs.continuous_deriv (by simp)).intervalIntegrable _ _),g1,g0,sub_zero]
+  refine ⟨β,Breg,β0,β1,Bclosed,Bim,Bnz,?_,?_,?_,?_,cover,inEq,Int⟩
   · rw [db0]
   · rw [db0];positivity
   · rw [db1]

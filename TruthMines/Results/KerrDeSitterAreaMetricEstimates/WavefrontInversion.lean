@@ -21,11 +21,11 @@ open Comparison
 local notation "Plane" => (ℝ × ℝ)
 
 theorem wavefront_local_inverse {μ:ℝ}{b:Plane→ℝ}{Φ:Plane→Plane}{z:Plane}
-    (reg:ContDiffAt ℝ ∞ Φ z)
+    (reg:ContDiffAt ℝ 3 Φ z)
     (regular:planeD 0 Φ z≠0)
     (unit:conformalAreaPair μ b (Φ z) (planeD 1 Φ z) (planeD 1 Φ z)=1)
     (orth:conformalAreaPair μ b (Φ z) (planeD 0 Φ z) (planeD 1 Φ z)=0):
-    ∃I:Plane→Plane,ContDiffAt ℝ ∞ I (Φ z) ∧
+    ∃I:Plane→Plane,ContDiffAt ℝ 3 I (Φ z) ∧
       (∀ᶠ x in 𝓝 z,I (Φ x)=x) ∧ (∀ᶠ p in 𝓝 (Φ z),Φ (I p)=p) := by
   let L:=fderiv ℝ Φ z
   let S:=planeD 0 Φ z
@@ -69,11 +69,11 @@ theorem wavefront_local_inverse {μ:ℝ}{b:Plane→ℝ}{Φ:Plane→Plane}{z:Plan
 unit optical vector field. Its local real angle is available even
 when the tangent rotates around the entire initial curve. -/
 theorem wavefront_actual_local_angle {μ:ℝ}(hm:μ≠0){b:Plane→ℝ}{Φ:Plane→Plane}{z:Plane}
-    (reg:ContDiffAt ℝ ∞ Φ z)(hb:ContDiffAt ℝ ∞ b (Φ z))
+    (reg:ContDiffAt ℝ 3 Φ z)(hb:ContDiffAt ℝ 2 b (Φ z))
     (regular:planeD 0 Φ z≠0)
     (unit:∀ᶠ x in 𝓝 z,conformalAreaPair μ b (Φ x) (planeD 1 Φ x) (planeD 1 Φ x)=1)
     (orth:conformalAreaPair μ b (Φ z) (planeD 0 Φ z) (planeD 1 Φ z)=0):
-    ∃(θ:Plane→ℝ)(I:Plane→Plane),ContDiffAt ℝ ∞ θ (Φ z) ∧ ContDiffAt ℝ ∞ I (Φ z) ∧
+    ∃(θ:Plane→ℝ)(I:Plane→Plane),ContDiffAt ℝ 2 θ (Φ z) ∧ ContDiffAt ℝ 3 I (Φ z) ∧
       (∀ᶠ p in 𝓝 (Φ z),Φ (I p)=p) ∧
       (∀ᶠ x in 𝓝 z,I (Φ x)=x ∧
         (planeD 1 Φ x).1=normalFrame μ b θ (Φ x) 0 ∧
@@ -81,11 +81,11 @@ theorem wavefront_actual_local_angle {μ:ℝ}(hm:μ≠0){b:Plane→ℝ}{Φ:Plane
   obtain ⟨I,hI,LI,RI⟩:=wavefront_local_inverse reg regular unit.self_of_nhds orth
   have Iz:I (Φ z)=z:=LI.self_of_nhds
   let W:=fun p=>planeD 1 Φ (I p)
-  have d1:ContDiffAt ℝ ∞ (planeD 1 Φ) z:=
-    ((reg.fst.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const).prodMk
-      ((reg.snd.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const)
-  have hW:ContDiffAt ℝ ∞ W (Φ z):=
-    (show ContDiffAt ℝ ∞ (planeD 1 Φ) (I (Φ z)) by rw [Iz];exact d1).comp _ hI
+  have d1:ContDiffAt ℝ 2 (planeD 1 Φ) z:=
+    ((reg.fst.fderiv_right (m:=2) (by norm_num)).clm_apply contDiffAt_const).prodMk
+      ((reg.snd.fderiv_right (m:=2) (by norm_num)).clm_apply contDiffAt_const)
+  have hW:ContDiffAt ℝ 2 W (Φ z):=
+    (show ContDiffAt ℝ 2 (planeD 1 Φ) (I (Φ z)) by rw [Iz];exact d1).comp _ (hI.of_le (by norm_num))
   have IT:Tendsto I (𝓝 (Φ z)) (𝓝 z):=by
     have k:=hI.continuousAt.tendsto
     rw [Iz] at k

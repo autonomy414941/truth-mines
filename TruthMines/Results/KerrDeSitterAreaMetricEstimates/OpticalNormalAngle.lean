@@ -42,9 +42,9 @@ private theorem unit_circle_halfangle {x y:ℝ}(unit:x^2+y^2=1)(pos:0<1+x):
 /-- A local smooth real angle represents any smooth unit vector in
 the ordinary plane. The two stereographic charts cover the circle. -/
 theorem smooth_local_unit_angle {a b:Plane→ℝ} {q:Plane}
-    (ha:ContDiffAt ℝ ∞ a q)(hb:ContDiffAt ℝ ∞ b q)
+    (ha:ContDiffAt ℝ 2 a q)(hb:ContDiffAt ℝ 2 b q)
     (unit:∀ᶠ p in 𝓝 q,a p^2+b p^2=1):
-    ∃θ:Plane→ℝ,ContDiffAt ℝ ∞ θ q ∧
+    ∃θ:Plane→ℝ,ContDiffAt ℝ 2 θ q ∧
       (∀ᶠ p in 𝓝 q,Real.cos (θ p)=a p ∧ Real.sin (θ p)=b p) := by
   have u:=unit.self_of_nhds
   by_cases h:0<1+a q
@@ -73,14 +73,14 @@ theorem smooth_local_unit_angle {a b:Plane→ℝ} {q:Plane}
 /-- The actual smooth optical unit vector has the local frame used in
 the signed curvature identity. -/
 theorem smooth_optical_normal_angle {μ:ℝ}(hm:μ≠0){k:Plane→ℝ}{W:Plane→Plane}{q:Plane}
-    (hk:ContDiffAt ℝ ∞ k q)(hW:ContDiffAt ℝ ∞ W q)
+    (hk:ContDiffAt ℝ 2 k q)(hW:ContDiffAt ℝ 2 W q)
     (unit:∀ᶠ p in 𝓝 q,conformalAreaPair μ k p (W p) (W p)=1):
-    ∃θ:Plane→ℝ,ContDiffAt ℝ ∞ θ q ∧
+    ∃θ:Plane→ℝ,ContDiffAt ℝ 2 θ q ∧
       (∀ᶠ p in 𝓝 q,(W p).1=normalFrame μ k θ p 0 ∧ (W p).2=normalFrame μ k θ p 1) := by
   let a:=fun p=>Real.exp (k p)*(W p).2
   let b:=fun p=>-(μ*Real.exp (k p)*(W p).1)
-  have ha:ContDiffAt ℝ ∞ a q:=hk.exp.mul hW.snd
-  have hb:ContDiffAt ℝ ∞ b q:=(((contDiffAt_const (c:=μ)).mul hk.exp).mul hW.fst).neg
+  have ha:ContDiffAt ℝ 2 a q:=hk.exp.mul hW.snd
+  have hb:ContDiffAt ℝ 2 b q:=(((contDiffAt_const (c:=μ)).mul hk.exp).mul hW.fst).neg
   have U:∀ᶠ p in 𝓝 q,a p^2+b p^2=1:=by
     filter_upwards [unit] with p hp
     rw [pair_eval] at hp

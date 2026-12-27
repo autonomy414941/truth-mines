@@ -66,12 +66,12 @@ compact arc and a common nonzero time interval; its regularity is
 joint in arc parameter and affine normal time. -/
 theorem compact_normal_family {q n:ℝ→Plane} {J:Set ℝ} (hJ:IsOpen J) {l r:ℝ}
     (sub:Icc l r⊆J)
-    (hq:ContDiffOn ℝ ∞ q J) (hn:ContDiffOn ℝ ∞ n J) :
+    (hq:ContDiffOn ℝ 3 q J) (hn:ContDiffOn ℝ 3 n J) :
     ∃(U:Set ℝ)(ε:ℝ),IsOpen U ∧ Icc l r⊆U ∧ U⊆J ∧ 0<ε ∧
       U×ˢIoo (-ε) ε⊆geodesicFamilyDomain D hreg q n ∧
-      ContDiffOn ℝ ∞ (geodesicNormalFamily D hreg q n) (U×ˢIoo (-ε) ε) := by
+      ContDiffOn ℝ 3 (geodesicNormalFamily D hreg q n) (U×ˢIoo (-ε) ε) := by
   let ψ:=fun z:ℝ×ℝ=>(q z.1,z.2•n z.1)
-  have ψs:ContDiffOn ℝ ∞ ψ (J×ˢ(univ:Set ℝ)) :=
+  have ψs:ContDiffOn ℝ 3 ψ (J×ˢ(univ:Set ℝ)) :=
     (hq.comp contDiffOn_fst (fun z hz=>hz.1)).prodMk
       (contDiffOn_snd.smul (hn.comp contDiffOn_fst (fun z hz=>hz.1)))
   let W:=(J×ˢ(univ:Set ℝ))∩ψ⁻¹' exponentialPlaneDomain D hreg
@@ -94,7 +94,7 @@ theorem compact_normal_family {q n:ℝ→Plane} {J:Set ℝ} (hJ:IsOpen J) {l r:�
     rw [mem_ball,Real.dist_eq,sub_zero,abs_lt]
     exact hz.2
   refine ⟨U,ε,Uo,fun z hz=>⟨KV hz,sub hz⟩,inter_subset_right,e0,fun z hz=>(inc hz).2,?_⟩
-  exact (exponentialPlane_smooth D hreg).comp (ψs.mono fun z hz=>(inc hz).1) (fun z hz=>(inc hz).2)
+  exact ((exponentialPlane_smooth D hreg).of_le (by norm_num)).comp (ψs.mono fun z hz=>(inc hz).1) (fun z hz=>(inc hz).2)
 
 /-- The actual radial flow agrees on every admissible affine time
 with the native maximal geodesic of the corresponding initial data. -/

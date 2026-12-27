@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AxisDistanceSquare
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic
 
 /-! # A smooth square-root reparametrization of the genuine meridian
@@ -30,7 +31,9 @@ theorem signed_square_root_meridian {r:ℝ}(r0:0<r)
   have hz:h 0=0:=by simp [h]
   have dh:HasDerivAt h w 0:=by
     have H:=((hasDerivAt_id (0:ℝ)).mul (((As.sqrt A0.ne').differentiableAt (by simp)).hasDerivAt))
-    simpa [h,w] using H
+    change HasDerivAt (id * fun y=>Real.sqrt (A y)) w 0
+    convert H using 1
+    simp [w]
   let d:=dh.hasFDerivAt_equiv w0.ne'
   let z:=hs.localInverse d (by simp)
   have zs:ContDiffAt ℝ ∞ z 0:=by rw [←hz];exact hs.to_localInverse d (by simp)
@@ -40,9 +43,13 @@ theorem signed_square_root_meridian {r:ℝ}(r0:0<r)
     exact (hs.hasStrictFDerivAt' d (by simp)).eventually_right_inverse
   have z0:z 0=0:=by simpa only [hz] using L.self_of_nhds
   have zd:HasDerivAt z w⁻¹ 0:=by
-    rw [←hz]
-    have dl:HasStrictDerivAt h w 0:=by rw [←dh.deriv];exact hs.hasStrictDerivAt (by simp)
-    exact (dl.to_local_left_inverse w0.ne' L).hasDerivAt
+    have zd0:HasDerivAt z (deriv z 0) 0:=(zs.differentiableAt (by simp)).hasDerivAt
+    have C:HasDerivAt (z∘h) (deriv z 0*w) 0:=zd0.comp_of_eq 0 dh hz.symm
+    have LE:z∘h=ᶠ[𝓝 (0:ℝ)] id:=L
+    have D:HasDerivAt id (deriv z 0*w) 0:=C.congr_of_eventuallyEq LE.symm
+    have e:deriv z 0*w=1:=D.unique (hasDerivAt_id 0)
+    have Ez:deriv z 0=1/w:=(eq_div_iff w0.ne').mpr e
+    simpa only [Ez,one_div] using zd0
   have dx:=Xs.differentiableAt (by simp) |>.hasDerivAt
   have DX:deriv X 0=0:=by
     have Q:HasDerivAt (fun t:ℝ=>-t) (-1) 0:=by
@@ -56,8 +63,8 @@ theorem signed_square_root_meridian {r:ℝ}(r0:0<r)
   have bs:ContDiffAt ℝ ∞ β 0:=((show ContDiffAt ℝ ∞ X (z 0) by rw [z0];exact Xs).comp 0 zs).prodMk zs
   have β0:β 0=(X 0,0):=by simp only [β,z0]
   have βd:HasDerivAt β (0,w⁻¹) 0:=by
-    have H:= (dx.comp_of_eq 0 zd z0.symm).prodMk zd
-    simpa [β,DX] using H
+    have T:HasDerivAt (X∘z) 0 0:=by simpa only [DX,zero_mul] using dx.comp_of_eq 0 zd z0.symm
+    exact HasDerivAt.prodMk T zd
   refine ⟨β,bs,β0,βd,?_⟩
   have win:∀ᶠ t in 𝓝 (0:ℝ),z t∈Ioo (-r) r:=by
     apply zs.continuousAt.tendsto.eventually
@@ -75,10 +82,9 @@ theorem signed_square_root_meridian {r:ℝ}(r0:0<r)
     rwa [H]
   have zs':z t∈Ioo 0 r:=⟨zpos,zwin.2⟩
   have E:η (z t)=t^2:=by
-    rw [factor _ zs',←ht]
-    change z t^2*A (z t)=(z t*Real.sqrt (A (z t)))^2
-    rw [mul_pow,Real.sq_sqrt pos.le]
+    calc η (z t)=z t^2*A (z t):=factor _ zs'
+         _=(h (z t))^2:=by dsimp [h];rw [mul_pow,Real.sq_sqrt pos.le]
+         _=t^2:=congrArg (fun x:ℝ=>x^2) ht
   rw [←E,actual _ zs']
-  rfl
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

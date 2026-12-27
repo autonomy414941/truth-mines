@@ -107,7 +107,7 @@ theorem positivePart_divergence {μ B:ℝ}{w q:Plane→ℝ}{p:Plane}
     have H:=directional_mul_real (directions 0)
       (a:=fun _:Plane=>μ⁻¹^2) (b:=fun x=>G x*directional (directions 0) q x)
       (differentiableAt_const _) (dG.mul (d 0))
-    rw [directional_const,zero_mul,add_zero] at H
+    rw [directional_const,zero_mul,zero_add] at H
     exact congrArg (fun t=>t+directional (directions 1) (fun x=>G x*directional (directions 1) q x) p) H
   rw [div,div_expand μ dG hq,div_expand μ hw hq]
   change w p*E p*conformalLaplacian μ q p+conformalDot μ (fun x=>w x*E x) q p =

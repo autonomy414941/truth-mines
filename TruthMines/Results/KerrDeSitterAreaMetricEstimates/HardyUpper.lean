@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HardyRamp
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Tactic
 
 /-! # Logarithmic Hardy comparison with the sharp finite taper
@@ -104,7 +105,7 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
   have hc:ContinuousOn h (Icc a 0):=fun x hx=>(hreg x hx.2).continuousAt.continuousWithinAt
   have dc:ContinuousOn (deriv h) (Icc a 0):=fun x hx=>((hreg x hx.2).derivWithin (m:=∞) (by simp)).continuousAt.continuousWithinAt
   have cχ:Continuous χ:=χreg.continuous
-  have dχ:Continuous (deriv χ):=(χreg.deriv (m:=∞) (by simp)).continuous
+  have dχ:Continuous (deriv χ):=χreg.continuous_deriv (by simp)
   let G:=fun x=>(deriv h x^2+deriv h x)*χ x^2
   have CG:ContinuousOn G (Icc a 0):=((dc.pow 2).add dc).mul (cχ.continuousOn.pow 2)
   have subs:Icc a (-L)⊆Icc a 0:=Icc_subset_Icc_right (neg_nonpos.mpr L0.le)
@@ -119,7 +120,7 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
     dsimp [D]
     ring
   have Eder: (∫x in a.. -L,deriv h x*χ x^2)+(∫x in a.. -L,D x)=h (-L):=by
-    have E:=intervalIntegral.integral_add ((dc.mul (cχ.continuousOn.pow 2)).mono subs |>.intervalIntegrable_of_Icc (ab.trans bL).le)
+    have E:=intervalIntegral.integral_add (μ:=volume) ((dc.mul (cχ.continuousOn.pow 2)).mono subs |>.intervalIntegrable_of_Icc (ab.trans bL).le)
       ((CD.mono subs).intervalIntegrable_of_Icc (ab.trans bL).le)
     simp only [Pi.mul_apply,Pi.pow_apply,Pi.add_apply] at E
     rw [←E]
@@ -142,9 +143,10 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
       · have H:=mid x ⟨(not_le.mp xb).le,hx.2⟩
         simp [D,H.2]
     have CI:Continuous (fun x=>2*χ x*deriv χ x):=(continuous_const.mul cχ).mul dχ
-    have Q:=intervalIntegral.integral_mono_on (ab.trans bL).le
+    have Q:=intervalIntegral.integral_mono_on (μ:=volume) (ab.trans bL).le
       ((CD.mono subs).intervalIntegrable_of_Icc (ab.trans bL).le)
       ((continuous_const.mul CI).intervalIntegrable _ _) B
+    change (∫x in a.. -L,D x)≤∫x in a.. -L,(ε/3)*(2*χ x*deriv χ x) at Q
     rw [intervalIntegral.integral_const_mul] at Q
     have z:(∫x in a.. -L,2*χ x*deriv χ x)=1:=by
       have d(x:ℝ):HasDerivAt (fun y=>χ y^2) (2*χ x*deriv χ x) x:=by
@@ -175,9 +177,10 @@ theorem logarithmic_hardy_taper_bound {h:ℝ→ℝ}{L:ℝ}(L0:0<L)
       dsimp [G]
       rw [show -(x^2/(4*mT^2))=-(1/4:ℝ)*(x^2/mT^2) by ring]
       nlinarith only [sq,h]
-    have H:=intervalIntegral.integral_mono_on (neg_nonpos.mpr L0.le)
+    have H:=intervalIntegral.integral_mono_on (μ:=volume) (neg_nonpos.mpr L0.le)
       ((continuous_id.pow 2 |>.div_const (4*mT^2) |>.neg).intervalIntegrable _ _)
       ((CG.mono tail).intervalIntegrable_of_Icc (neg_nonpos.mpr L0.le)) B
+    change (∫x in -L..(0:ℝ),-(x^2/(4*mT^2)))≤∫x in -L..(0:ℝ),G x at H
     rw [intervalIntegral.integral_neg,intervalIntegral.integral_div,integral_pow] at H
     norm_num at H
     convert H using 1

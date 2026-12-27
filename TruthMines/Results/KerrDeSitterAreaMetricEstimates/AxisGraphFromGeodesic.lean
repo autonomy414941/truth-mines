@@ -160,7 +160,9 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
     have E:X0=ᶠ[𝓝 s] fun z=>x (η z):=
       (show ∀ᶠ z in 𝓝 s,z∈J from isOpen_Ioo.mem_nhds hs).mono fun z hz=>Xeq z hz
     have T:HasDerivAt (fun z=>x (η z)) (dx (η s)/dy (η s)) s:=by
-      simpa only [div_eq_mul_inv] using (xd _ (ee s hs)).comp_of_eq s (dη s hs) (by rfl)
+      rw [div_eq_mul_inv]
+      change HasDerivAt (x ∘ η) _ s
+      exact (xd _ (ee s hs)).comp s (dη s hs)
     rw [(slope_eq s hs).2.2] at T
     exact T.congr_of_eventuallyEq E
   have uj(s:ℝ)(hs:s∈J):DifferentiableAt ℝ U0 s:=by
@@ -184,7 +186,9 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
       rw [graphMomentum,Ueq z hz,←w z hz,Pval _ (ee z hz)]
       field_simp [hm.ne']
     have D:HasDerivAt (fun z=>P (η z)/μ) (dP (η s)/dy (η s)/μ) s:=by
-      simpa only [div_eq_mul_inv] using ((Pd _ (ee s hs)).comp_of_eq s (dη s hs) (by rfl)).div_const μ
+      rw [show dP (η s)/dy (η s)/μ=(dP (η s)*(dy (η s))⁻¹)/μ by rfl]
+      change HasDerivAt (fun z=>(P ∘ η) z/μ) _ s
+      exact ((Pd _ (ee s hs)).comp s (dη s hs)).div_const μ
     have Hsource:=actual_graph_source (Hx:=orbitD 0 H (X0 s,s)) hm hs.1 (hp s hs) (slope _ (en s hs)).1 (w s hs) (unit _ (ee s hs))
     change (orbitD 0 H (X0 s,s)/H (X0 s,s))/dy (η s)/μ=
       s*orbitD 0 H (X0 s,s)/(μ*Real.sqrt (1-(μ*W (η s)*dx (η s))^2)) at Hsource

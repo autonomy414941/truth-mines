@@ -68,12 +68,12 @@ theorem normal_coordinate_geodesic_condition {μ:ℝ}(hm:μ≠0){b θ:Plane→�
 original area frame, and the same local angle represents its
 normal velocity multiplied by the positive optical lapse. -/
 theorem wavefront_geodesic_angle {μ:ℝ}(hm:μ≠0){k l:Plane→ℝ}{Φ:Plane→Plane}{z:Plane}
-    (reg:ContDiffAt ℝ ∞ Φ z)(hk:ContDiffAt ℝ ∞ k (Φ z))(hl:ContDiffAt ℝ ∞ l (Φ z))
+    (reg:ContDiffAt ℝ 3 Φ z)(hk:ContDiffAt ℝ 2 k (Φ z))(hl:ContDiffAt ℝ 2 l (Φ z))
     (regular:planeD 0 Φ z≠0)
     (unit:∀ᶠ x in 𝓝 z,conformalAreaPair μ (fun p=>k p-l p) (Φ x) (planeD 1 Φ x) (planeD 1 Φ x)=1)
     (orth:conformalAreaPair μ (fun p=>k p-l p) (Φ z) (planeD 0 Φ z) (planeD 1 Φ z)=0)
     (geo:∀ᶠ w in 𝓝 z,planeD 1 (planeD 1 Φ) w=conformalAcceleration μ (fun p=>k p-l p) (Φ w) (planeD 1 Φ w)):
-    ∃θ:Plane→ℝ,ContDiffAt ℝ ∞ θ (Φ z) ∧
+    ∃θ:Plane→ℝ,ContDiffAt ℝ 2 θ (Φ z) ∧
       (planeD 1 Φ=ᶠ[𝓝 z] fun w=>Real.exp (l (Φ w))•framePlane (normalFrame μ k θ (Φ w))) ∧
       ((fun p=>frameD (normalFrame μ k θ) θ p+frameD (tangentFrame μ k θ) k p)
         =ᶠ[𝓝 (Φ z)] frameD (tangentFrame μ k θ) l) := by
@@ -93,10 +93,10 @@ theorem wavefront_geodesic_angle {μ:ℝ}(hm:μ≠0){k l:Plane→ℝ}{Φ:Plane�
     ext <;> simp [N,framePlane,normalFrame,e,smul_eq_mul] <;> ring
   refine ⟨θ,hθ,vel.trans (Eventually.of_forall fun w=>scale (Φ w)),?_⟩
   filter_upwards [RI, IT.eventually geo,IT.eventually vel,IT.eventually vel.eventuallyEq_nhds,
-    IT.eventually ((reg.of_le (by simp:(2:ℕ∞ω)≤∞)).eventually (by norm_num)),
-    (hk.of_le (by simp:(1:ℕ∞ω)≤∞)).eventually (by norm_num),
-    (hl.of_le (by simp:(1:ℕ∞ω)≤∞)).eventually (by norm_num),
-    (hθ.of_le (by simp:(1:ℕ∞ω)≤∞)).eventually (by norm_num)] with p rI pg pv pe preg pk pl pt
+    IT.eventually ((reg.of_le (by norm_num:(2:ℕ∞ω)≤3)).eventually (by norm_num)),
+    (hk.of_le (by norm_num:(1:ℕ∞ω)≤2)).eventually (by norm_num),
+    (hl.of_le (by norm_num:(1:ℕ∞ω)≤2)).eventually (by norm_num),
+    (hθ.of_le (by norm_num:(1:ℕ∞ω)≤2)).eventually (by norm_num)] with p rI pg pv pe preg pk pl pt
   have hbd: DifferentiableAt ℝ b p:=(pk.sub pl).differentiableAt (by norm_num)
   have htd:=pt.differentiableAt (by norm_num)
   apply optical_normal_condition hm (pk.differentiableAt (by norm_num)) htd (pl.differentiableAt (by norm_num))

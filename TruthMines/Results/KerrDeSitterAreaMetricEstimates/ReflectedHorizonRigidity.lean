@@ -101,11 +101,12 @@ theorem reflected_horizon_coordinate_rigid {μ edge c d:ℝ}{k:Plane→ℝ}
     change |-(2*directional (deriv γ s) k (γ s))*u s+
       (μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*((μ⁻¹)^2*orbitD 0 k (γ s))|≤_
     rw [←eqd]
-    calc _≤|-(2*directional (deriv γ s) a (γ s))|*|u s|+
-        |(μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*(μ⁻¹)^2|*|orbitD 0 k (γ s)|:=by
-          simpa only [abs_mul,mul_assoc] using abs_add_le
-            (-(2*directional (deriv γ s) a (γ s))*u s)
-            ((μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*((μ⁻¹)^2*orbitD 0 k (γ s)))
+    calc _ ≤ |-(2*directional (deriv γ s) a (γ s))*u s| +
+        |(μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*((μ⁻¹)^2*orbitD 0 k (γ s))| := abs_add_le _ _
+      _ = |-(2*directional (deriv γ s) a (γ s))| * |u s| +
+        |(μ^2*(deriv γ s).1^2+(deriv γ s).2^2)*(μ⁻¹)^2| * |orbitD 0 k (γ s)| := by
+          rw [←mul_assoc (μ^2*(deriv γ s).1^2+(deriv γ s).2^2) ((μ⁻¹)^2) (orbitD 0 k (γ s))]
+          simp only [abs_mul,mul_assoc]
       _≤A*|u s|+D*(B*|x s|):=by
         rw [abs_neg]
         exact add_le_add (mul_le_mul_of_nonneg_right As.le (abs_nonneg _))
@@ -124,7 +125,7 @@ theorem reflected_horizon_coordinate_rigid {μ edge c d:ℝ}{k:Plane→ℝ}
       exact ⟨C,C0,E.mono fun s hs=>by simpa only [abs_neg] using hs⟩
     have H:=reflected_tangent_trap hI hc
       (fun t ht=>(dx t ht).neg) (fun t ht=>(du t ht).neg)
-      (fun t ht=>neg_nonneg.mpr (sub_nonpos.mpr (R t ht))) negs ht₀ (by rw [xt,neg_zero])
+      (fun t ht=>neg_nonneg.mpr (sub_nonpos.mpr (R t ht))) negs ht₀ (by change -x t₀=0;rw [xt,neg_zero])
     exact fun t ht=>sub_eq_zero.mp (neg_eq_zero.mp (H t ht))
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

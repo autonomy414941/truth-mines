@@ -37,7 +37,10 @@ theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
   have sr:ContDiffAt ℝ ∞ (fun y:ℝ=>Real.sqrt (1-U y^2)) 0:=
     (contDiffAt_const.sub ((us.contDiffAt win).pow 2)).sqrt z0
   have qs:ContDiffAt ℝ ∞ q 0:=hs.div sr (by simp [u0])
-  have qeven:Function.Even q:=by intro y; simp only [q,xeven,uodd,neg_sq,evenH]
+  have qeven:Function.Even q:=by
+    intro y
+    dsimp [q]
+    rw [xeven y,uodd y,neg_sq,evenH]
   have E0:∀ᶠ y in 𝓝 (0:ℝ),|U y|<1/2:=
     (us.contDiffAt win).continuousAt.abs.tendsto.eventually
       (eventually_lt_nhds (by rw [u0,abs_zero];norm_num))
@@ -63,15 +66,17 @@ theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
         exact mem_ball.mpr ((show dist y (0:ℝ)≤R/2 from h).trans_lt (half_lt_self R0))
       exact b.contDiffAt.mul (qreg.contDiffAt (isOpen_ball.mem_nhds Y))
     · have E:(b:ℝ→ℝ)=ᶠ[𝓝 y] 0:=notMem_tsupport_iff_eventuallyEq.mp h
-      exact contDiffAt_const.congr_of_eventuallyEq
-        (E.mono fun z hz=>by change b z=0 at hz; simp [f,hz])
+      have A:f=ᶠ[𝓝 y] (fun _:ℝ=>(0:ℝ)):=E.mono fun z hz=>by
+        change b z=0 at hz
+        simp [f,hz]
+      exact contDiffAt_const.congr_of_eventuallyEq A
   let Q:=fun y:ℝ=>(f y+f (-y))/2
   have QS:ContDiff ℝ ∞ Q:=(fs.add (fs.comp contDiff_id.neg)).div_const 2
   have Qeven:Function.Even Q:=by intro y; simp only [Q,neg_neg];ring
   have same(y:ℝ)(hy:|y|≤R/4):Q y=q y:=by
     have b1:b y=1:=b.one_of_mem_closedBall (by change dist y (0:ℝ)≤R/4;simpa [Real.dist_eq] using hy)
     have b2:b (-y)=1:=b.one_of_mem_closedBall (by change dist (-y) (0:ℝ)≤R/4;simpa [Real.dist_eq] using hy)
-    simp only [Q,f,b1,b2,one_mul,qeven]
+    simp only [Q,f,b1,b2,one_mul,qeven y]
     ring
   let A:=fun y:ℝ=>transverseFactor 1 (fun z:Plane=>Q z.2) (0,y)
   have AS:ContDiff ℝ ∞ A:=
@@ -79,7 +84,9 @@ theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
   have Aeven:Function.Even A:=fun y=>transverseFactor_even 1
     (G:=fun z:Plane=>Q z.2) (fun _ y=>Qeven y) (0,y)
   have Az:A 0=H (X 0,0)/2:=by
-    rw [show A 0=Q 0/2 from by simp [A,transverseFactor_value_zero]]
+    change transverseFactor 1 (fun z:Plane=>Q z.2) (0,0)=_
+    rw [transverseFactor_value_zero]
+    norm_num
     rw [same 0 (by rw [abs_zero];positivity)]
     simp [q,u0]
   let P:=fun y:ℝ=>∫t in (0:ℝ)..y,t*Q t
@@ -95,11 +102,13 @@ theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
            congr 1
            apply intervalIntegral.integral_congr
            intro t _
+           change y*t*Q (y*t)=y*(t*Q (t*y))
            rw [mul_comm t y]
            ring
          _=y^2*A y:=by
            rw [intervalIntegral.integral_const_mul]
-           change y*(y*A y)=y^2*A y
+           have E':A y=∫t in (0:ℝ)..1,t*Q (t*y):=by simp [A,transverseFactor]
+           rw [←E']
            ring
   let δ:=min (r/2) (R/8)
   have δ0:0<δ:=lt_min (half_pos r0) (by positivity)
@@ -109,6 +118,7 @@ theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
     have S:=same y (by rw [abs_of_pos hy.1];exact hy.2.le.trans δR.le)
     have D:=jet y ⟨hy.1,hy.2.trans δr⟩
     rw [show y*H (X y,y)/Real.sqrt (1-U y^2)=y*q y by dsimp [q];ring,←S] at D
+    change HasDerivAt (η-P) 0 y
     simpa only [sub_self] using D.sub (Pd y)
   have lim:Tendsto (fun y=>η y-P y) (𝓝[>] (0:ℝ)) (𝓝 0):=by
     have L: Tendsto P (𝓝[>] (0:ℝ)) (𝓝 0):=by
