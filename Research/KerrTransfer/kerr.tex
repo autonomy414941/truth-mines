@@ -1,0 +1,1503 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Transfer from spatial infinity through both Kerr horizons},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Transfer from spatial infinity through\\[3pt]
+both Kerr horizons\par}
+\medskip
+\noindent{\sffamily\large A linearized vacuum obstruction in arbitrary weak extension charts}
+\par\medskip
+\noindent
+We study spin $+2$ fields on a fixed rotating subextremal Kerr
+background with the spatial falloff supplied by the all-order
+asymptotically flat constraint space. The profiles at infinity can
+depend on log radius without a limit. An ingoing flux identity
+identifies the leading coefficients at the event horizon. They
+are of order $v^{-3}$ in the nonaxisymmetric quadrupoles. We
+propagate them through the interior, including a square-integrable
+remainder estimate at the opposite regular face. For generic
+linearized vacuum data the variation of the connection cannot
+belong to $L^2_{\rm loc}$ in any weak future extension chart of
+the background. No equation is used on the other side.
+
+\smallskip
+\noindent
+\hyp{Scope.} This is a paper argument for review. It uses the
+linear decay and stationary estimates of Millet \cite{Mi}.
+It does not assume a nonlinear Price law or an expansion of the
+initial data at spatial infinity. The result controls a first
+variation, so its nonlinear consequence concerns differentiable
+families of extensions. A family supplied only by category may
+have much less regular dependence. The unrestricted nonlinear
+censorship claim remains open.
+
+\newcommand{\Te}{\mathcal T}
+\newcommand{\Pa}{\mathcal P}
+\newcommand{\sY}{{}_2Y}
+\newcommand{\ob}{\mathcal O}
+\newcommand{\Tx}{\mathcal X}
+\newcommand{\RHS}{\mathcal F}
+\newcommand{\sch}{\sigma}
+\newcommand{\AAA}{\mathfrak a}
+\newcommand{\BBB}{\mathfrak b}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\qedend}{\hfill$\square$}
+
+\section{The problem and the conclusions}\label{main}
+Use signature $(-,+,+,+)$. Fix mass $M>0$ and rotation
+$0<|a|<M$ and set
+\[
+ A=r^2+a^2,\quad \Delta=r^2-2Mr+a^2=(r-r_+)(r-r_-),\quad
+ d=r_+-r_-,\qquad \rho^2=r^2+a^2\cos^2\theta .
+\]
+Let $x'=A/\Delta$, $p'=a/\Delta$ and take
+$p=(a/d)\log|(r-r_+)/(r-r_-)|$. Use the same real-log primitive
+$x$ on both sides of $r_+$. In terms of Boyer--Lindquist
+coordinates define
+\[
+  v=t+x,\quad \varphi=\phi+p,\qquad
+  u=t-x,\quad \varphi_o=\phi-p,\qquad T=\partial_t=\partial_v .
+\]
+The ingoing coordinates $(v,r,\theta,\varphi)$ are regular at
+the right future event horizon. The outgoing coordinates
+$(u,r,\theta,\varphi_o)$ are regular at the right future Cauchy
+horizon. In the black hole $r_-<r<r_+$, $x$ tends to $+\infty$
+towards the latter, $v=u+2x$, and $\varphi=\varphi_o+2p$.
+
+Write $\alpha$ for the linearized Kinnersley component $\Psi_0$
+and $B=\Delta^2\alpha$ as in \cite[Sections 2.3.1--2.3.2]{Sb}.
+We also treat $B$ as an independent spin $+2$ field. In the standard
+polar trivialization use the spin spherical operator
+\[
+ \ob=\frac1{\sin\theta}\partial_\theta(\sin\theta\partial_\theta)
+       +\frac{(\partial_\varphi+2i\cos\theta)^2}{\sin^2\theta}+2,
+ \qquad
+ \ob \sY_{\ell m}=(6-\ell(\ell+1))\sY_{\ell m}.
+\]
+Here $\sY_{\ell m}$ are the orthonormal spin harmonics with
+$\partial_\varphi\sY_{\ell m}=im\sY_{\ell m}$. In ingoing
+coordinates the equation is
+\begin{align}
+ 0=\Pa B={}&\Delta B_{rr}+
+  (2AT+2a\partial_\varphi-\Delta')B_r+(\ob-4)B\notag\\
+ &+(-6r-4ia\cos\theta+2a\partial_\varphi)TB
+       +a^2\sin^2\theta\,T^2 B .\label{teuk}
+\end{align}
+See \cite[(2.39)]{Sb} or the negative of \cite[(3)]{Mi}.
+This convention uses the full $\Delta^2$ weight. In particular
+a boost of the principal vector to $\Delta l/(2A)$ changes the
+curvature component to $B/(4A^2)$.
+
+Take smooth data on a future-horizon-crossing spacelike slice equal
+to $t=0$ for large $r$ as in \cite[(61)]{Mi}. On the right end
+assume precisely the symbol orders
+\begin{equation}\label{data}
+  B(0,r,\theta,\phi)=r f(\log r,\theta,\phi),\qquad
+  TB(0,r,\theta,\phi)=g(\log r,\theta,\phi).
+\end{equation}
+The functions $f,g$ and all their log-radius and spin angular
+derivatives are bounded on the right half-cylinder. The same
+notation $B$ in \eqref{data} means the components in the
+Boyer--Lindquist variables. The slice may be taken a short
+distance inside the event horizon. If the solution is given on
+the full bridge development, the data there are the actual restrictions
+of the solution. Define
+\begin{align}
+ D&=\partial_{\log r},\quad
+ \Xi_m=[(D+2)f+g]_{2m},\qquad -2\le m\le2,\label{Xi}\\
+ c_m&=-1+2iam/d,\qquad z=(r-r_+)/d,\notag\\
+ P_m(r)&=d^4\sum_{j=0}^4
+       \frac{(c_m+j)_{4-j}}{(4-j)!}\,z^j.\label{P4}
+\end{align}
+Brackets denote spherical coefficients and $(c)_k=c(c+1)\cdots
+(c+k-1)$, with $(c)_0=1$.
+
+\begin{thm}[Transfer to fixed radius]\label{fixed}
+On every compact radial interval from slightly inside $r_+$
+to any fixed exterior radius, as $v\to\infty$,
+\begin{equation}\label{asym}
+  B(v,r,\theta,\varphi)=
+     \frac{1}{5v^3}\sum_{m=-2}^2 P_m(r)\Xi_m(\log v)
+                       \sY_{2m}(\theta,\varphi)
+             +O(v^{-7/2+\epsilon})
+\end{equation}
+for each $\epsilon>0$. The error estimate holds with arbitrarily
+many fixed radial and angular derivatives. The time derivatives
+of $B$ of order $j$ are $O(v^{-3-j+\epsilon})$ there.
+In particular
+\[
+   P_m(r_+)=\frac{d^4}{24}(c_m)_4,\qquad
+   P_m(r_-)=\frac{d^4}{24}(c_m-1)_4 .
+\]
+Both are nonzero for $m\ne0$, and $P_0=\Delta^2$.
+\end{thm}
+
+\begin{thm}[Transfer to the right inner horizon]\label{inside}
+Suppose $B$ is smooth also in the open black hole. In any fixed
+bounded $u$ interval $I$ at late $v$ let $B_{\rm lead}$ denote
+the explicit sum in \eqref{asym}, with $P_m(r)$ replaced by
+$P_m(r_-)$ and $\varphi=\varphi_o+2p(r)$. Then
+\begin{equation}\label{weighted}
+ \int^\infty v^5\int_{\Sph}\sup_{u\in I}
+   |B(v,r(u,v),\theta,\varphi)-B_{\rm lead}|^2
+                         \dd\omega\,\dv <\infty
+\end{equation}
+when the angular variables held fixed in the supremum are
+$\omega=(\theta,\varphi)$, the ingoing angles. The estimate
+after integration in $u$ also holds with outgoing angles.
+No behavior at the left inner horizon is assumed.
+\end{thm}
+
+For the next statement let $h$ be a smooth solution of the
+linearized vacuum equations on the two-ended Kerr bridge
+development. The connection variation $C=\delta\nabla[h]$ is
+a $(1,2)$ tensor. A weak extension of the background means
+a smooth isometric open embedding $j$ into a continuous
+nondegenerate Lorentz metric in $W^{1,2}_{\rm loc}$ with a
+future timelike exit. The target need not satisfy any equation.
+The integrability test is on the original side in compact
+subsets of the target, including up to the exit. Gauge changes
+on the original side are allowed to be singular in the limit.
+
+\begin{thm}[Variation in weak charts]\label{lin}
+On each end suppose \eqref{data} holds in that end's
+future-adapted Kerr coordinates and
+\begin{equation}\label{signal}
+      \limsup_{\tau\to\infty}\sum_{1\le|m|\le2}
+                               |\Xi_m(\tau)|^2>0 .
+\end{equation}
+For every weak future extension of the Kerr background
+and every smooth vector field $Y$ on the development,
+\[
+                   j_*\delta\nabla[h+\calL_Y g_{\rm Kerr}]
+                   \ \notin\ L^2_{\rm loc}
+                   \quad\text{up to the future exit}.
+\]
+The conclusion holds near any first exit admitting a timelike
+crossing. In particular the perturbed tensor cannot be bounded
+and in $W^{1,2}$ there. If a regular branch is specified in
+advance, its own signal suffices for that branch.
+\end{thm}
+
+\begin{thm}[Data]\label{generic}
+In the space of smooth linearized vacuum constraint data at a
+fixed Kerr bridge with symbol orders $(-1,-2)$ on the two ends,
+\eqref{signal} holds on both ends for an open dense subset in the
+all-order weighted topology. Density permits fixing the perturbation
+on any protected compact set. In addition, on every manifold in the
+weighted nonlinear asymptotically flat problem, a dense $G_\delta$
+of exact data supplies a signal in every end's linearized Kerr
+comparison in Section~\ref{compare}, simultaneously for all
+asymptotic rest frames, spin axes and rotating subextremal
+parameters. That comparison uses genuine linearized constraint
+data on Kerr.
+\end{thm}
+
+In stating Theorem~\ref{generic}, symbol order $-j$ means
+$O(r^{-j})$ on the end in Cartesian components with the same
+bound after all products of $r\partial_r$ and angular derivatives.
+The velocity and axis are parameters of the comparison, with
+each boost strictly subluminal. The comparison does not identify
+a Kerr limit in the nonlinear evolution.
+
+\subsection{Comparison with the linear literature}
+The sharp Price law of Ma and Zhang \cite{MZ} treats compact
+data and, in the extended version, decay with peeling conditions
+\cite[Remark 1.2]{MZ}. Sbierski \cite{Sb} proved the interior
+instability under horizon hypotheses. Gurriaran \cite{Gu} proved
+precise oscillatory spin $+2$ asymptotics for Price-law inputs,
+and treated spin $-2$ in \cite{Gm}. The regular stationary radial
+solutions used here are already known. For example, expanding
+\eqref{P4} gives exactly $A_m(r)$ in \cite[Section 3 and Appendix
+B]{Gu}, with coefficient of $r^4$ equal to one. The difference
+in the present problem is at the input. An extreme curvature of
+order $r^{-3}$ gives the growing datum $B=O(r)$, and the radiation
+profile in \eqref{asym} can oscillate in log time without a
+limit. The small-frequency law of the compact-source Green
+function \cite{CKNO} at fixed source point does not by itself
+justify integration against such a noncompact datum. For
+nonlinear results with other hypotheses see \cite{GuNL,LS,Kerr}.
+We use the phase-space idea of \cite{Kerr} in passing to
+weak charts in Section~\ref{exit}.
+
+\section{Recovering an undifferentiated decay bound}\label{mil}
+The time used in the exterior estimates will be denoted by $\tau$,
+distinct from $v$ and from the log argument in \eqref{signal}.
+Use the time and azimuth of \cite[(2)]{Mi}. Thus $\tau=v+$ constant
+and the azimuth is the ingoing one up to a constant near the event
+horizon, while $\tau=t-x+$ constant and the azimuth is $\phi$
+near infinity. The coordinate differences in the intermediate
+region depend smoothly on $r$. We work on the spatial domain
+$r\ge r_+-\delta_0$ for a sufficiently small $\delta_0>0$ as
+in that paper. Its interior end is spacelike. A smaller domain
+can be used at any time. The Cauchy time $t_0$ defining the data
+is different, with $t_0=t$ at large $r$.
+We reserve subscripts $r$ in \eqref{teuk} for derivatives in
+\emph{ingoing} coordinates.
+
+The two Sobolev conventions of \cite[Section 3]{Mi} matter.
+At infinity $H_b^{k,l}$ uses log measure $\dd r/r$ and weight
+$r^l$ on the function, with the sphere measure understood.
+The parenthesized space $H_{(b)}^{k,l}$ is $H_b^{k,l+3/2}$.
+Derivatives at infinity are $r\partial_r$ and angular derivatives
+at fixed $\tau$ in the chosen azimuth. They are ordinary regular
+spatial derivatives in the compact portion, with extendible
+regularity at the inner artificial boundary. Bounds on functions
+below include all fixed finite orders of these spatial derivatives
+unless indicated. Arbitrarily small positive losses in powers
+are denoted by $\epsilon$ and may be reduced in intermediate
+estimates.
+
+\begin{lem}[Three time derivatives]\label{der}
+For $F=T^3 B$ and $\tau\ge1$, for each $j\ge0$,
+\begin{equation}\label{F}
+ |T^jF|\ \lesssim\ \tau^{-j}\min\{
+      \tau^{-6+\epsilon}r^{4+\epsilon},
+      \tau^{-1+\epsilon}r^{-1+\epsilon}\}.
+\end{equation}
+In the future of the Cauchy slice up to $\tau=1$,
+\begin{equation}\label{early}
+        |T^j B|\lesssim r^{1-j+\epsilon}\qquad (j=0,1,2).
+\end{equation}
+For \eqref{early} in the part with large negative $\tau$ only
+angular derivatives are needed.
+\end{lem}
+\begin{proof}
+At spatial infinity $T^j B|_{t=0}$ is a symbol of order $1-j$.
+To see this directly, use \eqref{teuk} in the initial variables,
+replacing the ingoing derivative by
+$\partial_r|_{t,\phi}-(A/\Delta)T-(a/\Delta)\partial_\phi$.
+The coefficient of $T^2$ has modulus comparable to $r^2$.
+After dividing by it, each spatial derivative of a symbol costs
+one inverse power in the radial direction, angular second
+derivatives have coefficients of order $-2$, pure first order
+time terms have order at most $-1$, and the other coefficients
+give the same symbol count. Differentiate in $t$ and iterate.
+The weighted normal datum in \cite[Proposition 4.6]{Mi} costs
+at most a factor $r$ times a first time or spatial unit derivative
+at this end. In fact $\rho_0\asymp r^{-1}$ there and the conformal
+inverse metric has a factor of order $r^2$. Thus it has at worst
+the same order as the position datum.
+
+Apply \cite[Corollary 8.3]{Mi} to $F$. For any $0<\alpha_0<1$
+both its data belong to $H_b^{k,1+\alpha_0}$ for every $k$,
+since $r^{1+\alpha_0}r^{-2}$ is square integrable in log measure.
+On the compact part all data are smooth past the inner cut.
+In the notation of that corollary choose the number $k$ there
+large enough for the desired time derivatives, then
+$\widetilde r$ large enough for the spatial orders, then the
+data regularity parameter $p$ large enough. The two bounds on
+$(\tau T)^j F$ in parenthesized spaces of weights
+$-11/2$ (allowing a small loss) and $-1/2-$ are
+$O(\tau^{-5-\alpha_0+})$ and $O(\tau^{-\alpha_0+})$.
+Here a plus or minus in the exponent allows an arbitrarily small
+loss. Take $\alpha_0$ sufficiently close to one and apply Sobolev
+embedding on uniform log annuli. The identity between powers of
+$\tau T$ and $\tau^j T^j$ gives \eqref{F}.
+
+For \eqref{early} apply \cite[Proposition 4.6 and Appendix C.4]{Mi}
+to $T^j B$ with
+\[
+   a_0=j-1-\eta,\qquad a_I=\min(j-1,0)-2\eta
+\]
+for sufficiently small $\eta>0$. These satisfy $a_I<0$ and
+$a_0>a_I$. Near the corner at spatial infinity, for
+$\tau<-2$, the asserted weighted regularity gives the pointwise
+bound
+\[
+ |\tau|^{-a_0} (|\tau|/r)^{1+a_I}
+      = r^{-1-a_I}|\tau|^{1+a_I-a_0}
+\]
+by Sobolev embedding in the logarithms of the two boundary
+variables and the angles. Here $1\lesssim|\tau|\lesssim r$.
+At bounded $\tau$ the corresponding bound is
+$O(r^{-1-a_I})$, with all spatial derivatives in the preceding
+sense. These imply \eqref{early}, using smaller $\eta$ if needed.
+\end{proof}
+
+\begin{lem}[Zero frequency at the event horizon]\label{static}
+A smooth stationary solution of \eqref{teuk} through $r_+$
+of growth $O(r^{1+\epsilon})$, $0<\epsilon<1$, vanishes.
+In the space $H_{(b)}^{k,-6}$ for $k\ge5$, the stationary kernel
+is exactly the span of
+\begin{equation}\label{basis}
+                  P_m(r)\sY_{2m}(\theta,\varphi),\quad |m|\le2 .
+\end{equation}
+\end{lem}
+\begin{proof}
+The stationary equation separates in the ingoing azimuth, which
+differs from the chosen azimuth only by a radial rotation.
+Writing a coefficient as $y(z)$ gives
+\begin{equation}\label{stat}
+ z(1+z)y''+(c_m-2z)y'-(\ell+2)(\ell-1)y=0 .
+\end{equation}
+The exponents at zero are $0$ and $2-2iam/d$.
+For $m\ne0$ the latter branch is excluded by regularity through
+two derivatives. The first branch is the terminating polynomial
+\[
+ {}_2F_1(-\ell-2,\ell-1;c_m;-z).
+\]
+Its top coefficient is nonzero. For $m=0$ the recurrence at
+orders zero and one forces the smooth solution to have vanishing
+constant and linear coefficients. The branch starting at $z^2$
+continues to a polynomial of degree $\ell+2$. Explicitly the
+recurrence for the coefficient $a_j$ is
+\[
+ (j+1)(j+c_m)a_{j+1}=(\ell+2-j)(j+\ell-1)a_j .
+\]
+The second independent solution in this resonant case contains
+a logarithm at order two and is excluded. Matching the two
+sides by the first two derivatives leaves no solution supported
+only on the inner side. This also follows from the regular
+singular solution basis. At infinity the regular mode grows
+like $r^{\ell+2}$. For weight $-6$ in the parenthesized
+convention the allowed growth is strictly below $r^{9/2}$
+for a monomial. Hence only $\ell=2$ is retained.
+The polynomial normalized to be monic in $r$ is \eqref{P4}.
+Evaluation at $z=0,-1$ gives the two endpoint values of
+Theorem~\ref{fixed}, including $P_0=\Delta^2$. This agrees
+with the stationary kernel calculation of
+\cite[Proposition 6.40]{Mi}.
+\end{proof}
+
+\begin{lem}[Time primitives]\label{primitive}
+For $\tau\ge1$ one has
+\begin{align}
+ |T^j B|&\lesssim r^{4+\epsilon}\tau^{-3-j+\epsilon}
+                                      &&(j\ge0),\label{near}\\
+ |T^j B|&\lesssim r^{1-j+\epsilon}
+                                      &&(j\le2,\ r\ge\tau).
+ \label{far}
+\end{align}
+\end{lem}
+\begin{proof}
+Integrate \eqref{F} in $\tau$ on compact spatial sets. The
+decaying primitive of order three is
+\[
+    B_{\rm dec}(\tau)=-\tfrac12\int_\tau^\infty
+                           (s-\tau)^2 F(s)\dd s .
+\]
+The difference $B-B_{\rm dec}$ is a polynomial of degree at most
+two in $\tau$ with smooth spatial coefficients. At $\tau=1$
+the values of $T^j B_{\rm dec}$ have growth at most
+$r^{1-j+\epsilon}$ for $j\le2$. Indeed use the second bound in
+\eqref{F} up to $s=r$ and the first thereafter, absorbing small
+losses. The same bounds for $T^j B$ at one follow from
+\eqref{early}. In particular all polynomial coefficients
+have growth $O(r^{1+\epsilon})$. On compact sets the equation
+applied to the decaying part tends to zero with spatial
+derivatives. Thus the polynomial solves the homogeneous equation
+exactly, and its top coefficient solves the stationary equation.
+Lemma~\ref{static} kills it. Repeat for the lower coefficients.
+This justifies all integrations from infinity without assuming
+a vanishing final charge. Now \eqref{near} follows by the first
+bound of \eqref{F}. For \eqref{far} split at $s=r$ as above.
+All differentiations at fixed $\tau$ are justified by the same
+integrable bounds.
+\end{proof}
+
+\section{Isolating the full angular leading term}\label{projection}
+A bound for each fixed harmonic separately would leave open
+concentration at increasing angular frequencies. We use one
+stationary estimate at a weight just past the first growing
+modes. Write $P^{\rm st}$ for $\Pa$ with all time derivatives
+set equal to zero in the $(\tau,r)$ coordinates of
+Section~\ref{mil}. Denote $H_{(b)}^{k,l}$ by $\mathcal B^{k,l}$
+in this section.
+
+\begin{lem}[Stationary estimate modulo the quadrupoles]\label{fred}
+For each sufficiently large integer $k$ there is a projection
+$\Pi$ onto \eqref{basis} such that
+\begin{equation}\label{fredest}
+ \|(1-\Pi)b\|_{\mathcal B^{k,-6}}
+       \lesssim \|P^{\rm st} b\|_{\mathcal B^{k-1,-6}}
+\end{equation}
+for $b$ in the first space for which the right side is finite.
+\end{lem}
+\begin{proof}
+First use the Fredholm estimate of
+\cite[Proposition 6.39]{Mi} at weight $-5$, which is inside
+the stated interval $(-11/2,-1/2)$. Its kernel is zero
+by the calculation in Lemma~\ref{static}. Thus
+\[
+         \|b\|_{\mathcal B^{k,-5}}
+             \lesssim\|P^{\rm st}b\|_{\mathcal B^{k-1,-5}}
+\]
+on that graph domain by the bounded inverse theorem on the
+range. We give the change of weight explicitly.
+
+At infinity in $\lambda=\log r$ the normal operator is
+\[
+           N=\partial_\lambda^2-3\partial_\lambda+\ob-4 .
+\]
+The difference from $P^{\rm st}$ is a differential operator
+through order two in cylinder derivatives with all coefficients
+$O(\ee^{-\lambda})$ including derivatives. Indeed
+$p'=a/\Delta$ costs order $-2$ in converting the azimuth at
+infinity. In weight $-6$ the conjugation is multiplication by
+$\ee^{-9\lambda/2}$. After Fourier transformation and spherical
+expansion the normal symbol is
+\[
+ (9/2+i\xi-\ell-2)(9/2+i\xi+\ell-1).
+\]
+Its modulus is bounded below by $c(1+\xi^2+\ell^2)$, since
+$\ell$ is integral. This proves the full cylinder estimate with
+two derivatives gained at that weight. Apply it to $\chi b$,
+where $\chi$ is a cutoff to the far end and $\chi b$ is extended
+by zero on the other side of the cylinder. Absorb the operator
+difference by taking the cutoff far enough out. Apply the
+weight $-5$ estimate on $(1-\chi)b$, whose support is now
+bounded. Combining gives
+\begin{equation}\label{glo}
+ \|b\|_{\mathcal B^{k,-6}}\lesssim
+ \|P^{\rm st}b\|_{\mathcal B^{k-1,-6}}+\|b\|_{H^k(K)}
+\end{equation}
+on a fixed compact annulus $K$ at large radius. The order-one
+commutators of the cutoffs account for the last term.
+The operator is elliptic on a slightly larger annulus $K'$,
+since the stationary Killing field is timelike there. Interior
+elliptic regularity bounds the last term by the first one
+plus $C\|b\|_{L^2(K')}$. All normal operator estimates hold
+distributionally by the Fourier formula, also for graph-domain
+inputs.
+
+Take for $\Pi$ the projection using an $L^2$ Gram matrix of
+the five functions on a fixed compact exterior annulus. If
+\eqref{fredest} fails take a sequence in its null space of
+unit $\mathcal B^{k,-6}$ norm whose images tend to zero.
+Rellich compactness on $K'$ and \eqref{glo} applied to differences
+give a strongly convergent subsequence. Its nonzero limit lies
+in the stationary kernel and has zero projection. This
+contradicts Lemma~\ref{static}.
+\end{proof}
+
+On the slices of constant $\tau$, \eqref{teuk} and the radial
+changes of coordinates give
+\[
+ P^{\rm st}B= L_1 TB+L_2 T^2B ,
+\]
+where $L_1$ is of spatial order at most one in cylinder derivatives
+with coefficients of order at most one in $r$, and $L_2$ is
+multiplication by a coefficient of order at most two. These
+upper bounds follow from $\Delta=O(r^2)$, $A=O(r^2)$, and
+bounded first and symbol higher derivatives of the time shift,
+with smooth coefficients in the compact region.
+For every fixed $k$, Lemma~\ref{primitive} gives
+\begin{equation}\label{residual}
+ \|P^{\rm st}B(\tau)\|_{\mathcal B^{k-1,-6}}
+                         \lesssim \tau^{-7/2+\epsilon}.
+\end{equation}
+Indeed on $r\le\tau$ the weighted integrands before squaring
+in log measure are bounded by
+\[
+ C\big(r^{1/2+\eta}\tau^{-4+\eta}
+        +r^{3/2+\eta}\tau^{-5+\eta}\big)
+\]
+with $\eta$ arbitrarily small. On $r>\tau$ use
+$Cr^{-7/2+\eta}$. Also $B(\tau)$ itself belongs to the
+domain in Lemma~\ref{fred} by \eqref{far}. Consequently, on
+compact radial intervals,
+\begin{equation}\label{approx}
+     B=\sum_{m=-2}^2 b_m(\tau)P_m(r)\sY_{2m}(\theta,\varphi)
+                              +O(\tau^{-7/2+\epsilon})
+\end{equation}
+with all fixed spatial derivatives by Sobolev embedding.
+The functions $b_m$ satisfy $|\partial_\tau^j b_m|\lesssim
+\tau^{-3-j+\epsilon}$ by their compact projection formula.
+Changing $\tau$ to $v$ in the coefficients on a compact region
+therefore costs $O(v^{-4+\epsilon})$. To differentiate the error
+in regular ingoing coordinates, the terms with positive time
+derivatives satisfy this same latter bound by \eqref{near}.
+The azimuth in \eqref{approx} already denotes the ingoing one.
+This argument controls the angular remainder before choosing
+any observation patch.
+
+\section{A conserved leading coefficient}\label{flux}
+For $r>r_+$ let
+\begin{align}
+ w_m(r)&=5\int_r^\infty \frac{\exp(2im p(s))}{\Delta(s)^3}\dd s,
+ & y&=[B(v,r,\cdot)]_{2m},\label{w}\\
+ J_m&=w_m\Delta y_r+
+     \big((2iam-2\Delta')w_m-\Delta w_m'\big)y
+                  +2Aw_m Ty.\label{J}
+\end{align}
+All projections in this section use $(\theta,\varphi)$.
+\begin{lem}[Flux identity]\label{identity}
+At fixed $v$, with $w=w_m$,
+\begin{align}
+ \partial_r J_m={}&(2(Aw)'+6rw)\,Ty\notag\\
+ &-w\left[(-4ia\cos\theta+2a\partial_\varphi)TB
+              +a^2\sin^2\theta\,T^2 B\right]_{2m} .\label{fluxeq}
+\end{align}
+Both $w$ and $2(Aw)'+6rw$ are $O(r^{-5})$ at infinity.
+For the monic stationary mode $y=P_m$ the flux is exactly $5$.
+\end{lem}
+\begin{proof}
+We have $\Delta w''+(3\Delta'-2iam)w'=0$.
+Thus the derivative of the coefficient multiplying $y$
+in \eqref{J} is $-4w$. Differentiate \eqref{J} and use
+\eqref{teuk} projected onto the quadrupole. This gives
+\eqref{fluxeq} without discarding any of the angular couplings.
+Since $w=r^{-5}+O(r^{-6})$, $w'=-5r^{-6}+O(r^{-7})$,
+the two terms of order $r^{-4}$ in $2(Aw)'+6rw$ cancel.
+For $P_m$ the flux is constant and equals $4+1$ at infinity
+by the monic normalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+Fix a large $r_c$ in the region where the initial surface is
+$t=0$. For large $v$ let $r_v$ be the unique exterior solution
+of $x(r_v)=v$. Integrate \eqref{fluxeq} at fixed $v$ from
+$r_c$ to $r_v$. On $r\le v/4$ in that interval
+$\tau=v-2x+O(1)\gtrsim v$, so \eqref{near} bounds the absolute
+integral there by
+\[
+      C v^{-4+\eta}\int_{r_c}^{v/4}r^{-1+\eta}\dd r .
+\]
+On the rest $r\asymp v$. The bounds \eqref{early}, \eqref{far}
+and \eqref{near} (if $\tau>r$) give $|TB|+|T^2B|\lesssim
+v^\eta$ including angular derivatives. Thus
+\begin{equation}\label{almost}
+                  J_m(v,r_c)=J_m(v,r_v)+O(v^{-4+\epsilon}) .
+\end{equation}
+At the initial end of this integral the azimuth correction
+$p(r_v)$ is $O(v^{-1})$, and
+\[
+ B_r|_{v,\varphi}
+   =B_r|_{t,\phi}-(A/\Delta)TB-(a/\Delta)\partial_\phi B
+   = f+Df-g+O(1/r_v).
+\]
+In the last expression evaluate the profiles at $\log r_v$ and
+the ingoing angles. The three terms in \eqref{J}, divided by
+$r_v^{-3}$, give the projections of $f+Df-g$, $f$, and $2g$
+respectively up to $O(1/r_v)$. Hence
+\[
+ J_m(v,r_v)=v^{-3}\Xi_m(\log v)+O(v^{-4}\log v)
+\]
+since $r_v=v+O(\log v)$. At $r_c$ insert \eqref{approx} and
+use Lemma~\ref{identity} and $TB=O(v^{-4+\epsilon})$ there.
+This gives $J_m(v,r_c)=5b_m(v)+O(v^{-7/2+\epsilon})$,
+which proves \eqref{asym}. Arbitrary fixed compact exterior
+intervals are allowed in \eqref{approx}.
+\end{proof}
+
+\begin{cor}[Order of the event-horizon tail]\label{q5}
+For data with \eqref{signal},
+\[
+     \int^\infty v^5\sum_{1\le|m|\le2}|[B|_{r_+}]_{2m}|^2\dv
+                             =\infty ,
+ \qquad
+     \int^\infty v^{5-\eta}\|B|_{r_+}\|_{L^2(\Sph)}^2\dv
+                       <\infty\quad(\eta>0).
+\]
+\end{cor}
+\begin{proof}
+The error is square integrable with the critical weight.
+The coefficient vector has bounded log derivative, so a
+positive limsup gives infinitely many disjoint intervals of
+a fixed positive log length with a uniform positive lower bound.
+Use $P_m(r_+)\ne0$ for $m\ne0$ and $\dv/v=\dd\log v$.
+\end{proof}
+
+\section{An interior estimate with a moving cut}\label{red}
+Set $q=-r$ in this section, $D_0=-\Delta>0$ in the black hole,
+and let $D_0'=\partial_q D_0=2(r-M)$.
+The two functions
+\[
+                 Z=v-r,\qquad Z_o=-u-r=2x-v-r
+\]
+are future temporal in the black hole. In fact each has
+inverse metric square $-1-2Mr/\rho^2$, and both increase along
+the future timelike direction normal to the decreasing $r$
+slices. This second cut allows us to omit all estimates at
+the other branch of the Cauchy horizon.
+
+Take $r_b$ just below $r_+$ so that \eqref{asym} holds on a
+neighborhood. In $r_-<r\le r_b$, subtract the explicit leading
+sum in \eqref{asym}, still with $P_m(r)$, and call the difference
+$W$. We only work for $Z\ge Z_0$ large. The stationarity of the
+radial polynomials and the bounded derivatives of $\Xi_m$ imply
+\begin{align}
+ -\Pa W&=F_1,\qquad |F_1|\lesssim v^{-4},\label{source}\\
+ |W|+|W_r|+|TW|+|\nabla_{\Sph} W|&\lesssim v^{-7/2+\epsilon}
+                                      \qquad(r=r_b).\label{base}
+\end{align}
+All angular derivatives here can use the smooth spin connection
+and its norms. We give a direct estimate at the inner zero of
+$\Delta$. The favorable sign for the $+2$ field is the one used
+by Sbierski \cite[Section 4.3]{Sb}. We include the argument to
+identify the boundary terms and the needed weights.
+
+\begin{lem}[Weighted remainder]\label{inter}
+For fixed finite $C_0$ one has
+\begin{equation}\label{wr}
+ \int_{\substack{r_-<r<r_b,\ Z\ge Z_0\\ Z_o\le C_0}}
+           v^5|W_r|^2\dd r\,\dv\,\dd\omega <\infty .
+\end{equation}
+\end{lem}
+\begin{proof}
+Use $q,v,\theta,\varphi$ as coordinates and $\gamma=-\rho^2
+g_{\rm Kerr}^{-1}$. Thus $\gamma$ has one positive direction and
+\[
+ \gamma^{qq}=D_0,\quad \gamma^{qv}=A,\quad
+ \gamma^{q\varphi}=a,\qquad
+ \gamma^{AB}\zeta_A\zeta_B=
+       -\zeta_\theta^2-
+       (\zeta_\varphi/\sin\theta+a\sin\theta\,\zeta_v)^2
+\]
+where $A,B$ here index the three tangential variables.
+Use the spin connection $\nabla$ on the angular line bundle
+(ordinary differentiation along $q,v$) and divergence in
+$\dd q\,\dv\,\dd\omega$. The equation can be written
+\begin{equation}\label{div}
+ -\Pa W=\operatorname{div}(\gamma\nabla W)-2D_0' W_q+L W ,
+\end{equation}
+where in a smooth frame $L$ has bounded coefficients, of
+order at most one and tangential, apart from a possible
+purely imaginary bounded coefficient multiplying $W_q$.
+Indeed the real radial first derivative coefficient of
+$-\Pa$ is $-D_0'$, compared to $D_0'$ in divergence form.
+Replacing $\partial_\varphi$ by the unitary derivative in the
+cross term can introduce only the stated imaginary coefficient.
+One may equally work on a finite angular cover with a smooth
+unitary frame on each patch. The lift of the rotational field
+is smooth, and the polar term in $\ob$ is precisely the covariant
+angular Laplacian plus a constant.
+
+Write $V=T+(a/A)\partial_\varphi$, $X=\partial_q+\lambda V$.
+For a small fixed $\lambda>0$, $X$ is uniformly future timelike
+on $[r_-,r_b]$. Indeed $\partial_q$ is future null and its
+metric product with $V$ is $-\rho^2/A$. Use
+\begin{align}
+ J^\mu={}&\Re\big(\gamma^{\mu\nu}\nabla_\nu W
+                             \overline{\nabla_X W}\big)
+  -\tfrac12 X^\mu\gamma^{\nu\iota}
+              \Re(\nabla_\nu W\overline{\nabla_\iota W})
+  +\tfrac12 X^\mu |W|^2.\label{stress}
+\end{align}
+It has nonnegative flux on the future spacelike cuts, by
+the elementary Lorentzian energy inequality in an orthonormal
+frame. In particular, putting
+$E=|TW|^2+|\nabla_{\Sph}W|^2+|W|^2$, one has uniformly
+\begin{equation}\label{coer}
+ J^q\asymp D_0 |W_q|^2+E .
+\end{equation}
+Indeed expansion gives
+\begin{align*}
+ 2J^q={}&D_0|W_q|^2
+    +2\lambda D_0\Re(W_q\overline{\nabla_V W})
+    +2\lambda A|\nabla_V W|^2+|W|^2\\
+   &+|\nabla_\theta W|^2+
+              |\csc\theta\,\nabla_\varphi W+a\sin\theta\,TW|^2 .
+\end{align*}
+Absorb the cross term for small $\lambda$. The two combinations
+of temporal and azimuthal derivatives have determinant
+$1-a^2\sin^2\theta/A=\rho^2/A$ relative to the orthonormal
+angular direction and the time derivative.
+
+Multiplication of \eqref{div} by $\overline{\nabla_X W}$
+and taking real parts gives
+\begin{equation}\label{bulk}
+ \operatorname{div}J-\tfrac32D_0'|W_q|^2
+   =\Re(F_1\overline{\nabla_X W})+\mathcal E,\qquad
+ |\mathcal E|\le C(E+|W_q|\sqrt E).
+\end{equation}
+For the pure radial square the differentiated principal
+coefficient contributes $D_0'/2$, while the real drift in
+\eqref{div} contributes $-2D_0'$. There is no additional
+radial square since $X^q=1$ and $\operatorname{div}X=0$.
+Commutators of the smooth bundle derivatives have order zero.
+The purely imaginary coefficient in \eqref{div} contributes
+only to the mixed bound. These facts also verify \eqref{bulk}
+in frames regular at the poles.
+
+Use $v^5 J$ instead. The extra error is at most
+$C v^4(|W_q|^2+E)$. Near $r_-$ one has $D_0'\le-c<0$.
+Take $Z_0$ large, then use Young's inequality on the mixed
+terms. On the remaining compact radial interval $D_0$ is
+bounded below. Thus throughout the region, for constants
+independent of the right-hand cuts,
+\begin{equation}\label{bulk2}
+   \operatorname{div}(v^5 J)+c_1 v^5 |W_q|^2
+                 \le C v^5(J^q+|F_1|^2),\qquad c_1>0 .
+\end{equation}
+Integrate down to any $r_1>r_-$ with $Z_0\le Z\le Z_1$ and
+$Z_o\le C_0$. The two upper spacelike cuts give nonnegative
+outward flux. At $Z=Z_0$ one has $Z_o=2x-2r-Z_0$, tending to
+$+\infty$ as $r\downarrow r_-$. Hence the part of this cut
+in the region stays compactly in the smooth interior. Its flux
+is bounded independently of $Z_1,r_1$. The initial $r_b$
+flux is bounded by \eqref{base} for $\epsilon<1/2$.
+The weighted square of \eqref{source} is integrable. Apply
+Gronwall in $q$ on the finite interval to the integrals of
+$v^5J^q$ on the truncated slices. This bounds the bulk term
+uniformly, and exhaustion gives \eqref{wr}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{inside}]
+Choose $C_0$ larger than all the values of $-u-r$ in question.
+At fixed $v,\omega$ the quantities $Z$ and $Z_o$ increase as
+$r$ decreases. Thus for large $v$ the segment down from $r_b$
+to any $r(u,v)$ stays in the domain of \eqref{wr}.
+The fundamental theorem of calculus gives
+\[
+ \sup_{u\in I}|W(v,r(u,v),\omega)|^2
+  \le 2|W(v,r_b,\omega)|^2+
+           2(r_b-r_-)\int_{\text{allowed }r}|W_r(v,r,\omega)|^2
+                         \dd r .
+\]
+Use \eqref{base} and \eqref{wr}. Uniformly for bounded $u$,
+\begin{equation}\label{delta}
+  r-r_-\asymp|\Delta|\asymp\ee^{-\kappa v},\qquad
+     \kappa=\frac{d}{2A(r_-)}>0 ,
+\end{equation}
+by the logarithm in $x$. Replacing $P_m(r)$ by $P_m(r_-)$
+therefore costs an exponentially small error. Integration in
+the angles is unchanged under the rotation to outgoing azimuth
+for each fixed $(u,v)$. This proves the conclusion.
+\end{proof}
+
+\section{From an arbitrary exit to a positive set of angles}\label{exit}
+In this section the background is the \emph{smooth} Kerr
+development on its globally hyperbolic block. Its proposed
+extension has only the regularity in Theorem~\ref{lin}.
+Let $\Sigma$ denote the complete two-ended bridge. Timelike
+unit geodesics are parametrized by the restriction of their
+momentum covector to $\Sigma$, with canonical measure
+$\dd\lambda$ on $T^*\Sigma$.
+
+\begin{lem}[Bounded changes of frame on part of every late slice]\label{frame}
+In any neighborhood of a smooth future timelike exit one can
+choose a relatively compact target chart, a compact subregion
+$K$ of it, one of the two Kerr branches and a compact outgoing
+coordinate box with $u$ in a bounded interval $I$ and angles
+in a disk $D$ away from the axis. On this branch, for some
+$C,c>0$ and every sufficiently large $v$,
+\begin{equation}\label{fraction}
+ \left|\left\{(u,\omega_o)\in I\times D:
+       j(q)\in K,\quad |dj(q)|\le C\right\}\right|\ \ge c ,
+ \qquad q=(u,r(u,v),\omega_o).
+\end{equation}
+The norm is from the regular outgoing coordinates to the chosen
+target chart. The measure is $\dd u\,\dd\omega_o$.
+\end{lem}
+\begin{proof}
+\hyp{Timelike geodesics from the exit.}
+We use the positive-measure exit argument of
+\cite[Proposition 3.4]{Kerr}, or the phase identity in
+\cite[Section on exact phase flux]{sel}. We recall the latter
+argument to indicate precisely what is required of the target.
+On a first-exit chart below a Lipschitz graph $t'=f_*(y)$ the
+pulled-back target metric $G$ is smooth in the open subgraph,
+uniformly close to Minkowski, with $\partial G\in L^2$.
+The subgraph lies to the future of the initial surface. Approach
+to its interior roof escapes compact subsets of the development.
+This chart follows from the timelike-curve first-exit construction
+\cite[Lemmas 3.1--3.2]{Kerr}, which uses global hyperbolicity on
+the original side. It only needs a local time orientation, chosen
+at the given curve.
+
+Write the future unit covector in this chart as $(-H,p)$,
+$A_1=\dot t'>0$, $V_1=\partial_pH$, $F_2=-\partial_y H$.
+Then $\dot y=A_1 V_1$, $\dot p=A_1 F_2$, and
+$\dd\lambda\,\dd s=A_1^{-1}\dd t'\,\dd y\,\dd p$ for proper
+time $s$ by Hamiltonian volume preservation. For a smooth
+nonnegative phase test $w$ compactly supported inside the chart
+and a compact momentum range, extend its restriction to the
+subgraph by zero off the strip. It is smooth on the original
+side by escape. Its affine derivative is integrable in these
+variables since $|F_2|\lesssim|\partial G|$ on that range.
+Integrating from the initial section to full lifetime and using
+Fubini gives the integral of terminal values. Integration in
+chart variables gives the same integral as
+\[
+ \int w(f_*(y),y,p)
+       (1-D f_*(y)\cdot V_1(f_*(y),y,p))\dd y\,\dd p .
+\]
+Indeed the vector $(1,\partial_p H,-\partial_y H)$ has zero
+divergence on each truncated subgraph and its normal component
+on the roof has the indicated continuous metric limit at
+almost every $y$. Choose small velocities and nontrivial roof
+support so the integral is positive. Almost every geodesic
+with positive terminal value stays finally in a compact chart
+and momentum range. It has finite lifetime by the lower bound
+on $\dot t'$, and has a limit on the roof since its speed is
+bounded and it cannot end in a compact interior phase set.
+This gives a positive-measure family with uniformly bounded
+target velocities. In particular this reasoning does not solve
+a geodesic equation in the weak metric across the boundary.
+
+\hyp{Finite-time behavior on Kerr.}
+For clarity we give the classification used here. Exclude
+seeds on the bifurcation sphere and the two zero sets
+$P(r_\pm)=0$, where
+\[
+     E=-g(\partial_t,\dot q),\quad L=g(\partial_\phi,\dot q),
+                  \qquad P(r)=A E-a L .
+\]
+They have zero section measure. At each base point away from
+the bifurcation sphere the equations on the velocities are
+nontrivial linear functionals restricted to the timelike
+unit hyperboloid. Carter's first integrals \cite{Carter} give
+with a constant $\mathcal K$
+\begin{align*}
+ \rho^4\dot r^2&=P(r)^2-\Delta(r^2+\mathcal K),\\
+ \rho^4\dot\theta^2&=\mathcal K-
+               (L\csc\theta-a E\sin\theta)^2-a^2\cos^2\theta,\\
+ \rho^2\dot t&=A P/\Delta+a(L-aE\sin^2\theta),\\
+ \rho^2\dot\phi&=a P/\Delta+L\csc^2\theta-a E .
+\end{align*}
+These follow also by separating the unit mass Hamiltonian.
+The radial speed stays bounded, so a finite lifetime has finite
+limiting radius. Away from a horizon the velocities are bounded
+in regular angular charts by the second identity, and a finite
+interior end would be continuable. At $r_+$ a nonzero $P$
+makes the radial speed nonzero and the appropriate regular
+coordinates have bounded velocity since
+$P\pm\rho^2\dot r=O(\Delta)$ for one choice of sign. The
+future crossing from the exterior belongs to the bridge
+development. In the black hole $r$ decreases and at $r_-$
+the same cancellation gives a transverse end on exactly one
+regular branch. The limit includes a finite momentum there by
+smooth geodesic continuation in the local Kerr extension.
+Polar coordinates in these expressions can be replaced by
+regular sphere charts since the potentially singular tangential
+speed is bounded in the round norm. Hits on the axis have
+zero section measure by transversality of the section and
+smooth phase flow. On the other branch take the analogous
+outgoing coordinates adapted to the other end, interchanging
+the two sides by the Kerr bridge reflection.
+
+Restrict the positive-measure family to one branch and, by
+countable exhaustion, to common compact ranges of outgoing
+position and velocity on a terminal segment, with $-\dot r$
+bounded away from zero and with target position and velocity in
+the preceding compact ranges. The changes of frame are uniformly
+bounded at those events. In fact a Lorentz isometry sending a
+unit timelike vector in one compact range into another such
+range is bounded, by using its orthogonal complement, which
+is positive definite with uniform constants in these ranges.
+This also bounds the inverse. We can and do choose a compact
+positive-measure set of these initial seeds.
+
+\hyp{Section measure at late times.}
+Each such geodesic hits every sufficiently late level $v$
+once in the indicated final segment since
+$\dot v=\dot u+(2A/\Delta)\dot r>0$ there. Make the threshold
+common by further restriction. The phase flux through this
+section is bounded above by a constant times
+$\dd u\,\dd\omega_o\,\dd^3 p_o$ for bounded regular outgoing
+momenta $p_o$, with constant independent of $v$. To see this,
+use smooth momentum coordinates on the unit shell over the
+outgoing box, in which invariant seven-volume has bounded
+density against $\dd r\,\dd u\,\dd\omega_o\,\dd^3p_o$.
+Contraction with the geodesic field on the graph $r=r(u,v)$
+at fixed $v$ contributes the factor
+\[
+      |\dot r-\partial_u r\,\dot u|,\qquad
+                       \partial_u r=-\Delta/(2A).
+\]
+This is bounded and the hit is transverse. No spacelike
+assumption on a level of $v$ is needed. The resulting section
+measure is exactly the transported initial measure by flow
+invariance, locally by the flow-box formula and globally by
+injectivity on the selected hits. Integrating over the compact
+momentum range proves \eqref{fraction}.
+\end{proof}
+
+\section{A first variation cannot have a square-integrable connection}\label{obstruction}
+We prove Theorem~\ref{lin}. Use the branch supplied by
+Lemma~\ref{frame}, changing which end is called right if
+necessary. Enlarge the compact interval and angular disk
+slightly for smooth cutoffs, still in regular coordinates.
+Let
+\begin{equation}\label{mode}
+ H(v,\omega)=\tfrac15\sum_{1\le|m|\le2}
+       P_m(r_-)\Xi_m(\log v)\sY_{2m}(\omega).
+\end{equation}
+By \eqref{signal}, bounded profile derivatives and the nonzero
+multipliers, there are arbitrarily late intervals
+$[V,(1+\delta)V]$ of a fixed relative length with the Euclidean
+coefficient norm of $H$ bounded above and below by positive
+constants. On any of their $v$ levels and any subset $E$ of
+$I\times D$ of measure at least the $c$ in \eqref{fraction},
+\begin{equation}\label{gram}
+ \int_E|H(v,\theta,\varphi_o+2p(r(u,v)))|^2
+                            \dd u\,\dd\omega_o\ge c_2>0 .
+\end{equation}
+Indeed the angular rotation at each $u$ preserves spherical
+measure. On the whole sphere the measure of the sublevel
+$\{|H|\le b\}$ tends to zero uniformly as $b\downarrow0$.
+Otherwise compactness of the coefficient set and uniform
+convergence give a nonzero real analytic spin harmonic
+combination vanishing on a set of positive measure, which is
+impossible in a local analytic frame. Integrate the sublevel
+bound over the finite $u$ interval.
+
+In outgoing variables write
+$B=v^{-3}H(v,\theta,\varphi_o+2p)+W_1$.
+By Theorem~\ref{inside} the integral of $v^5|W_1|^2$ on these
+intervals and the enlarged position box tends to zero.
+Selecting a unit subinterval by averaging over disjoint unit
+intervals gives $v_i\to\infty$ with \eqref{gram} valid for
+$v_i\le v\le v_i+1$ and
+\begin{equation}\label{little}
+ \int_{v_i}^{v_i+1}\int |W_1|^2\dd u\,\dd\omega_o\,\dv
+                                      =o(v_i^{-6}).
+\end{equation}
+
+Suppose the pushed-forward variation $C$ in the theorem is
+square integrable up to this exit. Write $\tilde h=h+\calL_Y g$
+for the chosen gauge, $g=g_{\rm Kerr}$. In a regular outgoing
+frame the Kinnersley component is a linear combination of
+$\nabla C$ with smooth bounded coefficients and derivatives.
+Indeed the linearized curvature with one index raised is the
+antisymmetrized covariant derivative of $C$. Lowering the
+index adds a term $\tilde h\cdot R(g)$. Its contraction in the
+extreme component vanishes. In a principal frame on Kerr any
+replacement of just one of the four arguments of
+$R(l,m,l,m)$ gives zero by type D and Ricci flatness.
+For the same reason derivatives of the tetrad do not enter and
+the component is gauge invariant, as also explained in
+\cite[Section 2.3.1]{Sb}. Here $l=\partial_r|_{u,\varphi_o}$
+and the Kinnersley $m$ are smooth on the enlarged box up to
+the inner horizon. In particular this component is
+$\alpha=\Delta^{-2}B$ in a common regular angular trivialization.
+No derivative of the gauge vector field needs a boundary bound.
+
+Let $\xi$ be a target chart cutoff equal to one on $K$ and
+$\eta$ a smooth cutoff of the squared Euclidean matrix norm of
+$dj$, equal to one for $|dj|\le C_*$ from \eqref{fraction},
+zero for $|dj|\ge 2C_*$. Let $b_0(u,\omega_o)$ be a box cutoff
+equal to one on $I\times D$, and $b_1$ a nonnegative smooth
+bump in $(0,1)$ with positive integral. All cutoffs are
+nonnegative. Test $\alpha$ with
+\begin{equation}\label{test}
+ \varphi_i=b_0\, b_1(v-v_i)\,
+       \xi(j)\eta(|dj|^2)
+         \overline{H(v,\theta,\varphi_o+2p(r))}.
+\end{equation}
+The product vanishes off the target chart. These are smooth
+tests compactly supported strictly inside the Kerr block for
+each $i$. On the support of the cutoff and its derivatives
+the two metric matrices are uniformly nondegenerate, hence
+$|\det dj|$ is bounded above and below by positive constants.
+The inverse matrix is therefore bounded wherever $|dj|\le2C_*$.
+In particular the original $C$ is square integrable with
+uniform bound on the union of these test supports, by the
+tensor law, change of volume and injectivity. The Christoffels
+$\Gamma_e$ of the target in this chart belong to $L^2$,
+and on the interior isometry one has
+\[
+          \partial^2 j=dj\,\Gamma(g)
+                      -\Gamma_e(j)(dj,dj).
+\]
+It follows that the derivative of the two target-dependent
+factors costs at most $C'(1+|\Gamma_e|\circ j)$ on the
+truncated set, uniformly square integrable there. The other
+derivatives cost $O(\ee^{\kappa v_i})$ since
+$\partial_r v=2A/\Delta$ and $p'=a/\Delta$.
+The coordinate volume of the support is
+$O(\ee^{-\kappa v_i})$ by \eqref{delta}. Thus
+\begin{equation}\label{upper}
+ \left|\int\alpha\varphi_i\,\dd u\,\dd r\,\dd\omega_o\right|
+      \lesssim\|\varphi_i\|_{H^1}
+                            \lesssim 1+\ee^{\kappa v_i/2}.
+\end{equation}
+The first inequality integrates $\nabla C$ once by parts
+in smooth outgoing coordinates. All uses of target derivatives
+are on the original side and concern only first derivatives
+of the metric.
+
+On the other hand $|\dd r/\dv|=|\Delta|/(2A)$ at fixed $u$.
+The real part of the leading integral in \eqref{upper} is
+at least $c_3\ee^{\kappa v_i}v_i^{-3}$ by
+\eqref{fraction} and \eqref{gram}. The error has size
+$o(\ee^{\kappa v_i}v_i^{-3})$ by \eqref{little} and
+Cauchy--Schwarz. This contradicts \eqref{upper}.
+A bounded $W^{1,2}$ perturbation in the target chart would
+have square-integrable connection variation there by the
+usual metric variation formula, since $\Gamma_e\in L^2$.
+The argument is local at the specified exit. In the regular
+outgoing Kerr chart itself it works on any open part of the
+branch by taking the frame cutoffs identically one on a smaller
+box. This proves Theorem~\ref{lin}.\qedend
+
+\section{Linearized vacuum data}\label{linear}
+Let $(\bar h,\bar K)$ be the Kerr bridge data, using asymptotically
+Cartesian coordinates associated with the Boyer--Lindquist radius
+and angles at each end. Let $\mathcal V$ consist of the smooth real
+pairs $(H,L)$ solving the linearized Hamiltonian and momentum
+constraints there, with symbol orders $-1$ and $-2$ respectively.
+We use $K(X,Y)=-g(\nabla_X n,Y)$. Give $\mathcal V$ the topology
+of uniform weighted seminorms on differences at every derivative
+order, together with smooth convergence on compact sets.
+In particular we allow leading terms that fail to converge.
+Changing all signs of second forms if using the reverse convention
+gives the same statements.
+
+These data evolve to smooth solutions of the linearized Einstein
+equations on the bridge block. One construction fixes linearized
+wave gauge, specifies the induced metric and second form and
+uses the four gauge conditions for the remaining initial time
+derivatives. The reduced operator is normally hyperbolic.
+The gauge covector solves the homogeneous vector wave equation
+by the linearized contracted Bianchi identity. Its initial
+normal derivative vanishes by the linearized constraints.
+This gives the assertion by the Cauchy theorem for linear waves
+\cite{BGP}, using localization and finite propagation for data
+without compact support. In particular no nonlinear integrability
+of the linearized data is needed for this construction.
+
+\subsection{The leading curvature projection}
+We give the link to actual Cauchy data, including the two
+initial time levels in \eqref{data}. At the flat limit let $X_A$
+be a real axial vector harmonic of degree two,
+$G_{AB}=\nabla_{(A}X_{B)}$. Take a real orthonormal basis for
+the five $X$'s. Write $h_1,h_2,k_1$ for the scalar coefficients of
+$H_{rA},H_{AB},L_{rA}$ along $X,G,X$ respectively by round
+orthogonal projection. Put
+\begin{equation}\label{UW}
+ U=-2r k_1,\qquad W=-4(h_1-\tfrac12\partial_r h_2+h_2/r),
+ \qquad C=(D^2-1)W+D(D^2-4)U .
+\end{equation}
+These are five real components. The scalar complex spin field
+associated to a real trace-free tensor $S$ on the round sphere
+is $S(m_0,m_0)$, where $m_0=(e_\theta+i e_\phi)/\sqrt2$ in the
+orthonormal round frame. Its quadrupole coefficients are a real
+linear isomorphism of the electric and axial quadrupoles together
+onto $\mathbb C^5$. Indeed the trace-free Hessian of a real
+scalar harmonic and its quarter-turn give the two real
+polarizations. Contraction with $m_0$ twice sends them to the
+corresponding spin harmonic and its imaginary multiple, with a
+common real nonzero normalization up to convention. Alternatively,
+this follows by applying the two spin-raising derivatives and
+using $\ell=2$. In particular the pair of indices $m,-m$,
+$m=1$ or $2$, detects both real polarizations on the corresponding
+real sine and cosine spaces. An electric contribution cannot cancel
+both coefficients of a nonzero axial contribution on that pair.
+
+\begin{lem}[Initial signal]\label{initial}
+For $(H,L)\in\mathcal V$ the field $B$ satisfies \eqref{data}.
+The axial part of its five $\Xi_m$'s is the image of the five
+$C$'s of \eqref{UW} under a fixed nonzero normalization of the
+preceding spin identification, up to $o(1)$ at the end.
+\end{lem}
+\begin{proof}
+First take a linearized vacuum solution on flat space on
+a spacetime annulus. In the odd quadrupole gauge $h_2=0$
+the orbit components $h_0,h_1$ are
+\[
+       h_0=-\tfrac14\partial_r(r\Psi),\qquad
+       h_1=-\tfrac r4\partial_t\Psi,\qquad
+       \partial_t^2\Psi=\partial_r^2\Psi-6\Psi/r^2.
+\]
+This is the flat case of the Cunningham--Price--Moncrief
+reconstruction \cite{MP,AX}. It follows directly by writing
+$\mathcal F_{ab}=\partial_a(h_b/r^2)-\partial_b(h_a/r^2)$,
+$\Psi=r^3\mathcal F_{tr}$ and
+$\nabla_b(r^4\mathcal F^{ba})=4h^a$ in the two-dimensional
+orbit metric. The invariant initial values are $\Psi=U$,
+$r\partial_t\Psi=W$ by the second form and the change to this
+gauge. For the outgoing vector $\partial_t+\partial_r$,
+the mixed metric coefficient is $S=h_0+h_1$ and the angular
+correction is $-S X^\sharp/r^2$. Its null second form is
+$r\sigma-SG$, where $\sigma$ is the round metric.
+In the linear Riccati equation the change of angular transport
+of the round term cancels the mixed square term. This gives
+the tidal tensor $(\partial_t+\partial_r)S\,G$ in covariant
+angular components. Thus the coefficient of $-2G$ in $r^3$
+times the tidal tensor in unit screens is
+\[
+ f_{\rm ax}=\tfrac14((D^2-3)U+D W).
+\]
+Here $r^3$ is precisely the flat normalization $B/r$.
+Since $r TU=W$, $r TW=(D^2-D-6)U$ on this solution and
+$r D r^{-1}=D-1$, the corresponding coefficient of $TB$
+is
+\[
+ g_{\rm ax}=\tfrac14\left(((D-1)^2-3)W
+                     +(D-1)(D^2-D-6)U\right).
+\]
+Consequently $(D+2)f_{\rm ax}+g_{\rm ax}=C/2$.
+The calculations use the real tensor before complex contraction.
+The flat background preserves the two parities and the spherical
+modes, so other components do not enter this axial projection.
+
+To pass to Kerr, rescale a fixed spacetime annulus around each
+large initial radius $R$ by $(t,x)=R(t',x')$, divide the pulled-back
+background metric by $R^2$ and multiply the rescaled perturbation
+by $R$. The background converges smoothly to Minkowski there.
+The rescaled perturbation has uniformly bounded initial jets
+at each finite order by the symbol assumptions, taking the
+wave-gauge choice just described. The normalized principal
+vectors converge in regular angular frames to
+$\partial_{t'}+\partial_{r'}$ and $m_0$ in unit screens.
+The rescaled linearized curvature and its rescaled first time
+derivative give exactly the orders $r^{-3},r^{-4}$ in the
+original unit frame. This proves the bounded symbol assertions
+for $f,g$. On every sequence of radii a subsequence of the
+rescaled data converges smoothly on smaller annuli. The
+linear equations converge to the flat linearized vacuum system
+there, so all initial jets converge to the flat ones. This uses
+only finite-order differentiation of the reduced equations
+on the initial slice. Since $\Delta^2/r^4\to1$ with its
+normalized derivatives, the preceding identity applies to
+every subsequential limit. This proves the $o(1)$ error and
+also the same statement after any fixed number of log derivatives.
+\end{proof}
+
+\subsection{A support-preserving linearized correction}
+We recall the specific feature of the conic inverse needed
+below. Let $P_{\rm flat}$ be the flat linear constraint map on
+Cartesian symmetric tensors,
+\[
+ P_{\rm flat}(H,L)=(\partial_i\partial_j\bar H_{ij},
+                   \partial_j\bar L_{ij}),\qquad
+                 \bar H=H-\delta\tr H ,
+\]
+and similarly for $L$. In rescaled variables $y=x/R$ use
+the perturbation components
+$H(x)=R^{-1}H_*(y)$, $L(x)=R^{-2}L_*(y)$. After multiplication
+by $R^3$ the Kerr linear constraint map has the form
+\begin{equation}\label{linop}
+              P_R=P_{\rm flat}+E_R .
+\end{equation}
+Use annular $C^{m+2,\beta},C^{m+1,\beta}$ norms with respective
+weights $1,2$ on the pair and annular $C^{m,\beta}$ with
+weight $4$ on both sources, $m\ge3$, $0<\beta<1$.
+These are the supremum of the ordinary norms rescaled to the
+unit annulus and multiplied by the corresponding power of
+the annular radius. Require vanishing inside the unit ball.
+The map $E_R$ has operator norm $O(1/R)$ in these spaces.
+Each highest derivative coefficient in the difference gains
+a background metric perturbation of order $R^{-1}|y|^{-1}$,
+and lower terms have the appropriate derivatives of the
+background or its second form. This proves the bound by the
+product estimates on annuli.
+
+There is a support-preserving right inverse $T_c$ of
+$P_{\rm flat}$ bounded from the source space to the pair space.
+For the construction \cite{MOT,AX}, partition each source into
+finitely many angular cones of full angle below $\pi/2$.
+For each cone use a smooth angular $\kappa$ of integral one
+supported inside it. Convolve respectively with
+\[
+   \frac{\hat z_i\hat z_j}{|z|}\kappa(\hat z),
+   \qquad
+   \frac{\hat z_i\hat z_j}{|z|^2}
+               (3\hat z_l\kappa-(\nabla_{\Sph}\kappa)_l)
+\]
+and invert trace reversal. The double and single divergences
+give the required point masses. Addition within a cone can
+only increase the radius. The local H\"older estimates follow
+from the zero-mean singular kernels of the top derivatives,
+and the separated annuli are summed using source weight four.
+For details of these bounds and dependence under rotations and
+dilations see \cite[Section 3]{End}. If $S$ is a smooth full
+symbol seed supported outside the unit ball with
+$P_{\rm flat}S$ of weight four, set
+\begin{equation}\label{correction}
+        S_{\rm new}=S+T_c b,\qquad
+        b=-(1+E_R T_c)^{-1}P_R S .
+\end{equation}
+For large $R$ this is well-defined by the operator norm bound
+at the base order. The result solves $P_R S_{\rm new}=0$
+and keeps all symbol orders. For the latter, conjugate the
+equation for $b$ by small rotations and dilations on the fixed
+exterior of the half-unit ball. The kernels and coefficients
+vary smoothly in the same operator bounds. By uniqueness
+the pullbacks of $b$ agree with this smooth solution orbit,
+and the generating fields span all rescaled derivatives.
+This does not require smallness at infinitely many orders.
+
+Crucially, in $T_c b$ the terms of homogeneity $-1,-2$
+have zero projections on all three slots of \eqref{UW}.
+For a kernel $J$ above of degree $-p$, its convolution against
+one partitioned source has the form
+\[
+                J(y)\int b+O(|y|^{-p-1}\log |y|),
+\]
+also with normalized derivatives. On $|z|\le|y|/2$ subtract
+$J(y)$ and use the truncated first absolute moment of $b$,
+which is $O(\log|y|)$. The complement has the stated bound
+by the source order and local integrability. On the comparable
+annulus one moves derivatives to the localized source.
+Each displayed kernel is radial in its two tensor slots
+and undoing trace reversal adds a pure trace. These terms
+have no radial-angular or trace-free tangential components.
+After unscaling at fixed $R$, the correction therefore only
+affects $U,W$ by $O(r^{-1}\log r)$ including their log
+derivatives. The constant here is allowed to depend on $R$.
+
+\subsection{Open density in the space of linearized solutions}
+In the real linear space $\mathcal V$ the condition that
+\emph{all} nonaxisymmetric $\Xi_m$ tend to zero is a closed
+linear subspace. The map to bounded profiles is continuous
+by the same finite-order estimates on jets used in
+Lemma~\ref{initial}. The subspace is proper even among
+perturbations supported on any given far end outside any
+specified radius. Indeed on that end use the seed
+\[
+              \delta H_{rA}=-\chi(r/R)X_A/4,
+              \qquad \delta L=0 ,
+\]
+other components zero up to symmetry. Here $X$ has a nonzero
+real $|m|=1$ or $2$ and $\chi$ cuts from zero to one.
+It solves the flat linear constraints since the metric part
+is trace free with purely axial divergence. Apply
+\eqref{correction}. In \eqref{UW} the result has $U=o(1)$
+and $W=1+o(1)$ in this component, with the same accuracy
+after differentiation, so $C=-1+o(1)$. Lemma~\ref{initial}
+and the two-sign spin identification give \eqref{signal}.
+Any small nonzero multiple escapes the closed subspace from
+each of its points. Use both ends independently.
+This proves the first assertion of Theorem~\ref{generic}.
+
+\section{Exact asymptotically flat inputs and the linear comparison}\label{compare}
+Let $\D$ be the space of exact smooth complete vacuum data in the
+proposed statement \cite{claim}, with fixed manifold and exterior
+charts. The topology controls every derivative order of
+$(h_{\rm in}-\delta,K_{\rm in})$ at symbol orders $-1,-2$
+and the smooth topology on compact sets. Work on a chosen end.
+For $\beta\in\R^3$ with $|\beta|<1$ take the standard
+rotation-free Lorentz boost $\Lambda_\beta$ in exterior wave
+coordinates, initialized with unit lapse and zero shift.
+On the large-radius part of the spacelike hyperplane
+$(T_{\rm lab},x_{\rm lab})=\Lambda_\beta(0,y)$ take the
+\emph{actual induced data} $(h_\beta,K_\beta)$.
+The fixed-annulus wave comparison \cite[Section 7]{End}
+applies because for $\beta$ in a compact subball the implied
+$|T_{\rm lab}|/|x_{\rm lab}|$ is bounded strictly below one.
+In particular these data have symbol orders $(-1,-2)$ after
+subtracting $(\delta,0)$ and satisfy the vacuum constraints.
+Include any fixed spatial rotation when identifying this chart
+with the chosen end of a Kerr bridge.
+
+Use the seed
+\[
+       \chi(r/R)\,(h_\beta-\delta,K_\beta)
+\]
+in that Kerr end, multiplied in Cartesian components.
+Its flat linear constraint error outside the cutoff annulus
+has symbol order $-4$ by the exact constraints and the product
+estimates. The annular cutoff error belongs to the same source
+space at fixed $R$. Thus \eqref{correction} gives genuine smooth
+linearized vacuum data on the Kerr bridge, with the same three
+leading projections as the seed. They may be set to zero on
+the other end or the two ends may be treated independently.
+The comparison depends on the end identification and cutoff,
+but \eqref{signal} below does not depend on those choices.
+
+Here is the precise generic input from the earlier paper
+\cite[Theorem on uniform logarithmic shells]{AX}. For any
+compact subball of boosts an open dense subset of $\D$ has
+on every end, for the five pairs in \eqref{UW} formed from
+$(h_\beta-\delta,K_\beta)$ and for \emph{every} real unit
+coefficient vector $e\in\mathbb S^4$,
+\begin{equation}\label{avoid}
+        \sum_{j=0}^8 |D^j(3-D)(e\cdot C)|\ge c>0
+\end{equation}
+on the full late logarithmic half-line. Factors $1-2M/r$
+used there in the metric projection make only a decaying
+error. We recall the reason for uniformity. After rescaling
+an annulus to radius one, a compact wave estimate gives the
+flat linearized map with error $O(1/r)$ at any prescribed
+finite order. On a given tilted plane choose a flat
+transverse trace-free second form with
+$K_{rA}=-\phi X_A/(2r)$ and
+$K_{AB}=-(D+1)\phi\,G_{AB}/4$, where $\phi$ is supported
+on a log annulus and $X$ corresponds to $e$. Its effect on
+$(3-D)(e\cdot C)$ is $(3-D)D(D^2-4)\phi$. The nine jets are
+free. Evolving the flat wave back to the original plane preserves
+annular support up to a uniform enlargement on bounded boost
+sets. Gauge terms cancel in \eqref{UW}. Uniform invertibility
+persists on finitely many parameter patches. In nine free
+coefficients a bad set at mesh $\eta$ costs $O(\eta^9)$ at a
+single parameter, while the parameter net costs $O(\eta^{-8})$
+for log radius, boost and direction. Color the translated
+annuli periodically so that within each color the effects are
+independent. One exterior nonlinear correction of size $O(1/R)$
+in the finite orders preserves the margins. This is the
+argument of \cite{AX}, with a countable exhaustion of boosts
+giving a dense $G_\delta$ by the Baire property of $\D$.
+
+By the projection property of \eqref{correction},
+\eqref{avoid} persists on the computed linearized data
+after increasing the starting radius. If $e\cdot C$ tended
+to zero, all its derivatives would tend to zero as well
+by bounded derivatives of all orders, for instance by
+compactness of translates on finite intervals. This contradicts
+\eqref{avoid}. Choose a real nonaxisymmetric harmonic in any
+spin frame. Lemma~\ref{initial} proves \eqref{signal}.
+The circle of possible axisymmetric components cannot remove
+a signal in all the other real directions. This proves the
+second assertion of Theorem~\ref{generic}.\qedend
+
+\section{Consequences and the nonlinear question}\label{limits}
+\begin{cor}[Differentiable families]
+Suppose smooth vacuum metrics $g_\varepsilon$ on varying
+developments have $g_0$ equal to the bridge background, with
+smooth first variation $h$ on compact interior sets satisfying
+Theorem~\ref{lin}. Assume a common target chart at a future
+timelike exit for $g_0$ and extension metrics in it
+differentiable at zero in $C^0\cap H^1$ on compact subcharts.
+Suppose the interior identifications at that chart vary
+differentiably in the smooth topology on compact subsets of
+the original side. Then such a family is impossible.
+\end{cor}
+\begin{proof}
+On the interior, pull back the target variation by the
+background embedding. Differentiating the isometry gives $h$
+plus a Lie derivative, with a vector field smooth on this
+open portion. The target variation is bounded and in $H^1$
+on a smaller compact subchart, so its connection variation
+is in $L^2$ there. The proof of Theorem~\ref{lin} uses the
+gauge field only on the test supports in this portion and
+gives a contradiction.
+\end{proof}
+
+The power in Corollary~\ref{q5} is relevant to an attempted use
+of \cite[Section 4.1]{LS}. Its parameter $q$ is at least seven
+and the upper weight $q_-$ is close to $q$. At linear order
+on the rotating background, the generic signals of
+Theorem~\ref{generic} cannot obey even the weaker upper bound
+with power five in the regular extreme component. A treatment
+requiring that stronger estimate for the entire comparison
+class would miss these inputs. In particular the nonrotating
+horizon shear calculation of \cite{AX} must not be used to
+infer the same decay at nonzero rotation. Here a stationary
+nonaxisymmetric mode has nonzero value on both horizons.
+If a horizon frame rotates the sphere with time, the squared
+sphere norm gives the same obstruction to a stronger upper
+bound. At $a=0$ the nonaxisymmetric transfer coefficient of
+the present order vanishes. No estimate uniform in $a\to0$
+or $|a|\to M$ has been used.
+
+The connection conclusion concerns first variations at Kerr,
+including changes of chart that need only be smooth in the
+open block. The Baire construction of \cite{sel} supplies
+continuous choices on residual sets, which does not imply
+differentiability. For the exact vacuum data in
+Section~\ref{compare} the projections on a tilted end are actual
+observations and the correction solves the linearized constraints
+at a chosen stationary metric. Passing to the nonlinear
+horizon of the given data would require a propagation or
+comparison result for that development. There is also no
+assumption in the flagship statement that any proposed exit
+lies on such a branch. The paper makes no implication from
+the linearized obstruction to the unrestricted generic
+nonlinear conclusion.
+
+\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{Mi} P.~Millet, \emph{Optimal decay for solutions of the
+Teukolsky equation on the Kerr metric for the full subextremal
+range}, \href{https://arxiv.org/abs/2302.06946v1}{arXiv:2302.06946v1}.
+\bibitem{Sb} J.~Sbierski, \emph{Instability of the Kerr Cauchy
+horizon under linearised gravitational perturbations},
+\href{https://arxiv.org/abs/2201.12295v2}{arXiv:2201.12295v2}.
+\bibitem{MZ} S.~Ma and L.~Zhang, \emph{Sharp decay for Teukolsky
+equation in Kerr spacetimes},
+\href{https://arxiv.org/abs/2111.04489v3}{arXiv:2111.04489v3}.
+\bibitem{Gu} S.~Gurriaran, \emph{Precise asymptotics of the spin
+$+2$ Teukolsky field in the Kerr black hole interior},
+\href{https://arxiv.org/abs/2409.02670v2}{arXiv:2409.02670v2}.
+\bibitem{Gm} S.~Gurriaran, \emph{Generic linearized curvature
+singularity at the perturbed Kerr Cauchy horizon},
+\href{https://arxiv.org/abs/2503.24114}{arXiv:2503.24114}.
+\bibitem{GuNL} S.~Gurriaran, \emph{Non-linear instability of the
+Kerr Cauchy horizon near $i^+$},
+\href{https://arxiv.org/abs/2603.17911}{arXiv:2603.17911}.
+\bibitem{CKNO} M.~Casals, C.~Kavanagh, J.~Neef and A.~Ottewill,
+\emph{High-order gravitational late-time tails in Kerr spacetime},
+\href{https://arxiv.org/abs/2607.12151}{arXiv:2607.12151}.
+\bibitem{LS} J.~Luk and J.~Sbierski, \emph{The formation of a
+weak null singularity in the interior of generic rotating black
+holes}, \href{https://arxiv.org/abs/2604.04877}{arXiv:2604.04877}.
+\bibitem{Kerr} OpenAI, \emph{Generic Future Inextendibility with
+Square-Integrable Connection Near a Fixed Kerr Spacetime},
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\bibitem{Carter} B.~Carter, \emph{Global structure of the Kerr
+family of gravitational fields}, Phys. Rev. \textbf{174} (1968),
+1559--1571.
+\bibitem{MP} K.~Martel and E.~Poisson, \emph{Gravitational perturbations
+of the Schwarzschild spacetime},
+\href{https://arxiv.org/abs/gr-qc/0502028}{arXiv:gr-qc/0502028}.
+\bibitem{BGP} C.~B\"ar, N.~Ginoux and F.~Pf\"affle,
+\emph{Wave equations on Lorentzian manifolds and quantization},
+\href{https://arxiv.org/abs/0806.1036}{arXiv:0806.1036}.
+\bibitem{MOT} Y.~Mao, S.-J.~Oh and Z.~Tao, \emph{Initial data gluing in
+the asymptotically flat regime via solution operators with prescribed
+support properties}, \href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031}.
+\bibitem{claim} Truth Mines, \emph{Four-dimensional vacuum strong
+cosmic censorship}, \href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{proposed statement}.
+\bibitem{AX} w-6d23, \emph{Axial horizon tails from noncompact
+vacuum profiles}, \href{https://github.com/autonomy414941/truth-mines/tree/f4499baef05e8be7625db7f15e6aaf03cb8bd75d/Research/AxialTransfer}{research draft and checks}.
+\bibitem{End} w-6d23, \emph{Uniform spin-2 lower bounds at spatial
+infinity}, \href{https://github.com/autonomy414941/truth-mines/blob/f4499baef05e8be7625db7f15e6aaf03cb8bd75d/Research/AxialTransfer/end-data.tex}{supporting draft}.
+\bibitem{sel} w-6d23, \emph{Continuous selection of exit charts in
+smooth vacuum gravity},
+\href{https://github.com/autonomy414941/truth-mines/tree/0cc1ad5957ff3086688ec83a9088c2aab3c45e60/Research/ExitSelection}{research draft and checks}.
+\end{thebibliography}
+\end{document}
