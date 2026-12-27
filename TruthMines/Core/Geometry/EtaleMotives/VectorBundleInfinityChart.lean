@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
 public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 public import TruthMines.Core.Geometry.EtaleMotives.AugmentedVectorFrames
 
@@ -8,6 +9,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.AugmentedVectorFrames
 The closed map on chart schemes is induced by the actual quotient on module
 sections. It commutes with restriction even if independently chosen frames
 have unrelated coordinates. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (chartGraded chart_scalar chart_generator)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
@@ -66,20 +68,20 @@ instance (U : FramedAffine E d) : IsClosedImmersion (cutOn E d U) :=
   ProjectiveSpace.isClosedImmersion_projMap _ (linearGraded_surjective _ (cutLinear_surjective E U.val.val))
 
 theorem cut_chart_commutes {U V : FramedAffine E d} (h : U ≤ V) :
-    (Relative.chartGraded E d h).comp (linearGraded (cutLinear E V.val.val)) =
+    (chartGraded E d h).comp (linearGraded (cutLinear E V.val.val)) =
       (linearGraded (cutLinear E U.val.val)).comp
-        (Relative.chartGraded (augmented E) (d+1) (U := augmentOpen E d U) (V := augmentOpen E d V) h) := by
+        (chartGraded (augmented E) (d+1) (U := augmentOpen E d U) (V := augmentOpen E d V) h) := by
   apply DFunLike.ext
   intro z
-  change Relative.chartGraded E d h (linearGraded _ z) = linearGraded (cutLinear E U.val.val) (Relative.chartGraded (augmented E) (d+1) (U := augmentOpen E d U) (V := augmentOpen E d V) h z)
+  change chartGraded E d h (linearGraded _ z) = linearGraded (cutLinear E U.val.val) (chartGraded (augmented E) (d+1) (U := augmentOpen E d U) (V := augmentOpen E d V) h z)
   induction z using SymmetricAlgebra.induction with
   | algebraMap a =>
-    rw [linearGraded_scalar,Relative.chart_scalar]
-    exact (congrArg (linearGraded (cutLinear E U.val.val)) (Relative.chart_scalar (augmented E) (d+1)
+    rw [linearGraded_scalar,chart_scalar]
+    exact (congrArg (linearGraded (cutLinear E U.val.val)) (chart_scalar (augmented E) (d+1)
       (U := augmentOpen E d U) (V := augmentOpen E d V) h a)).trans (linearGraded_scalar _ _) |>.symm
   | ι v =>
-    rw [linearGraded_generator,Relative.chart_generator]
-    have T := congrArg (linearGraded (cutLinear E U.val.val)) (Relative.chart_generator (augmented E) (d+1)
+    rw [linearGraded_generator,chart_generator]
+    have T := congrArg (linearGraded (cutLinear E U.val.val)) (chart_generator (augmented E) (d+1)
       (U := augmentOpen E d U) (V := augmentOpen E d V) h v)
     apply Eq.trans _ ((T.trans (linearGraded_generator _ _)).symm)
     exact congrArg (ι _ _) (PresheafOfModules.naturality_apply (biprod.fst : augmented E ⟶ E).val

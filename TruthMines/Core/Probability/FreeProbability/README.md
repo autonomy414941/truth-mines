@@ -1050,3 +1050,56 @@ the respective normalized Beta, Dyson circular, and Dirichlet laws.
 
 The assertions are for finite complex CMV matrices. They do not
 assert an infinite-support limit or a continuum gauge-theory result.
+
+
+### Finite complex circular Jacobi ensemble
+
+**Primary reference:** P. Bourgade, A. Nikeghbali and A. Rouault,
+*Circular Jacobi ensembles and deformed Verblunsky coefficients*,
+Int. Math. Res. Not. (2009), Lemma 3.1, Theorems 3.2–3.3 and
+Section 4 (CMV remark after Theorem 4.1)
+([author manuscript](https://math.nyu.edu/~bourgade/papers/IMRN2009.pdf)).
+Forrester, [*Log-Gases and Random Matrices*](https://press.princeton.edu/books/hardcover/9780691128290/log-gases-and-random-matrices-lms-34),
+§3.9 (3.120), (3.124) and §4.1 (4.4), gives the general
+conjugate-complex circular Jacobi density and Morris normalization.
+
+For all positive finite ranks, s=β/2>0 and arbitrary complex δ with
+Re(δ)>−1/2, the deformed Verblunsky coefficients have independent
+charge-tilted disk and terminal circle laws. The charge on each
+complex factor z is exp(2 Re(δ log(1−conj z))). At radial shape k
+(the terminal circle has k=0), its exact mass is
+
+    Γ(k+1) Γ(k+1+2 Re δ) / |Γ(k+1+δ)|².
+
+`CircularJacobiDeformation.lean` proves the triangular parameter
+transport and its inverse, together with preservation of the base
+circular beta law. `CircularJacobiLogarithm.lean` proves genuine
+equality of the sums of the individual principal logarithms of the
+deformed and spectral factors, by comparing reversed Szegő
+polynomial factors along the closed radial segment from zero to
+one. This is not an identity of principal logs of total products:
+that would lose integer winding information for non-real δ.
+
+`CircularJacobiCauchy.lean`, `CircularJacobiDiskDensity.lean` and
+`CircularJacobiCharge.lean` derive the exact normalization, including
+the full integrable negative-real-part range. The complex Laplace
+Gamma scale is proved by analyticity. Fourier convolution and
+inversion of the half-line Gamma kernel give the charged Cauchy
+integral, then genuine Haar and polar Lebesgue changes of variables
+and the beta integral give the disk and circle factors.
+
+`CircularJacobiCMVLaw.lean` proves the independent product law
+(`jacobiDeformedLaw_eq_pi`), the exact transport
+(`circularJacobi_deformed_law`) and the asymmetric complex-charge
+Morris integral (`asymmetricMorris_lintegral`, with explicit Gamma
+products `asymmetricMorrisNormalizer_gamma_product` and
+`asymmetricMorrisNormalizer_classical_product`). The transported
+node law is the genuinely normalized full torus density
+(`jacobiNodeLaw_density`). The inverse deformation samples actual
+native CMV matrices (`circularJacobi_nativeCMV_law`); the coupled
+nodes are their eigenvalues and the independent Dirichlet(s) weights
+are squared first-vector eigenbasis entries
+(`circularJacobi_spectral_actual`).
+
+These are exact finite-dimensional probability-measure identities,
+not convergence or continuum field-theory claims.

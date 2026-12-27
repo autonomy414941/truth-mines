@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectivization
+public import TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart
+public import Mathlib.AlgebraicGeometry.RelativeGluing
 public import Mathlib.AlgebraicGeometry.AffineSpace
 
 /-! # The abelian cone of a locally free sheaf
@@ -11,6 +12,8 @@ on those sections; every chart is Cartesian. This is the quotient convention
 for the total space, as in Stacks Project, Section 27.6. -/
 
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (specMap_affineRestriction)
+open TruthMines.Core.Algebra.SymmetricGrading (framedGraded)
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_id chart_comp)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Geometry.EtaleMotives.Projectivization
@@ -65,7 +68,6 @@ theorem framedAffine_cartesian (φ : R →+* S) (b : Module.Basis J R M) (c : Mo
   · simp
 
 variable {X : Scheme.{u}} (E : X.Modules) (d : ℕ)
-open Projectivization.Relative
 
 /-- The full affine transition algebra is determined by restrictions of
 sections, including changes between two different trivializations. -/

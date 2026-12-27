@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Core.Geometry.EtaleMotives.AffineProjectivization
 public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleInfinityChart
 
 /-! # Relative projective closed embeddings from quotient modules

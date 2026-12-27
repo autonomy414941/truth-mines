@@ -11,6 +11,7 @@ The twist is constructed, rather than postulated, as the limit of the direct
 images of the local homogeneous-fraction sheaves. Every chart recovers its
 genuine twisting sheaf. In particular this applies to any separated scheme. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis scalarRes chartGraded chart_id chart_comp)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HomogeneousIdeal Opposite SymmetricAlgebra
