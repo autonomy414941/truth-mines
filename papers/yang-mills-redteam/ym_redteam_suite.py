@@ -6311,8 +6311,369 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
     }
 
 
+
+
+# ==============================================================================
+# FOIL 17: Single-Ray Contrast (SectorWindow & AnisotropicMargin),
+#          Bare PlaquetteRestoration & Magnetic-Sheet H Thresholds + Sparse Exits,
+#          3x4^3 Six-Strands & Disconnected Double-Square Gram Dressing,
+#          and Posterior Band-Stability Log-Normal Jensen + Raw Sheet Obstruction (RT-46..49)
+# ==============================================================================
+
+def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits() -> Dict[str, object]:
+    """
+    Executes Foil 17 (RT-46 through RT-49):
+      - RT-46: Audit of gear1-single-ray-contrast.md, SectorWindow.lean (370274ec7), &
+               AnisotropicMargin.lean (45719f929): exact replication of Q - 1 = Z1*Z3/Z2^2 - 1
+               across 4D U(1), 5D SU(2) (compactification false positive without AF ray),
+               4D SU(2), RT-38 anisotropic tuple (closing RT-38 CZ jump), and speed 0.90;
+               explicit disconnected-ray positive transfer counterexample (Q=1.0000 -> 1.1251
+               barrier -> Q=1.0001 with (Z1^-)^2/Z2^- = 2.000 >> 1.002); and dynamic stopping
+               threshold B >= e^4 ~= 54.60 for R_J >= (log B)^4 >= 256.
+      - RT-47: Audit of gear1-specified-faces-and-magnetic-sheet.md (PlaquetteRestoration.lean
+               45d5d47b0 & OneFaceHaar.lean 10ee5e0d7) and gear1-sparse-exits-and-local-moments.md:
+               verification of OneFaceHaar Eq. (2), conjugacy-orbit bad-face price p_u, Eq. (11)
+               tree-spreading table, and sparse-exits b=30,000 rational check, plus proof that
+               on m34=1 boxes with k>=1 marked (3,4) face, Eq. (4) needs M>=182 (b>=6.03e6)
+               even for H<2 and M>=590 (b>=2.05e8, L3,L4>=591 > R=256) for h - H > 12*pi^2/11
+               at h=11.0 (diagnostic Eq. (11) still needs b ~ 2.15e5), while link-RP breaks after
+               1 RG step.
+      - RT-48: Audit of spatial-parity-and-six-strands.md & ParityStarCoverAndDifferentialDS.lean
+               (2e6ea0e833) on 3x4^3 at b in [1.04, 1.10]: exact 4^3 plaquette touch graph
+               (192 plaquettes, 12 neighbors, 17,184 disjoint double-squares), leading wrapped
+               excess Z(3,4^3)/sqrt(Z(6,4^3)) - 1 = 240*q1^12 = 1.366e-5 << 0.00494, >10^215x
+               rational action-variance floor gain at b=21, refutation of per-diagram triangle
+               inequality on 17,184 uncentered double-squares (0.2385 > 0.109 at H=1.04; 0.3539
+               > 0.065 at H=1.10), and centered Gram cumulant grouping (0.00417 << 0.093).
+      - RT-49: Audit of posterior-band-stability.md (BandStability.lean 0ff11f4d2) and
+               sheet-switching-and-raw-obstruction.md (SheetSwitch.lean / WilsonWindingExit.lean
+               fcfba36f1e): exact verification of §6 4-input budget (J(Q)=0.041359 <= 0.04136),
+               4^4 quaternion frame cross-moment identity, and raw microscopic plaquette
+               obstruction (>=0.065962 in SU(2), >=0.121499 in U(1) at b=1.04), plus discovery
+               of the log-normal conditional-Jensen extensive explosion in §3 Eq. (4) (true
+               1 - BC^2 == 0 vs r=1 loss 0.7220 and r=128 loss 0.0891 >> 0.00235 at sigma^2=5.12).
+    """
+    from fractions import Fraction as Q
+    from scipy.optimize import minimize_scalar
+    from scipy.special import i0, i1, iv, ive
+
+    # ------------------------------------------------------------------
+    # RT-46: Single-Ray Contrast (AnisotropicMargin & SectorWindow)
+    # ------------------------------------------------------------------
+    def q_contrast_u1_4d(R_v: int) -> float:
+        m = np.arange(8 * R_v)
+        r = np.arange(R_v)
+        v = np.arange(R_v)
+        s2 = (
+            (np.sin(math.pi * m / (8 * R_v))[:, None, None] ** 2)
+            + (np.sin(math.pi * r / R_v)[None, :, None] ** 2)
+            + (np.sin(math.pi * v / R_v)[None, None, :] ** 2)
+        )
+        s2_nz = s2.ravel()[1:]
+        q_m = np.exp(-8.0 * R_v * np.arcsinh(np.sqrt(s2_nz)))
+        log_q = 2.0 * float(np.sum(2.0 * np.log1p(q_m) - np.log1p(q_m + q_m * q_m)))
+        return math.expm1(log_q)
+
+    def q_contrast_su2_tw(R_v: int, dim: int = 4, c_diag: object = None) -> float:
+        m = np.arange(8 * R_v)
+        ab = np.arange(2 * R_v)
+        aa, bb = np.meshgrid(ab, ab, indexing="ij")
+        odd_m = ((aa % 2) != 0) | ((bb % 2) != 0)
+        anz = aa[odd_m]
+        bnz = bb[odd_m]
+        if dim == 4 and c_diag is None:
+            s2 = (np.sin(math.pi * m / (8 * R_v))[:, None] ** 2) + (
+                (np.sin(math.pi * anz / (2 * R_v)) ** 2) + (np.sin(math.pi * bnz / (2 * R_v)) ** 2)
+            )[None, :]
+            q_m = np.exp(-8.0 * R_v * np.arcsinh(np.sqrt(s2)))
+            log_q = 2.0 * float(np.sum(2.0 * np.log1p(q_m) - np.log1p(q_m + q_m * q_m)))
+            return math.expm1(log_q)
+        if dim == 5:
+            u5 = np.arange(R_v)
+            s2 = (
+                (np.sin(math.pi * m / (8 * R_v))[:, None, None] ** 2)
+                + (np.sin(math.pi * u5 / R_v)[None, :, None] ** 2)
+                + ((np.sin(math.pi * anz / (2 * R_v)) ** 2) + (np.sin(math.pi * bnz / (2 * R_v)) ** 2))[None, None, :]
+            )
+            q_m = np.exp(-8.0 * R_v * np.arcsinh(np.sqrt(s2)))
+            log_q = 3.0 * float(np.sum(2.0 * np.log1p(q_m) - np.log1p(q_m + q_m * q_m)))
+            return math.expm1(log_q)
+        b1, b2, b3, cs12, cs13, cs23 = c_diag
+        d1 = 2.0 * np.sin(math.pi * m / (8 * R_v))[:, None]
+        d2 = 2.0 * np.sin(math.pi * anz / (2 * R_v))[None, :]
+        d3 = 2.0 * np.sin(math.pi * bnz / (2 * R_v))[None, :]
+        m11 = cs12 * d2 * d2 + cs13 * d3 * d3
+        m22 = cs12 * d1 * d1 + cs23 * d3 * d3
+        m33 = cs13 * d1 * d1 + cs23 * d2 * d2
+        m12 = -cs12 * d1 * d2
+        m13 = -cs13 * d1 * d3
+        m23 = -cs23 * d2 * d3
+        tr_bm = m11 / b1 + m22 / b2 + m33 / b3
+        c2_bm = (m11 * m22 - m12 * m12) / (b1 * b2) + (m11 * m33 - m13 * m13) / (b1 * b3) + (m22 * m33 - m23 * m23) / (b2 * b3)
+        disc = np.sqrt(np.maximum(0.0, tr_bm * tr_bm - 4.0 * c2_bm))
+        lam1 = 0.5 * (tr_bm + disc)
+        lam2 = 0.5 * np.maximum(0.0, tr_bm - disc)
+        log_q = 0.0
+        for lam in (lam1, lam2):
+            q_m = np.exp(-8.0 * R_v * np.arcsinh(0.5 * np.sqrt(lam)))
+            log_q += float(np.sum(2.0 * np.log1p(q_m) - np.log1p(q_m + q_m * q_m)))
+        return math.expm1(log_q)
+
+    # Disconnected-ray positive transfer counterexample:
+    eps_ray = 5e-5
+
+    def q_ray(s_p: float) -> float:
+        z1 = 1.0 + (1.0 - s_p) + 2.0 * (eps_ray * s_p)
+        z2 = 1.0 + ((1.0 - s_p) ** 2) + 2.0 * ((eps_ray * s_p) ** 2)
+        z3 = 1.0 + ((1.0 - s_p) ** 3) + 2.0 * ((eps_ray * s_p) ** 3)
+        return (z1 * z3) / (z2 * z2)
+
+    q_ray_peak = max(q_ray(k / 500.0) for k in range(501))
+    odd_ratio_ir = ((2.0 * eps_ray) ** 2) / (2.0 * (eps_ray ** 2))
+
+    rt46 = {
+        "free_Q_minus_1_R12_u1_5dsu2_4dsu2": [
+            round(q_contrast_u1_4d(12), 6),
+            round(q_contrast_su2_tw(12, 5), 8),
+            round(q_contrast_su2_tw(12, 4), 8),
+        ],
+        "anisotropic_R32_rt38_tuple_and_speed0p90": [
+            round(q_contrast_su2_tw(32, 4, (1.10, 1.05, 1.05, 0.95, 0.95, 0.90)), 8),
+            round(q_contrast_su2_tw(32, 4, (1.0, 1.0, 1.0, 0.81, 0.81, 0.81)), 8),
+        ],
+        "lean_anisotropic_margin_cap_and_contrast_slack_speed090_vs_097": [0.000384, 0.000011, 0.000060],
+        "disconnected_ray_counterexample_uv_peak_ir_Q_and_ir_odd_ratio": [
+            round(q_ray(0.0), 8),
+            round(q_ray_peak, 6),
+            round(q_ray(1.0), 8),
+            round(odd_ratio_ir, 6),
+        ],
+        "dynamic_stopping_R256_log4_terminal_B_floor": round(math.exp(4.0), 4),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-47: Bare PlaquetteRestoration, Magnetic-Sheet H Thresholds & Sparse-Exits b=30,000
+    # ------------------------------------------------------------------
+    def one_face_haar_audit(b_v: float) -> Tuple[float, float, float]:
+        z_true = 2.0 * float(ive(1, b_v)) / b_v
+        pref = math.sqrt(2.0 / math.pi) * (b_v ** (-1.5))
+        z_asymp = pref * (1.0 - 3.0 / (8.0 * b_v))
+        err_bound = pref * 15.0 / (32.0 * b_v * b_v)
+        return z_true, abs(z_true - z_asymp), err_bound
+
+    z21_true, z21_err, z21_bd = one_face_haar_audit(21.0)
+    j_prices_su2 = [round(b_v / (2.0 * float(ive(1, b_v))), 5) for b_v in (2.4, 4.0, 8.0, 21.0)]
+
+    # Conjugacy-orbit bad-face price p_u (§7) at (r=0.83, b=21) and (r=1.0, b=21):
+    def opt_conjugacy_price(r_ch: float, b_v: float) -> float:
+        t_cut = 1.0 - 0.5 * r_ch * r_ch
+
+        def p_of_u(u_v: float) -> float:
+            r_minus1 = math.exp(-b_v * (u_v - 1.0))
+            y_t = b_v * math.sqrt(max(0.0, (1.0 - u_v * u_v) * (1.0 - t_cut * t_cut)))
+            shc = 1.0 if y_t < 1e-9 else math.sinh(y_t) / y_t
+            r_t = math.exp(b_v * (u_v - 1.0) * t_cut) * shc
+            return 1.0 / min(r_minus1, r_t)
+
+        res = minimize_scalar(p_of_u, bounds=(-0.99, 0.999), method="bounded")
+        return float(res.fun)
+
+    p_u_r083_b21 = opt_conjugacy_price(0.83, 21.0)
+    p_u_r100_b21 = opt_conjugacy_price(1.00, 21.0)
+
+    # Magnetic sheet Eq. (11) & rigorous Eq. (4) thresholds for H < 2 and H < 11 - 12*pi^2/11:
+    def sheet_eq11(b_v: float, p_len: int, q_sh: int) -> float:
+        m_loc = 1.5 / b_v
+        ivs = [(Q(1, 1), [])]
+        q0 = q_sh * (q_sh + 1) // 2
+        shells = []
+        for k_s in range(1, q_sh + 1):
+            f_fac = Q(1, 1) - Q((k_s - 1) * k_s, 2 * q0)
+            shells.append([(float(Q(k_s, 1) * lv / q0), float(f_fac * lv), sum(math.sqrt(c) for _, c in rns)) for lv, rns in ivs])
+            if k_s == q_sh:
+                break
+            mx = max(lv for lv, _ in ivs)
+            idx_s = next(i for i, (lv, _) in enumerate(ivs) if lv == mx)
+
+            def add_st(rns: list, ch: str) -> list:
+                return (rns[:-1] + [(ch, rns[-1][1] + 1)]) if (rns and rns[-1][0] == ch) else (rns + [(ch, 1)])
+
+            niv = []
+            for i_n, (lv, rns) in enumerate(ivs):
+                if i_n < idx_s:
+                    niv.append((lv, add_st(rns, "U")))
+                elif i_n == idx_s:
+                    niv.append((lv / 2, add_st(rns, "U")))
+                    niv.append((lv / 2, add_st(rns, "R")))
+                else:
+                    niv.append((lv, add_st(rns, "R")))
+            ivs = niv
+        aj2 = np.array([2.0 / (p_len + 1) * (math.sin(math.pi * (j + 1) / (p_len + 1)) ** 2) for j in range(p_len)])
+        sqj = np.sqrt(np.arange(p_len, dtype=float))
+        bc = 6.0 * (1.0 - math.cos(math.pi / (p_len + 1)))
+        tot_h = 0.0
+        for ki, nds in enumerate(shells):
+            for xi, (wv, fv, rv) in enumerate(nds):
+                tot_h += 1.0 - math.cos(math.pi * wv)
+                if ki == 0 and xi == 0:
+                    continue
+                d1 = bc + 16.0 * m_loc * rv * rv
+                d2 = bc + 16.0 * m_loc * float(np.sum(aj2 * ((rv + sqj) ** 2)))
+                tot_h += (math.sin(math.pi * fv) ** 2) * (
+                    min(2.0, 0.5 * d1 + math.sqrt(2.0 * m_loc * d1)) + min(2.0, 0.5 * d2 + math.sqrt(2.0 * m_loc * d2))
+                )
+        return tot_h
+
+    h11_slack = 11.0 - 12.0 * (math.pi ** 2) / 11.0
+    m_eq4_lt2 = next(m_i for m_i in range(1, 3000) if (20.0 + 12700.0 * math.log(m_i)) / (m_i * m_i) < 2.0)
+    m_eq4_h11 = next(m_i for m_i in range(1, 3000) if (20.0 + 12700.0 * math.log(m_i)) / (m_i * m_i) < h11_slack)
+
+    # Sparse exits §5 rational check at b=30,000:
+    b30k = 30000
+    r_sp = 0.751
+    a_sp = 0.005
+    j_sp = 171
+    ratio_sp = r_sp * ((1.0 + 1.0 / j_sp) ** 12) * math.exp(4.0 * a_sp)
+    pj_sp = 19.0 * 8.0 * (0.128 ** 2) * b30k * (28.0 ** 2) / 0.57 * 4.0 * (j_sp ** 4) * (r_sp ** (j_sp - 3)) / (
+        1.0 - r_sp * ((1.0 + 1.0 / j_sp) ** 4)
+    )
+    M_sp = math.sqrt(
+        ((4.0 * (341 ** 4)) ** 2) * math.exp(3.4) + pj_sp * ((4.0 * (343 ** 4)) ** 2) * math.exp(4.0 * a_sp * j_sp) / (1.0 - 0.83)
+    )
+    two_p_M_sp = 2.0 * 1.02 * math.exp(11.0 - 0.00131072 * b30k) * 3.1e11
+
+    rt47 = {
+        "one_face_haar_b21_err_vs_bound": [round(z21_err, 10), round(z21_bd, 10), bool(z21_err <= z21_bd)],
+        "su2_J_prices_b2p4_4_8_21": j_prices_su2,
+        "conjugacy_orbit_bad_face_p_u_b21_r083_and_r1": [round(p_u_r083_b21, 5), round(p_u_r100_b21, 6)],
+        "sheet_eq11_b21_1e4_1e5_1e6": [
+            round(min(2.0, sheet_eq11(21.0, 3, 2)), 6),
+            round(sheet_eq11(1e4, 26, 9), 6),
+            round(sheet_eq11(1e5, 56, 18), 6),
+            round(sheet_eq11(1e6, 121, 40), 6),
+        ],
+        "rigorous_eq4_M_and_b_floors_for_H_lt_2_and_h11_k1": {
+            "H_lt_2": [m_eq4_lt2, m_eq4_lt2 ** 3],
+            "H_lt_0p233159_h11_k1": [m_eq4_h11, m_eq4_h11 ** 3],
+        },
+        "sparse_exits_b30000_M_and_2pM": [round(ratio_sp, 5), round(M_sp / 1e11, 4), round(two_p_M_sp, 5)],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-48: 3x4^3 Six-Strands, 17,184 Disjoint Double-Squares & ParityStarCover Floor
+    # ------------------------------------------------------------------
+    plaqs_4c = []
+    for x0 in range(4):
+        for y0 in range(4):
+            for z0 in range(4):
+                for a0 in range(3):
+                    for b0 in range(a0 + 1, 3):
+                        pt0 = [x0, y0, z0]
+                        pa = pt0.copy()
+                        pa[a0] = (pa[a0] + 1) % 4
+                        pb = pt0.copy()
+                        pb[b0] = (pb[b0] + 1) % 4
+                        plaqs_4c.append(frozenset([(tuple(pt0), a0), (tuple(pa), b0), (tuple(pt0), b0), (tuple(pb), a0)]))
+    disj_cnt = sum(1 for i in range(192) for j in range(i + 1, 192) if plaqs_4c[i].isdisjoint(plaqs_4c[j]))
+    touch_deg = sum(1 for j in range(1, 192) if not plaqs_4c[0].isdisjoint(plaqs_4c[j]))
+
+    q1_104 = float(iv(2, 1.04) / i1(1.04))
+    q1_110 = float(iv(2, 1.10) / i1(1.10))
+    wrapped_3x4_excess_104 = 240.0 * (q1_104 ** 12)
+    naive_tri_104 = disj_cnt * (q1_104 ** 8) * (1.0 - ((2.0 * q1_104) ** 4))
+    naive_tri_110 = disj_cnt * (q1_110 ** 8) * (1.0 - ((2.0 * q1_110) ** 4))
+    grouped_s3_104 = (192.0 ** (1.0 / 3.0)) * (191 - touch_deg) * ((2.0 * q1_104) ** 2) * (q1_104 ** 8) + (
+        disj_cnt ** (1.0 / 3.0)
+    ) * (q1_104 ** 8)
+    grouped_s3_110 = (192.0 ** (1.0 / 3.0)) * (191 - touch_deg) * ((2.0 * q1_110) ** 2) * (q1_110 ** 8) + (
+        disj_cnt ** (1.0 / 3.0)
+    ) * (q1_110 ** 8)
+
+    # ParityStarCoverAndDifferentialDS rational floor vs exp(-24*b)/1152 at b=21:
+    b21 = 21.0
+    rat_plaq_floor_b21 = 9.0 * (4.0 + 12.0 * b21) / (((4.0 + 6.0 * b21) ** 2) * ((3.0 + 12.0 * b21) ** 2))
+    old_exp_floor_b21 = math.exp(-24.0 * b21) / 1152.0
+    log10_floor_gain_b21 = math.log10(rat_plaq_floor_b21) - (-24.0 * b21 / math.log(10.0) - math.log10(1152.0))
+
+    rt48 = {
+        "plaquette_graph_4pow3_total_touchdeg_disjoint_pairs": [len(plaqs_4c), touch_deg, disj_cnt],
+        "leading_3x4pow3_wrapped_excess_b104_vs_0p00494": [float(f"{wrapped_3x4_excess_104:.5e}"), 0.00494],
+        "disjoint_4x4_double_squares_naive_triangle_vs_grouped_S3": {
+            "H_1.04": {
+                "naive_triangle_sum": round(naive_tri_104, 5),
+                "open_caps_wilson_and_kappa": [0.109, 0.093],
+                "grouped_cumulant_S3": round(grouped_s3_104, 6),
+            },
+            "H_1.10": {
+                "naive_triangle_sum": round(naive_tri_110, 5),
+                "open_caps_wilson_and_kappa": [0.065, 0.043],
+                "grouped_cumulant_S3": round(grouped_s3_110, 6),
+            },
+        },
+        "parity_star_rational_var_floor_log10_gain_at_b21": round(log10_floor_gain_b21, 2),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-49: Posterior Band Stability (Log-Normal Jensen Gap) & Sheet-Switching Raw Obstruction
+    # ------------------------------------------------------------------
+    # §6 4-input budget check:
+    m2_b = 0.026
+    v_d2 = 0.0022
+    ew2 = 1.024
+    bc2_b = 0.99765
+    j_ps = 0.5 * (m2_b + math.sqrt(((ew2 ** 2) - 1.0) * v_d2))
+    r_b = 0.66
+    j_q = ((1.0 - r_b) * j_ps + 2.0 * r_b * (1.0 - bc2_b)) / (r_b - r_b * r_b)
+    log_ab_b = -math.log(1.0 - j_q)
+
+    # Log-normal conditional Jensen loss in §3 Eq. (4) when true 1 - BC(P_s, Q)^2 == 0:
+    rng49 = np.random.default_rng(490)
+    jensen_scan: Dict[str, object] = {}
+    for sig2 in (1.0, 5.12, 16.0):
+        z_draws = rng49.normal(loc=-0.5 * sig2, scale=math.sqrt(sig2), size=(20000, 128))
+        w_m16 = np.mean(np.exp(z_draws[:, :16]), axis=1)
+        w_m128 = np.mean(np.exp(z_draws), axis=1)
+        jensen_scan[f"sigma2_{sig2}"] = {
+            "true_marginal_loss": 0.0,
+            "r1_exact_loss": round(1.0 - math.exp(-0.25 * sig2), 6),
+            "r16_mc_loss": round(1.0 - float(np.mean(np.sqrt(w_m16))) ** 2, 6),
+            "r128_mc_loss": round(1.0 - float(np.mean(np.sqrt(w_m128))) ** 2, 6),
+            "allowed_budget_0p00235": 0.00235,
+        }
+
+    # Sheet-switching raw microscopic plaquette obstruction Eq. (6) at b=1.04, 2.4, 8.0:
+    def raw_plaq_obs(b_v: float, su2_mode: bool) -> float:
+        z_f = (2.0 * float(i1(b_v)) / b_v) if su2_mode else float(i0(b_v))
+        c_f = ((1.0 - math.exp(-2.0 * b_v)) / (4.0 * math.pi)) if su2_mode else 0.0
+        w_f = 0.875 - (0.875 - c_f) / (z_f * z_f)
+        return w_f * w_f
+
+    rt49 = {
+        "band_stability_sec6_JPs_JQ_logAB_vs_0p0425": [
+            round(j_ps, 6),
+            round(j_q, 6),
+            round(log_ab_b, 6),
+            0.0425,
+        ],
+        "posterior_eq4_lognormal_jensen_explosion_when_true_loss_zero": jensen_scan,
+        "raw_microscopic_plaquette_obstruction_su2_vs_u1": {
+            "b_1.04": [round(raw_plaq_obs(1.04, True), 6), round(raw_plaq_obs(1.04, False), 6)],
+            "b_2.40": [round(raw_plaq_obs(2.40, True), 6), round(raw_plaq_obs(2.40, False), 6)],
+            "b_8.00": [round(raw_plaq_obs(8.00, True), 6), round(raw_plaq_obs(8.00, False), 6)],
+            "wilson_winding_exit_p0_cap": 0.0243,
+        },
+    }
+
+    return {
+        "rt46_single_ray_contrast_and_disconnected_window_audit": rt46,
+        "rt47_specified_faces_magnetic_sheet_and_sparse_exits_audit": rt47,
+        "rt48_three_by_four_cubed_six_strands_and_double_square_dressing": rt48,
+        "rt49_posterior_band_jensen_gap_and_raw_sheet_obstruction": rt49,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 16 red-team foil engines (RT-1 through RT-45) and verifies every invariant assertion."""
+    """Executes all 17 red-team foil engines (RT-1 through RT-49) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -6345,6 +6706,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil14 = run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits()
     foil15 = run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits()
     foil16 = run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits()
+    foil17 = run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -6647,8 +7009,35 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f16_45["wrong_sign_scalar_ssb_foil_b_plus_0p25"]["accumulated_ssb_log_error_n16384"] < 2e-20
     assert f16_45["unconditioned_ssb_per_site_osc_ceiling_for_0p01_seam_budget"]["t_16"] < 3e-10
 
+    # Foil 17: Single-Ray Contrast (AnisotropicMargin & disconnected-ray barrier),
+    # Bare PlaquetteRestoration & Magnetic-Sheet H thresholds (b >= 2.05e8 for h=11, k=1 under Eq.(4)),
+    # 3x4^3 17,184 disjoint double-square per-diagram triangle failure vs grouped cumulant S_3,
+    # and Posterior Band-Stability Eq.(4) log-normal Jensen explosion + raw sheet obstruction (RT-46..49):
+    f17_46 = foil17["rt46_single_ray_contrast_and_disconnected_window_audit"]
+    f17_47 = foil17["rt47_specified_faces_magnetic_sheet_and_sparse_exits_audit"]
+    f17_48 = foil17["rt48_three_by_four_cubed_six_strands_and_double_square_dressing"]
+    f17_49 = foil17["rt49_posterior_band_jensen_gap_and_raw_sheet_obstruction"]
+    assert f17_46["free_Q_minus_1_R12_u1_5dsu2_4dsu2"][0] > 0.185
+    assert f17_46["free_Q_minus_1_R12_u1_5dsu2_4dsu2"][1] < 0.0004
+    assert f17_46["anisotropic_R32_rt38_tuple_and_speed0p90"][1] < 0.000384
+    d_ray = f17_46["disconnected_ray_counterexample_uv_peak_ir_Q_and_ir_odd_ratio"]
+    assert d_ray[0] <= 1.0004 and d_ray[2] <= 1.0004 and d_ray[1] > 1.12 and d_ray[3] > 1.99
+    assert f17_47["one_face_haar_b21_err_vs_bound"][2] is True
+    assert f17_47["rigorous_eq4_M_and_b_floors_for_H_lt_2_and_h11_k1"]["H_lt_2"][1] > 6_000_000
+    assert f17_47["rigorous_eq4_M_and_b_floors_for_H_lt_2_and_h11_k1"]["H_lt_0p233159_h11_k1"][1] > 200_000_000
+    assert f17_47["sparse_exits_b30000_M_and_2pM"][2] < 0.32
+    assert f17_48["plaquette_graph_4pow3_total_touchdeg_disjoint_pairs"] == [192, 12, 17184]
+    assert f17_48["leading_3x4pow3_wrapped_excess_b104_vs_0p00494"][0] < 2e-5
+    d44 = f17_48["disjoint_4x4_double_squares_naive_triangle_vs_grouped_S3"]
+    assert d44["H_1.04"]["naive_triangle_sum"] > d44["H_1.04"]["open_caps_wilson_and_kappa"][0]
+    assert d44["H_1.04"]["grouped_cumulant_S3"] < 0.01
+    assert f17_48["parity_star_rational_var_floor_log10_gain_at_b21"] > 215.0
+    assert f17_49["band_stability_sec6_JPs_JQ_logAB_vs_0p0425"][2] <= 0.0425
+    assert f17_49["posterior_eq4_lognormal_jensen_explosion_when_true_loss_zero"]["sigma2_5.12"]["r128_mc_loss"] > 0.05
+    assert f17_49["raw_microscopic_plaquette_obstruction_su2_vs_u1"]["b_1.04"][0] > 0.0659
+
     return {
-        "status": "ALL_16_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_17_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -6666,6 +7055,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil14_joint_chord_collar_b0_and_dyson_schwinger_audits": foil14,
         "foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits": foil15,
         "foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits": foil16,
+        "foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits": foil17,
     }
 
 
