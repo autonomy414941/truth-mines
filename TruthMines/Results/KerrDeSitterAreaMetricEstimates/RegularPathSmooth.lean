@@ -29,16 +29,17 @@ variable (N : ConformalNormalChart hm a ha p)
 
 theorem locally_normal_isometric_path (hμ:0<μ) {F:Fields} {D O:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
-    (hO:IsOpen O) (hpO:p∈O) (OD:O⊆D)
-    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
+    (hO:IsOpen O) (hpO:p∈O∩D)
+    (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k O)
+    (localDist:∀q∈O∩D,HasLocalRadialDistance hm ha F D q)
     {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I D)
     (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
     {t:ℝ}(ht:t∈I) (center:γ t=p) :
     ∃u:Plane,conformalAreaPair μ a p u u=1 ∧
       γ=ᶠ[𝓝 t] fun s=>N.exp ((s-t)•u) := by
-  obtain ⟨δ,d0,u,v,hu,hv,rays⟩:=N.isometry_two_normal_rays hμ hD hK hF hO hpO OD positive same
+  obtain ⟨δ,d0,u,v,hu,hv,rays⟩:=N.isometry_two_normal_rays hμ hD hK hF hO hpO positive (fun _ h=>same h.1) localDist
     hI image isom ht center
-  have A:=N.isometry_two_rays_antipodal hD hF (OD hpO) (positive _ hpO) (same hpO)
+  have A:=N.isometry_two_rays_antipodal hD hF hpO.2 (positive _ hpO) (same hpO.1)
     hI image isom ht d0 hu hv rays
   have ev:v= -u:=eq_neg_of_add_eq_zero_right A
   refine ⟨u,hu,?_⟩
@@ -61,8 +62,9 @@ is smooth, unit-speed, and obeys the ordinary geodesic equation of the
 actual smooth affine metric. -/
 theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
-    (hO:IsOpen O) (hpO:p∈O) (OD:O⊆D)
-    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
+    (hO:IsOpen O) (hpO:p∈O∩D)
+    (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k O)
+    (localDist:∀q∈O∩D,HasLocalRadialDistance hm ha F D q)
     {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I D)
     (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
     {t:ℝ}(ht:t∈I) (center:γ t=p) :
@@ -72,7 +74,7 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
         (-(2*directional (deriv γ t) F.k p)•deriv γ t+
           (μ^2*(deriv γ t).1^2+(deriv γ t).2^2)•
           (μ⁻¹^2*orbitD 0 F.k p,orbitD 1 F.k p)) t := by
-  obtain ⟨u,hu,E⟩:=N.locally_normal_isometric_path hμ hD hK hF hO hpO OD positive same
+  obtain ⟨u,hu,E⟩:=N.locally_normal_isometric_path hμ hD hK hF hO hpO positive same localDist
     hI image isom ht center
   have zS:(0:Plane)∈N.exp.source:=by rw [N.source];exact mem_ball_self N.positive
   have hE:ContDiffAt ℝ ∞ N.exp 0:=N.smooth.contDiffAt (N.exp.open_source.mem_nhds zS)
@@ -91,7 +93,7 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
   have v:HasDerivAt γ u t:=vβ.congr_of_eventuallyEq E
   have un:areaMetric μ F p (deriv γ t) (deriv γ t)=1:=by
     rw [v.deriv]
-    rwa [pair_eval,same hpO] at hu
+    rwa [pair_eval,same hpO.1] at hu
   let b:=N.r/(‖u‖+1)/2
   have b0:0<b:=div_pos (div_pos N.positive (by positivity)) (by norm_num)
   have bS:b•u∈N.exp.source:=by
@@ -140,7 +142,7 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
   have DD:=((h0.symm ▸ hηder).scomp t B).const_smul b⁻¹
   have slope (w:Plane):directional (b•w) a p=b*directional w a p:=by unfold directional;rw [map_smul];rfl
   rw [slope] at DD
-  have nearEq:a=ᶠ[𝓝 p] F.k := Filter.Eventually.mono (show ∀ᶠ x in 𝓝 p, x∈O from hO.mem_nhds hpO) same
+  have nearEq:a=ᶠ[𝓝 p] F.k := Filter.Eventually.mono (show ∀ᶠ x in 𝓝 p, x∈O from hO.mem_nhds hpO.1) same
   have eqD(w:Plane):directional w a p=directional w F.k p:=directional_congr _ nearEq
   have eqOrbit(i:OrbitSlot):orbitD i a p=orbitD i F.k p:=eqD _
   rw [eqD,eqOrbit,eqOrbit] at DD

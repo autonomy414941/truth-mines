@@ -42,38 +42,78 @@ theorem regular_isometry_continuousAt {μ:ℝ} (hm:0<μ) {F:Fields} {D:Set Plane
   rw [eq,dist_comm (γ t)] at S
   exact S.trans_lt (by rw [mul_comm];exact (lt_div_iff₀ k0).1 hse)
 
+/-- Local exactness of native radial arcs in the original domain. This
+follows from Gauss calibration in a regular interior neighborhood, or
+from the proved short reflection theorem at a regular boundary. -/
+def HasLocalRadialDistance {μ:ℝ} {a:Plane→ℝ} (hm:μ≠0) (ha:ContDiff ℝ ∞ a)
+    (F:Fields) (D:Set Plane) (q:Plane) : Prop :=
+  ∀ M:ConformalNormalChart hm a ha q,
+    ∀ᶠ z in 𝓝[D] q, z∈D ∧ z∈M.exp.target ∧
+      (∀t∈Icc (0:ℝ) 1,M.exp (t•M.exp.symm z)∈D) ∧
+      finiteAreaDistance μ F D q z=radialNorm μ a q (M.exp.symm z)
+
 namespace ConformalNormalChart
 variable {μ : ℝ} {a : Plane→ℝ} {p : Plane} {hm : μ≠0} {ha : ContDiff ℝ ∞ a}
 variable (N : ConformalNormalChart hm a ha p)
+
+/-- Shrink the genuine local radial formula into any open chart
+neighborhood, including if the center lies on a reflected edge. -/
+theorem relative_exact_in_open {F:Fields} {D O:Set Plane}
+    (hO:IsOpen O) (hpO:p∈O)
+    (near:∀ᶠ q in 𝓝[D] p, q∈D ∧ q∈N.exp.target ∧
+      (∀t∈Icc (0:ℝ) 1,N.exp (t•N.exp.symm q)∈D) ∧
+      finiteAreaDistance μ F D p q=radialNorm μ a p (N.exp.symm q)) :
+    ∀ᶠ q in 𝓝[D] p,q∈O∩D ∧ q∈N.exp.target ∧
+      (∀t∈Icc (0:ℝ) 1,N.exp (t•N.exp.symm q)∈O∩D) ∧
+      finiteAreaDistance μ F D p q=radialNorm μ a p (N.exp.symm q) := by
+  have zS:(0:Plane)∈N.exp.source:=by rw [N.source];exact mem_ball_self N.positive
+  have pT:p∈N.exp.target:=Eq.mp (congrArg (fun x=>x∈N.exp.target) N.base) (N.exp.map_source zS)
+  have log0:N.exp.symm p=0:=(congrArg N.exp.symm N.base.symm).trans (N.exp.left_inv zS)
+  have pre:∀ᶠ v in 𝓝 (0:Plane),N.exp v∈O :=
+    (N.exp.continuousAt zS).tendsto.eventually (by simpa only [N.base] using (show ∀ᶠ q in 𝓝 p,q∈O from hO.mem_nhds hpO))
+  obtain ⟨r,r0,br⟩:=Metric.mem_nhds_iff.mp pre
+  have P:∀ᶠ q in 𝓝[D] p,‖N.exp.symm q‖<r :=
+    ((N.exp.continuousAt_symm pT).norm.tendsto.eventually
+      (eventually_lt_nhds (by rwa [log0,norm_zero]))).filter_mono nhdsWithin_le_nhds
+  filter_upwards [near,P] with q ⟨qD,qT,path,dist⟩ qr
+  have Opath(t:ℝ)(ht:t∈Icc 0 1):N.exp (t•N.exp.symm q)∈O:=by
+    apply br
+    rw [mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_nonneg ht.1]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans_lt qr
+  have qO:q∈O:=by simpa only [one_smul,N.exp.right_inv qT] using Opath 1 (right_mem_Icc.2 zero_le_one)
+  exact ⟨⟨qO,qD⟩,qT,fun t ht=>⟨Opath t ht,path t ht⟩,dist⟩
 
 /-- Once the center and radial distance are fixed, an isometric path
 in a genuine normal neighborhood has locally constant direction,
 even before regularity of that path has been established. -/
 theorem isometry_direction_eventually_eq (hμ:0<μ) {F:Fields} {D O:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
-    (hp:p∈D) (hO:IsOpen O) (OD:O⊆D) (OT:O⊆N.exp.target)
-    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
-    (radial:∀z∈O,finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z))
-    {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I O)
+    (hp:p∈D) (hO:IsOpen O) (OT:O∩D⊆N.exp.target)
+    (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k (O∩D))
+    (localDist:∀q∈O∩D,HasLocalRadialDistance hm ha F D q)
+    (radial:∀z∈O∩D,finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z))
+    {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I (O∩D))
     (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
     {t0:ℝ} (after:∀t∈I,t0<t)
     (distCenter:∀t∈I,finiteAreaDistance μ F D p (γ t)=t-t0)
     {s:ℝ}(hs:s∈I) :
     ∀ᶠ t in 𝓝 s, (t-t0)⁻¹•N.exp.symm (γ t)=(s-t0)⁻¹•N.exp.symm (γ s) := by
   let q:=γ s
-  have qO:q∈O:=image hs
-  have qD:=OD qO
+  have qO:q∈O∩D:=image hs
+  have qD:=qO.2
   have qPos:completionDensity F q≠0:=by
     unfold completionDensity
     exact mul_ne_zero (positive q qO).ne' (Real.exp_pos _).ne'
   have c:ContinuousAt γ s:=regular_isometry_continuousAt hμ hD hK hF hI
-    (fun t ht=>OD (image ht)) isom hs qPos
+    (fun t ht=>(image ht).2) isom hs qPos
   obtain ⟨M⟩:=exists_conformalNormalChart hm a ha q
-  have near:=M.exact_normal_distance_near hμ hD hK hF hO qO OD positive same
-  have H:∀ᶠ t in 𝓝 s,γ t∈O ∧ γ t∈M.exp.target ∧
-      (∀u∈Icc (0:ℝ) 1,M.exp (u•M.exp.symm (γ t))∈O) ∧
+  have near:=M.relative_exact_in_open hO qO.1 (localDist q qO M)
+  have ct: Tendsto γ (𝓝 s) (𝓝[D] q):=tendsto_nhdsWithin_iff.2
+    ⟨c.tendsto,Filter.Eventually.mono (show ∀ᶠ t in 𝓝 s,t∈I from hI.mem_nhds hs) (fun t ht=>(image ht).2)⟩
+  have H:∀ᶠ t in 𝓝 s,γ t∈O∩D ∧ γ t∈M.exp.target ∧
+      (∀u∈Icc (0:ℝ) 1,M.exp (u•M.exp.symm (γ t))∈O∩D) ∧
       finiteAreaDistance μ F D q (γ t)=radialNorm μ a q (M.exp.symm (γ t)):=
-    c.tendsto.eventually near
+    ct.eventually near
   filter_upwards [hI.mem_nhds hs,H] with t ht ⟨tO,tT,path,dist⟩
   let v:=M.exp.symm (γ t)
   let β:=fun u:ℝ=>M.exp (u•v)
@@ -95,7 +135,7 @@ theorem isometry_direction_eventually_eq (hμ:0<μ) {F:Fields} {D O:Set Plane}
   have d1:finiteAreaDistance μ F D p (β 1)=(s-t0)+(t-s):=by rw [b1,distCenter t ht];ring
   have short:finiteAreaDistance μ F D (β 0) (β 1)=|t-s| := by rw [b0,b1,isom s hs t ht,abs_sub_comm]
   have ray:=N.minimizing_arc_same_ray hD hK hF hp reg
-    (fun u hu=>OD (path u hu)) (fun u hu=>OT (path u hu))
+    (fun u hu=>(path u hu).2) (fun u hu=>OT (path u hu))
     (fun u hu=>positive _ (path u hu)) (fun u hu=>same (path u hu))
     (fun u hu=>radial _ (path u hu))
     (sub_pos.mpr (after s hs)) (show 0<(s-t0)+(t-s) by linarith only [after t ht])
@@ -111,10 +151,11 @@ theorem isometry_direction_eventually_eq (hμ:0<μ) {F:Fields} {D O:Set Plane}
 of regular points, including the case of a merely metric isometry. -/
 theorem isometry_direction_constant (hμ:0<μ) {F:Fields} {D O:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
-    (hp:p∈D) (hO:IsOpen O) (OD:O⊆D) (OT:O⊆N.exp.target)
-    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
-    (radial:∀z∈O,finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z))
-    {I:Set ℝ} (hI:IsOpen I) (conn:IsPreconnected I) {γ:ℝ→Plane} (image:MapsTo γ I O)
+    (hp:p∈D) (hO:IsOpen O) (OT:O∩D⊆N.exp.target)
+    (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k (O∩D))
+    (localDist:∀q∈O∩D,HasLocalRadialDistance hm ha F D q)
+    (radial:∀z∈O∩D,finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z))
+    {I:Set ℝ} (hI:IsOpen I) (conn:IsPreconnected I) {γ:ℝ→Plane} (image:MapsTo γ I (O∩D))
     (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
     {t0:ℝ} (after:∀t∈I,t0<t)
     (distCenter:∀t∈I,finiteAreaDistance μ F D p (γ t)=t-t0)
@@ -124,7 +165,7 @@ theorem isometry_direction_constant (hμ:0<μ) {F:Fields} {D O:Set Plane}
   let f:I→Plane:=fun t=>u t.val
   let _ : PreconnectedSpace I := isPreconnected_iff_preconnectedSpace.mp conn
   have locally:IsLocallyConstant f := (IsLocallyConstant.iff_eventually_eq f).2 fun t=>by
-    have E:=N.isometry_direction_eventually_eq hμ hD hK hF hp hO OD OT positive same radial hI image
+    have E:=N.isometry_direction_eventually_eq hμ hD hK hF hp hO OT positive same localDist radial hI image
       isom after distCenter t.property
     exact continuous_subtype_val.continuousAt.tendsto.eventually E
   intro t ht
@@ -141,8 +182,9 @@ in the next module; at this stage no differentiability at the joining
 point is assumed. -/
 theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
-    (hO:IsOpen O) (hpO:p∈O) (OD:O⊆D)
-    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
+    (hO:IsOpen O) (hpO:p∈O∩D)
+    (positive:∀z∈O∩D,0<F.axial z) (same:EqOn a F.k (O∩D))
+    (localDist:∀q∈O∩D,HasLocalRadialDistance hm ha F D q)
     {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I D)
     (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
     {t:ℝ}(ht:t∈I) (center:γ t=p) :
@@ -153,11 +195,12 @@ theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
     rw [center]
     exact mul_ne_zero (positive _ hpO).ne' (Real.exp_pos _).ne'
   have ct:=regular_isometry_continuousAt hμ hD hK hF hI image isom ht qp
-  have near:=N.exact_normal_distance_near hμ hD hK hF hO hpO OD positive same
-  obtain ⟨W,wW,hW,wp⟩:=_root_.mem_nhds_iff.1 near
-  have Wp(z:Plane)(hz:z∈W):z∈O ∧ z∈N.exp.target ∧
+  have near:=N.relative_exact_in_open hO hpO.1 (localDist p hpO N)
+  obtain ⟨U,U0,hU⟩:=mem_nhdsWithin_iff_exists_mem_nhds_inter.mp near
+  obtain ⟨W,wW,hW,wp⟩:=_root_.mem_nhds_iff.1 U0
+  have Wp(z:Plane)(hz:z∈W∩D):z∈O∩D ∧ z∈N.exp.target ∧
       finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z) := by
-    have H:=wW hz
+    have H:=hU ⟨wW hz.1,hz.2⟩
     exact ⟨H.1,H.2.1,H.2.2.2⟩
   have E : {s | γ s∈W ∧ s∈I}∈𝓝 t := by
     exact inter_mem (ct.preimage_mem_nhds (hW.mem_nhds (center.symm ▸ wp))) (hI.mem_nhds ht)
@@ -173,7 +216,7 @@ theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
       rw [mem_ball,Real.dist_eq]
       have zz:|(t+σ*s)-t|=s:=by rw [show (t+σ*s)-t=σ*s by ring,abs_mul,hσ,one_mul,abs_of_pos hs.1]
       rw [zz];exact hs.2
-    have im:MapsTo β J W:=fun s hs=>(H s hs).1
+    have im:MapsTo β J (W∩D):=fun s hs=>⟨(H s hs).1,image ((H s hs).2)⟩
     have iso(s:ℝ)(hs:s∈J)(r:ℝ)(hr:r∈J):
         finiteAreaDistance μ F D (β s) (β r)=|s-r| := by
       rw [show β s=γ (t+σ*s) from rfl,show β r=γ (t+σ*r) from rfl,
@@ -183,10 +226,10 @@ theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
       rw [←center,show β s=γ (t+σ*s) from rfl,isom t ht _ (H s hs).2,
         show t-(t+σ*s)= -(σ*s) by ring,abs_neg,abs_mul,hσ,one_mul,abs_of_pos hs.1,sub_zero]
     let u:Plane:=s0⁻¹•N.exp.symm (β s0)
-    have r := N.isometry_direction_constant hμ hD hK hF (OD hpO) hW
-      (fun z hz=>OD (Wp z hz).1) (fun z hz=>(Wp z hz).2.1)
+    have r := N.isometry_direction_constant hμ hD hK hF hpO.2 hW
+      (fun z hz=>(Wp z hz).2.1)
       (fun z hz=>positive z (Wp z hz).1) (fun z hz=>same (Wp z hz).1)
-      (fun z hz=>(Wp z hz).2.2) isOpen_Ioo (convex_Ioo (0:ℝ) δ).isPreconnected
+      (fun z hz=>localDist z (Wp z hz).1) (fun z hz=>(Wp z hz).2.2) isOpen_Ioo (convex_Ioo (0:ℝ) δ).isPreconnected
       im iso (t0:=0) (fun s hs=>hs.1) centerDist hS
     have R:radialNorm μ a p (N.exp.symm (β s0))=s0 := by
       rw [←(Wp _ (im hS)).2.2,centerDist s0 hS,sub_zero]
