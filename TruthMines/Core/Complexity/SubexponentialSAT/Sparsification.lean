@@ -123,7 +123,7 @@ sparsification theorem, with arbitrary prescribed positive exponential
 rate. An empty clause can be handled separately as an unsatisfiable
 input, so all clauses here are nonempty. -/
 theorem sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℕ, ∀ F : ClauseFamily X,
+    ∃ C : ℕ, ∀ (X : Type) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
       (∀ p ∈ F, p.card ≤ k) → (∀ p ∈ F, p.Nonempty) →
       ∃ L : List (ClauseFamily X),
         (L.length : ℝ) ≤ Real.exp (ε * Fintype.card X) ∧
@@ -131,7 +131,8 @@ theorem sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
           (∀ x : X, (G.filter fun p => x ∈ p).card ≤ C)) ∧
         ∀ s : Finset X, Covers F s ↔ ∃ G ∈ L, Covers G s := by
   obtain ⟨a, ha, z, hz, hz1, hr⟩ := exists_small_sparsification_rate k ε hε
-  refine ⟨∑ l ∈ Icc 1 k, thresholdFor a (l - 1), fun F hw hn => ?_⟩
+  refine ⟨∑ l ∈ Icc 1 k, thresholdFor a (l - 1), ?_⟩
+  intro X _ _ F hw hn
   let T := makeTree (thresholdFor a) (thresholdFor_pos (Nat.zero_lt_of_lt ha)) (prune F) (prune_antichain _)
   refine ⟨T.leaves.map Prod.snd, ?_, ?_, ?_⟩
   · rw [List.length_map]

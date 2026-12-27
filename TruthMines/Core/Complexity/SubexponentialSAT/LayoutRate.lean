@@ -108,13 +108,15 @@ small per-jet enumeration rate. The constants do not depend on that
 instance. -/
 theorem exact_counting_small_enumerations (kv ke k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ s u C₁ C₂ : ℕ, 2 ≤ u ∧
+      ∀ (V E I : Type) [Fintype V] [Fintype E] [Fintype I] [DecidableEq V] [DecidableEq E],
       ∀ F : ClauseIncidenceSystem V E I,
         (∀ v, (univ.filter fun i : I => F.variableOf i = v).card ≤ kv) →
         (∀ e, (univ.filter fun i : I => F.clauseOf i = e).card ≤ ke) →
         Fintype.card I ≤ k * Fintype.card V →
         C₁ ≤ Fintype.card I → C₂ ≤ Fintype.card V →
         ∃ B J : ℕ, ∃ L : IncidenceLayout F.variableOf F.clauseOf (u ^ 4) B (Fin (2 ^ s)),
-          J ≤ Fintype.card I * (2 * u ^ 3) + 1 ∧
+          J ≤ Fintype.card I * (2 * u ^ 3) + 1 ∧ 0 < J ∧
+          Fintype.card I * (2 * u ^ 3) < u ^ 4 * J ∧
           separatedCount F L (u ^ 3) J = (countAssignments F : ℚ) ∧
           ∀ t : Fin (u ^ 4), ∀ j < J,
             (separatedEnumerationCount L (u ^ 3) t j : ℝ) ≤
@@ -125,7 +127,8 @@ theorem exact_counting_small_enumerations (kv ke k : ℕ) (ε : ℝ) (hε : 0 < 
   let D := Fintype.card (ArrayLabel (Fin Q) (Fin (2 ^ s)))
   let C₁ := (kv + ke + 1) * D ^ 2
   let C₂ := (kv + ke + 1) * Q * (2 ^ s) ^ 2
-  refine ⟨s, u, C₁, C₂, hu, fun F hv he hM hM0 hN0 => ?_⟩
+  refine ⟨s, u, C₁, C₂, hu, ?_⟩
+  intro V E I _ _ _ _ _ F hv he hM hM0 hN0
   have hQ : 0 < Q := by dsimp [Q]; positivity
   obtain ⟨B, L, hB, hG⟩ := exists_balanced_layout hQ F.variableOf F.clauseOf hv he hM0 hN0
   let m := Fintype.card I * (2 * R)
@@ -136,7 +139,7 @@ theorem exact_counting_small_enumerations (kv ke k : ℕ) (ε : ℝ) (hε : 0 < 
     unfold J
     rw [Nat.mul_add, Nat.mul_one]
     omega
-  refine ⟨B, J, L, ?_, separatedCount_eq F L R J (Nat.succ_pos _) hdeg, ?_⟩
+  refine ⟨B, J, L, ?_, Nat.succ_pos _, hdeg, separatedCount_eq F L R J (Nat.succ_pos _) hdeg, ?_⟩
   · unfold J m R
     have hd := Nat.div_le_self (Fintype.card I * (2 * u ^ 3)) Q
     omega
