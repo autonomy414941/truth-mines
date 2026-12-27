@@ -11,8 +11,7 @@ output-soundness implication for the specified class of fault-tolerantly compile
 circuit-to-Hamiltonian framework of Anurag Anshu, Nikolas P. Breuckmann, and Quynh T. Nguyen,
 *Circuit-to-Hamiltonian from tensor networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`,
 Section 1 pp. 2–3, Theorem 4.16 p. 25, Section 6.1–6.2 Claim 6.1 & Theorem 6.6 pp. 30–34, and
-Section 8 Open Question 1 pp. 38–39; highlighted as the central missing ingredient toward
-super-inverse-polynomial quantum PCP promise gaps via adversarial fault tolerance in Nikolas P.
+Section 8 Open Question 1 pp. 38–39; discussed as an obstacle to the quantum-PCP route using adversarial fault tolerance in Nikolas P.
 Breuckmann, Louis Golowich, and Umesh Vazirani, *Fault-Tolerant Quantum Computation with Adversarial
 Errors*, FOCS 2026, `arXiv:2608.16857v2`, Section 1.2 pp. 5–6).
 

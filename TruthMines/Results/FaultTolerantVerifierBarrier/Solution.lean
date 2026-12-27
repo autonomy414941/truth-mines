@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FaultTolerantVerifierBarrier.Statement
-public import TruthMines.Results.FaultTolerantVerifierBarrier.UniformAssembly
+public import TruthMines.Results.FaultTolerantVerifierBarrier.IntegratedAssembly
 
 /-! # Exact solution of the uniform fault-tolerant verifier barrier -/
 
