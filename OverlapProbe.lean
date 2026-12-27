@@ -1,0 +1,17 @@
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Tactic
+open Set
+#check taylor_mean_remainder_lagrange_iteratedDeriv
+#check iteratedDerivWithin_eq_iteratedDeriv
+#check iteratedDerivWithin_eq_iteratedDeriv_of_isOpen
+#check ContDiffAt.contDiffWithinAt
+#check iteratedFDerivWithin_eq_iteratedFDeriv
+#check iteratedDerivWithin_eq_iteratedFDerivWithin
+#check iteratedDeriv_eq_iteratedFDeriv
+#check uIcc_of_le
+#check uniqueDiffOn_uIcc
+#check Icc_subset_Icc_right
+#check Icc_subset_Icc
+#check Convex.norm_image_sub_le_of_norm_deriv_le
+#check Convex.mul_sub_le_image_sub_of_le_deriv
+
