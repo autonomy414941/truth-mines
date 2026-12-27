@@ -255,13 +255,30 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     This is the simultaneous actual realization with rapid and smooth
     representatives, not a meromorphic continuation or pole theorem.
 
-**Scope boundaries.** These modules do not construct meromorphic continuations
-of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
-One (now established independently in [Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean)).
-Remaining prerequisites for the Rankin–Selberg analytic argument include automatic rapid decay of `K_∞`-finite cusp forms, the global
-pointwise absolutely convergent Fourier–Whittaker expansion when needed,
-local multiplicity one and individual local-factor theory at the
-remaining exceptional and archimedean places, meromorphic continuation
-and factorization through partial Rankin–Selberg Euler products,
-the arbitrary unitary central-character-ratio extension, and
-nonvanishing/analyticity of exceptional factors at `s = 1`.
+* [CuspidalCompactRowEuler](CuspidalCompactRowEuler.lean) proves the
+  genuine partial equal-rank Rankin–Selberg meromorphic continuation
+  of Jacquet–Shalika II, Remark 3.8, p.804, for all positive ranks and
+  number fields with finite-order central-character ratio. The actual
+  cofinal finite exception set and its intrinsic Satake parameters are
+  constructed from the nonzero irreducible unitary cuspidal constituents.
+  The ordinary Euler product in the right half-plane continues to a
+  normalized meromorphic function on the entire complex plane.
+  - The supporting compact joint test uses the native mirabolic row
+    section and the actual rapid cuspidal representatives. Its global
+    joint integral unfolds and factors into the true partial Euler
+    product times the exceptional Mellin factor. The latter is entire
+    and strictly positive on the real axis; it is not assumed nonzero.
+    For the original classical fixed-vector argument see
+    [Jacquet–Shalika II, pp.802–804](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27).
+  - `cuspidalConstituents_exists_partialL_continuation_on_cofinal`
+    supplies the genuine functions on every sufficiently large common
+    finite exclusion set, regular at every real point other than 0 and
+    1 for the trivial central ratio and at every real point for the
+    nontrivial finite-order ratio.
+
+**Scope boundaries.** The pole and nonvanishing order classification
+at one is not asserted by this continuation package. The arbitrary
+infinite-order central-character-ratio extension, completed local
+factors and converse theorems remain separate steps. Strong multiplicity
+one is established independently in
+[Global/Whittaker/StrongMultiplicityOne.lean](../Whittaker/StrongMultiplicityOne.lean).

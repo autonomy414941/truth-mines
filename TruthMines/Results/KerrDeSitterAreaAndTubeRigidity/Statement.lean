@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.HorizonModel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.PrincipalGauge
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.RodTrace
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -88,5 +89,52 @@ def Claim.curvatureRigidity : Prop :=
   ∀ {l M a rm rp rc : ℝ}, 0<l → 0≤rm → rm<rp → rp<rc → 0≤a →
     Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 →
     RealizedExterior l M a rp rc ∧ CoerciveOnExterior l M a rp rc ∧ InteriorFluxBound l M a rp rc ∧ RigidInTube l M a rp rc
+
+
+/-- Matching densities without assuming that the normal lapse derivatives have traces. -/
+def MatchedAreaComparison : Prop :=
+  ∀ {μ Λ a b c d C : ℝ}, μ ≠ 0 → 0 < Λ → a < b → c < d → 1 ≤ C →
+    ∀ {F G : Routhian.VacuumFields},
+      F.Solves μ Λ (Routhian.Rect a b c d) → G.Solves μ Λ (Routhian.Rect a b c d) →
+      F.ErnstRegular (Routhian.Rect a b c d) → G.ErnstRegular (Routhian.Rect a b c d) →
+      Routhian.PhysicalRodData a b c d C F G →
+      (∃ s : ℝ, 0 < s ∧ ∀ p ∈ Routhian.Rect a b c d,
+        G.axial p = F.axial p ∧ G.twist p = F.twist p ∧
+        G.conformal p = F.conformal p ∧ G.lapse p = s * F.lapse p) ∧
+      (∀ q ∈ Routhian.Rect a b c d, G.lapse q = F.lapse q →
+        ∀ p ∈ Routhian.Rect a b c d, G.axial p = F.axial p ∧ G.twist p = F.twist p ∧
+          G.conformal p = F.conformal p ∧ G.lapse p = F.lapse p) ∧
+      F.MetricReconstruction G μ (Routhian.Rect a b c d)
+
+/-- Strict comparison in vacuum, including the four reduced equations, all four rods,
+the separate horizon traces and their full angular profiles on one marked rectangle. -/
+def StrictMarkedRealization : Prop :=
+  ∃ X N : ℝ, 0<X ∧ 1≤N ∧ ∃ (F G : Routhian.VacuumFields) (L R : Routhian.HorizonFace),
+    let Ω:=Routhian.Rect 0 X 0 Real.pi
+    F.Solves 1 (3/7) Ω ∧ G.Solves 1 (3/7) Ω ∧ F.ErnstRegular Ω ∧ G.ErnstRegular Ω ∧
+    Routhian.RegularRodPair 0 X 0 Real.pi N F G ∧
+    Routhian.HasHorizonTraces 0 X 0 Real.pi N (Routhian.offset F G) F.axial F.lapse L R ∧
+    (∀ y, L.offset y=2*Real.log 2 ∧ R.offset y= -(2*Real.log 2) ∧
+      L.axial y=Real.sin y ∧ R.axial y=2*Real.sin y ∧ L.lapseNormal y=2/7 ∧ R.lapseNormal y= -(5/14)) ∧
+    Routhian.horizonEntropy 1 0 Real.pi L R= -(24/7)*Real.log 2 ∧ Routhian.horizonEntropy 1 0 Real.pi L R<0
+
+/-- Signed two-horizon entropy comparison with common conical and twist data:
+no pointwise equality of the two horizon area-density functions is assumed. -/
+def Claim.horizonEntropyRigidity : Prop :=
+  (∀ {μ Λ a b c d C : ℝ}, μ ≠ 0 → 0 < Λ → a < b → c < d → 1 ≤ C →
+  ∀ {F G : Routhian.VacuumFields},
+    F.Solves μ Λ (Routhian.Rect a b c d) → G.Solves μ Λ (Routhian.Rect a b c d) →
+    F.ErnstRegular (Routhian.Rect a b c d) → G.ErnstRegular (Routhian.Rect a b c d) →
+    Routhian.RegularRodPair a b c d C F G → ∀ L R : Routhian.HorizonFace,
+    Routhian.HasHorizonTraces a b c d C (Routhian.offset F G) F.axial F.lapse L R →
+    Routhian.horizonEntropy μ c d L R ≤ 0 ∧
+    (0 ≤ Routhian.horizonEntropy μ c d L R →
+      F.MetricReconstruction G μ (Routhian.Rect a b c d)) ∧
+    ((∀ y∈Icc c d, 0≤L.offset y ∧ 0≤R.offset y ∧ 0≤L.axial y ∧ 0≤R.axial y ∧
+      0≤L.lapseNormal y ∧ R.lapseNormal y≤0) → F.MetricReconstruction G μ (Routhian.Rect a b c d)) ∧
+    (Routhian.horizonEntropy μ c d L R = 0 ↔
+      ∃ s : ℝ, 0<s ∧ ∀p∈Routhian.Rect a b c d,
+        G.axial p=F.axial p ∧ G.twist p=F.twist p ∧ G.conformal p=F.conformal p ∧
+        G.lapse p=s*F.lapse p)) ∧ MatchedAreaComparison ∧ StrictMarkedRealization
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

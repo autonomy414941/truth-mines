@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.ProlateRegularity
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.OrbitDirections
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
@@ -42,8 +42,6 @@ def shrunkRectBoundaryFlux
   (∫ x in (a₁ + δ)..(b₁ - δ),
     (w 1 (x, b₂ - δ) * F 1 (x, b₂ - δ) - w 1 (x, a₂ + δ) * F 1 (x, a₂ + δ)))
 
-abbrev dxConformal (f : OrbitPlane → ℝ) := directional (directions 0) f
-abbrev dyConformal (f : OrbitPlane → ℝ) := directional (directions 1) f
 theorem orbitRect_isCompact (a₁ b₁ a₂ b₂ : ℝ) : IsCompact (orbitRect a₁ b₁ a₂ b₂) :=
   isCompact_Icc.prod isCompact_Icc
 
