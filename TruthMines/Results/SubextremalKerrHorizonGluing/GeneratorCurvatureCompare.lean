@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CombinedNormalGauge
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DiagonalNormalCovariance
+public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorReparameterization
 
 /-!
 # Local curvature comparison under actual generator reparametrisation

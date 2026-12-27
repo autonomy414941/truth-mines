@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.OperatorCovariance
 
+/-!
+# Evaluation and restriction of the lifted Kerr operators
+
+The smooth chart formulas determine the operators on Sobolev completions.
+Their compatibility with inclusions allows the regularity argument to
+work at successive indices.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -13,9 +21,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! #### 4. Smooth Chart Evaluation Theorems & Sobolev Inclusion Commutation -/
+/-! ## Compatibility with Sobolev inclusions -/
 private lemma kerrSlot2_comp_incl {s r : ℕ} (hrs : r ≤ s)
     (C : Fin 3 → Fin 3 → Bool → Fin 6 → Pt2 → ℝ)
     (hC : ∀ a₁ d₁ c l, ContDiffOn ℝ smoothOrder (C a₁ d₁ c l) (stereoDisk2 4))
@@ -115,23 +121,6 @@ lemma kerrLiftedCLMs_comp_incl (b : ℝ) (hb : |b| < 1) (s r : ℕ) (hrs : r ≤
   dsimp at e1 e1' e2 e2' e3
   rw [e1, e1', e2, e2', e3]
 
-private lemma killingChartOfPlanar_add (c : Bool) (A0 A1 A2 B0 B1 B2 : Pt2 → ℝ)
-    (a₂ d₂ : Fin 3) (p : Pt2) :
-    killingChartOfPlanar c (fun q => A0 q + B0 q) (fun q => A1 q + B1 q)
-        (fun q => A2 q + B2 q) a₂ d₂ p =
-      killingChartOfPlanar c A0 A1 A2 a₂ d₂ p + killingChartOfPlanar c B0 B1 B2 a₂ d₂ p := by
-  unfold killingChartOfPlanar; ring
-
-private lemma killingChartOfPlanar_const_mul (c : Bool) (r : ℝ) (A0 A1 A2 : Pt2 → ℝ)
-    (a₂ d₂ : Fin 3) (p : Pt2) :
-    killingChartOfPlanar c (fun q => r * A0 q) (fun q => r * A1 q)
-        (fun q => r * A2 q) a₂ d₂ p =
-      r * killingChartOfPlanar c A0 A1 A2 a₂ d₂ p := by
-  unfold killingChartOfPlanar; ring
-
-private lemma killingChartOfPlanar_zero (c : Bool) (a₂ d₂ : Fin 3) (p : Pt2) :
-    killingChartOfPlanar c (fun _ => 0) (fun _ => 0) (fun _ => 0) a₂ d₂ p = 0 := by
-  unfold killingChartOfPlanar; ring
 private lemma kerrPlanarOps_stereoTransition2 (b : ℝ) (hb : |b| < 1)
     (S : Sym2KillingL) {p : Pt2} (h14 : (1 / 4 : ℝ) < normSq2 p) (hp4 : normSq2 p < 4) :
     let S22 := fun c => planar22OfKilling c (fun a d => (S a d).chart c)

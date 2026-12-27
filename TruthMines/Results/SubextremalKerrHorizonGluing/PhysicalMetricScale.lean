@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.ConstantMetricScale
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralShiftMatch
 
 /-!
 # Physical radius scaling and the central torsion moment
@@ -39,10 +40,6 @@ lemma lengthScaleJet_comp (σ τ : ℝ) (J : DoubleNullJetData4) :
 
 lemma lengthScaleJet_one (J : DoubleNullJetData4) : lengthScaleJet 1 J=J := by
   apply doubleNullJetData4_ext_fields <;> funext z <;> simp [lengthScaleJet]
-
-lemma lengthScaleJet_stage0 (σ : ℝ) (J : DoubleNullJetData4) :
-    (lengthScaleJet σ J).toStage0=lengthScaleJet σ J.toStage0 := by
-  apply doubleNullJetData4_ext_fields <;> funext z <;> simp [lengthScaleJet,DoubleNullJetData4.toStage0]
 
 theorem lengthScaleJet_metric (σ : ℝ) (J : DoubleNullJetData4) :
     jetDoubleNullMetric4 (lengthScaleJet σ J)=metricScale (σ^2) (jetDoubleNullMetric4 J) := by
@@ -119,10 +116,10 @@ lemma normalized_torsion_lengthScale {U : Set Vec4} {J : DoubleNullJetData4} {σ
   · simp only [torsionPair,Base.torsion]
     rw [lengthScaleJet_logD hA hσ hz 2]
     simp only [stage1P2,opticalBase,lengthScaleJet]
-    field_simp [hσ.ne',(hA.pos z hz).ne'] <;> ring
+    field_simp [hσ.ne',(hA.pos z hz).ne']
   · simp only [torsionPair,Base.torsion]
     rw [lengthScaleJet_logD hA hσ hz 3]
     simp only [stage1P3,opticalBase,lengthScaleJet]
-    field_simp [hσ.ne',(hA.pos z hz).ne'] <;> ring
+    field_simp [hσ.ne',(hA.pos z hz).ne']
 
 end TruthMines.SubextremalKerrHorizonGluing

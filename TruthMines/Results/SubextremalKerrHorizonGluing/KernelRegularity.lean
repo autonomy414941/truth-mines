@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Sobolev Tower `C^∞(S²)` Regularity Upgrade and Inclusion Injectivity -/
 
 /-- Any compatible Sobolev tower `u : ∀ k : ℕ, SphereH (k + 2)` comes from a unique global
@@ -481,6 +479,23 @@ lemma smoothSphereFn_l2_orthog_of_evenL2Submodule {r : ℕ} {f : SmoothSphereFn}
   rw [sphereIncl_smooth] at c1 c2
   exact ⟨c1.trans h1, c2.trans h2⟩
 
+/-- Each component of a kernel tower starts at some Sobolev index `d ≥ 2`.
+Restricting at every level gives a tower based at 2. Injectivity of the
+inclusions recovers its smooth representative at the original indices. -/
+private lemma smooth_shifted_tower (d : ℕ) (hd : 2 ≤ d)
+    (u : ∀ k : ℕ, SphereH (k + d))
+    (step : ∀ k, sphereIncl (k + 1 + d) (k + d) (by omega) (u (k + 1)) = u k) :
+    ∃ f : SmoothSphereFn, ∀ k, u k = smoothToSphereH (k + d) f := by
+  let v (k : ℕ) := sphereIncl (k + d) (k + 2) (by omega) (u k)
+  have hv (k : ℕ) : sphereIncl (k + 3) (k + 2) (by omega) (v (k+1)) = v k := by
+    dsimp only [v]
+    rw [sphereIncl_comp_apply, ← step k, sphereIncl_comp_apply]
+  obtain ⟨f, hf⟩ := exists_smoothSphereFn_of_sphereHTower v hv
+  refine ⟨f, fun k => ?_⟩
+  apply sphereIncl_injective (k + d) (k + 2) (by omega)
+  rw [sphereIncl_smooth]
+  exact hf k
+
 /-- **`C^∞(S²)` Elliptic Kernel Regularity for `subextremalPSubCLM`**:
 Every `x = (u₁, u₂) ∈ SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)` in `ker (subextremalPSubCLM b hb s)`
 is represented by a global smooth pair `(f₁, f₂) : SmoothSphereFn × SmoothSphereFn` that is
@@ -501,9 +516,11 @@ theorem exists_smooth_of_ker_subextremalPSubCLM (b : ℝ) (hb : |b| < 1) (s : �
       x₀.2.1.1 = smoothToSphereH (0 + 8) f₂ ∧
       subextremalPSubCLM b hb 0 x₀ = 0 := by
   obtain ⟨xt, hxt_s, hxt_step, hxt_L⟩ :=
-    exists_ker_tower_of_step_factor
+    @exists_ker_tower_of_step_factor
       (fun r => SphereEvenL2H (r + 8) × SphereEvenL2H (r + 8))
       (fun r => SphereEvenL2H r × SphereEvenL2H r)
+      (fun _ => inferInstance) (fun _ => inferInstance)
+      (fun _ => inferInstance) (fun _ => inferInstance)
       (fun r₁ r₂ h => pSubSpaceIncl (r₁ + 8) (r₂ + 8) (by omega))
       (fun r₁ r₂ h => pSubSpaceIncl r₁ r₂ h)
       (fun r₁ r₂ h => pSubSpaceIncl_injective (r₁ + 8) (r₂ + 8) (by omega))
@@ -516,45 +533,12 @@ theorem exists_smooth_of_ker_subextremalPSubCLM (b : ℝ) (hb : |b| < 1) (s : �
       (fun r => pSubPrincipalEquiv_comp_incl (r + 1) r (by omega))
       (exists_factor_subextremalPSubCLM_sub_principal b hb)
       s x hx
-  -- Build `SphereH (k + 2)` towers for `u₁` and `u₂` by projecting from `xt k : H^{k + 8}`:
-  let u1_t : ∀ k : ℕ, SphereH (k + 2) :=
-    fun k => sphereIncl (k + 8) (k + 2) (by omega) (xt k).1.1.1
-  let u2_t : ∀ k : ℕ, SphereH (k + 2) :=
-    fun k => sphereIncl (k + 8) (k + 2) (by omega) (xt k).2.1.1
-  have hu1_compat : ∀ k : ℕ, sphereIncl (k + 3) (k + 2) (by omega) (u1_t (k + 1)) = u1_t k := by
-    intro k
-    dsimp only [u1_t]
-    have hstep1 : sphereIncl (k + 9) (k + 8) (by omega) (xt (k + 1)).1.1.1 = (xt k).1.1.1 :=
-      congrArg (fun z : SphereEvenL2H (k + 8) × SphereEvenL2H (k + 8) => z.1.1.1) (hxt_step k)
-    have hc1 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 9) (k + 3) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.1.1
-    have hc2 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 9) (k + 8) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.1.1
-    dsimp only [ContinuousLinearMap.comp_apply] at hc1 hc2
-    rw [hc1, ← hc2, hstep1]
-  have hu2_compat : ∀ k : ℕ, sphereIncl (k + 3) (k + 2) (by omega) (u2_t (k + 1)) = u2_t k := by
-    intro k
-    dsimp only [u2_t]
-    have hstep2 : sphereIncl (k + 9) (k + 8) (by omega) (xt (k + 1)).2.1.1 = (xt k).2.1.1 :=
-      congrArg (fun z : SphereEvenL2H (k + 8) × SphereEvenL2H (k + 8) => z.2.1.1) (hxt_step k)
-    have hc1 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 9) (k + 3) (k + 2) (by omega) (by omega))) (xt (k + 1)).2.1.1
-    have hc2 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 9) (k + 8) (k + 2) (by omega) (by omega))) (xt (k + 1)).2.1.1
-    dsimp only [ContinuousLinearMap.comp_apply] at hc1 hc2
-    rw [hc1, ← hc2, hstep2]
-  obtain ⟨f₁, hf₁⟩ := exists_smoothSphereFn_of_sphereHTower u1_t hu1_compat
-  obtain ⟨f₂, hf₂⟩ := exists_smoothSphereFn_of_sphereHTower u2_t hu2_compat
-  have hxt_eq1 : ∀ k : ℕ, (xt k).1.1.1 = smoothToSphereH (k + 8) f₁ := by
-    intro k
-    apply sphereIncl_injective (k + 8) (k + 2) (by omega)
-    rw [sphereIncl_smooth]
-    exact hf₁ k
-  have hxt_eq2 : ∀ k : ℕ, (xt k).2.1.1 = smoothToSphereH (k + 8) f₂ := by
-    intro k
-    apply sphereIncl_injective (k + 8) (k + 2) (by omega)
-    rw [sphereIncl_smooth]
-    exact hf₂ k
+  obtain ⟨f₁, hxt_eq1⟩ := smooth_shifted_tower 8 (by decide) (fun k => (xt k).1.1.1)
+    (fun k => congrArg (fun z : SphereEvenL2H (k + 8) × SphereEvenL2H (k + 8) =>
+      z.1.1.1) (hxt_step k))
+  obtain ⟨f₂, hxt_eq2⟩ := smooth_shifted_tower 8 (by decide) (fun k => (xt k).2.1.1)
+    (fun k => congrArg (fun z : SphereEvenL2H (k + 8) × SphereEvenL2H (k + 8) =>
+      z.2.1.1) (hxt_step k))
   have hx1 : x.1.1.1 = smoothToSphereH (s + 8) f₁ := by rw [← hxt_s, hxt_eq1 s]
   have hx2 : x.2.1.1 = smoothToSphereH (s + 8) f₂ := by rw [← hxt_s, hxt_eq2 s]
   have hev1 : SmoothSphereFn.halfTurnLinear f₁ = f₁ :=
@@ -590,9 +574,11 @@ theorem exists_smooth_of_ker_subextremalQShearCLM (b : ℝ) (hb : |b| < 1) (s : 
       x₀.2.1 = smoothToSphereH (0 + 4) g₀ ∧
       subextremalQShearCLM b hb 0 x₀ = 0 := by
   obtain ⟨xt, hxt_s, hxt_step, hxt_L⟩ :=
-    exists_ker_tower_of_step_factor
+    @exists_ker_tower_of_step_factor
       (fun r => (SphereEvenL2H (r + 6) × SphereEvenL2H (r + 6)) × SphereEvenH (r + 4))
       (fun r => (SphereEvenL2H r × SphereEvenL2H r) × SphereEvenH (r + 2))
+      (fun _ => inferInstance) (fun _ => inferInstance)
+      (fun _ => inferInstance) (fun _ => inferInstance)
       qShearDomainIncl
       qShearCodomainIncl
       qShearDomainIncl_injective
@@ -605,57 +591,15 @@ theorem exists_smooth_of_ker_subextremalQShearCLM (b : ℝ) (hb : |b| < 1) (s : 
       (fun r => qShearPrincipalEquiv_comp_incl (r + 1) r (by omega))
       (exists_factor_subextremalQShearCLM_sub_principal b hb)
       s x hx
-  let u1_t : ∀ k : ℕ, SphereH (k + 2) :=
-    fun k => sphereIncl (k + 6) (k + 2) (by omega) (xt k).1.1.1.1
-  let u2_t : ∀ k : ℕ, SphereH (k + 2) :=
-    fun k => sphereIncl (k + 6) (k + 2) (by omega) (xt k).1.2.1.1
-  let g_t : ∀ k : ℕ, SphereH (k + 2) :=
-    fun k => sphereIncl (k + 4) (k + 2) (by omega) (xt k).2.1
-  have hu1_compat : ∀ k : ℕ, sphereIncl (k + 3) (k + 2) (by omega) (u1_t (k + 1)) = u1_t k := by
-    intro k; dsimp only [u1_t]
-    have hstep1 : sphereIncl (k + 7) (k + 6) (by omega) (xt (k + 1)).1.1.1.1 = (xt k).1.1.1.1 :=
-      congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
-        z.1.1.1.1) (hxt_step k)
-    have hc1 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 7) (k + 3) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.1.1.1
-    have hc2 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 7) (k + 6) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.1.1.1
-    dsimp only [ContinuousLinearMap.comp_apply] at hc1 hc2
-    rw [hc1, ← hc2, hstep1]
-  have hu2_compat : ∀ k : ℕ, sphereIncl (k + 3) (k + 2) (by omega) (u2_t (k + 1)) = u2_t k := by
-    intro k; dsimp only [u2_t]
-    have hstep2 : sphereIncl (k + 7) (k + 6) (by omega) (xt (k + 1)).1.2.1.1 = (xt k).1.2.1.1 :=
-      congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
-        z.1.2.1.1) (hxt_step k)
-    have hc1 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 7) (k + 3) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.2.1.1
-    have hc2 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 7) (k + 6) (k + 2) (by omega) (by omega))) (xt (k + 1)).1.2.1.1
-    dsimp only [ContinuousLinearMap.comp_apply] at hc1 hc2
-    rw [hc1, ← hc2, hstep2]
-  have hg_compat : ∀ k : ℕ, sphereIncl (k + 3) (k + 2) (by omega) (g_t (k + 1)) = g_t k := by
-    intro k; dsimp only [g_t]
-    have hstepG : sphereIncl (k + 5) (k + 4) (by omega) (xt (k + 1)).2.1 = (xt k).2.1 :=
-      congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
-        z.2.1) (hxt_step k)
-    have hc1 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 5) (k + 3) (k + 2) (by omega) (by omega))) (xt (k + 1)).2.1
-    have hc2 := congrFun (congrArg DFunLike.coe
-      (sphereIncl_comp (k + 5) (k + 4) (k + 2) (by omega) (by omega))) (xt (k + 1)).2.1
-    dsimp only [ContinuousLinearMap.comp_apply] at hc1 hc2
-    rw [hc1, ← hc2, hstepG]
-  obtain ⟨f₁, hf₁⟩ := exists_smoothSphereFn_of_sphereHTower u1_t hu1_compat
-  obtain ⟨f₂, hf₂⟩ := exists_smoothSphereFn_of_sphereHTower u2_t hu2_compat
-  obtain ⟨g₀, hg₀⟩ := exists_smoothSphereFn_of_sphereHTower g_t hg_compat
-  have hxt_eq1 : ∀ k : ℕ, (xt k).1.1.1.1 = smoothToSphereH (k + 6) f₁ := fun k => by
-    apply sphereIncl_injective (k + 6) (k + 2) (by omega)
-    rw [sphereIncl_smooth]; exact hf₁ k
-  have hxt_eq2 : ∀ k : ℕ, (xt k).1.2.1.1 = smoothToSphereH (k + 6) f₂ := fun k => by
-    apply sphereIncl_injective (k + 6) (k + 2) (by omega)
-    rw [sphereIncl_smooth]; exact hf₂ k
-  have hxt_eqG : ∀ k : ℕ, (xt k).2.1 = smoothToSphereH (k + 4) g₀ := fun k => by
-    apply sphereIncl_injective (k + 4) (k + 2) (by omega)
-    rw [sphereIncl_smooth]; exact hg₀ k
+  obtain ⟨f₁, hxt_eq1⟩ := smooth_shifted_tower 6 (by decide) (fun k => (xt k).1.1.1.1)
+    (fun k => congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
+      z.1.1.1.1) (hxt_step k))
+  obtain ⟨f₂, hxt_eq2⟩ := smooth_shifted_tower 6 (by decide) (fun k => (xt k).1.2.1.1)
+    (fun k => congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
+      z.1.2.1.1) (hxt_step k))
+  obtain ⟨g₀, hxt_eqG⟩ := smooth_shifted_tower 4 (by decide) (fun k => (xt k).2.1)
+    (fun k => congrArg (fun z : (SphereEvenL2H (k + 6) × SphereEvenL2H (k + 6)) × SphereEvenH (k + 4) =>
+      z.2.1) (hxt_step k))
   have hx1 : x.1.1.1.1 = smoothToSphereH (s + 6) f₁ := by rw [← hxt_s, hxt_eq1 s]
   have hx2 : x.1.2.1.1 = smoothToSphereH (s + 6) f₂ := by rw [← hxt_s, hxt_eq2 s]
   have hxG : x.2.1 = smoothToSphereH (s + 4) g₀ := by rw [← hxt_s, hxt_eqG s]
@@ -748,7 +692,7 @@ lemma eq_zero_of_tangential_and_killL_eq_zero (V : Fin 3 → SmoothSphereFn)
   norm_num at h00 h10 h01
   intro a
   rw [hc a]
-  fin_cases a <;> (ext ch p; simp [SmoothSphereFn.const, SmoothSphereFn.smul_chart, h00, h10, h01])
+  fin_cases a <;> (ext ch p; simp [SmoothSphereFn.const, h00, h10, h01])
 
 /-- **Coordinate-Free `SO(3)` Vector Bochner Identity on `S²`**:
 For every tangential smooth vector field `V : Fin 3 → SmoothSphereFn` (`∑_a ω_a V_a = 0`),
@@ -803,7 +747,7 @@ theorem sphereIntegral_div_sq_add_curl_sq_of_tangential (V : Fin 3 → SmoothSph
       rw [← neg_sub, killL_comm_20, neg_neg]
     rw [c10, c21, c02]
     change _ = _ + sphereIntegralLM _
-    simp only [mul_neg, hneg_int, map_add, map_sub, map_neg, sphereIntegralLM_apply]
+    simp only [mul_neg, hneg_int, map_add, map_sub, sphereIntegralLM_apply]
     linarith
   -- Step 2: Prove the exact pointwise algebraic identity on `SmoothSphereFn`:
   have hpointwise :
@@ -837,7 +781,7 @@ theorem sphereIntegral_div_sq_add_curl_sq_of_tangential (V : Fin 3 → SmoothSph
     have eo1 := congrFun (congrArg (fun g => g.chart ch) ho1) p
     have eo2 := congrFun (congrArg (fun g => g.chart ch) ho2) p
     simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.neg_chart,
-      SmoothSphereFn.mul_chart, SmoothSphereFn.pow_chart, SmoothSphereFn.one_chart,
+      SmoothSphereFn.mul_chart, SmoothSphereFn.one_chart,
       SmoothSphereFn.zero_chart] at e_sq e_tan em0 em1 em2 eo0 eo1 eo2 ⊢
     let om0 := (SmoothSphereFn.sphereOmega 0).chart ch p
     let om1 := (SmoothSphereFn.sphereOmega 1).chart ch p
@@ -931,9 +875,8 @@ lemma sum_row_curl_sq_eq_sum_row_div_sq (S : Fin 3 → Fin 3 → SmoothSphereFn)
   simp only [Fin.sum_univ_three, map_add, killL_mul,
     k00, k01, k02, k10, k11, k12, k20, k21, k22,
     tangentialGradL_0, tangentialGradL_1, tangentialGradL_2,
-    s10, s20, s21,
-    SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
-    SmoothSphereFn.neg_chart, SmoothSphereFn.mul_chart, SmoothSphereFn.pow_chart,
+    s10, s20, s21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    SmoothSphereFn.neg_chart, SmoothSphereFn.mul_chart,
     SmoothSphereFn.one_chart, SmoothSphereFn.zero_chart] at e_sq e_trS e_trN0 e_trN1 e_trN2 e_st0 e_st1 e_st2 en00 en01 en02 en10 en11 en12 en20 en21 en22 eo00 eo01 eo02 eo11 eo12 eo22 ⊢
   set om0 := (SmoothSphereFn.sphereOmega 0).chart ch p
   set om1 := (SmoothSphereFn.sphereOmega 1).chart ch p

@@ -118,12 +118,4 @@ theorem pulseRadius_zero {z : Vec4} (hz : z∈cylH4 (1/2) (3/2)) :
   intro w hw hw0
   simp [shearCoefficient,sphereMetricVShearSq4,pulseAngular_base_deriv]
 
-theorem pulseRadius_lower :
-    Lower (Collar.center c) (fun (x : Correction.State X s) z=>pulseRadius b hb s c R x z 0) := by
-  apply ((pulseRadius_rep (X:=X) b hb s c R) 0).lower_of_base
-    (by norm_num [Collar.center]) (d:=1/2) (by norm_num)
-  intro z hz
-  rw [pulseRadius_zero b hb s c R hz.1]
-  norm_num
-
 end TruthMines.SubextremalKerrHorizonGluing.Correction

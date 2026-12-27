@@ -43,9 +43,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
 
 open Pulse TruthMines.BlackHoleUniqueness
 
-def singlePulse (f : Waveform) (A : Pt2→ℝ) (o : ℝ) :=
-  mixedPulse f f A (fun _=>0) o
-
 def gain (f : Waveform) (o : ℝ) := Real.exp o*f.L (-1)/2
 
 def scalarFlux (f : Waveform) (o : ℝ) (A : Pt2→ℝ) (p : Pt2) :=
@@ -90,51 +87,5 @@ lemma scalarFlux_y (f : Waveform) (o : ℝ) (p : Pt2) :
   convert (((h.pow 2).const_mul (Real.exp o*Waveform.flux f f)).div_const (2:ℝ)) using 1
   · funext t; unfold scalarFlux; simp
   · ring
-
-theorem singleImpulse (f : Waveform) (o : ℝ) (p : Pt2) (i : Fin 4) (hi : i=2 ∨ i=3) (α β : ℝ) :
-    (∫ t in (-(1/4):ℝ)..1/4,impulse (singlePulse f A o) i α β (windowPoint o t p))=
-      gain f o*(α*weightedX A p+β*weightedY A p)+
-        (if i=2 then pderivX (scalarFlux f o A) p else pderivY (scalarFlux f o A) p) := by
-  unfold singlePulse
-  rw [impulse_integral_full hA contDiff_const f f o p i hi α β]
-  simp only [pderivX_const,pderivY_const,Waveform.mix_zero_right,Waveform.L_scale]
-  rcases hi with rfl|rfl
-  · simp only [↓reduceIte,Waveform.flux_scalars,scalarFlux_x hA]
-    unfold gain weightedX weightedY
-    ring
-  · simp only [show (3:Fin 4)≠2 by decide,↓reduceIte,Waveform.flux_scalars,scalarFlux_y hA]
-    unfold gain weightedX weightedY
-    ring
-
-theorem singleGradient_x (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o : ℝ) (p : Pt2)
-    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
-      (E.window Ω (singlePulse f A o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (singlePulse f A o)) :
-    let U := E.window Ω (singlePulse f A o)
-    (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p))=
-      gain f o*(E.x*weightedX A p+E.y*weightedY A p)+pderivX (scalarFlux f o A) p := by
-  intro U
-  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p)=
-      impulse (singlePulse f A o) 2 E.x E.y (windowPoint o t p) :=
-    E.gradient_x ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
-      (hΩ t ht)
-  rw [intervalIntegral.integral_congr he]
-  simpa using singleImpulse hA f o p 2 (Or.inl rfl) E.x E.y
-
-theorem singleGradient_y (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o : ℝ) (p : Pt2)
-    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
-      (E.window Ω (singlePulse f A o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (singlePulse f A o)) :
-    let U := E.window Ω (singlePulse f A o)
-    (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p))=
-      gain f o*(E.y*weightedX A p-E.x*weightedY A p)+pderivY (scalarFlux f o A) p := by
-  intro U
-  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p)=
-      impulse (singlePulse f A o) 3 E.y (-E.x) (windowPoint o t p) :=
-    E.gradient_y ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
-      (hΩ t ht)
-  rw [intervalIntegral.integral_congr he]
-  have h := singleImpulse hA f o p 3 (Or.inr rfl) E.y (-E.x)
-  rw [if_neg (by decide : (3:Fin 4)≠2)] at h
-  rw [h]
-  ring
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization

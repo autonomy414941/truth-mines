@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ReservoirAssembly
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricReservoir
 
 /-!
 # Intrinsic Sobolev representations of the localized chart amplitudes
@@ -39,18 +39,6 @@ lemma CutRep.pow (hf : CutRep b s f) (n : ℕ) :
   | zero => simpa only [pow_zero] using (CutRep.const (X:=X) (b:=b) (s:=s) 1)
   | succ n ih =>
     simpa only [pow_succ] using ih.mul hf
-
-theorem CutRep.join {f : Bool→Data X} (h : ∀ b,CutRep b s (f b))
-    (hc : ∀ᶠ x in 𝓝 0, Disk.Compatible (fun b=>f b x)) :
-    ∃ U : X→H s, ContDiff ℝ ∞ U ∧
-      ∀ᶠ x in 𝓝 0,∀ b p,normSq2 p<4→eval (by omega) b p (U x)=f b x p := by
-  choose U hU he using h
-  let V (x : X) := Disk.join (s+5) (fun b=>U b x)
-  have hV : ContDiff ℝ ∞ V := (Disk.join (s+5)).contDiff.comp
-    (contDiff_pi.mpr hU)
-  refine ⟨V,hV,?_⟩
-  filter_upwards [he false,he true,hc] with x h₀ h₁ ht b p hp
-  exact Disk.eval_join (by omega) (fun b=>U b x) (fun c=>by cases c <;> assumption) ht b p hp
 
 /-- A local scalar cutoff represents a global sphere function with
 the correct chart transition and exactly vanishing opposite pole. -/

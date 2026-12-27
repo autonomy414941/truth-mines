@@ -83,11 +83,6 @@ theorem FixedTail.metric_ray (c : Bool) (hs : 1≤s) :
   exact (hY c).ray (by omega) hr.1 (hr.2 0) (hr.2 1) (hr.2 2)
     (fun _ _=>Real.exp_pos _) hRp hp.1 hp.2 (fun w hw _=>h.detderiv c w hw) hz hz0
 
-lemma FixedTail.metric_proj (c : Bool) :
-    ∀ᶠ x in 𝓝 0,∀ i z,tailMetric pack b κ ε R S c x i (projH4 z)=tailMetric pack b κ ε R S c x i z := by
-  filter_upwards [h.solution] with x hx i z
-  rw [tailMetric,tailMetric,(hx c).projected,sacAngular_proj]
-
 theorem FixedTail.stereo
     (hI : ∀ᶠ x in 𝓝 0,∀ c p,1/4<normSq2 p→normSq2 p<4→
       R c x p=R (!c) x (stereoTransition2 p) ∧ S c x p=S (!c) x (stereoTransition2 p)) :

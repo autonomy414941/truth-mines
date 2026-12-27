@@ -23,8 +23,6 @@ variable (C : CentralControl (E.leftHistory D) (E.rightHistory D) s E.σ)
 
 def lateHi (b α : ℝ) := 20+3/2-affineTime (unitKerrKappa b) α
 
-def lateTerminal (b α : ℝ) := lateHi b α-1/4
-
 lemma neckV_time {κ α : ℝ} (hκ : κ≠0) (hα : 0<α) (t : ℝ) :
     neckV κ α t=killingTime κ (t-20+affineTime κ α) := by
   unfold neckV killingTime affineTime
@@ -131,14 +129,14 @@ theorem late_neck_incoming {k : ℕ} (hM : 0≤M₁) (ha₁ : |a₁|≤M₁) (hr
   change A.h23 w=α^2*J.h23 (rayPt (angle w) 20) at e7
   change A.w2 w=α^2*J.w2 (rayPt (angle w) 20) at e8
   rw [hZ] at e0 e1 e2 e3 e4 e5 e6 e7 e8
-  have hd : deriv f (z 1)=κ*α:=by rw [(neckV_deriv κ α (z 1)).deriv,hz1];simp [f,neckV]
+  have hd : deriv f (z 1)=κ*α:=by rw [(neckV_deriv κ α (z 1)).deriv,hz1];simp [neckV]
   change J.b12 z=(gaugeJet α⁻¹ f A).b12 z ∧ J.b13 z=(gaugeJet α⁻¹ f A).b13 z ∧
     J.k22 z=(gaugeJet α⁻¹ f A).k22 z ∧ J.k23 z=(gaugeJet α⁻¹ f A).k23 z ∧
     J.k33 z=(gaugeJet α⁻¹ f A).k33 z ∧ J.w1 z=(gaugeJet α⁻¹ f A).w1 z ∧
     J.h22 z=(gaugeJet α⁻¹ f A).h22 z ∧ J.h23 z=(gaugeJet α⁻¹ f A).h23 z ∧ J.w2 z=(gaugeJet α⁻¹ f A).w2 z
   simp only [gaugeJet,generatorJet,scaleUJetData4,hd,show generatorChange f z=w from rfl,
     e0,e1,e2,e3,e4,e5,e6,e7,e8]
-  refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> field_simp [show α≠0 from hx.ne',hκ.ne'] <;> ring
+  refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> field_simp [show α≠0 from hx.ne',hκ.ne']
 
 theorem joined_history_spec {k : ℕ} (hM : 0≤M₁) (ha₁ : |a₁|≤M₁) (hr₁ : kerrOuterHorizonRadius M₁ a₁<r₁)
     (hμ : 0<μ) (ha : ContDiff ℝ ∞ a) (ha0 : a 0=0) (hk : 3≤k) (hs : k+21≤s+1) :

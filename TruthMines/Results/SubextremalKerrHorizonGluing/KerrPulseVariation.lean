@@ -1,15 +1,11 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseRay
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseRadius
 
 /-!
-# True nonlinear incident responses
-
-The prescribed linear pulse directions are the first variations of the
-actual vacuum seed. Determinant normalization and the backwards
-Raychaudhuri solution create no unwanted linear trace in these
-directions.
+# The nonlinear Kerr pulse and its differential
 -/
+
 @[expose] public section
 noncomputable section
 
@@ -23,6 +19,50 @@ open Superposition TruthMines.BlackHoleUniqueness Collar Pulse Optics
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable (b : ℝ) (hb : |b|<1) (s : ℕ) (c : Bool)
 variable (R : X →L[ℝ] Potentials (s+8))
+
+/-! ## The Kerr pulse metric, its determinant and projection onto the null hypersurface -/
+
+def pulseMetric (x : Correction.State X s) (i : Fin 3) (z : Vec4) :=
+  (pulseRadius b hb s c R x z 0)^2*pulseAngular b hb s c R x i z
+
+lemma rawArea_lower :
+    Lower (Collar.center c) (area
+      (fun x : Correction.State X s=>rawAngular b hb s c R x 0)
+      (fun x=>rawAngular b hb s c R x 1) (fun x=>rawAngular b hb s c R x 2)) := by
+  have h₁ := rawAngular_rep (X:=X) b hb s c R 0
+  have h₂ := rawAngular_rep (X:=X) b hb s c R 1
+  have h₃ := rawAngular_rep (X:=X) b hb s c R 2
+  obtain ⟨d,hd,hm⟩ := referenceDet_margin b c
+  apply ((h₁.mul h₃).sub h₂.squared).lower_of_base (by norm_num [Collar.center]) hd
+  intro z hz
+  exact (hm z hz).trans_eq (rawArea_zero (X:=X) b hb s c R z).symm
+
+lemma pulseAngular_det :
+    ∀ᶠ x : Correction.State X s in 𝓝 0,
+      ∀ z∈cylH4 (1/2) (3/2),
+        pulseAngular b hb s c R x 0 z*pulseAngular b hb s c R x 2 z-
+          (pulseAngular b hb s c R x 1 z)^2=referenceDet b z := by
+  filter_upwards [near_iff.mp (rawArea_lower (X:=X) b hb s c R).pos] with x hp
+  intro z hz
+  have hp' : 0<rawAngular b hb s c R x 0 z*rawAngular b hb s c R x 2 z-
+      (rawAngular b hb s c R x 1 z)^2 := by
+    simpa only [area,rawAngular_proj] using hp _ (Patch.project (P:=Collar.center c) hz)
+  exact normalizeAngular_det (unitKerrHorDet_pos b (angle z)) hp'
+
+lemma pulseMetric_proj :
+    ∀ᶠ x : Correction.State X s in 𝓝 0,∀ i z,pulseMetric b hb s c R x i (projH4 z)=
+      pulseMetric b hb s c R x i z := by
+  filter_upwards [pulseRadius_solution (X:=X) b hb s c R] with x h i z
+  rw [pulseMetric,pulseMetric,h.projected,pulseAngular_proj]
+
+/-!
+## True nonlinear incident responses
+
+The prescribed linear pulse directions are the first variations of the
+actual vacuum seed. Determinant normalization and the backwards
+Raychaudhuri solution create no unwanted linear trace in these
+directions.
+-/
 
 lemma firstAngular_smul (t : ℝ) (w : Correction.State X s)
     (i : Fin 3) {p : Pt2} (hp : normSq2 p<4) :
@@ -65,7 +105,7 @@ lemma rawAngular_deriv (w : Correction.State X s) (i : Fin 3) {z : Vec4}
   apply h.congr_of_eventuallyEq
   exact Eventually.of_forall fun t=>by
     simp only [rawAngular,firstAngular_smul b hb s c t w i hp,
-      lastAngular_smul b hb s c t w i hp,referenceAngular_smul b hb s c R t w i hp,angularDirection,id]
+      lastAngular_smul b hb s c t w i hp,referenceAngular_smul b hb s c R t w i hp,angularDirection]
     ring
 
 private lemma trace_from_inverse (b : ℝ) (p : Pt2) (u v w : ℝ)
@@ -212,5 +252,11 @@ theorem pulseMetric_deriv (hs : 1≤s) (w : Correction.State X s)
   have hY0' : pulseRadius b hb s c R (0:Correction.State X s) z 0=1 := by
     simpa only [zero_smul] using hY0
   simpa [pulseMetric,hY0'] using h
+
+lemma angularDirection_off (w : Correction.State X s) (i : Fin 3) (z : Vec4)
+    (hz : (1/16:ℝ) < |z 1-1|) :
+    angularDirection b hb s c R w i z=0 := by
+  simp [angularDirection,(Waveform.first _).off _ hz,(Waveform.second _).off _ hz,
+    (Waveform.reference _).off _ hz]
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction

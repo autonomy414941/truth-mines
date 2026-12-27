@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.BLExpanding
-public import TruthMines.Results.SubextremalKerrHorizonGluing.TorsionRep
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ConformalFields
 
 /-! Realize the optical vacuum geometry from the nine actual incoming transverse cut fields. -/
 
@@ -40,17 +39,6 @@ def zeroShift (B C : Data X) : IncomingCut X where
   h22 := fun _ _=>0
   h23 := fun _ _=>0
   w2 := fun _ _=>0
-
-def fromJet (a : X→ℝ) (J : X→DoubleNullJetData4) : IncomingCut X where
-  b12 := onCut a (fun x=>(J x).b12)
-  b13 := onCut a (fun x=>(J x).b13)
-  k22 := onCut a (fun x=>(J x).k22)
-  k23 := onCut a (fun x=>(J x).k23)
-  k33 := onCut a (fun x=>(J x).k33)
-  w1 := onCut a (fun x=>(J x).w1)
-  h22 := onCut a (fun x=>(J x).h22)
-  h23 := onCut a (fun x=>(J x).h23)
-  w2 := onCut a (fun x=>(J x).w2)
 
 def initial (C : IncomingCut X) (Ω L M N : Field X) (x : X) : VacuumJetInitialData4 where
   Ω₀ := Ω x
@@ -108,19 +96,6 @@ theorem realize {C : IncomingCut X} (h : C.Represented P.chart s)
       show (fun z=>M x (projH4 z))=M x from funext (hO.xyFixed x),
       show (fun z=>N x (projH4 z))=N x from funext (hO.yyFixed x)]
   exact hx z ⟨hz,h0⟩
-
-theorem of_history {J : X→DoubleNullJetData4} (h : History P s J)
-    (hs : 9≤s) {a : X→ℝ} (ha : ContDiff ℝ ∞ a) (ha0 : a 0∈Ioo P.lo P.hi) :
-    (fromJet a J).Represented P.chart s := by
-  exact ⟨(h.orders.b12.rep (s-1) (by omega)).cut ha ha0,
-    (h.orders.b13.rep (s-1) (by omega)).cut ha ha0,
-    (h.orders.k22.rep (s-2) (by omega)).cut ha ha0,
-    (h.orders.k23.rep (s-2) (by omega)).cut ha ha0,
-    (h.orders.k33.rep (s-2) (by omega)).cut ha ha0,
-    (h.orders.w1.rep (s-2) (by omega)).cut ha ha0,
-    (h.orders.h22.rep (s-4) (by omega)).cut ha ha0,
-    (h.orders.h23.rep (s-4) (by omega)).cut ha ha0,
-    (h.orders.w2.rep (s-4) (by omega)).cut ha ha0⟩
 
 end IncomingCut
 

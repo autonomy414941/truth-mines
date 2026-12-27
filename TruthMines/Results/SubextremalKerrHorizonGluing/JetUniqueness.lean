@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 3. Ray-Open Jet Uniqueness, Two-Chart / `R_π` Symmetries, and Two-Jet Collar Matching -/
 
 /-- Locality of `ricci4` and its partial derivatives `pderiv4 α (ricci4 · μ ν)` on open sets. -/
@@ -272,17 +270,6 @@ def TraceDeterminesCut (A B : DoubleNullJetData4) (w : Vec4) : Prop :=
     A.g22 w * (A.h33 w - B.h33 w) = 0 →
   A.h22 w = B.h22 w ∧ A.h23 w = B.h23 w
 
-lemma TraceDeterminesCut.of_pure {A B : DoubleNullJetData4} {w : Vec4}
-    (hd : 0 < A.g22 w * A.g33 w - A.g23 w ^ 2) {t : ℝ}
-    (h₁ : A.h22 w - B.h22 w = t * A.g22 w) (h₂ : A.h23 w - B.h23 w = t * A.g23 w)
-    (h₃ : A.h33 w - B.h33 w = t * A.g33 w) : TraceDeterminesCut A B w := by
-  intro h
-  rw [h₁,h₂,h₃] at h
-  have ht : t = 0 := (mul_eq_zero.mp
-    (show t * (A.g22 w * A.g33 w - A.g23 w ^ 2) = 0 by linarith only [h])).resolve_right hd.ne'
-  subst t
-  exact ⟨sub_eq_zero.mp (h₁.trans (zero_mul _)),sub_eq_zero.mp (h₂.trans (zero_mul _))⟩
-
 /-- **Master Ray-Open Two-Jet (`toStage6`, 16-Field) Uniqueness**:
 If `J₁, J₂` are `C^3` on `cylH4 v_lo v_hi` with positive Stage-0 `(Ω₀, g22, Δ₀)`, and on a
 `projH4`-closed, ray-closed open set `W ⊆ cylH4 v_lo v_hi` they are `u`-independent, share Stage-0
@@ -408,7 +395,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
           fin_cases i <;>
             simp only [y₁, stage1ODE_A4, matFinCLMField_apply, Fin.sum_univ_two, stage1Drift4,
               stage1ODE_F4, hΩ0, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-              Fin.reduceEq, ↓reduceIte, hpz, mul_zero, zero_mul, add_zero, zero_add]
+              Fin.reduceEq, ↓reduceIte, hpz, zero_mul, add_zero, zero_add]
           · change pderiv4 1 (stage1P2 J₁) w = _
             have hmul := congr_arg (fun x => (4 * (J₁.Ω₀ w) ^ 2) * x) hE12
             rw [← mul_assoc, mul_one_div_cancel h4Ω_ne, one_mul] at hmul
@@ -450,7 +437,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
           fin_cases i <;>
             simp only [y₂, stage1ODE_A4, matFinCLMField_apply, Fin.sum_univ_two, stage1Drift4,
               stage1ODE_F4, hΩ0, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-              Fin.reduceEq, ↓reduceIte, hpz, mul_zero, zero_mul, add_zero, zero_add,
+              Fin.reduceEq, ↓reduceIte, hpz, zero_mul, add_zero, zero_add,
               hsΩ, hsg22, hsg23, hsg33, hdΩ, hdg22, hdg23, hdg33]
           · change pderiv4 1 (stage1P2 J₂) w = _
             have hmul := congr_arg (fun x => (4 * (J₂.Ω₀ w) ^ 2) * x) hE12
@@ -573,7 +560,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
               hwc hw0 (μ := 3) (ν := 3) (by decide) (by decide)
             rw [hR2_zero (by decide) (by decide)] at hD1
             dsimp only [stage2RicOp, DoubleNullJetData4.toStage2] at hD1
-            simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_false, false_or,
+            simp only [Fin.isValue, Fin.reduceEq, false_and, and_false,
               or_self, and_self, ↓reduceIte] at hD1
             rw [eq_div_iff h8ΔΩ_ne] at hD1
             simp only [y₁, stage2ODE_A4, matFinCLMField_apply, Fin.sum_univ_three,
@@ -642,7 +629,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
               hwc hw0 (μ := 3) (ν := 3) (by decide) (by decide)
             rw [hR2_zero (by decide) (by decide), ← hR1_eq w hw 3 3] at hD1
             dsimp only [stage2RicOp, DoubleNullJetData4.toStage2] at hD1
-            simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_false, false_or,
+            simp only [Fin.isValue, Fin.reduceEq, false_and, and_false,
               or_self, and_self, ↓reduceIte] at hD1
             rw [eq_div_iff h8ΔΩ_ne] at hD1
             simp only [y₂, stage2ODE_A4, matFinCLMField_apply, Fin.sum_univ_three,
@@ -683,8 +670,8 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
           have hC1 := (ricci4_jet_toStage3_sub_toStage2 hJ₁_2 hΩ₁_pos hg22₁_pos hdet₁_pos
             hwc hw0).2
           have hA := ricci4_jet_sub_toStage3 hJ₁_2 hΩ₁_pos hg22₁_pos hdet₁_pos hwc hw0 0 1
-          simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, ↓reduceIte] at hA
-          simp only [y₁, _root_.zero_apply, Pi.zero_apply, zero_add,
+          simp only [Fin.isValue, Fin.reduceEq, and_false, or_self, ↓reduceIte] at hA
+          simp only [_root_.zero_apply, Pi.zero_apply, zero_add,
             stage3ODE_F4, projH4_eq_self hw0]
           change pderiv4 1 J₁.w1 w = _
           linarith [hC1, hA, hRic₁ w hw hw0 0 1])
@@ -693,9 +680,9 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
           have hC1 := (ricci4_jet_toStage3_sub_toStage2 hJ₂_2 hΩ₂_pos hg22₂_pos hdet₂_pos
             hwc hw0).2
           have hA := ricci4_jet_sub_toStage3 hJ₂_2 hΩ₂_pos hg22₂_pos hdet₂_pos hwc hw0 0 1
-          simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, ↓reduceIte] at hA
+          simp only [Fin.isValue, Fin.reduceEq, and_false, or_self, ↓reduceIte] at hA
           rw [← hR2_eq w hw 0 1] at hC1
-          simp only [y₂, _root_.zero_apply, Pi.zero_apply, zero_add,
+          simp only [_root_.zero_apply, Pi.zero_apply, zero_add,
             stage3ODE_F4, projH4_eq_self hw0]
           change pderiv4 1 J₂.w1 w = _
           linarith [hC1, hA, hRic₂ w hw hw0 0 1])
@@ -723,7 +710,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
     have hA2_02 := ricci4_jet_sub_toStage3 hJ₂_2 hΩ₂_pos hg22₂_pos hdet₂_pos hwc hw0 0 2
     have hA1_03 := ricci4_jet_sub_toStage3 hJ₁_2 hΩ₁_pos hg22₁_pos hdet₁_pos hwc hw0 0 3
     have hA2_03 := ricci4_jet_sub_toStage3 hJ₂_2 hΩ₂_pos hg22₂_pos hdet₂_pos hwc hw0 0 3
-    simp only [Fin.isValue, Fin.reduceEq, and_false, and_self, true_or, false_or, or_self,
+    simp only [Fin.isValue, Fin.reduceEq, and_false, and_self, true_or, or_self,
       ↓reduceIte, hsΩ, hsg22, hsg23, hsg33,
       hRic₁ w hw hw0 0 2, hRic₂ w hw hw0 0 2, hRic₁ w hw hw0 0 3, hRic₂ w hw hw0 0 3,
       hR3_eq w hw 0 2, hR3_eq w hw 0 3] at hA1_02 hA2_02 hA1_03 hA2_03
@@ -865,7 +852,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
             have hs4 : J₁.toStage4.Ω₀ = J₁.Ω₀ ∧ J₁.toStage4.g22 = J₁.g22 ∧
                 J₁.toStage4.g23 = J₁.g23 := ⟨rfl, rfl, rfl⟩
             simp only [y₁, stage5ODE_A4, matFinCLMField_apply, Fin.sum_univ_two,
-              stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1, hs4.2.2,
+              stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1,
               Fin.zero_eta, Fin.isValue, Fin.reduceEq, Fin.val_zero, Fin.val_one, ↓reduceIte, hpz]
             change pderiv4 1 J₁.h22 w = _
             have h0 := sub_eq_zero.mpr hD2.symm
@@ -928,7 +915,7 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
             have hs4 : J₁.toStage4.Ω₀ = J₁.Ω₀ ∧ J₁.toStage4.g22 = J₁.g22 ∧
                 J₁.toStage4.g23 = J₁.g23 := ⟨rfl, rfl, rfl⟩
             simp only [y₂, stage5ODE_A4, matFinCLMField_apply, Fin.sum_univ_two,
-              stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1, hs4.2.2,
+              stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1,
               Fin.zero_eta, Fin.isValue, Fin.reduceEq, Fin.val_zero, Fin.val_one, ↓reduceIte, hpz,
               hsΩ, hsg22, hsg23, hsg33, hdg22, hdg23, hdg33]
             change pderiv4 1 J₂.h22 w = _
@@ -1003,8 +990,8 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
             hdet₁_pos hwc hw0).2
           have hB := pderiv4_zero_ricci4_jet_sub_toStage6 hJ₁_3 hΩ₁_pos hg22₁_pos hdet₁_pos
             hwc hw0 0 1
-          simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, ↓reduceIte] at hB
-          simp only [y₁, _root_.zero_apply, Pi.zero_apply, zero_add,
+          simp only [Fin.isValue, Fin.reduceEq, and_false, or_self, ↓reduceIte] at hB
+          simp only [_root_.zero_apply, Pi.zero_apply, zero_add,
             stage6ODE_F4, projH4_eq_self hw0]
           change pderiv4 1 J₁.w2 w = _
           linarith [hC2, hB, (hdRic₁ w hw hw0).2.2])
@@ -1014,9 +1001,9 @@ theorem unique_twoJet_of_trace {v_lo v_hi v₀ : ℝ}
             hdet₂_pos hwc hw0).2
           have hB := pderiv4_zero_ricci4_jet_sub_toStage6 hJ₂_3 hΩ₂_pos hg22₂_pos hdet₂_pos
             hwc hw0 0 1
-          simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, ↓reduceIte] at hB
+          simp only [Fin.isValue, Fin.reduceEq, and_false, or_self, ↓reduceIte] at hB
           rw [← hdR5_eq w hw 0 0 1] at hC2
-          simp only [y₂, _root_.zero_apply, Pi.zero_apply, zero_add,
+          simp only [_root_.zero_apply, Pi.zero_apply, zero_add,
             stage6ODE_F4, projH4_eq_self hw0]
           change pderiv4 1 J₂.w2 w = _
           linarith [hC2, hB, (hdRic₂ w hw hw0).2.2])
@@ -1130,7 +1117,7 @@ theorem unique_doubleNullJet_on_ray_open {v_lo v_hi v₀ : ℝ}
     have hB2_02 := pderiv4_zero_ricci4_jet_sub_toStage6 hJ₂_3 hΩ₂_pos hg22₂_pos hdet₂_pos hwc hw0 0 2
     have hB1_03 := pderiv4_zero_ricci4_jet_sub_toStage6 hJ₁_3 hΩ₁_pos hg22₁_pos hdet₁_pos hwc hw0 0 3
     have hB2_03 := pderiv4_zero_ricci4_jet_sub_toStage6 hJ₂_3 hΩ₂_pos hg22₂_pos hdet₂_pos hwc hw0 0 3
-    simp only [Fin.isValue, Fin.reduceEq, and_self, and_false, true_or, false_or, or_self,
+    simp only [Fin.isValue, Fin.reduceEq, and_self, and_false, true_or, or_self,
       ↓reduceIte, hsΩ, hsg22, hsg23, hsg33,
       hdRic₁ w hw hw0 0 0, hdRic₂ w hw hw0 0 0,
       hdRic₁ w hw hw0 0 2, hdRic₂ w hw hw0 0 2,

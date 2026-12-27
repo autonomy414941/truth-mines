@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineKerrConstraints
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AngularShapeJunction
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineStationary
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AreaJunction
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ControlExperiment
 
 /-!
 # Smooth affine extension of the actual compact Kerr controls

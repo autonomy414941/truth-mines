@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.FullRayFlow
 public import TruthMines.Results.SubextremalKerrHorizonGluing.ShiftUniqueness
 public import TruthMines.Results.SubextremalKerrHorizonGluing.DiagonalNormalCovariance
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ClassicalFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CollarDilation
 
 /-! The actual vacuum constraint and its first normal derivative under exact constant gauges. -/
 
@@ -14,7 +15,7 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
-open Superposition Optics Polarization Correction Pulse TruthMines.BlackHoleUniqueness
+open Superposition TruthMines.BlackHoleUniqueness
 
 variable {P Q : Patch} {r : ℕ} {J K : DoubleNullJetData4}
 
@@ -100,7 +101,7 @@ theorem Einstein.scaleU (h : Einstein P r J) (hr : 3≤r) {μ : ℝ} (hμ : 0<μ
     rw [hzero.1]
     have hzU : z∈U:=mem_jetDoubleNullDomain4_of_zero hz h0 (hL z hz) (hD z hz)
     have hline (t : ℝ) : uDilation4 μ (z+t•basisVec4 0)=uDilation4 μ z+(μ*t)•basisVec4 0 := by
-      ext i; fin_cases i <;> simp [uDilation4,basisVec4_apply] <;> ring
+      ext i; fin_cases i <;> simp [uDilation4,basisVec4_apply]; ring
     rw [normal_ricci_diagonal_pullback (isOpen_jetDoubleNullDomain4 hcd) (isOpen_jetDoubleNullDomain4 h.cd)
       hmap hΦ hg hh hsym hG hH hPull (fun _=>d) μ hdiag hdetJ hzU hline (fun _=>rfl),
       uDilation4_at_zero μ h0,h.normal z hz h0,mul_zero]

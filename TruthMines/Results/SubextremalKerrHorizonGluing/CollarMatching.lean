@@ -20,9 +20,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! ### 1. 1D `u³`-Hadamard Division on Convex Slabs and Cubic Collar Two-Jet Matching -/
+/-! ### Hadamard division and transverse metric jets on a slab -/
 
 /-- Continuous linear projection `z ↦ mkVec4 (z 0) 0 0 0`. -/
 def projCoord0CLM4 : Vec4 →L[ℝ] Vec4 :=
@@ -83,30 +81,6 @@ lemma norm_uRayToZ4_diff_le {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (w₁ w₂ : 
         _ = (w₁ 0 - w₂ 0) ^ 2 := one_mul _
     linarith
   nlinarith [norm_nonneg (uRayToZ4 t w₁ - uRayToZ4 t w₂), norm_nonneg (w₁ - w₂)]
-
-/-- Convexity of `slabCylH4 ε v_lo v_hi`. -/
-lemma convex_slabCylH4 (ε v_lo v_hi : ℝ) : Convex ℝ (slabCylH4 ε v_lo v_hi) := by
-  intro x hx y hy a b ha hb hab
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · exact convex_Ioo v_lo v_hi hx.1.1 hy.1.1 ha hb hab
-  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    have hcs : (a * x 2 + b * y 2) ^ 2 + (a * x 3 + b * y 3) ^ 2 ≤
-        (a + b) * (a * ((x 2) ^ 2 + (x 3) ^ 2) + b * ((y 2) ^ 2 + (y 3) ^ 2)) := by
-      have hdiff : (a + b) * (a * ((x 2) ^ 2 + (x 3) ^ 2) + b * ((y 2) ^ 2 + (y 3) ^ 2)) -
-          ((a * x 2 + b * y 2) ^ 2 + (a * x 3 + b * y 3) ^ 2) =
-          a * b * ((x 2 - y 2) ^ 2 + (x 3 - y 3) ^ 2) := by ring
-      nlinarith [mul_nonneg ha hb, sq_nonneg (x 2 - y 2), sq_nonneg (x 3 - y 3)]
-    rw [hab, one_mul] at hcs
-    have hlt : a * ((x 2) ^ 2 + (x 3) ^ 2) + b * ((y 2) ^ 2 + (y 3) ^ 2) <
-        a * 4 + b * 4 := by
-      by_cases ha0 : a = 0
-      · subst ha0
-        have hb1 : b = 1 := by linarith
-        subst hb1; simp [hy.1.2]
-      · have hap : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-        nlinarith [hx.1.2, hy.1.2]
-    linarith
-  · exact convex_Ioo (-ε) ε hx.2 hy.2 ha hb hab
 
 /-- Compact convex capsule inside `slabCylH4 ε_u v_lo v_hi` containing `uRayToZ4 t z` for all
 `z ∈ closedBall z₀ η` and `t ∈ [0, 1]`. -/
@@ -546,7 +520,7 @@ lemma hadamard_coord0_step_on_slab {s : ℕ} {ε_u v_lo v_hi : ℝ} (hε_u : 0 <
             u₂.continuous.comp continuous_projIcc
           exact intervalIntegral.integral_add (hc₁.intervalIntegrable 0 1)
             (hc₂.intervalIntegrable 0 1)
-        map_smul' := fun c u => by simp [intervalIntegral.integral_smul] }
+        map_smul' := fun c u => by simp }
       1
       (fun u => by
         rw [one_mul]
@@ -797,164 +771,5 @@ lemma metricJet2EqAt4_and_pderiv3_of_sub_coord0_pow3 {h₁ h₂ : Sym2Field4}
     hG3_0 rfl z hz hz0, hG2_0 rfl z hz hz0, hG1_0 rfl z hz hz0] at hv
   push_cast at hv
   linarith
-
-/-- **Cubic Collar Two-Jet Matching Theorem (`O(u³)` + Longitudinal `Rem 1 1|_{u = 0} = 0`)**:
-Upgrades `twoJet_collar_match_of_vacuum_doubleNull` so that `h_target` only needs to osculate
-`jetDoubleNullMetric4 J_end` to order `O(u³)` (`h_target - jetDoubleNullMetric4 J_end = u³ * Rem`),
-together with vanishing of the single third-order longitudinal remainder `Rem 1 1 w = 0` on
-`{w 0 = 0}` (ensuring `pderiv4 0 (ricci4 (jetDoubleNullMetric4 J_end) · 0 1) = 0` via
-`pderiv4_zero_ricci4_sub_of_jet2_eq_on_H`, while `(2, 2)` and `(2, 3)` depend purely on the 2-jet). -/
-theorem twoJet_collar_match_of_vacuum_doubleNull_cubic {v_lo v_hi v₀ δ : ℝ}
-    (hδ : 0 < δ) (hlo : v_lo ≤ v₀ - δ) (hhi : v₀ + δ ≤ v_hi)
-    {J_bridge J_end : DoubleNullJetData4}
-    (hJb_3 : JetDataContDiffOn4 3 v_lo v_hi J_bridge)
-    (hJe_3 : JetDataContDiffOn4 3 (v₀ - δ) (v₀ + δ) J_end)
-    (hΩb_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J_bridge.Ω₀ w)
-    (hg22b_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J_bridge.g22 w)
-    (hdetb_pos : ∀ w ∈ cylH4 v_lo v_hi,
-      0 < J_bridge.g22 w * J_bridge.g33 w - (J_bridge.g23 w) ^ 2)
-    (hproj_b : JetDataProjInvOn4 (cylH4 v_lo v_hi) J_bridge)
-    (hproj_e : JetDataProjInvOn4 (cylH4 (v₀ - δ) (v₀ + δ)) J_end)
-    (hRic_b : ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
-      ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 J_bridge) w μ ν = 0)
-    (hdRic_b : ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_bridge) u 2 2) w = 0 ∧
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_bridge) u 2 3) w = 0 ∧
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_bridge) u 0 1) w = 0)
-    (hstage0 : ∀ w ∈ cylH4 (v₀ - δ) (v₀ + δ),
-      J_bridge.Ω₀ w = J_end.Ω₀ w ∧ J_bridge.g22 w = J_end.g22 w ∧
-      J_bridge.g23 w = J_end.g23 w ∧ J_bridge.g33 w = J_end.g33 w)
-    (hinit : ∀ w ∈ cylH4 (v₀ - δ) (v₀ + δ), w 0 = 0 → w 1 = v₀ →
-      J_bridge.b12 w = J_end.b12 w ∧ J_bridge.b13 w = J_end.b13 w ∧
-      J_bridge.k22 w = J_end.k22 w ∧ J_bridge.k23 w = J_end.k23 w ∧
-      J_bridge.k33 w = J_end.k33 w ∧
-      J_bridge.w1 w = J_end.w1 w ∧
-      J_bridge.h22 w = J_end.h22 w ∧ J_bridge.h23 w = J_end.h23 w ∧
-      J_bridge.w2 w = J_end.w2 w)
-    {h_target : Sym2Field4} {Rem : Fin 4 → Fin 4 → Vec4 → ℝ} {Ω : Set Vec4}
-    (hΩ_open : IsOpen Ω)
-    (hcollar_Ω : ∀ w ∈ cylH4 (v₀ - δ) (v₀ + δ), w 0 = 0 → w ∈ Ω)
-    (hht_cd : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h_target w p q) Ω)
-    (hht_symm : ∀ w ∈ Ω, (h_target w).IsSymm)
-    (hht_det : ∀ w ∈ Ω, (h_target w).det ≠ 0)
-    (hht_ric : ∀ w ∈ Ω, ∀ μ ν : Fin 4, ricci4 h_target w μ ν = 0)
-    (hRem_cd : ∀ p q : Fin 4, ContDiffOn ℝ 3 (Rem p q) Ω)
-    (hoscul : ∀ p q : Fin 4, ∀ w ∈ Ω,
-      h_target w p q - jetDoubleNullMetric4 J_end w p q = (w 0) ^ 3 * Rem p q w)
-    (hRem11_zero : ∀ w ∈ Ω, w 0 = 0 → Rem 1 1 w = 0) :
-    JetDataEqOnStage6_4 (cylH4 (v₀ - δ) (v₀ + δ)) J_bridge J_end ∧
-    (∀ z : Vec4, z 0 = 0 → |z 1 - v₀| < δ → (z 2) ^ 2 + (z 3) ^ 2 < 4 →
-      ∀ (j : ℕ), j ≤ 2 → ∀ μ ν : Fin 4,
-        iteratedFDeriv ℝ j (fun w => jetDoubleNullMetric4 J_bridge w μ ν) z =
-          iteratedFDeriv ℝ j (fun w => h_target w μ ν) z) := by
-  let W := cylH4 (v₀ - δ) (v₀ + δ)
-  have hW_open : IsOpen W := isOpen_cylH4 (v₀ - δ) (v₀ + δ)
-  have hW_sub : W ⊆ cylH4 v_lo v_hi := fun w hw =>
-    ⟨⟨lt_of_le_of_lt hlo hw.1.1, lt_of_lt_of_le hw.1.2 hhi⟩, hw.2⟩
-  have hv₀_W : v₀ ∈ Ioo (v₀ - δ) (v₀ + δ) := ⟨by linarith, by linarith⟩
-  have hJb_W3 : JetDataContDiffOn4 3 (v₀ - δ) (v₀ + δ) J_bridge :=
-    ⟨hJb_3.hΩ₀.mono hW_sub, hJb_3.hg22.mono hW_sub, hJb_3.hg23.mono hW_sub, hJb_3.hg33.mono hW_sub,
-     hJb_3.hb12.mono hW_sub, hJb_3.hb13.mono hW_sub,
-     hJb_3.hk22.mono hW_sub, hJb_3.hk23.mono hW_sub, hJb_3.hk33.mono hW_sub,
-     hJb_3.hw1.mono hW_sub, hJb_3.hb22.mono hW_sub, hJb_3.hb23.mono hW_sub,
-     hJb_3.hh22.mono hW_sub, hJb_3.hh23.mono hW_sub, hJb_3.hh33.mono hW_sub,
-     hJb_3.hw2.mono hW_sub, hJb_3.hb32.mono hW_sub, hJb_3.hb33.mono hW_sub,
-     hJb_3.htau3.mono hW_sub⟩
-  have hΩe_pos : ∀ w ∈ W, 0 < J_end.Ω₀ w := fun w hw =>
-    (hstage0 w hw).1 ▸ hΩb_pos w (hW_sub hw)
-  have hg22e_pos : ∀ w ∈ W, 0 < J_end.g22 w := fun w hw =>
-    (hstage0 w hw).2.1 ▸ hg22b_pos w (hW_sub hw)
-  have hdete_pos : ∀ w ∈ W, 0 < J_end.g22 w * J_end.g33 w - (J_end.g23 w) ^ 2 := fun w hw => by
-    obtain ⟨_, h2, h3, h4⟩ := hstage0 w hw
-    rw [← h2, ← h3, ← h4]
-    exact hdetb_pos w (hW_sub hw)
-  let U_e := jetDoubleNullDomain4 (v₀ - δ) (v₀ + δ) J_end
-  have hUe_open : IsOpen U_e := isOpen_jetDoubleNullDomain4 hJe_3
-  let Ω' := Ω ∩ U_e
-  have hΩ'_open : IsOpen Ω' := hΩ_open.inter hUe_open
-  have hje_cd : ∀ p q : Fin 4,
-      ContDiffOn ℝ 3 (fun u => jetDoubleNullMetric4 J_end u p q) U_e :=
-    fun p q => (contDiffOn_jetDoubleNullMetric4 hJe_3 p q).mono fun _ hu => hu.1
-  obtain ⟨hjet2_Ω', hp3_Ω'⟩ :=
-    metricJet2EqAt4_and_pderiv3_of_sub_coord0_pow3 hΩ'_open
-      (fun p q => (hht_cd p q).mono inter_subset_left)
-      (fun p q => (hje_cd p q).mono inter_subset_right)
-      (fun p q => (hRem_cd p q).mono inter_subset_left)
-      (fun p q u hu => hoscul p q u hu.1)
-  have hRic_e : ∀ w ∈ W, w 0 = 0 → ∀ μ ν : Fin 4,
-      ricci4 (jetDoubleNullMetric4 J_end) w μ ν = 0 := by
-    intro w hw hw0 μ ν
-    have hw_Ω : w ∈ Ω := hcollar_Ω w hw hw0
-    have hw_Ue : w ∈ U_e :=
-      mem_jetDoubleNullDomain4_of_zero hw hw0 (hg22e_pos w hw) (hdete_pos w hw)
-    have hric_eq := ricci4_eq_of_jet2_eq
-      (fun p q => ((hht_cd p q).contDiffAt (hΩ_open.mem_nhds hw_Ω)).of_le (by norm_num))
-      (fun p q => ((hje_cd p q).contDiffAt (hUe_open.mem_nhds hw_Ue)).of_le (by norm_num))
-      (hht_det w hw_Ω) (hjet2_Ω' w ⟨hw_Ω, hw_Ue⟩ hw0) μ ν
-    exact hric_eq.symm.trans (hht_ric w hw_Ω μ ν)
-  have hdRic_e : ∀ w ∈ W, w 0 = 0 →
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_end) u 2 2) w = 0 ∧
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_end) u 2 3) w = 0 ∧
-      pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 J_end) u 0 1) w = 0 := by
-    intro w hw hw0
-    have hw_Ω : w ∈ Ω := hcollar_Ω w hw hw0
-    have hw_Ue : w ∈ U_e :=
-      mem_jetDoubleNullDomain4_of_zero hw hw0 (hg22e_pos w hw) (hdete_pos w hw)
-    have hw_Ω' : w ∈ Ω' := ⟨hw_Ω, hw_Ue⟩
-    have hht_pric0 : ∀ μ ν : Fin 4, pderiv4 0 (fun u => ricci4 h_target u μ ν) w = 0 := by
-      intro μ ν
-      have hev : (fun u => ricci4 h_target u μ ν) =ᶠ[𝓝 w] fun _ => (0 : ℝ) := by
-        filter_upwards [hΩ_open.mem_nhds hw_Ω] with u hu using hht_ric u hu μ ν
-      rw [pderiv4_eq_of_eventuallyEq hev 0, pderiv4_const]
-    have htab := fun μ ν => pderiv4_zero_ricci4_sub_of_jet2_eq_on_H hΩ'_open
-      (fun p q => (hht_cd p q).mono inter_subset_left)
-      (fun p q => (hje_cd p q).mono inter_subset_right)
-      (fun u hu => hht_symm u hu.1)
-      (fun u hu => (isLorentzian_jetDoubleNullMetric4 hΩe_pos u hu.2).isSymm)
-      (fun u hu => hht_det u hu.1)
-      (fun u hu => det_jetDoubleNullMetric4_ne_zero hΩe_pos hu.2)
-      hjet2_Ω' hw_Ω' hw0
-      (ne_of_gt (hΩe_pos w hw)) (ne_of_gt (hdete_pos w hw))
-      (jetDoubleNullMetric4_at_zero J_end hw0) μ ν
-    have h22 := htab 2 2
-    have h23 := htab 2 3
-    have h01 := htab 0 1
-    dsimp only at h22 h23 h01
-    simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, and_self, true_or,
-      ↓reduceIte, Matrix.of_apply, hht_pric0 2 2, hht_pric0 2 3, hht_pric0 0 1,
-      hp3_Ω' w hw_Ω' hw0 1 1, hRem11_zero w hw_Ω hw0, mul_zero, neg_zero, zero_div] at h22 h23 h01
-    exact ⟨by linarith, by linarith, by linarith⟩
-  have heq6 : JetDataEqOnStage6_4 W J_bridge J_end :=
-    unique_doubleNullJet_toStage6_on_ray_open hW_open Subset.rfl
-      (fun _ hu => projH4_mem_cylH4.mpr hu)
-      (fun _ hz _ hs => rayToZ4_mem_cylH4 hv₀_W hs hz)
-      hJb_W3 hJe_3
-      (fun w hw => hΩb_pos w (hW_sub hw))
-      (fun w hw => hg22b_pos w (hW_sub hw))
-      (fun w hw => hdetb_pos w (hW_sub hw))
-      hΩe_pos hg22e_pos hdete_pos
-      (fun w hw => hproj_b w (hW_sub hw)) hproj_e
-      hstage0 hinit
-      (fun w hw hw0 μ ν => hRic_b w (hW_sub hw) hw0 μ ν)
-      hRic_e
-      (fun w hw hw0 => hdRic_b w (hW_sub hw) hw0)
-      hdRic_e
-  refine ⟨heq6, fun z hz0 hzv hzρ j hj μ ν => ?_⟩
-  have hz_W : z ∈ W := by
-    have habs := abs_lt.mp hzv
-    exact ⟨⟨by linarith, by linarith⟩, hzρ⟩
-  have h1 := iteratedFDeriv_jetDoubleNullMetric4_eq_of_stage6_on_open
-    hW_open Subset.rfl (fun _ hu => projH4_mem_cylH4.mpr hu)
-    (hJb_W3.of_le (by norm_num)) (hJe_3.of_le (by norm_num)) heq6 hz_W hz0 hj μ ν
-  let Ω'' := Ω ∩ W
-  have hΩ''_open : IsOpen Ω'' := hΩ_open.inter hW_open
-  have hz_Ω'' : z ∈ Ω'' := ⟨hcollar_Ω z hz_W hz0, hz_W⟩
-  have h2 := iteratedFDeriv_eq_of_sub_coord0_cube hΩ''_open
-    (((hht_cd μ ν).of_le (by norm_num)).mono inter_subset_left)
-    ((contDiffOn_jetDoubleNullMetric4 (hJe_3.of_le (by norm_num)) μ ν).mono inter_subset_right)
-    (((hRem_cd μ ν).of_le (by norm_num)).mono inter_subset_left)
-    (fun w hw => hoscul μ ν w hw.1)
-    hz_Ω'' hz0 hj
-  exact h1.trans h2.symm
 
 end TruthMines.SubextremalKerrHorizonGluing

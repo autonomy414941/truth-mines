@@ -61,13 +61,6 @@ lemma plane_cont {s : ℕ} (hs : 2≤s) (c : Bool) (i : Fin 3)
     (fun T=>eval hs c p (planeCLM s c i T)) from funext fun T=>(eval_planeCLM hs c i T hp).symm]
   exact (eval hs c p).continuous.comp (planeCLM s c i).continuous
 
-lemma plane_cutRep {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {s : ℕ} (c : Bool) (i : Fin 3) {T : X→Sym2KillingH (s+5)}
-    (hT : ContDiff ℝ ∞ T) :
-    CutRep c s (fun x p=>plane (by omega) (T x) c i p) := by
-  refine ⟨fun x=>planeCLM (s+5) c i (T x),(planeCLM (s+5) c i).contDiff.comp hT,?_⟩
-  exact Eventually.of_forall fun x p hp=>eval_planeCLM _ c i _ hp
-
 private lemma smoothEven_of_regular {s : ℕ} (u : SphereEvenL2H s)
     {f : SmoothSphereFn} (hf : u.1.1=smoothToSphereH s f) :
     SmoothSphereFn.halfTurnLinear f=f := by

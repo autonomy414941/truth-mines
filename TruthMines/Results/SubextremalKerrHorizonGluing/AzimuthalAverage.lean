@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ##### 6B.2c-2. Azimuthal Fourier Modes and Stage-by-Stage `shiftPhi4` / `avgPhi` Commutation -/
 
 def azimCoeff (m : ℤ) (f : ℝ → ℝ) : ℂ :=
@@ -212,7 +210,6 @@ lemma avgPhi_cos_sin_eq_azimCoeff (m : ℤ) {f : ℝ → ℝ}
     exact intervalIntegral.integral_congr fun τ _ => (hgt_eval τ).1.symm
   · rw [← hconv, him_int]
     exact intervalIntegral.integral_congr fun τ _ => (hgt_eval τ).2.symm
-
 
 /-! #### Azimuthal Translation `shiftPhi4` and Unconditional Linearized-Stage Equivariance -/
 
@@ -581,7 +578,6 @@ lemma pderiv4_avgPhi_eqOn {U : Set Vec4} (hU : IsOpen U)
   rw [← hfx]
   exact pderiv4_const_mul hd_F (η τ) μ
 
-
 lemma avgPhi_zero (η : ℝ → ℝ) (x : Vec4) :
     avgPhi η (fun _ _ => (0 : ℝ)) x = 0 := by
   simp [avgPhi]
@@ -848,7 +844,6 @@ lemma linRicci4_avgPhi_eqOn {W : Set Vec4} (hW : IsOpen W)
     filter_upwards [hW.mem_nhds hw] with u hu using hlinRic_eq u hu μ ν
   rw [pderiv4_eq_of_eventuallyEq hev α, pderiv4_avgPhi_eqOn hW hη (hRic_sm μ ν) α hw]
 
-
 private lemma fderiv_eq_sum_pderiv4 (f : Vec4 → ℝ) (x : Vec4) :
     fderiv ℝ f x = ∑ μ : Fin 4, pderiv4 μ f x • coordCLM4 μ := by
   ext v
@@ -957,7 +952,6 @@ lemma contDiffOn_avgPhi {U : Set Vec4} (hU : IsOpen U)
       exact (ih (paramSmooth_pderiv4 hU μ hG)).smul contDiffOn_const
   exact contDiffOn_smooth_of_forall_nat fun n => by simpa using hnat n hF
 
-
 /-! #### 19-Field Jet Averaging `avgPhiJet4` and Basis Expansion of `linJetMetric4` -/
 
 def avgPhiJet4 (η : ℝ → ℝ) (δJ : ℝ → DoubleNullJetData4) : DoubleNullJetData4 where
@@ -1048,8 +1042,6 @@ private lemma jetFieldAt_avgPhiJet4 (η : ℝ → ℝ) (δJ : ℝ → DoubleNull
   | ⟨17, _⟩ => rfl
   | ⟨18, _⟩ => rfl
   | ⟨_ + 19, h⟩ => absurd h (by omega)
-
-private lemma constJetOfVec_zero : constJetOfVec 0 = zeroJetData4 := rfl
 
 private lemma constJetOfVec_add (u v : Fin 19 → ℝ) :
     constJetOfVec (u + v) = addJetData4 (constJetOfVec u) (constJetOfVec v) := rfl
@@ -1411,7 +1403,6 @@ lemma jetSmoothOnCyl_toStages {U : Set Vec4} {J : DoubleNullJetData4}
       contDiffOn_const contDiffOn_const,
     st J.toStage4 h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 contDiffOn_const contDiffOn_const
       contDiffOn_const contDiffOn_const contDiffOn_const contDiffOn_const contDiffOn_const⟩
-
 
 private lemma linStage2MatEntry_linear (g22 g23 g33 dg22 dg23 dg33 : ℝ) (i j : Fin 3) :
     linStage2MatEntry g22 g23 g33 dg22 dg23 dg33 i j =

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralShiftMatch
+public import TruthMines.Results.SubextremalKerrHorizonGluing.NullJetData
 
 /-!
 # Constant positive scaling of the actual metric and null data

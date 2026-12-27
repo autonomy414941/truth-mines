@@ -82,52 +82,6 @@ lemma junction_model (x : X) (p : Pt2) (t : ℝ) :
   simp [junctionRadius,junctionVelocity,rayIntegral,junctionSlope,junctionCollar,
     AreaJunction.join,velocity,AreaJunction.slope,collarVelocity,angle]
 
-lemma junction_left (x : X) (p : Pt2) :
-    junctionRadius a b δ A B dL dR x (mkVec4 0 a p.1 p.2)=A x p := by
-  simp [junctionRadius,rayIntegral,angle]
-
-/-- The slope positivity is uniform in angle and nearby parameters.
-A common cutoff width suffices whenever the endpoint area gap has
-a positive uniform margin and the collar speeds are bounded. -/
-theorem junction_slope_positive (ha : a∈Ioo P.lo P.hi) (hb : b∈Ioo P.lo P.hi) (hab : a<b)
-    (hA : CutRep P.chart s A) (hB : CutRep P.chart s B)
-    (hL : Rep P s dL) (hR : Rep P s dR)
-    (hgap : CutLower P.chart (fun x p=>B x p-A x p))
-    (hcL : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→Continuous (fun t=>dL x (mkVec4 0 t p.1 p.2)))
-    (hcR : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→Continuous (fun t=>dR x (mkVec4 0 t p.1 p.2))) :
-    ∃ δ>0,a+2*δ<b-2*δ ∧ CutLower P.chart (junctionSlope a b δ A B dL dR) := by
-  obtain ⟨g,hg,hgap'⟩ := hgap
-  obtain ⟨BL,hBL,hBL'⟩ := hL.uniform_abs (ha.1.trans ha.2)
-  obtain ⟨BR,hBR,hBR'⟩ := hR.uniform_abs (ha.1.trans ha.2)
-  let K := max BL BR
-  have hK : 0<K := hBL.trans_le (le_max_left _ _)
-  let δ := min ((b-a)/8) (g/(8*(K+1)))
-  have hδ : 0<δ := lt_min (div_pos (sub_pos.mpr hab) (by norm_num)) (div_pos hg (by positivity))
-  have hδ₁ : δ≤(b-a)/8 := min_le_left _ _
-  have hδ₂ : δ≤g/(8*(K+1)) := min_le_right _ _
-  have hsep : a+2*δ<b-2*δ := by linarith
-  let Z := ∫ t in a..b,middleWeight (leftCut a δ) (rightCut b δ) t
-  have hZ : 0<Z := cutMiddle_posIntegral hδ hsep
-  refine ⟨δ,hδ,hsep,⟨g/(2*Z),div_pos hg (mul_pos (by norm_num) hZ),?_⟩⟩
-  filter_upwards [hgap',hBL',hBR',hcL,hcR] with x hgapx hLx hRx hdL hdR p hp
-  have hbound (t : ℝ) (ht : t∈Icc a b) : mkVec4 0 t p.1 p.2∈P.face :=
-    ⟨⟨by simpa using ⟨ha.1.trans_le ht.1,ht.2.trans_lt hb.2⟩,by simpa [normSq2] using hp⟩,rfl⟩
-  have hL' (t : ℝ) (ht : t∈Icc a b) : dL x (mkVec4 0 t p.1 p.2)≤K :=
-    (le_abs_self _).trans ((hLx _ (hbound t ht)).trans (le_max_left _ _))
-  have hR' (t : ℝ) (ht : t∈Icc a b) : dR x (mkVec4 0 t p.1 p.2)≤K :=
-    (le_abs_self _).trans ((hRx _ (hbound t ht)).trans (le_max_right _ _))
-  have hnum := cutCollar_integral_le hδ hK.le hsep.le (hdL p hp) (hdR p hp) hL' hR'
-  have hδ₃ := (le_div_iff₀ (show 0<8*(K+1) by positivity)).mp hδ₂
-  have hgap'' := hgapx p hp
-  unfold junctionSlope
-  change g/(2*Z)≤(B x p-A x p-rayIntegral (fun _=>a) (junctionCollar a b δ dL dR) x (mkVec4 0 b p.1 p.2))/Z
-  rw [show g/(2*Z)=(g/2)/Z by ring]
-  apply div_le_div_of_nonneg_right _ hZ.le
-  simp only [rayIntegral,mkVec4_one,mkVec4_two,mkVec4_three,junctionCollar]
-  change _≤B x p-A x p-(∫ t in a..b,collarVelocity (leftCut a δ) (rightCut b δ)
-    (fun v=>dL x (mkVec4 0 v p.1 p.2)) (fun v=>dR x (mkVec4 0 v p.1 p.2)) t)
-  nlinarith [mul_nonneg hδ.le hK.le]
-
 theorem junction_velocity_lower (hδ : 0<δ) (hsep : a+2*δ≤b-2*δ)
     (hS : CutLower P.chart (junctionSlope a b δ A B dL dR))
     {d : ℝ} (hd : 0<d)
@@ -186,13 +140,5 @@ lemma junction_radius_time {x : X} {z : Vec4}
   have h₁ : dR x (mkVec4 0 (z 1) (z 2) (z 3))=dR x z := by rw [← projH4_eq_mkVec4,hRf]
   simpa [velocity,collarVelocity,AreaJunction.slope,junctionVelocity,junctionCollar,junctionSlope,rayIntegral,
     angle,h₀,h₁,Function.comp_def] using hh
-
-lemma junction_right (x : X) (p : Pt2) (hδ : 0<δ) (hsep : a+2*δ<b-2*δ)
-    (hcL : Continuous (fun t=>dL x (mkVec4 0 t p.1 p.2)))
-    (hcR : Continuous (fun t=>dR x (mkVec4 0 t p.1 p.2))) :
-    junctionRadius a b δ A B dL dR x (mkVec4 0 b p.1 p.2)=B x p := by
-  rw [junction_model]
-  exact join_right (leftCut_smooth a δ).continuous (rightCut_smooth b δ).continuous hcL hcR
-    (cutMiddle_posIntegral hδ hsep).ne'
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar

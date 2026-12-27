@@ -238,6 +238,6 @@ theorem backwardRadius_rep (h : Coeff P s Ω L M N) (hR : Rep P s R) {t : ℝ}
     · change Rep P s (fun _ _=>0)
       exact Rep.const 0
   exact evolve_rep (a:=fun _=>t) contDiff_const ht hB (fun _=>Rep.const 0) hI
-    (fun x z=>by simp [B,projH4_idem]) (fun _ _=>rfl)
+    (fun x z=>by simp [projH4_idem]) (fun _ _=>rfl)
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics

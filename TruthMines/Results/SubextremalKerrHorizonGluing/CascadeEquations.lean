@@ -1,5 +1,6 @@
 module
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineQuietOptics
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ClassicalFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ShearTransport
 
 /-! Exact characteristic evolution identities for an arbitrary genuine vacuum history. -/
 
@@ -52,9 +53,9 @@ lemma Einstein.shift_evolution (i : Fin 2) :
   have hpz : projH4 w = w := projH4_eq_self hw0
   have hΩ0 : J.toStage0.Ω₀ = J.Ω₀ := rfl
   fin_cases i <;>
-    simp only [shiftPair, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, stage1Drift4,
+    simp only [shiftPair, Matrix.cons_val_zero, Matrix.cons_val_one, stage1Drift4,
       stage1ODE_F4, hΩ0, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      Fin.reduceEq, ↓reduceIte, hpz, mul_zero, zero_mul, add_zero, zero_add]
+      Fin.reduceEq, ↓reduceIte, hpz]
   · change pderiv4 1 (stage1P2 J) w = _
     have hmul := congr_arg (fun x => (4 * (J.Ω₀ w) ^ 2) * x) hE12
     rw [← mul_assoc, mul_one_div_cancel h4Ω_ne, one_mul] at hmul
@@ -98,7 +99,7 @@ lemma Einstein.curvature_evolution (i : Fin 3) :
     rw [eq_div_iff h8ΔΩ_ne] at hD1
     simp only [K, triple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.sum_univ_three,
       stage2ODE_Mat4, stage2ODE_F4, hΩ1,
-      Fin.zero_eta, Fin.isValue, Fin.reduceEq, Fin.val_zero, Fin.val_one, Fin.val_two,
+      Fin.zero_eta, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
       ↓reduceIte, hpz]
     change pderiv4 1 J.k22 w = _
     apply mul_left_cancel₀ h4Δ_ne
@@ -122,7 +123,7 @@ lemma Einstein.curvature_evolution (i : Fin 3) :
       hw hw0 (μ := 3) (ν := 3) (by decide) (by decide)
     rw [hR2_zero (by decide) (by decide)] at hD1
     dsimp only [stage2RicOp, DoubleNullJetData4.toStage2] at hD1
-    simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_false, false_or,
+    simp only [Fin.isValue, Fin.reduceEq, false_and, and_false,
       or_self, and_self, ↓reduceIte] at hD1
     rw [eq_div_iff h8ΔΩ_ne] at hD1
     simp only [K, triple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.sum_univ_three,
@@ -139,7 +140,7 @@ lemma Einstein.lapse_evolution :
   have hcd2 := h.cd.of_le (by omega : 2≤r)
   have hC1 := (ricci4_jet_toStage3_sub_toStage2 hcd2 h.lapse h.xx h.det hw hw0).2
   have hA := ricci4_jet_sub_toStage3 hcd2 h.lapse h.xx h.det hw hw0 0 1
-  simp only [Fin.isValue, Fin.reduceEq, and_false, false_and, or_self, ↓reduceIte] at hA
+  simp only [Fin.isValue, Fin.reduceEq, and_false, or_self, ↓reduceIte] at hA
   linarith [hC1,hA,h.ricci w hw hw0 0 1]
 
 lemma Einstein.shift2_algebra :
@@ -149,7 +150,7 @@ lemma Einstein.shift2_algebra :
   have hΩ : 4*(J.Ω₀ w)^2≠0:=mul_ne_zero (by norm_num) (pow_ne_zero _ (h.lapse w hw).ne')
   have h2 := ricci4_jet_sub_toStage3 hcd2 h.lapse h.xx h.det hw hw0 0 2
   have h3 := ricci4_jet_sub_toStage3 hcd2 h.lapse h.xx h.det hw hw0 0 3
-  simp only [Fin.isValue,Fin.reduceEq,and_false,and_self,true_or,false_or,or_self,↓reduceIte,
+  simp only [Fin.isValue,Fin.reduceEq,and_false,and_self,true_or,or_self,↓reduceIte,
     h.ricci w hw hw0,zero_sub] at h2 h3
   rw [eq_div_iff hΩ] at h2 h3
   constructor <;> linarith
@@ -199,9 +200,9 @@ lemma Einstein.angular_evolution (i : Fin 2) :
     rw [eq_div_iff h8ΔΩ_ne] at hD2
     have hs4 : J.toStage4.Ω₀ = J.Ω₀ ∧ J.toStage4.g22 = J.g22 ∧
         J.toStage4.g23 = J.g23 := ⟨rfl, rfl, rfl⟩
-    simp only [curvaturePair, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.sum_univ_two,
-      stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1, hs4.2.2,
-      Fin.zero_eta, Fin.isValue, Fin.reduceEq, Fin.val_zero, Fin.val_one, ↓reduceIte, hpz]
+    simp only [curvaturePair, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.sum_univ_two,
+      stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1,
+      Fin.zero_eta, Fin.isValue, Fin.val_zero, Fin.val_one, ↓reduceIte, hpz]
     change pderiv4 1 J.h22 w = _
     have h0 := sub_eq_zero.mpr hD2.symm
     apply sub_eq_zero.mp
@@ -218,7 +219,7 @@ lemma Einstein.angular_evolution (i : Fin 2) :
     rw [eq_div_iff h8ΔΩ_ne] at hD2
     have hs4 : J.toStage4.Ω₀ = J.Ω₀ ∧ J.toStage4.g22 = J.g22 ∧
         J.toStage4.g23 = J.g23 := ⟨rfl, rfl, rfl⟩
-    simp only [curvaturePair, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.sum_univ_two,
+    simp only [curvaturePair, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.sum_univ_two,
       stage5ODE_Mat4, stage5ODE_F4, stage4Tau2, hs4.1, hs4.2.1, hs4.2.2,
       Fin.mk_one, Fin.isValue, Fin.reduceEq, Fin.val_zero, Fin.val_one, ↓reduceIte, hpz]
     change pderiv4 1 J.h23 w = _

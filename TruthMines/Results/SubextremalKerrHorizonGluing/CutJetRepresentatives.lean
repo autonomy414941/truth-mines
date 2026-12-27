@@ -114,8 +114,8 @@ theorem freezeIncoming_stereo {a l u : ℝ} {J : Bool→DoubleNullJetData4}
   · simpa only [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,
       stereoPullSym22,stereoPullSym23,stereoPullSym33,Function.comp_apply,hτ,hj22,hj23,hj33,
       hi22,hi23,hi33,w] using k5
-  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3]
-  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3]
+  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2]
+  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec3]
   · simpa only [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,
       stereoPullSym22,stereoPullSym23,stereoPullSym33,Function.comp_apply,hτ,hj22,hj23,hj33,
       hi22,hi23,hi33,w] using k6
@@ -128,16 +128,8 @@ theorem freezeIncoming_stereo {a l u : ℝ} {J : Bool→DoubleNullJetData4}
   · simpa only [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,
       stereoPullSym22,stereoPullSym23,stereoPullSym33,Function.comp_apply,hτ,hj22,hj23,hj33,
       hi22,hi23,hi33,w] using k9
-  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3]
-  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3]
-  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3]
-
-lemma freezeIncoming_at_cut (J : DoubleNullJetData4) {a : ℝ} {z : Vec4}
-    (h0 : z 0=0) (h1 : z 1=a) :
-    ∀ i : Fin 19, i≠10→i≠11→i≠16→i≠17→i≠18→
-      jetComponent (freezeIncomingJet a J) i z=jetComponent J i z := by
-  have he : initSlice4 a z=z := by ext i; fin_cases i <;> simp [initSlice4_eq_mkVec4,h0,h1]
-  intro i hi0 hi1 hi2 hi3 hi4
-  fin_cases i <;> simp_all [jetComponent,freezeIncomingJet,Function.comp_def,he]
+  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec2]
+  · simp [freezeIncomingJet,stereoPullbackJetData4,stereoPullVec3]
+  · simp [freezeIncomingJet,stereoPullbackJetData4]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar

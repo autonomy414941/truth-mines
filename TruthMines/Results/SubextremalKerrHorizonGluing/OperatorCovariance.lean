@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 2. `stereoTransition4` & `halfTurnPolar4` Covariance of Linearized Stages 1–5 -/
 
 lemma linRicci4_symm_on {U : Set Vec4} (hU : IsOpen U)
@@ -39,7 +37,7 @@ lemma linRicci4_symm_on {U : Set Vec4} (hU : IsOpen U)
                gt q.1 q.2 (σ 2) 2 * gt q.1 q.2 (σ 3) 3) := by
         ext q; rw [Matrix.det_apply']
         refine Finset.sum_congr rfl fun σ _ => ?_
-        simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+        simp [Fin.prod_univ_four]
       rw [hfn]
       have he : ∀ i j : Fin 4, ContinuousOn (fun q : ℝ × Vec4 => gt q.1 q.2 i j) (Set.univ ×ˢ U) :=
         fun i j => ((hg₀ i j).continuousOn.comp continuous_snd.continuousOn fun _ hq => hq.2).add
@@ -180,8 +178,7 @@ private lemma linStages_alg_pull2D
           -(a2 * d2) * c0 - (2 * a1 * d2 - 4 * a2 * d1) * c1 - (-2 * a0 * d2 + 2 * a1 * d1 + a2 * d0) * c2) := by
       intro a0 a1 a2 d0 d1 d2 c0 c1 c2 ha
       refine ⟨?_, ?_, ?_⟩ <;>
-        (simp only [Fin.sum_univ_three, linStage2MatEntry, Fin.zero_eta, Fin.mk_one,
-           Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue,
+        (simp only [Fin.sum_univ_three, linStage2MatEntry, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue,
            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
          field_simp [ha]; ring)
     have h4ΔN_ne : 4 * ΔN ≠ 0 := mul_ne_zero (by norm_num) hΔN_ne
@@ -447,8 +444,7 @@ private lemma linStage_curv_stereoPullback_on (b : ℝ) (hb : |b| < 1)
       ext r s
       fin_cases r <;> fin_cases s <;>
         simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+          Matrix.of_apply,
           e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19]
     exact h1.trans h2
   have h4le : (4 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
@@ -1370,10 +1366,6 @@ lemma factorsThroughSym2KillingIncl_kerrRSub3CLM (b : ℝ) (hb : |b| < 1) (r : �
           (kerrRSub3SlotCoeff b hb a₁ d₁ a₂ d₂)
           (fun c l => (contDiffOn_kerrSlotCoeffs b hb).2.2 a₁ d₁ a₂ d₂ c l)
           dirs3 dirs3_length_lt_four).comp_right (projKillingMatCLM (r + 4) a₁ d₁)
-
-lemma isCompactOperator_kerrRSub3CLM (b : ℝ) (hb : |b| < 1) (r : ℕ) :
-    IsCompactOperator (kerrRSub3CLM b hb r) :=
-  (factorsThroughSym2KillingIncl_kerrRSub3CLM b hb r).isCompactOperator
 
 /-- **Operator 2 (`subextremalQShearCLM`)**:
 Global continuous linear incoming shear/trace collar operator

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalNormalTrace
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ClassicalFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.MatchCuts
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalTensor
 
 /-!
 # Completion of the implicit-function terminal angular conditions

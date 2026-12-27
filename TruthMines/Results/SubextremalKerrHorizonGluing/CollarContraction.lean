@@ -79,47 +79,4 @@ theorem collarCorrection (L : E ≃L[ℝ] F) (R : E → F) {r : ℝ} (hr : 0 ≤
     rw [hfix, show f y = y by simp [f, collarStep, hy0]] at h
     exact sub_eq_zero.mp (norm_le_zero_iff.mp (by linarith))
 
-/-- A family with a vanishing residual and a quadratic two-point error is
-solvable for every sufficiently long neck. No uniformity in the spin is used.
-The constant `B` controls the error before applying the inverse. -/
-theorem collarCorrection_eventually (L : E ≃L[ℝ] F) (R : ℝ → E → F)
-    {B ρ : ℝ} (hB : 0 ≤ B) (hρ : 0 < ρ)
-    (δ : ℝ → ℝ) (hδ : Tendsto δ atTop (𝓝 0))
-    (hres : Tendsto (fun t => R t 0) atTop (𝓝 0))
-    (herr : ∀ᶠ t in atTop, ∀ x ∈ closedBall (0 : E) ρ, ∀ y ∈ closedBall (0 : E) ρ,
-      ‖R t x - R t y - L (x - y)‖ ≤ B * (δ t + ‖x‖ + ‖y‖) * ‖x - y‖) :
-    ∃ r : ℝ, 0 < r ∧ r ≤ ρ ∧ ∀ᶠ t in atTop,
-      ∃ x ∈ closedBall (0 : E) r, R t x = 0 ∧ ‖x‖ ≤ 2 * ‖L.symm (R t 0)‖ ∧
-        Tendsto (fun n : ℕ => (collarStep L (R t))^[n] 0) atTop (𝓝 x) ∧
-        ∀ y ∈ closedBall (0 : E) r, R t y = 0 → y = x := by
-  let C := ‖L.symm.toContinuousLinearMap‖ * B
-  have hC : 0 ≤ C := mul_nonneg (norm_nonneg _) hB
-  let r := min ρ (1 / (6 * (C + 1)))
-  have hr : 0 < r := lt_min hρ (by positivity)
-  have hrρ : r ≤ ρ := min_le_left _ _
-  have hrC : r * (6 * (C + 1)) ≤ 1 :=
-    (le_div_iff₀ (by positivity : 0 < 6 * (C + 1))).mp (min_le_right _ _)
-  have hs : Tendsto (fun t => ‖L.symm (R t 0)‖) atTop (𝓝 0) := by
-    simpa using ((L.symm.continuous.tendsto 0).comp hres).norm
-  refine ⟨r, hr, hrρ, ?_⟩
-  filter_upwards [herr, hδ.eventually (gt_mem_nhds hr),
-    hs.eventually (gt_mem_nhds (half_pos hr))] with t he hd ht
-  refine collarCorrection L (R t) hr.le ht.le ?_
-  intro x hx y hy
-  have hsub : closedBall (0 : E) r ⊆ closedBall 0 ρ := closedBall_subset_closedBall hrρ
-  have hx' : ‖x‖ ≤ r := by simpa [mem_closedBall] using hx
-  have hy' : ‖y‖ ≤ r := by simpa [mem_closedBall] using hy
-  have hc : C * (δ t + ‖x‖ + ‖y‖) ≤ 1 / 2 := by
-    calc
-      _ ≤ C * (r + r + r) := mul_le_mul_of_nonneg_left (by linarith) hC
-      _ ≤ _ := by nlinarith
-  calc
-    _ ≤ ‖L.symm.toContinuousLinearMap‖ * ‖R t x - R t y - L (x - y)‖ :=
-      L.symm.toContinuousLinearMap.le_opNorm _
-    _ ≤ ‖L.symm.toContinuousLinearMap‖ * (B * (δ t + ‖x‖ + ‖y‖) * ‖x - y‖) :=
-      mul_le_mul_of_nonneg_left (he x (hsub hx) y (hsub hy)) (norm_nonneg _)
-    _ = C * (δ t + ‖x‖ + ‖y‖) * ‖x - y‖ := by dsimp [C]; ring
-    _ ≤ _ := by simpa [div_eq_mul_inv, mul_comm] using
-      mul_le_mul_of_nonneg_right hc (norm_nonneg (x - y))
-
 end TruthMines.SubextremalKerrHorizonGluing

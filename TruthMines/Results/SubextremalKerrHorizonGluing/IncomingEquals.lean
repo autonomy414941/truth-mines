@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.VacuumGauge
+public import TruthMines.Results.SubextremalKerrHorizonGluing.FullRayFlow
 
 /-! Preservation of the exact incoming cut tensor data, including the normal trace. -/
 
@@ -64,12 +64,12 @@ lemma lengthScaleJet_normalH33 (J : DoubleNullJetData4) {σ : ℝ} (hσ : σ≠0
   have hD : σ^2*J.g22 z*(σ^2*J.g33 z)-(σ^2*J.g23 z)^2=
       σ^4*(J.g22 z*J.g33 z-(J.g23 z)^2) := by ring
   rw [hD]
-  field_simp [hσ,hd,hx] <;> ring
+  field_simp [hσ,hd,hx]
 
 lemma scaleUJet_normalH33 (J : DoubleNullJetData4) (μ : ℝ) {z : Vec4}
     (hd : J.g22 z*J.g33 z-(J.g23 z)^2≠0) (hx : J.g22 z≠0) :
     normalH33 (scaleUJetData4 μ J) z=μ^2*normalH33 J z := by
   simp only [normalH33,scaleUJetData4,tracePair,squarePair]
-  field_simp [hd,hx] <;> ring
+  field_simp [hd,hx]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar

@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 1D `u`-Ray Derivative Helpers and Tangential Stage-0 Christoffel Invariance -/
 
 lemma pderiv4_ne_zero_u_pow_mul_projH4 (k : ℕ) {c : Vec4 → ℝ} {z : Vec4}
@@ -186,12 +184,12 @@ lemma christoffel4_jet_tangential_eq_stage0 {v_lo v_hi : ℝ} {J : DoubleNullJet
     rw [hsub, hinv_z]
     rcases hidx with ⟨rfl, ha, hb⟩ | ⟨rfl, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩ | ⟨rfl, rfl, rfl⟩ |
         ⟨(rfl | rfl), ha, hb⟩
-    · simp [Fin.sum_univ_four, doubleNullInvMat4, ha, hb]
+    · simp [doubleNullInvMat4, ha, hb]
     · simp [Fin.sum_univ_four, doubleNullInvMat4, hd11]
     · simp [Fin.sum_univ_four, doubleNullInvMat4, hd11]
-    · simp [Fin.sum_univ_four, doubleNullInvMat4, hd11]
-    · simp [Fin.sum_univ_four, doubleNullInvMat4, ha, hb]
-    · simp [Fin.sum_univ_four, doubleNullInvMat4, ha, hb]
+    · simp [doubleNullInvMat4, hd11]
+    · simp [doubleNullInvMat4, ha, hb]
+    · simp [doubleNullInvMat4, ha, hb]
   rw [sub_eq_zero.mp h0_diff]
   exact christoffel4_toStage0_on_H hJ hΩ₀_pos hdet0_pos hz hz0 σ a b
 
@@ -224,7 +222,7 @@ lemma pderiv4_div_four_sq {P Ω : Vec4 → ℝ} {z : Vec4}
   have hdDen : HasDerivAt (fun t : ℝ => 4 * (Ω (z + t • basisVec4 m)) ^ 2)
       (8 * Ω z * pderiv4 m Ω z) 0 := by
     convert (hdΩ.pow 2).const_mul 4 using 1
-    simp [h0s]; ring
+    simp; ring
   have hdiv := hdP.div hdDen (by simpa [h0s] using hden_ne)
   simp only [h0s] at hdiv
   convert hdiv using 1
@@ -368,7 +366,7 @@ private lemma christoffel4_toStage1_sub_toStage0_on_H {v_lo v_hi : ℝ} {J : Dou
   fin_cases σ <;> fin_cases a <;> fin_cases b <;>
     simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
@@ -489,8 +487,8 @@ private lemma pderiv4_zero_christoffel4_toStage1_sub_toStage0_row0
     simp only [Fin.sum_univ_four, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons, Fin.isValue, jetBeta2, jetBeta3,
-      DoubleNullJetData4.toStage0, mul_zero, zero_mul, add_zero, zero_add,
-      hh2_11, hh2_ν1, hh2_1ν, pderiv4_const, sub_self]
+      DoubleNullJetData4.toStage0, mul_zero, zero_mul, add_zero,
+      hh2_11, hh2_ν1, pderiv4_const, sub_self]
   -- Row 0 of `(h₁ (z + t • basisVec4 0))⁻¹` for `z + t • basisVec4 0 ∈ U`:
   let γ : ℝ → Vec4 := fun t => z + t • basisVec4 0
   have hγ_cont : Continuous γ := continuous_const.add (continuous_id.smul continuous_const)
@@ -646,7 +644,7 @@ theorem ricci4_jet_toStage1_sub_toStage0 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
     fin_cases σ <;> fin_cases a <;> fin_cases b <;>
       simp only [stage1DeltaGamma4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-        or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        or_self, or_true, or_false, ↓reduceIte]
     all_goals
       first
       | exact differentiableAt_const 0
@@ -679,7 +677,7 @@ theorem ricci4_jet_toStage1_sub_toStage0 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_false, false_or, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
   · rw [ricci4_sub_of_deltaGamma_on_H hU_open hc₁ hc₂ hdet₁ hdet₂ hΔΓ_on_H hz_U hz0 hΔΓ_diff
       1 (by decide : (2 : Fin 4) ≠ 0)]
@@ -705,7 +703,7 @@ theorem ricci4_jet_toStage1_sub_toStage0 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     try unfold stage1P2 stage1P3
     field_simp [hΩ_ne, hdet_ne, hdet_ne']
@@ -734,7 +732,7 @@ theorem ricci4_jet_toStage1_sub_toStage0 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     try unfold stage1P2 stage1P3
     field_simp [hΩ_ne, hdet_ne, hdet_ne']

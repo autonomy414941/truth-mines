@@ -16,17 +16,11 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
 
-
 open MeasureTheory
-
-set_option backward.isDefEq.respectTransparency false
 
 def time (s : ℝ) : ↥Window := projIcc 0 1 zero_le_one s
 
 lemma time_cont : Continuous time := continuous_projIcc (h := zero_le_one)
-
-@[simp] lemma time_val (s : Window) : time s = s :=
-  projIcc_of_mem zero_le_one s.property
 
 @[simp] lemma coe_time {s : ℝ} (h : s ∈ Window) : (time s : ℝ) = s := by
   rw [time, projIcc_of_mem _ h]

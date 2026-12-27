@@ -38,10 +38,6 @@ lemma normalizeAngular_det {D l m n : ℝ} (hD : 0<D) (h : 0<l*n-m^2) :
     _ = conformalFactor D l m n^2*(l*n-m^2) := by simp [normalizeAngular]; ring
     _ = _ := by rw [hs,div_mul_cancel₀ _ h.ne']
 
-lemma normalizeAngular_pos {D l m n : ℝ} (hD : 0<D) (h : 0<l*n-m^2) (hl : 0<l) :
-    0<normalizeAngular D l m n 0 := by
-  exact mul_pos (Real.sqrt_pos.mpr (div_pos hD h)) hl
-
 lemma normalizeAngular_self {l m n : ℝ} (h : 0<l*n-m^2) (i : Fin 3) :
     normalizeAngular (l*n-m^2) l m n i=![l,m,n] i := by
   simp [normalizeAngular,conformalFactor,h.ne']
@@ -56,10 +52,10 @@ theorem normalizeAngular_deriv_of_tracefree {l m n : ℝ→ℝ} {u v w : ℝ}
       (![u,v,w] i) 0 := by
   let D := l 0*n 0-m 0^2
   have hd : HasDerivAt (fun t=>l t*n t-m t^2) 0 0 := by
-    convert (hl.mul hn).sub (hm.pow 2) using 1 <;> ring_nf
+    convert (hl.mul hn).sub (hm.pow 2) using 1; ring_nf
     linarith only [htr]
   have hq : HasDerivAt (fun t=>D/(l t*n t-m t^2)) 0 0 := by
-    convert (hasDerivAt_const (0:ℝ) D).div hd hdet.ne' using 1 <;> ring
+    convert (hasDerivAt_const (0:ℝ) D).div hd hdet.ne' using 1; ring
   have hq₀ : D/(l 0*n 0-m 0^2)=1 := div_self hdet.ne'
   have hs : HasDerivAt (fun t=>conformalFactor D (l t) (m t) (n t)) 0 0 := by
     have hh := hq.sqrt (by rw [hq₀]; norm_num)

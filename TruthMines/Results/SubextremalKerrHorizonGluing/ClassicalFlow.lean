@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 structure Einstein (P : Patch) (r : ℕ) (J : DoubleNullJetData4) : Prop where
   cd : JetDataContDiffOn4 r P.lo P.hi J

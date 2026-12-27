@@ -114,7 +114,7 @@ theorem shape_det (c : Bool) (x : X) (z : Vec4) :
   by_cases h : ∃ i,|z 1-(pack.W i).center|≤1/4
   · obtain ⟨i,hi⟩ := h
     rw [pack.shape_window c x i hi,(pack.W i).shape_det]
-  · push_neg at h
+  · push Not at h
     rw [pack.shape_round c x (fun i=>lt_trans (by norm_num : (1/16:ℝ)<1/4) (h i)),roundMetric_det]
 
 theorem shape_pos (c : Bool) (x : X) (z : Vec4) : 0<pack.shape c x z 0 := by
@@ -123,7 +123,7 @@ theorem shape_pos (c : Bool) (x : X) (z : Vec4) : 0<pack.shape c x z 0 := by
   · obtain ⟨i,hi⟩ := h
     rw [pack.shape_window c x i hi]
     exact (pack.W i).shape_pos c x z
-  · push_neg at h
+  · push Not at h
     rw [pack.shape_round c x (fun i=>lt_trans (by norm_num : (1/16:ℝ)<1/4) (h i))]
     simpa [roundMetric] using roundAreaWeight2_pos (angle z)
 

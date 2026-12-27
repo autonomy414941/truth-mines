@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.StrictTailExpansion
-public import TruthMines.Results.SubextremalKerrHorizonGluing.WindowEnergy
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseSeed
+public import TruthMines.Results.SubextremalKerrHorizonGluing.WindowConstructors
 
 /-!
 # Two small true angular windows with nowhere-zero longitudinal shear somewhere

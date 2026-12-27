@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineStationary
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DiagonalNormalCovariance
 
 /-!
 # Curvature weights of the smooth affine stationary metric
@@ -37,25 +38,25 @@ lemma affineStationary_metric_boost_nonzero {μ : ℝ} (hμ : μ≠0) (κ : ℝ)
     have he : Φ z 0*K.w1 (projH4 (Φ z)) + 1/2*(Φ z 0)^2*K.w2 (projH4 (Φ z))=
         z 0*K.w1 (projH4 z)+1/2*(z 0)^2*K.w2 (projH4 z) := by
       simp only [K,affineStationary,hC,projH4_one,hΦ0,hΦ1]
-      field_simp [hμ] <;> ring
+      field_simp [hμ]
     simp only [K,affineStationary,hC,projH4_one] at he
     rw [he]
   have h22 : jetGamma22 K (Φ z)=jetGamma22 K z := by
-    simp only [K,jetGamma22,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero,add_zero]; field_simp [hμ] <;> ring
+    simp only [K,jetGamma22,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero]; field_simp [hμ]
   have h23 : jetGamma23 K (Φ z)=jetGamma23 K z := by
-    simp only [K,jetGamma23,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero,add_zero]; field_simp [hμ] <;> ring
+    simp only [K,jetGamma23,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero]; field_simp [hμ]
   have h33 : jetGamma33 K (Φ z)=jetGamma33 K z := by
-    simp only [K,jetGamma33,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero,add_zero]; field_simp [hμ] <;> ring
+    simp only [K,jetGamma33,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero]; field_simp [hμ]
   have hb2 : jetBeta2 K (Φ z)=μ*jetBeta2 K z := by
     by_cases hk : κ=0
     · simp [K,jetBeta2,affineStationary,hk]
     · simp only [K,jetBeta2,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero,add_zero]
-      field_simp [hμ,hk] <;> ring
+      field_simp [hμ,hk]
   have hb3 : jetBeta3 K (Φ z)=μ*jetBeta3 K z := by
     by_cases hk : κ=0
     · simp [K,jetBeta3,affineStationary,hk]
     · simp only [K,jetBeta3,affineStationary,hC,projH4_one,hΦ0,hΦ1,mul_zero,add_zero]
-      field_simp [hμ,hk] <;> ring
+      field_simp [hμ,hk]
   change pullbackSym2_4 Φ (jetDoubleNullMetric4 K) z=jetDoubleNullMetric4 K z
   rw [pullbackSym2_4,show jacobianMat4 Φ z=Matrix.diagonal ![μ,1/μ,1,1] from
     (jacobian_normalGauge hD.differentiableAt).trans (by rw [hD.deriv])]
@@ -64,7 +65,7 @@ lemma affineStationary_metric_boost_nonzero {μ : ℝ} (hμ : μ≠0) (κ : ℝ)
   rw [Matrix.mul_diagonal,Matrix.diagonal_mul]
   fin_cases i <;> fin_cases j <;>
     simp [jetDoubleNullMetric4,doubleNullMetric4,hΩ,h22,h23,h33,hb2,hb3] <;>
-    field_simp [hμ] <;> ring
+    field_simp [hμ]
 
 lemma normalGauge_linear_smooth (μ : ℝ) :
     ContDiff ℝ smoothOrder (normalGauge μ (fun V=>V/μ)) := by

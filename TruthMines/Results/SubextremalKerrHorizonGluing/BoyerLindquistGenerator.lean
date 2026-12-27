@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 4. Parametric `C^∞` Geodesic-Flow Boyer–Lindquist Initial End `Φ₁` (`v = v₁`) -/
 
 /-! #### 4A. Outgoing Null Generator on Any Exterior Boyer–Lindquist Sphere (`0 ≤ M₁`, `|a₁| ≤ M₁`) -/
@@ -201,8 +199,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
       dsimp only [g, z, y, kerrIngoingPolarMetric4, stereoSym2OfPolarData4] <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three] <;>
+        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, mkVec4_one, mkVec4_two, mkVec4_three] <;>
       simp [kerrIngoingPolarData4]
   have hL2 : bilinForm4 g L₀ (basisVec4 2) = 0 := by
     rw [hgz]
@@ -210,7 +207,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
     simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
-      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, add_zero, zero_add]
     dsimp only [kerrIngoingPolarData4]
     set P := 1 + (X ^ 2 + Y ^ 2)
     set Q := if isNorth
@@ -232,7 +229,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
     simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
-      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, add_zero, zero_add]
     dsimp only [kerrIngoingPolarData4]
     set P := 1 + (X ^ 2 + Y ^ 2)
     set Q := if isNorth
@@ -256,7 +253,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
     simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
-      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, zero_mul, add_zero, zero_add]
     dsimp only [kerrIngoingPolarData4]
     have h1 : 1 + (-4 * Y * -a₁) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (-phidot * Y) +
         4 * X * -a₁ / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (phidot * X) =
@@ -305,7 +302,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
       simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
-        basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+        basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, add_zero]
       dsimp only [kerrIngoingPolarData4]
       have h0 : -(1 - 2 * M₁ * r₁ / kerrSigma a₁ r₁ y) + rdot +
           (-4 * Y * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y)) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (-phidot * Y) +
@@ -342,7 +339,7 @@ lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
           field_simp [hSig_ne, hA_ne, hden_ne, hsqA_ne]
           rw [hSig_def, hΔ_def, hA_def]
           ring_nf
-          simp only [hsq4, hsq3, hsq2]
+          simp only [hsq2]
           ring
   exact ⟨hL00, hL2, hL3, hcr⟩
 
@@ -474,14 +471,6 @@ lemma LiftableAnalyticOn.sub {U : Set Vec4} {f g : Vec4 → ℝ}
   refine ⟨fun γ => F γ - G γ, fun γ hγ => (hF_cd γ hγ).sub (hG_cd γ hγ), fun γ hγ s => ?_⟩
   change F γ s - G γ s = f (vecAtBCF01 γ s) - g (vecAtBCF01 γ s)
   rw [hF_ev γ hγ s, hG_ev γ hγ s]
-
-lemma LiftableAnalyticOn.neg {U : Set Vec4} {f : Vec4 → ℝ}
-    (hf : LiftableAnalyticOn U f) :
-    LiftableAnalyticOn U (fun z => -f z) := by
-  rcases hf with ⟨F, hF_cd, hF_ev⟩
-  refine ⟨fun γ => -F γ, fun γ hγ => (hF_cd γ hγ).neg, fun γ hγ s => ?_⟩
-  change -(F γ s) = -f (vecAtBCF01 γ s)
-  rw [hF_ev γ hγ s]
 
 lemma LiftableAnalyticOn.mul {U : Set Vec4} {f g : Vec4 → ℝ}
     (hf : LiftableAnalyticOn U f) (hg : LiftableAnalyticOn U g) :
