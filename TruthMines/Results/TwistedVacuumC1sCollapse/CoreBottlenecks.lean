@@ -1,0 +1,382 @@
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Data.Matrix.Basic
+
+/-!
+# Core Geometric & Scaling Bottlenecks for Below-Threshold Collapse of Twisted 4D Vacuum $C^{1,s}$ Naked Singularities
+
+Lightweight formal verification of the five algebraic, geometric, differential, and scaling
+identities underlying interior ($\hat v < 0$) and exterior ($\hat v \ge 0$) trapped-surface
+collapse of the twisted 4D pure-vacuum ($\operatorname{Ric}(g) = 0$) Rodnianski–Shlapentokh-Rothman
+$C^{1,s}$ naked singularities across all below-threshold regularities $\alpha < \frac{2\kappa}{1 - 2\kappa}$.
+-/
+
+@[expose] public noncomputable section
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.TwistedVacuumC1sCollapse
+
+open Real Filter Topology
+
+/-! ## 1. Exact Inverse Metric Cancellation in Shlapentokh-Rothman's Glued Chart -/
+
+/-- Shlapentokh-Rothman's lapse-renormalized glued 4D metric matrix (`arXiv:2204.09891`, Lemma 18.6 eq. (679))
+in coordinates `(u, vhat, theta^1, theta^2)` with general `2x2` angular metric `(g11, g12, g22)`,
+shift `(b1, b2)`, and lapse integrals `(I1, I2, Iu)`. -/
+def srGluedMetric4 (g11 g12 g22 b1 b2 I1 I2 Iu : ℝ) : Matrix (Fin 4) (Fin 4) ℝ
+  | 0, 0 => -8 * Iu + (b1 * (g11 * b1 + g12 * b2) + b2 * (g12 * b1 + g22 * b2))
+  | 0, 1 => -2
+  | 0, 2 => -4 * I1 - (g11 * b1 + g12 * b2)
+  | 0, 3 => -4 * I2 - (g12 * b1 + g22 * b2)
+  | 1, 0 => -2
+  | 1, 1 => 0
+  | 1, 2 => 0
+  | 1, 3 => 0
+  | 2, 0 => -4 * I1 - (g11 * b1 + g12 * b2)
+  | 2, 1 => 0
+  | 2, 2 => g11
+  | 2, 3 => g12
+  | 3, 0 => -4 * I2 - (g12 * b1 + g22 * b2)
+  | 3, 1 => 0
+  | 3, 2 => g12
+  | 3, 3 => g22
+
+/-- Exact inverse matrix of `srGluedMetric4`, whose `(vhat, vhat)` entry (`(1, 1)`) equals
+`2 * (Iu + b1 * I1 + b2 * I2) + 4 * g^{AB} I_A I_B` with zero dependence on `d_{vhat} g_{AB}`. -/
+def srGluedMetricInv4 (g11 g12 g22 b1 b2 I1 I2 Iu : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  let detG := g11 * g22 - g12 ^ 2
+  let gu1 := -4 * I1 - (g11 * b1 + g12 * b2)
+  let gu2 := -4 * I2 - (g12 * b1 + g22 * b2)
+  let gv1 := (g22 * gu1 - g12 * gu2) / (2 * detG)
+  let gv2 := (-g12 * gu1 + g11 * gu2) / (2 * detG)
+  let gvvh := 2 * (Iu + b1 * I1 + b2 * I2) +
+    4 * (g22 * I1 ^ 2 - 2 * g12 * I1 * I2 + g11 * I2 ^ 2) / detG
+  fun i j => match i, j with
+  | 0, 0 => 0
+  | 0, 1 => -1 / 2
+  | 0, 2 => 0
+  | 0, 3 => 0
+  | 1, 0 => -1 / 2
+  | 1, 1 => gvvh
+  | 1, 2 => gv1
+  | 1, 3 => gv2
+  | 2, 0 => 0
+  | 2, 1 => gv1
+  | 2, 2 => g22 / detG
+  | 2, 3 => -g12 / detG
+  | 3, 0 => 0
+  | 3, 1 => gv2
+  | 3, 2 => -g12 / detG
+  | 3, 3 => g11 / detG
+
+/-- Exact `4x4` matrix inverse identity confirming that `g^{vhat vhat}` cancels `-|b|^2 + g^{AB} b_A b_B`
+identically for arbitrary off-diagonal `g12` and eliminates low-regularity `chi_hat` from the interior
+incoming eikonal equation. -/
+theorem srGluedMetric4_mul_inv (g11 g12 g22 b1 b2 I1 I2 Iu : ℝ)
+    (hdet : g11 * g22 - g12 ^ 2 ≠ 0) :
+    srGluedMetric4 g11 g12 g22 b1 b2 I1 I2 Iu *
+      srGluedMetricInv4 g11 g12 g22 b1 b2 I1 I2 Iu = 1 := by
+  ext i j
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  have hi : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> simp
+  have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by fin_cases j <;> simp
+  rcases hi with rfl | rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl | rfl <;>
+  · dsimp only [srGluedMetric4, srGluedMetricInv4]
+    simp only [Matrix.one_apply, Fin.isValue, zero_ne_one, one_ne_zero, Fin.reduceEq, ↓reduceIte]
+    generalize hD : g11 * g22 - g12 ^ 2 = detG at hdet ⊢
+    field_simp [hdet]
+    try rw [← hD]
+    ring
+
+/-! ## 2. Exact Azimuthal-Twist Decoupling & Spacelike Null Frame on Deformed Axisymmetric Cuts -/
+
+/-- General 4D double-null Lorentzian quadratic form `g(X, Y)` in coordinates `(u, v, theta, phi)`
+with lapse `Om`, arbitrary `2x2` sphere metric `(h11, h12, h22)` (including `h12 != 0`), and
+shift `(bt, bp) = (b^theta, b^phi)`. -/
+def doubleNullBilin4 (Om h11 h12 h22 bt bp : ℝ) (X Y : Fin 4 → ℝ) : ℝ :=
+  let dthX := X 2 - bt * X 0
+  let dphX := X 3 - bp * X 0
+  let dthY := Y 2 - bt * Y 0
+  let dphY := Y 3 - bp * Y 0
+  (-2) * Om ^ 2 * (X 0 * Y 1 + X 1 * Y 0) +
+    h11 * dthX * dthY + h12 * (dthX * dphY + dphX * dthY) + h22 * dphX * dphY
+
+/-- Tangent basis vector `E_1 = f'(theta) d_u + d_theta` to the axisymmetric graph cut `S = {v = v0, u = f(theta)}`. -/
+def cutTangent1 (fp : ℝ) : Fin 4 → ℝ
+  | 0 => fp
+  | 1 => 0
+  | 2 => 1
+  | 3 => 0
+
+/-- Tangent basis vector `E_2 = d_phi` to the axisymmetric graph cut `S = {v = v0, u = f(theta)}`. -/
+def cutTangent2 : Fin 4 → ℝ
+  | 0 => 0
+  | 1 => 0
+  | 2 => 0
+  | 3 => 1
+
+/-- Exact determinant cancellation: on `S = {v = v0, u = f(theta)}`, every occurrence of the `O(eps)`
+azimuthal twist `bp = b^phi` cancels out of `det(gamma)` identically, leaving
+`det(gamma) = (h11 * h22 - h12^2) * (1 - bt * fp)^2`. -/
+theorem cutInducedMetric_det_eq (Om h11 h12 h22 bt bp fp : ℝ) :
+    let g11 := doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) (cutTangent1 fp)
+    let g12 := doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) cutTangent2
+    let g22 := doubleNullBilin4 Om h11 h12 h22 bt bp cutTangent2 cutTangent2
+    g11 * g22 - g12 ^ 2 = (h11 * h22 - h12 ^ 2) * (1 - bt * fp) ^ 2 := by
+  dsimp [doubleNullBilin4, cutTangent1, cutTangent2]
+  ring
+
+/-- Strict Riemannian positive-definiteness (spacelikeness) of `S = {v = v0, u = f(theta)}`
+for arbitrarily large azimuthal twist `bp = b^phi`, provided `h` is positive-definite and `1 - bt * fp != 0`. -/
+theorem cutInducedMetric_posDef (Om h11 h12 h22 bt bp fp : ℝ)
+    (hh22 : 0 < h22) (hdet : 0 < h11 * h22 - h12 ^ 2) (hbt : 1 - bt * fp ≠ 0) :
+    let g11 := doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) (cutTangent1 fp)
+    let g12 := doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) cutTangent2
+    let g22 := doubleNullBilin4 Om h11 h12 h22 bt bp cutTangent2 cutTangent2
+    0 < g11 ∧ 0 < g22 ∧ 0 < g11 * g22 - g12 ^ 2 := by
+  have hdet_pos : 0 < (h11 * h22 - h12 ^ 2) * (1 - bt * fp) ^ 2 :=
+    mul_pos hdet (sq_pos_of_ne_zero hbt)
+  have hg22 : doubleNullBilin4 Om h11 h12 h22 bt bp cutTangent2 cutTangent2 = h22 := by
+    dsimp [doubleNullBilin4, cutTangent2]
+    ring
+  have hdet_eq := cutInducedMetric_det_eq Om h11 h12 h22 bt bp fp
+  refine ⟨?_, ?_, ?_⟩
+  · by_contra hle
+    have hle' :
+        doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) (cutTangent1 fp) ≤ 0 :=
+      not_lt.mp hle
+    have h1 :
+        doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) (cutTangent1 fp) *
+          doubleNullBilin4 Om h11 h12 h22 bt bp cutTangent2 cutTangent2 ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg hle' (by linarith)
+    have h2 : 0 ≤ doubleNullBilin4 Om h11 h12 h22 bt bp (cutTangent1 fp) cutTangent2 ^ 2 :=
+      sq_nonneg _
+    linarith
+  · linarith
+  · linarith
+
+/-- Exact future-directed ingoing and outgoing null normals `(e3_S, e4_S)` to the deformed cut `S`. -/
+def cutNullNormal3 (Om bt bp : ℝ) : Fin 4 → ℝ
+  | 0 => 1 / Om
+  | 1 => 0
+  | 2 => bt / Om
+  | 3 => bp / Om
+
+def cutNullNormal4Base (Om : ℝ) : Fin 4 → ℝ
+  | 0 => 0
+  | 1 => 1 / Om
+  | 2 => 0
+  | 3 => 0
+
+def cutNullNormal4 (Om h11 h12 h22 bt bp fp : ℝ) : Fin 4 → ℝ :=
+  let detGam := (h11 * h22 - h12 ^ 2) * (1 - bt * fp) ^ 2
+  let gam12 := (1 - bt * fp) * h12 - bp * fp * h22
+  let gam11Inv := h22 / detGam
+  let gam12Inv := -gam12 / detGam
+  let c1 := 2 * Om * fp * gam11Inv
+  let c2 := 2 * Om * fp * gam12Inv
+  let alpha := -Om ^ 2 * fp ^ 2 * gam11Inv
+  fun i => alpha * cutNullNormal3 Om bt bp i + cutNullNormal4Base Om i +
+    c1 * cutTangent1 fp i + c2 * cutTangent2 i
+
+/-- Exact nullity, orthogonality to `TS`, and cross-normalization `g(e3_S, e4_S) = -2`
+for general twisted 4D double-null metrics with `h12 != 0` and `bp != 0`. -/
+theorem cutNullNormals_valid (Om h11 h12 h22 bt bp fp : ℝ)
+    (hOm : Om ≠ 0) (hdet : h11 * h22 - h12 ^ 2 ≠ 0) (hbt : 1 - bt * fp ≠ 0) :
+    let e3 := cutNullNormal3 Om bt bp
+    let e4 := cutNullNormal4 Om h11 h12 h22 bt bp fp
+    doubleNullBilin4 Om h11 h12 h22 bt bp e3 e3 = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e4 e4 = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e3 (cutTangent1 fp) = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e3 cutTangent2 = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e4 (cutTangent1 fp) = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e4 cutTangent2 = 0 ∧
+    doubleNullBilin4 Om h11 h12 h22 bt bp e3 e4 = -2 := by
+  have hdetGam : (h11 * h22 - h12 ^ 2) * (1 - bt * fp) ^ 2 ≠ 0 :=
+    mul_ne_zero hdet (pow_ne_zero 2 hbt)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+  · dsimp only [doubleNullBilin4, cutNullNormal3, cutNullNormal4Base, cutNullNormal4,
+      cutTangent1, cutTangent2]
+    generalize hDG : (h11 * h22 - h12 ^ 2) * (1 - bt * fp) ^ 2 = detGam at hdetGam ⊢
+    field_simp [hOm, hdetGam]
+    try rw [← hDG]
+    ring
+
+/-! ## 3. Exact Polarization-Rotation Invariance Under Azimuthal Twist -/
+
+/-- Along twisted incoming null generators, the `O(eps)` azimuthal shift rotates electric/magnetic
+quadrupole shear components `(P, Q)` skew-symmetrically at rate `omegaTw(s) = eps * a(theta(s))`,
+dropping out identically from the blueshift energy identity `(P^2 + Q^2)' = 4 * kappaEff * (P^2 + Q^2)`. -/
+theorem polarizationRotation_hasDerivAt_normSq
+    (P Q omegaTw kappaEff : ℝ → ℝ) (s : ℝ)
+    (hP : HasDerivAt P (-omegaTw s * Q s + 2 * kappaEff s * P s) s)
+    (hQ : HasDerivAt Q (omegaTw s * P s + 2 * kappaEff s * Q s) s) :
+    HasDerivAt (fun t => P t ^ 2 + Q t ^ 2) (4 * kappaEff s * (P s ^ 2 + Q s ^ 2)) s := by
+  have hP2 : HasDerivAt (fun t => P t ^ 2) (2 * P s * (-omegaTw s * Q s + 2 * kappaEff s * P s)) s := by
+    have hmul := hP.mul hP
+    simp only [← pow_two] at hmul
+    convert hmul using 1
+    ring
+  have hQ2 : HasDerivAt (fun t => Q t ^ 2) (2 * Q s * (omegaTw s * P s + 2 * kappaEff s * Q s)) s := by
+    have hmul := hQ.mul hQ
+    simp only [← pow_two] at hmul
+    convert hmul using 1
+    ring
+  convert hP2.add hQ2 using 1
+  ring
+
+/-! ## 4. Global `S^2` Double-Trapping Inequality for the `P_2(cos theta)` Cut + Quadrupole Pulse -/
+
+/-- Exact round-sphere Laplacian of the degree-2 Legendre profile `s(theta) = cos^2(theta)` on `(0, pi)`:
+`(sin theta)^{-1} d/dtheta (sin theta * s'(theta)) + 1 = 6 sin^2(theta) - 3`. -/
+theorem legendreProfile_roundLaplacian_add_one (θ : ℝ) (hsin : Real.sin θ ≠ 0) :
+    HasDerivAt (fun t => Real.cos t ^ 2) (-2 * Real.sin θ * Real.cos θ) θ ∧
+    HasDerivAt (fun t => Real.sin t * (-2 * Real.sin t * Real.cos t))
+      (Real.sin θ * (6 * Real.sin θ ^ 2 - 4)) θ ∧
+    (Real.sin θ * (6 * Real.sin θ ^ 2 - 4)) / Real.sin θ + 1 = 6 * Real.sin θ ^ 2 - 3 := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hc := (Real.hasDerivAt_cos θ).mul (Real.hasDerivAt_cos θ)
+    simp only [← pow_two] at hc
+    convert hc using 1
+    ring
+  · have h1 : HasDerivAt (fun t => -2 * Real.sin t ^ 2) (-4 * Real.sin θ * Real.cos θ) θ := by
+      have hs0 := (Real.hasDerivAt_sin θ).mul (Real.hasDerivAt_sin θ)
+      simp only [← pow_two] at hs0
+      have hs := hs0.const_mul (-2)
+      convert hs using 1
+      ring
+    have h2 : HasDerivAt (fun t => (-2 * Real.sin t ^ 2) * Real.cos t)
+        ((-4 * Real.sin θ * Real.cos θ) * Real.cos θ + (-2 * Real.sin θ ^ 2) * (-Real.sin θ)) θ :=
+      h1.mul (Real.hasDerivAt_cos θ)
+    have hfun : (fun t => Real.sin t * (-2 * Real.sin t * Real.cos t)) =
+        (fun t => (-2 * Real.sin t ^ 2) * Real.cos t) := by
+      ext t; ring
+    rw [hfun]
+    convert h2 using 1
+    have hcos2 : Real.cos θ * Real.cos θ = 1 - Real.sin θ ^ 2 := by
+      nlinarith [Real.sin_sq_add_cos_sq θ]
+    rw [mul_assoc (-4 * Real.sin θ), hcos2]
+    ring
+  · field_simp [hsin]
+    ring
+
+/-- Global negative-definiteness across **all** `theta` on `S^2` (both polar caps where `sin^4 theta = 0`
+and the equatorial belt) without case splits: whenever the blueshifted quadrupole focusing amplitude
+satisfies `Lambda > 6`, `2 * (Lap_{S^2}(cos^2 theta) + 1) - Lambda * sin^4(theta) <= 36 / Lambda - 6 < 0`,
+and for `Lambda >= 12` with error `|err| <= 2` it is strictly `<= -1 < 0` everywhere on `S^2`. -/
+theorem legendreQuadrupole_global_trapping (θ Λ err : ℝ) (hΛ : 0 < Λ) :
+    (12 * Real.sin θ ^ 2 - 6) - Λ * Real.sin θ ^ 4 =
+      -Λ * (Real.sin θ ^ 2 - 6 / Λ) ^ 2 + (36 / Λ - 6) ∧
+    (12 ≤ Λ → |err| ≤ 2 → (12 * Real.sin θ ^ 2 - 6) - Λ * Real.sin θ ^ 4 + err ≤ -1) := by
+  have hne : Λ ≠ 0 := ne_of_gt hΛ
+  have hid : (12 * Real.sin θ ^ 2 - 6) - Λ * Real.sin θ ^ 4 =
+      -Λ * (Real.sin θ ^ 2 - 6 / Λ) ^ 2 + (36 / Λ - 6) := by
+    field_simp [hne]
+    ring
+  refine ⟨hid, fun h12 herr => ?_⟩
+  rw [hid]
+  have hsq : 0 ≤ (Real.sin θ ^ 2 - 6 / Λ) ^ 2 := sq_nonneg _
+  have hneg : -Λ * (Real.sin θ ^ 2 - 6 / Λ) ^ 2 ≤ 0 := by nlinarith
+  have hdiv : 36 / Λ ≤ 3 := by
+    rw [div_le_iff₀ hΛ]
+    linarith
+  have herr_ub : err ≤ 2 := (abs_le.mp herr).2
+  linarith
+
+/-! ## 5. Simultaneous Below-Threshold Norm Decay, Interior Separation & Hyperbolic Smallness -/
+
+/-- Exact exponent compatibility for any `kappa in (0, 1/6)` and any below-threshold Holder exponent
+`alpha < 2 * kappa / (1 - 2 * kappa)`:
+1. `A_*(delta) * delta^(-alpha) -> 0` as `delta -> 0+` while remaining uniformly equal to `M0` at threshold;
+2. Interior pulse support `[-2*delta, -delta]` lies strictly in `(-infty, 0)` with `delta`-independent
+   self-similar ratio `|vhat_1| / u_*^(1 - 2*kappa) = 2 * C_trap^(-(1 - 2*kappa))`;
+3. Raychaudhuri focusing `delta * A_*^2 * u_*^(-(1 + 2*kappa)) = M_eq` holds identically while the
+   quasilinear hyperbolic smallness parameter `delta * u_*^(2*kappa - 1) * M0 = sqrt(M_eq) * C_trap^(-(1 - 6*kappa)/2)`
+   tends to `0` as `C_trap -> +infty`. -/
+theorem shortPulse_belowThreshold_hierarchy
+    (κ α M_eq C_trap δ : ℝ)
+    (hκ_pos : 0 < κ) (hκ_ub : κ < 1 / 6)
+    (hα : α < 2 * κ / (1 - 2 * κ))
+    (hMeq : 0 < M_eq) (hC : 0 < C_trap) (hδ : 0 < δ) :
+    let γ_thr := 2 * κ / (1 - 2 * κ)
+    let M0 := Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)
+    let u_star := C_trap * δ ^ (1 / (1 - 2 * κ))
+    let A_star := M0 * δ ^ γ_thr
+    let vhat_1 := -2 * δ
+    -- (1) Strict interior support prior to {vhat = 0}
+    (vhat_1 + δ < 0) ∧
+    -- (2) Positive Holder gap & decay to 0 as delta -> 0+
+    (0 < γ_thr - α ∧ A_star * δ ^ (-α) = M0 * δ ^ (γ_thr - α)) ∧
+    -- (3) Exact delta-independent self-similar interior ratio
+    (|vhat_1| / (u_star ^ (1 - 2 * κ)) = 2 * C_trap ^ (-(1 - 2 * κ))) ∧
+    -- (4) Exact delta-independent Raychaudhuri focusing invariant = M_eq
+    (δ * A_star ^ 2 * u_star ^ (-(1 + 2 * κ)) = M_eq) ∧
+    -- (5) Exact quasilinear hyperbolic smallness invariant with positive decay exponent (1 - 6*kappa)/2 > 0
+    (0 < (1 - 6 * κ) / 2 ∧
+      δ * u_star ^ (2 * κ - 1) * M0 = Real.sqrt M_eq * C_trap ^ (-((1 - 6 * κ) / 2))) := by
+  have h1m2k : 0 < 1 - 2 * κ := by linarith
+  have h1m2k_ne : 1 - 2 * κ ≠ 0 := ne_of_gt h1m2k
+  refine ⟨by linarith, ⟨by linarith, ?_⟩, ?_, ?_, ⟨by linarith, ?_⟩⟩
+  · rw [mul_assoc, ← Real.rpow_add hδ]
+    ring_nf
+  · have habs : |-2 * δ| = 2 * δ := by
+      rw [abs_of_neg (by linarith)]
+      ring
+    rw [habs, Real.mul_rpow (le_of_lt hC) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    have hexp : 1 / (1 - 2 * κ) * (1 - 2 * κ) = 1 := div_mul_cancel₀ 1 h1m2k_ne
+    rw [hexp, Real.rpow_one, mul_div_mul_right 2 _ (ne_of_gt hδ),
+      Real.rpow_neg (le_of_lt hC), div_eq_mul_inv]
+  · have hM0_sq : (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)) ^ 2 =
+        M_eq * C_trap ^ (1 + 2 * κ) := by
+      rw [mul_pow, Real.sq_sqrt (le_of_lt hMeq), ← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hC)]
+      congr 2
+      norm_num
+    rw [mul_pow, hM0_sq, Real.mul_rpow (le_of_lt hC) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    have hC_cancel : C_trap ^ (1 + 2 * κ) * C_trap ^ (-(1 + 2 * κ)) = 1 := by
+      rw [← Real.rpow_add hC]
+      simp
+    have hδ_pow : (δ ^ (2 * κ / (1 - 2 * κ))) ^ 2 = δ ^ (4 * κ / (1 - 2 * κ)) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hδ)]
+      congr 1
+      ring
+    rw [hδ_pow]
+    have harrange :
+        δ * (M_eq * C_trap ^ (1 + 2 * κ) * δ ^ (4 * κ / (1 - 2 * κ))) *
+          (C_trap ^ (-(1 + 2 * κ)) * δ ^ (1 / (1 - 2 * κ) * -(1 + 2 * κ))) =
+        M_eq * (C_trap ^ (1 + 2 * κ) * C_trap ^ (-(1 + 2 * κ))) *
+          (δ ^ (1 : ℝ) * δ ^ (4 * κ / (1 - 2 * κ)) * δ ^ (1 / (1 - 2 * κ) * -(1 + 2 * κ))) := by
+      rw [Real.rpow_one]
+      ring
+    rw [harrange, hC_cancel, mul_one, ← Real.rpow_add hδ, ← Real.rpow_add hδ]
+    have hzero : (1 : ℝ) + 4 * κ / (1 - 2 * κ) + 1 / (1 - 2 * κ) * -(1 + 2 * κ) = 0 := by
+      have hfrac : 4 * κ / (1 - 2 * κ) + 1 / (1 - 2 * κ) * -(1 + 2 * κ) =
+          -(1 - 2 * κ) / (1 - 2 * κ) := by ring
+      rw [add_assoc, hfrac, neg_div, div_self h1m2k_ne]
+      ring
+    rw [hzero, Real.rpow_zero, mul_one]
+  · rw [Real.mul_rpow (le_of_lt hC) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    have hexpδ : 1 / (1 - 2 * κ) * (2 * κ - 1) = -1 := by
+      have hnum : 1 / (1 - 2 * κ) * (2 * κ - 1) = -(1 - 2 * κ) / (1 - 2 * κ) := by ring
+      rw [hnum, neg_div, div_self h1m2k_ne]
+    rw [hexpδ]
+    have hδ_cancel : δ * δ ^ (-1 : ℝ) = 1 := by
+      nth_rw 1 [← Real.rpow_one δ]
+      rw [← Real.rpow_add hδ]
+      simp
+    have harrange :
+        δ * (C_trap ^ (2 * κ - 1) * δ ^ (-1 : ℝ)) *
+          (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)) =
+        Real.sqrt M_eq * (δ * δ ^ (-1 : ℝ)) *
+          (C_trap ^ (2 * κ - 1) * C_trap ^ ((1 + 2 * κ) / 2)) := by
+      ring
+    rw [harrange, hδ_cancel, mul_one, ← Real.rpow_add hC]
+    congr 2
+    ring
+
+end TruthMines.Results.TwistedVacuumC1sCollapse
