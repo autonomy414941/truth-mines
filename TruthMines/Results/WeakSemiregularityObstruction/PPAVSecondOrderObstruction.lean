@@ -4084,13 +4084,12 @@ private theorem d5Oscillator_derivative (a : ℝ) (f : ℝ→ℂ) (hf : Continuo
   have hI : HasDerivAt (fun u=>∫ y in (0:ℝ)..u,h y) (h x) x :=
     intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _) hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
   have hq : HasDerivAt (fun y:ℝ=>-a*y^2) (-2*a*x) x := by
-    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1
-    ring
+    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> simp [id,Pi.pow_apply] <;> ring
   have he := hq.exp
   have hh := he.smul hI
   convert hh using 1
-  change f x-(2*a*x) • (Real.exp(-a*x^2) • ∫ y in (0:ℝ)..x,h y) =
-    Real.exp(-a*x^2) • h x + (Real.exp(-a*x^2)*(-2*a*x)) • ∫ y in (0:ℝ)..x,h y
+  change f x-(2*a*x) • (Real.exp (-a*x^2) • ∫ y in (0:ℝ)..x,h y) =
+    Real.exp (-a*x^2) • h x + (Real.exp (-a*x^2)*(-2*a*x)) • ∫ y in (0:ℝ)..x,h y
   unfold h
   rw [smul_smul,← Real.exp_add,show -a*x^2+a*x^2=0 by ring,Real.exp_zero,one_smul]
   rw [sub_eq_add_neg,← neg_smul,smul_smul]
@@ -4112,7 +4111,7 @@ private theorem d5Oscillator_smooth (a : ℝ) (f : ℝ→ℂ) (hf : ContDiff ℝ
     rw [show deriv H=h from funext fun x=>(hD x).deriv]
     exact hh
   unfold d5OscillatorPrimitive
-  change ContDiff ℝ ∞ (fun x=>Real.exp(-a*x^2) • H x)
+  change ContDiff ℝ ∞ (fun x=>Real.exp (-a*x^2) • H x)
   fun_prop
 
 private theorem d5Oscillator_kernelFormula (a : ℝ) (f : ℝ→ℂ) (x : ℝ) :
@@ -4122,6 +4121,7 @@ private theorem d5Oscillator_kernelFormula (a : ℝ) (f : ℝ→ℂ) (x : ℝ) :
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro y hy
+  change Real.exp (-a*x^2) • (Real.exp (a*y^2) • f y)=Real.exp (-a*(x^2-y^2)) • f y
   rw [smul_smul,← Real.exp_add]
   congr 1
   ring
@@ -4163,11 +4163,11 @@ private theorem d5OscillatorMajorant_nonneg (a : ℝ) (n : ℕ) (x : ℝ) :
 private theorem d5OscillatorMajorant_integrable {a : ℝ} (ha : 0<a) (n : ℕ) :
     Integrable (d5OscillatorMajorant a n) := by
   have h0 := integrable_exp_neg_mul_sq ha
-  have hn : Integrable (fun x:ℝ=>|x|^n*Real.exp(-a*x^2)) := by
+  have hn : Integrable (fun x:ℝ=>|x|^n*Real.exp (-a*x^2)) := by
     have h := (integrable_rpow_mul_exp_neg_mul_sq ha (s:=(n:ℝ))
       (show -1<(n:ℝ) by linarith [Nat.cast_nonneg (α:=ℝ) n])).norm
     simpa [Real.rpow_natCast,Real.norm_eq_abs,abs_mul,abs_pow,abs_of_pos (Real.exp_pos _)] using h
-  have hB : Integrable (fun x:ℝ=>(2^n:ℝ)*(Real.exp(-a*x^2)+|x|^n*Real.exp(-a*x^2))) :=
+  have hB : Integrable (fun x:ℝ=>(2^n:ℝ)*(Real.exp (-a*x^2)+|x|^n*Real.exp (-a*x^2))) :=
     (h0.add hn).const_mul _
   apply hB.mono'
   · exact (by unfold d5OscillatorMajorant; fun_prop : Continuous (d5OscillatorMajorant a n)).aestronglyMeasurable
@@ -4178,13 +4178,13 @@ private theorem d5OscillatorMajorant_integrable {a : ℝ} (ha : 0<a) (n : ℕ) :
     · have h := pow_le_pow_left₀ (by positivity : (0:ℝ)≤1+|x|)
           (show 1+|x|≤2 by linarith) n
       calc
-        _ ≤ 2^n*Real.exp(-a*x^2) := mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+        _ ≤ 2^n*Real.exp (-a*x^2) := mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
         _ ≤ _ := by positivity
     · have h := pow_le_pow_left₀ (by positivity : (0:ℝ)≤1+|x|)
           (show 1+|x|≤2*|x| by linarith) n
       calc
-        _ ≤ (2*|x|)^n*Real.exp(-a*x^2) := mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
-        _ = 2^n*(|x|^n*Real.exp(-a*x^2)) := by rw [mul_pow,mul_assoc]
+        _ ≤ (2*|x|)^n*Real.exp (-a*x^2) := mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+        _ = 2^n*(|x|^n*Real.exp (-a*x^2)) := by rw [mul_pow,mul_assoc]
         _ ≤ _ := by gcongr; positivity
 
 /-- The Gaussian kernel is dominated by the Gaussian in the difference
@@ -4192,7 +4192,7 @@ variable whenever the integration point is between zero and the endpoint. -/
 private theorem d5Oscillator_kernel_bound {a : ℝ} (ha : 0<a) (f : ℝ→ℂ)
     (n : ℕ) {C : ℝ} (hC : 0≤C)
     (hf : ∀ y:ℝ,(1+|y|)^n*‖f y‖≤C) (x y : ℝ) (hy : y∈uIcc 0 x) :
-    (1+|x|)^n*‖Real.exp(-a*(x^2-y^2)) • f y‖≤C*d5OscillatorMajorant a n (x-y) := by
+    (1+|x|)^n*‖Real.exp (-a*(x^2-y^2)) • f y‖≤C*d5OscillatorMajorant a n (x-y) := by
   have hr : (x-y)^2≤x^2-y^2 := by
     rw [uIcc] at hy
     have hmul : 0≤y*(x-y) := by
@@ -4211,10 +4211,10 @@ private theorem d5Oscillator_kernel_bound {a : ℝ} (ha : 0<a) (f : ℝ→ℂ)
   have hp := pow_le_pow_left₀ (by positivity : (0:ℝ)≤1+|x|) hw n
   rw [norm_smul,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
   calc
-    _ ≤ ((1+|y|)*(1+|x-y|))^n*(Real.exp(-a*(x^2-y^2))*‖f y‖) :=
+    _ ≤ ((1+|y|)*(1+|x-y|))^n*(Real.exp (-a*(x^2-y^2))*‖f y‖) :=
       mul_le_mul_of_nonneg_right hp (by positivity)
-    _ = ((1+|y|)^n*‖f y‖)*((1+|x-y|)^n*Real.exp(-a*(x^2-y^2))) := by rw [mul_pow]; ring
-    _ ≤ C*((1+|x-y|)^n*Real.exp(-a*(x^2-y^2))) :=
+    _ = ((1+|y|)^n*‖f y‖)*((1+|x-y|)^n*Real.exp (-a*(x^2-y^2))) := by rw [mul_pow]; ring
+    _ ≤ C*((1+|x-y|)^n*Real.exp (-a*(x^2-y^2))) :=
       mul_le_mul_of_nonneg_right (hf y) (by positivity)
     _ ≤ _ := by unfold d5OscillatorMajorant; gcongr
 
@@ -4237,7 +4237,7 @@ private theorem d5Oscillator_weighted {a : ℝ} (ha : 0<a) (f : ℝ→ℂ)
   refine ⟨C*(∫ x:ℝ,G x),mul_nonneg hC (integral_nonneg hG0),fun x=>?_⟩
   let W : ℝ := (1+|x|)^n
   have hW : 0≤W := by positivity
-  let K (y:ℝ) := Real.exp(-a*(x^2-y^2)) • f y
+  let K (y:ℝ) := Real.exp (-a*(x^2-y^2)) • f y
   have hK : Continuous K := by unfold K; fun_prop
   let J := Set.uIoc (0:ℝ) x
   have hJ : MeasurableSet J := measurableSet_uIoc
@@ -4349,14 +4349,14 @@ private theorem d5LinearFactor_deriv_bound (a : ℝ) (m : ℕ) :
   cases m with
   | zero =>
     simp only [iteratedDeriv_zero,Complex.norm_real,Real.norm_eq_abs,abs_mul]
-    exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+    exact mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (abs_nonneg (2:ℝ)) (abs_nonneg a))
   | succ m =>
     rw [iteratedDeriv_succ',hDeriv]
     cases m with
     | zero =>
       simp only [iteratedDeriv_zero,L,_root_.smul_apply,Complex.ofRealCLM_apply,Complex.ofReal_one,
         norm_smul,Real.norm_eq_abs,norm_one,mul_one]
-      exact le_mul_of_one_le_right (abs_nonneg _) (by positivity)
+      exact le_mul_of_one_le_right (abs_nonneg _) (by linarith [abs_nonneg x])
     | succ n => simp [iteratedDeriv_const]; positivity
 
 /-- The oscillator primitive has rapidly decaying derivatives of every
@@ -4366,8 +4366,9 @@ private theorem d5Oscillator_solution_derivative_weighted (a : ℝ) (f : Schwart
     (hd0 : deriv g=fun x=>f x-(2*a*x) • g x) (m : ℕ) :
     d5WeightedDecay (iteratedDeriv m g) := by
   let L (x:ℝ) := ((2*a*x:ℝ):ℂ)
-  have hL : ContDiff ℝ ∞ L := by unfold L; fun_prop
-  have hf : ContDiff ℝ ∞ (f:ℝ→ℂ) := f.smooth ∞
+  have hL : ContDiff ℝ ∞ L := by
+    exact Complex.ofRealCLM.contDiff.comp (contDiff_const.mul contDiff_id)
+  have hf : ContDiff ℝ ∞ (f:ℝ→ℂ) := f.smooth ⊤
   have hd : deriv g=fun x=>f x-L x*g x := by simpa [L,Complex.real_smul] using hd0
   induction m using Nat.strong_induction_on with
   | h m ih =>
@@ -4385,7 +4386,8 @@ private theorem d5Oscillator_solution_derivative_weighted (a : ℝ) (f : Schwart
       have hprod : iteratedDeriv m (fun x=>L x*g x) =
           fun x=>∑ i∈Finset.range (m+1),(m.choose i:ℂ)*iteratedDeriv i L x*iteratedDeriv (m-i) g x := by
         funext x
-        simpa [mul_assoc] using iteratedDeriv_mul (hL.contDiffAt.of_le (by simp)) (hg.contDiffAt.of_le (by simp))
+        change iteratedDeriv m (L*g) x=_
+        simpa only [mul_assoc] using iteratedDeriv_mul (hL.contDiffAt.of_le (by simp)) (hg.contDiffAt.of_le (by simp))
       rw [hprod]
       apply d5WeightedDecay_sum
       intro i hi
@@ -4399,7 +4401,7 @@ private theorem d5Oscillator_solution_derivative_weighted (a : ℝ) (f : Schwart
 private theorem d5Oscillator_derivative_weighted {a : ℝ} (ha : 0<a) (f : SchwartzMap ℝ ℂ)
     (m : ℕ) : d5WeightedDecay (iteratedDeriv m (d5OscillatorPrimitive a f)) := by
   let g := d5OscillatorPrimitive a f
-  have hf : ContDiff ℝ ∞ (f:ℝ→ℂ) := f.smooth ∞
+  have hf : ContDiff ℝ ∞ (f:ℝ→ℂ) := f.smooth ⊤
   have hg : ContDiff ℝ ∞ g := d5Oscillator_smooth a f hf
   have hd0 : deriv g=fun x=>f x-(2*a*x) • g x := funext fun x=>(d5Oscillator_derivative a f hf.continuous x).deriv
   exact d5Oscillator_solution_derivative_weighted a f g hg
@@ -4410,7 +4412,7 @@ functions. No finite Fourier cutoff or pointwise approximation is used. -/
 private theorem d5Oscillator_schwartz_surjective {a : ℝ} (ha : 0<a) (f : SchwartzMap ℝ ℂ) :
     ∃ g : SchwartzMap ℝ ℂ, ∀ x, deriv g x+(2*a*x) • g x=f x := by
   let g0 := d5OscillatorPrimitive a f
-  have hg : ContDiff ℝ ∞ g0 := d5Oscillator_smooth a f (f.smooth ∞)
+  have hg : ContDiff ℝ ∞ g0 := d5Oscillator_smooth a f (f.smooth ⊤)
   let g : SchwartzMap ℝ ℂ :=
     ⟨g0,hg,fun k n=>by
       obtain ⟨C,hC,h⟩:=d5Oscillator_derivative_weighted ha f n k
@@ -4420,7 +4422,7 @@ private theorem d5Oscillator_schwartz_surjective {a : ℝ} (ha : 0<a) (f : Schwa
         (pow_le_pow_left₀ (abs_nonneg _) (by linarith : |x|≤1+|x|) k) (norm_nonneg _)).trans (h x)⟩
   refine ⟨g,fun x=>?_⟩
   change deriv g0 x+(2*a*x) • g0 x=f x
-  rw [(d5Oscillator_derivative a f (f.smooth ∞).continuous x).deriv,sub_add_cancel]
+  rw [(d5Oscillator_derivative a f (f.smooth ⊤).continuous x).deriv,sub_add_cancel]
 
 end OscillatorSchwartzResolution
 
@@ -4429,13 +4431,12 @@ section OscillatorKernel
 
 open scoped SchwartzMap
 
-private def d5Gaussian (a : ℝ) (x : ℝ) : ℂ := (Real.exp(-a*x^2):ℂ)
+private def d5Gaussian (a : ℝ) (x : ℝ) : ℂ := (Real.exp (-a*x^2):ℂ)
 
 private theorem d5Gaussian_deriv (a x : ℝ) :
     HasDerivAt (d5Gaussian a) (-(2*a*x) • d5Gaussian a x) x := by
   have hq : HasDerivAt (fun y:ℝ=>-a*y^2) (-2*a*x) x := by
-    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1
-    ring
+    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> simp [id,Pi.pow_apply] <;> ring
   have h := hq.exp.ofReal_comp
   simpa [d5Gaussian,Complex.real_smul,Complex.ofReal_mul,Complex.ofReal_neg,neg_mul,mul_comm] using h
 
@@ -4447,18 +4448,17 @@ private theorem d5Oscillator_kernel (a : ℝ) (f : ℝ→ℂ) (hf : Differentiab
   let F (x : ℝ) := Real.exp (a*x^2) • f x
   have hd (x:ℝ) : HasDerivAt F 0 x := by
     have hq : HasDerivAt (fun y:ℝ=>a*y^2) (2*a*x) x := by
-      convert ((hasDerivAt_id x).pow 2).const_mul a using 1
-      ring
+      convert ((hasDerivAt_id x).pow 2).const_mul a using 1 <;> simp [id,Pi.pow_apply] <;> ring
     have h := hq.exp.smul (hf x).hasDerivAt
     convert h using 1
-    change 0=Real.exp(a*x^2) • deriv f x+(Real.exp(a*x^2)*(2*a*x)) • f x
+    change 0=Real.exp (a*x^2) • deriv f x+(Real.exp (a*x^2)*(2*a*x)) • f x
     rw [← smul_smul,← smul_add,he,smul_zero]
   have hF (x:ℝ) : F x=F 0 :=
     is_const_of_deriv_eq_zero (fun y=>(hd y).differentiableAt) (fun y=>(hd y).deriv) x 0
   intro x
-  have h := congrArg (fun z:ℂ=>Real.exp(-a*x^2) • z) (hF x)
-  change Real.exp(-a*x^2) • (Real.exp(a*x^2) • f x)=
-    Real.exp(-a*x^2) • (Real.exp(a*0^2) • f 0) at h
+  have h := congrArg (fun z:ℂ=>Real.exp (-a*x^2) • z) (hF x)
+  change Real.exp (-a*x^2) • (Real.exp (a*x^2) • f x)=
+    Real.exp (-a*x^2) • (Real.exp (a*0^2) • f 0) at h
   rw [smul_smul,←Real.exp_add,show -a*x^2+a*x^2=0 by ring] at h
   simpa [d5Gaussian,Complex.real_smul] using h
 
@@ -4468,13 +4468,13 @@ private theorem d5Gaussian_weighted {a : ℝ} (ha : 0<a) : d5WeightedDecay (d5Ga
   have hB : 0≤B := by positivity
   have hfac : 0<(n.factorial:ℝ) := by positivity
   refine ⟨2^n*(1+B),by positivity,fun x=>?_⟩
-  have hnorm : ‖d5Gaussian a x‖=Real.exp(-a*x^2) := by simp [d5Gaussian,abs_of_pos (Real.exp_pos _)]
+  have hnorm : ‖d5Gaussian a x‖=Real.exp (-a*x^2) := by simp [d5Gaussian,abs_of_pos (Real.exp_pos _)]
   rw [hnorm]
   by_cases hx:|x|≤1
   · have hw := pow_le_pow_left₀ (by positivity : (0:ℝ)≤1+|x|) (show 1+|x|≤2 by linarith) n
-    have he : Real.exp(-a*x^2)≤1:=Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _))
+    have he : Real.exp (-a*x^2)≤1:=Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _))
     calc
-      _ ≤ 2^n*Real.exp(-a*x^2) := mul_le_mul_of_nonneg_right hw (Real.exp_pos _).le
+      _ ≤ 2^n*Real.exp (-a*x^2) := mul_le_mul_of_nonneg_right hw (Real.exp_pos _).le
       _ ≤ 2^n*1 := mul_le_mul_of_nonneg_left he (by positivity)
       _ ≤ _ := by gcongr; linarith
   · have hxa : |x|>1 := lt_of_not_ge hx
@@ -4484,29 +4484,30 @@ private theorem d5Gaussian_weighted {a : ℝ} (ha : 0<a) : d5WeightedDecay (d5Ga
     have he := Real.pow_div_factorial_le_exp (show 0≤a*x^2 by positivity) n
     have he1 := (div_le_iff₀ hfac).mp he
     have he2 := mul_le_mul_of_nonneg_right he1 (Real.exp_pos (-a*x^2)).le
-    have he3 : (a*x^2)^n*Real.exp(-a*x^2)≤(n.factorial:ℝ) := by
+    have he3 : (a*x^2)^n*Real.exp (-a*x^2)≤(n.factorial:ℝ) := by
       calc
-        _ ≤ (Real.exp(a*x^2)*(n.factorial:ℝ))*Real.exp(-a*x^2) := he2
-        _ = (n.factorial:ℝ)*(Real.exp(a*x^2)*Real.exp(-a*x^2)) := by ring
+        _ ≤ (Real.exp (a*x^2)*(n.factorial:ℝ))*Real.exp (-a*x^2) := he2
+        _ = (n.factorial:ℝ)*(Real.exp (a*x^2)*Real.exp (-a*x^2)) := by ring
         _ = _ := by rw [←Real.exp_add,add_neg_cancel,Real.exp_zero,mul_one]
-    have he4 : (x^2)^n*Real.exp(-a*x^2)≤B := by
+    have he4 : (x^2)^n*Real.exp (-a*x^2)≤B := by
       apply (le_div_iff₀ (pow_pos ha n)).mpr
       rw [mul_pow] at he3
       calc
-        _ = a^n*(x^2)^n*Real.exp(-a*x^2) := by ring
+        _ = a^n*(x^2)^n*Real.exp (-a*x^2) := by ring
         _ ≤ _ := he3
     calc
-      _ ≤ (2*x^2)^n*Real.exp(-a*x^2) := mul_le_mul_of_nonneg_right hp (Real.exp_pos _).le
-      _ = 2^n*((x^2)^n*Real.exp(-a*x^2)) := by rw [mul_pow,mul_assoc]
+      _ ≤ (2*x^2)^n*Real.exp (-a*x^2) := mul_le_mul_of_nonneg_right hp (Real.exp_pos _).le
+      _ = 2^n*((x^2)^n*Real.exp (-a*x^2)) := by rw [mul_pow,mul_assoc]
       _ ≤ 2^n*B := mul_le_mul_of_nonneg_left he4 (by positivity)
       _ ≤ _ := by gcongr; linarith
 
 /-- The line generator in the genuine smooth rapidly-decaying space. -/
 private def d5GaussianSchwartz {a : ℝ} (ha : 0<a) : SchwartzMap ℝ ℂ where
   toFun := d5Gaussian a
-  smooth' := by unfold d5Gaussian; fun_prop
+  smooth' := Complex.ofRealCLM.contDiff.comp (by fun_prop : ContDiff ℝ ∞ (fun x:ℝ=>Real.exp (-a*x^2)))
   decay' k n := by
-    have hg : ContDiff ℝ ∞ (d5Gaussian a) := by unfold d5Gaussian; fun_prop
+    have hg : ContDiff ℝ ∞ (d5Gaussian a) :=
+      Complex.ofRealCLM.contDiff.comp (by fun_prop : ContDiff ℝ ∞ (fun x:ℝ=>Real.exp (-a*x^2)))
     have hd : deriv (d5Gaussian a)=fun x=>(0:SchwartzMap ℝ ℂ) x-(2*a*x) • d5Gaussian a x := by
       funext x
       simpa using (d5Gaussian_deriv a x).deriv
@@ -4558,7 +4559,9 @@ private theorem d5AxisPhase_deriv (n : ℤ) (x : ℝ) :
   have h : HasDerivAt (fun u:ℝ=>c*(u:ℂ)) c x := by
     simpa using (Complex.ofRealCLM.hasFDerivAt.hasDerivAt).const_mul c
   have hh := h.cexp
-  simpa only [d5AxisPhase,c,mul_comm] using hh
+  have heq : (fun u:ℝ=>Complex.exp (c*(u:ℂ)))=d5AxisPhase n := rfl
+  rw [heq] at hh
+  simpa only [c,d5AxisPhase,mul_comm] using hh
 
 private def d5AxisCoeff (f : ℝ×ℝ→ℂ) (n : ℤ) (y : ℝ) : ℂ :=
   ∫ x in (0:ℝ)..1,d5AxisPhase n x*f (x,y)
@@ -4597,14 +4600,15 @@ private theorem d5AxisCoeff_shift {d : ℤ} {f : ℝ×ℝ→ℂ}
   unfold d5AxisCoeff
   apply intervalIntegral.integral_congr
   intro x hx
+  change d5AxisPhase n x*f (x,y+1)=_
   rw [ha.2 x y]
   change d5AxisPhase n x*(d5AxisPhase d x*f (x,y))=_
   rw [←mul_assoc,d5AxisPhase_add]
 
 /-- Exact coefficient of the real x derivative, with periodic boundary
 terms cancelling by automorphy. -/
-private theorem d5AxisCoeff_dx {d : ℤ} {f : ℝ×ℝ→ℂ}
-    (hf : ContDiff ℝ ∞ f) (ha : d5AxisAutomorphy d f) (n : ℤ) (y : ℝ) :
+private theorem d5AxisCoeff_dx {f : ℝ×ℝ→ℂ}
+    (hf : ContDiff ℝ ∞ f) (ha : ∀ x y,f (x+1,y)=f (x,y)) (n : ℤ) (y : ℝ) :
     d5AxisCoeff (d5AxisDx f) n y=
       (2*(Real.pi:ℂ)*Complex.I*(n:ℂ))*d5AxisCoeff f n y := by
   have hdiff := hf.differentiable (by simp : (∞:WithTop ℕ∞)≠0)
@@ -4620,7 +4624,7 @@ private theorem d5AxisCoeff_dx {d : ℤ} {f : ℝ×ℝ→ℂ}
     (fun x _=>d5AxisDx_deriv hdiff x y)
     ((continuous_const.mul hPhase).continuousOn.intervalIntegrable)
     (hF'.continuousOn.intervalIntegrable)
-  have hperiod : f (1,y)=f (0,y) := by simpa using ha.1 0 y
+  have hperiod : f (1,y)=f (0,y) := by simpa using ha 0 y
   rw [d5AxisPhase_one,d5AxisPhase_zero,one_mul,one_mul,hperiod,sub_self,zero_sub] at hIBP
   have hInt : (∫ x in (0:ℝ)..1,(c*d5AxisPhase n x)*f (x,y))=
       c*d5AxisCoeff f n y := by
@@ -4657,7 +4661,8 @@ private theorem d5AxisCoeff_dy {f : ℝ×ℝ→ℂ}
   have hbound : ∀ᵐ x ∂μ,∀ v∈Set.Icc (y-1) (y+1),‖D v x‖≤R := by
     filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioc] with x hx
     intro v hv
-    rw [D,norm_mul,d5AxisPhase_norm,one_mul]
+    change ‖d5AxisPhase n x*d5AxisDy f (x,v)‖≤R
+    rw [norm_mul,d5AxisPhase_norm,one_mul]
     exact hR _ ⟨(x,v),⟨⟨hx.1.le,hx.2⟩,hv⟩,rfl⟩
   have hSdiff (v x : ℝ) : HasDerivAt (fun t=>S t x) (D v x) v :=
     (d5AxisDy_deriv hdiff x v).const_mul _
@@ -4666,7 +4671,11 @@ private theorem d5AxisCoeff_dy {f : ℝ×ℝ→ℂ}
     hLoc (Filter.Eventually.of_forall fun v=>(hS v).aestronglyMeasurable) hSInt
     (hD y).aestronglyMeasurable hbound (integrable_const R)
     (Filter.Eventually.of_forall fun x v _=>hSdiff v x)
-  simpa only [d5AxisCoeff,intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1),S,D,μ] using hh
+  have heq : (fun v=>∫ x,S v x ∂μ)=d5AxisCoeff f n := by
+    funext v
+    simp only [d5AxisCoeff,intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1),S,μ]
+  rw [heq] at hh
+  simpa only [d5AxisCoeff,intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1),D,μ] using hh
 
 /-- Before projection onto transverse harmonic forms, the actual positive
 line's relative Dolbeault operator becomes the shifted oscillator in each
@@ -4698,14 +4707,19 @@ private theorem d5AxisCoeff_Dolbeault {d : ℤ} {f : ℝ×ℝ→ℂ}
     intro x hx
     simp only [d5AxisDolbeault,C,a]
     ring
-  rw [he,intervalIntegral.integral_add (hY.sub (continuous_const.mul hX)).continuousOn.intervalIntegrable
-    (continuous_const.mul hF).continuousOn.intervalIntegrable,
-    intervalIntegral.integral_sub hY.continuousOn.intervalIntegrable
-      (continuous_const.mul hX).continuousOn.intervalIntegrable,
+  rw [he]
+  have hA : IntervalIntegrable (fun x=>C x*d5AxisDy f (x,y)-Complex.I*(C x*d5AxisDx f (x,y))) volume 0 1 :=
+    (hY.sub (continuous_const.mul hX)).continuousOn.intervalIntegrable
+  have hB : IntervalIntegrable (fun x=>a*(C x*f (x,y))) volume 0 1 :=
+    (continuous_const.mul hF).continuousOn.intervalIntegrable
+  rw [intervalIntegral.integral_add hA hB]
+  have hX' : IntervalIntegrable (fun x=>Complex.I*(C x*d5AxisDx f (x,y))) volume 0 1 :=
+    (continuous_const.mul hX).continuousOn.intervalIntegrable
+  rw [intervalIntegral.integral_sub hY.continuousOn.intervalIntegrable hX',
     intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul]
   change d5AxisCoeff (d5AxisDy f) n y-Complex.I*d5AxisCoeff (d5AxisDx f) n y+
     a*d5AxisCoeff f n y=_
-  rw [(d5AxisCoeff_dy hf n y).deriv,d5AxisCoeff_dx hf ha]
+  rw [(d5AxisCoeff_dy hf n y).deriv,d5AxisCoeff_dx hf ha.1]
   simp only [a]
   ring_nf
   rw [Complex.I_sq]
@@ -4868,7 +4882,7 @@ end ThirdOrderCohomology
 
 section NilpotentPresentation
 
-open scoped TensorProduct
+open scoped TensorProduct Polynomial
 
 private theorem d5JetRing_annihilator (r : d5JetRing) (hr : d5JetT*r=0) :
     ∃ q:d5JetRing,d5JetT^2*q=r := by
@@ -4906,13 +4920,14 @@ private theorem d5JetFlat_annihilator (M : Type*) [AddCommGroup M] [Module d5Jet
   have hker : B.rTensor M ((1:d5JetRing) ⊗ₜ[d5JetRing] m)=0 := by
     rw [LinearMap.rTensor_tmul]
     change (d5JetT • (1:d5JetRing)) ⊗ₜ[d5JetRing] m = 0
-    rw [TensorProduct.smul_tmul,hm,TensorProduct.tmul_zero]
+    calc
+      _ = (1:d5JetRing) ⊗ₜ[d5JetRing] (d5JetT • m) := TensorProduct.smul_tmul d5JetT 1 m
+      _ = _ := by rw [hm,TensorProduct.tmul_zero]
   obtain ⟨v,hv⟩ := (hE' _).mp hker
   let L := TensorProduct.lid d5JetRing M
   have hL (w:d5JetRing ⊗[d5JetRing] M) : L (A.rTensor M w)=d5JetT^2 • L w := by
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul r u => simp [L,A,LinearMap.rTensor_tmul,smul_smul]
+    induction w using TensorProduct.inductionOn with
+    | tmul r u => simp [L,A,smul_smul]
     | add p q hp hq => simp only [map_add,hp,hq,smul_add]
   refine ⟨L v,?_⟩
   rw [← hL,hv]
@@ -4931,7 +4946,7 @@ private theorem d5Nilpotent_surjective (t : R) (ht : t^3=0) (φ : V→ₗ[R] M)
   refine ⟨a+t • b+t^2 • c,?_⟩
   rw [ha,hb,hc]
   simp only [map_add,map_smul,smul_add,smul_smul]
-  rw [show t*t=t^2 by ring,show t^2*t=t^3 by ring,ht,zero_smul,add_zero]
+  rw [show t*t=t^2 by ring,show t*t^2=t^3 by ring,ht,zero_smul,add_zero]
   abel
 
 /-- Relations of a flat module presentation lift modulo the same
@@ -4968,7 +4983,7 @@ private theorem d5Nilpotent_relations (t : R) (ht : t^3=0) (φ : V→ₗ[R] M)
     refine ⟨a+t • b+t^2 • c,?_⟩
     rw [ha,hb,hc]
     simp only [map_add,map_smul,smul_add,smul_smul]
-    rw [show t*t=t^2 by ring,show t^2*t=t^3 by ring,ht,zero_smul,add_zero]
+    rw [show t*t=t^2 by ring,show t*t^2=t^3 by ring,ht,zero_smul,add_zero]
     abel
   · rintro ⟨a,rfl⟩
     exact congrArg (fun g:V→ₗ[R]M=>g a) hD
@@ -5000,7 +5015,9 @@ private theorem d5Presentation_action [Module.Projective R V]
   have hZ : φ.comp Z=T.comp φ := by
     ext v
     have h:=congrArg (fun g:V→ₗ[R]I=>(g v).val) hL
-    simpa [A,B,Z,map_smul] using h
+    have hh : t • φ (L v)=T (φ v) := h
+    change φ (t • L v)=T (φ v)
+    rw [map_smul,hh]
   let K := LinearMap.ker φ
   let D' : V→ₗ[R]K := D.codRestrict K fun v=>(hE (D v)).mpr ⟨v,rfl⟩
   let ZD : V→ₗ[R]K := (Z.comp D).codRestrict K fun v=>by
@@ -5126,21 +5143,28 @@ private theorem d5MatrixJetCentral_one {I : Type*} [DecidableEq I] :
 /-- Actual formal inverse of the smooth gauge. Its finite inverse formula
 uses the cubic nilpotence, not convergence or any formal power series
 invertibility postulate. -/
+private theorem d5JetGauge_inverse_aux {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
+    (t : R) (ht:t^3=0) (B : Matrix I I R) :
+    let N := t • B
+    (1+N)*(1-N+N^2)=1 ∧ (1-N+N^2)*(1+N)=1 := by
+  let N := t • B
+  have hN : N^3=0 := by
+    change (t • B)^3=0
+    rw [pow_succ,pow_two,Matrix.smul_mul,Matrix.mul_smul,smul_smul,
+      Matrix.smul_mul,Matrix.mul_smul,smul_smul,show t*t*t=t^3 by ring,ht,zero_smul]
+  change (1+N)*(1-N+N^2)=1 ∧ (1-N+N^2)*(1+N)=1
+  constructor
+  · rw [add_mul,one_mul,mul_add,mul_sub,mul_one,←pow_two,
+      show N*N^2=N^3 by rw [pow_succ'],hN]
+    abel
+  · rw [mul_add,mul_one,add_mul,sub_mul,one_mul,←pow_two,←pow_succ,hN]
+    abel
+
 private theorem d5JetGauge_inverse {I : Type*} [Fintype I] [DecidableEq I]
     (B : Matrix I I d5JetRing) :
     let N := d5JetT • B
-    (1+N)*(1-N+N^2)=1 ∧ (1-N+N^2)*(1+N)=1 := by
-  dsimp
-  let N := d5JetT • B
-  have hN : N^3=0 := by
-    change (d5JetT • B)^3=0
-    rw [smul_pow,d5JetT_cube,zero_smul]
-  change (1+N)*(1-N+N^2)=1 ∧ (1-N+N^2)*(1+N)=1
-  constructor
-  · have h : (1+N)*(1-N+N^2)=1+N^3 := by noncomm_ring
-    rw [h,hN,add_zero]
-  · have h : (1-N+N^2)*(1+N)=1+N^3 := by noncomm_ring
-    rw [h,hN,add_zero]
+    (1+N)*(1-N+N^2)=1 ∧ (1-N+N^2)*(1+N)=1 :=
+  d5JetGauge_inverse_aux d5JetT d5JetT_cube B
 
 /-- Cech averaging of the exact deformed transition matrices. This is a
 matrix between a central frame and the corresponding deformed frame.
@@ -5154,6 +5178,7 @@ private def d5CechGauge {I : Type*} [Fintype I]
 /-- The central value of the averaged gauge is the identity. This follows
 from the actual sum-one identity and central transition inverse; no change
 of the central bundle occurs. -/
+set_option maxHeartbeats 1500000 in
 private theorem d5CechGauge_unitPlus {I : Type*} [Fintype I]
     (χ : I→ℂ) (J : I→I→Matrix (Fin 4) (Fin 4) d5JetRing)
     (C : I→I→Matrix (Fin 4) (Fin 4) ℂ)
@@ -5167,7 +5192,8 @@ private theorem d5CechGauge_unitPlus {I : Type*} [Fintype I]
       algebraMap ℂ d5JetRing (χ j) • (J i j*d5MatrixJetCentral (C j i)) =
       algebraMap ℂ d5JetRing (χ j) • (1+d5JetT • (B i j*d5MatrixJetCentral (C j i))) := by
     by_cases h:χ j=0
-    · simp [h]
+    · rw [h,map_zero]
+      exact (zero_smul _ _).trans (zero_smul _ _).symm
     · rw [hJ j h,Matrix.add_mul,Matrix.smul_mul,←d5MatrixJetCentral_mul,hc j h,
         d5MatrixJetCentral_one]
   unfold d5CechGauge
@@ -5182,6 +5208,7 @@ private theorem d5CechGauge_unitPlus {I : Type*} [Fintype I]
 /-- Multiplication by the averaged gauge conjugates the central transition
 into the true deformed transition, on each overlap. Each summand is the
 actual Cech cocycle identity on the appropriate triple intersection. -/
+set_option maxHeartbeats 1500000 in
 private theorem d5CechGauge_compat {I : Type*} [Fintype I]
     (χ : I→ℂ) (J : I→I→Matrix (Fin 4) (Fin 4) d5JetRing)
     (C : I→I→Matrix (Fin 4) (Fin 4) ℂ) (i k : I)
@@ -5194,7 +5221,7 @@ private theorem d5CechGauge_compat {I : Type*} [Fintype I]
   apply Finset.sum_congr rfl
   intro j hj
   by_cases h:χ j=0
-  · simp [h]
+  · rw [h,map_zero,zero_smul,zero_mul,mul_zero]
   · rw [Matrix.smul_mul,Matrix.mul_smul,Matrix.mul_assoc,
       ←d5MatrixJetCentral_mul,hC j h,←Matrix.mul_assoc,hJ j h]
 
@@ -5232,7 +5259,8 @@ private theorem d5Cech_native_partition {I : Type} [Fintype I]
   have hVcover : (Set.univ : Set X)⊆⋃ i,V i := by
     intro x hx
     have htx : T.proj (T.ι 0 x)=0 := congrArg (fun p:D5Base×X=>p.1.val) (d5Central_product x)
-    obtain ⟨i,hi⟩:=Set.mem_iUnion.mp (hcover (show T.ι 0 x∈T.proj ⁻¹' U from htx.symm ▸ h0))
+    have hxU : T.ι 0 x∈T.proj ⁻¹' U := by change T.proj (T.ι 0 x)∈U; rw [htx]; exact h0
+    obtain ⟨i,hi⟩:=Set.mem_iUnion.mp (hcover hxU)
     exact Set.mem_iUnion.mpr ⟨i,hi⟩
   obtain ⟨ρ,hρ⟩:=SmoothPartitionOfUnity.exists_isSubordinate
     (I:=𝓘(ℝ,AbelianCover 3)) isClosed_univ V hV hVcover
@@ -5251,8 +5279,7 @@ private theorem d5Cech_diagonal_one {I : Type}
   have hU : IsUnit (M i i y).det := by rw [hdet i i y ⟨hy,hy⟩]; exact isUnit_one
   have h := hc i i i y ⟨⟨hy,hy⟩,hy⟩
   have hh := congrArg (fun A=> (M i i y)⁻¹ * A) h
-  rw [←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ hU,one_mul,
-    Matrix.nonsing_inv_mul _ hU] at hh
+  rw [←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ hU,one_mul] at hh
   exact hh
 
 /-- For the actual extension, at every central point the smooth averaging
@@ -5293,6 +5320,7 @@ private theorem d5Cech_native_gauge {I : Type} [Fintype I]
     have hJ' (j : I) (_ : χ j≠0) : J i j=d5MatrixJetCentral (C i j)+d5JetT•B i j := by
       dsimp only [J,C,B,y]
       rw [d5MatrixJet_decomposition,d5PointPath_zero]
+    change ∃ Q,d5CechGauge χ J C i*Q=1 ∧ Q*d5CechGauge χ J C i=1
     rw [d5CechGauge_unitPlus χ J C B i hχ hC' hJ']
     let A := ∑ j,algebraMap ℂ d5JetRing (χ j) • (B i j*d5MatrixJetCentral (C j i))
     refine ⟨1-d5JetT•A+(d5JetT•A)^2,?_⟩
@@ -5305,6 +5333,461 @@ private theorem d5Cech_native_gauge {I : Type} [Fintype I]
       exact d5PathCocycle_jet W M hW hM hc i k j x ⟨hik,hsub j hj⟩
 
 end CechNativeGauge
+
+
+section CentralGaussianCover
+
+/-- All pairs of integral marked coordinates exist, by the genuine
+basis of the principal central period lattice. -/
+private theorem d5Lattice_marked_surj (p q : Fin 3→ℤ) :
+    ∃ l : (ppavPeriodData 3).L₀,ppavLatticeP l=p ∧ ppavLatticeQ l=q := by
+  let c : Fin 3 ⊕ Fin 3 → ℤ := Sum.elim p q
+  let b : (Fin 3 ⊕ Fin 3)→₀ℤ := Finsupp.equivFunOnFinite.symm c
+  let l := ppavBasis0.repr.symm b
+  have h : ppavBasis0.repr l=b := ppavBasis0.repr.apply_symm_apply b
+  refine ⟨l,?_,?_⟩
+  · funext i
+    rw [ppavLatticeP,h]
+    exact congrFun (Finsupp.equivFunOnFinite.apply_symm_apply c) (Sum.inl i)
+  · funext i
+    rw [ppavLatticeQ,h]
+    exact congrFun (Finsupp.equivFunOnFinite.apply_symm_apply c) (Sum.inr i)
+
+/-- The actual Gaussian lattice has index-eight parity description:
+the real part has even coordinate sum and the imaginary coordinates
+have equal parity. This is not a replacement lattice. -/
+private theorem d5Gaussian_lattice_iff (m s : Fin 3→ℤ) :
+    (∃ l : (ppavPeriodData 3).L₀,ppavLatticeM l=m ∧ ppavLatticeS l=s) ↔
+      (m 0+m 1+m 2)%2=0 ∧ s 0%2=s 2%2 ∧ s 1%2=s 2%2 := by
+  constructor
+  · rintro ⟨l,rfl,rfl⟩
+    norm_num [ppavLatticeM,ppavLatticeS,ppavTwoPInt,ppavTwoQInt,
+      Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+    omega
+  · rintro ⟨hm,hs0,hs1⟩
+    let p : Fin 3→ℤ := ![m 0,m 1-m 0,(m 2-m 1+m 0)/2]
+    let q : Fin 3→ℤ := ![(s 0+s 1)/2,(s 1+s 2)/2,s 2]
+    obtain ⟨l,hlp,hlq⟩ := d5Lattice_marked_surj p q
+    refine ⟨l,?_,?_⟩
+    · rw [ppavLatticeM,hlp]
+      funext i
+      fin_cases i <;> norm_num [p,ppavTwoPInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+      all_goals omega
+    · rw [ppavLatticeS,hlq]
+      funext i
+      fin_cases i <;> norm_num [q,ppavTwoQInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+      all_goals omega
+
+/-- Every even rectangular Gaussian period belongs to the actual
+central lattice. This gives the finite product cover used for the
+positive active-axis line and the two flat transverse factors. -/
+private theorem d5Gaussian_even_period (m s : Fin 3→ℤ) :
+    ∃ l : (ppavPeriodData 3).L₀,ppavLatticeM l=2 • m ∧ ppavLatticeS l=2 • s := by
+  apply (d5Gaussian_lattice_iff (2 • m) (2 • s)).mpr
+  simp only [Pi.smul_apply,nsmul_eq_mul]
+  omega
+
+/-- The six possible independent deck coordinates, reduced to the
+three parity bits actually occurring in the Gaussian lattice. -/
+private def d5Gaussian_deck (l : (ppavPeriodData 3).L₀) : Fin 2×Fin 2×Fin 2 :=
+  (⟨(ppavLatticeM l 0 % 2).toNat,by omega⟩,
+   ⟨(ppavLatticeM l 1 % 2).toNat,by omega⟩,
+   ⟨(ppavLatticeS l 2 % 2).toNat,by omega⟩)
+
+private theorem d5Gaussian_deck_eq_iff (l k : (ppavPeriodData 3).L₀) :
+    d5Gaussian_deck l=d5Gaussian_deck k ↔
+      (∀ i,ppavLatticeM l i%2=ppavLatticeM k i%2) ∧
+      ∀ i,ppavLatticeS l i%2=ppavLatticeS k i%2 := by
+  have hl := (d5Gaussian_lattice_iff _ _).mp ⟨l,rfl,rfl⟩
+  have hk := (d5Gaussian_lattice_iff _ _).mp ⟨k,rfl,rfl⟩
+  constructor
+  · intro h
+    have h0 := congrArg (fun u:Fin 2×Fin 2×Fin 2=>u.1.val) h
+    have h1 := congrArg (fun u:Fin 2×Fin 2×Fin 2=>u.2.1.val) h
+    have h2 := congrArg (fun u:Fin 2×Fin 2×Fin 2=>u.2.2.val) h
+    simp only [d5Gaussian_deck] at h0 h1 h2
+    refine ⟨fun i=>?_,fun i=>?_⟩ <;> fin_cases i <;> omega
+  · rintro ⟨hm,hs⟩
+    unfold d5Gaussian_deck
+    apply Prod.ext
+    · apply Fin.ext; simp [hm 0]
+    · apply Prod.ext
+      · apply Fin.ext; simp [hm 1]
+      · apply Fin.ext; simp [hs 2]
+
+private theorem d5Gaussian_deck_surjective : Function.Surjective d5Gaussian_deck := by
+  intro b
+  let m : Fin 3→ℤ := ![(b.1.val:ℤ),(b.2.1.val:ℤ),(b.1.val:ℤ)+(b.2.1.val:ℤ)]
+  let s : Fin 3→ℤ := fun _=>(b.2.2.val:ℤ)
+  obtain ⟨l,hlm,hls⟩ := (d5Gaussian_lattice_iff m s).mpr (by norm_num [m,s]; omega)
+  refine ⟨l,?_⟩
+  unfold d5Gaussian_deck
+  apply Prod.ext
+  · apply Fin.ext
+    rw [hlm]
+    simp [m,Int.emod_eq_of_lt (by omega : (0:ℤ)≤(b.1.val:ℤ)) (by omega : (b.1.val:ℤ)<2)]
+  · apply Prod.ext
+    · apply Fin.ext
+      rw [hlm]
+      simp [m,Int.emod_eq_of_lt (by omega : (0:ℤ)≤(b.2.1.val:ℤ)) (by omega : (b.2.1.val:ℤ)<2)]
+    · apply Fin.ext
+      rw [hls]
+      simp [s,Int.emod_eq_of_lt (by omega : (0:ℤ)≤(b.2.2.val:ℤ)) (by omega : (b.2.2.val:ℤ)<2)]
+
+end CentralGaussianCover
+
+
+section ActualThetaFamily
+
+/-- The difference of the true period matrices, paired with the marked
+integral imaginary coordinates. -/
+private def d5ThetaCross (t : ℂ) (l k : (ppavPeriodData 3).L₀) : ℂ :=
+  ∑ i:Fin 3,∑ j:Fin 3,(ppavLatticeQ l i:ℂ)*
+    (ppavOmega 3 t i j-ppavOmega 3 0 i j)*(ppavLatticeQ k j:ℂ)
+
+private theorem d5ThetaCross_symm (t : ℂ) (l k : (ppavPeriodData 3).L₀) :
+    d5ThetaCross t l k=d5ThetaCross t k l := by
+  unfold d5ThetaCross
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j hj
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [(ppavOmega_isSymm 3 t).apply i j,(ppavOmega_isSymm 3 0).apply i j]
+  ring
+
+private theorem d5ThetaCross_add_left (t : ℂ) (l k a : (ppavPeriodData 3).L₀) :
+    d5ThetaCross t (l+k) a=d5ThetaCross t l a+d5ThetaCross t k a := by
+  simp only [d5ThetaCross,ppavLatticeQ_add,Pi.add_apply,Int.cast_add,
+    add_mul,Finset.sum_add_distrib]
+
+private theorem d5ThetaCross_add_right (t : ℂ) (a l k : (ppavPeriodData 3).L₀) :
+    d5ThetaCross t a (l+k)=d5ThetaCross t a l+d5ThetaCross t a k := by
+  simp only [d5ThetaCross,ppavLatticeQ_add,Pi.add_apply,Int.cast_add,
+    mul_add,Finset.sum_add_distrib]
+
+/-- The actual marked transport changes a lattice period by precisely
+the period matrix difference times its integral q coordinate. -/
+private theorem d5Theta_period_delta (t : ℂ) (l : (ppavPeriodData 3).L₀) (i : Fin 3) :
+    ppavGMTransport 3 t l.val i-l.val i=
+      ∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*(ppavOmega 3 t i j-ppavOmega 3 0 i j) := by
+  have h0 (t' : ℂ) : ppavGMTransport 3 t' l.val i=((l.val i).re:ℂ)+
+      ∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*ppavOmega 3 t' i j := by
+    rw [ppavGMTransport_apply]
+    change ((l.val i).re:ℂ)+∑ j:Fin 3,(d5QCoord j l.val:ℂ)*ppavOmega 3 t' i j=_
+    simp [d5QCoord_lattice]
+  have hzero := h0 0
+  rw [ppavGMTransport_zero] at hzero
+  calc
+    _ = (((l.val i).re:ℂ)+∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*ppavOmega 3 t i j) -
+        (((l.val i).re:ℂ)+∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*ppavOmega 3 0 i j) :=
+      sub_congr (h0 t) hzero
+    _ = _ := by simp only [mul_sub,Finset.sum_sub_distrib]; ring
+
+private theorem d5Theta_pairing (l : (ppavPeriodData 3).L₀) (w : AbelianCover 3) :
+    (∑ i:Fin 3,(ppavLatticeS l i:ℂ)*ppavZCoord w i)=
+      2*∑ i:Fin 3,(ppavLatticeQ l i:ℂ)*w i := by
+  simp only [ppavZCoord_apply,ppavLatticeS,Matrix.mulVec,dotProduct,Fin.sum_univ_three,
+    ppavTwoP,ppavTwoPInt,ppavTwoQInt,Matrix.map_apply,Matrix.of_apply,
+    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val]
+  push_cast
+  ring
+
+/-- The theta character includes the actual fourth-root Picard twist of
+the central witness. Only the quadratic marked period term varies. -/
+private def d5FamilyTheta (t : ℂ) (l : (ppavPeriodData 3).L₀) (w : AbelianCover 3) : ℂ :=
+  ppavJTheta l (ppavZCoord w)*Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCross t l l)
+
+private theorem d5FamilyTheta_zero (l : (ppavPeriodData 3).L₀) (w : AbelianCover 3) :
+    d5FamilyTheta 0 l w=ppavJTheta l (ppavZCoord w) := by
+  simp [d5FamilyTheta,d5ThetaCross]
+
+private theorem d5FamilyTheta_ne (t : ℂ) (l : (ppavPeriodData 3).L₀) (w : AbelianCover 3) :
+    d5FamilyTheta t l w≠0 :=
+  mul_ne_zero (ppavJTheta_ne_zero _ _) (Complex.exp_ne_zero _)
+
+private theorem d5Theta_translate (l : (ppavPeriodData 3).L₀) (w h : AbelianCover 3) :
+    ppavJTheta l (ppavZCoord (w+h))=
+      ppavJTheta l (ppavZCoord w)*Complex.exp
+        (-2*(Real.pi:ℂ)*Complex.I*(∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*h j)) := by
+  unfold ppavJTheta
+  rw [←Complex.exp_add]
+  congr 1
+  simp only [map_add,Pi.add_apply,mul_add,Finset.sum_add_distrib]
+  rw [d5Theta_pairing]
+  ring
+
+private theorem d5Theta_translate_delta (t : ℂ) (l k : (ppavPeriodData 3).L₀) (w : AbelianCover 3) :
+    ppavJTheta l (ppavZCoord (w+ppavGMTransport 3 t k.val))=
+      ppavJTheta l (ppavZCoord (w+k.val))*
+        Complex.exp (-2*(Real.pi:ℂ)*Complex.I*d5ThetaCross t l k) := by
+  have he : w+ppavGMTransport 3 t k.val=(w+k.val)+(ppavGMTransport 3 t k.val-k.val) := by abel
+  rw [he,d5Theta_translate]
+  congr 2
+  simp only [Pi.sub_apply,d5Theta_period_delta,Finset.mul_sum,d5ThetaCross]
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  ring
+
+/-- The genuine relative theta factors satisfy the complete lattice cocycle
+on every actual fibre, because the marked period variation is symmetric. -/
+private theorem d5FamilyTheta_cocycle (t : ℂ) (l k : (ppavPeriodData 3).L₀) (w : AbelianCover 3) :
+    d5FamilyTheta t k (w+ppavGMTransport 3 t l.val)*d5FamilyTheta t l w=
+      d5FamilyTheta t (l+k) w := by
+  unfold d5FamilyTheta
+  rw [d5Theta_translate_delta]
+  rw [show ppavZCoord (w+l.val)=ppavZCoord w+ppavZCoord l.val from map_add _ _ _]
+  rw [show (ppavJTheta k (ppavZCoord w+ppavZCoord l.val)*
+      Complex.exp (-2*(Real.pi:ℂ)*Complex.I*d5ThetaCross t k l)*
+      Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCross t k k))*
+      (ppavJTheta l (ppavZCoord w)*Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCross t l l))=
+      (ppavJTheta k (ppavZCoord w+ppavZCoord l.val)*ppavJTheta l (ppavZCoord w))*
+      (Complex.exp (-2*(Real.pi:ℂ)*Complex.I*d5ThetaCross t k l)*
+       Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCross t k k)*
+       Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCross t l l)) from by ring]
+  rw [ppavJTheta_cocycle,←Complex.exp_add,←Complex.exp_add]
+  congr 2
+  simp only [d5ThetaCross_add_left,d5ThetaCross_add_right]
+  rw [d5ThetaCross_symm t l k]
+  ring
+
+/-- All factors are holomorphic in the true complex family coordinate and
+the base parameter on the given analytic period disk. -/
+private theorem d5FamilyTheta_holo (l : (ppavPeriodData 3).L₀) :
+    ContDiffOn ℂ ∞ (fun p : ℂ×AbelianCover 3=>d5FamilyTheta p.1 l p.2)
+      ((ppavPeriodData 3).base×ˢ(Set.univ : Set (AbelianCover 3))) := by
+  let S := (ppavPeriodData 3).base×ˢ(Set.univ : Set (AbelianCover 3))
+  have hC : ContDiffOn ℂ ∞ (fun p:ℂ×AbelianCover 3=>d5ThetaCross p.1 l l) S := by
+    unfold d5ThetaCross
+    apply ContDiffOn.sum
+    intro i hi
+    apply ContDiffOn.sum
+    intro j hj
+    exact (contDiffOn_const.mul (((ppavOmega_holomorphic 3 i j).comp
+      contDiffOn_fst (fun p hp=>hp.1)).sub contDiffOn_const)).mul contDiffOn_const
+  exact ((contDiff_ppavJTheta l).comp contDiff_snd).contDiffOn.mul
+    ((contDiffOn_const.mul hC).cexp)
+
+end ActualThetaFamily
+
+
+section ThetaAxisUnwrapping
+
+open MeasureTheory intervalIntegral
+
+/-- The actual iterated Cartesian derivatives of the unitary theta
+representative, retaining its smooth structure. -/
+private def d5AxisDxN (f : ℝ×ℝ→ℂ) : ℕ→ℝ×ℝ→ℂ
+  | 0 => f
+  | n+1 => d5AxisDx (d5AxisDxN f n)
+
+private def d5AxisDyN (f : ℝ×ℝ→ℂ) : ℕ→ℝ×ℝ→ℂ
+  | 0 => f
+  | n+1 => d5AxisDy (d5AxisDyN f n)
+
+private theorem d5AxisDxN_smooth {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
+    ContDiff ℝ ∞ (d5AxisDxN f n) := by
+  induction n with
+  | zero => exact hf
+  | succ n ih => exact d5AxisDx_smooth ih
+
+private theorem d5AxisDyN_smooth {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
+    ContDiff ℝ ∞ (d5AxisDyN f n) := by
+  induction n with
+  | zero => exact hf
+  | succ n ih => exact d5AxisDy_smooth ih
+
+private theorem d5AxisDx_periodic {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x y,f (x+1,y)=f (x,y)) (x y : ℝ) :
+    d5AxisDx f (x+1,y)=d5AxisDx f (x,y) := by
+  have hd := hf.differentiable (by simp : (∞:WithTop ℕ∞)≠0)
+  have h1 := (d5AxisDx_deriv hd (x+1) y).scomp x ((hasDerivAt_id x).add_const 1)
+  have h1' : HasDerivAt (fun t:ℝ=>f (t+1,y)) (d5AxisDx f (x+1,y)) x := by
+    simpa [Function.comp_def] using h1
+  rw [show (fun t:ℝ=>f (t+1,y))=(fun t:ℝ=>f (t,y)) from funext fun t=>hp t y] at h1'
+  exact h1'.unique (d5AxisDx_deriv hd x y)
+
+private theorem d5AxisDxN_periodic {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x y,f (x+1,y)=f (x,y)) (r : ℕ) :
+    ∀ x y,d5AxisDxN f r (x+1,y)=d5AxisDxN f r (x,y) := by
+  induction r with
+  | zero => exact hp
+  | succ r ih => exact d5AxisDx_periodic (d5AxisDxN_smooth hf r) ih
+
+private theorem d5AxisDy_automorphy {d : ℤ} {f : ℝ×ℝ→ℂ}
+    (hf : ContDiff ℝ ∞ f) (ha : d5AxisAutomorphy d f) :
+    d5AxisAutomorphy d (d5AxisDy f) := by
+  have hd := hf.differentiable (by simp : (∞:WithTop ℕ∞)≠0)
+  constructor
+  · intro x y
+    have h1 := d5AxisDy_deriv hd (x+1) y
+    rw [show (fun t:ℝ=>f (x+1,t))=(fun t:ℝ=>f (x,t)) from funext fun t=>ha.1 x t] at h1
+    exact h1.unique (d5AxisDy_deriv hd x y)
+  · intro x y
+    have h1 := (d5AxisDy_deriv hd x (y+1)).scomp y ((hasDerivAt_id y).add_const 1)
+    have h1' : HasDerivAt (fun t:ℝ=>f (x,t+1)) (d5AxisDy f (x,y+1)) y := by
+      simpa [Function.comp_def] using h1
+    rw [show (fun t:ℝ=>f (x,t+1))=(fun t:ℝ=>d5AxisPhase d x*f (x,t)) from funext fun t=>ha.2 x t] at h1'
+    exact h1'.unique ((d5AxisDy_deriv hd x y).const_mul _)
+
+private theorem d5AxisDyN_automorphy {d : ℤ} {f : ℝ×ℝ→ℂ}
+    (hf : ContDiff ℝ ∞ f) (ha : d5AxisAutomorphy d f) (r : ℕ) :
+    d5AxisAutomorphy d (d5AxisDyN f r) := by
+  induction r with
+  | zero => exact ha
+  | succ r ih => exact d5AxisDy_automorphy (d5AxisDyN_smooth hf r) ih
+
+/-- Iterating the actual integration-by-parts formula bounds Fourier
+coefficients by x derivatives at arbitrary order. Only the x-periodic
+condition is used, so the derivative representatives need not remain
+holomorphic sections in the y direction. -/
+private theorem d5AxisCoeff_dxN {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x y,f (x+1,y)=f (x,y)) (n : ℤ) (y : ℝ) (r : ℕ) :
+    d5AxisCoeff (d5AxisDxN f r) n y=
+      (2*(Real.pi:ℂ)*Complex.I*(n:ℂ))^r*d5AxisCoeff f n y := by
+  induction r with
+  | zero => simp [d5AxisDxN]
+  | succ r ih =>
+    change d5AxisCoeff (d5AxisDx (d5AxisDxN f r)) n y=_
+    rw [d5AxisCoeff_dx (d5AxisDxN_smooth hf r) (d5AxisDxN_periodic hf hp r),ih,pow_succ]
+    ring
+
+private theorem d5AxisCoeff_dyN {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f) (n : ℤ) (r : ℕ) :
+    iteratedDeriv r (d5AxisCoeff f n)=d5AxisCoeff (d5AxisDyN f r) n := by
+  induction r with
+  | zero => simp [d5AxisDyN]
+  | succ r ih =>
+    rw [iteratedDeriv_succ,ih]
+    funext y
+    exact (d5AxisCoeff_dy (d5AxisDyN_smooth hf r) n y).deriv
+
+private theorem d5AxisCoeff_smooth {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f) (n : ℤ) :
+    ContDiff ℝ ∞ (d5AxisCoeff f n) := by
+  rw [contDiff_infty]
+  intro r
+  induction r with
+  | zero =>
+    rw [contDiff_zero]
+    exact continuous_iff_continuousAt.mpr (fun y=>(d5AxisCoeff_dy hf n y).continuousAt)
+  | succ r ih =>
+    rw [contDiff_nat_succ_iff_contDiff_one_iteratedDeriv]
+    refine ⟨ih,?_⟩
+    rw [d5AxisCoeff_dyN hf n r,contDiff_one_iff_deriv]
+    refine ⟨fun y=>(d5AxisCoeff_dy (d5AxisDyN_smooth hf r) n y).differentiableAt,?_⟩
+    rw [show deriv (d5AxisCoeff (d5AxisDyN f r) n)=d5AxisCoeff (d5AxisDyN f (r+1)) n from
+      funext fun y=>(d5AxisCoeff_dy (d5AxisDyN_smooth hf r) n y).deriv]
+    exact continuous_iff_continuousAt.mpr
+      (fun y=>(d5AxisCoeff_dy (d5AxisDyN_smooth hf (r+1)) n y).continuousAt)
+
+private theorem d5AxisCoeff_shift_int {d : ℤ} {f : ℝ×ℝ→ℂ}
+    (ha : d5AxisAutomorphy d f) (n k : ℤ) (y : ℝ) :
+    d5AxisCoeff f n (y+(k:ℝ))=d5AxisCoeff f (n+k*d) y := by
+  induction k using Int.induction_on generalizing n y with
+  | zero => simp
+  | succ k ih =>
+    rw [Int.cast_add,Int.cast_one,←add_assoc,d5AxisCoeff_shift ha,ih]
+    congr 1
+    ring
+  | pred k ih =>
+    have h := ih (n-d) y
+    have h' := d5AxisCoeff_shift ha (n-d) (y+((k-1:ℤ):ℝ))
+    rw [show y+((k-1:ℤ):ℝ)+1=y+(k:ℝ) by push_cast; ring,h,
+      show n-d+d=n by ring] at h'
+    rw [show n-d+k*d=n+(k-1)*d by ring] at h'
+    exact h'.symm
+
+private theorem d5AxisCoeff_compact_bound {f : ℝ×ℝ→ℂ} (hf : Continuous f) :
+    ∃ C:ℝ,0≤C ∧ ∀ n:ℤ,∀ y∈Set.Icc (0:ℝ) 1,‖d5AxisCoeff f n y‖≤C := by
+  obtain ⟨C,hC⟩:=((isCompact_Icc.prod (isCompact_Icc :
+    IsCompact (Set.Icc (0:ℝ) 1))).image hf).isBounded.exists_norm_le
+  refine ⟨max C 0,le_max_right _ _,fun n y hy=>?_⟩
+  unfold d5AxisCoeff
+  have hbound (x:ℝ) (hx:x∈uIoc 0 1) : ‖d5AxisPhase n x*f (x,y)‖≤max C 0 := by
+    rw [uIoc_of_le (by norm_num : (0:ℝ)≤1)] at hx
+    rw [norm_mul,d5AxisPhase_norm,one_mul]
+    exact (hC _ ⟨(x,y),⟨⟨hx.1.le,hx.2⟩,hy⟩,rfl⟩).trans (le_max_left _ _)
+  simpa using intervalIntegral.norm_integral_le_of_norm_le_const hbound
+
+/-- The actual x derivatives give uniform polynomial decay in the Fourier
+index on one period strip. The constant is independent of that index. -/
+private theorem d5AxisCoeff_rapid {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x y,f (x+1,y)=f (x,y)) (r : ℕ) :
+    ∃ C:ℝ,0≤C ∧ ∀ n:ℤ,∀ y∈Set.Icc (0:ℝ) 1,
+      (1+|(n:ℝ)|)^r*‖d5AxisCoeff f n y‖≤C := by
+  obtain ⟨C0,h0,hC0⟩:=d5AxisCoeff_compact_bound hf.continuous
+  obtain ⟨Cr,hr,hCr⟩:=d5AxisCoeff_compact_bound (d5AxisDxN_smooth hf r).continuous
+  refine ⟨(2:ℝ)^r*(C0+Cr),by positivity,fun n y hy=>?_⟩
+  by_cases hn:n=0
+  · simp only [hn,Int.cast_zero,abs_zero,add_zero,one_pow,one_mul]
+    calc
+      _ ≤ C0 := hC0 0 y hy
+      _ ≤ _ := by have h : (1:ℝ)≤2^r := one_le_pow₀ (by norm_num); nlinarith
+  · have hnorm : ‖2*(Real.pi:ℂ)*Complex.I*(n:ℂ)‖ = 2*Real.pi*|(n:ℝ)| := by
+      simp [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos]
+    have hn1 : 1≤|(n:ℝ)| := by
+      by_cases h:n≥0
+      · rw [abs_of_nonneg (by exact_mod_cast h)]
+        exact_mod_cast (show 1≤n by omega)
+      · rw [abs_of_nonpos (by exact_mod_cast (show n≤0 by omega))]
+        exact_mod_cast (show 1≤-n by omega)
+    have hfreq : (1+|(n:ℝ)|)^r≤(2:ℝ)^r*(2*Real.pi*|(n:ℝ)|)^r := by
+      rw [←mul_pow]
+      apply pow_le_pow_left₀ (by positivity)
+      nlinarith [mul_nonneg (show 0≤Real.pi-1 by linarith [Real.pi_gt_three]) (abs_nonneg (n:ℝ))]
+    have hh := hCr n y hy
+    rw [d5AxisCoeff_dxN hf hp, norm_mul,norm_pow,hnorm] at hh
+    calc
+      _ ≤ (2:ℝ)^r*(2*Real.pi*|(n:ℝ)|)^r*‖d5AxisCoeff f n y‖ :=
+        mul_le_mul_of_nonneg_right hfreq (norm_nonneg _)
+      _ = (2:ℝ)^r*((2*Real.pi*|(n:ℝ)|)^r*‖d5AxisCoeff f n y‖) := by ring
+      _ ≤ (2:ℝ)^r*Cr := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by gcongr; linarith
+
+/-- Each fixed-index unfolded coefficient is a genuine Schwartz
+function on the real line, in all ordinary derivative orders. -/
+private theorem d5AxisCoeff_unwrapped {d : ℤ} (hd:0<d) {f : ℝ×ℝ→ℂ}
+    (hf : ContDiff ℝ ∞ f) (ha : d5AxisAutomorphy d f) (n : ℤ) :
+    ∃ g:SchwartzMap ℝ ℂ,∀ y,g y=d5AxisCoeff f n y := by
+  refine ⟨⟨d5AxisCoeff f n,d5AxisCoeff_smooth hf n,?_⟩,fun y=>rfl⟩
+  intro k r
+  obtain ⟨C,hC,h⟩:=d5AxisCoeff_rapid (d5AxisDyN_smooth hf r)
+    (d5AxisDyN_automorphy hf ha r).1 k
+  refine ⟨(2+|(n:ℝ)|)^k*C,fun y=>?_⟩
+  rw [Real.norm_eq_abs,norm_iteratedFDeriv_eq_norm_iteratedDeriv,d5AxisCoeff_dyN hf n r]
+  let a:ℤ := ⌊y⌋
+  let u:ℝ := y-(a:ℝ)
+  have hu : u∈Set.Icc (0:ℝ) 1 :=
+    ⟨sub_nonneg.mpr (Int.floor_le y),by
+      have hfloor:=Int.lt_floor_add_one y
+      dsimp [u,a]; linarith⟩
+  have hy : y=u+(a:ℝ) := by dsimp [u]; ring
+  have hn : 1≤(d:ℝ) := by exact_mod_cast (show 1≤d by omega)
+  have hab : |(a:ℝ)|≤|(n:ℝ)|+|((n+a*d:ℤ):ℝ)| := by
+    have htriangle := abs_add_le ((n+a*d:ℤ):ℝ) (-(n:ℝ))
+    push_cast at htriangle
+    have h : ((n:ℝ)+(a:ℝ)*(d:ℝ))+(-(n:ℝ))=(a:ℝ)*(d:ℝ) := by ring
+    rw [h,abs_mul,abs_of_nonneg (by linarith : (0:ℝ)≤(d:ℝ)),abs_neg] at htriangle
+    nlinarith [mul_nonneg (abs_nonneg (a:ℝ)) (show 0≤(d:ℝ)-1 by linarith)]
+  have hyb : |y|≤(2+|(n:ℝ)|)*(1+|((n+a*d:ℤ):ℝ)|) := by
+    have htriangle := abs_add_le u (a:ℝ)
+    rw [←hy,abs_of_nonneg hu.1] at htriangle
+    nlinarith [mul_nonneg (abs_nonneg (n:ℝ)) (abs_nonneg (((n+a*d:ℤ):ℝ)))]
+  have hp := pow_le_pow_left₀ (abs_nonneg y) hyb k
+  have hcoeff : d5AxisCoeff (d5AxisDyN f r) n y=
+    d5AxisCoeff (d5AxisDyN f r) (n+a*d) u := hy.symm ▸
+      d5AxisCoeff_shift_int (d5AxisDyN_automorphy hf ha r) n a u
+  rw [hcoeff]
+  calc
+    _ ≤ ((2+|(n:ℝ)|)*(1+|((n+a*d:ℤ):ℝ)|))^k*
+      ‖d5AxisCoeff (d5AxisDyN f r) (n+a*d) u‖ :=
+      mul_le_mul_of_nonneg_right hp (norm_nonneg _)
+    _ = (2+|(n:ℝ)|)^k*((1+|((n+a*d:ℤ):ℝ)|)^k*
+      ‖d5AxisCoeff (d5AxisDyN f r) (n+a*d) u‖) := by rw [mul_pow,mul_assoc]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (h _ u hu) (by positivity)
+
+end ThetaAxisUnwrapping
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
