@@ -399,22 +399,28 @@ theorem meridionalDrift_cos_invariance
   field_simp [hsin]
   ring
 
-/-- Pre-compensating a polar-cap-vanishing belt profile along the equatorial meridional flow
-(with slow equatorial expansion rate `0 ≤ ν_eq` satisfying `m * ν_eq < 2 * κ` and `2 * κ + 2 * ν_eq ≤ 1`):
+/-- Pre-compensating a polar-cap-vanishing belt profile along the autonomous horizon shift flow
+(with active-belt expansion rate `0 ≤ ν_eq` satisfying `m * ν_eq < 2 * κ` and `2 * κ + 2 * ν_eq ≤ 1`,
+and transverse horizon Hölder exponent `0 < s_bg`):
 1. Eliminates the `-2κ` polar drift sink (`R_pole ~ δ^(-2β) → ∞`) and bounds the angular-to-hyperbolic
    wave ratio `R(u_abs) = δ * u_abs^(-(1 - 2κ - 2ν_eq)) * u_*^(-2ν_eq)` uniformly across all
    `u_abs ∈ [u_*, 1]` by `C_trap^(-(1 - 2κ))`;
-2. Achieves initial `C^{1,α}_{v̂} C^m_{S²}` norm decay `A_* * δ^(-α) * u_*^(-m * ν_eq) → 0` across the
-   exact quantified range `α < (2κ - m * ν_eq) / (1 - 2κ)` (recovering the full sharp threshold
-   `2κ / (1 - 2κ)` at `m = 0` and as `ν_eq → 0`);
-3. Suppresses the `O(ε⁻¹)` singular background horizon-shear cross-term `ε⁻¹ * δ * A_*` as `δ^(1/(1-2κ)) → 0`. -/
+2. Achieves initial `C^{1,α}_{v̂} C^m_{S²}` seminorm decay `A_* * δ^(-α) * u_*^(-m * ν_eq) → 0` across
+   the quantified range `α < (2κ - m * ν_eq) / (1 - 2κ)` (recovering `2κ / (1 - 2κ)` at `m = 0` and
+   as `ν_eq → 0`);
+3. Controls the **scale-normalized** `O(ε⁻¹)` singular background horizon-shear Raychaudhuri
+   cross-term `ε⁻¹ * δ * u_*⁻¹ * A_* = (√M_eq / ε) * C_trap^(-(1 - 2κ) / 2)` (independent of `δ`,
+   made `≪ 1` by taking `C_trap ≫ (√M_eq / ε)^(2 / (1 - 2κ))` prior to `δ → 0`), while the
+   integrated off-horizon `C^{0, s_bg}` meridional shift remainder `(δ / u_*^(1 - 2κ))^s_bg` equals
+   `C_trap^(-(1 - 2κ) * s_bg)` uniformly as `δ → 0`. -/
 theorem meridionalPrecompensated_shortPulse_hierarchy
-    (κ ν_eq α ε M_eq C_trap δ u_abs : ℝ) (m : ℕ)
+    (κ ν_eq s_bg α ε M_eq C_trap δ u_abs : ℝ) (m : ℕ)
     (hκ_pos : 0 < κ) (hκ_ub : κ < 1 / 6)
     (hν_nn : 0 ≤ ν_eq) (hν_ub : 2 * κ + 2 * ν_eq ≤ 1)
+    (hs_pos : 0 < s_bg)
     (hmν : (m : ℝ) * ν_eq < 2 * κ)
     (hα : α < (2 * κ - (m : ℝ) * ν_eq) / (1 - 2 * κ))
-    (hε : 0 < ε) (hMeq : 0 < M_eq) (hC : 0 < C_trap) (hδ : 0 < δ) :
+    (hε : 0 < ε) (hMeq : 0 < M_eq) (hC : 1 < C_trap) (hδ : 0 < δ) :
     let γ_thr := 2 * κ / (1 - 2 * κ)
     let γ_m := (2 * κ - (m : ℝ) * ν_eq) / (1 - 2 * κ)
     let M0 := Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)
@@ -427,22 +433,38 @@ theorem meridionalPrecompensated_shortPulse_hierarchy
       0 < M0 * C_trap ^ (-((m : ℝ) * ν_eq)) ∧
       A_star * δ ^ (-α) * u_star ^ (-((m : ℝ) * ν_eq)) =
         (M0 * C_trap ^ (-((m : ℝ) * ν_eq))) * δ ^ (γ_m - α)) ∧
-    (1 < 1 / (1 - 2 * κ) ∧ 0 < ε⁻¹ * M0 ∧
-      ε⁻¹ * δ * A_star = (ε⁻¹ * M0) * δ ^ (1 / (1 - 2 * κ))) := by
+    (0 < (1 - 2 * κ) / 2 ∧
+      0 < (Real.sqrt M_eq / ε) * C_trap ^ (-((1 - 2 * κ) / 2)) ∧
+      ε⁻¹ * δ * u_star⁻¹ * A_star =
+        (Real.sqrt M_eq / ε) * C_trap ^ (-((1 - 2 * κ) / 2)) ∧
+      (δ / u_star ^ (1 - 2 * κ)) ^ s_bg < 1 ∧
+      (δ / u_star ^ (1 - 2 * κ)) ^ s_bg =
+        C_trap ^ (-((1 - 2 * κ) * s_bg))) := by
+  have hC_pos : 0 < C_trap := lt_trans zero_lt_one hC
   have h1m2k : 0 < 1 - 2 * κ := by linarith
   have h1m2k_ne : 1 - 2 * κ ≠ 0 := ne_of_gt h1m2k
   have hu_star_pos : 0 < C_trap * δ ^ (1 / (1 - 2 * κ)) :=
-    mul_pos hC (Real.rpow_pos_of_pos hδ _)
+    mul_pos hC_pos (Real.rpow_pos_of_pos hδ _)
   have hM0_pos : 0 < Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2) :=
-    mul_pos (Real.sqrt_pos.mpr hMeq) (Real.rpow_pos_of_pos hC _)
+    mul_pos (Real.sqrt_pos.mpr hMeq) (Real.rpow_pos_of_pos hC_pos _)
   have hγm_pos : 0 < (2 * κ - (m : ℝ) * ν_eq) / (1 - 2 * κ) :=
     div_pos (by linarith) h1m2k
   have hγm_le : (2 * κ - (m : ℝ) * ν_eq) / (1 - 2 * κ) ≤ 2 * κ / (1 - 2 * κ) := by
     have hmn_nn : 0 ≤ (m : ℝ) * ν_eq := mul_nonneg (Nat.cast_nonneg m) hν_nn
     exact div_le_div_of_nonneg_right (by linarith) (le_of_lt h1m2k)
+  have hratio_eq :
+      δ / (C_trap * δ ^ (1 / (1 - 2 * κ))) ^ (1 - 2 * κ) = C_trap ^ (-(1 - 2 * κ)) := by
+    rw [Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    have hexp1 : 1 / (1 - 2 * κ) * (1 - 2 * κ) = 1 := one_div_mul_cancel h1m2k_ne
+    rw [hexp1, Real.rpow_one, Real.rpow_neg (le_of_lt hC_pos)]
+    have hCp_ne : C_trap ^ (1 - 2 * κ) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hC_pos _)
+    field_simp [ne_of_gt hδ, hCp_ne]
   refine ⟨?_, ⟨hγm_pos, hγm_le, by linarith,
-    mul_pos hM0_pos (Real.rpow_pos_of_pos hC _), ?_⟩,
-    ⟨?_, mul_pos (inv_pos.mpr hε) hM0_pos, ?_⟩⟩
+    mul_pos hM0_pos (Real.rpow_pos_of_pos hC_pos _), ?_⟩,
+    ⟨by linarith,
+     mul_pos (div_pos (Real.sqrt_pos.mpr hMeq) hε) (Real.rpow_pos_of_pos hC_pos _),
+     ?_, ?_, ?_⟩⟩
   · intro hu_lb _hu_ub
     have hexp_nn : 0 ≤ 1 - 2 * κ - 2 * ν_eq := by linarith
     have hu_abs_pos : 0 < u_abs := lt_of_lt_of_le hu_star_pos hu_lb
@@ -465,7 +487,7 @@ theorem meridionalPrecompensated_shortPulse_hierarchy
         C_trap ^ (-(1 - 2 * κ)) := by
       rw [mul_assoc, ← Real.rpow_add hu_star_pos]
       have hsum : -(1 - 2 * κ - 2 * ν_eq) + -2 * ν_eq = -(1 - 2 * κ) := by ring
-      rw [hsum, Real.mul_rpow (le_of_lt hC) (Real.rpow_nonneg (le_of_lt hδ) _),
+      rw [hsum, Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
         ← Real.rpow_mul (le_of_lt hδ)]
       have hexpδ : 1 / (1 - 2 * κ) * -(1 - 2 * κ) = -1 := by
         have hn : 1 / (1 - 2 * κ) * -(1 - 2 * κ) = -(1 - 2 * κ) / (1 - 2 * κ) := by ring
@@ -479,7 +501,7 @@ theorem meridionalPrecompensated_shortPulse_hierarchy
           = C_trap ^ (-(1 - 2 * κ)) * (δ * δ ^ (-1 : ℝ)) := by ring
         _ = C_trap ^ (-(1 - 2 * κ)) := by rw [hδ_cancel, mul_one]
     exact hstep1.trans_eq hcomb
-  · rw [Real.mul_rpow (le_of_lt hC) (Real.rpow_nonneg (le_of_lt hδ) _),
+  · rw [Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
       ← Real.rpow_mul (le_of_lt hδ)]
     calc (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)) * δ ^ (2 * κ / (1 - 2 * κ)) * δ ^ (-α) *
           (C_trap ^ (-((m : ℝ) * ν_eq)) * δ ^ (1 / (1 - 2 * κ) * -((m : ℝ) * ν_eq)))
@@ -491,20 +513,28 @@ theorem meridionalPrecompensated_shortPulse_hierarchy
             rw [← Real.rpow_add hδ, ← Real.rpow_add hδ]
             congr 2
             ring
-  · rw [lt_div_iff₀ h1m2k]
-    linarith
-  · calc ε⁻¹ * δ * ((Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2)) * δ ^ (2 * κ / (1 - 2 * κ)))
-        = (ε⁻¹ * (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2))) *
-          (δ ^ (1 : ℝ) * δ ^ (2 * κ / (1 - 2 * κ))) := by
-            rw [Real.rpow_one]
+  · rw [mul_inv, ← Real.rpow_neg_one C_trap, ← Real.rpow_neg (le_of_lt hδ)]
+    have hδ_zero : δ ^ (1 : ℝ) * δ ^ (-(1 / (1 - 2 * κ))) * δ ^ (2 * κ / (1 - 2 * κ)) = 1 := by
+      rw [← Real.rpow_add hδ, ← Real.rpow_add hδ]
+      have hexp0 : (1 : ℝ) + -(1 / (1 - 2 * κ)) + 2 * κ / (1 - 2 * κ) = 0 := by
+        field_simp [h1m2k_ne]
+        ring
+      rw [hexp0, Real.rpow_zero]
+    calc ε⁻¹ * δ * (C_trap ^ (-1 : ℝ) * δ ^ (-(1 / (1 - 2 * κ)))) *
+          (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2) * δ ^ (2 * κ / (1 - 2 * κ)))
+        = (Real.sqrt M_eq / ε) * (C_trap ^ (-1 : ℝ) * C_trap ^ ((1 + 2 * κ) / 2)) *
+          (δ ^ (1 : ℝ) * δ ^ (-(1 / (1 - 2 * κ))) * δ ^ (2 * κ / (1 - 2 * κ))) := by
+            rw [Real.rpow_one, div_eq_mul_inv]
             ring
-      _ = (ε⁻¹ * (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ) / 2))) * δ ^ (1 / (1 - 2 * κ)) := by
-            rw [← Real.rpow_add hδ]
+      _ = (Real.sqrt M_eq / ε) * C_trap ^ (-((1 - 2 * κ) / 2)) := by
+            rw [hδ_zero, mul_one, ← Real.rpow_add hC_pos]
             congr 2
-            have h1 : (1 : ℝ) + 2 * κ / (1 - 2 * κ) =
-                ((1 - 2 * κ) + 2 * κ) / (1 - 2 * κ) := by
-              rw [one_add_div h1m2k_ne]
-            rw [h1]
-            ring_nf
+            ring
+  · rw [hratio_eq, ← Real.rpow_mul (le_of_lt hC_pos)]
+    have hneg : -(1 - 2 * κ) * s_bg < 0 := by nlinarith
+    exact Real.rpow_lt_one_of_one_lt_of_neg hC hneg
+  · rw [hratio_eq, ← Real.rpow_mul (le_of_lt hC_pos)]
+    congr 1
+    ring
 
 end TruthMines.Results.TwistedVacuumC1sCollapse

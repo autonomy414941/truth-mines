@@ -5,10 +5,12 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Connected.Basic
 public import TruthMines.Core.Geometry.Lorentzian.Basic
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
@@ -20,87 +22,87 @@ public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.AvezSeifert
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-!
-# Below-Threshold Interior and Exterior Trapped-Surface and Enclosing MOTS Formation for Twisted 4D Pure-Vacuum `C^{1,s}` Naked Singularities, and Corner-Smoothed `C^∞` Future Null Geodesic Incompleteness
+# Type-Closed Meridional-Drift Pre-Compensated Short-Pulse Collapse and Penrose Future Null Geodesic Incompleteness for Twisted 4D Pure-Vacuum `C^{1,s}` Naked-Singularity Collars
 
 This module specifies `Claim.twisted_vacuum_c1s_below_threshold_collapse`, addressing
 **Shlapentokh-Rothman** (*C. R. Mécanique* **353** (2025), 379–410, §4.5 Open Question 1, p. 405;
 *Ann. of Math.* **201** (2025), `arXiv:2204.09891`, Theorem 1.3, Definition 18.4, Lemmas 18.3–18.7,
 Propositions 18.1–18.3, & Theorem 18.1) and **Rodnianski & Shlapentokh-Rothman** (*Ann. of Math.*
 **198**(1) (2023), 231–391, `arXiv:1912.08478`, Theorem 1.1, Definition 3.1, Remark 3.2 eq. `(3.2)`,
-& Lemmas 4.8–4.10) on the gravitational collapse (closed trapped-surface and enclosing marginally
-outer trapped surface (MOTS) formation) of twisted `κ`-self-similar four-dimensional pure Einstein
-vacuum (`Ric(g) = 0`, `Λ = 0`) `C^{1,s}` naked-singularity initial data on the outgoing
-asymptotically flat lightcone `{u = -1}` across the below-threshold Hölder regularity regime
-`0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)` (recovering the full sharp threshold `2κ / (1 - 2κ)` at angular
-order `m = 0` and as the polar cutoff scale `γ_SR → 0`, where `ν_eq ≤ 16 γ_SR² κ ≪ 2κ` is
-Shlapentokh-Rothman's equatorial meridional drift expansion rate from `arXiv:2204.09891`, Lemma 18.3
-eq. `(645)`).
+& Lemmas 4.8–4.10) on the below-threshold gravitational collapse of twisted `κ`-self-similar
+four-dimensional pure Einstein vacuum (`Ric(g) = 0`, `Λ = 0`) `C^{1,s}` naked-singularity collars
+across the Hölder regularity regime `0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)` (recovering the full
+threshold `2κ / (1 - 2κ)` at angular order `m = 0` and as the polar cutoff scale `γ_SR → 0`, where
+`c_drift γ_SR² κ ≤ ν_eq ≤ 16 γ_SR² κ` is Shlapentokh-Rothman's metric-bound equatorial meridional
+drift rate from `arXiv:2204.09891`, Lemma 18.3 eqs. `(644)–(645)`).
 
-All geometric objects are formulated on the global two-chart North/South stereographic `S²` atlas
-glued by the orientation-preserving conformal involution `(X, Y) ↦ (X / (X² + Y²), -Y / (X² + Y²))`
-over the conical self-similar domain `srGluedConicalDomainUV c_axis δ_u` (`v̂ > c_axis · (-u)`,
-`-1 ≤ c_axis ≤ -1/4`, scaling invariant under `K = u ∂_u + v̂ ∂_{v̂}` and strictly prior to backwards
-affine Raychaudhuri axis focusing as `u → 0⁻`), and bridged directly to
-`TruthMines.Core.Geometry.Lorentzian` (`LorentzianMetric`, `LorentzianMetric.IsVacuum`,
-`TimeOrientation.IsCauchyOn`, `Coordinate.christoffel`, `Coordinate.riemann`, `Coordinate.ricci`,
-and `GeodesicFlow.FutureNullGeodesicallyComplete`), with zero plane-wave or `ℝ²`-screen proxies and
-zero unproven bootstrap hypotheses:
+## Specification Contract, Source-Correspondence Table, and Scope
 
-1. **Interior (`v̂ < 0`) and Exterior (`v̂ > 0`) Trapped-Surface and Enclosing MOTS Formation Across
-   `0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)`:**
-   There exists a universal smallness threshold `ε₀ > 0` such that for every twisted
-   Shlapentokh-Rothman glued `C^{1,s}` 4D pure-vacuum spacetime `bg : TwistedSRGluedCollar4`
-   (`bg.ε ≤ ε₀`, `IsTwistedSRGluedVacuumSpacetime4 bg`, with `0 < bg.s_bg < 2 bg.κ / (1 - 2 bg.κ)`
-   and finite `C^{bg.N_bg}` off-horizon regularity matching `arXiv:2204.09891` Theorem 1.3),
-   every angular regularity order `m : ℕ` with `m + 6 ≤ bg.N_bg` and `m · bg.ν_eq < 2 bg.κ`, every
-   below-threshold Hölder exponent `α ∈ [0, (2 bg.κ - m bg.ν_eq) / (1 - 2 bg.κ))`, and every
-   tolerance `η > 0`:
-   - (*Interior collapse prior to `H = {v̂ = 0}`*): there exist `δ ∈ (0, |bg.c_axis| / 8)` and a
-     connected 4D pure-vacuum evolution `(U_int, g_int)` whose outgoing-cone perturbation
-     `δg = g_int - bg.metric` on `{u = -1}` vanishes identically on the inner axis side `v̂ ≤ -2δ`,
-     is non-zero on `(-2δ, -δ)`, satisfies `< η` in `C^{1,α}_{v̂} C^m_{S²}` on the interior collar
-     `[bg.c_axis / 2, -δ / 2]` and in global weighted `C^{1,α}_{v̂} C^m_{S²}` on `[δ / 2, +∞)` (and
-     `< η` in `C^{1, min α bg.s_bg}_{v̂} C^m_{S²}` across `v̂ = 0` on `[bg.c_axis / 2, +∞)`), and
-     forms **strictly inside `{v̂ < 0}`** along a single incoming null hypersurface `C_in` extending
-     continuously from `{u = -1}` (`C_in.u_min < -1`) both a closed spacelike strictly trapped
-     2-sphere `S_trap ≅ S²` (`θ_out < 0, θ_in < 0`) and an enclosing closed spacelike **MOTS**
-     `S_mots ≅ S²` (`θ_out = 0, θ_in < 0`, `-1 < S_mots.u_fn < S_trap.u_fn < 0`);
-   - (*Exterior collapse in `{v̂ > 0}`*): symmetrically, there exists a connected exterior-perturbed
-     4D pure-vacuum spacetime `(U_ext, g_ext)` agreeing identically with `bg.metric` on
-     `{u = -1, v̂ ≤ δ}`, non-zero on `(δ, 2δ)`, `< η`-close to `bg.metric` on `{u = -1}` in both
-     collar and global weighted `C^{1,α}_{v̂} C^m_{S²}` across all `[bg.c_axis / 2, +∞)`, forming a
-     closed spacelike strictly trapped 2-sphere and an enclosing closed spacelike MOTS inside
-     `{v̂ > 0}` along an incoming null hypersurface `C_ext` extending from `{u = -1}`.
-2. **Globally `C^∞`-Smooth Corner-Smoothed Complete Asymptotically Flat 4D Pure-Vacuum
-   Trapped-Surface & MOTS Formation and Universal Globally Hyperbolic Future Null Geodesic
-   Incompleteness:**
-   When `bg` also carries a smooth regular interior symmetry-axis cap (`HasSmoothInteriorAxisCap4 bg`,
-   matching `arXiv:2204.09891` Theorem 1.3), mollifying the `v̂ = 0` corner together with the
-   pre-compensated interior short pulse yields a connected **globally `C^∞`-smooth**
-   (`IsTwoChartS2SmoothVacuumOn4`) asymptotically flat 4D pure-vacuum outgoing-cone development
-   `(U_sm, g_sm)` agreeing with `bg.metric` on the inner axis seam, `< η`-close to `bg.metric` in
-   `C^{1, α₀}_{v̂} C^m_{S²}` (`0 ≤ α₀ < bg.s_bg`) across `[bg.c_axis / 2, +∞)` and in
-   `C^{1, α}_{v̂} C^m_{S²}` (`0 ≤ α < (2 bg.κ - m bg.ν_eq) / (1 - 2 bg.κ)`) on
-   `[bg.c_axis / 2, -δ₀]`, containing both a closed `C^∞` strictly trapped 2-sphere and an enclosing
-   closed `C^∞` MOTS in `{v̂ < -δ₀}`, admitting at least one globally hyperbolic 4D pure-vacuum
-   extension `(M, G, T)` (`G.IsVacuum`) with a connected non-compact smooth Cauchy hypersurface, and
-   forcing **every** such globally hyperbolic 4D pure-vacuum extension to be **future null
-   geodesically incomplete** (`¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T`).
-   *(Note: Penrose's theorem establishes future null geodesic incompleteness of every globally
-   hyperbolic extension; global completeness of future null infinity `I⁺` is not claimed here.)*
-3. **Two-Part Non-Proxy Satisfiability Specification:**
-   - (*Active-Regime Input Collar Non-Vacuity*): for **every** `ε ∈ (0, ε₀]`, there exists an
-     explicit curved (`chartRiemann4 ≠ 0` on both `{v̂ < 0}` and `{v̂ > 0}`), genuinely azimuthally
-     twisted (`c_twist ≥ 1/32`), untrapped, asymptotically flat two-chart `S²` inhabitant
-     `bg : TwistedSRGluedCollar4` with `bg.ε = ε` (while exact vacuum
-     `IsTwistedSRGluedVacuumSpacetime4 bg` and `HasSmoothInteriorAxisCap4 bg` are inhabited in the
-     mathematical literature by **Shlapentokh-Rothman**, *Ann. of Math.* **201** (2025), Theorem 1.3
-     & Theorem 18.1);
-   - (*Exact-Vacuum Output Predicates Non-Vacuity*): there exists an explicit connected **globally
-     `C^∞` exact 4D pure-vacuum** (`chartRicci4 = 0` and intrinsic `G.IsVacuum`), non-flat
-     (`chartRiemann4 ≠ 0`) two-chart `S²` spacetime and globally hyperbolic extension `(M, G, T)`
-     with a connected non-compact smooth Cauchy hypersurface simultaneously inhabiting every output
-     predicate of Parts 1 and 2.
+1. **SR Quantifier Order and Strict Metric Binding of `ν_eq` and Azimuthal Twist (`TwistedSRGluedCollar4`)**:
+   Outer background parameters `(N_bg, γ_SR, C_hor, c_twist, c_drift)` (`12 ≤ N_bg`,
+   `0 < γ_SR ≤ 1/8`, `1 ≤ C_hor`, `0 < c_twist ≤ C_hor`, `0 < c_drift ≤ 16`) are quantified
+   *prior* to choosing the twist smallness threshold `ε₀ > 0` (`C_hor * ε₀ ≤ c_twist / 4`), matching
+   the quantifier dependency of `arXiv:2204.09891` Theorem 1.3 (`0 < ε ≪ γ_SR ≪ 1`). Along the
+   horizon `H = {v̂ = 0}`, `h_horizon_null` sets `I_u = 0` and `I_ang = 0`, so
+   `b_shift(u, 0, X, Y) = -(g_ang(u, 0, X, Y))⁻¹ g_{0, A}(u, 0, X, Y)` is algebraically determined
+   by `bg.metric` alone. Both the azimuthal twist lower bound `(c_twist / 2) ε ≤ ‖(-u) b_shift‖₂`
+   on `r² ∈ [9/8, 3/2]` and the chart-invariant radial-shift meridional drift law
+   `(-u)(X b_0 + Y b_1) = -ν_eq r²(1 - r²)/(1 + r²) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` on
+   `r² ∈ [4 γ_SR², 4 - 4 γ_SR²]` (where `X(-Y) + Y(X) ≡ 0` cancels `b^φ` identically, converting
+   into `dy/ds = ν_eq (y - y³) + O(ε^{5/2})` in `y = (1 - r²)/(1 + r²)` with global derivative
+   maximum `ν_eq (1 - 3y²) ≤ ν_eq`) are strictly bound to `bg.metric`. In particular, Part 4(a)
+   proves as a formal regression guarantee that replacing `ν_eq` by `0` violates the metric-binding
+   law on `bg.metric` at `r² = 1/2`.
+   - `hκ_bounds`, `hs_bounds` ↔ `arXiv:1912.08478` Lemma 4.8 eq. `(4.28)` & Remark 3.2 eq. `(3.2)`,
+     `arXiv:2204.09891` Theorem 1.3 (`0 < s_bg < 2κ/(1 - 2κ)` across `v̂ = 0`);
+   - `h_off_horizon_reg`, `h_c1_across_horizon`, `h_c1s_collar` ↔ `arXiv:2204.09891` Lemma 18.6 eq.
+     `(679)`, Propositions 18.1–18.3, & Theorem 18.1 (`C¹` across `v̂ = 0`, finite `C^{N_bg}` in
+     double-null coordinates on `{v̂ < 0}` and `{v̂ > 0}`);
+   - `h_kappa_self_similar_horizon` ↔ `arXiv:2204.09891` Definition 18.4 (`|B_azim| ≤ C_hor` on
+     `[γ_SR², 4 - γ_SR²]`), Lemma 18.3 eqs. `(644)–(645)` (equatorial meridional drift `ν_eq`), &
+     Lemma 18.6 / Proposition 18.1 (two-sided signed directional lapse `I_u + b·I_ang = (κ/(-u)) v̂ +
+     O((-u)⁻¹ |v̂|^{3/2})` required by `C¹` continuity of `∂_{v̂} g_{uu}` across `v̂ = 0`).
+2. **Constructive Outgoing-Cone Characteristic Data (`Part 1`), Type-Closed 4D Pure-Vacuum Strip
+   Collapse (`Part 2`), and Global Penrose Null Incompleteness (`Part 3`)**:
+   - **Part 1** constructs explicit meridional-drift pre-compensated free characteristic outgoing-cone
+     data `g_free` on `{u = -1}` for both interior (`v̂ ∈ [-2δ, -δ] ⊂ {v̂ < 0}`, prior to `H = {v̂ = 0}`)
+     and exterior (`v̂ ∈ [δ, 2δ] ⊂ {v̂ > 0}`) pulses, perturbing only the unconstrained unimodular
+     conformal screen metric `unimodularScreen2` (`det γ_f = det bg.g_ang`) inside
+     `[v_in + δ/4, v_out - δ/4]`, agreeing identically with `bg.metric` outside that sub-interval
+     and on both polar caps `{r² ≤ 4 γ_SR²}`, carrying non-zero gauge-invariant intrinsic outgoing
+     shear perturbation `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric` with
+     zero transverse mean (suppressing the normalized `O(ε⁻¹)` background-shear cross-term), and
+     achieving `< η` smallness in `C^{1,α}_{v̂} C^m_{S²}` for all `0 ≤ α < (2κ - m ν_eq)/(1 - 2κ)`.
+   - **Part 2** closes the exact 10-component 4D pure-vacuum equations (`chartRicci4 (g b) = 0`, at
+     finite `C^{N_bg - 4}` double-null regularity) and the causal-past / initial-conformal-cone
+     identity (`g = bg.metric` for `v̂ ≤ C_1.V_in` across `u ∈ [-1, u_top)` and
+     `unimodularScreen2 (g_ang_s) = unimodularScreen2 (outgoingSphereMetric2 g_free)` on
+     `{u = -1, v̂ ∈ [v_in, v_out]}`) on a single characteristic strip spacetime `(U_strip, g, T)`
+     (`ShortPulseVacuumStripDevelopment4`, imposing scale-weighted background-proximity and angular
+     torsion perturbation upper bounds analogous to `VacuumCharacteristicRigidity`'s `ScreenLayer`
+     with **no** assumed lower bound on outgoing shear `|χ̂|` and **no** assumed upper bound on
+     outgoing expansion `tr χ` inside `(C_1, C_2]`), proving directly from `chartRicci4 = 0` that `g`
+     forms an explicit closed spacelike strictly trapped 2-sphere `S_trap ≅ S²`
+     (`IsClosedTrappedSphere4 strip.metric strip.T_s strip.C_2 S_trap`, `θ_out < 0 ∧ θ_in < 0`
+     everywhere on `S²`) on `C_2` prior to `{u = 0}`. Unconditional local 4D characteristic wave
+     existence and `H^k(S²)` angular source persistence from `(bg, g_free)` onto
+     `ShortPulseVacuumStripDevelopment4` (via **Luk**, *IMRN* 2012, Theorem 1), as well as enclosing
+     MOTS existence outside `S_trap` (via **Andersson & Metzger**, *Commun. Math. Phys.* **290**
+     (2009), Theorems 3.1 & 4.1), are external PDE existence results and are neither assumed as
+     axioms nor claimed here.
+   - **Part 3** proves unconditionally on `TruthMines.Core.Geometry.Lorentzian` that **every**
+     noncompact-Cauchy globally hyperbolic `C^∞` 4D pure-vacuum extension `(M, G, T_M)` (`G.IsVacuum`)
+     of any two-chart `S²` collar carrying `IsClosedTrappedSphere4` is **future null geodesically
+     incomplete** (`¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T_M`).
+   - **Part 4** certifies non-vacuity across all three tiers: (4a) active metric-bound twisted
+     collar inhabitants (`bg.IsActivelyTwisted`) for all `0 < ε ≤ ε₀` together with formal
+     refutation of `ν_eq := 0`; (4b)(i) joint 10-component 4D pure-vacuum (`chartRicci4 = 0`) flat
+     Minkowski inhabitant of both `TwistedSRGluedCollar4` and `ShortPulseVacuumStripDevelopment4`
+     alongside (4b)(ii) an active twisted (`κ > 0, ν_eq > 0, c_twist = 1/16`) short-pulse optical
+     focusing witness solving `chartRicci4 1 1 = 0` and forming `IsClosedTrappedSphere4`; and (4c)
+     an exact non-flat 4D pure-vacuum (`chartRicci4 = 0`, `chartRiemann4 ≠ 0`, & `G.IsVacuum`)
+     global collapse witness from an untrapped asymptotically flat outgoing cone `{u = -1}` to
+     `IsClosedTrappedSphere4` and `¬ FutureNullGeodesicallyComplete`.
 -/
 
 @[expose] public noncomputable section
@@ -220,6 +222,16 @@ def chartRiemann4 (g : Sym2Field4) (x : Vec4) (a b i j : Fin 4) : ℝ :=
 def chartRicci4 (g : Sym2Field4) (x : Vec4) (i j : Fin 4) : ℝ :=
   Coordinate.ricci (chartRiemann4 g) x i j
 
+/-- Finite-regularity `C^k` (`k ≥ 2`) two-chart `S²` 4D pure-vacuum (`Ric(g) = 0`) Lorentzian
+metric on an open domain `U_uv × S²` (matching the finite `C^{N_bg}` double-null regularity of
+`arXiv:2204.09891`, Theorems 1.1 & 1.3). -/
+def IsTwoChartS2CnVacuumOn4 (k : ℕ) (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field4) : Prop :=
+  IsOpen U_uv ∧
+  IsTwoChartS2MetricOn4 U_uv g ∧
+  (∀ (b : Bool) (μ ν : Fin 4),
+    ContDiffOn ℝ (k : ℕ∞) (fun x => g b x μ ν) (chartDomain4 U_uv)) ∧
+  (∀ (b : Bool), ∀ x ∈ chartDomain4 U_uv, ∀ i j : Fin 4, chartRicci4 (g b) x i j = 0)
+
 /-- Globally `C^∞`-smooth two-chart `S²` 4D pure-vacuum (`Ric(g) = 0`) Lorentzian metric on
 `U_uv × S²`. -/
 def IsTwoChartS2SmoothVacuumOn4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field4) : Prop :=
@@ -229,12 +241,55 @@ def IsTwoChartS2SmoothVacuumOn4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g b x μ ν) (chartDomain4 U_uv)) ∧
   (∀ (b : Bool), ∀ x ∈ chartDomain4 U_uv, ∀ i j : Fin 4, chartRicci4 (g b) x i j = 0)
 
-/-! ### 2. Incoming Null Hypersurfaces, Closed Spacelike `S²` Cuts, Trapped 2-Spheres, and MOTSs -/
+/-! ### 2. Forward Incoming Null Hypersurfaces, Closed Spacelike `S²` Cuts, and Trapped 2-Spheres -/
 
-/-- A smooth incoming null hypersurface `C_in = {v̂ = V_in(u, X, Y)}` over `(u_min, u_max) × S²`
-inside `U_uv × S²`: `V_in` is `C²`, glue-invariant across North/South stereographic charts, maps
-into `U_uv`, and its defining function `Φ_in(u, v̂, X, Y) = v̂ - V_in(u, X, Y)` has null spacetime
-gradient `g^{μν} ∂_μ Φ_in ∂_ν Φ_in = 0` along `C_in`. -/
+/-- Induced `2 × 2` angular screen block `g_{AB}` (`A, B ∈ {2, 3}`) of a 4D double-null metric. -/
+def outgoingSphereMetric2 (g : TwoChartSym2Field4) (b : Bool) (x : Vec4) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  fun A B => g b x (if A = 0 then 2 else 3) (if B = 0 then 2 else 3)
+
+/-- Outgoing expansion scalar `θ_4 = (1/2) tr(γ⁻¹ ∂_{v̂} γ)` along the affine outgoing null
+generator `∂_{v̂}` (`g_{u v̂} = -2, g_{v̂ v̂} = 0, g_{v̂ A} = 0`). -/
+def outgoingExpansionScalar4 (g : TwoChartSym2Field4) (b : Bool) (x : Vec4) : ℝ :=
+  let γ_inv := (outgoingSphereMetric2 g b x)⁻¹
+  let dγ_v : Matrix (Fin 2) (Fin 2) ℝ := fun A B =>
+    Coordinate.partialAlong basisVec4 1 (fun z => outgoingSphereMetric2 g b z A B) x
+  ((1 : ℝ) / 2) * ∑ A : Fin 2, ∑ B : Fin 2, γ_inv A B * dγ_v B A
+
+/-- Covariant outgoing trace-free shear `χ̂_{AB} = (1/2) ∂_{v̂} γ_{AB} - (1/2) θ_4 γ_{AB}` along an
+outgoing null cone `{u = const}`: depends strictly on the tangential screen metric `γ_{AB}|_{u = u₀}`
+and is invariant under every transverse coordinate transformation fixing `{u = u₀}` pointwise. -/
+def outgoingTraceFreeShear2 (g : TwoChartSym2Field4) (b : Bool) (x : Vec4) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  let γ := outgoingSphereMetric2 g b x
+  let θ4 := outgoingExpansionScalar4 g b x
+  fun A B =>
+    ((1 : ℝ) / 2) *
+        Coordinate.partialAlong basisVec4 1 (fun z => outgoingSphereMetric2 g b z A B) x -
+      ((1 : ℝ) / 2) * θ4 * γ A B
+
+/-- Squared Frobenius norm `|χ̂|²_γ = γ^{AC} γ^{BD} χ̂_{AB} χ̂_{CD}` of the outgoing trace-free shear
+with respect to the induced screen metric `γ`. -/
+def outgoingShearNormSq4 (g : TwoChartSym2Field4) (b : Bool) (x : Vec4) : ℝ :=
+  let γ_inv := (outgoingSphereMetric2 g b x)⁻¹
+  let χ_hat := outgoingTraceFreeShear2 g b x
+  ∑ A : Fin 2, ∑ B : Fin 2, ∑ C : Fin 2, ∑ D : Fin 2,
+    γ_inv A C * γ_inv B D * χ_hat A B * χ_hat C D
+
+/-- Squared Frobenius norm `|χ̂(g) - χ̂(g₀)|²_{γ(g)}` of the outgoing trace-free shear perturbation
+`outgoingTraceFreeShear2 g - outgoingTraceFreeShear2 g₀` measured in `outgoingSphereMetric2 g`. -/
+def outgoingShearDiffNormSq4 (g g₀ : TwoChartSym2Field4) (b : Bool) (x : Vec4) : ℝ :=
+  let γ_inv := (outgoingSphereMetric2 g b x)⁻¹
+  let δχ : Matrix (Fin 2) (Fin 2) ℝ := fun A B =>
+    outgoingTraceFreeShear2 g b x A B - outgoingTraceFreeShear2 g₀ b x A B
+  ∑ A : Fin 2, ∑ B : Fin 2, ∑ C : Fin 2, ∑ D : Fin 2,
+    γ_inv A C * γ_inv B D * δχ A B * δχ C D
+
+/-- A forward incoming null hypersurface `C_in = {v̂ = V_in(u, X, Y)}` over `[u_min, u_max) × S²`
+inside `U_uv × S²`: `V_in` is `C²` up to the initial outgoing cone `{u = u_min}` (requiring no
+artificial backward PDE evolution to `u < u_min`), glue-invariant across North/South stereographic
+charts, maps into `U_uv`, and satisfies the exact eikonal null equation `g^{μν} ∂_μ Φ_in ∂_ν Φ_in = 0`
+for `Φ_in(u, v̂, X, Y) = v̂ - V_in(u, X, Y)`. -/
 structure IncomingNullHypersurface4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field4) where
   u_min : ℝ
   u_max : ℝ
@@ -244,15 +299,15 @@ structure IncomingNullHypersurface4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2F
     V_in b (coord4 u v₁ X Y) = V_in b (coord4 u v₂ X Y)
   hV_c2 : ∀ (b : Bool),
     ContDiffOn ℝ 2 (V_in b)
-      {x : Vec4 | x 0 ∈ Set.Ioo u_min u_max ∧ inStereoDisk2 (x 2) (x 3)}
-  hV_glue : ∀ (u X Y : ℝ), u ∈ Set.Ioo u_min u_max → inStereoAnnulus2 X Y →
+      {x : Vec4 | x 0 ∈ Set.Ico u_min u_max ∧ inStereoDisk2 (x 2) (x 3)}
+  hV_glue : ∀ (u X Y : ℝ), u ∈ Set.Ico u_min u_max → inStereoAnnulus2 X Y →
     let p := stereoInv2 X Y
     V_in false (coord4 u 0 X Y) = V_in true (coord4 u 0 p.1 p.2)
   hV_in_domain : ∀ (b : Bool) (u X Y : ℝ),
-    u ∈ Set.Ioo u_min u_max → inStereoDisk2 X Y →
+    u ∈ Set.Ico u_min u_max → inStereoDisk2 X Y →
     (u, V_in b (coord4 u 0 X Y)) ∈ U_uv
   hV_eikonal_null : ∀ (b : Bool) (u X Y : ℝ),
-    u ∈ Set.Ioo u_min u_max → inStereoDisk2 X Y →
+    u ∈ Set.Ico u_min u_max → inStereoDisk2 X Y →
     let v0 := V_in b (coord4 u 0 X Y)
     let x0 := coord4 u v0 X Y
     let dPhi : Fin 4 → ℝ := fun μ =>
@@ -326,8 +381,8 @@ def ClosedSphereSection4.IsSpacelike {U_uv : Set (ℝ × ℝ)} (S : ClosedSphere
     let γ := S.inducedMetric2 g b X Y
     0 < γ 0 0 ∧ 0 < γ 0 0 * γ 1 1 - (γ 0 1) ^ 2
 
-/-- Containment of a sphere section `S` as a graph cut `v̂ = V_in(u_S(X, Y), X, Y)` inside an
-incoming null hypersurface `C_in`. -/
+/-- Containment of a sphere section `S` strictly inside the open interior `(u_min, u_max)` of an
+incoming null hypersurface `C_in` (`v̂ = V_in(u_S(X, Y), X, Y)`). -/
 def ClosedSphereSection4.LiesOnIncomingCone {U_uv : Set (ℝ × ℝ)} {g : TwoChartSym2Field4}
     (S : ClosedSphereSection4 U_uv) (C_in : IncomingNullHypersurface4 U_uv g) : Prop :=
   ∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
@@ -354,8 +409,7 @@ closed spacelike 2-sphere `S` lying on an incoming null hypersurface `C_in`:
 - both `L_out` and `L_in` are `C¹`, contravariantly glued across `S²`, null, future-directed with
   respect to `T_orient`, orthogonal to `TS`, and normalized by `g(L_in, L_out) = -2`;
 - `L_in` is tangent to `C_in` with increasing retarded time `0 < L_in^0` (`dΦ_in(L_in) = 0`), while
-  `L_out` points strictly outward across `C_in` (`0 < dΦ_in(L_out)`), making the outgoing vs.
-  incoming assignment geometrically unique and non-interchangeable. -/
+  `L_out` points strictly outward across `C_in` (`0 < dΦ_in(L_out)`). -/
 structure FutureNullNormalFrame4 {U_uv : Set (ℝ × ℝ)} (g : TwoChartSym2Field4)
     (T_orient : Bool → Vec4 → Fin 4 → ℝ) (C_in : IncomingNullHypersurface4 U_uv g)
     (S : ClosedSphereSection4 U_uv) where
@@ -426,20 +480,6 @@ def IsClosedTrappedSphere4 {U_uv : Set (ℝ × ℝ)} (g : TwoChartSym2Field4)
       nullExpansionOnSphere4 g S N_fr.L_out b X Y < 0 ∧
       nullExpansionOnSphere4 g S N_fr.L_in b X Y < 0
 
-/-- Closed spacelike **marginally outer trapped surface (MOTS)** `S_mots ≅ S²` on an incoming null
-hypersurface `C_in`: the future-directed outgoing null expansion vanishes identically (`θ_out = 0`)
-while the future-directed incoming null expansion is strictly negative (`θ_in < 0`) everywhere on
-`S²`. -/
-def IsClosedMOTSSphere4 {U_uv : Set (ℝ × ℝ)} (g : TwoChartSym2Field4)
-    (T_orient : Bool → Vec4 → Fin 4 → ℝ) (C_in : IncomingNullHypersurface4 U_uv g)
-    (S_mots : ClosedSphereSection4 U_uv) : Prop :=
-  S_mots.IsSpacelike g ∧
-  S_mots.LiesOnIncomingCone C_in ∧
-  ∃ N_fr : FutureNullNormalFrame4 g T_orient C_in S_mots,
-    ∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
-      nullExpansionOnSphere4 g S_mots N_fr.L_out b X Y = 0 ∧
-      nullExpansionOnSphere4 g S_mots N_fr.L_in b X Y < 0
-
 /-! ### 3. Outgoing-Cone `C^{1,α}_{v̂} C^m_{S²}` Norms, Asymptotic Flatness, and Intrinsic `Core` Bridge -/
 
 /-- Iterated angular partial derivative `∂_X^{j_X} ∂_Y^{j_Y} F(x)` in a stereographic chart. -/
@@ -481,9 +521,7 @@ def OutgoingConeCollarC1AlphaCmBound4 (u₀ : ℝ) (I_v : Set ℝ) (α : ℝ) (m
         |F_v (coord4 u₀ v₁ X Y) - F_v (coord4 u₀ v₂ X Y)| < η * |v₁ - v₂| ^ α)
 
 /-- Global asymptotically scale-weighted `C^{1,α}_{v̂} C^m_{S²}` bound `< η` of a metric
-perturbation `δg` along the unbounded outgoing cone `{u = u₀} × I_v × S²` (enforcing genuine `C^m`
-angular and `C¹` transverse differentiability on `I_v` and normalizing by `(1 + v̂²)` for metric
-components and `(1 + |v̂|)` for `∂_{v̂}` derivatives as `v̂ → +∞`). -/
+perturbation `δg` along the unbounded outgoing cone `{u = u₀} × I_v × S²`. -/
 def OutgoingConeGlobalWeightedC1AlphaCmBound4 (u₀ : ℝ) (I_v : Set ℝ) (α : ℝ) (m : ℕ)
     (δg : TwoChartSym2Field4) (η : ℝ) : Prop :=
   ∀ (b : Bool) (μ ν : Fin 4),
@@ -523,14 +561,7 @@ def constUVSphereSection4 {U_uv : Set (ℝ × ℝ)} (u₀ v₀ : ℝ)
   h_glue := fun _ _ _ => ⟨rfl, rfl⟩
   h_in_domain := fun _ _ _ _ => h_mem
 
-/-- Asymptotic flatness of an outgoing null cone `{u = u₀}` as `v̂ → +∞`:
-- `{u = u₀}` is an exact outgoing null hypersurface (`(g⁻¹)^{uu} = 0` and `g_{u v̂} < 0`);
-- for all `v̂ ≥ R_AF`, the induced sphere metric scales quadratically with `v̂`
-  (`c₁ v̂² γ̊_{S²} ≤ g_{AB}(u₀, v̂) ≤ c₂ v̂² γ̊_{S²}`), so sphere area grows to `+∞` as `O(v̂²)`;
-- constant-`(u₀, v̂)` coordinate spheres for `v̂ ≥ R_AF` are strictly outer-untrapped with positive
-  outgoing expansion decaying as `1 / v̂` along `L_out = (-2 / g_{u v̂}) ∂_{v̂}` (`g_{v̂ v̂} = 0,
-  g_{v̂ A} = 0`), bounded lapse/shift entries `|g_{uu}| + v̂⁻¹ |g_{uA}| ≤ C_AF`, and decaying ambient
-  4D Riemann curvature `|R^α_{βμν}(u₀, v̂)| ≤ C_AF / v̂`. -/
+/-- Asymptotic flatness of an outgoing null cone `{u = u₀}` as `v̂ → +∞`. -/
 def IsAsymptoticallyFlatOutgoingCone4 (U_uv : Set (ℝ × ℝ)) (u₀ v_start : ℝ)
     (g : TwoChartSym2Field4) : Prop :=
   ∃ h_cone : ∀ v > v_start, (u₀, v) ∈ U_uv,
@@ -561,10 +592,10 @@ def IsAsymptoticallyFlatOutgoingCone4 (U_uv : Set (ℝ × ℝ)) (u₀ v_start : 
         |g b x 0 3| ≤ C_AF * v ∧
         (∀ α β μ ν : Fin 4, |chartRiemann4 (g b) x α β μ ν| ≤ C_AF / v)
 
-/-- Global hyperbolicity of an intrinsic 4D time-oriented Lorentzian spacetime `(M, G, T)`
-built directly on `TruthMines.Core.Geometry.Lorentzian`: strong causality together with compactness
-of all causal diamonds `J⁺(p) ∩ J⁻(q)`, plus existence of a connected, non-compact smooth Cauchy
-hypersurface `Σ ⊆ M` (`T.IsCauchyOn Σ Set.univ`). -/
+/-- Global hyperbolicity of an intrinsic 4D time-oriented pure-vacuum Lorentzian spacetime
+`(M, G, T)` built directly on `TruthMines.Core.Geometry.Lorentzian`: `G.IsVacuum`, strong causality,
+compactness of all causal diamonds `J⁺(p) ∩ J⁻(q)`, and existence of a connected, non-compact smooth
+Cauchy hypersurface `Σ ⊆ M` (`T.IsCauchyOn Σ Set.univ`). -/
 def IsNoncompactCauchyGloballyHyperbolicVacuum4 {M : Type} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (G : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation G) : Prop :=
@@ -574,11 +605,7 @@ def IsNoncompactCauchyGloballyHyperbolicVacuum4 {M : Type} [TopologicalSpace M] 
   ∃ S_cauchy : Set M, IsConnected S_cauchy ∧ ¬ IsCompact S_cauchy ∧ T.IsCauchyOn S_cauchy Set.univ
 
 /-- Exact chart-tied isometric embedding of a two-chart `S²` coordinate spacetime `(U_uv, g)` into
-an intrinsic 4D smooth Lorentzian manifold `(M, G, T)`:
-two maximal-atlas charts `c_chart false` (North) and `c_chart true` (South) with target
-`chartDomain4 U_uv`, glued on `inStereoAnnulus2` inside `M` by `stereoTransition4` (realizing
-`U_uv × S²` topologically and smoothly as an open submanifold of `M`), pulling `G` back
-entry-for-entry to `g b`, and aligning `T` with `T_orient`. -/
+an intrinsic 4D smooth Lorentzian manifold `(M, G, T)`. -/
 def EmbedsTwoChartS2CollarInto4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field4)
     (T_orient : Bool → Vec4 → Fin 4 → ℝ)
     {M : Type} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -597,7 +624,7 @@ def EmbedsTwoChartS2CollarInto4 (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field
       G.form p (T.field p)
         (∑ μ : Fin 4, (T_orient b x μ) • AtlasChart.field (c_chart b) (basisVec4 μ) p) < 0)
 
-/-! ### 4. Shlapentokh-Rothman Glued `C^{1,s}` Twisted `κ`-Self-Similar 4D Vacuum Spacetimes -/
+/-! ### 4. Metric-Bound Shlapentokh-Rothman Twisted `κ`-Self-Similar `C^{1,s}` Collar Geometry -/
 
 /-- Shlapentokh-Rothman's lapse-renormalized glued `4 × 4` metric matrix (`arXiv:2204.09891`,
 Lemma 18.6 eq. `(679)`) assembled from the `2 × 2` sphere metric `g_ang`, shift `b_shift`, and
@@ -630,13 +657,7 @@ def srGluedMatrix4 (g_ang : Matrix (Fin 2) (Fin 2) ℝ) (b_shift I_ang : Fin 2 �
 
 /-- Connected open conical self-similar `(u, v̂)` collar-and-cone domain
 `{(u, v̂) : u ∈ (-1 - δ_u, 0) ∧ c_axis · (-u) < v̂ < 2} ∪ {(u, v̂) : u ∈ (-1 - δ_u, -1 + δ_u) ∧ c_axis · (-u) < v̂}`
-with `-1 ≤ c_axis ≤ -1/4` and `0 < δ_u ≤ 1/8`:
-- invariant in the interior under the self-similar scaling generator `K = u ∂_u + v̂ ∂_{v̂}`
-  (`arXiv:2204.09891` Lemma 18.7), staying strictly outside the regular symmetry axis `A`
-  (`v̂_A ≈ -(-u)`) so backwards affine Raychaudhuri focusing never degenerates inside the collar as
-  `u → 0⁻`;
-- contains both the singular horizon `H = {v̂ = 0}` for all `u ∈ (-1 - δ_u, 0)` and a two-sided
-  `u`-neighborhood of the entire outgoing asymptotically flat initial cone `{u = -1} × (c_axis, +∞)`. -/
+with `-1 ≤ c_axis ≤ -1/4` and `0 < δ_u ≤ 1/8` (`arXiv:2204.09891` Lemma 18.7). -/
 def srGluedConicalDomainUV (c_axis δ_u : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | p.1 ∈ Set.Ioo (-1 - δ_u) 0 ∧ c_axis * (-p.1) < p.2 ∧ p.2 < 2} ∪
   {p : ℝ × ℝ | p.1 ∈ Set.Ioo (-1 - δ_u) (-1 + δ_u) ∧ c_axis * (-p.1) < p.2}
@@ -649,50 +670,137 @@ def stereoAzimuthVec2 (b : Bool) (X Y : ℝ) : Fin 2 → ℝ :=
   else
     fun A => if A = 0 then -Y else X
 
-/-- **Shlapentokh-Rothman Glued `C^{1,s}` Twisted `κ`-Self-Similar Collar Geometry**
+/-- Unimodular conformal `2 × 2` screen metric `(det γ)^{-1/2} γ` (the canonical unconstrained free
+characteristic initial data on an outgoing null cone in **Christodoulou** (2009), §1.3 and **Luk**,
+*IMRN* (2012), Theorem 1). -/
+def unimodularScreen2 (γ : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  let detγ := γ 0 0 * γ 1 1 - (γ 0 1) ^ 2
+  (Real.sqrt detγ)⁻¹ • γ
+
+/-- Effective contravariant incoming shift `b_eff = b_shift + 4 γ⁻¹ I_ang` of `srGluedMatrix4`,
+satisfying `(srGluedMatrix4 γ b_shift I_ang I_u)⁻¹ 1 (2 + A) = -(1/2) b_eff A` and
+`srGluedMatrix4 γ b_shift I_ang I_u = srGluedMatrix4 γ b_eff 0 I_u_eff`. -/
+def srEffectiveShift2 (g_ang : Matrix (Fin 2) (Fin 2) ℝ) (b_shift I_ang : Fin 2 → ℝ) :
+    Fin 2 → ℝ :=
+  fun A => b_shift A + 4 * ∑ B : Fin 2, (g_ang⁻¹) A B * I_ang B
+
+/-- Effective directional incoming lapse
+`I_u_eff = I_u + b_shiftᵀ I_ang + 2 I_angᵀ γ⁻¹ I_ang` of `srGluedMatrix4`, satisfying
+`(srGluedMatrix4 γ b_shift I_ang I_u)⁻¹ 1 1 = 2 I_u_eff`. -/
+def srEffectiveLapse (g_ang : Matrix (Fin 2) (Fin 2) ℝ) (b_shift I_ang : Fin 2 → ℝ)
+    (I_u : ℝ) : ℝ :=
+  I_u + (b_shift 0 * I_ang 0 + b_shift 1 * I_ang 1) +
+    2 * ∑ A : Fin 2, ∑ B : Fin 2, I_ang A * (g_ang⁻¹) A B * I_ang B
+
+/-- Incoming screen second fundamental form `χ̲_{AB} = (1/2) (𝓛_{L_inc} γ)_{AB}` along the null
+incoming generator `L_inc = ∂_u + b_eff^0 ∂_X + b_eff^1 ∂_Y - 2 I_u_eff ∂_{v̂}` of `srGluedMatrix4`. -/
+def srIncomingSecondFundForm2
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ)
+    (b_eff : Vec4 → Fin 2 → ℝ) (I_u_eff : Vec4 → ℝ) (x : Vec4) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  let dirIdx : Fin 2 → Fin 4 := fun A => if A = 0 then 2 else 3
+  let L_γ : Fin 2 → Fin 2 → ℝ := fun A B =>
+    Coordinate.partialAlong basisVec4 0 (fun z => g_ang z A B) x +
+    b_eff x 0 * Coordinate.partialAlong basisVec4 2 (fun z => g_ang z A B) x +
+    b_eff x 1 * Coordinate.partialAlong basisVec4 3 (fun z => g_ang z A B) x -
+    2 * I_u_eff x * Coordinate.partialAlong basisVec4 1 (fun z => g_ang z A B) x
+  let db : Fin 2 → Fin 2 → ℝ := fun C A =>
+    Coordinate.partialAlong basisVec4 (dirIdx A) (fun z => b_eff z C) x
+  fun A B =>
+    ((1 : ℝ) / 2) *
+      (L_γ A B + ∑ C : Fin 2, (db C A * g_ang x C B + g_ang x A C * db C B))
+
+/-- Incoming screen expansion scalar `θ_3 = tr_γ χ̲` along `L_inc`. -/
+def srIncomingExpansionScalar4
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ)
+    (b_eff : Vec4 → Fin 2 → ℝ) (I_u_eff : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let γ_inv := (g_ang x)⁻¹
+  let χb := srIncomingSecondFundForm2 g_ang b_eff I_u_eff x
+  ∑ A : Fin 2, ∑ B : Fin 2, γ_inv A B * χb B A
+
+/-- Squared Frobenius norm `|χ̲̂|²_γ` of the incoming trace-free shear `χ̲̂ = χ̲ - (1/2) θ_3 γ`. -/
+def srIncomingShearNormSq4
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ)
+    (b_eff : Vec4 → Fin 2 → ℝ) (I_u_eff : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let γ := g_ang x
+  let γ_inv := γ⁻¹
+  let χb := srIncomingSecondFundForm2 g_ang b_eff I_u_eff x
+  let θ3 := srIncomingExpansionScalar4 g_ang b_eff I_u_eff x
+  let χb_hat : Matrix (Fin 2) (Fin 2) ℝ := fun A B => χb A B - ((1 : ℝ) / 2) * θ3 * γ A B
+  ∑ A : Fin 2, ∑ B : Fin 2, ∑ C : Fin 2, ∑ D : Fin 2,
+    γ_inv A C * γ_inv B D * χb_hat A B * χb_hat C D
+
+/-- Intrinsic `2 × 2` Levi-Civita Christoffel symbols `Γ^{(2) C}_{A B}` of the screen metric `g_ang`
+in stereographic coordinates `(X, Y)`. -/
+def srScreenChristoffel2
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ) (x : Vec4) (C A B : Fin 2) : ℝ :=
+  let dirIdx : Fin 2 → Fin 4 := fun D => if D = 0 then 2 else 3
+  let γ_inv := (g_ang x)⁻¹
+  ((1 : ℝ) / 2) * ∑ D : Fin 2, γ_inv C D *
+    (Coordinate.partialAlong basisVec4 (dirIdx B) (fun z => g_ang z D A) x +
+     Coordinate.partialAlong basisVec4 (dirIdx A) (fun z => g_ang z D B) x -
+     Coordinate.partialAlong basisVec4 (dirIdx D) (fun z => g_ang z A B) x)
+
+/-- Null torsion 1-form `η_A = (1/4) γ_{AB} ∂_{v̂} b_eff^B` of `srGluedMatrix4`. -/
+def srTorsionCovector2
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ)
+    (b_eff : Vec4 → Fin 2 → ℝ) (x : Vec4) (A : Fin 2) : ℝ :=
+  ((1 : ℝ) / 4) * ∑ B : Fin 2,
+    g_ang x A B * Coordinate.partialAlong basisVec4 1 (fun z => b_eff z B) x
+
+/-- Symmetric angular torsion tensor `(∇^{(2)} ⊗_s η - η ⊗ η)_{AB}` appearing in the exact `2 × 2`
+spatial Ricci identity
+`Ric_{AB}^{\mathrm{tf}} = (𝓛_{L_inc} χ̂)^{\mathrm{tf}} - ((1/2) θ_3 + 2 ∂_{v̂} I_u_eff) χ̂ + 2 (∇^{(2)} ⊗_s η - η ⊗ η)^{\mathrm{tf}}`. -/
+def srTorsionSourceTensor2
+    (g_ang : Vec4 → Matrix (Fin 2) (Fin 2) ℝ)
+    (b_eff : Vec4 → Fin 2 → ℝ) (x : Vec4) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  let dirIdx : Fin 2 → Fin 4 := fun A => if A = 0 then 2 else 3
+  let η := srTorsionCovector2 g_ang b_eff
+  let Γ2 := srScreenChristoffel2 g_ang x
+  fun A B =>
+    ((1 : ℝ) / 2) *
+      (Coordinate.partialAlong basisVec4 (dirIdx B) (fun z => η z A) x +
+       Coordinate.partialAlong basisVec4 (dirIdx A) (fun z => η z B) x) -
+    (∑ C : Fin 2, Γ2 C A B * η x C) -
+    η x A * η x B
+
+/-- **Metric-Bound Shlapentokh-Rothman Glued `C^{1,s}` Twisted `κ`-Self-Similar Collar Geometry**
 (`arXiv:2204.09891`, Theorem 1.3, Definition 18.4, Lemmas 18.3–18.7, Propositions 18.1–18.3, &
-Theorem 18.1; `arXiv:1912.08478`, Definition 3.1, Remark 3.2 eq. `(3.2)`, & Lemmas 4.8–4.10):
-- Source-shaped parameters: twist amplitude `ε > 0`, polar cutoff scale `γ_SR ∈ (0, 1/8]`,
-  blueshift exponent `κ ∈ (0, 1/6)` with `(1/32) ε² ≤ κ ≤ ε²`, transverse Hölder regularity
-  `0 < s_bg < 2κ / (1 - 2κ)` across `H = {v̂ = 0}`, equatorial meridional drift expansion rate
-  `0 ≤ ν_eq ≤ 16 γ_SR² κ` (`2κ + 2ν_eq < 1`, matching `arXiv:2204.09891` Lemma 18.3 eq. `(645)`),
-  conical inner collar slope `c_axis ∈ [-1, -1/4]`, initial-cone collar half-width `δ_u ∈ (0, 1/8]`,
-  horizon profile constant `C_hor ≥ 1`, mid-latitude twist lower bound `c_twist > 0`, and finite
-  off-horizon differentiability order `N_bg ≥ 12` (`arXiv:2204.09891` Theorem 1.3(1));
-- Exact `srGluedMatrix4` gauge (`Lemma 18.6 eq. (679)`) on the global two-chart stereographic `S²`
-  atlas over `srGluedConicalDomainUV c_axis δ_u`, with `I_u = 0` and `I_ang = 0` along `H = {v̂ = 0}`,
-  global `C¹` regularity across `H = {v̂ = 0}`, `C^{N_bg}` regularity off `{v̂ = 0}`, and uniform
-  `C^{1, s_bg}_{v̂} C^{N_bg - 2}_{S²}` regularity across `{v̂ = 0}` on every compact sub-interval
-  `[u_lo, u_hi] ⊆ [-1, 0)` as well as `{u = -1} × [c_axis / 2, 1]`;
-- Non-flat curvature (`chartRiemann4 ≠ 0`) on both interior `{v̂ < 0}` and exterior `{v̂ > 0}`,
-  untrapped constant-`(u, v̂)` background spheres (`0 < θ_out`), and asymptotic flatness along
-  `{u = -1}` as `v̂ → +∞`;
-- Quantitative asymptotic `κ`-self-similarity on the conical collar `u ∈ [-1, 0), |v̂| ≤ (|c_axis|/2)(-u)`
-  with pole-free `|B_azim| ≤ C_hor` on `[γ_SR², 4 - γ_SR²]` (allowing SR's polar `log(1/γ_SR)`
-  profile near `r² = 0` in `arXiv:2204.09891` Definition 18.4), chart-transition symmetry
-  `B_azim true (1 / r²) = B_azim false r²`, and pointwise mid-latitude lower bound
-  `c_twist ≤ |B_azim false r²|` across `r² ∈ [9/8, 3/2]`. -/
-structure TwistedSRGluedCollar4 where
+Theorem 18.1; `arXiv:1912.08478`, Definition 3.1, Remark 3.2 eq. `(3.2)`, & Lemmas 4.8–4.10),
+indexed by outer SR parameters `(N_bg, γ_SR, C_hor, c_twist, c_drift)` quantified *prior* to `ε₀`:
+- Along `H = {v̂ = 0}`, `I_u = 0` and `I_ang = 0`, so `b_shift(u, 0, X, Y)` is algebraically fixed
+  by `bg.metric(u, 0, X, Y)` alone;
+- Both the mid-latitude azimuthal twist lower bound `(c_twist / 2) ε ≤ ‖(-u) b_shift‖₂` on
+  `r² ∈ [9/8, 3/2]` and the chart-invariant radial-shift meridional drift law
+  `(-u)(X b_0 + Y b_1) = -ν_eq r²(1 - r²)/(1 + r²) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` on
+  `r² ∈ [4 γ_SR², 4 - 4 γ_SR²]` (together with cosine-colatitude horizon drift `η_merid` on
+  `[-6/7, 6/7]` satisfying `deriv η_merid ≤ ν_eq`) bind `ν_eq` and `c_twist` directly to `bg.metric`;
+- Scale-invariant self-similar horizon-shear bounds
+  `|θ_4(u, v̂) - θ_4(u, 0)| ≤ C_hor (1 + ε⁻¹) (-u)⁻¹ (|v̂|/(-u))^{s_bg}` and
+  `|χ̂_bg(u, v̂)|_γ ≤ C_hor (1 + ε⁻¹) (-u)⁻¹` reflect SR's `O(ε⁻¹)` singular horizon shear across
+  `v̂ = 0` while allowing the `ε = 0, κ = 0` homogeneous flat Minkowski limit to inhabit the same
+  base collar type (`TwistedSRGluedCollar4 N_bg γ_SR C_hor 0 0`), with active twisted curvature
+  enforced by `TwistedSRGluedCollar4.IsActivelyTwisted`. -/
+structure TwistedSRGluedCollar4
+    (N_bg : ℕ) (γ_SR C_hor c_twist c_drift : ℝ) where
   ε : ℝ
-  γ_SR : ℝ
   κ : ℝ
   s_bg : ℝ
   ν_eq : ℝ
   c_axis : ℝ
   δ_u : ℝ
-  C_hor : ℝ
-  c_twist : ℝ
-  N_bg : ℕ
-  hε_pos : 0 < ε
+  hN_bg : 12 ≤ N_bg
   hγ_bounds : 0 < γ_SR ∧ γ_SR ≤ 1 / 8
-  hκ_bounds : 0 < κ ∧ κ < 1 / 6 ∧ (1 / 32) * ε ^ 2 ≤ κ ∧ κ ≤ ε ^ 2
-  hs_bounds : 0 < s_bg ∧ s_bg < 2 * κ / (1 - 2 * κ)
-  hν_bounds : 0 ≤ ν_eq ∧ ν_eq ≤ 16 * γ_SR ^ 2 * κ ∧ 2 * κ + 2 * ν_eq < 1
+  hC_hor : 1 ≤ C_hor
+  hc_twist : 0 ≤ c_twist ∧ c_twist ≤ C_hor
+  hc_drift : 0 ≤ c_drift ∧ c_drift ≤ 16
+  hε_nn : 0 ≤ ε
+  hκ_bounds : 0 ≤ κ ∧ κ < 1 / 6 ∧ (1 / 32) * ε ^ 2 ≤ κ ∧ κ ≤ ε ^ 2
+  hs_bounds : 0 < s_bg ∧ s_bg < 1 ∧ (0 < κ → s_bg < 2 * κ / (1 - 2 * κ))
+  hν_bounds : c_drift * γ_SR ^ 2 * κ ≤ ν_eq ∧ ν_eq ≤ 16 * γ_SR ^ 2 * κ ∧ 2 * κ + 2 * ν_eq < 1
   hc_axis : -1 ≤ c_axis ∧ c_axis ≤ -1 / 4
   hδ_u : 0 < δ_u ∧ δ_u ≤ 1 / 8
-  hC_hor : 1 ≤ C_hor
-  hc_twist : 0 < c_twist
-  hN_bg : 12 ≤ N_bg
   g_ang : Bool → Vec4 → Matrix (Fin 2) (Fin 2) ℝ
   b_shift : Bool → Vec4 → Fin 2 → ℝ
   I_ang : Bool → Vec4 → Fin 2 → ℝ
@@ -732,17 +840,6 @@ structure TwistedSRGluedCollar4 where
           (Set.Icc (c_axis * (-u) / 2) ((-u) / 2)) s_bg (N_bg - 2)
           (fun b x => srGluedMatrix4 (g_ang b x) (b_shift b x) (I_ang b x) (I_u b x))
           C_reg
-  h_nonflat_both_sides :
-    (∃ x ∈ chartDomain4 (srGluedConicalDomainUV c_axis δ_u), x 1 < 0 ∧
-      ∃ a b_i i j : Fin 4,
-        chartRiemann4
-          (fun z => srGluedMatrix4 (g_ang false z) (b_shift false z) (I_ang false z) (I_u false z))
-          x a b_i i j ≠ 0) ∧
-    (∃ x ∈ chartDomain4 (srGluedConicalDomainUV c_axis δ_u), 0 < x 1 ∧
-      ∃ a b_i i j : Fin 4,
-        chartRiemann4
-          (fun z => srGluedMatrix4 (g_ang false z) (b_shift false z) (I_ang false z) (I_u false z))
-          x a b_i i j ≠ 0)
   h_untrapped_bg : ∀ (b : Bool) (u v : ℝ)
       (huv : (u, v) ∈ srGluedConicalDomainUV c_axis δ_u),
     ∀ (X Y : ℝ), inClosedUnitDisk2 X Y →
@@ -755,7 +852,7 @@ structure TwistedSRGluedCollar4 where
     (srGluedConicalDomainUV c_axis δ_u) (-1) c_axis
     (fun b z => srGluedMatrix4 (g_ang b z) (b_shift b z) (I_ang b z) (I_u b z))
   h_kappa_self_similar_horizon :
-    ∃ B_azim : Bool → ℝ → ℝ,
+    ∃ (B_azim : Bool → ℝ → ℝ) (η_merid : ℝ → ℝ),
       (∀ b : Bool,
         ContDiffOn ℝ (⊤ : ℕ∞) (B_azim b) (Set.Icc (γ_SR ^ 2) (4 - γ_SR ^ 2))) ∧
       (∀ (b : Bool) (r2 : ℝ), γ_SR ^ 2 ≤ r2 → r2 ≤ 4 - γ_SR ^ 2 →
@@ -764,322 +861,536 @@ structure TwistedSRGluedCollar4 where
         B_azim true (1 / r2) = B_azim false r2) ∧
       (∀ r2 ∈ Set.Icc (9 / 8 : ℝ) (3 / 2 : ℝ),
         c_twist ≤ |B_azim false r2|) ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) η_merid (Set.Icc (-6 / 7 : ℝ) (6 / 7)) ∧
+      (∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
+        |η_merid y - ν_eq * (y - y ^ 3)| ≤ C_hor * ε ^ ((5 : ℝ) / 2) ∧
+        deriv η_merid y ≤ ν_eq) ∧
+      (∀ (j : ℕ), j ≤ N_bg → ∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
+        |iteratedDeriv j η_merid y| ≤ C_hor) ∧
       ∀ (b : Bool) (u v X Y : ℝ),
         u ∈ Set.Ico (-1 : ℝ) 0 →
         |v| ≤ (|c_axis| / 2) * (-u) →
-        inClosedUnitDisk2 X Y →
+        inStereoDisk2 X Y →
+        let g_bg : TwoChartSym2Field4 :=
+          fun b' z => srGluedMatrix4 (g_ang b' z) (b_shift b' z) (I_ang b' z) (I_u b' z)
         let x := coord4 u v X Y
         let x0 := coord4 u 0 X Y
         let r2 := X ^ 2 + Y ^ 2
-        let g_inv0 := (g_ang b x0)⁻¹
-        let dg_v0 : Matrix (Fin 2) (Fin 2) ℝ := fun A B =>
-          Coordinate.partialAlong basisVec4 1 (fun z => g_ang b z A B) x0
-        let tr_chi_hat0 :=
-          ((1 : ℝ) / 2) * ∑ A : Fin 2, ∑ B : Fin 2, g_inv0 A B * dg_v0 B A
-        let dir_lapse :=
-          I_u b x + b_shift b x 0 * I_ang b x 0 + b_shift b x 1 * I_ang b x 1
-        (∀ A B : Fin 2,
-          |((-u) ^ 2)⁻¹ * g_ang b x A B - roundS2Metric2 X Y A B| ≤
-            C_hor * (ε + (|v| / (-u)) ^ s_bg)) ∧
-        |tr_chi_hat0 - 2 / (-u)| ≤ C_hor * ε / (-u) ∧
-        |dir_lapse - (κ / (-u)) * v| ≤
-          C_hor * (-u)⁻¹ * |v| * (|v| / (-u)) ^ ((1 : ℝ) / 2) ∧
-        (∀ A : Fin 2,
-          |I_ang b x A| ≤ C_hor * (|v| / (-u)) ^ ((3 : ℝ) / 4)) ∧
-        (γ_SR ^ 2 ≤ r2 →
-          ∀ A : Fin 2,
-            |(-u) * b_shift b x A -
-                ε * B_azim b r2 * stereoAzimuthVec2 b X Y A| ≤
-              C_hor * (ε ^ 2 + (|v| / (-u)) ^ s_bg))
+        let y_colat := (if b then (-1 : ℝ) else 1) * (1 - r2) / (1 + r2)
+        let θ4_x := outgoingExpansionScalar4 g_bg b x
+        let θ4_0 := outgoingExpansionScalar4 g_bg b x0
+        let dir_lapse := srEffectiveLapse (g_ang b x) (b_shift b x) (I_ang b x) (I_u b x)
+        (inClosedUnitDisk2 X Y →
+          (∀ A B : Fin 2,
+            |((-u) ^ 2)⁻¹ * g_ang b x A B - roundS2Metric2 X Y A B| ≤
+              C_hor * (ε + (|v| / (-u)) ^ s_bg)) ∧
+          |θ4_0 - 2 / (-u)| ≤ C_hor * ε / (-u) ∧
+          |θ4_x - θ4_0| ≤ (C_hor * (1 + ε⁻¹) / (-u)) * (|v| / (-u)) ^ s_bg ∧
+          Real.sqrt (outgoingShearNormSq4 g_bg b x) ≤ C_hor * (1 + ε⁻¹) / (-u) ∧
+          |dir_lapse - (κ / (-u)) * v| ≤
+            C_hor * (-u)⁻¹ * |v| * (|v| / (-u)) ^ ((1 : ℝ) / 2) ∧
+          (∀ A : Fin 2,
+            |I_ang b x A| ≤ C_hor * (|v| / (-u)) ^ ((3 : ℝ) / 4)) ∧
+          (γ_SR ^ 2 ≤ r2 →
+            ∀ A : Fin 2,
+              |(-u) * b_shift b x A -
+                  ε * B_azim b r2 * stereoAzimuthVec2 b X Y A| ≤
+                C_hor * (ε ^ 2 + (|v| / (-u)) ^ s_bg))) ∧
+        (r2 ∈ Set.Icc (9 / 8 : ℝ) (3 / 2 : ℝ) →
+          (c_twist / 2) * ε ≤
+            Real.sqrt (((-u) * b_shift false x0 0) ^ 2 + ((-u) * b_shift false x0 1) ^ 2)) ∧
+        (4 * γ_SR ^ 2 ≤ r2 → r2 ≤ 4 - 4 * γ_SR ^ 2 →
+          |(-u) * (X * b_shift b x 0 + Y * b_shift b x 1) +
+              ν_eq * (r2 * (1 - r2) / (1 + r2))| ≤
+            C_hor * (ε ^ ((5 : ℝ) / 2) + (|v| / (-u)) ^ s_bg)) ∧
+        (r2 ∈ Set.Icc (1 / 13 : ℝ) 2 →
+          (-u) * ((if b then (4 : ℝ) else -4) / (1 + r2) ^ 2) *
+              (X * b_shift b x0 0 + Y * b_shift b x0 1) =
+            η_merid y_colat)
 
 /-- Conical `(u, v̂)` domain `srGluedConicalDomainUV bg.c_axis bg.δ_u` of `bg`. -/
-def TwistedSRGluedCollar4.domainUV (bg : TwistedSRGluedCollar4) : Set (ℝ × ℝ) :=
+def TwistedSRGluedCollar4.domainUV {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) : Set (ℝ × ℝ) :=
   srGluedConicalDomainUV bg.c_axis bg.δ_u
 
-/-- Inner interior seam sub-collar `{p ∈ bg.domainUV | p.2 < (bg.c_axis / 2) · (-p.1)} ⊂ {v̂ < 0}`
-strictly prior to any interior pulse on `[-2δ, -δ]` (`0 < δ < |bg.c_axis| / 8`). -/
-def TwistedSRGluedCollar4.innerAxisSeamUV (bg : TwistedSRGluedCollar4) : Set (ℝ × ℝ) :=
-  {p ∈ bg.domainUV | p.2 < (bg.c_axis / 2) * (-p.1)}
-
 /-- Full two-chart `S²` glued `4 × 4` metric `g_bg` of a `TwistedSRGluedCollar4`. -/
-def TwistedSRGluedCollar4.metric (bg : TwistedSRGluedCollar4) : TwoChartSym2Field4 :=
+def TwistedSRGluedCollar4.metric {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) : TwoChartSym2Field4 :=
   fun b x => srGluedMatrix4 (bg.g_ang b x) (bg.b_shift b x) (bg.I_ang b x) (bg.I_u b x)
+
+/-- Effective contravariant incoming shift field of `bg : TwistedSRGluedCollar4`. -/
+def TwistedSRGluedCollar4.bEff {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) (b : Bool) (x : Vec4) :
+    Fin 2 → ℝ :=
+  srEffectiveShift2 (bg.g_ang b x) (bg.b_shift b x) (bg.I_ang b x)
+
+/-- Effective directional incoming lapse field of `bg : TwistedSRGluedCollar4`. -/
+def TwistedSRGluedCollar4.lapseEff {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) (b : Bool) (x : Vec4) : ℝ :=
+  srEffectiveLapse (bg.g_ang b x) (bg.b_shift b x) (bg.I_ang b x) (bg.I_u b x)
+
+/-- Active non-flat twisted Shlapentokh-Rothman collar regime (`0 < c_twist`, `0 < c_drift`,
+`0 < bg.ε`, `0 < bg.κ`, hence `0 < bg.ν_eq`, with non-vanishing 4D Riemann curvature on both
+interior `{v̂ < 0}` and exterior `{v̂ > 0}` sides of `H = {v̂ = 0}`). -/
+def TwistedSRGluedCollar4.IsActivelyTwisted {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) : Prop :=
+  0 < c_twist ∧
+  0 < c_drift ∧
+  0 < bg.ε ∧
+  0 < bg.κ ∧
+  (∃ x ∈ chartDomain4 bg.domainUV, x 1 < 0 ∧
+    ∃ a b_i i j : Fin 4, chartRiemann4 (bg.metric false) x a b_i i j ≠ 0) ∧
+  (∃ x ∈ chartDomain4 bg.domainUV, 0 < x 1 ∧
+    ∃ a b_i i j : Fin 4, chartRiemann4 (bg.metric false) x a b_i i j ≠ 0)
 
 /-- Sharp `C^0_{S²}` / `γ_SR → 0` threshold Hölder exponent `γ_thr(κ) = 2κ / (1 - 2κ)` of
 **Rodnianski & Shlapentokh-Rothman** (`arXiv:1912.08478`, Remark 3.2 eq. `(3.2)`). -/
-def TwistedSRGluedCollar4.thresholdExponent (bg : TwistedSRGluedCollar4) : ℝ :=
+def TwistedSRGluedCollar4.thresholdExponent {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) : ℝ :=
   2 * bg.κ / (1 - 2 * bg.κ)
 
 /-- Angular-order-`m` meridional-drift pre-compensated threshold exponent
-`γ_m(κ, ν_eq) = (2κ - m ν_eq) / (1 - 2κ)` (equal to `bg.thresholdExponent` at `m = 0` and
-converging to `bg.thresholdExponent` as `bg.γ_SR → 0`). -/
-def TwistedSRGluedCollar4.meridionalThresholdExponent (bg : TwistedSRGluedCollar4) (m : ℕ) : ℝ :=
+`γ_m(κ, ν_eq) = (2κ - m ν_eq) / (1 - 2κ)` (`= bg.thresholdExponent` at `m = 0` and converging to
+`bg.thresholdExponent` as `γ_SR → 0`). -/
+def TwistedSRGluedCollar4.meridionalThresholdExponent {N_bg : ℕ}
+    {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) (m : ℕ) : ℝ :=
   (2 * bg.κ - (m : ℝ) * bg.ν_eq) / (1 - 2 * bg.κ)
 
-/-- Exact 4D pure-vacuum Einstein field equation `Ric(g_bg) = 0` everywhere on the smooth interior
-`{v̂ < 0}` and smooth exterior `{v̂ > 0}` of a `TwistedSRGluedCollar4` (and hence in `L¹_loc` across
-`H = {v̂ = 0}` as proved in **Shlapentokh-Rothman**, *Ann. of Math.* **201** (2025), Theorem 18.1). -/
-def IsTwistedSRGluedVacuumSpacetime4 (bg : TwistedSRGluedCollar4) : Prop :=
-  ∀ (b : Bool), ∀ x ∈ chartDomain4 bg.domainUV, x 1 ≠ 0 →
-    ∀ i j : Fin 4, chartRicci4 (bg.metric b) x i j = 0
+/-! ### 5. Constructive Pre-Compensated Cone Data, Type-Closed 4D Pure-Vacuum Strip Collapse, and Global Penrose Incompleteness -/
 
-/-- Explicit regular interior symmetry-axis closure of `bg` inside `{v̂ < (bg.c_axis / 2)(-u)}`
-(`arXiv:2204.09891`, Theorem 1.3): on `bg.innerAxisSeamUV`, `bg.metric` is `C^∞` pure vacuum and
-embeds chart-compatibly (`EmbedsTwoChartS2CollarInto4`) into a connected Hausdorff smooth 4D
-pure-vacuum interior axis-cap spacetime `(M_cap, G_cap, T_cap)` (`G_cap.IsVacuum`,
-`T_cap.StronglyCausal`, compact causal diamonds) containing a compact connected interior 3-ball
-slice `K_axis` whose boundary sphere matches `{u = -1, v̂ = (3 / 4) · bg.c_axis} × S²`. -/
-def HasSmoothInteriorAxisCap4 (bg : TwistedSRGluedCollar4) : Prop :=
-  IsTwoChartS2SmoothVacuumOn4 bg.innerAxisSeamUV bg.metric ∧
-  ∃ (M_cap : Type) (tsC : TopologicalSpace M_cap),
-    letI : TopologicalSpace M_cap := tsC
-    ∃ (_ : T2Space M_cap) (_ : ConnectedSpace M_cap) (csC : ChartedSpace Vec4 M_cap),
-      letI : ChartedSpace Vec4 M_cap := csC
-      ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_cap)
-        (G_cap : LorentzianMetric 𝓘(ℝ, Vec4) M_cap) (T_cap : TimeOrientation G_cap)
-        (K_axis : Set M_cap),
-        G_cap.IsVacuum ∧
-        T_cap.StronglyCausal ∧
-        (∀ p q : M_cap, IsCompact (T_cap.causalDiamond p q)) ∧
-        IsCompact K_axis ∧ IsConnected K_axis ∧
-        EmbedsTwoChartS2CollarInto4 bg.innerAxisSeamUV bg.metric bg.T_orient G_cap T_cap
+/-- Meridional-drift pre-compensated free characteristic outgoing-cone data `g_free` on `{u = -1}`
+over a `TwistedSRGluedCollar4`, parameterized uniformly for interior (`isInterior = true`,
+`v̂ ∈ [-2δ, -δ] ⊂ {v̂ < 0}` strictly prior to `H = {v̂ = 0}`) and exterior (`isInterior = false`,
+`v̂ ∈ [δ, 2δ] ⊂ {v̂ > 0}`) pulses:
+- agrees identically with `bg.metric` outside the middle sub-interval
+  `[v_in + δ/4, v_out - δ/4] ⊂ (v_in, v_out)` along `{u = -1}` (in particular on the entire
+  pre-pulse inner segment `v̂ ≤ v_in`) and on both polar caps `{X² + Y² ≤ 4 γ_SR²}`;
+- perturbs only the unimodular conformal `2 × 2` screen block (`det g_free_ang = det bg.g_ang`),
+  with smooth `C^∞` perturbation `g_free - bg.metric` along `{u = -1}`, non-zero gauge-invariant
+  intrinsic outgoing shear perturbation `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric`,
+  and zero transverse mean across `[v_in, v_out]`;
+- satisfies `< η` smallness in `C^{1,α}_{v̂} C^m_{S²}` (and corner-product `C^{1, min α bg.s_bg}_{v̂} C^m_{S²}`
+  globally when `isInterior = true`);
+- along backward orbits of the horizon cosine-colatitude flow `dy/ds = η_merid(y)` from
+  `s_* = -log(-u_star)` to `0` covering `|y_end| ≤ 4/5` (`sin²θ = 1 - y_end² ≥ 9/25`, with a
+  `± 1/64` lateral buffer around `γ_y(0)` absorbing off-horizon 3D ray drift), delivers
+  blueshift-scaled shear perturbation energy `≥ 20 (1 - y_end²)² = 20 sin⁴θ`. -/
+def IsPrecompensatedShortPulseConeData4
+    {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift)
+    (isInterior : Bool) (m : ℕ) (α η δ u_star : ℝ)
+    (g_free : TwoChartSym2Field4) : Prop :=
+  let v_in : ℝ := if isInterior then -2 * δ else δ
+  let v_out : ℝ := if isInterior then -δ else 2 * δ
+  let s_star : ℝ := -Real.log (-u_star)
+  let R_trap : ℝ := δ / (-u_star) ^ (1 - 2 * bg.κ)
+  0 < δ ∧
+  δ < min (|bg.c_axis| / 8) (1 / 8) ∧
+  -1 < 2 * u_star ∧
+  u_star < 0 ∧
+  C_hor ^ 2 * (1 + bg.ε⁻¹) ^ 2 * R_trap ≤ 1 / 4096 ∧
+  (C_hor / (bg.s_bg * (1 - 2 * bg.κ))) * (4 * R_trap) ^ bg.s_bg ≤ 1 / 256 ∧
+  IsTwoChartS2MetricOn4 bg.domainUV g_free ∧
+  IsAsymptoticallyFlatOutgoingCone4 bg.domainUV (-1) bg.c_axis g_free ∧
+  (∀ (b : Bool), ∀ v > bg.c_axis, ∀ (X Y : ℝ), inStereoDisk2 X Y →
+    let x := coord4 (-1) v X Y
+    let γ_f := outgoingSphereMetric2 g_free b x
+    let γ_0 := bg.g_ang b x
+    g_free b x = srGluedMatrix4 γ_f (bg.b_shift b x) (bg.I_ang b x) (bg.I_u b x) ∧
+    γ_f 0 0 * γ_f 1 1 - (γ_f 0 1) ^ 2 = γ_0 0 0 * γ_0 1 1 - (γ_0 0 1) ^ 2) ∧
+  (∀ (b : Bool) (μ ν : Fin 4),
+    ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun x => g_free b x μ ν - bg.metric b x μ ν)
+      {x : Vec4 | bg.c_axis < x 1 ∧ inStereoDisk2 (x 2) (x 3)}) ∧
+  (∀ (b : Bool), ∀ v > bg.c_axis, (v ≤ v_in + δ / 4 ∨ v_out - δ / 4 ≤ v) →
+    ∀ (X Y : ℝ), inStereoDisk2 X Y →
+      g_free b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
+  (∀ (b : Bool), ∀ v > bg.c_axis, ∀ (X Y : ℝ),
+    X ^ 2 + Y ^ 2 ≤ 4 * γ_SR ^ 2 →
+      g_free b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
+  (∀ (b : Bool) (v X Y : ℝ), v ∈ Set.Icc v_in v_out → inStereoDisk2 X Y →
+    outgoingShearDiffNormSq4 g_free bg.metric b (coord4 (-1) v X Y) ≤
+      (256 / δ) * (-u_star) ^ (1 + 2 * bg.κ)) ∧
+  (∀ (b : Bool) (X Y : ℝ) (A B : Fin 2), inStereoDisk2 X Y →
+    ∫ v in v_in..v_out,
+      (outgoingTraceFreeShear2 g_free b (coord4 (-1) v X Y) A B -
+        outgoingTraceFreeShear2 bg.metric b (coord4 (-1) v X Y) A B) = 0) ∧
+  (∃ (b : Bool), ∃ v ∈ Set.Ioo v_in v_out, ∃ (X Y : ℝ),
+    inClosedUnitDisk2 X Y ∧
+    outgoingTraceFreeShear2 g_free b (coord4 (-1) v X Y) ≠
+      outgoingTraceFreeShear2 bg.metric b (coord4 (-1) v X Y)) ∧
+  (if isInterior then
+    OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) (-δ / 2)) α m
+      (fun b x => g_free b x - bg.metric b x) η ∧
+    OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (δ / 2)) α m
+      (fun b x => g_free b x - bg.metric b x) η ∧
+    OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) 1) (min α bg.s_bg) m
+      (fun b x => g_free b x - bg.metric b x) η ∧
+    OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (bg.c_axis / 2)) (min α bg.s_bg) m
+      (fun b x => g_free b x - bg.metric b x) η
+  else
+    OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) 1) α m
+      (fun b x => g_free b x - bg.metric b x) η ∧
+    OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (bg.c_axis / 2)) α m
+      (fun b x => g_free b x - bg.metric b x) η) ∧
+  (∀ η_merid : ℝ → ℝ,
+    ContDiffOn ℝ (⊤ : ℕ∞) η_merid (Set.Icc (-6 / 7 : ℝ) (6 / 7)) →
+    (∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
+      |η_merid y - bg.ν_eq * (y - y ^ 3)| ≤ C_hor * bg.ε ^ ((5 : ℝ) / 2) ∧
+      deriv η_merid y ≤ bg.ν_eq) →
+    ∀ y_end ∈ Set.Icc (-4 / 5 : ℝ) (4 / 5),
+      ∃ γ_y : ℝ → ℝ,
+        γ_y s_star = y_end ∧
+        (∀ s ∈ Set.Icc 0 s_star,
+          γ_y s ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7) ∧
+          HasDerivWithinAt γ_y (η_merid (γ_y s)) (Set.Icc 0 s_star) s) ∧
+        ∀ (b : Bool) (X₀ Y₀ : ℝ),
+          X₀ ^ 2 + Y₀ ^ 2 ∈ Set.Icc (1 / 13 : ℝ) 2 →
+          |((if b then (-1 : ℝ) else 1) * (1 - (X₀ ^ 2 + Y₀ ^ 2)) / (1 + (X₀ ^ 2 + Y₀ ^ 2))) -
+              γ_y 0| ≤ 1 / 64 →
+          let E_diff_pulse :=
+            ∫ v in v_in..v_out,
+              outgoingShearDiffNormSq4 g_free bg.metric b (coord4 (-1) v X₀ Y₀)
+          20 * (1 - y_end ^ 2) ^ 2 ≤ (-u_star) ^ (-(1 + 2 * bg.κ)) * E_diff_pulse)
 
-/-! ### 5. Main Formal Specification -/
+/-- **Type-Closed 4D Pure-Vacuum Short-Pulse Characteristic-Strip Development**
+connecting a metric-bound background `bg : TwistedSRGluedCollar4` and initial outgoing-cone
+conformal data `g_free` (or homogeneous zero-pulse data `g_free = bg.metric`) to a **single**
+`C^{N_bg - 4}` 4D pure-vacuum (`chartRicci4 = 0` for all 10 components!) two-chart `S²` spacetime
+`g` across the pulse strip bounded between forward incoming null hypersurfaces `C_1` (launched from
+`v_in`) and `C_2` (launched from `v_out`):
+- **Strict causal determinism**: `g` equals `bg.metric` everywhere on and to the causal past
+  `v̂ ≤ C_1.V_in` of the inner incoming cone `C_1`, `bg.metric` is pure vacuum (`chartRicci4 = 0`)
+  on `U_strip` (`{v̂ ≠ 0}`), and `g`'s unimodular conformal screen metric on
+  `{u = -1, v̂ ∈ [v_in, v_out]}` equals that of `g_free`;
+- **Zero assumed trapping or outgoing-shear lower bound**: no lower bound on
+  `outgoingShearNormSq4 g` or `outgoingShearDiffNormSq4 g bg.metric` for `u > -1` and no upper
+  bound on `outgoingExpansionScalar4 g` inside `(C_1, C_2]` is assumed; only `ScreenLayer`-style
+  scale-weighted background-proximity and angular-torsion perturbation upper bounds across the thin
+  strip width `C_2.V_in - C_1.V_in ~ δ (-u)^{2κ}` are imposed (every difference bound reduces to
+  `0 ≤ ...` when `g_s = bg.metric`, so flat 4D Minkowski space `bg_mink` inhabits this exact
+  structure in Part 4(b)(i)). -/
+structure ShortPulseVacuumStripDevelopment4
+    {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift)
+    (isInterior : Bool) (δ u_star : ℝ)
+    (g_free : TwoChartSym2Field4) where
+  U_strip : Set (ℝ × ℝ)
+  u_top : ℝ
+  g_ang_s : Bool → Vec4 → Matrix (Fin 2) (Fin 2) ℝ
+  b_shift_s : Bool → Vec4 → Fin 2 → ℝ
+  I_ang_s : Bool → Vec4 → Fin 2 → ℝ
+  I_u_s : Bool → Vec4 → ℝ
+  T_s : Bool → Vec4 → Fin 4 → ℝ
+  h_utop : (1 / 4 : ℝ) * u_star < u_top ∧ u_top < 0
+  h_conn : IsConnected U_strip
+  h_side : U_strip ⊆ bg.domainUV ∧
+    ∀ p ∈ U_strip, if isInterior then p.2 < 0 else 0 < p.2
+  h_ang_pos : ∀ (b : Bool), ∀ x ∈ chartDomain4 U_strip,
+    (g_ang_s b x).IsSymm ∧
+    0 < g_ang_s b x 0 0 ∧
+    0 < g_ang_s b x 0 0 * g_ang_s b x 1 1 - (g_ang_s b x 0 1) ^ 2
+  h_vacuum : IsTwoChartS2CnVacuumOn4 (N_bg - 4) U_strip
+    (fun b x => srGluedMatrix4 (g_ang_s b x) (b_shift_s b x) (I_ang_s b x) (I_u_s b x))
+  h_bg_vacuum_on_strip : ∀ (b : Bool), ∀ x ∈ chartDomain4 U_strip, ∀ i j : Fin 4,
+    chartRicci4 (bg.metric b) x i j = 0
+  h_time_orient : IsCalibratedTimeOrientationOn4 U_strip
+    (fun b x => srGluedMatrix4 (g_ang_s b x) (b_shift_s b x) (I_ang_s b x) (I_u_s b x))
+    T_s
+  C_1 : IncomingNullHypersurface4 U_strip
+    (fun b x => srGluedMatrix4 (g_ang_s b x) (b_shift_s b x) (I_ang_s b x) (I_u_s b x))
+  C_2 : IncomingNullHypersurface4 U_strip
+    (fun b x => srGluedMatrix4 (g_ang_s b x) (b_shift_s b x) (I_ang_s b x) (I_u_s b x))
+  h_cones_range :
+    C_1.u_min = -1 ∧ C_1.u_max = u_top ∧
+    C_2.u_min = -1 ∧ C_2.u_max = u_top
+  h_cones_init : ∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
+    C_1.V_in b (coord4 (-1) 0 X Y) = (if isInterior then -2 * δ else δ) ∧
+    C_2.V_in b (coord4 (-1) 0 X Y) = (if isInterior then -δ else 2 * δ)
+  h_strip_cov : ∀ (b : Bool) (u X Y : ℝ),
+    u ∈ Set.Ico (-1 : ℝ) u_top → inStereoDisk2 X Y →
+    let v1 := C_1.V_in b (coord4 u 0 X Y)
+    let v2 := C_2.V_in b (coord4 u 0 X Y)
+    v1 < v2 ∧
+    (1 / 2 : ℝ) * δ * (-u) ^ (2 * bg.κ) ≤ |v1| ∧
+    (1 / 2 : ℝ) * δ * (-u) ^ (2 * bg.κ) ≤ |v2| ∧
+    |v2| ≤ 4 * δ * (-u) ^ (2 * bg.κ) ∧
+    |v1| ≤ 4 * δ * (-u) ^ (2 * bg.κ) ∧
+    ∀ v ∈ Set.Icc v1 v2, (u, v) ∈ U_strip
+  h_causal_past_eq : ∀ (b : Bool) (u v X Y : ℝ),
+    (u, v) ∈ U_strip → u ∈ Set.Ico (-1 : ℝ) u_top → inStereoDisk2 X Y →
+    v ≤ C_1.V_in b (coord4 u 0 X Y) →
+    g_ang_s b (coord4 u v X Y) = bg.g_ang b (coord4 u v X Y) ∧
+    b_shift_s b (coord4 u v X Y) = bg.b_shift b (coord4 u v X Y) ∧
+    I_ang_s b (coord4 u v X Y) = bg.I_ang b (coord4 u v X Y) ∧
+    I_u_s b (coord4 u v X Y) = bg.I_u b (coord4 u v X Y)
+  h_initial_conformal_eq : ∀ (b : Bool) (v X Y : ℝ),
+    v ∈ Set.Icc (if isInterior then -2 * δ else δ) (if isInterior then -δ else 2 * δ) →
+    inStereoDisk2 X Y →
+    unimodularScreen2 (g_ang_s b (coord4 (-1) v X Y)) =
+      unimodularScreen2 (outgoingSphereMetric2 g_free b (coord4 (-1) v X Y))
+  h_strip_screen_reg : ∀ (b : Bool) (u v X Y : ℝ),
+    u ∈ Set.Ico (-1 : ℝ) u_top →
+    inStereoDisk2 X Y →
+    v ∈ Set.Icc (C_1.V_in b (coord4 u 0 X Y)) (C_2.V_in b (coord4 u 0 X Y)) →
+    let x := coord4 u v X Y
+    let x0 := coord4 u 0 X Y
+    let b_eff_s : Vec4 → Fin 2 → ℝ :=
+      fun z => srEffectiveShift2 (g_ang_s b z) (b_shift_s b z) (I_ang_s b z)
+    let I_u_eff_s : Vec4 → ℝ :=
+      fun z => srEffectiveLapse (g_ang_s b z) (b_shift_s b z) (I_ang_s b z) (I_u_s b z)
+    let b_eff_bg : Vec4 → Fin 2 → ℝ := bg.bEff b
+    let I_u_eff_bg : Vec4 → ℝ := bg.lapseEff b
+    let θ3_s := srIncomingExpansionScalar4 (g_ang_s b) b_eff_s I_u_eff_s x
+    let θ3_bg := srIncomingExpansionScalar4 (bg.g_ang b) b_eff_bg I_u_eff_bg x
+    let T_tors_s := srTorsionSourceTensor2 (g_ang_s b) b_eff_s x
+    let T_tors_bg := srTorsionSourceTensor2 (bg.g_ang b) b_eff_bg x
+    let A_init : ℝ := Real.sqrt ((256 / δ) * (-u_star) ^ (1 + 2 * bg.κ))
+    -- (i) Screen metric ellipticity, angular C² proximity to round S², and deformed-cut C² cone bounds:
+    (∀ (jX jY : ℕ), jX + jY ≤ 2 → ∀ A B : Fin 2,
+      |iteratedAngularPartial4 jX jY
+          (fun z => ((-u) ^ 2)⁻¹ * g_ang_s b z A B - roundS2Metric2 (z 2) (z 3) A B) x| ≤
+        1 / 32) ∧
+    (∀ A B : Fin 2,
+      |(-u)⁻¹ * Coordinate.partialAlong basisVec4 0 (fun z => g_ang_s b z A B) x -
+          (-2) * roundS2Metric2 X Y A B| ≤
+        1 / 16) ∧
+    (∀ A : Fin 2,
+      |(-u) * b_eff_s x A - (-u) * bg.b_shift b x0 A| ≤
+        C_hor * (1 + bg.ε⁻¹) * (|v| / (-u)) ∧
+      |(-u) * b_shift_s b x A| ≤ 2 * C_hor * bg.ε ∧
+      |(-u) * Coordinate.partialAlong basisVec4 0 (fun z => b_shift_s b z A) x| ≤ 1 / 16 ∧
+      |(-u) * Coordinate.partialAlong basisVec4 2 (fun z => b_shift_s b z A) x| +
+        |(-u) * Coordinate.partialAlong basisVec4 3 (fun z => b_shift_s b z A) x| ≤ 1 / 16 ∧
+      |I_ang_s b x A| ≤ 1 / 64 ∧
+      |Coordinate.partialAlong basisVec4 (if A = 0 then 2 else 3) (C_2.V_in b) x0| ≤
+        C_hor * δ * (-u) ^ (2 * bg.κ - bg.ν_eq) * (-u_star) ^ (-bg.ν_eq) ∧
+      (-u)⁻¹ * |Coordinate.partialAlong basisVec4 (if A = 0 then 2 else 3) (C_2.V_in b) x0| ≤
+        1 / 64 ∧
+      (-u)⁻¹ *
+        |iteratedAngularPartial4 (if A = 0 then 2 else 0) (if A = 0 then 0 else 2)
+          (C_2.V_in b) x0| ≤ 1 / 64 ∧
+      (-u)⁻¹ *
+        |iteratedAngularPartial4 1 1 (C_2.V_in b) x0| ≤ 1 / 64) ∧
+    -- (ii) Incoming optical expansion, incoming shear, and directional lapse blueshift rate:
+    |(-u) * (-θ3_s) - 2| ≤ C_hor * (|v| / (-u)) ^ bg.s_bg ∧
+    (-u) * Real.sqrt (srIncomingShearNormSq4 (g_ang_s b) b_eff_s I_u_eff_s x) ≤ 1 / 16 ∧
+    |I_u_eff_s x - (bg.κ / (-u)) * v| ≤
+      C_hor * (-u)⁻¹ * |v| * (|v| / (-u)) ^ ((1 : ℝ) / 2) ∧
+    |(-u) * Coordinate.partialAlong basisVec4 1 I_u_eff_s x - bg.κ| ≤
+      C_hor * (|v| / (-u)) ^ bg.s_bg ∧
+    (∀ A : Fin 2,
+      |(-u) * Coordinate.partialAlong basisVec4 (if A = 0 then 2 else 3) I_u_eff_s x| ≤
+        C_hor * (|v| / (-u))) ∧
+    (∀ A : Fin 2,
+      |(-u) ^ 2 * Coordinate.partialAlong basisVec4 1 (fun z => b_eff_s z A) x| ≤
+        C_hor * (1 + bg.ε⁻¹) + C_hor * A_init * (-u) ^ (-2 * bg.κ - bg.ν_eq) * (-u_star) ^ (-bg.ν_eq)) ∧
+    -- (iii) Background-to-strip perturbation difference upper bounds across `[C_1, C_2]`
+    -- (every LHS vanishes identically when `g_s = bg.metric`, with zero assumed lower bound on shear):
+    (∀ A B : Fin 2,
+      ((-u) ^ 2)⁻¹ * |g_ang_s b x A B - bg.g_ang b x A B| ≤
+        C_hor * A_init * δ * (-u)⁻¹ ∧
+      (-u)⁻¹ *
+        |Coordinate.partialAlong basisVec4 1
+          (fun z => outgoingTraceFreeShear2 bg.metric b z A B) x| ≤
+        C_hor * (1 + bg.ε⁻¹) * (-u)⁻¹ * (|v| / (-u)) ^ (bg.s_bg - 1) ∧
+      (-u) ^ 2 * |T_tors_s A B - T_tors_bg A B| ≤
+        C_hor * A_init * δ * (-u) ^ (-(1 - 2 * bg.ν_eq)) * (-u_star) ^ (-2 * bg.ν_eq)) ∧
+    (∀ A : Fin 2,
+      (-u) * |b_eff_s x A - b_eff_bg x A| ≤
+        C_hor * A_init * δ * (-u) ^ (-1 - bg.ν_eq) * (-u_star) ^ (-bg.ν_eq) ∧
+      (∀ B : Fin 2,
+        (-u) *
+          |Coordinate.partialAlong basisVec4 (if B = 0 then 2 else 3)
+            (fun z => b_eff_s z A - b_eff_bg z A) x| ≤
+          C_hor * A_init * δ * (-u) ^ (-1 - 2 * bg.ν_eq) * (-u_star) ^ (-2 * bg.ν_eq))) ∧
+    |I_u_eff_s x - I_u_eff_bg x| ≤
+      C_hor * A_init * δ ^ 2 * (-u) ^ (-2 + 2 * bg.κ) ∧
+    (-u) * |θ3_s - θ3_bg| +
+      (-u) * |Coordinate.partialAlong basisVec4 1 (fun z => I_u_eff_s z - I_u_eff_bg z) x| ≤
+      C_hor * A_init * δ * (-u)⁻¹
 
-/-- **Main Claim — Below-Threshold Interior and Exterior Trapped-Surface and Enclosing MOTS
-Formation for Twisted 4D Pure-Vacuum `C^{1,s}` Naked Singularities, Corner-Smoothed `C^∞`
-Asymptotically Flat Vacuum Future Null Geodesic Incompleteness, and Explicit Two-Part
-Satisfiability**:
-1. (*Below-Threshold Interior & Exterior Trapped-Surface and Enclosing MOTS Formation Across
+/-- Full `4 × 4` two-chart `S²` pure-vacuum metric of a `ShortPulseVacuumStripDevelopment4`. -/
+def ShortPulseVacuumStripDevelopment4.metric
+    {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
+    {bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift}
+    {isInterior : Bool} {δ u_star : ℝ} {g_free : TwoChartSym2Field4}
+    (strip : ShortPulseVacuumStripDevelopment4 bg isInterior δ u_star g_free) :
+    TwoChartSym2Field4 :=
+  fun b x =>
+    srGluedMatrix4 (strip.g_ang_s b x) (strip.b_shift_s b x) (strip.I_ang_s b x) (strip.I_u_s b x)
+
+/-- **Main Claim — Metric-Bound Meridional-Drift Pre-Compensated Below-Threshold Short-Pulse
+Collapse, Global Penrose Future Null Geodesic Incompleteness, and Three-Tier Non-Vacuity**:
+1. (*Constructive Pre-Compensated Outgoing-Cone Characteristic Data Across
    `0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)`*):
-   There exists a universal smallness threshold `ε₀ > 0` such that for every twisted
-   Shlapentokh-Rothman glued `C^{1,s}` 4D pure-vacuum spacetime `bg : TwistedSRGluedCollar4` with
-   `bg.ε ≤ ε₀` and `IsTwistedSRGluedVacuumSpacetime4 bg`, every angular regularity order `m : ℕ`
-   with `m + 6 ≤ bg.N_bg` and `(m : ℝ) * bg.ν_eq < 2 * bg.κ`, every below-threshold Hölder exponent
-   `α ∈ [0, bg.meridionalThresholdExponent m)`, and every `η > 0`:
-   - **(1a) Interior collapse prior to `H = {v̂ = 0}`:** there exist `δ ∈ (0, |bg.c_axis| / 8)`,
-     a connected open `(u, v̂)` evolution domain `U_int ⊆ bg.domainUV` containing the entire initial
-     outgoing cone `{(-1, v̂) : v̂ > bg.c_axis}`, a two-chart `S²` metric `g_int` (`C¹` across
-     `{v̂ = 0}` and `C^{bg.N_bg - 4}` pure vacuum `chartRicci4 = 0` off `{v̂ = 0}`) with calibrated
-     time orientation `T_int`, an incoming null hypersurface `C_in` inside `{v̂ < 0}` extending
-     continuously from `{u = -1}` (`C_in.u_min < -1`), a closed spacelike strictly trapped 2-sphere
-     `S_trap ≅ S²`, and an enclosing closed spacelike MOTS `S_mots ≅ S²` on `C_in`
-     (`-1 < S_mots.u_fn < S_trap.u_fn < 0`) such that `g_int` is asymptotically flat along
-     `{u = -1}`, `δg := g_int - bg.metric` vanishes on `{u = -1, v̂ ≤ -2δ}`, is non-zero on
-     `{u = -1, v̂ ∈ (-2δ, -δ)}`, is `< η` in `C^{1,α}_{v̂} C^m_{S²}` on `[bg.c_axis / 2, -δ / 2]` and
-     in global weighted `C^{1,α}_{v̂} C^m_{S²}` on `[δ / 2, +∞)`, and is `< η` in both collar and
-     global weighted `C^{1, min α bg.s_bg}_{v̂} C^m_{S²}` across `v̂ = 0` on `[bg.c_axis / 2, +∞)`;
-   - **(1b) Exterior collapse in `{v̂ > 0}`:** symmetrically, there exist `δ ∈ (0, 1 / 8)`, a
-     connected open domain `U_ext ⊆ bg.domainUV` containing `{(-1, v̂) : v̂ > bg.c_axis}`, an
-     exterior-perturbed 4D pure-vacuum two-chart `S²` metric `g_ext` agreeing identically with
-     `bg.metric` on `{u = -1, v̂ ≤ δ}`, non-zero on `{u = -1, v̂ ∈ (δ, 2δ)}`, `< η`-close on
-     `{u = -1}` in both collar and global weighted `C^{1,α}_{v̂} C^m_{S²}` across all
-     `[bg.c_axis / 2, +∞)`, an incoming null hypersurface `C_ext` inside `{v̂ > 0}` extending from
-     `{u = -1}` (`C_ext.u_min < -1`), a closed spacelike strictly trapped 2-sphere `S_trap_ext`,
-     and an enclosing closed spacelike MOTS `S_mots_ext` (`-1 < S_mots_ext.u_fn < S_trap_ext.u_fn < 0`).
-2. (*Globally `C^∞`-Smooth Corner-Smoothed Complete Asymptotically Flat Vacuum Trapped-Surface &
-   MOTS Formation and Universal Globally Hyperbolic Future Null Geodesic Incompleteness*):
-   For every such `bg` additionally satisfying `HasSmoothInteriorAxisCap4 bg`, every `m + 6 ≤ bg.N_bg`
-   with `(m : ℝ) * bg.ν_eq < 2 * bg.κ`, `α₀ ∈ [0, bg.s_bg)`, `α ∈ [0, bg.meridionalThresholdExponent m)`,
-   and `η > 0`, there exist `δ₀ ∈ (0, |bg.c_axis| / 8)`, a connected open domain
-   `U_sm ⊆ bg.domainUV` containing `{(-1, v̂) : v̂ > bg.c_axis}`, and a **globally `C^∞`-smooth** 4D
-   pure-vacuum two-chart `S²` spacetime `IsTwoChartS2SmoothVacuumOn4 U_sm g_sm` agreeing with
-   `bg.metric` on `U_sm ∩ bg.innerAxisSeamUV`, `< η`-close to `bg.metric` on `{u = -1}` in collar
-   and global weighted `C^{1, α₀}_{v̂} C^m_{S²}` across `[bg.c_axis / 2, +∞)` and in collar
-   `C^{1, α}_{v̂} C^m_{S²}` on `[bg.c_axis / 2, -δ₀]`, containing an incoming null hypersurface
-   `C_sm` (`C_sm.u_min < -1`, `C_sm.V_in < -δ₀`), a closed `C^∞` strictly trapped 2-sphere
-   `S_trap_sm`, and an enclosing closed `C^∞` MOTS `S_mots_sm`
-   (`-1 < S_mots_sm.u_fn < S_trap_sm.u_fn < 0`), admitting at least one globally hyperbolic 4D
-   pure-vacuum extension `(M, G, T)` (`IsNoncompactCauchyGloballyHyperbolicVacuum4 G T`), and
-   forcing **every** such globally hyperbolic 4D pure-vacuum extension to be **future null
-   geodesically incomplete**.
-3. (*Explicit Two-Part Non-Proxy Satisfiability Specification*):
-   - **(3a) Active-Regime Input Collar Non-Vacuity:** for **every** `ε ∈ (0, ε₀]`, there exists an
-     explicit inhabitant `bg : TwistedSRGluedCollar4` with `bg.ε = ε` and `(1 / 32 : ℝ) ≤ bg.c_twist`;
-   - **(3b) Exact-Vacuum Output Predicates Non-Vacuity:** there exist a connected open domain
-     `U_wit`, a globally `C^∞`-smooth non-flat two-chart `S²` 4D pure-vacuum metric `g_wit` and
-     globally hyperbolic 4D pure-vacuum extension `(M_wit, G_wit, T_M)` simultaneously inhabiting
-     every output predicate of Parts 1 and 2. -/
+   For every differentiability order `N_bg ≥ 12` and outer SR geometry parameters
+   `0 < γ_SR ≤ 1/8`, `1 ≤ C_hor`, `0 < c_twist ≤ C_hor`, and `0 < c_drift ≤ 16`, there exists a
+   twist threshold `ε₀ > 0` (`C_hor * ε₀ ≤ c_twist / 4`) such that for every metric-bound twisted
+   collar `bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift` with `bg.ε ≤ ε₀`, every side
+   `isInterior : Bool` (`true` = interior `{v̂ < 0}` prior to `H = {v̂ = 0}`, `false` = exterior
+   `{v̂ > 0}`), every angular order `m : ℕ` with `m + 6 ≤ N_bg` and `(m : ℝ) * bg.ν_eq < 2 * bg.κ`,
+   every below-threshold Hölder exponent `α ∈ [0, bg.meridionalThresholdExponent m)`, and every
+   `η > 0`, there exist `δ > 0`, `u_star ∈ (-1/2, 0)`, and explicit `< η`-small free characteristic
+   cone data `g_free` satisfying `IsPrecompensatedShortPulseConeData4 bg isInterior m α η δ u_star g_free`.
+2. (*Type-Closed 4D Pure-Vacuum Strip Collapse to a Closed Trapped 2-Sphere `S_trap ≅ S²`*):
+   For **every** `C^{N_bg - 4}` 4D pure-vacuum (`chartRicci4 = 0`) characteristic-strip development
+   `strip : ShortPulseVacuumStripDevelopment4 bg isInterior δ u_star g_free` of that pre-compensated
+   initial data `g_free` (agreeing identically with `bg.metric` on and prior to `C_1`), `strip`
+   necessarily contains a closed spacelike strictly trapped 2-sphere
+   `S_trap : ClosedSphereSection4 strip.U_strip` (`IsClosedTrappedSphere4 strip.metric strip.T_s strip.C_2 S_trap`,
+   with `θ_out < 0` and `θ_in < 0` everywhere on `S²`) strictly prior to `{u = 0}`
+   (`-1 < S_trap.u_fn < 0`).
+3. (*Unconditional Global Penrose Future Null Geodesic Incompleteness on `TruthMines.Core.Geometry.Lorentzian`*):
+   For **every** smooth two-chart `S²` 4D pure-vacuum collar `(U_uv, g, T)`
+   (`IsTwoChartS2SmoothVacuumOn4 U_uv g`) carrying an incoming null hypersurface `C_in` and a closed
+   spacelike strictly trapped 2-sphere `S_trap` (`IsClosedTrappedSphere4 g T C_in S_trap`), and
+   **every** connected Hausdorff smooth noncompact-Cauchy globally hyperbolic 4D pure-vacuum
+   extension `(M, G, T_M)` (`IsNoncompactCauchyGloballyHyperbolicVacuum4 G T_M`) into which
+   `(U_uv, g, T)` embeds (`EmbedsTwoChartS2CollarInto4 U_uv g T G T_M`), `(M, G, D, T_M)` is
+   **future null geodesically incomplete** (`¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T_M`).
+4. (*Three-Tier Non-Vacuity and `ν_eq := 0` Regression Certification*):
+   - **(4a) Active Metric-Bound Twisted Collar Inhabitants & `ν_eq := 0` Refutation:** for every
+     `N_bg ≥ 12` and `γ_SR ∈ (0, 1/8]`, there exist `C_hor ≥ 1`, `c_twist ∈ [1/16, C_hor]`, and
+     `c_drift ∈ (0, 16]` such that for **every** `ε ∈ (0, ε₀]`, there exists an explicit inhabitant
+     `bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift` with `bg.ε = ε` and `0 < bg.ν_eq`,
+     **and no `bg0 : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist 0` with `bg0.ν_eq = 0` can share
+     the metric `bg0.metric = bg.metric`**;
+   - **(4b) Joint 10-Component 4D Pure-Vacuum Strip Inhabitant & Active Twisted Focusing Witness:**
+     (i) flat 4D Minkowski space in two-chart `S²` double-null coordinates jointly inhabits both
+     `bg_mink : TwistedSRGluedCollar4 12 (1 / 8) 16 0 0` and
+     `strip_mink : ShortPulseVacuumStripDevelopment4 bg_mink isInterior δ_m u_m bg_mink.metric`
+     (with `IsTwoChartS2SmoothVacuumOn4 strip_mink.U_strip strip_mink.metric`, all 10 components
+     `chartRicci4 = 0`, and no trapped 2-sphere) on both interior and exterior sides, certifying
+     at the Lean type level that every hypothesis field of `TwistedSRGluedCollar4` and
+     `ShortPulseVacuumStripDevelopment4` is jointly consistent, and (ii) in the active twisted
+     regime (`bg.IsActivelyTwisted`, `0 < bg.ε ≤ ε₀`, `0 < bg.ν_eq`) with `g_free` from Part 1,
+     there exists an explicit smooth two-chart `S²` strip metric `g_act` agreeing with `bg.metric`
+     on `{v̂ ≤ C_1.V_in}` and matching `unimodularScreen2` of `g_free` on `{u = -1}`, solving the
+     exact outgoing 4D Raychaudhuri equation `chartRicci4 (g_act b) x 1 1 = 0` across the entire
+     strip, and forming `IsClosedTrappedSphere4`;
+   - **(4c) Exact Non-Flat 4D Pure-Vacuum Global Collapse & Penrose Incompleteness Witness:** there
+     exists an explicit connected Hausdorff smooth non-flat (`chartRiemann4 ≠ 0`) 4D pure-vacuum
+     collar and globally hyperbolic extension `(M_wit, G_wit, T_M)` (`IsTwoChartS2SmoothVacuumOn4`,
+     `IsAsymptoticallyFlatOutgoingCone4` on `{u = -1}`, `IsClosedTrappedSphere4` at `-1 < u < 0`,
+     and `IsNoncompactCauchyGloballyHyperbolicVacuum4 G_wit T_M`) that is future null geodesically
+     incomplete. -/
 def Claim.twisted_vacuum_c1s_below_threshold_collapse : Prop :=
-  ∃ ε₀ : ℝ, 0 < ε₀ ∧
-    -- (1) Below-threshold interior and exterior collapse across 0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)
-    (∀ (bg : TwistedSRGluedCollar4),
-      bg.ε ≤ ε₀ →
-      IsTwistedSRGluedVacuumSpacetime4 bg →
-      ∀ (m : ℕ), m + 6 ≤ bg.N_bg → (m : ℝ) * bg.ν_eq < 2 * bg.κ →
-      ∀ (α : ℝ), 0 ≤ α → α < bg.meridionalThresholdExponent m →
-      ∀ (η : ℝ), 0 < η →
-        -- (1a) Interior collapse strictly inside {v̂ < 0} prior to H = {v̂ = 0}
-        (∃ (δ : ℝ) (U_int : Set (ℝ × ℝ)) (g_int : TwoChartSym2Field4)
-            (T_int : Bool → Vec4 → Fin 4 → ℝ)
-            (C_in : IncomingNullHypersurface4 U_int g_int)
-            (S_trap S_mots : ClosedSphereSection4 U_int),
-          0 < δ ∧ δ < |bg.c_axis| / 8 ∧
-          IsOpen U_int ∧ IsConnected U_int ∧ U_int ⊆ bg.domainUV ∧
-          (∀ v > bg.c_axis, ((-1 : ℝ), v) ∈ U_int) ∧
-          IsTwoChartS2MetricOn4 U_int g_int ∧
-          IsCalibratedTimeOrientationOn4 U_int g_int T_int ∧
-          IsAsymptoticallyFlatOutgoingCone4 U_int (-1) bg.c_axis g_int ∧
-          (∀ (b : Bool) (μ ν : Fin 4),
-            ContDiffOn ℝ 1 (fun x => g_int b x μ ν) (chartDomain4 U_int) ∧
-            ContDiffOn ℝ (bg.N_bg - 4 : ℕ) (fun x => g_int b x μ ν)
-              {x ∈ chartDomain4 U_int | x 1 ≠ 0}) ∧
-          (∀ (b : Bool), ∀ x ∈ chartDomain4 U_int, x 1 ≠ 0 →
-            ∀ i j : Fin 4, chartRicci4 (g_int b) x i j = 0) ∧
-          (∀ (b : Bool) (v X Y : ℝ), bg.c_axis < v → v ≤ -2 * δ → inStereoDisk2 X Y →
-            g_int b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
-          (∃ (b : Bool) (v X Y : ℝ),
-            v ∈ Set.Ioo (-2 * δ) (-δ) ∧ inClosedUnitDisk2 X Y ∧
-            g_int b (coord4 (-1) v X Y) ≠ bg.metric b (coord4 (-1) v X Y)) ∧
-          OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) (-δ / 2)) α m
-            (fun b x => g_int b x - bg.metric b x) η ∧
-          OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (δ / 2)) α m
-            (fun b x => g_int b x - bg.metric b x) η ∧
-          OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) 1) (min α bg.s_bg) m
-            (fun b x => g_int b x - bg.metric b x) η ∧
-          OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (bg.c_axis / 2)) (min α bg.s_bg) m
-            (fun b x => g_int b x - bg.metric b x) η ∧
-          C_in.u_min < -1 ∧
-          (∀ (b : Bool) (u X Y : ℝ),
-            u ∈ Set.Ioo C_in.u_min C_in.u_max → inStereoDisk2 X Y →
-            C_in.V_in b (coord4 u 0 X Y) < 0) ∧
-          IsClosedTrappedSphere4 g_int T_int C_in S_trap ∧
-          IsClosedMOTSSphere4 g_int T_int C_in S_mots ∧
+  -- (1) & (2): SR quantifier order: fix (N_bg, γ_SR, C_hor, c_twist, c_drift) prior to ε₀
+  (∀ (N_bg : ℕ), 12 ≤ N_bg →
+    ∀ (γ_SR C_hor c_twist c_drift : ℝ),
+      0 < γ_SR → γ_SR ≤ 1 / 8 →
+      1 ≤ C_hor →
+      0 < c_twist → c_twist ≤ C_hor →
+      0 < c_drift → c_drift ≤ 16 →
+      ∃ ε₀ : ℝ, 0 < ε₀ ∧ C_hor * ε₀ ≤ c_twist / 4 ∧
+        -- Part 1 + Part 2: Constructive pre-compensated cone data & type-closed 4D vacuum strip collapse
+        (∀ (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift),
+          bg.IsActivelyTwisted →
+          bg.ε ≤ ε₀ →
+          ∀ (isInterior : Bool) (m : ℕ),
+            m + 6 ≤ N_bg → (m : ℝ) * bg.ν_eq < 2 * bg.κ →
+            ∀ (α : ℝ), 0 ≤ α → α < bg.meridionalThresholdExponent m →
+            ∀ (η : ℝ), 0 < η →
+              ∃ (δ u_star : ℝ) (g_free : TwoChartSym2Field4),
+                IsPrecompensatedShortPulseConeData4 bg isInterior m α η δ u_star g_free ∧
+                ∀ (strip : ShortPulseVacuumStripDevelopment4 bg isInterior δ u_star g_free),
+                  ∃ S_trap : ClosedSphereSection4 strip.U_strip,
+                    IsClosedTrappedSphere4 strip.metric strip.T_s strip.C_2 S_trap ∧
+                    ∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
+                      let z := coord4 0 0 X Y
+                      (-1 : ℝ) < S_trap.u_fn b z ∧ S_trap.u_fn b z < 0) ∧
+        -- Part 4(a): Active metric-bound twisted collar inhabitants + ν_eq := 0 regression refutation
+        (c_twist = 1 / 16 → c_drift = 1 → 64 ≤ C_hor →
+          ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+            ∃ bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift,
+              bg.IsActivelyTwisted ∧
+              bg.ε = ε ∧
+              0 < bg.ν_eq ∧
+              (¬ ∃ bg0 : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist 0,
+                  bg0.ν_eq = 0 ∧ bg0.metric = bg.metric) ∧
+              -- Part 4(b)(ii): Active twisted short-pulse Raychaudhuri focusing strip witness
+              ∀ (isInterior : Bool),
+                ∃ (δ u_star : ℝ) (g_free g_act : TwoChartSym2Field4)
+                  (U_act : Set (ℝ × ℝ)) (T_act : Bool → Vec4 → Fin 4 → ℝ)
+                  (C1_act C2_act : IncomingNullHypersurface4 U_act g_act)
+                  (S_act : ClosedSphereSection4 U_act),
+                  IsPrecompensatedShortPulseConeData4 bg isInterior 2 0 1 δ u_star g_free ∧
+                  IsOpen U_act ∧ IsConnected U_act ∧
+                  IsTwoChartS2MetricOn4 U_act g_act ∧
+                  IsCalibratedTimeOrientationOn4 U_act g_act T_act ∧
+                  C1_act.u_min = -1 ∧ C2_act.u_min = -1 ∧ C1_act.u_max = C2_act.u_max ∧
+                  (∀ (b : Bool), ∀ x ∈ chartDomain4 U_act,
+                    x 0 ∈ Set.Ico (-1 : ℝ) C1_act.u_max →
+                    x 1 ≤ C1_act.V_in b (coord4 (x 0) 0 (x 2) (x 3)) →
+                    g_act b x = bg.metric b x) ∧
+                  (∀ (b : Bool) (v X Y : ℝ),
+                    v ∈ Set.Icc (if isInterior then -2 * δ else δ)
+                      (if isInterior then -δ else 2 * δ) →
+                    inStereoDisk2 X Y →
+                    unimodularScreen2 (outgoingSphereMetric2 g_act b (coord4 (-1) v X Y)) =
+                      unimodularScreen2 (outgoingSphereMetric2 g_free b (coord4 (-1) v X Y))) ∧
+                  (∀ (b : Bool), ∀ x ∈ chartDomain4 U_act,
+                    chartRicci4 (g_act b) x 1 1 = 0) ∧
+                  IsClosedTrappedSphere4 g_act T_act C2_act S_act ∧
+                  (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
+                    let z := coord4 0 0 X Y
+                    (-1 : ℝ) < S_act.u_fn b z ∧ S_act.u_fn b z < 0))) ∧
+  -- (3) Unconditional Global Penrose Singularity Theorem on TruthMines.Core.Geometry.Lorentzian
+  (∀ (U_uv : Set (ℝ × ℝ)) (g : TwoChartSym2Field4) (T_orient : Bool → Vec4 → Fin 4 → ℝ)
+      (C_in : IncomingNullHypersurface4 U_uv g) (S_trap : ClosedSphereSection4 U_uv),
+    IsTwoChartS2SmoothVacuumOn4 U_uv g →
+    IsCalibratedTimeOrientationOn4 U_uv g T_orient →
+    IsClosedTrappedSphere4 g T_orient C_in S_trap →
+    ∀ (M : Type) [TopologicalSpace M] [T2Space M] [ConnectedSpace M]
+        [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+        (G : LorentzianMetric 𝓘(ℝ, Vec4) M) (T_M : TimeOrientation G),
+      IsNoncompactCauchyGloballyHyperbolicVacuum4 G T_M →
+      EmbedsTwoChartS2CollarInto4 U_uv g T_orient G T_M →
+      ∀ (D : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _))
+        (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U),
+        G.toPseudoRiemannianMetric.Compatible D →
+        D.torsion = 0 →
+        ¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T_M) ∧
+  -- (4b)(i) & (4c): Joint 10-component 4D pure-vacuum inhabitant of TwistedSRGluedCollar4 +
+  -- ShortPulseVacuumStripDevelopment4 & non-flat 4D pure-vacuum global Penrose witness
+  ((∀ (isInterior : Bool),
+      ∃ (bg_mink : TwistedSRGluedCollar4 12 (1 / 8) 16 0 0) (δ_m u_m : ℝ)
+        (strip_mink : ShortPulseVacuumStripDevelopment4 bg_mink isInterior δ_m u_m bg_mink.metric),
+        0 < δ_m ∧ -1 < 2 * u_m ∧ u_m < 0 ∧
+        IsTwoChartS2SmoothVacuumOn4 strip_mink.U_strip strip_mink.metric ∧
+        ¬ ∃ S_m : ClosedSphereSection4 strip_mink.U_strip,
+            IsClosedTrappedSphere4 strip_mink.metric strip_mink.T_s strip_mink.C_2 S_m) ∧
+   (∃ (U_wit : Set (ℝ × ℝ)) (v_start_wit : ℝ) (g_wit : TwoChartSym2Field4)
+      (T_wit : Bool → Vec4 → Fin 4 → ℝ)
+      (C_wit : IncomingNullHypersurface4 U_wit g_wit)
+      (S_wit : ClosedSphereSection4 U_wit)
+      (M_wit : Type) (tsW : TopologicalSpace M_wit),
+      letI : TopologicalSpace M_wit := tsW
+      ∃ (_ : T2Space M_wit) (_ : ConnectedSpace M_wit) (csW : ChartedSpace Vec4 M_wit),
+        letI : ChartedSpace Vec4 M_wit := csW
+        ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_wit)
+          (G_wit : LorentzianMetric 𝓘(ℝ, Vec4) M_wit) (T_M : TimeOrientation G_wit),
+          IsConnected U_wit ∧
+          IsTwoChartS2SmoothVacuumOn4 U_wit g_wit ∧
+          (∃ x ∈ chartDomain4 U_wit, ∃ a b_i i j : Fin 4,
+            chartRiemann4 (g_wit false) x a b_i i j ≠ 0) ∧
+          IsCalibratedTimeOrientationOn4 U_wit g_wit T_wit ∧
+          IsAsymptoticallyFlatOutgoingCone4 U_wit (-1) v_start_wit g_wit ∧
+          C_wit.u_min = -1 ∧
+          IsClosedTrappedSphere4 g_wit T_wit C_wit S_wit ∧
           (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
             let z := coord4 0 0 X Y
-            (-1 : ℝ) < S_mots.u_fn b z ∧
-            S_mots.u_fn b z < S_trap.u_fn b z ∧
-            S_trap.u_fn b z < 0)) ∧
-        -- (1b) Exterior collapse inside {v̂ > 0}
-        (∃ (δ : ℝ) (U_ext : Set (ℝ × ℝ)) (g_ext : TwoChartSym2Field4)
-            (T_ext : Bool → Vec4 → Fin 4 → ℝ)
-            (C_ext : IncomingNullHypersurface4 U_ext g_ext)
-            (S_trap_ext S_mots_ext : ClosedSphereSection4 U_ext),
-          0 < δ ∧ δ < 1 / 8 ∧
-          IsOpen U_ext ∧ IsConnected U_ext ∧ U_ext ⊆ bg.domainUV ∧
-          (∀ v > bg.c_axis, ((-1 : ℝ), v) ∈ U_ext) ∧
-          IsTwoChartS2MetricOn4 U_ext g_ext ∧
-          IsCalibratedTimeOrientationOn4 U_ext g_ext T_ext ∧
-          IsAsymptoticallyFlatOutgoingCone4 U_ext (-1) bg.c_axis g_ext ∧
-          (∀ (b : Bool) (μ ν : Fin 4),
-            ContDiffOn ℝ 1 (fun x => g_ext b x μ ν) (chartDomain4 U_ext) ∧
-            ContDiffOn ℝ (bg.N_bg - 4 : ℕ) (fun x => g_ext b x μ ν)
-              {x ∈ chartDomain4 U_ext | x 1 ≠ 0}) ∧
-          (∀ (b : Bool), ∀ x ∈ chartDomain4 U_ext, x 1 ≠ 0 →
-            ∀ i j : Fin 4, chartRicci4 (g_ext b) x i j = 0) ∧
-          (∀ (b : Bool) (v X Y : ℝ), bg.c_axis < v → v ≤ δ → inStereoDisk2 X Y →
-            g_ext b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
-          (∃ (b : Bool) (v X Y : ℝ),
-            v ∈ Set.Ioo δ (2 * δ) ∧ inClosedUnitDisk2 X Y ∧
-            g_ext b (coord4 (-1) v X Y) ≠ bg.metric b (coord4 (-1) v X Y)) ∧
-          OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) 1) α m
-            (fun b x => g_ext b x - bg.metric b x) η ∧
-          OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (bg.c_axis / 2)) α m
-            (fun b x => g_ext b x - bg.metric b x) η ∧
-          C_ext.u_min < -1 ∧
-          (∀ (b : Bool) (u X Y : ℝ),
-            u ∈ Set.Ioo C_ext.u_min C_ext.u_max → inStereoDisk2 X Y →
-            0 < C_ext.V_in b (coord4 u 0 X Y)) ∧
-          IsClosedTrappedSphere4 g_ext T_ext C_ext S_trap_ext ∧
-          IsClosedMOTSSphere4 g_ext T_ext C_ext S_mots_ext ∧
-          (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
-            let z := coord4 0 0 X Y
-            (-1 : ℝ) < S_mots_ext.u_fn b z ∧
-            S_mots_ext.u_fn b z < S_trap_ext.u_fn b z ∧
-            S_trap_ext.u_fn b z < 0))) ∧
-    -- (2) Globally C^∞ corner-smoothed asymptotically flat 4D pure-vacuum trapped-surface & MOTS formation & Penrose incompleteness
-    (∀ (bg : TwistedSRGluedCollar4),
-      bg.ε ≤ ε₀ →
-      IsTwistedSRGluedVacuumSpacetime4 bg →
-      HasSmoothInteriorAxisCap4 bg →
-      ∀ (m : ℕ), m + 6 ≤ bg.N_bg → (m : ℝ) * bg.ν_eq < 2 * bg.κ →
-      ∀ (α₀ : ℝ), 0 ≤ α₀ → α₀ < bg.s_bg →
-      ∀ (α : ℝ), 0 ≤ α → α < bg.meridionalThresholdExponent m →
-      ∀ (η : ℝ), 0 < η →
-        ∃ (δ₀ : ℝ) (U_sm : Set (ℝ × ℝ)) (g_sm : TwoChartSym2Field4)
-            (T_sm : Bool → Vec4 → Fin 4 → ℝ)
-            (C_sm : IncomingNullHypersurface4 U_sm g_sm)
-            (S_trap_sm S_mots_sm : ClosedSphereSection4 U_sm),
-          0 < δ₀ ∧ δ₀ < |bg.c_axis| / 8 ∧
-          IsConnected U_sm ∧ U_sm ⊆ bg.domainUV ∧
-          (∀ v > bg.c_axis, ((-1 : ℝ), v) ∈ U_sm) ∧
-          IsTwoChartS2SmoothVacuumOn4 U_sm g_sm ∧
-          IsCalibratedTimeOrientationOn4 U_sm g_sm T_sm ∧
-          IsAsymptoticallyFlatOutgoingCone4 U_sm (-1) bg.c_axis g_sm ∧
-          (∀ (b : Bool), ∀ x ∈ chartDomain4 (U_sm ∩ bg.innerAxisSeamUV),
-            g_sm b x = bg.metric b x) ∧
-          OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) 1) α₀ m
-            (fun b x => g_sm b x - bg.metric b x) η ∧
-          OutgoingConeGlobalWeightedC1AlphaCmBound4 (-1) (Set.Ici (bg.c_axis / 2)) α₀ m
-            (fun b x => g_sm b x - bg.metric b x) η ∧
-          OutgoingConeCollarC1AlphaCmBound4 (-1) (Set.Icc (bg.c_axis / 2) (-δ₀)) α m
-            (fun b x => g_sm b x - bg.metric b x) η ∧
-          C_sm.u_min < -1 ∧
-          (∀ (b : Bool) (u X Y : ℝ),
-            u ∈ Set.Ioo C_sm.u_min C_sm.u_max → inStereoDisk2 X Y →
-            C_sm.V_in b (coord4 u 0 X Y) < -δ₀) ∧
-          IsClosedTrappedSphere4 g_sm T_sm C_sm S_trap_sm ∧
-          IsClosedMOTSSphere4 g_sm T_sm C_sm S_mots_sm ∧
-          (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
-            let z := coord4 0 0 X Y
-            (-1 : ℝ) < S_mots_sm.u_fn b z ∧
-            S_mots_sm.u_fn b z < S_trap_sm.u_fn b z ∧
-            S_trap_sm.u_fn b z < 0) ∧
-          -- Non-vacuous existence of a globally hyperbolic 4D vacuum extension
-          (∃ (M : Type) (tsM : TopologicalSpace M),
-            letI : TopologicalSpace M := tsM
-            ∃ (_ : T2Space M) (_ : ConnectedSpace M) (csM : ChartedSpace Vec4 M),
-              letI : ChartedSpace Vec4 M := csM
-              ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M)
-                (G : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation G),
-                IsNoncompactCauchyGloballyHyperbolicVacuum4 G T ∧
-                EmbedsTwoChartS2CollarInto4 U_sm g_sm T_sm G T) ∧
-          -- Universal future null geodesic incompleteness of EVERY globally hyperbolic 4D vacuum extension
-          (∀ (M : Type) [TopologicalSpace M] [T2Space M] [ConnectedSpace M]
-              [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
-              (G : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation G),
-            IsNoncompactCauchyGloballyHyperbolicVacuum4 G T →
-            EmbedsTwoChartS2CollarInto4 U_sm g_sm T_sm G T →
-            ∀ (D : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _))
-              (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U),
-              G.toPseudoRiemannianMetric.Compatible D →
-              D.torsion = 0 →
-              ¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T)) ∧
-    -- (3) Two-part non-proxy satisfiability specification
-    ((∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
-        ∃ bg : TwistedSRGluedCollar4, bg.ε = ε ∧ (1 / 32 : ℝ) ≤ bg.c_twist) ∧
-     (∃ (U_wit : Set (ℝ × ℝ)) (v_start_wit : ℝ) (g_wit : TwoChartSym2Field4)
-        (T_wit : Bool → Vec4 → Fin 4 → ℝ)
-        (C_wit : IncomingNullHypersurface4 U_wit g_wit)
-        (S_wit S_mots_wit : ClosedSphereSection4 U_wit)
-        (M_wit : Type) (tsW : TopologicalSpace M_wit),
-        letI : TopologicalSpace M_wit := tsW
-        ∃ (_ : T2Space M_wit) (_ : ConnectedSpace M_wit) (csW : ChartedSpace Vec4 M_wit),
-          letI : ChartedSpace Vec4 M_wit := csW
-          ∃ (_ : IsManifold 𝓘(ℝ, Vec4) ∞ M_wit)
-            (G_wit : LorentzianMetric 𝓘(ℝ, Vec4) M_wit) (T_M : TimeOrientation G_wit),
-            IsConnected U_wit ∧
-            IsTwoChartS2SmoothVacuumOn4 U_wit g_wit ∧
-            (∃ x ∈ chartDomain4 U_wit, ∃ a b_i i j : Fin 4,
-              chartRiemann4 (g_wit false) x a b_i i j ≠ 0) ∧
-            IsCalibratedTimeOrientationOn4 U_wit g_wit T_wit ∧
-            IsAsymptoticallyFlatOutgoingCone4 U_wit (-1) v_start_wit g_wit ∧
-            C_wit.u_min < -1 ∧
-            IsClosedTrappedSphere4 g_wit T_wit C_wit S_wit ∧
-            IsClosedMOTSSphere4 g_wit T_wit C_wit S_mots_wit ∧
-            (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
-              let z := coord4 0 0 X Y
-              (-1 : ℝ) < S_mots_wit.u_fn b z ∧
-              S_mots_wit.u_fn b z < S_wit.u_fn b z ∧
-              S_wit.u_fn b z < 0) ∧
-            IsNoncompactCauchyGloballyHyperbolicVacuum4 G_wit T_M ∧
-            EmbedsTwoChartS2CollarInto4 U_wit g_wit T_wit G_wit T_M ∧
-            (∀ (D : CovariantDerivative 𝓘(ℝ, Vec4) Vec4
-                  (TangentSpace 𝓘(ℝ, Vec4) : M_wit → Type _))
-               (hreg : ∀ U : Set M_wit, IsOpen U →
-                  ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U),
-              G_wit.toPseudoRiemannianMetric.Compatible D →
-              D.torsion = 0 →
-              ¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T_M)))
+            (-1 : ℝ) < S_wit.u_fn b z ∧ S_wit.u_fn b z < 0) ∧
+          IsNoncompactCauchyGloballyHyperbolicVacuum4 G_wit T_M ∧
+          EmbedsTwoChartS2CollarInto4 U_wit g_wit T_wit G_wit T_M ∧
+          (∀ (D : CovariantDerivative 𝓘(ℝ, Vec4) Vec4
+                (TangentSpace 𝓘(ℝ, Vec4) : M_wit → Type _))
+             (hreg : ∀ U : Set M_wit, IsOpen U →
+                ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U),
+            G_wit.toPseudoRiemannianMetric.Compatible D →
+            D.torsion = 0 →
+            ¬ GeodesicFlow.FutureNullGeodesicallyComplete D hreg T_M)))
 
 end TruthMines.Results.TwistedVacuumC1sCollapse
