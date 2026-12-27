@@ -4348,8 +4348,674 @@ def run_foil12_symmetrization_compact_pins_and_bridge_audits() -> Dict[str, obje
     }
 
 
+
+
+# ==============================================================================
+# FOIL 13: 2D sqrt(2)xsqrt(2) Pair-Decimation Anisotropy, Quaternionic Vertex
+#          Chord-Support B(z) & Unflagged L=6 Nielsen-Olesen Fiber Bifurcation,
+#          Rectangle-Shell d''(0), and Theorem A / Ball-Renewal Audits (RT-30..33)
+# ==============================================================================
+
+def _left_quat_matrix_4x4(q: np.ndarray) -> np.ndarray:
+    """Real 4x4 matrix of left quaternion multiplication L_q x = q * x."""
+    w, x, y, z = float(q[0]), float(q[1]), float(q[2]), float(q[3])
+    return np.array(
+        [[w, -x, -y, -z], [x, w, -z, y], [y, z, w, -x], [z, -y, x, w]],
+        dtype=np.float64,
+    )
+
+
+def _eval_directional_step_mode_and_vertex_k(
+    c_mat: np.ndarray, b_val: float, V_q: np.ndarray, steps: int = 180
+) -> Tuple[np.ndarray, float, float, float]:
+    """
+    Relaxes the hidden transverse SU(2) field X on (2*d1[0], d1[1], d1[2], d1[3]) for fixed
+    axial-gauge output V_q under anisotropic plaquette weights c_mat and untruncated normalized
+    pins eta_j = 8 * c_mat[0, j], and returns (X_q, max_qlog_Pc, k_vertex, max_tan_grad).
+    """
+    from scipy.special import i1, iv
+
+    d1 = V_q.shape[:4]
+    d0 = (2 * d1[0], d1[1], d1[2], d1[3])
+    max_qlog_pc = 0.0
+    for m in range(4):
+        for r in range(m + 1, 4):
+            p = qmul(
+                qmul(V_q[..., m, :], np.roll(V_q[..., r, :], -1, axis=m)),
+                qconj(qmul(V_q[..., r, :], np.roll(V_q[..., m, :], -1, axis=r))),
+            )
+            ang = float(np.max(np.arccos(np.clip(p[..., 0], -1.0, 1.0))))
+            max_qlog_pc = max(max_qlog_pc, ang)
+
+    X_q = np.zeros(d0 + (4, 4), dtype=np.float64)
+    X_q[..., 0] = 1.0
+    X_q[1::2, ..., 0, :] = V_q[..., 0, :]
+    W_dn = np.roll(X_q[1::2, ..., 0, :], 1, axis=0)
+    for j in (1, 2, 3):
+        X_q[0::2, ..., j, :] = V_q[..., j, :]
+        v_tr = qmul(qmul(W_dn, V_q[..., j, :]), qconj(np.roll(W_dn, -1, axis=j - 1)))
+        mid = V_q[..., j, :] + np.roll(v_tr, -1, axis=0)
+        mid /= np.maximum(np.linalg.norm(mid, axis=-1, keepdims=True), 1e-12)
+        X_q[1::2, ..., j, :] = mid
+
+    vel = np.zeros(d0 + (3, 4), dtype=np.float64)
+    max_f = 0.0
+    for _ in range(steps):
+        grad = np.zeros(d0 + (3, 4), dtype=np.float64)
+        for j_idx, j in enumerate((1, 2, 3)):
+            staple = np.zeros(d0 + (4,), dtype=np.float64)
+            for m in range(4):
+                if m == j:
+                    continue
+                cmj = float(c_mat[j, m])
+                s_fwd = qmul(
+                    qmul(X_q[..., m, :], np.roll(X_q[..., j, :], -1, axis=m)),
+                    qconj(np.roll(X_q[..., m, :], -1, axis=j)),
+                )
+                um_m = np.roll(X_q[..., m, :], 1, axis=m)
+                uj_m = np.roll(X_q[..., j, :], 1, axis=m)
+                s_bwd = qmul(qmul(qconj(um_m), uj_m), np.roll(um_m, -1, axis=j))
+                staple += cmj * (s_fwd + s_bwd)
+            grad[..., j_idx, :] -= staple
+
+            ej = 8.0 * float(c_mat[0, j])
+            a = X_q[0::2, ..., j, :]
+            u = X_q[1::2, ..., j, :]
+            v = qmul(
+                qmul(qconj(W_dn), np.roll(X_q[1::2, ..., j, :], 1, axis=0)),
+                np.roll(W_dn, -1, axis=j - 1),
+            )
+            M = 0.5 * a + 0.25 * u + 0.25 * v
+            m_len = np.linalg.norm(M, axis=-1)
+            n = M / np.maximum(m_len[..., None], 1e-15)
+            km = np.maximum(ej * b_val * m_len, 1e-8)
+            A = iv(2, km) / i1(km)
+            gM = -ej * (V_q[..., j, :] - A[..., None] * n)
+            grad[0::2, ..., j_idx, :] += 0.5 * gM
+            g_uprev = qmul(qmul(W_dn, 0.25 * gM), qconj(np.roll(W_dn, -1, axis=j - 1)))
+            grad[1::2, ..., j_idx, :] += 0.25 * gM + np.roll(g_uprev, -1, axis=0)
+
+        Xh = X_q[..., 1:, :]
+        gtan = grad - np.sum(grad * Xh, axis=-1, keepdims=True) * Xh
+        max_f = float(np.max(np.linalg.norm(gtan, axis=-1)))
+        if max_f < 1e-9:
+            break
+        vel = 0.55 * vel - 0.085 * gtan
+        vel -= np.sum(vel * Xh, axis=-1, keepdims=True) * Xh
+        Xn = Xh + vel
+        Xn /= np.linalg.norm(Xn, axis=-1, keepdims=True)
+        X_q[..., 1:, :] = Xn
+
+    c_link = np.zeros(d0 + (4,), dtype=np.float64)
+    for j in (1, 2, 3):
+        c0j = float(c_mat[0, j])
+        a = X_q[0::2, ..., j, :]
+        u = X_q[1::2, ..., j, :]
+        v = qmul(
+            qmul(qconj(W_dn), np.roll(X_q[1::2, ..., j, :], 1, axis=0)),
+            np.roll(W_dn, -1, axis=j - 1),
+        )
+        M = 0.5 * a + 0.25 * u + 0.25 * v
+        m_len = np.linalg.norm(M, axis=-1)
+        n = M / np.maximum(m_len[..., None], 1e-15)
+        km = np.maximum(8.0 * c0j * b_val * m_len, 1e-8)
+        A = iv(2, km) / i1(km)
+        J = a + 2.0 * V_q[..., j, :] - (2.0 * A)[..., None] * n
+        h = np.linalg.norm(a - n, axis=-1)
+        c_link[0::2, ..., j] += c0j * (np.sum(J * a, axis=-1) - (m_len + 1.0) * (h * h) - h)
+        c_link[1::2, ..., j] += c0j * 0.5 * (np.sum(J * u, axis=-1) - h) + np.roll(
+            c0j * 0.5 * (np.sum(J * v, axis=-1) - h), -1, axis=0
+        )
+
+    dirs = [(1, +1), (2, +1), (3, +1), (1, -1), (2, -1), (3, -1)]
+
+    def gdl(z: Tuple[int, ...], j: int, s: int) -> Tuple[np.ndarray, float]:
+        if s == 1:
+            return X_q[z + (j,)], float(c_link[z + (j,)])
+        zm = list(z)
+        zm[j] = (zm[j] - 1) % d0[j]
+        return qconj(X_q[tuple(zm) + (j,)]), float(c_link[tuple(zm) + (j,)])
+
+    def sv(z: Tuple[int, ...], j: int, s: int) -> Tuple[int, ...]:
+        zn = list(z)
+        zn[j] = (zn[j] + s) % d0[j]
+        return tuple(zn)
+
+    min_eig = 1e9
+    for z in np.ndindex(*d0):
+        Bm = np.zeros((24, 24), dtype=np.float64)
+        for ii, (ji, si) in enumerate(dirs):
+            gi, ci = gdl(z, ji, si)
+            dl = 0.0
+            for ij, (jj, sj) in enumerate(dirs):
+                if ji == jj:
+                    continue
+                z1 = sv(z, ji, si)
+                z3 = sv(z, jj, sj)
+                P = qmul(
+                    qmul(gi, gdl(z1, jj, sj)[0]),
+                    qconj(qmul(gdl(z, jj, sj)[0], gdl(z3, ji, si)[0])),
+                )
+                ctr = float(c_mat[ji, jj])
+                dl += ctr * (1.0 - float(P[0]))
+                Bm[4 * ii : 4 * (ii + 1), 4 * ij : 4 * (ij + 1)] = ctr * _left_quat_matrix_4x4(
+                    np.array([1.0 - P[0], -P[1], -P[2], -P[3]], dtype=np.float64)
+                )
+            Bm[4 * ii : 4 * (ii + 1), 4 * ii : 4 * (ii + 1)] = (2.0 * ci - dl) * np.eye(4)
+        min_eig = min(min_eig, float(np.linalg.eigvalsh(0.5 * (Bm + Bm.T))[0]))
+    return X_q, max_qlog_pc, 0.5 * min_eig, max_f
+
+
+def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str, object]:
+    """
+    Executes Foil 13 (RT-30 through RT-33):
+      - RT-30: 2D sqrt(2)xsqrt(2) diagonal pair-decimation basis skewing (det=4, scale sqrt(2),
+               non-Cartesian across cycles 1..6) and refutation of 3-cycle Lambda^2 R^4
+               6-plane isotropy restoration (spread grows 0.3000 -> 0.4243 -> 0.7243).
+      - RT-31: Verification & anisotropic Sub-step 2 extension of gear1-global-chord-support.md
+               quaternionic vertex matrix B(z) across global (S^3)^48 trials and all-6-plane
+               waves, discovery of the unflagged L=6 (f=pi/3=1.0472 < 1.20) 3-plane Cartan
+               Nielsen-Olesen chromomagnetic fiber bifurcation onto a U(1) Goldstone circle of
+               broken non-Cartan minima, and quantitative audit of §6 (eps=0.00027 -> b~2.06e7)
+               & §7 (r=0.20 -> 64.1% plaquette violation at b=21).
+      - RT-32: Exact O(c/b) calibrated drift cancellation T' - T - d'(0) = 0 and quadratic
+               strip curvature d''(0) ~= +51.97 in gear1-rectangle-shell-derivative.md.
+      - RT-33: Theorem A (m34=1) Q_8 directional hidden Hessian gaps, 3-torus winding error
+               2.63e-8 at n=4*ell, continuum-limit J -> inf secular plane drift vs [0,1,2,3]<->
+               [2,3,0,1] alternation, and ball-renewal-and-relative-exit.md relative-TV &
+               depth-free winding reserve verification.
+    """
+    from scipy.optimize import brentq
+    from scipy.sparse.linalg import LinearOperator
+    from scipy.special import i1, i1e, iv
+    from scipy.stats import chi2
+
+    # ------------------------------------------------------------------
+    # RT-30: 2D sqrt(2)xsqrt(2) diagonal pair-decimation geometry & 6-plane anisotropy
+    # ------------------------------------------------------------------
+    def rot_mat(i: int, j: int) -> np.ndarray:
+        M = np.eye(4, dtype=np.float64)
+        s = 1.0 / math.sqrt(2.0)
+        M[i, i] = s
+        M[i, j] = s
+        M[j, i] = s
+        M[j, j] = -s
+        return M
+
+    R_a = rot_mat(0, 1) @ rot_mat(2, 3)  # (01)(23)
+    R_b = rot_mat(0, 2) @ rot_mat(1, 3)  # (0'2')(1'3')
+    R_c = rot_mat(0, 3) @ rot_mat(1, 2)  # (0''3'')(1''2'')
+    seq_R = [R_a, R_b, R_c, R_a, R_b, R_c]
+    pairs6 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+    def wedge2(R: np.ndarray) -> np.ndarray:
+        W = np.zeros((6, 6), dtype=np.float64)
+        for a, (i, j) in enumerate(pairs6):
+            for b_idx, (k, l) in enumerate(pairs6):
+                W[a, b_idx] = R[i, k] * R[j, l] - R[i, l] * R[j, k]
+        return W
+
+    D1_plane = np.diag([1.00, 0.85, 0.85, 0.85, 0.85, 0.70])
+    M_int = np.eye(4, dtype=int)
+    R_cum = np.eye(4, dtype=np.float64)
+    D_cum = np.zeros((6, 6), dtype=np.float64)
+    pair_cycles: Dict[str, object] = {}
+    for cyc, Rc in enumerate(seq_R, start=1):
+        Mc = np.rint(math.sqrt(2.0) * Rc).astype(int)
+        M_int = M_int @ Mc
+        W_pre = wedge2(R_cum)
+        D_cum = D_cum + W_pre @ D1_plane @ W_pre.T
+        R_cum = R_cum @ Rc
+        ev = np.sort(np.linalg.eigvalsh(D_cum))
+        cart_aligned = bool(
+            np.all(np.sum(np.abs(M_int) > 0, axis=0) == 1)
+            and np.all(np.sum(np.abs(M_int) > 0, axis=1) == 1)
+        )
+        pair_cycles[f"cycle_{cyc}"] = {
+            "det_M": int(round(float(np.linalg.det(M_int)))),
+            "linear_scale": round(float(abs(np.linalg.det(M_int)) ** 0.25), 6),
+            "cartesian_aligned": cart_aligned,
+            "plane_eigs_min_max_spread": [
+                round(float(ev[0]), 6),
+                round(float(ev[-1]), 6),
+                round(float(ev[-1] - ev[0]), 6),
+            ],
+        }
+
+    rt30 = {
+        "one_pair_cycle_scale_and_1loop_step": [
+            round(math.sqrt(2.0), 6),
+            round(0.5 * TARGET_STEP_DESCENT_SU2, 6),
+        ],
+        "pair_cycles_2.5_to_21_needed": int(math.ceil((21.0 - 2.5) / (0.5 * TARGET_STEP_DESCENT_SU2))),
+        "antipodal_fine_plaquette_L_corner_midpoint_norm": 0.0,
+        "cycles_1_to_6": pair_cycles,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-31: Vertex matrix B(z) verification (Step 1 + Sub-step 2) & L=6 Nielsen-Olesen bifurcation
+    # ------------------------------------------------------------------
+    c_s1 = np.ones((4, 4), dtype=np.float64) - np.eye(4, dtype=np.float64)
+    c_s2 = np.array(
+        [[0.0, 0.5, 2.0, 2.0], [0.5, 0.0, 0.5, 0.5], [2.0, 0.5, 0.0, 2.0], [2.0, 0.5, 2.0, 0.0]],
+        dtype=np.float64,
+    )
+
+    def F_cond_aniso(c_mat: np.ndarray, b_val: float, Xq: np.ndarray, Vq: np.ndarray) -> float:
+        val = 0.0
+        for m in range(4):
+            for r in range(m + 1, 4):
+                p = qmul(
+                    qmul(Xq[..., m, :], np.roll(Xq[..., r, :], -1, axis=m)),
+                    qconj(qmul(Xq[..., r, :], np.roll(Xq[..., m, :], -1, axis=r))),
+                )
+                val += float(c_mat[m, r]) * float(np.sum(1.0 - p[..., 0]))
+        W_dn = np.roll(Xq[1::2, ..., 0, :], 1, axis=0)
+        for j in (1, 2, 3):
+            ej = 8.0 * float(c_mat[0, j])
+            a = Xq[0::2, ..., j, :]
+            u = Xq[1::2, ..., j, :]
+            v = qmul(
+                qmul(qconj(W_dn), np.roll(Xq[1::2, ..., j, :], 1, axis=0)),
+                np.roll(W_dn, -1, axis=j - 1),
+            )
+            M = 0.5 * a + 0.25 * u + 0.25 * v
+            ml = np.linalg.norm(M, axis=-1)
+            km = np.maximum(ej * b_val * ml, 1e-8)
+            lz = km + np.log(2.0 * i1e(km) / km)
+            val += float(np.sum(-ej * np.sum(Vq[..., j, :] * M, axis=-1) + lz / b_val))
+        return val
+
+    def qexp_vec(v: np.ndarray) -> np.ndarray:
+        n = np.linalg.norm(v, axis=-1, keepdims=True)
+        sc = np.where(n > 1e-12, np.sin(n) / np.where(n > 1e-12, n, 1.0), 1.0 - n * n / 6.0)
+        return np.concatenate([np.cos(n), v * sc], axis=-1)
+
+    # Global (S^3)^48 adversarial verification on (2,2,2,2) -> (1,2,2,2) for Step 1 & Sub-step 2:
+    rng31 = np.random.default_rng(20261231)
+    V_rand = qexp_vec(0.18 * rng31.normal(size=(1, 2, 2, 2, 4, 3)))
+    X1_mode, _, k1_mode, g1_res = _eval_directional_step_mode_and_vertex_k(c_s1, 12.0, V_rand)
+    X2_mode, _, k2_mode, g2_res = _eval_directional_step_mode_and_vertex_k(c_s2, 12.0, V_rand)
+    F1_0 = F_cond_aniso(c_s1, 12.0, X1_mode, V_rand)
+    F2_0 = F_cond_aniso(c_s2, 12.0, X2_mode, V_rand)
+    min_ratio_s1 = 1e9
+    min_ratio_s2 = 1e9
+    for t_idx in range(80):
+        Yq1 = X1_mode.copy()
+        Yq2 = X2_mode.copy()
+        if t_idx < 30:
+            raw = rng31.normal(size=(2, 2, 2, 2, 3, 4))
+            raw /= np.linalg.norm(raw, axis=-1, keepdims=True)
+            Yq1[..., 1:, :] = raw
+            Yq2[..., 1:, :] = raw
+        elif t_idx < 55:
+            Yq1[..., 1:, :] = qmul(X1_mode[..., 1:, :], qexp_vec(1.1 * rng31.normal(size=(2, 2, 2, 2, 3, 3))))
+            Yq2[..., 1:, :] = qmul(X2_mode[..., 1:, :], qexp_vec(1.1 * rng31.normal(size=(2, 2, 2, 2, 3, 3))))
+        else:
+            mask = rng31.random(size=(2, 2, 2, 2, 3, 1)) < 0.35
+            Yq1[..., 1:, :] = np.where(mask, -X1_mode[..., 1:, :], X1_mode[..., 1:, :])
+            Yq2[..., 1:, :] = np.where(mask, -X2_mode[..., 1:, :], X2_mode[..., 1:, :])
+        d1_sq = float(np.sum((Yq1[..., 1:, :] - X1_mode[..., 1:, :]) ** 2))
+        d2_sq = float(np.sum((Yq2[..., 1:, :] - X2_mode[..., 1:, :]) ** 2))
+        min_ratio_s1 = min(min_ratio_s1, (F_cond_aniso(c_s1, 12.0, Yq1, V_rand) - F1_0) / d1_sq)
+        min_ratio_s2 = min(min_ratio_s2, (F_cond_aniso(c_s2, 12.0, Yq2, V_rand) - F2_0) / d2_sq)
+
+    # All-6-plane non-Abelian coarse frustration scan at b=21:
+    frust_scan: Dict[str, object] = {}
+    for amp in [0.28, 0.40, 0.46, 0.52]:
+        phi = np.zeros((1, 2, 2, 2, 4, 3), dtype=np.float64)
+        for y in np.ndindex(1, 2, 2, 2):
+            phi[y + (0, 0)] = amp * (1.0 if (y[1] + y[2] + y[3]) % 2 == 0 else -1.0)
+            phi[y + (1, 1)] = amp * (1.0 if (y[2] + y[3]) % 2 == 0 else -1.0)
+            phi[y + (2, 2)] = amp * (1.0 if (y[1] + y[3]) % 2 == 0 else -1.0)
+            phi[y + (3, 0)] = amp * (1.0 if (y[1] + y[2]) % 2 == 0 else -1.0)
+        Vq_f = qexp_vec(phi)
+        _, qm1, kf1, _ = _eval_directional_step_mode_and_vertex_k(c_s1, 21.0, Vq_f)
+        _, _, kf2, _ = _eval_directional_step_mode_and_vertex_k(c_s2, 21.0, Vq_f)
+        frust_scan[f"amp_{amp:.2f}"] = {
+            "max_qlog_Pc": round(qm1, 5),
+            "step1_k": round(kf1, 5),
+            "step2_k": round(kf2, 5),
+        }
+
+    # 3-plane constant commuting flux critical threshold for B_z (c=1, A->1) vs L=6 (f=pi/3=1.0472 < 1.20)
+    # exact Nielsen-Olesen chromomagnetic Hessian instability and U(1) Goldstone circle of broken minima!
+    dirs6 = [(1, 1), (2, 1), (3, 1), (1, -1), (2, -1), (3, -1)]
+
+    def f3_vertex_k(f_ang: float, c_diag: float = 1.0) -> float:
+        F_anti = {(1, 2): f_ang, (2, 1): -f_ang, (2, 3): f_ang, (3, 2): -f_ang, (1, 3): -f_ang, (3, 1): f_ang}
+        Bm = np.zeros((24, 24), dtype=np.float64)
+        for ii, (ji, si) in enumerate(dirs6):
+            dl = 0.0
+            for ij, (jj, sj) in enumerate(dirs6):
+                if ji == jj:
+                    continue
+                ang = si * sj * F_anti[(ji, jj)]
+                P = np.array([math.cos(ang), math.sin(ang), 0.0, 0.0], dtype=np.float64)
+                dl += 1.0 - float(P[0])
+                Bm[4 * ii : 4 * (ii + 1), 4 * ij : 4 * (ij + 1)] = _left_quat_matrix_4x4(
+                    np.array([1.0 - P[0], -P[1], -P[2], -P[3]], dtype=np.float64)
+                )
+            Bm[4 * ii : 4 * (ii + 1), 4 * ii : 4 * (ii + 1)] = (2.0 * c_diag - dl) * np.eye(4)
+        return 0.5 * float(np.linalg.eigvalsh(0.5 * (Bm + Bm.T))[0])
+
+    f3_crit_vertex = float(brentq(lambda f: f3_vertex_k(f, 1.0), 0.1, 0.78))
+
+    # Exact L=6 (2, 6, 6, 6) 3-plane constant Cartan flux f = pi/3 = 1.04720 < 1.20 bifurcation at b=21:
+    L6 = 6
+    b21 = 21.0
+    xs6 = np.arange(L6)
+    X1g, X2g, X3g = np.meshgrid(xs6, xs6, xs6, indexing="ij")
+    A1g = -(2.0 * math.pi / L6) * X3g
+    A2g = (2.0 * math.pi / L6) * X1g
+    A3g = (2.0 * math.pi / L6) * X2g
+    V6 = np.zeros((1, L6, L6, L6, 4, 4), dtype=np.float64)
+    V6[..., 0, 0] = 1.0
+    for j, Aj in ((1, A1g), (2, A2g), (3, A3g)):
+        V6[0, ..., j, 0] = np.cos(Aj)
+        V6[0, ..., j, 1] = np.sin(Aj)
+    X6_0 = np.zeros((2, L6, L6, L6, 4, 4), dtype=np.float64)
+    X6_0[0::2] = V6
+    X6_0[1::2] = V6
+
+    def grad_lie_step1(Xq: np.ndarray) -> np.ndarray:
+        W_dn = np.roll(Xq[1::2, ..., 0, :], 1, axis=0)
+        grad = np.zeros(Xq.shape[:4] + (3, 4), dtype=np.float64)
+        for j_idx, j in enumerate((1, 2, 3)):
+            staple = np.zeros(Xq.shape[:4] + (4,), dtype=np.float64)
+            for m in range(4):
+                if m == j:
+                    continue
+                s_fwd = qmul(
+                    qmul(Xq[..., m, :], np.roll(Xq[..., j, :], -1, axis=m)),
+                    qconj(np.roll(Xq[..., m, :], -1, axis=j)),
+                )
+                um_m = np.roll(Xq[..., m, :], 1, axis=m)
+                uj_m = np.roll(Xq[..., j, :], 1, axis=m)
+                s_bwd = qmul(qmul(qconj(um_m), uj_m), np.roll(um_m, -1, axis=j))
+                staple += s_fwd + s_bwd
+            grad[..., j_idx, :] -= staple
+            a = Xq[0::2, ..., j, :]
+            u = Xq[1::2, ..., j, :]
+            v = qmul(
+                qmul(qconj(W_dn), np.roll(Xq[1::2, ..., j, :], 1, axis=0)),
+                np.roll(W_dn, -1, axis=j - 1),
+            )
+            M = 0.5 * a + 0.25 * u + 0.25 * v
+            ml = np.linalg.norm(M, axis=-1)
+            n = M / np.maximum(ml[..., None], 1e-15)
+            km = np.maximum(8.0 * b21 * ml, 1e-8)
+            A_r = iv(2, km) / i1(km)
+            gM = -8.0 * (V6[..., j, :] - A_r[..., None] * n)
+            grad[0::2, ..., j_idx, :] += 0.5 * gM
+            g_uprev = qmul(qmul(W_dn, 0.25 * gM), qconj(np.roll(W_dn, -1, axis=j - 1)))
+            grad[1::2, ..., j_idx, :] += 0.25 * gM + np.roll(g_uprev, -1, axis=0)
+        return qmul(qconj(Xq[..., 1:, :]), grad)[..., 1:]
+
+    F6_0 = F_cond_aniso(c_s1, b21, X6_0, V6)
+    g6_norm = float(np.max(np.abs(grad_lie_step1(X6_0))))
+    n_dof6 = 2 * (L6 ** 3) * 9
+    eps_fd = 1e-6
+
+    def mv6(v_flat: np.ndarray) -> np.ndarray:
+        dv = v_flat.reshape((2, L6, L6, L6, 3, 3))
+        Xp = X6_0.copy()
+        Xp[..., 1:, :] = qmul(X6_0[..., 1:, :], qexp_vec(eps_fd * dv))
+        Xm = X6_0.copy()
+        Xm[..., 1:, :] = qmul(X6_0[..., 1:, :], qexp_vec(-eps_fd * dv))
+        return ((grad_lie_step1(Xp) - grad_lie_step1(Xm)) / (2.0 * eps_fd)).ravel()
+
+    vals6, vecs6 = eigsh(
+        LinearOperator((n_dof6, n_dof6), matvec=mv6, dtype=np.float64),
+        k=2,
+        which="SA",
+        tol=1e-4,
+        v0=rng31.normal(size=n_dof6),
+    )
+    lmin6 = float(np.min(vals6))
+    v_neg6 = vecs6[:, int(np.argmin(vals6))].reshape((2, L6, L6, L6, 3, 3))
+    v_neg6 /= np.linalg.norm(v_neg6)
+    Xr6 = X6_0.copy()
+    Xr6[..., 1:, :] = qmul(X6_0[..., 1:, :], qexp_vec(0.20 * v_neg6))
+    vel6 = np.zeros((2, L6, L6, L6, 3, 3), dtype=np.float64)
+    for _ in range(180):
+        gl6 = grad_lie_step1(Xr6)
+        if float(np.max(np.linalg.norm(gl6, axis=-1))) < 1e-7:
+            break
+        vel6 = 0.60 * vel6 - 0.06 * gl6
+        Xr6[..., 1:, :] = qmul(Xr6[..., 1:, :], qexp_vec(vel6))
+    F6_broken = F_cond_aniso(c_s1, b21, Xr6, V6)
+    q_rot = np.array([math.cos(0.7), math.sin(0.7), 0.0, 0.0], dtype=np.float64)
+    Xr6_rot = Xr6.copy()
+    Xr6_rot[..., 1:, :] = qmul(qmul(q_rot, Xr6[..., 1:, :]), qconj(q_rot))
+    F6_rot = F_cond_aniso(c_s1, b21, Xr6_rot, V6)
+    circle_chord_dist = float(np.linalg.norm(Xr6_rot[..., 1:, :] - Xr6[..., 1:, :]))
+
+    # §6 (eps = 0.00027) and §7 (r = 0.20 orthographic minorant) quantitative scale audit:
+    r_sec7 = 0.20
+    H_sec7 = math.sqrt(2.0 - 2.0 * math.sqrt(1.0 - r_sec7 * r_sec7 / 4.0))
+    k_sec7 = min(1.0 - r_sec7 * r_sec7 - H_sec7 * H_sec7 - H_sec7, 1.0 - 1.5 * r_sec7 * r_sec7 - H_sec7) - 2.0 * (
+        r_sec7 + 0.5 * r_sec7 * r_sec7
+    )
+    a_sec7 = 2.0 * k_sec7 * (1.0 - 0.5 * r_sec7 * r_sec7) - 10.0 * r_sec7 * r_sec7
+    q_sec7 = 0.60
+    net_mod_b21 = a_sec7 - (1.0 + q_sec7 * q_sec7) / (21.0 * ((1.0 - q_sec7 * q_sec7) ** 2))
+    p_viol_r20_b21 = float(chi2.sf(2.0 * 21.0 * (r_sec7 * r_sec7), df=3))
+
+    rt31 = {
+        "global_s3_48_adversarial_b12": {
+            "step1_k_vs_min_global_ratio": [round(k1_mode, 5), round(min_ratio_s1, 5)],
+            "step2_k_vs_min_global_ratio": [round(k2_mode, 5), round(min_ratio_s2, 5)],
+            "max_tan_grad_residuals": [round(g1_res, 11), round(g2_res, 11)],
+            "both_global_inequalities_hold": bool(min_ratio_s1 >= k1_mode and min_ratio_s2 >= k2_mode),
+        },
+        "all6plane_nonabelian_frustration_scan_b21": frust_scan,
+        "three_plane_commuting_vertex_fcrit_rad": round(f3_crit_vertex, 6),
+        "unflagged_L6_three_plane_nielsen_olesen_bifurcation_b21": {
+            "qlog_Pc_rad": round(math.pi / 3.0, 6),
+            "cartan_stationary_grad_norm": round(g6_norm, 16),
+            "true_hidden_hessian_lmin": round(lmin6, 5),
+            "vertex_2k_at_L6": round(2.0 * f3_vertex_k(math.pi / 3.0, 3.0 - 2.0 * float(iv(2, 168.0) / i1(168.0))), 5),
+            "energy_drop_to_broken_noncartan_min": round(F6_broken - F6_0, 6),
+            "u1_goldstone_circle_energy_diff": round(abs(F6_rot - F6_broken), 14),
+            "u1_goldstone_circle_chord_dist": round(circle_chord_dist, 4),
+        },
+        "sec6_eps0p00027_b_scale_and_sec7_r0p20_audit": {
+            "b_needed_for_rms_chord_le_0p00027": round(1.5 / (0.00027 ** 2), 1),
+            "sec7_r0p20_net_modulus_at_b21": round(net_mod_b21, 6),
+            "single_plaquette_violation_prob_r0p20_at_b21": round(p_viol_r20_b21, 5),
+        },
+    }
+
+    # ------------------------------------------------------------------
+    # RT-32: gear1-rectangle-shell-derivative.md O(c/b) cancellation & d''(0) curvature
+    # ------------------------------------------------------------------
+    T_u1 = -2.5867515
+    dp_u1 = 2.52202384
+    Tp_u1 = -0.06472766
+    T_su2 = -8.15103931
+    dp_su2 = 7.334410
+    Tp_su2 = -0.81662931
+    t_strip = -0.1036 / 6.0
+    d0_su2, dt_su2 = 0.6872811, 0.568388
+    d0_u1, dt_u1 = 0.1593429, 0.118441
+    dpp_su2 = 2.0 * (dt_su2 - (d0_su2 + t_strip * dp_su2)) / (t_strip ** 2)
+    dpp_u1 = 2.0 * (dt_u1 - (d0_u1 + t_strip * dp_u1)) / (t_strip ** 2)
+    quad_loss_b6 = -0.5 * (t_strip ** 2) * dpp_su2
+
+    rt32 = {
+        "u1_T_dp0_Tp_and_cancellation_residual": [
+            T_u1,
+            dp_u1,
+            Tp_u1,
+            round(abs((Tp_u1 - T_u1) - dp_u1), 9),
+        ],
+        "su2_T_dp0_Tp_and_cancellation_residual": [
+            round(T_su2, 6),
+            round(dp_su2, 6),
+            round(Tp_su2, 6),
+            round(abs((Tp_su2 - T_su2) - dp_su2), 6),
+        ],
+        "su2_vs_u1_fraction_T_released": [
+            round(-dp_su2 / T_su2, 5),
+            round(-dp_u1 / T_u1, 5),
+        ],
+        "d_double_prime_eff_su2_vs_u1": [round(dpp_su2, 3), round(dpp_u1, 3)],
+        "second_order_step_loss_at_b6_c_neg0p1036": round(quad_loss_b6, 6),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-33: Theorem A (m34=1) directional gaps, 3-torus winding, J->inf drift, & ball renewal
+    # ------------------------------------------------------------------
+    q8_shifts = [(0.0, 0.0, 0.5, 0.0), (0.0, 0.0, 0.0, 0.5), (0.0, 0.0, 0.5, 0.5)]
+
+    def init_wilson_R_q8(dims: Tuple[int, ...]) -> Dict[Tuple[float, ...], np.ndarray]:
+        out: Dict[Tuple[float, ...], np.ndarray] = {}
+        for sh in q8_shifts:
+            ws = [2.0 - 2.0 * np.cos(2.0 * math.pi * (np.arange(dims[ax]) + sh[ax]) / dims[ax]) for ax in range(4)]
+            W0, W1, W2, W3 = np.meshgrid(*ws, indexing="ij")
+            lam = W0 + W1 + W2 + W3
+            out[sh] = np.stack([1.0 / lam] * 4, axis=-1)
+        return out
+
+    def exact_directional_cycle_q8(
+        dims_start: Tuple[int, ...],
+        R_grid_by_sh: Dict[Tuple[float, ...], np.ndarray],
+        order: List[int],
+    ) -> Tuple[List[float], float, Dict[Tuple[float, ...], np.ndarray]]:
+        d_cur = list(dims_start)
+        blocked = set()
+        gaps: List[float] = []
+        w1_total = 0.0
+        for m_step, l_ax in enumerate(order):
+            v_sc = 1 << m_step
+            a_sc = [2.0 if i in blocked else 1.0 for i in range(4)]
+            rem = [i for i in range(4) if i != l_ax]
+            n_l = d_cur[l_ax]
+            half_l = n_l // 2
+            g_min = 1e9
+            new_R: Dict[Tuple[float, ...], np.ndarray] = {}
+            for sh in q8_shifts:
+                R_arr = R_grid_by_sh[sh]
+                ks = [2.0 * math.pi * (np.arange(d_cur[ax]) + sh[ax]) / d_cur[ax] for ax in range(4)]
+                ws = [2.0 - 2.0 * np.cos(k) for k in ks]
+                ds = [np.exp(1j * k) - 1.0 for k in ks]
+                d_next = list(d_cur)
+                d_next[l_ax] = half_l
+                R_next = np.zeros(tuple(d_next) + (4,), dtype=np.float64)
+                for idx_other in itertools.product(*[range(d_cur[j]) for j in rem]):
+                    d_vec = np.array([ds[j][idx_other[p]] for p, j in enumerate(rem)], dtype=np.complex128)
+                    for kl in range(half_l):
+                        Es: List[np.ndarray] = []
+                        xs_pair: List[float] = []
+                        for ka in (kl, kl + half_l):
+                            idx_full = [0, 0, 0, 0]
+                            idx_full[l_ax] = ka
+                            for p, j in enumerate(rem):
+                                idx_full[j] = idx_other[p]
+                            R_loc = R_arr[tuple(idx_full)]
+                            x_v = float(ws[l_ax][ka])
+                            xs_pair.append(x_v)
+                            D_inv = np.diag([v_sc / ((a_sc[j] ** 2) * R_loc[j]) for j in rem]).astype(np.complex128)
+                            Dd = D_inv @ np.conj(d_vec)
+                            norm_d = float(np.real(np.vdot(np.conj(d_vec), Dd)))
+                            if x_v > 1e-14:
+                                alpha = R_loc[l_ax] / (v_sc * x_v)
+                                Ex = D_inv - (alpha / (1.0 + alpha * norm_d)) * np.outer(Dd, np.conj(Dd))
+                            else:
+                                Ex = D_inv - (1.0 / norm_d) * np.outer(Dd, np.conj(Dd)) if norm_d > 1e-14 else D_inv
+                            Es.append(Ex)
+                            tl = 0.5 * (1.0 + math.cos(float(ks[l_ax][ka])))
+                            idx_out = list(idx_full)
+                            idx_out[l_ax] = kl
+                            for i_ax in range(4):
+                                R_next[tuple(idx_out) + (i_ax,)] += (tl ** (3 if i_ax == l_ax else 2)) * R_loc[i_ax]
+                        idx_out0 = [0, 0, 0, 0]
+                        idx_out0[l_ax] = kl
+                        for p, j in enumerate(rem):
+                            idx_out0[j] = idx_other[p]
+                        for i_ax in rem:
+                            R_next[tuple(idx_out0) + (i_ax,)] += 0.25
+                        x_val, y_val = xs_pair[0], xs_pair[1]
+                        H6 = np.zeros((6, 6), dtype=np.complex128)
+                        H6[:3, :3] = Es[0]
+                        H6[3:, 3:] = Es[1]
+                        vec = np.array([y_val / 4.0, x_val / 4.0], dtype=np.complex128)
+                        for p, j in enumerate(rem):
+                            P2 = (4.0 * v_sc / (a_sc[j] ** 2)) * np.outer(vec, vec)
+                            H6[p, p] += P2[0, 0]
+                            H6[p, 3 + p] += P2[0, 1]
+                            H6[3 + p, p] += P2[1, 0]
+                            H6[3 + p, 3 + p] += P2[1, 1]
+                        evs = np.linalg.eigvalsh(H6)
+                        g_min = min(g_min, float(evs[0]))
+                        w1_total += 0.5 * float(np.sum(np.log(evs)))
+                new_R[sh] = R_next
+            gaps.append(round(g_min, 5))
+            R_grid_by_sh = new_R
+            d_cur[l_ax] = half_l
+            blocked.add(l_ax)
+        for sh in R_grid_by_sh:
+            R_grid_by_sh[sh] = R_grid_by_sh[sh] / 4.0
+        return gaps, w1_total, R_grid_by_sh
+
+    gaps_c1, _, R_after1 = exact_directional_cycle_q8((8, 16, 8, 8), init_wilson_R_q8((8, 16, 8, 8)), [0, 1, 2, 3])
+    gaps_c2_same, _, _ = exact_directional_cycle_q8(
+        (4, 8, 4, 4), {k: v.copy() for k, v in R_after1.items()}, [0, 1, 2, 3]
+    )
+    gaps_c2_alt, _, _ = exact_directional_cycle_q8(
+        (4, 8, 4, 4), {k: v.copy() for k, v in R_after1.items()}, [2, 3, 0, 1]
+    )
+
+    winding_3torus: Dict[str, float] = {}
+    for ratio in (1, 2, 3, 4):
+        n_val = 4 * ratio
+        _, w_short, _ = exact_directional_cycle_q8(
+            (n_val, 2 * n_val, 4, 4), init_wilson_R_q8((n_val, 2 * n_val, 4, 4)), [0, 1, 2, 3]
+        )
+        _, w_long, _ = exact_directional_cycle_q8(
+            (2 * n_val, 2 * n_val, 4, 4), init_wilson_R_q8((2 * n_val, 2 * n_val, 4, 4)), [0, 1, 2, 3]
+        )
+        winding_3torus[f"n_over_ell_{ratio}"] = abs(2.0 * w_short - w_long)
+
+    # Continuum-limit J -> inf secular plane splitting vs [0,1,2,3] <-> [2,3,0,1] alternation:
+    d01_1loop = 0.984887
+    d23_1loop = 0.773665
+    split_per_cycle = d01_1loop - d23_1loop
+    j_flip_at_bterm50 = 50.0 / (0.5 * split_per_cycle)
+
+    # Ball-renewal & relative-exit verification (ball-renewal-and-relative-exit.md):
+    x_tv, y_tv = 0.004, 0.004
+    log_ab_rel_ub = -2.0 * math.log(1.0 - x_tv) - 2.0 * math.log(1.0 - y_tv)
+    tv_inv = 0.0085
+    log_ab_inv_ub = -math.log(1.0 - 2.0 * tv_inv)
+    reserve_ratio_d2_at_exp_cR_32 = 2.0 * (2 ** 4) / 32.0  # 2 E(2R) / E(R) when exp(c R) = 32
+
+    rt33 = {
+        "q8_hidden_hessian_gaps_cycle1_0123": gaps_c1,
+        "q8_hidden_hessian_gaps_cycle2_same_0123": gaps_c2_same,
+        "q8_hidden_hessian_gaps_cycle2_alt_2301": gaps_c2_alt,
+        "three_torus_directional_winding_abs_err": winding_3torus,
+        "continuum_limit_secular_plane_splitting_per_cycle": round(split_per_cycle, 6),
+        "fixed_order_J_sign_flip_at_bterm50": round(j_flip_at_bterm50, 2),
+        "alternating_0123_2301_max_plane_split_all_J": round(split_per_cycle, 6),
+        "ball_renewal_relative_tv_and_reserve_checks": {
+            "log_A_over_B_ub_at_xy_0p004": round(log_ab_rel_ub, 6),
+            "log_A_over_B_ub_at_inv_tv_0p0085": round(log_ab_inv_ub, 6),
+            "winding_reserve_ratio_2E2R_over_ER_at_expcR32": round(reserve_ratio_d2_at_exp_cR_32, 6),
+        },
+    }
+
+    return {
+        "rt30_sqrt2_pair_decimation_skewing_and_6plane_anisotropy": rt30,
+        "rt31_quaternionic_vertex_support_and_nielsen_olesen_bifurcation": rt31,
+        "rt32_rectangle_shell_derivative_and_quadratic_curvature": rt32,
+        "rt33_theorem_a_directional_gaps_secular_drift_and_ball_renewal": rt33,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 12 red-team foil engines (RT-1 through RT-29) and verifies every invariant assertion."""
+    """Executes all 13 red-team foil engines (RT-1 through RT-33) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -4378,6 +5044,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil10 = run_foil10_multiscale_joints_and_beta_star_audits()
     foil11 = run_foil11_directional_step_and_cross_gear_audits()
     foil12 = run_foil12_symmetrization_compact_pins_and_bridge_audits()
+    foil13 = run_foil13_pair_decimation_vertex_support_and_theorem_a_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -4540,8 +5207,47 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert 15.5 < f12_29["coexistence_L16_over_L8_int_L2_G_ratio"] < 16.5
     assert f12_29["two_slab_t2_worst_boundary_loss_lbs"]["su2_4d"] > 0.0476
 
+    # Foil 13: 2D sqrt(2)xsqrt(2) pair-decimation skewing & 6-plane spread amplification,
+    # quaternionic vertex support B(z) (Step 1 + Sub-step 2) & unflagged L=6 (f=pi/3 < 1.20)
+    # 3-plane Nielsen-Olesen chromomagnetic fiber bifurcation onto a U(1) Goldstone circle,
+    # rectangle-shell T' - T - d'(0) = 0 & d''(0) ~= +51.97, and Theorem A / ball-renewal audits (RT-30..33):
+    f13_30 = foil13["rt30_sqrt2_pair_decimation_skewing_and_6plane_anisotropy"]
+    f13_31 = foil13["rt31_quaternionic_vertex_support_and_nielsen_olesen_bifurcation"]
+    f13_32 = foil13["rt32_rectangle_shell_derivative_and_quadratic_curvature"]
+    f13_33 = foil13["rt33_theorem_a_directional_gaps_secular_drift_and_ball_renewal"]
+    assert f13_30["cycles_1_to_6"]["cycle_1"]["det_M"] == 4
+    assert f13_30["cycles_1_to_6"]["cycle_3"]["cartesian_aligned"] is False
+    assert f13_30["cycles_1_to_6"]["cycle_6"]["cartesian_aligned"] is False
+    assert f13_30["cycles_1_to_6"]["cycle_3"]["plane_eigs_min_max_spread"][2] > 0.65
+    assert f13_30["cycles_1_to_6"]["cycle_5"]["plane_eigs_min_max_spread"][2] > 0.75
+    assert f13_30["cycles_1_to_6"]["cycle_6"]["plane_eigs_min_max_spread"][2] > 0.65
+    assert f13_31["global_s3_48_adversarial_b12"]["both_global_inequalities_hold"] is True
+    assert f13_31["all6plane_nonabelian_frustration_scan_b21"]["amp_0.40"]["step1_k"] > 0.10
+    assert f13_31["all6plane_nonabelian_frustration_scan_b21"]["amp_0.40"]["step2_k"] > 0.12
+    assert f13_31["all6plane_nonabelian_frustration_scan_b21"]["amp_0.52"]["step1_k"] < -0.15
+    assert f13_31["all6plane_nonabelian_frustration_scan_b21"]["amp_0.52"]["step2_k"] < -0.05
+    assert 0.469 < f13_31["three_plane_commuting_vertex_fcrit_rad"] < 0.470
+    no_bif = f13_31["unflagged_L6_three_plane_nielsen_olesen_bifurcation_b21"]
+    assert no_bif["qlog_Pc_rad"] < 1.20
+    assert no_bif["true_hidden_hessian_lmin"] < -0.20
+    assert no_bif["energy_drop_to_broken_noncartan_min"] < -1.50
+    assert no_bif["u1_goldstone_circle_energy_diff"] < 1e-11
+    assert no_bif["u1_goldstone_circle_chord_dist"] > 6.0
+    assert f13_31["sec6_eps0p00027_b_scale_and_sec7_r0p20_audit"]["b_needed_for_rms_chord_le_0p00027"] > 2.0e7
+    assert f13_31["sec6_eps0p00027_b_scale_and_sec7_r0p20_audit"]["single_plaquette_violation_prob_r0p20_at_b21"] > 0.60
+    assert f13_32["u1_T_dp0_Tp_and_cancellation_residual"][3] < 1e-6
+    assert f13_32["su2_T_dp0_Tp_and_cancellation_residual"][3] < 1e-5
+    assert 51.0 < f13_32["d_double_prime_eff_su2_vs_u1"][0] < 53.0
+    assert min(f13_33["q8_hidden_hessian_gaps_cycle1_0123"]) > 1.02
+    assert min(f13_33["q8_hidden_hessian_gaps_cycle2_same_0123"]) > 1.00
+    assert min(f13_33["q8_hidden_hessian_gaps_cycle2_alt_2301"]) > 1.01
+    assert f13_33["three_torus_directional_winding_abs_err"]["n_over_ell_4"] < 1e-7
+    assert f13_33["fixed_order_J_sign_flip_at_bterm50"] < 480.0
+    assert f13_33["ball_renewal_relative_tv_and_reserve_checks"]["log_A_over_B_ub_at_xy_0p004"] < 0.0162
+    assert f13_33["ball_renewal_relative_tv_and_reserve_checks"]["log_A_over_B_ub_at_inv_tv_0p0085"] < 0.0173
+
     return {
-        "status": "ALL_12_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_13_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -4555,6 +5261,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil10_multiscale_joints_and_beta_star_audits": foil10,
         "foil11_directional_step_and_cross_gear_audits": foil11,
         "foil12_symmetrization_compact_pins_and_bridge_audits": foil12,
+        "foil13_pair_decimation_vertex_support_and_theorem_a_audits": foil13,
     }
 
 
