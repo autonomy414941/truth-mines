@@ -16024,5 +16024,861 @@ private theorem d5RectFlatSolve_add (j:Fin 3) (b:AbelianCover 3→ℂ)
 
 end ActualRectangularFlatInverse
 
+section RectangularProjectPeriods
+
+private theorem d5AxisPair_otherShift (j k:Fin 3) (hjk:k≠j)
+    (z:AbelianCover 3) (a:ℂ) :
+    d5AxisPair j (z+Pi.single k a)=d5AxisPair j z := by
+  simp [d5AxisPair,d5RectX,d5RectY,Ne.symm hjk]
+
+private theorem d5RectX_insert_other (j k:Fin 3) (hjk:k≠j) (z:AbelianCover 3) (q:ℝ×ℝ) :
+    d5RectX (d5AxisInsert j z q) k=d5RectX z k := by
+  simp [d5RectX,d5AxisInsert_apply,hjk]
+
+private theorem d5RectY_insert_other (j k:Fin 3) (hjk:k≠j) (z:AbelianCover 3) (q:ℝ×ℝ) :
+    d5RectY (d5AxisInsert j z q) k=d5RectY z k := by
+  simp [d5RectY,d5AxisInsert_apply,hjk]
+
+set_option maxHeartbeats 400000 in
+private theorem d5RectFlatSolve_preserves {d:Fin 3→ℤ} {b:AbelianCover 3→ℂ}
+    (j:Fin 3) (hj:d j=0) {f:AbelianCover 3×AbelianCover 3→ℂ} {p:AbelianCover 3}
+    (hb:‖b p‖<3*Real.pi/2) (hf:ContDiff ℝ ∞ (fun z=>f (p,z)))
+    (ha:d5RectPeriods d (fun z=>f (p,z))) :
+    d5RectPeriods d (fun z=>d5RectFlatSolve j b f (p,z)) := by
+  have hfa (z:AbelianCover 3):d5AxisAutomorphy 0 (fun q=>f (p,d5AxisInsert j z q)):=by
+    simpa only [hj] using d5RectPeriods_slice ha j z
+  have hs (z:AbelianCover 3):d5AxisAutomorphy 0 (d5FlatScalarSolve (b p) (fun q=>f (p,d5AxisInsert j z q))):=
+    (d5FlatScalarSolve_exact hb (d5RectFlatSlice_smooth hf j z) (hfa z)).2.1
+  constructor
+  · intro k z
+    by_cases h:k=j
+    · subst k
+      let q:=d5AxisPair j z
+      have he:d5AxisInsert j z q=z:=d5AxisInsert_pair j z
+      have hq:=d5AxisInsert_shiftX j z q.1 q.2
+      change d5AxisInsert j z (q.1+1,q.2)=d5AxisInsert j z q+Pi.single j (2:ℂ) at hq
+      rw [he] at hq
+      simp only []
+      rw [←hq]
+      have h1:=congrFun (d5RectFlatSolve_slice j b f p z) (q.1+1,q.2)
+      have h2:=congrFun (d5RectFlatSolve_slice j b f p z) q
+      rw [he] at h2
+      exact h1.trans (((hs z).1 q.1 q.2).trans h2.symm)
+    · simp only []
+      unfold d5RectFlatSolve
+      rw [d5AxisPair_otherShift j k h]
+      have he:(fun q=>f (p,d5AxisInsert j (z+Pi.single k (2:ℂ)) q))=
+          (fun q=>f (p,d5AxisInsert j z q)):=by
+        funext q
+        rw [d5AxisInsert_otherShift j k h]
+        exact ha.1 k (d5AxisInsert j z q)
+      rw [he]
+  · intro k z
+    by_cases h:k=j
+    · subst k
+      let q:=d5AxisPair j z
+      have he:d5AxisInsert j z q=z:=d5AxisInsert_pair j z
+      have hq:=d5AxisInsert_shiftY j z q.1 q.2
+      change d5AxisInsert j z (q.1,q.2+1)=d5AxisInsert j z q+Pi.single j (2*Complex.I) at hq
+      rw [he] at hq
+      simp only []
+      rw [hj]
+      simp only [d5AxisPhase,Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul]
+      rw [←hq]
+      have h1:=congrFun (d5RectFlatSolve_slice j b f p z) (q.1,q.2+1)
+      have h2:=congrFun (d5RectFlatSolve_slice j b f p z) q
+      rw [he] at h2
+      have h3: d5FlatScalarSolve (b p) (fun q=>f (p,d5AxisInsert j z q)) (q.1,q.2+1)=
+          d5FlatScalarSolve (b p) (fun q=>f (p,d5AxisInsert j z q)) q:=by
+        simpa using (hs z).2 q.1 q.2
+      exact h1.trans (h3.trans h2.symm)
+    · simp only []
+      unfold d5RectFlatSolve
+      rw [d5AxisPair_otherShift j k h]
+      have he:(fun q=>f (p,d5AxisInsert j (z+Pi.single k (2*Complex.I)) q))=
+          (fun q=>d5AxisPhase (d k) (d5RectX z k)*f (p,d5AxisInsert j z q)):=by
+        funext q
+        rw [d5AxisInsert_otherShift j k h]
+        have hh:=ha.2 k (d5AxisInsert j z q)
+        simpa only [d5RectX_insert_other j k h] using hh
+      rw [he,d5FlatScalarSolve_mul hb _ (d5RectFlatSlice_smooth hf j z) (hfa z)]
+
+set_option maxHeartbeats 400000 in
+private theorem d5RectFlatProject_preserves {d:Fin 3→ℤ}
+    (j:Fin 3) (hj:d j=0) {f:AbelianCover 3×AbelianCover 3→ℂ} {p:AbelianCover 3}
+    (ha:d5RectPeriods d (fun z=>f (p,z))) :
+    d5RectPeriods d (fun z=>d5RectFlatProject j f (p,z)) := by
+  constructor
+  · intro k z
+    by_cases h:k=j
+    · subst k
+      let q:=d5AxisPair j z
+      have hq:=d5AxisInsert_shiftX j z q.1 q.2
+      change d5AxisInsert j z (q.1+1,q.2)=d5AxisInsert j z q+Pi.single j (2:ℂ) at hq
+      rw [d5AxisInsert_pair] at hq
+      simp only []
+      rw [←hq,d5RectFlatProject_slice]
+    · simp only []
+      unfold d5RectFlatProject
+      congr 1
+      funext q
+      rw [d5AxisInsert_otherShift j k h]
+      exact ha.1 k (d5AxisInsert j z q)
+  · intro k z
+    by_cases h:k=j
+    · subst k
+      let q:=d5AxisPair j z
+      have hq:=d5AxisInsert_shiftY j z q.1 q.2
+      change d5AxisInsert j z (q.1,q.2+1)=d5AxisInsert j z q+Pi.single j (2*Complex.I) at hq
+      rw [d5AxisInsert_pair] at hq
+      simp only []
+      rw [hj]
+      simp only [d5AxisPhase,Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul]
+      rw [←hq,d5RectFlatProject_slice]
+    · simp only []
+      unfold d5RectFlatProject
+      have he:(fun q=>f (p,d5AxisInsert j (z+Pi.single k (2*Complex.I)) q))=
+          (fun q=>d5AxisPhase (d k) (d5RectX z k)*f (p,d5AxisInsert j z q)):=by
+        funext q
+        rw [d5AxisInsert_otherShift j k h]
+        simpa only [d5RectX_insert_other j k h] using ha.2 k (d5AxisInsert j z q)
+      rw [he,d5FlatScalarMean_mul]
+
+private theorem d5RectFlatProject_idem (j:Fin 3) (f:AbelianCover 3×AbelianCover 3→ℂ) :
+    d5RectFlatProject j (d5RectFlatProject j f)=d5RectFlatProject j f := by
+  funext x
+  rcases x with ⟨p,z⟩
+  unfold d5RectFlatProject
+  have he:(fun q=>d5FlatScalarMean (fun r=>f (p,d5AxisInsert j (d5AxisInsert j z q) r)))=
+      (fun _=>d5FlatScalarMean (fun q=>f (p,d5AxisInsert j z q))) := by
+    funext q
+    simp_rw [d5AxisInsert_insert]
+  rw [he,d5FlatScalarMean_const]
+
+end RectangularProjectPeriods
+
+section ActualRectangularCommutation
+
+private def d5RectFlatRCLM (j:Fin 3) :
+    ((AbelianCover 3×AbelianCover 3)×(ℝ×ℝ))→L[ℝ](AbelianCover 3×AbelianCover 3) :=
+  ((ContinuousLinearMap.fst ℝ (AbelianCover 3) (AbelianCover 3)).comp
+    (ContinuousLinearMap.fst ℝ (AbelianCover 3×AbelianCover 3) (ℝ×ℝ))).prod
+    ((d5AxisInsertCLM j).comp
+      (((ContinuousLinearMap.snd ℝ (AbelianCover 3) (AbelianCover 3)).comp
+        (ContinuousLinearMap.fst ℝ (AbelianCover 3×AbelianCover 3) (ℝ×ℝ))).prod
+          (ContinuousLinearMap.snd ℝ (AbelianCover 3×AbelianCover 3) (ℝ×ℝ))))
+
+private theorem d5RectFlatRCLM_apply (j:Fin 3)
+    (q:(AbelianCover 3×AbelianCover 3)×(ℝ×ℝ)) :
+    d5RectFlatRCLM j q=(q.1.1,d5AxisInsert j q.1.2 q.2) := by
+  simp [d5RectFlatRCLM,d5AxisInsertCLM_apply]
+
+private def d5RectFlatREval (j:Fin 3) :
+    (AbelianCover 3×AbelianCover 3)→L[ℝ]((AbelianCover 3×AbelianCover 3)×(ℝ×ℝ)) :=
+  (ContinuousLinearMap.id ℝ (AbelianCover 3×AbelianCover 3)).prod
+    ((d5AxisPairCLM j).comp (ContinuousLinearMap.snd ℝ (AbelianCover 3) (AbelianCover 3)))
+
+private theorem d5RectFlatREval_apply (j:Fin 3) (x:AbelianCover 3×AbelianCover 3) :
+    d5RectFlatREval j x=(x,d5AxisPair j x.2) := by
+  simp [d5RectFlatREval,d5AxisPairCLM_apply]
+
+private theorem d5RectFlatREval_dir (j:Fin 3) (v:AbelianCover 3) (hv:v j=0) :
+    d5RectFlatREval j (0,v)=((0,v),0) := by
+  rw [d5RectFlatREval_apply]
+  congr 1
+  simp [d5AxisPair,d5RectX,d5RectY,hv]
+
+private theorem d5RectFlatRCLM_dir (j:Fin 3) (v:AbelianCover 3) (hv:v j=0) :
+    d5RectFlatRCLM j ((0,v),0)=(0,v) := by
+  rw [d5RectFlatRCLM_apply]
+  congr 1
+  ext i
+  by_cases hi:i=j
+  · subst i
+    simp [d5AxisInsert_apply,hv]
+  · simp [d5AxisInsert_apply,hi]
+
+private theorem d5RectFlatSolve_dir {U:Set (AbelianCover 3)} (hU:IsOpen U)
+    (j:Fin 3) {b:AbelianCover 3→ℂ} (hb:d5CoeffSmooth U b)
+    (hbn:∀ p∈U,‖b p‖<3*Real.pi/2)
+    {f:AbelianCover 3×AbelianCover 3→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (AbelianCover 3))) f)
+    (ha:∀ p∈U,∀ z:AbelianCover 3,d5AxisAutomorphy 0 (fun q=>f (p,d5AxisInsert j z q)))
+    (v:AbelianCover 3) (hv:v j=0) {x:AbelianCover 3×AbelianCover 3} (hx:x.1∈U) :
+    d5Directional (0,v) (d5RectFlatSolve j b f) x=
+      d5RectFlatSolve j b (d5Directional (0,v) f) x := by
+  let S:=U×ˢ(Set.univ:Set (AbelianCover 3))
+  let T:=S×ˢ(Set.univ:Set (ℝ×ℝ))
+  have hS:IsOpen S:=hU.prod isOpen_univ
+  let F:=fun q:((AbelianCover 3×AbelianCover 3)×(ℝ×ℝ))=>f (d5RectFlatRCLM j q)
+  let B:=fun p:AbelianCover 3×AbelianCover 3=>b p.1
+  let H:=d5FlatAxisSolve B F
+  let L:=d5RectFlatREval j
+  have hF:ContDiffOn ℝ ∞ F T:=
+    hf.1.comp (d5RectFlatRCLM j).contDiff.contDiffOn (fun q hq=>⟨hq.1.1,Set.mem_univ _⟩)
+  have hB:ContDiffOn ℝ ∞ B S:=hb.1.comp contDiffOn_fst (fun q hq=>hq.1)
+  have hBn (p:AbelianCover 3×AbelianCover 3) (hp:p∈S):‖B p‖<3*Real.pi/2:=hbn p.1 hp.1
+  have hFa (p:AbelianCover 3×AbelianCover 3) (hp:p∈S):d5AxisAutomorphy 0 (fun q=>F (p,q)):=by
+    simpa only [F,d5RectFlatRCLM_apply] using ha p.1 hp.1 p.2
+  have hH:=d5FlatAxisSolve_realSmooth hS hB hBn hF hFa
+  have hLx:L x∈T:=by
+    rw [show L x=(x,d5AxisPair j x.2) from d5RectFlatREval_apply j x]
+    exact ⟨⟨hx,Set.mem_univ _⟩,Set.mem_univ _⟩
+  have he:d5RectFlatSolve j b f=fun x=>H (L x):=by
+    funext y
+    simp only [d5RectFlatSolve,H,L,d5RectFlatREval_apply,F,d5RectFlatRCLM_apply,B]
+    rfl
+  rw [he,d5Directional_compCLM L ((hH.contDiffAt ((hS.prod isOpen_univ).mem_nhds hLx)).differentiableAt (by simp))]
+  rw [show L (0,v)=((0,v),0) from d5RectFlatREval_dir j v hv]
+  have h0:=d5FlatSpectatorAxis_dir (W:=AbelianCover 3) hU hb.1 hbn hF
+    (fun p hp z=>hFa (p,z) ⟨hp,Set.mem_univ _⟩) v
+    (show (L x).1.1∈U from hx)
+  change d5Directional ((0,v),0) H (L x)=_ at h0
+  rw [h0]
+  let G:=d5Directional (0,v) f
+  have hG (q:ℝ×ℝ):d5Directional ((0,v),0) F (x,q)=G (x.1,d5AxisInsert j x.2 q):=by
+    have hd:DifferentiableAt ℝ f (d5RectFlatRCLM j (x,q)):=
+      (hf.1.contDiffAt ((hU.prod isOpen_univ).mem_nhds
+        (show d5RectFlatRCLM j (x,q)∈S from ⟨hx,Set.mem_univ _⟩))).differentiableAt (by simp)
+    have hh:=d5Directional_compCLM (d5RectFlatRCLM j) hd ((0,v),0)
+    simpa only [F,G,d5RectFlatRCLM_apply,d5RectFlatRCLM_dir j v hv] using hh
+  rw [show L x=(x,d5AxisPair j x.2) from d5RectFlatREval_apply j x]
+  change d5FlatScalarSolve (b x.1) (fun q=>d5Directional ((0,v),0) F (x,q)) (d5AxisPair j x.2)=
+    d5FlatScalarSolve (b x.1) (fun q=>G (x.1,d5AxisInsert j x.2 q)) (d5AxisPair j x.2)
+  rw [show (fun q=>d5Directional ((0,v),0) F (x,q))=
+    (fun q=>G (x.1,d5AxisInsert j x.2 q)) from funext hG]
+
+private theorem d5RectFlatProject_dir {U:Set (AbelianCover 3)} (hU:IsOpen U)
+    (j:Fin 3) {f:AbelianCover 3×AbelianCover 3→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (AbelianCover 3))) f)
+    (v:AbelianCover 3) (hv:v j=0) {x:AbelianCover 3×AbelianCover 3} (hx:x.1∈U) :
+    d5Directional (0,v) (d5RectFlatProject j f) x=
+      d5RectFlatProject j (d5Directional (0,v) f) x := by
+  let S:=U×ˢ(Set.univ:Set (AbelianCover 3))
+  let T:=S×ˢ(Set.univ:Set (ℝ×ℝ))
+  have hS:IsOpen S:=hU.prod isOpen_univ
+  let F:=fun q:((AbelianCover 3×AbelianCover 3)×(ℝ×ℝ))=>f (d5RectFlatRCLM j q)
+  have hF:ContDiffOn ℝ ∞ F T:=
+    hf.1.comp (d5RectFlatRCLM j).contDiff.contDiffOn (fun q hq=>⟨hq.1.1,Set.mem_univ _⟩)
+  have he:d5RectFlatProject j f=d5FlatAxisProject F:=by
+    funext y
+    simp only [d5RectFlatProject,d5FlatAxisProject,d5FlatScalarMean,d5FlatMean,d5ParamAxisCoeff,
+      F,d5RectFlatRCLM_apply]
+  rw [he,d5FlatAxisProject_dir hS hF (0,v) (show x∈S from ⟨hx,Set.mem_univ _⟩)]
+  let G:=d5Directional (0,v) f
+  have hG (q:ℝ×ℝ):d5Directional ((0,v),0) F (x,q)=G (x.1,d5AxisInsert j x.2 q):=by
+    have hd:DifferentiableAt ℝ f (d5RectFlatRCLM j (x,q)):=
+      (hf.1.contDiffAt ((hU.prod isOpen_univ).mem_nhds
+        (show d5RectFlatRCLM j (x,q)∈S from ⟨hx,Set.mem_univ _⟩))).differentiableAt (by simp)
+    have hh:=d5Directional_compCLM (d5RectFlatRCLM j) hd ((0,v),0)
+    simpa only [F,G,d5RectFlatRCLM_apply,d5RectFlatRCLM_dir j v hv] using hh
+  change d5FlatScalarMean (fun q=>d5Directional ((0,v),0) F (x,q))=
+    d5FlatScalarMean (fun q=>G (x.1,d5AxisInsert j x.2 q))
+  rw [show (fun q=>d5Directional ((0,v),0) F (x,q))=
+    (fun q=>G (x.1,d5AxisInsert j x.2 q)) from funext hG]
+
+end ActualRectangularCommutation
+
+section ActualRectangularOperator
+
+private theorem d5RectFamilyD_dirs (d:Fin 3→ℤ) (b:Fin 3→AbelianCover 3→ℂ) (j:Fin 3)
+    {f:AbelianCover 3×AbelianCover 3→ℂ} {x:AbelianCover 3×AbelianCover 3}
+    (hf:DifferentiableAt ℝ f x) :
+    d5RectFamilyD d b j f x=
+      2*(d5Directional (0,Pi.single j Complex.I) f x-
+        Complex.I*d5Directional (0,Pi.single j (1:ℂ)) f x)+
+      (2*(Real.pi:ℂ)*(d j:ℂ)*(d5RectY x.2 j:ℂ)+b j x.1)*f x := by
+  have h: fderiv ℝ (fun z=>f (x.1,z)) x.2=
+      (fderiv ℝ f x).comp (ContinuousLinearMap.inr ℝ (AbelianCover 3) (AbelianCover 3)) :=
+    (hf.hasFDerivAt.comp x.2 (hasFDerivAt_prodMk_right x.1 x.2)).fderiv
+  unfold d5RectFamilyD d5RectD d5Directional
+  rw [h]
+  rfl
+
+private theorem d5RectFamilyD_cr {U:Set (AbelianCover 3)} (hU:IsOpen U)
+    (d:Fin 3→ℤ) (b:Fin 3→AbelianCover 3→ℂ) (j:Fin 3) (hb:d5CoeffSmooth U (b j))
+    {f:AbelianCover 3×AbelianCover 3→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (AbelianCover 3))) f) :
+    d5CRSmooth (U×ˢ(Set.univ:Set (AbelianCover 3))) (d5RectFamilyD d b j f) := by
+  let S:=U×ˢ(Set.univ:Set (AbelianCover 3))
+  have hS:IsOpen S:=hU.prod isOpen_univ
+  have hI:=d5CR_constDir hS hf (0,Pi.single j Complex.I)
+  have hR:=d5CR_constDir hS hf (0,Pi.single j (1:ℂ))
+  have hD:=d5CR_mul hS (d5CR_const S 2)
+    (d5CR_add hS hI (d5CR_neg hS (d5CR_mul hS (d5CR_const S Complex.I) hR)))
+  have hY:d5CRSmooth S (fun x:AbelianCover 3×AbelianCover 3=>(d5RectY x.2 j:ℂ)):=by
+    apply d5CR_of_fibers hS
+    · simpa only [Function.comp_def,d5RectYLinear_apply] using
+        ((d5RectYLinear j).contDiff.comp contDiff_snd).contDiffOn (s:=S)
+    · intro x hx
+      change DifferentiableAt ℂ (fun _:AbelianCover 3=>(d5RectY x.2 j:ℂ)) x.1
+      exact differentiableAt_const _
+  have hP:=d5CR_add hS (d5CR_mul hS (d5CR_const S (2*(Real.pi:ℂ)*(d j:ℂ))) hY)
+    (d5CR_parameter_scalar (V:=AbelianCover 3) hU hb)
+  have h:=d5CR_add hS hD (d5CR_mul hS hP hf)
+  apply d5CR_congr hS h
+  intro x hx
+  rw [d5RectFamilyD_dirs d b j ((hf.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))]
+  rfl
+
+private theorem d5RectD_translate (j:Fin 3) (f:AbelianCover 3→ℂ) (z a:AbelianCover 3)
+    (hf:DifferentiableAt ℝ f (z+a)) :
+    d5RectD j f (z+a)=d5RectD j (fun w=>f (w+a)) z := by
+  have hT:= (ContinuousLinearMap.id ℝ (AbelianCover 3)).hasFDerivAt.add_const a (x:=z)
+  have h:HasFDerivAt (fun w=>f (w+a)) (fderiv ℝ f (z+a)) z:=by
+    simpa only [ContinuousLinearMap.comp_id,ContinuousLinearMap.id_apply,Function.comp_def] using hf.hasFDerivAt.comp z hT
+  simp only [d5RectD,h.fderiv]
+
+private def d5RectXCLM (j:Fin 3) : AbelianCover 3→L[ℝ]ℝ :=
+  (1/2:ℝ) • Complex.reCLM.comp ((ContinuousLinearMap.proj (R:=ℂ) j).restrictScalars ℝ)
+
+private theorem d5RectXCLM_apply (j:Fin 3) (z:AbelianCover 3) :
+    d5RectXCLM j z=d5RectX z j := by
+  simp [d5RectXCLM,d5RectX,div_eq_mul_inv,mul_comm]
+
+private theorem d5RectPhase_smooth (k:Fin 3) (d:ℤ) :
+    ContDiff ℝ ∞ (fun z:AbelianCover 3=>d5AxisPhase d (d5RectX z k)) := by
+  have h:ContDiff ℝ ∞ (d5AxisPhase d):=by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  simpa only [Function.comp_def,d5RectXCLM_apply] using h.comp (d5RectXCLM k).contDiff
+
+private theorem d5RectPhase_D (j k:Fin 3) (d:ℤ) (z:AbelianCover 3) :
+    d5RectD j (fun w=>d5AxisPhase d (d5RectX w k)) z=
+      -(if j=k then 2*(Real.pi:ℂ)*(d:ℂ) else 0)*d5AxisPhase d (d5RectX z k) := by
+  let X:=d5RectXCLM k
+  have hf:HasFDerivAt (d5AxisPhase d)
+      (ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(d:ℂ)*d5AxisPhase d (X z))) (X z):=
+    (d5AxisPhase_deriv d (X z)).hasFDerivAt
+  have h:=hf.comp z X.hasFDerivAt
+  have hD:HasFDerivAt (fun w=>d5AxisPhase d (d5RectX w k))
+      ((ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(d:ℂ)*d5AxisPhase d (X z))).comp X) z:=by
+    simpa only [Function.comp_def,d5RectXCLM_apply,X] using h
+  unfold d5RectD
+  rw [hD.fderiv]
+  simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,Complex.real_smul,X,d5RectXCLM_apply]
+  by_cases hj:j=k
+  · subst k
+    simp [d5RectX]
+    ring_nf
+    simp [Complex.I_sq]
+  · simp [d5RectX,hj,Ne.symm hj]
+
+/-- All the original rectangular multipliers survive the genuine
+coupled relative (0,1)-operator; the derivative of the positive
+automorphy cancels its connection potential exactly. -/
+private theorem d5RectFamilyD_preserves (d:Fin 3→ℤ) (b:Fin 3→AbelianCover 3→ℂ)
+    (j:Fin 3) {f:AbelianCover 3×AbelianCover 3→ℂ} {p:AbelianCover 3}
+    (hf:ContDiff ℝ ∞ (fun z=>f (p,z))) (ha:d5RectPeriods d (fun z=>f (p,z))) :
+    d5RectPeriods d (fun z=>d5RectFamilyD d b j f (p,z)) := by
+  constructor
+  · intro k z
+    change d5RectFamilyD d b j f (p,z+Pi.single k (2:ℂ))=d5RectFamilyD d b j f (p,z)
+    unfold d5RectFamilyD
+    rw [d5RectD_translate j (fun z=>f (p,z)) z _ (hf.differentiable (by simp) _)]
+    rw [show (fun w=>f (p,w+Pi.single k (2:ℂ)))=(fun w=>f (p,w)) from funext (ha.1 k)]
+    rw [d5RectY_real_shift]
+    have he:=ha.1 k z
+    change f (p,z+Pi.single k (2:ℂ))=f (p,z) at he
+    rw [he]
+  · intro k z
+    change d5RectFamilyD d b j f (p,z+Pi.single k (2*Complex.I))=
+      d5AxisPhase (d k) (d5RectX z k)*d5RectFamilyD d b j f (p,z)
+    unfold d5RectFamilyD
+    rw [d5RectD_translate j (fun z=>f (p,z)) z _ (hf.differentiable (by simp) _)]
+    rw [show (fun w=>f (p,w+Pi.single k (2*Complex.I)))=
+      (fun w=>d5AxisPhase (d k) (d5RectX w k)*f (p,w)) from funext (ha.2 k)]
+    rw [d5RectD_mul j ((d5RectPhase_smooth k (d k)).differentiable (by simp) z)
+      (hf.differentiable (by simp) z),d5RectPhase_D,d5RectY_imag_shift]
+    have he:=ha.2 k z
+    change f (p,z+Pi.single k (2*Complex.I))=d5AxisPhase (d k) (d5RectX z k)*f (p,z) at he
+    rw [he]
+    by_cases h:j=k
+    · subst k
+      simp only [ite_true,Complex.ofReal_add,Complex.ofReal_one]
+      ring
+    · simp only [h,ite_false,add_zero,neg_zero,zero_mul]
+      ring
+
+end ActualRectangularOperator
+
+section ActualRectangularGermSections
+
+local notation "PV" => AbelianCover 3
+local notation "RF" => PV×PV→ℂ
+
+private local instance d5RectGermAction (p:PV) : Module (d5CoeffGerm p) (Germ (𝓝 p) (PV→ℂ)) :=
+  Module.compHom _ (d5CoeffGermRing p).subtype
+
+private def d5RectFamilyOK (U:Set PV) (d:Fin 3→ℤ) (f:RF) : Prop :=
+  d5CRSmooth (U×ˢ(Set.univ:Set PV)) f ∧ ∀ p∈U,d5RectPeriods d (fun z=>f (p,z))
+
+private theorem d5RectFamilyOK_mono {U V:Set PV} {d:Fin 3→ℤ} {f:RF}
+    (hf:d5RectFamilyOK V d f) (h:U⊆V) : d5RectFamilyOK U d f :=
+  ⟨d5CR_mono hf.1 (fun _ hx=>⟨h hx.1,hx.2⟩),fun p hp=>hf.2 p (h hp)⟩
+
+private theorem d5RectPeriods_add {d:Fin 3→ℤ} {f g:PV→ℂ}
+    (hf:d5RectPeriods d f) (hg:d5RectPeriods d g) :
+    d5RectPeriods d (fun z=>f z+g z) := by
+  refine ⟨?_,?_⟩
+  · intro j z
+    change f (z+Pi.single j (2:ℂ))+g (z+Pi.single j (2:ℂ))=f z+g z
+    rw [hf.1,hg.1]
+  · intro j z
+    change f (z+Pi.single j (2*Complex.I))+g (z+Pi.single j (2*Complex.I))=
+      d5AxisPhase (d j) (d5RectX z j)*(f z+g z)
+    rw [hf.2,hg.2,mul_add]
+
+private theorem d5RectPeriods_smul {d:Fin 3→ℤ} {f:PV→ℂ}
+    (hf:d5RectPeriods d f) (a:ℂ) :
+    d5RectPeriods d (fun z=>a*f z) := by
+  refine ⟨?_,?_⟩
+  · intro j z
+    change a*f (z+Pi.single j (2:ℂ))=a*f z
+    rw [hf.1]
+  · intro j z
+    change a*f (z+Pi.single j (2*Complex.I))=d5AxisPhase (d j) (d5RectX z j)*(a*f z)
+    rw [hf.2]
+    ring
+
+private theorem d5RectFamilyOK_add {U:Set PV} (hU:IsOpen U) {d:Fin 3→ℤ}
+    {f g:RF} (hf:d5RectFamilyOK U d f) (hg:d5RectFamilyOK U d g) :
+    d5RectFamilyOK U d (fun x=>f x+g x) :=
+  ⟨d5CR_add (hU.prod isOpen_univ) hf.1 hg.1,fun p hp=>d5RectPeriods_add (hf.2 p hp) (hg.2 p hp)⟩
+
+private theorem d5RectFamilyOK_smul {U:Set PV} (hU:IsOpen U) {d:Fin 3→ℤ}
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) {f:RF} (hf:d5RectFamilyOK U d f) :
+    d5RectFamilyOK U d (fun x=>a x.1*f x) :=
+  ⟨d5CR_mul (hU.prod isOpen_univ) (d5CR_parameter_scalar hU ha) hf.1,
+    fun p hp=>d5RectPeriods_smul (hf.2 p hp) (a p)⟩
+
+/-- Germs of actual automorphic smooth sections of the scalar
+rectangular line, with holomorphic dependence on the dual point. -/
+private def d5RectSectionGerm (d:Fin 3→ℤ) (p:PV) :
+    Submodule (d5CoeffGerm p) (Germ (𝓝 p) (PV→ℂ)) where
+  carrier:={g|∃ f:PV→PV→ℂ,(f:Germ (𝓝 p) (PV→ℂ))=g ∧
+    ∃ U:Set PV,IsOpen U ∧ p∈U ∧ d5RectFamilyOK U d (fun x=>f x.1 x.2)}
+  zero_mem':=by
+    refine ⟨0,rfl,Set.univ,isOpen_univ,Set.mem_univ _,d5CR_const _ 0,?_⟩
+    intro q hq
+    constructor <;> simp
+  add_mem':=by
+    rintro _ _ ⟨f,rfl,U,hU,hp,hf⟩ ⟨g,rfl,V,hV,hq,hg⟩
+    exact ⟨f+g,rfl,U∩V,hU.inter hV,⟨hp,hq⟩,d5RectFamilyOK_add (hU.inter hV)
+      (d5RectFamilyOK_mono hf Set.inter_subset_left) (d5RectFamilyOK_mono hg Set.inter_subset_right)⟩
+  smul_mem':=by
+    rintro a _ ⟨f,rfl,U,hU,hp,hf⟩
+    obtain ⟨b,hb,V,hV,hq,hb'⟩:=a.property
+    refine ⟨fun q z=>b q*f q z,?_,V∩U,hV.inter hU,⟨hq,hp⟩,
+      d5RectFamilyOK_smul (hV.inter hU)
+        ⟨hb'.1.mono Set.inter_subset_left,hb'.2.mono Set.inter_subset_left⟩
+        (d5RectFamilyOK_mono hf Set.inter_subset_right)⟩
+    change ((fun q z=>b q*f q z):Germ (𝓝 p) (PV→ℂ))=a.val • (f:Germ (𝓝 p) (PV→ℂ))
+    rw [←hb]
+    rfl
+
+/-- Every slice-local operator on the real covering functions respects
+the actual germ relation; the same operator, not a choice of individual
+representatives, induces the linear map on holomorphic sections. -/
+private def d5RectGermMap (p:PV) (A:RF→RF)
+    (hloc:∀ (f g:RF) (q:PV),(∀ z,f (q,z)=g (q,z))→∀ z,A f (q,z)=A g (q,z)) :
+    Germ (𝓝 p) (PV→ℂ)→Germ (𝓝 p) (PV→ℂ) :=
+  Germ.map' (fun f q z=>A (fun x=>f x.1 x.2) (q,z)) (by
+    intro f g h
+    filter_upwards [h] with q hq
+    funext z
+    exact hloc (fun x=>f x.1 x.2) (fun x=>g x.1 x.2) q (fun z=>congrFun hq z) z)
+
+private def d5RectGermLinear (d:Fin 3→ℤ) (p:PV) (A:RF→RF)
+    (hloc:∀ (f g:RF) (q:PV),(∀ z,f (q,z)=g (q,z))→∀ z,A f (q,z)=A g (q,z))
+    (U₀:Set PV) (hU₀:IsOpen U₀) (hp₀:p∈U₀)
+    (hpres:∀ {U:Set PV},IsOpen U→U⊆U₀→∀ {f:RF},d5RectFamilyOK U d f→d5RectFamilyOK U d (A f))
+    (hadd:∀ {U:Set PV},IsOpen U→U⊆U₀→∀ {f g:RF},d5RectFamilyOK U d f→d5RectFamilyOK U d g→
+      Set.EqOn (A (fun x=>f x+g x)) (fun x=>A f x+A g x) (U×ˢ(Set.univ:Set PV)))
+    (hsmul:∀ {U:Set PV},IsOpen U→U⊆U₀→∀ {a:PV→ℂ},d5CoeffSmooth U a→∀ {f:RF},d5RectFamilyOK U d f→
+      Set.EqOn (A (fun x=>a x.1*f x)) (fun x=>a x.1*A f x) (U×ˢ(Set.univ:Set PV))) :
+    ↥(d5RectSectionGerm d p)→ₗ[d5CoeffGerm p]↥(d5RectSectionGerm d p) where
+  toFun g:=⟨d5RectGermMap p A hloc g.val,by
+    obtain ⟨f,hf,U,hU,hp,hs⟩:=g.property
+    refine ⟨fun q z=>A (fun x=>f x.1 x.2) (q,z),?_,U∩U₀,hU.inter hU₀,⟨hp,hp₀⟩,
+      hpres (hU.inter hU₀) Set.inter_subset_right (d5RectFamilyOK_mono hs Set.inter_subset_left)⟩
+    rw [←hf]
+    rfl⟩
+  map_add':=by
+    rintro ⟨f,hf⟩ ⟨g,hg⟩
+    obtain ⟨F,rfl,U,hU,hp,hF⟩:=hf
+    obtain ⟨G,rfl,V,hV,hq,hG⟩:=hg
+    apply Subtype.ext
+    change ((fun q z=>A (fun x=>F x.1 x.2+G x.1 x.2) (q,z)):Germ (𝓝 p) (PV→ℂ))=
+      ((fun q z=>A (fun x=>F x.1 x.2) (q,z)+A (fun x=>G x.1 x.2) (q,z)):Germ (𝓝 p) (PV→ℂ))
+    apply Germ.coe_eq.mpr
+    filter_upwards [(hU.inter (hV.inter hU₀)).mem_nhds ⟨hp,hq,hp₀⟩] with q hq'
+    funext z
+    exact hadd (hU.inter (hV.inter hU₀)) (fun q hq=>hq.2.2)
+      (d5RectFamilyOK_mono hF (fun q hq=>hq.1))
+      (d5RectFamilyOK_mono hG (fun q hq=>hq.2.1)) ⟨hq',Set.mem_univ z⟩
+  map_smul':=by
+    rintro ⟨a,ha⟩ ⟨f,hf⟩
+    obtain ⟨b,rfl,V,hV,hq,hb⟩:=ha
+    obtain ⟨F,rfl,U,hU,hp,hF⟩:=hf
+    apply Subtype.ext
+    change ((fun q z=>A (fun x=>b x.1*F x.1 x.2) (q,z)):Germ (𝓝 p) (PV→ℂ))=
+      ((fun q z=>b q*A (fun x=>F x.1 x.2) (q,z)):Germ (𝓝 p) (PV→ℂ))
+    apply Germ.coe_eq.mpr
+    filter_upwards [(hU.inter (hV.inter hU₀)).mem_nhds ⟨hp,hq,hp₀⟩] with q hq'
+    funext z
+    exact hsmul (hU.inter (hV.inter hU₀)) (fun q hq=>hq.2.2)
+      ⟨hb.1.mono (fun q hq=>hq.2.1),hb.2.mono (fun q hq=>hq.2.1)⟩
+      (d5RectFamilyOK_mono hF (fun q hq=>hq.1)) ⟨hq',Set.mem_univ z⟩
+
+end ActualRectangularGermSections
+
+section GenuineFlatCharacterTranslation
+
+private theorem d5NearestMode (a:ℝ) : ∃ m:ℤ, |a+2*Real.pi*(m:ℝ)|≤Real.pi := by
+  let r:ℝ:= -a/(2*Real.pi)+1/2
+  let m:ℤ:=⌊r⌋
+  have h1:(m:ℝ)≤r:=Int.floor_le r
+  have h2:r<(m:ℝ)+1:=Int.lt_floor_add_one r
+  have hπ:0<2*Real.pi:=by positivity
+  have hR:r*(2*Real.pi)= -a+Real.pi:=by
+    dsimp [r]
+    field_simp [Real.pi_ne_zero]
+  have hu:=mul_le_mul_of_nonneg_right h1 hπ.le
+  have hl:=mul_lt_mul_of_pos_right h2 hπ
+  rw [hR] at hu hl
+  refine ⟨m,abs_le.mpr ⟨?_,?_⟩⟩ <;> nlinarith
+
+/-- Every actual character has a locally small representative modulo
+the full two-dimensional integral Fourier lattice. This uses the square
+torus' Euclidean norm, not separate bounds that could miss the corners. -/
+private theorem d5FlatCharacter_small (b:ℂ) : ∃ j:ℤ×ℤ,‖d5DoubleModeLinear j+b‖<3*Real.pi/2 := by
+  obtain ⟨m,hm⟩:=d5NearestMode b.re
+  obtain ⟨n,hn⟩:=d5NearestMode b.im
+  let z:=d5DoubleModeLinear (m,n)+b
+  have hr:z.re=b.re+2*Real.pi*(m:ℝ):=by
+    simp [z,d5DoubleModeLinear,Complex.add_re,Complex.mul_re,Complex.mul_im]
+    ring
+  have hi:z.im=b.im+2*Real.pi*(n:ℝ):=by
+    simp [z,d5DoubleModeLinear,Complex.add_im,Complex.add_re,Complex.mul_im,Complex.mul_re]
+    ring
+  have hmr:|z.re|≤Real.pi:=hr.symm ▸ hm
+  have hni:|z.im|≤Real.pi:=hi.symm ▸ hn
+  have hr2:z.re^2≤Real.pi^2:=by
+    rw [←sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) hmr 2
+  have hi2:z.im^2≤Real.pi^2:=by
+    rw [←sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) hni 2
+  have hsq:=Complex.sq_norm_sub_sq_re z
+  refine ⟨(m,n),?_⟩
+  change ‖z‖<3*Real.pi/2
+  nlinarith [norm_nonneg z,Real.pi_pos,sq_pos_of_pos Real.pi_pos]
+
+private def d5RectCharacter (j:Fin 3) (m:ℤ×ℤ) (z:AbelianCover 3) : ℂ :=
+  d5AxisPhase (-m.1) (d5RectX z j)*d5AxisPhase (-m.2) (d5RectY z j)
+
+private theorem d5AxisPhase_parameter_add (m:ℤ) (x y:ℝ) :
+    d5AxisPhase m (x+y)=d5AxisPhase m x*d5AxisPhase m y := by
+  unfold d5AxisPhase
+  rw [←Complex.exp_add,Complex.ofReal_add]
+  congr 1
+  ring
+
+private theorem d5RectX_real_shift (z:AbelianCover 3) (j k:Fin 3) :
+    d5RectX (z+Pi.single k (2:ℂ)) j=d5RectX z j+if j=k then 1 else 0 := by
+  by_cases h:j=k
+  · simp [d5RectX,h,Complex.add_re]
+    ring
+  · simp [d5RectX,h,Complex.add_re]
+
+private theorem d5RectX_imag_shift (z:AbelianCover 3) (j k:Fin 3) :
+    d5RectX (z+Pi.single k (2*Complex.I)) j=d5RectX z j := by
+  by_cases h:j=k <;> simp [d5RectX,h,Complex.add_re,Complex.mul_re]
+
+private theorem d5RectCharacter_periods (j:Fin 3) (m:ℤ×ℤ) :
+    d5RectPeriods (fun _=>0) (d5RectCharacter j m) := by
+  constructor
+  · intro k z
+    unfold d5RectCharacter
+    rw [d5RectX_real_shift,d5RectY_real_shift]
+    by_cases h:j=k <;> simp [h,d5AxisPhase_parameter_add,d5AxisPhase_one]
+  · intro k z
+    unfold d5RectCharacter
+    rw [d5RectX_imag_shift,d5RectY_imag_shift]
+    have h0:d5AxisPhase 0 (d5RectX z k)=1:=by simp [d5AxisPhase]
+    rw [h0,one_mul]
+    by_cases h:j=k <;> simp [h,d5AxisPhase_parameter_add,d5AxisPhase_one]
+
+private theorem d5RectCharacter_inverse (j:Fin 3) (m:ℤ×ℤ) (z:AbelianCover 3) :
+    d5RectCharacter j m z*d5RectCharacter j (-m) z=1 := by
+  unfold d5RectCharacter
+  simp only [Prod.fst_neg,Prod.snd_neg,neg_neg]
+  rw [mul_mul_mul_comm,d5AxisPhase_add,d5AxisPhase_add,neg_add_cancel,neg_add_cancel]
+  simp [d5AxisPhase]
+
+private theorem d5RectPhaseY_smooth (j:Fin 3) (m:ℤ) :
+    ContDiff ℝ ∞ (fun z:AbelianCover 3=>d5AxisPhase m (d5RectY z j)) := by
+  have h:ContDiff ℝ ∞ (d5AxisPhase m):=by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  simpa only [Function.comp_def,ContinuousLinearMap.comp_apply,ContinuousLinearMap.coe_snd',d5AxisPairCLM_apply,d5AxisPair] using
+    h.comp (((ContinuousLinearMap.snd ℝ ℝ ℝ).comp (d5AxisPairCLM j)).contDiff)
+
+private theorem d5RectPhaseY_D (j k:Fin 3) (d:ℤ) (z:AbelianCover 3) :
+    d5RectD j (fun w=>d5AxisPhase d (d5RectY w k)) z=
+      -(if j=k then 2*(Real.pi:ℂ)*Complex.I*(d:ℂ) else 0)*d5AxisPhase d (d5RectY z k) := by
+  let Y:AbelianCover 3→L[ℝ]ℝ:=(ContinuousLinearMap.snd ℝ ℝ ℝ).comp (d5AxisPairCLM k)
+  have hY (w:AbelianCover 3):Y w=d5RectY w k:=by
+    simp [Y,d5AxisPairCLM_apply,d5AxisPair]
+  have hf:HasFDerivAt (d5AxisPhase d)
+      (ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(d:ℂ)*d5AxisPhase d (Y z))) (Y z):=
+    (d5AxisPhase_deriv d (Y z)).hasFDerivAt
+  have h:=hf.comp z Y.hasFDerivAt
+  have hD:HasFDerivAt (fun w=>d5AxisPhase d (d5RectY w k))
+      ((ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(d:ℂ)*d5AxisPhase d (Y z))).comp Y) z:=by
+    simpa only [Function.comp_def,hY] using h
+  unfold d5RectD
+  rw [hD.fderiv]
+  simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,Complex.real_smul,hY]
+  by_cases hj:j=k
+  · subst k
+    simp [d5RectY]
+  · simp [d5RectY,hj,Ne.symm hj]
+
+private theorem d5RectCharacter_D (j k:Fin 3) (m:ℤ×ℤ) (z:AbelianCover 3) :
+    d5RectD k (d5RectCharacter j m) z=
+      (if k=j then d5DoubleModeLinear m else 0)*d5RectCharacter j m z := by
+  unfold d5RectCharacter
+  rw [d5RectD_mul k ((d5RectPhase_smooth j (-m.1)).differentiable (by simp) z)
+    ((d5RectPhaseY_smooth j (-m.2)).differentiable (by simp) z), d5RectPhase_D,d5RectPhaseY_D]
+  unfold d5DoubleModeLinear
+  by_cases h:k=j <;> simp only [h,ite_true,ite_false,Int.cast_neg,neg_zero,zero_mul] <;> ring
+
+/-- Multiplication by the literal integral character intertwines the
+original actual vertical operator with its nearest small character. -/
+private theorem d5RectCharacter_intertwines (d:Fin 3→ℤ) (b:Fin 3→AbelianCover 3→ℂ)
+    (j k:Fin 3) (m:ℤ×ℤ) {f:AbelianCover 3×AbelianCover 3→ℂ}
+    {p z:AbelianCover 3} (hf:DifferentiableAt ℝ (fun z=>f (p,z)) z) :
+    d5RectFamilyD d b k (fun x=>d5RectCharacter j m x.2*f x) (p,z)=
+      d5RectCharacter j m z*d5RectFamilyD d
+        (fun k p=>b k p+(if k=j then d5DoubleModeLinear m else 0)) k f (p,z) := by
+  have hχ:DifferentiableAt ℝ (d5RectCharacter j m) z:=
+    ((d5RectPhase_smooth j (-m.1)).mul (d5RectPhaseY_smooth j (-m.2))).differentiable (by simp) z
+  unfold d5RectFamilyD
+  rw [d5RectD_mul k hχ hf,d5RectCharacter_D]
+  ring
+
+end GenuineFlatCharacterTranslation
+
+section ActualRectangularGermMaps
+
+local notation "PV" => AbelianCover 3
+local notation "RF" => PV×PV→ℂ
+
+private theorem d5RectFamilyD_local (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (j:Fin 3)
+    (f g:RF) (q:PV) (h:∀ z,f (q,z)=g (q,z)) (z:PV) :
+    d5RectFamilyD d b j f (q,z)=d5RectFamilyD d b j g (q,z) := by
+  unfold d5RectFamilyD
+  dsimp only
+  rw [show (fun z=>f (q,z))=(fun z=>g (q,z)) from funext h,h z]
+
+private theorem d5RectFlatSolve_local (j:Fin 3) (b:PV→ℂ) (f g:RF) (q:PV)
+    (h:∀ z,f (q,z)=g (q,z)) (z:PV) :
+    d5RectFlatSolve j b f (q,z)=d5RectFlatSolve j b g (q,z) := by
+  unfold d5RectFlatSolve
+  rw [show (fun r=>f (q,d5AxisInsert j z r))=(fun r=>g (q,d5AxisInsert j z r)) from
+    funext fun r=>h (d5AxisInsert j z r)]
+
+private theorem d5RectFlatProject_local (j:Fin 3) (f g:RF) (q:PV)
+    (h:∀ z,f (q,z)=g (q,z)) (z:PV) :
+    d5RectFlatProject j f (q,z)=d5RectFlatProject j g (q,z) := by
+  unfold d5RectFlatProject
+  rw [show (fun r=>f (q,d5AxisInsert j z r))=(fun r=>g (q,d5AxisInsert j z r)) from
+    funext fun r=>h (d5AxisInsert j z r)]
+
+private theorem d5RectFamilyD_add (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (j:Fin 3)
+    {f g:RF} {p z:PV} (hf:DifferentiableAt ℝ (fun z=>f (p,z)) z)
+    (hg:DifferentiableAt ℝ (fun z=>g (p,z)) z) :
+    d5RectFamilyD d b j (fun x=>f x+g x) (p,z)=
+      d5RectFamilyD d b j f (p,z)+d5RectFamilyD d b j g (p,z) := by
+  unfold d5RectFamilyD d5RectD
+  dsimp only
+  rw [fderiv_fun_add hf hg]
+  simp only [_root_.add_apply]
+  ring
+
+private theorem d5RectFamilyD_const_mul (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (j:Fin 3)
+    (a:ℂ) {f:RF} {p z:PV} (hf:DifferentiableAt ℝ (fun z=>f (p,z)) z) :
+    d5RectFamilyD d b j (fun x=>a*f x) (p,z)=a*d5RectFamilyD d b j f (p,z) := by
+  unfold d5RectFamilyD d5RectD
+  dsimp only
+  have hh:fderiv ℝ (fun z=>a*f (p,z)) z=a • fderiv ℝ (fun z=>f (p,z)) z:=
+    (hf.hasFDerivAt.const_smul a).fderiv
+  rw [hh]
+  simp only [_root_.smul_apply,smul_eq_mul]
+  ring
+
+private theorem d5RectFamilyD_smul (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (j:Fin 3)
+    (a:PV→ℂ) {f:RF} {p z:PV} (hf:DifferentiableAt ℝ (fun z=>f (p,z)) z) :
+    d5RectFamilyD d b j (fun x=>a x.1*f x) (p,z)=a p*d5RectFamilyD d b j f (p,z) := by
+  exact d5RectFamilyD_const_mul d b j (a p) hf
+
+private def d5RectGermD (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (j:Fin 3) (p:PV)
+    (U₀:Set PV) (hU₀:IsOpen U₀) (hp₀:p∈U₀) (hb:d5CoeffSmooth U₀ (b j)) :
+    ↥(d5RectSectionGerm d p)→ₗ[d5CoeffGerm p]↥(d5RectSectionGerm d p) :=
+  d5RectGermLinear d p (d5RectFamilyD d b j) (d5RectFamilyD_local d b j) U₀ hU₀ hp₀
+    (by
+      intro U hU hUsub f hf
+      exact ⟨d5RectFamilyD_cr hU d b j ⟨hb.1.mono hUsub,hb.2.mono hUsub⟩ hf.1,
+        fun q hq=>d5RectFamilyD_preserves d b j (d5CR_slice_smooth hf.1 hq) (hf.2 q hq)⟩)
+    (by
+      intro U hU hUsub f g hf hg x hx
+      exact d5RectFamilyD_add d b j
+        ((d5CR_slice_smooth hf.1 hx.1).differentiable (by simp) x.2)
+        ((d5CR_slice_smooth hg.1 hx.1).differentiable (by simp) x.2))
+    (by
+      intro U hU hUsub a ha f hf x hx
+      exact d5RectFamilyD_smul d b j a ((d5CR_slice_smooth hf.1 hx.1).differentiable (by simp) x.2))
+
+private def d5RectGermS (d:Fin 3→ℤ) (j:Fin 3) (hj:d j=0) (b:PV→ℂ)
+    (p:PV) (U₀:Set PV) (hU₀:IsOpen U₀) (hp₀:p∈U₀) (hb:d5CoeffSmooth U₀ b)
+    (hbn:∀ q∈U₀,‖b q‖<3*Real.pi/2) :
+    ↥(d5RectSectionGerm d p)→ₗ[d5CoeffGerm p]↥(d5RectSectionGerm d p) :=
+  d5RectGermLinear d p (d5RectFlatSolve j b) (d5RectFlatSolve_local j b) U₀ hU₀ hp₀
+    (by
+      intro U hU hUsub f hf
+      refine ⟨d5RectFlatSolve_cr hU j ⟨hb.1.mono hUsub,hb.2.mono hUsub⟩
+        (fun q hq=>hbn q (hUsub hq)) hf.1 ?_,?_⟩
+      · intro q hq z
+        simpa only [hj] using d5RectPeriods_slice (hf.2 q hq) j z
+      · intro q hq
+        exact d5RectFlatSolve_preserves j hj (hbn q (hUsub hq)) (d5CR_slice_smooth hf.1 hq) (hf.2 q hq))
+    (by
+      intro U hU hUsub f g hf hg x hx
+      apply d5RectFlatSolve_add j b (hbn x.1 (hUsub hx.1))
+        (d5RectFlatSlice_smooth (d5CR_slice_smooth hf.1 hx.1) j x.2)
+        (d5RectFlatSlice_smooth (d5CR_slice_smooth hg.1 hx.1) j x.2)
+      · simpa only [hj] using d5RectPeriods_slice (hf.2 x.1 hx.1) j x.2
+      · simpa only [hj] using d5RectPeriods_slice (hg.2 x.1 hx.1) j x.2)
+    (by
+      intro U hU hUsub a ha f hf x hx
+      have hfa:d5AxisAutomorphy 0 (fun q=>f (x.1,d5AxisInsert j x.2 q)):=by
+        simpa only [hj] using d5RectPeriods_slice (hf.2 x.1 hx.1) j x.2
+      exact d5RectFlatSolve_smul j b (a x.1) (hbn x.1 (hUsub hx.1))
+        (d5RectFlatSlice_smooth (d5CR_slice_smooth hf.1 hx.1) j x.2) hfa)
+
+private def d5RectGermP (d:Fin 3→ℤ) (j:Fin 3) (hj:d j=0) (p:PV) :
+    ↥(d5RectSectionGerm d p)→ₗ[d5CoeffGerm p]↥(d5RectSectionGerm d p) :=
+  d5RectGermLinear d p (d5RectFlatProject j) (d5RectFlatProject_local j)
+    Set.univ isOpen_univ (Set.mem_univ _)
+    (by
+      intro U hU hsub f hf
+      exact ⟨d5RectFlatProject_cr hU j hf.1,fun q hq=>d5RectFlatProject_preserves j hj (hf.2 q hq)⟩)
+    (by
+      intro U hU hsub f g hf hg x hx
+      unfold d5RectFlatProject
+      exact d5FlatScalarMean_add (d5RectFlatSlice_smooth (d5CR_slice_smooth hf.1 hx.1) j x.2)
+        (d5RectFlatSlice_smooth (d5CR_slice_smooth hg.1 hx.1) j x.2))
+    (by
+      intro U hU hsub a ha f hf x hx
+      unfold d5RectFlatProject
+      exact d5FlatScalarMean_mul (a x.1) (fun q=>f (x.1,d5AxisInsert j x.2 q)))
+
+end ActualRectangularGermMaps
+
+section ActualCohomologyRetraction
+
+variable {R A B C A' B' C':Type*} [CommRing R]
+  [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
+  [AddCommGroup A'] [Module R A'] [AddCommGroup B'] [Module R B'] [AddCommGroup C'] [Module R C']
+
+private def d5CohomCycleMap (g:B→ₗ[R]C) (g':B'→ₗ[R]C') (β:B→ₗ[R]B') (γ:C→ₗ[R]C')
+    (h:∀ z,g' (β z)=γ (g z)) : LinearMap.ker g→ₗ[R]LinearMap.ker g' :=
+  (β.comp (LinearMap.ker g).subtype).codRestrict _ (fun z=>by
+    change g' (β z.val)=0
+    rw [h,z.property,map_zero])
+
+private def d5CohomMap (f:A→ₗ[R]B) (g:B→ₗ[R]C) (hs:∀ z,g (f z)=0)
+    (f':A'→ₗ[R]B') (g':B'→ₗ[R]C') (hs':∀ z,g' (f' z)=0)
+    (α:A→ₗ[R]A') (β:B→ₗ[R]B') (γ:C→ₗ[R]C')
+    (h1:∀ z,f' (α z)=β (f z)) (h2:∀ z,g' (β z)=γ (g z)) :
+    d5CohomModule f g hs→ₗ[R]d5CohomModule f' g' hs' := by
+  refine (d5Boundaries f g hs).mapQ (d5Boundaries f' g' hs') (d5CohomCycleMap g g' β γ h2) ?_
+  intro z hz
+  obtain ⟨a,ha⟩:=hz
+  refine ⟨α a,Subtype.ext ?_⟩
+  change f' (α a)=β z.val
+  rw [h1]
+  exact congrArg β (congrArg Subtype.val ha)
+
+private theorem d5CohomMap_mk (f:A→ₗ[R]B) (g:B→ₗ[R]C) (hs:∀ z,g (f z)=0)
+    (f':A'→ₗ[R]B') (g':B'→ₗ[R]C') (hs':∀ z,g' (f' z)=0)
+    (α:A→ₗ[R]A') (β:B→ₗ[R]B') (γ:C→ₗ[R]C')
+    (h1:∀ z,f' (α z)=β (f z)) (h2:∀ z,g' (β z)=γ (g z)) (z:LinearMap.ker g) :
+    d5CohomMap f g hs f' g' hs' α β γ h1 h2 (Submodule.Quotient.mk z)=
+      Submodule.Quotient.mk (d5CohomCycleMap g g' β γ h2 z) := rfl
+
+/-- The actual quotient of cycles by boundaries is preserved under
+a chain retraction and a genuine chain homotopy. In particular no
+identification of a Dolbeault cohomology module with a prescribed
+finite module can be inferred merely from a dimension count. -/
+private def d5CohomRetractEquiv (f:A→ₗ[R]B) (g:B→ₗ[R]C) (hs:∀ z,g (f z)=0)
+    (f':A'→ₗ[R]B') (g':B'→ₗ[R]C') (hs':∀ z,g' (f' z)=0)
+    (α:A→ₗ[R]A') (β:B→ₗ[R]B') (γ:C→ₗ[R]C')
+    (α':A'→ₗ[R]A) (β':B'→ₗ[R]B) (γ':C'→ₗ[R]C)
+    (h1:∀ z,f' (α z)=β (f z)) (h2:∀ z,g' (β z)=γ (g z))
+    (h1':∀ z,f (α' z)=β' (f' z)) (h2':∀ z,g (β' z)=γ' (g' z))
+    (hret:∀ z,β (β' z)=z)
+    (hhom:∀ z,g z=0→∃ a:A,f a=z-β' (β z)) :
+    d5CohomModule f g hs≃ₗ[R]d5CohomModule f' g' hs' := by
+  let F:=d5CohomMap f g hs f' g' hs' α β γ h1 h2
+  let G:=d5CohomMap f' g' hs' f g hs α' β' γ' h1' h2'
+  refine { toLinearMap:=F,invFun:=G,left_inv:=?_,right_inv:=?_ }
+  · intro q
+    obtain ⟨z,rfl⟩:=Submodule.Quotient.mk_surjective _ q
+    change G (F (Submodule.Quotient.mk z))=_
+    dsimp only [F,G]
+    rw [d5CohomMap_mk,d5CohomMap_mk]
+    let w:=d5CohomCycleMap g' g β' γ' h2' (d5CohomCycleMap g g' β γ h2 z)
+    change (Submodule.Quotient.mk w:d5CohomModule f g hs)=Submodule.Quotient.mk z
+    have he:(Submodule.Quotient.mk (z-w):d5CohomModule f g hs)=0:=
+      (d5Cohom_mk_zero_iff f g hs (z-w)).mpr (hhom z.val z.property)
+    rw [Submodule.Quotient.mk_sub] at he
+    exact (sub_eq_zero.mp he).symm
+  · intro q
+    obtain ⟨z,rfl⟩:=Submodule.Quotient.mk_surjective _ q
+    change F (G (Submodule.Quotient.mk z))=_
+    dsimp only [F,G]
+    rw [d5CohomMap_mk,d5CohomMap_mk]
+    congr 1
+    apply Subtype.ext
+    exact hret z.val
+
+private theorem d5Cohom_exact_iff_subsingleton (f:A→ₗ[R]B) (g:B→ₗ[R]C)
+    (hs:∀ z,g (f z)=0) :
+    Function.Exact f g ↔ Subsingleton (d5CohomModule f g hs) := by
+  constructor
+  · intro he
+    constructor
+    intro q q'
+    obtain ⟨z,rfl⟩:=Submodule.Quotient.mk_surjective _ q
+    obtain ⟨w,rfl⟩:=Submodule.Quotient.mk_surjective _ q'
+    have h (v:LinearMap.ker g):(Submodule.Quotient.mk v:d5CohomModule f g hs)=0:=
+      (d5Cohom_mk_zero_iff f g hs v).mpr ((he v.val).mp v.property)
+    rw [h,h]
+  · intro he z
+    refine ⟨fun hz=>?_,?_⟩
+    · let v:LinearMap.ker g:=⟨z,hz⟩
+      exact (d5Cohom_mk_zero_iff f g hs v).mp (he.elim _ 0)
+    · rintro ⟨a,rfl⟩
+      exact hs a
+
+end ActualCohomologyRetraction
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
