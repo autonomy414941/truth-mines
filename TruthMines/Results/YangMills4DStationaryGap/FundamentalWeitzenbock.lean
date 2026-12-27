@@ -1438,7 +1438,7 @@ theorem linkDefectSum_le (U : LinkField (SUN 2)) {δ : ℝ}
     mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (siteH_nonneg _ _)
   nlinarith [sq_nonneg (linkDefectSum U x a), linkDefectSum_nonneg U x a]
 
-private theorem divDiff_inner_comm_eq {U : LinkField (SUN 2)} (hstat : IsStationaryWilsonZ4 U)
+theorem divDiff_inner_comm_eq {U : LinkField (SUN 2)} (hstat : IsStationaryWilsonZ4 U)
     (x : SiteZ4) (a b : SignedDir) :
     quatMatInner (divDiffMat U x a b) (commMat U x a b) =
       (linkDefectSum U (stepSiteZ4 x a) b + linkDefectSum U x a +
@@ -1552,7 +1552,7 @@ private theorem bool3_loomis_whitney (A B C : Bool → Bool → ℝ)
       mul_nonneg (mul_nonneg (hA s₁ s₂) (hB s₁ s₃)) (hC s₂ s₃)
   nlinarith
 
-private theorem spin_vertex_bound (U : LinkField (SUN 2)) (y : SiteZ4) :
+theorem spin_vertex_bound (U : LinkField (SUN 2)) (y : SiteZ4) :
     (1 / 4 : ℝ) * (∑ d₁ : SignedDir, ∑ d₂ : SignedDir, ∑ d₃ : SignedDir,
       Real.sqrt (quatMatNormSq (commMat U y d₁ d₂)) *
         Real.sqrt (quatMatNormSq (commMat U y d₂ d₃)) *
@@ -1710,7 +1710,7 @@ private theorem spin_vertex_bound (U : LinkField (SUN 2)) (y : SiteZ4) :
   unfold cubicTriangleEnvelope at henv_le
   linarith
 
-private theorem sum_S_step_le_stepNeighborhood {S : Finset SiteZ4} {ψ : SiteZ4 → ℝ}
+theorem sum_S_step_le_stepNeighborhood {S : Finset SiteZ4} {ψ : SiteZ4 → ℝ}
     (hψ : ∀ x, 0 ≤ ψ x) (K : SiteZ4 → SignedDir → ℝ) (hK : ∀ y d, 0 ≤ K y d) :
     ∑ x ∈ S, ∑ a : SignedDir, ψ x * K (stepSiteZ4 x a) (negDir a) ≤
       ∑ y ∈ stepNeighborhood S, stepSup ψ y * ∑ d₁ : SignedDir, K y d₁ := by
@@ -1750,7 +1750,7 @@ private theorem sum_S_step_le_stepNeighborhood {S : Finset SiteZ4} {ψ : SiteZ4 
         congr 1
         exact Equiv.sum_comp negDirEquiv (fun d₁ => K y d₁)
 
-private theorem spinMat_inner_commMat_le (U : LinkField (SUN 2)) (x : SiteZ4) :
+theorem spinMat_inner_commMat_le (U : LinkField (SUN 2)) (x : SiteZ4) :
     let cN (z : SiteZ4) (d₁ d₂ : SignedDir) : ℝ := Real.sqrt (quatMatNormSq (commMat U z d₁ d₂))
     ∑ a : SignedDir, ∑ b : SignedDir, quatMatInner (spinMat U x a b) (commMat U x a b) ≤
       4 * ∑ a : SignedDir, ∑ d₂ : SignedDir, ∑ d₃ : SignedDir,

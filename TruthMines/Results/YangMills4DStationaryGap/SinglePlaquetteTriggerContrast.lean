@@ -329,7 +329,7 @@ private theorem mem_activeTriggerPlaquettes_of_link_eq {p : PlaquetteZ4}
   · rcases Prod.mk.inj h2 with ⟨hx, rfl⟩
     have hx' : x = unShiftSiteZ4 triggerLink1.1 μ := by
       dsimp [triggerLink1]; rw [← hx, unShiftSiteZ4_shiftSiteZ4]
-    subst hx'; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
+    subst hx'; fin_cases μ <;> exact absurd hlt (by decide)
   · rcases Prod.mk.inj h2 with ⟨hx, rfl⟩
     have hx' : x = unShiftSiteZ4 triggerLink2.1 μ := by
       dsimp [triggerLink2]; rw [← hx, unShiftSiteZ4_shiftSiteZ4]
@@ -337,7 +337,7 @@ private theorem mem_activeTriggerPlaquettes_of_link_eq {p : PlaquetteZ4}
   · rcases Prod.mk.inj h2 with ⟨hx, rfl⟩
     have hx' : x = unShiftSiteZ4 triggerLink3.1 μ := by
       dsimp [triggerLink3]; rw [← hx, unShiftSiteZ4_shiftSiteZ4]
-    subst hx'; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
+    subst hx'; fin_cases μ <;> exact absurd hlt (by decide)
   · rcases Prod.mk.inj h2 with ⟨hx, rfl⟩
     have hx' : x = unShiftSiteZ4 triggerLink4.1 μ := by
       dsimp [triggerLink4]; rw [← hx, unShiftSiteZ4_shiftSiteZ4]
@@ -358,9 +358,9 @@ private theorem mem_activeTriggerPlaquettes_of_link_eq {p : PlaquetteZ4}
     have hx' : x = unShiftSiteZ4 triggerLink4.1 ν := by
       dsimp [triggerLink4]; rw [← hx, unShiftSiteZ4_shiftSiteZ4]
     subst hx'; fin_cases ν <;> first | exact absurd hlt (by decide) | decide
+  · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> exact absurd hlt (by decide)
   · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
-  · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
-  · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
+  · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> exact absurd hlt (by decide)
   · rcases Prod.mk.inj h4 with ⟨rfl, rfl⟩; fin_cases μ <;> first | exact absurd hlt (by decide) | decide
 
 private theorem fourLinkTriggerPhase_eq_zero_of_ne {e : LinkZ4}
