@@ -18,7 +18,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
 
-private theorem pair_eval (μ : ℝ) (a : Plane→ℝ) (q v w : Plane) :
+theorem pair_eval (μ : ℝ) (a : Plane→ℝ) (q v w : Plane) :
     conformalAreaPair μ a q v w=Real.exp (2*a q)*(μ^2*v.1*w.1+v.2*w.2) := rfl
 
 theorem pair_nonneg (μ : ℝ) (a : Plane→ℝ) (q v : Plane) :
@@ -44,7 +44,7 @@ private theorem square_hasFDeriv (μ : ℝ) (a : Plane→ℝ) (p v : Plane) :
   convert T using 1
   apply ContinuousLinearMap.ext;intro w
   simp only [B,ContinuousLinearMap.comp_apply,ContinuousLinearMap.id_apply,ContinuousLinearMap.flip_apply,
-    ContinuousLinearMap.add_apply,smul_apply,smul_eq_mul,pair_eval]
+    add_apply,smul_apply,smul_eq_mul,pair_eval]
   ring
 
 /-- A local calculation with the native radial pairing, written with

@@ -18,7 +18,7 @@ open scoped ENNReal NNReal Topology
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates
 
-private theorem flatSpeed_lower (μ : ℝ) (v : OrbitPlane) :
+theorem flatSpeed_lower (μ : ℝ) (v : OrbitPlane) :
     min |μ| 1*‖v‖ ≤ Real.sqrt ((μ*v.1)^2+v.2^2) := by
   have h1:|μ*v.1|≤Real.sqrt ((μ*v.1)^2+v.2^2) := by
     rw [←Real.sqrt_sq_eq_abs];exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (sq_nonneg _))
