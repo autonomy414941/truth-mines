@@ -512,9 +512,9 @@ every `c ≠ 0`, every family of coset sections `rep`, and every `z ∈ ℂ` wit
 averaged reduced monogenic ideal-zeta Dirichlet series converges absolutely to the exact
 Gaussian `q`-binomial rational formula. -/
 theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
-  ∀ (R : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    [Finite (IsLocalRing.ResidueField R)]
-    {n : ℕ}, 2 ≤ n →
+  ∀ (R : Type) [CommRing R] [IsDomain R] (dvr : IsDiscreteValuationRing R),
+    letI : IsDiscreteValuationRing R := dvr
+    ∀ [Finite (IsLocalRing.ResidueField R)] {n : ℕ}, 2 ≤ n →
     ∀ {c : R}, c ≠ 0 →
       ∀ (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R),
         (∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
@@ -532,7 +532,9 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
                 (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
                   (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
               qBinom e (n - 1) ((q : ℂ) ^ (-z))) := by
-  intro R _ _ _ _ n hn c hc rep hrep q e z hz
+  intro R _ _ dvr
+  letI : IsDiscreteValuationRing R := dvr
+  intro _ n hn c hc rep hrep q e z hz
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
   have hq_pos_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
   have hq_gt1_real : (1 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
