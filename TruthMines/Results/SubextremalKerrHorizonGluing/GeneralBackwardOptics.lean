@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.BackwardOptics
+public import TruthMines.Results.SubextremalKerrHorizonGluing.OpticalCoordinateChange
 
 /-!
 # Backward Raychaudhuri with both optical data prescribed
@@ -106,5 +107,53 @@ theorem backwardMotion_rep (h : Coeff P s Ω L M N) {I : Vector 2 X} (hI : VRep 
     exact MRep.matrix fun i j => (radiusCoefficient_rep h i j).proj
   exact evolve_rep (a:=fun _=>t) contDiff_const ht hB (fun _=>Rep.const 0) hI
     (fun x z=>by simp [B,projH4_idem]) (fun _ _=>rfl)
+
+theorem RadiusMotion.coordinate_change {a b t : ℝ} {r : ℕ}
+    (hr : 1≤r) {Ω₁ l₁ m₁ n₁ Ω₂ l₂ m₂ n₂ : Vec4→ℝ}
+    {I₁ I₂ Y₁ Y₂ : Vec4→Fin 2→ℝ}
+    (h₁ : RadiusMotion a b t r Ω₁ l₁ m₁ n₁ I₁ Y₁)
+    (h₂ : RadiusMotion a b t r Ω₂ l₂ m₂ n₂ I₂ Y₂)
+    {W : Set Vec4} (hop : IsOpen W) (hW : W⊆cylH4 a b)
+    {T : Vec4→Vec4} (hT : ContDiffOn ℝ 1 T W) (hmap : MapsTo T W (cylH4 a b))
+    (hproj : ∀ z∈W,projH4 z∈W) (hcomm : ∀ z∈W,T (projH4 z)=projH4 (T z))
+    (h0 : ∀ z∈W,z 0=0→T z 0=0) (h1 : ∀ z∈W,T z 1=z 1)
+    (hshift : ∀ z∈W,∀ u : ℝ,T (z+u•basisVec4 1)=T z+u•basisVec4 1)
+    (hA : ContinuousOn (radiusMatrix Ω₁ l₁ m₁ n₁) W)
+    (hc : ∀ z∈W,speedCoefficient Ω₁ z=speedCoefficient Ω₂ (T z) ∧
+      shearCoefficient l₁ m₁ n₁ z=shearCoefficient l₂ m₂ n₂ (T z))
+    (hI : ∀ w∈W,w 0=0→w 1=t→
+      I₁ (mkVec4 0 t (w 2) (w 3))=I₂ (mkVec4 0 t (T w 2) (T w 3)))
+    {z : Vec4} (hz : z∈W) (hray : ∀ u∈Icc (0:ℝ) 1,rayToZ4 t u z∈W) :
+    Y₁ z=Y₂ (T z) := by
+  have hd₁ : ContDiffOn ℝ 1 Y₁ (cylH4 a b) := h₁.regular.of_le (by exact_mod_cast hr)
+  have hd₂ : ContDiffOn ℝ 1 Y₂ (cylH4 a b) := h₂.regular.of_le (by exact_mod_cast hr)
+  apply unique_linear_v_ode_on_ray_open (v₀:=t) (W:=W)
+    (A:=radiusMatrix Ω₁ l₁ m₁ n₁) (F:=0) (y₁:=Y₁) (y₂:=fun w=>Y₂ (T w))
+    hop hA (hd₁.mono hW) (hd₂.comp hT hmap)
+    (fun w _=>h₁.projected w) (fun w hw=>by rw [hcomm w hw,h₂.projected])
+  · intro w hw hw0 ht
+    rw [h₁.terminal w (hW hw) ht,h₂.terminal (T w) (hmap hw) ((h1 w hw).trans ht)]
+    exact hI w hw hw0 ht
+  · intro w hw hw0 i
+    fin_cases i
+    · change pderiv4 1 (fun q=>Y₁ q 0) w = radiusMatrix Ω₁ l₁ m₁ n₁ w (Y₁ w) 0 + 0
+      rw [h₁.first w (hW hw),radiusMatrix_fst]; simp
+    · change pderiv4 1 (fun q=>Y₁ q 1) w = radiusMatrix Ω₁ l₁ m₁ n₁ w (Y₁ w) 1 + 0
+      rw [h₁.second w (hW hw) hw0,radiusMatrix_snd]; simp
+  · intro w hw hw0 i
+    have hF (j : Fin 2) : DifferentiableAt ℝ (fun q=>Y₂ q j) (T w) :=
+      ((contDiffOn_pi.mp hd₂ j).contDiffAt ((isOpen_cylH4 _ _).mem_nhds (hmap hw))).differentiableAt (by norm_num)
+    have hT' := (hT.contDiffAt (hop.mem_nhds hw)).differentiableAt (by norm_num)
+    have hv (j : Fin 2) : pderiv4 1 (fun q=>Y₂ (T q) j) w =
+        pderiv4 1 (fun q=>Y₂ q j) (T w) :=
+      pderiv4_comp_shift (hshift w hw) (hF j) hT'
+    fin_cases i
+    · change pderiv4 1 (fun q=>Y₂ (T q) 0) w = radiusMatrix Ω₁ l₁ m₁ n₁ w (Y₂ (T w)) 0 + 0
+      rw [hv,h₂.first (T w) (hmap hw),radiusMatrix_fst]; simp
+    · change pderiv4 1 (fun q=>Y₂ (T q) 1) w = radiusMatrix Ω₁ l₁ m₁ n₁ w (Y₂ (T w)) 1 + 0
+      rw [hv,h₂.second (T w) (hmap hw) (h0 w hw hw0),radiusMatrix_snd,(hc w hw).1,(hc w hw).2]
+      simp
+  · exact hz
+  · exact hray
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics
