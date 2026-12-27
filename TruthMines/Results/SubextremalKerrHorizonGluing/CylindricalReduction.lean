@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.CylindricalCollar
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KernelPointwise
 
 @[expose] public section
 
@@ -12,8 +13,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-! #### 6B.2c. Global Chart-Independent Cylindrical PDE Reduction on `(-1, 1) × ℝ` -/
 

@@ -13,20 +13,10 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ##### 6B.2c-3. Exact North/South Uniformized Helicity Formulas and Smooth Pole Factorization on `[-1, 1]` -/
 
 def cylKerrSdet (b : ℝ) : ℝ :=
   4 / (1 + b ^ 2)
-
-private lemma cylKerrG22_mul_G33 (b : ℝ) {z : ℝ} (hz : z ∈ Set.Ioo (-1 : ℝ) 1) :
-    cylKerrG22_1D b z * cylKerrG33_1D b z = (cylKerrSdet b) ^ 2 := by
-  have hb2 : 1 + b ^ 2 ≠ 0 := by positivity
-  have h1mz2 : 1 - z ^ 2 ≠ 0 := by nlinarith [hz.1, hz.2]
-  have hSig : 1 + b ^ 2 * z ^ 2 ≠ 0 := by positivity
-  unfold cylKerrG22_1D cylKerrG33_1D cylKerrSdet
-  field_simp [hb2, h1mz2, hSig]
 
 private def cylThetaExp (b : ℝ) (c : Bool) (z : ℝ) : ℝ :=
   Real.exp (thetaSpinCoeff b * poleSign c * z)
@@ -335,14 +325,14 @@ private lemma cylHelicity_and_omega_eval (b : ℝ)
     apply Complex.ext
     · rw [Complex.exp_ofReal_mul_I_re]
       simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im, mul_zero, one_mul, zero_mul, sub_zero, add_zero]
+        Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
       rcases sq_eq_one_iff.mp hs2 with rfl | rfl
       · rw [mul_one, Real.cos_two_mul]; linear_combination Real.cos_sq_add_sin_sq φ
       · have hneg : 2 * (-1 : ℝ) * φ = -(2 * φ) := by ring
         rw [hneg, Real.cos_neg, Real.cos_two_mul]; linear_combination Real.cos_sq_add_sin_sq φ
     · rw [Complex.exp_ofReal_mul_I_im]
       simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im, mul_zero, one_mul, zero_mul, add_zero]
+        Complex.I_re, Complex.I_im, mul_zero, add_zero]
       rcases sq_eq_one_iff.mp hs2 with rfl | rfl
       · rw [mul_one, Real.sin_two_mul]; ring
       · have hneg : 2 * (-1 : ℝ) * φ = -(2 * φ) := by ring
@@ -365,7 +355,6 @@ private lemma cylHelicity_and_omega_eval (b : ℝ)
   · rw [huH_eq, hvH_eq, hexp_pos]
     rcases sq_eq_one_iff.mp hε2 with hε1 | hε1 <;> rw [hε1] <;>
       (apply Complex.ext <;> simp <;> ring)
-
 
 private lemma contDiff_int01_mul {η g : ℝ → ℝ}
     (hη : Continuous η) (hg : ContDiff ℝ smoothOrder g) :
@@ -619,7 +608,7 @@ private lemma polarFourier_cd_and_deriv (n : ℤ) {A B : Pt2 → ℝ}
   dsimp [Complex.imCLM_apply] at hcomm_im
   apply Complex.ext
   · simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_mul, sub_zero, add_zero]
+      Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero]
     unfold avgPhi
     rw [← hcomm_re,
         ← intervalIntegral.integral_add
@@ -628,7 +617,7 @@ private lemma polarFourier_cd_and_deriv (n : ℤ) {A B : Pt2 → ℝ}
     refine intervalIntegral.integral_congr fun φ _ => ?_
     rw [(hexp_re_im φ _ _).1, hpderiv_pt hA φ r, hpderiv_pt hB φ r]
   · simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_mul, add_zero, zero_add]
+      Complex.I_re, Complex.I_im, mul_zero, mul_one, add_zero, zero_add]
     unfold avgPhi
     rw [← hcomm_im,
         ← intervalIntegral.integral_sub
@@ -1014,7 +1003,7 @@ private lemma polarEvenFourier_factor (d : ℤ) {A B : Pt2 → ℝ}
         rw [map_mul, ← Complex.exp_conj]
         congr 1
         · congr 1
-          simp only [map_mul, map_neg, Complex.conj_I, map_intCast, map_natCast,
+          simp only [map_mul, map_neg, Complex.conj_I, map_intCast,
             Complex.conj_ofReal, neg_neg]; push_cast; ring
         · apply Complex.ext <;> simp
       refine ⟨fun r => starRingEnd ℂ (ψ₁ r), ?_, ?_, fun r => ?_⟩

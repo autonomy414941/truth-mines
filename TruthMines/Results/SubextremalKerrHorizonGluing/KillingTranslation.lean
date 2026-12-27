@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 /-- An advance by τ in Killing time rescales the transverse affine parameter. -/
 def boostL (κ τ : ℝ) : Vec4 →L[ℝ] Vec4 :=

@@ -60,18 +60,6 @@ lemma rayIntegral_proj (a : X→ℝ) (c : Bool) (x : X) (z : Vec4) :
     rayIntegral a (pack.expense c) x (projH4 z)=rayIntegral a (pack.expense c) x z := by
   simp [rayIntegral]
 
-theorem seed (P : Patch) {a : X→ℝ} (ha : ContDiff ℝ ∞ a) (ha₀ : a 0∈Ioo P.lo P.hi)
-    {C : Bool→Data X} (hC : CutRep P.chart s (C P.chart)) (hp : CutLower P.chart (C P.chart)) :
-    Seed P s (pack.lapse a C P.chart)
-      (fun x z=>pack.metricField P.chart x z 0)
-      (fun x z=>pack.metricField P.chart x z 1)
-      (fun x z=>pack.metricField P.chart x z 2) := by
-  refine ⟨Order.of_rep (pack.lapse_rep P ha ha₀ hC) (by omega) (by omega),
-    Order.of_rep (pack.metricField_rep P 0) (by omega) (by omega),
-    Order.of_rep (pack.metricField_rep P 1) (by omega) (by omega),
-    Order.of_rep (pack.metricField_rep P 2) (by omega) (by omega),
-    pack.lapse_lower P ha ha₀ hp,pack.metricXX_lower P (ha₀.1.trans ha₀.2),pack.metricDet_lower P⟩
-
 theorem ray (P : Patch) {a : X→ℝ} (ha : ContDiff ℝ ∞ a) (ha₀ : a 0∈Ioo P.lo P.hi)
     {C : Bool→Data X} (hC : CutRep P.chart s (C P.chart)) (hp : CutLower P.chart (C P.chart)) :
     ∀ᶠ x in 𝓝 (0:X),∀ z∈P.face,

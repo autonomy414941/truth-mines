@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KernelPointwise
+public import TruthMines.Results.SubextremalKerrHorizonGluing.OperatorCovariance
 
 @[expose] public section
 
@@ -12,8 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-! ### 6. Two-Chart Cylindrical Pullback, Azimuthal Fourier Completeness, and Teukolsky–Starobinsky Mode Injectivity -/
 
@@ -121,8 +119,7 @@ lemma linStages_alg_pull2D_gen
           -(a2 * d2) * c0 - (2 * a1 * d2 - 4 * a2 * d1) * c1 - (-2 * a0 * d2 + 2 * a1 * d1 + a2 * d0) * c2) := by
       intro a0 a1 a2 d0 d1 d2 c0 c1 c2 ha
       refine ⟨?_, ?_, ?_⟩ <;>
-        (simp only [Fin.sum_univ_three, linStage2MatEntry, Fin.zero_eta, Fin.mk_one,
-           Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue,
+        (simp only [Fin.sum_univ_three, linStage2MatEntry, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue,
            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
          field_simp [ha]; ring)
     have h4ΔN_ne : 4 * ΔN ≠ 0 := mul_ne_zero (by norm_num) hΔN_ne
@@ -559,45 +556,6 @@ private lemma det_jacobianMat4_cylToStereo4_ne_zero (c : Bool) {x : Vec4} (hx : 
     rw [← Matrix.det_mul, hmul, Matrix.det_one]
   exact left_ne_zero_of_mul_eq_one hdet_mul
 
-/-- Exact North–South transition identity `stereoTransition4 (cylToStereo4 false x) = cylToStereo4 true x`
-for every `x ∈ cylBand4` (`|x 2| < 1`). -/
-private lemma stereoTransition4_cylToStereo4_false {x : Vec4} (hx : |x 2| < 1) :
-    stereoTransition4 (cylToStereo4 false x) = cylToStereo4 true x := by
-  have hlt := abs_lt.mp hx
-  have h1my : 0 < 1 - x 2 := by linarith
-  have h1py : 0 < 1 + x 2 := by linarith
-  have hqS : 0 < (1 + x 2) / (1 - x 2) := div_pos h1py h1my
-  have hqN : 0 < (1 - x 2) / (1 + x 2) := div_pos h1my h1py
-  set ρS := Real.sqrt ((1 + x 2) / (1 - x 2))
-  set ρN := Real.sqrt ((1 - x 2) / (1 + x 2))
-  have hρS_pos : 0 < ρS := Real.sqrt_pos.mpr hqS
-  have hρN_pos : 0 < ρN := Real.sqrt_pos.mpr hqN
-  have hprod : ρS * ρN = 1 := by
-    have hsq : (ρS * ρN) ^ 2 = 1 := by
-      calc (ρS * ρN) ^ 2 = ρS ^ 2 * ρN ^ 2 := by ring
-        _ = ((1 + x 2) / (1 - x 2)) * ((1 - x 2) / (1 + x 2)) := by
-            rw [Real.sq_sqrt hqS.le, Real.sq_sqrt hqN.le]
-        _ = 1 := by field_simp [h1my.ne', h1py.ne']
-    nlinarith [mul_pos hρS_pos hρN_pos]
-  have hcs := Real.cos_sq_add_sin_sq (x 3)
-  have hρ2 : (ρS * Real.cos (x 3)) ^ 2 + (ρS * Real.sin (x 3)) ^ 2 = ρS ^ 2 := by
-    linear_combination (ρS ^ 2) * hcs
-  have hρS_ne : ρS ≠ 0 := hρS_pos.ne'
-  ext i
-  fin_cases i
-  · simp [stereoTransition4, cylToStereo4]
-  · simp [stereoTransition4, cylToStereo4]
-  · simp only [stereoTransition4, cylToStereo4, poleSign, Bool.false_eq_true, ↓reduceIte,
-      neg_one_mul, sub_neg_eq_add, one_mul, mkVec4_two, mkVec4_three]
-    change (ρS * Real.cos (x 3)) / ((ρS * Real.cos (x 3)) ^ 2 + (ρS * Real.sin (x 3)) ^ 2) =
-      ρN * Real.cos (x 3)
-    rw [hρ2]; field_simp [hρS_ne]; linear_combination -(Real.cos (x 3)) * hprod
-  · simp only [stereoTransition4, cylToStereo4, poleSign, Bool.false_eq_true, ↓reduceIte,
-      neg_one_mul, sub_neg_eq_add, one_mul, mkVec4_two, mkVec4_three]
-    change (ρS * Real.sin (x 3)) / ((ρS * Real.cos (x 3)) ^ 2 + (ρS * Real.sin (x 3)) ^ 2) =
-      ρN * Real.sin (x 3)
-    rw [hρ2]; field_simp [hρS_ne]; linear_combination -(Real.sin (x 3)) * hprod
-
 /-- Generic background Stage-1..5 linearized operators parameterized by `J_bg : DoubleNullJetData4`
 (definitionally equal to `linStage1Step..linStage5SymRHS` when `J_bg = unitKerrVacJet b hb c`). -/
 def genLinStage1Step (μ_div : ℝ) (J_bg δJ₀ : DoubleNullJetData4) : DoubleNullJetData4 :=
@@ -965,8 +923,7 @@ private lemma linStage_curv_cylPullback_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       ext r s
       fin_cases r <;> fin_cases s <;>
         simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+          Matrix.of_apply,
           e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19]
     exact h1.trans h2
   have h4le : (4 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top

@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.DiagonalNormalCovariance
 public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorReparameterization
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrStationarity
 
 /-!
 # Simultaneous outgoing parametrisation and transverse dilation

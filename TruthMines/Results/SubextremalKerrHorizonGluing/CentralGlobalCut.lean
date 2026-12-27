@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralExactControl
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CollarCut
 
 /-!
 # Compatible global representatives of the optical cut data

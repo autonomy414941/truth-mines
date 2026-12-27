@@ -13,8 +13,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 4B. Algebraic Linearized Ricci Calculus (`linRicci4`) and Parametric `C^∞` Smoothness -/
 
 /-- Joint `C^∞` (`smoothOrder = ⊤`) smoothness of `(p, z) ↦ pderiv4 μ (fun w => f (p, w)) z` on an
@@ -107,7 +105,7 @@ lemma contDiffOn_uncurry_linRicci4 {W : Set (Pt2 × Vec4)} (hW : IsOpen W)
             (Equiv.Perm.sign σ : ℝ) * (M r (σ 0) 0 * M r (σ 1) 1 * M r (σ 2) 2 * M r (σ 3) 3) := by
         ext r; rw [Matrix.det_apply']
         refine Finset.sum_congr rfl fun σ _ => ?_
-        simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+        simp [Fin.prod_univ_four]
       rw [hdet_eq]
       exact ContDiffOn.sum fun σ _ =>
         contDiffOn_const.mul ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
@@ -608,7 +606,7 @@ theorem so3SecondOrderCLM_eq_extendChartDiffOpCLM (A : Fin 3 → Fin 3 → Smoot
     dsimp only [g]
     rw [SmoothSphereFn.sum_chart]
     simp_rw [SmoothSphereFn.sum_chart, SmoothSphereFn.mul_chart, hkl]
-    simp only [Fin.sum_univ_six, Fin.isValue, so3SecondOrderCoeff, dirs2, iterPDeriv, pderivDir,
+    simp only [Fin.sum_univ_six, so3SecondOrderCoeff, dirs2, iterPDeriv, pderivDir,
       ↓reduceIte, Bool.false_eq_true, zero_mul, zero_add, Finset.sum_mul]
     simp only [Fin.sum_univ_three]
     ring
@@ -643,96 +641,6 @@ theorem so3SecondOrderCLM_eq_extendChartDiffOpCLM (A : Fin 3 → Fin 3 → Smoot
   simp only [_root_.sum_apply, map_sum, ContinuousLinearMap.comp_apply,
     killLH_smooth, mulSmoothCLM_smooth]
   rfl
-
-/-- Conjugation of `L_m ∘ L_n` by `Θ_b` on `SphereH`:
-`Ψ · Θ_b^* ∘ L_m ∘ L_n ∘ Θ_{b,*} - so3SecondOrderCLM (fun j l => Ψ * N_{b, m, j} * N_{b, n, l}) s`
-is a compact operator `SphereH (s + 2) →L[ℝ] SphereH s`. -/
-lemma isCompactOperator_thetaConj_kill2_sub (b : ℝ) (hb : |b| < 1)
-    (Ψ : SmoothSphereFn) (m n : Fin 3) (s : ℕ) :
-    IsCompactOperator
-      ((mulSmoothCLM Ψ s).comp
-        ((thetaPullbackCLM b hb s).comp
-          ((killLH m s).comp ((killLH n (s + 1)).comp (thetaPushforwardCLM b hb (s + 2))))) -
-       so3SecondOrderCLM
-        (fun j l => Ψ * thetaPushMatSmooth b m j * thetaPushMatSmooth b n l) s) := by
-  have hpush_pull : ∀ r : ℕ,
-      (thetaPushforwardCLM b hb r).comp (thetaPullbackCLM b hb r) =
-      ContinuousLinearMap.id ℝ (SphereH r) := fun r => by
-    ext u; exact (thetaPullbackSphereEquiv b hb r).symm_apply_apply u
-  have hcomm_mul : ∀ (j : Fin 3) (a : SmoothSphereFn),
-      (killLH j s).comp (mulSmoothCLM a (s + 1)) - (mulSmoothCLM a s).comp (killLH j s) =
-      (mulSmoothCLM (killL j a) s).comp (sphereIncl (s + 1) s (by omega)) := by
-    intro j a
-    apply clm_eq_of_smoothToSphereH_eq
-    intro g
-    simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply, mulSmoothCLM_smooth,
-      killLH_smooth, sphereIncl_smooth, ← smoothToSphereH_sub, killL_mul]
-    congr 1; ext c p; simp [SmoothSphereFn.sub_chart, SmoothSphereFn.add_chart]
-  have heq :
-      (mulSmoothCLM Ψ s).comp
-        ((thetaPullbackCLM b hb s).comp
-          ((killLH m s).comp ((killLH n (s + 1)).comp (thetaPushforwardCLM b hb (s + 2))))) -
-      so3SecondOrderCLM
-        (fun j l => Ψ * thetaPushMatSmooth b m j * thetaPushMatSmooth b n l) s =
-      ∑ j : Fin 3, ∑ l : Fin 3,
-        ((mulSmoothCLM (Ψ * thetaPushMatSmooth b m j) s).comp
-          ((mulSmoothCLM (killL j (thetaPushMatSmooth b n l)) s).comp
-            ((sphereIncl (s + 1) s (by omega)).comp (killLH l (s + 1))))) := by
-    apply clm_eq_of_smoothToSphereH_eq
-    intro f
-    have h1 := congrFun (congrArg DFunLike.coe
-      (thetaPullbackCLM_comp_killLH_comp_thetaPushforwardCLM b hb n (s + 1)))
-      (smoothToSphereH (s + 2) f)
-    have h2 : (killLH n (s + 1)) (thetaPushforwardCLM b hb (s + 2) (smoothToSphereH (s + 2) f)) =
-        thetaPushforwardCLM b hb (s + 1)
-          (thetaPullbackCLM b hb (s + 1)
-            ((killLH n (s + 1)) (thetaPushforwardCLM b hb (s + 2) (smoothToSphereH (s + 2) f)))) := by
-      have hid := congrFun (congrArg DFunLike.coe (hpush_pull (s + 1)))
-        ((killLH n (s + 1)) (thetaPushforwardCLM b hb (s + 2) (smoothToSphereH (s + 2) f)))
-      exact hid.symm
-    simp only [_root_.sum_apply, ContinuousLinearMap.comp_apply] at h1
-    simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply]
-    rw [h2, h1, map_sum, map_sum, map_sum, map_sum]
-    have h3 : ∀ l : Fin 3,
-        thetaPullbackCLM b hb s
-          (killLH m s
-            (thetaPushforwardCLM b hb (s + 1)
-              (mulSmoothCLM (thetaPushMatSmooth b n l) (s + 1)
-                (killLH l (s + 1) (smoothToSphereH (s + 2) f))))) =
-        ∑ j : Fin 3,
-          mulSmoothCLM (thetaPushMatSmooth b m j) s
-            (killLH j s
-              (mulSmoothCLM (thetaPushMatSmooth b n l) (s + 1)
-                (killLH l (s + 1) (smoothToSphereH (s + 2) f)))) := by
-      intro l
-      have hh := congrFun (congrArg DFunLike.coe
-        (thetaPullbackCLM_comp_killLH_comp_thetaPushforwardCLM b hb m s))
-        (mulSmoothCLM (thetaPushMatSmooth b n l) (s + 1)
-          (killLH l (s + 1) (smoothToSphereH (s + 2) f)))
-      simpa only [_root_.sum_apply, ContinuousLinearMap.comp_apply] using hh
-    simp_rw [h3, map_sum]
-    rw [Finset.sum_comm]
-    unfold so3SecondOrderCLM
-    simp only [_root_.sum_apply, ContinuousLinearMap.comp_apply, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
-    have hc := congrFun (congrArg DFunLike.coe (hcomm_mul j (thetaPushMatSmooth b n l)))
-      (killLH l (s + 1) (smoothToSphereH (s + 2) f))
-    simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply] at hc
-    have hmul_assoc : ∀ (a₁ a₂ : SmoothSphereFn) (u : SphereH s),
-        mulSmoothCLM (a₁ * a₂) s u = mulSmoothCLM a₁ s (mulSmoothCLM a₂ s u) := fun a₁ a₂ u =>
-      congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq
-        (L₁ := mulSmoothCLM (a₁ * a₂) s)
-        (L₂ := (mulSmoothCLM a₁ s).comp (mulSmoothCLM a₂ s)) fun g => by
-          simp [mul_assoc])) u
-    rw [hmul_assoc (Ψ * thetaPushMatSmooth b m j) (thetaPushMatSmooth b n l),
-        hmul_assoc Ψ (thetaPushMatSmooth b m j), ← map_sub, ← map_sub, hc,
-        ← hmul_assoc Ψ (thetaPushMatSmooth b m j)]
-  rw [heq]
-  refine isCompactOperator_clm_sum Finset.univ _ fun j _ =>
-    isCompactOperator_clm_sum Finset.univ _ fun l _ => ?_
-  have hcpt : IsCompactOperator ((sphereIncl (s + 1) s (by omega)).comp (killLH l (s + 1))) :=
-    (isCompactOperator_sphereIncl (by omega : s < s + 1)).comp_clm (killLH l (s + 1))
-  exact (hcpt.clm_comp _).clm_comp _
 
 lemma sum_thetaPushMat_killVec (b : ℝ) (a : Fin 3) (c : Bool) (p : Pt2) :
     (∑ d : Fin 3, thetaPushMatChart b a d c p * killVecX c d p) =
@@ -829,13 +737,13 @@ lemma unitKerrSlice_collarG_eq (b : ℝ) (hb : |b| ≤ 1) (c : Bool) (u : Vec4) 
       nlinarith [sq_nonneg (1 - |b|), sq_abs b])
   have hrotX : Φ₀ (projH4 u) 2 * Real.cos θ + Φ₀ (projH4 u) 3 * Real.sin θ = u 2 := by
     dsimp [Φ₀, horizonSlicePhi0]
-    simp only [mkVec4_two, mkVec4_three, hp1_eq, hp2_eq, hp3_eq]
+    simp only [hp1_eq, hp2_eq, hp3_eq]
     change (u 2 * Real.cos θ - u 3 * Real.sin θ) * Real.cos θ +
       (u 2 * Real.sin θ + u 3 * Real.cos θ) * Real.sin θ = u 2
     linear_combination (u 2) * hcs
   have hrotY : -(Φ₀ (projH4 u) 2 * Real.sin θ) + Φ₀ (projH4 u) 3 * Real.cos θ = u 3 := by
     dsimp [Φ₀, horizonSlicePhi0]
-    simp only [mkVec4_two, mkVec4_three, hp1_eq, hp2_eq, hp3_eq]
+    simp only [hp1_eq, hp2_eq, hp3_eq]
     change -((u 2 * Real.cos θ - u 3 * Real.sin θ) * Real.sin θ) +
       (u 2 * Real.sin θ + u 3 * Real.cos θ) * Real.cos θ = u 3
     linear_combination (u 3) * hcs
@@ -877,7 +785,7 @@ lemma unitKerrSlice_collarG_eq (b : ℝ) (hb : |b| ≤ 1) (c : Bool) (u : Vec4) 
     change stereoSym2OfPolarData4 c (kerrIngoingPolarData4 1 (unitKerrSpin b)) z 2 2 = _
     dsimp only [stereoSym2OfPolarData4]
     have hH23 : (kerrIngoingPolarData4 1 (unitKerrSpin b)).H23 (z 1) (stereoY c (z 2) (z 3)) = 0 := rfl
-    simp only [Matrix.of_apply, Matrix.cons_val_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [Matrix.of_apply, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, add_zero]
     dsimp [z] at hρ_rot hQ hH33 ⊢
     rw [hρ_rot, hQ, hH33]
@@ -886,8 +794,7 @@ lemma unitKerrSlice_collarG_eq (b : ℝ) (hb : |b| ≤ 1) (c : Bool) (u : Vec4) 
     change stereoSym2OfPolarData4 c (kerrIngoingPolarData4 1 (unitKerrSpin b)) z 2 3 = _
     dsimp only [stereoSym2OfPolarData4]
     have hH23 : (kerrIngoingPolarData4 1 (unitKerrSpin b)).H23 (z 1) (stereoY c (z 2) (z 3)) = 0 := rfl
-    simp only [Matrix.of_apply, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, sub_zero]
+    simp only [Matrix.of_apply, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, sub_zero]
     dsimp [z] at hρ_rot hQ ⊢
     rw [hρ_rot, hQ]
     apply eq_of_sub_eq_zero; field_simp [h1p]; ring
@@ -895,8 +802,7 @@ lemma unitKerrSlice_collarG_eq (b : ℝ) (hb : |b| ≤ 1) (c : Bool) (u : Vec4) 
     change stereoSym2OfPolarData4 c (kerrIngoingPolarData4 1 (unitKerrSpin b)) z 3 2 = _
     dsimp only [stereoSym2OfPolarData4]
     have hH23 : (kerrIngoingPolarData4 1 (unitKerrSpin b)).H23 (z 1) (stereoY c (z 2) (z 3)) = 0 := rfl
-    simp only [Matrix.of_apply, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, sub_zero]
+    simp only [Matrix.of_apply, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, sub_zero]
     dsimp [z] at hρ_rot hQ ⊢
     rw [hρ_rot, hQ]
     apply eq_of_sub_eq_zero; field_simp [h1p]; ring
@@ -904,7 +810,7 @@ lemma unitKerrSlice_collarG_eq (b : ℝ) (hb : |b| ≤ 1) (c : Bool) (u : Vec4) 
     change stereoSym2OfPolarData4 c (kerrIngoingPolarData4 1 (unitKerrSpin b)) z 3 3 = _
     dsimp only [stereoSym2OfPolarData4]
     have hH23 : (kerrIngoingPolarData4 1 (unitKerrSpin b)).H23 (z 1) (stereoY c (z 2) (z 3)) = 0 := rfl
-    simp only [Matrix.of_apply, Matrix.cons_val_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [Matrix.of_apply, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons, hH23, mul_zero, sub_zero]
     dsimp [z] at hρ_rot hQ hH33 ⊢
     rw [hρ_rot, hQ, hH33]
@@ -1138,7 +1044,7 @@ lemma iterPDeriv_taylorMon2 (i j : Fin 6) (p₀ : Pt2) :
   fin_cases i <;> fin_cases j <;>
     (simp only [taylorMon2, dirs2, iterPDeriv, pderivDir, ↓reduceIte, Bool.false_eq_true,
       pderivX_shiftedMon2D, pderivY_shiftedMon2D, pderivX_const_fn, pderivY_const_fn,
-      Nat.reduceEqDiff, Nat.add_sub_cancel]
+      Nat.reduceEqDiff]
      simp [shiftedMon2D])
 
 lemma iterPDeriv_taylorMon3 (i j : Fin 10) (p₀ : Pt2) :

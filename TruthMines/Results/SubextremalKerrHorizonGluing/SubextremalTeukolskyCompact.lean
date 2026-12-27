@@ -3,11 +3,12 @@ module
 public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyUniformize
 
 /-!
-# Full `+1` Sobolev Smoothing and Rellich Compactness of `𝒬_shear - 𝒬_principal` and `𝒫_sub - 𝒫_principal`
+# Compact remainders for the two Kerr moment operators
 
-Combines the Stage 1–5 top-symbol identities and the six uniformized 2nd-order `+1` smoothing
-theorems with the constant-coefficient elliptic principal models `qShearPrincipalEquiv` and
-`pSubPrincipalEquiv` to establish Rellich `IsCompactOperator` perturbation across all `b ∈ (-1, 1)`.
+In each block, split the lifted operator into its round principal part
+and a remainder that factors through a higher Sobolev space. Rellich
+compactness applies to this last inclusion. The scalar remainders for
+both shear components follow from one calculation below.
 -/
 
 @[expose] public section
@@ -21,9 +22,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! ### 4C-3c. Full `+1` Sobolev Smoothing and Rellich Compactness of `𝒬_shear - 𝒬_principal` and `𝒫_sub - 𝒫_principal` -/
+/-! ## Smoothing and compatible composition -/
 
 lemma FactorsThroughSym2KillingIncl.comp_left_of_comm
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -109,117 +108,103 @@ def oneSubLapCubeH (r : ℕ) : SphereH (r + 6) →L[ℝ] SphereH r :=
 def oneSubLapPow4H (r : ℕ) : SphereH (r + 8) →L[ℝ] SphereH r :=
   (oneSubSphereLapCLM r).comp (oneSubLapCubeH (r + 2))
 
-lemma factorsThroughSphereIncl_half_lap_biharmonic_sub_cube (r : ℕ) :
-    FactorsThroughSphereIncl r
-      ((1 / 2 : ℝ) • ((sphereLapH r).comp (biharmonicSpin2H (r + 2))) -
-       (-1 / 4 : ℝ) • oneSubLapCubeH r) := by
-  have heq :
-      (1 / 2 : ℝ) • ((sphereLapH r).comp (biharmonicSpin2H (r + 2))) -
-        (-1 / 4 : ℝ) • oneSubLapCubeH r =
-      (sphereIncl (r + 2) r (by omega)).comp
-        ((5 / 4 : ℝ) • oneSubLapSqH (r + 2) -
-         (7 / 4 : ℝ) • ((oneSubSphereLapCLM (r + 2)).comp (sphereIncl (r + 6) (r + 4) (by omega))) +
-         (3 / 4 : ℝ) • sphereIncl (r + 6) (r + 2) (by omega)) := by
-    apply clm_eq_of_smoothToSphereH_eq; intro f
-    unfold oneSubLapCubeH oneSubLapSqH
-    simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply,
-      ContinuousLinearMap.comp_apply, biharmonicSpin2H_smooth, sphereLapH_smooth,
-      oneSubSphereLapCLM_smooth, sphereIncl_smooth,
-      ← smoothToSphereH_smul, ← smoothToSphereH_sub, ← smoothToSphereH_add,
-      map_sub, map_add, LinearMap.map_smul]
-    congr 1; ext ch p
-    simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart]
-    ring
-  rw [heq]
-  exact FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2) _
+lemma FactorsThroughSphereIncl.congr
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {r : ℕ} {T₁ T₂ : E →L[ℝ] SphereH r}
+    (h : T₁ = T₂) (hT : FactorsThroughSphereIncl r T₁) :
+    FactorsThroughSphereIncl r T₂ := h ▸ hT
+
+/-!
+## The scalar remainders
+
+Write `D = Δ`, `A = 1 - D` and `B = D(D+2)/2`, with inclusions between
+Sobolev levels understood. Only `C = 2B - A²` needs a direct estimate.
+The remaining defects follow from
+
+* `Q = DB/2 + A³/4 = B/2 - A C/4`,
+* `P₂ = -D²B/2 + A⁴/4 = A Q - DB/2`,
+* `P₁ = D²B/2 - 2B² + A⁴/4 = P₂ - 2DB`.
+
+The unshifted terms on the right already gain two derivatives.
+-/
 
 lemma factorsThroughSphereIncl_two_biharmonic_sub_sq (r : ℕ) :
     FactorsThroughSphereIncl r ((2 : ℝ) • biharmonicSpin2H r - oneSubLapSqH r) := by
-  have heq :
-      (2 : ℝ) • biharmonicSpin2H r - oneSubLapSqH r =
-      (sphereIncl (r + 2) r (by omega)).comp
-        ((-4 : ℝ) • oneSubSphereLapCLM (r + 2) +
-         (3 : ℝ) • sphereIncl (r + 4) (r + 2) (by omega)) := by
-    apply clm_eq_of_smoothToSphereH_eq; intro f
-    unfold oneSubLapSqH
-    simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply,
-      ContinuousLinearMap.comp_apply, biharmonicSpin2H_smooth,
-      oneSubSphereLapCLM_smooth, sphereIncl_smooth,
-      ← smoothToSphereH_smul, ← smoothToSphereH_sub, ← smoothToSphereH_add,
-      map_sub, map_add, LinearMap.map_smul]
-    congr 1; ext ch p
-    simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart]
-    ring
-  rw [heq]
-  exact FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2) _
+  refine FactorsThroughSphereIncl.congr ?_
+    (FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2)
+      ((-4 : ℝ) • oneSubSphereLapCLM (r + 2) +
+        (3 : ℝ) • sphereIncl (r + 4) (r + 2) (by omega)))
+  unfold biharmonicSpin2H oneSubLapSqH
+  rw [oneSubSphereLapCLM_comp_incl (r+2) r (by omega)]
+  ext u
+  simp only [ContinuousLinearMap.comp_apply, _root_.sub_apply, _root_.add_apply,
+    _root_.smul_apply, map_add, map_smul, sphereIncl_comp_apply]
+  module
 
 lemma factorsThroughSphereIncl_two_lap_sub_neg_two_oneSubLap (r : ℕ) :
     FactorsThroughSphereIncl r
       ((2 : ℝ) • sphereLapH r - (-2 : ℝ) • oneSubSphereLapCLM r) := by
-  have heq :
-      (2 : ℝ) • sphereLapH r - (-2 : ℝ) • oneSubSphereLapCLM r =
-      (sphereIncl (r + 2) r (by omega)).comp ((2 : ℝ) • ContinuousLinearMap.id ℝ (SphereH (r + 2))) := by
-    apply clm_eq_of_smoothToSphereH_eq; intro f
-    simp only [_root_.sub_apply, _root_.smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply, sphereLapH_smooth, oneSubSphereLapCLM_smooth, sphereIncl_smooth,
-      ← smoothToSphereH_smul, ← smoothToSphereH_sub]
-    congr 1; ext ch p
-    simp only [SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart]
-    ring
-  rw [heq]
-  exact FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2) _
+  refine FactorsThroughSphereIncl.congr ?_
+    ((FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2)
+      (ContinuousLinearMap.id ℝ (SphereH (r + 2)))).smul 2)
+  rw [ContinuousLinearMap.comp_id]
+  unfold oneSubSphereLapCLM
+  module
+
+lemma factorsThroughSphereIncl_half_lap_biharmonic_sub_cube (r : ℕ) :
+    FactorsThroughSphereIncl r
+      ((1 / 2 : ℝ) • ((sphereLapH r).comp (biharmonicSpin2H (r + 2))) -
+       (-1 / 4 : ℝ) • oneSubLapCubeH r) := by
+  have h := (factorsThroughSphereIncl_two_biharmonic_sub_sq (r + 2)).comp_left_of_comm
+    (oneSubSphereLapCLM_comp_incl (r + 1) r (by omega))
+  have hB := FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2)
+    (biharmonicSpin2H (r + 2))
+  refine FactorsThroughSphereIncl.congr ?_ ((hB.smul (1/2)).sub (h.smul (1/4)))
+  unfold oneSubLapCubeH
+  rw [show oneSubSphereLapCLM r = sphereIncl (r+2) r (by omega) - sphereLapH r from rfl]
+  ext u
+  simp only [ContinuousLinearMap.comp_apply, _root_.sub_apply, _root_.smul_apply, map_sub, map_smul]
+  module
+
+lemma factorsThroughSphereIncl_pSub_u2_poly_sub (r : ℕ) :
+    FactorsThroughSphereIncl r
+      ((-1 / 2 : ℝ) • ((sphereLapH r).comp ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))) -
+       (-1 / 4 : ℝ) • oneSubLapPow4H r) := by
+  have h := (factorsThroughSphereIncl_half_lap_biharmonic_sub_cube (r + 2)).comp_left_of_comm
+    (oneSubSphereLapCLM_comp_incl (r + 1) r (by omega))
+  have hDB := FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2)
+    ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))
+  refine FactorsThroughSphereIncl.congr ?_ (h.sub (hDB.smul (1/2)))
+  unfold oneSubLapPow4H
+  rw [show oneSubSphereLapCLM r = sphereIncl (r+2) r (by omega) - sphereLapH r from rfl]
+  ext u
+  simp only [ContinuousLinearMap.comp_apply, _root_.sub_apply, _root_.smul_apply, map_sub, map_smul]
+  module
 
 lemma factorsThroughSphereIncl_pSub_u1_poly_sub (r : ℕ) :
     FactorsThroughSphereIncl r
       ((1 / 2 : ℝ) • ((sphereLapH r).comp ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))) -
        (2 : ℝ) • ((biharmonicSpin2H r).comp (biharmonicSpin2H (r + 4))) -
        (-1 / 4 : ℝ) • oneSubLapPow4H r) := by
-  have heq :
-      (1 / 2 : ℝ) • ((sphereLapH r).comp ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))) -
-        (2 : ℝ) • ((biharmonicSpin2H r).comp (biharmonicSpin2H (r + 4))) -
-        (-1 / 4 : ℝ) • oneSubLapPow4H r =
-      (sphereIncl (r + 2) r (by omega)).comp
-        ((10 / 4 : ℝ) • oneSubLapCubeH (r + 2) -
-         (32 / 4 : ℝ) • ((oneSubLapSqH (r + 2)).comp (sphereIncl (r + 8) (r + 6) (by omega))) +
-         (38 / 4 : ℝ) • ((oneSubSphereLapCLM (r + 2)).comp (sphereIncl (r + 8) (r + 4) (by omega))) -
-         (15 / 4 : ℝ) • sphereIncl (r + 8) (r + 2) (by omega)) := by
-    apply clm_eq_of_smoothToSphereH_eq; intro f
-    unfold oneSubLapPow4H oneSubLapCubeH oneSubLapSqH
-    simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply,
-      ContinuousLinearMap.comp_apply, biharmonicSpin2H_smooth, sphereLapH_smooth,
-      oneSubSphereLapCLM_smooth, sphereIncl_smooth,
-      ← smoothToSphereH_smul, ← smoothToSphereH_sub, ← smoothToSphereH_add,
-      map_sub, map_add, LinearMap.map_smul]
-    congr 1; ext ch p
-    simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart]
-    ring
-  rw [heq]
-  exact FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2) _
+  have hDB := FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2)
+    ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))
+  refine FactorsThroughSphereIncl.congr ?_
+    ((factorsThroughSphereIncl_pSub_u2_poly_sub r).sub (hDB.smul 2))
+  have hB : (2 : ℝ) • biharmonicSpin2H r =
+      (sphereLapH r).comp (sphereLapH (r + 2)) +
+        (2 : ℝ) • (sphereIncl (r + 2) r (by omega)).comp (sphereLapH (r + 2)) := by
+    apply clm_eq_of_smoothToSphereH_eq
+    intro f
+    simp only [_root_.smul_apply, _root_.add_apply, ContinuousLinearMap.comp_apply,
+      biharmonicSpin2H_smooth, sphereLapH_smooth, sphereIncl_smooth,
+      ← smoothToSphereH_smul, ← smoothToSphereH_add]
+    congr 1
+    module
+  rw [← ContinuousLinearMap.smul_comp (2 : ℝ) (biharmonicSpin2H r), hB]
+  ext u
+  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply, _root_.sub_apply, _root_.smul_apply]
+  module
 
-lemma factorsThroughSphereIncl_pSub_u2_poly_sub (r : ℕ) :
-    FactorsThroughSphereIncl r
-      ((-1 / 2 : ℝ) • ((sphereLapH r).comp ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))) -
-       (-1 / 4 : ℝ) • oneSubLapPow4H r) := by
-  have heq :
-      (-1 / 2 : ℝ) • ((sphereLapH r).comp ((sphereLapH (r + 2)).comp (biharmonicSpin2H (r + 4)))) -
-        (-1 / 4 : ℝ) • oneSubLapPow4H r =
-      (sphereIncl (r + 2) r (by omega)).comp
-        ((6 / 4 : ℝ) • oneSubLapCubeH (r + 2) -
-         (12 / 4 : ℝ) • ((oneSubLapSqH (r + 2)).comp (sphereIncl (r + 8) (r + 6) (by omega))) +
-         (10 / 4 : ℝ) • ((oneSubSphereLapCLM (r + 2)).comp (sphereIncl (r + 8) (r + 4) (by omega))) -
-         (3 / 4 : ℝ) • sphereIncl (r + 8) (r + 2) (by omega)) := by
-    apply clm_eq_of_smoothToSphereH_eq; intro f
-    unfold oneSubLapPow4H oneSubLapCubeH oneSubLapSqH
-    simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply,
-      ContinuousLinearMap.comp_apply, biharmonicSpin2H_smooth, sphereLapH_smooth,
-      oneSubSphereLapCLM_smooth, sphereIncl_smooth,
-      ← smoothToSphereH_smul, ← smoothToSphereH_sub, ← smoothToSphereH_add,
-      map_sub, map_add, LinearMap.map_smul]
-    congr 1; ext ch p
-    simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart]
-    ring
-  rw [heq]
-  exact FactorsThroughSphereIncl.of_incl_le (by omega : r + 1 ≤ r + 2) _
 
 lemma sym2KillingLapH_comp_sym2KillingIncl (s r : ℕ) (hrs : r ≤ s) :
     (sym2KillingLapH r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
@@ -235,7 +220,8 @@ def pSubSpaceIncl (r₁ r₂ : ℕ) (h : r₂ ≤ r₁) :
 
 lemma isCompactOperator_pSubSpaceIncl {r₁ r₂ : ℕ} (h : r₂ < r₁) :
     IsCompactOperator (pSubSpaceIncl r₁ r₂ (le_of_lt h)) :=
-  isCompactOperator_prod
+  isCompactOperator_prod (E := SphereEvenL2H r₁ × SphereEvenL2H r₁)
+    (F₁ := SphereEvenL2H r₂) (F₂ := SphereEvenL2H r₂)
     ((isCompactOperator_sphereEvenL2Incl h).comp_clm _)
     ((isCompactOperator_sphereEvenL2Incl h).comp_clm _)
 
@@ -249,8 +235,26 @@ def qShearCodomainIncl (s₁ s₂ : ℕ) (h : s₂ ≤ s₁) :
 lemma isCompactOperator_qShearCodomainIncl {s₁ s₂ : ℕ} (h : s₂ < s₁) :
     IsCompactOperator (qShearCodomainIncl s₁ s₂ (le_of_lt h)) :=
   isCompactOperator_prod
+    (E := (SphereEvenL2H s₁ × SphereEvenL2H s₁) × SphereEvenH (s₁ + 2))
+    (F₁ := SphereEvenL2H s₂ × SphereEvenL2H s₂) (F₂ := SphereEvenH (s₂ + 2))
     ((isCompactOperator_pSubSpaceIncl h).comp_clm _)
     ((isCompactOperator_sphereEvenIncl (by omega : s₂ + 2 < s₁ + 2)).comp_clm _)
+
+lemma FactorsThroughSym2KillingIncl.congr
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {r : ℕ} {T₁ T₂ : E →L[ℝ] Sym2KillingH r}
+    (h : T₁ = T₂) (hT : FactorsThroughSym2KillingIncl r T₁) :
+    FactorsThroughSym2KillingIncl r T₂ := h ▸ hT
+
+private lemma divDivKillingH_tracefreeHessSym2H (r : ℕ) (u : SphereH (r + 4)) :
+    divDivKillingH r (tracefreeHessSym2H (r + 2) u) = biharmonicSpin2H r u :=
+  (round_spin2_hodge_identities_H r u).1
+
+private lemma curlDivKillingH_tracefreeHessSym2H (r : ℕ) (u : SphereH (r + 4)) :
+    curlDivKillingH r (tracefreeHessSym2H (r + 2) u) = 0 :=
+  (round_spin2_hodge_identities_H r u).2.2.1
+
+/-! ## Compactness of the coupled shear and lapse remainder -/
 
 private lemma qShear_out1_halg
     {Dom E₂ S₀ S₂ S₄ S₆ : Type*}
@@ -322,127 +326,6 @@ private lemma qShear_out3_halg
   rw [hdiv]
   simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp]
   module
-
-private lemma divDivKillingH_tracefreeHessSym2H (r : ℕ) (u : SphereH (r + 4)) :
-    divDivKillingH r (tracefreeHessSym2H (r + 2) u) = biharmonicSpin2H r u :=
-  (round_spin2_hodge_identities_H r u).1
-
-private lemma curlDivKillingH_tracefreeHessSym2H (r : ℕ) (u : SphereH (r + 4)) :
-    curlDivKillingH r (tracefreeHessSym2H (r + 2) u) = 0 :=
-  (round_spin2_hodge_identities_H r u).2.2.1
-
-private lemma clm_decomp_comp_right
-    {Dom E₄ S₄ E₆ : Type*}
-    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
-    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
-    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
-    [NormedAddCommGroup E₆] [NormedSpace ℝ E₆]
-    (KF : E₆ →L[ℝ] E₄) (H2 : Dom →L[ℝ] E₆) (K_op : Dom →L[ℝ] E₄)
-    (UW PushTf : E₄ →L[ℝ] E₄) (UTr : S₄ →L[ℝ] E₄) (PushTr : E₄ →L[ℝ] S₄)
-    (hKop : K_op = KF.comp H2)
-    (hdec : KF = UW.comp (PushTf.comp KF) + UTr.comp (PushTr.comp KF)) :
-    K_op = UW.comp (PushTf.comp K_op) + UTr.comp (PushTr.comp K_op) := by
-  ext x
-  have e := congrFun (congrArg DFunLike.coe hdec) (H2 x)
-  have ek := congrFun (congrArg DFunLike.coe hKop) x
-  dsimp at e ek ⊢
-  rw [ek, ← ek]; simpa [ek] using e
-
-private lemma pSub_halg_helper
-    {Dom E₂ E₄ S₄ : Type*}
-    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
-    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
-    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
-    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
-    (U3 : E₂ →L[ℝ] E₂) (BK : E₄ →L[ℝ] E₂)
-    (F5 S5 BW1_H2 R3_H2 : Dom →L[ℝ] E₂)
-    (UW PushTf RTf4 : E₄ →L[ℝ] E₄) (K_op Lap4_W0 Comm4_W0 : Dom →L[ℝ] E₄)
-    (RTf2 : E₂ →L[ℝ] E₂) (Lap2 : E₄ →L[ℝ] E₂)
-    (UTr : S₄ →L[ℝ] E₄) (PushTr : E₄ →L[ℝ] S₄) (Div4_W0 : Dom →L[ℝ] S₄)
-    (Hess2 : S₄ →L[ℝ] E₂)
-    (hS5_def : S5 = U3.comp F5)
-    (hF5_def : F5 = BK.comp K_op + BW1_H2 + R3_H2)
-    (hK : K_op = UW.comp (PushTf.comp K_op) + UTr.comp (PushTr.comp K_op))
-    (hComm4 : Comm4_W0 = Lap4_W0 - RTf4.comp Lap4_W0) :
-    S5 - (Lap2.comp Lap4_W0 + (-4 : ℝ) • (Hess2.comp Div4_W0)) =
-    (U3.comp BK).comp (UW.comp (PushTf.comp K_op - RTf4.comp Lap4_W0)) +
-      ((U3.comp (BK.comp (UW.comp RTf4)) - RTf2.comp Lap2).comp Lap4_W0) -
-      ((Lap2.comp RTf4 - RTf2.comp Lap2).comp Lap4_W0) -
-      (Lap2.comp Comm4_W0) +
-      (U3.comp BK).comp (UTr.comp (PushTr.comp K_op - (4 : ℝ) • Div4_W0)) +
-      (4 : ℝ) • (((U3.comp (BK.comp UTr) - (-1 : ℝ) • Hess2)).comp Div4_W0) +
-      U3.comp BW1_H2 +
-      U3.comp R3_H2 := by
-  have hk : ∀ x, K_op x = UW (PushTf (K_op x)) + UTr (PushTr (K_op x)) :=
-    fun x => congrFun (congrArg DFunLike.coe hK) x
-  rw [hS5_def, hF5_def, hComm4]
-  ext x
-  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply, _root_.sub_apply,
-    _root_.smul_apply, map_add, map_sub, map_smul]
-  conv_lhs => rw [hk x]
-  simp only [map_add]
-  module
-
-private lemma pSub_out1_halg
-    {Dom E₂ S₀ S₈ : Type*}
-    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
-    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
-    [NormedAddCommGroup S₀] [NormedSpace ℝ S₀]
-    [NormedAddCommGroup S₈] [NormedSpace ℝ S₈]
-    (Div0 : E₂ →L[ℝ] S₀) (S5 M5 : Dom →L[ℝ] E₂)
-    (P0 Pow4 : S₈ →L[ℝ] S₀) (fst_u1 : Dom →L[ℝ] S₈)
-    (hsimp1 : (1 / 2 : ℝ) • (Div0.comp M5) = P0.comp fst_u1) :
-    (1 / 2 : ℝ) • (Div0.comp S5) - (-1 / 4 : ℝ) • (Pow4.comp fst_u1) =
-    (1 / 2 : ℝ) • (Div0.comp (S5 - M5)) + ((P0 - (-1 / 4 : ℝ) • Pow4).comp fst_u1) := by
-  have hs : (1 / 2 : ℝ) • (Div0.comp (S5 - M5)) =
-      (1 / 2 : ℝ) • (Div0.comp S5) - (1 / 2 : ℝ) • (Div0.comp M5) := by
-    ext x; simp [smul_sub]
-  rw [hs, hsimp1]
-  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp]
-  module
-
-private lemma pSub_out2_halg
-    {Dom E₂ E₄ E₆ S₀ S₂ S₄ S₈ : Type*}
-    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
-    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
-    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
-    [NormedAddCommGroup E₆] [NormedSpace ℝ E₆]
-    [NormedAddCommGroup S₀] [NormedSpace ℝ S₀]
-    [NormedAddCommGroup S₂] [NormedSpace ℝ S₂]
-    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
-    [NormedAddCommGroup S₈] [NormedSpace ℝ S₈]
-    (Curl0 : E₂ →L[ℝ] S₀) (S5 M5 : Dom →L[ℝ] E₂)
-    (LapE2 : E₄ →L[ℝ] E₂) (LapE4 : E₆ →L[ℝ] E₄) (W0 : Dom →L[ℝ] E₆)
-    (Lap0 : S₂ →L[ℝ] S₀) (Curl2 : E₄ →L[ℝ] S₂)
-    (Lap2 : S₄ →L[ℝ] S₂) (Curl4 : E₆ →L[ℝ] S₄)
-    (Bih4 : S₈ →L[ℝ] S₄) (Pow4 : S₈ →L[ℝ] S₀) (snd_u2 : Dom →L[ℝ] S₈)
-    (hsimp2 : (-1 / 2 : ℝ) • (Curl0.comp M5) =
-      (-1 / 2 : ℝ) • (Curl0.comp (LapE2.comp (LapE4.comp W0))))
-    (hcurl : Curl4.comp W0 = Bih4.comp snd_u2) :
-    (-1 / 2 : ℝ) • (Curl0.comp S5) - (-1 / 4 : ℝ) • (Pow4.comp snd_u2) =
-    (-1 / 2 : ℝ) • (Curl0.comp (S5 - M5)) +
-      (-1 / 2 : ℝ) • ((Curl0.comp LapE2 - Lap0.comp Curl2).comp (LapE4.comp W0)) +
-      (-1 / 2 : ℝ) • (Lap0.comp ((Curl2.comp LapE4 - Lap2.comp Curl4).comp W0)) +
-      (((-1 / 2 : ℝ) • (Lap0.comp (Lap2.comp Bih4)) - (-1 / 4 : ℝ) • Pow4).comp snd_u2) := by
-  have hs : (-1 / 2 : ℝ) • (Curl0.comp (S5 - M5)) =
-      (-1 / 2 : ℝ) • (Curl0.comp S5) - (-1 / 2 : ℝ) • (Curl0.comp M5) := by
-    ext x; simp [smul_sub]
-  rw [hs, hsimp2]
-  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub,
-    ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_assoc, hcurl]
-  module
-
-lemma FactorsThroughSym2KillingIncl.congr
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {r : ℕ} {T₁ T₂ : E →L[ℝ] Sym2KillingH r}
-    (h : T₁ = T₂) (hT : FactorsThroughSym2KillingIncl r T₁) :
-    FactorsThroughSym2KillingIncl r T₂ := h ▸ hT
-
-lemma FactorsThroughSphereIncl.congr
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {r : ℕ} {T₁ T₂ : E →L[ℝ] SphereH r}
-    (h : T₁ = T₂) (hT : FactorsThroughSphereIncl r T₁) :
-    FactorsThroughSphereIncl r T₂ := h ▸ hT
 
 private lemma qShear_S2_sub_generic
     {Dom : Type*} [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
@@ -698,35 +581,6 @@ private lemma qShearPrincipalEquiv_apply_eq (s : ℕ)
       (oneSubLapSqH (s + 2) u₁.1.1 - (2 : ℝ) • oneSubSphereLapCLM (s + 2) G.1)
     rw [← hv3, evenRetractCLM_subtype]
 
-private lemma subextremalQShearCLM_eq_parts (b : ℝ) (hb : |b| < 1) (s : ℕ)
-    (fst_u1 snd_u2 : ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) →L[ℝ] SphereH (s + 6))
-    (trd_G : ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) →L[ℝ] SphereH (s + 4))
-    (W0 H1 : ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) →L[ℝ] Sym2KillingH (s + 4))
-    (om_in : ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) →L[ℝ] SphereH (s + 4))
-    (F2_tot S2 : ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) →L[ℝ] Sym2KillingH (s + 2))
-    (projL2_s : SphereH s →L[ℝ] SphereEvenL2H s)
-    (hfu1 : fst_u1 = (SphereEvenSubmodule (s + 6)).subtypeL.comp
-      ((SphereEvenL2Submodule (s + 6)).subtypeL.comp
-        ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))))
-    (hfu2 : snd_u2 = (SphereEvenSubmodule (s + 6)).subtypeL.comp
-      ((SphereEvenL2Submodule (s + 6)).subtypeL.comp
-        ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))))
-    (htrd : trd_G = (SphereEvenSubmodule (s + 4)).subtypeL.comp (ContinuousLinearMap.snd ℝ _ _))
-    (hW0 : W0 = (roundSpin2SynthH (s + 4)).comp (fst_u1.prod snd_u2))
-    (hH1 : H1 = (unifPullSym2CLM b hb (s + 4)).comp W0)
-    (hom : om_in = (2 : ℝ) • ((unifPullScalarCLM b hb (s + 4)).comp trd_G))
-    (hF2 : F2_tot = (kerrF2Sym2CLM b hb (s + 2)).comp H1 + (kerrF2OmegaCLM b hb (s + 2)).comp om_in)
-    (hS2 : S2 = (unifPushWeightedTracefreeCLM 2 b hb (s + 2)).comp F2_tot)
-    (hproj_s : projL2_s = (retractEvenL2CLM s).comp (evenRetractCLM s)) :
-    subextremalQShearCLM b hb s =
-      ((((-1 / 2 : ℝ) • (projL2_s.comp ((divDivKillingH s).comp S2))).prod
-        ((-1 / 2 : ℝ) • (projL2_s.comp ((curlDivKillingH s).comp S2)))).prod
-       ((-1 / 2 : ℝ) • ((evenRetractCLM (s + 2)).comp
-         ((unifPushTraceCLM b hb (s + 2)).comp F2_tot)))) := by
-  unfold subextremalQShearCLM
-  dsimp only
-  rw [← hfu1, ← hfu2, ← htrd, ← hW0, ← hH1, ← hom, ← hF2, ← hS2, ← hproj_s]
-
 /-- **`+1` Sobolev Smoothing of `subextremalQShearCLM - qShearPrincipalEquiv`**:
 For every `b ∈ (-1, 1)` and `s ∈ ℕ`, `subextremalQShearCLM b hb s - (qShearPrincipalEquiv s).toContinuousLinearMap`
 factors through `qShearCodomainIncl (s + 1) s` (providing both Rellich compactness and `+1`-per-step
@@ -737,58 +591,36 @@ theorem exists_factor_subextremalQShearCLM_sub_principal (b : ℝ) (hb : |b| < 1
       subextremalQShearCLM b hb s - (qShearPrincipalEquiv s).toContinuousLinearMap =
         (qShearCodomainIncl (s + 1) s (by omega)).comp R := by
   let Dom := (SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)
-  obtain ⟨fst_u1, hfu1⟩ : ∃ fst_u1 : Dom →L[ℝ] SphereH (s + 6),
-      fst_u1 = (SphereEvenSubmodule (s + 6)).subtypeL.comp
-        ((SphereEvenL2Submodule (s + 6)).subtypeL.comp
-          ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) := ⟨_, rfl⟩
-  obtain ⟨snd_u2, hfu2⟩ : ∃ snd_u2 : Dom →L[ℝ] SphereH (s + 6),
-      snd_u2 = (SphereEvenSubmodule (s + 6)).subtypeL.comp
-        ((SphereEvenL2Submodule (s + 6)).subtypeL.comp
-          ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) := ⟨_, rfl⟩
-  obtain ⟨trd_G, htrd⟩ : ∃ trd_G : Dom →L[ℝ] SphereH (s + 4),
-      trd_G = (SphereEvenSubmodule (s + 4)).subtypeL.comp (ContinuousLinearMap.snd ℝ _ _) := ⟨_, rfl⟩
-  obtain ⟨W0, hW0⟩ : ∃ W0 : Dom →L[ℝ] Sym2KillingH (s + 4),
-      W0 = (roundSpin2SynthH (s + 4)).comp (fst_u1.prod snd_u2) := ⟨_, rfl⟩
+  let _ : NormedAddCommGroup Dom := inferInstance
+  let _ : NormedSpace ℝ Dom := inferInstance
+  unfold subextremalQShearCLM
+  -- Keep the intermediate fields of the actual operator shared across all three projections.
+  extract_lets fst_u1 snd_u2 trd_G W0 H1 om_in F2_tot S2 projL2_s out1 out2 out3
   have hW0_tf : (roundTanTracefreeCLM (s + 4)).comp W0 = W0 := by
-    rw [hW0, ← ContinuousLinearMap.comp_assoc, roundTanTracefreeCLM_comp_roundSpin2SynthH]
-  obtain ⟨H1, hH1⟩ : ∃ H1 : Dom →L[ℝ] Sym2KillingH (s + 4),
-      H1 = (unifPullSym2CLM b hb (s + 4)).comp W0 := ⟨_, rfl⟩
-  obtain ⟨om_in, hom⟩ : ∃ om_in : Dom →L[ℝ] SphereH (s + 4),
-      om_in = (2 : ℝ) • ((unifPullScalarCLM b hb (s + 4)).comp trd_G) := ⟨_, rfl⟩
-  obtain ⟨F2_tot, hF2⟩ : ∃ F2_tot : Dom →L[ℝ] Sym2KillingH (s + 2),
-      F2_tot = (kerrF2Sym2CLM b hb (s + 2)).comp H1 + (kerrF2OmegaCLM b hb (s + 2)).comp om_in := ⟨_, rfl⟩
-  obtain ⟨S2, hS2⟩ : ∃ S2 : Dom →L[ℝ] Sym2KillingH (s + 2),
-      S2 = (unifPushWeightedTracefreeCLM 2 b hb (s + 2)).comp F2_tot := ⟨_, rfl⟩
+    unfold W0
+    rw [← ContinuousLinearMap.comp_assoc, roundTanTracefreeCLM_comp_roundSpin2SynthH]
   obtain ⟨hS2_sub, hTr_sub⟩ :=
-    qShear_S2_sub_generic b hb s trd_G W0 H1 om_in F2_tot S2 hW0_tf hH1 hom hF2 hS2
+    qShear_S2_sub_generic b hb s trd_G W0 H1 om_in F2_tot S2 hW0_tf rfl rfl rfl rfl
   obtain ⟨⟨R₁, hR₁⟩, ⟨R₂, hR₂⟩, ⟨R₃, hR₃⟩⟩ :=
-    qShear_out_factors_generic b hb s fst_u1 snd_u2 trd_G W0 F2_tot S2 hW0 hS2_sub hTr_sub
+    qShear_out_factors_generic b hb s fst_u1 snd_u2 trd_G W0 F2_tot S2 rfl hS2_sub hTr_sub
   let projL2 := fun r : ℕ => (retractEvenL2CLM r).comp (evenRetractCLM r)
-  obtain ⟨projL2_s, hproj_s⟩ : ∃ projL2_s : SphereH s →L[ℝ] SphereEvenL2H s,
-      projL2_s = (retractEvenL2CLM s).comp (evenRetractCLM s) := ⟨_, rfl⟩
   refine ⟨(((projL2 (s + 1)).comp R₁).prod ((projL2 (s + 1)).comp R₂)).prod
     ((evenRetractCLM (s + 3)).comp R₃), ?_⟩
   have hc1 := retractEvenL2_evenRetract_comp_sphereIncl (s + 1) s (by omega)
   have hc3 := evenRetractCLM_comp_sphereIncl (s + 3) (s + 2) (by omega)
-  have hQ_def := subextremalQShearCLM_eq_parts b hb s fst_u1 snd_u2 trd_G W0 H1 om_in F2_tot S2
-    projL2_s hfu1 hfu2 htrd hW0 hH1 hom hF2 hS2 hproj_s
   have hc1' : projL2_s.comp (sphereIncl (s + 1) s (by omega)) =
-      (sphereEvenL2Incl (s + 1) s (by omega)).comp (projL2 (s + 1)) := by
-    rw [hproj_s]; exact hc1
+      (sphereEvenL2Incl (s + 1) s (by omega)).comp (projL2 (s + 1)) := hc1
   apply ContinuousLinearMap.ext; intro x
-  have hsub_x : (subextremalQShearCLM b hb s - (qShearPrincipalEquiv s).toContinuousLinearMap) x =
-      subextremalQShearCLM b hb s x - (qShearPrincipalEquiv s).toContinuousLinearMap x := rfl
-  rw [hsub_x, hQ_def, qShearPrincipalEquiv_apply_eq s fst_u1 snd_u2 trd_G projL2_s hfu1 hfu2 htrd hproj_s x]
+  rw [_root_.sub_apply, qShearPrincipalEquiv_apply_eq s fst_u1 snd_u2 trd_G projL2_s rfl rfl rfl rfl x]
   have e1 := congrFun (congrArg DFunLike.coe hR₁) x
   have e2 := congrFun (congrArg DFunLike.coe hR₂) x
   have e3 := congrFun (congrArg DFunLike.coe hR₃) x
   have c1 := congrFun (congrArg DFunLike.coe hc1') (R₁ x)
   have c2 := congrFun (congrArg DFunLike.coe hc1') (R₂ x)
   have c3 := congrFun (congrArg DFunLike.coe hc3) (R₃ x)
-  simp (config := { zetaDelta := false }) only [qShearCodomainIncl, pSubSpaceIncl,
+  simp (config := { zetaDelta := false }) only [out1, out2, out3, qShearCodomainIncl, pSubSpaceIncl,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-    _root_.sub_apply, _root_.add_apply, _root_.smul_apply] at c1 c2 c3 ⊢
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', _root_.smul_apply] at c1 c2 c3 ⊢
   refine Prod.ext (Prod.ext ?_ ?_) ?_
   · rw [Prod.fst_sub, Prod.fst_sub]; dsimp only
     rw [← map_smul, ← map_sub, ← c1]; exact congrArg projL2_s e1
@@ -803,6 +635,109 @@ theorem isCompactOperator_subextremalQShearCLM_sub_principal (b : ℝ) (hb : |b|
   obtain ⟨R, hR⟩ := exists_factor_subextremalQShearCLM_sub_principal b hb s
   rw [hR]
   exact (isCompactOperator_qShearCodomainIncl (by omega : s < s + 1)).comp_clm R
+
+/-! ## Compactness of the fourth-order shear remainder -/
+
+private lemma clm_decomp_comp_right
+    {Dom E₄ S₄ E₆ : Type*}
+    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
+    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
+    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
+    [NormedAddCommGroup E₆] [NormedSpace ℝ E₆]
+    (KF : E₆ →L[ℝ] E₄) (H2 : Dom →L[ℝ] E₆) (K_op : Dom →L[ℝ] E₄)
+    (UW PushTf : E₄ →L[ℝ] E₄) (UTr : S₄ →L[ℝ] E₄) (PushTr : E₄ →L[ℝ] S₄)
+    (hKop : K_op = KF.comp H2)
+    (hdec : KF = UW.comp (PushTf.comp KF) + UTr.comp (PushTr.comp KF)) :
+    K_op = UW.comp (PushTf.comp K_op) + UTr.comp (PushTr.comp K_op) := by
+  ext x
+  have e := congrFun (congrArg DFunLike.coe hdec) (H2 x)
+  have ek := congrFun (congrArg DFunLike.coe hKop) x
+  dsimp at e ek ⊢
+  rw [ek, ← ek]; simpa [ek] using e
+
+private lemma pSub_halg_helper
+    {Dom E₂ E₄ S₄ : Type*}
+    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
+    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
+    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
+    (U3 : E₂ →L[ℝ] E₂) (BK : E₄ →L[ℝ] E₂)
+    (F5 S5 BW1_H2 R3_H2 : Dom →L[ℝ] E₂)
+    (UW PushTf RTf4 : E₄ →L[ℝ] E₄) (K_op Lap4_W0 Comm4_W0 : Dom →L[ℝ] E₄)
+    (RTf2 : E₂ →L[ℝ] E₂) (Lap2 : E₄ →L[ℝ] E₂)
+    (UTr : S₄ →L[ℝ] E₄) (PushTr : E₄ →L[ℝ] S₄) (Div4_W0 : Dom →L[ℝ] S₄)
+    (Hess2 : S₄ →L[ℝ] E₂)
+    (hS5_def : S5 = U3.comp F5)
+    (hF5_def : F5 = BK.comp K_op + BW1_H2 + R3_H2)
+    (hK : K_op = UW.comp (PushTf.comp K_op) + UTr.comp (PushTr.comp K_op))
+    (hComm4 : Comm4_W0 = Lap4_W0 - RTf4.comp Lap4_W0) :
+    S5 - (Lap2.comp Lap4_W0 + (-4 : ℝ) • (Hess2.comp Div4_W0)) =
+    (U3.comp BK).comp (UW.comp (PushTf.comp K_op - RTf4.comp Lap4_W0)) +
+      ((U3.comp (BK.comp (UW.comp RTf4)) - RTf2.comp Lap2).comp Lap4_W0) -
+      ((Lap2.comp RTf4 - RTf2.comp Lap2).comp Lap4_W0) -
+      (Lap2.comp Comm4_W0) +
+      (U3.comp BK).comp (UTr.comp (PushTr.comp K_op - (4 : ℝ) • Div4_W0)) +
+      (4 : ℝ) • (((U3.comp (BK.comp UTr) - (-1 : ℝ) • Hess2)).comp Div4_W0) +
+      U3.comp BW1_H2 +
+      U3.comp R3_H2 := by
+  have hk : ∀ x, K_op x = UW (PushTf (K_op x)) + UTr (PushTr (K_op x)) :=
+    fun x => congrFun (congrArg DFunLike.coe hK) x
+  rw [hS5_def, hF5_def, hComm4]
+  ext x
+  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply, _root_.sub_apply,
+    _root_.smul_apply, map_add, map_sub, map_smul]
+  conv_lhs => rw [hk x]
+  simp only [map_add]
+  module
+
+private lemma pSub_out1_halg
+    {Dom E₂ S₀ S₈ : Type*}
+    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
+    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+    [NormedAddCommGroup S₀] [NormedSpace ℝ S₀]
+    [NormedAddCommGroup S₈] [NormedSpace ℝ S₈]
+    (Div0 : E₂ →L[ℝ] S₀) (S5 M5 : Dom →L[ℝ] E₂)
+    (P0 Pow4 : S₈ →L[ℝ] S₀) (fst_u1 : Dom →L[ℝ] S₈)
+    (hsimp1 : (1 / 2 : ℝ) • (Div0.comp M5) = P0.comp fst_u1) :
+    (1 / 2 : ℝ) • (Div0.comp S5) - (-1 / 4 : ℝ) • (Pow4.comp fst_u1) =
+    (1 / 2 : ℝ) • (Div0.comp (S5 - M5)) + ((P0 - (-1 / 4 : ℝ) • Pow4).comp fst_u1) := by
+  have hs : (1 / 2 : ℝ) • (Div0.comp (S5 - M5)) =
+      (1 / 2 : ℝ) • (Div0.comp S5) - (1 / 2 : ℝ) • (Div0.comp M5) := by
+    ext x; simp [smul_sub]
+  rw [hs, hsimp1]
+  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp]
+  module
+
+private lemma pSub_out2_halg
+    {Dom E₂ E₄ E₆ S₀ S₂ S₄ S₈ : Type*}
+    [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
+    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+    [NormedAddCommGroup E₄] [NormedSpace ℝ E₄]
+    [NormedAddCommGroup E₆] [NormedSpace ℝ E₆]
+    [NormedAddCommGroup S₀] [NormedSpace ℝ S₀]
+    [NormedAddCommGroup S₂] [NormedSpace ℝ S₂]
+    [NormedAddCommGroup S₄] [NormedSpace ℝ S₄]
+    [NormedAddCommGroup S₈] [NormedSpace ℝ S₈]
+    (Curl0 : E₂ →L[ℝ] S₀) (S5 M5 : Dom →L[ℝ] E₂)
+    (LapE2 : E₄ →L[ℝ] E₂) (LapE4 : E₆ →L[ℝ] E₄) (W0 : Dom →L[ℝ] E₆)
+    (Lap0 : S₂ →L[ℝ] S₀) (Curl2 : E₄ →L[ℝ] S₂)
+    (Lap2 : S₄ →L[ℝ] S₂) (Curl4 : E₆ →L[ℝ] S₄)
+    (Bih4 : S₈ →L[ℝ] S₄) (Pow4 : S₈ →L[ℝ] S₀) (snd_u2 : Dom →L[ℝ] S₈)
+    (hsimp2 : (-1 / 2 : ℝ) • (Curl0.comp M5) =
+      (-1 / 2 : ℝ) • (Curl0.comp (LapE2.comp (LapE4.comp W0))))
+    (hcurl : Curl4.comp W0 = Bih4.comp snd_u2) :
+    (-1 / 2 : ℝ) • (Curl0.comp S5) - (-1 / 4 : ℝ) • (Pow4.comp snd_u2) =
+    (-1 / 2 : ℝ) • (Curl0.comp (S5 - M5)) +
+      (-1 / 2 : ℝ) • ((Curl0.comp LapE2 - Lap0.comp Curl2).comp (LapE4.comp W0)) +
+      (-1 / 2 : ℝ) • (Lap0.comp ((Curl2.comp LapE4 - Lap2.comp Curl4).comp W0)) +
+      (((-1 / 2 : ℝ) • (Lap0.comp (Lap2.comp Bih4)) - (-1 / 4 : ℝ) • Pow4).comp snd_u2) := by
+  have hs : (-1 / 2 : ℝ) • (Curl0.comp (S5 - M5)) =
+      (-1 / 2 : ℝ) • (Curl0.comp S5) - (-1 / 2 : ℝ) • (Curl0.comp M5) := by
+    ext x; simp [smul_sub]
+  rw [hs, hsimp2]
+  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub,
+    ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_assoc, hcurl]
+  module
 
 private lemma pSub_K_sub_generic
     {Dom : Type*} [NormedAddCommGroup Dom] [NormedSpace ℝ Dom]
@@ -1105,27 +1040,6 @@ private lemma pSubPrincipalEquiv_apply_eq (s : ℕ)
       projL2_s ((-1 / 4 : ℝ) • oneSubLapPow4H s u₂.1.1)
     rw [map_smul, ← hpow4_val u₂, hretL2]
 
-private lemma subextremalPSubCLM_eq_parts (b : ℝ) (hb : |b| < 1) (s : ℕ)
-    (fst_u1 snd_u2 : (SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) →L[ℝ] SphereH (s + 8))
-    (W0 H2 : (SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) →L[ℝ] Sym2KillingH (s + 6))
-    (F5 S5 : (SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) →L[ℝ] Sym2KillingH (s + 2))
-    (projL2_s : SphereH s →L[ℝ] SphereEvenL2H s)
-    (hfu1 : fst_u1 = (SphereEvenSubmodule (s + 8)).subtypeL.comp
-      ((SphereEvenL2Submodule (s + 8)).subtypeL.comp (ContinuousLinearMap.fst ℝ _ _)))
-    (hfu2 : snd_u2 = (SphereEvenSubmodule (s + 8)).subtypeL.comp
-      ((SphereEvenL2Submodule (s + 8)).subtypeL.comp (ContinuousLinearMap.snd ℝ _ _)))
-    (hW0 : W0 = (roundSpin2SynthH (s + 6)).comp (fst_u1.prod snd_u2))
-    (hH2 : H2 = (unifPullSym2CLM b hb (s + 6)).comp W0)
-    (hF5 : F5 = (kerrF5CLM b hb (s + 2)).comp H2)
-    (hS5 : S5 = (unifPushWeightedTracefreeCLM 3 b hb (s + 2)).comp F5)
-    (hproj_s : projL2_s = (retractEvenL2CLM s).comp (evenRetractCLM s)) :
-    subextremalPSubCLM b hb s =
-      (((1 / 2 : ℝ) • (projL2_s.comp ((divDivKillingH s).comp S5))).prod
-       ((-1 / 2 : ℝ) • (projL2_s.comp ((curlDivKillingH s).comp S5)))) := by
-  unfold subextremalPSubCLM
-  dsimp only
-  rw [← hfu1, ← hfu2, ← hW0, ← hH2, ← hF5, ← hS5, ← hproj_s]
-
 /-- **`+1` Sobolev Smoothing of `subextremalPSubCLM - pSubPrincipalEquiv`**:
 For every `b ∈ (-1, 1)` and `s ∈ ℕ`, `subextremalPSubCLM b hb s - (pSubPrincipalEquiv s).toContinuousLinearMap`
 factors through `pSubSpaceIncl (s + 1) s` (providing both Rellich compactness and `+1`-per-step
@@ -1136,48 +1050,32 @@ theorem exists_factor_subextremalPSubCLM_sub_principal (b : ℝ) (hb : |b| < 1) 
       subextremalPSubCLM b hb s - (pSubPrincipalEquiv s).toContinuousLinearMap =
         (pSubSpaceIncl (s + 1) s (by omega)).comp R := by
   let Dom := SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)
-  obtain ⟨fst_u1, hfu1⟩ : ∃ fst_u1 : Dom →L[ℝ] SphereH (s + 8),
-      fst_u1 = (SphereEvenSubmodule (s + 8)).subtypeL.comp
-        ((SphereEvenL2Submodule (s + 8)).subtypeL.comp (ContinuousLinearMap.fst ℝ _ _)) := ⟨_, rfl⟩
-  obtain ⟨snd_u2, hfu2⟩ : ∃ snd_u2 : Dom →L[ℝ] SphereH (s + 8),
-      snd_u2 = (SphereEvenSubmodule (s + 8)).subtypeL.comp
-        ((SphereEvenL2Submodule (s + 8)).subtypeL.comp (ContinuousLinearMap.snd ℝ _ _)) := ⟨_, rfl⟩
-  obtain ⟨W0, hW0⟩ : ∃ W0 : Dom →L[ℝ] Sym2KillingH (s + 6),
-      W0 = (roundSpin2SynthH (s + 6)).comp (fst_u1.prod snd_u2) := ⟨_, rfl⟩
+  let _ : NormedAddCommGroup Dom := inferInstance
+  let _ : NormedSpace ℝ Dom := inferInstance
+  unfold subextremalPSubCLM
+  -- Use the same transported fields in both projections.
+  extract_lets fst_u1 snd_u2 W0 H2 F5 S5 projL2_s out1 out2
   have hW0_tf : (roundTanTracefreeCLM (s + 6)).comp W0 = W0 := by
-    rw [hW0, ← ContinuousLinearMap.comp_assoc, roundTanTracefreeCLM_comp_roundSpin2SynthH]
-  obtain ⟨H2, hH2⟩ : ∃ H2 : Dom →L[ℝ] Sym2KillingH (s + 6),
-      H2 = (unifPullSym2CLM b hb (s + 6)).comp W0 := ⟨_, rfl⟩
-  obtain ⟨F5, hF5⟩ : ∃ F5 : Dom →L[ℝ] Sym2KillingH (s + 2),
-      F5 = (kerrF5CLM b hb (s + 2)).comp H2 := ⟨_, rfl⟩
-  obtain ⟨S5, hS5⟩ : ∃ S5 : Dom →L[ℝ] Sym2KillingH (s + 2),
-      S5 = (unifPushWeightedTracefreeCLM 3 b hb (s + 2)).comp F5 := ⟨_, rfl⟩
+    unfold W0
+    rw [← ContinuousLinearMap.comp_assoc, roundTanTracefreeCLM_comp_roundSpin2SynthH]
   let K_op := (kerrKFullCLM b hb (s + 4)).comp H2
-  obtain ⟨hK_tf_sub, hK_tr_sub⟩ := pSub_K_sub_generic b hb s W0 H2 K_op hW0_tf hH2 rfl
-  have hS5_sub := pSub_S5_sub_generic b hb s W0 H2 K_op F5 S5 hW0_tf rfl hF5 hS5 hK_tf_sub hK_tr_sub
-  obtain ⟨⟨R₁, hR₁⟩, ⟨R₂, hR₂⟩⟩ := pSub_out_factors_generic s fst_u1 snd_u2 W0 S5 hW0 hS5_sub
+  obtain ⟨hK_tf_sub, hK_tr_sub⟩ := pSub_K_sub_generic b hb s W0 H2 K_op hW0_tf rfl rfl
+  have hS5_sub := pSub_S5_sub_generic b hb s W0 H2 K_op F5 S5 hW0_tf rfl rfl rfl hK_tf_sub hK_tr_sub
+  obtain ⟨⟨R₁, hR₁⟩, ⟨R₂, hR₂⟩⟩ := pSub_out_factors_generic s fst_u1 snd_u2 W0 S5 rfl hS5_sub
   let projL2 := fun r : ℕ => (retractEvenL2CLM r).comp (evenRetractCLM r)
-  obtain ⟨projL2_s, hproj_s⟩ : ∃ projL2_s : SphereH s →L[ℝ] SphereEvenL2H s,
-      projL2_s = (retractEvenL2CLM s).comp (evenRetractCLM s) := ⟨_, rfl⟩
   refine ⟨((projL2 (s + 1)).comp R₁).prod ((projL2 (s + 1)).comp R₂), ?_⟩
   have hc1 := retractEvenL2_evenRetract_comp_sphereIncl (s + 1) s (by omega)
-  have hP_def := subextremalPSubCLM_eq_parts b hb s fst_u1 snd_u2 W0 H2 F5 S5
-    projL2_s hfu1 hfu2 hW0 hH2 hF5 hS5 hproj_s
   have hc1' : projL2_s.comp (sphereIncl (s + 1) s (by omega)) =
-      (sphereEvenL2Incl (s + 1) s (by omega)).comp (projL2 (s + 1)) := by
-    rw [hproj_s]; exact hc1
+      (sphereEvenL2Incl (s + 1) s (by omega)).comp (projL2 (s + 1)) := hc1
   apply ContinuousLinearMap.ext; intro x
-  have hsub_x : (subextremalPSubCLM b hb s - (pSubPrincipalEquiv s).toContinuousLinearMap) x =
-      subextremalPSubCLM b hb s x - (pSubPrincipalEquiv s).toContinuousLinearMap x := rfl
-  rw [hsub_x, hP_def, pSubPrincipalEquiv_apply_eq s fst_u1 snd_u2 projL2_s hfu1 hfu2 hproj_s x]
+  rw [_root_.sub_apply, pSubPrincipalEquiv_apply_eq s fst_u1 snd_u2 projL2_s rfl rfl rfl x]
   have e1 := congrFun (congrArg DFunLike.coe hR₁) x
   have e2 := congrFun (congrArg DFunLike.coe hR₂) x
   have c1 := congrFun (congrArg DFunLike.coe hc1') (R₁ x)
   have c2 := congrFun (congrArg DFunLike.coe hc1') (R₂ x)
-  simp (config := { zetaDelta := false }) only [pSubSpaceIncl,
+  simp (config := { zetaDelta := false }) only [out1, out2, pSubSpaceIncl,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-    _root_.sub_apply, _root_.smul_apply] at c1 c2 ⊢
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', _root_.smul_apply] at c1 c2 ⊢
   refine Prod.ext ?_ ?_
   · rw [Prod.fst_sub]; dsimp only
     rw [← map_smul, ← map_sub, ← c1]; exact congrArg projL2_s e1

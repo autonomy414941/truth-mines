@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {J : DoubleNullJetData4} {z : Vec4}
 

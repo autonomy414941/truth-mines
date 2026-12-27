@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricCutAssembly
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CompactChartMetric
+public import TruthMines.Results.SubextremalKerrHorizonGluing.RoundChartMetric
 public import TruthMines.Results.SubextremalKerrHorizonGluing.LocalTorsionControl
 
 /-!
@@ -158,7 +158,7 @@ theorem windowShape_other (source : Bool) (E : Polarization) (ρ : ℝ) {p : Pt2
       change roundAreaWeight2 (stereoTransition2 p)*(1/(normSq2 p)^2)=roundAreaWeight2 p at hq
       field_simp [hp] at hq
       linarith
-    rw [windowShape_native,windowShape,frameX,frameY,if_neg hn,if_neg hn]
+    rw [windowShape_native,windowShape,frameX,frameY,ite_eq_right hn,ite_eq_right hn]
     unfold otherE₁ otherE₂
     rw [regularJ_eq hr,regularK_eq hr,pullAngular_smul,hq']
     funext i

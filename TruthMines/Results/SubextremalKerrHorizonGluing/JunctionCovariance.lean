@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.JunctionIntrinsic
 public import TruthMines.Results.SubextremalKerrHorizonGluing.OpticalCoordinateChange
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CompactChartMetric
 
 /-! The common radius and normalized shape interpolation commute with chart changes. -/
 
@@ -55,27 +54,5 @@ lemma normalizeRound_pull {p : Pt2} (hp : normSq2 p≠0) (v : Fin 3 → ℝ) (hd
     pullAngular p (fun i=>normalizeAngular ((roundAreaWeight2 (stereoTransition2 p))^2) (v 0) (v 1) (v 2) i)=
       fun i=>normalizeAngular ((roundAreaWeight2 p)^2) (pullAngular p v 0) (pullAngular p v 1) (pullAngular p v 2) i := by
   rw [← roundMetric_det (stereoTransition2 p),normAngular_pull p v _ hp hd,roundMetric_pull hp,roundMetric_det]
-
-lemma normalizedBlend_pull {p : Pt2} (hp : normSq2 p≠0) (u v : Fin 3 → ℝ) (χ : ℝ)
-    (hd : angularDet (χ•u+(1-χ)•v)≠0) :
-    pullAngular p (fun i=>normalizeAngular ((roundAreaWeight2 (stereoTransition2 p))^2)
-      ((χ•u+(1-χ)•v) 0) ((χ•u+(1-χ)•v) 1) ((χ•u+(1-χ)•v) 2) i)=
-      fun i=>normalizeAngular ((roundAreaWeight2 p)^2)
-        ((χ•pullAngular p u+(1-χ)•pullAngular p v) 0) ((χ•pullAngular p u+(1-χ)•pullAngular p v) 1)
-        ((χ•pullAngular p u+(1-χ)•pullAngular p v) 2) i := by
-  rw [normalizeRound_pull hp _ hd,pullAngular_add,pullAngular_smul,pullAngular_smul]
-
-lemma stereo_time_deriv_scalar {f g : Vec4 → ℝ} {z : Vec4}
-    (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g (stereoTransition4 z))
-    (he : f=ᶠ[𝓝 z] fun w=>g (stereoTransition4 w)) :
-    pderiv4 1 f z=pderiv4 1 g (stereoTransition4 z) := by
-  have he' : (fun t:ℝ=>f (z+t•basisVec4 1))=ᶠ[𝓝 0]
-      (fun t=>g (stereoTransition4 z+t•basisVec4 1)) := by
-    have ht : Tendsto (fun t:ℝ=>z+t•basisVec4 1) (𝓝 0) (𝓝 z) := by
-      have hc : ContinuousAt (fun t:ℝ=>z+t•basisVec4 1) 0 := by fun_prop
-      simpa using hc.tendsto
-    filter_upwards [ht.eventually he] with t h
-    simpa [stereo_shift_v] using h
-  exact ((hasDerivAt_ray4 hf 1).congr_of_eventuallyEq he'.symm).unique (hasDerivAt_ray4 hg 1)
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar

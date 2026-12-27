@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {b : ℝ} {hb : |b| < 1} {s : ℕ} {k : ℕ} {x y z : Component}
 

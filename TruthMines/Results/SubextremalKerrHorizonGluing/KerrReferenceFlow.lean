@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseVariation
 
 /-!
 # Actual vacuum reference at the stationary Kerr horizon
@@ -129,5 +129,11 @@ theorem referenceFlow_stage6 :
       exact cut_trace_of_equal (h.start z hz' hz1))
   rw [he] at hm
   simpa only [show (1:ℝ)-1/2=1/2 by norm_num,show (1:ℝ)+1/2=3/2 by norm_num] using hm.2.1
+
+/-- Agreement of the nine freely prescribed transverse fields on the cut. -/
+def sameIncoming (I : VacuumJetInitialData4) (J : DoubleNullJetData4) (z : Vec4) : Prop :=
+  I.b12_init z=J.b12 z ∧ I.b13_init z=J.b13 z ∧
+  I.k22_init z=J.k22 z ∧ I.k23_init z=J.k23 z ∧ I.k33_init z=J.k33 z ∧
+  I.w1_init z=J.w1 z ∧ I.h22_init z=J.h22 z ∧ I.h23_init z=J.h23 z ∧ I.w2_init z=J.w2 z
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction

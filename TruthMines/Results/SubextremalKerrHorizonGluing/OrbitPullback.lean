@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 private lemma cancel_vec {a b c d x y u v s : ℝ} (hd : a*d - b*c ≠ 0)
     (h₁ : a*x + b*y = s * (a*u + b*v)) (h₂ : c*x + d*y = s * (c*u + d*v)) :

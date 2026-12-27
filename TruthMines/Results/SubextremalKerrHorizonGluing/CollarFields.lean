@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 /-- A single polar chart and its open generator interval. -/
 structure Patch where

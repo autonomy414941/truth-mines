@@ -12,8 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 4C-2a. Directional Derivative of `ricci4`, Pullback Covariance of `linRicci4`, and Planar/Killing Synthesis -/
 
 /-- Componentwise addition of `DoubleNullJetData4`. -/
@@ -405,7 +403,7 @@ theorem hasDerivAt_ricci4_and_pderiv4 {U : Set Vec4} (hU : IsOpen U)
           (Equiv.Perm.sign σ : ℝ) * (M q (σ 0) 0 * M q (σ 1) 1 * M q (σ 2) 2 * M q (σ 3) 3) := by
       ext q; rw [Matrix.det_apply']
       refine Finset.sum_congr rfl fun σ _ => ?_
-      simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+      simp [Fin.prod_univ_four]
     rw [hfn]
     exact ContDiffOn.sum fun σ _ =>
       contDiffOn_const.mul ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
@@ -530,7 +528,7 @@ theorem hasDerivAt_ricci4_and_pderiv4 {U : Set Vec4} (hU : IsOpen U)
             rw [hneg]; ring
         _ = linInv4 g₀ g₁ z σ ρ := by
             dsimp [linInv4]
-            simp only [Matrix.neg_apply, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
+            simp only [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
             congr 1; rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
     rw [← hderiv_val]
@@ -637,7 +635,7 @@ theorem linRicci4_and_pderiv4_zero_pullback_on
                gt t (Φ w) (σ 2) 2 * gt t (Φ w) (σ 3) 3) := by
         ext t; rw [Matrix.det_apply']
         refine Finset.sum_congr rfl fun σ _ => ?_
-        simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+        simp [Fin.prod_univ_four]
       rw [hfn]
       have he : ∀ i j : Fin 4, Continuous (fun t : ℝ => gt t (Φ w) i j) := fun i j =>
         continuous_const.add (continuous_id.mul continuous_const)
@@ -697,7 +695,7 @@ theorem linRicci4_and_pderiv4_zero_pullback_on
             (Equiv.Perm.sign σ : ℝ) * (M w (σ 0) 0 * M w (σ 1) 1 * M w (σ 2) 2 * M w (σ 3) 3) := by
         ext w; rw [Matrix.det_apply']
         refine Finset.sum_congr rfl fun σ _ => ?_
-        simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+        simp [Fin.prod_univ_four]
       rw [hfn]
       exact ContDiffOn.sum fun σ _ =>
         contDiffOn_const.mul ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))

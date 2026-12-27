@@ -2,6 +2,13 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.StageOneSymbol
 
+/-!
+# Symbols of the first two transport stages
+
+Taylor probes identify the highest derivatives of the lapse and shear.
+The sum of the two opposite shear contributions gains a derivative.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -12,8 +19,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
     {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
@@ -81,7 +86,7 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
     have hg₁_mod_cd : ∀ a d : Fin 4, ContDiffOn ℝ smoothOrder (fun z => g₁_mod z a d) (cylH4 0 2) := by
       intro a d
       fin_cases a <;> fin_cases d <;>
-        simp only [g₁_mod, stage2TopMod, q2, q3, qA, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        simp only [g₁_mod, stage2TopMod, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       all_goals
@@ -101,7 +106,7 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
         exact h0.coord0_mul hopen hz₀_cyl (slicePt4_zero p₀) (hp hq)
       intro a d
       fin_cases a <;> fin_cases d <;>
-        simp only [g₁_mod, stage2TopMod, q2, q3, qA, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        simp only [g₁_mod, stage2TopMod, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       all_goals
@@ -254,7 +259,7 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
             J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, stage1TopPertJet, zeroJetData4,
             liftPt2_4, kerrExpWeight_projH4, projH4_two, projH4_three] at hcanc ⊢
           simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+            Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
           linear_combination (z 0) * hcanc
         rw [hrew]
         have w1 := ((contDiffOn_const (c := -c_g)).mul ew_α).mul (hp hbg_b12)
@@ -272,8 +277,7 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
           simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma23, jetGamma33,
             J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, stage1TopPertJet, zeroJetData4,
             liftPt2_4, kerrExpWeight_projH4, projH4_two, projH4_three] at hcanc ⊢
-          simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+          simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
           linear_combination (z 0) * hcanc
         rw [hrew]
         have w1 := ((contDiffOn_const (c := -c_g)).mul ew_α).mul (hp hbg_b12)
@@ -289,38 +293,37 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
               show (1 / 2 : ℝ) + (-1 / 2) = 0 by ring, kerrExpWeight_zero]
         simp only [linJetMetric4, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀,
           stage1TopPertJet, zeroJetData4, liftPt2_4, projH4_two, projH4_three,
-          Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.head_cons, Matrix.tail_cons]
+          Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
         simp only [Real.exp_zero, mul_one, mul_zero, add_zero]
         linear_combination (-2 * ω_in (z 2, z 3)) * hΩ_cancel
       have hz_j2 : Jet4ZeroAt 2 z₀ (fun _ : Vec4 => (0 : ℝ)) := Jet4ZeroAt.zero _ _
       intro a d
       fin_cases a <;> fin_cases d <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod]
       · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => ?_
         dsimp only [g₁_mod, stage2TopMod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons]
+          Matrix.cons_val_one]
         exact (h01_zero z).symm
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod]
       · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => ?_
         have hsym : linJetMetric4 J₁ δJ₁ z 1 0 = linJetMetric4 J₁ δJ₁ z 0 1 := by simp [linJetMetric4]
         dsimp only [g₁_mod, stage2TopMod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons]
+          Matrix.cons_val_one]
         rw [hsym]; exact (h01_zero z).symm
-      · refine h11_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine h11_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod]
+      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, qA]
+      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod]
+      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, qA]
       · refine (hfreeze_H hH22_cd h22_xy).congr_on hopen hz₀_cyl fun z _ => by
           simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
             δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
       · refine (hfreeze_H hH23_cd h23_xy).congr_on hopen hz₀_cyl fun z _ => by
           simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
             δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
-      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod]
+      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q3, qA]
       · refine (hfreeze_H hH23_cd h23_xy).congr_on hopen hz₀_cyl fun z _ => by
           simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
             δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
@@ -350,10 +353,9 @@ private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
             (unitKerrVacJet b hb c).g33 δJ₁.g22 δJ₁.g23 δJ₁.g33 i j (projH4 z₀) = 0 := by
         intro j
         unfold linStage2Mat4
-        simp only [projH4_idem, hpz, hd1_g_z0.1, hd1_g_z0.2.1, hd1_g_z0.2.2]
+        simp only [hpz, hd1_g_z0.1, hd1_g_z0.2.1, hd1_g_z0.2.2]
         fin_cases i <;> fin_cases j <;>
-          (simp only [linStage2MatEntry, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-            Fin.val_zero, Fin.val_one]; ring)
+          (simp only [linStage2MatEntry]; ring)
       have hdΩ_z0 : δJ₁.Ω₀ z₀ = 0 := by
         change 1 / 2 * kerrExpWeight b (-1 / 2) z₀ * ω_in ((slicePt4 p₀) 2, (slicePt4 p₀) 3) = 0
         have hpt0 : ((slicePt4 p₀) 2, (slicePt4 p₀) 3) = p₀ := by ext <;> simp [slicePt4, mkVec4]
@@ -549,10 +551,6 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           or_self, or_true, or_false, and_self, and_true, and_false, ↓reduceIte,
           pderiv4_zero_liftPt2_4, pderiv4_one_liftPt2_4,
           pderiv4_two_liftPt2_4 hG, pderiv4_three_liftPt2_4 hG,
-          pderiv4_two_liftPt2_4 (contDiff_smooth_pderivX hG),
-          pderiv4_three_liftPt2_4 (contDiff_smooth_pderivX hG),
-          pderiv4_two_liftPt2_4 (contDiff_smooth_pderivY hG),
-          pderiv4_three_liftPt2_4 (contDiff_smooth_pderivY hG),
           mul_zero, pderiv4_zero_fn]
       · rw [pderiv4_const_mul ((contDiff_liftPt2_4 (contDiff_smooth_pderivX hG)).differentiable (by simp [smoothOrder]) z₀) c₀ 0,
             pderiv4_zero_liftPt2_4]; ring
@@ -605,7 +603,6 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       all_goals
         first
         | simp only [pderiv4_zero_fn]
-        | rfl
         | exact pderiv4_two_coord0_mul_at_slicePt4 hp₀ hq2_cd hq2_z0 α β
         | exact pderiv4_two_coord0_mul_at_slicePt4 hp₀ hq3_cd hq3_z0 α β
     have hq_eval : ∀ (E A : Fin 4), (E = 2 ∨ E = 3) → (A = 2 ∨ A = 3) →
@@ -771,8 +768,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         zero_mul, add_zero, zero_add]
       simp only [hd2_B_g₁, hd2_g₁,
         Fin.isValue, Fin.reduceEq, or_self, or_true, or_false,
-        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte,
-        hq1_zero.1, hq1_zero.2, hq22, hq32, hq23, hq33,
+        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte, hq22,
         hd2_γC 2 2 2 2 (Or.inl rfl) (Or.inl rfl) (Or.inl rfl) (Or.inl rfl),
         hd2_γC 2 3 3 2 (Or.inl rfl) (Or.inr rfl) (Or.inr rfl) (Or.inl rfl),
         hd2_γC 2 2 3 3 (Or.inl rfl) (Or.inl rfl) (Or.inr rfl) (Or.inr rfl)]
@@ -786,11 +782,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         Matrix.head_cons, Matrix.tail_cons, projH4_slicePt4, hbg_Ω_s,
         hbg_g22_z0, hbg_g23_z0, hbg_g33_z0]
       dsimp only [ω_in, H22, H23, H33]
-      repeat' first
-        | rw [hωXX] | rw [hωXY] | rw [hωYY]
-        | rw [h22_XX] | rw [h22_XY] | rw [h22_YY]
-        | rw [h23_XX] | rw [h23_XY] | rw [h23_YY]
-        | rw [h33_XX] | rw [h33_XY] | rw [h33_YY]
+      simp only [hωXX, h22_XX, h22_XY, h22_YY, h23_XX, h23_XY, h33_XX]
       dsimp only [g22, g23, g33, Δ₀, dxx, dxy, dyy]
       field_simp [hΔ_ne, hα_ne, hκ_ne]; ring
     · rw [hrhs2_eq 1]; dsimp only [tanPairA, tanPairB]
@@ -801,8 +793,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         zero_mul, add_zero, zero_add]
       simp only [hd2_B_g₁, hd2_g₁,
         Fin.isValue, Fin.reduceEq, or_self, or_true, or_false,
-        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte,
-        hq1_zero.1, hq1_zero.2, hq22, hq32, hq23, hq33,
+        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte, hq32, hq23,
         hd2_γC 3 2 2 2 (Or.inr rfl) (Or.inl rfl) (Or.inl rfl) (Or.inl rfl),
         hd2_γC 3 3 3 2 (Or.inr rfl) (Or.inr rfl) (Or.inr rfl) (Or.inl rfl),
         hd2_γC 3 2 3 3 (Or.inr rfl) (Or.inl rfl) (Or.inr rfl) (Or.inr rfl),
@@ -819,11 +810,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         Matrix.head_cons, Matrix.tail_cons, projH4_slicePt4, hbg_Ω_s,
         hbg_g22_z0, hbg_g23_z0, hbg_g33_z0]
       dsimp only [ω_in, H22, H23, H33]
-      repeat' first
-        | rw [hωXX] | rw [hωXY] | rw [hωYY]
-        | rw [h22_XX] | rw [h22_XY] | rw [h22_YY]
-        | rw [h23_XX] | rw [h23_XY] | rw [h23_YY]
-        | rw [h33_XX] | rw [h33_XY] | rw [h33_YY]
+      simp only [hωXY, h22_XY, h22_YY, h23_XX, h23_XY, h23_YY, h33_XX, h33_XY]
       dsimp only [g22, g23, g33, Δ₀, dxx, dxy, dyy]
       field_simp [hΔ_ne, hα_ne, hκ_ne]; ring
     · rw [hrhs2_eq 2]; dsimp only [tanPairA, tanPairB]
@@ -834,8 +821,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         zero_mul, add_zero, zero_add]
       simp only [hd2_B_g₁, hd2_g₁,
         Fin.isValue, Fin.reduceEq, or_self, or_true, or_false,
-        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte,
-        hq1_zero.1, hq1_zero.2, hq22, hq32, hq23, hq33,
+        and_self, and_true, and_false, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte, hq33,
         hd2_γC 3 2 2 3 (Or.inr rfl) (Or.inl rfl) (Or.inl rfl) (Or.inr rfl),
         hd2_γC 3 3 2 2 (Or.inr rfl) (Or.inr rfl) (Or.inl rfl) (Or.inl rfl),
         hd2_γC 3 3 3 3 (Or.inr rfl) (Or.inr rfl) (Or.inr rfl) (Or.inr rfl)]
@@ -849,11 +835,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         Matrix.head_cons, Matrix.tail_cons, projH4_slicePt4, hbg_Ω_s,
         hbg_g22_z0, hbg_g23_z0, hbg_g33_z0]
       dsimp only [ω_in, H22, H23, H33]
-      repeat' first
-        | rw [hωXX] | rw [hωXY] | rw [hωYY]
-        | rw [h22_XX] | rw [h22_XY] | rw [h22_YY]
-        | rw [h23_XX] | rw [h23_XY] | rw [h23_YY]
-        | rw [h33_XX] | rw [h33_XY] | rw [h33_YY]
+      simp only [hωYY, h22_YY, h23_XY, h23_YY, h33_XX, h33_XY, h33_YY]
       dsimp only [g22, g23, g33, Δ₀, dxx, dxy, dyy]
       field_simp [hΔ_ne, hα_ne, hκ_ne]; ring
   constructor

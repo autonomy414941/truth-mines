@@ -1,5 +1,6 @@
 module
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineHistoryBase
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AxisEvaluation
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrStationarity
 
 /-! Exact Kerr stationarity on the full native pulse interval, including both poles. -/
 
@@ -36,7 +37,7 @@ theorem unitKerr_shift_cut_full (b : ℝ) (hb : |b|<1) (c : Bool) {p : Pt2}
       have h := congrArg (fun z:Vec4=>z 1) hw
       simpa [cylToStereo4,slicePt4] using h
     have hw'' : boost κ t w∈cylSlab4 c := by
-      cases c <;> simp only [cylSlab4,Bool.false_eq_true,if_false,if_true,mem_setOf_eq,boost_apply,
+      cases c <;> simp only [cylSlab4,Bool.false_eq_true,ite_false,ite_true,mem_ofPred_eq,boost_apply,
         mkVec4_one,mkVec4_two,hw1] at hw' ⊢ <;> exact ⟨ht.1,ht.2,hw'.2.2⟩
     rw [←hw]
     exact ((shifted_cylinder_all b t w).congr hw' hw''

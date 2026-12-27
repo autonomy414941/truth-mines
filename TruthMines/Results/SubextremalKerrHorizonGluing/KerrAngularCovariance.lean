@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseTail
 public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrControlCovariance
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseVariation
 
 /-!
 # Exact tensoriality of the nonlinear conformal Kerr pulse
@@ -156,24 +156,6 @@ lemma pulseAngular_turn (x : Correction.State X s) (c : Bool) (i : Fin 3) {z : V
       (congrArg₂ (·*·) (reference_turn b (angle z) 0) (reference_turn b (angle z) 2))
       (congrArg (·^2) (reference_turn b (angle z) 1))
   simp only [pulseAngular,hr,hD]
-
-lemma pulseLapse_stereo (x : Correction.State X s) {z : Vec4}
-    (hp₁ : (1/4:ℝ)≤normSq2 (angle z)) (hp₂ : normSq2 (angle z)≤4) :
-    pulseLapse b hb s false x (stereoTransition4 z)=pulseLapse b hb s true x z := by
-  have hv : stereoTransition4 z 1=z 1 := by simp [stereoTransition4]
-  have he : lapseAngular b hb s false x (stereoTransition2 (angle z))=
-      lapseAngular b hb s true x (angle z) := by
-    unfold lapseAngular
-    simpa only [eval_apply] using evalChartH_transition (s+6) (by omega)
-      (speed b hb s x.2.1.2) hp₁ hp₂
-  simp only [pulseLapse,angle_stereo,hv,he]
-
-lemma pulseLapse_turn (x : Correction.State X s) (c : Bool) {z : Vec4}
-    (hp : normSq2 (angle z)<4) :
-    pulseLapse b hb s c x (halfTurnPolar4 z)=pulseLapse b hb s c x z := by
-  have he : angle (halfTurnPolar4 z)=halfTurn2 (angle z) := by simp [angle,halfTurnPolar4,halfTurn2]
-  have hv : halfTurnPolar4 z 1=z 1 := by simp [halfTurnPolar4]
-  simp only [pulseLapse,he,hv,lapseAngular,speed_halfTurn b hb s c hp]
 
 theorem pulseAngular_stereo :
     ∀ᶠ x : Correction.State X s in 𝓝 0,∀ z∈strip,(1/4:ℝ)<normSq2 (angle z) →

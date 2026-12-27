@@ -1,9 +1,213 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralBudgetAssembly
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralControlPack
 
 /-!
-# Global exact torsion moment of the fourteen-window control
+# From local moments to global torsion control
+-/
+
+@[expose] public section
+noncomputable section
+
+open scoped ContDiff
+
+namespace TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
+
+/-!
+## The five actual native moments give the prescribed localized covector
+
+The exact source-chart moments of the two derivative-gaining primary
+windows and the three annular correction windows, after subtracting
+the scalar potentials, sum to the prescribed local Cartesian
+covector. This uses the native compact windows and the geometric
+force, not an imposed torsion endpoint.
+-/
+
+section LocalMomentAssembly
+
+open Filter Set Topology Finset
+open Superposition Collar Rotation Correction Pulse TruthMines.BlackHoleUniqueness
+
+lemma weighted_germ {A B : Pt2→ℝ} {p : Pt2} (h : A=ᶠ[𝓝 p] B) :
+    weightedX A p=weightedX B p ∧ weightedY A p=weightedY B p := by
+  simp [weightedX,weightedY,pderivX,pderivY,h.fderiv_eq (𝕜:=ℝ),h.eq_of_nhds]
+
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {r n : ℕ}
+
+namespace WindowPack
+
+variable (pack : WindowPack X (r+1) n)
+
+theorem local_moment_sum {a : X→ℝ} {C : Bool→Data X} {U : Set Vec4}
+    (b : Bool) (x : X) (I : Fin 5→Fin n) (u : X→Disk.Pair (r+5)) (o : Fin 5→ℝ)
+    (hB : (pack.centralBase a C b x).Chart U)
+    (hlog : ∀ w∈U,(pack.centralBase a C b x).logD 1 w=pack.expense b x w)
+    (hmeta : ∀ j,(pack.W (I j)).source=b ∧ (pack.W (I j)).pol=localPol j ∧
+      (pack.W (I j)).center=o j ∧ (pack.W (I j)).f=localWave j ∧ (pack.W (I j)).g=localQuadWave j)
+    (hdata : ∀ j p,normSq2 p<4→(pack.W (I j)).amplitude b x p=localA b u o j x p ∧
+      (pack.W (I j)).quadrature b x p=localB b u o j x p)
+    (hodd : OddInput (by omega) b (u x))
+    {p : Pt2} (hp : normSq2 p<4)
+    (hz : ∀ j t,t∈uIcc (-(1/4):ℝ) (1/4)→windowPoint (o j) t p∈U) :
+    (∑ j : Fin 5,pack.nonGradient a C b x (I j) p)=
+      (localCut p*eval (by omega) b p (u x).1,localCut p*eval (by omega) b p (u x).2) := by
+  have hn := (Disk.isOpen 4).mem_nhds hp
+  have hA (j : Fin 5) : (pack.W (I j)).amplitude b x=ᶠ[𝓝 p] localA b u o j x := by
+    filter_upwards [hn] with q hq using (hdata j q hq).1
+  have hQ (j : Fin 5) : (pack.W (I j)).quadrature b x=ᶠ[𝓝 p] localB b u o j x := by
+    filter_upwards [hn] with q hq using (hdata j q hq).2
+  have hB' (j : Fin 5) : (pack.centralBase a C (pack.W (I j)).source x).Chart U := by
+    rw [(hmeta j).1]; exact hB
+  have hlog' (j : Fin 5) : ∀ w∈U,(pack.centralBase a C (pack.W (I j)).source x).logD 1 w=
+      pack.expense (pack.W (I j)).source x w := by rw [(hmeta j).1]; exact hlog
+  have hz' (j : Fin 5) : ∀ t∈uIcc (-(1/4):ℝ) (1/4),windowPoint (pack.W (I j)).center t p∈U := by
+    rw [(hmeta j).2.2.1]; exact hz j
+  have hs (j : Fin 5) (hj : j.val<2) :
+      pack.nonGradient a C b x (I j) p=
+        gain Waveform.seed (o j)•((localPol j).x*weightedX (localA b u o j x) p+
+          (localPol j).y*weightedY (localA b u o j x) p,
+          (localPol j).y*weightedX (localA b u o j x) p-(localPol j).x*weightedY (localA b u o j x) p) := by
+    have hzero : (pack.W (I j)).quadrature (pack.W (I j)).source x=ᶠ[𝓝 p] (fun _=>0) := by
+      rw [(hmeta j).1]
+      have hq : localB b u o j x=(fun _=>0) := by
+        fin_cases j <;> simp [localB] at *
+      rw [← hq]
+      exact hQ j
+    have he := pack.native_single x (I j) p (hB' j) (hlog' j) (hz' j) hzero
+    dsimp only at he
+    rw [(hmeta j).1,(hmeta j).2.1,(hmeta j).2.2.1,(hmeta j).2.2.2.1,
+      show localWave j=Waveform.seed by simp [localWave,hj]] at he
+    obtain ⟨hX,hY⟩ := he
+    obtain ⟨hx,hy⟩ := weighted_germ (hA j)
+    unfold nonGradient momentPair dScalar
+    ext <;> simp [hX,hY,hx,hy,smul_eq_mul]
+  have hq (j : Fin 5) (hj : 2≤j.val) :
+      pack.nonGradient a C b x (I j) p=
+        (-quadGain (o j)*localB b u o j x p)•
+          (pderivX (localA b u o j x) p,pderivY (localA b u o j x) p) := by
+    have hf : (pack.W (I j)).f=Waveform.loop := by rw [(hmeta j).2.2.2.1]; simp [localWave,not_lt.mpr hj]
+    have hg : (pack.W (I j)).g=Waveform.loop.diff := by rw [(hmeta j).2.2.2.2]; simp [localQuadWave,not_lt.mpr hj]
+    have he := pack.native_quad x (I j) p (hB' j) (hlog' j) (hz' j) hf hg
+    dsimp only at he
+    rw [(hmeta j).1,(hmeta j).2.2.1] at he
+    obtain ⟨hX,hY⟩ := he
+    have hx : pderivX ((pack.W (I j)).amplitude b x) p=pderivX (localA b u o j x) p := by
+      unfold pderivX; rw [(hA j).fderiv_eq]
+    have hy : pderivY ((pack.W (I j)).amplitude b x) p=pderivY (localA b u o j x) p := by
+      unfold pderivY; rw [(hA j).fderiv_eq]
+    unfold nonGradient momentPair dScalar
+    ext <;> simp [hX,hY,hx,hy,(hQ j).eq_of_nhds,smul_eq_mul]
+  have hsum : (∑ j : Fin 5,pack.nonGradient a C b x (I j) p)=
+      pack.nonGradient a C b x (I 0) p+pack.nonGradient a C b x (I 1) p+
+      pack.nonGradient a C b x (I 2) p+pack.nonGradient a C b x (I 3) p+
+      pack.nonGradient a C b x (I 4) p := by
+    simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero]
+    abel
+  rw [hsum,hs 0 (by decide),hs 1 (by decide),hq 2 (by decide),hq 3 (by decide),hq 4 (by decide)]
+  have h := five_window_force (by omega : 2≤r+5) b (u x) (by omega) hodd
+    (o 0) (o 1) (o 2) (o 3) (o 4) hp
+  dsimp only at h
+  apply Prod.ext
+  · simp [localA,localB,localPol,plus,cross,smul_eq_mul]
+    linarith [h.1]
+  · simp [localA,localB,localPol,plus,cross,smul_eq_mul]
+    linarith [h.2]
+
+end WindowPack
+
+end LocalMomentAssembly
+
+/-!
+## Global two-chart optical and scalar-potential budget assembly
+
+The squared partition of unity combines the true reservoir
+costs and potentials. The final fourteen-window pack has the
+prescribed optical budget plus one constant and a spatially
+constant scalar potential.
+-/
+
+section CentralBudgetAssembly
+
+open Filter Set Topology Finset
+open Superposition Collar Rotation Correction Pulse Reservoir TruthMines.BlackHoleUniqueness
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {s n : ℕ}
+
+namespace WindowPack
+
+variable (pack : WindowPack X s n)
+
+lemma opticalBill_even (h : ∀ i,(pack.W i).EvenAmplitudes) (c : Bool) (x : X) (p : Pt2) :
+    pack.opticalBill c x (halfTurn2 p)=pack.opticalBill c x p := by
+  simp [opticalBill,SphereWindow.cost_even _ (h _)]
+
+lemma scalarPotential_even (h : ∀ i,(pack.W i).EvenAmplitudes) (c : Bool) (x : X) (p : Pt2) :
+    pack.scalarPotential c x (halfTurn2 p)=pack.scalarPotential c x p := by
+  simp [scalarPotential,SphereWindow.potential_even _ (h _)]
+
+end WindowPack
+
+def reserveCost (R : Bool→Fin 2→SphereWindow X s) (b c : Bool) (x : X) (p : Pt2) :=
+  (R b 0).costAt c x p+(R b 1).costAt c x p
+
+def reservePotential (R : Bool→Fin 2→SphereWindow X s) (b c : Bool) (x : X) (p : Pt2) :=
+  (R b 0).potentialAt c x p+(R b 1).potentialAt c x p
+
+theorem reserve_budget_total (R : Bool→Fin 2→SphereWindow X s)
+    (hsrc : ∀ b j,(R b j).source=b) (x : X) (L M : ℝ) {C V : Bool→Data X}
+    (hC : ∀ b p,normSq2 p<4→1/4<normSq2 p→C (!b) x (stereoTransition2 p)=C b x p)
+    (hV : ∀ b p,normSq2 p<4→1/4<normSq2 p→V (!b) x (stereoTransition2 p)=V b x p)
+    (hR : ∀ b p,normSq2 p<4 → reserveCost R b b x p=leftWeight p^2*(L+C b x p) ∧
+      reservePotential R b b x p=leftWeight p^2*(M+V b x p))
+    (b : Bool) {p : Pt2} (hp : normSq2 p<4) :
+    reserveCost R false b x p+reserveCost R true b x p=L+C b x p ∧
+      reservePotential R false b x p+reservePotential R true b x p=M+V b x p := by
+  have h : reserveCost R b b x p+reserveCost R (!b) b x p=L+C b x p ∧
+      reservePotential R b b x p+reservePotential R (!b) b x p=M+V b x p := by
+    obtain ⟨hc,hv⟩ := hR b p hp
+    by_cases hq : 1/4<normSq2 p
+    · have hn : normSq2 p≠0 := by linarith
+      have hq' : normSq2 (stereoTransition2 p)<4 := by
+        rw [normSq2_stereoTransition2 hn,div_lt_iff₀ (by linarith : 0<normSq2 p)]
+        linarith
+      obtain ⟨hc',hv'⟩ := hR (!b) (stereoTransition2 p) hq'
+      have hcost : reserveCost R (!b) (!b) x (stereoTransition2 p)=reserveCost R (!b) b x p := by
+        simp [reserveCost,SphereWindow.cost_stereo _ b x hn]
+      have hpot : reservePotential R (!b) (!b) x (stereoTransition2 p)=reservePotential R (!b) b x p := by
+        simp [reservePotential,SphereWindow.potential_stereo _ b x hn]
+      rw [hcost,hC b p hp hq] at hc'
+      rw [hpot,hV b p hp hq] at hv'
+      rw [hc,hv,hc',hv',← add_mul,← add_mul,leftWeight_partition hn,one_mul,one_mul]
+      exact ⟨rfl,rfl⟩
+    · have hq' : normSq2 p≤1/4 := le_of_not_gt hq
+      have hweight : leftWeight p=1 := by
+        unfold leftWeight
+        rw [psiStereo2_eq_one_of_le (by linarith),mul_one,Real.sin_pi_div_two]
+      have hquiet (j : Fin 2) : (R (!b) j).costAt b x p=0 ∧ (R (!b) j).potentialAt b x p=0 := by
+        have he := (R (!b) j).budget_quiet_closed x hq'
+        rw [hsrc (!b) j,Bool.not_not] at he
+        exact ⟨he.1,he.2.1⟩
+      rw [hc,hv,hweight]
+      simp [reserveCost,reservePotential,(hquiet 0).1,(hquiet 1).1,(hquiet 0).2,(hquiet 1).2]
+  cases b
+  · exact h
+  · simpa [add_comm] using h
+
+theorem full_budget_split (L : Bool→Fin 5→SphereWindow X s) (R : Bool→Fin 2→SphereWindow X s)
+    (hL : ∀ b j,(L b j).center=localCenter b j)
+    (hR : ∀ b j,(R b j).center=reservoirCenter earlyCenter lateCenter b j)
+    (b : Bool) (x : X) (p : Pt2) :
+    (fullPack L R hL hR).opticalBill b x p=(localPack L hL).opticalBill b x p+
+      (reserveCost R false b x p+reserveCost R true b x p) ∧
+    (fullPack L R hL hR).scalarPotential b x p=(localPack L hL).scalarPotential b x p+
+      (reservePotential R false b x p+reservePotential R true b x p) := by
+  unfold WindowPack.opticalBill WindowPack.scalarPotential
+  rw [sum_fullIndices,sum_fullIndices,sum_localIndices,sum_localIndices]
+  constructor <;> simp [fullPack_primary,fullPack_reservoir,localPack,reserveCost,reservePotential,Fin.sum_univ_two]
+
+end CentralBudgetAssembly
+
+/-!
+## Global exact torsion moment of the fourteen-window control
 
 The covector-valued non-gradient moments combine using the
 actual stereographic partition. The four optical reservoir
@@ -11,16 +215,8 @@ windows have no non-gradient force. The scalar gradient
 remainder vanishes when the exact total potential is constant.
 -/
 
-@[expose] public section
-noncomputable section
-
 open Filter Set Topology Finset MeasureTheory
-open scoped ContDiff
-
-namespace TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
-
 open Superposition Collar Rotation Correction Pulse Reservoir TruthMines.BlackHoleUniqueness
-
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {r : ℕ}
 
 def centerPatch (b : Bool) : Patch := ⟨b,-2,15⟩

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.CombinedNormalGauge
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrReferenceFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ConstantMetricScale
 
 /-!
 # The polynomial affine stationary horizon jet
@@ -21,7 +21,7 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing
 
-open TruthMines.BlackHoleUniqueness Pulse
+open TruthMines.BlackHoleUniqueness
 
 def affineTime (κ : ℝ) (V : ℝ) := 1+Real.log V/κ
 def killingTime (κ : ℝ) (v : ℝ) := Real.exp (κ*(v-1))
@@ -30,7 +30,7 @@ lemma hasDerivAt_affineTime {κ V : ℝ} (hV : 0<V) :
     HasDerivAt (affineTime κ) (1/(κ*V)) V := by
   have h := ((Real.hasDerivAt_log hV.ne').div_const κ).const_add 1
   unfold affineTime
-  convert h using 1 <;> ring
+  convert h using 1; ring
 
 lemma hasDerivAt_killingTime (κ v : ℝ) :
     HasDerivAt (killingTime κ) (κ*killingTime κ v) v := by
@@ -102,29 +102,5 @@ lemma affineStationary_proj (κ : ℝ) (J : DoubleNullJetData4) (W : Vec4→ℝ)
   have h : affineCut (projH4 z)=affineCut z := by
     ext i; fin_cases i <;> simp [affineCut]
   simp [affineStationary,h]
-
-theorem affineStationary_boost {μ : ℝ} (hμ : 0<μ) (κ : ℝ) (J : DoubleNullJetData4) (W : Vec4→ℝ) :
-    gaugeJet μ (fun V=>V/μ) (affineStationary κ J W)=affineStationary κ J W := by
-  have hD (v : ℝ) : deriv (fun V : ℝ=>V/μ) v=1/μ := by
-    simpa using ((hasDerivAt_id v).div_const μ).deriv
-  have hC (z : Vec4) : affineCut (generatorChange (fun V=>V/μ) z)=affineCut z := by
-    ext i; fin_cases i <;> simp [affineCut]
-  have hs : Real.sqrt (1/μ)*Real.sqrt μ=1 := by
-    rw [← Real.sqrt_mul (by positivity),div_mul_cancel₀ _ hμ.ne',Real.sqrt_one]
-  apply doubleNullJetData4_ext_fields <;> funext z <;>
-    simp only [gaugeJet,generatorJet,scaleUJetData4,affineStationary,hD,hC,
-      generatorChange_one,mul_zero]
-  · rw [← mul_assoc,hs,one_mul]
-  all_goals by_cases hκ : κ=0
-  all_goals (try simp [hκ]) <;> field_simp [hμ.ne',hκ] <;> ring
-
-lemma affineStationary_metric_boost {μ : ℝ} (hμ : 0<μ) (κ : ℝ) (J : DoubleNullJetData4)
-    (W : Vec4→ℝ) (z : Vec4) :
-    pullbackSym2_4 (normalGauge μ (fun V=>V/μ)) (jetDoubleNullMetric4 (affineStationary κ J W)) z=
-      jetDoubleNullMetric4 (affineStationary κ J W) z := by
-  have h : HasDerivAt (fun V:ℝ=>V/μ) (1/μ) (z 1) := by
-    simpa using ((hasDerivAt_id (z 1)).div_const μ)
-  rw [pullback_gaugeJet _ _ hμ.le h.differentiableAt (by rw [h.deriv]; positivity),
-    affineStationary_boost hμ]
 
 end TruthMines.SubextremalKerrHorizonGluing

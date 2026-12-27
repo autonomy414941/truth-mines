@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.MatchCuts
 public import TruthMines.Results.SubextremalKerrHorizonGluing.ControlExperiment
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CutDerivative
 
 /-!
 # Normalizing the transverse jet by the lapse at the terminal cut
@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 
 open Superposition
-
-set_option backward.isDefEq.respectTransparency false
 
 
 open Collar Pulse TruthMines.BlackHoleUniqueness

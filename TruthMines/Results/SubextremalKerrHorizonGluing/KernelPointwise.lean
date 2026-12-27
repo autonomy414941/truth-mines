@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Smooth uniformization pullbacks `unifPullSym2Smooth` and `unifPullScalarSmooth`. -/
 def unifPullSym2Smooth (b : ℝ) (W : Sym2KillingL) : Sym2KillingL :=
   fun d e => ∑ a : Fin 3, ∑ m : Fin 3,
@@ -367,8 +365,7 @@ private lemma linStage_curv_halfTurn_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       ext r s
       fin_cases r <;> fin_cases s <;>
         simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+          Matrix.of_apply,
           e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19]
     exact h1.trans h2
   have h4le : (4 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
@@ -573,8 +570,7 @@ lemma linStages_halfTurn_on (μ_div b : ℝ) (hb : |b| < 1) (c : Bool)
         Matrix.head_cons, Matrix.tail_cons,
         eΩ, eg22, eg23, eg33, ek0, ek1, ek2, dΩ, d22, d23, d33,
         hR1.2.2.1, hR1.2.2.2.1, hR1.2.2.2.2,
-        hL1.2.2.2.2.2.1, hL1.2.2.2.2.2.2.1, hL1.2.2.2.2.2.2.2]
-       try ring)
+        hL1.2.2.2.2.2.1, hL1.2.2.2.2.2.2.1, hL1.2.2.2.2.2.2.2])
   refine ⟨?_, hRHS2, ?_, ?_, ?_, ?_⟩
   · -- Stage 1:
     intro z hz
@@ -674,8 +670,7 @@ lemma linStages_halfTurn_on (μ_div b : ℝ) (hb : |b| < 1) (c : Bool)
         Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons,
         eΩ, eg22, eg23, eg33, eh0, eh1, eh2, d22, d23, d33,
-        hD4.1, hD4.2.1, hD4.2.2]
-       try ring)
+        hD4.1, hD4.2.1, hD4.2.2])
 
 /-- `halfTurn2` invariance on `stereoDisk2 4` of `kerrF2Sym2Pointwise`, `kerrF2OmegaPointwise`,
 and `kerrF5Pointwise` on `halfTurn2`-even smooth inputs. -/
@@ -827,7 +822,6 @@ private lemma subextremalQShearCLM_apply_eq_zero (b : ℝ) (hb : |b| < 1) (s : �
     (smul_eq_zero.mp h₂).resolve_left (by norm_num),
     (smul_eq_zero.mp h₃).resolve_left (by norm_num)⟩
 
-set_option backward.isDefEq.respectTransparency true in
 /-- **Complete Smooth Pointwise Horizon Reduction of `ker (subextremalPSubCLM)`**:
 Every `x ∈ ker (subextremalPSubCLM b hb s)` arises from smooth `R_π`-even potentials `f₁, f₂`
 (`⊥ {1, ω₂}`) whose `g_ℋ(b)`-tracefree horizon tensor `H₂ = unifPullSym2Smooth b (roundSpin2SynthSmooth f₁ f₂)`
@@ -932,7 +926,6 @@ theorem ker_subextremalPSubCLM_pointwise (b : ℝ) (hb : |b| < 1) (s : ℕ)
     x.1 x.2 f₁ f₂ hx1 hx2 (hH_inj hH0)
   exact Prod.ext hu1 hu2
 
-set_option backward.isDefEq.respectTransparency true in
 /-- **Complete Smooth Pointwise Horizon Reduction of `ker (subextremalQShearCLM)`**:
 Every `x ∈ ker (subextremalQShearCLM b hb s)` arises from smooth `R_π`-even potentials `f₁, f₂, g₀`
 (`f₁, f₂ ⊥ {1, ω₂}`) whose `g_ℋ(b)`-tracefree horizon tensor `H₁` and lapse scalar `ω_in` satisfy

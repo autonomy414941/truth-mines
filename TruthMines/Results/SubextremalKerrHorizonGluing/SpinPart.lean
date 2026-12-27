@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 abbrev Mat := Fin 3 → Fin 3 → ℝ
 

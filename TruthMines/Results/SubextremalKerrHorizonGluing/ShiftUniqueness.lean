@@ -120,7 +120,7 @@ theorem unique_stage1_from_seed {v_lo v_hi v₀ : ℝ}
           fin_cases i <;>
             simp only [y₁, stage1ODE_A4, matFinCLMField_apply, Fin.sum_univ_two, stage1Drift4,
               stage1ODE_F4, hΩ0, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-              Fin.reduceEq, ↓reduceIte, hpz, mul_zero, zero_mul, add_zero, zero_add]
+              Fin.reduceEq, ↓reduceIte, hpz, zero_mul, add_zero, zero_add]
           · change pderiv4 1 (stage1P2 J₁) w = _
             have hmul := congr_arg (fun x => (4 * (J₁.Ω₀ w) ^ 2) * x) hE12
             rw [← mul_assoc, mul_one_div_cancel h4Ω_ne, one_mul] at hmul
@@ -162,7 +162,7 @@ theorem unique_stage1_from_seed {v_lo v_hi v₀ : ℝ}
           fin_cases i <;>
             simp only [y₂, stage1ODE_A4, matFinCLMField_apply, Fin.sum_univ_two, stage1Drift4,
               stage1ODE_F4, hΩ0, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-              Fin.reduceEq, ↓reduceIte, hpz, mul_zero, zero_mul, add_zero, zero_add,
+              Fin.reduceEq, ↓reduceIte, hpz, zero_mul, add_zero, zero_add,
               hsΩ, hsg22, hsg23, hsg33, hdΩ, hdg22, hdg23, hdg33]
           · change pderiv4 1 (stage1P2 J₂) w = _
             have hmul := congr_arg (fun x => (4 * (J₂.Ω₀ w) ^ 2) * x) hE12

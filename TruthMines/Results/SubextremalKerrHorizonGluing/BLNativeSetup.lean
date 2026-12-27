@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.NormalTraceCovariance
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ConformalFields
-public import TruthMines.Results.SubextremalKerrHorizonGluing.PhysicalMetricScale
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralLapse
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CutJetRepresentatives
 
 /-! The native BL collar, with represented exact incoming fields. -/
 

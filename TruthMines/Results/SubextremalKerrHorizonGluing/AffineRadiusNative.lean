@@ -48,7 +48,6 @@ lemma native_speed_weight (x : Correction.State X s) {z : Vec4}
   have hκ : 0<κ := unitKerrKappa_pos hb
   have hAx (w : Vec4) : A w=Real.sqrt (κ*f (w 1)) := by
     rw [Real.sqrt_mul hκ.le]
-    congr 1
     have he : f (w 1)=(Real.exp (κ/2*(w 1-1)))^2 := by
       rw [pow_two,← Real.exp_add]; unfold f killingTime; congr 1; ring
     rw [he,Real.sqrt_sq (Real.exp_pos _).le]
@@ -70,7 +69,7 @@ lemma native_speed_weight (x : Correction.State X s) {z : Vec4}
       (A z*L (generatorChange f z))=_
   change _ = κ+κ*f (z 1)*(2*pderiv4 1 L (generatorChange f z)/L (generatorChange f z))
   have hLp : L (generatorChange f z)≠0 := hpos.ne'
-  field_simp [hAp.ne',hLp] <;> ring
+  field_simp [hAp.ne',hLp]
 
 lemma native_shear_weight (x : Correction.State X s) {z : Vec4}
     (h : ∀ i,DifferentiableAt ℝ (affineAngular b hb s c R x i)
@@ -187,7 +186,7 @@ theorem affineRadius_native :
       have hΩ := (hReg.1.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hw)).differentiableAt one_ne_zero
       have hl (i : Fin 3) := ((hReg.2 i).contDiffAt ((isOpen_cylH4 _ _).mem_nhds hw)).differentiableAt one_ne_zero
       rw [native_speed_weight b hb s c x hΩ (hpos.1 _ hw),native_shear_weight b hb s c R x hl]
-      simp [Z,nativeRadiusOfAffine,Φ,f,κ] <;> ring
+      simp [Z,nativeRadiusOfAffine,Φ,f,κ]; ring
   have hNode (z : Vec4) (hz : z∈strip) (hz0 : z 0=0) (i : Fin 2) :
       pderiv4 1 (fun w=>W w i) z=M z (W z) i+(0 : Fin 2→ℝ) i := by
     fin_cases i

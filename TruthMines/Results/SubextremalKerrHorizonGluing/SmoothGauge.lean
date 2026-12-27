@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorCompatibility
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineStationary
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DiagonalNormalCovariance
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PhysicalMetricScale
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalTensor
 
 /-! Smooth orientation-preserving generator and normal coordinate changes of the genuine vacuum jet. -/
 
@@ -115,32 +118,32 @@ theorem Compatible.scaleU {J : Bool→DoubleNullJetData4} {l u : ℝ}
   · intro c z hz
     obtain ⟨a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18⟩:=h.turn c z hz
     simp only [halfTurnJetData4] at a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18
-    simp [scaleUJetData4,halfTurnJetData4,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18] <;> ring
+    simp [scaleUJetData4,halfTurnJetData4,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18]
   · intro z hz
     obtain ⟨a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18⟩:=h.stereo z hz
     simp only [stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,stereoPullSym23,stereoPullSym33]
       at a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18
     simp only [scaleUJetData4,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,stereoPullSym23,stereoPullSym33]
     refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-    · rw [a0] <;> ring
-    · rw [a1] <;> ring
-    · rw [a2] <;> ring
-    · rw [a3] <;> ring
-    · rw [a4] <;> ring
-    · rw [a5] <;> ring
-    · rw [a6] <;> ring
-    · rw [a7] <;> ring
-    · rw [a8] <;> ring
-    · rw [a9] <;> ring
-    · rw [a10] <;> ring
-    · rw [a11] <;> ring
-    · rw [a12] <;> ring
-    · rw [a13] <;> ring
-    · rw [a14] <;> ring
-    · rw [a15] <;> ring
-    · rw [a16] <;> ring
-    · rw [a17] <;> ring
-    · rw [a18] <;> ring
+    · rw [a0]
+    · rw [a1]
+    · rw [a2]
+    · rw [a3]
+    · rw [a4]; ring
+    · rw [a5]; ring
+    · rw [a6]; ring
+    · rw [a7]; ring
+    · rw [a8]; ring
+    · rw [a9]
+    · rw [a10]; ring
+    · rw [a11]; ring
+    · rw [a12]; ring
+    · rw [a13]; ring
+    · rw [a14]; ring
+    · rw [a15]
+    · rw [a16]; ring
+    · rw [a17]; ring
+    · rw [a18]
 
 theorem Compatible.lengthScale {J : Bool→DoubleNullJetData4} {l u : ℝ}
     (h : Compatible l u J) (σ : ℝ) :
@@ -149,31 +152,31 @@ theorem Compatible.lengthScale {J : Bool→DoubleNullJetData4} {l u : ℝ}
   · intro c z hz
     obtain ⟨a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18⟩:=h.turn c z hz
     simp only [halfTurnJetData4] at a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18
-    simp [lengthScaleJet,halfTurnJetData4,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18] <;> ring
+    simp [lengthScaleJet,halfTurnJetData4,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18]
   · intro z hz
     obtain ⟨a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18⟩:=h.stereo z hz
     simp only [stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,stereoPullSym23,stereoPullSym33]
       at a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18
     simp only [lengthScaleJet,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,stereoPullSym23,stereoPullSym33]
     refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-    · rw [a0] <;> ring
-    · rw [a1] <;> ring
-    · rw [a2] <;> ring
-    · rw [a3] <;> ring
-    · rw [a4] <;> ring
-    · rw [a5] <;> ring
-    · rw [a6] <;> ring
-    · rw [a7] <;> ring
-    · rw [a8] <;> ring
-    · rw [a9] <;> ring
-    · rw [a10] <;> ring
-    · rw [a11] <;> ring
-    · rw [a12] <;> ring
-    · rw [a13] <;> ring
-    · rw [a14] <;> ring
-    · rw [a15] <;> ring
-    · rw [a16] <;> ring
-    · rw [a17] <;> ring
-    · rw [a18] <;> ring
+    · rw [a0]
+    · rw [a1]; ring
+    · rw [a2]; ring
+    · rw [a3]; ring
+    · rw [a4]
+    · rw [a5]
+    · rw [a6]; ring
+    · rw [a7]; ring
+    · rw [a8]; ring
+    · rw [a9]
+    · rw [a10]
+    · rw [a11]
+    · rw [a12]; ring
+    · rw [a13]; ring
+    · rw [a14]; ring
+    · rw [a15]
+    · rw [a16]
+    · rw [a17]
+    · rw [a18]
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction

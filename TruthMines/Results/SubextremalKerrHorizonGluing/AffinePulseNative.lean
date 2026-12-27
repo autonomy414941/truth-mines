@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AffinePulseFlow
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffinePulseRadius
 
 /-!
 # Return of the affine controls to the native Killing parameter
@@ -116,7 +116,7 @@ theorem affineLapse_native (x : Correction.State X s) (z : Vec4) :
     Real.exp (κ/2*(z 1-1)+(1/2:ℝ)*Waveform.first κ (z 1-1)*
       lapseAngular b hb s c x (angle z))
   rw [hW,Real.exp_add]
-  field_simp [(Real.sqrt_pos.mpr hκ).ne'] <;> ring
+  field_simp [(Real.sqrt_pos.mpr hκ).ne']
 
 end Correction
 

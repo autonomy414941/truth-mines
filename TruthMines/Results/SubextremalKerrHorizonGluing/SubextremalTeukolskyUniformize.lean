@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.UniformizedSymbol
 
+/-!
+# Comparison with round operators in uniformizing coordinates
+
+Separate the trace and trace-free parts. The leading round operators
+account for all second derivatives, leaving one smoother remainder
+in each block.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -12,8 +20,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- **Block (2)**: `+1` Sobolev smoothing of
 `unifPushTraceCLM ∘ kerrF2Sym2CLM ∘ unifPullSym2CLM ∘ roundTanTracefreeCLM`
@@ -122,15 +128,15 @@ theorem factorsThroughSphereIncl_unifTrace_kerrF2Sym2_sub (b : ℝ) (hb : |b| < 
         rw [Finset.sum_eq_single a₁]
         · rw [Finset.sum_eq_single d₁]
           · simp [mulSmoothCLM_smooth]
-          · intro d' _ hd'; simp [hd', hd'.symm, _root_.zero_apply]
+          · intro d' _ hd'; simp [hd', _root_.zero_apply]
           · intro hd; exact False.elim (hd (Finset.mem_univ d₁))
-        · intro a' _ ha'; simp [ha', ha'.symm, _root_.zero_apply]
+        · intro a' _ ha'; simp [ha', _root_.zero_apply]
         · intro ha; exact False.elim (ha (Finset.mem_univ a₁))
       simp only [_root_.sub_apply, _root_.smul_apply, _root_.sum_apply,
         ContinuousLinearMap.comp_apply, divDivKillingH, projKillingMatCLM_apply, hsingle,
         Finset.smul_sum, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
-      simp [killWordLH, sphereIncl_smooth, mulSmoothCLM_smooth, killLH_smooth,
+      simp [killWordLH, mulSmoothCLM_smooth, killLH_smooth,
         ← smoothToSphereH_smul, smul_mul_assoc]
       exact (map_neg (smoothToSphereHLM r) _).symm
     have hrew :
@@ -420,16 +426,16 @@ theorem factorsThroughSym2KillingIncl_unifTf_kerrF2Sym2_sub (b : ℝ) (hb : |b| 
         rw [Finset.sum_eq_single a₁]
         · rw [Finset.sum_eq_single d₁]
           · simp [sphereLapH_smooth, mulSmoothCLM_smooth]
-          · intro m' _ hm'; simp [hm', hm'.symm, _root_.zero_apply]
+          · intro m' _ hm'; simp [hm', _root_.zero_apply]
           · intro hd; exact False.elim (hd (Finset.mem_univ d₁))
-        · intro a' _ ha'; simp [ha', ha'.symm, _root_.zero_apply]
+        · intro a' _ ha'; simp [ha', _root_.zero_apply]
         · intro ha; exact False.elim (ha (Finset.mem_univ a₁))
       simp only [ContinuousLinearMap.comp_apply, projKillingMatCLM_apply, _root_.smul_apply,
         Pi.smul_apply, hsingle, ← smoothToSphereH_smul, _root_.sum_apply, killLH_smooth,
         mulSmoothCLM_smooth]
       simp only [Fin.sum_univ_three, ← smoothToSphereH_add]
       congr 1; ext ch p
-      simp only [sphereLap_apply, SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart,
+      simp only [sphereLap_apply, SmoothSphereFn.add_chart,
         SmoothSphereFn.smul_chart, SmoothSphereFn.mul_chart, Fin.sum_univ_three]; ring
     rw [hlap]; ext u; simp [map_sum]
   let Idx4 := (Fin 3 × Fin 3) × (Fin 3 × Fin 3)
@@ -697,15 +703,15 @@ theorem factorsThroughSym2KillingIncl_unifTf_kerrBSubKOnly_tf_sub
         rw [Finset.sum_eq_single a₁]
         · rw [Finset.sum_eq_single d₁]
           · simp [sphereLapH_smooth, mulSmoothCLM_smooth]
-          · intro m' _ hm'; simp [hm', hm'.symm, _root_.zero_apply]
+          · intro m' _ hm'; simp [hm', _root_.zero_apply]
           · intro hd; exact False.elim (hd (Finset.mem_univ d₁))
-        · intro a' _ ha'; simp [ha', ha'.symm, _root_.zero_apply]
+        · intro a' _ ha'; simp [ha', _root_.zero_apply]
         · intro ha; exact False.elim (ha (Finset.mem_univ a₁))
       simp only [ContinuousLinearMap.comp_apply, projKillingMatCLM_apply, hsingle,
         _root_.sum_apply, killLH_smooth, mulSmoothCLM_smooth]
       simp only [Fin.sum_univ_three, ← smoothToSphereH_add]
       congr 1; ext ch p
-      simp only [sphereLap_apply, SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart,
+      simp only [sphereLap_apply, SmoothSphereFn.add_chart,
         SmoothSphereFn.mul_chart, Fin.sum_univ_three]
       ring
     rw [hlap]; ext u; simp [map_sum]
@@ -975,14 +981,13 @@ theorem kerrKFullCLM_decomp (b : ℝ) (hb : |b| < 1) (r : ℕ) :
         rw [Finset.sum_eq_single d₀]
         · rw [Finset.sum_eq_single e₀]
           · simp [mulSmoothCLM_smooth]
-          · intro e' _ he'; simp [he', he'.symm, _root_.zero_apply]
+          · intro e' _ he'; simp [he', _root_.zero_apply]
           · intro he; exact False.elim (he (Finset.mem_univ e₀))
-        · intro d' _ hd'; simp [hd', hd'.symm, _root_.zero_apply]
+        · intro d' _ hd'; simp [hd', _root_.zero_apply]
         · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
       simp_rw [hslot, mulSmoothCLM_smooth, map_sum, mulSmoothCLM_smooth]
       simp only [Fin.sum_univ_three, ← smoothToSphereH_add]; congr 1; ext ch p
-      simp only [SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart, SmoothSphereFn.mul_chart,
-        Fin.sum_univ_three]; ring
+      simp only [SmoothSphereFn.add_chart, SmoothSphereFn.mul_chart]; ring
     have htr_part :
         (unifPullPureTraceCLM b hb r
           (unifPushTraceCLM b hb r
@@ -1006,9 +1011,9 @@ theorem kerrKFullCLM_decomp (b : ℝ) (hb : |b| < 1) (r : ℕ) :
         rw [Finset.sum_eq_single d₀]
         · rw [Finset.sum_eq_single e₀]
           · simp [mulSmoothCLM_smooth]
-          · intro e' _ he'; simp [he', he'.symm, _root_.zero_apply]
+          · intro e' _ he'; simp [he', _root_.zero_apply]
           · intro he; exact False.elim (he (Finset.mem_univ e₀))
-        · intro d' _ hd'; simp [hd', hd'.symm, _root_.zero_apply]
+        · intro d' _ hd'; simp [hd', _root_.zero_apply]
         · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
       rw [htr0, mulSmoothCLM_smooth, mulSmoothCLM_smooth, ← smoothToSphereH_smul]
       congr 1; ext ch p; simp only [SmoothSphereFn.smul_chart, SmoothSphereFn.mul_chart]; ring
@@ -1021,9 +1026,9 @@ theorem kerrKFullCLM_decomp (b : ℝ) (hb : |b| < 1) (r : ℕ) :
       rw [Finset.sum_eq_single d₀]
       · rw [Finset.sum_eq_single e₀]
         · simp [mulSmoothCLM_smooth]
-        · intro e' _ he'; simp [he', he'.symm, _root_.zero_apply]
+        · intro e' _ he'; simp [he', _root_.zero_apply]
         · intro he; exact False.elim (he (Finset.mem_univ e₀))
-      · intro d' _ hd'; simp [hd', hd'.symm, _root_.zero_apply]
+      · intro d' _ hd'; simp [hd', _root_.zero_apply]
       · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
     dsimp only [ContinuousLinearMap.comp_apply]
     simp only [_root_.add_apply, Pi.add_apply, mkSym2KillingCLM_apply, _root_.sum_apply,
@@ -1118,9 +1123,9 @@ theorem kerrKFullCLM_decomp (b : ℝ) (hb : |b| < 1) (r : ℕ) :
     rw [Finset.sum_eq_single a₀]
     · rw [Finset.sum_eq_single m₀]
       · simp
-      · intro m₁ _ hm₁; simp [hm₁, hm₁.symm, _root_.zero_apply]
+      · intro m₁ _ hm₁; simp [hm₁, _root_.zero_apply]
       · intro hm; exact False.elim (hm (Finset.mem_univ m₀))
-    · intro a₁ _ ha₁; simp [ha₁, ha₁.symm, _root_.zero_apply]
+    · intro a₁ _ ha₁; simp [ha₁, _root_.zero_apply]
     · intro ha; exact False.elim (ha (Finset.mem_univ a₀))
   simp_rw [hinner]
   symm
@@ -1138,7 +1143,6 @@ theorem kerrKFullCLM_decomp (b : ℝ) (hb : |b| < 1) (r : ℕ) :
   rw [hcomm2]; refine Finset.sum_congr rfl fun c₀ _ => ?_
   rw [hcomm2]; refine Finset.sum_congr rfl fun l _ => ?_
   rw [hcomm2]; refine Finset.sum_congr rfl fun k _ => ?_
-  change (∑ d₁ : Fin 3, ∑ e₁ : Fin 3, smoothToSphereH r _) = smoothToSphereH r _
   have hsum9 : ∀ (F : Fin 3 → Fin 3 → SmoothSphereFn),
       (∑ d₁ : Fin 3, ∑ e₁ : Fin 3, smoothToSphereH r (F d₁ e₁)) =
         smoothToSphereH r (∑ d₁ : Fin 3, ∑ e₁ : Fin 3, F d₁ e₁) := by

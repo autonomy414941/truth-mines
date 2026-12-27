@@ -30,8 +30,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Fredholm Index-0, Neumann Series, Gårding Compactness, and Method of Continuity -/
 
 /-- Upgrade a bijective bounded linear operator `L : E →L[ℝ] F` between Banach spaces to a
@@ -43,20 +41,6 @@ def continuousLinearEquivOfBijective
     E ≃L[ℝ] F :=
   LinearEquiv.toContinuousLinearEquivOfContinuous
     (LinearEquiv.ofBijective L.toLinearMap hbij) L.continuous
-
-@[simp] lemma coe_continuousLinearEquivOfBijective
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    (L : E →L[ℝ] F) (hbij : Function.Bijective L) :
-    (continuousLinearEquivOfBijective L hbij : E → F) = L :=
-  rfl
-
-@[simp] lemma toContinuousLinearMap_continuousLinearEquivOfBijective
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    (L : E →L[ℝ] F) (hbij : Function.Bijective L) :
-    (continuousLinearEquivOfBijective L hbij).toContinuousLinearMap = L := by
-  ext x; rfl
 
 /-- **Fredholm Index-0 Compact-Perturbation Isomorphism**:
 If `L : E →L[ℝ] F` between Banach spaces decomposes as `L = L₀ + K` where `L₀ : E ≃L[ℝ] F` is a
@@ -110,16 +94,6 @@ def continuousLinearEquivOfCompactPerturbation
     exact L₀.bijective.comp hbij_comp
   exact continuousLinearEquivOfBijective L hbij_L
 
-@[simp] lemma coe_continuousLinearEquivOfCompactPerturbation
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    (L₀ : E ≃L[ℝ] F) {L K : E →L[ℝ] F}
-    (hLK : L = L₀.toContinuousLinearMap + K)
-    (hK : IsCompactOperator K)
-    (hinj : ∀ x : E, L x = 0 → x = 0) :
-    (continuousLinearEquivOfCompactPerturbation L₀ hLK hK hinj : E → F) = L :=
-  rfl
-
 /-- **Block Lower-Triangular `ContinuousLinearEquiv`**:
 Given `A : E₁ ≃L[ℝ] F₁`, `D : E₂ ≃L[ℝ] F₂`, and `C : E₁ →L[ℝ] F₂`, the block lower-triangular
 operator `(x₁, x₂) ↦ (A x₁, C x₁ + D x₂)` is a `ContinuousLinearEquiv` `(E₁ × E₂) ≃L[ℝ] (F₁ × F₂)`
@@ -155,18 +129,6 @@ def blockLowerTriangularEquiv
     (x : E₁ × E₂) :
     blockLowerTriangularEquiv A D C x = (A x.1, C x.1 + D x.2) :=
   rfl
-
-@[simp] lemma blockLowerTriangularEquiv_symm_apply
-    {E₁ E₂ F₁ F₂ : Type*}
-    [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
-    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
-    [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
-    [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
-    (A : E₁ ≃L[ℝ] F₁) (D : E₂ ≃L[ℝ] F₂) (C : E₁ →L[ℝ] F₂)
-    (y : F₁ × F₂) :
-    (blockLowerTriangularEquiv A D C).symm y = (A.symm y.1, D.symm (y.2 - C (A.symm y.1))) :=
-  rfl
-
 
 /-! ### 2. Global Smooth Functions on `S²`, `SO(3)` Killing Derivations, and `L²(S²)` Skew-Symmetry -/
 
@@ -383,10 +345,6 @@ lemma stereoTransition2_involutive {p : Pt2} (hp : normSq2 p ≠ 0) :
 def mat2CLM (a b c d : ℝ) : Pt2 →L[ℝ] Pt2 :=
   ((a • ContinuousLinearMap.fst ℝ ℝ ℝ) + (b • ContinuousLinearMap.snd ℝ ℝ ℝ)).prod
   ((c • ContinuousLinearMap.fst ℝ ℝ ℝ) + (d • ContinuousLinearMap.snd ℝ ℝ ℝ))
-
-@[simp] lemma mat2CLM_apply (a b c d : ℝ) (v : Pt2) :
-    mat2CLM a b c d v = (a * v.1 + b * v.2, c * v.1 + d * v.2) := by
-  ext <;> simp [mat2CLM]
 
 lemma det_mat2CLM (a b c d : ℝ) :
     LinearMap.det (mat2CLM a b c d).toLinearMap = a * d - b * c := by

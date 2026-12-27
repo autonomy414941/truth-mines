@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricAlgebraicLapse
-public import TruthMines.Results.SubextremalKerrHorizonGluing.BackwardOptics
+public import TruthMines.Results.SubextremalKerrHorizonGluing.NullJetData
 
 /-!
 # Strict expansion from a nonzero shear on the future optical tail
@@ -62,7 +61,7 @@ theorem tracefree_shear_pos {l m n : Vec4→ℝ} {z : Vec4} (hl : 0<l z)
         apply (mul_eq_zero.mp (show l z*pderiv4 1 n z=0 by linarith)).resolve_left hl.ne'
       exact hv.elim (fun h=>h hu) (fun h=>h.elim (fun h=>h hm) (fun h=>h he))
     rw [hu]
-    simp [mul_ne_zero hl.ne' hm, sq_pos_of_ne_zero (mul_ne_zero hl.ne' hm)]
+    simp [sq_pos_of_ne_zero (mul_ne_zero hl.ne' hm)]
   · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos hd (sq_pos_of_ne_zero hu))
 
 theorem nonaffine_tail_speed {a b : ℝ} (hab : a<b)

@@ -18,8 +18,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
 
 
-set_option backward.isDefEq.respectTransparency false
-
 open scoped BoundedContinuousFunction
 
 abbrev Window := Set.Icc (0:ℝ) 1

@@ -4,11 +4,11 @@ public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukols
 public import TruthMines.Results.SubextremalKerrHorizonGluing.Defs
 
 /-!
-# Subextremal Kerr Horizon Conformal Uniformization and Full-Spin Operator Invertibility
+# Trace-free tensors and angular identities on the round sphere
 
-Completes the uniformized tracefree bundle calculus, strict separation, compact-perturbation
-Fredholm reduction, and full-spin (`b ∈ (-1, 1)`, all `m ∈ 2ℤ`) analytic `ContinuousLinearEquiv`
-invertibility of Operator 1 (`subextremalPSubEquiv`) and Operator 2 (`subextremalQShearEquiv`).
+The uniformizing map transports the tensor problem to the round sphere.
+The rotation fields then give the Hessian, divergence and curl identities
+used to compare the principal operators.
 -/
 
 @[expose] public section
@@ -21,52 +21,7 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-/-! ### 6. Unit-Mass Kerr Event-Horizon Conformal Uniformization and `SO(3)` Tracefree Bundle Calculus -/
-
-/-- Multiplication by an invertible `a : SmoothSphereFn` (`a * a_inv = 1`) as a `ContinuousLinearEquiv`
-on `SphereH s`. -/
-def mulSmoothSphereEquiv (a a_inv : SmoothSphereFn) (ha : a * a_inv = 1) (s : ℕ) :
-    SphereH s ≃L[ℝ] SphereH s :=
-  ContinuousLinearEquiv.equivOfInverse
-    (mulSmoothCLM a s)
-    (mulSmoothCLM a_inv s)
-    (fun u => congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq
-      (L₁ := (mulSmoothCLM a_inv s).comp (mulSmoothCLM a s))
-      (L₂ := ContinuousLinearMap.id ℝ (SphereH s)) fun f => by
-        dsimp
-        rw [mulSmoothCLM_smooth, mulSmoothCLM_smooth]
-        congr 1
-        rw [← mul_assoc, mul_comm a_inv a, ha, one_mul])) u)
-    (fun u => congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq
-      (L₁ := (mulSmoothCLM a s).comp (mulSmoothCLM a_inv s))
-      (L₂ := ContinuousLinearMap.id ℝ (SphereH s)) fun f => by
-        dsimp
-        rw [mulSmoothCLM_smooth, mulSmoothCLM_smooth]
-        congr 1
-        rw [← mul_assoc, ha, one_mul])) u)
-
-lemma halfTurnCLM_mulSmoothCLM_of_even {a : SmoothSphereFn}
-    (ha_even : SmoothSphereFn.halfTurnLinear a = a) (s : ℕ) (u : SphereH s) :
-    halfTurnCLM s (mulSmoothCLM a s u) = mulSmoothCLM a s (halfTurnCLM s u) := by
-  refine congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq
-    (L₁ := (halfTurnCLM s).comp (mulSmoothCLM a s))
-    (L₂ := (mulSmoothCLM a s).comp (halfTurnCLM s)) fun f => ?_)) u
-  dsimp
-  rw [mulSmoothCLM_smooth, halfTurnCLM_smooth, halfTurnCLM_smooth, mulSmoothCLM_smooth]
-  congr 1
-  ext c p
-  change a.chart c (halfTurn2 p) * f.chart c (halfTurn2 p) =
-    a.chart c p * f.chart c (halfTurn2 p)
-  have h1 : a.chart c (halfTurn2 p) = (SmoothSphereFn.halfTurnLinear a).chart c p := rfl
-  rw [h1, ha_even]
-
-/-- Multiplication by an `R_π`-even invertible `a : SmoothSphereFn` (`a * a_inv = 1`) as a
-`ContinuousLinearEquiv` on `SphereEvenH s`. -/
-def mulSmoothEvenEquiv (a a_inv : SmoothSphereFn) (ha : a * a_inv = 1)
-    (ha_even : SmoothSphereFn.halfTurnLinear a = a) (s : ℕ) :
-    SphereEvenH s ≃L[ℝ] SphereEvenH s :=
-  restrictSphereEvenEquiv (mulSmoothSphereEquiv a a_inv ha s)
-    (halfTurnCLM_mulSmoothCLM_of_even ha_even s)
+/-! ## Uniformization and the trace-free tensor bundle -/
 
 /-- Unit-mass Kerr spin `a(b) = 2 b / (1 + b²)` parameterized by `b = a / r_+ ∈ (-1, 1)`. -/
 def unitKerrSpin (b : ℝ) : ℝ :=
@@ -279,7 +234,6 @@ lemma contDiff_unitKerrHorInv (b : ℝ) :
   have hdet_ne : ∀ p : Pt2, unitKerrHorDet b p ≠ 0 := fun p => ne_of_gt (unitKerrHorDet_pos b p)
   exact ⟨hg33.div hdet hdet_ne, hg23.neg.div hdet hdet_ne, hg22.div hdet hdet_ne⟩
 
-
 /-- Radial derivative coefficient `(-2 b² / ((1 + b²)(1 + |p|²)²)) E_b(|p|²)` appearing in `D Θ_b(p)`. -/
 def dThetaFwdCoeff (b : ℝ) (p : Pt2) : ℝ :=
   -2 * b ^ 2 / ((1 + b ^ 2) * (1 + normSq2 p) ^ 2) * thetaExpFactor b (normSq2 p)
@@ -400,31 +354,6 @@ lemma pderiv_thetaFwd (b : ℝ) (p : Pt2) :
     rw [pderivY_mul hexp_d differentiableAt_snd, hexp_Y, pderivY_snd]
     unfold dThetaFwd22; ring
 
-/-- **Global Conformal Uniformization Identity (`D Θ_b · g_ℋ(b)⁻¹ · D Θ_bᵀ = c_iso I₂`)**:
-At every `p ∈ ℝ²` and for every `b ∈ ℝ`, `thetaFwd b` conformally uniformizes the anisotropic Kerr
-event-horizon inverse metric `unitKerrHorInv` to a positive scalar multiple of the Euclidean identity. -/
-theorem dThetaFwd_unitKerrHorInv_dThetaFwdT (b : ℝ) (p : Pt2) :
-    let c := unitKerrW b p * (1 + normSq2 p) ^ 2 * (thetaExpFactor b (normSq2 p)) ^ 2 / 16
-    dThetaFwd11 b p * (unitKerrHorInv22 b p * dThetaFwd11 b p + unitKerrHorInv23 b p * dThetaFwd12 b p) +
-      dThetaFwd12 b p * (unitKerrHorInv23 b p * dThetaFwd11 b p + unitKerrHorInv33 b p * dThetaFwd12 b p) = c ∧
-    dThetaFwd11 b p * (unitKerrHorInv22 b p * dThetaFwd12 b p + unitKerrHorInv23 b p * dThetaFwd22 b p) +
-      dThetaFwd12 b p * (unitKerrHorInv23 b p * dThetaFwd12 b p + unitKerrHorInv33 b p * dThetaFwd22 b p) = 0 ∧
-    dThetaFwd12 b p * (unitKerrHorInv22 b p * dThetaFwd12 b p + unitKerrHorInv23 b p * dThetaFwd22 b p) +
-      dThetaFwd22 b p * (unitKerrHorInv23 b p * dThetaFwd12 b p + unitKerrHorInv33 b p * dThetaFwd22 b p) = c := by
-  have h1 : 1 + normSq2 p ≠ 0 := one_add_normSq2_ne_zero p
-  have hb : 1 + b ^ 2 ≠ 0 := by positivity
-  have hw : unitKerrW b p ≠ 0 := ne_of_gt (unitKerrW_pos b p)
-  dsimp only
-  unfold dThetaFwd11 dThetaFwd12 dThetaFwd22 dThetaFwdCoeff
-    unitKerrHorInv22 unitKerrHorInv23 unitKerrHorInv33
-    unitKerrHorG22 unitKerrHorG23 unitKerrHorG33 unitKerrHorA0 unitKerrHorB0 unitKerrHorDet
-  unfold unitKerrW at hw ⊢
-  refine ⟨?_, ?_, ?_⟩ <;>
-    (apply eq_of_sub_eq_zero
-     field_simp [h1, hb, hw]
-     unfold normSq2
-     ring)
-
 /-- Global conformal factor `Φ_b(p) = 4 (1 + |Θ_b(p)|²)² / (w_b(p) (1 + |p|²)² E_b(|p|²)²) > 0`
 satisfying `(Θ_b^* γ₀)_p = Φ_b(p) g_ℋ(b, p)`. -/
 def thetaConfFactor (b : ℝ) (p : Pt2) : ℝ :=
@@ -511,25 +440,11 @@ def thetaConfSmooth (b : ℝ) : SmoothSphereFn where
 def thetaConfInvSmooth (b : ℝ) : SmoothSphereFn :=
   (thetaConfSmooth b).invOfPos fun _ p => thetaConfFactor_pos b p
 
-lemma thetaConfSmooth_mul_inv (b : ℝ) :
-    thetaConfSmooth b * thetaConfInvSmooth b = 1 :=
-  (thetaConfSmooth b).mul_invOfPos _
-
-lemma halfTurnLinear_thetaConfSmooth (b : ℝ) :
-    SmoothSphereFn.halfTurnLinear (thetaConfSmooth b) = thetaConfSmooth b := by
-  ext c p
-  exact thetaConfFactor_halfTurn2 b p
-
 lemma halfTurnLinear_thetaConfInvSmooth (b : ℝ) :
     SmoothSphereFn.halfTurnLinear (thetaConfInvSmooth b) = thetaConfInvSmooth b := by
   ext c p
   change (thetaConfFactor b (halfTurn2 p))⁻¹ = (thetaConfFactor b p)⁻¹
   rw [thetaConfFactor_halfTurn2]
-
-/-- Multiplication by `Φ_b` as a `ContinuousLinearEquiv` on `SphereEvenH s`. -/
-def thetaConfEvenEquiv (b : ℝ) (s : ℕ) : SphereEvenH s ≃L[ℝ] SphereEvenH s :=
-  mulSmoothEvenEquiv (thetaConfSmooth b) (thetaConfInvSmooth b)
-    (thetaConfSmooth_mul_inv b) (halfTurnLinear_thetaConfSmooth b) s
 
 /-! #### `SO(3)` Lie Algebra and Round Spin-2 Dual-Hessian / Divergence-Curl Identities -/
 

@@ -19,13 +19,13 @@ private def azimuthDifference :=
   (-4*secondScale*inv33) * reducedP phiPhi - (positive.fourth + negative.fourth)
 
 private lemma azimuthColumn0 : azimuthDifference.checkUpTo 0 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 private lemma azimuthColumn1 : azimuthDifference.checkUpTo 1 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 private lemma azimuthColumn2 : azimuthDifference.checkUpTo 2 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 lemma phi_projection :
     Same ((-4*secondScale*inv33) * reducedP phiPhi) (positive.fourth + negative.fourth) := by

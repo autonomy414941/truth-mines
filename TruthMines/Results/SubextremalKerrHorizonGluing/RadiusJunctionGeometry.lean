@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.JunctionWidth
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CollarExtension
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricAreaJunction
 
 /-!
 # Exact expanding-radius junction geometry

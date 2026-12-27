@@ -81,7 +81,7 @@ theorem incomingCut_compatible {μ ν l u : ℝ} (hμ : 0<μ)
     change (B.jet c).h22 (halfTurnPolar4 z)=(B.jet c).h22 z at e6
     change (B.jet c).h23 (halfTurnPolar4 z)=(B.jet c).h23 z at e7
     change (B.jet c).w2 (halfTurnPolar4 z)=(B.jet c).w2 z at e8
-    simp [scaledJet,lengthScaleJet,scaleUJetData4,←e0,←e1,e2,e3,e4,e5,e6,e7,e8] <;> ring
+    simp [scaledJet,lengthScaleJet,scaleUJetData4,←e0,←e1,e2,e3,e4,e5,e6,e7,e8]
   · intro z hz h0 h1
     have hN : z∈annulusCylH4 (v-B.width) (v+B.width) (1/4) :=
       ⟨B.cut_in_native hz.1.2 h1,hz.2⟩
@@ -98,14 +98,14 @@ theorem incomingCut_compatible {μ ν l u : ℝ} (hμ : 0<μ)
     simp only [stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,stereoPullSym23,stereoPullSym33] at e0 e1 e2 e3 e4 e5 e6 e7 e8 eH
     refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
       first
-      | rw [show (B.jet true).b12 z=_ from e0]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).b13 z=_ from e1]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).k22 z=_ from e2]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).k23 z=_ from e3]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).k33 z=_ from e4]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).w1 z=_ from e5]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).h22 z=_ from e6]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).h23 z=_ from e7]; simp only [jet,nativeZeroJet] <;> ring
-      | rw [show (B.jet true).w2 z=_ from e8]; simp only [jet,nativeZeroJet] <;> ring
+      | rw [show (B.jet true).b12 z=_ from e0]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).b13 z=_ from e1]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).k22 z=_ from e2]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).k23 z=_ from e3]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).k33 z=_ from e4]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).w1 z=_ from e5]; simp only [jet,nativeZeroJet]
+      | rw [show (B.jet true).h22 z=_ from e6]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).h23 z=_ from e7]; simp only [jet,nativeZeroJet]; ring
+      | rw [show (B.jet true).w2 z=_ from e8]; simp only [jet,nativeZeroJet]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar.NativeBL

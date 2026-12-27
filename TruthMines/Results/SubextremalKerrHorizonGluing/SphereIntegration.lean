@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### `SO(3)` Killing Vector Fields `L₁, L₂, L₃` and Casimir Algebra -/
 
 /-- `X`-component of the `j`-th `SO(3)` Killing vector field `L_j` (`j ∈ Fin 3`) in chart `b`. -/
@@ -247,9 +245,6 @@ lemma killL_mul (j : Fin 3) (f g : SmoothSphereFn) :
   have hone : (1 : SmoothSphereFn).chart b = fun _ => (1 : ℝ) := rfl
   simp [killChart, hone]
 
-@[simp] lemma killL_const (j : Fin 3) (c : ℝ) : killL j (SmoothSphereFn.const c) = 0 := by
-  simp [SmoothSphereFn.const, map_smul]
-
 /-- Inversion of planar partial derivatives `(∂_X, ∂_Y)` in terms of `L₁, L₂, L₃`:
 `∑_j L_{j, b}^X (L_j f)_b = (1 + X² + Y²)² / 4 * ∂_X f_b` and
 `∑_j L_{j, b}^Y (L_j f)_b = (1 + X² + Y²)² / 4 * ∂_Y f_b`. -/
@@ -277,7 +272,7 @@ lemma pderivX_pderivY_comm {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder g) (
     (hg.of_le (by simp [smoothOrder])).contDiffAt
   have hf1 : HasFDerivAt (fderiv ℝ g) (fderiv ℝ (fderiv ℝ g) p) p :=
     ((hg.fderiv_right (m := (⊤ : ℕ∞)) (by simp [smoothOrder])).differentiable
-      (by simp [smoothOrder]) p).hasFDerivAt
+      (by simp) p).hasFDerivAt
   have hX : pderivX (pderivY g) p = (fderiv ℝ (fderiv ℝ g) p (1, 0)) (0, 1) := by
     have hpy : pderivY g = fun q => fderiv ℝ g q (0, 1) := rfl
     rw [hpy]; unfold pderivX
@@ -589,14 +584,6 @@ lemma sphereIntegral_nonneg {f : SmoothSphereFn}
   exact mul_nonneg (mul_nonneg (psiStereo2_nonneg p) (hf b p))
     (le_of_lt (roundAreaWeight2_pos p))
 
-lemma sphereIntegral_mono {f g : SmoothSphereFn}
-    (hfg : ∀ (b : Bool) (p : Pt2), f.chart b p ≤ g.chart b p) :
-    sphereIntegral f ≤ sphereIntegral g := by
-  have h := sphereIntegral_nonneg (f := g - f) (fun b p => sub_nonneg.mpr (hfg b p))
-  have hlin : sphereIntegral (g - f) = sphereIntegral g - sphereIntegral f :=
-    map_sub sphereIntegralLM g f
-  linarith
-
 lemma sphereIntegral_one_pos : 0 < sphereIntegral 1 := by
   unfold sphereIntegral
   have htrue :
@@ -826,7 +813,7 @@ theorem sphereIntegral_killL_eq_zero (j : Fin 3) (h : SmoothSphereFn) :
           pderivY_mul (hd_psi.fun_mul hd_h) hd_wY, pderivY_mul hd_psi hd_h]
       have hdiv_w := div_roundWeight_killVec_eq_zero b j p
       unfold roundAreaWeight2 at hdiv_w ⊢
-      simp only [killL_chart, killChart]
+      simp only [killChart]
       linear_combination (psiStereo2 p * h.chart b p) * hdiv_w
     simp_rw [hp_ident] at hdiv0
     have hint_kpsi :
