@@ -117,6 +117,22 @@ on compatible intersecting data are separate geometric/PDE steps, as in
 The formal claim does not assert that this later development has already
 been constructed or independently verified here.
 
+## Adapted mechanisms and new steps
+
+The nonperturbative rotating-shear and scalar expanding-area junction
+mechanisms build on [Czimek, arXiv:2610.35836](https://arxiv.org/abs/2610.35836).
+In particular, [SignedAxialTransfer](SignedAxialTransfer.lean) adapts
+the two transfer operators in Lemmas 6.3–6.4 to signed axial differences,
+including zero spin or spin reversal; [AreaJunction](AreaJunction.lean)
+implements the scalar junction of Lemma 5.2 and §6.1. The new
+nondegenerate target mechanism consists of the coupled shear–lapse and
+fourth-order shear moment inverses for every fixed strictly subextremal
+spin, exact nonlinear simultaneous correction of both transverse
+defects, positive-neck vacuum-jet pasting and physical horizon collar
+matching. The result is the fixed-spin, sufficiently-large-final-mass
+characteristic-data subcase of Conjecture 1; it does not assert a
+single mass threshold uniform over all spin ratios.
+
 ## Why positive surface gravity is a different target
 
 Czimek's extremal argument exploits the freedom in the incoming second
