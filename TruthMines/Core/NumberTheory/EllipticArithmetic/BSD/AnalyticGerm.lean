@@ -17,6 +17,19 @@ open TruthMines.Core.NumberTheory.Arith.Thesis
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
 open scoped Classical
 
+/-- A meromorphic continuation of the actual Hasse–Weil L-series,
+before central holomorphy is imposed. -/
+def HasMeromorphicHasseWeilContinuation {K : Type*} [Field K] [NumberField K]
+    (W : WeierstrassCurve K) (L : ℂ → ℂ) : Prop :=
+  Meromorphic L ∧ ∀ z : ℂ, (3:ℝ)/2 < z.re → L z = W.LSeries z
+
+theorem hasMeromorphicHasseWeilL_iff_continuation {K : Type*} [Field K] [NumberField K]
+    (W : WeierstrassCurve K) (L : ℂ → ℂ) :
+    HasMeromorphicHasseWeilL W L ↔ HasMeromorphicHasseWeilContinuation W L ∧
+      AnalyticAt ℂ L 1 := by
+  unfold HasMeromorphicHasseWeilL HasMeromorphicHasseWeilContinuation
+  tauto
+
 /-- Agreement with the Hasse–Weil series on its convergence half-plane
 implies analyticity there, even if the continuation has a pole at one. -/
 theorem analyticAt_of_hasseWeil_agreement
@@ -49,8 +62,7 @@ theorem meromorphicOrderAt_ne_top_of_hasseWeil_agreement
   exact hmer.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
     isPreconnected_univ (mem_univ 2) (mem_univ z) (by simp [hord])
 
-/-- A finite central pole obstruction is absent exactly when the
-meromorphic order is nonnegative; normalizing the continuation at
+/-- If the meromorphic central order is nonnegative, normalizing the continuation at
 removable singularities then gives the usual BSD continuation. -/
 theorem normalizeHasseWeilContinuation
     {K : Type*} [Field K] [NumberField K]

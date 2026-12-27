@@ -19,22 +19,17 @@ variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
 private theorem trivial_localPoly
     (v : FinPlace K) : (Artin.triv qbar (GK K)).localPoly v = 1-X := by
-  unfold Artin.localPoly
-  rw [Artin.eulerWith_of_acts _ _ _ _ 1 (by
-    rw [Artin.acts_iff]
-    simp)]
-  rw [show (Artin.triv qbar (GK K)).invariants (inertiaGroup v) = ⊤ from by
-    ext x
-    rw [Artin.mem_invariants]
-    simp]
-  rw [finrank_top]
-  change ((X + C (-(1:qbar))) ^ Module.finrank qbar qbar).reverse = _
-  rw [Module.finrank_self,pow_one,Polynomial.reverse_add_C]
-  have h1 : reverse (1 : qbar[X]) = 1 := by rw [← C_1,reverse_C]
-  have hX : reverse (X : qbar[X]) = 1 := by rw [← mul_one X,reverse_X_mul,h1]
-  simp [hX,sub_eq_add_neg]
-  change (-(1 : qbar[X])) * X = -X
-  exact neg_one_mul (X : qbar[X])
+  let χ : CFT.GalChar K := 1
+  have hchar : (Artin.triv qbar (GK K)).character = χ.toArtin.character := by
+    ext g
+    simp [χ,CFT.Char.toArtin_character]
+  rw [(Artin.isMultiplicative_localPoly v).congr hchar,Artin.localPoly_char]
+  have hs : χ.Split v := by
+    intro g hg
+    change χ g = 1
+    simp [χ]
+  have hone : χ.atPrime v = 1 := hs.atPrime_eq_one
+  rw [hone,C_1,one_mul]
 
 /-- The actual multiset of relative residue degrees at all finite places
 above the specified base place, including ramified primes. -/

@@ -18,10 +18,10 @@ open scoped Classical
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
-/-- The actual meromorphic continuation, before imposing holomorphy at one. -/
-def HasMeromorphicFieldLSeries {F : IntermediateField ℚ ℂ} [NumberField F]
+/-- The shared meromorphic continuation predicate specialized to the indicated field inclusion. -/
+abbrev HasMeromorphicFieldLSeries {F : IntermediateField ℚ ℂ} [NumberField F]
     (h : K≤F) (W : WeierstrassCurve K) (M : ℂ → ℂ) : Prop :=
-  Meromorphic M ∧ ∀ z : ℂ, (3:ℝ)/2 < z.re → M z = fieldLSeries h W z
+  letI := incAlg h; HasMeromorphicHasseWeilContinuation (W.baseChange F) M
 
 theorem fieldContinuation_ne_top {F : IntermediateField ℚ ℂ} [NumberField F]
     {h : K≤F} {W : WeierstrassCurve K} {M : ℂ → ℂ}
@@ -46,7 +46,7 @@ theorem fieldLSeries_permutation_centralOrder
     (hN : ∀ j ∈ t, HasMeromorphicFieldLSeries (hG j) W (N j)) :
     (∑ i ∈ s,meromorphicOrderAt (M i) 1) =
       ∑ j ∈ t,meromorphicOrderAt (N j) 1 := by
-  obtain ⟨Q,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction_general s t F G hF hG h W
+  obtain ⟨_,_,_,Q,_,_,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction_general s t F G hF hG h W
   let A : ℂ → ℂ := ∏ i ∈ s,M i
   let B : ℂ → ℂ := ∏ j ∈ t,N j
   have hAm : Meromorphic A := fun z => MeromorphicAt.prod fun i hi => (hM i hi).1 z
@@ -73,7 +73,7 @@ theorem fieldLSeries_permutation_centralOrder
   exact ho
 
 /-- A normalized meromorphic continuation of the elliptic Hasse–Weil series
-over an intermediate field becomes holomorphic at one exactly when its actual
+over an intermediate field becomes holomorphic at one when its actual
 central order is nonnegative. This also constructs the valid normalization
 when the initially specified value at a removable singularity was wrong. -/
 theorem hasMeromorphicHasseWeilL_of_fieldOrder_nonneg
@@ -98,14 +98,6 @@ theorem coe_fieldCentralOrder {F : IntermediateField ℚ ℂ} [NumberField F]
     (hm : HasMeromorphicFieldLSeries h W M) :
     ((fieldCentralOrder hm : ℤ):WithTop ℤ) = meromorphicOrderAt M 1 :=
   WithTop.coe_untop _ _
-
-theorem fieldCentralOrder_nonneg {F : IntermediateField ℚ ℂ} [NumberField F]
-    {h : K≤F} {W : WeierstrassCurve K} {M : ℂ→ℂ}
-    (hm : HasMeromorphicFieldLSeries h W M) (ha : AnalyticAt ℂ M 1) :
-    0≤fieldCentralOrder hm := by
-  apply WithTop.coe_le_coe.mp
-  rw [coe_fieldCentralOrder hm,WithTop.coe_zero]
-  exact ha.meromorphicOrderAt_nonneg
 
 /-- Integer-order identity with arbitrary nonnegative multiplicities on
 both sides of an actual induced-character equality. The multiplicities

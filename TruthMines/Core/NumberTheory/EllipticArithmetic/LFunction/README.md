@@ -193,8 +193,9 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 Given an equality of characters of finite sums of induced trivial
 representations of actual intermediate number fields, the corresponding
 local Artin polynomials determine equal multisets of residue degrees.
-At every good place the actual elliptic Euler factors are therefore
-equal, by the isomorphism of finite residue extensions of equal degree.
+At each place where the chosen integral equation has unit discriminant,
+the actual elliptic Euler factors are therefore equal, by the isomorphism
+of finite residue extensions of equal degree.
 For arbitrary elliptic equations over number fields this gives a
 global product relation up to a finite central analytic unit, and exact
 identities of the central orders of any meromorphic continuations.
@@ -202,17 +203,19 @@ identities of the central orders of any meromorphic continuations.
 * [ArtinResidueRelation](../../Arith/Artin/ArtinResidueRelation.lean):
   residue degrees of native Artin permutation representations.
 * [ActualGaloisPermutation](../../Arith/Artin/ActualGaloisPermutation.lean):
-  exact fixed subfields, their native subgroup identities, and degrees.
+  exact fixed-subfield permutation characters through the native subgroup identities.
 * [GoodFactorByDegree](GoodFactorByDegree.lean) and
   [EllipticPermutationEuler](EllipticPermutationEuler.lean): the
   actual good reduction and local elliptic product comparison.
 * [PermutationGlobalEuler](PermutationGlobalEuler.lean) and
   [PermutationOrders](PermutationOrders.lean): global central-unit
-  correction and exact weighted central-order relations.
-* [PositivePermutationHolomorphy](PositivePermutationHolomorphy.lean):
-  construction of a base meromorphic continuation by a trivial-character
-  relation, and a sufficient central holomorphy criterion using a
-  positive regular-character relation.
+  correction (exposed as the quotient of two finite products at primes
+  dividing the discriminant of a chosen integral equation) and exact
+  weighted central-order relations.
+* [PermutationFixedFieldDescent](PermutationFixedFieldDescent.lean):
+  direct central-order relations for genuine finite Galois fixed fields,
+  and construction of the base meromorphic continuation by a
+  coefficient-one trivial-character relation using just the indicated fields.
 * [AnalyticGerm](../BSD/AnalyticGerm.lean): shared finite-order and
   normal-form continuation lemmas, valid before central holomorphy.
 

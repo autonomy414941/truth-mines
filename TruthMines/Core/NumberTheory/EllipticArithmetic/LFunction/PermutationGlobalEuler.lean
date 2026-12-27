@@ -32,7 +32,8 @@ def fieldLSeries {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
   letI := incAlg h
   (W.baseChange F).LSeries z
 
-private def fieldFiber {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
+/-- The product of the actual local Euler factors over a finite place under the specified field inclusion. -/
+def fieldFiber {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
     (W : WeierstrassCurve K) (v : FinPlace K) (z : ℂ) : ℂ :=
   letI := incAlg h
   letI : IsScalarTower ℚ K F := IsScalarTower.of_algebraMap_eq fun _ => rfl
@@ -97,9 +98,19 @@ private theorem meromorphic_unit_finset {ι : Type*} (s : Finset ι)
     exact ⟨(hf i).1.mul ih.1,fun z hz =>
       ⟨((hf i).2 z hz).1.mul (ih.2 z hz).1,mul_ne_zero ((hf i).2 z hz).2 (ih.2 z hz).2⟩⟩
 
+/-- Finite correction for two families of actual field Euler products. -/
+def permutationCorrection
+    {ι κ : Type} (s : Finset ι) (t : Finset κ)
+    (F : ι → IntermediateField ℚ ℂ) (G : κ → IntermediateField ℚ ℂ)
+    [∀ i, NumberField (F i)] [∀ j, NumberField (G j)]
+    (hF : ∀ i,K≤F i) (hG : ∀ j,K≤G j)
+    (W : WeierstrassCurve K) (S : Finset (FinPlace K)) (z : ℂ) : ℂ :=
+  (∏ v ∈ S, ∏ i ∈ s, fieldFiber (hF i) W v z) /
+    (∏ v ∈ S, ∏ j ∈ t, fieldFiber (hG j) W v z)
+
 /-- Actual global identity, including all bad factors as a central-unit
 correction; the only identity assumed is one of genuine characters. -/
-theorem fieldLSeries_permutation_correction
+private theorem fieldLSeries_permutation_correction
     {ι κ : Type} (s : Finset ι) (t : Finset κ)
     (F : ι → IntermediateField ℚ ℂ) (G : κ → IntermediateField ℚ ℂ)
     [∀ i, NumberField (F i)] [∀ j, NumberField (G j)]
@@ -108,7 +119,9 @@ theorem fieldLSeries_permutation_correction
       ∑ j ∈ t, ((Artin.triv qbar (GK (G j))).ind (hG j)).character)
     (I : WeierstrassCurve (𝓞 K)) (hΔ : I.Δ ≠ 0) :
     let W := I.baseChange K
-    ∃ Q : ℂ → ℂ, Meromorphic Q ∧
+    ∃ Q : ℂ → ℂ,
+      Q = permutationCorrection s t F G hF hG W (finitePlaceDivisors I.Δ hΔ) ∧
+      Meromorphic Q ∧
       (∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ Q z ∧ Q z ≠ 0) ∧
       ∀ z : ℂ, (3:ℝ)/2 < z.re →
       (∏ i ∈ s,fieldLSeries (hF i) W z) =
@@ -123,7 +136,7 @@ theorem fieldLSeries_permutation_correction
     meromorphic_unit_finset S a fun v => meromorphic_unit_finset s _ fun i => fieldFiber_unit (hF i) W v
   have huB : Meromorphic B ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ B z ∧ B z ≠ 0 :=
     meromorphic_unit_finset S b fun v => meromorphic_unit_finset t _ fun j => fieldFiber_unit (hG j) W v
-  refine ⟨A/B,huA.1.div huB.1,fun z hz =>
+  refine ⟨A/B,rfl,huA.1.div huB.1,fun z hz =>
     ⟨(huA.2 z hz).1.div (huB.2 z hz).1 (huB.2 z hz).2,
       div_ne_zero (huA.2 z hz).2 (huB.2 z hz).2⟩,?_⟩
   intro z hz
@@ -133,24 +146,7 @@ theorem fieldLSeries_permutation_correction
     simpa only [a,b,W,fieldFiber_eq] using hgood
   have ha := hasProd_fieldFamily s F hF W hz
   have hb := hasProd_fieldFamily t G hG W hz
-  have hprodA : HasProd (fun v => if v ∈ S then a v z else 1) (A z) := by
-    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
-      (s := S) (f := fun v => if v∈S then a v z else 1) (fun v hv => ite_eq_right hv) using 1
-    exact Finset.prod_congr rfl fun v hv => by simp [hv]
-  have hprodB : HasProd (fun v => if v ∈ S then b v z else 1) (B z) := by
-    convert hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional _)
-      (s := S) (f := fun v => if v∈S then b v z else 1) (fun v hv => ite_eq_right hv) using 1
-    exact Finset.prod_congr rfl fun v hv => by simp [hv]
-  have hi := ha.mul hprodB
-  have hj := hb.mul hprodA
-  have hprod := (hi.congr_fun (g := fun v => b v z * (if v∈S then a v z else 1)) fun v => by
-    change b v z * (if v∈S then a v z else 1) =
-      a v z * (if v∈S then b v z else 1)
-    by_cases hv : v ∈ S
-    · simp only [if_pos hv]
-      exact mul_comm _ _
-    · simp only [if_neg hv,mul_one]
-      exact (heq v hv).symm).unique hj
+  have hprod := hasProd_mul_finset_eq_of_eq_off S ha hb heq
   change (∏ i ∈ s,fieldLSeries (hF i) W z) =
     A z / B z * (∏ j ∈ t,fieldLSeries (hG j) W z)
   field_simp [(huB.2 z (by linarith)).2]
@@ -166,7 +162,11 @@ theorem fieldLSeries_permutation_correction_general
     (h : (∑ i ∈ s, ((Artin.triv qbar (GK (F i))).ind (hF i)).character) =
       ∑ j ∈ t, ((Artin.triv qbar (GK (G j))).ind (hG j)).character)
     (W : WeierstrassCurve K) [W.IsElliptic] :
-    ∃ Q : ℂ → ℂ, Meromorphic Q ∧
+    ∃ (I : WeierstrassCurve (𝓞 K)) (C : VariableChange K) (hΔ : I.Δ ≠ 0)
+      (Q : ℂ → ℂ),
+      C • W = I.baseChange K ∧
+      Q = permutationCorrection s t F G hF hG (I.baseChange K) (finitePlaceDivisors I.Δ hΔ) ∧
+      Meromorphic Q ∧
       (∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ Q z ∧ Q z ≠ 0) ∧
       ∀ z : ℂ, (3:ℝ)/2 < z.re →
       (∏ i ∈ s,fieldLSeries (hF i) W z) =
@@ -194,8 +194,8 @@ theorem fieldLSeries_permutation_correction_general
       (L:=T) (D*C) hWI
     change ((I.baseChange K).baseChange T).LSeries z = (W.baseChange T).LSeries z
     rw [← hb,LSeries_variableChange]
-  obtain ⟨Q,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction s t F G hF hG h I hΔ
-  refine ⟨Q,hQm,hQa,?_⟩
+  obtain ⟨Q,hQform,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction s t F G hF hG h I hΔ
+  refine ⟨I,D*C,hΔ,Q,hWI,hQform,hQm,hQa,?_⟩
   intro z hz
   simpa only [heq] using hQ z hz
 
