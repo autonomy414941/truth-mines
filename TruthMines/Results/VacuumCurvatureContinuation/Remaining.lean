@@ -35,19 +35,19 @@ theorem remaining_norm (c : Control g E R Λ M) (ht : -R ≤ t) (htb : t ≤ b) 
 
 theorem remaining_time (c : Control g E R Λ M) (h : Facing g E R Λ)
     (ht : -R ≤ t) (htb : t ≤ b) (hb : b ≤ 0) :
-    Λ⁻¹ * (b-t) ≤ remaining g E b t 0 := by
+    (2*Λ^2)⁻¹ * (b-t) ≤ remaining g E b t 0 := by
   let L : V →L[ℝ] ℝ := EuclideanSpace.proj 0
   have hi := tangent_int c ht htb hb
   have he : IntervalIntegrable (fun s => L (tangent g E s)) volume t b :=
     ⟨L.integrable_comp hi.1,L.integrable_comp hi.2⟩
-  have hs := intervalIntegral.integral_mono_on htb (intervalIntegrable_const (c := Λ⁻¹)) he
+  have hs := intervalIntegral.integral_mono_on htb (intervalIntegrable_const (c := (2*Λ^2)⁻¹)) he
     (fun s hs => tangent_min c.data h ⟨ht.trans hs.1,hs.2.trans hb⟩)
   rw [intervalIntegral.integral_const,smul_eq_mul,mul_comm,L.intervalIntegral_comp_comm hi] at hs
   exact hs
 
 theorem remaining_pos (c : Control g E R Λ M) (h : Facing g E R Λ)
     (ht : t ∈ Time.span R) : 0 < remaining g E 0 t 0 :=
-  lt_of_lt_of_le (mul_pos (inv_pos.mpr c.data.positive) (sub_pos.mpr ht.2))
+  lt_of_lt_of_le (mul_pos (inv_pos.mpr (clock_positive c.data.positive)) (sub_pos.mpr ht.2))
     (remaining_time c h ht.1 ht.2.le le_rfl)
 
 theorem tangent_regular (h : Data g E R Λ) :

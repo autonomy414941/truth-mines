@@ -27,7 +27,7 @@ namespace Fermi
 def jac (g : Tensor) (E : Tetrad) (F : V → V) (q : V) :=
   (localize g E (F q)).comp (fderiv ℝ F q)
 
-def slopeCost (Λ M : ℝ) := 2*costX M*(6*M*Λ)*(Λ*(1+6*M)+2)
+def slopeCost (Λ M : ℝ) := 2*costX M*(6*M*(2*Λ^2))*((2*Λ^2)*(1+6*M)+2)
 
 namespace Setup
 
@@ -78,7 +78,7 @@ theorem deviation (hd : dilation r d) (hq : q ∈ wedge (extent g E r) r) :
     (mul_nonneg c.slope_positive.le (neg_pos.mpr hq.2.1).le)
   intro i hi
   let j := fderiv ℝ (c.seed d) q i
-  have hj : ‖j‖ ≤ Λ*(1+6*M)+2 := (op_le (c.seed_norm hd hq) hi.le).trans_eq (mul_one _)
+  have hj : ‖j‖ ≤ (2*Λ^2)*(1+6*M)+2 := (op_le (c.seed_norm hd hq) hi.le).trans_eq (mul_one _)
   have he := (hf.first c.ctrl hu (right_mem_Icc.mpr zero_le_one) j).2
   rw [one_smul,sub_sub,add_comm (shot j),← linear_apply,c.diagonal d hq i] at he
   rw [sub_apply,c.jac_apply d hq hf.ok]

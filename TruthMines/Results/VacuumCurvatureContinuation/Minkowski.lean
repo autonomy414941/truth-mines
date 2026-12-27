@@ -86,16 +86,29 @@ theorem nonzero_forward (hx : mink x x ≤ 0) (hy : mink y y = -1)
     linarith
   exact ⟨hx₀,le_of_sq_le_sq (by linarith) hx₀.le⟩
 
-theorem time_directed (hl : 2 ≤ Λ) (hx : mink x x ≤ -Λ⁻¹) (hy : mink y y = -1)
-    (ht : y 0 ∈ Icc 1 Λ) (hxy : 0 < -mink x y) :
-    forward x ∧ Λ⁻¹ ≤ x 0 := by
-  have hp : 0 < Λ := by linarith
-  have hq : 0 < Λ⁻¹ := inv_pos.mpr hp
-  obtain ⟨htm,hf⟩ := nonzero_forward (hx.trans (neg_nonpos.mpr hq.le)) hy ht hxy
-  rw [mink_sq] at hx
-  refine ⟨hf,le_of_sq_le_sq ?_ htm.le⟩
-  have hh : Λ⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-  linarith [pow_two Λ⁻¹,mul_le_of_le_one_right hq.le hh,sq_nonneg ‖space x‖]
+theorem forward.paired_above (hx : forward x) (hy : mink y y = -1) (ht : y 0 ∈ Icc 1 Λ) :
+    -mink x y ≤ 2*Λ*x 0 := by
+  have hy₀ := zero_lt_one.trans_le ht.1
+  have hs : ‖space y‖ ≤ y 0 := by
+    rw [mink_sq] at hy
+    exact le_of_sq_le_sq (by linarith) hy₀.le
+  have hm := real_inner_le_norm (space x) (-space y)
+  rw [inner_neg_right,norm_neg] at hm
+  rw [mink_inner]
+  linarith [mul_le_mul (show ‖space x‖ ≤ x 0 from hx) hs (norm_nonneg _) hx.time,
+    mul_le_mul_of_nonneg_left ht.2 hx.time]
+
+theorem clock_lower (hl : 0 < Λ) (hx : mink x x ≤ 0) (hy : mink y y = -1)
+    (ht : y 0 ∈ Icc 1 Λ) (he : Λ⁻¹ ≤ -mink x y) :
+    forward x ∧ (2*Λ^2)⁻¹ ≤ x 0 := by
+  have hf := (nonzero_forward hx hy ht ((inv_pos.mpr hl).trans_le he)).2
+  have hm := he.trans (hf.paired_above hy ht)
+  refine ⟨hf,?_⟩
+  rw [inv_le_iff_one_le_mul₀ (by positivity)]
+  rw [inv_le_iff_one_le_mul₀ hl] at hm
+  linarith
+
+theorem clock_positive {a : ℝ} (ha : 0 < a) : 0 < 2*a^2 := by positivity
 
 end Radial
 

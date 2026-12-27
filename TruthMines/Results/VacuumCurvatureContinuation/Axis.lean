@@ -58,13 +58,13 @@ theorem tangent_bound (c : Control g E R Λ M) (ht : t ∈ Icc (-R) 0) :
   linarith [c.one]
 
 theorem tangent_min (h : Data g E R Λ) (b : Facing g E R Λ) (ht : t ∈ Icc (-R) 0) :
-    Λ⁻¹ ≤ tangent g E t 0 := by
+    (2*Λ^2)⁻¹ ≤ tangent g E t 0 := by
   rw [tangent]
   split_ifs with hh
-  · exact (b.vertical h (center_mem ⟨ht.1,hh⟩)).2
+  · exact (b.vertical h (center_mem ⟨ht.1,hh⟩) (by simp [center_eq])).2
   have he : timeUnit 0 = 1 := (d_at 0 0).trans (ite_eq_left rfl)
   rw [he]
-  exact inv_le_one_of_one_le₀ (by linarith [h.larg])
+  exact inv_le_one_of_one_le₀ (by nlinarith [h.larg])
 
 theorem tangent_int (c : Control g E R Λ M) (ht : -R ≤ t) (htb : t ≤ b) (hb : b ≤ 0) :
     IntervalIntegrable (tangent g E) volume t b := by

@@ -24,7 +24,7 @@ open TruthMines.Results.VacuumCurvatureContinuation.Frame
 open TruthMines.Results.VacuumCurvatureContinuation.Radial
 namespace Fermi
 
-def positionCost (Λ M : ℝ) := (1 + 2*M*(6*M))*Λ
+def positionCost (Λ M : ℝ) := (1 + 2*M*(6*M))*(2*Λ^2)
 
 theorem cone_wall {p : V} {R : ℝ} (hp : p ∈ interior (cone R)) :
     ‖space p‖ < -p 0 := by
@@ -66,7 +66,7 @@ theorem patch_size (hd : dilation r d) (hq : q ∈ wedge (extent g E r) r) :
   rw [patch,Function.comp_apply,Family.radial_eq hf.ok]
   refine (norm_le_norm_sub_add _ (center (c.grounds q))).trans ?_
   rw [hh]
-  have hc : -c.grounds q ≤ Λ*(-q 0) := c.elapsed (stamp hq)
+  have hc : -c.grounds q ≤ (2*Λ^2)*(-q 0) := c.elapsed (stamp hq)
   change ‖f.pos (1,c.seed d q) - center (c.grounds q)‖ + _ ≤ _
   unfold positionCost
   linarith [mul_le_mul_of_nonneg_left hc (show 0 ≤ 2*M*(6*M) by positivity)]

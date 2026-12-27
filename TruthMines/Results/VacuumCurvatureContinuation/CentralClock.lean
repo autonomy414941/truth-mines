@@ -50,7 +50,7 @@ theorem clock_rate (c : Control g E R Λ M) (ht : t ∈ Ioo (-R) 0) :
 
 theorem clock_deriv_pos (c : Control g E R Λ M) (l : Facing g E R Λ) (ht : t ∈ Ioo (-R) 0) :
     0 < tangent g E t 0 :=
-  (inv_pos.mpr c.data.positive).trans_le (tangent_min c.data l ⟨ht.1.le,ht.2.le⟩)
+  (inv_pos.mpr (clock_positive c.data.positive)).trans_le (tangent_min c.data l ⟨ht.1.le,ht.2.le⟩)
 
 theorem clock_closed (c : Control g E R Λ M) (hr : 0 < r) (hh : r ≤ R) :
     ContinuousOn (clock g E) (Icc (-r) 0) := by

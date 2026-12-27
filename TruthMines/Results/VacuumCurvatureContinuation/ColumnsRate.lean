@@ -44,7 +44,7 @@ theorem spatial_bound (d : ℝ) (hd : dilation r d) :
   obtain ⟨A,ha,hA⟩ := mixed c.ctrl
   have hm := c.ctrl.positive
   have hl := c.ctrl.data.positive
-  refine ⟨1 + ‖d • vec‖ * (A * (Λ*(1+6*M)+2)),by positivity,?_⟩
+  refine ⟨1 + ‖d • vec‖ * (A * ((2*Λ^2)*(1+6*M)+2)),by positivity,?_⟩
   intro q hq i hi hi0
   obtain ⟨_,hu,f,hf⟩ := c.seeds hd hq
   let z := fun u => f.X (label i) ((1:ℝ),u)

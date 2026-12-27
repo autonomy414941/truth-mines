@@ -50,12 +50,12 @@ theorem clock_speed (hq : q ∈ cone R) (hm : q ∈ common W B)
   exact ht.le
 
 omit W in
-theorem vertical_causal (hl : 0 < Λ) (hc : clearance (dev.pullbackMetric Φ) R Λ)
-    (hq : q ∈ cone R) : causal (dev.pullbackMetric Φ) q timeUnit := by
+theorem vertical_causal (hc : clearance (dev.pullbackMetric Φ) R Λ)
+    (hq : q ∈ cone R) (he : space q = 0) : causal (dev.pullbackMetric Φ) q timeUnit := by
   refine ⟨by change (0:ℝ) < 1; norm_num,?_⟩
   change formAt (dev.pullbackMetric Φ q) (d 0) (d 0) ≤ 0
   rw [Model.entry]
-  exact (hc.1 q hq).trans (neg_nonpos.mpr (inv_pos.mpr hl).le)
+  exact hc.1 q hq he
 
 theorem local_limit {x : X} (hr : 0 < R) (hx : Tendsto (Φ ∘ center) (𝓝[<] 0) (𝓝 x))
     (he : x ∈ B.e.source) (hb : B.x₀ = B.e x) :

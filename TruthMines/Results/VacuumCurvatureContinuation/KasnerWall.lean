@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.KasnerMetric
+public import TruthMines.Results.VacuumCurvatureContinuation.Probe
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -61,12 +62,13 @@ theorem speed (p : V) (hp : p ∈ cone 1) (v : V) (hv : 0 < v 0)
     _ ≤ _ := by linarith [mul_le_mul_of_nonneg_right (fastest p hp) hv.le]
 
 theorem clear : clearance gK 1 32 := by
-  refine ⟨fun p hp => ?_,fun p hp _ => speed p hp⟩
-  simp only [gK,diagonalTimeMetric4,Matrix.diagonal_apply_eq,↓reduceIte]
-  have h : 1/5 ≤ scale 0 (p 0) := by
-    change 1/5 ≤ 1/10 * Real.exp (3*(1/2+1/30*p 0))
-    linarith [hp.1,Real.add_one_le_exp (3*(1/2+1/30*p 0))]
-  nlinarith
+  refine ⟨fun p _ _ => ?_,fun p hp _ v hv hc => ?_⟩
+  · simp only [gK,diagonalTimeMetric4,Matrix.diagonal_apply_eq,↓reduceIte]
+    exact neg_nonpos.mpr (sq_nonneg _)
+  have he := Radial.probe_test (space p) (-space v)
+  rw [inner_neg_right,norm_neg] at he
+  unfold Radial.probe at he
+  linarith [speed p hp v hv hc]
 
 end Kasner
 

@@ -68,15 +68,16 @@ theorem facing {X : Type*} [TopologicalSpace X] {dev : VacuumDevelopment4 X} {Φ
   have he := local_mink h.toData hp v (vec (normal (g p)))
   exact (congrArg Neg.neg he).trans (Energy.normal_flux W hp (flat v))
 
-theorem Facing.vertical (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone R) :
-    forward (localize g E p timeUnit) ∧ Λ⁻¹ ≤ localize g E p timeUnit 0 := by
-  apply time_directed h.larg _ (b.unit _ hp) (b.time _ hp)
+theorem Facing.vertical (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone R)
+    (h0 : space p = 0) :
+    forward (localize g E p timeUnit) ∧ (2*Λ^2)⁻¹ ≤ localize g E p timeUnit 0 := by
+  apply clock_lower h.positive _ (b.unit _ hp) (b.time _ hp)
   · rw [b.reading _ hp,show timeUnit 0 = 1 from d_at 0 0 |>.trans (ite_eq_left rfl),mul_one]
-    exact (inv_pos.mpr h.positive).trans_le (b.bounds p hp).1
+    exact (b.bounds p hp).1
   rw [local_mink h hp]
   change Frame.inner g p (flat (d 0)) (flat (d 0)) ≤ _
   rw [flat_d]
-  simpa [Frame.inner,Matrix.mulVec,dotProduct] using b.clear.1 p hp
+  simpa [Frame.inner,Matrix.mulVec,dotProduct] using b.clear.1 p hp h0
 
 end Radial
 

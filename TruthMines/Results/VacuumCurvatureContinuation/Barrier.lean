@@ -46,8 +46,9 @@ theorem barrier {a : ℝ} (ha : t < a) (hr : -R < F t 0)
   have hf := (hasDerivAt_iff_tendsto_slope_left_right.mp hd).2
   have h0 : Tendsto (fun u => slope F t u 0) (𝓝[>] t) (𝓝 (y 0)) :=
     (EuclideanSpace.proj 0).continuous.continuousAt.tendsto.comp hf
-  have hs : Tendsto (fun u => ‖space (slope F t u)‖) (𝓝[>] t) (𝓝 ‖space y‖) :=
-    (spatialMap.continuous.continuousAt.tendsto.comp hf).norm
+  have hs : Tendsto (fun u => inner ℝ (probe (space (F t))) (space (slope F t u)))
+      (𝓝[>] t) (𝓝 (inner ℝ (probe (space (F t))) (space y))) :=
+    tendsto_const_nhds.inner (𝕜 := ℝ) (spatialMap.continuous.continuousAt.tendsto.comp hf)
   have ht : ∀ᶠ u in 𝓝[>] t, t < u ∧ u < a :=
     Ioo_mem_nhdsGT ha
   refine ⟨hr,?_,lt_of_le_of_ne (hh t (left_mem_Icc.mpr ha.le)).1.2.2 ?_⟩
@@ -57,14 +58,13 @@ theorem barrier {a : ℝ} (ha : t < a) (hr : -R < F t 0)
     exact (sub_pos.mp (pos_of_mul_pos_right hu (inv_pos.mpr
       (sub_pos.mpr htu)).le)).trans_le (hh u ⟨htu.le,hua.le⟩).2
   intro hw
-  obtain ⟨u,⟨htu,hua⟩,hu⟩ := (ht.and (hs.eventually_lt h0 (hy.2 hw))).exists
-  rw [slope_def_module,← spatialMap_apply,map_smul,map_sub,norm_smul,
-    Real.norm_eq_abs,abs_of_pos (inv_pos.mpr (sub_pos.mpr htu)),
-    spatialMap_apply,spatialMap_apply] at hu
-  change _ < (u-t)⁻¹ * (F u 0 - F t 0) at hu
-  have hm := lt_of_mul_lt_mul_left hu (inv_pos.mpr (sub_pos.mpr htu)).le
-  rw [norm_sub_rev] at hm
-  linarith [norm_sub_norm_le (space (F t)) (space (F u)),(hh u ⟨htu.le,hua.le⟩).1.2.2]
+  obtain ⟨u,⟨htu,hua⟩,hu⟩ := (ht.and ((h0.add hs).eventually (lt_mem_nhds (hy.2 hw)))).exists
+  rw [slope_def_module,← spatialMap_apply ((u-t)⁻¹ • (F u - F t)),map_smul,map_sub,spatialMap_apply,
+    spatialMap_apply,real_inner_smul_right,inner_sub_right,probe_value] at hu
+  change 0 < (u-t)⁻¹ * (F u 0 - F t 0) + (u-t)⁻¹ * _ at hu
+  rw [← mul_add] at hu
+  have hm := pos_of_mul_pos_right hu (inv_pos.mpr (sub_pos.mpr htu)).le
+  linarith [probe_test (space (F t)) (space (F u)),(hh u ⟨htu.le,hua.le⟩).1.2.2]
 
 end Radial
 

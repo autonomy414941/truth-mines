@@ -32,13 +32,14 @@ structure Transport (g : Tensor) (E : Tetrad) (R Λ : ℝ) where
       ∑ j, Coordinate.christoffel dx g p i 0 j * E p a j = 0
   boost : ∀ p ∈ cone R, -dotProduct (E p 0) ((g p).mulVec (normal (g p))) ∈ Icc 1 Λ
 
-/-- The time lines are uniformly timelike. Coordinate light speeds
-stay strictly below the inward speed of the wall. -/
+/-- The central time line is causal. The differential of `t + |x|`
+has a uniform positive lower bound on forward causal velocities
+normalized by `dt = 1`, on the lateral wall. -/
 def clearance (g : Tensor) (R Λ : ℝ) :=
-  (∀ p ∈ cone R, g p 0 0 ≤ -Λ⁻¹) ∧
+  (∀ p ∈ cone R, space p = 0 → g p 0 0 ≤ 0) ∧
     ∀ p ∈ cone R, ‖space p‖ = -p 0 →
       ∀ v : V, 0 < v 0 → dotProduct (fun i => v i) ((g p).mulVec (fun i => v i)) ≤ 0 →
-        ‖space v‖ ≤ (1 - Λ⁻¹) * v 0
+        Λ⁻¹ * v 0 ≤ v 0 + inner ℝ (‖space p‖⁻¹ • space p) (space v)
 
 /-- Contract every covariant slot of a pair of arrays with H. -/
 def pair (H : Idx → Idx → ℝ) :

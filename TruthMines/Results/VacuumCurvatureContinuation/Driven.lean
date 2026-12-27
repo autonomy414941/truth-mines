@@ -74,7 +74,7 @@ theorem velocity_inward (a : Small R Λ M r) (c : Control g E R Λ M) (l : Facin
   obtain ⟨w,hw,hvw⟩ := shrink_direction a.pos hv
   have hh := a.span ht htb hb
   have he : tangent g E t = localize g E (center t) timeUnit := ite_eq_left hh.2
-  have hl := l.vertical c.data (center_mem ⟨hh.1.le,hh.2⟩)
+  have hl := l.vertical c.data (center_mem ⟨hh.1.le,hh.2⟩) (by simp [center_eq])
   rw [← he] at hl
   exact l.inward c.data (h.inCone s hs) (straight_forward hl.1 hw hs)
     (by rw [straight_time]; exact hl.2) (velocity_near a c ht htb hb hv hs h hvw)

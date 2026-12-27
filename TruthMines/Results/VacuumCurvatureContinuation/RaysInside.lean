@@ -56,7 +56,7 @@ theorem retarget (c : Control g E R Λ M) (h : Facing g E R Λ)
   obtain ⟨b,hb,hq⟩ := ((show ∀ᶠ b in 𝓝[<] (0:ℝ), b ∈ Ioo t 0 from Ioo_mem_nhdsLT ht.2).and
     (hy.norm.eventually (gt_mem_nhds he))).exists
   have hk : 0 < remaining g E b t 0 :=
-    lt_of_lt_of_le (mul_pos (inv_pos.mpr c.data.positive) (sub_pos.mpr hb.1))
+    lt_of_lt_of_le (mul_pos (inv_pos.mpr (clock_positive c.data.positive)) (sub_pos.mpr hb.1))
       (remaining_time c h ht.1 hb.1.le hb.2.le)
   exact ⟨b,hb,aim x (remaining g E b t),hq.le,by rw [launch_eq,aim_track x hk.ne']⟩
 

@@ -73,15 +73,15 @@ theorem seed_spatial (d : ℝ) (hq : q ∈ wedge (extent g E r) r)
   rw [seed_rate c d hq,hi,zero_smul,zero_add,hh]
 
 theorem seed_norm (hd : dilation r d) (hq : q ∈ wedge (extent g E r) r) :
-    ‖fderiv ℝ (c.seed d) q‖ ≤ Λ*(1+6*M)+2 := by
+    ‖fderiv ℝ (c.seed d) q‖ ≤ (2*Λ^2)*(1+6*M)+2 := by
   have ht := c.back_mem (stamp hq)
   have hv := dir_le c.ctrl ⟨ht.1.le,ht.2⟩ (v := 0) (by simp)
   have hl := c.ctrl.data.positive
   have hm := c.ctrl.positive
   have he := c.factor (stamp hq)
-  have hh : ‖driftVector (c.speedAxis q)‖ ≤ Λ*(1+6*M) := by
+  have hh : ‖driftVector (c.speedAxis q)‖ ≤ (2*Λ^2)*(1+6*M) := by
     rw [driftVector,speedAxis,grounds,norm_smul,Real.norm_eq_abs,abs_of_pos he.1]
-    exact mul_le_mul he.2 hv (norm_nonneg _) hl.le
+    exact mul_le_mul he.2 hv (norm_nonneg _) (clock_positive hl).le
   apply ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity)
   intro i hi
   rw [seed_rate c d hq]

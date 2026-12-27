@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Facing
+public import TruthMines.Results.VacuumCurvatureContinuation.Probe
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -23,7 +24,7 @@ open Average
 open TruthMines.Results.VacuumCurvatureContinuation.Frame
 namespace Radial
 
-def buffer (Λ : ℝ) := ((2*Λ)⁻¹ * Λ⁻¹) * Λ⁻¹
+def buffer (Λ : ℝ) := ((2*Λ)⁻¹ * (2*Λ^2)⁻¹) * Λ⁻¹
 def gap (Λ : ℝ) := buffer Λ * Λ⁻¹
 
 variable {g : Tensor} {E : Tetrad} {R Λ M : ℝ} {p x y : V}
@@ -33,7 +34,7 @@ theorem gap_pos (h : 0 < Λ) : 0 < gap Λ := by
   positivity
 
 theorem Facing.light (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone R)
-    (hx : forward x) (ht : Λ⁻¹ ≤ x 0) :
+    (hx : forward x) (ht : (2*Λ^2)⁻¹ ≤ x 0) :
     buffer Λ ≤ realize E p x 0 := by
   have hl := h.positive
   have he := hx.pair (b.unit _ hp) (b.time _ hp)
@@ -47,22 +48,22 @@ theorem Facing.light (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone 
   exact h1.trans (mul_le_mul_of_nonneg_right (b.bounds p hp).2 h3.le)
 
 theorem Facing.wall (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone R)
-    (hx : forward x) (ht : Λ⁻¹ ≤ x 0) (hw : ‖space p‖ = -p 0) :
-    gap Λ ≤ realize E p x 0 - ‖space (realize E p x)‖ := by
+    (hx : forward x) (ht : (2*Λ^2)⁻¹ ≤ x 0) (hw : ‖space p‖ = -p 0) :
+    gap Λ ≤ realize E p x 0 + inner ℝ (probe (space p)) (space (realize E p x)) := by
   have hl := h.positive
   have hc : Frame.inner g p (flat (realize E p x)) (flat (realize E p x)) ≤ 0 := by
     rw [← local_mink h hp,local_realize h hp]
     exact hx.nonpos
   have hy := b.light h hp hx ht
   have hf := b.clear.2 _ hp hw _ (lt_of_lt_of_le (by unfold buffer; positivity) hy) hc
-  unfold gap
-  linarith [mul_le_mul_of_nonneg_right hy (inv_pos.mpr hl).le]
+  exact (mul_le_mul_of_nonneg_right hy (inv_pos.mpr hl).le).trans
+    ((mul_comm _ _).le.trans hf)
 
 def inward (p y : V) :=
-  0 < y 0 ∧ (‖space p‖ = -p 0 → ‖space y‖ < y 0)
+  0 < y 0 ∧ (‖space p‖ = -p 0 → 0 < y 0 + inner ℝ (probe (space p)) (space y))
 
 theorem Facing.inward (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone R)
-    (hx : forward x) (ht : Λ⁻¹ ≤ x 0) (he : ‖y - realize E p x‖ ≤ gap Λ / 4) :
+    (hx : forward x) (ht : (2*Λ^2)⁻¹ ≤ x 0) (he : ‖y - realize E p x‖ ≤ gap Λ / 4) :
     Radial.inward p y := by
   have hl := h.positive
   have hd := (time_le _).trans he
@@ -76,7 +77,10 @@ theorem Facing.inward (b : Facing g E R Λ) (h : Data g E R Λ) (hp : p ∈ cone
   intro hw
   have hs := (space_le _).trans he
   rw [← spatialMap_apply,map_sub,spatialMap_apply,spatialMap_apply] at hs
-  linarith [(norm_sub_norm_le _ _).trans hs,(abs_le.mp hd).1,b.wall h hp hx ht hw]
+  have hk := (probe_test (space p) (space (realize E p x) - space y)).trans
+    ((norm_sub_rev _ _).le.trans hs)
+  rw [inner_sub_right] at hk
+  linarith [(abs_le.mp hd).1,b.wall h hp hx ht hw]
 
 end Radial
 

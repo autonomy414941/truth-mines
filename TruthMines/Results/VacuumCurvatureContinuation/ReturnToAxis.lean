@@ -42,7 +42,7 @@ theorem tail_forward (ht : t ∈ Time.span R) : forward (remaining g E 0 t) := b
   change forward (tangent g E s)
   rw [tangent]
   split_ifs with hh
-  · exact (c.facing.vertical c.ctrl.data (center_mem ⟨ht.1.trans hs.1.le,hh⟩)).1
+  · exact (c.facing.vertical c.ctrl.data (center_mem ⟨ht.1.trans hs.1.le,hh⟩) (by simp [center_eq])).1
   have hh : timeUnit = event 1 0 := by rw [event_sum,map_zero,one_smul,add_zero]
   simp [hh,forward]
 

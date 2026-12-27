@@ -70,17 +70,17 @@ theorem back_rate (hs : s ∈ Ioo (clock g E (-r)) 0) :
     (clock_deriv_pos c.ctrl c.facing (c.back_mem hs)).ne' (clock_rate c.ctrl (c.back_mem hs))
 
 theorem elapsed (hs : s ∈ Ioo (clock g E (-r)) 0) :
-    -(c.back s) ≤ Λ*(-s) := by
+    -(c.back s) ≤ (2*Λ^2)*(-s) := by
   have ht := c.back_mem hs
   have hh := remaining_time c.ctrl c.facing ht.1.le ht.2.le le_rfl
-  rwa [zero_sub,c.recover hs,inv_mul_le_iff₀ c.ctrl.data.positive] at hh
+  rwa [zero_sub,c.recover hs,inv_mul_le_iff₀ (clock_positive c.ctrl.data.positive)] at hh
 
 theorem factor (hs : s ∈ Ioo (clock g E (-r)) 0) :
-    (tangent g E (c.back s) 0)⁻¹ ∈ Ioc (0:ℝ) Λ := by
+    (tangent g E (c.back s) 0)⁻¹ ∈ Ioc (0:ℝ) (2*Λ^2) := by
   have ht := c.back_mem hs
   have he := tangent_min c.ctrl.data c.facing ⟨ht.1.le,ht.2.le⟩
   exact ⟨inv_pos.mpr (clock_deriv_pos c.ctrl c.facing ht),
-    (inv_anti₀ (inv_pos.mpr c.ctrl.data.positive) he).trans_eq (inv_inv _)⟩
+    (inv_anti₀ (inv_pos.mpr (clock_positive c.ctrl.data.positive)) he).trans_eq (inv_inv _)⟩
 
 end Setup
 
