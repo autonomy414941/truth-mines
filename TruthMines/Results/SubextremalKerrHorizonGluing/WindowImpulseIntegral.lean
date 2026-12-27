@@ -40,14 +40,16 @@ variable {a b : Pt2→ℝ} (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ 
 
 include ha hb
 
-theorem impulse_integral (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0)
+theorem impulse_integral_full (f g : Waveform)
     (o : ℝ) (p : Pt2) (i : Fin 4) (hi : i=2 ∨ i=3) (α β : ℝ) :
     let ρ := mixedPulse f g a b o
     let u := Waveform.mix f g (a p) (b p)
     let vx := Waveform.mix f g (pderivX a p) (pderivX b p)
     let vy := Waveform.mix f g (pderivY a p) (pderivY b p)
     (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=
-      Real.exp o*Waveform.flux u (if i=2 then vx else vy) := by
+      Real.exp o*(Waveform.flux u (if i=2 then vx else vy)+
+        α/2*(vx.L (-1)+pderivX roundAreaWeight2 p/roundAreaWeight2 p*u.L (-1))+
+        β/2*(vy.L (-1)+pderivY roundAreaWeight2 p/roundAreaWeight2 p*u.L (-1))) := by
   let ρ := mixedPulse f g a b o
   let u := Waveform.mix f g (a p) (b p)
   let vx := Waveform.mix f g (pderivX a p) (pderivX b p)
@@ -93,11 +95,22 @@ theorem impulse_integral (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0)
       rw [hy,hdY]
       simp [windowPoint,X,Y]
       ring
-  change (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=Real.exp o*Waveform.flux u v
+  change (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=Real.exp o*(Waveform.flux u v+α/2*(vx.L (-1)+X*u.L (-1))+β/2*(vy.L (-1)+Y*u.L (-1)))
   simp_rw [he]
-  rw [intervalIntegral.integral_const_mul,Waveform.impulse_moment
-    (Waveform.mix_zero_moment hf hg _ _) (Waveform.mix_zero_moment hf hg _ _)
-    (Waveform.mix_zero_moment hf hg _ _)]
+  rw [intervalIntegral.integral_const_mul,Waveform.impulse_moment_full]
+
+theorem impulse_integral (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0)
+    (o : ℝ) (p : Pt2) (i : Fin 4) (hi : i=2 ∨ i=3) (α β : ℝ) :
+    let ρ := mixedPulse f g a b o
+    let u := Waveform.mix f g (a p) (b p)
+    let vx := Waveform.mix f g (pderivX a p) (pderivX b p)
+    let vy := Waveform.mix f g (pderivY a p) (pderivY b p)
+    (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=
+      Real.exp o*Waveform.flux u (if i=2 then vx else vy) := by
+  dsimp only
+  rw [impulse_integral_full ha hb f g o p i hi α β]
+  rw [Waveform.mix_zero_moment hf hg,Waveform.mix_zero_moment hf hg,Waveform.mix_zero_moment hf hg]
+  ring
 
 theorem gradient_integral_x (E : Polarization) (Ω : Vec4→ℝ)
     (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0) (o : ℝ) (p : Pt2)

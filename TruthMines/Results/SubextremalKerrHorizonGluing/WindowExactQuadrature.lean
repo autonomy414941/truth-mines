@@ -69,13 +69,12 @@ theorem quadrature_flux_delta (f : Waveform) (a b u v : ℝ) :
 lemma mix_zero_moment {f g : Waveform} (hf : f.L (-1)=0) (hg : g.L (-1)=0) (a b : ℝ) :
     (mix f g a b).L (-1)=0 := by rw [mix_L,hf,hg,mul_zero,mul_zero,add_zero]
 
-/-- The weighted impulse's linear divergence part cancels exactly;
-the remaining mixed product is the full nonlinear flux. -/
-theorem impulse_moment {u v vx vy : Waveform} (hu : u.L (-1)=0)
-    (hx : vx.L (-1)=0) (hy : vy.L (-1)=0) (a b X Y : ℝ) :
+/-- The full exact weighted impulse, including its nonzero linear divergence moment. -/
+theorem impulse_moment_full {u v vx vy : Waveform} (a b X Y : ℝ) :
     (∫ t in (-(1/4):ℝ)..1/4,Real.exp t/2*
       (u.diff t*(v t+2*v.diff t)-a*(vx.diff t+X*u.diff t)-
-        b*(vy.diff t+Y*u.diff t)))=flux u v := by
+        b*(vy.diff t+Y*u.diff t)))=flux u v+
+      a/2*(vx.L (-1)+X*u.L (-1))+b/2*(vy.L (-1)+Y*u.L (-1)) := by
   let w := (((u.diff.prod v).scale (1/2)).add (u.diff.prod v.diff)).add
     (((vx.diff.add (u.diff.scale X)).scale (-a/2)).add
       ((vy.diff.add (u.diff.scale Y)).scale (-b/2)))
@@ -85,15 +84,22 @@ theorem impulse_moment {u v vx vy : Waveform} (hu : u.L (-1)=0)
     simp [w,prod,scale,add]
     ring
   simp_rw [he]
-  change w.L (-1)=flux u v
+  change w.L (-1)=flux u v+a/2*(vx.L (-1)+X*u.L (-1))+b/2*(vy.L (-1)+Y*u.L (-1))
   have hu' := L_diff u (-1)
   have hx' := L_diff vx (-1)
   have hy' := L_diff vy (-1)
-  rw [hu,mul_zero] at hu'
-  rw [hx,mul_zero] at hx'
-  rw [hy,mul_zero] at hy'
-  simp only [w,L_add,L_scale,hu',hx',hy',mul_zero,add_zero]
+  simp only [w,L_add,L_scale,hu',hx',hy']
   unfold flux pair
+  ring
+
+/-- The weighted impulse's linear divergence part cancels exactly;
+the remaining mixed product is the full nonlinear flux. -/
+theorem impulse_moment {u v vx vy : Waveform} (hu : u.L (-1)=0)
+    (hx : vx.L (-1)=0) (hy : vy.L (-1)=0) (a b X Y : ℝ) :
+    (∫ t in (-(1/4):ℝ)..1/4,Real.exp t/2*
+      (u.diff t*(v t+2*v.diff t)-a*(vx.diff t+X*u.diff t)-
+        b*(vy.diff t+Y*u.diff t)))=flux u v := by
+  rw [impulse_moment_full,hu,hx,hy]
   ring
 
 end TruthMines.SubextremalKerrHorizonGluing.Pulse.Waveform
