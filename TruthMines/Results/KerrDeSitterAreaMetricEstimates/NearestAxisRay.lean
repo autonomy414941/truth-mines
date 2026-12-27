@@ -156,9 +156,11 @@ theorem reverse_nearest_geodesic {μ L:ℝ}{F:Fields}{γ:ℝ→Plane}
       unfold directional q;rw [map_neg]
     rw [H]
     simp only [neg_smul,smul_neg,neg_neg,Prod.fst_neg,Prod.snd_neg,neg_sq]
-    congr 1 <;> ring
+    ext <;> simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,Prod.fst_neg,Prod.snd_neg,smul_eq_mul,q] <;> ring
   refine ⟨qs,u,?_⟩
   rw [dQ t,B,show deriv q=fun s=>-deriv γ (L-s) from funext dQ]
+  change HasDerivAt (fun s:ℝ=> -deriv γ (L-s))
+    (- -conformalAcceleration μ F.k (γ (L-t)) (deriv γ (L-t))) t at A
   simpa only [neg_neg] using A
 
 theorem native_nearest_axis_ray {μ:ℝ}(hm:0<μ){F:Fields}{v a:Plane→ℝ}

@@ -54,7 +54,7 @@ theorem rod_distance_symmetric (μ:ℝ)(F:Fields)(p q:Plane):
     finiteAreaDistance μ F Dπ p q=finiteAreaDistance μ F Dπ q p:=by
   unfold finiteAreaDistance;rw [areaDistance_symm]
 
-private theorem axis_collapse {μ:ℝ}{F:Fields}{p q:Plane}{y:ℝ}
+theorem axis_collapse {μ:ℝ}{F:Fields}{p q:Plane}{y:ℝ}
     (hp:p∈Dπ)(hq:q∈Dπ)(py:p.2=y)(qy:q.2=y)
     (vanish:∀z∈Dπ,z.2=y→F.axial z=0):
     finiteAreaDistance μ F Dπ p q=0:=by

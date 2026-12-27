@@ -35,16 +35,16 @@ theorem transverseFactor_smooth (n:ℕ) {G:Plane→ℝ} (hG:ContDiff ℝ ∞ G) 
 
 /-- Integrating the true derivative of a scalar along the vertical
 coordinate gives exact division by y^(n+1), including at y=0. -/
-theorem transverse_factor_identity (n:ℕ) {f G:Plane→ℝ}
-    (hf:ContDiff ℝ 1 f) (hG:Continuous G)
-    (equation:∀q:Plane,orbitD 1 f q=q.2^n*G q) (q:Plane) :
+theorem transverse_factor_identity_along (n:ℕ) {f G:Plane→ℝ}
+    (hf:ContDiff ℝ 1 f) (hG:Continuous G) (q:Plane)
+    (equation:∀t∈Icc (0:ℝ) 1,orbitD 1 f (q.1,t*q.2)=(t*q.2)^n*G (q.1,t*q.2)):
     f q-f (q.1,0)=q.2^(n+1)*transverseFactor n G q := by
   let γ:=fun t:ℝ=>(q.1,t*q.2)
   let u:=fun t:ℝ=>f (γ t)
   have dγ(t:ℝ):HasDerivAt γ (0,q.2) t := by
     have H:HasDerivAt (fun t:ℝ=>t*q.2) q.2 t:=by simpa using (hasDerivAt_id t).mul_const q.2
     exact HasDerivAt.prodMk (hasDerivAt_const t q.1) H
-  have du(t:ℝ):HasDerivAt u (q.2^(n+1)*(t^n*G (γ t))) t := by
+  have du(t:ℝ)(ht:t∈Icc (0:ℝ) 1):HasDerivAt u (q.2^(n+1)*(t^n*G (γ t))) t := by
     have H:=((hf.differentiable (by norm_num) (γ t)).hasFDerivAt.comp_hasDerivAt t (dγ t))
     change HasDerivAt u _ t at H
     convert H using 1
@@ -52,16 +52,23 @@ theorem transverse_factor_identity (n:ℕ) {f G:Plane→ℝ}
     rw [v]
     rw [map_smul]
     change _=q.2*orbitD 1 f (γ t)
-    rw [equation,mul_pow]
+    change _=q.2*orbitD 1 f (q.1,t*q.2)
+    rw [equation t ht,mul_pow]
     simp only [γ]
     ring
   have cont:Continuous (fun t:ℝ=>q.2^(n+1)*(t^n*G (γ t))) :=
     continuous_const.mul ((continuous_id.pow n).mul (hG.comp (continuous_const.prodMk (continuous_id.mul continuous_const))))
   have I:=intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _=>du t) (cont.intervalIntegrable (μ:=volume) 0 1)
+    (fun t ht=>du t (by simpa only [uIcc_of_le zero_le_one] using ht)) (cont.intervalIntegrable (μ:=volume) 0 1)
   rw [intervalIntegral.integral_const_mul] at I
   change q.2^(n+1)*transverseFactor n G q=u 1-u 0 at I
   simpa [u,γ] using I.symm
+
+theorem transverse_factor_identity (n:ℕ) {f G:Plane→ℝ}
+    (hf:ContDiff ℝ 1 f) (hG:Continuous G)
+    (equation:∀q:Plane,orbitD 1 f q=q.2^n*G q) (q:Plane) :
+    f q-f (q.1,0)=q.2^(n+1)*transverseFactor n G q :=
+  transverse_factor_identity_along n hf hG q (fun t _=>equation (q.1,t*q.2))
 
 theorem transverseFactor_value_zero (n:ℕ) (G:Plane→ℝ) (x:ℝ):
     transverseFactor n G (x,0)=G (x,0)/(n+1) := by

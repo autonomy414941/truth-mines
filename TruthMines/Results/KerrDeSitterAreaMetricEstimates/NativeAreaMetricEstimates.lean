@@ -48,7 +48,7 @@ theorem native_all_j_area_metric_estimates {g:PseudoRiemannianMetric I₀ X}
   have Vs:ContDiff ℝ ∞ F.axial:=by rw [funext V];exact (Real.contDiff_sin.comp contDiff_snd).mul vs
   have Us:ContDiff ℝ ∞ F.lapse:=by rw [funext U];exact (Real.contDiff_sin.comp contDiff_fst).mul us
   have As:ContDiff ℝ ∞ F.conformal:=by rw [A];exact as
-  have hF:Continuous (completionDensity F):=Vs.continuous.mul As.continuous.exp
+  have hF:Continuous (completionDensity F):=Vs.continuous.mul (Real.continuous_exp.comp As.continuous)
   have hk:ContDiffOn ℝ ∞ F.k Ωπ:=As.contDiffOn.add
     (Vs.contDiffOn.log (fun z hz=>(S.positive z hz).2.ne'))
   have hρ:ContDiff ℝ ∞ (orbitRadius F):=Us.mul Vs
