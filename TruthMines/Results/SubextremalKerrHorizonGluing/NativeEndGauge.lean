@@ -86,7 +86,7 @@ theorem endHistory_incoming {x : State X s} (h : TerminalFit b hb (E.nativeHisto
   let τ:=Real.exp (unitKerrKappa b*(1/4))
   let n:=endNormal b
   have hp : normSq2 p<4:=by simpa [p,angle,normSq2] using hz
-  have hw : terminal p=w:=by ext i;fin_cases i<;>simp [terminal,p,angle,w,f,generatorChange,hz0,hz1]<;>norm_num
+  have hw : terminal p=w:=by ext i;fin_cases i<;>simp [terminal,p,angle,w,f,generatorChange,hz0,hz1]; norm_num
   have hZ : slicePt4 p=z:=by ext i;fin_cases i<;>simp [slicePt4,p,angle,hz0,hz1]
   have hW : boost (unitKerrKappa b) (1/4) (slicePt4 p)=w:=(right_cut _ _).trans hw
   have hS:=unitKerr_shift_cut_full b hb c hp (t:=1/4) (by norm_num)
@@ -134,6 +134,6 @@ theorem endHistory_incoming {x : State X s} (h : TerminalFit b hb (E.nativeHisto
   have hτne : τ≠0 := (Real.exp_pos _).ne'
   have hn' : n=1/τ := (eq_div_iff hτne).mpr hn
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> try trivial
-  all_goals rw [hn'] <;> field_simp [hτne] <;> ring
+  all_goals rw [hn']; field_simp [hτne]
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction.EntranceSetup

@@ -60,7 +60,7 @@ theorem impulse_integral_full (f g : Waveform)
   have hv (t : ℝ) : pderiv4 1 ρ (windowPoint o t p)=u.diff t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_time f g ha hb,
       Waveform.mix_diff]
-    simp [mixedPulse,windowPoint,u]
+    simp [mixedPulse,windowPoint]
   have hx (t : ℝ) : pderiv4 2 ρ (windowPoint o t p)=vx t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_angle f g ha hb _ _ 2 (by decide),
       show pderiv4 2 (liftPt2_4 a)=liftPt2_4 (pderivX a) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (ha.differentiable (by norm_num)) z).1,show pderiv4 2 (liftPt2_4 b)=liftPt2_4 (pderivX b) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (hb.differentiable (by norm_num)) z).1]
@@ -98,52 +98,5 @@ theorem impulse_integral_full (f g : Waveform)
   change (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=Real.exp o*(Waveform.flux u v+α/2*(vx.L (-1)+X*u.L (-1))+β/2*(vy.L (-1)+Y*u.L (-1)))
   simp_rw [he]
   rw [intervalIntegral.integral_const_mul,Waveform.impulse_moment_full]
-
-theorem impulse_integral (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0)
-    (o : ℝ) (p : Pt2) (i : Fin 4) (hi : i=2 ∨ i=3) (α β : ℝ) :
-    let ρ := mixedPulse f g a b o
-    let u := Waveform.mix f g (a p) (b p)
-    let vx := Waveform.mix f g (pderivX a p) (pderivX b p)
-    let vy := Waveform.mix f g (pderivY a p) (pderivY b p)
-    (∫ t in (-(1/4):ℝ)..1/4,impulse ρ i α β (windowPoint o t p))=
-      Real.exp o*Waveform.flux u (if i=2 then vx else vy) := by
-  dsimp only
-  rw [impulse_integral_full ha hb f g o p i hi α β]
-  rw [Waveform.mix_zero_moment hf hg,Waveform.mix_zero_moment hf hg,Waveform.mix_zero_moment hf hg]
-  ring
-
-theorem gradient_integral_x (E : Polarization) (Ω : Vec4→ℝ)
-    (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0) (o : ℝ) (p : Pt2)
-    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
-      (E.window Ω (mixedPulse f g a b o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (mixedPulse f g a b o)) :
-    let ρ := mixedPulse f g a b o
-    let A := E.window Ω ρ
-    (∫ t in (-(1/4):ℝ)..1/4,A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p))=
-      Real.exp o*Waveform.flux (Waveform.mix f g (a p) (b p))
-        (Waveform.mix f g (pderivX a p) (pderivX b p)) := by
-  intro ρ A
-  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p)=
-      impulse ρ 2 E.x E.y (windowPoint o t p) :=
-    E.gradient_x ((mixedPulse_smooth f g ha hb o).contDiffAt)
-      (hΩ t ht)
-  rw [intervalIntegral.integral_congr he]
-  simpa using impulse_integral ha hb f g hf hg o p 2 (Or.inl rfl) E.x E.y
-
-theorem gradient_integral_y (E : Polarization) (Ω : Vec4→ℝ)
-    (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0) (o : ℝ) (p : Pt2)
-    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
-      (E.window Ω (mixedPulse f g a b o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (mixedPulse f g a b o)) :
-    let ρ := mixedPulse f g a b o
-    let A := E.window Ω ρ
-    (∫ t in (-(1/4):ℝ)..1/4,A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p))=
-      Real.exp o*Waveform.flux (Waveform.mix f g (a p) (b p))
-        (Waveform.mix f g (pderivY a p) (pderivY b p)) := by
-  intro ρ A
-  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p)=
-      impulse ρ 3 E.y (-E.x) (windowPoint o t p) :=
-    E.gradient_y ((mixedPulse_smooth f g ha hb o).contDiffAt)
-      (hΩ t ht)
-  rw [intervalIntegral.integral_congr he]
-  simpa using impulse_integral ha hb f g hf hg o p 3 (Or.inr rfl) E.y (-E.x)
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization

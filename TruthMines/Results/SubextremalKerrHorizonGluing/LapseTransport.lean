@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### Chain Step C1 (`J.toStage3` vs `J.toStage2`, solving Stage 3 `w1`) -/
 
 private lemma christoffel4_toStage3_sub_toStage2_on_H {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
@@ -54,7 +52,7 @@ private lemma christoffel4_toStage3_sub_toStage2_on_H {v_lo v_hi : ℝ} {J : Dou
         rw [sq, ← Real.exp_add]; ring_nf
       ext t
       simp [h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage3,
-        DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+        DoubleNullJetData4.toStage2,
         doubleNullMetric4, jetOmega4, projH4_add_smul_basis0, hpw, basisVec4_apply, hw0,
         mul_pow, hsq_exp]
       ring_nf
@@ -93,8 +91,7 @@ private lemma christoffel4_toStage3_sub_toStage2_on_H {v_lo v_hi : ℝ} {J : Dou
             doubleNullMetric4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
             Fin.isValue, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-            DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2,
-            DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0, sub_self]
+            DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2, sub_self]
       rw [hfn, pderiv4_const]
   have hinv_w : (h₂ w)⁻¹ =
       doubleNullInvMat4 J.Ω₀ (fun _ => 0) (fun _ => 0) J.g22 J.g23 J.g33 w := by
@@ -108,17 +105,17 @@ private lemma christoffel4_toStage3_sub_toStage2_on_H {v_lo v_hi : ℝ} {J : Dou
   by_cases h000 : σ = 0 ∧ a = 0 ∧ b = 0
   · rcases h000 with ⟨rfl, rfl, rfl⟩
     simp only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq,
-      and_self, and_false, false_and, or_false, false_or, ↓reduceIte,
+      and_self, and_false, false_and, or_false, ↓reduceIte,
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+      mul_zero, add_zero, zero_add, sub_zero]
     field_simp [hΩ_ne]; ring
   · simp only [h000, ↓reduceIte]
     fin_cases σ <;> fin_cases a <;> fin_cases b <;>
       (try exact False.elim (h000 ⟨rfl, rfl, rfl⟩)) <;>
       simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-        or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+        or_self, or_true, or_false, false_or, ↓reduceIte,
         doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
         mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
@@ -168,7 +165,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
     intro σ a b
     dsimp only [ΔΓ0]
     by_cases h0 : σ = 0 ∧ a = 0 ∧ b = 0
-    · simp only [h0, ↓reduceIte]; exact hw1_diff_z.const_mul 2
+    · simp only [h0]; exact hw1_diff_z.const_mul 2
     · simp only [h0, ↓reduceIte]; exact differentiableAt_const 0
   -- Key row-0 inverse scaling identity on `U`: `(h₁ w)⁻¹ 0 ρ = exp(-2 u w1) * (h₂ w)⁻¹ 0 ρ`
   have hinv_row0 : ∀ w ∈ U, ∀ ρ : Fin 4,
@@ -197,8 +194,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
         Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
         jetOmega4, jetBeta2, jetBeta3, DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2,
-        DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
-        mul_pow, hsq_exp, Real.exp_zero, mul_one, mul_zero, zero_mul, add_zero]
+        mul_pow, hsq_exp, Real.exp_zero, mul_one, mul_zero, add_zero]
     all_goals
       rw [show -2 * (w 0 : ℝ) * J.w1 (projH4 w) = -(2 * (w 0 : ℝ) * J.w1 (projH4 w)) by ring,
         Real.exp_neg]
@@ -213,7 +209,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       ext u
       fin_cases a <;> fin_cases b <;> (try contradiction) <;>
         simp [h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage3,
-          DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+          DoubleNullJetData4.toStage2,
           doubleNullMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]
     have hΓ0_ev : (fun w => christoffel4 h₁ w 0 ν μ - christoffel4 h₂ w 0 ν μ) =ᶠ[𝓝 z]
         fun w => (w 0 : ℝ) * (-2 * J.w1 (projH4 w) *
@@ -282,7 +278,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       Fin.sum_univ_four, hΔ_tr 0, hΔ_tr 1, hΔ_tr 2, hΔ_tr 3]
     simp only [Fin.sum_univ_four, ΔΓ0, Fin.isValue, Fin.reduceEq,
       hμ, hν, and_self, and_false, false_and, ↓reduceIte,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+      mul_zero, zero_mul, add_zero, sub_zero]
     ring
   · rw [ricci4_sub_of_deltaGamma_on_H hU_open hc₁ hc₂ hdet₁ hdet₂ hΔΓ_on_H hz_U hz0 hΔΓ_diff
       0 (by decide : (1 : Fin 4) ≠ 0)]
@@ -312,8 +308,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       have h2A : (h₂ w)⁻¹ 0 2 = (w 0 : ℝ) * J.b12 (projH4 w) * (h₂ w)⁻¹ 0 1 ∧
           (h₂ w)⁻¹ 0 3 = (w 0 : ℝ) * J.b13 (projH4 w) * (h₂ w)⁻¹ 0 1 := by
         rw [hinv2]
-        simp [doubleNullInvMat4, jetBeta2, jetBeta3, DoubleNullJetData4.toStage2,
-          DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0]
+        simp [doubleNullInvMat4, jetBeta2, jetBeta3, DoubleNullJetData4.toStage2]
         constructor <;> ring
       have h1A : (h₁ w)⁻¹ 0 2 = (w 0 : ℝ) * J.b12 (projH4 w) * (h₁ w)⁻¹ 0 1 ∧
           (h₁ w)⁻¹ 0 3 = (w 0 : ℝ) * J.b13 (projH4 w) * (h₁ w)⁻¹ 0 1 := by
@@ -321,15 +316,15 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
         constructor <;> ring
       have h11_eq : (fun u => h₁ u 1 1) = fun u => h₂ u 1 1 := by
         ext u; simp [h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage3,
-          DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+          DoubleNullJetData4.toStage2,
           doubleNullMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]
       have h12_eq : (fun u => h₁ u 1 2) = fun u => h₂ u 1 2 := by
         ext u; simp [h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage3,
-          DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+          DoubleNullJetData4.toStage2,
           doubleNullMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]
       have h13_eq : (fun u => h₁ u 1 3) = fun u => h₂ u 1 3 := by
         ext u; simp [h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage3,
-          DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+          DoubleNullJetData4.toStage2,
           doubleNullMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]
       have h0A_0 : ∀ (h : Sym2Field4), (∀ u, h u 0 2 = 0 ∧ h u 0 3 = 0 ∧ h u 0 1 = h u 1 0) →
           pderiv4 1 (fun u => h u 0 2) w = 0 ∧ pderiv4 1 (fun u => h u 0 3) w = 0 ∧
@@ -374,8 +369,7 @@ theorem ricci4_jet_toStage3_sub_toStage2 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
             (contDiffOn_comp_projH4 hJ.hb12)).mul (contDiffOn_comp_projH4 hJ.hb13))).add
           ((contDiffOn_jetDoubleNullMetric4 hJ.toStage2 3 3).mul ((contDiffOn_comp_projH4 hJ.hb13).pow 2))
       have heq : (fun u => h₂ u 1 1) = fun u => (u 0) ^ 2 * g11_f u := by
-        ext u; simp [h₂, g11_f, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
-          DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0, doubleNullMetric4,
+        ext u; simp [h₂, g11_f, jetDoubleNullMetric4, DoubleNullJetData4.toStage2, doubleNullMetric4,
           jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]; ring
       rw [heq]
       exact ((jet_of_u_sq_mul hopen_cyl hg11_cd).1 z hz hz0).2 0
@@ -593,9 +587,7 @@ private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNull
         doubleNullMetric4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
         Fin.isValue, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-        DoubleNullJetData4.toStage6, DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4,
-        DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1,
-        DoubleNullJetData4.toStage0]
+        DoubleNullJetData4.toStage6, DoubleNullJetData4.toStage5]
   let Ep : Vec4 → ℝ := fun u => Real.exp (1 * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
   obtain ⟨hEp_cd, hEp_H⟩ := stage6_exp_aux hJ 1
   change ContDiffOn ℝ 3 Ep (cylH4 v_lo v_hi) at hEp_cd
@@ -614,10 +606,8 @@ private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNull
       rw [← Real.exp_add]; congr 1; ring
     constructor <;>
     · simp only [h₁, h₂, Ep, jetDoubleNullMetric4, DoubleNullJetData4.toStage6,
-        DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, DoubleNullJetData4.toStage3,
-        DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
-        doubleNullMetric4, jetOmega4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.tail_cons, Fin.isValue, mul_pow, hsq_exp, mul_zero, add_zero]
+        DoubleNullJetData4.toStage5,
+        doubleNullMetric4, jetOmega4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, mul_pow, hsq_exp, mul_zero, add_zero]
       rw [hexp_split]; ring
   have h0_eq : ∀ w ∈ U, w 0 = 0 → h₁ w = h₂ w := by
     intro w _ hw0
@@ -680,9 +670,7 @@ private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNull
       have hh2_w : h₂ w 0 1 = -2 * (J.Ω₀ w) ^ 2 := by
         dsimp only [h₂]
         rw [jetDoubleNullMetric4_at_zero J.toStage5 hw0]
-        simp [doubleNullMetric4, DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4,
-          DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1,
-          DoubleNullJetData4.toStage0]
+        simp [doubleNullMetric4, DoubleNullJetData4.toStage5]
       rw [hh2_w]; ring
     have hd2_10 : pderiv4 0 (pderiv4 0 (fun u => h₁ u 1 0 - h₂ u 1 0)) w =
         -4 * (J.Ω₀ w) ^ 2 * J.w2 w := by
@@ -716,17 +704,17 @@ private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNull
     by_cases h000 : σ = 0 ∧ a = 0 ∧ b = 0
     · rcases h000 with ⟨rfl, rfl, rfl⟩
       simp only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq,
-        and_self, and_false, false_and, or_false, false_or, ↓reduceIte,
+        and_self, and_false, false_and, or_false, ↓reduceIte,
         doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+        mul_zero, add_zero, zero_add, sub_zero]
       field_simp [hΩ_ne]; ring
     · simp only [h000, ↓reduceIte]
       fin_cases σ <;> fin_cases a <;> fin_cases b <;>
         (try exact False.elim (h000 ⟨rfl, rfl, rfl⟩)) <;>
         simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
           Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-          or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+          or_self, or_true, or_false, false_or, ↓reduceIte,
           doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
           mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
@@ -763,9 +751,7 @@ private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNull
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, jetOmega4, jetBeta2, jetBeta3,
-        DoubleNullJetData4.toStage6, DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4,
-        DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1,
-        DoubleNullJetData4.toStage0, mul_pow, hsq_exp, mul_zero, zero_mul, add_zero]
+        DoubleNullJetData4.toStage6, DoubleNullJetData4.toStage5, mul_pow, hsq_exp, mul_zero, add_zero]
     all_goals
       rw [hexp_split, hexp_neg]
       field_simp [hΩ0_ne, hexp1_ne, hexp2_ne]
@@ -828,10 +814,8 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
       rw [← Real.exp_add]; congr 1; ring
     constructor <;>
     · simp only [h₁, h₂, Ep, jetDoubleNullMetric4, DoubleNullJetData4.toStage6,
-        DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, DoubleNullJetData4.toStage3,
-        DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
-        doubleNullMetric4, jetOmega4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.tail_cons, Fin.isValue, mul_pow, hsq_exp, mul_zero, add_zero]
+        DoubleNullJetData4.toStage5,
+        doubleNullMetric4, jetOmega4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, mul_pow, hsq_exp, mul_zero, add_zero]
       rw [hexp_split]; ring
   let DΓ0 : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun w σ a b =>
     if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0
@@ -845,7 +829,7 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
     intro σ a b
     dsimp only [DΓ0]
     by_cases h0 : σ = 0 ∧ a = 0 ∧ b = 0
-    · simp only [h0, ↓reduceIte]; exact hw2_diff_z.const_mul 2
+    · simp only [h0]; exact hw2_diff_z.const_mul 2
     · simp only [h0, ↓reduceIte]; exact differentiableAt_const 0
   refine ⟨?_, ?_⟩
   · intro μ ν hμ hν
@@ -915,9 +899,9 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
       rw [hfn, pderiv4_const]
     rw [hp2_Γ, hD_zero 1 (by decide), hD_zero 2 (by decide), hD_zero 3 (by decide),
       Fin.sum_univ_four, hD_tr 0, hD_tr 1, hD_tr 2, hD_tr 3]
-    simp only [Fin.sum_univ_four, DΓ0, Fin.isValue, Fin.reduceEq,
+    simp only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq,
       hμ, hν, and_self, and_false, false_and, ↓reduceIte,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+      mul_zero, zero_mul, add_zero, sub_zero]
     ring
   · rw [pderiv4_zero_ricci4_sub_of_dGamma_on_H hU_open hc₁ hc₂ hdet₁ hdet₂
       (fun w hw hw0 σ a b => (hΓ_DΓ w hw hw0 σ a b).1)
@@ -955,8 +939,7 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
         rw [hinv2]
         have hΩ2_sq : (jetOmega4 J.toStage5 w) ^ 2 ≠ 0 := pow_ne_zero 2 hΩ2
         simp only [h₂, jetDoubleNullMetric4, doubleNullMetric4, doubleNullInvMat4,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.head_cons, Matrix.tail_cons, Fin.isValue]
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
         field_simp [hΩ2_sq]
       have hexp_cancel : (Em w + 1) * (Ep w + 1) = 1 := by
         have hmul : Real.exp ((-1 : ℝ) * (w 0 : ℝ) ^ 2 * J.w2 (projH4 w)) *
@@ -1139,7 +1122,7 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
     rw [hp2_010, hD_c 1 (by decide), hD_c 2 (by decide), hD_c 3 (by decide),
       Fin.sum_univ_four, hD_tr0,
       hD_tr_ne 1 (by decide), hD_tr_ne 2 (by decide), hD_tr_ne 3 (by decide)]
-    simp only [Fin.sum_univ_four, DΓ0, Fin.isValue, Fin.reduceEq,
+    simp only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq,
       and_self, and_false, false_and, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, hsym_Γ2]
     ring

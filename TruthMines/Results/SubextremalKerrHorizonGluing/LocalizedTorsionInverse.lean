@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.PolarizedTorsionMemory
-public import TruthMines.Results.SubextremalKerrHorizonGluing.LocalRadialResidual
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AnnularTorsion
 
 /-!
 # A localized Sobolev-gaining right inverse for torsion

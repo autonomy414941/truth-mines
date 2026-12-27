@@ -41,18 +41,6 @@ theorem angularBlend_det_lower {l m n L M N t d : ℝ}
 
 def angularRadius (D l m n : ℝ) : ℝ := Real.sqrt (Real.sqrt ((l*n-m^2)/D))
 
-lemma angularRadius_pos {D l m n : ℝ} (hD : 0<D) (hd : 0<l*n-m^2) :
-    0<angularRadius D l m n := Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (div_pos hd hD))
-
-theorem angularRadius_reconstruct {D l m n : ℝ} (hD : 0<D) (hd : 0<l*n-m^2) (i : Fin 3) :
-    (angularRadius D l m n)^2*normalizeAngular D l m n i=![l,m,n] i := by
-  have h : (angularRadius D l m n)^2=Real.sqrt ((l*n-m^2)/D) :=
-    Real.sq_sqrt (Real.sqrt_nonneg _)
-  have hs : Real.sqrt ((l*n-m^2)/D)*conformalFactor D l m n=1 := by
-    rw [conformalFactor,← Real.sqrt_mul (div_nonneg hd.le hD.le),
-      show (l*n-m^2)/D*(D/(l*n-m^2))=1 by field_simp [hD.ne',hd.ne'],Real.sqrt_one]
-  rw [h,normalizeAngular,← mul_assoc,hs,one_mul]
-
 end TruthMines.SubextremalKerrHorizonGluing.Optics
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
@@ -99,27 +87,5 @@ lemma blendAngular_det_lower {χ : ℝ→ℝ} (hχ : ∀ t,0≤χ t ∧ χ t≤1
   exact angularBlend_det_lower hql hqL (lt_min hdp hep)
     ((min_le_left d e).trans hqd) ((min_le_right d e).trans hqD)
     (hχ _).1 (hχ _).2
-
-lemma angularRadius_field_rep (hD : Rep P s D) (hL : Rep P s L) (hM : Rep P s M) (hN : Rep P s N)
-    (hDp : Lower P D) (hp : Lower P (area L M N)) (hP : P.lo<P.hi) :
-    Rep P s (fun x z=>angularRadius (D x z) (L x z) (M x z) (N x z)) ∧
-    Lower P (fun x z=>angularRadius (D x z) (L x z) (M x z) (N x z)) := by
-  let f : Field X := fun x z=>area L M N x z/D x z
-  have h : Rep P s f := ((hL.mul hN).sub hM.squared).div hD hDp
-  obtain ⟨d,hd,hd'⟩ := hp
-  obtain ⟨B,hB,hB'⟩ := hD.uniform_abs hP
-  have hB'' : ∀ᶠ q in P.near X,|D q.1 q.2|≤B := near_iff.mpr hB'
-  have hf : Lower P f := by
-    refine ⟨d/B,div_pos hd hB,?_⟩
-    filter_upwards [hd',hB'',hDp.pos] with q hq hq' hq''
-    exact (div_le_div_of_nonneg_left hd.le hq'' ((le_abs_self _).trans hq')).trans
-      (div_le_div_of_nonneg_right hq hq''.le)
-  obtain ⟨a,ha,ha'⟩ := hf
-  have hroot : Lower P (fun x z=>Real.sqrt (f x z)) :=
-    ⟨Real.sqrt a,Real.sqrt_pos.mpr ha,ha'.mono fun q hq=>Real.sqrt_le_sqrt hq⟩
-  have hroot2 : Lower P (fun x z=>Real.sqrt (Real.sqrt (f x z))) :=
-    ⟨Real.sqrt (Real.sqrt a),Real.sqrt_pos.mpr (Real.sqrt_pos.mpr ha),
-      ha'.mono fun q hq=>Real.sqrt_le_sqrt (Real.sqrt_le_sqrt hq)⟩
-  exact ⟨(h.sqrt ⟨a,ha,ha'⟩).sqrt hroot,hroot2⟩
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar

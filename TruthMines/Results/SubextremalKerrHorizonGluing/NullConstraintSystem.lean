@@ -30,8 +30,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Compact unit interval `[0, 1]` used for zero-loss `C^r` Volterra/ray operators. -/
 abbrev UnitInterval01 : Type := Set.Icc (0 : ℝ) 1
 
@@ -119,13 +117,6 @@ lemma isOpen_cylH4 (v_lo v_hi : ℝ) : IsOpen (cylH4 v_lo v_hi) := by
 @[simp] lemma projH4_mem_cylH4 {v_lo v_hi : ℝ} {z : Vec4} :
     projH4 z ∈ cylH4 v_lo v_hi ↔ z ∈ cylH4 v_lo v_hi := by
   simp [cylH4]
-
-lemma norm_projH4_le (z : Vec4) : ‖projH4 z‖ ≤ ‖z‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  apply Real.sqrt_le_sqrt
-  simp only [Fin.sum_univ_four, projH4_zero, projH4_one, projH4_two, projH4_three,
-    Real.norm_eq_abs, abs_zero, sq_abs]
-  nlinarith [sq_nonneg (z 0)]
 
 /-! ### 2. Zero-Loss Finite-Regularity `C^r` Ray Composition and 1D `v`-Parameter Integrals -/
 
@@ -645,7 +636,7 @@ theorem contDiffOn_v_integral {r : ℕ} {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ ∈
           exact intervalIntegral.integral_add (hc₁.intervalIntegrable 0 1)
             (hc₂.intervalIntegrable 0 1)
         map_smul' := fun c u => by
-          simp [intervalIntegral.integral_smul] }
+          simp }
       1
       (fun u => by
         rw [one_mul]
@@ -674,7 +665,7 @@ theorem contDiffOn_v_integral {r : ℕ} {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ ∈
   rw [hcongr]
   by_cases hne : z 1 - v₀ = 0
   · have heq_v : z 1 = v₀ := sub_eq_zero.mp hne
-    simp [hne, heq_v]
+    simp [heq_v]
   · have hsub := intervalIntegral.integral_comp_mul_add (a := (0 : ℝ)) (b := 1)
       (f := fun s : ℝ => f (mkVec4 0 s (z 2) (z 3))) hne v₀
     simp only [mul_zero, zero_add, mul_one] at hsub
@@ -1125,17 +1116,10 @@ def weightedVolterraI01 (n : ℕ) (Λ : ℝ) (hΛ : 0 < Λ) :
 lemma norm_weightedVolterraI01_le {n : ℕ} {Λ : ℝ} (hΛ : 0 < Λ)
     (M : UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) :
     ‖weightedVolterraI01 n Λ hΛ M‖ ≤ Λ⁻¹ * ‖M‖ := by
-  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
-  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
-  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
   have h1 : ‖weightedVolterraI01 n Λ hΛ‖ ≤ Λ⁻¹ := by
     unfold weightedVolterraI01
     exact LinearMap.mkContinuous_norm_le _ (inv_nonneg.mpr hΛ.le) _
@@ -1513,17 +1497,10 @@ lemma adaptiveLambda_pos (z : Vec4) : 0 < adaptiveLambda hv₀ hA z := by
 
 lemma norm_linODEOp_adaptiveLambda_lt_one (z : Vec4) :
     ‖linODEOp hv₀ hA (adaptiveLambda hv₀ hA z) (adaptiveLambda_pos hv₀ hA z) z‖ < 1 := by
-  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
-  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
-  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
   have hpos := adaptiveLambda_pos hv₀ hA z
   let c : ℝ := (z 1 : ℝ) - v₀
   have hle := norm_weightedVolterraI01_le (n := n) hpos
@@ -1716,7 +1693,7 @@ lemma solveLinearVODE_v_integral_eq {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (i :
   rw [hcongr]
   by_cases hne : z 1 - v₀ = 0
   · have hv : z 1 = v₀ := sub_eq_zero.mp hne
-    simp [hne, hv]
+    simp [hv]
   · have hsub := intervalIntegral.integral_comp_mul_add (a := (0 : ℝ)) (b := 1)
       (f := fun s : ℝ =>
         A (mkVec4 0 s (z 2) (z 3)) (solveLinearVODE hv₀ hA hF y₀ (mkVec4 0 s (z 2) (z 3))) i +
@@ -1741,17 +1718,8 @@ theorem contDiffOn_solveLinearVODE {r n : ℕ} {v_lo v_hi v₀ : ℝ}
     (hy₀ : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞) y₀ (cylH4 v_lo v_hi)) :
     ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
       (solveLinearVODE hv₀ hA.continuousOn hF.continuousOn y₀) (cylH4 v_lo v_hi) := by
-  letI : NormedAddCommGroup (Fin n → ℝ) := inferInstance
-  letI : NormedSpace ℝ (Fin n → ℝ) := inferInstance
-  letI : NormedAddCommGroup ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  letI : NormedAddCommGroup (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
-  letI : NormedAddCommGroup ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormedSpace ℝ ((UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (UnitInterval01 →ᵇ (Fin n → ℝ))) := inferInstance
-  letI : NormSMulClass ℝ (UnitInterval01 →ᵇ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))) := inferInstance
+  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
+  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
   have hopen := isOpen_cylH4 v_lo v_hi
   intro z₀ hz₀
   let Λ₀ := adaptiveLambda hv₀ hA.continuousOn z₀
@@ -1863,149 +1831,5 @@ theorem pderiv4_one_solveLinearVODE {r n : ℕ} (hr : 1 ≤ r) {v_lo v_hi v₀ :
     zero_add, hp_int]
   dsimp [g_rhs, y]
   rw [solveLinearVODE_projH4]
-
-/-- **Global Uniqueness of Linear Non-Autonomous `v`-Transport ODEs on `cylH4`**:
-Any two `C^1` functions `y₁, y₂ : Vec4 → (Fin n → ℝ)` on `cylH4 v_lo v_hi` that are independent
-of `u = z 0`, agree at `v = v₀`, and satisfy `pderiv4 1 (y · i) z = A(projH4 z)(y z) i + F(projH4 z) i`
-on `cylH4 v_lo v_hi` coincide everywhere on `cylH4 v_lo v_hi`. -/
-theorem unique_linear_v_ode_on_cylH4 {n : ℕ} {v_lo v_hi v₀ : ℝ}
-    (hv₀ : v₀ ∈ Ioo v_lo v_hi)
-    {A : Vec4 → ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))} (hA : ContinuousOn A (cylH4 v_lo v_hi))
-    {F : Vec4 → (Fin n → ℝ)}
-    {y₁ y₂ : Vec4 → (Fin n → ℝ)}
-    (hy₁_cd : ContDiffOn ℝ 1 y₁ (cylH4 v_lo v_hi))
-    (hy₂_cd : ContDiffOn ℝ 1 y₂ (cylH4 v_lo v_hi))
-    (hy₁_proj : ∀ z ∈ cylH4 v_lo v_hi, y₁ (projH4 z) = y₁ z)
-    (hy₂_proj : ∀ z ∈ cylH4 v_lo v_hi, y₂ (projH4 z) = y₂ z)
-    (hinit : ∀ z ∈ cylH4 v_lo v_hi, z 1 = v₀ → y₁ z = y₂ z)
-    (hode₁ : ∀ z ∈ cylH4 v_lo v_hi, ∀ i : Fin n,
-      pderiv4 1 (fun w => y₁ w i) z = A (projH4 z) (y₁ z) i + F (projH4 z) i)
-    (hode₂ : ∀ z ∈ cylH4 v_lo v_hi, ∀ i : Fin n,
-      pderiv4 1 (fun w => y₂ w i) z = A (projH4 z) (y₂ z) i + F (projH4 z) i) :
-    ∀ z ∈ cylH4 v_lo v_hi, y₁ z = y₂ z := by
-  intro z hz
-  let d : Vec4 → (Fin n → ℝ) := fun w => y₁ w - y₂ w
-  have hd_cd : ContDiffOn ℝ 1 d (cylH4 v_lo v_hi) := hy₁_cd.sub hy₂_cd
-  have hF0 : ContinuousOn (0 : Vec4 → (Fin n → ℝ)) (cylH4 v_lo v_hi) := continuousOn_const
-  -- Restrict `d` along the ray `t ↦ rayToZ4 v₀ t z`:
-  let u_d : UnitInterval01 →ᵇ (Fin n → ℝ) :=
-    rayMapI01 v_lo v_hi v₀ hv₀ d hd_cd.continuousOn z
-  have hu_int : ∀ (t : UnitInterval01) (i : Fin n),
-      u_d t i = (0 : Vec4 → (Fin n → ℝ)) (initSlice4 v₀ z) i +
-        (z 1 - v₀) * ∫ s in (0 : ℝ)..(t : ℝ),
-          (A (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z)
-            (u_d (projIcc (0 : ℝ) 1 zero_le_one s)) i +
-           (0 : Vec4 → (Fin n → ℝ)) (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i) := by
-    intro t i
-    simp only [Pi.zero_apply, zero_add, add_zero]
-    rw [rayMapI01_apply hv₀ hd_cd.continuousOn hz t]
-    let g_line : ℝ → ℝ := fun r => d (rayToZ4 v₀ r z) i
-    have hg0 : g_line 0 = 0 := by
-      dsimp [g_line, d]
-      rw [rayToZ4_eq_mkVec4]
-      simp only [sub_zero, one_mul, zero_mul, add_zero]
-      have hmem0 : mkVec4 0 v₀ (z 2) (z 3) ∈ cylH4 v_lo v_hi := ⟨hv₀, hz.2⟩
-      rw [hinit _ hmem0 rfl, sub_self]
-    have hftc : ∀ s ∈ Set.uIcc (0 : ℝ) (t : ℝ),
-        HasDerivAt g_line
-          ((z 1 - v₀) * (A (rayToZ4 v₀ s z) (d (rayToZ4 v₀ s z)) i)) s := by
-      intro s hs
-      rw [Set.uIcc_of_le t.2.1] at hs
-      have hs01 : s ∈ Icc (0 : ℝ) 1 := ⟨hs.1, le_trans hs.2 t.2.2⟩
-      have hws : rayToZ4 v₀ s z ∈ cylH4 v_lo v_hi := rayToZ4_mem_cylH4 hv₀ hs01 hz
-      let proj_i : (Fin n → ℝ) →L[ℝ] ℝ :=
-        ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i
-      have hdi_diff : DifferentiableAt ℝ (fun w => d w i) (rayToZ4 v₀ s z) :=
-        ((proj_i.contDiff.comp_contDiffOn hd_cd).contDiffAt
-          ((isOpen_cylH4 v_lo v_hi).mem_nhds hws)).differentiableAt one_ne_zero
-      have hray_deriv : HasFDerivAt (fun r : ℝ => rayToZ4 v₀ r z)
-          (ContinuousLinearMap.toSpanSingleton ℝ ((z 1 - v₀) • basisVec4 1)) s := by
-        have hfn : (fun r : ℝ => rayToZ4 v₀ r z) =
-            fun r : ℝ => mkVec4 0 v₀ (z 2) (z 3) + id r • ((z 1 - v₀) • basisVec4 1) := by
-          ext r j; fin_cases j <;> simp [rayToZ4_eq_mkVec4, basisVec4_apply]; ring
-        rw [hfn]
-        have h1 := ((hasDerivAt_id s).smul_const ((z 1 - v₀) • basisVec4 1)).hasFDerivAt.const_add
-          (mkVec4 0 v₀ (z 2) (z 3))
-        rwa [one_smul] at h1
-      have hcomp := (hdi_diff.hasFDerivAt.comp s hray_deriv).hasDerivAt
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
-        one_smul, map_smul, smul_eq_mul] at hcomp
-      have hp_d : fderiv ℝ (fun w => d w i) (rayToZ4 v₀ s z) (basisVec4 1) =
-          A (rayToZ4 v₀ s z) (d (rayToZ4 v₀ s z)) i := by
-        change pderiv4 1 (fun w => d w i) (rayToZ4 v₀ s z) = _
-        have hy1_d : DifferentiableAt ℝ (fun w => y₁ w i) (rayToZ4 v₀ s z) :=
-          ((proj_i.contDiff.comp_contDiffOn hy₁_cd).contDiffAt
-            ((isOpen_cylH4 v_lo v_hi).mem_nhds hws)).differentiableAt one_ne_zero
-        have hy2_d : DifferentiableAt ℝ (fun w => y₂ w i) (rayToZ4 v₀ s z) :=
-          ((proj_i.contDiff.comp_contDiffOn hy₂_cd).contDiffAt
-            ((isOpen_cylH4 v_lo v_hi).mem_nhds hws)).differentiableAt one_ne_zero
-        have hsub_p : pderiv4 1 (fun w => y₁ w i - y₂ w i) (rayToZ4 v₀ s z) =
-            pderiv4 1 (fun w => y₁ w i) (rayToZ4 v₀ s z) -
-              pderiv4 1 (fun w => y₂ w i) (rayToZ4 v₀ s z) :=
-          pderiv4_sub hy1_d hy2_d 1
-        change pderiv4 1 (fun w => y₁ w i - y₂ w i) (rayToZ4 v₀ s z) = _
-        rw [hsub_p, hode₁ _ hws i, hode₂ _ hws i]
-        have hp_self : projH4 (rayToZ4 v₀ s z) = rayToZ4 v₀ s z :=
-          projH4_eq_self (by rw [rayToZ4_eq_mkVec4]; rfl)
-        rw [hp_self]
-        dsimp [d]
-        have hmap : A (rayToZ4 v₀ s z) (y₁ (rayToZ4 v₀ s z) - y₂ (rayToZ4 v₀ s z)) i =
-            A (rayToZ4 v₀ s z) (y₁ (rayToZ4 v₀ s z)) i -
-              A (rayToZ4 v₀ s z) (y₂ (rayToZ4 v₀ s z)) i := by
-          rw [map_sub]; rfl
-        rw [hmap]; ring
-      rwa [hp_d] at hcomp
-    have hint_g : IntervalIntegrable
-        (fun s : ℝ => (z 1 - v₀) * (A (rayToZ4 v₀ s z) (d (rayToZ4 v₀ s z)) i))
-        volume 0 (t : ℝ) := by
-      have hc : ContinuousOn
-          (fun s : ℝ => (z 1 - v₀) * (A (rayToZ4 v₀ s z) (d (rayToZ4 v₀ s z)) i))
-          (Icc 0 1) := by
-        have hray_c : Continuous (fun s : ℝ => rayToZ4 v₀ s z) := by
-          have hfn : (fun s : ℝ => rayToZ4 v₀ s z) =
-              fun s : ℝ => mkVec4 0 v₀ (z 2) (z 3) + s • ((z 1 - v₀) • basisVec4 1) := by
-            ext s j; fin_cases j <;> simp [rayToZ4_eq_mkVec4, basisVec4_apply]; ring
-          rw [hfn]; exact continuous_const.add (continuous_id.smul continuous_const)
-        have hAc : ContinuousOn (fun s : ℝ => A (rayToZ4 v₀ s z)) (Icc 0 1) :=
-          hA.comp hray_c.continuousOn fun s hs => rayToZ4_mem_cylH4 hv₀ hs hz
-        have hdc : ContinuousOn (fun s : ℝ => d (rayToZ4 v₀ s z)) (Icc 0 1) :=
-          hd_cd.continuousOn.comp hray_c.continuousOn fun s hs => rayToZ4_mem_cylH4 hv₀ hs hz
-        exact continuousOn_const.mul
-          ((ContinuousLinearMap.proj (R := ℝ) i).continuous.comp_continuousOn (hAc.clm_apply hdc))
-      exact (hc.mono (by rw [Set.uIcc_of_le t.2.1]; exact Icc_subset_Icc_right t.2.2)).intervalIntegrable
-    have heq_ftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hftc hint_g
-    rw [hg0, sub_zero] at heq_ftc
-    dsimp only [g_line] at heq_ftc
-    rw [← heq_ftc, intervalIntegral.integral_const_mul]
-    congr 1
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [Set.uIcc_of_le t.2.1] at hs
-    have hs01 : s ∈ Icc (0 : ℝ) 1 := ⟨hs.1, le_trans hs.2 t.2.2⟩
-    let st := projIcc (0 : ℝ) 1 zero_le_one s
-    have hst_eq : st = ⟨s, hs01⟩ := projIcc_of_mem zero_le_one hs01
-    have hst_val : (st : ℝ) = s := congr_arg Subtype.val hst_eq
-    change _ = A (rayToZ4 v₀ (st : ℝ) z) (u_d st) i
-    rw [rayMapI01_apply hv₀ hd_cd.continuousOn hz st, hst_val]
-  have hu_eq := eq_linODESolCurve_of_integral hv₀ hA hF0 (0 : Vec4 → (Fin n → ℝ))
-    (adaptiveLambda_pos hv₀ hA z) hz
-    (norm_linODEOp_adaptiveLambda_lt_one hv₀ hA z) u_d hu_int
-  have hrhs0 : linODERhs hv₀ hF0 (0 : Vec4 → (Fin n → ℝ)) (adaptiveLambda hv₀ hA z) z = 0 := by
-    refine BoundedContinuousFunction.ext fun t => funext fun i => ?_
-    have hrm0 : rayMapI01 v_lo v_hi v₀ hv₀ (0 : Vec4 → (Fin n → ℝ)) hF0 z = 0 := by
-      refine BoundedContinuousFunction.ext fun s => ?_
-      rw [rayMapI01_apply hv₀ hF0 hz s]; rfl
-    simp [linODERhs, hrm0]
-  have hu_zero : u_d ⟨1, right_mem_Icc.mpr zero_le_one⟩ = 0 := by
-    rw [hu_eq]
-    simp [linODESolCurve_apply, hrhs0]
-  rw [rayMapI01_apply hv₀ hd_cd.continuousOn hz ⟨1, right_mem_Icc.mpr zero_le_one⟩] at hu_zero
-  have hray1 : rayToZ4 v₀ 1 z = projH4 z := by
-    rw [rayToZ4_eq_mkVec4, projH4_eq_mkVec4]
-    ext j; fin_cases j <;> simp
-  change d (rayToZ4 v₀ 1 z) = 0 at hu_zero
-  rw [hray1] at hu_zero
-  dsimp [d] at hu_zero
-  rw [hy₁_proj z hz, hy₂_proj z hz] at hu_zero
-  exact sub_eq_zero.mp hu_zero
 
 end TruthMines.SubextremalKerrHorizonGluing

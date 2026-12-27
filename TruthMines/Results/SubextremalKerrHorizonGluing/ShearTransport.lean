@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 abbrev strip := cylH4 (1/2) (3/2)
 

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalTensor
+public import TruthMines.Results.SubextremalKerrHorizonGluing.MatchCuts
 
 /-!
 # Differentiation of the two endpoint conditions along physical pulses
@@ -16,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 
 open Superposition
-
-set_option backward.isDefEq.respectTransparency false
 
 
 open Collar Pulse TruthMines.BlackHoleUniqueness

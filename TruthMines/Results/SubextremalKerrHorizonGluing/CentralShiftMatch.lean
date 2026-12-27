@@ -62,7 +62,7 @@ theorem central_shift_difference {a : X→ℝ} {C : Bool→Data X} {lo hi l r : 
     have hr' : DifferentiableAt ℝ density z := (density_time z).diff
     have hvr : pderiv4 1 density z=density z*A.tr 1 z := by
       rw [(density_time z).eq,show A.tr 1 z=1 by rw [show A=opticalBase J from rfl,hbase,htr z (hz t ht)],mul_one]
-    obtain ⟨hx,hy⟩ := hJ.torsion_derivative hk (hz t ht) (by simp [z]) hr' hvr
+    obtain ⟨hx,hy⟩ := hJ.torsion_derivative hk (hz t ht) (by simp) hr' hvr
     obtain ⟨hDx,hDy⟩ := hJ.torsion_diff hk (hz t ht) hr'
     have hX := hDx.hasFDerivAt.comp_hasDerivAt t (timePoint_deriv p t)
     have hY := hDy.hasFDerivAt.comp_hasDerivAt t (timePoint_deriv p t)

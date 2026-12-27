@@ -1,20 +1,172 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.IntrinsicLapseMatch
-public import TruthMines.Results.SubextremalKerrHorizonGluing.JunctionSlopeUniform
+public import TruthMines.Results.SubextremalKerrHorizonGluing.JunctionIntrinsic
+public import TruthMines.Results.SubextremalKerrHorizonGluing.EndpointExtension
 
-/-! Synchronized width choice and exact anchored vacuum lapse on the junction. -/
+/-!
+# Matching the lapse across both charts
+-/
 
 @[expose] public section
 noncomputable section
 
-open Filter Set Topology
 open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
-open Superposition Optics AreaJunction TruthMines.BlackHoleUniqueness
+/-! ## Matching the true positive vacuum lapses when intrinsic germs agree -/
 
+section IntrinsicLapseMatch
+
+open Filter Set Topology
+open Superposition Optics TruthMines.BlackHoleUniqueness
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {P : Patch} {s : ℕ} {a : ℝ}
+    {Ω Ω' φ φ' L M N l m n : Field X}
+
+lemma ExpandingGeometry.intrinsic_match_cyl (h : ExpandingGeometry P s Ω φ L M N)
+    (h' : ExpandingGeometry P s Ω' φ' l m n)
+    (he : ∀ᶠ x in 𝓝 0,∀ z∈P.face,φ x z=φ' x z ∧
+      L x z=l x z ∧ M x z=m x z ∧ N x z=n x z) :
+    ∀ᶠ x in 𝓝 0,∀ z∈cylH4 P.lo P.hi,φ x z=φ' x z ∧
+      L x z=l x z ∧ M x z=m x z ∧ N x z=n x z := by
+  filter_upwards [he] with x hx z hz
+  simpa only [h.radiusFixed x z,h'.radiusFixed x z,h.xxFixed x z,h'.xxFixed x z,
+    h.xyFixed x z,h'.xyFixed x z,h.yyFixed x z,h'.yyFixed x z] using hx (projH4 z) (Patch.project hz)
+
+lemma ExpandingGeometry.intrinsic_match_speed (h : ExpandingGeometry P s Ω φ L M N)
+    (h' : ExpandingGeometry P s Ω' φ' l m n)
+    (he : ∀ᶠ x in 𝓝 0,∀ z∈P.face,φ x z=φ' x z ∧
+      L x z=l x z ∧ M x z=m x z ∧ N x z=n x z) :
+    ∀ᶠ x in 𝓝 0,∀ z∈P.face,partialField 1 φ x z=partialField 1 φ' x z := by
+  filter_upwards [h.intrinsic_match_cyl h' he] with x hx z hz
+  have hb : ∀ᶠ w in 𝓝 z,w∈cylH4 P.lo P.hi := (isOpen_cylH4 _ _).mem_nhds hz.1
+  exact pderiv4_eq_of_eventuallyEq (hb.mono fun w hw=>(hx w hw).1) 1
+
+theorem ExpandingGeometry.lapse_match (h : ExpandingGeometry P s Ω φ L M N)
+    (h' : ExpandingGeometry P s Ω' φ' l m n) (hs : 1≤s) (ha : a∈Ioo P.lo P.hi)
+    (he : ∀ᶠ x in 𝓝 0,∀ z∈P.face,φ x z=φ' x z ∧
+      L x z=l x z ∧ M x z=m x z ∧ N x z=n x z)
+    (hcut : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4 → onCut (fun _=>a) Ω x p=onCut (fun _=>a) Ω' x p) :
+    ∀ᶠ x in 𝓝 0,EqOn (Ω x) (Ω' x) (cylH4 P.lo P.hi) := by
+  have hR : ∀ᶠ x in 𝓝 0,∀ z∈P.face,ricci4 (jetDoubleNullMetric4
+      (stage0JetData4 (Ω' x) (fun w=>φ x w^2*L x w) (fun w=>φ x w^2*M x w)
+        (fun w=>φ x w^2*N x w))) z 1 1=0 := by
+    filter_upwards [h.intrinsic_match_cyl h' he,h'.ray] with x hx hR z hz
+    let J:=stage0JetData4 (Ω' x) (fun w=>φ x w^2*L x w) (fun w=>φ x w^2*M x w)
+      (fun w=>φ x w^2*N x w)
+    let K:=stage0JetData4 (Ω' x) (fun w=>φ' x w^2*l x w) (fun w=>φ' x w^2*m x w)
+      (fun w=>φ' x w^2*n x w)
+    have hEq : JetDataEqOn4 (cylH4 P.lo P.hi) J K := by
+      intro w hw
+      obtain ⟨e0,e1,e2,e3⟩ := hx w hw
+      exact ⟨rfl,by simp [J,K,stage0JetData4,e0,e1],by simp [J,K,stage0JetData4,e0,e2],
+        by simp [J,K,stage0JetData4,e0,e3],rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+    have hh := jetDoubleNullMetric4_eq_on_of_jetDataEqOn4 (fun _ hw=>projH4_mem_cylH4.mpr hw) hEq
+    change ricci4 (jetDoubleNullMetric4 J) z 1 1=0
+    rw [(ricci4_and_pderiv4_eq_on_open (isOpen_cylH4 _ _) hh).1 z hz.1]
+    exact hR z hz
+  exact expanding_lapse_match hs ha h.lapse h'.lapse h.radius h.xx h.xy h.yy
+    h.lapseFixed h'.lapseFixed h.radiusFixed h.xxFixed h.xyFixed h.yyFixed
+    h.lapsePos h'.lapsePos h.radiusPos h.speedPos h.xxPos h.detPos h.detEq h.ray hR hcut
+
+theorem JoinedIntrinsic.algebraicGeometry {φ L M N : Field X}
+    (h : JoinedIntrinsic P s φ L M N) (hs : 1≤s) (ha : a∈Ioo P.lo P.hi)
+    {C : Data X} (hC : CutRep P.chart s C) (hCp : CutLower P.chart C) :
+    ExpandingGeometry P s (algebraicLapse (fun _=>a) C φ L M N) φ L M N := by
+  have hD := roundDet_time h.xx h.xy h.yy h.xxFixed h.xyFixed h.yyFixed h.detEq
+  exact ⟨algebraic_lapse_rep contDiff_const ha hC h.radius h.xx h.xy h.yy
+      h.radiusFixed h.xxFixed h.xyFixed h.yyFixed h.speedPos h.detPos,
+    h.radius,h.xx,h.xy,h.yy,algebraicLapse_fixed _ _ _ _ _ _,h.radiusFixed,h.xxFixed,h.xyFixed,h.yyFixed,
+    algebraic_lapse_lower contDiff_const ha hCp h.radius h.xx h.xy h.yy
+      h.radiusFixed h.xxFixed h.xyFixed h.yyFixed h.speedPos h.detPos,
+    h.radiusPos,h.speedPos,h.xxPos,h.detPos,h.detEq,
+    expanding_ray_equation hs contDiff_const ha hC hCp h.radius h.xx h.xy h.yy
+      h.radiusFixed h.xxFixed h.xyFixed h.yyFixed h.radiusPos h.speedPos h.xxPos h.detPos hD⟩
+
+theorem ExpandingGeometry.algebraicAnchor_match
+    (h : ExpandingGeometry P s Ω φ L M N) (g : JoinedIntrinsic P s φ' l m n)
+    (hs : 1≤s) (ha : a∈Ioo P.lo P.hi)
+    (he : ∀ᶠ x in 𝓝 0,∀ z∈P.face,φ x z=φ' x z ∧
+      L x z=l x z ∧ M x z=m x z ∧ N x z=n x z) :
+    let Ω' := algebraicLapse (fun _=>a) (anchorLapse a Ω φ) φ' l m n
+    ExpandingGeometry P s Ω' φ' l m n ∧ ∀ᶠ x in 𝓝 0,EqOn (Ω x) (Ω' x) (cylH4 P.lo P.hi) := by
+  let C:=anchorLapse a Ω φ
+  let Ω':=algebraicLapse (fun _=>a) C φ' l m n
+  have hC := anchorLapse_rep h ha
+  have g' := g.algebraicGeometry hs ha hC.1 hC.2
+  have hcut : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4 → onCut (fun _=>a) Ω x p=onCut (fun _=>a) Ω' x p := by
+    filter_upwards [h.intrinsic_match_speed g' he,near_iff.mp h.speedPos.pos] with x hx hp' p hp
+    let z:=mkVec4 0 a p.1 p.2
+    have hz : z∈P.face := ⟨⟨by simpa [z] using ha,by simpa [z,normSq2] using hp⟩,by simp [z]⟩
+    have hspeed : onCut (fun _=>a) (partialField 1 φ) x p=
+        onCut (fun _=>a) (partialField 1 φ') x p := hx z hz
+    have hpos : 0<onCut (fun _=>a) (partialField 1 φ) x p := hp' z hz
+    change _=onCut (fun _=>a) (algebraicLapse (fun _=>a) C φ' l m n) x p
+    rw [anchorLapse_at,← hspeed]
+    unfold C anchorLapse
+    field_simp [(Real.sqrt_pos.mpr hpos).ne']
+  exact ⟨g',h.lapse_match g' hs ha he hcut⟩
+
+end IntrinsicLapseMatch
+
+/-! ## A single positive transition width on both stereographic charts -/
+
+section JunctionSlopeUniform
+
+open Filter Set Topology MeasureTheory
+open Superposition AreaJunction TruthMines.BlackHoleUniqueness
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {P : Patch} {s : ℕ}
+    {dL dR : Field X} {A B : Data X} {a b : ℝ}
+
+theorem junction_slope_uniform_width (ha : a∈Ioo P.lo P.hi) (hb : b∈Ioo P.lo P.hi) (hab : a<b)
+    {cap : ℝ} (hcap : 0<cap)
+    (hA : CutRep P.chart s A) (hB : CutRep P.chart s B)
+    (hL : Rep P s dL) (hR : Rep P s dR)
+    (hgap : CutLower P.chart (fun x p=>B x p-A x p))
+    (hcL : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4 → Continuous (fun t=>dL x (mkVec4 0 t p.1 p.2)))
+    (hcR : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4 → Continuous (fun t=>dR x (mkVec4 0 t p.1 p.2))) :
+    ∃ δ₀>0,δ₀≤cap ∧ ∀ δ>0,δ≤δ₀ → a+2*δ<b-2*δ ∧ CutLower P.chart (junctionSlope a b δ A B dL dR) := by
+  obtain ⟨g,hg,hgap'⟩ := hgap
+  obtain ⟨BL,hBL,hBL'⟩ := hL.uniform_abs (ha.1.trans ha.2)
+  obtain ⟨BR,hBR,hBR'⟩ := hR.uniform_abs (ha.1.trans ha.2)
+  let K := max BL BR
+  have hK : 0<K := hBL.trans_le (le_max_left _ _)
+  let δ₀ := min cap (min ((b-a)/8) (g/(8*(K+1))))
+  have hδ₀ : 0<δ₀ := lt_min hcap (lt_min (div_pos (sub_pos.mpr hab) (by norm_num)) (div_pos hg (by positivity)))
+  refine ⟨δ₀,hδ₀,min_le_left _ _,?_⟩
+  intro δ hδ hδle
+  have hδ₁ : δ≤(b-a)/8 := hδle.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hδ₂ : δ≤g/(8*(K+1)) := hδle.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hsep : a+2*δ<b-2*δ := by linarith
+  let Z := ∫ t in a..b,middleWeight (leftCut a δ) (rightCut b δ) t
+  have hZ : 0<Z := cutMiddle_posIntegral hδ hsep
+  refine ⟨hsep,⟨g/(2*Z),div_pos hg (mul_pos (by norm_num) hZ),?_⟩⟩
+  filter_upwards [hgap',hBL',hBR',hcL,hcR] with x hgapx hLx hRx hdL hdR p hp
+  have hbound (t : ℝ) (ht : t∈Icc a b) : mkVec4 0 t p.1 p.2∈P.face :=
+    ⟨⟨by simpa using ⟨ha.1.trans_le ht.1,ht.2.trans_lt hb.2⟩,by simpa [normSq2] using hp⟩,rfl⟩
+  have hL' (t : ℝ) (ht : t∈Icc a b) : dL x (mkVec4 0 t p.1 p.2)≤K :=
+    (le_abs_self _).trans ((hLx _ (hbound t ht)).trans (le_max_left _ _))
+  have hR' (t : ℝ) (ht : t∈Icc a b) : dR x (mkVec4 0 t p.1 p.2)≤K :=
+    (le_abs_self _).trans ((hRx _ (hbound t ht)).trans (le_max_right _ _))
+  have hnum := cutCollar_integral_le hδ hK.le hsep.le (hdL p hp) (hdR p hp) hL' hR'
+  have hδ₃ := (le_div_iff₀ (show 0<8*(K+1) by positivity)).mp hδ₂
+  have hgap'' := hgapx p hp
+  unfold junctionSlope
+  change g/(2*Z)≤(B x p-A x p-rayIntegral (fun _=>a) (junctionCollar a b δ dL dR) x (mkVec4 0 b p.1 p.2))/Z
+  rw [show g/(2*Z)=(g/2)/Z by ring]
+  apply div_le_div_of_nonneg_right _ hZ.le
+  simp only [rayIntegral,mkVec4_one,mkVec4_two,mkVec4_three,junctionCollar]
+  change _≤B x p-A x p-(∫ t in a..b,collarVelocity (leftCut a δ) (rightCut b δ)
+    (fun v=>dL x (mkVec4 0 v p.1 p.2)) (fun v=>dR x (mkVec4 0 v p.1 p.2)) t)
+  nlinarith [mul_nonneg hδ.le hK.le]
+
+end JunctionSlopeUniform
+
+/-! ## Synchronized width choice and exact anchored vacuum lapse on the junction -/
+
+open Filter Set Topology
+open Superposition Optics AreaJunction TruthMines.BlackHoleUniqueness
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {s : ℕ}
 
 theorem sharedJunction_width {a b εL εR : ℝ} {P Q : Bool → Patch}

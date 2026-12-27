@@ -30,7 +30,7 @@ lemma clippedAffineTime_quiet {κ V : ℝ} (hκ : 0<κ) (hV : V≤affineClipBase
   unfold clippedAffineTime affineTime
   rw [safeAffineV_eq_base hκ hV,affineClipBase,Real.log_exp]
   field_simp [hκ.ne']
-  <;> ring
+  ring
 
 lemma affineLapse_quiet (c : Bool) (x : Correction.State X s) {z : Vec4}
     (hz : z 1≤affineClipBase (unitKerrKappa b)) :
@@ -72,8 +72,6 @@ lemma neckV_bound {κ lam : ℝ} (hκ : 0<κ)
   have h3 := abs_le.mp habs
   have hnon := mul_nonneg (abs_nonneg lam) (Real.exp_pos κ).le
   exact ⟨by nlinarith only [h,h1,h3.1,hnon],by nlinarith only [h,h2,h3.2,hnon]⟩
-
-lemma neckV_angle (κ lam : ℝ) (z : Vec4) : angle (generatorChange (neckV κ lam) z)=angle z := by simp [angle]
 
 lemma affine_quiet_coeff (c : Bool) (x : Correction.State X s) {z : Vec4}
     (hz : z 1<affineClipBase (unitKerrKappa b)) :
@@ -216,6 +214,6 @@ theorem neckRadius_matches {a : Correction.State X s→ℝ} (ha : ContDiff ℝ �
       change pderiv4 1 (fun u=>κ*neckV κ (a x) (u 1)*Y (Φ u) 1) w=M w (Z w) 1+0
       have h₂' : pderiv4 1 (fun u=>Y (Φ u) 1) w=_ := h₂
       rw [pderiv4_mul hF.diff hY',hF.eq,h₂',radiusMatrix_snd,add_zero,hS,hE]
-      simp [Z,neckRadius,Φ,κ] <;> ring
+      simp [Z,neckRadius,Φ,κ]; ring
 
 end TruthMines.SubextremalKerrHorizonGluing.Correction

@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 structure Shifted (κ t : ℝ) (w : Vec4) (J : DoubleNullJetData4) : Prop where
   lapse : J.Ω₀ (boost κ t w) = Real.exp ((κ/2)*t) * J.Ω₀ w

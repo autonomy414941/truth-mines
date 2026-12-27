@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 2A.2. Pointwise `u`-Taylor Extraction & Polynomial Pullback Perturbations -/
 
 /-- Order-1 `u`-Taylor extraction: if `f` is `C^1` on open `S` and `f w = (w 0) * Q w` on `S` with

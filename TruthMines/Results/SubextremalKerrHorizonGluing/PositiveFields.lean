@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 def protect (d t : ℝ) := t * Real.smoothTransition (t/d) + d * (1-Real.smoothTransition (t/d))
 

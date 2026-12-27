@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### Shared Stage-2 / Stage-5b Transverse Shear Algebra and Chain Steps D1 & D2 -/
 
 private lemma pderiv4_ne_zero_u_pow_mul_general (k : ℕ) {G : Vec4 → ℝ} {U : Set Vec4}
@@ -175,10 +173,8 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_1 1 1 (Or.inl rfl)]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
-      hbg_0 1 1 (by decide) (by decide), hbg_0 2 1 (by decide) (by decide),
-      hbg_0 3 1 (by decide) (by decide), hbg_0 1 2 (by decide) (by decide),
-      hbg_0 1 3 (by decide) (by decide),
+      or_self, or_false, false_or, ↓reduceIte,
+      hbg_0 1 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons,
@@ -188,7 +184,7 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_1 2 1 (Or.inr rfl)]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_false, false_or, ↓reduceIte,
       hbg_0 2 1 (by decide) (by decide), hbg_0 3 1 (by decide) (by decide),
       hbg_2 1 1 (by decide) (by decide), hbg_3 1 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
@@ -200,7 +196,7 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_1 3 1 (Or.inr rfl)]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_false, false_or, ↓reduceIte,
       hbg_0 2 1 (by decide) (by decide), hbg_0 3 1 (by decide) (by decide),
       hbg_2 1 1 (by decide) (by decide), hbg_3 1 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
@@ -212,7 +208,7 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_1 1 2 (Or.inl rfl)]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_false, false_or, ↓reduceIte,
       hbg_0 1 2 (by decide) (by decide), hbg_0 1 3 (by decide) (by decide),
       hbg_2 1 1 (by decide) (by decide), hbg_3 1 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
@@ -224,42 +220,40 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_22]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       hbg_001, hbg_111,
       hbg_0 2 2 (by decide) (by decide), hbg_0 2 3 (by decide) (by decide),
-      hbg_0 3 2 (by decide) (by decide), hbg_0 3 3 (by decide) (by decide),
+      hbg_0 3 2 (by decide) (by decide),
       hbg_2 2 1 (by decide) (by decide), hbg_3 3 1 (by decide) (by decide),
-      hbg_2 1 2 (by decide) (by decide), hbg_3 1 2 (by decide) (by decide),
-      hbg_2 3 1 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
+      hbg_2 1 2 (by decide) (by decide), hbg_3 1 2 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self, inv_eq_one_div]
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     field_simp [hΩ_ne, hdet_ne, hdet_ne']; ring
   · -- (2, 3)
     simp only [Fin.reduceFinMk]
     rw [hp1_32]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       hbg_001, hbg_111,
-      hbg_0 2 2 (by decide) (by decide), hbg_0 2 3 (by decide) (by decide),
+      hbg_0 2 2 (by decide) (by decide),
       hbg_0 3 2 (by decide) (by decide), hbg_0 3 3 (by decide) (by decide),
       hbg_2 2 1 (by decide) (by decide), hbg_3 3 1 (by decide) (by decide),
       hbg_2 1 2 (by decide) (by decide), hbg_3 1 2 (by decide) (by decide),
-      hbg_2 1 3 (by decide) (by decide), hbg_3 1 3 (by decide) (by decide),
-      hbg_2 3 1 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
+      hbg_2 3 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self, inv_eq_one_div]
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     field_simp [hΩ_ne, hdet_ne, hdet_ne']; ring
   · -- (3, 1)
     simp only [Fin.mk_one, Fin.reduceFinMk]
     rw [hp1_1 1 3 (Or.inl rfl)]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_false, false_or, ↓reduceIte,
       hbg_0 1 2 (by decide) (by decide), hbg_0 1 3 (by decide) (by decide),
       hbg_2 1 1 (by decide) (by decide), hbg_3 1 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
@@ -271,35 +265,31 @@ private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     rw [hp1_23]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       hbg_001, hbg_111,
-      hbg_0 2 2 (by decide) (by decide), hbg_0 2 3 (by decide) (by decide),
-      hbg_0 3 2 (by decide) (by decide), hbg_0 3 3 (by decide) (by decide),
+      hbg_0 2 2 (by decide) (by decide), hbg_0 2 3 (by decide) (by decide), hbg_0 3 3 (by decide) (by decide),
       hbg_2 2 1 (by decide) (by decide), hbg_3 3 1 (by decide) (by decide),
-      hbg_2 1 2 (by decide) (by decide), hbg_3 1 2 (by decide) (by decide),
-      hbg_2 1 3 (by decide) (by decide), hbg_3 1 3 (by decide) (by decide),
-      hbg_2 3 1 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
+      hbg_2 1 3 (by decide) (by decide), hbg_3 1 3 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self, inv_eq_one_div]
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     field_simp [hΩ_ne, hdet_ne, hdet_ne']; ring
   · -- (3, 3)
     simp only [Fin.reduceFinMk]
     rw [hp1_33]
     simp only [Fin.sum_univ_four, stage2DeltaGamma4, stage2RicOp,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
-      hbg_001, hbg_111,
-      hbg_0 2 2 (by decide) (by decide), hbg_0 2 3 (by decide) (by decide),
+      or_self, or_true, or_false, false_or, ↓reduceIte,
+      hbg_001, hbg_111, hbg_0 2 3 (by decide) (by decide),
       hbg_0 3 2 (by decide) (by decide), hbg_0 3 3 (by decide) (by decide),
       hbg_2 2 1 (by decide) (by decide), hbg_3 3 1 (by decide) (by decide),
       hbg_2 1 3 (by decide) (by decide), hbg_3 1 3 (by decide) (by decide),
-      hbg_2 3 1 (by decide) (by decide), hbg_3 2 1 (by decide) (by decide),
+      hbg_2 3 1 (by decide) (by decide),
       stage0Gamma4, stage0MetricDeriv4, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self, inv_eq_one_div]
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
     field_simp [hΩ_ne, hdet_ne, hdet_ne']; ring
 
 /-! #### Chain Step D1 (`J.toStage2` vs `J.toStage1`, solving Stage 2 `k1`) -/
@@ -430,7 +420,7 @@ private lemma christoffel4_toStage2_sub_toStage1_on_H {v_lo v_hi : ℝ} {J : Dou
   fin_cases σ <;> fin_cases a <;> fin_cases b <;>
     simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
@@ -506,7 +496,7 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
     fin_cases σ <;> fin_cases a <;> fin_cases b <;>
       simp only [stage2DeltaGamma4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-        or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        or_self, or_true, or_false, ↓reduceIte]
     all_goals
       first
       | exact differentiableAt_const 0
@@ -574,7 +564,7 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetBeta2, jetBeta3,
             jetGamma23, jetGamma33]; ring
         simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, and_false,
-          and_self, or_false, true_or, ↓reduceIte]
+          and_self, or_false, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 hK13_d hm t]
       · have hfn : (fun u => δh u 2 1) = fun u => (u 0 : ℝ) ^ 2 * K12 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, K12, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
@@ -586,33 +576,33 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       · have hfn : (fun u => δh u 2 2) = fun u => (u 0 : ℝ) ^ 1 * J.k22 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetGamma22]
-        simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 1 hz0 hk22_d hm t, pow_one]
       · have hfn : (fun u => δh u 2 3) = fun u => (u 0 : ℝ) ^ 1 * J.k23 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetGamma23]
-        simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_false, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 1 hz0 hk23_d hm t, pow_one]
       · have hfn : (fun u => δh u 3 1) = fun u => (u 0 : ℝ) ^ 2 * K13 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, K13, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetBeta2, jetBeta3,
             jetGamma23, jetGamma33]; ring
         simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+          and_self, false_and, or_self, or_true, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 hK13_d hm t]
       · have hfn : (fun u => δh u 3 2) = fun u => (u 0 : ℝ) ^ 1 * J.k23 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetGamma23]
-        simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 1 hz0 hk23_d hm t, pow_one]
       · have hfn : (fun u => δh u 3 3) = fun u => (u 0 : ℝ) ^ 1 * J.k33 (projH4 u) := by
           ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage2,
             DoubleNullJetData4.toStage1, doubleNullMetric4, jetGamma33]
-        simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
         rw [hfn, pderiv4_ne_zero_u_pow_mul_projH4 1 hz0 hk33_d hm t, pow_one]
     have hΓ_line : ∀ {t : ℝ}, γ t ∈ U →
         christoffel4 h₁ (γ t) 0 ν μ - christoffel4 h₂ (γ t) 0 ν μ =
@@ -678,7 +668,7 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
       fin_cases μ <;> fin_cases ν <;> (try contradiction) <;>
         (dsimp only [R_rem, d1_rem, d0_rem];
          simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-           and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or,
+           and_self, and_false, false_and, or_self, or_true, or_false,
            ↓reduceIte];
          fun_prop)
     refine pderiv4_zero_eq_of_line hF_d hR_diff ?_
@@ -693,7 +683,7 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
     fin_cases μ <;> fin_cases ν <;> (try contradiction) <;>
       (dsimp only [R_rem, d1_rem, d0_rem];
        simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-        and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte];
+        and_self, and_false, false_and, or_self, or_true, or_false, ↓reduceIte];
        ring)
   rw [ricci4_sub_of_deltaGamma_on_H hU_open hc₁ hc₂ hdet₁ hdet₂ hΔΓ_on_H hz_U hz0 hΔΓ_diff μ hν,
     hp0_row0]
@@ -853,15 +843,15 @@ private lemma dGamma_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNull
     · rw [not_or] at hpq0
       rcases hpq0 with ⟨hp, hq⟩
       fin_cases p <;> fin_cases q <;> (try contradiction)
-      · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_11]; exact (hjet_11.1 w hw_c hw0).2.1 a
+      · simp only [Fin.mk_one]; rw [hδ_11]; exact (hjet_11.1 w hw_c hw0).2.1 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_12]; exact (hjet_12.1 w hw_c hw0).2.1 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_13]; exact (hjet_13.1 w hw_c hw0).2.1 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_21]; exact (hjet_12.1 w hw_c hw0).2.1 a
-      · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_22]; exact (hjet_22.1 w hw_c hw0).2 a
-      · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_23]; exact (hjet_23.1 w hw_c hw0).2 a
+      · simp only [Fin.reduceFinMk]; rw [hδ_22]; exact (hjet_22.1 w hw_c hw0).2 a
+      · simp only [Fin.reduceFinMk]; rw [hδ_23]; exact (hjet_23.1 w hw_c hw0).2 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_31]; exact (hjet_13.1 w hw_c hw0).2.1 a
-      · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_32]; exact (hjet_23.1 w hw_c hw0).2 a
-      · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_33]; exact (hjet_33.1 w hw_c hw0).2 a
+      · simp only [Fin.reduceFinMk]; rw [hδ_32]; exact (hjet_23.1 w hw_c hw0).2 a
+      · simp only [Fin.reduceFinMk]; rw [hδ_33]; exact (hjet_33.1 w hw_c hw0).2 a
   intro w hw hw0 σ a b
   have hw_c := hU_sub hw
   obtain ⟨hΓe, hdΓe⟩ := pderiv4_zero_christoffel4_sub_on_H_of_jet1_eq hU_open hc₁_2 hc₂_2
@@ -885,32 +875,32 @@ private lemma dGamma_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNull
     · rw [not_or] at hpq0
       rcases hpq0 with ⟨hp, hq⟩
       fin_cases p <;> fin_cases q <;> (try contradiction)
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, ↓reduceIte]
+      · simp only [Fin.mk_one, Fin.isValue, Fin.reduceEq,
+          and_self, or_self, ↓reduceIte]
         rw [hδ_11]; exact (hjet_11.1 w hw_c hw0).2.2 0 0
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, ↓reduceIte]
+          and_self, false_and, or_self, ↓reduceIte]
         rw [hδ_12]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, ↓reduceIte]
+          and_self, false_and, or_self, ↓reduceIte]
         rw [hδ_13]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, ↓reduceIte]
+          and_self, and_false, or_self, ↓reduceIte]
         rw [hδ_21]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue,
+          and_self, ↓reduceIte]
         rw [hδ_22, hjet_22.2 w hw_c hw0, hpw]; ring
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, true_or, ↓reduceIte]
         rw [hδ_23, hjet_23.2 w hw_c hw0, hpw]; ring
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, ↓reduceIte]
+          and_self, and_false, or_self, ↓reduceIte]
         rw [hδ_31]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, false_and, or_true, ↓reduceIte]
         rw [hδ_32, hjet_23.2 w hw_c hw0, hpw]; ring
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
         rw [hδ_33, hjet_33.2 w hw_c hw0, hpw]; ring
   have hinv_w : (h₂ w)⁻¹ =
       doubleNullInvMat4 J.Ω₀ (fun _ => 0) (fun _ => 0) J.g22 J.g23 J.g33 w := by
@@ -929,7 +919,7 @@ private lemma dGamma_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNull
   fin_cases σ <;> fin_cases a <;> fin_cases b <;>
     simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      or_self, or_true, or_false, false_or, ↓reduceIte,
       doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
@@ -1056,7 +1046,7 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
     fin_cases σ <;> fin_cases a <;> fin_cases b <;>
       simp only [stage2DeltaGamma4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-        or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+        or_self, or_true, or_false, ↓reduceIte]
     all_goals
       first
       | exact differentiableAt_const 0
@@ -1111,31 +1101,31 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
         rw [hδ_12, pderiv4_ne_zero_u_pow_mul_general 3 hopen_cyl (hG12_cd.of_le (by norm_num))
           hz0 hm ht_c]
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, and_false,
-          and_self, or_false, true_or, ↓reduceIte]
+          and_self, or_false, ↓reduceIte]
         rw [hδ_13, pderiv4_ne_zero_u_pow_mul_general 3 hopen_cyl (hG13_cd.of_le (by norm_num))
           hz0 hm ht_c]
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, false_and,
           and_self, or_true, ↓reduceIte]
         rw [hδ_21, pderiv4_ne_zero_u_pow_mul_general 3 hopen_cyl (hG12_cd.of_le (by norm_num))
           hz0 hm ht_c]
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
         rw [hδ_22, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 (hh22_d.const_mul _) hm t,
           pderiv4_const_mul hh22_d (1 / 2) m]
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_false, ↓reduceIte]
         rw [hδ_23, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 (hh23_d.const_mul _) hm t,
           pderiv4_const_mul hh23_d (1 / 2) m]
       · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+          and_self, false_and, or_self, or_true, ↓reduceIte]
         rw [hδ_31, pderiv4_ne_zero_u_pow_mul_general 3 hopen_cyl (hG13_cd.of_le (by norm_num))
           hz0 hm ht_c]
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, ↓reduceIte]
         rw [hδ_32, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 (hh23_d.const_mul _) hm t,
           pderiv4_const_mul hh23_d (1 / 2) m]
-      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-          and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or, ↓reduceIte]
+      · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
         rw [hδ_33, pderiv4_ne_zero_u_pow_mul_projH4 2 hz0 (hh33_d.const_mul _) hm t,
           pderiv4_const_mul hh33_d (1 / 2) m]
     have hΓ_line : ∀ {t : ℝ}, γ t ∈ U →
@@ -1187,7 +1177,7 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, Fin.isValue,
         jetOmega4, jetBeta2, jetBeta3, DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4,
-        hp, hγ0, mul_one, mul_zero, add_zero,
+        hp, hγ0, mul_zero, add_zero,
         mul_pow, hsq_exp, one_div, hexp_inv, hpsub]
       ring
     let c₂_val : ℝ :=
@@ -1224,7 +1214,7 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
         dsimp only [d3_rem]
         fin_cases p <;> fin_cases q <;>
           simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or,
+            and_self, and_false, false_and, or_self, or_true, or_false,
             ↓reduceIte] <;>
           first
           | exact contDiff_const
@@ -1236,7 +1226,7 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
         dsimp only [d2_rem]
         fin_cases p <;> fin_cases q <;>
           simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or,
+            and_self, and_false, false_and, or_self, or_true, or_false,
             ↓reduceIte] <;>
           first
           | exact contDiff_const
@@ -1268,7 +1258,7 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
            pderiv4 1 G13 (γ t) = g13_1, pderiv4 2 G13 (γ t) = g13_2,
            pderiv4 3 G13 (γ t) = g13_3, Real.exp (-2 * t * J.w1 z) = eexp;
          simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-           and_self, and_false, false_and, or_self, or_true, true_or, or_false, false_or,
+           and_self, and_false, false_and, or_self, or_true, or_false,
            ↓reduceIte];
          ring)
     rw [h2c]

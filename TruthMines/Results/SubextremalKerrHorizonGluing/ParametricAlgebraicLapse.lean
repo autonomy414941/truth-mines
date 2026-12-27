@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralExactControl
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ConformalOpticalSeed
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CentralLapse
 
 /-!
 # Positive algebraic Raychaudhuri lapse in smooth Sobolev families
@@ -47,7 +46,6 @@ lemma shear_rep (hL : Rep P s L) (hM : Rep P s M) (hN : Rep P s N)
   have h₃₃ := ((hL.mul hnd).sub (hM.mul hmd)).div hd hp
   apply ((h₂₂.squared.add ((h₂₃.mul h₃₂).scale 2)).add h₃₃.squared).congr
   filter_upwards with q
-  change _=sphereMetricVShearSq4 (L q.1) (M q.1) (N q.1) q.2
   unfold sphereMetricVShearSq4 partialField
   ring
 
@@ -94,26 +92,6 @@ lemma algebraic_lapse_lower (ha : ContDiff ℝ ∞ a) (ha₀ : a 0∈Ioo P.lo P.
   filter_upwards with x z hz
   simp [algebraicLapse,raychaudhuriAlgebraicOmega0,rayIntegral,projH4_eq_self hz.2,
     initSlice4_eq_mkVec4,angle,partialField]
-
-theorem expanding_ray_seed (ha : ContDiff ℝ ∞ a) (ha₀ : a 0∈Ioo P.lo P.hi)
-    (hC : CutRep P.chart s C) (hCp : CutLower P.chart C)
-    (hφ : Rep P s φ) (hL : Rep P s L) (hM : Rep P s M) (hN : Rep P s N)
-    (hφf : Fixed φ) (hLf : Fixed L) (hMf : Fixed M) (hNf : Fixed N)
-    (hφp : Lower P φ) (hv : Lower P (partialField 1 φ)) (hLp : Lower P L)
-    (hdet : Lower P (area L M N)) :
-    Seed P s (algebraicLapse a C φ L M N)
-      (fun x z=>φ x z^2*L x z) (fun x z=>φ x z^2*M x z) (fun x z=>φ x z^2*N x z) := by
-  have hΩ := algebraic_lapse_rep ha ha₀ hC hφ hL hM hN hφf hLf hMf hNf hv hdet
-  have hp := algebraic_lapse_lower ha ha₀ hCp hφ hL hM hN hφf hLf hMf hNf hv hdet
-  refine ⟨Order.of_rep hΩ le_rfl (by omega),
-    Order.of_rep (hφ.squared.mul hL) le_rfl (by omega),
-    Order.of_rep (hφ.squared.mul hM) le_rfl (by omega),
-    Order.of_rep (hφ.squared.mul hN) le_rfl (by omega),
-    hp,hφp.sq.mul hLp,?_⟩
-  apply (hφp.sq.sq.mul hdet).congr
-  filter_upwards with q
-  unfold area
-  ring
 
 lemma Rep.smoothFixed {k : ℕ} (hf : Rep P s f) (hk : k≤s+2) (hfix : Fixed f) :
     ∀ᶠ x in 𝓝 0,ContDiffOn ℝ (k:WithTop ℕ∞) (f x) (cylH4 P.lo P.hi) := by

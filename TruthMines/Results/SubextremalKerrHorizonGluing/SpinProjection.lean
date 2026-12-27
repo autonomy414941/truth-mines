@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition
 
-set_option backward.isDefEq.respectTransparency false
-
 
 def readMat {s : ℕ} (hs : 2 ≤ s) (T : Sym2KillingH s) (c : Bool) (p : Pt2) : Mat :=
   fun a d => eval hs c p (T a d)

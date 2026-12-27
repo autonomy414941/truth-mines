@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 2D Rectangle Sobolev Embedding `H^{k+2}(S²) ↪ C^k((-2, 2)²)` and Pointwise Chart Evaluation -/
 
 /-- Directional planar partial derivative (`true ↦ ∂_X`, `false ↦ ∂_Y`). -/
@@ -334,7 +332,7 @@ lemma integral_box3_chart_sq_le (b : Bool) (u : SmoothSphereFn) :
     dsimp [g₂_raw, g₁_opp, smul_eq_mul]
     rw [abs_det_stereoTransition2CLM hne]
     have htr := u.transition_bool b hne
-    simp only [SmoothSphereFn.mul_chart, htr, ← sq]
+    simp only [htr, ← sq]
     have hw_tr :
         (1 / (normSq2 p) ^ 2) * roundAreaWeight2 (stereoTransition2 p) = roundAreaWeight2 p := by
       unfold roundAreaWeight2
@@ -355,7 +353,7 @@ lemma integral_box3_chart_sq_le (b : Bool) (u : SmoothSphereFn) :
   have hsum_int :
       (∫ p : Pt2, g₁ p ∂μ) + (∫ q : Pt2, g₁_opp q ∂μ) = sphereSobolevInner 0 u u := by
     unfold sphereSobolevInner sphereIntegral
-    cases b <;> simp only [Fintype.sum_bool, Bool.not_false, Bool.not_true]
+    cases b <;> simp only [Fintype.sum_bool]
     · exact add_comm _ _
     · rfl
   linarith
@@ -804,7 +802,7 @@ def iterPDerivEvalLM (dirs : List Bool) (b : Bool) (p : Pt2) : SmoothSphereFn �
             | nil => intro q; rfl
             | cons d' ds ih =>
               intro q
-              simp only [iterPDeriv, RingHom.id_apply, smul_eq_mul]
+              simp only [iterPDeriv]
               have hfun : iterPDeriv ds ((c • u).chart b) =
                   fun z => c * iterPDeriv ds (u.chart b) z :=
                 funext ih

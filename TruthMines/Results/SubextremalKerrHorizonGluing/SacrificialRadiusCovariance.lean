@@ -65,7 +65,7 @@ theorem sacRadius_stereo (h : ∀ i,(pack.W i).A 0=0 ∧ (pack.W i).B 0=0)
         (v:=fun i=>pderiv4 1 (M i) (stereoTransition4 z)) (by linarith : normSq2 (angle z)≠0) hdet
       rw [hcov z hz,hder] at hsq
       have hvec (f : Fin 3→ℝ) : ![f 0,f 1,f 2]=f := by funext j; fin_cases j <;> rfl
-      simp only [shearCoefficient,shearSq_as_angular,hvec]
+      simp only [shearCoefficient,shearSq_as_angular]
       exact congrArg ((1/8:ℝ)*·) hsq
   intro z hz
   apply hY.coordinate_change (by omega) hZ (W:=W) (isOpen_annulusCylH4 _ _ _)

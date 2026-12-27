@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.RaychaudhuriControl
+public import TruthMines.Results.SubextremalKerrHorizonGluing.ShiftTransport
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
@@ -17,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Optics
 
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 
 structure PD (i : Fin 4) (z : Vec4) (f : Vec4 → ℝ) (a : ℝ) : Prop where

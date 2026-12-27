@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.PathRestriction
+public import TruthMines.Results.SubextremalKerrHorizonGluing.TransportPaths
 
 /-!
 # Smooth dependence on parameters, initial time and terminal time
@@ -13,9 +13,6 @@ open Filter Set Topology
 open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
-
-
-set_option backward.isDefEq.respectTransparency false
 
 variable {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -36,14 +33,6 @@ def sample (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) : X × ℝ → Pa
 omit [CompleteSpace Y] in
 lemma sample_apply (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) (x : X) (t : ℝ) (s : Window) :
     sample ha hF (x,t) s = (t-a x) • F (x,(t-a x)*s.val + a x) := rfl
-
-omit [CompleteSpace Y] in
-lemma sample_shrink (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F)
-    (x : X) (t : ℝ) (s r : Window) :
-    sample ha hF (x,(t-a x)*s.val+a x) r = s.val • sample ha hF (x,t) (shrink s r) := by
-  rw [sample_apply, sample_apply, add_sub_cancel_right, smul_smul, mul_comm s.val,
-    mul_assoc (t-a x) s.val r.val]
-  rfl
 
 def trajectory (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (y : X → Y) (q : X × ℝ) : Path Y :=
@@ -77,13 +66,5 @@ theorem flow_smooth (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (hy : ContDiff ℝ ∞ y) :
     ContDiff ℝ ∞ (flow ha hA hF y) := by
   exact (evaluate (F := Y) last).contDiff.comp (trajectory_smooth ha hA hF hy)
-
-lemma flow_on_segment (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
-    (hF : ContDiff ℝ ∞ F) (y : X → Y) (x : X) (t : ℝ) (s : Window) :
-    flow ha hA hF y (x,(t-a x)*s.val+a x) = trajectory ha hA hF y (x,t) s := by
-  have h := source_restrict _ _ _ _ (y x) s (sample_shrink ha hA x t s)
-    (sample_shrink ha hF x t s) last
-  rw [shrink_last] at h
-  exact h
 
 end TruthMines.SubextremalKerrHorizonGluing.Parametric

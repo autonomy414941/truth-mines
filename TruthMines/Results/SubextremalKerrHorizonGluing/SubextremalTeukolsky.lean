@@ -3,6 +3,13 @@ module
 public import TruthMines.Results.SubextremalKerrHorizonGluing.RoundHodge
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
+/-!
+# Uniformization of the subextremal horizon
+
+The change of latitude and its inverse identify the angular charts used
+by the horizon transport with conformal coordinates on the round sphere.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -13,8 +20,6 @@ open scoped BoundedContinuousFunction ContDiff RealInnerProductSpace Topology
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-! ### Uniformizing the Kerr horizon by the round sphere -/
 /-- Spin parameter ratio `c_b = b² / (1 + b²) ∈ [0, 1/2)` for `|b| < 1`. -/
@@ -271,9 +276,6 @@ lemma contDiffOn_thetaRadialInv {b : ℝ} (hb : |b| < 1) :
 def thetaInvScale (b w : ℝ) : ℝ :=
   (thetaExpFactor b (thetaRadialInv b w))⁻¹
 
-lemma thetaInvScale_pos (b w : ℝ) : 0 < thetaInvScale b w :=
-  inv_pos.mpr (thetaExpFactor_pos b _)
-
 lemma contDiff_normSq2_smooth : ContDiff ℝ smoothOrder normSq2 :=
   (contDiff_fst.pow 2).add (contDiff_snd.pow 2)
 
@@ -364,14 +366,6 @@ lemma thetaFwd_halfTurn2 (b : ℝ) (p : Pt2) :
   rw [hn]
   unfold halfTurn2
   ext <;> dsimp <;> ring
-
-lemma thetaInv_halfTurn2 {b : ℝ} (hb : |b| < 1) (q : Pt2) :
-    thetaInv b (halfTurn2 q) = halfTurn2 (thetaInv b q) := by
-  apply (Equiv.ofBijective (thetaFwd b)
-    ⟨fun x y h => by rw [← thetaInv_thetaFwd hb x, h, thetaInv_thetaFwd hb y],
-     fun y => ⟨thetaInv b y, thetaFwd_thetaInv hb y⟩⟩).injective
-  change thetaFwd b (thetaInv b (halfTurn2 q)) = thetaFwd b (halfTurn2 (thetaInv b q))
-  rw [thetaFwd_thetaInv hb, thetaFwd_halfTurn2, thetaFwd_thetaInv hb]
 
 lemma thetaFwd_stereoTransition2 (b : ℝ) {p : Pt2} (hp : normSq2 p ≠ 0) :
     thetaFwd b (stereoTransition2 p) = stereoTransition2 (thetaFwd b p) := by
@@ -1042,22 +1036,6 @@ def thetaPullbackSphereEquiv (b : ℝ) (hb : |b| < 1) (s : ℕ) : SphereH s ≃L
         congr 1; ext c p
         change f.chart c (thetaInv b (thetaFwd b p)) = f.chart c p
         rw [thetaInv_thetaFwd hb])) u)
-
-lemma halfTurnCLM_thetaPullback (b : ℝ) (hb : |b| < 1) (s : ℕ) (u : SphereH s) :
-    halfTurnCLM s (thetaPullbackCLM b hb s u) = thetaPullbackCLM b hb s (halfTurnCLM s u) := by
-  refine congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq
-    (L₁ := (halfTurnCLM s).comp (thetaPullbackCLM b hb s))
-    (L₂ := (thetaPullbackCLM b hb s).comp (halfTurnCLM s)) fun f => ?_)) u
-  dsimp
-  rw [thetaPullbackCLM_smooth, halfTurnCLM_smooth, halfTurnCLM_smooth, thetaPullbackCLM_smooth]
-  congr 1; ext c p
-  change f.chart c (thetaFwd b (halfTurn2 p)) = f.chart c (halfTurn2 (thetaFwd b p))
-  rw [thetaFwd_halfTurn2]
-
-/-- **`R_π`-Even Global Uniformization Isomorphism `thetaPullbackEquiv`**:
-`Θ_b^* : SphereEvenH s ≃L[ℝ] SphereEvenH s` for every `|b| < 1` and every `s ∈ ℕ`. -/
-def thetaPullbackEquiv (b : ℝ) (hb : |b| < 1) (s : ℕ) : SphereEvenH s ≃L[ℝ] SphereEvenH s :=
-  restrictSphereEvenEquiv (thetaPullbackSphereEquiv b hb s) (halfTurnCLM_thetaPullback b hb s)
 
 lemma evalChartH_thetaPullbackCLM {s : ℕ} (hs : 2 ≤ s) (b : ℝ) (hb : |b| < 1)
     (u : SphereH s) (c : Bool) (p : Pt2) :

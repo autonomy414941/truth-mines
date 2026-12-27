@@ -64,12 +64,6 @@ lemma quadrature_stereo (c : Bool) (x : X) {p : Pt2} (hp : normSq2 p≠0) :
     W.quadrature (!c) x (stereoTransition2 p)=W.quadrature c x p :=
   Disk.eval_switch (by omega) c (W.B x) hp
 
-lemma rho_stereo (c : Bool) (x : X) (t : ℝ) {p : Pt2} (hp : normSq2 p≠0) :
-    W.rho (!c) x (mkVec4 0 t (stereoTransition2 p).1 (stereoTransition2 p).2)=
-      W.rho c x (mkVec4 0 t p.1 p.2) := by
-  simp only [rho,angle,mkVec4_one,mkVec4_two,mkVec4_three,Prod.mk.eta]
-  rw [W.amplitude_stereo c x hp,W.quadrature_stereo c x hp]
-
 lemma rho_other_zero (x : X) {z : Vec4} (hp : normSq2 (angle z)<1/4) :
     W.rho (!W.source) x z=0 := by
   simp [rho,amplitude,quadrature,W.quietA x _ hp,W.quietB x _ hp]

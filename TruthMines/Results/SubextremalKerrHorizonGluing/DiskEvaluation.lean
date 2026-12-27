@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Disk
 
 open Superposition ContinuousLinearMap
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {s : ℕ}
 
 def slope (s : ℕ) (b : Bool) :

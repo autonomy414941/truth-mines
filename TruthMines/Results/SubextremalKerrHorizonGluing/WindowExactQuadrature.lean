@@ -22,12 +22,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse.Waveform
 
 open TruthMines.BlackHoleUniqueness
 
-theorem cost_quad_zero (f : Waveform) : cost f f.diff=0 := by
-  have h := parts 0 f.diff f.diff
-  rw [pair_symm 0 f.diff.diff f.diff] at h
-  unfold cost
-  linarith
-
 theorem flux_quad_forward_zero (f : Waveform) : flux f f.diff=0 := by
   have h := parts (-1) f.diff f.diff
   rw [pair_symm (-1) f.diff.diff f.diff] at h
@@ -40,34 +34,11 @@ theorem flux_quad_backward (f : Waveform) :
   rw [flux_quad_forward_zero] at h
   linarith
 
-theorem quadrature_cost (f : Waveform) (a b : ℝ) :
-    cost (mix f f.diff a b) (mix f f.diff a b)=cost f f*a^2+cost f.diff f.diff*b^2 := by
-  rw [cost_mix,bill,cost_quad_zero]
-  ring
-
 theorem quadrature_flux (f : Waveform) (a b u v : ℝ) :
     flux (mix f f.diff a b) (mix f f.diff u v)=
       flux f f*a*u-flux f f*b*u+flux f.diff f.diff*b*v := by
   rw [flux_mix,potentialD,flux_quad_forward_zero,flux_quad_backward]
   ring
-
-theorem quadrature_flux_delta (f : Waveform) (a b u v : ℝ) :
-    flux (mix f f.diff a b) (mix f f.diff u v)-flux (f.scale a) (f.scale u)=
-      -flux f f*b*u+flux f.diff f.diff*b*v := by
-  rw [quadrature_flux]
-  have he : mix f f.diff a 0=f.scale a := by
-    apply same
-    intro t
-    simp [mix,scale,add]
-  have hf : mix f f.diff u 0=f.scale u := by
-    apply same
-    intro t
-    simp [mix,scale,add]
-  rw [← he,← hf,quadrature_flux]
-  ring
-
-lemma mix_zero_moment {f g : Waveform} (hf : f.L (-1)=0) (hg : g.L (-1)=0) (a b : ℝ) :
-    (mix f g a b).L (-1)=0 := by rw [mix_L,hf,hg,mul_zero,mul_zero,add_zero]
 
 /-- The full exact weighted impulse, including its nonzero linear divergence moment. -/
 theorem impulse_moment_full {u v vx vy : Waveform} (a b X Y : ℝ) :
@@ -90,16 +61,6 @@ theorem impulse_moment_full {u v vx vy : Waveform} (a b X Y : ℝ) :
   have hy' := L_diff vy (-1)
   simp only [w,L_add,L_scale,hu',hx',hy']
   unfold flux pair
-  ring
-
-/-- The weighted impulse's linear divergence part cancels exactly;
-the remaining mixed product is the full nonlinear flux. -/
-theorem impulse_moment {u v vx vy : Waveform} (hu : u.L (-1)=0)
-    (hx : vx.L (-1)=0) (hy : vy.L (-1)=0) (a b X Y : ℝ) :
-    (∫ t in (-(1/4):ℝ)..1/4,Real.exp t/2*
-      (u.diff t*(v t+2*v.diff t)-a*(vx.diff t+X*u.diff t)-
-        b*(vy.diff t+Y*u.diff t)))=flux u v := by
-  rw [impulse_moment_full,hu,hx,hy]
   ring
 
 end TruthMines.SubextremalKerrHorizonGluing.Pulse.Waveform

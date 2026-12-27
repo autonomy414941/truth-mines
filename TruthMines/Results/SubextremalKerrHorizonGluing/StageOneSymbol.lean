@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Exact Stage 1–2 Top-Order (`l ∈ {3, 4, 5}`) Planar Symbols -/
 
 lemma kerrExpWeight_zero (b : ℝ) (z : Vec4) : kerrExpWeight b 0 z = 1 := by
@@ -386,7 +384,7 @@ lemma stage1Top_linChristoffel_1 (b : ℝ) (hb : |b| < 1) (c : Bool)
       constructor
       · intro σ hσ
         fin_cases σ <;> [skip; exact absurd rfl hσ; skip; skip] <;>
-          simp [invStage0Mat4, Matrix.mul_apply, Fin.sum_univ_four]
+          simp [invStage0Mat4]
       · simp only [invStage0Mat4, Matrix.neg_apply, Matrix.mul_apply, Fin.sum_univ_four,
           Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, hΩ_sq]
@@ -645,19 +643,10 @@ lemma stage1Top_ric1A_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       rcases hA with rfl | rfl <;>
         (simp only [hG0, hG1, hlinGam_w,
            (hA_01 2 (Or.inl rfl)).1, (hA_01 2 (Or.inl rfl)).2.1, (hA_01 2 (Or.inl rfl)).2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.2.2.2.1,
-           (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.2.2.2.2,
+           (hA_01 2 (Or.inl rfl)).2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.1, (hA_01 2 (Or.inl rfl)).2.2.2.2.2.2.2.2.2.2.2.2.1,
            (hA_01 3 (Or.inr rfl)).1, (hA_01 3 (Or.inr rfl)).2.1, (hA_01 3 (Or.inr rfl)).2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.2.2.2.1,
-           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.2.2.2.2,
+           (hA_01 3 (Or.inr rfl)).2.2.2.1,
+           (hA_01 3 (Or.inr rfl)).2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.1, (hA_01 3 (Or.inr rfl)).2.2.2.2.2.2.2.2.2.2.2.2.1,
            Fin.isValue, Fin.reduceEq, or_self, or_true, or_false, and_self, and_true, and_false, ↓reduceIte,
            Finset.sum_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))), Finset.sum_singleton]
          ring)
@@ -970,7 +959,7 @@ lemma stage1Top_qA_props (b : ℝ) (hb : |b| < 1) (c : Bool)
             ((contDiff_kerrExpWeight b (-1)).differentiable (by simp [smoothOrder]) (projH4 z))
             ((contDiff_liftPt2_4 hω_cd).differentiable (by simp [smoothOrder]) (projH4 z)) 1,
           pderiv4_one_kerrExpWeight, pderiv4_one_liftPt2_4]
-      simp [liftPt2_4, kerrExpWeight_projH4]; try ring
+      simp [liftPt2_4, kerrExpWeight_projH4]
     have hd1_g_eq : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H →
         (fun z => pderiv4 1 (fun w => c_g * kerrExpWeight b α_g w * H (w 2, w 3)) (projH4 z)) =
         fun z => ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z) * liftPt2_4 H z := by

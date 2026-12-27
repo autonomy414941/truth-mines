@@ -73,7 +73,7 @@ theorem assembled_physical_bridge {k : ℕ} (hk : 3≤k) {σ : ℝ} (hσ : 0<σ)
   have hd₁ : d*δ₁=E.initialWidth D := by dsimp [d,δ₁];field_simp [hσ.ne']
   have hd₃ : d*δ₃=1/16 := by dsimp [d,δ₃];field_simp [hσ.ne']
   have hv₁ : d*v₁+e=(-4:ℝ):=physicalTime_lo hσ
-  have hv₃ : d*v₃+0=1:=by dsimp [d,v₃];field_simp [hσ.ne'] <;> norm_num
+  have hv₃ : d*v₃+0=1:=by dsimp [d,v₃];field_simp [hσ.ne']; norm_num
   have hL : L<v₁:=mul_lt_mul_of_pos_left (by linarith [D.δLpos]) hσ
   have hv : v₁<v₃ := by
     change σ*(-4-e)<σ
@@ -107,7 +107,7 @@ theorem assembled_physical_bridge {k : ℕ} (hk : 3≤k) {σ : ℝ} (hσ : 0<σ)
     exact mem_jetDoubleNullDomain4_of_zero hz' hz.1 ((hP c).xx z hz') ((hP c).det z hz')
   have hgt (M a : ℝ) (c : Bool) (i j : Fin 4) : ContDiffOn ℝ 2
       (fun z=>kerrIngoingPolarMetric4 c M a z i j) kerrPositiveRadiusDomain4 :=
-    ((satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 c M a).smooth i j).of_le (by simp [smoothOrder])
+    ((satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 c M a).smooth i j).of_le (by simp)
   have hP0:=E.entrancePhysical_spec D C hk hσ hE
   have hSrc (c : Bool) (i j : Fin 4) : ContDiffOn ℝ 2
       (fun z=>jetDoubleNullMetric4 (E.entrancePhysical D C σ x c) z i j)

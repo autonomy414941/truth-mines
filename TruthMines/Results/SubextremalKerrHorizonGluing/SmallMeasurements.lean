@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {b : ℝ} {hb : |b| < 1} {s : ℕ}
@@ -31,6 +29,9 @@ theorem zero_measurements {U : State X s → Sym2KillingH (s+4)}
     {S : Set (State X s)} (hS : S ∈ 𝓝 0) :
     ∀ᶠ x in 𝓝 (0 : X), ∃ q : Control s, (x,q) ∈ S ∧
       measureK b hb s (U (x,q)) = 0 ∧ measureH b hb s (V (x,q)) = 0 := by
+  let _ : NormedAddCommGroup (State X s) := inferInstance
+  let _ : NormedAddCommGroup (FirstError s) := inferInstance
+  let _ : NormedAddCommGroup (SecondError s) := inferInstance
   let K := measureK b hb s
   let H := measureH b hb s
   let R : State X s → Error s := fun y => (K (U y),H (V y))

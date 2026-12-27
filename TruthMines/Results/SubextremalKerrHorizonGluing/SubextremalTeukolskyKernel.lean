@@ -2,6 +2,16 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.PoleFactorization
 
+/-!
+# From uniqueness of regular even modes to continuous linear inverses
+
+Regularity of kernel elements allows separation in the axial angle.
+Fourier uniqueness kills both tensor components and, in the coupled
+case, the lapse. Compactness of the remainder gives surjectivity.
+The two mode hypotheses here are proved in `FirstMomentEquiv` and
+`SecondMomentEquiv`.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -12,8 +22,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- Smooth pole-regular mode uniqueness for the PSub channel at fixed spin.
 The quantifier includes zero and both signs of the even Fourier index. -/
@@ -345,7 +353,9 @@ theorem ker_subextremalQShearCLM_modes (b : ℝ) (hb : |b| < 1) (s : ℕ)
 def pSubEquivOfModes (b : ℝ) (hb : |b| < 1) (s : ℕ) (h : PSubModeUnique b) :
     (SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8)) ≃L[ℝ]
       (SphereEvenL2H s × SphereEvenL2H s) :=
-  continuousLinearEquivOfCompactPerturbation (pSubPrincipalEquiv s)
+  continuousLinearEquivOfCompactPerturbation
+    (E := SphereEvenL2H (s + 8) × SphereEvenL2H (s + 8))
+    (F := SphereEvenL2H s × SphereEvenL2H s) (pSubPrincipalEquiv s)
     (L := subextremalPSubCLM b hb s)
     (K := subextremalPSubCLM b hb s - (pSubPrincipalEquiv s).toContinuousLinearMap)
     (by abel)
@@ -360,7 +370,9 @@ def pSubEquivOfModes (b : ℝ) (hb : |b| < 1) (s : ℕ) (h : PSubModeUnique b) :
 def qShearEquivOfModes (b : ℝ) (hb : |b| < 1) (s : ℕ) (h : QShearModeUnique b) :
     ((SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4)) ≃L[ℝ]
       ((SphereEvenL2H s × SphereEvenL2H s) × SphereEvenH (s + 2)) :=
-  continuousLinearEquivOfCompactPerturbation (qShearPrincipalEquiv s)
+  continuousLinearEquivOfCompactPerturbation
+    (E := (SphereEvenL2H (s + 6) × SphereEvenL2H (s + 6)) × SphereEvenH (s + 4))
+    (F := (SphereEvenL2H s × SphereEvenL2H s) × SphereEvenH (s + 2)) (qShearPrincipalEquiv s)
     (L := subextremalQShearCLM b hb s)
     (K := subextremalQShearCLM b hb s - (qShearPrincipalEquiv s).toContinuousLinearMap)
     (by abel)

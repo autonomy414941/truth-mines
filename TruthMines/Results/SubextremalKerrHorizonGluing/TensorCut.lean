@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition
 
-set_option backward.isDefEq.respectTransparency false
-
 
 open Collar TruthMines.BlackHoleUniqueness
 

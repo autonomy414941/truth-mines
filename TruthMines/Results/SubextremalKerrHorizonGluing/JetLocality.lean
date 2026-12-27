@@ -12,8 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Tangential `(X, Y)`-jet vanishing up to order `m` along the vertical generator
 `{(0, v, p₀.1, p₀.2) | v ∈ (0, 2)}`. -/
 def XYJetZeroAt : ℕ → Pt2 → (Vec4 → ℝ) → Prop
@@ -405,7 +403,7 @@ lemma Jet4ZeroAt.linRicci4 {U : Set Vec4} (hU : IsOpen U) {z₀ : Vec4} (hz₀ :
           (Equiv.Perm.sign σ : ℝ) * (M w (σ 0) 0 * M w (σ 1) 1 * M w (σ 2) 2 * M w (σ 3) 3) := by
       ext w; rw [Matrix.det_apply']
       refine Finset.sum_congr rfl fun σ _ => ?_
-      simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+      simp [Fin.prod_univ_four]
     rw [hfn]
     exact ContDiffOn.sum fun σ _ =>
       contDiffOn_const.mul ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))

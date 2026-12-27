@@ -14,8 +14,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 1. Finite-Regularity `C^r` Smoothness of Curvature and `iteratedFDeriv` 2-Jet Equivalence -/
 
 lemma pderiv4_inv_of_ne {f : Vec4 → ℝ} {x : Vec4}
@@ -98,80 +96,6 @@ lemma contDiffOn_ricci4_nat (r : ℕ) {h : Sym2Field4} {U : Set Vec4}
       (((hΓ σ σ lam).of_le hle0).mul ((hΓ lam ν μ).of_le hle0)).sub
         (((hΓ σ ν lam).of_le hle0).mul ((hΓ lam σ μ).of_le hle0))
   exact (hd1.sub hd2).add hq
-
-private def scaleCoordCLM4_jet (μ : Fin 4) : ℝ →L[ℝ] (Vec4 →L[ℝ] ℝ) :=
-  (ContinuousLinearMap.id ℝ ℝ).smulRight (coordCLM4 μ)
-
-/-- Pointwise 2-jet agreement in coordinate partial derivatives (`f₁ z = f₂ z`, `pderiv4 a`, and
-`pderiv4 a (pderiv4 b ·)`) implies equality of `iteratedFDeriv ℝ j` for all `j ≤ 2`. -/
-lemma iteratedFDeriv_eq_of_jet2_eq {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
-    (hc₁ : ContDiffAt ℝ 2 f₁ z) (hc₂ : ContDiffAt ℝ 2 f₂ z)
-    (h0 : f₁ z = f₂ z)
-    (h1 : ∀ a : Fin 4, pderiv4 a f₁ z = pderiv4 a f₂ z)
-    (h2 : ∀ a b : Fin 4, pderiv4 a (pderiv4 b f₁) z = pderiv4 a (pderiv4 b f₂) z)
-    {j : ℕ} (hj : j ≤ 2) :
-    iteratedFDeriv ℝ j f₁ z = iteratedFDeriv ℝ j f₂ z := by
-  interval_cases j
-  · ext m
-    simp [h0]
-  · ext m
-    rw [iteratedFDeriv_one_apply, iteratedFDeriv_one_apply,
-      fderiv_apply_eq_sum_pderiv4, fderiv_apply_eq_sum_pderiv4]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [h1 a]
-  · have hfd_eq : ∀ g : Vec4 → ℝ,
-        fderiv ℝ g = ∑ b : Fin 4, (fun w => scaleCoordCLM4_jet b (pderiv4 b g w)) := by
-      intro g
-      ext w v
-      rw [fderiv_apply_eq_sum_pderiv4]
-      simp [scaleCoordCLM4_jet, Finset.sum_apply, coordCLM4_apply]
-      refine Finset.sum_congr rfl fun b _ => mul_comm _ _
-    have hp₁_diff : ∀ b : Fin 4, DifferentiableAt ℝ (pderiv4 b f₁) z := fun b =>
-      (contDiffAt_pderiv4 (n := 1) b hc₁ (by norm_num)).differentiableAt one_ne_zero
-    have hp₂_diff : ∀ b : Fin 4, DifferentiableAt ℝ (pderiv4 b f₂) z := fun b =>
-      (contDiffAt_pderiv4 (n := 1) b hc₂ (by norm_num)).differentiableAt one_ne_zero
-    ext m
-    rw [iteratedFDeriv_succ_apply_right (n := 1),
-      iteratedFDeriv_succ_apply_right (n := 1),
-      iteratedFDeriv_one_apply, iteratedFDeriv_one_apply]
-    have hff : ∀ (g : Vec4 → ℝ),
-        (∀ b : Fin 4, DifferentiableAt ℝ (pderiv4 b g) z) →
-        fderiv ℝ (fderiv ℝ g) z (Fin.init m 0) (m (Fin.last 1)) =
-          ∑ b : Fin 4, (m (Fin.last 1) b) *
-            ∑ a : Fin 4, (Fin.init m 0 a) * pderiv4 a (pderiv4 b g) z := by
-      intro g hpg
-      rw [hfd_eq g]
-      have hd_sum : HasFDerivAt (∑ b : Fin 4, fun w => scaleCoordCLM4_jet b (pderiv4 b g w))
-          (∑ b : Fin 4, (scaleCoordCLM4_jet b).comp (fderiv ℝ (pderiv4 b g) z)) z := by
-        have hfn : (∑ b : Fin 4, fun w => scaleCoordCLM4_jet b (pderiv4 b g w)) =
-            fun w => ∑ b : Fin 4, scaleCoordCLM4_jet b (pderiv4 b g w) := by
-          ext w v; simp
-        rw [hfn]
-        exact HasFDerivAt.fun_sum fun b _ =>
-          (scaleCoordCLM4_jet b).hasFDerivAt.comp z (hpg b).hasFDerivAt
-      rw [hd_sum.fderiv]
-      simp only [FunLike.coe_sum, Finset.sum_apply, ContinuousLinearMap.comp_apply,
-        scaleCoordCLM4_jet, ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply,
-        _root_.smul_apply, coordCLM4_apply, smul_eq_mul]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [fderiv_apply_eq_sum_pderiv4, mul_comm]
-    rw [hff f₁ hp₁_diff, hff f₂ hp₂_diff]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    congr 1
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [h2 a b]
-
-lemma iteratedFDeriv_eq_of_metricJet2EqAt4 {h₁ h₂ : Sym2Field4} {z : Vec4}
-    (hc₁ : ∀ p q : Fin 4, ContDiffAt ℝ 2 (fun w => h₁ w p q) z)
-    (hc₂ : ∀ p q : Fin 4, ContDiffAt ℝ 2 (fun w => h₂ w p q) z)
-    (hjet : MetricJet2EqAt4 h₁ h₂ z)
-    {j : ℕ} (hj : j ≤ 2) (μ ν : Fin 4) :
-    iteratedFDeriv ℝ j (fun w => h₁ w μ ν) z =
-      iteratedFDeriv ℝ j (fun w => h₂ w μ ν) z :=
-  iteratedFDeriv_eq_of_jet2_eq (hc₁ μ ν) (hc₂ μ ν)
-    (congr_fun (congr_fun hjet.1 μ) ν)
-    (fun a => hjet.2.1 a μ ν)
-    (fun a b => hjet.2.2 a b μ ν) hj
 
 /-! ### 2. Tangential Jet Propagation and Order-`u²` / Order-`u³` Ricci Difference Tables -/
 

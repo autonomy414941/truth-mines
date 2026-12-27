@@ -61,7 +61,7 @@ theorem RadiusMotion.stereo {a b t : ℝ} {r : ℕ} (hr : 1≤r)
         (hBd _ hw').ne'
       rw [hAng w hw,hder] at hsq
       have hvec (f : Fin 3→ℝ) : ![f 0,f 1,f 2]=f := by funext j; fin_cases j <;> rfl
-      simp only [shearCoefficient,shearSq_as_angular,hvec]
+      simp only [shearCoefficient,shearSq_as_angular]
       exact congrArg ((1/8:ℝ)*·) hsq
   apply hY.coordinate_change hr hZ (W:=W) (isOpen_annulusCylH4 _ _ _)
     (fun _ hw=>hw.1) hT (fun _ hw=>(stereoTransition4_mem_cylH4_of_annulus hw).1)
