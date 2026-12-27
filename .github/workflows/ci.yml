@@ -970,7 +970,7 @@ jobs:
           git -C "$drat_dir" init -q
           git -C "$drat_dir" fetch --depth 1 https://github.com/marijnheule/drat-trim.git 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
           git -C "$drat_dir" checkout -q FETCH_HEAD
-          gcc -std=c99 -O2 "$drat_dir/drat-trim.c" -o "$bin_dir/drat-trim"
+          gcc -std=gnu99 -O2 "$drat_dir/drat-trim.c" -o "$bin_dir/drat-trim"
           test -x "$bin_dir/drat-trim"
 
           echo "CADICAL_DIR=$cadical_dir" >> "$GITHUB_ENV"
