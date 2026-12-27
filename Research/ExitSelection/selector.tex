@@ -1,0 +1,1284 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Continuous selection of exit charts in smooth vacuum gravity},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Continuous selection of exit charts\\[3pt] in smooth vacuum gravity\par}
+\medskip
+\noindent
+The weak extension in the four-dimensional censorship problem may
+change with every perturbation of the data. Even the maximal
+developments need not have a common manifold on which they are
+simultaneously maximal. We show that on a residual subset all
+individual exit charts persist in a precise sense including the
+strong Sobolev topology, an escape test at the moving graph and
+smooth convergence in the interior. No separability of the
+all-order weighted data space is needed. We also show that an
+exit with a recurrent supply of signals from infinity is null
+almost everywhere and has strong stability of its boundary slopes.
+An exact phase flux law for both null and timelike geodesics then
+gives a holonomy test involving only finite observations in arbitrary
+nearby smooth developments. The argument uses no field equation on
+the added side.
+
+\section{The data and the quantifiers}
+
+Fix a smooth connected three-manifold $S$ and its asymptotically
+flat end structure with a compact core and a positive finite number of
+ends. The manifold is Hausdorff and second countable. Use the smooth
+vacuum data space $X$ of \cite{claim}. The initial metric $h$ is
+positive definite and complete, the second fundamental form is $k$,
+and on each end
+\[
+     |\partial^j(h-\delta)|=O(r^{-1-j}),\qquad
+     |\partial^j k|=O(r^{-2-j}),\qquad j=0,1,\ldots.
+\]
+The topology uses compact smooth seminorms and, for differences, the
+supremum seminorms corresponding to all these bounds in the fixed
+end coordinates. Use the same notation $X$ for the compact initial
+manifold problem if there are no ends, omitting all end conditions.
+Denote the marked maximal globally hyperbolic development by
+$(M_d,g_d)$ for $d\in X$. Use the future normal convention and zero
+cosmological constant. Write
+\[
+ \cE=\{d\in X:\ M_d\text{ admits a future }\W\text{ extension}\}.
+\]
+This means that a smooth isometric embedding as a proper open
+subset of a smooth connected four-manifold with a continuous
+nondegenerate Lorentzian metric locally in $W^{1,2}$ has a smooth
+future timelike exit. It is timelike up to and including its endpoint.
+The extension manifold is Hausdorff and second countable. Only the
+time orientation on the embedded side is used.
+
+\begin{thm}\label{main}
+There is a dense $G_\delta$ set $D\subset X$ with the following
+properties.
+\begin{enumerate}
+\item $\cE\cap D$ is relatively open and closed in $D$.
+If $\cE$ is nonmeagre, there is a nonempty open set $O\subset X$
+such that every $d\in D\cap O$ is extendible.
+\item At each $d\in D$, every normalized exit chart as in Section~2
+can be continued to a family on a relative neighbourhood in $D$
+continuous at every point of that neighbourhood and agreeing with
+the prescribed chart at $d$. Its size is fixed. Both the upper
+graph and the metric converge uniformly, and the metric converges
+strongly in $H^1$ on a fixed four-dimensional box. The inverse
+charts converge smoothly on compact subsets below the graph,
+in finite Cauchy identifications. The escape tests of Section~4
+hold uniformly along convergent sequences.
+\item One can require the continuation to preserve a fixed bound
+from a compact exhaustion for the initial causal past of the strip,
+if the given chart has the bound. Alternatively one can preserve
+dense access to an arbitrarily distant part of a specified end,
+if the given chart has this property. Every actual future exit has
+a subchart of one of these types. In the latter case the graphs
+are null almost everywhere and converge strongly in $W^{1,p}$
+on the spatial ball for every finite $p$.
+\end{enumerate}
+\end{thm}
+
+Thus in case of failure of genericity one can work with
+a stable, fully specified family of actual weak exits for residual
+data throughout an open set. A single exceptional extendible datum
+does not imply such a family. We give a finite-observation version
+below. Showing that no such family exists is still required to prove
+the generic censorship statement.
+\section{A strip equivalent to an extension}
+
+Write $\eta=\operatorname{diag}(-1,1,1,1)$ and
+$Q_r=(-4r,4r)\times B_r^3$ in variables $(t,y)$, for a positive
+rational $r$. A normalized exit chart consists of the following.
+\begin{itemize}
+\item A function $f$ on the closed spatial ball with $f(0)=0$ and
+Lipschitz constant at most $2$. Write $U_f=Q_r\cap\{t<f(y)\}$.
+\item A symmetric matrix $G$ on the closed box with entries in
+$C^0(\overline Q_r)\cap H^1(Q_r)$, equal to $\eta$ at $0$ and
+differing from it entrywise by at most $1/500$.
+\item A smooth injective local diffeomorphism $Y:U_f\to M_d$
+with image in $I^+(S)$ satisfying $Y^*g_d=G$ and with $Y_*\partial_t$
+future timelike. Whenever $q_i\in U_f$ tends to $(f(y),y)$ for
+$|y|<r$, the sequence $Y(q_i)$ escapes every compact subset of
+$M_d$.
+\end{itemize}
+An exit chart in this sense includes a choice of continuation of
+the coefficients across the graph. Extra identifications of the
+original spacetime with points beyond this graph are irrelevant.
+
+\begin{lem}\label{glue}
+A datum belongs to $\cE$ if and only if it has a normalized exit
+chart.
+\end{lem}
+\begin{proof}
+For necessity one can use the first-exit construction
+\cite[Proposition 2.2]{strip} or \cite[Lemmas 3.1--3.2]{Kerr}.
+Here are the details fixing the constants. Straighten the smooth
+timelike curve and normalize the linear coordinates at the endpoint
+so that the tangent points along $\partial_t$ and the metric is
+$\eta$. The early part of a sufficiently short terminal segment
+lies in $I^+(S)$. Indeed its inverse has no future endpoint in $M_d$,
+so a past extension to an inextendible timelike curve crosses $S$.
+Use a precompact chart with the stated pinching, so that all slopes
+$|\dot y/\dot t|<3/4$ are timelike. Choose bottom height $-a$ on
+the central line. On a small ball every vertical from $-a$ to
+$-a/4$ lies in the embedded $I^+(S)$. All verticals have a first
+exit by $a/4$ after reducing the ball. Otherwise deform a vertical
+segment from $-a$ to $a/4$ by linear spatial interpolation to
+the broken path through the origin. Each intermediate path has
+the same endpoints and is timelike. The parameters giving paths
+inside the image are open, and closed by compactness of the
+intrinsic causal diamond between the endpoints. This is impossible.
+
+The same interpolation through one first exit to a point just
+below a higher one proves $|f(y)-f(y')|\le2|y-y'|$. The first
+leg has small speed since its duration is at least $3a/4$ and
+the second leg can have speed $<1/2$ if the bound fails.
+Shrink to a rational box. The metric restricts as claimed and
+the inverse chart is smooth on the image side by the isometry
+and the inverse function theorem. Escape follows from compactness
+of the image of any compact set and the fact that the first
+exits are outside the image.
+
+Conversely glue $Q_r$ to $M_d$ by identifying $U_f$ with its
+image by $Y$. The identification graph is relatively closed in
+$Q_r\times M_d$ by escape. Thus unpaired points in the two open
+pieces can be separated by open product neighbourhoods missing
+that graph. The glued manifold is Hausdorff, second countable,
+smooth and connected. The metric is Lorentzian by pinching, and
+agrees on the overlap. It belongs locally to $C^0\cap H^1$ in
+all smooth coordinates by smooth changes of variables on compact
+subsets, approximation and the product rule. The central vertical
+through the origin gives the required endpoint. One can extend
+a short affine parametrization of the vertical on $[0,1]$
+smoothly to the real line by keeping its image in the box with
+a smooth cutoff outside a slightly longer interval.
+\end{proof}
+
+If only a continuous metric on the closure from below and finite
+$L^2$ norms of its classical first derivatives are supplied, shrink
+the box and reflect the entries across $t=f(y)$. Composition with
+$(t,y)\mapsto(2f(y)-t,y)$ preserves $H^1$ off the graph by the
+bi-Lipschitz change of variables. The two traces agree, so the
+pieces join in $H^1$. This also gives a converse on paper to the
+one-sided collar test of \cite{direct}, restricted to a smaller box.
+Indeed, on the central vertical the escaping inverse curve crosses
+into $I^+(S)$ by the same Cauchy argument, and a sufficiently
+small box above that crossing lies in $I^+(S)$.
+\section{Finite observations in varying developments}
+
+Recall first two facts used below. The data space is completely
+metrizable, and the inclusion into the compact-open smooth data
+space is continuous. Indeed take a reference metric which is Euclidean
+on the far ends. For the differences use a countable compact chart
+exhaustion and all the weighted end seminorms. These suffice by the
+chain rule. Cauchy sequences have smooth compact limits and retain
+the end bounds and convergence there by passage to limits in the
+uniform Cauchy estimates. Positivity is open by uniform control on
+the ends, and implies completeness by comparison on the ends.
+The constraints are closed in that open set. Open subspaces of
+completely metrizable spaces admit compatible complete metrics.
+This proof requires no countable dense subset of the weighted space.
+
+We use smooth Cauchy stability in the following form. For a compact
+set $K\subset M_d$, if $d_i\to d$ in the compact smooth topology,
+there are embeddings into $M_{d_i}$ on a common neighbourhood of
+$K$ for all large $i$, inducing the prescribed identification on
+$S$ where present, preserving the choice of future cone in the
+limit, and with pulled-back metrics tending smoothly to $g_d$ there
+on compact subsets. This is the finite, compact-subset stability
+used in \cite[Section 2.5]{Kerr}, \cite[Section 6.4, (C1)]{IMSY}.
+We recall the localization to clarify why a statement about an
+entire future lifetime is unnecessary.
+
+\subsection{Localizing the Cauchy theorem}
+
+Use a smooth Cauchy temporal function $\tau$ through $S$ and a
+finite slab containing $K$ and $S$ with a margin \cite{BS}. The union
+of causal segments between $K$ and $S$ in the background is compact.
+Indeed $J^\pm(K)\cap S$ are compact by the Cauchy property and
+global hyperbolicity, and compact diamonds with compact ends suffice.
+Include a compact neighbourhood of $K$ in this argument. In a
+slightly larger relatively compact region a small widening of cones
+still keeps all such segments in the region, by taking limits up
+to a first exit, with $\tau$ as parameter. Extend the widening
+as a small compactly supported modification. A bounded-$\tau$
+inextendible causal tail would either have an accumulation point
+in the modification and thus a local endpoint by the speed bound,
+or eventually lie outside it and contradict the old Cauchy property.
+The levels remain Cauchy.
+
+Use the wave map reduction relative to $g_d$, fixing the initial
+lapse and shift and choosing their normal derivatives by the gauge
+condition. On $S$ cut off the changes of the reduced data outside
+a compact set, preserving them on a relatively compact open $V$
+containing the enlarged initial footprint with margin. Such a
+cutoff need not satisfy the constraints on the transition annulus.
+Smooth stability for the reduced quasilinear wave system
+\cite{Ring} on this finite slab applies to the compactly supported
+changes. For detail, the causal influence of their fixed support
+in the closed slab for the background is compact by the Cauchy
+property at its two end levels. Take a compact neighbourhood,
+widen cones there by the same first-exit argument and solve on
+successive compact subslabs with that margin. Finite propagation
+joins the solution to the background beyond the influence region.
+The local energy estimates at one sufficiently high order keep
+the perturbed cones inside the widened ones, and at higher orders
+give smooth convergence. The levels are Cauchy by the same compact
+modification argument. The reduced metrics are vacuum in the domain
+of dependence of $V$ for their own cones, by gauge propagation
+from $V$. This open domain contains a neighbourhood of $K$ and
+is a development of the original perturbed data on $V$.
+
+For completeness, this last development embeds into the full
+perturbed maximal development by local maximality. Choose $V$
+connected, enlarging before the cutoffs as needed. In a maximal
+development $M$, the domain of $V\subset S$ is itself maximal
+for the data restricted to $V$. To see this, embed the domain
+into the maximal development on $V$ by geometric uniqueness
+\cite{CBG}. Glue the latter to $M$ along this embedding. For a
+future sequence with limits on both sides, all late initial
+footprints are contained in a compact subset of $V$ by comparison
+with one point strictly to the future of the second limit. Indeed,
+all causal segments back to $S$ stay in the domain up to that
+intersection. A footprint at the first limit is still in this
+compact set. For $x\in S$ causally below the limit, put
+$x_j\ll x$ tending to $x$ from below $S$. Each $x_j$ is timelike
+below sufficiently late terms. Crossing $S$ en route and passing
+to limits gives a point of the compact set causally above $x$
+by closedness, necessarily $x$ by acausality. Thus the first
+limit is in the domain. Time reversal treats past sequences,
+and a subsequence on $S$ is immediate. The graph is closed and
+the gluing Hausdorff. The two future sides and past sides match.
+An inextendible causal curve through a future point, followed
+backwards within either containing open development, must reach its
+initial slice before leaving, by the Cauchy property of that
+development. The past case is reversed. Thus $S$ is Cauchy in the
+union. Maximality forces the union to coincide with $M$, since an
+isometry into $M$ fixing the slice and future normal is the identity
+on $M$. This proves the assertion, also known from the domain
+argument in \cite{IMSY}. It justifies the use of the localization
+even though the cut-off reduced data were auxiliary.
+\subsection{A countable supply of parametrizations}
+
+Choose one marked point of $S$, a basis there and the future
+normal, orthonormalizing the spatial basis for each $d$. A word is
+a finite list of vectors in $\R^4$. In the current frame use the
+next vector as initial velocity of an affine geodesic of parameter
+length $1$, carrying the frame by parallel transport. Require the
+whole step to exist. The empty word gives the marked point and frame.
+
+For each length, definedness is open in the joint variables of the
+datum and the word. Endpoints, frames and all derivatives in word
+variables are continuous in local comparisons. Indeed at a given
+word apply compact stability to its entire broken path and then
+smooth dependence for ordinary differential equations. The
+comparison uses the marked basis and the future normal at the
+start, so it produces the actual endpoint in the new development.
+It works jointly around any compact family of defined words by
+the same reasoning applied to the compact union of their paths.
+In particular equality of endpoints of two words is relatively
+closed in their common domain, and timelike precedence is open.
+For the latter assertion include a compact timelike connecting
+path in the comparison and vary the endpoints. A marked point of
+$S$ may also be used in either test.
+
+Enumerate all rational word prefixes followed by one variable step
+in a closed ball $P_j$ of positive rational radius and rational
+centre in $\R^4$. Write $E_j(d,p)$ for the endpoint and use index
+$j$ only on the open data set $A_j$ where all words on $P_j$ are
+defined and the derivative in the last step is invertible throughout
+the ball. This is open by compactness. Let
+\[
+        K_j(d)=E_j(d,P_j),\qquad d\in A_j .
+\]
+These sets are compact, and the open images of the interiors cover
+$M_d$. In fact every point can be reached by a broken geodesic by
+connectedness. Append a zero final step, whose differential is a
+frame. The inverse function theorem with parameters allows a nearby
+rational prefix and a small rational ball about the resulting last
+step. At each point there is consequently a smooth local lift into
+one of the interiors. Global injectivity of $E_j$ on $P_j$ is
+unnecessary.
+\section{A Borel relation with separable witnesses}
+
+We use a Polish space of auxiliary variables, meaning a separable
+completely metrizable space. A countable product or topological
+disjoint sum of Polish spaces is Polish. Take $r$ discrete, $f$
+in the uniform topology and $G$ with the sum of the uniform and
+$H^1$ norms. The last space is Polish by realization as the closed
+agreement subspace of a product, comparing in $L^2$. Use a countable
+sequence of records
+\[
+             (B_i,j_i,p_i),\qquad
+               p_i:B_i\longrightarrow\R^4 ,
+\]
+where $B_i$ is a nondegenerate closed rational rectangular box
+inside $Q_r$, $j_i$ an index from Section~3 and $p_i$ smooth
+up to the boundary with the topology of uniform convergence of
+all derivatives. These function spaces on boxes are Polish, for
+example by recording continuous derivatives on the closed box
+and imposing the closed fundamental theorem of calculus identities
+along coordinate intervals. We use only interior smoothness and
+continuity up to the boundary of all these derivatives.
+
+We list the countable tests on these variables and $d$. All are
+Borel. This will include the nonlocal conditions of injectivity and
+escape.
+
+\begin{enumerate}
+\item Require the bounds and normalizations on $f,G$. Require
+$B_i\subset U_f$, $d\in A_{j_i}$ and $p_i(B_i)\subset
+\mathring P_{j_i}$. Every closed rational subbox in $U_f$ must be
+covered by a finite subfamily of the interiors of the $B_i$.
+These are compact tests or countable combinations thereof.
+\item Write $Y_i=E_{j_i}(d,p_i)$ on $B_i$. Require agreement on
+each nonempty overlap by testing a countable dense subset, including
+lower dimensional overlaps. Pullback equality with $G$ is tested
+on a dense subset of each box using the continuous finite observations.
+This forces the differential to be nonsingular. Require future
+orientation of the time derivative at one point of each box, an
+open test. Require $Y_i(q)$ to lie chronologically above the
+marked slice for a countable dense set of $q$. This last test
+uses a countable dense subset of the slice, by openness of
+chronology. It suffices at all points by first moving slightly
+to the past inside $U_f$, then choosing a tested point timelike
+below the point in question.
+\item For any disjoint closed rational subboxes $C\subset B_i$,
+$C'\subset B_j$, require $Y_i(C)\cap Y_j(C')=\varnothing$.
+Disjointness is relatively open. A failure is witnessed by equality
+of two endpoints on compact parameter sets, which is relatively
+closed. Every two distinct points can be tested on such a pair.
+\item For each closed rational spatial ball $L\Subset B_r^3$
+and each $j$ with $d\in A_j$, require some integer $n\ge1$
+such that
+\begin{equation}\label{escape}
+ Y\big\{(t,y)\in U_f:y\in\mathring L,\quad
+                        0<f(y)-t<1/n\big\}\cap K_j(d)=\varnothing .
+\end{equation}
+For fixed $n$, test on every closed rational subbox of a $B_i$
+contained in the indicated open region, using compact disjointness
+again. Escape implies this condition by compactness of $L$.
+Conversely, any compact subset of $M_d$ is covered by finitely
+many of the open images from Section~3. Use a ball containing the
+limiting label in its interior and the finitely many bounds.
+\end{enumerate}
+
+Include the integers witnessing \eqref{escape} as additional
+discrete variables, with no constraint at unavailable indices.
+Consequently along a convergent sequence of witnesses there is
+a common positive gap for every finite list of such compact tests
+available at the limit. More generally, the images of a fixed
+compact $K\subset M_d$ in finite Cauchy identifications are covered
+by the corresponding $K_j$ for a finite list and all large indices,
+provided the comparisons include the associated word paths.
+Indeed one can choose finitely many smaller inverse neighbourhoods
+covering $K$, and invertibility on each persists on a compact
+subneighbourhood. This explains the sense in which escape is uniform.
+
+A chart gives all the records by local lifting and a countable
+interior cover, and conversely the records yield just such a chart.
+Along convergent witnesses and data, the map $Y$ converges smoothly
+on each interior compact set by using finitely many records with
+interiors covering it and simultaneous compact stability. The
+chosen rational boxes and prefixes in these finitely many records
+are eventually constant.
+
+\subsection{Labels for the two past conditions}
+Fix a compact exhaustion $(C_m)$ of $S$ with nested interiors
+exhausting $S$. A strip has compact bound $m$ if
+\[
+       J^-_{M_d}(Y(q))\cap S\ \subset C_m\qquad(q\in U_f).
+\]
+This is a Borel test. Its failure is equivalent to a pair of
+points in the countable dense samples, one in $S\setminus C_m$
+and the other in the strip, with strict chronological precedence.
+Use a slightly higher point on the same vertical to make the
+relation timelike. For an end $a$ let $V_{a,N}$ consist of
+spatial labels for which some point on that vertical sees,
+in its strict past on $S$, a point of end $a$ of radius $>N$.
+These sets are open. Density of each, for all sufficiently large
+integers $N$, uses only the countably many spatial test balls
+and the same timelike tests. We call this dense access to end $a$.
+The labels with unbounded past in that end then contain a dense
+$G_\delta$. No conclusion about their measure is implicit.
+
+If an end fails the density test, restrict to a nonempty open
+label ball where the contribution of that end is uniformly bounded.
+Handle the finitely many ends successively. One either obtains dense
+access on a subball or a compact bound, since the remaining region
+lies in the core and finitely many compact coordinate annuli.
+In shrinking a chart one can always recenter and normalize at a
+new graph point. One can avoid changing the vertical direction.
+Translate the chosen point to zero. Normalize the metric there by
+a linear map of the form $t=\alpha t'+b\cdot y'$, $y=P y'$ with
+$\alpha>0$. Use the normalized old vertical for the new time basis
+and an orthonormal basis in its orthogonal complement for space.
+This preserves the vertical lines, and dense access is unchanged
+on taking any shorter terminal portion by monotonicity. Shrink
+until the metric has the required pinching. The Lipschitz bound
+in the new coordinates follows either by the first-exit proof
+or the cone argument of Section~6.
+
+Include a discrete tag in the records, either unrestricted, or
+one of the compact bounds, or one of the ends with dense access.
+Write $Y_{\rm rec}$ for the entire Polish space of records before
+tests, and $B\subset X\times Y_{\rm rec}$ for the Borel subset just
+described. Its projection to $X$ is exactly $\cE$.
+
+\section{Continuous choices on a residual set}
+
+\begin{lem}\label{cat}
+Let $X$ be a completely metrizable space, $Y$ Polish, and
+$B\subset X\times Y$ Borel. There is a dense $G_\delta$ set
+$D\subset X$ such that the projection of $B$ is relatively
+clopen on $D$. At every $d\in D$, every $y$ with $(d,y)\in B$
+extends to a continuous choice of witnesses on a relative
+neighbourhood of $d$ in $D$.
+\end{lem}
+
+\begin{proof}
+First represent $B$ as the projection of a closed set
+$C\subset X\times Z$, $Z=Y\times\mathbb N^{\mathbb N}$.
+For any metric base space the projections with Baire space
+witnesses contain closed sets and are closed under countable
+unions and intersections. For unions use a first discrete index,
+and for intersections code all witnesses simultaneously. Open
+sets are countable unions of closed sets by distance. Thus sets
+whose two sides have these representations form a sigma algebra
+containing the open sets. Apply this to $X\times Y$.
+
+Use a complete metric on $Z$. Take a countable tree of nested
+closed covers, starting at $F_\varnothing=Z$. The children of
+$F_s$ cover it and are its intersections with closed balls of
+diameter at most $2^{-|s|-1}$ from a countable cover. Put
+\[
+             A_s=\operatorname{pr}_X(C\cap(X\times F_s)).
+\]
+Each $A_s$ has the Baire property. We give the proof including the
+nonseparable case. For any subset $A$ of $X$, the union $V$ of all
+open sets where $A$ is meagre has $A\cap V$ meagre. In a metric
+space take a locally finite open refinement in $V$ and on each
+member cover the part of $A$ by countably many relatively nowhere
+dense sets. At each fixed index the union of the corresponding
+sets is nowhere dense in $V$ by local finiteness, hence also
+nowhere dense in $X$. This is the local form of the Banach
+category theorem. Set $U=X\setminus\overline V$. Then
+$A\setminus U$ is meagre and $A$ is nonmeagre in every nonempty
+open subset of $U$. Apply this construction to all $A_s$ with
+output $U_s$. Since $A_s=\bigcup_j A_{sj}$, the union of the
+$U_{sj}$ is dense in $U_s$ relative to $U_s$.
+
+Discard the countably many meagre sets
+$U_s\setminus\bigcup_j U_{sj}$. At any remaining point $x\in U_s$,
+choose recursively a branch through $s$ whose open sets contain
+$x$. At each depth choose $(x_i,z_i)$ in the corresponding
+closed-set restriction with $x_i\to x$, possible by density of
+the projections there. The $z_i$ lie in nested closed sets of
+vanishing diameter and converge by completeness. Closedness
+of $C$ gives a witness over $x$ in $F_s$. Hence $A_s$ differs
+from $U_s$ by a meagre set, as asserted.
+
+Remove all these differences and all boundaries of the open
+sets, enlarging the removed set to a meagre $F_\sigma$.
+The complement $D$ is a dense $G_\delta$ on which every $A_s$
+is relatively clopen. In particular this holds for the root.
+Fix a point $d$ of this root in $D$ and lift the prescribed
+witness at $d$ to $z\in Z$ with $(d,z)\in C$. Fix a branch of
+the covers through $z$. At each node choose the first child
+whose projection contains the current input, ordering the
+children along that branch with its prescribed successor first.
+On the relative root in $D$ the finite prefixes are locally
+constant, since only finitely many clopen tests are needed
+at each step for a given input. Closedness and completeness
+give a witness along the chosen branch, now over the exact
+input. Vanishing diameter gives continuity. At $d$ it is the
+prescribed lift. Project back to $Y$.
+\end{proof}
+
+Apply Lemma~\ref{cat} to the records of Section~4. Discrete choices
+persist locally, and if the projection is nonmeagre its intersection
+with $D$ is nonempty, hence contains the intersection of $D$ with
+a nonempty open subset of $X$. This proves Theorem~\ref{main}
+apart from the geometric assertions on the boundary slopes.
+\section{Which parts of a first-exit graph must be null?}
+
+Here no category argument is needed. Work with any normalized exit
+chart. For a point $P=(f(y_0),y_0)$ we say there is a compact
+interception near $P$ if there is a neighbourhood $W$ of $P$,
+a time $b<f(y_0)$ and a compact subset of $\{t=b\}\cap U_f$
+through which every causal segment from $S$ to $Y(q)$, for
+$q\in W\cap U_f$, passes on its final chart portion. The part
+from that cut to $q$ stays in the strip. Shrinking the neighbourhood
+and the time interval will be allowed in the result below.
+
+\begin{thm}\label{null}
+At every interior graph point there is a compact interception
+or a nonconstant past causal arc in the graph ending there. In
+particular at a differentiability point of $f$ without such an
+interception the tangent hyperplane is null. The interception
+alternative gives a uniform compact initial past and a uniform
+upper bound on the proper lengths of all segments from $S$ ending
+sufficiently near the point.
+
+If every neighbourhood of a graph point admits arbitrarily distant
+initial emitters, or admits segments from $S$ of arbitrarily large
+length, there is such a past arc. For a chart with dense access to
+one end the graph is null almost everywhere. For any sequence
+of charts with $G_i\to G$ and $f_i\to f$ uniformly on the fixed
+box, if the limit graph is null almost everywhere, then
+$Df_i\to Df$ strongly in every finite $L^p$.
+\end{thm}
+
+\begin{proof}
+First the graph has no timelike tangent hyperplane. More precisely,
+at each $P$ all limiting directions of chords between graph points
+converging to $P$ are non-timelike for $G(P)$. If a timelike
+limiting direction existed, orient the sequence from the lower
+point to the higher one. The straight slope is then in a fixed
+compact subset of the timelike slopes at $P$. The same holds
+after moving the higher endpoint a sufficiently small fraction
+of the time difference down its vertical. Use the first-exit
+homotopy from a lower height on the higher vertical to the
+resulting interior point, via the lower graph point. Take the
+starting height fixed slightly below $P$. The first leg then has
+small spatial slope. By continuity of $G$ and convexity of the
+timelike cone at $P$, after taking the fixed neighbourhood small
+all spatial interpolations with the vertical are timelike.
+Apply the compact-diamond argument in the glued chart of
+Lemma~\ref{glue}. It forbids the passage through the graph point.
+In particular at every differentiability point the conormal
+$(1,-Df)$ is causal.
+
+Choose a small fixed $\delta>0$ such that every final causal
+segment to $q$ sufficiently close to $P$, traced backwards to
+$b=f(y_0)-\delta$, stays away from the sides and bottom of
+$Q_r$. Indeed $|dy/dt|\le 2$ in the box. A causal segment from
+$S$ cannot leave the strip through the graph in this tracing,
+by escape and compactness of the individual segment in $M_d$.
+Nor can it meet $S$ there. Thus it reaches $b$. This argument
+uses only the last connected portion in the chart.
+
+If the hits at $b$ are bounded away from the graph for all $q$
+in a sufficiently small neighbourhood, they lie in a compact
+subset of the strip, giving interception. The causal past on
+$S$ of that compact set is compact. Lorentzian distance from
+this compact initial set to the compact cut is bounded by global
+hyperbolicity. The last chart portions have bounded lengths by
+the speed and metric bounds. This proves both uniform conclusions.
+
+Otherwise take $q_i\to P$ with hits approaching the graph at $b$.
+To obtain a graph arc one needs proximity at intermediate times
+as well. For this, assume there is no interception at \emph{any}
+sufficiently late time. We give the details because an early
+hit near the graph alone would not be a pointwise estimate on
+all intermediate gaps. Along any sequence of final portions with
+hits at $b$ tending to the graph, no points on the portions can
+remain in a fixed compact subset of $U_f$ after that hit. If
+there were such points, their images would belong to a compact
+set $K\subset M_d$. The hits, being above $S$ and causally
+below $K$, would belong to
+\[
+         J^+(J^-(K)\cap S)\cap J^-(K),
+\]
+a compact set in $M_d$, contrary to escape. Hence the whole
+portions approach the graph uniformly. Extend the parametrizations
+to the common limiting interval by constant spatial endpoints
+if necessary. Take a uniform limit using the speed bound. It is
+a causal arc by continuity and convexity of the cones. Explicitly,
+on a sufficiently small interval all slopes are in any prescribed
+slight convex enlargement of the causal slopes at the limiting
+point. Pass to differences of the limit and then to derivatives.
+The arc has $\dot t=1$ and is nonconstant. Its final chord
+directions have a subsequential causal limit by the same convexity.
+At a differentiability point this supplies a causal vector in the
+tangent hyperplane, proving nullity. Dense access prevents
+interception at every point, giving the almost everywhere assertion
+by Rademacher's theorem.
+
+For the convergence put
+\[
+       Q_y(p)=G^{-1}_{(f(y),y)}((1,-p),(1,-p)).
+\]
+This quadratic has spatial Hessian bounded below by $c\mathbf1$
+by pinching. The corresponding $Q_{i,y}$ converge uniformly on
+bounded $p$. We have $Q_{i,y}(Df_i)\le0$ almost everywhere,
+$Q_y(Df)=0$ almost everywhere, and $Df_i$ tends weak-star to
+$Df$ by uniform convergence and the Lipschitz bound. Integrate
+the Taylor inequality
+\[
+  \tfrac c2 |Df_i-Df|^2
+      \le Q_y(Df_i)-Q_y(Df)-D_p Q_y(Df)\cdot(Df_i-Df)
+\]
+to obtain strong $L^2$ convergence. Uniform boundedness gives
+the other finite exponents.
+\end{proof}
+
+The first alternative can occur only off the closure of labels
+with unbounded initial past or unbounded time separation from $S$.
+The converse is not used. A bound on the initial footprint does
+not by itself produce an intercept on an interior chart cut.
+This finishes the proof of Theorem~\ref{main}.
+\section{All transverse momenta at a weak exit}
+
+There is a useful way to observe the selected extensions without
+identifying corresponding chart positions by hand. The following
+argument works on any smooth globally hyperbolic spacetime with
+a smooth spacelike Cauchy hypersurface $S$ and a normalized exit
+chart. It works for timelike and for null geodesics. In particular
+it keeps the initial seeds and the affine parameter fixed. Compare
+the positive-measure construction for timelike geodesics in
+\cite[Proposition 3.4]{Kerr}.
+
+Take either mass $\mu=1$ or mass $\mu=0$. A future momentum
+covector $P$ has $g^{-1}(P,P)=-\mu^2$ with future nonzero
+dual vector. Its restriction to $S$ specifies it uniquely.
+Use the phase spaces and measures
+\[
+     \Omega_1=T^*S,\quad \Omega_0=T^*S\setminus 0,\qquad
+     d\lambda=|d^3x\,d^3\xi|,
+\]
+where the last expression denotes canonical volume in cotangent
+coordinates. This convention is independent of the initial metric.
+In the chart write $P=(-H,p)$, where $p$ ranges in $\Pi_1=\R^3$
+or $\Pi_0=\R^3\setminus\{0\}$. The future root $H=H(G,p)$ is
+smooth in the matrix and momentum in these ranges. Define
+\[
+   A=G^{0\beta}P_\beta>0,\qquad
+   v^i=\partial_{p_i}H=G^{i\beta}P_\beta/A,\qquad
+   B_i=-\partial_{y^i}H .
+\]
+The last derivative holds $p$ fixed. On each compact momentum
+set $A$ is bounded above and below away from zero, $v$ is
+continuous and $|B|\le C|\partial G|$ on the smooth side.
+
+Use $s$ for the affine geodesic parameter with $s=0$ on the
+initial slice and velocity dual to $P$. For seed $\zeta\in\Omega_\mu$
+let $T(\zeta)$ be the full maximal future lifetime. Call the
+endpoint regular in the given chart if the final portion lies
+there and
+\[
+       (t,y,p)\longrightarrow (f(y_*),y_*,p_*),
+         \qquad |y_*|<r,\quad p_*\in\Pi_\mu .
+\]
+Write $F$ for these seeds and $e(\zeta)=(y_*,p_*)$ for the
+endpoint data. These are measurable by the continuous finite flow
+and countable compact exhaustion, or by testing Cauchy convergence
+at rational parameter values on the open lifetime intervals.
+A regular endpoint has finite lifetime, since $dt/ds=A$ has a
+positive lower bound on its final portion.
+
+\begin{thm}[Exact phase flux]\label{flux}
+For each mass the full image measure is
+\begin{equation}\label{measure}
+        e_\#(\lambda|_F)
+         =\big(1-Df(y)\cdot v(f(y),y,p)\big)\,dy\,dp .
+\end{equation}
+The right side is positive almost everywhere. In particular almost
+every transverse endpoint phase is attained from the marked
+Cauchy surface. On almost every such arriving geodesic the
+connection is square integrable along a terminal segment in
+the chart and parallel frames have finite invertible limits.
+The equality of measures itself only requires integrable first
+derivatives.
+\end{thm}
+
+\begin{proof}
+For a smooth compactly supported function $w(t,y,p)$ in
+$Q_r\times\Pi_\mu$, regard its restriction below the graph as
+a function on the future mass shell of $M_d$, extended by zero
+elsewhere in that shell. It is smooth. The support avoids the
+ordinary sides of the chart, and a sequence approaching the
+upper graph there cannot accumulate at a point of $M_d$ by
+escape. The function vanishes initially since the strip lies
+in $I^+(S)$.
+
+Let $L$ be the affine geodesic vector field. On this chart
+\[
+          Lw=A(\partial_t w+ v\cdot D_y w+B\cdot D_p w).
+\]
+Indeed the full Hamiltonian is
+$\mathcal H=g^{-1}(P,P)/2$, and solving its fixed mass equation
+for $P_0=-H$ gives the displayed equations by differentiation.
+The invariant volume on this shell is
+\begin{equation}\label{flowvol}
+           d\lambda\,ds=A^{-1}dt\,dy\,dp .
+\end{equation}
+To see this, disintegrate canonical volume by $\mathcal H$,
+using $\partial_{P_0}\mathcal H=A$. Equivalently wedge the shell
+form with $d\mathcal H$ to obtain canonical volume. The Hamiltonian
+flow preserves this form. Its contraction with $L$ on a section
+$t=\mathrm{const}$ is $dy\,dp$. In coordinates adapted to $S$
+it gives $d\lambda$ there. Every event of the future mass shell
+over $I^+(S)$ has a unique past geodesic to $S$ by the Cauchy
+property. The smooth flow and the transversal crossing give
+the change of variables even with nonconstant maximal lifetimes.
+
+In particular $Lw$ is in $L^1(d\lambda\,ds)$ and, in the
+square-integrable case, also in $L^2(d\lambda\,ds)$. By Fubini
+the observable $w$ has a terminal limit on almost every geodesic.
+If this limit is nonzero then the final portion lies in a compact
+coordinate and momentum range, allowing approach to the upper
+graph. Formula \eqref{flowvol} also shows, by a countable exhaustion,
+that on almost every such geodesic the integral of $|\partial G|$
+on this portion is finite. Hence $p$ has a limit by the equation
+for $B$, and $y$ by bounded speed. A limit strictly inside the
+strip would give ordinary continuation of the geodesic. Thus
+this is a regular endpoint. Conversely, at a regular endpoint
+the limit is precisely the boundary value of $w$. The same
+argument applied to $|\partial G|^2$ gives the asserted line
+integral in the square-integrable case. Ordinary linear transport
+and its inverse converge by integrability of their coefficients.
+
+Integrating along the geodesics, then applying \eqref{flowvol},
+now gives
+\begin{align}
+ \int_F w(f(y_*),y_*,p_*)\,d\lambda
+   &=\int_{\Omega_\mu}\int_0^{T(\zeta)} Lw\,ds\,d\lambda
+        \nonumber\\
+   &=\int_{U_f\times\Pi_\mu}
+        (\partial_t w+v\cdot D_y w+B\cdot D_p w)\,dt\,dy\,dp .
+                                                        \label{whole}
+\end{align}
+In the smooth interior $\operatorname{div}_y v+
+\operatorname{div}_p B=0$ by equality of mixed derivatives of $H$.
+Integrate first up to $t=f(y)-\epsilon$. The divergence theorem
+on Lipschitz graphs leaves only
+\[
+     \int w(f(y)-\epsilon,y,p)
+        \big(1-Df(y)\cdot v(f(y)-\epsilon,y,p)\big)\,dy\,dp.
+\]
+The limit is immediate by continuity and integrability. All
+applications can use a compact cutoff away from the sides and
+the bottom. No trace of $B$ on the limiting graph has been taken.
+Test with products of momentum and spatial functions and a time
+cutoff equal to one at the graph. This proves \eqref{measure}.
+The density is nonnegative by the causal conormal proved in
+Section~6. For a null conormal the only possible zero is the
+corresponding null direction, a ray of momentum measure zero.
+A timelike conormal gives strict positivity. To see the attainment
+assertion directly, exhaust the measurable set of regular arrivals,
+up to a null set, by a countable union of compact subsets on each
+of which $e$ is continuous, using Lusin and local finiteness of
+the seed measure. The union of their images is measurable and its
+complement has zero weighted measure by the identity.
+\end{proof}
+\section{Stability up to the entire maximal lifetime}
+
+For the test $w$ of Section~7 and seed $\zeta$ put
+\[
+   J_w(\zeta,s)=
+       \begin{cases}
+         (Lw)(\zeta,s),&0<s<T(\zeta),\\
+         0,&s\ge T(\zeta).
+       \end{cases}
+\]
+Use zero at $s=0$ as well. Write
+$W_w(\zeta,s)=\int_0^s J_w(\zeta,\sigma)\,d\sigma$.
+This is the actual observable up to the lifetime with the convention
+of keeping its terminal value thereafter. It is a function on a
+fixed domain for all data. It does not continue a geodesic into
+the weak extension.
+
+\begin{thm}\label{hist}
+Suppose $d_i\to d$ and corresponding normalized charts of the same
+size have the following convergence. The graphs and the metrics
+converge uniformly, the metrics converge strongly in $H^1$ and the
+inverse charts converge smoothly on compact subsets of the interior
+in the simultaneous comparisons of Sections~3--4. For both masses,
+\[
+   J_{w,i}\longrightarrow J_w
+        \quad\text{in }L^1\cap L^2(\Omega_\mu\times\R_+,d\lambda\,ds).
+\]
+In particular
+\begin{equation}\label{sup}
+   \int_{\Omega_\mu}\sup_{0\le s\le\infty}
+        |W_{w,i}(\zeta,s)-W_w(\zeta,s)|\,d\lambda(\zeta)\to0 .
+\end{equation}
+For \eqref{sup} and $L^1$ convergence of $J$ it is enough to
+have a uniform $H^1$ bound in place of strong $H^1$ convergence.
+The hypotheses with strong convergence hold for the families in
+Theorem~\ref{main}.
+\end{thm}
+
+\begin{proof}
+Fix the compact support of $w$ and a compact momentum range
+containing its momentum projection. For $a=1,2$, on any measurable
+coordinate subset $V$ the contribution to the integral of
+$|J_{w,i}|^a$ when the phase lies above $V$ satisfies
+\begin{equation}\label{localmass}
+   \int_{\mathrm{over}\ V}|J_{w,i}|^a\,d\lambda\,ds
+       \le C_w\int_{V\cap U_{f_i}}(1+|\partial G_i|^a)\,dt\,dy ,
+\end{equation}
+by \eqref{flowvol}. The right side on $|t-f(y)|<\epsilon$
+becomes small uniformly for large $i$ by absolute continuity
+and strong convergence. For $a=1$ use Cauchy--Schwarz if only
+the uniform bound is known. Cut off the integrand $J_{w,i}$
+itself away from this layer, with a fixed smooth cutoff supported
+strictly below the limiting graph over the coordinate support of
+$w$. Use uniform convergence of $f_i$ to absorb the discrepancies
+of the smooth domains into a slightly thicker layer. This cutoff
+is made \emph{after} taking the geodesic derivative, so no inverse
+power of the layer width enters the estimate.
+
+On a compact phase set strictly below the graph the map
+\[
+        (t,y,p)\longmapsto (\zeta,s)
+\]
+obtained by tracing the geodesic back to $S$ is smooth and a
+diffeomorphism onto its open image when taken on an open
+neighbourhood. Its inverse is the geodesic flow with the affine
+clock. All the backward paths on the compact set form a compact
+family by smooth dependence and transversality at $S$. Compact
+stability on their union, the chart records and the defining word
+paths gives smooth convergence of these maps. In particular the
+transported cutoff functions $J_{w,i}$ have a common compact support
+in $(\zeta,s)$ and converge there in both norms. One can see this
+locally by a finite cover of smaller inverse neighbourhoods and
+a partition of unity compactly supported in the larger ones.
+The inputs there converge smoothly because the interior chart
+metrics are genuine smooth pullbacks. Removing the cutoff proves
+both assertions. The integral of the supremum in \eqref{sup}
+is bounded by the $L^1$ norm of the derivative difference.
+\end{proof}
+
+The estimate is uniform over measurable choices of finite observation
+times depending on the seed and the index, as long as the two actual
+curves exist at the comparison time. It is also unchanged in the
+limit by a relabelling of one of the two sets of seeds by
+volume-preserving transformations tending to the identity in measure
+on compact subsets. Indeed approximate the limiting $J_w$ in
+$L^1$ and $L^2$ by compactly supported continuous functions.
+For such a function convergence on a fixed compact set containing
+the support follows from the assumed convergence in measure,
+and the integral of its absolute $a$th power outside that set
+after composition tends to zero by preservation of the total
+integral and convergence on the set. Density and the isometry of
+composition prove the assertion.
+
+\subsection{No loss of terminal mass}
+For a compactly supported continuous function $\Phi(y,p)$ set
+\[
+       b_\Phi(\zeta)=
+       \begin{cases}\Phi(e(\zeta)),&\zeta\in F,\\0,&\zeta\notin F.
+       \end{cases}
+\]
+Equation \eqref{sup} with a time cutoff containing the graph
+proves $b_{\Phi,i}\to b_\Phi$ in $L^1$ for smooth $\Phi$.
+By \eqref{measure} the same holds for continuous $\Phi$ by uniform
+approximation on a fixed compact set. In fact it holds for
+\emph{every} $L^1(dy\,dp)$ function by density, since the density
+in \eqref{measure} is bounded uniformly. In particular for any
+bounded measurable endpoint region of finite volume the initial
+seed sets converge in measure of symmetric difference. There
+is no assumption of continuity of the full lifetime on individual
+seeds or of a unique geodesic issued backwards from a weak endpoint.
+
+\subsection{A quantitative terminal estimate}
+For almost every seed with the curve in the chart on $[s,s+h)$
+and terminating at $s+h$, Cauchy--Schwarz gives
+\[
+ |W_w(\zeta,\infty)-W_w(\zeta,s)|^2
+        \le h \int_s^{s+h}|J_w(\zeta,\sigma)|^2\,d\sigma.
+\]
+At any regular endpoint the change in coordinate momentum over
+the last $h$ units of affine time is $o(\sqrt h)$ for almost
+every such seed. Use momentum coordinate cutoffs on a countable
+compact exhaustion. The same applies to any fixed parallel frame
+in this chart by its linear equation and the terminal frame bound.
+In mean square the corresponding statement for $W_w$ is uniform
+along the selected family on any finite-measure seed set $E$
+for observation intervals of lengths at most $h$. Indeed their
+union in seed and time space has measure at most $h\lambda(E)$
+for one interval per seed. The squares of the $J_{w,i}$ are
+uniformly integrable by strong $L^2$ convergence. This gives
+$o(h)$ for the squared change integrated over $E$.
+\subsection{The cubic weight for null frequency}
+Choose an auxiliary Riemannian metric on $S$ and disintegrate
+$d\lambda$ in the radial variable $r_0$ of the initial covector as
+$r_0^2\,dr_0\,d\beta$. Here $d\beta$ is the measure on the unit
+cosphere specified by this equality. Write $\omega=|p_*|$ for
+the Euclidean norm of the final spatial covector from an initially
+unit null seed, and $n=p_*/\omega$. Positive rescalings preserve
+the path, multiplying the momentum by the same factor. Substituting
+a compact radial test times a function of $(y,n)$ in \eqref{measure}
+gives the exact identity
+\begin{equation}\label{cub}
+ (y_*,n)_\#\big(\mathbf1_F\omega^{-3}\,d\beta\big)
+       =(1-Df(y)\cdot v(f(y),y,n))\,dy\,d^2 n ,
+\end{equation}
+where $d^2 n$ is spherical area and $F$ on the left is restricted
+to initially unit covectors. The exponent follows by changing
+$r_0$ to $r_0\omega$. In particular the total weighted flux is
+finite on compact label sets even for emitters arbitrarily far
+out. If a whole strip has compact initial footprint then
+$\int \mathbf1_F\,d\beta$ is finite there as well. Equation
+\eqref{cub} controls inverse gain. It cannot on its own turn a large
+blueshift of selected generators into a large outgoing shear.
+
+\section{A necessary test involving only finite experiments}
+
+We now remove the requirement of extendibility for the
+\emph{perturbed} data in a holonomy test. Our experiment may be
+carried out on the interior of any nearby smooth development.
+It has no specified coordinates there. Both its size and the
+observed time can depend on the seed. The initial data topology
+on $X$ remains the original one.
+
+\subsection{Intrinsic norms and volumes}
+Let $\mathcal F_d$ be the full future orthonormal frame bundle of
+$M_d$, including both spatial orientations. At a frame $F$ use the
+positive norm
+\[
+        \|\dot F\|_b^2=
+          |F^{-1}\dot x|^2+|F^{-1}\nabla_{\dot x} F|^2 ,
+          \qquad x=\pi F .
+\]
+The second term means the covariant rate along the frame path,
+including a vertical change even when $\dot x=0$. All matrix
+norms here are Euclidean. This is the usual metric obtained
+from the solder and connection forms on the frame bundle.
+In particular the speed of a parallel lift is the Euclidean
+size of its base velocity in the moving frame.
+
+Use on $\mathcal F_d$ the measure $\nu_d$ given by invariant
+unit mass shell volume times probability Haar measure on the
+remaining $O(3)$ frames at the first vector. It is a fixed
+positive multiple of the volume of the displayed metric. Indeed
+the coframe of solder and independent connection components is
+orthonormal up to fixed constants. The base determinant is
+Lorentz volume, and the vertical determinant is Haar measure on
+the future Lorentz group. Its quotient by $O(3)$ is the
+invariant measure on the unit hyperboloid, exactly the fibre
+measure in \eqref{flowvol} up to a fixed factor. Equivalently
+one can check the factors in an orthonormal chart at one event.
+Consequently an embedding with differential and inverse bounded
+by two in this norm has volume distortion bounded by a universal
+constant.
+
+Over any fixed precompact initial coordinate patch, choose initial
+frames by orthonormalizing a spatial basis, adjoining the future
+normal, boosting to the prescribed unit timelike velocity, and
+applying a spatial rotation or reflection. Use the same prescription
+for every datum. Thus the seed space there is a part of
+$\Omega_1\times O(3)$ with measure $d\Lambda=d\lambda\,dR$
+for probability Haar measure $dR$. Denote by $P_d(z,s)$ the parallel
+frame over the corresponding geodesic, starting with this frame,
+and put $T_d(z)=T(\zeta)$ for $z=(\zeta,R)$. The map
+$(z,s)\mapsto P_d(z,s)$ is injective with
+\[
+                d\nu_d=d\Lambda\,ds .
+\]
+This follows from \eqref{flowvol} since parallel transport acts
+isometrically on the remaining frames. Its $s$ speed in the
+positive bundle norm is one.
+
+\begin{thm}[Tests on arbitrary perturbations]\label{finite}
+Use the dense $G_\delta$ of Theorem~\ref{main}. If $d\in D\cap\cE$,
+there is a compact set $E$ of initial frame seeds of positive
+measure in one such patch, with $T_d$ finite, continuous and
+bounded away from zero on $E$, with the following property.
+
+Let $d_i\to d$ be \emph{any} sequence in $X$ and $h_i\downarrow0$.
+In the smooth spacetime of $d_i$ take compact observation sets
+\[
+       B_i\subset\{(z,s):z\in E,\ 0<s<T_{d_i}(z),\
+                                      |s-T_d(z)|\le h_i\}.
+\]
+At $P_{d_i}(z,s)$ for $(z,s)\in B_i$ start an absolutely continuous
+frame path $C_i(z,s,\alpha)$, $0\le\alpha\le1$, ending over the
+same spacetime point. Assume joint measurability, relatively compact
+union of the paths for each fixed $i$, and
+\[
+ \|\partial_\alpha C_i\|_b\le l_i(z,s),\qquad
+ (C_i(\cdot,\cdot,\alpha))_\#(\mathbf1_{B_i}\,d\Lambda\,ds)
+                          \le C\nu_{d_i}
+\]
+for almost every $\alpha$, with $0<l_i<\infty$ measurable and $C$
+independent of $i,\alpha$. Define $H_i$ by
+$C_i(z,s,1)=P_{d_i}(z,s)H_i(z,s)$.
+
+There are sets $E_i\subset E$, $\Lambda(E\setminus E_i)\to0$,
+such that
+\begin{equation}\label{fin}
+    \int_{B_i\cap(E_i\times\R)}
+         \frac{\min(1,|H_i-I|)^2}{l_i(z,s)^2}\,d\Lambda\,ds
+                      \longrightarrow 0 .
+\end{equation}
+For parallel lifts $H_i$ is the holonomy. The sets removed are
+sets of initial seeds, even if the time windows and path sizes
+are very small. No equation outside the original smooth spacetimes
+is involved.
+\end{thm}
+\begin{proof}
+\hyp{Choosing seeds and observables.}
+Use one exit chart for $d$ and its continuous family on a relative
+neighbourhood in $D$. By Theorem~\ref{flux}, on a set of positive
+measure of initial timelike seeds the arrival phase is regular and
+the terminal parallel frame has an invertible limit. Work on one
+precompact initial patch with bounded initial momenta, and include
+the spatial frame variable. By countable exhaustion we may restrict
+to a positive finite measure set on which $T_d$ has positive lower
+and finite upper bounds. There is a fixed $a>0$ and a compact
+coordinate and frame range, allowing points of the upper graph,
+containing all the frames for $T_d(z)-a\le s<T_d(z)$ on that set.
+In fact for each regular terminal frame this holds on a terminal
+interval with some compact coordinate bounds strictly inside the
+box, by convergence, and one can use countably many bounds and
+lengths. These tests are measurable by continuity on finite times
+and the countable regular endpoint tests. Take a positive-measure
+compact subset $E$ where $T_d$ is continuous by Lusin's theorem.
+Take $a$ smaller than the minimum lifetime.
+
+In chart coordinates choose a fixed smooth compact cutoff
+$0\le w\le1$ of $(t,y,F)$ equal to one on this range, using a
+precompact open subset of the box times the space of invertible
+matrices. Here $F$ is the coordinate matrix of a frame. Use the
+vector of observables
+\[
+                        U=(w,wF),
+\]
+defined by zero off the chart. These are smooth on the full
+interior frame bundle by the same escape argument as for $w$ in
+Section~7. In any chart of the selected family,
+\begin{equation}\label{gradb}
+      |D_b U|\le C(1+|\partial G|)
+             \quad\text{on a fixed compact coordinate and frame range},
+\end{equation}
+and the derivative vanishes outside this range. This follows
+from the definition of the positive norm. A unit tangent has
+bounded coordinate base velocity and its ordinary matrix derivative
+is bounded by a constant times $1+|\Gamma|$ there. On this range
+$\nu$ has uniformly bounded fibre volume over coordinate Lebesgue
+measure. For example use the first covector and $O(3)$ variables
+in \eqref{flowvol}. It follows that the integrals of $|D_b U|^2$
+are uniformly bounded along a convergent family. They are also
+uniformly absolutely continuous with respect to the varying frame
+measures. To check the latter assertion truncate $|\partial G|$
+at a constant $N$. The bounded part costs at most $C(1+N)^2$
+times the set measure. The remaining integral is uniformly small
+as $N\to\infty$ by strong $H^1$ convergence on the common box
+and the fibre volume bound.
+
+\hyp{Transferring just a compact experiment.}
+Write $P_i=P_{d_i}$. For each $i$ take the compact closure of
+the frame paths in the hypothesis together with all the geodesic
+prefixes from $S$ to their starting frames. The latter set is
+compact by finite flow from the compact set $B_i$. Include a
+compact neighbourhood of these sets. By density choose a datum
+$d'_i\in D$ arbitrarily close to $d_i$ with $d'_i\to d$. For all
+large $i$ these data have the selected charts. Compact Cauchy
+stability at the single datum $d_i$ permits the following choices,
+with no uniform requirement on the neighbourhood size as $i$
+varies.
+
+There is a smooth embedding of the compact experiment and a
+neighbourhood into $\mathcal F_{d'_i}$ denoted by $L_i$, covering
+a base embedding, with
+\begin{enumerate}
+\item $L_i(FH)=L_i(F)H$ whenever both sides are used over
+one base point,
+\item differential distortion in the positive bundle norms
+between $1/2$ and $2$ on the compact experiment,
+\item $P_{d'_i}(z,u)$ defined for every indicated prefix
+$0\le u\le s$, $(z,s)\in B_i$, and
+\begin{equation}\label{align}
+     \operatorname{dist}_{b,d'_i}
+             (L_i P_i(z,u),P_{d'_i}(z,u))<1/i
+\end{equation}
+on all these prefixes.
+\end{enumerate}
+Indeed use a Cauchy identification on a neighbourhood of the
+compact base projections, including the initial patch in use.
+If $g$ is the metric of $d_i$ and $\bar g$ the nearby pulled-back
+metric, map a frame by the base differential after applying
+$(g^{-1}\bar g)^{-1/2}$ to its vectors. This real power is given
+by the convergent series near the identity. Self-adjointness for
+$g$ makes it an isometry from $g$ to $\bar g$ and the future
+component is preserved. The map is fibrewise equivariant.
+Smooth convergence gives the distortion by compactness, including
+the connection coefficients. The marked initial frames converge,
+and continuous dependence of both the geodesics and parallel
+transport on the compact family gives \eqref{align}. All
+requirements hold for arbitrarily close residual data. This
+step keeps the base loops closed without claiming that the
+nearby Levi-Civita transports coincide.
+
+Let $U_i$ denote the vector of observables of the selected chart
+at $d'_i$, pulled back via $L_i$ to the compact experiment, and
+$w_i$ its first entry. By \eqref{gradb} and bounded distortion,
+$|D_b U_i|^2$ have uniformly bounded integrals and are uniformly
+absolutely continuous for $\nu_{d_i}$ on the indicated regions.
+
+\hyp{Alignment on the initial labels.}
+Fix $0<\delta<a$. At $u=T_d(z)-\delta$,
+\begin{equation}\label{early}
+     w_i(P_i(z,u))\to1
+\end{equation}
+uniformly for the labels of $B_i$ when $h_i<\delta$. To see
+this, the corresponding points and frames for $d$ form a compact
+subset strictly inside its chart by continuity on $E$ and finite
+flow. In the selected charts the actual geodesic frames
+$P_{d'_i}$ there converge in coordinates uniformly by smooth
+interior convergence and simultaneous comparison of their
+prefixes and the finite chart records. More explicitly, cover
+the projected compact set by smaller inverse neighbourhoods of
+the records. In a common Cauchy identification the record maps
+and the actual finite trajectories both converge smoothly on
+such neighbourhoods in their respective variables. Invert the
+record maps on the smaller neighbourhoods to compare frames.
+On a compact coordinate neighbourhood of these frames the
+positive bundle norms in the selected charts are uniformly
+equivalent to the coordinate norms on frame tangents, by smooth
+interior convergence. A path of sufficiently small bundle length
+starting in the smaller compact range cannot leave the larger
+one. Thus \eqref{align} gives \eqref{early} also for the pulled-back
+observable. Here $\delta$ is fixed before taking the limit.
+
+For the projection of $B_i$ to $E$, let $s_i(z)$ be the largest
+observed time, measurable by compactness. For large $i$ the
+prefix from $T_d(z)-\delta$ to $s_i(z)$ has length at most
+$2\delta$. Using the unit bundle speed and Cauchy--Schwarz along
+this interval bounds the integrated squared supremum of changes
+of $w_i$ by
+\[
+               2\delta\int |D_b U_i|^2\,d\nu_{d_i}\le C\delta,
+\]
+where the integral need only include the prefixes, since
+$d\nu_{d_i}=d\Lambda\,ds$ there. Discard labels for which
+$w_i<1/2$ at any observation. This is a measurable set by
+compactness and continuity. Its upper limiting measure is
+$O(\delta)$ by \eqref{early}. Letting $\delta\downarrow0$ proves
+that the remaining $E_i$ have the required size.
+
+\hyp{The loop estimate.}
+For a remaining starting frame $F=P_i(z,s)$ one has
+\[
+    \min(1,|H_i-I|)\le C|U_i(FH_i)-U_i(F)|.
+\]
+Indeed, if the terminal cutoff is below $1/4$ use the cutoff
+difference. Otherwise both coordinate frames lie over the same
+point in a fixed compact range of invertible matrices. Recover
+each matrix by dividing by its cutoff and use equivariance of
+$L_i$ to take the relative matrix. Hence
+\[
+    \frac{\min(1,|H_i-I|)^2}{l_i^2}
+          \le C\int_0^1 |D_b U_i(C_i(z,s,\alpha))|^2\,d\alpha .
+\]
+At every applicable $\alpha$ the pushforward measure is bounded
+by $C\nu_{d_i}$ and has total mass at most $2h_i\Lambda(E)$.
+The integral against it tends to zero uniformly in $\alpha$
+by uniform absolute continuity and bounded total energy. Indeed
+split at a large fixed threshold for the squared gradient and
+use the total mass below it. Integrate in $\alpha$. This proves
+\eqref{fin}.
+\end{proof}
+\subsection{What a perturbation must do}
+Only the compression bound averaged in $\alpha$ is needed in this
+proof. No lower bound on $l_i$ was used. If for a positive measure
+of seeds uniformly in $i$ the integral in $s$ alone of
+$\min(1,|H_i-I|)^2/l_i^2$ is bounded below by a fixed positive
+number, the test fails. In particular an estimate of size
+$\gtrsim L_i/\sqrt{b_i}$ for the truncated defect on a time set of
+length $b_i$ with $l_i\le L_i$ would suffice on those seeds.
+The time set may be selected separately for each seed in the
+allowed window. One can also integrate contributions at a range of
+scales. The compression hypothesis must then hold for the whole
+experiment.
+
+Thus to prove generic inextendibility it would suffice, for each
+fixed data space and each prospective extendible datum on the
+residual set, to contradict \eqref{fin} for every positive-measure
+compact set of the stated kind, or to exclude the datum by other
+means. The perturbations need satisfy the actual vacuum constraints
+and approach the datum in the given topology. The theorem provides
+neither the perturbations nor any lower bound for the holonomy.
+In particular the cubic law \eqref{cub} is a count of phases and
+does not estimate gravitational radiation. These limitations apply
+both with a compact initial footprint and at a null graph receiving
+distant signals.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{claim} Truth Mines, \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{statement},
+all-order weighted formulation.
+\bibitem{direct} \emph{Testing the weighted SCC statement on a single
+development}, exploratory reduction
+\href{https://github.com/autonomy414941/truth-mines/tree/c499ba34dd8c96a84f731b5838f4ed03f26b51bb/DirectSCC}{DirectSCC},
+in particular \texttt{Collar.lean} and \texttt{Goal.lean}.
+\bibitem{BS} A.~Bernal and M.~S\'anchez, \emph{Further results on the
+smoothability of Cauchy hypersurfaces and Cauchy time functions},
+Lett. Math. Phys. \textbf{77} (2006), 183--197.
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general relativity},
+Commun. Math. Phys. \textbf{14} (1969), 329--335.
+\bibitem{IMSY} D.~Iarochkin, A.~Mamleev, A.~Solganik and E.~Yurov,
+\emph{Vacuum data with smoothly extendible developments}, preprint
+(2026), \href{https://doi.org/10.5281/zenodo.25630230}{doi:10.5281/zenodo.25630230}.
+\bibitem{Kerr} \emph{Generic future inextendibility with square-integrable
+connection near a fixed Kerr spacetime}, preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\bibitem{Ring} H.~Ringstr\"om, \emph{The Cauchy Problem in General
+Relativity}, European Mathematical Society (2009).
+\bibitem{strip} J.~Sbierski, \emph{On the proof of the $C^0$-inextendibility
+of the Schwarzschild spacetime},
+\href{https://arxiv.org/abs/1711.11380}{arXiv:1711.11380}.
+\end{thebibliography}
+\end{document}
