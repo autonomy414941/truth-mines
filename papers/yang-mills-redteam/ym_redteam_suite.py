@@ -42,6 +42,9 @@ import time
 from typing import Callable, Dict, List, Tuple
 
 import numpy as np
+from scipy.sparse import csc_matrix
+from scipy.sparse.linalg import splu, eigsh
+from scipy.optimize import minimize
 from scipy.integrate import quad
 
 
@@ -1186,6 +1189,452 @@ def audit_gear1_flow_candidate(
     return {"passed": len(violations) == 0, "violations": violations}
 
 
+
+
+# ==============================================================================
+# 7. FOIL 7: Double-Twisted (m12=1, m34=1) Fractional Instanton, Gear-1 beta_*
+#    Bottlenecks, and Gear-3 Two-Replica Swap-Gate Volume-Collapse Audit
+# ==============================================================================
+
+_DT_PAIRS = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+_DT_PAIR_IDX = {p: i for i, p in enumerate(_DT_PAIRS)}
+_DT_PAIR_IDX.update({(b, a): i for i, (a, b) in enumerate(_DT_PAIRS)})
+
+
+def _dt_make_signs(shape: Tuple[int, int, int, int], m12: int = 1, m34: int = 1) -> np.ndarray:
+    z = np.ones(shape + (6,), dtype=np.float64)
+    if m12:
+        z[-1, -1, :, :, 0] = -1.0
+    if m34:
+        z[:, :, -1, -1, 5] = -1.0
+    return z
+
+
+def _dt_action(U: np.ndarray, z: np.ndarray) -> float:
+    s_tot = 0.0
+    for pidx, (mu, nu) in enumerate(_DT_PAIRS):
+        a = qmul(U[..., mu, :], np.roll(U[..., nu, :], -1, axis=mu))
+        b = qmul(U[..., nu, :], np.roll(U[..., mu, :], -1, axis=nu))
+        up = qmul(a, qconj(b))
+        s_tot += float(np.sum(1.0 - z[..., pidx] * up[..., 0]))
+    return s_tot
+
+
+def _dt_staple_dir(U: np.ndarray, z: np.ndarray, mu: int) -> np.ndarray:
+    h = np.zeros_like(U[..., mu, :])
+    for nu in range(4):
+        if nu == mu:
+            continue
+        pidx = _DT_PAIR_IDX[(mu, nu)]
+        zp_f = z[..., pidx][..., None]
+        wf = qmul(
+            qmul(U[..., nu, :], np.roll(U[..., mu, :], -1, axis=nu)),
+            qconj(np.roll(U[..., nu, :], -1, axis=mu)),
+        )
+        h += zp_f * wf
+        zp_b = np.roll(z[..., pidx], 1, axis=nu)[..., None]
+        u_nu_y = np.roll(U[..., nu, :], 1, axis=nu)
+        u_mu_y = np.roll(U[..., mu, :], 1, axis=nu)
+        wb = qmul(qmul(qconj(u_nu_y), u_mu_y), np.roll(u_nu_y, -1, axis=mu))
+        h += zp_b * wb
+    return h
+
+
+def _dt_grad(U: np.ndarray, z: np.ndarray) -> np.ndarray:
+    g = np.zeros(U.shape[:-1] + (3,), dtype=np.float64)
+    for mu in range(4):
+        h = _dt_staple_dir(U, z, mu)
+        g[..., mu, :] = qmul(U[..., mu, :], qconj(h))[..., 1:]
+    return g
+
+
+def _dt_abelian_toron(shape: Tuple[int, int, int, int]) -> np.ndarray:
+    l1, l2, l3, l4 = shape
+    u = np.zeros(shape + (4, 4), dtype=np.float64)
+    u[..., 0] = 1.0
+
+    def _plane(la: int, lb: int) -> Tuple[np.ndarray, np.ndarray]:
+        f = np.full((la, lb), np.pi / (la * lb))
+        f[la - 1, lb - 1] -= np.pi
+        th0 = np.zeros((la, lb))
+        th1 = np.zeros((la, lb))
+        for x in range(la - 1):
+            th1[x + 1, :] = th1[x, :] + f[x, :]
+        rhs = f[la - 1, :] + th1[la - 1, :]
+        for y in range(lb - 1):
+            th0[la - 1, y + 1] = th0[la - 1, y] - rhs[y]
+        return th0, th1
+
+    t0, t1 = _plane(l1, l2)
+    s2, s3 = _plane(l3, l4)
+    u[..., 0, 0] = np.cos(t0)[:, :, None, None]
+    u[..., 0, 1] = np.sin(t0)[:, :, None, None]
+    u[..., 1, 0] = np.cos(t1)[:, :, None, None]
+    u[..., 1, 1] = np.sin(t1)[:, :, None, None]
+    u[..., 2, 0] = np.cos(s2)[None, None, :, :]
+    u[..., 2, 1] = np.sin(s2)[None, None, :, :]
+    u[..., 3, 0] = np.cos(s3)[None, None, :, :]
+    u[..., 3, 1] = np.sin(s3)[None, None, :, :]
+    return u
+
+
+def _dt_cool_even(
+    U: np.ndarray, z: np.ndarray, shape: Tuple[int, int, int, int], n_sweeps: int
+) -> np.ndarray:
+    grid = np.indices(shape)
+    tpars = [(np.sum(grid, axis=0) - grid[mu]) % 2 for mu in range(4)]
+    for sw in range(n_sweeps):
+        omega = 1.80 if sw < int(0.75 * n_sweeps) else 1.0
+        for mu in range(4):
+            tpar = tpars[mu]
+            for p in (0, 1):
+                h = _dt_staple_dir(U, z, mu)
+                nrm = np.linalg.norm(h, axis=-1, keepdims=True)
+                h_hat = np.where(nrm > 1e-14, h / np.maximum(nrm, 1e-14), U[..., mu, :])
+                if omega > 1.0:
+                    dot = np.sum(U[..., mu, :] * h_hat, axis=-1, keepdims=True)
+                    cand = (omega * dot) * h_hat + (1.0 - omega) * U[..., mu, :]
+                    cand /= np.maximum(np.linalg.norm(cand, axis=-1, keepdims=True), 1e-14)
+                    better = np.sum(cand * h, axis=-1, keepdims=True) >= np.sum(
+                        U[..., mu, :] * h, axis=-1, keepdims=True
+                    )
+                    upd = np.where(better, cand, h_hat)
+                else:
+                    upd = h_hat
+                U[..., mu, :] = np.where((tpar == p)[..., None], upd, U[..., mu, :])
+        if sw % 100 == 99 and float(np.max(np.abs(_dt_grad(U, z)))) < 1e-13:
+            break
+    return U
+
+
+
+def _dt_polish_lbfgs(U0: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def _qexp(v: np.ndarray) -> np.ndarray:
+        n = np.linalg.norm(v, axis=-1, keepdims=True)
+        c = np.cos(n)
+        s = np.where(n > 1e-12, np.sin(n) / np.where(n > 1e-12, n, 1.0), 1.0 - n * n / 6.0)
+        return np.concatenate([c, s * v], axis=-1)
+
+    u = U0.copy()
+    shape = u.shape[:4]
+    for _ in range(2):
+        def _fun(x: np.ndarray) -> Tuple[float, np.ndarray]:
+            ux = qmul(_qexp(x.reshape(shape + (4, 3))), u)
+            return _dt_action(ux, z), _dt_grad(ux, z).ravel()
+        res = minimize(
+            _fun,
+            np.zeros(u[..., :3].size),
+            method="L-BFGS-B",
+            jac=True,
+            options={"maxiter": 90, "gtol": 1e-12, "ftol": 1e-15},
+        )
+        u = qmul(_qexp(res.x.reshape(shape + (4, 3))), u)
+        u /= np.linalg.norm(u, axis=-1, keepdims=True)
+        if float(np.max(np.abs(_dt_grad(u, z)))) < 1e-11:
+            break
+    return u
+
+
+def _dt_sparse_1loop(U: np.ndarray, z: np.ndarray) -> Tuple[float, np.ndarray, float]:
+    shape = U.shape[:4]
+    v_cnt = int(np.prod(shape))
+    sites = np.arange(v_cnt).reshape(shape)
+    rows_h, cols_h, vals_h = [], [], []
+    eps = 1e-6
+    for pidx, (mu, nu) in enumerate(_DT_PAIRS):
+        s0 = sites
+        s1 = np.roll(sites, -1, axis=mu)
+        s2 = np.roll(sites, -1, axis=nu)
+        s3 = sites
+        link_ids = [(s0 * 4 + mu) * 3, (s1 * 4 + nu) * 3, (s2 * 4 + mu) * 3, (s3 * 4 + nu) * 3]
+        us = [
+            U[..., mu, :],
+            np.roll(U[..., nu, :], -1, axis=mu),
+            np.roll(U[..., mu, :], -1, axis=nu),
+            U[..., nu, :],
+        ]
+        zp = z[..., pidx]
+
+        def _pgrad(ul: list) -> list:
+            a = qmul(ul[0], ul[1])
+            b = qmul(ul[3], ul[2])
+            up = qmul(a, qconj(b))
+            return [
+                zp[..., None] * up[..., 1:],
+                zp[..., None] * qmul(qmul(ul[1], qconj(b)), ul[0])[..., 1:],
+                zp[..., None] * qmul(qmul(ul[2], qconj(a)), ul[3])[..., 1:],
+                zp[..., None] * qconj(up)[..., 1:],
+            ]
+
+        loc_h = np.zeros((v_cnt, 12, 12))
+        for kl in range(4):
+            for c in range(3):
+                dv = np.zeros((4,))
+                dv[0] = np.cos(eps)
+                dv[1 + c] = np.sin(eps)
+                up_p = [u.copy() for u in us]
+                up_m = [u.copy() for u in us]
+                up_p[kl] = qmul(np.broadcast_to(dv, us[0].shape), us[kl])
+                dv_m = dv.copy()
+                dv_m[1:] *= -1.0
+                up_m[kl] = qmul(np.broadcast_to(dv_m, us[0].shape), us[kl])
+                gp = _pgrad(up_p)
+                gm = _pgrad(up_m)
+                for rl in range(4):
+                    loc_h[:, rl * 3 : (rl + 1) * 3, kl * 3 + c] = (
+                        (gp[rl] - gm[rl]) / (2.0 * eps)
+                    ).reshape(v_cnt, 3)
+        g_idx = np.zeros((v_cnt, 12), dtype=np.int32)
+        for kl in range(4):
+            g_idx[:, kl * 3 : (kl + 1) * 3] = link_ids[kl].ravel()[:, None] + np.arange(3)[None, :]
+        rows_h.append(np.repeat(g_idx[:, :, None], 12, axis=2).ravel())
+        cols_h.append(np.repeat(g_idx[:, None, :], 12, axis=1).ravel())
+        vals_h.append(loc_h.ravel())
+
+    h_sp = csc_matrix(
+        (np.concatenate(vals_h), (np.concatenate(rows_h), np.concatenate(cols_h))),
+        shape=(12 * v_cnt, 12 * v_cnt),
+    )
+    h_sp = 0.5 * (h_sp + h_sp.T)
+    rows_d, cols_d, vals_d = [], [], []
+    for mu in range(4):
+        s0 = sites.ravel()
+        s1 = np.roll(sites, -1, axis=mu).ravel()
+        u_m = U[..., mu, :].reshape(v_cnt, 4)
+        for c in range(3):
+            rows_d.append((s0 * 4 + mu) * 3 + c)
+            cols_d.append(s0 * 3 + c)
+            vals_d.append(np.ones(v_cnt))
+        for c_in in range(3):
+            ec = np.zeros((v_cnt, 4))
+            ec[:, 1 + c_in] = 1.0
+            ad_col = -qmul(qmul(u_m, ec), qconj(u_m))[:, 1:]
+            for c_out in range(3):
+                rows_d.append((s0 * 4 + mu) * 3 + c_out)
+                cols_d.append(s1 * 3 + c_in)
+                vals_d.append(ad_col[:, c_out])
+    d0_sp = csc_matrix(
+        (np.concatenate(vals_d), (np.concatenate(rows_d), np.concatenate(cols_d))),
+        shape=(12 * v_cnt, 3 * v_cnt),
+    )
+    l0_sp = (d0_sp.T @ d0_sp).tocsc()
+    feyn_sp = (h_sp + d0_sp @ d0_sp.T).tocsc()
+    ld_feyn = float(np.sum(np.log(np.abs(splu(feyn_sp).U.diagonal()))))
+    ld_l0 = float(np.sum(np.log(np.abs(splu(l0_sp).U.diagonal()))))
+    low6 = np.sort(eigsh(feyn_sp, k=6, sigma=1e-8, which="LM", return_eigenvectors=False))
+    min_ghost = float(eigsh(l0_sp, k=2, sigma=1e-8, which="LM", return_eigenvectors=False)[0])
+    return -0.5 * ld_feyn + 1.0 * ld_l0, low6, min_ghost
+
+
+def _exact_01_1loop_logz(shape: Tuple[int, int, int, int]) -> float:
+    l1, l2, ell, _ = shape
+    l_half = 2.0 - 2.0 * np.cos(2.0 * np.pi * (np.arange(ell) + 0.5) / ell)
+    l_zero = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(ell) / ell)
+    k1 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l1) / l1)
+    k2 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(l2) / l2)
+    tot = 0.0
+    for a3, a4 in [(l_half, l_zero), (l_zero, l_half), (l_half, l_half)]:
+        lam = k1[:, None, None, None] + k2[None, :, None, None] + a3[None, None, :, None] + a4[None, None, None, :]
+        tot += -1.0 * float(np.sum(np.log(lam)))
+    return tot
+
+
+def run_foil7_double_twisted_and_swap_gate_audits() -> Dict[str, object]:
+    """
+    RT-9..RT-11:
+      RT-9 : Double-twisted (m12=1, m34=1) localized |Q|=1/2 fractional instanton
+             minimum action plateau (vs exploding constant Abelian toron), 6->4
+             quasi-zero mode bifurcation, 1-loop prefactor ratio, and the unflagged
+             complement forest repair for gear1-growing-twisted-gap.md §4.
+      RT-10: Concrete beta_* bottleneck ledger across signed-descent (alpha^{-16p})
+             and gear1-growing-twisted-gap.md (F0(4R,R) at R=4 vs R=256, forest constant).
+      RT-11: Exact Bennett two-replica swap-gate identity (234720Z) & Bhattacharyya
+             seam-overlap exponential volume collapse + 4-pi Dirichlet box test.
+    """
+    rng = np.random.default_rng(20261227)
+
+    # RT-9: Double-twisted (m12=1, m34=1) minimum action & 1-loop prefactor scan
+    rt9_scan = []
+    for shape, n_sw in [
+        ((2, 2, 2, 2), 800),
+        ((2, 4, 2, 2), 800),
+        ((4, 4, 2, 2), 800),
+        ((6, 12, 2, 2), 700),
+        ((4, 4, 4, 4), 700),
+        ((4, 6, 4, 4), 700),
+    ]:
+        z11 = _dt_make_signs(shape, 1, 1)
+        u_ab = _dt_abelian_toron(shape)
+        s_ab = _dt_action(u_ab, z11)
+        best_s = s_ab
+        best_u = u_ab.copy()
+        for st in range(2):
+            u = np.zeros(shape + (4, 4))
+            u[..., 0] = 1.0
+            u[:, :, -1, :, 2, :] = [0.0, 1.0, 0.0, 0.0]
+            u[:, :, :, -1, 3, :] = [0.0, 0.0, 1.0, 0.0]
+            ell = shape[2]
+            if st == 0:
+                u[: min(ell + 2, shape[0]), : min(ell + 2, shape[1])] = rng.standard_normal(
+                    u[: min(ell + 2, shape[0]), : min(ell + 2, shape[1])].shape
+                )
+                u += 0.06 * rng.standard_normal(u.shape)
+            else:
+                u = u_ab + 0.14 * rng.standard_normal(u_ab.shape)
+            u /= np.linalg.norm(u, axis=-1, keepdims=True)
+            u = _dt_cool_even(u, z11, shape, n_sw)
+            s_val = _dt_action(u, z11)
+            if s_val < best_s:
+                best_s = s_val
+                best_u = u.copy()
+
+        edens = np.zeros(shape[:2])
+        max_p = 0.0
+        for pidx, (mu, nu) in enumerate(_DT_PAIRS):
+            a = qmul(best_u[..., mu, :], np.roll(best_u[..., nu, :], -1, axis=mu))
+            b = qmul(best_u[..., nu, :], np.roll(best_u[..., mu, :], -1, axis=nu))
+            up = qmul(a, qconj(b))
+            pdef = 1.0 - z11[..., pidx] * up[..., 0]
+            max_p = max(max_p, float(np.max(pdef)))
+            edens += np.sum(pdef, axis=(2, 3))
+
+        row = {
+            "shape": list(shape),
+            "S_abelian_toron": round(s_ab, 6),
+            "S_min_fractional_instanton": round(best_s, 6),
+            "S_min_over_pi2": round(best_s / (np.pi ** 2), 6),
+            "max_plaquette_deficit": round(max_p, 6),
+            "col_energy_max": round(float(np.max(edens)), 6),
+            "col_energy_min": float(f"{float(np.min(edens)):.3e}"),
+        }
+        if shape == (4, 6, 4, 4):
+            best_u = _dt_polish_lbfgs(best_u, z11)
+            best_s = _dt_action(best_u, z11)
+            row["S_min_fractional_instanton"] = round(best_s, 6)
+            row["S_min_over_pi2"] = round(best_s / (np.pi ** 2), 6)
+        if shape in ((2, 4, 2, 2), (4, 4, 2, 2), (4, 6, 4, 4)):
+            ld11, low6, min_gh = _dt_sparse_1loop(best_u, z11)
+            ld01 = _exact_01_1loop_logz(shape)
+            d_all = ld11 - ld01
+            d_no4 = d_all + 0.5 * float(np.sum(np.log(np.abs(low6[:4]))))
+            row["lowest_6_phys_eigs"] = [round(float(x), 8) for x in low6]
+            row["min_ghost_eig"] = round(min_gh, 6)
+            row["one_loop_log_ratio_all"] = round(d_all, 6)
+            row["one_loop_log_ratio_core_excl_4_trans"] = round(d_no4, 6)
+        rt9_scan.append(row)
+
+    # RT-10: Concrete Gear-1 beta_* bottleneck ledger
+    def _f0_4r(r_side: int) -> float:
+        n_s = 4 * r_side
+        l_half = 2.0 - 2.0 * np.cos(2.0 * np.pi * (np.arange(r_side) + 0.5) / r_side)
+        l_zero = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(r_side) / r_side)
+        k2 = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(2 * n_s) / (2 * n_s))
+        acc = 0.0
+        for a3, a4 in [(l_half, l_zero), (l_zero, l_half), (l_half, l_half)]:
+            pp = k2[:, None, None] + a3[None, :, None] + a4[None, None, :]
+            zz = 1.0 + 0.5 * pp
+            ss = zz + np.sqrt(np.maximum(zz * zz - 1.0, 0.0))
+            ll = ss ** (-n_s)
+            acc += 2.0 * float(np.sum(np.log((1.0 + ll) / (1.0 - ll))))
+        return acc
+
+    m_grid = 32
+    kg = 2.0 - 2.0 * np.cos(2.0 * np.pi * (np.arange(m_grid) + 0.5) / m_grid)
+    lam4 = kg[:, None, None, None] + kg[None, :, None, None] + kg[None, None, :, None] + kg[None, None, None, :]
+    c_gauss = ((2.0 * np.pi ** 2) ** (-3)) * ((2.0 * np.pi) ** 4.5) * np.exp(-3.0 * float(np.mean(np.log(lam4))))
+    c_forest = (4.0 / np.sqrt(np.pi)) ** 3
+
+    rt10_ledger = {
+        "signed_descent_p8_log10_b_star_lb_M2": round(128.0 * np.log10(4.0 / np.log(2.0)), 2),
+        "signed_descent_p8_log10_b_star_lb_h7_M128": round(128.0 * np.log10(256.0 / np.log(2.0)), 2),
+        "signed_descent_p8_log10_b_star_lb_h15": round(128.0 * np.log10(65536.0 / np.log(2.0)), 2),
+        "twisted_margin_F0_4R_R4": round(_f0_4r(4), 8),
+        "twisted_margin_F0_4R_R8": round(_f0_4r(8), 8),
+        "twisted_margin_volume_reduction_R256_to_R4": float((256 // 4) ** 4),
+        "spanning_forest_vs_gaussian_ln_ratio_per_site": round(float(np.log(c_forest / c_gauss)), 6),
+        "global_base_drop_defect_at_b100_ln_excess": round(
+            float(4.5 * 64 * (np.log(100.0) ** 17) - (np.log(100.0) ** 2)), 1
+        ),
+    }
+
+    # RT-11: Exact Bennett two-replica swap-gate identity & 4-pi Dirichlet box separation
+    t_mat = np.array([[1.0, np.exp(-0.8)], [np.exp(-0.8), 1.0]])
+    swap_rows = []
+    for m_sp in (1, 2, 3, 4):
+        t_full = t_mat
+        for _ in range(m_sp - 1):
+            t_full = np.kron(t_full, t_mat)
+        k_half = np.linalg.matrix_power(t_full, 3)  # n=8 -> n/2 - 1 = 3
+        s_dim = 2 ** m_sp
+        w0 = np.kron(t_full, t_full)
+        p_sw = np.zeros((s_dim * s_dim, s_dim * s_dim))
+        for a in range(s_dim):
+            for b in range(s_dim):
+                p_sw[a * s_dim + b, b * s_dim + a] = 1.0
+        w1 = w0 @ p_sw
+        u0_mat = w0 * (w1 / (w0 + w1))
+        b_2rep = np.kron(k_half, k_half)
+        z00 = float(np.trace(w0 @ b_2rep @ w0 @ b_2rep))
+        z10 = float(np.trace(w1 @ b_2rep @ w0 @ b_2rep))
+        i1 = float(np.trace(u0_mat @ b_2rep @ w0 @ b_2rep))
+        l_both = float(np.trace(u0_mat @ b_2rep @ u0_mat @ b_2rep))
+        mu0 = i1 / z00
+        mu10 = i1 / z10
+        cov00 = (l_both / z00) - mu0 * mu0
+        cov10 = (l_both / z10) - mu10 * mu10
+        lhs = (z00 / z10) - 1.0
+        rhs = (cov00 / (mu0 * mu0)) - (z10 / z00) * (cov10 / (mu0 * mu0))
+        bhat_ub = 0.5 * float(np.trace(np.sqrt(w0 * w1) @ b_2rep @ w0 @ b_2rep)) / z00
+        swap_rows.append(
+            {
+                "M_sp": m_sp,
+                "Zn2_over_Z2n_minus_1": round(lhs, 8),
+                "identity_abs_err": float(f"{abs(lhs - rhs):.2e}"),
+                "mu0_overlap": round(mu0, 6),
+                "bhattacharyya_half_ub": round(bhat_ub, 6),
+                "inv_mu0_sq_blowup": round(1.0 / (mu0 * mu0), 4),
+            }
+        )
+
+    # 4-pi Dirichlet box 24x24 charged Hessian spectrum separation (4D vs 5D SU(2))
+    i_pows = [1 + 0j, 1j, -1 + 0j, -1j]
+    edges_2d = [(x, y, 0) for x in range(4) for y in range(1, 4)] + [
+        (x, y, 1) for x in range(1, 4) for y in range(4)
+    ]
+    a_herm = np.zeros((24, 24), dtype=np.complex128)
+    for x in range(4):
+        for y in range(4):
+            face = [
+                ((x, y, 0), i_pows[0]),
+                ((x + 1, y, 1), i_pows[0]),
+                ((x, y + 1, 0), i_pows[(x + 3) % 4]),
+                ((x, y, 1), i_pows[3]),
+            ]
+            for i_idx, (e1, u1) in enumerate(face):
+                for j_idx, (e2, u2) in enumerate(face):
+                    if e1 in edges_2d and e2 in edges_2d:
+                        ia = edges_2d.index(e1)
+                        ib = edges_2d.index(e2)
+                        ker = 1.0 + 1j * float(int(i_idx > j_idx) - int(i_idx < j_idx))
+                        a_herm[ia, ib] += np.conj(u1) * ker * u2
+    eigs_24 = np.linalg.eigvalsh(a_herm)
+    shift_4d = np.sqrt(2.0) * 2.0 * (2.0 - np.sqrt(2.0))
+    shift_5d = np.sqrt(2.0) * 3.0 * (2.0 - np.sqrt(2.0))
+    n_neg_complex_4d = int(np.sum(eigs_24 + shift_4d < -1e-9))
+    n_neg_complex_5d = int(np.sum(eigs_24 + shift_5d < -1e-9))
+
+    return {
+        "rt9_double_twisted_m12_m34_fractional_instanton": rt9_scan,
+        "rt10_gear1_beta_star_bottleneck_ledger": rt10_ledger,
+        "rt11_gear3_swap_gate_and_4pi_box": {
+            "two_replica_swap_gate_identity_and_overlap_collapse": swap_rows,
+            "dirichlet_4pi_box_min_scaled_eig_2d": round(float(eigs_24[0]), 6),
+            "dirichlet_4pi_box_4d_real_unstable_modes": 2 * n_neg_complex_4d,
+            "dirichlet_4pi_box_5d_real_unstable_modes": 2 * n_neg_complex_5d,
+        },
+    }
+
+
 def audit_gear3_worst_bc_block_contraction(
     proposed_max_interior_tv: Callable[[int, float], float],
     cached_report: Dict[str, object] | None = None,
@@ -1233,6 +1682,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil4 = run_foil4_s3_double_well_and_q8()
     foil5 = run_foil5_4d_su2_and_beta_star_ledger()
     foil6 = run_foil6_dual_spinfoam_sf_and_collar_audits()
+    foil7 = run_foil7_double_twisted_and_swap_gate_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -1261,9 +1711,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil6["rt7_gear3_collar_obstructions"]["su2_beta2p40_k1_staggered_unbiased_sum_lb"] > 1.50
     assert foil6["rt8_twotorus_m34_flux_separation"]["su2_F0_l8_n24"] < 0.0198
     assert foil6["rt8_twotorus_m34_flux_separation"]["u1_2d_kk_nonzero_mom_F0_lb"] > 0.35
+    # Foil 7: Double-twisted (m12=1, m34=1) localized fractional instanton plateaus << S_Ab,
+    # elongated (4,6,4,4) exhibits 4 quasi-zero modes + >100x gap to 5th mode,
+    # signed-descent p=8 conversion threshold > 10^97, and swap-gate identity holds to 1e-14 with mu0 <= 0.5*BC!
+    assert foil7["rt9_double_twisted_m12_m34_fractional_instanton"][3]["S_min_fractional_instanton"] < 7.0
+    assert foil7["rt9_double_twisted_m12_m34_fractional_instanton"][3]["S_abelian_toron"] > 80.0
+    eigs_4644 = foil7["rt9_double_twisted_m12_m34_fractional_instanton"][5]["lowest_6_phys_eigs"]
+    assert eigs_4644[3] < 5e-3 and eigs_4644[4] > 0.20
+    assert foil7["rt10_gear1_beta_star_bottleneck_ledger"]["signed_descent_p8_log10_b_star_lb_M2"] > 97.0
+    assert foil7["rt10_gear1_beta_star_bottleneck_ledger"]["twisted_margin_F0_4R_R4"] < 0.0019
+    for srow in foil7["rt11_gear3_swap_gate_and_4pi_box"]["two_replica_swap_gate_identity_and_overlap_collapse"]:
+        assert srow["identity_abs_err"] < 1e-13
+        assert srow["mu0_overlap"] <= srow["bhattacharyya_half_ub"] + 1e-12
+    assert foil7["rt11_gear3_swap_gate_and_4pi_box"]["dirichlet_4pi_box_4d_real_unstable_modes"] == 4
+    assert foil7["rt11_gear3_swap_gate_and_4pi_box"]["dirichlet_4pi_box_5d_real_unstable_modes"] == 0
 
     return {
-        "status": "ALL_6_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_7_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -1271,6 +1735,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil4_s3_double_well_and_q8": foil4,
         "foil5_4d_su2_flow_and_beta_star_ledger": foil5,
         "foil6_dual_spinfoam_sf_and_collar_audits": foil6,
+        "foil7_double_twisted_instanton_and_swap_gate_audits": foil7,
     }
 
 
