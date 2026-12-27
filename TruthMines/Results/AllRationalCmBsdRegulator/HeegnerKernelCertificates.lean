@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.AllRationalCmBsdRegulator.Statement
-public import TruthMines.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
+public import TruthMines.Results.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
 
 /-!
 # Witnessed Algebraic Kernel Certificates for Rational CM `j`-Invariants (`Δ ∈ {-7, …, -67}`)
@@ -22,7 +22,7 @@ noncomputable section
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.Results.MultiplicativeBsdRegulator
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 
