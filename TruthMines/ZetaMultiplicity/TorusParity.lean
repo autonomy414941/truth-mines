@@ -20,6 +20,8 @@ of the same involution.
 open Matrix Subgroup
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 open Split

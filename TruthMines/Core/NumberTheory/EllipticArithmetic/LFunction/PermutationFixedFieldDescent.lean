@@ -22,16 +22,13 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
 open Filter Set Topology
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
 open scoped Classical BigOperators
 
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
   (h : K≤L) [(GKrel K L).Normal]
   {G : Type*} [Group G]
   (e : letI := incAlg h; (L ≃ₐ[K] L) ≃* G)
-
-/-- The permutation character of the genuine left coset action, valued in natural numbers. -/
-def subgroupFixedCount (H : Subgroup G) (g : G) : ℕ :=
-  Nat.card {x : G ⧸ H // g • x=x}
 
 /-- A permutation relation of the actual Galois group gives an exact
 central-order relation for the corresponding fixed fields. The two
@@ -43,8 +40,8 @@ theorem fixedField_permutation_weightedOrder
     (hF : ∀ i,K≤F i)
     (hFix : ∀ i, GKrel K (F i) = (S i).comap (actualQuotient h e))
     (a b : ι → ℕ)
-    (hrel : ∀ g : G, (∑ i,a i * subgroupFixedCount (S i) g) =
-      ∑ i,b i * subgroupFixedCount (S i) g)
+    (hrel : ∀ g : G, (∑ i,a i * fixed g (S i)) =
+      ∑ i,b i * fixed g (S i))
     (W : WeierstrassCurve K) [W.IsElliptic]
     (M : ι → ℂ → ℂ) (hm : ∀ i, HasMeromorphicFieldLSeries (hF i) W (M i)) :
     (∑ i,(a i:ℤ)*fieldCentralOrder (hm i)) =
@@ -53,7 +50,7 @@ theorem fixedField_permutation_weightedOrder
   ext g
   have hc (i : ι) :
       ((Artin.triv qbar (GK (F i))).ind (hF i)).character g =
-        (subgroupFixedCount (S i) (e (restrictRel h g)) : qbar) :=
+        (fixed (e (restrictRel h g)) (S i) : qbar) :=
     character_of_exact_fixedField h e (S i) (hF i) (hFix i) g
   simp only [Finset.sum_apply,nsmul_eq_mul,Pi.mul_apply,Pi.natCast_apply,hc]
   exact_mod_cast hrel (e (restrictRel h g))
@@ -85,8 +82,8 @@ theorem baseContinuation_of_fixedField_relation
     (hF : ∀ i,K≤F i) (hJ : ∀ j,K≤J j)
     (hFP : ∀ i, GKrel K (F i) = (P i).comap (actualQuotient h e))
     (hJQ : ∀ j, GKrel K (J j) = (Q j).comap (actualQuotient h e))
-    (hrel : ∀ g : G, (∑ i,subgroupFixedCount (P i) g) =
-      1 + ∑ j,subgroupFixedCount (Q j) g)
+    (hrel : ∀ g : G, (∑ i,fixed g (P i)) =
+      1 + ∑ j,fixed g (Q j))
     (W : WeierstrassCurve K) [W.IsElliptic]
     (M : ι → ℂ → ℂ) (N : κ → ℂ → ℂ)
     (hM : ∀ i,HasMeromorphicFieldLSeries (hF i) W (M i))
@@ -110,11 +107,11 @@ theorem baseContinuation_of_fixedField_relation
     simp only [Finset.sum_apply,Fintype.sum_option]
     have hp (i : ι) :
         ((Artin.triv qbar (GK (F i))).ind (hF i)).character g =
-           (subgroupFixedCount (P i) (e (restrictRel h g)) : qbar) :=
+           (fixed (e (restrictRel h g)) (P i) : qbar) :=
       character_of_exact_fixedField h e (P i) (hF i) (hFP i) g
     have hq (j : κ) :
         ((Artin.triv qbar (GK (E (some j)))).ind (hE (some j))).character g =
-           (subgroupFixedCount (Q j) (e (restrictRel h g)) : qbar) :=
+           (fixed (e (restrictRel h g)) (Q j) : qbar) :=
       character_of_exact_fixedField h e (Q j) (hJ j) (hJQ j) g
     have h0 : ((Artin.triv qbar (GK (E none))).ind (hE none)).character g = 1 := by
       change ((Artin.triv qbar (GK K)).ind le_rfl).character g=1

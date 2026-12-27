@@ -72,21 +72,6 @@ theorem fieldLSeries_permutation_centralOrder
     meromorphicOrderAt_prod (fun j hj => (hN j hj).1 1)] at ho
   exact ho
 
-/-- A normalized meromorphic continuation of the elliptic Hasse–Weil series
-over an intermediate field becomes holomorphic at one when its actual
-central order is nonnegative. This also constructs the valid normalization
-when the initially specified value at a removable singularity was wrong. -/
-theorem hasMeromorphicHasseWeilL_of_fieldOrder_nonneg
-    {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
-    (W : WeierstrassCurve K) (M : ℂ → ℂ)
-    (hM : HasMeromorphicFieldLSeries h W M)
-    (hord : 0 ≤ meromorphicOrderAt M 1) :
-    letI := incAlg h
-    ∃ N, HasMeromorphicHasseWeilL (W.baseChange F) N ∧
-      meromorphicOrderAt N 1 = meromorphicOrderAt M 1 := by
-  letI := incAlg h
-  exact normalizeHasseWeilContinuation hM.1 hM.2 hord
-
 /-- The integer order of a genuine nonzero meromorphic field continuation. -/
 def fieldCentralOrder {F : IntermediateField ℚ ℂ} [NumberField F]
     {h : K≤F} {W : WeierstrassCurve K} {M : ℂ→ℂ}

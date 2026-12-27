@@ -16,6 +16,8 @@ conjugating matrix of determinant exactly one.
 open Matrix
 open scoped MatrixGroups
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {F : Type*} [Field F] [Fintype F]

@@ -17,6 +17,8 @@ to realize the multiplicity as a dimension of invariants.
 open TruthMines.Core.NumberTheory Artin
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type} [Group G] [Finite G] [TopologicalSpace G] [DiscreteTopology G]

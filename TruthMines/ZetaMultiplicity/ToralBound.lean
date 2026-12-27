@@ -24,6 +24,8 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Art
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {F : Type} [Field F] [Fintype F] {H : Subgroup PSL(2,F)} {k : ℕ}
