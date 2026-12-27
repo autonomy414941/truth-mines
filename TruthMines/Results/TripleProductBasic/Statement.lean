@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductBasic.Statement.Period
+public import TruthMines.Results.TripleProductBasic.Statement.Original
 
 /-!
 # Unramified GL₃ triple-product basic section on the matrix quotient
@@ -41,7 +41,8 @@ action and the twisted involution are on the closed spherical part.
 
 The physical character uses χ. The dual Whittaker and Fourier
 characters use the opposite scale. The full matrix period descends
-through the unipotent stabilizer and gives the exact Euler product
+through the unipotent stabilizer for arbitrary choices of central
+and scalar-unit representatives. It gives the exact Euler product
 on the stated smaller cone. The reduced integral also converges
 after oscillation on a larger cone for every set of flag
 representatives. -/
@@ -71,7 +72,7 @@ def spherical_triple_product_basic_section : Prop :=
           (∃ P : Parameters, (∀ i j, P.D i j = (α i j : ℂ)⁻¹) ∧ P.integralCone (rootQ v)) ∧
           ∀ (W : Functions v) (P : Parameters), unramified v ξ α W →
             (∀ i j, P.D i j = (α i j : ℂ)⁻¹) →
-            groupFormula v P W A b₀ ∧
+            originalFormula P α W A b₀ ∧
             let H := kernel v ξ (normalized v b₀) P α W
             regular v H ∧ descends v H ∧
             ∀ L, representatives v L →

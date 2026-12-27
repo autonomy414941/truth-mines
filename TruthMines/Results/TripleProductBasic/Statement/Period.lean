@@ -48,8 +48,7 @@ restriction on the order of the similitude in this integral. -/
 def onGroup (H : Gamma v → ℂ) (c : Coordinates v) : ℂ :=
   H (input v c.2 * c.1)
 
-def groupFormula (P : Parameters) (W : Functions v) (A : Weights) (b : Physical v) : Prop :=
-  let H := period v P W b
+def groupFormula (P : Parameters) (W : Functions v) (A : Weights) (H : Gamma v → ℂ) : Prop :=
   (∀ u h, free u h = 0 → ∀ g, H (upper v u h * g) = H g) ∧
   (∀ k g, H (g * pack v k) = H g) ∧
   (P.integralCone (rootQ v) →

@@ -36,7 +36,7 @@ public lemma group_formula {A : Weights} (hb : Extends F b)
     (hu : supported v (average (balanced v) A)) (hm : smooth v (average (balanced v) A))
     (hs : spherical v (average (balanced v) A))
     (hw : unramified v (opposite v χ) α W) (hD : ∀ i j, P.D i j = (α i j : ℂ)⁻¹) :
-    groupFormula v P W A b := by
+    groupFormula v P W A (period v P W b) := by
   refine ⟨period_stabilizer P hw hb hf,period_compact P hw hb hf,?_⟩
   intro hc
   let f := average (balanced v) A
