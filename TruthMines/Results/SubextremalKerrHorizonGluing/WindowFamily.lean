@@ -35,8 +35,8 @@ structure SphereWindow (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] (s 
   B : X→H s
   smoothA : ContDiff ℝ ∞ A
   smoothB : ContDiff ℝ ∞ B
-  quietA : ∀ x p,normSq2 p<2/7→eval (by omega) (!source) p (A x)=0
-  quietB : ∀ x p,normSq2 p<2/7→eval (by omega) (!source) p (B x)=0
+  quietA : ∀ x p,normSq2 p<1/4→eval (by omega) (!source) p (A x)=0
+  quietB : ∀ x p,normSq2 p<1/4→eval (by omega) (!source) p (B x)=0
 
 namespace SphereWindow
 
@@ -70,11 +70,11 @@ lemma rho_stereo (c : Bool) (x : X) (t : ℝ) {p : Pt2} (hp : normSq2 p≠0) :
   simp only [rho,angle,mkVec4_one,mkVec4_two,mkVec4_three,Prod.mk.eta]
   rw [W.amplitude_stereo c x hp,W.quadrature_stereo c x hp]
 
-lemma rho_other_zero (x : X) {z : Vec4} (hp : normSq2 (angle z)<2/7) :
+lemma rho_other_zero (x : X) {z : Vec4} (hp : normSq2 (angle z)<1/4) :
     W.rho (!W.source) x z=0 := by
   simp [rho,amplitude,quadrature,W.quietA x _ hp,W.quietB x _ hp]
 
-lemma rhoV_other_zero (x : X) {z : Vec4} (hp : normSq2 (angle z)<2/7) :
+lemma rhoV_other_zero (x : X) {z : Vec4} (hp : normSq2 (angle z)<1/4) :
     W.rhoV (!W.source) x z=0 := by
   simp [rhoV,amplitude,quadrature,W.quietA x _ hp,W.quietB x _ hp]
 

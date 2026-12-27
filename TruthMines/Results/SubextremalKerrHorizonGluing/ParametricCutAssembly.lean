@@ -55,11 +55,11 @@ theorem CutRep.join {f : Bool→Data X} (h : ∀ b,CutRep b s (f b))
 /-- A local scalar cutoff represents a global sphere function with
 the correct chart transition and exactly vanishing opposite pole. -/
 theorem CutRep.compact {χ : Pt2→ℝ} (hf : CutRep b s f)
-    (hχ : ContDiff ℝ smoothOrder χ) (hzero : ∀ p,7/2≤normSq2 p→χ p=0) :
+    (hχ : ContDiff ℝ smoothOrder χ) (hzero : ∀ p,4≤normSq2 p→χ p=0) :
     ∃ U : X→H s,ContDiff ℝ ∞ U ∧
       (∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→eval (by omega) b p (U x)=χ p*f x p) ∧
-      (∀ x p,7/2≤normSq2 p→eval (by omega) b p (U x)=0) ∧
-      (∀ x p,normSq2 p<2/7→eval (by omega) (!b) p (U x)=0) := by
+      (∀ x p,4≤normSq2 p→eval (by omega) b p (U x)=0) ∧
+      (∀ x p,normSq2 p<1/4→eval (by omega) (!b) p (U x)=0) := by
   obtain ⟨V,hV,hv⟩ := hf
   let h := Disk.extend b hχ
   let U (x : X) := mulSmoothCLM h (s+5) (V x)
@@ -80,7 +80,7 @@ theorem CutRep.compact {χ : Pt2→ℝ} (hf : CutRep b s f)
       · rfl
       · rename_i hp₀
         have hp' : 0<normSq2 p := lt_of_le_of_ne (normSq2_nonneg p) (Ne.symm hp₀)
-        have he : 7/2≤normSq2 (stereoTransition2 p) := by
+        have he : 4≤normSq2 (stereoTransition2 p) := by
           rw [normSq2_stereoTransition2 hp₀,le_div_iff₀ hp']
           linarith
         rw [hzero _ he,mul_zero]

@@ -106,7 +106,7 @@ theorem shape_energy (c : Bool) (x : X) (z : Vec4) (hz : normSq2 (angle z)<4) :
   · have hc : c= !W.source := by
       have hne : c≠W.source := fun h' => h (Or.inl h')
       cases hW : W.source <;> cases c <;> simp_all
-    have hr : normSq2 (angle z)<2/7 := by
+    have hr : normSq2 (angle z)<1/4 := by
       have hh : ¬1/16<normSq2 (angle z) := fun h' => h (Or.inr h')
       linarith
     have hv : W.rhoV c x z=0 := hc ▸ W.rhoV_other_zero x hr
