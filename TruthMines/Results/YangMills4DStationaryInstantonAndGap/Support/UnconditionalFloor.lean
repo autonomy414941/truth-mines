@@ -56,20 +56,20 @@ theorem site_energy_eq (u : SiteZ4 → ℝ)
         (fun _ _ => sq_nonneg _) (Finset.mem_univ i)) hu
   have he1 : eqDiff outerStep1 (u ∘ pairLatticeEquiv) = (siteDiff u 0) ∘ pairLatticeEquiv := by
     funext x
-    simp [eqDiff,siteDiff,Function.comp_def,pairLattice_outerStep1]
+    simp [eqDiff,siteDiff,pairLattice_outerStep1]
   have he2 : eqDiff outerStep2 (u ∘ pairLatticeEquiv) = (siteDiff u 1) ∘ pairLatticeEquiv := by
     funext x
-    simp [eqDiff,siteDiff,Function.comp_def,pairLattice_outerStep2]
+    simp [eqDiff,siteDiff,pairLattice_outerStep2]
   have he3 : eqDiff innerStep1 (u ∘ pairLatticeEquiv) = (siteDiff u 2) ∘ pairLatticeEquiv := by
     funext x
-    simp [eqDiff,siteDiff,Function.comp_def,pairLattice_innerStep1]
+    simp [eqDiff,siteDiff,pairLattice_innerStep1]
   have he4 : eqDiff innerStep2 (u ∘ pairLatticeEquiv) = (siteDiff u 3) ∘ pairLatticeEquiv := by
     funext x
-    simp [eqDiff,siteDiff,Function.comp_def,pairLattice_innerStep2]
+    simp [eqDiff,siteDiff,pairLattice_innerStep2]
   rw [outerEnergy,innerEnergy,he1,he2,he3,he4]
   simp_rw [sqSum_equiv]
   rw [Summable.tsum_finsetSum (fun i _ => hs i)]
-  simp [Fin.sum_univ_succ, sqSum] <;> ring
+  simp [Fin.sum_univ_succ, sqSum]; ring
 
 theorem site_gagliardo_nirenberg (u : SiteZ4 → ℝ) (h0 : ∀ x, 0 ≤ u x)
     (hu : Summable fun x => u x^2)

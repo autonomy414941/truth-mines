@@ -159,9 +159,11 @@ private theorem unitImaginaryQuatMat_decomp {X : Matrix (Fin 2) (Fin 2) ℂ}
     · simp only [Fin.sum_univ_three, unitVecOfIm, su2Gen]
       apply Complex.ext <;> simp
     · simp only [Fin.sum_univ_three, unitVecOfIm, su2Gen]
+      change X 1 0 = _
       rw [h10]
       apply Complex.ext <;> simp
     · simp only [Fin.sum_univ_three, unitVecOfIm, su2Gen]
+      change X 1 1 = _
       rw [h11]
       apply Complex.ext
       · simp [h00_re]
@@ -196,16 +198,10 @@ private theorem align_unitImaginaryQuatMat {X : Matrix (Fin 2) (Fin 2) ℂ}
 
 private theorem quatMatInner_conj_sun2 (M : SUN 2) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     quatMatInner (M.1 * A * (M⁻¹).1) (M.1 * B * (M⁻¹).1) = quatMatInner A B := by
-  have hinv : (M⁻¹).1 = (M.1)ᴴ := rfl
-  have h1 : (M.1)ᴴ * M.1 = 1 := by change (M⁻¹ * M).1 = 1; simp
-  have h2 : M.1 * (M.1)ᴴ = 1 := by change (M * M⁻¹).1 = 1; simp
-  unfold quatMatInner
-  rw [hinv, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  have hmul : (M.1 * A * (M.1)ᴴ) * (M.1 * Bᴴ * (M.1)ᴴ) = M.1 * (A * Bᴴ) * (M.1)ᴴ := by
-    calc (M.1 * A * (M.1)ᴴ) * (M.1 * Bᴴ * (M.1)ᴴ)
-        = M.1 * A * ((M.1)ᴴ * M.1) * Bᴴ * (M.1)ᴴ := by simp only [Matrix.mul_assoc]
-      _ = M.1 * (A * Bᴴ) * (M.1)ᴴ := by rw [h1, Matrix.mul_one, Matrix.mul_assoc]
-  rw [hmul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, h1, Matrix.one_mul]
+  change TruthMines.Results.YangMills4DStationaryGap.quatMatInner
+      (M.1 * A * (M⁻¹).1) (M.1 * B * (M⁻¹).1) =
+    TruthMines.Results.YangMills4DStationaryGap.quatMatInner A B
+  rw [quatMatInner_mul_right_unitary, quatMatInner_mul_left_unitary]
 
 private noncomputable def c0Torsion (M : SUN 2) : ℝ :=
   quatMatInner (su2Gen 0) (M.1 * su2Gen 0 * (M⁻¹).1)
@@ -235,7 +231,7 @@ private theorem c0Torsion_eq_par_sub_perp (M : SUN 2) :
     rw [hinv, Matrix.trace_fin_two]
     simp only [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
       Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, h11, h10]
-    simp only [Complex.star_def, Complex.conj_I, star_neg, star_star,
+    simp only [Complex.star_def, star_neg,
       Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
       Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
       Complex.zero_re, Complex.zero_im, Complex.conj_re, Complex.conj_im]
@@ -306,7 +302,7 @@ private theorem qNorm_errPart_mul_le (b₁ b₂ : Bool) (M₁ M₂ : SUN 2) :
     calc M₁.1 * M₂.1 = M₁.1 * (domPart b₂ M₂.1 + errPart b₂ M₂.1) := by
            rw [domPart_add_errPart]
       _ = (domPart b₁ M₁.1 + errPart b₁ M₁.1) * domPart b₂ M₂.1 +
-            M₁.1 * errPart b₂ M₂.1 := by rw [domPart_add_errPart, Matrix.mul_add]
+            M₁.1 * errPart b₂ M₂.1 := by rw [Matrix.mul_add, domPart_add_errPart]
       _ = _ := by rw [Matrix.add_mul, add_assoc]
   rw [hdecomp, errPart_add, errPart_domPart_mul, zero_add, errPart_add]
   have htri := TruthMines.Results.YangMills4DStationaryInstantonAndGap.Support.qNorm_add_le
@@ -331,10 +327,10 @@ private theorem qNorm_errPart_inv (b : Bool) (M : SUN 2) :
   cases b <;> dsimp [errPart]
   · change quatMatNormSq (parMat (M⁻¹).1) = quatMatNormSq (parMat M.1)
     rw [hc2.2.2.1, hc1.2.2.1, hinv]
-    simp [Matrix.conjTranspose_apply]; ring
+    simp [Matrix.conjTranspose_apply]
   · change quatMatNormSq (perpMat (M⁻¹).1) = quatMatNormSq (perpMat M.1)
-    rw [hc2.2.2.2, hc1.2.2.2, hinv, su2_entry_one_zero M]
-    simp [Matrix.conjTranspose_apply]; ring
+    rw [hc2.2.2.2, hc1.2.2.2, hinv]
+    simp [Matrix.conjTranspose_apply, su2_entry_one_zero M]
 
 private theorem c0Torsion_abs_le_one (M : SUN 2) : |c0Torsion M| ≤ 1 := by
   obtain ⟨hc, hs, hp, hq⟩ := c0Torsion_eq_par_sub_perp M
@@ -364,7 +360,7 @@ private theorem aligned_torsion_eq {U : LinkField (SUN 2)}
     simp only [gaugeTransformZ4, mul_inv_rev, inv_inv]
     change ((g x).1 * (U e).1 * ((g y)⁻¹).1) *
         ((g y).1 * L y * ((g y)⁻¹).1) *
-        ((g y).1 * ((U e)⁻¹).1 * ((g x)⁻¹).1) = _
+        ((g y).1 * (((U e)⁻¹).1 * ((g x)⁻¹).1)) = _
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc ((g y)⁻¹).1 (g y).1, hmul, Matrix.one_mul,
       ← Matrix.mul_assoc ((g y)⁻¹).1 (g y).1, hmul, Matrix.one_mul]
@@ -384,9 +380,9 @@ private theorem qNorm_dominant_err_le (M : SUN 2) :
     rw [qNorm_sq]
     change quatMatNormSq (errPart (dominantBit M) M.1) = _
     by_cases hz : 0 ≤ c0Torsion M
-    · simp only [dominantBit, hz, decide_true, errPart, if_true, abs_of_nonneg hz]
+    · simp only [dominantBit, hz, decide_true, errPart, ite_true, abs_of_nonneg hz]
       linarith
-    · simp only [dominantBit, hz, decide_false, errPart, Bool.false_eq_true, if_false,
+    · simp only [dominantBit, hz, decide_false, errPart, Bool.false_eq_true, ite_false,
         abs_of_neg (lt_of_not_ge hz)]
       linarith
   have hcos : Real.cos τ = 1 - 2 * Real.sin (τ / 2) ^ 2 := by
@@ -405,11 +401,8 @@ private theorem signBit_eq_zero (b : Bool) : signBit b = 0 ↔ b = true := by
 private theorem signBit_mul (b c : Bool) : signBit (b == c) = signBit b + signBit c := by
   cases b <;> cases c <;> decide
 
-private theorem zmodTwo_neg (a : ZMod 2) : -a = a := by
-  fin_cases a <;> decide
-
 private theorem zmodTwo_sub (a b : ZMod 2) : a - b = a + b := by
-  rw [sub_eq_add_neg, zmodTwo_neg]
+  rw [sub_eq_add_neg, ZMod.neg_eq_self_mod_two]
 
 private theorem qNorm_four_factor_err (a b c d : Bool) (A B C D : SUN 2) :
     qNorm (errPart (((a == b) == c) == d) (A * B * C * D).1) ≤
@@ -425,7 +418,7 @@ private theorem extPlaqZ4_eq_unordered (ω : PlaquetteZ4 → ZMod 2)
     extPlaqZ4 ω x μ ν = ω (unorderedPlaquetteZ4 x μ ν h) := by
   rcases lt_or_gt_of_ne h with hlt | hgt
   · simp [extPlaqZ4, unorderedPlaquetteZ4, hlt]
-  · simp [extPlaqZ4, unorderedPlaquetteZ4, not_lt.mpr (le_of_lt hgt), hgt, zmodTwo_neg]
+  · simp [extPlaqZ4, unorderedPlaquetteZ4, not_lt.mpr (le_of_lt hgt), hgt]
 
 private theorem fwd_err_bound (V : LinkField (SUN 2)) (b : LinkZ4 → Bool)
     (h : ∀ e, qNorm (errPart (b e) (V e).1) ≤ 1 / 100)
@@ -438,7 +431,7 @@ private theorem fwd_err_bound (V : LinkField (SUN 2)) (b : LinkZ4 → Bool)
   let f := b (x, ν)
   have hbit : signBit (((a == c) == d) == f) =
       d1Z4 (signBit ∘ b) (unorderedPlaquetteZ4 x μ ν hne) := by
-    rw [← extPlaqZ4_eq_unordered _ _ hne, extPlaqZ4_d1Z4]
+    rw [← extPlaqZ4_eq_unordered (d1Z4 (signBit ∘ b)) x hne, extPlaqZ4_d1Z4]
     simp only [signBit_mul, Function.comp_apply, zmodTwo_sub, a, c, d, f]
   have hb : (((a == c) == d) == f) =
       decide (d1Z4 (signBit ∘ b) (unorderedPlaquetteZ4 x μ ν hne) = 0) := by
@@ -465,7 +458,7 @@ private theorem bwd_err_bound (V : LinkField (SUN 2)) (b : LinkZ4 → Bool)
     exact TruthMines.Results.YangMills4DStationaryGap.shiftSiteZ4_unShiftSiteZ4 x ν
   have hbit : signBit (((a == c) == d) == f) =
       d1Z4 (signBit ∘ b) (unorderedPlaquetteZ4 y μ ν hne) := by
-    rw [← extPlaqZ4_eq_unordered _ _ hne, extPlaqZ4_d1Z4]
+    rw [← extPlaqZ4_eq_unordered (d1Z4 (signBit ∘ b)) y hne, extPlaqZ4_d1Z4]
     simp only [signBit_mul, Function.comp_apply, zmodTwo_sub, a, c, d, f, hshift]
     abel
   have hb : (((a == c) == d) == f) =
@@ -475,8 +468,11 @@ private theorem bwd_err_bound (V : LinkField (SUN 2)) (b : LinkZ4 → Bool)
   have hfour := qNorm_four_factor_err a c d f (V (x, μ)) (V (shiftSiteZ4 y μ, ν))⁻¹
     (V (y, μ))⁻¹ (V (y, ν))
   rw [qNorm_errPart_inv, qNorm_errPart_inv] at hfour
-  dsimp [a, c, d, f] at hfour ⊢
-  linarith [h (x, μ), h (shiftSiteZ4 y μ, ν), h (y, μ), h (y, ν)]
+  change qNorm (errPart (((a == c) == d) == f)
+    (V (x, μ) * (V (shiftSiteZ4 y μ, ν))⁻¹ * (V (y, μ))⁻¹ * V (y, ν)).1) ≤ 1 / 25
+  refine hfour.trans ?_
+  dsimp [a, c, d, f]
+  linarith only [h (x, μ), h (shiftSiteZ4 y μ, ν), h (y, μ), h (y, ν)]
 
 private theorem dominant_odd_perp_lower (M : SUN 2)
     (h : qNorm (parMat M.1) ≤ 1 / 25) : 24 / 25 ≤ qNorm (perpMat M.1) := by
@@ -517,7 +513,7 @@ private theorem finite_vortex_support (V : LinkField (SUN 2)) (b : LinkZ4 → Bo
     have heq : unorderedPlaquetteZ4 x μ ν (ne_of_lt hlt) = ⟨(x, μ, ν), hlt⟩ := by
       simp [unorderedPlaquetteZ4, hlt]
     rw [heq] at hh
-    simp only [hp, decide_false, errPart, Bool.false_eq_true, if_false] at hh
+    simp only [hp, decide_false, errPart, Bool.false_eq_true, ite_false] at hh
     simpa [plaquetteDefectZ4, su2Re, orientedPlaquetteZ4, plaquetteHolonomyZ4] using
       dominant_odd_defect_lower _ hh
   by_contra hinf
@@ -543,17 +539,17 @@ private theorem horizontal_vortex_zero (a : LinkZ4 → ZMod 2) (H : ℤ)
   have hν : 0 < ν := lt_trans hμ hμν
   have hs₁ : H < upperPlaqHeight (cubeFace_bc_hi c) := by
     simp [c, mkCube3, cubeFace_bc_hi, mkPlaq, upperPlaqHeight,
-      shiftSiteZ4, ne_of_gt hμ] <;> omega
+      shiftSiteZ4, ne_of_gt hμ]; omega
   have hs₂ : H < upperPlaqHeight (cubeFace_ac_hi c) := by
     simp [c, mkCube3, cubeFace_ac_hi, mkPlaq, upperPlaqHeight,
-      shiftSiteZ4, ne_of_lt hμ] <;> omega
+      shiftSiteZ4, ne_of_lt hμ]; omega
   have hs₃ : H < upperPlaqHeight (cubeFace_ac_lo c) := by
-    simp [c, mkCube3, cubeFace_ac_lo, mkPlaq, upperPlaqHeight] <;> omega
+    simp [c, mkCube3, cubeFace_ac_lo, mkPlaq, upperPlaqHeight]; omega
   have hs₄ : H < upperPlaqHeight (cubeFace_ab_hi c) := by
     simp [c, mkCube3, cubeFace_ab_hi, mkPlaq, upperPlaqHeight,
-      shiftSiteZ4, ne_of_lt hν] <;> omega
+      shiftSiteZ4, ne_of_lt hν]; omega
   have hs₅ : H < upperPlaqHeight (cubeFace_ab_lo c) := by
-    simp [c, mkCube3, cubeFace_ab_lo, mkPlaq, upperPlaqHeight] <;> omega
+    simp [c, mkCube3, cubeFace_ab_lo, mkPlaq, upperPlaqHeight]; omega
   have hclosed := d2Z4_d1Z4 a c
   rw [d2Z4_eq_faces, hmax _ hs₁, hmax _ hs₂, hmax _ hs₃, hmax _ hs₄,
     hmax _ hs₅] at hclosed
@@ -586,7 +582,7 @@ private theorem qNorm_finset_sum_le {ι : Type*} (s : Finset ι)
   | empty => simp
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (qNorm_add_le _ _).trans (add_le_add_left ih _)
+    exact (qNorm_add_le _ _).trans (add_le_add le_rfl ih)
 
 private theorem stationary_sum_perp_zero {V : LinkField (SUN 2)}
     (hstat : IsStationaryWilsonZ4 V) (x : SiteZ4) (μ : Fin 4) :
@@ -627,7 +623,7 @@ private theorem no_vertical_vortex_at_maximal_height {V : LinkField (SUN 2)}
         simp [hz]
       · exact vortex_zero_at_largest_spatial_layer a H hmax z hjν hj0 hv hz.ge
     have hh := fwd_err_bound V b hb z hjν
-    simpa [F, a, hzero] using hh
+    simpa [F, a, hzero, errPart] using hh
   have hB : ∀ ν ∈ R, qNorm (B ν) ≤ 1 / 25 := by
     intro ν hν
     have hv : ν ≠ 0 := (Finset.mem_erase.mp hν).1
@@ -637,7 +633,7 @@ private theorem no_vertical_vortex_at_maximal_height {V : LinkField (SUN 2)}
     have hzero := vortex_zero_at_largest_spatial_layer a H hmax
       (unShiftSiteZ4 z ν) hjν hj0 hv hz'.ge
     have hh := bwd_err_bound V b hb z hjν
-    simpa [B, a, hzero] using hh
+    simpa [B, a, hzero, errPart] using hh
   have hbottom : unorderedPlaquetteZ4 (unShiftSiteZ4 z 0) j 0 hj0 =
       ⟨(x, 0, j), hj⟩ := by
     have hz' : unShiftSiteZ4 z 0 = x :=
@@ -646,13 +642,13 @@ private theorem no_vertical_vortex_at_maximal_height {V : LinkField (SUN 2)}
     simp [unorderedPlaquetteZ4, not_lt.mpr hj.le]
   have hbot := bwd_err_bound V b hb z hj0
   rw [hbottom] at hbot
-  simp only [hbad, decide_false, errPart, Bool.false_eq_true, if_false] at hbot
+  simp only [hbad, decide_false, errPart, Bool.false_eq_true, ite_false] at hbot
   have hlarge : 24 / 25 ≤ qNorm (B 0) := dominant_odd_perp_lower _ hbot
   have hstation : ∑ ν ∈ S, (F ν + B ν) = 0 :=
     stationary_sum_perp_zero hstat z j
   have hseparate : (∑ ν ∈ R, (F ν + B ν)) + (F 0 + B 0) = 0 := by
     rw [show (∑ ν ∈ R, (F ν + B ν)) + (F 0 + B 0) =
-      ∑ ν ∈ S, (F ν + B ν) from Finset.sum_erase_add _ h0]
+      ∑ ν ∈ S, (F ν + B ν) from Finset.sum_erase_add S (fun ν => F ν + B ν) h0]
     exact hstation
   have heq : B 0 = -((∑ ν ∈ R, (F ν + B ν)) + F 0) := by
     calc B 0 = ((∑ ν ∈ R, (F ν + B ν)) + (F 0 + B 0)) -
@@ -680,7 +676,7 @@ private theorem all_vortices_zero {V : LinkField (SUN 2)}
     ∀ p : PlaquetteZ4, d1Z4 (signBit ∘ b) p = 0 := by
   classical
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨p, hp⟩ := h
   let S := (finite_vortex_support V b hstat.1 hb).toFinset
   have hS : ∀ p : PlaquetteZ4, p ∈ S ↔ d1Z4 (signBit ∘ b) p ≠ 0 := by
@@ -738,14 +734,37 @@ private theorem c0Torsion_coord (M : SUN 2) :
 private theorem c0Torsion_signLift (s t : ZMod 2) (M : SUN 2) :
     c0Torsion (signLift s * M * (signLift t)⁻¹) =
       if s = t then c0Torsion M else -c0Torsion M := by
-  fin_cases s <;> fin_cases t
-  · simp [signLift]
-  all_goals
+  have casesSign (z : ZMod 2) : z = 0 ∨ z = 1 := by
+    fin_cases z
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  let J := mkQuatSU2 0 0 1 0 (by norm_num)
+  have hJ : J.1 = su2Gen 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [J, mkQuatSU2, su2Gen]
+  have hJi : (J⁻¹).1 = -su2Gen 1 := by
+    change J.1ᴴ = _
+    rw [hJ, su2Gen_conjTranspose]
+  have h0 : signLift 0 = 1 := by simp [signLift]
+  have h1 : signLift 1 = J := by norm_num [signLift, J]
+  rcases casesSign s with rfl | rfl <;> rcases casesSign t with rfl | rfl
+  · simp [h0]
+  · rw [h0, h1, one_mul, if_neg (by decide : (0 : ZMod 2) ≠ 1)]
     rw [c0Torsion_coord, c0Torsion_coord]
-    change _ = _
-    simp [signLift, mkQuatSU2, su2Gen, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, su2_entry_one_one M, su2_entry_one_zero M,
-      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im] <;> ring
+    simp only [Subgroup.coe_mul, hJi]
+    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im]
+    ring
+  · rw [h1, h0, inv_one, mul_one, if_neg (by decide : (1 : ZMod 2) ≠ 0)]
+    rw [c0Torsion_coord, c0Torsion_coord]
+    simp only [Subgroup.coe_mul, hJ]
+    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, su2_entry_one_one M, su2_entry_one_zero M,
+      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    ring
+  · rw [h1, if_pos rfl, c0Torsion_coord, c0Torsion_coord]
+    simp only [Subgroup.coe_mul, hJ, hJi]
+    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, su2_entry_one_one M, su2_entry_one_zero M,
+      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    ring
 
 private theorem orient_c0Torsion (V : LinkField (SUN 2)) (s : SiteZ4 → ZMod 2)
     (hs : ∀ e : LinkZ4,
@@ -822,7 +841,7 @@ public theorem subThresholdAdjointLineL4TorsionLowerBoundSU2_proof :
   classical
   intro U L hstat hnp hS hL hsum
   by_contra hsmall
-  push_neg at hsmall
+  push Not at hsmall
   let g (x : SiteZ4) := alignUnitVecSU2 (unitVecOfIm (L x)) (unitImaginaryQuatMat_decomp (hL x)).1
   let V := gaugeTransformZ4 g U
   let τ (e : LinkZ4) := adjointLineAngleZ4 U L e

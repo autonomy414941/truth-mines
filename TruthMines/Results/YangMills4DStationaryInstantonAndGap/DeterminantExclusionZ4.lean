@@ -536,8 +536,10 @@ private theorem quatMatNorm_signedPlaquetteDefect_symm (U : LinkField (SUN 2))
 
 private theorem signedPlaqBaseEquiv_tsum (s : AxisSign4D) (a b : Fin 4) (f : SiteZ4 → ℝ) :
     (∑' x : SiteZ4, f (signedPlaqBaseZ4 s x a b)) = ∑' z : SiteZ4, f z := by
-  simp_rw [signedPlaqBaseZ4_eq_addOffset s _ a b]
-  exact (addOffsetEquiv (signedPlaqBaseZ4 s 0 a b)).tsum_eq f
+  calc (∑' x : SiteZ4, f (signedPlaqBaseZ4 s x a b)) =
+      ∑' x : SiteZ4, f (addOffsetEquiv (signedPlaqBaseZ4 s 0 a b) x) :=
+        tsum_congr fun x => congrArg f (signedPlaqBaseZ4_eq_addOffset s x a b)
+    _ = _ := (addOffsetEquiv (signedPlaqBaseZ4 s 0 a b)).tsum_eq f
 
 private theorem vertexCurvatureNormZ4_sq (U : LinkField (SUN 2)) (s : AxisSign4D) (x : SiteZ4) :
     vertexCurvatureNormZ4 U s x ^ 2 =
