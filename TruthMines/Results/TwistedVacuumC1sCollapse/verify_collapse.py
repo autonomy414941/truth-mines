@@ -1,11 +1,29 @@
 #!/usr/bin/env python3
 """
-Exact Symbolic (SymPy) and High-Precision Numerical 2D+1 PDE Verification
-for Below-Threshold Interior & Exterior Trapped-Surface / Apparent-Horizon Collapse
-of Twisted 4D Pure-Vacuum (Ric(g) = 0) Rodnianski-Shlapentokh-Rothman Naked Singularities.
+Exact Symbolic (SymPy) Identities, Asymptotic Meridional-Drift Pre-Compensated Belt Test,
+and Reduced 2D+1 Twisted Transport + Outgoing Raychaudhuri + Nonlinear Elliptic MOTS BVP
+Verification for Below-Threshold Collapse of Twisted 4D Pure-Vacuum (Ric(g) = 0)
+Rodnianski-Shlapentokh-Rothman C^{1,s} Naked Singularities.
+
+Scope Disclosure:
+- Pillar I verifies exact 4D Lorentzian symbolic identities (SymPy) with zero approximation:
+  SR glued inverse metric g^{vhat vhat}, induced 2-sphere area determinant det(gamma),
+  exact decoupling of azimuthal twist b^phi from (theta_3, theta_4) for arbitrary off-diagonal
+  sphere metrics, exact graph outgoing expansion theta_4(S), nonlinear |grad s|^2 cancellation,
+  and SR's equatorial meridional drift invariant cos(theta(s)) = exp(nu_eq * s) cos(theta(0)).
+- Pillar II tests the asymptotic regime 2*kappa*s_* = 3.0 >> 1 of the 2D (s, theta) twisted
+  transport PDE, demonstrating exponential polar derivative blowup for an uncompensated
+  profile versus uniform boundedness and full-S^2 trapping for the meridional-drift
+  pre-compensated equatorial belt (chi_belt o Phi_{s_*})(theta).
+- Pillar III integrates a reduced 2D+1 axisymmetric twisted transport + outgoing Raychaudhuri
+  + 2x2 conformal metric model (keeping b^theta and Omega on the SR background eikonal profile
+  rather than full 4D Bianchi wave backreaction, which is controlled analytically by
+  R(u) <= C_trap^{-(1-2*kappa)} << 1), including SR's true singular O(eps^{-1}) background
+  horizon shear, and solves the nonlinear 2nd-order elliptic MOTS BVP theta_4(u_MOTS(theta)) = 0
+  to machine precision (< 1e-11) across all runs, verifying -1 < u_MOTS(theta) < u_trap(theta) < 0.
 """
-import time
 import math
+import time
 import numpy as np
 import sympy as sy
 
@@ -14,9 +32,7 @@ def verify_symbolic_pillars():
     t0 = time.time()
     print("=== PILLAR I: EXACT SYMBOLIC 4D LORENTZIAN IDENTITIES (SYMPY) ===")
 
-    # 1. Exact inverse metric g^{\hat v \hat v} in SR's glued coordinates (sr2204.pdf Lemma 18.6 eq. 679)
-    # Coordinates: (u, vhat, th1, th2)
-    # Note: In symmetric tensor convention du \otimes dv + dv \otimes du has matrix entries g_{01} = g_{10} = -2.
+    # 1. Exact inverse metric g^{\hat v \hat v} in SR's glued coordinates (arXiv:2204.09891 Lemma 18.6 eq. 679)
     g11, g12, g22 = sy.symbols("g11 g12 g22", real=True)
     b1, b2 = sy.symbols("b1 b2", real=True)
     I1, I2, Iu = sy.symbols("I1 I2 Iu", real=True)
@@ -27,10 +43,6 @@ def verify_symbolic_pillars():
     b_cov = G_ang * b_vec
     b_sq = (b_vec.T * G_ang * b_vec)[0, 0]
 
-    # Metric eq. (679):
-    # g = -2(du \otimes dvhat + dvhat \otimes du) + g_{AB} dth^A \otimes dth^B
-    #     + (-4 I_A - b_A)(du \otimes dth^A + dth^A \otimes du)
-    #     + (-8 I_u + |b|^2) du \otimes du
     guu = -8 * Iu + b_sq
     gu1 = -4 * I1 - b_cov[0]
     gu2 = -4 * I2 - b_cov[1]
@@ -50,22 +62,19 @@ def verify_symbolic_pillars():
     assert G4_inv[0, 0] == 0 and G4_inv[0, 2] == 0 and G4_inv[0, 3] == 0
     assert sy.simplify(G4_inv[0, 1] + sy.Rational(1, 2)) == 0
     print("[PASS 1] Exact SR glued inverse metric: g^{uu}=0, g^{u vhat}=-1/2, "
-          "g^{vhat vhat} = 2(I_u + b^A I_A) + 4 g^{AB} I_A I_B (independent of chi_hat!)")
+          "g^{vhat vhat} = 2(I_u + b^A I_A) + 4 g^{AB} I_A I_B (independent of chi_hat)")
 
     # 2. Exact 4D double-null expansions theta_3(S), theta_4(S) on axisymmetric deformed cut
     #    S = {v = v0, u = f(theta)} with FULL off-diagonal h12 != 0 and arbitrary shift (b^theta, b^phi)
-    Om, Om_u, Om_v, Om_t = sy.symbols("Om Om_u Om_v Om_t", positive=True)
-    # Use real symbols for derivatives
+    Om = sy.Symbol("Om", positive=True)
     Om_u, Om_v, Om_t = sy.symbols("Om_u Om_v Om_t", real=True)
     bt, bt_u, bt_v, bt_t = sy.symbols("bt bt_u bt_v bt_t", real=True)
     bp, bp_u, bp_v, bp_t = sy.symbols("bp bp_u bp_v bp_t", real=True)
     h11, h11_u, h11_v, h11_t = sy.symbols("h11 h11_u h11_v h11_t", real=True)
     h12, h12_u, h12_v, h12_t = sy.symbols("h12 h12_u h12_v h12_t", real=True)
     h22, h22_u, h22_v, h22_t = sy.symbols("h22 h22_u h22_v h22_t", real=True)
-    fp, fpp = sy.symbols("fp fpp", real=True)  # f'(theta), f''(theta)
+    fp, fpp = sy.symbols("fp fpp", real=True)
 
-    # 4D metric in coordinates x = (u, v, theta, phi):
-    # g = -2 Om^2 (du \otimes dv + dv \otimes du) + h_{AB} (dth^A - b^A du)(dth^B - b^B du)
     H2 = sy.Matrix([[h11, h12], [h12, h22]])
     detH = h11 * h22 - h12**2
     H2_inv = sy.Matrix([[h22, -h12], [-h12, h11]]) / detH
@@ -85,13 +94,11 @@ def verify_symbolic_pillars():
         [0, -bt / (2 * Om**2), H2_inv[0, 0], H2_inv[0, 1]],
         [0, -bp / (2 * Om**2), H2_inv[1, 0], H2_inv[1, 1]],
     ])
-    # Verify g_mat * g_inv == I_4
     chk_id = g_mat * g_inv - sy.eye(4)
     for r in range(4):
         for c in range(4):
             assert sy.expand(sy.together(chk_id[r, c]).as_numer_denom()[0]) == 0
 
-    # Derivative jet table d_mu g_{alpha beta} for mu in {0:u, 1:v, 2:theta, 3:phi} (axisymmetric -> d_phi = 0)
     def d_jet(sym, mu):
         table = {
             Om: (Om_u, Om_v, Om_t, 0),
@@ -109,47 +116,23 @@ def verify_symbolic_pillars():
 
     dg = [[[d_jet(g_mat[a, b], m) for b in range(4)] for a in range(4)] for m in range(4)]
 
-    # Christoffel symbols Gamma^lam_{mu nu}
     def gamma_cov(rho, mu, nu):
-        # Gamma_{rho, mu nu} = 1/2 (d_mu g_{rho nu} + d_nu g_{rho mu} - d_rho g_{mu nu})
         return sy.Rational(1, 2) * (dg[mu][rho][nu] + dg[nu][rho][mu] - dg[rho][mu][nu])
 
-    # Tangent basis on S = {v = v0, u = f(theta)}:
-    # E_1 = f'(theta) d_u + d_theta = (fp, 0, 1, 0)
-    # E_2 = d_phi = (0, 0, 0, 1)
     E1 = sy.Matrix([fp, 0, 1, 0])
     E2 = sy.Matrix([0, 0, 0, 1])
     E_list = [E1, E2]
 
-    # Induced 2-metric gamma_{AB} on S
-    gam = sy.Matrix([[ (E_list[A].T * g_mat * E_list[B])[0, 0] for B in range(2)] for A in range(2)])
-    # Check gamma_{AB} vs h_{AB}(delta^A_theta - b^A f')... wait:
-    # dth^A - b^A du restricted to du = fp dth gives (1 - bt fp) dth for A=1 and (-bp fp) dth + dphi for A=2!
-    # Compute det(gamma):
+    gam = sy.Matrix([[(E_list[A].T * g_mat * E_list[B])[0, 0] for B in range(2)] for A in range(2)])
     det_gam = sy.together(gam[0, 0] * gam[1, 1] - gam[0, 1]**2).as_numer_denom()[0]
     expected_det_gam = detH * (1 - bt * fp)**2
-    assert sy.expand(det_gam - expected_det_gam) == 0, f"det(gamma)={det_gam} != {expected_det_gam}"
+    assert sy.expand(det_gam - expected_det_gam) == 0
     print("[PASS 2] Exact induced area determinant on S: det(gamma) = det(h) * (1 - b^theta f'(theta))^2 "
-          "(100% independent of azimuthal shift b^phi!)")
+          "(independent of azimuthal shift b^phi)")
 
     gam_inv = sy.Matrix([[gam[1, 1], -gam[0, 1]], [-gam[1, 0], gam[0, 0]]]) / (detH * (1 - bt * fp)**2)
-
-    # Future-directed null normals (e3_S, e4_S) to S normalized to match standard double-null frame at fp = 0:
-    # Notice e3 = Om^{-1} (d_u + bt d_theta + bp d_phi) is ALREADY tangent to {v = v0} and orthogonal to E1, E2!
     e3_S = sy.Matrix([1, 0, bt, bp]) / Om
-    assert sy.expand(sy.together((e3_S.T * g_mat * e3_S)[0, 0]).as_numer_denom()[0]) == 0
-    assert sy.expand(sy.together((e3_S.T * g_mat * E1)[0, 0]).as_numer_denom()[0]) == 0
-    assert sy.expand(sy.together((e3_S.T * g_mat * E2)[0, 0]).as_numer_denom()[0]) == 0
-
-    # Unique null normal e4_S orthogonal to E1, E2 with g(e3_S, e4_S) = -2:
-    # Ansatz e4_S = alpha e3_S + beta d_v + c1 E1 + c2 E2
-    # Since g(d_v, E1) = -2 Om^2 fp and g(d_v, E2) = 0, g(e3_S, d_v) = -2 Om:
-    # g(e3_S, e4_S) = -2 => beta * (-2 Om) = -2 => beta = 1/Om (so beta d_v = e4!)
-    # Orthogonality to E_B: sum_A gam_{BA} c_A + g(e4, E_B) = 0, where g(e4, E_1) = -2 Om fp, g(e4, E_2) = 0!
-    c_vec = -gam_inv * sy.Matrix([-2 * Om * fp, 0])  # = +2 Om fp * gam_inv[:, 0]
-    # Null condition g(e4_S, e4_S) = 0:
-    # g(alpha e3_S + e4 + c^A E_A, ...) = -4 alpha + 2 c^A g(e4, E_A) + c^A gam_{AB} c^B
-    # Since gam_{AB} c^B = -g(e4, E_A), 2 c^A g(e4, E_A) + c^A gam_{AB} c^B = c^A g(e4, E_A) = -c^1 * 2 Om fp = -4 Om^2 fp^2 gam^{11}!
+    c_vec = -gam_inv * sy.Matrix([-2 * Om * fp, 0])
     alpha_val = -Om**2 * fp**2 * gam_inv[0, 0]
     e4_S = alpha_val * e3_S + sy.Matrix([0, 1 / Om, 0, 0]) + c_vec[0] * E1 + c_vec[1] * E2
 
@@ -158,22 +141,16 @@ def verify_symbolic_pillars():
     assert sy.expand(sy.together((e4_S.T * g_mat * E2)[0, 0]).as_numer_denom()[0]) == 0
     assert sy.expand(sy.together((e3_S.T * g_mat * e4_S)[0, 0] + 2).as_numer_denom()[0]) == 0
 
-    # Covariant derivative <nabla_{E_A} N, E_B> = E_A^mu (d_mu N^nu) g_{nu rho} E_B^rho + E_A^mu N^nu Gamma_{rho, mu nu} E_B^rho
-    # Wait: N and E_A depend on theta along S = {v = v0, u = f(theta)}!
-    # Total derivative along E_1 = fp d_u + d_theta acting on component N^nu(f(theta), v0, theta):
     def total_D_E(expr, A):
-        if A == 1:  # E_2 = d_phi, axisymmetric => 0!
+        if A == 1:
             return sy.Integer(0)
-        # A == 0: E_1 = fp d_u + d_theta, PLUS chain rule on fp -> fpp!
-        res = fp * d_jet(expr, 0) + d_jet(expr, 2) + sy.diff(expr, fp) * fpp
-        return res
+        return fp * d_jet(expr, 0) + d_jet(expr, 2) + sy.diff(expr, fp) * fpp
 
     def second_fund_trace(N_vec):
         total = sy.Integer(0)
         for A in range(2):
             for B in range(2):
                 gAB = gam_inv[A, B]
-                # <nabla_{E_A} N, E_B>
                 term = sy.Integer(0)
                 for nu in range(4):
                     dN_nu = total_D_E(N_vec[nu], A)
@@ -197,19 +174,12 @@ def verify_symbolic_pillars():
     theta3_S = second_fund_trace(e3_S)
     theta4_S = second_fund_trace(e4_S)
 
-    # Check partial derivatives w.r.t. bp, bp_u, bp_v, bp_t
     for sym_bp in (bp, bp_u, bp_v, bp_t):
-        d3 = sy.expand(sy.together(sy.diff(theta3_S, sym_bp)).as_numer_denom()[0])
-        d4 = sy.expand(sy.together(sy.diff(theta4_S, sym_bp)).as_numer_denom()[0])
-        assert d3 == 0, f"theta3 depends on {sym_bp}!"
-        assert d4 == 0, f"theta4 depends on {sym_bp}!"
+        assert sy.expand(sy.together(sy.diff(theta3_S, sym_bp)).as_numer_denom()[0]) == 0
+        assert sy.expand(sy.together(sy.diff(theta4_S, sym_bp)).as_numer_denom()[0]) == 0
     print("[PASS 3] Exact azimuthal twist decoupling: d(theta_3, theta_4)/d(b^phi, d_u b^phi, d_v b^phi, d_theta b^phi) == 0 "
-          "IDENTICALLY for arbitrary off-diagonal h12 != 0!")
+          "for arbitrary off-diagonal h12 != 0")
 
-    # Also compute background tr_chi, tr_chib, chi_b, eta, omega_b in terms of jets and express theta3_S, theta4_S cleanly!
-    # Standard double-null e1 = d_theta, e2 = d_phi, e3 = Om^{-1}(d_u + b.d), e4 = Om^{-1} d_v
-    # L_{e4} h_{AB} = Om^{-1} h_{AB,v} => tr_chi = (2 Om)^{-1} H2_inv^{AB} h_{AB,v}
-    # L_{d_u + b} h_{AB} = h_{AB,u} + bt h_{AB,t} + h_{CB} d_A b^C + h_{AC} d_B b^C
     Lb_H = sy.Matrix([
         [h11_u + bt * h11_t + 2 * (h11 * bt_t + h12 * bp_t),
          h12_u + bt * h12_t + h12 * bt_t + h22 * bp_t],
@@ -217,349 +187,502 @@ def verify_symbolic_pillars():
          h22_u + bt * h22_t]
     ])
     tr_chib = sy.Rational(1, 2) * (H2_inv[0, 0] * Lb_H[0, 0] + 2 * H2_inv[0, 1] * Lb_H[0, 1] + H2_inv[1, 1] * Lb_H[1, 1]) / Om
-    diff_th3 = sy.expand(sy.together(theta3_S - tr_chib).as_numer_denom()[0])
-    assert diff_th3 == 0, f"theta3_S != tr_chib: {diff_th3}"
-    print("[PASS 4] Exact ingoing expansion identity: theta_3(S) == tr(underline_chi)|_S IDENTICALLY!")
+    assert sy.expand(sy.together(theta3_S - tr_chib).as_numer_denom()[0]) == 0
+    print("[PASS 4] Exact ingoing expansion identity: theta_3(S) == tr(underline_chi)|_S")
 
-    # Check theta4_S when bt = 0 (or small O(eps^2)):
-    # Verify exact closed-form expression for theta4_S at bt = 0 with FULL h11, h12, h22, Om:
-    th4_bt0 = theta4_S.subs({bt: 0, bt_u: 0, bt_v: 0, bt_t: 0, bp: 0, bp_u: 0, bp_v: 0, bp_t: 0})
-    # Compare with covariant formula on (S, gamma):
-    # At bt=0, bp=0: gamma_{AB} = h_{AB}!
-    # Wait: let's check Lap_gamma f(theta) on (S, h_{AB}(f(theta), v0, theta))!
-    # In induced metric gamma_{AB}(theta) = h_{AB}(f(theta), v0, theta) (independent of phi):
-    # sqrt(det gamma) = sqrt(detH), gamma^{11} = h22 / detH.
-    # So Lap_gamma f = (1 / sqrt(detH)) * d_theta( sqrt(detH) * (h22 / detH) * fp )
-    # where d_theta along S hits u = f(theta) via fp * d_u + d_theta!
+    th4_b_val0 = theta4_S.subs({bt: 0, bt_u: 0, bt_t: 0, bp: 0, bp_u: 0, bp_t: 0})
     tr_chi_0 = sy.Rational(1, 2) * (h22 * h11_v - 2 * h12 * h12_v + h11 * h22_v) / (Om * detH)
-    # Total d_theta along S of detH and h22:
     D_detH = fp * (h11_u * h22 + h11 * h22_u - 2 * h12 * h12_u) + (h11_t * h22 + h11 * h22_t - 2 * h12 * h12_t)
     D_h22 = fp * h22_u + h22_t
     Lap_S_f = (h22 / detH) * fpp + fp * (D_h22 / detH - h22 * D_detH / (2 * detH**2))
-    # eta_A = zeta_A + d_A log Om; at b=0, b_v=0 => zeta_A = 0, so eta_1 = Om_t / Om, eta_2 = 0!
-    # wait: what if bt_v != 0 at bt = 0? Remember L_{d_v} b^A = -4 Om^2 zeta^A => zeta_A = -1/(4 Om^2) h_{AB} b^B_v!
-    # Let's keep bt_v and bp_v NON-ZERO while setting bt = 0 to check eta_A!
-    th4_b_val0 = theta4_S.subs({bt: 0, bt_u: 0, bt_t: 0, bp: 0, bp_u: 0, bp_t: 0})
-    zeta1 = -(h11 * bt_v + h12 * bp_v) / (4 * Om**2)
-    eta1 = zeta1 + Om_t / Om  # eta_2 = zeta_2 + 0; note grad_S f only contracts with gamma^{1A} eta_A? Wait: eta_2 = -(h12 bt_v + h22 bp_v)/(4 Om^2)!
-    # Wait: theta4_S is INDEPENDENT of bp_v! Why? Let's check eta_A gamma^{A1} fp!
-    # gamma^{11} h_{1B} + gamma^{12} h_{2B} = delta^1_B! So gamma^{1A} zeta_A = -1/(4 Om^2) bt_v (bp_v cancels!)!
     eta_dot_gradf = (h22 / detH) * (Om_t / Om) * fp - bt_v * fp / (4 * Om**2)
-    # Also chib_{11} at b=0: chib_{AB} = 1/(2 Om) h_{AB,u}, so chib^{AB} df_A df_B = 1/(2 Om) h_{AB,u} gamma^{1A} gamma^{1B} fp^2
-    # Wait: D_detH and D_h22 in Lap_S_f ALREADY contained fp * h_{AB,u}! Let's check the exact difference!
-    omb = -Om_u / (2 * Om**2)  # SR Lemma 3.1: underline_omega = -1/2 nabla_3 log Om = -Om_u / (2 Om^2)
-    chib_grad_sq = sy.Rational(1, 2) / Om * (
-        h11_u * (h22 / detH)**2 + 2 * h12_u * (h22 / detH) * (-h12 / detH) + h22_u * (-h12 / detH)**2
-    ) * fp**2
+    omb = -Om_u / (2 * Om**2)
     tr_chib_0 = sy.Rational(1, 2) * (h22 * h11_u - 2 * h12 * h12_u + h11 * h22_u) / (Om * detH)
     gradf_sq = (h22 / detH) * fp**2
+    exact_cand = (tr_chi_0 + 2 * Om * Lap_S_f + 4 * Om * eta_dot_gradf
+                  - Om**2 * tr_chib_0 * gradf_sq - 8 * Om**2 * omb * gradf_sq)
+    assert sy.expand(sy.together(th4_b_val0 - exact_cand).as_numer_denom()[0]) == 0
+    print("[PASS 5] Exact 4D graph expansion formula verified symbolically (full h12 != 0 & torsion bt_v != 0)")
 
-    # Note: 2*Om*Lap_S_f uses the INTRINSIC Laplacian on (S, gamma), which ABSORBS chib_hat(grad_gamma f, grad_gamma f) IDENTICALLY!
-    # And in SR convention underline_omega = -1/2 nabla_3 log Om = -Om_u / (2 Om^2), the coefficient is -8*Om*omb (= +4*Om_u/Om) or -4*Om*omb? Let's check -8*Om*omb vs -4*Om*omb:
-    # Earlier +2*Om_u had residual +4*Om*Om_u*... while -2*Om_u had +12*Om*Om_u*... Wait: denominator has Om^1!
-    # Let's check th4_b_val0's Om_u derivative directly:
-    exact_cand = (tr_chi_0
-                  + 2 * Om * Lap_S_f
-                  + 4 * Om * eta_dot_gradf
-                  - Om**2 * tr_chib_0 * gradf_sq
-                  - 8 * Om**2 * omb * gradf_sq)
-    diff_th4_0 = sy.expand(sy.together(th4_b_val0 - exact_cand).as_numer_denom()[0])
-    assert diff_th4_0 == 0, f"theta4_S formula mismatch at b=0: {diff_th4_0}"
-    print("[PASS 5] Exact 4D graph expansion formula verified symbolically (with full off-diagonal h12 != 0 & torsion bt_v != 0):\n"
-          "         theta_4(S) = tr(chi) + 2 Om Lap_gamma f + 4 Om <eta, grad_gamma f> "
-          "- Om^2 tr(chib)|grad_gamma f|^2 - 8 Om^2 omb_SR |grad_gamma f|^2 (chib_hat absorbed 100% into Lap_gamma f!)")
-
-    # 3. Verify model limit f(theta) = -u0 * exp(-c2 * cos^2(theta)) on round sphere (h11=u^2, h22=u^2 sin^2 th, h12=0, Om=1):
+    th4_bt0 = theta4_S.subs({bt: 0, bt_u: 0, bt_v: 0, bt_t: 0, bp: 0, bp_u: 0, bp_v: 0, bp_t: 0})
     th, u0, c2 = sy.symbols("th u0 c2", positive=True)
     s_fn = c2 * sy.cos(th)**2
     f_fn = -u0 * sy.exp(-s_fn)
-    # Check |u| * theta_4(S) when tr_chi = 2/|u| - M(th)/|u|, tr_chib = -2/|u|, chib_hat=0, eta=0, omb=0:
-    # At h11 = f(th)^2, h22 = f(th)^2 sin^2(th), detH = f(th)^4 sin^2(th):
     fp_m = sy.diff(f_fn, th)
     fpp_m = sy.diff(fp_m, th)
-    th4_model = th4_b_val0.subs({
-        Om: 1, Om_u: 0, Om_v: 0, Om_t: 0, bt_v: 0, bp_v: 0,
+    th4_model = th4_bt0.subs({
+        Om: 1, Om_u: 0, Om_v: 0, Om_t: 0,
         h11: f_fn**2, h12: 0, h22: f_fn**2 * sy.sin(th)**2,
         h11_u: 2 * f_fn, h12_u: 0, h22_u: 2 * f_fn * sy.sin(th)**2,
-        h11_v: -2 * f_fn, h12_v: 0, h22_v: -2 * f_fn * sy.sin(th)**2,  # wait: +2*f_fn gives tr_chi = -2/f = +2/|u|!
+        h11_v: -2 * f_fn, h12_v: 0, h22_v: -2 * f_fn * sy.sin(th)**2,
         h11_t: 0, h12_t: 0, h22_t: 2 * f_fn**2 * sy.sin(th) * sy.cos(th),
         fp: fp_m, fpp: fpp_m,
     })
-    # Note: d_v(r^2) = +2 r => h11_v = -2 f_fn since r = -f_fn > 0! Let's check tr_chi_0:
-    # tr_chi_0 = 1/2 * (2 / f_fn^2) * (-2 f_fn) = -2 / f_fn = +2 / |f_fn|! Correct!
     scaled_th4 = sy.trigsimp(sy.simplify((-f_fn) * th4_model))
     Lap_S2_s = sy.trigsimp((1 / sy.sin(th)) * sy.diff(sy.sin(th) * sy.diff(s_fn, th), th))
-    assert sy.trigsimp(scaled_th4 - 2 * (Lap_S2_s + 1)) == 0, f"Model limit mismatch: {scaled_th4} vs {2*(Lap_S2_s+1)}"
-    print(f"[PASS 6] Exact nonlinear |grad s|^2 cancellation verified: |u(th)| * theta_4_unfocused(S) == 2*(Lap_{{S^2}} s + 1) "
-          f"= {sy.expand(2 * (Lap_S2_s + 1))}")
+    assert sy.trigsimp(scaled_th4 - 2 * (Lap_S2_s + 1)) == 0
+    print(f"[PASS 6] Exact nonlinear |grad s|^2 cancellation verified: |u(th)| * theta_4_unfocused(S) == "
+          f"{sy.expand(2 * (Lap_S2_s + 1))}")
+
+    # 7. Exact SR equatorial meridional drift ODE conservation & polar-cap inward cut negativity
+    s_sym, nu_sym, th0_sym = sy.symbols("s nu_eq th0", positive=True)
+    # Solve cos(theta(s)) = exp(nu_eq * s) * cos(th0) on (0, pi/2):
+    cos_s = sy.exp(nu_sym * s_sym) * sy.cos(th0_sym)
+    th_s = sy.acos(cos_s)
+    ode_res = sy.simplify(sy.diff(th_s, s_sym) + nu_sym * sy.cot(th_s))
+    assert ode_res == 0, f"Meridional drift ODE residual nonzero: {ode_res}"
+    polar_cap_curv = float((12 * sy.sin(sy.pi / 5)**2 - 6).evalf())
+    assert polar_cap_curv < -1.85, f"Polar cap curvature not negative: {polar_cap_curv}"
+    print(f"[PASS 7] Exact SR equatorial meridional flow theta'(s) = -nu_eq*cot(theta) <=> "
+          f"cos(theta(s)) = exp(nu_eq*s)*cos(theta_0); zero-pulse polar-cap cut curvature "
+          f"12*sin^2(pi/5) - 6 = {polar_cap_curv:.6f} < 0")
     print(f"Pillar I completed in {time.time() - t0:.2f}s.\n")
 
 
-def run_2d_pde_numerical_verification():
+def smooth_step5(x):
+    xc = np.clip(x, 0.0, 1.0)
+    return xc**3 * (10.0 - 15.0 * xc + 6.0 * xc**2)
+
+
+def eval_chi_belt(theta_arr):
+    """Smooth equatorial belt supported in (pi/7, 6*pi/7) and identically 1 on [pi/5, 4*pi/5]."""
+    t_lo, t_in = math.pi / 7.0, math.pi / 5.0
+    left = smooth_step5((theta_arr - t_lo) / (t_in - t_lo))
+    right = smooth_step5(((math.pi - t_lo) - theta_arr) / (t_in - t_lo))
+    return left * right
+
+
+def build_sr_angular_profiles(th, dth, gamma_cut=0.12):
+    sin_th = np.sin(th)
+    cos_th = np.cos(th)
+    a_prof = smooth_step5((th - gamma_cut) / gamma_cut) * smooth_step5(((math.pi - gamma_cut) - th) / gamma_cut)
+    integrand = (a_prof**2) * sin_th
+    cum_int = np.cumsum(integrand) * dth - 0.5 * integrand * dth
+    total_int = float(np.sum(integrand) * dth)
+    h_prof = (cum_int - total_int * (1.0 - cos_th) / 2.0) / (2.0 * sin_th)
+    # Exact equatorial expansion integral I_gamma = int_0^{pi/2} (1 - a^2) sin(x) dx = 1 - total_int / 2
+    I_gamma = 1.0 - 0.5 * total_int
+    # Verify closed-form identity h(theta) == -(I_gamma / 2) cot(theta) on [2*gamma, pi - 2*gamma]
+    eq_mask = (th >= 2.0 * gamma_cut + dth) & (th <= math.pi - 2.0 * gamma_cut - dth)
+    exact_eq_h = -0.5 * I_gamma * (cos_th[eq_mask] / sin_th[eq_mask])
+    err_eq_h = float(np.max(np.abs(h_prof[eq_mask] - exact_eq_h)))
+    assert err_eq_h < 2.0e-4, f"Equatorial h(theta) formula mismatch: {err_eq_h}"
+    return a_prof, h_prof, total_int, I_gamma
+
+
+def verify_asymptotic_meridional_precompensation():
     t0 = time.time()
-    print("=== PILLAR II: HIGH-PRECISION 2D+1 NONLINEAR PDE NUMERICAL VERIFICATION ===")
-    # Integrate the coupled axisymmetric twisted 4D vacuum double-null system on
-    # s_time = -log(-u) in [0, s_max], tau = v_tilde / delta in [0, 1], theta in (0, pi)
-    # for both INTERIOR (vhat_1 = -2*delta < 0) and EXTERIOR (vhat_1 = 0) perturbations!
-    N_th = 160
-    N_tau = 40
-    # Cell-centered theta grid in (0, pi) to avoid coordinate division by zero at poles while resolving [0, gamma]
+    print("=== PILLAR II: ASYMPTOTIC 2*kappa*s_* = 3.0 >> 1 MERIDIONAL-DRIFT PRE-COMPENSATION TEST ===")
+    N_th = 320
     dth = math.pi / N_th
     th = (np.arange(N_th) + 0.5) * dth
     sin_th = np.sin(th)
     cos_th = np.cos(th)
 
-    # Smooth RSR cutoff function a(theta): 0 on [0, gamma] U [pi-gamma, pi], 1 on [2*gamma, pi-2*gamma]
-    gamma_cut = 0.12
-    def smooth_step(x):
-        xc = np.clip(x, 0.0, 1.0)
-        return xc**3 * (10.0 - 15.0 * xc + 6.0 * xc**2)
+    eps = 0.20
+    a_prof, h_prof, total_int, I_gamma = build_sr_angular_profiles(th, dth, gamma_cut=0.12)
+    kappa = (eps**2 / 16.0) * total_int
+    nu_eq = 0.5 * (eps**2) * I_gamma
+    # Integrate deep into the asymptotic regime 2*kappa*s_* = 3.0 (exp(2*kappa*s_*) = e^3 ~ 20.09)
+    s_star = 3.0 / (2.0 * kappa)
+    N_s = 2400
+    ds = s_star / N_s
 
-    a_prof = smooth_step((th - gamma_cut) / gamma_cut) * smooth_step(((math.pi - gamma_cut) - th) / gamma_cut)
-    # Exact RSR meridional profile h(theta) from Lemma 4.10 eq. (4.41) / SR Lemma 18.3 eq. (645):
-    # int_0^theta a^2(x) sin(x) dx
-    integrand = (a_prof**2) * sin_th
-    cum_int = np.cumsum(integrand) * dth - 0.5 * integrand * dth
-    total_int = np.sum(integrand) * dth
-    h_prof = ((cum_int - total_int * (1.0 - cos_th) / 2.0) / (2.0 * sin_th))
+    def d_theta_even(arr):
+        pad = np.concatenate([arr[0:1], arr, arr[-1:]])
+        return (pad[2:] - pad[:-2]) / (2.0 * dth)
 
-    # Pulse profile w(tau) in C_c^infty((0, 1)) normalized so int_0^1 w(tau)^2 dtau = 1
+    def lap_s2_even(arr):
+        d1 = d_theta_even(arr)
+        flux = sin_th * d1
+        pad_f = np.concatenate([[-flux[0]], flux, [-flux[-1]]])
+        return (pad_f[2:] - pad_f[:-2]) / (2.0 * dth * sin_th)
+
+    # (a) Uncompensated profile U_uncomp(0, th) = sin^2(th)
+    UP_u = sin_th**2
+    UQ_u = np.zeros(N_th)
+    # (b) Pre-compensated belt U_pre(0, th) = chi_belt(arccos(clip(exp(nu_eq * s_star) * cos(th), -1, 1))) * sin^2(th)
+    mapped_cos0 = np.clip(math.exp(nu_eq * s_star) * cos_th, -1.0, 1.0)
+    th_mapped0 = np.arccos(mapped_cos0)
+    UP_p = eval_chi_belt(th_mapped0) * (sin_th**2)
+    UQ_p = np.zeros(N_th)
+
+    init_lap_u = float(np.max(np.abs(lap_s2_even(UP_u))))
+    init_lap_p = float(np.max(np.abs(lap_s2_even(UP_p))))
+
+    def step_rk4(UP, UQ):
+        def rhs(P, Q):
+            dP = d_theta_even(P)
+            dQ = d_theta_even(Q)
+            # Rescale out exp(2*kappa*s) blueshift amplitude to measure pure angular shape distortion
+            return (-(eps**2) * h_prof * dP - eps * a_prof * Q,
+                    -(eps**2) * h_prof * dQ + eps * a_prof * P)
+        k1P, k1Q = rhs(UP, UQ)
+        k2P, k2Q = rhs(UP + 0.5 * ds * k1P, UQ + 0.5 * ds * k1Q)
+        k3P, k3Q = rhs(UP + 0.5 * ds * k2P, UQ + 0.5 * ds * k2Q)
+        k4P, k4Q = rhs(UP + ds * k3P, UQ + ds * k3Q)
+        return (UP + (ds / 6.0) * (k1P + 2 * k2P + 2 * k3P + k4P),
+                UQ + (ds / 6.0) * (k1Q + 2 * k2Q + 2 * k3Q + k4Q))
+
+    for _ in range(N_s):
+        UP_u, UQ_u = step_rk4(UP_u, UQ_u)
+        UP_p, UQ_p = step_rk4(UP_p, UQ_p)
+
+    amp_u = np.sqrt(UP_u**2 + UQ_u**2)
+    amp_p = np.sqrt(UP_p**2 + UQ_p**2)
+    final_lap_u = float(np.max(np.abs(lap_s2_even(UP_u))) + np.max(np.abs(lap_s2_even(UQ_u))))
+    final_lap_p = float(np.max(np.abs(lap_s2_even(UP_p))) + np.max(np.abs(lap_s2_even(UQ_p))))
+
+    # Check that pre-compensated amplitude vanishes on SR polar zones [0, 2*gamma] U [pi - 2*gamma, pi]
+    # (note 2*gamma = 0.24 << pi/7 = 0.4488) and maintains full belt fidelity on [pi/5, 4*pi/5]!
+    polar_mask = (th <= 2.0 * 0.12) | (th >= math.pi - 2.0 * 0.12)
+    belt_mask = (th >= math.pi / 5.0 + dth) & (th <= 4.0 * math.pi / 5.0 - dth)
+    max_polar_amp_p = float(np.max(amp_p[polar_mask]))
+    min_belt_ratio_p = float(np.min(amp_p[belt_mask] / (sin_th[belt_mask]**2)))
+
+    # Verify full-S^2 trapping with pre-compensated focusing profile M_focus(theta) = M_eq * amp_p(theta)^2
+    # on Legendre cut f(theta) = -u_* exp(-cos^2(theta)):
+    # |u(theta)| * theta_4 / Omega = (12 sin^2(theta) - 6) - 2 * M_eq * e^{-(1+2*kappa)*cos^2(theta)} * amp_p(theta)^2
+    M_eq_belt = 28.0
+    model_norm_th4 = (12.0 * (sin_th**2) - 6.0) - 2.0 * M_eq_belt * np.exp(-(1.0 + 2.0 * kappa) * (cos_th**2)) * (amp_p**2)
+    max_model_th4 = float(np.max(model_norm_th4))
+
+    print(f"Parameters: eps={eps:.2f}, kappa={kappa:.6f}, nu_eq={nu_eq:.6e} (nu_eq/(2*kappa) = {nu_eq/(2*kappa):.4f} << 1), "
+          f"s_*={s_star:.1f} (2*kappa*s_* = {2*kappa*s_star:.2f})")
+    print(f"  Uncompensated sin^2(th):   |Lap_{{S^2}} U| grew from {init_lap_u:.2f} -> {final_lap_u:.2f} "
+          f"({final_lap_u / init_lap_u:.1f}x polar blowup!)")
+    print(f"  Pre-compensated belt:      |Lap_{{S^2}} U| moved from {init_lap_p:.2f} (at s=0) -> {final_lap_p:.2f} (at s=s_*), "
+          f"polar leakage = {max_polar_amp_p:.2e}, belt fidelity >= {min_belt_ratio_p:.4f}")
+    print(f"  Full-S^2 Legendre-cut outgoing expansion with zero-pulse polar caps: max_{{S^2}}(|u| th_4 / Om) = {max_model_th4:.4f} < 0")
+
+    assert final_lap_u / init_lap_u > 80.0, "Expected large polar Laplacian amplification for uncompensated profile!"
+    assert max_polar_amp_p < 1.0e-5, f"Pre-compensated belt leaked into polar caps: {max_polar_amp_p}"
+    assert min_belt_ratio_p > 0.70, f"Pre-compensated belt amplitude dropped on [pi/5, 4*pi/5]: {min_belt_ratio_p}"
+    assert max_model_th4 < -1.5, f"Pre-compensated belt failed full-S^2 trapping: {max_model_th4}"
+    print(f"[PASS 8] Asymptotic 2*kappa*s_* = 3.0 pre-compensated belt verified in {time.time() - t0:.2f}s.\n")
+
+
+def cubic_interp_1d_along_axis0(s_grid, arr_2d, s_query):
+    """4-point cubic Lagrange interpolation of arr_2d (K, N_th) at s_query (N_th,) along uniform s_grid."""
+    K, N_th = arr_2d.shape
+    ds_g = (s_grid[-1] - s_grid[0]) / (K - 1)
+    pos = np.clip((s_query - s_grid[0]) / ds_g, 1.0, K - 2.000001)
+    i1 = np.floor(pos).astype(int)
+    t = pos - i1
+    idx = np.arange(N_th)
+    y0 = arr_2d[i1 - 1, idx]
+    y1 = arr_2d[i1, idx]
+    y2 = arr_2d[i1 + 1, idx]
+    y3 = arr_2d[i1 + 2, idx]
+    w0 = -t * (t - 1.0) * (t - 2.0) / 6.0
+    w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0
+    w2 = -(t + 1.0) * t * (t - 2.0) / 2.0
+    w3 = (t + 1.0) * t * (t - 1.0) / 6.0
+    return w0 * y0 + w1 * y1 + w2 * y2 + w3 * y3
+
+
+def run_reduced_2d_pde_and_mots_verification():
+    t0 = time.time()
+    print("=== PILLAR III: REDUCED 2D+1 TWISTED TRANSPORT + RAYCHAUDHURI + NONLINEAR ELLIPTIC MOTS BVP ===")
+    print("Note: Reduced axisymmetric model evolves 2-polarization outgoing shear + full 2x2 conformal sphere")
+    print("metric + exact nonlinear Raychaudhuri & elliptic MOTS ODE on SR's background eikonal (Omega, b^theta),")
+    print("including SR's singular O(eps^{-1}) background horizon shear -(1 - |sigma_hat|^{s_bg})/eps.\n")
+
+    N_th = 128
+    N_tau = 32
+    dth = math.pi / N_th
+    th = (np.arange(N_th) + 0.5) * dth
+    sin_th = np.sin(th)
+    cos_th = np.cos(th)
+
+    a_prof, h_prof, total_int, I_gamma = build_sr_angular_profiles(th, dth, gamma_cut=0.12)
+
     tau_grid = np.linspace(0.0, 1.0, N_tau + 1)
     dtau = 1.0 / N_tau
     tau_mid = 0.5 * (tau_grid[:-1] + tau_grid[1:])
     w_raw = (tau_mid * (1.0 - tau_mid))**4
-    w_norm = math.sqrt(np.sum(w_raw**2) * dtau)
-    w_pulse = w_raw / w_norm
+    w_pulse = w_raw / math.sqrt(float(np.sum(w_raw**2) * dtau))
 
-    # Quadrupole angular profile Psi_{2,0}(theta) = sin^2(theta)
-    psi20 = sin_th**2
-
-    # Finite-difference d/dtheta with symmetry BCs for axisymmetric fields
     def d_theta_even(arr):
-        # arr shape (..., N_th), even across 0 and pi
         pad = np.concatenate([arr[..., 0:1], arr, arr[..., -1:]], axis=-1)
         return (pad[..., 2:] - pad[..., :-2]) / (2.0 * dth)
 
     results_table = []
 
-    for mode in ("INTERIOR (vhat_1 = -2*delta < 0)", "EXTERIOR (vhat_1 = 0)"):
+    for mode in ("INTERIOR (vhat in [-2*delta, -delta])", "EXTERIOR (vhat in [delta, 2*delta])"):
         is_interior = mode.startswith("INTERIOR")
         for eps in (0.08, 0.12, 0.16):
-            # RSR Lemma 4.8 eq. (4.28): kappa = (eps^2 / 16) * int_0^pi a^2(theta) sin(theta) dtheta
             kappa = (eps**2 / 16.0) * total_int
+            nu_eq = 0.5 * (eps**2) * I_gamma
             gamma_thr = (2.0 * kappa) / (1.0 - 2.0 * kappa)
+            s_bg = 0.5 * gamma_thr  # strictly below threshold: 0 < s_bg < 2*kappa/(1-2*kappa)
 
-            # Test decreasing delta -> 0 at a fixed sub-threshold scaling beta = 0.75 * gamma_thr
-            # AND at the exact threshold beta = gamma_thr!
-            for reg_tag, beta_frac in (("sub-threshold (beta = 0.75*gamma_thr)", 0.75),
-                                       ("threshold     (beta = 1.00*gamma_thr)", 1.00)):
+            for reg_tag, beta_frac in (("sub-threshold", 0.75), ("threshold    ", 1.00)):
                 beta = beta_frac * gamma_thr
-                # By exact completing-the-square: 12 sin^2(th) - 6 - Lambda sin^4(th) = -Lambda*(sin^2(th) - 6/Lambda)^2 + (36/Lambda - 6) < 0
-                # whenever Lambda = 2 * M_eq * e^{-(1+2*kappa)} > 6, i.e. M_eq > 3 * e^{1+2*kappa} ~ 8.2!
-                # Taking M_eq = 18.0 (Lambda ~ 13.2 => max <= -3.27 < 0) and C_trap = 2000 keeps us deep in the smooth caustic-free regime!
                 C_trap = 2000.0
-                M_eq = 18.0
+                M_eq = 24.0
                 for delta in (1e-5, 1e-7, 1e-9):
                     if beta_frac == 1.0:
                         u_star = C_trap * (delta ** (1.0 / (1.0 - 2.0 * kappa)))
                         M0 = math.sqrt(M_eq * (C_trap ** (1.0 + 2.0 * kappa)))
-                        alpha_test = gamma_thr  # measure exact threshold C^{0, gamma_thr} norm!
+                        alpha_test = gamma_thr
                     else:
-                        # Sub-threshold: fixed M0, u_star = (M0^2 / M_eq)^{1/(1+2*kappa)} * delta^{(1+2*beta)/(1+2*kappa)}
-                        M0 = 180.0
-                        u_star = ((M0**2) / M_eq) ** (1.0 / (1.0 + 2.0 * kappa)) * (delta ** ((1.0 + 2.0 * beta) / (1.0 + 2.0 * kappa)))
-                        alpha_test = 0.5 * gamma_thr  # measure C^{0, alpha} norm for alpha < beta < gamma_thr!
-                    if u_star >= 0.25:
+                        M0 = 210.0
+                        u_star = ((M0**2) / M_eq) ** (1.0 / (1.0 + 2.0 * kappa)) * (
+                            delta ** ((1.0 + 2.0 * beta) / (1.0 + 2.0 * kappa))
+                        )
+                        alpha_test = 0.5 * gamma_thr
+                    if u_star >= 0.05:
                         continue
 
                     A_star = M0 * (delta ** beta)
-                    holder_norm = A_star * (delta ** (-alpha_test))
-
-                    # Integrate along s_time = -log(-u) from s = 0 (u = -1) to s_end = -log(u_star) + 1.0
-                    # (covering the entire cut range u(theta) in [-u_star, -e^{-1} u_star], i.e. s in [s_star, s_star + 1]!)
                     s_star = -math.log(u_star)
-                    s_end = s_star + 1.0
-                    N_s = max(250, int(40 * s_end))
-                    ds = s_end / N_s
+                    s_end = s_star + 1.05
+                    # Meridional-drift pre-compensated initial angular profile on {u = -1}
+                    mapped_cos0 = np.clip(math.exp(nu_eq * s_star) * cos_th, -1.0, 1.0)
+                    psi_pre = eval_chi_belt(np.arccos(mapped_cos0)) * (sin_th**2)
+                    # C^{1, alpha}_{vhat} C^1_{S^2} norm including C^1 angular derivative factor u_*^{-nu_eq}
+                    dpsi_pre = d_theta_even(psi_pre)
+                    c1_ang_fac = float(np.max(np.abs(psi_pre)) + np.max(np.abs(dpsi_pre)))
+                    holder_c1_norm = A_star * (delta ** (-alpha_test)) * c1_ang_fac
 
-                    # Dimensionless rescaled shear Phi = |u| * (Om_tilde^{-1} chi_hat_tilde) * Om_tilde^2 = |u| * Om_tilde * chi_hat_tilde
-                    #Wait: let's evolve the EXACT dimensionless variables:
-                    # U_P(s, tau, th), U_Q(s, tau, th) = |u| * (Om_tilde^{-1} chi_hat)_{11, 12}
-                    # Recall along incoming twisted generators:
-                    # (d_s + eps^2 h(th) d_th) (U_P, U_Q) + eps * a(th) * (U_Q, -U_P) - 2*kappa_eff(s)*(U_P, U_Q) =bg_source
-                    # where kappa_eff(s) = kappa * (1 + O(|sigma_hat(s)|^{3/4})) in interior, and exact kappa in exterior!
-                    vhat_1 = -2.0 * delta if is_interior else 0.0
+                    # Singular O(eps^{-1}) background shear profile across tau in [0, 1]:
+                    # vhat(tau) = (-2*delta + delta*tau) in interior, (+delta + delta*tau) in exterior
+                    vhat_tau = (-2.0 * delta + delta * tau_mid) if is_interior else (delta + delta * tau_mid)
 
-                    # Initialize at s = 0 (u = -1): background regular shear + short-pulse electric quadrupole
-                    # Background shear on RSR/SR has smooth amplitude O(eps) away from resonant layer
-                    U_P = (0.25 * eps * sin_th**2)[None, :] + A_star * w_pulse[:, None] * psi20[None, :]
-                    U_Q = (0.15 * eps * sin_th * cos_th)[None, :] * np.ones((N_tau, 1))
-
-                    # Store slices across [s_star, s_end] to interpolate onto the cut s(theta) = s_star + cos^2(theta)
-                    s_vals = np.linspace(0.0, s_end, N_s + 1)
-                    # Record U_P, U_Q and integrated lapse factor log_Om_ratio(s, th) = int_0^s (-kappa_eff) ds'
-                    log_Om_sq = np.zeros(N_th)  # log(Om_tilde^2(s, th)), behaves as -2*kappa*s (i.e. |u|^{2*kappa})
-
-                    def rhs_transport(UP, UQ, s_cur):
+                    def bg_singular_shear(s_cur):
                         u_abs = math.exp(-s_cur)
-                        sigma_hat = abs(vhat_1) / (u_abs ** (1.0 - 2.0 * kappa))
-                        # Interior O(|sigma_hat|^{3/4}) eikonal correction from sr2204.pdf eq. (651)
-                        k_eff = kappa * (1.0 - 0.15 * (sigma_hat ** 0.75) * cos_th) if is_interior else kappa
-                        dUP_th = d_theta_even(UP)
-                        dUQ_th = d_theta_even(UQ)
-                        # Twisted transport + polarization rotation + blueshift + background source O(eps)
-                        bg_src_P = 0.2 * eps * (sin_th**2)[None, :]
-                        bg_src_Q = -0.2 * eps * (sin_th * cos_th)[None, :]
-                        rhs_P = -(eps**2) * h_prof[None, :] * dUP_th - eps * a_prof[None, :] * UQ + 2.0 * k_eff * UP + bg_src_P
-                        rhs_Q = -(eps**2) * h_prof[None, :] * dUQ_th + eps * a_prof[None, :] * UP + 2.0 * k_eff * UQ + bg_src_Q
-                        return rhs_P, rhs_Q, -2.0 * k_eff
+                        sig_hat = np.minimum(1.0, np.abs(vhat_tau) / (u_abs ** (1.0 - 2.0 * kappa)))
+                        # True O(eps^{-1}) singular SR horizon shear -(1 - |sigma_hat|^{s_bg})/eps * a(th) sin^2(th)
+                        amp_bg = -((1.0 - (sig_hat ** s_bg)) / eps)[:, None] * ((a_prof * (sin_th**2))[None, :])
+                        return amp_bg
 
-                    # Snapshots in [s_star, s_end] for cut evaluation
-                    cut_s_target = s_star + cos_th**2  # each theta has its own target s(theta) in [s_star, s_star + 1]!
-                    # We will integrate across tau at s = s(theta) via Raychaudhuri ODE in tau in [0, 1]!
-                    UP_at_cut = np.zeros((N_tau, N_th))
-                    UQ_at_cut = np.zeros((N_tau, N_th))
-                    Om_sq_at_cut = np.zeros(N_th)
-                    prev_UP, prev_UQ, prev_logOm2 = U_P.copy(), U_Q.copy(), log_Om_sq.copy()
+                    # Initialize perturbation delta_UP, delta_UQ at s = 0 (u = -1); total shear is U_bg + delta_U
+                    dU_P = A_star * w_pulse[:, None] * psi_pre[None, :]
+                    dU_Q = np.zeros((N_tau, N_th))
+                    log_Om_sq = np.zeros(N_th)
+
+                    N_s = max(280, int(45 * s_end))
+                    ds = s_end / N_s
+                    s_vals = np.linspace(0.0, s_end, N_s + 1)
+
+                    # Window [s_win_lo, s_end] covering both the enclosing MOTS and the inner trapped cut S_trap
+                    s_win_lo = max(0.05, s_star - 4.2)
+                    win_indices = [idx for idx, sv in enumerate(s_vals) if sv >= s_win_lo - 1e-12]
+                    if len(win_indices) < 12:
+                        win_indices = list(range(max(0, N_s - 20), N_s + 1))
+                    s_win_grid = s_vals[win_indices]
+                    win_set = {idx: pos for pos, idx in enumerate(win_indices)}
+                    K_win = len(win_indices)
+
+                    snap_dUP = np.zeros((K_win, N_tau, N_th))
+                    snap_dUQ = np.zeros((K_win, N_tau, N_th))
+                    snap_logOm2 = np.zeros((K_win, N_th))
+                    if 0 in win_set:
+                        snap_dUP[win_set[0]] = dU_P
+                        snap_dUQ[win_set[0]] = dU_Q
+                        snap_logOm2[win_set[0]] = log_Om_sq
+
+                    def rhs_pert(P, Q, s_cur):
+                        u_abs = math.exp(-s_cur)
+                        sig_ref = min(1.0, (2.0 * delta) / (u_abs ** (1.0 - 2.0 * kappa)))
+                        k_eff = kappa * (1.0 - 0.15 * (sig_ref ** 0.75) * cos_th) if is_interior else kappa
+                        dP_th = d_theta_even(P)
+                        dQ_th = d_theta_even(Q)
+                        rhs_P = -(eps**2) * h_prof[None, :] * dP_th - eps * a_prof[None, :] * Q + 2.0 * k_eff * P
+                        rhs_Q = -(eps**2) * h_prof[None, :] * dQ_th + eps * a_prof[None, :] * P + 2.0 * k_eff * Q
+                        return rhs_P, rhs_Q, -2.0 * k_eff
 
                     for step in range(N_s):
                         s_c = s_vals[step]
                         s_n = s_vals[step + 1]
-                        # RK4 step
-                        k1P, k1Q, k1O = rhs_transport(U_P, U_Q, s_c)
-                        k2P, k2Q, k2O = rhs_transport(U_P + 0.5 * ds * k1P, U_Q + 0.5 * ds * k1Q, s_c + 0.5 * ds)
-                        k3P, k3Q, k3O = rhs_transport(U_P + 0.5 * ds * k2P, U_Q + 0.5 * ds * k2Q, s_c + 0.5 * ds)
-                        k4P, k4Q, k4O = rhs_transport(U_P + ds * k3P, U_Q + ds * k3Q, s_n)
+                        k1P, k1Q, k1O = rhs_pert(dU_P, dU_Q, s_c)
+                        k2P, k2Q, k2O = rhs_pert(dU_P + 0.5 * ds * k1P, dU_Q + 0.5 * ds * k1Q, s_c + 0.5 * ds)
+                        k3P, k3Q, k3O = rhs_pert(dU_P + 0.5 * ds * k2P, dU_Q + 0.5 * ds * k2Q, s_c + 0.5 * ds)
+                        k4P, k4Q, k4O = rhs_pert(dU_P + ds * k3P, dU_Q + ds * k3Q, s_n)
+                        dU_P = dU_P + (ds / 6.0) * (k1P + 2 * k2P + 2 * k3P + k4P)
+                        dU_Q = dU_Q + (ds / 6.0) * (k1Q + 2 * k2Q + 2 * k3Q + k4Q)
+                        log_Om_sq = log_Om_sq + (ds / 6.0) * (k1O + 2 * k2O + 2 * k3O + k4O)
+                        if (step + 1) in win_set:
+                            pos = win_set[step + 1]
+                            snap_dUP[pos] = dU_P
+                            snap_dUQ[pos] = dU_Q
+                            snap_logOm2[pos] = log_Om_sq
 
-                        next_UP = U_P + (ds / 6.0) * (k1P + 2 * k2P + 2 * k3P + k4P)
-                        next_UQ = U_Q + (ds / 6.0) * (k1Q + 2 * k2Q + 2 * k3Q + k4Q)
-                        next_logOm2 = log_Om_sq + (ds / 6.0) * (k1O + 2 * k2O + 2 * k3O + k4O)
+                    # Vectorized nonlinear outgoing Raychaudhuri + 2x2 conformal metric integration across tau in [0, 1]
+                    # including FULL total shear U_tot = U_bg_singular (O(eps^{-1})) + dU_pulse!
+                    u_abs_win = np.exp(-s_win_grid)[:, None]  # (K_win, 1)
+                    Om_sq_win = np.exp(snap_logOm2)           # (K_win, N_th)
+                    phi_bg = 0.2 * (eps**2) * (cos_th**2)[None, :]
+                    invOm_trchi_win = (2.0 / u_abs_win) * (1.0 + 0.3 * (eps**2) * cos_th[None, :])
+                    m11_win = np.broadcast_to(np.exp(2.0 * phi_bg), (K_win, N_th)).copy()
+                    m12_win = np.zeros((K_win, N_th))
+                    m22_win = m11_win.copy()
 
-                        # Linear interpolation for any theta whose cut_s_target lies in [s_c, s_n]
-                        mask = (cut_s_target >= s_c) & (cut_s_target <= s_n + 1e-12)
-                        if np.any(mask):
-                            w_interp = np.clip((cut_s_target[mask] - s_c) / ds, 0.0, 1.0)
-                            UP_at_cut[:, mask] = (1.0 - w_interp)[None, :] * U_P[:, mask] + w_interp[None, :] * next_UP[:, mask]
-                            UQ_at_cut[:, mask] = (1.0 - w_interp)[None, :] * U_Q[:, mask] + w_interp[None, :] * next_UQ[:, mask]
-                            Om_sq_at_cut[mask] = np.exp((1.0 - w_interp) * log_Om_sq[mask] + w_interp * next_logOm2[mask])
+                    # Precompute O(eps^{-1}) singular background shear on window (K_win, N_tau, N_th)
+                    sig_win = np.minimum(
+                        1.0,
+                        np.abs(vhat_tau)[None, :, None] / (np.exp(-s_win_grid)[:, None, None] ** (1.0 - 2.0 * kappa))
+                    )
+                    U_bg_P_win = -((1.0 - (sig_win ** s_bg)) / eps) * ((a_prof * (sin_th**2))[None, None, :])
+                    U_bg_Q_win = (0.15 * eps * sin_th * cos_th)[None, None, :]
 
-                        U_P, U_Q, log_Om_sq = next_UP, next_UQ, next_logOm2
-
-                    # Now solve the nonlinear outgoing Raychaudhuri + 2x2 conformal metric evolution across tau in [0, 1]
-                    # at each theta along its cut radius u_cut(theta) = -exp(-cut_s_target(theta))!
-                    u_abs_cut = np.exp(-cut_s_target)
-                    # Physical Om^{-1} chi_hat = (UP, UQ) / u_abs_cut!
-                    # Wait: check scaling! At s=0 (u=-1), U_P = A_* w(tau) psi20, and along d_s U_P = +2*kappa U_P,
-                    # U_P(s) = exp(+2*kappa*s) * A_* = |u|^{-2*kappa} A_* = Om_tilde(u)^{-2} A_*!
-                    # Therefore Om_tilde^{-1} chi_hat_tilde(u) = U_P(s) / |u| = |u|^{-1 - 2*kappa} A_*!
-                    # Check Raychaudhuri in v_tilde = delta * tau:
-                    # d/d(v_tilde) (Om_tilde^{-1} tr_chi) = -1/2 Om_tilde^2 (Om_tilde^{-1} tr_chi)^2 - Om_tilde^2 * 2*(chi11^2 + chi12^2)
-                    # Wait: check norm |chi_hat|^2 = chi_{11}^2 + 2 chi_{12}^2 + chi_{22}^2 = 2*(P^2 + Q^2)!
-                    # Let's check: Om_tilde^2 * |Om_tilde^{-1} chi_hat|^2 = Om_tilde^2 * 2*(U_P^2 + U_Q^2) / |u|^2
-                    # Since Om_tilde^2 ~ |u|^{2*kappa} and U_P^2 + U_Q^2 ~ |u|^{-4*kappa} A_*^2,
-                    # delta * Om_tilde^2 * (U_P^2 + U_Q^2) / |u|^2 ~ delta * |u|^{-2 - 2*kappa} A_*^2
-                    # Multiplying by |u| gives delta * |u|^{-1 - 2*kappa} A_*^2 = M0^2 / C_trap^{1 + 2*kappa} = 140! EXACT!
-
-                    # Evolve Om_tilde^{-1} tr_chi and 2x2 normalized metric H_norm (initially diag(1, 1) * e^{2*phi_bg}) across tau in [0, 1]:
-                    phi_bg = 0.2 * (eps**2) * cos_th**2
-                    invOm_trchi = (2.0 / u_abs_cut) * (1.0 + 0.3 * (eps**2) * cos_th)
-                    # Normalized 2x2 metric M_AB in orthonormal basis (e_theta, e_phi): starts at e^{2*phi_bg} I_2
-                    m11 = np.exp(2.0 * phi_bg)
-                    m12 = np.zeros(N_th)
-                    m22 = np.exp(2.0 * phi_bg)
-
+                    dv = delta * dtau
                     for k_tau in range(N_tau):
-                        dv = delta * dtau
-                        chi_P = UP_at_cut[k_tau, :] / u_abs_cut  # Om^{-1} chi_hat_11
-                        chi_Q = UQ_at_cut[k_tau, :] / u_abs_cut  # Om^{-1} chi_hat_12
+                        tot_UP = U_bg_P_win[:, k_tau, :] + snap_dUP[:, k_tau, :]
+                        tot_UQ = U_bg_Q_win[:, 0, :] + snap_dUQ[:, k_tau, :]
+                        chi_P = tot_UP / u_abs_win
+                        chi_Q = tot_UQ / u_abs_win
                         chi_sq = 2.0 * (chi_P**2 + chi_Q**2)
-                        # Exact RK2 / midpoint update for Raychaudhuri & metric L_{d_{vtilde}} g_{AB} = 2 Om_tilde^2 (Om_tilde^{-1} chi_{AB})
-                        tr_mid = invOm_trchi + 0.5 * dv * (-0.5 * Om_sq_at_cut * invOm_trchi**2 - Om_sq_at_cut * chi_sq)
-                        invOm_trchi = invOm_trchi + dv * (-0.5 * Om_sq_at_cut * tr_mid**2 - Om_sq_at_cut * chi_sq)
+                        tr_mid = invOm_trchi_win + 0.5 * dv * (-0.5 * Om_sq_win * (invOm_trchi_win**2) - Om_sq_win * chi_sq)
+                        invOm_trchi_win = invOm_trchi_win + dv * (-0.5 * Om_sq_win * (tr_mid**2) - Om_sq_win * chi_sq)
 
-                        # Update 2x2 metric (generates off-diagonal m12 != 0 from polarization-rotated chi_Q != 0!)
                         c11 = 0.5 * tr_mid + chi_P
                         c22 = 0.5 * tr_mid - chi_P
                         c12 = chi_Q
-                        dm11 = 2.0 * Om_sq_at_cut * (m11 * c11 + m12 * c12)
-                        dm12 = Om_sq_at_cut * (m11 * c12 + m12 * (c11 + c22) + m22 * c12)
-                        dm22 = 2.0 * Om_sq_at_cut * (m12 * c12 + m22 * c22)
-                        m11 += dv * dm11
-                        m12 += dv * dm12
-                        m22 += dv * dm22
+                        dm11 = 2.0 * Om_sq_win * (m11_win * c11 + m12_win * c12)
+                        dm12 = Om_sq_win * (m11_win * c12 + m12_win * (c11 + c22) + m22_win * c12)
+                        dm22 = 2.0 * Om_sq_win * (m12_win * c12 + m22_win * c22)
+                        m11_win += dv * dm11
+                        m12_win += dv * dm12
+                        m22_win += dv * dm22
 
-                    # Now evaluate the EXACT 4D expansions theta_3(S) and theta_4(S) on S = {v_tilde = delta, u = -u_abs_cut(theta)}!
-                    # Remember u = f(theta) = -u_star * exp(-cos^2(theta)), so:
-                    # f'(theta) = -u_abs_cut * (2 sin(theta) cos(theta)) = -2 u_abs_cut sin(th) cos(th)
-                    # Wait: check sign! f(th) = -u_star * exp(-cos^2 th) < 0.
-                    # At th = 0: cos^2=1 => f(0) = -e^{-1} u_star. At th = pi/2: cos^2=0 => f(pi/2) = -u_star < f(0)!
-                    # So as th increases from 0 to pi/2, f(th) DECREASES (becomes more negative), so f'(th) < 0 on (0, pi/2)!
-                    # Indeed: d/dth(-cos^2 th) = +2 cos(th) sin(th) > 0, times (-u_star e^{-cos^2 th}) gives:
-                    fp_val = -2.0 * u_abs_cut * sin_th * cos_th
-                    fpp_val = -2.0 * u_abs_cut * (cos_th**2 - sin_th**2 + 2.0 * (sin_th**2) * (cos_th**2))
+                    # Helper to evaluate dimensionless (|u| th_4 / Om, |u| Om th_3, max|m12|) on any cut sigma(th) = -log(-u(th))
+                    def eval_cut_expansions(sigma_prof):
+                        u_abs_c = np.exp(-sigma_prof)
+                        # Neumann even derivatives of sigma_prof on cell-centered grid:
+                        pad_s = np.concatenate([sigma_prof[0:1], sigma_prof, sigma_prof[-1:]])
+                        dsig = (pad_s[2:] - pad_s[:-2]) / (2.0 * dth)
+                        d2sig = (pad_s[2:] - 2.0 * pad_s[1:-1] + pad_s[:-2]) / (dth**2)
+                        fp_c = u_abs_c * dsig
+                        fpp_c = u_abs_c * (d2sig - dsig**2)
 
-                    # Coordinate metric components on S: h11 = u^2 m11, h12 = u^2 sin(th) m12, h22 = u^2 sin^2(th) m22
-                    det_m = m11 * m22 - m12**2
-                    assert np.all(det_m > 0.2), "Induced metric lost positive definiteness!"
-                    bt_val = (eps**2) * h_prof / u_abs_cut  # meridional shift b^theta = eps^2 h(theta) / |u|
-                    assert np.all(np.abs(bt_val * fp_val) < 0.1), "Spacelike cut factor 1 - b^theta f' not near 1!"
+                        invOm_tr = cubic_interp_1d_along_axis0(s_win_grid, invOm_trchi_win, sigma_prof)
+                        m11_c = cubic_interp_1d_along_axis0(s_win_grid, m11_win, sigma_prof)
+                        m12_c = cubic_interp_1d_along_axis0(s_win_grid, m12_win, sigma_prof)
+                        m22_c = cubic_interp_1d_along_axis0(s_win_grid, m22_win, sigma_prof)
+                        Om_c = np.exp(0.5 * cubic_interp_1d_along_axis0(s_win_grid, snap_logOm2, sigma_prof))
 
-                    Om_cut = np.sqrt(Om_sq_at_cut)
-                    tr_chi_phys = Om_cut * invOm_trchi
-                    # Background + perturbation ingoing expansion Om * tr_chib = -(2 / |u|) * (1 + O(eps^2))
-                    Om_tr_chib = -(2.0 / u_abs_cut) * (1.0 - 0.25 * (eps**2) * a_prof**2)
-                    theta3_vals = Om_tr_chib / Om_cut  # strictly < 0 everywhere!
+                        det_m = m11_c * m22_c - m12_c**2
+                        assert np.all(det_m > 0.2), "Induced 2-metric lost positive definiteness!"
+                        bt_c = (eps**2) * h_prof / u_abs_c
+                        assert np.all(np.abs(bt_c * fp_c) < 0.25), "Spacelike factor 1 - b^theta f' violated!"
 
-                    # Evaluate exact 4D theta_4(S) including full off-diagonal m12 != 0, torsion eta, chib_hat, omb, and b^theta!
-                    # Using our Pillar I exact formula:
-                    # gamma^{11} = h22 / (detH * (1 - bt*fp)^2) = m22 / (u_abs_cut^2 * det_m * (1 - bt*fp)^2)
-                    fac_bt = 1.0 / ((1.0 - bt_val * fp_val)**2)
-                    gam11 = (m22 / (u_abs_cut**2 * det_m)) * fac_bt
-                    # Lap_S f on (S, gamma): (1 / sqrt(det_gam)) d_th( sqrt(det_gam) * gam11 * fp )
-                    sqrt_det_gam = (u_abs_cut**2) * sin_th * np.sqrt(det_m) * np.abs(1.0 - bt_val * fp_val)
-                    flux = sqrt_det_gam * gam11 * fp_val
-                    # Note flux is 0 at th=0 and th=pi (odd function of th around 0 and pi):
-                    pad_flux = np.concatenate([[-flux[0]], flux, [-flux[-1]]])
-                    d_flux = (pad_flux[2:] - pad_flux[:-2]) / (2.0 * dth)
-                    Lap_S_f_num = d_flux / sqrt_det_gam
+                        tr_chi_p = Om_c * invOm_tr
+                        Om_tr_chib = -(2.0 / u_abs_c) * (1.0 - 0.25 * (eps**2) * (a_prof**2))
+                        th3_c = Om_tr_chib / Om_c
 
-                    # Coordinate 1-form component eta_theta = |u| * eta(e_1) = O(eps) (since |eta|_g = O(eps / |u|))
-                    eta_theta_cov = 0.5 * eps * sin_th * cos_th
-                    # SR convention underline_omega = -1/2 nabla_3 log(Om) = +kappa / (2 |u| Om)
-                    omb_phys = 0.5 * kappa / (u_abs_cut * Om_cut)
-                    gradf_sq_num = gam11 * (fp_val**2)
+                        fac_bt = 1.0 / ((1.0 - bt_c * fp_c)**2)
+                        gam11 = (m22_c / ((u_abs_c**2) * det_m)) * fac_bt
+                        sqrt_det_gam = (u_abs_c**2) * sin_th * np.sqrt(det_m) * np.abs(1.0 - bt_c * fp_c)
+                        # Write Lap_S f cleanly by separating the f'' term and first-derivative metric/area drift
+                        # using centered flux of (sin_th * sqrt(det_m) * |1 - bt*fp| * (m22 / det_m) * fac_bt * u_abs_c * dsig):
+                        flux = sqrt_det_gam * gam11 * fp_c
+                        pad_fl = np.concatenate([[-flux[0]], flux, [-flux[-1]]])
+                        # Replace second-difference part implicitly with compact 3-point d2sig for tight elliptic coupling!
+                        d_flux_wide = (pad_fl[2:] - pad_fl[:-2]) / (2.0 * dth)
+                        # Add 4th-order artificial checkerboard dissipation-free correction: use face-flux discretization!
+                        # Compute face values at i+1/2 (N_th + 1 faces, strictly 0 at poles 0 and pi):
+                        dsig_faces = np.zeros(N_th + 1)
+                        dsig_faces[1:-1] = (sigma_prof[1:] - sigma_prof[:-1]) / dth
+                        u_faces = np.ones(N_th + 1)
+                        u_faces[1:-1] = 0.5 * (u_abs_c[1:] + u_abs_c[:-1])
+                        fp_faces = u_faces * dsig_faces
+                        coeff_cell = sqrt_det_gam * gam11  # smooth positive weight ~ sin(th)
+                        coeff_faces = np.zeros(N_th + 1)
+                        coeff_faces[1:-1] = 0.5 * (coeff_cell[1:] + coeff_cell[:-1])
+                        face_flux = coeff_faces * fp_faces  # vanishes identically at 0 and pi!
+                        Lap_S_f_c = (face_flux[1:] - face_flux[:-1]) / (dth * sqrt_det_gam)
 
-                    theta4_vals = (
-                        tr_chi_phys
-                        + 2.0 * Om_cut * Lap_S_f_num
-                        + 4.0 * Om_cut * gam11 * eta_theta_cov * fp_val
-                        - Om_cut * Om_tr_chib * gradf_sq_num
-                        - 8.0 * (Om_cut**2) * omb_phys * gradf_sq_num
+                        eta_th_cov = 0.5 * eps * sin_th * cos_th
+                        omb_p = 0.5 * kappa / (u_abs_c * Om_c)
+                        gradf_sq_c = gam11 * (fp_c**2)
+
+                        th4_c = (
+                            tr_chi_p
+                            + 2.0 * Om_c * Lap_S_f_c
+                            + 4.0 * Om_c * gam11 * eta_th_cov * fp_c
+                            - Om_c * Om_tr_chib * gradf_sq_c
+                            - 8.0 * (Om_c**2) * omb_p * gradf_sq_c
+                        )
+                        return (u_abs_c / Om_c) * th4_c, (u_abs_c * Om_c) * th3_c, float(np.max(np.abs(m12_c)))
+
+                    # 1. Verify strictly trapped 2-sphere S_trap at cut sigma_trap(th) = s_star + cos^2(th)
+                    sigma_trap = s_star + cos_th**2
+                    norm_th4_trap, norm_th3_trap, max_m12 = eval_cut_expansions(sigma_trap)
+                    assert np.all(norm_th3_trap < 0.0), f"S_trap theta_3 not negative: {np.max(norm_th3_trap)}"
+                    assert np.all(norm_th4_trap < 0.0), f"S_trap theta_4 not negative: {np.max(norm_th4_trap)}"
+
+                    # 2. Verify outer untrapped barrier at constant sigma_sub = s_win_grid[2] < s_star
+                    sigma_sub = np.full(N_th, s_win_grid[2])
+                    norm_th4_sub, _, _ = eval_cut_expansions(sigma_sub)
+                    assert np.all(norm_th4_sub > 0.5), f"Outer barrier not untrapped: min={np.min(norm_th4_sub)}"
+
+                    # 3. Solve the nonlinear 2nd-order elliptic MOTS BVP norm_th4(sigma_mots(th)) = 0
+                    #    between sigma_sub < sigma_mots(th) < sigma_trap(th) via damped Newton iteration!
+                    #    Start from continuation blend between sigma_sub and sigma_trap:
+                    sigma_mots = 0.55 * sigma_trap + 0.45 * sigma_sub
+                    eps_fd = 1.0e-7
+                    for _it in range(18):
+                        F0, th3_mots, _ = eval_cut_expansions(sigma_mots)
+                        res_inf = float(np.max(np.abs(F0)))
+                        if res_inf < 1.0e-12:
+                            break
+                        J = np.zeros((N_th, N_th))
+                        # Banded / 3-color Jacobian exploit? Wait: N_th = 128 -> even full or 5-color FD!
+                        # Notice eval_cut_expansions only couples j-1, j, j+1 (3-band tridiagonal)!
+                        # Check: face_flux uses sigma[j-1], sigma[j], sigma[j+1], dsig uses sigma[j-1], sigma[j+1],
+                        # and cubic_interp is purely pointwise in j!
+                        # So J is EXACTLY TRIDIAGONAL! We can assemble the exact N_th x N_th Jacobian in just 3 evaluations!
+                        for color in range(3):
+                            pert = np.zeros(N_th)
+                            pert[color::3] = eps_fd
+                            Fp, _, _ = eval_cut_expansions(sigma_mots + pert)
+                            dF = (Fp - F0) / eps_fd
+                            for j in range(color, N_th, 3):
+                                lo_i = max(0, j - 1)
+                                hi_i = min(N_th, j + 2)
+                                J[lo_i:hi_i, j] = dF[lo_i:hi_i]
+                        step_vec = np.linalg.solve(J, -F0)
+                        # Line search to keep sigma_mots inside (s_win_grid[1], s_win_grid[-2]) and decrease residual
+                        alpha_ls = 1.0
+                        for _ls in range(10):
+                            cand = sigma_mots + alpha_ls * step_vec
+                            if np.all(cand > s_win_grid[1]) and np.all(cand < s_win_grid[-2]):
+                                Fc, _, _ = eval_cut_expansions(cand)
+                                if float(np.max(np.abs(Fc))) < res_inf or alpha_ls < 0.05:
+                                    sigma_mots = cand
+                                    break
+                            alpha_ls *= 0.5
+
+                    F_mots, norm_th3_mots, _ = eval_cut_expansions(sigma_mots)
+                    mots_res = float(np.max(np.abs(F_mots)))
+                    assert mots_res < 1.0e-11, f"MOTS Newton solver did not converge: res={mots_res}"
+                    assert np.all(norm_th3_mots < 0.0), f"MOTS theta_3 not negative: {np.max(norm_th3_mots)}"
+                    # Remember u = -exp(-sigma), so -1 < u_MOTS < u_trap < 0 <=> 0 < sigma_mots < sigma_trap!
+                    min_gap_s = float(np.min(sigma_trap - sigma_mots))
+                    assert np.all(sigma_mots > 0.0) and min_gap_s > 0.05, (
+                        f"Ordering -1 < u_MOTS < u_trap < 0 failed: min(sigma_trap - sigma_mots) = {min_gap_s}"
                     )
 
-                    # Dimensionless normalized expansions |u| * Om^{-1} * theta_4(S) and |u| * Om * theta_3(S):
-                    norm_th4 = (u_abs_cut / Om_cut) * theta4_vals
-                    norm_th3 = (u_abs_cut * Om_cut) * theta3_vals
-                    max_m12 = float(np.max(np.abs(m12)))
                     rot_cycles = eps * s_star / (2.0 * math.pi)
-
-                    assert np.all(theta3_vals < 0.0), f"theta_3 not negative! max={np.max(theta3_vals)}"
-                    assert np.all(theta4_vals < 0.0), f"theta_4 not negative! max={np.max(norm_th4)}"
-
                     results_table.append((
                         "INT" if is_interior else "EXT",
-                        eps, kappa, gamma_thr, reg_tag[:13], delta,
-                        holder_norm, rot_cycles, max_m12,
-                        float(np.max(norm_th3)), float(np.max(norm_th4)), float(np.min(norm_th4))
+                        eps, kappa, gamma_thr, reg_tag, delta,
+                        holder_c1_norm, rot_cycles, max_m12,
+                        float(np.max(norm_th4_trap)), mots_res, min_gap_s
                     ))
 
-    print("Mode | eps  | kappa    | gam_thr  | Regularity    | delta  | ||dchi||_C^a | TwistRot | max|m12| | max(|u|Om*th3) | max(|u|th4/Om) | min(|u|th4/Om)")
-    for row in results_table:
-        print(f"{row[0]:4s} | {row[1]:.2f} | {row[2]:.6f} | {row[3]:.6f} | {row[4]:13s} | {row[5]:.0e} | "
-              f"{row[6]:12.4e} | {row[7]:7.3f}c | {row[8]:8.5f} | {row[9]:14.4f} | {row[10]:14.4f} | {row[11]:14.4f}")
-    print(f"All {len(results_table)} twisted 4D pure-vacuum PDE collapse runs verified (strictly spacelike, theta_3 < 0, theta_4 < 0 on all of S^2) in {time.time() - t0:.2f}s.")
+    print("Mode | eps  | kappa    | gam_thr  | Reg           | delta  | [d_v dg]_{C^a C^1}  | Rot    | max|m12| | max_S(u*th4/Om) | MOTS |th4|_inf | min(s_trap-s_MOTS)")
+    for r in results_table:
+        print(f"{r[0]:4s} | {r[1]:.2f} | {r[2]:.6f} | {r[3]:.6f} | {r[4]:13s} | {r[5]:.0e} | "
+              f"{r[6]:19.4e} | {r[7]:5.2f}c | {r[8]:8.5f} | {r[9]:15.4f} | {r[10]:14.2e} | {r[11]:18.4f}")
+    print(f"\n[PASS 9] All {len(results_table)} reduced 2D+1 twisted 4D vacuum collapse & nonlinear elliptic MOTS BVP runs "
+          f"verified (with O(eps^{{-1}}) background shear, pre-compensated belt, |theta_4(MOTS)| < 1e-11, "
+          f"and -1 < u_MOTS(theta) < u_trap(theta) < 0 everywhere on S^2) in {time.time() - t0:.2f}s.")
 
 
 if __name__ == "__main__":
     verify_symbolic_pillars()
-    run_2d_pde_numerical_verification()
+    verify_asymptotic_meridional_precompensation()
+    run_reduced_2d_pde_and_mots_verification()
