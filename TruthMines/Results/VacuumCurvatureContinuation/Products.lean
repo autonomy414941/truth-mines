@@ -50,11 +50,20 @@ theorem mixing_le (h : Data g E R Λ) (ht : t ∈ Time.span R) (n : ℕ) :
   spatial_sum (fun i p => amplitude g E i p * amplitude g E (n-i) p) ht
     (fun i => (h.amp_cont i).mul (h.amp_cont (n-i))) (n+1)
 
-theorem first_mix (h : Data g E R Λ) (ht : t ∈ Time.span R) :
-    mixing g E 1 t ≤ normFour g E 0 t * fourth g E 0 t := by
+theorem first_mix (h : Data g E R Λ) (ht : t ∈ Time.span R) (hs : small g E Λ 0 t) :
+    mixing g E 1 t ≤ moment (amplitude g E 0) t *
+      (stepCost Λ 0 * (normTwo g E 0 t + (-t)*normTwo g E 1 t)) := by
   have he := mixing_le h ht 0
   simp at he
-  exact he.trans (mixed_le h ht 0 0)
+  have hc := profile_cont (h.amp_cont 0) ht
+  have ha := input_product h ht 0 hc (fun _ _ => amp_nn _ _ _ _)
+  have hb := ha.trans (mul_le_mul_of_nonneg_left (input_bound h ht hs) (scales_nn hc))
+  refine he.trans ?_
+  rw [mixed,spatial_scale _ ht.2]
+  refine (mul_le_mul_of_nonneg_left hb (Time.weight_pos ht.2 _).le).trans_eq ?_
+  unfold normTwo unitTwo moment
+  rw [spatial_scale _ ht.2,spatial_scale _ ht.2]
+  ring
 
 end Estimates
 

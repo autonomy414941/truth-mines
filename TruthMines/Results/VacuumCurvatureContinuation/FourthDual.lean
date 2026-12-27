@@ -64,16 +64,6 @@ theorem four_combine (hf : ContinuousOn f ball) (hg : ContinuousOn g ball)
   exact (h₁.trans (add_le_add (mul_le_mul_of_nonneg_left (dual hh hf) ha)
     (mul_le_mul_of_nonneg_left (dual hh hg) hb))).trans_eq (by ring)
 
-theorem four_scale (f : Space → ℝ) (ha : 0 ≤ a) :
-    four (fun x => a*f x) = a*four f := by
-  have he : four (fun x => a*f x)^4 = (a*four f)^4 := by
-    rw [four_pow,mul_pow,four_pow]
-    simp_rw [mul_pow]
-    rw [integral_const_mul]
-  exact le_antisymm (le_of_pow_le_pow_left₀ (by decide : (4:ℕ) ≠ 0)
-    (mul_nonneg ha (four_nn f)) he.le)
-    (le_of_pow_le_pow_left₀ (by decide : (4:ℕ) ≠ 0) (four_nn _) he.ge)
-
 end Average
 
 end TruthMines.Results.VacuumCurvatureContinuation

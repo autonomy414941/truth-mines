@@ -2,6 +2,12 @@ module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Cost
 public import TruthMines.Results.VacuumCurvatureContinuation.IterBound
+public import TruthMines.Results.VacuumCurvatureContinuation.ScaleTransfer
+public import TruthMines.Results.VacuumCurvatureContinuation.BulkTransfer
+public import TruthMines.Results.VacuumCurvatureContinuation.Strip
+public import TruthMines.Results.VacuumCurvatureContinuation.NearEnd
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # Vertical primitives in a temporal gauge -/
@@ -65,8 +71,6 @@ structure Temporal (A : Gauge) (F : V → ℝ) (R : ℝ) : Prop where
 
 def magnitude (A : Gauge) (p : V) := ‖A p‖
 
-def initialSize (A : Gauge) (R : ℝ) := Time.weight (3/4) (-R) * moment (magnitude A) (-R)
-
 variable {A : Gauge} {R t : ℝ} {F : V → ℝ}
 
 theorem Temporal.mag (h : Temporal A F R) : ContinuousOn (magnitude A) (cone R) :=
@@ -76,16 +80,46 @@ theorem Temporal.mag (h : Temporal A F R) : ContinuousOn (magnitude A) (cone R) 
       fun p hp => (h.reg p hp).continuousAt.continuousWithinAt
     exact (continuous_norm (E := V →L[ℝ] End)).comp_continuousOn hc
 
-theorem Temporal.column (h : Temporal A F R) (ht : t ∈ Time.span R) :
-    moment (magnitude A) t ≤ Time.envelope R (initialSize A R) (cost F) t :=
-  column_estimate h.mag (fun p _ => norm_nonneg (A p)) h.cont ht
-    (fun _ hx => line_integral ht hx h.reg h.cont h.time_le)
+theorem Temporal.trim (h : Temporal A F R) {r : ℝ} (hr : 0 < r) (hs : r ≤ R) :
+    Temporal A F r :=
+  ⟨fun _ hp => h.reg _ (cone_subset hs hp), h.cont.mono (cone_subset hs),
+    fun _ hp => h.sign _ (cone_subset hs hp), fun _ hp => h.field_le _ (cone_subset hs hp),
+    fun _ hp => h.time_le _ (cone_subset hs hp), h.finite.cut hr hs⟩
 
-theorem Temporal.bound (h : Temporal A F R) : Time.Budget R (moment (magnitude A)) := by
-  have hp : 0 ≤ initialSize A R := mul_nonneg
-    (Time.weight_pos (neg_neg_of_pos h.finite.positive) _).le (four_nn _)
-  exact (h.finite.hardy hp).dominate (moment_cont h.mag) (fun t _ => four_nn (profile (magnitude A) t))
-    (fun _ ht => h.column ht)
+theorem Temporal.column (h : Temporal A F R) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Time.span R, ∀ r : ℝ, 0 < r →
+      peakRms (profile (magnitude A) t) r ≤ C + ∫ s in (-R)..t, traceRms F t r s := by
+  obtain ⟨K,hK⟩ := ball_compact.exists_bound_of_continuousOn
+    (profile_cont h.mag (Time.initial h.finite.positive))
+  refine ⟨coverCost * |K|,mul_nonneg cover_pos.le (abs_nonneg _),fun t ht r =>
+    column_estimate (r := r) h.mag (fun p _ => norm_nonneg (A p)) h.cont ht (abs_nonneg K)
+      (fun x hx => ?_) (fun _ hx => line_integral ht hx h.reg h.cont h.time_le)⟩
+  rw [← Real.norm_eq_abs]
+  exact (hK _ hx).trans (le_abs_self _)
+
+theorem Temporal.bound (h : Temporal A F R) : Time.Budget R (bulk (magnitude A)) := by
+  obtain ⟨_,hc,he⟩ := h.column
+  exact bulk_transfer h.mag h.cont hc h.finite (fun t ht => he t ht 1 zero_lt_one)
+
+theorem Temporal.small (h : Temporal A F R) {D : ℝ} (hd : 0 < D) :
+    ∃ r : ℝ, 0 < r ∧ r ≤ R ∧ ∀ t ∈ Time.span r, D * (-t) * moment (magnitude A) t ≤ 1 := by
+  obtain ⟨u,hu,hl⟩ := h.finite.small (half_pos (one_div_pos.mpr hd))
+  have h' := h.trim (neg_pos.mpr hu.2) (neg_le.mp hu.1)
+  obtain ⟨C,hc,he⟩ := h'.column
+  have hm : Tendsto (fun t : ℝ => 2*((-t)*C)) Time.edge (𝓝 0) := by
+    have h₀ : ContinuousAt (fun t : ℝ => 2*((-t)*C)) 0 := by fun_prop
+    simpa using (h₀.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio 0)))
+  apply Time.choose_tail h.finite.positive
+  filter_upwards [Time.on_tail (neg_pos.mpr hu.2),
+    hm.eventually (gt_mem_nhds (half_pos (one_div_pos.mpr hd)))] with t ht hs
+  have hi := scale_transfer h'.mag h'.cont ht hc (he _ ht)
+  have hlt : u ≤ t := by simpa only [neg_neg] using ht.1
+  have hj := hl t ⟨hu.1.trans hlt,ht.2⟩ hlt
+  rw [mul_assoc,mul_comm D,← le_div_iff₀ hd]
+  refine hi.trans ?_
+  rw [Time.total,neg_neg]
+  change 2*((-t)*C) < _ at hs
+  linarith
 
 end Average
 

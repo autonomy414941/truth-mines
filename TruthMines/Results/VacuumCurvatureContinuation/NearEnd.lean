@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumCurvatureContinuation.Tail
+public import TruthMines.Results.VacuumCurvatureContinuation.Weights
 import Mathlib.Tactic.Linarith
 
 /-! # An interval near the open end from an eventual estimate -/

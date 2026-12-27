@@ -66,7 +66,7 @@ theorem Data.budget (h : Data g E R Λ) (hf : finiteCurvature g E R) :
   ⟨fun _ hp => (h.gauge_smooth hp).of_le (by simp),
     h.size_cont.const_mul _,fun _ _ => major_nn _ _ _ _,
     fun _ hp => h.field_estimate hp,fun _ hp => h.derivative_le hp,
-    scale_budget (multiplier_nn _) (cost_budget h.pos h.size_cont hf)⟩
+    scale_budget (multiplier_nn _) h.size_cont (cost_budget h.pos h.size_cont hf)⟩
 
 theorem Data.correct (h : Data g E R Λ) (hf : finiteCurvature g E R) :
     ∃ r : ℝ, 0 < r ∧ r ≤ R ∧ ∃ X : ℝ → ℝ, Time.Budget r X ∧

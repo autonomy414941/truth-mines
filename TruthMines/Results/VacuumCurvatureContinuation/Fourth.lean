@@ -84,17 +84,6 @@ theorem sample_two {f : Space → ℝ} {x : Space} {s : ℝ}
     exact le_of_eq (congrArg Real.sqrt (ball_total _).symm)
   · exact fun _ h => ht.symm ▸ mix_ball hx h hs
 
-theorem sample_bound_four {f : Space → ℝ} {x : Space} {s : ℝ}
-    (hf : ContinuousOn f ball) (hx : x ∈ ball) (hs : s ∈ Icc (0:ℝ) 1) (hp : 0 < s) :
-    four (fun b => f (mix s x b)) ≤ four f * s ^ (-3/4:ℝ) := by
-  apply le_of_pow_le_pow_left₀ (by decide : (4:ℕ) ≠ 0) (mul_nonneg (four_nn f) (Real.rpow_nonneg hp.le _))
-  rw [mul_pow,← Real.rpow_mul_natCast hp.le]
-  rw [show (-3/4:ℝ) * (4:ℕ) = -(3:ℝ) by norm_num,Real.rpow_neg hp.le]
-  rw [show (3:ℝ) = ((3:ℕ):ℝ) by norm_num,Real.rpow_natCast,← div_eq_mul_inv,
-    le_div_iff₀ (by positivity),mul_comm]
-  rw [show 4 = 2*2 by rfl,pow_mul,pow_mul,four_sq,four_sq]
-  exact sample_two (f := fun x => f x ^ 2) (x := x) (s := s) (hf.pow 2) hx hs hp
-
 end Average
 
 end TruthMines.Results.VacuumCurvatureContinuation

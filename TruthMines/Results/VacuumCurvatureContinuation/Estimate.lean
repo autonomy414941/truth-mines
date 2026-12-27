@@ -24,7 +24,7 @@ variable {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
 theorem correct_le (ht : t < 0) (hx : x ∈ ball) (hf : ContinuousOn f ball)
     (ha : ∀ y ∈ ball, ‖A (location t y)‖ ≤ f y) :
-    ‖correct A (location t x)‖ ≤ 16 * lineCost * (-t) * four f := by
+    ‖correct A (location t x)‖ ≤ 4 * lineCost * (-t) * scales f := by
   have ht' := neg_pos.mpr ht
   unfold correct
   refine (mean_norm (f := f) (g := f) hf hf hx le_rfl
@@ -67,12 +67,12 @@ theorem defect_le [FiniteDimensional ℝ Z] (h : ContDiff ℝ 1 A)
     (hd : ∀ y ∈ ball, ∀ v w : V, ‖curl A (location t y) v w‖ ≤ g y * ‖v‖ * ‖w‖)
     (hn : ∀ y ∈ ball, 0 ≤ g y) :
     ‖fderiv ℝ (correct A) (location t x) - A (location t x)‖ ≤
-      lineCost * (2 * four f + 64 * (-t) * four g) := by
+      lineCost * (2 * two f + 16 * (-t) * scales g) := by
   have ht' := neg_pos.mpr ht
   apply ContinuousLinearMap.opNorm_le_bound
   · have := cost_positive
-    have hf' := four_nn f
-    have hg' := four_nn g
+    have hf' := two_nn f
+    have hg' := scales_nn hg
     positivity
   intro v
   rw [sub_apply,residual h]

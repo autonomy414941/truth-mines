@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.KasnerTetrad
 public import TruthMines.Results.VacuumCurvatureContinuation.Amplitude
+public import TruthMines.Results.VacuumCurvatureContinuation.Profile
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -42,11 +43,14 @@ theorem ongoing : Continuous (size gK legs) := by
     (regular.diff_jet hp 0) (regular.diff_jet hp 0)
   exact hd.continuousAt.sqrt
 
+open Average
+
 theorem budget : finiteCurvature gK legs 1 := by
   obtain ⟨C,hC⟩ := (isCompact_closedBall (0:V) 2).exists_bound_of_continuousOn
-    (ongoing.pow 4).continuousOn
-  let B := Metric.closedBall (0:Space) 1
-  let D := Real.sqrt (Real.sqrt (|C| * volume.real B))
+    ongoing.continuousOn
+  let D := 2 * (coverCost * |C|)
+  have hp := cover_pos
+  have hD : 0 ≤ D := by unfold D; positivity
   refine ⟨D,fun a ha => ?_⟩
   have ha' := neg_le_neg ha.2
   refine (le_abs_self _).trans ?_
@@ -54,26 +58,21 @@ theorem budget : finiteCurvature gK legs 1 := by
   refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := D) ?_).trans ?_
   · rw [uIoc_of_le ha']
     intro t ht
-    have h0 : 0 ≤ -t := by linarith [ht.2,ha.1]
+    have h0 : -t > 0 := by linarith [ht.2,ha.1]
     have h1 : -t ≤ 1 := by linarith [ht.1]
-    rw [Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _)]
-    refine Real.sqrt_le_sqrt (Real.sqrt_le_sqrt ?_)
-    refine (mul_le_mul_of_nonneg_left (le_abs_self _) h0).trans ?_
+    have hc := profile_cont (f := size gK legs) ongoing.continuousOn
+      (show t ∈ Time.span 1 from ⟨ht.1.le,neg_pos.mp h0⟩)
+    change ‖(-t)*scales (profile (size gK legs) t)‖ ≤ _
+    rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg h0.le (scales_nn hc))]
+    refine (mul_le_of_le_one_left (scales_nn hc) h1).trans ?_
+    refine scales_sup hc (abs_nonneg C) fun x hx => ?_
     rw [← Real.norm_eq_abs]
-    have hB := Metric.closedBall_subset_closedBall (x := (0:Space)) h1
-    rw [← one_mul (|C| * volume.real B)]
-    refine mul_le_mul h1 ?_ (norm_nonneg _) zero_le_one
-    refine (norm_setIntegral_le_of_norm_le_const (C := |C|)
-      measure_closedBall_lt_top ?_).trans
-      (mul_le_mul_of_nonneg_left (measureReal_mono hB measure_closedBall_lt_top.ne) (abs_nonneg _))
-    intro x hx
-    refine (hC (event t x) ?_).trans (le_abs_self _)
-    rw [Metric.mem_closedBall,dist_zero_right]
-    rw [Metric.mem_closedBall,dist_zero_right] at hx
-    have he := norm_event t x
-    nlinarith [norm_nonneg x]
+    refine (hC (location t x) ?_).trans (le_abs_self _)
+    rw [Metric.mem_closedBall,dist_zero_right,location]
+    have he := norm_event t ((-t) • x)
+    have hn : ‖(-t) • x‖ ≤ 1 := in_ball.mp (shrink_into hx ⟨h0.le,h1⟩)
+    nlinarith [norm_nonneg ((-t) • x)]
   rw [abs_of_nonneg (sub_nonneg.mpr ha')]
-  have hD : 0 ≤ D := Real.sqrt_nonneg _
   nlinarith [ha.1]
 
 end Kasner

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Compensation
 public import TruthMines.Results.VacuumCurvatureContinuation.Estimate
-public import TruthMines.Results.VacuumCurvatureContinuation.FourthDual
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -41,7 +40,7 @@ structure Control (A : Gauge) (t : ℝ) (a f : Space → ℝ) : Prop where
   sign : ∀ x ∈ ball, 0 ≤ f x
   field_le : ∀ x ∈ ball, ∀ v u : V,
     ‖field A (location t x) v u‖ ≤ f x * ‖v‖ * ‖u‖
-  small : 512 * lineCost * (-t) * four a ≤ 1
+  small : 128 * lineCost * (-t) * scales a ≤ 1
 
 variable {A : Gauge} {t : ℝ} {a f : Space → ℝ} {x : Space}
 
@@ -62,7 +61,7 @@ theorem Control.contract (h : Control A t a f) (hx : x ∈ ball)
     exact (action_norm _ _ _).trans (mul_le_mul (h.maj y hy) (hw y hy)
       (norm_nonneg _) (h.positive y hy))
   refine (correct_le h.neg hx (h.cont.const_mul _) hs).trans ?_
-  rw [four_scale a hm]
+  rw [scales_scale h.cont hm]
   linarith only [mul_le_mul_of_nonneg_right h.small hm]
 
 theorem Control.near (h : Control A t a f) (n : ℕ) (hx : x ∈ ball) :

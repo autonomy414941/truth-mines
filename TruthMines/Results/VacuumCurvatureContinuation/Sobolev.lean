@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumCurvatureContinuation.Accumulated
+public import TruthMines.Results.VacuumCurvatureContinuation.FourthScale
 public import TruthMines.Results.VacuumCurvatureContinuation.LineBound
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -22,7 +22,7 @@ namespace Average
 
 variable {g f : Space → ℝ}
 
-def sobCost := vol⁻¹ * (cBall * four (fun _ => 1) + 12*cBall^2)
+def sobCost := vol⁻¹ * (cBall * four (fun _ => 1) + 12*cBall^2 + 3*cBall)
 
 theorem sob_pos : 0 < sobCost := by
   have hv := vol_pos
@@ -49,21 +49,35 @@ theorem gain_four (hf : ContinuousOn f ball) (hg : ContinuousOn g ball)
   refine (add_le_add le_rfl hi).trans ?_
   unfold sobCost
   linarith only [mul_nonneg (inv_pos.mpr hp).le
-    (show 0 ≤ cBall * four (fun _ => 1) * two g + 12*cBall^2 * two f by positivity)]
+    (show 0 ≤ cBall * four (fun _ => 1) * two g + 12*cBall^2 * two f +
+      3*cBall*(two f + two g) by positivity)]
+
+theorem gain_product {k : Space → ℝ}
+    (hk : ContinuousOn k ball) (hf : ContinuousOn f ball) (hg : ContinuousOn g ball)
+    (hk' : ∀ x ∈ ball, 0 ≤ k x) (hn : ∀ x ∈ ball, 0 ≤ f x)
+    (hn' : ∀ x ∈ ball, 0 ≤ g x) (h : comparison f g) :
+    two (fun x => k x * f x) ≤ scales k * (sobCost * (two f + two g)) := by
+  refine (weighted hk hf hg hk' hn hn' h).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (scales_nn hk)
+  apply mul_le_mul_of_nonneg_right _ (add_nonneg (two_nn _) (two_nn _))
+  apply mul_le_mul_of_nonneg_left _ (inv_pos.mpr vol_pos).le
+  have hc := cBall_pos
+  have hd := four_nn (fun _ => 1)
+  exact le_add_of_nonneg_left (by positivity)
 
 theorem gain_inf (hf : ContinuousOn f ball) (hg : ContinuousOn g ball)
     (h : comparison f g) (x : Space) (hx : x ∈ ball) :
-    f x ≤ sobCost * (four f + four g) := by
+    f x ≤ sobCost * (four f + scales g) := by
   have ha := cBall_pos
   have hp := vol_pos
   have h₁ := four_nn f
-  have h₂ := four_nn g
+  have h₂ := scales_nn hg
   have h₃ := four_nn (fun _ => 1)
   have h₄ := (along_segments hf hg h x hx).trans
-    (add_le_add (mass_four hf) (line_kernel hg hx))
+    (add_le_add (mass_four hf) (line_scales hg hx))
   rw [sobCost, mul_assoc,le_inv_mul_iff₀ hp]
-  linarith only [h₄,show 0 ≤ cBall * four (fun _ => 1) * (four f + four g) +
-    cBall^2 * (11 * four f + 8 * four g) by positivity]
+  linarith only [h₄,show 0 ≤ cBall * four (fun _ => 1) * (four f + scales g) +
+    cBall^2 * (11 * four f + 12 * scales g) + cBall*(3*four f + 2*scales g) by positivity]
 
 end Average
 

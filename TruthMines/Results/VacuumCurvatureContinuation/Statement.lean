@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumCumulativeContinuation.Statement.Window
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import TruthMines.Results.VacuumCurvatureContinuation.Statement.Scales
 
 /-! # A scale invariant curvature criterion at a shrinking vacuum end -/
 
@@ -56,11 +55,12 @@ def size (g : Tensor) (E : Tetrad) (p : V) : ℝ :=
   let A := fun I : Fin 4 → Idx => ∑ i, g p (I 0) i * Rm p i (I 1) (I 2) (I 3)
   Real.sqrt (pair (fun i j => (g p)⁻¹ i j + 2 * u i * u j) A A)
 
-/-- Integrate the slice L⁴ norm times the fourth root of remaining time. -/
+/-- Integrate the concentration over physical radii up to twice the remaining
+time, then in time. Both the ball and the radial variable in `scales`
+are rescaled by 1/(-t). There is no loss of a power at the critical scale. -/
 def finiteCurvature (g : Tensor) (E : Tetrad) (R : ℝ) : Prop :=
   ∃ C : ℝ, ∀ a ∈ Ioc (0:ℝ) R,
-    (∫ t in (-R)..(-a), Real.sqrt (Real.sqrt ((-t) *
-      ∫ x in Metric.closedBall (0 : Space) (-t), size g E (event t x) ^ 4))) ≤ C
+    (∫ t in (-R)..(-a), (-t)*scales (fun x => size g E (event t ((-t) • x)))) ≤ C
 
 namespace Claim
 

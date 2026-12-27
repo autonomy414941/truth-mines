@@ -22,33 +22,29 @@ namespace Average
 variable {A : Gauge} {t : ℝ} {a f : Space → ℝ} {x : Space} {m : ℝ}
 
 def work (t : ℝ) (a f : Space → ℝ) :=
-  4 * lineCost * four a + 128 * lineCost * (-t) * four f
+  4 * lineCost * two a + 32 * lineCost * (-t) * scales f
 
 theorem Control.work_nn (h : Control A t a f) : 0 ≤ work t a f := by
   have ht := neg_pos.mpr h.neg
-  have ha := four_nn a
-  have hf := four_nn f
+  have ha := two_nn a
+  have hf := scales_nn h.curvature
   have hk := cost_positive
   unfold work
   positivity
 
 theorem Control.expense (h : Control A t a f) (hm : 0 ≤ m) :
-    lineCost * (2 * four (fun y => 2*a y) +
-      64 * (-t) * four (fun y => 2*f y + 2*m*a y)) ≤ work t a f + m/4 := by
+    lineCost * (2 * two (fun y => 2*a y) +
+      16 * (-t) * scales (fun y => 2*f y + 2*m*a y)) ≤ work t a f + m/4 := by
   have ha := h.cont
   have hf := h.curvature
-  have hpos := h.positive
-  have his (y : Space) (hy : y ∈ ball) : 0 ≤ 2*f y + 2*m*a y := by
-    have hs := h.sign y hy
-    have hu := hpos y hy
-    positivity
   have ht := neg_pos.mpr h.neg
-  have hs := four_combine hf ha ((hf.const_mul 2).add (ha.const_mul (2*m)))
-    his (a := 2) (b := 2*m) (by norm_num) (by positivity) (fun _ _ => le_rfl)
-  rw [four_scale a (by norm_num : (0:ℝ) ≤ 2)]
+  have hs := scales_add (hf.const_mul 2) (ha.const_mul (2*m))
+  rw [scales_scale hf (by norm_num : (0:ℝ) ≤ 2),scales_scale ha
+    (by positivity : 0 ≤ 2*m)] at hs
+  rw [two_scale a (by norm_num : (0:ℝ) ≤ 2)]
   have hk := cost_positive
   refine (mul_le_mul_of_nonneg_left (add_le_add le_rfl
-    (mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 64*(-t)))) hk.le).trans ?_
+    (mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 16*(-t)))) hk.le).trans ?_
   unfold work
   linarith only [mul_le_mul_of_nonneg_right h.small hm]
 

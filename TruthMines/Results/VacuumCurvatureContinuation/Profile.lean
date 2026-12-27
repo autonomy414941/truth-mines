@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Vertical
-public import TruthMines.Results.VacuumCurvatureContinuation.Tail
+public import TruthMines.Results.VacuumCurvatureContinuation.ScaleContinuity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -25,7 +25,8 @@ namespace Average
 open TruthMines.VacuumShrinkingEndContinuation
 
 def profile (f : V → ℝ) (t : ℝ) (x : Space) := f (location t x)
-def moment (f : V → ℝ) (t : ℝ) := four (profile f t)
+def moment (f : V → ℝ) (t : ℝ) := scales (profile f t)
+def bulk (f : V → ℝ) (t : ℝ) := two (profile f t)
 def cost (f : V → ℝ) (t : ℝ) := (-t)*moment f t
 
 variable {f : V → ℝ} {t s R : ℝ} {x : Space}
@@ -58,32 +59,43 @@ theorem profile_cont (hf : ContinuousOn f (cone R)) (ht : t ∈ Time.span R) :
     location_smooth.continuous.comp (continuous_const.prodMk continuous_id)
   exact hf.comp h.continuousOn (fun _ hx => scaled_mem ht hx)
 
-theorem moment_cont (hf : ContinuousOn f (cone R)) : ContinuousOn (moment f) (Time.span R) := by
-  have hr : ContinuousOn (fun q : ℝ × Space => profile f q.1 q.2) (Time.span R ×ˢ ball) :=
-    hf.comp location_smooth.continuous.continuousOn (fun _ h => scaled_mem h.1 h.2)
+theorem on_profile {P : Type*} [MetricSpace P] {K : Set P} {u : P → ℝ}
+    (hf : ContinuousOn f (cone R)) (hu : ContinuousOn u K) (hm : MapsTo u K (Time.span R)) :
+    ContinuousOn (fun q : P × Space => profile f (u q.1) q.2) (K ×ˢ ball) :=
+  hf.comp (location_smooth.continuous.comp_continuousOn
+    ((hu.comp continuousOn_fst (fun _ h => h.1)).prodMk continuousOn_snd))
+      (fun _ h => scaled_mem (hm h.1) h.2)
+
+theorem slice_function {g : ℝ → ℝ}
+    (he : ∀ b ∈ Time.span R, ContinuousOn g (Icc (-R) b)) : ContinuousOn g (Time.span R) := by
   intro t ht
   obtain ⟨b,htb,hb⟩ := exists_between ht.2
-  have he := Time.earlier (show b ∈ Time.span R from ⟨ht.1.trans htb.le,hb⟩)
-  have hi : ContinuousOn (fun s => ∫ x in ball, profile f s x ^ 4) (Icc (-R) b) :=
-    continuousOn_setIntegral_closedBall isCompact_Icc 0 1
-      (F := fun q => profile f q.1 q.2 ^ 4)
-      ((hr.mono (fun _ h => ⟨he h.1,h.2⟩)).pow 4)
-  have hq : ContinuousOn (moment f) (Icc (-R) b) := by
-    refine (hi.sqrt.sqrt).congr ?_
-    intro u _
-    dsimp only
-    rw [moment,← four_pow (profile f u)]
-    have hx := four_nn (profile f u)
-    rw [show 4=2*2 by rfl,pow_mul,Real.sqrt_sq (sq_nonneg _),Real.sqrt_sq hx]
-  refine (hq t ⟨ht.1,htb.le⟩).mono_of_mem_nhdsWithin ?_
+  have hc := he b ⟨ht.1.trans htb.le,hb⟩
+  refine (hc t ⟨ht.1,htb.le⟩).mono_of_mem_nhdsWithin ?_
   filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds (gt_mem_nhds htb)] with s hs hs'
   exact ⟨hs.1,le_of_lt hs'⟩
+
+theorem moment_cont (hf : ContinuousOn f (cone R)) : ContinuousOn (moment f) (Time.span R) :=
+  slice_function fun _ hb => scales_cont (F := profile f) isCompact_Icc
+    (on_profile (u := id) hf continuousOn_id (fun _ h => Time.earlier hb h))
+
+theorem bulk_cont (hf : ContinuousOn f (cone R)) : ContinuousOn (bulk f) (Time.span R) := by
+  refine slice_function fun b hb => ?_
+  have hr := on_profile (u := id) (K := Icc (-R) b) hf continuousOn_id
+    (fun _ h => Time.earlier hb h)
+  have hi : ContinuousOn (fun s => ∫ x in ball, profile f s x ^ 2) (Icc (-R) b) :=
+    continuousOn_setIntegral_closedBall isCompact_Icc 0 1
+      (F := fun q => profile f q.1 q.2 ^ 2) (hr.pow 2)
+  refine hi.sqrt.congr ?_
+  intro u _
+  dsimp only
+  rw [bulk,← two_sq (profile f u),Real.sqrt_sq (two_nn _)]
 
 theorem cost_cont (hf : ContinuousOn f (cone R)) : ContinuousOn (cost f) (Time.span R) :=
   continuousOn_id.neg.mul (moment_cont hf)
 
-theorem cost_nonneg (f : V → ℝ) (ht : t ∈ Time.span R) : 0 ≤ cost f t :=
-  mul_nonneg (neg_nonneg.mpr ht.2.le) (four_nn _)
+theorem cost_nonneg (hf : ContinuousOn f (cone R)) (ht : t ∈ Time.span R) : 0 ≤ cost f t :=
+  mul_nonneg (neg_nonneg.mpr ht.2.le) (scales_nn (profile_cont hf ht))
 
 end Average
 

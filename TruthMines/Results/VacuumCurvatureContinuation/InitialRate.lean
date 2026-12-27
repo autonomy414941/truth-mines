@@ -55,16 +55,14 @@ theorem EstimatesOn.first (h : EstimatesOn g E R Λ) : Growth (normTwo g E 1) 1 
   filter_upwards [on_tail h.pos_r,small_late h.toData h.finite 0] with t ht hs
   have hv := Time.restrict h.sub_r ht
   have hx := neg_pos.mpr ht.2
-  have he := (scale_sobolev h.toData hv hs).trans
-    (mul_le_mul_of_nonneg_left (add_le_add (hb t ht) le_rfl) hc.le)
-  have hh := (first_mix h.toData hv).trans
-    (mul_le_mul_of_nonneg_left he (normFour_nn _ _ _ _))
+  have he := mul_le_mul_of_nonneg_left (add_le_add (hb t ht)
+    (le_refl ((-t)*normTwo g E 1 t))) hc.le
+  have hh := (first_mix h.toData hv hs).trans (mul_le_mul_of_nonneg_left he
+    (scales_nn (profile_cont (h.toData.amp_cont 0) hv)))
   refine hh.trans_eq ?_
   rw [← start,Average.cost,power_one]
-  change _ = stepCost Λ 0 * ((-t) * normFour g E 0 t) * _ +
-    B * (stepCost Λ 0 * ((-t) * normFour g E 0 t) * (-t)⁻¹)
-  rw [show stepCost Λ 0 * ((-t)*normFour g E 0 t) * (-t)⁻¹ =
-    stepCost Λ 0 * normFour g E 0 t by
+  rw [show stepCost Λ 0 * ((-t)*moment (amplitude g E 0) t) * (-t)⁻¹ =
+    stepCost Λ 0 * moment (amplitude g E 0) t by
       rw [mul_assoc,mul_comm (-t),mul_assoc,mul_inv_cancel₀ hx.ne',mul_one]]
   ring
 

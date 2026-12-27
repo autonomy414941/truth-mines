@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Temporal
-public import TruthMines.Results.VacuumCurvatureContinuation.Strip
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -25,24 +24,16 @@ namespace Average
 variable {A B : Gauge} {F : V → ℝ} {R r t b : ℝ}
 
 def expense (A : Gauge) (F : V → ℝ) (t : ℝ) :=
-  2 * (4 * lineCost * moment (magnitude A) t + 128 * lineCost * cost F t) + 1
+  2 * (4 * lineCost * bulk (magnitude A) t + 32 * lineCost * cost F t) + 1
 
 theorem Temporal.expense_bound (h : Temporal A F R) : Time.Budget R (expense A F) := by
   have hp := cost_positive
   exact (((h.bound.mul (by positivity : 0 ≤ 4*lineCost)).add
-    (h.finite.mul (by positivity : 0 ≤ 128*lineCost))).mul (by norm_num : (0:ℝ) ≤ 2)).add
+    (h.finite.mul (by positivity : 0 ≤ 32*lineCost))).mul (by norm_num : (0:ℝ) ≤ 2)).add
       (Time.constant h.finite.positive zero_le_one)
 
-theorem Temporal.small (h : Temporal A F R) {D : ℝ} (hd : 0 < D) :
-    ∃ r : ℝ, 0 < r ∧ r ≤ R ∧ ∀ t ∈ Time.span r, D * (-t) * moment (magnitude A) t ≤ 1 := by
-  obtain ⟨r,hr,hr',he⟩ := h.finite.tail (initialSize A R) (one_div_pos.mpr hd)
-  refine ⟨r,hr,hr',fun t ht => ?_⟩
-  rw [mul_assoc,mul_comm D,← le_div_iff₀ hd]
-  exact (mul_le_mul_of_nonneg_left (h.column (Time.restrict hr' ht))
-    (neg_pos.mpr ht.2).le).trans (he t ht)
-
 theorem Temporal.control (h : Temporal A F R) (ht : t ∈ Time.span R)
-    (hs : 512 * lineCost * (-t) * moment (magnitude A) t ≤ 1)
+    (hs : 128 * lineCost * (-t) * moment (magnitude A) t ≤ 1)
     (hr : ContDiff ℝ 1 B)
     (hb : ∀ x ∈ ball, B =ᶠ[𝓝 (location t x)] A) :
     Control B t (profile (magnitude A) t) (profile F t) := by
@@ -57,7 +48,7 @@ def corrected (A : Gauge) (w : V → Col) (X : ℝ → ℝ) (p : V) : Prop :=
   ‖w p - pole‖ ≤ 1/16 ∧ ‖rate A w p‖ ≤ X (p 0)
 
 theorem Temporal.on_strip (h : Temporal A F R) (hr : r ≤ R)
-    (hs : ∀ t ∈ Time.span r, 512 * lineCost * (-t) * moment (magnitude A) t ≤ 1)
+    (hs : ∀ t ∈ Time.span r, 128 * lineCost * (-t) * moment (magnitude A) t ≤ 1)
     (hb : b ∈ Time.span r) :
     ∃ w : V → Col, ContDiff ℝ 1 w ∧ ∀ p ∈ strip r b, corrected A w (expense A F) p := by
   have hc := strip_compact r hb.2
@@ -77,13 +68,13 @@ theorem Temporal.on_strip (h : Temporal A F R) (hr : r ≤ R)
   refine ⟨hq,?_⟩
   rw [rate,action,(he p hp).eq_of_nhds] at hw
   refine hw.trans ((add_le_add le_rfl hn).trans_eq ?_)
-  unfold work expense cost moment
+  unfold work expense cost moment bulk
   ring
 
 theorem Temporal.correction (h : Temporal A F R) :
     ∃ r : ℝ, 0 < r ∧ r ≤ R ∧ ∃ X : ℝ → ℝ, Time.Budget r X ∧
       ∀ b ∈ Time.span r, ∃ w : V → Col, ContDiff ℝ 1 w ∧ ∀ p ∈ strip r b, corrected A w X p := by
-  obtain ⟨r,hr,hr',hs⟩ := h.small (mul_pos (by norm_num : (0:ℝ) < 512) cost_positive)
+  obtain ⟨r,hr,hr',hs⟩ := h.small (mul_pos (by norm_num : (0:ℝ) < 128) cost_positive)
   exact ⟨r,hr,hr',_,h.expense_bound.cut hr hr',fun _ hb => h.on_strip hr' hs hb⟩
 
 end Average
