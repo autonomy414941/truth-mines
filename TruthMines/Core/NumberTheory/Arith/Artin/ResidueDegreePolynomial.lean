@@ -3,7 +3,9 @@ module
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Data.Multiset.AddSub
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-public import Mathlib.Tactic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.ByContra
 
 /-! # Recovering a residue-degree multiset from its Euler denominator -/
 

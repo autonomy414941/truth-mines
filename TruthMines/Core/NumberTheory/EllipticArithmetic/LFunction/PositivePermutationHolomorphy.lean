@@ -1,7 +1,6 @@
 module
 public import TruthMines.Core.NumberTheory.Arith.Artin.ActualGaloisPermutation
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.PermutationOrders
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.QuadraticAnalyticDescent
 public import Mathlib.Data.Fintype.BigOperators
 
 /-! # Actual central holomorphy from positive permutation relations
@@ -53,7 +52,7 @@ theorem actualRegularCharacter (g : GK K) :
   rw [Artin.character_triv_ind,Artin.character_perm,← heq,cosetFixedCount_comap f ⊥ hf]
   rfl
 
-/-- An actual proper intermediate field with its native subgroup identity and an assumed holomorphic central continuation. -/
+/-- An actual proper intermediate field with its native subgroup identity and its meromorphic continuation. -/
 structure ProperFieldData (W : WeierstrassCurve K) (S : Subgroup G) where
   field : IntermediateField ℚ ℂ
   numberField : NumberField field
@@ -63,35 +62,43 @@ structure ProperFieldData (W : WeierstrassCurve K) (S : Subgroup G) where
   fixedSubgroup : GKrel K field = S.comap (actualQuotient h e)
   continuation : ℂ→ℂ
   meromorphic : letI := numberField; HasMeromorphicFieldLSeries inclusion W continuation
-  analytic : AnalyticAt ℂ continuation 1
   character : letI := numberField; ∀ g : GK K,
     ((Artin.triv qbar (GK field)).ind inclusion).character g =
       (subgroupFixedCount S (e (restrictRel h g)) : qbar)
 
-def chooseProperField
+theorem properFieldNonempty
     (W : WeierstrassCurve K)
     (hproper : ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
-      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M ∧ AnalyticAt ℂ M 1)
+      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M)
     (S : Subgroup G) (hS : S≠⊥ ∧ S≠⊤) :
-    ProperFieldData h e W S := by
+    Nonempty (ProperFieldData h e W S) := by
   obtain ⟨F,nF,hF,hKF,hFL,hU,hchar⟩ :=
     exists_strictIntermediate_exact h e S hS.1 hS.2
   letI := nF
-  choose M hm ha using hproper F hF hKF hFL
-  exact ⟨F,nF,hF,hKF,hFL,hU,M,hm,ha,hchar⟩
+  obtain ⟨M,hm⟩ := hproper F hF hKF hFL
+  exact ⟨⟨F,nF,hF,hKF,hFL,hU,M,hm,hchar⟩⟩
 
+/-- Choose a genuine intermediate field and its continuation from the supplied existence theorem. -/
+def chooseProperField
+    (W : WeierstrassCurve K)
+    (hproper : ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
+      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M)
+    (S : Subgroup G) (hS : S≠⊥ ∧ S≠⊤) : ProperFieldData h e W S :=
+  Classical.choice (properFieldNonempty h e W hproper S hS)
+
+include h e in
 /-- A positive trivial-character relation constructs a genuine
 meromorphic continuation over the base from continuations of the
 proper intermediate fields. -/
 theorem baseContinuation_of_subgroup_relation
-    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    {ι κ : Type} [Fintype ι] [Fintype κ]
     (P : ι→Subgroup G) (Q : κ→Subgroup G)
     (hP : ∀ i,P i≠⊥ ∧ P i≠⊤) (hQ : ∀ j,Q j≠⊥ ∧ Q j≠⊤)
     (hrel : ∀ g : G, (∑ i,subgroupFixedCount (P i) g) =
       1 + ∑ j,subgroupFixedCount (Q j) g)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (hproper : ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
-      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M ∧ AnalyticAt ℂ M 1) :
+      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M) :
     ∃ H, HasMeromorphicFieldLSeries (le_rfl:K≤K) W H := by
   let p (i : ι) := chooseProperField h e W hproper (P i) (hP i)
   let q (j : κ) := chooseProperField h e W hproper (Q j) (hQ j)
@@ -101,6 +108,7 @@ theorem baseContinuation_of_subgroup_relation
     | none => K
     | some j => (q j).field
   letI (i : ι) : NumberField (F i) := (p i).numberField
+  letI (j : κ) : NumberField ((q j).field) := (q j).numberField
   letI (j : Option κ) : NumberField (E j) := by
     cases j with
     | none => exact inferInstanceAs (NumberField K)
@@ -156,14 +164,17 @@ theorem baseContinuation_of_subgroup_relation
 base central order to be nonnegative if the actual top order is
 strictly smaller than its trivial-character coefficient. -/
 theorem holomorphy_of_positive_regular_relation
-    {ι : Type*} [Fintype ι] (P : ι→Subgroup G)
+    {ι : Type} [Fintype ι] (P : ι→Subgroup G)
     (hP : ∀ i,P i≠⊥ ∧ P i≠⊤)
     (N : ℕ)
     (hrel : ∀ g : G, subgroupFixedCount (⊥ : Subgroup G) g + N =
       ∑ i,subgroupFixedCount (P i) g)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (hproper : ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
-      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M ∧ AnalyticAt ℂ M 1)
+      K<F → F<L → ∃ M, HasMeromorphicFieldLSeries hF W M)
+    (hNonneg : ∀ i (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
+      K<F → F<L → GKrel K F = (P i).comap (actualQuotient h e) →
+      ∀ T, HasMeromorphicFieldLSeries hF W T → 0 ≤ meromorphicOrderAt T 1)
     (M H : ℂ→ℂ)
     (hM : HasMeromorphicFieldLSeries h W M)
     (hH : HasMeromorphicFieldLSeries (le_rfl:K≤K) W H)
@@ -213,7 +224,10 @@ theorem holomorphy_of_positive_regular_relation
   have ho := fieldLSeries_permutation_centralOrder Finset.univ Finset.univ B F hB hF hc W
     MB (fun i => (p i).continuation) hMB (fun i _ => (p i).meromorphic)
   have hsum : 0 ≤ ∑ i,meromorphicOrderAt (p i).continuation 1 :=
-    Finset.sum_nonneg fun i _ => (p i).analytic.meromorphicOrderAt_nonneg
+    Finset.sum_nonneg fun i _ => by
+      letI := (p i).numberField
+      exact hNonneg i (p i).field (p i).inclusion (p i).strictBase (p i).strictTop
+        (p i).fixedSubgroup (p i).continuation (p i).meromorphic
   rw [← ho,Fintype.sum_option] at hsum
   change 0 ≤ meromorphicOrderAt M 1 + ∑ _ : Fin N,meromorphicOrderAt H 1 at hsum
   lift meromorphicOrderAt M 1 to ℤ using fieldContinuation_ne_top hM 1 with m hmo
@@ -226,74 +240,13 @@ theorem holomorphy_of_positive_regular_relation
     have hnle : n≤-1 := by omega
     have hmul : (N:ℤ)*n ≤ (N:ℤ)*(-1) := mul_le_mul_of_nonneg_left hnle (by positivity)
     linarith
-  have hnonneg : 0≤meromorphicOrderAt H 1 := by exact_mod_cast hn
+  have hnonneg : 0≤meromorphicOrderAt H 1 := by
+    rw [← hno]
+    exact_mod_cast hn
   obtain ⟨T,hT,_⟩ :=
     hasMeromorphicHasseWeilL_of_fieldOrder_nonneg le_rfl W H hH hnonneg
   have he : (letI := incAlg (le_rfl:K≤K); W.baseChange K) = W := by ext <;> rfl
   rw [he] at hT
   exact ⟨T,hT⟩
-
-/-- Holomorphy of the genuine quadratic twists over the proper fields,
-as an explicit analytic input to the non-solvable descent. This does
-not assert general modularity or infer it from separate continuations. -/
-def ProperQuadraticTwistHolomorphy (W : WeierstrassCurve K) : Prop :=
-  ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F), K<F → F<L →
-    letI := incAlg hF
-    ∀ (C : VariableChange F) (A B u : F),
-      C • W.baseChange F = shortWeierstrassCurve A B → u≠0 →
-      ∃ M,HasMeromorphicHasseWeilL (shortWeierstrassCurve (u^2*A) (u^3*B)) M
-
-/-- The order of the actual quadratic quotient between two prescribed
-proper fixed fields is nonnegative. The relative degree is obtained from
-their actual subgroup inclusion and relative index. -/
-theorem properField_order_le_of_relIndex_two [Finite G]
-    (W : WeierstrassCurve K) [W.IsElliptic]
-    {S T : Subgroup G} (P : ProperFieldData h e W S) (Q : ProperFieldData h e W T)
-    (hle : S≤T) (hidx : S.relIndex T=2)
-    (hTwists : ProperQuadraticTwistHolomorphy (L:=L) W) :
-    letI := P.numberField; letI := Q.numberField
-    fieldCentralOrder Q.meromorphic ≤ fieldCentralOrder P.meromorphic := by
-  letI := P.numberField
-  letI := Q.numberField
-  obtain ⟨hm,d⟩ := fixedIntermediate_relative_degree h e S T hle P.inclusion Q.inclusion
-    P.fixedSubgroup Q.fixedSubgroup
-  rw [hidx] at d
-  letI := incAlg Q.inclusion
-  letI := incAlg P.inclusion
-  letI := incAlg hm
-  letI : IsScalarTower K Q.field P.field := tower_inc Q.inclusion hm
-  letI : FiniteDimensional Q.field P.field := Module.finite_of_finrank_eq_succ d
-  let WQ := W.baseChange Q.field
-  let WP := W.baseChange P.field
-  have hbase : WQ.baseChange P.field = WP := by ext <;> rfl
-  have hPmer : HasMeromorphicHasseWeilL (WQ.baseChange P.field) P.continuation := by
-    rw [hbase]
-    exact ⟨P.meromorphic.1,P.analytic,P.meromorphic.2⟩
-  have hQmer : HasMeromorphicHasseWeilL WQ Q.continuation :=
-    ⟨Q.meromorphic.1,Q.analytic,Q.meromorphic.2⟩
-  obtain ⟨C,A,B,u,s,g,hW,hu,hs,hsg,ho⟩ :=
-    exists_quadratic_central_order_presentation d WQ
-  obtain ⟨F,hF⟩ := hTwists Q.field Q.inclusion Q.strictBase Q.strictTop C A B u hW hu
-  have hsum := ho P.continuation Q.continuation F hPmer hQmer hF
-  apply WithTop.coe_le_coe.mp
-  rw [coe_fieldCentralOrder Q.meromorphic,coe_fieldCentralOrder P.meromorphic,hsum]
-  have hn := hF.2.1.meromorphicOrderAt_nonneg
-  simpa only [add_zero] using
-    add_le_add_left hn (meromorphicOrderAt Q.continuation 1)
-
-/-- The genuine completed L-series reflection law over each proper
-intermediate field, with the root sign equal to the base sign raised
-to its actual extension degree. Completion factors must be central
-analytic units. -/
-def ProperDegreeReflection (W : WeierstrassCurve K) : Prop :=
-  ∀ (F : IntermediateField ℚ ℂ) [NumberField F] (hF : K≤F),
-    K<F → F<L → ∀ H T : ℂ→ℂ,
-    HasMeromorphicFieldLSeries (le_rfl:K≤K) W H →
-    HasMeromorphicFieldLSeries hF W T →
-    letI := incAlg hF
-    ∃ (Q R : ℂ→ℂ) (w : ℂ),
-      AnalyticAt ℂ Q 1 ∧ Q 1≠0 ∧ AnalyticAt ℂ R 1 ∧ R 1≠0 ∧
-      (∀ᶠ z in 𝓝[≠] (1:ℂ), (Q*H) (2-z)=w*(Q*H) z) ∧
-      (∀ᶠ z in 𝓝[≠] (1:ℂ), (R*T) (2-z)=w^(Module.finrank K F)*(R*T) z)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction

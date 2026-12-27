@@ -28,21 +28,7 @@ theorem fieldContinuation_ne_top {F : IntermediateField ℚ ℂ} [NumberField F]
     (hM : HasMeromorphicFieldLSeries h W M) (z : ℂ) :
     meromorphicOrderAt M z ≠ ⊤ := by
   letI := incAlg h
-  have hopen : IsOpen {w : ℂ | (3:ℝ)/2 < w.re} :=
-    isOpen_lt continuous_const Complex.continuous_re
-  have h2 : (3:ℝ)/2 < (2:ℂ).re := by norm_num
-  have he : M =ᶠ[𝓝 (2:ℂ)] (W.baseChange F).LSeries := by
-    filter_upwards [hopen.mem_nhds h2] with w hw
-    exact hM.2 w hw
-  have han : AnalyticAt ℂ M 2 := (analyticOnNhd_numberField_LSeries (W.baseChange F) 2 h2).congr he.symm
-  have hne : M 2 ≠ 0 := by
-    rw [hM.2 2 h2]
-    exact weierstrassLSeries_ne_zero (W.baseChange F) h2
-  have hord : meromorphicOrderAt M 2 = ((0:ℤ):WithTop ℤ) := by
-    rw [meromorphicOrderAt_eq_int_iff han.meromorphicAt]
-    exact ⟨M,han,hne,by filter_upwards with w; simp⟩
-  exact hM.1.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
-    isPreconnected_univ (mem_univ 2) (mem_univ z) (by simp [hord])
+  exact meromorphicOrderAt_ne_top_of_hasseWeil_agreement hM.1 hM.2 z
 
 /-- Equal permutation characters give an identity of genuine central orders.
 The continuations may have poles at one. All bad-prime factors have been
@@ -99,24 +85,7 @@ theorem hasMeromorphicHasseWeilL_of_fieldOrder_nonneg
     ∃ N, HasMeromorphicHasseWeilL (W.baseChange F) N ∧
       meromorphicOrderAt N 1 = meromorphicOrderAt M 1 := by
   letI := incAlg h
-  let N := toMeromorphicNFOn M Set.univ
-  have hnf (z : ℂ) : MeromorphicNFAt N z :=
-    meromorphicNFOn_toMeromorphicNFOn M _ (Set.mem_univ z)
-  have ho : meromorphicOrderAt N 1 = meromorphicOrderAt M 1 :=
-    meromorphicOrderAt_toMeromorphicNFOn hM.1.meromorphicOn (Set.mem_univ 1)
-  refine ⟨N,⟨fun z => (hnf z).meromorphicAt,
-    (hnf 1).meromorphicOrderAt_nonneg_iff_analyticAt.mp (ho.symm ▸ hord),?_⟩,ho⟩
-  intro z hz
-  have hopen : IsOpen {w : ℂ | (3:ℝ)/2 < w.re} :=
-    isOpen_lt continuous_const Complex.continuous_re
-  have he : M =ᶠ[𝓝 z] (W.baseChange F).LSeries := by
-    filter_upwards [hopen.mem_nhds hz] with w hw
-    exact hM.2 w hw
-  have hMa : AnalyticAt ℂ M z := (analyticOnNhd_numberField_LSeries (W.baseChange F) z hz).congr he.symm
-  change toMeromorphicNFOn M Set.univ z = (W.baseChange F).LSeries z
-  rw [toMeromorphicNFOn_eq_toMeromorphicNFAt hM.1.meromorphicOn (Set.mem_univ z),
-    toMeromorphicNFAt_eq_self.mpr hMa.meromorphicNFAt]
-  exact hM.2 z hz
+  exact normalizeHasseWeilContinuation hM.1 hM.2 hord
 
 /-- The integer order of a genuine nonzero meromorphic field continuation. -/
 def fieldCentralOrder {F : IntermediateField ℚ ℂ} [NumberField F]
