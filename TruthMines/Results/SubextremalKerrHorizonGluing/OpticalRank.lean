@@ -41,31 +41,31 @@ private lemma const_on_interval_of_derivative_zero {f : ℝ→ℝ} {a b : ℝ}
 /-- A nonzero adjoint covector cannot annihilate every compactly
 supported logarithmic lapse input on a shear pulse plus a gap. -/
 theorem lapse_adjoint_nonvanishing {a b : ℝ}
-    {φ p e om λ₁ λ₂ : ℝ→ℝ}
+    {φ p e om la1 la2 : ℝ→ℝ}
     (hφ : ∀ t∈Icc a b,HasDerivAt φ (p t) t)
     (hφp : ∀ t∈Icc a b,0<φ t)
     (hpp : ∀ t∈Icc a b,0<p t)
     (hom : Continuous om)
-    (h₁ : ∀ t∈Icc a b,HasDerivAt λ₁ (e t*λ₂ t) t)
-    (h₂ : ∀ t∈Icc a b,HasDerivAt λ₂ (-λ₁ t-2*om t*λ₂ t) t)
+    (h₁ : ∀ t∈Icc a b,HasDerivAt la1 (e t*la2 t) t)
+    (h₂ : ∀ t∈Icc a b,HasDerivAt la2 (-la1 t-2*om t*la2 t) t)
     {r s : ℝ} (hr : r∈Icc a b) (hs : s∈Icc a b)
     (he₀ : e r=0) (he₁ : e s≠0)
-    (horth : ∀ t∈Icc a b,p t*λ₁ t+e t*φ t*λ₂ t=0) :
-    ∀ t∈Icc a b,λ₁ t=0 ∧ λ₂ t=0 := by
-  have hλ₁ (t : ℝ) (ht : t∈Icc a b) : λ₁ t=0 := by
+    (horth : ∀ t∈Icc a b,p t*la1 t+e t*φ t*la2 t=0) :
+    ∀ t∈Icc a b,la1 t=0 ∧ la2 t=0 := by
+  have hla1 (t : ℝ) (ht : t∈Icc a b) : la1 t=0 := by
     have hr₁ := horth r hr
     rw [he₀,zero_mul,zero_mul,add_zero] at hr₁
     have hz := (mul_eq_zero.mp hr₁).resolve_left (hpp r hr).ne'
     have he := const_on_interval_of_derivative_zero
-      (f:=fun v=>φ v*λ₁ v) (a:=a) (b:=b) (fun v hv=>by
+      (f:=fun v=>φ v*la1 v) (a:=a) (b:=b) (fun v hv=>by
         convert (hφ v hv).mul (h₁ v hv) using 1
-        linarith only [horth v hv,show φ v*(e v*λ₂ v)=e v*φ v*λ₂ v by ring])
+        linarith only [horth v hv,show φ v*(e v*la2 v)=e v*φ v*la2 v by ring])
       ht hr
     rw [hz,mul_zero] at he
     exact (mul_eq_zero.mp he).resolve_left (hφp t ht).ne'
-  have hλ₂s : λ₂ s=0 := by
+  have hla2s : la2 s=0 := by
     have h := horth s hs
-    rw [hλ₁ s hs,mul_zero,zero_add] at h
+    rw [hla1 s hs,mul_zero,zero_add] at h
     exact (mul_eq_zero.mp h).resolve_left (mul_ne_zero he₁ (hφp s hs).ne')
   let A (t : ℝ) := ∫ v in a..t,2*om v
   have hAd (t : ℝ) : HasDerivAt A (2*om t) t := by
@@ -73,14 +73,14 @@ theorem lapse_adjoint_nonvanishing {a b : ℝ}
     exact intervalIntegral.integral_hasDerivAt_right (h.intervalIntegrable _ _)
       (h.stronglyMeasurableAtFilter _ _) h.continuousAt
   intro t ht
-  refine ⟨hλ₁ t ht,?_⟩
-  have h := const_on_interval_of_derivative_zero (f:=fun v=>Real.exp (A v)*λ₂ v)
+  refine ⟨hla1 t ht,?_⟩
+  have h := const_on_interval_of_derivative_zero (f:=fun v=>Real.exp (A v)*la2 v)
     (a:=a) (b:=b) (fun v hv=>by
       have hd := ((hAd v).exp).mul (h₂ v hv)
       convert hd using 1
-      rw [hλ₁ v hv]
+      rw [hla1 v hv]
       ring) ht hs
-  rw [hλ₂s,mul_zero] at h
+  rw [hla2s,mul_zero] at h
   exact (mul_eq_zero.mp h).resolve_left (Real.exp_pos _).ne'
 
 /-- The adjoint response to a logarithmic lapse perturbation is
@@ -88,11 +88,11 @@ orthogonal to every compact time derivative only if the usual
 two-component instantaneous sensitivity is constant. Its derivative
 is exactly minus twice the expression in `lapse_adjoint_nonvanishing`.
 This identity is the input to the positive Gramian construction. -/
-theorem lapse_adjoint_sensitivity_deriv {p e φ om λ₁ λ₂ : ℝ→ℝ} {t : ℝ}
+theorem lapse_adjoint_sensitivity_deriv {p e φ om la1 la2 : ℝ→ℝ} {t : ℝ}
     (hp : HasDerivAt p (2*om t*p t-e t*φ t) t)
-    (h₂ : HasDerivAt λ₂ (-λ₁ t-2*om t*λ₂ t) t) :
-    HasDerivAt (fun v=>2*p v*λ₂ v)
-      (-2*(p t*λ₁ t+e t*φ t*λ₂ t)) t := by
+    (h₂ : HasDerivAt la2 (-la1 t-2*om t*la2 t) t) :
+    HasDerivAt (fun v=>2*p v*la2 v)
+      (-2*(p t*la1 t+e t*φ t*la2 t)) t := by
   convert (hp.const_mul 2).mul h₂ using 1 <;> ring
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics

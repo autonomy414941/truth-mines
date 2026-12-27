@@ -42,7 +42,9 @@ theorem Rep.uniform_near (h : Rep P s f) (hP : P.lo<P.hi) {ε : ℝ} (hε : 0<ε
   have hc : Continuous (fun x=>‖W x-W 0‖) := (hW.sub continuous_const).norm
   have hnear : ∀ᶠ x in 𝓝 (0:X),‖W x-W 0‖<δ := by
     have h0 : ‖W (0:X)-W 0‖=0 := by simp
-    exact hc.continuousAt.eventually (by rw [h0]; exact gt_mem_nhds hδ)
+    have hε' : ∀ᶠ y : ℝ in 𝓝 (‖W (0:X)-W 0‖), y<δ := by
+      rw [h0]; exact gt_mem_nhds hδ
+    exact hc.continuousAt.eventually hε'
   filter_upwards [hf',hnear] with x hx hw
   intro z hz
   let e := eval (s:=s+5) (by omega) P.chart (angle z)
@@ -62,7 +64,10 @@ theorem Rep.uniform_near (h : Rep P s f) (hP : P.lo<P.hi) {ε : ℝ} (hε : 0<ε
     rw [hx z hz,hf'.self_of_nhds z hz]
     exact (map_sub e _ _).symm
   have hev : |e (U (x,z 1)-U (0,z 1))| ≤ sphereSupConst * ‖U (x,z 1)-U (0,z 1)‖ :=
-    abs_evalChartH_le_sphereSupConst (by omega) _ _ _
+    by
+      dsimp [e]
+      rw [eval_apply]
+      exact abs_evalChartH_le_sphereSupConst (s:=s+5) (by omega) _ _ _
   rw [heq]
   refine hev.trans_lt ?_
   rw [hdiff]
@@ -112,20 +117,24 @@ theorem RadiusSolution.stationary {a b c d t : ℝ} {r : ℕ} (hr : 1≤r)
     have hw' : mkVec4 0 t (w 2) (w 3) = w := by
       ext i
       fin_cases i <;> simp [hw0,hwt]
-    rw [hw',hR w hw hw0 hwt]
+    rw [hw']
     funext i
-    fin_cases i <;> simp [initialRadius,y₀]
+    fin_cases i <;> simp [initialRadius,y₀,hR w hw hw0 hwt]
   · intro w hw hw0 i
     fin_cases i
-    · rw [h.first w (hsub hw),radiusMatrix_fst]
+    · change pderiv4 1 (fun u=>Y u 0) w = radiusMatrix Ω l m n w (Y w) 0 + 0
+      rw [h.first w (hsub hw),radiusMatrix_fst]
       simp
-    · rw [h.second w (hsub hw) hw0,radiusMatrix_snd]
+    · change pderiv4 1 (fun u=>Y u 1) w = radiusMatrix Ω l m n w (Y w) 1 + 0
+      rw [h.second w (hsub hw) hw0,radiusMatrix_snd]
       simp
   · intro w hw hw0 i
     fin_cases i
-    · rw [radiusMatrix_fst]
+    · change pderiv4 1 (fun u=>y₀ u 0) w = radiusMatrix Ω l m n w (y₀ w) 0 + 0
+      rw [radiusMatrix_fst]
       simp [y₀,pderiv4_const]
-    · rw [radiusMatrix_snd,hzero w hw hw0]
+    · change pderiv4 1 (fun u=>y₀ u 1) w = radiusMatrix Ω l m n w (y₀ w) 1 + 0
+      rw [radiusMatrix_snd,hzero w hw hw0]
       simp [y₀,pderiv4_const]
   · exact hz
   · intro u hu

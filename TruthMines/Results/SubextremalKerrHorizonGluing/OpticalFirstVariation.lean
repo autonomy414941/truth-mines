@@ -62,7 +62,7 @@ private lemma speedCoefficient_deriv (hΩ : ContDiffAt ℝ 2 (Function.uncurry �
       (((2*variation (pd 1 Ω) z)*Ω 0 z-2*pderiv4 1 (Ω 0) z*variation Ω z)/(Ω 0 z)^2) 0 := by
   have h₀ := variation_spec (hΩ.differentiableAt (by decide))
   have h₁ := variation_spec ((pd_smooth (n:=1) 1 hΩ).differentiableAt (by decide))
-  simpa [speedCoefficient,pd] using (h₁.const_mul 2).div h₀ hp.ne'
+  simpa [speedCoefficient,pd] using (h₁.const_mul 2).fun_div h₀ hp.ne'
 
 variable {a b t : ℝ} {r : ℕ} {Y : ℝ→Vec4→Fin 2→ℝ}
 
@@ -124,7 +124,7 @@ theorem radiusVariation_zero
     have hA' := speedCoefficient_deriv (hΩ w hw) (hΩp w hw)
     have hB' := shearCoefficient_first_zero (hl w hw) (hm w hw) (hn w hw)
       (hdet w hw) (hld w hw) (hmd w hw) (hnd w hw)
-    have he := (hA'.mul (hvDer w hw 1)).sub (hB'.mul (hvDer w hw 0))
+    have he := (hA'.fun_mul (hvDer w hw 1)).fun_sub (hB'.fun_mul (hvDer w hw 0))
     have he' : HasDerivAt (fun x=>speedCoefficient (Ω x) w*Y x w 1-
         shearCoefficient (l x) (m x) (n x) w*Y x w 0)
         (speedCoefficient (Ω 0) w*V w 1) 0 := by
@@ -137,9 +137,11 @@ theorem radiusVariation_zero
     hVproj (fun _ _=>rfl) hVterm
   · intro w hw hw0 i
     fin_cases i
-    · rw [hVfirst w hw,radiusMatrix_fst]
+    · change pderiv4 1 (fun u=>V u 0) w = radiusMatrix (Ω 0) (l 0) (m 0) (n 0) w (V w) 0 + 0
+      rw [hVfirst w hw,radiusMatrix_fst]
       simp
-    · rw [hVsecond w hw hw0,radiusMatrix_snd,
+    · change pderiv4 1 (fun u=>V u 1) w = radiusMatrix (Ω 0) (l 0) (m 0) (n 0) w (V w) 1 + 0
+      rw [hVsecond w hw hw0,radiusMatrix_snd,
         shearCoefficient_stationary (hld w hw) (hmd w hw) (hnd w hw)]
       simp
   · intro w hw hw0 i

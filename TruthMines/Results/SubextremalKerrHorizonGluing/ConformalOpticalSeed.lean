@@ -67,9 +67,9 @@ theorem normalizeAngular_deriv_of_tracefree {l m n : ℝ→ℝ} {u v w : ℝ}
   have hs₀ : conformalFactor D (l 0) (m 0) (n 0)=1 := by
     rw [conformalFactor,hq₀,Real.sqrt_one]
   fin_cases i
-  · simpa [normalizeAngular,hs₀] using hs.mul hl
-  · simpa [normalizeAngular,hs₀] using hs.mul hm
-  · simpa [normalizeAngular,hs₀] using hs.mul hn
+  · simpa [normalizeAngular,hs₀,D] using hs.fun_mul hl
+  · simpa [normalizeAngular,hs₀,D] using hs.fun_mul hm
+  · simpa [normalizeAngular,hs₀,D] using hs.fun_mul hn
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics
 
@@ -124,8 +124,10 @@ theorem normalizedAngular_seed (hP : P.lo<P.hi)
   have hl : Lower P (normalizedAngular D L M N 0) := by
     apply h₀.lower_of_base hP hd
     intro z hz
-    have hp' := (near_iff.mp hp.pos).self_of_nhds z hz
-    rw [normalizedAngular,hbase z hz,normalizeAngular_self hp']
+    have hp' : 0<L 0 z*N 0 z-(M 0 z)^2 := (near_iff.mp hp.pos).self_of_nhds z hz
+    rw [normalizedAngular,hbase z hz]
+    change 2*d≤normalizeAngular (L 0 z*N 0 z-(M 0 z)^2) (L 0 z) (M 0 z) (N 0 z) 0
+    rw [normalizeAngular_self hp']
     exact hLbase z hz
   exact ⟨Order.of_rep hΩ le_rfl (by omega),Order.of_rep h₀ le_rfl (by omega),
     Order.of_rep h₁ le_rfl (by omega),Order.of_rep h₂ le_rfl (by omega),

@@ -60,15 +60,17 @@ lemma integrateProfile_smooth {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) :
   have hQ : ContDiff ℝ ∞ Q := paths_smooth hF
   have h : ContDiff ℝ ∞ (fun w : Path ℝ=>evaluate (F:=ℝ) last (primitive w)) :=
     (evaluate (F:=ℝ) last).contDiff.comp (primitive (Y:=ℝ)).contDiff
-  apply (h.comp hQ).congr
-  intro z
-  change (∫ s in (0:ℝ)..1, Q z (time s)) = integrateProfile g z
-  apply intervalIntegral.integral_congr
-  intro s hs
-  rw [uIcc_of_le zero_le_one] at hs
-  change F (z,(time s:ℝ)) = s^2*g (z*s^2)
-  rw [coe_time hs]
-  rfl
+  have he : (fun w : Path ℝ=>evaluate (F:=ℝ) last (primitive w)) ∘ Q =
+      integrateProfile g := by
+    funext z
+    change (∫ s in (0:ℝ)..1, Q z (time s)) = integrateProfile g z
+    apply intervalIntegral.integral_congr
+    intro s hs
+    rw [uIcc_of_le zero_le_one] at hs
+    change F (z,(time s:ℝ)) = s^2*g (z*s^2)
+    rw [coe_time hs]
+  rw [← he]
+  exact h.comp hQ
 
 lemma inverseProfile_smooth {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k) :
     ContDiff ℝ ∞ (inverseProfile k) := by
@@ -89,7 +91,9 @@ lemma integrateProfile_deriv {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : ℝ)
   change deriv (fun y=>F (y,s)) z = _
   have hd : HasDerivAt (fun y=>s^2*g (y*s^2)) (s^4*deriv g (z*s^2)) z := by
     convert (((hg.differentiable (by simp) (z*s^2)).hasDerivAt.comp z
-      ((hasDerivAt_id z).mul_const (s^2))).const_mul (s^2)) using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
+      ((hasDerivAt_id z).mul_const (s^2))).const_mul (s^2)) using 1
+    · funext y; rfl
+    · ring
   exact hd.deriv
 
 lemma integrateProfile_balance {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : ℝ) :
@@ -105,7 +109,11 @@ lemma integrateProfile_balance {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : �
         (3*(s^2*g (z*s^2))+(2*z)*(s^4*deriv g (z*s^2))) s := by
     have hinner := (hg.differentiable (by simp) (z*s^2)).hasDerivAt.comp s
       (((hasDerivAt_id s).pow 2).const_mul z)
-    convert ((hasDerivAt_id s).pow 3).mul hinner using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply] <;> ring
+    convert ((hasDerivAt_id s).pow 3).mul hinner using 1
+    · funext t
+      simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply]
+    · simp only [id,Pi.pow_apply,Function.comp_apply]
+      ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _=>hder s)
     ((h₁.add h₂).intervalIntegrable _ _)]
   ring_nf
@@ -153,8 +161,9 @@ theorem inverseProfile_pos {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k)
   have harg {s : ℝ} (hs : s∈Icc (0:ℝ) 1) : z*s^2∈Icc (-1:ℝ) 1 := by
     have hh : |z*s^2|≤1 := by
       rw [abs_mul,abs_of_nonneg (sq_nonneg s)]
-      exact mul_le_one₀ (abs_nonneg _) (abs_le.mpr hz)
-        (pow_nonneg hs.1 _) (pow_le_one₀ hs.1 hs.2)
+      calc
+        |z| * s^2 ≤ 1*s^2 := mul_le_mul_of_nonneg_right (abs_le.mpr hz) (sq_nonneg s)
+        _≤1 := by simpa only [one_mul] using (pow_le_one₀ hs.1 hs.2 (n:=2))
     exact abs_le.mp hh
   unfold inverseProfile
   apply div_pos _ (by positivity)
@@ -175,9 +184,13 @@ theorem positive_transfer {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k) (z : ℝ) :
   let F := inverseProfile k
   have hF := (inverseProfile_smooth hk).differentiable (by simp) z
   have hN : HasDerivAt (northProfile k) (4*(1+z)^3*F z+(1+z)^4*deriv F z) z := by
-    convert (((hasDerivAt_id z).const_add 1).pow 4).mul hF.hasDerivAt using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
+    convert (((hasDerivAt_id z).const_add 1).pow 4).mul hF.hasDerivAt using 1
+    · funext x; rfl
+    · simp only [id,Pi.pow_apply,F]; ring
   have hS : HasDerivAt (southProfile k) (-4*(1-z)^3*F z+(1-z)^4*deriv F z) z := by
-    convert (((hasDerivAt_id z).const_sub 1).pow 4).mul hF.hasDerivAt using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
+    convert (((hasDerivAt_id z).const_sub 1).pow 4).mul hF.hasDerivAt using 1
+    · funext x; rfl
+    · simp only [id,Pi.pow_apply,F]; ring
   rw [axialOperator,axialOperator,hN.deriv,hS.deriv,northProfile,southProfile]
   have hb := inverseProfile_balance hk z
   dsimp [F]

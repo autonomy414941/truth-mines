@@ -35,6 +35,7 @@ private theorem tail_speed_integral {φ p e : ℝ→ℝ}
       have h := (hp s (by
         rw [uIcc_of_le ht.2] at hs
         exact Icc_subset_Icc_left ht.1 hs)).neg
+      change HasDerivAt (-p) (e s*φ s) s
       simpa only [neg_neg] using h) hi
   simpa [hp1] using h.symm
 
@@ -76,7 +77,7 @@ theorem affine_tail_focusing {φ p e : ℝ→ℝ} {R : ℝ} (hR : 0<R)
         have hs' := Icc_subset_Icc_left ht.1 hs
         rw [abs_mul,abs_of_nonneg (he s hs'),mul_comm B]
         exact mul_le_mul_of_nonneg_left (hBmax s hs') (he s hs'))
-      _ = B*(∫ s in t..1,e s) := intervalIntegral.integral_const_mul _
+      _ = B*(∫ s in t..1,e s) := intervalIntegral.integral_const_mul _ e
       _ ≤ _ := mul_le_mul_of_nonneg_left (hAcut t ht) hB
   have hdiff (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : |φ t-R|≤B*A := by
     have hi : IntervalIntegrable p volume t 1 :=
@@ -86,9 +87,10 @@ theorem affine_tail_focusing {φ p e : ℝ→ℝ} {R : ℝ} (hR : 0<R)
     rw [hφ1] at h
     have h' := intervalIntegral.norm_integral_le_of_norm_le_const (a:=t) (b:=1)
       (f:=p) (C:=B*A) (fun s hs=>by
-        rw [uIcc_of_le ht.2] at hs
+        have hs' := uIoc_subset_uIcc hs
+        rw [uIcc_of_le ht.2] at hs'
         rw [Real.norm_eq_abs]
-        exact hspeed s (Icc_subset_Icc_left ht.1 hs))
+        exact hspeed s (Icc_subset_Icc_left ht.1 hs'))
     rw [h,Real.norm_eq_abs,abs_sub_comm R,abs_of_nonneg (sub_nonneg.mpr ht.2)] at h'
     exact h'.trans (by nlinarith [mul_nonneg hB hA,ht.1])
   have hBineq : B≤R+B*A := by
@@ -119,7 +121,7 @@ theorem affine_tail_focusing {φ p e : ℝ→ℝ} {R : ℝ} (hR : 0<R)
       (hcp.mono (Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun s hs=>hφ s (by rw [uIcc_of_le ht.2] at hs; exact Icc_subset_Icc_left ht.1 hs)) hi
-    have h' := intervalIntegral.integral_nonneg ht.2
+    have h' := intervalIntegral.integral_nonneg (μ:=volume) ht.2
       (fun s hs=>hpnonneg s (Icc_subset_Icc_left ht.1 hs))
     rw [h,hφ1] at h'
     linarith
