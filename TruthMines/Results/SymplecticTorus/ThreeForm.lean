@@ -148,10 +148,11 @@ lemma ThreeForm.some_pair (hw : A.ThreeForm w) (hg : A.Mirror g) :
   · intro a b ha hb
     rw [map_add,LinearMap.add_apply,LinearMap.add_apply,ha,hb,add_zero]
 
-lemma ThreeForm.test [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (hw : A.ThreeForm w) (hg : A.Mirror g) : ∃ f, A.Test g f := by
-  obtain ⟨x,hx,y,hy,hn⟩ := hw.some_pair hg
-  refine ⟨_, hg, hn, fun _ hz => hw.line hg hx hy hz, ?_, ?_⟩
+lemma ThreeForm.pair_test [DiscreteTopology Λ] [IsZLattice ℝ Λ]
+    (hw : A.ThreeForm w) (hg : A.Mirror g)
+    (hx : x ∈ A.normal g) (hy : y ∈ A.normal g) (hn : w x y ≠ 0) :
+    A.Test g (w x y) := by
+  refine ⟨hg, hn, fun _ hz => hw.line hg hx hy hz, ?_, ?_⟩
   · rintro k _ hp _ ⟨u,rfl⟩
     have hs (v : V) (hv : v ∈ A.normal g) : A.ρ k v = v :=
       mem_perp_iff.mp ((Submodule.mem_orthogonal _ _).mpr fun b hb =>
@@ -163,5 +164,10 @@ lemma ThreeForm.test [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     have h := hw.inv k x y v
     simp only [he _ hx, he _ hy, map_neg, LinearMap.neg_apply, neg_neg] at h
     exact h
+
+lemma ThreeForm.test [DiscreteTopology Λ] [IsZLattice ℝ Λ]
+    (hw : A.ThreeForm w) (hg : A.Mirror g) : ∃ f, A.Test g f := by
+  obtain ⟨x,hx,y,hy,hn⟩ := hw.some_pair hg
+  exact ⟨_, hw.pair_test hg hx hy hn⟩
 
 end TruthMines.Results.SymplecticTorus.Action
