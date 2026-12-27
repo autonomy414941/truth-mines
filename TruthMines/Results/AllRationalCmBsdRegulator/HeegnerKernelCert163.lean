@@ -21,7 +21,7 @@ noncomputable section
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.Results.MultiplicativeBsdRegulator
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 

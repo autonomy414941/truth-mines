@@ -48,6 +48,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [ACC/](Complexity/ACC/README.md) — $\mathrm{AC}^0[m]$ circuits and Razborov–Smolensky lower bound for majority
 * [ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) — arithmetic DAGs, Brent / Ladner–Fischer parallel evaluation, Wallace multiplication
 * [FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) — composable polynomial-time `FinTM2` simulation on Mathlib's `TM2`
+* [Sparsification/](Complexity/Sparsification/README.md) — Impagliazzo–Paturi–Zane finite-family and CNF sparsification
 * [SwitchingLemma/](Complexity/SwitchingLemma/README.md) — Håstad's switching lemma and $\mathrm{PARITY} \notin \mathrm{AC}^0$
 
 ### Distributed
