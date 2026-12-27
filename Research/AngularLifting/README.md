@@ -1,0 +1,7 @@
+# Averaged exclusion of a common null corner
+
+The paper `observed.tex` studies the possibility that all verticals in a future exit strip share two optical limits. Theorem 1 gives a sufficient condition using the two null constraints, the base data, an upper bound for the logarithmic rate and a bound on the shift. Theorem 2 gives a version using integrals over angles. Neither result needs an angular derivative estimate, injectivity of the angular projection on the observation surface, uniform decay of the lapse throughout the rectangle or a lower bound on the area of the cuts. Lemma 8 controls weighted multiplicity and the approach to a common roof even without the shift condition.
+
+The assumptions have to hold on an actual double-null rectangle. In particular one must establish the shift estimate in the transported coordinates, and a bound on the logarithmic rate from above. The argument neither derives the existence of that rectangle from generic vacuum data nor treats arbitrary exits of the development. No equation is imposed across an extension boundary.
+
+Compile twice with pdfLaTeX. Run `python3 check_observed.py` with SymPy for the plane wave attaining the one-direction rate, the shifted density and path identities, the flat repeated-passage example and finite folded-path tests. These tests do not prove the estimates. The papers in `Sectors` and `Transition` under the same research directory give other criteria and examples.

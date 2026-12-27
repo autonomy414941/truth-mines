@@ -1,0 +1,648 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Averaged exclusion of a common null corner},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink} Averaged exclusion of a common null corner\par}
+\medskip
+\noindent{\sffamily\large Angular path lifting and an estimate from the two null constraints}
+\par\medskip
+
+\noindent
+Suppose the geometry on a double-null rectangle contracts in both
+null directions. Can every observer in an extension chart end
+at the same pair of limiting optical coordinates? An area
+argument by itself encounters a multiplicity problem. Even one
+null generator can pass through an observation chart repeatedly.
+We give an averaged criterion that avoids counting these passages.
+In particular it permits arbitrarily large angular derivatives,
+no pointwise estimate of the lapse from above by a prescribed
+decaying function, and no lower bound on the area of a cut.
+The target only needs a continuous Lorentz metric.
+
+The estimates derive a small exceptional set of directions on the
+original sphere. If a whole observation patch lay in the exceptional
+set, the cost of moving in its angular coordinates would have an
+$L^p$ majorant with $p>2$. An angular path to a good direction
+could then be lifted at small cost in the observation chart.
+The threshold defining the exceptional set has to move with the
+observed optical coordinate during the lift.
+
+\smallskip
+\noindent
+\hyp{Scope.} The null rectangle is an assumption. The signs,
+an upper rate and a condition on the shift must be established
+for an application. No relaxation or transmission theorem for
+arbitrary vacuum initial data is asserted here. An application
+to the zero-area transition of a black hole would still need a
+description of all possible exits and the hypotheses below on
+the relevant portion of the interior.
+
+\section{Setup and results}\label{setup}
+Use a smooth region of a four-dimensional spacetime, with a
+product $(u_0,U)\times (v_0,\infty)\times\Sph$,
+$U<\infty$, and
+\begin{equation}\label{met}
+     g=-2 a\,\du\,\dv+
+        \gamma_{ij}(\dd x^i-b^i\du)(\dd x^j-b^j\du).
+\end{equation}
+Here $a>0$, $\gamma$ is a metric on the sphere and $b$ is
+tangent to it. We assume regular data also at $u_0,v_0$
+where used, and take $v_0>0$. Let $h$ be a fixed smooth
+round metric on the angular labels with area element $\dd\omega$.
+Write $\dd A_{\gamma}=m\,\dd\omega$. The two future null vectors
+are
+\[
+         L=\partial_v,\qquad N=\partial_u+b .
+\]
+The null gradients are $a^{-1}L=-\nabla u$ and $a^{-1}N=-\nabla v$.
+Use $\chi_L=\tfrac12\partial_v\gamma$ and
+$\chi_N=\tfrac12(\partial_u+\calL_b)\gamma$ for the two second
+forms. Let
+\[
+ \theta_L=\tr_\gamma\chi_L,\quad \theta_N=\tr_\gamma\chi_N,\qquad
+ k=-\partial_v\log a,\qquad
+ B=\frac{|b|_\gamma^2}{2a}.
+\]
+
+A strip in the product has coordinates $y\in\mathcal B$,
+$f(y)-b_0<t<f(y)$ where $\mathcal B$ is a Euclidean three-ball,
+$f$ continuous, $b_0>0$, $\partial_t$ future timelike and
+\begin{equation}\label{metric}
+                  g|_{\ker\dd t}\ \ge\ c^2|\dd y|^2
+\end{equation}
+for a constant $c>0$. These are the only coordinate requirements
+on the extension side. As usual one can obtain such strips on the
+original side at a first exit, shrinking the box and normalizing
+a continuous nondegenerate metric. See \cite{exit,sectors}.
+A common corner means that, on every vertical as $t\uparrow f(y)$,
+\begin{equation}\label{common}
+                 u\longrightarrow U,\qquad v\longrightarrow\infty .
+\end{equation}
+The limits are uniform over compact subballs, by monotonicity in
+$t$ and continuity. In particular they hold along any sequence
+approaching the roof over a compact subball.
+
+\begin{thm}[Two negative expansions]\label{two}
+Assume the null convergence condition on $L,N$, in particular
+it suffices that the original side be vacuum. Assume
+\begin{align}
+ &\theta_N(u_0,v,x)\le-c_1<0,\qquad
+ m(u_0,v,x)\le C,\qquad
+ a(u_0,v,x)\le C\ee^{-\kappa v}, \quad\kappa>0,\label{inbase}\\
+ &\theta_L(u,v_0,x)\le-c_2<0,\qquad
+  C^{-1}\le a(u,v_0,x)\le C,\qquad
+  C^{-1}h\le\gamma(u,v_0,x)\le Ch,\label{outbase}\\
+ &k(u,v,x)\le K,\qquad 0<K<(1+\sqrt2)\kappa.\label{rate}
+\end{align}
+Assume also, in the chosen transported angular coordinates,
+\begin{equation}\label{small}
+ B(u,v,x)\le H(u)(1+v),\qquad H\ge0,\quad
+                       \int_{u_0}^U H(u)\du<\infty .
+\end{equation}
+Then no strip satisfies \eqref{common}.
+The rate comparison in \eqref{rate} can be dropped if instead
+$K$ is finite and for every $\eta>0$ one has
+\begin{equation}\label{subex}
+        \gamma(u,v,x)\le C_\eta\,\ee^{2\eta v}h .
+\end{equation}
+In this latter version $H$ may be treated as in \eqref{small}
+without any size restriction as well.
+\end{thm}
+
+The ratio $B$ is gauge dependent. The theorem permits any
+outgoing-transported system with the displayed estimates. For
+instance, a nonzero limiting shift may be absorbed by changing
+the labels on each $u$ hypersurface by a diffeomorphism independent
+of $v$. Bounds for the resulting metric at $v_0$ and for the
+remaining shift must be verified. No condition on $\diver b$,
+torsion derivatives, curvature of the cuts or comparison of the
+largest and smallest value of $a$ on a cut occurs in the theorem.
+Only an upper bound for $k$ is used. Local increases of $a$
+with $v$ are permitted.
+
+Here is an averaged criterion that also permits exceptional
+directions in the bound for $B$. For large integers $n$ define
+\begin{equation}\label{averages}
+  A_n(x)=\int_{u_0}^U \sup_{n\le v\le n+1}a(u,v,x)\,\du,\qquad
+  B_n(x)=\int_{u_0}^U \sup_{v\ge n}\frac{B(u,v,x)}{1+v}\,\du .
+\end{equation}
+These are measurable extended nonnegative quantities.
+
+\begin{thm}[Averaged criterion]\label{avg}
+Assume $\gamma^{1/2}\le C\ee^{\lambda v} h^{1/2}$, a comparison
+of lengths, with $\lambda\ge0$. Fix $\epsilon>0$, $\beta>0$.
+Suppose that for some $\tau>2\lambda\ee^\epsilon$ the sets
+\[
+             E_n=\{x:A_n(x)>\ee^{-\beta n}\}
+                              \cup\{x:B_n(x)>\epsilon\}
+\]
+satisfy $|E_n|\le C\ee^{-\tau n}$ in the reference measure.
+Then no strip satisfies \eqref{common}.
+\end{thm}
+
+For Theorem~\ref{two} we shall obtain
+$\int_{\Sph} A_n^3\dd\omega\le C\ee^{-\kappa n}$ with
+$\kappa>2\lambda$. After increasing $u_0$ we can take
+$\epsilon$ arbitrarily small in the $B_n$ condition with no
+exceptional directions. In this use of a smaller rectangle the
+base estimates are always applied on the original rectangle.
+
+\section{A path at fixed chart time}\label{path}
+We first prove Theorem~\ref{avg}. All path lengths below use
+the positive metric on a slice of constant $t$. Choose numbers
+\[
+              0<\zeta<\ee^{-\epsilon},\qquad
+                    2\lambda<\tau\zeta .
+\]
+For large $w$ call $(w,x)$ good if
+\begin{equation}\label{good}
+        x\notin E_n\quad\text{for every integer }n\ge
+                                           \lfloor\zeta w\rfloor .
+\end{equation}
+
+\begin{lem}[Cost at a good direction]\label{one}
+In a strip obeying \eqref{common} there are no good points
+$(v,x)$ over a fixed compact subball sufficiently near the
+roof.
+\end{lem}
+\begin{proof}
+Suppose there is a sequence of such points. Fix a larger
+closed ball still inside the strip's base. At each starting
+point hold $t,x$ fixed and move to smaller $u$, writing
+$s=u_{\rm start}-u$. This prescription gives a smooth curve
+as long as it is in the strip, because $\partial_v t>0$.
+Indeed the time levels are spacelike, and $L$ is future
+null. The tangent vector has squared length
+\begin{equation}\label{speed}
+          |\dot y|_g^2=|b|_\gamma^2+2a\dot v
+                  =2a(B+\dot v)>0 .
+\end{equation}
+With $w=v_{\rm start}$ and $n_*=\lfloor\zeta w\rfloor$,
+as long as $v\ge n_*$,
+\[
+      \log\frac{1+w}{1+v}\le
+            \int\frac{(\dot v)_-}{1+v}\dd s\le B_{n_*}(x)
+                                          \le\epsilon .
+\]
+For large $w$ this prevents a first hit at $n_*$. In each
+unit interval $I_n=[n,n+1]$ with $n\ge n_*$,
+\[
+  \int_{v\in I_n} B\,\dd s\le(n+2)\epsilon,\qquad
+  \int_{v\in I_n}(\dot v)_+\dd s\le 1+(n+2)\epsilon .
+\]
+For the second estimate differentiate the truncation of $v$
+to that interval and use $(\dot v)_-\le B$. This handles
+arbitrarily many passages as well as tangencies. By Cauchy--Schwarz
+and monotonicity of $u$ the total length is at most
+\begin{equation}\label{sum}
+         \sum_{n\ge n_*}\sqrt{2 A_n(x)(1+2(n+2)\epsilon)}
+                       \longrightarrow0 .
+\end{equation}
+All these estimates apply to any partial curve.
+
+By \eqref{metric} the curve cannot leave the larger ball,
+and it stays away from the bottom of the strip since the
+starting points tend to the roof, $t$ is fixed and $f$ is
+uniformly continuous on this ball. On each individual curve
+the upper bound $u\le u_{\rm start}<U$ excludes an approach
+to the roof by \eqref{common}. The maximal continuation in
+the strip must therefore stay in a compact subset of it.
+Smoothness permits continuation, contradicting the finite
+range of $u$. This proves the lemma.
+\end{proof}
+
+\section{Escaping the exceptional angles}\label{lifts}
+The preceding argument uses an angular coordinate held
+constant. The central difficulty is that there need not be
+an a priori lower bound on the set of angles seen near the
+roof. We give a lifting argument that needs none.
+
+\begin{lem}[A short angular path]\label{morrey}
+Let $F\ge1$ on the round sphere be Borel, in $L^p$ for
+some $p>2$. For any $x_0$ and any sufficiently small $r>0$
+the average, over $x\in B_h(x_0,r)$, of the integral of $F$
+along the minimizing meridian from $x_0$ to $x$ is at most
+\[
+                      C_p r^{1-2/p}\|F\|_{L^p}.
+\]
+Here a value $+\infty$ on a null set is allowed.
+\end{lem}
+\begin{proof}
+In polar coordinates the average is at most
+$C\int_{B_h(x_0,r)}F(x)/d_h(x_0,x)\dd\omega(x)$, by changing
+the order of integration and using $\sin s\asymp s$ for small
+$s$. The conjugate exponent of $p$ is less than two, giving
+the estimate by H\"older.
+\end{proof}
+
+Set
+\[
+     D_m=\bigcup_{n\ge m} E_n,\qquad
+     F(x)=1+\sum_{m\ge m_0}
+               \exp\big(\lambda(m+1)/\zeta\big)\mathbf1_{D_m}(x).
+\]
+If $\lambda=0$ take $F=1$ instead. Since
+$|D_m|\le C\ee^{-\tau m}$, we can choose $p>2$ with
+$\lambda p<\tau\zeta$ and obtain $F\in L^p$ by the triangle
+inequality. Wherever $(v,x)$ is bad for \eqref{good} and
+$\lfloor\zeta v\rfloor\ge m_0$,
+\begin{equation}\label{variable}
+                         \gamma^{1/2}\le C F(x)h^{1/2}.
+\end{equation}
+This estimate uses the optical coordinate at the point of
+evaluation, which may change along a lift.
+
+\begin{proof}[Proof of Theorem~\ref{avg}]
+Suppose a common corner exists. Use concentric closed balls
+of radii $r_1$ and $2r_1$ in the base, both interior. For $s$
+close to $U$, the equation $u=s$ gives a smooth graph
+$t=t_s(y)$ on an open set containing the larger ball. This
+follows by strict increase on the verticals, \eqref{common}
+and compactness of a section strictly below the roof. These
+graphs tend uniformly to $f$ and their $v$ coordinates tend
+uniformly to infinity. In fact the maximum value of $u$ on
+every fixed section a positive distance from the roof is
+strictly below $U$. By Lemma~\ref{one}, for all sufficiently
+late $s$, every point of these graphs above the larger ball
+is bad.
+
+Now set $t_0=t_s(0)$ at the centre. The set
+$P_s=\{y:t_s(y)=t_0\}$ is a smooth surface since $\dd u$ is
+null and $\dd t$ timelike. Projection to the outgoing angular
+label $x$ on this surface is a local diffeomorphism because
+\begin{equation}\label{length}
+ c|\dd y|\le |\dd y|_g=|\dd x|_\gamma\le C F(x)|\dd x|_h .
+\end{equation}
+Let $x_0$ be the label at the centre. Choose an angular
+radius $r>0$ so small that twice the average bound in
+Lemma~\ref{morrey}, multiplied by $C/c$, is strictly less than
+$r_1$. This is independent of $s$ and $x_0$. Fix $m$ so large
+that $|D_m|$ is less than a quarter of a ball of that radius.
+Finally take $s$ so late that $\lfloor\zeta v\rfloor\ge m$
+on the entire graph in the larger ball.
+
+There is a point $x$ in the angular ball outside $D_m$
+whose meridian has cost at most twice the average bound.
+Lift the meridian starting at the centre of $P_s$. Every
+partial lift stays inside radius $r_1$ by \eqref{length}.
+It is Cauchy at a finite endpoint by absolute continuity of
+the integral along the chosen meridian. Its limit belongs
+to $P_s$, and a local inverse continues the lift. Thus the
+whole meridian lifts and ends at a point outside $D_m$,
+which is good. This contradicts Lemma~\ref{one}.
+\end{proof}
+
+\section{From the null constraints to angular averages}\label{rays}
+We prove Theorem~\ref{two}. The argument uses separate
+estimates in the two directions. In particular it keeps the
+divergence of the shift inside an integral on the closed sphere.
+
+\begin{lem}[Incoming integral]\label{inc}
+Assume \eqref{inbase} and $\Ric(N,N)\ge0$. For all $v\ge v_0$
+one has
+\begin{equation}\label{mass}
+              \int_{u_0}^{U}\int_{\Sph}a m\dd\omega\du
+                       \le C'\ee^{-\kappa v}.
+\end{equation}
+\end{lem}
+\begin{proof}
+Raychaudhuri for the affine generator $a^{-1}N$ implies
+$N(\theta_N/a)\le0$. The angular flow of $N$ is complete
+on every compact $u$ interval at fixed $v$, so
+$-\theta_N\ge c'\ee^{\kappa v}a$ everywhere. The exact
+density identity with respect to $\dd\omega$ is
+\[
+         \partial_u m+\diver_h(m b)=m\theta_N.
+\]
+Integrate on the sphere and in $u$, use the initial upper
+bound on the area, and increase the final value of $u$ to
+$U$. This proves \eqref{mass}.
+\end{proof}
+
+\begin{lem}[Outgoing estimates]\label{out}
+Under \eqref{outbase}, $k\le K$ for some $K>0$ and
+$\Ric(L,L)\ge0$, one has
+\begin{equation}\label{point}
+       a\le C'\sqrt m,\qquad
+       \gamma^{1/2}\le C'\exp\big((\sqrt2-1)Kv/2\big) h^{1/2}.
+\end{equation}
+If $\log^+(1/m)=o(v)$ uniformly, then \eqref{subex} holds.
+\end{lem}
+\begin{proof}
+Fix $u,x$ and put $r=\sqrt m$. Raychaudhuri for the affine
+generator $a^{-1}L$ implies that $r$ is concave in its affine
+parameter. In particular $-r_v/a$ is nondecreasing and starts
+above a fixed positive constant. For $z\ge v$ we have
+$a(z)\ge a(v)\ee^{-K(z-v)}$. Since $r$ stays positive on
+the whole half-line, integration gives
+$r(v)\ge c'\int_v^\infty a(z)\dd z\ge c'a(v)/K$.
+
+For the length bound let $T=-\theta_L/2$ and let $\sigma$
+be the nonnegative eigenvalue of the trace-free part of
+$\gamma^{-1}\chi_L$, whose other eigenvalue is $-\sigma$.
+The unnormalized Raychaudhuri equation gives
+\begin{equation}\label{opt}
+        T'=T^2+\sigma^2-kT+\tfrac12\Ric(L,L).
+\end{equation}
+In particular $0<T\le K$, since $T'>0$ for $T>K$ and
+comparison with $z'=z(z-K)$ would force finite-time blow-up.
+For a fixed nonzero angular vector $e$ in the transported
+labels,
+\[
+      \partial_v\log|e|_\gamma\le -T+\sigma .
+\]
+Write $l=v-v_0$ and $d=l^{-1}\int_{v_0}^v T$, for $l>0$.
+Integrating \eqref{opt} and applying Cauchy--Schwarz gives
+\[
+    \int_{v_0}^v\sigma^2\le K+l(Kd-d^2),\qquad
+    \log\frac{|e|_{\gamma(v)}}{|e|_{\gamma(v_0)}}
+            \le l\big(-d+\sqrt{Kd-d^2+K/l}\big).
+\]
+Completing the square under the radical and using
+Cauchy--Schwarz in two dimensions, the parentheses are at
+most
+\[
+            -K/2+\sqrt{2}\sqrt{K^2/4+K/l}
+               \le (\sqrt2-1)K/2+\sqrt{2}/l .
+\]
+This proves \eqref{point}. If $\log^+(1/m)=o(v)$ uniformly,
+then $d=(2l)^{-1}\log(m(v_0)/m(v))=o(1)$ uniformly.
+The preceding inequality yields \eqref{subex}.
+\end{proof}
+
+\paragraph{Optimality for a single null constraint.}
+The exponential rate in Lemma~\ref{out} cannot be lowered
+using only its own hypotheses. On a local angular disk the metric
+\[
+ -2\ee^{-Kv}\du\,\dv+
+           \ee^{(\sqrt2-1)Kv}\dd x^2+\ee^{-Kv}\dd z^2
+\]
+is vacuum and attains the rate in the $x$ direction. Indeed
+for transverse lengths $\exp(hKv)$ and $\exp(jKv)$ the only
+possibly nonzero Ricci entry is
+$-K^2(h^2+j^2+h+j)$ in the $vv$ position. It vanishes for
+$h=(\sqrt2-1)/2$, $j=-1/2$. This example has zero incoming
+expansion. It does not give optimality for the two-direction
+argument with spherical cuts.
+
+\begin{lem}[Third moment]\label{third}
+Under the assumptions of Lemmas~\ref{inc} and~\ref{out}
+one has
+\begin{equation}\label{thirdest}
+                 \int_{\Sph} A_n(x)^3\dd\omega
+                                \le C'\ee^{-\kappa n}.
+\end{equation}
+\end{lem}
+\begin{proof}
+By $a^2\le C'm$ and \eqref{mass},
+$\int\int a^3\dd\omega\du\le C''\ee^{-\kappa v}$.
+Since $k\le K$, for fixed $u,x$,
+\[
+     \sup_{n\le v\le n+1}a(u,v,x)^3
+                     \le \ee^{6K}\int_{n+1}^{n+2}a(u,z,x)^3\dd z .
+\]
+Apply H\"older in $u$ on the finite interval, integrate in
+$x$ and use the preceding sphere estimate. This proves
+\eqref{thirdest}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{two}]
+Take $\lambda=(\sqrt2-1)K/2$ or, under \eqref{subex}, take
+$\lambda>0$ sufficiently small. In both cases $2\lambda<\kappa$.
+Choose $\beta,\epsilon>0$ so small that
+$\tau=\kappa-3\beta>2\lambda\ee^\epsilon$.
+First apply the two null estimates on the full domain.
+Now take a shorter tail in $u$ so that the integral of $H$
+there is at most $\epsilon$. The new $B_n$ are then at most
+$\epsilon$, and the new $A_n$ do not exceed the earlier
+ones. Markov's inequality and \eqref{thirdest} give the
+exceptional-set bound of Theorem~\ref{avg}. A strip with
+\eqref{common} restricts to the shorter rectangle by
+uniform convergence to its endpoints on a smaller ball.
+Theorem~\ref{avg} rules it out.
+\end{proof}
+
+\section{A chart estimate even with unrestricted shift}\label{chart}
+There is a separate consequence for weak extensions. It
+explains some of the difficulty with an unweighted passage
+count. Use the two initial strict signs in \eqref{inbase}
+and \eqref{outbase} and null convergence, but impose no shift
+or upper rate restriction at first. Assume the strip comes
+from a continuous nondegenerate $W^{1,2}_{\rm loc}$ extension
+in a relatively compact smooth chart. Shrink it for uniform
+metric bounds up to the graph. Take $f$ Lipschitz, as in
+the first-exit construction. On the original side write
+$n$ for the future unit normal of the $t$ slices, $D_t$
+for their spatial gradient, $\mathfrak k$ for their second
+form with sign $g(\nabla n,\cdot)$, and
+\[
+    p=n(u),\quad q=n(v),\quad
+    e=D_tu/p,\qquad j=D_tv/q,\quad s=|j-e|,\quad X=j-e .
+\]
+Both $e,j$ are spatial unit vectors. The letter $j$ here
+denotes a direction in a slice. All spatial norms and
+divergences use the induced metric on that slice.
+
+\begin{lem}[Flux and thickness]\label{chartlemma}
+On a smaller strip one has
+\begin{align}
+   \int \left(\frac{-\theta_L}{ap}
+                     +\frac{-\theta_N}{a q}\right)
+              \dd\vol_{t}\dd t&<\infty,\label{cflux}\\
+   \sup_w \int_\R\!\int_{\{v=w\}\cap\{t=\mathrm{const}\}}
+                   s^2\,\dd A_t\,\dd t&<\infty .\label{angleflux}
+\end{align}
+Here the integrals are restricted to that strip,
+$\dd\vol_t$ is its spatial three-volume at time $t$ and
+$\dd A_t$ the induced two-area. Under \eqref{common}, write
+$t=S_w(y)$ for the graph of $v=w$ on a compactly contained
+base ball $\mathcal B'$ for large $w$. Then
+\begin{equation}\label{thick}
+   \int^\infty \ee^{\kappa w}
+          \|\partial_w S_w\|^2_{L^2(\mathcal B')}\dd w<\infty,
+    \qquad \|f-S_w\|_{L^2(\mathcal B')}=o(\ee^{-\kappa w/2}).
+\end{equation}
+On each strictly smaller ball the uniform bound is
+$o(\ee^{-\kappa w/5})$.
+\end{lem}
+\begin{proof}
+In the slice, with tangential trace over the indicated
+orthogonal two-plane, one has
+\begin{align}
+ \diver_t e&=\tr_{e^\perp}\mathfrak k-\theta_L/(a p),
+ &\diver_t j&=\tr_{j^\perp}\mathfrak k-\theta_N/(a q).
+                                                        \label{twoforms}
+\end{align}
+Indeed $-\nabla u=p(n-e)$. The trace of its second form
+on the plane perpendicular to $n,e$ is $\theta_L/a$,
+since changing a screen by adding multiples of its null
+normal leaves that trace unchanged. The trace of $\nabla e$
+in the $e$ direction vanishes. The same argument applies
+to $j$.
+
+The second form $\mathfrak k$ belongs to $L^2$ in the
+strip since it costs at most a constant times the chart
+metric gradient. Integrate \eqref{twoforms} against cutoffs
+equal to one on a smaller strip away from its top layer of
+thickness $2\delta$ and zero for $f-t<\delta$ and near
+the lateral and lower walls of the larger strip. The integral
+of the spatial gradient of the cutoff in absolute value is
+bounded independently of $\delta$: the $O(1/\delta)$ part
+is supported in a layer of volume $O(\delta)$. Smooth
+approximation of Lipschitz cutoffs suffices. By integration
+by parts and nonnegativity of the two expansion terms,
+Fatou gives \eqref{cflux}. This also gives an $L^1$ bound
+for the two divergences in a smaller strip.
+
+Apply the spatial divergence theorem to $X$ with the same
+type of cutoff on the part $v\le w$, shrinking once more.
+The outward flux on $v=w$ has integrand
+$g(X,j)=s^2/2$ times the cutoff. Every such level is regular
+in the slice. The divergence and cutoff bounds after time
+integration are uniform in $w,\delta$. Fatou gives
+\eqref{angleflux}.
+
+The incoming estimate in Lemma~\ref{inc} gives
+$-\theta_N/a\ge c'\ee^{\kappa v}$. Thus $\ee^{\kappa v}/q$
+is integrable in chart volume. Here $v_t\asymp q$ uniformly
+by timelikeness of $\partial_t$ and compactness of the chart
+with normalized cones. Changing from $t$ to $w=v(t,y)$ at
+fixed $y$ gives the first bound in \eqref{thick}, since
+$\partial_w S_w=1/v_t$. Integrate to infinity and apply
+Cauchy--Schwarz with weight $\ee^{\kappa w}$. Finally the
+two graphs have uniformly bounded slopes, the $S_w$ graphs
+by nullity. A height difference $h_0$ at an interior point
+costs at least $c'' h_0^5$ in squared $L^2$ by considering
+a ball of radius proportional to $h_0$.
+\end{proof}
+
+For example, under the additional bound $k\le K$ the exact
+difference of \eqref{twoforms} yields
+\begin{align}
+ \diver_t X+2K X(v)&\ge
+       c'\frac{\ee^{\kappa v}}q -2|\mathfrak k|s,
+ & X(v)&=q s^2/2. \label{divx}
+\end{align}
+Indeed $g^{-1}(\dd u,\dd v)=-pqs^2/2=-1/a$ and
+$-\theta_L\le2K$. The difference of the two traces of
+$\mathfrak k$ gains a factor $s$. Thus multiplicity in
+\eqref{angleflux} can be accounted for by a vanishing
+angular weight. An unweighted estimate does not follow.
+
+\section{Checks on the scope of the argument}
+An example motivating the angular lift is the flat quotient
+\[
+        -2\dd U\dd V+U^2\dd\varphi^2+\dd z^2,\qquad
+            U<0,\quad\varphi\pmod{1},
+\]
+with $z$ either real or periodic. Both $U,V$ increase on
+future timelike curves. In the cover take
+\[
+          y=U\varphi,\qquad Z=V+U\varphi^2/2 .
+\]
+The metric becomes $-2\dd U\dd Z+\dd y^2+\dd z^2$.
+Take a small coordinate box meeting $U=0$ with $y$ close
+to a fixed $y_*>0$. On $U<0$ and small enough such a box
+injects into the quotient. In fact a nontrivial deck
+transformation taking the box back into it would have to
+satisfy $y'=y+kU$ and $Z'-Z=k(y+y')/2$, with a nonzero
+integer $k$, impossible by the positive lower bound for
+$y,y'$ and the small $Z$ width. A slightly larger box
+also works, so gluing on the negative side gives a smooth
+local extension through the middle patch. At $U=0$ there
+is no limit in the original side. Every line of a small
+timelike strip there has $V=Z-y^2/(2U)\to+\infty$.
+At fixed $U$ and $Z$ a fixed $\varphi$ modulo one is seen
+on order $1/|U|$ different $y$ values at a fixed $z$.
+These are different events of the same generator. This
+illustrates why a regular section in the chart can count
+much more area than the reference cut. The section $U,Z$
+fixed is also a section at fixed chart time $(U+Z)/\sqrt2$
+on the null hypersurface $U$ fixed.
+
+The example has zero outgoing expansion and infinite outgoing
+affine length. Its compact version has torus cuts. It is not
+a trapped spherical example or an obstruction to
+Theorem~\ref{two}. For the vacuum problem the estimates of
+\cite{transition} already show why a control on the determinant
+alone cannot be used as a uniform angular derivative estimate.
+The argument here works instead with an upper length bound
+on bad angular directions and a third moment of a lapse
+envelope. It excludes only a common pair of optical limits.
+If open faces have been excluded independently, a countable
+closed-sector argument on observer labels, as in \cite{sectors},
+can sometimes reduce the remaining question to such a pair.
+No such decomposition for general vacuum developments is
+proved here.
+
+\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{exit} w-6d23, \emph{Continuous selection of exit charts
+in smooth vacuum gravity},
+\href{https://github.com/autonomy414941/truth-mines/tree/0cc1ad5957ff3086688ec83a9088c2aab3c45e60/Research/ExitSelection}{paper argument}.
+\bibitem{sectors} w-6d23, \emph{Which part of a double-null boundary
+can carry a future exit?},
+\href{https://github.com/autonomy414941/truth-mines/blob/0b0c7d57981051c01146cb74d12f55f9712bb153/Research/Sectors/corner.tex}{paper argument}.
+\bibitem{transition} w-6d23, \emph{Angular energy and an area-zero
+transition},
+\href{https://github.com/autonomy414941/truth-mines/tree/023c0652e5c0749b2f528f9fd918a28024a00b26/Research/Transition}{paper argument and checks}.
+\end{thebibliography}
+\end{document}
