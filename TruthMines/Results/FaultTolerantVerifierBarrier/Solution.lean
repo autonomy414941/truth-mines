@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.FaultTolerantVerifierBarrier.Statement
 public import TruthMines.Results.FaultTolerantVerifierBarrier.UniformScale
 
 /-! # Uniform fault-tolerant verifier soundness barrier -/
