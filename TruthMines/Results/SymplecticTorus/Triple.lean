@@ -98,11 +98,11 @@ lemma ThreeForm.contract_detect (hw : A.ThreeForm w) (p : A.Adjacent g h)
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
-lemma ThreeForm.nonzero_contract (hw : A.ThreeForm w) (ht : A.orbThird)
-    (hg : A.Mirror g) : ∃ f, f ≠ 0 ∧ A.Central g f := by
+lemma ThreeForm.nonzero_contract (hw : A.ThreeForm w) (ht : A.hasThird)
+    (hg : A.Mirror g) : ∃ u ∈ A.normal g, u ≠ 0 ∧ A.contract w u ≠ 0 ∧ A.Central g (A.contract w u) := by
   obtain ⟨x,hx,y,hy,hn⟩ := hw.some_pair hg
   have hx' : x ≠ 0 := by rintro rfl; exact hn (by simp)
-  refine ⟨_, ?_, hw.contract_central hg hx hx'⟩
+  refine ⟨x,hx,hx', ?_, hw.contract_central hg hx hx'⟩
   · intro hz
     obtain ⟨h,p,v,hv,he⟩ := (hw.pair_test hg hx hy hn).exists_adjacent ht
     have e := hw.contract_detect p hx hx' hz hy (A.move_mem g v)

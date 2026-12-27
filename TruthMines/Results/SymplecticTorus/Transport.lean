@@ -37,7 +37,7 @@ lemma Mirror.extend_sign (hg : A.Mirror g) (hx : x ∈ A.normal g) (hn : x ≠ 0
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
-lemma FixedVector.central_sign (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.central_sign (hv : A.FixedVector g v) (ht : A.hasThird)
     (hk : Commute k g) :
     (∀ u ∈ A.normal g, A.ρ k u = u) ∨ (∀ u ∈ A.normal g, A.ρ k u = -u) := by
   obtain ⟨h,hh,hn⟩ := hv.some_move
@@ -53,7 +53,7 @@ lemma FixedVector.central_sign (hv : A.FixedVector g v) (ht : A.orbThird)
   rw [← move_conj, hc, ← move_conj, hv.fixed _ hk]
   exact he
 
-lemma FixedVector.along (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.along (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Adjacent g h) (e : k*g*k⁻¹ = h) :
     (∀ u ∈ A.normal g, A.move g (A.ρ k u) = -u) ∨
     (∀ u ∈ A.normal g, A.move g (A.ρ k u) = u) := by
@@ -75,7 +75,7 @@ lemma FixedVector.along (hv : A.FixedVector g v) (ht : A.orbThird)
 
 /-- Every return from the group orbit to a normal line is scalar, with
 the scalars of the doubled orthogonal projection integral. -/
-theorem transport (ht : A.orbThird) (hg : A.Mirror g) (k : G) :
+theorem transport (ht : A.hasThird) (hg : A.Mirror g) (k : G) :
     ∃ m : ℤ, -2 ≤ m ∧ m ≤ 2 ∧ ∀ u ∈ A.normal g, A.move g (A.ρ k u) = m • u := by
   obtain ⟨v,hv⟩ := fixed_vector ht hg
   have hs := involutions ht hg

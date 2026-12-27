@@ -54,7 +54,7 @@ lemma ConnectedFixed.transport {a : G} (hc : A.ConnectedFixed g)
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
-lemma from_third (ht : A.orbThird) :
+lemma from_third (ht : A.hasThird) :
     (∀ g, A.Mirror g → ∃ f, A.Test g f) ∨ ∃ g f, A.Test g f ∧ A.Central g f := by
   rcases ht with ⟨w,hn,hs,hc,hi⟩ | ⟨g,x,v,hx,hn,hv,hk⟩
   · left
@@ -62,7 +62,7 @@ lemma from_third (ht : A.orbThird) :
   · right
     exact ⟨_,sector_test hx hn hv hk⟩
 
-lemma no_cubic (ht : A.orbThird) (hh : A.Scale h 3) : False := by
+lemma no_cubic (ht : A.hasThird) (hh : A.Scale h 3) : False := by
   rcases from_third ht with htest | ⟨g,f,t,hc⟩
   · obtain ⟨_,t⟩ := htest h hh.mirror
     obtain ⟨k,_,hp,_,hy,hn⟩ := t.pick hh.mirror
@@ -77,7 +77,7 @@ lemma no_cubic (ht : A.orbThird) (hh : A.Scale h 3) : False := by
     rw [he] at hp
     exact hn (hc.mixed hp hs ha hy)
 
-lemma even_scales (ht : A.orbThird) (hg : A.Mirror g) : A.Scale g 2 ∨ A.Scale g 4 := by
+lemma even_scales (ht : A.hasThird) (hg : A.Mirror g) : A.Scale g 2 ∨ A.Scale g 4 := by
   rcases hg.scale_cases with h | h | h | h
   · have hc := (h.sqr (by norm_num)).2
     norm_num at hc
@@ -86,12 +86,12 @@ lemma even_scales (ht : A.orbThird) (hg : A.Mirror g) : A.Scale g 2 ∨ A.Scale 
   · exact (no_cubic ht h).elim
   · exact Or.inr h
 
-lemma one_test (ht : A.orbThird) (hg : A.Mirror g) : ∃ k f, A.Test k f := by
+lemma one_test (ht : A.hasThird) (hg : A.Mirror g) : ∃ k f, A.Test k f := by
   rcases from_third ht with htest | ⟨k,f,t,_⟩
   · exact ⟨g,htest g hg⟩
   · exact ⟨k,f,t⟩
 
-lemma involutions (ht : A.orbThird) (hg : A.Mirror g) : A.Scale g 4 := by
+lemma involutions (ht : A.hasThird) (hg : A.Mirror g) : A.Scale g 4 := by
   rcases even_scales ht hg with hs | hs
   · exfalso
     obtain ⟨k,f,t⟩ := one_test ht hg
@@ -109,7 +109,7 @@ lemma involutions (ht : A.orbThird) (hg : A.Mirror g) : A.Scale g 4 := by
     exact hn (t.half h₃ h₂ (by rwa [h₁]))
   · exact hs
 
-lemma Test.all_conj (t : A.Test g f) (ht : A.orbThird) (hh : A.Mirror h) :
+lemma Test.all_conj (t : A.Test g f) (ht : A.hasThird) (hh : A.Mirror h) :
     A.ConnectedFixed g ∧ ∃ a, a * g * a⁻¹ = h := by
   obtain ⟨k,a,p,_,hy,hn⟩ := t.pick hh
   have sg := involutions ht t.mirror
@@ -123,7 +123,7 @@ lemma Test.all_conj (t : A.Test g f) (ht : A.orbThird) (hh : A.Mirror h) :
   · subst a; exact (hn (t.half p sh hy)).elim
   · subst a; exact (hn (t.three_quarters p sg sh hy)).elim
 
-theorem rigidity (ht : A.orbThird) (hg : A.Mirror g) :
+theorem rigidity (ht : A.hasThird) (hg : A.Mirror g) :
     g*g = 1 ∧ A.ConnectedFixed g ∧ ∀ h, A.Mirror h → ∃ a, a*g*a⁻¹ = h := by
   obtain ⟨k,f,t⟩ := one_test ht hg
   obtain ⟨hc,a,ha⟩ := t.all_conj ht hg

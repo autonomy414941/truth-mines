@@ -91,7 +91,7 @@ lemma Frame.entry_all (hb : A.Frame g b) (hg : A.Scale g 4) (w : A.orbSecond)
   intro i
   exact hb.entry_row hg w (hb.mem i) (he i) _
 
-lemma sector_values (ht : A.orbThird) (hx : A.sector g x) (w : A.orbSecond)
+lemma sector_values (ht : A.hasThird) (hx : A.sector g x) (w : A.orbSecond)
     (e : w.val.2 g x = 0) : ∀ h y, w.val.2 h y = 0 := by
   intro h y
   by_cases hy : A.sector h y

@@ -56,12 +56,13 @@ variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
 /-- Positive degree three gives a sector one-form even when the input
 comes from an untwisted alternating cube. -/
-lemma fixed_vector (ht : A.orbThird) (hg : A.Mirror g) : ∃ v, A.FixedVector g v := by
+lemma fixed_vector (ht : A.hasThird) (hg : A.Mirror g) : ∃ v, A.FixedVector g v := by
   have hc := (rigidity ht hg).2.1
   have ht₀ := ht
   rcases ht with ⟨w,hn,hs,hy,hi⟩ | ⟨k,x,v,hx,hn,_,hk⟩
   · have hw : A.ThreeForm w := ⟨hn,hs,hy,hi⟩
-    obtain ⟨f,hf,hc'⟩ := hw.nonzero_contract ht₀ hg
+    obtain ⟨z,_,_,hf,hc'⟩ := hw.nonzero_contract ht₀ hg
+    let f := A.contract w z
     let v := (InnerProductSpace.toDual ℝ V).symm (LinearMap.toContinuousLinearMap f)
     have e (u : V) : ⟪v,u⟫ = f u := InnerProductSpace.toDual_symm_apply
     refine ⟨v,hg,?_,?_⟩
@@ -78,7 +79,7 @@ lemma fixed_vector (ht : A.orbThird) (hg : A.Mirror g) : ∃ v, A.FixedVector g 
     have hv : A.FixedVector k v := ⟨⟨x,hx⟩,hn,fun b hb => hk b hb (same_of_connected hx hb hconn)⟩
     exact ⟨_, ha ▸ hv.conj a⟩
 
-lemma FixedVector.adjacent (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.adjacent (hv : A.FixedVector g v) (ht : A.hasThird)
     (hh : A.Mirror h) (hn : A.move h v ≠ 0) : A.Adjacent g h := by
   let f : V →ₗ[ℝ] ℝ :=
     { toFun := fun w => ⟪w,v⟫

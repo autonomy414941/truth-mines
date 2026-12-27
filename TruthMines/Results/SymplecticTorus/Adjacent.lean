@@ -99,7 +99,7 @@ lemma Adjacent.across_move (p : A.Adjacent g h) (hx : x ∈ A.normal g) :
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ] {f : V →ₗ[ℝ] ℝ}
 
-lemma Test.adjacent (t : A.Test g f) (ht : A.orbThird) (hh : A.Mirror h)
+lemma Test.adjacent (t : A.Test g f) (ht : A.hasThird) (hh : A.Mirror h)
     (hy : y ∈ A.normal h) (hn : f y ≠ 0) : A.Adjacent g h := by
   have sg := involutions ht t.mirror
   have sh := involutions ht hh
@@ -112,7 +112,7 @@ lemma Test.adjacent (t : A.Test g f) (ht : A.orbThird) (hh : A.Mirror h)
     · exact (hn (t.half p sh hy)).elim
     · exact (hn (t.three_quarters p sg sh hy)).elim
 
-lemma Test.exists_adjacent (t : A.Test g f) (ht : A.orbThird) :
+lemma Test.exists_adjacent (t : A.Test g f) (ht : A.hasThird) :
     ∃ h, A.Adjacent g h ∧ ∃ y ∈ A.normal h, f y ≠ 0 := by
   obtain ⟨a,_,_,v,hv,hn⟩ := t.pick t.mirror
   exact ⟨_, t.adjacent ht (t.mirror.conj a) hv hn, v, hv, hn⟩

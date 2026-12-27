@@ -36,7 +36,7 @@ def leading (A : Action G V Λ) (g : G) (x : V) (b : Fin 4 → Λ) :
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ] {b : Fin 4 → Λ}
 
-lemma Frame.injective (hb : A.Frame g b) (ht : A.orbThird) (hx : A.sector g x) :
+lemma Frame.injective (hb : A.Frame g b) (ht : A.hasThird) (hx : A.sector g x) :
     Function.Injective (A.coordinates g x b) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro w h
@@ -53,7 +53,7 @@ lemma Frame.injective (hb : A.Frame g b) (ht : A.orbThird) (hx : A.sector g x) :
   fin_cases i <;> fin_cases j <;>
     first | apply entry_same | assumption | rwa [entry_swap, neg_eq_zero]
 
-lemma Frame.radical (hb : A.Frame g b) (ht : A.orbThird) (hx : A.sector g x) :
+lemma Frame.radical (hb : A.Frame g b) (ht : A.hasThird) (hx : A.sector g x) :
     LinearMap.ker (A.leading g x b) ≤ A.vanishing (b 0) := by
   intro w hw
   rw [LinearMap.mem_ker] at hw

@@ -93,7 +93,7 @@ variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
 /-- The restriction of any transferred alternating form to the normal
 lattice is a positive rational multiple of the original form. -/
-lemma transfer_factor (ht : A.orbThird) (hg : A.Mirror g) :
+lemma transfer_factor (ht : A.hasThird) (hg : A.Mirror g) :
     ∃ c : ℚ, 0 < c ∧ ∀ (p : A.slice g [⋀^Fin 2]→ₗ[ℤ] ℚ) (u : Fin 2 → A.slice g),
       A.transfer g p (fun i => A.includeSlice g (u i)) = c * p u := by
   classical
@@ -122,7 +122,7 @@ lemma transfer_factor (ht : A.orbThird) (hg : A.Mirror g) :
     rw [p.map_smul_univ (fun _ => m k) u]
     simp [zsmul_eq_mul]
 
-lemma extend_form (ht : A.orbThird) (hx : A.sector g x)
+lemma extend_form (ht : A.hasThird) (hx : A.sector g x)
     (p : A.slice g [⋀^Fin 2]→ₗ[ℤ] ℚ) (t : ℚ) :
     ∃ w : A.orbSecond, w.val.2 g x = t ∧
       ∀ u : Fin 2 → A.slice g, w.val.1 (fun i => A.includeSlice g (u i)) = p u := by

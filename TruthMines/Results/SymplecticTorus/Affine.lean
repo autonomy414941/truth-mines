@@ -17,6 +17,17 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
+/-- A witness for positive third orbifold cohomology. The first alternative is an invariant
+alternating trilinear form, written in curried form. The second uses the metric to
+identify a one-form on a fixed component with a tangent vector fixed by the stabilizer
+of that component inside the centralizer. -/
+def hasThird (A : Action G V Λ) : Prop :=
+  (∃ w : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ, w ≠ 0 ∧
+    (∀ x y z, w x y z = - w y x z) ∧ (∀ x y z, w x y z = w y z x) ∧
+    ∀ g x y z, w (A.ρ g x) (A.ρ g y) (A.ρ g z) = w x y z) ∨
+  ∃ (g : G) (x v : V), A.sector g x ∧ v ≠ 0 ∧ A.ρ g v = v ∧
+     ∀ h, Commute h g → A.same g (A.act h x) x → A.ρ h v = v
+
 /-- An affine reflection of the torus with nonempty fixed set. -/
 def Mirror (A : Action G V Λ) (g : G) : Prop := ∃ x, A.sector g x
 

@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.Alternating.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.Data.Fin.VecNotation
@@ -36,7 +37,8 @@ age-one fixed set are conjugate involutions with connected fixed sets. We prove
 an integral scalar formula for transport from a normal line back to itself.
 The second orbifold Betti number is seven and the untwisted classes killing
 a common nonzero lattice vector form a subspace of codimension four for a
-suitable vector on each normal line.
+suitable vector on each normal line. Degree three splits into two spaces of
+dimension four. Without an age-one sector the second Betti number is at most six.
 -/
 
 @[expose] public section
@@ -93,16 +95,49 @@ def sector (g : G) (x : V) : Prop := finrank ℝ (A.normal g) = 4 ∧ A.act g x 
 is a fixed tangent vector modulo the lattice. -/
 def same (g : G) (x y : V) : Prop := ∃ l ∈ Λ, A.move g (x - y - l) = 0
 
-/-- Nonzero third orbifold cohomology over ℝ. The first alternative is an invariant
-alternating trilinear form, written in curried form. The second uses the metric to
-identify a one-form on a fixed component with a tangent vector fixed by the stabilizer
-of that component inside the centralizer. -/
-def orbThird : Prop :=
-  (∃ w : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ, w ≠ 0 ∧
-    (∀ x y z, w x y z = - w y x z) ∧ (∀ x y z, w x y z = w y z x) ∧
-    ∀ g x y z, w (A.ρ g x) (A.ρ g y) (A.ρ g z) = w x y z) ∨
-  ∃ (g : G) (x v : V), A.sector g x ∧ v ≠ 0 ∧ A.ρ g v = v ∧
-     ∀ h, Commute h g → A.same g (A.act h x) x → A.ρ h v = v
+/-- Invariant real alternating three-forms in curried notation. -/
+def cubics : Submodule ℝ (V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ) where
+  carrier := { w |
+    (∀ x y z, w x y z = -w y x z) ∧ (∀ x y z, w x y z = w y z x) ∧
+    ∀ g x y z, w (A.ρ g x) (A.ρ g y) (A.ρ g z) = w x y z }
+  zero_mem' := by simp
+  add_mem' := by
+    rintro u v ⟨hu,ku,iu⟩ ⟨hv,kv,iv⟩
+    refine ⟨?_,?_,?_⟩
+    · intro x y z
+      simp only [LinearMap.add_apply,hu x y z,hv x y z,neg_add]
+    · exact fun x y z => congrArg₂ (· + ·) (ku x y z) (kv x y z)
+    · exact fun g x y z => congrArg₂ (· + ·) (iu g x y z) (iv g x y z)
+  smul_mem' := by
+    rintro c u ⟨hu,ku,iu⟩
+    refine ⟨?_,?_,?_⟩
+    · intro x y z
+      simp only [LinearMap.smul_apply,hu x y z,smul_neg]
+    · exact fun x y z => congrArg (c * ·) (ku x y z)
+    · exact fun g x y z => congrArg (c * ·) (iu g x y z)
+
+/-- Invariant one-forms on age-one sectors, represented by metric duals.
+The value is constant on a component and fixed by the derivative of its
+stabilizer. In particular it lies in the fixed tangent space. -/
+def sectorForms : Submodule ℝ (G → V → V) where
+  carrier := { t |
+    (∀ g x, ¬ A.sector g x → t g x = 0) ∧
+    (∀ g x y, A.same g x y → t g x = t g y) ∧
+    ∀ g h x, t (h * g * h⁻¹) (A.act h x) = A.ρ h (t g x) }
+  zero_mem' := by simp
+  add_mem' := by
+    rintro a b ⟨a₁,a₂,a₃⟩ ⟨b₁,b₂,b₃⟩
+    exact ⟨fun g x h => (congrArg₂ (· + ·) (a₁ g x h) (b₁ g x h)).trans (zero_add _),
+      fun g x y h => congrArg₂ (· + ·) (a₂ g x y h) (b₂ g x y h),
+      fun g h x => (congrArg₂ (· + ·) (a₃ g h x) (b₃ g h x)).trans (map_add _ _ _).symm⟩
+  smul_mem' := by
+    rintro c a ⟨a₁,a₂,a₃⟩
+    exact ⟨fun g x h => (congrArg (c • ·) (a₁ g x h)).trans (smul_zero _),
+      fun g x y h => congrArg (c • ·) (a₂ g x y h),
+      fun g h x => (congrArg (c • ·) (a₃ g h x)).trans (map_smul _ _ _).symm⟩
+
+/-- Third orbifold cohomology over the reals. -/
+abbrev orbThird := ↥(A.cubics) × ↥(A.sectorForms)
 
 /-- The action on integral one-cycles. -/
 def onLattice (g : G) (v : Λ) : Λ := ⟨A.ρ g v, A.integral g v v.property⟩
@@ -144,17 +179,32 @@ def vanishing (v : Λ) : Submodule ℚ A.orbSecond where
 
 end Action
 
-/-- Reflection rigidity, scalar transport and the exact dimensions in degree two. -/
-def Claim.lowDegrees : Prop :=
+/-- Low-degree rigidity for finite flat hyperkähler quotients. -/
+def Rigidity : Prop :=
   ∀ {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [Group G] [Finite G] {Λ : Submodule ℤ V} [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (A : Action G V Λ), A.orbThird →
-    ∀ (g : G) (x : V), A.sector g x →
-      (g * g = 1 ∧ (∀ y, A.sector g y → A.same g y x) ∧
-       ∀ h y, A.sector h y → ∃ a, a * g * a⁻¹ = h) ∧
-      (∀ k : G, ∃ m : ℤ, -2 ≤ m ∧ m ≤ 2 ∧ ∀ u ∈ A.normal g, A.move g (A.ρ k u) = m • u) ∧
-      FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond = 7 ∧
-      ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
-        finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4
+    (A : Action G V Λ), Nontrivial A.orbThird →
+      FiniteDimensional ℚ A.orbSecond ∧
+      ((∀ g x, ¬ A.sector g x) → finrank ℚ A.orbSecond ≤ 6) ∧
+      ∀ (g : G) (x : V), A.sector g x →
+        (g * g = 1 ∧ (∀ y, A.sector g y → A.same g y x) ∧
+         ∀ h y, A.sector h y → ∃ a, a * g * a⁻¹ = h) ∧
+        (∀ k : G, ∃ m : ℤ, -2 ≤ m ∧ m ≤ 2 ∧ ∀ u ∈ A.normal g, A.move g (A.ρ k u) = m • u) ∧
+        finrank ℚ A.orbSecond = 7 ∧
+        Module.Finite ℝ A.orbThird ∧ finrank ℝ A.orbThird = 8 ∧
+        finrank ℝ A.cubics = 4 ∧ finrank ℝ A.sectorForms = 4 ∧
+        ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
+          finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4
+
+/-- The reflective case already occurs in complex dimension four. -/
+def Attained : Prop :=
+  ∃ (V : Type) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V)
+    (_ : FiniteDimensional ℝ V) (Λ : Submodule ℤ V) (_ : DiscreteTopology Λ)
+    (_ : IsZLattice ℝ Λ) (A : Action (Equiv.Perm (Fin 3)) V Λ),
+    finrank ℝ V = 8 ∧ (∃ g x, A.sector g x) ∧
+      finrank ℚ A.orbSecond = 7 ∧ finrank ℝ A.orbThird = 8
+
+/-- The low-degree theorem, including attainment. -/
+def Claim.lowDegrees : Prop := Rigidity ∧ Attained
 
 end TruthMines.Results.SymplecticTorus

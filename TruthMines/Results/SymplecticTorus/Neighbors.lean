@@ -70,7 +70,7 @@ lemma FixedVector.across (hv : A.FixedVector g v) (hg : A.Scale g 4) (h : G) :
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
-lemma FixedVector.return_move (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.return_move (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Adjacent g h) (q : A.Adjacent g k) (he : ¬ A.Adjacent k (g*h*g⁻¹)) :
     A.move k (A.move h v) = A.move k v := by
   have e : A.move (h*k*h⁻¹) v = 0 := by
@@ -82,7 +82,7 @@ lemma FixedVector.return_move (hv : A.FixedVector g v) (ht : A.orbThird)
 /-- Compare arbitrary neighbors by replacing one with its image across
 the base line. If neither triangle were equilateral, the two return maps
 would force adjacency already. -/
-lemma FixedVector.sign (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.sign (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Adjacent g h) (q : A.Adjacent g k) (hn : A.move h v ≠ 0) :
     A.move g (A.move k v) = A.move g (A.move h v) ∨
     A.move g (A.move k v) = -A.move g (A.move h v) := by
@@ -96,7 +96,7 @@ lemma FixedVector.sign (hv : A.FixedVector g v) (ht : A.orbThird)
   have hm' := hv.return_move ht q p he
   exact hv.triangle p q (p.dst.adjacent_of_fixed q.dst (A.move_mem _ _) hn (by rw [hm,hm']))
 
-lemma FixedVector.length (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.length (hv : A.FixedVector g v) (ht : A.hasThird)
     (hh : A.Mirror h) (hk : A.Mirror k) (hn : A.move h v ≠ 0) (hn' : A.move k v ≠ 0) :
     ⟪A.move k v,A.move k v⟫ = ⟪A.move h v,A.move h v⟫ := by
   have p := hv.adjacent ht hh hn

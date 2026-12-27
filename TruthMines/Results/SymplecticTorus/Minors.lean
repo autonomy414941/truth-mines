@@ -52,7 +52,7 @@ end
 
 variable [Finite G] [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
-lemma coordinates_surjective (ht : A.orbThird) (hx : A.sector g x)
+lemma coordinates_surjective (ht : A.hasThird) (hx : A.sector g x)
     (b : Basis (Fin 4) ℤ (A.slice g)) :
     Function.Surjective (A.coordinates g x (A.framePoints g b)) := by
   classical
@@ -71,7 +71,7 @@ lemma coordinates_surjective (ht : A.orbThird) (hx : A.sector g x)
   funext i
   fin_cases i <;> simp [fromEntries, smul_apply, minor_apply]
 
-lemma leading_surjective (ht : A.orbThird) (hx : A.sector g x)
+lemma leading_surjective (ht : A.hasThird) (hx : A.sector g x)
     (b : Basis (Fin 4) ℤ (A.slice g)) :
     Function.Surjective (A.leading g x (A.framePoints g b)) := by
   intro c
@@ -84,7 +84,7 @@ lemma leading_surjective (ht : A.orbThird) (hx : A.sector g x)
   · exact congrFun h 2
   · exact congrFun h 3
 
-lemma exact_dimensions (ht : A.orbThird) (hx : A.sector g x) :
+lemma exact_dimensions (ht : A.hasThird) (hx : A.sector g x) :
     FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond = 7 ∧
     ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
       finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4 := by

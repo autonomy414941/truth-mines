@@ -34,7 +34,7 @@ variable [DiscreteTopology Λ] [IsZLattice ℝ Λ]
 
 /-- An inactive line meeting the base line at a nonzero, non-right angle
 would have to be orthogonal to every active displacement. -/
-lemma FixedVector.inactive (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.inactive (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Overlap g k a) (hk : A.Mirror k) (he : A.move k v = 0)
     (hh : A.Mirror h) (hn : A.move h v ≠ 0) : A.move k (A.move h v) = 0 := by
   have q := hv.adjacent ht hh hn
@@ -70,7 +70,7 @@ lemma FixedVector.inactive (hv : A.FixedVector g v) (ht : A.orbThird)
     rw [e',real_inner_smul_left,real_inner_smul_right,q.symm.norm (A.move_mem h v)] at hnorm
     linarith [mul_lt_mul_of_pos_right p.lt pos]
 
-lemma FixedVector.meeting (hv : A.FixedVector g v) (ht : A.orbThird)
+lemma FixedVector.meeting (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Overlap g k a) (hk : A.Mirror k) : A.Adjacent g k := by
   apply hv.adjacent ht hk
   intro he
