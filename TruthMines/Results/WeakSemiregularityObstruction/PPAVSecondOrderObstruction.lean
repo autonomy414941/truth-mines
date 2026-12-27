@@ -11715,7 +11715,7 @@ end GlobalNormalResidueComparison
 
 section LocalDirectionalSeries
 
-variable {E I:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E I J:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Fintype I]
 
 private def d5Directional (v:E) (f:E→ℂ) (x:E) : ℂ := fderiv ℝ f x v
@@ -11727,14 +11727,14 @@ private def d5IterDirectional (b:I→E) : List I→(E→ℂ)→E→ℂ
 /-- Local compact-uniform summability of each successive derivative in
 the fixed finite spanning basis. This hypothesis is furnished below
 by the actual Fourier decay and parameter estimates. -/
-private def d5DirectionalSeriesOK (b:I→E) (S:Set E) (F:ℤ→E→ℂ) : Prop :=
+private def d5DirectionalSeriesOK (b:I→E) (S:Set E) (F:J→E→ℂ) : Prop :=
   (∀ k,ContDiffOn ℝ ∞ (F k) S) ∧
   ∀ l:List I,∀ K:Set E,IsCompact K→K⊆S→
-    ∃ C:ℤ→ℝ,Summable C ∧ ∀ k,∀ x∈K,‖d5IterDirectional b l (F k) x‖≤C k
+    ∃ C:J→ℝ,Summable C ∧ ∀ k,∀ x∈K,‖d5IterDirectional b l (F k) x‖≤C k
 
 omit [FiniteDimensional ℝ E] [Fintype I] in
 private theorem d5DirectionalSeries_derivative (b:I→E) {S:Set E} (hS:IsOpen S)
-    {F:ℤ→E→ℂ} (hF:d5DirectionalSeriesOK b S F) (i:I) :
+    {F:J→E→ℂ} (hF:d5DirectionalSeriesOK b S F) (i:I) :
     d5DirectionalSeriesOK b S (fun k=>d5Directional (b i) (F k)) := by
   refine ⟨fun k x hx=>?_,fun l K hK hKS=>hF.2 (i::l) K hK hKS⟩
   have hD : ContDiffOn ℝ ∞ (fderiv ℝ (F k)) S := (hF.1 k).fderiv_of_isOpen hS (by simp)
@@ -11755,7 +11755,7 @@ private theorem d5BasisDerivative_rep (b:Module.Basis I ℝ E) (D:E→L[ℝ]ℂ)
     _ = _ := by simp only [map_sum,map_smul,Complex.real_smul,d5BasisCoordCLM,LinearMap.coe_toContinuousLinearMap']
 
 private theorem d5DirectionalSeries_rawFDeriv (b:Module.Basis I ℝ E)
-    {S:Set E} (hS:IsOpen S) {F:ℤ→E→ℂ} (hF:d5DirectionalSeriesOK b S F)
+    {S:Set E} (hS:IsOpen S) {F:J→E→ℂ} (hF:d5DirectionalSeriesOK b S F)
     {x:E} (hx:x∈S) :
     Summable (fun k=>fderiv ℝ (F k) x) ∧
       HasFDerivAt (fun y=>∑' k,F k y) (∑' k,fderiv ℝ (F k) x) x := by
@@ -11771,9 +11771,9 @@ private theorem d5DirectionalSeries_rawFDeriv (b:Module.Basis I ℝ E)
   obtain ⟨u0,hu0,h0⟩:=hF.2 [] K hK hKS
   have hchoose (i:I) := hF.2 [i] K hK hKS
   choose u hu h using hchoose
-  let M (k:ℤ):ℝ:=∑ i:I,‖d5BasisCoordCLM b i‖*u i k
+  let M (k:J):ℝ:=∑ i:I,‖d5BasisCoordCLM b i‖*u i k
   have hM:Summable M:=summable_sum (s:=Finset.univ) (fun i _=>(hu i).mul_left _)
-  have hB (k:ℤ) (y:E) (hy:y∈U) :
+  have hB (k:J) (y:E) (hy:y∈U) :
       ‖fderiv ℝ (F k) y‖≤M k := by
     rw [d5BasisDerivative_rep b (fderiv ℝ (F k) y)]
     apply (norm_sum_le _ _).trans
@@ -11781,7 +11781,7 @@ private theorem d5DirectionalSeries_rawFDeriv (b:Module.Basis I ℝ E)
     intro i hi
     rw [ContinuousLinearMap.norm_smulRight_apply]
     exact mul_le_mul_of_nonneg_left (h i k y (hUK hy)) (norm_nonneg _)
-  have hDf (k:ℤ) (y:E) (hy:y∈U) :
+  have hDf (k:J) (y:E) (hy:y∈U) :
       HasFDerivAt (F k) (fderiv ℝ (F k) y) y :=
     (((hF.1 k).contDiffAt (hS.mem_nhds (hKS (hUK hy)))).differentiableAt (by simp)).hasFDerivAt
   have hsum0 : Summable (fun k=>F k x) := .of_norm_bounded hu0 (fun k=>h0 k x (hUK hUx))
@@ -11791,7 +11791,7 @@ private theorem d5DirectionalSeries_rawFDeriv (b:Module.Basis I ℝ E)
   exact ⟨hDsum,hD⟩
 
 private theorem d5DirectionalSeries_hasFDerivAt (b:Module.Basis I ℝ E)
-    {S:Set E} (hS:IsOpen S) {F:ℤ→E→ℂ} (hF:d5DirectionalSeriesOK b S F)
+    {S:Set E} (hS:IsOpen S) {F:J→E→ℂ} (hF:d5DirectionalSeriesOK b S F)
     {x:E} (hx:x∈S) :
     HasFDerivAt (fun y=>∑' k,F k y)
       (∑ i:I,(d5BasisCoordCLM b i).smulRight (∑' k,d5Directional (b i) (F k) x)) x := by
@@ -11807,7 +11807,7 @@ private theorem d5DirectionalSeries_hasFDerivAt (b:Module.Basis I ℝ E)
 series, obtained recursively from its true finite basis differential.
 No finite Fourier truncation is made. -/
 private theorem d5DirectionalSeries_smooth (b:Module.Basis I ℝ E)
-    {S:Set E} (hS:IsOpen S) {F:ℤ→E→ℂ} (hF:d5DirectionalSeriesOK b S F) :
+    {S:Set E} (hS:IsOpen S) {F:J→E→ℂ} (hF:d5DirectionalSeriesOK b S F) :
     ContDiffOn ℝ ∞ (fun x=>∑' k,F k x) S := by
   apply contDiffOn_infty.mpr
   intro n
@@ -13670,6 +13670,7 @@ open MeasureTheory intervalIntegral
 variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
   [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
 
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
 private theorem d5FlatTerm_summable {U:Set P} (hU:IsOpen U)
     {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ)
     {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
@@ -13688,6 +13689,7 @@ private theorem d5VertIter_zero (m:ℕ) : d5VertIter m (0:P×ℝ→ℂ)=0 := by
     funext x
     simp [d5Directional]
 
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
 private theorem d5FlatTerm_dirX {U:Set P} (hU:IsOpen U)
     {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ)
     {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
@@ -13701,6 +13703,7 @@ private theorem d5FlatTerm_dirX {U:Set P} (hU:IsOpen U)
   simp only [Complex.ofReal_one,one_mul,Complex.ofReal_zero,zero_mul,add_zero]
   simp [d5FlatTerm,d5VertIter_zero]
 
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
 private theorem d5FlatTerm_dirY {U:Set P} (hU:IsOpen U)
     {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) (a b:ℕ) (k:ℤ)
     {q:P×(ℝ×ℝ)} (hq:q.1∈U) :
@@ -13771,6 +13774,7 @@ private theorem d5FlatSynth_automorphy {U:Set P} {g:ℤ→P×ℝ→ℂ}
     intro k
     simp only [d5FlatTerm,pow_zero,one_mul,d5VertIter,hper k p hp y]
 
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
 private theorem d5FlatSynth_coeff {U:Set P} (hU:IsOpen U)
     {g:ℤ→P×ℝ→ℂ} (hg:d5IndexedSchwartzClass U g) {p:P} (hp:p∈U)
     (n:ℤ) (y:ℝ) :
@@ -13908,6 +13912,1102 @@ private theorem d5FlatAxisSolve_exact {U:Set P} (hU:IsOpen U) {b:P→ℂ}
     exact d5FlatModeSolution_meanZero hU hb hbre hbim hF hFper hp
 
 end FlatAxisContraction
+
+section SpectatorFourierGeneral
+
+open MeasureTheory intervalIntegral
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private def d5Dirs : List E→(E→ℂ)→E→ℂ:=d5IterDirectional id
+
+private def d5ModeRapid {J:Type} (W:J→ℝ) (S:Set E) (F:J→E→ℂ) : Prop :=
+  (∀ j,ContDiffOn ℝ ∞ (F j) S) ∧
+  ∀ l:List E,∀ K:Set E,IsCompact K→K⊆S→∀ n:ℕ,∃ C:ℝ,0≤C ∧
+    ∀ j,∀ x∈K,(W j)^n*‖d5Dirs l (F j) x‖≤C
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ModeRapid_dir {J:Type} {W:J→ℝ} {S:Set E} (hS:IsOpen S)
+    {F:J→E→ℂ} (hF:d5ModeRapid W S F) (v:E) :
+    d5ModeRapid W S (fun j=>d5Directional v (F j)) := by
+  exact ⟨fun j=>d5Directional_contDiffOn hS (hF.1 j) v,
+    fun l K hK hKS n=>hF.2 (v::l) K hK hKS n⟩
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ModeRapid_unit {S:Set E} (hS:IsOpen S) {f:E→ℂ}
+    (hf:ContDiffOn ℝ ∞ f S) : d5ModeRapid (fun _:Unit=>1) S (fun _=>f) := by
+  refine ⟨fun _=>hf,fun l K hK hKS n=>?_⟩
+  have hc:=d5IterDirectional_contDiffOn id hS hf l
+  obtain ⟨C,hC⟩:=(hK.image_of_continuousOn (hc.continuousOn.mono hKS)).isBounded.exists_norm_le
+  refine ⟨max C 0,le_max_right _ _,fun _ x hx=>?_⟩
+  simp only [one_pow,one_mul]
+  exact (hC _ ⟨x,hx,rfl⟩).trans (le_max_left _ _)
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Dirs_append (l l':List E) (f:E→ℂ) :
+    d5Dirs (l++l') f=d5Dirs l' (d5Dirs l f) := by
+  induction l generalizing f with
+  | nil=>rfl
+  | cons v l ih=>exact ih (d5Directional v f)
+
+private theorem d5Integral_dirs_one {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ))) (v:E) {x:E} (hx:x∈S) :
+    d5Directional v (fun z=>∫ t in (0:ℝ)..1,f (z,t)) x=
+      ∫ t in (0:ℝ)..1,d5Directional (v,0) f (x,t) := by
+  let D:=d5PartialIntegralDeriv f
+  have hD:=d5PartialIntegralDeriv_smooth hS isOpen_univ hf
+  have hc : ContinuousOn (fun t:ℝ=>D (x,t)) (Set.Icc (0:ℝ) 1):=
+    hD.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun t ht=>⟨hx,Set.mem_univ _⟩)
+  have hi:=hc.intervalIntegrable_of_Icc zero_le_one (μ:=volume)
+  have h:= (d5CompactParameter_hasFDerivAt (a:=0) (b:=1) zero_le_one hS isOpen_univ
+    (Set.subset_univ _) hf hx).fderiv
+  unfold d5Directional
+  rw [h]
+  have he:=((ContinuousLinearMap.apply ℝ ℂ v).intervalIntegral_comp_comm hi).symm
+  change (∫ t in (0:ℝ)..1,D (x,t)) v=∫ t in (0:ℝ)..1,D (x,t) v at he
+  rw [he]
+  rfl
+
+private def d5ParamFourierCoeff (f:E×ℝ→ℂ) (k:ℤ) (p:E) : ℂ :=
+  ∫ t in (0:ℝ)..1,d5AxisPhase k t*f (p,t)
+
+private theorem d5ParamFourierCoeff_smooth {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ))) (k:ℤ) :
+    ContDiffOn ℝ ∞ (d5ParamFourierCoeff f k) S := by
+  have hphase:ContDiff ℝ ∞ (d5AxisPhase k):=by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  exact d5CompactParameter_smooth (a:=0) (b:=1) (f:=fun q=>d5AxisPhase k q.2*f q)
+    zero_le_one hS isOpen_univ (Set.subset_univ _)
+      (((hphase.comp contDiff_snd).contDiffOn).mul hf)
+
+private theorem d5ParamFourierCoeff_dir {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ))) (k:ℤ) (v:E) :
+    Set.EqOn (d5Directional v (d5ParamFourierCoeff f k))
+      (d5ParamFourierCoeff (d5Directional (v,0) f) k) S := by
+  intro p hp
+  have hphase:ContDiff ℝ ∞ (d5AxisPhase k):=by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  let A:=fun q:E×ℝ=>d5AxisPhase k q.2*f q
+  have hA:ContDiffOn ℝ ∞ A (S×ˢ(Set.univ:Set ℝ)):=
+    ((hphase.comp contDiff_snd).contDiffOn).mul hf
+  have he := d5Integral_dirs_one hS hA v hp
+  change d5Directional v (d5ParamFourierCoeff f k) p=_ at he
+  rw [he]
+  unfold d5ParamFourierCoeff
+  apply intervalIntegral.integral_congr
+  intro t ht
+  let q:E×ℝ:=(p,t)
+  have hq:q∈S×ˢ(Set.univ:Set ℝ):=⟨hp,Set.mem_univ _⟩
+  have hF:=((hf.contDiffAt ((hS.prod isOpen_univ).mem_nhds hq)).differentiableAt (by simp)).hasFDerivAt
+  have hP:HasFDerivAt (fun q:E×ℝ=>d5AxisPhase k q.2)
+      ((ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(k:ℂ)*d5AxisPhase k t)).comp
+          (ContinuousLinearMap.snd ℝ E ℝ)) q :=
+    by
+      have hh:HasFDerivAt (d5AxisPhase k) (ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*(k:ℂ)*d5AxisPhase k t)) q.2:=(d5AxisPhase_deriv k t).hasFDerivAt
+      exact hh.comp q (ContinuousLinearMap.snd ℝ E ℝ).hasFDerivAt
+  have h := congrArg (fun L:(E×ℝ)→L[ℝ]ℂ=>L (v,0)) (hP.mul hF).fderiv
+  change d5Directional (v,0) A q = _ at h
+  change d5Directional (v,0) A q=d5AxisPhase k t*d5Directional (v,0) f q
+  rw [h]
+  simp only [d5Directional,_root_.add_apply,_root_.smul_apply,smul_eq_mul,ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.coe_snd',ContinuousLinearMap.toSpanSingleton_apply,
+    zero_smul,mul_zero,add_zero]
+  rfl
+
+private theorem d5ParamFourierCoeff_dirs {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ))) (k:ℤ) (l:List E) :
+    Set.EqOn (d5Dirs l (d5ParamFourierCoeff f k))
+      (d5ParamFourierCoeff (d5Dirs (l.map fun v=>(v,(0:ℝ))) f) k) S := by
+  induction l generalizing f with
+  | nil=>exact fun x hx=>rfl
+  | cons v l ih=>
+    change Set.EqOn (d5Dirs l (d5Directional v (d5ParamFourierCoeff f k)))
+      (d5ParamFourierCoeff (d5Dirs (l.map fun v=>(v,(0:ℝ))) (d5Directional (v,0) f)) k) S
+    exact (d5IterDirectional_congr id hS l (d5ParamFourierCoeff_dir hS hf k v)).trans
+      (ih (d5Directional_contDiffOn (hS.prod isOpen_univ) hf (v,0)))
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Directional_periodic {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ)))
+    (hper:∀ p∈S,∀ t:ℝ,f (p,t+1)=f (p,t)) (v:E×ℝ) :
+    ∀ p∈S,∀ t:ℝ,d5Directional v f (p,t+1)=d5Directional v f (p,t) := by
+  intro p hp t
+  let q:E×ℝ:=(p,t)
+  have hq:q∈S×ˢ(Set.univ:Set ℝ):=⟨hp,Set.mem_univ _⟩
+  have hq':(p,t+1)∈S×ˢ(Set.univ:Set ℝ):=⟨hp,Set.mem_univ _⟩
+  have h1:=((hf.contDiffAt ((hS.prod isOpen_univ).mem_nhds hq')).differentiableAt (by simp)).hasFDerivAt
+  have h2:=((hf.contDiffAt ((hS.prod isOpen_univ).mem_nhds hq)).differentiableAt (by simp)).hasFDerivAt
+  have htrans:HasFDerivAt (fun z:E×ℝ=>z+((0:E),1)) (ContinuousLinearMap.id ℝ (E×ℝ)) q:=
+    (ContinuousLinearMap.id ℝ (E×ℝ)).hasFDerivAt.add_const _
+  have hqeq:q+((0:E),1)=(p,t+1):=by simp [q]
+  have h1a:HasFDerivAt f (fderiv ℝ f (p,t+1)) (q+((0:E),1)):=hqeq.symm ▸ h1
+  have h1':HasFDerivAt (fun z:E×ℝ=>f (z+((0:E),1))) (fderiv ℝ f (p,t+1)) q:=by
+    simpa only [ContinuousLinearMap.comp_id,Function.comp_def] using h1a.comp q htrans
+  have he:(fun z:E×ℝ=>f (z+((0:E),1)))=ᶠ[𝓝 q]f:=
+    Filter.mem_of_superset ((hS.prod isOpen_univ).mem_nhds hq)
+      (fun z hz=>by
+        change f (z+((0:E),1))=f z
+        rw [show z+((0:E),1)=(z.1,z.2+1) by ext <;> simp]
+        exact hper z.1 hz.1 z.2)
+  have h0:=h1'.congr_of_eventuallyEq he.symm
+  exact congrArg (fun L:(E×ℝ)→L[ℝ]ℂ=>L v) (h0.unique h2)
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Dirs_periodic {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ)))
+    (hper:∀ p∈S,∀ t:ℝ,f (p,t+1)=f (p,t)) (l:List (E×ℝ)) :
+    ∀ p∈S,∀ t:ℝ,d5Dirs l f (p,t+1)=d5Dirs l f (p,t) := by
+  induction l generalizing f with
+  | nil=>exact hper
+  | cons v l ih=>
+    exact ih (d5Directional_contDiffOn (hS.prod isOpen_univ) hf v)
+      (d5Directional_periodic hS hf hper v)
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ParamFourierCoeff_verticalDeriv {S:Set E} (hS:IsOpen S)
+    {f:E×ℝ→ℂ} (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ)))
+    (hper:∀ p∈S,∀ t:ℝ,f (p,t+1)=f (p,t)) (k:ℤ) {p:E} (hp:p∈S) :
+    d5ParamFourierCoeff (d5Directional (0,1) f) k p=
+      (2*(Real.pi:ℂ)*Complex.I*(k:ℂ))*d5ParamFourierCoeff f k p := by
+  let c:ℂ:= -2*(Real.pi:ℂ)*Complex.I*(k:ℂ)
+  have hphase:Continuous (d5AxisPhase k):=
+    continuous_iff_continuousAt.mpr fun t=>(d5AxisPhase_deriv k t).continuousAt
+  have hF : ContDiff ℝ ∞ (fun t:ℝ=>f (p,t)):=by
+    rw [←contDiffOn_univ]
+    exact hf.comp (contDiff_const.prodMk contDiff_id).contDiffOn
+      (fun t ht=>⟨hp,ht⟩)
+  have hF' (t:ℝ) : HasDerivAt (fun t:ℝ=>f (p,t)) (d5Directional (0,1) f (p,t)) t:=by
+    have hq:(p,t)∈S×ˢ(Set.univ:Set ℝ):=⟨hp,Set.mem_univ _⟩
+    exact (((hf.contDiffAt ((hS.prod isOpen_univ).mem_nhds hq)).differentiableAt (by simp)).hasFDerivAt.comp
+      t (hasFDerivAt_prodMk_right p t)).hasDerivAt
+  have hc:Continuous (fun t:ℝ=>d5Directional (0,1) f (p,t)):=by
+    rw [←continuousOn_univ]
+    exact ((d5Directional_contDiffOn (hS.prod isOpen_univ) hf (0,1)).continuousOn.comp
+      (continuous_const.prodMk continuous_id).continuousOn (fun t ht=>⟨hp,ht⟩))
+  have hIBP:=intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+    (a:=0) (b:=1) hphase.continuousOn hF.continuous.continuousOn
+    (fun t _=>d5AxisPhase_deriv k t) (fun t _=>hF' t)
+    ((continuous_const.mul hphase).continuousOn.intervalIntegrable) (hc.continuousOn.intervalIntegrable)
+  have hh:f (p,1)=f (p,0):=by simpa using hper p hp 0
+  rw [d5AxisPhase_one,d5AxisPhase_zero,one_mul,one_mul,hh,sub_self,zero_sub] at hIBP
+  change d5ParamFourierCoeff (d5Directional (0,1) f) k p =
+    -(∫ t in (0:ℝ)..1,(c*d5AxisPhase k t)*f (p,t)) at hIBP
+  rw [hIBP]
+  simp_rw [mul_assoc]
+  rw [intervalIntegral.integral_const_mul,d5ParamFourierCoeff]
+  simp [c,neg_mul]
+  ring
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ParamFourierCoeff_verticalDerivN {S:Set E} (hS:IsOpen S) {f:E×ℝ→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set ℝ)))
+    (hper:∀ p∈S,∀ t:ℝ,f (p,t+1)=f (p,t)) (k:ℤ) {p:E} (hp:p∈S) (m:ℕ) :
+    d5ParamFourierCoeff (d5Dirs (List.replicate m (0,1)) f) k p=
+      (2*(Real.pi:ℂ)*Complex.I*(k:ℂ))^m*d5ParamFourierCoeff f k p := by
+  induction m generalizing f with
+  | zero=>simp [d5Dirs,d5IterDirectional]
+  | succ m ih=>
+    change d5ParamFourierCoeff (d5Dirs (List.replicate m (0,1)) (d5Directional (0,1) f)) k p=_
+    rw [ih (d5Directional_contDiffOn (hS.prod isOpen_univ) hf (0,1))
+      (d5Directional_periodic hS hf hper (0,1)),
+      d5ParamFourierCoeff_verticalDeriv hS hf hper k hp,pow_succ]
+    ring
+
+end SpectatorFourierGeneral
+
+section SpectatorFourierRapid
+
+open MeasureTheory intervalIntegral
+
+variable {E J:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+private theorem d5WeightedCoeff_bound (W:J→ℝ) (hW:∀ j,0<W j)
+    {F:J→E×ℝ→ℂ} {K:Set E} {C:ℝ} (n:ℕ)
+    (h:∀ j,∀ p∈K,∀ t∈Set.Icc (0:ℝ) 1,(W j)^n*‖F j (p,t)‖≤C) :
+    ∀ j,∀ p∈K,∀ k:ℤ,(W j)^n*‖d5ParamFourierCoeff (F j) k p‖≤C := by
+  intro j p hp k
+  have hw:0<(W j)^n:=pow_pos (hW j) _
+  have hbound (t:ℝ) (ht:t∈uIoc 0 1):‖d5AxisPhase k t*F j (p,t)‖≤C/(W j)^n:=by
+    rw [uIoc_of_le zero_le_one] at ht
+    rw [norm_mul,d5AxisPhase_norm,one_mul]
+    exact (le_div_iff₀ hw).mpr (by simpa only [mul_comm] using h j p hp t ⟨ht.1.le,ht.2⟩)
+  have hh:‖d5ParamFourierCoeff (F j) k p‖≤C/(W j)^n:=by
+    unfold d5ParamFourierCoeff
+    simpa using intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  simpa only [mul_comm] using (le_div_iff₀ hw).mp hh
+
+private theorem d5ModeRapid_fourier {W:J→ℝ} (hW:∀ j,0<W j)
+    {S:Set E} (hS:IsOpen S) {F:J→E×ℝ→ℂ}
+    (hF:d5ModeRapid W (S×ˢ(Set.univ:Set ℝ)) F)
+    (hper:∀ j,∀ p∈S,∀ t:ℝ,F j (p,t+1)=F j (p,t)) :
+    d5ModeRapid (fun j:J×ℤ=>W j.1*(1+|(j.2:ℝ)|)) S
+      (fun j=>d5ParamFourierCoeff (F j.1) j.2) := by
+  refine ⟨fun j=>d5ParamFourierCoeff_smooth hS (hF.1 j.1) j.2,?_⟩
+  intro l K hK hKS n
+  let R:=K×ˢSet.Icc (0:ℝ) 1
+  have hR:IsCompact R:=hK.prod isCompact_Icc
+  have hRS:R⊆S×ˢ(Set.univ:Set ℝ):=fun q hq=>⟨hKS hq.1,Set.mem_univ _⟩
+  let L:=l.map (fun v:E=>(v,(0:ℝ)))
+  let G:=fun j=>d5Dirs L (F j)
+  have hg (j:J):ContDiffOn ℝ ∞ (G j) (S×ˢ(Set.univ:Set ℝ)):=
+    d5IterDirectional_contDiffOn id (hS.prod isOpen_univ) (hF.1 j) L
+  have hgper (j:J):∀ p∈S,∀ t:ℝ,G j (p,t+1)=G j (p,t):=
+    d5Dirs_periodic hS (hF.1 j) (hper j) L
+  obtain ⟨C,hC,h⟩:=hF.2 L R hR hRS n
+  obtain ⟨D,hD,h'⟩:=hF.2 (L++List.replicate n (0,1)) R hR hRS n
+  have h0:=d5WeightedCoeff_bound W hW n (fun j p hp t ht=>h j (p,t) ⟨hp,ht⟩)
+  have h1 := d5WeightedCoeff_bound W hW n (F:=fun j=>d5Dirs (List.replicate n (0,1)) (G j))
+    (K:=K) (C:=D) (fun j p hp t ht=>by
+      have h'' := h' j (p,t) ⟨hp,ht⟩
+      rw [d5Dirs_append] at h''
+      exact h'')
+  refine ⟨(2:ℝ)^n*(C+D),by positivity,fun jk p hp=>?_⟩
+  rcases jk with ⟨j,k⟩
+  change (W j*(1+|(k:ℝ)|))^n*‖d5Dirs l (d5ParamFourierCoeff (F j) k) p‖≤_
+  rw [d5ParamFourierCoeff_dirs hS (hF.1 j) k l (hKS hp)]
+  change (W j*(1+|(k:ℝ)|))^n*‖d5ParamFourierCoeff (G j) k p‖≤_
+  by_cases hk:k=0
+  · subst k
+    simp only [Int.cast_zero,abs_zero,add_zero,mul_one]
+    calc
+      _≤C:=h0 j p hp 0
+      _≤_:=by have h2:(1:ℝ)≤2^n:=one_le_pow₀ (by norm_num); nlinarith
+  · have hnorm : ‖2*(Real.pi:ℂ)*Complex.I*(k:ℂ)‖=2*Real.pi*|(k:ℝ)|:=by
+      simp [Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos]
+    have hk1:1≤|(k:ℝ)|:=by
+      by_cases h:k≥0
+      · rw [abs_of_nonneg (by exact_mod_cast h)]
+        exact_mod_cast (show 1≤k by omega)
+      · rw [abs_of_nonpos (by exact_mod_cast (show k≤0 by omega))]
+        exact_mod_cast (show 1≤-k by omega)
+    have hf:(1+|(k:ℝ)|)^n≤(2:ℝ)^n*(2*Real.pi*|(k:ℝ)|)^n:=by
+      rw [←mul_pow]
+      apply pow_le_pow_left₀ (by positivity)
+      nlinarith [mul_nonneg (show 0≤Real.pi-1 by linarith [Real.one_le_pi_div_two]) (abs_nonneg (k:ℝ))]
+    have hh:=h1 j p hp k
+    rw [d5ParamFourierCoeff_verticalDerivN hS (hg j) (hgper j) k (hKS hp),
+      norm_mul,norm_pow,hnorm] at hh
+    calc
+      _= (1+|(k:ℝ)|)^n*((W j)^n*‖d5ParamFourierCoeff (G j) k p‖):=by rw [mul_pow]; ring
+      _≤ ((2:ℝ)^n*(2*Real.pi*|(k:ℝ)|)^n)*((W j)^n*‖d5ParamFourierCoeff (G j) k p‖):=
+        mul_le_mul_of_nonneg_right hf (mul_nonneg (pow_nonneg (hW j).le _) (norm_nonneg _))
+      _=(2:ℝ)^n*((W j)^n*((2*Real.pi*|(k:ℝ)|)^n*‖d5ParamFourierCoeff (G j) k p‖)):=by ring
+      _≤ (2:ℝ)^n*D :=mul_le_mul_of_nonneg_left hh (by positivity)
+      _≤_ :=by gcongr; linarith
+
+end SpectatorFourierRapid
+
+section SpectatorModeProduct
+
+variable {E J:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private def d5ModeModerate (W:J→ℝ) (S:Set E) (F:J→E→ℂ) : Prop :=
+  (∀ j,ContDiffOn ℝ ∞ (F j) S) ∧
+  ∀ l:List E,∀ K:Set E,IsCompact K→K⊆S→∃ (C:ℝ) (n:ℕ),0≤C ∧
+    ∀ j,∀ x∈K,‖d5Dirs l (F j) x‖≤C*(W j)^n
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ModeModerate_dir {W:J→ℝ} {S:Set E} (hS:IsOpen S)
+    {F:J→E→ℂ} (hF:d5ModeModerate W S F) (v:E) :
+    d5ModeModerate W S (fun j=>d5Directional v (F j)) :=
+  ⟨fun j=>d5Directional_contDiffOn hS (hF.1 j) v,
+    fun l K hK hKS=>hF.2 (v::l) K hK hKS⟩
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Directional_mul {S:Set E} (hS:IsOpen S) {f g:E→ℂ}
+    (hf:ContDiffOn ℝ ∞ f S) (hg:ContDiffOn ℝ ∞ g S) (v:E) :
+    Set.EqOn (d5Directional v (fun x=>f x*g x))
+      (fun x=>d5Directional v f x*g x+f x*d5Directional v g x) S := by
+  intro x hx
+  unfold d5Directional
+  rw [fderiv_fun_mul ((hf.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))
+    ((hg.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))]
+  simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul]
+  ring
+
+omit [FiniteDimensional ℝ E] in
+/-- Product of a rapid family and a family of at most polynomial
+growth, with every derivative included. -/
+private theorem d5ModeRapid_mulModerate {W:J→ℝ} (hW:∀ j,0≤W j)
+    {S:Set E} (hS:IsOpen S) {F G:J→E→ℂ}
+    (hF:d5ModeRapid W S F) (hG:d5ModeModerate W S G) :
+    d5ModeRapid W S (fun j x=>F j x*G j x) := by
+  refine ⟨fun j=>(hF.1 j).mul (hG.1 j),?_⟩
+  intro l
+  induction l generalizing F G with
+  | nil=>
+    intro K hK hKS n
+    obtain ⟨C,m,hC,h⟩:=hG.2 [] K hK hKS
+    obtain ⟨D,hD,h'⟩:=hF.2 [] K hK hKS (n+m)
+    refine ⟨C*D,mul_nonneg hC hD,fun j x hx=>?_⟩
+    change (W j)^n*‖F j x*G j x‖≤C*D
+    rw [norm_mul]
+    calc
+      _≤(W j)^n*(‖F j x‖*(C*(W j)^m)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h j x hx) (norm_nonneg _))
+          (pow_nonneg (hW _) _)
+      _=C*((W j)^(n+m)*‖F j x‖):=by rw [pow_add]; ring
+      _≤_:=mul_le_mul_of_nonneg_left (h' j x hx) hC
+  | cons v l ih=>
+    intro K hK hKS n
+    have hFd:=d5ModeRapid_dir hS hF v
+    have hGd:=d5ModeModerate_dir hS hG v
+    obtain ⟨C,hC,h⟩:=ih hFd hG K hK hKS n
+    obtain ⟨D,hD,h'⟩:=ih hF hGd K hK hKS n
+    refine ⟨C+D,by positivity,fun j x hx=>?_⟩
+    have he := d5IterDirectional_congr id hS l (d5Directional_mul hS (hF.1 j) (hG.1 j) v)
+      (hKS hx)
+    change (W j)^n*‖d5Dirs l (d5Directional v (fun x=>F j x*G j x)) x‖≤_
+    change d5Dirs l (d5Directional v (fun x=>F j x*G j x)) x=
+      d5Dirs l (fun x=>d5Directional v (F j) x*G j x+F j x*d5Directional v (G j) x) x at he
+    have hAdd := d5IterDirectional_add id hS l
+      ((hFd.1 j).mul (hG.1 j)) ((hF.1 j).mul (hGd.1 j)) (hKS hx)
+    change d5Dirs l (fun x=>d5Directional v (F j) x*G j x+F j x*d5Directional v (G j) x) x=
+      d5Dirs l (fun x=>d5Directional v (F j) x*G j x) x+
+        d5Dirs l (fun x=>F j x*d5Directional v (G j) x) x at hAdd
+    rw [he,hAdd]
+    calc
+      _≤(W j)^n*(‖d5Dirs l (fun x=>d5Directional v (F j) x*G j x) x‖+
+          ‖d5Dirs l (fun x=>F j x*d5Directional v (G j) x) x‖) :=
+        mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg (hW _) _)
+      _≤_:=by rw [mul_add]; exact add_le_add (h j x hx) (h' j x hx)
+
+variable {V:Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Dirs_slice {S:Set E} {O:Set (E×V)} (hS:IsOpen S) (hO:IsOpen O)
+    {F:E×V→ℂ} (hF:ContDiffOn ℝ ∞ F O) (v:V) (hv:∀ p∈S,(p,v)∈O)
+    (l:List E) :
+    Set.EqOn (d5Dirs l (fun p=>F (p,v)))
+      (fun p=>d5Dirs (l.map fun w=>(w,(0:V))) F (p,v)) S := by
+  induction l generalizing F with
+  | nil=>exact fun p hp=>rfl
+  | cons w l ih=>
+    have he:Set.EqOn (d5Directional w (fun p=>F (p,v)))
+        (fun p=>d5Directional (w,0) F (p,v)) S := by
+      intro p hp
+      have h:=((hF.contDiffAt (hO.mem_nhds (hv p hp))).differentiableAt (by simp)).hasFDerivAt
+      exact congrArg (fun L:E→L[ℝ]ℂ=>L w) (h.comp p (hasFDerivAt_prodMk_left p v)).fderiv
+    change Set.EqOn (d5Dirs l (d5Directional w (fun p=>F (p,v)))) _ S
+    exact (d5IterDirectional_congr id hS l he).trans
+      (ih (d5Directional_contDiffOn hO hF (w,(0:V))))
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ModeRapid_fst {W:J→ℝ} {S:Set E} (hS:IsOpen S)
+    {F:J→E→ℂ} (hF:d5ModeRapid W S F) :
+    d5ModeRapid W (S×ˢ(Set.univ:Set V)) (fun j q=>F j q.1) := by
+  refine ⟨fun j=>(hF.1 j).comp contDiffOn_fst (fun q hq=>hq.1),?_⟩
+  intro l K hK hKS n
+  let L:=Prod.fst '' K
+  have hL:IsCompact L:=hK.image continuous_fst
+  have hLS:L⊆S:=by
+    rintro _ ⟨q,hq,rfl⟩
+    exact (hKS hq).1
+  obtain ⟨C,hC,h⟩:=hF.2 (l.map Prod.fst) L hL hLS n
+  refine ⟨C,hC,fun j q hq=>?_⟩
+  have he (l:List (E×V)) {f:E→ℂ} (hf:ContDiffOn ℝ ∞ f S) :
+      Set.EqOn (d5Dirs l (fun q:E×V=>f q.1))
+        (fun q=>d5Dirs (l.map Prod.fst) f q.1) (S×ˢ(Set.univ:Set V)) := by
+    induction l generalizing f with
+    | nil=>exact fun q hq=>rfl
+    | cons v l ih=>
+      have h0:Set.EqOn (d5Directional v (fun q:E×V=>f q.1))
+          (fun q=>d5Directional v.1 f q.1) (S×ˢ(Set.univ:Set V)) := by
+        intro q hq
+        have hh:=((hf.contDiffAt (hS.mem_nhds hq.1)).differentiableAt (by simp)).hasFDerivAt
+        exact congrArg (fun L:(E×V)→L[ℝ]ℂ=>L v)
+          (hh.comp q (ContinuousLinearMap.fst ℝ E V).hasFDerivAt).fderiv
+      change Set.EqOn (d5Dirs l (d5Directional v (fun q:E×V=>f q.1))) _ _
+      exact (d5IterDirectional_congr id (hS.prod isOpen_univ) l h0).trans
+        (ih (d5Directional_contDiffOn hS hf v.1))
+  rw [he l (hF.1 j) (hKS hq)]
+  exact h j q.1 ⟨q,hq,rfl⟩
+
+end SpectatorModeProduct
+
+section SpectatorDoubleFourier
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private def d5DoubleWeight (j:ℤ×ℤ) : ℝ := (1+|(j.1:ℝ)|)*(1+|(j.2:ℝ)|)
+
+private theorem d5DoubleWeight_pos (j:ℤ×ℤ) : 0<d5DoubleWeight j := by unfold d5DoubleWeight; positivity
+
+private def d5DoubleCoeff (f:E×(ℝ×ℝ)→ℂ) (j:ℤ×ℤ) (p:E) : ℂ :=
+  d5ParamFourierCoeff (fun q:E×ℝ=>d5AxisCoeff (fun z=>f (q.1,z)) j.1 q.2) j.2 p
+
+private theorem d5DoubleCoeff_rapid {S:Set E} (hS:IsOpen S)
+    {f:E×(ℝ×ℝ)→ℂ} (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+    (hper:∀ p∈S,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    d5ModeRapid d5DoubleWeight S (d5DoubleCoeff f) := by
+  let G:=fun q:(E×ℝ)×ℝ=>f (q.1.1,(q.2,q.1.2))
+  let S':=S×ˢ(Set.univ:Set ℝ)
+  have hS':IsOpen S':=hS.prod isOpen_univ
+  have hG:ContDiffOn ℝ ∞ G (S'×ˢ(Set.univ:Set ℝ)):=
+    hf.comp (contDiff_fst.fst.prodMk (contDiff_snd.prodMk contDiff_fst.snd)).contDiffOn
+      (fun q hq=>⟨hq.1.1,Set.mem_univ _⟩)
+  have hG0:=d5ModeRapid_unit (hS'.prod isOpen_univ) hG
+  have hGper (j:Unit) (p:E×ℝ) (hp:p∈S') (t:ℝ):G (p,t+1)=G (p,t):=
+    (hper p.1 hp.1).1 t p.2
+  have hA:=d5ModeRapid_fourier (W:=fun _:Unit=>1) (fun _=>zero_lt_one) hS' hG0 hGper
+  let A (j:ℤ) (q:E×ℝ) :=d5AxisCoeff (fun z=>f (q.1,z)) j q.2
+  have hAR:d5ModeRapid (fun k:ℤ=>1+|(k:ℝ)|) S' A := by
+    refine ⟨fun j=>hA.1 ((),j),fun l K hK hKS n=>?_⟩
+    obtain ⟨C,hC,h⟩:=hA.2 l K hK hKS n
+    refine ⟨C,hC,fun j p hp=>?_⟩
+    have he : d5ParamFourierCoeff G j=A j := by funext q; rfl
+    have hh:=h ((),j) p hp
+    change (1*(1+|(j:ℝ)|))^n*‖d5Dirs l (d5ParamFourierCoeff G j) p‖≤C at hh
+    simpa only [he,one_mul] using hh
+  have hAper (j:ℤ) (p:E) (hp:p∈S) (t:ℝ):A j (p,t+1)=A j (p,t):=
+    d5FlatInput_periodic hper j p hp t
+  have h:=d5ModeRapid_fourier (W:=fun k:ℤ=>1+|(k:ℝ)|) (fun _=>by positivity) hS hAR hAper
+  exact h
+
+end SpectatorDoubleFourier
+
+section SpectatorDoubleMultiplier
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private def d5DoubleModeLinear (j:ℤ×ℤ) : ℂ := 2*(Real.pi:ℂ)*((j.1:ℂ)+Complex.I*(j.2:ℂ))
+
+private def d5DoubleModeRadius (j:ℤ×ℤ) : ℝ :=1+|(j.1:ℝ)|+|(j.2:ℝ)|
+
+private theorem d5DoubleModeRadius_pos (j:ℤ×ℤ):0<d5DoubleModeRadius j:=by unfold d5DoubleModeRadius; positivity
+
+private theorem d5DoubleModeLinear_norm_le (j:ℤ×ℤ) :
+    ‖d5DoubleModeLinear j‖≤2*Real.pi*d5DoubleModeRadius j:=by
+  unfold d5DoubleModeLinear d5DoubleModeRadius
+  simp only [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos,Complex.norm_ofNat]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have h:=norm_add_le (j.1:ℂ) (Complex.I*(j.2:ℂ))
+  simp only [Complex.norm_intCast,norm_mul,Complex.norm_I,one_mul] at h
+  linarith
+
+private theorem d5DoubleMode_gap {b:ℂ} (hb:‖b‖<3*Real.pi/2) {j:ℤ×ℤ} (hj:j≠0) :
+    Real.pi/6*d5DoubleModeRadius j≤‖d5DoubleModeLinear j+b‖ := by
+  let M:=max |(j.1:ℝ)| |(j.2:ℝ)|
+  have h1 : 1≤M:=by
+    have hnonzero : j.1≠0∨j.2≠0:=by
+      by_contra h
+      push Not at h
+      apply hj
+      exact Prod.ext h.1 h.2
+    have hm (k:ℤ) (hk:k≠0):1≤|(k:ℝ)|:=by
+      rcases le_total 0 k with h|h
+      · rw [abs_of_nonneg (by exact_mod_cast h)]
+        exact_mod_cast (show 1≤k by omega)
+      · rw [abs_of_nonpos (by exact_mod_cast h)]
+        exact_mod_cast (show 1≤-k by omega)
+    exact hnonzero.elim (fun h=>(hm j.1 h).trans (le_max_left _ _))
+      (fun h=>(hm j.2 h).trans (le_max_right _ _))
+  have hmax : M≤‖(j.1:ℂ)+Complex.I*(j.2:ℂ)‖:=by
+    apply max_le
+    · simpa [Complex.add_re,Complex.mul_re] using Complex.abs_re_le_norm ((j.1:ℂ)+Complex.I*(j.2:ℂ))
+    · simpa [Complex.add_im,Complex.mul_im] using Complex.abs_im_le_norm ((j.1:ℂ)+Complex.I*(j.2:ℂ))
+  have hR:d5DoubleModeRadius j≤3*M:=by
+    unfold d5DoubleModeRadius
+    have hleft:=le_max_left |(j.1:ℝ)| |(j.2:ℝ)|
+    have hright:=le_max_right |(j.1:ℝ)| |(j.2:ℝ)|
+    linarith
+  have hL : 2*Real.pi*M≤‖d5DoubleModeLinear j‖:=by
+    unfold d5DoubleModeLinear
+    simp only [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos,Complex.norm_ofNat]
+    exact mul_le_mul_of_nonneg_left hmax (by positivity)
+  have htriangle := norm_add_le (d5DoubleModeLinear j+b) (-b)
+  rw [add_neg_cancel_right,norm_neg] at htriangle
+  calc
+    _≤(Real.pi/6)*(3*M):=mul_le_mul_of_nonneg_left hR (by positivity)
+    _≤2*Real.pi*M-‖b‖:=by nlinarith [mul_nonneg (show 0≤M-1 by linarith) Real.pi_pos.le]
+    _≤_:=by linarith
+
+private theorem d5DoubleMode_ne {b:ℂ} (hb:‖b‖<3*Real.pi/2) {j:ℤ×ℤ} (hj:j≠0) :
+    d5DoubleModeLinear j+b≠0 := by
+  have hpos:0<Real.pi/6*d5DoubleModeRadius j:=mul_pos (by positivity) (d5DoubleModeRadius_pos _)
+  exact norm_pos_iff.mp (hpos.trans_le (d5DoubleMode_gap hb hj))
+
+private def d5DoubleModeNormalized (j:ℤ×ℤ) : ℂ×ℝ :=
+  (d5DoubleModeLinear j/(d5DoubleModeRadius j:ℂ),(d5DoubleModeRadius j)⁻¹)
+
+private theorem d5DoubleModeNormalized_eq (j:ℤ×ℤ) (b:ℂ) :
+    (d5DoubleModeNormalized j).1+((d5DoubleModeNormalized j).2:ℂ)*b=
+      (d5DoubleModeLinear j+b)/(d5DoubleModeRadius j:ℂ) := by
+  simp only [d5DoubleModeNormalized,Complex.ofReal_inv]
+  simp only [div_eq_mul_inv]
+  ring
+
+private theorem d5DoubleModeNormalized_gap {b:ℂ} (hb:‖b‖<3*Real.pi/2) {j:ℤ×ℤ} (hj:j≠0) :
+    Real.pi/6≤‖(d5DoubleModeNormalized j).1+((d5DoubleModeNormalized j).2:ℂ)*b‖ := by
+  rw [d5DoubleModeNormalized_eq,norm_div,Complex.norm_real,Real.norm_eq_abs,
+    abs_of_pos (d5DoubleModeRadius_pos _),le_div_iff₀ (d5DoubleModeRadius_pos _)]
+  exact d5DoubleMode_gap hb hj
+
+private theorem d5DoubleModeNormalized_bounded :
+    Bornology.IsBounded (Set.range d5DoubleModeNormalized) := by
+  apply isBounded_iff_forall_norm_le.mpr
+  refine ⟨2*Real.pi+1,?_⟩
+  rintro _ ⟨j,rfl⟩
+  rw [Prod.norm_def]
+  apply max_le
+  · change ‖d5DoubleModeLinear j/(d5DoubleModeRadius j:ℂ)‖≤_
+    rw [norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (d5DoubleModeRadius_pos _)]
+    exact ((div_le_iff₀ (d5DoubleModeRadius_pos _)).mpr (d5DoubleModeLinear_norm_le _)).trans (by linarith)
+  · change ‖(d5DoubleModeRadius j)⁻¹‖≤_
+    rw [Real.norm_of_nonneg (inv_nonneg.mpr (d5DoubleModeRadius_pos _).le)]
+    have h:1≤d5DoubleModeRadius j:=by unfold d5DoubleModeRadius; linarith [abs_nonneg (j.1:ℝ),abs_nonneg (j.2:ℝ)]
+    exact ((inv_le_one₀ (d5DoubleModeRadius_pos _)).mpr h).trans (by linarith [Real.pi_pos])
+
+private def d5DoubleMultiplier (b:E→ℂ) (j:ℤ×ℤ) (p:E) : ℂ :=
+  if j=0 then 0 else (d5DoubleModeLinear j+b p)⁻¹
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Dirs_zero (l:List E) : d5Dirs l (0:E→ℂ)=0 := by
+  induction l with
+  | nil=>rfl
+  | cons v l ih=>
+    change d5Dirs l (d5Directional v (0:E→ℂ))=_
+    rw [show d5Directional v (0:E→ℂ)=0 from funext fun x=>by simp [d5Directional],ih]
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5DoubleMultiplier_moderate {S:Set E} (hS:IsOpen S)
+    {b:E→ℂ} (hb:ContDiffOn ℝ ∞ b S) (hb':∀ p∈S,‖b p‖<3*Real.pi/2) :
+    d5ModeModerate d5DoubleWeight S (d5DoubleMultiplier b) := by
+  classical
+  let T:=closure (d5DoubleModeNormalized '' ({0}ᶜ:Set (ℤ×ℤ)))
+  have hT:IsCompact T:=(d5DoubleModeNormalized_bounded.subset (Set.image_subset_range _ _)).isCompact_closure
+  have hgap (p:E) (hp:p∈S) (z:ℂ×ℝ) (hz:z∈T) :
+      Real.pi/6≤‖z.1+(z.2:ℂ)*b p‖ := by
+    have hc:IsClosed {z:ℂ×ℝ | Real.pi/6≤‖z.1+(z.2:ℂ)*b p‖}:=
+      isClosed_le continuous_const ((continuous_fst.add
+        ((Complex.ofRealCLM.continuous.comp continuous_snd).mul continuous_const)).norm)
+    apply closure_minimal _ hc hz
+    rintro _ ⟨j,hj,rfl⟩
+    exact d5DoubleModeNormalized_gap (hb' p hp) (by simpa using hj)
+  let A:=fun q:E×(ℂ×ℝ)=>q.2.1+(q.2.2:ℂ)*b q.1
+  let S':=S×ˢ(Set.univ:Set (ℂ×ℝ))
+  let O:=S'∩A⁻¹'({0}ᶜ:Set ℂ)
+  have hS':IsOpen S':=hS.prod isOpen_univ
+  have hA:ContDiffOn ℝ ∞ A S':=
+    contDiff_snd.fst.contDiffOn.add
+      (((Complex.ofRealCLM.contDiff.comp contDiff_snd.snd).contDiffOn).mul
+        (hb.comp contDiffOn_fst (fun q hq=>hq.1)))
+  have hO:IsOpen O:=hA.continuousOn.isOpen_inter_preimage hS' isOpen_compl_singleton
+  let H:=fun q:E×(ℂ×ℝ)=>(q.2.2:ℂ)/A q
+  have hnum:ContDiffOn ℝ ∞ (fun q:E×(ℂ×ℝ)=>(q.2.2:ℂ)) O:=
+    (Complex.ofRealCLM.contDiff.comp contDiff_snd.snd).contDiffOn
+  have hAn (q:E×(ℂ×ℝ)) (hq:q∈O):A q≠0:=hq.2
+  have hAi:ContDiffOn ℝ ∞ (fun q=> (A q)⁻¹) O:=(hA.mono Set.inter_subset_left).inv hAn
+  have hH:ContDiffOn ℝ ∞ H O:=by simpa only [H,div_eq_mul_inv] using hnum.mul hAi
+  have hOT (p:E) (hp:p∈S) (z:ℂ×ℝ) (hz:z∈T) : (p,z)∈O:=by
+    refine ⟨⟨hp,Set.mem_univ _⟩,?_⟩
+    have hpos:(0:ℝ)<‖z.1+(z.2:ℂ)*b p‖:=(by positivity :0<Real.pi/6).trans_le (hgap p hp z hz)
+    exact norm_pos_iff.mp hpos
+  have hNormT (j:ℤ×ℤ) (hj:j≠0):d5DoubleModeNormalized j∈T:=
+    subset_closure ⟨j,hj,rfl⟩
+  have hHe (j:ℤ×ℤ) (hj:j≠0) (p:E) (hp:p∈S):
+      H (p,d5DoubleModeNormalized j)=d5DoubleMultiplier b j p:=by
+    unfold H A d5DoubleMultiplier
+    rw [ite_eq_right hj,d5DoubleModeNormalized_eq]
+    simp only [d5DoubleModeNormalized,Complex.ofReal_inv]
+    have hR:(d5DoubleModeRadius j:ℂ)≠0:=by exact_mod_cast (d5DoubleModeRadius_pos j).ne'
+    have hL:=d5DoubleMode_ne (hb' p hp) hj
+    simp only [div_eq_mul_inv,mul_inv_rev,inv_inv]
+    field_simp
+  have hs (j:ℤ×ℤ) : ContDiffOn ℝ ∞ (d5DoubleMultiplier b j) S:=by
+    by_cases hj:j=0
+    · subst j
+      rw [show d5DoubleMultiplier b 0=(fun _:E=>0) from funext fun p=>by simp [d5DoubleMultiplier]]
+      exact contDiffOn_const
+    · exact (hH.comp (contDiff_id.prodMk contDiff_const).contDiffOn
+        (fun p hp=>hOT p hp _ (hNormT j hj))).congr (fun p hp=>(hHe j hj p hp).symm)
+  refine ⟨hs,?_⟩
+  intro l K hK hKS
+  let L:=l.map (fun v=>(v,(0:ℂ×ℝ)))
+  have hKT:IsCompact (K×ˢT):=hK.prod hT
+  have hKO:K×ˢT⊆O:=fun q hq=>hOT q.1 (hKS hq.1) q.2 hq.2
+  have hD:=d5IterDirectional_contDiffOn id hO hH L
+  obtain ⟨C,hC⟩:=(hKT.image_of_continuousOn (hD.continuousOn.mono hKO)).isBounded.exists_norm_le
+  refine ⟨max C 0,0,le_max_right _ _,fun j p hp=>?_⟩
+  simp only [pow_zero,mul_one]
+  by_cases hj:j=0
+  · subst j
+    rw [show d5DoubleMultiplier b 0=(fun _:E=>0) from funext fun p=>by simp [d5DoubleMultiplier]]
+    change ‖d5Dirs l (0:E→ℂ) p‖≤_
+    rw [d5Dirs_zero]
+    simp
+  · have he:=d5IterDirectional_congr id hS l (fun p hp=>(hHe j hj p hp).symm) (hKS hp)
+    change d5Dirs l (d5DoubleMultiplier b j) p=d5Dirs l (fun p=>H (p,d5DoubleModeNormalized j)) p at he
+    rw [he,d5Dirs_slice hS hO hH (d5DoubleModeNormalized j)
+      (fun p hp=>hOT p hp _ (hNormT j hj)) l (hKS hp)]
+    exact (hC _ ⟨(p,d5DoubleModeNormalized j),⟨hp,hNormT j hj⟩,rfl⟩).trans (le_max_left _ _)
+
+end SpectatorDoubleMultiplier
+
+section SpectatorDoubleSynthesis
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private def d5DoublePhase (j:ℤ×ℤ) (q:E×(ℝ×ℝ)) : ℂ :=
+  d5AxisPhase (-j.1) q.2.1*d5AxisPhase (-j.2) q.2.2
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5DoublePhase_smooth (j:ℤ×ℤ):ContDiff ℝ ∞ (d5DoublePhase (E:=E) j) := by
+  have h (k:ℤ):ContDiff ℝ ∞ (d5AxisPhase k):=by
+    unfold d5AxisPhase
+    exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+  exact ((h (-j.1)).comp contDiff_snd.fst).mul ((h (-j.2)).comp contDiff_snd.snd)
+
+private def d5DoublePhaseSlope (j:ℤ×ℤ) (v:E×(ℝ×ℝ)) : ℂ :=
+  2*(Real.pi:ℂ)*Complex.I*((j.1:ℂ)*(v.2.1:ℂ)+(j.2:ℂ)*(v.2.2:ℂ))
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5DoublePhase_dir (j:ℤ×ℤ) (v q:E×(ℝ×ℝ)) :
+    d5Directional v (d5DoublePhase j) q=d5DoublePhaseSlope j v*d5DoublePhase j q := by
+  let X:(E×(ℝ×ℝ))→L[ℝ]ℝ:=(ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ E (ℝ×ℝ))
+  let Y:(E×(ℝ×ℝ))→L[ℝ]ℝ:=(ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ E (ℝ×ℝ))
+  have h1:HasFDerivAt (fun z:E×(ℝ×ℝ)=>d5AxisPhase (-j.1) (X z))
+      ((ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*((-j.1:ℤ):ℂ)*d5AxisPhase (-j.1) q.2.1)).comp X) q :=
+    by
+      have hh:HasFDerivAt (d5AxisPhase (-j.1)) (ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*((-j.1:ℤ):ℂ)*d5AxisPhase (-j.1) q.2.1)) (X q):=
+        (d5AxisPhase_deriv (-j.1) q.2.1).hasFDerivAt
+      exact hh.comp q X.hasFDerivAt
+  have h2:HasFDerivAt (fun z:E×(ℝ×ℝ)=>d5AxisPhase (-j.2) (Y z))
+      ((ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*((-j.2:ℤ):ℂ)*d5AxisPhase (-j.2) q.2.2)).comp Y) q :=
+    by
+      have hh:HasFDerivAt (d5AxisPhase (-j.2)) (ContinuousLinearMap.toSpanSingleton ℝ
+        (-2*(Real.pi:ℂ)*Complex.I*((-j.2:ℤ):ℂ)*d5AxisPhase (-j.2) q.2.2)) (Y q):=
+        (d5AxisPhase_deriv (-j.2) q.2.2).hasFDerivAt
+      exact hh.comp q Y.hasFDerivAt
+  have h:=congrArg (fun L:(E×(ℝ×ℝ))→L[ℝ]ℂ=>L v) (h1.mul h2).fderiv
+  change d5Directional v (d5DoublePhase j) q=_ at h
+  rw [h]
+  simp only [d5DoublePhase,d5DoublePhaseSlope,X,Y,_root_.add_apply,_root_.smul_apply,smul_eq_mul,
+    ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,Complex.real_smul,
+    ContinuousLinearMap.coe_fst',ContinuousLinearMap.coe_snd',Int.cast_neg]
+  ring
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+private theorem d5DoublePhaseSlope_bound (j:ℤ×ℤ) (v:E×(ℝ×ℝ)) :
+    ‖d5DoublePhaseSlope j v‖≤(2*Real.pi*(|v.2.1|+|v.2.2|))*d5DoubleWeight j := by
+  have hm:|(j.1:ℝ)|≤d5DoubleWeight j:=by
+    unfold d5DoubleWeight
+    calc
+      _≤1+|(j.1:ℝ)|:=by linarith
+      _=(1+|(j.1:ℝ)|)*1:=by ring
+      _≤_:=mul_le_mul_of_nonneg_left (by linarith [abs_nonneg (j.2:ℝ)]) (by positivity)
+  have hn:|(j.2:ℝ)|≤d5DoubleWeight j:=by
+    unfold d5DoubleWeight
+    calc
+      _≤1+|(j.2:ℝ)|:=by linarith
+      _=1*(1+|(j.2:ℝ)|):=by ring
+      _≤_:=mul_le_mul_of_nonneg_right (by linarith [abs_nonneg (j.1:ℝ)]) (by positivity)
+  unfold d5DoublePhaseSlope
+  simp only [norm_mul,Complex.norm_ofNat,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos,Complex.norm_I,mul_one]
+  have h:=norm_add_le ((j.1:ℂ)*(v.2.1:ℂ)) ((j.2:ℂ)*(v.2.2:ℂ))
+  rw [norm_mul,norm_mul,Complex.norm_intCast,Complex.norm_intCast,Complex.norm_real,Complex.norm_real,
+    Real.norm_eq_abs,Real.norm_eq_abs] at h
+  calc
+    _≤2*Real.pi*(|(j.1:ℝ)| * |v.2.1|+|(j.2:ℝ)| * |v.2.2|):=mul_le_mul_of_nonneg_left h (by positivity)
+    _≤2*Real.pi*(d5DoubleWeight j * |v.2.1|+d5DoubleWeight j * |v.2.2|):=
+      mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right hm (abs_nonneg _))
+        (mul_le_mul_of_nonneg_right hn (abs_nonneg _))) (by positivity)
+    _=_:=by ring
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5DoublePhase_moderate :
+    d5ModeModerate d5DoubleWeight (Set.univ:Set (E×(ℝ×ℝ))) (d5DoublePhase (E:=E)) := by
+  refine ⟨fun j=>(d5DoublePhase_smooth j).contDiffOn,?_⟩
+  intro l
+  induction l with
+  | nil=>
+    intro K hK hKU
+    refine ⟨1,0,by norm_num,fun j q hq=>?_⟩
+    change ‖d5DoublePhase j q‖≤_
+    simp [d5DoublePhase,d5AxisPhase_norm]
+  | cons v l ih=>
+    intro K hK hKU
+    obtain ⟨C,n,hC,h⟩:=ih K hK hKU
+    let D:=2*Real.pi*(|v.2.1|+|v.2.2|)
+    refine ⟨D*C,n+1,by positivity,fun j q hq=>?_⟩
+    have he:=d5IterDirectional_congr id isOpen_univ l
+      (f:=d5Directional v (d5DoublePhase j))
+      (g:=fun q=>d5DoublePhaseSlope j v*d5DoublePhase j q)
+      (fun q _=>d5DoublePhase_dir j v q) (Set.mem_univ q)
+    change ‖d5IterDirectional id l (d5Directional v (d5DoublePhase j)) q‖≤_
+    rw [he,d5IterDirectional_const_mul id isOpen_univ l (d5DoublePhaseSlope j v)
+      (d5DoublePhase_smooth j).contDiffOn (Set.mem_univ q),norm_mul]
+    calc
+      _≤(D*d5DoubleWeight j)*(C*(d5DoubleWeight j)^n):=
+        mul_le_mul (d5DoublePhaseSlope_bound j v) (h j q hq) (norm_nonneg _) (by
+          exact mul_nonneg (by positivity) (d5DoubleWeight_pos _).le)
+      _=_:=by rw [pow_succ]; ring
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5DoublePhase_moderateOn (S:Set (E×(ℝ×ℝ))) :
+    d5ModeModerate d5DoubleWeight S (d5DoublePhase (E:=E)) :=
+  ⟨fun j=>(d5DoublePhase_smooth j).contDiffOn,
+    fun l K hK _=>d5DoublePhase_moderate.2 l K hK (Set.subset_univ _)⟩
+
+set_option maxHeartbeats 600000 in
+private theorem d5DoubleWeight_summable : Summable (fun j:ℤ×ℤ=>(d5DoubleWeight j^2)⁻¹) := by
+  let A:=fun k:ℤ=>((1+|(k:ℝ)|)^2)⁻¹
+  have hA:Summable A:=d5InvQuadratic_summable
+  have hnon : (0:(ℤ×ℤ)→ℝ)≤fun j=>A j.1*A j.2:=fun j=>by change 0≤A j.1*A j.2; unfold A; positivity
+  have hprod:Summable (fun j:ℤ×ℤ=>A j.1*A j.2):=by
+    apply (summable_prod_of_nonneg (f:=fun j:ℤ×ℤ=>A j.1*A j.2) hnon).mpr
+    refine ⟨?_,?_⟩
+    · intro j
+      change Summable (fun y:ℤ=>A j*A y)
+      exact hA.mul_left _
+    · change Summable (fun x:ℤ=>∑' y:ℤ,A x*A y)
+      have he:(fun x:ℤ=>∑' y:ℤ,A x*A y)=fun x=>A x*(∑' y:ℤ,A y):=
+        funext fun x=>tsum_mul_left
+      rw [he]
+      exact hA.mul_right _
+  have he:(fun j:ℤ×ℤ=>(d5DoubleWeight j^2)⁻¹)=(fun j:ℤ×ℤ=>A j.1*A j.2):=by
+    funext j
+    simp only [d5DoubleWeight,mul_pow,mul_inv_rev,A]
+    rw [mul_comm]
+  rw [he]
+  exact hprod
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5Dirs_map {I:Type} (B:I→E) (l:List I) (f:E→ℂ) :
+    d5IterDirectional B l f=d5Dirs (l.map B) f := by
+  induction l generalizing f with
+  | nil=>rfl
+  | cons i l ih=>exact ih (d5Directional (B i) f)
+
+omit [FiniteDimensional ℝ E] in
+private theorem d5ModeRapid_seriesOK {S:Set E} {F:(ℤ×ℤ)→E→ℂ}
+    (hF:d5ModeRapid d5DoubleWeight S F) {I:Type} (B:I→E) :
+    d5DirectionalSeriesOK B S F := by
+  refine ⟨hF.1,fun l K hK hKS=>?_⟩
+  obtain ⟨C,hC,h⟩:=hF.2 (l.map B) K hK hKS 2
+  refine ⟨fun j=>C*(d5DoubleWeight j^2)⁻¹,d5DoubleWeight_summable.mul_left C,fun j q hq=>?_⟩
+  rw [d5Dirs_map]
+  change ‖d5Dirs (l.map B) (F j) q‖≤C*(d5DoubleWeight j^2)⁻¹
+  rw [←div_eq_mul_inv,le_div_iff₀ (pow_pos (d5DoubleWeight_pos _) 2)]
+  simpa only [mul_comm] using h j q hq
+
+private def d5DoubleSynth (c:(ℤ×ℤ)→E→ℂ) (q:E×(ℝ×ℝ)) : ℂ:=
+  ∑' j:ℤ×ℤ,d5DoublePhase j q*c j q.1
+
+private theorem d5DoubleSynth_smooth {S:Set E} (hS:IsOpen S)
+    {c:(ℤ×ℤ)→E→ℂ} (hc:d5ModeRapid d5DoubleWeight S c) :
+    ContDiffOn ℝ ∞ (d5DoubleSynth c) (S×ˢ(Set.univ:Set (ℝ×ℝ))) := by
+  let B:=Module.finBasis ℝ (E×(ℝ×ℝ))
+  have h := d5ModeRapid_mulModerate (fun j=>(d5DoubleWeight_pos j).le)
+    (hS.prod isOpen_univ) (d5ModeRapid_fst hS (V:=ℝ×ℝ) hc)
+      (d5DoublePhase_moderateOn (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+  have he : (fun q:E×(ℝ×ℝ)=>∑' j:ℤ×ℤ,c j q.1*d5DoublePhase j q)=d5DoubleSynth c := by
+    funext q
+    apply tsum_congr
+    intro j
+    exact mul_comm _ _
+  rw [←he]
+  exact d5DirectionalSeries_smooth B (hS.prod isOpen_univ) (d5ModeRapid_seriesOK h B)
+
+end SpectatorDoubleSynthesis
+
+section SpectatorDoubleReconstruction
+
+open MeasureTheory intervalIntegral
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+private theorem d5DoubleCoeff_summable {S:Set E} (hS:IsOpen S)
+    {f:E×(ℝ×ℝ)→ℂ} (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+    (hper:∀ p∈S,d5AxisAutomorphy 0 (fun q=>f (p,q))) {p:E} (hp:p∈S) :
+    Summable (fun j=>‖d5DoubleCoeff f j p‖) := by
+  have hR:=d5DoubleCoeff_rapid hS hf hper
+  obtain ⟨C,hC,h⟩:=hR.2 [] {p} isCompact_singleton (Set.singleton_subset_iff.mpr hp) 2
+  apply Summable.of_nonneg_of_le (fun _=>norm_nonneg _) _ (d5DoubleWeight_summable.mul_left C)
+  intro j
+  change ‖d5DoubleCoeff f j p‖≤C*(d5DoubleWeight j^2)⁻¹
+  rw [←div_eq_mul_inv,le_div_iff₀ (pow_pos (d5DoubleWeight_pos _) 2)]
+  simpa only [d5Dirs,d5IterDirectional,mul_comm] using h j p (Set.mem_singleton _)
+
+private theorem d5DoubleCoeff_reconstruct {S:Set E} (hS:IsOpen S)
+    {f:E×(ℝ×ℝ)→ℂ} (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+    (hper:∀ p∈S,d5AxisAutomorphy 0 (fun q=>f (p,q))) {p:E} (hp:p∈S) (q:ℝ×ℝ) :
+    f (p,q)=d5DoubleSynth (d5DoubleCoeff f) (p,q) := by
+  have hF:ContDiff ℝ ∞ (fun q:ℝ×ℝ=>f (p,q)):=by
+    rw [←contDiffOn_univ]
+    exact hf.comp (contDiff_const.prodMk contDiff_id).contDiffOn (fun q hq=>⟨hp,hq⟩)
+  let A (m:ℤ) := d5AxisCoeff (fun q=>f (p,q)) m
+  have hA (m:ℤ):A m q.2=∑' n:ℤ,d5AxisPhase (-n) q.2*d5DoubleCoeff f (m,n) p:=by
+    let G:=fun z:ℝ×ℝ=>A m z.1
+    have hG:ContDiff ℝ ∞ G:=(d5AxisCoeff_smooth hF m).comp contDiff_fst
+    have hGper:d5AxisAutomorphy 0 G:=by
+      constructor
+      · intro x y
+        exact d5FlatInput_periodic hper m p hp x
+      · intro x y
+        simp [G]
+    have he:=d5Axis_fourier_reconstruct hG hGper q.2 0
+    change A m q.2=∑' n:ℤ,d5AxisPhase (-n) q.2*d5AxisCoeff G n 0 at he
+    exact he
+  let F:=fun j:ℤ×ℤ=>d5DoublePhase j (p,q)*d5DoubleCoeff f j p
+  have hSsum:Summable F:=by
+    apply Summable.of_norm
+    simpa only [F,d5DoublePhase,norm_mul,d5AxisPhase_norm,one_mul] using
+      d5DoubleCoeff_summable hS hf hper hp
+  calc
+    _=∑' m:ℤ,d5AxisPhase (-m) q.1*A m q.2:=d5Axis_fourier_reconstruct hF (hper p hp) q.1 q.2
+    _=∑' m:ℤ,∑' n:ℤ,F (m,n):=by
+      apply tsum_congr
+      intro m
+      rw [hA,←tsum_mul_left]
+      apply tsum_congr
+      intro n
+      simp [F,d5DoublePhase,mul_assoc]
+    _=∑' j:ℤ×ℤ,F j:=hSsum.tsum_prod.symm
+    _=d5DoubleSynth (d5DoubleCoeff f) (p,q):=rfl
+
+end SpectatorDoubleReconstruction
+
+section SpectatorModalIdentity
+
+open MeasureTheory intervalIntegral
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5FlatCenteredCoeff {f:ℤ→P×ℝ→ℂ} {U:Set P}
+    (hf:d5IndexedSchwartzClass U f) {p:P} (hp:p∈U) (j:ℤ×ℤ) (hj:j≠0) :
+    d5ParamFourierCoeff (d5FlatCenteredInput f j.1) j.2 p=d5ParamFourierCoeff (f j.1) j.2 p := by
+  by_cases hm:j.1=0
+  · have hn:j.2≠0:=fun h=>hj (Prod.ext hm h)
+    unfold d5ParamFourierCoeff
+    simp only [d5FlatCenteredInput,hm,ite_true,mul_sub]
+    have hphase:Continuous (d5AxisPhase j.2):=
+      continuous_iff_continuousAt.mpr fun t=>(d5AxisPhase_deriv j.2 t).continuousAt
+    have hsub:=intervalIntegral.integral_sub
+      (a:=0) (b:=1) (μ:=volume)
+      (hphase.mul (d5CR_slice_smooth (hf.1 0) hp).continuous).continuousOn.intervalIntegrable
+      (hphase.mul (continuous_const (y:=d5FlatMean (f 0) p))).continuousOn.intervalIntegrable
+    change (∫ t in (0:ℝ)..1,d5AxisPhase j.2 t*f 0 (p,t)-
+      d5AxisPhase j.2 t*d5FlatMean (f 0) p) =
+      (∫ t in (0:ℝ)..1,d5AxisPhase j.2 t*f 0 (p,t))-
+      (∫ t in (0:ℝ)..1,d5AxisPhase j.2 t*d5FlatMean (f 0) p) at hsub
+    rw [hsub,intervalIntegral.integral_mul_const]
+    have he:=d5Phase_orthogonality 0 j.2
+    simp only [neg_zero,show d5AxisPhase 0=(fun _=>1) by funext t; simp [d5AxisPhase],
+      mul_one,ite_eq_right hn] at he
+    rw [he,zero_mul,sub_zero]
+  · rw [show d5FlatCenteredInput f j.1=f j.1 from funext fun q=>by simp [d5FlatCenteredInput,hm]]
+
+private theorem d5FlatMode_doubleCoeff_ode {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbre:∀ p∈U,|(b p).re|<3*Real.pi/2)
+    (hbim:∀ p∈U,|(b p).im|<2*Real.pi)
+    {F:ℤ→P×ℝ→ℂ} (hf:d5IndexedSchwartzClass U F)
+    (hper:∀ k,∀ p∈U,Function.Periodic (fun y=>F k (p,y)) 1)
+    {p:P} (hp:p∈U) (j:ℤ×ℤ) :
+    (d5DoubleModeLinear j+b p)*d5ParamFourierCoeff (d5FlatModeSolution b F j.1) j.2 p=
+      d5ParamFourierCoeff (d5FlatCenteredInput F j.1) j.2 p := by
+  let g:=d5FlatModeSolution b F j.1
+  have hg:= (d5FlatModeSolution_class hU hb hbre hbim hf).1 j.1
+  have hgper (p:P) (hp:p∈U):Function.Periodic (fun y=>g (p,y)) 1:=
+    d5FlatModeSolution_periodic (b:=b) hper j.1 (p:=p) hp
+  have hphase:Continuous (d5AxisPhase j.2):=
+    continuous_iff_continuousAt.mpr fun t=>(d5AxisPhase_deriv j.2 t).continuousAt
+  have hVert:Continuous (fun t:ℝ=>d5Directional (0,1) g (p,t)):=
+    (d5CR_slice_smooth (d5CR_constDir (hU.prod isOpen_univ) hg (0,1)) hp).continuous
+  have hG:Continuous (fun t:ℝ=>g (p,t)):=(d5CR_slice_smooth hg hp).continuous
+  let a:=d5FlatModeFrequency (b p) j.1
+  have hInt : d5ParamFourierCoeff (d5FlatCenteredInput F j.1) j.2 p =
+      d5ParamFourierCoeff (d5Directional (0,1) g) j.2 p+a*d5ParamFourierCoeff g j.2 p := by
+    unfold d5ParamFourierCoeff
+    rw [←intervalIntegral.integral_const_mul]
+    have hadd := intervalIntegral.integral_add (a:=0) (b:=1) (μ:=volume)
+      (hphase.mul hVert).continuousOn.intervalIntegrable
+        ((continuous_const (y:=a)).mul (hphase.mul hG)).continuousOn.intervalIntegrable
+    change (∫ t in (0:ℝ)..1,d5AxisPhase j.2 t*d5Directional (0,1) g (p,t)+
+      a*(d5AxisPhase j.2 t*g (p,t)))=
+      (∫ t in (0:ℝ)..1,d5AxisPhase j.2 t*d5Directional (0,1) g (p,t))+
+        (∫ t in (0:ℝ)..1,a*(d5AxisPhase j.2 t*g (p,t))) at hadd
+    rw [←hadd]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have he:=d5FlatModeSolution_ode hU hb hbre hbim hf hper j.1 hp t
+    change deriv (fun y=>g (p,y)) t+a*g (p,t)=_ at he
+    rw [←d5Directional_vertical_eq hU hg hp] at he
+    change d5AxisPhase j.2 t*d5FlatCenteredInput F j.1 (p,t)=
+      d5AxisPhase j.2 t*d5Directional (0,1) g (p,t)+a*(d5AxisPhase j.2 t*g (p,t))
+    rw [←he]
+    ring
+  rw [hInt,d5ParamFourierCoeff_verticalDeriv hU hg.1
+    (fun p hp t=>hgper p hp t) j.2 hp]
+  change _=(2*(Real.pi:ℂ)*Complex.I*(j.2:ℂ))*d5ParamFourierCoeff g j.2 p+
+    a*d5ParamFourierCoeff g j.2 p
+  simp only [a,d5FlatModeFrequency,d5DoubleModeLinear]
+  ring
+
+private theorem d5FlatAxisSolve_spectralCoeff {U:Set P} (hU:IsOpen U) {b:P→ℂ}
+    (hb:d5CoeffSmooth U b) (hbn:∀ p∈U,‖b p‖<3*Real.pi/2)
+    {f:P×(ℝ×ℝ)→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) f)
+    (ha:∀ p∈U,d5AxisAutomorphy 0 (fun q=>f (p,q))) {p:P} (hp:p∈U) (j:ℤ×ℤ) :
+    d5DoubleCoeff (d5FlatAxisSolve b f) j p =
+      d5DoubleMultiplier b j p*d5DoubleCoeff f j p := by
+  have hbre (p:P) (hp:p∈U):|(b p).re|<3*Real.pi/2:=(Complex.abs_re_le_norm _).trans_lt (hbn p hp)
+  have hbim (p:P) (hp:p∈U):|(b p).im|<2*Real.pi:=
+    ((Complex.abs_im_le_norm _).trans_lt (hbn p hp)).trans (by linarith [Real.pi_pos])
+  let F:=d5ParamAxisCoeff f
+  have hF:d5IndexedSchwartzClass U F:=d5FlatInput_indexedSchwartz hU hf ha
+  have hFper (k:ℤ) (p:P) (hp:p∈U):Function.Periodic (fun y=>F k (p,y)) 1:=
+    d5FlatInput_periodic ha k p hp
+  let g:=d5FlatModeSolution b F
+  have hg:d5IndexedSchwartzClass U g:=d5FlatModeSolution_class hU hb hbre hbim hF
+  have he : d5DoubleCoeff (d5FlatAxisSolve b f) j p=d5ParamFourierCoeff (g j.1) j.2 p := by
+    unfold d5DoubleCoeff d5ParamFourierCoeff
+    apply intervalIntegral.integral_congr
+    intro y hy
+    change d5AxisPhase j.2 y*d5AxisCoeff (fun q=>d5FlatSynth g 0 0 (p,q)) j.1 y=
+      d5AxisPhase j.2 y*g j.1 (p,y)
+    rw [d5FlatSynth_coeff hU hg hp]
+  rw [he]
+  by_cases hj:j=0
+  · subst j
+    have h0:=d5FlatModeSolution_meanZero hU hb hbre hbim hF hFper hp
+    change d5FlatMean (g 0) p=0 at h0
+    simpa [d5ParamFourierCoeff,d5FlatMean,d5AxisPhase,d5DoubleMultiplier] using h0
+  · have hL:=d5DoubleMode_ne (hbn p hp) hj
+    have hh:=d5FlatMode_doubleCoeff_ode hU hb hbre hbim hF hFper hp j
+    rw [d5FlatCenteredCoeff hF hp j hj] at hh
+    change (d5DoubleModeLinear j+b p)*d5ParamFourierCoeff (g j.1) j.2 p=
+      d5DoubleCoeff f j p at hh
+    rw [d5DoubleMultiplier,ite_eq_right hj,←hh,←mul_assoc,inv_mul_cancel₀ hL,one_mul]
+
+end SpectatorModalIdentity
+
+section RealSpectatorFlatResolution
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+omit [FiniteDimensional ℝ E] in
+/-- The same pointwise flat-rectangle inverse is jointly smooth in
+arbitrary real spectator variables. The double Fourier multiplier
+argument is what supplies joint regularity, not a separate smooth
+choice for each spectator value. -/
+private theorem d5FlatAxisSolve_spectral {S:Set E} (_hS:IsOpen S)
+    {b:E→ℂ} (_hb:ContDiffOn ℝ ∞ b S) (hbn:∀ p∈S,‖b p‖<3*Real.pi/2)
+    {f:E×(ℝ×ℝ)→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+    (ha:∀ p∈S,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    Set.EqOn (d5FlatAxisSolve b f)
+      (d5DoubleSynth (fun j p=>d5DoubleMultiplier b j p*d5DoubleCoeff f j p))
+        (S×ˢ(Set.univ:Set (ℝ×ℝ))) := by
+  intro q hq
+  let p:=q.1
+  have hp:p∈S:=hq.1
+  let F:=fun z:ℂ×(ℝ×ℝ)=>f (p,z.2)
+  let B:=fun _:ℂ=>b p
+  have hF0:ContDiff ℝ ∞ (fun z:ℝ×ℝ=>f (p,z)):=by
+    rw [←contDiffOn_univ]
+    exact hf.comp (contDiff_const.prodMk contDiff_id).contDiffOn (fun q hq=>⟨hp,hq⟩)
+  have hF:d5CRSmooth ((Set.univ:Set ℂ)×ˢ(Set.univ:Set (ℝ×ℝ))) F := by
+    apply d5CR_of_fibers (isOpen_univ.prod isOpen_univ) (hF0.comp contDiff_snd).contDiffOn
+    intro z hz
+    change DifferentiableAt ℂ (fun _:ℂ=>f (p,z.2)) z.1
+    exact differentiableAt_const _
+  have hB:d5CoeffSmooth (Set.univ:Set ℂ) B:=⟨contDiffOn_const,differentiableOn_const _⟩
+  have hBre (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):|(B z).re|<3*Real.pi/2:=
+    (Complex.abs_re_le_norm _).trans_lt (hbn p hp)
+  have hBim (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):|(B z).im|<2*Real.pi:=
+    ((Complex.abs_im_le_norm _).trans_lt (hbn p hp)).trans (by linarith [Real.pi_pos])
+  have hBn (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):‖B z‖<3*Real.pi/2:=hbn p hp
+  have hFa (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):d5AxisAutomorphy 0 (fun q=>F (z,q)):=ha p hp
+  have hu:=d5FlatAxisSolve_exact isOpen_univ hB hBre hBim hF hFa
+  have hRec:=d5DoubleCoeff_reconstruct isOpen_univ hu.1.1
+    (fun z hz=>(hu.2 z hz).1) (p:=(0:ℂ)) (Set.mem_univ _) q.2
+  have he : d5FlatAxisSolve B F ((0:ℂ),q.2)=d5FlatAxisSolve b f q:=by
+    rcases q with ⟨x,y⟩
+    rfl
+  rw [he] at hRec
+  rw [hRec]
+  apply tsum_congr
+  intro j
+  have hC:=d5FlatAxisSolve_spectralCoeff isOpen_univ hB hBn hF hFa
+    (p:=(0:ℂ)) (Set.mem_univ _) j
+  change d5DoublePhase j ((0:ℂ),q.2)*d5DoubleCoeff (d5FlatAxisSolve B F) j 0=
+    d5DoublePhase j q*(d5DoubleMultiplier b j q.1*d5DoubleCoeff f j q.1)
+  rw [hC]
+  rfl
+
+private theorem d5FlatAxisSolve_realSmooth {S:Set E} (hS:IsOpen S)
+    {b:E→ℂ} (hb:ContDiffOn ℝ ∞ b S) (hbn:∀ p∈S,‖b p‖<3*Real.pi/2)
+    {f:E×(ℝ×ℝ)→ℂ}
+    (hf:ContDiffOn ℝ ∞ f (S×ˢ(Set.univ:Set (ℝ×ℝ))))
+    (ha:∀ p∈S,d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    ContDiffOn ℝ ∞ (d5FlatAxisSolve b f) (S×ˢ(Set.univ:Set (ℝ×ℝ))) := by
+  have hR:=d5DoubleCoeff_rapid hS hf ha
+  have hm:=d5DoubleMultiplier_moderate hS hb hbn
+  have hC:d5ModeRapid d5DoubleWeight S (fun j p=>d5DoubleMultiplier b j p*d5DoubleCoeff f j p) := by
+    have h:=d5ModeRapid_mulModerate (fun j=>(d5DoubleWeight_pos j).le) hS hR hm
+    rw [show (fun j p=>d5DoubleMultiplier b j p*d5DoubleCoeff f j p)=
+      (fun j p=>d5DoubleCoeff f j p*d5DoubleMultiplier b j p) from funext fun j=>funext fun p=>mul_comm _ _]
+    exact h
+  exact (d5DoubleSynth_smooth hS hC).congr (d5FlatAxisSolve_spectral hS hb hbn hf ha)
+
+variable {P W:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+
+private def d5FlatSpectatorSolve (b:P→ℂ) (f:P×(W×(ℝ×ℝ))→ℂ) (q:P×(W×(ℝ×ℝ))) : ℂ :=
+  d5FlatAxisSolve (fun p:P×W=>b p.1) (fun z:(P×W)×(ℝ×ℝ)=>f (z.1.1,(z.1.2,z.2)))
+    ((q.1,q.2.1),q.2.2)
+
+private theorem d5FlatSpectatorSolve_cr {U:Set P} (hU:IsOpen U)
+    {b:P→ℂ} (hb:d5CoeffSmooth U b) (hbn:∀ p∈U,‖b p‖<3*Real.pi/2)
+    {f:P×(W×(ℝ×ℝ))→ℂ}
+    (hf:d5CRSmooth (U×ˢ(Set.univ:Set (W×(ℝ×ℝ)))) f)
+    (ha:∀ p∈U,∀ w:W,d5AxisAutomorphy 0 (fun q=>f (p,(w,q)))) :
+    d5CRSmooth (U×ˢ(Set.univ:Set (W×(ℝ×ℝ)))) (d5FlatSpectatorSolve b f) := by
+  let U':=U×ˢ(Set.univ:Set W)
+  let B:=fun p:P×W=>b p.1
+  let F:=fun z:(P×W)×(ℝ×ℝ)=>f (z.1.1,(z.1.2,z.2))
+  have hU':IsOpen U':=hU.prod isOpen_univ
+  have hB:ContDiffOn ℝ ∞ B U':=hb.1.comp contDiffOn_fst (fun q hq=>hq.1)
+  have hBn (p:P×W) (hp:p∈U'):‖B p‖<3*Real.pi/2:=hbn p.1 hp.1
+  have hF:ContDiffOn ℝ ∞ F (U'×ˢ(Set.univ:Set (ℝ×ℝ))) :=
+    hf.1.comp (contDiff_fst.fst.prodMk (contDiff_fst.snd.prodMk contDiff_snd)).contDiffOn
+      (fun q hq=>⟨hq.1.1,Set.mem_univ _⟩)
+  have hFa (p:P×W) (hp:p∈U'):d5AxisAutomorphy 0 (fun q=>F (p,q)):=ha p.1 hp.1 p.2
+  have hUsolve:=d5FlatAxisSolve_realSmooth hU' hB hBn hF hFa
+  apply d5CR_of_fibers (hU.prod isOpen_univ)
+    (hUsolve.comp ((contDiff_fst.prodMk contDiff_snd.fst).prodMk contDiff_snd.snd).contDiffOn
+      (fun q hq=>⟨⟨hq.1,Set.mem_univ _⟩,Set.mem_univ _⟩))
+  intro q hq
+  let G:=fun z:P×(ℝ×ℝ)=>f (z.1,(q.2.1,z.2))
+  have hG:d5CRSmooth (U×ˢ(Set.univ:Set (ℝ×ℝ))) G:=by
+    apply d5CR_of_fibers (hU.prod isOpen_univ)
+      (hf.1.comp (contDiff_fst.prodMk (contDiff_const.prodMk contDiff_snd)).contDiffOn
+        (fun z hz=>⟨hz.1,Set.mem_univ _⟩))
+    intro z hz
+    exact d5CR_parameter_differentiable (hU.prod isOpen_univ) hf
+      (show (z.1,(q.2.1,z.2))∈U×ˢ(Set.univ:Set (W×(ℝ×ℝ))) from ⟨hz.1,Set.mem_univ _⟩)
+  have hga (p:P) (hp:p∈U):d5AxisAutomorphy 0 (fun z=>G (p,z)):=ha p hp q.2.1
+  have hBre (p:P) (hp:p∈U):|(b p).re|<3*Real.pi/2:=(Complex.abs_re_le_norm _).trans_lt (hbn p hp)
+  have hBim (p:P) (hp:p∈U):|(b p).im|<2*Real.pi:=
+    ((Complex.abs_im_le_norm _).trans_lt (hbn p hp)).trans (by linarith [Real.pi_pos])
+  have hgsolve:=d5FlatAxisSolve_exact hU hb hBre hBim hG hga
+  exact d5CR_parameter_differentiable (hU.prod isOpen_univ) hgsolve.1
+    (show (q.1,q.2.2)∈U×ˢ(Set.univ:Set (ℝ×ℝ)) from ⟨hq.1,Set.mem_univ _⟩)
+
+end RealSpectatorFlatResolution
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
