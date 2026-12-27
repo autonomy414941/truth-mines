@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """Deterministic verification suite for TruthMines.Results.AdditiveEFX.
 
-Directly audits the Lean 4 formalization across `Basic.lean`,
-`MultiplicityProfile.lean`, and `MultiplicitySharpness.lean`:
+Independent Python reimplementation auditing the finite instances and
+algebraic margins matching `Basic.lean`, `MultiplicityProfile.lean`, and
+`MultiplicitySharpness.lean` (does not read or parse Lean artifacts):
 
 1. Exact equivalence between monotonicity-pruned branch-and-bound and exhaustive
    n^m brute-force enumeration of complete strong EFX0 (`IsEFX0`) allocations on
    nonnegative additive profiles (including zero-valued goods), plus explicit
-   separation between `IsEFX0` and Plaut-Roughgarden positive-good `IsEFXPos`.
+   separation between `IsEFX0` and Caragiannis et al. positive-good `IsEFXPos`.
 2. Exhaustive n^m brute-force (for all pairs with n^m <= 65,536, including 4^7,
    4^8, and 5^6) and exact branch-and-bound verification of the closed-form
    strictly positive integer family `sharpPosProfile(n, m)` across all 49
    parameter pairs 1 <= n <= 7 and n + 1 <= m <= n + 7, confirming strict
    positivity and exact set equality of both `IsEFX0` and `IsEFXPos` complete
    allocations with the n canonical assignments `sharpAssign(n, m, t)`.
-3. Symbolic/algebraic margin verification of all scale and tournament-rank
-   inequalities underlying `MultiplicityProfile.lean` and
-   `MultiplicitySharpness.lean` across all 875 parameter pairs 1 <= n <= 25 and
-   n + 1 <= m <= n + 35.
+3. Algebraic margin verification of scale-separation, sandwich, own-trophy
+   dominance, and off-diagonal rank-multiset inequalities matching
+   `MultiplicityProfile.lean` and `MultiplicitySharpness.lean` across all 875
+   parameter pairs 1 <= n <= 25 and n + 1 <= m <= n + 35 (checks the sorted
+   multiset `{1, ..., n-1}` of off-diagonal ranks, not the cyclic relation).
 """
 
 from __future__ import annotations
@@ -45,7 +47,7 @@ def is_efx_assign(
     *,
     positive_goods_only: bool = False,
 ) -> bool:
-    """Check `IsEFX0` (default) or Plaut-Roughgarden `IsEFXPos` (`positive_goods_only=True`)."""
+    """Check `IsEFX0` (default) or Caragiannis et al. positive-good `IsEFXPos` (`positive_goods_only=True`)."""
     n = len(v)
     m = len(v[0])
     bundles: list[list[int]] = [[] for _ in range(n)]
@@ -221,7 +223,7 @@ def check_bnb_and_is_efx_pos_separation(*, tamper_zero_good: bool) -> None:
     rng = random.Random(20261215)
     # Explicit zero-valued good separation witness (2 agents, 3 goods):
     # v_0 = [2, 3, 0], v_1 = [2, 3, 1], X_0 = {0}, X_1 = {1, 2}.
-    # - Plaut-Roughgarden `IsEFXPos` holds because v_0(2) = 0 is skipped and
+    # - Caragiannis et al. positive-good `IsEFXPos` holds because v_0(2) = 0 is skipped and
     #   removing good 1 leaves {2} of value 0 <= 2 = v_0(X_0).
     # - Strong `IsEFX0` (Neoh-Teh Definition 2.2) fails because removing
     #   zero-valued good 2 from X_1 leaves {1} of value 3 > 2 = v_0(X_0).
@@ -299,7 +301,7 @@ def check_algebraic_margins_grid() -> int:
                         k * scale_b + 1 < v[0][g] < native_pack_val,
                         f"agent 0 core sandwich failed at (n={n}, m={m}, g={g})",
                     )
-                # 2. Every specialist i >= 1 has cyclic tournament ranks {1, ..., n-1}
+                # 2. Every specialist i >= 1 has off-diagonal rank multiset {1, ..., n-1}
                 #    on j != i, all strictly below B and separated by >= M > k + 1.
                 for i in range(1, n):
                     ranks = sorted(
@@ -349,7 +351,7 @@ def main() -> None:
 
     grid_pairs = check_algebraic_margins_grid()
     print(
-        f"Verified closed-form scale and cyclic-tournament margins across {grid_pairs} pairs "
+        f"Verified closed-form scale and off-diagonal rank margins across {grid_pairs} pairs "
         "(1 <= n <= 25, n+1 <= m <= n+35)."
     )
 

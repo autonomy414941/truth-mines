@@ -242,28 +242,10 @@ theorem lintegral_whittakerQuotient_pair_eq_stageOne
         ∂unipotentQuotientMeasure μ)=
       ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) hn),
         ‖whittakerPairStage 1 φ ψ w g‖ₑ ∂μ := by
-  let H:=adelicUnipotentNormOne n K
-  let D:=exactDomain (rationalWhittakerNormOne (K:=K) hn)
-  let F:=whittakerPairStage 1 φ ψ w
-  have hF : Measurable F := (continuous_whittakerPairStage 1 hφc hψc hwc).measurable
-  have hInv (u : H) (g : G) : F (u.val*g)=F g :=
-    whittakerPairStage_one_radical_invariant hφ hψ hw u g
-  let f:=descend H F hInv
-  have hf : Measurable f := measurable_descend H hF hInv
-  have hEq (q : G ⧸ H) : f q =
-      (globalWhittakerCoeff φ q.out⁻¹.val*
-        starRingEnd ℂ (globalWhittakerCoeff ψ q.out⁻¹.val))*w q.out⁻¹ := by
-    rw [←inverseCoset_out_inv H q]
-    rw [show f (inverseCoset H q.out⁻¹)=F q.out⁻¹ from descend_inverseCoset _ _ _ _]
-    unfold F whittakerPairStage
-    rw [columnWhittakerPeriod_one,columnWhittakerPeriod_one,inverseCoset_out_inv]
-  calc
-    _ = ∫⁻ q,‖f q‖ₑ ∂unipotentQuotientMeasure μ := by simp_rw [hEq]
-    _ = ∫⁻ g in D,‖F g‖ₑ ∂μ := by
-      rw [←map_whittakerStageOne_quotient hn μ,
-        lintegral_map hf.enorm (measurable_inverseCoset H)]
-      simp only [f,descend_inverseCoset]
-      rfl
+  exact lintegral_whittakerFamilyPair_eq_stageOne
+    (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) (fun _ : Unit=>ψ) w
+    continuous_const (fun _ _ _=>rfl) (hφc.comp continuous_snd)
+    (hψc.comp continuous_snd) (fun _=>hφ) (fun _=>hψ) hwc hw hn μ
 
 /-- The actual norm-one Whittaker integral has diagonal absolute bounds
 from the mirabolic domain without assuming any convergence. -/

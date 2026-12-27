@@ -120,6 +120,7 @@ def empty_physical(box):
 
 
 def low_obtuse_angle(box):
+    """Certify largest angle gamma in (90 deg, 100 deg), covered by Schwartz's 100 Degree Theorem."""
     (al, _), _, (dl, _) = box
     return 36 * 113 * al * (UNIT + dl) >= 7 * 355 * UNIT**2
 

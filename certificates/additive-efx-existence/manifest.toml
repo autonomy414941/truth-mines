@@ -1,15 +1,15 @@
 schema_version = 1
 family = "additive-efx-existence"
-description = "Exact IsEFX0 and IsEFXPos verifier auditing sharpPosProfile(n, m) across 49 (n, m) pairs up to 7 x 14 (26 pairs by exhaustive n^m brute force up to 65,536 assignments) and closed-form scale/tournament margins across 875 pairs up to 25 x 60."
+description = "Exact IsEFX0 and IsEFXPos verifier auditing sharpPosProfile(n, m) across 49 (n, m) pairs up to 7 x 14 (26 pairs by exhaustive n^m brute force up to 65,536 assignments) and closed-form scale and off-diagonal rank margins across 875 pairs up to 25 x 60."
 
 [[claims]]
 id = "additive-efx0-sharp-multiplicity-n"
-summary = "Verifies exact count-n complete IsEFX0 and IsEFXPos multiplicity of sharpPosProfile(n, m) across 49 parameter pairs (1 <= n <= 7, n+1 <= m <= n+7), zero-valued good separation between IsEFX0 and Plaut-Roughgarden IsEFXPos, and closed-form structural margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35)."
+summary = "Verifies exact count-n complete IsEFX0 and IsEFXPos multiplicity of sharpPosProfile(n, m) across 49 parameter pairs (1 <= n <= 7, n+1 <= m <= n+7), zero-valued good separation between IsEFX0 and Caragiannis et al. positive-good IsEFXPos, and closed-form scale and off-diagonal rank margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35)."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "d07df44f4f39a439dcfa9016b39c2b8c7bfac44e3ab4a7b558ac2d3368672c24"
+sha256 = "74006a19cb41aa393808dd86f639a2029709006410eb7bc4f644f4c9ba87fea0"
 
 [[claims.checks]]
 name = "verify-sharp-multiplicity-family"
@@ -19,7 +19,7 @@ timeout_seconds = 120
 expect_stdout_contains = [
   "Verified BnB vs brute-force IsEFX0/IsEFXPos equivalence and zero-good separation.",
   "Verified exact count-n sharpPosProfile(n, m) across 49 pairs (1 <= n <= 7, n+1 <= m <= n+7; 26 pairs by full n^m brute force).",
-  "Verified closed-form scale and cyclic-tournament margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35).",
+  "Verified closed-form scale and off-diagonal rank margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35).",
 ]
 
 [[claims.checks]]
