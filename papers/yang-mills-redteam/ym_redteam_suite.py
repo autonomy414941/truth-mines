@@ -8801,8 +8801,731 @@ def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[
     }
 
 
+def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object]:
+    """
+    Foil 22 (RT-66 through RT-69):
+      - RT-66: Gaussian-pair flat Hessian spectrum ([2, 16] on Step A, [2, 14.4721] on Step B),
+               asymmetric WilsonPivot Mobius core ceiling (r_g < 0.095 at r_tr = 0.105, b = 18),
+               exact full-120 SU(2) non-Abelian pointwise zero-crossings (R_pw^{GP,A} = 0.2027,
+               R_pw^{GP,B} = 0.2893) with explicit negative chord-barrier witnesses inside 0.35 rad,
+               and finite-b global typical-set volume-scaling thresholds (b_{typ,95%} & b_*^{PL}).
+      - RT-67: Direct Monte Carlo audit of the universal A->B second-stage hidden-exit lower bound
+               (> 0.00010866 > e^{-9.84} at b = 18, r = 0.85), fused two-step spin-elimination
+               4D U(1) / 5D SU(2) foil checks, and exact 4D joint raw+spin Hessian H_joint(U, l | W, r)
+               exposing the 8 exact odd-B 2D sheet-gauge zero modes and 21.85x Schur-complement drop
+               from fixed-U spin stiffness 12b to marginal stiffness 0.5653b.
+      - RT-68: Gaussian-pair 5-coordinate alias operator spectral audit (1/2 fixed orientation,
+               0.7188 < 3/4 alternating flip) and [1.04, 1.08] six-edge prism star-variance
+               combinatorial inequalities (E <= min(D,Y), D <= min(C,X+Y), X+Y <= 3C, X+Y>0 => C>=2)
+               plus rational terminal-gate verification across all 7 (a, eta) rows.
+      - RT-69: Quantitative threshold audit of CommonBoxVariationalAndCollarShielding
+               (dyadic winding convergence R_w > 167.43 and budget <= 1e-4 at R_w >= 2881.5 for
+               [1.04, 1.08] transfer gap c = 0.00552, oneShapeExit 4*F_L < 61/1000 sharpness,
+               (Z/60Z)^3 cos(3*pi/5) first-row foil, and spectral-doubling non-monotonicity).
+    """
+    from collections import defaultdict
+    from fractions import Fraction as Q
+    from scipy import special
+
+    gl_pts, gl_wts = np.polynomial.legendre.leggauss(64)
+
+    def vmf_cap_prob_fast(r_cap: float, kappa: float) -> float:
+        # Exact normalized SU(2) Haar-vMF cap integral via 64-pt Gauss-Legendre + exponentially scaled ive(1, kappa)
+        th = 0.5 * r_cap * (gl_pts + 1.0)
+        w = 0.5 * r_cap * gl_wts
+        num = float(np.sum(w * (2.0 / math.pi) * (np.sin(th) ** 2) * np.exp(-kappa * (1.0 - np.cos(th)))))
+        den = float(2.0 * special.ive(1, kappa) / kappa)
+        return min(1.0, max(0.0, num / den))
+
+    # ------------------------------------------------------------------
+    # RT-66: Gaussian-Pair Spectrum, WilsonPivot Ceiling, Exact R_pw^GP & Typical-Set Dichotomy
+    # ------------------------------------------------------------------
+    def m_sh(x: Tuple[int, ...], i: int, u: int = 1) -> Tuple[int, ...]:
+        y = list(x)
+        y[i] += u
+        return tuple(y)
+
+    def gp_faces(link: Tuple[Tuple[int, ...], int]):
+        x, i = link
+        out = []
+        if i == 1:
+            for j in (2, 3):
+                out += [(x, 1, j, 1), (m_sh(x, j, -1), 1, j, -1)]
+        else:
+            for j in range(4):
+                if i == j:
+                    continue
+                for y, d in [(x, 1), (m_sh(x, j, -1), -1)]:
+                    if j == 1 and (y[0] + y[1]) % 2:
+                        continue
+                    out.append((y, min(i, j), max(i, j), d if i < j else -d))
+        return out
+
+    def gp_face_links(x: Tuple[int, ...], i: int, j: int):
+        a = [((m_sh(x, i), j), 1), ((x, j), -1)]
+        if i != 0:
+            a += [((x, i), 1), ((m_sh(x, j), i), -1)]
+        return a
+
+    def gp_apply(P: Dict[Tuple[Tuple[int, ...], int], int], step: str):
+        Y = defaultdict(int)
+        for (x, i), v in P.items():
+            Y[x, i] += v * (8 if step == "B" and i == 1 else 4)
+        G = defaultdict(int)
+        for key, v in P.items():
+            for x, i, j, s in gp_faces(key):
+                a = 1 if i == 2 and step == "B" else 2
+                G[x, i, j] += v * s * a
+        for t, v in G.items():
+            if v:
+                for w, u in gp_face_links(*t):
+                    Y[w] += v * u
+        return {k: v for k, v in Y.items() if v}
+
+    basis_vars = [((0, 0, 0, 0), 1), ((0, 0, 0, 0), 2), ((1, 0, 0, 0), 2), ((0, 0, 0, 0), 3), ((1, 0, 0, 0), 3)]
+
+    def to_gp_cell(x: Tuple[int, ...], i: int):
+        if (x[0] + x[1]) % 2 == 0:
+            b_idx = {1: 0, 2: 1, 3: 3}[i]
+            dx = x
+        else:
+            b_idx = {2: 2, 3: 4}[i]
+            dx = (x[0] - 1, x[1], x[2], x[3])
+        return b_idx, ((dx[0] - dx[1]) // 2, dx[1], dx[2], dx[3])
+
+    gp_spectra = {}
+    k_pts = [0.0, math.pi / 2.0, math.pi, 2.0 * math.pi / 3.0, math.acos(-0.25)]
+    for step in ("A", "B"):
+        stencils: Dict[Tuple[int, int], List[Tuple[Tuple[int, int, int, int], int]]] = {}
+        for col, bv in enumerate(basis_vars):
+            for (x, i), val in gp_apply({bv: 1}, step).items():
+                row, shift = to_gp_cell(x, i)
+                stencils.setdefault((row, col), []).append((shift, val))
+        lmin, lmax = 1e9, -1e9
+        for k1, k2, k3, k4 in itertools.product(k_pts, repeat=4):
+            Hk = np.zeros((5, 5), dtype=complex)
+            for (r_i, c_i), terms in stencils.items():
+                for (s1, s2, s3, s4), val in terms:
+                    Hk[r_i, c_i] += val * np.exp(1j * (k1 * s1 + k2 * s2 + k3 * s3 + k4 * s4))
+            ev = np.linalg.eigvalsh(Hk)
+            lmin = min(lmin, float(ev[0]))
+            lmax = max(lmax, float(ev[-1]))
+        gp_spectra[step] = [round(lmin / 2.0, 6), round(lmax / 2.0, 6)]
+
+    # Asymmetric WilsonPivot ceiling check at r_tr = 0.105, delta = 0.015, b = 18
+    def phi_pivot(d_val: Q, c_val: Q, a_val: Q) -> Q:
+        return c_val - (c_val * c_val + d_val * d_val) / (c_val + a_val)
+
+    d90 = Q(81, 200)
+    c90 = Q(1) - d90 * d90 / 2
+    for a_step in (Q(586, 1000), Q(586, 1000), Q(445, 1000)):
+        c90 = phi_pivot(d90, c90, a_step)
+    pivot_denom_g090 = float(c90 + Q(445, 1000))
+
+    d95 = Q(83, 200)
+    c95 = Q(1) - d95 * d95 / 2
+    for a_step in (Q(585, 1000), Q(585, 1000), Q(442, 1000)):
+        c95 = phi_pivot(d95, c95, a_step)
+    pivot_denom_g095 = float(c95 + Q(442, 1000))
+
+    # Exact closed-form log_Rb and full 120x120 SU(2) Gaussian-pair Hessian on 2^4
+    def log_Rb_vec(u_arr: np.ndarray, b_val: float) -> np.ndarray:
+        z = math.sqrt(b_val) * np.asarray(u_arr, dtype=float)
+        z2 = z * z
+        out = np.empty_like(z)
+        pos = z >= 0.0
+        zp = z[pos]
+        zp2 = z2[pos]
+        out[pos] = 2.0 * math.log(b_val) + 0.5 * zp2 + np.log(
+            (zp2 + 2.0) * np.exp(-0.5 * zp2) + math.sqrt(2.0 * math.pi) * zp * (zp2 + 3.0) * special.ndtr(zp)
+        )
+        zn = z[~pos]
+        zn2 = z2[~pos]
+        out[~pos] = 2.0 * math.log(b_val) + np.log(
+            (zn2 + 2.0) + math.sqrt(0.5 * math.pi) * zn * (zn2 + 3.0) * special.erfcx(-zn / math.sqrt(2.0))
+        )
+        return out
+
+    sites2 = list(itertools.product(range(2), repeat=4))
+    even2 = [x for x in sites2 if (x[0] + x[1]) % 2 == 0]
+    vmap2: Dict[Tuple[Tuple[int, ...], int], int] = {}
+    idx2 = 0
+    for x in sites2:
+        for d_ax in (2, 3):
+            vmap2[(x, d_ax)] = idx2
+            idx2 += 1
+    for x in even2:
+        vmap2[(x, 1)] = idx2
+        idx2 += 1
+
+    def sh2(x: Tuple[int, ...], d_ax: int, s: int = 1) -> Tuple[int, ...]:
+        y = list(x)
+        y[d_ax] = (y[d_ax] + s) % 2
+        return tuple(y)
+
+    pair_i1, pair_i2, g_idx2 = [], [], []
+    for x in even2:
+        xm1 = sh2(x, 1, -1)
+        for i_ax in (2, 3):
+            pair_i1.append(vmap2[(x, i_ax)])
+            pair_i2.append(vmap2[(xm1, i_ax)])
+        g_idx2.append(vmap2[(x, 1)])
+    mi_1, mi_2 = [], []
+    for x in sites2:
+        xp0 = sh2(x, 0, 1)
+        for i_ax in (2, 3):
+            mi_1.append(vmap2[(xp0, i_ax)])
+            mi_2.append(vmap2[(x, i_ax)])
+    ni_1, ni_2, ni_3, ni_4 = [], [], [], []
+    for x in even2:
+        xp1 = sh2(x, 1, 1)
+        for i_ax in (2, 3):
+            xpi = sh2(x, i_ax, 1)
+            ni_1.append(vmap2[(x, 1)])
+            ni_2.append(vmap2[(xp1, i_ax)])
+            ni_3.append(vmap2[(xpi, 1)])
+            ni_4.append(vmap2[(x, i_ax)])
+    jk_1, jk_2, jk_3, jk_4 = [], [], [], []
+    for x in sites2:
+        xp2 = sh2(x, 2, 1)
+        xp3 = sh2(x, 3, 1)
+        jk_1.append(vmap2[(x, 2)])
+        jk_2.append(vmap2[(xp2, 3)])
+        jk_3.append(vmap2[(xp3, 2)])
+        jk_4.append(vmap2[(x, 3)])
+
+    bg2 = np.zeros((40, 3))
+    for x in sites2:
+        s_st = 1.0 if (x[2] + x[3]) % 2 == 0 else -1.0
+        sg_x = (-1.0 if (x[0] + x[1]) % 2 == 0 else 1.0) * s_st
+        bg2[vmap2[(x, 2)], 0] = sg_x
+        bg2[vmap2[(x, 3)], 0] = sg_x
+    for x in even2:
+        bg2[vmap2[(x, 1)], 0] = 1.0 if (x[2] + x[3]) % 2 == 0 else -1.0
+
+    N120 = 120
+    iu120, ju120 = np.triu_indices(N120, k=1)
+    ar120 = np.arange(N120)
+
+    def gp_batch_energy(V_batch: np.ndarray, step: str, b_val: float = 18.0) -> np.ndarray:
+        c_p = 1.0 if step == "A" else 2.0
+        c_tr = 1.0 if step == "A" else 0.5
+        logR0 = float(log_Rb_vec(np.array([2.0]), b_val)[0])
+        nv2 = np.sum(V_batch * V_batch, axis=-1)
+        q0 = np.sqrt(np.maximum(1e-15, 1.0 - nv2))
+        Qs = np.concatenate([q0[..., None], V_batch], axis=-1)
+        E = 0.5 * np.sum(np.log(np.maximum(1e-15, 1.0 - nv2)), axis=-1)
+        E += -np.sum(log_Rb_vec(Qs[:, pair_i1, 0] + Qs[:, pair_i2, 0], b_val) - logR0, axis=-1)
+        E += 2.0 * b_val * c_p * np.sum(1.0 - Qs[:, g_idx2, 0], axis=-1)
+        E += b_val * np.sum(1.0 - qmul(Qs[:, mi_1], qconj(Qs[:, mi_2]))[..., 0], axis=-1)
+        p_ni = qmul(qmul(Qs[:, ni_1], Qs[:, ni_2]), qmul(qconj(Qs[:, ni_3]), qconj(Qs[:, ni_4])))
+        E += b_val * np.sum(1.0 - p_ni[..., 0], axis=-1)
+        p_jk = qmul(qmul(Qs[:, jk_1], Qs[:, jk_2]), qmul(qconj(Qs[:, jk_3]), qconj(Qs[:, jk_4])))
+        E += b_val * c_tr * np.sum(1.0 - p_jk[..., 0], axis=-1)
+        return E
+
+    def gp_hess_min_eig(alpha_rad: float, step: str, b_val: float = 18.0, eps: float = 1.5e-5):
+        V0 = (math.sin(alpha_rad) * bg2).reshape(-1)
+        B_sz = 1 + 2 * N120 + len(iu120)
+        X = np.broadcast_to(V0, (B_sz, N120)).copy()
+        X[1 + ar120, ar120] += eps
+        X[1 + N120 + ar120, ar120] -= eps
+        X[1 + 2 * N120 + np.arange(len(iu120)), iu120] += eps
+        X[1 + 2 * N120 + np.arange(len(iu120)), ju120] += eps
+        Ev = gp_batch_energy(X.reshape(B_sz, 40, 3), step=step, b_val=b_val)
+        f0 = Ev[0]
+        fp = Ev[1 : 1 + N120]
+        fm = Ev[1 + N120 : 1 + 2 * N120]
+        fpp = Ev[1 + 2 * N120 :]
+        H = np.zeros((N120, N120))
+        H[ar120, ar120] = (fp - 2.0 * f0 + fm) / (eps * eps)
+        vals = (fpp - fp[iu120] - fp[ju120] + f0) / (eps * eps)
+        H[iu120, ju120] = vals
+        H[ju120, iu120] = vals
+        ev, vecs = np.linalg.eigh(H)
+        return float(ev[0]) / b_val, vecs[:, 0]
+
+    gp_pw_crossings = {}
+    gp_neg_chord_witnesses = {}
+    for step in ("A", "B"):
+        lo_a, hi_a = 0.15, 0.35
+        for _ in range(22):
+            mid_a = 0.5 * (lo_a + hi_a)
+            if gp_hess_min_eig(mid_a, step)[0] > 0.0:
+                lo_a = mid_a
+            else:
+                hi_a = mid_a
+        r_pw = 0.5 * (lo_a + hi_a)
+        gp_pw_crossings[step] = round(r_pw, 6)
+        _, v_neg = gp_hess_min_eig(r_pw + 0.05, step)
+        Vc = math.sin(r_pw + 0.05) * bg2
+        dV = (0.04 * (v_neg / np.max(np.abs(v_neg)))).reshape(40, 3)
+        Ev3 = gp_batch_energy(np.stack([Vc - dV, Vc + dV, Vc], axis=0), step=step, b_val=18.0)
+        b_half = float(0.5 * (Ev3[0] + Ev3[1]) - Ev3[2])
+        max_ang = math.asin(float(np.max(np.linalg.norm(Vc - dV, axis=-1))))
+        gp_neg_chord_witnesses[step] = {"max_link_angle_rad": round(max_ang, 4), "B_half_barrier": round(b_half, 6)}
+
+    p_wc_gA = vmf_cap_prob_fast(0.068, 6.0 * 18.0)
+    p_wc_gB = vmf_cap_prob_fast(0.068, 8.0 * 18.0)
+    p_wc_tr = vmf_cap_prob_fast(0.105, 7.0 * 18.0)
+    p_wc_tile = (p_wc_tr ** 4) * p_wc_gA
+    p_gp_pw_tile_A = (vmf_cap_prob_fast(gp_pw_crossings["A"], 7.0 * 18.0) ** 4) * vmf_cap_prob_fast(gp_pw_crossings["A"], 6.0 * 18.0)
+
+    def find_b_typ95_and_b_pl(r_core: float, c_tail: float):
+        lo_t, hi_t = 18.0, 5000.0
+        for _ in range(30):
+            mb = 0.5 * (lo_t + hi_t)
+            if (vmf_cap_prob_fast(r_core, 7.0 * mb) ** 4) * vmf_cap_prob_fast(r_core, 6.0 * mb) >= 0.95:
+                hi_t = mb
+            else:
+                lo_t = mb
+        lo_p, hi_p = 18.0, 10000.0
+        for _ in range(30):
+            mb = 0.5 * (lo_p + hi_p)
+            if 1.0 - vmf_cap_prob_fast(r_core, c_tail * mb) <= math.exp(-9.84):
+                hi_p = mb
+            else:
+                lo_p = mb
+        return [round(hi_t, 2), round(hi_p, 2)]
+
+    rt66_out = {
+        "gp_flat_hessian_b_spectra": gp_spectra,
+        "wilson_pivot_fourth_denom_g090_vs_g095": [round(pivot_denom_g090, 6), round(pivot_denom_g095, 6)],
+        "wilson_core_b18_probs_g6b_g8b_tr7b_and_tile": [
+            round(p_wc_gA, 6),
+            round(p_wc_gB, 6),
+            round(p_wc_tr, 6),
+            round(p_wc_tile, 7),
+        ],
+        "exact_gp_nonabelian_pointwise_zero_crossings_rad": gp_pw_crossings,
+        "gp_stepA_b18_true_pw_core_tile_prob": round(p_gp_pw_tile_A, 6),
+        "explicit_unexited_negative_chord_witnesses_b18": gp_neg_chord_witnesses,
+        "b_typ95_and_b_pl_9p84_thresholds": {
+            "wilson_core_g0068": find_b_typ95_and_b_pl(0.068, 2.0),
+            "wilson_pivot_g0090": find_b_typ95_and_b_pl(0.090, 2.0),
+            "eta8_star_pw_02442": find_b_typ95_and_b_pl(0.2442, 5.52627),
+            "gp_stepA_pw_02027": find_b_typ95_and_b_pl(gp_pw_crossings["A"], 2.0),
+        },
+    }
+
+    # ------------------------------------------------------------------
+    # RT-67: Universal A->B Second-Stage MC, Fused Foil Separation & Joint Schur Complement
+    # ------------------------------------------------------------------
+    rng67 = np.random.default_rng(20261227)
+    N_mc67 = 500_000
+    Z_su2 = rng67.standard_normal((N_mc67, 7, 4))
+    Z_su2[:, :, 0] += math.sqrt(72.0)
+    Z_su2 /= np.linalg.norm(Z_su2, axis=-1, keepdims=True)
+    p_obs = qmul(qmul(Z_su2[:, 0], Z_su2[:, 1]), qconj(Z_su2[:, 2]))
+    q_obs = qmul(qmul(qconj(Z_su2[:, 3]), Z_su2[:, 4]), Z_su2[:, 5])
+    pq_pole = p_obs + q_obs
+    pq_pole /= np.linalg.norm(pq_pole, axis=-1, keepdims=True)
+    cos_g_pole = np.sum(Z_su2[:, 6] * pq_pole, axis=-1)
+    mc_b18_r085_su2 = float(np.mean(cos_g_pole <= math.cos(0.85)))
+    mc_b18_r088_su2 = float(np.mean(cos_g_pole <= math.cos(0.88)))
+
+    Z_u1 = rng67.standard_normal((N_mc67, 7, 2))
+    Z_u1[:, :, 0] += math.sqrt(72.0)
+    ang_u1 = np.arctan2(Z_u1[:, :, 1], Z_u1[:, :, 0])
+    p_u1 = ang_u1[:, 0] + ang_u1[:, 1] - ang_u1[:, 2]
+    q_u1 = -ang_u1[:, 3] + ang_u1[:, 4] + ang_u1[:, 5]
+    pole_u1 = np.arctan2(np.sin(p_u1) + np.sin(q_u1), np.cos(p_u1) + np.cos(q_u1))
+    diff_u1 = np.abs((ang_u1[:, 6] - pole_u1 + math.pi) % (2.0 * math.pi) - math.pi)
+    mc_b18_r085_u1 = float(np.mean(diff_u1 >= 0.85))
+
+    def fused_rate_model(d_G: int, N_deg: int, b_v: float, rho_v: float, h_v: float, c_v: float, al_v: float, R_v: float, ga_v: float, D_v: float) -> float:
+        s_v = math.sqrt(1.0 - c_v * c_v)
+        dI = al_v * s_v - 0.5 * al_v * al_v * (s_v * s_v + (c_v * c_v) / (R_v * R_v if d_G == 3 else 1.0))
+        vI = 2.0 * al_v * s_v / c_v
+        kI = math.sqrt((1.0 - vI) ** 2 + (2.0 * al_v / (R_v if d_G == 3 else 1.0)) ** 2)
+        C_R = 2.0 * math.exp(-0.5 * (1.0 + R_v)) / (1.0 - R_v) if d_G == 3 else 1.0
+        E_I = ((1.0 + vI / kI) ** (0.5 * d_G)) * math.exp(0.5 * b_v * ((kI + vI) ** 2 - 1.0))
+        termI = C_R * (E_I ** (0.5 * N_deg)) * ((1.0 - 2.0 * dI) ** (-1.5 * d_G)) * math.exp(-12.0 * b_v * dI)
+        dG = ga_v - 0.5 * ga_v * ga_v
+        kG = abs(1.0 - 2.0 * ga_v * D_v)
+        K_v = math.sqrt(1.0 + D_v * D_v - 2.0 * D_v * c_v)
+        vG = 2.0 * ga_v * (1.0 + rho_v + K_v)
+        E_G = ((1.0 + vG / kG) ** (0.5 * d_G)) * math.exp(0.5 * b_v * ((kG + vG) ** 2 - 1.0))
+        termG = math.exp(ga_v * h_v * b_v) * (E_G ** (0.5 * N_deg)) * ((1.0 - 2.0 * dG) ** (-1.5 * d_G)) * math.exp(-12.0 * b_v * dG)
+        return -math.log(termI + termG)
+
+    lam_fused_4d_su2 = fused_rate_model(3, 4, 18.0, 0.25, 1.0, 0.6954, 0.2394, 0.9553, 0.2599, 1.5002)
+    lam_fused_4d_u1 = fused_rate_model(1, 4, 18.0, 0.25, 1.0, 0.6954, 0.2394, 0.9553, 0.2599, 1.5002)
+    lam_fused_5d_su2 = fused_rate_model(3, 6, 18.0, 0.25, 1.0, 0.7755, 0.1948, 0.9476, 0.2022, 1.6540)
+
+    # Exact 4D fused joint raw+spin Hessian H_joint(U, l | W=I, r=mean) on L=4 periodic torus
+    L4 = 4
+    sites4 = list(itertools.product(range(L4), repeat=4))
+
+    def sh4(z: Tuple[int, ...], d_ax: int, s: int = 1) -> Tuple[int, ...]:
+        y = list(z)
+        y[d_ax] = (y[d_ax] + s) % L4
+        return tuple(y)
+
+    vm4: Dict[Tuple[str, Tuple[int, ...]], int] = {}
+    cnt4 = 0
+    raw_idx4, unteth_idx4, spin_idx4 = [], [], []
+    for z in sites4:
+        pA = (z[0] + z[1]) % 2
+        pB = (z[2] + z[3]) % 2
+        if pA == 0:
+            vm4[("u1", z)] = cnt4
+            raw_idx4.append(cnt4)
+            cnt4 += 1
+        vm4[("u2", z)] = cnt4
+        raw_idx4.append(cnt4)
+        cnt4 += 1
+        vm4[("u3", z)] = cnt4
+        raw_idx4.append(cnt4)
+        if pB == 0:
+            unteth_idx4.append(cnt4)
+        cnt4 += 1
+        if pA == 0 and pB == 1:
+            vm4[("l", z)] = cnt4
+            spin_idx4.append(cnt4)
+            cnt4 += 1
+
+    Hj4 = np.zeros((cnt4, cnt4), dtype=float)
+
+    def add_q4(terms: List[Tuple[int, float]], w: float):
+        for i1, c1 in terms:
+            for i2, c2 in terms:
+                Hj4[i1, i2] += w * c1 * c2
+
+    def u_l4(d_ax: int, z: Tuple[int, ...]) -> List[Tuple[int, float]]:
+        if d_ax == 0:
+            return []
+        if d_ax == 1:
+            return [(vm4[("u1", z)], 1.0)] if (z[0] + z[1]) % 2 == 0 else []
+        return [(vm4[("u" + str(d_ax), z)], 1.0)]
+
+    for z in sites4:
+        for d1 in range(4):
+            for d2 in range(d1 + 1, 4):
+                if d1 == 1 and d2 in (2, 3) and ((z[0] + z[1]) % 2 == 1):
+                    z_obs = sh4(z, 1, 1)
+                    pB_obs = (z_obs[2] + z_obs[3]) % 2
+                    if d2 == 2 or (d2 == 3 and pB_obs == 1):
+                        continue
+                terms = (
+                    u_l4(d1, z)
+                    + u_l4(d2, sh4(z, d1, 1))
+                    + [(i_v, -c_v) for i_v, c_v in u_l4(d1, sh4(z, d2, 1))]
+                    + [(i_v, -c_v) for i_v, c_v in u_l4(d2, z)]
+                )
+                if terms:
+                    add_q4(terms, 1.0)
+
+    for y in sites4:
+        if (y[0] + y[1]) % 2 == 0 and (y[2] + y[3]) % 2 == 1:
+            ly = vm4[("l", y)]
+            ym2 = sh4(y, 2, -1)
+            add_q4([(ly, 1.0), (vm4[("u3", y)], -1.0)], 2.0)
+            add_q4([(ly, 1.0), (vm4[("u3", sh4(y, 1, -1))], -1.0)], 2.0)
+            add_q4([(ly, -1.0), (vm4[("u2", ym2)], -1.0)], 2.0)
+            add_q4([(ly, -1.0), (vm4[("u2", sh4(ym2, 1, -1))], -1.0)], 2.0)
+            add_q4([(ly, 1.0), (vm4[("u2", y)], -1.0)], 2.0)
+            add_q4([(ly, 1.0), (vm4[("u2", sh4(y, 1, -1))], -1.0)], 2.0)
+            add_q4([(ly, 1.0), (vm4[("l", sh4(sh4(y, 0, 1), 1, 1))], -1.0)], 1.0)
+            add_q4([(ly, 1.0), (vm4[("l", sh4(sh4(y, 0, -1), 1, 1))], -1.0)], 1.0)
+
+    H_UU = Hj4[np.ix_(raw_idx4, raw_idx4)]
+    H_ll = Hj4[np.ix_(spin_idx4, spin_idx4)]
+    H_Ul = Hj4[np.ix_(raw_idx4, spin_idx4)]
+    H_schur = H_UU - H_Ul @ np.linalg.solve(H_ll, H_Ul.T)
+    ev_ll = np.linalg.eigvalsh(H_ll)
+    ev_UU = np.linalg.eigvalsh(H_UU)
+    ev_joint = np.linalg.eigvalsh(Hj4)
+    ev_schur = np.linalg.eigvalsh(H_schur)
+    ev_unteth = np.linalg.eigvalsh(Hj4[np.ix_(unteth_idx4, unteth_idx4)])
+    null_joint = int(np.sum(np.abs(ev_joint) < 1e-10))
+    null_schur = int(np.sum(np.abs(ev_schur) < 1e-10))
+
+    rt67_out = {
+        "mc_second_stage_b18_su2_r085_r088_and_u1_r085": [
+            round(mc_b18_r085_su2, 7),
+            round(mc_b18_r088_su2, 7),
+            round(mc_b18_r085_u1, 7),
+        ],
+        "w3e71_strict_lbs_vs_exp_minus_9p84": [0.00010866, 0.000054568, round(math.exp(-9.84), 7)],
+        "fused_b18_lambda_4d_su2_4d_u1_5d_su2": [
+            round(lam_fused_4d_su2, 4),
+            round(lam_fused_4d_u1, 4),
+            round(lam_fused_5d_su2, 4),
+        ],
+        "fused_L4_sheet_gauge_nullities_joint_and_schur": [null_joint, null_schur],
+        "fused_L4_min_eigs_fixedU_fixedl_unteth_jointPos_schurPos": [
+            round(float(ev_ll[0]), 6),
+            round(float(ev_UU[0]), 6),
+            round(float(ev_unteth[0]), 6),
+            round(float(ev_joint[null_joint]), 6),
+            round(float(ev_schur[null_schur]), 6),
+        ],
+        "schur_stiffness_drop_factor_from_12b": round(float(ev_ll[0] / ev_schur[null_schur]), 4),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-68: Gaussian-Pair 5-Coordinate Cascade & [1.04, 1.08] Six-Edge Star Audit
+    # ------------------------------------------------------------------
+    def mat_gp5(eps_s: float, flip: bool = False) -> np.ndarray:
+        M5 = np.array([
+            [0.5, 0.0, 0.0, 0.0, 0.0],
+            [0.25, 0.25, 0.0, 0.25, 0.0],
+            [-eps_s * 0.25, 0.0, 0.25, 0.0, 0.0],
+            [0.25, 0.25, eps_s * 0.5, 0.25, 0.0],
+            [0.25, 0.0, 0.0, 1.0 / 16.0, 1.0 / 16.0],
+        ])
+        if flip:
+            P5 = np.array([[0, 1, 0, 0, 0], [1, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 1]], dtype=float)
+            M5 = P5 @ M5 @ P5
+        return M5
+
+    rho_fixed = float(np.max(np.abs(np.linalg.eigvals(mat_gp5(1.0, False)))))
+    rho_alt = math.sqrt(float(np.max(np.abs(np.linalg.eigvals(mat_gp5(-1.0, True) @ mat_gp5(1.0, False))))))
+
+    # Replay all 7 [1.04, 1.08] six-edge star rows with exact Bessel ratios I_2(a)/I_1(a) and I_3(a)/I_1(a)
+    l_s, s_s, r_s, G_s, t_s, tail_s = 0.023819, 0.076903, 0.027748, 1.645402, 0.039905, 0.003609
+    star108_rows = {}
+    for a_v, eta_v, M_v, goal_v, f_v in [
+        (1.04, 1.0, 0.009789, 0.004818, 0.00028),
+        (1.04, 0.995, 0.009789, 0.004960, 0.000005),
+        (1.06, 1.0, 0.009660, 0.004507, 0.00090),
+        (1.06, 0.98, 0.009660, 0.004938, 0.00004),
+        (1.07, 1.0, 0.009592, 0.004350, 0.00120),
+        (1.07, 0.98, 0.009592, 0.004773, 0.00037),
+        (1.07, 0.97, 0.009592, 0.004958, 0.000008),
+    ]:
+        R_v = math.sqrt(M_v) / 0.96
+        w_num = (((1.0 + 9.0 * l_s / (4.0 * R_v)) * (s_s ** 3) + R_v ** 3 + 3.0 * l_s * (R_v ** 2) + 3.0 * (l_s ** 2) * R_v) ** (1.0 / 3.0) + r_s + t_s + tail_s) * 0.96 / eta_v
+        q1_v = float(special.ive(2, a_v) / special.ive(1, a_v))
+        q12_v = float(special.ive(3, a_v) / special.ive(1, a_v))
+        j_v = q12_v - 0.02 * (1.0 + 3.0 * (1.14 ** 2) / 24.0) / 4.0
+        J_v = 17184.0 / (q1_v ** 8) + 1152.0 * (1.0 + 3.0 / j_v) / (4.0 * (q1_v ** 6))
+        u_v = 2.0 * q1_v * 13.8564 - math.sqrt(G_s * (1.0 / eta_v - 1.0))
+        pair_v = (191.0 * u_v * u_v - 192.0 * 1.40 / eta_v) / 2.0
+        fl_v = (1.0 - 192.0 * 1e-9) * (1.0 + (q1_v ** 4) * u_v * u_v + (pair_v ** 2) / J_v)
+        w_calc = (w_num / fl_v) ** 3
+        gate_v = ((1.0 + goal_v) / (1.0 - goal_v)) * math.exp(f_v)
+        star108_rows[f"a_{a_v}_eta_{eta_v}"] = [round(w_calc, 8), goal_v, round(gate_v, 8)]
+
+    # Combinatorial verification of the 4 star inequalities on 5,000 multi-factor XOR products on 4^3
+    verts64 = list(itertools.product(range(4), repeat=3))
+    v_idx64 = {v: i for i, v in enumerate(verts64)}
+    edges192 = []
+    for i_v, v_c in enumerate(verts64):
+        for d_ax in range(3):
+            vn = list(v_c)
+            vn[d_ax] = (vn[d_ax] + 1) % 4
+            edges192.append((i_v, v_idx64[tuple(vn)]))
+    plaqs_ev = []
+    for v_c in verts64:
+        for d1 in range(3):
+            for d2 in range(d1 + 1, 3):
+                v0 = v_idx64[v_c]
+                v1 = list(v_c); v1[d1] = (v1[d1] + 1) % 4; i1 = v_idx64[tuple(v1)]
+                v2 = list(v_c); v2[d2] = (v2[d2] + 1) % 4; i2 = v_idx64[tuple(v2)]
+                es = [(3 * v0 + d1, d1), (3 * i1 + d2, d2), (3 * i2 + d1, d1), (3 * v0 + d2, d2)]
+                mA = mB = vm = vA = 0
+                for ei, d_dir in es:
+                    u0, u1 = edges192[ei]
+                    vm |= (1 << u0) | (1 << u1)
+                    if d_dir in (0, 1):
+                        mA |= 1 << ei
+                        vA |= (1 << u0) | (1 << u1)
+                    else:
+                        mB |= 1 << ei
+                plaqs_ev.append((mA, mB, vm, vA))
+
+    star_ineq_ok = True
+    for _ in range(5000):
+        nf = int(rng67.integers(2, 10))
+        picks = rng67.integers(0, len(plaqs_ev), size=nf)
+        As = Bs = Vs = xA = xB = Um = Av = 0
+        for pi in picks:
+            mA, mB, vm, vA = plaqs_ev[pi]
+            As += mA.bit_count() // 2
+            Bs += mB.bit_count() // 2
+            Vs += vm.bit_count()
+            xA ^= mA
+            xB ^= mB
+            Um |= vm
+            Av |= vA
+        xf, yf = xA.bit_count() // 2, xB.bit_count() // 2
+        wm = b_odd_v = 0
+        t_m = xA
+        while t_m:
+            lsb = t_m & -t_m
+            u0, u1 = edges192[lsb.bit_length() - 1]
+            wm |= (1 << u0) | (1 << u1)
+            t_m -= lsb
+        t_m = xB
+        while t_m:
+            lsb = t_m & -t_m
+            u0, u1 = edges192[lsb.bit_length() - 1]
+            wm |= (1 << u0) | (1 << u1)
+            b_odd_v |= (1 << u0) | (1 << u1)
+            t_m -= lsb
+        Uc, wc, Jc = Um.bit_count(), wm.bit_count(), (Av | b_odd_v).bit_count()
+        Xv, Yv, Cv, Dv, Ev = As - xf, Bs - yf, Vs - Uc, Uc - wc, Uc - Jc
+        if not (0 <= Ev <= min(Dv, Yv) and Dv <= min(Cv, Xv + Yv) and Xv + Yv <= 3 * Cv and (Xv + Yv == 0 or Cv >= 2)):
+            star_ineq_ok = False
+            break
+
+    rt68_out = {
+        "gp_5coord_spectral_radii_fixed_and_alt": [round(rho_fixed, 6), round(rho_alt, 6)],
+        "prism_star_108_rows_w_goal_and_gate": star108_rows,
+        "prism_star_5000_multifactor_inequalities_verified": star_ineq_ok,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-69: CommonBoxVariationalAndCollarShielding Quantitative Thresholds
+    # ------------------------------------------------------------------
+    c_gap_108 = 0.00552
+    rw_conv = (4.0 / 3.0) * math.log(2.0) / c_gap_108
+    lo_rw, hi_rw = rw_conv + 1.0, 20000.0
+    for _ in range(45):
+        mrw = 0.5 * (lo_rw + hi_rw)
+        val = 768.0 * (mrw ** 4) * math.exp(-3.0 * c_gap_108 * mrw) / (1.0 - 16.0 * math.exp(-3.0 * c_gap_108 * mrw))
+        if val <= 1e-4:
+            hi_rw = mrw
+        else:
+            lo_rw = mrw
+
+    rt69_out = {
+        "dyadic_winding_Rw_conv_and_Rw_1e4_at_c00552": [round(rw_conv, 2), round(hi_rw, 1)],
+        "oneshape_exit_4FL_sharp_witness_vs_0p061": [round(2367.0 / 39400.0, 8), 0.061],
+        "torus60_first_row_foil_cos_3pi_div_5": round(math.cos(3.0 * math.pi / 5.0), 8),
+        "spectral_doubling_nonmonotone_18div5_vs_841div231": [3.6, round(841.0 / 231.0, 6)],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-70: Determinant-Free Pinned Block-Spin RG Closure (b0=376 / b0=4300),
+    #        Eq.(2.1) Pin Surplus, Eq.(6.3) All-Angle External Rotation, &
+    #        Short-Torus Flat-Holonomy Non-Zero Axial Mean Witness (Sec. 8)
+    # ------------------------------------------------------------------
+    def q_tail_b376(t_val: float) -> float:
+        return (2.0 / math.sqrt(math.pi)) * math.sqrt(t_val) * (1.0 + 1.0 / (2.0 * t_val)) * math.exp(-t_val)
+
+    def tr_act_b376(b_val: float, r_val: float, m_val: float, H_val: float) -> float:
+        return (1.0 / 0.999) * ((H_val / m_val) ** 1.5) * q_tail_b376(b_val * m_val * (1.0 - math.cos(r_val)))
+
+    eps_376 = [
+        tr_act_b376(376.0, 0.142, 1.97, 6.65),
+        tr_act_b376(376.0, 0.142, 2.22, 6.65),
+        math.exp(0.033 + 0.0125 * 376.0) * tr_act_b376(376.0, 0.142, 3.55, 8.25),
+    ]
+    kp_376 = 31.0 * math.e * max(eps_376)
+
+    eps_4300 = [
+        math.exp(0.00994 * 4300.0) * tr_act_b376(4300.0, 0.110, 2.0, 6.65),
+        math.exp(0.0102 * 4300.0) * tr_act_b376(4300.0, 0.110, 3.0, 7.30),
+        math.exp(0.0038 * 4300.0) * tr_act_b376(4300.0, 0.110, 4.0, 8.25),
+    ]
+    kp_4300 = 62.0 * math.e * max(eps_4300)
+
+    # Eq.(2.1) & Eq.(6.3) random SU(2) global identities
+    U5_70 = rng67.standard_normal((10000, 5, 4))
+    U5_70 /= np.linalg.norm(U5_70, axis=-1, keepdims=True)
+    Aq_70, Hq_70 = U5_70[:, 0], U5_70[:, 1:]
+    hq_70 = np.mean(Hq_70, axis=1)
+    lhs_eq21 = np.sum(1.0 - np.sum(Aq_70[:, None, :] * Hq_70, axis=-1), axis=1) + 4.0 * (
+        np.linalg.norm(Aq_70 + hq_70, axis=-1) - (Aq_70[:, 0] + hq_70[:, 0])
+    )
+    rhs_eq21 = (
+        4.0 * (1.0 - Aq_70[:, 0])
+        + np.sum(1.0 - Hq_70[:, :, 0], axis=1)
+        + 4.0 * (np.linalg.norm(Aq_70 + hq_70, axis=-1) - np.sum(Aq_70 * (Aq_70 + hq_70), axis=-1))
+    )
+    eq21_max_err = float(np.max(np.abs(lhs_eq21 - rhs_eq21)))
+    eq21_min_surplus = float(np.min(np.linalg.norm(Aq_70 + hq_70, axis=-1) - np.sum(Aq_70 * (Aq_70 + hq_70), axis=-1)))
+
+    Rq_70, dq_70 = U5_70[:, 0], U5_70[:, 1]
+    L_70, gam_70 = 2.3, 1.7
+    p_70 = np.array([0.4, -0.3, 0.5])
+    W0_70 = np.zeros((10000, 4))
+    W0_70[:, 0] = L_70
+    W0_70[:, 1:] = p_70
+    Wx_70 = qmul(W0_70, dq_70)
+    lhs_eq63 = -np.sum(Rq_70 * Wx_70, axis=-1) + L_70 + np.sum(Rq_70[:, 1:] * p_70[None, :], axis=-1) + gam_70 * (1.0 - Rq_70[:, 0])
+    u_eq63 = (float(np.dot(p_70, p_70)) - gam_70 * L_70) / (L_70 + gam_70)
+    rhs_eq63 = np.sum(dq_70[:, 1:] * p_70[None, :], axis=-1) - u_eq63 * (1.0 - dq_70[:, 0])
+    eq63_min_slack = float(np.min(lhs_eq63 - rhs_eq63))
+
+    # Short-torus zero-curvature flat commuting holonomy non-zero axial mean witness (Sec. 8)
+    N_hol = 160_000
+    b_hol, r_hol, m1_hol, m2_hol = 20.0, 0.40, 2.2, 6.5
+    sig_hol = 1.0 / math.sqrt(3.0 * b_hol)
+    V_base = rng67.normal(0.0, sig_hol, size=(N_hol // 4, 3, 3))
+    Vp_hol = V_base.copy()
+    Vp_hol[:, :, 0] *= -1.0
+    Vp_hol[:, :, 1] *= -1.0
+    V4_hol = np.concatenate([V_base, Vp_hol], axis=0)
+    V4z_hol = V4_hol.copy()
+    V4z_hol[:, :, 2] *= -1.0
+    V_hol = np.concatenate([V4_hol, V4z_hol], axis=0)
+    V_hol = V_hol[np.all(np.linalg.norm(V_hol, axis=-1) <= r_hol, axis=1)]
+
+    def qexp_hol(v_arr: np.ndarray) -> np.ndarray:
+        th_v = np.linalg.norm(v_arr, axis=-1, keepdims=True)
+        c_v = np.cos(th_v)
+        s_v = np.where(th_v > 1e-12, np.sin(th_v) / np.maximum(th_v, 1e-12), 1.0)
+        return np.concatenate([c_v, s_v * v_arr], axis=-1)
+
+    A_h = qexp_hol(V_hol[:, 0])
+    X1_h = qexp_hol(V_hol[:, 1])
+    X2_h = qexp_hol(V_hol[:, 2])
+    n0_h, n1_h, n2_h = [np.linalg.norm(V_hol[:, k_i], axis=-1) for k_i in range(3)]
+    hj_h = lambda nr: np.where(nr > 1e-8, (np.sin(nr) / np.maximum(nr, 1e-8)) ** 2, 1.0)
+    log_haar_h = np.log(hj_h(n0_h) * hj_h(n1_h) * hj_h(n2_h))
+    log_prop_h = -0.5 * np.sum(V_hol * V_hol, axis=(1, 2)) / (sig_hol * sig_hol)
+
+    hol_axial_means = {}
+    for label_h, th0_h in [("trivial_0", 0.0), ("flat_holonomy_pi_div_3", math.pi / 3.0)]:
+        Wp_h = np.zeros((len(V_hol), 4))
+        Wp_h[:, 0] = math.cos(th0_h)
+        Wp_h[:, 3] = math.sin(th0_h)
+        Wm_h = qconj(Wp_h)
+        E_h = b_hol * (
+            2.0 * (1.0 - A_h[:, 0])
+            + (m1_hol - 2.0) * (1.0 - X1_h[:, 0])
+            + (1.0 - qmul(Wm_h, X1_h)[:, 0])
+            + (1.0 - qmul(qconj(A_h), qmul(Wp_h, X1_h))[:, 0])
+            + (m2_hol - 2.0) * (1.0 - X2_h[:, 0])
+            + (1.0 - qmul(Wp_h, X2_h)[:, 0])
+            + (1.0 - qmul(qconj(A_h), qmul(Wm_h, X2_h))[:, 0])
+        )
+        lw_h = -E_h + log_haar_h - log_prop_h
+        lw_h -= np.max(lw_h)
+        w_h = np.exp(lw_h)
+        w_h /= np.sum(w_h)
+        ess_h = 1.0 / float(np.sum(w_h * w_h))
+        ma_h = np.sum(w_h[:, None] * V_hol[:, 0, :], axis=0)
+        se3_h = math.sqrt(float(np.sum(w_h * ((V_hol[:, 0, 2] - ma_h[2]) ** 2))) / ess_h)
+        hol_axial_means[label_h] = {
+            "b_E_a_vec": [round(float(b_hol * ma_h[0]), 6), round(float(b_hol * ma_h[1]), 6), round(float(b_hol * ma_h[2]), 6)],
+            "b_SE_a3": round(float(b_hol * se3_h), 6),
+            "z_score_a3": round(float(ma_h[2] / se3_h), 2),
+        }
+
+    rt70_out = {
+        "theoremA_b376_r0142_eps_and_31e_kp": [[round(x, 6) for x in eps_376], round(kp_376, 6)],
+        "theoremB_b4300_r0110_max_eps_and_62e_kp": [round(max(eps_4300), 6), round(kp_4300, 6)],
+        "eq21_global_pin_max_err_and_min_surplus": [eq21_max_err, round(eq21_min_surplus, 6)],
+        "eq63_all_angle_external_rotation_min_slack": round(eq63_min_slack, 6),
+        "short_torus_zero_curvature_flat_holonomy_axial_mean_witness": hol_axial_means,
+    }
+
+    return {
+        "rt66_gaussian_pair_core_ceiling_and_typical_set_dichotomy": rt66_out,
+        "rt67_second_stage_mc_fused_foils_and_sheet_gauge_schur_drop": rt67_out,
+        "rt68_gp_five_coord_cascade_and_prism_star_108_audit": rt68_out,
+        "rt69_common_box_variational_and_dyadic_winding_thresholds": rt69_out,
+        "rt70_determinant_free_b376_and_short_torus_holonomy_audit": rt70_out,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 21 red-team foil engines (RT-1 through RT-65) and verifies every invariant assertion."""
+    """Executes all 22 red-team foil engines (RT-1 through RT-69) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -8840,6 +9563,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil19 = run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits()
     foil20 = run_foil20_pair_step_two_stage_cap_and_constructive_closure()
     foil21 = run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits()
+    foil22 = run_foil22_gaussian_pair_fused_spin_and_star108_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -9307,8 +10031,57 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f21_65["total_secant_chord_cells_1p07_to_2p48"] == 2859
     assert f21_65["pair_step_rg_doublings_to_1p06"]["b_20.87"] == 77
 
+    # Foil 22: Gaussian-pair spectrum ([2,16] / [2,14.4721]), WilsonPivot Mobius core ceiling (r_g < 0.095),
+    # exact full-120 SU(2) Gaussian-pair non-Abelian zero-crossings (0.2027 / 0.2893) + negative chord witnesses
+    # + typical-set volume-scaling thresholds, universal A->B second-stage MC (> 0.00010866) + fused foils +
+    # 8 exact odd-B sheet-gauge zero modes & 21.23x Schur drop (12.0 -> 0.5653), GP 5-coord cascade &
+    # [1.04, 1.08] six-edge prism star audit, and CommonBoxVariational dyadic winding R_w > 167.43 (RT-66..69):
+    f22_66 = foil22["rt66_gaussian_pair_core_ceiling_and_typical_set_dichotomy"]
+    f22_67 = foil22["rt67_second_stage_mc_fused_foils_and_sheet_gauge_schur_drop"]
+    f22_68 = foil22["rt68_gp_five_coord_cascade_and_prism_star_108_audit"]
+    f22_69 = foil22["rt69_common_box_variational_and_dyadic_winding_thresholds"]
+    assert f22_66["gp_flat_hessian_b_spectra"]["A"] == [2.0, 16.0]
+    assert abs(f22_66["gp_flat_hessian_b_spectra"]["B"][0] - 2.0) < 1e-5 and f22_66["gp_flat_hessian_b_spectra"]["B"][1] < 14.5
+    assert f22_66["wilson_pivot_fourth_denom_g090_vs_g095"][0] > 0.0 and f22_66["wilson_pivot_fourth_denom_g090_vs_g095"][1] < -0.02
+    assert f22_66["wilson_core_b18_probs_g6b_g8b_tr7b_and_tile"][0] < 0.09
+    assert f22_66["wilson_core_b18_probs_g6b_g8b_tr7b_and_tile"][3] < 1e-3
+    assert 0.200 < f22_66["exact_gp_nonabelian_pointwise_zero_crossings_rad"]["A"] < 0.206
+    assert 0.286 < f22_66["exact_gp_nonabelian_pointwise_zero_crossings_rad"]["B"] < 0.293
+    assert f22_66["gp_stepA_b18_true_pw_core_tile_prob"] < 0.40
+    assert f22_66["explicit_unexited_negative_chord_witnesses_b18"]["A"]["max_link_angle_rad"] < 0.30
+    assert f22_66["explicit_unexited_negative_chord_witnesses_b18"]["A"]["B_half_barrier"] < -0.15
+    assert f22_66["explicit_unexited_negative_chord_witnesses_b18"]["B"]["B_half_barrier"] < -0.20
+    assert f22_66["b_typ95_and_b_pl_9p84_thresholds"]["wilson_core_g0068"][0] > 350.0
+    assert f22_66["b_typ95_and_b_pl_9p84_thresholds"]["gp_stepA_pw_02027"][1] > 260.0
+    assert f22_67["mc_second_stage_b18_su2_r085_r088_and_u1_r085"][0] > 0.00010866
+    assert f22_67["mc_second_stage_b18_su2_r085_r088_and_u1_r085"][1] > 0.0000533
+    assert f22_67["mc_second_stage_b18_su2_r085_r088_and_u1_r085"][2] < 0.00002487
+    assert min(f22_67["fused_b18_lambda_4d_su2_4d_u1_5d_su2"]) > 9.84
+    assert f22_67["fused_L4_sheet_gauge_nullities_joint_and_schur"] == [8, 8]
+    assert abs(f22_67["fused_L4_min_eigs_fixedU_fixedl_unteth_jointPos_schurPos"][0] - 12.0) < 1e-6
+    assert 0.56 < f22_67["fused_L4_min_eigs_fixedU_fixedl_unteth_jointPos_schurPos"][4] < 0.57
+    assert f22_67["schur_stiffness_drop_factor_from_12b"] > 21.0
+    assert f22_68["gp_5coord_spectral_radii_fixed_and_alt"][0] == 0.5
+    assert f22_68["gp_5coord_spectral_radii_fixed_and_alt"][1] < 0.75
+    for row_v in f22_68["prism_star_108_rows_w_goal_and_gate"].values():
+        assert row_v[0] < row_v[1] and row_v[2] < 1.004975 ** 2
+    assert f22_68["prism_star_5000_multifactor_inequalities_verified"] is True
+    assert 167.0 < f22_69["dyadic_winding_Rw_conv_and_Rw_1e4_at_c00552"][0] < 168.0
+    assert f22_69["dyadic_winding_Rw_conv_and_Rw_1e4_at_c00552"][1] > 2800.0
+    assert f22_69["oneshape_exit_4FL_sharp_witness_vs_0p061"][0] < 0.061
+    assert -0.5 < f22_69["torus60_first_row_foil_cos_3pi_div_5"] < 0.0
+    assert f22_69["spectral_doubling_nonmonotone_18div5_vs_841div231"][0] < f22_69["spectral_doubling_nonmonotone_18div5_vs_841div231"][1]
+    f22_70 = foil22["rt70_determinant_free_b376_and_short_torus_holonomy_audit"]
+    assert f22_70["theoremA_b376_r0142_eps_and_31e_kp"][1] < 0.995
+    assert f22_70["theoremB_b4300_r0110_max_eps_and_62e_kp"][1] < 0.82
+    assert f22_70["eq21_global_pin_max_err_and_min_surplus"][0] < 1e-12
+    assert f22_70["eq21_global_pin_max_err_and_min_surplus"][1] >= 0.0
+    assert f22_70["eq63_all_angle_external_rotation_min_slack"] >= 0.0
+    assert abs(f22_70["short_torus_zero_curvature_flat_holonomy_axial_mean_witness"]["trivial_0"]["b_E_a_vec"][2]) < 1e-12
+    assert abs(f22_70["short_torus_zero_curvature_flat_holonomy_axial_mean_witness"]["flat_holonomy_pi_div_3"]["z_score_a3"]) > 5.0
+
     return {
-        "status": "ALL_21_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_22_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -9331,6 +10104,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil19_two_rate_window_badface_cartan_and_prism_exit_audits": foil19,
         "foil20_pair_step_two_stage_cap_and_constructive_closure": foil20,
         "foil21_staggered_nonabelian_repair_and_bridge_transfer_audits": foil21,
+        "foil22_gaussian_pair_fused_spin_and_star108_audits": foil22,
     }
 
 

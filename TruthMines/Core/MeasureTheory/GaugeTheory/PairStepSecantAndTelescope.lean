@@ -3,6 +3,8 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Quaternion
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Tactic.FieldSimp
@@ -46,6 +48,19 @@ coarsening on `SU(N)`:
      `(1, 1, 1) → (1/2, 1/4, 1/3) → (1/10, 1/16, 1/6)`, and establishes the non-commuting
      eigenbasis cubic spectral-mixture inequality `(x + y)³ ≤ (1 + 9 l / (4 R)) x³ +
      (R + 3 l + 3 l² / R) y²` on `[0, l] × [0, R]`.
+4. **Typical-Set Volume-Scaling Dichotomy, Asymmetric Pivot Möbius Symmetry & Core Ceiling,
+   Fused Two-Step Schur Complement, and Terminal `[1.04, 1.08]` / Macroscopic Winding Certificates
+   (`chordBarrier_le_neg_of_uniform_concave_segment`, `typicalSet_product_prob_le_pow`,
+   `typicalSet_negLog_volume_penalty_ge`, `asymmetricPivotTransfer_comm`,
+   `asymmetricPivotTransfer_mono`, `asymmetricPivot_niFace_ceiling_at_g0095`,
+   `schurComplement_quadratic_min_eq`, `fusedJoint_sheetGauge_schur_eq`,
+   `prismStar_108_eta097_gate_certificate`, `dyadicWinding_macroscopicScale_bracket_c00552`)**:
+   - Proves both sides of the finite-coupling small-`y` typical-set dichotomy (negative chord
+     barrier `≤ -(λ / 2) κ < 0` on uniformly concave unexited chords vs linear volume divergence
+     `|S| log(1 / p₀)` when `p_w ≤ p₀ < 1`), establishes the exact Möbius permutation symmetry and
+     Step-A `r_g < 19/200` rational ceiling of asymmetric four-letter `WilsonPivot` recursions,
+     and proves the fused two-step variational Schur-complement drop with exact odd-`B` sheet-gauge
+     nullity.
 -/
 
 @[expose] public section
@@ -744,4 +759,368 @@ theorem pairStep_quadraticRadialSecantModulus_pos :
   unfold quadraticRadialSecantModulus
   norm_num
 
+/-! ## Section 4: Typical-Set Volume-Scaling Dichotomy, Asymmetric Pivot Ceiling,
+    Fused Two-Step Schur Complement, and Terminal `[1.04, 1.08]` / Winding Certificates -/
+
+/-- **Uniformly Concave Unexited-Segment Negative Chord Barrier**:
+Whenever a $C^2$ radial chord slice `φ : ℝ → ℝ` lies entirely outside the pointwise-convex core
+along a negative-curvature direction (`∀ t ∈ [0, 1], φ''(t) ≤ -κ`), its exact Prékopa–Leindler
+chord barrier satisfies `chordBarrier λ φ ≤ -(λ / 2) * κ` (hence strictly `< 0` when `κ > 0`). -/
+theorem chordBarrier_le_neg_of_uniform_concave_segment
+    {lam κ : ℝ} (hlam0 : 0 < lam) (hlam1 : lam < 1)
+    {φ φ' φ'' : ℝ → ℝ}
+    (hφ : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt φ (φ' t) t)
+    (hφ' : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt φ' (φ'' t) t)
+    (hcont'' : ContinuousOn φ'' (Icc (0 : ℝ) 1))
+    (hconcave : ∀ t ∈ Icc (0 : ℝ) 1, φ'' t ≤ -κ) :
+    chordBarrier lam φ ≤ -(lam / 2) * κ := by
+  rw [chordBarrier_eq_integral_secantGreenKernel_deriv2 hlam0 hlam1 hφ hφ' hcont'']
+  have hK_cont : Continuous (secantGreenKernel lam) := continuous_secantGreenKernel hlam1
+  have hf_int : IntervalIntegrable (fun t => secantGreenKernel lam t * φ'' t) volume 0 1 :=
+    (hK_cont.continuousOn.mul hcont'').intervalIntegrable_of_Icc zero_le_one
+  have hg_int : IntervalIntegrable (fun t => (-κ) * secantGreenKernel lam t) volume 0 1 :=
+    (continuous_const.mul hK_cont).intervalIntegrable 0 1
+  have hmono :
+      (∫ t in (0 : ℝ)..1, secantGreenKernel lam t * φ'' t) ≤
+        ∫ t in (0 : ℝ)..1, (-κ) * secantGreenKernel lam t := by
+    refine intervalIntegral.integral_mono_on zero_le_one hf_int hg_int fun t ht => ?_
+    have hK_nn : 0 ≤ secantGreenKernel lam t :=
+      secantGreenKernel_nonneg hlam0 hlam1 ht.1 ht.2
+    have hmul := mul_le_mul_of_nonneg_left (hconcave t ht) hK_nn
+    linarith
+  refine le_trans hmono ?_
+  rw [intervalIntegral.integral_const_mul, integral_secantGreenKernel hlam0 hlam1]
+  linarith
+
+/-- **Global Small-`y` Typical-Set Multiplicative Mass Decay**:
+If every unflagged tile `w ∈ S` has core probability `0 ≤ p w ≤ p₀`, then the joint product mass
+satisfies `∏ w ∈ S, p w ≤ p₀ ^ S.card`. -/
+theorem typicalSet_product_prob_le_pow
+    {Tile : Type*} [DecidableEq Tile] (S : Finset Tile) {p : Tile → ℝ} {p₀ : ℝ}
+    (hp₀_nn : 0 ≤ p₀) (hp_nn : ∀ w ∈ S, 0 ≤ p w) (hp_ub : ∀ w ∈ S, p w ≤ p₀) :
+    (∏ w ∈ S, p w) ≤ p₀ ^ S.card := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, pow_succ']
+    have ha_nn : 0 ≤ p a := hp_nn a (Finset.mem_insert_self a s)
+    have ha_ub : p a ≤ p₀ := hp_ub a (Finset.mem_insert_self a s)
+    have hs_nn : 0 ≤ ∏ w ∈ s, p w :=
+      Finset.prod_nonneg fun w hw => hp_nn w (Finset.mem_insert_of_mem hw)
+    have hs_ih : (∏ w ∈ s, p w) ≤ p₀ ^ s.card :=
+      ih (fun w hw => hp_nn w (Finset.mem_insert_of_mem hw))
+        (fun w hw => hp_ub w (Finset.mem_insert_of_mem hw))
+    exact mul_le_mul ha_ub hs_ih hs_nn hp₀_nn
+
+/-- **Global Small-`y` Typical-Set Linear Volume Log-Penalty**:
+If every unflagged tile `w ∈ S` has strictly positive core probability `0 < p w ≤ p₀ < 1`, then
+the negative log-mass penalty satisfies `(S.card : ℝ) * log(1 / p₀) ≤ -log(∏ w ∈ S, p w)` with
+strictly positive per-tile rate `0 < log(1 / p₀)`, diverging linearly as `S.card → ∞`. -/
+theorem typicalSet_negLog_volume_penalty_ge
+    {Tile : Type*} [DecidableEq Tile] (S : Finset Tile) {p : Tile → ℝ} {p₀ : ℝ}
+    (hp₀_pos : 0 < p₀) (hp_pos : ∀ w ∈ S, 0 < p w) (hp_ub : ∀ w ∈ S, p w ≤ p₀)
+    (hp₀_lt : p₀ < 1) :
+    0 < Real.log (1 / p₀) ∧
+      (S.card : ℝ) * Real.log (1 / p₀) ≤ -Real.log (∏ w ∈ S, p w) := by
+  have hprod_pos : 0 < ∏ w ∈ S, p w := Finset.prod_pos hp_pos
+  have hinv_gt : 1 < 1 / p₀ := one_lt_one_div hp₀_pos hp₀_lt
+  have hlog_pos : 0 < Real.log (1 / p₀) := Real.log_pos hinv_gt
+  refine ⟨hlog_pos, ?_⟩
+  have hprod_le : (∏ w ∈ S, p w) ≤ p₀ ^ S.card :=
+    typicalSet_product_prob_le_pow S hp₀_pos.le (fun w hw => (hp_pos w hw).le) hp_ub
+  have hlog_le : Real.log (∏ w ∈ S, p w) ≤ Real.log (p₀ ^ S.card) :=
+    Real.log_le_log hprod_pos hprod_le
+  rw [Real.log_pow] at hlog_le
+  rw [one_div, Real.log_inv]
+  linarith
+
+/-- Asymmetric four-letter `WilsonPivot` scalar transfer step
+`Φ_d(c, a) = c - (c² + d²) / (c + a)`. -/
+noncomputable def asymmetricPivotTransfer (d c a : ℝ) : ℝ :=
+  c - (c ^ 2 + d ^ 2) / (c + a)
+
+/-- **Exact Möbius Permutation Symmetry of Asymmetric `WilsonPivot` Steps**:
+Two successive pivot transfers commute identically (`Φ_d(Φ_d(c, a₁), a₂) = Φ_d(Φ_d(c, a₂), a₁)`)
+whenever their denominators are nonzero, representing cotangent angle addition in `PGL₂(ℝ)`. -/
+theorem asymmetricPivotTransfer_comm
+    {d c a₁ a₂ : ℝ}
+    (h1 : c + a₁ ≠ 0) (h2 : c + a₂ ≠ 0)
+    (h12 : asymmetricPivotTransfer d c a₁ + a₂ ≠ 0)
+    (h21 : asymmetricPivotTransfer d c a₂ + a₁ ≠ 0) :
+    asymmetricPivotTransfer d (asymmetricPivotTransfer d c a₁) a₂ =
+      asymmetricPivotTransfer d (asymmetricPivotTransfer d c a₂) a₁ := by
+  have hrat : ∀ (x y : ℝ), x + y ≠ 0 →
+      asymmetricPivotTransfer d x y = (x * y - d ^ 2) / (x + y) := by
+    intro x y hxy
+    unfold asymmetricPivotTransfer
+    rw [eq_div_iff hxy, sub_mul, div_mul_cancel₀ _ hxy]
+    ring
+  have hform : ∀ (u v : ℝ), c + u ≠ 0 → asymmetricPivotTransfer d c u + v ≠ 0 →
+      asymmetricPivotTransfer d (asymmetricPivotTransfer d c u) v =
+        (c * u * v - d ^ 2 * (c + u + v)) / (c * u + c * v + u * v - d ^ 2) := by
+    intro u v hu huv
+    rw [hrat (asymmetricPivotTransfer d c u) v huv]
+    have hstep : asymmetricPivotTransfer d c u = (c * u - d ^ 2) / (c + u) := hrat c u hu
+    have hden_eq : ((c * u - d ^ 2) / (c + u) + v) * (c + u) =
+        c * u + c * v + u * v - d ^ 2 := by
+      rw [add_mul, div_mul_cancel₀ _ hu]
+      ring
+    have huv' : (c * u - d ^ 2) / (c + u) + v ≠ 0 := by rwa [← hstep]
+    have hden_uv : c * u + c * v + u * v - d ^ 2 ≠ 0 := by
+      rw [← hden_eq]
+      exact mul_ne_zero huv' hu
+    rw [hstep, div_eq_div_iff huv' hden_uv]
+    have hnum_eq : ((c * u - d ^ 2) / (c + u) * v - d ^ 2) * (c + u) =
+        c * u * v - d ^ 2 * (c + u + v) := by
+      rw [sub_mul, mul_right_comm _ v (c + u), div_mul_cancel₀ _ hu]
+      ring
+    calc
+      ((c * u - d ^ 2) / (c + u) * v - d ^ 2) * (c * u + c * v + u * v - d ^ 2) =
+          (((c * u - d ^ 2) / (c + u) * v - d ^ 2) * (c + u)) *
+            ((c * u - d ^ 2) / (c + u) + v) := by
+        rw [← hden_eq]
+        ring
+      _ = (c * u * v - d ^ 2 * (c + u + v)) * ((c * u - d ^ 2) / (c + u) + v) := by
+        rw [hnum_eq]
+  rw [hform a₁ a₂ h1 h12, hform a₂ a₁ h2 h21]
+  have hnum : c * a₁ * a₂ - d ^ 2 * (c + a₁ + a₂) = c * a₂ * a₁ - d ^ 2 * (c + a₂ + a₁) := by
+    ring
+  have hden : c * a₁ + c * a₂ + a₁ * a₂ - d ^ 2 = c * a₂ + c * a₁ + a₂ * a₁ - d ^ 2 := by
+    ring
+  rw [hnum, hden]
+
+/-- **Joint Monotonicity of the Asymmetric Pivot Transfer Map**:
+For `0 < c₁ + a₁`, `c₁ ≤ c₂`, and `a₁ ≤ a₂`,
+`asymmetricPivotTransfer d c₁ a₁ ≤ asymmetricPivotTransfer d c₂ a₂`. -/
+theorem asymmetricPivotTransfer_mono
+    {d c₁ c₂ a₁ a₂ : ℝ}
+    (hpos1 : 0 < c₁ + a₁) (hc : c₁ ≤ c₂) (ha : a₁ ≤ a₂) :
+    asymmetricPivotTransfer d c₁ a₁ ≤ asymmetricPivotTransfer d c₂ a₂ := by
+  have hpos12 : 0 < c₂ + a₁ := by linarith
+  have hpos22 : 0 < c₂ + a₂ := by linarith
+  have hstep_c : asymmetricPivotTransfer d c₁ a₁ ≤ asymmetricPivotTransfer d c₂ a₁ := by
+    unfold asymmetricPivotTransfer
+    rw [sub_le_sub_iff]
+    field_simp [ne_of_gt hpos1, ne_of_gt hpos12]
+    have hnn : 0 ≤ (c₂ - c₁) * (a₁ ^ 2 + d ^ 2) :=
+      mul_nonneg (sub_nonneg.mpr hc) (add_nonneg (sq_nonneg a₁) (sq_nonneg d))
+    linarith
+  have hstep_a : asymmetricPivotTransfer d c₂ a₁ ≤ asymmetricPivotTransfer d c₂ a₂ := by
+    unfold asymmetricPivotTransfer
+    have hdiv : (c₂ ^ 2 + d ^ 2) / (c₂ + a₂) ≤ (c₂ ^ 2 + d ^ 2) / (c₂ + a₁) :=
+      div_le_div_of_nonneg_left (add_nonneg (sq_nonneg c₂) (sq_nonneg d)) hpos12 (by linarith)
+    linarith
+  exact le_trans hstep_c hstep_a
+
+/-- **Step-A Active `(n, i)`-Face Asymmetric `WilsonPivot` Core Ceiling at `r_g = 19/200` (`0.095`)**:
+At `b = 18`, exterior defect `δ = 3/200` (`0.015`), and transverse radius `r = 21/200` (`0.105`),
+testing `r_g = 9/100` (`0.090`, `d_ni = 81/200`) with rational upper stiffness budgets
+`a_tr = 586/1000` and `a_g = 445/1000` keeps the fourth pivot denominator positive, whereas at
+`r_g = 19/200` (`0.095`, `d_ni = 83/200`, `a_tr ≤ 585/1000`, `a_g ≤ 442/1000`) the fourth pivot
+denominator `c₃ + a_g` is strictly negative (`< -1/50 < 0`). -/
+theorem asymmetricPivot_niFace_ceiling_at_g0095 :
+    let d90 : ℝ := 81 / 200
+    let c0_90 : ℝ := 1 - d90 ^ 2 / 2
+    let c3_90 : ℝ :=
+      asymmetricPivotTransfer d90
+        (asymmetricPivotTransfer d90 (asymmetricPivotTransfer d90 c0_90 (586 / 1000)) (586 / 1000))
+        (445 / 1000)
+    let d95 : ℝ := 83 / 200
+    let c0_95 : ℝ := 1 - d95 ^ 2 / 2
+    let c3_95 : ℝ :=
+      asymmetricPivotTransfer d95
+        (asymmetricPivotTransfer d95 (asymmetricPivotTransfer d95 c0_95 (585 / 1000)) (585 / 1000))
+        (442 / 1000)
+    0 < c3_90 + 445 / 1000 ∧ c3_95 + 442 / 1000 < -(1 / 50 : ℝ) := by
+  unfold asymmetricPivotTransfer
+  norm_num
+
+/-- **Variational Schur-Complement Completion of Squares for Fused Raw+Spin Marginals**:
+For any joint quadratic energy `a * u² / 2 + c * u * l + m * l² / 2` with `m > 0`, minimizing over
+the intermediate spin coordinate `l : ℝ` yields `(a - c² / m) * u² / 2`. -/
+theorem schurComplement_quadratic_min_eq
+    {a c m u l : ℝ} (hm : 0 < m) :
+    a * u ^ 2 / 2 + c * u * l + m * l ^ 2 / 2 =
+        (a - c ^ 2 / m) * u ^ 2 / 2 + m * (l + (c / m) * u) ^ 2 / 2 ∧
+      (a - c ^ 2 / m) * u ^ 2 / 2 ≤ a * u ^ 2 / 2 + c * u * l + m * l ^ 2 / 2 := by
+  have hm_ne : m ≠ 0 := ne_of_gt hm
+  have hid :
+      a * u ^ 2 / 2 + c * u * l + m * l ^ 2 / 2 =
+        (a - c ^ 2 / m) * u ^ 2 / 2 + m * (l + (c / m) * u) ^ 2 / 2 := by
+    field_simp [hm_ne]
+    ring
+  refine ⟨hid, ?_⟩
+  rw [hid]
+  have hnn : 0 ≤ m * (l + (c / m) * u) ^ 2 / 2 := by positivity
+  linarith
+
+/-- **Fused Two-Step Gauge-Covariant Tether Schur Drop & Exact Odd-`B` Sheet-Gauge Nullity**:
+When the intermediate spin `l` has fixed-`U` tether stiffness `m₀ > 0` (`m₀ = 12 b`) plus `B`-step
+kinetic stiffness `k_B ≥ 0` (`m = m₀ + k_B`), coupled gauge-covariantly (`c = -m₀`) to a raw mode
+of unsplit Wilson stiffness `k_raw` (`a = k_raw + m₀`), the marginal Schur stiffness equals
+`k_raw + (m₀ * k_B) / (m₀ + k_B) ≤ k_raw + k_B`, and vanishes identically (`= 0`) on every odd-`B`
+2D sheet-gauge zero mode (`k_raw = 0`, `k_B = 0`) regardless of how large `m₀` is. -/
+theorem fusedJoint_sheetGauge_schur_eq
+    {k_raw m₀ k_B : ℝ} (hm₀ : 0 < m₀) (hkB : 0 ≤ k_B) :
+    ((k_raw + m₀) - (-m₀) ^ 2 / (m₀ + k_B) = k_raw + (m₀ * k_B) / (m₀ + k_B)) ∧
+      (k_raw + (m₀ * k_B) / (m₀ + k_B) ≤ k_raw + k_B) ∧
+      ((0 + m₀) - (-m₀) ^ 2 / (m₀ + 0) = 0) := by
+  have hden : 0 < m₀ + k_B := by linarith
+  have hden_ne : m₀ + k_B ≠ 0 := ne_of_gt hden
+  have hm₀_ne : m₀ ≠ 0 := ne_of_gt hm₀
+  refine ⟨?_, ?_, ?_⟩
+  · field_simp [hden_ne]
+    ring
+  · have hdiv : (m₀ * k_B) / (m₀ + k_B) ≤ k_B := by
+      rw [div_le_iff₀ hden]
+      nlinarith
+    linarith
+  · field_simp [hm₀_ne]
+    ring
+
+/-- **Terminal `[1.07, 1.08]` Six-Edge Star Gate Certificate at `η = 97/100` (`f = 8 × 10⁻⁶`)**:
+With `w = 4958 / 1000000` (`< 0.004963`) and rational upper bound `exp(8 × 10⁻⁶) ≤ 1 + 8 × 10⁻⁶ +
+64 × 10⁻¹²`, the integrated arithmetic gate strictly passes `(1 + w)/(1 - w) * exp(f) < 1.004975²`. -/
+theorem prismStar_108_eta097_gate_certificate :
+    ((1 + (4958 / 1000000 : ℝ)) / (1 - (4958 / 1000000 : ℝ))) *
+        (1 + 8 / 1000000 + 64 / 1000000000000) <
+      (1004975 / 1000000 : ℝ) ^ 2 := by
+  norm_num
+
+/-- **Macroscopic Box-Scale Winding Convergence Bracket at `[1.04, 1.08]` Transfer Gap `c = 0.00552`**:
+At `c = 552 / 100000`, the dyadic winding convergence exponent `3 c R_w > 4 log 2`
+(`4 * 0.693147 < 4 log 2 < 4 * 0.693148`) fails for all `R_w ≤ 167` and holds for all `R_w ≥ 168`. -/
+theorem dyadicWinding_macroscopicScale_bracket_c00552 :
+    3 * (552 / 100000 : ℝ) * 167 < 4 * (693147 / 1000000 : ℝ) ∧
+      4 * (693148 / 1000000 : ℝ) < 3 * (552 / 100000 : ℝ) * 168 := by
+  norm_num
+
+/-! ## Section 5: Determinant-Free Quaternionic Global Pin Decomposition (`Eq. 2.1`) and
+    All-Angle External-Rotation Minimization (`Eq. 6.3`) -/
+
+section QuaternionicDeterminantFreeRG
+
+open scoped Quaternion RealInnerProductSpace
+
+/-- **Exact Global One-Path Pin Decomposition and Nonnegative Geometric Surplus (`Eq. 2.1`)**:
+For any unit quaternion `A ∈ ℍ` (`‖A‖ = 1`) and four unit staple quaternions `H₁, H₂, H₃, H₄ ∈ ℍ`
+(`‖Hᵢ‖ = 1`) with arithmetic mean `h = (H₁ + H₂ + H₃ + H₄) / 4`, the sum of the four mixed-plaquette
+chords `∑ᵢ (1 - ⟪A, Hᵢ⟫_ℝ)` plus the unnormalized `η = 8` pin deficit `4 (‖A + h‖ - (A + h).re)`
+decomposes identically into single-link masses `4 (1 - A.re) + ∑ᵢ (1 - Hᵢ.re)` plus the nonnegative
+geometric pin surplus `4 (‖A + h‖ - ⟪A, A + h⟫_ℝ) ≥ 0`, with normalized mean norm `‖A + h‖ / 2 ≤ 1`. -/
+theorem onePathPin_globalDecomposition_and_surplus_nonneg
+    {A H₁ H₂ H₃ H₄ : ℍ}
+    (hA : ‖A‖ = 1) (hH₁ : ‖H₁‖ = 1) (hH₂ : ‖H₂‖ = 1) (hH₃ : ‖H₃‖ = 1) (hH₄ : ‖H₄‖ = 1) :
+    let h : ℍ := ((1 / 4 : ℝ) • (H₁ + H₂ + H₃ + H₄))
+    ((1 - ⟪A, H₁⟫) + (1 - ⟪A, H₂⟫) + (1 - ⟪A, H₃⟫) + (1 - ⟪A, H₄⟫) +
+        4 * (‖A + h‖ - (A + h).re) =
+      4 * (1 - A.re) + ((1 - H₁.re) + (1 - H₂.re) + (1 - H₃.re) + (1 - H₄.re)) +
+        4 * (‖A + h‖ - ⟪A, A + h⟫)) ∧
+      0 ≤ ‖A + h‖ - ⟪A, A + h⟫ ∧
+      ‖A + h‖ / 2 ≤ 1 := by
+  intro h
+  have hAA : ⟪A, A⟫ = 1 := by
+    rw [real_inner_self_eq_norm_sq, hA]
+    norm_num
+  have hAh : 4 * ⟪A, h⟫ = ⟪A, H₁⟫ + ⟪A, H₂⟫ + ⟪A, H₃⟫ + ⟪A, H₄⟫ := by
+    simp only [h, inner_smul_right, inner_add_right]
+    ring
+  have hreh : 4 * h.re = H₁.re + H₂.re + H₃.re + H₄.re := by
+    simp only [h, Quaternion.re_smul, Quaternion.re_add, smul_eq_mul]
+    ring
+  refine ⟨?_, ?_, ?_⟩
+  · rw [inner_add_right, hAA, Quaternion.re_add]
+    linarith
+  · have hcs : ⟪A, A + h⟫ ≤ ‖A‖ * ‖A + h‖ := real_inner_le_norm A (A + h)
+    rw [hA, one_mul] at hcs
+    linarith
+  · have hh_norm : ‖h‖ ≤ 1 := by
+      calc
+        ‖h‖ = ‖(1 / 4 : ℝ) • (H₁ + H₂ + H₃ + H₄)‖ := rfl
+        _ = (1 / 4 : ℝ) * ‖H₁ + H₂ + H₃ + H₄‖ := by
+          rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+        _ ≤ (1 / 4 : ℝ) * (‖H₁‖ + ‖H₂‖ + ‖H₃‖ + ‖H₄‖) := by
+          gcongr
+          calc
+            ‖H₁ + H₂ + H₃ + H₄‖ ≤ ‖H₁ + H₂ + H₃‖ + ‖H₄‖ := norm_add_le _ _
+            _ ≤ ‖H₁ + H₂‖ + ‖H₃‖ + ‖H₄‖ := by linarith [norm_add_le (H₁ + H₂) H₃]
+            _ ≤ ‖H₁‖ + ‖H₂‖ + ‖H₃‖ + ‖H₄‖ := by linarith [norm_add_le H₁ H₂]
+        _ = 1 := by rw [hH₁, hH₂, hH₃, hH₄]; norm_num
+    have hsum : ‖A + h‖ ≤ ‖A‖ + ‖h‖ := norm_add_le A h
+    linarith
+
+/-- **All-Angle External-Rotation Exact Minimization Bound (`Eq. 6.3`)**:
+For any flagged unit quaternion `R ∈ ℍ` (`‖R‖ = 1`, unrestricted up to the antipode `θ = π`),
+any unflagged unit quaternion `d ∈ ℍ` (`‖d‖ = 1`), any purely imaginary tangent vector `p ∈ ℍ`
+(`p.re = 0`), and scalars `L, γ ∈ ℝ` with `0 < L + γ`, setting `W₀ = (L : ℍ) + p` satisfies
+`⟪d, p⟫ - ((‖p‖² - γ L) / (L + γ)) (1 - d.re) ≤ -⟪R, W₀ * d⟫ + L + ⟪R, p⟫ + γ (1 - R.re)`,
+via the exact global quaternion square identity
+`Δ = ‖(L + γ) • (R - 1) - W₀ * (d - 1)‖² / (2 (L + γ)) ≥ 0` (eliminating post-equator chord concavity). -/
+theorem fullGroup_externalRotation_min_bound
+    {R d p : ℍ} {L γ : ℝ}
+    (hR : ‖R‖ = 1) (hd : ‖d‖ = 1) (hp : p.re = 0) (hLγ : 0 < L + γ) :
+    let W₀ : ℍ := (L : ℍ) + p
+    ⟪d, p⟫ - ((‖p‖ ^ 2 - γ * L) / (L + γ)) * (1 - d.re) ≤
+      -⟪R, W₀ * d⟫ + L + ⟪R, p⟫ + γ * (1 - R.re) := by
+  intro W₀
+  have hLγ_ne : L + γ ≠ 0 := ne_of_gt hLγ
+  have hR_face : ‖R - 1‖ ^ 2 = 2 * (1 - R.re) := by
+    rw [norm_sub_sq_real, hR, norm_one, Quaternion.inner_def]
+    simp
+    ring
+  have hd_face : ‖d - 1‖ ^ 2 = 2 * (1 - d.re) := by
+    rw [norm_sub_sq_real, hd, norm_one, Quaternion.inner_def]
+    simp
+    ring
+  have hW₀_sq : ‖W₀‖ ^ 2 = L ^ 2 + ‖p‖ ^ 2 := by
+    have hperp : ⟪(L : ℍ), p⟫ = 0 := by
+      rw [Quaternion.inner_def]
+      simp [hp]
+    rw [show W₀ = (L : ℍ) + p from rfl, norm_add_sq_real, hperp, Quaternion.norm_coe,
+      Real.norm_eq_abs, sq_abs]
+    ring
+  have hRW₀ : ⟪R, W₀⟫ = L * R.re + ⟪R, p⟫ := by
+    rw [show W₀ = (L : ℍ) + p from rfl, inner_add_right]
+    have hRL : ⟪R, (L : ℍ)⟫ = L * R.re := by
+      rw [Quaternion.inner_def]
+      simp [Quaternion.mul_coe_eq_smul]
+    linarith
+  have h1W₀ : ⟪(1 : ℍ), W₀⟫ = L := by
+    rw [Quaternion.inner_def]
+    simp [W₀, hp]
+  have h1W₀d : ⟪(1 : ℍ), W₀ * d⟫ = L * d.re - ⟪d, p⟫ := by
+    have hpd_re : (p * d).re = -⟪d, p⟫ := by
+      rw [Quaternion.inner_def]
+      simp [hp]
+      ring
+    rw [Quaternion.inner_def]
+    simp only [one_mul, Quaternion.re_star, W₀, add_mul, Quaternion.coe_mul_eq_smul,
+      Quaternion.re_add, Quaternion.re_smul, smul_eq_mul, hpd_re]
+    ring
+  have hsq_nn : 0 ≤ ‖(L + γ) • (R - 1) - W₀ * (d - 1)‖ ^ 2 := sq_nonneg _
+  have hsq_exp :
+      ‖(L + γ) • (R - 1) - W₀ * (d - 1)‖ ^ 2 =
+        2 * (L + γ) *
+          ((-⟪R, W₀ * d⟫ + L + ⟪R, p⟫ + γ * (1 - R.re)) -
+            (⟪d, p⟫ - ((‖p‖ ^ 2 - γ * L) / (L + γ)) * (1 - d.re))) := by
+    rw [norm_sub_sq_real, norm_smul, Real.norm_of_nonneg hLγ.le, mul_pow, norm_mul, mul_pow,
+      hR_face, hd_face, hW₀_sq, real_inner_smul_left]
+    have hinner_exp :
+        ⟪R - 1, W₀ * (d - 1)⟫ =
+          ⟪R, W₀ * d⟫ - ⟪R, W₀⟫ - ⟪(1 : ℍ), W₀ * d⟫ + ⟪(1 : ℍ), W₀⟫ := by
+      rw [mul_sub, mul_one, inner_sub_left, inner_sub_right, inner_sub_right]
+      ring
+    rw [hinner_exp, hRW₀, h1W₀d, h1W₀]
+    field_simp [hLγ_ne]
+    ring
+  rw [hsq_exp] at hsq_nn
+  have hdiff_nn :
+      0 ≤ (-⟪R, W₀ * d⟫ + L + ⟪R, p⟫ + γ * (1 - R.re)) -
+          (⟪d, p⟫ - ((‖p‖ ^ 2 - γ * L) / (L + γ)) * (1 - d.re)) := by
+    nlinarith
+  linarith
+
+end QuaternionicDeterminantFreeRG
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
+
