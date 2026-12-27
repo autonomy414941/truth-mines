@@ -196,6 +196,46 @@ def hiddenLinkSite {L : Fin 4 → ℕ} (e : HiddenLink4D L) : Site4D L :=
 def transverseDir (j : Fin 2) : Fin 4 :=
   if j.val = 0 then ⟨2, by decide⟩ else ⟨3, by decide⟩
 
+/-- Underlying directed fine lattice edge `(z, μ) : Site4D L × Fin 4` of a hidden fiber link. -/
+def hiddenLinkToFineEdge {L : Fin 4 → ℕ} (e : HiddenLink4D L) : Site4D L × Fin 4 :=
+  match e with
+  | HiddenLink4D.inPlaneG x => (x.1, ⟨1, by decide⟩)
+  | HiddenLink4D.oddTransverseB y j => (y.1, transverseDir j)
+  | HiddenLink4D.evenTransverseA x j => (x.1, transverseDir j)
+
+/-- The four fine edges bounding a fine plaquette `p : Plaquette4D L`. -/
+def plaquetteFineEdges {L : Fin 4 → ℕ} (p : Plaquette4D L) : Finset (Site4D L × Fin 4) :=
+  let z := p.1.1
+  let μ := p.1.2.1
+  let ν := p.1.2.2
+  {(z, μ), (shiftSite z μ, ν), (shiftSite z ν, μ), (z, ν)}
+
+/-- The fine edges entering the five-link transverse pin `M_j(U, x)` at site `x` and `j : Fin 2`
+(accounting automatically for periodic wrap identifications such as `x + e₀ = x - e₀` at `L₀ = 2`). -/
+def pinFineEdges {L : Fin 4 → ℕ} (x : Site4D L) (j : Fin 2) : Finset (Site4D L × Fin 4) :=
+  let μj := transverseDir j
+  let d0 : Fin 4 := ⟨0, by decide⟩
+  let d1 : Fin 4 := ⟨1, by decide⟩
+  let xm0 := shiftSiteBack x d0
+  let xm1 := shiftSiteBack x d1
+  {(x, μj),
+   (x, d0), (shiftSite x d0, μj), (shiftSite x μj, d0),
+   (xm0, d0), (xm0, μj), (shiftSite xm0 μj, d0),
+   (x, d1), (shiftSite x d1, μj), (shiftSite x μj, d1),
+   (xm1, d1), (xm1, μj), (shiftSite xm1 μj, d1)}
+
+/-- Exact hidden-fiber interaction conflict graph: two distinct hidden links `e₁ ≠ e₂` are
+conflict-adjacent iff their fine edges co-occur in a fine plaquette or a five-link transverse pin. -/
+def AreConflictAdjacentHiddenLinks {L : Fin 4 → ℕ}
+    (e₁ e₂ : HiddenLink4D L) : Prop :=
+  e₁ ≠ e₂ ∧
+    ((∃ p : Plaquette4D L,
+        hiddenLinkToFineEdge e₁ ∈ plaquetteFineEdges p ∧
+          hiddenLinkToFineEdge e₂ ∈ plaquetteFineEdges p) ∨
+      (∃ (x : EvenPlanarSite4D L) (j : Fin 2),
+        hiddenLinkToFineEdge e₁ ∈ pinFineEdges x.1 j ∧
+          hiddenLinkToFineEdge e₂ ∈ pinFineEdges x.1 j))
+
 /-- Exact fine `SU(2)` lattice configuration `U : GaugeConfig 2 L` reconstructed from coarse `V`
 and hidden fiber `ξ` on the odd-start axial gauge slice `U(y, 1) = 1`:
 - `U(x, 0) = V(x, 0)` on even `x`, and `U(y, 0) = V(y + e₀, 1)⁻¹` on odd `y`
@@ -399,6 +439,18 @@ def cappedFiberCovariance {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (∫ ξ in D, (f ξ * g ξ) * pinnedFiberBoltzmannWeight b c_in c_tr V ξ ∂(hiddenFiberHaar L)) / Z_D
   Efg - Ef * Eg
 
+/-- Connected covariance `Cov_{P_{b,V}}(f, g)` under the **full uncapped** conditional hidden-fiber
+Gibbs probability measure `ρ_fiber(ξ; V) dμ_Haar(ξ) / Z_fiber(Set.univ; V)`. -/
+def uncappedFiberCovariance {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (b c_in c_tr : ℝ) (V : CoarseConfig4D L)
+    (f g : HiddenFiberConfig L → ℝ) : ℝ :=
+  let Z := pinnedFiberSubsetPartition b c_in c_tr V Set.univ
+  let Ef := (∫ ξ, f ξ * pinnedFiberBoltzmannWeight b c_in c_tr V ξ ∂(hiddenFiberHaar L)) / Z
+  let Eg := (∫ ξ, g ξ * pinnedFiberBoltzmannWeight b c_in c_tr V ξ ∂(hiddenFiberHaar L)) / Z
+  let Efg :=
+    (∫ ξ, (f ξ * g ξ) * pinnedFiberBoltzmannWeight b c_in c_tr V ξ ∂(hiddenFiberHaar L)) / Z
+  Efg - Ef * Eg
+
 /-- Admissible anisotropic pair-step weight pair `(c_in, c_tr) ∈ {(1, 1), (2, 1/2)}`. -/
 def IsPairStepWeightPair (c_in c_tr : ℝ) : Prop :=
   (c_in = 1 ∧ c_tr = 1) ∨ (c_in = 2 ∧ c_tr = 1 / 2)
@@ -406,17 +458,22 @@ def IsPairStepWeightPair (c_in c_tr : ℝ) : Prop :=
 /-! ## Section 5: Formal Claim Specifications (`Theorem A` and `Theorem B`) -/
 
 /-- **Claim 1 (`Theorem A` — Large-Torus Determinant-Free 4D `SU(2)` Block-Spin Conditional Fiber
-Closure at `b ≥ 376`, `r₀ = 0.142`, `L μ ≥ 10000`)**:
+Closure & Uncapped Covariance Decay at `b ≥ 376`, `r₀ = 0.142`, `L μ ≥ 10000`)**:
 For every large even periodic 4-torus `L` (`∀ μ, 10000 ≤ L μ ∧ Even (L μ)`), pair-step weight pair
 `(c_in, c_tr) ∈ {(1, 1), (2, 1/2)}`, inverse coupling `b ≥ 376`, and small-curvature coarse
-configuration `V` (`coarsePlaquetteDefect V p' ≤ 10 ^ (-200 : ℤ)`), there exists a local coarse
-reference center `U_bar : HiddenFiberConfig L` such that `Z_fiber(𝒟_{0.142}(U_bar); V) > 0`,
-every multi-species bad set `(X_G, X_B, X_A)` obeys the determinant-free polymer ratio bound with
-`31 * e * max(ε_G(b), ε_B(b), ε_A(b)) ≤ 994643 / 1000000 < 1`, and capped conditional fiber
-covariances decay exponentially with rate `17 / 1000` and prefactor `((3 / 1000) * b)⁻¹`. -/
+configuration `V` (`coarsePlaquetteDefect V p' ≤ 1 / 10 ^ 8` around stationary mode `U_bar`),
+every hidden link has conflict-graph degree at most `24 < 31`, there exists a coarse stationary
+reference center `U_bar : HiddenFiberConfig L` such that both `Z_fiber(𝒟_{0.142}(U_bar); V) > 0`
+and `Z_fiber(Set.univ; V) > 0`, every multi-species bad set `(X_G, X_B, X_A)` obeys both the exact
+specified-exit polymer pattern bound relative to `Z_fiber(𝒟)` and the marginal exit probability
+bound relative to `Z_fiber(Set.univ)` with `31 * e * max(ε_G(b), ε_B(b), ε_A(b)) ≤ 994643 / 1000000`,
+and **both** capped (`Cov_𝒟`) and **uncapped full-fiber (`Cov_{P_{b,V}}`)** connected covariances
+decay exponentially in `hiddenSupportDist S T` uniformly in torus volume. -/
 def Claim.largeTorusDeterminantFreePinnedBlockSpinClosureSU2 : Prop :=
   ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)],
     IsLargeEvenPeriodicTorus4D L →
+    (∀ e₁ : HiddenLink4D L,
+      (Finset.univ.filter (fun e₂ => Classical.propDecidable (AreConflictAdjacentHiddenLinks e₁ e₂) |>.decide)).card ≤ 24) ∧
     ∀ (c_in c_tr b : ℝ),
       IsPairStepWeightPair c_in c_tr →
       (376 : ℝ) ≤ b →
@@ -425,7 +482,7 @@ def Claim.largeTorusDeterminantFreePinnedBlockSpinClosureSU2 : Prop :=
         (994643 / 1000000 : ℝ) ∧
       ∀ (V : CoarseConfig4D L),
         IsEvenSublatticeCoarseConfig L V →
-        (∀ p' : CoarsePlaquette4D L, coarsePlaquetteDefect V p' ≤ (10 : ℝ) ^ (-200 : ℤ)) →
+        (∀ p' : CoarsePlaquette4D L, coarsePlaquetteDefect V p' ≤ (1 / 10 ^ 8 : ℝ)) →
         ∃ U_bar : HiddenFiberConfig L,
           0 < pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (142 / 1000)) ∧
@@ -452,25 +509,33 @@ def Claim.largeTorusDeterminantFreePinnedBlockSpinClosureSU2 : Prop :=
             IsSupportedChordLipschitz T Kg g →
             |cappedFiberCovariance b c_in c_tr V U_bar (142 / 1000) f g| ≤
               (Real.exp (-(17 / 1000 : ℝ) * hiddenSupportDist S T hS hT) /
-                ((3 / 1000 : ℝ) * b)) * Kf * Kg)
+                ((3 / 1000 : ℝ) * b)) * Kf * Kg ∧
+            |uncappedFiberCovariance b c_in c_tr V f g| ≤
+              32 * Kf * Kg * (S.card : ℝ) * (T.card : ℝ) *
+                Real.exp (-(1 / 1000 : ℝ) * hiddenSupportDist S T hS hT))
 
 /-- **Claim 2 (`Theorem B` — All-Even-Torus `L μ ≥ 2` Holonomy-Uniform 4D `SU(2)` Block-Spin
-Conditional Fiber Closure at `b ≥ 4300`, `r₀ = 0.110`)**:
-1. *(Nontrivial Flat Commuting Holonomy Satisfiability on Every Even Torus `L μ ≥ 2`)*:
-   On every even periodic 4-torus `L` (`∀ μ, 2 ≤ L μ ∧ Even (L μ)`), there exist coarse
-   configurations `V = flatHolonomyCoarseConfig L Q` built from pairwise-commuting `Q : Fin 4 → SUN 2`
-   that have identically zero coarse plaquette curvature (`∀ p', coarsePlaquetteDefect V p' = 0`)
+Conditional Fiber Closure & Uncapped Covariance Decay at `b ≥ 4300`, `r₀ = 0.110`)**:
+1. *(Nontrivial Flat Commuting Holonomy Satisfiability & Conflict-Degree Bound on All Even `L μ ≥ 2`)*:
+   On every even periodic 4-torus `L` (`∀ μ, 2 ≤ L μ ∧ Even (L μ)`), every hidden link has at most
+   `24 < 31` distinct conflict-adjacent neighbors (accounting for `L = 2` wrap identifications), and
+   there exist coarse configurations `V = flatHolonomyCoarseConfig L Q` built from pairwise-commuting
+   `Q : Fin 4 → SUN 2` that have identically zero coarse plaquette curvature (`∀ p', coarsePlaquetteDefect V p' = 0`)
    and are **not** coarse pure-gauge (`¬ IsCoarsePureGauge V`).
-2. *(Uniform All-Even-`L` Multi-Species Polymer Tail & Exponential Covariance Decay)*:
+2. *(Uniform All-Even-`L` Multi-Species Polymer Tail & Uncapped Exponential Covariance Decay)*:
    Uniformly across **all** even periodic 4-tori `∀ μ, 2 ≤ L μ ∧ Even (L μ)`, both weight pairs
    `(c_in, c_tr) ∈ {(1, 1), (2, 1/2)}`, all `b ≥ 4300`, and **all** coarse configurations `V` with
-   `coarsePlaquetteDefect V p' ≤ 10 ^ (-200 : ℤ)` (covering the entire commuting flat-holonomy
-   moduli space), the three-species polymer ratio bound holds at cap radius `r₀ = 110 / 1000` with
-   Kotecký–Preiss margin `62 * e * max(ε_G, ε_B, ε_A) < 82 / 100 < 1`, together with uniform
-   exponential capped conditional covariance decay with Hessian floor `(3 / 4) * b`. -/
+   `coarsePlaquetteDefect V p' ≤ 1 / 10000` (`10⁻⁴`, covering the entire commuting flat-holonomy
+   moduli space and stationary-mode small-curvature neighborhood), both the exact specified-exit
+   polymer pattern bound and the full-measure marginal exit bound hold at cap radius `r₀ = 110 / 1000`
+   with Kotecký–Preiss margin `62 * e * max(ε_G, ε_B, ε_A) < 82 / 100 < 1`, together with uniform
+   exponential decay for **both** capped (`Cov_𝒟`) and **uncapped full-fiber (`Cov_{P_{b,V}}`)**
+   connected covariances. -/
 def Claim.allEvenTorusHolonomyUniformPinnedBlockSpinClosureSU2 : Prop :=
   (∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)],
     IsEvenPeriodicTorus4D L →
+    (∀ e₁ : HiddenLink4D L,
+      (Finset.univ.filter (fun e₂ => Classical.propDecidable (AreConflictAdjacentHiddenLinks e₁ e₂) |>.decide)).card ≤ 24) ∧
     ∃ Q : Fin 4 → SUN 2,
       (∀ α β : Fin 4, Q α * Q β = Q β * Q α) ∧
       IsEvenSublatticeCoarseConfig L (flatHolonomyCoarseConfig L Q) ∧
@@ -487,7 +552,7 @@ def Claim.allEvenTorusHolonomyUniformPinnedBlockSpinClosureSU2 : Prop :=
         (82 / 100 : ℝ) ∧
       ∀ (V : CoarseConfig4D L),
         IsEvenSublatticeCoarseConfig L V →
-        (∀ p' : CoarsePlaquette4D L, coarsePlaquetteDefect V p' ≤ (10 : ℝ) ^ (-200 : ℤ)) →
+        (∀ p' : CoarsePlaquette4D L, coarsePlaquetteDefect V p' ≤ (1 / 10000 : ℝ)) →
         ∃ U_bar : HiddenFiberConfig L,
           0 < pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (110 / 1000)) ∧
@@ -514,6 +579,9 @@ def Claim.allEvenTorusHolonomyUniformPinnedBlockSpinClosureSU2 : Prop :=
             IsSupportedChordLipschitz T Kg g →
             |cappedFiberCovariance b c_in c_tr V U_bar (110 / 1000) f g| ≤
               (Real.exp (-(17 / 1000 : ℝ) * hiddenSupportDist S T hS hT) /
-                ((3 / 4 : ℝ) * b)) * Kf * Kg))
+                ((3 / 4 : ℝ) * b)) * Kf * Kg ∧
+            |uncappedFiberCovariance b c_in c_tr V f g| ≤
+              16 * Kf * Kg * (S.card : ℝ) * (T.card : ℝ) *
+                Real.exp (-(8 / 1000 : ℝ) * hiddenSupportDist S T hS hT)))
 
 end TruthMines.Results.YangMills4DDeterminantFreeBlockSpinRG
