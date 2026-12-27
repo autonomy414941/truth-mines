@@ -8,7 +8,6 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
-public import TruthMines.Core.MeasureTheory.GaugeTheory.PairStepSecantAndTelescope
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
@@ -284,9 +283,41 @@ def hiddenFiberCapDomain {L : Fin 4 → ℕ}
   { ξ : HiddenFiberConfig L |
     ∀ e : HiddenLink4D L, su2ChordDefect ((U_bar e)⁻¹ * ξ e) ≤ 1 - Real.cos r₀ }
 
-/-- Simultaneous multi-tile exit event `A_X(U_bar, r₀)`: every hidden link in `X_G`, `X_B`, and
-`X_A` lies strictly outside geodesic angle `r₀` from `U_bar` (while links outside `X` are
-unrestricted across all of `SU(2)`). -/
+/-- Exact specified exit-pattern event `E_X(U_bar, r₀)`: every hidden link in `X_G`, `X_B`, and
+`X_A` lies strictly outside geodesic angle `r₀` from `U_bar`, while every unmarked hidden link
+outside `(X_G, X_B, X_A)` remains inside the cap `≤ 1 - cos r₀` (so `E_∅ = hiddenFiberCapDomain`
+and `⨆_X E_X = Set.univ`). -/
+def exactHiddenFiberExitPattern {L : Fin 4 → ℕ}
+    (U_bar : HiddenFiberConfig L) (r₀ : ℝ)
+    (X_G : Finset (EvenPlanarSite4D L))
+    (X_B : Finset (OddPlanarSite4D L × Fin 2))
+    (X_A : Finset (EvenPlanarSite4D L × Fin 2)) : Set (HiddenFiberConfig L) :=
+  { ξ : HiddenFiberConfig L |
+    (∀ x : EvenPlanarSite4D L,
+      if x ∈ X_G then
+        1 - Real.cos r₀ < su2ChordDefect ((U_bar (HiddenLink4D.inPlaneG x))⁻¹ *
+          ξ (HiddenLink4D.inPlaneG x))
+      else
+        su2ChordDefect ((U_bar (HiddenLink4D.inPlaneG x))⁻¹ *
+          ξ (HiddenLink4D.inPlaneG x)) ≤ 1 - Real.cos r₀) ∧
+    (∀ yj : OddPlanarSite4D L × Fin 2,
+      if yj ∈ X_B then
+        1 - Real.cos r₀ < su2ChordDefect ((U_bar (HiddenLink4D.oddTransverseB yj.1 yj.2))⁻¹ *
+          ξ (HiddenLink4D.oddTransverseB yj.1 yj.2))
+      else
+        su2ChordDefect ((U_bar (HiddenLink4D.oddTransverseB yj.1 yj.2))⁻¹ *
+          ξ (HiddenLink4D.oddTransverseB yj.1 yj.2)) ≤ 1 - Real.cos r₀) ∧
+    (∀ xj : EvenPlanarSite4D L × Fin 2,
+      if xj ∈ X_A then
+        1 - Real.cos r₀ < su2ChordDefect ((U_bar (HiddenLink4D.evenTransverseA xj.1 xj.2))⁻¹ *
+          ξ (HiddenLink4D.evenTransverseA xj.1 xj.2))
+      else
+        su2ChordDefect ((U_bar (HiddenLink4D.evenTransverseA xj.1 xj.2))⁻¹ *
+          ξ (HiddenLink4D.evenTransverseA xj.1 xj.2)) ≤ 1 - Real.cos r₀) }
+
+/-- Simultaneous marginal multi-tile exit event `A_X(U_bar, r₀)`: every hidden link in `X_G`,
+`X_B`, and `X_A` lies strictly outside geodesic angle `r₀` from `U_bar` (while links outside `X`
+are unrestricted across all of `SU(2)`, normalized against `Z_fiber(Set.univ; V)`). -/
 def hiddenFiberExitEvent {L : Fin 4 → ℕ}
     (U_bar : HiddenFiberConfig L) (r₀ : ℝ)
     (X_G : Finset (EvenPlanarSite4D L))
@@ -398,13 +429,20 @@ def Claim.largeTorusDeterminantFreePinnedBlockSpinClosureSU2 : Prop :=
         ∃ U_bar : HiddenFiberConfig L,
           0 < pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (142 / 1000)) ∧
+          0 < pinnedFiberSubsetPartition b c_in c_tr V Set.univ ∧
           (∀ (X_G : Finset (EvenPlanarSite4D L))
              (X_B : Finset (OddPlanarSite4D L × Fin 2))
              (X_A : Finset (EvenPlanarSite4D L × Fin 2)),
             pinnedFiberSubsetPartition b c_in c_tr V
-                (hiddenFiberExitEvent U_bar (142 / 1000) X_G X_B X_A) /
+                (exactHiddenFiberExitPattern U_bar (142 / 1000) X_G X_B X_A) /
               pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (142 / 1000)) ≤
+              (activityG_largeL b) ^ X_G.card *
+                (activityB_largeL b) ^ X_B.card *
+                (activityA_largeL b) ^ X_A.card ∧
+            pinnedFiberSubsetPartition b c_in c_tr V
+                (hiddenFiberExitEvent U_bar (142 / 1000) X_G X_B X_A) /
+              pinnedFiberSubsetPartition b c_in c_tr V Set.univ ≤
               (activityG_largeL b) ^ X_G.card *
                 (activityB_largeL b) ^ X_B.card *
                 (activityA_largeL b) ^ X_A.card) ∧
@@ -453,13 +491,20 @@ def Claim.allEvenTorusHolonomyUniformPinnedBlockSpinClosureSU2 : Prop :=
         ∃ U_bar : HiddenFiberConfig L,
           0 < pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (110 / 1000)) ∧
+          0 < pinnedFiberSubsetPartition b c_in c_tr V Set.univ ∧
           (∀ (X_G : Finset (EvenPlanarSite4D L))
              (X_B : Finset (OddPlanarSite4D L × Fin 2))
              (X_A : Finset (EvenPlanarSite4D L × Fin 2)),
             pinnedFiberSubsetPartition b c_in c_tr V
-                (hiddenFiberExitEvent U_bar (110 / 1000) X_G X_B X_A) /
+                (exactHiddenFiberExitPattern U_bar (110 / 1000) X_G X_B X_A) /
               pinnedFiberSubsetPartition b c_in c_tr V
                 (hiddenFiberCapDomain U_bar (110 / 1000)) ≤
+              (activityG_allEvenL b) ^ X_G.card *
+                (activityB_allEvenL b) ^ X_B.card *
+                (activityA_allEvenL b) ^ X_A.card ∧
+            pinnedFiberSubsetPartition b c_in c_tr V
+                (hiddenFiberExitEvent U_bar (110 / 1000) X_G X_B X_A) /
+              pinnedFiberSubsetPartition b c_in c_tr V Set.univ ≤
               (activityG_allEvenL b) ^ X_G.card *
                 (activityB_allEvenL b) ^ X_B.card *
                 (activityA_allEvenL b) ^ X_A.card) ∧
