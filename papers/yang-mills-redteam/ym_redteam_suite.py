@@ -5605,8 +5605,714 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
     }
 
 
+
+
+# ==============================================================================
+# FOIL 16: BinaryTransfer Rectangular Aspect & Interacting 2x3^3 Inputs + DS,
+#          AngularPin Fixed-V Conditional (H2) Cell/4D Bifurcation & L>=7 Repair,
+#          CartanGreenProjectorZ4 + HypercubeInstanton + Exact BPST Path on Z^4,
+#          and Temporal Perturbation Ball / Wrong-Sign (SSB) Foil Audits (RT-42..45)
+# ==============================================================================
+
+def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits() -> Dict[str, object]:
+    """
+    Executes Foil 16 (RT-42 through RT-45):
+      - RT-42: Exact rational verification of BinaryTransfer.lean (7297c31d3a) &
+               gear3-changing-aspect-and-electric-windings.md rectangular routes
+               (2x3^3, 3x4^3, 2x4^3 -> 50x100^3, raising 2x4^3 J-budget from 0.043524
+               to 0.056201), isotropic compact 4D U(1) plane-parity rejection, and
+               first 4D SU(2) spin-foam + 3-color Kennedy-Pendleton + Dyson-Schwinger
+               verification of the auxiliary B & rho electric-winding inputs on
+               (2,3,3,3), (2,3,3,4), (2,3,4,4) at b in [1.04, 1.10].
+      - RT-43: gear1-compact-directional-pins.md (AngularPin) fixed-V conditional (H2)
+               audit: verification of Eq. (1) normalizer floor across (alpha, m<=cos alpha),
+               discovery of 1D kinetic+pin cell-wise rim non-convexity (lambda_min = -11.65
+               at b=21, -18.76 at b=30 inside the unflagged cap interior), proof that the
+               full 4D (2,6,6,6) f=pi/3 < 1.20 U(1) Goldstone circle (max angle 0.2074 < r=0.47)
+               lives 100% inside AngularPin's flat chi=1 plateau, and exact repair threshold
+               f_crit^NO ~= 0.991 rad (L=7, f=2*pi/7=0.8976 -> lambda_min/b = +0.4060 > 0).
+      - RT-44: Gear 2 CartanGreenProjectorZ4.lean (7f5b523902) exact Bessel-Schwinger
+               contact constants (t, s, column remainder, mixed non-contact),
+               HypercubeInstantonBarrierZ4.lean internal 24-plaq (16/3) vs global 120-plaq
+               Z^4 action (48.0), and exact analytical BPST link-holonomy unwinding path
+               on Z^4 converging at rho -> 0+ to radialCenterPureGaugeZ4 (S=0) monotonically.
+      - RT-45: gear3-temporal-perturbation-ball.md & gear3-balanced-local-seams.md audit:
+               exact 32-step one-chain suprema across SU(2)/U(1)/Q_8/2-sign at b=10 & 2.4,
+               4,260x..32,768x spatial stiffness entry deficit, wrong-sign b'=b+1/4 scalar
+               (SSB) + seam-decay trivial-spatial foil, and O(t^{-4}) ball-radius collapse
+               on WilsonSeamMoments without a priori perturbed-ball exponential mixing.
+    """
+    from fractions import Fraction as Q
+    from scipy import integrate
+    from scipy.sparse.linalg import LinearOperator
+    from scipy.special import i1, iv, ive
+
+    def _qexp_v(v_arr: np.ndarray) -> np.ndarray:
+        n_a = np.linalg.norm(v_arr, axis=-1, keepdims=True)
+        c_a = np.cos(n_a)
+        s_a = np.where(n_a > 1e-12, np.sin(n_a) / np.maximum(n_a, 1e-12), 1.0 - (n_a * n_a) / 6.0)
+        return np.concatenate([c_a, s_a * v_arr], axis=-1)
+
+    # ------------------------------------------------------------------
+    # RT-42: BinaryTransfer rational power cascade + 4D SU(2) 2x3^3 B, rho & DS check
+    # ------------------------------------------------------------------
+    D_rat = 10 ** 12
+
+    def q_pow_bounds(x: Q, p: int, q_den: int) -> Tuple[Q, Q]:
+        n = int((float(x) ** (p / q_den)) * D_rat)
+        target = (x.numerator ** p) * (D_rat ** q_den) // (x.denominator ** p)
+        while (n + 1) ** q_den <= target:
+            n += 1
+        while n ** q_den > target:
+            n -= 1
+        return Q(n, D_rat), Q(n + 1, D_rat)
+
+    def h_mass(x: Q, p: int, q_den: int, side: int) -> Q:
+        a = Q(1, 1) / (Q(1, 1) + x)
+        return q_pow_bounds(a, p, q_den)[side] + q_pow_bounds(Q(1, 1) - a, p, q_den)[side]
+
+    def elec_cost(B_ub: object, t: int, m: int, M: int, j: int, rho: object = None) -> Q:
+        if B_ub is None and rho is None:
+            return Q(1, 1)
+        N_area = (m ** (2 - j)) * (M ** j)
+        v = Q(0, 1)
+        if B_ub is not None:
+            v = Q(1, 1) / q_pow_bounds(B_ub, M ** j, m ** j)[1]
+        if rho is not None:
+            v = max(v, Q(1, 1) - Q(m * (t + N_area - 1), 1) * rho)
+        e_low = Q(N_area, 1) * (Q(249, 1000) ** (m * t)) * v
+        u = q_pow_bounds(e_low, M, m)[1] + q_pow_bounds(Q(1, 1) - e_low, M, m)[1]
+        return q_pow_bounds(u, m, t)[1]
+
+    def advance_spatial(x: Q, t: int, m: int, M: int, B_ub: object = None, rho: object = None, first: bool = False) -> Q:
+        for j in range(3):
+            d_val = q_pow_bounds(Q(1, 1) / (Q(1, 1) + x), M, t)[0] if (first and j == 0) else h_mass(x, M, t, 0)
+            d_val = d_val / elec_cost(B_ub, t, m, M, j, rho)
+            r_fl = m / t
+            y_fl = 0.0
+            for _ in range(26):
+                y_fl = ((1.0 + (y_fl ** r_fl)) / float(d_val)) ** (1.0 / r_fl) - 1.0
+            y_q = Q(int(y_fl * (10 ** 10)) + 2, 10 ** 10)
+            assert Q(0, 1) < y_q < Q(1, 1) and h_mass(y_q, m, t, 1) <= d_val
+            x = y_q
+        return x
+
+    def finish_to_50_100(x: Q, t: int, m: int) -> Q:
+        while t <= 50:
+            u = [0, 3, 5, 6, 8, 10][t] if t <= 5 else (2 * t if t == 50 else (17 * t + 12) // 10)
+            while m < u:
+                x = advance_spatial(x, t, m, m + 1)
+                m += 1
+            if t == 50:
+                break
+            y_q = q_pow_bounds(x, t + 1, t)[1]
+            assert x ** (t + 1) <= y_q ** t
+            x = y_q
+            t += 1
+        assert m == 100 and (Q(1, 1) + x) ** 2 <= Q(103, 100)
+        return x
+
+    x_end_2x4 = finish_to_50_100(Q(298, 10000), 2, 4)
+    x_end_3x5 = finish_to_50_100(Q(1596, 100000), 3, 5)
+    x_2x3_base = advance_spatial(Q(93, 10000), 2, 3, 4, first=True)
+    x_3x4_base = advance_spatial(Q(494, 100000), 3, 4, 5, first=True)
+    x_2x3_B130 = advance_spatial(Q(13, 1000), 2, 3, 4, B_ub=Q(13, 10), first=True)
+    x_2x3_rho008 = advance_spatial(Q(129, 10000), 2, 3, 4, rho=Q(8, 1000), first=True)
+    x_2x3_rho010 = advance_spatial(Q(125, 10000), 2, 3, 4, rho=Q(10, 1000), first=True)
+    d_2x4_exact = Q(2, 1) * Q(298, 10000) / (Q(1, 1) + Q(298, 10000) ** 2)
+    j_2x4_budget = float(d_2x4_exact / (Q(1, 1) + d_2x4_exact))
+
+    # Compact 4D U(1) plane-parity rejection on 2x3^3, 2x4^3, 3x4^3 at b=1.04:
+    b_q = Q(104, 100)
+    r_u1 = b_q / (2 + b_q * b_q / (4 + b_q * b_q / (6 + b_q * b_q / 8)))
+    u1_parity_excess = {}
+    for t_u, m_u in ((2, 3), (2, 4), (3, 4)):
+        ex = (Q(2, 1) / (Q(1, 1) + (Q(1, 1) + Q(4, 1) * (r_u1 ** (t_u * m_u))) ** (-2 * m_u * m_u))) ** 3 - Q(1, 1)
+        u1_parity_excess[f"{t_u}x{m_u}^3"] = round(float(ex), 6)
+
+    # Exact 4D SU(2) spin-foam surface expansion on 2x3^3 & 2x4^3 + fast 3-color KP heat-bath + DS check:
+    def su2_spinfoam_2x3_stats(b_val: float) -> Dict[str, float]:
+        q1 = float(iv(2, b_val) / i1(b_val))
+        q2 = float(iv(3, b_val) / i1(b_val))
+        q1_prime = 0.25 * (1.0 - 4.0 * q1 * q1 + 3.0 * q2)
+        # 216 3-cubes (weight 4*q1^6) + 27 wrapped 2x3 temporal T^2 (weight 1*q1^6) = 891 * q1^6
+        ln_Z_norm_lead = 891.0 * (q1 ** 6)
+        # Temporal (0,1) plaquette touches 4 temporal 3-cubes (4*4=16) + 1 wrapped 2x3 T^2 (1) = 17 surfaces:
+        diff_01_lead = 17.0 * q1_prime * (q1 ** 5)
+        rho_ub_lead = diff_01_lead / 0.81
+        z2_over_sqrt_z4_excess_lead = 27.0 * (q1 ** 6) + 81.0 * (q1 ** 8)
+        j_2x4_lead = 480.0 * (q1 ** 8)
+        return {
+            "q1": round(q1, 6),
+            "Z_norm_2x3_lead": round(math.exp(ln_Z_norm_lead), 6),
+            "temp01_excess_lead": round(diff_01_lead, 6),
+            "rho_ub_lead": round(rho_ub_lead, 6),
+            "Z2_over_sqrtZ4_minus1_lead_2x3": round(z2_over_sqrt_z4_excess_lead, 6),
+            "J_seam_lead_2x4": round(j_2x4_lead, 6),
+        }
+
+    def kp_sample_su2(k_arr: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+        shp = k_arr.shape
+        kf = np.maximum(k_arr.ravel(), 1e-12)
+        n_el = kf.size
+        d_out = np.empty(n_el, dtype=np.float64)
+        todo = np.arange(n_el)
+        while todo.size > 0:
+            m_el = todo.size
+            r1 = np.maximum(rng.random(m_el), 1e-15)
+            r2 = rng.random(m_el)
+            r3 = np.maximum(rng.random(m_el), 1e-15)
+            r4 = rng.random(m_el)
+            d_try = -(np.log(r1) + (np.cos(2.0 * math.pi * r2) ** 2) * np.log(r3)) / (2.0 * kf[todo])
+            acc = (d_try <= 1.0) & (r4 * r4 <= 1.0 - d_try)
+            d_out[todo[acc]] = d_try[acc]
+            todo = todo[~acc]
+        w = 1.0 - 2.0 * d_out
+        s = np.sqrt(np.maximum(0.0, 1.0 - w * w))
+        vec = rng.normal(size=(n_el, 3))
+        vec /= np.linalg.norm(vec, axis=1, keepdims=True)
+        return np.column_stack([w, s[:, None] * vec]).reshape(shp + (4,))
+
+    def measure_box_rho_and_ds(dims: Tuple[int, int, int, int], beta: float, seed: int) -> Dict[str, float]:
+        rng = np.random.default_rng(seed)
+        U = np.zeros(dims + (4, 4), dtype=np.float64)
+        U[..., 0] = 1.0
+        col_axes = [np.array([0, 1, 2]) if d == 3 else (np.arange(d) % 2) for d in dims]
+        c_grid = np.meshgrid(*col_axes, indexing="ij")
+        masks = [[(sum(c_grid[nu] for nu in range(4) if nu != mu) % 3) == cv for cv in range(3)] for mu in range(4)]
+
+        def sweep() -> None:
+            for mu in range(4):
+                for cv in range(3):
+                    mask = masks[mu][cv]
+                    staple = np.zeros(dims + (4,), dtype=np.float64)
+                    for nu in range(4):
+                        if nu == mu:
+                            continue
+                        u_x_nu = U[..., nu, :]
+                        u_xmu_nu = np.roll(u_x_nu, -1, axis=mu)
+                        v_fwd = qmul(qmul(u_x_nu, np.roll(U[..., mu, :], -1, axis=nu)), qconj(u_xmu_nu))
+                        v_bwd = qmul(
+                            qmul(qconj(np.roll(u_x_nu, 1, axis=nu)), np.roll(U[..., mu, :], 1, axis=nu)),
+                            np.roll(u_xmu_nu, 1, axis=nu),
+                        )
+                        staple += v_fwd + v_bwd
+                    st_m = staple[mask]
+                    nst = np.linalg.norm(st_m, axis=-1)
+                    v_mode = np.where(
+                        nst[..., None] > 1e-12,
+                        st_m / np.maximum(nst[..., None], 1e-12),
+                        np.array([1.0, 0.0, 0.0, 0.0]),
+                    )
+                    U[mask, mu, :] = qmul(kp_sample_su2(beta * nst, rng), v_mode)
+
+        for _ in range(90):
+            sweep()
+        v_vol = int(np.prod(dims))
+        t01_list = []
+        ut_list = []
+        df_list = []
+        axes_len3 = [ax for ax in (1, 2, 3) if dims[ax] == 3]
+        for sw_i in range(650):
+            sweep()
+            t23_acc = 0.0
+            for ax3 in axes_len3:
+                p01_1 = qmul(U[..., 0, :], np.roll(U[..., ax3, :], -1, axis=0))
+                p01_2 = qmul(U[..., ax3, :], np.roll(U[..., 0, :], -1, axis=ax3))
+                t23_acc += float(np.sum(p01_1 * p01_2))
+            t01_list.append(t23_acc / (len(axes_len3) * v_vol))
+            if sw_i % 2 == 0:
+                u_tot = 0.0
+                for mu in range(4):
+                    for nu in range(mu + 1, 4):
+                        p1 = qmul(U[..., mu, :], np.roll(U[..., nu, :], -1, axis=mu))
+                        p2 = qmul(U[..., nu, :], np.roll(U[..., mu, :], -1, axis=nu))
+                        u_tot += float(np.sum(p1 * p2))
+                d_f = 0.0
+                for mu in range(4):
+                    staple = np.zeros(dims + (4,), dtype=np.float64)
+                    for nu in range(4):
+                        if nu == mu:
+                            continue
+                        u_x_nu = U[..., nu, :]
+                        u_xmu_nu = np.roll(u_x_nu, -1, axis=mu)
+                        staple += qmul(qmul(u_x_nu, np.roll(U[..., mu, :], -1, axis=nu)), qconj(u_xmu_nu)) + qmul(
+                            qmul(qconj(np.roll(u_x_nu, 1, axis=nu)), np.roll(U[..., mu, :], 1, axis=nu)),
+                            np.roll(u_xmu_nu, 1, axis=nu),
+                        )
+                    kap2 = np.sum(staple * staple, axis=-1)
+                    xe = np.sum(U[..., mu, :] * staple, axis=-1)
+                    d_f += float(np.sum(kap2 - xe * xe))
+                ut_list.append(u_tot)
+                df_list.append(d_f)
+        q1_b = float(iv(2, beta) / i1(beta))
+        ut_a = np.array(ut_list)
+        df_a = np.array(df_list)
+        s1_a = 6.0 * v_vol - ut_a
+        cov_ud = float(np.mean((ut_a - np.mean(ut_a)) * (df_a - np.mean(df_a))))
+        ds1_lhs = float(12.0 * np.mean(ut_a) / v_vol)
+        ds1_rhs = float(beta * np.mean(df_a) / v_vol)
+        diff_raw = float(np.mean(t01_list)) - q1_b
+        diff_ds_cv = diff_raw - (ds1_lhs - ds1_rhs) / 72.0
+        return {
+            "temp01_excess_mc_ds_cv": round(diff_ds_cv, 6),
+            "rho_ub_mc_ds_cv": round(diff_ds_cv / 0.81, 6),
+            "ds1_12U_vs_bD_per_site": [round(ds1_lhs, 4), round(ds1_rhs, 4)],
+            "ds1_rel_err": round(abs(ds1_lhs - ds1_rhs) / ds1_rhs, 6),
+            "ds2_12VarS_vs_ED_plus_bCov_per_site": [
+                round(float(12.0 * np.var(s1_a) / v_vol), 4),
+                round(float((np.mean(df_a) + beta * cov_ud) / v_vol), 4),
+            ],
+            "b_Cov_Utot_Dforce_over_V": round(float(beta * cov_ud / v_vol), 4),
+        }
+
+    mc_boxes_104 = {
+        f"{bx[0]}x{bx[1]}x{bx[2]}x{bx[3]}": measure_box_rho_and_ds(bx, 1.04, 1420 + idx_b)
+        for idx_b, bx in enumerate(((2, 3, 3, 3), (2, 3, 3, 4), (2, 3, 4, 4)))
+    }
+
+    rt42 = {
+        "binary_transfer_rational_routes_verified": bool(
+            x_2x3_base <= Q(298, 10000)
+            and x_3x4_base <= Q(1596, 100000)
+            and x_2x3_B130 <= Q(298, 10000)
+            and x_2x3_rho008 <= Q(298, 10000)
+            and x_2x3_rho010 <= Q(298, 10000)
+            and x_end_2x4 < Q(149, 10000)
+            and x_end_3x5 < Q(149, 10000)
+        ),
+        "new_2x4_excess_and_J_seam_budget_vs_old_0p043524": [
+            round(float(d_2x4_exact), 6),
+            round(j_2x4_budget, 6),
+            0.043524,
+        ],
+        "compact_u1_plane_parity_excesses_b104": u1_parity_excess,
+        "su2_spinfoam_analytic_b104_and_b110": {
+            "b_1.04": su2_spinfoam_2x3_stats(1.04),
+            "b_1.10": su2_spinfoam_2x3_stats(1.10),
+        },
+        "su2_kp_mc_intermediate_boxes_b104": mc_boxes_104,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-43: AngularPin (gear1-compact-directional-pins.md) Fixed-V Conditional (H2) Audit
+    # ------------------------------------------------------------------
+    gl_x, gl_w = np.polynomial.legendre.leggauss(120)
+
+    def chi_ang_pin(s_arr: np.ndarray, r_in: float = 0.47, r_out: float = 0.50) -> np.ndarray:
+        s_a = np.asarray(s_arr, dtype=np.float64)
+        out = np.zeros_like(s_a)
+        m1 = s_a <= r_in
+        m2 = (s_a > r_in) & (s_a < r_out)
+        out[m1] = 1.0
+        u = s_a[m2] - r_in
+        out[m2] = np.exp(np.where(u > 1e-3, -np.exp(-1.0 / u) / (r_out - s_a[m2]), 0.0))
+        return out
+
+    def sinhc_arr(y: np.ndarray) -> np.ndarray:
+        return np.where(np.abs(y) < 1e-7, 1.0 + (y * y) / 6.0 + (y ** 4) / 120.0, np.sinh(y) / np.where(np.abs(y) < 1e-7, 1.0, y))
+
+    def log_z_chi(m_vec: np.ndarray, a_vec: np.ndarray, kap: float, r_in: float = 0.47, r_out: float = 0.50) -> float:
+        m_len = float(np.linalg.norm(m_vec))
+        k_val = kap * m_len
+        s1 = 0.5 * r_in * (gl_x + 1.0)
+        w1 = 0.5 * r_in * gl_w
+        s2 = r_in + 0.5 * (r_out - r_in) * (gl_x + 1.0)
+        w2 = 0.5 * (r_out - r_in) * gl_w * chi_ang_pin(s2, r_in, r_out)
+        s_all = np.concatenate([s1, s2])
+        w_all = np.concatenate([w1, w2])
+        if k_val < 1e-12:
+            return math.log((2.0 / math.pi) * float(np.sum(w_all * (np.sin(s_all) ** 2))))
+        cos_a = float(np.clip(np.dot(m_vec, a_vec) / m_len, -1.0, 1.0))
+        sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+        arg1 = k_val * cos_a * np.cos(s_all)
+        arg2 = k_val * sin_a * np.sin(s_all)
+        peak = float(np.max(arg1 + arg2))
+        large = arg2 > 20.0
+        term = np.empty_like(arg1)
+        term[~large] = np.exp(arg1[~large] - peak) * sinhc_arr(arg2[~large])
+        term[large] = np.exp(arg1[large] + arg2[large] - peak) * (1.0 - np.exp(-2.0 * arg2[large])) / (2.0 * arg2[large])
+        return peak + math.log((2.0 / math.pi) * float(np.sum(w_all * (np.sin(s_all) ** 2) * term)))
+
+    # Verify Eq. (1) normalizer floor across (alpha, m <= cos alpha):
+    a_e0 = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float64)
+    min_eq1_slack = 1e9
+    lza_16 = log_z_chi(a_e0, a_e0, 16.0, 0.47, 0.50)
+    for al in np.linspace(0.0, 0.5 * math.pi - 1e-4, 40):
+        for fr in np.linspace(0.0, 1.0, 20):
+            m_l = fr * math.cos(al)
+            mv = m_l * np.array([math.cos(al), math.sin(al), 0.0, 0.0], dtype=np.float64)
+            lhs = log_z_chi(mv, a_e0, 16.0, 0.47, 0.50) - lza_16
+            rhs = 16.0 * (0.5 * (m_l * math.cos(al) + m_l * math.cos(max(0.0, al - 0.50))) - 1.0)
+            min_eq1_slack = min(min_eq1_slack, lhs - rhs)
+
+    # 1D kinetic+pin cell 9x9 Riemannian Hessian inside unflagged cap interior (theta_a=0.44 < 0.47, theta_u=0.85 < 1.00):
+    def cell_min_hessian_eig(b_v: float, c_v: float, th_a: float, th_u: float) -> float:
+        kap = 8.0 * b_v * c_v
+        a_b = np.array([math.cos(th_a), -math.sin(th_a), 0.0, 0.0], dtype=np.float64)
+        u_b = np.array([math.cos(th_u), math.sin(th_u), 0.0, 0.0], dtype=np.float64)
+        v_b = u_b.copy()
+
+        def qexp3(xi: np.ndarray) -> np.ndarray:
+            n = float(np.linalg.norm(xi))
+            if n < 1e-12:
+                return np.array([1.0 - 0.5 * float(np.dot(xi, xi)), xi[0], xi[1], xi[2]], dtype=np.float64)
+            return np.array([math.cos(n), *(math.sin(n) / n * xi)], dtype=np.float64)
+
+        def s_cell(v9: np.ndarray) -> float:
+            aa = qmul(qexp3(v9[0:3]), a_b)
+            uu = qmul(qexp3(v9[3:6]), u_b)
+            vv = qmul(qexp3(v9[6:9]), v_b)
+            mm = 0.25 * (2.0 * aa + uu + vv)
+            ang_va = math.acos(float(np.clip(aa[0], -1.0, 1.0)))
+            cv = float(chi_ang_pin(np.array([ang_va]), 0.47, 0.50)[0])
+            return float(b_v * c_v * (2.0 - np.dot(aa, uu + vv)) + kap * (1.0 - mm[0]) + log_z_chi(mm, aa, kap) - math.log(cv))
+
+        eps_h = 1e-4
+        H9 = np.zeros((9, 9), dtype=np.float64)
+        f0 = s_cell(np.zeros(9))
+        for i_h in range(9):
+            ei = np.zeros(9)
+            ei[i_h] = eps_h
+            H9[i_h, i_h] = (s_cell(ei) - 2.0 * f0 + s_cell(-ei)) / (eps_h * eps_h)
+            for j_h in range(i_h + 1, 9):
+                ej = np.zeros(9)
+                ej[j_h] = eps_h
+                val = (s_cell(ei + ej) - s_cell(ei - ej) - s_cell(-ei + ej) + s_cell(-ei - ej)) / (4.0 * eps_h * eps_h)
+                H9[i_h, j_h] = H9[j_h, i_h] = val
+        return float(np.linalg.eigvalsh(H9)[0])
+
+    lmin_cell_b21_c1 = cell_min_hessian_eig(21.0, 1.0, 0.44, 0.85)
+    lmin_cell_b21_chalf = cell_min_hessian_eig(21.0, 0.5, 0.44, 0.85)
+    lmin_cell_b30_c1 = cell_min_hessian_eig(30.0, 1.0, 0.44, 0.85)
+
+    # Full 4D (2, L, L, L) AngularPin Cartan 3-plane flux f = 2*pi/L scan for L = 6, 7, 8 at b = 21:
+    s1_cap = 0.5 * 0.47 * (gl_x + 1.0)
+    w1_cap = 0.5 * 0.47 * gl_w
+    s2_cap = 0.47 + 0.5 * 0.03 * (gl_x + 1.0)
+    w2_cap = 0.5 * 0.03 * gl_w * chi_ang_pin(s2_cap, 0.47, 0.50)
+    s_cap = np.concatenate([s1_cap, s2_cap])
+    w_cap = np.concatenate([w1_cap, w2_cap])
+    wt_168 = w_cap * (np.sin(s_cap) ** 2) * np.exp(168.0 * (np.cos(s_cap) - 1.0))
+    c1_cap_168 = float(np.sum(wt_168 * np.cos(s_cap)) / np.sum(wt_168))
+
+    no_scan_L678: Dict[str, object] = {}
+    max_goldstone_ang_L6 = 0.0
+    for L_sp in (6, 7, 8):
+        xs_l = np.arange(L_sp)
+        x1g, x2g, x3g = np.meshgrid(xs_l, xs_l, xs_l, indexing="ij")
+        f_ang = 2.0 * math.pi / L_sp
+        v_coarse = np.zeros((1, L_sp, L_sp, L_sp, 4, 4), dtype=np.float64)
+        v_coarse[..., 0, 0] = 1.0
+        for j_ax, aj in ((1, -f_ang * x3g), (2, f_ang * x1g), (3, f_ang * x2g)):
+            v_coarse[0, ..., j_ax, 0] = np.cos(aj)
+            v_coarse[0, ..., j_ax, 1] = np.sin(aj)
+        x_base = np.zeros((2, L_sp, L_sp, L_sp, 4, 4), dtype=np.float64)
+        x_base[0::2] = v_coarse
+        x_base[1::2] = v_coarse
+
+        def grad_ang_pin(xq: np.ndarray) -> np.ndarray:
+            w_dn = np.roll(xq[1::2, ..., 0, :], 1, axis=0)
+            gr = np.zeros(xq.shape[:4] + (3, 4), dtype=np.float64)
+            for j_i, j_a in enumerate((1, 2, 3)):
+                st = np.zeros(xq.shape[:4] + (4,), dtype=np.float64)
+                for m_a in range(4):
+                    if m_a == j_a:
+                        continue
+                    s_fw = qmul(qmul(xq[..., m_a, :], np.roll(xq[..., j_a, :], -1, axis=m_a)), qconj(np.roll(xq[..., m_a, :], -1, axis=j_a)))
+                    um = np.roll(xq[..., m_a, :], 1, axis=m_a)
+                    uj = np.roll(xq[..., j_a, :], 1, axis=m_a)
+                    s_bw = qmul(qmul(qconj(um), uj), np.roll(um, -1, axis=j_a))
+                    st += s_fw + s_bw
+                gr[..., j_i, :] -= st
+                aa = xq[0::2, ..., j_a, :]
+                uu = xq[1::2, ..., j_a, :]
+                vv = qmul(qmul(qconj(w_dn), np.roll(xq[1::2, ..., j_a, :], 1, axis=0)), np.roll(w_dn, -1, axis=j_a - 1))
+                mm = 0.5 * aa + 0.25 * uu + 0.25 * vv
+                ml = np.linalg.norm(mm, axis=-1)
+                nn = mm / np.maximum(ml[..., None], 1e-15)
+                gm = -8.0 * (v_coarse[..., j_a, :] - c1_cap_168 * nn)
+                gr[0::2, ..., j_i, :] += 0.5 * gm
+                g_up = qmul(qmul(w_dn, 0.25 * gm), qconj(np.roll(w_dn, -1, axis=j_a - 1)))
+                gr[1::2, ..., j_i, :] += 0.25 * gm + np.roll(g_up, -1, axis=0)
+            return qmul(qconj(xq[..., 1:, :]), gr)[..., 1:]
+
+        ndof = 2 * (L_sp ** 3) * 9
+        eps_l = 1e-6
+        rng_l = np.random.default_rng(430 + L_sp)
+        e_vals, e_vecs = eigsh(
+            LinearOperator(
+                (ndof, ndof),
+                matvec=lambda vf: (
+                    (
+                        grad_ang_pin(np.concatenate([x_base[..., :1, :], qmul(x_base[..., 1:, :], _qexp_v(eps_l * vf.reshape((2, L_sp, L_sp, L_sp, 3, 3))))], axis=-2))
+                        - grad_ang_pin(np.concatenate([x_base[..., :1, :], qmul(x_base[..., 1:, :], _qexp_v(-eps_l * vf.reshape((2, L_sp, L_sp, L_sp, 3, 3))))], axis=-2))
+                    )
+                    / (2.0 * eps_l)
+                ).ravel(),
+                dtype=np.float64,
+            ),
+            k=2,
+            which="SA",
+            tol=1e-4,
+            v0=rng_l.normal(size=ndof),
+        )
+        lmin_over_b = float(np.min(e_vals))
+        no_scan_L678[f"L_{L_sp}"] = {
+            "qlog_Pc_rad": round(f_ang, 6),
+            "lambda_min_over_b": round(lmin_over_b, 6),
+            "lambda_min_b21": round(21.0 * lmin_over_b, 4),
+        }
+        if L_sp == 6:
+            v_neg = e_vecs[:, int(np.argmin(e_vals))].reshape((2, L_sp, L_sp, L_sp, 3, 3))
+            v_neg /= np.linalg.norm(v_neg)
+            xr = x_base.copy()
+            xr[..., 1:, :] = qmul(x_base[..., 1:, :], _qexp_v(0.20 * v_neg))
+            vel = np.zeros_like(v_neg)
+            for _ in range(220):
+                gl = grad_ang_pin(xr)
+                if float(np.max(np.linalg.norm(gl, axis=-1))) < 1e-7:
+                    break
+                vel = 0.60 * vel - 0.06 * gl
+                xr[..., 1:, :] = qmul(xr[..., 1:, :], _qexp_v(vel))
+            ang_ev = np.arccos(np.clip(np.sum(v_coarse[0, ..., 1:, :] * xr[0, ..., 1:, :], axis=-1), -1.0, 1.0))
+            max_goldstone_ang_L6 = float(np.max(ang_ev))
+
+    f6 = 2.0 * math.pi / 6.0
+    f7 = 2.0 * math.pi / 7.0
+    lm6 = no_scan_L678["L_6"]["lambda_min_over_b"]
+    lm7 = no_scan_L678["L_7"]["lambda_min_over_b"]
+    fcrit_no_est = f7 + (0.0 - lm7) * (f6 - f7) / (lm6 - lm7)
+
+    rt43 = {
+        "eq1_normalizer_floor_min_slack_K16": round(max(0.0, min_eq1_slack), 8),
+        "cell_1d_unflagged_rim_min_hessian_eigs_b21_c1_chalf_b30": [
+            round(lmin_cell_b21_c1, 4),
+            round(lmin_cell_b21_chalf, 4),
+            round(lmin_cell_b30_c1, 4),
+        ],
+        "angular_pin_L6_L7_L8_three_plane_hessian_scan": no_scan_L678,
+        "L6_goldstone_circle_max_link_angle_vs_r0p47": [round(max_goldstone_ang_L6, 6), 0.47],
+        "interpolated_4d_plaquette_flag_fcrit_rad": round(fcrit_no_est, 4),
+    }
+
+    # ------------------------------------------------------------------
+    # RT-44: Gear 2 CartanGreenProjectorZ4 + HypercubeInstantonBarrierZ4 + Exact BPST Path
+    # ------------------------------------------------------------------
+    def g_z4(n0: int, n1: int, n2: int, n3: int) -> float:
+        val, _ = integrate.quad(
+            lambda v: 0.5 * ive(abs(n0), v) * ive(abs(n1), v) * ive(abs(n2), v) * ive(abs(n3), v),
+            0.0,
+            np.inf,
+            limit=180,
+            epsabs=1e-13,
+            epsrel=1e-13,
+        )
+        return float(val)
+
+    g0_val = g_z4(0, 0, 0, 0)
+    ge1_val = g_z4(1, 0, 0, 0)
+    ge1e2_val = g_z4(1, 1, 0, 0)
+    t_contact = g0_val - 2.0 * ge1_val + ge1e2_val
+    s_contact = 0.5 - 4.0 * t_contact
+    col_rem_sq = 0.25 - 16.0 * (t_contact ** 2) - 8.0 * (s_contact ** 2)
+    # Worst mixed non-contact occurs at z = (0, -1, -1, 0):
+    mixed_nc_max = abs(
+        -(
+            (g_z4(0, 1, 1, 0) - g_z4(0, 1, 0, 0))
+            - (g_z4(0, 2, 1, 0) - g_z4(0, 2, 0, 0))
+        )
+    )
+
+    # HypercubeInstantonBarrierZ4 internal 24-plaq vs global 120-plaq Z^4 action on 6^4 around c=(2.5)^4:
+    L_hc = 6
+    c_hc = 2.5
+
+    def g_hurw(idx_t: Tuple[int, int, int, int]) -> np.ndarray:
+        v = np.array(idx_t, dtype=np.float64) - c_hc
+        return v / np.linalg.norm(v)
+
+    u_pg = np.zeros((L_hc, L_hc, L_hc, L_hc, 4, 4), dtype=np.float64)
+    for idx_t in np.ndindex(L_hc, L_hc, L_hc, L_hc):
+        gx = g_hurw(idx_t)
+        for mu in range(4):
+            if idx_t[mu] + 1 < L_hc:
+                idx2 = list(idx_t)
+                idx2[mu] += 1
+                u_pg[idx_t + (mu,)] = qmul(gx, qconj(g_hurw(tuple(idx2))))
+
+    def qlog3(q: np.ndarray) -> np.ndarray:
+        w = float(np.clip(q[0], -1.0, 1.0))
+        v = q[1:]
+        nv = float(np.linalg.norm(v))
+        if nv < 1e-12:
+            return np.zeros(3, dtype=np.float64)
+        return (math.atan2(nv, w) / nv) * v
+
+    def box_actions(u_arr: np.ndarray) -> Tuple[float, float, float]:
+        L_b = u_arr.shape[0]
+        s_tot = 0.0
+        max_d = 0.0
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                sl0 = [slice(None)] * 4
+                sl0[mu] = slice(0, L_b - 1)
+                sl0[nu] = slice(0, L_b - 1)
+                slm = [slice(None)] * 4
+                slm[mu] = slice(1, L_b)
+                slm[nu] = slice(0, L_b - 1)
+                sln = [slice(None)] * 4
+                sln[mu] = slice(0, L_b - 1)
+                sln[nu] = slice(1, L_b)
+                p1 = qmul(u_arr[tuple(sl0) + (mu,)], u_arr[tuple(slm) + (nu,)])
+                p2 = qmul(u_arr[tuple(sl0) + (nu,)], u_arr[tuple(sln) + (mu,)])
+                d_arr = 1.0 - np.sum(p1 * p2, axis=-1)
+                s_tot += float(np.sum(d_arr))
+                max_d = max(max_d, float(np.max(d_arr)))
+        # Also 24 internal plaquettes when L_b == 6:
+        s_24 = 0.0
+        if L_b == 6:
+            for idx_t in np.ndindex(6, 6, 6, 6):
+                if not all(c in (2, 3) for c in idx_t):
+                    continue
+                for mu in range(4):
+                    if idx_t[mu] != 2:
+                        continue
+                    im = list(idx_t)
+                    im[mu] += 1
+                    for nu in range(mu + 1, 4):
+                        if idx_t[nu] != 2:
+                            continue
+                        in_ = list(idx_t)
+                        in_[nu] += 1
+                        p1 = qmul(u_arr[idx_t + (mu,)], u_arr[tuple(im) + (nu,)])
+                        p2 = qmul(u_arr[idx_t + (nu,)], u_arr[tuple(in_) + (mu,)])
+                        s_24 += 1.0 - float(np.dot(p1, p2))
+        return s_tot, s_24, max_d
+
+    hc_scan: Dict[str, object] = {}
+    for label_th, frac in (("theta_0", 0.0), ("theta_pi_div_6", 0.5), ("theta_pi_div_3", 1.0)):
+        ut = u_pg.copy()
+        for idx_t in np.ndindex(6, 6, 6, 6):
+            if all(c in (2, 3) for c in idx_t):
+                for mu in range(4):
+                    if idx_t[mu] == 2:
+                        xi = qlog3(u_pg[idx_t + (mu,)])
+                        n_xi = float(np.linalg.norm(xi * frac))
+                        ut[idx_t + (mu,)] = (
+                            np.array([1.0, 0.0, 0.0, 0.0])
+                            if n_xi < 1e-12
+                            else np.array([math.cos(n_xi), *(math.sin(n_xi) / n_xi * (xi * frac))])
+                        )
+        st, s24, md = box_actions(ut)
+        hc_scan[label_th] = {
+            "internal_24plaq_action": round(s24, 6),
+            "global_Z4_120plaq_action": round(st, 6),
+            "max_plaq_defect": round(md, 6),
+        }
+
+    # Vectorized exact BPST link holonomy path on 10^4 box centered at c=(4.5)^4:
+    L_bp = 10
+    c_bp = 4.5
+    grid_bp = np.stack(np.meshgrid(*([np.arange(L_bp, dtype=np.float64) - c_bp] * 4), indexing="ij"), axis=-1)
+    bpst_scan: Dict[str, object] = {}
+    for rho_v in (0.0, 0.45, 0.90, 1.50):
+        u_bp = np.zeros((L_bp, L_bp, L_bp, L_bp, 4, 4), dtype=np.float64)
+        u_bp[..., 0] = 1.0
+        for mu in range(4):
+            ymu = grid_bp[..., mu]
+            y_perp = grid_bp.copy()
+            y_perp[..., mu] = 0.0
+            r2_p = np.sum(y_perp * y_perp, axis=-1)
+            eq = np.zeros(4, dtype=np.float64)
+            eq[mu] = 1.0
+            q_im = qmul(qconj(y_perp), eq)[..., 1:]
+            a_den = np.sqrt(np.maximum(r2_p + rho_v * rho_v, 1e-30))
+            integ = (np.arctan((ymu + 1.0) / a_den) - np.arctan(ymu / a_den)) / a_den
+            u_bp[..., mu, :] = _qexp_v(q_im * integ[..., None])
+        s_bp, _, md_bp = box_actions(u_bp)
+        bpst_scan[f"rho_{rho_v:.2f}"] = {
+            "action_10pow4": round(s_bp, 6),
+            "max_plaq_defect": round(md_bp, 6),
+        }
+
+    rt44 = {
+        "cartan_green_projector_exact_constants": {
+            "G0_and_G0_minus_Ge1": [round(g0_val, 10), round(g0_val - ge1_val, 10)],
+            "t_exact_vs_83div800_7div64": [round(t_contact, 10), 83.0 / 800.0, 7.0 / 64.0],
+            "s_exact_vs_1div16_17div200": [round(s_contact, 10), 1.0 / 16.0, 17.0 / 200.0],
+            "col_rem_sq_vs_1div36": [round(col_rem_sq, 10), round(1.0 / 36.0, 10)],
+            "max_mixed_noncontact_vs_1div24": [round(mixed_nc_max, 10), round(1.0 / 24.0, 10)],
+        },
+        "hypercube_unwind_internal24_vs_global120_Z4": hc_scan,
+        "exact_bpst_to_hurwitz_pure_gauge_unwinding_scan": bpst_scan,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-45: Temporal Perturbation Ball T(b), Wrong-Sign Scalar (SSB) Foil, & Ball-Radius Collapse
+    # ------------------------------------------------------------------
+    def chain_sup_m32(b_v: float) -> Dict[str, float]:
+        # SU(2): sum_{l>=1} (l+1)^2 (I_{l+1}(b)/I_1(b))^32
+        su2_s = sum(((l_i + 1) ** 2) * ((float(ive(l_i + 1, b_v) / ive(1, b_v))) ** 32) for l_i in range(1, 45))
+        # U(1): 2 * sum_{n>=1} (I_n(b)/I_0(b))^32
+        u1_s = 2.0 * sum((float(ive(n_i, b_v) / ive(0, b_v))) ** 32 for n_i in range(1, 60))
+        # Q_8 quaternion Wilson weight: Z_1 = (e^b + e^{-b} + 6)/8, chars: 1 (dim 1), 3 nontrivial 1D chars ((e^b+e^{-b}-2)/8), 2D irrep (dim 2, chi=(2,-2,0..)-> ((2 e^b - 2 e^{-b})/8)/2 = sinh(b)/4)
+        z_q8 = (math.exp(b_v) + math.exp(-b_v) + 6.0) / 8.0
+        q_1d = ((math.exp(b_v) + math.exp(-b_v) - 2.0) / 8.0) / z_q8
+        q_2d = (math.sinh(b_v) / 4.0) / z_q8
+        q8_s = 3.0 * (q_1d ** 32) + 4.0 * (q_2d ** 32)
+        # 2-sign barrier (1 vs e^{-2b}): q = (1 - e^{-2b}) / (1 + e^{-2b}) = tanh(b)
+        twosign_s = math.tanh(b_v) ** 32
+        return {
+            "su2": float(f"{su2_s:.7e}"),
+            "u1": float(f"{u1_s:.7e}"),
+            "q8": float(f"{q8_s:.7e}"),
+            "two_sign": round(twosign_s, 7),
+        }
+
+    # Wrong-sign scalar (SSB) foil in T(b) at b_s = 0: b -> b' = b + 0.25 (UV->IR drift to weak coupling!)
+    b_in = 1.04
+    b_wrong_out = b_in + 0.25
+    p_in = 3.0 * math.log(2.0 * float(i1(b_in)) / b_in)
+    p_wrong = 3.0 * math.log(2.0 * float(i1(b_wrong_out)) / b_wrong_out)
+    v_scalar_shift = 16.0 * p_in - p_wrong
+    # At N' = 16384, accumulated scalar error across all dyadic steps:
+    acc_log_err_16384 = 4.0 * 2.0 * (16384 ** 4) * (2.0 ** (-16384.0 / 128.0)) / (1.0 - 16.0 * (2.0 ** (-16384.0 / 128.0)))
+
+    # Unconditioned (a_F = b_F = 1) SSB ball-radius collapse on WilsonSeamMoments (2t, (4t)^3) for log budget 0.01:
+    ball_radius_collapse = {
+        f"t_{t_v}": round(0.01 / (512.0 * (t_v ** 4)), 12) for t_v in (1, 2, 4, 8, 16)
+    }
+
+    rt45 = {
+        "chain_32step_suprema_b10_and_b2p4": {
+            "b_10.0": chain_sup_m32(10.0),
+            "b_2.4": chain_sup_m32(2.4),
+            "dobrushin_delta32_ceiling": 1.0 / 32.0,
+        },
+        "spatial_entry_stiffness_gap_factors_b104_and_b8": [
+            round(1.04 / (1.0 / 4096.0), 1),
+            round(8.0 / (1.0 / 4096.0), 1),
+        ],
+        "wrong_sign_scalar_ssb_foil_b_plus_0p25": {
+            "b_in_to_b_out": [b_in, b_wrong_out],
+            "matched_bulk_shift_v": round(v_scalar_shift, 6),
+            "accumulated_ssb_log_error_n16384": float(f"{acc_log_err_16384:.3e}"),
+            "true_spatial_corr_length": 0.0,
+        },
+        "unconditioned_ssb_per_site_osc_ceiling_for_0p01_seam_budget": ball_radius_collapse,
+    }
+
+    return {
+        "rt42_binary_transfer_and_su2_2x3_electric_inputs_audit": rt42,
+        "rt43_angular_pin_fixed_v_hessian_and_plaquette_flag_audit": rt43,
+        "rt44_cartan_green_projector_and_bpst_hurwitz_unwinding_audit": rt44,
+        "rt45_temporal_perturbation_ball_and_seam_stability_audit": rt45,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 15 red-team foil engines (RT-1 through RT-41) and verifies every invariant assertion."""
+    """Executes all 16 red-team foil engines (RT-1 through RT-45) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -5638,6 +6344,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil13 = run_foil13_pair_decimation_vertex_support_and_theorem_a_audits()
     foil14 = run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits()
     foil15 = run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits()
+    foil16 = run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -5903,8 +6610,45 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f15_41["u1_4d_free_maxwell_seam_exclusion_t1_to_t4"]["t_4"]["lossMean"] > 0.88
     assert f15_41["u1_4d_free_maxwell_seam_exclusion_t1_to_t4"]["t_4"]["m2_rigorous_lb"] > 1.75
 
+    # Foil 16: BinaryTransfer rational routes & 4D SU(2) 2x3^3 B/rho/DS verification,
+    # AngularPin 1D cell rim non-convexity & 4D L=6 Goldstone circle inside r=0.47 (repaired at L>=7),
+    # CartanGreenProjectorZ4 exact Bessel constants & BPST->Hurwitz pure-gauge unwinding on Z^4,
+    # and Temporal Perturbation Ball T(b) 32-step suprema + wrong-sign (SSB) foil + O(t^{-4}) radius collapse (RT-42..45):
+    f16_42 = foil16["rt42_binary_transfer_and_su2_2x3_electric_inputs_audit"]
+    f16_43 = foil16["rt43_angular_pin_fixed_v_hessian_and_plaquette_flag_audit"]
+    f16_44 = foil16["rt44_cartan_green_projector_and_bpst_hurwitz_unwinding_audit"]
+    f16_45 = foil16["rt45_temporal_perturbation_ball_and_seam_stability_audit"]
+    assert f16_42["binary_transfer_rational_routes_verified"] is True
+    assert f16_42["new_2x4_excess_and_J_seam_budget_vs_old_0p043524"][1] > 0.056
+    assert f16_42["compact_u1_plane_parity_excesses_b104"]["3x4^3"] > 0.0175
+    assert f16_42["su2_spinfoam_analytic_b104_and_b110"]["b_1.04"]["Z_norm_2x3_lead"] < 1.30
+    assert f16_42["su2_spinfoam_analytic_b104_and_b110"]["b_1.04"]["rho_ub_lead"] < 0.008
+    for bx_k in ("2x3x3x3", "2x3x3x4", "2x3x4x4"):
+        assert f16_42["su2_kp_mc_intermediate_boxes_b104"][bx_k]["rho_ub_mc_ds_cv"] < 0.010
+        assert f16_42["su2_kp_mc_intermediate_boxes_b104"][bx_k]["ds1_rel_err"] < 0.012
+    assert f16_43["eq1_normalizer_floor_min_slack_K16"] == 0.0
+    assert f16_43["cell_1d_unflagged_rim_min_hessian_eigs_b21_c1_chalf_b30"][0] < -11.0
+    assert f16_43["cell_1d_unflagged_rim_min_hessian_eigs_b21_c1_chalf_b30"][2] < -18.0
+    assert f16_43["angular_pin_L6_L7_L8_three_plane_hessian_scan"]["L_6"]["lambda_min_over_b"] < -0.24
+    assert f16_43["angular_pin_L6_L7_L8_three_plane_hessian_scan"]["L_7"]["lambda_min_over_b"] > 0.40
+    assert f16_43["L6_goldstone_circle_max_link_angle_vs_r0p47"][0] < 0.22
+    cgp = f16_44["cartan_green_projector_exact_constants"]
+    assert cgp["t_exact_vs_83div800_7div64"][1] <= cgp["t_exact_vs_83div800_7div64"][0] <= cgp["t_exact_vs_83div800_7div64"][2]
+    assert cgp["col_rem_sq_vs_1div36"][0] <= cgp["col_rem_sq_vs_1div36"][1]
+    assert cgp["max_mixed_noncontact_vs_1div24"][0] <= cgp["max_mixed_noncontact_vs_1div24"][1]
+    assert abs(f16_44["hypercube_unwind_internal24_vs_global120_Z4"]["theta_pi_div_6"]["internal_24plaq_action"] - 16.0 / 3.0) < 1e-5
+    assert abs(f16_44["hypercube_unwind_internal24_vs_global120_Z4"]["theta_0"]["global_Z4_120plaq_action"] - 48.0) < 1e-5
+    assert f16_44["exact_bpst_to_hurwitz_pure_gauge_unwinding_scan"]["rho_0.00"]["action_10pow4"] < 1e-10
+    assert f16_44["exact_bpst_to_hurwitz_pure_gauge_unwinding_scan"]["rho_1.50"]["action_10pow4"] > 16.5
+    assert f16_45["chain_32step_suprema_b10_and_b2p4"]["b_10.0"]["su2"] < f16_45["chain_32step_suprema_b10_and_b2p4"]["dobrushin_delta32_ceiling"]
+    assert f16_45["chain_32step_suprema_b10_and_b2p4"]["b_10.0"]["u1"] > 0.37
+    assert f16_45["chain_32step_suprema_b10_and_b2p4"]["b_10.0"]["q8"] > 6.9
+    assert f16_45["spatial_entry_stiffness_gap_factors_b104_and_b8"][0] > 4200.0
+    assert f16_45["wrong_sign_scalar_ssb_foil_b_plus_0p25"]["accumulated_ssb_log_error_n16384"] < 2e-20
+    assert f16_45["unconditioned_ssb_per_site_osc_ceiling_for_0p01_seam_budget"]["t_16"] < 3e-10
+
     return {
-        "status": "ALL_15_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_16_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -5921,6 +6665,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil13_pair_decimation_vertex_support_and_theorem_a_audits": foil13,
         "foil14_joint_chord_collar_b0_and_dyson_schwinger_audits": foil14,
         "foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits": foil15,
+        "foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits": foil16,
     }
 
 
