@@ -62,7 +62,7 @@ public lemma input_move (z : Free v) :
       simp only [input,dilation,change,Prod.snd_mul,Prod.fst_mul,Pi.mul_apply,hs,move_short]
     · exact (one_mul _).trans (mul_one _).symm
 
-private lemma continuous_root {n : ℕ} (i j : Fin n) (h : i ≠ j) :
+public lemma continuous_root {n : ℕ} (i j : Fin n) (h : i ≠ j) :
     Continuous (fun t : LocalField v => Matrix.GeneralLinearGroup.transvection i j h t) := by
   apply (GodementJacquet.matrixVal_isOpenEmbedding v n).isEmbedding.continuous_iff.mpr
   change Continuous (fun t : LocalField v => Matrix.transvection i j t)

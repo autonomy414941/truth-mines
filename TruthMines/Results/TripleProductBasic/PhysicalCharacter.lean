@@ -34,7 +34,7 @@ open scoped Matrix
 
 namespace Geometry
 
-private lemma inverse_phase (χ : Scale v) (z : LocalField v) :
+public lemma inverse_phase (χ : Scale v) (z : LocalField v) :
     phase v (opposite v χ) (-z) = phase v χ z := by
   change (Place.fin v).psi ((-χ.val.val) * (-z)) = (Place.fin v).psi (χ.val.val * z)
   rw [neg_mul_neg]

@@ -39,7 +39,7 @@ namespace Geometry
     (rootQ v : ℂ) ^ (-(∑ i, κ i)) * F (fun i => (T i).toNat) (fun i => (κ i).toNat) w d g
   else 0
 
-private lemma unit_angle (a : LocalField v) (ha : ‖a‖ = 1) :
+public lemma unit_angle (a : LocalField v) (ha : ‖a‖ = 1) :
     ∃ u : Angular v, u.val.val = a := by
   have hn : a ≠ 0 := norm_ne_zero_iff.mp (by rw [ha]; simp)
   exact ⟨⟨Units.mk0 _ hn,(Place.mem_subgroup_fin v _).mpr ha⟩,rfl⟩

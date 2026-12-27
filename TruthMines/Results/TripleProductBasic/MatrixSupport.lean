@@ -30,7 +30,7 @@ variable {v}
 
 open IsUltrametricDist
 
-private lemma unitriangular_det (u : Upper v) : u.val.val.det = 1 := by
+public lemma unitriangular_det (u : Upper v) : u.val.val.det = 1 := by
   have ht : u.val.val.IsUpperTriangular := by
     intro i j h
     have hij : j < i := h

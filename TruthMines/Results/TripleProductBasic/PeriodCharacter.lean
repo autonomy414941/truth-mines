@@ -56,7 +56,7 @@ public lemma chart_degree : (fromChart x p).degree = -3 * (x.mass : ℤ) - 5 * p
 
 variable {P : Parameters}
 
-private lemma joint_parameter {S : ℂ} (hc : P.cone S) (hs : S ≠ 0) :
+public lemma joint_parameter {S : ℂ} (hc : P.cone S) (hs : S ≠ 0) :
     P.X ^ (p + size x.T) *
       (∏ i, P.Y i ^ (x.κ i + 2 * (x.T i : ℤ) - size x.T)) * S ^ (total x + p) =
     P.X ^ p * (∏ i, P.Y i ^ x.κ i * P.Z S i ^ x.T i) * S ^ (p + x.mass) := by
