@@ -53,6 +53,35 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 open scoped Classical
 
+/-- The untwisted (`d = 1`) level-`56` intrinsic non-CM degree-`2` `ℚ`-curve over `K = ℚ(√2)` in
+`twoIsogenyCurve` normal form: `W_{56} : y² = x³ + 4√2 x² + (4 - 8√2) x`
+(LMFDB `2.2.8.1-49.1-a4`, `#W_{56}(K)_tors = 6`, `Tam(W_{56, min}/K) = 2`). -/
+def level56QCurve : WeierstrassCurve realQuadTwoField :=
+  twoIsogenyCurve realQuadTwoField (4 * sqrtTwo) (4 - 8 * sqrtTwo)
+
+/-- The `Gal(K/ℚ)`-conjugate base curve `σ(W_{56}) : y² = x³ - 4√2 x² + (4 + 8√2) x`. -/
+def level56QCurveConj : WeierstrassCurve realQuadTwoField :=
+  twoIsogenyCurve realQuadTwoField (-(4 * sqrtTwo)) (4 + 8 * sqrtTwo)
+
+theorem sqrtTwo_ne_zero : (sqrtTwo : realQuadTwoField) ≠ 0 := by
+  intro h
+  have hsq : (sqrtTwo : realQuadTwoField) ^ 2 = 0 := by rw [h, sq, zero_mul]
+  rw [sqrtTwo_sq] at hsq
+  norm_num at hsq
+
+/-- The canonical coordinate scaling `C_{√2} = ⟨√2, 0, 0, 0⟩` identifying the Vélu `2`-isogeny
+codomain of `W_{56}^{(d)}` with its `Gal(K/ℚ)`-conjugate `σ(W_{56}^{(d)})`. -/
+def conjIsogenyChange : VariableChange realQuadTwoField :=
+  ⟨Units.mk0 sqrtTwo sqrtTwo_ne_zero, 0, 0, 0⟩
+
+instance instIsEllipticLevel56QCurve : level56QCurve.IsElliptic :=
+  twoIsogenyCurve_isElliptic (two_ne_zero : (2 : realQuadTwoField) ≠ 0)
+    level56QCurve_b_ne_zero level56QCurve_disc_factor_ne_zero
+
+instance instIsEllipticLevel56QCurveConj : level56QCurveConj.IsElliptic :=
+  twoIsogenyCurve_isElliptic (two_ne_zero : (2 : realQuadTwoField) ≠ 0)
+    level56QCurveConj_b_ne_zero level56QCurveConj_disc_factor_ne_zero
+
 /-! ## Section 1: Degree `[ℚ(√2) : ℚ] = 2` and `{1, √2}` Coordinate Representation -/
 
 theorem minpoly_sqrtTwoC :
