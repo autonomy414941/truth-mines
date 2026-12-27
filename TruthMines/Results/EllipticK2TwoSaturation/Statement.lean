@@ -15,12 +15,16 @@ public import TruthMines.Core.Geometry.EtaleMotives.DiscreteTameSymbol
 /-!
 # Uniform `2`-Indivisibility in the Tame Kernel `K₂ᵀ(E_u)` Across `u ≡ 4 (mod 8)`
 
-Formal specification for the unconditional elimination of the `m_u = 2` (`u + 1 = a² + b²`)
-exception in Theorem 1(2), Theorem 10.7(1), Corollary 10.8, and Proposition 12.3 of
-Dummigan, Golyshev, de Jeu, and Kerr, *On the Beilinson–Bloch–Kato conjecture for `K₂` of curves*
-(`arXiv:2605.11100v1`, May 2026), on the split `2`-torsion elliptic family
+Formal specification sharpening Theorem 1(2) and Corollary 10.9 (with Remark 10.10) of
+Dummigan, Golyshev, de Jeu, and Kerr, *The `2`-part of the Bloch–Kato conjecture, and
+indivisibility results, for `K₂` of some elliptic curves* (`arXiv:2605.11100v1`, May 2026),
+on the split `2`-torsion elliptic family
 
-  `E_u : y² = x(x + 1)(x + u²) = x³ + (u² + 1)x² + u²x`   over `ℚ`.
+  `E_u : y² = x(x + 1)(x + u²) = x³ + (u² + 1)x² + u²x`   over `ℚ`,
+
+eliminating the `m_u = 2` exception across the remaining open regime where every prime divisor
+`q ∣ (u + 1)` (`u > 0`, `u ≡ 4 (mod 8)`) satisfies `q ≡ 1 (mod 4)` (and extending to negative
+`u ≡ 4 (mod 8)` via `α_u + α_{-u} = {-1, x + 1}`, Remark 10.3).
 
 ## Mathematical Definitions
 * `MilnorK2 F`: Milnor `K₂` of a field `F`, defined as the quotient of the free abelian group on
@@ -189,16 +193,16 @@ def TameKernelK2 (u : ℚ) : AddSubgroup (MilnorK2 (FuncFieldEu u)) where
 /-! ## Headline Claim -/
 
 /-- **Uniform Tame-Kernel `2`-Indivisibility Modulo Torsion Across `u ≡ 4 (mod 8)`**:
-For every integer `u ≡ 4 (mod 8)` (positive or negative, including every `u > 0` for which
-`u + 1 = a² + b²` is a sum of two integer squares, where `arXiv:2605.11100v1` had `m_u = 2`),
-the curve `E_u : y² = x(x + 1)(x + u²)` is nonsingular elliptic over `ℚ`, the symbol
-`α_u = {v_u, w_u} + {-1, h_u}` lies in the tame kernel `K₂ᵀ(E_u)` and has infinite order, and
-`α_u ∉ 2 K₂ᵀ(E_u) + K₂ᵀ(E_u)_tor`. -/
+For every integer `u ≡ 4 (mod 8)` (including every `u > 0` for which every prime divisor
+`q ∣ (u + 1)` satisfies `q ≡ 1 (mod 4)`, where `arXiv:2605.11100v1`, Corollary 10.9 and
+Remark 10.10 gave `m_u = 2`), the curve `E_u : y² = x(x + 1)(x + u²)` is nonsingular elliptic
+over `ℚ`, the symbol `α_u = {v_u, w_u} + {-1, h_u}` lies in the tame kernel `K₂ᵀ(E_u)`, and
+`α_u ∉ 2 K₂ᵀ(E_u) + K₂ᵀ(E_u)_tor` (which in particular implies `α_u` has infinite order by taking
+`β = 0` and `τ = α_u`). -/
 def Claim.elliptic_k2_tameKernel_two_indivisibility_mod8 : Prop :=
   ∀ u : ℤ, u ≡ 4 [ZMOD 8] →
     (curveEu (u : ℚ)).IsElliptic ∧
     alphaSymbol (u : ℚ) ∈ TameKernelK2 (u : ℚ) ∧
-    ¬ IsOfFinAddOrder (alphaSymbol (u : ℚ)) ∧
     ∀ β ∈ TameKernelK2 (u : ℚ), ∀ τ ∈ TameKernelK2 (u : ℚ),
       IsOfFinAddOrder τ → alphaSymbol (u : ℚ) ≠ 2 • β + τ
 
