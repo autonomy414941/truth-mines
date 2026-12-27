@@ -1,25 +1,24 @@
 module
 
 public import Mathlib.GroupTheory.Coset.Card
-public import Mathlib.GroupTheory.GroupAction.Quotient
+public import TruthMines.Core.NumberTheory.Arith.Artin.CosetFixedPoints
 
 /-!
-# Counting fixed cosets
+# Counting conjugation transporters
 
-A single class function computes every permutation character at a given
-element. The formula is integral so it can also be used before choosing
-a coefficient field for the representations.
+The shared fixed-coset count and its surjective transport now live in
+Core; the transporter counts below reuse the same integer-valued
+permutation character.
 -/
 
 @[expose] public noncomputable section
 
 open scoped Classical
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
 
 namespace TruthMines.ZetaMultiplicity
 
 variable {G Γ : Type*} [Group G] [Group Γ]
-
-def fixed (x : G) (H : Subgroup G) : ℕ := Nat.card {c : G ⧸ H // x • c = c}
 
 def transporters (x y : G) : ℕ := Nat.card {g : G // g⁻¹ * x * g = y}
 
@@ -51,37 +50,6 @@ theorem sum_transporters (x : G) (H : Subgroup G) [Finite G] [Fintype H] :
     (QuotientGroup.preimageMkEquivSubgroupProdSet H S))
   rw [Nat.card_sigma, Nat.card_prod] at card
   exact card
-
-/-- Descend cosets along a surjection, without a normality condition on H. -/
-def descend (π : Γ →* G) (hπ : Function.Surjective π) (H : Subgroup G) :
-    Γ ⧸ H.comap π ≃ G ⧸ H :=
-  let f : Γ ⧸ H.comap π → G ⧸ H := Quotient.lift (fun g => (π g : G ⧸ H)) (by
-    intro g g' h
-    apply QuotientGroup.eq.mpr
-    rw [← map_inv, ← map_mul]
-    exact (QuotientGroup.leftRel_apply.mp h : g⁻¹ * g' ∈ H.comap π))
-  Equiv.ofBijective f (by
-    constructor
-    · intro a b
-      induction a using QuotientGroup.induction_on with | _ a =>
-      induction b using QuotientGroup.induction_on with | _ b =>
-      change (π a : G ⧸ H) = (π b : G ⧸ H) → _
-      rw [QuotientGroup.eq, QuotientGroup.eq, ← map_inv, ← map_mul]
-      exact fun h => h
-    · intro c
-      induction c using QuotientGroup.induction_on with | _ g =>
-      obtain ⟨a, rfl⟩ := hπ g
-      exact ⟨(a : Γ ⧸ H.comap π), rfl⟩)
-
-theorem fixed_comap (π : Γ →* G) (hπ : Function.Surjective π) (x : Γ) (H : Subgroup G) :
-    fixed x (H.comap π) = fixed (π x) H := by
-  apply Nat.card_congr
-  refine Equiv.subtypeEquiv (descend π hπ H) ?_
-  intro c
-  rw [← (descend π hπ H).injective.eq_iff]
-  induction c using QuotientGroup.induction_on with | _ g =>
-  change (π (x*g) : G ⧸ H) = (π g : G ⧸ H) ↔ (π x * π g : G ⧸ H) = (π g : G ⧸ H)
-  rw [map_mul]
 
 theorem transporters_one [Finite G] (x : G) : transporters x 1 = fixed x ⊥ := by
   have h : ((default : (⊥ : Subgroup G)) : G) = 1 :=

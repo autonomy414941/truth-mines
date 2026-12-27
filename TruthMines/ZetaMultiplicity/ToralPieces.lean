@@ -15,6 +15,8 @@ just k copies of the permutation character on translation cosets.
 open Matrix Finset
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {F : Type*} [Field F] [Fintype F]

@@ -9,6 +9,8 @@ public import TruthMines.ZetaMultiplicity.SplitTorus
 
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Split
 
 variable {F : Type*} [Field F] [CharP F 2] [Fintype F]

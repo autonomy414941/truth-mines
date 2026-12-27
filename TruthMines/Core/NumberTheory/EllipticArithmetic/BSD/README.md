@@ -3,8 +3,9 @@
 The arithmetic objects are Mathlib's actual number-field Hasse–Weil Euler product,
 the all-place continuous Galois-cohomological Sha kernel, the intrinsic adelic
 Tamagawa measure, and the relative number-field canonical heights. The modules
-do not assert the Birch and Swinnerton-Dyer conjecture or any analytic
-isogeny/base-change transfer of it.
+do not assert the Birch and Swinnerton-Dyer conjecture. The quadratic
+analytic comparison below derives the weak BSD two-out-of-three comparison from the
+actual corrected Euler identity and arithmetic hypotheses, not the strong leading term.
 
 ## Classical comparisons
 
@@ -56,6 +57,40 @@ isogeny/base-change transfer of it.
   The explicit maps also identify the odd-primary groups, not merely their
   finiteness.
 
+- **Quadratic central-order and weak BSD descent.**
+  [QuadraticAnalyticDescent.lean](QuadraticAnalyticDescent.lean) proves
+  `actual_quadratic_euler_correction` and
+  `actual_quadratic_central_order_continuation` and
+  `actual_quadratic_central_order_eq` over arbitrary number fields and
+  quadratic field extensions, with all denominator clearing internal
+  (`QuadraticIntegralPresentation.lean`). The Euler correction is exhibited
+  as a finite quotient over the explicit set of primes dividing twice the
+  integral radicand or the integral discriminant, for models isomorphic
+  to the caller's models; `exists_quadratic_central_order_presentation`
+  supplies the presentation when it is not already given.
+  `weakBSD_quadratic_synthesis`, `weakBSD_quadratic_cancel` and
+  `weakBSD_quadratic_descent_of_rank_le_order` concern the analytic-rank
+  clauses separately from Sha finiteness. Applications to Sha are
+  `weakBSDAndFiniteSha_quadratic_synthesis`,
+  `weakBSDAndFiniteSha_quadratic_cancel` (true two-out-of-three, including
+  the construction of the missing meromorphic continuation by normalization
+  of the quotient), and `weakBSDAndFiniteSha_quadratic_rankZero_descent`
+  (requiring the two factor continuations holomorphic at one, as the
+  rank-zero instance of the general one-sided order comparison).
+  `WeakBSD` over abstract number fields follows the Core `StrongBSD`
+  convention of global meromorphic continuation holomorphic at one, not
+  the stronger entire-continuation and explicit-basis convention of `NumberFieldWeakBsdFor` in the
+  CyclicCubicTwoPartBsd result.
+  They use the existing exact Sha and Mordell–Weil comparisons together with
+  the actual [quadratic Euler products](../LFunction/QuadraticBaseChange/README.md).
+  The classical relation is Dokchitser,
+  [*Notes on the Parity Conjecture*, §2.6 and §3](https://arxiv.org/pdf/1009.5389);
+  Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., V Theorem 2.4
+  and Appendix C §16 specify the finite-field zeta polynomial and L-series,
+  and Exercise X.10.16 gives the rank comparison. The finite correction is
+  an analytic unit at the central point; no equality of the strong-BSD
+  leading term or all exceptional local factors is asserted.
+
 ## Normalizations and limits
 
 The relative height pairing on the diagonal is twice the canonical height;
@@ -72,7 +107,7 @@ J. W. S. Cassels, *Arithmetic on curves of genus 1. VIII. On conjectures
 of Birch and Swinnerton-Dyer*, J. Reine Angew. Math. 217 (1965), 180–199,
 [§1, equations (1.25)–(1.29)](https://doi.org/10.1515/crll.1965.217.180)
 is the broader setting for the arithmetic comparisons. The local volume
-relation (1.26) and unconditional analytic L-series comparisons are not
-proved here. The finite-group kernel/cokernel product identities are not the
+relation (1.26), unconditional degree-two isogeny L-series equality,
+and the uncorrected quadratic bad-prime equality are not proved here. The finite-group kernel/cokernel product identities are not the
 individual dual-kernel pairing identification in Milne I §7, pp. 96–98. No
 unproved classical theorem is assumed in the stated arithmetic comparisons.

@@ -20,6 +20,8 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Ari
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Heilbronn
 
 variable {G M : Type} [Group G] [Field M] [NumberField M]

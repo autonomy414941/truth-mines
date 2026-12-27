@@ -1,0 +1,1060 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Exponential Imperfection-Degree Dependence of Ordinary Slice-Rank Descent},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\lead}{\operatorname{lead}}
+\newcommand{\pad}{\operatorname{pad}}
+\newcommand{\idx}{\operatorname{idx}}
+\newcommand{\Row}{\operatorname{Row}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Low}{\operatorname{Low}}
+\newcommand{\Good}{\operatorname{Good}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Exponential Imperfection-Degree Dependence of\\
+Ordinary Slice-Rank Descent}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/SharpInseparableSlice/} at pinned commit \lean{31d29021e4f4546f37353fcbaf7c5d18b228d113} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 18 Lean~4 modules (3,042 lines, package Git tree hash \lean{b6313f38d573b654173dbf6d4ee5fd76f08723b8}), importing 9 transitive helper modules from \lean{TruthMines/Core/} and \lean{TruthMines/Results/SliceProduct/Statement.lean} (1,829 lines), and exporting \lean{TruthMines.Results.SharpInseparableSlice.main} (Theorem~\ref{thm:main}).
+All 27 modules (175 compiled theorem-valued constants reported by the compiled-mode audit: 111 in the package and 64 in transitive helpers) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+Let $K$ be a field of prime characteristic $p > 0$ and finite imperfection degree $r \ge 0$, meaning $[K : K^p] = p^r$, where $K^p = \{x^p : x \in K\}$ is the subfield of $p$-th powers.
+For every integer $d \ge 3$, let
+\[
+  V(d, r)
+  := \vol\!\left\{x \in [0, 1]^r : \sum_{j=1}^r x_j \le \frac{r}{d}\right\}
+\]
+be the $r$-dimensional Lebesgue volume of the lower tail of the unit cube.
+We prove that $V(d, r) > 0$ and that the worst-case loss in common-box ordinary slice rank under scalar extension to an algebraic closure $\overline{K}$ is pinned down by $1 / V(d, r)$ up to a factor of $d^2$ independent of $r$ and $p$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every family of finite index sets $(I_i)_{i=1}^d$ and every $K$-linear subspace $W \subseteq K^{\prod_{i=1}^d I_i}$ of order-$d$ tensors,
+  \[
+    \sr_K(W) \le \frac{d}{V(d, r)} \, \sr_{\overline{K}}\!\bigl(W_{\overline{K}}\bigr).
+  \]
+  \item Conversely, for every real number $c < \frac{1}{d V(d, r)}$, there exist an integer $N > 0$ and a single cubical order-$d$ tensor $T \in K^{[N]^d}$ such that $\sr_{\overline{K}}(T_{\overline{K}}) > 0$ and
+  \[
+    c \cdot \sr_{\overline{K}}(T_{\overline{K}}) < \sr_K(T).
+  \]
+\end{enumerate}
+In particular, for every prime $p > 0$, if $C_p(d, r)$ denotes the optimal descent constant over fields of characteristic $p$ and imperfection degree $r$ (and $C(d, r) := \sup_p C_p(d, r)$), then $1/(d V(d, r)) \le C_p(d, r) \le d/V(d, r)$ uniformly in $p$.
+As an explanatory asymptotic consequence of Cram\'er's large-deviation theorem for i.i.d.\ uniform $[0, 1]$ variables, $\lim_{r \to \infty} C_p(d, r)^{1/r} = \lim_{r \to \infty} C(d, r)^{1/r} = \exp(I(1/d))$, where $I$ is the uniform rate function (giving base $\approx 1.1884$ at $d = 3$, compared with the naive tower base~$3$).
+
+The upper bound combines zero-padding to cubical format, Frobenius-iterated restricted monomial bases of $p^e$-root fields over a finite simple extension, exact leading-coefficient codimension conservation, carry-free base-$q$ leading-product descent, a uniform coupling of $d$ lower-tail digit words without digit overflow built via a two-coordinate resampling Markov chain backed by a balanced-polynomial factorial-pairing coupling on the bounded integer simplex, and a homothetic inner/outer Lebesgue-measure sandwich.
+The matching lower bound exhibits field multiplication tensors of $p^e$-root extensions, which have full ground-field slice rank $(p^e)^r$ while recentering the root generators in $\overline{K} \otimes_K R_e$ yields $p^e$-nilpotent generators whose high-degree subspace annihilates $d$-fold products and has vector-space quotient spanned by the lower-tail monomials.
+Theorem~\ref{thm:main} and all supporting algebraic, combinatorial, and measure-theoretic proofs are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Theorem}\label{sec:intro}
+
+The \emph{slice rank} of a multilinear tensor, introduced by Tao~\cite{tao2016symmetric} and developed by Sawin and Tao~\cite{sawintao2016slice}, measures the minimum total codimension of slotwise subspaces on whose Cartesian product the associated multilinear form vanishes (equivalently, the minimum number of rank-one slices needed to represent the tensor).
+A fundamental structural question is how ordinary slice rank behaves under field extension from a ground field $K$ to an algebraic closure $\overline{K}$.
+Clearly $\sr_{\overline{K}}(T_{\overline{K}}) \le \sr_K(T)$, because any vanishing box over $K$ extends by scalars to a vanishing box over $\overline{K}$ of the same codimension.
+Adiprasito, Kazhdan, and Ziegler~\cite[Conjecture~1.16]{adiprasito2021schmidt} asked whether the reverse inequality holds with a constant $E_d$ independent of the field $K$ for every linear subspace $W$ of order-$d$ multilinear forms, and established the bilinear case $d = 2$ with $E_2 = 2$ in~\cite[Theorem~1.17]{adiprasito2021schmidt}.
+
+Subsequently, Chen and Ye~\cite[Theorem~5.11]{chen2025stability} stated a simultaneous bound of $d/2 + 1$ for spaces of order-$d$ tensors over an arbitrary field.
+Their argument relies on~\cite[Remark~5.5]{chen2025stability}, which invokes Derksen's comparison between slice rank and $G$-stable rank~\cite{derksen2022gstable}.
+However, Derksen's comparison theorem assumes that the ground field is \emph{perfect}.
+Over imperfect fields of characteristic $p > 0$, field-independent descent fails: when the imperfection degree $[K : K^p]$ is infinite, the loss ratio $\sr_K(T) / \sr_{\overline{K}}(T_{\overline{K}})$ is unbounded even for single trilinear forms, whereas for single tensors over an infinite ground field of finite imperfection degree $r$, an iterated-extension tower bound yields a finite uniform constant $d^{r+1}$ for arbitrary extensions (a qualitative finite/infinite imperfection-degree dichotomy already established in earlier results of the \texttt{truth-mines} repository; see Section~\ref{sec:verification}).
+
+The purpose of this paper is not to claim a new disproof of the unrestricted conjecture, but to determine the \emph{quantitative} dependence of ordinary slice-rank descent on the finite imperfection degree $r$ for every order $d \ge 3$ and every prime characteristic $p > 0$.
+Our main theorem pins down the optimal descent constant up to the factor $d^2$ (independent of $r$ and $p$) in terms of a single elementary Euclidean quantity: the $r$-dimensional Lebesgue volume $V(d, r)$ of the lower tail $\{x \in [0, 1]^r : \sum_{j=1}^r x_j \le r/d\}$ of the unit cube.
+The upper bound holds simultaneously for arbitrary finite-dimensional rectangular subspaces of tensors over any field of imperfection degree~$r$ (including finite fields when $r = 0$), while the matching-order lower bound is already realized by single cubical tensors over the same field.
+
+\subsection{Definitions and Main Theorem}\label{subsec:defs}
+
+Throughout, $K$ is a field of prime characteristic $p > 0$, and $K^p := \{x^p : x \in K\} \subseteq K$ is its subfield of $p$-th powers (the image of the Frobenius endomorphism $x \mapsto x^p$).
+We say that $K$ has \emph{finite imperfection degree $r \ge 0$} if $\dim_{K^p}(K) = p^r$.
+We write $\N = \{0, 1, 2, \dots\}$ and $[n] := \{1, \dots, n\}$ for $n \in \N$, with $[0] := \emptyset$.
+
+\begin{definition}[Rectangular tensors, vanishing boxes, and common-box slice rank]\label{def:slice-rank}
+Let $F$ be a field, $d \ge 1$, and $I = (I_1, \dots, I_d)$ a $d$-tuple of finite index sets.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item A \emph{rectangular order-$d$ tensor} over $F$ is a coordinate array $T \colon \prod_{i=1}^d I_i \to F$.
+  Its associated $d$-linear form on $\prod_{i=1}^d F^{I_i}$ is
+  \[
+    F_T(x_1, \dots, x_d) := \sum_{a \in \prod_{i=1}^d I_i} T(a) \prod_{i=1}^d x_i(a_i).
+  \]
+  \item A \emph{box} over $F$ is a $d$-tuple of $F$-subspaces $U = (U_1, \dots, U_d)$ with $U_i \le F^{I_i}$.
+  Its \emph{cost} is the total codimension
+  \[
+    \cost_F(U) := \sum_{i=1}^d \codim_F(U_i) = \sum_{i=1}^d \bigl(|I_i| - \dim_F(U_i)\bigr).
+  \]
+  We say that $T$ \emph{vanishes} on $U$ if $F_T(x_1, \dots, x_d) = 0$ for all $(x_1, \dots, x_d) \in U_1 \times \dots \times U_d$.
+  \item For an $F$-linear subspace $W \le F^{\prod_{i=1}^d I_i}$, the \emph{common-box slice rank} $\sr_F(W)$ is the minimum of $\cost_F(U)$ over all boxes $U$ on which every $T \in W$ vanishes (the zero box $U = (0, \dots, 0)$ always witnesses existence of the minimum).
+  For a single cubical tensor $T \colon I_0^d \to F$ on a finite set $I_0$, its \emph{ordinary slice rank} $\sr_F(T)$ is the minimum of $\cost_F(U)$ over all boxes $U = (U_1, \dots, U_d)$ in $(F^{I_0})^d$ on which $T$ vanishes (equivalently $\sr_F(\operatorname{span}_F\{T\})$).
+  \item Given a field extension $L/F$, the \emph{scalar extension} $T_L \colon \prod_{i=1}^d I_i \to L$ is obtained by applying the inclusion $F \hookrightarrow L$ entrywise, and for $W \le F^{\prod_{i=1}^d I_i}$ we put
+  \[
+    W_L := \operatorname{span}_L\{T_L : T \in W\} \le L^{\prod_{i=1}^d I_i}.
+  \]
+\end{enumerate}
+\end{definition}
+
+Note that in Definition~\ref{def:slice-rank}, empty coordinate sets $I_i = \emptyset$ are permitted; if some $I_i$ is empty then $\prod_{j=1}^d I_j = \emptyset$, so $F_T = 0$ identically and $\sr_F(W) = 0$.
+Note also that for a subspace $W \le F^{\prod_i I_i}$, the entrywise map $W \otimes_F L \to L^{\prod_i I_i}$ is injective, so $W_L$ is canonically isomorphic to $W \otimes_F L$.
+Moreover, the common-box formulation agrees with the standard slice-ideal definition of tensor-subspace slice rank: a box $U = (U_1, \dots, U_d)$ of total codimension $k$ is equivalent via orthogonal complements to a choice of $\codim(U_i)$ linear functionals in slot~$i$ whose joint kernel is $U_i$, and vanishing of every $T \in W$ on $U_1 \times \dots \times U_d$ is equivalent to membership of every $T \in W$ in the ideal generated by those $k$ linear functionals.
+
+\begin{definition}[Lower-tail cube volume]\label{def:tail-volume}
+For integers $d \ge 1$ and $r \ge 0$, define the lower-tail polytope
+\[
+  \cT(d, r) := \left\{x \in [0, 1]^r : \sum_{j=1}^r x_j \le \frac{r}{d}\right\} \subseteq \R^r,
+\]
+and let $V(d, r) := \vol(\cT(d, r)) \in \R_{\ge 0}$ denote its $r$-dimensional Lebesgue measure (with the standard convention $V(d, 0) = 1$ on $\R^0$).
+\end{definition}
+
+We now state our main theorem.
+
+\begin{theorem}[Quantitative slice-rank descent in finite imperfection degree]\label{thm:main}
+Let $K$ be a field of prime characteristic $p > 0$ and finite imperfection degree $r \ge 0$, so that $[K : K^p] = p^r$, and let $\overline{K}$ be an algebraic closure of $K$.
+Then for every integer $d \ge 3$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{(Positivity)} $V(d, r) > 0$.
+  \item \emph{(Simultaneous rectangular upper bound)} For every family of finite index sets $I = (I_1, \dots, I_d)$ and every $K$-linear subspace $W \le K^{\prod_{i=1}^d I_i}$,
+  \[
+    \sr_K(W) \le \frac{d}{V(d, r)} \, \sr_{\overline{K}}(W_{\overline{K}}).
+  \]
+  \item \emph{(Matching-order single-tensor lower bound)} For every real constant $c < \frac{1}{d V(d, r)}$, there exist an integer $N > 0$ and a single cubical tensor $T \colon [N]^d \to K$ such that $\sr_{\overline{K}}(T_{\overline{K}}) > 0$ and
+  \[
+    c \cdot \sr_{\overline{K}}(T_{\overline{K}}) < \sr_K(T).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Asymptotic Growth Rate, Geometric Comparison, and Scope}\label{subsec:asymptotics}
+
+The two explanatory remarks below interpret the volume $V(d, r)$ in Theorem~\ref{thm:main}; neither remark is part of the Lean~4 formal claim (see Section~\ref{sec:verification}).
+
+\begin{remark}[Exponential base via Cram\'er's theorem]\label{rem:cramer}
+For each prime $p > 0$ and integers $d \ge 3$, $r \ge 0$, let
+\[
+  C_p(d, r) := \sup \left\{ \frac{\sr_K(W)}{\sr_{\overline{K}}(W_{\overline{K}})} : \operatorname{char}(K) = p,\; [K : K^p] = p^r,\; \sr_{\overline{K}}(W_{\overline{K}}) > 0 \right\},
+\]
+where $W$ ranges over all rectangular subspaces of order-$d$ tensors over $K$ (the supremum is over a nonempty set since the rational function field $\mathbb{F}_p(t_1, \dots, t_r)$ has imperfection degree~$r$), and set $C(d, r) := \sup_p C_p(d, r)$.
+Theorem~\ref{thm:main} yields the two-sided sandwich
+\[
+  \frac{1}{d \, V(d, r)} \le C_p(d, r) \le C(d, r) \le \frac{d}{V(d, r)},
+\]
+pinning down both $C_p(d, r)$ and $C(d, r)$ up to the factor $d^2$ independent of $r$ and $p$.
+For $r \ge 1$, if $X_1, \dots, X_r$ are independent random variables uniformly distributed on $[0, 1]$, then $V(d, r) = \mathbb{P}\!\left(\frac{1}{r}\sum_{j=1}^r X_j \le \frac{1}{d}\right)$.
+Let $I(a) := \sup_{t \in \R}\bigl(t a - \log\frac{e^t - 1}{t}\bigr)$ be the Cram\'er rate function of $\Unif([0, 1])$ (with $(e^t - 1)/t|_{t=0} = 1$).
+Because $1/d < 1/2 = \mathbb{E}[X_1]$ for all $d \ge 3$ and $I$ is continuous on $(0, 1)$ and strictly decreasing on $(0, 1/2)$, we have $\inf_{x < 1/d} I(x) = \inf_{x \le 1/d} I(x) = I(1/d)$, so the upper and lower large-deviation bounds of Cram\'er's theorem~\cite[Theorem~2.2.3]{dembo2010large} match and give $\lim_{r \to \infty} r^{-1} \log V(d, r) = -I(1/d)$, whence
+\[
+  \lim_{r \to \infty} C_p(d, r)^{1/r}
+  = \lim_{r \to \infty} C(d, r)^{1/r}
+  = \lim_{r \to \infty} V(d, r)^{-1/r}
+  = \exp\bigl(I(1/d)\bigr).
+\]
+For $d = 3$, solving $\frac{1}{1 - e^{-t}} - \frac{1}{t} = \frac{1}{3}$ yields $t^* \approx -2.14913$, $I(1/3) \approx 0.17265$, and $\exp(I(1/3)) \approx 1.18845$---far smaller than the naive tower base~$3$.
+Similarly, $\exp(I(1/4)) \approx 1.50477$ and $\exp(I(1/5)) \approx 1.85314$.
+\end{remark}
+
+\begin{remark}[Elementary comparison and scope limitations]\label{rem:scope}
+An elementary geometric lower bound already separates $d / V(d, r)$ exponentially from a naive $d^{r+1}$ generator-tower bound: partitioning the $r$ coordinates into $\lfloor r/2 \rfloor$ pairs (each restricted to the right triangle $\{x + y \le 2/d\} \subseteq [0, 1]^2$ of area $2/d^2$, valid since $2/d < 1$) and at most one remaining coordinate in $[0, 1/d]$ shows that
+\[
+  V(d, r) \ge \left(\frac{2}{d^2}\right)^{\lfloor r/2 \rfloor} \left(\frac{1}{d}\right)^{r \bmod 2} = \frac{2^{\lfloor r/2 \rfloor}}{d^r},
+\]
+so $\frac{d}{V(d, r)} \le \frac{d^{r+1}}{2^{\lfloor r/2 \rfloor}}$, improving $d^{r+1}$ by the exponential factor $2^{\lfloor r/2 \rfloor}$ for every $r \ge 2$ while simultaneously upgrading from single tensors over infinite fields to arbitrary rectangular subspaces over all fields (including finite fields).
+At the same time, note that Theorem~\ref{thm:main} fixes the target extension to an algebraic closure $\overline{K}$, whereas the earlier single-tensor tower bound $d^{r+1}$ applies to arbitrary field extensions $L/K$ over an infinite ground field.
+We further emphasize two limitations of Theorem~\ref{thm:main}:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item At $r = 0$ (perfect fields), $V(d, 0) = 1$, so Theorem~\ref{thm:main}(2) gives the constant $d$, which is weaker than the known perfect-field bound $d/2$ for individual tensors~\cite{derksen2022gstable,chen2025stability} and also weaker than the bound $d/2 + 1$ for tensor spaces obtained by the auxiliary-tensor reduction of Chen and Ye~\cite[Theorem~5.11]{chen2025stability} under the perfect-field hypothesis (note that $d/2 + 1 < d$ for all $d \ge 3$); we claim no novelty at $r = 0$.
+  \item Theorem~\ref{thm:main} determines $C_p(d, r)$ and $C(d, r)$ up to the factor $d^2$ rather than identifying the exact optimal constant.
+  The two factors of $d$ arise transparently from the proof: one from descending across the remaining finite simple extension $L/K$ (Proposition~\ref{prop:simple-descent}), and one from summing the $d$ identical slot codimensions of the symmetric vanishing box in the lower-bound witness (Proposition~\ref{prop:witness}).
+\end{itemize}
+\end{remark}
+
+\subsection{Proof Overview}\label{subsec:overview}
+
+The paper is organized into five mathematical sections plus a formal verification summary:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Section~\ref{sec:leading} (Padding and leading-coefficient descent):} Zero-padding a rectangular space $W$ into the disjoint union $I = \bigsqcup_{i=1}^d I_i$ preserves common-box slice rank exactly and commutes with scalar extension (Proposition~\ref{prop:padding}).
+  For any finite extension $L/K$ with an ordered basis $b$, the leading-coefficient filtration of a subspace $U \le L^I$ satisfies exact codimension conservation $\sum_{j=0}^{N-1} \codim_K \lead_b(U, j) = N \codim_L(U)$ (Lemma~\ref{lem:codim-sum}).
+  Whenever a tuple of basis indices $k$ isolates a unique top coordinate among all coordinatewise smaller products, vanishing descends to the corresponding leading box (Lemma~\ref{lem:leading-vanish}).
+  Applying this to a power basis yields $\sr_K(W) \le d\,\sr_L(W_L)$ for every finite simple extension $L/K$, uniformly over all fields including finite fields (Proposition~\ref{prop:simple-descent}).
+  \item \textbf{Section~\ref{sec:roots} (Restricted monomial bases and carry-free digit products):} Every field $K$ with $[K : K^p] = p^r$ admits $p$-basis generators $a_1, \dots, a_r \in K$, and the imperfection degree $r$ is invariant under every finite extension $L/K$ (Lemma~\ref{lem:pure-basis}).
+  Iterating Frobenius shows that for every $q = p^e$, the $q$-root field $R_e = \{x \in \overline{K} : x^q \in K\}$ has a $K$-basis of $q$-restricted monomials $\prod_{j=1}^r u_j^{m_j}$ ($u_j^q = a_j$, $0 \le m_j < q$) (Proposition~\ref{prop:root-basis}).
+  Ordering these monomials by base-$q$ positional weight, any $d$-tuple of digit words with no carry in any coordinate ($\sum_{i=1}^d m_{i,j} < q$ for all $j$) satisfies the top-coordinate isolation hypothesis (Lemma~\ref{lem:product-leading}).
+  \item \textbf{Section~\ref{sec:coupling} (Uniform coupling of lower-tail digit words):} To average the leading-coefficient codimensions over carry-free tuples, we build a probability distribution on $d$-tuples of words in $\Low(d, r, M) = \{x \in \{0, \dots, M\}^r : d \sum_j x_j \le r M\}$ with every coordinatewise sum $\le M$ and every marginal uniform on $\Low(d, r, M)$ (Corollary~\ref{cor:tail-coupling}).
+  While the existence of the required multi-row layer coupling also follows by iterating the additive coupling of Keevash and Lim~\cite[Corollary~2.4]{keevash2026sumfree}, we give a self-contained proof formalized in Lean~4: we first prove a balanced-polynomial factorial-pairing coupling on any bounded integer simplex (Proposition~\ref{prop:simplex-coupling}), then embed it as the two-column update of a Markov chain on fixed-margin matrices whose stationary law projects to the unique uniform stationary law of the two-coordinate resampling chain on each row (Theorem~\ref{thm:layer-coupling}), and finally introduce a slack row to mix across all lower-tail row totals.
+  \item \textbf{Section~\ref{sec:upper} (Homothetic volume limit and upper bound):} The union of $(M+1)^{-1}$-grid cells indexed by $\Low(d, r, M)$ is trapped between the homothetic scalings $\frac{M}{M+1}\cT(d, r)$ and $\frac{M+d}{M+1}\cT(d, r)$, yielding $|\Low(d, r, M)|/(M+1)^r \to V(d, r)$ with no boundary-regularity hypothesis (Lemma~\ref{lem:volume-limit}).
+  Averaging leading boxes over the coupling gives $\sr_K(W) \cdot F(d, r, q-1) \le \sr_{R_e}(W_{R_e})$ (Proposition~\ref{prop:finite-averaging}).
+  Because the finitely many basis entries of an optimal $\overline{K}$-box lie in $R_n(L)$ for a single finite simple extension $L = K(z)$ and all sufficiently large $n$, letting $n \to \infty$ and descending across $L/K$ proves Theorem~\ref{thm:main}(2).
+  \item \textbf{Section~\ref{sec:lower} (Field multiplication witnesses and lower bound):} The order-$d$ multiplication tensor $T_e$ of $R_e/K$ (contracted by a $K$-linear functional $D$ with $D(1) = 1$) has full ground-field slice rank $\ge (p^e)^r$ by nondegeneracy of the multiplication pairing (Lemma~\ref{lem:ground-full}).
+  Over $\overline{K}$, recentering $s_j = 1 \otimes u_j - u_j \otimes 1 \in \overline{K} \otimes_K R_e$ yields $q$-nilpotent elements; the high-degree subspace annihilates $d$-fold products and its vector-space quotient is spanned by the monomials in $\Low(d, r, q-1)$, giving $\sr_{\overline{K}}((T_e)_{\overline{K}}) \le d |\Low(d, r, q-1)|$ (Proposition~\ref{prop:witness}).
+  Taking $e \to \infty$ via Lemma~\ref{lem:volume-limit} yields Theorem~\ref{thm:main}(3).
+\end{itemize}
+
+\section{Rectangular Padding, Leading Subspaces, and Simple Descent}\label{sec:leading}
+
+We first reduce arbitrary rectangular tensor spaces to cubical tensor spaces on a common index set, and then establish the leading-coefficient descent machinery over arbitrary finite field extensions.
+
+\begin{proposition}[Exact rank preservation under zero padding]\label{prop:padding}
+Let $K$ be a field, $d \ge 1$, and $I = (I_1, \dots, I_d)$ a family of finite sets.
+Put $\Sigma := \bigsqcup_{i=1}^d I_i$, write $\iota(a) := ((1, a_1), \dots, (d, a_d)) \in \Sigma^d$ for $a \in \prod_{i=1}^d I_i$, and define the $K$-linear zero-padding embedding $\pad \colon K^{\prod_{i=1}^d I_i} \to K^{\Sigma^d}$ by
+\[
+  (\pad T)(b) :=
+  \begin{cases}
+    T(a) & \text{if } b = \iota(a) \text{ for } a \in \prod_{i=1}^d I_i,\\
+    0    & \text{otherwise.}
+  \end{cases}
+\]
+Then for every subspace $W \le K^{\prod_{i=1}^d I_i}$ and every field extension $L/K$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\sr_K(W) = \sr_K(\pad(W))$;
+  \item $\pad(W_L) = \pad(W)_L$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $i \in [d]$, let $\rho_i \colon K^\Sigma \to K^{I_i}$ be coordinate restriction $(\rho_i(x))(a) := x(i, a)$.
+Clearly $\rho_i$ is surjective, and because $\iota$ is injective and $\pad T$ vanishes off $\im(\iota)$,
+\[
+  F_{\pad T}(x_1, \dots, x_d) = F_T\bigl(\rho_1(x_1), \dots, \rho_d(x_d)\bigr)
+  \qquad \text{for all } x_1, \dots, x_d \in K^\Sigma.
+\]
+For any surjective linear map $f \colon A \to B$ of finite-dimensional $K$-vector spaces, any $V \le B$ satisfies $\codim_K(f^{-1}(V)) = \codim_K(V)$ (since $A / f^{-1}(V) \cong B / V$), and any $U \le A$ satisfies $\codim_K(f(U)) = \codim_K(f^{-1}(f(U))) \le \codim_K(U)$ because $U \le f^{-1}(f(U))$.
+
+To show $\sr_K(W) \le \sr_K(\pad(W))$, let $U = (U_1, \dots, U_d)$ be an optimal vanishing box for $\pad(W)$ in $(K^\Sigma)^d$, and set $V_i := \rho_i(U_i) \le K^{I_i}$.
+Given $T \in W$ and $y_i \in V_i$, choose $x_i \in U_i$ with $\rho_i(x_i) = y_i$; then $F_T(y) = F_{\pad T}(x) = 0$.
+By the image inequality above, $\cost_K(V) = \sum_i \codim_K(\rho_i(U_i)) \le \sum_i \codim_K(U_i) = \sr_K(\pad(W))$.
+
+Conversely, let $V = (V_1, \dots, V_d)$ be an optimal vanishing box for $W$, and set $U_i := \rho_i^{-1}(V_i) \le K^\Sigma$.
+For any $T \in W$ and $x_i \in U_i$, we have $\rho_i(x_i) \in V_i$, so $F_{\pad T}(x) = F_T(\rho(x)) = 0$.
+By the preimage identity, $\cost_K(U) = \sum_i \codim_K(\rho_i^{-1}(V_i)) = \sum_i \codim_K(V_i) = \sr_K(W)$, proving~(1).
+Finally, entrywise scalar extension commutes with $\pad$ (since $K \hookrightarrow L$ preserves~$0$), so $\pad$ maps the $L$-span of $\{T_L : T \in W\}$ onto the $L$-span of $\{(\pad T)_L : T \in W\}$, proving~(2).
+\end{proof}
+
+Now fix a finite index set $I$, a finite field extension $L/K$ of degree $N \ge 1$, and an ordered $K$-basis $b = (b_0, \dots, b_{N-1})$ of $L$.
+Consider the $K$-linear isomorphism
+\[
+  \Phi_b \colon (K^I)^N \xrightarrow{\;\sim\;} L^I,
+  \qquad
+  \Phi_b(x_0, \dots, x_{N-1}) := \sum_{t=0}^{N-1} b_t \cdot x_t,
+\]
+where $(b_t \cdot x_t)(a) := b_t \, x_t(a)$ (embedding $K \hookrightarrow L$).
+For any $L$-subspace $U \le L^I$, let $H := \Phi_b^{-1}(U) \le (K^I)^N$.
+For $0 \le m \le N$, define the truncation filtration
+\[
+  H_m := \bigl\{x \in H : x_t = 0 \text{ for all } t \ge m\bigr\} \le (K^I)^N,
+\]
+so that $H_0 = \{0\} \le H_1 \le \dots \le H_N = H$.
+For each $j \in \{0, \dots, N-1\}$, define the \emph{$j$-th leading subspace}
+\[
+  \lead_b(U, j) := \pi_j(H_{j+1}) = \bigl\{x_j \in K^I : \exists x \in H \text{ with } x_t = 0 \text{ for all } t > j\bigr\} \le K^I,
+\]
+where $\pi_j \colon (K^I)^N \to K^I$ is projection to coordinate~$j$.
+
+\begin{lemma}[Exact codimension conservation]\label{lem:codim-sum}
+For every $L$-subspace $U \le L^I$,
+\[
+  \sum_{j=0}^{N-1} \codim_K\bigl(\lead_b(U, j)\bigr) = N \, \codim_L(U).
+\]
+\end{lemma}
+
+\begin{proof}
+For each $j \in \{0, \dots, N-1\}$, the restriction $\pi_j|_{H_{j+1}} \colon H_{j+1} \to K^I$ has image $\lead_b(U, j)$ and kernel $\{x \in H_{j+1} : x_j = 0\} = H_j$.
+By rank-nullity,
+\[
+  \dim_K(H_{j+1}) - \dim_K(H_j) = \dim_K\bigl(\lead_b(U, j)\bigr).
+\]
+Summing from $j = 0$ to $N - 1$ telescopes using $H_0 = \{0\}$ and $H_N = H \cong_K U$ to give
+\[
+  \sum_{j=0}^{N-1} \dim_K\bigl(\lead_b(U, j)\bigr)
+  = \dim_K(H) = \dim_K(U) = N \dim_L(U).
+\]
+Subtracting both sides from $N |I| = \sum_{j=0}^{N-1} |I|$ yields $\sum_{j=0}^{N-1} \bigl(|I| - \dim_K \lead_b(U, j)\bigr) = N\bigl(|I| - \dim_L(U)\bigr)$, which is the claimed identity.
+\end{proof}
+
+Let $b_m^* \colon L \to K$ ($0 \le m < N$) denote the dual coordinate functionals of the basis $b$, so that $y = \sum_{m=0}^{N-1} b_m^*(y) b_m$ for all $y \in L$.
+
+\begin{lemma}[Top-coordinate vanishing descent]\label{lem:leading-vanish}
+Let $T \colon I^d \to K$ be a cubical tensor, let $U = (U_1, \dots, U_d)$ be a box in $(L^I)^d$ on which $T_L$ vanishes, and let $k = (k_1, \dots, k_d) \in \{0, \dots, N-1\}^d$ and $m \in \{0, \dots, N-1\}$.
+Assume that for every $t = (t_1, \dots, t_d) \in \{0, \dots, N-1\}^d$ satisfying $t_i \le k_i$ for all $i \in [d]$,
+\[
+  b_m^*\!\left(\prod_{i=1}^d b_{t_i}\right) =
+  \begin{cases}
+    1 & \text{if } t = k,\\
+    0 & \text{if } t \neq k.
+  \end{cases}
+\]
+Then $T$ vanishes on the $K$-box $\bigl(\lead_b(U_1, k_1), \dots, \lead_b(U_d, k_d)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $v_i \in \lead_b(U_i, k_i)$ for each $i \in [d]$.
+By definition of $\lead_b$, for each $i$ there exists $x^{(i)} = (x^{(i)}_0, \dots, x^{(i)}_{N-1}) \in (K^I)^N$ such that $\Phi_b(x^{(i)}) \in U_i$, $x^{(i)}_{k_i} = v_i$, and $x^{(i)}_s = 0$ whenever $s > k_i$.
+By $d$-linearity of $F_{T_L}$ and compatibility with scalar extension,
+\[
+  0 = F_{T_L}\!\bigl(\Phi_b(x^{(1)}), \dots, \Phi_b(x^{(d)})\bigr)
+    = \sum_{t \in \{0, \dots, N-1\}^d} F_T\bigl(x^{(1)}_{t_1}, \dots, x^{(d)}_{t_d}\bigr) \cdot \prod_{i=1}^d b_{t_i}.
+\]
+Applying the $K$-linear functional $b_m^* \colon L \to K$ gives
+\[
+  0 = \sum_{t \in \{0, \dots, N-1\}^d} F_T\bigl(x^{(1)}_{t_1}, \dots, x^{(d)}_{t_d}\bigr) \cdot b_m^*\!\left(\prod_{i=1}^d b_{t_i}\right).
+\]
+Every term with $t_i > k_i$ for some $i$ vanishes because $x^{(i)}_{t_i} = 0$.
+Among the remaining terms (those with $t_i \le k_i$ for all $i$), the hypothesis forces $b_m^*(\prod_i b_{t_i}) = 0$ for all $t \neq k$ and $1$ for $t = k$.
+Therefore $F_T(v_1, \dots, v_d) = F_T(x^{(1)}_{k_1}, \dots, x^{(d)}_{k_d}) = 0$.
+\end{proof}
+
+\begin{proposition}[Uniform simple-extension descent]\label{prop:simple-descent}
+Let $L = K(\alpha)$ be a finite simple extension of an arbitrary field $K$, and let $d \ge 1$.
+Then for every finite set $I$ and every $K$-subspace $W \le K^{I^d}$,
+\[
+  \sr_K(W) \le d \, \sr_L(W_L).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $N := [L : K] \ge 1$, and let $b = (1, \alpha, \dots, \alpha^{N-1})$ be the power basis of $L/K$.
+Put $h := \lfloor (N - 1)/d \rfloor + 1 \ge 1$.
+Then $d(h - 1) \le N - 1 < N \le d h$, and $h \le N$.
+Let $U = (U_1, \dots, U_d)$ be an optimal common vanishing box for $W_L$ over $L$, so $\cost_L(U) = \sr_L(W_L)$.
+
+For each $i \in [d]$, choose $k_i \in \{0, \dots, h-1\}$ minimizing $\codim_K(\lead_b(U_i, k_i))$.
+Since $h \le N$ and codimensions are nonnegative, Lemma~\ref{lem:codim-sum} yields
+\begin{align*}
+  h \, \codim_K\bigl(\lead_b(U_i, k_i)\bigr)
+  &\le \sum_{j=0}^{h-1} \codim_K\bigl(\lead_b(U_i, j)\bigr)
+   \le \sum_{j=0}^{N-1} \codim_K\bigl(\lead_b(U_i, j)\bigr) \\
+  &= N \, \codim_L(U_i)
+   \le d h \, \codim_L(U_i).
+\end{align*}
+Dividing by $h > 0$ gives $\codim_K(\lead_b(U_i, k_i)) \le d \, \codim_L(U_i)$.
+
+Now set $m := \sum_{i=1}^d k_i$.
+Since $k_i \le h - 1$ for every $i$, we have $m \le d(h - 1) < N$.
+For any $t = (t_1, \dots, t_d)$ with $t_i \le k_i$ for all $i$, the sum $\sum_{i=1}^d t_i \le m < N$ satisfies $\prod_{i=1}^d b_{t_i} = \alpha^{\sum_i t_i} = b_{\sum_i t_i}$, with $\sum_i t_i = m$ if and only if $t = k$.
+Hence $b_m^*(\prod_i b_{t_i})$ equals $1$ for $t = k$ and $0$ for $t \neq k$.
+By Lemma~\ref{lem:leading-vanish}, every $T \in W$ vanishes on the box $V := (\lead_b(U_1, k_1), \dots, \lead_b(U_d, k_d))$.
+Consequently,
+\[
+  \sr_K(W) \le \cost_K(V) = \sum_{i=1}^d \codim_K\bigl(\lead_b(U_i, k_i)\bigr)
+  \le d \sum_{i=1}^d \codim_L(U_i) = d \, \sr_L(W_L). \qedhere
+\]
+\end{proof}
+
+\section{Restricted Monomial Bases and Carry-Free Digit Products}\label{sec:roots}
+
+We next construct explicit $q$-restricted monomial bases ($q = p^e$) for the $q$-root fields of any field of finite imperfection degree~$r$, and show that base-$q$ positional ordering isolates every carry-free product of basis elements.
+
+\begin{lemma}[Restricted monomial $p$-basis and invariance of imperfection degree]\label{lem:pure-basis}
+Let $K$ be a field of prime characteristic $p > 0$ and finite imperfection degree $r \ge 0$, so that $[K : K^p] = p^r$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item More generally, if $K/F$ is any field extension of degree $p^r$ such that $x^p \in F$ for all $x \in K$, then there exist $a_1, \dots, a_r \in K$ such that the restricted monomials
+  \[
+    a^m := \prod_{j=1}^r a_j^{m_j}, \qquad m \in \{0, \dots, p-1\}^r,
+  \]
+  form an $F$-basis of $K$.
+  In particular, taking $F = K^p$, there exist $a_1, \dots, a_r \in K$ such that the map
+  \[
+    \mathcal{E}_{a, p} \colon K^{\{0, \dots, p-1\}^r} \longrightarrow K,
+    \qquad
+    \mathcal{E}_{a, p}(c) := \sum_{m \in \{0, \dots, p-1\}^r} c_m^p \, a^m,
+  \]
+  is bijective.
+  \item For every finite field extension $L/K$, one has $[L : L^p] = p^r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) We induct on $r \ge 0$.
+When $r = 0$, $[K : F] = 1$, so $F = K$ and the empty product~$1$ is an $F$-basis.
+For the inductive step $r + 1$, since $[K : F] = p^{r+1} > 1$, there exists $x \in K \setminus F$.
+By hypothesis $c := x^p \in F$, and $c$ has no $p$-th root in $F$ (if $y \in F$ satisfied $y^p = c = x^p$, injectivity of Frobenius would give $x = y \in F$).
+Hence $X^p - c \in F[X]$ is irreducible of degree~$p$: in an algebraic closure of $F$ we have $X^p - c = (X - x)^p$, so any monic proper factor $g \in F[X]$ of degree $1 \le m < p$ would equal $(X - x)^m$, whose $X^{m-1}$-coefficient $-m x$ lies in $F$, forcing $x \in F$ since $m \neq 0$ in $F$, a contradiction.
+Thus $[F(x) : F] = p$ with $F$-basis $\{1, x, \dots, x^{p-1}\}$.
+By the tower law, $[K : F(x)] = p^r$, and every element of $K$ has its $p$-th power in $F \subseteq F(x)$.
+By the induction hypothesis, $K$ has an $F(x)$-basis of restricted monomials in $r$ elements $a_2, \dots, a_{r+1} \in K$; multiplying by $\{1, x, \dots, x^{p-1}\}$ yields the desired $F$-basis in $(x, a_2, \dots, a_{r+1})$.
+Taking $F = K^p$, bijectivity of $\mathcal{E}_{a, p}$ follows immediately from bijectivity of the Frobenius isomorphism $K \xrightarrow{\sim} K^p$, $y \mapsto y^p$.
+
+(2) The Frobenius endomorphisms give ring isomorphisms $\varphi_K \colon K \xrightarrow{\sim} K^p$ and $\varphi_L \colon L \xrightarrow{\sim} L^p$ intertwining the inclusions $K \hookrightarrow L$ and $K^p \hookrightarrow L^p$.
+Hence $[L^p : K^p] = [L : K] < \infty$.
+Since $K^p \subseteq L^p \subseteq L$ and $K^p \subseteq K \subseteq L$ are both finite towers,
+\[
+  [L : K^p] = [K : K^p][L : K] = [L^p : K^p][L : L^p] = [L : K][L : L^p].
+\]
+Canceling $[L : K] > 0$ gives $[L : L^p] = [K : K^p] = p^r$.
+\end{proof}
+
+\begin{proposition}[Frobenius-iterated root-field basis]\label{prop:root-basis}
+Let $K$ be a field of characteristic $p > 0$ with $[K : K^p] = p^r$, let $a_1, \dots, a_r \in K$ be generators as in Lemma~\ref{lem:pure-basis}(1), and let $E$ be an algebraically closed extension of $K$.
+For every integer $e \ge 0$, put $q := p^e$ and define the $q$-root field
+\[
+  R_e := \{x \in E : x^q \in K\} \subseteq E.
+\]
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item The coefficient expansion map
+  \[
+    \mathcal{E}_{a, q} \colon K^{\{0, \dots, q-1\}^r} \longrightarrow K,
+    \qquad
+    \mathcal{E}_{a, q}(c) := \sum_{m \in \{0, \dots, q-1\}^r} c_m^q \, a^m,
+  \]
+  is bijective.
+  \item Choosing $u_1, \dots, u_r \in R_e$ with $u_j^q = a_j$, the $q$-restricted monomials
+  \[
+    B(m) := \prod_{j=1}^r u_j^{m_j}, \qquad m \in \{0, \dots, q-1\}^r,
+  \]
+  form a $K$-basis of $R_e$; in particular $[R_e : K] = q^r$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) We induct on $e \ge 0$.
+For $e = 0$ ($q = 1$), $\{0\}^r$ is a singleton and $\mathcal{E}_{a, 1}(c) = c_0$, which is bijective.
+For the step $e \to e + 1$, every exponent $z \in \{0, \dots, qp - 1\}^r$ splits uniquely coordinatewise as $z_j = n_j p + m_j$ with $m \in \{0, \dots, p-1\}^r$ and $n \in \{0, \dots, q-1\}^r$.
+Since $a^z = a^m (a^n)^p$ and Frobenius is additive in characteristic~$p$,
+\[
+  \mathcal{E}_{a, qp}(c)
+  = \sum_{m} \left(\sum_{n} c_{n p + m}^q \, a^n\right)^{\!p} a^m
+  = \mathcal{E}_{a, p}\!\bigl(m \mapsto \mathcal{E}_{a, q}(n \mapsto c_{np + m})\bigr).
+\]
+By the induction hypothesis and bijectivity of $\mathcal{E}_{a, p}$, both the inner and outer maps are bijective, so $\mathcal{E}_{a, qp}$ is bijective.
+
+(2) Since $E$ is algebraically closed, each $a_j \in K \subseteq E$ has a $q$-th root $u_j \in E$, which lies in $R_e$ by definition.
+For any coefficient family $c \colon \{0, \dots, q-1\}^r \to K$, applying the $e$-th iterated Frobenius ring homomorphism $y \mapsto y^q$ on $E$ gives
+\[
+  \left(\sum_{m \in \{0, \dots, q-1\}^r} c_m B(m)\right)^{\!q}
+  = \sum_{m \in \{0, \dots, q-1\}^r} c_m^q \, a^m
+  = \mathcal{E}_{a, q}(c) \in K.
+\]
+If $\sum_m c_m B(m) = 0$, then $\mathcal{E}_{a, q}(c) = 0 = \mathcal{E}_{a, q}(0)$, so $c = 0$ by injectivity of $\mathcal{E}_{a, q}$, proving $K$-linear independence.
+Conversely, for any $x \in R_e$ we have $x^q \in K$, so by surjectivity of $\mathcal{E}_{a, q}$ there exists $c$ with $\mathcal{E}_{a, q}(c) = x^q$, whence $(\sum_m c_m B(m))^q = x^q$ and injectivity of $y \mapsto y^q$ on $E$ yields $x = \sum_m c_m B(m)$.
+\end{proof}
+
+Fix $q \ge 1$ and $r \ge 0$, and index $\{0, \dots, q-1\}^r$ in base-$q$ positional order via the bijection
+\[
+  \idx \colon \{0, \dots, q-1\}^r \xrightarrow{\;\sim\;} \{0, \dots, q^r - 1\},
+  \qquad
+  \idx(m) := \sum_{j=1}^r m_j \, q^{j-1}.
+\]
+Given a $q$-root basis $B(m) = \prod_{j=1}^r u_j^{m_j}$ of a finite extension $R/K$ with $u_j^q = a_j \in K$, define the ordered $K$-basis $b = (b_0, \dots, b_{q^r - 1})$ of $R$ by $b_n := B(\idx^{-1}(n))$.
+
+\begin{lemma}[Carry-free leading product]\label{lem:product-leading}
+Let $d \ge 1$ and $k = (k_1, \dots, k_d) \in \{0, \dots, q^r - 1\}^d$.
+Write $m^{(i)} := \idx^{-1}(k_i) \in \{0, \dots, q-1\}^r$, and assume that there is no carry in any digit coordinate:
+\[
+  z_j := \sum_{i=1}^d m^{(i)}_j < q \qquad \text{for all } j \in \{1, \dots, r\}.
+\]
+Set $\mathrm{top} := \idx(z) \in \{0, \dots, q^r - 1\}$.
+Then for every $t = (t_1, \dots, t_d) \in \{0, \dots, q^r - 1\}^d$ with $t_i \le k_i$ for all $i \in [d]$,
+\[
+  b_{\mathrm{top}}^*\!\left(\prod_{i=1}^d b_{t_i}\right) =
+  \begin{cases}
+    1 & \text{if } t = k,\\
+    0 & \text{if } t \neq k.
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+For any $t \in \{0, \dots, q^r - 1\}^d$, write $w^{(i)} := \idx^{-1}(t_i)$ and $s_j(t) := \sum_{i=1}^d w^{(i)}_j$.
+Writing $s_j(t) = q \lfloor s_j(t)/q \rfloor + (s_j(t) \bmod q)$ and using $u_j^q = a_j \in K$, we obtain the reduction formula
+\[
+  \prod_{i=1}^d b_{t_i}
+  = \prod_{j=1}^r u_j^{s_j(t)}
+  = \left(\prod_{j=1}^r a_j^{\lfloor s_j(t)/q \rfloor}\right) \cdot b_{\idx(s(t) \bmod q)},
+\]
+where the prefactor lies in $K$.
+When $t = k$, we have $s_j(k) = z_j < q$, so $\lfloor z_j/q \rfloor = 0$ and $z_j \bmod q = z_j$, giving $\prod_i b_{k_i} = b_{\mathrm{top}}$ and thus $b_{\mathrm{top}}^*(\prod_i b_{k_i}) = 1$.
+
+Now suppose $t_i \le k_i$ for all $i$ and $t \neq k$, so that $t_{i_0} < k_{i_0}$ for at least one index $i_0$.
+Because $s_j(t) \bmod q \le s_j(t)$ for every $j$ and $\sum_{j=1}^r s_j(t) q^{j-1} = \sum_{i=1}^d \idx(w^{(i)}) = \sum_{i=1}^d t_i$, we have
+\[
+  \idx\bigl(s(t) \bmod q\bigr)
+  = \sum_{j=1}^r \bigl(s_j(t) \bmod q\bigr) q^{j-1}
+  \le \sum_{j=1}^r s_j(t) q^{j-1}
+  = \sum_{i=1}^d t_i
+  < \sum_{i=1}^d k_i
+  = \sum_{j=1}^r z_j q^{j-1}
+  = \mathrm{top}.
+\]
+Hence $\idx(s(t) \bmod q) \neq \mathrm{top}$, and therefore $b_{\mathrm{top}}^*(\prod_i b_{t_i}) = 0$.
+\end{proof}
+
+\section{Uniform Coupling of Lower-Tail Digit Words}\label{sec:coupling}
+
+To average leading-coefficient codimensions across all carry-free $d$-tuples of lower-tail digit words, we construct an exact uniform coupling on bounded integer layers.
+Keevash and Lim~\cite[Theorem~1.5 and Corollary~2.4]{keevash2026sumfree} established the three-layer coupling and its additive form $X + Y = Z$; iterating their additive coupling conditionally from $Z_m = (M, \dots, M)$ down to $Z_1$ already implies the existence of the multi-row layer coupling in Theorem~\ref{thm:layer-coupling}.
+Here we give a self-contained alternative proof formalized in Lean~4: a two-column resampling Markov chain driven by a balanced-polynomial factorial-pairing coupling on the bounded integer simplex (reusing a shared core library construction from earlier repository work; see Section~\ref{sec:verification}).
+
+For a finite set $A$, a \emph{probability mass} on $A$ is a function $\mu \colon A \to \R_{\ge 0}$ with $\sum_{a \in A} \mu(a) = 1$; when $A$ is nonempty, $\Unif(A)$ denotes the uniform mass $a \mapsto |A|^{-1}$.
+Given a map $f \colon A \to B$, the pushforward is $(f_* \mu)(b) := \sum_{a : f(a) = b} \mu(a)$.
+A \emph{stochastic kernel} $P \colon A \times A \to \R_{\ge 0}$ satisfies $\sum_{y \in A} P(x, y) = 1$ for all $x \in A$, and acts on masses by $(\mu P)(y) := \sum_{x \in A} \mu(x) P(x, y)$.
+
+\begin{lemma}[Stationary laws of finite symmetric irreducible kernels]\label{lem:markov}
+Let $P$ be a stochastic kernel on a nonempty finite set $A$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item There exists a stationary probability mass $\mu$ on $A$ satisfying $\mu P = \mu$.
+  \item If $P$ is symmetric ($P(x, y) = P(y, x)$ for all $x, y \in A$) and irreducible (every pair $(a, b) \in A^2$ is linked by a finite chain $a = x_0, x_1, \dots, x_\ell = b$ with $P(x_{t-1}, x_t) > 0$), then $\Unif(A)$ is the unique stationary probability mass of $P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Starting from $\mu_0 := \Unif(A)$, set $\mu_k := \mu_0 P^k$ and form the Ces\`aro averages $\bar{\mu}_n := \frac{1}{n+1}\sum_{k=0}^n \mu_k$.
+Each $\bar{\mu}_n$ lies in the compact standard probability simplex on $A$, so some subsequence $\bar{\mu}_{n_\ell}$ converges to a probability mass $\mu$.
+By telescoping, $|\bigl(\bar{\mu}_n P - \bar{\mu}_n\bigr)(a)| = |\mu_{n+1}(a) - \mu_0(a)| / (n + 1) \le 1/(n+1) \to 0$, and continuity of $\nu \mapsto \nu P$ gives $\mu P = \mu$.
+
+(2) Let $\mu$ be any stationary probability mass, and pick $a \in A$ maximizing $\mu$.
+Whenever $P(x, y) > 0$ and $\mu(x) = \mu(a)$, symmetry gives $\mu(x) = \sum_{z \in A} \mu(z) P(z, x) = \sum_{z \in A} \mu(z) P(x, z) \le \sum_{z \in A} \mu(x) P(x, z) = \mu(x)$; since $P(x, y) > 0$ and $\mu(z) \le \mu(x)$ for all $z$, strict inequality $\mu(y) < \mu(x)$ is impossible, so $\mu(y) = \mu(x)$.
+By induction along a connecting path of positive transitions, $\mu(b) = \mu(a)$ for all $b \in A$, and $\sum_b \mu(b) = 1$ forces $\mu = \Unif(A)$.
+\end{proof}
+
+Fix integers $r \ge 1$, $M \ge 0$, and $0 \le s \le r M$, and define the fixed-sum bounded integer layer
+\[
+  \Row(r, M, s) := \left\{x \in \{0, \dots, M\}^r : \sum_{j=1}^r x_j = s\right\}.
+\]
+For $x \in \Row(r, M, s)$ and a pair of coordinates $(j, k) \in [r]^2$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $j = k$, let $P_{j,j}(x, \cdot)$ be the point mass at $x$.
+  \item If $j \neq k$, put $t := x_j + x_k$, $\ell := \max(0, t - M)$, and $u := \min(M, t)$, so that $y \in \{0, \dots, M\}$ satisfies $t - y \in \{0, \dots, M\}$ if and only if $y \in [\ell, u]$.
+  Define $P_{j,k}(x, \cdot)$ to be the uniform distribution on the $u - \ell + 1$ states obtained from $x$ by replacing $(x_j, x_k)$ with $(y, t - y)$ for $y \in \{\ell, \dots, u\}$ while keeping all other coordinates fixed.
+\end{itemize}
+Define the averaged two-coordinate resampling kernel on $\Row(r, M, s)$ by
+\[
+  P_{\mathrm{row}}(x, y) := \frac{1}{r^2} \sum_{j, k \in [r]} P_{j,k}(x, y).
+\]
+
+\begin{lemma}[Symmetry and irreducibility of two-coordinate resampling]\label{lem:row-kernel}
+For every $r \ge 1$, $M \ge 0$, and $0 \le s \le r M$, the kernel $P_{\mathrm{row}}$ is stochastic, symmetric, and irreducible on $\Row(r, M, s)$.
+\end{lemma}
+
+\begin{proof}
+Each $P_{j,k}$ is clearly stochastic and symmetric: for $j = k$, $P_{j,j}$ is the identity kernel; for $j \neq k$, if $x, y \in \Row(r, M, s)$ differ at some coordinate outside $\{j, k\}$ then $P_{j,k}(x, y) = 0 = P_{j,k}(y, x)$, whereas if they agree outside $\{j, k\}$ then the fixed row sum $s$ forces $x_j + x_k = y_j + y_k = t$, so both directions carry the same transition weight $(u - \ell + 1)^{-1}$.
+Thus $P_{\mathrm{row}}$ is stochastic and symmetric.
+
+For irreducibility, induct on the $\ell^1$ distance $\Delta(x, y) := \sum_{j=1}^r |x_j - y_j|$.
+If $\Delta(x, y) = 0$, then $x = y$.
+Otherwise, since $\sum_j x_j = s = \sum_j y_j$, there exist $j, k \in [r]$ with $x_j > y_j$ and $x_k < y_k$ (so $j \neq k$, $x_j \ge 1$, and $x_k \le M - 1$).
+Let $x'$ be obtained from $x$ by replacing $(x_j, x_k)$ with $(x_j - 1, x_k + 1)$.
+Then $x' \in \Row(r, M, s)$, $P_{\mathrm{row}}(x, x') \ge r^{-2} P_{j,k}(x, x') > 0$, and $\Delta(x', y) = \Delta(x, y) - 2 < \Delta(x, y)$, completing the induction.
+\end{proof}
+
+To couple the two-coordinate updates $P_{j,k}$ simultaneously across $m \ge 2$ rows with fixed column sums, we need a uniform coupling on a bounded integer simplex.
+For a finite set $S$ with $|S| \ge 2$, an integer $D \ge 0$, and widths $h \colon S \to \N$, we say that $h$ is a \emph{valid width profile} for $D$ if
+\[
+  h_i \le D \quad \text{for all } i \in S
+  \qquad \text{and} \qquad
+  \sum_{i \in S} h_i = 2 D.
+\]
+
+\begin{proposition}[Bounded-simplex uniform coupling via balanced polynomials]\label{prop:simplex-coupling}
+Let $S$ be a finite set with $|S| \ge 2$, $D \ge 0$, and $h \colon S \to \N$ a valid width profile for $D$.
+Then there exists a probability mass $\mu$ supported on the bounded integer simplex
+\[
+  \Delta(D, h) := \left\{e \in \N^S : \sum_{i \in S} e_i = D \text{ and } e_i \le h_i \text{ for all } i \in S\right\}
+\]
+such that for every $i \in S$, the $i$-th coordinate marginal of $\mu$ is $\Unif(\{0, \dots, h_i\})$.
+\end{proposition}
+
+\begin{proof}
+We work in the polynomial ring $\R[X_i : i \in S]$.
+For each $i \in S$, let $\partial_i := \partial/\partial X_i$ and define the raising operator
+\[
+  R_{h, i}(Q) := X_i \bigl(h_i Q - X_i \partial_i Q\bigr).
+\]
+Call a polynomial $P \in \R[X_i : i \in S]$ \emph{$(D, h)$-balanced} if $P \neq 0$, every monomial $X^e$ in $\supp(P)$ satisfies $\sum_i e_i = D$ and $e_i \le h_i$ for all $i \in S$, and
+\[
+  \sum_{i \in S} \partial_i P = 0
+  \qquad \text{and} \qquad
+  \sum_{i \in S} R_{h, i}(P) = 0.
+\]
+
+\emph{Step 1: Existence of a $(D, h)$-balanced polynomial.}
+We induct on $D$.
+For $D = 0$, $h \equiv 0$ and $P = 1$ is $(0, 0)$-balanced.
+For $D \ge 1$, choose $i \in S$ maximizing $h_i$ and $j \in S \setminus \{i\}$ maximizing $h_j$ on $S \setminus \{i\}$.
+If $h_j = 0$, then $2D = \sum_\alpha h_\alpha = h_i \le D$, contradicting $D \ge 1$; hence $h_i \ge h_j \ge 1$.
+For any $k \notin \{i, j\}$, we have $3 h_k \le h_i + h_j + h_k \le 2D < 3D$, so $h_k \le D - 1$.
+Decreasing $h_i$ and $h_j$ by~$1$ therefore produces a valid width profile $g$ for $D - 1$.
+By induction there is a $(D - 1, g)$-balanced polynomial $Q$.
+For the linear difference $E_{ij} := X_i - X_j$, direct calculation gives $\sum_\alpha \partial_\alpha E_{ij} = 0$ and $R_{\delta_i + \delta_j, \alpha}(E_{ij}) = \mathbf{1}_{\alpha = j} X_i X_j - \mathbf{1}_{\alpha = i} X_i X_j$, which sums to~$0$.
+Moreover, both $\partial_\alpha$ and the family $R_{\cdot, \alpha}$ satisfy the Leibniz rule:
+\[
+  R_{g + g', \alpha}(Q Q') = R_{g, \alpha}(Q) Q' + Q R_{g', \alpha}(Q').
+\]
+Hence $P := Q \cdot (X_i - X_j)$ is $(D, h)$-balanced (nonzero since $\R[X_i]$ is a domain).
+
+\emph{Step 2: Factorial pairing and equal slices.}
+For any exponent $e \in \N^S$ with $e \le h$, define the positive factorial weight $w_h(e) := \prod_{i \in S} e_i! (h_i - e_i)! > 0$ (and $w_h(e) := 0$ otherwise), and define the symmetric bilinear pairing
+\[
+  \langle Q, R \rangle_h := \sum_{e} c_e(Q) c_e(R) w_h(e),
+\]
+where $c_e(Q)$ denotes the coefficient of $X^e$ in $Q$.
+Whenever $e_i < h_i$, the elementary identity $(e_i + 1) w_h(e) = (h_i - e_i) w_h(e + \delta_i)$ implies by linearity on monomials that
+\[
+  \langle \partial_i Q, R \rangle_h = \langle Q, R_{h, i}(R) \rangle_h
+\]
+for every polynomial $Q$ whose support satisfies $e \le h$.
+
+Now fix a $(D, h)$-balanced polynomial $P$, an index $i \in S$, and an integer $q$ with $0 \le q < h_i$.
+Write $P_{i, q}$ for the slice of $P$ consisting of all terms with $X_i$-degree equal to~$q$.
+Since $\partial_j$ commutes with taking the $X_i^q$-slice for $j \neq i$, while $\partial_i(P_{i, q} X_i) = (q + 1) P_{i, q}$ and $(\partial_i P)_{i, q} X_i = (q + 1) P_{i, q+1}$, summing over $j \in S$ and using $\sum_j \partial_j P = 0$ yields
+\[
+  \sum_{j \in S} \partial_j(P_{i, q} X_i)
+  = \left(\sum_{j \in S} \partial_j P\right)_{\!i, q} X_i + (q + 1)(P_{i, q} - P_{i, q+1})
+  = (q + 1)(P_{i, q} - P_{i, q+1}).
+\]
+Since $q < h_i$, every exponent in $\supp(P_{i, q} X_i)$ still satisfies $e \le h$.
+Taking the pairing with $P$ and applying adjointness together with $\sum_j R_{h, j}(P) = 0$ gives
+\[
+  (q + 1)\bigl(\langle P, P_{i, q} \rangle_h - \langle P, P_{i, q+1} \rangle_h\bigr)
+  = \Bigl\langle P, \sum_{j \in S} \partial_j(P_{i, q} X_i) \Bigr\rangle_h
+  = \Bigl\langle \sum_{j \in S} R_{h, j}(P), P_{i, q} X_i \Bigr\rangle_h
+  = 0.
+\]
+Hence $\langle P, P_{i, q} \rangle_h = \sum_{e : e_i = q} c_e(P)^2 w_h(e)$ is independent of $q \in \{0, \dots, h_i\}$.
+Since $P \neq 0$, the total weight $Z := \sum_{e \in \supp(P)} c_e(P)^2 w_h(e)$ is strictly positive, and the normalized mass $\mu(e) := c_e(P)^2 w_h(e) / Z$ on $\supp(P) \subseteq \Delta(D, h)$ assigns equal probability $1/(h_i + 1)$ to every value $q \in \{0, \dots, h_i\}$ of $e_i$.
+\end{proof}
+
+\begin{theorem}[Uniform coupling of constrained integer matrices]\label{thm:layer-coupling}
+Let $S$ be a finite set with $|S| \ge 2$, let $r \ge 1$ and $M \ge 0$, and let $s \colon S \to \N$ satisfy $\sum_{i \in S} s_i = r M$.
+Define the set of constrained $S \times [r]$ matrices
+\[
+  \Mat(r, M, s) := \left\{X \in \prod_{i \in S} \Row(r, M, s_i) : \sum_{i \in S} X_{i, j} = M \text{ for all } j \in [r]\right\}.
+\]
+Then $\Mat(r, M, s)$ is nonempty, and there exists a probability mass $\nu$ on $\Mat(r, M, s)$ such that for every $i \in S$, the $i$-th row marginal of $\nu$ is $\Unif(\Row(r, M, s_i))$.
+\end{theorem}
+
+\begin{proof}
+\emph{Nonemptiness.}
+Since $\sum_{i \in S} s_i = r M = |[r] \times [M]|$, choose any bijection $\phi \colon \bigsqcup_{i \in S} [s_i] \xrightarrow{\sim} [r] \times [M]$, and let $X_{i, j}$ be the number of elements in block~$i$ whose first coordinate under $\phi$ equals~$j$.
+Then $0 \le X_{i, j} \le M$, $\sum_j X_{i, j} = s_i$, and $\sum_i X_{i, j} = M$, so $X \in \Mat(r, M, s)$.
+
+\emph{Two-column coupled resampling.}
+Fix a pair of columns $(j, k) \in [r]^2$ and a matrix $X \in \Mat(r, M, s)$.
+If $j = k$, let $Q_{j, j}(X, \cdot)$ be the point mass at $X$.
+If $j \neq k$, set $t_i := X_{i, j} + X_{i, k}$, $\ell_i := \max(0, t_i - M)$, $u_i := \min(M, t_i)$, and $h_i := u_i - \ell_i = \min(t_i, 2M - t_i)$ for each $i \in S$.
+Note that $u_i + \ell_i = t_i$ for every $i$, $\sum_{i \in S} t_i = 2M$, and $\ell_i \le X_{i, j}$ (since $X_{i, k} \le M$), so $D := M - \sum_{i \in S} \ell_i \ge 0$.
+We claim that $h$ is a valid width profile for $D$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item First, $\sum_i h_i = \sum_i (u_i - \ell_i) = \sum_i (t_i - 2\ell_i) = 2M - 2\sum_i \ell_i = 2D$.
+  \item Second, because $t_i \ge 0$ and $\sum_\alpha t_\alpha = 2M$, at most one row can satisfy $t_\alpha > M$.
+  If $t_\alpha \le M$ for all $\alpha$, then $\ell \equiv 0$, $D = M$, and $h_i = t_i \le M = D$ for every $i$.
+  If some unique row $i_0$ has $t_{i_0} > M$, then $\ell_\alpha = 0$ for all $\alpha \neq i_0$ and $\ell_{i_0} = t_{i_0} - M$, so $D = 2M - t_{i_0} = h_{i_0}$, while for every $i \neq i_0$ we have $h_i = t_i \le \sum_{\alpha \neq i_0} t_\alpha = 2M - t_{i_0} = D$.
+\end{itemize}
+Applying Proposition~\ref{prop:simplex-coupling} to $(D, h)$ yields a probability mass $\mu$ on $\Delta(D, h)$ with uniform marginals $\Unif(\{0, \dots, h_i\})$.
+For each $e \in \Delta(D, h)$, update columns $(j, k)$ of $X$ by setting $X'_{i, j} := \ell_i + e_i$ and $X'_{i, k} := t_i - (\ell_i + e_i)$ while leaving all other columns unchanged.
+Then $X'_{i, j} \in [\ell_i, u_i] \subseteq [0, M]$, $X'_{i, k} \in [0, M]$, $X'_{i, j} + X'_{i, k} = t_i$, $\sum_i X'_{i, j} = \sum_i \ell_i + D = M$, and $\sum_i X'_{i, k} = 2M - M = M$, so $X' \in \Mat(r, M, s)$.
+Let $Q_{j, k}(X, \cdot)$ be the pushforward of $\mu$ under $e \mapsto X'$.
+Because the $i$-th marginal of $\mu$ is $\Unif(\{0, \dots, h_i\})$, the $i$-th row marginal of $Q_{j, k}(X, \cdot)$ is precisely $P_{j, k}(X_i, \cdot)$.
+
+\emph{Stationary projection.}
+Average over all column pairs to form the stochastic kernel on the nonempty finite set $\Mat(r, M, s)$:
+\[
+  Q(X, Y) := \frac{1}{r^2} \sum_{j, k \in [r]} Q_{j, k}(X, Y).
+\]
+Let $\pi_i \colon \Mat(r, M, s) \to \Row(r, M, s_i)$ be the $i$-th row projection.
+For every $X$ and $i$, we have $(\pi_i)_*(Q(X, \cdot)) = P_{\mathrm{row}}(\pi_i(X), \cdot)$, and consequently
+\[
+  (\pi_i)_*(\lambda Q) = \bigl((\pi_i)_* \lambda\bigr) P_{\mathrm{row}}
+\]
+for every probability mass $\lambda$ on $\Mat(r, M, s)$.
+By Lemma~\ref{lem:markov}(1), $Q$ admits a stationary probability mass $\nu$ on $\Mat(r, M, s)$.
+Then $(\pi_i)_* \nu$ is stationary for $P_{\mathrm{row}}$, and by Lemma~\ref{lem:row-kernel} and Lemma~\ref{lem:markov}(2) we conclude $(\pi_i)_* \nu = \Unif(\Row(r, M, s_i))$ for every $i \in S$.
+\end{proof}
+
+Now define, for integers $d \ge 1$, $r \ge 0$, and $M \ge 0$, the discrete lower tail and its carry-free $d$-tuples:
+\begin{align*}
+  \Low(d, r, M) &:= \left\{x \in \{0, \dots, M\}^r : d \sum_{j=1}^r x_j \le r M\right\}, \\
+  \Good(d, r, M) &:= \left\{X \in \Low(d, r, M)^d : \sum_{i=1}^d X_{i, j} \le M \text{ for all } j \in [r]\right\}.
+\end{align*}
+
+\begin{corollary}[Carry-free uniform coupling of the lower tail]\label{cor:tail-coupling}
+For every $d \ge 3$, $r \ge 0$, and $M \ge 0$, there exists a probability mass $\mu$ on $\Good(d, r, M)$ whose marginal on every slot $i \in [d]$ is $\Unif(\Low(d, r, M))$.
+\end{corollary}
+
+\begin{proof}
+If $r = 0$, both $\Low(d, 0, M)$ and $\Good(d, 0, M)$ are singletons and the unique point mass works.
+Assume now that $r \ge 1$.
+For each $x \in \Low(d, r, M)$, write $\tau(x) := \sum_{j=1}^r x_j$, so that $d \tau(x) \le r M$.
+Introduce a slack row index $0$ alongside $[d]$ (so $|S| = d + 1 \ge 2$) and define the row-sum profile $s^{(x)} \colon \{0\} \cup [d] \to \N$ by
+\[
+  s^{(x)}_i := \tau(x) \quad (i \in [d]),
+  \qquad
+  s^{(x)}_0 := r M - d \tau(x) \ge 0.
+\]
+Since $\sum_{i \in \{0\} \cup [d]} s^{(x)}_i = r M$, Theorem~\ref{thm:layer-coupling} produces a probability mass $\nu_x$ on $\Mat(r, M, s^{(x)})$ whose $i$-th row marginal is $\Unif(\Row(r, M, \tau(x)))$ for every $i \in [d]$.
+Forgetting the slack row $0$ maps any matrix $Y \in \Mat(r, M, s^{(x)})$ to a tuple $F_x(Y) \in \Good(d, r, M)$: each row $i \in [d]$ has sum $\tau(x)$ (hence lies in $\Low(d, r, M)$) and each column sum over $i \in [d]$ equals $M - Y_{0, j} \le M$.
+
+Let $K(x, \cdot) := (F_x)_* \nu_x$, a probability mass on $\Good(d, r, M)$, and define $\mu$ to be the mixture of $K(x, \cdot)$ when $x$ is drawn from $\Unif(\Low(d, r, M))$.
+For each $i \in [d]$, pushing $K(x, \cdot)$ forward to slot~$i$ yields the conditional uniform distribution $C(x, \cdot)$ on the layer $\{y \in \Low(d, r, M) : \tau(y) = \tau(x)\}$:
+\[
+  C(x, y) =
+  \begin{cases}
+    |\Row(r, M, \tau(x))|^{-1} & \text{if } \tau(x) = \tau(y),\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+This kernel $C$ is stochastic and symmetric ($C(x, y) = C(y, x)$), so $\Unif(\Low(d, r, M))$ is stationary for $C$:
+\[
+  \sum_{x \in \Low(d, r, M)} \frac{1}{|\Low(d, r, M)|} C(x, y)
+  = \frac{1}{|\Low(d, r, M)|} \sum_{x \in \Low(d, r, M)} C(y, x)
+  = \frac{1}{|\Low(d, r, M)|}.
+\]
+Thus every slot marginal of $\mu$ is $\Unif(\Low(d, r, M))$.
+\end{proof}
+
+\section{Homothetic Lebesgue-Volume Limit and the Upper Bound}\label{sec:upper}
+
+For integers $d \ge 1$, $r \ge 0$, and $M \ge 0$, define the discrete lower-tail fraction
+\[
+  F(d, r, M) := \frac{|\Low(d, r, M)|}{(M + 1)^r}.
+\]
+
+\begin{lemma}[Positivity and homothetic grid sandwich]\label{lem:volume-limit}
+For every $d \ge 1$ and $r \ge 0$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $V(d, r) > 0$.
+  \item For every integer $M \ge 0$,
+  \[
+    \left(\frac{M}{M + 1}\right)^{\!r} V(d, r)
+    \;\le\; F(d, r, M)
+    \;\le\; \left(\frac{M + d}{M + 1}\right)^{\!r} V(d, r).
+  \]
+  \item $\lim_{M \to \infty} F(d, r, M) = V(d, r)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $d \ge 1$, the subcube $[0, 1/d]^r$ is contained in $\cT(d, r)$: every $x \in [0, 1/d]^r$ satisfies $0 \le x_j \le 1/d \le 1$ and $\sum_{j=1}^r x_j \le r/d$.
+Hence $V(d, r) \ge \vol([0, 1/d]^r) = d^{-r} > 0$.
+
+(2) For each $m \in \Low(d, r, M)$, let $C_m := \prod_{j=1}^r \bigl[\frac{m_j}{M+1}, \frac{m_j + 1}{M+1}\bigr) \subseteq \R^r$, and define the grid union
+\[
+  G(d, r, M) := \bigcup_{m \in \Low(d, r, M)} C_m.
+\]
+The cells $C_m$ are pairwise disjoint and measurable, each of Lebesgue measure $(M + 1)^{-r}$, so $\vol(G(d, r, M)) = F(d, r, M)$.
+Because $r$-dimensional Lebesgue measure scales by $c^r$ under dilation by $c \ge 0$, it suffices to prove the two homothetic set inclusions
+\[
+  \frac{M}{M + 1} \cdot \cT(d, r)
+  \;\subseteq\; G(d, r, M)
+  \;\subseteq\; \frac{M + d}{M + 1} \cdot \cT(d, r).
+\]
+
+For the inner inclusion, let $x \in \cT(d, r)$ and put $y := \frac{M}{M+1} x$.
+Then $0 \le y_j < 1$ for all $j$, so $a_j := \lfloor (M + 1) y_j \rfloor$ lies in $\{0, \dots, M\}$, and $y \in C_a$.
+Moreover,
+\[
+  d \sum_{j=1}^r a_j
+  \le d (M + 1) \sum_{j=1}^r y_j
+  = d M \sum_{j=1}^r x_j
+  \le r M,
+\]
+so $a \in \Low(d, r, M)$ and hence $y \in G(d, r, M)$.
+
+For the outer inclusion, let $x \in C_m$ for some $m \in \Low(d, r, M)$, and set $\gamma := \frac{M + d}{M + 1} \ge 1$ and $y := \gamma^{-1} x$.
+Since $0 \le x_j < \frac{m_j + 1}{M + 1} \le 1$, we have $0 \le y_j \le \gamma^{-1} \le 1$ for all $j$.
+Summing $(M + 1) x_j \le m_j + 1$ over $j$ and using $d \sum_{j=1}^r m_j \le r M$ gives
+\[
+  d (M + 1) \sum_{j=1}^r x_j
+  \le d \sum_{j=1}^r m_j + d r
+  \le r M + d r
+  = r (M + d),
+\]
+so $\sum_{j=1}^r y_j = \gamma^{-1} \sum_{j=1}^r x_j \le r / d$.
+Hence $y \in \cT(d, r)$ and $x = \gamma y \in \gamma \cdot \cT(d, r)$.
+
+(3) As $M \to \infty$, both $\bigl(\frac{M}{M+1}\bigr)^r$ and $\bigl(\frac{M+d}{M+1}\bigr)^r$ converge to $1$, so the squeeze theorem applied to~(2) yields $\lim_{M \to \infty} F(d, r, M) = V(d, r)$.
+\end{proof}
+
+\begin{proposition}[Finite $q$-root averaging descent]\label{prop:finite-averaging}
+Let $d \ge 3$, $q \ge 1$, $r \ge 0$, and let $R/K$ be a finite field extension admitting elements $u_1, \dots, u_r \in R$ with $u_j^q = a_j \in K$ such that the $q$-restricted monomials $B(m) = \prod_{j=1}^r u_j^{m_j}$ ($m \in \{0, \dots, q-1\}^r$) form a $K$-basis of $R$.
+Then for every finite set $I$ and every $K$-subspace $W \le K^{I^d}$,
+\[
+  \sr_K(W) \cdot F(d, r, q - 1) \le \sr_R(W_R).
+\]
+\end{proposition}
+
+\begin{proof}
+Order the basis $B$ in base-$q$ positional order as $b_n := B(\idx^{-1}(n))$ ($0 \le n < q^r$).
+Let $U = (U_1, \dots, U_d)$ be an optimal common vanishing box for $W_R$ over $R$, so $\cost_R(U) = \sr_R(W_R)$.
+For each $X = (X_1, \dots, X_d) \in \Good(d, r, q - 1)$, the digit words $X_i \in \Low(d, r, q - 1) \subseteq \{0, \dots, q - 1\}^r$ satisfy $\sum_{i=1}^d X_{i, j} \le q - 1 < q$ for every $j \in [r]$.
+By Lemma~\ref{lem:product-leading} and Lemma~\ref{lem:leading-vanish}, every $T \in W$ vanishes on the $K$-box $\bigl(\lead_b(U_1, \idx(X_1)), \dots, \lead_b(U_d, \idx(X_d))\bigr)$, and hence
+\[
+  \sr_K(W) \le \sum_{i=1}^d \codim_K\bigl(\lead_b(U_i, \idx(X_i))\bigr)
+  \qquad \text{for every } X \in \Good(d, r, q - 1).
+\]
+Let $\mu$ be the probability mass on $\Good(d, r, q - 1)$ supplied by Corollary~\ref{cor:tail-coupling} (with $M = q - 1$).
+Averaging the inequality above against $\mu$, exchanging sums, and using that each slot marginal of $\mu$ is $\Unif(\Low(d, r, q - 1))$, we obtain
+\begin{align*}
+  \sr_K(W)
+  &\le \sum_{X \in \Good(d, r, q - 1)} \mu(X) \sum_{i=1}^d \codim_K\bigl(\lead_b(U_i, \idx(X_i))\bigr) \\
+  &= \sum_{i=1}^d \frac{1}{|\Low(d, r, q - 1)|} \sum_{m \in \Low(d, r, q - 1)} \codim_K\bigl(\lead_b(U_i, \idx(m))\bigr) \\
+  &\le \frac{1}{|\Low(d, r, q - 1)|} \sum_{i=1}^d \sum_{n=0}^{q^r - 1} \codim_K\bigl(\lead_b(U_i, n)\bigr) \\
+  &= \frac{q^r}{|\Low(d, r, q - 1)|} \sum_{i=1}^d \codim_R(U_i)
+   = \frac{\sr_R(W_R)}{F(d, r, q - 1)},
+\end{align*}
+where the second inequality drops the restriction $m \in \Low(d, r, q - 1)$ using nonnegativity of codimensions and injectivity of $\idx$, and the penultimate equality applies Lemma~\ref{lem:codim-sum}.
+Multiplying by $F(d, r, q - 1) > 0$ completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1) and~(2)]
+Part~(1) is Lemma~\ref{lem:volume-limit}(1).
+For part~(2), let $E := \overline{K}$, and let $I = (I_1, \dots, I_d)$ and $W \le K^{\prod_i I_i}$ be given.
+By Proposition~\ref{prop:padding}, passing to $\pad(W) \le K^{\Sigma^d}$ leaves both $\sr_K(W)$ and $\sr_E(W_E)$ unchanged, so we may assume $W \le K^{I_0^d}$ is cubical on a finite set $I_0$.
+
+Choose an optimal common vanishing box $U = (U_1, \dots, U_d)$ for $W_E$ over $E$, so $\cost_E(U) = \sr_E(W_E)$.
+Pick an $E$-basis of each $U_i$, and let $S \subset E$ be the finite set of all coordinate entries of all chosen basis vectors across $i \in [d]$.
+Let $K^{\mathrm{sep}} := \{\alpha \in E : \alpha \text{ is separable over } K\} \subseteq E$ be the separable closure of $K$ in $E$.
+Because $E/K$ is algebraic, $E$ is purely inseparable over $K^{\mathrm{sep}}$: the minimal polynomial of any $x \in E$ over $K$ has the form $f(X^{p^{e_x}})$ for a separable polynomial $f \in K[X]$ and some $e_x \ge 0$, so $x^{p^{e_x}} \in K^{\mathrm{sep}}$.
+Taking $e := \max_{x \in S} e_x$ (with $e = 0$ if $S = \emptyset$), the finite set $\{x^{p^e} : x \in S\}$ lies in $K^{\mathrm{sep}}$ and therefore generates a finite separable extension of $K$; by the primitive element theorem, it is contained in a finite simple extension $L := K(z) \subseteq E$ for some $z \in E$.
+
+For every integer $n \ge e$, let $R_n := \{x \in E : x^{p^n} \in L\} \subseteq E$ be the $p^n$-root field over $L$.
+Since $x^{p^e} \in L$ implies $x^{p^n} = (x^{p^e})^{p^{n-e}} \in L$, we have $S \subseteq R_n$.
+Thus the chosen basis vectors of each $U_i$ have coordinates in $R_n$, and their $R_n$-spans define subspaces $V_i \le R_n^{I_0}$ with $\dim_{R_n}(V_i) = \dim_E(U_i)$ (linear independence over $E$ implies linear independence over $R_n$) and $V_i \subseteq U_i$ under $R_n^{I_0} \hookrightarrow E^{I_0}$.
+Consequently $\cost_{R_n}(V) = \cost_E(U) = \sr_E(W_E)$, and because $R_n \hookrightarrow E$ is injective, every $T \in W_{R_n}$ vanishes on $V$.
+Therefore $\sr_{R_n}((W_L)_{R_n}) \le \sr_E(W_E)$.
+
+By Lemma~\ref{lem:pure-basis}(2), $[L : L^p] = p^r$, so Proposition~\ref{prop:root-basis}(2) supplies a $p^n$-restricted monomial $L$-basis of $R_n$ for every $n \ge e$.
+Applying Proposition~\ref{prop:finite-averaging} over $L$ gives
+\[
+  \sr_L(W_L) \cdot F(d, r, p^n - 1) \le \sr_{R_n}\bigl((W_L)_{R_n}\bigr) \le \sr_E(W_E)
+  \qquad \text{for all } n \ge e.
+\]
+Since $p^n - 1 \to \infty$ as $n \to \infty$, Lemma~\ref{lem:volume-limit}(3) lets us pass to the limit to obtain
+\[
+  \sr_L(W_L) \cdot V(d, r) \le \sr_E(W_E).
+\]
+Combining this with Proposition~\ref{prop:simple-descent} ($\sr_K(W) \le d\,\sr_L(W_L)$) and $V(d, r) > 0$ yields
+\[
+  \sr_K(W) \le d \, \sr_L(W_L) \le \frac{d}{V(d, r)} \, \sr_E(W_E). \qedhere
+\]
+\end{proof}
+
+\section{Matching-Order Lower Bound via Field Multiplication Tensors}\label{sec:lower}
+
+We now prove Theorem~\ref{thm:main}(3) by exhibiting single order-$d$ multiplication tensors of the $p^e$-root fields $R_e/K$.
+
+For any finite field extension $R/K$ with finite $K$-basis $b = (b_\alpha)_{\alpha \in J}$ and any $K$-linear functional $D \colon R \to K$, define the order-$d$ \emph{multiplication tensor} $T_{D, b} \colon J^d \to K$ by
+\[
+  T_{D, b}(\alpha_1, \dots, \alpha_d) := D\!\left(\prod_{i=1}^d b_{\alpha_i}\right).
+\]
+Its associated $d$-linear form evaluates on $x_1, \dots, x_d \in K^J$ as
+\[
+  F_{T_{D, b}}(x_1, \dots, x_d) = D\!\left(\prod_{i=1}^d \sum_{\alpha \in J} x_i(\alpha) b_\alpha\right).
+\]
+
+\begin{lemma}[Full ground-field slice rank of field multiplication tensors]\label{lem:ground-full}
+Let $R/K$ be a finite field extension with finite $K$-basis $b$ indexed by $J$, let $D \colon R \to K$ be a $K$-linear functional satisfying $D(1) = 1$, and let $d \ge 2$.
+Then $\sr_K(T_{D, b}) \ge |J| = [R : K]$.
+\end{lemma}
+
+\begin{proof}
+Let $U = (U_1, \dots, U_d)$ be an optimal vanishing box for $T_{D, b}$ in $(K^J)^d$, and let $V_i \le R$ be the image of $U_i$ under the coordinate isomorphism $K^J \xrightarrow{\sim} R$, $x \mapsto \sum_\alpha x(\alpha) b_\alpha$, so $\dim_K(V_i) = \dim_K(U_i)$.
+If $V_i = \{0\}$ for some $i \in [d]$, then $\cost_K(U) \ge |J| - \dim_K(U_i) = |J|$.
+
+Suppose instead that $V_i \neq \{0\}$ for every $i \in [d]$, and choose a nonzero element $w_i \in V_i$ for each $i$.
+Put $c := \prod_{i=3}^d w_i \in R^\times$ (with $c = 1$ if $d = 2$).
+For any $u \in V_1$ and $v \in V_2$, evaluating $F_{T_{D, b}}$ at $(u, v, w_3, \dots, w_d)$ gives $D(c v u) = 0$.
+Consider the $K$-linear map $\Psi \colon R \to R^*$ defined by $\Psi(v)(u) := D(c v u)$.
+For any $v \in R^\times$, taking $u := (c v)^{-1}$ gives $\Psi(v)(u) = D(1) = 1 \neq 0$, so $\Psi$ is injective.
+The restriction $\Psi|_{V_2}$ therefore injects $V_2$ into the annihilator $V_1^\perp \le R^*$, yielding
+\[
+  \dim_K(V_2) \le \dim_K(V_1^\perp) = [R : K] - \dim_K(V_1) = |J| - \dim_K(V_1).
+\]
+Consequently,
+\[
+  \cost_K(U) \ge \bigl(|J| - \dim_K(U_1)\bigr) + \bigl(|J| - \dim_K(U_2)\bigr) \ge |J|. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Nilpotent degree-layer vanishing box]\label{lem:high-space}
+Let $E$ be a field, $A$ a commutative $E$-algebra, $d \ge 1$, $q \ge 1$, $r \ge 0$, and $s_1, \dots, s_r \in A$ elements satisfying $s_j^q = 0$ for all $j \in [r]$.
+For any finite set $J$ and any $E$-linear map $f \colon E^J \to A$ whose image lies in the $E$-subalgebra $E[s_1, \dots, s_r] \subseteq A$, there exists an $E$-subspace $U \le E^J$ such that
+\[
+  \codim_E(U) \le |\Low(d, r, q - 1)|
+  \qquad \text{and} \qquad
+  \prod_{i=1}^d f(x_i) = 0 \quad \text{for all } x_1, \dots, x_d \in U.
+\]
+\end{lemma}
+
+\begin{proof}
+For each integer $t \ge 0$, define the degree-$\ge t$ $E$-linear subspace (which is an ideal of the subalgebra $E[s_1, \dots, s_r] \subseteq A$)
+\[
+  L_t := \operatorname{span}_E\!\left\{\prod_{j=1}^r s_j^{a_j} : a \in \N^r,\, \sum_{j=1}^r a_j \ge t\right\} \le A.
+\]
+Clearly $L_{t_1} \cdot L_{t_2} \subseteq L_{t_1 + t_2}$ and $E[s_1, \dots, s_r] \subseteq L_0$.
+Moreover, whenever $t > r(q - 1)$, every $a \in \N^r$ with $\sum_{j=1}^r a_j \ge t$ has $a_j \ge q$ for some $j$, so $\prod_{j=1}^r s_j^{a_j} = 0$ by $s_j^q = 0$; hence $L_t = \{0\}$ for all $t > r(q - 1)$.
+
+Set $t_0 := \lfloor r(q - 1)/d \rfloor + 1$, let $\pi \colon A \to A / L_{t_0}$ be the $E$-vector-space quotient map, and put $U := \ker(\pi \circ f) \le E^J$.
+By definition, $x_1, \dots, x_d \in U$ implies $f(x_i) \in L_{t_0}$ for all $i \in [d]$, so $\prod_{i=1}^d f(x_i) \in L_{d t_0}$.
+Since $d t_0 = d \lfloor r(q - 1)/d \rfloor + d > r(q - 1)$, we have $L_{d t_0} = \{0\}$ and therefore $\prod_{i=1}^d f(x_i) = 0$.
+
+To bound $\codim_E(U) = \dim_E(\im(\pi \circ f))$, observe that every monomial $\prod_{j=1}^r s_j^{a_j}$ either has $\sum_j a_j \ge t_0$ (hence vanishes modulo $L_{t_0}$), or has some $a_j \ge q$ (hence is~$0$), or satisfies $a_j \le q - 1$ for all $j$ and $\sum_{j=1}^r a_j \le \lfloor r(q - 1)/d \rfloor$, which means $d \sum_{j=1}^r a_j \le r(q - 1)$, i.e., $a \in \Low(d, r, q - 1)$.
+Since $\im(f) \subseteq E[s_1, \dots, s_r] \subseteq L_0$, the image $\im(\pi \circ f)$ is contained in the $E$-span of the $|\Low(d, r, q - 1)|$ classes $\pi(\prod_j s_j^{a_j})$ with $a \in \Low(d, r, q - 1)$, whence $\codim_E(U) \le |\Low(d, r, q - 1)|$.
+\end{proof}
+
+\begin{proposition}[Finite-$q$ witness tensor]\label{prop:witness}
+Let $K$ be a field of characteristic $p > 0$ with $[K : K^p] = p^r$, let $E$ be an algebraically closed extension of $K$, and let $d \ge 3$ and $e \ge 0$.
+Put $q := p^e$.
+Then there exists a cubical order-$d$ tensor $T_e \colon [q^r]^d \to K$ satisfying:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\sr_K(T_e) \ge q^r$;
+  \item $\sr_E((T_e)_E) > 0$;
+  \item $\sr_E((T_e)_E) \le d \, |\Low(d, r, q - 1)|$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:pure-basis}(1) and Proposition~\ref{prop:root-basis}(2), the $q$-root field $R_e = \{x \in E : x^q \in K\}$ has an ordered $K$-basis $b = (b_0, \dots, b_{q^r - 1})$ consisting of the $q$-restricted monomials in roots $u_1, \dots, u_r \in R_e$ with $u_j^q = a_j \in K$.
+Choose a $K$-linear functional $D \colon R_e \to K$ with $D(1) = 1$, and set $T_e := T_{D, b}$ (identifying $[q^r]$ with $\{0, \dots, q^r - 1\}$).
+
+(1) Lemma~\ref{lem:ground-full} immediately gives $\sr_K(T_e) \ge q^r$.
+
+(2) Let $v_0 \in K^{q^r}$ be the coordinate vector of $1 \in R_e$ in the basis~$b$.
+Then $F_{(T_e)_E}(v_0, \dots, v_0) = F_{T_e}(v_0, \dots, v_0) = D(1^d) = 1 \neq 0$, so $(T_e)_E$ cannot vanish on $(E^{q^r}, \dots, E^{q^r})$, whence $\sr_E((T_e)_E) > 0$.
+
+(3) Consider the commutative $E$-algebra $A := E \otimes_K R_e$ equipped with the base-changed $E$-linear functional $\tilde{D} \colon E \otimes_K R_e \to E$, $\tilde{D}(\lambda \otimes y) := \lambda D(y)$, and the right algebra inclusion $\iota_R \colon R_e \to E \otimes_K R_e$, $y \mapsto 1 \otimes y$.
+Because $\tilde{D}(\lambda \otimes 1) = \lambda D(1) = \lambda$, the structure map $E \to A$, $\lambda \mapsto \lambda \otimes 1$, is injective; hence $A$ has characteristic~$p$.
+Define the recentered elements
+\[
+  s_j := 1 \otimes u_j - u_j \otimes 1 \in A \qquad (j \in [r]),
+\]
+where $u_j \in R_e \subseteq E$ acts on the left factor via the inclusion $R_e \hookrightarrow E$.
+Since $A$ has characteristic~$p$ and $q = p^e$,
+\[
+  s_j^q = (1 \otimes u_j)^q - (u_j \otimes 1)^q
+        = 1 \otimes u_j^q - u_j^q \otimes 1
+        = 1 \otimes a_j - a_j \otimes 1 = 0
+\]
+because $a_j \in K$ moves across $\otimes_K$.
+Moreover, $1 \otimes u_j = s_j + (u_j \otimes 1) \in E[s_1, \dots, s_r]$ for every $j$, so $\iota_R(b_n) \in E[s_1, \dots, s_r]$ for every $n \in \{0, \dots, q^r - 1\}$.
+
+Define $f \colon E^{q^r} \to A$ by $f(x) := \sum_{n=0}^{q^r - 1} x_n \cdot \iota_R(b_n)$, so $\im(f) \subseteq E[s_1, \dots, s_r]$.
+By direct multilinear expansion,
+\[
+  F_{(T_e)_E}(x_1, \dots, x_d) = \tilde{D}\!\left(\prod_{i=1}^d f(x_i)\right)
+  \qquad \text{for all } x_1, \dots, x_d \in E^{q^r}.
+\]
+Applying Lemma~\ref{lem:high-space} to $(A, s, f)$ produces an $E$-subspace $U \le E^{q^r}$ of codimension at most $|\Low(d, r, q - 1)|$ such that $\prod_{i=1}^d f(x_i) = 0$ for all $x_1, \dots, x_d \in U$.
+Thus $(T_e)_E$ vanishes on the symmetric box $(U, \dots, U)$, giving $\sr_E((T_e)_E) \le d\,\codim_E(U) \le d\,|\Low(d, r, q - 1)|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+Let $E := \overline{K}$ and let $c < \frac{1}{d V(d, r)}$.
+Since $d > 0$ and $V(d, r) > 0$, we have $c d V(d, r) < 1$.
+By Lemma~\ref{lem:volume-limit}(3), $\lim_{e \to \infty} c d F(d, r, p^e - 1) = c d V(d, r) < 1$, so there exists $e \ge 0$ with $c d F(d, r, p^e - 1) < 1$.
+Put $q := p^e \ge 1$ and $N := q^r > 0$, and let $T := T_e \colon [N]^d \to K$ be the tensor from Proposition~\ref{prop:witness}.
+Then $\sr_E(T_E) > 0$.
+If $c < 0$, then $c \cdot \sr_E(T_E) < 0 \le \sr_K(T)$ trivially.
+If $c \ge 0$, then $c d F(d, r, q - 1) < 1$ rearranges to $c \cdot d |\Low(d, r, q - 1)| < q^r$, and Proposition~\ref{prop:witness} yields
+\[
+  c \cdot \sr_E(T_E) \le c \cdot d |\Low(d, r, q - 1)| < q^r \le \sr_K(T). \qedhere
+\]
+\end{proof}
+
+\section{Lean 4 Verification, Correspondence, and Trust Boundary}\label{sec:verification}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified in Lean~4 in the \texttt{truth-mines} repository at pinned commit \lean{31d29021e4f4546f37353fcbaf7c5d18b228d113} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Package footprint:} \lean{TruthMines/Results/SharpInseparableSlice/} comprises 18 Lean~4 modules totaling 3,042 lines (package Git tree hash \lean{b6313f38d573b654173dbf6d4ee5fd76f08723b8}).
+  \item \textbf{Transitive repository dependencies:} 9 modules totaling 1,829 lines:
+  \lean{TruthMines/Core/Algebra/SliceRank.lean} (112 lines),
+  \lean{TruthMines/Core/Algebra/TensorStrength.lean} (800 lines),
+  the 5 modules in \lean{TruthMines/Core/Combinatorics/UniformIntegerCoupling/} (530 lines),
+  \lean{TruthMines/Core/FieldTheory/InseparableGeneration.lean} (286 lines), and
+  \lean{TruthMines/Results/SliceProduct/Statement.lean} (101 lines).
+  \item \textbf{Compiled-mode audit:} A fresh \texttt{lake build} of \lean{TruthMines.Results.SharpInseparableSlice.Solution} completes successfully across all 3,360 jobs (with linter and deprecation warnings and zero build errors), and the compiled-mode audit reports all 27 modules passing (\texttt{lake-compiled}, 0 errors, 0 disallowed axioms, zero \lean{sorry} placeholders) across 175 compiled theorem-valued constants (111 in the package and 64 in transitive helpers; these counts include Lean-generated auxiliary theorem constants such as \texttt{eq\_def} and \texttt{congr\_simp} lemmas).
+  \item \textbf{Axiom audit:} Running \texttt{\#print axioms} on \lean{TruthMines.Results.SharpInseparableSlice.main} reports strictly the three standard Lean~4 axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}.
+  \item \textbf{Related repository packages:} Earlier results in the \texttt{truth-mines} repository at the same pinned commit include \lean{TruthMines/Results/InseparableSlice/} (imperfect-field counterexamples), \lean{TruthMines/Results/SliceBoundary/} (characteristic-$2$ trilinear classification), \lean{TruthMines/Results/SliceProduct/} (arbitrary prime characteristic $d \ge 3$ qualitative classification and the single-tensor infinite-field $d^{r+1}$ tower bound in \lean{Claim.descent}), and \lean{TruthMines/Results/TruncatedRank/} (whose factorial-pairing simplex coupling was extracted into \lean{TruthMines/Core/Combinatorics/UniformIntegerCoupling/}).
+\end{itemize}
+
+Table~\ref{tab:correspondence} records the correspondence between the mathematical results in this paper and their Lean~4 declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations in \lean{TruthMines/Results/SharpInseparableSlice/} (abbreviated \lean{SIS}) and shared \lean{TruthMines/Core/} helpers. Declaration names are written in \lean{LeafNamespace.name} shorthand, omitting leading package or \lean{Core} sub-namespace prefixes visible from the Module column.}
+\label{tab:correspondence}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} @{}}
+\toprule
+Paper Result & Lean~4 Declaration & Module \\
+\midrule
+Theorem~\ref{thm:main} & \lean{SharpInseparableSlice.main}, \lean{SharpInseparableSlice.Claim.main} & \lean{SIS/Solution.lean}, \lean{SIS/Statement.lean} \\
+Definition~\ref{def:slice-rank} & \lean{Rectangular.rank}, \lean{SliceRank.sliceRank} & \lean{SIS/Statement/Rectangular.lean}, \lean{Core/Algebra/SliceRank.lean} \\
+Definition~\ref{def:tail-volume} & \lean{SharpInseparableSlice.tailVolume} & \lean{SIS/Statement.lean} \\
+Proposition~\ref{prop:padding} & \lean{Rectangular.padding_rank}, \lean{Rectangular.change_padSpace} & \lean{SIS/Padding.lean} \\
+Lemma~\ref{lem:codim-sum} & \lean{Leading.codim_sum} & \lean{SIS/Leading.lean} \\
+Lemma~\ref{lem:leading-vanish} & \lean{Leading.leading_vanishing} & \lean{SIS/Leading.lean} \\
+Proposition~\ref{prop:simple-descent} & \lean{Common.simple_descent} & \lean{SIS/Common.lean} \\
+Lemma~\ref{lem:pure-basis} & \lean{PureBasis.exists_monomial_basis}, \lean{PureBasis.exists_p_expansion}, \lean{PureBasis.imperfection_degree_extension} & \lean{SIS/PureBasis.lean} \\
+Proposition~\ref{prop:root-basis} & \lean{PureBasis.expansion_pow}, \lean{PureRoots.root_basis} & \lean{SIS/PureBasis.lean}, \lean{SIS/PureRoots.lean} \\
+Lemma~\ref{lem:product-leading} & \lean{Digits.index_val}, \lean{Digits.product_leading} & \lean{SIS/Digits.lean} \\
+Lemma~\ref{lem:markov} & \lean{FiniteWeights.exists_stationary}, \lean{FiniteWeights.stationary_eq_uniform} & \lean{SIS/FiniteWeights.lean} \\
+Lemma~\ref{lem:row-kernel} & \lean{Layers.rowKernel_mass}, \lean{Layers.rowKernel_symm}, \lean{Layers.rowKernel_connected} & \lean{SIS/Layers.lean} \\
+Proposition~\ref{prop:simplex-coupling} & \lean{UniformIntegerCoupling.exists_simplex_weights} & \lean{Core/Combinatorics/UniformIntegerCoupling/Uniform.lean} \\
+Theorem~\ref{thm:layer-coupling} & \lean{LayerCoupling.mat_nonempty}, \lean{LayerCoupling.exists_uniform_layers} & \lean{SIS/LayerCoupling.lean} \\
+Corollary~\ref{cor:tail-coupling} & \lean{TailCoupling.exists_good} & \lean{SIS/TailCoupling.lean} \\
+Lemma~\ref{lem:volume-limit} & \lean{Volume.tail_pos}, \lean{Volume.fraction_bounds}, \lean{Volume.fraction_tendsto} & \lean{SIS/Volume.lean} \\
+Proposition~\ref{prop:finite-averaging} & \lean{Averaging.finite_bound} & \lean{SIS/Averaging.lean} \\
+Theorem~\ref{thm:main}(2) (cubical) & \lean{Upper.upper}, \lean{InseparableGeneration.powered} & \lean{SIS/Upper.lean}, \lean{Core/FieldTheory/InseparableGeneration.lean} \\
+Lemma~\ref{lem:ground-full} & \lean{Lower.ground_full} & \lean{SIS/Lower.lean} \\
+Lemma~\ref{lem:high-space} & \lean{Lower.high_space} & \lean{SIS/Lower.lean} \\
+Proposition~\ref{prop:witness} & \lean{Lower.witness} & \lean{SIS/Lower.lean} \\
+Theorem~\ref{thm:main}(3) & \lean{Lower.lower} & \lean{SIS/Lower.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trust boundary.}
+The Lean~4 kernel verifies Theorem~\ref{thm:main} unconditionally under the exact definitions in \lean{Statement.lean}, \lean{Statement/Rectangular.lean}, and \lean{Core/Algebra/SliceRank.lean}:
+the ground field $K$, its subfield of $p$-th powers $K^p$, its algebraic closure $\overline{K}$, the common-box ordinary slice rank for arbitrary finite rectangular formats, the ordinary slice rank of cubical tensors, and the genuine $r$-dimensional Lebesgue volume $V(d, r)$ in Mathlib's \texttt{MeasureTheory}.
+The following items are \emph{not} formalized in Lean~4 and stand outside kernel verification:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item the optimal-constant quantities $C_p(d, r)$ and $C(d, r)$, the Cram\'er large-deviation limit $\lim_{r \to \infty} C_p(d, r)^{1/r} = \lim_{r \to \infty} C(d, r)^{1/r} = \exp(I(1/d))$, and the numerical evaluations $\exp(I(1/3)) \approx 1.18845$, $\exp(I(1/4)) \approx 1.50477$, and $\exp(I(1/5)) \approx 1.85314$ in Remark~\ref{rem:cramer};
+  \item the elementary coordinate-pairing bound $V(d, r) \ge 2^{\lfloor r/2 \rfloor} / d^r$ and scope comparisons in Remark~\ref{rem:scope};
+  \item the informal identification of the vanishing-box definition of $\sr_F(W)$ with the dual slice-ideal formulation in Section~\ref{subsec:defs};
+  \item the literature attributions in Section~\ref{sec:intro} and the faithfulness of the natural-language exposition to the formal Lean~4 statements (including the fact that the Lean build emits non-fatal linter and deprecation warnings with zero audit errors).
+\end{enumerate}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

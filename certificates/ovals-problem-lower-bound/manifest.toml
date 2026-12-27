@@ -1,15 +1,15 @@
 schema_version = 1
 family = "ovals-problem-lower-bound"
-description = "Exact rational dual and primal certificate certifying the pointwise weight constant W in [0.9622182822, 0.9622184991] for the ovals problem lower bound."
+description = "Exact rational dual and primal certificate certifying the relaxed length-profile infimum W in [0.9622182822, 0.9622184991] for the ovals problem lower bound."
 
 [[claims]]
 id = "pointwise-weight-bound"
-summary = "Exact rational linear-programming dual lower bound W >= 0.9622182822 and primal profile upper bound W <= 0.9622184991."
+summary = "Exact rational dual lower bound W >= 0.9622182822 and explicit primal length-profile upper bound W <= 0.9622184991 for the relaxed length-profile infimum W."
 tier = "standard"
 
 [[claims.inputs]]
 path = "certify_pointwise_weight.py"
-sha256 = "c13e1ba1de2306eb6e06eb76b55ddcd0e888348fbbc6932065a2baf76ac0bbb8"
+sha256 = "a1b40bd90a94647f9976f932b776ad9126a65886760ffd88b235fb86a82f0a10"
 
 [[claims.checks]]
 name = "certify-dual-and-primal-bounds"
