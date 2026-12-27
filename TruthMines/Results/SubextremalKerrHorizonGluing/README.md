@@ -1,7 +1,8 @@
 # Subextremal Kerr horizon gluing
 
-**Open.** [Statement.lean](Statement.lean) specifies the target. The supporting
-theorems below do not yet give the nonlinear bridge required by the claim.
+[Statement.lean](Statement.lean) specifies the exact target.
+[Solution.lean](Solution.lean) proves the unconditional claim
+`subextremal_kerr_event_horizon_characteristic_gluing`.
 
 ## Scope
 
@@ -20,7 +21,8 @@ hypersurface is a separate characteristic initial value problem. See
 [Luk (2012)](https://arxiv.org/abs/1107.0898) for local evolution.
 
 Kehle and Unger treat very slow rotation. The extremal construction of
-[Czimek](https://arxiv.org/abs/2610.35836) has zero surface gravity.
+[Czimek](https://arxiv.org/abs/2610.35836), Theorem A and p. 4, has zero
+surface gravity and explicitly excludes subextremal target spheres.
 Here the normalized spin parameter is $b=a_f/r_+$, with
 $\chi_f=2b/(1+b^2)$ and unit-mass surface gravity $\kappa=(1-b^2)/4>0$.
 
@@ -49,11 +51,32 @@ $\chi_f=2b/(1+b^2)$ and unit-mass surface gravity $\kappa=(1-b^2)/4>0$.
   and [WindowBalance](WindowBalance.lean) compute the angular constraint,
   its polarized forcing, and the time moments available for controlling it.
 
-## Remaining construction
+## Exact nonlinear assembly
 
-The missing step is a family starting at the prescribed sphere that realizes
-the incident fields and support conditions, has the stationary Kerr
-reference jet in the limit, and retains the two-chart constraints.
-One must then apply the local correction, identify the endpoint jets in
-the required coordinates, and assemble the two collars for all sufficiently
-large final masses. The public theorem in `Solution.lean` remains to be proved.
+- [EntranceSetup](EntranceSetup.lean) constructs the actual BL optical
+  collar and connectors for every sufficiently small inverse final mass.
+  [ConstituentHistories](ConstituentHistories.lean) supplies central control;
+  [EarlyFullHistory](EarlyFullHistory.lean) realizes the full vacuum jet.
+- [FinalAffineHistory](FinalAffineHistory.lean) constructs the affine
+  terminal history; [NativePulseData](NativePulseData.lean) verifies all
+  nonlinear pulse hypotheses for the actual history. Thus the endpoint
+  correction in [TerminalCorrection](TerminalCorrection.lean) applies
+  without assumed linear-response data.
+- [PositiveNeckJoin](PositiveNeckJoin.lean) pastes the two 19-coefficient
+  vacuum histories at a positive affine cut. [NativeTerminalFit](NativeTerminalFit.lean)
+  recovers the exact first and lapse-corrected second tensors on the
+  corrected cut, and [UnitEndCollar](UnitEndCollar.lean) identifies its
+  full metric two-jet against unit-mass Kerr. [EntrancePhysical](EntrancePhysical.lean)
+  undoes the entrance normalization and matches the original BL sphere.
+- [AssembledPhysical](AssembledPhysical.lean) restores the physical
+  final mass and Killing generator using exact positive coordinate
+  transformations and Kerr homothety. It establishes both collar matches
+  on a single characteristic vacuum bridge.
+- [Solution](Solution.lean) uses the inverse final mass bound and a
+  positive neck parameter selected inside the nonlinear correction
+  neighborhood, with independent shear control directions. It applies
+  the construction at each prescribed subextremal spin and every
+  sufficiently large final mass.
+
+This is the event-horizon subcase of Conjecture 1, not generic weak cosmic
+censorship or a new proof of off-hypersurface Einstein evolution.
