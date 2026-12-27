@@ -44,14 +44,14 @@ theorem compactInterval_second_deriv {U:Set ℝ} (hU:IsOpen U) {x:ℝ} (hx:x∈U
 /-- Ordinary derivatives of a true jointly smooth integrand commute
 with the compact time integral, up to the full second jet used by
 the squared-distance upper support. -/
-theorem compactInterval_two_jet {U:Set ℝ} (hU:IsOpen U) {x:ℝ} (hx:x∈U)
+theorem compactInterval_two_jet_has {U:Set ℝ} (hU:IsOpen U) {x:ℝ} (hx:x∈U)
     {a b:ℝ} (hab:a≤b) {W:Set (ℝ×ℝ)} (hW:IsOpen W)
     (strip:U×ˢIcc a b⊆W) {F:ℝ×ℝ→ℝ}
     (hF:ContDiffOn ℝ 2 F W) :
-    deriv (fun z=>∫t in a..b,F (z,t)) x=
-      (∫t in a..b,deriv (fun z=>F (z,t)) x) ∧
-    deriv (deriv (fun z=>∫t in a..b,F (z,t))) x=
-      ∫t in a..b,deriv (deriv (fun z=>F (z,t))) x := by
+    HasDerivAt (fun z=>∫t in a..b,F (z,t))
+      (∫t in a..b,deriv (fun z=>F (z,t)) x) x ∧
+    HasDerivAt (deriv (fun z=>∫t in a..b,F (z,t)))
+      (∫t in a..b,deriv (deriv (fun z=>F (z,t))) x) x := by
   let e:ℝ×ℝ:=(1,0)
   let G:=fun q:ℝ×ℝ=>fderiv ℝ F q e
   let H:=fun q:ℝ×ℝ=>fderiv ℝ G q e
@@ -73,18 +73,29 @@ theorem compactInterval_two_jet {U:Set ℝ} (hU:IsOpen U) {x:ℝ} (hx:x∈U)
   have D2:=compactInterval_second_deriv hU hx hab (hF.continuousOn.mono strip)
     (Gs.continuousOn.mono strip) (Hs.mono strip) dF dG
   constructor
-  · rw [D1.deriv]
+  · convert D1 using 1
     apply intervalIntegral.integral_congr
     intro t ht
-    exact (dF x hx t (uIcc_of_le hab ▸ ht)).deriv.symm
-  · rw [D2.deriv]
+    exact (dF x hx t (uIcc_of_le hab ▸ ht)).deriv
+  · convert D2 using 1
     apply intervalIntegral.integral_congr
     intro t ht
     have prop:t∈Icc a b:=uIcc_of_le hab ▸ ht
     have eq:deriv (fun z=>F (z,t))=ᶠ[𝓝 x] fun z=>G (z,t) := by
       filter_upwards [hU.mem_nhds hx] with y hy
       exact (dF y hy t prop).deriv
-    change H (x,t)=deriv (deriv (fun z=>F (z,t))) x
+    change deriv (deriv (fun z=>F (z,t))) x=H (x,t)
     rw [eq.deriv_eq,(dG x hx t prop).deriv]
+
+theorem compactInterval_two_jet {U:Set ℝ} (hU:IsOpen U) {x:ℝ} (hx:x∈U)
+    {a b:ℝ} (hab:a≤b) {W:Set (ℝ×ℝ)} (hW:IsOpen W)
+    (strip:U×ˢIcc a b⊆W) {F:ℝ×ℝ→ℝ}
+    (hF:ContDiffOn ℝ 2 F W) :
+    deriv (fun z=>∫t in a..b,F (z,t)) x=
+      (∫t in a..b,deriv (fun z=>F (z,t)) x) ∧
+    deriv (deriv (fun z=>∫t in a..b,F (z,t))) x=
+      ∫t in a..b,deriv (deriv (fun z=>F (z,t))) x := by
+  have H:=compactInterval_two_jet_has hU hx hab hW strip hF
+  exact ⟨H.1.deriv,H.2.deriv⟩
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

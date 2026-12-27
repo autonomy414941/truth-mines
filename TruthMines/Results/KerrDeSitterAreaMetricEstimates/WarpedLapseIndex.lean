@@ -90,7 +90,7 @@ theorem warped_lapse_index {a b:ℝ}(ab:a≤b)
     apply intervalIntegral.integral_mono_on ab (IL.const_mul 2) (IK.sub IR)
     intro s hs
     have h:=mul_le_mul_of_nonneg_right (ricci s hs) (sq_nonneg (φ s))
-    linarith only [h]
+    convert h using 1 <;> ring
   rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_sub IK IR] at L
   rw [intervalIntegral.integral_sub I IK] at index
   rw [intervalIntegral.integral_add I IR] at hnonneg

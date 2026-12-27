@@ -37,7 +37,7 @@ private theorem unit_circle_halfangle {x y:ℝ}(unit:x^2+y^2=1)(pos:0<1+x):
     field_simp [nz];nlinarith only [S,eq1]
   · change Real.sin (2*Real.arctan t)=y
     rw [Real.sin_two_mul,Real.sin_arctan,Real.cos_arctan]
-    field_simp [nz];nlinarith only [S,eq2]
+    field_simp [nz];rw [S,eq2]
 
 /-- A local smooth real angle represents any smooth unit vector in
 the ordinary plane. The two stereographic charts cover the circle. -/
@@ -49,14 +49,14 @@ theorem smooth_local_unit_angle {a b:Plane→ℝ} {q:Plane}
   have u:=unit.self_of_nhds
   by_cases h:0<1+a q
   · let θ:=fun p=>2*Real.arctan (b p/(1+a p))
-    refine ⟨θ,((hb.div (contDiffAt_const.add ha) h.ne').arctan).const_mul 2,?_⟩
+    refine ⟨θ,contDiffAt_const.mul ((hb.div (contDiffAt_const.add ha) h.ne').arctan),?_⟩
     have ne:∀ᶠ p in 𝓝 q,0<1+a p:=
       (continuousAt_const.add ha.continuousAt).tendsto.eventually (eventually_gt_nhds h)
     filter_upwards [unit,ne] with p hp hn
     exact unit_circle_halfangle hp hn
   · have h':0<1-a q:=by nlinarith only [u,not_lt.mp h,sq_nonneg (b q)]
     let θ:=fun p=>Real.pi+2*Real.arctan (-b p/(1-a p))
-    refine ⟨θ,contDiffAt_const.add (((hb.neg.div (contDiffAt_const.sub ha) h'.ne').arctan).const_mul 2),?_⟩
+    refine ⟨θ,contDiffAt_const.add (contDiffAt_const.mul ((hb.neg.div (contDiffAt_const.sub ha) h'.ne').arctan)),?_⟩
     have ne:∀ᶠ p in 𝓝 q,0<1-a p:=
       (continuousAt_const.sub ha.continuousAt).tendsto.eventually (eventually_gt_nhds h')
     filter_upwards [unit,ne] with p hp hn
@@ -80,7 +80,7 @@ theorem smooth_optical_normal_angle {μ:ℝ}(hm:μ≠0){k:Plane→ℝ}{W:Plane�
   let a:=fun p=>Real.exp (k p)*(W p).2
   let b:=fun p=>-(μ*Real.exp (k p)*(W p).1)
   have ha:ContDiffAt ℝ ∞ a q:=hk.exp.mul hW.snd
-  have hb:ContDiffAt ℝ ∞ b q:=((hk.exp.const_mul μ).mul hW.fst).neg
+  have hb:ContDiffAt ℝ ∞ b q:=(((contDiffAt_const (c:=μ)).mul hk.exp).mul hW.fst).neg
   have U:∀ᶠ p in 𝓝 q,a p^2+b p^2=1:=by
     filter_upwards [unit] with p hp
     rw [pair_eval] at hp
@@ -94,7 +94,9 @@ theorem smooth_optical_normal_angle {μ:ℝ}(hm:μ≠0){k:Plane→ℝ}{W:Plane�
   constructor
   · change (W p).1=-(Real.exp (-k p)*Real.sin (θ p))/μ
     rw [hp.2]
-    dsimp [b];field_simp [hm];linear_combination -μ*(W p).1*exp
+    dsimp [b]
+    calc (W p).1 = (Real.exp (-k p)*Real.exp (k p))*(W p).1:=by rw [exp,one_mul]
+         _ = _ :=by field_simp [hm] <;> ring
   · change (W p).2=Real.exp (-k p)*Real.cos (θ p)
     rw [hp.1]
     dsimp [a];linear_combination -(W p).2*exp

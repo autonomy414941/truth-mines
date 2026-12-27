@@ -61,7 +61,7 @@ theorem direction_flat_pair (μ:ℝ) (i:OrbitSlot) {v w:Plane→Plane} {z:Plane}
   unfold flatPair
   change directional (planarBasis i) (fun q=>μ^2*(v q).1*(w q).1+(v q).2*(w q).2) z=_
   rw [D3,D1,D2,directional_mul_real _ (differentiableAt_const _) dv.fst,directional_const]
-  simp only [planeD]
+  simp only [planeD,orbitD,directional]
   ring
 
 theorem direction_flow_pair (μ:ℝ) (i:OrbitSlot) {φ v w:Plane→Plane} {b:Plane→ℝ}

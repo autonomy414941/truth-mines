@@ -2,13 +2,14 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AxisEndpointGraph
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AxisGraphMomentum
+public import Mathlib.Data.Set.Function
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Tactic
 
 /-! # Exact transverse graph coordinate of the area geodesic -/
 @[expose] public noncomputable section
-open Filter Set Metric
+open Filter Set Metric Function
 open scoped Topology ContDiff
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
@@ -58,7 +59,6 @@ theorem actual_graph_slope {μ W dx dy:ℝ}
     nlinarith only [h,sq_pos_of_pos p]
   refine ⟨absU,F,?_⟩
   rw [F]
-  dsimp [u]
   field_simp [hm.ne',W0.ne',dy0.ne']
 
 /-- Reparametrizing the actual affine momentum derivative by the

@@ -16,7 +16,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
-open Comparison
+open Comparison Bochner
 local notation "Plane" => (ℝ × ℝ)
 
 def framePlane (v:CoV):Plane:=(v 0,v 1)
@@ -38,8 +38,7 @@ theorem area_moving_frame {μ:ℝ}(hm:μ≠0)(F:Fields)(θ:Plane→ℝ)(q:Plane)
     calc areaMetric μ F q T T =
         Real.exp (2*F.k q)*Real.exp (-F.k q)^2*(Real.sin (θ q)^2+Real.cos (θ q)^2):=by
           norm_num [areaMetric,areaScale,T,framePlane,tangentFrame]
-          field_simp [hm]
-          ring
+          field_simp [hm] <;> nlinarith only [Real.sin_sq_add_cos_sq (θ q),e]
          _ = 1:=by rw [Real.sin_sq_add_cos_sq,mul_one,e]
   obtain ⟨UN,E⟩:=normal_frame hm U
   rw [R] at UN E
@@ -53,7 +52,6 @@ theorem moving_frame_orthogonal_span {μ:ℝ}(hm:μ≠0){F:Fields}{θ:Plane→�
   let T:=framePlane (tangentFrame μ F.k θ q)
   let N:=framePlane (normalFrame μ F.k θ q)
   obtain ⟨R,U,UN,E⟩:=area_moving_frame hm F θ q
-  dsimp only at R U
   have A:=endpoint_frame_decomposition hm U S
   rw [R] at A
   have Z:areaMetric μ F q N S=0:=by unfold areaMetric at orth ⊢;linear_combination orth
@@ -131,7 +129,7 @@ theorem optical_area_speed_jet {μ:ℝ}(hm:μ≠0){F:Fields}{ρ θ:Plane→ℝ}
       ContinuousLinearMap.smul_apply]
     change _=_
     rw [normal_plane_direction hm hk hθ]
-    rfl
+    exact add_comm _ _
   obtain ⟨c,sc⟩:=moving_frame_orthogonal_span hm orth
   change S=c•T at sc
   obtain ⟨R,UT,UN,OT⟩:=area_moving_frame hm F θ p
@@ -165,8 +163,7 @@ theorem optical_area_speed_jet {μ:ℝ}(hm:μ≠0){F:Fields}{ρ θ:Plane→ℝ}
     unfold areaMetric areaScale flatPair
     ring
   rw [E,vscale,EP,P,Q,frameD_directional,frameD_directional]
-  change _=2*ρ p*(directional N F.k p-directional T θ p)*areaMetric μ F p S S
-  rw [EP]
+  change _=2*ρ p*(directional N F.k p-directional T θ p)*c^2
   ring
 
 
