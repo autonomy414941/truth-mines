@@ -17,7 +17,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsMan
 def orbitHess (Q : OrbitPlane→OrbitMatrix) (f : OrbitPlane→ℝ) (i j : OrbitSlot) (y : OrbitPlane) :=
   orbitD i (orbitD j f) y - ∑ b, horizontalΓ Q y b i j * orbitD b f y
 
-private theorem rate_ratio {f : OrbitPlane→ℝ} {y : OrbitPlane} (df : ContDiffAt ℝ 2 f y)
+theorem orbitD_ratio_rate {f : OrbitPlane→ℝ} {y : OrbitPlane} (df : ContDiffAt ℝ 2 f y)
     (hn : f y≠0) (i j : OrbitSlot) :
     orbitD i (fun x=>orbitD j f x/f x) y =
       orbitD i (orbitD j f) y / f y - orbitD j f y*orbitD i f y / (f y)^2 := by
@@ -98,7 +98,7 @@ theorem native_horizontal_lapse_axial (g : PseudoRiemannianMetric I₀ X)
       ∑ b,B b i j*(orbitD b U y/U y+orbitD b V y/V y) := by
     apply Finset.sum_congr rfl
     intro b _; rw [T b hy]
-  rw [total,DT,rate_ratio DU u,rate_ratio DV v,trB,P]
+  rw [total,DT,orbitD_ratio_rate DU u,orbitD_ratio_rate DV v,trB,P]
   simp only [orbitHess,Fin.sum_univ_two]
   dsimp only [B]
   ring
