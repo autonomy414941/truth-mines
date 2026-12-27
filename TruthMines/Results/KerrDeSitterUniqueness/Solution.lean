@@ -2,20 +2,21 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement
 import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
+import TruthMines.Results.KerrDeSitterUniqueness.DualVariationalAndWitness
 import TruthMines.Results.KerrDeSitterUniqueness.EinsteinFrameDefectBridge
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Proofs of Cosmological (`Λ > 0`) Stationary Axisymmetric Boundary & Horizon Uniqueness, `E = 0`-Free Frame-Defect & Four-Current Rigidity, Area-Metric Slow-Rotation Uniqueness, and All-Spin `N = 2` Petrov Type-D Theory
+# Proofs of Cosmological (`Λ > 0`) Stationary Axisymmetric Mazur Comparison, Dual Routhian Variational Principle, `E = 0`-Free Frame-Defect & Four-Current Petrov Type-D Rigidity, and Area-Metric Curvature Theory
 
-Proves the four flagship claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
+Proves the four claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
 in exact 1-to-1 correspondence with `Claim.*`:
-- `stationaryAxisymmetricMazurBoundaryUniqueness`
-- `frameDefectAndFourCurrentZeroFreeRigidity`
-- `areaMetricAndSlowRotationUniqueness`
-- `allSpinPetrovTypeDRigidity`
+- `mazurComparisonAndDualRouthianVariationalPrinciple`
+- `frameDefectAndFourCurrentPetrovTypeDRigidity`
+- `areaMetricCurvatureAndConditionalSlowRotationRigidity`
+- `chiralDiracAndMagicSquarePetrovTypeDCriteria`
 -/
 
 namespace TruthMines.Results.KerrDeSitterUniqueness
@@ -30,7 +31,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.KerrDeSitter
 private theorem kds_mem_exteriorDomain_of_vieta
     {Λ l rm rp rc M a : ℝ} {p : OrbitPlane}
     (hl : 0 < l) (hΛ_eq : Λ = 3 * l)
-    (hrm : 0 ≤ rm) (hm_le_p : rm ≤ rp) (hrp : 0 < rp) (_hp_lt_c : rp < rc)
+    (hrm : 0 ≤ rm) (_hm_le_p : rm ≤ rp) (hrp : 0 < rp) (_hp_lt_c : rp < rc)
     (ha2 : a ^ 2 = l * (rm * rp * rc * (rm + rp + rc)))
     (h2M : 2 * M = l * ((rp + rc) * (rm + rp) * (rm + rc)))
     (h1 : 1 = l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) + l * a ^ 2)
@@ -51,10 +52,10 @@ private theorem kds_mem_exteriorDomain_of_vieta
     linarith
   exact ⟨hr, hu, hDr⟩
 
-/-- Proof of `Claim.stationaryAxisymmetricMazurBoundaryUniqueness`. -/
-public theorem stationaryAxisymmetricMazurBoundaryUniqueness :
-    Claim.stationaryAxisymmetricMazurBoundaryUniqueness := by
-  refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
+/-- Proof of `Claim.mazurComparisonAndDualRouthianVariationalPrinciple`. -/
+public theorem mazurComparisonAndDualRouthianVariationalPrinciple :
+    Claim.mazurComparisonAndDualRouthianVariationalPrinciple := by
+  refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
   · intro M₁ M₂ _ _ _ _ _ _ g₁ D₁ hgm₁ ht₁ c₁ g₂ D₂ hgm₂ ht₂ c₂
       Λ a₁ b₁ a₂ b₂ t₁ φ₁ t₂ φ₂ a₀ a₁w Ω X₁ w₁ Y₁ X₂ w₂ Y₂ hΛ h₁ h₂ hFlux
     exact global_native_de_sitter_mazur_uniqueness hΛ h₁ h₂ hFlux
@@ -73,18 +74,27 @@ public theorem stationaryAxisymmetricMazurBoundaryUniqueness :
     refine ⟨hspin, fun Λ M a p hΛ hM hr hu hDr => ?_⟩
     rcases hPQ Λ M a p hΛ hM hr hu hDr with ⟨h1, _, h3, h4⟩
     exact ⟨h1, h3, h4⟩
-  · refine ⟨?_, ?_⟩
-    · intro Λ s k u Y hΛ hk hk2 hu hu2
-      exact routhian_geodesic_second_deriv hΛ hk hk2 hu hu2
-    · intro μ Λ a₁ b₁ a₂ b₂ U₁ V₁ a₁f Y₁ dk du₀ dY₀ Hent hμ
-        hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ ha₁f hUV_pos heqV heqU heqY hFp hFlux
-      exact horizon_area_density_relative_entropy_uniqueness hμ
-        hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ ha₁f hUV_pos heqV heqU heqY hFp hFlux
+  · intro Λ s k u Y hΛ hk hk2 hu hu2
+    exact routhian_geodesic_second_deriv hΛ hk hk2 hu hu2
+  · intro μ Λ a₁ b₁ a₂ b₂ U₁ V₁ a₁f Y₁ dk du₀ dY₀ Hent hμ
+      hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ ha₁f hUV_pos heqV heqU heqY hFp hFlux
+    exact horizon_area_density_relative_entropy_uniqueness hμ
+      hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ ha₁f hUV_pos heqV heqU heqY hFp hFlux
+  · intro μ Λ S U V a Y p hμ hO hp hU2 hV2 ha2 hY2 hUp hVp
+    exact routhian_euler_lagrange_and_virasoro_equivalence hμ hO hp hU2 hV2 ha2 hY2 hUp hVp
+  · intro μ Λ S ρ k u Y p hμ hO hp hρ3 hk2 hu2 hY2
+    exact dbar_routhianQuadraticDiffQ_noether_identity hμ hO hp hρ3 hk2 hu2 hY2
+  · intro Λ ρ q u k hΛ hρ hq
+    exact dual_functional_pointwise_k_maximization hΛ hρ hq u k
+  · intro D2G B lam hB hlam hSteklov
+    exact dual_functional_second_variation_steklov_coercivity hB hlam hSteklov
+  · intro L₀ b s_m hb hsm_nn hsm_lt
+    exact lukewarm_kerrNariai_pitchfork_spin_threshold hb hsm_nn hsm_lt
 
-/-- Proof of `Claim.frameDefectAndFourCurrentZeroFreeRigidity`. -/
-public theorem frameDefectAndFourCurrentZeroFreeRigidity :
-    Claim.frameDefectAndFourCurrentZeroFreeRigidity := by
-  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ⟨?_, ?_⟩, ?_⟩
+/-- Proof of `Claim.frameDefectAndFourCurrentPetrovTypeDRigidity`. -/
+public theorem frameDefectAndFourCurrentPetrovTypeDRigidity :
+    Claim.frameDefectAndFourCurrentPetrovTypeDRigidity := by
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · intro μ Λ U V a Y lam p hμ hΛ hU2 hV2 ha2 hY2 hlam2 hUp hVp heqV heqU heqY heqA hCoul
     rcases conformal_wirtinger_b3_b4_of_einstein hμ hU2 hV2 ha2 hY2 hlam2 hUp hVp
       heqV heqU heqY heqA hCoul with ⟨hB4a, hB4b, _, _, hB3⟩
@@ -119,8 +129,6 @@ public theorem frameDefectAndFourCurrentZeroFreeRigidity :
       heqV heqU heqY heqA hvirS hvirI
     exact theorem12_hyperbolic_curvature_cosmo_weight hμ hΛ hO hp hU3 hV3 ha2 hY2 hUne hVne
       heqV heqU heqY heqA hvirS hvirI
-  · intro μ p hμ hs1 hs2
-    exact theorem17_trig_hyperbolic_supersolution hμ hs1 hs2
   · intro μ Λ U V a Y lam hS
     dsimp only
     refine ⟨smoothTwoHorizon_gaussBonnet_weyl_integral_and_nonvanishing hS,
@@ -129,11 +137,13 @@ public theorem frameDefectAndFourCurrentZeroFreeRigidity :
       fun hCone => smoothTwoHorizon_reE_or_negativeBarrier_petrovTypeD hS hCone,
       fun lam₁ lam₂ μc νc hlam₁ hlam₂ hCoerc =>
         smoothTwoHorizon_fourCurrent_petrovTypeD hlam₁ hlam₂ hS hCoerc⟩
+  · intro Λ hΛ
+    exact staticNariai_smoothTwoHorizon_witness hΛ
 
-/-- Proof of `Claim.areaMetricAndSlowRotationUniqueness`. -/
-public theorem areaMetricAndSlowRotationUniqueness :
-    Claim.areaMetricAndSlowRotationUniqueness := by
-  refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_⟩
+/-- Proof of `Claim.areaMetricCurvatureAndConditionalSlowRotationRigidity`. -/
+public theorem areaMetricCurvatureAndConditionalSlowRotationRigidity :
+    Claim.areaMetricCurvatureAndConditionalSlowRotationRigidity := by
+  refine ⟨?_, ⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
   · intro μ Λ U V a Y Ωopen p hμ hO hp hU2 hV2 hUV heqV heqU heqA hvirS hvirI
     exact (bakry_emery_four_ricci_identities_and_lower_bound (Λ := Λ) (a := a) (Y := Y)
       hμ hO hp hU2 hV2 hUV).2.2.2 heqV heqU heqA hvirS hvirI
@@ -148,57 +158,23 @@ public theorem areaMetricAndSlowRotationUniqueness :
       linarith
   · intro μ Λ a₁ b₁ a₂ b₂ B w q a jSq hΛ h₁ h₂ hB hqc hq2 hw1 hwp hjnn hBnd hPDE
     exact area_metric_r7_quotient_max_principle μ Λ hΛ h₁ h₂ hB hqc hq2 hw1 hwp hjnn hBnd hPDE
+  · intro μ Λ S U V a Y p hO hp hU2 hV2 ha2 hUp hVp heqV heqU heqA
+    rcases areaSquaredConformalMetric_gaussianCurvature_and_factor_of_two_diameter
+      hO hp hU2 hV2 ha2 hUp hVp heqV heqU heqA with ⟨hK, hLow, hDiam⟩
+    exact ⟨hK, fun θ ρ_max => hLow, fun dist_h B R₀ => hDiam dist_h B R₀⟩
   · intro ω₀ ℓ σ σ' σ'' hω hℓ hωℓ h0 h'0 h1 h2 hc hODE
     exact duhamel_geodesic_variation_of_constants hω hℓ hωℓ h0 h'0 h1 h2 hc hODE
-  · intro μ Λ Ab Ac J θ u a₁ b₁ a₂ b₂ ρ lam a E Np Nm L Sz jz beta A C T₁ T₂ Mp Mm
-      hμ hΛ hAb hAc hJ hθ_nn h4θ hu_nn hu_le
-      x Nstar n2 hF0 hF1 hρ hlam hT1 hT2 hρ_pos hdbar_rho hbeta hA hC hEqI hEqII hBounds hFlux
-      hEre hEim hAc_c hCc_c hLc_c hMp hMm hL3 hL4 hB1z hB1zb hEx
-    have hscale := theorem16b_slow_rotation_threshold_scaling hΛ hAb hAc hJ
-    have hθ_le : θ ≤ 1 / 100 := by
-      have : 4 * θ * Λ ≤ 4 * (1 / 100) * Λ := h4θ.trans hscale.2
-      nlinarith
-    have h16a := theorem16a_gap_closure_and_coercivity hΛ hθ_nn hθ_le hu_nn hu_le
-    refine ⟨h16a.2.2.2.1, ?_⟩
-    have hΩ_c1 :
-        ContDiffOn ℝ 1 (fun q : OrbitPlane => ((0 : ℂ)).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ∧
-        ContDiffOn ℝ 1 (fun q : OrbitPlane => ((0 : ℂ)).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) :=
-      ⟨contDiffOn_const, contDiffOn_const⟩
-    have hCoerc : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
-        0 < frameDefectHermitianK11
-              (Complex.normSq (L p) + (Λ / 3) * Real.exp (2 * a p)) (Sz p) (jz p) 0 ∧
-        0 < frameDefectHermitianK22
-              (Complex.normSq (L p) + (Λ / 3) * Real.exp (2 * a p)) (Sz p) (jz p) 0 ∧
-        Complex.normSq
-            (frameDefectHermitianK12 (L p) (Sz p) (jz p) 0
-              (dbarConformal μ (fun _ => (0 : ℂ)) p)) <
-          frameDefectHermitianK11
-              (Complex.normSq (L p) + (Λ / 3) * Real.exp (2 * a p)) (Sz p) (jz p) 0 *
-            frameDefectHermitianK22
-              (Complex.normSq (L p) + (Λ / 3) * Real.exp (2 * a p)) (Sz p) (jz p) 0 := by
-      intro p hp
-      have hdbar0 : dbarConformal μ (fun _ : OrbitPlane => (0 : ℂ)) p = 0 := by
-        unfold dbarConformal
-        have hx0 : dxConformal (fun _ : OrbitPlane => ((0 : ℂ)).re) p = 0 := directional_const _
-        have hy0 : dyConformal (fun _ : OrbitPlane => ((0 : ℂ)).re) p = 0 := directional_const _
-        have hxi : dxConformal (fun _ : OrbitPlane => ((0 : ℂ)).im) p = 0 := directional_const _
-        have hyi : dyConformal (fun _ : OrbitPlane => ((0 : ℂ)).im) p = 0 := directional_const _
-        rw [hx0, hy0, hxi, hyi]; simp
-      rw [hdbar0]
-      exact h16a.2.2.2.2.2.2.2 (Real.exp (2 * a p)) (L p) (Sz p) (jz p) (Real.exp_pos _)
-        (hBounds p hp).1 (hBounds p hp).2
-    exact frame_defect_vanishing_and_typeD_of_omega_coercive (Ω := fun _ => (0 : ℂ)) hμ
-      hF0 hF1 hρ hlam hT1 hT2 hΩ_c1 hρ_pos hdbar_rho hbeta hA hC hEqI hEqII hCoerc hFlux
-      hEre hEim hAc_c hCc_c hLc_c hMp hMm hL3 hL4 hB1z hB1zb hEx
-  · intro μ Λ Ab Ac J u U V a Y lam hS hAb hAc hJ hu_nn hu_le hjz_bd hReE_fl
-    exact smoothTwoHorizon_slowRotation_petrovTypeD hS hAb hAc hJ hu_nn hu_le hjz_bd hReE_fl
-  · intro Λ c₁ C₃ hΛ hc₁ hC₃
-    exact all_spin_universal_komar_angular_momentum_bound hΛ hc₁ hC₃
+  · intro μ Λ Y_axis1 Y_axis2 u U V a Y lam hS
+    dsimp only
+    intro _hAxisSlope _hY_traces hJ hu_nn hu_le hjz_bd hReE_fl
+    rcases smoothTwoHorizon_horizonAreas_pos hS with ⟨hAb, hAc⟩
+    exact ⟨hAb, hAc,
+      smoothTwoHorizon_slowRotation_petrovTypeD hS hAb hAc hJ hu_nn hu_le hjz_bd hReE_fl⟩
 
-/-- Proof of `Claim.allSpinPetrovTypeDRigidity`. -/
-public theorem allSpinPetrovTypeDRigidity :
-    Claim.allSpinPetrovTypeDRigidity := by
-  refine ⟨⟨?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩⟩
+/-- Proof of `Claim.chiralDiracAndMagicSquarePetrovTypeDCriteria`. -/
+public theorem chiralDiracAndMagicSquarePetrovTypeDCriteria :
+    Claim.chiralDiracAndMagicSquarePetrovTypeDCriteria := by
+  refine ⟨⟨?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_, ⟨?_, ?_⟩⟩
   · intro μ a₁ b₁ a₂ b₂ normSqV Qr Qi a W tau h₁ h₂ hCont hNonneg hBnd hC2 hS8
     exact half_plane_gradient_free_typeD_uniqueness μ h₁ h₂ hCont hNonneg hBnd hC2 hS8
   · intro μ a₁ b₁ a₂ b₂ δv a W h₁ h₂ hCont hδv hW_pos hDir hPDE
@@ -231,8 +207,6 @@ public theorem allSpinPetrovTypeDRigidity :
       hGauss hBianchi hNxA hNyA hNxE hNyE hTD
     exact (upsilon_const_on_rect_of_typeD hμ h₁ h₂ hO hSub ha hlogE
       hGauss hBianchi hNxA hNyA hNxE hNyE hTD).2
-  · intro dbarRp dbarRm dbarUp jz Qc Vz Vb hPlus hMinus hTD
-    exact golden_master_chiral_sum_holomorphic_of_typeD dbarRp dbarRm dbarUp jz Qc Vz Vb hPlus hMinus hTD
   · intro a₂ b₂ k₀ β Q K₂ hab hk₀ hQ_c hQ_d hQ'_d hK_d hODE hQa hQb hQpos hSlopes
     exact cmetric_acceleration_eq_zero_of_equal_axis_slopes hab hk₀ hQ_c hQ_d hQ'_d hK_d hODE
       hQa hQb hQpos hSlopes

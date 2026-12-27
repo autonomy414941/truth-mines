@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.Einstein
+public import TruthMines.Core.Geometry.Lorentzian.EinsteinMatter.EinsteinTensor
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.MazurDeSitter
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.ProlateRegularity
