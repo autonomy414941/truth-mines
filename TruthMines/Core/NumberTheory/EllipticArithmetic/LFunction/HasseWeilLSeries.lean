@@ -14,6 +14,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Below
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEulerCoefficients
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.HasseBound
+import TruthMines.Core.Algebra.Polynomial.ConjugateQuadraticRoots
 
 /-!
 # Number-Field Hasse–Weil `L`-Series: Hasse Coefficient Bounds, `{3 / 2 < s.re}` Analyticity, Convergent Euler Product, and Non-Vanishing
@@ -243,32 +244,11 @@ theorem abs_localPowerSeries_coeff_le
       have hx2 : PowerSeries.coeff (m + 2) (f * PowerSeries.X ^ 2) = f.coeff m := by simp
       rw [hx1, hx2] at hcm
       linarith
-    let x₀ : ℝ := (a : ℝ) / 2
-    let y₀ : ℝ := Real.sqrt (4 * (q : ℝ) - (a : ℝ) ^ 2) / 2
-    let α : ℂ := (x₀ : ℂ) + (y₀ : ℂ) * Complex.I
-    let β : ℂ := (x₀ : ℂ) - (y₀ : ℂ) * Complex.I
-    have hα_add_β : α + β = (a : ℂ) := by
-      dsimp [α, β, x₀]; push_cast; ring
-    have hxy_sq : x₀ ^ 2 + y₀ ^ 2 = (q : ℝ) := by
-      dsimp [x₀, y₀]
-      have hdisc_nonneg : 0 ≤ 4 * (q : ℝ) - (a : ℝ) ^ 2 := sub_nonneg.mpr hhasse_real
-      have hsq : Real.sqrt (4 * (q : ℝ) - (a : ℝ) ^ 2) ^ 2 = 4 * (q : ℝ) - (a : ℝ) ^ 2 :=
-        Real.sq_sqrt hdisc_nonneg
-      linarith
-    have hα_mul_β : α * β = (q : ℂ) := by
-      calc α * β = ((x₀ : ℂ) ^ 2 - (y₀ : ℂ) ^ 2 * Complex.I ^ 2) := by dsimp [α, β]; ring
-        _ = ((x₀ ^ 2 + y₀ ^ 2 : ℝ) : ℂ) := by rw [Complex.I_sq]; push_cast; ring
-        _ = (q : ℂ) := by rw [hxy_sq]; norm_cast
-    have hβ_conj : β = starRingEnd ℂ α := by
-      dsimp [α, β]; simp [sub_eq_add_neg]
-    have hnorm_α : ‖α‖ = Real.sqrt (q : ℝ) := by
-      have hmul_c : (‖α‖ : ℂ) ^ 2 = (q : ℂ) := by
-        rw [← Complex.mul_conj' α, ← hβ_conj, hα_mul_β]
-      have hsq_r : ‖α‖ ^ 2 = (q : ℝ) :=
-        Complex.ofReal_injective (by simpa using hmul_c)
-      rw [← hsq_r, Real.sqrt_sq (norm_nonneg α)]
-    have hnorm_β : ‖β‖ = Real.sqrt (q : ℝ) := by
-      rw [hβ_conj, Complex.norm_conj, hnorm_α]
+    obtain ⟨α,β,hs,hp,hβ_conj,hnorm_α,hnorm_β⟩ :=
+      TruthMines.Core.Algebra.Polynomial.exists_conjugate_quadratic_roots
+        (a : ℝ) (q : ℝ) hhasse_real
+    have hα_add_β : α+β=(a : ℂ) := by exact_mod_cast hs
+    have hα_mul_β : α*β=(q : ℂ) := by exact_mod_cast hp
     let S : ℕ → ℂ := fun m ↦ ∑ j ∈ Finset.range (m + 1), α ^ j * β ^ (m - j)
     have hS_zero : S 0 = 1 := by simp [S]
     have hS_one : S 1 = (a : ℂ) := by
