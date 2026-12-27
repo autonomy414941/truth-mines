@@ -1,27 +1,22 @@
 module
 
-public import TruthMines.Results.CompactPastVacuumCauchyHorizon.ODEInterface
-public import TruthMines.Core.Verification.IntervalBnB
-import TruthMines.VacuumTrappedSurfaces.SeedCert
+public import TruthMines.Results.CompactPastVacuumCauchyHorizon.ExteriorBounceCertificate
 import Mathlib.Analysis.ODE.PicardLindelof
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Data.Rat.Floor
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Data.Nat.Sqrt
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
 # Controlled polynomial vacuum exterior
 
-Use a rescaled radial variable `τ` with `dξ/dτ = r > 0`, so no division
-by the radial velocity is needed at the minimal sphere. The construction
-will use the resulting polynomial five-state system up to the outward
-region and one fixed areal chart on the asymptotically flat end.
+Construct the smooth entrance and asymptotic controls in one radial
+coordinate and use the exact polynomial field and interval proof
+in the internal entrance certificate.
 -/
 
 @[expose] public noncomputable section
@@ -35,945 +30,6 @@ open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.Results.CompactPastVacuumCauchyHorizon
 
 namespace ExteriorODE
-
-/-- Proper-distance radius derivative in rescaled time. -/
-def radiusRate (r p : ℝ) : ℝ := r*p
-
-/-- Acceleration of the proper-distance radius. -/
-def velocityRate (r p v P T ρ : ℝ) : ℝ :=
-  (1-p^2+r^2*v^2*P*(P*(T^2-ρ^2)-T^2))/2
-
-def amplitudeRate (p v T ρ : ℝ) : ℝ :=
-  (3*T-p*(2*T^2-2*ρ^2+3/2))*v
-
-def piRate (p P T ρ : ℝ) : ℝ :=
-  ((4*T^2-4*ρ^2)*p-3*T)*P-2*T^2*p+2*T
-
-def torsionRate (p T ρ : ℝ) : ℝ :=
-  2*p*T^3-T^2-(2*ρ^2+3/2)*p*T-2*ρ^2+4*ρ-1/2
-
-/-- The square-root-free polynomial field in a single radial variable.
-The last argument is a freely chosen smooth control, not extra geometric data. -/
-def field (ρ : ℝ) (s : Fin 5 → ℝ) : Fin 5 → ℝ :=
-  ![radiusRate (s 0) (s 1),
-    velocityRate (s 0) (s 1) (s 2) (s 3) (s 4) ρ,
-    amplitudeRate (s 1) (s 2) (s 4) ρ,
-    piRate (s 1) (s 3) (s 4) ρ,
-    torsionRate (s 1) (s 4) ρ]
-
-/-- The interior Kasner state satisfies the same ODE exactly; the
-radius merely contracts exponentially in the rescaled coordinate. -/
-theorem kasner_field (r : ℝ) :
-    field (1/2) ![r,-1,3,4/3,-1] = ![-r,0,0,0,0] := by
-  funext i
-  fin_cases i <;> simp [field,radiusRate,velocityRate,amplitudeRate,piRate,torsionRate] <;> ring
-
-/-- Radial eigen-component of the second form is (A₀+A₂ θ²). -/
-def radial₀ (v P T ρ : ℝ) : ℝ :=
-  v*((T^2-ρ^2-1/4)*P+1/4-ρ^2)
-
-def radial₂ (v T ρ : ℝ) : ℝ := v*(-T^2+ρ^2-1/4)
-
-/-- Angular second form `(E₀+E₂ θ²) γ - S₂ dθ ⊗ dθ` in a
-unit-sphere frame; the mixed covector is `-v T θ dθ`. -/
-def angular₀ (v P ρ : ℝ) : ℝ := v*(P-1+2*ρ)/2
-
-def angular₂ (v ρ : ℝ) : ℝ := v*(1-2*ρ)/2
-
-def angularRank (v ρ : ℝ) : ℝ := 2*v*ρ
-
-/-- The scalar Hamiltonian difference is angularly constant. The
-norm of (dθ) on the unit sphere has square (1-θ²); the two-dimensional
-angular tensor contributes (2h²-2h S₂ (1-θ²)+S₂² (1-θ²)^2). -/
-theorem hamiltonian_algebra (v P T ρ θ : ℝ) :
-    let k := radial₀ v P T ρ + radial₂ v T ρ * θ^2
-    let h := angular₀ v P ρ + angular₂ v ρ * θ^2
-    let S := angularRank v ρ
-    k^2 + 2*(v*T*θ)^2*(1-θ^2) + 2*h^2 - 2*h*S*(1-θ^2) +
-      S^2*(1-θ^2)^2 - (k+2*h-S*(1-θ^2))^2 =
-        -2*v^2*P*(P*(T^2-ρ^2)-T^2) := by
-  dsimp [radial₀,radial₂,angular₀,angular₂,angularRank]
-  ring
-
-/-- The same expression is precisely the warped metric scalar numerator,
-including at a zero of the radial velocity. -/
-theorem scalar_numerator (r p v P T ρ : ℝ) :
-    2*(1-p^2-2*velocityRate r p v P T ρ) =
-      r^2*(-2*v^2*P*(P*(T^2-ρ^2)-T^2)) := by
-  unfold velocityRate
-  ring
-
-/-- The degree-zero radial momentum equation, in rescaled radial time. -/
-theorem momentum_radial₀ (p v P T ρ : ℝ) :
-    -(amplitudeRate p v T ρ * (P-1) + v*piRate p P T ρ) +
-      p*(2*radial₀ v P T ρ-v*(P-1))-v*T = 0 := by
-  unfold amplitudeRate piRate radial₀
-  ring
-
-/-- The degree-two radial momentum equation. -/
-theorem momentum_radial₂ (p v T ρ : ℝ) :
-    -amplitudeRate p v T ρ + p*(2*radial₂ v T ρ-v)+3*v*T = 0 := by
-  unfold amplitudeRate radial₂
-  ring
-
-/-- The angular momentum equation. -/
-theorem momentum_angular (p v T ρ : ℝ) :
-    -(amplitudeRate p v T ρ*T+v*torsionRate p T ρ)-3*p*v*T+
-      v*(2*T^2-2*ρ^2+4*ρ-1/2)=0 := by
-  unfold amplitudeRate torsionRate
-  ring
-
-/-! The finite entrance bounce is checked with the existing exact
-rational interval arithmetic. Every product or reciprocal is then rounded
-outward to a decimal grid; this avoids unbounded rational denominators. -/
-
-namespace BounceInterval
-
-open TruthMines.IntervalBnB
-
-
-open TruthMines.VacuumTrappedSurfaces (edivLo edivHi edivLo_le_div div_le_edivHi)
-
-/-- Fixed-grid endpoints. The integer program is deliberately separate
-from real interval semantics, so the kernel need not normalize growing
-rational denominators during the finite enclosure check. -/
-private structure Ivl where
-  l : ℤ
-  h : ℤ
-  deriving DecidableEq
-
-private def mesh : ℤ := 1000000000
-private def D : ℚ := 1000000000
-private def Ivl.lo (I : Ivl) : ℚ := (I.l:ℚ)/D
-private def Ivl.hi (I : Ivl) : ℚ := (I.h:ℚ)/D
-private def Ivl.realInterval (I : Ivl) : Interval := ⟨I.lo,I.hi⟩
-private abbrev Ivl.Contains (I : Ivl) (x : ℝ) : Prop := I.realInterval.Contains x
-
-private theorem mesh_pos : (0:ℤ)<mesh := by decide
-private theorem D_pos : (0:ℚ)<D := by norm_num [D]
-private theorem DR_pos : (0:ℝ)<(D:ℝ) := by exact_mod_cast D_pos
-private theorem cast_mesh : (mesh:ℝ)=(D:ℝ) := by norm_num [mesh,D]
-
-private theorem lo_real (I : Ivl) : (I.lo:ℝ)=(I.l:ℝ)/(mesh:ℝ) := by
-  unfold Ivl.lo
-  push_cast
-  rw [cast_mesh]
-private theorem hi_real (I : Ivl) : (I.hi:ℝ)=(I.h:ℝ)/(mesh:ℝ) := by
-  unfold Ivl.hi
-  push_cast
-  rw [cast_mesh]
-
-private def point (x : ℚ) : Ivl := ⟨⌊x*D⌋,⌈x*D⌉⟩
-private def add (I J : Ivl) : Ivl := ⟨I.l+J.l,I.h+J.h⟩
-private def sub (I J : Ivl) : Ivl := ⟨I.l-J.h,I.h-J.l⟩
-private def mulLo (I J : Ivl) : ℤ :=
-  min (min (I.l*J.l) (I.l*J.h)) (min (I.h*J.l) (I.h*J.h))
-private def mulHi (I J : Ivl) : ℤ :=
-  max (max (I.l*J.l) (I.l*J.h)) (max (I.h*J.l) (I.h*J.h))
-private def mul (I J : Ivl) : Ivl :=
-  ⟨edivLo (mulLo I J) mesh,edivHi (mulHi I J) mesh⟩
-private def inv (I : Ivl) : Ivl :=
-  ⟨edivLo (mesh*mesh) I.h,edivHi (mesh*mesh) I.l⟩
-private def div (I J : Ivl) : Ivl := mul I (inv J)
-private def sqRoot (I : Ivl) : Ivl :=
-  ⟨(Nat.sqrt (Int.toNat (I.l*mesh)):ℤ),((Nat.sqrt (Int.toNat (I.h*mesh))+1:ℕ):ℤ)⟩
-
-private theorem point_contains (x : ℚ) : (point x).Contains (x : ℝ) := by
-  have hl : (⌊x*D⌋:ℚ)/D≤x := (div_le_iff₀ D_pos).2 (Int.floor_le _)
-  have hu : x≤(⌈x*D⌉:ℚ)/D := (le_div_iff₀ D_pos).2 (Int.le_ceil _)
-  exact ⟨by exact_mod_cast hl,by exact_mod_cast hu⟩
-
-private theorem add_contains {I J : Ivl} {x y : ℝ} (hx : I.Contains x) (hy : J.Contains y) :
-    (add I J).Contains (x+y) := by
-  have h := Interval.contains_add hx hy
-  change ((I.lo+J.lo:ℚ):ℝ)≤x+y ∧ x+y≤((I.hi+J.hi:ℚ):ℝ) at h
-  change ((add I J).lo:ℝ)≤x+y ∧ x+y≤((add I J).hi:ℝ)
-  simp only [Ivl.lo,Ivl.hi,add] at h ⊢
-  push_cast at h ⊢
-  constructor
-  · convert h.1 using 1
-    ring
-  · convert h.2 using 1
-    ring
-
-private theorem sub_contains {I J : Ivl} {x y : ℝ} (hx : I.Contains x) (hy : J.Contains y) :
-    (sub I J).Contains (x-y) := by
-  have h := Interval.contains_sub hx hy
-  change ((I.lo-J.hi:ℚ):ℝ)≤x-y ∧ x-y≤((I.hi-J.lo:ℚ):ℝ) at h
-  change ((sub I J).lo:ℝ)≤x-y ∧ x-y≤((sub I J).hi:ℝ)
-  simp only [Ivl.lo,Ivl.hi,sub] at h ⊢
-  push_cast at h ⊢
-  constructor
-  · convert h.1 using 1
-    ring
-  · convert h.2 using 1
-    ring
-
-private theorem mul_contains {I J : Ivl} {x y : ℝ} (hx : I.Contains x) (hy : J.Contains y) :
-    (mul I J).Contains (x*y) := by
-  have h := Interval.contains_mul hx hy
-  have hm : (0:ℝ)<(mesh:ℝ) := by exact_mod_cast mesh_pos
-  have hl : ((edivLo (mulLo I J) mesh):ℝ)/(mesh:ℝ)≤
-      ((mulLo I J):ℝ)/((mesh:ℝ)^2) := by
-    convert div_le_div_of_nonneg_right (edivLo_le_div _ _ mesh_pos) hm.le using 1
-    ring
-  have hu : ((mulHi I J):ℝ)/((mesh:ℝ)^2)≤
-      ((edivHi (mulHi I J) mesh):ℝ)/(mesh:ℝ) := by
-    convert div_le_div_of_nonneg_right (div_le_edivHi _ _ mesh_pos) hm.le using 1
-    ring
-  change ((mul I J).lo:ℝ)≤x*y ∧ x*y≤((mul I J).hi:ℝ)
-  rw [lo_real,hi_real]
-  change ((edivLo (mulLo I J) mesh):ℝ)/(mesh:ℝ)≤x*y ∧
-    x*y≤((edivHi (mulHi I J) mesh):ℝ)/(mesh:ℝ)
-  refine ⟨hl.trans ?_,(?_).trans hu⟩
-  · have h' := h.1
-    change ((min (min (I.lo*J.lo) (I.lo*J.hi)) (min (I.hi*J.lo) (I.hi*J.hi)):ℚ):ℝ)≤x*y at h'
-    push_cast at h'
-    simp only [lo_real,hi_real] at h'
-    have hdiv (u v : ℝ) : u/(mesh:ℝ)*(v/(mesh:ℝ))=u*v/(mesh:ℝ)^2 := by ring
-    simp_rw [hdiv] at h'
-    unfold mulLo
-    push_cast
-    simp only [min_div_div_right (show 0≤(mesh:ℝ)^2 by positivity)] at h'
-    exact h'
-  · have h' := h.2
-    change x*y≤((max (max (I.lo*J.lo) (I.lo*J.hi)) (max (I.hi*J.lo) (I.hi*J.hi)):ℚ):ℝ) at h'
-    push_cast at h'
-    rw [lo_real,lo_real,hi_real,hi_real] at h'
-    have hdiv (u v : ℝ) : u/(mesh:ℝ)*(v/(mesh:ℝ))=u*v/(mesh:ℝ)^2 := by ring
-    simp_rw [hdiv] at h'
-    unfold mulHi
-    push_cast
-    simp only [max_div_div_right (show 0≤(mesh:ℝ)^2 by positivity)] at h'
-    exact h'
-
-private theorem inv_contains {I : Ivl} {x : ℝ} (hp : 0<I.lo) (hx : I.Contains x) :
-    (inv I).Contains x⁻¹ := by
-  have hI : 0<(I.lo:ℝ) := by exact_mod_cast hp
-  have hIh : 0<(I.hi:ℝ) := hI.trans_le (hx.1.trans hx.2)
-  have hml : 0<I.l := by
-    rw [lo_real] at hI
-    have hm : (0:ℝ)<(mesh:ℝ) := by exact_mod_cast mesh_pos
-    exact_mod_cast (pos_of_div_pos_left hI hm.le)
-  have hmh : 0<I.h := by
-    rw [hi_real] at hIh
-    have hm : (0:ℝ)<(mesh:ℝ) := by exact_mod_cast mesh_pos
-    exact_mod_cast (pos_of_div_pos_left hIh hm.le)
-  have hm : (0:ℝ)<(mesh:ℝ) := by exact_mod_cast mesh_pos
-  have h := Interval.contains_inv hx
-    (show I.realInterval.inv?=some ⟨I.hi⁻¹,I.lo⁻¹⟩ by simp [Interval.inv?,Ivl.realInterval,hp])
-  have hl := div_le_div_of_nonneg_right (edivLo_le_div (mesh*mesh) I.h hmh) hm.le
-  have hu := div_le_div_of_nonneg_right (div_le_edivHi (mesh*mesh) I.l hml) hm.le
-  push_cast at hl hu
-  have he : ∀ v:ℝ,v≠0 → (((mesh:ℝ)*(mesh:ℝ))/v)/(mesh:ℝ)= (v/(mesh:ℝ))⁻¹ := by
-    intro v hv
-    field_simp [hm.ne',hv]
-  change ((inv I).lo:ℝ)≤x⁻¹ ∧ x⁻¹≤((inv I).hi:ℝ)
-  rw [lo_real,hi_real]
-  change ((edivLo (mesh*mesh) I.h):ℝ)/(mesh:ℝ)≤x⁻¹ ∧
-    x⁻¹≤((edivHi (mesh*mesh) I.l):ℝ)/(mesh:ℝ)
-  rw [he _ (by exact_mod_cast hmh.ne')] at hl
-  rw [he _ (by exact_mod_cast hml.ne')] at hu
-  have h₁ := h.1
-  have h₂ := h.2
-  change ((I.hi⁻¹:ℚ):ℝ)≤x⁻¹ at h₁
-  change x⁻¹≤((I.lo⁻¹:ℚ):ℝ) at h₂
-  push_cast at h₁ h₂
-  rw [hi_real] at h₁
-  rw [lo_real] at h₂
-  exact ⟨hl.trans h₁,h₂.trans hu⟩
-
-private theorem div_contains {I J : Ivl} {x y : ℝ} (hp : 0<J.lo)
-    (hx : I.Contains x) (hy : J.Contains y) : (div I J).Contains (x/y) := by
-  simpa only [div,div_eq_mul_inv] using mul_contains hx (inv_contains hp hy)
-
-private theorem root_contains {I : Ivl} {x : ℝ} (hlo : 0≤I.lo) (hx : I.Contains x) :
-    (sqRoot I).Contains (Real.sqrt x) := by
-  have hm : (0:ℝ)<(mesh:ℝ) := by exact_mod_cast mesh_pos
-  have hI : 0≤(I.lo:ℝ) := by exact_mod_cast hlo
-  have hx0 : 0≤x := hI.trans hx.1
-  have hIh : 0≤(I.hi:ℝ) := hx0.trans hx.2
-  have hl0 : 0≤I.l := by
-    rw [lo_real] at hI
-    exact_mod_cast ((div_nonneg_iff_of_pos hm).1 hI)
-  have hu0 : 0≤I.h := by
-    rw [hi_real] at hIh
-    exact_mod_cast ((div_nonneg_iff_of_pos hm).1 hIh)
-  let l := Int.toNat (I.l*mesh)
-  let u := Int.toNat (I.h*mesh)
-  have hlr : (l:ℝ)=(I.l:ℝ)*(mesh:ℝ) := by
-    dsimp [l]
-    rw [← Int.cast_natCast,Int.toNat_of_nonneg (mul_nonneg hl0 mesh_pos.le)]
-    push_cast; rfl
-  have hur : (u:ℝ)=(I.h:ℝ)*(mesh:ℝ) := by
-    dsimp [u]
-    rw [← Int.cast_natCast,Int.toNat_of_nonneg (mul_nonneg hu0 mesh_pos.le)]
-    push_cast; rfl
-  have hls : (Nat.sqrt l:ℝ)^2≤(l:ℝ) := by exact_mod_cast Nat.sqrt_le' l
-  have hus : (u:ℝ)<((Nat.sqrt u:ℝ)+1)^2 := by exact_mod_cast Nat.lt_succ_sqrt' u
-  have hx₁ := hx.1
-  have hx₂ := hx.2
-  rw [lo_real] at hx₁
-  rw [hi_real] at hx₂
-  have hxx := Real.sq_sqrt hx0
-  have h1 : (Nat.sqrt l:ℝ)^2≤(Real.sqrt x*(mesh:ℝ))^2 := by
-    rw [mul_pow,hxx]
-    rw [hlr] at hls
-    have hq := (div_le_iff₀ hm).1 hx₁
-    nlinarith [mul_le_mul_of_nonneg_right hq hm.le]
-  have h2 : (Real.sqrt x*(mesh:ℝ))^2≤((Nat.sqrt u:ℝ)+1)^2 := by
-    rw [mul_pow,hxx]
-    rw [hur] at hus
-    have hq := (le_div_iff₀ hm).1 hx₂
-    nlinarith [mul_le_mul_of_nonneg_right hq hm.le]
-  change ((sqRoot I).lo:ℝ)≤Real.sqrt x ∧ Real.sqrt x≤((sqRoot I).hi:ℝ)
-  rw [lo_real,hi_real]
-  simp only [sqRoot,Int.cast_natCast,Nat.cast_add,Nat.cast_one]
-  exact ⟨(div_le_iff₀ hm).2 (by nlinarith [Real.sqrt_nonneg x, mul_nonneg (Real.sqrt_nonneg x) hm.le]),
-    (le_div_iff₀ hm).2 (by nlinarith [Real.sqrt_nonneg x, mul_nonneg (Real.sqrt_nonneg x) hm.le])⟩
-
-end BounceInterval
-
-namespace BounceInterval
-
-private structure Box3 where
-  x : Ivl
-  P : Ivl
-  z : Ivl
-  deriving DecidableEq
-
-private def gridInterval (lo hi : ℤ) : Ivl := ⟨lo,hi⟩
-
-private def gridBox (xl xh Pl Ph zl zh : ℤ) : Box3 :=
-  ⟨gridInterval xl xh,gridInterval Pl Ph,gridInterval zl zh⟩
-
-private def init : Box3 := gridBox 1000000000 1000000000 1333333333 1333333334 1000000000 1000000000
-
-private def stepWidth : ℚ := 1/2000
-
-private def widen (I : Ivl) (M : ℤ) : Ivl :=
-  ⟨I.l-500000*M,I.h+500000*M⟩
-
-private def enlarged (B : Box3) : Box3 := ⟨widen B.x 4,widen B.P 8,widen B.z 5⟩
-
-private def velocityBox (j : ℕ) : Ivl :=
-  gridInterval (max (-1000000000) (-1000000000+4000000*((j:ℤ)-1)))
-    (min 1000000000 (-1000000000+4000000*((j:ℤ)+1)))
-
-private def accelerationBox (j : ℕ) : Ivl :=
-  if j=0 ∨ j=500 then gridInterval 0 8000000000 else point 8
-
-local infixl:65 " ⊞ " => add
-local infixl:65 " ⊟ " => sub
-local infixl:70 " ⊠ " => mul
-local infixl:70 " ⊡ " => div
-local notation "q" => point
-
-/-- In the prescribed radial-velocity portion, `p_dot` is known and the
-feedback eliminates the radicand from the Hamiltonian equation. -/
-private def enclosure (j : ℕ) (B : Box3) : Ivl × Box3 :=
-  let U := enlarged B
-  let p := velocityBox j
-  let pd := accelerationBox j
-  let x := U.x
-  let P := U.P
-  let z := U.z
-  let K := q 2 ⊠ pd ⊞ p ⊠ p ⊟ q 1
-  let d := K ⊡ (q 576 ⊠ z)
-  let rad := x ⊠ x ⊠ (q 1 ⊟ q 1 ⊡ P) ⊟ d
-  let R := sqRoot rad
-  let X2 := x ⊠ x
-  let fx := p ⊠ x ⊠ (q 2 ⊠ X2 ⊡ P ⊞ q 2 ⊠ d ⊟ q (3/2)) ⊞ q 3 ⊠ X2
-    ⊟ q 2 ⊠ X2 ⊡ P ⊟ q 2 ⊠ d ⊟ q 4 ⊠ R ⊞ q (1/2)
-  let fP := q 2 ⊠ p ⊠ X2 ⊞ q 4 ⊠ p ⊠ d ⊠ P ⊞ x ⊠ (q 3 ⊠ P ⊟ q 2)
-  let fz := q 4 ⊠ p ⊠ K ⊡ q 576 ⊟ p ⊠ z ⊟ q 4 ⊠ x ⊠ z ⊡ P
-  (rad,⟨fx,fP,fz⟩)
-
-private def boxWithin (I : Ivl) (l h : ℤ) : Bool := decide (l≤I.l ∧ I.h≤h)
-
-private def strictBound (I : Ivl) (M : ℤ) : Bool :=
-  decide (-M<I.l ∧ I.h<M)
-
-private def validStep (j : ℕ) (B : Box3) : Bool :=
-  let U := enlarged B
-  let (rad,F) := enclosure j B
-  boxWithin U.x 800000000 1200000000 &&
-  boxWithin U.P 1300000000 2100000000 &&
-  boxWithin U.z 450000000 1100000000 &&
-  decide ((200000000:ℤ)≤rad.l) &&
-  strictBound F.x 4000000000 && strictBound F.P 8000000000 && strictBound F.z 5000000000
-
-private def advance (j : ℕ) (B : Box3) : Box3 :=
-  let F := (enclosure j B).2
-  ⟨B.x ⊞ q stepWidth ⊠ F.x,B.P ⊞ q stepWidth ⊠ F.P,B.z ⊞ q stepWidth ⊠ F.z⟩
-
-private def run : ℕ → ℕ → Box3 → Option Box3
-  | 0,_,B => some B
-  | n+1,j,B => if validStep j B then run n (j+1) (advance j B) else none
-
-private theorem run_append (n m j : ℕ) (B : Box3) :
-    run (n+m) j B = (run n j B).bind (run m (j+n)) := by
-  induction n generalizing j B with
-  | zero => simp [run]
-  | succ n ih =>
-    rw [show n+1+m=(n+m)+1 by omega,run,run]
-    split
-    · rw [ih]
-      congr 1
-      funext x
-      congr 1 <;> omega
-    · rfl
-
-private def checkpoint1 : Box3 := gridBox 999829231 1000187742 1332923596 1333163461 994639504 994842904
-private def checkpoint2 : Box3 := gridBox 999712403 1000328562 1332611510 1333026847 989258265 989615935
-private def checkpoint3 : Box3 := gridBox 999593347 1000477382 1332402302 1332997378 983857810 984373424
-private def checkpoint4 : Box3 := gridBox 999471895 1000634322 1332296695 1333075855 978439253 979116562
-private def checkpoint5 : Box3 := gridBox 999347853 1000799484 1332295422 1333263091 973003701 973846531
-private def checkpoint6 : Box3 := gridBox 999221013 1000972956 1332399229 1333559910 967552252 968564503
-private def checkpoint7 : Box3 := gridBox 999091149 1001154810 1332608875 1333967145 962085996 963271646
-private def checkpoint8 : Box3 := gridBox 998958014 1001345107 1332925131 1334485644 956606016 957969118
-private def checkpoint9 : Box3 := gridBox 998821348 1001543894 1333348779 1335116260 951113388 952658067
-private def checkpoint10 : Box3 := gridBox 998680872 1001751202 1333880614 1335859860 945609175 947339631
-private def checkpoint11 : Box3 := gridBox 998536289 1001967049 1334521444 1336717322 940094433 942014939
-private def checkpoint12 : Box3 := gridBox 998387285 1002191439 1335272090 1337689535 934570211 936685112
-private def checkpoint13 : Box3 := gridBox 998233531 1002424363 1336133386 1338777398 929037543 931351255
-private def checkpoint14 : Box3 := gridBox 998074680 1002665797 1337106178 1339981820 923497457 926014465
-private def checkpoint15 : Box3 := gridBox 997910368 1002915705 1338191327 1341303724 917950967 920675828
-private def checkpoint16 : Box3 := gridBox 997740218 1003174036 1339389707 1342744040 912399077 915336416
-private def checkpoint17 : Box3 := gridBox 997563837 1003440729 1340702204 1344303709 906842784 909997289
-private def checkpoint18 : Box3 := gridBox 997380814 1003715705 1342129722 1345983686 901283070 904659493
-private def checkpoint19 : Box3 := gridBox 997190723 1003998876 1343673172 1347784935 895720904 899324063
-private def checkpoint20 : Box3 := gridBox 996993125 1004290137 1345333483 1349708428 890157243 893992015
-private def checkpoint21 : Box3 := gridBox 996787566 1004589377 1347111599 1351755148 884593036 888664356
-private def checkpoint22 : Box3 := gridBox 996573576 1004896465 1349008476 1353926093 879029214 883342079
-private def checkpoint23 : Box3 := gridBox 996350670 1005211259 1351025084 1356222264 873466700 878026156
-private def checkpoint24 : Box3 := gridBox 996118350 1005533608 1353162405 1358644674 867906401 872717548
-private def checkpoint25 : Box3 := gridBox 995876104 1005863345 1355421439 1361194347 862349213 867417201
-private def checkpoint26 : Box3 := gridBox 995623406 1006200293 1357803196 1363872316 856796017 862126043
-private def checkpoint27 : Box3 := gridBox 995359715 1006544259 1360308703 1366679624 851247681 856844985
-private def checkpoint28 : Box3 := gridBox 995084478 1006895061 1362938998 1369617320 845705059 851574924
-private def checkpoint29 : Box3 := gridBox 994797126 1007252587 1365695135 1372686464 840168990 846316737
-private def checkpoint30 : Box3 := gridBox 994497077 1007616632 1368578180 1375888124 834640298 841071285
-private def checkpoint31 : Box3 := gridBox 994183734 1007986961 1371589214 1379223378 829119796 835839412
-private def checkpoint32 : Box3 := gridBox 993856487 1008363330 1374729328 1382693310 823608280 830621945
-private def checkpoint33 : Box3 := gridBox 993514713 1008745480 1377999631 1386299013 818106531 825419689
-private def checkpoint34 : Box3 := gridBox 993157777 1009133143 1381401241 1390041584 812615317 820233436
-private def checkpoint35 : Box3 := gridBox 992785031 1009526035 1384935293 1393922132 807135390 815063958
-private def checkpoint36 : Box3 := gridBox 992395811 1009923863 1388602933 1397941768 801667487 809912008
-private def checkpoint37 : Box3 := gridBox 991989444 1010326321 1392405319 1402101612 796212331 804778318
-private def checkpoint38 : Box3 := gridBox 991565242 1010733087 1396343623 1406402790 790770630 799663605
-private def checkpoint39 : Box3 := gridBox 991122505 1011143831 1400419027 1410846432 785343076 794568563
-private def checkpoint40 : Box3 := gridBox 990660521 1011558208 1404632730 1415433674 779930347 789493870
-private def checkpoint41 : Box3 := gridBox 990178563 1011975862 1408985937 1420165655 774533102 784440184
-private def checkpoint42 : Box3 := gridBox 989675892 1012396425 1413479868 1425043521 769151991 779408143
-private def checkpoint43 : Box3 := gridBox 989151756 1012819514 1418115753 1430068421 763787645 774398365
-private def checkpoint44 : Box3 := gridBox 988605393 1013244737 1422894835 1435241506 758440680 769411449
-private def checkpoint45 : Box3 := gridBox 988036025 1013671686 1427818365 1440563929 753111698 764447976
-private def checkpoint46 : Box3 := gridBox 987442863 1014099942 1432887606 1446036848 747801285 759508503
-private def checkpoint47 : Box3 := gridBox 986825103 1014529075 1438103827 1451661423 742510012 754593574
-private def checkpoint48 : Box3 := gridBox 986181931 1014958641 1443468311 1457438811 737238434 749703707
-private def checkpoint49 : Box3 := gridBox 985512517 1015388186 1448982348 1463370174 731987094 744839405
-private def checkpoint50 : Box3 := gridBox 984816023 1015817241 1454647237 1469456675 726756515 740001149
-private def checkpoint51 : Box3 := gridBox 984087854 1016246828 1460462456 1475704014 721546652 735189634
-private def checkpoint52 : Box3 := gridBox 983324233 1016681215 1466423554 1482116807 716357567 730406041
-private def checkpoint53 : Box3 := gridBox 982523710 1017120717 1472530943 1488696830 711189630 725650933
-private def checkpoint54 : Box3 := gridBox 981684795 1017565431 1478785306 1495445891 706043195 720924826
-private def checkpoint55 : Box3 := gridBox 980805956 1018015471 1485187300 1502365826 700918596 716228216
-private def checkpoint56 : Box3 := gridBox 979885615 1018470971 1491737553 1509458504 695816147 711561587
-private def checkpoint57 : Box3 := gridBox 978922153 1018932087 1498436662 1516725827 690736145 706925406
-private def checkpoint58 : Box3 := gridBox 977913904 1019399001 1505285191 1524169730 685678866 702320129
-private def checkpoint59 : Box3 := gridBox 976859156 1019871921 1512283670 1531792182 680644569 697746191
-private def checkpoint60 : Box3 := gridBox 975756149 1020351079 1519432588 1539595188 675633494 693204019
-private def checkpoint61 : Box3 := gridBox 974603075 1020836733 1526732399 1547580793 670645862 688694022
-private def checkpoint62 : Box3 := gridBox 973398078 1021329177 1534183509 1555751078 665681876 684216597
-private def checkpoint63 : Box3 := gridBox 972139249 1021828731 1541786285 1564108166 660741722 679772124
-private def checkpoint64 : Box3 := gridBox 970824627 1022335751 1549541041 1572654215 655825565 675360974
-private def checkpoint65 : Box3 := gridBox 969452200 1022850628 1557448045 1581391434 650933555 670983501
-private def checkpoint66 : Box3 := gridBox 968019899 1023373787 1565507509 1590322072 646065820 666640048
-private def checkpoint67 : Box3 := gridBox 966525601 1023905697 1573719590 1599448425 641222475 662330943
-private def checkpoint68 : Box3 := gridBox 964967126 1024446864 1582084386 1608772838 636403617 658056504
-private def checkpoint69 : Box3 := gridBox 963342237 1024997838 1590601930 1618297707 631609323 653817035
-private def checkpoint70 : Box3 := gridBox 961648635 1025559215 1599272192 1628025478 626839653 649612828
-private def checkpoint71 : Box3 := gridBox 959883964 1026131642 1608095074 1637958655 622094652 645444164
-private def checkpoint72 : Box3 := gridBox 958045804 1026715810 1617070401 1648099795 617374348 641311311
-private def checkpoint73 : Box3 := gridBox 956131671 1027312466 1626197926 1658451519 612678751 637214525
-private def checkpoint74 : Box3 := gridBox 954139016 1027922411 1635477320 1669016509 608007855 633154053
-private def checkpoint75 : Box3 := gridBox 952065229 1028546507 1644908175 1679797512 603361637 629130130
-private def checkpoint76 : Box3 := gridBox 949907627 1029185672 1654489987 1690797345 598740061 625142983
-private def checkpoint77 : Box3 := gridBox 947663460 1029840892 1664222169 1702018897 594143072 621192824
-private def checkpoint78 : Box3 := gridBox 945329910 1030513216 1674104036 1713465130 589570600 617279858
-private def checkpoint79 : Box3 := gridBox 942904086 1031203765 1684134802 1725139090 585022557 613404281
-private def checkpoint80 : Box3 := gridBox 940383024 1031913729 1694313578 1737043903 580498846 609566278
-private def checkpoint81 : Box3 := gridBox 937763685 1032644377 1704639367 1749182784 575999349 605766025
-private def checkpoint82 : Box3 := gridBox 935042954 1033397055 1715111060 1761559040 571523934 602003689
-private def checkpoint83 : Box3 := gridBox 932217643 1034173195 1725727428 1774176074 567072458 598279430
-private def checkpoint84 : Box3 := gridBox 929284478 1034974310 1736487125 1787037393 562644757 594593398
-private def checkpoint85 : Box3 := gridBox 926240110 1035802007 1747388674 1800146611 558240659 590945737
-private def checkpoint86 : Box3 := gridBox 923081109 1036657985 1758430469 1813507454 553859972 587336580
-private def checkpoint87 : Box3 := gridBox 919803958 1037544041 1769610769 1827123769 549502495 583766054
-private def checkpoint88 : Box3 := gridBox 916405058 1038462073 1780927687 1840999529 545168010 580234282
-private def checkpoint89 : Box3 := gridBox 912880722 1039414083 1792379194 1855138839 540856285 576741375
-private def checkpoint90 : Box3 := gridBox 909227176 1040402188 1803963110 1869545944 536567076 573287441
-private def checkpoint91 : Box3 := gridBox 905440557 1041428613 1815677095 1884225237 532300125 569872579
-private def checkpoint92 : Box3 := gridBox 901516911 1042495707 1827518653 1899181268 528055159 566496884
-private def checkpoint93 : Box3 := gridBox 897452190 1043605937 1839485115 1914418750 523831893 563160446
-private def checkpoint94 : Box3 := gridBox 893242254 1044761902 1851573646 1929942572 519630031 559863345
-private def checkpoint95 : Box3 := gridBox 888882868 1045966331 1863781230 1945757803 515449259 556605659
-private def checkpoint96 : Box3 := gridBox 884369700 1047222092 1876104671 1961869712 511289253 553387461
-private def checkpoint97 : Box3 := gridBox 879698317 1048532198 1888540586 1978283768 507149679 550208817
-private def checkpoint98 : Box3 := gridBox 874864190 1049899809 1901085396 1995005657 503030184 547069789
-private def checkpoint99 : Box3 := gridBox 869862685 1051328237 1913735331 2012041297 498930408 543970436
-private def checkpoint100 : Box3 := gridBox 864689066 1052820955 1926486412 2029396845 494849975 540910812
-private def checkpoint101 : Box3 := gridBox 863511185 1053178575 1928852625 2032901420 493981929 540303409
-private theorem check0 : run 5 0 init = some checkpoint1 := by decide +kernel
-private theorem check1 : run 5 5 checkpoint1 = some checkpoint2 := by decide +kernel
-private theorem check2 : run 5 10 checkpoint2 = some checkpoint3 := by decide +kernel
-private theorem check3 : run 5 15 checkpoint3 = some checkpoint4 := by decide +kernel
-private theorem check4 : run 5 20 checkpoint4 = some checkpoint5 := by decide +kernel
-private theorem check5 : run 5 25 checkpoint5 = some checkpoint6 := by decide +kernel
-private theorem check6 : run 5 30 checkpoint6 = some checkpoint7 := by decide +kernel
-private theorem check7 : run 5 35 checkpoint7 = some checkpoint8 := by decide +kernel
-private theorem check8 : run 5 40 checkpoint8 = some checkpoint9 := by decide +kernel
-private theorem check9 : run 5 45 checkpoint9 = some checkpoint10 := by decide +kernel
-private theorem check10 : run 5 50 checkpoint10 = some checkpoint11 := by decide +kernel
-private theorem check11 : run 5 55 checkpoint11 = some checkpoint12 := by decide +kernel
-private theorem check12 : run 5 60 checkpoint12 = some checkpoint13 := by decide +kernel
-private theorem check13 : run 5 65 checkpoint13 = some checkpoint14 := by decide +kernel
-private theorem check14 : run 5 70 checkpoint14 = some checkpoint15 := by decide +kernel
-private theorem check15 : run 5 75 checkpoint15 = some checkpoint16 := by decide +kernel
-private theorem check16 : run 5 80 checkpoint16 = some checkpoint17 := by decide +kernel
-private theorem check17 : run 5 85 checkpoint17 = some checkpoint18 := by decide +kernel
-private theorem check18 : run 5 90 checkpoint18 = some checkpoint19 := by decide +kernel
-private theorem check19 : run 5 95 checkpoint19 = some checkpoint20 := by decide +kernel
-private theorem check20 : run 5 100 checkpoint20 = some checkpoint21 := by decide +kernel
-private theorem check21 : run 5 105 checkpoint21 = some checkpoint22 := by decide +kernel
-private theorem check22 : run 5 110 checkpoint22 = some checkpoint23 := by decide +kernel
-private theorem check23 : run 5 115 checkpoint23 = some checkpoint24 := by decide +kernel
-private theorem check24 : run 5 120 checkpoint24 = some checkpoint25 := by decide +kernel
-private theorem check25 : run 5 125 checkpoint25 = some checkpoint26 := by decide +kernel
-private theorem check26 : run 5 130 checkpoint26 = some checkpoint27 := by decide +kernel
-private theorem check27 : run 5 135 checkpoint27 = some checkpoint28 := by decide +kernel
-private theorem check28 : run 5 140 checkpoint28 = some checkpoint29 := by decide +kernel
-private theorem check29 : run 5 145 checkpoint29 = some checkpoint30 := by decide +kernel
-private theorem check30 : run 5 150 checkpoint30 = some checkpoint31 := by decide +kernel
-private theorem check31 : run 5 155 checkpoint31 = some checkpoint32 := by decide +kernel
-private theorem check32 : run 5 160 checkpoint32 = some checkpoint33 := by decide +kernel
-private theorem check33 : run 5 165 checkpoint33 = some checkpoint34 := by decide +kernel
-private theorem check34 : run 5 170 checkpoint34 = some checkpoint35 := by decide +kernel
-private theorem check35 : run 5 175 checkpoint35 = some checkpoint36 := by decide +kernel
-private theorem check36 : run 5 180 checkpoint36 = some checkpoint37 := by decide +kernel
-private theorem check37 : run 5 185 checkpoint37 = some checkpoint38 := by decide +kernel
-private theorem check38 : run 5 190 checkpoint38 = some checkpoint39 := by decide +kernel
-private theorem check39 : run 5 195 checkpoint39 = some checkpoint40 := by decide +kernel
-private theorem check40 : run 5 200 checkpoint40 = some checkpoint41 := by decide +kernel
-private theorem check41 : run 5 205 checkpoint41 = some checkpoint42 := by decide +kernel
-private theorem check42 : run 5 210 checkpoint42 = some checkpoint43 := by decide +kernel
-private theorem check43 : run 5 215 checkpoint43 = some checkpoint44 := by decide +kernel
-private theorem check44 : run 5 220 checkpoint44 = some checkpoint45 := by decide +kernel
-private theorem check45 : run 5 225 checkpoint45 = some checkpoint46 := by decide +kernel
-private theorem check46 : run 5 230 checkpoint46 = some checkpoint47 := by decide +kernel
-private theorem check47 : run 5 235 checkpoint47 = some checkpoint48 := by decide +kernel
-private theorem check48 : run 5 240 checkpoint48 = some checkpoint49 := by decide +kernel
-private theorem check49 : run 5 245 checkpoint49 = some checkpoint50 := by decide +kernel
-private theorem check50 : run 5 250 checkpoint50 = some checkpoint51 := by decide +kernel
-private theorem check51 : run 5 255 checkpoint51 = some checkpoint52 := by decide +kernel
-private theorem check52 : run 5 260 checkpoint52 = some checkpoint53 := by decide +kernel
-private theorem check53 : run 5 265 checkpoint53 = some checkpoint54 := by decide +kernel
-private theorem check54 : run 5 270 checkpoint54 = some checkpoint55 := by decide +kernel
-private theorem check55 : run 5 275 checkpoint55 = some checkpoint56 := by decide +kernel
-private theorem check56 : run 5 280 checkpoint56 = some checkpoint57 := by decide +kernel
-private theorem check57 : run 5 285 checkpoint57 = some checkpoint58 := by decide +kernel
-private theorem check58 : run 5 290 checkpoint58 = some checkpoint59 := by decide +kernel
-private theorem check59 : run 5 295 checkpoint59 = some checkpoint60 := by decide +kernel
-private theorem check60 : run 5 300 checkpoint60 = some checkpoint61 := by decide +kernel
-private theorem check61 : run 5 305 checkpoint61 = some checkpoint62 := by decide +kernel
-private theorem check62 : run 5 310 checkpoint62 = some checkpoint63 := by decide +kernel
-private theorem check63 : run 5 315 checkpoint63 = some checkpoint64 := by decide +kernel
-private theorem check64 : run 5 320 checkpoint64 = some checkpoint65 := by decide +kernel
-private theorem check65 : run 5 325 checkpoint65 = some checkpoint66 := by decide +kernel
-private theorem check66 : run 5 330 checkpoint66 = some checkpoint67 := by decide +kernel
-private theorem check67 : run 5 335 checkpoint67 = some checkpoint68 := by decide +kernel
-private theorem check68 : run 5 340 checkpoint68 = some checkpoint69 := by decide +kernel
-private theorem check69 : run 5 345 checkpoint69 = some checkpoint70 := by decide +kernel
-private theorem check70 : run 5 350 checkpoint70 = some checkpoint71 := by decide +kernel
-private theorem check71 : run 5 355 checkpoint71 = some checkpoint72 := by decide +kernel
-private theorem check72 : run 5 360 checkpoint72 = some checkpoint73 := by decide +kernel
-private theorem check73 : run 5 365 checkpoint73 = some checkpoint74 := by decide +kernel
-private theorem check74 : run 5 370 checkpoint74 = some checkpoint75 := by decide +kernel
-private theorem check75 : run 5 375 checkpoint75 = some checkpoint76 := by decide +kernel
-private theorem check76 : run 5 380 checkpoint76 = some checkpoint77 := by decide +kernel
-private theorem check77 : run 5 385 checkpoint77 = some checkpoint78 := by decide +kernel
-private theorem check78 : run 5 390 checkpoint78 = some checkpoint79 := by decide +kernel
-private theorem check79 : run 5 395 checkpoint79 = some checkpoint80 := by decide +kernel
-private theorem check80 : run 5 400 checkpoint80 = some checkpoint81 := by decide +kernel
-private theorem check81 : run 5 405 checkpoint81 = some checkpoint82 := by decide +kernel
-private theorem check82 : run 5 410 checkpoint82 = some checkpoint83 := by decide +kernel
-private theorem check83 : run 5 415 checkpoint83 = some checkpoint84 := by decide +kernel
-private theorem check84 : run 5 420 checkpoint84 = some checkpoint85 := by decide +kernel
-private theorem check85 : run 5 425 checkpoint85 = some checkpoint86 := by decide +kernel
-private theorem check86 : run 5 430 checkpoint86 = some checkpoint87 := by decide +kernel
-private theorem check87 : run 5 435 checkpoint87 = some checkpoint88 := by decide +kernel
-private theorem check88 : run 5 440 checkpoint88 = some checkpoint89 := by decide +kernel
-private theorem check89 : run 5 445 checkpoint89 = some checkpoint90 := by decide +kernel
-private theorem check90 : run 5 450 checkpoint90 = some checkpoint91 := by decide +kernel
-private theorem check91 : run 5 455 checkpoint91 = some checkpoint92 := by decide +kernel
-private theorem check92 : run 5 460 checkpoint92 = some checkpoint93 := by decide +kernel
-private theorem check93 : run 5 465 checkpoint93 = some checkpoint94 := by decide +kernel
-private theorem check94 : run 5 470 checkpoint94 = some checkpoint95 := by decide +kernel
-private theorem check95 : run 5 475 checkpoint95 = some checkpoint96 := by decide +kernel
-private theorem check96 : run 5 480 checkpoint96 = some checkpoint97 := by decide +kernel
-private theorem check97 : run 5 485 checkpoint97 = some checkpoint98 := by decide +kernel
-private theorem check98 : run 5 490 checkpoint98 = some checkpoint99 := by decide +kernel
-private theorem check99 : run 5 495 checkpoint99 = some checkpoint100 := by decide +kernel
-private theorem check100 : run 1 500 checkpoint100 = some checkpoint101 := by decide +kernel
-private theorem checkedBounce : run 501 0 init = some checkpoint101 := by
-  calc
-    run 501 0 init = run 496 5 checkpoint1 := by
-      simpa only [check0,Option.bind_some] using run_append 5 496 0 init
-    _ = run 491 10 checkpoint2 := by
-      simpa only [check1,Option.bind_some] using run_append 5 491 5 checkpoint1
-    _ = run 486 15 checkpoint3 := by
-      simpa only [check2,Option.bind_some] using run_append 5 486 10 checkpoint2
-    _ = run 481 20 checkpoint4 := by
-      simpa only [check3,Option.bind_some] using run_append 5 481 15 checkpoint3
-    _ = run 476 25 checkpoint5 := by
-      simpa only [check4,Option.bind_some] using run_append 5 476 20 checkpoint4
-    _ = run 471 30 checkpoint6 := by
-      simpa only [check5,Option.bind_some] using run_append 5 471 25 checkpoint5
-    _ = run 466 35 checkpoint7 := by
-      simpa only [check6,Option.bind_some] using run_append 5 466 30 checkpoint6
-    _ = run 461 40 checkpoint8 := by
-      simpa only [check7,Option.bind_some] using run_append 5 461 35 checkpoint7
-    _ = run 456 45 checkpoint9 := by
-      simpa only [check8,Option.bind_some] using run_append 5 456 40 checkpoint8
-    _ = run 451 50 checkpoint10 := by
-      simpa only [check9,Option.bind_some] using run_append 5 451 45 checkpoint9
-    _ = run 446 55 checkpoint11 := by
-      simpa only [check10,Option.bind_some] using run_append 5 446 50 checkpoint10
-    _ = run 441 60 checkpoint12 := by
-      simpa only [check11,Option.bind_some] using run_append 5 441 55 checkpoint11
-    _ = run 436 65 checkpoint13 := by
-      simpa only [check12,Option.bind_some] using run_append 5 436 60 checkpoint12
-    _ = run 431 70 checkpoint14 := by
-      simpa only [check13,Option.bind_some] using run_append 5 431 65 checkpoint13
-    _ = run 426 75 checkpoint15 := by
-      simpa only [check14,Option.bind_some] using run_append 5 426 70 checkpoint14
-    _ = run 421 80 checkpoint16 := by
-      simpa only [check15,Option.bind_some] using run_append 5 421 75 checkpoint15
-    _ = run 416 85 checkpoint17 := by
-      simpa only [check16,Option.bind_some] using run_append 5 416 80 checkpoint16
-    _ = run 411 90 checkpoint18 := by
-      simpa only [check17,Option.bind_some] using run_append 5 411 85 checkpoint17
-    _ = run 406 95 checkpoint19 := by
-      simpa only [check18,Option.bind_some] using run_append 5 406 90 checkpoint18
-    _ = run 401 100 checkpoint20 := by
-      simpa only [check19,Option.bind_some] using run_append 5 401 95 checkpoint19
-    _ = run 396 105 checkpoint21 := by
-      simpa only [check20,Option.bind_some] using run_append 5 396 100 checkpoint20
-    _ = run 391 110 checkpoint22 := by
-      simpa only [check21,Option.bind_some] using run_append 5 391 105 checkpoint21
-    _ = run 386 115 checkpoint23 := by
-      simpa only [check22,Option.bind_some] using run_append 5 386 110 checkpoint22
-    _ = run 381 120 checkpoint24 := by
-      simpa only [check23,Option.bind_some] using run_append 5 381 115 checkpoint23
-    _ = run 376 125 checkpoint25 := by
-      simpa only [check24,Option.bind_some] using run_append 5 376 120 checkpoint24
-    _ = run 371 130 checkpoint26 := by
-      simpa only [check25,Option.bind_some] using run_append 5 371 125 checkpoint25
-    _ = run 366 135 checkpoint27 := by
-      simpa only [check26,Option.bind_some] using run_append 5 366 130 checkpoint26
-    _ = run 361 140 checkpoint28 := by
-      simpa only [check27,Option.bind_some] using run_append 5 361 135 checkpoint27
-    _ = run 356 145 checkpoint29 := by
-      simpa only [check28,Option.bind_some] using run_append 5 356 140 checkpoint28
-    _ = run 351 150 checkpoint30 := by
-      simpa only [check29,Option.bind_some] using run_append 5 351 145 checkpoint29
-    _ = run 346 155 checkpoint31 := by
-      simpa only [check30,Option.bind_some] using run_append 5 346 150 checkpoint30
-    _ = run 341 160 checkpoint32 := by
-      simpa only [check31,Option.bind_some] using run_append 5 341 155 checkpoint31
-    _ = run 336 165 checkpoint33 := by
-      simpa only [check32,Option.bind_some] using run_append 5 336 160 checkpoint32
-    _ = run 331 170 checkpoint34 := by
-      simpa only [check33,Option.bind_some] using run_append 5 331 165 checkpoint33
-    _ = run 326 175 checkpoint35 := by
-      simpa only [check34,Option.bind_some] using run_append 5 326 170 checkpoint34
-    _ = run 321 180 checkpoint36 := by
-      simpa only [check35,Option.bind_some] using run_append 5 321 175 checkpoint35
-    _ = run 316 185 checkpoint37 := by
-      simpa only [check36,Option.bind_some] using run_append 5 316 180 checkpoint36
-    _ = run 311 190 checkpoint38 := by
-      simpa only [check37,Option.bind_some] using run_append 5 311 185 checkpoint37
-    _ = run 306 195 checkpoint39 := by
-      simpa only [check38,Option.bind_some] using run_append 5 306 190 checkpoint38
-    _ = run 301 200 checkpoint40 := by
-      simpa only [check39,Option.bind_some] using run_append 5 301 195 checkpoint39
-    _ = run 296 205 checkpoint41 := by
-      simpa only [check40,Option.bind_some] using run_append 5 296 200 checkpoint40
-    _ = run 291 210 checkpoint42 := by
-      simpa only [check41,Option.bind_some] using run_append 5 291 205 checkpoint41
-    _ = run 286 215 checkpoint43 := by
-      simpa only [check42,Option.bind_some] using run_append 5 286 210 checkpoint42
-    _ = run 281 220 checkpoint44 := by
-      simpa only [check43,Option.bind_some] using run_append 5 281 215 checkpoint43
-    _ = run 276 225 checkpoint45 := by
-      simpa only [check44,Option.bind_some] using run_append 5 276 220 checkpoint44
-    _ = run 271 230 checkpoint46 := by
-      simpa only [check45,Option.bind_some] using run_append 5 271 225 checkpoint45
-    _ = run 266 235 checkpoint47 := by
-      simpa only [check46,Option.bind_some] using run_append 5 266 230 checkpoint46
-    _ = run 261 240 checkpoint48 := by
-      simpa only [check47,Option.bind_some] using run_append 5 261 235 checkpoint47
-    _ = run 256 245 checkpoint49 := by
-      simpa only [check48,Option.bind_some] using run_append 5 256 240 checkpoint48
-    _ = run 251 250 checkpoint50 := by
-      simpa only [check49,Option.bind_some] using run_append 5 251 245 checkpoint49
-    _ = run 246 255 checkpoint51 := by
-      simpa only [check50,Option.bind_some] using run_append 5 246 250 checkpoint50
-    _ = run 241 260 checkpoint52 := by
-      simpa only [check51,Option.bind_some] using run_append 5 241 255 checkpoint51
-    _ = run 236 265 checkpoint53 := by
-      simpa only [check52,Option.bind_some] using run_append 5 236 260 checkpoint52
-    _ = run 231 270 checkpoint54 := by
-      simpa only [check53,Option.bind_some] using run_append 5 231 265 checkpoint53
-    _ = run 226 275 checkpoint55 := by
-      simpa only [check54,Option.bind_some] using run_append 5 226 270 checkpoint54
-    _ = run 221 280 checkpoint56 := by
-      simpa only [check55,Option.bind_some] using run_append 5 221 275 checkpoint55
-    _ = run 216 285 checkpoint57 := by
-      simpa only [check56,Option.bind_some] using run_append 5 216 280 checkpoint56
-    _ = run 211 290 checkpoint58 := by
-      simpa only [check57,Option.bind_some] using run_append 5 211 285 checkpoint57
-    _ = run 206 295 checkpoint59 := by
-      simpa only [check58,Option.bind_some] using run_append 5 206 290 checkpoint58
-    _ = run 201 300 checkpoint60 := by
-      simpa only [check59,Option.bind_some] using run_append 5 201 295 checkpoint59
-    _ = run 196 305 checkpoint61 := by
-      simpa only [check60,Option.bind_some] using run_append 5 196 300 checkpoint60
-    _ = run 191 310 checkpoint62 := by
-      simpa only [check61,Option.bind_some] using run_append 5 191 305 checkpoint61
-    _ = run 186 315 checkpoint63 := by
-      simpa only [check62,Option.bind_some] using run_append 5 186 310 checkpoint62
-    _ = run 181 320 checkpoint64 := by
-      simpa only [check63,Option.bind_some] using run_append 5 181 315 checkpoint63
-    _ = run 176 325 checkpoint65 := by
-      simpa only [check64,Option.bind_some] using run_append 5 176 320 checkpoint64
-    _ = run 171 330 checkpoint66 := by
-      simpa only [check65,Option.bind_some] using run_append 5 171 325 checkpoint65
-    _ = run 166 335 checkpoint67 := by
-      simpa only [check66,Option.bind_some] using run_append 5 166 330 checkpoint66
-    _ = run 161 340 checkpoint68 := by
-      simpa only [check67,Option.bind_some] using run_append 5 161 335 checkpoint67
-    _ = run 156 345 checkpoint69 := by
-      simpa only [check68,Option.bind_some] using run_append 5 156 340 checkpoint68
-    _ = run 151 350 checkpoint70 := by
-      simpa only [check69,Option.bind_some] using run_append 5 151 345 checkpoint69
-    _ = run 146 355 checkpoint71 := by
-      simpa only [check70,Option.bind_some] using run_append 5 146 350 checkpoint70
-    _ = run 141 360 checkpoint72 := by
-      simpa only [check71,Option.bind_some] using run_append 5 141 355 checkpoint71
-    _ = run 136 365 checkpoint73 := by
-      simpa only [check72,Option.bind_some] using run_append 5 136 360 checkpoint72
-    _ = run 131 370 checkpoint74 := by
-      simpa only [check73,Option.bind_some] using run_append 5 131 365 checkpoint73
-    _ = run 126 375 checkpoint75 := by
-      simpa only [check74,Option.bind_some] using run_append 5 126 370 checkpoint74
-    _ = run 121 380 checkpoint76 := by
-      simpa only [check75,Option.bind_some] using run_append 5 121 375 checkpoint75
-    _ = run 116 385 checkpoint77 := by
-      simpa only [check76,Option.bind_some] using run_append 5 116 380 checkpoint76
-    _ = run 111 390 checkpoint78 := by
-      simpa only [check77,Option.bind_some] using run_append 5 111 385 checkpoint77
-    _ = run 106 395 checkpoint79 := by
-      simpa only [check78,Option.bind_some] using run_append 5 106 390 checkpoint78
-    _ = run 101 400 checkpoint80 := by
-      simpa only [check79,Option.bind_some] using run_append 5 101 395 checkpoint79
-    _ = run 96 405 checkpoint81 := by
-      simpa only [check80,Option.bind_some] using run_append 5 96 400 checkpoint80
-    _ = run 91 410 checkpoint82 := by
-      simpa only [check81,Option.bind_some] using run_append 5 91 405 checkpoint81
-    _ = run 86 415 checkpoint83 := by
-      simpa only [check82,Option.bind_some] using run_append 5 86 410 checkpoint82
-    _ = run 81 420 checkpoint84 := by
-      simpa only [check83,Option.bind_some] using run_append 5 81 415 checkpoint83
-    _ = run 76 425 checkpoint85 := by
-      simpa only [check84,Option.bind_some] using run_append 5 76 420 checkpoint84
-    _ = run 71 430 checkpoint86 := by
-      simpa only [check85,Option.bind_some] using run_append 5 71 425 checkpoint85
-    _ = run 66 435 checkpoint87 := by
-      simpa only [check86,Option.bind_some] using run_append 5 66 430 checkpoint86
-    _ = run 61 440 checkpoint88 := by
-      simpa only [check87,Option.bind_some] using run_append 5 61 435 checkpoint87
-    _ = run 56 445 checkpoint89 := by
-      simpa only [check88,Option.bind_some] using run_append 5 56 440 checkpoint88
-    _ = run 51 450 checkpoint90 := by
-      simpa only [check89,Option.bind_some] using run_append 5 51 445 checkpoint89
-    _ = run 46 455 checkpoint91 := by
-      simpa only [check90,Option.bind_some] using run_append 5 46 450 checkpoint90
-    _ = run 41 460 checkpoint92 := by
-      simpa only [check91,Option.bind_some] using run_append 5 41 455 checkpoint91
-    _ = run 36 465 checkpoint93 := by
-      simpa only [check92,Option.bind_some] using run_append 5 36 460 checkpoint92
-    _ = run 31 470 checkpoint94 := by
-      simpa only [check93,Option.bind_some] using run_append 5 31 465 checkpoint93
-    _ = run 26 475 checkpoint95 := by
-      simpa only [check94,Option.bind_some] using run_append 5 26 470 checkpoint94
-    _ = run 21 480 checkpoint96 := by
-      simpa only [check95,Option.bind_some] using run_append 5 21 475 checkpoint95
-    _ = run 16 485 checkpoint97 := by
-      simpa only [check96,Option.bind_some] using run_append 5 16 480 checkpoint96
-    _ = run 11 490 checkpoint98 := by
-      simpa only [check97,Option.bind_some] using run_append 5 11 485 checkpoint97
-    _ = run 6 495 checkpoint99 := by
-      simpa only [check98,Option.bind_some] using run_append 5 6 490 checkpoint98
-    _ = run 1 500 checkpoint100 := by
-      simpa only [check99,Option.bind_some] using run_append 5 1 495 checkpoint99
-    _ = some checkpoint101 := check100
-
-end BounceInterval
-
-namespace BounceInterval
-
-open TruthMines.IntervalBnB
-local infixl:65 " ⊞ " => add
-local infixl:65 " ⊟ " => sub
-local infixl:70 " ⊠ " => mul
-local infixl:70 " ⊡ " => div
-
-/-- The real three-state feedback field, evaluated before discretization. -/
-private def feedbackRad (p pd x P z : ℝ) : ℝ :=
-  let K := 2*pd+p*p-1
-  let d := K/(576*z)
-  x*x*(1-1/P)-d
-
-private def feedbackX (p pd x P z : ℝ) : ℝ :=
-  let K := 2*pd+p*p-1
-  let d := K/(576*z)
-  let R := Real.sqrt (feedbackRad p pd x P z)
-  p*x*(2*(x*x)/P+2*d-3/2)+3*(x*x)-2*(x*x)/P-2*d-4*R+1/2
-
-private def feedbackP (p pd x P z : ℝ) : ℝ :=
-  let K := 2*pd+p*p-1
-  let d := K/(576*z)
-  2*p*(x*x)+4*p*d*P+x*(3*P-2)
-
-private def feedbackZ (p pd x P z : ℝ) : ℝ :=
-  let K := 2*pd+p*p-1
-  4*p*K/576-p*z-4*x*z/P
-
-private theorem validStep_bounds {j : ℕ} {B : Box3} (h : validStep j B=true) :
-    let U := enlarged B
-    let R := (enclosure j B).1
-    let F := (enclosure j B).2
-    (4/5:ℚ)≤U.x.lo ∧ U.x.hi≤6/5 ∧
-    (13/10:ℚ)≤U.P.lo ∧ U.P.hi≤21/10 ∧
-    (9/20:ℚ)≤U.z.lo ∧ U.z.hi≤11/10 ∧
-    (1/5:ℚ)≤R.lo ∧
-    -4<F.x.lo ∧ F.x.hi<4 ∧ -8<F.P.lo ∧ F.P.hi<8 ∧ -5<F.z.lo ∧ F.z.hi<5 := by
-  have low (I : Ivl) (z : ℤ) (hz : z≤I.l) : (z:ℚ)/D≤I.lo :=
-    div_le_div_of_nonneg_right (by exact_mod_cast hz) D_pos.le
-  have high (I : Ivl) (z : ℤ) (hz : I.h≤z) : I.hi≤(z:ℚ)/D :=
-    div_le_div_of_nonneg_right (by exact_mod_cast hz) D_pos.le
-  have low' (I : Ivl) (z : ℤ) (hz : z<I.l) : (z:ℚ)/D<I.lo :=
-    div_lt_div_of_pos_right (by exact_mod_cast hz) D_pos
-  have high' (I : Ivl) (z : ℤ) (hz : I.h<z) : I.hi<(z:ℚ)/D :=
-    div_lt_div_of_pos_right (by exact_mod_cast hz) D_pos
-  simp only [validStep,boxWithin,strictBound,Bool.and_eq_true,decide_eq_true_eq,and_assoc] at h
-  obtain ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13⟩ := h
-  dsimp only
-  exact ⟨by convert low _ _ h1 using 1 <;> norm_num [D],
-    by convert high _ _ h2 using 1 <;> norm_num [D],
-    by convert low _ _ h3 using 1 <;> norm_num [D],
-    by convert high _ _ h4 using 1 <;> norm_num [D],
-    by convert low _ _ h5 using 1 <;> norm_num [D],
-    by convert high _ _ h6 using 1 <;> norm_num [D],
-    by convert low _ _ h7 using 1 <;> norm_num [D],
-    by convert low' _ _ h8 using 1 <;> norm_num [D],
-    by convert high' _ _ h9 using 1 <;> norm_num [D],
-    by convert low' _ _ h10 using 1 <;> norm_num [D],
-    by convert high' _ _ h11 using 1 <;> norm_num [D],
-    by convert low' _ _ h12 using 1 <;> norm_num [D],
-    by convert high' _ _ h13 using 1 <;> norm_num [D]⟩
-
-/-- All four real quantities lie in their rational enclosure. This is a
-compositional proof, not an assumption on the trajectory. -/
-private theorem enclosure_contains {j : ℕ} {B : Box3} (h : validStep j B=true)
-    {p pd x P z : ℝ} (hp : (velocityBox j).Contains p) (hpd : (accelerationBox j).Contains pd)
-    (hx : (enlarged B).x.Contains x) (hP : (enlarged B).P.Contains P)
-    (hz : (enlarged B).z.Contains z) :
-    (enclosure j B).1.Contains (feedbackRad p pd x P z) ∧
-      (enclosure j B).2.x.Contains (feedbackX p pd x P z) ∧
-      (enclosure j B).2.P.Contains (feedbackP p pd x P z) ∧
-      (enclosure j B).2.z.Contains (feedbackZ p pd x P z) := by
-  let I := velocityBox j
-  let J := accelerationBox j
-  let U := enlarged B
-  let KI := point 2 ⊠ J ⊞ I ⊠ I ⊟ point 1
-  let ZI := point 576 ⊠ U.z
-  let dI := KI ⊡ ZI
-  let RI := U.x ⊠ U.x ⊠ (point 1 ⊟ point 1 ⊡ U.P) ⊟ dI
-  obtain ⟨hxl,hxh,hPl,hPh,hzl,hzh,hrad,hfxl,hfxh,hfPl,hfPh,hfzl,hfzh⟩ := validStep_bounds h
-  have hpP : 0<U.P.lo := by linarith
-  have hpZ : 0<U.z.lo := by linarith
-  have hK : KI.Contains (2*pd+p*p-1) := by
-    simpa [KI,I,J,Rat.cast_ofNat] using
-      sub_contains (add_contains (mul_contains (point_contains 2) hpd) (mul_contains hp hp))
-        (point_contains 1)
-  have hZI : 0<ZI.lo := by
-    have hzorder : U.z.l≤U.z.h := by
-      have ho : U.z.lo≤U.z.hi := by exact_mod_cast hz.1.trans hz.2
-      unfold Ivl.lo Ivl.hi at ho
-      exact_mod_cast (le_of_div_le_div_right D_pos ho)
-    have hzl : 0<U.z.l := by
-      unfold Ivl.lo at hpZ
-      exact_mod_cast (pos_of_div_pos_left hpZ D_pos.le)
-    have hpt : point 576 = ⟨576000000000,576000000000⟩ := by decide +kernel
-    have he : ZI.lo=(576:ℚ)*U.z.lo := by
-      unfold ZI mul Ivl.lo
-      rw [hpt]
-      change ((edivLo (mulLo ⟨576000000000,576000000000⟩ U.z) mesh:ℤ):ℚ)/D =
-        576*((U.z.l:ℚ)/D)
-      have hm : mulLo ⟨576000000000,576000000000⟩ U.z = (576*U.z.l)*mesh := by
-        unfold mulLo
-        simp only [min_eq_left (mul_le_mul_of_nonneg_left hzorder (by decide : (0:ℤ)≤576000000000)),min_self]
-        unfold mesh
-        ring
-      rw [hm,edivLo,Int.mul_ediv_cancel _ mesh_pos.ne']
-      push_cast
-      ring
-    rw [he]
-    positivity
-  have hden : ZI.Contains (576*z) := by
-    simpa [ZI,U,Rat.cast_ofNat] using mul_contains (point_contains 576) hz
-  have hd : dI.Contains ((2*pd+p*p-1)/(576*z)) := div_contains hZI hK hden
-  have hR : RI.Contains (feedbackRad p pd x P z) := by
-    unfold feedbackRad
-    exact sub_contains (mul_contains (mul_contains hx hx)
-      (sub_contains (point_contains 1) (div_contains hpP (point_contains 1) hP))) hd
-  have hsqrt : (sqRoot RI).Contains (Real.sqrt (feedbackRad p pd x P z)) :=
-    root_contains (by linarith) hR
-  have hx2 := mul_contains hx hx
-  refine ⟨hR,?_,?_,?_⟩
-  · unfold feedbackX
-    exact add_contains (sub_contains (sub_contains (sub_contains
-      (add_contains (mul_contains (mul_contains hp hx)
-        (sub_contains (add_contains (div_contains hpP (mul_contains (point_contains 2) hx2) hP)
-          (mul_contains (point_contains 2) hd)) (point_contains (3/2))))
-        (mul_contains (point_contains 3) hx2))
-      (div_contains hpP (mul_contains (point_contains 2) hx2) hP))
-      (mul_contains (point_contains 2) hd)) (mul_contains (point_contains 4) hsqrt)) (point_contains (1/2))
-  · unfold feedbackP
-    exact add_contains (add_contains (mul_contains (mul_contains (point_contains 2) hp) hx2)
-      (mul_contains (mul_contains (mul_contains (point_contains 4) hp) hd) hP))
-      (mul_contains hx (sub_contains (mul_contains (point_contains 3) hP) (point_contains 2)))
-  · unfold feedbackZ
-    exact sub_contains (sub_contains
-      (div_contains (by norm_num [point,Ivl.lo,D])
-        (mul_contains (mul_contains (point_contains 4) hp) hK) (point_contains 576))
-      (mul_contains hp hz))
-      (div_contains hpP (mul_contains (mul_contains (point_contains 4) hx) hz) hP)
-
-end BounceInterval
 
 section SmoothRadialVelocity
 
@@ -1284,9 +340,9 @@ namespace BounceInterval
 
 open TruthMines.IntervalBnB
 
-private theorem velocityBox_contains (j : ℕ) (hj : j<501) {t : ℝ}
-    (ht : (j:ℝ)/2000≤t ∧ t≤((j:ℝ)+1)/2000) :
-    (velocityBox j).Contains (prescribedP t) := by
+private theorem velocityBox_contains (j n : ℕ) (hn : 0<n) (hj : j+n≤501) {t : ℝ}
+    (ht : (j:ℝ)/2000≤t ∧ t≤((j:ℝ)+(n:ℝ))/2000) :
+    (velocityBox j n).Contains (prescribedP t) := by
   have ht0 : 0≤t := (by positivity : (0:ℝ)≤(j:ℝ)/2000).trans ht.1
   have hupper := prescribedP_upper_linear ht0
   have hbase := prescribedP_bounds t
@@ -1295,12 +351,12 @@ private theorem velocityBox_contains (j : ℕ) (hj : j<501) {t : ℝ}
     · subst j; simp only [Nat.cast_zero]
       linarith [hbase.1]
     · have hj1 : (1:ℝ)≤(j:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h
-      have hj5 : (j:ℝ)≤500 := by exact_mod_cast Nat.le_of_lt_succ hj
+      have hj5 : (j:ℝ)≤500 := by exact_mod_cast (show j≤500 by omega)
       have hd := prescribedP_lower_linear (t:=(j:ℝ)/2000) (by linarith) (by linarith)
       have hh := prescribedP_mono ht.1
       linarith
-  change ((gridInterval _ _).lo:ℝ)≤prescribedP t ∧ prescribedP t≤((gridInterval _ _).hi:ℝ)
-  unfold Ivl.lo Ivl.hi gridInterval velocityBox D at *
+  change ((velocityBox j n).lo:ℝ)≤prescribedP t ∧ prescribedP t≤((velocityBox j n).hi:ℝ)
+  unfold Ivl.lo Ivl.hi velocityBox gridInterval D
   push_cast
   constructor
   · apply (div_le_iff₀ (by norm_num : (0:ℝ)<1000000000)).2
@@ -1310,16 +366,15 @@ private theorem velocityBox_contains (j : ℕ) (hj : j<501) {t : ℝ}
     rw [Int.cast_min]
     exact le_min (by linarith [hbase.2]) (by linarith)
 
-private theorem accelerationBox_contains (j : ℕ) (hj : j<501) {t : ℝ}
-    (ht : (j:ℝ)/2000≤t ∧ t≤((j:ℝ)+1)/2000) :
-    (accelerationBox j).Contains (prescribedPD t) := by
+private theorem accelerationBox_contains (j n : ℕ) (hn : 0<n) (hj : j+n≤501) {t : ℝ}
+    (ht : (j:ℝ)/2000≤t ∧ t≤((j:ℝ)+(n:ℝ))/2000) :
+    (accelerationBox j n).Contains (prescribedPD t) := by
   unfold accelerationBox
   split
   · simpa [Interval.Contains,Ivl.realInterval,Ivl.lo,Ivl.hi,gridInterval,D] using prescribedPD_bounds t
   · rename_i h
-    have hj1 : (1:ℝ)≤(j:ℝ) := by
-      exact_mod_cast (show 1≤j by omega)
-    have hj4 : (j:ℝ)≤499 := by exact_mod_cast (show j≤499 by omega)
+    have hj1 : (1:ℝ)≤(j:ℝ) := by exact_mod_cast (show 1≤j by omega)
+    have hj4 : (j:ℝ)+(n:ℝ)≤500 := by exact_mod_cast (show j+n≤500 by omega)
     rw [prescribedPD_middle (by linarith [ht.1]) (by linarith [ht.2])]
     exact point_contains 8
 
@@ -1344,19 +399,23 @@ private theorem openContains_contains {B : Box3} {y : Vec3}
     (h : openContains B y) : contains B y :=
   ⟨⟨h.1.1.le,h.1.2.le⟩,⟨h.2.1.1.le,h.2.1.2.le⟩,⟨h.2.2.1.le,h.2.2.2.le⟩⟩
 
-private theorem openContains_enlarged {B : Box3} {y : Vec3}
-    (hy : contains B y) : openContains (enlarged B) y := by
+private theorem openContains_enlarged {B : Box3} {y : Vec3} {n : ℕ} {M : Rates}
+    (hn : 0<n) (hM₀ : 0<M.x) (hM₁ : 0<M.P) (hM₂ : 0<M.z)
+    (hy : contains B y) : openContains (enlarged B n M) y := by
   rcases hy with ⟨h₀,h₁,h₂⟩
   change ((B.x.lo:ℝ)≤y 0 ∧ y 0≤(B.x.hi:ℝ)) at h₀
   change ((B.P.lo:ℝ)≤y 1 ∧ y 1≤(B.P.hi:ℝ)) at h₁
   change ((B.z.lo:ℝ)≤y 2 ∧ y 2≤(B.z.hi:ℝ)) at h₂
-  unfold Ivl.lo Ivl.hi at h₀ h₁ h₂
+  have hn' : (0:ℝ)<(n:ℝ) := by exact_mod_cast hn
+  have hm₀ : (0:ℝ)<(M.x:ℝ) := by exact_mod_cast hM₀
+  have hm₁ : (0:ℝ)<(M.P:ℝ) := by exact_mod_cast hM₁
+  have hm₂ : (0:ℝ)<(M.z:ℝ) := by exact_mod_cast hM₂
   unfold openContains enlarged widen Ivl.lo Ivl.hi D at *
-  push_cast
-  norm_num
-  exact ⟨⟨by linarith [h₀.1],by linarith [h₀.2]⟩,
-    ⟨by linarith [h₁.1],by linarith [h₁.2]⟩,
-    ⟨by linarith [h₂.1],by linarith [h₂.2]⟩⟩
+  push_cast at *
+  norm_num at h₀ h₁ h₂ ⊢
+  exact ⟨⟨by nlinarith [h₀.1,mul_pos hn' hm₀],by nlinarith [h₀.2,mul_pos hn' hm₀]⟩,
+    ⟨by nlinarith [h₁.1,mul_pos hn' hm₁],by nlinarith [h₁.2,mul_pos hn' hm₁]⟩,
+    ⟨by nlinarith [h₂.1,mul_pos hn' hm₂],by nlinarith [h₂.2,mul_pos hn' hm₂]⟩⟩
 
 /-- A continuous path cannot leave an open invariant region through a
 first exit when the estimates on the preceding interval imply that
@@ -1389,7 +448,8 @@ open TruthMines.IntervalBnB
 private def atCoord (B : Box3) (i : Fin 3) : Ivl :=
   ![B.x,B.P,B.z] i
 
-private def maxRate (i : Fin 3) : ℝ := ![4,8,5] i
+private def maxRate (M : Rates) (i : Fin 3) : ℝ :=
+  ![(M.x:ℝ)/100,(M.P:ℝ)/100,(M.z:ℝ)/100] i
 
 private theorem contains_iff_coord (B : Box3) (y : Vec3) :
     contains B y ↔ ∀ i : Fin 3,(atCoord B i).Contains (y i) := by
@@ -1408,66 +468,72 @@ private theorem openContains_iff_coord (B : Box3) (y : Vec3) :
   · intro h
     exact ⟨h 0,h 1,h 2⟩
 
-private theorem maxRate_pos (i : Fin 3) : 0<maxRate i := by fin_cases i <;> norm_num [maxRate]
+private theorem maxRate_pos (M : Rates)
+    (hx : 0<M.x) (hP : 0<M.P) (hz : 0<M.z) (i : Fin 3) : 0<maxRate M i := by
+  fin_cases i
+  · simpa [maxRate] using (div_pos (by exact_mod_cast hx : (0:ℝ)<(M.x:ℝ)) (by norm_num : (0:ℝ)<100))
+  · simpa [maxRate] using (div_pos (by exact_mod_cast hP : (0:ℝ)<(M.P:ℝ)) (by norm_num : (0:ℝ)<100))
+  · simpa [maxRate] using (div_pos (by exact_mod_cast hz : (0:ℝ)<(M.z:ℝ)) (by norm_num : (0:ℝ)<100))
 
-private theorem enlarged_low (B : Box3) (i : Fin 3) :
-    ((atCoord (enlarged B) i).lo:ℝ)=((atCoord B i).lo:ℝ)-1/2000*maxRate i := by
-  fin_cases i <;> simp [atCoord,enlarged,widen,Ivl.lo,Ivl.hi,D,maxRate] <;> ring
+private theorem enlarged_low (B : Box3) (n : ℕ) (M : Rates) (i : Fin 3) :
+    ((atCoord (enlarged B n M) i).lo:ℝ)=((atCoord B i).lo:ℝ)-(n:ℝ)/2000*maxRate M i := by
+  fin_cases i <;> simp [atCoord,enlarged,widen,Ivl.lo,Ivl.hi,D,maxRate] <;> push_cast <;> ring
 
-private theorem enlarged_high (B : Box3) (i : Fin 3) :
-    ((atCoord (enlarged B) i).hi:ℝ)=((atCoord B i).hi:ℝ)+1/2000*maxRate i := by
-  fin_cases i <;> simp [atCoord,enlarged,widen,Ivl.lo,Ivl.hi,D,maxRate] <;> ring
+private theorem enlarged_high (B : Box3) (n : ℕ) (M : Rates) (i : Fin 3) :
+    ((atCoord (enlarged B n M) i).hi:ℝ)=((atCoord B i).hi:ℝ)+(n:ℝ)/2000*maxRate M i := by
+  fin_cases i <;> simp [atCoord,enlarged,widen,Ivl.lo,Ivl.hi,D,maxRate] <;> push_cast <;> ring
 
 /-- Soundness of a single step: a solution that starts in the small
 box remains in its enlarged box by the strict derivative bound. The
 mean value theorem in each coordinate yields the next small box. -/
-private theorem step_sound {j : ℕ} {B : Box3} (hvalid : validStep j B=true)
+private theorem step_sound {j n : ℕ} {B : Box3} {M : Rates} (hn : 0<n) (hvalid : validStep j n B M=true)
     (y dy : ℝ→Vec3) (hd : ∀ t,HasDerivAt y (dy t) t)
     (hinit : contains B (y ((j:ℝ)/2000)))
-    (hfield : ∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+1)/2000),
-      contains (enlarged B) (y t) → contains (enclosure j B).2 (dy t)) :
-    (∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+1)/2000),openContains (enlarged B) (y t)) ∧
-      contains (advance j B) (y (((j:ℝ)+1)/2000)) := by
+    (hfield : ∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000),
+      contains (enlarged B n M) (y t) → contains (enclosure j n B M).2 (dy t)) :
+    (∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000),openContains (enlarged B n M) (y t)) ∧
+      contains (advance j n B M) (y (((j:ℝ)+(n:ℝ))/2000)) := by
   let a := (j:ℝ)/2000
-  let b := ((j:ℝ)+1)/2000
-  let F := (enclosure j B).2
+  let b := ((j:ℝ)+(n:ℝ))/2000
+  let F := (enclosure j n B M).2
+  have hn' : (0:ℝ)<(n:ℝ) := by exact_mod_cast hn
   have hab : a<b := by dsimp [a,b]; linarith
+  obtain ⟨_,_,_,_,_,_,_,hx₁,hx₂,hP₁,hP₂,hz₁,hz₂,hMx,hMP,hMz⟩ := validStep_bounds hvalid
   have hbnd (i : Fin 3) :
-      -(maxRate i)<((atCoord F i).lo:ℝ) ∧ ((atCoord F i).hi:ℝ)<maxRate i := by
-    obtain ⟨_,_,_,_,_,_,_,hx₁,hx₂,hP₁,hP₂,hz₁,hz₂⟩ := validStep_bounds hvalid
+      -(maxRate M i)<((atCoord F i).lo:ℝ) ∧ ((atCoord F i).hi:ℝ)<maxRate M i := by
     fin_cases i
     · exact ⟨by exact_mod_cast hx₁,by exact_mod_cast hx₂⟩
     · exact ⟨by exact_mod_cast hP₁,by exact_mod_cast hP₂⟩
     · exact ⟨by exact_mod_cast hz₁,by exact_mod_cast hz₂⟩
-  let M (i : Fin 3) : ℝ := max (-(atCoord F i).lo : ℝ) ((atCoord F i).hi:ℝ)
-  have hMlt (i : Fin 3) : M i<maxRate i :=
-    max_lt (neg_lt.mp (hbnd i).1) (hbnd i).2
+  let V (i : Fin 3) : ℝ := max (-(atCoord F i).lo : ℝ) ((atCoord F i).hi:ℝ)
+  have hMlt (i : Fin 3) : V i<maxRate M i :=
+    max_lt (by linarith [(hbnd i).1]) (hbnd i).2
   have hcd (t : ℝ) (i : Fin 3) : HasDerivAt (fun s=>y s i) (dy t i) t :=
     (EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t (hd t)
-  have hall : ∀ t∈Icc a b,openContains (enlarged B) (y t) := by
+  have hall : ∀ t∈Icc a b,openContains (enlarged B n M) (y t) := by
     apply no_first_exit
-      (openContains_open (enlarged B) y (fun t=>(hd t).continuousAt))
-      (openContains_enlarged hinit)
+      (openContains_open (enlarged B n M) y (fun t=>(hd t).continuousAt))
+      (openContains_enlarged hn hMx hMP hMz hinit)
     intro c hc hbefore
     rw [openContains_iff_coord]
     intro i
-    have hbound (t : ℝ) (ht : t∈Ico a c) : ‖dy t i‖≤M i := by
+    have hbound (t : ℝ) (ht : t∈Ico a c) : ‖dy t i‖≤V i := by
       have hF := (contains_iff_coord F (dy t)).1
         (hfield t ⟨ht.1,ht.2.le.trans hc.2⟩ (openContains_contains (hbefore t ht))) i
       rw [Real.norm_eq_abs]
       apply abs_le.mpr
       exact ⟨by linarith [le_max_left (-(atCoord F i).lo:ℝ) ((atCoord F i).hi:ℝ),hF.1],
         hF.2.trans (le_max_right _ _)⟩
-    have hdist : |y c i-y a i|≤M i*(c-a) := by
+    have hdist : |y c i-y a i|≤V i*(c-a) := by
       simpa only [Real.norm_eq_abs] using norm_image_sub_le_of_norm_deriv_le_segment'
         (fun t _=>(hcd t i).hasDerivWithinAt) hbound c ⟨hc.1.le,le_rfl⟩
-    have hlt : |y c i-y a i| < 1/2000*maxRate i := by
+    have hlt : |y c i-y a i| < (n:ℝ)/2000*maxRate M i := by
       calc
-        _ ≤ M i*(c-a) := hdist
-        _ < maxRate i*(c-a) := mul_lt_mul_of_pos_right (hMlt i) (sub_pos.mpr hc.1)
-        _ ≤ 1/2000*maxRate i := by
-          rw [mul_comm]
-          apply mul_le_mul_of_nonneg_right _ (maxRate_pos i).le
+        _ ≤ V i*(c-a) := hdist
+        _ < maxRate M i*(c-a) := mul_lt_mul_of_pos_right (hMlt i) (sub_pos.mpr hc.1)
+        _ ≤ (n:ℝ)/2000*maxRate M i := by
+          rw [mul_comm (maxRate M i) (c-a)]
+          apply mul_le_mul_of_nonneg_right _ (maxRate_pos M hMx hMP hMz i).le
           dsimp [a,b] at hc ⊢
           linarith [hc.2]
     have hb := (contains_iff_coord B (y a)).1 hinit i
@@ -1481,37 +547,63 @@ private theorem step_sound {j : ℕ} {B : Box3} (hvalid : validStep j B=true)
   have hF := (contains_iff_coord F (dy c)).1
     (hfield c (Ioo_subset_Icc_self hc) (openContains_contains (hall c (Ioo_subset_Icc_self hc)))) i
   have hi := (contains_iff_coord B (y a)).1 hinit i
-  have hstep : y b i = y a i + (1/2000:ℝ)*dy c i := by
+  have hstep : y b i = y a i + ((n:ℝ)/2000)*dy c i := by
     have hmul := (eq_div_iff (sub_ne_zero.mpr hab.ne')).mp hslope
-    have hba : b-a=(1/2000:ℝ) := by dsimp [a,b]; ring
+    have hba : b-a=(n:ℝ)/2000 := by dsimp [a,b]; ring
     rw [hba] at hmul
     nlinarith
   rw [hstep]
-  have hsum := add_contains hi (mul_contains (point_contains stepWidth) hF)
+  have hsum := add_contains hi (mul_contains (point_contains (stepWidth n)) hF)
   fin_cases i <;> simpa [advance,F,atCoord,stepWidth] using hsum
 
-private theorem run_sound_bounded {n j : ℕ} {B C : Box3} (h : run n j B=some C) (hjn : j+n≤501)
+private theorem chain_forward {j k : ℕ} {B C : Box3} (h : CheckedChain j B k C) : j≤k := by
+  induction h with
+  | done => rfl
+  | @next j n k B B' C M hn hv ha tail ih => omega
+
+private theorem chain_sound {j k : ℕ} {B C : Box3} (h : CheckedChain j B k C) (hk : k≤501)
     (y dy : ℝ→Vec3) (hd : ∀ t,HasDerivAt y (dy t) t)
     (hinit : contains B (y ((j:ℝ)/2000)))
-    (hfield : ∀ j B, j<501 → validStep j B=true →
-      ∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+1)/2000),
-        contains (enlarged B) (y t) → contains (enclosure j B).2 (dy t)) :
-    contains C (y (((j+n:ℕ):ℝ)/2000)) := by
-  induction n generalizing j B with
-  | zero =>
-    simp [run] at h
-    subst C
-    simpa using hinit
-  | succ n ih =>
-    rw [run] at h
-    split at h
-    · rename_i hv
-      have step := (step_sound hv y dy hd hinit (hfield j B (by omega) hv)).2
-      have he : ((j:ℝ)+1)/2000=((j+1:ℕ):ℝ)/2000 := by push_cast; ring
-      rw [he] at step
-      have HH := ih h (by omega) step
-      simpa [Nat.add_assoc,Nat.add_comm 1 n] using HH
-    · contradiction
+    (hfield : ∀ j n B M, 0<n → j+n≤501 → validStep j n B M=true →
+      ∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000),
+        contains (enlarged B n M) (y t) → contains (enclosure j n B M).2 (dy t)) :
+    contains C (y ((k:ℝ)/2000)) := by
+  induction h with
+  | done => exact hinit
+  | @next j n k B B' C M hn hv ha tail ih =>
+    have hjn : j+n≤501 := (chain_forward tail).trans hk
+    have step := (step_sound hn hv y dy hd hinit (hfield j n B M hn hjn hv)).2
+    have he : ((j:ℝ)+(n:ℝ))/2000=((j+n:ℕ):ℝ)/2000 := by push_cast; ring
+    rw [he,ha] at step
+    exact ih hk step
+
+/-- Every real time in a nonempty checked chain lies in a verified
+enlarged box; this is what transfers the exact feedback equations,
+not just the terminal numerical enclosure, to the solution. -/
+private theorem chain_cover {j k : ℕ} {B C : Box3} (h : CheckedChain j B k C) (hk : k≤501)
+    (y dy : ℝ→Vec3) (hd : ∀ t,HasDerivAt y (dy t) t)
+    (hinit : contains B (y ((j:ℝ)/2000)))
+    (hfield : ∀ j n B M, 0<n → j+n≤501 → validStep j n B M=true →
+      ∀ t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000),
+        contains (enlarged B n M) (y t) → contains (enclosure j n B M).2 (dy t))
+    (hjk : j<k) (t : ℝ) (ht : t∈Icc ((j:ℝ)/2000) ((k:ℝ)/2000)) :
+    ∃ l m D (R : Rates), 0<m ∧ l+m≤501 ∧ validStep l m D R=true ∧
+      t∈Icc ((l:ℝ)/2000) (((l:ℝ)+(m:ℝ))/2000) ∧ contains (enlarged D m R) (y t) := by
+  induction h with
+  | done => omega
+  | @next j n k B B' C M hn hv ha tail ih =>
+    have hjn : j+n≤501 := (chain_forward tail).trans hk
+    obtain ⟨hall,hstep⟩ := step_sound hn hv y dy hd hinit
+      (hfield j n B M hn hjn hv)
+    rcases le_or_gt t (((j:ℝ)+(n:ℝ))/2000) with hle | hgt
+    · exact ⟨j,n,B,M,hn,hjn,hv,⟨ht.1,hle⟩,openContains_contains (hall t ⟨ht.1,hle⟩)⟩
+    · have he : ((j:ℝ)+(n:ℝ))/2000=((j+n:ℕ):ℝ)/2000 := by push_cast; ring
+      rw [he,ha] at hstep
+      rw [he] at hgt
+      have hl : j+n<k := by
+        have h : ((j+n:ℕ):ℝ)<(k:ℝ) := by linarith [ht.2]
+        exact_mod_cast h
+      exact ih hk hstep hl t ⟨hgt.le,ht.2⟩
 
 end BounceInterval
 
@@ -1642,29 +734,37 @@ private theorem clampedFeedback_smooth : ContDiff ℝ ∞ (Function.uncurry clam
 private theorem clampedFeedback_zero (t : ℝ) (Y : Vec3) (hY : 4≤‖Y‖) :
     clampedFeedback t Y=0 := by simp [clampedFeedback,cut_eq_zero hY]
 
-private theorem clampedFeedback_enclosed {j : ℕ} (hj : j<501) {B : Box3} (hB : validStep j B=true)
-    {t : ℝ} (ht : t∈Icc ((j:ℝ)/2000) (((j:ℝ)+1)/2000)) (Y : Vec3)
-    (hY : contains (enlarged B) Y) :
-    contains (enclosure j B).2 (clampedFeedback t Y) := by
-  obtain ⟨hxl,hxh,hPl,hPh,hzl,hzh,hrad,_,_,_,_,_,_⟩ := validStep_bounds hB
+private def trueFeedback (t : ℝ) (Y : Vec3) : Vec3 :=
+  mkVec3 (feedbackX (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2))
+    (feedbackP (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2))
+    (feedbackZ (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2))
+
+private theorem clampedFeedback_eq {j n : ℕ} (hn : 0<n) (hj : j+n≤501) {B : Box3} {M : Rates} (hB : validStep j n B M=true)
+    {t : ℝ} (ht : t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000)) (Y : Vec3)
+    (hY : contains (enlarged B n M) Y) :
+    clampedFeedback t Y=trueFeedback t Y ∧
+    (13/10:ℝ)≤Y 1 ∧ (9/20:ℝ)≤Y 2 ∧
+    (21/100:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2) := by
+  obtain ⟨hxl,hxh,hPl,hPh,hzl,hzh,hrad,_,_,_,_,_,_,_,_,_⟩ := validStep_bounds hB
   rcases hY with ⟨hx,hP,hz⟩
   obtain ⟨hR,hF₁,hF₂,hF₃⟩ := enclosure_contains hB
-    (velocityBox_contains j hj ht) (accelerationBox_contains j hj ht) hx hP hz
-  have hP' : (13/10:ℝ)≤Y 1 := (by exact_mod_cast hPl : (13/10:ℝ)≤((enlarged B).P.lo:ℝ)).trans hP.1
-  have hz' : (9/20:ℝ)≤Y 2 := (by exact_mod_cast hzl : (9/20:ℝ)≤((enlarged B).z.lo:ℝ)).trans hz.1
+    (velocityBox_contains j n hn hj ht) (accelerationBox_contains j n hn hj ht) hx hP hz
+  have hP' : (13/10:ℝ)≤Y 1 := (by exact_mod_cast hPl : (13/10:ℝ)≤((enlarged B n M).P.lo:ℝ)).trans hP.1
+  have hz' : (9/20:ℝ)≤Y 2 := (by exact_mod_cast hzl : (9/20:ℝ)≤((enlarged B n M).z.lo:ℝ)).trans hz.1
   have hP0 : safeP Y=Y 1 := regularize_eq (by norm_num) (by linarith)
   have hz0 : safeZ Y=Y 2 := regularize_eq (by norm_num) (by linarith)
-  have hr0 : (1/5:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2) :=
-    (by exact_mod_cast hrad : (1/5:ℝ)≤((enclosure j B).1.lo:ℝ)).trans hR.1
+  have hr0 : (21/100:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2) :=
+    (by exact_mod_cast hrad : (21/100:ℝ)≤((enclosure j n B M).1.lo:ℝ)).trans hR.1
   have hρ : safeRho t Y=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2)) := by
     unfold safeRho safeD feedbackRad
     rw [hP0,hz0]
     simp only [pow_two]
     congr 1
     apply regularize_eq (by norm_num)
-    simpa [pow_two] using hr0
+    simp only [pow_two] at hr0 ⊢
+    linarith
   have hx' : (4/5:ℝ)≤Y 0 ∧ Y 0≤6/5 :=
-    ⟨(by exact_mod_cast hxl : (4/5:ℝ)≤((enlarged B).x.lo:ℝ)).trans hx.1,
+    ⟨(by exact_mod_cast hxl : (4/5:ℝ)≤((enlarged B n M).x.lo:ℝ)).trans hx.1,
      hx.2.trans (by exact_mod_cast hxh)⟩
   have hP'' : Y 1≤(21/10:ℝ) := hP.2.trans (by exact_mod_cast hPh)
   have hz'' : Y 2≤(11/10:ℝ) := hz.2.trans (by exact_mod_cast hzh)
@@ -1675,28 +775,49 @@ private theorem clampedFeedback_enclosed {j : ℕ} (hj : j<501) {B : Box3} (hB :
       mul_nonneg (sub_nonneg.mpr hP'') (by linarith : 0≤Y 1+21/10),
       mul_nonneg (sub_nonneg.mpr hz'') (by linarith : 0≤Y 2+11/10)]
   have hcut := cut_eq_one hnorm
-  unfold contains
-  simp only [clampedFeedback,hcut,one_smul,mkVec3_zero,mkVec3_one,mkVec3_two,hP0,hz0,hρ]
-  exact ⟨by simpa [feedbackX,safeD,hz0,pow_two] using hF₁,
-    by simpa [feedbackP,safeD,hz0,pow_two] using hF₂,
-    by simpa [feedbackZ,pow_two] using hF₃⟩
+  refine ⟨?_,hP',hz',hr0⟩
+  unfold clampedFeedback trueFeedback feedbackX feedbackP feedbackZ
+  rw [hcut,one_smul,hP0,hz0,hρ]
+  unfold safeD
+  rw [hz0]
+  simp only [pow_two]
+
+private theorem clampedFeedback_enclosed {j n : ℕ} (hn : 0<n) (hj : j+n≤501)
+    {B : Box3} {M : Rates} (hB : validStep j n B M=true)
+    {t : ℝ} (ht : t∈Icc ((j:ℝ)/2000) (((j:ℝ)+(n:ℝ))/2000)) (Y : Vec3)
+    (hY : contains (enlarged B n M) Y) :
+    contains (enclosure j n B M).2 (clampedFeedback t Y) := by
+  have hEq := (clampedFeedback_eq hn hj hB ht Y hY).1
+  rcases hY with ⟨hx,hP,hz⟩
+  obtain ⟨_,h1,h2,h3⟩ := enclosure_contains hB
+    (velocityBox_contains j n hn hj ht) (accelerationBox_contains j n hn hj ht) hx hP hz
+  rw [hEq]
+  exact ⟨by simpa [trueFeedback] using h1,by simpa [trueFeedback] using h2,
+    by simpa [trueFeedback] using h3⟩
 
 /-- The finite entrance stage has a genuine smooth solution and a
 certified enclosure at the end of the prescribed bounce. -/
 private theorem exists_bounce :
     ∃ y : ℝ→Vec3, y 0=mkVec3 1 (4/3) 1 ∧ ContDiff ℝ ∞ y ∧
       (∀ t, HasDerivAt y (clampedFeedback t (y t)) t) ∧
-      contains checkpoint101 (y (501/2000)) := by
+      contains checkpoint65 (y (501/2000)) ∧
+      (∀ t∈Icc (0:ℝ) (501/2000),
+        HasDerivAt y (trueFeedback t (y t)) t ∧ (13/10:ℝ)≤y t 1 ∧ (9/20:ℝ)≤y t 2 ∧
+        (21/100:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) := by
   obtain ⟨y,hy0,hys,hyd⟩ := exists_smooth_boundedSupport_solution clampedFeedback
     clampedFeedback_smooth 4 (by norm_num) clampedFeedback_zero (mkVec3 1 (4/3) 1)
   have hi : contains init (y ((0:ℕ):ℝ)/2000) := by
     rw [Nat.cast_zero,zero_div,hy0]
     norm_num [contains,init,gridBox,gridInterval,D,Interval.Contains,Ivl.realInterval,Ivl.lo,Ivl.hi]
-  -- The finite checked run has no step index above 500.
-  refine ⟨y,hy0,hys,hyd,?_⟩
-  -- The induction needs only steps in this run; use the bounded-index version.
-  exact run_sound_bounded checkedBounce (by decide) y (fun t=>clampedFeedback t (y t)) hyd hi
-    (fun j B hj hv t ht hY=>clampedFeedback_enclosed j hj B hv ht (y t) hY)
+  have hfield := fun j n B M hn hj hv t ht hY=>clampedFeedback_enclosed hn hj hv ht (y t) hY
+  refine ⟨y,hy0,hys,hyd,chain_sound checkedBounce (by decide) y
+    (fun t=>clampedFeedback t (y t)) hyd hi hfield,?_⟩
+  intro t ht
+  obtain ⟨j,n,B,M,hn,hj,hv,hmem,hY⟩ :=
+    chain_cover checkedBounce (by decide) y (fun t=>clampedFeedback t (y t)) hyd hi hfield (by decide) t
+      (by simpa using ht)
+  obtain ⟨he,hP,hz,hR⟩ := clampedFeedback_eq hn hj hv hmem (y t) hY
+  exact ⟨he ▸ hyd t,hP,hz,hR⟩
 
 end BounceInterval
 end BounceSolution
@@ -1893,6 +1014,1328 @@ theorem targetScalarCoefficient_pos (α : Set.Icc (0 : ℝ) 1) :
   positivity
 
 end TargetEquilibria
+
+
+section ScalarZero
+
+/-- A first arrival at a lower wall has nonpositive left-hand velocity.
+The dual statement follows by negation. -/
+private theorem derivative_nonpos_at_lower_wall {a b lo d : ℝ} {f : ℝ→ℝ}
+    (hab : a<b) (hd : HasDerivAt f d b) (hb : f b=lo)
+    (hprev : ∀ t∈Ico a b,lo≤f t) : d≤0 := by
+  have hm : IsMinOn f (Icc a b) b := by
+    intro t ht
+    rcases lt_or_eq_of_le ht.2 with h|rfl
+    · rw [hb]; exact hprev t ⟨ht.1,h⟩
+    · rfl
+  have hv : a-b∈posTangentConeAt (Icc a b) b :=
+    sub_mem_posTangentConeAt_of_segment_subset (by rw [segment_symm,segment_eq_Icc hab.le])
+  have hh : 0≤d*(a-b) := by
+    simpa only [ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.one_apply_eq_self,
+      smul_eq_mul,mul_comm] using hm.isLocalMinOn.hasFDerivWithinAt_nonneg hd.hasDerivWithinAt.hasFDerivWithinAt hv
+  exact nonpos_of_mul_nonneg_right hh (sub_neg.mpr hab)
+
+private theorem derivative_nonneg_at_upper_wall {a b hi d : ℝ} {f : ℝ→ℝ}
+    (hab : a<b) (hd : HasDerivAt f d b) (hb : f b=hi)
+    (hprev : ∀ t∈Ico a b,f t≤hi) : 0≤d := by
+  have h := derivative_nonpos_at_lower_wall hab hd.neg (show -f b= -hi by rw [hb])
+    (fun t ht=>neg_le_neg (hprev t ht))
+  linarith
+
+/-- On a finite interval, a scalar homogeneous linear ODE has the
+integrating-factor solution, also when its coefficient varies with
+another component of the trajectory. -/
+private theorem scalar_linear_solution {a b : ℝ} (hab : a≤b)
+    (f k : ℝ→ℝ) (hk : Continuous k)
+    (hf : ∀ t∈Icc a b, HasDerivAt f (k t*f t) t) :
+    f b=f a*Real.exp (∫ t in a..b,k t) := by
+  let I : ℝ→ℝ := fun t=>primitive k t-primitive k a
+  let g : ℝ→ℝ := fun t=>f t*Real.exp (-I t)
+  have hi (t : ℝ) : HasDerivAt I (k t) t :=
+    (primitive_deriv hk t).sub_const _
+  have hg (t : ℝ) (ht : t∈Icc a b) : HasDerivAt g 0 t := by
+    convert (hf t ht).mul ((hi t).neg.exp) using 1
+    ring
+  have hEq := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab
+    (fun t ht=>(hg t ht).continuousAt.continuousWithinAt)
+    (fun t ht=>hg t (Ioo_subset_Icc_self ht)) (intervalIntegrable_const (c:=(0:ℝ)))
+  simp only [intervalIntegral.integral_zero] at hEq
+  have e : g b=f a := by
+    have h : g a=f a := by simp [g,I]
+    linarith
+  have hI : I b=∫ t in a..b,k t := by
+    unfold I primitive
+    have hh := intervalIntegral.integral_add_adjacent_intervals
+      (hk.intervalIntegrable (0:ℝ) a) (hk.intervalIntegrable a b)
+    linarith
+  change f b*Real.exp (-I b)=f a at e
+  rw [← hI,← e,mul_assoc,←Real.exp_add,neg_add_cancel,Real.exp_zero,mul_one]
+
+private def zeroX (x u : ℝ) : ℝ :=
+  2*u*x^3+(3-2*u)*x^2-4*x*Real.sqrt (1-u)-3*x/2+1/2
+private def zeroU (x u : ℝ) : ℝ := (-3*x+2*x*(1-x)*u)*u
+private def zeroZ (x u z : ℝ) : ℝ := -(1+4*x*u)*z
+
+private theorem zeroX_lower {u : ℝ} (hu : u∈Icc (0:ℝ) (53/100)) :
+    0<zeroX (1/20) u := by
+  have hs : Real.sqrt (1-u)≤1 := by
+    apply (Real.sqrt_le_iff).2
+    constructor <;> linarith [hu.1]
+  unfold zeroX
+  nlinarith [hu.1,hu.2]
+
+private theorem zeroX_upper {u : ℝ} (hu : u∈Icc (0:ℝ) (53/100)) :
+    zeroX (11/10) u<0 := by
+  have hs : (17/25:ℝ)<Real.sqrt (1-u) := by
+    apply (Real.lt_sqrt (by norm_num)).2
+    nlinarith [hu.2]
+  unfold zeroX
+  nlinarith [hu.1,hu.2]
+
+private theorem zeroU_coeff {x u : ℝ} (hx : x∈Icc (1/20:ℝ) (11/10))
+    (hu : u∈Icc (0:ℝ) (53/100)) :
+    -3*x+2*x*(1-x)*u≤ -1/20 := by
+  have hx0 : 0≤x := by linarith [hx.1]
+  have hm : (1-x)*u≤53/100 := by
+    calc
+      _≤1*u := mul_le_mul_of_nonneg_right (by linarith) hu.1
+      _≤_ := by simpa using hu.2
+  nlinarith [mul_le_mul_of_nonneg_left hm (show 0≤2*x by positivity),hx.1]
+
+private theorem zeroX_small_u {x u : ℝ} (hx : x∈Icc (1/5:ℝ) (11/10))
+    (hu : u∈Icc (0:ℝ) (1/10)) :
+    zeroX x u≤ -2/5 := by
+  have hs : (47/50:ℝ)≤Real.sqrt (1-u) := by
+    apply (Real.le_sqrt (by norm_num) (by linarith [hu.2])).2
+    nlinarith [hu.2]
+  have hx0 : 0≤x := by linarith [hx.1]
+  have hxu : 2*u*x^3≤(1/5)*x^3 :=
+    mul_le_mul_of_nonneg_right (by linarith [hu.2]) (pow_nonneg hx0 3)
+  have hxx : x^3≤(11/10)*x^2 := by
+    nlinarith [mul_le_mul_of_nonneg_right hx.2 (sq_nonneg x)]
+  have hquad : x^2≤(13/10)*x-11/50 :=
+    by nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hx.1) (sub_nonpos.mpr hx.2)]
+  have hprod := mul_le_mul_of_nonneg_left hs (show 0≤4*x by positivity)
+  have hu' := mul_nonneg hu.1 (sq_nonneg x)
+  unfold zeroX
+  nlinarith [hx.1]
+
+end ScalarZero
+
+
+namespace ScalarZeroPhase
+
+private def region (Y : Vec3) : Prop :=
+  (1/20:ℝ)<Y 0 ∧ Y 0<11/10 ∧ 0<Y 1 ∧ Y 1<53/100 ∧ 0<Y 2 ∧ Y 2<1
+
+private def closedRegion (Y : Vec3) : Prop :=
+  (1/20:ℝ)≤Y 0 ∧ Y 0≤11/10 ∧ 0≤Y 1 ∧ Y 1≤53/100 ∧ 0≤Y 2 ∧ Y 2≤1
+
+private theorem region_closed {Y : Vec3} (h : region Y) : closedRegion Y :=
+  ⟨h.1.le,h.2.1.le,h.2.2.1.le,h.2.2.2.1.le,h.2.2.2.2.1.le,h.2.2.2.2.2.le⟩
+
+private def field (Y : Vec3) : Vec3 :=
+  let x := Y 0
+  let u := Y 1
+  let z := Y 2
+  mkVec3 (zeroX x u) (zeroU x u) (zeroZ x u z)
+
+private def clamped (Y : Vec3) : Vec3 :=
+  let x := Y 0
+  let u := Y 1
+  let z := Y 2
+  BounceInterval.cut Y • mkVec3
+    (2*u*x^3+(3-2*u)*x^2-4*x*Real.sqrt (regularize (1/5) (1-u))-3*x/2+1/2)
+    (zeroU x u) (zeroZ x u z)
+
+private theorem smooth_clamped : ContDiff ℝ ∞ clamped := by
+  let x : Vec3→ℝ := fun Y=>Y 0
+  let u : Vec3→ℝ := fun Y=>Y 1
+  let z : Vec3→ℝ := fun Y=>Y 2
+  let s : Vec3→ℝ := fun Y=>Real.sqrt (regularize (1/5) (1-u Y))
+  have hx : ContDiff ℝ ∞ x := (EuclideanSpace.proj 0).contDiff
+  have hu : ContDiff ℝ ∞ u := (EuclideanSpace.proj 1).contDiff
+  have hz : ContDiff ℝ ∞ z := (EuclideanSpace.proj 2).contDiff
+  have hs : ContDiff ℝ ∞ s :=
+    ((regularize_smooth (1/5)).comp (contDiff_const.sub hu)).sqrt
+      (fun Y=> (lt_of_lt_of_le (by norm_num : (0:ℝ)<1/5)
+        (regularize_ge (by norm_num) (1-u Y))).ne')
+  have hf₁ : ContDiff ℝ ∞ (fun Y=>2*u Y*(x Y)^3+
+    (3-2*u Y)*(x Y)^2-4*x Y*s Y-3*x Y/2+1/2) := by fun_prop
+  have hf₂ : ContDiff ℝ ∞ (fun Y=>zeroU (x Y) (u Y)) := by unfold zeroU; fun_prop
+  have hf₃ : ContDiff ℝ ∞ (fun Y=>zeroZ (x Y) (u Y) (z Y)) := by unfold zeroZ; fun_prop
+  exact BounceInterval.cut_smooth.smul (contDiff_mkVec3 hf₁ hf₂ hf₃)
+
+private theorem clamped_eq {Y : Vec3} (h : closedRegion Y) : clamped Y=field Y := by
+  obtain ⟨hx₁,hx₂,hu₁,hu₂,hz₁,hz₂⟩ := h
+  have hnorm : ‖Y‖^2≤15 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp only [Fin.sum_univ_three,Real.norm_eq_abs,sq_abs]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx₂) (show 0≤Y 0+11/10 by linarith),
+      mul_nonneg (sub_nonneg.mpr hu₂) (show 0≤Y 1+53/100 by linarith),
+      mul_nonneg (sub_nonneg.mpr hz₂) (show 0≤Y 2+1 by linarith)]
+  unfold clamped field zeroX
+  rw [BounceInterval.cut_eq_one hnorm,one_smul,regularize_eq (by norm_num) (by linarith)]
+
+private theorem exists_solution (Y₀ : Vec3) (h₀ : region Y₀) :
+    ∃ Y : ℝ→Vec3, Y 0=Y₀ ∧ ContDiff ℝ ∞ Y ∧
+      (∀ t≥0,region (Y t)) ∧ (∀ t≥0,HasDerivAt Y (field (Y t)) t) := by
+  obtain ⟨Y,hY0,hYs,hYd⟩ := exists_smooth_boundedSupport_solution
+    (fun (_:ℝ) Y=>clamped Y) (smooth_clamped.comp contDiff_snd)
+    4 (by norm_num) (fun _ y h=>by simp [clamped,BounceInterval.cut_eq_zero h]) Y₀
+  have hcont (i : Fin 3) : Continuous (fun t=>Y t i) :=
+    (EuclideanSpace.proj i).continuous.comp hYs.continuous
+  have hd (i : Fin 3) (t : ℝ) : HasDerivAt (fun s=>Y s i) (clamped (Y t) i) t :=
+    (EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t (hYd t)
+  have hopen : IsOpen {t:ℝ | region (Y t)} :=
+    (isOpen_lt continuous_const (hcont 0)).inter ((isOpen_lt (hcont 0) continuous_const).inter
+      ((isOpen_lt continuous_const (hcont 1)).inter ((isOpen_lt (hcont 1) continuous_const).inter
+        ((isOpen_lt continuous_const (hcont 2)).inter (isOpen_lt (hcont 2) continuous_const)))))
+  have hclosed : IsClosed {t:ℝ | closedRegion (Y t)} :=
+    (isClosed_le continuous_const (hcont 0)).inter ((isClosed_le (hcont 0) continuous_const).inter
+      ((isClosed_le continuous_const (hcont 1)).inter ((isClosed_le (hcont 1) continuous_const).inter
+        ((isClosed_le continuous_const (hcont 2)).inter (isClosed_le (hcont 2) continuous_const)))))
+  have hregion (b : ℝ) (hb : 0≤b) : region (Y b) := by
+    apply BounceInterval.no_first_exit hopen (by rwa [hY0]) _ b ⟨hb,le_rfl⟩
+    intro c hc hprev
+    have hsub : Ico 0 c⊆{t:ℝ | closedRegion (Y t)} :=
+      fun t ht=>region_closed (hprev t ht)
+    have hcl : Icc 0 c⊆{t:ℝ | closedRegion (Y t)} := by
+      rw [←closure_Ico hc.1.ne']
+      exact closure_minimal hsub hclosed
+    have hwall := hcl (right_mem_Icc.mpr hc.1.le)
+    have hd₁ (t : ℝ) (ht : t∈Icc 0 c) :
+        HasDerivAt (fun s=>Y s 0) (zeroX (Y t 0) (Y t 1)) t := by
+      simpa [clamped_eq (hcl ht),field] using hd 0 t
+    have hd₂ (t : ℝ) (ht : t∈Icc 0 c) :
+        HasDerivAt (fun s=>Y s 1) (zeroU (Y t 0) (Y t 1)) t := by
+      simpa [clamped_eq (hcl ht),field] using hd 1 t
+    have hd₃ (t : ℝ) (ht : t∈Icc 0 c) :
+        HasDerivAt (fun s=>Y s 2) (zeroZ (Y t 0) (Y t 1) (Y t 2)) t := by
+      simpa [clamped_eq (hcl ht),field] using hd 2 t
+    have hu : 0<Y c 1 := by
+      let k := fun t=>-3*Y t 0+2*Y t 0*(1-Y t 0)*Y t 1
+      have hk : Continuous k := by dsimp [k]; fun_prop
+      have he := scalar_linear_solution hc.1.le (fun t=>Y t 1) k hk
+        (fun t ht=>hd₂ t ht)
+      rw [he,hY0]
+      exact mul_pos h₀.2.2.1 (Real.exp_pos _)
+    have hz : 0<Y c 2 := by
+      let k := fun t=>-(1+4*Y t 0*Y t 1)
+      have hk : Continuous k := by dsimp [k]; fun_prop
+      have he := scalar_linear_solution hc.1.le (fun t=>Y t 2) k hk
+        (fun t ht=>hd₃ t ht)
+      rw [he,hY0]
+      exact mul_pos h₀.2.2.2.2.1 (Real.exp_pos _)
+    obtain ⟨hxl,hxh,hul,huh,hzl,hzh⟩ := hwall
+    have hc' : c∈Icc 0 c := ⟨hc.1.le,le_rfl⟩
+    have hx₁ : (1/20:ℝ)<Y c 0 := by
+      by_contra! hh
+      have he := le_antisymm hh hxl
+      have hp := derivative_nonpos_at_lower_wall hc.1 (hd₁ c hc') he
+        (fun t ht=>(hprev t ht).1.le)
+      rw [he] at hp
+      exact (not_le_of_gt (zeroX_lower ⟨hul,huh⟩)) hp
+    have hx₂ : Y c 0<11/10 := by
+      by_contra! hh
+      have he := le_antisymm hxh hh
+      have hp := derivative_nonneg_at_upper_wall hc.1 (hd₁ c hc') he
+        (fun t ht=>(hprev t ht).2.1.le)
+      rw [he] at hp
+      exact (not_le_of_gt (zeroX_upper ⟨hul,huh⟩)) hp
+    have hu₂ : Y c 1<53/100 := by
+      by_contra! hh
+      have he := le_antisymm huh hh
+      have hp := derivative_nonneg_at_upper_wall hc.1 (hd₂ c hc') he
+        (fun t ht=>(hprev t ht).2.2.2.1.le)
+      have hcoef := zeroU_coeff ⟨hxl,hxh⟩ ⟨hul,huh⟩
+      have hn : zeroU (Y c 0) (Y c 1)<0 := by
+        unfold zeroU
+        exact mul_neg_of_neg_of_pos (lt_of_le_of_lt hcoef (by norm_num)) hu
+      exact (not_le_of_gt hn) hp
+    have hz₂ : Y c 2<1 := by
+      by_contra! hh
+      have he := le_antisymm hzh hh
+      have hp := derivative_nonneg_at_upper_wall hc.1 (hd₃ c hc') he
+        (fun t ht=>(hprev t ht).2.2.2.2.2.le)
+      have hp' : 0<1+4*Y c 0*Y c 1 := by
+        nlinarith [mul_nonneg (show 0≤Y c 0 by linarith) hul]
+      exact (not_le_of_gt (mul_neg_of_neg_of_pos (neg_neg_of_pos hp') hz)) hp
+    exact ⟨hx₁,hx₂,hu,hu₂,hz,hz₂⟩
+  exact ⟨Y,hY0,hYs,hregion,fun t ht=>by simpa [clamped_eq (region_closed (hregion t ht))] using hYd t⟩
+
+end ScalarZeroPhase
+
+
+section StableControl
+
+private def Acoef (c : ℝ) : ℝ := 1-1/(2*c)
+private def Bcoef (c : ℝ) : ℝ := (3*c-2)/(4*c)
+private def minRad : ℝ := 1/1000000
+
+/-- A smooth lower wall for the entire sweep of the prescribed positive
+Pi control. Choosing a positive radicand rather than tracking the stable
+root avoids an implicit-function dependence at the lower endpoint. -/
+private def lowerWall (c : ℝ) : ℝ :=
+  (-Bcoef c+Real.sqrt ((Bcoef c)^2+4*Acoef c*minRad))/(2*Acoef c)
+
+private def stableRad (c x : ℝ) : ℝ := Acoef c*x^2+Bcoef c*x
+private def stableX (c x : ℝ) : ℝ :=
+  x^3/c+3*x^2/2-x/c-4*Real.sqrt (stableRad c x)+1/2
+
+private theorem Acoef_bounds {c : ℝ} (hc : 31/50≤c) :
+    (6/31:ℝ)≤Acoef c ∧ Acoef c<1 := by
+  have hc0 : 0<c := by linarith
+  unfold Acoef
+  constructor
+  · have h := (div_le_div_iff₀ (by positivity : (0:ℝ)<2*c) (by norm_num : (0:ℝ)<31/25)).2
+      (show (1:ℝ)*(31/25)≤1*(2*c) by linarith)
+    linarith
+  · exact sub_lt_self _ (one_div_pos.mpr (by positivity))
+
+private theorem lowerWall_spec {c : ℝ} (hc : 31/50≤c) :
+    0<lowerWall c ∧ lowerWall c<3/10 ∧
+    stableRad c (lowerWall c)=minRad ∧ 0<2*Acoef c*lowerWall c+Bcoef c := by
+  let A:=Acoef c
+  let B:=Bcoef c
+  let D:=B^2+4*A*minRad
+  have hA : 0<A := lt_of_lt_of_le (by norm_num) (Acoef_bounds hc).1
+  have hδ : 0<minRad := by norm_num [minRad]
+  have hD : 0<D := by dsimp [D]; positivity
+  have hs : 0<Real.sqrt D := Real.sqrt_pos.2 hD
+  have hsq := Real.sq_sqrt hD.le
+  have hst : B<Real.sqrt D := by
+    by_contra! h
+    have hmul := mul_nonneg (sub_nonneg.mpr h) (show 0≤B+Real.sqrt D by linarith)
+    have hp : 0<4*A*minRad := by positivity
+    dsimp [D] at hsq
+    nlinarith
+  have hL0 : 0<lowerWall c := by
+    unfold lowerWall
+    change 0<(-B+Real.sqrt D)/(2*A)
+    exact div_pos (by linarith) (by positivity)
+  have hL : 2*A*lowerWall c+B=Real.sqrt D := by
+    unfold lowerWall
+    change 2*A*((-B+Real.sqrt D)/(2*A))+B=Real.sqrt D
+    field_simp [hA.ne']
+    ring
+  have hr : stableRad c (lowerWall c)=minRad := by
+    change A*(lowerWall c)^2+B*lowerWall c=minRad
+    have h1 := congrArg (fun v:ℝ=>v^2) hL
+    have hpos : 0<4*A := by positivity
+    apply mul_left_cancel₀ hpos.ne'
+    dsimp [D] at hsq
+    nlinarith only [h1,hsq]
+  have htest : minRad < stableRad c (3/10) := by
+    have hc0 : 0<c := by linarith
+    unfold stableRad Acoef Bcoef minRad
+    apply (mul_lt_mul_right hc0).mp
+    field_simp [hc0.ne']
+    nlinarith [hc]
+  have hLlt : lowerWall c<3/10 := by
+    by_contra! h
+    have hfact : 0≤ (lowerWall c-3/10)*(A*(lowerWall c+3/10)+B) := by
+      have hz : 0<A*(lowerWall c+3/10)+B := by
+        -- The product of the two roots of the quadratic is negative.
+        have hLpos : 0< A*lowerWall c+B := by
+          have hh : lowerWall c*(A*lowerWall c+B)=minRad := by
+            change A*(lowerWall c)^2+B*lowerWall c=minRad at hr
+            nlinarith [hr]
+          exact pos_of_mul_pos_left (hh ▸ hδ) hL0.le
+        nlinarith [hLpos,mul_pos hA (by norm_num : (0:ℝ)<3/10)]
+      exact mul_nonneg (sub_nonneg.mpr h) hz.le
+    change minRad < A*(3/10)^2+B*(3/10) at htest
+    change A*(lowerWall c)^2+B*lowerWall c=minRad at hr
+    nlinarith [hr]
+  exact ⟨hL0,hLlt,hr,by rw [show 2*Acoef c*lowerWall c+Bcoef c=Real.sqrt D from hL]; exact hs⟩
+
+private theorem stableRad_ge_min {c x : ℝ} (hc : 31/50≤c)
+    (hx : lowerWall c≤x) : minRad≤stableRad c x := by
+  obtain ⟨hL0,_,hR,hD⟩ := lowerWall_spec hc
+  have hA := lt_of_lt_of_le (by norm_num : (0:ℝ)<6/31) (Acoef_bounds hc).1
+  have h : 0≤(x-lowerWall c)*(Acoef c*(x+lowerWall c)+Bcoef c) := by
+    have hh : 0≤Acoef c*(x-lowerWall c) := mul_nonneg hA.le (sub_nonneg.mpr hx)
+    exact mul_nonneg (sub_nonneg.mpr hx) (by linarith [hD])
+  unfold stableRad at hR ⊢
+  nlinarith [hR]
+
+private theorem stableX_lower {c : ℝ} (hc : 31/50≤c) :
+    (1/100:ℝ)<stableX c (lowerWall c) := by
+  obtain ⟨hL0,hL1,hR,_⟩ := lowerWall_spec hc
+  have hc0 : 0<c := by linarith
+  have hLdiv : lowerWall c/c<(15/31:ℝ) := by
+    apply (div_lt_iff₀ hc0).2
+    linarith
+  have hs : Real.sqrt minRad=1/1000 := by
+    unfold minRad
+    rw [show (1/1000000:ℝ)=(1/1000:ℝ)^2 by norm_num,Real.sqrt_sq (by norm_num)]
+  unfold stableX
+  rw [hR,hs]
+  nlinarith [div_nonneg (pow_nonneg hL0.le 3) hc0.le,sq_nonneg (lowerWall c)]
+
+private theorem stableX_upper {c : ℝ} (hc : 31/50≤c) :
+    stableX c (1/2)< -1/10 := by
+  have hc0 : 0<c := by linarith
+  let z := stableRad c (1/2)
+  have he : z=5/8-3/(8*c) := by
+    dsimp [z,stableRad,Acoef,Bcoef]
+    field_simp [hc0.ne']
+    ring
+  have hz : (1/50:ℝ)≤z ∧ z≤5/8 := by
+    rw [he]
+    constructor
+    · have h : 3/(8*c)≤(121/200:ℝ) := by
+        apply (div_le_iff₀ (by positivity : (0:ℝ)<8*c)).2
+        linarith
+      linarith
+    · exact sub_le_self _ (by positivity)
+  let y:=Real.sqrt z
+  have hy : (7/50:ℝ)≤y ∧ y≤4/5 := by
+    exact ⟨(Real.le_sqrt (by norm_num) (by linarith [hz.1])).2 (by linarith [hz.1]),
+      (Real.sqrt_le_iff).2 ⟨by norm_num,by linarith [hz.2]⟩⟩
+  have hysq : y^2=z := Real.sq_sqrt (by linarith [hz.1])
+  have hy2 : y^2≤(4/5)*y :=
+    by nlinarith [mul_nonneg (sub_nonneg.mpr hy.2) (show 0≤y by linarith [hy.1])]
+  have hF : stableX c (1/2)=z+1/4-4*y := by
+    unfold stableX
+    change (1/2:ℝ)^3/c+3*(1/2)^2/2-(1/2)/c-4*y+1/2=z+1/4-4*y
+    rw [he]
+    field_simp [hc0.ne']
+    ring
+  rw [hF,←hysq]
+  nlinarith [hy.1]
+
+end StableControl
+
+
+namespace ConformalCoordinates
+
+open TruthMines.VacuumTrappedSurfaces
+open scoped Matrix
+
+private def delta (i j : Fin 3) : ℝ := if i=j then 1 else 0
+
+private def metric (l : Vec3→ℝ) : Sym2Field3 := fun X => (l X)^2 • (1:Matrix (Fin 3) (Fin 3) ℝ)
+private def second (l : Vec3→ℝ) (H : Sym2Field3) : Sym2Field3 := fun X => (l X)^2 • H X
+
+private theorem metric_inv {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0) :
+    (metric l X)⁻¹=((l X)^2)⁻¹ • (1:Matrix (Fin 3) (Fin 3) ℝ) := by
+  apply Matrix.inv_eq_right_inv
+  unfold metric
+  rw [Matrix.smul_mul,Matrix.mul_smul,mul_one,smul_smul,mul_inv_cancel₀ (pow_ne_zero _ hl),one_smul]
+
+private theorem metric_apply (l : Vec3→ℝ) (X : Vec3) (i j : Fin 3) :
+    metric l X i j=(l X)^2*delta i j := by
+  simp [metric,delta,Matrix.one_apply]
+
+private theorem metric_inv_apply {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0) (i j : Fin 3) :
+    (metric l X)⁻¹ i j=((l X)^2)⁻¹*delta i j := by
+  rw [metric_inv hl]
+  simp [delta,Matrix.one_apply]
+
+private theorem trace_eq {l : Vec3→ℝ} (H : Sym2Field3) {X : Vec3} (hl : l X≠0) :
+    covTrace3 (metric l) (second l H) X=∑ i : Fin 3,H X i i := by
+  unfold covTrace3 second
+  simp_rw [metric_inv_apply hl,Matrix.smul_apply,smul_eq_mul]
+  simp [Fin.sum_univ_three,delta]
+  field_simp [hl]
+  ring
+
+private theorem norm_sq_eq {l : Vec3→ℝ} (H : Sym2Field3) {X : Vec3} (hl : l X≠0) :
+    covNormSq3 (metric l) (second l H) X=∑ i : Fin 3,∑ j : Fin 3,(H X i j)^2 := by
+  unfold covNormSq3 second
+  simp_rw [metric_inv_apply hl,Matrix.smul_apply,smul_eq_mul]
+  simp [Fin.sum_univ_three,delta]
+  field_simp [hl]
+  ring
+
+private def christoffelExpr (q : Fin 3→ℝ) (k i j : Fin 3) : ℝ :=
+  delta k i*q j+delta k j*q i-delta i j*q k
+
+private theorem christoffel_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
+    (hd : DifferentiableAt ℝ l X)
+    (q : Fin 3→ℝ) (hq : ∀ i,pderiv3 i l X=l X*q i) (k i j : Fin 3) :
+    christoffel3 (metric l) X k i j=christoffelExpr q k i j := by
+  have hdm (a b c : Fin 3) :
+      pderiv3 a (fun Y=>metric l Y b c) X=2*(l X)^2*q a*delta b c := by
+    simp_rw [metric_apply]
+    unfold pderiv3 at hq ⊢
+    have h := ((hd.hasFDerivAt.pow 2).mul_const (delta b c)).fderiv
+    rw [h]
+    simp [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,smul_eq_mul,hq]
+    ring
+  unfold christoffel3 christoffelExpr
+  simp_rw [metric_inv_apply hl,hdm]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three,delta] <;> field_simp [hl] <;> ring
+
+private theorem scalar_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
+    (q : Fin 3→ℝ) (dq : Fin 3→Fin 3→ℝ)
+    (hΓ : ∀ k i j,christoffel3 (metric l) X k i j=christoffelExpr q k i j)
+    (hdΓ : ∀ a k i j,pderiv3 a (fun Y=>christoffel3 (metric l) Y k i j) X=
+      delta k i*dq a j+delta k j*dq a i-delta i j*dq a k) :
+    scalarCurvature3 (metric l) X =
+      ((l X)^2)⁻¹*(-4*(∑ i:Fin 3,dq i i)-2*(∑ i:Fin 3,(q i)^2)) := by
+  unfold scalarCurvature3 ricci3 christoffelExpr
+  simp_rw [metric_inv_apply hl,hdΓ,hΓ,christoffelExpr]
+  simp [Fin.sum_univ_three,delta]
+  ring
+
+/-- The vacuum momentum residual of g=l²δ, K=l²H is
+div(H)-d tr(H)+3H(∇log l,·)-tr(H)d log l. -/
+private theorem momentum_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
+    (H : Sym2Field3) (hHsymm : ∀ i j,H X i j=H X j i)
+    (q : Fin 3→ℝ) (dH : Fin 3→Fin 3→Fin 3→ℝ)
+    (hΓ : ∀ k i j,christoffel3 (metric l) X k i j=christoffelExpr q k i j)
+    (hdK : ∀ a b i,pderiv3 a (fun Y=>second l H Y b i) X =
+      (l X)^2*(2*q a*H X b i+dH a b i))
+    (hdtr : ∀ i,pderiv3 i (covTrace3 (metric l) (second l H)) X =
+      ∑ j:Fin 3,dH i j j) (i : Fin 3) :
+    covDiv3 (metric l) (second l H) X i -
+      pderiv3 i (covTrace3 (metric l) (second l H)) X =
+      (∑ a:Fin 3,dH a a i)-(∑ a:Fin 3,dH i a a)+
+        3*(∑ a:Fin 3,q a*H X a i)-q i*(∑ a:Fin 3,H X a a) := by
+  unfold covDiv3
+  simp_rw [metric_inv_apply hl,hdK,hΓ,christoffelExpr,hdtr]
+  dsimp only [second]
+  simp only [Matrix.smul_apply,smul_eq_mul]
+  fin_cases i <;> simp [Fin.sum_univ_three,delta] <;> field_simp [hl] <;>
+    first | ring | rw [hHsymm 1 0,hHsymm 2 0,hHsymm 2 1] <;> ring
+
+end ConformalCoordinates
+
+
+namespace WarpedTensorAlgebra
+
+open ConformalCoordinates
+
+private def Hmat (n b : Fin 3→ℝ) (θ k h V S : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  fun i j=>h*delta i j+(k-h)*n i*n j+V*θ*(n i*b j+b i*n j)-S*b i*b j
+
+private theorem Hmat_symm (n b : Fin 3→ℝ) (θ k h V S : ℝ) (i j : Fin 3) :
+    Hmat n b θ k h V S i j=Hmat n b θ k h V S j i := by
+  have hd : delta i j=delta j i := by simp [delta,eq_comm]
+  unfold Hmat
+  rw [hd]
+  ring
+
+private theorem Hmat_trace {n b : Fin 3→ℝ} {θ : ℝ}
+    (hn : ∑ i:Fin 3,(n i)^2=1) (hnb : ∑ i:Fin 3,n i*b i=0)
+    (hb : ∑ i:Fin 3,(b i)^2=1-θ^2) (k h V S : ℝ) :
+    (∑ i:Fin 3,Hmat n b θ k h V S i i)=k+2*h-S*(1-θ^2) := by
+  have he : (∑ i:Fin 3,Hmat n b θ k h V S i i)=
+      3*h+(k-h)*(∑ i:Fin 3,(n i)^2)+2*V*θ*(∑ i:Fin 3,n i*b i)-S*(∑ i:Fin 3,(b i)^2) := by
+    simp [Hmat,Fin.sum_univ_three,delta]
+    ring
+  rw [he,hn,hnb,hb]
+  ring
+
+private theorem Hmat_norm_sq {n b : Fin 3→ℝ} {θ : ℝ}
+    (hn : ∑ i:Fin 3,(n i)^2=1) (hnb : ∑ i:Fin 3,n i*b i=0)
+    (hb : ∑ i:Fin 3,(b i)^2=1-θ^2) (k h V S : ℝ) :
+    (∑ i:Fin 3,∑ j:Fin 3,(Hmat n b θ k h V S i j)^2)=
+      k^2+2*(V*θ)^2*(1-θ^2)+2*h^2-2*h*S*(1-θ^2)+S^2*(1-θ^2)^2 := by
+  let N := ∑ i:Fin 3,(n i)^2
+  let B := ∑ i:Fin 3,(b i)^2
+  let Q := ∑ i:Fin 3,n i*b i
+  have hN : N=1 := hn
+  have hB : B=1-θ^2 := hb
+  have hQ : Q=0 := hnb
+  have he : (∑ i:Fin 3,∑ j:Fin 3,(Hmat n b θ k h V S i j)^2)=
+      3*h^2+(k-h)^2*N^2+2*(V*θ)^2*(N*B+Q^2)+S^2*B^2+
+      2*h*(k-h)*N+4*h*V*θ*Q-2*h*S*B+
+      4*(k-h)*V*θ*N*Q-2*(k-h)*S*Q^2-4*V*θ*S*Q*B := by
+    simp [Hmat,N,B,Q,Fin.sum_univ_three,delta]
+    ring
+  rw [he,hN,hB,hQ]
+  ring
+
+private theorem Hmat_contraction {n b : Fin 3→ℝ}
+    (hn : ∑ i:Fin 3,(n i)^2=1) (hnb : ∑ i:Fin 3,n i*b i=0)
+    (θ k h V S : ℝ) (i : Fin 3) :
+    (∑ a:Fin 3,n a*Hmat n b θ k h V S a i)=k*n i+V*θ*b i := by
+  let N := ∑ a:Fin 3,(n a)^2
+  let Q := ∑ a:Fin 3,n a*b a
+  have hN : N=1 := hn
+  have hQ : Q=0 := hnb
+  have he : (∑ a:Fin 3,n a*Hmat n b θ k h V S a i)=
+      h*n i+(k-h)*N*n i+V*θ*(N*b i+Q*n i)-S*Q*b i := by
+    fin_cases i <;> simp [Hmat,N,Q,Fin.sum_univ_three,delta] <;> ring
+  rw [he,hN,hQ]
+  ring
+
+private def Dn (n : Fin 3→ℝ) (a i : Fin 3) : ℝ := delta a i-n a*n i
+private def Db (n b : Fin 3→ℝ) (θ : ℝ) (a i : Fin 3) : ℝ :=
+  -b a*n i-θ*Dn n a i
+
+/-- The derivative of H with respect to Cartesian coordinate a,
+multiplied by the radial variable s. Dots are derivatives in τ
+at fixed angular coordinate, and θ_a s=b_a. -/
+private def Hjet (n b : Fin 3→ℝ) (θ k h V S kd hd Vd Sd A₂ E₂ : ℝ)
+    (a i j : Fin 3) : ℝ :=
+  let hDa := -n a*hd+2*E₂*θ*b a
+  let kDa := -n a*kd+2*A₂*θ*b a
+  let wDa := -n a*Vd*θ+V*b a
+  let sDa := -n a*Sd
+  hDa*delta i j+(kDa-hDa)*n i*n j+
+    (k-h)*(Dn n a i*n j+n i*Dn n a j)+
+    wDa*(n i*b j+b i*n j)+V*θ*(Dn n a i*b j+n i*Db n b θ a j+
+      Db n b θ a i*n j+b i*Dn n a j)-
+    sDa*b i*b j-S*(Db n b θ a i*b j+b i*Db n b θ a j)
+
+private theorem Hjet_div {n b : Fin 3→ℝ} {θ : ℝ}
+    (hn : ∑ i:Fin 3,(n i)^2=1) (hnb : ∑ i:Fin 3,n i*b i=0)
+    (hb : ∑ i:Fin 3,(b i)^2=1-θ^2)
+    (k h V S kd hd Vd Sd A₂ E₂ : ℝ) (i : Fin 3) :
+    (∑ a:Fin 3,Hjet n b θ k h V S kd hd Vd Sd A₂ E₂ a a i)=
+      (-kd+2*k-2*h+V*(1-3*θ^2)+S*(1-θ^2))*n i+
+      (2*E₂-Vd+3*V+3*S)*θ*b i := by
+  let N := ∑ a:Fin 3,(n a)^2
+  let B := ∑ a:Fin 3,(b a)^2
+  let Q := ∑ a:Fin 3,n a*b a
+  have hN : N=1 := hn
+  have hB : B=1-θ^2 := hb
+  have hQ : Q=0 := hnb
+  have he : (∑ a:Fin 3,Hjet n b θ k h V S kd hd Vd Sd A₂ E₂ a a i)=
+      -n i*hd+2*E₂*θ*b i+
+      (-(kd-hd)*N+2*(A₂-E₂)*θ*Q+(k-h)*(4-2*N))*n i+
+      (-Vd*θ*N+V*Q)*b i+(-Vd*θ*Q+V*B)*n i+
+      V*θ*((4-N)*b i+(-3*Q-θ*(4-2*N))*n i)+
+      Sd*Q*b i+S*((Q+θ*(4-N))*b i+(B-θ*Q)*n i) := by
+    fin_cases i <;> simp [Hjet,Dn,Db,N,B,Q,Fin.sum_univ_three,delta] <;> ring
+  rw [he,hN,hB,hQ]
+  ring
+
+private theorem Hjet_trace {n b : Fin 3→ℝ} {θ : ℝ}
+    (hn : ∑ i:Fin 3,(n i)^2=1) (hnb : ∑ i:Fin 3,n i*b i=0)
+    (hb : ∑ i:Fin 3,(b i)^2=1-θ^2)
+    (k h V S kd hd Vd Sd A₂ E₂ : ℝ) (i : Fin 3) :
+    (∑ a:Fin 3,Hjet n b θ k h V S kd hd Vd Sd A₂ E₂ i a a)=
+      (-kd-2*hd+Sd*(1-θ^2))*n i+2*(A₂+2*E₂+S)*θ*b i := by
+  let N := ∑ a:Fin 3,(n a)^2
+  let B := ∑ a:Fin 3,(b a)^2
+  let Q := ∑ a:Fin 3,n a*b a
+  have hN : N=1 := hn
+  have hB : B=1-θ^2 := hb
+  have hQ : Q=0 := hnb
+  have he : (∑ a:Fin 3,Hjet n b θ k h V S kd hd Vd Sd A₂ E₂ i a a)=
+      3*(-n i*hd+2*E₂*θ*b i)+
+      (-(kd-hd)*n i+2*(A₂-E₂)*θ*b i)*N+
+      2*(k-h)*(1-N)*n i+
+      2*(-n i*Vd*θ+V*b i)*Q+
+      2*V*θ*((1-N)*b i-(Q+θ*(1-N))*n i)+
+      Sd*n i*B+2*S*((Q+θ)*b i-θ*Q*n i) := by
+    fin_cases i <;> simp [Hjet,Dn,Db,N,B,Q,Fin.sum_univ_three,delta] <;> ring
+  rw [he,hN,hB,hQ]
+  ring
+
+end WarpedTensorAlgebra
+
+namespace RadialJets
+
+open TruthMines.VacuumTrappedSurfaces
+open ConformalCoordinates WarpedTensorAlgebra
+
+private def radius (X : Vec3) : ℝ := ‖X‖
+private def tau (X : Vec3) : ℝ := Real.log 6-Real.log (radius X)
+private def normal (X : Vec3) (i : Fin 3) : ℝ := X i/radius X
+private def polar (X : Vec3) : ℝ := normal X 2
+private def angular (X : Vec3) (i : Fin 3) : ℝ := delta i 2-polar X*normal X i
+
+/-- A scaled directional jet. Its differential is the genuine Cartesian
+partial derivative, with the common nonzero radial denominator cleared. -/
+private structure Jet (X : Vec3) (a : Fin 3) (f : Vec3→ℝ) (d : ℝ) : Prop where
+  differentiable : DifferentiableAt ℝ f X
+  derivative : radius X*pderiv3 a f X=d
+
+variable {X : Vec3} {a : Fin 3} {f g : Vec3→ℝ} {df dg : ℝ}
+
+private theorem Jet.const (c : ℝ) : Jet X a (fun _=>c) 0 :=
+  ⟨differentiableAt_const _,by simp [pderiv3_const]⟩
+
+private theorem Jet.add (hf : Jet X a f df) (hg : Jet X a g dg) :
+    Jet X a (fun Y=>f Y+g Y) (df+dg) := by
+  refine ⟨hf.differentiable.add hg.differentiable,?_⟩
+  rw [pderiv3_add hf.differentiable hg.differentiable,mul_add,hf.derivative,hg.derivative]
+
+private theorem Jet.comp {F : ℝ→ℝ} {F' : ℝ} (hf : Jet X a f df)
+    (hF : HasDerivAt F F' (f X)) :
+    Jet X a (fun Y=>F (f Y)) (F'*df) := by
+  refine ⟨hF.differentiableAt.comp X hf.differentiable,?_⟩
+  have h : pderiv3 a (fun Y=>F (f Y)) X=F'*pderiv3 a f X := by
+    unfold pderiv3
+    change fderiv ℝ (F ∘ f) X (basisVec3 a)=_
+    rw [(hF.hasFDerivAt.comp X hf.differentiable.hasFDerivAt).fderiv,
+      ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,smul_eq_mul,mul_comm]
+  rw [h,show radius X*(F'*pderiv3 a f X)=F'*(radius X*pderiv3 a f X) by ring,hf.derivative]
+
+private theorem Jet.neg (hf : Jet X a f df) : Jet X a (fun Y=>-f Y) (-df) := by
+  simpa using hf.comp ((hasDerivAt_id (f X)).neg)
+
+private theorem Jet.sub (hf : Jet X a f df) (hg : Jet X a g dg) :
+    Jet X a (fun Y=>f Y-g Y) (df-dg) := by simpa [sub_eq_add_neg] using hf.add hg.neg
+
+private theorem Jet.mul (hf : Jet X a f df) (hg : Jet X a g dg) :
+    Jet X a (fun Y=>f Y*g Y) (df*g X+f X*dg) := by
+  refine ⟨hf.differentiable.mul hg.differentiable,?_⟩
+  rw [pderiv3_mul hf.differentiable hg.differentiable]
+  calc
+    _=(radius X*pderiv3 a f X)*g X+f X*(radius X*pderiv3 a g X) := by ring
+    _=_ := by rw [hf.derivative,hg.derivative]
+
+private theorem Jet.inv (hf : Jet X a f df) (hn : f X≠0) :
+    Jet X a (fun Y=>(f Y)⁻¹) (-((f X)^2)⁻¹*df) := by
+  simpa using hf.comp (hasDerivAt_inv hn)
+
+private theorem Jet.div (hf : Jet X a f df) (hg : Jet X a g dg) (hn : g X≠0) :
+    Jet X a (fun Y=>f Y/g Y) ((df*g X-f X*dg)/(g X)^2) := by
+  convert hf.mul (hg.inv hn) using 1
+  · ext Y; exact div_eq_mul_inv _ _
+  · field_simp [hn]
+    ring
+
+private theorem Jet.pow (hf : Jet X a f df) (n : ℕ) :
+    Jet X a (fun Y=>(f Y)^n) ((n:ℝ)*(f X)^(n-1)*df) :=
+  hf.comp ((hasDerivAt_id (f X)).pow n)
+
+private theorem radius_pos {X : Vec3} (hX : X≠0) : 0<radius X :=
+  norm_pos_iff.mpr hX
+
+private theorem radius_jet (a : Fin 3) {X : Vec3} (hX : X≠0) :
+    Jet X a radius (X a) := by
+  have hnorm : DifferentiableAt ℝ (fun Y:Vec3=>‖Y‖^2) X :=
+    (contDiff_norm_sq ℝ).differentiable (by simp) X
+  have hpart : pderiv3 a (fun Y:Vec3=>‖Y‖^2) X=2*X a := by
+    simpa only [sub_zero] using pderiv3_norm_sq_sub a 0 X
+  have hj : Jet X a (fun Y:Vec3=>‖Y‖^2) (radius X*(2*X a)) :=
+    ⟨hnorm,by rw [hpart]⟩
+  have hs := hj.comp (Real.hasDerivAt_sqrt (pow_ne_zero 2 (norm_ne_zero_iff.mpr hX)))
+  have hf : (fun Y:Vec3=>Real.sqrt (‖Y‖^2))=radius :=
+    funext fun Y=>Real.sqrt_sq (norm_nonneg Y)
+  rw [hf,Real.sqrt_sq (norm_nonneg X)] at hs
+  convert hs using 1
+  change X a=1/(2*radius X)*(radius X*(2*X a))
+  field_simp [(radius_pos hX).ne']
+
+private theorem tau_jet (a : Fin 3) {X : Vec3} (hX : X≠0) :
+    Jet X a tau (-normal X a) := by
+  have h := (Jet.const (X:=X) (a:=a) (Real.log 6)).sub
+    ((radius_jet a hX).comp (Real.hasDerivAt_log (radius_pos hX).ne'))
+  convert h using 1
+  unfold normal
+  ring
+
+private theorem normal_jet (a i : Fin 3) {X : Vec3} (hX : X≠0) :
+    Jet X a (fun Y=>normal Y i) (Dn (normal X) a i) := by
+  have hc : Jet X a (fun Y=>Y i) (radius X*delta a i) :=
+    ⟨(EuclideanSpace.proj i).differentiableAt,by
+      rw [pderiv3_coord]
+      simp [delta,eq_comm]⟩
+  have h := hc.div (radius_jet a hX) (radius_pos hX).ne'
+  convert h using 1
+  unfold Dn normal
+  field_simp [(radius_pos hX).ne']
+  ring
+
+private theorem polar_jet (a : Fin 3) {X : Vec3} (hX : X≠0) :
+    Jet X a polar (angular X a) := by
+  convert normal_jet a 2 hX using 1
+  simp [Dn,angular,polar]
+  ring
+
+private theorem angular_jet (a i : Fin 3) {X : Vec3} (hX : X≠0) :
+    Jet X a (fun Y=>angular Y i) (Db (normal X) (angular X) (polar X) a i) := by
+  have h := (Jet.const (X:=X) (a:=a) (delta i 2)).sub
+    ((polar_jet a hX).mul (normal_jet a i hX))
+  convert h using 1
+  unfold Db
+  ring
+
+private theorem normal_unit {X : Vec3} (hX : X≠0) :
+    ∑ i:Fin 3,(normal X i)^2=1 := by
+  have hs : ∑ i:Fin 3,(X i)^2=(radius X)^2 := by
+    unfold radius
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [Real.norm_eq_abs,sq_abs]
+  unfold normal
+  simp_rw [div_pow]
+  rw [←Finset.sum_div,hs,div_self (pow_ne_zero 2 (radius_pos hX).ne')]
+
+private theorem angular_orthogonal {X : Vec3} (hX : X≠0) :
+    ∑ i:Fin 3,normal X i*angular X i=0 := by
+  have hn := normal_unit hX
+  have he : (∑ i:Fin 3,normal X i*angular X i)=
+      polar X-polar X*(∑ i:Fin 3,(normal X i)^2) := by
+    simp [angular,polar,delta,Fin.sum_univ_three]
+    ring
+  rw [he,hn,mul_one,sub_self]
+
+private theorem angular_norm_sq {X : Vec3} (hX : X≠0) :
+    ∑ i:Fin 3,(angular X i)^2=1-(polar X)^2 := by
+  have hn := normal_unit hX
+  have he : (∑ i:Fin 3,(angular X i)^2)=
+      1-2*(polar X)^2+(polar X)^2*(∑ i:Fin 3,(normal X i)^2) := by
+    simp [angular,polar,delta,Fin.sum_univ_three]
+    ring
+  rw [he,hn]
+  ring
+
+end RadialJets
+
+
+namespace ProfileGeometry
+
+open TruthMines.VacuumTrappedSurfaces
+open ConformalCoordinates WarpedTensorAlgebra RadialJets
+open scoped Matrix
+
+/-- Smooth scalar controls and state functions in the rescaled radial
+parameter. The equation predicates below are proved by constructing
+the controlled trajectory; they are not input to the final result. -/
+structure Profile where
+  p : ℝ→ℝ
+  v : ℝ→ℝ
+  P : ℝ→ℝ
+  T : ℝ→ℝ
+  rho : ℝ→ℝ
+  p_smooth : ContDiff ℝ ∞ p
+  v_smooth : ContDiff ℝ ∞ v
+  P_smooth : ContDiff ℝ ∞ P
+  T_smooth : ContDiff ℝ ∞ T
+  rho_smooth : ContDiff ℝ ∞ rho
+
+def Profile.r (F : Profile) (t : ℝ) : ℝ := 6*Real.exp (primitive F.p t)
+
+theorem Profile.r_pos (F : Profile) (t : ℝ) : 0<F.r t := by unfold Profile.r; positivity
+theorem Profile.r_smooth (F : Profile) : ContDiff ℝ ∞ F.r :=
+  contDiff_const.mul (Real.contDiff_exp.comp (primitive_smooth F.p_smooth))
+theorem Profile.r_deriv (F : Profile) (t : ℝ) :
+    HasDerivAt F.r (F.r t*F.p t) t := by
+  convert ((primitive_deriv F.p_smooth.continuous t).exp).const_mul 6 using 1
+  unfold Profile.r
+  ring
+
+def Profile.SolvesAt (F : Profile) (t : ℝ) : Prop :=
+  HasDerivAt F.p (velocityRate (F.r t) (F.p t) (F.v t) (F.P t) (F.T t) (F.rho t)) t ∧
+  HasDerivAt F.v (amplitudeRate (F.p t) (F.v t) (F.T t) (F.rho t)) t ∧
+  HasDerivAt F.P (piRate (F.p t) (F.P t) (F.T t) (F.rho t)) t ∧
+  HasDerivAt F.T (torsionRate (F.p t) (F.T t) (F.rho t)) t
+
+private def A0 (F : Profile) (t : ℝ) : ℝ := radial₀ (F.v t) (F.P t) (F.T t) (F.rho t)
+private def A2 (F : Profile) (t : ℝ) : ℝ := radial₂ (F.v t) (F.T t) (F.rho t)
+private def E0 (F : Profile) (t : ℝ) : ℝ := angular₀ (F.v t) (F.P t) (F.rho t)
+private def E2 (F : Profile) (t : ℝ) : ℝ := angular₂ (F.v t) (F.rho t)
+private def S2 (F : Profile) (t : ℝ) : ℝ := angularRank (F.v t) (F.rho t)
+private def V (F : Profile) (t : ℝ) : ℝ := F.v t*F.T t
+
+private theorem A0_smooth (F : Profile) : ContDiff ℝ ∞ (A0 F) := by
+  have := F.v_smooth; have := F.P_smooth; have := F.T_smooth; have := F.rho_smooth
+  unfold A0 radial₀; fun_prop
+private theorem A2_smooth (F : Profile) : ContDiff ℝ ∞ (A2 F) := by
+  have := F.v_smooth; have := F.T_smooth; have := F.rho_smooth
+  unfold A2 radial₂; fun_prop
+private theorem E0_smooth (F : Profile) : ContDiff ℝ ∞ (E0 F) := by
+  have := F.v_smooth; have := F.P_smooth; have := F.rho_smooth
+  unfold E0 angular₀; fun_prop
+private theorem E2_smooth (F : Profile) : ContDiff ℝ ∞ (E2 F) := by
+  have := F.v_smooth; have := F.rho_smooth
+  unfold E2 angular₂; fun_prop
+private theorem S2_smooth (F : Profile) : ContDiff ℝ ∞ (S2 F) := by
+  have := F.v_smooth; have := F.rho_smooth
+  unfold S2 angularRank; fun_prop
+private theorem V_smooth (F : Profile) : ContDiff ℝ ∞ (V F) := F.v_smooth.mul F.T_smooth
+
+private def lfun (F : Profile) (X : Vec3) := F.r (tau X)/radius X
+private def qfun (F : Profile) (X : Vec3) (i : Fin 3) :=
+  -(F.p (tau X)+1)*normal X i/radius X
+
+private def K0 (F : Profile) (X : Vec3) : ℝ := A0 F (tau X)+A2 F (tau X)*(polar X)^2
+private def H0 (F : Profile) (X : Vec3) : ℝ := E0 F (tau X)+E2 F (tau X)*(polar X)^2
+private def Kdot (F : Profile) (X : Vec3) : ℝ :=
+  deriv (A0 F) (tau X)+deriv (A2 F) (tau X)*(polar X)^2
+private def Hdot (F : Profile) (X : Vec3) : ℝ :=
+  deriv (E0 F) (tau X)+deriv (E2 F) (tau X)*(polar X)^2
+
+private def Hfield (F : Profile) : Sym2Field3 := fun X=>
+  Hmat (normal X) (angular X) (polar X) (K0 F X) (H0 F X)
+    (V F (tau X)) (S2 F (tau X))
+
+/-- Actual local Cartesian matrix fields on the punctured ball, with
+No division by p (including the minimal sphere). -/
+def Profile.gCoord (F : Profile) : Sym2Field3 := ConformalCoordinates.metric (lfun F)
+def Profile.kCoord (F : Profile) : Sym2Field3 := ConformalCoordinates.second (lfun F) (Hfield F)
+
+private theorem lfun_pos (F : Profile) {X : Vec3} (hX : X≠0) : 0<lfun F X :=
+  div_pos (F.r_pos _) (radius_pos hX)
+
+private theorem lfun_jet (F : Profile) {X : Vec3} (hX : X≠0) (a : Fin 3) :
+    Jet X a (lfun F) (-(F.p (tau X)+1)*normal X a*lfun F X) := by
+  have hR := (tau_jet a hX).comp (F.r_deriv (tau X))
+  have H := hR.div (radius_jet a hX) (radius_pos hX).ne'
+  convert H using 1
+  unfold lfun normal
+  field_simp [(radius_pos hX).ne']
+  ring
+
+private theorem lfun_partial (F : Profile) {X : Vec3} (hX : X≠0) (a : Fin 3) :
+    pderiv3 a (lfun F) X=lfun F X*qfun F X a := by
+  have h := (lfun_jet F hX a).derivative
+  apply mul_left_cancel₀ (radius_pos hX).ne'
+  rw [h]
+  unfold qfun
+  field_simp [(radius_pos hX).ne']
+  ring
+
+private theorem qfun_jet (F : Profile) {X : Vec3} (hX : X≠0) (a i : Fin 3) :
+    Jet X a (fun Y=>qfun F Y i)
+      (((deriv F.p (tau X)+2*(F.p (tau X)+1))*normal X a*normal X i-
+        (F.p (tau X)+1)*delta a i)/radius X) := by
+  have hp := (tau_jet a hX).comp
+    ((F.p_smooth.differentiable (by simp) (tau X)).hasDerivAt)
+  have h1 := hp.add (Jet.const (X:=X) (a:=a) 1)
+  have hn := normal_jet a i hX
+  have hQ := (h1.mul hn).neg.div (radius_jet a hX) (radius_pos hX).ne'
+  convert hQ using 1
+  · funext Y; unfold qfun; ring
+  · unfold Dn normal
+    field_simp [(radius_pos hX).ne']
+    ring
+
+private def dqfun (F : Profile) (X : Vec3) (a i : Fin 3) : ℝ :=
+  ((deriv F.p (tau X)+2*(F.p (tau X)+1))*normal X a*normal X i-
+        (F.p (tau X)+1)*delta a i)/(radius X)^2
+
+private theorem qfun_partial (F : Profile) {X : Vec3} (hX : X≠0) (a i : Fin 3) :
+    pderiv3 a (fun Y=>qfun F Y i) X=dqfun F X a i := by
+  have h := (qfun_jet F hX a i).derivative
+  apply mul_left_cancel₀ (radius_pos hX).ne'
+  rw [h]
+  unfold dqfun
+  field_simp [(radius_pos hX).ne']
+
+private theorem gamma_eq (F : Profile) {X : Vec3} (hX : X≠0) (k i j : Fin 3) :
+    christoffel3 F.gCoord X k i j=christoffelExpr (qfun F X) k i j :=
+  christoffel_eq (lfun_pos F hX).ne' (lfun_jet F hX 0).differentiable
+    (qfun F X) (lfun_partial F hX) k i j
+
+private theorem gamma_partial (F : Profile) {X : Vec3} (hX : X≠0) (a k i j : Fin 3) :
+    pderiv3 a (fun Y=>christoffel3 F.gCoord Y k i j) X=
+      delta k i*dqfun F X a j+delta k j*dqfun F X a i-delta i j*dqfun F X a k := by
+  have he : (fun Y=>christoffel3 F.gCoord Y k i j)=ᶠ[𝓝 X]
+      (fun Y=>christoffelExpr (qfun F Y) k i j) :=
+    eventually_of_mem ((isClosed_singleton : IsClosed ({0}:Set Vec3)).isOpen_compl.mem_nhds (by simpa using hX))
+      (fun Y hY=>gamma_eq F hY k i j)
+  rw [pderiv3_eq_of_eventuallyEq he]
+  have hq (i : Fin 3) := qfun_jet F hX a i
+  have c (v : ℝ) := Jet.const (X:=X) (a:=a) v
+  have J := (((c (delta k i)).mul (hq j)).add ((c (delta k j)).mul (hq i))).sub
+    ((c (delta i j)).mul (hq k))
+  have H := J.derivative
+  change radius X*pderiv3 a (fun Y=>christoffelExpr (qfun F Y) k i j) X=_ at H
+  apply mul_left_cancel₀ (radius_pos hX).ne'
+  rw [H]
+  unfold dqfun
+  field_simp [(radius_pos hX).ne']
+  ring
+
+private theorem scalar_exact (F : Profile) {X : Vec3} (hX : X≠0) :
+    scalarCurvature3 F.gCoord X =
+      2*(1-(F.p (tau X))^2-2*deriv F.p (tau X))/(F.r (tau X))^2 := by
+  rw [show F.gCoord=ConformalCoordinates.metric (lfun F) from rfl,
+    scalar_eq (lfun_pos F hX).ne' (qfun F X) (dqfun F X)
+      (gamma_eq F hX) (gamma_partial F hX)]
+  have hN := normal_unit hX
+  let p:=F.p (tau X)
+  let dp:=deriv F.p (tau X)
+  let s:=radius X
+  have hs : s≠0 := (radius_pos hX).ne'
+  have hsum₁ : (∑ i:Fin 3,dqfun F X i i)=(dp-p-1)/s^2 := by
+    have he : (∑ i:Fin 3,dqfun F X i i)=
+        ((dp+2*(p+1))*(∑ i:Fin 3,(normal X i)^2)-3*(p+1))/s^2 := by
+      simp [dqfun,p,dp,s,delta,Fin.sum_univ_three]
+      ring
+    rw [he,hN]
+    ring
+  have hsum₂ : (∑ i:Fin 3,(qfun F X i)^2)=(p+1)^2/s^2 := by
+    have he : (∑ i:Fin 3,(qfun F X i)^2)=
+        (p+1)^2*(∑ i:Fin 3,(normal X i)^2)/s^2 := by
+      simp [qfun,p,s,Fin.sum_univ_three]
+      ring
+    rw [he,hN,mul_one]
+  rw [hsum₁,hsum₂]
+  unfold lfun
+  change ((F.r (tau X)/s)^2)⁻¹*(-4*((dp-p-1)/s^2)-2*((p+1)^2/s^2))=
+    2*(1-p^2-2*dp)/(F.r (tau X))^2
+  field_simp [hs,(F.r_pos _).ne']
+  ring
+
+private def JH (F : Profile) (X : Vec3) (a i j : Fin 3) : ℝ :=
+  Hjet (normal X) (angular X) (polar X) (K0 F X) (H0 F X)
+    (V F (tau X)) (S2 F (tau X)) (Kdot F X) (Hdot F X)
+    (deriv (V F) (tau X)) (deriv (S2 F) (tau X))
+    (A2 F (tau X)) (E2 F (tau X)) a i j
+
+private theorem Hfield_jet (F : Profile) {X : Vec3} (hX : X≠0) (a i j : Fin 3) :
+    Jet X a (fun Y=>Hfield F Y i j) (JH F X a i j) := by
+  let θ := polar_jet a hX
+  let ni := normal_jet a i hX
+  let nj := normal_jet a j hX
+  let bi := angular_jet a i hX
+  let bj := angular_jet a j hX
+  let c (v : ℝ) := Jet.const (X:=X) (a:=a) v
+  have jF (f : ℝ→ℝ) (hf : ContDiff ℝ ∞ f) :=
+    (tau_jet a hX).comp ((hf.differentiable (by simp) (tau X)).hasDerivAt)
+  have jk := (jF (A0 F) (A0_smooth F)).add ((jF (A2 F) (A2_smooth F)).mul (θ.pow 2))
+  have jh := (jF (E0 F) (E0_smooth F)).add ((jF (E2 F) (E2_smooth F)).mul (θ.pow 2))
+  have jv := jF (V F) (V_smooth F)
+  have js := jF (S2 F) (S2_smooth F)
+  have J := (((jh.mul (c (delta i j))).add (((jk.sub jh).mul ni).mul nj)).add
+      ((jv.mul θ).mul ((ni.mul bj).add (bi.mul nj)))).sub ((js.mul bi).mul bj)
+  convert J using 1
+  · rfl
+  · unfold JH Hjet K0 H0 Kdot Hdot
+    dsimp only [θ,ni,nj,bi,bj,c]
+    ring
+
+private theorem Hfield_partial (F : Profile) {X : Vec3} (hX : X≠0) (a i j : Fin 3) :
+    pderiv3 a (fun Y=>Hfield F Y i j) X=JH F X a i j/radius X := by
+  apply (eq_div_iff (radius_pos hX).ne').2
+  rw [mul_comm,(Hfield_jet F hX a i j).derivative]
+
+private theorem kCoord_partial (F : Profile) {X : Vec3} (hX : X≠0) (a i j : Fin 3) :
+    pderiv3 a (fun Y=>F.kCoord Y i j) X=
+      (lfun F X)^2*(2*qfun F X a*Hfield F X i j+JH F X a i j/radius X) := by
+  have J := ((lfun_jet F hX a).pow 2).mul (Hfield_jet F hX a i j)
+  have H := J.derivative
+  change radius X*pderiv3 a (fun Y=>F.kCoord Y i j) X=_ at H
+  apply mul_left_cancel₀ (radius_pos hX).ne'
+  rw [H]
+  unfold qfun
+  field_simp [(radius_pos hX).ne']
+  ring
+
+private theorem trace_partial (F : Profile) {X : Vec3} (hX : X≠0) (i : Fin 3) :
+    pderiv3 i (covTrace3 F.gCoord F.kCoord) X =
+      ∑ a:Fin 3,JH F X i a a/radius X := by
+  have he : covTrace3 F.gCoord F.kCoord=ᶠ[𝓝 X]
+      (fun Y=>∑ a:Fin 3,Hfield F Y a a) :=
+    eventually_of_mem ((isClosed_singleton : IsClosed ({0}:Set Vec3)).isOpen_compl.mem_nhds (by simpa using hX))
+      (fun Y hY=>trace_eq (Hfield F) (lfun_pos F hY).ne')
+  rw [pderiv3_eq_of_eventuallyEq he]
+  rw [show (fun Y=>∑ a:Fin 3,Hfield F Y a a)=(fun Y=>∑ a∈(Finset.univ:Finset (Fin 3)),Hfield F Y a a) by simp]
+  rw [pderiv3_sum _ (fun a _=>(Hfield_jet F hX i a a).differentiable) i]
+  simp_rw [Hfield_partial F hX]
+  simp
+
+private theorem hamiltonian_exact (F : Profile) {X : Vec3} (hX : X≠0)
+    (hsol : F.SolvesAt (tau X)) :
+    scalarCurvature3 F.gCoord X+(covTrace3 F.gCoord F.kCoord X)^2-
+      covNormSq3 F.gCoord F.kCoord X=0 := by
+  have hn:=normal_unit hX
+  have hb:=angular_norm_sq hX
+  have hnb:=angular_orthogonal hX
+  rw [scalar_exact F hX,trace_eq (Hfield F) (lfun_pos F hX).ne',
+    norm_sq_eq (Hfield F) (lfun_pos F hX).ne']
+  simp_rw [Hfield]
+  rw [Hmat_trace hn hnb hb,Hmat_norm_sq hn hnb hb]
+  have hpol := hamiltonian_algebra (F.v (tau X)) (F.P (tau X))
+    (F.T (tau X)) (F.rho (tau X)) (polar X)
+  dsimp only at hpol
+  change _+(_)^2-_=0
+  rw [hsol.1.deriv]
+  have hs := scalar_numerator (F.r (tau X)) (F.p (tau X)) (F.v (tau X))
+    (F.P (tau X)) (F.T (tau X)) (F.rho (tau X))
+  have hr : F.r (tau X)≠0 := (F.r_pos _).ne'
+  simp only [K0,H0,A0,A2,E0,E2,S2,V] at *
+  apply mul_left_cancel₀ (pow_ne_zero 2 hr)
+  field_simp [hr]
+  nlinarith [hpol,hs]
+
+
+private theorem momentum_exact (F : Profile) {X : Vec3} (hX : X≠0)
+    (hsol : F.SolvesAt (tau X)) (i : Fin 3) :
+    covDiv3 F.gCoord F.kCoord X i-pderiv3 i (covTrace3 F.gCoord F.kCoord) X=0 := by
+  let t:=tau X
+  let s:=radius X
+  let θ:=polar X
+  let n:=normal X
+  let b:=angular X
+  let k:=K0 F X
+  let h:=H0 F X
+  let Vt:=V F t
+  let St:=S2 F t
+  let kd:=Kdot F X
+  let hd:=Hdot F X
+  let Vd:=deriv (V F) t
+  let Sd:=deriv (S2 F) t
+  let p:=F.p t
+  have hs : s≠0 := (radius_pos hX).ne'
+  have hn : ∑ a:Fin 3,(n a)^2=1 := normal_unit hX
+  have hnb : ∑ a:Fin 3,n a*b a=0 := angular_orthogonal hX
+  have hb : ∑ a:Fin 3,(b a)^2=1-θ^2 := angular_norm_sq hX
+  have hsym (a j : Fin 3) : Hfield F X a j=Hfield F X j a :=
+    Hmat_symm _ _ _ _ _ _ _ _ _
+  have hm := momentum_eq (lfun_pos F hX).ne' (Hfield F) hsym
+    (qfun F X) (fun a j k=>JH F X a j k/radius X)
+    (gamma_eq F hX) (kCoord_partial F hX) (trace_partial F hX) i
+  change covDiv3 F.gCoord F.kCoord X i-pderiv3 i (covTrace3 F.gCoord F.kCoord) X=
+      _ at hm
+  rw [hm]
+  have hdiv : (∑ a:Fin 3,JH F X a a i/radius X)=
+      ((-kd+2*k-2*h+Vt*(1-3*θ^2)+St*(1-θ^2))*n i+
+        (2*E2 F t-Vd+3*Vt+3*St)*θ*b i)/s := by
+    rw [←Finset.sum_div]
+    exact congrArg (fun v:ℝ=>v/s)
+      (Hjet_div hn hnb hb k h Vt St kd hd Vd Sd (A2 F t) (E2 F t) i)
+  have htrace : (∑ a:Fin 3,JH F X i a a/radius X)=
+      ((-kd-2*hd+Sd*(1-θ^2))*n i+2*(A2 F t+2*E2 F t+St)*θ*b i)/s := by
+    rw [←Finset.sum_div]
+    exact congrArg (fun v:ℝ=>v/s)
+      (Hjet_trace hn hnb hb k h Vt St kd hd Vd Sd (A2 F t) (E2 F t) i)
+  have hsum : (∑ a:Fin 3,qfun F X a*Hfield F X a i)=
+      -(p+1)/s*(k*n i+Vt*θ*b i) := by
+    have hs' : (∑ a:Fin 3,qfun F X a*Hfield F X a i)=
+        -(p+1)/s*(∑ a:Fin 3,n a*Hfield F X a i) := by
+      simp [qfun,p,n,t,s,Fin.sum_univ_three]
+      ring
+    rw [hs']
+    congr 1
+    exact Hmat_contraction hn hnb θ k h Vt St i
+  have htr : (∑ a:Fin 3,Hfield F X a a)=k+2*h-St*(1-θ^2) :=
+    Hmat_trace hn hnb hb k h Vt St
+  rw [hdiv,htrace,hsum,htr]
+  change _- _+3*_-qfun F X i*_=0
+  have hq : qfun F X i=-(p+1)*n i/s := rfl
+  rw [hq]
+  let vr:=amplitudeRate p (F.v t) (F.T t) (F.rho t)
+  let Pr:=piRate p (F.P t) (F.T t) (F.rho t)
+  let Tr:=torsionRate p (F.T t) (F.rho t)
+  have hvd : HasDerivAt F.v vr t := hsol.2.1
+  have hPd : HasDerivAt F.P Pr t := hsol.2.2.1
+  have hTd : HasDerivAt F.T Tr t := hsol.2.2.2
+  have hVd : Vd=vr*F.T t+F.v t*Tr :=
+    (hvd.mul hTd).deriv
+  have hE : 2*h-St*(1-θ^2)=F.v t*(F.P t-1)+F.v t*θ^2 := by
+    unfold h St H0 S2 E0 E2 angular₀ angular₂ angularRank
+    ring
+  have hEd : 2*hd-Sd*(1-θ^2)=vr*(F.P t-1)+F.v t*Pr+vr*θ^2 := by
+    have he : (fun z=>2*(E0 F z+E2 F z*θ^2)-S2 F z*(1-θ^2))=
+        (fun z=>F.v z*(F.P z-1)+F.v z*θ^2) := by
+      funext z
+      unfold E0 E2 S2 angular₀ angular₂ angularRank
+      ring
+    have hE0 := ((E0_smooth F).differentiable (by simp) t).hasDerivAt
+    have hE2 := ((E2_smooth F).differentiable (by simp) t).hasDerivAt
+    have hS2 := ((S2_smooth F).differentiable (by simp) t).hasDerivAt
+    have hleft := ((hE0.add (hE2.mul_const (θ^2))).const_mul 2).sub (hS2.mul_const (1-θ^2))
+    have hright := (hvd.mul (hPd.sub_const 1)).add (hvd.mul_const (θ^2))
+    rw [he] at hleft
+    exact hleft.unique hright
+  have hrad0 := momentum_radial₀ p (F.v t) (F.P t) (F.T t) (F.rho t)
+  have hrad2 := momentum_radial₂ p (F.v t) (F.T t) (F.rho t)
+  have hang := momentum_angular p (F.v t) (F.T t) (F.rho t)
+  have hR :
+      2*hd-Sd*(1-θ^2)-p*(2*k-2*h+St*(1-θ^2))+Vt*(1-3*θ^2)=0 := by
+    rw [hEd,show 2*k-2*h+St*(1-θ^2)=2*k-(2*h-St*(1-θ^2)) by ring,hE]
+    have h0 : vr*(F.P t-1)+F.v t*Pr-p*(2*A0 F t-F.v t*(F.P t-1))+Vt=0 := by
+      unfold vr Pr A0 Vt V
+      linarith [hrad0]
+    have h2 : vr-p*(2*A2 F t-F.v t)-3*Vt=0 := by
+      unfold vr A2 Vt V
+      linarith [hrad2]
+    have he : k=A0 F t+A2 F t*θ^2 := rfl
+    rw [he]
+    linear_combination h0+θ^2*h2
+  have hA :
+      -Vd-3*p*Vt-2*A2 F t-2*E2 F t+St=0 := by
+    rw [hVd]
+    unfold Vt V A2 E2 St S2 radial₂ angular₂ angularRank vr Tr
+    linarith [hang]
+  apply mul_left_cancel₀ hs
+  field_simp [hs]
+  linear_combination n i*hR+θ*b i*hA
+
+/-- Actual coordinate vacuum equations in the conformal Cartesian chart
+through the throat, with no division by radial velocity. -/
+theorem vacuum_constraints_at (F : Profile) {X : Vec3} (hX : X≠0)
+    (hsol : F.SolvesAt (tau X)) :
+    (F.gCoord X).PosDef ∧ (F.kCoord X).IsSymm ∧
+      scalarCurvature3 F.gCoord X+(covTrace3 F.gCoord F.kCoord X)^2-
+        covNormSq3 F.gCoord F.kCoord X=0 ∧
+      ∀ i:Fin 3,covDiv3 F.gCoord F.kCoord X i-
+        pderiv3 i (covTrace3 F.gCoord F.kCoord) X=0 := by
+  refine ⟨posDef_smul Matrix.PosDef.one (sq_pos_of_pos (lfun_pos F hX)),?_,
+    hamiltonian_exact F hX hsol,momentum_exact F hX hsol⟩
+  ext i j
+  change (lfun F X)^2*Hfield F X j i=(lfun F X)^2*Hfield F X i j
+  rw [Hmat_symm]
+
+end ProfileGeometry
+
+
+section EntranceReconstruction
+
+open BounceInterval ProfileGeometry
+
+/-- The controlled feedback is exactly the original polynomial
+system, with the positive amplitude sign of the locked Kasner collar.
+The square roots occur only in construction of the freely chosen
+control and a positive amplitude, never as division by p. -/
+private theorem feedback_polynomial
+    (r p pd x P z v : ℝ) (hP : 0<P) (hz : 0<z)
+    (hv : r^2*v^2*P^2=576*z) (hR : 0≤feedbackRad p pd x P z) :
+    let ρ := Real.sqrt (feedbackRad p pd x P z)
+    velocityRate r p v P (-x) ρ=pd ∧
+    amplitudeRate p v (-x) ρ =
+      v*(feedbackZ p pd x P z/(2*z)-feedbackP p pd x P z/P-p) ∧
+    piRate p P (-x) ρ=feedbackP p pd x P z ∧
+    torsionRate p (-x) ρ= -feedbackX p pd x P z := by
+  dsimp only
+  let ρ:=Real.sqrt (feedbackRad p pd x P z)
+  let K:=2*pd+p*p-1
+  let d:=K/(576*z)
+  have hr : ρ^2=x^2*(1-1/P)-d := by
+    unfold ρ
+    rw [Real.sq_sqrt hR]
+    unfold feedbackRad d K
+    ring
+  have hpφ : P*(x^2-ρ^2)-x^2=P*d := by
+    rw [hr]
+    field_simp [hP.ne']
+    ring
+  have hzd : feedbackZ p pd x P z/(2*z)=2*p*d-p/2-2*x/P := by
+    unfold feedbackZ d K
+    field_simp [hP.ne',hz.ne']
+    ring
+  have hPd : feedbackP p pd x P z/P =
+      2*p*x^2/P+4*p*d+3*x-2*x/P := by
+    unfold feedbackP d K
+    field_simp [hP.ne',hz.ne']
+    ring
+  refine ⟨?_,?_,?_,?_⟩
+  · change velocityRate r p v P (-x) ρ=pd
+    unfold velocityRate
+    rw [neg_sq,hpφ]
+    calc
+      _=(1-p^2+(r^2*v^2*P^2)*d)/2 := by ring
+      _=pd := by
+        rw [hv]
+        unfold d K
+        field_simp [hz.ne']
+        ring
+  · rw [hzd,hPd]
+    change amplitudeRate p v (-x) ρ=_
+    unfold amplitudeRate
+    rw [neg_sq,hr]
+    ring
+  · change piRate p P (-x) ρ=_
+    unfold piRate feedbackP
+    rw [neg_sq,hr]
+    unfold d K
+    field_simp [hP.ne',hz.ne']
+    ring
+  · change torsionRate p (-x) ρ=_
+    unfold torsionRate feedbackX
+    change _= -(p*x*(2*(x*x)/P+2*d-3/2)+3*(x*x)-2*(x*x)/P-2*d-4*ρ+1/2)
+    rw [neg_sq,hr]
+    ring
+
+private def bounceProfile (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y) : Profile where
+  p:=prescribedP
+  v:=fun t=>24*Real.sqrt (safeZ (y t))/(safeP (y t)*(6*Real.exp (primitive prescribedP t)))
+  P:=fun t=>safeP (y t)
+  T:=fun t=>-y t 0
+  rho:=fun t=>safeRho t (y t)
+  p_smooth:=prescribedP_smooth
+  v_smooth:=by
+    have hz := safeZ_smooth.comp hy
+    have hs := hz.sqrt (fun t=>(safeZ_pos (y t)).ne')
+    have hp := safeP_smooth.comp hy
+    have hr := contDiff_const.mul (Real.contDiff_exp.comp (primitive_smooth prescribedP_smooth))
+    exact (contDiff_const.mul hs).div (hp.mul hr) (fun t=>mul_ne_zero (safeP_pos _).ne' (by positivity))
+  P_smooth:=safeP_smooth.comp hy
+  T_smooth:=((EuclideanSpace.proj 0).contDiff.comp hy).neg
+  rho_smooth:=safeRho_smooth.comp (contDiff_id.prodMk hy)
+
+private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y)
+    {t : ℝ} (hd : HasDerivAt y (trueFeedback t (y t)) t)
+    (hP : (13/10:ℝ)≤y t 1) (hz : (9/20:ℝ)≤y t 2)
+    (hrad : (21/100:ℝ)≤feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) :
+    (bounceProfile y hy).SolvesAt t := by
+  let F:=bounceProfile y hy
+  let p:=prescribedP t
+  let pd:=prescribedPD t
+  let x:=y t 0
+  let P:=y t 1
+  let z:=y t 2
+  let r:=F.r t
+  have hP0 : 0<P := by linarith
+  have hz0 : 0<z := by linarith
+  have hr0 : 0<r := F.r_pos t
+  have hs0 : 0<Real.sqrt z := Real.sqrt_pos.2 hz0
+  have hPc : F.P t=P := regularize_eq (by norm_num) (by linarith)
+  have hZc : safeZ (y t)=z := regularize_eq (by norm_num) (by linarith)
+  have hρc : F.rho t=Real.sqrt (feedbackRad p pd x P z) := by
+    change safeRho t (y t)=_
+    unfold safeRho safeD feedbackRad
+    rw [show safeP (y t)=P from hPc,hZc]
+    simp only [pow_two]
+    congr 1
+    apply regularize_eq (by norm_num)
+    simp only [pow_two] at hrad
+    linarith
+  have hv : F.v t=24*Real.sqrt z/(P*r) := by
+    change 24*Real.sqrt (safeZ (y t))/(safeP (y t)*r)=_
+    rw [show safeP (y t)=P from hPc,hZc]
+  have hv2 : r^2*(F.v t)^2*P^2=576*z := by
+    rw [hv]
+    field_simp [hr0.ne',hP0.ne']
+    nlinarith [Real.sq_sqrt hz0.le]
+  have hdx : HasDerivAt (fun s=>y s 0) (feedbackX p pd x P z) t := by
+    simpa [trueFeedback,p,pd,x,P,z] using (EuclideanSpace.proj 0).hasFDerivAt.comp_hasDerivAt t hd
+  have hdP : HasDerivAt (fun s=>y s 1) (feedbackP p pd x P z) t := by
+    simpa [trueFeedback,p,pd,x,P,z] using (EuclideanSpace.proj 1).hasFDerivAt.comp_hasDerivAt t hd
+  have hdz : HasDerivAt (fun s=>y s 2) (feedbackZ p pd x P z) t := by
+    simpa [trueFeedback,p,pd,x,P,z] using (EuclideanSpace.proj 2).hasFDerivAt.comp_hasDerivAt t hd
+  have hPa : (fun u=>safeP (y u))=ᶠ[𝓝 t] (fun u=>y u 1) := by
+    have hc := (EuclideanSpace.proj 1).continuous.comp hy.continuous
+    filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds (show (1:ℝ)<y t 1 by linarith))] with u hu
+    exact regularize_eq (by norm_num) (by linarith)
+  have hZa : (fun u=>safeZ (y u))=ᶠ[𝓝 t] (fun u=>y u 2) := by
+    have hc := (EuclideanSpace.proj 2).continuous.comp hy.continuous
+    filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds (show (2/5:ℝ)<y t 2 by linarith))] with u hu
+    exact regularize_eq (by norm_num) (by linarith)
+  have hPd : HasDerivAt F.P (feedbackP p pd x P z) t :=
+    hdP.congr_of_eventuallyEq hPa
+  have hZd : HasDerivAt (fun u=>safeZ (y u)) (feedbackZ p pd x P z) t :=
+    hdz.congr_of_eventuallyEq hZa
+  have hvd : HasDerivAt F.v
+      (F.v t*(feedbackZ p pd x P z/(2*z)-feedbackP p pd x P z/P-p)) t := by
+    have hden := hPd.mul (F.r_deriv t)
+    have hnum := (hZd.sqrt (safeZ_pos (y t)).ne').const_mul 24
+    have hV := hnum.div hden (mul_ne_zero (by rw [hPc]; exact hP0.ne') hr0.ne')
+    convert hV using 1
+    rw [hv,hPc,hZc]
+    change _=_
+    field_simp [hP0.ne',hr0.ne',hz0.ne',hs0.ne']
+    nlinarith [Real.sq_sqrt hz0.le]
+  have halg := feedback_polynomial r p pd x P z (F.v t) hP0 hz0 hv2 (by linarith [hrad])
+  dsimp only at halg
+  refine ⟨?_,?_,?_,?_⟩
+  · change HasDerivAt prescribedP (velocityRate r p (F.v t) (F.P t) (-x) (F.rho t)) t
+    rw [hPc,hρc,halg.1]
+    exact prescribedP_deriv t
+  · change HasDerivAt F.v (amplitudeRate p (F.v t) (-x) (F.rho t)) t
+    rw [hρc,halg.2.1]
+    exact hvd
+  · change HasDerivAt F.P (piRate p (F.P t) (-x) (F.rho t)) t
+    rw [hPc,hρc,halg.2.2.1]
+    exact hPd
+  · change HasDerivAt (fun u=>-y u 0) (torsionRate p (-x) (F.rho t)) t
+    rw [hρc,halg.2.2.2]
+    exact hdx.neg
+
+end EntranceReconstruction
 
 end ExteriorODE
 
