@@ -78,6 +78,71 @@ private def quatToSUN2 (a b : ℂ) (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : SUN 2 :
       change a * star a - b * (-star b) = 1
       linear_combination hconj_sum⟩
 
+/-- Polar factorization of an arbitrary quaternionic complex matrix.
+The real scale is its quaternion norm, including the zero matrix. -/
+theorem su2_matrix_polar_of_entries (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) :
+    ∃ V : SUN 2,
+      A = (Real.sqrt (‖A 0 0‖ ^ 2 + ‖A 0 1‖ ^ 2) : ℂ) • V.1 := by
+  let a : ℂ := A 0 0
+  let b : ℂ := A 0 1
+  let κ : ℝ := Real.sqrt (‖a‖ ^ 2 + ‖b‖ ^ 2)
+  have hκ_nn : 0 ≤ κ := Real.sqrt_nonneg _
+  have hM_eq : A = quatMatrix2 a b := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [quatMatrix2, a, b, h11, h10]
+  change ∃ V : SUN 2, A = (κ : ℂ) • V.1
+  by_cases hκ0 : κ = 0
+  · refine ⟨1, ?_⟩
+    have hsq0 : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 0 := by
+      have hnn : 0 ≤ ‖a‖ ^ 2 + ‖b‖ ^ 2 := by positivity
+      nlinarith [Real.sq_sqrt hnn, hκ0]
+    have ha0 : a = 0 := norm_eq_zero.mp (by
+      nlinarith [sq_nonneg ‖a‖, sq_nonneg ‖b‖, norm_nonneg a])
+    have hb0 : b = 0 := norm_eq_zero.mp (by
+      nlinarith [sq_nonneg ‖a‖, sq_nonneg ‖b‖, norm_nonneg b])
+    rw [hκ0, hM_eq, ha0, hb0]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [quatMatrix2]
+  · have hκ_c_ne : (κ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hκ0
+    have hnorm_unit : ‖a / (κ : ℂ)‖ ^ 2 + ‖b / (κ : ℂ)‖ ^ 2 = 1 := by
+      rw [norm_div, norm_div, Complex.norm_real, Real.norm_of_nonneg hκ_nn,
+        div_pow, div_pow, ← add_div]
+      have hsq : κ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := Real.sq_sqrt (by positivity)
+      rw [← hsq]
+      exact div_self (pow_ne_zero 2 hκ0)
+    let V : SUN 2 := quatToSUN2 (a / (κ : ℂ)) (b / (κ : ℂ)) hnorm_unit
+    refine ⟨V, ?_⟩
+    rw [hM_eq]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [V, quatToSUN2, quatMatrix2, Matrix.smul_apply, Matrix.of_apply,
+        Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul]
+    · exact (mul_div_cancel₀ a hκ_c_ne).symm
+    · exact (mul_div_cancel₀ b hκ_c_ne).symm
+    · rw [star_div₀, Complex.star_def, Complex.conj_ofReal]
+      field_simp [hκ_c_ne]
+    · rw [star_div₀, Complex.star_def, Complex.conj_ofReal]
+      exact (mul_div_cancel₀ (star a) hκ_c_ne).symm
+
+/-- The entire real linear span of special unitary two-by-two matrices has
+the quaternionic entry relations; coefficients need not be positive. -/
+theorem su2_real_sum_conj_entries {α : Type*} (S : Finset α) (c : α → ℝ)
+    (F : α → SUN 2) :
+    let A := ∑ k ∈ S, (c k : ℂ) • (F k).1
+    A 1 1 = star (A 0 0) ∧ A 1 0 = -star (A 0 1) := by
+  intro A
+  constructor
+  · simp only [A, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      Complex.star_def, map_sum, map_mul, Complex.conj_ofReal]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [(sun2_entries_eq (F k)).1, Complex.star_def]
+  · simp only [A, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      Complex.star_def, map_sum, map_mul, Complex.conj_ofReal, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [(sun2_entries_eq (F k)).2.1, Complex.star_def]
+    ring
+
 private theorem finset_hypot_sum_le {α : Type*} (S : Finset α) (a b : α → ℂ) :
     Real.sqrt (‖∑ k ∈ S, a k‖ ^ 2 + ‖∑ k ∈ S, b k‖ ^ 2) ≤
       ∑ k ∈ S, Real.sqrt (‖a k‖ ^ 2 + ‖b k‖ ^ 2) := by
@@ -120,37 +185,10 @@ theorem su2_sum_eq_norm_smul {α : Type*} (S : Finset α) (F : α → SUN 2) :
     · simp [quatMatrix2, b]
     · simp [quatMatrix2, b, Finset.sum_neg_distrib]
     · simp [quatMatrix2, a]
-  by_cases hκ0 : κ = 0
-  · refine ⟨0, 1, le_rfl, Nat.cast_nonneg _, ?_⟩
-    have hsq0 : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 0 := by
-      have hnn : 0 ≤ ‖a‖ ^ 2 + ‖b‖ ^ 2 := by positivity
-      nlinarith [Real.sq_sqrt hnn, hκ0]
-    have ha0 : a = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖a‖, sq_nonneg ‖b‖, norm_nonneg a])
-    have hb0 : b = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖a‖, sq_nonneg ‖b‖, norm_nonneg b])
-    rw [hM_eq, ha0, hb0]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [quatMatrix2]
-  · have hκ_pos : 0 < κ := lt_of_le_of_ne hκ_nn (Ne.symm hκ0)
-    have hκ_c_ne : (κ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hκ0
-    have hnorm_unit : ‖a / (κ : ℂ)‖ ^ 2 + ‖b / (κ : ℂ)‖ ^ 2 = 1 := by
-      rw [norm_div, norm_div, Complex.norm_real, Real.norm_of_nonneg hκ_nn,
-        div_pow, div_pow, ← add_div]
-      have hsq : κ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := Real.sq_sqrt (by positivity)
-      rw [← hsq]
-      exact div_self (pow_ne_zero 2 hκ0)
-    let V : SUN 2 := quatToSUN2 (a / (κ : ℂ)) (b / (κ : ℂ)) hnorm_unit
-    refine ⟨κ, V, hκ_nn, hκ_le, ?_⟩
-    rw [hM_eq]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [V, quatToSUN2, quatMatrix2, Matrix.smul_apply, Matrix.of_apply,
-        Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul]
-    · exact (mul_div_cancel₀ a hκ_c_ne).symm
-    · exact (mul_div_cancel₀ b hκ_c_ne).symm
-    · rw [star_div₀, Complex.star_def, Complex.conj_ofReal]
-      field_simp [hκ_c_ne]
-    · rw [star_div₀, Complex.star_def, Complex.conj_ofReal]
-      exact (mul_div_cancel₀ (star a) hκ_c_ne).symm
+  obtain ⟨V, hV⟩ := su2_matrix_polar_of_entries (quatMatrix2 a b)
+    (by simp [quatMatrix2]) (by simp [quatMatrix2])
+  refine ⟨κ, V, hκ_nn, hκ_le, hM_eq.trans ?_⟩
+  simpa [κ, quatMatrix2] using hV
 
 /-- The unoriented support of the canonical four plaquette occurrences, in boundary order. -/
 theorem plaquetteEdgeSet_eq_boundary {L : Fin 4 → ℕ} (p : Plaquette4D L) :
