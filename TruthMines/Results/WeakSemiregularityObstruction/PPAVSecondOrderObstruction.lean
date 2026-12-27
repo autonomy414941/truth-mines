@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Topology.Separation.Connected
+public import Mathlib.Topology.Germ
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.Analysis.Normed.Module.Connected
@@ -20955,6 +20956,775 @@ private theorem d5FlatGermDeck_const (p:PV) (l:d5CentralLattice) (a:d5CoeffGerm 
   rfl
 
 end ActualFlatRowDeckDescent
+
+
+section ActualParameterGermCoordinates
+
+variable {P Q:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+  [IsScalarTower ℝ ℂ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] [NormedSpace ℂ Q]
+  [IsScalarTower ℝ ℂ Q]
+
+private def d5LinearGermPullback (e:P→L[ℂ]Q) (p:P) (q:Q) (h:e p=q) :
+    d5CoeffGerm q→+*d5CoeffGerm p where
+  toFun g:=⟨g.val.compTendsto e (by rw [←h];exact e.continuous.continuousAt.tendsto),by
+    obtain ⟨f,hf,U,hU,hq,hs⟩:=g.property
+    refine ⟨fun z=>f (e z),?_,e⁻¹'U,hU.preimage e.continuous,?_,?_⟩
+    · rw [←hf]
+      rfl
+    · change e p∈U
+      rw [h]
+      exact hq
+    · exact ⟨hs.1.comp (e.restrictScalars ℝ).contDiff.contDiffOn (fun _ hx=>hx),
+        hs.2.comp e.differentiable.differentiableOn (fun _ hx=>hx)⟩⟩
+  map_zero':=Subtype.ext rfl
+  map_one':=Subtype.ext rfl
+  map_add':=by
+    rintro ⟨g,hg⟩ ⟨k,hk⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hk
+    exact Subtype.ext rfl
+  map_mul':=by
+    rintro ⟨g,hg⟩ ⟨k,hk⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hk
+    exact Subtype.ext rfl
+
+private def d5LinearGermEquiv (e:P≃L[ℂ]Q) (p:P) :
+    d5CoeffGerm (e p) ≃+*d5CoeffGerm p :=
+  { d5LinearGermPullback e.toContinuousLinearMap p (e p) rfl with
+    invFun:=d5LinearGermPullback e.symm.toContinuousLinearMap (e p) p (e.symm_apply_apply p)
+    left_inv:=by
+      rintro ⟨g,hg⟩
+      obtain ⟨f,rfl,_⟩:=hg
+      apply Subtype.ext
+      change ((fun z:Q=>f (e (e.symm z))):Germ (𝓝 (e p)) ℂ)=(f:Germ (𝓝 (e p)) ℂ)
+      simp
+    right_inv:=by
+      rintro ⟨g,hg⟩
+      obtain ⟨f,rfl,_⟩:=hg
+      apply Subtype.ext
+      change ((fun z:P=>f (e.symm (e z))):Germ (𝓝 p) ℂ)=(f:Germ (𝓝 p) ℂ)
+      simp }
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5Fin3_cover (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) (i:Fin 3) :
+    i=j∨i=k∨i=l := by
+  fin_cases j <;> fin_cases k <;> fin_cases l <;> fin_cases i <;> simp_all
+
+private def d5ParameterCoordinates (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    PV≃ₗ[ℂ](ℂ × ℂ × ℂ) where
+  toFun z:=(z j,z k,z l)
+  invFun z:=Pi.single j z.1+Pi.single k z.2.1+Pi.single l z.2.2
+  left_inv:=by
+    intro z
+    funext i
+    rcases d5Fin3_cover j k l hjk hjl hkl i with rfl|rfl|rfl <;>
+      simp [hjk,hjl,hkl,Ne.symm hjk,Ne.symm hjl,Ne.symm hkl]
+  right_inv:=by
+    rintro ⟨a,b,c⟩
+    simp [hjk,hjl,hkl,Ne.symm hjk,Ne.symm hjl,Ne.symm hkl]
+  map_add' x y:=rfl
+  map_smul' a x:=rfl
+
+private def d5ParameterCoordinatesCL (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    PV≃L[ℂ](ℂ × ℂ × ℂ) :=
+  (d5ParameterCoordinates j k l hjk hjl hkl).toContinuousLinearEquiv
+
+private def d5ParameterGermCoordinates (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5CoeffGerm (p j,p k,p l)≃+*d5CoeffGerm p :=
+  d5LinearGermEquiv (d5ParameterCoordinatesCL j k l hjk hjl hkl) p
+
+private def d5ScalarLocalCoordinate (a:ℂ) : d5CoeffGerm a :=
+  ⟨((fun z:ℂ=>z-a):Germ (𝓝 a) ℂ),
+    ⟨_,rfl,Set.univ,isOpen_univ,Set.mem_univ _,
+      (contDiff_id.sub contDiff_const).contDiffOn,(differentiable_id.sub (differentiable_const a)).differentiableOn⟩⟩
+
+private def d5AffineCoordinate (p:PV) (j:Fin 3) : d5CoeffGerm p :=
+  d5LinearGermPullback (ContinuousLinearMap.proj (R:=ℂ) j) p (p j) rfl
+    (d5ScalarLocalCoordinate (p j))
+
+private theorem d5ParameterGermCoordinates_x (p:PV) (j k l:Fin 3)
+    (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5ParameterGermCoordinates p j k l hjk hjl hkl
+      (d5LocalCoordinate (p j) (p k,p l))=d5AffineCoordinate p j := rfl
+
+private theorem d5ParameterGermCoordinates_y (p:PV) (j k l:Fin 3)
+    (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5ParameterGermCoordinates p j k l hjk hjl hkl
+      (d5CoordinateLift (p j) (p k,p l) (d5LocalCoordinate (p k) (p l)))=d5AffineCoordinate p k := rfl
+
+private theorem d5ParameterGermCoordinates_z (p:PV) (j k l:Fin 3)
+    (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5ParameterGermCoordinates p j k l hjk hjl hkl
+      (d5CoordinateLift (p j) (p k,p l) (d5CoordinateLift (p k) (p l) (d5ScalarLocalCoordinate (p l))))=
+      d5AffineCoordinate p l := rfl
+
+private theorem d5ScalarLocalCoordinate_regular (a:ℂ) (g:d5CoeffGerm a) :
+    d5ScalarLocalCoordinate a*g=0→g=0 := by
+  intro hg
+  -- The first-coordinate regularity in the two-dimensional
+  -- holomorphic germ ring also implies its one-dimensional case,
+  -- by adding (and then restricting away) a dummy coordinate.
+  let E:ℂ × ℂ→L[ℂ]ℂ:=ContinuousLinearMap.fst ℂ ℂ ℂ
+  let F:ℂ→L[ℂ](ℂ × ℂ):=ContinuousLinearMap.inl ℂ ℂ ℂ
+  let L:=d5LinearGermPullback E (a,0) a rfl
+  let K:=d5LinearGermPullback F a (a,0) rfl
+  have hLK (v:d5CoeffGerm a):K (L v)=v:=by
+    obtain ⟨v,hv⟩:=v
+    obtain ⟨f,rfl,_⟩:=hv
+    exact Subtype.ext rfl
+  have hcoord:L (d5ScalarLocalCoordinate a)=d5LocalCoordinate a (0:ℂ):=rfl
+  have h:=congrArg L hg
+  rw [map_mul,map_zero,hcoord] at h
+  have hz:=d5LocalCoordinate_regular a (0:ℂ) (L g) h
+  rw [←hLK g,hz,map_zero]
+
+private theorem d5CoordinateRestriction_lift_mul (a:ℂ) (p:ℂ × ℂ)
+    (g:d5CoeffGerm p) :
+    d5CoordinateRestriction a p (d5CoordinateLift a p g)=g :=
+  d5CoordinateRestriction_lift a p g
+
+/-- Regular sequence of the literal three affine coordinates on the
+holomorphic parameter germ ring, transported through the complex
+linear coordinate chart. -/
+private theorem d5AffineKoszul_exact (p:PV) (j k l:Fin 3)
+    (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    Function.Exact (d5KoszulTriple0 (d5AffineCoordinate p j) (d5AffineCoordinate p k) (d5AffineCoordinate p l))
+      (d5KoszulTriple1 (d5AffineCoordinate p j) (d5AffineCoordinate p k) (d5AffineCoordinate p l)) ∧
+    Function.Exact (d5KoszulTriple1 (d5AffineCoordinate p j) (d5AffineCoordinate p k) (d5AffineCoordinate p l))
+      (d5KoszulTriple2 (d5AffineCoordinate p j) (d5AffineCoordinate p k) (d5AffineCoordinate p l)) := by
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  let x:=d5AffineCoordinate p j
+  let y:=d5AffineCoordinate p k
+  let z:=d5AffineCoordinate p l
+  let x':=d5LocalCoordinate (p j) (p k,p l)
+  let y':=d5LocalCoordinate (p k) (p l)
+  let z':=d5CoordinateLift (p k) (p l) (d5ScalarLocalCoordinate (p l))
+  let ρ:= (d5CoordinateRestriction (p j) (p k,p l)).comp e.symm.toRingHom
+  have hx:e x'=x:=d5ParameterGermCoordinates_x p j k l hjk hjl hkl
+  have hy:e (d5CoordinateLift (p j) (p k,p l) y')=y:=d5ParameterGermCoordinates_y p j k l hjk hjl hkl
+  have hz:e (d5CoordinateLift (p j) (p k,p l) z')=z:=d5ParameterGermCoordinates_z p j k l hjk hjl hkl
+  have hρ:Function.Surjective ρ:=by
+    intro v
+    exact ⟨e (d5CoordinateLift (p j) (p k,p l) v),by
+      change d5CoordinateRestriction (p j) (p k,p l) (e.symm (e _))=v
+      rw [e.symm_apply_apply,d5CoordinateRestriction_lift]⟩
+  have hreg:∀ a:d5CoeffGerm p,x*a=0→a=0:=by
+    intro a ha
+    have h:=congrArg e.symm ha
+    rw [map_mul,map_zero,←hx,e.symm_apply_apply] at h
+    exact e.symm.injective ((d5LocalCoordinate_regular _ _ _ h).trans (map_zero e.symm).symm)
+  have hρx:ρ x=0:=by
+    change d5CoordinateRestriction (p j) (p k,p l) (e.symm x)=0
+    rw [←hx,e.symm_apply_apply,d5CoordinateRestriction_coordinate]
+  have hker:∀ a:d5CoeffGerm p,ρ a=0↔∃ b:d5CoeffGerm p,x*b=a:=by
+    intro a
+    change d5CoordinateRestriction (p j) (p k,p l) (e.symm a)=0↔_
+    rw [d5CoordinateRestriction_exact]
+    constructor
+    · rintro ⟨b,hb⟩
+      refine ⟨e b,?_⟩
+      rw [←hx,←map_mul,hb,e.apply_symm_apply]
+    · rintro ⟨b,hb⟩
+      refine ⟨e.symm b,?_⟩
+      change x'*e.symm b=e.symm a
+      rw [←e.symm_apply_apply x',←map_mul,hx,hb]
+  have hρy:ρ y=y':=by
+    change d5CoordinateRestriction (p j) (p k,p l) (e.symm y)=y'
+    rw [←hy,e.symm_apply_apply,d5CoordinateRestriction_lift]
+  have hρz:ρ z=z':=by
+    change d5CoordinateRestriction (p j) (p k,p l) (e.symm z)=z'
+    rw [←hz,e.symm_apply_apply,d5CoordinateRestriction_lift]
+  apply d5KoszulTriple_exact ρ x y z hρ hreg hρx hker
+  · rw [hρy]
+    exact d5LocalCoordinate_regular (p k) (p l)
+  · rw [hρy,hρz]
+    apply d5KoszulPair_exact (d5CoordinateRestriction (p k) (p l)) y' z'
+      (d5LocalCoordinate_regular (p k) (p l))
+      (d5CoordinateRestriction_coordinate (p k) (p l))
+      (d5CoordinateRestriction_exact (p k) (p l))
+    rw [d5CoordinateRestriction_lift]
+    exact d5ScalarLocalCoordinate_regular (p l)
+
+end ActualParameterGermCoordinates
+
+
+section ActualCoordinateIdealQuotients
+
+local notation "PV" => AbelianCover 3
+
+private def d5CoeffValue {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℂ P]
+    (p:P) : d5CoeffGerm p→+*ℂ :=
+  Filter.Germ.valueRingHom.comp (d5CoeffGermRing p).subtype
+
+private theorem d5ScalarCoordinateValue_exact (a:ℂ) (g:d5CoeffGerm a) :
+    d5CoeffValue a g=0↔∃ h:d5CoeffGerm a,d5ScalarLocalCoordinate a*h=g := by
+  constructor
+  · intro h
+    let E:ℂ × ℂ→L[ℂ]ℂ:=ContinuousLinearMap.fst ℂ ℂ ℂ
+    let F:ℂ→L[ℂ](ℂ × ℂ):=ContinuousLinearMap.inl ℂ ℂ ℂ
+    let L:=d5LinearGermPullback E (a,0) a rfl
+    let K:=d5LinearGermPullback F a (a,0) rfl
+    have hKL (v:d5CoeffGerm a):K (L v)=v:=by
+      obtain ⟨v,hv⟩:=v
+      obtain ⟨f,rfl,_⟩:=hv
+      exact Subtype.ext rfl
+    have hcoord:L (d5ScalarLocalCoordinate a)=d5LocalCoordinate a (0:ℂ):=rfl
+    have hzero:d5CoordinateRestriction a (0:ℂ) (L g)=0:=by
+      obtain ⟨g,hg⟩:=g
+      obtain ⟨f,rfl,U,hU,hp,hf⟩:=hg
+      change f a=0 at h
+      apply Subtype.ext
+      change ((fun _:ℂ=>f a):Germ (𝓝 (0:ℂ)) ℂ)=0
+      rw [h]
+      rfl
+    obtain ⟨u,hu⟩:=(d5CoordinateRestriction_exact a (0:ℂ) (L g)).mp hzero
+    refine ⟨K u,?_⟩
+    have hv:=congrArg K hu
+    rw [←hcoord,map_mul,hKL,hKL] at hv
+    exact hv
+  · rintro ⟨h,rfl⟩
+    rw [map_mul]
+    change (a-a)*_=0
+    simp
+
+private theorem d5ScalarCoordinateValue_kernel (a:ℂ) :
+    RingHom.ker (d5CoeffValue a)=Ideal.span {d5ScalarLocalCoordinate a} := by
+  ext g
+  rw [RingHom.mem_ker,Ideal.mem_span_singleton,d5ScalarCoordinateValue_exact]
+  exact ⟨fun ⟨h,hh⟩=>⟨h,hh.symm⟩,fun ⟨h,hh⟩=>⟨h,hh.symm⟩⟩
+
+private theorem d5Restriction_coordinate_kernel {P:Type} [NormedAddCommGroup P]
+    [NormedSpace ℝ P] [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+    (a:ℂ) (p:P) :
+    RingHom.ker (d5CoordinateRestriction a p)=Ideal.span {d5LocalCoordinate a p} := by
+  ext g
+  rw [RingHom.mem_ker,Ideal.mem_span_singleton,d5CoordinateRestriction_exact]
+  exact ⟨fun ⟨h,hh⟩=>⟨h,hh.symm⟩,fun ⟨h,hh⟩=>⟨h,hh.symm⟩⟩
+
+private theorem d5KerComposition {R S T:Type} [CommRing R] [CommRing S] [CommRing T]
+    (f:R→+*S) (g:S→+*T) (hf:Function.Surjective f) (I:Ideal R)
+    (hker:RingHom.ker f≤I) (hmap:I.map f=RingHom.ker g) :
+    RingHom.ker (g.comp f)=I := by
+  rw [←RingHom.comap_ker,←hmap,Ideal.comap_map_of_surjective f hf,
+    ←RingHom.ker_eq_comap_bot,sup_eq_left.mpr hker]
+
+private def d5TripleRestriction (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5CoeffGerm p→+*d5CoeffGerm (p k,p l) :=
+  (d5CoordinateRestriction (p j) (p k,p l)).comp
+    (d5ParameterGermCoordinates p j k l hjk hjl hkl).symm.toRingHom
+
+private theorem d5TripleRestriction_surj (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    Function.Surjective (d5TripleRestriction p j k l hjk hjl hkl) := by
+  intro v
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  refine ⟨e (d5CoordinateLift (p j) (p k,p l) v),?_⟩
+  change d5CoordinateRestriction (p j) (p k,p l) (e.symm (e _))=v
+  rw [e.symm_apply_apply,d5CoordinateRestriction_lift]
+
+private theorem d5TripleRestriction_x (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5TripleRestriction p j k l hjk hjl hkl (d5AffineCoordinate p j)=0 := by
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  change d5CoordinateRestriction (p j) (p k,p l) (e.symm (d5AffineCoordinate p j))=0
+  rw [←d5ParameterGermCoordinates_x p j k l hjk hjl hkl,e.symm_apply_apply,d5CoordinateRestriction_coordinate]
+
+private theorem d5TripleRestriction_y (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5TripleRestriction p j k l hjk hjl hkl (d5AffineCoordinate p k)=d5LocalCoordinate (p k) (p l) := by
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  change d5CoordinateRestriction (p j) (p k,p l) (e.symm (d5AffineCoordinate p k))=_
+  rw [←d5ParameterGermCoordinates_y p j k l hjk hjl hkl,e.symm_apply_apply,d5CoordinateRestriction_lift]
+
+private theorem d5TripleRestriction_z (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5TripleRestriction p j k l hjk hjl hkl (d5AffineCoordinate p l)=
+      d5CoordinateLift (p k) (p l) (d5ScalarLocalCoordinate (p l)) := by
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  change d5CoordinateRestriction (p j) (p k,p l) (e.symm (d5AffineCoordinate p l))=_
+  rw [←d5ParameterGermCoordinates_z p j k l hjk hjl hkl,e.symm_apply_apply,d5CoordinateRestriction_lift]
+
+private theorem d5TripleRestriction_kernel (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    RingHom.ker (d5TripleRestriction p j k l hjk hjl hkl)=Ideal.span {d5AffineCoordinate p j} := by
+  let e:=d5ParameterGermCoordinates p j k l hjk hjl hkl
+  ext v
+  rw [RingHom.mem_ker,Ideal.mem_span_singleton]
+  change d5CoordinateRestriction (p j) (p k,p l) (e.symm v)=0↔_
+  rw [d5CoordinateRestriction_exact]
+  constructor
+  · rintro ⟨a,ha⟩
+    refine ⟨e a,?_⟩
+    rw [←d5ParameterGermCoordinates_x p j k l hjk hjl hkl,←map_mul,ha,e.apply_symm_apply]
+  · rintro ⟨a,ha⟩
+    refine ⟨e.symm a,?_⟩
+    have he:e (d5LocalCoordinate (p j) (p k,p l))=d5AffineCoordinate p j:=
+      d5ParameterGermCoordinates_x p j k l hjk hjl hkl
+    rw [←e.symm_apply_apply (d5LocalCoordinate (p j) (p k,p l)),←map_mul,he,←ha]
+
+private def d5PairRestriction (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    d5CoeffGerm p→+*d5CoeffGerm (p l) :=
+  (d5CoordinateRestriction (p k) (p l)).comp (d5TripleRestriction p j k l hjk hjl hkl)
+
+private theorem d5PairRestriction_surj (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    Function.Surjective (d5PairRestriction p j k l hjk hjl hkl) :=
+  (show Function.Surjective (d5CoordinateRestriction (p k) (p l)) from
+    fun v=>⟨d5CoordinateLift (p k) (p l) v,d5CoordinateRestriction_lift _ _ _⟩).comp
+    (d5TripleRestriction_surj p j k l hjk hjl hkl)
+
+private theorem d5PairRestriction_kernel (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    RingHom.ker (d5PairRestriction p j k l hjk hjl hkl)=
+      Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k} := by
+  apply d5KerComposition _ _ (d5TripleRestriction_surj p j k l hjk hjl hkl)
+  · rw [d5TripleRestriction_kernel]
+    exact Ideal.span_mono (by simp)
+  · rw [Ideal.map_span,Set.image_insert_eq,Set.image_singleton,d5TripleRestriction_x,d5TripleRestriction_y,
+      Ideal.span_insert_zero,d5Restriction_coordinate_kernel]
+
+private def d5CurveGermQuotient (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    (d5CoeffGerm p⧸Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k})≃+*d5CoeffGerm (p l) :=
+  (Ideal.quotEquivOfEq (d5PairRestriction_kernel p j k l hjk hjl hkl).symm).trans
+    ((d5PairRestriction p j k l hjk hjl hkl).quotientKerEquivOfSurjective
+      (d5PairRestriction_surj p j k l hjk hjl hkl))
+
+private theorem d5PairRestriction_value (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    (d5CoeffValue (p l)).comp (d5PairRestriction p j k l hjk hjl hkl)=d5CoeffValue p := by
+  ext g
+  obtain ⟨g,hg⟩:=g
+  obtain ⟨f,rfl,_⟩:=hg
+  change f ((d5ParameterCoordinatesCL j k l hjk hjl hkl).symm (p j,p k,p l))=f p
+  exact congrArg f ((d5ParameterCoordinatesCL j k l hjk hjl hkl).symm_apply_apply p)
+
+private theorem d5PointRestriction_kernel (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    RingHom.ker (d5CoeffValue p)=Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k,d5AffineCoordinate p l} := by
+  rw [←d5PairRestriction_value p j k l hjk hjl hkl]
+  apply d5KerComposition _ _ (d5PairRestriction_surj p j k l hjk hjl hkl)
+  · rw [d5PairRestriction_kernel]
+    apply Ideal.span_mono
+    intro v hv
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hv ⊢
+    tauto
+  · rw [Ideal.map_span,Set.image_insert_eq,Set.image_insert_eq,Set.image_singleton]
+    have hx:d5PairRestriction p j k l hjk hjl hkl (d5AffineCoordinate p j)=0:=by
+      unfold d5PairRestriction
+      rw [RingHom.comp_apply,d5TripleRestriction_x,map_zero]
+    have hy:d5PairRestriction p j k l hjk hjl hkl (d5AffineCoordinate p k)=0:=by
+      unfold d5PairRestriction
+      rw [RingHom.comp_apply,d5TripleRestriction_y,d5CoordinateRestriction_coordinate]
+    have hz:d5PairRestriction p j k l hjk hjl hkl (d5AffineCoordinate p l)=d5ScalarLocalCoordinate (p l):=by
+      unfold d5PairRestriction
+      rw [RingHom.comp_apply,d5TripleRestriction_z,d5CoordinateRestriction_lift]
+    rw [hx,hy,hz,Ideal.span_insert_zero,Ideal.span_insert_zero,d5ScalarCoordinateValue_kernel]
+
+private def d5PointGermQuotient (p:PV) (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    (d5CoeffGerm p⧸Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k,d5AffineCoordinate p l})≃+*ℂ :=
+  (Ideal.quotEquivOfEq (d5PointRestriction_kernel p j k l hjk hjl hkl).symm).trans
+    ((d5CoeffValue p).quotientKerEquivOfSurjective
+      (fun c=>⟨d5RectConstScalar p c,rfl⟩))
+
+end ActualCoordinateIdealQuotients
+
+
+section ActualShiftedCohomology
+
+local notation "PV" => AbelianCover 3
+
+private abbrev d5RectH2 (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i)) :=
+  let X:=d5RectGermD d b j p U hU hp (hb j)
+  let Y:=d5RectGermD d b k p U hU hp (hb k)
+  let Z:=d5RectGermD d b l p U hU hp (hb l)
+  d5CohomModule (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+    (d5OpKoszul_sq X Y Z
+      (d5RectGermD_comm d b j k hjk p U hU hp hb)
+      (d5RectGermD_comm d b j l hjl p U hU hp hb)
+      (d5RectGermD_comm d b k l hkl p U hU hp hb)).2
+
+private abbrev d5RectH3 (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:∀ i,d5CoeffSmooth U (b i)) :=
+  let X:=d5RectGermD d b j p U hU hp (hb j)
+  let Y:=d5RectGermD d b k p U hU hp (hb k)
+  let Z:=d5RectGermD d b l p U hU hp (hb l)
+  d5CohomModule (d5OpKoszul2 X Y Z)
+    (0:↥(d5RectSectionGerm d p)→ₗ[d5CoeffGerm p]↥(d5RectSectionGerm d p)) (fun _=>rfl)
+
+private def d5RectH2CharacterEquiv (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) (u:Fin 3) (m:ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i)) :
+    d5RectH2 d (d5RectShiftWeight b u m) p j k l hjk hjl hkl U hU hp
+      (fun i=>d5RectShiftWeight_smooth b u m i (hb i))≃ₗ[d5CoeffGerm p]
+    d5RectH2 d b p j k l hjk hjl hkl U hU hp hb :=
+  d5KoszulChainEquivH2 _ _ _ _ _ _ _ _ (d5RectGermCharacterEquiv d u m p)
+    (d5RectGermCharacter_intertwines d b u j m p U hU hp (hb j))
+    (d5RectGermCharacter_intertwines d b u k m p U hU hp (hb k))
+    (d5RectGermCharacter_intertwines d b u l m p U hU hp (hb l))
+
+private def d5RectH3CharacterEquiv (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (u:Fin 3) (m:ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i)) :
+    d5RectH3 d (d5RectShiftWeight b u m) p j k l U hU hp
+      (fun i=>d5RectShiftWeight_smooth b u m i (hb i))≃ₗ[d5CoeffGerm p]
+    d5RectH3 d b p j k l U hU hp hb :=
+  d5KoszulChainEquivH3 _ _ _ _ _ _ (d5RectGermCharacterEquiv d u m p)
+    (d5RectGermCharacter_intertwines d b u j m p U hU hp (hb j))
+    (d5RectGermCharacter_intertwines d b u k m p U hU hp (hb k))
+    (d5RectGermCharacter_intertwines d b u l m p U hU hp (hb l))
+
+private theorem d5RectShift_two_small {U:Set PV} (hU:IsOpen U)
+    (b:Fin 3→PV→ℂ) (k l:Fin 3) (hkl:k≠l) (p:PV) (hp:p∈U)
+    (hb:∀ i,d5CoeffSmooth U (b i)) :
+    ∃ m n:ℤ×ℤ,∃ V:Set PV,IsOpen V ∧ p∈V ∧ V⊆U ∧
+      (∀ q∈V,‖d5RectShiftWeight (d5RectShiftWeight b k m) l n k q‖<3*Real.pi/2) ∧
+      ∀ q∈V,‖d5RectShiftWeight (d5RectShiftWeight b k m) l n l q‖<3*Real.pi/2 := by
+  obtain ⟨m,W,hW,hpW,hWU,hm⟩:=d5RectShift_small_near hU b k p hp (hb k)
+  have hb':∀ i,d5CoeffSmooth W (d5RectShiftWeight b k m i):=fun i=>
+    d5RectShiftWeight_smooth b k m i ⟨(hb i).1.mono hWU,(hb i).2.mono hWU⟩
+  obtain ⟨n,V,hV,hpV,hVW,hn⟩:=d5RectShift_small_near hW (d5RectShiftWeight b k m) l p hpW (hb' l)
+  refine ⟨m,n,V,hV,hpV,hVW.trans hWU,?_,hn⟩
+  intro q hq
+  simpa [d5RectShiftWeight,hkl] using hm q (hVW hq)
+
+private theorem d5RectShift_three_small {U:Set PV} (hU:IsOpen U)
+    (b:Fin 3→PV→ℂ) (p:PV) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i)) :
+    ∃ m n k:ℤ×ℤ,∃ V:Set PV,IsOpen V ∧ p∈V ∧ V⊆U ∧
+      ∀ i,∀ q∈V,‖d5RectShiftWeight (d5RectShiftWeight (d5RectShiftWeight b 0 m) 1 n) 2 k i q‖<3*Real.pi/2 := by
+  obtain ⟨m,n,W,hW,hpW,hWU,hm,hn⟩:=d5RectShift_two_small hU b 0 1 (by decide) p hp hb
+  let B:=d5RectShiftWeight (d5RectShiftWeight b 0 m) 1 n
+  have hb':∀ i,d5CoeffSmooth W (B i):=fun i=>
+    d5RectShiftWeight_smooth _ _ _ _ (d5RectShiftWeight_smooth _ _ _ _
+      ⟨(hb i).1.mono hWU,(hb i).2.mono hWU⟩)
+  obtain ⟨k,V,hV,hpV,hVW,hk⟩:=d5RectShift_small_near hW B 2 p hpW (hb' 2)
+  refine ⟨m,n,k,V,hV,hpV,hVW.trans hWU,?_⟩
+  intro i q hq
+  fin_cases i
+  · simpa [d5RectShiftWeight] using hm q (hVW hq)
+  · simpa [d5RectShiftWeight] using hn q (hVW hq)
+  · exact hk q hq
+
+private theorem d5ScalarPairCohom_vanish_unit {R:Type} [CommRing R]
+    {x y:R} (h:IsUnit x∨IsUnit y) : Subsingleton (R⧸(Ideal.span {x,y}:Submodule R R)) := by
+  have hI:Ideal.span {x,y}=⊤:=by
+    rcases h with h|h
+    · exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (by simp)) h
+    · exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (by simp)) h
+  rw [hI]
+  infer_instance
+
+private theorem d5ScalarTripleCohom_vanish_unit {R:Type} [CommRing R]
+    {x y z:R} (h:IsUnit x∨IsUnit y∨IsUnit z) :
+    Subsingleton (R⧸(Ideal.span {x,y,z}:Submodule R R)) := by
+  have hI:Ideal.span {x,y,z}=⊤:=by
+    rcases h with h|h|h
+    · exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (by simp)) h
+    · exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (by simp)) h
+    · exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (by simp)) h
+  rw [hI]
+  infer_instance
+
+end ActualShiftedCohomology
+
+
+section ActualAffineWeightIdeals
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5RectConstScalar_isUnit (p:PV) {c:ℂ} (hc:c≠0) :
+    IsUnit (d5RectConstScalar p c) :=
+  (isUnit_iff_ne_zero.mpr hc).map (d5RectConstScalarHom p)
+
+private theorem d5AffineWeight_germ (p:PV) (j:Fin 3) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (b:PV→ℂ) (hb:d5CoeffSmooth U b) (c:ℂ)
+    (h:∀ q∈U,b q=c*(q j-p j)) :
+    d5RectCoeffScalar p U hU hp b hb=d5RectConstScalar p c*d5AffineCoordinate p j := by
+  apply Subtype.ext
+  change (b:Germ (𝓝 p) ℂ)=((fun q:PV=>c*(q j-p j)):Germ (𝓝 p) ℂ)
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  exact h q hq
+
+private theorem d5IdealSpanTwo_unit_mul {R:Type} [CommRing R] (x y:R) (a b:R)
+    (ha:IsUnit a) (hb:IsUnit b) :
+    Ideal.span {a*x,b*y}=Ideal.span {x,y} := by
+  rw [Ideal.span_insert (a*x),Ideal.span_insert x,Ideal.span_singleton_mul_left_unit ha,
+    Ideal.span_singleton_mul_left_unit hb]
+
+private theorem d5IdealSpanThree_unit_mul {R:Type} [CommRing R] (x y z:R) (a b c:R)
+    (ha:IsUnit a) (hb:IsUnit b) (hc:IsUnit c) :
+    Ideal.span {a*x,b*y,c*z}=Ideal.span {x,y,z} := by
+  rw [Ideal.span_insert (a*x),Ideal.span_insert x,Ideal.span_singleton_mul_left_unit ha,
+    d5IdealSpanTwo_unit_mul y z b c hb hc]
+
+private theorem d5BlockWeight_affine (n:Fin 6) (i:Fin 3) (q p:PV) :
+    d5BlockWeight n i q-d5BlockWeight n i p=-4*(Real.pi:ℂ)*Complex.I*(q i-p i) := by
+  unfold d5BlockWeight d5RectGaugeWeight
+  ring
+
+private theorem d5NodeFlatWeight_affine (r:Fin 6) (i:Fin 3) (q p:PV) :
+    d5NodeFlatWeight r i q-d5NodeFlatWeight r i p=-4*(Real.pi:ℂ)*Complex.I*(q i-p i) := by
+  unfold d5NodeFlatWeight
+  ring
+
+private theorem d5RectShiftWeight_affine (b:Fin 3→PV→ℂ) (u:Fin 3) (m:ℤ×ℤ)
+    (i:Fin 3) (q p:PV) :
+    d5RectShiftWeight b u m i q-d5RectShiftWeight b u m i p=b i q-b i p := by
+  unfold d5RectShiftWeight
+  ring
+
+private theorem d5AffineWeight_germ_zero (p:PV) (j:Fin 3) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (b:Fin 3→PV→ℂ) (hb:d5CoeffSmooth U (b j)) (c:ℂ)
+    (ha:∀ q,b j q-b j p=c*(q j-p j)) (h0:b j p=0) :
+    d5RectCoeffScalar p U hU hp (b j) hb=d5RectConstScalar p c*d5AffineCoordinate p j := by
+  apply d5AffineWeight_germ p j U hU hp (b j) hb c
+  intro q hq
+  simpa [h0] using ha q
+
+end ActualAffineWeightIdeals
+
+
+section ActualPositiveHalfPeriodModes
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5AxisPhase_half_int (a b:ℤ) :
+    d5AxisPhase a ((b:ℝ)/2)=(-1:ℂ)^(-a*b) := by
+  unfold d5AxisPhase
+  push_cast
+  rw [show -2*(Real.pi:ℂ)*Complex.I*(a:ℂ)*((b:ℂ)/2)=
+    ((-a*b:ℤ):ℂ)*((Real.pi:ℂ)*Complex.I) by push_cast;ring,
+    Complex.exp_int_mul,Complex.exp_pi_mul_I]
+
+private theorem d5DeckCharacterFactor_sign (j:Fin 3) (m:ℤ×ℤ) (l:d5CentralLattice) :
+    d5DeckCharacterFactor j m l=
+      (-1:ℂ)^(m.1*ppavLatticeM l j+m.2*ppavLatticeS l j) := by
+  unfold d5DeckCharacterFactor
+  rw [d5AxisPhase_half_int,d5AxisPhase_half_int,neg_neg,neg_neg,
+    ←zpow_add₀ (by norm_num:(-1:ℂ)≠0)]
+
+private theorem d5RectDeckPositiveCoeff_real (n:Fin 6) (l:d5CentralLattice)
+    (F:PV×(ℝ×ℝ)→ℂ) (p:PV) (r:ℤ)
+    (ha:d5AxisAutomorphy (d5RectDegree n) (fun q=>F (p,q))) (hS:ppavLatticeS l=0) :
+    d5RectPositiveCoeff (d5ProbeDir n) (d5RectDeckTransform n l (d5RectAxisLift (d5ProbeDir n) F)) r p=
+      d5RectDeckConstant n l*(-1:ℂ)^(r*ppavLatticeM l (d5ProbeDir n))*
+        d5AxisCoeff (fun q=>F (p,q)) r 0 := by
+  rw [d5RectDeckPositiveCoeff n l F p r ha]
+  simp only [hS,Pi.zero_apply,mul_zero,sub_zero,Int.cast_zero,zero_div]
+  rw [show -(ppavLatticeM l (d5ProbeDir n):ℝ)/2=((-ppavLatticeM l (d5ProbeDir n):ℤ):ℝ)/2 by push_cast;ring,
+    d5AxisPhase_half_int,show -r*(-ppavLatticeM l (d5ProbeDir n))=r*ppavLatticeM l (d5ProbeDir n) by ring]
+
+private def d5HalfImagResidue (d:ℤ) (hd:0<d) (r:Fin d.toNat) : Fin d.toNat :=
+  ⟨(((r.val:ℤ)-d/2)%d).toNat,by
+    have hp:=Int.emod_nonneg ((r.val:ℤ)-d/2) (ne_of_gt hd)
+    have hlt:=Int.emod_lt_of_pos ((r.val:ℤ)-d/2) hd
+    omega⟩
+
+private theorem d5HalfImagResidue_cast (d:ℤ) (hd:0<d) (r:Fin d.toNat) :
+    ((d5HalfImagResidue d hd r).val:ℤ)=((r.val:ℤ)-d/2)%d := by
+  unfold d5HalfImagResidue
+  rw [Int.toNat_of_nonneg (Int.emod_nonneg _ (ne_of_gt hd))]
+
+private def d5HalfImagWeight (d:ℤ) (hd:0<d) (b:ℂ) (r:Fin d.toNat) : ℂ :=
+  d5ComplexGaussian (Real.pi*(d:ℝ)) (2*(Real.pi:ℂ)*((d5HalfImagResidue d hd r).val:ℂ)+b)
+    (1/2+(((r.val:ℤ)-d/2)/d:ℤ))
+
+private theorem d5HalfImagWeight_ne (d:ℤ) (hd:0<d) (b:ℂ) (r:Fin d.toNat) :
+    d5HalfImagWeight d hd b r≠0 := Complex.exp_ne_zero _
+
+private theorem d5AxisTwistedKernel_halfImag {d:ℤ} (hd:0<d) {b:ℂ} {f:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy d f) (hzero:d5AxisTwistedDolbeault d b f=0)
+    (r:Fin d.toNat) :
+    d5AxisCoeff f ((r.val:ℤ)-d/2) (1/2)=
+      d5HalfImagWeight d hd b r*d5AxisCoeff f ((d5HalfImagResidue d hd r).val:ℤ) 0 := by
+  let s:=d5HalfImagResidue d hd r
+  let k:=((r.val:ℤ)-d/2)/d
+  have hs:((r.val:ℤ)-d/2)=(s.val:ℤ)+k*d:=by
+    rw [d5HalfImagResidue_cast]
+    exact (Int.emod_add_ediv_mul ((r.val:ℤ)-d/2) d).symm
+  rw [hs,←d5AxisCoeff_shift_int ha (s.val:ℤ) k (1/2),d5AxisTwistedKernel_coeff hf ha hzero]
+  rfl
+
+private theorem d5RectDeckPositiveCoeff_imag (n:Fin 6) (l:d5CentralLattice)
+    (F:PV×(ℝ×ℝ)→ℂ) (p:PV) (hd:0<d5RectDegree n)
+    (ha:d5AxisAutomorphy (d5RectDegree n) (fun q=>F (p,q)))
+    (hf:ContDiff ℝ ∞ (fun q=>F (p,q))) (b:ℂ)
+    (hzero:d5AxisTwistedDolbeault (d5RectDegree n) b (fun q=>F (p,q))=0)
+    (hM:ppavLatticeM l=0) (hS:ppavLatticeS l=fun _=>1) (r:Fin (d5RectDegree n).toNat) :
+    d5RectPositiveCoeff (d5ProbeDir n) (d5RectDeckTransform n l (d5RectAxisLift (d5ProbeDir n) F))
+      (r.val:ℤ) p=
+      d5HalfImagWeight (d5RectDegree n) hd b r*
+        d5AxisCoeff (fun q=>F (p,q)) ((d5HalfImagResidue (d5RectDegree n) hd r).val:ℤ) 0 := by
+  rw [d5RectDeckPositiveCoeff n l F p (r.val:ℤ) ha,d5RectDeckConstant_simple]
+  simp only [hM,hS,Pi.zero_apply,zpow_zero,ite_self,Int.cast_zero,neg_zero,zero_div,
+    d5AxisPhase_zero,Int.cast_one,one_mul,mul_one]
+  exact d5AxisTwistedKernel_halfImag hd hf ha hzero r
+
+end ActualPositiveHalfPeriodModes
+
+section ActualSignedFixedPairs
+
+variable {R:Type} [CommRing R]
+
+private theorem d5NegFixed_eq_zero (c:R) (hc:c+c=1) {x:R} (hx:-x=x) : x=0 := by
+  have hh:(c+c)*x=0:=by
+    rw [add_mul]
+    have he:c*x=-(c*x):=by
+      calc c*x=c*(-x):=congrArg (c*·) hx.symm
+        _=_:=by ring
+    linear_combination he
+  simpa [hc] using hh
+
+private def d5SignedSwapMap (a b:R) : (R×R)→ₗ[R](R×R) where
+  toFun x:=(a*x.2,b*x.1)
+  map_add' x y:=by simp [mul_add]
+  map_smul' c x:=by simp [smul_eq_mul];constructor <;> ring
+
+private theorem d5SignedSwap_involution (a b:R) (h:a*b=1) (x:R×R) :
+    d5SignedSwapMap a b (d5SignedSwapMap a b x)=x := by
+  apply Prod.ext <;> simp only [d5SignedSwapMap,LinearMap.coe_mk,AddHom.coe_mk,←mul_assoc] <;>
+    simp [h,mul_comm b a]
+
+/-- The surviving two coefficient coordinates carry an honest
+weighted involution, whose fixed submodule is free of rank one.
+The two off-diagonal weights are inverses, not assumptions of
+a trivial permutation action. -/
+private def d5SignedSwapFixedEquiv (a b:R) (h:a*b=1) :
+    ↥(d5FixedSubmodule (d5SignedSwapMap a b))≃ₗ[R]R where
+  toFun x:=x.val.1
+  invFun x:=⟨(x,b*x),Prod.ext (by change a*(b*x)=x;rw [←mul_assoc,h,one_mul]) rfl⟩
+  map_add' x y:=rfl
+  map_smul' c x:=rfl
+  left_inv:=by
+    intro x
+    apply Subtype.ext
+    change (x.val.1,b*x.val.1)=x.val
+    have hx:d5SignedSwapMap a b x.val=x.val:=x.property
+    have hy:b*x.val.1=x.val.2:=congrArg Prod.snd hx
+    exact Prod.ext rfl hy
+  right_inv _:=rfl
+
+private theorem d5SignedSwap_weights (a b:R) (h:∀ x,d5SignedSwapMap a b (d5SignedSwapMap a b x)=x) :
+    a*b=1:=by
+  have he:=congrArg Prod.fst (h (1,0))
+  simpa [d5SignedSwapMap] using he
+
+end ActualSignedFixedPairs
+
+
+section ActualFourCoefficientDeckAlgebra
+
+variable {R:Type} [CommRing R]
+
+private def d5PairCoefficientFlatten : ((Fin 2→R)×(Fin 2→R))≃ₗ[R](Fin 4→R) where
+  toFun v:=![v.1 0,v.1 1,v.2 1,v.2 0]
+  invFun v:=(![v 0,v 1],![v 3,v 2])
+  map_add' x y:=by funext i;fin_cases i <;> rfl
+  map_smul' a x:=by funext i;fin_cases i <;> rfl
+  left_inv:=by
+    intro x
+    apply Prod.ext <;> funext i <;> fin_cases i <;> rfl
+  right_inv:=by intro x;funext i;fin_cases i <;> rfl
+
+private def d5FourParity (e:Bool) : (Fin 4→R)→ₗ[R](Fin 4→R) where
+  toFun x i:=(if e then -1 else 1)*(-1:R)^i.val*x i
+  map_add' x y:=by funext i;change _* (x i+y i)=_;rw [mul_add];rfl
+  map_smul' a x:=by funext i;change _*(a*x i)=a*(_*x i);ring
+
+private def d5FourHalfSwap (a:Fin 4→R) : (Fin 4→R)→ₗ[R](Fin 4→R) where
+  toFun x i:=a i*x (i+2)
+  map_add' x y:=by funext i;change _* (x (i+2)+y (i+2))=_;rw [mul_add];rfl
+  map_smul' c x:=by funext i;change _*(c*x (i+2))=c*(_*x (i+2));ring
+
+private theorem d5FourHalfSwap_involution_weights (a:Fin 4→R)
+    (h:∀ x,d5FourHalfSwap a (d5FourHalfSwap a x)=x) (i:Fin 4) :
+    a i*a (i+2)=1 := by
+  have he:=congrFun (h (fun _=>1)) i
+  change a i*(a (i+2)*1)=1 at he
+  simpa using he
+
+private def d5FourParityEmbed (e:Bool) (x y:R) : Fin 4→R :=
+  if e then ![0,x,0,y] else ![x,0,y,0]
+
+private theorem d5FourParityEmbed_fixed (e:Bool) (x y:R) :
+    d5FourParity e (d5FourParityEmbed e x y)=d5FourParityEmbed e x y := by
+  cases e <;> funext i <;> fin_cases i <;> norm_num [d5FourParity,d5FourParityEmbed]
+
+private theorem d5FourParityFixed_zeros (c:R) (hc:c+c=1) (e:Bool) (v:Fin 4→R)
+    (hv:d5FourParity e v=v) :
+    if e then v 0=0 ∧ v 2=0 else v 1=0 ∧ v 3=0 := by
+  cases e
+  · change v 1=0 ∧ v 3=0
+    have h1:=congrFun hv 1
+    have h3:=congrFun hv 3
+    change (1:R)*(-1:R)^(1:ℕ)*v 1=v 1 at h1
+    change (1:R)*(-1:R)^(3:ℕ)*v 3=v 3 at h3
+    exact ⟨d5NegFixed_eq_zero c hc (by simpa using h1),d5NegFixed_eq_zero c hc (by simpa [pow_succ] using h3)⟩
+  · change v 0=0 ∧ v 2=0
+    have h0:=congrFun hv 0
+    have h2:=congrFun hv 2
+    change (-1:R)*(-1:R)^(0:ℕ)*v 0=v 0 at h0
+    change (-1:R)*(-1:R)^(2:ℕ)*v 2=v 2 at h2
+    exact ⟨d5NegFixed_eq_zero c hc (by simpa using h0),d5NegFixed_eq_zero c hc (by simpa using h2)⟩
+
+/-- The true four-coefficient positive block has two allowed parity
+coordinates. An invertible half-period translation exchanges them;
+the simultaneous fixed submodule is therefore a single free line. -/
+private def d5FourDeckFixedEquiv (c:R) (hc:c+c=1) (e:Bool) (a:Fin 4→R)
+    (h:∀ i,a i*a (i+2)=1) :
+    ↥(d5FixedSubmodule (d5FourParity e)⊓d5FixedSubmodule (d5FourHalfSwap a))≃ₗ[R]R where
+  toFun v:=v.val (if e then 1 else 0)
+  invFun x:=⟨d5FourParityEmbed e x (a (if e then 3 else 2)*x),by
+    constructor
+    · exact d5FourParityEmbed_fixed _ _ _
+    · cases e
+      · have h0:a 0*a 2=1:=h 0
+        funext i
+        fin_cases i
+        · change a 0*(a 2*x)=x
+          rw [←mul_assoc,h0,one_mul]
+        · change a 1*0=0
+          simp
+        · rfl
+        · change a 3*0=0
+          simp
+      · have h1:a 1*a 3=1:=h 1
+        funext i
+        fin_cases i
+        · change a 0*0=0
+          simp
+        · change a 1*(a 3*x)=x
+          rw [←mul_assoc,h1,one_mul]
+        · change a 2*0=0
+          simp
+        · rfl⟩
+  map_add' x y:=rfl
+  map_smul' a x:=rfl
+  left_inv:=by
+    intro v
+    apply Subtype.ext
+    have hz:=d5FourParityFixed_zeros c hc e v.val v.property.1
+    cases e
+    · change v.val 1=0 ∧ v.val 3=0 at hz
+      have hs:=congrFun v.property.2 2
+      change a 2*v.val 0=v.val 2 at hs
+      funext i
+      fin_cases i
+      · rfl
+      · exact hz.1.symm
+      · exact hs
+      · exact hz.2.symm
+    · change v.val 0=0 ∧ v.val 2=0 at hz
+      have hs:=congrFun v.property.2 3
+      change a 3*v.val 1=v.val 3 at hs
+      funext i
+      fin_cases i
+      · exact hz.1.symm
+      · rfl
+      · exact hz.2.symm
+      · exact hs
+  right_inv:=by intro x;cases e <;> rfl
+
+end ActualFourCoefficientDeckAlgebra
+
+
+
 
 
 end
