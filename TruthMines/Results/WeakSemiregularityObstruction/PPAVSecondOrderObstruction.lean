@@ -15009,5 +15009,553 @@ private theorem d5FlatSpectatorSolve_cr {U:Set P} (hU:IsOpen U)
 
 end RealSpectatorFlatResolution
 
+section FlatAxisUniqueness
+
+open MeasureTheory intervalIntegral
+
+private theorem d5FlatAxis_kernel {b:ℂ} (hb:‖b‖<3*Real.pi/2)
+    {f:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f)
+    (hz:d5AxisTwistedDolbeault 0 b f=0)
+    (hmean:(∫ y in (0:ℝ)..1,d5AxisCoeff f 0 y)=0) : f=0 := by
+  have h (r:ℤ):d5AxisCoeff f r 0=0:=by
+    by_contra hc
+    have hker:=d5AxisTwistedKernel_coeff hf ha hz r
+    have hper:=d5AxisCoeff_shift_int ha r 1 0
+    simp only [Int.cast_one,zero_add,mul_zero,add_zero] at hper
+    have h1:=hker 1
+    rw [hper] at h1
+    have he:Complex.exp (-(2*(Real.pi:ℂ)*(r:ℂ)+b))=1:=by
+      apply mul_right_cancel₀ hc
+      simpa [d5ComplexGaussian] using h1.symm
+    obtain ⟨n,hn⟩:=Complex.exp_eq_one_iff.mp he
+    have hL:d5DoubleModeLinear (r,n)+b=0:=by
+      unfold d5DoubleModeLinear
+      linear_combination -hn
+    have hrn:(r,n)=(0:ℤ×ℤ):=by
+      by_contra hne
+      exact d5DoubleMode_ne hb hne hL
+    have hr:r=0:=congrArg Prod.fst hrn
+    have hnn:n=0:=congrArg Prod.snd hrn
+    subst r
+    subst n
+    have hb0:b=0:=by simpa [d5DoubleModeLinear] using hL
+    have hconst (y:ℝ):d5AxisCoeff f 0 y=d5AxisCoeff f 0 0:=by
+      simpa [d5ComplexGaussian,hb0] using hker y
+    simp_rw [hconst] at hmean
+    exact hc (by simpa using hmean)
+  funext q
+  rw [d5Axis_fourier_reconstruct hf ha q.1 q.2]
+  have hcoeff (r:ℤ):d5AxisCoeff f r q.2=0:=by
+    rw [d5AxisTwistedKernel_coeff hf ha hz r q.2,h r,mul_zero]
+  simp_rw [hcoeff,mul_zero]
+  simp
+
+private theorem d5FlatAxisDiff_sub (b:ℂ) {f g:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g) :
+    d5AxisTwistedDolbeault 0 b (fun q=>f q-g q)=
+      (fun q=>d5AxisTwistedDolbeault 0 b f q-d5AxisTwistedDolbeault 0 b g q) := by
+  funext q
+  unfold d5AxisTwistedDolbeault d5AxisDolbeault d5AxisDx d5AxisDy
+  rw [fderiv_fun_sub (hf.differentiable (by simp) q) (hg.differentiable (by simp) q)]
+  simp only [_root_.sub_apply]
+  ring
+
+private theorem d5FlatAxisMean_sub {f g:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g) :
+    (∫ y in (0:ℝ)..1,d5AxisCoeff (fun q=>f q-g q) 0 y)=
+      (∫ y in (0:ℝ)..1,d5AxisCoeff f 0 y)-(∫ y in (0:ℝ)..1,d5AxisCoeff g 0 y) := by
+  have he (y:ℝ):d5AxisCoeff (fun q=>f q-g q) 0 y=d5AxisCoeff f 0 y-d5AxisCoeff g 0 y:=by
+    unfold d5AxisCoeff
+    have h1:IntervalIntegrable (fun t:ℝ=>d5AxisPhase 0 t*f (t,y)) volume 0 1:=
+      ((continuous_iff_continuousAt.mpr fun x=>(d5AxisPhase_deriv 0 x).continuousAt).mul
+        (hf.continuous.comp (continuous_id.prodMk continuous_const))).intervalIntegrable _ _
+    have h2:IntervalIntegrable (fun t:ℝ=>d5AxisPhase 0 t*g (t,y)) volume 0 1:=
+      ((continuous_iff_continuousAt.mpr fun x=>(d5AxisPhase_deriv 0 x).continuousAt).mul
+        (hg.continuous.comp (continuous_id.prodMk continuous_const))).intervalIntegrable _ _
+    simp_rw [mul_sub]
+    exact intervalIntegral.integral_sub h1 h2
+  simp_rw [he]
+  exact intervalIntegral.integral_sub ((d5AxisCoeff_smooth hf 0).continuous.intervalIntegrable _ _)
+    ((d5AxisCoeff_smooth hg 0).continuous.intervalIntegrable _ _)
+
+/-- The chosen normalization is a true unique solution to the flat
+relative equation. This proves its linearity and commutation with
+other independent relative coordinates once joint smoothness is known. -/
+private theorem d5FlatAxis_unique {b:ℂ} (hb:‖b‖<3*Real.pi/2)
+    {f g:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g)
+    (hfa:d5AxisAutomorphy 0 f) (hga:d5AxisAutomorphy 0 g)
+    (he:d5AxisTwistedDolbeault 0 b f=d5AxisTwistedDolbeault 0 b g)
+    (hmean:(∫ y in (0:ℝ)..1,d5AxisCoeff f 0 y)=(∫ y in (0:ℝ)..1,d5AxisCoeff g 0 y)) :
+    f=g := by
+  have hz : d5AxisTwistedDolbeault 0 b (fun q=>f q-g q)=0:=by
+    rw [d5FlatAxisDiff_sub b hf hg,he]
+    funext q; simp
+  have ha:d5AxisAutomorphy 0 (fun q=>f q-g q):=by
+    constructor
+    · intro x y
+      change f (x+1,y)-g (x+1,y)=f (x,y)-g (x,y)
+      rw [hfa.1,hga.1]
+    · intro x y
+      have h1:=hfa.2 x y
+      have h2:=hga.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 h2 ⊢
+      rw [h1,h2]
+  have h0:=d5FlatAxis_kernel hb (hf.sub hg) ha hz (by rw [d5FlatAxisMean_sub hf hg,hmean,sub_self])
+  funext q
+  exact sub_eq_zero.mp (congrFun h0 q)
+
+end FlatAxisUniqueness
+
+section FlatAxisSliceLinear
+
+open MeasureTheory intervalIntegral
+
+private def d5FlatScalarMean (f:ℝ×ℝ→ℂ) : ℂ :=
+  ∫ y in (0:ℝ)..1,d5AxisCoeff f 0 y
+
+private theorem d5FlatScalarMean_add {f g:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g) :
+    d5FlatScalarMean (fun q=>f q+g q)=d5FlatScalarMean f+d5FlatScalarMean g := by
+  unfold d5FlatScalarMean
+  simp_rw [d5AxisCoeff_add f g 0 _ hf.continuous hg.continuous]
+  exact intervalIntegral.integral_add ((d5AxisCoeff_smooth hf 0).continuous.intervalIntegrable _ _)
+    ((d5AxisCoeff_smooth hg 0).continuous.intervalIntegrable _ _)
+
+private theorem d5FlatScalarMean_mul (c:ℂ) (f:ℝ×ℝ→ℂ) :
+    d5FlatScalarMean (fun q=>c*f q)=c*d5FlatScalarMean f := by
+  unfold d5FlatScalarMean
+  simp_rw [d5AxisCoeff_const_mul]
+  exact intervalIntegral.integral_const_mul _ _
+
+private theorem d5FlatScalarMean_const (c:ℂ) : d5FlatScalarMean (fun _:ℝ×ℝ=>c)=c := by
+  simp [d5FlatScalarMean,d5AxisCoeff,d5AxisPhase]
+
+private theorem d5FlatAxisDiff_add (b:ℂ) {f g:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g) :
+    d5AxisTwistedDolbeault 0 b (fun q=>f q+g q)=
+      (fun q=>d5AxisTwistedDolbeault 0 b f q+d5AxisTwistedDolbeault 0 b g q) := by
+  funext q
+  unfold d5AxisTwistedDolbeault d5AxisDolbeault d5AxisDx d5AxisDy
+  rw [fderiv_fun_add (hf.differentiable (by simp) q) (hg.differentiable (by simp) q)]
+  simp only [_root_.add_apply]
+  ring
+
+private theorem d5FlatAxisDiff_mul (b c:ℂ) {f:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) :
+    d5AxisTwistedDolbeault 0 b (fun q=>c*f q)=(fun q=>c*d5AxisTwistedDolbeault 0 b f q) := by
+  funext q
+  unfold d5AxisTwistedDolbeault d5AxisDolbeault d5AxisDx d5AxisDy
+  rw [fderiv_const_mul (hf.differentiable (by simp) q) c]
+  simp only [_root_.smul_apply,smul_eq_mul]
+  ring
+
+private theorem d5FlatAxisDiff_const (b c:ℂ) :
+    d5AxisTwistedDolbeault 0 b (fun _:ℝ×ℝ=>c)=fun _=>b*c := by
+  funext q
+  simp [d5AxisTwistedDolbeault,d5AxisDolbeault,d5AxisDx,d5AxisDy]
+
+private theorem d5FlatAxisDiff_smooth (b:ℂ) {f:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (d5AxisTwistedDolbeault 0 b f) := by
+  unfold d5AxisTwistedDolbeault d5AxisDolbeault
+  simp only [Int.cast_zero,mul_zero,zero_mul,add_zero]
+  exact ((d5AxisDy_smooth hf).sub (contDiff_const.mul (d5AxisDx_smooth hf))).add (contDiff_const.mul hf)
+
+private theorem d5FlatAxisDiff_periodic (b:ℂ) {f:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f) :
+    d5AxisAutomorphy 0 (d5AxisTwistedDolbeault 0 b f) := by
+  have hx := d5AxisDxN_periodic hf ha.1 1
+  have hy := d5AxisDyN_automorphy hf ha 1
+  have hxY (x y:ℝ):d5AxisDx f (x,y+1)=d5AxisDx f (x,y):=by
+    have h1:=d5AxisDx_deriv (hf.differentiable (by simp)) x (y+1)
+    rw [show (fun t:ℝ=>f (t,y+1))=(fun t:ℝ=>f (t,y)) from funext fun t=>by simpa using ha.2 t y] at h1
+    exact h1.unique (d5AxisDx_deriv (hf.differentiable (by simp)) x y)
+  constructor
+  · intro x y
+    have hX:d5AxisDx f (x+1,y)=d5AxisDx f (x,y):=hx x y
+    have hY:d5AxisDy f (x+1,y)=d5AxisDy f (x,y):=hy.1 x y
+    simp [d5AxisTwistedDolbeault,d5AxisDolbeault,hX,hY,ha.1]
+  · intro x y
+    have hY:d5AxisDy f (x,y+1)=d5AxisDy f (x,y):=by simpa [d5AxisDyN] using hy.2 x y
+    have hF:f (x,y+1)=f (x,y):=by simpa using ha.2 x y
+    simp [d5AxisTwistedDolbeault,d5AxisDolbeault,hxY,hY,hF]
+
+private theorem d5FlatAxisDiff_mean (b:ℂ) {f:ℝ×ℝ→ℂ}
+    (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f) :
+    d5FlatScalarMean (d5AxisTwistedDolbeault 0 b f)=b*d5FlatScalarMean f := by
+  let F:=d5AxisCoeff f 0
+  have hS:ContDiff ℝ ∞ F:=d5AxisCoeff_smooth hf 0
+  have hS' : Continuous (deriv F):=hS.continuous_deriv (by simp)
+  have he (y:ℝ):d5AxisCoeff (d5AxisTwistedDolbeault 0 b f) 0 y=deriv F y+b*F y:=by
+    rw [show d5AxisCoeff (d5AxisTwistedDolbeault 0 b f) 0 y=
+      d5AxisCoeff (d5AxisDolbeault 0 f) 0 y+d5AxisCoeff (fun z=>b*f z) 0 y from
+      d5AxisCoeff_add _ _ 0 y (by unfold d5AxisDolbeault; exact (((d5AxisDy_smooth hf).continuous).sub (continuous_const.mul (d5AxisDx_smooth hf).continuous)).add (by fun_prop)) (continuous_const.mul hf.continuous)]
+    rw [d5AxisCoeff_Dolbeault hf ha,d5AxisCoeff_const_mul]
+    simp [F]
+  unfold d5FlatScalarMean
+  simp_rw [he]
+  have hadd:=intervalIntegral.integral_add (μ:=volume) (a:=0) (b:=1)
+    (hS'.intervalIntegrable 0 1)
+    (((continuous_const (y:=b)).mul hS.continuous).intervalIntegrable 0 1)
+  change (∫ y in (0:ℝ)..1,deriv F y+b*F y)=
+    (∫ y in (0:ℝ)..1,deriv F y)+(∫ y in (0:ℝ)..1,b*F y) at hadd
+  rw [hadd,intervalIntegral.integral_const_mul]
+  have hp:F 1=F 0:=by
+    have h:=d5AxisCoeff_shift_int ha 0 1 0
+    simpa [F] using h
+  have hd:=intervalIntegral.integral_deriv_eq_sub (f:=F) (a:=0) (b:=1)
+    (fun t _=>hS.differentiable (by simp) t) (hS'.intervalIntegrable 0 1)
+  rw [hd,hp,sub_self,zero_add]
+
+variable {E:Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+private theorem d5FlatAxisSolve_slice_exact (b:E→ℂ) (f:E×(ℝ×ℝ)→ℂ) (p:E)
+    (hbn:‖b p‖<3*Real.pi/2) (hf:ContDiff ℝ ∞ (fun q:ℝ×ℝ=>f (p,q)))
+    (ha:d5AxisAutomorphy 0 (fun q=>f (p,q))) :
+    ContDiff ℝ ∞ (fun q=>d5FlatAxisSolve b f (p,q)) ∧
+    d5AxisAutomorphy 0 (fun q=>d5FlatAxisSolve b f (p,q)) ∧
+    d5AxisTwistedDolbeault 0 (b p) (fun q=>d5FlatAxisSolve b f (p,q))=
+      (fun q=>f (p,q)-d5FlatAxisProject f p) ∧
+    d5FlatAxisProject (d5FlatAxisSolve b f) p=0 := by
+  let F:=fun z:ℂ×(ℝ×ℝ)=>f (p,z.2)
+  let B:=fun _:ℂ=>b p
+  have hF:d5CRSmooth ((Set.univ:Set ℂ)×ˢ(Set.univ:Set (ℝ×ℝ))) F:=by
+    apply d5CR_of_fibers (isOpen_univ.prod isOpen_univ) (hf.comp contDiff_snd).contDiffOn
+    intro z hz
+    change DifferentiableAt ℂ (fun _:ℂ=>f (p,z.2)) z.1
+    exact differentiableAt_const _
+  have hB:d5CoeffSmooth (Set.univ:Set ℂ) B:=⟨contDiffOn_const,differentiableOn_const _⟩
+  have hBre (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):|(B z).re|<3*Real.pi/2:=
+    (Complex.abs_re_le_norm _).trans_lt hbn
+  have hBim (z:ℂ) (hz:z∈(Set.univ:Set ℂ)):|(B z).im|<2*Real.pi:=
+    ((Complex.abs_im_le_norm _).trans_lt hbn).trans (by linarith [Real.pi_pos])
+  have hu:=d5FlatAxisSolve_exact isOpen_univ hB hBre hBim hF (fun z hz=>ha)
+  have h0:=hu.2 0 (Set.mem_univ _)
+  exact ⟨d5CR_slice_smooth hu.1 (Set.mem_univ (0:ℂ)),h0.1,funext h0.2.1,h0.2.2⟩
+
+end FlatAxisSliceLinear
+
+section FlatScalarNormalized
+
+private def d5FlatScalarSolve (b:ℂ) (f:ℝ×ℝ→ℂ) : ℝ×ℝ→ℂ :=
+  fun q=>d5FlatAxisSolve (fun _:ℂ=>b) (fun z:ℂ×(ℝ×ℝ)=>f z.2) (0,q)
+
+private theorem d5FlatScalarSolve_exact {b:ℂ} (hb:‖b‖<3*Real.pi/2)
+    {f:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f) :
+    ContDiff ℝ ∞ (d5FlatScalarSolve b f) ∧ d5AxisAutomorphy 0 (d5FlatScalarSolve b f) ∧
+      d5AxisTwistedDolbeault 0 b (d5FlatScalarSolve b f)=(fun q=>f q-d5FlatScalarMean f) ∧
+      d5FlatScalarMean (d5FlatScalarSolve b f)=0 := by
+  exact d5FlatAxisSolve_slice_exact (fun _:ℂ=>b) (fun z:ℂ×(ℝ×ℝ)=>f z.2) 0 hb hf ha
+
+private theorem d5FlatScalarSolve_add {b:ℂ} (hb:‖b‖<3*Real.pi/2)
+    {f g:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (hg:ContDiff ℝ ∞ g)
+    (hfa:d5AxisAutomorphy 0 f) (hga:d5AxisAutomorphy 0 g) :
+    d5FlatScalarSolve b (fun q=>f q+g q)=fun q=>d5FlatScalarSolve b f q+d5FlatScalarSolve b g q := by
+  have hga' : d5AxisAutomorphy 0 (fun q=>f q+g q) := by
+    constructor
+    · intro x y; change f (x+1,y)+g (x+1,y)=f (x,y)+g (x,y); rw [hfa.1,hga.1]
+    · intro x y
+      have h1:=hfa.2 x y
+      have h2:=hga.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 h2 ⊢
+      rw [h1,h2]
+  obtain ⟨hfS,hpf,hDf,hmf⟩:=d5FlatScalarSolve_exact hb hf hfa
+  obtain ⟨hgS,hpg,hDg,hmg⟩:=d5FlatScalarSolve_exact hb hg hga
+  obtain ⟨hs,hpa,hDa,hma⟩:=d5FlatScalarSolve_exact hb (hf.add hg) hga'
+  have hpc:d5AxisAutomorphy 0 (fun q=>d5FlatScalarSolve b f q+d5FlatScalarSolve b g q) := by
+    constructor
+    · intro x y; change d5FlatScalarSolve b f (x+1,y)+d5FlatScalarSolve b g (x+1,y)=d5FlatScalarSolve b f (x,y)+d5FlatScalarSolve b g (x,y); rw [hpf.1,hpg.1]
+    · intro x y
+      have h1:=hpf.2 x y
+      have h2:=hpg.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 h2 ⊢
+      rw [h1,h2]
+  apply d5FlatAxis_unique hb hs (hfS.add hgS) hpa hpc
+  · rw [hDa,d5FlatAxisDiff_add b hfS hgS,hDf,hDg,d5FlatScalarMean_add hf hg]
+    funext q
+    ring
+  · change d5FlatScalarMean (d5FlatScalarSolve b (fun q=>f q+g q))=
+      d5FlatScalarMean (fun q=>d5FlatScalarSolve b f q+d5FlatScalarSolve b g q)
+    rw [hma,d5FlatScalarMean_add hfS hgS,hmf,hmg,zero_add]
+
+private theorem d5FlatScalarSolve_mul {b:ℂ} (hb:‖b‖<3*Real.pi/2) (c:ℂ)
+    {f:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f) :
+    d5FlatScalarSolve b (fun q=>c*f q)=fun q=>c*d5FlatScalarSolve b f q := by
+  have ha' : d5AxisAutomorphy 0 (fun q=>c*f q) := by
+    constructor
+    · intro x y; dsimp only; rw [ha.1]
+    · intro x y
+      have h1:=ha.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 ⊢
+      rw [h1]
+  obtain ⟨hfS,hpf,hDf,hmf⟩:=d5FlatScalarSolve_exact hb hf ha
+  obtain ⟨hcS,hpc,hDc,hmc⟩:=d5FlatScalarSolve_exact hb (contDiff_const.mul hf) ha'
+  have hp':d5AxisAutomorphy 0 (fun q=>c*d5FlatScalarSolve b f q) := by
+    constructor
+    · intro x y; dsimp only; rw [hpf.1]
+    · intro x y
+      have h1:=hpf.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 ⊢
+      rw [h1]
+  apply d5FlatAxis_unique hb hcS (contDiff_const.mul hfS) hpc hp'
+  · rw [hDc,d5FlatAxisDiff_mul b c hfS,hDf,d5FlatScalarMean_mul]
+    funext q
+    ring
+  · change d5FlatScalarMean (d5FlatScalarSolve b (fun q=>c*f q))=
+      d5FlatScalarMean (fun q=>c*d5FlatScalarSolve b f q)
+    rw [hmc,d5FlatScalarMean_mul,hmf,mul_zero]
+
+private theorem d5FlatScalarSolve_left {b:ℂ} (hb:‖b‖<3*Real.pi/2)
+    {f:ℝ×ℝ→ℂ} (hf:ContDiff ℝ ∞ f) (ha:d5AxisAutomorphy 0 f) :
+    d5FlatScalarSolve b (d5AxisTwistedDolbeault 0 b f)=(fun q=>f q-d5FlatScalarMean f) := by
+  have hDf:=d5FlatAxisDiff_smooth b hf
+  have hdpa:=d5FlatAxisDiff_periodic b hf ha
+  obtain ⟨hs,hsa,hd,hm⟩:=d5FlatScalarSolve_exact hb hDf hdpa
+  have hpa:d5AxisAutomorphy 0 (fun q=>f q-d5FlatScalarMean f) := by
+    constructor
+    · intro x y; dsimp only; rw [ha.1]
+    · intro x y
+      have h1:=ha.2 x y
+      simp only [Int.cast_zero,mul_zero,zero_mul,Complex.exp_zero,one_mul] at h1 ⊢
+      rw [h1]
+  apply d5FlatAxis_unique hb hs (hf.sub contDiff_const) hsa hpa
+  · rw [hd,d5FlatAxisDiff_mean b hf ha,
+      d5FlatAxisDiff_sub b hf contDiff_const,d5FlatAxisDiff_const]
+  · change d5FlatScalarMean (d5FlatScalarSolve b (d5AxisTwistedDolbeault 0 b f))=
+      d5FlatScalarMean (fun q=>f q-d5FlatScalarMean f)
+    rw [hm]
+    change 0=(∫ y in (0:ℝ)..1,d5AxisCoeff (fun q=>f q-d5FlatScalarMean f) 0 y)
+    rw [d5FlatAxisMean_sub hf contDiff_const]
+    change 0=d5FlatScalarMean f-d5FlatScalarMean (fun _=>d5FlatScalarMean f)
+    rw [d5FlatScalarMean_const,sub_self]
+
+end FlatScalarNormalized
+
+section ActualOperatorKoszul
+
+variable {R M:Type} [Ring R] [AddCommGroup M] [Module R M]
+
+private def d5OpKoszul0 (X Y Z:M→ₗ[R]M) : M→ₗ[R](M×M×M) where
+  toFun a:=(X a,Y a,Z a)
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+private def d5OpKoszul1 (X Y Z:M→ₗ[R]M) : (M×M×M)→ₗ[R](M×M×M) where
+  toFun a:=(X a.2.1-Y a.1,X a.2.2-Z a.1,Y a.2.2-Z a.2.1)
+  map_add' a b:=by ext <;> simp <;> abel
+  map_smul' r a:=by simp [smul_sub]
+
+private def d5OpKoszul2 (X Y Z:M→ₗ[R]M) : (M×M×M)→ₗ[R]M where
+  toFun a:=X a.2.2-Y a.2.1+Z a.1
+  map_add' a b:=by simp; abel
+  map_smul' r a:=by simp [smul_sub,smul_add]
+
+private theorem d5OpKoszul_sq (X Y Z:M→ₗ[R]M)
+    (hXY:∀ x,X (Y x)=Y (X x)) (hXZ:∀ x,X (Z x)=Z (X x)) (hYZ:∀ x,Y (Z x)=Z (Y x)) :
+    (∀ x,d5OpKoszul1 X Y Z (d5OpKoszul0 X Y Z x)=0) ∧
+      ∀ x,d5OpKoszul2 X Y Z (d5OpKoszul1 X Y Z x)=0 := by
+  constructor
+  · intro x
+    apply Prod.ext
+    · simp [d5OpKoszul0,d5OpKoszul1,hXY]
+    · apply Prod.ext <;> simp [d5OpKoszul0,d5OpKoszul1,hXZ,hYZ]
+  · intro x
+    simp only [d5OpKoszul1,d5OpKoszul2,LinearMap.coe_mk,AddHom.coe_mk,map_sub]
+    rw [hXY,hXZ,hYZ]
+    abel
+
+private def d5OpKoszulH1 (S:M→ₗ[R]M) : (M×M×M)→ₗ[R]M where
+  toFun a:=S a.1
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+private def d5OpKoszulH2 (S:M→ₗ[R]M) : (M×M×M)→ₗ[R](M×M×M) where
+  toFun a:=(0,S a.1,S a.2.1)
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+private def d5OpKoszulH3 (S:M→ₗ[R]M) : M→ₗ[R](M×M×M) where
+  toFun a:=(0,0,S a)
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+private def d5OpKoszulP1 (P Q:M→ₗ[R]M) : (M×M×M)→ₗ[R](M×M×M) where
+  toFun a:=(Q a.1,P a.2.1,P a.2.2)
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+private def d5OpKoszulP2 (P Q:M→ₗ[R]M) : (M×M×M)→ₗ[R](M×M×M) where
+  toFun a:=(Q a.1,Q a.2.1,P a.2.2)
+  map_add' a b:=by simp
+  map_smul' r a:=by simp
+
+/-- Contracting the first actual relative coordinate commutes with the
+remaining differential operators. The two degree projections differ
+for a positive line (P onto its genuine kernel, Q=0), and coincide for
+a flat character (P=Q onto constants). All four degrees are covered
+by this exact chain-homotopy identity. -/
+private theorem d5OpKoszul_homotopy (X Y Z S P Q:M→ₗ[R]M)
+    (hSX:∀ x,S (X x)=x-P x) (hXS:∀ x,X (S x)=x-Q x)
+    (hSY:∀ x,S (Y x)=Y (S x)) (hSZ:∀ x,S (Z x)=Z (S x)) :
+    (∀ a,d5OpKoszulH1 S (d5OpKoszul0 X Y Z a)=a-P a) ∧
+    (∀ a,d5OpKoszulH2 S (d5OpKoszul1 X Y Z a)+d5OpKoszul0 X Y Z (d5OpKoszulH1 S a)=
+      a-d5OpKoszulP1 P Q a) ∧
+    (∀ a,d5OpKoszulH3 S (d5OpKoszul2 X Y Z a)+d5OpKoszul1 X Y Z (d5OpKoszulH2 S a)=
+      a-d5OpKoszulP2 P Q a) ∧
+    (∀ a,d5OpKoszul2 X Y Z (d5OpKoszulH3 S a)=a-Q a) := by
+  refine ⟨?_,?_,?_,?_⟩
+  · intro a
+    exact hSX a
+  · intro a
+    apply Prod.ext
+    · simp [d5OpKoszulH2,d5OpKoszul0,d5OpKoszulH1,d5OpKoszulP1,hXS]
+    · apply Prod.ext <;>
+        simp [d5OpKoszulH2,d5OpKoszul1,d5OpKoszul0,d5OpKoszulH1,d5OpKoszulP1,hSX,hSY,hSZ,map_sub]
+  · intro a
+    apply Prod.ext
+    · simp [d5OpKoszulH3,d5OpKoszul1,d5OpKoszulH2,d5OpKoszulP2,hXS]
+    · apply Prod.ext
+      · simp [d5OpKoszulH3,d5OpKoszul1,d5OpKoszulH2,d5OpKoszulP2,hXS]
+      · simp [d5OpKoszulH3,d5OpKoszul2,d5OpKoszul1,d5OpKoszulH2,d5OpKoszulP2,
+          hSX,hSY,hSZ,map_sub,map_add]
+  · intro a
+    simp [d5OpKoszul2,d5OpKoszulH3,hXS]
+
+end ActualOperatorKoszul
+
+section ActualAxisGeometry
+
+private def d5AxisInsert (j:Fin 3) (z:AbelianCover 3) (q:ℝ×ℝ) : AbelianCover 3 :=
+  z+Pi.single j (2*((q.1:ℂ)+Complex.I*(q.2:ℂ))-z j)
+
+private def d5AxisPair (j:Fin 3) (z:AbelianCover 3) : ℝ×ℝ :=
+  (d5RectX z j,d5RectY z j)
+
+private theorem d5AxisInsert_apply (j k:Fin 3) (z:AbelianCover 3) (q:ℝ×ℝ) :
+    d5AxisInsert j z q k=if k=j then 2*((q.1:ℂ)+Complex.I*(q.2:ℂ)) else z k := by
+  by_cases h:k=j
+  · subst k
+    simp [d5AxisInsert]
+  · simp [d5AxisInsert,h]
+
+private theorem d5AxisPair_insert (j:Fin 3) (z:AbelianCover 3) (q:ℝ×ℝ) :
+    d5AxisPair j (d5AxisInsert j z q)=q := by
+  apply Prod.ext <;> simp [d5AxisPair,d5RectX,d5RectY,d5AxisInsert_apply,Complex.mul_re,Complex.mul_im,
+    Complex.add_re,Complex.add_im]
+
+private theorem d5AxisInsert_pair (j:Fin 3) (z:AbelianCover 3) :
+    d5AxisInsert j z (d5AxisPair j z)=z := by
+  ext k
+  rw [d5AxisInsert_apply]
+  by_cases h:k=j
+  · subst k
+    simp only [ite_true,d5AxisPair,d5RectX,d5RectY]
+    rw [Complex.ofReal_div,Complex.ofReal_div]
+    calc
+      _ = ((z j).re:ℂ)+((z j).im:ℂ)*Complex.I := by
+        norm_num only [Complex.ofReal_ofNat]
+        ring
+      _=z j:=Complex.re_add_im _
+  · simp [h]
+
+private theorem d5AxisInsert_insert (j:Fin 3) (z:AbelianCover 3) (q r:ℝ×ℝ) :
+    d5AxisInsert j (d5AxisInsert j z q) r=d5AxisInsert j z r := by
+  ext k
+  by_cases h:k=j <;> simp [d5AxisInsert_apply,h]
+
+private theorem d5AxisInsert_shiftX (j:Fin 3) (z:AbelianCover 3) (x y:ℝ) :
+    d5AxisInsert j z (x+1,y)=d5AxisInsert j z (x,y)+Pi.single j (2:ℂ) := by
+  ext k
+  by_cases h:k=j
+  · subst k
+    simp [d5AxisInsert_apply,Complex.ofReal_add]
+    ring
+  · simp [d5AxisInsert_apply,h]
+
+private theorem d5AxisInsert_shiftY (j:Fin 3) (z:AbelianCover 3) (x y:ℝ) :
+    d5AxisInsert j z (x,y+1)=d5AxisInsert j z (x,y)+Pi.single j (2*Complex.I) := by
+  ext k
+  by_cases h:k=j
+  · subst k
+    simp [d5AxisInsert_apply,Complex.ofReal_add]
+    ring
+  · simp [d5AxisInsert_apply,h]
+
+private theorem d5AxisInsert_otherShift (j k:Fin 3) (hjk:k≠j) (z:AbelianCover 3)
+    (q:ℝ×ℝ) (a:ℂ) :
+    d5AxisInsert j (z+Pi.single k a) q=d5AxisInsert j z q+Pi.single k a := by
+  ext i
+  by_cases h:i=j
+  · subst i
+    simp [d5AxisInsert_apply,Ne.symm hjk]
+  · simp [d5AxisInsert_apply,h]
+
+private def d5AxisPairCLM (j:Fin 3) : AbelianCover 3→L[ℝ](ℝ×ℝ) :=
+  ((1/2:ℝ) • (Complex.reCLM.comp ((ContinuousLinearMap.proj (R:=ℂ) j).restrictScalars ℝ))).prod
+    ((1/2:ℝ) • (Complex.imCLM.comp ((ContinuousLinearMap.proj (R:=ℂ) j).restrictScalars ℝ)))
+
+private theorem d5AxisPairCLM_apply (j:Fin 3) (z:AbelianCover 3) :
+    d5AxisPairCLM j z=d5AxisPair j z := by
+  ext <;> simp [d5AxisPairCLM,d5AxisPair,d5RectX,d5RectY,div_eq_mul_inv,mul_comm]
+
+private def d5AxisComplexCLM : (ℝ×ℝ)→L[ℝ]ℂ :=
+  (2:ℂ) • (Complex.ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ)+
+    Complex.I • Complex.ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ))
+
+private def d5AxisInsertCLM (j:Fin 3) : (AbelianCover 3×(ℝ×ℝ))→L[ℝ]AbelianCover 3 :=
+  ContinuousLinearMap.fst ℝ (AbelianCover 3) (ℝ×ℝ)+
+    (ContinuousLinearMap.single (R:=ℝ) (φ:=fun _:Fin 3=>ℂ) j).comp
+      (d5AxisComplexCLM.comp (ContinuousLinearMap.snd ℝ (AbelianCover 3) (ℝ×ℝ))-
+        ((ContinuousLinearMap.proj (R:=ℂ) j).restrictScalars ℝ).comp
+          (ContinuousLinearMap.fst ℝ (AbelianCover 3) (ℝ×ℝ)))
+
+private theorem d5AxisInsertCLM_apply (j:Fin 3) (q:AbelianCover 3×(ℝ×ℝ)) :
+    d5AxisInsertCLM j q=d5AxisInsert j q.1 q.2 := by
+  ext k
+  by_cases h:k=j <;> simp [d5AxisInsertCLM,d5AxisComplexCLM,d5AxisInsert,smul_eq_mul,
+    ContinuousLinearMap.single_apply,h]
+  ring
+
+private def d5AxisSliceDerivativeCLM (j:Fin 3) : (ℝ×ℝ)→L[ℝ]AbelianCover 3 :=
+  (ContinuousLinearMap.single (R:=ℝ) (φ:=fun _:Fin 3=>ℂ) j).comp d5AxisComplexCLM
+
+private theorem d5AxisInsert_slice_derivative (j:Fin 3) (z:AbelianCover 3) (q:ℝ×ℝ) :
+    HasFDerivAt (d5AxisInsert j z) (d5AxisSliceDerivativeCLM j) q := by
+  let a:=z-Pi.single j (z j)
+  have he:d5AxisInsert j z=fun q=>a+d5AxisSliceDerivativeCLM j q:=by
+    funext q
+    ext k
+    by_cases h:k=j <;> simp [a,d5AxisInsert_apply,h,d5AxisSliceDerivativeCLM,d5AxisComplexCLM,
+      ContinuousLinearMap.single_apply,smul_eq_mul]
+    all_goals ring
+  rw [he]
+  exact (d5AxisSliceDerivativeCLM j).hasFDerivAt.const_add a
+
+private theorem d5AxisSliceDerivativeCLM_x (j:Fin 3) :
+    d5AxisSliceDerivativeCLM j (1,0)=(2:ℝ) • (Pi.single j (1:ℂ):AbelianCover 3) := by
+  ext k
+  by_cases h:k=j <;> simp [d5AxisSliceDerivativeCLM,d5AxisComplexCLM,h,ContinuousLinearMap.single_apply,
+    Complex.real_smul,smul_eq_mul]
+
+private theorem d5AxisSliceDerivativeCLM_y (j:Fin 3) :
+    d5AxisSliceDerivativeCLM j (0,1)=(2:ℝ) • (Pi.single j Complex.I:AbelianCover 3) := by
+  ext k
+  by_cases h:k=j <;> simp [d5AxisSliceDerivativeCLM,d5AxisComplexCLM,h,ContinuousLinearMap.single_apply,
+    Complex.real_smul,smul_eq_mul,two_mul]
+
+/-- The normalized vertical derivative in the genuine rectangular
+coordinates agrees exactly with the scalar axis operator. -/
+private theorem d5RectD_slice (j:Fin 3) (z:AbelianCover 3) (f:AbelianCover 3→ℂ)
+    {q:ℝ×ℝ} (hf:DifferentiableAt ℝ f (d5AxisInsert j z q)) :
+    d5AxisDolbeault 0 (fun q=>f (d5AxisInsert j z q)) q=d5RectD j f (d5AxisInsert j z q) := by
+  have hh: fderiv ℝ (fun q=>f (d5AxisInsert j z q)) q=
+      (fderiv ℝ f (d5AxisInsert j z q)).comp (d5AxisSliceDerivativeCLM j):=
+    (hf.hasFDerivAt.comp q (d5AxisInsert_slice_derivative j z q)).fderiv
+  unfold d5AxisDolbeault d5AxisDx d5AxisDy d5RectD
+  rw [hh]
+  simp only [ContinuousLinearMap.comp_apply,d5AxisSliceDerivativeCLM_x,d5AxisSliceDerivativeCLM_y,
+    map_smul,Complex.real_smul,Int.cast_zero,mul_zero,zero_mul,add_zero]
+  norm_num only [Complex.ofReal_ofNat]
+  ring
+
+end ActualAxisGeometry
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
