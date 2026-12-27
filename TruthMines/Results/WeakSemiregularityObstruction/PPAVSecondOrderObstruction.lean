@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Complex.BranchLogRoot
 public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 
@@ -458,7 +460,11 @@ theorem ppavOrdinary_extension_imp_twisted (g : ℕ) (hg : 3 ≤ g) (U : Set ℂ
         contMDiffAt_coordChangeL hβ ha
     have hv := hc.clm_apply (contMDiffAt_const (c := Pi.single j (1 : ℂ)))
     have hi := (ContinuousLinearMap.proj (R := ℂ) i).contMDiff.contMDiffAt.comp y hv
-    simpa only [M,LinearMap.toMatrix'_apply] using hi
+    change ContMDiffAt 𝓘(ℂ,ℂ × AbelianCover g) 𝓘(ℂ,ℂ) ∞
+      (fun z => ((e β).coordChangeL ℂ (e α) z (Pi.single j 1)) i) y at hi
+    change ContMDiffAt 𝓘(ℂ,ℂ × AbelianCover g) 𝓘(ℂ,ℂ) ∞
+      (fun z => ((e β).coordChangeL ℂ (e α) z (Pi.single j 1)) i) y
+    exact hi
   change ExtendsAsTwistedHolomorphicBundle F T V U
   unfold ExtendsAsTwistedHolomorphicBundle
   refine ⟨YU,O,(fun _ _ _ _ => 1),Φ,(fun _ _ _ => 1),frames,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
@@ -555,7 +561,9 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     have hg := (hp.comp 0 hlin).sub_const e
     have hh : HasDerivAt g (deriv p a) 0 := by
       simpa [g,p] using hg
-    rw [hh.deriv,p,L.deriv_weierstrassP,d5Weierstrass_deriv_half L ha2]
+    rw [hh.deriv]
+    change deriv L.weierstrassP a = 0
+    rw [L.deriv_weierstrassP,d5Weierstrass_deriv_half L ha2]
   obtain ⟨F,hF,heq⟩ := hga.exists_eventuallyEq_sum_add_pow_mul 2
   have hgTaylor : ∀ᶠ z in 𝓝 0, g z = z^2 * F z := by
     filter_upwards [heq] with z hz
@@ -605,8 +613,8 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
     have hp : p (z+a+a) = p z := by
       rw [add_assoc]
       exact L.weierstrassP_add_coe z ⟨a+a,ha2⟩
-    simp only [f,hm,hp, mul_comm (p (z+a)-e)]
-    rw [or_comm (a := z+a ∈ L.lattice)]
+    by_cases hz : z∈L.lattice <;> by_cases hza : z+a∈L.lattice <;>
+      simp [f,hm,hp,hz,hza,mul_comm]
   have hf : ∀ z, AnalyticAt ℂ f z := by
     intro z
     have atMem : ∀ x ∈ L.lattice, AnalyticAt ℂ f x := by
@@ -818,7 +826,7 @@ private theorem d5Square_near_pole (b ε : ℝ) (hε : 0 < ε) :
   have hri : -1 < (r x).re := hball (by simpa [Metric.mem_ball,Real.dist_eq,abs_of_pos hx0] using hxδ)
   have hinv : |b|+2 ≤ x⁻¹ := by
     have hh := one_div_le_one_div_of_le hx0 hxb
-    convert hh using 1 <;> simp
+    simpa only [one_div,inv_inv] using hh
   have hxsq : |b|+2 ≤ 1/x^2 := by
     have hInv1 : 1 ≤ x⁻¹ := by
       have hbb := abs_nonneg b
@@ -857,7 +865,10 @@ private theorem d5Square_e_ne : ppavSquarePeriodPair.weierstrassP (1/2) ≠ 0 :=
   have hEv : ∀ᶠ z : ℂ in 𝓝 (x : ℂ), p (z+a) = 0 := by
     filter_upwards [hmem,hmemA,hP.eventually_ne hn] with z hz hzA hn
     have hh := d5Square_prod_horizontal z hz hzA
-    have hh0 : p z * p (z+a) = 0 := by simpa [he,p,a] using hh
+    change (p z-p a)*(p (z+a)-p a)=2*(p a)^2 at hh
+    have he0 : p a=0 := he
+    rw [he0,sub_zero,sub_zero,zero_pow (by norm_num : (2:ℕ)≠0),mul_zero] at hh
+    have hh0 : p z * p (z+a) = 0 := hh
     exact (mul_eq_zero.mp hh0).resolve_left hn
   have hEv2 : p =ᶠ[𝓝 ((x : ℂ)+a)] (fun _ : ℂ => 0) := by
     have hh := (show ContinuousAt (fun z : ℂ => z-a) ((x : ℂ)+a) by fun_prop).eventually_mem
@@ -937,7 +948,7 @@ private theorem d5Square_quarter_gt_e :
   have hyL : (y : ℂ) ∉ ppavSquarePeriodPair.lattice := by
     simpa using d5Square_re_notMem (lt_of_lt_of_le hx hy.1) (by linarith [hy.2]) 0
   have hyLa : (y : ℂ)+1/2 ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (x := y+1/2) (by linarith [hy.1]) (by linarith [hy.2]) 0 using 1 <;> simp
+    convert d5Square_re_notMem (x := y+1/2) (by linarith [hy.1]) (by linarith [hy.2]) 0 using 1; simp
   have hyE : p y = e := Complex.ext hye (by simp [heR,p,d5Square_weierstrass_real])
   have h := d5Square_prod_horizontal y hyL hyLa
   change (p y-e)*(p ((y : ℂ)+1/2)-e) = 2*e^2 at h
@@ -1096,7 +1107,7 @@ private theorem d5CrossDisp_val {g : ℕ} (hg : 3 ≤ g) (i : D5X g) (j x : D5X 
     (d5CrossDisp hg i j x).val = ppavChartLift (le_refl 3) j x -
       ppavChartLift hg i (ppavTorusSlice hg x) := by
   have h : ppavTorusSlice hg x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j := ⟨hi,hj⟩
-  simp only [d5CrossDisp,dif_pos h]
+  simp only [d5CrossDisp,dite_eq_left h]
 
 private theorem d5Disp3_val {g : ℕ} (hg : 3 ≤ g) (i j x : D5X g)
     (hi : x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet hg j) :
@@ -1211,12 +1222,12 @@ private theorem d5CrossTransition_contMDiffAt {g : ℕ} (hg : 3 ≤ g) (i : D5X 
     (show x ∈ V from ⟨hi,hj⟩)
   have hde : d5CrossDisp hg i j =ᶠ[𝓝 x] fun _ => d5CrossDisp hg i j x := by
     filter_upwards [hdisp,hopen.mem_nhds (show x ∈ V from ⟨hi,hj⟩)] with y h hy
-    apply Subtype.ext
-    rw [d5CrossDisp_val _ _ _ _ hy.1 hy.2,d5CrossDisp_val _ _ _ _ hi hj]
-    change f y-k y = f x-k x
-    rw [h]
-    abel
-  let w := ppavChartLift hg i (ppavTorusSlice hg x)
+    have hyi : ppavTorusSlice hg y ∈ ppavBaseSet hg i := hy.1
+    have hyj : y ∈ ppavBaseSet (le_refl 3) j := hy.2
+    have h1 : (d5CrossDisp hg i j y).val = f y-k y := d5CrossDisp_val hg i j y hyi hyj
+    have h2 : (d5CrossDisp hg i j x).val = f x-k x := d5CrossDisp_val hg i j x hi hj
+    have h3 : f y-k y=f x-k x := by rw [h]; abel
+    exact Subtype.ext (h1.trans (h3.trans h2.symm))
   have hchart : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,AbelianCover g) ∞
       (fun y => AppellHumbert.chart Lg i (ppavTorusSlice hg y)) x :=
     ((contMDiffOn_chart (I := 𝓘(ℂ,AbelianCover g)) (n := ∞) (x := i)).contMDiffAt
@@ -1228,10 +1239,10 @@ private theorem d5CrossTransition_contMDiffAt {g : ℕ} (hg : 3 ≤ g) (i : D5X 
   have hentry := (ContinuousLinearMap.proj (R := ℂ) a).contMDiff.contMDiffAt.comp x hv
   apply hentry.congr_of_eventuallyEq
   filter_upwards [hde] with y hy
-  change (ppavMatrixToCLM4
+  change d5CrossTransition hg i j y a b = (ppavMatrixToCLM4
     (ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter (le_refl 3) j)
       (d5CrossDisp hg i j x) (ppavChartLift hg i (ppavTorusSlice hg y)))
-      (Pi.single b 1)) a = d5CrossTransition hg i j y a b
+      (Pi.single b 1)) a
   rw [ppavMatrixToCLM4_apply,← hy]
   simp [d5CrossTransition,Matrix.mulVec, dotProduct,Pi.single_apply]
 
@@ -1517,7 +1528,7 @@ private theorem d5UntwistCech_with_roots
   have hphase_eq (α β : I) (x : Y) (hx : x∈ι ⁻¹' (W α∩W β)) : phase α β=p α β x := by
     have h : (ι ⁻¹' (W α∩W β)).Nonempty := ⟨x,hx⟩
     unfold phase
-    rw [dif_pos h]
+    rw [dite_eq_left h]
     exact (d5FourRoot_const (hpairs α β) (p α β) (hpcont α β) (hppow α β)
       h.choose h.choose_spec x hx).symm
   let q (α β : I) (y : X) := phase α β*r α β y
@@ -1545,11 +1556,11 @@ private theorem d5UntwistCech_with_roots
     congr 1
     field_simp [hqne α γ w ⟨hw.1.1,hw.2⟩]
   have htwPow (w : X) (hw : w∈W α∩W β∩W γ) : twist w^4=1 := by
-    have h := congrArg Matrix.det (htw w hw)
-    rw [Matrix.det_mul,Matrix.det_smul,Fintype.card_fin,
-      hMdet α β w hw.1,hMdet β γ w ⟨hw.1.2,hw.2⟩,hMdet α γ w ⟨hw.1.1,hw.2⟩,
-      mul_one,one_mul] at h
-    exact h.symm
+    have hleft : (M α β w*M β γ w).det=1 := by
+      rw [Matrix.det_mul,hMdet α β w hw.1,hMdet β γ w ⟨hw.1.2,hw.2⟩,one_mul]
+    have hright : (twist w • M α γ w).det=twist w^4 := by
+      rw [Matrix.det_smul,Fintype.card_fin,hMdet α γ w ⟨hw.1.1,hw.2⟩,mul_one]
+    exact hright.symm.trans ((congrArg Matrix.det (htw w hw)).symm.trans hleft)
   have htwCont : ContinuousOn twist (W α∩W β∩W γ) := by
     have hq (α β : I) : ContinuousOn (q α β) (W α∩W β) := continuousOn_const.mul (hrcont α β)
     exact (((hq α β).mono (fun _ hw => hw.1)).mul
@@ -1575,7 +1586,9 @@ private theorem d5UntwistCech_with_roots
       have hd := hMdet α γ (ι x) ⟨hx'.1.1,hx'.2⟩
       rw [h0,Matrix.det_zero] at hd
       exact zero_ne_one hd
-    exact smul_left_cancel₀ hNon (heq.trans (one_smul ℂ _).symm)
+    have hz : (twist (ι x)-1) • M α γ (ι x)=0 := by
+      rw [sub_smul,one_smul,heq,sub_self]
+    exact sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right hNon)
   have ht1 := ppavFourthRoot_eq_one_of_preconnected (htriples α β γ) twist htwCont htwPow hx' htwOne y hy
   exact (htw y hy).trans (by rw [ht1,one_smul])
 
@@ -1588,6 +1601,7 @@ section GoodBalls
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   (L : Submodule ℤ V) [DiscreteTopology L]
 
+omit [NormedSpace ℝ V] in
 /-- A discrete central period lattice has a strictly positive injectivity
 scale, used for all the lift balls. -/
 private theorem d5Lattice_separation :
@@ -1600,6 +1614,7 @@ private theorem d5Lattice_separation :
     simpa [dist_eq_norm] using hn
   exact congrArg Subtype.val (Set.mem_singleton_iff.mp (hball h))
 
+omit [DiscreteTopology L] in
 /-- Any nonempty intersection of finitely many sufficiently small quotient
 balls is the injective projection of a convex intersection of aligned lift
 balls. The bound is uniform but the individual radii can vary. -/
@@ -1679,7 +1694,8 @@ private theorem d5GoodBallIntersection {I : Type*} [Finite I] [Nonempty I]
       change dist b (c i₀+δ i₀) < r i₀ at hb0
       have ht := dist_triangle a (c i₀+δ i₀) b
       rw [dist_comm (c i₀+δ i₀) b] at ht
-      linarith [hr i₀]
+      have hnon : 0 ≤ dist a (c i₀+δ i₀) := dist_nonneg
+      linarith [hr i₀,hnon]
     exact sub_eq_zero.mp (hsep _ hm hnorm)
   exact ⟨D,hDconv,hDopen,⟨u i₀,hD⟩,himg,hDinj⟩
 
@@ -1697,8 +1713,11 @@ private def d5BaseZero : D5Base :=
 private theorem d5Central_product (x : ComplexTorus (ppavPeriodData 3).L₀) :
     ppavTotalHomeomorphProd 3 ((ppavAnalyticTotalSpace 3).ι 0 x) = (d5BaseZero,x) := by
   change ppavTotalHomeomorphProd 3 (ppavFiberInclusion 3 0 x) = (d5BaseZero,x)
-  rw [ppavFiberInclusion_of_mem d5BaseZero.property]
-  congr 1
+  have ht : (0:ℂ) ∈ (ppavPeriodData 3).base := Metric.mem_ball_self (ppavPeriodData 3).ε_pos
+  rw [ppavFiberInclusion_of_mem ht]
+  change ((⟨0,ht⟩ : D5Base),ppavFiberToCentral 3 0 x)=(d5BaseZero,x)
+  apply Prod.ext
+  · rfl
   change ppavFiberToCentral 3 0 x = x
   induction x using QuotientAddGroup.induction_on with
   | H z =>
@@ -1725,7 +1744,7 @@ private theorem d5ProductOpen_isOpen {δ : ℝ} {V : Set (ComplexTorus (ppavPeri
 private theorem d5ProductOpen_ι_mem (δ : ℝ) (hδ : 0 < δ)
     (V : Set (ComplexTorus (ppavPeriodData 3).L₀)) (x : ComplexTorus (ppavPeriodData 3).L₀) :
     ((ppavAnalyticTotalSpace 3).ι 0 x) ∈ d5ProductOpen δ V ↔ x∈V := by
-  change ppavTotalHomeomorphProd 3 ((ppavAnalyticTotalSpace 3).ι 0 x) ∈ _ ↔ _
+  change ppavTotalHomeomorphProd 3 ((ppavAnalyticTotalSpace 3).ι 0 x) ∈ Metric.ball d5BaseZero δ ×ˢ V ↔ x ∈ V
   rw [d5Central_product]
   exact ⟨fun h => h.2,fun h => ⟨Metric.mem_ball_self hδ,h⟩⟩
 
@@ -1804,6 +1823,832 @@ private theorem d5Central_goodCover {I : Type}
     exact ⟨Set.mem_iInter.mp (hδsub hy.1) j,hy.2⟩
 
 end PPAVProductGoodCover
+
+
+
+section GoodBallContractibility
+
+private theorem d5QuotientBallIntersection_contractible
+    {I : Type*} [Finite I] [Nonempty I]
+    (c : I → AbelianCover 3) (r : I → ℝ) {ε : ℝ}
+    (hsep : ∀ v : AbelianCover 3, v ∈ (ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (hr : ∀ i, 4*r i<ε)
+    (hN : (⋂ i, d5BallOpen (c i) (r i)).Nonempty) :
+    ContractibleSpace (⋂ i, d5BallOpen (c i) (r i)) := by
+  let L := (ppavPeriodData 3).L₀
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let q : AbelianCover 3 → ComplexTorus L := QuotientAddGroup.mk
+  let A := ⋂ i, d5BallOpen (c i) (r i)
+  obtain ⟨D,hDconv,hDopen,hDNon,hImg,hInj⟩ := d5GoodBallIntersection L c r hsep hr hN
+  have hsub (x : D) : q x.val ∈ A := by
+    change q x.val ∈ ⋂ i, q '' Metric.ball (c i) (r i)
+    rw [← hImg]
+    exact ⟨x.val,x.property,rfl⟩
+  let f (x : D) : A := ⟨q x.val,hsub x⟩
+  have hfcont : Continuous f := (QuotientAddGroup.continuous_mk.comp continuous_subtype_val).subtype_mk _
+  have hfopen : IsOpenMap f :=
+    ((torus_projection_covering L).isLocalHomeomorph.isOpenMap.comp hDopen.isOpenMap_subtype_val).subtype_mk hsub
+  have hfb : Function.Bijective f := by
+    refine ⟨fun x y he=>Subtype.ext (hInj x.property y.property (congrArg Subtype.val he)),?_⟩
+    intro x
+    have hx : x.val ∈ q '' D := by rw [hImg]; exact x.property
+    obtain ⟨z,hz,hqz⟩ := hx
+    exact ⟨⟨z,hz⟩,Subtype.ext hqz⟩
+  let H := (Equiv.ofBijective f hfb).toHomeomorphOfContinuousOpen hfcont hfopen
+  let _ : ContractibleSpace D := hDconv.contractibleSpace hDNon
+  exact H.symm.contractibleSpace
+
+private theorem d5BaseBall_contractible (δ : ℝ) (hδ : 0<δ) :
+    ContractibleSpace (Metric.ball d5BaseZero δ : Set D5Base) := by
+  let S : Set ℂ := Metric.ball 0 δ ∩ (ppavPeriodData 3).base
+  let H : (Metric.ball d5BaseZero δ : Set D5Base) ≃ₜ S :=
+    { toFun := fun x => ⟨x.val.val,⟨x.property,x.val.property⟩⟩
+      invFun := fun x => ⟨⟨x.val,x.property.2⟩,x.property.1⟩
+      left_inv := fun x => rfl
+      right_inv := fun x => rfl
+      continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+      continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+  have hSConvex : Convex ℝ S := (convex_ball _ _).inter (convex_ball _ _)
+  have hSNon : S.Nonempty := ⟨0,Metric.mem_ball_self hδ,d5BaseZero.property⟩
+  let _ : ContractibleSpace S := hSConvex.contractibleSpace hSNon
+  exact H.contractibleSpace
+
+private theorem d5ProductOpen_contractible (δ : ℝ) (hδ : 0 < δ)
+    (V : Set (ComplexTorus (ppavPeriodData 3).L₀)) (hV : ContractibleSpace V) :
+    ContractibleSpace (d5ProductOpen δ V) := by
+  let H := ppavTotalHomeomorphProd 3
+  let U := Metric.ball d5BaseZero δ ×ˢ V
+  have hUsub : U ⊆ Set.range H := by simp
+  let e := H.isEmbedding.homeomorphOfSubsetRange hUsub
+  let _ : ContractibleSpace (Metric.ball d5BaseZero δ : Set D5Base) := d5BaseBall_contractible δ hδ
+  let _ : ContractibleSpace V := hV
+  let _ : ContractibleSpace U := (Homeomorph.Set.prod (Metric.ball d5BaseZero δ) V).contractibleSpace
+  exact e.contractibleSpace
+
+private theorem d5ProductOpen_empty_or_contractible {I : Type*} [Finite I] [Nonempty I]
+    (δ : ℝ) (hδ : 0 < δ) (c : I → AbelianCover 3) (r : I → ℝ) {ε : ℝ}
+    (hsep : ∀ v : AbelianCover 3, v∈(ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (hr : ∀ j, 4*r j<ε)
+    (hN : (⋂ j, d5ProductOpen δ (d5BallOpen (c j) (r j))).Nonempty) :
+    ContractibleSpace (⋂ j, d5ProductOpen δ (d5BallOpen (c j) (r j))) := by
+  have hEq : (⋂ j, d5ProductOpen δ (d5BallOpen (c j) (r j))) =
+      d5ProductOpen δ (⋂ j, d5BallOpen (c j) (r j)) := by
+    ext y
+    simp only [d5ProductOpen,Set.mem_iInter,Set.mem_preimage,Set.mem_prod]
+    exact ⟨fun h => ⟨(h (Classical.choice inferInstance)).1,fun j => (h j).2⟩,
+      fun h j => ⟨h.1,h.2 j⟩⟩
+  have hN' : (⋂ j, d5BallOpen (c j) (r j)).Nonempty := by
+    rw [hEq] at hN
+    obtain ⟨y,hy⟩ := hN
+    exact ⟨(ppavTotalHomeomorphProd 3 y).2,hy.2⟩
+  rw [hEq]
+  exact d5ProductOpen_contractible δ hδ _ (d5QuotientBallIntersection_contractible c r hsep hr hN')
+
+end GoodBallContractibility
+
+
+
+section NormalSectionResidues
+
+/-- A one-dimensional normal section with a prescribed simple pole and
+additive quasiperiods has derivative differences determined entirely by the
+true Weierstrass function. In particular the constants of integration do not
+alter the second-order node-residue comparison. -/
+private theorem d5NormalDerivative_difference (L : PeriodPair) (f g : ℂ → ℂ) (lam : ℂ)
+    (c : L.lattice → ℂ)
+    (hper : ∀ z (l : L.lattice), f (z+l.val)=f z+c l)
+    (han : AnalyticOnNhd ℂ f (L.lattice : Set ℂ)ᶜ)
+    (hg : AnalyticAt ℂ g 0)
+    (hpole : ∀ᶠ z : ℂ in 𝓝 0, z ≠ 0 → f z = lam/z+g z) :
+    ∀ x y, x∉L.lattice → y∉L.lattice →
+      deriv f x-deriv f y = -lam*(L.weierstrassP x-L.weierstrassP y) := by
+  classical
+  let p := L.weierstrassP
+  let q := L.weierstrassPExcept 0
+  let A : ℂ → ℂ := fun z => deriv g z+lam*q z
+  let H : ℂ → ℂ := fun z => if z∈L.lattice then A 0 else deriv f z+lam*p z
+  have hA : AnalyticAt ℂ A 0 := hg.deriv.add
+    (analyticAt_const.mul (L.analyticAt_weierstrassPExcept 0))
+  obtain ⟨O,hOsub,hO,hO0⟩ := eventually_nhds_iff.mp hpole
+  have hLocal : ∀ᶠ z in 𝓝 0, H z=A z := by
+    filter_upwards [hO.mem_nhds hO0,L.compl_lattice_sdiff_singleton_mem_nhds (0 : ℂ)]
+      with z hzO hzL
+    by_cases hz0 : z=0
+    · subst z
+      simp [H]
+    have hn : z ∉ L.lattice := by
+      intro hl
+      exact hzL ⟨hl,by simpa using hz0⟩
+    have hfeq : f =ᶠ[𝓝 z] (fun w => lam/w+g w) := by
+      filter_upwards [hO.mem_nhds hzO,isOpen_compl_singleton.mem_nhds hz0] with w hw hwe
+      exact hOsub w hw hwe
+    have hfd : deriv f z = -lam/z^2+deriv g z := by
+      rw [hfeq.deriv_eq]
+      have hreg : DifferentiableAt ℂ g z := by
+        have hdf := (han z hn).differentiableAt
+        have hdiv : DifferentiableAt ℂ (fun w : ℂ => lam/w) z :=
+          differentiableAt_const.div differentiableAt_id hz0
+        have he : g =ᶠ[𝓝 z] (fun w => f w-lam/w) := by
+          filter_upwards [hfeq] with w hw
+          rw [hw]; ring
+        exact (hdf.sub hdiv).congr_of_eventuallyEq he
+      have hdiv : HasDerivAt (fun w : ℂ => lam/w) (-lam/z^2) z := by
+        convert (hasDerivAt_const z lam).div (hasDerivAt_id z) hz0 using 1
+        ring
+      exact (hdiv.add hreg.hasDerivAt).deriv
+    have hpEq := L.weierstrassPExcept_def (0 : L.lattice) z
+    norm_num at hpEq
+    have hp' : p z = q z+1/z^2 := by
+      change L.weierstrassP z = L.weierstrassPExcept 0 z+1/z^2
+      linear_combination -hpEq
+    simp only [H,hn,ite_false,A]
+    rw [hfd,hp']
+    ring
+  have hH0 : AnalyticAt ℂ H 0 := hA.congr (hLocal.mono fun _ h => h.symm)
+  have hperiod : ∀ z w, w∈L.lattice → H (z+w)=H z := by
+    intro z w hw
+    let l : L.lattice := ⟨w,hw⟩
+    have hFun : (fun x => f (x+w)) = fun x => f x+c l := by
+      funext x; exact hper x l
+    have hd : deriv f (z+w)=deriv f z := by
+      rw [← deriv_comp_add_const f w z,hFun,deriv_add_const]
+    have hp : p (z+w)=p z := L.weierstrassP_add_coe z l
+    have hm : z+w∈L.lattice ↔ z∈L.lattice :=
+      ⟨fun h => by simpa using L.lattice.sub_mem h hw, fun h => L.lattice.add_mem h hw⟩
+    simp only [H,hd,hp,hm]
+  have hH : ∀ z, AnalyticAt ℂ H z := by
+    intro z
+    by_cases hz : z ∈ L.lattice
+    · have hshift : AnalyticAt ℂ (fun y : ℂ => y-z) z := by fun_prop
+      have h := (show AnalyticAt ℂ H (z-z) from by simpa using hH0).comp
+        (f := fun y : ℂ => y-z) hshift
+      apply h.congr
+      exact Filter.Eventually.of_forall (fun y => by simpa using (hperiod (y-z) z hz).symm)
+    · have hp := L.analyticOnNhd_weierstrassP z hz
+      have h := (han z hz).deriv.add (analyticAt_const.mul hp)
+      apply h.congr
+      filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz] with w hw
+      have hn : w ∉ L.lattice := hw
+      simp [H,hn,p]
+  have hdiff : Differentiable ℂ H := fun z => (hH z).differentiableAt
+  have hcompact := IsZLattice.isCompact_range_of_periodic L.lattice H hdiff.continuous hperiod
+  intro x y hx hy
+  have h := hdiff.apply_eq_apply_of_bounded hcompact.isBounded x y
+  simp only [H,hx,hy,ite_false,p] at h
+  linear_combination h
+
+end NormalSectionResidues
+
+
+
+section NormalHalfShift
+
+private theorem d5HalfRatio_antiperiod (L : PeriodPair) {a C : ℂ}
+    (hC : C≠0) (hprod : ∀ z, z∉L.lattice → z+a∉L.lattice →
+      (L.weierstrassP z-L.weierstrassP a)*(L.weierstrassP (z+a)-L.weierstrassP a)=C)
+    {z : ℂ} (hz : z∉L.lattice) (hza : z+a∉L.lattice) :
+    L.derivWeierstrassP (z+a)/(2*(L.weierstrassP (z+a)-L.weierstrassP a)) =
+      -(L.derivWeierstrassP z/(2*(L.weierstrassP z-L.weierstrassP a))) := by
+  let p := L.weierstrassP
+  let e := p a
+  have hNe₁ : p z-e ≠ 0 := by
+    intro h; have h' := hprod z hz hza; change (p z-e)*(p (z+a)-e)=C at h'
+    rw [h,zero_mul] at h'; exact hC h'.symm
+  have hNe₂ : p (z+a)-e ≠ 0 := by
+    intro h; have h' := hprod z hz hza; change (p z-e)*(p (z+a)-e)=C at h'
+    rw [h,mul_zero] at h'; exact hC h'.symm
+  have heq : (fun w => (p w-e)*(p (w+a)-e)) =ᶠ[𝓝 z] fun _ => C := by
+    filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz,
+      (L.isClosed_lattice.isOpen_compl.preimage (continuous_id.add continuous_const)).mem_nhds hza]
+      with w hW hWa
+    exact hprod w hW hWa
+  have hp : HasDerivAt p (L.derivWeierstrassP z) z := by
+    simpa only [p,L.deriv_weierstrassP] using (L.analyticOnNhd_weierstrassP z hz).differentiableAt.hasDerivAt
+  have hpa : HasDerivAt p (L.derivWeierstrassP (z+a)) (z+a) := by
+    simpa only [p,L.deriv_weierstrassP] using (L.analyticOnNhd_weierstrassP (z+a) hza).differentiableAt.hasDerivAt
+  have hd : HasDerivAt (fun w => (p w-e)*(p (w+a)-e))
+      (L.derivWeierstrassP z*(p (z+a)-e)+(p z-e)*L.derivWeierstrassP (z+a)) z := by
+    have hlin : HasDerivAt (fun w : ℂ => w+a) 1 z := (hasDerivAt_id z).add_const a
+    have hPA : HasDerivAt (fun w : ℂ => p (w+a)) (L.derivWeierstrassP (z+a)) z := by
+      simpa only [mul_one, Function.comp_apply] using hpa.comp z hlin
+    exact (hp.sub_const e).mul (hPA.sub_const e)
+  have hd0 := hd.deriv.symm.trans heq.deriv_eq
+  simp only [deriv_const] at hd0
+  change L.derivWeierstrassP (z+a)/(2*(p (z+a)-e)) =
+    -(L.derivWeierstrassP z/(2*(p z-e)))
+  field_simp [hNe₁,hNe₂]
+  linear_combination hd0
+
+/-- The half-shift of any actual first-order normal section having the
+prescribed simple pole and zero real-period jump is the logarithmic
+derivative of the half-period Weierstrass factor. This formulation avoids
+assuming a separate theta-product identity. -/
+private theorem d5NormalHalfShift_formula (L : PeriodPair) {a C : ℂ}
+    (ha : a∉L.lattice) (ha2 : a+a∈L.lattice) (hC : C≠0)
+    (hprod : ∀ z, z∉L.lattice → z+a∉L.lattice →
+      (L.weierstrassP z-L.weierstrassP a)*(L.weierstrassP (z+a)-L.weierstrassP a)=C)
+    (f g : ℂ→ℂ) (lam : ℂ) (c : L.lattice→ℂ)
+    (hper : ∀ z (l : L.lattice), f (z+l.val)=f z+c l)
+    (hc : c ⟨a+a,ha2⟩=0)
+    (han : AnalyticOnNhd ℂ f (L.lattice : Set ℂ)ᶜ)
+    (hg : AnalyticAt ℂ g 0)
+    (hpole : ∀ᶠ z : ℂ in 𝓝 0, z≠0 → f z=lam/z+g z) :
+    ∀ z, z∉L.lattice → z+a∉L.lattice →
+      f (z+a)-f z=lam * (L.derivWeierstrassP z/(2*(L.weierstrassP z-L.weierstrassP a))) := by
+  classical
+  let p := L.weierstrassP
+  let e := p a
+  let D (z : ℂ) := L.derivWeierstrassP z/(2*(p z-e))
+  let h (z : ℂ) := 1+z^2*(L.weierstrassPExcept 0 z-e)
+  have hh0 : h 0=1 := by simp [h]
+  have hh : AnalyticAt ℂ h 0 := by
+    have hp := L.analyticAt_weierstrassPExcept 0
+    unfold h
+    fun_prop
+  let R (z : ℂ) := (z^2*L.derivWeierstrassPExcept 0 z+2*z*(L.weierstrassPExcept 0 z-e))/(2*h z)
+  have hR : AnalyticAt ℂ R 0 := by
+    have hp := L.analyticAt_weierstrassPExcept 0
+    have hd := L.analyticAt_derivWeierstrassPExcept 0
+    unfold R
+    apply AnalyticAt.div (by fun_prop) (by fun_prop)
+    simp [hh0]
+  have hLocR : ∀ᶠ z in 𝓝 0, z≠0 → D z+1/z=R z := by
+    filter_upwards [hh.continuousAt.eventually_ne (by rw [hh0]; norm_num)] with z hhz hz0
+    have hp := L.weierstrassPExcept_def (0 : L.lattice) z
+    have hd := L.derivWeierstrassPExcept_def (0 : L.lattice) z
+    norm_num at hp hd
+    have hp' : p z=L.weierstrassPExcept 0 z+1/z^2 := by
+      change L.weierstrassP z = _
+      linear_combination -hp
+    have hd' : L.derivWeierstrassP z=L.derivWeierstrassPExcept 0 z-2/z^3 := by
+      linear_combination -hd
+    have hEq : p z-e=h z/z^2 := by
+      rw [hp']
+      unfold h
+      field_simp [hz0]
+      ring
+    have hn : p z-e≠0 := by rw [hEq]; exact div_ne_zero hhz (pow_ne_zero _ hz0)
+    unfold D R
+    rw [hd',hEq]
+    field_simp [hz0,hhz]
+    unfold h
+    ring
+  let A (z : ℂ) := f (z+a)-g z-lam*R z
+  have hA : AnalyticAt ℂ A 0 := by
+    have hf : AnalyticAt ℂ f ((fun z : ℂ=>z+a) 0) := by simpa only [zero_add] using han a ha
+    have hfg := hf.comp (f := fun z : ℂ => z+a) (show AnalyticAt ℂ (fun z : ℂ => z+a) 0 by fun_prop)
+    exact (hfg.sub hg).sub (analyticAt_const.mul hR)
+  let H (z : ℂ) := if z∈L.lattice then A 0 else if z+a∈L.lattice then -A 0 else f (z+a)-f z-lam*D z
+  have hLoc : ∀ᶠ z in 𝓝 0, H z=A z := by
+    have hn : ∀ᶠ z : ℂ in 𝓝 0, z+a∉L.lattice :=
+      (continuous_id.add continuous_const).continuousAt.eventually_mem
+        (show (L.lattice : Set ℂ)ᶜ ∈ 𝓝 ((0:ℂ)+a) by simpa only [zero_add] using L.isClosed_lattice.isOpen_compl.mem_nhds ha)
+    filter_upwards [L.compl_lattice_sdiff_singleton_mem_nhds 0,hn,hpole,hLocR] with z hz hn hf hR
+    by_cases hz0 : z=0
+    · subst z; simp [H]
+    have hzL : z∉L.lattice := fun h=>hz ⟨h,by simpa using hz0⟩
+    simp only [H,hzL,hn,ite_false,A]
+    rw [hf hz0,← hR hz0]
+    ring
+  have h0 : AnalyticAt ℂ H 0 := hA.congr (hLoc.mono fun _ h => h.symm)
+  have hperiod : ∀ z w, w∈L.lattice → H (z+w)=H z := by
+    intro z w hw
+    let l : L.lattice := ⟨w,hw⟩
+    have hm (x : ℂ) : x+w∈L.lattice ↔ x∈L.lattice :=
+      ⟨fun h => by simpa using L.lattice.sub_mem h hw,fun h => L.lattice.add_mem h hw⟩
+    have hp (x : ℂ) : p (x+w)=p x := L.weierstrassP_add_coe x l
+    have hd (x : ℂ) : L.derivWeierstrassP (x+w)=L.derivWeierstrassP x := L.derivWeierstrassP_add_coe x l
+    have hf (x : ℂ) : f (x+w)=f x+c l := hper x l
+    by_cases hz : z∈L.lattice <;> by_cases hza : z+a∈L.lattice <;>
+      simp [H,show z+w+a=z+a+w by ring,hm,D,hp,hd,hf,hz,hza] <;> ring
+  have hanti : ∀ z, H (z+a)=-H z := by
+    intro z
+    have hm : z+a+a∈L.lattice ↔ z∈L.lattice := by
+      rw [add_assoc]
+      exact ⟨fun h=>by simpa using L.lattice.sub_mem h ha2,fun h=>L.lattice.add_mem h ha2⟩
+    have hf : f (z+a+a)=f z := by
+      rw [add_assoc]
+      change f (z+(⟨a+a,ha2⟩ : L.lattice).val)=f z
+      rw [hper,hc,add_zero]
+    by_cases hz : z∈L.lattice
+    · have hn : z+a∉L.lattice := by
+        intro h; exact ha (by simpa using L.lattice.sub_mem h hz)
+      simp [H,hz,hn,hm]
+    by_cases hza : z+a∈L.lattice
+    · simp [H,hz,hza]
+    · have hD : D (z+a)=-D z := d5HalfRatio_antiperiod L hC hprod hz hza
+      simp only [H,hz,hza,hm,ite_false,hf,hD]
+      ring
+  have hH : ∀ z, AnalyticAt ℂ H z := by
+    intro z
+    have hAtLat : ∀ z∈L.lattice, AnalyticAt ℂ H z := by
+      intro w hw
+      have hsub : AnalyticAt ℂ (fun y : ℂ=>y-w) w := by fun_prop
+      have h := (show AnalyticAt ℂ H (w-w) by simpa using h0).comp (f := fun y:ℂ=>y-w) hsub
+      exact h.congr (Filter.Eventually.of_forall fun y=>by simpa using (hperiod (y-w) w hw).symm)
+    by_cases hz : z∈L.lattice
+    · exact hAtLat z hz
+    by_cases hza : z+a∈L.lattice
+    · have h := (hAtLat (z+a) hza).comp (f := fun y:ℂ=>y+a)
+        (show AnalyticAt ℂ (fun y:ℂ=>y+a) z by fun_prop)
+      exact h.neg.congr (Filter.Eventually.of_forall fun y=>by rw [hanti,neg_neg])
+    · have hp := L.analyticOnNhd_weierstrassP z hz
+      have hd := L.analyticOnNhd_derivWeierstrassP z hz
+      have hn : p z-e≠0 := by
+        intro h; have h' := hprod z hz hza
+        change (p z-e)*(p(z+a)-e)=C at h'
+        rw [h,zero_mul] at h'; exact hC h'.symm
+      have hD : AnalyticAt ℂ D z := hd.div (analyticAt_const.mul (hp.sub analyticAt_const)) (mul_ne_zero (by norm_num) hn)
+      have hf := (han (z+a) hza).comp (f := fun y:ℂ=>y+a)
+        (show AnalyticAt ℂ (fun y:ℂ=>y+a) z by fun_prop)
+      have h := (hf.sub (han z hz)).sub (analyticAt_const.mul hD)
+      apply h.congr
+      filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz,
+        (L.isClosed_lattice.isOpen_compl.preimage (continuous_id.add continuous_const)).mem_nhds hza] with w hw hwa
+      have hw' : w∉L.lattice := hw
+      have hwa' : w+a∉L.lattice := hwa
+      simp [H,hw',hwa']
+  have hdiff : Differentiable ℂ H := fun z => (hH z).differentiableAt
+  have hcompact := IsZLattice.isCompact_range_of_periodic L.lattice H hdiff.continuous hperiod
+  have hz0 : ∀ z, H z=0 := by
+    intro z
+    have h := hdiff.apply_eq_apply_of_bounded hcompact.isBounded (z+a) z
+    rw [hanti] at h
+    exact CharZero.eq_neg_self_iff.mp h.symm
+  intro z hz hza
+  have h := hz0 z
+  simp only [H,hz,hza,ite_false,D] at h
+  exact sub_eq_zero.mp h
+
+end NormalHalfShift
+
+
+
+section CentralDetGauge
+
+private theorem d5MatrixToLin (A : Matrix (Fin 4) (Fin 4) ℂ) :
+    (ppavMatrixToCLM4 A).toLinearMap = Matrix.toLin' A := by
+  apply LinearMap.ext
+  intro v
+  exact ppavMatrixToCLM4_apply A v
+
+private def d5FrameMat (x : D5X 3) (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  LinearMap.toMatrix' (show (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) from f)
+
+private def d5FrameMatAt (i x : D5X 3) (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  LinearMap.toMatrix' (((trivializationAt (Fin 4 → ℂ) (ppavWitnessBundle 3 (le_refl 3)) i).continuousLinearMapAt ℂ x).toLinearMap.comp f)
+
+private theorem d5FrameMatAt_formula (i x : D5X 3)
+    (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x)
+    (hi : x ∈ ppavBaseSet (le_refl 3) i) :
+    d5FrameMatAt i x f =
+      ppavTransitionMat (ppavChartCenter (le_refl 3) x) (ppavChartCenter (le_refl 3) i)
+        (ppavDisp3 (le_refl 3) x i x) (ppavChartLift (le_refl 3) x x) * d5FrameMat x f := by
+  unfold d5FrameMatAt
+  rw [(ppavBundleCore 3 (le_refl 3)).trivializationAt_continuousLinearMapAt hi]
+  change LinearMap.toMatrix' ((ppavMatrixToCLM4 _).toLinearMap.comp
+    (show (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) from f)) = _
+  rw [LinearMap.toMatrix'_comp,d5MatrixToLin,LinearMap.toMatrix'_toLin']
+  rfl
+
+private def d5DetGauge (x : D5X 3) (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x) :
+    ℂ := (d5FrameMat x f).det /
+      (ppavAugMatrix (ppavChartCenter (le_refl 3) x) (ppavChartLift (le_refl 3) x x)).det
+
+private theorem d5DetGauge_local (i x : D5X 3)
+    (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x)
+    (hi : x ∈ ppavBaseSet (le_refl 3) i) :
+    d5DetGauge x f =
+      (d5FrameMatAt i x f).det /
+        (ppavAugMatrix (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i x)).det := by
+  have hx := self_mem_ppavBaseSet (le_refl 3) x
+  have hdx : (ppavAugMatrix (ppavChartCenter (le_refl 3) x) (ppavChartLift (le_refl 3) x x)).det ≠ 0 := hx.2
+  have hdi : (ppavAugMatrix (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i x)).det ≠ 0 := hi.2
+  unfold d5DetGauge
+  rw [d5FrameMatAt_formula i x f hi,Matrix.det_mul,ppavTransitionMat_det_ratio _ _ _ _ hdx]
+  rw [d5Disp3_val _ _ _ _ hx hi,show ppavChartLift (le_refl 3) x x +
+    (ppavChartLift (le_refl 3) i x-ppavChartLift (le_refl 3) x x) = ppavChartLift (le_refl 3) i x by abel]
+  field_simp [hdx,hdi]
+
+private theorem d5DetGauge_nonzero (x : D5X 3)
+    (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x) (hf : Function.Bijective f) :
+    d5DetGauge x f ≠ 0 := by
+  unfold d5DetGauge d5FrameMat
+  apply div_ne_zero _ (self_mem_ppavBaseSet (le_refl 3) x).2
+  intro h
+  let f' : (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) := f
+  change (LinearMap.toMatrix' f').det=0 at h
+  obtain ⟨v,hv,hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+  have hv' : f' v = 0 := by
+    rw [← Matrix.toLin'_toMatrix' f',Matrix.toLin'_apply,hv0]
+  exact hv (hf.1 (show f v = f 0 from hv'.trans (map_zero f').symm))
+
+private theorem d5DetGauge_smul (x : D5X 3)
+    (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x) (z : ℂ) :
+    d5DetGauge x (z • f)=z^4 * d5DetGauge x f := by
+  let g : (Fin 4→ℂ) →ₗ[ℂ] (Fin 4→ℂ) := f
+  change (LinearMap.toMatrix' (z • g)).det / _ = z^4 * ((LinearMap.toMatrix' g).det / _)
+  rw [map_smul,Matrix.det_smul,Fintype.card_fin,mul_div_assoc]
+
+private theorem d5DetGauge_comp (x : D5X 3)
+    (f : (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x)
+    (M : Matrix (Fin 4) (Fin 4) ℂ) :
+    d5DetGauge x (f.comp (Matrix.toLin' M)) = d5DetGauge x f * M.det := by
+  let g : (Fin 4→ℂ) →ₗ[ℂ] (Fin 4→ℂ) := f
+  change (LinearMap.toMatrix' (g.comp (Matrix.toLin' M))).det / _ = (LinearMap.toMatrix' g).det / _ * M.det
+  rw [LinearMap.toMatrix'_comp,LinearMap.toMatrix'_toLin',Matrix.det_mul,mul_div_right_comm]
+
+/-- Holomorphicity of the actual determinant gauge constructed from augmented
+kernel frames; no hypothesis of an abstract trivial determinant line is used. -/
+private theorem d5DetGauge_holo (V : Set (D5X 3)) (hV : IsOpen V)
+    (frames : ∀ x : D5X 3, (Fin 4 → ℂ) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x)
+    (hframes :
+      letI : DiscreteTopology (ppavPeriodData 3).L₀ := (ppavPeriodData 3).fiberDiscrete 0
+      letI : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+      ∀ i a b, ContMDiffOn 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (fun x => d5FrameMatAt i x (frames x) a b)
+        (V ∩ ppavBaseSet (le_refl 3) i)) :
+    letI : DiscreteTopology (ppavPeriodData 3).L₀ := (ppavPeriodData 3).fiberDiscrete 0
+    letI : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+    ContMDiffOn 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (fun x => d5DetGauge x (frames x)) V := by
+  let L := (ppavPeriodData 3).L₀
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace L
+  let _ : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤ : ℕ∞ω) (D5X 3) := torus_isManifold L
+    IsManifold.of_le le_top
+  intro x hx
+  let i := x
+  have hi := self_mem_ppavBaseSet (le_refl 3) i
+  have hlocal := (hV.inter (isOpen_ppavBaseSet (le_refl 3) i)).mem_nhds ⟨hx,hi⟩
+  have hn := d5Det_contMDiffAt (fun a b => (hframes i a b).contMDiffAt hlocal)
+  have hch : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,AbelianCover 3) ∞
+      (AppellHumbert.chart L i) x :=
+    (contMDiffOn_chart (I := 𝓘(ℂ,AbelianCover 3)) (n := ∞) (x := i)).contMDiffAt
+      ((AppellHumbert.chart L i).open_source.mem_nhds hi.1)
+  have hA : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (fun y => (ppavAugMatrix (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i y)).det) x :=
+    ((contDiff_ppavAugMatrix_det _).contMDiff.contMDiffAt.comp x
+      (((ppavCoverProj 3 (le_refl 3)).contDiff.contMDiff.contMDiffAt).comp x hch))
+  have hne : (ppavAugMatrix (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i x)).det≠0 := hi.2
+  apply ContMDiffAt.contMDiffWithinAt
+  apply (hn.div₀ hA hne).congr_of_eventuallyEq
+  filter_upwards [(isOpen_ppavBaseSet (le_refl 3) i).mem_nhds hi] with y hy
+  exact d5DetGauge_local i y (frames y) hy
+
+end CentralDetGauge
+
+
+
+section PairTriple
+
+private theorem d5Central_ball_contractible (c : AbelianCover 3) (r : ℝ) (hr0 : 0<r)
+    {ε : ℝ} (hsep : ∀ v : AbelianCover 3, v∈(ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (hr : 4*r<ε) : ContractibleSpace (d5BallOpen c r) := by
+  have hN : (d5BallOpen c r).Nonempty := ⟨QuotientAddGroup.mk c,c,Metric.mem_ball_self hr0,rfl⟩
+  have he : (⋂ _ : Unit, d5BallOpen c r) = d5BallOpen c r := by
+    ext x; exact ⟨fun hx => Set.mem_iInter.1 hx (),fun hx=>Set.mem_iInter.2 fun _=>hx⟩
+  have h := d5QuotientBallIntersection_contractible (I:=Unit) (fun _=>c) (fun _=>r) hsep
+    (fun _=>hr) (by rw [he]; exact hN)
+  rw [he] at h
+  exact h
+
+private theorem d5Central_pair_contractible (c₁ c₂ : AbelianCover 3) (r₁ r₂ : ℝ)
+    {ε : ℝ} (hsep : ∀ v : AbelianCover 3, v∈(ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (h₁ : 4*r₁<ε) (h₂ : 4*r₂<ε)
+    (hN : (d5BallOpen c₁ r₁ ∩ d5BallOpen c₂ r₂).Nonempty) :
+    ContractibleSpace ↥(d5BallOpen c₁ r₁ ∩ d5BallOpen c₂ r₂) := by
+  let c : Fin 2→AbelianCover 3 := ![c₁,c₂]
+  let r : Fin 2→ℝ := ![r₁,r₂]
+  have he : (⋂ i, d5BallOpen (c i) (r i)) = d5BallOpen c₁ r₁∩d5BallOpen c₂ r₂ := by
+    ext x
+    constructor
+    · intro hx; exact ⟨Set.mem_iInter.1 hx 0,Set.mem_iInter.1 hx 1⟩
+    · intro hx; apply Set.mem_iInter.2; intro i; fin_cases i
+      · exact hx.1
+      · exact hx.2
+  rw [← he] at hN ⊢
+  exact d5QuotientBallIntersection_contractible c r hsep (by intro i; fin_cases i; exact h₁; exact h₂) hN
+
+private theorem d5Total_pair_contractible (δ : ℝ) (hδ : 0<δ)
+    (c₁ c₂ : AbelianCover 3) (r₁ r₂ : ℝ)
+    {ε : ℝ} (hsep : ∀ v : AbelianCover 3, v∈(ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (h₁ : 4*r₁<ε) (h₂ : 4*r₂<ε)
+    (hN : (d5ProductOpen δ (d5BallOpen c₁ r₁) ∩ d5ProductOpen δ (d5BallOpen c₂ r₂)).Nonempty) :
+    ContractibleSpace ↥(d5ProductOpen δ (d5BallOpen c₁ r₁) ∩ d5ProductOpen δ (d5BallOpen c₂ r₂)) := by
+  let c : Fin 2→AbelianCover 3 := ![c₁,c₂]
+  let r : Fin 2→ℝ := ![r₁,r₂]
+  have he : (⋂ i, d5ProductOpen δ (d5BallOpen (c i) (r i))) =
+      d5ProductOpen δ (d5BallOpen c₁ r₁)∩d5ProductOpen δ (d5BallOpen c₂ r₂) := by
+    ext x
+    constructor
+    · intro hx; exact ⟨Set.mem_iInter.1 hx 0,Set.mem_iInter.1 hx 1⟩
+    · intro hx; apply Set.mem_iInter.2; intro i; fin_cases i
+      · exact hx.1
+      · exact hx.2
+  rw [← he] at hN ⊢
+  exact d5ProductOpen_empty_or_contractible δ hδ c r hsep (by intro i; fin_cases i; exact h₁; exact h₂) hN
+
+private theorem d5Total_triple_contractible (δ : ℝ) (hδ : 0<δ)
+    (c₁ c₂ c₃ : AbelianCover 3) (r₁ r₂ r₃ : ℝ)
+    {ε : ℝ} (hsep : ∀ v : AbelianCover 3, v∈(ppavPeriodData 3).L₀ → ‖v‖<ε → v=0)
+    (h₁ : 4*r₁<ε) (h₂ : 4*r₂<ε) (h₃ : 4*r₃<ε)
+    (hN : (d5ProductOpen δ (d5BallOpen c₁ r₁) ∩ d5ProductOpen δ (d5BallOpen c₂ r₂)∩
+       d5ProductOpen δ (d5BallOpen c₃ r₃)).Nonempty) :
+    ContractibleSpace ↥(d5ProductOpen δ (d5BallOpen c₁ r₁) ∩ d5ProductOpen δ (d5BallOpen c₂ r₂)∩
+       d5ProductOpen δ (d5BallOpen c₃ r₃)) := by
+  let c : Fin 3→AbelianCover 3 := ![c₁,c₂,c₃]
+  let r : Fin 3→ℝ := ![r₁,r₂,r₃]
+  have he : (⋂ i, d5ProductOpen δ (d5BallOpen (c i) (r i))) =
+      d5ProductOpen δ (d5BallOpen c₁ r₁)∩d5ProductOpen δ (d5BallOpen c₂ r₂)∩d5ProductOpen δ (d5BallOpen c₃ r₃) := by
+    ext x
+    constructor
+    · intro hx; exact ⟨⟨Set.mem_iInter.1 hx 0,Set.mem_iInter.1 hx 1⟩,Set.mem_iInter.1 hx 2⟩
+    · intro hx; apply Set.mem_iInter.2; intro i; fin_cases i
+      · exact hx.1.1
+      · exact hx.1.2
+      · exact hx.2
+  rw [← he] at hN ⊢
+  exact d5ProductOpen_empty_or_contractible δ hδ c r hsep (by intro i; fin_cases i; exact h₁; exact h₂; exact h₃) hN
+
+end PairTriple
+
+
+
+section ActualUntwisting
+
+/-- Actual untwisted holomorphic Čech data with determinant-one transition
+matrices and the exact central bundle identified in the native frames. -/
+private def D5SL4CechExtension (U : Set ℂ) : Prop :=
+  let F := ppavPeriodData 3
+  let T := ppavAnalyticTotalSpace 3
+  let E := ppavWitnessBundle 3 (le_refl 3)
+  letI : DiscreteTopology F.L₀ := F.fiberDiscrete 0
+  letI : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace F.L₀
+  ∃ (I : Type) (W : I→Set (PPAVTotalSpace 3))
+    (M : I→I→PPAVTotalSpace 3→Matrix (Fin 4) (Fin 4) ℂ)
+    (frames : I→∀ x : D5X 3, (Fin 4→ℂ) →ₗ[ℂ] E x),
+    (∀ α, IsOpen (W α)) ∧
+    (∀ α, W α ⊆ T.proj ⁻¹' U) ∧ T.proj ⁻¹' U ⊆ ⋃ α, W α ∧
+    (∀ α β a b, ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (fun y=> M α β y a b) (W α∩W β)) ∧
+    (∀ α β y, y∈W α∩W β → (M α β y).det=1) ∧
+    (∀ α β γ y, y∈W α∩W β∩W γ → M α β y*M β γ y=M α γ y) ∧
+    (∀ α x, x∈T.ι 0 ⁻¹' W α → Function.Bijective (frames α x)) ∧
+    (∀ α i a b, ContMDiffOn 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (fun x => d5FrameMatAt i x (frames α x) a b) ((T.ι 0 ⁻¹' W α)∩ppavBaseSet (le_refl 3) i)) ∧
+    (∀ α β x, x∈T.ι 0 ⁻¹' (W α∩W β) →
+      frames β x=(frames α x).comp (Matrix.toLin' (M α β (T.ι 0 x))))
+
+set_option maxHeartbeats 1500000 in
+private theorem d5Twisted_to_SL4Cech (U : Set ℂ) (h0 : (0:ℂ)∈U)
+    (hExt : ExtendsAsTwistedHolomorphicBundle (ppavPeriodData 3) (ppavAnalyticTotalSpace 3)
+      (ppavWitnessBundle 3 (le_refl 3)) U) :
+    ∃ U'⊆U, IsOpen U' ∧ (0:ℂ)∈U' ∧ D5SL4CechExtension U' := by
+  classical
+  let F := ppavPeriodData 3
+  let T := ppavAnalyticTotalSpace 3
+  let E := ppavWitnessBundle 3 (le_refl 3)
+  let X := D5X 3
+  let Y := PPAVTotalSpace 3
+  let _ : DiscreteTopology F.L₀ := F.fiberDiscrete 0
+  let _ : ChartedSpace (AbelianCover 3) X := torusChartedSpace F.L₀
+  let _ : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ X :=
+    have : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤:ℕ∞ω) X := torus_isManifold F.L₀
+    IsManifold.of_le le_top
+  let _ : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace (AbelianCover 3) X
+  let _ : LocallyPathConnectedSpace Y := ChartedSpace.locallyPathConnectedSpace (ℂ×AbelianCover 3) Y
+  unfold ExtendsAsTwistedHolomorphicBundle at hExt
+  obtain ⟨I,W,θ,Φ,ψ,frames,hOpen,hSub,hCover,hθ,hθne,hΦ,hΦunit,hCocycle,hψ,hψne,hBij,hFrame,hCompat⟩ := hExt
+  have hι : Continuous (T.ι 0) := (T.ι_holomorphic 0 (Metric.mem_ball_self F.ε_pos)).continuous
+  have hcentercover (x : X) : ∃ i, T.ι 0 x∈W i := by
+    have hx : T.ι 0 x∈T.proj ⁻¹' U := by
+      change T.proj (T.ι 0 x)∈U
+      have he : T.proj (T.ι 0 x)=0 := congrArg (fun p : D5Base×X => p.1.val) (d5Central_product x)
+      rw [he]; exact h0
+    exact Set.mem_iUnion.1 (hCover hx)
+  obtain ⟨J,hJ,a,c,r,ε,δ,hε,hδ,hsep,hr,hCV,hWV⟩ := d5Central_goodCover W hOpen hcentercover
+  let V (j : J) := d5BallOpen (c j) (r j)
+  let O (j : J) := d5ProductOpen δ (V j)
+  let U' := Metric.ball (0:ℂ) δ ∩ F.base
+  have hO (j : J) : IsOpen (O j) := d5ProductOpen_isOpen (d5BallOpen_isOpen _ _)
+  have hV (j : J) : IsOpen (V j) := d5BallOpen_isOpen _ _
+  have hVO (j : J) (x : X) : T.ι 0 x∈O j ↔ x∈V j :=
+    d5ProductOpen_ι_mem δ hδ _ _
+  have hVC (j : J) (x : X) (hx : x∈V j) : T.ι 0 x∈W (a j) := hWV j ((hVO j x).2 hx)
+  have hpro (y : Y) : T.proj y∈U' ↔ (ppavTotalHomeomorphProd 3 y).1∈Metric.ball d5BaseZero δ := by
+    change y.t.val∈Metric.ball (0:ℂ) δ ∩ F.base ↔ y.t∈Metric.ball d5BaseZero δ
+    exact ⟨fun hy => hy.1,fun hy => ⟨hy,y.t.property⟩⟩
+  have hOsub (j : J) : O j ⊆ T.proj ⁻¹' U' := fun y hy => (hpro y).2 hy.1
+  have hOCover : T.proj ⁻¹' U' ⊆ ⋃ j,O j := by
+    intro y hy
+    have hy₁ := (hpro y).1 hy
+    have hxy : y.x∈⋃ j,V j := by rw [hCV]; exact Set.mem_univ _
+    obtain ⟨j,hj⟩ := Set.mem_iUnion.1 hxy
+    exact Set.mem_iUnion.2 ⟨j,hy₁,hj⟩
+  have hU'sub : U' ⊆ U := by
+    intro t ht
+    let y : Y := ⟨⟨t,ht.2⟩,0⟩
+    obtain ⟨j,hj⟩ := Set.mem_iUnion.1 (hOCover (show y∈T.proj ⁻¹' U' from ht))
+    exact hSub (a j) (hWV j hj)
+  have hU' : IsOpen U' := Metric.isOpen_ball.inter Metric.isOpen_ball
+  have h0' : (0:ℂ)∈U' := ⟨Metric.mem_ball_self hδ,d5BaseZero.property⟩
+  let d (j : J) (x : X) := d5DetGauge x (frames (a j) x)
+  have hdne (j : J) (x : X) (hx : x∈V j) : d j x≠0 :=
+    d5DetGauge_nonzero x _ (hBij (a j) x (hVC j x hx))
+  have hdHolo (j : J) : ContMDiffOn 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (d j) (V j) := by
+    apply d5DetGauge_holo (V j) (hV j)
+    intro i k l
+    have hsub : V j ∩ ppavBaseSet (le_refl 3) i ⊆
+        (T.ι 0 ⁻¹' W (a j)) ∩ (trivializationAt (Fin 4→ℂ) E i).baseSet := fun x hx => ⟨hVC j x hx.1,hx.2⟩
+    have hh := (hFrame (a j) i k l).mono hsub
+    simpa only [d5FrameMatAt,LinearMap.toMatrix'_apply,LinearMap.comp_apply,
+      ContinuousLinearMap.coe_coe] using hh
+  have hroot (j : J) : ∃ ρ : X→ℂ, ContinuousOn ρ (V j) ∧ ∀ x∈V j, ρ x^4=(d j x)⁻¹ := by
+    let _ : ContractibleSpace (V j) := d5Central_ball_contractible (c j) (r j) (hr j).1 hsep (hr j).2
+    have hs : IsSimplyConnected (V j) := by change SimplyConnectedSpace ↥(V j); infer_instance
+    obtain ⟨ρ,hρ,hpow⟩ := Complex.exists_continuousOn_pow_eq hs (hV j)
+      ((hdHolo j).continuousOn.inv₀ (hdne j))
+      (by rintro ⟨x,hx,he⟩; exact inv_ne_zero (hdne j x hx) he)
+      (by norm_num : (4:ℕ)≠0)
+    exact ⟨ρ,hρ,fun x _ => hpow x⟩
+  choose ρ hρcont hρpow using hroot
+  have hρne (j : J) (x : X) (hx : x∈V j) : ρ j x≠0 := by
+    intro h; have h' := hρpow j x hx; rw [h,zero_pow (by norm_num : (4:ℕ)≠0)] at h'
+    exact inv_ne_zero (hdne j x hx) h'.symm
+  have hρholo (j : J) : ContMDiffOn 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (ρ j) (V j) := fun x hx =>
+    (d5ContinuousInverseRoot_holomorphic (hV j) hx ((hdHolo j).contMDiffAt ((hV j).mem_nhds hx))
+      (hρcont j) (hdne j) (hρpow j)).contMDiffWithinAt
+  let f (j : J) (x : X) := ρ j x • frames (a j) x
+  have hfdet (j : J) (x : X) (hx : x∈V j) : d5DetGauge x (f j x)=1 := by
+    unfold f
+    rw [d5DetGauge_smul,hρpow j x hx]
+    exact inv_mul_cancel₀ (hdne j x hx)
+  have hfBij (j : J) (x : X) (hx : x∈V j) : Function.Bijective (f j x) := by
+    have hb := hBij (a j) x (hVC j x hx)
+    refine ⟨?_,?_⟩
+    · intro v w h
+      apply hb.1
+      have h' := congrArg (fun u : E x => (ρ j x)⁻¹ • u) h
+      simpa [f,smul_smul,inv_mul_cancel₀ (hρne j x hx)] using h'
+    · intro v
+      obtain ⟨w,hw⟩ := hb.2 ((ρ j x)⁻¹ • v)
+      refine ⟨w,?_⟩
+      change ρ j x • frames (a j) x w = v
+      rw [hw,smul_smul,mul_inv_cancel₀ (hρne j x hx),one_smul]
+  let P (α β : J) (y : Y) := Φ (a α) (a β) y
+  let Θ (α β γ : J) (y : Y) := θ (a α) (a β) (a γ) y
+  let Ψ (α β : J) (x : X) := (ρ β x/ρ α x)*ψ (a α) (a β) x
+  have hpair (α β : J) : T.ι 0 ⁻¹' (O α∩O β)=V α∩V β := by
+    ext x; exact and_congr (hVO α x) (hVO β x)
+  have hOldPair (α β : J) : O α∩O β ⊆ W (a α)∩W (a β) := fun y hy=>⟨hWV α hy.1,hWV β hy.2⟩
+  have hPdet (α β : J) (y : Y) (hy : y∈O α∩O β) : (P α β y).det≠0 :=
+    isUnit_iff_ne_zero.mp (hΦunit _ _ y (hOldPair α β hy))
+  have hPentry (α β : J) (k l : Fin 4) : ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (fun y=>P α β y k l) (O α∩O β) := (hΦ _ _ k l).mono (hOldPair α β)
+  have hPdetHolo (α β : J) : ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (fun y=>(P α β y).det) (O α∩O β) := by
+    intro y hy
+    exact (d5Det_contMDiffAt (fun k l=>(hPentry α β k l).contMDiffAt
+      (((hO α).inter (hO β)).mem_nhds hy))).contMDiffWithinAt
+  have hpairRoot (α β : J) : ∃ s : Y→ℂ, ContinuousOn s (O α∩O β) ∧
+      ∀ y∈O α∩O β, s y^4=(P α β y).det⁻¹ := by
+    by_cases hn : (O α∩O β).Nonempty
+    · let _ : ContractibleSpace ↥(O α∩O β) :=
+        d5Total_pair_contractible δ hδ _ _ _ _ hsep (hr α).2 (hr β).2 hn
+      have hs : IsSimplyConnected (O α∩O β) := by change SimplyConnectedSpace ↥(O α∩O β); infer_instance
+      obtain ⟨s,hsC,hsP⟩ := Complex.exists_continuousOn_pow_eq hs ((hO α).inter (hO β))
+        ((hPdetHolo α β).continuousOn.inv₀ (hPdet α β))
+        (by rintro ⟨x,hx,he⟩; exact inv_ne_zero (hPdet α β x hx) he)
+        (by norm_num : (4:ℕ)≠0)
+      exact ⟨s,hsC,fun y _=>hsP y⟩
+    · refine ⟨fun _=>1,continuousOn_const,fun y hy=>?_⟩
+      exact (hn ⟨y,hy⟩).elim
+  choose s hscont hspow using hpairRoot
+  have hsHolo (α β : J) : ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞
+      (s α β) (O α∩O β) := fun y hy =>
+    (d5ContinuousInverseRoot_holomorphic ((hO α).inter (hO β)) hy
+      ((hPdetHolo α β).contMDiffAt (((hO α).inter (hO β)).mem_nhds hy))
+      (hscont α β) (hPdet α β) (hspow α β)).contMDiffWithinAt
+  have hfcompat (α β : J) (x : X) (hx : x∈T.ι 0 ⁻¹' (O α∩O β)) :
+      f β x=(f α x).comp (Ψ α β x • Matrix.toLin' (P α β (T.ι 0 x))) := by
+    have hxV : x∈V α∩V β := by rw [← hpair]; exact hx
+    have ho := hCompat (a α) (a β) x (hOldPair α β hx)
+    unfold f Ψ P
+    rw [ho,LinearMap.smul_comp,LinearMap.comp_smul,LinearMap.comp_smul,smul_smul,smul_smul]
+    congr 1
+    field_simp [hρne α x hxV.1]
+  have hcentralDet (α β : J) (x : X) (hx : x∈T.ι 0 ⁻¹' (O α∩O β)) :
+      Ψ α β x^4*(P α β (T.ι 0 x)).det=1 := by
+    have h := congrArg (d5DetGauge x) (hfcompat α β x hx)
+    have hxV : x∈V α∩V β := by rw [← hpair]; exact hx
+    rw [hfdet β x hxV.2,← map_smul, d5DetGauge_comp,hfdet α x hxV.1,
+      one_mul,Matrix.det_smul,Fintype.card_fin] at h
+    exact h.symm
+  have hCentPair (α β : J) : IsPreconnected (T.ι 0 ⁻¹' (O α∩O β)) := by
+    rw [hpair]
+    by_cases hn : (V α∩V β).Nonempty
+    · let _ : ContractibleSpace ↥(V α∩V β) := d5Central_pair_contractible _ _ _ _ hsep (hr α).2 (hr β).2 hn
+      exact (show IsSimplyConnected (V α∩V β) from (by change SimplyConnectedSpace ↥(V α∩V β); infer_instance)).isPathConnected.isConnected.isPreconnected
+    · rw [Set.not_nonempty_iff_eq_empty.mp hn]; exact isPreconnected_empty
+  have hTotalTriple (α β γ : J) : IsPreconnected (O α∩O β∩O γ) := by
+    by_cases hn : (O α∩O β∩O γ).Nonempty
+    · let _ : ContractibleSpace ↥(O α∩O β∩O γ) := d5Total_triple_contractible δ hδ _ _ _ _ _ _ hsep (hr α).2 (hr β).2 (hr γ).2 hn
+      exact (show IsSimplyConnected (O α∩O β∩O γ) from (by change SimplyConnectedSpace ↥(O α∩O β∩O γ); infer_instance)).isPathConnected.isConnected.isPreconnected
+    · rw [Set.not_nonempty_iff_eq_empty.mp hn]; exact isPreconnected_empty
+  have hTripCenter (α β γ : J) (hn : (O α∩O β∩O γ).Nonempty) :
+      (T.ι 0 ⁻¹' (O α∩O β∩O γ)).Nonempty := by
+    obtain ⟨y,hy⟩ := hn
+    exact ⟨y.x,⟨⟨(hVO α y.x).2 hy.1.1.2,(hVO β y.x).2 hy.1.2.2⟩,(hVO γ y.x).2 hy.2.2⟩⟩
+  have hΘ (α β γ : J) : ContinuousOn (Θ α β γ) (O α∩O β∩O γ) :=
+    (hθ _ _ _).continuousOn.mono (fun y hy=>⟨hOldPair α β hy.1,hWV γ hy.2⟩)
+  have hΨ (α β : J) : ContinuousOn (Ψ α β) (T.ι 0 ⁻¹' (O α∩O β)) := by
+    rw [hpair]
+    exact (((hρcont β).mono inter_subset_right).div ((hρcont α).mono inter_subset_left)
+      (fun x hx => hρne α x hx.1)).mul
+      ((hψ _ _).continuousOn.mono (fun x hx=>⟨hVC α x hx.1,hVC β x hx.2⟩))
+  have hComp (α β γ : J) (y : Y) (hy : y∈O α∩O β∩O γ) :
+      P α β y*P β γ y=Θ α β γ y • P α γ y :=
+    hCocycle _ _ _ y ⟨hOldPair α β hy.1,hWV γ hy.2⟩
+  obtain ⟨phase,hphase,hMdet,hMcomp,hMframe⟩ := d5UntwistCech_with_roots (T.ι 0) hι O P Θ Ψ f s hscont hspow hΘ hΨ hPdet
+    hComp hcentralDet (fun α x hx=>(hfBij α x ((hVO α x).1 hx)).1) hfcompat hCentPair hTotalTriple hTripCenter
+  let M (α β : J) (y : Y) := (phase α β*s α β y) • P α β y
+  refine ⟨U',hU'sub,hU',h0',?_⟩
+  unfold D5SL4CechExtension
+  refine ⟨J,O,M,f,hO,hOsub,hOCover,?_,hMdet,hMcomp,fun α x hx=>hfBij α x ((hVO α x).1 hx),?_,hMframe⟩
+  · intro α β k l
+    have hs' : ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (fun y=>phase α β*s α β y) (O α∩O β) :=
+      contMDiffOn_const.mul (hsHolo α β)
+    exact hs'.mul (hPentry α β k l)
+  · intro α i k l
+    have hsub : (T.ι 0 ⁻¹' O α)∩ppavBaseSet (le_refl 3) i ⊆ V α :=
+      fun x hx=>(hVO α x).1 hx.1
+    have hsub' : (T.ι 0 ⁻¹' O α)∩ppavBaseSet (le_refl 3) i ⊆
+      (T.ι 0 ⁻¹' W (a α))∩(trivializationAt (Fin 4→ℂ) E i).baseSet :=
+      fun x hx=>⟨hVC α x ((hVO α x).1 hx.1),hx.2⟩
+    have hrh := (hρholo α).mono hsub
+    have hfh := (hFrame (a α) i k l).mono hsub'
+    simpa only [d5FrameMatAt,f,LinearMap.comp_smul,map_smul,Matrix.smul_apply,smul_eq_mul,
+      LinearMap.toMatrix'_apply,LinearMap.comp_apply,ContinuousLinearMap.coe_coe] using hrh.mul hfh
+
+end ActualUntwisting
+
+
+
+section CrossingJet
+
+/-- In a third-order parameter ring, the product of two first-order
+matrix perturbations depends only on their first-order terms. -/
+private theorem d5Jet_product {R : Type*} [CommRing R] (t : R) (ht : t^3=0)
+    (A A₂ B B₂ : Matrix (Fin 2) (Fin 2) R) :
+    (t • A+t^2 • A₂)*(t • B+t^2 • B₂)=t^2 • (A*B) := by
+  rw [Matrix.add_mul,Matrix.mul_add,Matrix.mul_add]
+  simp only [Matrix.smul_mul,Matrix.mul_smul,smul_smul]
+  rw [show t*t=t^2 by ring,show t*t^2=t^3 by ring,show t^2*t=t^3 by ring,
+    show t^2*t^2=t^3*t by ring,ht,zero_mul,zero_smul,add_zero,zero_add]
+
+private theorem d5Jet_mul_cancel_complex {R : Type*} [CommRing R] [Algebra ℂ R]
+    {t : R} (ht : t^2≠0) {z : ℂ} (h : t^2*algebraMap ℂ R z=0) : z=0 := by
+  by_contra hz
+  have hunit : IsUnit (algebraMap ℂ R z) := (isUnit_iff_ne_zero.mpr hz).map (algebraMap ℂ R)
+  obtain ⟨u,hu⟩ := hunit
+  rw [← hu] at h
+  have hh := congrArg (fun x : R => x*(↑u⁻¹ : R)) h
+  rw [mul_assoc,Units.mul_inv, mul_one,zero_mul] at hh
+  exact ht hh
+
+/-- At an unglued transverse crossing, the first-order off-diagonal
+deformation entries are forced to vanish when the two normal displacement
+values differ. This uses the exact second-order commuting-action relation
+after evaluation at the crossing, including arbitrary second-order entries. -/
+private theorem d5CrossingOffDiagonal_zero {R : Type*} [CommRing R] [Algebra ℂ R]
+    (t : R) (ht : t^3=0) (ht2 : t^2≠0) (h l : ℂ) (hne : h≠l)
+    (D₁ : Matrix (Fin 2) (Fin 2) ℂ) (D₂ Z₂ Z'₂ : Matrix (Fin 2) (Fin 2) R)
+    (hcomm :
+      (t • Matrix.diagonal ![algebraMap ℂ R h,algebraMap ℂ R l]+t^2 • Z₂) *
+        (t • D₁.map (algebraMap ℂ R)+t^2 • D₂) =
+      (t • D₁.map (algebraMap ℂ R)+t^2 • D₂) *
+        (t • Matrix.diagonal ![algebraMap ℂ R h,algebraMap ℂ R l]+t^2 • Z'₂)) :
+    D₁ 0 1=0 ∧ D₁ 1 0=0 := by
+  let A : Matrix (Fin 2) (Fin 2) R := Matrix.diagonal ![algebraMap ℂ R h,algebraMap ℂ R l]
+  let B : Matrix (Fin 2) (Fin 2) R := D₁.map (algebraMap ℂ R)
+  have hEq : t^2 • (A*B)=t^2 • (B*A) := by
+    simpa only [d5Jet_product t ht] using hcomm
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R=>M 0 1) hEq
+  have h10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R=>M 1 0) hEq
+  simp only [Matrix.smul_apply,smul_eq_mul,A,B,Matrix.diagonal_mul,Matrix.mul_diagonal,
+    Matrix.map_apply,Matrix.cons_val_zero,Matrix.cons_val_one] at h01 h10
+  have e01 : t^2*algebraMap ℂ R ((h-l)*D₁ 0 1)=0 := by
+    rw [map_mul,map_sub]
+    linear_combination h01
+  have e10 : t^2*algebraMap ℂ R ((l-h)*D₁ 1 0)=0 := by
+    rw [map_mul,map_sub]
+    linear_combination h10
+  exact ⟨(mul_eq_zero.mp (d5Jet_mul_cancel_complex ht2 e01)).resolve_left (sub_ne_zero.mpr hne),
+    (mul_eq_zero.mp (d5Jet_mul_cancel_complex ht2 e10)).resolve_left (sub_ne_zero.mpr hne.symm)⟩
+
+end CrossingJet
 
 
 end
