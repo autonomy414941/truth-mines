@@ -84,3 +84,12 @@ angular horizontal lifts. The physical twist acts by Clifford contraction.
 The untwisted extremal ring is a necessary negative control. Its
 horizon admits a preserved spin line for intrinsic tangential transport.
 This does not imply preservation on an open spacetime neighborhood.
+
+## Eliminating an invariant complex coupling
+
+Run `python3 spacetime_blocks.py` to check the complex two-by-two blocks,
+the adjugate identity and the Lorentzian normalization. Run
+`python3 spacetime_rank.py` to test the ranks and the exceptional
+coefficient on circular sections and on stationary horizontal lifts.
+These exact controls include equal and opposite spins, one vanishing
+spin, the static spherical limit and all three earlier ring samples.
