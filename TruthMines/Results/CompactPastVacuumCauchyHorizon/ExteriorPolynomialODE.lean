@@ -6149,17 +6149,17 @@ local notation "I₃" => 𝓘(ℝ,Vec3)
 local notation "Bilin" => (Vec3→L[ℝ] Vec3→L[ℝ] ℝ)
 variable {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
 
-private def chartPull (c : OpenPartialHomeomorph S Vec3) (B : Vec3→Bilin) (s : S) :
+def chartPull (c : OpenPartialHomeomorph S Vec3) (B : Vec3→Bilin) (s : S) :
     TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ :=
   (B (c s)).bilinearComp (mfderiv I₃ I₃ c s) (mfderiv I₃ I₃ c s)
 
 omit [IsManifold I₃ ∞ S] in
-private theorem chart_md {c : OpenPartialHomeomorph S Vec3}
+theorem chart_md {c : OpenPartialHomeomorph S Vec3}
     (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) : c.MDifferentiable I₃ I₃ :=
   ⟨fun s hs=>((contMDiffAt_of_mem_maximalAtlas hc hs).mdifferentiableAt (by simp)).mdifferentiableWithinAt,
     fun y hy=>((contMDiffAt_symm_of_mem_maximalAtlas hc hy).mdifferentiableAt (by simp)).mdifferentiableWithinAt⟩
 
-private theorem chartPull_bilin_eq {c : OpenPartialHomeomorph S Vec3}
+theorem chartPull_bilin_eq {c : OpenPartialHomeomorph S Vec3}
     (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) (B : Vec3→Bilin) {X : Vec3}
     (hX : X∈c.target) : chartBilin3 c (chartPull c B) X=B X := by
   ext v w
@@ -6173,7 +6173,7 @@ private theorem chartPull_bilin_eq {c : OpenPartialHomeomorph S Vec3}
   change B X ((mfderiv I₃ I₃ c (c.symm X)) ((mfderiv I₃ I₃ c.symm X) v)) ((mfderiv I₃ I₃ c (c.symm X)) ((mfderiv I₃ I₃ c.symm X) w))= B X v w
   rw [hv,hw]
 
-private theorem chartPull_pair_smooth {c d : OpenPartialHomeomorph S Vec3}
+theorem chartPull_pair_smooth {c d : OpenPartialHomeomorph S Vec3}
     (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) (hd : d∈IsManifold.maximalAtlas I₃ ∞ S)
     {s : S} (hs : s∈c.source) (hsd : s∈d.source)
     (B : Vec3→Bilin) (hB : ContDiffAt ℝ ∞ B (c s)) (u v : Vec3) :
@@ -6240,7 +6240,7 @@ private theorem patchForm_smooth {c : OpenPartialHomeomorph S Vec3}
     filter_upwards [c.open_source.mem_nhds hV] with q hq
     simp [patchForm,hq]
 
-private theorem formCoordinates_eq_chartBilin (c : OpenPartialHomeomorph S Vec3)
+theorem formCoordinates_eq_chartBilin (c : OpenPartialHomeomorph S Vec3)
     (hc : c∈IsManifold.maximalAtlas I₃ ∞ S)
     (B : ∀ s:S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ)
     {X : Vec3} (hX : X∈c.target) (i j : Fin 3) :
@@ -6271,7 +6271,7 @@ private theorem patchForm_coords_on_source {c : OpenPartialHomeomorph S Vec3}
   rw [he,chartPull_bilin_eq hc B hX]
   rfl
 
-private theorem local_constraints_congr {g₁ k₁ g₂ k₂ : Sym2Field3} {U : Set Vec3}
+theorem local_constraints_congr {g₁ k₁ g₂ k₂ : Sym2Field3} {U : Set Vec3}
     (hU : IsOpen U) (hg : EqOn g₁ g₂ U) (hk : EqOn k₁ k₂ U)
     (h1 : SatisfiesVacuumConstraints3 g₁ k₁ U) :
     SatisfiesVacuumConstraints3 g₂ k₂ U where

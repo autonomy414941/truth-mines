@@ -1,0 +1,19 @@
+module
+
+public import TruthMines.Results.CompactPastVacuumCauchyHorizon.Statement
+import TruthMines.Results.CompactPastVacuumCauchyHorizon.ODEInterface
+import TruthMines.Results.CompactPastVacuumCauchyHorizon.S1S2BridgeODE
+import TruthMines.Results.CompactPastVacuumCauchyHorizon.ExteriorPolynomialODE
+import TruthMines.Results.CompactPastVacuumCauchyHorizon.NonIsometricFamily
+
+@[expose] public noncomputable section
+
+namespace TruthMines.Results.CompactPastVacuumCauchyHorizon
+
+public theorem unconditional_af_pure_vacuum_compact_past_cauchy_horizon :
+    Claim.unconditional_af_pure_vacuum_compact_past_cauchy_horizon :=
+  claim_of_packages s1s2PuncturedBridge3
+    (exteriorFamilyOfBridge3 s1s2PuncturedBridge3)
+    not_areRiemannianIsometric3_of_scalarCurvature_power
+
+end TruthMines.Results.CompactPastVacuumCauchyHorizon
