@@ -256,10 +256,13 @@ metric. Hence
 \begin{align}
   |\partial_v R|+|\partial_v |Z|_\gamma|&\le C(1+G),
                                   \label{vrates}\\
-  |\partial_i R|&\le C R\big(1+|H|q+Gq\big),\label{igr}\\
+  |\partial_i R|&\le C\big(R+R|H|q+Gq\big),\label{igr}\\
   |\partial_i Z_j-K_{ij}|&\le C\big((1+G)q+|H|q^2\big),\qquad
                                 q=R+|Z|_\gamma .\label{igz}
 \end{align}
+In particular the Hessian term of \eqref{ri} is
+$-R T(E_i,RL)-Z_i T(RL,RL)$, so its bound is $C G q$.
+The second term has no additional factor of $R$ \cite{w9}.
 The norm estimate holds almost everywhere, including the usual
 absolutely continuous interpretation at zeros.
 
@@ -1069,10 +1072,15 @@ $\nabla_1\mathsf e=\mathsf e A_1$ in a column convention.
 \begin{lem}\label{lem:seg}
 For each sufficiently late $v$ let a set of labels in a fixed
 compact interior subbox have measure at least $d_0>0$, with
-$|A_1|\ge c f(v)$ there, where $f(v)\to\infty$. Assume
-$|A_1|+|\partial_1 A_1|\le C f(v)$ along the segments of length
-$\eta_0/f(v)$ starting there in the positive $x^1$ direction,
-for some fixed $\eta_0>0$. Then $\int_{v_1}^0 f^2\dv<\infty$
+a segment beginning at each such label and going in the positive
+$x^1$ direction. Suppose for $h=\eta/f(v)$, $f$ positive measurable,
+$f(v)\to\infty$ and all $0<\eta\le\eta_0$ that
+\[
+       \int_0^h |A_1(s)|\dd s\le C\eta,\qquad
+             \left|\int_0^h A_1(s)\dd s\right|\ge c\eta
+\]
+on those segments, where $s$ is distance from the starting label.
+Then $\int_{v_1}^0 f^2\dv<\infty$
 for a sufficiently late $v_1$.
 \end{lem}
 
@@ -1103,10 +1111,9 @@ If $\int_0^h G\,ds\le\epsilon$, a first-exit argument at $2M$
 gives $\sup|P-P(0)|\le C_M(\eta+\epsilon)$ for sufficiently small
 $\eta,\epsilon$. Integrating again,
 \[
-  |P(h)-P(0)-hP(0)A_1(0)|
-          \le C_M(\eta^2+\epsilon+\eta h).
+  \left|P(h)-P(0)-P(0)\int_0^h A_1(s)\dd s\right|
+          \le C_M(\eta^2+\epsilon).
 \]
-The last term uses the derivative bound on the segment.
 The main term has norm at least $c\eta/M$. Fix $\eta$ small, then
 $\epsilon$ small and finally $v$ late. This contradicts uniform
 closeness of the endpoint frames. Cauchy--Schwarz on the segments,
@@ -1117,11 +1124,13 @@ followed by integration over starting labels, gives
 The desired conclusion follows from \eqref{target}.
 \end{proof}
 
-When the frame contains $L$, a lower bound for
-$|g(\nabla_1 L,\mathsf e_1)|$ gives the corresponding lower bound
-for $|A_1|$. The segment upper bound here is a genuine neighbourhood
-condition. If it is known only at the starting points, the estimate
-of the integrated matrix by its initial value is unjustified.
+For example $|A_1|\le C f(v)$ and one entry with magnitude
+at least $c f(v)$ at the starting point and derivative at most
+$C f(v)^2$ on the segment suffice, by reducing $\eta_0$
+\cite{w9}. If the frame contains $L$ the entry can be
+$g(\nabla_1 L,\mathsf e_1)$ in an adapted null frame.
+Bounds on the matrix and derivative only at the starting points
+do not themselves justify the segment estimates.
 In vacuum Corollary~\ref{cor:energy} bypasses this condition entirely
 if the lower bounds force infinite energy on every open patch.
 For $f(v)=|v|^{-1}\log(1/|v|)^{-p}$ with $p>1$, even the single-box
@@ -1358,6 +1367,9 @@ Section 3.3.
 accessibility of weak null singularities},
 \href{https://hexagonmath.org/pdf/2612.02652v1}{Hexagon 2612.02652v1},
 especially Theorem 4.1 and Section 10.
+\bibitem{w9} Worker w-9a2d, \emph{General AF Cauchy horizon instability
+sectors}, shared research note, Section 6, revision \texttt{5edcf42f12b04804},
+and \texttt{verify-boost-corner-w-9a2d.py}, revision \texttt{3ba58f21f973007a}.
 \bibitem{statement} \emph{Strong cosmic censorship in four-dimensional
 vacuum}, \href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{candidate statement},
 \texttt{futureBoundary4} and

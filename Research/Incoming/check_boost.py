@@ -161,6 +161,7 @@ def check(seed, scale=1):
         return sum(u[i]*v[j]*Hess[i][j] for i in D for j in D)
     def tang(f,i):
         return f[i+2]-Z[i]*f[V]/a
+    RL = [R*x/a for x in base[V]]
     Hz = mul(H,z)
     eq(θ[V]/a+pair(H,both(H))+Ric[V][V]/(a*a),'Raychaudhuri')
     eq(R[V]+R*R*Hess[V][V]/a,'reciprocal along ray')
@@ -168,6 +169,10 @@ def check(seed, scale=1):
     for i in I:
         eq(Z[i][V]-a*Hz[i]-a*ζ[i]-a[i+2]-R*bil(base[V],E[i]),'projective transport')
         eq(R[2+i]+R*(Hz[i]+ζ[i])+R*R*Hess[2+i][V]/a,'angular reciprocal')
+        # w-9a2d's cross-check. The second Hessian term only costs
+        # G|Z|, with no extra R. Test the split at extreme boosts too.
+        eq(R[2+i]+R*(Hz[i]+ζ[i])+R*bil(E[i],RL)+Z[i]*bil(RL,RL),
+           'split angular reciprocal')
         for j in I:
             P = sum(C[l][i][j]*Z[l] for l in I)+K[i][j]+k*R*H[i][j]
             Q1 = P - Z[j]*(Hz[i]+ζ[i])
@@ -228,7 +233,7 @@ def check(seed, scale=1):
     div_s = flux + dot(z,dl) - θ*z2
     area_s = ct - θ*k*R - dot(z,B)/a
     eq(div_s-area_s-m*R*R*θ-error,"density transport cancellation")
-    return tuple(abs(f.v) for f in (flux,error,ct,k*R*θ,dot(z,Hz),Ric[V][V]))
+    return tuple(abs(f.v) for f in (flux,error,ct,k*R*θ,dot(z,Hz),Ric[V][V],Z[0]*bil(RL,RL)))
 
 
 if __name__ == '__main__':
