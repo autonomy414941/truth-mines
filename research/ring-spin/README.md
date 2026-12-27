@@ -61,3 +61,11 @@ one obtained by adding Clifford multiplication by one quarter of the
 contracted physical twist. The calculations test obstructions to
 preserving a complex spin line. They do not test for a failure of
 axisymmetry. Columns marked + and − refer to radial coordinate offsets.
+
+Two additional exact calculations support the argument with an arbitrary
+real two-form in the Clifford term. Run `python3 spin_bilinear.py` for
+the normalized spin bilinear, the Spin(5) lift and its angular pencil.
+Run `python3 cyl_killing.py` for the Gaussian curvature of the orbit
+metric, the Jacobian coefficients at all balanced ring parameters
+and the spherical angular block. The polynomial substitution outside
+the chart in the Jacobian test checks nonidentity of a rational function.
