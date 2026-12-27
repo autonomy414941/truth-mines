@@ -118,8 +118,16 @@ theorem assembled_pair (hσ : 0<σ)
   have hC := hGeomC.optical.restrict (l':=-1-D.δL/8) (u':=14+D.δR/8) (by linarith) (by linarith)
   have hR := (D.right_pair hG hGφ hGS).restrict (l':=14-D.δR/8) (u':=21) (by linarith) le_rfl
   have hL' (c : Bool) := (hGL c).toEndpointGerm.optical_eq (hGeomL.geo c).radiusFixed (hGeomC.geo c).radiusFixed
-    (fun i=>by fin_cases i; exact (hGeomL.geo c).xxFixed; exact (hGeomL.geo c).xyFixed; exact (hGeomL.geo c).yyFixed)
-    (fun i=>by fin_cases i; exact (hGeomC.geo c).xxFixed; exact (hGeomC.geo c).xyFixed; exact (hGeomC.geo c).yyFixed)
+    (fun i=>by
+      fin_cases i
+      · exact (hGeomL.geo c).xxFixed
+      · exact (hGeomL.geo c).xyFixed
+      · exact (hGeomL.geo c).yyFixed)
+    (fun i=>by
+      fin_cases i
+      · exact (hGeomC.geo c).xxFixed
+      · exact (hGeomC.geo c).xyFixed
+      · exact (hGeomC.geo c).yyFixed)
   have hC' : OpticalFields.Pair (fun c=>(OpticalFields.ofRay (D.boostedLeft C c)).paste
       (OpticalFields.ofRay (middle C c)) (-1) ε) (-4-D.δL/2) (14+D.δR/8) (r+1) := by
     apply hL.paste hC hε (by dsimp [ε]; linarith) (by dsimp [ε]; linarith)
@@ -131,8 +139,16 @@ theorem assembled_pair (hσ : 0<σ)
     · exact ⟨h0 hz',h2 z hz'⟩
     · exact ⟨h1 hz',h3 z hz'⟩
   have hR' (c : Bool) := (hGR c).toEndpointGerm.optical_eq (hGeomR.geo c).radiusFixed (hGeomC.geo c).radiusFixed
-    (fun i=>by fin_cases i; exact (hGeomR.geo c).xxFixed; exact (hGeomR.geo c).xyFixed; exact (hGeomR.geo c).yyFixed)
-    (fun i=>by fin_cases i; exact (hGeomC.geo c).xxFixed; exact (hGeomC.geo c).xyFixed; exact (hGeomC.geo c).yyFixed)
+    (fun i=>by
+      fin_cases i
+      · exact (hGeomR.geo c).xxFixed
+      · exact (hGeomR.geo c).xyFixed
+      · exact (hGeomR.geo c).yyFixed)
+    (fun i=>by
+      fin_cases i
+      · exact (hGeomC.geo c).xxFixed
+      · exact (hGeomC.geo c).xyFixed
+      · exact (hGeomC.geo c).yyFixed)
   apply hC'.paste hR hη (by dsimp [η]; linarith) (by dsimp [η]; linarith)
     (by dsimp [η]; linarith) (by dsimp [η]; linarith)
   filter_upwards [(hGR false).lapse,(hGR true).lapse,hR' false,hR' true] with x h0 h1 h2 h3 c z hz hZ hZ'

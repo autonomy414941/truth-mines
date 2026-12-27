@@ -94,10 +94,14 @@ theorem referenceShift_rep (c : Bool) : (referenceShift (X:=X) b hb s c).Represe
   have hrep (i : Fin 19) : Rep (X:=State X s) P s (fun _=>jetComponent (unitKerrVacJet b hb c) i) :=
     jetComponent_rep (P:=P) (δ:=1/8) (a:=1) (l:=1/2) (u:=3/2) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num [P]) (by norm_num [P])
-      (fun c r=>((unitKerrVacJet_forall_nat_cd b hb c r).of_le (by omega) :
-        JetDataContDiffOn4 r 0 2 (unitKerrVacJet b hb c)).mono (by norm_num) (by norm_num))
+      (fun c r=>by
+        have h : JetDataContDiffOn4 r 0 2 (unitKerrVacJet b hb c) :=
+          (unitKerrVacJet_forall_nat_cd b hb c r).of_le (by omega)
+        have hsub : cylH4 (1/2) (3/2) ⊆ cylH4 0 2 := fun z hz=>
+          ⟨⟨by linarith [hz.1.1],by linarith [hz.1.2]⟩,hz.2⟩
+        exact ⟨h.hΩ₀.mono hsub,h.hg22.mono hsub,h.hg23.mono hsub,h.hg33.mono hsub,h.hb12.mono hsub,h.hb13.mono hsub,h.hk22.mono hsub,h.hk23.mono hsub,h.hk33.mono hsub,h.hw1.mono hsub,h.hb22.mono hsub,h.hb23.mono hsub,h.hh22.mono hsub,h.hh23.mono hsub,h.hh33.mono hsub,h.hw2.mono hsub,h.hb32.mono hsub,h.hb33.mono hsub,h.htau3.mono hsub⟩)
       (stereoCompatibility_both (unitKerrVacJet_compat b hb).2)
-      (fun c z hz=>(unitKerrVacJet_compat b hb).1 c |>.1 z ⟨⟨by linarith [hz.1.1],by linarith [hz.1.2]⟩,hz.2⟩) i
+      (fun c z hz=>((unitKerrVacJet_compat b hb).1 c).1 z ⟨⟨by linarith [hz.1.1],by linarith [hz.1.2]⟩,hz.2⟩) i
   have hcut (i : Fin 19) : CutRep c s (fun (_:State X s) p=>jetComponent (unitKerrVacJet b hb c) i (rayPt p 1)) :=
     (hrep i).cut contDiff_const (by norm_num [P])
   apply IncomingCut.zeroShift_represented
@@ -109,7 +113,7 @@ theorem referenceShift_compatible (x : State X s) {l u a : ℝ} :
       (fun c=>(referenceShift (X:=X) b hb s c).initial (affineOptical b hb s R c).Ω
         ((affineOptical b hb s R c).G 0) ((affineOptical b hb s R c).G 1) ((affineOptical b hb s R c).G 2) x) a := by
   have hJ : Correction.Compatible (1/2) (3/2) (fun c=>unitKerrVacJet b hb c) :=
-    ⟨fun c=>(unitKerrVacJet_compat b hb).1 c |>.2,(unitKerrVacJet_compat b hb).2⟩
+    ⟨fun c=>((unitKerrVacJet_compat b hb).1 c).2,(unitKerrVacJet_compat b hb).2⟩
   exact IncomingCut.zeroShift_compatible
     ((ShiftCutCompatible.of_compatible (J:=fun (_:State X s) c=>unitKerrVacJet b hb c) (x:=x) hJ
       (a:=1) (by norm_num)).scale (unitKerrKappa b)⁻¹)

@@ -18,7 +18,7 @@ open Superposition Optics Polarization Rotation Correction AreaJunction Pulse Tr
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 structure IncomingCompatible (l u : ℝ) (I : Bool→VacuumJetInitialData4) (a : ℝ) : Prop where
-  turn : ∀ c z∈(⟨c,l,u⟩:Patch).face,z 1=a→
+  turn : ∀ c,∀ z∈(⟨c,l,u⟩:Patch).face,z 1=a→
     sameIncoming (I c) (halfTurnJetData4 (incomingJet (I c))) z
   stereo : ∀ z∈annulusCylH4 l u (1/4),z 0=0→z 1=a→
     sameIncoming (I true) (stereoPullbackJetData4 (incomingJet (I false))) z
@@ -84,7 +84,7 @@ namespace OpticalFields
 lemma rayPt_proj (z : Vec4) : projH4 z=rayPt (angle z) (z 1) := projH4_eq_mkVec4 z
 
 lemma rayPt_proj_stereo (z : Vec4) : projH4 (stereoTransition4 z)=rayPt (stereoTransition2 (angle z)) (z 1) := by
-  rw [rayPt_proj,angle_stereo]; simp [stereoTransition4]
+  rw [rayPt_proj,Correction.angle_stereo]; simp [stereoTransition4]
 
 lemma rayPt_proj_turn (z : Vec4) : projH4 (halfTurnPolar4 z)=rayPt (halfTurn2 (angle z)) (z 1) := by
   rw [rayPt_proj,angle_turn]; simp [halfTurnPolar4]
@@ -152,7 +152,9 @@ theorem Pair.realize {F : Bool→OpticalFields X} {C : Bool→IncomingCut X} {s 
       ∀ᶠ x in 𝓝 0,(∀ c,Realizes (⟨c,l,u⟩:Patch) r (a x)
         ((C c).initial (F c).Ω ((F c).G 0) ((F c).G 1) ((F c).G 2) x) (J x c)) ∧
       Correction.Compatible l u (J x) := by
-  have hR (c : Bool) := IncomingCut.realize (hC c) (h.geo c) hr hs ha ha₀
+  have hR (c : Bool) := IncomingCut.realize (P:=⟨c,l,u⟩) (s:=s) (r:=r)
+    (C:=C c) (Ω:=(F c).Ω) (L:=(F c).G 0) (M:=(F c).G 1) (N:=(F c).G 2)
+    (hC c) (h.geo c) hr hs ha ha₀
   refine ⟨fun c=>(hR c).1,?_⟩
   filter_upwards [(hR false).2,(hR true).2,h.stereo,h.turn,hCut,
     ha.continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds ha₀)] with x h0 h1 hst ht hc ha'

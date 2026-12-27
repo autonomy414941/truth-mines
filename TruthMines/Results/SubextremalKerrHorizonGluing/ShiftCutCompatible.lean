@@ -74,7 +74,7 @@ theorem zeroShift_compatible {B C : Bool→Data X} {F : Bool→OpticalFields X}
   · intro z hz hz0 ht
     obtain ⟨e0,e1⟩:=h.stereo z hz.2 hz.1.2
     simp [sameIncoming,stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,stereoPullSym22,
-      stereoPullSym23,stereoPullSym33,incomingJet,incomingRaw,normalH33,initial,zeroShift,angle_stereo,e0,e1,
+      stereoPullSym23,stereoPullSym33,incomingJet,incomingRaw,normalH33,initial,zeroShift,Correction.angle_stereo,e0,e1,
       tracePair,squarePair]
 
 end IncomingCut

@@ -94,11 +94,14 @@ lemma paste_lapse (F G : OpticalFields X) (a δ : ℝ) (x : X) (p : Pt2) (t : �
 theorem Pair.paste {F G : Bool→OpticalFields X} {l u l' u' a δ : ℝ} {s : ℕ}
     (hF : Pair F l u s) (hG : Pair G l' u' s) (hδ : 0<δ)
     (hl : l<a-2*δ) (hu : a+4*δ<u) (hl' : l'<a-2*δ) (hu' : a+4*δ<u')
-    (he : ∀ᶠ x in 𝓝 0,∀ c z∈cylH4 l' u,z 1<u'→z 1>l→
+    (he : ∀ᶠ x in 𝓝 0,∀ c,∀ z∈cylH4 l' u,z 1<u'→z 1>l→
       (F c).Ω x z=(G c).Ω x z ∧ (F c).triple x z=(G c).triple x z) :
     Pair (fun c=>(F c).paste (G c) a δ) l u' s := by
   have hgeo (c : Bool) : ((F c).paste (G c) a δ).Piece (⟨c,l,u'⟩:Patch) s := by
-    apply OpticalPiece.paste (hF.geo c) (hG.geo c) hδ rfl rfl rfl rfl hl hu hl' hu'
+    change OpticalPiece (⟨c,l,u'⟩:Patch) s (pastedField a δ (F c).Ω (G c).Ω)
+      (pastedField a δ ((F c).G 0) ((G c).G 0)) (pastedField a δ ((F c).G 1) ((G c).G 1))
+      (pastedField a δ ((F c).G 2) ((G c).G 2))
+    apply OpticalPiece.paste (T:=⟨c,l,u'⟩) (hF.geo c) (hG.geo c) hδ rfl rfl rfl rfl hl hu hl' hu'
     filter_upwards [he] with x hx z hz h0 h1
     obtain ⟨hΩ,hG'⟩:=hx c z hz h0 h1
     exact ⟨hΩ,congrFun hG' 0,congrFun hG' 1,congrFun hG' 2⟩
@@ -185,7 +188,8 @@ theorem tail_pair {s : ℕ} {pack : WindowPack ℝ s 2} {b κ ε : ℝ} {R S : B
     funext i
     have hs' := sacAngular_turn pack b hev c ε i (rayPt p t)
     rw [rayPt_turn] at hs'
-    simp only [triple,hF,projH4_eq_self (show rayPt p t 0=0 by simp [rayPt]),
+    change (F c).G i x (rayPt p t)=(F c).G i x (rayPt (halfTurn2 p) t)
+    simp only [hF,projH4_eq_self (show rayPt p t 0=0 by simp [rayPt]),
       projH4_eq_self (show rayPt (halfTurn2 p) t 0=0 by simp [rayPt]),tailMetric,he,hs']
 
 end OpticalFields
