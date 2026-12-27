@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Analytic
+public import TruthMines.Core.Analysis.ModifiedBessel
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -256,6 +257,18 @@ theorem hasSum_modifiedBesselI_taylor (t : ℝ) (n : ℕ) :
       (t/2)^(n+2*r)/((r.factorial:ℝ)*((n+r).factorial:ℝ)) := funext he
   rw [heF] at hh hs
   exact ⟨hh,hs⟩
+
+/-- The real-order power series agrees with the established angular
+convention at every natural order and every real argument. -/
+theorem modifiedBesselIReal_nat (n : ℕ) (t : ℝ) :
+    TruthMines.Core.Analysis.ModifiedBessel.modifiedBesselIReal n t = modifiedBesselI n t := by
+  rw [TruthMines.Core.Analysis.ModifiedBessel.modifiedBesselIReal, Real.rpow_natCast,
+    ← tsum_mul_left, ← (hasSum_modifiedBesselI_taylor t n).1.tsum_eq]
+  apply tsum_congr
+  intro k
+  rw [← Nat.cast_add, Real.Gamma_nat_eq_factorial, pow_add, pow_mul,
+    show t^2/4 = (t/2)^2 by ring]
+  ring
 
 /-- The standard angular-integral modified Bessel coefficients form
 an absolutely summable sequence over all integer Laurent modes. -/

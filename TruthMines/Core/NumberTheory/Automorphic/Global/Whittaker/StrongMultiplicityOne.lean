@@ -27,7 +27,8 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "G" => AdelicGL (n+1) K
 variable (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
 
-private abbrev IsMinimalCuspidal (χ : Multiplicative ℝ→*Circle)
+/-- Minimality of an actual closed cuspidal constituent under the adelic action. -/
+abbrev IsMinimalCuspidal (χ : Multiplicative ℝ→*Circle)
     (S : ClosedSubmodule ℂ (cuspHilbert μ)) : Prop :=
   ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
     IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R→R≤S→R≠⊥→R=S
@@ -74,7 +75,8 @@ theorem boundedConstituent_petersson_ne_zero (f : B)
   rw [he,map_zero] at hf
   exact zero_ne_one hf
 
-private theorem unique_cuspConstituent_parameter
+/-- The unramified Satake parameter of an actual irreducible constituent is unique. -/
+theorem unique_cuspConstituent_parameter
     (hmin : IsMinimalCuspidal μ χ S)
     (v : FinPlace K) (a b : SatakeParameter (n+1))
     (ha : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v a) (hb : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v b) : a=b := by
