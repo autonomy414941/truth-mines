@@ -747,24 +747,26 @@ private theorem c0Torsion_signLift (s t : ZMod 2) (M : SUN 2) :
     rw [hJ, su2Gen_conjTranspose]
   have h0 : signLift 0 = 1 := by simp [signLift]
   have h1 : signLift 1 = J := by norm_num [signLift, J]
+  have rightFlip (A : SUN 2) : c0Torsion (A * J⁻¹) = -c0Torsion A := by
+    rw [c0Torsion_coord, c0Torsion_coord]
+    change ((A.1 * (J⁻¹).1) 0 0).re ^ 2 + ((A.1 * (J⁻¹).1) 0 0).im ^ 2 -
+      (((A.1 * (J⁻¹).1) 0 1).re ^ 2 + ((A.1 * (J⁻¹).1) 0 1).im ^ 2) = _
+    rw [hJi]
+    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two]
+  have leftFlip (A : SUN 2) : c0Torsion (J * A) = -c0Torsion A := by
+    rw [c0Torsion_coord, c0Torsion_coord]
+    change ((J.1 * A.1) 0 0).re ^ 2 + ((J.1 * A.1) 0 0).im ^ 2 -
+      (((J.1 * A.1) 0 1).re ^ 2 + ((J.1 * A.1) 0 1).im ^ 2) = _
+    rw [hJ]
+    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, su2_entry_one_one A, su2_entry_one_zero A,
+      Complex.conj_re, Complex.conj_im]
   rcases casesSign s with rfl | rfl <;> rcases casesSign t with rfl | rfl
   · simp [h0]
-  · rw [h0, h1, one_mul, if_neg (by decide : (0 : ZMod 2) ≠ 1)]
-    rw [c0Torsion_coord, c0Torsion_coord]
-    simp only [Subgroup.coe_mul, hJi]
-    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im]
-    ring
-  · rw [h1, h0, inv_one, mul_one, if_neg (by decide : (1 : ZMod 2) ≠ 0)]
-    rw [c0Torsion_coord, c0Torsion_coord]
-    simp only [Subgroup.coe_mul, hJ]
-    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, su2_entry_one_one M, su2_entry_one_zero M,
-      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
-    ring
-  · rw [h1, if_pos rfl, c0Torsion_coord, c0Torsion_coord]
-    simp only [Subgroup.coe_mul, hJ, hJi]
-    simp [su2Gen, Matrix.mul_apply, Fin.sum_univ_two, su2_entry_one_one M, su2_entry_one_zero M,
-      Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
-    ring
+  · rw [h0, h1, one_mul, ite_eq_right (by decide : (0 : ZMod 2) ≠ 1)]
+    exact rightFlip M
+  · rw [h1, h0, inv_one, mul_one, ite_eq_right (by decide : (1 : ZMod 2) ≠ 0)]
+    exact leftFlip M
+  · rw [h1, ite_eq_left rfl, rightFlip, leftFlip, neg_neg]
 
 private theorem orient_c0Torsion (V : LinkField (SUN 2)) (s : SiteZ4 → ZMod 2)
     (hs : ∀ e : LinkZ4,
