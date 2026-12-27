@@ -12405,8 +12405,267 @@ def run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit() -> Dic
     }
 
 
+def run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit() -> Dict[str, object]:
+    """Foil 37 (RT-117..120): 2-inverse martingale vs 1-inverse response in Theorems 16.1/17.3 + sharp S^3
+    rearrangement arc-W1 factor K_arc(t), exact ln(sinh u) recalibration of Theorem 16.2 (4,4,2,2) thresholds
+    (37.20->41.64 Step B, 65.68->73.50 Step A), pure-gauge V!=I fixed-origin counterexample + transverse-gauge
+    invariance + curved shear action on Pair-Step, and exhaustive 7^6=117,649 Z^4 star-tree check."""
+    from collections import Counter
+
+    def comb_49():
+        ids = [(z, i) for z in range(16) for i in range(4) if z >= (1 << i)]
+        faces, pins = [], []
+        for z in range(16):
+            for i in range(4):
+                for j in range(i):
+                    p = ((z, i), (z ^ (1 << i), j), (z ^ (1 << j), i), (z, j))
+                    faces.append((1.0, [ids.index(v) for v in p if v in ids]))
+        for i in range(4):
+            paths = []
+            for z in range(16):
+                p = [(z, i), (z ^ (1 << i), i)]
+                q = [(ids.index(v), int(k == 1 and (z >> i) & 1)) for k, v in enumerate(p) if v in ids]
+                paths.append((1, q))
+            pins.append(paths)
+        return 49, faces, pins, 1.0 / 64.0, 1.0 / 8.0
+
+    def pair_5(c):
+        faces = [(1.0 / c, [j, j + 1, j, j + 1]) for j in [0, 2]]
+        pins = []
+        for j in [0, 1]:
+            o = [[(j + 2, k)] for k in range(1, 4)]
+            l = [(j + 2, 0), (4, 0), (4, 1)]
+            pins.append([(8, [(j, 0)])] + [(2, p) for p in o + [l]])
+            faces += [(1.0, [j] + [i for i, s in p]) for p in o + [l]]
+        return 5, faces, pins, 0.25, 0.50
+
+    def eval_w1(kdata, a_ir, b_in):
+        n, faces, pins, z_m, h_m = kdata
+        W = np.zeros((n, n)); P = np.zeros((n, n)); R = np.zeros((n, n))
+        for w, A in faces:
+            for j, u in enumerate(A):
+                for l, v in enumerate(A):
+                    if j != l:
+                        W[u, v] += w
+        pin_s = []
+        for Z in pins:
+            ctr = Counter()
+            for w, p in Z:
+                for x in p:
+                    ctr[x] += w / 16.0
+                    for y in p:
+                        if y != x:
+                            P[x[0], y[0]] += w / 16.0
+            sv = np.zeros(n); ssq = 0.0
+            for x, val in ctr.items():
+                sv[x[0]] += val; ssq += val * val
+                for y, val2 in ctr.items():
+                    if x != y:
+                        R[x[0], y[0]] += val * val2
+            pin_s.append((sv, ssq))
+        s_tot = sum(ps[0] for ps in pin_s)
+        t = a_ir * b_in
+        q = t * t * z_m / 8.0
+        D = 0.25 + q / (2.0 * (1.0 - q) ** 2)
+        C = D * b_in * W + (D * (t + t * t / 4.0) + t * t * h_m / 4.0) * P + (D * t * t / 4.0 + (t ** 4) * h_m / 32.0) * R
+        inv1 = np.linalg.inv(np.eye(n) - C.T)
+        inv2 = np.linalg.inv(np.eye(n) - C) @ inv1
+        off1 = max(D * (t ** 2) * (float(sv @ inv1 @ s_tot) - ssq) for sv, ssq in pin_s)
+        off2 = max((t ** 2) * (float(sv @ inv2 @ s_tot) - ssq) for sv, ssq in pin_s)
+        return off1, off2
+
+    def k_arc_s3(t_val):
+        th = np.linspace(0.0, math.pi, 2001)
+        hw = np.sin(th) ** 2
+        dev2 = (th - 0.5 * math.pi) ** 2
+        hi = math.exp(2.0 * t_val)
+        c_sq = 0.33
+        for _ in range(25):
+            w = np.where(dev2 > c_sq, hi, 1.0) * hw
+            c_sq = float(np.sum(w * dev2) / np.sum(w))
+        return c_sq
+
+    pA_1, pA_2 = eval_w1(pair_5(1), 8.0, 0.14725)
+    pB_1, pB_2 = eval_w1(pair_5(2), 8.0, 0.15347)
+    c1_1, c1_2 = eval_w1(comb_49(), 1.0, 0.26164)
+    c8_1, _    = eval_w1(comb_49(), 8.0, 0.18000)
+    ka_pA, ka_pB = k_arc_s3(8.0 * 0.14725), k_arc_s3(8.0 * 0.15347)
+    ka_c1, ka_c8 = k_arc_s3(0.26164), k_arc_s3(8.0 * 0.18000)
+    hs_pA = (1.0 / 3.0) * math.exp(2.0 * 8.0 * 0.14725) * pA_1
+
+    # RT-118: Theorem 16.2 exact ln(sinh u) recalibration
+    def solve_kp(vars_7, gam, mu_c, bug):
+        mult_7 = [1.0, 1.0, 2.0, 8.0, 1.0, 2.0, 2.0]
+        R2_7 = [gam * v * (1.0 + 0.07 * math.log(m)) for v, m in zip(vars_7, mult_7)]
+        tgt = (1.0 / 80.0) * math.exp(-1.46)
+        lo, hi = 10.0, 160.0
+        for _ in range(42):
+            mb = 0.5 * (lo + hi)
+            mu_e = mu_c + 2.0 / (48.0 * mb)
+            s17 = 0.0
+            for m, r2, v3 in zip(mult_7, R2_7, vars_7):
+                y = 3.0 * mb * mu_e * r2 / v3
+                if y <= 1.0001:
+                    p = 1.0
+                else:
+                    x0, x1 = 1e-4, 80.0
+                    for _ in range(38):
+                        xm = 0.5 * (x0 + x1)
+                        cth = 1.0 / math.tanh(xm) if xm < 25.0 else 1.0
+                        if xm / (cth - 1.0 / xm) < y:
+                            x0 = xm
+                        else:
+                            x1 = xm
+                    xm = 0.5 * (x0 + x1)
+                    lns = ((xm + math.log(2.0)) if bug else (xm - math.log(2.0))) if xm > 20.0 else math.log(math.sinh(xm))
+                    p = math.exp(math.log(xm) - lns + (xm * xm) / (2.0 * y))
+                s17 += m * p
+            if s17 < tgt:
+                hi = mb
+            else:
+                lo = mb
+        return round(0.5 * (lo + hi), 2)
+
+    vars_A = [1.1327, 1.3292, 1.3919, 1.0085, 0.6438, 0.4226, 0.6063]
+    vars_B = [1.4516, 1.7811, 1.3321, 1.0082, 0.4380, 0.4569, 0.6400]
+    b_B56_pair = [solve_kp(vars_B, 0.56, 0.3357, True), solve_kp(vars_B, 0.56, 0.3357, False)]
+    b_A22_pair = [solve_kp(vars_A, 0.22, 0.4850, True), solve_kp(vars_A, 0.22, 0.4850, False)]
+
+    # RT-119: Pure-gauge longitudinal wave V_2(x2)=exp(+-1.20 e_1) vs curved shear V_2(x3)=exp(+-0.35 e_1) on (2,2,4,4)
+    dims = (2, 2, 4, 4)
+    coords = np.indices(dims).reshape(4, -1).T
+    imap = np.arange(len(coords)).reshape(dims)
+    evs = np.where((coords[:, 0] + coords[:, 1]) % 2 == 0)[0]
+    ods = np.where((coords[:, 0] + coords[:, 1]) % 2 == 1)[0]
+    Ne = len(evs)
+    sh_p = [imap[(coords[:,0]+(m==0))%2, (coords[:,1]+(m==1))%2, (coords[:,2]+(m==2))%4, (coords[:,3]+(m==3))%4] for m in range(4)]
+    sh_m = [imap[(coords[:,0]-(m==0))%2, (coords[:,1]-(m==1))%2, (coords[:,2]-(m==2))%4, (coords[:,3]-(m==3))%4] for m in range(4)]
+
+    def qe_loc(v):
+        n = np.linalg.norm(v, axis=-1, keepdims=True)
+        ns = np.where(n > 1e-14, n, 1.0)
+        s = np.where(n > 1e-14, np.sin(ns) / ns, 1.0 - n * n / 6.0)
+        return np.concatenate([np.cos(n), v * s], axis=-1)
+
+    def eval_pair_v(psi_5_Ne_3, vp2, vp3):
+        ql = qe_loc(psi_5_Ne_3)
+        U = np.zeros((len(coords), 4, 4)); U[..., 0] = 1.0
+        U[evs, 1] = ql[0]; U[evs, 2] = ql[1]; U[evs, 3] = ql[2]
+        U[ods, 2] = ql[3]; U[ods, 3] = ql[4]
+        E = 0.0
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                p1 = qmul(U[:, mu], U[sh_p[mu], nu]); p2 = qmul(U[:, nu], U[sh_p[nu], mu])
+                E += float(np.sum(1.0 - np.sum(p1 * p2, axis=-1)))
+        for j, vp in [(2, vp2), (3, vp3)]:
+            Uj = U[evs, j]; cs = np.zeros_like(Uj)
+            for m in (0, 1):
+                op = sh_p[m][evs]; xpj = sh_p[j][evs]
+                cs += qmul(qmul(U[evs, m], U[op, j]), qconj(U[xpj, m]))
+                om = sh_m[m][evs]; ompj = sh_p[j][om]
+                cs += qmul(qmul(qconj(U[om, m]), U[om, j]), U[ompj, m])
+            Mj = 0.5 * Uj + 0.125 * cs
+            E += 8.0 * float(np.sum(np.linalg.norm(Mj, axis=-1) - np.sum(vp * Mj, axis=-1)))
+        return E
+
+    ce = coords[evs]
+    sgn_x2 = (-1.0) ** (ce[:, 2] % 2)
+    sgn_x3 = (-1.0) ** (ce[:, 3] % 2)
+    vp2_pg = qe_loc(np.stack([1.20 * sgn_x2, np.zeros(Ne), np.zeros(Ne)], axis=-1))
+    vp0 = qe_loc(np.zeros((Ne, 3)))
+    p_pg = np.zeros((5, Ne, 3)); p_pg[1, :, 0] = 1.20 * sgn_x2; p_pg[3, :, 0] = 1.20 * sgn_x2
+    e_pg_vac = eval_pair_v(p_pg, vp2_pg, vp0)
+    e_pg_id  = eval_pair_v(np.zeros((5, Ne, 3)), vp2_pg, vp0)
+    vp2_sh = qe_loc(np.stack([0.35 * sgn_x3, np.zeros(Ne), np.zeros(Ne)], axis=-1))
+    e_sh_min = min(
+        eval_pair_v(np.array([np.zeros((Ne,3)), np.stack([a*sgn_x3,np.zeros(Ne),np.zeros(Ne)],-1), np.zeros((Ne,3)),
+                              np.stack([a*sgn_x3,np.zeros(Ne),np.zeros(Ne)],-1), np.zeros((Ne,3))]), vp2_sh, vp0)
+        for a in np.linspace(0.0, 0.35, 36)
+    )
+
+    # RT-120: Exhaustive 7^6 = 117,649 Z^4 neighborhood-edge bound & Lagrange-inversion star-tree ratio 0.49408
+    def c_faces(c):
+        perp, base = c
+        out = []
+        for a in range(4):
+            if a == perp:
+                continue
+            rem = tuple(i for i in range(4) if i != perp and i != a)
+            for eps in (0, 1):
+                b2 = list(base); b2[a] += eps
+                out.append((rem, tuple(b2)))
+        return out
+
+    def f_cubes(f):
+        rem, b2 = f
+        n0, n1 = [i for i in range(4) if i not in rem]
+        return [(perp, tuple(b2[i] + (sh if i == sp else 0) for i in range(4)))
+                for perp, sp in [(n0, n1), (n1, n0)] for sh in (0, -1)]
+
+    v0 = (3, (0, 0, 0, 0))
+    fv0 = c_faces(v0)
+    all18 = [c for f in fv0 for c in f_cubes(f) if c != v0]
+    fsets = [set(c_faces(c)) for c in all18]
+    adj18 = [[1 if ((i // 3) != (j // 3) and (fsets[i] & fsets[j])) else 0 for j in range(18)] for i in range(18)]
+    chs = [[], [0], [1], [2], [0, 1], [0, 2], [1, 2]]
+    emax = [0] * 13
+    for tup in itertools.product(range(7), repeat=6):
+        sel = [3 * fi + loc for fi, ci in enumerate(tup) for loc in chs[ci]]
+        k = len(sel)
+        ed = sum(adj18[sel[a]][sel[b]] for a in range(k) for b in range(a + 1, k))
+        if ed > emax[k]:
+            emax[k] = ed
+
+    def pmul(a, b, deg):
+        out = [0.0] * (deg + 1)
+        for i, ai in enumerate(a):
+            if ai == 0.0:
+                continue
+            for j in range(min(len(b), deg + 1 - i)):
+                out[i + j] += ai * b[j]
+        return out
+
+    def u_ratio_80(lam_inv):
+        deg = 78
+        res_vals = []
+        for lv in (1.0, lam_inv):
+            phi = [1.0, 3.0, 3.0 * lv, 1.0 * lv]
+            dphi = [3.0, 6.0 * lv, 3.0 * lv]
+            cur = [1.0] + [0.0] * deg
+            base = phi[:]
+            e = 400
+            while e > 0:
+                if e & 1:
+                    cur = pmul(cur, base, deg)
+                e >>= 1
+                if e:
+                    base = pmul(base, base, deg)
+            res_vals.append(pmul(dphi, cur, deg)[deg])
+        return round(res_vals[1] / res_vals[0], 5)
+
+    u80_rat = u_ratio_80(468.0 / 545.0)
+
+    return {
+        "rt117_coarse_w1_1inv_vs_2inv_and_s3_arc": {
+            "pairA_1inv_2inv_hs_sharparc": [round(pA_1, 6), round(pA_2, 3), round(hs_pA, 4), round(ka_pA * pA_1, 5)],
+            "pairB_1inv_2inv_sharparc": [round(pB_1, 6), round(pB_2, 3), round(ka_pB * pB_1, 5)],
+            "comb_a1_0p26164_1inv_2inv_arc": [round(c1_1, 5), round(c1_2, 2), round(ka_c1 * c1_1, 5)],
+            "comb_a8_0p180_1inv_sharparc": [round(c8_1, 5), round(ka_c8 * c8_1, 5)],
+        },
+        "rt118_thm16_2_lnsinh_recalibration": {
+            "stepB_gam056_old_vs_exact": b_B56_pair,
+            "stepA_gam022_old_vs_exact": b_A22_pair,
+        },
+        "rt119_nonflat_v_pure_gauge_vs_shear": {
+            "pure_gauge_E_vac_vs_E_id": [round(e_pg_vac, 12), round(e_pg_id, 2)],
+            "curved_shear_min_action": round(e_sh_min, 4),
+        },
+        "rt120_z4_emax12_and_u80_ratio": [emax, u80_rat],
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 36 red-team foil engines (RT-1 through RT-116) and verifies every invariant assertion."""
+    """Executes all 37 red-team foil engines (RT-1 through RT-120) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -12459,6 +12718,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil34 = run_foil34_thm13_logdet_bessel_den_and_fat_ursell4_audit()
     foil35 = run_foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit()
     foil36 = run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit()
+    foil37 = run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -13172,8 +13432,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][0] < 0.601 and f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][1] < 0.10
     assert f36_116[0] > 1.04e-3 and f36_116[1] > 1.874e7
 
+    # Foil 37: 2-inv vs 1-inv coarse W1 + sharp S^3 rearrangement K_arc(t) (RT-117), Thm 16.2 ln(sinh u) recalibration
+    # (RT-118), pure-gauge V!=I fixed-origin foil + transverse-gauge invariance (RT-119), and 7^6 Z^4 star-trees (RT-120):
+    f37_117 = foil37["rt117_coarse_w1_1inv_vs_2inv_and_s3_arc"]
+    f37_118 = foil37["rt118_thm16_2_lnsinh_recalibration"]
+    f37_119 = foil37["rt119_nonflat_v_pure_gauge_vs_shear"]
+    f37_120 = foil37["rt120_z4_emax12_and_u80_ratio"]
+    assert abs(f37_117["pairA_1inv_2inv_hs_sharparc"][0] - 0.999835) < 2e-5 and f37_117["pairA_1inv_2inv_hs_sharparc"][1] > 20.0
+    assert f37_117["pairA_1inv_2inv_hs_sharparc"][2] > 3.5 and f37_117["pairA_1inv_2inv_hs_sharparc"][3] < 0.78
+    assert f37_117["comb_a1_0p26164_1inv_2inv_arc"][2] < 0.16 and f37_117["comb_a8_0p180_1inv_sharparc"][1] < 0.37
+    assert f37_118["stepB_gam056_old_vs_exact"] == [37.2, 41.64] and f37_118["stepA_gam022_old_vs_exact"] == [65.68, 73.5]
+    assert f37_119["pure_gauge_E_vac_vs_E_id"][0] < 1e-10 and f37_119["pure_gauge_E_vac_vs_E_id"][1] > 150.0
+    assert f37_119["curved_shear_min_action"] > 7.5
+    assert f37_120[0] == [0, 0, 1, 3, 5, 8, 12, 12, 13, 15, 17, 20, 24] and abs(f37_120[1] - 0.49408) < 2e-5
+
     return {
-        "status": "ALL_36_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_37_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -13211,6 +13485,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil34_thm13_logdet_bessel_den_and_fat_ursell4_audit": foil34,
         "foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit": foil35,
         "foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit": foil36,
+        "foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit": foil37,
     }
 
 
