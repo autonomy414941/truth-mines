@@ -10,8 +10,7 @@ Gattringer–Lang, *Quantum Chromodynamics on the Lattice*, LNP 788 (2010),
   and single-link substitution for the actual plaquette holonomy at every
   rank. The canonical source-face set and its cardinality bound ensure
   that at most six staples meet each link. The existing half-trace and
-  SU(2) conjugation relation are reused. The polar factorization of
-  arbitrary quaternionic matrices also covers real signed combinations. Two-complex-coordinate quaternion
+  SU(2) conjugation relation are reused. Two-complex-coordinate quaternion
   calculation helpers remain private.
 * [SingleLink](SingleLink.lean): Bazavov–Berg Eq. (3) is the general-rank probability
   measure equality `singleton_blockHeatBathMeasure_eq_staple`.
@@ -65,67 +64,43 @@ The existing block heat-bath API (#1798) and Wilson measure are unchanged.
 No infinite-volume or continuum mass-gap conclusion is drawn.
 
 
-## Exact vMF covariance and its quantitative lower bounds
+## General von Mises–Fisher mean and covariance
 
-The canonical exponential-family covariance identity is
-[Wainwright–Jordan, *Graphical Models, Exponential Families, and Variational
-Inference*, Proposition 3.1(a), Eqs. (3.41a–b), pp. 62–63](https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf).
-For the directional-statistics distribution and its moments, see
-[Mardia–Jupp, *Directional Statistics*, §§9.3, 9.6](https://doi.org/10.1002/9780470316979)
-(the chapter and sections are also cited by
-[Kitagawa–Rowley, Proposition 2.1, Eqs. (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6)).
-The explicit vMF Fisher information appears in
-[Hornik and Grün, J. Stat. Planning and Inference **143** (2013),
-§2.2–2.3, p. 996](https://doi.org/10.1016/j.jspi.2012.11.003).
+The canonical probability law in every ambient dimension p ≥ 2 uses
+the normalized Euclidean surface measure on S^(p−1), tilted by exp(t⟨V,x⟩)
+for ‖V‖=1. See Mardia–Jupp, *Directional Statistics*, §§9.3, 9.6,
+as well as [Kitagawa–Rowley, Proposition 2.1, Eqs. (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6).
+The exponential-family differentiation is the classical theorem in
+[Wainwright–Jordan, Proposition 3.1](https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf).
+The real-order modified Bessel function uses the power series
+[DLMF 10.25.2](https://dlmf.nist.gov/10.25.E2).
 
-The present model is the complete classical compact group SU(2), with
-all four quaternionic real directions, rather than an arbitrarily
-truncated parameter space. For the SU(2) realization, R(t)=I₂(t)/I₁(t)
-is the mean resultant length (fundamental spin-1/2 coefficient, index
-m=1), f_A(g)=Re Tr(g A)/2 is the real quaternionic linear functional,
-a=f_A(V) at the mode V for t>0, and its squared norm is Re det A.
+* `TruthMines.Core.Probability.VonMisesFisher` constructs the actual
+  normalized surface probability via Mathlib's `Measure.toSphere`,
+  proves its invariance under all orthogonal changes of coordinates,
+  and proves the radial partition, mean, and full bilinear covariance
+  formulas by the native log-moment-generating function.
+  The exact covariance trace implies the dimension-dependent Riccati
+  and partition ODEs, and hence a recurrence for every axial moment.
+* `TruthMines.Core.Probability.VonMisesFisherBessel` uses the standard
+  real-order Bessel power series, the exact even moments, and absolute
+  convergence under the sphere integral. For ν=p/2−1, t>0,
+  R=I_(ν+1)(t)/I_ν(t), the integral relative to uniform sphere
+  probability is Γ(p/2)(2/t)^ν I_ν(t). Relative to the ordinary sphere
+  surface measure it is (2π)^(p/2) I_ν(t) / t^ν.
+  The canonical bilinear covariance is
+  (R/t)⟨A,B⟩ + (1−pR/t−R²)⟨V,A⟩⟨V,B⟩.
+  At zero concentration the mean is zero and the covariance is ⟨A,B⟩/p.
+* [Covariance](Covariance.lean) applies the general theorem to the
+  exact SU(2) singleton heat-bath law. The actual quaternion coordinate
+  pushforward of normalized Haar is the uniform sphere measure in
+  dimension four; its tilt agrees as an equality of probability
+  measures. The matrix observable Re Tr(gA)/2 is the actual Euclidean
+  linear statistic, with squared parameter norm Re det A for a
+  quaternionic matrix. The two required integer-order Bessel values
+  agree with the previously established angular integral convention.
+  No separate nonsharp signed-staple lower bounds or flanked-trace
+  estimates are included here.
 
-* [Covariance](Covariance.lean): `su2VmfMeasure` is the native
-  exponential tilt of normalized Haar measure;
-  `su2_singleton_blockHeatBathMeasure_eq_tilted` identifies it with
-  the actual Wilson single-link probability. V is the tilt direction;
-  it is the mode for positive concentration, its antipode is the mode
-  for negative parameter, and zero concentration is uniform. The covariance theorem
-  `su2_vmf_mean_variance` proves E[f_A]=R(t)a and
-  Var(f_A)=R'(t)a²+(R(t)/t)(Re det A−a²) at positive t, via the exact
-  perturbed matrix determinant and Mathlib's cumulant-generating
-  function and tilted-measure variance theorems.
-  `su2_vmf_covariance` gives the full bilinear polarization, and
-  `su2_vmf_covariance_zero` gives the isotropic zero-concentration
-  bilinear form (quaternion inner product divided by four). There is no replacement probability space
-  or new generic differentiation framework.
-* [VarianceBounds](VarianceBounds.lean): the affine axial Stein
-  identity is obtained by the existing Bessel angular recurrences at
-  n=1, transported through the actual Haar conjugacy-angle law.
-  This gives the moment estimate
-  3/(4+t) ≤ E[1−u²] ≤ (3+2t) Var(u) at all t≥0,
-  and E[1−u²]/3=R(t)/t for t>0. The axial eigenvalue has the
-  closed Riccati form R'(t)=1−3R(t)/t−R(t)² in
-  `deriv_wilsonNormalizedCoeff_fundamental_riccati`;
-  `su2_vmf_variance_closed` states the exact covariance using only
-  the Bessel ratio and t.
-* [StapleCovariance](StapleCovariance.lean): in the genuine four
-  real quaternion coordinates, the lower bound
-  3/((4+t)(3+2t))·Re det A holds for Var(f_A) for every t≥0,
-  including arbitrary signed real staple sums. The stronger
-  direction-resolved basic estimate preserves the transverse coefficient
-  1/(4+t), with the axial coefficient 3/((4+t)(3+2t)); no novelty
-  or sharpness is claimed for these elementary consequences.
-  `su2_vmf_flanked_coord_trace_variance` gives the exact sum of
-  the four variances after arbitrary SU(2) flanking and inversion:
-  1−R(t)², at least 3(4+2t)/((4+t)(3+2t)).
-  The coordinate tests multiply the three existing PauliOperators
-  matrices by i, and their square-norm identity is proved for the
-  concrete quaternion matrices, not assumed. In these four orthonormal
-  coordinates, `su2_vmf_coordinate_covariance` states the entire
-  closed textbook covariance matrix (R/t) I₄ +
-  (1−4R/t−R²) q(V) q(V)ᵀ for t>0, and
-  `su2_vmf_coordinate_covariance_zero` gives I₄/4 at t=0.
-
-All of these statements concern finite-link probability laws, not a
-continuum mass gap.
+All statements concern probability laws and their exact moments, not
+the existence of an infinite-volume or continuum mass gap.

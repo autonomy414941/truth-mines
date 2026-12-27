@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Probability.VonMisesFisher
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import TruthMines.Core.Geometry.QuaternionRotation
@@ -407,6 +408,95 @@ private theorem sunHaar_two_eq_map_ball4 :
     sunHaar 2 = (1 : ℝ≥0∞) • sunHaar 2 := (one_smul _ _).symm
     _ = (Measure.haarScalarFactor μ4 (sunHaar 2) : ℝ≥0∞) • sunHaar 2 := by rw [hC1]
     _ = μ4 := hsmul.symm
+
+
+/-- Quaternion coordinates on the actual unit three-sphere, in the
+matrix convention used by the radial SU(2) construction. -/
+noncomputable def su2SphereCoordinate (g : SUN 2) :
+    Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 :=
+  ⟨quatVecOfSU2 g, by simpa only [Metric.mem_sphere, dist_zero_right] using norm_quatVecOfSU2 g⟩
+
+theorem su2SphereCoordinate_apply (g : SUN 2) (i : Fin 4) :
+    (su2SphereCoordinate g).1 i =
+      (![(g.1 0 0).re, (g.1 0 1).im, (g.1 0 1).re, (g.1 0 0).im] : Fin 4 → ℝ) i := rfl
+
+theorem continuous_su2SphereCoordinate : Continuous su2SphereCoordinate := by
+  apply continuous_induced_rng.mpr
+  change Continuous (fun g : SUN 2 => quatVecOfSU2 g)
+  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
+  fin_cases i <;> simp only [quatOfMat, Matrix.cons_val_zero, Matrix.cons_val_one] <;> fun_prop
+
+private noncomputable def su2FromSphere
+    (q : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) : SUN 2 :=
+  su2RadialProj q.1
+
+private theorem measurable_su2FromSphere : Measurable su2FromSphere :=
+  measurable_su2RadialProj.comp measurable_subtype_coe
+
+private theorem su2SphereCoordinate_fromSphere
+    (q : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    su2SphereCoordinate (su2FromSphere q) = q := by
+  have hnorm : ‖(q : EuclideanSpace ℝ (Fin 4))‖ = 1 := by
+    simpa only [Metric.mem_sphere, dist_zero_right] using q.2
+  have hne : (q : EuclideanSpace ℝ (Fin 4)) ≠ 0 := by
+    intro h
+    simp [h] at hnorm
+  apply Subtype.ext
+  apply WithLp.ext
+  funext i
+  change quatOfMat (su2RadialProj q.1).1 i = q.1.ofLp i
+  simp only [su2RadialProj, hne, ↓reduceDIte, hnorm, inv_one, one_smul]
+  fin_cases i <;> simp [quatOfMat, quatMat]
+
+private theorem su2FromSphere_coordinate (g : SUN 2) :
+    su2FromSphere (su2SphereCoordinate g) = g := by
+  have hn := norm_quatVecOfSU2 g
+  have hg : quatVecOfSU2 g ≠ 0 := by intro h; simp [h] at hn
+  apply Subtype.ext
+  change (su2RadialProj (quatVecOfSU2 g)).1 = g.1
+  simp only [su2RadialProj, hg, ↓reduceDIte, hn, inv_one, one_smul]
+  exact quatMat_quatOfMat_su2 g
+
+/-- Native SU(2) Haar is the actual Euclidean uniform sphere probability in
+quaternion coordinates. The existing left-isometry and radial projection
+identities transport the full normalized measure, not just a trace marginal. -/
+theorem sunHaar_two_map_sphereCoordinate :
+    (sunHaar 2).map su2SphereCoordinate =
+      TruthMines.Core.Probability.VonMisesFisher.uniformSphere 4 := by
+  let ν := TruthMines.Core.Probability.VonMisesFisher.uniformSphere 4
+  let μ := ν.map su2FromSphere
+  have hμ_univ : μ Set.univ = 1 := by
+    rw [Measure.map_apply measurable_su2FromSphere MeasurableSet.univ, Set.preimage_univ]
+    exact measure_univ
+  have : IsProbabilityMeasure μ := ⟨hμ_univ⟩
+  have : Measure.IsMulLeftInvariant μ := by
+    refine ⟨fun g => ?_⟩
+    dsimp only [μ]
+    rw [Measure.map_map (measurable_const_mul g) measurable_su2FromSphere]
+    let U := su2LeftIsometry g
+    have hmap : ν.map (TruthMines.Core.Probability.VonMisesFisher.sphereMap 4 U) = ν :=
+      TruthMines.Core.Probability.VonMisesFisher.map_uniformSphere 4 U
+    conv_rhs => rw [← hmap]
+    have hmeas := (TruthMines.Core.Probability.VonMisesFisher.continuous_sphereMap 4 U).measurable
+    rw [Measure.map_map measurable_su2FromSphere hmeas]
+    congr 1
+    funext x
+    symm
+    exact su2RadialProj_su2LeftIsometry g (by
+      intro h
+      have hn := TruthMines.Core.Probability.VonMisesFisher.sphere_norm 4 x
+      simp [h] at hn)
+  have hsmul := Measure.isMulLeftInvariant_eq_smul μ (sunHaar 2)
+  have hC1 : (Measure.haarScalarFactor μ (sunHaar 2) : ℝ≥0∞) = 1 := by
+    have hu := congrArg (fun m : Measure (SUN 2) => m Set.univ) hsmul
+    simpa [hμ_univ, sunHaar_univ 2] using hu.symm
+  have he : μ = sunHaar 2 := by rw [hsmul, hC1, one_smul]
+  rw [← he, show μ = ν.map su2FromSphere by rfl,
+    Measure.map_map continuous_su2SphereCoordinate.measurable measurable_su2FromSphere,
+    show su2SphereCoordinate ∘ su2FromSphere = id by
+      funext x
+      exact su2SphereCoordinate_fromSphere x,
+    Measure.map_id]
 
 /-! ### Step 1B: `4D` Polar-Squaring Diffeomorphism and Unit-3-Ball Haar Measure Identity -/
 

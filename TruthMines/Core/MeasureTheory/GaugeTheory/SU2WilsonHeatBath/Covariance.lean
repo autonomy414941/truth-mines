@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Probability.VonMisesFisherBessel
 public import Mathlib.Probability.Moments.Tilted
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.RadialLaw
@@ -68,17 +69,6 @@ theorem continuous_su2StapleObservable (A : Matrix (Fin 2) (Fin 2) ℂ) :
   funext g
   simp [su2StapleObservable, halfTrace]
 
-/-- Under the quaternionic polar factorization, the staple observable is
-the scaled half trace. This reuses the established exact staple density. -/
-theorem su2StapleObservable_polar {A : Matrix (Fin 2) (Fin 2) ℂ} {r : ℝ}
-    (W : SUN 2) (hA : A = (r : ℂ) • W.1) (g : SUN 2) :
-    su2StapleObservable A g = r * halfTrace (g * W) := by
-  have h : A = (r : ℂ) • ((W⁻¹)⁻¹).1 := by simpa using hA
-  have he := stapleWeight_polar h 1 g
-  change Real.exp (1 * su2StapleObservable A g) =
-    Real.exp ((1 * r) * halfTrace (g * (W⁻¹)⁻¹)) at he
-  exact Real.exp_injective (by simpa using he)
-
 private theorem mem_exp_interior_of_continuous (μ : Measure (SUN 2))
     [IsFiniteMeasure μ] {f : SUN 2 → ℝ} (hf : Continuous f) (t : ℝ) :
     t ∈ interior (integrableExpSet f μ) := by
@@ -121,21 +111,6 @@ theorem deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff (t : ℝ) :
   change M / Z = (2 * Real.exp (-t) * M) / (2 * (Real.exp (-t) * Z))
   field_simp [hZ.ne', (Real.exp_pos (-t)).ne']
 
-theorem su2_vmf_axial_mean (t : ℝ) :
-    (∫ g : SUN 2, halfTrace g ∂(su2VmfMeasure t 1)) = wilsonNormalizedCoeff 1 t := by
-  have ht := mem_exp_interior_of_continuous (sunHaar 2) continuous_halfTrace t
-  rw [← deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff]
-  simpa [su2VmfMeasure] using integral_tilted_mul_self ht
-
-theorem su2_vmf_axial_variance (t : ℝ) :
-    Var[halfTrace; su2VmfMeasure t 1] = deriv (wilsonNormalizedCoeff 1) t := by
-  have ht := mem_exp_interior_of_continuous (sunHaar 2) continuous_halfTrace t
-  have h := variance_tilted_mul ht
-  have he : deriv (cgf halfTrace (sunHaar 2)) = wilsonNormalizedCoeff 1 :=
-    funext deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff
-  rw [iteratedDeriv_succ, iteratedDeriv_one, he] at h
-  simpa [su2VmfMeasure] using h
-
 private theorem stapleObservable_add_smul (A B : Matrix (Fin 2) (Fin 2) ℂ)
     (a b : ℝ) (g : SUN 2) :
     su2StapleObservable ((a : ℂ) • A + (b : ℂ) • B) g =
@@ -147,250 +122,6 @@ private theorem stapleObservable_add_smul (A B : Matrix (Fin 2) (Fin 2) ℂ)
     Complex.ofReal_im, zero_mul, sub_zero]
   ring
 
-/-- The signed linear-combination observable uses the actual matrix sum. -/
-theorem su2StapleObservable_sum {α : Type*} (S : Finset α) (c : α → ℝ)
-    (F : α → SUN 2) (g : SUN 2) :
-    su2StapleObservable (∑ k ∈ S, (c k : ℂ) • (F k).1) g =
-      ∑ k ∈ S, c k * halfTrace (g * F k) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [su2StapleObservable]
-  | @insert k S hk ih =>
-    rw [Finset.sum_insert hk, Finset.sum_insert hk]
-    have he := stapleObservable_add_smul (F k).1 (∑ j ∈ S, (c j : ℂ) • (F j).1)
-      (c k) 1 g
-    have h1 : su2StapleObservable (F k).1 g = halfTrace (g * F k) := rfl
-    simpa only [Complex.ofReal_one, one_smul, one_mul, h1, ih] using he
-
-private theorem perturbation_polar (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
-    (t e : ℝ) (V : SUN 2) :
-    ∃ W : SUN 2, ((t : ℂ) • (V⁻¹).1 + (e : ℂ) • A) =
-      (Real.sqrt (t ^ 2 + 2 * t * e * su2StapleObservable A V + e ^ 2 * A.det.re) : ℂ) •
-        (W⁻¹).1 := by
-  let B : Matrix (Fin 2) (Fin 2) ℂ := (t : ℂ) • (V⁻¹).1 + (e : ℂ) • A
-  obtain ⟨v11, v10⟩ := su2_entries_conj (V⁻¹)
-  have b11 : B 1 1 = star (B 0 0) := by
-    simp only [B, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, v11, h11,
-      Complex.star_def, map_add, map_mul, Complex.conj_ofReal]
-  have b10 : B 1 0 = -star (B 0 1) := by
-    simp only [B, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, v10, h10,
-      Complex.star_def, map_add, map_mul, Complex.conj_ofReal]
-    ring
-  obtain ⟨W, hW⟩ := su2_matrix_polar_of_entries B b11 b10
-  let r : ℝ := Real.sqrt (‖B 0 0‖ ^ 2 + ‖B 0 1‖ ^ 2)
-  have hW' : B = (r : ℂ) • ((W⁻¹)⁻¹).1 := by simpa [r] using hW
-  have hr := su2_staple_polar_det (Real.sqrt_nonneg _) hW'
-  have hV : V.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp V.2).2
-  have hdet : (V.1 * B).det = B.det := by rw [Matrix.det_mul, hV, one_mul]
-  have hVB : V.1 * B = (t : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-      (e : ℂ) • (V.1 * A) := by
-    rw [show B = (t : ℂ) • (V⁻¹).1 + (e : ℂ) • A by rfl,
-      Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul]
-    congr 2
-    change (V * V⁻¹).1 = (1 : SUN 2).1
-    rw [mul_inv_cancel]
-  have he : B.det.re = t ^ 2 + 2 * t * e * su2StapleObservable A V +
-      e ^ 2 * A.det.re := by
-    rw [← hdet, hVB]
-    let C : Matrix (Fin 2) (Fin 2) ℂ := V.1 * A
-    have hC : C.det = A.det := by rw [show C = V.1 * A by rfl, Matrix.det_mul, hV, one_mul]
-    have hp : ((t : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (e : ℂ) • C).det =
-        (t : ℂ) ^ 2 + (t : ℂ) * (e : ℂ) * C.trace + (e : ℂ) ^ 2 * C.det := by
-      rw [Matrix.det_fin_two, Matrix.det_fin_two, Matrix.trace_fin_two]
-      norm_num [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
-      ring
-    change ((t : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (e : ℂ) • C).det.re = _
-    rw [hp, hC]
-    simp only [Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, pow_two, zero_mul, mul_zero, sub_zero, add_zero,
-      su2StapleObservable, C]
-    ring
-  change r = _ at hr
-  rw [he] at hr
-  refine ⟨W⁻¹, ?_⟩
-  exact hW'.trans (by rw [hr])
-
-private theorem cgf_vmf_perturbation (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
-    (t e : ℝ) (V : SUN 2) :
-    cgf (su2StapleObservable A) (su2VmfMeasure t V) e =
-      cgf halfTrace (sunHaar 2)
-        (Real.sqrt (t ^ 2 + 2 * t * e * su2StapleObservable A V + e ^ 2 * A.det.re)) -
-      cgf halfTrace (sunHaar 2) t := by
-  let r := Real.sqrt (t ^ 2 + 2 * t * e * su2StapleObservable A V + e ^ 2 * A.det.re)
-  obtain ⟨W, hW⟩ := perturbation_polar A h11 h10 t e V
-  let B : Matrix (Fin 2) (Fin 2) ℂ := (t : ℂ) • (V⁻¹).1 + (e : ℂ) • A
-  have hB : B = (r : ℂ) • (W⁻¹).1 := hW
-  have hnum : (∫ g : SUN 2, Real.exp ((t * halfTrace (g * V⁻¹)) +
-      e * su2StapleObservable A g) ∂(sunHaar 2)) = stapleNormalizer r (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    have hweight : ∀ g : SUN 2, Real.exp (t * halfTrace (g * V⁻¹) +
-        e * su2StapleObservable A g) = stapleWeight 1 B g := by
-      intro g
-      unfold stapleWeight
-      change _ = Real.exp (1 * su2StapleObservable B g)
-      rw [one_mul, show B = (t : ℂ) • (V⁻¹).1 + (e : ℂ) • A by rfl,
-        stapleObservable_add_smul]
-      rfl
-    simp_rw [hweight, stapleWeight_polar hB, one_mul]
-    exact su2_vmf_normalizer r W
-  rw [cgf, cgf, cgf, mgf, mgf, mgf, su2VmfMeasure, integral_exp_tilted]
-  change Real.log ((∫ g : SUN 2, Real.exp (t * halfTrace (g * V⁻¹) +
-    e * su2StapleObservable A g) ∂(sunHaar 2)) /
-    (∫ g : SUN 2, Real.exp (t * halfTrace (g * V⁻¹)) ∂(sunHaar 2))) = _
-  rw [hnum, su2_vmf_normalizer, ← stapleNormalizer_su2_one, ← stapleNormalizer_su2_one,
-    Real.log_div (stapleNormalizer_pos _ _).ne' (stapleNormalizer_pos _ _).ne']
-
-
-private theorem hasDerivAt_radial {t a b e : ℝ}
-    (h : 0 < t ^ 2 + 2 * t * e * a + e ^ 2 * b) :
-    HasDerivAt (fun x : ℝ => Real.sqrt (t ^ 2 + 2 * t * x * a + x ^ 2 * b))
-      ((t * a + e * b) / Real.sqrt (t ^ 2 + 2 * t * e * a + e ^ 2 * b)) e := by
-  have hp : HasDerivAt (fun x : ℝ => t ^ 2 + 2 * t * x * a + x ^ 2 * b)
-      (2 * t * a + 2 * e * b) e := by
-    convert ((hasDerivAt_const e (t ^ 2)).add
-      (((hasDerivAt_id e).const_mul (2 * t)).mul_const a)).add
-      (((hasDerivAt_id e).pow 2).mul_const b) using 1 <;> (try funext x) <;> simp
-  convert hp.sqrt h.ne' using 1
-  field_simp [(Real.sqrt_pos.2 h).ne']
-
-/-- The exact mean and quadratic covariance form of the vMF law on SU(2).
-These are the axial/transverse eigenvalues of the log-partition Hessian:
-R'(t) in the modal direction and R(t)/t in its orthogonal complement,
-where R is the native spin-1/2 (fundamental) Wilson coefficient I₂(t)/I₁(t).
-The coefficient matrix A may be any quaternionic matrix, not merely a
-unit vector or a positive staple sum. -/
-theorem su2_vmf_mean_variance (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
-    {t : ℝ} (ht : 0 < t) (V : SUN 2) :
-    let a := su2StapleObservable A V
-    let R := wilsonNormalizedCoeff 1
-    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure t V)) = R t * a ∧
-    Var[su2StapleObservable A; su2VmfMeasure t V] =
-      deriv R t * a ^ 2 + R t / t * (A.det.re - a ^ 2) := by
-  intro a R
-  let b : ℝ := A.det.re
-  let μ := su2VmfMeasure t V
-  let f := su2StapleObservable A
-  let C := cgf halfTrace (sunHaar 2)
-  let r : ℝ → ℝ := fun x => Real.sqrt (t ^ 2 + 2 * t * x * a + x ^ 2 * b)
-  let d : ℝ → ℝ := fun x => (t * a + x * b) / r x
-  have hCGF : cgf f μ = fun x => C (r x) - C t :=
-    funext fun x => cgf_vmf_perturbation A h11 h10 t x V
-  have hC (x : ℝ) : HasDerivAt C (R x) x := by
-    have h := (analyticAt_cgf
-      (mem_exp_interior_of_continuous (sunHaar 2) continuous_halfTrace x)).differentiableAt.hasDerivAt
-    rw [deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff] at h
-    exact h
-  have hR : HasDerivAt R (deriv R t) t := by
-    have ha := (analyticAt_cgf
-      (mem_exp_interior_of_continuous (sunHaar 2) continuous_halfTrace t)).deriv
-    rw [funext deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff] at ha
-    exact ha.differentiableAt.hasDerivAt
-  have hr0 : r 0 = t := by simp [r, Real.sqrt_sq ht.le]
-  have hp0 : 0 < t ^ 2 + 2 * t * 0 * a + (0 : ℝ) ^ 2 * b := by
-    simp only [mul_zero, zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero]
-    positivity
-  have hd0 : d 0 = a := by
-    simp only [d, zero_mul, add_zero, hr0]
-    field_simp [ht.ne']
-  have hdr0 : HasDerivAt r a 0 := by
-    have h := hasDerivAt_radial hp0
-    change HasDerivAt r (d 0) 0 at h
-    exact hd0 ▸ h
-  have hdd0 : HasDerivAt d ((b - a ^ 2) / t) 0 := by
-    have hn : HasDerivAt (fun x : ℝ => t * a + x * b) b 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const b).const_add (t * a)
-    have h := hn.div hdr0 (by rw [hr0]; exact ht.ne')
-    convert h using 1
-    simp only [zero_mul, add_zero, hr0]
-    field_simp [ht.ne']
-  have hnear : ∀ᶠ x : ℝ in 𝓝 0, 0 < t ^ 2 + 2 * t * x * a + x ^ 2 * b :=
-    (isOpen_lt continuous_const (by fun_prop : Continuous
-      (fun x : ℝ => t ^ 2 + 2 * t * x * a + x ^ 2 * b))).eventually_mem hp0
-  have hDnear : deriv (cgf f μ) =ᶠ[𝓝 0] fun x => R (r x) * d x := by
-    filter_upwards [hnear] with x hx
-    have hd : HasDerivAt r (d x) x := hasDerivAt_radial hx
-    have h := ((hC (r x)).comp x hd).sub_const (C t)
-    rw [hCGF]
-    exact h.deriv
-  have hD0 : deriv (cgf f μ) 0 = R t * a := by
-    have h := ((hC (r 0)).comp 0 hdr0).sub_const (C t)
-    rw [hCGF]
-    simpa only [hr0, Function.comp_def] using h.deriv
-  have hRr : HasDerivAt (fun x : ℝ => R (r x)) (deriv R t * a) 0 := by
-    have h : HasDerivAt R (deriv R t) (r 0) := hr0.symm ▸ hR
-    exact h.comp 0 hdr0
-  have hD2 := (hRr.mul hdd0).deriv
-  change deriv (fun x => R (r x) * d x) 0 = _ at hD2
-  have hf : Continuous f := continuous_su2StapleObservable A
-  have hf0 := mem_exp_interior_of_continuous μ hf 0
-  have hmean := deriv_cgf_zero hf0
-  have hvar := variance_tilted_mul hf0
-  have htilt : μ.tilted (0 * f ·) = μ := by
-    simpa only [zero_mul] using tilted_const μ 0
-  rw [htilt, iteratedDeriv_succ, iteratedDeriv_one, hDnear.deriv_eq, hD2] at hvar
-  constructor
-  · simpa [Measure.real, hD0] using hmean.symm
-  · rw [hd0, hr0] at hvar
-    convert hvar using 1
-    ring
-
-private theorem halfTrace_haar_mean :
-    (∫ g : SUN 2, halfTrace g ∂(sunHaar 2)) = 0 := by
-  have h := integral_spinCharacter_mul 1 0
-  simp only [spinCharacter_one, spinCharacter_zero, mul_one,
-    ite_eq_right (by decide : (1 : ℕ) ≠ 0)] at h
-  have he : (fun g : SUN 2 => g.1.trace.re) = fun g => 2 * halfTrace g := by
-    funext g
-    unfold halfTrace
-    ring
-  rw [he, integral_const_mul] at h
-  linarith
-
-private theorem halfTrace_haar_second :
-    (∫ g : SUN 2, halfTrace g ^ 2 ∂(sunHaar 2)) = 1 / 4 := by
-  have h := integral_spinCharacter_mul 1 1
-  norm_num [spinCharacter_one] at h
-  have he : (fun g : SUN 2 => g.1.trace.re * g.1.trace.re) =
-      fun g => 4 * halfTrace g ^ 2 := by
-    funext g
-    unfold halfTrace
-    ring
-  rw [he, integral_const_mul] at h
-  linarith
-
-@[simp] theorem su2VmfMeasure_zero (V : SUN 2) :
-    su2VmfMeasure 0 V = sunHaar 2 := by
-  simp [su2VmfMeasure]
-
-/-- At zero concentration the native Haar covariance is isotropic, with
-each of its four real quaternion coordinates having variance 1/4. -/
-theorem su2_vmf_mean_variance_zero (A : Matrix (Fin 2) (Fin 2) ℂ)
-    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
-    (V : SUN 2) :
-    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure 0 V)) = 0 ∧
-    Var[su2StapleObservable A; su2VmfMeasure 0 V] = A.det.re / 4 := by
-  obtain ⟨W, hW⟩ := su2_matrix_polar_of_entries A h11 h10
-  let κ := Real.sqrt (‖A 0 0‖ ^ 2 + ‖A 0 1‖ ^ 2)
-  have hA : A = (κ : ℂ) • W.1 := hW
-  have hdet : A.det.re = κ ^ 2 := by
-    have hWu : W.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp W.2).2
-    rw [hA, Matrix.det_smul, Fintype.card_fin, hWu, mul_one, ← Complex.ofReal_pow,
-      Complex.ofReal_re]
-  have hf : su2StapleObservable A = fun g => κ * halfTrace (g * W) :=
-    funext (su2StapleObservable_polar W hA)
-  have hm : (∫ g : SUN 2, su2StapleObservable A g ∂(sunHaar 2)) = 0 := by
-    rw [hf, integral_const_mul, integral_mul_right_eq_self, halfTrace_haar_mean, mul_zero]
-  rw [su2VmfMeasure_zero]
-  refine ⟨hm, ?_⟩
-  rw [variance_eq_integral (continuous_su2StapleObservable A).measurable.aemeasurable, hm, hf]
-  simp only [sub_zero, mul_pow]
-  rw [integral_const_mul, integral_mul_right_eq_self (fun g : SUN 2 => halfTrace g ^ 2),
-    halfTrace_haar_second, hdet]
-  ring
-
-
 /-- The determinant of a quaternionic matrix is its squared Euclidean
 quaternion norm. In particular the bilinear polarization in the covariance
 identity below is the ordinary real inner product on the four coordinates. -/
@@ -400,6 +131,181 @@ theorem su2_quaternionic_det_re (A : Matrix (Fin 2) (Fin 2) ℂ)
   rw [Matrix.det_fin_two, h11, h10, mul_neg, sub_neg_eq_add]
   simp only [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     Complex.add_re, Complex.ofReal_re]
+
+
+open TruthMines.Core.Probability.VonMisesFisher
+local notation "E₄" => EuclideanSpace ℝ (Fin 4)
+local notation "S₃" => Metric.sphere (0 : E₄) 1
+
+/-- The real vector of the linear trace functional on the actual quaternionic
+coordinates. In the fixed convention, its spatial coordinates are negated
+relative to the matrix quaternion itself. -/
+noncomputable def su2StapleVector (A : Matrix (Fin 2) (Fin 2) ℂ) : E₄ :=
+  WithLp.toLp 2 ![(A 0 0).re, -(A 0 1).im, -(A 0 1).re, -(A 0 0).im]
+
+theorem su2StapleObservable_eq_projection (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) (g : SUN 2) :
+    su2StapleObservable A g = projection 4 (su2StapleVector A) (su2SphereCoordinate g) := by
+  obtain ⟨g11, g10⟩ := su2_entries_conj g
+  unfold su2StapleObservable projection
+  rw [PiLp.inner_apply, Fin.sum_univ_four]
+  simp [su2StapleVector, su2SphereCoordinate_apply, Matrix.trace_fin_two,
+    Matrix.mul_apply, Fin.sum_univ_two, h11, h10, g11, g10, Complex.mul_re]
+  <;> ring
+
+theorem su2StapleVector_norm_sq (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) :
+    ‖su2StapleVector A‖ ^ 2 = A.det.re := by
+  rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_four,
+    su2_quaternionic_det_re A h11 h10, ← Complex.normSq_eq_norm_sq,
+    ← Complex.normSq_eq_norm_sq]
+  simp [su2StapleVector, Complex.normSq_apply]
+  ring
+
+private theorem stapleVector_inv (V : SUN 2) :
+    su2StapleVector (V⁻¹).1 = (su2SphereCoordinate V).1 := by
+  obtain ⟨h11, h10⟩ := su2_entries_conj V
+  have hstar : (V⁻¹).1 = V.1ᴴ := rfl
+  apply WithLp.ext
+  funext i
+  rw [hstar]
+  fin_cases i <;> simp [su2StapleVector, su2SphereCoordinate_apply,
+    Matrix.conjTranspose_apply, h11, h10]
+
+theorem projection_mode_eq_halfTrace (V g : SUN 2) :
+    projection 4 (su2SphereCoordinate V).1 (su2SphereCoordinate g) =
+      halfTrace (g * V⁻¹) := by
+  obtain ⟨h11, h10⟩ := su2_entries_conj (V⁻¹)
+  rw [← stapleVector_inv V, ← su2StapleObservable_eq_projection _ h11 h10]
+  rfl
+
+/-- The canonical general vMF measure specializes to the concrete Wilson
+single-link SU(2) law, after the actual quaternion-coordinate pushforward. -/
+theorem su2_vmf_map_sphereCoordinate (t : ℝ) (V : SUN 2) :
+    (su2VmfMeasure t V).map su2SphereCoordinate =
+      vmf 4 (t • (su2SphereCoordinate V).1) := by
+  let f := projection 4 (t • (su2SphereCoordinate V).1)
+  let ν := sunHaar 2
+  have hf : Continuous f := continuous_projection 4 _
+  have he : (fun g : SUN 2 => t * halfTrace (g * V⁻¹)) = f ∘ su2SphereCoordinate := by
+    funext g
+    simp only [f, Function.comp_apply, projection]
+    rw [real_inner_smul_left]
+    change _ = t * projection 4 (su2SphereCoordinate V).1 (su2SphereCoordinate g)
+    rw [projection_mode_eq_halfTrace]
+  have hm := continuous_su2SphereCoordinate.measurable
+  have hmap := sunHaar_two_map_sphereCoordinate
+  ext s hs
+  rw [su2VmfMeasure, he, Measure.map_apply hm hs,
+    tilted_apply_eq_ofReal_integral' _ (hm hs), vmf,
+    tilted_apply_eq_ofReal_integral' _ hs, ← hmap]
+  have hnorm : (∫ x : S₃, Real.exp (f x) ∂ν.map su2SphereCoordinate) =
+      ∫ g : SUN 2, Real.exp ((f ∘ su2SphereCoordinate) g) ∂ν :=
+    integral_map hm.aemeasurable (Real.continuous_exp.comp hf).aestronglyMeasurable
+  rw [show projection 4 (t • (su2SphereCoordinate V).1) = f from rfl, hnorm,
+    setIntegral_map hs (show AEStronglyMeasurable (fun x : S₃ => Real.exp (f x) /
+      ∫ g : SUN 2, Real.exp ((f ∘ su2SphereCoordinate) g) ∂ν) _ from
+      ((Real.continuous_exp.comp hf).div_const _).aestronglyMeasurable) hm.aemeasurable]
+
+private theorem sphere_projection_axis (g : SUN 2) :
+    projection 4 (axis 4) (su2SphereCoordinate g) = halfTrace g := by
+  obtain ⟨h11, _⟩ := su2_entries_conj g
+  unfold projection axis halfTrace
+  simp [EuclideanSpace.inner_single_left, su2SphereCoordinate_apply, Matrix.trace_fin_two, h11]
+  ring
+
+theorem partition_four_eq_stapleNormalizer (t : ℝ) :
+    partition 4 t = stapleNormalizer t (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  rw [partition, ← sunHaar_two_map_sphereCoordinate,
+    mgf_map continuous_su2SphereCoordinate.measurable.aemeasurable
+      (continuous_projection 4 _).measurable,
+    show projection 4 (axis 4) ∘ su2SphereCoordinate = halfTrace from
+      funext sphere_projection_axis, mgf, stapleNormalizer_su2_one]
+
+theorem resultant_four_eq_fundamental :
+    resultant 4 = wilsonNormalizedCoeff 1 := by
+  have hmgf : mgf (projection 4 (axis 4)) (uniformSphere 4) = mgf halfTrace (sunHaar 2) := by
+    funext t
+    exact (partition_four_eq_stapleNormalizer t).trans (stapleNormalizer_su2_one t)
+  unfold resultant cgf
+  simp_rw [hmgf]
+  exact funext deriv_cgf_halfTrace_eq_wilsonNormalizedCoeff
+
+theorem modifiedBesselIReal_one_eq_existing {t : ℝ} (ht : 0 < t) :
+    modifiedBesselIReal 1 t = modifiedBesselI 1 t := by
+  have h := partition_eq_modifiedBesselI 4 (by decide) ht
+  norm_num [Real.Gamma_nat_eq_factorial] at h
+  rw [partition_four_eq_stapleNormalizer, stapleNormalizer_su2_bessel t ht.ne'] at h
+  convert h using 1 <;> field_simp [ht.ne'] <;> ring
+
+theorem modifiedBesselIReal_two_eq_existing {t : ℝ} (ht : 0 < t) :
+    modifiedBesselIReal 2 t = modifiedBesselI 2 t := by
+  have h := resultant_eq_modifiedBesselI_ratio 4 (by decide) ht
+  norm_num at h
+  rw [resultant_four_eq_fundamental, wilsonNormalizedCoeff_eq_besselRatio 1 ht,
+    modifiedBesselIReal_one_eq_existing ht] at h
+  norm_num at h
+  exact (div_left_inj' (modifiedBesselI_pos 1 ht).ne').mp h.symm
+
+/-- The exact quadratic covariance form specializes to arbitrary quaternionic
+trace observables under the physical SU(2) Wilson update. -/
+theorem su2_vmf_mean_variance (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1))
+    {t : ℝ} (ht : 0 < t) (V : SUN 2) :
+    let a := su2StapleObservable A V
+    let R := wilsonNormalizedCoeff 1
+    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure t V)) = R t * a ∧
+    Var[su2StapleObservable A; su2VmfMeasure t V] =
+      deriv R t * a ^ 2 + R t / t * (A.det.re - a ^ 2) := by
+  intro a R
+  let W := (su2SphereCoordinate V).1
+  let B := su2StapleVector A
+  let μ := su2VmfMeasure t V
+  have h := mean_variance 4 W B (sphere_norm 4 (su2SphereCoordinate V)) ht
+  have ha : inner ℝ W B = a := by
+    rw [real_inner_comm]
+    exact (su2StapleObservable_eq_projection A h11 h10 V).symm
+  have hobs : projection 4 B ∘ su2SphereCoordinate = su2StapleObservable A :=
+    funext fun g => (su2StapleObservable_eq_projection A h11 h10 g).symm
+  have hm := continuous_su2SphereCoordinate.measurable
+  have heq := su2_vmf_map_sphereCoordinate t V
+  rw [ha, su2StapleVector_norm_sq A h11 h10, resultant_four_eq_fundamental, ← heq] at h
+  rw [integral_map hm.aemeasurable (show AEStronglyMeasurable (projection 4 B) _ from
+    (continuous_projection 4 B).aestronglyMeasurable),
+    variance_map (continuous_projection 4 B).measurable.aemeasurable hm.aemeasurable,
+    hobs, show (fun g : SUN 2 => projection 4 B (su2SphereCoordinate g)) = su2StapleObservable A from hobs] at h
+  exact h
+
+@[simp] theorem su2VmfMeasure_zero (V : SUN 2) :
+    su2VmfMeasure 0 V = sunHaar 2 := by simp [su2VmfMeasure]
+
+theorem su2_vmf_mean_variance_zero (A : Matrix (Fin 2) (Fin 2) ℂ)
+    (h11 : A 1 1 = star (A 0 0)) (h10 : A 1 0 = -star (A 0 1)) (V : SUN 2) :
+    (∫ g : SUN 2, su2StapleObservable A g ∂(su2VmfMeasure 0 V)) = 0 ∧
+    Var[su2StapleObservable A; su2VmfMeasure 0 V] = A.det.re / 4 := by
+  let B := su2StapleVector A
+  have h := mean_variance_zero 4 (by decide) B
+  have hobs : projection 4 B ∘ su2SphereCoordinate = su2StapleObservable A :=
+    funext fun g => (su2StapleObservable_eq_projection A h11 h10 g).symm
+  have hm := continuous_su2SphereCoordinate.measurable
+  have heq := su2_vmf_map_sphereCoordinate 0 V
+  rw [zero_smul] at heq
+  rw [su2StapleVector_norm_sq A h11 h10, ← heq,
+    integral_map hm.aemeasurable (show AEStronglyMeasurable (projection 4 B) _ from
+      (continuous_projection 4 B).aestronglyMeasurable),
+    variance_map (continuous_projection 4 B).measurable.aemeasurable hm.aemeasurable,
+    hobs, show (fun g : SUN 2 => projection 4 B (su2SphereCoordinate g)) = su2StapleObservable A from hobs] at h
+  exact h
+
+/-- The axial eigenvalue's closed Riccati form follows from the actual
+four-dimensional sphere trace identity. -/
+theorem deriv_wilsonNormalizedCoeff_fundamental_riccati {t : ℝ} (ht : 0 < t) :
+    deriv (wilsonNormalizedCoeff 1) t =
+      1 - 3 * wilsonNormalizedCoeff 1 t / t - wilsonNormalizedCoeff 1 t ^ 2 := by
+  have h := resultant_riccati 4 (axis 4) (norm_axis 4) ht
+  rw [resultant_four_eq_fundamental] at h
+  norm_num at h
+  linarith
 
 /-- The full bilinear covariance of arbitrary quaternionic observables at
 positive concentration. The determinant polarization is the Euclidean inner
