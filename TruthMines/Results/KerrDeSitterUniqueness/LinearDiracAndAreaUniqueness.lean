@@ -201,113 +201,109 @@ theorem half_plane_gradient_free_typeD_uniqueness
   linarith
 
 /-- **Theorem 1B — All-Spin Infinitesimal Non-Bifurcation (`Δ_μ δv = 5 e^{2a} W δv ⟹ δv ≡ 0`)**:
-Every `C²` Dirichlet perturbation `δv` vanishing on `∂([a₁, b₁] × [a₂, b₂])` and solving the
-linearized Type-D Schrödinger equation `Δ_μ δv = 5 e^{2a} W δv` (`0 < μ`, `0 < W`) vanishes
-identically across `[a₁, b₁] × [a₂, b₂]`. -/
+Every continuous Dirichlet perturbation `δv` on `[a₁, b₁] × [a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`)
+vanishing on `∂([a₁, b₁] × [a₂, b₂])` that is `C²` on `(a₁, b₁) × (a₂, b₂)` and solves the
+linearized Type-D Schrödinger equation `Δ_μ δv = 5 e^{2a} W δv` on `(a₁, b₁) × (a₂, b₂)`
+with `0 < W` on `(a₁, b₁) × (a₂, b₂)` (allowing singular boundary blow-up of `W = W_L` on `∂D`)
+vanishes identically across `[a₁, b₁] × [a₂, b₂]`. -/
 theorem infinitesimal_non_bifurcation_dirichlet
-    {μ a₁ b₁ a₂ b₂ : ℝ} (_hμ : 0 < μ) (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
-    {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
+    (μ : ℝ) {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
     {δv a W : OrbitPlane → ℝ}
-    (hδv : ContDiffOn ℝ 2 δv U)
-    (ha_cont : ContinuousOn a (orbitRect a₁ b₁ a₂ b₂))
-    (hW_cont : ContinuousOn W (orbitRect a₁ b₁ a₂ b₂))
-    (hW_pos : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, 0 < W p)
+    (hCont : ContinuousOn δv (orbitRect a₁ b₁ a₂ b₂))
+    (hδv : ContDiffOn ℝ 2 δv (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hW_pos : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < W p)
     (hDir : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
       (p.1 = a₁ ∨ p.1 = b₁ ∨ p.2 = a₂ ∨ p.2 = b₂) → δv p = 0)
-    (hPDE : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hPDE : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       conformalLaplacian μ δv p = 5 * Real.exp (2 * a p) * W p * δv p) :
     ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, δv p = 0 := by
   let D := orbitRect a₁ b₁ a₂ b₂
-  let F : Fin 2 → OrbitPlane → ℝ
-    | 0 => fun p => δv p * dxConformal δv p
-    | 1 => fun p => δv p * dyConformal δv p
-  have hδv1 : ContDiffOn ℝ 1 δv U := hδv.of_le (by norm_num)
-  have hdx1 : ContDiffOn ℝ 1 (dxConformal δv) U := contDiffOn_dxConformal (k := 1) hO hδv
-  have hdy1 : ContDiffOn ℝ 1 (dyConformal δv) U := contDiffOn_dyConformal (k := 1) hO hδv
-  have hwF₀ : ContDiffOn ℝ 1 (fun p => conformalWeights μ 0 p * F 0 p) U :=
-    contDiffOn_const.mul (hδv1.mul hdx1)
-  have hwF₁ : ContDiffOn ℝ 1 (fun p => conformalWeights μ 1 p * F 1 p) U :=
-    contDiffOn_const.mul (hδv1.mul hdy1)
-  have hInt0 := rect_weightedDivergence_integral_eq_zero h₁.le h₂.le hO hSub hwF₀ hwF₁
-    (fun y hy => by
-      have ha₁ : δv (a₁, y) = 0 := hDir (a₁, y) ⟨⟨le_rfl, h₁.le⟩, hy⟩ (Or.inl rfl)
-      have hb₁ : δv (b₁, y) = 0 := hDir (b₁, y) ⟨⟨h₁.le, le_rfl⟩, hy⟩ (Or.inr (Or.inl rfl))
-      dsimp only [conformalWeights, F]
-      rw [ha₁, hb₁]
-      ring)
-    (fun x hx => by
-      have ha₂ : δv (x, a₂) = 0 := hDir (x, a₂) ⟨hx, ⟨le_rfl, h₂.le⟩⟩ (Or.inr (Or.inr (Or.inl rfl)))
-      have hb₂ : δv (x, b₂) = 0 := hDir (x, b₂) ⟨hx, ⟨h₂.le, le_rfl⟩⟩ (Or.inr (Or.inr (Or.inr rfl)))
-      dsimp only [conformalWeights, F]
-      rw [ha₂, hb₂]
-      ring)
-  let E : OrbitPlane → ℝ := fun p =>
-    conformalDot μ δv δv p + 5 * Real.exp (2 * a p) * W p * (δv p) ^ 2
-  have hdiv_eq : EqOn (weightedDivergence directions (conformalWeights μ) F) E D := by
-    intro p hp
-    have hpU : p ∈ U := hSub hp
-    have hfd : DifferentiableAt ℝ δv p :=
-      (hδv1.contDiffAt (hO.mem_nhds hpU)).differentiableAt (by decide)
-    have hdxd : DifferentiableAt ℝ (dxConformal δv) p :=
-      (hdx1.contDiffAt (hO.mem_nhds hpU)).differentiableAt (by decide)
-    have hdyd : DifferentiableAt ℝ (dyConformal δv) p :=
-      (hdy1.contDiffAt (hO.mem_nhds hpU)).differentiableAt (by decide)
-    dsimp only [E]
-    unfold weightedDivergence conformalWeights conformalDot F
-    rw [Fin.sum_univ_two]
-    simp only [smul_eq_mul, one_mul]
-    change directional (directions 0) (fun q => μ⁻¹ ^ 2 * (δv q * dxConformal δv q)) p +
-        directional (directions 1) (fun q => δv q * dyConformal δv q) p = _
-    have hmulx : DifferentiableAt ℝ (fun q => δv q * dxConformal δv q) p := hfd.fun_mul hdxd
-    rw [directional_mul_real (directions 0) (differentiableAt_const _) hmulx,
-      directional_const, zero_mul, zero_add,
-      directional_mul_real (directions 0) hfd hdxd,
-      directional_mul_real (directions 1) hfd hdyd]
-    have hL := hPDE p hp
-    unfold conformalLaplacian at hL
-    unfold dxConformal dyConformal at hL ⊢
-    have hLf := congrArg (fun t => δv p * t) hL
-    nlinarith
-  rw [setIntegral_congr_fun (orbitRect_measurableSet a₁ b₁ a₂ b₂) hdiv_eq] at hInt0
-  have hE_cont : ContinuousOn E D := by
-    have hcx := (contDiffOn_dxConformal (k := 0) hO hδv1).continuousOn.mono hSub
-    have hcy := (contDiffOn_dyConformal (k := 0) hO hδv1).continuousOn.mono hSub
-    have hcv := hδv1.continuousOn.mono hSub
-    have hdot_c : ContinuousOn (conformalDot μ δv δv) D :=
-      (continuousOn_const.mul (hcx.mul hcx)).add (hcy.mul hcy)
-    exact hdot_c.add
-      (((continuousOn_const.mul
-        (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul ha_cont))).mul hW_cont).mul
-        (hcv.pow 2))
-  have hE_nn : ∀ p ∈ D, 0 ≤ E p := by
-    intro p hp
-    dsimp only [E]
-    unfold conformalDot
-    have h1 : 0 ≤ μ⁻¹ ^ 2 * (dxConformal δv p * dxConformal δv p) :=
-      mul_nonneg (sq_nonneg _) (mul_self_nonneg _)
-    have h2 : 0 ≤ dyConformal δv p * dyConformal δv p := mul_self_nonneg _
-    have h3 : 0 ≤ 5 * Real.exp (2 * a p) * W p * (δv p) ^ 2 := by
-      have : 0 < Real.exp (2 * a p) := Real.exp_pos _
-      have := hW_pos p hp
+  let D_oo := Ioo a₁ b₁ ×ˢ Ioo a₂ b₂
+  have hO_oo : IsOpen D_oo := isOpen_Ioo.prod isOpen_Ioo
+  have hD_comp : IsCompact D := orbitRect_isCompact a₁ b₁ a₂ b₂
+  have hD_ne : D.Nonempty := ⟨(a₁, a₂), ⟨⟨le_rfl, h₁.le⟩, ⟨le_rfl, h₂.le⟩⟩⟩
+  have hmax_nonpos : ∀ f : OrbitPlane → ℝ,
+      ContinuousOn f D → ContDiffOn ℝ 2 f D_oo →
+      (∀ p ∈ D, (p.1 = a₁ ∨ p.1 = b₁ ∨ p.2 = a₂ ∨ p.2 = b₂) → f p = 0) →
+      (∀ p ∈ D_oo, conformalLaplacian μ f p = 5 * Real.exp (2 * a p) * W p * f p) →
+      ∀ p ∈ D, f p ≤ 0 := by
+    intro f hfC hf2 hfDir hfPDE
+    rcases hD_comp.exists_isMaxOn hD_ne hfC with ⟨pₘ, hpₘD, hpₘMax⟩
+    suffices hpm : f pₘ ≤ 0 from fun p hp => (hpₘMax hp).trans hpm
+    by_contra hpos
+    push Not at hpos
+    have hnb : ¬ (pₘ.1 = a₁ ∨ pₘ.1 = b₁ ∨ pₘ.2 = a₂ ∨ pₘ.2 = b₂) := fun hb => by
+      linarith [hfDir pₘ hpₘD hb]
+    push Not at hnb
+    have hpₘ_oo : pₘ ∈ D_oo :=
+      ⟨⟨lt_of_le_of_ne hpₘD.1.1 (Ne.symm hnb.1), lt_of_le_of_ne hpₘD.1.2 hnb.2.1⟩,
+       ⟨lt_of_le_of_ne hpₘD.2.1 (Ne.symm hnb.2.2.1), lt_of_le_of_ne hpₘD.2.2 hnb.2.2.2⟩⟩
+    have hfc2 : ContDiffAt ℝ 2 f pₘ := hf2.contDiffAt (hO_oo.mem_nhds hpₘ_oo)
+    let gx : ℝ → ℝ := fun t => f (t, pₘ.2)
+    let gy : ℝ → ℝ := fun t => f (pₘ.1, t)
+    have hgx_c2 : ContDiffAt ℝ 2 gx pₘ.1 :=
+      hfc2.comp pₘ.1 (contDiff_id.prodMk contDiff_const).contDiffAt
+    have hgy_c2 : ContDiffAt ℝ 2 gy pₘ.2 :=
+      hfc2.comp pₘ.2 (contDiff_const.prodMk contDiff_id).contDiffAt
+    have hx_test := deriv_zero_and_second_deriv_nonpos_of_interior_max
+      hpₘ_oo.1.1 hpₘ_oo.1.2 hgx_c2 (fun t ht => hpₘMax (a := (t, pₘ.2)) ⟨ht, hpₘD.2⟩)
+    have hy_test := deriv_zero_and_second_deriv_nonpos_of_interior_max
+      hpₘ_oo.2.1 hpₘ_oo.2.2 hgy_c2 (fun t ht => hpₘMax (a := (pₘ.1, t)) ⟨hpₘD.1, ht⟩)
+    have hgx_d1_ev : deriv gx =ᶠ[𝓝 pₘ.1] fun t => dxConformal f (t, pₘ.2) := by
+      have hopen_x : IsOpen {t : ℝ | (t, pₘ.2) ∈ D_oo} :=
+        hO_oo.preimage (continuous_id.prodMk continuous_const)
+      filter_upwards [hopen_x.mem_nhds hpₘ_oo] with t htU
+      exact (hasDerivAt_slice_first
+        ((hf2.contDiffAt (hO_oo.mem_nhds htU)).differentiableAt (by decide))).deriv
+    have hgy_d1_ev : deriv gy =ᶠ[𝓝 pₘ.2] fun t => dyConformal f (pₘ.1, t) := by
+      have hopen_y : IsOpen {t : ℝ | (pₘ.1, t) ∈ D_oo} :=
+        hO_oo.preimage (continuous_const.prodMk continuous_id)
+      filter_upwards [hopen_y.mem_nhds hpₘ_oo] with t htU
+      exact (hasDerivAt_slice_second
+        ((hf2.contDiffAt (hO_oo.mem_nhds htU)).differentiableAt (by decide))).deriv
+    have hdxx_le : dxConformal (dxConformal f) pₘ ≤ 0 := by
+      have hd2 := hgx_d1_ev.deriv_eq
+      have hdx_diff : DifferentiableAt ℝ (dxConformal f) (pₘ.1, pₘ.2) := by
+        rw [Prod.mk.eta]
+        exact ((contDiffOn_dxConformal (k := 1) hO_oo hf2).contDiffAt
+          (hO_oo.mem_nhds hpₘ_oo)).differentiableAt (by decide)
+      have hsl := (hasDerivAt_slice_first hdx_diff).deriv
+      rw [Prod.mk.eta] at hsl
+      linarith [hx_test.2]
+    have hdyy_le : dyConformal (dyConformal f) pₘ ≤ 0 := by
+      have hd2 := hgy_d1_ev.deriv_eq
+      have hdy_diff : DifferentiableAt ℝ (dyConformal f) (pₘ.1, pₘ.2) := by
+        rw [Prod.mk.eta]
+        exact ((contDiffOn_dyConformal (k := 1) hO_oo hf2).contDiffAt
+          (hO_oo.mem_nhds hpₘ_oo)).differentiableAt (by decide)
+      have hsl := (hasDerivAt_slice_second hdy_diff).deriv
+      rw [Prod.mk.eta] at hsl
+      linarith [hy_test.2]
+    have hLap_le : conformalLaplacian μ f pₘ ≤ 0 := by
+      unfold conformalLaplacian
+      have h1 : μ⁻¹ ^ 2 * dxConformal (dxConformal f) pₘ ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hdxx_le
+      linarith
+    have hRHS_pos : 0 < 5 * Real.exp (2 * a pₘ) * W pₘ * f pₘ := by
+      have : 0 < Real.exp (2 * a pₘ) := Real.exp_pos _
+      have := hW_pos pₘ hpₘ_oo
       positivity
-    linarith
-  have hE_zero := nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero h₁ h₂ hE_cont hE_nn hInt0
+    linarith [hfPDE pₘ hpₘ_oo]
+  have hle := hmax_nonpos δv hCont hδv hDir hPDE
+  have hneg_lap : ∀ p ∈ D_oo,
+      conformalLaplacian μ (fun q => -δv q) p = 5 * Real.exp (2 * a p) * W p * (-δv p) := by
+    intro p hp
+    have hdir_neg (v : OrbitPlane) (g : OrbitPlane → ℝ) :
+        directional v (fun q => -g q) = fun q => -directional v g q := by
+      funext q; unfold directional; rw [fderiv_fun_neg]; rfl
+    have hlap : conformalLaplacian μ (fun q => -δv q) p = -conformalLaplacian μ δv p := by
+      unfold conformalLaplacian dxConformal dyConformal
+      rw [hdir_neg, hdir_neg, hdir_neg, hdir_neg]; ring
+    rw [hlap, hPDE p hp]; ring
+  have hge := hmax_nonpos (fun q => -δv q) hCont.neg hδv.neg
+    (fun p hp hb => by simp [hDir p hp hb]) hneg_lap
   intro p hp
-  have hz := hE_zero p hp
-  dsimp only [E] at hz
-  have hdot_nn : 0 ≤ conformalDot μ δv δv p := by
-    unfold conformalDot
-    have h1 : 0 ≤ μ⁻¹ ^ 2 * (dxConformal δv p * dxConformal δv p) :=
-      mul_nonneg (sq_nonneg _) (mul_self_nonneg _)
-    have h2 : 0 ≤ dyConformal δv p * dyConformal δv p := mul_self_nonneg _
-    linarith
-  have h5_pos : 0 < 5 * Real.exp (2 * a p) * W p := by
-    have : 0 < Real.exp (2 * a p) := Real.exp_pos _
-    have := hW_pos p hp
-    positivity
-  have hsq_nn : 0 ≤ (δv p) ^ 2 := sq_nonneg _
-  have hprod0 : (5 * Real.exp (2 * a p) * W p) * (δv p) ^ 2 = 0 := by nlinarith
-  exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hprod0).resolve_left h5_pos.ne')
+  linarith [hle p hp, hge p hp]
 
 /-! ### 2. Theorem 2 — Complex Weyl Gauss–Bonnet Mean Value and Petrov Half-Space Uniqueness -/
 
@@ -350,29 +346,31 @@ theorem weyl_re_gauss_bonnet_mean_value
 
 /-- **Theorem 2B — Petrov Mean-Value Theorem and Half-Space Uniqueness (`Re Q ≤ 1 ⟹ Re Q ≡ 1`)**:
 When `E ≠ 0` on `[a₁, b₁] × [a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`) so `logAbsE = ln|E|` is `C²` with
-homogeneous Neumann boundary conditions, `∫_D (Q_r - 1) e^{2a} W_L = 0`; consequently,
-`Q_r ≤ 1` on `[a₁, b₁] × [a₂, b₂]` (`0 < W_L`) forces `Q_r ≡ 1`. -/
+homogeneous Neumann boundary conditions and the interior Gauss–Bonnet balance holds on
+`(a₁, b₁) × (a₂, b₂)` (allowing singular boundary blow-up of `WL = Λ + (3/4)|∇ ln ρ|_{h₂}²` on `∂D`),
+`∫_{(a₁, b₁) × (a₂, b₂)} (Q_r - 1) e^{2a} W_L = 0`; consequently,
+`Q_r ≤ 1` and `0 < W_L` on `(a₁, b₁) × (a₂, b₂)` force `Q_r ≡ 1` across `[a₁, b₁] × [a₂, b₂]`. -/
 theorem petrov_qr_mean_value_and_halfspace_uniqueness
     (μ : ℝ) {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
     {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
     {a logAbsE K Qr WL : OrbitPlane → ℝ}
     (ha : ContDiffOn ℝ 2 a U) (hlogE : ContDiffOn ℝ 2 logAbsE U)
     (hQr_cont : ContinuousOn Qr (orbitRect a₁ b₁ a₂ b₂))
-    (hWL_cont : ContinuousOn WL (orbitRect a₁ b₁ a₂ b₂))
-    (hWL_pos : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, 0 < WL p)
-    (hGauss : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hWL_pos : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < WL p)
+    (hGauss : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       conformalLaplacian μ a p = -Real.exp (2 * a p) * K p)
-    (hBianchiGB : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hBianchiGB : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       K p * Real.exp (2 * a p) - (1 / 3) * conformalLaplacian μ logAbsE p =
         (Qr p - 1) * Real.exp (2 * a p) * WL p)
     (hNxA : ∀ y ∈ Icc a₂ b₂, dxConformal a (a₁, y) = 0 ∧ dxConformal a (b₁, y) = 0)
     (hNyA : ∀ x ∈ Icc a₁ b₁, dyConformal a (x, a₂) = 0 ∧ dyConformal a (x, b₂) = 0)
     (hNxE : ∀ y ∈ Icc a₂ b₂, dxConformal logAbsE (a₁, y) = 0 ∧ dxConformal logAbsE (b₁, y) = 0)
     (hNyE : ∀ x ∈ Icc a₁ b₁, dyConformal logAbsE (x, a₂) = 0 ∧ dyConformal logAbsE (x, b₂) = 0) :
-    ((∫ p in orbitRect a₁ b₁ a₂ b₂, (Qr p - 1) * Real.exp (2 * a p) * WL p) = 0) ∧
-    ((∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p ≤ 1) →
+    ((∫ p in Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, (Qr p - 1) * Real.exp (2 * a p) * WL p) = 0) ∧
+    ((∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Qr p ≤ 1) →
       ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p = 1) := by
   let D := orbitRect a₁ b₁ a₂ b₂
+  let D_oo := Ioo a₁ b₁ ×ˢ Ioo a₂ b₂
   let Υ : OrbitPlane → ℝ := fun p => a p + (1 / 3) * logAbsE p
   have hΥ2 : ContDiffOn ℝ 2 Υ U := ha.add (contDiffOn_const.mul hlogE)
   have hdx_lin : ∀ p ∈ U, dxConformal Υ p = dxConformal a p + (1 / 3) * dxConformal logAbsE p := by
@@ -395,10 +393,18 @@ theorem petrov_qr_mean_value_and_halfspace_uniqueness
       directional_mul_real (directions 1) (differentiableAt_const (1 / 3 : ℝ)) hed,
       directional_const]
     ring
-  have hLapΥ_eq : EqOn (conformalLaplacian μ Υ)
-      (fun p => (1 - Qr p) * Real.exp (2 * a p) * WL p) D := by
+  have hLapΥ_cont : ContinuousOn (conformalLaplacian μ Υ) D := by
+    unfold conformalLaplacian
+    have hcx := (contDiffOn_dxConformal (k := 0) hO
+      (contDiffOn_dxConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    have hcy := (contDiffOn_dyConformal (k := 0) hO
+      (contDiffOn_dyConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    exact (continuousOn_const.mul hcx).add hcy
+  have hLapΥ_eq_oo : EqOn (conformalLaplacian μ Υ)
+      (fun p => (1 - Qr p) * Real.exp (2 * a p) * WL p) D_oo := by
     intro p hp
-    have hpU : p ∈ U := hSub hp
+    have hpD : p ∈ D := ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+    have hpU : p ∈ U := hSub hpD
     have hdx_ev : dxConformal Υ =ᶠ[𝓝 p] fun q => dxConformal a q + (1 / 3) * dxConformal logAbsE q := by
       filter_upwards [hO.mem_nhds hpU] with q hq using hdx_lin q hq
     have hdy_ev : dyConformal Υ =ᶠ[𝓝 p] fun q => dyConformal a q + (1 / 3) * dyConformal logAbsE q := by
@@ -440,29 +446,39 @@ theorem petrov_qr_mean_value_and_halfspace_uniqueness
       have hb₂ : (x, b₂) ∈ U := hSub ⟨hx, ⟨h₂.le, le_rfl⟩⟩
       rw [hdy_lin (x, a₂) ha₂, hdy_lin (x, b₂) hb₂,
         (hNyA x hx).1, (hNyA x hx).2, (hNyE x hx).1, (hNyE x hx).2])
-  rw [setIntegral_congr_fun (orbitRect_measurableSet a₁ b₁ a₂ b₂) hLapΥ_eq] at hInt1m
-  have hIntQm1 : (∫ p in D, (Qr p - 1) * Real.exp (2 * a p) * WL p) = 0 := by
-    have hneg : (fun p => (Qr p - 1) * Real.exp (2 * a p) * WL p) =
-        fun p => -((1 - Qr p) * Real.exp (2 * a p) * WL p) := by
-      funext p; ring
-    rw [hneg, integral_neg, hInt1m, neg_zero]
-  refine ⟨hIntQm1, fun hQr_le p hp => ?_⟩
-  have ha_cont : ContinuousOn a D := ha.continuousOn.mono hSub
-  have hH_cont : ContinuousOn (fun q => (1 - Qr q) * Real.exp (2 * a q) * WL q) D :=
-    ((continuousOn_const.sub hQr_cont).mul
-      (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul ha_cont))).mul hWL_cont
-  have hH_nn : ∀ q ∈ D, 0 ≤ (1 - Qr q) * Real.exp (2 * a q) * WL q := by
-    intro q hq
-    have h1 : 0 ≤ 1 - Qr q := sub_nonneg.mpr (hQr_le q hq)
-    have h2 : 0 < Real.exp (2 * a q) := Real.exp_pos _
-    have h3 : 0 < WL q := hWL_pos q hq
-    positivity
-  have hz := nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero h₁ h₂ hH_cont hH_nn hInt1m p hp
-  have hWL_ne : WL p ≠ 0 := (hWL_pos p hp).ne'
-  have hexp_ne : Real.exp (2 * a p) ≠ 0 := (Real.exp_pos _).ne'
-  have h1m : 1 - Qr p = 0 :=
-    ((mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hWL_ne)).resolve_right hexp_ne)
-  linarith
+  have hIntQm1 : (∫ p in D_oo, (Qr p - 1) * Real.exp (2 * a p) * WL p) = 0 := by
+    have hcongr_neg : EqOn (fun p => (Qr p - 1) * Real.exp (2 * a p) * WL p)
+        (fun p => -conformalLaplacian μ Υ p) D_oo := fun p hp => by
+      dsimp only
+      linarith [hLapΥ_eq_oo hp]
+    rw [setIntegral_congr_fun (measurableSet_Ioo.prod measurableSet_Ioo) hcongr_neg,
+      integral_neg, setIntegral_Ioo_prod_eq_orbitRect, hInt1m, neg_zero]
+  refine ⟨hIntQm1, fun hQr_le => ?_⟩
+  have hLapΥ_nn : ∀ q ∈ D, 0 ≤ conformalLaplacian μ Υ q :=
+    continuousOn_orbitRect_nonneg_of_Ioo_nonneg h₁ h₂ hLapΥ_cont fun q hq => by
+      have heq : conformalLaplacian μ Υ q = (1 - Qr q) * Real.exp (2 * a q) * WL q :=
+        hLapΥ_eq_oo hq
+      rw [heq]
+      have h1 : 0 ≤ 1 - Qr q := sub_nonneg.mpr (hQr_le q hq)
+      have h2 : 0 < Real.exp (2 * a q) := Real.exp_pos _
+      have h3 : 0 < WL q := hWL_pos q hq
+      positivity
+  have hLapΥ_zero := nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
+    h₁ h₂ hLapΥ_cont hLapΥ_nn hInt1m
+  have hQr_oo : ∀ p ∈ D_oo, Qr p = 1 := by
+    intro p hp
+    have hpD : p ∈ D := ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+    have heq : conformalLaplacian μ Υ p = (1 - Qr p) * Real.exp (2 * a p) * WL p :=
+      hLapΥ_eq_oo hp
+    have hz : (1 - Qr p) * Real.exp (2 * a p) * WL p = 0 := by
+      rw [← heq]
+      exact hLapΥ_zero p hpD
+    have hWL_ne : WL p ≠ 0 := (hWL_pos p hp).ne'
+    have hexp_ne : Real.exp (2 * a p) ≠ 0 := (Real.exp_pos _).ne'
+    have h1m : 1 - Qr p = 0 :=
+      ((mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hWL_ne)).resolve_right hexp_ne)
+    linarith
+  exact continuousOn_orbitRect_eq_of_Ioo_eq h₁ h₂ hQr_cont continuousOn_const hQr_oo
 
 /-! ### 3. Theorem 3 — Phase-Rotated `(S7)` Integral Criterion -/
 

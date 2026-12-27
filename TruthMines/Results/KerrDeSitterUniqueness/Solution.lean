@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement
 import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
+import TruthMines.Results.KerrDeSitterUniqueness.EinsteinFrameDefectBridge
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -53,7 +54,7 @@ private theorem kds_mem_exteriorDomain_of_vieta
 /-- Proof of `Claim.stationaryAxisymmetricMazurBoundaryUniqueness`. -/
 public theorem stationaryAxisymmetricMazurBoundaryUniqueness :
     Claim.stationaryAxisymmetricMazurBoundaryUniqueness := by
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
   · intro M₁ M₂ _ _ _ _ _ _ g₁ D₁ hgm₁ ht₁ c₁ g₂ D₂ hgm₂ ht₂ c₂
       Λ a₁ b₁ a₂ b₂ t₁ φ₁ t₂ φ₂ a₀ a₁w Ω X₁ w₁ Y₁ X₂ w₂ Y₂ hΛ h₁ h₂ hFlux
     exact global_native_de_sitter_mazur_uniqueness hΛ h₁ h₂ hFlux
@@ -66,6 +67,12 @@ public theorem stationaryAxisymmetricMazurBoundaryUniqueness :
       linarith
     exact ⟨hmem, kds_current_divergence_eq_source hΛ_nn hM_nn hmem,
       kds_lorentzian_signature hΛ_nn hM_nn hmem⟩
+  · intro l rm rp rc a2 hl hrm hm_le_p hrp hp_le_c ha2 h1
+    rcases kds_subextremal_spin_lt_horizon_and_coulomb_boost_pos hl hrm hm_le_p hrp hp_le_c ha2 h1 with
+      ⟨hspin, hPQ⟩
+    refine ⟨hspin, fun Λ M a p hΛ hM hr hu hDr => ?_⟩
+    rcases hPQ Λ M a p hΛ hM hr hu hDr with ⟨h1, _, h3, h4⟩
+    exact ⟨h1, h3, h4⟩
   · refine ⟨?_, ?_⟩
     · intro Λ s k u Y hΛ hk hk2 hu hu2
       exact routhian_geodesic_second_deriv hΛ hk hk2 hu hu2
@@ -77,13 +84,21 @@ public theorem stationaryAxisymmetricMazurBoundaryUniqueness :
 /-- Proof of `Claim.frameDefectAndFourCurrentZeroFreeRigidity`. -/
 public theorem frameDefectAndFourCurrentZeroFreeRigidity :
     Claim.frameDefectAndFourCurrentZeroFreeRigidity := by
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ⟨?_, ?_⟩, ?_⟩
   · intro μ Λ U V a Y lam p hμ hΛ hU2 hV2 ha2 hY2 hlam2 hUp hVp heqV heqU heqY heqA hCoul
     rcases conformal_wirtinger_b3_b4_of_einstein hμ hU2 hV2 ha2 hY2 hlam2 hUp hVp
       heqV heqU heqY heqA hCoul with ⟨hB4a, hB4b, _, _, hB3⟩
     exact ⟨hB4a, hB4b, hB3, weyl_pos_at_coulombShear_zero μ Λ U V a Y lam p hΛ⟩
   · intro μ Λ U V a Y p hμ hU hV hYx
     exact theorem6_opposite_imWeyl_along_axes hμ hU hV hYx
+  · intro μ Λ S U V a Y lam hμ hO hU3 hV3 ha3 hY3 hlam3 hUne hVne
+      heqV heqU heqY heqA hvirS hvirI hCoul
+    dsimp only
+    intro p hp
+    rcases einstein_implies_full_frame_defect_and_bochner_system hμ hO
+      hU3 hV3 ha3 hY3 hlam3 hUne hVne heqV heqU heqY heqA hvirS hvirI hCoul p hp with
+      ⟨hB1, _, hL34, hEq12, _, hDivRe, hDivIm⟩
+    exact ⟨hB1, hL34, hEq12, hDivRe, hDivIm⟩
   · intro μ a₁ b₁ a₂ b₂ ρ lam a n2 E Np Nm L Sz jz beta A C T₁ T₂ Mp Mm Ω hμ
       hF0 hF1 hρ hlam hT1 hT2 hΩ hρ_pos hdbar_rho hbeta hA hC hEqI hEqII hCoerc hFlux
       hEre hEim hAc hCc hLc hMp hMm hL3 hL4 hB1z hB1zb hEx
@@ -106,11 +121,19 @@ public theorem frameDefectAndFourCurrentZeroFreeRigidity :
       heqV heqU heqY heqA hvirS hvirI
   · intro μ p hμ hs1 hs2
     exact theorem17_trig_hyperbolic_supersolution hμ hs1 hs2
+  · intro μ Λ U V a Y lam hS
+    dsimp only
+    refine ⟨smoothTwoHorizon_gaussBonnet_weyl_integral_and_nonvanishing hS,
+      fun Ω_shift hΩ_c1 hΩ_pole hCoerc =>
+        smoothTwoHorizon_omega_coercive_petrovTypeD hS Ω_shift hΩ_c1 hΩ_pole hCoerc,
+      fun hCone => smoothTwoHorizon_reE_or_negativeBarrier_petrovTypeD hS hCone,
+      fun lam₁ lam₂ μc νc hlam₁ hlam₂ hCoerc =>
+        smoothTwoHorizon_fourCurrent_petrovTypeD hlam₁ hlam₂ hS hCoerc⟩
 
 /-- Proof of `Claim.areaMetricAndSlowRotationUniqueness`. -/
 public theorem areaMetricAndSlowRotationUniqueness :
     Claim.areaMetricAndSlowRotationUniqueness := by
-  refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro μ Λ U V a Y Ωopen p hμ hO hp hU2 hV2 hUV heqV heqU heqA hvirS hvirI
     exact (bakry_emery_four_ricci_identities_and_lower_bound (Λ := Λ) (a := a) (Y := Y)
       hμ hO hp hU2 hV2 hUV).2.2.2 heqV heqU heqA hvirS hvirI
@@ -167,6 +190,8 @@ public theorem areaMetricAndSlowRotationUniqueness :
     exact frame_defect_vanishing_and_typeD_of_omega_coercive (Ω := fun _ => (0 : ℂ)) hμ
       hF0 hF1 hρ hlam hT1 hT2 hΩ_c1 hρ_pos hdbar_rho hbeta hA hC hEqI hEqII hCoerc hFlux
       hEre hEim hAc_c hCc_c hLc_c hMp hMm hL3 hL4 hB1z hB1zb hEx
+  · intro μ Λ Ab Ac J u U V a Y lam hS hAb hAc hJ hu_nn hu_le hjz_bd hReE_fl
+    exact smoothTwoHorizon_slowRotation_petrovTypeD hS hAb hAc hJ hu_nn hu_le hjz_bd hReE_fl
   · intro Λ c₁ C₃ hΛ hc₁ hC₃
     exact all_spin_universal_komar_angular_momentum_bound hΛ hc₁ hC₃
 
@@ -176,13 +201,13 @@ public theorem allSpinPetrovTypeDRigidity :
   refine ⟨⟨?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩⟩
   · intro μ a₁ b₁ a₂ b₂ normSqV Qr Qi a W tau h₁ h₂ hCont hNonneg hBnd hC2 hS8
     exact half_plane_gradient_free_typeD_uniqueness μ h₁ h₂ hCont hNonneg hBnd hC2 hS8
-  · intro μ a₁ b₁ a₂ b₂ U δv a W hμ h₁ h₂ hO hSub hδv ha_cont hW_cont hW_pos hDir hPDE
-    exact infinitesimal_non_bifurcation_dirichlet hμ h₁ h₂ hO hSub hδv ha_cont hW_cont hW_pos hDir hPDE
+  · intro μ a₁ b₁ a₂ b₂ δv a W h₁ h₂ hCont hδv hW_pos hDir hPDE
+    exact infinitesimal_non_bifurcation_dirichlet μ h₁ h₂ hCont hδv hW_pos hDir hPDE
   · intro μ Λ a₁ b₁ a₂ b₂ U a ReE h₁ h₂ hO hSub ha hReE hEqA hNx hNy
     exact weyl_re_gauss_bonnet_mean_value μ Λ h₁ h₂ hO hSub ha hReE hEqA hNx hNy
-  · intro μ a₁ b₁ a₂ b₂ U a logAbsE K Qr WL h₁ h₂ hO hSub ha hlogE hQr_c hWL_c hWL_p
+  · intro μ a₁ b₁ a₂ b₂ U a logAbsE K Qr WL h₁ h₂ hO hSub ha hlogE hQr_c hWL_p
       hGauss hBianchi hNxA hNyA hNxE hNyE
-    exact petrov_qr_mean_value_and_halfspace_uniqueness μ h₁ h₂ hO hSub ha hlogE hQr_c hWL_c hWL_p
+    exact petrov_qr_mean_value_and_halfspace_uniqueness μ h₁ h₂ hO hSub ha hlogE hQr_c hWL_p
       hGauss hBianchi hNxA hNyA hNxE hNyE
   · intro μ a₁ b₁ a₂ b₂ U c Xp v Rp Rm ϑ w₁ w₂ hμ h₁ h₂ hO hSub hFre hFim
       hv_c hXp_c hRp_c hRm_c hϑ_c hw₁_c hw₂_c hv_bnd hDbar hw_pos hPhase
@@ -197,9 +222,9 @@ public theorem allSpinPetrovTypeDRigidity :
     exact kds_strictly_inside_magic_square_cone hl hΛ_eq hrm hm_le_p hrp hp_lt_c.le
       hp.1.1.le hmem.2.1 hmem.2.2 ha2 h2M h1
   · intro μ a₁ b₁ a₂ b₂ U Qr a logAbsEW K WL EWr b₀ b₁d h₁ h₂ hO hSub
-      hQr ha hlogE hWL_c hWL_p hEWr_nn hQr_bnd hStatic hGauss hBianchi hNxA hNyA hNxE hNyE
+      hQr_c hQr ha hlogE hWL_p hEWr_nn hQr_bnd hStatic hGauss hBianchi hNxA hNyA hNxE hNyE
     exact static_cone_free_typeD_on_rect μ h₁ h₂ hO hSub
-      hQr ha hlogE hWL_c hWL_p hEWr_nn hQr_bnd hStatic hGauss hBianchi hNxA hNyA hNxE hNyE
+      hQr_c hQr ha hlogE hWL_p hEWr_nn hQr_bnd hStatic hGauss hBianchi hNxA hNyA hNxE hNyE
   · intro K zr zi coneLHS WL hK hzr_c hzi_c hLHS_c hWL_c hBase hTD_in hCone_imp
     exact connected_family_all_spin_typeD_rigidity hK hzr_c hzi_c hLHS_c hWL_c hBase hTD_in hCone_imp
   · intro μ a₁ b₁ a₂ b₂ U a logAbsEW K Qr WL hμ h₁ h₂ hO hSub ha hlogE

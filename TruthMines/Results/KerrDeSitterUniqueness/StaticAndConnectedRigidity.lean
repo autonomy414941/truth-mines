@@ -249,23 +249,25 @@ theorem deriv_zero_and_second_deriv_nonpos_of_interior_max
   linarith
 
 /-- **Self-Contained Cone-Free Static (`J = 0`) Petrov Type-D Rigidity Theorem**:
-On any compact conformal rectangle `D = [a₁, b₁] × [a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`, `0 < μ`)
-inside an open neighborhood `U` where `Qr, a, logAbsEW` are `C²`, `a` and `logAbsEW` satisfy
-homogeneous Neumann boundary conditions and the Gaussian-curvature + Weyl Gauss–Bonnet balance,
-`Qr = 1` on `∂D` (matching `R_±^{rect}|_{∂D} = -1`), `0 < WL` on `D`, `0 ≤ EWr` on `(a₁, b₁) × (a₂, b₂)`,
+On any compact conformal rectangle `D = [a₁, b₁] × [a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`)
+inside an open neighborhood `U` where `a, logAbsEW` are `C²`, `a` and `logAbsEW` satisfy
+homogeneous Neumann boundary conditions and the interior Gaussian-curvature + Weyl Gauss–Bonnet
+balance on `(a₁, b₁) × (a₂, b₂)` (allowing `WL = Λ + (3/4)|∇ ln ρ|_{h₂}²` to blow up on `∂D`),
+`Qr` is continuous on `D`, `C²` on `(a₁, b₁) × (a₂, b₂)`, `Qr = 1` on `∂D`
+(matching `R_±^{rect}|_{∂D} = -1`), `0 < WL` and `0 ≤ EWr` on `(a₁, b₁) × (a₂, b₂)`,
 and `Qr` satisfies the 2D static Petrov-ratio equation
 `e^{-2a} Δ_μ Qr + ⟨b, ∇Qr⟩ = (Qr - 1) (2 EWr + (2 / 3) (9 Qr - 1) WL)` on `(a₁, b₁) × (a₂, b₂)`:
-then `Qr p = 1` at every point `p ∈ [a₁, b₁] × [a₂, b₂]` (without any cone hypothesis and
-without citing Derdziński 1983). -/
+then `Qr p = 1` at every point `p ∈ [a₁, b₁] × [a₂, b₂]` (without any cone hypothesis,
+without boundary finiteness of `WL`, and without citing Derdziński 1983). -/
 theorem static_cone_free_typeD_on_rect
     (μ : ℝ) {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
     {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
     {Qr a logAbsEW K WL EWr b₀ b₁d : OrbitPlane → ℝ}
-    (hQr : ContDiffOn ℝ 2 Qr U)
+    (hQr_cont : ContinuousOn Qr (orbitRect a₁ b₁ a₂ b₂))
+    (hQr : ContDiffOn ℝ 2 Qr (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
     (ha : ContDiffOn ℝ 2 a U)
     (hlogE : ContDiffOn ℝ 2 logAbsEW U)
-    (hWL_cont : ContinuousOn WL (orbitRect a₁ b₁ a₂ b₂))
-    (hWL_pos : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, 0 < WL p)
+    (hWL_pos : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 < WL p)
     (hEWr_nn : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 ≤ EWr p)
     (hQr_bnd : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
       (p.1 = a₁ ∨ p.1 = b₁ ∨ p.2 = a₂ ∨ p.2 = b₂) → Qr p = 1)
@@ -273,9 +275,9 @@ theorem static_cone_free_typeD_on_rect
       Real.exp (-(2 * a p)) * conformalLaplacian μ Qr p +
         b₀ p * dxConformal Qr p + b₁d p * dyConformal Qr p =
       (Qr p - 1) * (2 * EWr p + (2 / 3) * (9 * Qr p - 1) * WL p))
-    (hGauss : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hGauss : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       conformalLaplacian μ a p = -Real.exp (2 * a p) * K p)
-    (hBianchiGB : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hBianchiGB : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       K p * Real.exp (2 * a p) - (1 / 3) * conformalLaplacian μ logAbsEW p =
         (Qr p - 1) * Real.exp (2 * a p) * WL p)
     (hNxA : ∀ y ∈ Icc a₂ b₂, dxConformal a (a₁, y) = 0 ∧ dxConformal a (b₁, y) = 0)
@@ -284,22 +286,21 @@ theorem static_cone_free_typeD_on_rect
     (hNyE : ∀ x ∈ Icc a₁ b₁, dyConformal logAbsEW (x, a₂) = 0 ∧ dyConformal logAbsEW (x, b₂) = 0) :
     ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p = 1 := by
   let D := orbitRect a₁ b₁ a₂ b₂
+  let D_oo := Ioo a₁ b₁ ×ˢ Ioo a₂ b₂
+  have hO_oo : IsOpen D_oo := isOpen_Ioo.prod isOpen_Ioo
   have hD_comp : IsCompact D := orbitRect_isCompact a₁ b₁ a₂ b₂
   have hD_ne : D.Nonempty := ⟨(a₁, a₂), ⟨⟨le_rfl, h₁.le⟩, ⟨le_rfl, h₂.le⟩⟩⟩
-  have hQr_cont : ContinuousOn Qr D := hQr.continuousOn.mono hSub
-  -- Step 1: Global upper bound `Qr p ≤ 1` on `D` via maximum principle:
+  -- Step 1: Global upper bound `Qr p ≤ 1` on `D` via interior maximum principle:
   rcases hD_comp.exists_isMaxOn hD_ne hQr_cont with ⟨pₘ, hpₘD, hpₘMax⟩
   have hQr_le_one : ∀ p ∈ D, Qr p ≤ 1 := by
     suffices hpm_le : Qr pₘ ≤ 1 from fun p hp => (hpₘMax hp).trans hpm_le
     by_cases hbnd : pₘ.1 = a₁ ∨ pₘ.1 = b₁ ∨ pₘ.2 = a₂ ∨ pₘ.2 = b₂
     · rw [hQr_bnd pₘ hpₘD hbnd]
     · push Not at hbnd
-      have hpₘ_oo : pₘ ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂ :=
+      have hpₘ_oo : pₘ ∈ D_oo :=
         ⟨⟨lt_of_le_of_ne hpₘD.1.1 (Ne.symm hbnd.1), lt_of_le_of_ne hpₘD.1.2 hbnd.2.1⟩,
          ⟨lt_of_le_of_ne hpₘD.2.1 (Ne.symm hbnd.2.2.1), lt_of_le_of_ne hpₘD.2.2 hbnd.2.2.2⟩⟩
-      have hpₘU : pₘ ∈ U := hSub hpₘD
-      have hQrc : ContDiffAt ℝ 2 Qr pₘ := hQr.contDiffAt (hO.mem_nhds hpₘU)
-      -- 1D slices through `pₘ = (pₘ.1, pₘ.2)`:
+      have hQrc : ContDiffAt ℝ 2 Qr pₘ := hQr.contDiffAt (hO_oo.mem_nhds hpₘ_oo)
       let gx : ℝ → ℝ := fun t => Qr (t, pₘ.2)
       let gy : ℝ → ℝ := fun t => Qr (pₘ.1, t)
       have hgx_c2 : ContDiffAt ℝ 2 gx pₘ.1 :=
@@ -314,37 +315,34 @@ theorem static_cone_free_typeD_on_rect
         hpₘ_oo.1.1 hpₘ_oo.1.2 hgx_c2 hgx_max
       have hy_test := deriv_zero_and_second_deriv_nonpos_of_interior_max
         hpₘ_oo.2.1 hpₘ_oo.2.2 hgy_c2 hgy_max
-      -- Identify `deriv gx = dxConformal Qr (·, pₘ.2)` and `deriv (deriv gx) = dxConformal (dxConformal Qr) (·, pₘ.2)`:
       have hgx_d1_ev : deriv gx =ᶠ[𝓝 pₘ.1] fun t => dxConformal Qr (t, pₘ.2) := by
-        have hopen_x : IsOpen {t : ℝ | (t, pₘ.2) ∈ U} :=
-          hO.preimage (continuous_id.prodMk continuous_const)
-        filter_upwards [hopen_x.mem_nhds hpₘU] with t htU
+        have hopen_x : IsOpen {t : ℝ | (t, pₘ.2) ∈ D_oo} :=
+          hO_oo.preimage (continuous_id.prodMk continuous_const)
+        filter_upwards [hopen_x.mem_nhds hpₘ_oo] with t htU
         exact (hasDerivAt_slice_first
-          ((hQr.contDiffAt (hO.mem_nhds htU)).differentiableAt (by decide))).deriv
+          ((hQr.contDiffAt (hO_oo.mem_nhds htU)).differentiableAt (by decide))).deriv
       have hgy_d1_ev : deriv gy =ᶠ[𝓝 pₘ.2] fun t => dyConformal Qr (pₘ.1, t) := by
-        have hopen_y : IsOpen {t : ℝ | (pₘ.1, t) ∈ U} :=
-          hO.preimage (continuous_const.prodMk continuous_id)
-        filter_upwards [hopen_y.mem_nhds hpₘU] with t htU
+        have hopen_y : IsOpen {t : ℝ | (pₘ.1, t) ∈ D_oo} :=
+          hO_oo.preimage (continuous_const.prodMk continuous_id)
+        filter_upwards [hopen_y.mem_nhds hpₘ_oo] with t htU
         exact (hasDerivAt_slice_second
-          ((hQr.contDiffAt (hO.mem_nhds htU)).differentiableAt (by decide))).deriv
+          ((hQr.contDiffAt (hO_oo.mem_nhds htU)).differentiableAt (by decide))).deriv
       have hdx_zero : dxConformal Qr pₘ = 0 := by
         have h := hgx_d1_ev.self_of_nhds
         dsimp only at h
-        have hpm_pair : (pₘ.1, pₘ.2) = pₘ := Prod.mk.eta
-        rw [hpm_pair] at h
+        rw [Prod.mk.eta] at h
         linarith [hx_test.1]
       have hdy_zero : dyConformal Qr pₘ = 0 := by
         have h := hgy_d1_ev.self_of_nhds
         dsimp only at h
-        have hpm_pair : (pₘ.1, pₘ.2) = pₘ := Prod.mk.eta
-        rw [hpm_pair] at h
+        rw [Prod.mk.eta] at h
         linarith [hy_test.1]
       have hdxx_le : dxConformal (dxConformal Qr) pₘ ≤ 0 := by
         have hd2 := hgx_d1_ev.deriv_eq
         have hdx_diff : DifferentiableAt ℝ (dxConformal Qr) (pₘ.1, pₘ.2) := by
           rw [Prod.mk.eta]
-          exact ((contDiffOn_dxConformal (k := 1) hO hQr).contDiffAt
-            (hO.mem_nhds hpₘU)).differentiableAt (by decide)
+          exact ((contDiffOn_dxConformal (k := 1) hO_oo hQr).contDiffAt
+            (hO_oo.mem_nhds hpₘ_oo)).differentiableAt (by decide)
         have hsl := (hasDerivAt_slice_first hdx_diff).deriv
         rw [Prod.mk.eta] at hsl
         linarith [hx_test.2]
@@ -352,8 +350,8 @@ theorem static_cone_free_typeD_on_rect
         have hd2 := hgy_d1_ev.deriv_eq
         have hdy_diff : DifferentiableAt ℝ (dyConformal Qr) (pₘ.1, pₘ.2) := by
           rw [Prod.mk.eta]
-          exact ((contDiffOn_dyConformal (k := 1) hO hQr).contDiffAt
-            (hO.mem_nhds hpₘU)).differentiableAt (by decide)
+          exact ((contDiffOn_dyConformal (k := 1) hO_oo hQr).contDiffAt
+            (hO_oo.mem_nhds hpₘ_oo)).differentiableAt (by decide)
         have hsl := (hasDerivAt_slice_second hdy_diff).deriv
         rw [Prod.mk.eta] at hsl
         linarith [hy_test.2]
@@ -368,7 +366,7 @@ theorem static_cone_free_typeD_on_rect
       rw [hdx_zero, hdy_zero, mul_zero, mul_zero, add_zero, add_zero] at hpde
       have hLHS_le : Real.exp (-(2 * a pₘ)) * conformalLaplacian μ Qr pₘ ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hLap_le
-      have hWLm : 0 < WL pₘ := hWL_pos pₘ hpₘD
+      have hWLm : 0 < WL pₘ := hWL_pos pₘ hpₘ_oo
       have hEWm : 0 ≤ EWr pₘ := hEWr_nn pₘ hpₘ_oo
       have h9 : 0 < (2 / 3 : ℝ) * (9 * Qr pₘ - 1) * WL pₘ := by
         have : 0 < 9 * Qr pₘ - 1 := by linarith
@@ -376,7 +374,7 @@ theorem static_cone_free_typeD_on_rect
       have hRHS_pos : 0 < (Qr pₘ - 1) * (2 * EWr pₘ + (2 / 3) * (9 * Qr pₘ - 1) * WL pₘ) :=
         mul_pos (sub_pos.mpr hgt1) (by linarith)
       linarith
-  -- Step 2: Integrate `Δ_μ Υ = (1 - Qr) e^{2a} W_L ≥ 0` over `D = [a₁, b₁] × [a₂, b₂]`:
+  -- Step 2: Integrate `Δ_μ Υ` over `D = [a₁, b₁] × [a₂, b₂]`, where `Δ_μ Υ = (1 - Qr) e^{2a} W_L ≥ 0` on `D_oo`:
   let Υ : OrbitPlane → ℝ := fun p => a p + (1 / 3) * logAbsEW p
   have hΥ2 : ContDiffOn ℝ 2 Υ U := ha.add (contDiffOn_const.mul hlogE)
   have hdx_lin : ∀ p ∈ U, dxConformal Υ p = dxConformal a p + (1 / 3) * dxConformal logAbsEW p := by
@@ -399,10 +397,18 @@ theorem static_cone_free_typeD_on_rect
       directional_mul_real (directions 1) (differentiableAt_const (1 / 3 : ℝ)) hed,
       directional_const]
     ring
-  have hLapΥ_eq : EqOn (conformalLaplacian μ Υ)
-      (fun p => (1 - Qr p) * Real.exp (2 * a p) * WL p) D := by
+  have hLapΥ_cont : ContinuousOn (conformalLaplacian μ Υ) D := by
+    unfold conformalLaplacian
+    have hcx := (contDiffOn_dxConformal (k := 0) hO
+      (contDiffOn_dxConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    have hcy := (contDiffOn_dyConformal (k := 0) hO
+      (contDiffOn_dyConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    exact (continuousOn_const.mul hcx).add hcy
+  have hLapΥ_eq_oo : ∀ p ∈ D_oo,
+      conformalLaplacian μ Υ p = (1 - Qr p) * Real.exp (2 * a p) * WL p := by
     intro p hp
-    have hpU : p ∈ U := hSub hp
+    have hpD : p ∈ D := ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+    have hpU : p ∈ U := hSub hpD
     have hdx_ev : dxConformal Υ =ᶠ[𝓝 p] fun q => dxConformal a q + (1 / 3) * dxConformal logAbsEW q := by
       filter_upwards [hO.mem_nhds hpU] with q hq using hdx_lin q hq
     have hdy_ev : dyConformal Υ =ᶠ[𝓝 p] fun q => dyConformal a q + (1 / 3) * dyConformal logAbsEW q := by
@@ -444,26 +450,28 @@ theorem static_cone_free_typeD_on_rect
       have hb₂ : (x, b₂) ∈ U := hSub ⟨hx, ⟨h₂.le, le_rfl⟩⟩
       rw [hdy_lin (x, a₂) ha₂, hdy_lin (x, b₂) hb₂,
         (hNyA x hx).1, (hNyA x hx).2, (hNyE x hx).1, (hNyE x hx).2])
-  rw [setIntegral_congr_fun (orbitRect_measurableSet a₁ b₁ a₂ b₂) hLapΥ_eq] at hInt0
-  have ha_cont : ContinuousOn a D := ha.continuousOn.mono hSub
-  have hH_cont : ContinuousOn (fun p => (1 - Qr p) * Real.exp (2 * a p) * WL p) D :=
-    ((continuousOn_const.sub hQr_cont).mul
-      (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul ha_cont))).mul hWL_cont
-  have hH_nn : ∀ p ∈ D, 0 ≤ (1 - Qr p) * Real.exp (2 * a p) * WL p := by
+  have hLapΥ_nn : ∀ p ∈ D, 0 ≤ conformalLaplacian μ Υ p :=
+    continuousOn_orbitRect_nonneg_of_Ioo_nonneg h₁ h₂ hLapΥ_cont fun p hp => by
+      rw [hLapΥ_eq_oo p hp]
+      have hpD : p ∈ D := ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+      have h1 : 0 ≤ 1 - Qr p := sub_nonneg.mpr (hQr_le_one p hpD)
+      have h2 : 0 < Real.exp (2 * a p) := Real.exp_pos _
+      have h3 : 0 < WL p := hWL_pos p hp
+      positivity
+  have hLapΥ_zero := nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
+    h₁ h₂ hLapΥ_cont hLapΥ_nn hInt0
+  have hQr_oo : ∀ p ∈ D_oo, Qr p = 1 := by
     intro p hp
-    have h1 : 0 ≤ 1 - Qr p := sub_nonneg.mpr (hQr_le_one p hp)
-    have h2 : 0 < Real.exp (2 * a p) := Real.exp_pos _
-    have h3 : 0 < WL p := hWL_pos p hp
-    positivity
-  have hH_zero := nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
-    h₁ h₂ hH_cont hH_nn hInt0
-  intro p hp
-  have hz := hH_zero p hp
-  have hWL_ne : WL p ≠ 0 := (hWL_pos p hp).ne'
-  have hexp_ne : Real.exp (2 * a p) ≠ 0 := (Real.exp_pos _).ne'
-  have h1m : 1 - Qr p = 0 :=
-    ((mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hWL_ne)).resolve_right hexp_ne)
-  linarith
+    have hpD : p ∈ D := ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+    have hz : (1 - Qr p) * Real.exp (2 * a p) * WL p = 0 := by
+      rw [← hLapΥ_eq_oo p hp]
+      exact hLapΥ_zero p hpD
+    have hWL_ne : WL p ≠ 0 := (hWL_pos p hp).ne'
+    have hexp_ne : Real.exp (2 * a p) ≠ 0 := (Real.exp_pos _).ne'
+    have h1m : 1 - Qr p = 0 :=
+      ((mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hWL_ne)).resolve_right hexp_ne)
+    linarith
+  exact continuousOn_orbitRect_eq_of_Ioo_eq h₁ h₂ hQr_cont continuousOn_const hQr_oo
 
 /-! ### 3. Open-and-Closed Connected-Family Propagation Across All Spins (`s ∈ [0, 1]`) -/
 
