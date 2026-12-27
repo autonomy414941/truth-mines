@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Topology.Separation.Connected
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -2117,7 +2121,7 @@ private theorem d5NormalHalfShift_formula (L : PeriodPair) {a C : ℂ}
     have hd (x : ℂ) : L.derivWeierstrassP (x+w)=L.derivWeierstrassP x := L.derivWeierstrassP_add_coe x l
     have hf (x : ℂ) : f (x+w)=f x+c l := hper x l
     by_cases hz : z∈L.lattice <;> by_cases hza : z+a∈L.lattice <;>
-      simp [H,show z+w+a=z+a+w by ring,hm,D,hp,hd,hf,hz,hza] <;> ring
+      simp [H,show z+w+a=z+a+w by ring,hm,D,hp,hd,hf,hz,hza]
   have hanti : ∀ z, H (z+a)=-H z := by
     intro z
     have hm : z+a+a∈L.lattice ↔ z∈L.lattice := by
@@ -2654,6 +2658,602 @@ private theorem d5CrossingOffDiagonal_zero {R : Type*} [CommRing R] [Algebra ℂ
     (mul_eq_zero.mp (d5Jet_mul_cancel_complex ht2 e10)).resolve_left (sub_ne_zero.mpr hne.symm)⟩
 
 end CrossingJet
+
+
+section SquareCrossingDisplacements
+
+private theorem d5Square_diag_half_ne : ((1+Complex.I)/2 : ℂ) ∉ ppavSquarePeriodPair.lattice := by
+  convert d5Square_re_notMem (x := (1/2:ℝ)) (by norm_num) (by norm_num) (1/2) using 1
+  push_cast
+  ring
+
+private theorem d5HalfPeriod_derivative_zero (L : PeriodPair) (a : ℂ) (ha : a+a∈L.lattice) :
+    L.derivWeierstrassP a=0 := by
+  have h := L.derivWeierstrassP_add_coe (-a) ⟨a+a,ha⟩
+  change L.derivWeierstrassP (-a+(a+a))=L.derivWeierstrassP (-a) at h
+  rw [show -a+(a+a)=a by ring,L.derivWeierstrassP_neg] at h
+  exact CharZero.eq_neg_self_iff.mp h
+
+private theorem d5Square_cubic :
+    ppavSquarePeriodPair.g₃=0 ∧
+    ppavSquarePeriodPair.g₂=4*(ppavSquarePeriodPair.weierstrassP (1/2))^2 := by
+  let L := ppavSquarePeriodPair
+  have h1lat : (1/2:ℂ)+1/2∈L.lattice := by
+    rw [show (1/2:ℂ)+1/2=1 by ring]
+    exact L.ω₁_mem_lattice
+  have hlat : ((1+Complex.I)/2:ℂ)+(1+Complex.I)/2∈L.lattice := by
+    rw [show ((1+Complex.I)/2:ℂ)+(1+Complex.I)/2=1+Complex.I by ring]
+    exact L.lattice.add_mem L.ω₁_mem_lattice L.ω₂_mem_lattice
+  have h3 := L.derivWeierstrassP_sq ((1+Complex.I)/2) d5Square_diag_half_ne
+  rw [d5HalfPeriod_derivative_zero L _ hlat,d5Square_halfperiod] at h3
+  have hg3 : L.g₃=0 := by simpa using h3.symm
+  have h2 := L.derivWeierstrassP_sq (1/2) d5Square_half_ne
+  rw [d5HalfPeriod_derivative_zero L _ h1lat,hg3] at h2
+  refine ⟨hg3,?_⟩
+  apply mul_right_cancel₀ d5Square_e_ne
+  linear_combination h2
+
+private theorem d5Square_deriv_cubic (z : ℂ) (hz : z∉ppavSquarePeriodPair.lattice) :
+    ppavSquarePeriodPair.derivWeierstrassP z^2 =
+      4*ppavSquarePeriodPair.weierstrassP z*
+        (ppavSquarePeriodPair.weierstrassP z-ppavSquarePeriodPair.weierstrassP (1/2))*
+        (ppavSquarePeriodPair.weierstrassP z+ppavSquarePeriodPair.weierstrassP (1/2)) := by
+  have h := ppavSquarePeriodPair.derivWeierstrassP_sq z hz
+  rw [d5Square_cubic.1,d5Square_cubic.2] at h
+  linear_combination h
+
+private theorem d5Square_value_gt_half {x : ℝ} (hx : 0<x) (hx' : x<1/2) :
+    (ppavSquarePeriodPair.weierstrassP (1/2)).re <
+      (ppavSquarePeriodPair.weierstrassP x).re := by
+  let L := ppavSquarePeriodPair
+  let p := L.weierstrassP
+  let e := p (1/2)
+  have heR : e.im=0 := by
+    simpa [e,p,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
+  by_contra h
+  obtain ⟨y,hy,hyx,hy1,hyP⟩ := d5Square_near_pole (e.re+1) x hx
+  have hcont : ContinuousOn (fun z : ℝ=>(p z).re) (Icc y x) := by
+    intro z hz
+    have hL : (z:ℂ)∉L.lattice := by simpa using d5Square_re_notMem
+      (hy.trans_le hz.1) (by linarith [hz.2]) 0
+    exact (Complex.continuous_re.continuousAt.comp
+      ((L.analyticOnNhd_weierstrassP _ hL).continuousAt.comp
+        Complex.continuous_ofReal.continuousAt)).continuousWithinAt
+  obtain ⟨z,hz,hze⟩ := intermediate_value_Icc' (le_of_lt hyx) hcont
+    (show e.re∈Icc ((p x).re) ((p y).re) from ⟨le_of_not_gt h,by linarith⟩)
+  have hzL : (z:ℂ)∉L.lattice := by simpa using d5Square_re_notMem
+    (hy.trans_le hz.1) (by linarith [hz.2]) 0
+  have hzA : (z:ℂ)+1/2∉L.lattice := by
+    convert d5Square_re_notMem (x:=z+1/2) (by linarith [hz.1]) (by linarith [hz.2]) 0 using 1
+    simp
+  have hzE : p z=e := Complex.ext hze (by simp [heR,p,L,d5Square_weierstrass_real])
+  have hp := d5Square_prod_horizontal z hzL hzA
+  change (p z-e)*(p ((z:ℂ)+1/2)-e)=2*e^2 at hp
+  rw [hzE,sub_self,zero_mul] at hp
+  exact (mul_ne_zero (by norm_num) (pow_ne_zero _ d5Square_e_ne)) hp.symm
+
+private theorem d5Square_deriv_real_nonzero {x : ℝ} (hx : 0<x) (hx' : x<1/2) :
+    (ppavSquarePeriodPair.derivWeierstrassP x).im=0 ∧
+      (ppavSquarePeriodPair.derivWeierstrassP x).re≠0 := by
+  let L := ppavSquarePeriodPair
+  let p := L.weierstrassP
+  let e := p (1/2)
+  let q := L.derivWeierstrassP x
+  have heR : e.im=0 := by simpa [e,p,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
+  have hpR : (p x).im=0 := d5Square_weierstrass_real x
+  have hePos : 0<e.re := d5Square_e_pos
+  have hpe : e.re<(p x).re := d5Square_value_gt_half hx hx'
+  have hL : (x:ℂ)∉L.lattice := by simpa using d5Square_re_notMem hx (by linarith) 0
+  have h := d5Square_deriv_cubic x hL
+  change q^2=4*p x*(p x-e)*(p x+e) at h
+  have hRe := congrArg Complex.re h
+  have hIm := congrArg Complex.im h
+  simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
+    Complex.sub_re,Complex.sub_im,hpR,heR] at hRe hIm
+  have hp : 0<4*(p x).re*((p x).re-e.re)*((p x).re+e.re) := by positivity
+  have hqn : q.re≠0 := by
+    intro hq
+    rw [hq,zero_mul] at hRe
+    nlinarith [sq_nonneg q.im]
+  have hz : q.re*q.im=0 := by nlinarith [hIm]
+  exact ⟨(mul_eq_zero.mp hz).resolve_left hqn,hqn⟩
+
+private theorem d5Square_deriv_quarter_negative :
+    (ppavSquarePeriodPair.derivWeierstrassP (1/4)).re<0 := by
+  let L := ppavSquarePeriodPair
+  let p := L.weierstrassP
+  let f (x:ℝ) := (p x).re
+  let q (x:ℝ) := (L.derivWeierstrassP x).re
+  obtain ⟨a,ha,ha',ha1,hap⟩ := d5Square_near_pole (p (1/4)).re (1/4) (by norm_num)
+  have hL (x:ℝ) (hx:x∈Icc a (1/4)) : (x:ℂ)∉L.lattice := by
+    simpa using d5Square_re_notMem (ha.trans_le hx.1) (by linarith [hx.2]) 0
+  have hf (x:ℝ) (hx:x∈Icc a (1/4)) : HasDerivAt f (q x) x := by
+    have h := (L.analyticOnNhd_weierstrassP x (hL x hx)).differentiableAt.hasDerivAt
+    rw [L.deriv_weierstrassP] at h
+    exact h.real_of_complex
+  have hc : ContinuousOn f (Icc a (1/4)) := fun x hx=>(hf x hx).continuousAt.continuousWithinAt
+  obtain ⟨x,hx,hm⟩ := exists_hasDerivAt_eq_slope f q ha' hc (fun x hx=>hf x ⟨hx.1.le,hx.2.le⟩)
+  have hneg : q x<0 := by
+    rw [hm]
+    exact div_neg_of_neg_of_pos (sub_neg.mpr (by simpa [f] using hap)) (sub_pos.mpr ha')
+  have hqcont : ContinuousOn q (Icc x (1/4)) := by
+    intro y hy
+    have hy' : y∈Icc a (1/4) := ⟨hx.1.le.trans hy.1,hy.2⟩
+    exact (Complex.continuous_re.continuousAt.comp
+      ((L.analyticOnNhd_derivWeierstrassP y (hL y hy')).continuousAt.comp
+        Complex.continuous_ofReal.continuousAt)).continuousWithinAt
+  by_contra h
+  obtain ⟨y,hy,hqy⟩ := intermediate_value_Icc hx.2.le hqcont
+    (show (0:ℝ)∈Icc (q x) (q (1/4)) from ⟨hneg.le,by simpa [q,Complex.ofReal_div] using le_of_not_gt h⟩)
+  have hqy' := d5Square_deriv_real_nonzero (ha.trans (hx.1.trans_le hy.1)) (by linarith [hy.2])
+  exact hqy'.2 hqy
+
+private def d5SquareDelta (z:ℂ) : ℂ :=
+  ppavSquarePeriodPair.derivWeierstrassP z /
+    (2*(ppavSquarePeriodPair.weierstrassP z-ppavSquarePeriodPair.weierstrassP (1/2)))
+
+private theorem d5SquareDelta_odd (z : ℂ) : d5SquareDelta (-z) = -d5SquareDelta z := by
+  simp [d5SquareDelta,PeriodPair.derivWeierstrassP_neg,PeriodPair.weierstrassP_neg,neg_div]
+
+private theorem d5SquareDelta_quarter :
+    d5SquareDelta (1/4) = -(1+(Real.sqrt 2:ℂ))*(Real.sqrt (ppavSquarePeriodPair.weierstrassP (1/2)).re:ℂ) := by
+  let L := ppavSquarePeriodPair
+  let e := L.weierstrassP (1/2)
+  let p := L.weierstrassP (1/4)
+  let q := L.derivWeierstrassP (1/4)
+  let s := (Real.sqrt 2:ℂ)
+  let t := (Real.sqrt e.re:ℂ)
+  have hs : s^2=2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
+  have hsp : 0<Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+  have hsN : s≠0 := by exact_mod_cast hsp.ne'
+  have heN : e≠0 := d5Square_e_ne
+  have hePos : 0<e.re := d5Square_e_pos
+  have heR : e.im=0 := by simpa [e,Complex.ofReal_div] using d5Square_weierstrass_real (1/2)
+  have ht : t^2=e := by
+    calc
+      t^2=(e.re:ℂ) := by exact_mod_cast Real.sq_sqrt hePos.le
+      _=e := Complex.ext (by simp) (by simp [heR])
+  have hp : p=(1+s)*e := ppavSquareWeierstrass_quarter
+  have hpe : p-e=s*e := by rw [hp]; ring
+  have hsq := d5Square_deriv_cubic (1/4) d5Square_quarter_ne
+  change q^2=4*p*(p-e)*(p+e) at hsq
+  have hδ : d5SquareDelta (1/4)=q/(2*s*e) := by
+    change q/(2*(p-e))=_
+    rw [hpe,mul_assoc]
+  have hδsq : (d5SquareDelta (1/4))^2=((1+s)*t)^2 := by
+    rw [hδ,div_pow,div_eq_iff (pow_ne_zero _ (mul_ne_zero (mul_ne_zero (by norm_num) hsN) heN)),mul_pow,ht,hsq,hpe,hp]
+    linear_combination (-4*e^3*s*(1+s))*hs
+  have hfactor : (d5SquareDelta (1/4)-(1+s)*t)*(d5SquareDelta (1/4)+(1+s)*t)=0 := by
+    linear_combination hδsq
+  rcases mul_eq_zero.mp hfactor with h|h
+  · have hR := congrArg Complex.re h
+    have hqneg : q.re<0 := d5Square_deriv_quarter_negative
+    have heeq : e=(e.re:ℂ) := Complex.ext (by simp) (by simpa using heR)
+    rw [hδ,heeq] at hR
+    have hneg : (q/(2*s*(e.re:ℂ))).re<0 := by
+      rw [show (2:ℂ)*s*(e.re:ℂ)=((2*Real.sqrt 2*e.re:ℝ):ℂ) by push_cast; rfl]
+      rw [Complex.div_ofReal_re]
+      exact div_neg_of_neg_of_pos hqneg (by positivity)
+    have hpos : ((1+s)*t).re>0 := by
+      change ((1+(Real.sqrt 2:ℂ))*(Real.sqrt e.re:ℂ)).re>0
+      simp [Complex.mul_re]
+      positivity
+    simp only [Complex.sub_re,Complex.zero_re] at hR
+    linarith
+  · change d5SquareDelta (1/4)=-(1+s)*t
+    linear_combination h
+
+end SquareCrossingDisplacements
+
+section SquareSixCrossings
+
+private theorem d5SquareDelta_secondChord :
+    d5SquareDelta (Complex.I/2-1/4) =
+      ((Real.sqrt 2:ℂ)-1)*(Real.sqrt (ppavSquarePeriodPair.weierstrassP (1/2)).re:ℂ) := by
+  let L := ppavSquarePeriodPair
+  let e := L.weierstrassP (1/2)
+  let p := L.weierstrassP (1/4)
+  let w := L.weierstrassP (Complex.I/2-1/4)
+  let q := L.derivWeierstrassP (1/4)
+  let r := L.derivWeierstrassP (Complex.I/2-1/4)
+  let s := (Real.sqrt 2:ℂ)
+  let t := (Real.sqrt e.re:ℂ)
+  have hs : s^2=2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
+  have hspos : 0<Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+  have hslt : Real.sqrt 2<2 := by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
+  have hsN : s≠0 := by exact_mod_cast hspos.ne'
+  have heN : e≠0 := d5Square_e_ne
+  have hp : p=(1+s)*e := ppavSquareWeierstrass_quarter
+  have hw : w=(1-s)*e := by
+    have h := ppavSquareWeierstrass_chord_difference
+    change p-w=2*s*e at h
+    rw [hp] at h
+    linear_combination -h
+  have hnon₁ : p+e≠0 := by
+    rw [hp,show (1+s)*e+e=(2+s)*e by ring]
+    refine mul_ne_zero ?_ heN
+    intro h
+    have hh := congrArg Complex.re h
+    simp [s] at hh
+    linarith
+  have hnon₂ : w+e≠0 := by
+    rw [hw,show (1-s)*e+e=(2-s)*e by ring]
+    refine mul_ne_zero ?_ heN
+    intro h
+    have hh := congrArg Complex.re h
+    simp [s] at hh
+    linarith
+  have hnon₃ : p-e≠0 := by rw [hp,show (1+s)*e-e=s*e by ring]; exact mul_ne_zero hsN heN
+  have hnon₄ : w-e≠0 := by rw [hw,show (1-s)*e-e=(-s)*e by ring]; exact mul_ne_zero (neg_ne_zero.mpr hsN) heN
+  have hminus : -(1/4:ℂ)∉L.lattice := by
+    intro h; exact d5Square_quarter_ne (by simpa using L.lattice.neg_mem h)
+  have hchord : -(1/4:ℂ)+Complex.I/2∉L.lattice := by
+    intro h
+    apply d5Square_re_notMem (x:=1/4) (by norm_num) (by norm_num) (-1/2)
+    convert L.lattice.neg_mem h using 1
+    push_cast
+    ring
+  have hprod : ∀ z, z∉L.lattice → z+Complex.I/2∉L.lattice →
+      (L.weierstrassP z-L.weierstrassP (Complex.I/2))*
+        (L.weierstrassP (z+Complex.I/2)-L.weierstrassP (Complex.I/2))=2*e^2 := by
+    intro z hz hza
+    rw [d5Square_ihalf_value,sub_neg_eq_add,sub_neg_eq_add]
+    exact d5Square_prod_vertical z hz hza
+  have h := d5HalfRatio_antiperiod L (mul_ne_zero (by norm_num) (pow_ne_zero _ heN)) hprod hminus hchord
+  rw [show -(1/4:ℂ)+Complex.I/2=Complex.I/2-1/4 by ring,
+    d5Square_ihalf_value,L.weierstrassP_neg,L.derivWeierstrassP_neg,sub_neg_eq_add,
+    sub_neg_eq_add,neg_div,neg_neg] at h
+  change r/(2*(w+e))=q/(2*(p+e)) at h
+  have hr : r*(2*(p+e))=q*(2*(w+e)) :=
+    (div_eq_div_iff (mul_ne_zero (by norm_num) hnon₂) (mul_ne_zero (by norm_num) hnon₁)).mp h
+  have hq := d5SquareDelta_quarter
+  change q/(2*(p-e))= -(1+s)*t at hq
+  have hqd := (div_eq_iff (mul_ne_zero (by norm_num) hnon₃)).mp hq
+  change r/(2*(w-e))=(s-1)*t
+  apply (div_eq_iff (mul_ne_zero (by norm_num) hnon₄)).mpr
+  apply mul_right_cancel₀ (mul_ne_zero (show (2:ℂ)≠0 by norm_num) hnon₁)
+  rw [hr,hqd,hp,hw]
+  linear_combination (8*s*t*e^2)*hs
+
+/-- The six actual nonzero separations have the cyclic values dictated by the
+two marked chords and the period velocity entries S₀₂=S₁₂=1, S₀₁=0. -/
+private def d5SquareCrossShift : Fin 6→ℂ := ![
+  d5SquareDelta (Complex.I/2-1/4)+d5SquareDelta (1/4),
+  d5SquareDelta (1/4),d5SquareDelta (1/4),
+  d5SquareDelta (1/4)+d5SquareDelta (Complex.I/2-1/4),
+  d5SquareDelta (Complex.I/2-1/4),d5SquareDelta (Complex.I/2-1/4)]
+
+private theorem d5SquareCrossShift_values :
+    d5SquareCrossShift = fun n => (Real.sqrt (ppavSquarePeriodPair.weierstrassP (1/2)).re:ℂ) *
+      (![(-2:ℂ),-1-(Real.sqrt 2:ℂ),-1-(Real.sqrt 2:ℂ),-2,
+        (Real.sqrt 2:ℂ)-1,(Real.sqrt 2:ℂ)-1] : Fin 6→ℂ) n := by
+  funext n
+  fin_cases n <;> simp [d5SquareCrossShift,d5SquareDelta_quarter,d5SquareDelta_secondChord] <;> ring
+
+private theorem d5SquareCrossShift_ne (n : Fin 6) : d5SquareCrossShift n≠0 := by
+  rw [d5SquareCrossShift_values]
+  have ht : (Real.sqrt (ppavSquarePeriodPair.weierstrassP (1/2)).re:ℂ)≠0 := by
+    exact_mod_cast (Real.sqrt_pos.2 d5Square_e_pos).ne'
+  have hs : 1<Real.sqrt 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ)≤2),Real.sqrt_nonneg 2]
+  apply mul_ne_zero ht
+  fin_cases n <;> simp
+  all_goals
+    intro h
+    have hh := congrArg Complex.re h
+    simp at hh
+    linarith
+
+end SquareSixCrossings
+section ShiftedDolbeault
+
+open TruthMines.Core.Geometry.Hodge.TorusHodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TorusDolbeaultSymbols TorusDolbeaultModes TorusDolbeaultFourier
+open TorusFourierSynthesis TorusFourierWeights TorusModeVector DerivativeTypes
+open ContinuousAlternatingMap
+
+variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+  [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [Fintype ι]
+variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
+  (b : Module.Basis ι ℤ L)
+
+/-- The logarithmic differential of a possibly non-integral unitary character. -/
+private def d5RealPhase (r : ι → ℝ) : E →L[ℝ] ℝ :=
+  ∑ i, r i • coordinateCLM L b i
+
+private def d5Phase (r : ι → ℝ) : E →L[ℝ] ℂ :=
+  prefactor • Complex.ofRealCLM.comp (d5RealPhase L b r)
+
+private def d5Eta (r : ι → ℝ) : E →L[ℝ] ℂ :=
+  minusPart (d5Phase L b r)
+
+private theorem d5RealPhase_apply (r : ι → ℝ) (x : E) :
+    d5RealPhase L b r x = ∑ j, r j * (b.ofZLatticeBasis ℝ L).coord j x := by
+  simp [d5RealPhase, coordinateCLM_apply, Module.Basis.equivFun_apply,
+    Module.Basis.coord_apply, smul_eq_mul]
+
+private theorem d5Phase_apply (r : ι → ℝ) (x : E) :
+    d5Phase L b r x = prefactor * ((d5RealPhase L b r x : ℝ) : ℂ) := by
+  simp [d5Phase,smul_eq_mul]
+
+private theorem d5Phase_re (r : ι → ℝ) (x : E) : (d5Phase L b r x).re = 0 := by
+  simp [d5Phase_apply,prefactor,Complex.mul_re,Complex.mul_im]
+
+private theorem d5Phase_im (r : ι → ℝ) (x : E) :
+    (d5Phase L b r x).im = 2 * Real.pi * d5RealPhase L b r x := by
+  simp [d5Phase_apply,prefactor,Complex.mul_re,Complex.mul_im,mul_comm]
+
+private theorem d5Eta_im (r : ι → ℝ) (x : E) :
+    (d5Eta L b r x).im = Real.pi * (∑ j, r j * (b.ofZLatticeBasis ℝ L).coord j x) := by
+  simp only [d5Eta, minusPart, _root_.smul_apply, _root_.add_apply,
+    ContinuousLinearMap.comp_apply, Slots.J_apply, smul_eq_mul, Complex.mul_im, Complex.add_im,
+    Complex.add_re, Complex.div_re, Complex.div_im, Complex.one_re, Complex.one_im,
+    Complex.normSq_ofNat, Complex.I_re, Complex.I_im,d5Phase_re,d5Phase_im,zero_mul,one_mul,
+    zero_add,add_zero,d5RealPhase_apply]
+  norm_num [Complex.mul_re,Complex.mul_im,d5Phase_re]
+  ring
+
+private theorem d5Eta_I (r : ι → ℝ) (x : E) :
+    d5Eta L b r (Complex.I • x) = -Complex.I * d5Eta L b r x := by
+  rw [d5Eta,minusPart_complex_smul,Complex.conj_I]
+  rfl
+
+private def d5Dir (r : ι → ℝ) : E := ∑ j, r j • (b.ofZLatticeBasis ℝ L) j
+
+private def d5Squares (r : ι → ℝ) : ℝ := ∑ j, (r j)^2
+
+private theorem d5Dir_coord (r : ι → ℝ) (j : ι) :
+    (b.ofZLatticeBasis ℝ L).coord j (d5Dir L b r) = r j := by
+  classical
+  simp [d5Dir,Module.Basis.coord_apply,Finsupp.single_apply]
+
+private theorem d5Eta_dir_im (r : ι → ℝ) :
+    (d5Eta L b r (d5Dir L b r)).im = Real.pi * d5Squares r := by
+  simp [d5Eta_im,d5Dir_coord,d5Squares,pow_two]
+
+private def d5ContractDir (r : ι → ℝ) : E :=
+  (starRingEnd ℂ) ((d5Eta L b r (d5Dir L b r))⁻¹) • d5Dir L b r
+
+private theorem d5ContractDir_eval (r : ι → ℝ) (hr : 0 < d5Squares r) :
+    d5Eta L b r (d5ContractDir L b r) = 1 := by
+  have hn : d5Eta L b r (d5Dir L b r) ≠ 0 := by
+    intro h
+    have hi := d5Eta_dir_im L b r
+    rw [h,Complex.zero_im] at hi
+    exact (ne_of_gt (mul_pos Real.pi_pos hr)) hi.symm
+  unfold d5ContractDir d5Eta
+  rw [minusPart_complex_smul,Complex.conj_conj]
+  exact inv_mul_cancel₀ hn
+
+/-- A lower bound on the shifted frequency distance controls the whole
+contracting family uniformly, including arbitrarily large frequencies. -/
+private theorem d5ContractDir_bound (r : ι → ℝ) {ε : ℝ} (hε : 0 < ε)
+    (hr : ε ≤ d5Squares r) :
+    ‖d5ContractDir L b r‖ ≤ (1+ε⁻¹)*basisNormSum (b.ofZLatticeBasis ℝ L)/Real.pi := by
+  have hs : 0 < d5Squares r := hε.trans_le hr
+  have hp : Real.pi * d5Squares r ≤ ‖d5Eta L b r (d5Dir L b r)‖ := by
+    rw [← d5Eta_dir_im L b r]
+    exact Complex.im_le_norm _
+  have hpositive := (mul_pos Real.pi_pos hs).trans_le hp
+  let B := b.ofZLatticeBasis ℝ L
+  have hB : 0 ≤ basisNormSum B := Finset.sum_nonneg (fun _ _=>norm_nonneg _)
+  have hK : 0 ≤ (1+ε⁻¹)*basisNormSum B/Real.pi := by positivity
+  have hOne : 1 ≤ d5Squares r / ε := (le_div_iff₀ hε).2 (by simpa using hr)
+  have habs (j : ι) : |r j| ≤ d5Squares r * (1+ε⁻¹) := by
+    have hsq : (r j)^2 ≤ d5Squares r :=
+      Finset.single_le_sum (fun i _=>sq_nonneg (r i)) (Finset.mem_univ j)
+    have hn : |r j| ≤ (r j)^2+1 := by nlinarith [sq_nonneg (|r j|-1/2),sq_abs (r j)]
+    calc
+      _ ≤ d5Squares r+1 := by linarith
+      _ ≤ d5Squares r+d5Squares r/ε := add_le_add_left hOne _
+      _ = _ := by ring
+  have hd : ‖d5Dir L b r‖ ≤ d5Squares r*(1+ε⁻¹)*basisNormSum B := by
+    calc
+      _ ≤ ∑ j, ‖r j • B j‖ := norm_sum_le _ _
+      _ ≤ ∑ j, (d5Squares r*(1+ε⁻¹))*‖B j‖ := by
+        apply Finset.sum_le_sum
+        intro j hj
+        rw [norm_smul,Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_right (habs j) (norm_nonneg _)
+      _ = _ := by rw [basisNormSum,Finset.mul_sum]
+  rw [d5ContractDir,norm_smul,Complex.norm_conj,norm_inv,← div_eq_inv_mul,div_le_iff₀ hpositive]
+  calc
+    _ ≤ d5Squares r*(1+ε⁻¹)*basisNormSum B := hd
+    _ = (1+ε⁻¹)*basisNormSum B/Real.pi*(Real.pi*d5Squares r) := by
+      field_simp [Real.pi_ne_zero]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hp hK
+
+/-- A single nonintegral phase coordinate excludes resonance and gives a
+strict lower bound for all translated integral frequencies. -/
+private theorem d5Shift_gap (α : ι → ℝ) (j : ι) (hn : ∀ m : ℤ, α j ≠ (m : ℝ)) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ m : ι → ℤ, ε ≤ d5Squares (fun i => (m i : ℝ)+α i) := by
+  let z := ⌊α j⌋
+  let a := α j-(z:ℝ)
+  have h0 : 0 < a := sub_pos.mpr (lt_of_le_of_ne (Int.floor_le _) (Ne.symm (hn z)))
+  have h1 : a < 1 := by
+    dsimp [a,z]
+    linarith [Int.lt_floor_add_one (α j)]
+  let δ := min a (1-a)
+  have hδ : 0 < δ := lt_min h0 (sub_pos.mpr h1)
+  refine ⟨δ^2,sq_pos_of_pos hδ,fun m=>?_⟩
+  have he : (m j : ℝ)+α j = ((m j+z : ℤ):ℝ)+a := by push_cast; dsimp [a]; ring
+  have hm : δ ≤ |(m j : ℝ)+α j| := by
+    rw [he]
+    by_cases hz : 0 ≤ m j+z
+    · have hzr : (0:ℝ) ≤ ((m j+z : ℤ):ℝ) := by exact_mod_cast hz
+      exact (min_le_left _ _).trans (le_trans (by linarith) (le_abs_self _))
+    · have hz' : m j+z ≤ -1 := by omega
+      have hzr : ((m j+z : ℤ):ℝ) ≤ -1 := by exact_mod_cast hz'
+      exact (min_le_right _ _).trans (le_trans (by linarith) (neg_le_abs _))
+  have hsq : δ^2 ≤ ((m j : ℝ)+α j)^2 := by
+    rw [← sq_abs ((m j : ℝ)+α j)]
+    exact pow_le_pow_left₀ hδ.le hm _
+  exact hsq.trans (Finset.single_le_sum (fun i _=>sq_nonneg ((m i:ℝ)+α i)) (Finset.mem_univ j))
+
+variable {k : ℕ}
+
+/-- The Koszul contracting identity for a nonresonant translated frequency. -/
+private theorem d5ShiftedKoszul (r : ι → ℝ) (hr : 0 < d5Squares r) (a : Alt (k+1) E) :
+    antiInterior (d5ContractDir L b r) (leftWedge (d5Eta L b r) a) +
+      leftWedge (d5Eta L b r) (antiInterior (d5ContractDir L b r) a) = a := by
+  rw [antiInterior_koszul _ (d5Eta_I L b r),d5ContractDir_eval L b r hr,one_smul]
+
+/-- The translated mode contraction preserves rapid decay, using the uniform
+lower bound rather than a bound depending on the individual mode. -/
+private theorem d5ShiftedRapid (α : ι → ℝ) {ε : ℝ} (hε : 0<ε)
+    (hgap : ∀ m : ι → ℤ, ε ≤ d5Squares (fun i=>(m i:ℝ)+α i))
+    (a : (ι→ℤ)→Alt (k+1) E) (ha : RapidDecay a) :
+    RapidDecay (fun m=>antiInterior (d5ContractDir L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
+  intro n
+  obtain ⟨C,hC,h⟩ := ha n
+  let R := (1+ε⁻¹)*basisNormSum (b.ofZLatticeBasis ℝ L)/Real.pi
+  have hR : 0 ≤ R := (norm_nonneg _).trans (d5ContractDir_bound L b _ hε (hgap 0))
+  refine ⟨R*C,mul_nonneg hR hC,fun m=>?_⟩
+  calc
+    _ ≤ freqHeight m^n * (‖a m‖ * ‖d5ContractDir L b (fun i=>(m i:ℝ)+α i)‖) :=
+      mul_le_mul_of_nonneg_left (norm_antiInterior_le _ _) (pow_nonneg (height_pos m).le _)
+    _ ≤ freqHeight m^n*(‖a m‖*R) := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (d5ContractDir_bound L b _ hε (hgap m)) (norm_nonneg _))
+      (pow_nonneg (height_pos m).le _)
+    _ = R*(freqHeight m^n*‖a m‖) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (h m) hR
+
+end ShiftedDolbeault
+
+section ShiftedDolbeaultActual
+
+open TruthMines.Core.Geometry.Hodge.TorusHodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TorusDolbeaultSymbols TorusDolbeaultModes TorusDolbeaultFourier TorusLefschetzWedge
+open TorusFourierSynthesis TorusFourierWeights TorusModeVector DerivativeTypes ExponentialSeries
+open ContinuousAlternatingMap
+
+variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+  [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [Fintype ι]
+variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
+  (b : Module.Basis ι ℤ L) {k : ℕ}
+
+private theorem d5Eta_shift (α : ι → ℝ) (m : ι → ℤ) :
+    d5Eta L b (fun i=>(m i:ℝ)+α i) = etaMode L b m+d5Eta L b α := by
+  have hp : d5Phase L b (fun i=>(m i:ℝ)+α i)=modeLinear L b m+d5Phase L b α := by
+    ext x
+    simp only [d5Phase_apply,modeLinear_apply,modeReal_apply,d5RealPhase_apply,
+      _root_.add_apply,add_mul,Finset.sum_add_distrib,Complex.ofReal_add,mul_add,Module.Basis.equivFun_apply,Module.Basis.coord_apply]
+  rw [d5Eta,etaMode,hp,d5Eta]
+  ext x
+  simp [minusPart,smul_eq_mul,mul_add]
+  ring
+
+private theorem d5Wedge_add (u v : E →L[ℝ] ℂ) (a : Alt k E) :
+    leftWedge (u+v) a = leftWedge u a+leftWedge v a := by
+  ext w
+  simp only [leftWedge_apply,_root_.add_apply,ContinuousAlternatingMap.add_apply,add_mul,smul_add,
+    Finset.sum_add_distrib]
+
+private theorem d5Rapid_constWedge (ξ : E →L[ℝ] ℂ) (a : (ι→ℤ)→Alt k E) (ha : RapidDecay a) :
+    RapidDecay (fun m=>leftWedge ξ (a m)) := by
+  intro n
+  obtain ⟨C,hC,h⟩:=ha n
+  let R := ((k:ℝ)+1)*‖ξ‖
+  have hR : 0≤R := by positivity
+  refine ⟨R*C,mul_nonneg hR hC,fun m=>?_⟩
+  calc
+    _ ≤ freqHeight m^n * (R*‖a m‖) :=
+      mul_le_mul_of_nonneg_left (norm_leftWedge_le _ _) (pow_nonneg (height_pos m).le _)
+    _ = R*(freqHeight m^n*‖a m‖) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (h m) hR
+
+private theorem d5Rapid_add (a c : (ι→ℤ)→Alt k E) (ha : RapidDecay a) (hc : RapidDecay c) :
+    RapidDecay (fun m=>a m+c m) := by
+  intro n
+  obtain ⟨A,hA,ha⟩:=ha n
+  obtain ⟨C,hC,hc⟩:=hc n
+  refine ⟨A+C,add_nonneg hA hC,fun m=>?_⟩
+  calc
+    _ ≤ freqHeight m^n * (‖a m‖+‖c m‖) :=
+      mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg (height_pos m).le _)
+    _ = freqHeight m^n*‖a m‖+freqHeight m^n*‖c m‖ := by ring
+    _ ≤ _ := add_le_add (ha m) (hc m)
+
+private theorem d5Rapid_shiftWedge (α : ι→ℝ) (a : (ι→ℤ)→Alt k E) (ha : RapidDecay a) :
+    RapidDecay (fun m=>leftWedge (d5Eta L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
+  simp only [d5Eta_shift,d5Wedge_add]
+  exact d5Rapid_add _ _ (rapidDecay_wedgeMode L b _ ha) (d5Rapid_constWedge (d5Eta L b α) _ ha)
+
+/-- The actual scalar Dolbeault differential after passing from unitary
+quasiperiodic functions to periodic forms using the exponential character. -/
+private def d5ShiftedDiff (α : ι→ℝ) (p : ℕ) (a : TorusSmoothForm L k) :=
+  dTypeMinus p a+wedgeOneForm L (d5Eta L b α) a
+
+private theorem d5ShiftedDiff_synthesize (α : ι→ℝ) (p : ℕ) (hp : p≤k)
+    (A : (ι→ℤ)→Alt k E) (hA : RapidDecay A)
+    (hweight : ∀ m,K (A m)=weight k p • A m) :
+    d5ShiftedDiff L b α p (synthesize L b A hA) =
+      synthesize L b (fun m=>leftWedge (d5Eta L b (fun i=>(m i:ℝ)+α i)) (A m))
+        (d5Rapid_shiftWedge L b α A hA) := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  rw [d5ShiftedDiff,TorusSmoothForm.lift_add,Pi.add_apply,
+    lift_dbar_synthesize L b p hp A hA hweight x,lift_wedgeOneForm,lift_synthesize,lift_synthesize]
+  let ξ := d5Eta L b α
+  have h1 := term_summable L b _ (rapidDecay_wedgeMode L b A hA) x
+  have h2 := term_summable L b _ (d5Rapid_constWedge ξ A hA) x
+  have hMap := (leftWedgeCLM ξ : Alt k E →L[ℂ] Alt (k+1) E).map_tsum
+    (term_summable L b A hA x)
+  change (∑' m,term (modeLinear L b m) (leftWedge (etaMode L b m) (A m)) x) +
+      leftWedgeCLM ξ (∑' m,term (modeLinear L b m) (A m) x) = _
+  rw [hMap]
+  have hMapMode (m : ι→ℤ) : leftWedgeCLM ξ (term (modeLinear L b m) (A m) x)=
+      term (modeLinear L b m) (leftWedge ξ (A m)) x := by
+    simp only [term,map_smul,leftWedgeCLM_apply]
+  simp_rw [hMapMode]
+  rw [← h1.tsum_add h2]
+  apply tsum_congr
+  intro m
+  rw [d5Eta_shift,d5Wedge_add]
+  simp [term,smul_add,ξ]
+
+private theorem d5ShiftedDiff_coeff (α : ι→ℝ) (p : ℕ) (hp : p≤k)
+    (a : TorusSmoothForm L k) (ha : a∈torusPureForms L p) (m : ι→ℤ) :
+    formCoeff L b (d5ShiftedDiff L b α p a) m =
+      leftWedge (d5Eta L b (fun i=>(m i:ℝ)+α i)) (formCoeff L b a m) := by
+  have hA := formCoeff_rapid L b a
+  have hw := coeff_pure L b p a ha
+  have h := d5ShiftedDiff_synthesize L b α p hp (formCoeff L b a) hA hw
+  rw [synthesize_fourier_coeff L b a] at h
+  rw [h,coeff_synthesize]
+
+/-- A genuine closed form for a nonresonant flat character connection is
+exact. The primitive is a smooth Fourier synthesis with bounded contraction
+at every translated mode. -/
+private theorem d5Shifted_acyclic (α : ι→ℝ) (j : ι) (hn : ∀ m:ℤ,α j≠(m:ℝ))
+    (p : ℕ) (hp : p≤k) (a : TorusSmoothForm L (k+1)) (ha : a∈torusPureForms L p)
+    (hz : d5ShiftedDiff L b α p a=0) :
+    ∃ c : TorusSmoothForm L k, c∈torusPureForms L p ∧ d5ShiftedDiff L b α p c=a := by
+  obtain ⟨ε,hε,hgap⟩ := d5Shift_gap α j hn
+  let A := formCoeff L b a
+  let C (m : ι→ℤ) := antiInterior (d5ContractDir L b (fun i=>(m i:ℝ)+α i)) (A m)
+  have hC : RapidDecay C := d5ShiftedRapid L b α hε hgap A (formCoeff_rapid L b a)
+  have hw : ∀ m,K (C m)=weight k p • C m := fun m=>antiInterior_weight _ _ (coeff_pure L b p a ha m) _
+  refine ⟨synthesize L b C hC,synthesize_pure L b p C hC hw,?_⟩
+  have hZ (m : ι→ℤ) : leftWedge (d5Eta L b (fun i=>(m i:ℝ)+α i)) (A m)=0 := by
+    rw [← d5ShiftedDiff_coeff L b α p (hp.trans (Nat.le_succ k)) a ha m,hz,formCoeff_zero]
+  have hQ (m : ι→ℤ) : leftWedge (d5Eta L b (fun i=>(m i:ℝ)+α i)) (C m)=A m := by
+    have h := d5ShiftedKoszul L b _ (hε.trans_le (hgap m)) (A m)
+    rw [hZ] at h
+    have hz' : antiInterior (d5ContractDir L b (fun i=>(m i:ℝ)+α i)) (0 : Alt (k+2) E)=0 := by
+      ext v
+      simp [antiInterior]
+    rw [hz',zero_add] at h
+    exact h
+  rw [d5ShiftedDiff_synthesize L b α p hp C hC hw]
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  rw [lift_synthesize,← synthesize_fourier_coeff L b a, lift_synthesize]
+  exact tsum_congr (fun m=>by rw [hQ])
+
+end ShiftedDolbeaultActual
 
 
 end
