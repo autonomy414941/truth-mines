@@ -24,9 +24,6 @@ def areaScale (F : Fields) (p : OrbitPlane) : ℝ := Real.exp (2*F.k p)
 Unlike exp(a+log V), this vanishes at the two collapsed axes. -/
 def completionDensity (F : Fields) (p : OrbitPlane) : ℝ := F.axial p * Real.exp (F.conformal p)
 
-@[simp] theorem completionDensity_axis (F : Fields) {p : OrbitPlane} (h : F.axial p=0) :
-    completionDensity F p=0 := by simp [completionDensity,h]
-
 /-- The cyclic Gram determinant radius, not prescribed in advance. -/
 def orbitRadius (F : Fields) (p : OrbitPlane) : ℝ := F.lapse p * F.axial p
 

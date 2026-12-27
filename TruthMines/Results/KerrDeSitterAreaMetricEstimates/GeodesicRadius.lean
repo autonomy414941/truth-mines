@@ -104,4 +104,46 @@ theorem radial_warping_le {g : PseudoRiemannianMetric I₀ X}
   rw [hh] at hn
   exact (div_le_iff₀ (mul_pos u v)).mp (sub_nonneg.mp hn)
 
+/-- Along any regular unit-speed geodesic in the actual Einstein orbit chart,
+the radial part of the index test has the correct sign. The unweighted
+surface support is left as a separate ordinary second-variation estimate,
+rather than assumed to be a smooth distance function. -/
+theorem geodesic_weighted_index_bound {g : PseudoRiemannianMetric I₀ X}
+    {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
+    {c : OpenPartialHomeomorph X SpacetimeModel} {F : Fields} {shift : OrbitPlane→ℝ}
+    {Ω : Set OrbitPlane} {μ Λ r : ℝ} (hm : 0<μ) (hΛ : 0≤Λ) (hr : 0<r)
+    {x z a b : ℝ→ℝ} {points : ℝ→X}
+    (P : ∀t∈Icc 0 r, CircularEinsteinPoint g D c (points t)
+      (conformalBase μ F.conformal) F.lapse F.axial shift Ω Λ)
+    (chart : ∀t∈Icc 0 r, proj (c (points t))=curvePoint x z t)
+    (S : F.Solves μ Λ Ω) (shiftEq : F.IsShift μ shift Ω)
+    (unit : ∀t∈Icc 0 r, areaMetric μ F (curvePoint x z t) (a t,b t) (a t,b t)=1)
+    (dx : ∀t∈Icc 0 r, HasDerivAt x (a t) t) (dz : ∀t∈Icc 0 r, HasDerivAt z (b t) t)
+    (da : ∀t∈Icc 0 r, HasDerivAt a (geoAcceleration μ F (curvePoint x z t) (a t) (b t) 0) t)
+    (db : ∀t∈Icc 0 r, HasDerivAt b (geoAcceleration μ F (curvePoint x z t) (a t) (b t) 1) t)
+    (integrable : MeasureTheory.IntegrableOn
+      (fun t=>t^2*gaussianCurvature μ F (curvePoint x z t)) (Icc 0 r))
+    {ordinary : ℝ} (index : ordinary ≤
+      4-(2/r)*(∫ t in 0..r,t^2*gaussianCurvature μ F (curvePoint x z t))) :
+    ordinary+2*r*(scalarSpeed (orbitRadius F) (curvePoint x z r) (a r) (b r) /
+      orbitRadius F (curvePoint x z r))≤6 := by
+  let q:=curvePoint x z
+  have inside (t : ℝ) (ht : t∈Icc 0 r) : q t∈Ω := by
+    change curvePoint x z t∈Ω; rw [←chart t ht]; exact (P t ht).interior
+  have reg (t : ℝ) (ht : t∈Icc 0 r) : ContDiffAt ℝ 2 (orbitRadius F) (q t) := by
+    have N:=(P t ht).regular.isOpen.mem_nhds (inside t ht)
+    exact (S.Ureg.contDiffAt N).mul (S.Vreg.contDiffAt N)
+  apply weighted_square_distance_index_bound hr
+    (ρ:=fun t=>orbitRadius F (q t)) (u:=fun t=>scalarSpeed (orbitRadius F) (q t) (a t) (b t))
+    (v:=fun t=>eval2 (fun i j=>orbitHess (conformalBase μ F.k) (orbitRadius F) i j (q t)) (a t) (b t))
+    (K:=fun t=>gaussianCurvature μ F (q t))
+  · intro t ht; exact chain_rule (dx t ht) (dz t ht) ((reg t ht).differentiableAt (by norm_num))
+  · intro t ht; exact hessian_along_geodesic (reg t ht) (dx t ht) (dz t ht) (da t ht) (db t ht)
+  · intro t ht; obtain ⟨U,V⟩:=S.positive _ (inside t ht); exact mul_pos U V
+  · intro t ht
+    have h:=radial_warping_le hm hΛ (P t ht) S shiftEq (a:=a t) (b:=b t)
+    simpa only [chart t ht] using h (by rw [chart t ht];exact unit t ht)
+  · exact integrable
+  · exact index
+
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
