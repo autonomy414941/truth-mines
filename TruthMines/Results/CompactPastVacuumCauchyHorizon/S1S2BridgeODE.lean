@@ -24,7 +24,6 @@ via a linear 1D warped-product ODE `B''(w) = s(w)(2 - s(w)) B(w)` with `p(w) = 1
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-set_option maxSynthPendingDepth 3
 
 open Set Filter Topology Bundle Finset Metric
 open scoped Manifold ContDiff Real BigOperators NNReal
@@ -1238,7 +1237,7 @@ private theorem omega2_connected : IsConnected bridgeOmega2Set := by
       have hdist : dist u v=t := by
         rw [dist_eq_norm]
         have H:=vec3_norm_sq (u-v)
-        simp only [PiLp.sub_apply,v,mkVec3_zero,mkVec3_one,mkVec3_two,sub_self,zero_pow] at H
+        simp only [PiLp.sub_apply,v,mkVec3_zero,mkVec3_one,mkVec3_two,sub_self] at H
         have hu2 : u 2=0 := hXY.2
         rw [hu2,zero_sub,neg_sq] at H
         nlinarith [norm_nonneg (u-v)]
@@ -1371,9 +1370,6 @@ private theorem rawGlue_involutive {u : Vec3} (hu0 : 0<bridgeR u) (huW : bridgeR
   rw [show bridgeR (tubeMove u (a*bridgeX u) (a*bridgeY u))=bridgeWStar-r from hR,
     show bridgeX (tubeMove u (a*bridgeX u) (a*bridgeY u))=a*bridgeX u from hX,
     show bridgeY (tubeMove u (a*bridgeX u) (a*bridgeY u))=a*bridgeY u from hY]
-  change tubeMove (tubeMove u (a*bridgeX u) (a*bridgeY u))
-    (((bridgeWStar-(bridgeWStar-r))/(bridgeWStar-r))*(a*bridgeX u))
-    (((bridgeWStar-(bridgeWStar-r))/(bridgeWStar-r))*(a*bridgeY u))=u
   rw [tubeMove_comp hu hx]
   have hmul (z : ℝ) : ((bridgeWStar-(bridgeWStar-r))/(bridgeWStar-r))*(a*z)=z := by
     have hrne : r≠0 := hu0.ne'
@@ -1476,7 +1472,7 @@ private theorem bridgeGlue_source (x : Ω₁) :
 private theorem bridgeGlue_target (y : Ω₂) :
     y∈bridgeGlueHomeo.target ↔ y.val∈rawGlueTarget := by
   simp only [bridgeGlueHomeo,OpenPartialHomeomorph.trans_target,OpenPartialHomeomorph.symm_target,
-    incl₂_source,incl₁_target,mem_inter_iff,mem_univ,true_and,Set.mem_preimage,incl₂_apply]
+    incl₂_source,incl₁_target,mem_inter_iff,mem_univ,true_and,Set.mem_preimage]
   change (y.val∈rawGlueTarget ∧ rawGlueFwd y.val∈bridgeOmega1Set) ↔ _
   exact ⟨And.left,fun h=>⟨h,glueSource_subset (rawGlue_target_source h)⟩⟩
 
@@ -1551,13 +1547,13 @@ private def bridgeChart₁ : OpenPartialHomeomorph BridgeS Vec3 := leftOpen.symm
 private def bridgeChart₂ : OpenPartialHomeomorph BridgeS Vec3 := rightOpen.symm.trans incl₂
 
 private theorem bridgeChart₁_source : bridgeChart₁.source=range in₁ := by
-  simp [bridgeChart₁,OpenPartialHomeomorph.trans_source,leftOpen_target,incl₁_source]
+  simp [bridgeChart₁,leftOpen_target,incl₁_source]
 private theorem bridgeChart₂_source : bridgeChart₂.source=range in₂ := by
-  simp [bridgeChart₂,OpenPartialHomeomorph.trans_source,rightOpen_target,incl₂_source]
+  simp [bridgeChart₂,rightOpen_target,incl₂_source]
 private theorem bridgeChart₁_target : bridgeChart₁.target=bridgeOmega1Set := by
-  simp [bridgeChart₁,OpenPartialHomeomorph.trans_target,leftOpen_source,incl₁_target]
+  simp [bridgeChart₁,leftOpen_source,incl₁_target]
 private theorem bridgeChart₂_target : bridgeChart₂.target=bridgeOmega2Set := by
-  simp [bridgeChart₂,OpenPartialHomeomorph.trans_target,rightOpen_source,incl₂_target]
+  simp [bridgeChart₂,rightOpen_source,incl₂_target]
 
 private theorem bridgeChart₁_at (x : Ω₁) : bridgeChart₁ (in₁ x)=x.val := by
   change (leftOpen.symm (leftOpen x)).val=_
@@ -2007,7 +2003,11 @@ private theorem flat_right_inv {c s : ℝ} (hcs : c^2+s^2=1) {Y : Vec3} (hY : Y�
   obtain ⟨_,_,hρ,_,hφ⟩:=flatBackward_props hcs hY
   unfold flatForward bridgeX bridgeY
   rw [hρ,hφ]
-  apply PiLp.ext; intro i; fin_cases i <;> simp [flatBackward] <;> ring
+  apply PiLp.ext; intro i
+  fin_cases i
+  · simp [flatBackward]
+  · simp [flatBackward]
+  · simp [flatBackward]; ring
 
 private def flatRaw (c s : ℝ) (hcs : c^2+s^2=1) : OpenPartialHomeomorph Vec3 Vec3 where
   toFun:=flatForward c s
@@ -2145,7 +2145,7 @@ private theorem puncInv_image_open {r : ℝ} (hr : r≤7) : IsOpen (puncInv '' M
       have ht : ‖Y‖<r := by simpa [mem_ball,dist_zero_right] using hY
       simpa [mem_closedBall,dist_zero_right] using ht.le.trans hr))
 
-private theorem south_small_iff {r : ℝ} (hr0 : 0<r) (hr : r<7) (x : Ω₂) :
+private theorem south_small_iff {r : ℝ} (_hr0 : 0<r) (hr : r<7) (x : Ω₂) :
     in₂ x∈puncSmall r ↔ x.val∈puncInv '' Metric.ball 0 r := by
   constructor
   · rintro ⟨Y,hY,he⟩
@@ -2236,7 +2236,7 @@ private theorem compact_compl_small {r : ℝ} (hr0 : 0<r) (hr : r<7) :
   rw [heq]
   exact hAc.union hBc
 
-private theorem closed_puncClosed {r : ℝ} (hr0 : 0<r) (hr : r<7) : IsClosed (puncClosed r) := by
+private theorem closed_puncClosed {r : ℝ} (_hr0 : 0<r) (hr : r<7) : IsClosed (puncClosed r) := by
   have hSub : Metric.closedBall (0:Vec3) r⊆flatTarget := fun Y hY=>
     closedBall7_flatTarget (by
       have H : ‖Y‖≤r := by simpa [mem_closedBall,dist_zero_right] using hY
@@ -2288,7 +2288,7 @@ private theorem closed_puncClosed {r : ℝ} (hr0 : 0<r) (hr : r<7) : IsClosed (p
 
 open TruthMines.VacuumTrappedSurfaces TruthMines.VacuumTrappedSurfaces.EmbeddedDevelopment
 open ExteriorODE.NativeExteriorPatch
-open scoped Matrix
+open scoped Matrix InnerProductSpace
 local notation "Bilin" => (Vec3→L[ℝ] Vec3→L[ℝ] ℝ)
 
 private theorem bridgeX_deriv {u : Vec3} (hu : 0<torusRhoSq3 u) :
@@ -2710,7 +2710,7 @@ private theorem gNorth_positive {u : Vec3} (hu : u∈bridgeOmega1Set) {v : Vec3}
     have hZ : dZ3 u v=0 := by nlinarith [sq_nonneg (dRad u v),sq_nonneg (b*dAng u v)]
     have H:=minor_polar_identity hr0 v v
     rw [hRad,hAng] at H
-    simp only [zero_mul,mul_zero,zero_div,add_zero] at H
+    simp only [mul_zero,zero_div,add_zero] at H
     have hX : dX3 u v=0 := by nlinarith [sq_nonneg (dY3 v)]
     have hY : dY3 v=0 := by nlinarith [sq_nonneg (dX3 u v)]
     have he:=dX3_sq_add_dY3_sq_add_scaled_dZ3_sq huρ v
@@ -2896,7 +2896,7 @@ private theorem pderiv_line {f : ℝ→ℝ} {X : Vec3} {v : ℝ}
   change HasFDerivAt (fun Y=>f (Y 0)) _ X at H
   unfold pderiv3
   rw [H.fderiv]
-  fin_cases i <;> simp [basisVec3,EuclideanSpace.proj]
+  fin_cases i <;> simp [basisVec3]
 
 private theorem pderiv_diagonal (f : Fin 3→ℝ→ℝ) (X : Vec3) (i j k : Fin 3)
     (hf : ∀ i,DifferentiableAt ℝ (f i) (X 0)) :
@@ -2919,8 +2919,7 @@ private theorem warped_inv {b : ℝ→ℝ} {X : Vec3} (hX : X∈warpedDomain b) 
   unfold warpedMetric
   rw [Matrix.diagonal_mul_diagonal]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [metricProfile,Matrix.diagonal,Matrix.one_apply] <;>
-    field_simp [hb.ne']
+  fin_cases i <;> fin_cases j <;> simp [metricProfile,Matrix.diagonal]; field_simp [hb.ne']
 
 private theorem warped_posDef {b : ℝ→ℝ} {X : Vec3} (hX : X∈warpedDomain b) :
     (warpedMetric b X).PosDef := by
@@ -2945,17 +2944,23 @@ private theorem warped_chris {b : ℝ→ℝ} (hb : ContDiff ℝ ∞ b) {X : Vec3
         if j=k ∧ i=0 ∧ j=1 then 2*b (X 0)*deriv b (X 0) else 0 := by
     rw [show (fun Y=>warpedMetric b Y j k)=(fun Y=>Matrix.diagonal (fun a=>metricProfile b a (Y 0)) j k) from rfl,
       pderiv_diagonal _ _ _ _ _ (fun l=>((profile_smooth hb l).differentiable (by simp)).differentiableAt)]
-    unfold metricProfile
-    by_cases e : j=1 <;> by_cases f : j=k ∧ i=0 <;> simp [e,f]
-    have H : HasDerivAt (fun t=>b t^2) _ (X 0) := (((hb.differentiable (by simp)).differentiableAt).hasDerivAt.pow 2)
-    rw [H.deriv]
-    ring
+    by_cases h : j=k ∧ i=0
+    · rw [ite_eq_left h]
+      by_cases hj : j=1
+      · rw [show (metricProfile b j)=(fun t=>b t^2) from by funext; simp [metricProfile,hj]]
+        rw [ite_eq_left ⟨h.1,h.2,hj⟩]
+        have H : HasDerivAt (fun t=>b t^2) _ (X 0) := ((hb.differentiable (by simp)).differentiableAt.hasDerivAt.pow 2)
+        rw [H.deriv]
+        ring
+      · rw [show (metricProfile b j)=(fun _=>1) from by funext; simp [metricProfile,hj]]
+        simp [hj]
+    · rw [ite_eq_right h,ite_eq_right (fun h' => h ⟨h'.1,h'.2.1⟩)]
   unfold christoffel3
   simp_rw [hp]
   rw [warped_inv hX]
   fin_cases c <;> fin_cases a <;> fin_cases d <;>
     norm_num [gammaProfile,Fin.sum_univ_three,Matrix.diagonal] <;>
-    field_simp [hB.ne'] <;> ring
+    field_simp [hB.ne']
 
 private def gammaRate (b : ℝ→ℝ) (c a d : Fin 3) (t : ℝ) : ℝ :=
   if c=0 ∧ a=1 ∧ d=1 then -((deriv b t)^2+b t*deriv (deriv b) t)
@@ -3059,8 +3064,13 @@ private theorem warped_div {b σ : ℝ→ℝ} (hb : ContDiff ℝ ∞ b) (hσ : C
   unfold covDiv3
   rw [warped_inv hX]
   simp_rw [hp,warped_chris hb hX]
-  fin_cases i <;> norm_num [Fin.sum_univ_three,warpedSecond,secondProfile,Matrix.diagonal,gammaProfile] <;>
-    field_simp [hB.ne'] <;> ring <;> simp
+  fin_cases i
+  · norm_num [Fin.sum_univ_three,warpedSecond,secondProfile,Matrix.diagonal,gammaProfile]
+    field_simp [hB.ne']
+    ring
+    simp
+  · norm_num [Fin.sum_univ_three,warpedSecond,secondProfile,Matrix.diagonal,gammaProfile]
+  · norm_num [Fin.sum_univ_three,warpedSecond,secondProfile,Matrix.diagonal,gammaProfile]
 
 private theorem warped_constraints {b σ : ℝ→ℝ} (hb : ContDiff ℝ ∞ b) (hσ : ContDiff ℝ ∞ σ)
     {U : Set Vec3} (hU : U⊆warpedDomain b)
@@ -3148,19 +3158,24 @@ private theorem affineFromPolar_smooth : ContDiff ℝ ∞ affineFromPolar := by
 private def affinePolar : Vec3 ≃ₜ Vec3 where
   toFun:=affineToPolar
   invFun:=affineFromPolar
-  left_inv:=by intro X; apply PiLp.ext; intro i; fin_cases i <;> simp [affineToPolar,affineFromPolar] <;> ring
-  right_inv:=by intro X; apply PiLp.ext; intro i; fin_cases i <;> simp [affineToPolar,affineFromPolar] <;> ring
+  left_inv:=by
+    intro X; apply PiLp.ext; intro i
+    fin_cases i
+    · simp [affineToPolar,affineFromPolar]
+    · simp [affineToPolar,affineFromPolar]
+    · simp [affineToPolar,affineFromPolar]; ring
+  right_inv:=by intro X; apply PiLp.ext; intro i; fin_cases i <;> simp [affineToPolar,affineFromPolar]
   continuous_toFun:=affineToPolar_smooth.continuous
   continuous_invFun:=affineFromPolar_smooth.continuous
 
 private def polarRaw (c s : ℝ) (hcs : c^2+s^2=1) : OpenPartialHomeomorph Vec3 Vec3 :=
   (flatRaw c s hcs).trans affinePolar.toOpenPartialHomeomorph
 private theorem polarRaw_source (c s : ℝ) (hcs : c^2+s^2=1) : (polarRaw c s hcs).source=flatSource c s := by
-  simp [polarRaw,OpenPartialHomeomorph.trans_source,flatRaw]
+  simp [polarRaw,flatRaw]
 private theorem polarRaw_apply (c s : ℝ) (hcs : c^2+s^2=1) (u : Vec3) :
     polarRaw c s hcs u=mkVec3 (torusRho3 u) (rotPhi c s u) (u 2) := by
   change affineToPolar (flatForward c s u)=_
-  apply PiLp.ext; intro i; fin_cases i <;> simp [affineToPolar,flatForward,bridgeX,bridgeY] <;> ring
+  apply PiLp.ext; intro i; fin_cases i <;> simp [affineToPolar,flatForward,bridgeX,bridgeY]
 private theorem polarRaw_smooth {c s : ℝ} (hcs : c^2+s^2=1) {u : Vec3} (hu : u∈(polarRaw c s hcs).source) :
     ContDiffAt ℝ ∞ (polarRaw c s hcs) u :=
   affineToPolar_smooth.contDiffAt.comp u (flatForward_smooth hcs (polarRaw_source c s hcs ▸ hu))
@@ -3226,7 +3241,6 @@ private theorem polarNorth_forms {c s a e : ℝ} (hcs : c^2+s^2=1) (hae : a^2+e^
     rw [hD,ContinuousLinearMap.comp_apply,flatForward_derivative hcs hu,polarRaw_derivative hae hp]
     have h0 : dX3 (F u) (mkVec3 (dX3 u v₁) (dY3 v₁) (dZ3 u v₁))=dRad u v₁ := by
       rw [dX3_apply]
-      change _=_
       unfold F flatForward dRad
       simp only [mkVec3_zero,mkVec3_one,add_apply,_root_.smul_apply,smul_eq_mul]
       rw [show torusRho3 (mkVec3 (bridgeX u) (bridgeY u) (5*rotPhi c s u))=bridgeR u from flatForward_minorRadius c s u]
@@ -3326,7 +3340,7 @@ private theorem local_from_warped {p : BridgeS} {c : OpenPartialHomeomorph Bridg
 private theorem flat_vacuum (σ : ℝ) (hσ : σ=0 ∨ σ=2) (U : Set Vec3) :
     SatisfiesVacuumConstraints3 (warpedMetric (fun _=>1)) (warpedSecond (fun _=>1) (fun _=>σ)) U := by
   apply warped_constraints contDiff_const contDiff_const
-  · intro X _; exact zero_lt_one
+  · intro X _; change 0<(1:ℝ); norm_num
   · intro X _
     rcases hσ with rfl|rfl <;> simp
 
@@ -3375,6 +3389,8 @@ private theorem local_north_flat {p : BridgeS} (hp : p∈bridgeChart₁.source)
   have hsrc : p∈c.source := ⟨hp,by change 0<rotXi a e u; rw [(center_rotation hρ).2]; exact hρ⟩
   have hY0 : c p∈U := by
     refine ⟨c.map_source hsrc,?_⟩
+    change (flatForward a e (bridgeChart₁ p) 0)^2+(flatForward a e (bridgeChart₁ p) 1)^2<1000000
+    simp only [flatForward,mkVec3_zero,mkVec3_one]
     change bridgeRSq (bridgeChart₁ p)<1000000
     rw [←bridgeR_sq]
     nlinarith [bridgeR_nonneg (bridgeChart₁ p)]
@@ -3484,9 +3500,10 @@ private theorem north_metric_match (p : BridgeS) (hp : p∈cTor.source) (v w : T
     rw [gLeft hp.1]
     apply chartPull_comp_eq chart₁_atlas northRaw hp (northForward_smooth hp.2)
     intro v₁ w₁
-    rw [(gNorth_small ((northSource_radius hp.2).le.trans (by norm_num)) v₁ w₁).1,gSouth_apply]
-    have hV:=north_differentials hp.2 v₁
-    have hW:=north_differentials hp.2 w₁
+    have hu : bridgeChart₁ p∈northSource := hp.2
+    rw [(gNorth_small (u:=bridgeChart₁ p) ((northSource_radius hu).le.trans (by norm_num)) v₁ w₁).1,gSouth_apply]
+    have hV:=north_differentials hu v₁
+    have hW:=north_differentials hu w₁
     change _=misner3MetricBilin (northForward (bridgeChart₁ p))
       (fderiv ℝ northForward (bridgeChart₁ p) v₁) (fderiv ℝ northForward (bridgeChart₁ p) w₁)
     unfold misner3MetricBilin
@@ -3500,9 +3517,10 @@ private theorem north_second_match (p : BridgeS) (hp : p∈cTor.source) (v w : T
     rw [kLeft hp.1]
     apply chartPull_comp_eq chart₁_atlas northRaw hp (northForward_smooth hp.2)
     intro v₁ w₁
-    rw [(gNorth_small ((northSource_radius hp.2).le.trans (by norm_num)) v₁ w₁).2]
-    have hV:=north_differentials hp.2 v₁
-    have hW:=north_differentials hp.2 w₁
+    have hu : bridgeChart₁ p∈northSource := hp.2
+    rw [(gNorth_small (u:=bridgeChart₁ p) ((northSource_radius hu).le.trans (by norm_num)) v₁ w₁).2]
+    have hV:=north_differentials hu v₁
+    have hW:=north_differentials hu w₁
     change _=misner3SecondBilin (northForward (bridgeChart₁ p))
       (fderiv ℝ northForward (bridgeChart₁ p) v₁) (fderiv ℝ northForward (bridgeChart₁ p) w₁)
     unfold misner3SecondBilin
@@ -3517,6 +3535,7 @@ private theorem flatWarp_euclid (Y : Vec3) : warpedBilin (fun _=>1) Y=euclidBili
   change _=⟪v,w⟫_ℝ
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct,Fin.sum_univ_three,star_trivial]
+  ring
 
 private theorem flatWarp_kasner (Y : Vec3) : warpedKBilin (fun _=>1) (fun _=>2) Y=flatKasnerBilin3 := by
   ext v w
@@ -3537,14 +3556,12 @@ private theorem punc_forms (p : BridgeS) (hp : p∈cPunc.source) :
     apply chartPull_comp_eq chart₂_atlas d hp' hsm
     intro v w
     have H:=(flatSouth_forms (c:=1) (s:=0) (by norm_num) hs v w).1
-    dsimp only at H
     rw [flatWarp_euclid] at H
     exact H
   · rw [he,kRight hp₂]
     apply chartPull_comp_eq chart₂_atlas d hp' hsm
     intro v w
     have H:=(flatSouth_forms (c:=1) (s:=0) (by norm_num) hs v w).2
-    dsimp only at H
     rw [flatWarp_kasner] at H
     exact H
 
@@ -3567,9 +3584,17 @@ private theorem punc_second_match (Y : Vec3) (h0 : 0<‖Y‖) (h7 : ‖Y‖<7) :
 
 /-- The punctured compact bridge constructed from the linear warped-product ODE. -/
 theorem bridgePackage_nonempty : Nonempty PuncturedBridgePackage3 := by
+  let W : PuncturedBridgeSpace3 := {
+    S:=BridgeS
+    ts:=inferInstance
+    t2:=inferInstance
+    sc:=inferInstance
+    conn:=inferInstance
+    ne:=inferInstance
+    cs:=inferInstance
+    man:=inferInstance }
   refine ⟨{
-    space:={ S:=BridgeS,ts:=inferInstance,t2:=inferInstance,sc:=inferInstance,conn:=inferInstance,
-      ne:=inferInstance,cs:=inferInstance,man:=inferInstance }
+    space:=W
     π_S1:=πBridge
     hπ_cont:=πBridge_cont
     c_tor:=cTor
