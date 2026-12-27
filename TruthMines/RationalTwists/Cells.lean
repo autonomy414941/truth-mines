@@ -1,6 +1,6 @@
 import TruthMines.RationalTwists.Grid
 import TruthMines.RationalTwists.Realize
-import TruthMines.IntegralTwists.Strips
+import TruthMines.Results.IntegralTwists.Strips
 
 /-!
 # Separated points on rational cones

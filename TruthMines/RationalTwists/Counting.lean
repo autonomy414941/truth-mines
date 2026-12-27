@@ -1,5 +1,5 @@
 import TruthMines.RationalTwists.Sizes
-import TruthMines.IntegralTwists.Dyadic
+import TruthMines.Results.IntegralTwists.Dyadic
 
 /-!
 # Finite coverings and dyadic decompositions

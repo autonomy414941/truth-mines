@@ -1,4 +1,4 @@
-import TruthMines.SquarefreeBoxes.Results
+import TruthMines.Results.SquarefreeBoxes.Results
 
 /-!
 # A positive proportion of squarefree products

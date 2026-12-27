@@ -1,5 +1,5 @@
 import TruthMines.RationalTwists.Transport
-import TruthMines.IntegralTwists.Dyadic
+import TruthMines.Results.IntegralTwists.Dyadic
 
 /-!
 # Large squares and large heights

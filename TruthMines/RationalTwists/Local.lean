@@ -1,5 +1,5 @@
 import TruthMines.RationalTwists.PolynomialTests
-import TruthMines.IntegralTwists.Extraction
+import TruthMines.Results.IntegralTwists.Extraction
 
 /-!
 # Local tests for a primitive point and its exact square factor
