@@ -3180,13 +3180,22 @@ class _DirectionalChainAbelianAudit:
     """Exact pure-NumPy 4-substep directional 2:1 chain (axial gauge, symmetric 3-path normalized pins)
     with vectorized analytical neutral and complex-charged Hessians."""
 
-    def __init__(self, fine_dims: Tuple[int, int, int, int], n_steps: int = 4, eta0: float = 8.0, c_init: np.ndarray = None):
-        self.N = n_steps
+    def __init__(
+        self,
+        fine_dims: Tuple[int, int, int, int],
+        n_steps: int = 4,
+        eta0: float = 8.0,
+        c_init: np.ndarray = None,
+        axes_seq: List[int] = None,
+    ):
+        self.axes_seq = [n % 4 for n in range(n_steps)] if axes_seq is None else list(axes_seq)
+        self.N = len(self.axes_seq)
+        n_steps = self.N
         c = np.ones((4, 4), dtype=np.float64) if c_init is None else c_init.copy()
         self.c_init = c.copy()
         self.eta = []
         for n in range(n_steps):
-            l = n % 4
+            l = self.axes_seq[n]
             self.eta.append(np.array([eta0 * c[l, j] if j != l else 0.0 for j in range(4)], dtype=np.float64))
             for i in range(4):
                 for j in range(4):
@@ -3196,13 +3205,13 @@ class _DirectionalChainAbelianAudit:
         d = list(fine_dims)
         self.d = [tuple(d)]
         for n in range(n_steps):
-            d[n % 4] //= 2
+            d[self.axes_seq[n]] //= 2
             self.d.append(tuple(d))
 
         self.hid_map: Dict[Tuple[int, int, Tuple[int, ...]], int] = {}
         self.n_hid = 0
         for n in range(n_steps):
-            l = n % 4
+            l = self.axes_seq[n]
             for j in range(4):
                 if j == l:
                     continue
@@ -3220,7 +3229,7 @@ class _DirectionalChainAbelianAudit:
         def get_link(n: int, mu: int, x: Tuple[int, ...], sign: int):
             if n == n_steps:
                 return [("ext", self.ext_map[(mu, x)], sign)]
-            l = n % 4
+            l = self.axes_seq[n]
             if mu != l:
                 return [("hid", self.hid_map[(n, mu, x)], sign)]
             if x[l] % 2 == 0:
@@ -3249,7 +3258,7 @@ class _DirectionalChainAbelianAudit:
 
         self.pins = []
         for n in range(n_steps):
-            l = n % 4
+            l = self.axes_seq[n]
             dn = self.d[n]
             dup = self.d[n + 1]
             for y in np.ndindex(*dup):
@@ -3878,8 +3887,469 @@ def run_foil11_directional_step_and_cross_gear_audits() -> Dict[str, object]:
     }
 
 
+
+
+def _kp_sample_su2_boltzmann(kappa_vec: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Exact Kennedy-Pendleton + low-kappa rejection sampler for SU(2) density proportional to
+    exp(kappa * x0) * sqrt(1 - x0^2) dx0 on [-1, 1] (verified against I_2(kappa)/I_1(kappa))."""
+    n_tot = len(kappa_vec)
+    x0 = np.empty(n_tot, dtype=np.float64)
+    done = np.zeros(n_tot, dtype=bool)
+    k_safe = np.maximum(kappa_vec, 1e-12)
+    while not np.all(done):
+        idx = np.where(~done)[0]
+        kv = k_safe[idx]
+        small = kv < 1.5
+        if np.any(small):
+            is_s = idx[small]
+            ks = kv[small]
+            u_x = rng.uniform(-1.0, 1.0, size=len(is_s))
+            acc_s = rng.random(len(is_s)) <= (np.sqrt(np.maximum(0.0, 1.0 - u_x * u_x)) * np.exp(ks * (u_x - 1.0)))
+            x0[is_s[acc_s]] = u_x[acc_s]
+            done[is_s[acc_s]] = True
+        large = ~small
+        if np.any(large):
+            is_l = idx[large]
+            kl = kv[large]
+            r1 = np.maximum(rng.random(len(is_l)), 1e-15)
+            r2 = np.maximum(rng.random(len(is_l)), 1e-15)
+            r3 = rng.random(len(is_l))
+            delta = -(np.log(r1) + np.log(r2) * (np.cos(2.0 * math.pi * r3) ** 2)) / kl
+            acc_l = (delta <= 2.0) & ((rng.random(len(is_l)) ** 2) <= (1.0 - 0.5 * delta))
+            x0[is_l[acc_l]] = 1.0 - delta[acc_l]
+            done[is_l[acc_l]] = True
+    v_im = rng.normal(size=(n_tot, 3))
+    v_im /= np.linalg.norm(v_im, axis=1, keepdims=True)
+    s_im = np.sqrt(np.maximum(0.0, 1.0 - x0 * x0))[:, None]
+    return np.concatenate([x0[:, None], v_im * s_im], axis=1)
+
+
+def run_foil12_symmetrization_compact_pins_and_bridge_audits() -> Dict[str, object]:
+    """Foil 12 (RT-26..29): Audits of (1) global S_4 axis-permutation mixture non-locality vs 2-cycle
+    palindromic/tensor-coupling drift, (2) gear1-compact-directional-pins.md hard-cutoff R=0.50 collision
+    with unflagged fixed-V minimizers & diameter-1 b_c lower bounds, (3) exact Monte Carlo 4^4-window
+    percolation floor b_perc vs [2.5, 21] computer-assisted push, and (4) 5-foil audit of one-shape-exit.md
+    and two-slab-contrast.md."""
+    import itertools
+    from fractions import Fraction as Q
+    from scipy.special import i1 as bessel_i1, iv as bessel_iv
+
+    # --- RT-26A: Global S_4 axis-permutation mixture infinite-range covariance (xi = infinity) ---
+    ch1 = _DirectionalChainAbelianAudit((4, 4, 4, 4), n_steps=4, eta0=8.0)
+    hn1_0, hc1_0, lm1_0 = ch1.assemble_hessians(np.zeros(ch1.n_hid), np.zeros(ch1.n_ext))
+    ld1_n0 = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn1_0)))))
+    ld1_c0 = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc1_0))))))
+    w1_1_su2_0 = 0.5 * ld1_n0 + ld1_c0 - 1.5 * lm1_0
+    w1_1_u1_0 = 0.5 * ld1_n0 - 0.5 * lm1_0
+
+    h_he = np.zeros((ch1.n_hid, ch1.n_ext), dtype=np.float64)
+    h_ee = np.zeros((ch1.n_ext, ch1.n_ext), dtype=np.float64)
+
+    def add_flat_word(coeff: float, w):
+        c_val = 0.25 * coeff
+        for k1, v1, s1 in w:
+            for k2, v2, s2 in w:
+                val = c_val * s1 * s2
+                if k1 == "ext" and k2 == "ext":
+                    h_ee[v1, v2] += val
+                elif k1 == "hid" and k2 == "ext":
+                    h_he[v1, v2] += val
+
+    for coeff, w in ch1.plaq_words:
+        add_flat_word(coeff, w)
+    for eta_nj, wv0, wva, wvb, w0a, w0b, wab in ch1.pins:
+        add_flat_word(0.5 * eta_nj, wv0)
+        add_flat_word(0.25 * eta_nj, wva)
+        add_flat_word(0.25 * eta_nj, wvb)
+        add_flat_word(-0.125 * eta_nj, w0a)
+        add_flat_word(-0.125 * eta_nj, w0b)
+        add_flat_word(-0.0625 * eta_nj, wab)
+
+    h_schur = h_ee - h_he.T @ np.linalg.solve(hn1_0, h_he)
+    ev_sc, vec_sc = np.linalg.eigh(h_schur)
+    nz_sc = int(np.sum(np.abs(ev_sc) < 1e-10))
+    h_pinv = (vec_sc[:, nz_sc:] / ev_sc[nz_sc:]) @ vec_sc[:, nz_sc:].T
+
+    coarse_plaq_b_means: Dict[Tuple[int, int], float] = {}
+    for m in range(4):
+        for r in range(m + 1, 4):
+            vals = []
+            for y in np.ndindex(2, 2, 2, 2):
+                ym = list(y)
+                ym[m] = (ym[m] + 1) % 2
+                yr = list(y)
+                yr[r] = (yr[r] + 1) % 2
+                ep = np.zeros(ch1.n_ext, dtype=np.float64)
+                ep[ch1.ext_map[(m, y)]] += 1.0
+                ep[ch1.ext_map[(r, tuple(ym))]] += 1.0
+                ep[ch1.ext_map[(m, tuple(yr))]] -= 1.0
+                ep[ch1.ext_map[(r, y)]] -= 1.0
+                vals.append(0.375 * float(ep @ h_pinv @ ep))
+            coarse_plaq_b_means[(m, r)] = float(np.mean(vals))
+
+    q_diffs = []
+    for perm in itertools.permutations(range(4)):
+        inv = [0] * 4
+        for pos, ax in enumerate(perm):
+            inv[ax] = pos
+        p01 = tuple(sorted((inv[0], inv[1])))
+        p23 = tuple(sorted((inv[2], inv[3])))
+        q_diffs.append(coarse_plaq_b_means[p23] - coarse_plaq_b_means[p01])
+    s4_mixture_inf_cov_b2 = float(np.mean(np.array(q_diffs) ** 2))
+
+    # --- RT-26B: 2-Cycle (8 substeps) same-order vs palindromic reversal calibrated drift ---
+    one_cyc_ref = {}
+    for mu, nu in [(0, 1), (2, 3)]:
+        psi1 = np.zeros(ch1.n_ext, dtype=np.float64)
+        for y in np.ndindex(2, 2, 2, 2):
+            psi1[ch1.ext_map[(nu, y)]] = 0.04 * (1.0 if (y[mu] % 2 == 0) else -1.0)
+        sw1 = ch1.coarse_stop(psi1)
+        rm1 = minimize(
+            lambda u: ch1.eval_and_grad(u, psi1),
+            np.zeros(ch1.n_hid),
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-13},
+        )
+        hn1, hc1, lm1 = ch1.assemble_hessians(rm1.x, psi1)
+        ld1_n = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn1)))))
+        ld1_c = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc1))))))
+        one_cyc_ref[(mu, nu)] = (
+            -((0.5 * ld1_n + ld1_c - 1.5 * lm1) - w1_1_su2_0) / sw1,
+            -((0.5 * ld1_n - 0.5 * lm1) - w1_1_u1_0) / sw1,
+        )
+
+    two_cycle_comparison = {}
+    for seq_name, seq in [
+        ("same_order_0123_0123", [0, 1, 2, 3, 0, 1, 2, 3]),
+        ("palindromic_0123_3210", [0, 1, 2, 3, 3, 2, 1, 0]),
+    ]:
+        seq_res = {}
+        for mu, nu in [(0, 1), (2, 3)]:
+            fdims = [4, 4, 4, 4]
+            fdims[mu] = 8
+            ch2 = _DirectionalChainAbelianAudit(tuple(fdims), eta0=8.0, axes_seq=seq)
+            hn2_0, hc2_0, lm2_0 = ch2.assemble_hessians(np.zeros(ch2.n_hid), np.zeros(ch2.n_ext))
+            ld2_n0 = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn2_0)))))
+            ld2_c0 = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc2_0))))))
+            w1_2_su2_0 = 0.5 * ld2_n0 + ld2_c0 - 1.5 * lm2_0
+            w1_2_u1_0 = 0.5 * ld2_n0 - 0.5 * lm2_0
+
+            psi2 = np.zeros(ch2.n_ext, dtype=np.float64)
+            for y in np.ndindex(*ch2.d[8]):
+                psi2[ch2.ext_map[(nu, y)]] = 0.04 * (1.0 if (y[mu] % 2 == 0) else -1.0)
+            sw2 = ch2.coarse_stop(psi2)
+            rm2 = minimize(
+                lambda u: ch2.eval_and_grad(u, psi2),
+                np.zeros(ch2.n_hid),
+                jac=True,
+                method="L-BFGS-B",
+                options={"gtol": 1e-13},
+            )
+            hn2, hc2, lm2 = ch2.assemble_hessians(rm2.x, psi2)
+            ld2_n = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn2)))))
+            ld2_c = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc2))))))
+            loss2_su2 = -((0.5 * ld2_n + ld2_c - 1.5 * lm2) - w1_2_su2_0) / sw2
+            loss2_u1 = -((0.5 * ld2_n - 0.5 * lm2) - w1_2_u1_0) / sw2
+            loss1_su2, loss1_u1 = one_cyc_ref[(mu, nu)]
+            seq_res[f"plane_{mu}{nu}"] = {
+                "tree2_ratio": round(float(rm2.fun / sw2), 6),
+                "su2_loss1_loss2_step": [round(loss1_su2, 5), round(loss2_su2, 5), round(loss2_su2 - loss1_su2, 5)],
+                "u1_loss1_loss2_step": [round(loss1_u1, 5), round(loss2_u1, 5), round(loss2_u1 - loss1_u1, 5)],
+            }
+        two_cycle_comparison[seq_name] = seq_res
+
+    # --- RT-27: Compact pin R=0.50 cutoff collision with unflagged fixed-V minimizers & diameter-1 b_c ---
+    c_sub2 = np.array(
+        [[0.0, 0.5, 2.0, 2.0], [0.5, 0.0, 0.5, 0.5], [2.0, 0.5, 0.0, 2.0], [2.0, 0.5, 2.0, 0.0]],
+        dtype=np.float64,
+    )
+    sub2_c = _DirectionalChainAbelianAudit((4, 2, 4, 4), n_steps=1, eta0=8.0, c_init=c_sub2)
+    even_pairs = []
+    for x in np.ndindex(*sub2_c.d[0]):
+        if x[0] % 2 == 0:
+            y = (x[0] // 2, x[1], x[2], x[3])
+            for j in (1, 2, 3):
+                even_pairs.append((sub2_c.hid_map[(0, j, x)], sub2_c.ext_map[(j, y)]))
+
+    even_cutoff_scan = {}
+    for label, qlog_p in [("qlog_0.80", 0.80), ("qlog_1.00", 1.00), ("qlog_1.19", 1.19), ("chord_1.19", 1.2743)]:
+        psi_tr = np.zeros(sub2_c.n_ext, dtype=np.float64)
+        psi_tr[sub2_c.ext_map[(1, (0, 0, 0, 0))]] = 2.0 * qlog_p
+        res_tr = minimize(
+            lambda u: sub2_c.eval_and_grad(u, psi_tr),
+            np.zeros(sub2_c.n_hid),
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-12},
+        )
+        max_even_ang = max(0.5 * abs(float(res_tr.x[h_i] - psi_tr[e_i])) for h_i, e_i in even_pairs)
+        even_cutoff_scan[label] = {
+            "max_even_angle_V_a_star": round(max_even_ang, 5),
+            "violates_R_0p50_support": bool(max_even_ang >= 0.50),
+        }
+
+    def compact_pin_lam(b_val: float, theta: float, k_curv: float, n_col: int, n_cand: int, l_pert: float) -> float:
+        y = math.cos(theta)
+        j_val = (
+            6.0 * b_val * (1.0 - y)
+            + 9.0 * math.log(y)
+            - math.log(12.0)
+            - 2.0 * math.log(1.0 + 0.25 * k_curv * b_val * b_val * y * y)
+            - 6.0 * l_pert
+        )
+        return (j_val - math.log(n_cand) - (n_col - 1) * math.log(n_col)) / n_col
+
+    target_lam = 5.0 + math.log(80.0)
+    compact_bc_table = {}
+    for key, theta, kc, nc, ncand, lp in [
+        ("step1_offcenter_r1p2_L0", 1.2, 4.0, 4, 384, 0.0),
+        ("step1_diam1p2_theta0p6_L0", 0.6, 4.0, 4, 384, 0.0),
+        ("step2_offcenter_r1p0_3col_L0", 1.0, 6.0, 3, 128, 0.0),
+        ("step2_offcenter_r1p0_3col_L017", 1.0, 6.0, 3, 128, 0.17),
+        ("step2_diam1p0_theta0p5_3col_L0", 0.5, 6.0, 3, 128, 0.0),
+        ("step2_diam1p0_theta0p5_3col_L017", 0.5, 6.0, 3, 128, 0.17),
+        ("step2_diam1p0_theta0p5_2col_L0", 0.5, 6.0, 2, 128, 0.0),
+    ]:
+        lo_b, hi_b = 5.0, 200.0
+        for _ in range(50):
+            mb = 0.5 * (lo_b + hi_b)
+            if compact_pin_lam(mb, theta, kc, nc, ncand, lp) >= target_lam:
+                hi_b = mb
+            else:
+                lo_b = mb
+        compact_bc_table[key] = {
+            "b_min": round(hi_b, 2),
+            "lambda_at_b21": round(compact_pin_lam(21.0, theta, kc, nc, ncand, lp), 3),
+        }
+
+    # --- RT-28: Exact Bessel-verified KP Monte Carlo 4^4-window percolation floor ---
+    rng_kp = np.random.default_rng(77)
+    kp_test = _kp_sample_su2_boltzmann(np.full(20000, 3.0), rng_kp)
+    kp_bessel_err = abs(float(np.mean(kp_test[:, 0])) - float(bessel_iv(2, 3.0) / bessel_i1(3.0)))
+    assert kp_bessel_err < 0.008
+
+    def mc_window_flags(dim_d: int, b_val: float, n_therm: int, n_meas: int, seed: int) -> Dict[str, float]:
+        rng = np.random.default_rng(seed)
+        shape = (4,) * dim_d
+        u_cfg = np.zeros(shape + (dim_d, 4), dtype=np.float64)
+        u_cfg[..., 0] = 1.0
+        parity = np.sum(np.indices(shape), axis=0) % 2
+
+        def sweep():
+            for par in (0, 1):
+                mask = parity == par
+                for mu in range(dim_d):
+                    staple = np.zeros(shape + (4,), dtype=np.float64)
+                    u_mu = u_cfg[..., mu, :]
+                    for nu in range(dim_d):
+                        if nu == mu:
+                            continue
+                        u_nu = u_cfg[..., nu, :]
+                        s_fwd = qmul(qmul(u_nu, np.roll(u_mu, -1, axis=nu)), qconj(np.roll(u_nu, -1, axis=mu)))
+                        u_nu_m = np.roll(u_nu, 1, axis=nu)
+                        s_bwd = qmul(qmul(qconj(u_nu_m), np.roll(u_mu, 1, axis=nu)), np.roll(u_nu_m, -1, axis=mu))
+                        staple += s_fwd + s_bwd
+                    st_sub = staple[mask]
+                    r_len = np.linalg.norm(st_sub, axis=1)
+                    w_dir = np.where(
+                        r_len[:, None] > 1e-12,
+                        st_sub / np.maximum(r_len[:, None], 1e-12),
+                        np.array([1.0, 0.0, 0.0, 0.0]),
+                    )
+                    g_loc = _kp_sample_su2_boltzmann(b_val * r_len, rng)
+                    u_cfg[mask, mu, :] = qmul(g_loc, w_dir)
+
+        for _ in range(n_therm):
+            sweep()
+        plaq_12 = 0
+        step2_weak_10 = 0
+        re_acc = 0.0
+        for _ in range(n_meas):
+            sweep()
+            max_p = 0.0
+            p_s = 0.0
+            p_c = 0
+            for mu in range(dim_d):
+                for nu in range(mu + 1, dim_d):
+                    pl = qmul(
+                        qmul(u_cfg[..., mu, :], np.roll(u_cfg[..., nu, :], -1, axis=mu)),
+                        qconj(qmul(u_cfg[..., nu, :], np.roll(u_cfg[..., mu, :], -1, axis=nu))),
+                    )
+                    re_p = np.clip(pl[..., 0], -1.0, 1.0)
+                    p_s += float(np.mean(re_p))
+                    p_c += 1
+                    ang = float(np.max(np.arccos(re_p)))
+                    if ang > max_p:
+                        max_p = ang
+            re_acc += p_s / p_c
+            if max_p >= 1.20:
+                plaq_12 += 1
+
+            u0_ev = u_cfg[0::2, ..., 0, :]
+            u0_od = u_cfg[1::2, ..., 0, :]
+            v1_0 = qmul(u0_ev, u0_od)
+            u1_ev = u_cfg[0::2, ..., 1, :]
+            u1_od = u_cfg[1::2, ..., 1, :]
+            up_s = qmul(qmul(u0_ev, u1_od), qconj(np.roll(u0_ev, -1, axis=1)))
+            u0_m = np.roll(u0_od, 1, axis=0)
+            dn_s = qmul(qmul(qconj(u0_m), np.roll(u1_od, 1, axis=0)), np.roll(u0_m, -1, axis=1))
+            m1 = (0.5 * u1_ev + 0.25 * up_s + 0.25 * dn_s).reshape(-1, 4)
+            ml1 = np.linalg.norm(m1, axis=1)
+            md1 = np.where(ml1[:, None] > 1e-12, m1 / np.maximum(ml1[:, None], 1e-12), np.array([1.0, 0.0, 0.0, 0.0]))
+            v1_1 = qmul(_kp_sample_su2_boltzmann(8.0 * b_val * ml1, rng), md1).reshape(u1_ev.shape)
+
+            w1_ev = np.take(v1_1, np.arange(0, 4, 2), axis=1)
+            w1_od = np.take(v1_1, np.arange(1, 4, 2), axis=1)
+            vx_ev = np.take(v1_0, np.arange(0, 4, 2), axis=1)
+            vx_od = np.take(v1_0, np.arange(1, 4, 2), axis=1)
+            up2 = qmul(qmul(w1_ev, vx_od), qconj(np.roll(w1_ev, -1, axis=0)))
+            w1_m = np.roll(w1_od, 1, axis=1)
+            dn2 = qmul(qmul(qconj(w1_m), np.roll(vx_od, 1, axis=1)), np.roll(w1_m, -1, axis=0))
+            m2 = (0.5 * vx_ev + 0.25 * up2 + 0.25 * dn2).reshape(-1, 4)
+            ml2 = np.linalg.norm(m2, axis=1)
+            md2 = np.where(ml2[:, None] > 1e-12, m2 / np.maximum(ml2[:, None], 1e-12), np.array([1.0, 0.0, 0.0, 0.0]))
+            v2x = qmul(_kp_sample_su2_boltzmann(4.0 * b_val * ml2, rng), md2).reshape(vx_ev.shape)
+            ang2_ev = float(np.max(np.arccos(np.clip(np.sum(v2x * vx_ev, axis=-1), -1.0, 1.0))))
+            t2_p = qmul(qmul(qconj(w1_ev), v2x), np.roll(w1_ev, -1, axis=0))
+            t2_m = qmul(qmul(w1_od, np.roll(v2x, -1, axis=1)), qconj(np.roll(w1_od, -1, axis=0)))
+            m2_o = 0.5 * (t2_p + t2_m)
+            mn2 = np.linalg.norm(m2_o, axis=-1, keepdims=True)
+            md2_o = np.where(mn2 > 1e-12, m2_o / np.maximum(mn2, 1e-12), 0.0)
+            ang2_od = float(np.max(np.arccos(np.clip(np.sum(vx_od * md2_o, axis=-1), -1.0, 1.0))))
+            if max(ang2_ev, ang2_od) >= 1.00:
+                step2_weak_10 += 1
+
+        mean_re = re_acc / n_meas
+        return {
+            "mean_re_plaq": round(mean_re, 5),
+            "b_times_1_minus_re": round(b_val * (1.0 - mean_re), 4),
+            "P_win_plaq_ge_1p2": round(plaq_12 / n_meas, 4),
+            "P_win_step2_weak_ge_1p0": round(step2_weak_10 / n_meas, 4),
+        }
+
+    su2_4d_window_mc = {
+        f"b_{bv:.1f}": mc_window_flags(4, bv, n_therm=22, n_meas=80, seed=1000 + int(10 * bv))
+        for bv in (2.5, 4.0, 6.0, 8.0, 10.0, 15.0)
+    }
+    su2_5d_b8_foil = mc_window_flags(5, 8.0, n_therm=20, n_meas=30, seed=5080)
+
+    # --- RT-29: 5-Foil audit of one-shape-exit.md & two-slab-contrast.md ---
+    # (1) Foil 1 (4D Compact U(1) plane parity rational bounds from compact-abelian-plane-parity.md):
+    b_scale = 10**17
+
+    def muldown(x_i: int, y_i: int) -> int:
+        return (x_i * y_i) // b_scale
+
+    def pdown(x_i: int, n_p: int) -> int:
+        res_i = b_scale
+        cur = x_i
+        while n_p:
+            if n_p % 2:
+                res_i = muldown(res_i, cur)
+            cur = muldown(cur, cur)
+            n_p //= 2
+        return res_i
+
+    def u1_parity_excess(b_str: str, t_p: int) -> float:
+        bq = Q(b_str)
+        u_q = bq * bq / 4
+        a_q = Q(1)
+        hi_q = a_q
+        lo_q = bq / 2
+        for k_i in range(1, 90):
+            a_q *= u_q / (k_i * k_i)
+            hi_q += a_q
+            lo_q += a_q * (bq / 2) / (k_i + 1)
+        rho_q = u_q / (90 * 90)
+        hi_q += a_q * rho_q / (1 - rho_q)
+        r_i = int((b_scale * lo_q) // hi_q)
+        m_sp = 2 * t_p
+        c_i = pdown(r_i, t_p * m_sp)
+        inv_i = pdown(b_scale + 4 * c_i, 2 * m_sp * m_sp)
+        return float((2 * Q(inv_i, inv_i + b_scale)) ** 3 - 1)
+
+    u1_plane_parity = {
+        "b1p04_t2_excess_lb": round(u1_parity_excess("1.04", 2), 6),
+        "b2p35_t4_excess_lb": round(u1_parity_excess("2.35", 4), 6),
+        "b21p0_t15_excess_lb": round(u1_parity_excess("21", 15), 6),
+    }
+
+    # (2) Foil 2 (5D Pure SU(2) bulk deconfinement jump inside [1.04, 2.50]):
+    su2_5d_b150 = mc_window_flags(5, 1.50, n_therm=22, n_meas=25, seed=5150)
+    su2_5d_b172 = mc_window_flags(5, 1.72, n_therm=22, n_meas=25, seed=5172)
+
+    # (3) Foil 4 (Two-well coexistence crossing-strip O(L^4) integral divergence in one-shape-exit.md):
+    # Exact 2-eigenvalue coexistence transfer family Z_s(b) = 1 + exp(-s * (b - b_c) * (2L)^3) for b >= b_c:
+    # A_L(b) = log Z_L - 0.5 * log Z_{2L}, G_L(L/2) = Z_L'' / L - ... wait: for T = diag(1, exp(-u * N)), u = b - b_c >= 0, N = (2L)^3:
+    # step observable H = T' - (Z_L'/(L Z_L)) T = diag(p_1 N, -p_0 N) * T? Check Tr(H T^{L-1})/Z_L = 0:
+    # Let e1 = exp(-L N u), p0 = 1/(1+e1), p1 = e1/(1+e1). Then m = Z_L'/(L Z_L) = -N p1.
+    # On state 0: H_00 = (0 - (-N p1)) = +N p1; on state 1: H_11 = (-N - (-N p1))*exp(-N u) = -N p0 * exp(-N u).
+    # Then G_L(L/2) = Tr(H T^{L/2-1} H T^{L/2-1}) / Z_L = [(N p1)^2 * 1 + (N p0)^2 * e1] / (1 + e1) = N^2 p0 p1 (p1 + p0) = N^2 p0 p1!!
+    # Check A_L'(u) = -L N p1 + 0.5 * (2 L N) * (e1^2 / (1 + e1^2)) = -L N e1 (1 - e1) / ((1 + e1)(1 + e1^2))!
+    # Integrate L*sqrt(G_L) and L^2*G_L numerically over E_L = {0.005 < A_L(u) < 0.015} for L = 4, 8, 12, 16!
+    alpha_s, delta_s = 0.005, 0.015
+    two_d_psi = 2.0 * (math.acos(math.exp(-0.5 * delta_s)) - math.acos(math.exp(-0.5 * alpha_s)))
+    coex_strip_integrals = {}
+    for l_val in (4, 8, 12, 16):
+        n_sp = (2 * l_val) ** 3
+        # u spans where e1 = exp(-L * N * u) goes from ~1 down to ~1e-3, i.e. x = L * N * u in [0, 6]
+        xs = np.linspace(0.0, 6.0, 20000)
+        dx = float(xs[1] - xs[0])
+        du = dx / (l_val * n_sp)
+        e1 = np.exp(-xs)
+        a_l = np.log1p(e1) - 0.5 * np.log1p(e1 * e1)
+        mask = (a_l > alpha_s) & (a_l < delta_s)
+        g_l = (n_sp * n_sp) * e1 / ((1.0 + e1) ** 2)
+        int_l1 = float(np.sum(l_val * np.sqrt(g_l[mask])) * du)
+        int_l2 = float(np.sum((l_val * l_val) * g_l[mask]) * du)
+        coex_strip_integrals[f"L_{l_val}"] = {
+            "int_L_sqrtG": round(int_l1, 6),
+            "int_L2_G": round(int_l2, 2),
+        }
+    coex_L4_scaling_ratio = coex_strip_integrals["L_16"]["int_L2_G"] / coex_strip_integrals["L_8"]["int_L2_G"]
+
+    # (4) Foil 5 (two-slab-contrast.md exact rational worst-boundary losses at t=2):
+    worst_slab_losses = {}
+    for name, n_spin, d_sp, c_q, den_eps in [
+        ("su2_4d", 4, 3, 8, 30),
+        ("u1_4d", 2, 3, 16, 60),
+        ("su2_5d", 4, 4, 40, 150),
+    ]:
+        eps_q = Q(1, den_eps)
+        t_q = (Q(4, 3) if n_spin == 4 else Q(2)) * Q(7, 22) * (1 - Q(8, 5 * (n_spin + 1) * (n_spin + 3)))
+        upper_q = 1 + eps_q - n_spin * (t_q**4) / Q(3, 5)
+        lower_q = 1 - 2 * (upper_q**2) / (1 + upper_q**4)
+        worst_slab_losses[name] = round(float(lower_q), 6)
+
+    return {
+        "rt26_symmetrization_nonlocality_vs_2cycle_tensor_drift": {
+            "coarse_plaq_b_means_4444_to_2222": {f"{k[0]}{k[1]}": round(v, 6) for k, v in coarse_plaq_b_means.items()},
+            "s4_global_mixture_inf_cov_b2": round(s4_mixture_inf_cov_b2, 8),
+            "two_cycle_same_vs_palindromic": two_cycle_comparison,
+        },
+        "rt27_compact_pin_support_collision_and_diam1_bc": {
+            "substep2_even_link_vs_R0p50_cutoff": even_cutoff_scan,
+            "compact_pin_bc_thresholds": compact_bc_table,
+        },
+        "rt28_true_mc_4pow4_window_percolation_floor": {
+            "kp_bessel_i2_i1_abs_err": round(kp_bessel_err, 6),
+            "su2_4d_window_flags": su2_4d_window_mc,
+            "su2_5d_b8_foil_window_flags": su2_5d_b8_foil,
+        },
+        "rt29_five_foil_one_shape_exit_and_two_slab_audit": {
+            "u1_4d_plane_parity_lbs": u1_plane_parity,
+            "su2_5d_bulk_transition_b150_vs_b172_re_plaq": [su2_5d_b150["mean_re_plaq"], su2_5d_b172["mean_re_plaq"]],
+            "coexistence_strip_two_d_psi_lb": round(two_d_psi, 6),
+            "coexistence_strip_integrals": coex_strip_integrals,
+            "coexistence_L16_over_L8_int_L2_G_ratio": round(coex_L4_scaling_ratio, 3),
+            "two_slab_t2_worst_boundary_loss_lbs": worst_slab_losses,
+        },
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 11 red-team foil engines (RT-1 through RT-25) and verifies every invariant assertion."""
+    """Executes all 12 red-team foil engines (RT-1 through RT-29) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -3907,6 +4377,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil9 = run_foil9_bc_star_and_midband_seam_audits()
     foil10 = run_foil10_multiscale_joints_and_beta_star_audits()
     foil11 = run_foil11_directional_step_and_cross_gear_audits()
+    foil12 = run_foil12_symmetrization_compact_pins_and_bridge_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -4043,8 +4514,34 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert abs(f11_25["shape2_thresholds_t1_t2_t4_t14"][1] - 0.04559) < 2e-5
     assert f11_25["u1_4d_nonzero_mom_shape2_defect_t2_t4"][0] > 0.25
 
+    # Foil 12: Symmetrization non-locality, compact pin R=0.50 collision & diam-1 b_c, true MC percolation floor,
+    # and 5-foil one-shape-exit / two-slab audit (RT-26..29):
+    f12_26 = foil12["rt26_symmetrization_nonlocality_vs_2cycle_tensor_drift"]
+    f12_27 = foil12["rt27_compact_pin_support_collision_and_diam1_bc"]
+    f12_28 = foil12["rt28_true_mc_4pow4_window_percolation_floor"]
+    f12_29 = foil12["rt29_five_foil_one_shape_exit_and_two_slab_audit"]
+    assert f12_26["s4_global_mixture_inf_cov_b2"] > 0.044
+    assert f12_26["two_cycle_same_vs_palindromic"]["same_order_0123_0123"]["plane_01"]["su2_loss1_loss2_step"][2] > 0.30
+    assert abs(f12_26["two_cycle_same_vs_palindromic"]["same_order_0123_0123"]["plane_01"]["u1_loss1_loss2_step"][2]) < 0.015
+    assert f12_26["two_cycle_same_vs_palindromic"]["palindromic_0123_3210"]["plane_01"]["tree2_ratio"] > 1.33
+    assert f12_26["two_cycle_same_vs_palindromic"]["palindromic_0123_3210"]["plane_23"]["tree2_ratio"] < 1.02
+    assert f12_27["substep2_even_link_vs_R0p50_cutoff"]["qlog_1.19"]["violates_R_0p50_support"] is True
+    assert f12_27["compact_pin_bc_thresholds"]["step2_offcenter_r1p0_3col_L017"]["b_min"] < 20.0
+    assert f12_27["compact_pin_bc_thresholds"]["step2_diam1p0_theta0p5_3col_L0"]["b_min"] > 76.0
+    assert f12_27["compact_pin_bc_thresholds"]["step2_diam1p0_theta0p5_2col_L0"]["b_min"] > 60.0
+    assert f12_28["su2_4d_window_flags"]["b_2.5"]["P_win_plaq_ge_1p2"] == 1.0
+    assert f12_28["su2_4d_window_flags"]["b_2.5"]["P_win_step2_weak_ge_1p0"] == 1.0
+    assert f12_28["su2_4d_window_flags"]["b_6.0"]["P_win_plaq_ge_1p2"] > 0.75
+    assert f12_28["su2_4d_window_flags"]["b_8.0"]["P_win_plaq_ge_1p2"] > 0.05
+    assert f12_29["u1_4d_plane_parity_lbs"]["b1p04_t2_excess_lb"] > 0.435
+    assert f12_29["u1_4d_plane_parity_lbs"]["b2p35_t4_excess_lb"] > 0.0713
+    assert (f12_29["su2_5d_bulk_transition_b150_vs_b172_re_plaq"][1] - f12_29["su2_5d_bulk_transition_b150_vs_b172_re_plaq"][0]) > 0.14
+    assert f12_29["coexistence_strip_integrals"]["L_16"]["int_L_sqrtG"] >= f12_29["coexistence_strip_two_d_psi_lb"]
+    assert 15.5 < f12_29["coexistence_L16_over_L8_int_L2_G_ratio"] < 16.5
+    assert f12_29["two_slab_t2_worst_boundary_loss_lbs"]["su2_4d"] > 0.0476
+
     return {
-        "status": "ALL_11_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_12_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -4057,6 +4554,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil9_bc_star_and_midband_seam_audits": foil9,
         "foil10_multiscale_joints_and_beta_star_audits": foil10,
         "foil11_directional_step_and_cross_gear_audits": foil11,
+        "foil12_symmetrization_compact_pins_and_bridge_audits": foil12,
     }
 
 
