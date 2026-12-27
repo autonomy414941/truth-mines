@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import TruthMines.Results.GL4BeyondEndoscopy.Statement.Setup
 
 /-!
-# Unconditional Beyond Endoscopy Isolation of the Trivial and Principal-Series Spectrum for $\mathrm{GL}_4(\mathbb{Q})$
+# Unconditional Beyond Endoscopy Isolation of the Trivial and Principal-Series Spectrum from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$
 
 Non-proxy formal specification of the unconditional Beyond Endoscopy Poisson-summation isolation
 of the nontempered trivial representation $\mathbf{1}_{\mathrm{GL}_4}$ and the zero-frequency
@@ -17,12 +17,14 @@ formula for $\mathrm{GL}_4(\mathbb{Q})$:
   Problem III) beyond $\mathrm{GL}_2(\mathbb{Q})$ (Altuğ, *Compositio Math.* **151** (2015)) and
   $\mathrm{GL}_3(\mathbb{Q})$ (Deng & Espinosa, `arXiv:2603.21506v2`, Theorem 6; Lee,
   `arXiv:2607.03083v1`, Theorem 1.3), and
-* resolving the degree-4 non-Gorenstein overorder obstruction formulated in Deng & Espinosa
-  (`arXiv:2608.22431v1`, §1.5, p. 5) by establishing unconditional entirity and the global
-  completed functional equation directly for Yun's monogenic quartic $L$-function
-  $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) = J_{R_{a, \epsilon p^k}}(s) / \zeta_{\mathbb{Q}}(s)$
-  coupled with an overorder-free single-sum approximate functional equation and three-torus
-  ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) Weyl integration on $\mathrm{GL}_4(\mathbb{R})$.
+* bypassing the degree-4 non-Gorenstein overorder weight problem noted in Deng & Espinosa
+  (`arXiv:2608.22431v1`, §1.5, p. 5) by combining Yun's local orbital/ideal-zeta identity and
+  functional equation (`arXiv:1303.2420`, Theorems 1.2 & 2.5, Corollary 4.6) and Aramata–Brauer
+  entirity of $\zeta_E(s)/\zeta_{\mathbb{Q}}(s)$ (`TruthMines.ZetaMultiplicity.Aramata`) directly
+  for $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) = J_{R_{a, \epsilon p^k}}(s) / \zeta_{\mathbb{Q}}(s)$
+  with an overorder-free single-sum approximate functional equation, `HigherRankBeyondEndoscopy`
+  zero-frequency $q$-binomial evaluation, and three-torus ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) Weyl
+  integration on $\mathrm{GL}_4(\mathbb{R})$.
 -/
 
 @[expose] public section
@@ -38,7 +40,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
-/-- **Unconditional Beyond Endoscopy Spectral Isolation for $\mathrm{GL}_4(\mathbb{Q})$**:
+/-- **Unconditional Beyond Endoscopy Spectral Isolation from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$**:
 1. **Non-vacuity**: There exists an admissible smooth compactly-supported-mod-$Z_+$ archimedean
    test function $f_\infty \in C_c^\infty(Z_+ \backslash \mathrm{GL}_4(\mathbb{R}))$ whose
    trivial-representation trace and zero-parameter principal-series trace are both non-zero.
@@ -49,9 +51,14 @@ open TruthMines.Results.HigherRankBeyondEndoscopy
    $h_k(X_0, X_1, X_2, X_3)$, with genuine operator traces
    $\operatorname{Tr}(\mathbf{1}_{\mathrm{GL}_4, v}(f_v^{(k)})) = q_v^{3k/2} \prod_{j=1}^3 \frac{1 - q_v^{-(k+j)}}{1 - q_v^{-j}}$
    and $\operatorname{Tr}(\xi_{\mathrm{GL}_4, v}(f_v^{(k)})) = \binom{k + 3}{3}$.
-3. **Representative independence & torus exhaustiveness**: Real regular semisimple orbital
-   integrals across $T_{4, 0}, T_{2, 1}, T_{0, 2}$ and global regular elliptic conjugacy-class
-   terms are independent of all chosen representatives and exhaust the regular quartic locus.
+3. **Representative independence, torus partition & Weyl trace identities**: Real regular
+   semisimple orbital integrals across $T_{4, 0}, T_{2, 1}, T_{0, 2}$ partition the regular quartic
+   locus into three mutually exclusive signature chambers, satisfy both the three-torus Weyl formula
+   $\operatorname{Tr}(\mathbf{1}_{\mathrm{GL}_4, \infty}(f_\infty)) = \sum_{\epsilon = \pm 1} \int_{\mathbb{R}^3} \theta_\infty^\epsilon(b)\, db$
+   and the split-torus Weyl formula
+   $\operatorname{Tr}(\xi_{\mathrm{GL}_4, \infty}(f_\infty)) = 24 \sum_{\epsilon = \pm 1} \int_{\Omega_{4, 0}(\epsilon)} \mathcal{O}_\infty(b, \epsilon; f_\infty)\, db$,
+   and global regular elliptic class terms have cofinite unit $p$-adic factors (`Multipliable`) and
+   are independent of representatives.
 4. **Unconditional entirity, completed functional equation & Hitchin–Steinberg factorization**:
    For every prime $p$, degree $k \ge 0$, sign $\epsilon \in \{\pm 1\}$, and irreducible quartic
    parameter $a \in V_4(\epsilon p^k)$, Yun's reduced monogenic quartic $L$-series
@@ -63,10 +70,11 @@ open TruthMines.Results.HigherRankBeyondEndoscopy
 5. **Overorder-free 3D Poisson summation, $m = 2$ residue cancellation & spectral isolation**:
    For every prime $p$, degree $k \ge 0$, admissible $f_\infty$, balance parameter
    $\alpha \in (0, 1)$, shifted primary abscissa $\max(-1, -3/(4\alpha)) < \sigma_1 < -3/4$,
-   shifted dual abscissa $0 < \eta < 1/4$, and box height $T_0 > 0$, all series and contour
-   integrals converge absolutely (with no degenerate fallback values), the $z = -1/2$ and
-   $u = +1/2$ intermediate zeta-pole residues cancel identically ($\mathcal{C}_{2, \alpha}^{(4)} = 0$),
-   and for all sufficiently small indentation widths $0 < \varepsilon_u < \varepsilon_{\max}$,
+   shifted dual abscissa $0 < \eta < 1/4$, and box height $T_0 > 0$, all double series, Fourier
+   integrals, discriminant moments, and contour segments converge absolutely (with no degenerate
+   fallback values), the $z = -1/2$ and $u = +1/2$ intermediate zeta-pole residues cancel
+   identically ($\mathcal{C}_{2, \alpha}^{(4)} = 0$), and for all sufficiently small indentation
+   widths $0 < \varepsilon_u < \varepsilon_{\max}$,
    $$I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k}) - \operatorname{Tr}(\mathbf{1}_{\mathrm{GL}_4}(f^{p, k}))
      = -\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))
        + \mathcal{C}_{3, \alpha}^{(4)}(f^{p, k})
@@ -93,21 +101,35 @@ def Claim.gl4_beyond_endoscopy_isolation : Prop :=
       (Nat.choose (k + 3) 3 : ℂ) ∧
     localTrivialTrace4 v 1 = 1 ∧
     localPrincipalSeriesTrace4 v 1 = 1) ∧
-  -- (3) Representative-independence and exhaustiveness of real and global orbital integrals
+  -- (3) Representative-independence, exclusive signature partition, Weyl trace identities,
+  --     and cofinite unit multipliability of finite orbital integrals
   (∀ (f_inf : RealGL4 → ℂ), IsAdmissibleArchTest4 f_inf →
+    archTrivialTrace4 f_inf = archDiscMomentTotal4 f_inf 0 ∧
+    (archPrincipalSeriesTrace4 f_inf =
+      (24 : ℂ) *
+        ∑ ε ∈ ({(1 : ℝ), (-1 : ℝ)} : Finset ℝ),
+          ∫ b : Fin 3 → ℝ,
+            if IsSplitQuarticPoint b ε then realOrbitalAtCoeff4 f_inf b ε else 0) ∧
     (∀ (b : Fin 3 → ℝ) (c : ℝ), quarticDiscPoly b c ≠ 0 → c ≠ 0 →
-      ((∃ t : splitTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c) ∨
-       (∃ t : mixedTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c) ∨
-       (∃ t : ellipticTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c)) ∧
+      (¬ (IsSplitQuarticPoint b c ∧ IsMixedQuarticPoint b c) ∧
+       ¬ (IsSplitQuarticPoint b c ∧ IsEllipticQuarticPoint b c) ∧
+       ¬ (IsMixedQuarticPoint b c ∧ IsEllipticQuarticPoint b c)) ∧
+      ((IsSplitQuarticPoint b c ∧ ∃ t : splitTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c) ∨
+       (IsMixedQuarticPoint b c ∧ ∃ t : mixedTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c) ∨
+       (IsEllipticQuarticPoint b c ∧ ∃ t : ellipticTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c)) ∧
       (∀ t : splitTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c →
-        realOrbitalAtCoeff4 f_inf b c = splitTorusOrbital4 f_inf t) ∧
+        IsSplitQuarticPoint b c ∧ realOrbitalAtCoeff4 f_inf b c = splitTorusOrbital4 f_inf t) ∧
       (∀ t : mixedTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c →
-        realOrbitalAtCoeff4 f_inf b c = mixedTorusOrbital4 f_inf t) ∧
+        IsMixedQuarticPoint b c ∧ realOrbitalAtCoeff4 f_inf b c = mixedTorusOrbital4 f_inf t) ∧
       (∀ t : ellipticTorus4, t.val.val.charpoly = steinbergCharPoly 4 b c →
-        realOrbitalAtCoeff4 f_inf b c = ellipticTorusOrbital4 f_inf t)) ∧
+        IsEllipticQuarticPoint b c ∧ realOrbitalAtCoeff4 f_inf b c = ellipticTorusOrbital4 f_inf t)) ∧
     (∀ (p : ℕ) (hp : p.Prime) (k : ℕ) (c : RegularEllipticConjClass4)
        (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ),
       ConjClasses.mk γ = c.1 → ∀ (hγ : IsRegularEllipticGL4Q γ),
+      (∀ᶠ v : FinPlace ℚ in cofinite,
+        padicOrbitalIntegral4 v γ (beLocalTestFunction4 p hp k v) = 1) ∧
+      Multipliable (fun v : FinPlace ℚ =>
+        padicOrbitalIntegral4 v γ (beLocalTestFunction4 p hp k v)) ∧
       regularEllipticClassTerm4 p hp k f_inf c =
         ((centralizerTamagawaVolume4 γ hγ : ℝ) : ℂ) *
           archOrbitalIntegral4 γ f_inf *
@@ -145,39 +167,39 @@ def Claim.gl4_beyond_endoscopy_isolation : Prop :=
               archNormalizedOrbital4 f_inf (ε : ℝ)
                 (rescaleQuarticCoeff4 p k (fun i => (a.1 i : ℝ))) *
                 L_family ε a.1 1)) ∧
-  -- (5) Absolute convergence, exact m = 2 pole cancellation, and full GL_4(ℚ) spectral isolation
+  -- (5) Joint absolute convergence, swallowtail integrability, exact m = 2 pole cancellation,
+  --     and full GL_4(ℚ) spectral isolation
   (∀ (p : ℕ) (hp : p.Prime) (k : ℕ) (f_inf : RealGL4 → ℂ),
     IsAdmissibleArchTest4 f_inf →
     Multipliable (fun v : FinPlace ℚ => localTrivialTrace4 v (beLocalHecke4 p hp k v)) ∧
     Multipliable (fun v : FinPlace ℚ => localPrincipalSeriesTrace4 v (beLocalHecke4 p hp k v)) ∧
+    (∀ (w : ℂ), -(3 : ℝ) / 4 < w.re →
+      ∀ ε ∈ ({(1 : ℝ), (-1 : ℝ)} : Finset ℝ),
+        ∀ r₂ ∈ Finset.range 3,
+          Integrable (fun b : Fin 3 → ℝ =>
+            if quarticRealSignatureR2 b ε = r₂ ∧ quarticDiscPoly b ε ≠ 0 then
+              archNormalizedOrbital4 f_inf ε b * (((|quarticDiscPoly b ε| : ℝ) : ℂ) ^ w)
+            else 0) volume) ∧
     (∀ (α : ℝ), 0 < α → α < 1 →
       combinedIntermediatePole4 f_inf p k 2 α = 0 ∧
       (∀ ε ∈ ({(1 : ℤ), (-1 : ℤ)} : Finset ℤ),
-        (∀ m : ℕ,
-          Summable (fun a : {a : Fin 3 → ℤ // a ∉ contributingQuarticLocus (ε * ((p : ℤ) ^ k))} =>
-            ((quarticReducedCoeffZ a.1 (ε * ((p : ℤ) ^ k)) (m + 1) : ℂ) / ((m + 1 : ℕ) : ℂ)) *
-              smoothedAFEKernel4 f_inf p k (m + 1) ε α (fun i => (a.1 i : ℝ)))) ∧
-        Summable (fun m : ℕ =>
-          ∑' a : {a : Fin 3 → ℤ // a ∉ contributingQuarticLocus (ε * ((p : ℤ) ^ k))},
-            ((quarticReducedCoeffZ a.1 (ε * ((p : ℤ) ^ k)) (m + 1) : ℂ) / ((m + 1 : ℕ) : ℂ)) *
-              smoothedAFEKernel4 f_inf p k (m + 1) ε α (fun i => (a.1 i : ℝ))) ∧
-        (∀ m : ℕ,
-          let M := m + 1
-          Summable (fun ξ : {ξ : Fin 3 → ℤ // ξ ≠ 0} =>
-            (∑ a₀ : Fin 3 → Fin M,
+        (∀ (m : ℕ) (ξ : Fin 3 → ℝ),
+          Integrable (fun x : Fin 3 → ℝ =>
+            smoothedAFEKernel4 f_inf p k (m + 1) ε α x *
+              Complex.exp (-2 * (Real.pi : ℂ) * Complex.I *
+                ((∑ i : Fin 3, x i * ξ i : ℝ) : ℂ))) volume) ∧
+        Summable (fun ma : ℕ × {a : Fin 3 → ℤ // a ∉ contributingQuarticLocus (ε * ((p : ℤ) ^ k))} =>
+          ((quarticReducedCoeffZ ma.2.1 (ε * ((p : ℤ) ^ k)) (ma.1 + 1) : ℂ) /
+            ((ma.1 + 1 : ℕ) : ℂ)) *
+            smoothedAFEKernel4 f_inf p k (ma.1 + 1) ε α (fun i => (ma.2.1 i : ℝ))) ∧
+        Summable (fun mξ : ℕ × {ξ : Fin 3 → ℤ // ξ ≠ 0} =>
+          let M := mξ.1 + 1
+          (((M : ℂ) ^ 4)⁻¹) *
+            ((∑ a₀ : Fin 3 → Fin M,
               (quarticReducedCoeffZ (fun i => (a₀ i : ℤ)) (ε * ((p : ℤ) ^ k)) M : ℂ) *
                 Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-                  (((∑ i : Fin 3, ((a₀ i : ℕ) : ℤ) * ξ.1 i : ℤ) : ℝ) : ℂ) / (M : ℂ))) *
-            smoothedAFEFourier4 f_inf p k M ε α (fun i => (ξ.1 i : ℝ) / (M : ℝ)))) ∧
-        Summable (fun m : ℕ =>
-          let M := m + 1
-          (((M : ℂ) ^ 4)⁻¹) *
-            ∑' ξ : {ξ : Fin 3 → ℤ // ξ ≠ 0},
-              (∑ a₀ : Fin 3 → Fin M,
-                (quarticReducedCoeffZ (fun i => (a₀ i : ℤ)) (ε * ((p : ℤ) ^ k)) M : ℂ) *
-                  Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-                    (((∑ i : Fin 3, ((a₀ i : ℕ) : ℤ) * ξ.1 i : ℤ) : ℝ) : ℂ) / (M : ℂ))) *
-              smoothedAFEFourier4 f_inf p k M ε α (fun i => (ξ.1 i : ℝ) / (M : ℝ)))) ∧
+                  (((∑ i : Fin 3, ((a₀ i : ℕ) : ℤ) * mξ.2.1 i : ℤ) : ℝ) : ℂ) / (M : ℂ))) *
+            smoothedAFEFourier4 f_inf p k M ε α (fun i => (mξ.2.1 i : ℝ) / (M : ℝ))))) ∧
       (∀ (σ₁ : ℝ), max (-1 : ℝ) (-(3 : ℝ) / (4 * α)) < σ₁ → σ₁ < -(3 : ℝ) / 4 →
         Integrable (fun t : ℝ =>
           zeroModeIntegrand1 f_inf p k α ((σ₁ : ℂ) + Complex.I * (t : ℂ))) volume ∧
@@ -188,6 +210,15 @@ def Claim.gl4_beyond_endoscopy_isolation : Prop :=
               {t : ℝ | T₀ < |t|} volume ∧
             ∃ ε_max : ℝ, 0 < ε_max ∧
               ∀ (ε_u : ℝ), 0 < ε_u → ε_u < ε_max →
+                IntervalIntegrable (fun x : ℝ =>
+                  zeroModeIntegrand2 f_inf p k α ((x : ℂ) + Complex.I * (T₀ : ℂ)))
+                  volume (-ε_u) η ∧
+                IntervalIntegrable (fun x : ℝ =>
+                  zeroModeIntegrand2 f_inf p k α ((x : ℂ) - Complex.I * (T₀ : ℂ)))
+                  volume (-ε_u) η ∧
+                IntervalIntegrable (fun t : ℝ =>
+                  zeroModeIntegrand2 f_inf p k α ((-(ε_u : ℂ)) + Complex.I * (t : ℂ)))
+                  volume (-T₀) T₀ ∧
                 regularEllipticTrace4 p hp k f_inf - globalTrivialTrace4 p hp k f_inf =
                   -((1 : ℂ) / 4) * globalPrincipalSeriesTrace4 p hp k f_inf +
                   combinedIntermediatePole4 f_inf p k 3 α +

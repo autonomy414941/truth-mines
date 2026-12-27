@@ -607,11 +607,13 @@ def ellipticTorusQuotientMeasure4 : Measure (RealGL4 ⧸ ellipticTorus4) :=
     (4 * Real.pi ^ 2)
 
 /-- Genuine archimedean test function `f_∞ ∈ C_c^∞(Z_+ \ GL_4(ℝ))` (Deng–Espinosa
-`arXiv:2603.21506v2`, Definition 1). -/
+`arXiv:2603.21506v2`, Definition 1), smooth on the open invertible matrix manifold
+`{A ∈ Mat_4(ℝ) : det A ≠ 0}` and compactly supported modulo `Z_+`. -/
 structure IsAdmissibleArchTest4 (f_inf : RealGL4 → ℂ) : Prop where
   center_inv : ∀ (z : posCenterSubgroup4) (g : RealGL4), f_inf (z.val * g) = f_inf g
   smooth_ext : ∃ F : Matrix (Fin 4) (Fin 4) ℝ → ℂ,
-    ContDiff ℝ (⊤ : ℕ∞) F ∧ ∀ g : RealGL4, f_inf g = F g.val
+    ContDiffOn ℝ (⊤ : ℕ∞) F {A : Matrix (Fin 4) (Fin 4) ℝ | A.det ≠ 0} ∧
+      ∀ g : RealGL4, f_inf g = F g.val
   compact_mod_center : HasCompactSupport
     (InverseCoset.descend posCenterSubgroup4 f_inf center_inv)
 
