@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Core.Complexity.SubexponentialSAT.SparsificationTree
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Positivity
 
 /-! Weighted leaf counting for IPZ sparsification. The three branches
 have weights (1,z,z)/(1+2z). Their total is one; every root-to-leaf

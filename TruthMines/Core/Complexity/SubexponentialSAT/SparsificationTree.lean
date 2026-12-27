@@ -178,5 +178,101 @@ theorem Tree.cover_indicator {threshold : ℕ → ℕ} {F : ClauseFamily X}
       by_cases h₁ : Covers (w.child .heart) s <;>
         by_cases h₂ : Covers (w.child .petals) s <;> simp [h₁, h₂]
 
+
+/-- A family G is a restriction of F in the original IPZ sense: every
+old clause contains a clause of G. -/
+def IsRestriction (F G : ClauseFamily X) : Prop :=
+  ∀ c ∈ F, ∃ d ∈ G, d ⊆ c
+
+omit fintypeX [DecidableEq X] in
+theorem IsRestriction.refl (F : ClauseFamily X) : IsRestriction F F :=
+  fun c hc => ⟨c, hc, Subset.refl _⟩
+
+omit fintypeX [DecidableEq X] in
+theorem IsRestriction.trans {F G H : ClauseFamily X} (h₁ : IsRestriction F G)
+    (h₂ : IsRestriction G H) : IsRestriction F H := by
+  intro c hc
+  obtain ⟨d, hd, hdc⟩ := h₁ c hc
+  obtain ⟨e, he, hed⟩ := h₂ d hd
+  exact ⟨e, he, hed.trans hdc⟩
+
+omit fintypeX in
+theorem prune_restriction (F : ClauseFamily X) : IsRestriction F (prune F) :=
+  fun _ hc => exists_pruned_subset hc
+
+omit fintypeX in
+theorem Flower.child_restriction {F : ClauseFamily X} {threshold : ℕ → ℕ}
+    (w : Flower F threshold) (b : FlowerBranch) : IsRestriction F (w.child b) :=
+  fun _ hc => exists_pruned_subset (mem_union_left _ hc)
+
+omit fintypeX in
+theorem Tree.restriction_of_leaf {F : ClauseFamily X} {threshold : ℕ → ℕ}
+    (T : Tree threshold F) {l : List FlowerBranch × ClauseFamily X} (hl : l ∈ T.leaves) :
+    IsRestriction F l.2 := by
+  induction T generalizing l with
+  | leaf f hn =>
+      simp only [Tree.leaves, List.mem_singleton] at hl
+      subst l
+      exact IsRestriction.refl _
+  | branch w hw heart petals both hh hp hb =>
+      simp only [Tree.leaves, List.mem_append, List.mem_map] at hl
+      rcases hl with (⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩) | ⟨p, hp', rfl⟩
+      · exact (w.child_restriction .heart).trans (hh (l := p) hp')
+      · exact (w.child_restriction .petals).trans (hp (l := p) hp')
+      · exact (w.child_restriction .both).trans (hb (l := p) hp')
+
+
+/-- Every recursive family at which the finite priority search is
+performed. -/
+noncomputable def Tree.nodeFamilies {threshold : ℕ → ℕ} {F : ClauseFamily X} :
+    Tree threshold F → List (ClauseFamily X)
+  | .leaf f _ => [f]
+  | @Tree.branch _ _ _ f _ _ h p b => f :: (h.nodeFamilies ++ p.nodeFamilies ++ b.nodeFamilies)
+
+omit fintypeX in
+/-- A full three-child tree uses one priority scan per node and has
+at most twice as many nodes as leaves. -/
+theorem Tree.nodes_le_leaves {threshold : ℕ → ℕ} {F : ClauseFamily X}
+    (T : Tree threshold F) : T.nodeFamilies.length ≤ 2 * T.leaves.length - 1 := by
+  induction T with
+  | leaf f hn => simp [Tree.nodeFamilies, Tree.leaves]
+  | branch w hw h p b hh hp hb =>
+      have hpos (F : ClauseFamily X) (T : Tree threshold F) : 0 < T.leaves.length := by
+        induction T with
+        | leaf => simp [Tree.leaves]
+        | branch w hw h p b hh hp hb =>
+            simp only [Tree.leaves, List.length_append, List.length_map]
+            omega
+      have h₁ := hpos _ h
+      have h₂ := hpos _ p
+      have h₃ := hpos _ b
+      simp only [Tree.nodeFamilies, Tree.leaves, List.length_append, List.length_cons,
+        List.length_map]
+      omega
+
+omit fintypeX in
+theorem Tree.node_width {threshold : ℕ → ℕ} {F : ClauseFamily X}
+    (T : Tree threshold F) (hpos : ∀ i, 0 < threshold i) (k : ℕ)
+    (hw : ∀ p ∈ F, p.card ≤ k) {G : ClauseFamily X} (hG : G ∈ T.nodeFamilies) :
+    ∀ p ∈ G, p.card ≤ k := by
+  induction T generalizing G with
+  | leaf f hn =>
+      simp only [Tree.nodeFamilies, List.mem_singleton] at hG
+      subst G
+      exact hw
+  | branch w hcw h p b hh hp hb =>
+      have childWidth (b : FlowerBranch) (c : Finset X) (hc : c ∈ w.child b) :
+          c.card ≤ k := by
+        rcases mem_union.mp (prune_subset _ hc) with hc | hc
+        · exact hw c hc
+        · obtain ⟨d, hd, hcd⟩ := w.added_proper_source (hpos _) b hc
+          exact (card_le_card hcd.le).trans (hw d hd)
+      simp only [Tree.nodeFamilies, List.mem_cons, List.mem_append] at hG
+      rcases hG with rfl | (hG | hG) | hG
+      · exact hw
+      · exact hh (childWidth .heart) hG
+      · exact hp (childWidth .petals) hG
+      · exact hb (childWidth .both) hG
+
 end TruthMines.Core.Complexity.SubexponentialSAT.Sparsification
 

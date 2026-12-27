@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.SubexponentialSAT.SparsificationHistory
-public import TruthMines.Core.Complexity.SubexponentialSAT.RateBounds
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-! Quantitative sparsification without assuming a bounded occurrence
 input formula. The polynomial-in-threshold budget and the much smaller

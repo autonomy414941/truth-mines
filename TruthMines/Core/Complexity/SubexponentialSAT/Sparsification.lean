@@ -152,5 +152,97 @@ theorem sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     · rintro ⟨G, ⟨l, hl, rfl⟩, hs⟩
       exact ⟨l, hl, hs⟩
 
+
+/-- The same theorem for arbitrary clause families, including those
+with an empty clause. Such an input has no satisfying assignment so
+it can be represented by the empty list of leaves. -/
+theorem sparsification_all (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℕ, ∀ (X : Type) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
+      (∀ p ∈ F, p.card ≤ k) →
+      ∃ L : List (ClauseFamily X),
+        (L.length : ℝ) ≤ Real.exp (ε * Fintype.card X) ∧
+        (∀ G ∈ L, (∀ p ∈ G, p.card ≤ k) ∧
+          (∀ x : X, (G.filter fun p => x ∈ p).card ≤ C)) ∧
+        ∀ s : Finset X, Covers F s ↔ ∃ G ∈ L, Covers G s := by
+  obtain ⟨C, h⟩ := sparsification k ε hε
+  refine ⟨C, ?_⟩
+  intro X _ _ F hw
+  by_cases hn : ∀ p ∈ F, p.Nonempty
+  · exact h X F hw hn
+  · push Not at hn
+    obtain ⟨c, hc, he⟩ := hn
+    refine ⟨[], by simp; positivity, by simp, fun s => ?_⟩
+    simp only [List.not_mem_nil, false_and, exists_false, iff_false]
+    intro hs
+    obtain ⟨x, hx, _⟩ := hs c hc
+    rw [he] at hx
+    simp at hx
+
+
+/-- A family of nonempty clauses with uniformly bounded point
+occurrence has at most C times the universe size many clauses. -/
+theorem card_le_of_occurrence (F : ClauseFamily X) (C : ℕ)
+    (hn : ∀ p ∈ F, p.Nonempty)
+    (hC : ∀ x : X, (F.filter fun p => x ∈ p).card ≤ C) :
+    F.card ≤ C * Fintype.card X := by
+  classical
+  have hsub : F ⊆ univ.biUnion (fun x : X => F.filter fun p => x ∈ p) := by
+    intro p hp
+    obtain ⟨x, hx⟩ := hn p hp
+    exact mem_biUnion.mpr ⟨x, mem_univ _, mem_filter.mpr ⟨hp, hx⟩⟩
+  calc
+    _ ≤ _ := card_le_card hsub
+    _ ≤ ∑ x : X, (F.filter fun p => x ∈ p).card := card_biUnion_le
+    _ ≤ ∑ _ : X, C := sum_le_sum fun x _ => hC x
+    _ = _ := by simp [Nat.mul_comm]
+
+/-- IPZ Theorem 1, in its structural set-family form: restrictions of
+the original input, exact disjunction of covers, and linear-size as
+well as bounded-occurrence leaves. No input type, universe size,
+assignment, or clause family enters the constants. The rate is in
+natural exponential units (replace ε by ε log 2 for base two). -/
+theorem ipz_sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℕ, ∀ (X : Type) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
+      (∀ p ∈ F, p.card ≤ k) →
+      ∃ L : List (ClauseFamily X),
+        (L.length : ℝ) ≤ Real.exp (ε * Fintype.card X) ∧
+        (∀ G ∈ L, IsRestriction F G ∧ G.card ≤ C * Fintype.card X ∧
+          (∀ p ∈ G, p.card ≤ k) ∧
+          (∀ x : X, (G.filter fun p => x ∈ p).card ≤ C)) ∧
+        ∀ s : Finset X, Covers F s ↔ ∃ G ∈ L, Covers G s := by
+  obtain ⟨a, ha, z, hz, hz1, hr⟩ := exists_small_sparsification_rate k ε hε
+  let C := ∑ l ∈ Icc 1 k, thresholdFor a (l - 1)
+  refine ⟨C, ?_⟩
+  intro X _ _ F hw
+  by_cases hn : ∀ p ∈ F, p.Nonempty
+  · let T := makeTree (thresholdFor a) (thresholdFor_pos (Nat.zero_lt_of_lt ha)) (prune F) (prune_antichain _)
+    refine ⟨T.leaves.map Prod.snd, ?_, ?_, ?_⟩
+    · rw [List.length_map]
+      refine (T.initial_card_le_exp ha F hw hn z hz hz1).trans (Real.exp_le_exp.mpr ?_)
+      rw [mul_comm ε]
+      exact mul_le_mul_of_nonneg_left hr.le (by positivity)
+    · intro G hG
+      obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hG
+      obtain ⟨A, hA, hNF⟩ := T.history_of_leaf ha (history_initial _ F k hw hn) hl
+      have hC := leaf_occurrence_bound ha l.2 hA.width hA.noEmpty hNF
+      exact ⟨(prune_restriction F).trans (T.restriction_of_leaf hl),
+        card_le_of_occurrence l.2 C hA.noEmpty hC, hA.width, hC⟩
+    · intro s
+      rw [← covers_prune_iff, T.covers_leaf_iff]
+      simp only [List.mem_map]
+      constructor
+      · rintro ⟨l, hl, hs⟩
+        exact ⟨l.2, ⟨l, hl, rfl⟩, hs⟩
+      · rintro ⟨G, ⟨l, hl, rfl⟩, hs⟩
+        exact ⟨l, hl, hs⟩
+  · push Not at hn
+    obtain ⟨c, hc, he⟩ := hn
+    refine ⟨[], by simp; positivity, by simp, fun s => ?_⟩
+    simp only [List.not_mem_nil, false_and, exists_false, iff_false]
+    intro hs
+    obtain ⟨x, hx, _⟩ := hs c hc
+    rw [he] at hx
+    simp at hx
+
 end TruthMines.Core.Complexity.SubexponentialSAT.Sparsification
 
