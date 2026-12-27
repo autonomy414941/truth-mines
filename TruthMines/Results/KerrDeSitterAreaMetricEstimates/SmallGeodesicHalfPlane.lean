@@ -17,12 +17,12 @@ geodesic convexity theorem for a singular metric. -/
 open Set
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
-theorem short_two_zero_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (cs:2*c<1)
+theorem short_zero_pair_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (cs:(b-a)*(2*c)<1)
     {f u v:ℝ→ℝ} (df:∀t∈Icc a b,HasDerivAt f (u t) t)
     (du:∀t∈Icc a b,HasDerivAt u (v t) t)
-    (eqn:∀t∈Icc a b,|v t|≤c*(|u t|+|f t|)) (fa:f a=0) (fb:f b=0) :
+    (eqn:∀t∈Icc a b,|v t|≤c*(|u t|+|f t|))
+    {x z:ℝ}(hx:x∈Icc a b)(hz:z∈Icc a b)(fx:f x=0)(uz:u z=0) :
     ∀t∈Icc a b,f t=0 := by
-  have F:ContinuousOn f (Icc a b):=fun t ht=>(df t ht).continuousAt.continuousWithinAt
   have U:ContinuousOn u (Icc a b):=fun t ht=>(du t ht).continuousAt.continuousWithinAt
   obtain ⟨s,hs,hmax⟩:=isCompact_Icc.exists_isMaxOn ⟨a,left_mem_Icc.2 ab.le⟩ U.abs
   let M:=|u s|
@@ -32,12 +32,10 @@ theorem short_two_zero_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (c
     have H:=Convex.norm_image_sub_le_of_norm_deriv_le
       (s:=Icc a b) (f:=f) (C:=M) (fun t ht=>(df t ht).differentiableAt)
       (fun t ht=>by rw [(df t ht).deriv,Real.norm_eq_abs];exact ub t ht)
-      (convex_Icc a b) (left_mem_Icc.2 ab.le) ht
-    rw [fa,sub_zero,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr ht.1)] at H
-    exact H.trans (by nlinarith only [mul_nonneg M0 (sub_nonneg.mpr (show t-a≤1 by linarith only [len,ht.2]))])
-  obtain ⟨z,hz,dz⟩:=exists_deriv_eq_zero (f:=f) ab F (fa.trans fb.symm)
-  have hz':z∈Icc a b:=Ioo_subset_Icc_self hz
-  have uz:u z=0:=(df z hz').deriv.symm.trans dz
+      (convex_Icc a b) hx ht
+    rw [fx,sub_zero,Real.norm_eq_abs,Real.norm_eq_abs] at H
+    have D:|t-x|≤1:=abs_le.2 ⟨by linarith only [len,ht.1,hx.2],by linarith only [len,ht.2,hx.1]⟩
+    exact H.trans (by nlinarith only [mul_nonneg M0 (sub_nonneg.mpr D)])
   have vb(t:ℝ)(ht:t∈Icc a b):|v t|≤(2*c)*M := by
     calc _ ≤ c*(|u t|+|f t|):=eqn t ht
          _ ≤ c*(M+M):=mul_le_mul_of_nonneg_left (add_le_add (ub t ht) (fbnd t ht)) c0
@@ -45,11 +43,12 @@ theorem short_two_zero_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (c
   have H:=Convex.norm_image_sub_le_of_norm_deriv_le
     (s:=Icc a b) (f:=u) (C:=(2*c)*M) (fun t ht=>(du t ht).differentiableAt)
     (fun t ht=>by rw [(du t ht).deriv,Real.norm_eq_abs];exact vb t ht)
-    (convex_Icc a b) hz' hs
+    (convex_Icc a b) hz hs
   rw [uz,sub_zero,Real.norm_eq_abs,Real.norm_eq_abs] at H
-  have d:|s-z|≤1 := abs_le.2 ⟨by linarith only [len,hs.1,hz.2],by linarith only [len,hs.2,hz.1]⟩
-  have H':0≤(2*c*M)*(1-|s-z|):=mul_nonneg (by positivity) (sub_nonneg.mpr d)
-  have HM:M≤(2*c)*M := H.trans (by nlinarith only [H'])
+  have d:|s-z|≤b-a := abs_le.2 ⟨by linarith only [hs.1,hz.2],by linarith only [hs.2,hz.1]⟩
+  have HM:M≤((b-a)*(2*c))*M := H.trans (by
+    calc (2*c)*M*|s-z|≤(2*c)*M*(b-a):=mul_le_mul_of_nonneg_left d (by positivity)
+       _ = _ :=by ring)
   have zM:M=0:=by
     by_contra hn
     have H:=mul_lt_mul_of_pos_right cs (lt_of_le_of_ne M0 (Ne.symm hn))
@@ -58,6 +57,19 @@ theorem short_two_zero_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (c
   have A:=fbnd t ht
   rw [zM] at A
   exact abs_eq_zero.1 (le_antisymm A (abs_nonneg _))
+
+theorem short_two_zero_rigidity {a b c:ℝ} (ab:a<b) (len:b-a≤1) (c0:0≤c) (cs:2*c<1)
+    {f u v:ℝ→ℝ} (df:∀t∈Icc a b,HasDerivAt f (u t) t)
+    (du:∀t∈Icc a b,HasDerivAt u (v t) t)
+    (eqn:∀t∈Icc a b,|v t|≤c*(|u t|+|f t|)) (fa:f a=0) (fb:f b=0) :
+    ∀t∈Icc a b,f t=0 := by
+  have F:ContinuousOn f (Icc a b):=fun t ht=>(df t ht).continuousAt.continuousWithinAt
+  obtain ⟨z,hz,dz⟩:=exists_deriv_eq_zero (f:=f) ab F (fa.trans fb.symm)
+  have hz':z∈Icc a b:=Ioo_subset_Icc_self hz
+  have uz:u z=0:=(df z hz').deriv.symm.trans dz
+  exact short_zero_pair_rigidity ab len c0
+    ((mul_le_mul_of_nonneg_right len (by positivity : 0≤2*c)).trans_lt (by simpa using cs))
+    df du eqn (left_mem_Icc.2 ab.le) hz' fa uz
 
 /-- In particular, when both endpoints lie on the same closed half-plane
 side, no negative excursion is possible for this short scalar normal

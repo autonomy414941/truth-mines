@@ -96,7 +96,9 @@ theorem actual_affine_energy_minimum_second {μ:ℝ}{F:Fields}{D O:Set Plane}
     rw [intervalIntegral.integral_congr I] at C
     change r^2≤r*f e at C
     rw [f0]
-    exact (mul_le_mul_left₀ hr).1 (by simpa [pow_two] using C)
+    by_contra! h
+    have H:=mul_lt_mul_of_pos_left h hr
+    nlinarith only [H,C]
   have H:=localMinimum_second_nonneg lm df (jd 0 h0)
   exact H
 
