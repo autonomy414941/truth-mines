@@ -131,53 +131,52 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
         rw [tsum_fintype]
         simp_rw [tsum_fintype]
         exact (Fintype.prod_sum A).symm
-  rw [hsum, hnorm, ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib,
-    ← Finset.prod_coe_sort]
-  refine Finset.prod_congr rfl fun v _ => ?_
-  unfold averagedPrimeCoeff averagedLocalOrbitalCoeff
-  rw [primeDVR_residueCard]
-  rfl
+  rw [hsum, hnorm, ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib]
+  calc
+    _ = ∏ v : e.support, averagedPrimeCoeff n c v.1 (e v.1) := by
+      refine Finset.prod_congr rfl fun v _ => ?_
+      unfold averagedPrimeCoeff averagedLocalOrbitalCoeff
+      rw [primeDVR_residueCard]
+    _ = _ := Finset.prod_coe_sort e.support (fun v => averagedPrimeCoeff n c v (e v))
 
 /-! ## Finite products of absolutely convergent local series -/
 
-set_option maxHeartbeats 600000 in
 theorem hasSum_finitePi {R : Type*} [NormedField R] [CompleteSpace R]
     (ι : Type) [Fintype ι] (f : ι → ℕ → R)
     (h : ∀ i, Summable fun k => ‖f i k‖) :
     HasSum (fun a : ι → ℕ => ∏ i, f i (a i)) (∏ i, ∑' k, f i k) ∧
       Summable (fun a : ι → ℕ => ‖∏ i, f i (a i)‖) := by
-  revert f h
-  apply Fintype.induction_empty_option (P := fun ι _ =>
-    ∀ (f : ι → ℕ → R), (∀ i, Summable fun k => ‖f i k‖) →
-      HasSum (fun a : ι → ℕ => ∏ i, f i (a i)) (∏ i, ∑' k, f i k) ∧
-        Summable (fun a : ι → ℕ => ‖∏ i, f i (a i)‖))
-  · intro α β _ e ih f hf
-    let : Fintype α := Fintype.ofEquiv β e.symm
-    let E : (α → ℕ) ≃ (β → ℕ) := Equiv.arrowCongr e (Equiv.refl ℕ)
-    obtain ⟨hh, hnorm⟩ := ih (fun i => f (e i)) (fun i => hf (e i))
-    have he (a : α → ℕ) : (∏ i, f (e i) (a i)) = ∏ j, f j (E a j) :=
-      Fintype.prod_equiv e _ _ (by intro i; simp [E])
-    have he' : (∏ i, ∑' k, f (e i) k) = ∏ j, ∑' k, f j k :=
-      Fintype.prod_equiv e _ _ fun _ => rfl
-    rw [he'] at hh
-    exact ⟨E.hasSum_iff.mp (hh.congr_fun fun a => (he a).symm), E.summable_iff.mp (hnorm.congr fun a => congrArg norm (he a))⟩
-  · intro f hf
-    let : Fintype ((PEmpty : Type) → ℕ) := Fintype.ofSubsingleton (fun x => x.elim)
-    constructor
-    · simpa using (hasSum_fintype (fun _ : (PEmpty : Type) → ℕ => (1 : R)))
-    · exact summable_fintype _
-  · intro α _ ih f hf
-    obtain ⟨hh, hnorm⟩ := ih (fun i => f (some i)) (fun i => hf (some i))
-    let E := @Equiv.piOptionEquivProd α (fun _ => ℕ)
-    have he (a : Option α → ℕ) : (∏ i, f i (a i)) =
-        f none (E a).1 * ∏ i : α, f (some i) ((E a).2 i) := by
-      rw [Fintype.prod_option]
-      rfl
-    constructor
-    · rw [Fintype.prod_option]
-      exact (E.hasSum_iff.mpr ((hf none).of_norm.hasSum.mul hh
-        (summable_mul_of_summable_norm (hf none) hnorm))).congr_fun fun a => he a
-    · exact (E.summable_iff.mpr ((hf none).mul_norm hnorm)).congr fun a => congrArg norm (he a).symm
+  let box (N : ℕ) := Fintype.piFinset (fun _ : ι => Finset.range N)
+  have hc : ∀ t : Finset (ι → ℕ), ∃ N : ℕ, ∀ M ≥ N, t ⊆ box M := by
+    intro t
+    let u := t.biUnion fun a => (Finset.univ : Finset ι).image a
+    refine ⟨u.sup id + 1, fun M hM a ha => Fintype.mem_piFinset.mpr ?_⟩
+    intro i
+    have hi : a i ∈ u := Finset.mem_biUnion.mpr
+      ⟨a, ha, Finset.mem_image_of_mem a (Finset.mem_univ i)⟩
+    have hb : a i ≤ u.sup id := Finset.le_sup (f := id) hi
+    exact Finset.mem_range.mpr (by omega)
+  have hnorm : Summable (fun a : ι → ℕ => ‖∏ i, f i (a i)‖) := by
+    refine summable_of_sum_le (fun a => norm_nonneg _) (c := ∏ i, ∑' k, ‖f i k‖) fun t => ?_
+    obtain ⟨N, hN⟩ := hc t
+    simp_rw [norm_prod]
+    calc
+      _ ≤ ∑ a ∈ box N, ∏ i, ‖f i (a i)‖ :=
+        Finset.sum_le_sum_of_subset_of_nonneg (hN N le_rfl) (fun a _ _ =>
+          Finset.prod_nonneg fun _ _ => norm_nonneg _)
+      _ = ∏ i, ∑ k ∈ Finset.range N, ‖f i k‖ :=
+        Finset.sum_prod_piFinset (Finset.range N) (fun (i : ι) (k : ℕ) => ‖f i k‖)
+      _ ≤ _ := Finset.prod_le_prod₀
+        (fun i _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+        (fun i _ => (h i).sum_le_tsum _ (fun _ _ => norm_nonneg _))
+  refine ⟨?_, hnorm⟩
+  have hb : Tendsto box atTop atTop := tendsto_atTop_atTop.mpr hc
+  have hlim₁ := hnorm.of_norm.hasSum.comp hb
+  have hlim₂ : Tendsto (fun N : ℕ => ∑ a ∈ box N, ∏ i, f i (a i)) atTop
+      (𝓝 (∏ i, ∑' k, f i k)) := by
+    simp_rw [box, Finset.sum_prod_piFinset]
+    exact tendsto_finsetProd Finset.univ (fun i _ => (h i).of_norm.hasSum.tendsto_sum_nat)
+  exact (tendsto_nhds_unique hlim₁ hlim₂) ▸ hnorm.of_norm.hasSum
 
 /-- Extend a finite tuple by zero. -/
 def supportTupleEquiv {ι : Type} (s : Finset ι) :
@@ -273,8 +272,10 @@ theorem hasSum_finsupp_euler {R : Type*} {ι : Type} [NormedField R] [CompleteSp
     · exact Eventually.of_forall fun s e => by unfold G; split_ifs <;> simp
   have heq (s : Finset ι) : (∑' e, G s e) = ∏ i ∈ s, ∑' k, f i k := by
     rw [← (hasSum_supported s f hf₀ hf).1.tsum_eq]
-    rw [tsum_subtype]
-    exact tsum_congr fun e => by simp [G, F, Set.indicator]
+    calc
+      _ = ∑' e, ({e : ι →₀ ℕ | e.support ⊆ s} : Set (ι →₀ ℕ)).indicator F e :=
+        tsum_congr fun e => by by_cases h : e.support ⊆ s <;> simp [G, Set.indicator, h]
+      _ = _ := (tsum_subtype _ F).symm
   simp_rw [heq] at hlim
   have hsame : (∑' e, F e) = L := tendsto_nhds_unique hlim hprod
   exact hsame ▸ hsum.of_norm.hasSum

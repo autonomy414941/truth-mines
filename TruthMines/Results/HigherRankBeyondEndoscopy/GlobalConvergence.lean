@@ -20,8 +20,8 @@ theorem primeDVR_map_ne (v w : FinPlace K) (h : w ≠ v) :
     Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) w.asIdeal = ⊤ := by
   have hn : ¬ w.asIdeal ≤ v.asIdeal := fun hle =>
     h (HeightOneSpectrum.ext (w.isMaximal.eq_of_le v.isPrime.ne_top hle))
-  obtain ⟨x, hx, hnx⟩ := SetLike.not_le_iff_exists.mp hn
-  exact Ideal.eq_top_of_isUnit_mem (Ideal.mem_map_of_mem _ hx)
+  obtain ⟨x, hx, hnx⟩ := IsConcreteLE.not_le_iff_exists.mp hn
+  exact (Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) w.asIdeal).eq_top_of_isUnit_mem (Ideal.mem_map_of_mem _ hx)
     ((IsLocalization.AtPrime.isUnit_to_map_iff (PrimeDVR v) v.asIdeal x).mpr hnx)
 
 theorem primeDVR_map_ideal {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K) :
@@ -39,8 +39,9 @@ theorem primeDVR_map_ideal {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K
       · intro w _ hw
         rw [Ideal.map_pow, primeDVR_map_ne v w hw, ← Ideal.one_eq_top, one_pow]
       · intro hv
-        rw [Finsupp.notMem_support_iff.mp hv, pow_zero, Ideal.map_one]
+        simp [Finsupp.notMem_support_iff.mp hv, Ideal.one_eq_top, Ideal.map_top]
 
+omit [NumberField K] in
 theorem primeDVR_algebraMap_injective (v : FinPlace K) :
     Function.Injective (algebraMap (𝓞 K) (PrimeDVR v)) :=
   IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors
@@ -55,7 +56,7 @@ theorem primeDVR_det_multiplicity (v : FinPlace K) {c : 𝓞 K} (hc : c ≠ 0) :
     change IsLocalRing.maximalIdeal (PrimeDVR v) ≠ ⊥
     rw [hπ.maximalIdeal_eq]
     exact Ideal.span_singleton_eq_bot.not.mpr hπ.ne_zero
-  have hp : Irreducible P := (Ideal.prime_of_isPrime hne (IsLocalRing.maximalIdeal.isPrime _)).irreducible
+  have hp : Irreducible P := (Ideal.prime_of_isPrime hne ((IsLocalRing.maximalIdeal.isMaximal _).isPrime)).irreducible
   have h := primeDVR_map_ideal (Ideal.span_singleton_eq_bot.not.mpr hc) v
   rw [Ideal.map_span, Set.image_singleton, idealExponents_apply (Ideal.span_singleton_eq_bot.not.mpr hc)] at h
   rw [h, multiplicity_eq_count_normalizedFactors hp (pow_ne_zero _ hne),
@@ -76,16 +77,17 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     {z : ℂ} (hz : 0 < z.re) (v : FinPlace K) :
     HasSum (primeSeriesTerm n c z v) (primeFactorValue n c z v) := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    (primeDVR_algebraMap_injective v).ne (by simpa using hc)
+    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
   have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) hn hc'
     (primeRep v) (primeRep_mk v) z hz
-  simpa only [primeSeriesTerm, averagedPrimeCoeff, averagedLocalOrbitalCoeff, primeFactorValue,
+  change HasSum (fun k => averagedPrimeCoeff n c v k * (v.asIdeal.absNorm : ℂ) ^ (-(k : ℂ) * z)) _
+  simpa only [averagedPrimeCoeff, averagedLocalOrbitalCoeff, primeFactorValue,
     primeDVR_residueCard, primeDVR_det_multiplicity v hc] using h
 
 theorem primeSeries_zero {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     (z : ℂ) (v : FinPlace K) : primeSeriesTerm n c z v 0 = 1 := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    (primeDVR_algebraMap_injective v).ne (by simpa using hc)
+    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
   unfold primeSeriesTerm averagedPrimeCoeff
   rw [averagedLocalOrbitalCoeff_zero hn hc' _ (primeRep_mk v)]
   simp
@@ -131,12 +133,14 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
         C * (v.asIdeal.absNorm : ℝ) ^ (-(2 * σ)) := by
     let q := (v.asIdeal.absNorm : ℝ)
     let r := q ^ (-σ)
-    have hq : 2 ≤ q := by exact_mod_cast absNorm_prime_gt_one v
+    have hq : 2 ≤ q := by
+      change (2 : ℝ) ≤ (v.asIdeal.absNorm : ℝ)
+      exact_mod_cast (show 2 ≤ v.asIdeal.absNorm from absNorm_prime_gt_one v)
     have hq0 : 0 < q := by linarith
     have hr : 0 ≤ r := Real.rpow_nonneg hq0.le _
     have hrρ : r ≤ ρ := Real.rpow_le_rpow_of_nonpos (by norm_num) hq (neg_nonpos.mpr hσ.le)
     have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-      (primeDVR_algebraMap_injective v).ne (by simpa using hc)
+      by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
     have hval : multiplicity (IsLocalRing.maximalIdeal (PrimeDVR v))
         (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c}) = 0 := by
       rw [primeDVR_det_multiplicity v hc,
@@ -177,8 +181,8 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
     rw [hs.tsum_eq_zero_add]
     change ‖primeSeriesTerm n c z v 1‖ + (∑' k : ℕ, ‖primeSeriesTerm n c z v (k + 2)‖) ≤ _
     rw [hfirst, ← hr2, mul_comm C]
-    apply add_le_add_left
-    exact (hs2.tsum_le_tsum hrest (hm.mul_left (r ^ 2))).trans_eq (hm.tsum_mul_left _)
+    change q ^ (-(1 + σ)) + _ ≤ q ^ (-(1 + σ)) + r ^ 2 * C
+    exact add_le_add (le_refl _) ((hs2.tsum_le_tsum hrest (hm.mul_left (r ^ 2))).trans_eq (hm.tsum_mul_left _))
   have hs₁ := FinPlace.summable_absNorm K (s := 1 + σ) (by linarith)
   have hs₂ := (FinPlace.summable_absNorm K (s := 2 * σ) (by dsimp [σ]; linarith)).mul_left C
   have hbad : Summable (fun v : FinPlace K => if v ∈ bad then tail v else 0) :=
@@ -186,7 +190,7 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
   refine (hs₁.add (hs₂.add hbad)).of_nonneg_of_le (fun v => tsum_nonneg fun _ => norm_nonneg _) ?_
   intro v
   by_cases hv : v ∈ bad
-  · simp only [hv, ↓reduceIte, Pi.add_apply]
+  · simp only [hv, ↓reduceIte]
     have h₁ : 0 ≤ (v.asIdeal.absNorm : ℝ) ^ (-(1 + σ)) := Real.rpow_nonneg (by positivity) _
     have h₂ : 0 ≤ C * (v.asIdeal.absNorm : ℝ) ^ (-(2 * σ)) := by positivity
     change tail v ≤ _
@@ -202,7 +206,7 @@ theorem dedekindZeta_ne_zero_right {s : ℂ} (hs : 1 < s.re) :
   simp only [h, mul_zero] at H
   exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds H)
 
-theorem primeFactor_hasProd {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
+theorem primeFactor_hasProd {n : ℕ} (_hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     {z : ℂ} (hz : (1 : ℝ) / 2 < z.re) :
     HasProd (primeFactorValue n c z)
       ((∏ j ∈ Finset.Icc 2 n, NumberField.dedekindZeta K ((j : ℂ) * z) /
