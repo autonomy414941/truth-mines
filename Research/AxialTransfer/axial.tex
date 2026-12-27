@@ -1,0 +1,1145 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Axial horizon tails from noncompact vacuum profiles},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Axial horizon tails from noncompact\\[3pt] vacuum profiles\par}
+\medskip
+\noindent
+A noncompact axial quadrupole on Schwarzschild has two independent
+initial channels. We calculate their joint contribution at the horizon
+with a remainder uniform in advanced time. The profiles may oscillate
+indefinitely in the logarithm of the radius. The answer gives an exact
+criterion for finiteness of a critical curvature integral. On each
+asymptotically flat end of the full vacuum constraint space a generic
+choice of the data gives a uniform shell lower bound in this
+\emph{linear comparison}. The calculation uses a one-dimensional
+transmission theorem for any fixed angular momentum $n\ge2$.
+The comparison makes no settlement assumption. Identifying it with
+the radiation in a general nonlinear development remains an open
+problem.
+
+\section{The transfer law}
+Write $D=\partial_\tau$. A bounded smooth profile has bounded
+derivatives of all orders, including order zero. A symbol of order $m$
+on a right half-line has $(x\partial_x)^j u=O_j(x^m)$ for each
+$j\ge0$. In an estimate $O_*(v^{-b}\log^d v)$ at infinity the same
+bound holds after any fixed number of $v\partial_v$ derivatives.
+We consider
+\begin{equation}\label{eq}
+ (\partial_t^2+H)\Psi=0,\qquad H=-\partial_x^2+V(x),\qquad
+ (\Psi,\partial_t\Psi)|_{t=0}=(u_0,u_1)
+\end{equation}
+on the real line. Assume $V$ smooth and nonnegative, exponentially
+decaying at $-\infty$ with all derivatives, and
+\begin{equation}\label{V}
+ V=n(n+1)x^{-2}+O_*(x^{-3}\log x),\qquad n\in\{2,3,\ldots\}.
+\end{equation}
+Let $h$ solve $Hh=0$ with $h\to1$ at $-\infty$ and write
+$b=\lim_{x\to\infty}x^{-n-1}h(x)$. Define
+\[
+ P_j(z)=\prod_{k=0}^{j-1}(z+j-1-2k),\qquad
+ c_j=\frac{(n+j)!}{2^j j!(n-j)!},\qquad
+ B=(2n+1)c_n b .
+\]
+The $c_j$ here are indexed by $0\le j\le n$ at a fixed $n$.
+\begin{thm}[Two profiles]\label{tr}
+Suppose $u_i$ are smooth, vanish on a left half-line and for large $x$
+equal $x^{-i}U_i(\log x)$ for bounded smooth profiles $U_i$. The
+constant $B$ exists and is positive. The left radiation field
+$F(v)=\lim_{x\to-\infty}\Psi(v-x,x)$ exists smoothly and
+\begin{equation}\label{law}
+ F(v)=\frac{(P_{n+1}(D)U_0+P_n(D)U_1)(\log v)}{B v^{n+1}}
+                   +O_*(v^{-n-2}\log v).
+\end{equation}
+The leading law is unchanged by replacing $x$ in the data formula
+by $r(x)=x+O_*(\log x)$.
+\end{thm}
+For example, take mass $M>0$, $r>2M$, $f=1-2M/r$ and
+\begin{equation}\label{RW}
+ x=r+2M\log(r/(2M)-1),\qquad
+ V=f(6/r^2-6M/r^3).
+\end{equation}
+Then $n=2$, $h=r^3/(8M^3)$ and $B=15/(8M^3)$. For the odd
+gravitational perturbation in Section~\ref{gr} put
+\[
+ U=U_0,\quad W=U_1,\quad
+ C=(D^2-1)W+D(D^2-4)U,\qquad A=(3-D)C.
+\]
+In particular, with the curvature normalization of that section,
+\begin{equation}\label{alpha}
+ F(v)=\frac{8M^3}{15v^3}C(\log v)+O_*(v^{-4}\log v),\qquad
+ \frac{v^4}{M}\alpha_{\mathcal H}(v)=
+ \frac{A(\log v)}{120}+O_*(v^{-1}\log v).
+\end{equation}
+These coefficients were suggested for the axial mode by
+w-9a2d \cite{w9}. A static solution determines the normalization,
+but computation of $h$ alone does not estimate the matching error.
+Sections~\ref{rad}--\ref{match} give a proof. There is an infinite
+dimensional joint kernel and a sign issue in the conversion to
+initial null curvatures. Both affect a non-cancellation claim.
+
+\begin{cor}[Critical integral]\label{crit}
+For every sufficiently late $v_0$ one has
+\[
+ \int_{v_0}^{V_*}v^7|\alpha_{\mathcal H}|^2\dv
+ =\frac{M^2}{120^2}
+ \int_{\log v_0}^{\log V_*}(9|C|^2+|DC|^2)\dd\tau+O(1).
+\]
+The error is bounded independently of $V_*\ge v_0$. Thus the
+infinite integral is finite exactly when $C$ is in $H^1$ on the
+logarithmic tail.
+\end{cor}
+\begin{proof}
+Square \eqref{alpha} and use $\dv/v=\dd\tau$. The cross error is
+integrable. The mixed term in $|(3-D)C|^2$ is $-3D|C|^2$.
+\end{proof}
+
+\section{The radiation field and the resolvent}\label{rad}
+Choose $a$ to the left of the data. Finite propagation gives zero
+for $v=t+x<a$, $t\ge0$. The energy of every time derivative is finite
+and conserved. This follows also by smooth cutoff at $x=R$ with
+transition width $R$ and exhaustion of the line. The zero order
+cutoff error in the derivative of the position datum costs $O(1/R)$
+in squared energy. Higher time derivatives at zero are obtained by
+powers of $-H$. Hence
+\[
+                |\partial_t^k\Psi(t,x)|\le C_k\sqrt{(v-a)_+}
+\]
+by integration from the left wavefront. In $u=t-x$, $v=t+x$ the
+equation is $4\partial_u\partial_v\Psi=-V\Psi$. On a bounded
+$v$ interval integrate first from $v=a$ to bound
+$\partial_u\partial_t^k\Psi$ by an exponentially decaying function
+of $u$ for large $u$. Limits on the left at fixed $v$ now exist for
+all the time derivatives. Since $\partial_v$ at fixed $x$ is
+$\partial_t$, these limits are successive derivatives of $F$.
+
+For $\Re s>0$ take the solutions $h_s$ and $f_s$ of
+$(H+s^2)y=0$ asymptotic to $\ee^{sx}$ on the left and
+$\ee^{-sx}$ on the right, respectively, with the corresponding
+derivative asymptotics. Set $[a_1,a_2]=a_1'a_2-a_1a_2'$.
+Then
+\begin{equation}\label{res}
+ \widehat F(s)=\int_\R\ee^{-sv}F(v)\dv
+       =\int_a^\infty \frac{f_s(x)}{[h_s,f_s]}
+                        (su_0+u_1)(x)\dx .
+\end{equation}
+Indeed the time Laplace transform solves the resolvent equation
+with right side $su_0+u_1$ and polynomial growth to the right,
+and is a multiple of $h_s$ to the left. The Green formula and
+dominated convergence after multiplication by $\ee^{-sx}$ give
+\eqref{res}. The Wronskian cannot vanish by nonnegativity of $H$.
+On the nonzero imaginary axis the two Jost solutions carry
+opposite nonzero currents $\Im(\bar y y')$, excluding a zero there
+as well. We construct the right solution up to that axis below.
+On every fixed left half-line $h_s$ is analytic at $s=0$, by the
+integral equation with kernel $\sinh(s(x-y))/s$ against $V(y)$ for
+$y\le x$. After division by $\ee^{sx}$ the kernel is
+$(1-\ee^{-2s(x-y)})/(2s)$ and all local estimates follow by
+Volterra iteration with exponentially decaying coefficients.
+In particular $h=h_0\ge1$ and $h'\ge0$.
+
+\section{Outgoing normalization on the closed half-plane}\label{out}
+Use $S=s\partial_s$, interpreted as real radial differentiation
+on the closed right half-plane away from zero. A bound $O_S(E)$
+includes the same bound after each fixed number of $S$ derivatives,
+with a constant allowed to depend on that number.
+Set
+\[
+ Q_s(x)=\ee^{-sx}q_s(x),\qquad
+ q_s(x)=\sum_{j=0}^n c_j s^{n-j}x^{-j},\qquad q=q_0 .
+\]
+The coefficients give $Q_s''=(s^2+n(n+1)/x^2)Q_s$,
+and uniformly on $x>0$, $\Re s\ge0$,
+\begin{equation}\label{pol}
+             |q_s(x)|\asymp(|s|+x^{-1})^n .
+\end{equation}
+For a zero at positive $x$ one would get a half-line Dirichlet
+solution, excluded by positivity or by the outgoing current as
+above. At zero frequency the coefficient $c_n$ is positive.
+Homogeneity and the monic leading term give the uniform comparison.
+
+\begin{lem}[Exterior symbols]\label{vol}
+For $X$ sufficiently large and $x\ge X$, write $Z_s=s^n f_s=Q_s R_s$.
+At $s=0$ this notation means the continuous limit. Then
+\begin{equation}\label{R}
+       (x\partial_x)^i S^j(R_s-1)=O_{ij}(x^{-1}\log x).
+\end{equation}
+In particular $Y_0=Z_0=q(1+O_*(x^{-1}\log x))$ is a positive static
+solution on the exterior. The Wronskian $[h,Y_0]$ equals $B>0$.
+\end{lem}
+\begin{proof}
+Put $W_0=V-n(n+1)/x^2$. The equation for the ratio is
+$(Q_s^2 R_s')'=Q_s^2 W_0 R_s$. Use
+\[
+ R_s(x)=1+\int_x^\infty\int_x^y
+     \ee^{-2s(y-z)}\,\frac{q_s(y)^2}{q_s(z)^2}
+                 \dd z\, W_0(y)R_s(y)\dd y .
+\]
+By \eqref{pol} the ratio is bounded and the operator on
+$L^\infty$ has norm at most
+$C\int_X^\infty y|W_0(y)|\dd y<1/2$
+after increasing $X$. This gives a continuous solution, holomorphic
+in $s$ in the open half-plane. Differentiating in $x$ gives the
+stated ODE and the Jost normalization.
+
+Here are details on the uniform derivatives. Evaluate the
+Neumann series at $(\lambda s,(x+d)/\lambda)$ and replace
+\emph{every} integration variable $w$ by $(w+d)/\lambda$,
+where $|\log\lambda|$ is small and $|d|\le x/4$. Start the
+construction a factor of two farther in if necessary. No exponential
+changes and the ratio becomes $q_s(y+d)^2/q_s(z+d)^2$. Each
+$\partial_d$ falling on a coefficient costs at most $C/x$ in
+its symbol bound. The $\lambda$ derivatives fall on the
+rescaled potentials and measures, with the original integrable
+majorant up to constants by \eqref{V}. For each fixed order $k$ the
+differentiated $l$th iterate, $l\ge1$, is bounded after rescaling
+$d$ by $x$ by
+\[
+ C_k(1+l)^k(C\log x/x)^l
+\]
+with $C$ independent of $k$, since at most $k$ factors are
+differentiated. Thus $x\partial_x$ and $S-x\partial_x$, including
+all mixed derivatives, have the required bounds. This gives
+\eqref{R} up to the imaginary axis by uniform convergence.
+The same argument at $s=0$ gives the spatial symbol limits.
+Finally put
+\begin{equation}\label{pp}
+ p=x^{n+1}/((2n+1)c_n),\qquad
+ P=Y_0\int_X^x Y_0^{-2}\dd y
+       =p(1+O_*(x^{-1}\log x))
+\end{equation}
+at large $x$. We have $[P,Y_0]=1$, $P(X)=0$.
+The coefficient $[h,Y_0]$ of $P$ in $h$ is strictly positive
+since $h\ge1$ and $Y_0\to0$. This proves both assertions about $b$.
+\end{proof}
+
+\subsection{Nonzero frequencies}
+On any finite subinterval of $x\ge a$, write
+$f_s=\ee^{-sx}m_s$ for $|s|\ge1$. At $X$, \eqref{R} gives
+bounded $m_s,m_s'$ with bounded radial derivatives. In fact
+$m_s(X)=1+O(1/|s|)$ by the free Volterra equation on $[X,\infty)$,
+whose kernel after conjugation is
+$(1-\ee^{-2s(y-x)})/(2s)$ against $V$.
+Propagating the value and first derivative to the left over a
+bounded interval uses this same kernel and the homogeneous term
+$m_s(X)-(1-\ee^{-2s(X-x)})m_s'(X)/(2s)$. It follows that
+$m_s=1+O(1/|s|)$, $m_s'=O(1)$ there, with each $S^k$ derivative
+of $m_s,m_s'$ bounded by a polynomial in $|s|$. The same estimates
+hold on compact intervals for $\ee^{-sx}h_s$ by the left integral
+equation. Thus $[h_s,f_s]=2s+O(1)$ at high frequencies, with
+polynomial bounds for derivatives. Away from zero all these
+statements of smoothness up to the imaginary axis follow from the
+same formulas.
+
+For $0\le\Re s\le1$, $|s|\ge1$, $\widehat F$ and its derivatives
+decay faster than any inverse power of $|s|$. In fact, first for
+$\Re s>0$, integrate by parts $k$ times with $H$ in \eqref{res},
+replacing $u_i$ by $(-s^2)^{-k} H^k u_i$. There are no boundary
+terms. The new spatial profiles have order $-2k-i$, while
+each fixed number of frequency derivatives on the Jost factor
+costs at most a fixed polynomial in $|s|$ and $1+|x|$ by
+\eqref{R} and the compact propagation. We may choose $k$
+arbitrarily large. This also proves smooth boundary values on
+compact frequency intervals away from zero.
+
+\section{Removing the common low-frequency factor}\label{low}
+Take $L=1/|s|$ large. Normalize
+\[
+ N_s=Y_0(X)/Z_s(X),\qquad Y_s=N_s Z_s,\qquad D_s=Y_s-Q_s .
+\]
+Here $D_s$ is a difference of functions and the index $s$ is a
+frequency. The operator $D$ without index still denotes log-time
+differentiation. We have $N_s=O_S(1)$ and $N_s\to1$ from
+Lemma~\ref{vol}. A common scalar cancels out of \eqref{res}.
+This cancellation matters. The estimate on $R_s(X)-1$ alone
+does not give a power of $s$ at fixed $X$.
+
+For $x\ge X$ let
+\[
+ Gg=-Y_0(x)\int_X^x P g\dd y-P(x)\int_x^\infty Y_0 g\dd y.
+\]
+Define $G_f$ on $x>0$ by the replacements $(Y_0,P,X)\mapsto(q,p,0)$.
+These invert $\partial_x^2-V$ and its flat radial analogue, with
+zero left boundary value or zero singular coefficient, respectively.
+Variation of constants gives the exact identities
+\begin{equation}\label{green}
+                Y_s=Y_0+s^2G Y_s,\qquad Q_s=q+s^2G_f Q_s .
+\end{equation}
+At infinity the Wronskians with the decaying static solutions
+tend to zero even for imaginary $s\ne0$. At $X$ the first
+normalization is fixed, and at zero the coefficient of $x^{-n}$
+in $Q_s$ is $c_n$. These facts verify the integration constants.
+
+For use in the proof all bounds in $x\le L$ below are differentiated
+in $s$ at \emph{fixed} $x$. The cutoff $L$ can be frozen at the
+frequency of evaluation in any split integral. In particular
+on $[X,L]$,
+\begin{equation}\label{inner0}
+ Y_s,\ Q_s=O_S(x^{-n}),\qquad Y_s-Y_0,\ Q_s-q=O_S(|s|^2x^{2-n}).
+\end{equation}
+The flat estimates hold also for $0<x<X$. The first bounds follow
+from the symbols. For the second, use \eqref{green} with
+$\int_X^x y\dd y=O(x^2)$ and
+$\int_x^L y^{-2n}\dd y=O(x^{1-2n})$. The outer integral obeys
+\begin{equation}\label{outer}
+ \int_L^\infty Y_0Y_s\dd y=O_S(L^{1-2n}),\qquad
+ \int_L^\infty q Q_s\dd y=O_S(L^{1-2n}).
+\end{equation}
+To see this with derivatives, rescale $s$ to $\lambda s$ and
+change $y$ to $y/\lambda$. The exponential is unchanged.
+The lower limit becomes $\lambda L$, so any lower-end terms
+are of the indicated order since $|s|L=1$. The integrable
+majorant for the undifferentiated and differentiated integrands
+is $C_k y^{-n}L^{-n}$ for $y\ge L/2$.
+The symbols of $Y_0$ and \eqref{R} justify differentiation.
+
+\begin{lem}[Normalization gain]\label{gain}
+As $s\to0$ in the closed right half-plane,
+\begin{equation}\label{ng}
+ N_s-1=O_S(L^{-1}\log L),\qquad
+ D_s-D_0=O_S(|s|^2 x^{1-n}\log x)\quad(X\le x\le L).
+\end{equation}
+\end{lem}
+\begin{proof}
+Fix $k$, write $\delta=\max_{j\le k}|S^j(N_s-1)|$, and bound
+through that order of differentiation. By \eqref{R},
+$D_s=O_k(x^{-n}(\delta+x^{-1}\log x))$ in the inner range.
+In the difference of \eqref{outer} there is the additional
+factor $\delta+L^{-1}\log L$. Indeed subtract the two integrands
+after the rescaling, use $Y_s=N_s Q_s R_s$ and use the
+corresponding static symbol difference. Subtracting
+\eqref{green} now gives, through the same order,
+\begin{equation}\label{comp}
+ |S^j(D_s-D_0)|\le C_k |s|^2 x^{2-n}
+               (\delta+x^{-1}\log x),\qquad 0\le j\le k .
+\end{equation}
+For clarity, the differences in the lower integrals cost at most
+$C_k(\delta x^2+x\log x)$ including the finite flat piece on
+$(0,X)$. Those in the upper integrals cost at most
+$C_k x^{1-2n}(\delta+x^{-1}\log x)$. Differences in the
+multiplying solutions have the same relative gain $x^{-1}\log x$
+by \eqref{pp} and Lemma~\ref{vol}.
+
+Evaluate at $x=cL$ for a small \emph{fixed} $0<c<1$. The estimate
+$|Q_s|\gtrsim x^{-n}$ and the bounds for its radial derivatives
+are uniform in $c$. From $D_s/Q_s=N_s R_s-1$ and
+\eqref{comp} we obtain
+\[
+        \delta\le C_k c^2\delta+C_{k,c}\log L/L.
+\]
+Take $c$ small depending on $k$ and then $L$ large. Absorption
+gives the first conclusion. Substitution into \eqref{comp}
+gives the second.
+\end{proof}
+
+\begin{lem}[Static expansion of the difference]\label{exp}
+Write $m=\lceil n/2\rceil$ and, for $0\le j\le m$, put
+\[
+ Y_{[j]}=G^jY_0,\qquad Q_{[j]}=G_f^j q,\qquad
+ D_{[j]}=Y_{[j]}-Q_{[j]} .
+\]
+Then
+\begin{align}
+ Y_{[j]},Q_{[j]}&=O(x^{2j-n}),&
+ D_{[j]}&=O(x^{2j-n-1}\log x),\label{stat}\\
+ Y_s-\sum_{j=0}^k s^{2j}Y_{[j]}
+     &=O_S(|s|^{2k+2}x^{2k+2-n}),\label{inner1}\\
+ D_s-\sum_{j=0}^k s^{2j}D_{[j]}
+     &=O_S(|s|^{2k+2}x^{2k+1-n}\log x).\label{inner2}
+\end{align}
+The last two estimates hold on $X\le x\le L$ for $0\le k\le m$.
+The corresponding flat estimate in \eqref{inner1} holds down to $x>0$.
+\end{lem}
+\begin{proof}
+The static estimates follow by induction in the two integral
+operators. For input order $y^{2j-n}$, the two integrands have
+orders $y^{2j+1}$ and $y^{2j-2n}$. The latter exponent is at most
+$-2$ for $0\le j\le m$ since $n\ge2$. A relative error of order
+$y^{-1}\log y$ gains $x^{-1}\log x$ after integration and
+multiplication. The missing flat integral from $0$ to $X$ is
+bounded. The flat static terms are constant multiples of
+$x^{2j-n}$ by scaling.
+
+For the remainders the base case is \eqref{inner0} and
+Lemma~\ref{gain}. The remainder after index $k$ is $s^2 G$
+of the remainder after index $k-1$ and likewise in the flat case.
+On $[X,L]$ the preceding power integrals apply with $j=k$ and a
+factor $|s|^{2k}$. In the outer integral at $L$, the part from
+$Y_s,Q_s$ satisfies \eqref{outer}, with the extra relative factor
+$\log L/L$ for its difference. For a subtracted static term,
+$|s|^{2j}\int_L^\infty y^{2j-2n}\dd y=O(L^{1-2n})$, with the
+same gain in the difference by \eqref{stat}. These orders are
+bounded by the required upper-integral estimates at $x\le L$
+since $L^{1-2n}=|s|^{2k}L^{2k+1-2n}$.
+Multiplying by the outside factors in $G$ or $G_f$ proves
+\eqref{inner1}--\eqref{inner2}. The argument includes radial
+derivatives by \eqref{outer} and the product rule.
+\end{proof}
+
+At $X$ these expansions also hold for the first spatial derivative,
+with constants depending on $X$. This follows by differentiating
+the two outside factors of $G$ and $G_f$ since the boundary terms
+cancel. Hence on each compact subinterval of $x\ge a$, the Cauchy
+problem with parameter $s^2$ gives a Taylor polynomial in $s$
+for $Y_s,Y_s'$ through order $n$ with remainder $O_S(|s|^{n+1})$.
+The same conclusion holds for $1/[h_s,Y_s]$, with constant term
+$1/B$, by analyticity of $h_s$ at zero and Lemma~\ref{vol}.
+
+\section{Matching and inversion}\label{match}
+Take a smooth cutoff $\chi$ zero on $x\le X$, one on $x\ge2X$,
+and put $w_s=su_0+u_1$. Consider the explicit model integral
+\[
+ I(s)=\int_X^\infty \chi Q_s w_s\dx .
+\]
+All transforms on the axis are understood as limits from the
+open half-plane. Set $J=\int_X^\infty \chi D_s w_s\dx$.
+We claim that there are polynomials $p_{n-1},p_n$ of degree at
+most their subscripts, and a smooth $a_0(L)$ with
+\begin{align}
+ I&=p_{n-1}(s)+O_S(|s|^n\log L),\label{It}\\
+ J&=p_n(s)+s^{n+1}a_0(L)+O_S(|s|^{n+1}\log L),\label{Jt}\\
+ |a_0(L)|&\lesssim\log^2 L,\qquad
+ |(L\partial_L)^j a_0(L)|\lesssim_j\log L\quad (j\ge1).\label{a0}
+\end{align}
+In particular, a possible squared logarithm in the transform
+can be kept out of the pointwise time error.
+
+\begin{proof}
+Split at $L$ for the estimates, freezing the split when bounding
+derivatives. For $x\ge L$ the amplitudes of $Q_s,D_s$ after
+removing $\ee^{-sx}$ are bounded respectively by $C L^{-n}$
+and $C L^{-n-1}\log L$, including arbitrary fixed
+$x\partial_x,S$ derivatives, by \eqref{R} and \eqref{ng}.
+Multiplication by $w_s$ adds a factor $L^{-1}$.
+When $S^k$ differentiates the exponential there are powers of
+$sx$ through $k$. Integrating by parts in $x$ more than $k+1$
+times against the exponential costs $|s|^{-1}=L$ per step and
+gains one inverse power of $x$ per step on the amplitude.
+Including the boundary at $L$, the two outer integrals are
+therefore $O_S(L^{-n})$ and $O_S(L^{-n-1}\log L)$ in this
+frozen-split sense. This proves the estimates by absolutely
+convergent formulas extending to the axis.
+
+On $[X,L]$ expand $Q_s$ in $s$ through degree $n-1$ and use
+$Q_s=x^{-n}Q_{sx}(1)$. The Taylor terms in $\chi Q_s w_s$
+through degree $n-1$ have integrable coefficients
+$O(x^{j-n-1})$ at degree $j$ and can be integrated to infinity
+with tail cost $O_S(L^{-n})$. The remainder costs at most
+$C|s|^n\int_X^L\dx/x$. This proves \eqref{It}.
+
+For $J$ use Lemma~\ref{exp} with $k=m$. At degree $j\le n$
+the coefficients are $O(x^{j-n-2}\log x)$ and again integrable,
+with tail cost $O_S(L^{-n-1}\log L)$. The term of degree $n+1$
+uses $D_{[n/2]}u_0$ for even $n$ or $D_{[(n+1)/2]}u_1$ for odd
+$n$. Define $a_0(L)$ to be its coefficient integrated with the
+cutoff $\chi(x)\eta(x/L)$, where $\eta$ is smooth, equal to one
+up to $1/2$ and zero from one on. The integrand before this extra
+cutoff is $O(\log x/x)$, proving \eqref{a0}. Replacing the frozen
+cut by this smooth cut only costs $O_k(\log L)$ in the coefficient
+including its derivatives, since the change or any cutoff
+derivative is supported on $x\asymp L$. Any term of higher
+degree $j$ costs $O_S(|s|^j L^{j-n-1}\log L)$.
+Finally the integrated error in \eqref{inner2} is bounded by
+\[
+ C|s|^{2m+2}\int_X^L x^{2m-n}\log x\dx
+                 \lesssim L^{-n-1}\log L .
+\]
+All inner estimates hold after the indicated fixed-$x$ radial
+derivatives. This gives \eqref{Jt}.
+\end{proof}
+
+Using the compact expansion after Lemma~\ref{exp} on the remaining
+part $1-\chi$ and expanding the denominator in \eqref{res}, we have
+\begin{equation}\label{matchlow}
+ \widehat F(s)-I(s)/B=p(s)+s^{n+1}a_0(L)/B
+                        +O_S(|s|^{n+1}\log L)
+\end{equation}
+for a polynomial $p$ of degree at most $n$.
+Indeed the nonconstant part of the reciprocal Wronskian has a
+factor $s$, which multiplies the remainder in \eqref{It}.
+The transforms have continuous boundary values at zero.
+They define the Fourier transforms of the corresponding
+time distributions by polynomial growth of the fields to the right,
+support bounded on the left and the established estimates near
+the axis. The large-frequency estimates for $I$ follow directly
+by integrating the explicit amplitudes by parts.
+
+To invert \eqref{matchlow}, cut off smoothly in $\omega$ near
+zero with $s=i\omega$. The complementary portion has rapid decay
+in time, also after time differentiation. At a large fixed $v$
+subtract, with this cutoff, $p(i\omega)+(i\omega)^{n+1}a_0(v)/B$.
+This costs a rapidly decaying function times $O(1+\log^2 v)$.
+When estimating $\partial_v^j$ of the inverse, do the subtraction
+\emph{after} inserting $(i\omega)^j$ and freeze $a_0(v)$.
+On a dyadic shell $|\omega|\asymp w$ in the small-frequency
+region, \eqref{a0} and the mean value theorem give for the
+remaining amplitude and all scale derivatives a bound
+\[
+ C w^{n+1+j}(1+|\log(wv)|)^2(1+\log v).
+\]
+Integration by parts $k$ times or the absolute bound gives a
+further $C_k w\min(1,(wv)^{-k})$ for the inverse on that
+shell. Sum with $k>n+2+j$. The result is
+$O(v^{-n-2-j}\log v)$. This proves the conormal time error.
+
+The inverse of $I$ for $v>2X$ is exactly
+\begin{equation}\label{model}
+ \sum_{j=0}^n c_j\left[
+ \partial_v^{n+1-j}(v^{-j}u_0(v))+
+ \partial_v^{n-j}(v^{-j}u_1(v))\right].
+\end{equation}
+For the velocity, inserting $u_1=v^{z-1}$ gives the polynomial
+$B_n(z)=\sum c_j\prod_{r=j+1}^n(z-r)$ multiplying $v^{z-1-n}$.
+For the displacement $u_0=v^z$ the polynomial is
+$(z-n)B_n(z+1)$. To verify $B_n=P_n$, use
+$Q_{s,n+1}=(\frac{n+1}{x}-\partial_x)Q_{s,n}$, where the second
+index denotes the angular momentum. Apply this recurrence in the
+cutoff transform and move $\partial_x$ onto $x^{z-1}$ by parts.
+Cutoff derivatives have compact time support in the model inverse.
+Thus $B_{n+1}(z)=(z+n)B_n(z-1)$, $B_0=1$, as required.
+The polynomial identities act on arbitrary profiles by ordinary
+differentiation. For $r=x+O_*(\log x)$ the difference in $u_i$
+is $O_*(x^{-i-1}\log x)$ by the chain rule, so
+\eqref{model} gives the same law to the accuracy claimed.
+This proves Theorem~\ref{tr}.\hfill$\square$
+
+\section{The axial gravitational mode}\label{gr}
+Write $\sigma$ for the unit sphere metric. Let $X$ be a divergence
+free one-form of degree two on the sphere and
+$G_{AB}=\nabla_{(A}X_{B)}$ with the factor $1/2$. Then
+$\nabla^B G_{AB}=-2X_A$. Use the odd metric perturbation
+$h_{tA}=h_0 X_A$, $h_{rA}=h_1 X_A$, $h_{AB}=h_2 G_{AB}$
+in Schwarzschild coordinates. The invariant orbit one-form is
+$h_a-\partial_a h_2/2+h_2\partial_a r/r$ for $a=t,r$.
+Work first in the gauge $h_2=0$. With $f,V$ as in \eqref{RW}
+the reconstruction is
+\begin{equation}\label{rec}
+ h_0=-\tfrac14 f\partial_r(r\Psi),\quad
+ h_1=-\tfrac{r}{4f}\partial_t\Psi,\quad
+ \Psi=r(\partial_t h_1-\partial_r h_0+2h_0/r).
+\end{equation}
+Indeed the vacuum odd equations \cite[(5.8)--(5.9)]{MP}
+on the two-dimensional orbit metric $-f\dd t^2+\dd r^2/f$ read
+\[
+ \nabla_a h^a=0,\qquad
+ \nabla_b(r^4\mathcal F^{ba})=4h^a,\qquad
+ \mathcal F_{ab}=\partial_a(h_b/r^2)-\partial_b(h_a/r^2).
+\]
+To check the second form of the equation expand the divergence,
+using $\nabla_a\nabla_b r=(M/r^2)g_{ab}$,
+$|\nabla r|^2=f$ and $\Ric^{(2)}_{ab}=2M g_{ab}/r^3$.
+Since $\mathcal F_{tr}=r^{-3}\Psi$ and the orbit determinant is
+$-1$, the two components give the first two formulas of
+\eqref{rec}. They also give zero divergence. Substitution into
+the last formula is equivalent to \eqref{eq}. In advanced
+coordinates $(v,r)$ the orbit components become
+\[
+ h_v=-\tfrac14(f\partial_r+\partial_v)(r\Psi),\qquad
+ h_r^{\rm adv}=\tfrac14\partial_r(r\Psi).
+\]
+Regularity across $r=2M$ at finite $v$ follows directly in
+$(\ee^{-(t-x)/(4M)},v)$, since $V$ divided by the first coordinate
+is smooth to zero there. On a compact $v$ interval starting
+before the left wavefront this is a smooth characteristic
+equation with smooth data on the initial $v$ line and on a
+fixed small positive value of the first coordinate. Integration
+on the rectangle gives the smooth limit.
+
+Normalize $\alpha_{\mathcal H}$ to be the coefficient of $-2G$
+in the trace-free tidal tensor in unit screen components, with
+generator $\partial_v$ on the background horizon. Thus for
+$X=\sin^2\theta\cos\theta\,\dd\phi$ this is the mixed orthonormal
+component divided by $\sin^2\theta$. The coordinate cylinder
+$r=2M$ is still null to first order. Its generator has angular
+correction $-h_v X^\sharp/r^2$, its second form is $-h_vG$, and
+its background inaffinity is $1/(4M)$. The null Riccati equation
+in the transported screen gives the covariant tidal tensor
+$(\partial_v h_v-h_v/(4M))G$. Consequently
+\[
+ \alpha_{\mathcal H}=
+     \frac{4M\partial_v^2 F-\partial_v F}{64 M^2}.
+\]
+This proves \eqref{alpha}.
+
+\subsection{Initial channels}
+For $K(X,Y)=-g(\nabla_X n,Y)$ with $n$ the future unit normal,
+write $K_1$ for the coefficient of $X_A$ in $K_{rA}$.
+The linear initial profiles obtained from \eqref{rec} are
+\begin{equation}\label{proj}
+       U=-2r\sqrt f K_1,\qquad
+       W=-4 f(h_1-\partial_r h_2/2+h_2/r).
+\end{equation}
+In the gauge above this follows by taking
+$2\sqrt f K_1=-\partial_t h_1+\partial_r h_0-2h_0/r$.
+The combinations are invariant under the odd gauge change
+$(h_a,h_2)\mapsto(h_a-\partial_a\xi+2\xi\partial_a r/r,h_2-2\xi)$.
+
+Let $F_\pm$ be $r^3/2$ times the initial tidal coefficients of
+$-2G$ with null directions the unit time normal plus or minus the
+outward unit normal. At leading order
+\begin{equation}\label{sign}
+ F_\pm=\tfrac18(\pm(D^2-3)U+DW)+O_*(1/r).
+\end{equation}
+Here the symbol convention uses $r$, and the flat formula is
+exact when $M=0$. For a check at the leading order take
+$S_\pm=h_0\pm h_1$. The angular correction to the flat null
+vector is $-S_\pm X^\sharp/r^2$, so the second form is
+$\pm r\sigma-S_\pm G$. In the tidal tensor the angular Lie
+derivative of the round term cancels the mixed square of the
+second form. This gives $(\partial_t\pm\partial_r)S_\pm\,G$
+in angular coordinates. The wave equation yields
+\[
+ r(\partial_t\pm\partial_r)S_\pm
+          =-\tfrac12(DW\pm(D^2-3)U).
+\]
+The factor in the scalar coefficient is $-1/(2r^2)$.
+Every mass correction is $O_*(1/r)$ in the normalized formula,
+as is seen by rescaling $t,r$ by the observation radius and using
+the smooth coefficients in $M/r$ together with \eqref{rec} and
+the wave equation. This proves \eqref{sign}.
+
+For the leading terms $F_\pm^0$ in \eqref{sign} the joint identity is
+\begin{equation}\label{correct}
+ (D^2-3)D C=4\big((2D^4-8D^2+3)F_+^0+3F_-^0\big).
+\end{equation}
+It follows by coefficient comparison. In particular the higher
+polynomial acts on the plus channel for these definitions.
+For every $\nu>0$,
+\[
+ U=\cos(\nu\tau),\qquad
+ W=\frac{\nu(\nu^2+4)}{\nu^2+1}\sin(\nu\tau)
+\]
+give $C=0$ despite nonzero leading channels. Smooth cutoff near
+the left does not change the tail. The critical integral is then
+finite. The pair can be realized to an integrable error in the
+profiles of exact vacuum data, as we show below. Also differentiation
+in \eqref{correct} loses a constant. A constant $W$ with $U=0$
+supplies a nonzero critical tail even though both leading null
+coefficients vanish.
+
+\section{Exact constraint data and the comparison experiment}\label{af}
+Fix a smooth connected three-manifold and a finite system of
+disjoint asymptotically flat ends with compact core and proper
+escape. Work on the smooth complete vacuum constraint data
+$(h,K)$ with all the end seminorms
+\[
+      \sup_{r\ge r_0}\left(r^{1+j}|\partial^j(h-\delta)|
+                        +r^{2+j}|\partial^j K|\right),\quad j\ge0,
+\]
+finite. Use the topology of these seminorms on differences together
+with smooth convergence on compact sets. Call the resulting space
+$\D$. This is the data topology in the proposed four-dimensional
+statement. Each $h$ is uniformly comparable to a fixed smooth
+metric Euclidean on the ends. Thus positivity is open and completeness
+automatic on this positive set. Completeness of the ambient Fr\'echet
+space of differences follows from compact convergence with all the
+weighted bounds passed to the limit. The constraints are relatively
+closed on the positive set. In particular $\D$ is Baire.
+
+Choose an orthonormal real basis $X^i$ of the five axial harmonics
+of degree two and put $G^i=\sym\nabla X^i$. Project $h_{rA}$,
+$h_{AB}$ and $K_{rA}$ onto the $X^i,G^i,X^i$ respectively, always
+using the round metric and dividing by the squared norm of the
+basis element. Form the five pairs \eqref{proj}, now simply as an
+operation on the exact initial data. Choose any real unit vector $e\in\mathbb S^4\subset\R^5$.
+Contract the five pairs with $e$ and evolve this pair by \eqref{RW}
+using any fixed smooth cutoff to zero on the left. Denote the
+resulting scalar horizon coefficient by $\alpha_{e,M}$. The
+comparison uses a mass $M>0$ chosen for the test. It is defined
+whether or not the true development contains a black hole.
+The projected fields $h_1,h_2/r,rK_1$ are bounded smooth functions
+of $\log r$ by the symbol bounds. Thus Theorem~\ref{tr} applies.
+
+\begin{lem}[Prescribing both projected tails]\label{program}
+For any datum, any neighborhood and any protected compact set,
+one can change the five pairs by any prescribed sufficiently small
+bounded smooth profiles $(u,w)$ up to an additive
+$O_*(r^{-1}\log r)$ error. Smallness is required only in finitely
+many derivatives. The new data belong to the neighborhood, solve
+the full constraints and are unchanged on the compact set and
+all other ends.
+\end{lem}
+\begin{proof}
+We detail how the asymptotics of a support-preserving constraint
+correction affect the odd projection. Use the exterior solver
+of \cite[Section 3]{end}, based on \cite{MOT}. On the chosen end,
+for each component take the flat seed
+\begin{align*}
+ \delta h_{rA}&=-wX_A/4,&
+ \delta K_{rA}&=-uX_A/(2r),&
+ \delta K_{AB}&=-(D+1)u\,G_{AB}/4 .
+\end{align*}
+Other entries vanish, up to symmetry. Apply the same formula
+to the profiles multiplied \emph{before differentiation} by a
+smooth cutoff from zero at $R$ to one at $2R$ in $r/R$.
+The metric seed is trace free with zero double divergence
+because its divergence is axial. The second form is trace free
+and divergence free by
+$K_1'+2K_1/r-2K_2/r^2=0$, with $K_2$ the $G$ coefficient.
+Thus the flat linear constraints hold.
+
+For clarity we recall the norm and construction used for this
+and the next application. At $y=x/R$ use
+$h=\delta+R^{-1}b(y)$, $K=R^{-2}k(y)$ in Cartesian components.
+The perturbation $(H,L)$ of $(b,k)$ is supported in $|y|\ge1$.
+The rescaled constraints after removing common factors have
+the form
+\[
+ P(H,L)+R^{-1}(Q((b,k)+(H,L))-Q(b,k))=0,
+ \quad P(H,L)=(\partial_i\partial_j\bar H_{ij},
+                         \partial_j\bar L_{ij}),
+\]
+where $\bar H=H-\delta\tr H$ and analogously for $L$.
+At any fixed integer $m\ge3$ and $0<\beta<1$ use the annular
+$C^{m+2,\beta},C^{m+1,\beta}$ norms of $H,L$, rescaled to the
+unit annulus with respective weights one and two. The nonlinear
+difference has a bounded Lipschitz constant in annular
+$C^{m,\beta}$ of weight four on bounded balls, uniformly in
+large $R$. This follows from the extra undifferentiated
+metric factor on the second derivative terms and the other
+products of total weight at least four. Only the exterior
+background enters this difference.
+
+The right inverse $T$ for $P$ partitions each source into finitely
+many circular cones of full angle less than $\pi/2$. In each cone
+use an angular cutoff $\kappa$ supported there with integral one.
+Convolve the scalar and vector sources respectively with
+\begin{align*}
+ D_{ij}(z)&=\kappa(\hat z)z_i z_j/|z|^3,\qquad
+ U_i=\partial_j D_{ij}=\kappa(\hat z)z_i/|z|^3,\\
+ V_{ij,l}(z)&=U_i\delta_{jl}+U_j\delta_{il}-\partial_lD_{ij}
+       =\frac{\hat z_i\hat z_j}{|z|^2}
+          (3\hat z_l\kappa-(\nabla_{\Sph}\kappa)_l).
+\end{align*}
+Undo trace reversal and sum. The identities $\partial_i U_i=\delta_0$
+and $\partial_j V_{ij,l}=\delta_{il}\delta_0$ give the inverse.
+The cone geometry preserves the interior ball. These kernels
+gain respectively two and one derivatives in the rescaled
+H\"older norms at the indicated weights. Indeed on a comparable
+annulus this is the local estimate for convolution with a
+smooth homogeneous kernel of orders $-1,-2$, whose top derivatives
+are principal values of mean zero plus point masses. On smaller
+source annuli use the finite $L^1$ mass and on larger annuli sum
+the geometrically decreasing estimates. See \cite[Section 3]{end}
+for the cancellation and continuity estimates.
+
+Write $(H,L)=S_0+Tg$ with $S_0$ the rescaled seed. For small
+bounded seeds, setting $g$ equal to $-R^{-1}$ times the nonlinear
+difference is a contraction on the unit source ball with solution
+norm $O(R^{-1}\|S_0\|)$. All higher symbol norms are finite.
+One way to see the latter is to conjugate the whole fixed point
+problem by rotations and dilations near identity on the fixed
+exterior of the half-unit ball. The kernel and angular partitions
+depend smoothly in the same operator norm since their parameter
+derivatives have the same homogeneities, support geometry and
+cancellation. Background and seed have smooth parameter dependence
+by their full symbol bounds. The implicit function theorem and
+uniqueness identify the smooth solution orbit with pullback.
+The generating vector fields span all annular derivatives.
+This argument also ensures smoothness at the gluing sphere.
+
+The important extra fact here is that both kernels at leading
+order are purely radial tensors before trace reversal. For a
+kernel $J$ of degree $-p$ above and one partitioned source $g$,
+\begin{equation}\label{moment}
+       (J*g)(y)=J(y)\int g+O_*(|y|^{-p-1}\log |y|).
+\end{equation}
+Here include angular derivatives as well. On $|z|\le |y|/2$
+use $J(y-z)-J(y)$ and the truncated first absolute moment
+$O(\log |y|)$ of the source. On the complement use the source
+decay $|z|^{-4}$ and the integrable singularity of $J$.
+The same estimate for derivatives follows on comparable scales
+by moving derivatives onto the localized source, and away from
+them by differentiating the kernel and cutoffs directly. Trace
+reversal adds a round tangential part, so all leading terms of
+the correction have zero projection in \eqref{proj}. After
+undoing the scaling at fixed $R$, \eqref{moment} gives the
+asserted error. The factors $f,\sqrt f$ contribute errors of
+order $1/r$. Taking the finite-order seed norm small and $R$
+large keeps the data in the neighborhood and fixes the protected
+set. This proves the lemma.
+\end{proof}
+
+For example, start with Euclidean data and $K=0$ on $\R^3$.
+A small multiple of the oscillatory kernel pair of Section~\ref{gr}
+gives exact data with the two nonzero leading channels and finite
+critical comparison integral. This statement concerns the indicated
+projection, irrespective of radiation in the actual development.
+
+\section{Uniformity in the asymptotic rest frame}\label{rest}
+Let $\Lambda_\beta$ be the standard rotation-free Lorentz boost,
+$|\beta|\le b_*<1$. In end wave coordinates $(T,x)$ with initially
+unit lapse and zero shift, take the hyperplane
+$(T,x)=\Lambda_\beta(0,y)$ for large $|y|$. Write $r=|y|$ in
+\eqref{proj} on this slice. Take its induced metric and second form
+in the actual vacuum development, with the normal chosen to the
+future. This gives the tilted version of the preceding comparison.
+We allow $e\in\mathbb S^4$, including all spatial rotations of the
+mode, and $M$ in any compact interval $I\subset(0,\infty)$.
+Use a common smooth cutoff for the comparison equation supported
+sufficiently far out and equal to one near infinity. The bounds
+below are unaffected by moving this cutoff with a new common choice.
+
+\begin{thm}[Uniform logarithmic shells]\label{uniform}
+For every $b_*<1$ with $b_*\ge0$, on an open dense subset of $\D$
+every end has, for the profiles in all the preceding frames,
+\begin{equation}\label{jet}
+    \sum_{j=0}^8 |D^j A(\tau)|\ge c>0 \qquad(\tau\ge T_*).
+\end{equation}
+For every compact mass interval $I$ the constants can be taken
+uniformly for $\beta,e,M$ in the indicated sets.
+Consequently the horizon coefficients in these comparisons obey
+\begin{equation}\label{shell}
+   \inf_{\beta,e,M}\int_{\ee^\tau}^{\ee^{\tau+d}}
+       v^7|\alpha_{\beta,e,M}(v)|^2\dv \ \ge c_1 d^{17}
+   \qquad(0<d\le1,\quad \tau\ge T_1).
+\end{equation}
+There is a dense $G_\delta$ for all such compact parameter ranges.
+In the density construction any given compact part of the
+initial data may be kept fixed.
+\end{thm}
+
+\begin{proof}
+\hyp{Reduction to the linearized equation on a fixed annulus.}
+We record the local comparison carefully because a boost moves
+the initial plane. For $|y|$ comparable to $\rho$, rescale all
+coordinates by $\rho$ and divide the pulled-back metric by $\rho^2$.
+The tilted unit annuli lie in a fixed compact subset of
+$\{|T|<|x|\}$, with $|T|/|x|\le b_*$. Their initial influence
+regions, enlarged by allowing speeds a little above one, lie
+in a fixed compact annulus away from the origin. Here the rescaled
+data are $\delta+\rho^{-1}b_\rho,\rho^{-1}k_\rho$ with uniform
+bounds through any fixed order. Solve the reduced wave system
+on the finite cones with wave constraint used to fix the remaining
+initial time derivatives. With a smooth cutoff on a larger annulus
+the perturbation is $O(\rho^{-1})$ in any prescribed finite
+Sobolev norm by the local wave energy estimates, using sufficiently
+many initial derivatives. The reduced solution on the smaller
+cones is vacuum by propagation of the constraints.
+Subtract its first, flat linearized wave approximation.
+In the reduced equations the source for the difference is
+$O(\rho^{-2})$ in lower Sobolev norms from the terms
+$O(g-\eta)\partial^2g+O((\partial g)^2)$, where $\eta$ is the
+Minkowski metric. The wave initial data have the same quadratic
+error there. The linear energy estimate and Sobolev embedding
+therefore give an $O(\rho^{-2})$ remainder in any prescribed
+finite $C^j$ norm, taking finitely many additional derivatives
+in the hypothesis. The cones glue in the common wave gauge and
+embed in the maximal development as detailed in
+\cite[Section 7]{end}. Concretely one adjoins the region
+$|x|>R_1+c|T|$, with $1<c<1/b_*$ and speed strictly below $c$,
+to a short global development using the same exterior gauge.
+Causal curves in the region followed towards the slice increase
+$|x|-R_1-c|T|$ and have bounded speed. They extend to the
+initial slice. For $b_*=0$ one can simply use any $c>1$.
+
+The tilted induced fields and their derivatives are smooth
+operations on these rescaled jets. Multiplication by $\rho$
+in their normalized projections gives an $O(\rho^{-1})$
+remainder, also for any fixed number of log-radius and boost
+derivatives. For log-radius derivatives one uses spatial
+derivatives at fixed observation scale and then evaluates at
+the unit annulus. Thus the nine entries of \eqref{jet}
+are the corresponding flat linearized map of the initial
+$(h-\delta,K)$ plus $O(r^{-1})$. The flat map sets $f=1$
+in \eqref{proj}, uses the flat wave evolution and linearized
+induced fields on the tilted slice, and is independent of $M$.
+Its values and first parameter derivatives are bounded by
+finitely many end seminorms. All the stated error bounds are
+uniform in a finite-order neighborhood of a given datum for
+the orders used.
+
+\hyp{Free jets in each frame.}
+Fix one parameter $(\beta_0,e_0)$.
+In \emph{its} Minkowski hyperplane take zero metric seed and
+the compactly supported second form seed of Lemma~\ref{program}
+with $u=e_0\phi(\log r)$ near $r=1$, using a smooth compactly
+supported $\phi$ and $w=0$. This tensor is trace free and
+divergence free. The resulting change of $A$ in the flat map is
+\[
+                   (3-D)D(D^2-4)\phi .
+\]
+Choose nine such functions giving the standard basis for its
+jets through order eight at $\log r=0$. This is a triangular
+prescription of derivatives of $\phi$ from order four through
+twelve with leading coefficient $-1$.
+
+We need seeds on the \emph{original} plane. Evolve in the chosen
+frame by the flat tensor wave equation with zero time components
+and initial spatial velocity $-2\delta K$. This is a linearized
+vacuum solution in wave gauge by the trace and divergence
+conditions. Transform back and take the induced linearized
+data at $T=0$. They satisfy the flat linearized constraints
+and have compact annular support. Indeed a spacelike hyperplane
+with bounded tilt intersects the causal propagation of the
+original annulus only at radii bounded above and bounded away
+from zero, by finite speed in both time directions.
+
+When evolved from $T=0$ in the prescribed gauge the flat solution
+agrees with the transformed solution up to a pure gauge.
+For instance one may use a wave vector field vanishing on that
+plane and choose its first time derivatives to restore unit lapse
+and zero shift. The linearized induced data are unchanged there,
+and the wave gauge fixes all other time derivatives. On the
+tilted plane the tangential gauge change cancels in the metric
+combination in \eqref{proj}, and the normal gauge change of
+the second form is a Hessian. Its radial-angular part is a sphere
+gradient with zero axial projection. The nine prescribed jets
+are therefore obtained by the flat map of the lab-frame seeds.
+
+\hyp{Avoidance at all radii.}
+Continuity gives invertibility with a uniform inverse bound on
+a neighborhood of $(0,\beta_0,e_0)$ in log radius and parameters.
+Cover the compact parameter space by finitely many closed patches
+with this property on $[-d_0,d_0]$ for one common $d_0>0$.
+Rescale a seed to radius $s$ by the factors $s^{-1}$ for its
+Cartesian metric and $s^{-2}$ for its second form and the
+argument $x/s$. The normalized output of the flat map translates
+by $\log s$ by dilation covariance. All supports of the
+\emph{outputs} lie in log-radius intervals of a fixed width about
+their centers, by another application of finite propagation
+uniformly on the boost ball. This is true also of the inputs.
+
+Take equally spaced centers $\log s$ on a right half-line,
+spacing $d_0$. Color them periodically in finitely many classes
+so that within each class the input supports are disjoint, and
+no output reaches a different assigned interval of that class.
+For one patch and color at a time choose a vector of nine
+coefficients at each center. On that center's assigned compact
+parameter set the nine entries of the flat map have the form
+$J(p)+L(p)a$. Here $p$ has one log-radius, three boost and
+four sphere parameters. Its covering numbers at mesh $\epsilon$
+are $O(\epsilon^{-8})$. The Lipschitz bounds for $J,L$ and the
+inverse bound for $L$ are uniform in the centers, also after the
+preceding choices. On any fixed small coefficient ball, the
+condition $|J(p)+L(p)a|<\epsilon$ somewhere costs coefficient
+volume $O(\epsilon^{-8}\epsilon^9)=O(\epsilon)$ by a net and
+the inverse bound. A positive common margin is therefore possible
+independently at every center. At the next steps restrict each
+coefficient budget so its uniform effect is less than the
+smallest preceding margin divided by twice the number of steps.
+There are finitely many steps. All flat tests retain a common
+positive margin on the entire late tail.
+
+The summed input is a smooth flat constraint seed with all symbol
+bounds by finite overlap. Choose the budgets at the start small
+enough for the finitely many seminorms of the prescribed
+neighborhood and the exterior solver. Start the centers far
+enough out that the seed vanishes for $r<R$. The bounds and
+margins are independent of $R$. The correction from the proof
+of Lemma~\ref{program} has the required finite-order norm
+$O(1/R)$ and hence changes the flat map by at most $O(1/R)$.
+The $O(1/r)$ nonlinear and mass errors can likewise be absorbed.
+This proves density on the chosen end. Openness follows by
+the finite-order continuity of the flat map and the uniform
+vanishing errors, increasing the starting radius if necessary.
+Equivalently one may take the open set given by the uniform
+late lower bound on the mass-independent flat jets. The
+finitely many ends are treated by intersection or by the same
+construction on their disjoint exteriors.
+
+\hyp{From jets to integrals.}
+For a fixed datum and common cutoff, the coefficient estimates
+in Theorem~\ref{tr} are uniform on these compact parameter sets.
+Indeed all initial symbol bounds are uniform and the potentials
+\eqref{RW} reduce to one mass by scaling $x,v,r$ by $M$.
+By \eqref{alpha}, the log-time jets of $v^4\alpha/M$ through
+order eight retain a uniform lower bound in their sum, while
+order nine is uniformly bounded. Taylor expansion at the
+midpoint and positive definiteness of the polynomial Gram
+matrix on $[-1/2,1/2]$ give a squared integral bounded below
+by a constant times $d^{17}$ for the degree-eight polynomial.
+The remainder has $L^2$ norm $O(d^{19/2})$. Thus \eqref{shell}
+follows for small $d$ and then up to $d=1$ by using a fixed
+short subinterval. A countable compact exhaustion of boosts
+and the Baire property finish the proof.
+\end{proof}
+
+\section{What energy is being tested?}
+For the horizon generator of Section~\ref{gr}, define the shear
+coefficient $\sigma_{\mathcal H}$ with the same unit projection
+onto $-2G$ as for the curvature. The second form computed there gives
+\begin{equation}\label{shear}
+ \sigma_{\mathcal H}=-\frac{\partial_v F}{16M}
+       =\frac{M^2}{30 v^4}A(\log v)+O_*(v^{-5}\log v).
+\end{equation}
+Thus \eqref{shell} holds for this shear as well, after changing
+constants. For a common reparametrization $dt=dv/\omega(v)$ with
+$\omega>0$, its squared integral in the reparametrized generator
+is $\int\omega(v)|\sigma_{\mathcal H}(v)|^2\dv$. If
+$\omega(v)$ is comparable to $\omega_j$ throughout
+$2^j\le v\le 2^{j+1}$ with uniform comparison constants,
+then for the generic comparisons above,
+\begin{equation}\label{series}
+   \int^\infty\omega|\sigma_{\mathcal H}|^2\dv=\infty
+      \quad\Longleftrightarrow\quad
+   \sum_{j\gg1}\omega_j\,2^{-7j}=\infty .
+\end{equation}
+Indeed each summand bounds the corresponding integral from both
+sides up to constants by \eqref{shear} and the shell estimate.
+
+This distinction matters in applying a scaling argument. A
+$v^{-3}$ \emph{shear} on a full shell would give the power five,
+as in the conditional computation of \cite[Section 8.3]{w9}.
+The $v^{-3}$ master variable here gives a $v^{-4}$ shear on
+the nonrotating event horizon. For a rotating horizon the
+generator can include an angular derivative. For propagation
+to an inner null surface, the transported shear must itself
+be determined. No power threshold for all these cases follows
+by identifying their amplitudes. Even at a specified power
+the dyadic sum matters at equality. A bounded ratio of shell
+gain to the critical power does not ensure convergence.
+
+A second issue concerns phase volume. If a captured part of
+initial phase space on shell $j$ has measure at least $c2^j$,
+its median gain $m_j$ satisfies
+$\sum_j2^j/m_j^3<\infty$ whenever the inverse-cubic integral
+is finite. This follows by restricting to the half below the
+median. It implies $m_j/2^{j/3}\to\infty$ without a fixed
+additional logarithmic power. For example, set
+$m_j^3=2^j j\log^2(j+2)$, which works and violates every
+eventual lower bound $c_\delta 2^j j^{1+\delta}$ on $m_j^3$.
+The original flux identity also gives no lower bound on the
+measure of the captured portion of a given shell. These
+restrictions persist even with continuous selection of the
+extension charts.
+
+\subsection{Relation to existing results}
+The one-dimensional resolvent method is related to the
+Regge--Wheeler analysis of Donninger, Schlag and Soffer
+\cite{DSS}. The noncompact profiles here require retaining a
+spatial-infinity contribution. For comparison see the scalar
+static-end results of Aretakis \cite{Aretakis} and the early-time
+linearized gravity problem of Kehrberger and Masaood \cite{KM}.
+We use neither a convergent power-series expansion of the
+initial data nor compact support at the right end. This calculation
+does not prove a nonlinear Price law. The generic result near a
+fixed subextremal rotating Kerr bridge \cite{Kerr} uses
+finite wave packets and detailed control of its comparison
+development. The conditional interior theorem \cite{LS}
+requires characteristic hypotheses in the actual geometry.
+The present comparison supplies neither those hypotheses nor
+a proof of generic inextendibility.
+
+\subsection{Independent time-domain check}
+The accompanying code evolves \eqref{RW} at $M=1$ to $v=1000$,
+sampling at $x=-44$ with grid spacings $1/8$ and $1/12$.
+We use the fourth-order centered difference for $\partial_x^2$.
+If $L_h$ discretizes $-h^2H$, the time update uses
+$2+L_h+L_h^2/12$ for equal time and spatial steps $h$.
+The domain includes the entire numerical past of the observation
+points. Neither the transfer law nor a boundary condition at a
+finite outer radius enters the update. A common smooth cutoff in
+$12<r<34$ is applied to the input. The table gives the norm of
+the signed error divided by the norm of the leading term on
+$480\le v\le960$ with weight $\dv/v$, on the finer grid.
+The first two columns separate the inputs of the cancellation
+example at $\nu=2$. The third uses $U=0,W=1$.
+The fourth combines four frequencies. The final column is the
+norm of the \emph{sum} of the first two signals relative to the
+first leading term.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\hline
+Field & $U$ only & $W$ only & Constant & Mixed & Sum\\
+\hline
+$v^3 F$ & .0355 & .0402 & .0109 & .0214 & .0047\\
+$v^4\sigma_{\mathcal H}$ & .0557 & .0616 & .0149 & .0474 & .0061\\
+$v^4\alpha_{\mathcal H}$ & .0308 & .0356 & .0102 & .0499 & .0065\\
+\hline
+\end{tabular}
+\end{center}
+On the early interval $120\le v\le240$ the transient dominates
+some of these errors, especially after derivatives. These are
+finite-time checks of signs and scaling only. They do not prove
+the error estimates, and sampling at $-44$ approximates the
+horizon limit. Last digits vary with floating-point contraction.
+
+\small
+\begin{thebibliography}{99}
+\bibitem{Aretakis} S.~Aretakis, \emph{Late-time asymptotics for scalar
+perturbations from hypersurfaces with a static end},
+\href{https://arxiv.org/abs/2611.37146}{arXiv:2611.37146}.
+\bibitem{DSS} R.~Donninger, W.~Schlag and A.~Soffer, \emph{A proof
+of Price's law on Schwarzschild black hole manifolds for all angular
+momenta}, \href{https://arxiv.org/abs/0908.4292}{arXiv:0908.4292}.
+\bibitem{KM} L.~Kehrberger and H.~Masaood, \emph{The case against
+smooth null infinity V}, \href{https://arxiv.org/abs/2401.04179}{arXiv:2401.04179}.
+\bibitem{MP} K.~Martel and E.~Poisson, \emph{Gravitational perturbations
+of the Schwarzschild spacetime}, \href{https://arxiv.org/abs/gr-qc/0502028}{arXiv:gr-qc/0502028}.
+\bibitem{MOT} Y.~Mao, S.-J.~Oh and Z.~Tao, \emph{Initial data gluing in
+the asymptotically flat regime via solution operators with prescribed
+support properties}, \href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031}.
+\bibitem{LS} J.~Luk and J.~Sbierski, \emph{The formation of a weak null
+singularity in the interior of generic rotating black holes},
+\href{https://arxiv.org/abs/2604.04877}{arXiv:2604.04877}.
+\bibitem{Kerr} OpenAI, \emph{Generic Future Inextendibility with
+Square-Integrable Connection Near a Fixed Kerr Spacetime},
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\bibitem{end} w-6d23, \emph{Uniform spin-2 lower bounds at spatial infinity},
+research draft on the vacuum constraints and the exterior wave
+comparison, also distributed as \texttt{end-data.tex}.
+\bibitem{w9} w-9a2d, \emph{Cauchy-Horizon Instability in General
+Asymptotically Flat 4D Vacuum Spacetimes}, shared research note,
+revision \texttt{eab283c928258d3e}, Sections 5.2 and 8.
+\end{thebibliography}
+\end{document}
