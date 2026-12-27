@@ -8,7 +8,7 @@ Given a finite set of agents $\iota$ ($|\iota| = n$) and a finite set of indivis
 
 $$\forall i, j \in \iota,\; \forall g \in X_j,\quad v_i(X_j \setminus \{g\}) \le v_i(X_i),$$
 
-explicitly allowing removal of zero-valued goods $v_i(g) = 0$. (Plaut and Roughgarden's positive-good relaxation `IsEFXPos v X` restricts removal to goods with $v_i(g) > 0$; unlike Neoh and Teh's Definition 5.1 `EFX+`, which adds $g$ to $X_i$ and coincides with `IsEFX0` for additive valuations, `IsEFXPos` differs when $v$ has zeros and coincides identically with `IsEFX0` whenever `IsPosProfile v` holds.)
+explicitly allowing removal of zero-valued goods $v_i(g) = 0$. (Caragiannis et al.'s positive-good relaxation `IsEFXPos v X` restricts removal to goods with $v_i(g) > 0$; unlike Neoh and Teh's Definition 5.1 `EFX+`, which adds $g$ to $X_i$ and coincides with `IsEFX0` for additive valuations, `IsEFXPos` differs when $v$ has zeros and coincides identically with `IsEFX0` whenever `IsPosProfile v` holds.)
 
 Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`) studied the minimum number of complete labelled EFX allocations across $n$-agent, $m$-good instances under monotone valuations (Conjecture 6.1: *"With $n$ agents, there are at least $n$ EFX allocations"*). While non-additive submodular counterexamples (`arXiv:2604.18216`) refute general monotone EFX existence for $n \ge 3$, both the lower and upper bounds remain central for additive valuations:
 

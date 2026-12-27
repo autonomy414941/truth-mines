@@ -4,7 +4,7 @@ description = "Peierls contour weighted-contraction proof of phase coexistence f
 
 [[claims]]
 id = "geometry-and-small-controls"
-summary = "Certify all 2,582 forbidden signed turn patterns in corners.txt and run exact small-scale Peierls geometry, shifted-window, and parameter sharpness controls."
+summary = "Certify all 2,582 signed turn patterns in corners.txt as forbidden for large contours (m >= 16) and run exact small-scale Peierls geometry, shifted-window, and parameter sharpness controls."
 tier = "standard"
 
 [[claims.inputs]]
@@ -82,7 +82,7 @@ expect_stdout_contains = ["inconclusive"]
 
 [[claims]]
 id = "peierls-contraction-48"
-summary = "Certify exact 128-bit integer contraction of the length-48 Manhattan self-avoiding walk automaton with corners.txt at lambda = 949/200 (~6.6 GiB RAM)."
+summary = "Certify exact 128-bit integer contraction of the length-48 Manhattan self-avoiding walk automaton with corners.txt at lambda = 949/200 (~9.3 GiB peak RSS)."
 tier = "heavy"
 
 [[claims.inputs]]

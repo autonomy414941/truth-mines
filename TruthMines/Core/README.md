@@ -118,6 +118,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Probability
 
+* **Directional statistics**: [von Mises–Fisher](Probability/README.md) (actual uniform sphere, exact Bessel density, vector mean and covariance in every dimension). Shared [SphereMeasure](MeasureTheory/SphereMeasure.lean), [ModifiedBessel](Analysis/ModifiedBessel.lean), and actual [SU(2) Wilson specialization](MeasureTheory/GaugeTheory/SU2WilsonHeatBath/README.md).
+
 * **Markov chains**: [Doeblin](Probability/Doeblin.lean) (global minorization and uniform ergodicity), [DoeblinL2](Probability/DoeblinL2.lean) (stationary minorization, centered L² contraction and covariance)
 
 * [StatMech/](Probability/StatMech/README.md) — percolation (sharpness, Harris–Kesten, RSW, Burton–Keane), random-cluster/Potts on $\mathbb{Z}^2$, DLR Gibbs, [ClusterExpansion/](Probability/StatMech/ClusterExpansion/README.md), [ContinuousGas/](Probability/StatMech/ContinuousGas/README.md) (Penrose–Ruelle theorem for classical gases with pair potentials), [Ising/](Probability/StatMech/Ising/README.md) (Lee–Yang theorem, uniqueness in a magnetic field), [Loewner/](Probability/StatMech/Loewner/README.md) (chordal $\mathrm{SLE}_\kappa$, Schramm's theorem, Wiener measure), [RandomCurves/](Probability/StatMech/RandomCurves/README.md) (Aizenman–Burchard tightness), [TriangularLattice/](Probability/StatMech/TriangularLattice/README.md) (Cardy's formula, tightness of the exploration path), [SelfAvoidingWalk/](Probability/StatMech/SelfAvoidingWalk/README.md) (connective constant $\sqrt{2+\sqrt 2}$ of the honeycomb lattice)

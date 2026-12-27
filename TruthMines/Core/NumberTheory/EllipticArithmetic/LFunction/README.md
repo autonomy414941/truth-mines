@@ -232,3 +232,27 @@ The current order identities need only the corrected Euler relation;
 the stronger uncorrected equality at all bad primes, potential
 automorphy, and group-specific non-solvable holomorphy thresholds are
 not claimed by this chapter.
+
+### Characteristic roots over finite extensions
+
+[LocalReduction/FrobeniusTrace](../LocalReduction/FrobeniusTrace.lean)
+proves the genuine finite-field elliptic point-count formula of
+Silverman, *The Arithmetic of Elliptic Curves*, second edition, Chapter
+V, Theorem 2.3.1(a), in every characteristic. For every elliptic
+Weierstrass curve over a finite field of cardinality q and every
+finite extension of degree n, the actual point count is q^n + 1 minus
+the nth power sum of the two conjugate roots of the Frobenius
+quadratic. Their absolute values are both the square root of q;
+repeated roots are allowed. The proof uses exact function-field
+degree multiplicativity, the Hasse-point-count polarization and its
+degree-zero radical, and the actual coefficient extension. The
+integral power sum is the evaluation of the first-kind Dickson
+polynomial already defined in Mathlib.
+
+[GoodFiniteFieldEulerRoots](GoodFiniteFieldEulerRoots.lean) identifies
+the native inverse good Euler polynomial of the actual base-changed
+curve with the product (1-α^n X)(1-β^n X). Over the complex numbers
+the powers α^n, β^n are its reciprocal roots. This is an arbitrary finite extension, not just a
+quadratic or fixed-degree comparison. The result does not assert
+the endomorphism-ring identity of Silverman's part (b), an equality
+of bad-reduction local factors, or global analytic continuation.

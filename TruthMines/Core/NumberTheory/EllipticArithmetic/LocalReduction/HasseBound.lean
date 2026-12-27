@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.RatFunc.Degree
+import TruthMines.Core.FieldTheory.RationalFunction.NormalizedPair
 
 /-!
 # Hasse's Theorem Over Arbitrary Finite Fields
@@ -1477,15 +1478,62 @@ private lemma X_pow_card_sub_X_eq_prod {F : Type*} [Field F] [Fintype F] :
   dsimp [P_lhs, q] at hQ
   rw [hQ, hc1, Polynomial.C_1, mul_one]
 
-/-- **Hasse's Bound Over Arbitrary Finite Fields `𝔽_q`** (characteristic-free, including
-`char F = 2, 3`):
-For every finite field `F` of cardinality `q = Nat.card F` and every elliptic curve
-`W₀ : WeierstrassCurve F` (`[W₀.IsElliptic]`),
-`((q : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (q : ℤ)`. -/
-theorem hasse_bound_finiteField {F : Type*} [Field F] [Finite F]
+/-- The function-field generic point satisfies the given Weierstrass equation. -/
+private theorem genericEquation {F : Type*} [Field F]
     (W₀ : WeierstrassCurve F) [W₀.IsElliptic] :
-    ((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤
-      4 * (Nat.card F : ℤ) := by
+    (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Equation
+      ⟨algebraMap F[X] (RatFunc F) Polynomial.X, 0⟩ ⟨0, 1⟩ := by
+  have hC_map : ∀ c : F, algebraMap F (RatFunc F) c = algebraMap F[X] (RatFunc F) (C c) :=
+    fun c ↦ by rw [IsScalarTower.algebraMap_apply F F[X] (RatFunc F), Polynomial.algebraMap_eq]
+  let genX : WeierstrassFuncField W₀ := ⟨algebraMap F[X] (RatFunc F) Polynomial.X, 0⟩
+  let genY : WeierstrassFuncField W₀ := ⟨0, 1⟩
+  change (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Equation genX genY
+  change ((W₀.map (algebraMap F (WeierstrassFuncField W₀))).toAffine).Equation genX genY
+  rw [WeierstrassCurve.Affine.equation_iff]
+  change genY ^ 2 + algebraMap F (WeierstrassFuncField W₀) W₀.a₁ * genX * genY +
+      algebraMap F (WeierstrassFuncField W₀) W₀.a₃ * genY =
+    genX ^ 3 + algebraMap F (WeierstrassFuncField W₀) W₀.a₂ * genX ^ 2 +
+      algebraMap F (WeierstrassFuncField W₀) W₀.a₄ * genX +
+      algebraMap F (WeierstrassFuncField W₀) W₀.a₆
+  apply WeierstrassFuncField.ext
+  · simp only [genX, genY, sq, pow_three, WeierstrassFuncField.algebraMap_F_apply,
+      WeierstrassFuncField.add_u, WeierstrassFuncField.mul_u,
+      WeierstrassFuncField.mul_v,
+      weierstrassRatB, weierstrassPolyB, map_add, map_mul, hC_map]
+    dsimp
+    ring
+  · simp only [genX, genY, sq, pow_three, WeierstrassFuncField.algebraMap_F_apply,
+      WeierstrassFuncField.add_v, WeierstrassFuncField.mul_v,
+      WeierstrassFuncField.mul_u,
+      weierstrassRatA, weierstrassPolyA, map_add, map_mul, hC_map]
+    dsimp
+    ring
+
+/-- The generic rational point of the elliptic curve in its own function field. -/
+private def genericPoint {F : Type*} [Field F] (W₀ : WeierstrassCurve F)
+    [W₀.IsElliptic] : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Point :=
+  Point.some ⟨algebraMap F[X] (RatFunc F) Polynomial.X, 0⟩ ⟨0, 1⟩
+    (((W₀.map (algebraMap F (WeierstrassFuncField W₀))).toAffine.equation_iff_nonsingular).mp
+      (genericEquation W₀))
+
+/-- The q-power Frobenius on the generic function-field points. -/
+private def genericFrobenius {F : Type*} [Field F] [Finite F]
+    (W₀ : WeierstrassCurve F) :
+    (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Point →+
+      (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Point :=
+  letI := Fintype.ofFinite F
+  Point.map (W' := W₀.toAffine) (FiniteField.frobeniusAlgHom F (WeierstrassFuncField W₀))
+
+/-- Exact degrees of the generic point, Frobenius and Lang isogeny.
+The established polynomial calculation below is shared by Hasse's
+bound and the characteristic-root recurrence. -/
+private theorem genericFrobHeightData {F : Type*} [Field F] [Finite F]
+    (W₀ : WeierstrassCurve F) [W₀.IsElliptic] :
+    let P := genericPoint W₀
+    let Φ := genericFrobenius W₀
+    IsAntiInvPoint P ∧ IsAntiInvPoint (Φ P) ∧ projHeight P = 1 ∧
+      projHeight (Φ P) = Nat.card F ∧
+      projHeight (P - Φ P) = Nat.card W₀.toAffine.Point := by
   let _ : Fintype F := Fintype.ofFinite F
   let q : ℕ := Fintype.card F
   have hq_card : Nat.card F = q := Nat.card_eq_fintype_card
@@ -1494,31 +1542,12 @@ theorem hasse_bound_finiteField {F : Type*} [Field F] [Finite F]
     fun c ↦ by rw [IsScalarTower.algebraMap_apply F F[X] (RatFunc F), Polynomial.algebraMap_eq]
   let genX : WeierstrassFuncField W₀ := ⟨algebraMap F[X] (RatFunc F) Polynomial.X, 0⟩
   let genY : WeierstrassFuncField W₀ := ⟨0, 1⟩
-  have hEq_gen : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Equation genX genY := by
-    change ((W₀.map (algebraMap F (WeierstrassFuncField W₀))).toAffine).Equation genX genY
-    rw [WeierstrassCurve.Affine.equation_iff]
-    change genY ^ 2 + algebraMap F (WeierstrassFuncField W₀) W₀.a₁ * genX * genY +
-        algebraMap F (WeierstrassFuncField W₀) W₀.a₃ * genY =
-      genX ^ 3 + algebraMap F (WeierstrassFuncField W₀) W₀.a₂ * genX ^ 2 +
-        algebraMap F (WeierstrassFuncField W₀) W₀.a₄ * genX +
-        algebraMap F (WeierstrassFuncField W₀) W₀.a₆
-    apply WeierstrassFuncField.ext
-    · simp only [genX, genY, sq, pow_three, WeierstrassFuncField.algebraMap_F_apply,
-        WeierstrassFuncField.add_u, WeierstrassFuncField.mul_u,
-        WeierstrassFuncField.mul_v,
-        weierstrassRatB, weierstrassPolyB, map_add, map_mul, hC_map]
-      dsimp
-      ring
-    · simp only [genX, genY, sq, pow_three, WeierstrassFuncField.algebraMap_F_apply,
-        WeierstrassFuncField.add_v, WeierstrassFuncField.mul_v,
-        WeierstrassFuncField.mul_u,
-        weierstrassRatA, weierstrassPolyA, map_add, map_mul, hC_map]
-      dsimp
-      ring
+  have hEq_gen : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Equation genX genY :=
+    genericEquation W₀
   have hNonsing_gen : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Nonsingular genX genY :=
     ((W₀.map (algebraMap F (WeierstrassFuncField W₀))).toAffine.equation_iff_nonsingular).mp hEq_gen
   let P_gen : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Point :=
-    Point.some genX genY hNonsing_gen
+    genericPoint W₀
   let frobK : WeierstrassFuncField W₀ →ₐ[F] WeierstrassFuncField W₀ :=
     FiniteField.frobeniusAlgHom F (WeierstrassFuncField W₀)
   let P_frob : (W₀.toAffine.baseChange (WeierstrassFuncField W₀)).Point :=
@@ -2423,32 +2452,9 @@ theorem hasse_bound_finiteField {F : Type*} [Field F] [Finite F]
       algebraMap F[X] (RatFunc F) N'_poly / algebraMap F[X] (RatFunc F) D'_poly := by
     rw [hx_sum_u, hN'_eq, hdX2_eq, map_mul, map_mul,
       mul_div_mul_left _ _ (RatFunc.algebraMap_ne_zero hG_monic.ne_zero)]
-  have hD'_eq_denom : x_sum.u.denom = D'_poly := by
-    have hcross : x_sum.u.num * D'_poly = N'_poly * x_sum.u.denom := by
-      have h1 := hx_sum_reduced
-      conv_lhs at h1 => rw [← RatFunc.num_div_denom x_sum.u]
-      rw [div_eq_div_iff (RatFunc.algebraMap_ne_zero x_sum.u.denom_ne_zero)
-        (RatFunc.algebraMap_ne_zero hD'_monic.ne_zero), ← map_mul, ← map_mul] at h1
-      exact RatFunc.algebraMap_injective F h1
-    have hdvd1 : D'_poly ∣ x_sum.u.denom := by
-      have h : D'_poly ∣ x_sum.u.num * D'_poly := dvd_mul_left D'_poly x_sum.u.num
-      rw [hcross] at h
-      exact hcop_N'_D'.symm.dvd_of_dvd_mul_left h
-    have hdvd2 : x_sum.u.denom ∣ D'_poly := by
-      have h : x_sum.u.denom ∣ N'_poly * x_sum.u.denom := dvd_mul_left _ _
-      rw [← hcross, mul_comm] at h
-      exact x_sum.u.isCoprime_num_denom.symm.dvd_of_dvd_mul_right h
-    have hassoc : Associated x_sum.u.denom D'_poly := associated_of_dvd_dvd hdvd2 hdvd1
-    exact eq_of_monic_of_associated (RatFunc.monic_denom x_sum.u) hD'_monic hassoc
-  have hN'_eq_num : x_sum.u.num = N'_poly := by
-    have hcross : x_sum.u.num * D'_poly = N'_poly * x_sum.u.denom := by
-      have h1 := hx_sum_reduced
-      conv_lhs at h1 => rw [← RatFunc.num_div_denom x_sum.u]
-      rw [div_eq_div_iff (RatFunc.algebraMap_ne_zero x_sum.u.denom_ne_zero)
-        (RatFunc.algebraMap_ne_zero hD'_monic.ne_zero), ← map_mul, ← map_mul] at h1
-      exact RatFunc.algebraMap_injective F h1
-    rw [hD'_eq_denom] at hcross
-    exact mul_right_cancel₀ hD'_monic.ne_zero hcross
+  obtain ⟨hN'_eq_num,hD'_eq_denom⟩ :=
+    TruthMines.Core.FieldTheory.RationalFunction.ratFunc_eq_of_normalized_pair
+      x_sum.u N'_poly D'_poly hD'_monic hcop_N'_D' hx_sum_reduced
   have hN'_ne : N'_poly ≠ 0 := by
     intro h0
     have hNP0 : N_P.u = 0 := by rw [hN'_eq, h0, mul_zero]
@@ -2489,22 +2495,46 @@ theorem hasse_bound_finiteField {F : Type*} [Field F] [Finite F]
       simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
       exact Fintype.sum_prod_type fun xy ↦ if W₀.toAffine.Equation xy.1 xy.2 then 1 else 0
     exact hprod_filter
-  -- Conclude Hasse's inequality `(q + 1 - #W₀(F))² ≤ 4 q` from `0 ≤ projHeight (-a_q • P_gen + 2 • P_frob)`.
-  let a_q : ℤ := (q : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)
-  have hquad := projHeight_quadratic hAnti_gen hAnti_frob (-a_q) 2
-  have hH_nonneg : (0 : ℤ) ≤ (projHeight ((-a_q) • P_gen + (2 : ℤ) • P_frob) : ℤ) :=
-    Nat.cast_nonneg _
-  rw [hH_gen, hH_frob] at hquad
+  have hpar := projHeight_parallelogram hAnti_gen hAnti_frob
+  rw [hH_sum,hH_gen,hH_frob] at hpar
+  have hle : ∑ α : F, multAt α ≤ 2 * q := hG_deg ▸ hG_deg_le
+  have hdiff : projHeight (P_gen - P_frob) = Nat.card W₀.toAffine.Point := by
+    rw [hcard_pts]
+    omega
+  exact ⟨hAnti_gen,hAnti_frob,hH_gen,hH_frob.trans hq_card.symm,hdiff⟩
+
+/-- **Hasse's Bound Over Arbitrary Finite Fields `𝔽_q`** (characteristic-free, including
+`char F = 2, 3`):
+For every finite field `F` of cardinality `q = Nat.card F` and every elliptic curve
+`W₀ : WeierstrassCurve F` (`[W₀.IsElliptic]`),
+`((q : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (q : ℤ)`. -/
+theorem hasse_bound_finiteField {F : Type*} [Field F] [Finite F]
+    (W₀ : WeierstrassCurve F) [W₀.IsElliptic] :
+    ((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤
+      4 * (Nat.card F : ℤ) := by
+  let P := genericPoint W₀
+  let Q := genericFrobenius W₀ P
+  obtain ⟨hP,hQ,hPdeg,hQdeg,hminus⟩ := genericFrobHeightData W₀
+  change IsAntiInvPoint P at hP
+  change IsAntiInvPoint Q at hQ
+  change projHeight P = 1 at hPdeg
+  change projHeight Q = Nat.card F at hQdeg
+  change projHeight (P-Q) = Nat.card W₀.toAffine.Point at hminus
+  have hpar := projHeight_parallelogram hP hQ
+  have hsum : (projHeight (P+Q) : ℤ) - 1 - (Nat.card F : ℤ) =
+      (Nat.card F : ℤ) + 1 - Nat.card W₀.toAffine.Point := by
+    have hp : (projHeight (P+Q) : ℤ) + (projHeight (P-Q) : ℤ) =
+        2*(projHeight P : ℤ)+2*(projHeight Q : ℤ) := by exact_mod_cast hpar
+    rw [hPdeg,hQdeg,hminus] at hp
+    push_cast at hp
+    linarith
+  let a : ℤ := (Nat.card F : ℤ) + 1 - Nat.card W₀.toAffine.Point
+  have hquad := projHeight_quadratic hP hQ (-a) 2
+  have hnonneg : (0 : ℤ) ≤ (projHeight ((-a) • P + (2:ℤ) • Q) : ℤ) := Nat.cast_nonneg _
+  rw [hPdeg,hQdeg] at hquad
   push_cast at hquad
-  have hmiddle : (projHeight (P_gen + P_frob) : ℤ) - 1 - (q : ℤ) = a_q := by
-    dsimp [a_q]
-    have hle : ∑ α : F, multAt α ≤ 2 * q + 1 := le_trans (hG_deg ▸ hG_deg_le) (by omega)
-    rw [hH_sum, hcard_pts, Nat.cast_sub hle]
-    push_cast
-    ring
-  rw [hmiddle] at hquad
-  rw [hq_card]
-  change a_q ^ 2 ≤ 4 * (q : ℤ)
+  rw [hsum] at hquad
+  change a^2 ≤ 4*(Nat.card F : ℤ)
   nlinarith
 
 end HasseBoundFiniteField

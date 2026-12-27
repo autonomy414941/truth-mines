@@ -881,6 +881,37 @@ Fourier theory:
   tests on the norm-one group, not the singular/general central-
   character trace formula, spectral trace identity or automorphic
   induction/descent existence.
+- [Global/CyclicBaseChange/CuspidalFibreRecognition.lean](Global/CyclicBaseChange/CuspidalFibreRecognition.lean)
+  proves the genuine global cuspidal fibre recognition theorem of
+  [Arthur--Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the
+  Trace Formula*, Chapter III, Theorem 3.1, p. 201](https://www.claymath.org/library/cw/arthur/pdf/30.pdf).
+  The cited cyclic theorem extends here to finite abelian extensions through
+  the established abelian Euler projection formula.
+  `cuspidalConstituents_baseChange_fibre_iff_normKernel_twist` works for
+  an arbitrary finite abelian extension of number fields in the existing
+  number-field model, in every positive rank. For actual nonzero minimal
+  closed cuspidal constituents of the unitary adelic right action with
+  continuous split-center characters, equality of the native residue-degree
+  base-change Satake multisets at every place above almost every finite
+  place is equivalent to a single determinant twist by an actual global
+  norm-kernel Hecke character. The result is thus stated before existence
+  of a lifting, as in the classical theorem.
+  [CuspidalDeterminantTwist](Global/CuspidalDeterminantTwist.lean) and
+  [CuspidalDeterminantConstituent](Global/CuspidalDeterminantConstituent.lean)
+  implement the actual unitary twist on the quotient and closed cuspidal
+  space, its covariance under right translation, and the twisted full
+  central action and intrinsic Satake parameter. The central-ratio argument
+  derives the finite-order hypothesis needed by the real-one partial
+  Rankin--Selberg theorem; it is not an extra hypothesis of fibre
+  recognition. The genuine abelian projection formula, absolute Euler
+  product convergence and global meromorphic identity principle then
+  identify the sums of orders of the two finite families of continuations.
+  The unchanged self constituent supplies a simple pole, so one actual
+  cross constituent must agree with a norm-kernel twist. The converse is
+  the actual idelic norm-character relation at the unramified places.
+  This does not prove existence of a global lift, descent, or automorphic
+  induction; nor does it assert uniqueness of the twisting character in
+  the presence of self-twists.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`

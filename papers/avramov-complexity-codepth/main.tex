@@ -1,0 +1,1081 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Finite Complexity Is Bounded by Codepth over Every Noetherian Local Ring},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\cx}{\operatorname{cx}}
+\newcommand{\edim}{\operatorname{edim}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\codepth}{\operatorname{codepth}}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ann}{\operatorname{ann}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Finite Complexity Is Bounded by Codepth over Every\\
+Noetherian Local Ring}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/AvramovComplexityCodepth/} at pinned commit \lean{377f7682d00d5ebce51a18e9f2c459a2bd738b92} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 20 Lean~4 modules (2,694 lines, package Git tree hash \lean{24ba49384fa34a8c3d466291d82e865475aee494}), importing 28 transitive helper modules (4,788 lines: 3 in \lean{TruthMines/Core/} and 25 in \lean{TruthMines/Results/LocalBettiGrowth/}), and exporting \lean{TruthMines.Results.AvramovComplexityCodepth.complexity_le_codepth} (Theorem~\ref{thm:main}).
+All 48 modules (418 per-module theorem entries representing 417 distinct fully qualified constants reported by the compiled-mode audit: 127 entries / 126 distinct in the package and 291 in transitive helpers) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only (confirmed by both the compiled-mode audit across all 48 modules and standalone \lean{\#print} \lean{axioms} on the exported headline theorem). See Section~\ref{sec:verification} for the verification summary, declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and let $M$ be a finitely generated $R$-module with Betti numbers $\beta_n^R(M) = \dim_k \Tor_n^R(k, M)$.
+The \emph{complexity} $\cx_R(M)$ measures the polynomial growth rate of $(\beta_n^R(M))_{n \ge 0}$, with $\cx_R(M) = 0$ corresponding to eventual vanishing of Betti numbers (finite projective dimension) and $\cx_R(M) \le d$ for $d \ge 1$ corresponding to $\beta_n^R(M) = O((n+1)^{d-1})$.
+We give an unconditional affirmative solution to Avramov's Problem~4.3.4 (1998)---restated as Peeva--Stillman Problem~11.8 (2009)---by proving that for every commutative Noetherian local ring $(R, \fm, k)$ and every finitely generated $R$-module $M$,
+\[
+  \cx_R(M) < \infty \implies \cx_R(M) \le \edim(R) - \depth(R) = \codepth(R),
+\]
+with no assumptions of completeness, Cohen--Macaulayness, Gorensteinness, complete intersection dimension, or residue characteristic.
+In particular, $\depth(R)$ is a finite integer at most $\edim(R)$, and when $\codepth(R) = 0$ every finitely generated module of finite complexity has eventually vanishing Betti numbers (in fact, the proof yields $\beta_n^R(M) = 0$ for all $n > \edim(R)$).
+
+The proof combines four elementary homological and analytic ingredients.
+First, for a Koszul complex $K$ on a minimal generating tuple of $\fm$ of size $e = \edim(R)$, wedge homotopies and regular-sequence induction prove directly that $\depth(R) = t \le e$ and $H^j(K) = 0$ for all cochain degrees $j < -c$, where $c = e - t$.
+Second, filtering cycles in the tensor totalization $K \otimes_R L$ by first bidegree shows that any composition of $c + 1$ chain maps between degreewise flat complexes with images in $\fm$ induces the zero map on $H^*(K \otimes_R -)$, without requiring any differential graded algebra structure.
+Third, splitting a minimal free resolution $P$ of $M$ at $c + 1$ arbitrary cut indices $(n_0, \dots, n_c)$ yields $c + 1$ split connecting morphisms with maximal-ideal image; exactness and kernel-length subadditivity bound $\prod_{j=0}^c \beta_{n_j}^R(M)$ by a sum of $c + 1$ defect terms, each controlled by the minimum of a source length and a middle-complex length.
+Fourth, if $c \ge 1$ and $\beta_n^R(M)$ has finite complexity but fails to be $O((n+1)^{c-1})$, an ultrafilter limit of geometric-window averages over the forward-shift envelope of $(\beta_n^R(M))$ produces a shift-invariant positive mean $\Lambda$ with $\Lambda(\beta) = 1$ that annihilates all controlled $O((n+1)^{c-1})$ sequences; applying $\Lambda$ in reverse order to $n_c, \dots, n_0$ annihilates each final defect term via an inductive polynomial growth bound on iterated averaged length theories, yielding $1 \le 0$.
+Theorem~\ref{thm:main} and all supporting homological and analytic proofs are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Theorem}\label{sec:intro}
+
+Let $(R, \fm, k)$ be a commutative Noetherian local ring with maximal ideal $\fm$ and residue field $k = R/\fm$, and let $M$ be a finitely generated $R$-module.
+The \emph{Betti numbers} of $M$,
+\[
+  \beta_n^R(M) := \dim_k \Tor_n^R(k, M) \qquad (n \in \N),
+\]
+count the ranks of the free modules in a minimal free resolution of $M$.
+By the classical Auslander--Buchsbaum--Serre theorem~\cite{serre1956dimension,auslander1957homological}, every finitely generated $R$-module has finite projective dimension---equivalently, $\beta_n^R(M) = 0$ for all sufficiently large $n$---if and only if $R$ is regular, i.e., its \emph{embedding codepth}
+\[
+  \codepth(R) := \edim(R) - \depth(R),
+  \qquad \edim(R) := \dim_k(\fm/\fm^2),
+\]
+is zero.
+When $R$ is singular, minimal free resolutions are typically infinite, and their asymptotic growth rates reflect deep structural invariants of $R$.
+
+To measure polynomial Betti growth, Avramov~\cite{avramov1989virtual} adapted the notion of \emph{complexity} (originating in modular representation theory) to modules over local rings, defining $\cx_R(M) \in \N \cup \{\infty\}$ as the least integer $d \ge 0$ such that $\beta_n^R(M) \le C n^{d-1}$ for some constant $C > 0$ and all $n \gg 0$ (with $\cx_R(M) = 0$ meaning $\beta_n^R(M) = 0$ for $n \gg 0$, and $\cx_R(M) = \infty$ if no such $d$ exists).
+Over a complete intersection local ring $R$, Gulliksen~\cite{gulliksen1974change} proved that every finitely generated module has finite complexity bounded by $\codepth(R)$, and Avramov~\cite{avramov1989virtual} showed that $\cx_R(M)$ equals the dimension of the cohomological support variety of $M$.
+More generally, Avramov, Gasharov, and Peeva~\cite[Theorem~5.6]{avramov1997cidim} established $\cx_R(M) \le \codepth(R)$ for every module of finite complete intersection dimension, with strict inequality whenever $R$ is not a complete intersection; sharper bounds ($\codepth(R) - 2$ when $R$ is Cohen--Macaulay and not a complete intersection, and $\codepth(R) - 3$ when $R$ is Gorenstein and not a complete intersection) are recorded in~\cite[p.~41]{avramov1998infinite}.
+For arbitrary commutative Noetherian local rings and arbitrary finitely generated modules, however, whether finite complexity always forces the complexity to lie below the embedding codepth remained open for nearly three decades; it was formulated explicitly by Avramov in his 1998 lecture notes~\cite[Problem~4.3.4, p.~41]{avramov1998infinite} and restated by Peeva and Stillman~\cite[Problem~11.8, p.~177]{peeva2009open}:
+\begin{quote}
+\emph{Does $\cx_R(M) < \infty$ imply $\cx_R(M) \le \codepth(R)$?}
+\end{quote}
+
+We resolve this problem unconditionally in the affirmative for every commutative Noetherian local ring $R$ and every finitely generated $R$-module $M$.
+
+\subsection{Definitions and Main Theorem}\label{subsec:defs}
+
+Throughout, $\N = \{0, 1, 2, \dots\}$ and all rings are commutative with identity.
+For a commutative Noetherian local ring $(R, \fm, k)$, we denote by $\ell_R(N) \in \N \cup \{\infty\}$ the composition length of an $R$-module $N$.
+Since $\fm$ annihilates $\Tor_n^R(k, M)$ and $M$ is finitely generated over the Noetherian ring $R$, each $\Tor_n^R(k, M)$ is a finite-dimensional $k$-vector space, so $\ell_R(\Tor_n^R(k, M)) = \dim_k \Tor_n^R(k, M) < \infty$ (Section~\ref{sec:cuts}).
+
+\begin{definition}[Betti numbers, complexity bound, embedding dimension, and depth]\label{def:basic}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and $M$ a finitely generated $R$-module.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For $n \in \N$, the $n$-th \emph{Betti number} of $M$ is $\beta_n^R(M) := \ell_R(\Tor_n^R(k, M)) = \dim_k \Tor_n^R(k, M) \in \N$.
+  \item For a sequence $b \colon \N \to \N$ and $d \in \N$, we write $\cx(b) \le d$ to mean:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+    \item for $d = 0$: there exists $N \in \N$ such that $b(n) = 0$ for all $n \ge N$;
+    \item for $d \ge 1$: there exists a real constant $C > 0$ such that $b(n) \le C (n + 1)^{d-1}$ for all $n \in \N$.
+  \end{itemize}
+  We write $\cx_R(M) \le d$ when $\cx(\beta^R(M)) \le d$, and say that $M$ has \emph{finite complexity} ($\cx_R(M) < \infty$) if there exists $d \in \N$ with $\cx_R(M) \le d$.
+  \item The \emph{embedding dimension} of $R$ is $\edim(R) := \dim_k(\fm / \fm^2) \in \N$.
+  \item The \emph{depth} of $R$ is $\depth(R) := \inf\{i \in \N : \Ext_R^i(k, R) \neq 0\} \in \N \cup \{\infty\}$.
+  By the classical theorem of Rees~\cite[Theorem~1.2.5]{bruns1998cohen}, over a commutative Noetherian local ring this Ext-based depth equals the supremum of lengths of $R$-regular sequences contained in $\fm$.
+\end{enumerate}
+\end{definition}
+
+Note that for $d \ge 1$, the condition $b(n) \le C(n+1)^{d-1}$ for all $n \in \N$ is equivalent to the asymptotic condition $b(n) \le C' n^{d-1}$ for all $n \ge N_0$ (since finitely many initial terms can be absorbed by increasing $C$), while for $d = 0$ it is the exact eventual-vanishing condition $\pd_R(M) < \infty$.
+
+\begin{theorem}[Main Theorem --- Resolution of Avramov Problem~4.3.4]\label{thm:main}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and let $M$ be a finitely generated $R$-module.
+If $M$ has finite complexity, then there exists $t \in \N$ such that
+\[
+  \depth(R) = t \le \edim(R)
+  \qquad\text{and}\qquad
+  \cx_R(M) \le \edim(R) - t.
+\]
+In particular, $\codepth(R) = \edim(R) - \depth(R) \in \N$ is well-defined and $\cx_R(M) \le \codepth(R)$; when $\codepth(R) = 0$, the Betti numbers $\beta_n^R(M)$ vanish eventually.
+\end{theorem}
+
+\begin{remark}[Explicit vanishing threshold at codepth zero]\label{rem:codepth-zero}
+In the regular case $\codepth(R) = 0$, the proof of Theorem~\ref{thm:main} (Case~1 in Section~\ref{sec:proof}) establishes the sharper explicit threshold $\beta_n^R(M) = 0$ for all $n > \edim(R)$ (hence $\pd_R(M) \le \edim(R)$).
+This explicit cutoff is verified inside the proof of the formal theorem, although the exported statement exposes only the existential vanishing condition $\cx_R(M) \le 0$ (see Section~\ref{subsec:trust}).
+\end{remark}
+
+\subsection{Relation to Prior Literature and Scope}\label{subsec:prior}
+
+Avramov~\cite[Section~4.3, pp.~40--41]{avramov1998infinite} records positive answers to Problem~4.3.4 for complete intersections~\cite{gulliksen1974change,avramov1989virtual}, Golod rings, and modules of finite complete intersection dimension~\cite{avramov1997cidim}; Peeva and Stillman~\cite[Problem~11.8, p.~177]{peeva2009open} list the general question among central open problems on syzygies.
+In recent work on Betti and Bass growth over local rings:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item Lyle~\cite{lyle2026bass} proves exponential growth of Bass numbers for every non-Gorenstein local ring, establishes convergence of $n$-th roots of Betti numbers to curvature with a lower bound $\beta_n^R(M) \ge a \lambda^n$ for finitely generated modules of infinite projective dimension via stationary-average techniques, and announces in the introduction a future resolution of Avramov's Problems~4.3.4, 4.3.7, and 4.3.8; however, the codepth upper bound itself is not proved in~\cite{lyle2026bass}.
+  \item Brown and Lyle~\cite{brown2026derived} extend Gulliksen's complete-intersection characterization of polynomial Betti growth to differential graded algebras; this structural characterization is distinct from the pointwise complexity bound $\cx_R(M) \le \codepth(R)$ for individual finite modules over arbitrary local rings.
+  \item Kimura~\cite{kimura2026growth} establishes eventual uniform bounds on ratios of consecutive Betti numbers for finitely generated modules of infinite projective dimension (Avramov's Problem~4.3.1), rather than a polynomial exponent bound in terms of codepth.
+  \item Altmann and Sather-Wagstaff~\cite{altmann2020gerko} study codepth bounds for strongly Tor-independent families of modules, a question distinct from the complexity of an individual module.
+\end{itemize}
+Within the \texttt{truth-mines} repository, an earlier formalization establishes a uniform ring-dependent polynomial exponent $D(R)$ for subexponential Betti growth (Avramov's Problem~4.3.7; see Section~\ref{subsec:audit}), without identifying $D(R)$ with $\codepth(R)$.
+The present proof reuses the minimal free resolution construction, Koszul length theory, and shift-envelope ultrafilter mean machinery from that development, and introduces the ghost-filtration nilpotence theorem and iterated brutal-cut defect inequality to pin the complexity bound down to the exact codepth $\edim(R) - \depth(R)$.
+We emphasize that Theorem~\ref{thm:main} makes no claim to the sharper non-complete-intersection bounds $\codepth(R) - 2$ or $\codepth(R) - 3$ recorded in~\cite[p.~41]{avramov1998infinite} under finite complete intersection dimension.
+
+\subsection{Proof Overview}\label{subsec:overview}
+
+The argument proceeds in five modular stages, corresponding to Sections~\ref{sec:koszul}--\ref{sec:proof}:
+\begin{enumerate}[label=\textbf{Stage \arabic*.},leftmargin=4.8em,itemsep=2pt,topsep=3pt]
+  \item \emph{Minimal Koszul complex and native depth bound (Section~\ref{sec:koszul}).}
+  Choosing a minimal generating tuple $(x_1, \dots, x_e)$ of $\fm$ with $e = \edim(R)$, we form the Koszul cochain complex $K$ in degrees $[-e, 0]$.
+  Using wedge contraction homotopies and short exact sequences for regular elements, we prove directly that every $R$-regular sequence in $\fm$ has length at most $e$, so $t = \depth(R) \in \N$ satisfies $t \le e$, and $H^j(K) = 0$ for all $j < -c$, where $c := e - t$.
+  \item \emph{Ghost filtration and nilpotence (Section~\ref{sec:ghost}).}
+  For any cochain complex $K$ concentrated in $[-e, 0]$ with $H^j(K) = 0$ for $j < -c$ and $\fm \cdot H^*(K) = 0$, we filter classes in $H^n(K \otimes_R L)$ by the highest first-factor cochain degree of a representing cycle.
+  A chain map $f \colon L \to L'$ between degreewise flat complexes with $H^k(K) \otimes_R f^{n-k} = 0$ drops the filtration level from $k$ to $k - 1$ by lifting the top-component cycle to a $K$-boundary and subtracting the resulting total boundary.
+  Consequently, any composition of $c + 1$ chain maps with image in $\fm$ vanishes identically on $H^n(K \otimes_R -)$.
+  \item \emph{Iterated brutal cuts and the master cut-product inequality (Section~\ref{sec:cuts}).}
+  Splitting a minimal free resolution $P$ of $M$ at $c + 1$ arbitrary cut positions $(n_0, \dots, n_c)$ yields a sequence of $c + 1$ degreewise-split short exact sequences of tensor products of tails and shifted heads.
+  Their split connecting morphisms have image in $\fm$ and induce the long-exact connecting homomorphisms after tensoring with $K$.
+  Ghost nilpotence, kernel-length subadditivity, and a top-degree homology surjection onto $k^{\prod \beta_{n_j}}$ give
+  \[
+    \prod_{j=0}^c \beta_{n_j}^R(M)
+    \le \sum_{r=0}^c \min\bigl(F_0(i, L_r),\, F_0(i, M_r)\bigr),
+    \qquad i = \sum_{j=0}^c n_j,
+  \]
+  where $F_0(i, W) := \ell_R(H^{-i}(K \otimes_R W))$.
+  \item \emph{Shift-envelope ultrafilter means and iterated polynomial bounds (Section~\ref{sec:means}).}
+  When $c \ge 1$ and $\beta_n > 0$ for all $n$ has subexponential growth yet $\beta_n \neq O((n+1)^{c-1})$, we form the exponentially discounted forward-shift envelope $B_n = \sum_{k=0}^\infty 2^{-k} \beta_{n+k}$ and construct a shift-invariant positive linear mean $\Lambda$ on $B$-controlled sequences as an ultrafilter limit of geometric-window averages, normalized so that $\Lambda(\beta) = 1$ and $\Lambda(f) = 0$ for every controlled $O((n+1)^{c-1})$ sequence.
+  Iterating $F_{s+1}(i, W) := \Lambda_n(F_s(i, \Omega^n P \otimes_R W))$ yields length theories satisfying $F_s(i, P \otimes_R H) = O((i+1)^{\max(0, s-1)})$ for any fixed finite tensor $H$ of resolution heads.
+  \item \emph{Reverse-order averaging and contradiction (Section~\ref{sec:proof}).}
+  For $c = 0$, a single cut $[n]$ with $n > e$ gives $\beta_n^R(M) \le F_0(n, P) = \ell_R(H^{-n}(K \otimes_R M)) = 0$.
+  For $c \ge 1$, applying $\Lambda$ sequentially in reverse order to $n_c, n_{c-1}, \dots, n_0$ identifies each tail $P_{\le -n_k}$ with the shifted syzygy resolution $(\Omega^{n_k} P)[n_k]$, eliminating the variable $n_k$ from the homological degree; each last defect term is controlled via its source bound and $O((n_k+1)^{c-1})$ via its middle bound, hence is annihilated by $\Lambda$.
+  After $c + 1$ steps, the empty product and empty error sum yield $1 \le 0$.
+\end{enumerate}
+
+\section{Minimal Koszul Complex and the Native Depth Bound}\label{sec:koszul}
+
+We adopt cochain grading throughout so that differentials raise degree by $+1$.
+A connective chain complex $(C_\bullet, \partial)$ concentrated in homological degrees $\ge 0$ is embedded as a cochain complex $(C^\bullet, d)$ concentrated in cochain degrees $\le 0$ via $C^{-n} := C_n$ ($n \in \N$) and $C^i := 0$ for $i > 0$.
+Under this convention, homological degree $i \in \Z$ corresponds to cochain degree $-i$, and the shift $C[a]$ ($a \in \Z$) has terms $C[a]^j = C^{j+a}$ and differential $d_{C[a]}^j = (-1)^a d_C^{j+a}$.
+For two cochain complexes $K, L$ of $R$-modules, their tensor totalization $K \otimes_R L$ has degree-$n$ term
+\[
+  (K \otimes_R L)^n := \bigoplus_{i + j = n} K^i \otimes_R L^j
+\]
+and total differential acting on the $(i, j)$-summand by $d_K^i \otimes \id_{L^j} + (-1)^i \id_{K^i} \otimes d_L^j$.
+A cochain complex $W$ of $R$-modules is called \emph{finite connective} if $W^i$ is a finitely generated $R$-module for all $i \in \Z$ and $W^i = 0$ for all $i > 0$.
+
+\begin{lemma}[Minimal generators and Koszul complex]\label{lem:koszul-basic}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and let $e := \edim(R) = \dim_k(\fm / \fm^2)$.
+There exists a generating tuple $(x_1, \dots, x_e)$ of $\fm$ of cardinality $e$.
+Let $K := K(x_1, \dots, x_e)$ be the exterior Koszul complex on $(x_1, \dots, x_e)$, viewed as a cochain complex with $K^{-p} = \bigwedge^p R^e$ for $0 \le p \le e$ and $K^i = 0$ for $i > 0$ or $i < -e$.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item Each term $K^i$ is a finitely generated free (hence flat) $R$-module, with $K^0 \cong R$.
+  \item Every differential $d_K^i \colon K^i \to K^{i+1}$ satisfies $d_K^i \otimes_R \id_k = 0$, equivalently $\im(d_K^i) \subseteq \fm K^{i+1}$.
+  \item For every $R$-module $N$ and every $i \in \Z$, multiplication by every $r \in \fm$ is zero on $H^i(K \otimes_R N)$; similarly, for every finite connective complex $W$, $\fm$ annihilates $H^i(K \otimes_R W)$ and $\ell_R(H^i(K \otimes_R W)) < \infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $R$ is Noetherian, $\fm$ is finitely generated, and by Nakayama's lemma its minimal number of generators equals $\dim_k(\fm / \fm^2) = e$; choosing a minimal generating set gives $(x_1, \dots, x_e)$ with $\fm = (x_1, \dots, x_e)$.
+Property~(1) is immediate from the definition of the exterior powers $\bigwedge^p R^e$, and property~(2) holds because every matrix entry of the contraction differential $d_K$ is a linear combination of $x_1, \dots, x_e \in \fm$.
+For~(3), for each $1 \le j \le e$, exterior wedging with the $j$-th standard basis vector $e_j \in R^e$ defines a chain homotopy on $K$ between multiplication by $x_j$ and the zero endomorphism of $K$.
+Tensoring this chain homotopy on the right with $N$ (respectively, with $\id_W$ on the tensor totalization $K \otimes_R W$) gives a chain homotopy showing that $x_j$ acts as zero on $H^i(K \otimes_R N)$ (respectively, on $H^i(K \otimes_R W)$).
+Since $\fm = (x_1, \dots, x_e)$, it follows that $\fm$ annihilates these homology modules.
+When $W$ is finite connective, each term $(K \otimes_R W)^i$ is a finite direct sum of finitely generated $R$-modules, hence Noetherian; thus $H^i(K \otimes_R W)$ is a finitely generated $R$-module killed by $\fm$, hence a finite-dimensional $k$-vector space, so $\ell_R(H^i(K \otimes_R W)) < \infty$.
+\end{proof}
+
+\begin{lemma}[Regular-sequence Koszul vanishing]\label{lem:koszul-reg}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring, let $K = K(x_1, \dots, x_e)$ be the Koszul complex of Lemma~\ref{lem:koszul-basic}, and let $N$ be an $R$-module.
+If $(r_1, \dots, r_\ell)$ is an $N$-regular sequence with $r_1, \dots, r_\ell \in \fm$, then
+\[
+  H^{-i}(K \otimes_R N) = 0 \qquad \text{for all } i \in \N \text{ with } i + \ell > e.
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $\ell$.
+For $\ell = 0$, the condition $i > e$ implies $-i < -e$, so $(K \otimes_R N)^{-i} = K^{-i} \otimes_R N = 0$ and therefore $H^{-i}(K \otimes_R N) = 0$.
+For the inductive step, let $(r_1, r_2, \dots, r_\ell)$ be an $N$-regular sequence in $\fm$ with $\ell \ge 1$.
+Then multiplication by $r_1$ on $N$ is injective, yielding a short exact sequence
+\[
+  0 \longrightarrow N \xrightarrow{\;\cdot r_1\;} N \longrightarrow N / r_1 N \longrightarrow 0,
+\]
+and $(r_2, \dots, r_\ell)$ is an $(N / r_1 N)$-regular sequence of length $\ell - 1$ in $\fm$.
+Since each term $K^j$ is flat (Lemma~\ref{lem:koszul-basic}(1)), tensoring this short exact sequence degreewise with $K$ produces a short exact sequence of cochain complexes
+\[
+  0 \longrightarrow K \otimes_R N \xrightarrow{\;\id_K \otimes (\cdot r_1)\;} K \otimes_R N \longrightarrow K \otimes_R (N / r_1 N) \longrightarrow 0.
+\]
+Let $i \in \N$ satisfy $i + \ell > e$, so $(i + 1) + (\ell - 1) > e$.
+By the induction hypothesis applied to $N / r_1 N$, we have $H^{-(i+1)}(K \otimes_R (N / r_1 N)) = 0$.
+In the associated long exact sequence in cohomology,
+\[
+  H^{-(i+1)}(K \otimes_R (N / r_1 N)) \xrightarrow{\;\delta\;} H^{-i}(K \otimes_R N) \xrightarrow{\;\cdot r_1\;} H^{-i}(K \otimes_R N),
+\]
+the connecting map $\delta$ vanishes, so multiplication by $r_1$ on $H^{-i}(K \otimes_R N)$ is injective.
+On the other hand, since $r_1 \in \fm$, Lemma~\ref{lem:koszul-basic}(3) shows that multiplication by $r_1$ on $H^{-i}(K \otimes_R N)$ is the zero map.
+Hence $H^{-i}(K \otimes_R N) = 0$.
+\end{proof}
+
+\begin{lemma}[Nontriviality of zeroth Koszul homology]\label{lem:koszul-h0}
+In the setting of Lemma~\ref{lem:koszul-basic}, $H^0(K) \neq 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $H^0(K) = 0$.
+Since $K^1 = 0$, exactness at cochain degree $0$ implies that $d_K^{-1} \colon K^{-1} \to K^0$ is surjective.
+By right exactness of $- \otimes_R k$, the induced map $d_K^{-1} \otimes_R \id_k \colon K^{-1} \otimes_R k \to K^0 \otimes_R k$ is also surjective.
+However, $d_K^{-1} \otimes_R \id_k = 0$ by Lemma~\ref{lem:koszul-basic}(2), forcing $K^0 \otimes_R k = 0$.
+This contradicts $K^0 \otimes_R k \cong R \otimes_R k \cong k \neq 0$.
+\end{proof}
+
+\begin{proposition}[Native depth bound and Koszul homological amplitude]\label{prop:koszul-grade}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and let $K = K(x_1, \dots, x_e)$ be the minimal-generator Koszul complex of Lemma~\ref{lem:koszul-basic} with $e = \edim(R)$.
+Then there exists $t \in \N$ such that $\depth(R) = t \le e$ and
+\[
+  H^j(K) = 0 \qquad \text{for all } j \in \Z \text{ with } j < -(e - t).
+\]
+\end{proposition}
+
+\begin{proof}
+By Definition~\ref{def:basic}(4) and Rees's theorem~\cite[Theorem~1.2.5]{bruns1998cohen}, over a commutative Noetherian local ring $(R, \fm, k)$ the local depth $\depth(R)$ equals the supremum in $\N \cup \{\infty\}$ of the lengths of all $R$-regular sequences contained in $\fm$.
+Applying Lemma~\ref{lem:koszul-reg} with $N = R$ (and the canonical isomorphism $K \otimes_R R \cong K$), for any $R$-regular sequence $(r_1, \dots, r_\ell)$ in $\fm$ we have $H^{-i}(K) = 0$ whenever $i + \ell > e$.
+Taking $i = 0$ and invoking Lemma~\ref{lem:koszul-h0} ($H^0(K) \neq 0$) forces $\ell \le e$ for every $R$-regular sequence in $\fm$.
+Therefore $\depth(R) \le e < \infty$, so $\depth(R) = t$ for a unique integer $t \in \N$ with $t \le e$.
+
+Now let $j \in \Z$ satisfy $j < -(e - t)$, and write $i := -j \in \N$, so $i > e - t$.
+If $i > e$, then $K^{-i} = 0$ and immediately $H^{-i}(K) = 0$.
+Suppose instead that $e - t < i \le e$, and assume for contradiction that $H^{-i}(K) \neq 0$.
+Then for every $R$-regular sequence $(r_1, \dots, r_\ell)$ in $\fm$, Lemma~\ref{lem:koszul-reg} forces $i + \ell \le e$, i.e., $\ell \le e - i$.
+Taking the supremum over all such regular sequences yields $t = \depth(R) \le e - i$, contradicting $i > e - t$.
+Hence $H^j(K) = 0$ for all $j < -(e - t)$.
+\end{proof}
+
+\section{Ghost Filtration and Nilpotence on Koszul--Tensor Homology}\label{sec:ghost}
+
+We now prove the central homological engine of the paper: an elementary filtration argument showing that any sequence of $c + 1$ chain maps with image in $\fm$ acts by zero on $H^*(K \otimes_R -)$, where $c$ bounds the homological amplitude of $K$.
+Notably, the argument uses only degreewise flatness and the actual tensor totalization differential, with no multiplicative or differential graded algebra structure on $K$.
+
+\begin{definition}[Maximal-ideal image, minimal complexes, and filtration support]\label{def:ghost}
+Let $(R, \fm, k)$ be a commutative local ring.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item An $R$-linear map $f \colon M \to N$ has \emph{maximal-ideal image} if $f(x) \in \fm N$ for every $x \in M$.
+  A cochain complex $L$ of $R$-modules is \emph{minimal} if every differential $d_L^i \colon L^i \to L^{i+1}$ has maximal-ideal image.
+  \item Let $K, L$ be cochain complexes of $R$-modules and $n, p \in \Z$.
+  For each $i, j \in \Z$ with $i + j = n$, let $\pi_{i, j} \colon (K \otimes_R L)^n \to K^i \otimes_R L^j$ and $\iota_{i, j} \colon K^i \otimes_R L^j \to (K \otimes_R L)^n$ be the canonical bidegree projection and inclusion.
+  A cycle $z \in Z^n(K \otimes_R L)$ is \emph{supported in first degree $\le p$} if $\pi_{i, j}(z) = 0$ for all $i, j \in \Z$ with $i + j = n$ and $i > p$.
+  A cohomology class $w \in H^n(K \otimes_R L)$ is \emph{supported in first degree $\le p$} if $w = [z]$ for some cycle $z \in Z^n(K \otimes_R L)$ supported in first degree $\le p$.
+\end{enumerate}
+\end{definition}
+
+We record two elementary properties of maximal-ideal image: (i)~if $f \colon M \to N$ has maximal-ideal image and $H$ is an $R$-module annihilated by $\fm$, then $\id_H \otimes_R f \colon H \otimes_R M \to H \otimes_R N$ is the zero map (for any $a \in H$ and $b \in M$, writing $f(b) = \sum r_s y_s$ with $r_s \in \fm$ gives $a \otimes f(b) = \sum (r_s a) \otimes y_s = 0$); (ii)~maximal-ideal image is preserved under precomposition, postcomposition, addition, sign changes, tensoring on either side, shifts, brutal truncations, and tensor totalization of minimal complexes.
+
+\begin{lemma}[Boundary lifting for flat coefficients]\label{lem:boundary-lift}
+Let $R$ be a commutative ring, let $K$ be a cochain complex of $R$-modules, let $i \in \Z$, and let $f \colon M \to N$ be a homomorphism between flat $R$-modules such that
+\[
+  \id_{H^i(K)} \otimes_R f = 0 \colon H^i(K) \otimes_R M \longrightarrow H^i(K) \otimes_R N.
+\]
+Then for every $x \in K^i \otimes_R M$ with $(d_K^i \otimes_R \id_M)(x) = 0$, there exists $b \in K^{i-1} \otimes_R N$ such that
+\[
+  (d_K^{i-1} \otimes_R \id_N)(b) = (\id_{K^i} \otimes_R f)(x).
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the exact sequence $0 \to Z^i(K) \xrightarrow{\iota} K^i \xrightarrow{d_K^i} K^{i+1}$.
+Since $M$ is flat over $R$, tensoring on the right with $M$ yields an exact sequence
+\[
+  0 \longrightarrow Z^i(K) \otimes_R M \xrightarrow{\;\iota \otimes \id_M\;} K^i \otimes_R M \xrightarrow{\;d_K^i \otimes \id_M\;} K^{i+1} \otimes_R M.
+\]
+Because $(d_K^i \otimes \id_M)(x) = 0$, there exists $y \in Z^i(K) \otimes_R M$ such that $(\iota \otimes \id_M)(y) = x$.
+Set $u := (\id_{Z^i(K)} \otimes f)(y) \in Z^i(K) \otimes_R N$, and let $q \colon Z^i(K) \to H^i(K)$ be the canonical quotient map.
+By functoriality of tensor products and the hypothesis $\id_{H^i(K)} \otimes f = 0$,
+\[
+  (q \otimes \id_N)(u) = (\id_{H^i(K)} \otimes f)\bigl((q \otimes \id_M)(y)\bigr) = 0.
+\]
+Now consider the exact sequence $K^{i-1} \xrightarrow{\tilde d} Z^i(K) \xrightarrow{q} H^i(K) \to 0$, where $\iota \circ \tilde d = d_K^{i-1}$.
+Since $N$ is flat over $R$, tensoring on the right with $N$ remains exact, so $(q \otimes \id_N)(u) = 0$ implies the existence of $b \in K^{i-1} \otimes_R N$ with $(\tilde d \otimes \id_N)(b) = u$.
+Applying $\iota \otimes \id_N$ gives
+\[
+  (d_K^{i-1} \otimes \id_N)(b)
+  = (\iota \otimes \id_N)(u)
+  = (\id_{K^i} \otimes f)\bigl((\iota \otimes \id_M)(y)\bigr)
+  = (\id_{K^i} \otimes f)(x). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Single-step support drop]\label{prop:support-drop}
+Let $R$ be a commutative ring, let $K$ be a cochain complex of $R$-modules, and let $f \colon L \to L'$ be a chain map between degreewise flat cochain complexes of $R$-modules.
+Fix $n, k \in \Z$ and suppose that
+\[
+  \id_{H^k(K)} \otimes_R f^{n-k} = 0 \colon H^k(K) \otimes_R L^{n-k} \longrightarrow H^k(K) \otimes_R (L')^{n-k}.
+\]
+If $w \in H^n(K \otimes_R L)$ is supported in first degree $\le k$, then the induced class $(\id_K \otimes_R f)_*(w) \in H^n(K \otimes_R L')$ is supported in first degree $\le k - 1$.
+\end{proposition}
+
+\begin{proof}
+Choose a cycle $z \in Z^n(K \otimes_R L)$ representing $w$ with $\pi_{i, q}(z) = 0$ for all $i + q = n$ with $i > k$.
+Set $j := n - k$ and $x := \pi_{k, j}(z) \in K^k \otimes_R L^j$.
+In the tensor totalization $K \otimes_R L$, the $(i, q)$-component of the total differential $d_{K \otimes L}(u)$ for $i + q = n + 1$ is
+\begin{equation}\label{eq:proj-d}
+  \pi_{i, q}\bigl(d_{K \otimes L}(u)\bigr)
+  = (d_K^{i-1} \otimes \id_{L^q})\bigl(\pi_{i-1, q}(u)\bigr)
+    + (-1)^i (\id_{K^i} \otimes d_L^{q-1})\bigl(\pi_{i, q-1}(u)\bigr).
+\end{equation}
+Evaluating~\eqref{eq:proj-d} at $u = z$ and bidegree $(k + 1, j)$ uses $d_{K \otimes L}(z) = 0$ and $\pi_{k+1, j-1}(z) = 0$ (since $k + 1 > k$), leaving
+\[
+  (d_K^k \otimes \id_{L^j})(x) = 0.
+\]
+By Lemma~\ref{lem:boundary-lift} applied to $f^j \colon L^j \to (L')^j$, there exists $b \in K^{k-1} \otimes_R (L')^j$ such that
+\[
+  (d_K^{k-1} \otimes \id_{(L')^j})(b) = (\id_{K^k} \otimes f^j)(x).
+\]
+Set $v := \iota_{k-1, j}(b) \in (K \otimes_R L')^{n-1}$ and define the corrected cycle
+\[
+  z' := (\id_K \otimes f)^n(z) - d_{K \otimes L'}(v) \in Z^n(K \otimes_R L').
+\]
+Clearly $[z'] = (\id_K \otimes f)_*(w)$ in $H^n(K \otimes_R L')$.
+We verify that $\pi_{i, q}(z') = 0$ whenever $i + q = n$ and $i > k - 1$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item For $i = k$ (so $q = j$), since $v$ lives purely in bidegree $(k - 1, j)$, identity~\eqref{eq:proj-d} gives
+  \[
+    \pi_{k, j}\bigl(d_{K \otimes L'}(v)\bigr)
+    = (d_K^{k-1} \otimes \id_{(L')^j})(b)
+    = (\id_{K^k} \otimes f^j)(x)
+    = \pi_{k, j}\bigl((\id_K \otimes f)^n(z)\bigr),
+  \]
+  so $\pi_{k, j}(z') = 0$.
+  \item For $i > k$, we have $\pi_{i, q}((\id_K \otimes f)^n(z)) = (\id_{K^i} \otimes f^q)(\pi_{i, q}(z)) = 0$ by the support hypothesis on $z$, and $\pi_{i, q}(d_{K \otimes L'}(v)) = 0$ by~\eqref{eq:proj-d} because neither $i - 1$ nor $i$ equals $k - 1$.
+\end{itemize}
+Thus $z'$ is supported in first degree $\le k - 1$, proving the claim.
+\end{proof}
+
+\begin{theorem}[Ghost nilpotence on Koszul--tensor homology]\label{thm:ghost-nilpotence}
+Let $(R, \fm, k)$ be a commutative local ring and let $0 \le c \le e$ be integers.
+Let $K$ be a cochain complex of $R$-modules satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $K^i = 0$ for all $i > 0$ and all $i < -e$;
+  \item $H^i(K) = 0$ for all $i < -c$;
+  \item $\fm$ annihilates $H^i(K)$ for all $i \in \Z$.
+\end{enumerate}
+Let $L_0, L_1, \dots, L_{c+1}$ be degreewise flat cochain complexes of $R$-modules, and for each $0 \le j \le c$ let $f_j \colon L_j \to L_{j+1}$ be a chain map whose components $f_j^i$ all have maximal-ideal image.
+Then for every $n \in \Z$, the composite map
+\[
+  (\id_K \otimes_R f_c)_* \circ \cdots \circ (\id_K \otimes_R f_0)_*
+  \colon H^n(K \otimes_R L_0) \longrightarrow H^n(K \otimes_R L_{c+1})
+\]
+is zero.
+\end{theorem}
+
+\begin{proof}
+Fix $n \in \Z$ and any class $w \in H^n(K \otimes_R L_0)$, and write $w_j \in H^n(K \otimes_R L_j)$ for the image of $w$ after applying $(\id_K \otimes f_{j-1})_* \circ \cdots \circ (\id_K \otimes f_0)_*$ (with $w_0 = w$).
+Since $K^i = 0$ for all $i > 0$, every cycle representing $w_0$ is automatically supported in first degree $\le 0$.
+By induction on $j \in \{0, \dots, c + 1\}$, we claim that $w_j$ is supported in first degree $\le -j$.
+For the step from $j$ to $j + 1$ ($0 \le j \le c$), hypothesis~(iii) and the maximal-ideal image property of $f_j^{n+j}$ imply $\id_{H^{-j}(K)} \otimes_R f_j^{n+j} = 0$; hence Proposition~\ref{prop:support-drop} yields that $w_{j+1} = (\id_K \otimes f_j)_*(w_j)$ is supported in first degree $\le -j - 1$.
+
+In particular, $z^* := w_{c+1} \in H^n(K \otimes_R L_{c+1})$ is supported in first degree $\le -(c + 1)$.
+Now apply Proposition~\ref{prop:support-drop} inductively $e - c$ more times with $L = L' = L_{c+1}$ and $f = \id_{L_{c+1}}$: for each $r \in \{0, \dots, e - c - 1\}$, we have $-(c + 1 + r) < -c$, so $H^{-(c+1+r)}(K) = 0$ by~(ii) and thus $\id_{H^{-(c+1+r)}(K)} \otimes \id = 0$.
+Since $(\id_K \otimes \id_{L_{c+1}})_* = \id$, after $e - c$ steps the class $z^*$ is supported in first degree $\le -(c + 1) - (e - c) = -e - 1$.
+
+Let $z \in Z^n(K \otimes_R L_{c+1})$ be a cycle representing $z^*$ with $\pi_{i, n-i}(z) = 0$ for all $i > -e - 1$.
+Because $K^i = 0$ for all $i \notin \{-e, -e + 1, \dots, 0\}$ by~(i), the identity endomorphism of $(K \otimes_R L_{c+1})^n$ reconstructs as the finite sum $\sum_{i = -e}^0 \iota_{i, n-i} \circ \pi_{i, n-i}$.
+Every summand satisfies $i > -e - 1$, so $\pi_{i, n-i}(z) = 0$, whence $z = 0$ and $z^* = [z] = 0$.
+\end{proof}
+
+\section{Iterated Resolution Cuts and the Master Cut-Product Inequality}\label{sec:cuts}
+
+Let $(R, \fm, k)$ be a commutative Noetherian local ring and let $M$ be a finitely generated $R$-module.
+By Nakayama's lemma, every finitely generated $R$-module $X$ admits a minimal free cover $R^{\mu(X)} \twoheadrightarrow X$ whose kernel $\Omega^1 X$ is a finitely generated $R$-module contained in $\fm R^{\mu(X)}$.
+Iterating this construction defines the $n$-th syzygy $\Omega^n M$ (with $\Omega^0 M := M$) and a minimal free resolution $P$ of $M$, viewed as a finite connective cochain complex with $P^{-n} \cong R^{\mu(\Omega^n M)}$ ($n \in \N$), $P^i = 0$ for $i > 0$, and $d_P \otimes_R \id_k = 0$ (hence $P$ is a minimal complex in the sense of Definition~\ref{def:ghost}(1)).
+Since $P \otimes_R k$ has zero differentials, computing $\Tor_n^R(k, M)$ via $P$ yields $\Tor_n^R(k, M) \cong k \otimes_R P^{-n} \cong k^{\mu(\Omega^n M)}$, so
+\[
+  \beta_n^R(M) = \ell_R(\Tor_n^R(k, M)) = \mu(\Omega^n M) = \rank_R(P^{-n}) < \infty
+  \qquad (n \in \N).
+\]
+We write $\Omega^n P$ for the minimal free resolution of $\Omega^n M$ constructed by the same iteration, so that $(\Omega^n P)^{-j} \cong R^{\beta_{n+j}^R(M)}$ for all $j \in \N$.
+
+\subsection{Brutal Truncation and Shifted Syzygy Identification}\label{subsec:brutal}
+
+For any cut index $n \in \N$, we split the minimal free resolution $P$ termwise at cochain degree $-n$ into its \emph{brutal head} $P_{> -n}$ (supported in cochain degrees $\ge -n + 1$, equal to the zero complex when $n = 0$) and its \emph{brutal tail} $P_{\le -n}$ (supported in cochain degrees $\le -n$).
+This yields a degreewise-split short exact sequence of finite connective minimal free complexes
+\begin{equation}\label{eq:cut-ses}
+  0 \longrightarrow P_{> -n} \longrightarrow P \longrightarrow P_{\le -n} \longrightarrow 0.
+\end{equation}
+
+\begin{lemma}[Signed isomorphism between brutal tails and shifted syzygy resolutions]\label{lem:tail-iso}
+For every $n \in \N$, there is an isomorphism of cochain complexes
+\[
+  \tau_n \colon P_{\le -n} \xrightarrow{\;\cong\;} (\Omega^n P)[n].
+\]
+\end{lemma}
+
+\begin{proof}
+For $i > -n$, both $P_{\le -n}^i$ and $((\Omega^n P)[n])^i = (\Omega^n P)^{i+n}$ are zero.
+For $i \le -n$, write $i = -(n + j)$ with $j \in \N$; then $i + n = -j$, and by construction of iterated syzygies we have a canonical identification $P^{-n-j} \cong (\Omega^n P)^{-j}$ compatible with the differentials $d_P^{-n-j-1} \to d_{\Omega^n P}^{-j-1}$.
+Multiplying this identification in cochain degree $i \le -n$ by the sign $(-1)^{n i}$ defines $\tau_n^i \colon P_{\le -n}^i \xrightarrow{\cong} ((\Omega^n P)[n])^i$.
+Since $d_{(\Omega^n P)[n]}^i = (-1)^n d_{\Omega^n P}^{i+n}$ and $(-1)^{n(i+1)} = (-1)^n (-1)^{n i}$, the signs match on every differential square, so $\tau_n$ is an isomorphism of cochain complexes.
+\end{proof}
+
+\subsection{Nested Tail Products and Split Connecting Morphisms}\label{subsec:products}
+
+To apply iterated averages in reverse order without needing associators or interchanging infinite limits, we nest tensor products so that the last cut variable always sits in the outermost left factor.
+Let $R[0]$ denote the unit cochain complex (with $R$ in cochain degree $0$ and $0$ elsewhere).
+For a finite connective complex $A$ and a finite list of cut indices $\mathbf{n} = (n_0, \dots, n_{k-1}) \in \N^k$, define recursively:
+\begin{align*}
+  T(A; ()) &:= A, &
+  T(A; (n, \mathbf{m})) &:= T(P_{\le -n} \otimes_R A;\, \mathbf{m}), \\
+  \adv(A, n) &:= (P_{> -n} \otimes_R A)[1], &
+  M(A; \mathbf{m}) &:= T(P \otimes_R A;\, \mathbf{m}), \\
+  H(A; ()) &:= A, &
+  H(A; (n, \mathbf{m})) &:= H(\adv(A, n);\, \mathbf{m}).
+\end{align*}
+Notice that for an appended cut $\mathbf{n} \mathbin{\Vert} (m) = (n_0, \dots, n_{k-1}, m)$, recursion gives immediately
+\begin{equation}\label{eq:tail-append}
+  T(A;\, \mathbf{n} \mathbin{\Vert} (m)) = P_{\le -m} \otimes_R T(A;\, \mathbf{n}),
+  \qquad
+  M(A;\, \mathbf{m} \mathbin{\Vert} (m')) = P_{\le -m'} \otimes_R M(A;\, \mathbf{m}).
+\end{equation}
+Starting from an initial state $D_0 = (A, \mathbf{n})$ with $\mathbf{n} = (n_0, \dots, n_{k-1})$, define successive states $D_r = (A_r, (n_r, \dots, n_{k-1}))$ for $0 \le r \le k$ by $A_0 := A$ and $A_{r+1} := \adv(A_r, n_r)$ (so $A_k = H(A; \mathbf{n})$), and set
+\[
+  L_r := T(A_r;\, (n_r, \dots, n_{k-1})),
+  \qquad
+  M_r := M(A_r;\, (n_{r+1}, \dots, n_{k-1})) \quad (0 \le r < k).
+\]
+At step $r$ ($0 \le r < k$), tensoring the degreewise-split short exact sequence~\eqref{eq:cut-ses} for $n_r$ on the right with $A_r$ and then successively on the left with $P_{\le -n_{r+1}}, \dots, P_{\le -n_{k-1}}$ yields a degreewise-split short exact sequence of finite connective complexes
+\begin{equation}\label{eq:step-ses}
+  0 \longrightarrow T(P_{> -n_r} \otimes_R A_r;\, (n_{r+1}, \dots, n_{k-1}))
+  \longrightarrow M_r
+  \longrightarrow L_r
+  \longrightarrow 0.
+\end{equation}
+If $S \colon 0 \to X_1 \xrightarrow{u} X_2 \xrightarrow{v} X_3 \to 0$ is any degreewise-split short exact sequence of cochain complexes with degreewise splittings $s^i \colon X_3^i \to X_2^i$ and retractions $r^i \colon X_2^i \to X_1^i$ (satisfying $v^i s^i = \id$, $r^i u^i = \id$, $r^i s^i = 0$, $u^i r^i + s^i v^i = \id$), the standard \emph{split connecting chain map} $\gamma(S) \colon X_3 \to X_1[1]$ has degree-$i$ component
+\[
+  \gamma(S)^i := r^{i+1} \circ d_{X_2}^i \circ s^i \colon X_3^i \longrightarrow X_1^{i+1}.
+\]
+Composing $\gamma$ for~\eqref{eq:step-ses} with the canonical shift isomorphism
+\[
+  T(P_{> -n_r} \otimes_R A_r;\, (n_{r+1}, \dots, n_{k-1}))[1]
+  \;\cong\;
+  T((P_{> -n_r} \otimes_R A_r)[1];\, (n_{r+1}, \dots, n_{k-1}))
+  = L_{r+1}
+\]
+defines the step transition chain map $f_r \colon L_r \to L_{r+1}$.
+
+\begin{lemma}[Properties of split connecting morphisms]\label{lem:connectors}
+Let $S \colon 0 \to X_1 \to X_2 \to X_3 \to 0$ be a degreewise-split short exact sequence of cochain complexes over a commutative local ring $(R, \fm, k)$, with split connecting morphism $\gamma(S) \colon X_3 \to X_1[1]$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $X_2$ is a minimal complex, then every component $\gamma(S)^i$ has maximal-ideal image.
+  \item For any cochain complex $K$, composing $\id_K \otimes_R \gamma(S)$ with the canonical shift isomorphism $K \otimes_R (X_1[1]) \xrightarrow{\cong} (K \otimes_R X_1)[1]$ yields the split connecting morphism $\gamma(K \otimes_R S)$ of the tensored degreewise-split sequence $K \otimes_R S$.
+  \item For every $i \in \Z$, composing $H^i(\gamma(S)) \colon H^i(X_3) \to H^i(X_1[1])$ with the canonical shift isomorphism $H^i(X_1[1]) \xrightarrow{\cong} H^{i+1}(X_1)$ equals the connecting homomorphism $\delta^i \colon H^i(X_3) \to H^{i+1}(X_1)$ in the long exact cohomology sequence of $S$.
+\end{enumerate}
+In particular, when $A$ is degreewise free and minimal (e.g., $A = R[0]$), every $L_r$ ($0 \le r \le k$) is degreewise free and every step map $f_r \colon L_r \to L_{r+1}$ ($0 \le r < k$) has maximal-ideal image in every degree.
+\end{lemma}
+
+\begin{proof}
+For~(1), $\gamma(S)^i = r^{i+1} \circ d_{X_2}^i \circ s^i$ factors through $d_{X_2}^i$, which has maximal-ideal image since $X_2$ is minimal.
+For~(2), evaluate both sides on the $(p, q)$-summand $K^p \otimes_R X_3^q$ of $(K \otimes_R X_3)^{p+q}$.
+Under the canonical shift isomorphism $K \otimes_R (X_1[1]) \to (K \otimes_R X_1)[1]$, the $(p, q)$-summand acquires the Koszul sign $(-1)^p$.
+In $\gamma(K \otimes_R S)$, the total differential of $K \otimes_R X_2$ splits into $d_K^p \otimes \id$ (followed by $\id \otimes r^q$, which annihilates $\id \otimes s^q$ because $r^q s^q = 0$) plus $(-1)^p (\id_{K^p} \otimes d_{X_2}^q)$, yielding $(-1)^p (\id_{K^p} \otimes (r^{q+1} d_{X_2}^q s^q))$, which matches the left-hand side on every summand.
+For~(3), given any cycle $x \in Z^i(X_3)$, lifting $x$ along $v^i$ to $b := s^i(x) \in X_2^i$ and noting $u^{i+1}(r^{i+1}(d_{X_2}^i(b))) = d_{X_2}^i(b) - s^{i+1}(v^{i+1}(d_{X_2}^i(b))) = d_{X_2}^i(b)$ (since $v^{i+1} d_{X_2}^i s^i(x) = d_{X_3}^i(x) = 0$) shows that $\gamma(S)^i(x) = r^{i+1}(d_{X_2}^i(b))$ is an exact representative of the snake-lemma connecting class $\delta^i([x])$.
+Finally, if $A$ is degreewise free and minimal, induction using the fact that $P$, $P_{\le -n}$, and $P_{> -n}$ are degreewise free and minimal shows that every $A_r$, $L_r$, and $M_r$ is degreewise free and minimal; applying~(1) to~\eqref{eq:step-ses} gives the maximal-ideal image property of $f_r$.
+\end{proof}
+
+\subsection{Kernel-Length Bounds and the Master Cut-Product Inequality}\label{subsec:master}
+
+Fix any finite generating tuple $(x_1, \dots, x_e)$ of $\fm$ with Koszul complex $K = K(x_1, \dots, x_e)$ (as in Lemma~\ref{lem:koszul-basic}, whose properties~(1)--(3) hold for every finite generating tuple of $\fm$), and define the associated base Koszul homology length functional on finite connective complexes $W$ by
+\[
+  F_0(i, W) := \ell_R\bigl(H^{-i}(K \otimes_R W)\bigr) \in \R_{\ge 0} \qquad (i \in \Z),
+\]
+which is finite by Lemma~\ref{lem:koszul-basic}(3) and vanishes for $i < 0$ (since $K \otimes_R W$ is concentrated in cochain degrees $\le 0$).
+For any $R$-linear map $\phi \colon U \to V$ whose domain $U$ has finite length, write $\kappa(\phi) := \ell_R(\ker \phi) \in \N$.
+
+\begin{lemma}[Kernel-length subadditivity and step defect bound]\label{lem:kernel-length}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $\phi \colon U \to V$ and $\psi \colon V \to W$ are homomorphisms of $R$-modules with $\ell_R(U) < \infty$ and $\ell_R(V) < \infty$, then
+  \[
+    \kappa(\psi \circ \phi) \le \kappa(\phi) + \kappa(\psi).
+  \]
+  \item For every finite connective complex $A$, every $n \in \N$, every list $\mathbf{m}$, and every $i \in \Z$, let $f \colon T(A; (n, \mathbf{m})) \to T(\adv(A, n); \mathbf{m})$ be the split connecting morphism of~\eqref{eq:step-ses}.
+  Then
+  \[
+    \kappa\bigl(H^{-i}(\id_K \otimes_R f)\bigr)
+    \le \min\Bigl(F_0\bigl(i, T(A; (n, \mathbf{m}))\bigr),\, F_0\bigl(i, M(A; \mathbf{m})\bigr)\Bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), the sequence $0 \to \ker \phi \hookrightarrow \ker(\psi \circ \phi) \xrightarrow{\phi} \ker \psi$ is exact, so subadditivity of length on three-term exact sequences yields $\ell_R(\ker(\psi \circ \phi)) \le \ell_R(\ker \phi) + \ell_R(\ker \psi)$.
+For~(2), set $\phi := H^{-i}(\id_K \otimes_R f)$.
+First, $\ker \phi$ is a submodule of $H^{-i}(K \otimes_R T(A; (n, \mathbf{m})))$, so $\kappa(\phi) \le F_0(i, T(A; (n, \mathbf{m})))$.
+Second, by Lemma~\ref{lem:connectors}(2)--(3), up to isomorphisms on source and target, $\phi$ identifies with the connecting homomorphism $\delta^{-i}$ in the long exact cohomology sequence of the degreewise-split short exact sequence $K \otimes_R \eqref{eq:step-ses}$:
+\[
+  H^{-i}\bigl(K \otimes_R M(A; \mathbf{m})\bigr)
+  \xrightarrow{\;g\;}
+  H^{-i}\bigl(K \otimes_R T(A; (n, \mathbf{m}))\bigr)
+  \xrightarrow{\;\phi\;}
+  H^{-i}\bigl(K \otimes_R T(\adv(A, n); \mathbf{m})\bigr).
+\]
+By exactness, $\ker \phi = \im g$ is a quotient of $H^{-i}(K \otimes_R M(A; \mathbf{m}))$, so $\kappa(\phi) = \ell_R(\im g) \le F_0(i, M(A; \mathbf{m}))$.
+\end{proof}
+
+\begin{lemma}[Top-degree homology lower bound]\label{lem:top-term}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item Let $T$ be a minimal cochain complex over $(R, \fm, k)$ and $i \in \Z$.
+  If $T^i$ is finitely generated free and $T^{i+1} = 0$, then $\rank_R(T^i) \le \ell_R(H^i(T))$.
+  \item For every list $\mathbf{n} = (n_0, \dots, n_{k-1}) \in \N^k$ with sum $S := \sum_{j=0}^{k-1} n_j$,
+  \[
+    \prod_{j=0}^{k-1} \beta_{n_j}^R(M) \le F_0\bigl(S,\, T(R[0];\, \mathbf{n})\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), since $T^{i+1} = 0$, we have $Z^i(T) = T^i$.
+Since $T$ is minimal, $\im(d_T^{i-1}) \subseteq \fm T^i$, so the quotient map $T^i \twoheadrightarrow T^i / \fm T^i$ descends to a surjection $H^i(T) = T^i / \im(d_T^{i-1}) \twoheadrightarrow T^i / \fm T^i \cong k \otimes_R T^i$.
+Because $T^i$ is finitely generated free, $\ell_R(k \otimes_R T^i) = \dim_k(k \otimes_R T^i) = \rank_R(T^i)$, giving $\rank_R(T^i) \le \ell_R(H^i(T))$.
+
+For~(2), set $A := T(R[0]; \mathbf{n})$ and $T := K \otimes_R A$.
+Since each tail $P_{\le -n_j}$ is supported in cochain degrees $\le -n_j$ with top term $P^{-n_j} \cong R^{\beta_{n_j}^R(M)}$ and $K$ is supported in degrees $\le 0$ with $K^0 \cong R$, induction on $k$ shows that $T^q = 0$ for all $q > -S$ and
+\[
+  T^{-S} \cong K^0 \otimes_R P^{-n_{k-1}} \otimes_R \cdots \otimes_R P^{-n_0} \otimes_R R
+\]
+is finitely generated free of rank $\prod_{j=0}^{k-1} \beta_{n_j}^R(M)$.
+Furthermore, $T$ is a minimal complex because $K$, each $P_{\le -n_j}$, and $R[0]$ are minimal.
+Applying~(1) at degree $i = -S$ yields $\prod_{j=0}^{k-1} \beta_{n_j}^R(M) \le \ell_R(H^{-S}(T)) = F_0(S, A)$.
+\end{proof}
+
+For any real-valued functional $F \colon \Z \times \{\text{finite connective complexes}\} \to \R$, any $i \in \Z$, any finite connective complex $A$, and any list $\mathbf{n} = (n_0, \dots, n_{k-1}) \in \N^k$, define the \emph{single-step cut defect} and \emph{total error functional} recursively by
+\begin{align*}
+  \Delta_F(i;\, A;\, ()) &:= 0, &
+  \Delta_F(i;\, A;\, (n, \mathbf{m})) &:= \min\Bigl(F\bigl(i, T(A; (n, \mathbf{m}))\bigr),\, F\bigl(i, M(A; \mathbf{m})\bigr)\Bigr), \\
+  \cE_F(i;\, A;\, ()) &:= 0, &
+  \cE_F(i;\, A;\, (n, \mathbf{m})) &:= \Delta_F(i;\, A;\, (n, \mathbf{m})) + \cE_F\bigl(i;\, \adv(A, n);\, \mathbf{m}\bigr).
+\end{align*}
+Equivalently, $\cE_F(i; A; \mathbf{n}) = \sum_{r=0}^{k-1} \min(F(i, L_r), F(i, M_r))$.
+
+\begin{theorem}[Master cut-product inequality]\label{thm:cut-product}
+Let $(R, \fm, k)$ be a commutative Noetherian local ring, let $K = K(x_1, \dots, x_e)$ be the Koszul complex on any finite generating tuple of $\fm$ of cardinality $e$ with associated functional $F_0$, and let $0 \le c \le e$ be an integer such that $H^j(K) = 0$ for all $j < -c$.
+Then for every tuple $\mathbf{n} = (n_0, \dots, n_c) \in \N^{c+1}$ of length $c + 1$ with sum $S := \sum_{j=0}^c n_j$,
+\[
+  \prod_{j=0}^c \beta_{n_j}^R(M)
+  \le \cE_{F_0}\bigl(S;\, R[0];\, \mathbf{n}\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Set $A_0 = R[0]$ and form the sequence of complexes $L_0, L_1, \dots, L_{c+1}$ and step transition maps $f_r \colon L_r \to L_{r+1}$ ($0 \le r \le c$) attached to $(R[0], \mathbf{n})$.
+By Lemma~\ref{lem:koszul-basic} (whose properties~(1)--(3) hold for any finite generating tuple of $\fm$) and the assumed vanishing $H^j(K) = 0$ for $j < -c$, the complex $K$ satisfies hypotheses~(i)--(iii) of Theorem~\ref{thm:ghost-nilpotence}.
+By Lemma~\ref{lem:connectors}, every $L_r$ is degreewise free (hence flat) and every $f_r$ has maximal-ideal image in every degree.
+Therefore Theorem~\ref{thm:ghost-nilpotence} implies that the composite map
+\[
+  \Phi := H^{-S}(\id_K \otimes_R f_c) \circ \cdots \circ H^{-S}(\id_K \otimes_R f_0)
+  \colon H^{-S}(K \otimes_R L_0) \longrightarrow H^{-S}(K \otimes_R L_{c+1})
+\]
+is zero.
+Since $\Phi = 0$, we have $\kappa(\Phi) = \ell_R(H^{-S}(K \otimes_R L_0)) = F_0(S, L_0)$.
+Applying Lemma~\ref{lem:kernel-length}(1) inductively along the $c + 1$ factors of $\Phi$ and bounding each individual kernel length by Lemma~\ref{lem:kernel-length}(2) yields
+\[
+  F_0(S, L_0)
+  = \kappa(\Phi)
+  \le \sum_{r=0}^c \kappa\bigl(H^{-S}(\id_K \otimes_R f_r)\bigr)
+  \le \sum_{r=0}^c \min\bigl(F_0(S, L_r),\, F_0(S, M_r)\bigr)
+  = \cE_{F_0}\bigl(S;\, R[0];\, \mathbf{n}\bigr).
+\]
+Combining this with Lemma~\ref{lem:top-term}(2) completes the proof.
+\end{proof}
+
+\section{Shift-Envelope Ultrafilter Means and Iterated Length Theories}\label{sec:means}
+
+To extract a contradiction from Theorem~\ref{thm:cut-product} when $c \ge 1$ and $\beta_n^R(M)$ outgrows $(n+1)^{c-1}$, we average away the $c + 1$ cut variables one by one using a shift-invariant positive linear mean adapted to the Betti sequence.
+To keep the paper self-contained, we present the complete construction of this mean at exponential rate $r = 1$ (following the shift-envelope ultrafilter method referenced in Section~\ref{sec:verification}) together with the polynomial growth bounds for iterated length theories.
+
+\subsection{Shift-Envelope Ultrafilter Means}\label{subsec:ultrafilter}
+
+A sequence $v \colon \N \to \R_{\ge 0}$ has \emph{subexponential upper growth} if for every $\gamma > 1$ there exists $C \ge 0$ such that $v(n) \le C \gamma^n$ for all $n \in \N$.
+For a positive sequence $B \colon \N \to \R_{>0}$, we say that a real sequence $f \colon \N \to \R$ is \emph{$B$-controlled} if there exists $C \ge 0$ such that $|f(n)| \le C B(n)$ for all $n \in \N$.
+
+\begin{definition}[Forward-shift envelope]\label{def:envelope}
+Let $b \colon \N \to \R_{>0}$ be a positive sequence with subexponential upper growth.
+Its \emph{forward-shift envelope} is the sequence $B \colon \N \to \R_{>0}$ defined by
+\[
+  B(n) := \sum_{k=0}^\infty 2^{-k} b(n + k) \qquad (n \in \N).
+\]
+\end{definition}
+
+Choosing $\gamma = 3/2$ in the subexponential bound shows that $B(n)$ converges absolutely for every $n \in \N$.
+Moreover, $B$ inherits four elementary properties directly from its series definition:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $b(n) \le B(n)$ for all $n \in \N$ (retaining the $k = 0$ term);
+  \item $B$ has subexponential upper growth (for any $\gamma > 1$, setting $\delta := \min(\gamma, 3/2)$ gives $B(n) \le C \delta^n \sum_{k=0}^\infty (\delta/2)^k \le C' \gamma^n$);
+  \item $B(n) = b(n) + \frac{1}{2} B(n + 1)$ for all $n \in \N$, whence $B(n + 1) \le 2 B(n)$; in particular, if $f$ is $B$-controlled, then its forward translate $n \mapsto f(n + 1)$ is also $B$-controlled;
+  \item if $\sup_{n \in \N} b(n) / (n + 1)^q = \infty$ for some $q \in \N$, then $\sup_{n \in \N} B(n) / (n + 1)^q = \infty$ by~(a).
+\end{enumerate}
+Property~(c) removes any need for a priori bounds on consecutive ratios $b(n+1)/b(n)$ and immediately normalizes any shift-invariant mean of $B$ onto $b$.
+
+\begin{proposition}[Polynomial-killing normalized shift-invariant mean]\label{prop:mean}
+Let $b \colon \N \to \R_{>0}$ be a positive sequence with subexponential upper growth, let $B$ be its forward-shift envelope, and let $q \in \N$.
+Suppose that for every $C > 0$ there exists $N \in \N$ with $b(N) > C (N + 1)^q$.
+Then there exists a functional $\Lambda$ on the vector space of $B$-controlled sequences $f \colon \N \to \R$ such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\Lambda$ is linear and monotone: $\Lambda(f + g) = \Lambda(f) + \Lambda(g)$, $\Lambda(a f) = a \Lambda(f)$, and $f \le g \implies \Lambda(f) \le \Lambda(g)$;
+  \item $\Lambda(b) = 1$ and $\Lambda(f(\cdot + k)) = \Lambda(f)$ for every $B$-controlled $f$ and every $k \in \N$;
+  \item $\Lambda(f) = 0$ for every $B$-controlled $f$ satisfying $|f(n)| \le C (n + 1)^q$ for some $C \ge 0$ and all $n \in \N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any $t \in (0, 1)$ and $N \in \N$, define the two-sided geometric window $w_{t, N}(n) := t^{|n - N|}$, the normalizing mass $M(t, N) := \sum_{n=0}^\infty B(n) w_{t, N}(n)$, and the weights $\alpha_{t, N}(n) := w_{t, N}(n) / M(t, N)$.
+Since $B$ has subexponential upper growth (using $\gamma = (1 + t^{-1})/2$ so that $\gamma t < 1$) and $w_{t, N}(n) \le t^n / t^N$, the series $M(t, N)$ converges and satisfies $M(t, N) \ge B(N) > 0$, with $\sum_{n=0}^\infty \alpha_{t, N}(n) B(n) = 1$.
+
+We record two estimates on $\alpha_{t, N}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \emph{One-step variation:} For every $n \in \N$, if $n < N$ then $w_{t, N}(n) = t w_{t, N}(n + 1)$, while if $n \ge N$ then $w_{t, N}(n) = t^{-1} w_{t, N}(n + 1)$.
+  Since $0 < 1 - t \le t^{-1} - 1$, in both cases
+  \begin{equation}\label{eq:step-var}
+    \bigl|\alpha_{t, N}(n) - \alpha_{t, N}(n + 1)\bigr| \le (t^{-1} - 1)\,\alpha_{t, N}(n + 1).
+  \end{equation}
+  \item \emph{Polynomial moment:} Let $P_q(t) := \sum_{m=0}^\infty (m + 1)^q t^m < \infty$ (so $P_q(t) \ge 1$).
+  For all $n, N \in \N$, the triangle inequality $n \le N + |n - N|$ yields $n + 1 \le (N + 1)(|n - N| + 1)$, hence
+  \[
+    \sum_{n=0}^\infty (n + 1)^q t^{|n - N|}
+    \le (N + 1)^q \sum_{n=0}^\infty (|n - N| + 1)^q t^{|n - N|}
+    \le 2 (N + 1)^q P_q(t),
+  \]
+  because each distance $m = |n - N|$ occurs at most twice (once for $n < N$ and once for $n \ge N$).
+  Dividing by $M(t, N)$ gives
+  \begin{equation}\label{eq:poly-mom}
+    \sum_{n=0}^\infty \alpha_{t, N}(n) (n + 1)^q
+    \le \frac{2 (N + 1)^q P_q(t)}{M(t, N)}.
+  \end{equation}
+\end{itemize}
+
+For each stage $j \in \N$, set $t_j := 1 - \frac{1}{j + 2} \in (0, 1)$ and $\varepsilon_j := \frac{1}{j + 1} > 0$, so $t_j \to 1^-$ and $\varepsilon_j \to 0^+$ as $j \to \infty$.
+By property~(d) of $B$, choose $N_j \in \N$ such that
+\[
+  B(N_j) > \frac{2 P_q(t_j) + B(0) + 1}{\varepsilon_j}\,(N_j + 1)^q.
+\]
+Writing $\alpha_j(n) := \alpha_{t_j, N_j}(n)$ and noting $M(t_j, N_j) \ge B(N_j)$ and $(N_j + 1)^q \ge 1$, we obtain simultaneously
+\begin{equation}\label{eq:stage-bounds}
+  \alpha_j(0) B(0)
+  = \frac{B(0) t_j^{N_j}}{M(t_j, N_j)}
+  \le \frac{B(0)}{B(N_j)}
+  \le \varepsilon_j
+  \quad\text{and}\quad
+  \sum_{n=0}^\infty \alpha_j(n) (n + 1)^q
+  \le \frac{2 (N_j + 1)^q P_q(t_j)}{B(N_j)}
+  \le \varepsilon_j.
+\end{equation}
+
+For any $B$-controlled sequence $f$ with $|f(n)| \le C B(n)$, the weighted average $A_j(f) := \sum_{n=0}^\infty \alpha_j(n) f(n)$ converges absolutely and lies in the compact interval $[-C, C]$ for every $j \in \N$.
+Fix a non-principal ultrafilter $\cU$ on $\N$ (refining the cofinite filter) and define $\mu(f) := \lim_{j \to \cU} A_j(f) \in [-C, C]$.
+Clearly $\mu$ is linear, monotone, and satisfies $\mu(B) = 1$.
+For shift invariance, re-indexing gives
+\[
+  A_j(f) - A_j(f(\cdot + 1))
+  = \alpha_j(0) f(0) + \sum_{n=0}^\infty \bigl(\alpha_j(n + 1) - \alpha_j(n)\bigr) f(n + 1).
+\]
+Using $|f(n)| \le C B(n)$ for all $n \in \N$,~\eqref{eq:step-var}, and $\sum_{n=0}^\infty \alpha_j(n + 1) B(n + 1) \le \sum_{m=0}^\infty \alpha_j(m) B(m) = 1$,
+\[
+  \bigl|A_j(f) - A_j(f(\cdot + 1))\bigr|
+  \le C \alpha_j(0) B(0) + (t_j^{-1} - 1) C \sum_{n=0}^\infty \alpha_j(n + 1) B(n + 1)
+  \le C \varepsilon_j + C (t_j^{-1} - 1) \longrightarrow 0
+\]
+as $j \to \infty$, so $\mu(f(\cdot + 1)) = \mu(f)$.
+Applying $\mu$ to the identity $B = b + \frac{1}{2} B(\cdot + 1)$ gives $1 = \mu(B) = \mu(b) + \frac{1}{2} \mu(B) = \mu(b) + \frac{1}{2}$, hence $\mu(b) = \frac{1}{2}$.
+
+Finally, set $\Lambda(f) := 2 \mu(f)$.
+Then $\Lambda$ is linear and monotone, $\Lambda(b) = 1$, and induction on $k$ gives $\Lambda(f(\cdot + k)) = \Lambda(f)$ for all $B$-controlled $f$.
+If $|f(n)| \le C (n + 1)^q$ for all $n$, then $|A_j(f)| \le C \sum_{n=0}^\infty \alpha_j(n) (n + 1)^q \le C \varepsilon_j \to 0$ by~\eqref{eq:stage-bounds}, so $\mu(f) = 0$ and $\Lambda(f) = 0$.
+\end{proof}
+
+\subsection{Iterated Length Theories and Polynomial Growth}\label{subsec:length-theory}
+
+Let $(R, \fm, k)$ be a commutative Noetherian local ring.
+A \emph{length theory} $F$ on $R$ is a real-valued function $(i, W) \mapsto F(i, W) \in \R_{\ge 0}$ defined for $i \in \Z$ and finite connective cochain complexes $W$ over $R$, satisfying:
+\begin{enumerate}[label=(L\arabic*),leftmargin=2.8em,itemsep=2pt,topsep=3pt]
+  \item $F(i, W) = 0$ for $i < 0$, and $F(i, W) = 0$ whenever $W$ is acyclic;
+  \item $F(i, W) = F(i, W')$ if $W \cong W'$, or if there is a chain map $W \to W'$ that is an isomorphism in cochain degrees $\ge -i - 1$;
+  \item $F(i, W[a]) = F(i - a, W)$ for all $a \in \N$, and $F(i, \bigoplus_{r \in I} W_r) = \sum_{r \in I} F(i, W_r)$ for finite index sets $I$;
+  \item for every degreewise-split short exact sequence $0 \to U \to V \to W \to 0$ of finite connective complexes,
+  \begin{align*}
+    F(i, V) &\le F(i, U) + F(i, W), \\
+    F(i, U) &\le F(i + 1, W) + F(i, V), \\
+    F(i, W) &\le F(i, V) + F(i - 1, U),
+  \end{align*}
+  with equality $F(i, V) = F(i, U) + F(i, W)$ when the sequence is split as a short exact sequence of complexes.
+\end{enumerate}
+
+The base Koszul homology length functional $F_0(i, W) = \ell_R(H^{-i}(K \otimes_R W))$ is a length theory: (L1)--(L3) follow directly from exactness and finiteness of Koszul homology, and (L4) follows from the long exact cohomology sequence of $0 \to K \otimes_R U \to K \otimes_R V \to K \otimes_R W \to 0$.
+Moreover, two standard consequences hold for every length theory $F$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \emph{Quasi-isomorphism invariance:} Applying (L4) and (L1) to the degreewise-split mapping cone sequence $0 \to W' \to \operatorname{cone}(g) \to W[1] \to 0$ of any quasi-isomorphism $g \colon W \to W'$ yields $F(i, W) = F(i, W')$.
+  \item \emph{Finite free filtration bound:} If $Q$ is a finite connective cochain complex with $Q^{-j} \cong R^{r_j}$ for all $j \in \N$, then filtering the brutal truncation $Q_{\ge -m}$ term by term via (L3) and (L4) inside any fixed tensor context $W \otimes_R (- \otimes_R A)$ gives
+  \begin{equation}\label{eq:nested-cut}
+    F\bigl(i,\, W \otimes_R (Q_{\ge -m} \otimes_R A)\bigr)
+    \le \sum_{j=0}^m r_j \, F\bigl(i - j,\, W \otimes_R A\bigr)
+    \qquad (i \in \Z,\; m \in \N).
+  \end{equation}
+  In particular, for any $i \in \N$, the canonical inclusion $Q_{\ge -(i+1)} \to Q$ is an isomorphism in cochain degrees $\ge -i - 1$; because $A$ is connective, $Q_{\ge -(i+1)} \otimes_R A \to Q \otimes_R A$ is likewise an isomorphism in cochain degrees $\ge -i - 1$.
+  Applying (L2) and~\eqref{eq:nested-cut} with $W = R[0]$ and $m = i + 1$, and dropping the $j = i + 1$ summand via $F(-1, A) = 0$ from (L1), gives
+  \begin{equation}\label{eq:tensor-bound}
+    F(i, Q \otimes_R A) \le \sum_{j=0}^i r_j \, F(i - j, A) \qquad (i \in \N).
+  \end{equation}
+\end{itemize}
+
+Now suppose $\beta_n := \beta_n^R(M) > 0$ for all $n \in \N$, $(\beta_n)$ has subexponential upper growth, $B$ is its forward-shift envelope, and $\Lambda$ is a shift-invariant positive linear mean on $B$-controlled sequences with $\Lambda(\beta) = 1$ constructed via Proposition~\ref{prop:mean}.
+For any length theory $F$, any $i \in \Z$, and any finite connective complex $W$, consider the syzygy averaging profile
+\[
+  \rho_{F, i, W}(n) := F\bigl(i,\, \Omega^n P \otimes_R W\bigr) \qquad (n \in \N).
+\]
+For $i < 0$, $\rho_{F, i, W} \equiv 0$.
+For $i \in \N$, applying~\eqref{eq:tensor-bound} to $Q = \Omega^n P$ (whose ranks are $r_j = \beta_{n+j}$) gives
+\begin{equation}\label{eq:profile-conv}
+  0 \le \rho_{F, i, W}(n) \le \sum_{j=0}^i F(i - j, W)\, \beta_{n + j}.
+\end{equation}
+Since each shifted sequence $n \mapsto \beta_{n+j}$ is $B$-controlled (property~(c) of $B$), $\rho_{F, i, W}$ is $B$-controlled.
+We therefore define the \emph{averaged length theory} $\overline{F}$ by
+\[
+  \overline{F}(i, W) := \Lambda\bigl(\rho_{F, i, W}\bigr)
+  = \Lambda_n\Bigl(F\bigl(i,\, \Omega^n P \otimes_R W\bigr)\Bigr).
+\]
+Because $\Lambda$ is linear and monotone on $B$-controlled sequences and every $\Omega^n P$ is bounded above and degreewise free---hence preserves degreewise-split short exact sequences and acyclicity under $\Omega^n P \otimes_R -$ (since $\Omega^n P$ is K-flat, or directly by truncating below a fixed degree and filtering by shifted free modules)---the functional $\overline{F}$ again satisfies (L1)--(L4).
+Moreover, applying $\Lambda$ to~\eqref{eq:profile-conv} and using shift invariance $\Lambda(\beta(\cdot + j)) = \Lambda(\beta) = 1$ immediately yields the fundamental one-step averaging bound
+\begin{equation}\label{eq:avg-upper}
+  \overline{F}(i, W) \le \sum_{j=0}^i F(i - j, W) \qquad (i \in \N).
+\end{equation}
+
+Define the \emph{iterated mean length theories} $F_s$ ($s \in \N$) by $F_0$ as above and $F_{s+1} := \overline{F_s}$.
+
+\begin{proposition}[Polynomial growth of iterated mean theories]\label{prop:moment-bounds}
+In the setting above, let $e = \edim(R)$ be the number of generators of $K$, and write $\max(0, s - 1)$ as $s \mathbin{\dot{-}} 1$ (truncated subtraction in $\N$).
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every $s \in \N$, there exists $C \ge 0$ such that
+  \[
+    F_s(i, P) \le C (i + 1)^{s \mathbin{\dot{-}} 1} \qquad \text{for all } i \in \N.
+  \]
+  \item For every $s \in \N$ and every finite list $\mathbf{n} \in \N^k$, there exists $C \ge 0$ such that
+  \[
+    F_s\bigl(i,\, P \otimes_R H(R[0]; \mathbf{n})\bigr) \le C (i + 1)^{s \mathbin{\dot{-}} 1}
+    \qquad \text{for all } i \in \N.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), first observe that the augmentation $P \to M[0]$ is a quasi-isomorphism, so by quasi-isomorphism invariance of $F_0$ we have $F_0(i, P) = F_0(i, M[0]) = \ell_R(H^{-i}(K \otimes_R M[0]))$.
+Since $K^{-i} = 0$ for all $i > e$, it follows that $F_0(i, P) = 0$ for all $i > e$.
+Set $C_0 := \sum_{j=0}^e F_0(j, P) \ge 0$.
+Then $F_0(i, P) \le C_0$ for all $i \in \N$, settling $s = 0$.
+For $s = 1$,~\eqref{eq:avg-upper} gives for every $i \in \N$:
+\[
+  F_1(i, P)
+  \le \sum_{j=0}^i F_0(i - j, P)
+  = \sum_{m=0}^i F_0(m, P)
+  \le \sum_{m=0}^e F_0(m, P)
+  = C_0
+  = C_0 (i + 1)^0,
+\]
+because every term with $m > e$ vanishes.
+Now induct on $s \ge 1$: if $F_s(m, P) \le D (m + 1)^{s - 1}$ for all $m \in \N$, then for every $i \in \N$ and $0 \le j \le i$ we have $F_s(i - j, P) \le D (i + 1)^{s - 1}$, so~\eqref{eq:avg-upper} gives
+\[
+  F_{s+1}(i, P)
+  \le \sum_{j=0}^i F_s(i - j, P)
+  \le \sum_{j=0}^i D (i + 1)^{s - 1}
+  = D (i + 1)^s.
+\]
+
+For~(2), we show that for any length theory $F$, any $d \in \N$, and any finite connective complexes $W, A$, if $F(i, W \otimes_R A) \le C (i + 1)^d$ for all $i \in \N$, then $F(i, W \otimes_R \adv(A, n)) \le C' (i + 1)^d$ for all $i \in \N$ and some $C' \ge 0$.
+Indeed, $\adv(A, n) = (P_{> -n} \otimes_R A)[1]$, so by (L3) the shift $[1]$ replaces $i$ by $i - 1$ (preserving the bound $(i+1)^d$ since $F(j, -) = 0$ for $j < 0$).
+If $n = 0$, then $P_{> 0} = 0$, so $W \otimes_R (P_{> 0} \otimes_R A) = 0$ is acyclic and $F$ vanishes identically by (L1).
+If $n \ge 1$, then $P_{> -n} = P_{\ge -(n-1)}$, so~\eqref{eq:nested-cut} yields
+\[
+  F\bigl(i,\, W \otimes_R (P_{> -n} \otimes_R A)\bigr)
+  \le \sum_{j=0}^{n-1} \beta_j^R(M)\, F(i - j, W \otimes_R A)
+  \le \left(\sum_{j=0}^{n-1} \beta_j^R(M)\right) C (i + 1)^d.
+\]
+Starting from $F_s(i, P \otimes_R R[0]) = F_s(i, P) \le C (i + 1)^{s \mathbin{\dot{-}} 1}$ (proved in~(1)) and applying this preservation step inductively along the entries of $\mathbf{n}$ yields~(2).
+\end{proof}
+
+\section{Reverse-Order Averaging and Proof of the Main Theorem}\label{sec:proof}
+
+We now connect the master cut-product inequality (Theorem~\ref{thm:cut-product}) with the polynomial-killing mean $\Lambda$ (Proposition~\ref{prop:mean}) and the polynomial growth bounds of Proposition~\ref{prop:moment-bounds}.
+
+\begin{lemma}[Appended-variable averaging inequality]\label{lem:avg-append}
+In the setting of Section~\ref{sec:means}, let $F$ be a length theory, $W$ a finite connective complex, $i \in \Z$, and $\mathbf{n} \in \N^k$ a finite list.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every finite connective complex $U$ and $n \in \N$,
+  \[
+    F\bigl(i + n,\, P_{\le -n} \otimes_R U\bigr) = \rho_{F, i, U}(n),
+  \]
+  and the function $n \mapsto \Delta_F(i + n; U; (n))$ is $B$-controlled.
+  \item The function $n \mapsto \cE_F(i + n; W; \mathbf{n} \mathbin{\Vert} (n))$ is $B$-controlled, and
+  \[
+    \Lambda_n\Bigl(\cE_F\bigl(i + n;\, W;\, \mathbf{n} \mathbin{\Vert} (n)\bigr)\Bigr)
+    \le \cE_{\overline{F}}(i;\, W;\, \mathbf{n})
+        + \Lambda_n\Bigl(\Delta_F\bigl(i + n;\, H(W; \mathbf{n});\, (n)\bigr)\Bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), Lemma~\ref{lem:tail-iso} gives $P_{\le -n} \otimes_R U \cong (\Omega^n P)[n] \otimes_R U \cong (\Omega^n P \otimes_R U)[n]$.
+By (L2) and (L3),
+\[
+  F\bigl(i + n,\, P_{\le -n} \otimes_R U\bigr)
+  = F\bigl(i + n,\, (\Omega^n P \otimes_R U)[n]\bigr)
+  = F\bigl(i,\, \Omega^n P \otimes_R U\bigr)
+  = \rho_{F, i, U}(n).
+\]
+Consequently,
+\begin{align*}
+  \Delta_F(i + n;\, U;\, (n))
+  &= \min\bigl(F(i + n,\, P_{\le -n} \otimes_R U),\, F(i + n,\, P \otimes_R U)\bigr) \\
+  &= \min\bigl(\rho_{F, i, U}(n),\, F(i + n,\, P \otimes_R U)\bigr).
+\end{align*}
+Since both entries of the minimum are nonnegative and $\rho_{F, i, U}$ is $B$-controlled (Section~\ref{subsec:length-theory}), the minimum is bounded in absolute value by $\rho_{F, i, U}$, hence is $B$-controlled.
+
+For~(2), we induct on the length of $\mathbf{n}$, universally quantifying over $W$.
+When $\mathbf{n} = ()$, we have $\cE_F(i + n; W; (n)) = \Delta_F(i + n; W; (n))$, $H(W; ()) = W$, and $\cE_{\overline{F}}(i; W; ()) = 0$, so both claims follow immediately from~(1).
+For the inductive step, write $\mathbf{n} = (m, \mathbf{m})$.
+By definition of $\cE_F$,
+\[
+  \cE_F\bigl(i + n;\, W;\, (m, \mathbf{m}) \mathbin{\Vert} (n)\bigr)
+  = \Delta_F\bigl(i + n;\, W;\, (m, \mathbf{m}) \mathbin{\Vert} (n)\bigr)
+    + \cE_F\bigl(i + n;\, \adv(W, m);\, \mathbf{m} \mathbin{\Vert} (n)\bigr).
+\]
+Let $W_1 := T(W; (m, \mathbf{m}))$ and $W_2 := M(W; \mathbf{m})$.
+By~\eqref{eq:tail-append} and~(1), the first summand simplifies to
+\begin{align*}
+  p(n)
+  &:= \Delta_F\bigl(i + n;\, W;\, (m, \mathbf{m}) \mathbin{\Vert} (n)\bigr) \\
+  &\phantom{:}= \min\bigl(F(i + n,\, P_{\le -n} \otimes_R W_1),\, F(i + n,\, P_{\le -n} \otimes_R W_2)\bigr) \\
+  &\phantom{:}= \min\bigl(\rho_{F, i, W_1}(n),\, \rho_{F, i, W_2}(n)\bigr).
+\end{align*}
+Because $\rho_{F, i, W_1}$ and $\rho_{F, i, W_2}$ are nonnegative and $B$-controlled, $p$ is $B$-controlled, and monotonicity of $\Lambda$ yields
+\[
+  \Lambda(p)
+  \le \min\bigl(\Lambda(\rho_{F, i, W_1}),\, \Lambda(\rho_{F, i, W_2})\bigr)
+  = \min\bigl(\overline{F}(i, W_1),\, \overline{F}(i, W_2)\bigr)
+  = \Delta_{\overline{F}}\bigl(i;\, W;\, (m, \mathbf{m})\bigr).
+\]
+By the induction hypothesis applied to $\adv(W, m)$ and $\mathbf{m}$, the second summand $q(n) := \cE_F(i + n; \adv(W, m); \mathbf{m} \mathbin{\Vert} (n))$ is $B$-controlled and satisfies
+\[
+  \Lambda(q)
+  \le \cE_{\overline{F}}\bigl(i;\, \adv(W, m);\, \mathbf{m}\bigr)
+      + \Lambda_n\Bigl(\Delta_F\bigl(i + n;\, H(\adv(W, m); \mathbf{m});\, (n)\bigr)\Bigr).
+\]
+Since $H(\adv(W, m); \mathbf{m}) = H(W; (m, \mathbf{m}))$, adding the two bounds via linearity of $\Lambda$ completes the induction.
+\end{proof}
+
+\begin{lemma}[Elimination of the last cut variable]\label{lem:remove-last}
+In the setting of Section~\ref{sec:means}, fix $d \in \N$ and assume that $\Lambda(f) = 0$ for every $B$-controlled sequence $f$ satisfying $|f(n)| \le C (n + 1)^d$ for some $C \ge 0$ and all $n \in \N$.
+Let $s, k \in \N$ satisfy $s \mathbin{\dot{-}} 1 \le d$.
+Suppose that for every $\mathbf{m} \in \N^{k+1}$ with sum $S(\mathbf{m}) := \sum_{j=0}^k m_j$,
+\[
+  \prod_{j=0}^k \beta_{m_j}^R(M)
+  \le \cE_{F_s}\bigl(S(\mathbf{m});\, R[0];\, \mathbf{m}\bigr).
+\]
+Then for every $\mathbf{n} \in \N^k$ with sum $S(\mathbf{n}) := \sum_{j=0}^{k-1} n_j$,
+\[
+  \prod_{j=0}^{k-1} \beta_{n_j}^R(M)
+  \le \cE_{F_{s+1}}\bigl(S(\mathbf{n});\, R[0];\, \mathbf{n}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $\mathbf{n} \in \N^k$ with sum $S := S(\mathbf{n})$, and set $a := \prod_{j=0}^{k-1} \beta_{n_j}^R(M)$.
+For every $n \in \N$, applying the hypothesis to $\mathbf{n} \mathbin{\Vert} (n) \in \N^{k+1}$ gives
+\[
+  a \cdot \beta_n^R(M)
+  \le \cE_{F_s}\bigl(S + n;\, R[0];\, \mathbf{n} \mathbin{\Vert} (n)\bigr).
+\]
+Both sides are $B$-controlled in $n$ (the left by property~(a) of $B$, the right by Lemma~\ref{lem:avg-append}(2)).
+Applying the monotone linear mean $\Lambda$ with $\Lambda(\beta) = 1$ and using Lemma~\ref{lem:avg-append}(2) gives
+\begin{equation}\label{eq:elim-step}
+  a
+  = \Lambda_n\bigl(a \cdot \beta_n^R(M)\bigr)
+  \le \cE_{F_{s+1}}\bigl(S;\, R[0];\, \mathbf{n}\bigr)
+      + \Lambda_n\Bigl(\Delta_{F_s}\bigl(S + n;\, H(R[0]; \mathbf{n});\, (n)\bigr)\Bigr).
+\end{equation}
+We claim that the last term on the right-hand side of~\eqref{eq:elim-step} is zero.
+Write $U := H(R[0]; \mathbf{n})$ and $g(n) := \Delta_{F_s}(S + n; U; (n))$.
+By Lemma~\ref{lem:avg-append}(1), $g$ is $B$-controlled.
+Moreover, $g(n) \ge 0$ and by definition of $\Delta_{F_s}$,
+\[
+  g(n) \le F_s(S + n,\, P \otimes_R U).
+\]
+By Proposition~\ref{prop:moment-bounds}(2) and the assumption $s \mathbin{\dot{-}} 1 \le d$, there exists $C \ge 0$ such that $F_s(m, P \otimes_R U) \le C (m + 1)^d$ for all $m \in \N$.
+Using the elementary inequality $S + n + 1 \le (S + 1)(n + 1)$ for $S, n \in \N$, we obtain
+\[
+  |g(n)| = g(n) \le C (S + n + 1)^d \le C (S + 1)^d (n + 1)^d
+  \qquad \text{for all } n \in \N.
+\]
+Hence $\Lambda(g) = 0$ by the polynomial-killing property of $\Lambda$.
+Substituting $\Lambda(g) = 0$ into~\eqref{eq:elim-step} yields $a \le \cE_{F_{s+1}}(S; R[0]; \mathbf{n})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $(R, \fm, k)$ be a commutative Noetherian local ring, let $M$ be a finitely generated $R$-module with $\cx_R(M) < \infty$, and let $e := \edim(R)$.
+By Lemma~\ref{lem:koszul-basic} and Proposition~\ref{prop:koszul-grade}, we obtain a minimal-generator Koszul complex $K = K(x_1, \dots, x_e)$ and an integer $t \in \N$ such that $\depth(R) = t \le e$ and $H^j(K) = 0$ for all $j < -c$, where $c := e - t$.
+We prove that $\cx_R(M) \le c$, considering three cases.
+
+\medskip
+\noindent\textbf{Case 1: $c = 0$.}
+For any $n \ge e + 1$, apply Theorem~\ref{thm:cut-product} to the length-$1$ tuple $\mathbf{n} = (n)$:
+\[
+  \beta_n^R(M)
+  \le \cE_{F_0}\bigl(n;\, R[0];\, (n)\bigr)
+  = \min\bigl(F_0(n, P_{\le -n}),\, F_0(n, P \otimes_R R[0])\bigr)
+  \le F_0(n, P).
+\]
+As noted in the proof of Proposition~\ref{prop:moment-bounds}(1), quasi-isomorphism invariance of $F_0$ gives $F_0(n, P) = \ell_R(H^{-n}(K \otimes_R M[0])) = 0$ since $n > e$ implies $K^{-n} = 0$.
+Hence $\beta_n^R(M) = 0$ for all $n \ge e + 1$, which proves $\cx_R(M) \le 0$.
+
+\medskip
+\noindent\textbf{Case 2: $c \ge 1$ and $\beta_N^R(M) = 0$ for some $N \in \N$.}
+If $\beta_N^R(M) = \mu(\Omega^N M) = 0$, then $\Omega^N M = 0$, hence $\Omega^n M = 0$ and $\beta_n^R(M) = 0$ for all $n \ge N$.
+Setting $C := 1 + \sum_{n=0}^{N-1} \beta_n^R(M) \ge 1$ (with the empty sum equal to $0$ when $N = 0$) gives $\beta_n^R(M) \le C \le C (n + 1)^{c - 1}$ for all $n \in \N$, so $\cx_R(M) \le c$.
+
+\medskip
+\noindent\textbf{Case 3: $c \ge 1$ and $\beta_n^R(M) > 0$ for all $n \in \N$.}
+Since $\cx_R(M) < \infty$ and $\beta_n^R(M) > 0$ for all $n$, there exist $d_0 \in \N$ and $C_0 > 0$ such that $\beta_n^R(M) \le C_0 (n + 1)^{d_0}$ for all $n \in \N$.
+In particular, $(\beta_n^R(M))$ has subexponential upper growth: for any $\gamma > 1$, the convergent series $B_\gamma := \sum_{m=0}^\infty (m + 1)^{d_0} \gamma^{-m}$ satisfies $(n + 1)^{d_0} \gamma^{-n} \le B_\gamma$, whence $\beta_n^R(M) \le (C_0 B_\gamma) \gamma^n$ for all $n \in \N$.
+
+Assume for contradiction that $\cx_R(M) \not\le c$.
+Then for every $C > 0$ there exists $N \in \N$ with $\beta_N^R(M) > C (N + 1)^{c - 1}$.
+Applying Proposition~\ref{prop:mean} with $b(n) = \beta_n^R(M)$ and $q = c - 1$ provides a positive shift-invariant linear mean $\Lambda$ on $B$-controlled sequences with $\Lambda(\beta) = 1$ that kills all $B$-controlled $O((n + 1)^{c - 1})$ sequences.
+
+We prove by induction on $s \in \{0, 1, \dots, c + 1\}$ that for every tuple $\mathbf{n} \in \N^{c + 1 - s}$ with sum $S(\mathbf{n})$,
+\begin{equation}\label{eq:ind-elim}
+  \prod_{j=0}^{c - s} \beta_{n_j}^R(M)
+  \le \cE_{F_s}\bigl(S(\mathbf{n});\, R[0];\, \mathbf{n}\bigr).
+\end{equation}
+The base case $s = 0$ is Theorem~\ref{thm:cut-product}.
+For the inductive step from $s$ to $s + 1$ ($0 \le s \le c$), we have $s \mathbin{\dot{-}} 1 \le c - 1 = q$, so Lemma~\ref{lem:remove-last} applies directly to pass from length $c + 1 - s$ to length $c - s$.
+Evaluating~\eqref{eq:ind-elim} at $s = c + 1$ on the empty tuple $\mathbf{n} = ()$ gives
+\[
+  1 = \prod_{\emptyset} \le \cE_{F_{c+1}}\bigl(0;\, R[0];\, ()\bigr) = 0,
+\]
+a contradiction.
+Thus $\cx_R(M) \le c = \edim(R) - t$, completing the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Lean~4 Formalization, Declaration Correspondence, and Trust Boundary}\label{sec:verification}
+
+The complete proof of Theorem~\ref{thm:main} is formalized and machine-checked in Lean~4 in the \texttt{truth-mines} repository under \lean{TruthMines/Results/AvramovComplexityCodepth/} at pinned commit \lean{377f7682d00d5ebce51a18e9f2c459a2bd738b92} (package Git tree hash \lean{24ba49384fa34a8c3d466291d82e865475aee494}), built on Lean toolchain \lean{leanprover/lean4:v4.35.0} and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+\subsection{Build and Verification Summary}\label{subsec:audit}
+
+The package consists of 20 Lean~4 modules totaling 2,694 lines, and imports 28 transitive helper modules totaling 4,788 lines: 3 modules in \lean{TruthMines/Core/} (453 lines: \lean{BrutalTruncationSplit.lean}, \lean{ExteriorKoszul.lean}, \lean{KoszulFunctoriality.lean}) and 25 modules in \lean{TruthMines/Results/LocalBettiGrowth/} (4,335 lines; that earlier package resolves Avramov's Problem~4.3.7 via a ring-dependent uniform polynomial exponent $D(R)$, and the present proof reuses its minimal resolution, length-theory, and shift-envelope averaging modules).
+The repository build command \lean{lake} \lean{build} \lean{TruthMines.Results.AvramovComplexityCodepth.Solution} completes successfully across 3,012 jobs (with linter and deprecation warnings and zero build errors).
+Compiled-mode verification via \lean{tools/verify_lean.py} (\lean{--compiled} \lean{--require-compiled}) passes on all 48 modules in \lean{lake-compiled} mode, recording 418 per-module theorem entries representing 417 distinct fully qualified constants (127 entries / 126 distinct in the package, since one Lean-generated \lean{congr_simp} constant is reported in two modules, and 291 distinct in transitive helpers; these counts include Lean-generated auxiliary theorem constants such as \lean{eq_def} and \lean{congr_simp}), with zero \lean{sorry} placeholders, zero disallowed axioms, zero missing axiom reports, and zero broad imports.
+Every theorem entry audited across all 48 modules in the compiled-mode JSON report, together with a standalone \lean{\#print} \lean{axioms} check on the exported headline theorem \lean{TruthMines.Results.AvramovComplexityCodepth.complexity_le_codepth}, depends only on the three standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Declaration Correspondence}\label{subsec:correspondence}
+
+Table~\ref{tab:correspondence} maps the principal definitions, lemmas, propositions, and theorems in Sections~\ref{sec:intro}--\ref{sec:proof} to the verified Lean~4 declarations used to establish them; as noted in Section~\ref{subsec:trust}, a few prose statements specialize more general declarations or combine several verified lemmas.
+To keep the table compact, declarations inside \lean{TruthMines.Results.AvramovComplexityCodepth} and \lean{TruthMines.Results.LocalBettiGrowth} are written with their leaf-namespace prefix (\lean{ACC.*} and \lean{LBG.*}, respectively).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.44\linewidth} >{\raggedright\arraybackslash}p{0.32\linewidth} @{}}
+\caption{Correspondence between the principal statements in this paper and the verified Lean~4 declarations used to establish them, with prefixes \lean{ACC} = \lean{TruthMines.Results.AvramovComplexityCodepth} and \lean{LBG} = \lean{TruthMines.Results.LocalBettiGrowth}.}\label{tab:correspondence}\\
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Declaration} & \textbf{Module (\lean{TruthMines/Results/...})} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Declaration} & \textbf{Module (\lean{TruthMines/Results/...})} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Def.~\ref{def:basic} (Betti / cx / edim / depth) & \lean{LBG.betti}, \lean{ACC.complexityLE}, Mathlib \lean{Module.finrank}, \lean{IsLocalRing.CotangentSpace}, \lean{IsLocalRing.depth} & \lean{LocalBettiGrowth/Statement.lean}, \lean{AvramovComplexityCodepth/Statement.lean} \\
+Thm.~\ref{thm:main} (Main) & \lean{ACC.Claim.complexity_le_codepth}, \lean{ACC.complexity_le_codepth} & \lean{AvramovComplexityCodepth/Statement.lean}, \lean{Solution.lean} \\
+Lem.~\ref{lem:koszul-basic} & \lean{ACC.exists_minimalGenerators}, \lean{ACC.koszul_flat}, \lean{ACC.minimalComplex_koszul}, \lean{ACC.coefficient_homology_annihilated}, \lean{LBG.MaximalGenerators.chain_free}, \lean{LBG.MaximalGenerators.tensor_homology_annihilated}, \lean{LBG.MaximalGenerators.tensor_homology_length_ne_top} & \lean{AvramovComplexityCodepth/MinimalGenerators.lean}, \lean{KoszulGrade.lean}, \lean{TopTerm.lean}, \lean{LocalBettiGrowth/KoszulLength.lean} \\
+Lem.~\ref{lem:koszul-reg} & \lean{ACC.homology_zero_of_regular_length} & \lean{AvramovComplexityCodepth/KoszulGrade.lean} \\
+Lem.~\ref{lem:koszul-h0} & \lean{ACC.koszul_homology_zero_nontrivial} & \lean{AvramovComplexityCodepth/KoszulGrade.lean} \\
+Prop.~\ref{prop:koszul-grade} & \lean{ACC.depth_witness_koszul_vanish} & \lean{AvramovComplexityCodepth/KoszulGrade.lean} \\
+Def.~\ref{def:ghost} & \lean{ACC.MaximalImage}, \lean{ACC.MinimalComplex}, \lean{ACC.cycleSupported}, \lean{ACC.homologySupported} & \lean{AvramovComplexityCodepth/MaximalImage.lean}, \lean{MinimalComplex.lean}, \lean{GhostFiltration.lean} \\
+Lem.~\ref{lem:boundary-lift} & \lean{ACC.lift_mapped_boundary} & \lean{AvramovComplexityCodepth/BoundaryLift.lean} \\
+Prop.~\ref{prop:support-drop} & \lean{ACC.homologySupported_drop} & \lean{AvramovComplexityCodepth/GhostFiltration.lean} \\
+Thm.~\ref{thm:ghost-nilpotence} & \lean{ACC.homologyIter_zero} & \lean{AvramovComplexityCodepth/GhostNilpotence.lean} \\
+Lem.~\ref{lem:tail-iso} & \lean{ACC.tailIso} & \lean{AvramovComplexityCodepth/ResolutionCuts.lean} \\
+Lem.~\ref{lem:connectors} & \lean{ACC.connector_maximal}, \lean{ACC.connector_tensorLeft}, \lean{ACC.connector_homology}, \lean{ACC.cutConnector_maximal}, \lean{ACC.tailProduct_free}, \lean{ACC.advance_free}, \lean{ACC.stateAfter_free} & \lean{AvramovComplexityCodepth/Connectors.lean}, \lean{ProductCuts.lean}, \lean{GhostInequality.lean} \\
+Lem.~\ref{lem:kernel-length} & \lean{ACC.kernelLength_comp}, \lean{ACC.cutConnector_kernel_bound} & \lean{AvramovComplexityCodepth/KernelLengths.lean} \\
+Lem.~\ref{lem:top-term} & \lean{ACC.topHomology_rank_le}, \lean{ACC.initial_length_lower} & \lean{AvramovComplexityCodepth/TopTerm.lean} \\
+Thm.~\ref{thm:cut-product} & \lean{ACC.cut_product_inequality} & \lean{AvramovComplexityCodepth/GhostInequality.lean} \\
+Def.~\ref{def:envelope}, Prop.~\ref{prop:mean} & \lean{LBG.envelope}, \lean{LBG.bettiMean}, \lean{LBG.exists_bettiMean_polynomial}, \lean{LBG.bettiMean_self}, \lean{LBG.bettiMean_translate}, \lean{LBG.bettiMean_add}, \lean{LBG.bettiMean_smul}, \lean{LBG.bettiMean_mono} & \lean{LocalBettiGrowth/ShiftEnvelope.lean}, \lean{BettiMean.lean} \\
+Sec.~\ref{subsec:length-theory} & \lean{LBG.LengthTheory}, \lean{LBG.averagedTheory}, \lean{LBG.averageValue_upper} & \lean{LocalBettiGrowth/LengthTheory.lean}, \lean{Averaging.lean} \\
+Prop.~\ref{prop:moment-bounds} & \lean{ACC.mean_resolution_poly}, \lean{ACC.mean_head_poly} & \lean{AvramovComplexityCodepth/MomentBounds.lean} \\
+Lem.~\ref{lem:avg-append} & \lean{ACC.lastTail_value}, \lean{ACC.lastLoss_controlled}, \lean{ACC.average_error_append} & \lean{AvramovComplexityCodepth/AverageLoss.lean} \\
+Lem.~\ref{lem:remove-last} & \lean{ACC.kill_lastLoss}, \lean{ACC.remove_last} & \lean{AvramovComplexityCodepth/AverageLoss.lean} \\
+Sec.~\ref{sec:proof} (Main proof) & \lean{ACC.polynomial_subexp}, \lean{ACC.ghost_means_contradiction}, \lean{ACC.rank_complexity_codepth}, \lean{ACC.complexity_le_codepth_proof} & \lean{AvramovComplexityCodepth/Proof.lean} \\
+\end{longtable}
+}
+
+\subsection{Trust Boundary}\label{subsec:trust}
+
+A reader trusting the Lean~4 kernel and Mathlib only needs to inspect the public definitions in \lean{TruthMines/Results/LocalBettiGrowth/Statement.lean} and \lean{TruthMines/Results/AvramovComplexityCodepth/Statement.lean} to confirm that \lean{ACC.Claim.complexity_le_codepth} faithfully encodes Avramov's Problem~4.3.4:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Native Betti numbers without truncation artifacts:} \lean{LBG.betti} is defined by applying \lean{ENat.toNat} to \lean{LBG.bettiLength}, which computes \lean{Module.length} of Mathlib's module-category \lean{CategoryTheory.Tor} with the residue field \lean{IsLocalRing.ResidueField}.
+  Although \lean{ENat.toNat} sends $\infty \mapsto 0$ in general, \lean{LBG.FiniteMod.tor_length} proves that for every finitely generated module $M$ over a Noetherian local ring $R$, \lean{LBG.bettiLength} equals the finite natural number \lean{X.rank} (as a cast into \lean{ENat}), so no infinite length is ever truncated to zero.
+  \item \emph{Native embedding dimension and local depth:} Embedding dimension is defined as the \lean{Module.finrank} of \lean{IsLocalRing.CotangentSpace} over \lean{IsLocalRing.ResidueField}, and depth is Mathlib's native Ext-based \lean{IsLocalRing.depth} of $R$ viewed as a module over itself.
+  Mathlib's theorem \lean{IsLocalRing.depth_eq_sSup_length_isRegular} identifies this Ext-based depth with the supremum of lengths of $R$-regular sequences in $\fm$, which is used directly in \lean{ACC.depth_witness_koszul_vanish}.
+  The existential witness $t \in \N$ with $\depth(R) = t \le \edim(R)$ avoids any truncated-subtraction convention involving $\infty$ in $\edim(R) - \depth(R)$.
+  \item \emph{Complexity predicate, explicit codepth-zero cutoff, and universe scope:} For $d = 0$, \lean{ACC.complexityLE} requires eventual vanishing ($\exists N, \forall n \ge N, \beta_n = 0$), matching $\pd_R(M) < \infty$ rather than bounded Betti numbers.
+  As noted in Remark~\ref{rem:codepth-zero}, the sharper cutoff $N = \edim(R) + 1$ at $\codepth(R) = 0$ is proved inside \lean{ACC.rank_complexity_codepth} rather than exposed in the type of \lean{ACC.Claim.complexity_le_codepth}.
+  For $d \ge 1$, the global bound $\beta_n \le C (n+1)^{d-1}$ for all $n \in \N$ is equivalent to Avramov's asymptotic bound $\beta_n \le C' n^{d-1}$ for all $n \gg 0$.
+  The Lean claim is universe-polymorphic in a single universe parameter \lean{u} shared by $R$ and $M$ (no loss of generality for finitely generated $R$-modules, each of which is isomorphic to a quotient of a finite free module $R^m$ in the same universe as $R$).
+  \item \emph{Minor parameterizations in intermediate lemmas:} In Table~\ref{tab:correspondence}, \lean{ACC.homologyIter_zero} indexes the sequence of flat complexes by $\N$ (a finite chain $L_0, \dots, L_{c+1}$ as in Theorem~\ref{thm:ghost-nilpotence} extends trivially by zero complexes beyond index $c + 1$), and the Lean averaging lemmas in \lean{MomentBounds.lean} and \lean{AverageLoss.lean} are parameterized by a concrete \lean{LBG.RateMean} on the forward-shift envelope rather than an arbitrary abstract functional.
+\end{enumerate}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
