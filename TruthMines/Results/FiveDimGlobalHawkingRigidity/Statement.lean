@@ -38,11 +38,13 @@ Pomeransky–Sen'kov black rings:
     (`arXiv:2611.16853v1`, Nov 2026), and **S. Alexakis** (`arXiv:2612.32747v1`, Dec 2026) treat
     exclusively **4D (`3 + 1`) non-degenerate bifurcate (`κ > 0`)** exteriors (where 4D Kaluza–Klein
     twist dualizes to a scalar Ernst potential and `S²` horizons exclude topology transitions). In
-    5D (`4 + 1`), `T`-only twist is a non-exact 2-form on `H₂(D; ℤ) ≅ ℤ` ring exteriors, projected
-    conformal Ricci curvature can be negative inside 5D ergoregions, and near-extremal doubly-spinning
-    Pomeransky–Sen'kov black rings (`arXiv:hep-th/0612005`) trap zero-energy null geodesics inside
-    smooth non-degenerate `(E)`-satisfying ergoregions (`Claim 4`), obstructing unconditional 4D
-    non-trapping-removal arguments while making Morse `T`-conditional `(PC)` (`Claim 2`) sharp.
+    5D (`4 + 1`), `T`-only twist is a non-exact 2-form on `H₂(D; ℤ) ≅ ℤ` ring exteriors, and even
+    though the conformally rescaled `3 + 1` ergoregion quotient `h = X^{1/2} γ` (`X = g(T, T) > 0`)
+    still satisfies null convergence `Ric_h(Y, Y) ≥ 0`, `1 + 2`-dimensional toroidal null cones over
+    the 2D orbit space admit compactly trapped zero-energy null geodesics on near-extremal
+    doubly-spinning Pomeransky–Sen'kov black rings (`arXiv:hep-th/0612005`) inside smooth
+    non-degenerate `(E)`-satisfying ergoregions (`Claim 4`), obstructing piecewise-`C²` supporting
+    sweep-outs by first contact while making Morse `T`-conditional `(PC)` (`Claim 2`) sharp.
   - **Y. Zhou** (`arXiv:2611.11495v2`, Dec 2026) requires a spacelike-graph condition forcing
     `Λ > 0` and pre-assumes `K` is Killing on the collar.
 
@@ -350,7 +352,7 @@ structure FiveDimAsymptoticallyFlatStationaryExterior5 where
   isOpen_W : IsOpen W_dom
   isOpen_Q : IsOpen Q
   isConnected_Q : IsConnected Q
-  Q_subset_W : Q ⊆ W_dom
+  closure_Q_subset_W : closure Q ⊆ W_dom
   isCompact_horizon : IsCompact horizonSection3
   nonempty_horizon : horizonSection3.Nonempty
   horizon_subset_W : horizonSection3 ⊆ W_dom
