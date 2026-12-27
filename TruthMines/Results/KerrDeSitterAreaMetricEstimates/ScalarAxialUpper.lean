@@ -18,7 +18,7 @@ theorem axial_upper_bound_from_index {V:ℝ→ℝ}{D:ℝ}
     (positive:∀s∈Ioo 0 D,0<V s)(smooth:∀s∈Ioo 0 D,ContDiffAt ℝ ∞ V s)
     (axis:Tendsto (fun s:ℝ=>(V s)^2/(2*s)) (𝓝[>] (0:ℝ)) (𝓝 1))
     (gradient:∀s∈Ioo 0 D,|deriv (fun s=>Real.log (V s)) s|≤Real.sqrt 12/s)
-    (idx:∀ (l r:ℝ), 0 < l → l ≤ r → r < D → ∀ (φ:ℝ→ℝ), (∀s∈Icc l r,ContDiffAt ℝ ∞ φ s) →
+    (idx:∀ (l r:ℝ), 0 < l → l ≤ r → r < D → ∀ (φ:ℝ→ℝ), ContDiffOn ℝ ∞ φ (Ioo 0 D) →
       φ l=0→φ r=0→(∫s in l..r,(deriv (fun s=>Real.log (V s)) s)^2*φ s^2)≤
         ∫s in l..r,(deriv φ s)^2):
     ∀d∈Ioo 0 D,(V d)^2≤2156*d := by

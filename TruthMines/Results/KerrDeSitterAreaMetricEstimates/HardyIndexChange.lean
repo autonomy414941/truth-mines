@@ -24,7 +24,7 @@ def logAxisProfile (V:ℝ→ℝ)(d:ℝ)(x:ℝ):ℝ:=
 
 theorem logarithmic_index_change {V:ℝ→ℝ}{D d a:ℝ}(d0:0<d)(dD:d<D)(a0:a<0)
     (positive:∀s∈Ioo 0 D,0<V s)(smooth:∀s∈Ioo 0 D,ContDiffAt ℝ ∞ V s)
-    (idx:∀ (l r:ℝ), 0 < l → l ≤ r → r < D → ∀ (φ:ℝ→ℝ), (∀s∈Icc l r,ContDiffAt ℝ ∞ φ s) →
+    (idx:∀ (l r:ℝ), 0 < l → l ≤ r → r < D → ∀ (φ:ℝ→ℝ), ContDiffOn ℝ ∞ φ (Ioo 0 D) →
       φ l=0→φ r=0→(∫s in l..r,(deriv (fun s=>Real.log (V s)) s)^2*φ s^2)≤
         ∫s in l..r,(deriv φ s)^2)
     {χ:ℝ→ℝ}(χs:ContDiff ℝ ∞ χ)(χa:χ a=0)(χ0:χ 0=0):
@@ -55,7 +55,12 @@ theorem logarithmic_index_change {V:ℝ→ℝ}{D d a:ℝ}(d0:0<d)(dD:d<D)(a0:a<0
   have φa:φ (f a)=0:=by rw [φf,χa,mul_zero]
   have φd:φ d=0:=by rw [←f1,φf,χ0,mul_zero]
   have fAD:f a≤d:=(fm a ⟨le_rfl,a0.le⟩).2
-  have I:=idx (f a) d (f0 a) fAD dD φ φreg φa φd
+  have φsmooth:ContDiffOn ℝ ∞ φ (Ioo 0 D):=by
+    intro s hs
+    have s0:0<s:=hs.1
+    have t0:0<s/d:=div_pos s0 d0
+    exact ((Real.contDiffAt_sqrt s0.ne').mul (χs.contDiffAt.comp s ((contDiffAt_id.div_const d).log t0.ne'))).contDiffWithinAt
+  have I:=idx (f a) d (f0 a) fAD dD φ φsmooth φa φd
   have dφ(s:ℝ)(hs:s∈Icc (f a) d):
       deriv φ s=(deriv χ (Real.log (s/d))+χ (Real.log (s/d))/2)/Real.sqrt s:=by
     have s0:0<s:=(sf s hs).1
