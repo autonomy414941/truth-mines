@@ -1,74 +1,81 @@
-# Unconditional Beyond Endoscopy Isolation of the Trivial and Principal-Series Spectrum from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$
+# Unconditional Beyond Endoscopy Poisson-Summation Isolation of $\mathbf{1}_{\mathrm{GL}_4}$ and $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4})$ from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$
 
-## Status (v2 Hardened Specification + Machine-Verified Clause 1 & $m = 2$ Cancellation)
+## Status (Hardened Specification & Verified Helper Checkpoint)
 
-This package formalizes the unconditional Beyond Endoscopy Poisson-summation isolation of the
-nontempered trivial representation $\mathbf{1}_{\mathrm{GL}_4}$ and the zero-frequency
-principal-series contribution $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ from
-the regular elliptic part $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ of the Arthur–Selberg trace
-formula for $\mathrm{GL}_4(\mathbb{Q})$, extending the isolation identity of Altuğ
+This package formalizes the unconditional Beyond Endoscopy Poisson-summation zero-mode isolation of
+the trivial representation $\mathbf{1}_{\mathrm{GL}_4}$ and the zero-frequency principal-series
+contribution $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ from the regular
+elliptic part $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ of the Arthur–Selberg trace formula for
+$\mathrm{GL}_4(\mathbb{Q})$, extending the zero-mode isolation identity of Altuğ
 (*Compositio Math.* **151** (2015)) for $\mathrm{GL}_2(\mathbb{Q})$ and Deng & Espinosa
 (`arXiv:2603.21506v2`, Theorem 6; cf. Lee, `arXiv:2607.03083v1`, Theorem 1.3) for
 $\mathrm{GL}_3(\mathbb{Q})$ to $\mathrm{GL}_4(\mathbb{Q})$ (towards Arthur, *Problems for Beyond
 Endoscopy*, *Adv. Math.* **327** (2018), §§2–3).
 
 *(Status note: `Statement/Setup.lean`, `Statement.lean`, `NonVacuity.lean` [certifying Clause 1],
-and `IntermediatePoleCancel.lean` [certifying Clause 5's $m = 2$ pole cancellation] compile with
-`0` errors, `0` warnings, and `0` custom axioms under default settings; downstream modules and
-`Solution.lean` remain in active formalization.)*
+and internal helper `IntermediatePoleCancel.lean` [$m = 2$ residue cancellation and indented-contour
+orientation sanity checks] compile with `0` errors, `0` warnings, and `0` custom axioms under
+default settings; core analytic modules and `Solution.lean` remain in active formalization.)*
 
-## Scope, Novelty Boundary & Prior-Art Attribution
+## Mathematical Delta vs. Deng–Espinosa (`GL_3`, `arXiv:2603.21506v2`)
 
-* **Bypassing vs. solving quartic overorders**: Deng & Espinosa (`arXiv:2608.22431v1`, §1.5, p. 5)
-  ask for explicit recursive overorder invariants in degree $4$ after showing that degree-$4$
-  non-Gorenstein overorders break the cubic Dedekind correction formula. Rather than solving that
-  overorder recursion problem, this package **bypasses** overorder decompositions by working
-  directly with Yun's monogenic order $L$-series $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) =
-  J_{R_{a, \epsilon p^k}}(s) / \zeta_{\mathbb{Q}}(s)$ whose coefficients $C_4(a, \epsilon p^k; m)$
-  are strictly periodic modulo $m$.
-* **Known inputs vs. novel $\mathrm{GL}_4(\mathbb{Q})$ isolation**: Clauses (1)–(4) are included as
-  non-vacuity and definition-fidelity witnesses—locking Haar/Weyl normalizations on all three real
-  Cartan tori ($T_{4, 0}, T_{2, 1}, T_{0, 2}$), spherical Hecke traces, and the known entirity and
-  completed functional equation $\Lambda^{\mathrm{Yun}}(s) = \Lambda^{\mathrm{Yun}}(1 - s)$ for
-  monogenic orders (Yun, `arXiv:1303.2420`, Theorems 1.2 & 2.5, Corollary 4.6, combined with
-  Aramata–Brauer holomorphy of $\zeta_E(s)/\zeta_{\mathbb{Q}}(s)$ from
-  `TruthMines.ZetaMultiplicity.Aramata`). The novel contribution is the unconditional
-  $\mathrm{GL}_4(\mathbb{Q})$ spectral isolation identity in Clause (5), including swallowtail
-  smoothing across $\{\mathrm{Pol}_4 = 0\}$, joint absolute convergence of the 3D Poisson and
-  boundary series, exact $m = 2$ residue cancellation ($\mathcal{C}_{2, \alpha}^{(4)} = 0$), and
-  the $(-1)^{4-1}/4 = -1/4$ zero-frequency principal-series trace isolation.
-* **Regular elliptic scope & remaining asymptotic terms**: For $\mathrm{GL}_4(\mathbb{Q})$, full
-  $I_{\mathrm{ell}}(f^{p, k})$ differs from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ by
-  non-regular elliptic classes (characteristic polynomials $Q(X)^2$ with irreducible quadratic $Q$,
-  and central scalar classes when $4 \mid k$). As in Altuğ I ($\mathrm{GL}_2$) and Deng–Espinosa
-  Theorem 6 ($\mathrm{GL}_3$), Clause (5) establishes the exact structural isolation identity for
-  each $(p, k, \alpha, \sigma_1, \eta, \varepsilon_u, T_0)$ while leaving asymptotic $k \to \infty$
-  cancellation estimates on $\Sigma_\alpha^{(4)}(\xi \neq 0)$, $\Sigma_\alpha^{(4)}(f^{p, k})$, and
-  $\mathcal{Q}_1, \mathcal{Q}_2$ to subsequent analytic stages.
+1. **Monogenic Yun $L$-Series Bypassing Degree-4 Non-Gorenstein Overorders**:
+   In $\mathrm{GL}_3$, every overorder of a cubic monogenic ring $\mathbb{Z}[X]/(P(X))$ is
+   Gorenstein with explicit Dedekind index weights; in degree $4$, non-Gorenstein overorders break
+   that recursive correction formula (Deng & Espinosa, `arXiv:2608.22431v1`, §1.5, p. 5). Rather
+   than solving the quartic overorder recursion problem, we bypass overorder decompositions by
+   applying a single-sum approximate functional equation directly to Yun's monogenic order
+   $L$-function $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) = J_{R_{a, \epsilon p^k}}(s) /
+   \zeta_{\mathbb{Q}}(s)$, whose coefficients $C_4(a, \epsilon p^k; m)$ are strictly periodic
+   modulo $m$ and average at $\xi = 0$ via `HigherRankBeyondEndoscopy` ($\mathbb{D}_4(w; p^k)$).
+2. **Swallowtail Threshold $\operatorname{Re}(w) > -3/4$ & Multi-Stratum Derivative Smoothing**:
+   The degree-$4$ discriminant $\mathrm{Pol}_4(b, \epsilon)$ has log-canonical threshold $1/2 + 1/4 =
+   3/4$ across swallowtail ($A_2$), tacnode/triple-collision ($A_3$), and transversal ($A_1 \times
+   A_1$) strata (versus $5/6$ on the planar cuspidal cubic in $\mathrm{GL}_3$). Opening the
+   primary contour window $\max(-1, -3/(4\alpha)) < \sigma_1 < -3/4$ separates the $z = 0$ pole and
+   all three intermediate zeta poles $z \in \{-1/2, -2/3, -3/4\}$. On the fixed $M$-independent
+   compact support of $\theta_\infty^\epsilon(p^{-k\bullet/4} x)$, Harish-Chandra's torus-chamber
+   smoothness of $|\Delta(t)|^{1/2}\mathcal{O}(t, f_\infty)$ up to all root walls combined with
+   Cramer's rule on the $3 \times 3$ Vieta Jacobian yields $|\partial_x^\beta \theta_\infty^\epsilon|
+   \ll |\mathrm{Pol}_4|^{-(2|\beta|-1)/2}$ ($O(|\mathrm{Pol}_4|^{-7/2})$ for $|\beta| \le 4$)
+   uniformly across every collision stratum, while $y = M / D(x)^{1-\alpha}$ and $r = M / D(x)^\alpha$
+   in $H_{4, r_2}(y) = O_{\sigma'}(y^{-\sigma'})$ ($\forall \sigma' > 0$) simultaneously smooth all
+   chamber boundaries across $\{D = 0\}$ and give uniform fourth-derivative $L^1$ decay
+   $\|\Delta_x^2 \Theta_{M, \alpha}^\epsilon\|_{L^1} \ll_{\sigma'} M^{1 - \sigma'}$ (including the
+   $M / \sqrt{D}$ dual prefactor).
+3. **Three Real Cartan Tori ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) & Rank-4 Sign Flip $-1/4$**:
+   Unlike $\mathrm{GL}_3(\mathbb{R})$ (two Cartan classes), $\mathrm{GL}_4(\mathbb{R})$ has three
+   Cartan classes with Weyl orders $24, 4, 8$ and two non-split chambers ($r_2 \in \{1, 2\}$). At
+   $u = 0$, the triple zero of $\mathbb{D}_4(u; p^k)$ cancels the $r_2 = 1, 2$ Gamma poles and
+   pairs with the $r_2 = 0$ triple Gamma pole and $\zeta(0)^3 = -1/8$ to isolate
+   $\frac{(-1)^{4-1}}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k})) =
+   -\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ (flipping sign relative to
+   $+\frac{1}{3}$ in $\mathrm{GL}_3$).
 
-## Architecture Overview
+## Scope, Residual Spectrum & Prior-Art Attribution
 
-1. **Admissible Archimedean Test Space & Non-Vacuity (`NonVacuity.lean`)**:
-   `IsAdmissibleArchTest4` requires $Z_+$-invariance, `ContDiffOn ℝ ⊤` smoothness on the open
-   invertible locus $\{A \in \mathrm{Mat}_4(\mathbb{R}) : \det A \neq 0\}$, and compact support on
-   $Z_+ \backslash \mathrm{GL}_4(\mathbb{R})$. `NonVacuity.lean` proves Clause (1) via
-   $f_\infty(g) = \chi(\|(\det g)^{-1/4}_{\pm} g - I_4\|_F^2)$.
-2. **Exact Local-to-Global Measure Compatibility**:
-   `centralizerTamagawaVolume4` (`Idele.classSlice`), `localCentralizerHaar4`
-   ($\operatorname{vol}(\mathcal{O}_{E, v}^\times) = 1$), `archCenterQuotientMeasure4`
-   ($\operatorname{vol} = 1$), and the three torus quotient measures (`16`, `8π`, `4π^2`, matching
-   `Place.dmul` with `dx = 2 • volume` on $\mathbb{C}$) yield exact constant $1$ in the
-   Hitchin–Steinberg factorization of $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ and lock both
-   $\operatorname{Tr}(\mathbf{1}_{\mathrm{GL}_4, \infty}(f_\infty)) = A_4(0)$ and
-   $\operatorname{Tr}(\xi_{\mathrm{GL}_4, \infty}(f_\infty)) = 24 \sum_{\epsilon = \pm 1} \int_{\Omega_{4, 0}(\epsilon)} \mathcal{O}_\infty(b, \epsilon; f_\infty)\, db$.
-3. **Swallowtail Smoothing, Joint 3D Poisson Convergence & Residue Isolation (`IntermediatePoleCancel.lean`)**:
-   Because $1/\Gamma_{\mathrm{Yun}, r_2}(1 - u)$ is entire, shifting $\operatorname{Re}(u) \to +\infty$
-   gives $H_{4, r_2}(y) = O_{\sigma'}(y^{-\sigma'})$ ($\forall \sigma' > 0$). Evaluated at
-   $y = M / D(x)^{1 - \alpha}$ and $r = M / D(x)^\alpha$, this simultaneously annihilates temperate
-   derivative blowups $|\partial^\beta \theta_\infty^\epsilon| \ll |\mathrm{Pol}_4|^{-C_{|\beta|}}$
-   (González et al., *J. Number Theory* **183** (2018), Theorem 4.1) as $D(x) \to 0^+$ and supplies
-   arbitrary $M^{-\sigma'}$ decay as $M \to \infty$ for joint absolute summability on
-   $\mathbb{N} \times (\mathbb{Z}^3 \setminus \{0\})$. Across $\operatorname{Re}(w) > -3/4$, the
-   $z = -1/2$ and $u = +1/2$ poles cancel identically (`IntermediatePoleCancel.lean`), isolating
-   $\operatorname{Tr}(\mathbf{1}_{\mathrm{GL}_4}(f^{p, k}))$ at $z = 0$ and
-   $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ at $u = 0$.
+* **Known inputs in Clauses (1)–(4)**: Clauses (1)–(4) act as non-vacuity and definition-fidelity
+  witnesses. For non-normal quartic fields $E = \mathbb{Q}[X]/(P(X))$ (e.g. $X^4 - 2$ with $D_4$
+  closure, or generic $A_4, S_4$ quartics), holomorphy of $\zeta_E(s)/\zeta_{\mathbb{Q}}(s)$ uses
+  **Uchida / van der Waall (1975)** via the solvable Galois closure $M / \mathbb{Q}$
+  ($G = \operatorname{Gal}(M / \mathbb{Q}) \le S_4$): the three signed pair-partition vectors
+  $(e_1 + e_2) - (e_3 + e_4)$, $(e_1 + e_3) - (e_2 + e_4)$, $(e_1 + e_4) - (e_2 + e_3)$ decompose
+  the 3D augmentation representation $\operatorname{Ind}_{\operatorname{Gal}(M/E)}^G(\mathbf{1})
+  \ominus \mathbf{1}_G$ into a direct sum of $1, 2,$ or $3$ monomial representations induced from
+  non-trivial 1D characters on subfields of $M$ (`TruthMines.Core.NumberTheory.Artin.AnalyticLead` +
+  `Continuation.L_analytic_proof`), while $\Lambda_E(s) = \Lambda_E(1 - s)$ and local Gorenstein
+  factors come from Tate (`TruthMines.Core.NumberTheory.Arith.Thesis.Test.Z_fe`, `CodifferentHaar`)
+  and Yun (`arXiv:1303.2420`, Theorems 1.2 & 2.5, Corollary 4.6). (Note: `IntermediatePoleCancel.lean`
+  is an internal algebraic helper analogous to Deng–Espinosa Lemma 10, not a standalone claim.)
+* **Non-regular elliptic classes, Speh residual spectrum & asymptotic remainders**:
+  1. Full $I_{\mathrm{ell}}(f^{p, k})$ on $\mathrm{GL}_4(\mathbb{Q})$ also contains non-regular
+     elliptic classes ($Q(X)^2$ with irreducible quadratic $Q$, and central scalar classes when
+     $4 \mid k$), which are outside $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$.
+  2. Unlike $\mathrm{GL}_2$ and $\mathrm{GL}_3$, the non-tempered residual discrete spectrum of
+     $\mathrm{GL}_4(\mathbb{A}_{\mathbb{Q}})$ (Moeglin–Waldspurger) contains Speh representations
+     $J(\pi, 2)$ ($\pi$ cuspidal on $\mathrm{GL}_2$) in addition to $\mathbf{1}_{\mathrm{GL}_4}$.
+     Only $\mathbf{1}_{\mathrm{GL}_4}$ (at $z = 0$) and $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4})$
+     (at $u = 0$) arise from the $\xi = 0$ zero mode; Speh residual contributions remain inside the
+     dual/contour remainder terms $\Sigma_\alpha^{(4)}(\xi \neq 0)$, $\Sigma_\alpha^{(4)}(f^{p, k})$,
+     $\mathcal{C}_{3, \alpha}^{(4)}, \mathcal{C}_{4, \alpha}^{(4)}$, and $\mathcal{Q}_1, \mathcal{Q}_2$,
+     whose asymptotic $k \to \infty$ analysis (the Altuğ II/III stage) is future work.

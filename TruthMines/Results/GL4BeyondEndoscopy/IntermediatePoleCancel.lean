@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import TruthMines.Results.GL4BeyondEndoscopy.Statement
 
 /-!
@@ -117,6 +118,112 @@ theorem combinedIntermediatePole4_two_eq_zero
       _ = archDiscMomentTotal4 f_inf ((α : ℂ) * (-((1 : ℂ) / 2))) :=
             archDiscMomentBySig4_sum_eq_total f_inf _ (hInt _ hw_re)
   rw [hsum, hp_eq, gaussianMellinTilde_neg ((1 : ℂ) / 2)]
+  ring
+
+/-- Direct unfolding sanity check on `indentedVerticalContour`: for any function `fn` taking a
+constant value `c` along the three indentation box sides, the two horizontal `intervalIntegral`s
+cancel identically, leaving only the outer vertical rays and the left vertical segment. -/
+theorem indentedVerticalContour_const_box_eq
+    (fn : ℂ → ℂ) (c : ℂ) (η ε_u T₀ : ℝ)
+    (hbox_top : ∀ x : ℝ, fn ((x : ℂ) + Complex.I * (T₀ : ℂ)) = c)
+    (hbox_bot : ∀ x : ℝ, fn ((x : ℂ) - Complex.I * (T₀ : ℂ)) = c)
+    (hbox_left : ∀ t : ℝ, fn ((-(ε_u : ℂ)) + Complex.I * (t : ℂ)) = c) :
+    indentedVerticalContour fn η ε_u T₀ =
+      (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+        (∫ t in {t : ℝ | T₀ < |t|}, fn ((η : ℂ) + Complex.I * (t : ℂ)))) +
+      (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+        (∫ _t in (-T₀)..T₀, c)) := by
+  unfold indentedVerticalContour
+  simp_rw [hbox_top, hbox_bot, hbox_left, sub_self, mul_zero, add_zero]
+
+/-- Direct unfolding check on `indentedVerticalContour` for an affine-linear holomorphic function
+`u ↦ a + b * u` truncated outside `|Im u| ≤ T₀`: `indentedVerticalContour` agrees identically with
+the unindented vertical segment `(2π)⁻¹ ∫_{-T₀}^{T₀} (a + b * (η + i t)) dt`, locking both
+horizontal `intervalIntegral` parentheses and all oriented `(2π)⁻¹` / `(2π i)⁻¹` Cauchy signs. -/
+theorem indentedVerticalContour_truncated_affine_eq
+    (a b : ℂ) (η ε_u T₀ : ℝ) (hT₀ : 0 ≤ T₀) :
+    (let fn : ℂ → ℂ := fun u => if |u.im| ≤ T₀ then a + b * u else 0
+     indentedVerticalContour fn η ε_u T₀) =
+    (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      (∫ t in (-T₀)..T₀, (a + b * ((η : ℂ) + Complex.I * (t : ℂ))))) := by
+  dsimp only []
+  unfold indentedVerticalContour
+  have hray :
+      (∫ t in {t : ℝ | T₀ < |t|},
+        (if |((η : ℂ) + Complex.I * (t : ℂ)).im| ≤ T₀ then
+          a + b * ((η : ℂ) + Complex.I * (t : ℂ)) else 0)) = 0 := by
+    refine setIntegral_eq_zero_of_forall_eq_zero fun t ht => ?_
+    have him : ((η : ℂ) + Complex.I * (t : ℂ)).im = t := by simp
+    rw [him]
+    exact ite_eq_right (not_le.mpr ht)
+  have htop :
+      (fun x : ℝ =>
+        if |((x : ℂ) + Complex.I * (T₀ : ℂ)).im| ≤ T₀ then
+          a + b * ((x : ℂ) + Complex.I * (T₀ : ℂ)) else 0) =
+      (fun x : ℝ => a + b * ((x : ℂ) + Complex.I * (T₀ : ℂ))) := by
+    funext x
+    have him : |((x : ℂ) + Complex.I * (T₀ : ℂ)).im| = T₀ := by
+      simp [abs_of_nonneg hT₀]
+    rw [him, ite_eq_left le_rfl]
+  have hbot :
+      (fun x : ℝ =>
+        if |((x : ℂ) - Complex.I * (T₀ : ℂ)).im| ≤ T₀ then
+          a + b * ((x : ℂ) - Complex.I * (T₀ : ℂ)) else 0) =
+      (fun x : ℝ => a + b * ((x : ℂ) - Complex.I * (T₀ : ℂ))) := by
+    funext x
+    have him : |((x : ℂ) - Complex.I * (T₀ : ℂ)).im| = T₀ := by
+      simp [abs_of_nonneg hT₀]
+    rw [him, ite_eq_left le_rfl]
+  have hleft :
+      ∫ t in (-T₀)..T₀,
+        (if |((-(ε_u : ℂ)) + Complex.I * (t : ℂ)).im| ≤ T₀ then
+          a + b * ((-(ε_u : ℂ)) + Complex.I * (t : ℂ)) else 0) =
+      ∫ t in (-T₀)..T₀, (a + b * ((-(ε_u : ℂ)) + Complex.I * (t : ℂ))) := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [Set.uIcc_of_le (by linarith)] at ht
+    have him : |((-(ε_u : ℂ)) + Complex.I * (t : ℂ)).im| ≤ T₀ := by
+      simp only [Complex.add_im, Complex.neg_im, Complex.ofReal_im, neg_zero, Complex.mul_im,
+        Complex.I_re, one_mul, Complex.I_im, Complex.ofReal_re, zero_mul, zero_add]
+      exact abs_le.mpr ht
+    exact ite_eq_left him
+  rw [hray, mul_zero, zero_add, htop, hbot, hleft]
+  have hsub :
+      (fun x : ℝ => (a + b * ((x : ℂ) + Complex.I * (T₀ : ℂ))) -
+        (a + b * ((x : ℂ) - Complex.I * (T₀ : ℂ)))) =
+      (fun _ : ℝ => 2 * b * Complex.I * (T₀ : ℂ)) := by
+    funext x; ring
+  have hint_top : IntervalIntegrable
+      (fun x : ℝ => a + b * ((x : ℂ) + Complex.I * (T₀ : ℂ))) volume (-ε_u) η :=
+    (continuous_const.add (continuous_const.mul
+      (Complex.continuous_ofReal.add continuous_const))).intervalIntegrable _ _
+  have hint_bot : IntervalIntegrable
+      (fun x : ℝ => a + b * ((x : ℂ) - Complex.I * (T₀ : ℂ))) volume (-ε_u) η :=
+    (continuous_const.add (continuous_const.mul
+      (Complex.continuous_ofReal.sub continuous_const))).intervalIntegrable _ _
+  rw [← intervalIntegral.integral_sub hint_top hint_bot, hsub, intervalIntegral.integral_const]
+  have hvert (σ : ℂ) :
+      (∫ t in (-T₀)..T₀, (a + b * (σ + Complex.I * (t : ℂ)))) =
+        ((2 * T₀ : ℝ) : ℂ) * (a + b * σ) := by
+    have heq : (fun t : ℝ => a + b * (σ + Complex.I * (t : ℂ))) =
+        (fun t : ℝ => (a + b * σ) + (b * Complex.I) * (t : ℂ)) := by
+      funext t; ring
+    have hc1 : IntervalIntegrable (fun _ : ℝ => a + b * σ) volume (-T₀) T₀ :=
+      intervalIntegrable_const
+    have hc2 : IntervalIntegrable (fun t : ℝ => (b * Complex.I) * (t : ℂ)) volume (-T₀) T₀ :=
+      (continuous_const.mul Complex.continuous_ofReal).intervalIntegrable _ _
+    have hodd : (∫ t in (-T₀)..T₀, (t : ℂ)) = 0 := by
+      have hcast : (∫ t in (-T₀)..T₀, (t : ℂ)) = ((∫ t in (-T₀)..T₀, t : ℝ) : ℂ) :=
+        intervalIntegral.integral_ofReal
+      rw [hcast, integral_id]
+      norm_num
+    rw [heq, intervalIntegral.integral_add hc1 hc2, intervalIntegral.integral_const,
+        intervalIntegral.integral_const_mul, hodd, mul_zero, add_zero, Complex.real_smul]
+    push_cast; ring
+  rw [hvert (-(ε_u : ℂ)), hvert (η : ℂ), Complex.real_smul]
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hI : (Complex.I : ℂ) ≠ 0 := Complex.I_ne_zero
+  push_cast
+  field_simp [hpi, hI]
   ring
 
 end TruthMines.Results.GL4BeyondEndoscopy

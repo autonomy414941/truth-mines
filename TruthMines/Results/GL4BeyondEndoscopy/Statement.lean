@@ -5,31 +5,36 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import TruthMines.Results.GL4BeyondEndoscopy.Statement.Setup
 
 /-!
-# Unconditional Beyond Endoscopy Isolation of the Trivial and Principal-Series Spectrum from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$
+# Unconditional Beyond Endoscopy Poisson-Summation Isolation of $\mathbf{1}_{\mathrm{GL}_4}$ and $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4})$ from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$
 
 Non-proxy formal specification of the unconditional Beyond Endoscopy Poisson-summation isolation
-of the nontempered trivial representation $\mathbf{1}_{\mathrm{GL}_4}$ and the zero-frequency
-principal-series contribution $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ from
-the regular elliptic part $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ of the Arthur–Selberg trace
-formula for $\mathrm{GL}_4(\mathbb{Q})$:
+of the trivial representation $\mathbf{1}_{\mathrm{GL}_4}$ and the zero-frequency principal-series
+contribution $-\frac{1}{4}\operatorname{Tr}(\xi_{\mathrm{GL}_4}(f^{p, k}))$ from the regular
+elliptic part $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ of the Arthur–Selberg trace formula for
+$\mathrm{GL}_4(\mathbb{Q})$:
 
-* extending the unconditional Beyond Endoscopy Poisson-summation isolation stage from
+* extending the unconditional Beyond Endoscopy Poisson-summation zero-mode isolation stage from
   $\mathrm{GL}_2(\mathbb{Q})$ (Altuğ, *Compositio Math.* **151** (2015)) and
   $\mathrm{GL}_3(\mathbb{Q})$ (Deng & Espinosa, `arXiv:2603.21506v2`, Theorem 6; cf. Lee,
   `arXiv:2607.03083v1`, Theorem 1.3) to the regular elliptic trace $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$
   of $\mathrm{GL}_4(\mathbb{Q})$ (towards Arthur, *Problems for Beyond Endoscopy*,
-  *Adv. Math.* **327** (2018), §§2–3), and
+  *Adv. Math.* **327** (2018), §§2–3), while leaving non-trivial Moeglin–Waldspurger Speh residual
+  representations $J(\pi, 2)$ ($\pi$ cuspidal on $\mathrm{GL}_2(\mathbb{A}_{\mathbb{Q}})$) inside
+  the unestimated dual/contour remainder terms and excluding non-regular elliptic classes
+  ($Q(X)^2$ and $4 \mid k$ central classes) from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$; and
 * bypassing (rather than solving) the degree-4 non-Gorenstein overorder recursion problem posed in
-  Deng & Espinosa (`arXiv:2608.22431v1`, §1.5, p. 5) by feeding known monogenic Gorenstein inputs—Yun's
-  local orbital/ideal-zeta identity and functional equation (`arXiv:1303.2420`, Theorems 1.2 & 2.5,
-  Corollary 4.6) together with Aramata–Brauer entirity of $\zeta_E(s)/\zeta_{\mathbb{Q}}(s)$
-  (`TruthMines.ZetaMultiplicity.Aramata`)—into an overorder-free single-sum approximate functional
-  equation, `HigherRankBeyondEndoscopy` zero-frequency $q$-binomial evaluation, and three-torus
-  ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) Weyl integration on $\mathrm{GL}_4(\mathbb{R})$.
+  Deng & Espinosa (`arXiv:2608.22431v1`, §1.5, p. 5) by feeding known quartic monogenic inputs—Yun's
+  local orbital/ideal-zeta identity and local functional equation (`arXiv:1303.2420`, Theorems 1.2 &
+  2.5, Corollary 4.6), Tate's global Hecke functional equation (`TruthMines.Core.NumberTheory.Arith.Thesis`),
+  and Uchida / van der Waall Dedekind divisibility $\zeta_{\mathbb{Q}}(s) \mid \zeta_E(s)$ via the
+  solvable $S_4$ Galois closure and monomial Artin induction of the 3D augmentation representation
+  (`TruthMines.Core.NumberTheory.Artin.AnalyticLead`)—into an overorder-free single-sum approximate
+  functional equation, `HigherRankBeyondEndoscopy` zero-frequency $q$-binomial evaluation, and
+  three-torus ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) Weyl integration on $\mathrm{GL}_4(\mathbb{R})$.
 
 Clauses (1)–(4) serve as non-vacuity and fidelity witnesses locking measure normalizations,
-Hecke traces, Cartan signature partitions, and known Yun–Aramata–Brauer $L$-function inputs;
-Clause (5) states the novel $\mathrm{GL}_4(\mathbb{Q})$ spectral isolation identity.
+Hecke traces, Cartan signature partitions, and known Yun / Uchida–van der Waall $L$-function inputs;
+Clause (5) states the $\mathrm{GL}_4(\mathbb{Q})$ zero-mode isolation identity.
 -/
 
 @[expose] public section

@@ -908,18 +908,24 @@ def shiftedContourQ1 (f_inf : RealGL4 → ℂ) (p k : ℕ) (α σ₁ : ℝ) : �
   ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
     ∫ t : ℝ, zeroModeIntegrand1 f_inf p k α ((σ₁ : ℂ) + Complex.I * (t : ℂ))
 
+/-- Oriented indented vertical contour integral `(2π i)⁻¹ ∫_{Γ_{η, ε_u, T₀}} fn(u) du` along
+`Re(u) = η` (`|t| > T₀`) indented to the left around `0` via the three segments
+`[η - i T₀ → -ε_u - i T₀]`, `[-ε_u - i T₀ → -ε_u + i T₀]`, and `[-ε_u + i T₀ → η + i T₀]`
+(matching `Γ_{η, ε, T}` of Deng–Espinosa `arXiv:2603.21506v2`, §9.2). -/
+def indentedVerticalContour (fn : ℂ → ℂ) (η ε_u T₀ : ℝ) : ℂ :=
+  (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      (∫ t in {t : ℝ | T₀ < |t|}, fn ((η : ℂ) + Complex.I * (t : ℂ)))) +
+    (((2 * (Real.pi : ℂ) * Complex.I)⁻¹) *
+      ((∫ x in (-ε_u)..η, fn ((x : ℂ) + Complex.I * (T₀ : ℂ))) -
+       (∫ x in (-ε_u)..η, fn ((x : ℂ) - Complex.I * (T₀ : ℂ))))) +
+    (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      (∫ t in (-T₀)..T₀, fn ((-(ε_u : ℂ)) + Complex.I * (t : ℂ))))
+
 /-- Shifted dual indented contour integral `𝒬_{2, η, ε_u, T₀, α}^{(4)}(f^{p, k})` along `Re(u) = η`
 (`0 < η < 1/4`) indented to the left of `u = 0` along `[-ε_u, η] × [-T₀, T₀]`
 (matching `Γ_{η, ε, T}` of Deng–Espinosa `arXiv:2603.21506v2`, §9.2). -/
 def shiftedContourQ2 (f_inf : RealGL4 → ℂ) (p k : ℕ) (α η ε_u T₀ : ℝ) : ℂ :=
-  let fn := zeroModeIntegrand2 f_inf p k α
-  (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-      ∫ t in {t : ℝ | T₀ < |t|}, fn ((η : ℂ) + Complex.I * (t : ℂ))) +
-    (((2 * (Real.pi : ℂ) * Complex.I)⁻¹) *
-      (∫ x in (-ε_u)..η, fn ((x : ℂ) + Complex.I * (T₀ : ℂ)) -
-       ∫ x in (-ε_u)..η, fn ((x : ℂ) - Complex.I * (T₀ : ℂ)))) +
-    (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-      ∫ t in (-T₀)..T₀, fn ((-(ε_u : ℂ)) + Complex.I * (t : ℂ)))
+  indentedVerticalContour (zeroModeIntegrand2 f_inf p k α) η ε_u T₀
 
 /-- Residue coefficient `κ_{m, k, p}^{(4)} = Res_{u = 1/m} 𝔻_4(u; p^k)` for `m ∈ {2, 3, 4}`. -/
 def zeroFreqResidueKappa4 (p k m : ℕ) : ℂ :=
