@@ -11918,7 +11918,7 @@ def run_foil33_displaced_collar_spherical_harge_and_signed_z2_audit() -> Dict[st
             csch2 = (1.0 / math.sinh(u)) ** 2 if u < 40.0 else 0.0
             sv = max(1e-4, sv - ((1.0 / sv) + sv - sy * cth) / max(-(1.0 / (sv * sv)) + 1.0 + (sy * sy) * csch2, 1e-8))
         u = sv * sy
-        lb = math.log(u) + 0.5 * sv * sv - (u - math.log(0.5 * (1.0 - math.exp(-2.0 * u))) if u > 20.0 else math.log(math.sinh(u)))
+        lb = math.log(u) + 0.5 * sv * sv - (u + math.log(0.5 * (1.0 - math.exp(-2.0 * u))) if u > 20.0 else math.log(math.sinh(u)))
         return min(1.0, math.exp(lb))
 
     vars_A = [1.1328, 1.3295, 1.3924, 0.9477, 0.6438, 0.4227, 0.6067]
@@ -12294,8 +12294,119 @@ def run_foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit() -> Dict
     }
 
 
+def run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit() -> Dict[str, object]:
+    """Foil 36 (RT-113..116): Nyquist & exact ln(sinh u) refinement of Theorem 15.1(2) species-anisotropic Step B
+    (mu_chart=+0.4034 at k=(pi,pi,0,0) -> b>=34.65 vs 33.36), orthogonal-color zero-Lambda_collar BCH commutator counterexample
+    to 222740Z's +0.025 rad allowance (0.0759/0.0923 rad, K_G=5.5922/7.3538) + repaired r_exit=(0.7823,0.6925),
+    exact 223323Z n=10 (4 plaqs + 6 pins, 9 deg-2 links, 2^-36) comb counterexample + Bessel-ratio majorization
+    closing marginalized Bennett Eq. (1) up to b_in<=0.130421, and 4D U(1) deletion delta_U1 > 7.73 delta_SU2."""
+    from collections import Counter
+    from fractions import Fraction as Fr
+    from scipy.special import i0e, ive
+
+    # RT-113: Exact 17-constraint Cell-KP Spherical-Harge threshold on Step B gamma=0.56 at mu_chart=0.4034 vs 0.4190
+    vars_B = [1.4516, 1.7811, 1.3321, 1.0082, 0.4380, 0.4569, 0.6400]
+    mult_7 = [1.0, 1.0, 2.0, 8.0, 1.0, 2.0, 2.0]
+    R2_B56 = [0.56 * v * (1.0 + 0.07 * math.log(m)) for v, m in zip(vars_B, mult_7)]
+
+    def harge_p(b, mu_c, r2, v3):
+        mu_e = mu_c + 2.0 / (48.0 * b)
+        y = 3.0 * b * mu_e * r2 / v3
+        if y <= 1.0001:
+            return 1.0
+        lo, hi = 1e-4, 60.0
+        for _ in range(42):
+            mid = 0.5 * (lo + hi)
+            cth = 1.0 / math.tanh(mid) if mid < 25.0 else 1.0
+            if mid / (cth - 1.0 / mid) < y:
+                lo = mid
+            else:
+                hi = mid
+        xm = 0.5 * (lo + hi)
+        return math.exp(math.log(xm) - (xm - math.log(2.0) if xm > 30 else math.log(math.sinh(xm))) + (xm * xm) / (2.0 * y))
+
+    def cell_kp_b(mu_c):
+        tgt = (1.0 / 80.0) * math.exp(-1.46)
+        lo, hi = 10.0, 120.0
+        for _ in range(42):
+            mb = 0.5 * (lo + hi)
+            s17 = sum(m * harge_p(mb, mu_c, r2, v) for m, r2, v in zip(mult_7, R2_B56, vars_B))
+            if s17 < tgt:
+                hi = mb
+            else:
+                lo = mb
+        return round(0.5 * (lo + hi), 2)
+
+    b_stepB_claimed = cell_kp_b(0.4190)
+    b_stepB_nyquist = cell_kp_b(0.4034)
+
+    # RT-114: Zero-Lambda_collar 4-star orthogonal-color BCH shift inside K0
+    def zero_lam_bch(c_v, w2_cap, rlk_cap):
+        sm = min(math.sqrt(rlk_cap), math.sqrt(w2_cap / 2.0)) - 1e-4
+        cs, ss = math.cos(sm), math.sin(sm)
+        # C1..C4 sum to 4*(cos^2 s, 0, 0, sin^2 s)!
+        h0 = 2.0 * c_v + 4.0 * (cs * cs)
+        h3 = 4.0 * (ss * ss)
+        kg = math.hypot(h0, h3)
+        return round(kg, 4), round(math.acos(h0 / kg), 4)
+
+    kg_A, th_A = zero_lam_bch(1.0, 0.22, 0.14)
+    kg_B, th_B = zero_lam_bch(2.0, 0.36, 0.22)
+
+    # RT-115: 223323Z n=10 (4 plaqs + 6 pins, 9 deg-2 free links, 2^-36) + Bessel-ratio majorization <= 0.5985
+    is_cb = lambda x, mu: (mu == 0 and [c % 2 for c in x] == [0, 0, 0, 0]) or (mu == 1 and [c % 2 for c in x][1:] == [0, 0, 0]) or (mu == 2 and [c % 2 for c in x][2:] == [0, 0]) or (mu == 3 and (x[3] % 2) == 0)
+    fsh = lambda x, mu: tuple((x[m] + (1 if m == mu else 0)) % 8 for m in range(4))
+    ldeg = Counter()
+    for j in range(4):
+        bs = (1, j, 0, 0)
+        for e in ((bs, 0), (fsh(bs, 0), 1), (fsh(bs, 1), 0), (bs, 1)):
+            if not is_cb(*e):
+                ldeg[e] += 1
+    bdeg1 = {e for e, d in ldeg.items() if d == 1}
+    for X, mu in (((0, 0, 0, 0), 0), ((0, 2, 0, 0), 0), ((0, 0, 0, 0), 1), ((0, 1, 0, 0), 1), ((1, 0, 0, 0), 1), ((1, 1, 0, 0), 1)):
+        bf = [2 * c for c in X]
+        for eps in itertools.product((0, 1), repeat=4):
+            z = tuple((bf[m] + eps[m]) % 8 for m in range(4))
+            fp = tuple(e for e in ((z, mu), (fsh(z, mu), mu)) if not is_cb(*e))
+            if len(fp) == 1 and fp[0] in bdeg1:
+                ldeg[fp[0]] += 1  # counts 2 paths -> divide by 2 below!
+    # Above added +2 per matched pin, so total deg = 1 + 2 = 3 (1 plaq + 1 pin of mult 2/16):
+    n_free_9 = len(ldeg) == 9 and all(d in (2, 3) for d in ldeg.values()) and len(bdeg1) == 6
+    coeff_2m36 = (Fr(2, 16) ** 6) * (Fr(1, 4) ** 9) == Fr(1, 2 ** 36)
+    e_eta = math.exp(math.asinh(3.0 / 16.8))
+    max_bes_rat = max(
+        (float(ive(tk + 1, bv) / ive(1, bv)) * e_eta) / float(ive(tk + 1, 2.0 * bv) / ive(1, 2.0 * bv))
+        for bv in (1e-4, 0.02081, 0.08, 0.130421)
+        for tk in range(1, 25)
+    )
+    xi_line_ub_at_01304 = round(2.0 * (max_bes_rat ** 6), 6)
+
+    # RT-116: 4D U(1) deletion delta_U1 at b=1.04 and b=1.40 + 223120Z 4D SU(2) posterior volume obstruction
+    def u1_del(bv, cu=0.640):
+        i0b, i03 = float(i0e(bv)), float(i0e(3.0 * bv))
+        q1b, q23 = float(ive(1, bv) / i0b), float(ive(2, 3.0 * bv) / i03)
+        Hu = 1.0 + 2.0 * sum(float(ive(m, bv) / i0b) * (float(ive(m, 3.0 * bv) / i03) ** 2) for m in range(1, 25))
+        xa = (cu ** 2) * (q1b ** 4) * ((1.0 - q23 ** 4) ** 2) / (Hu ** 4)
+        return xa / (2.0 * ((1.0 + xa) ** 4 + xa))
+
+    du1_min = min(u1_del(1.04), u1_del(1.40))
+    ts = Fr(1, 5); lb4 = ts / (4 + ts * ts / 6); cb4 = 3 * (lb4 ** 4)
+    vol4 = 12288 * (16384 ** 3)
+    post_su2_4d = float((4 * vol4 - 1) * (cb4 ** 2) / 4 - (ts * ts / 8) * (16 / (1 - 8 * ts / 4) - 2))
+
+    return {
+        "rt113_stepB_aniso_b_claimed_vs_nyquist": [b_stepB_claimed, b_stepB_nyquist],
+        "rt114_zero_lambda_KG_and_theta_stepA_stepB": [[kg_A, th_A], [kg_B, th_B]],
+        "rt115_comb_n10_2m36_and_bessel_majorization": {
+            "n10_9links_and_2m36_verified": bool(n_free_9 and coeff_2m36),
+            "max_bessel_ratio_and_xi_ub_at_0p130421": [round(max_bes_rat, 6), xi_line_ub_at_01304],
+        },
+        "rt116_u1_deletion_min_and_su2_posterior_row": [round(du1_min, 7), round(post_su2_4d, 1)],
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 35 red-team foil engines (RT-1 through RT-112) and verifies every invariant assertion."""
+    """Executes all 36 red-team foil engines (RT-1 through RT-116) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -12347,6 +12458,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil33 = run_foil33_displaced_collar_spherical_harge_and_signed_z2_audit()
     foil34 = run_foil34_thm13_logdet_bessel_den_and_fat_ursell4_audit()
     foil35 = run_foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit()
+    foil36 = run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -13019,8 +13131,8 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f33_103["stepA_b16_prob_and_ratio_vs_e984"][1] > 900.0
     assert f33_103["stepB_b16_prob_and_ratio_vs_e984"][1] > 20.0
     assert f33_104["spherical_harge_id_err"] < 1e-11 and f33_104["single_cell_120dof_secant_det_at_0p746"] > 4.0e7
-    assert 60.0 < f33_104["rigorous_b_kp_stepA_base_and_stepB_base"][0] < 65.0
-    assert 48.0 < f33_104["rigorous_b_kp_stepA_base_and_stepB_base"][1] < 53.0
+    assert 68.0 < f33_104["rigorous_b_kp_stepA_base_and_stepB_base"][0] < 72.0
+    assert 53.0 < f33_104["rigorous_b_kp_stepA_base_and_stepB_base"][1] < 57.0
     assert f33_105["monopole_cube_ferro_lifts_of_4096"] == 0
     assert f33_105["twist_sheet_ratio_4pow4_lb_and_2pow3_exact"][0] > 1.332 and f33_105["twist_sheet_ratio_4pow4_lb_and_2pow3_exact"][1] > 60.0
 
@@ -13047,8 +13159,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f35_111["rough_output_ratio_vs_1_div_12"] < 1.0 / 12.0
     assert f35_112 > 27.0 / 200000.0
 
+    # Foil 36: Anisotropic Zero-N1 Nyquist refinement (RT-113), zero-Lambda_collar BCH commutator foil (RT-114),
+    # 223323Z n=10 (2^-36) comb counterexample + Bessel-ratio Bennett closure (RT-115), and 4D U(1) deletion foil (RT-116):
+    f36_113 = foil36["rt113_stepB_aniso_b_claimed_vs_nyquist"]
+    f36_114 = foil36["rt114_zero_lambda_KG_and_theta_stepA_stepB"]
+    f36_115 = foil36["rt115_comb_n10_2m36_and_bessel_majorization"]
+    f36_116 = foil36["rt116_u1_deletion_min_and_su2_posterior_row"]
+    assert 33.0 < f36_113[0] < 33.8 and 34.2 < f36_113[1] < 35.1
+    assert f36_114[0][0] < 5.73 and f36_114[0][1] > 0.075
+    assert f36_114[1][0] < 7.50 and f36_114[1][1] > 0.090
+    assert f36_115["n10_9links_and_2m36_verified"] is True
+    assert f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][0] < 0.601 and f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][1] < 0.10
+    assert f36_116[0] > 1.04e-3 and f36_116[1] > 1.874e7
+
     return {
-        "status": "ALL_35_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_36_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -13085,6 +13210,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil33_displaced_collar_spherical_harge_and_signed_z2_audit": foil33,
         "foil34_thm13_logdet_bessel_den_and_fat_ursell4_audit": foil34,
         "foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit": foil35,
+        "foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit": foil36,
     }
 
 
