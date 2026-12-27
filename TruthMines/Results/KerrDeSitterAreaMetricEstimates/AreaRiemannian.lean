@@ -75,7 +75,6 @@ def conformalRiemannianMetric {μ : ℝ} (hm : μ≠0) (a : Plane→ℝ)
     simp only [conformalAreaPair,smul_apply,smul_eq_mul,flatAreaPair_apply];ring
   nondegenerate := by
     intro q v w h
-    change (v:Plane)=(w:Plane)
     change (conformalAreaPair μ a q) (v:Plane)=(conformalAreaPair μ a q) (w:Plane) at h
     by_contra hne
     have hv : (v:Plane)-(w:Plane)≠0 := sub_ne_zero.mpr hne
