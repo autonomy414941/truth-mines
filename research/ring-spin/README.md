@@ -93,3 +93,14 @@ the adjugate identity and the Lorentzian normalization. Run
 coefficient on circular sections and on stationary horizontal lifts.
 These exact controls include equal and opposite spins, one vanishing
 spin, the static spherical limit and all three earlier ring samples.
+
+## Mixed two-forms and the projected connection
+
+Run `python3 projected_clifford.py` for exact spin projector and
+curvature identities. Run `python3 projected_spin.py` to test the
+two predicted curvature scales with the actual metric derivatives
+at three large radii. The latter covers five limiting directions,
+including a complex combination, for ordinary and horizontal transport.
+The flat control with at most one rotation vanishes in the unused
+angular direction. With two rotations the projected connection can
+have curvature even on a flat background.
