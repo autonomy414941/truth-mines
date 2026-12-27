@@ -29,7 +29,7 @@ public lemma phase_sum (a : Triple v) (s : Finset B) :
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi,Finset.prod_insert hi,AddChar.map_add_eq_mul,ih]
 
-private lemma box_transform (J : Orders) (ξ : Triple v) :
+public lemma box_transform (J : Orders) (ξ : Triple v) :
     (∫ y in box v J, phase v χ (∑ i, ξ i * y i) ∂tensorHaar v) =
       if ∀ i, ‖ξ i‖ * v.step ^ J i ≤ 1 then ∏ i, q v ^ J i else 0 := by
   rw [tensorHaar,box,Measure.restrict_pi_pi]
@@ -51,7 +51,7 @@ private lemma box_volume (J : Orders) :
     zero_le_one,implies_true,ite_true] at h
   exact h
 
-private lemma ray_cutoff (x : Base) (w : Angles v) (p : ℤ) (z : Angular v) (J : Orders) :
+public lemma ray_cutoff (x : Base) (w : Angles v) (p : ℤ) (z : Angular v) (J : Orders) :
     (∀ i, ‖entry v p z * fiber v x w i‖ * v.step ^ J i ≤ 1) ↔
       ∀ i, (J i : ℤ) ≤ p + x.κ i := by
   apply forall_congr'

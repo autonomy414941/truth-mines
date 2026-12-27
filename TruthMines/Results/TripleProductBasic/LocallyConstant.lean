@@ -22,7 +22,7 @@ variable {K : Type} [Field K] [NumberField K] (v : FinPlace K)
 
 open scoped Classical
 
-private lemma smooth_cut {X : Type} [TopologicalSpace X] {s : Set X} (hs : IsClopen s)
+public lemma smooth_cut {X : Type} [TopologicalSpace X] {s : Set X} (hs : IsClopen s)
     {f : X → ℂ} (hf : IsLocallyConstant f) : IsLocallyConstant (s.indicator f) := by
   rw [IsLocallyConstant.iff_exists_open] at *
   intro x
@@ -61,7 +61,7 @@ private lemma smooth_shape (r : Raw) :
   · simp only [Raw.shapeFunction,ite_eq_right he]
     exact (smooth_disk v _).comp_continuous continuous_snd.snd
 
-private lemma smooth_box (J : Orders) : IsClopen (box v J) := by
+public lemma smooth_box (J : Orders) : IsClopen (box v J) := by
   constructor
   · exact isClosed_set_pi (fun _ _ => Metric.isClosed_closedBall)
   · apply isOpen_set_pi (Set.finite_univ)
