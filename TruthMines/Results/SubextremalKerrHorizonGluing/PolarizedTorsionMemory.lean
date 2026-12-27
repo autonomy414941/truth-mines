@@ -60,16 +60,16 @@ def weightedY (A : Pt2→ℝ) (p : Pt2) :=
 lemma gain_seed_pos (o : ℝ) : 0<gain Waveform.seed o :=
   div_pos (mul_pos (Real.exp_pos _) (Waveform.seed_pos _)) (by norm_num)
 
-variable {A : Pt2→ℝ} (hA : ContDiff ℝ smoothOrder A)
+variable {A : Pt2→ℝ} (hA : ContDiff ℝ 2 A)
 include hA
 
 lemma scalarFlux_x (f : Waveform) (o : ℝ) (p : Pt2) :
     pderivX (scalarFlux f o A) p=Real.exp o*Waveform.flux f f*A p*pderivX A p := by
-  have h := hasDerivAt_pderivX (x:=p.1) (y:=p.2) (hA.differentiable (by simp [smoothOrder]) p)
+  have h := hasDerivAt_pderivX (x:=p.1) (y:=p.2) (hA.differentiable (by norm_num) p)
   have hs : DifferentiableAt ℝ (scalarFlux f o A) p := by
     unfold scalarFlux
     have hC : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux f f/2) p := differentiableAt_const _
-    have hQ : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by simp [smoothOrder]) p).pow 2
+    have hQ : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by norm_num) p).pow 2
     convert hC.fun_mul hQ using 1
     funext q; ring
   apply (hasDerivAt_pderivX hs).unique
@@ -79,11 +79,11 @@ lemma scalarFlux_x (f : Waveform) (o : ℝ) (p : Pt2) :
 
 lemma scalarFlux_y (f : Waveform) (o : ℝ) (p : Pt2) :
     pderivY (scalarFlux f o A) p=Real.exp o*Waveform.flux f f*A p*pderivY A p := by
-  have h := hasDerivAt_pderivY (x:=p.1) (y:=p.2) (hA.differentiable (by simp [smoothOrder]) p)
+  have h := hasDerivAt_pderivY (x:=p.1) (y:=p.2) (hA.differentiable (by norm_num) p)
   have hs : DifferentiableAt ℝ (scalarFlux f o A) p := by
     unfold scalarFlux
     have hC : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux f f/2) p := differentiableAt_const _
-    have hQ : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by simp [smoothOrder]) p).pow 2
+    have hQ : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by norm_num) p).pow 2
     convert hC.fun_mul hQ using 1
     funext q; ring
   apply (hasDerivAt_pderivY hs).unique
@@ -114,7 +114,7 @@ theorem singleGradient_x (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o 
   intro U
   have he (t : ℝ) : U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p)=
       impulse (singlePulse f A o) 2 E.x E.y (windowPoint o t p) :=
-    E.gradient_x ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt.of_le (by simp [smoothOrder]))
+    E.gradient_x ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
       (Eventually.of_forall (congrFun hΩ))
   simp_rw [he]
   simpa using singleImpulse hA f o p 2 (Or.inl rfl) E.x E.y
@@ -127,7 +127,7 @@ theorem singleGradient_y (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o 
   intro U
   have he (t : ℝ) : U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p)=
       impulse (singlePulse f A o) 3 E.y (-E.x) (windowPoint o t p) :=
-    E.gradient_y ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt.of_le (by simp [smoothOrder]))
+    E.gradient_y ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
       (Eventually.of_forall (congrFun hΩ))
   simp_rw [he]
   have h := singleImpulse hA f o p 3 (Or.inr rfl) E.y (-E.x)

@@ -832,8 +832,8 @@ def uMulPt2_4 (g : Pt2 → ℝ) (z : Vec4) : ℝ := z 0 * g (z 2, z 3)
 /-- `(1/2) (z 0)^2`-multiplied horizon function: `z ↦ (1/2) * (z 0)^2 * q (projH4 z)`. -/
 def uSqHalfProj4 (q : Vec4 → ℝ) (z : Vec4) : ℝ := (1 / 2 : ℝ) * (z 0) ^ 2 * q (projH4 z)
 
-lemma contDiff_liftPt2_4 {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder g) :
-    ContDiff ℝ smoothOrder (liftPt2_4 g) :=
+lemma contDiff_liftPt2_4 {g : Pt2 → ℝ} {r : WithTop ℕ∞} (hg : ContDiff ℝ r g) :
+    ContDiff ℝ r (liftPt2_4 g) :=
   hg.comp (((coordCLM4 2).contDiff).prodMk ((coordCLM4 3).contDiff))
 
 lemma contDiff_uMulPt2_4 {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder g) :

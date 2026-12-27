@@ -171,10 +171,9 @@ lemma XYJetZeroAt.comp_projH4 {m : ℕ} {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDis
       (ih (contDiffOn_smooth_pderiv4 hopen 2 hf_cd) hf.2.1).congr_on hp₀ (hp_eq 2 (by decide)),
       (ih (contDiffOn_smooth_pderiv4 hopen 3 hf_cd) hf.2.2).congr_on hp₀ (hp_eq 3 (by decide))⟩
 
-lemma pderiv4_two_three_liftPt2 {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder g) (z : Vec4) :
+lemma pderiv4_two_three_liftPt2_of_diff {g : Pt2 → ℝ} (hdg : Differentiable ℝ g) (z : Vec4) :
     pderiv4 2 (fun w : Vec4 => g (w 2, w 3)) z = pderivX g (z 2, z 3) ∧
     pderiv4 3 (fun w : Vec4 => g (w 2, w 3)) z = pderivY g (z 2, z 3) := by
-  have hdg : Differentiable ℝ g := hg.differentiable (by simp [smoothOrder])
   have hdl : Differentiable ℝ (fun w : Vec4 => g (w 2, w 3)) :=
     hdg.comp (((coordCLM4 2).differentiable).prodMk ((coordCLM4 3).differentiable))
   constructor
@@ -196,6 +195,11 @@ lemma pderiv4_two_three_liftPt2 {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder
       ext s; simp [basisVec4_apply]
     rw [hfn, mul_one, h0] at h1
     exact pderiv4_eq_of_hasDerivAt (hdl z) h1
+
+lemma pderiv4_two_three_liftPt2 {g : Pt2 → ℝ} (hg : ContDiff ℝ smoothOrder g) (z : Vec4) :
+    pderiv4 2 (fun w : Vec4 => g (w 2, w 3)) z = pderivX g (z 2, z 3) ∧
+    pderiv4 3 (fun w : Vec4 => g (w 2, w 3)) z = pderivY g (z 2, z 3) :=
+  pderiv4_two_three_liftPt2_of_diff (hg.differentiable (by simp [smoothOrder])) z
 
 lemma xyJetZeroAt_of_dirs2_zero {p₀ : Pt2} {H : Pt2 → ℝ}
     (hH : ContDiff ℝ smoothOrder H)

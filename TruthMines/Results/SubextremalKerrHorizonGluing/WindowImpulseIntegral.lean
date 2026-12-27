@@ -36,7 +36,7 @@ lemma volumeD_y (z : Vec4) : volumeD 3 z =
     pderiv4_three_liftPt2_4 contDiff_roundAreaWeight2]
   rfl
 
-variable {a b : Pt2→ℝ} (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ smoothOrder b)
+variable {a b : Pt2→ℝ} (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b)
 
 include ha hb
 
@@ -63,19 +63,19 @@ theorem impulse_integral_full (f g : Waveform)
     simp [mixedPulse,windowPoint,u]
   have hx (t : ℝ) : pderiv4 2 ρ (windowPoint o t p)=vx t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_angle f g ha hb _ _ 2 (by decide),
-      pderiv4_two_liftPt2_4 ha,pderiv4_two_liftPt2_4 hb]
+      show pderiv4 2 (liftPt2_4 a)=liftPt2_4 (pderivX a) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (ha.differentiable (by norm_num)) z).1,show pderiv4 2 (liftPt2_4 b)=liftPt2_4 (pderivX b) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (hb.differentiable (by norm_num)) z).1]
     simp [windowPoint,vx,liftPt2_4]
   have hy (t : ℝ) : pderiv4 3 ρ (windowPoint o t p)=vy t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_angle f g ha hb _ _ 3 (by decide),
-      pderiv4_three_liftPt2_4 ha,pderiv4_three_liftPt2_4 hb]
+      show pderiv4 3 (liftPt2_4 a)=liftPt2_4 (pderivY a) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (ha.differentiable (by norm_num)) z).2,show pderiv4 3 (liftPt2_4 b)=liftPt2_4 (pderivY b) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (hb.differentiable (by norm_num)) z).2]
     simp [windowPoint,vy,liftPt2_4]
   have hdX (t : ℝ) : pderiv4 2 (pderiv4 1 ρ) (windowPoint o t p)=vx.diff t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_lateral f g ha hb _ _ 2 (by decide),
-      pderiv4_two_liftPt2_4 ha,pderiv4_two_liftPt2_4 hb]
+      show pderiv4 2 (liftPt2_4 a)=liftPt2_4 (pderivX a) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (ha.differentiable (by norm_num)) z).1,show pderiv4 2 (liftPt2_4 b)=liftPt2_4 (pderivX b) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (hb.differentiable (by norm_num)) z).1]
     simp [windowPoint,liftPt2_4,vx,Waveform.mix_diff]
   have hdY (t : ℝ) : pderiv4 3 (pderiv4 1 ρ) (windowPoint o t p)=vy.diff t := by
     rw [show ρ=mixedPulse f g a b o from rfl,mixedPulse_lateral f g ha hb _ _ 3 (by decide),
-      pderiv4_three_liftPt2_4 ha,pderiv4_three_liftPt2_4 hb]
+      show pderiv4 3 (liftPt2_4 a)=liftPt2_4 (pderivY a) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (ha.differentiable (by norm_num)) z).2,show pderiv4 3 (liftPt2_4 b)=liftPt2_4 (pderivY b) from funext fun z=>(pderiv4_two_three_liftPt2_of_diff (hb.differentiable (by norm_num)) z).2]
     simp [windowPoint,liftPt2_4,vy,Waveform.mix_diff]
   have he (t : ℝ) : impulse ρ i α β (windowPoint o t p)=
       Real.exp o*(Real.exp t/2*
@@ -123,7 +123,7 @@ theorem gradient_integral_x (E : Polarization) (Ω : Vec4→ℝ)
   intro ρ A
   have he (t : ℝ) : A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p)=
       impulse ρ 2 E.x E.y (windowPoint o t p) :=
-    E.gradient_x ((mixedPulse_smooth f g ha hb o).contDiffAt.of_le (by simp [smoothOrder]))
+    E.gradient_x ((mixedPulse_smooth f g ha hb o).contDiffAt)
       (Eventually.of_forall (congrFun hΩ))
   simp_rw [he]
   simpa using impulse_integral ha hb f g hf hg o p 2 (Or.inl rfl) E.x E.y
@@ -139,7 +139,7 @@ theorem gradient_integral_y (E : Polarization) (Ω : Vec4→ℝ)
   intro ρ A
   have he (t : ℝ) : A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p)=
       impulse ρ 3 E.y (-E.x) (windowPoint o t p) :=
-    E.gradient_y ((mixedPulse_smooth f g ha hb o).contDiffAt.of_le (by simp [smoothOrder]))
+    E.gradient_y ((mixedPulse_smooth f g ha hb o).contDiffAt)
       (Eventually.of_forall (congrFun hΩ))
   simp_rw [he]
   simpa using impulse_integral ha hb f g hf hg o p 3 (Or.inr rfl) E.y (-E.x)

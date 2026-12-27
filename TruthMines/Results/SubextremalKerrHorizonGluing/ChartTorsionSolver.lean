@@ -126,11 +126,11 @@ theorem coefficient_spec (hfo : ∀ p,f (-p) = -f p) (hgo : ∀ p,g (-p) = -g p)
 the regular chart without changing their derivatives on the support
 of the solved coefficients. -/
 def baseline (i : Fin 3) (p : Pt2) :=
-  poleCut 3 (7/2) p*(![p.1^2/2,p.1*p.2,p.2^2/2]:Fin 3→ℝ) i
+  poleCut (13/4) (7/2) p*(![p.1^2/2,p.1*p.2,p.2^2/2]:Fin 3→ℝ) i
 
 omit hf hg in
 lemma baseline_smooth (i : Fin 3) : ContDiff ℝ smoothOrder (baseline i) := by
-  have h := poleCut_smooth 3 (7/2)
+  have h := poleCut_smooth (13/4) (7/2)
   unfold baseline
   fin_cases i <;> simp <;> fun_prop
 
@@ -140,17 +140,17 @@ lemma baseline_even (i : Fin 3) (p : Pt2) : baseline i (-p)=baseline i p := by
   fin_cases i <;> simp [poleCut_even]
 
 omit hf hg in
-lemma baseline_gradient {p : Pt2} (hp : normSq2 p<3) :
+lemma baseline_gradient {p : Pt2} (hp : normSq2 p<13/4) :
     pderivX (baseline 0) p=p.1 ∧ pderivY (baseline 0) p=0 ∧
     pderivX (baseline 1) p=p.2 ∧ pderivY (baseline 1) p=p.1 ∧
     pderivX (baseline 2) p=0 ∧ pderivY (baseline 2) p=p.2 := by
   have hn : Continuous normSq2 := by unfold normSq2; fun_prop
-  have ho : IsOpen {q : Pt2|normSq2 q<3} := isOpen_lt hn continuous_const
+  have ho : IsOpen {q : Pt2|normSq2 q<13/4} := isOpen_lt hn continuous_const
   have he (i : Fin 3) : baseline i =ᶠ[𝓝 p] fun q=>(![q.1^2/2,q.1*q.2,q.2^2/2]:Fin 3→ℝ) i := by
     filter_upwards [ho.mem_nhds hp] with q hq
-    change normSq2 q<3 at hq
+    change normSq2 q<13/4 at hq
     unfold baseline
-    rw [poleCut_one (by norm_num : (3:ℝ)<7/2) hq.le,one_mul]
+    rw [poleCut_one (by norm_num : (13/4:ℝ)<7/2) hq.le,one_mul]
   have h₀ := (he 0).fderiv_eq (𝕜:=ℝ)
   have h₁ := (he 1).fderiv_eq (𝕜:=ℝ)
   have h₂ := (he 2).fderiv_eq (𝕜:=ℝ)

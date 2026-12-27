@@ -112,20 +112,20 @@ def mixedPulse (f g : Waveform) (a b : Pt2→ℝ) (o : ℝ) (z : Vec4) :=
   Waveform.mix f g (a (z 2,z 3)) (b (z 2,z 3)) (z 1-o)
 
 lemma mixedPulse_smooth (f g : Waveform) {a b : Pt2→ℝ}
-    (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ smoothOrder b) (o : ℝ) :
-    ContDiff ℝ smoothOrder (mixedPulse f g a b o) := by
-  have h₀ : ContDiff ℝ smoothOrder (fun w : Vec4=>w 1-o) := (coordCLM4 1).contDiff.sub contDiff_const
-  change ContDiff ℝ smoothOrder (fun w=>liftPt2_4 a w*f (w 1-o)+liftPt2_4 b w*g (w 1-o))
-  exact ((contDiff_liftPt2_4 ha).mul (f.smooth.comp h₀)).add
-    ((contDiff_liftPt2_4 hb).mul (g.smooth.comp h₀))
+    (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b) (o : ℝ) :
+    ContDiff ℝ 2 (mixedPulse f g a b o) := by
+  have h₀ : ContDiff ℝ 2 (fun w : Vec4=>w 1-o) := (coordCLM4 1).contDiff.sub contDiff_const
+  change ContDiff ℝ 2 (fun w=>liftPt2_4 a w*f (w 1-o)+liftPt2_4 b w*g (w 1-o))
+  exact ((contDiff_liftPt2_4 ha).mul ((f.smooth.of_le (by simp)).comp h₀)).add
+    ((contDiff_liftPt2_4 hb).mul ((g.smooth.of_le (by simp)).comp h₀))
 
 lemma mixedPulse_time (f g : Waveform) {a b : Pt2→ℝ}
-    (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ smoothOrder b) (o : ℝ) (z : Vec4) :
+    (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b) (o : ℝ) (z : Vec4) :
     pderiv4 1 (mixedPulse f g a b o) z=mixedPulse f.diff g.diff a b o z := by
   have hA : PD 1 z (liftPt2_4 a) 0 :=
-    ⟨(contDiff_liftPt2_4 ha).differentiable (by simp [smoothOrder]) z,congrFun (pderiv4_one_liftPt2_4 a) z⟩
+    ⟨(contDiff_liftPt2_4 ha).differentiable (by norm_num) z,congrFun (pderiv4_one_liftPt2_4 a) z⟩
   have hB : PD 1 z (liftPt2_4 b) 0 :=
-    ⟨(contDiff_liftPt2_4 hb).differentiable (by simp [smoothOrder]) z,congrFun (pderiv4_one_liftPt2_4 b) z⟩
+    ⟨(contDiff_liftPt2_4 hb).differentiable (by norm_num) z,congrFun (pderiv4_one_liftPt2_4 b) z⟩
   have ht := (PD.time z).sub (PD.const o)
   have hf := ht.comp (f.derivative (z 1-o))
   have hg := ht.comp (g.derivative (z 1-o))
@@ -134,12 +134,12 @@ lemma mixedPulse_time (f g : Waveform) {a b : Pt2→ℝ}
   simpa [mixedPulse,Waveform.mix,Waveform.scale,Waveform.add,liftPt2_4] using he
 
 lemma mixedPulse_angle (f g : Waveform) {a b : Pt2→ℝ}
-    (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ smoothOrder b) (o : ℝ) (z : Vec4)
+    (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b) (o : ℝ) (z : Vec4)
     (i : Fin 4) (hi : i≠1) :
     pderiv4 i (mixedPulse f g a b o) z=
       Waveform.mix f g (pderiv4 i (liftPt2_4 a) z) (pderiv4 i (liftPt2_4 b) z) (z 1-o) := by
-  have hA := PD.of_diff i ((contDiff_liftPt2_4 ha).differentiable (by simp [smoothOrder]) z)
-  have hB := PD.of_diff i ((contDiff_liftPt2_4 hb).differentiable (by simp [smoothOrder]) z)
+  have hA := PD.of_diff i ((contDiff_liftPt2_4 ha).differentiable (by norm_num) z)
+  have hB := PD.of_diff i ((contDiff_liftPt2_4 hb).differentiable (by norm_num) z)
   have ht := (PD.angle (z:=z) hi).sub (PD.const o)
   have hf := ht.comp (f.derivative (z 1-o))
   have hg := ht.comp (g.derivative (z 1-o))
@@ -148,7 +148,7 @@ lemma mixedPulse_angle (f g : Waveform) {a b : Pt2→ℝ}
   simpa [mixedPulse,Waveform.mix,Waveform.scale,Waveform.add,liftPt2_4] using he
 
 lemma mixedPulse_lateral (f g : Waveform) {a b : Pt2→ℝ}
-    (ha : ContDiff ℝ smoothOrder a) (hb : ContDiff ℝ smoothOrder b) (o : ℝ) (z : Vec4)
+    (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b) (o : ℝ) (z : Vec4)
     (i : Fin 4) (hi : i≠1) :
     pderiv4 i (pderiv4 1 (mixedPulse f g a b o)) z=
       Waveform.mix f.diff g.diff (pderiv4 i (liftPt2_4 a) z)
